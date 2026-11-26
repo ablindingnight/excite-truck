@@ -1045,20 +1045,16 @@ void fn_801B234C(f32 t);
 // Puts the cars on the grid: reset, place order from the start positions, then two columns (one if racing
 // alone), each car following the one ahead in its column.
 
-// PROVISIONAL: returned zero-based order slot; original type/name/boundary unproven.
-// The copy declaration selects nontrivial helper result storage; its call is elided.
-struct GridOrderSlot {
-    u32 index;
-    GridOrderSlot(s32 place) : index((u32)(place - 1)) {}
-    GridOrderSlot(const GridOrderSlot& other) : index(other.index) {}
-    void Store(s32 carIndex) const { lbl_80435C30[index] = carIndex; }
-};
-// PROVISIONAL: actual place-to-slot value factory; original boundary/name unproven.
-static inline GridOrderSlot MakeGridOrderSlot(s32 place) { return GridOrderSlot(place); }
+// PROVISIONAL: actual normalized output value and borrowed result; original boundary unproven.
+static inline const u32& SetGridOrderSlot(s32 place, u32& index) {
+    index = (u32)(place - 1);
+    return index;
+}
 // MATCHING-AID: machine-extracted inline helper (loopext); it raised the score but nothing proves the original had it.
 static inline void Loop1_fn_801B2910(s32& i) {
     for (; i < lbl_8055E678; i++) {
-        MakeGridOrderSlot(DS((u8*)&lbl_8055E684[i] + 0x4)->place).Store(i);
+        u32 slot;
+        lbl_80435C30[SetGridOrderSlot(DS((u8*)&lbl_8055E684[i] + 0x4)->place, slot)] = i;
     }
 }
 
