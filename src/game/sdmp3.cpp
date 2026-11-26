@@ -799,7 +799,7 @@ void* fn_802EAB28(void* arg) {
                     used = 0;
                     need = pcm * 2;
                     s32 rp = lbl_805600B0[0];
-                    while (!done && off + 1 <= n) {
+                    while (off + 1 <= n) {
                         s32* prp = &rp;  // aid stand-in, unproven: pointer-variable deref keeps the arm unspeculated (see CLAMP_MAX)
                         int space = lbl_805600B8 < rp ? rp - lbl_805600B8 : lbl_805600A4 - (lbl_805600B8 - *prp);
                         if (space < need) {
@@ -844,11 +844,13 @@ void* fn_802EAB28(void* arg) {
                                 off += used;
                                 lbl_805600B8 += pcm;
                             }
+                            // Check completion once after an error; placement remains unproven.
+                            if (done) {
+                                break;
+                            }
                         }
-                        if (!done) {
-                            decoded = 1;
-                            fn_802EAA08();
-                        }
+                        decoded = 1;
+                        fn_802EAA08();
                     }
                     if (lbl_805600B8 <= rp) {
                         lbl_805600BC = lbl_805600A4 - (rp - lbl_805600B8);
