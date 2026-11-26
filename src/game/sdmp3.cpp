@@ -775,8 +775,8 @@ void* fn_802EAB28(void* arg) {
                 if (lbl_80560098) {
                     lbl_8055D25C = info.sampleRate;
                     lbl_8055D268 = info.channels;
-                    int need;
                     s32 pcm = info.pcmBytes;
+                    int need;
                     if (lbl_8055D25C != lbl_8055D260 || lbl_8055D268 != lbl_8055D26C || lbl_805600C9) {
                         fn_802E30C8("mp3: waiting for channel to starve");
                         while (lbl_805600C0[1] < 4 && !lbl_805600D1 && lbl_805600D0) {
