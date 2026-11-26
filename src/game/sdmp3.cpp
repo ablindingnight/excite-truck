@@ -565,6 +565,14 @@ static inline int ClampedMp3ReadSize(int value, int remaining) {
     return value < remaining ? *p : remaining;
 }
 
+// Inherited pointer-arm aid, unproven: retain the unspeculated ring-space arm.
+// This query borrows the cached read position by value; volatile reads stay here.
+static inline int Mp3RingFreeSpace(s32 readPosition) {
+    s32* p = &readPosition;
+    return lbl_805600B8 < readPosition ? readPosition - lbl_805600B8
+                                     : lbl_805600A4 - (lbl_805600B8 - *p);
+}
+
 void* fn_802EAB28(void* arg) {
     OSReport("kerngc/mp3:thread begins!\n");
     Mp3Reader* r;
@@ -808,8 +816,7 @@ void* fn_802EAB28(void* arg) {
                     need = pcm * 2;
                     s32 rp = lbl_805600B0[0];
                     while (off + 1 <= n) {
-                        s32* prp = &rp;  // aid stand-in, unproven: pointer-variable deref keeps the arm unspeculated (see CLAMP_MAX)
-                        int space = lbl_805600B8 < rp ? rp - lbl_805600B8 : lbl_805600A4 - (lbl_805600B8 - *prp);
+                        int space = Mp3RingFreeSpace(rp);
                         if (space < need) {
                             break;
                         }
