@@ -656,7 +656,9 @@ void* fn_802EAB28(void* arg) {
                                     break;
                                 }
                                 f = (char*)(p + (int)lbl_805600A8);
-                                fsz = ((u8)f[4] << 7) + ((u8)f[3] << 14) + (u8)f[5] + 6;
+                                // Partial-sum name unproven.
+                                const int lowBytes = (u8)f[5] + ((u8)f[4] << 7);
+                                fsz = lowBytes + ((u8)f[3] << 14) + 6;
                                 if (*(char*)(p + (u32)lbl_805600A8) == 'T') {
                                     txt = f + 7;
                                     if (!strncmp(f, "TT2", 3)) {
