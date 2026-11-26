@@ -1064,7 +1064,7 @@ config.libs.append(
             Object(NonMatching, "game/aicar.cpp"),
             Object(Matching, "game/sphcoll.cpp"),
             Object(Matching, "game/springcar.cpp"),
-            Object(NonMatching, "game/netcar.cpp"),
+            Object(Matching, "game/netcar.cpp"),
             Object(Matching, "game/inputbind.cpp"),
             Object(Matching, "game/obstacles.cpp"),
             Object(Matching, "game/corners.cpp"),
