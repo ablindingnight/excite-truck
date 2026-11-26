@@ -1141,7 +1141,7 @@ config.libs.append(
             Object(Matching, "game/trackgrf.cpp"),
             Object(NonMatching, "game/drone.cpp"),
             Object(NonMatching, "game/drivmod.cpp"),
-            Object(NonMatching, "game/terchunk.cpp"),
+            Object(Matching, "game/terchunk.cpp"),
             Object(Matching, "game/cenvmap.cpp"),
             Object(Matching, "game/terrpick.cpp"),
             Object(Matching, "game/tunedash.cpp"),

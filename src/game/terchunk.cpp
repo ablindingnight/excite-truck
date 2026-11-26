@@ -8,9 +8,6 @@
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 
-// Dot product taking the y term first (x*mx + y*my + z*mz).
-static inline f32 Dot3YX(f32 ay, f32 by, f32 ax, f32 bx, f32 az, f32 bz) { return ax * bx + ay * by + az * bz; }
-
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 double fmod(double x, double y);
@@ -107,11 +104,6 @@ static inline void Identity(ValMatrix* m) {
     m->origin.z = 0.0f;
 }
 
-static inline void Rotate(ValVec3* out, const PlainValMatrix* m, const ValVec3* d) {
-    out->x = Dot3YX(d->y, m->basis[0].y, d->x, m->basis[0].x, d->z, m->basis[0].z);
-    out->y = Dot3YX(d->y, m->basis[1].y, d->x, m->basis[1].x, d->z, m->basis[1].z);
-    out->z = Dot3YX(d->y, m->basis[2].y, d->x, m->basis[2].x, d->z, m->basis[2].z);
-}
 
 extern "C" {
 
@@ -241,6 +233,15 @@ void fn_8020268C(void) {
     fn_802C9C58(mode);
 }
 
+// Helper name/API boundary unproven: alias-safe transpose rotation, following carmodel MulVecT.
+static inline void RotateChunkVector(ValVec3* out, const ValVec3* in, const PlainValMatrix* cam) {
+    f32 x = Dot3(in->x, cam->basis[0].x, in->y, cam->basis[0].y, in->z, cam->basis[0].z);
+    f32 y = Dot3(in->x, cam->basis[1].x, in->y, cam->basis[1].y, in->z, cam->basis[1].z);
+    f32 z = Dot3(in->x, cam->basis[2].x, in->y, cam->basis[2].y, in->z, cam->basis[2].z);
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
 void fn_80202718(void) {
     lbl_804888E0.count = 0;
     if (lbl_8055ECD8) {
@@ -258,17 +259,11 @@ void fn_80202718(void) {
     int center = fn_802022E4(&cam->origin);
     lbl_804888D0[fn_801E85B4()] = center;
     TerrainChunk* next = &lbl_8055ECC4[(center + 1) % lbl_8055ECC0];
-    f32 dy;
-    f32 dx = next->pos.x - cam->origin.x;
-    dy = next->pos.y - cam->origin.y;
-    f32 dz = next->pos.z - cam->origin.z;
     ValVec3 v;
-    f32 planarX = Mul(dx, cam->basis[0].x) + dy * cam->basis[0].y;
-    f32 planarY = dx * cam->basis[1].x + dy * cam->basis[1].y;
-    f32 planarZ = dx * cam->basis[2].x + dy * cam->basis[2].y;
-    v.x = planarX + dz * cam->basis[0].z;
-    v.y = planarY + cam->basis[1].z * dz;
-    v.z = planarZ + dz * cam->basis[2].z;
+    v.x = next->pos.x - cam->origin.x;
+    v.y = next->pos.y - cam->origin.y;
+    v.z = next->pos.z - cam->origin.z;
+    RotateChunkVector(&v, &v, cam);
     int dir = 1;
     if (v.z < 0.0f) {
         dir = -1;
@@ -343,5 +338,3 @@ int fn_80202B00(void) {
 
 }  // extern "C"
 
-// NonMatching: fn_80202718 schedules the camera-space transform differently, and the sinit
-// allocates its registers differently (42 diffs in all).
