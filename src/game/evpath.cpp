@@ -120,48 +120,48 @@ static char sBrowseDesc[32];                  // lbl_804B30D8 + 0x40
 static char sBrowseBest[20];                  // lbl_804B30D8 + 0x60
 
 // Career path interfaces (slots used here; see pathcareer.cpp).
-class EvContest {
+class IContest {
 public:
-    virtual ~EvContest(void) {}
-    virtual const char* TrackName(void) = 0;  // 0xC
-    virtual const char* Name(void) = 0;       // 0x10
-    virtual const char* TypeName(void) = 0;   // 0x14
-    virtual const char* TypeDisplayName(void) = 0;  // 0x18
-    virtual const char* FriendlyName(void) = 0;     // 0x1C
-    virtual int EventId(void) = 0;            // 0x20
-    virtual int Difficulty(void) = 0;         // 0x24
-    virtual int Best(void) const = 0;         // 0x28
-    virtual int BestGrade(void) = 0;          // 0x2C
-    virtual int GradeOf(int score) = 0;       // 0x30
-    virtual int Threshold(int grade) = 0;     // 0x34
-    virtual int Passing(void) = 0;            // 0x38
-    virtual int PassScore(void) = 0;          // 0x3C
-    virtual int Unlocked(void) = 0;           // 0x40: passed
-    virtual int v44(void) = 0;
-    virtual int Perfected(void) = 0;          // 0x48
-    virtual int v4C(void) = 0;
+    virtual ~IContest(void) {}
+    virtual const char* TrackName(void) const = 0;      // 0xC
+    virtual const char* Name(void) const = 0;           // 0x10
+    virtual const char* TypeName(void) const = 0;       // 0x14
+    virtual const char* TypeDisplayName(void) const = 0;  // 0x18
+    virtual const char* FriendlyName(void) const = 0;   // 0x1C
+    virtual int EventId(void) = 0;                // 0x20
+    virtual int Difficulty(void) = 0;             // 0x24
+    virtual int Best(void) const = 0;                   // 0x28
+    virtual int BestGrade(void) = 0;              // 0x2C
+    virtual int GradeOf(int score) = 0;           // 0x30
+    virtual int Threshold(int grade) = 0;         // 0x34
+    virtual int Passing(void) = 0;                // 0x38
+    virtual int PassScore(void) = 0;              // 0x3C
+    virtual int Unlocked(void) = 0;               // 0x40
+    virtual int Open(void) = 0;                   // 0x44
+    virtual int Done(void) = 0;                   // 0x48
+    virtual int MaxGrade(void) = 0;               // 0x4C
 };
 
-class EvBracket {
+class IBracket {
 public:
-    virtual ~EvBracket(void) {}
-    virtual const char* Name(void) = 0;    // 0xC
-    virtual const char* Id(void) = 0;      // 0x10
-    virtual int Difficulty(void) = 0;      // 0x14
-    virtual int Count(void) = 0;           // 0x18
-    virtual EvContest* Get(int i) = 0;     // 0x1C
-    virtual int Unlocked(void) = 0;        // 0x20
-    virtual int Open(void) = 0;            // 0x24
-    virtual int AllDone(void) = 0;         // 0x28
-    virtual int Gated(void) = 0;           // 0x2C
-    virtual const char* Text(void) = 0;    // 0x30
+    virtual ~IBracket(void) {}
+    virtual const char* Name(void) = 0;          // 0xC
+    virtual const char* Id(void) = 0;            // 0x10
+    virtual int Difficulty(void) = 0;            // 0x14
+    virtual int Count(void) = 0;                 // 0x18
+    virtual IContest* Get(int i) = 0;            // 0x1C
+    virtual int Unlocked(void) = 0;              // 0x20
+    virtual int Open(void) = 0;                  // 0x24
+    virtual int AllDone(void) = 0;               // 0x28
+    virtual int Gated(void) = 0;                 // 0x2C
+    virtual const char* Text(void) = 0;          // 0x30
 };
 
 class EvPath {
 public:
     virtual ~EvPath(void);
     virtual int Count(void);           // 0xC
-    virtual EvBracket* Get(int i);     // 0x10
+    virtual IBracket* Get(int i);     // 0x10
 };
 
 namespace {
@@ -190,7 +190,7 @@ public:
     virtual void Draw(void);
 
     // Shows bracket c; `still` skips the ease-in.
-    void SetCup(EvBracket* c, u8 s) {
+    void SetCup(IBracket* c, u8 s) {
         cup = c;
         still = s;
         for (int i = 0; i < cup->Count(); i++) {
@@ -199,9 +199,9 @@ public:
         perfect = cup->AllDone();
     }
 
-    EvBracket* Cup(void) const { return cup; }
+    IBracket* Cup(void) const { return cup; }
 
-    EvBracket* cup;    // offset 0x60
+    IBracket* cup;    // offset 0x60
     u8 still;          // offset 0x64: no ease-in
     f32 timer;         // offset 0x68
     s32 f6C;           // offset 0x6C
@@ -222,7 +222,7 @@ class EvEventBar : public LogoMover {
 public:
     EvEventBar(void);
     virtual ~EvEventBar(void);
-    void SetContest(EvContest* c) {
+    void SetContest(IContest* c) {
         contest = c;
         Reset();
     }
@@ -230,7 +230,7 @@ public:
     virtual void Enter(void);
     virtual void Update(void);
 
-    EvContest* contest;  // offset 0x60
+    IContest* contest;  // offset 0x60
     f32 slide;           // offset 0x64: 0 in place, 1 slid out
     s32 baseX;           // offset 0x68
     char text[30];       // offset 0x6C: "best/pass"
@@ -374,9 +374,13 @@ static inline const char* BarTop(int d) {
 }
 
 // "Career difficulty N unlocked" box; the layout depends on the new difficulty.
+// MATCHING-AID: keep the real index across text calls; original propagation setting unproven.
+#pragma push
+#pragma opt_propagation off
 void fn_8027EEE4(int level) {
     char buf[100];
     fn_801345D8(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCKED", level);
+    int index = level - 1;
     MenuItem items[] = {
         MenuItem(0, 5, &lbl_804B3018, 0, 0),
         MenuItem("title", fn_80131234("EventPath:CONGRATULATIONS")),
@@ -385,18 +389,23 @@ void fn_8027EEE4(int level) {
         MenuItem(lbl_8055BAB8, 8, (const void*)fn_8027EE74, 2, 0),
         MenuItem(lbl_804B2FF8),
     };
-    MenuDesc desc = {NewModeLayout(level - 1), 0, (int (*)(int*))CheckCareerUnlockSound, 0, 0};
-    lbl_8055F684 = 0;
+    // Template name unproven. Install the dynamic layout and items after copying the defaults.
+    static const MenuDesc defaults = {0, 0, (int (*)(int*))CheckCareerUnlockSound, 0, 0};
+    MenuDesc desc = defaults;
+    desc.layout = NewModeLayout(index);
     desc.items = items;
+    lbl_8055F684 = 0;
     lbl_8055F685 = 0;
     fn_802146BC(&desc, -999, -999, 1);
 }
+#pragma pop
+
 
 }  // extern "C"
 
 
 class EvPath;
-class EvBracket;
+class IBracket;
 struct EvResult;
 
 extern "C" {
@@ -450,7 +459,7 @@ s32 fn_802168E4(void);
 
 // "Cup completed" box: congratulations and the next cup (or what this one unlocked), with the cup's
 // marker easing in.
-void ShowCupCompletionScreen(EvBracket* cup, EvBracket* next) {
+void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     char msg[100];
     if (next) {
         fn_801345D8(msg, 100, "EventPath:%s_COMPLETED", cup->Id());
@@ -695,7 +704,7 @@ int fn_80280DC8(void) {
             int k;
             for (k = i + 1; k < lbl_804B3048.count; k++) {
                 u8* e = (u8*)lbl_804B3048.data[k];
-                EvBracket* c = ((EvCupBar*)e)->Cup();
+                IBracket* c = ((EvCupBar*)e)->Cup();
                 if (c && c->Gated() == done) {
                     break;
                 }
@@ -720,7 +729,7 @@ int fn_80280F7C(void) {
             int k;
             for (k = i - 1; k >= 0; k--) {
                 u8* e = (u8*)lbl_804B3048.data[k];
-                EvBracket* c = ((EvCupBar*)e)->Cup();
+                IBracket* c = ((EvCupBar*)e)->Cup();
                 if (c && c->Gated() == done) {
                     break;
                 }
@@ -891,7 +900,7 @@ namespace {
 // The finished event's score while it counts up (vtable __vt__ScoreAccumulator; menu item type 5 through its
 // MenuState part at +4). It stands in for the event on the bracket screen, reporting the counted value
 // as the best; queued animations (add_anim_to_wait_for) are waited for before the follow-up boxes.
-class ScoreAccumulator : public EvContest, public MenuState {
+class ScoreAccumulator : public IContest, public MenuState {
 public:
     ScoreAccumulator(void) {
         lbl_8055F69C = (s32)this;
@@ -911,11 +920,11 @@ public:
         delete tally;
     }
 
-    virtual const char* TrackName(void) { return inner->TrackName(); }
-    virtual const char* Name(void) { return inner->Name(); }
-    virtual const char* TypeName(void) { return inner->TypeName(); }
-    virtual const char* TypeDisplayName(void) { return inner->TypeDisplayName(); }
-    virtual const char* FriendlyName(void) { return inner->FriendlyName(); }
+    virtual const char* TrackName(void) const { return inner->TrackName(); }
+    virtual const char* Name(void) const { return inner->Name(); }
+    virtual const char* TypeName(void) const { return inner->TypeName(); }
+    virtual const char* TypeDisplayName(void) const { return inner->TypeDisplayName(); }
+    virtual const char* FriendlyName(void) const { return inner->FriendlyName(); }
     virtual int EventId(void) { return inner->EventId(); }
     virtual int Difficulty(void) { return inner->Difficulty(); }
     virtual int Best(void) const;
@@ -928,25 +937,25 @@ public:
         int a = PassScore();
         return a <= Best();
     }
-    virtual int v44(void) { return inner->v44(); }
-    virtual int Perfected(void) {
-        int a = v4C();
+    virtual int Open(void) { return inner->Open(); }
+    virtual int Done(void) {
+        int a = MaxGrade();
         return a <= Best();
     }
-    virtual int v4C(void) { return inner->v4C(); }
+    virtual int MaxGrade(void) { return inner->MaxGrade(); }
     virtual void Enter(void);
     virtual void Update(void);
     virtual int Key(int key);
 
-    EvContest* inner;          // offset 0x1C
+    IContest* inner;          // offset 0x1C
     ScoreTally* tally;         // offset 0x20
     s32 sel;                   // offset 0x24
     u8 perfect;                // offset 0x28
     u8 counted;                // offset 0x29
     u8 shown;                  // offset 0x2A
     u8 showCup;                // offset 0x2B: then the cup-completed box
-    EvBracket* cup;            // offset 0x2C
-    EvBracket* nextCup;        // offset 0x30
+    IBracket* cup;            // offset 0x2C
+    IBracket* nextCup;        // offset 0x30
     u8 showUnlock;             // offset 0x34: then the difficulty-unlocked box
     s32 unlockLevel;           // offset 0x38
     u8 quit;                   // offset 0x3C: then leave the screen
@@ -997,7 +1006,7 @@ inline EvEventBar::~EvEventBar(void) {
 
 // The bracket as the event screen shows it (vtable __vt__Q220@unnamed@evpath_cpp@11BracketView): event `index` is replaced by the score
 // accumulator while it counts.
-class BracketView : public EvBracket {
+class BracketView : public IBracket {
 public:
     BracketView(void) : br(0) {}
 
@@ -1005,8 +1014,8 @@ public:
     virtual const char* Id(void) { return br->Id(); }
     virtual int Difficulty(void) { return br->Difficulty(); }
     virtual int Count(void) { return br->Count(); }
-    virtual EvContest* Get(int i) {
-        EvContest* r = stand;
+    virtual IContest* Get(int i) {
+        IContest* r = stand;
         if (r && i == index) {
             return r;
         }
@@ -1023,7 +1032,7 @@ public:
     virtual int Open(void) { return br->Open(); }
     virtual int AllDone(void) {
         for (int i = 0; i < Count(); i++) {
-            if (!Get(i)->Perfected()) {
+            if (!Get(i)->Done()) {
                 return 0;
             }
         }
@@ -1032,8 +1041,8 @@ public:
     virtual int Gated(void) { return br->Gated(); }
     virtual const char* Text(void) { return br->Text(); }
 
-    EvBracket* br;     // offset 0x4
-    EvContest* stand;  // offset 0x8
+    IBracket* br;     // offset 0x4
+    IContest* stand;  // offset 0x8
     s32 index;         // offset 0xC
 };
 
@@ -1058,7 +1067,7 @@ int SelectPreviousUnlockedEvent(void);
 // marker, the selected event's title, best time and map; after a result the improved event's score counts
 // up first. Returns 1 when an event was picked (its index in *event).
 // The improved event counts up from its old best (helper name unproven).
-static inline void StartTally(ScoreAccumulator& acc, EvContest* c, int delta) {
+static inline void StartTally(ScoreAccumulator& acc, IContest* c, int delta) {
     if (delta > 0) {
         int best = c->Best();
         ScoreTally* t = new ("ScoreAccumulator") ScoreTally(best - delta, best);
@@ -1066,7 +1075,7 @@ static inline void StartTally(ScoreAccumulator& acc, EvContest* c, int delta) {
         t->acc = 0.0f;
     }
 }
-int ProcessEventPath(s32* event, EvBracket* br, const EvResult* res, EvPath* path) {
+int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path) {
     int diff = br->Difficulty();
     ScoreAccumulator acc;
     if (res->newly[2]) {
@@ -1076,7 +1085,7 @@ int ProcessEventPath(s32* event, EvBracket* br, const EvResult* res, EvPath* pat
                 break;
             }
         }
-        EvBracket* next = i < path->Count() - 1 ? path->Get(i + 1) : 0;
+        IBracket* next = i < path->Count() - 1 ? path->Get(i + 1) : 0;
         acc.cup = br;
         acc.nextCup = next;
         acc.showCup = 1;
@@ -1098,7 +1107,7 @@ int ProcessEventPath(s32* event, EvBracket* br, const EvResult* res, EvPath* pat
     if (res->improved) {
         int done;
         if (br->Unlocked()) {
-            done = br->Get(cur)->Perfected();
+            done = br->Get(cur)->Done();
         } else {
             done = br->Get(cur)->Unlocked();
         }
@@ -1107,7 +1116,7 @@ int ProcessEventPath(s32* event, EvBracket* br, const EvResult* res, EvPath* pat
         }
     }
     for (int i = 0; i < n; i++) {
-        EvContest* c = br->Get(i);
+        IContest* c = br->Get(i);
         if (res->improved && c->EventId() == res->event) {
             start = i;
             acc.inner = c;
@@ -1309,7 +1318,7 @@ extern "C" {
 VehicleList* fn_8025007C(int n);
 void fn_80263F30(int lastTier, int finalTier, int a);
 int fn_8027F958(s32* bracket, EvPath* path);
-int ProcessEventPath(s32* event, EvBracket* br, const EvResult* res, EvPath* path);
+int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path);
 void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg);
 
 // The career event browser: starts on the selected event (or the first one not yet unlocked), then lets the
@@ -1323,7 +1332,7 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
     s32 e = -1;
     if (fresh) {
         for (int i = 0; i < path->Count(); i++) {
-            EvBracket* br = path->Get(i);
+            IBracket* br = path->Get(i);
             if (!br->Unlocked()) {
                 b = i;
                 for (int j = 0; j < br->Count(); j++) {
@@ -1343,7 +1352,7 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
         }
     } else {
         for (int i = 0; i < path->Count(); i++) {
-            EvBracket* br = path->Get(i);
+            IBracket* br = path->Get(i);
             for (int j = 0; j < br->Count(); j++) {
                 if (*sel == br->Get(j)->EventId()) {
                     b = i;
@@ -1355,7 +1364,7 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
     int ok = 0;
     s32 prev = b;
     for (int skip = !fresh; skip || fn_8027F958(&b, path); skip = 0) {
-        EvBracket* br = path->Get(b);
+        IBracket* br = path->Get(b);
         if (b != prev) {
             e = 0;
         }
@@ -1648,7 +1657,7 @@ static inline void RefreshEvent(EvEventBar* b) {
             fn_8027ED70()->PlaySound("scoreup_passevent");
             PlayBarAnim(b, "event_passed_");
         }
-        if (!b->perfected && b->contest->Perfected()) {
+        if (!b->perfected && b->contest->Done()) {
             fn_8027ED70()->PlaySound("scoreup_perfectevent");
             PlayBarAnim(b, "event_perfected_");
         }
@@ -1700,7 +1709,7 @@ inline void EvEventBar::Enter(void) {
         b->baseX = x;
         b->slide = 0.0f;
         b->passed = b->contest->Unlocked();
-        b->perfected = b->contest->Perfected();
+        b->perfected = b->contest->Done();
         RefreshEvent(b);
     } else {
         b->m.vis = 1;
@@ -1740,7 +1749,7 @@ inline void EvEventBar::Update(void) {
             fn_80214A9C(lbl_804B30D8.Find(b) + 21);
         }
         b->passed = b->contest->Unlocked();
-        b->perfected = b->contest->Perfected();
+        b->perfected = b->contest->Done();
     } else {
         fn_80214A9C(lbl_804B30D8.Find(b) + 11);
         fn_80214A9C(lbl_804B30D8.Find(b) + 21);

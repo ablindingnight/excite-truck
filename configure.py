@@ -1241,7 +1241,7 @@ config.libs.append(
             Object(Matching, "game/eventpath.cpp"),
             Object(Matching, "game/pathclass.cpp"),
             Object(Matching, "game/pathcareer.cpp"),
-            Object(NonMatching, "game/evpath.cpp"),
+            Object(Matching, "game/evpath.cpp"),
             Object(Matching, "game/efxman.cpp"),
             Object(Matching, "game/smoke.cpp"),
             Object(Matching, "game/sparks.cpp"),

@@ -65,7 +65,7 @@ public:
     virtual const char* FriendlyName(void) const = 0;   // 0x1C
     virtual int EventId(void) = 0;                // 0x20
     virtual int Difficulty(void) = 0;             // 0x24
-    virtual int Best(void) = 0;                   // 0x28
+    virtual int Best(void) const = 0;                   // 0x28
     virtual int BestGrade(void) = 0;              // 0x2C
     virtual int GradeOf(int score) = 0;           // 0x30
     virtual int Threshold(int grade) = 0;         // 0x34
@@ -143,7 +143,7 @@ public:
     const char* TypeName(void) const { return GetEventTypeName(GetEvent(event)->type); }
     const char* TypeDisplayName(void) const { return GetEventTypeDisplayName(GetEvent(event)->type); }
     const char* FriendlyName(void) const { return GetEvent(event)->node->GetValue("friendly_name"); }
-    int Best(void) { return best; }
+    int Best(void) const { return best; }
     int BestGrade(void) {
         if (hasBest) {
             return GradeOf(best);
