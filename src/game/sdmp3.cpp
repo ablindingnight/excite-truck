@@ -680,9 +680,10 @@ void* fn_802EAB28(void* arg) {
                                 int tl;
                                 int fsz;
                                 char* f = (char*)(p + (int)lbl_805600A8);
-                                int len = ((u8)f[5] << 14) + (u8)f[7];
-                                len += ((u8)f[6] << 7);
-                                len += ((u8)f[4] << 21);
+                                // Partial-sum names unproven.
+                                const int lowBytes = ((u8)f[5] << 14) + (u8)f[7];
+                                const int lowThreeBytes = lowBytes + ((u8)f[6] << 7);
+                                const int len = lowThreeBytes + ((u8)f[4] << 21);
                                 tl = len - 1;
                                 fsz = len + 10;
                                 if (f[0] == 'T' && tl > 0) {
