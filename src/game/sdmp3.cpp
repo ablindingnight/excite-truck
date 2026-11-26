@@ -677,17 +677,17 @@ void* fn_802EAB28(void* arg) {
                                 if (!lbl_805600A8[p]) {
                                     break;
                                 }
-                                int tl;
+                                char* txt;
                                 int fsz;
                                 char* f = (char*)(p + (int)lbl_805600A8);
                                 // Partial-sum names unproven.
                                 const int lowBytes = ((u8)f[5] << 14) + (u8)f[7];
                                 const int lowThreeBytes = lowBytes + ((u8)f[6] << 7);
                                 const int len = lowThreeBytes + ((u8)f[4] << 21);
-                                tl = len - 1;
+                                int tl = len - 1;
                                 fsz = len + 10;
                                 if (f[0] == 'T' && tl > 0) {
-                                    char* txt = f + 11;
+                                    txt = f + 11;
                                     if (!strncmp(f, "TIT2", 4)) {
                                         int k = tl + 1;
                                         CLAMP_MAX(k, 0x20);
