@@ -640,7 +640,10 @@ void* fn_802EAB28(void* arg) {
                 int off = 0;
                 if (!lbl_80560098 && strncmp((char*)lbl_805600A8, "ID3", 3) == 0) {
                     u8* b = lbl_805600A8;
-                    int tagSize = (b[7] << 14) + (b[6] << 21) + (b[8] << 7) + b[9] + 10;
+                    // Partial-sum names unproven.
+                    const int tagLowBytes = (b[7] << 14) + b[9];
+                    const int tagLowThreeBytes = tagLowBytes + (b[8] << 7);
+                    int tagSize = tagLowThreeBytes + (b[6] << 21) + 10;
                     u16 ver = (b[3] << 8) | b[4];
                     if (tagSize < n) {
                         int p = 10;
@@ -683,9 +686,8 @@ void* fn_802EAB28(void* arg) {
                                 // Partial-sum names unproven.
                                 const int lowBytes = ((u8)f[5] << 14) + (u8)f[7];
                                 const int lowThreeBytes = lowBytes + ((u8)f[6] << 7);
-                                const int len = lowThreeBytes + ((u8)f[4] << 21);
-                                int tl = len - 1;
-                                fsz = len + 10;
+                                fsz = lowThreeBytes + ((u8)f[4] << 21) + 10;
+                                int tl = fsz - 11;
                                 if (f[0] == 'T' && tl > 0) {
                                     txt = f + 11;
                                     if (!strncmp(f, "TIT2", 4)) {
