@@ -1332,7 +1332,7 @@ config.libs.append(
             Object(NonMatching, "game/sdmp3.cpp"),
             Object(Matching, "game/homebtn.cpp"),
             Object(Matching, "game/movieinfo.cpp"),
-            Object(NonMatching, "game/rigid.cpp"),
+            Object(Matching, "game/rigid.cpp"),
             Object(Matching, "game/ball.cpp"),
         ],
     }

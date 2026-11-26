@@ -141,38 +141,36 @@ void RigidBody::ResetState(void) {
     }
 }
 
-static inline f32 LbToKg(f32 x) { return 0.4545f * x; }
-static inline f32 FtToM(f32 x) { return 0.305f * x; }
+// Helper name unproven. Convert one actual moment of inertia with three f32-rounded products.
+static inline void RigidInertiaSI(f32& out, f32 value) {
+    out = 0.305f * (0.305f * (0.4545f * value));
+}
 
-/* Helper name unproven */
-static inline f32 RigidReciprocal(f32 value) {
-    value = 1.0f / value;
-    return value;
+// Helper name unproven. Actual converted mass used by both stored and inverse properties.
+static inline void RigidMassKilograms(f32& out, f32 value) {
+    out = 0.4545f * value;
 }
 
 void RigidBody::SetMass(f32 m, f32 ix, f32 iy, f32 iz) {
-    mass = LbToKg(m);
-    // Convert pounds to kilograms, then both feet factors of inertia to metres.
-    inertia.Set(LbToKg(ix), LbToKg(iy), LbToKg(iz));
-    inertia.x = FtToM(inertia.x);
-    inertia.y = FtToM(inertia.y);
-    inertia.z = FtToM(inertia.z);
-    inertia.y = FtToM(inertia.y);
-    inertia.z = FtToM(inertia.z);
-    inertia.x = FtToM(inertia.x);
-    invInertia.x = RigidReciprocal(inertia.x);
-    invMass = RigidReciprocal(mass);
-    invInertia.y = RigidReciprocal(inertia.y);
-    invInertia.z = RigidReciprocal(inertia.z);
-    invI.x.x = invInertia.x;
-    invI.x.y = 0.0f;
-    invI.x.z = 0.0f;
-    invI.y.x = 0.0f;
-    invI.y.y = invInertia.y;
-    invI.y.z = 0.0f;
-    invI.z.x = 0.0f;
-    invI.z.y = 0.0f;
-    invI.z.z = invInertia.z;
+    f32 siZ;
+    f32 siY;
+    f32 siX;
+    f32 kilogramMass;
+    RigidMassKilograms(kilogramMass, m);
+    mass = kilogramMass;
+    RigidInertiaSI(siX, ix);
+    RigidInertiaSI(siY, iy);
+    RigidInertiaSI(siZ, iz);
+    inertia.Set(siX, siY, siZ);
+    // Build the inverse diagonal from the SI moments.
+    invI.x.Set(1.0f, 0.0f, 0.0f);
+    invI.y.Set(0.0f, 1.0f, 0.0f);
+    invI.z.Set(0.0f, 0.0f, 1.0f);
+    invMass = 1.0f / kilogramMass;
+    invI.y.y = invI.y.y / siY;
+    invI.x.x = invI.x.x / siX;
+    invI.z.z = invI.z.z / siZ;
+    invInertia.Set(invI.x.x, invI.y.y, invI.z.z);
     worldInvI = invI;
 }
 
