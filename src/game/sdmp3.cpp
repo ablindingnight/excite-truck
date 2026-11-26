@@ -558,12 +558,20 @@ static inline int ClampedMax(int v, int hi) {  // name unproven
     return *p <= hi ? *p : hi;
 }
 
+// Inherited pointer-arm aid, unproven: keeps the read-size clamp unspeculated.
+// The bounded result owns its value; caller n does not escape through this pointer.
+static inline int ClampedMp3ReadSize(int value, int remaining) {
+    int* p = &value;
+    return value < remaining ? *p : remaining;
+}
+
 void* fn_802EAB28(void* arg) {
     OSReport("kerngc/mp3:thread begins!\n");
+    Mp3Reader* r;
     int pos;
     int errs;
     u8 decoded;
-    Mp3Reader* r = 0;
+    r = 0;
     s32 size = 0;
     pos = 0;
     errs = 0;
@@ -628,7 +636,7 @@ void* fn_802EAB28(void* arg) {
                 fn_802E30C8("mp3: perhaps not enough bytes left?");
             }
             int n = lbl_805600AC;
-            CLAMP_MAX(n, left);
+            n = ClampedMp3ReadSize(n, left);
             int done = 1;
             if (pos >= size) {
                 done = 1;
