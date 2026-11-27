@@ -1300,26 +1300,41 @@ extern "C" {
 // The position is constructed before its distance expression is evaluated.
 // Original helper APIs, boundaries, constness, and local ownership are unproven.
 // GENUINE_DEBT: all inherited raw-layout, type, scope, and helper debt is retained.
+// PROVISIONAL: real readonly line-position query for its following endpoint.
+static inline f32 NextPositionCurvature(const ILPos* position) {
+    return position->seg->next->unk24;
+}
+
 static inline f32 InitialLineCurvature(u8* d, u8* prm) {
     ILPos point;
     fn_80135B9C((LineFollower*)PTR(d, 0x164), F32(prm, 0x70) + F32(prm, 0x6C) * F32(d, 0x270), 0, 0, 0, &point);
-    return Lerp(point.seg->unk24, point.seg->next->unk24, point.t);
+    return Lerp(point.seg->unk24, NextPositionCurvature(&point), point.t);
 }
+// PROVISIONAL: real readonly follower-resource query of its fourth span value.
+static inline f32 FollowerResourceSpan3(const LineFollower* follower) {
+    return follower->line->len[3];
+}
+
 // PROVISIONAL: target-speed output and clamped first lookahead distance.
 static inline f32 InitialTargetDistance(u8* d, u8* out) {
     u8* prm = PTR(d, 0x2C8);
     f32 curvature = InitialLineCurvature(d, prm);
     F32(out, 0xC) = F32(d, 0x2F0) * fn_801931AC(curvature, F32(prm, 0x60),
-                                                 F32(prm, 0x64), F32(PTR(PTR(d, 0x164), 0x2C), 0x14));
+                                                 F32(prm, 0x64), FollowerResourceSpan3((LineFollower*)PTR(d, 0x164)));
     f32 ahead = F32(out, 0xC) * F32(d, 0x270);
     ahead = F32(PTR(d, 0x2C8), 0x68) > ahead ? F32(PTR(d, 0x2C8), 0x68) : ahead;
     return ahead;
 }
 // PROVISIONAL actual non-blending position/speed/height query.
+// PROVISIONAL: readonly position owns its real following height endpoint query.
+static inline f32 NextPositionHeight(const ILPos* position) {
+    return position->seg->next->height;
+}
+
 static inline void QueryLineHeight(LineFollower* follower, f32 ahead, V2* pos, f32* speed, f32* height) {
     ILPos point;
     fn_80135B9C(follower, ahead, pos, 0, speed, &point);
-    *height = LerpRev(point.seg->next->height, point.seg->height, point.t);
+    *height = Lerp(point.seg->height, NextPositionHeight(&point), point.t);
 }
 
 // PROVISIONAL local call-site boundary; other callers retain existing helper.
@@ -1371,9 +1386,8 @@ static inline void TargetLineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* h
             IdealPoint* newPoint = b.seg;
             IdealPoint* oldPoint = a.seg;
             IdealPoint* newNext = newPoint->next;
-            IdealPoint* oldNext = oldPoint->next;
             f32 newHeight = Lerp(newPoint->height, newNext->height, b.t);
-            f32 oldHeight = Lerp(oldPoint->height, oldNext->height, a.t);
+            f32 oldHeight = Lerp(oldPoint->height, NextPositionHeight(&a), a.t);
             *height = Lerp(oldHeight, newHeight, k);
         }
     } else if (height) {
