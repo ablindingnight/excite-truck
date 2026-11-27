@@ -302,6 +302,17 @@ static inline void SwapTri(PTri* t, u8& sc) {
    spelling): before unrolling, the byte addresses have no known offset, so their alias is the whole object and the
    scheduler keeps every byte load/store in order while still moving the field loads and loop counters (retail).
    Written as six SwapWord(&m->field) calls the bytes get exact offsets and interleave. (TC 2026-11-22, schedray) */
+/* Helper name/ownership unproven: complete cell operation owns its actual record cursor and swap workspace. */
+static inline void SwapCells(PMesh* m) {
+    int i;
+    u8* p;
+    int off;
+    u8 sc;
+    for (i = 0, off = 0; i < m->numCells; off += sizeof(m->cells[0]), i++) {
+        p = (u8*)m->cells + off;
+        SwapCell((PCell*)p, sc);
+    }
+}
 /* Helper names unproven: per-table swap loops */
 static inline void SwapTris(PMesh* m) {
     int i;
@@ -314,32 +325,35 @@ static inline void SwapTris(PMesh* m) {
     }
 }
 /* Helper name unproven */
+// PROVISIONAL vertex operation: same real counted record/byte-stride ownership as the cell operation.
 static inline void SwapVerts(PMesh* m) {
-    u8* p;
     int i;
+    u8* p;
+    int off;
     u8 sc;
-    for (i = 0; i < m->numVerts; i++) {
-        p = (u8*)&m->verts[i];
+    for (i = 0, off = 0; i < m->numVerts; off += sizeof(PVec3), i++) {
+        p = (u8*)m->verts + off;
         SwapVec((PVec3*)p, sc);
     }
+}
+// PROVISIONAL resource-slice API: returned table starts and the updated cursor are all consumed.
+static inline u8* TakeTableBytes(u8*& cursor, u32 bytes) {
+    u8* start = cursor;
+    cursor += bytes;
+    return start;
 }
 #pragma push
 #pragma ppc_unroll_instructions_limit 100
 void fn_801CFA48(PMesh* m) {
-    u8 sc;
     int i;
-    int off;
     for (i = 0; i < 6; i++) {
         SwapWordB((u8*)m + i * 4);
     }
-    m->cells = (PCell*)(m + 1);
-    m->verts = (PVec3*)(m->cells + m->numCells);
-    m->tris = (PTri*)(m->verts + m->numVerts);
-    u8* p;
-    for (i = 0, off = 0; i < m->numCells; off += sizeof(m->cells[0]), i++) {
-        p = (u8*)m->cells + off;
-        SwapCell((PCell*)p, sc);
-    }
+    u8* tableCursor = (u8*)(m + 1);
+    m->cells = (PCell*)TakeTableBytes(tableCursor, m->numCells * sizeof(PCell));
+    m->verts = (PVec3*)TakeTableBytes(tableCursor, m->numVerts * sizeof(PVec3));
+    m->tris = (PTri*)tableCursor;
+    SwapCells(m);
     SwapVerts(m);
     SwapTris(m);
 }
