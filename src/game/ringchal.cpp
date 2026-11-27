@@ -1916,28 +1916,29 @@ static inline void ReadBound(ValueNode* n, int k, V2* w) {
     w->y = p.y;
 }
 
-// Name unproven.
-static inline int RespawnLongestSide(const V2& a, const V2& b, const V2& c) {
-    int k;
+// Name and ownership PROVISIONAL. Real two-edge loop follows the exact TechDemo idiom.
+static inline int RespawnLongestSide(const V2* points) {
+    V2 e; // Reused working vector spans the initial edge calculation and loop.
+    f32 dy;
+    f32 dx;
     f32 best;
-    f32 l;
-    k = 2;
+    int k = 2;
     {
         V2 d;
-        Sub(d, c, a);
-        best = LenSq(d);
+        f32 firstY = points[2].y - points[0].y;
+        d.x = points[2].x - points[0].x;
+        d.y = firstY;
+        best = d.x * d.x + d.y * d.y;
     }
-    {
-        V2 e;
-        Sub(e, a, b);
-        l = LenSq(e);
-        if (l > best) {
-            best = l;
-            k = 0;
-        }
-        Sub(e, b, c);
-        if (LenSq(e) > best) {
-            k = 1;
+    for (int edge = 0; edge < 2; edge++) {
+        dy = points[edge].y - points[edge + 1].y;
+        dx = points[edge].x - points[edge + 1].x;
+        e.x = dx;
+        e.y = dy;
+        f32 len = e.x * e.x + e.y * e.y;
+        if (len > best) {
+            best = len;
+            k = edge;
         }
     }
     return k;
@@ -1965,7 +1966,7 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
             for (i = 0; i < 3; i++, w++) {
                 ReadBound(sp, i, w);
             }
-            k = RespawnLongestSide(pts[0], pts[1], pts[2]);
+            k = RespawnLongestSide(pts);
             mid = MidPoint(pts[k], pts[(k + 1) % 3]);
             Sub(dir, pts[(k + 2) % 3], mid);
             Normalize(dir);
