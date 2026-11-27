@@ -1919,14 +1919,15 @@ static inline void ReadBound(ValueNode* n, int k, V2* w) {
 // Name and ownership PROVISIONAL. Real two-edge loop follows the exact TechDemo idiom.
 static inline int RespawnLongestSide(const V2* points) {
     V2 e; // Reused working vector spans the initial edge calculation and loop.
+    f32 best;
     f32 dy;
     f32 dx;
-    f32 best;
     int k = 2;
     {
         V2 d;
         f32 firstY = points[2].y - points[0].y;
-        d.x = points[2].x - points[0].x;
+        f32 firstX = points[2].x - points[0].x;
+        d.x = firstX;
         d.y = firstY;
         best = d.x * d.x + d.y * d.y;
     }
