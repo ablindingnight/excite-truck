@@ -147,7 +147,8 @@ void fn_802C9900(f32 alpha);
 void fn_802C9904(void);
 void fn_802C744C(s32 model, f32 m[4][3]);
 void fn_802C70AC(s32 model, f32 m[4][3], s32 a, u32 mask);
-void fn_8023389C(s32 font, u32 color, u32 justify, f32 m[4][3], const char* fmt, f32 x, f32 y, f32 z, f32 scale,
+// PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
+void fn_8023389C(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32 m[4][3], const char* fmt, f32 scale,
                  f32 xs, ...);
 s32 fn_802C6FC0(const char* name, int a, int b);
 s32 fn_80232578(const char* name);
@@ -700,8 +701,9 @@ void fn_802AD4C4(ArtAnim* a, f32 t, ArtXform* parent) {
                     int al = Round(av);
                     al = al > 0 ? al : 0;
                     al = al < 255 ? al : 255;
-                    fn_8023389C(e->handle, (al << 24) | (c & 0xFF0000) | (c & 0xFF00) | (c & 0xFF),
-                                e->text.justify, m, "%s", 0.0f, 0.0f, 0.0f, es * (ps * (scale[0] * e->text.scale)), 1.0f,
+                    fn_8023389C(e->handle, 0.0f, 0.0f, 0.0f,
+                                (al << 24) | (c & 0xFF0000) | (c & 0xFF00) | (c & 0xFF),
+                                e->text.justify, m, "%s", es * (ps * (scale[0] * e->text.scale)), 1.0f,
                                 e->text.text);
                 }
                 break;

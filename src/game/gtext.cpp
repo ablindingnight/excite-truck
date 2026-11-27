@@ -997,7 +997,8 @@ void PrintFormattedText(GTextFont* f, u32 color, int align, const char* fmt, f32
     DrawColoredText(buf, f, x, y, color, align, scale, z, xs);
 }
 
-void fn_8023389C(GTextFont* f, u32 color, int align, const UIXform* m, const char* fmt, f32 x, f32 y, f32 z,
+// PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: register-class sequences and last fixed vararg unchanged; original order unproven.
+void fn_8023389C(GTextFont* f, f32 x, f32 y, f32 z, u32 color, int align, const UIXform* m, const char* fmt,
                  f32 scale, f32 xs, ...) {
     char buf[128];
     va_list ap;
