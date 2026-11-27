@@ -1232,6 +1232,39 @@ inline void Challenge::Collect(int& i) {
 static inline f32 InitMidX(f32 a, f32 b) { return (a + b) * 0.5f; }
 static inline f32 InitMidZ(f32 a, f32 b) { return (a + b) * 0.5f; }
 
+// PROVISIONAL complete all-edge query; owns the consumed difference and actual path cursor.
+static inline int InitLongestPathEdge(TPath* p) {
+    TVec2* points = p->pts;
+    int best = -1;
+    f32 max = -999.0f;
+    for (int i = 1; i <= p->count; i++) {
+        TVec2* c = &points[i % p->count];
+        TVec2* b = &points[(i - 1) % p->count];
+        Delta2 d;
+        d.z = b->z - c->z;
+        d.x = b->x - c->x;
+        f32 length = d.x * d.x + d.z * d.z;
+        if (length > max) {
+            max = length;
+            best = i;
+        }
+    }
+    return best;
+}
+
+// PROVISIONAL complete perpendicular unit-direction operation; all original math retained.
+static inline void InitPerpendicularUnit(TVec2& dir) {
+    f32 x;
+    f32 z = dir.x;
+    f32 inv;
+    dir.x = -dir.z;
+    dir.z = z;
+    x = dir.x;
+    inv = 1.0f / (f32)sqrt(x * x + dir.z * dir.z);
+    dir.x *= inv;
+    dir.z *= inv;
+}
+
 inline void Challenge::Init(void) {
     ValueNode* n;
     const char* name = "growcoin.mod";
@@ -1264,44 +1297,33 @@ inline void Challenge::Init(void) {
             TPath* p;
             int i;
             t->path = p = ParseBoundPoints(n->FindChild("end"));
-            int best = -1;
-            f32 max = -999.0f;
-            for (i = 1; i <= p->count; i++) {
-                TVec2* c = &p->pts[i % p->count];
-                TVec2* b = &p->pts[(i - 1) % p->count];
-                Delta2 d;
-                d.z = b->z - c->z;
-                d.x = b->x - c->x;
-                if (d.x * d.x + d.z * d.z > max) {
-                    max = d.x * d.x + d.z * d.z;
-                    best = i;
-                }
-            }
+            int best = InitLongestPathEdge(p);
             {
-                ValVec3 e1;
-                ValVec3 e2;
+                // PROVISIONAL working-set declaration order, predicted from actual stack-list allocation.
                 ValVec3 n3;
-                TVec2* pa = &t->path->pts[(best - 1) % t->path->count];
+                ValVec3 e2;
+                ValVec3 e1;
+                Delta2 d2;
+                Delta2 d1;
+                TVec2 b;
+                TVec2 a;
+                TVec2* pa = &p->pts[(best - 1) % p->count];
                 t->ends[0].x = pa->x;
                 t->ends[0].y = 0.0f;
                 t->ends[0].z = pa->z;
-                TVec2 a;
-                a.x = t->ends[0].x;
-                a.z = t->ends[0].z;
                 TVec2* pb = &t->path->pts[best % t->path->count];
                 t->ends[1].x = pb->x;
                 t->ends[1].y = 0.0f;
                 t->ends[1].z = pb->z;
-                TVec2 b;
-                b.z = t->ends[1].z;
+                a.x = t->ends[0].x;
+                a.z = t->ends[0].z;
                 b.x = t->ends[1].x;
+                b.z = t->ends[1].z;
                 t->mid.x = InitMidX(a.x, b.x);
                 t->mid.z = InitMidZ(a.z, b.z);
-                Delta2 d2;
                 d2.x = a.x - b.x;
                 d2.z = a.z - b.z;
                 TVec2* c = &t->path->pts[(best + 1) % t->path->count];
-                Delta2 d1;
                 d1.x = c->x - b.x;
                 d1.z = c->z - b.z;
                 e1.x = d1.x;
@@ -1321,16 +1343,7 @@ inline void Challenge::Init(void) {
                     t->dir.z = b.z - t->mid.z;
                 }
             }
-            {
-                f32 x = -t->dir.z;
-                f32 z = t->dir.x;
-                f32 inv;
-                t->dir.x = x;
-                t->dir.z = z;
-                inv = 1.0f / (f32)sqrt(t->dir.x * t->dir.x + t->dir.z * t->dir.z);
-                t->dir.x *= inv;
-                t->dir.z *= inv;
-            }
+            InitPerpendicularUnit(t->dir);
             for (i = 0; i < 8; i++) {
                 t->crossed[i] = 0;
             }
