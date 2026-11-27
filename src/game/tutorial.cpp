@@ -5,6 +5,7 @@
 #include "game/mathutil.h"
 #include "game/common.h"
 #include "game/pathset.h"
+#include "game/bound.h"
 #include "game/rmtx.h"
 #include "game/sound.h"
 #include "game/ilayout.h"
@@ -141,23 +142,16 @@ s32 lbl_8055E304;    // current challenge index
 TaskList lbl_8042FDEC;
 
 // TVec3: valvec3.h's ValVec3.
-struct TVec2 {
-    f32 x;
-    f32 z;
-};
+typedef V2 TVec2; // Shared actual ParseBoundPoints point storage.
 static inline f32 Dot2(f32 ax, f32 bx, f32 az, f32 bz) { return ax * bx + az * bz; }
 static inline TVec2 Mid2(const TVec2& a, const TVec2& b) { /* Helper name unproven */
     TVec2 r;
     r.x = a.x + (b.x - a.x) / 2.0f;
-    r.z = a.z + 0.5f * (b.z - a.z);
+    r.y = a.y + 0.5f * (b.y - a.y);
     return r;
 }
 
-struct TPath {
-    s32 count;  // offset 0x0
-    u8 pad4[0x8 - 0x4];
-    TVec2 pts[1];  // offset 0x8
-};
+typedef Bound TPath; // Shared actual producer: n at0, cap at4, points at8.
 
 struct TCar {
     u8 pad0[0x10];
@@ -1171,7 +1165,7 @@ inline void Challenge::Collect(int& i) {
                                         f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.z * v.z);
                                         v.x *= inv;
                                         v.z *= inv;
-                                        if (Dot2(v.x, t->dir.x, v.z, t->dir.z) > 0.1f) {
+                                        if (Dot2(v.x, t->dir.x, v.z, t->dir.y) > 0.1f) {
                                             got++;
                                             t->active = 0;
                                             snd->Play();
@@ -1228,20 +1222,16 @@ inline void Challenge::Collect(int& i) {
 
 #pragma push
 #pragma opt_common_subs off  /* Pragma unproven: helps but not exact (PRAGSCAN_2026-11-15) */
-// Helper names unproven.
-static inline f32 InitMidX(f32 a, f32 b) { return (a + b) * 0.5f; }
-static inline f32 InitMidZ(f32 a, f32 b) { return (a + b) * 0.5f; }
-
 // PROVISIONAL complete all-edge query; owns the consumed difference and actual path cursor.
 static inline int InitLongestPathEdge(TPath* p) {
     TVec2* points = p->pts;
     int best = -1;
     f32 max = -999.0f;
-    for (int i = 1; i <= p->count; i++) {
-        TVec2* c = &points[i % p->count];
-        TVec2* b = &points[(i - 1) % p->count];
+    for (int i = 1; i <= p->n; i++) {
+        TVec2* c = &points[i % p->n];
+        TVec2* b = &points[(i - 1) % p->n];
         Delta2 d;
-        d.z = b->z - c->z;
+        d.z = b->y - c->y;
         d.x = b->x - c->x;
         f32 length = d.x * d.x + d.z * d.z;
         if (length > max) {
@@ -1257,12 +1247,12 @@ static inline void InitPerpendicularUnit(TVec2& dir) {
     f32 x;
     f32 z = dir.x;
     f32 inv;
-    dir.x = -dir.z;
-    dir.z = z;
+    dir.x = -dir.y;
+    dir.y = z;
     x = dir.x;
-    inv = 1.0f / (f32)sqrt(x * x + dir.z * dir.z);
+    inv = 1.0f / (f32)sqrt(x * x + dir.y * dir.y);
     dir.x *= inv;
-    dir.z *= inv;
+    dir.y *= inv;
 }
 
 inline void Challenge::Init(void) {
@@ -1307,25 +1297,27 @@ inline void Challenge::Init(void) {
                 Delta2 d1;
                 TVec2 b;
                 TVec2 a;
-                TVec2* pa = &p->pts[(best - 1) % p->count];
+                TVec2* pa = &p->pts[(best - 1) % p->n];
                 t->ends[0].x = pa->x;
                 t->ends[0].y = 0.0f;
-                t->ends[0].z = pa->z;
-                TVec2* pb = &t->path->pts[best % t->path->count];
+                t->ends[0].z = pa->y;
+                TVec2* pb = &t->path->pts[best % t->path->n];
                 t->ends[1].x = pb->x;
                 t->ends[1].y = 0.0f;
-                t->ends[1].z = pb->z;
+                t->ends[1].z = pb->y;
                 a.x = t->ends[0].x;
-                a.z = t->ends[0].z;
+                a.y = t->ends[0].z;
                 b.x = t->ends[1].x;
-                b.z = t->ends[1].z;
-                t->mid.x = InitMidX(a.x, b.x);
-                t->mid.z = InitMidZ(a.z, b.z);
+                b.y = t->ends[1].z;
+                t->mid.x = a.x + b.x;
+                t->mid.y = a.y + b.y;
+                t->mid.x *= 0.5f;
+                t->mid.y *= 0.5f;
                 d2.x = a.x - b.x;
-                d2.z = a.z - b.z;
-                TVec2* c = &t->path->pts[(best + 1) % t->path->count];
+                d2.z = a.y - b.y;
+                TVec2* c = &t->path->pts[(best + 1) % t->path->n];
                 d1.x = c->x - b.x;
-                d1.z = c->z - b.z;
+                d1.z = c->y - b.y;
                 e1.x = d1.x;
                 e1.y = 0.0f;
                 e1.z = d1.z;
@@ -1337,10 +1329,10 @@ inline void Challenge::Init(void) {
                 PSVECCrossProduct((const Vec*)&e1, (const Vec*)&e2, (Vec*)&n3);
                 if (n3.y > 0.0f) {
                     t->dir.x = a.x - t->mid.x;
-                    t->dir.z = a.z - t->mid.z;
+                    t->dir.y = a.y - t->mid.y;
                 } else {
                     t->dir.x = b.x - t->mid.x;
-                    t->dir.z = b.z - t->mid.z;
+                    t->dir.y = b.y - t->mid.y;
                 }
             }
             InitPerpendicularUnit(t->dir);
@@ -1538,9 +1530,9 @@ inline void ChalList::Start(void) {
     exit = 0;
     done = 0;
     b.x = 9999.0f;
-    b.z = 9999.0f;
+    b.y = 9999.0f;
     a.x = 1.0f;
-    a.z = 0.0f;
+    a.y = 0.0f;
     fn_802A95A8(&b, &a);
     fn_80276CB0("challist", 0);
     {
@@ -1725,7 +1717,7 @@ static inline void ReadBound(ValueNode* n, int k, TVec2* w) {
     fn_801345D8(key, sizeof(key), "bound%d", k);
     ValPoint p = n->GetPoint(key);
     w->x = p.x;
-    w->z = p.y;
+    w->y = p.y;
 }
 
 // Helper names unproven.
@@ -1737,7 +1729,7 @@ static inline const f32& QueryReadStridedCoordinate(const void* coordinateBase, 
 // Complete coordinate midpoint name/API/ownership PROVISIONAL; both endpoint pairs consumed.
 static inline TVec2 QueryCoordinateMidpoint(f32 ax, f32 bx, f32 az, f32 bz) {
     TVec2 m;
-    m.z = az + 0.5f * (bz - az);
+    m.y = az + 0.5f * (bz - az);
     m.x = ax + 0.5f * (bx - ax);
     return m;
 }
@@ -1751,18 +1743,18 @@ static inline int QueryLongestSide(const TVec2* points) {
     int k = 2;
     {
         TVec2 d;
-        f32 firstY = points[2].z - points[0].z;
+        f32 firstY = points[2].y - points[0].y;
         f32 firstX = points[2].x - points[0].x;
         d.x = firstX;
-        d.z = firstY;
-        best = d.x * d.x + d.z * d.z;
+        d.y = firstY;
+        best = d.x * d.x + d.y * d.y;
     }
     for (int edge = 0; edge < 2; edge++) {
-        dy = points[edge].z - points[edge + 1].z;
+        dy = points[edge].y - points[edge + 1].y;
         dx = points[edge].x - points[edge + 1].x;
         e.x = dx;
-        e.z = dy;
-        f32 len = e.x * e.x + e.z * e.z;
+        e.y = dy;
+        f32 len = e.x * e.x + e.y * e.y;
         if (len > best) {
             best = len;
             k = edge;
@@ -1788,9 +1780,9 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             int best;
             f32 spd;
             pos.x = 0.0f;
-            pos.z = 0.0f;
+            pos.y = 0.0f;
             dir.x = 0.0f;
-            dir.z = 0.0f;
+            dir.y = 0.0f;
             TVec2* w = pts;
             for (k = 0; k < 3; w++, k++) {
                 ReadBound(place, k, w);
@@ -1803,13 +1795,13 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 pos = QueryCoordinateMidpoint(
                     QueryReadStridedCoordinate(&pts[0].x, selectedByteOffset),
                     QueryReadStridedCoordinate(&pts[0].x, nextByteOffset),
-                    QueryReadStridedCoordinate(&pts[0].z, selectedByteOffset),
-                    QueryReadStridedCoordinate(&pts[0].z, nextByteOffset));
+                    QueryReadStridedCoordinate(&pts[0].y, selectedByteOffset),
+                    QueryReadStridedCoordinate(&pts[0].y, nextByteOffset));
                 dir.x = pts[(best + 2) % 3].x - pos.x;
-                dir.z = pts[(best + 2) % 3].z - pos.z;
-                inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.z * dir.z);
+                dir.y = pts[(best + 2) % 3].y - pos.y;
+                inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
                 dir.x *= inv;
-                dir.z *= inv;
+                dir.y *= inv;
             }
             if (place->GetBool("on_racingline", 1)) {
                 LineFollower it;
@@ -1823,13 +1815,13 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 it.Locate((V2*)&pos, 0, (ILPos*)&h, 0);
                 n = h.node;
                 pos.x = n->x + h.t * (n->next->x - n->x);
-                pos.z = n->z + h.t * (n->next->z - n->z);
+                pos.y = n->z + h.t * (n->next->z - n->z);
                 dir.x = n->dx + h.t * (n->next->dx - n->dx);
                 f32 dzv = n->dz;
-                dir.z = dzv + h.t * (n->next->dz - dzv);
-                inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.z * dir.z);
+                dir.y = dzv + h.t * (n->next->dz - dzv);
+                inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
                 dir.x *= inv;
-                dir.z *= inv;
+                dir.y *= inv;
             }
             fn_801B7C8C((TCar*)carp, &pos, &dir);
             spd = 0.44444445f * place->GetFloat("speed", 0.0f);
