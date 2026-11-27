@@ -1323,6 +1323,21 @@ static inline void QueryLineHeight(LineFollower* follower, f32 ahead, V2* pos, f
 }
 
 // PROVISIONAL local call-site boundary; other callers retain existing helper.
+// PROVISIONAL: two real line samples and their actual conditional speed result.
+static inline void QueryTransitionTargets(u8* d, f32 ahead, f32 at,
+                                       V2* pa, V2* da, ILPos* a,
+                                       V2* pb, V2* db, ILPos* b, f32* speed, V2* pos) {
+    f32 speedValues[2];
+    fn_80135B9C((LineFollower*)(d + 0x168), ahead, pa, da, &speedValues[0], a);
+    fn_80135B9C((LineFollower*)(d + 0x19C), ahead, pb, db, &speedValues[1], b);
+    if (speed) {
+        *speed = speedValues[0] + ((at - F32(d, 0x1D0)) / 1.5f) * (speedValues[1] - speedValues[0]);
+    }
+    if (pos) {
+        *pos = LerpV2(*pa, *pb, (at - F32(d, 0x1D0)) / 1.5f);
+    }
+}
+
 static inline void TargetLineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* height) {
     f32 at = F32(d, 0x26C);
     int blend = at - F32(d, 0x1D0) < 1.5f;
@@ -1333,16 +1348,7 @@ static inline void TargetLineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* h
         V2 pb;
         V2 da;
         V2 db;
-        f32 sa;
-        f32 sb;
-        fn_80135B9C((LineFollower*)(d + 0x168), ahead, &pa, &da, &sa, &a);
-        fn_80135B9C((LineFollower*)(d + 0x19C), ahead, &pb, &db, &sb, &b);
-        if (speed) {
-            *speed = sa + ((at - F32(d, 0x1D0)) / 1.5f) * (sb - sa);
-        }
-        if (pos) {
-            *pos = LerpV2(pa, pb, (at - F32(d, 0x1D0)) / 1.5f);
-        }
+        QueryTransitionTargets(d, ahead, at, &pa, &da, &a, &pb, &db, &b, speed, pos);
         if (height) {
             f32 ha = LerpRev(a.seg->next->height, a.seg->height, a.t);
             f32 hb = LerpRev(b.seg->next->height, b.seg->height, b.t);
@@ -1354,6 +1360,33 @@ static inline void TargetLineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* h
         fn_80135B9C((LineFollower*)(d + 0x19C), ahead, pos, 0, speed, 0);
     }
 }
+// PROVISIONAL: complete real relative-position query and used forward value.
+static inline f32 RelativeForwardDistance(Pair* pair, int car) {
+    V2 rel;
+    fn_80137788(pair, car, &rel);
+    return rel.y;
+}
+
+// PROVISIONAL: complete real debug chase-target update.
+static inline void ChaseLineTargets(u8* d, u8* out) {
+    s32 lead = S32(d, 0x2C4);
+    if (lead != -1) {
+        Pair* pr = lbl_8055E0D0->Rec(S32(d, 0x290))->table[lead];
+        if (pr->dist2 < 2500.0f) {
+            u8* car = fn_8017960C(lead);
+            f32 forward = RelativeForwardDistance(pr, S32(d, 0x290));
+            if (forward > 0.0f) {
+                F32(out, 0x0) = F32(car, 0x60);
+                F32(out, 0x4) = F32(car, 0x68);
+                F32(out, 0x8) = AiAdd(22.222223f, F32(car, 0x25CC));
+            } else {
+                f32 v = F32(car, 0x25CC) - 4.4444447f;
+                F32(out, 0x8) = v > 4.4444447f ? v : 4.4444447f;
+            }
+        }
+    }
+}
+
 void fn_80194FD0(u8* d, u8* out, f32 t) {
     f32 ahead = InitialTargetDistance(d, out);
     TargetLineAhead(d, ahead, (V2*)out, (f32*)(out + 0x8), (f32*)(d + 0x8));
@@ -1377,23 +1410,7 @@ void fn_80194FD0(u8* d, u8* out, f32 t) {
     }
     int chase = (lbl_8055D430 & 1) && (lbl_8055D430 & 0x20);
     if (chase) {
-        s32 lead = S32(d, 0x2C4);
-        if (lead != -1) {
-            Pair* pr = lbl_8055E0D0->Rec(S32(d, 0x290))->table[lead];
-            if (pr->dist2 < 2500.0f) {
-                u8* car = fn_8017960C(lead);
-                V2 rel;
-                fn_80137788(pr, S32(d, 0x290), &rel);
-                if (rel.y > 0.0f) {
-                    F32(out, 0x0) = F32(car, 0x60);
-                    F32(out, 0x4) = F32(car, 0x68);
-                    F32(out, 0x8) = AiAdd(22.222223f, F32(car, 0x25CC));
-                } else {
-                    f32 v = F32(car, 0x25CC) - 4.4444447f;
-                    F32(out, 0x8) = v > 4.4444447f ? v : 4.4444447f;
-                }
-            }
-        }
+        ChaseLineTargets(d, out);
     }
     ((AISink*)PTR(d, 0x28C))->v28(out, out + 0x8, d + 0x2D0);
 }
