@@ -404,7 +404,7 @@ static inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     f32 s = sqrt(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
     v[i] = 0.5f * s;
     s = 0.5f / s;
-    q->w = (m[j][k] - m[k][j]) * s;
+    v[3] = (m[j][k] - m[k][j]) * s;
     v[j] = (m[i][j] + m[j][i]) * s;
     v[k] = (m[i][k] + m[k][i]) * s;
 }
@@ -420,7 +420,7 @@ static inline void MtxToQuat(const BMtx33* f, Quat* q) {
         q->y = (m[2][0] - m[0][2]) * s;
         q->z = (m[0][1] - m[1][0]) * s;
     } else {
-        MtxToQuatAxis((f32(*)[3])f, q);
+        MtxToQuatAxis((f32(*)[3])m, q);
     }
 }
 
@@ -790,7 +790,7 @@ void HermiteDrone::UpdateReverse(f32 dt) {
             r.zy = 0.0f;
             r.zz = c;
             MtxMul(mp, rp, mp);
-            MtxToQuat(mp, &q1);
+            MtxToQuat(&m, &q1);
         }
     }
     if (d->count - 1 != seg % d->count) {
