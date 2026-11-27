@@ -184,9 +184,8 @@ static inline int Sample(int x, int z, f32* out, s32* mat, u16* unused) {
 static inline f32 HeightSquare(const f32& value) { return value * value; }
 
 // PROVISIONAL real scalar polynomial operations; original names/boundaries unproven.
-// PROVISIONAL: cubic coefficient from actual tangent sum and interval chord.
-static inline f32 HeightCubicFromTangentSum(f32 tangentSum, f32 delta) {
-    f32 twiceChord = 2.0f * delta;
+// PROVISIONAL: actual coefficient difference from its two arithmetic inputs.
+static inline f32 HeightCoefficientDifference(f32 tangentSum, f32 twiceChord) {
     return tangentSum - twiceChord;
 }
 
@@ -263,7 +262,8 @@ static inline f32 SplinePD(const f32* p, int s, f32 t, f32* deriv) {
     m2 = k * (p3 - p1);
     c2 = HeightSplineQuadratic(m1, m2, d);
     f32 tangentSum = m1 + m2;
-    c3 = HeightCubicFromTangentSum(tangentSum, d);
+    f32 twiceChord = 2.0f * d;
+    c3 = HeightCoefficientDifference(tangentSum, twiceChord);
     if (deriv) {
         *deriv = m1 + (3.0f * c3 * t2 + 2.0f * c2 * t);
     }
@@ -283,7 +283,8 @@ static inline f32 HeightNormalXZ(const f32* p, int s, f32 t, const f32& zSlope, 
     m1 = k * (p2 - p0);
     m2 = k * (p3 - p1);
     f32 tangentSum = m1 + m2;
-    c3 = HeightCubicFromTangentSum(tangentSum, d);
+    f32 twiceChord = 2.0f * d;
+    c3 = HeightCoefficientDifference(tangentSum, twiceChord);
     c2 = 3.0f * d - 2.0f * m1 - m2;
     f32 negativeZ = -zSlope;
     normalZ = negativeZ;
