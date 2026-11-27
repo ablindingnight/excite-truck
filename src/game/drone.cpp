@@ -366,8 +366,7 @@ static inline void MtxMul(BMtx33* d, const BMtx33* const& a, const BMtx33* b) {
 }
 
 // The rotation of a unit quaternion.
-// Helper name/API unproven: return the actual produced matrix.
-static inline BMtx33* QuatToMtx(BMtx33* m, const Quat* q) {
+static inline void QuatToMtx(BMtx33* m, const Quat* q) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -389,7 +388,6 @@ static inline BMtx33* QuatToMtx(BMtx33* m, const Quat* q) {
     m->xz = xz - wy;
     m->yz = yz + wx;
     m->zz = 1.0f - (xx + yy);
-    return m;
 }
 
 
@@ -757,6 +755,51 @@ static inline HermiteKey* FirstPingKey(HermitePathData* path, int count, int i, 
     return &keys[-i];
 }
 
+// Helper name/API unproven: write the actual quaternion matrix through columns.
+// Keep the verified diagonal/product order; advances select the next column.
+static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
+    f32 x2 = q->x + q->x;
+    f32 y2 = q->y + q->y;
+    f32 z2 = q->z + q->z;
+    f32 xx = q->x * x2;
+    f32 yy = q->y * y2;
+    f32 zz = q->z * z2;
+    f32 wx = q->w * x2;
+    f32 yz = q->y * z2;
+    f32 wy = q->w * y2;
+    f32 wz = q->w * z2;
+    f32 xy = q->x * y2;
+    f32 xz = q->x * z2;
+    dst[0] = 1.0f - (yy + zz);
+    dst[4] = 1.0f - (xx + zz);
+    dst[3] = xy - wz;
+    dst[6] = xz + wy;
+    ++dst;
+    dst[0] = xy + wz;
+    dst[6] = yz - wx;
+    ++dst;
+    dst[0] = xz - wy;
+    dst[3] = yz + wx;
+    dst[6] = 1.0f - (xx + yy);
+}
+
+// Helper name/API unproven: write the complete Y rotation through its three rows.
+static inline void WriteYRotation(f32* dst, f32 angle) {
+    f32 c = cos(angle);
+    f32 s = sin(angle);
+    dst[0] = c;
+    dst[1] = 0.0f;
+    dst[2] = -s;
+    dst += 3;
+    dst[0] = 0.0f;
+    dst[1] = 1.0f;
+    dst[2] = 0.0f;
+    dst += 3;
+    dst[0] = s;
+    dst[1] = 0.0f;
+    dst[2] = c;
+}
+
 void HermiteDrone::UpdateReverse(f32 dt) {
     HermitePathData* d = entry->data;
     HermiteKey* k = d->Ping(seg);
@@ -780,20 +823,9 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         if (next >= d->count && next < d->count * 2) {
             BMtx33 m;
             BMtx33 r;
-            BMtx33* mp = QuatToMtx(&m, &q1);
-            BMtx33* rp = &r;
-            f32 c = cos(3.1415927f);
-            f32 s = sin(3.1415927f);
-            r.xx = c;
-            r.xy = 0.0f;
-            r.xz = -s;
-            r.yx = 0.0f;
-            r.yy = 1.0f;
-            r.yz = 0.0f;
-            r.zx = s;
-            r.zy = 0.0f;
-            r.zz = c;
-            MtxMul(mp, rp, mp);
+            WriteQuaternionMatrix((f32*)&m, &q1);
+            WriteYRotation((f32*)&r, 3.1415927f);
+            MtxMul(&m, &r, &m);
             MtxToQuat(&m, &q1);
         }
     }
