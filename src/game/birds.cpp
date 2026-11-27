@@ -34,12 +34,12 @@ extern f32 lbl_8055E3C8;    // time
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // BirdVec: rvec.h's RVec3.
+// Struct boundary unproven: 16-byte copied movement configuration; position is separate.
 struct BoidDesc {
     f32 radius;    // offset 0x0
     f32 turn;      // offset 0x4
     f32 speedMin;  // offset 0x8
     f32 speedMax;  // offset 0xC
-    RVec3 pos;      // offset 0x10
 };
 
 struct Boid {
@@ -135,11 +135,12 @@ FlockList lbl_804BD6C4;
 f32 lbl_8055F8D4;  // frame time
 f32 lbl_8055F8D8;  // last time
 
-static inline void InitBoid(Boid* b, const BoidDesc* d) {
+// Helper signature/name unproven: independent configuration and position input.
+static inline void InitBoid(Boid* b, const BoidDesc* d, const RVec3& pos) {
     memcpy(&b->radius, d, 0x10);
-    b->pos.x = d->pos.x;
-    b->pos.y = d->pos.y;
-    b->pos.z = d->pos.z;
+    b->pos.x = pos.x;
+    b->pos.y = pos.y;
+    b->pos.z = pos.z;
     f32 z = fn_80287BC8(-10.0f, 10.0f);
     b->vel.x = fn_80287BC8(-10.0f, 10.0f);
     b->vel.y = 0.0f;
@@ -242,7 +243,27 @@ static inline Flock* FlockAt(int i) {
     return lbl_804BD6C4.data[i];
 }
 
+// Helper names unproven: alias-safe vector copy and sum, like MulM below.
+static inline void CopyPosition(RVec3* out, const RVec3& p) {
+    f32 x = p.x;
+    f32 y = p.y;
+    f32 z = p.z;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
+static inline void AddPosition(RVec3* out, const RVec3& p, const RVec3& off) {
+    f32 x = p.x + off.x;
+    f32 y = p.y + off.y;
+    f32 z = p.z + off.z;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
+
 void fn_802A86A4(void) {
+    RVec3 off;
+    RVec3 pos;
     Boid* b;
     f32 r;
     int j;
@@ -252,12 +273,12 @@ void fn_802A86A4(void) {
         BoidDesc d;
         f = FlockAt(i);
         memset(&d, 0, 0);
-        d.pos.Set(f->pt.x, f->pt.y, f->pt.z);
+        CopyPosition(&pos, f->pt);
         d.turn = f->flockTurn;
         d.radius = f->flockRad;
         d.speedMax = f->flockSpeed;
         d.speedMin = f->flockSpeed;
-        InitBoid(&f->lead, &d);
+        InitBoid(&f->lead, &d, pos);
         d.turn = f->birdTurn;
         d.radius = f->birdRad;
         d.speedMax = f->birdSpeedMax;
@@ -265,9 +286,9 @@ void fn_802A86A4(void) {
         r = f->birdRad / 4.0f;
         for (j = 0; j < f->birds.n; j++) {
             b = &f->birds.data[j];
-            RVec3 off(fn_80287BC8(-r, r), fn_80287BC8(-r, r), fn_80287BC8(-r, r));
-            d.pos.Set(f->lead.pos.x + off.x, f->lead.pos.y + off.y, f->lead.pos.z + off.z);
-            InitBoid(b, &d);
+            off.Set(fn_80287BC8(-r, r), fn_80287BC8(-r, r), fn_80287BC8(-r, r));
+            AddPosition(&pos, f->lead.pos, off);
+            InitBoid(b, &d, pos);
         }
     }
 }
