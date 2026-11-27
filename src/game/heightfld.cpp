@@ -184,12 +184,14 @@ static inline int Sample(int x, int z, f32* out, s32* mat, u16* unused) {
 static inline f32 HeightSquare(const f32& value) { return value * value; }
 
 // PROVISIONAL real scalar polynomial operations; original names/boundaries unproven.
-static inline f32 HeightSplineCubic(f32 first, f32 second, f32 delta) {
-    return first + second - 2.0f * delta;
+// PROVISIONAL: cubic coefficient from actual tangent sum and interval chord.
+static inline f32 HeightCubicFromTangentSum(f32 tangentSum, f32 delta) {
+    f32 twiceChord = 2.0f * delta;
+    return tangentSum - twiceChord;
 }
+
 static inline f32 HeightSplineQuadratic(f32 first, f32 second, f32 delta) {
-    first = 2.0f * first;
-    first = 3.0f * delta - first;
+    first = 3.0f * delta - 2.0f * first;
     return first - second;
 }
 static inline f32 HeightCube(f32 value) {
@@ -201,7 +203,7 @@ static inline f32 HeightCube(f32 value) {
 
 static inline f32 SplineD(f32 p0, f32 p1, f32 p2, f32 p3, f32 t, f32* deriv) {
     f32 t2 = t * t;
-    f32 t3 = Mul(t2, t);
+    f32 t3 = HeightCube(t);
     f32 half = 0.5f;
     f32 m1 = half * (p2 - p0);
     f32 d = p2 - p1;
@@ -260,7 +262,8 @@ static inline f32 SplinePD(const f32* p, int s, f32 t, f32* deriv) {
     m1 = k * (p2 - p0);
     m2 = k * (p3 - p1);
     c2 = HeightSplineQuadratic(m1, m2, d);
-    c3 = HeightSplineCubic(m1, m2, d);
+    f32 tangentSum = m1 + m2;
+    c3 = HeightCubicFromTangentSum(tangentSum, d);
     if (deriv) {
         *deriv = m1 + (3.0f * c3 * t2 + 2.0f * c2 * t);
     }
@@ -279,21 +282,26 @@ static inline f32 HeightNormalXZ(const f32* p, int s, f32 t, const f32& zSlope, 
     t3 = t2 * t;
     m1 = k * (p2 - p0);
     m2 = k * (p3 - p1);
-    c3 = HeightSplineCubic(m1, m2, d);
+    f32 tangentSum = m1 + m2;
+    c3 = HeightCubicFromTangentSum(tangentSum, d);
     c2 = 3.0f * d - 2.0f * m1 - m2;
     f32 negativeZ = -zSlope;
     normalZ = negativeZ;
     return -(p1 + (m1 * t + (c3 * t3 + c2 * t2)));
 }
 
+// PROVISIONAL indexed float grid read; same-unit TileH accessor donor.
+static inline f32 ReadHeightGridPoint(const f32 g[4][4], int row, int column) {
+    return g[row][column];
+}
+
 f32 fn_801DB514(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     f32 col[4];
     f32 dcol[4];
     for (int i = 0; i < 4; i++) {
-        f32 p1 = g[1][i];
         f32 p2 = g[2][i];
         f32 p3 = g[3][i];
-        col[i] = SplineD(g[0][i], p1, p2, p3, fx, &dcol[i]);
+        col[i] = SplineD(g[0][i], ReadHeightGridPoint(g, 1, i), p2, p3, fx, &dcol[i]);
     }
     f32 dz;
     f32 h = SplinePD(col, 1, fz, &dz);
