@@ -129,7 +129,7 @@ public:
     void Init(TObj* o, HermitePathData* d);
     void Update(f32 dt);
     void Draw(void);
-    void Start(HermiteEntry* e);
+    void Start(const HermiteEntry* e);
     void Curve(const HermiteKey* k0, const HermiteKey* k1, const HermiteKey* k2, const HermiteKey* k3, f32 t);
     void Turn(f32 t);
     void UpdateLoop(f32 dt);
@@ -137,7 +137,7 @@ public:
     void UpdateRestock(f32 dt);
 
     const char* name;     // offset 0x0
-    HermiteEntry* entry;  // offset 0x4
+    const HermiteEntry* entry;  // offset 0x4
     void* model;          // offset 0x8
     OFrame frame;         // offset 0xC
     s32 seg;              // offset 0x3C
@@ -635,7 +635,7 @@ static inline void QuatToFrame(OFrame* f, const Quat* q) {
     f->z.z = 1.0f - (xx + yy);
 }
 
-void HermiteDrone::Start(HermiteEntry* e) {
+void HermiteDrone::Start(const HermiteEntry* e) {
     HermitePathData* d;
     entry = e;
     d = e->data;
