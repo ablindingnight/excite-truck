@@ -68,23 +68,26 @@ struct MWF {
     f32 v;
 };
 
+// PROVISIONAL names and operation boundaries: same consumed scalar-value and
+// scalar-field queries as exact carbody/masslist solver-vector conversions.
+static inline MWF MWScalarValue(f32 value) { return MWF(value); }
+static inline f32 MWScalarLane(const MWF& value) { return value.v; }
+
 /* Helper names unproven (RVec3, MWF, MWV4, Set, Sol): the shapes are carbody's CbVec4 family; MWF (a one-float value) reproduces retail's float store + word copy of the w lane. */
 struct MWV4 {
     MWV4(void) {}
     MWV4(MWSolVec s) {
-        MWF f(s.w);
-        Set(RVec3(s.x, s.y, s.z), f);
+        SetWP(MWScalarValue(s.w), RVec3(s.x, s.y, s.z));
     }
     MWV4& operator=(MWSolVec s) {
-        MWF f(s.w);
-        Set(RVec3(s.x, s.y, s.z), f);
+        SetWP(MWScalarValue(s.w), RVec3(s.x, s.y, s.z));
         return *this;
     }
-    void Set(const RVec3& p, MWF w_) {
+    void SetWP(MWF w_, const RVec3& p) {
         x = p.x;
         y = p.y;
         z = p.z;
-        w = w_.v;
+        w = MWScalarLane(w_);
     }
     MWSolVec Sol(void) const { return MWSolVec4(x, y, z, w); }
     f32& operator[](int i) { return (&x)[i]; }
