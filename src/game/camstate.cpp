@@ -393,7 +393,7 @@ double cos(double x);
 // CamVec: rvec.h's RVec3.
 // Helper name unproven: a point plus an offset, written straight into its destination (retail stores the three sums
 // directly into the frame offset's position; the operator form goes through a temporary).
-static inline void AddInto(RVec3& out, CVec3 a, const RVec3& b) {
+static inline void AddInto(RVec3& out, const CVec3& a, const RVec3& b) {
     out.x = a.x + b.x;
     out.y = a.y + b.y;
     out.z = a.z + b.z;
@@ -516,16 +516,15 @@ void SetupFixedCameraPose(u8* p) {
 }
 
 // As SetupFixedCameraPose, but the offset follows the car's first point (0x2450) instead of the preset's.
-// Form unproven: the record comes in through a CONST formal (cast back for the writes). Retail hoists the preset
-// copy's loads above the pose stores, which only the const formal's alias class gives (FACTS 2026-11-17 10:45);
-// the real parameter type is unknown (u8* is a stand-in). Same for the twin fn_802756A4.
-void fn_80275410(const u8* p) {
+// Snapshot the car point before changing the frame; the sum borrows that stable value.
+void fn_80275410(u8* p) {
     CamRec* cr = (CamRec*)p;
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
+    const CVec3 point = *(CVec3*)(cr->car + 0x2450);
     *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
-    AddInto(f.pos, *(CVec3*)(cr->car + 0x2450), RVec3(0.8f, 0.65f, -1.75f));
+    AddInto(f.pos, point, RVec3(0.8f, 0.65f, -1.75f));
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     fn_801BFD34((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul((Mat3*)&cr->pose, &f.rot, (Mat3*)&cr->carFrame);
@@ -534,14 +533,14 @@ void fn_80275410(const u8* p) {
 }
 
 // As SetupFixedCameraPose, but the offset follows the car's second point (0x2538) instead of the preset's.
-void fn_802756A4(const u8* p) {  // Form unproven: const formal, see fn_80275410
+void fn_802756A4(u8* p) {
     CamRec* cr = (CamRec*)p;
-    u8* car = cr->car;
     const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
+    const CVec3 point = *(CVec3*)(cr->car + 0x2538);
     *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
-    AddInto(f.pos, *(CVec3*)(car + 0x2538), RVec3(0.85f, 0.9f, 2.0f));
+    AddInto(f.pos, point, RVec3(0.85f, 0.9f, 2.0f));
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     fn_801BFD34((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul((Mat3*)&cr->pose, &f.rot, (Mat3*)&cr->carFrame);

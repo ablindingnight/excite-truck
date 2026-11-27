@@ -1226,7 +1226,7 @@ config.libs.append(
             Object(Matching, "game/camframe.cpp"),
             Object(Matching, "game/camfov.cpp"),
             Object(Matching, "game/physcam.cpp"),
-            Object(NonMatching, "game/camstate.cpp"),
+            Object(Matching, "game/camstate.cpp"),
             Object(Matching, "game/namedcam.cpp"),
             Object(Matching, "game/cscript.cpp"),
             Object(Matching, "game/stub18.cpp"),
