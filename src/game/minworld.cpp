@@ -206,44 +206,23 @@ void fn_802526E0(MWMtx* m) {
 }
 
 
-/* Helper name unproven */ static inline void Scale3(MWVec4* v, f32 k) { v->x = v->x * k; v->y = v->y * k; v->z = v->z * k; }
-// Apply tangent velocity and terrain response.
-/* Helper name unproven */
-static inline void ApplyTerrainResponse(MWBody* b, const MWVec4& p, const MWVec2& e, const MWVec2& t) {
-        MWVec4 up;
-        MWVec4 n;
-        MWVec4 a;
-        MWVec4 fwd;
-        f32 radial;
-        MWVec2 zz;
-        zz.x = b->z.x;
-        zz.y = b->z.z;
-        b->vel = MWVec4(t.x, b->vel.y, t.y);
-        radial = -2.5f * (zz.x * e.x + zz.y * e.y);
-        f32 h;
-        f32 depth;
-        fwd = MWVec4(b->z.x, b->z.y, b->z.z);
-        a = b->accel;
-        a.y = radial;
-        up = MWVec4(b->x.x, b->x.y, b->x.z);
-        h = fn_801DCF48((ValVec3*)&n, p.x, p.z);
-        depth = p.y - h;
-        depth = 0.0f > depth ? 0.0f : depth;
-        if (depth > 1.5f) {
-            f32 u = PSVECDotProduct((const Vec*)&n, (const Vec*)&fwd);
-            f32 v = -PSVECDotProduct((const Vec*)&n, (const Vec*)&up);
-            f32 u3 = Mul(u * u, u);
-            f32 v3 = Mul(v * v, v);
-            a.x = a.x + up.x * u3 + fwd.x * v3;
-            a.y = a.y + up.y * u3 + fwd.y * v3;
-            a.z = a.z + up.z * u3 + fwd.z * v3;
-            Scale3(&a, 0.98f);
-        }
-        b->accel = MWVec4(a.x, a.y, a.z);
-    }
+/* Helper name unproven */ static inline void Scale3(RVec3* v, f32 k) { v->x = v->x * k; v->y = v->y * k; v->z = v->z * k; }
+// Actual XYZ record copy; original name/boundary provisional.
+static inline void MWCopyDirection3(RVec3& dst, const MWVec4& value) {
+    dst.x = value.x;
+    dst.y = value.y;
+    dst.z = value.z;
+}
 
 void fn_8025280C(MWBody* b, f32 speed) {
     MWVec4 p(b->pos.x, b->pos.y, b->pos.z);
+    ValVec3 velocity;
+    RVec3 a;
+    // PROVISIONAL working-set declaration order and snapshot boundary.
+    // Read the complete actual orientation; the middle row's stores survive
+    // even though this response consumes only X/Z (as in the retail body).
+    RVec3 axisZ, axisY, axisX;
+    ValVec3 n;
     MWVec2 d;
     d.x = p.x;
     d.y = p.z;
@@ -278,7 +257,39 @@ void fn_8025280C(MWBody* b, f32 speed) {
         t.x = t.x * k;
         t.y = t.y * k;
     }
-    ApplyTerrainResponse(b, p, e, t);
+    {
+        f32 radial;
+        MWVec2 zz;
+        zz.x = b->z.x;
+        zz.y = b->z.z;
+
+        velocity.Set(t.x, b->vel.y, t.y);
+        b->vel = MWVec4(velocity.x, velocity.y, velocity.z);
+        radial = -2.5f * (zz.x * e.x + zz.y * e.y);
+        f32 h;
+        f32 depth;
+        { // PROVISIONAL complete response snapshot, actual caller body root.
+            axisZ.Set(b->z.x, b->z.y, b->z.z);
+            MWCopyDirection3(a, b->accel);
+            axisY.Set(b->y.x, b->y.y, b->y.z);
+            axisX.Set(b->x.x, b->x.y, b->x.z);
+        }
+        a.y = radial;
+        h = fn_801DCF48(&n, p.x, p.z);
+        depth = p.y - h;
+        depth = 0.0f > depth ? 0.0f : depth;
+        if (depth > 1.5f) {
+            f32 u = PSVECDotProduct((const Vec*)&n, (const Vec*)&axisZ);
+            f32 v = -PSVECDotProduct((const Vec*)&n, (const Vec*)&axisX);
+            f32 u3 = Mul(u * u, u);
+            f32 v3 = Mul(v * v, v);
+            a.x = a.x + axisX.x * u3 + axisZ.x * v3;
+            a.y = a.y + axisX.y * u3 + axisZ.y * v3;
+            a.z = a.z + axisX.z * u3 + axisZ.z * v3;
+            Scale3(&a, 0.98f);
+        }
+        b->accel = MWVec4(a.x, a.y, a.z);
+    }
 }
 
 void fn_80252B88(int i) {
