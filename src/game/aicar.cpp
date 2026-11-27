@@ -2542,6 +2542,7 @@ void fn_80197BD0(u8* d, u8* out) {
     int fade = 1;
     f32 lo = lbl_8055A488;
     f32 hi = 1.1f * lbl_8055A48C;
+    u8* followingDestination;
     if (U8(d, 0xFC)) {
         if (F32(d, 0xEC) < 4.0f || S32(d, 0x100) > 1) {
             fn_8019315C(d, S32(d, 0x114));
@@ -2591,11 +2592,17 @@ void fn_80197BD0(u8* d, u8* out) {
                 }
                 fade = 0;
             }
+            followingDestination = out;
+            goto followingReady;
         }
+        followingDestination = out;
     } else {
         S32(d, 0x114) = -1;
         S32(d, 0x118) = -1;
+        followingDestination = out;
     }
+followingReady:
+    out = followingDestination;
     if (F32(d, 0xF0) > 0.05f) {
         f32 at = F32(d, 0xF4);
         U8(d, 0x250) = 1;
