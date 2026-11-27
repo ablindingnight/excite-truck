@@ -637,8 +637,8 @@ void HermiteDrone::Start(const HermiteEntry* e) {
 }
 
 template <class O, class A> static inline void Sc(O* o, const A* a, f32 s) {
-    o->y = a->y * s;
     o->x = a->x * s;
+    o->y = a->y * s;
     o->z = a->z * s;
 }
 template <class O, class A> static inline void AS(O* o, const A* a, f32 s) {
@@ -668,19 +668,21 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
         m1.y = k2->pos.y - k1->pos.y;
         m1.z = k2->pos.z - k1->pos.z;
     }
-    f32 u2 = u * u;
-    f32 u3 = u * u2;
-    f32 h00 = 1.0f + (2.0f * u3 - 3.0f * u2);
-    f32 h10 = 0.5f * (u + (u3 - Mul(2.0f, u2)));
-    f32 h11 = 0.5f * (u3 - u2);
-    f32 h01 = Mul(-2.0f, u3) + 3.0f * u2;
+    // PROVISIONAL: real shared product and actual scale-expression owners.
+    f32 h10, h00, threeSquare, twiceCube, u3, u2;
+    u2 = u * u;
+    u3 = u * u2;
+    twiceCube = 2.0f * u3;
+    threeSquare = 3.0f * u2;
+    h00 = 1.0f + (twiceCube - threeSquare);
+    h10 = 0.5f * (u + (u3 - 2.0f * u2));
     PVec a;
     Sc(&a, &k1->pos, h00);
     AS(&a, &m0, h10);
-    AS(&a, &m1, h11);
-    frame.pos.x = a.x + k2->pos.x * h01;
-    frame.pos.y = a.y + k2->pos.y * h01;
-    frame.pos.z = a.z + k2->pos.z * h01;
+    AS(&a, &m1, 0.5f * (u3 - u2));
+    frame.pos.x = a.x + k2->pos.x * (-2.0f * u3 + threeSquare);
+    frame.pos.y = a.y + k2->pos.y * (-2.0f * u3 + threeSquare);
+    frame.pos.z = a.z + k2->pos.z * (-2.0f * u3 + threeSquare);
 }
 
 void HermiteDrone::Turn(f32 u) {
