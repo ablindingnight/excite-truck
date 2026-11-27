@@ -636,16 +636,35 @@ void HermiteDrone::Start(const HermiteEntry* e) {
     QuatToFrame(&frame, &d->keys[0].rot);
 }
 
-template <class O, class A> static inline void Sc(O* o, const A* a, f32 s) {
-    o->x = a->x * s;
-    o->y = a->y * s;
-    o->z = a->z * s;
-}
 template <class O, class A> static inline void AS(O* o, const A* a, f32 s) {
     o->x += a->x * s;
     o->y += a->y * s;
     o->z += a->z * s;
 }
+// PROVISIONAL: complete actual Hermite-position operation; original name/API unproven.
+// Real component read results and coefficient declarations are distinct from read stages.
+static inline void HermitePosition(PVec* out, const PVec* p1, const PVec* p2,
+                                  const PVec* m0, const PVec* m1, f32 u) {
+    f32 u3, p1x, threeSquare, h00, twiceCube, p1z, u2, h10;
+    u2 = u * u;
+    u3 = u * u2;
+    twiceCube = 2.0f * u3;
+    threeSquare = 3.0f * u2;
+    h00 = 1.0f + (twiceCube - threeSquare);
+    PVec a;
+    p1x = p1->x;
+    a.x = p1x * h00;
+    a.y = p1->y * h00;
+    p1z = p1->z;
+    a.z = p1z * h00;
+    h10 = 0.5f * (u + (u3 - 2.0f * u2));
+    AS(&a, m0, h10);
+    AS(&a, m1, 0.5f * (u3 - u2));
+    out->x = a.x + p2->x * (-2.0f * u3 + threeSquare);
+    out->y = a.y + p2->y * (-2.0f * u3 + threeSquare);
+    out->z = a.z + p2->z * (-2.0f * u3 + threeSquare);
+}
+
 void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const HermiteKey* k2, const HermiteKey* k3,
                          f32 u) {
     PVec m0;
@@ -668,21 +687,7 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
         m1.y = k2->pos.y - k1->pos.y;
         m1.z = k2->pos.z - k1->pos.z;
     }
-    // PROVISIONAL: real shared product and actual scale-expression owners.
-    f32 h10, h00, threeSquare, twiceCube, u3, u2;
-    u2 = u * u;
-    u3 = u * u2;
-    twiceCube = 2.0f * u3;
-    threeSquare = 3.0f * u2;
-    h00 = 1.0f + (twiceCube - threeSquare);
-    h10 = 0.5f * (u + (u3 - 2.0f * u2));
-    PVec a;
-    Sc(&a, &k1->pos, h00);
-    AS(&a, &m0, h10);
-    AS(&a, &m1, 0.5f * (u3 - u2));
-    frame.pos.x = a.x + k2->pos.x * (-2.0f * u3 + threeSquare);
-    frame.pos.y = a.y + k2->pos.y * (-2.0f * u3 + threeSquare);
-    frame.pos.z = a.z + k2->pos.z * (-2.0f * u3 + threeSquare);
+    HermitePosition(&frame.pos, &k1->pos, &k2->pos, &m0, &m1, u);
 }
 
 void HermiteDrone::Turn(f32 u) {
