@@ -225,9 +225,9 @@ struct FileReader : Mp3Reader {
         }
     }
     virtual ~FileReader(void);
+    virtual int Read(void* buf, int n) { return VFReadFile(buf, n, 1, fp) == 1; }
     virtual int Seek(int pos) { return VFSeekFile(fp, pos, 0) == 0; }
     virtual int Size(void) { return size; }
-    virtual int Read(void* buf, int n) { return VFReadFile(buf, n, 1, fp) == 1; }
     void* fp;  // offset 0x4
     s32 size;  // offset 0x8
 };
@@ -352,9 +352,10 @@ void fn_802E9E54(char* dst, const char* src, int n) {
 }
 
 static inline f32 Ramp(f32 x, f32 a, f32 len) {
-    f32 t = (x - a) / len;
-    t = 1.0f < t ? 1.0f : t;
-    return t > 0.0f ? t : 0.0f;
+    f32 ceiling = 1.0f;
+    x = (x - a) / len;
+    x = ceiling < x ? ceiling : x;
+    return x > 0.0f ? x : 0.0f;
 }
 
 
@@ -552,33 +553,159 @@ int ValidateMp3Format(MP3Info* info, int strict) {
 
 // aid stand-in, unproven: retail's clamp arms are non-speculated; only a pointer-variable deref reproduces it
 // (sibling fn_802EB7D4 speculates; flags ruled out). MWCC speculates any min whose arms are a constant or plain local.
-#define CLAMP_MAX(x, hi) do { int* _p = &(x); (x) = (x) < (hi) ? *_p : (hi); } while (0)
 static inline int ClampedMax(int v, int hi) {  // name unproven
     int* p = &v;
-    return *p <= hi ? *p : hi;
+    if (*p > hi) return hi;
+    return *p;
 }
 
-// Inherited pointer-arm aid, unproven: keeps the read-size clamp unspeculated.
-// The bounded result owns its value; caller n does not escape through this pointer.
+/* Helper name unproven */ // read-size clamp; inherited pointer-arm stand-in remains PROVISIONAL.
 static inline int ClampedMp3ReadSize(int value, int remaining) {
     int* p = &value;
     return value < remaining ? *p : remaining;
 }
 
-// Inherited pointer-arm aid, unproven: retain the unspeculated ring-space arm.
-// This query borrows the cached read position by value; volatile reads stay here.
 static inline int Mp3RingFreeSpace(s32 readPosition) {
     s32* p = &readPosition;
     return lbl_805600B8 < readPosition ? readPosition - lbl_805600B8
                                      : lbl_805600A4 - (lbl_805600B8 - *p);
 }
 
+/* Helper name unproven */ // complete decode loop with caller-owned scratch and carried progress.
+static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s32& used,
+                              int& off, int& pos, int& errs, int& done, s32 rp, const int& need,
+                              int& space, int& skip, int& i, s32& idx, const u8*& buffer, const u8*& b, s32& rc) {
+    while (off + 1 <= n) {
+        space = Mp3RingFreeSpace(rp);
+        if (space < need) {
+            break;
+        }
+        skip = -1;
+        for (i = 0; i < ClampedMax(n, 0x400); i++) {
+            idx = off + i;
+            // Byte-offset pointer form unproven; mirrors the outer sync scan.
+            if (lbl_805600A8[idx] == 0xFF && (((u8*)(idx + (u32)lbl_805600A8))[1] & 0xE0) == 0xE0) {
+                if (i) {
+                    buffer = lbl_805600A8;
+                    b = (const u8*)(off + (u32)buffer);
+                    fn_802E30C8("mp3: found inner frame sync at %d (%x,%x,%x,%x)", i, buffer[off], b[1], b[2],
+                                b[3]);
+                }
+                skip = i;
+                off += i;
+                pos += i;
+                break;
+            }
+        }
+        if (skip < 0) {
+            fn_802E30C8("mp3: couldn't find sync");
+        }
+        if (skip > 0) {
+            continue;
+        }
+        rc = TMCCMP3Decode(lbl_80560098, (s16*)(lbl_805600A0 + lbl_805600B8), lbl_805600A8 + off,
+                               0x780, info.pcmBytes, &used, 0);
+        if (rc == 0) {
+            const s32 consumed = used;
+            lbl_805600B8 += pcm;
+            pos += consumed;
+            off += consumed;
+        } else {
+            errs++;
+            fn_802E30C8("mp3: TMCCMP3Decode returns %d (%s) c=%d", rc, GetErrorString(rc), used);
+            if (!used || errs > 30) {
+                done = 1;
+                break;
+            } else {
+                pos += used;
+                off += used;
+                lbl_805600B8 += pcm;
+            }
+        }
+        decoded = 1;
+        fn_802EAA08();
+    }
+    return decoded;
+}
+
+/* Helper name unproven */ // bounded ID3v2.3 field copy; inherited pointer-arm clamp remains PROVISIONAL.
+static inline void CopyBoundedMp3Title(const char* text, int input) {
+    int* p = &input;
+    int capacity;
+    if (input < 0x20) {
+        capacity = *p;
+    } else {
+        capacity = 0x20;
+    }
+    strncpy(lbl_80507640.title, text, capacity - 1);
+    lbl_80507640.title[capacity - 1] = 0;
+}
+
+/* Helper name unproven */ // bounded ID3v2.3 field copy; inherited pointer-arm clamp remains PROVISIONAL.
+static inline void CopyBoundedMp3Artist(const char* text, int input) {
+    int* p = &input;
+    int capacity;
+    if (input < 0x20) {
+        capacity = *p;
+    } else {
+        capacity = 0x20;
+    }
+    strncpy(lbl_80507640.artist, text, capacity - 1);
+    lbl_80507640.artist[capacity - 1] = 0;
+}
+
+/* Helper name unproven */ // bounded ID3v2.3 field copy; inherited pointer-arm clamp remains PROVISIONAL.
+static inline void CopyBoundedMp3Album(const char* text, int input) {
+    int* p = &input;
+    int capacity;
+    if (input < 0x20) {
+        capacity = *p;
+    } else {
+        capacity = 0x20;
+    }
+    strncpy(lbl_80507640.album, text, capacity - 1);
+    lbl_80507640.album[capacity - 1] = 0;
+}
+
+/* Helper name unproven */ // complete ID3v2.2 frame reader.
+static inline void ReadMp3V22Frames(int n, int& p, char*& f, char*& txt, int& fsz) {
+    while (p + 6 < n) {
+        if (!lbl_805600A8[p]) {
+            break;
+        }
+        f = (char*)(p + (int)lbl_805600A8);
+        // Partial-sum name unproven.
+        fsz = ((u8)f[5] + ((u8)f[4] << 7)) + ((u8)f[3] << 14) + 6;
+        if (*(char*)(p + (u32)lbl_805600A8) == 'T') {
+            txt = f + 7;
+            if (!strncmp(f, "TT2", 3)) {
+                strncpy(lbl_80507640.title, txt, 0x1F);
+                lbl_80507640.title[0x1F] = 0;
+            } else if (!strncmp(f, "TP1", 3)) {
+                strncpy(lbl_80507640.artist, txt, 0x1F);
+                lbl_80507640.artist[0x1F] = 0;
+            } else if (!strncmp(f, "TAL", 3)) {
+                strncpy(lbl_80507640.album, txt, 0x1F);
+                lbl_80507640.album[0x1F] = 0;
+            }
+        }
+        p += fsz;
+        if (!fsz) {
+            break;
+        }
+    }
+}
+
+
+#pragma push
+// Scoped optimizer control preserves inline loop weights: exact811 words; normal IRO ablation94.06905.
+#pragma global_optimizer off
 void* fn_802EAB28(void* arg) {
     OSReport("kerngc/mp3:thread begins!\n");
     Mp3Reader* r;
     int pos;
     int errs;
-    u8 decoded;
+    bool decoded;
     r = 0;
     s32 size = 0;
     pos = 0;
@@ -652,79 +779,73 @@ void* fn_802EAB28(void* arg) {
             } else if (r->Seek(pos)) {
                 if (r->Read(lbl_805600A8, n)) {
                 done = 0;
-                int hdr = 0;
-                int off = 0;
+                int hdr;
+                int off;
+                off = 0;
+                hdr = 0;
+                int tagSize;
+                int p;
+                int fsz;
+                char* f;
+                int tl;
+                char* payload;
                 if (!lbl_80560098 && strncmp((char*)lbl_805600A8, "ID3", 3) == 0) {
+                    // Actual header workspace; original organization remains unproven.
+                    int lowBytes;
+                    int shiftedHigh;
+                    int shiftedLow;
+                    int lastOctet;
+                    int shiftedMiddle;
                     u8* b = lbl_805600A8;
-                    // Partial-sum names unproven.
-                    const int tagLowBytes = (b[7] << 14) + b[9];
-                    const int tagLowThreeBytes = tagLowBytes + (b[8] << 7);
-                    int tagSize = tagLowThreeBytes + (b[6] << 21) + 10;
+                    int lowThreeBytes;
                     u16 ver = (b[3] << 8) | b[4];
+                    shiftedMiddle = b[7] << 14;
+                    const u8 lowOctet = b[8];
+                    shiftedLow = lowOctet << 7;
+                    lastOctet = b[9];
+                    lowBytes = shiftedMiddle + lastOctet;
+                    shiftedHigh = b[6] << 21;
+                    lowThreeBytes = shiftedLow + lowBytes;
+                    tagSize = lowThreeBytes + shiftedHigh;
+                    tagSize += 10;
                     if (tagSize < n) {
-                        int p = 10;
+                        p = 10;
                         if (ver >= 0x200 && ver <= 0x2FF) {
-                            while (p + 6 < n) {
-                                char* f;
-                                char* txt;
-                                int fsz;
-                                if (!lbl_805600A8[p]) {
-                                    break;
-                                }
-                                f = (char*)(p + (int)lbl_805600A8);
-                                // Partial-sum name unproven.
-                                const int lowBytes = (u8)f[5] + ((u8)f[4] << 7);
-                                fsz = lowBytes + ((u8)f[3] << 14) + 6;
-                                if (*(char*)(p + (u32)lbl_805600A8) == 'T') {
-                                    txt = f + 7;
-                                    if (!strncmp(f, "TT2", 3)) {
-                                        strncpy(lbl_80507640.title, txt, 0x1F);
-                                        lbl_80507640.title[0x1F] = 0;
-                                    } else if (!strncmp(f, "TP1", 3)) {
-                                        strncpy(lbl_80507640.artist, txt, 0x1F);
-                                        lbl_80507640.artist[0x1F] = 0;
-                                    } else if (!strncmp(f, "TAL", 3)) {
-                                        strncpy(lbl_80507640.album, txt, 0x1F);
-                                        lbl_80507640.album[0x1F] = 0;
-                                    }
-                                }
-                                p += fsz;
-                                if (!fsz) {
-                                    break;
-                                }
-                            }
+                            char* f;
+                            int fsz;
+                            char* legacyPayload;
+                            ReadMp3V22Frames(n, p, f, legacyPayload, fsz);
                         } else if (ver >= 0x300 && ver <= 0x3FF) {
                             while (p + 10 < n) {
                                 if (!lbl_805600A8[p]) {
                                     break;
                                 }
-                                char* txt;
-                                int fsz;
-                                char* f = (char*)(p + (int)lbl_805600A8);
+                                f = (char*)(p + (int)lbl_805600A8);
                                 // Partial-sum names unproven.
-                                const int lowBytes = ((u8)f[5] << 14) + (u8)f[7];
-                                const int lowThreeBytes = lowBytes + ((u8)f[6] << 7);
-                                fsz = lowThreeBytes + ((u8)f[4] << 21) + 10;
-                                int tl = fsz - 11;
-                                if (f[0] == 'T' && tl > 0) {
-                                    txt = f + 11;
+                                int shiftedLow;
+                                int shiftedMiddle;
+                                int lowBytes;
+                                int lowThreeBytes;
+                                int shiftedHigh;
+                                shiftedMiddle = (u8)f[5] << 14;
+                                const u8 lowOctet = (u8)f[6];
+                                shiftedLow = lowOctet << 7;
+                                lowBytes = shiftedMiddle + (u8)f[7];
+                                shiftedHigh = (u8)f[4] << 21;
+                                lowThreeBytes = shiftedLow + lowBytes;
+                                fsz = lowThreeBytes + shiftedHigh;
+                                tl = fsz - 1;
+                                fsz += 10;
+                                if (*(char*)f == 'T' && tl > 0) {
+                                    payload = f + 11;
                                     if (!strncmp(f, "TIT2", 4)) {
-                                        int k = tl + 1;
-                                        CLAMP_MAX(k, 0x20);
-                                        strncpy(lbl_80507640.title, txt, k - 1);
-                                        lbl_80507640.title[k - 1] = 0;
+                                        CopyBoundedMp3Title(payload, tl + 1);
                                     }
                                     if (!strncmp(f, "TPE1", 4)) {
-                                        int k = tl + 1;
-                                        CLAMP_MAX(k, 0x20);
-                                        strncpy(lbl_80507640.artist, txt, k - 1);
-                                        lbl_80507640.artist[k - 1] = 0;
+                                        CopyBoundedMp3Artist(payload, tl + 1);
                                     }
                                     if (!strncmp(f, "TALB", 4)) {
-                                        int k = tl + 1;
-                                        CLAMP_MAX(k, 0x20);
-                                        strncpy(lbl_80507640.album, txt, k - 1);
-                                        lbl_80507640.album[k - 1] = 0;
+                                        CopyBoundedMp3Album(payload, tl + 1);
                                     }
                                 }
                                 p += fsz;
@@ -793,20 +914,29 @@ void* fn_802EAB28(void* arg) {
                     }
                 }
                 if (lbl_80560098) {
+                    s32 channels = info.channels;
                     lbl_8055D25C = info.sampleRate;
-                    lbl_8055D268 = info.channels;
+                    lbl_8055D268 = channels;
                     s32 pcm = info.pcmBytes;
                     int need;
                     if (lbl_8055D25C != lbl_8055D260 || lbl_8055D268 != lbl_8055D26C || lbl_805600C9) {
+                        volatile s32* underruns;
                         fn_802E30C8("mp3: waiting for channel to starve");
-                        while (lbl_805600C0[1] < 4 && !lbl_805600D1 && lbl_805600D0) {
+                        goto starveWaitTest;
+                        for (;;) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
+starveWaitTest:
+                            underruns = lbl_805600C0;
+                            if (underruns[1] >= 4 || lbl_805600D1 || !lbl_805600D0) break;
                         }
                         lbl_8055D26C = lbl_8055D268;
                         lbl_8055D264 = lbl_8055D25C;
                         fn_802E30C8("mp3: waiting for sample rate change");
-                        while (lbl_8055D260 != lbl_8055D264 && !lbl_805600D1 && lbl_805600D0) {
+                        goto rateWaitTest;
+                        for (;;) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
+rateWaitTest:
+                            if (lbl_8055D260 == lbl_8055D264 || lbl_805600D1 || !lbl_805600D0) break;
                         }
                         fn_802E30C8("mp3: completed sample rate change");
                         OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
@@ -815,59 +945,15 @@ void* fn_802EAB28(void* arg) {
                     used = 0;
                     need = pcm * 2;
                     s32 rp = lbl_805600B0[0];
-                    while (off + 1 <= n) {
-                        int space = Mp3RingFreeSpace(rp);
-                        if (space < need) {
-                            break;
-                        }
-                        int skip = -1;
-                        int i;
-                        for (i = 0; i < ClampedMax(n, 0x400); i++) {
-                            s32 idx = off + i;
-                            // Byte-offset pointer form unproven; mirrors the outer sync scan.
-                            if (lbl_805600A8[idx] == 0xFF && (((u8*)(idx + (u32)lbl_805600A8))[1] & 0xE0) == 0xE0) {
-                                if (i) {
-                                    const u8* buffer = lbl_805600A8;
-                                    const u8* b = buffer + off;
-                                    fn_802E30C8("mp3: found inner frame sync at %d (%x,%x,%x,%x)", i, buffer[off], b[1], b[2],
-                                                b[3]);
-                                }
-                                skip = i;
-                                off += i;
-                                pos += i;
-                                break;
-                            }
-                        }
-                        if (skip < 0) {
-                            fn_802E30C8("mp3: couldn't find sync");
-                        }
-                        if (skip > 0) {
-                            continue;
-                        }
-                        s32 rc = TMCCMP3Decode(lbl_80560098, (s16*)(lbl_805600A0 + lbl_805600B8), lbl_805600A8 + off,
-                                               0x780, info.pcmBytes, &used, 0);
-                        if (rc == 0) {
-                            lbl_805600B8 += pcm;
-                            pos += used;
-                            off += used;
-                        } else {
-                            errs++;
-                            fn_802E30C8("mp3: TMCCMP3Decode returns %d (%s) c=%d", rc, GetErrorString(rc), used);
-                            if (!used || errs > 30) {
-                                done = 1;
-                            } else {
-                                pos += used;
-                                off += used;
-                                lbl_805600B8 += pcm;
-                            }
-                            // Check completion once after an error; placement remains unproven.
-                            if (done) {
-                                break;
-                            }
-                        }
-                        decoded = 1;
-                        fn_802EAA08();
-                    }
+                    int space;
+                    int skip;
+                    int i;
+                    s32 idx;
+                    const u8* buffer;
+                    const u8* b;
+                    s32 rc;
+                    decoded = PumpMp3Frames(decoded, n, pcm, info, used, off, pos, errs, done, rp,
+                                            need, space, skip, i, idx, buffer, b, rc);
                     if (lbl_805600B8 <= rp) {
                         lbl_805600BC = lbl_805600A4 - (rp - lbl_805600B8);
                     } else {
@@ -912,6 +998,7 @@ void* fn_802EAB28(void* arg) {
     lbl_80560063 = 1;
     return 0;
 }
+#pragma pop
 
 static inline int SampleBytes(int n, int nch) { return n * nch; }  // name unproven
 int fn_802EB7D4(void* dst, int n, int ch) {
