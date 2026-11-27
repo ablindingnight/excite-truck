@@ -200,9 +200,17 @@ static inline f32 HeightCube(f32 value) {
 }
 
 
+// PROVISIONAL: existing actual immutable square/cube basis; original API unproven.
+static inline f32 HeightPowerBasis(f32 value, f32& square) {
+    f32 localSquare = value * value;
+    f32 cube = localSquare * value;
+    square = localSquare;
+    return cube;
+}
+
 static inline f32 SplineD(f32 p0, f32 p1, f32 p2, f32 p3, f32 t, f32* deriv) {
-    f32 t2 = t * t;
-    f32 t3 = HeightCube(t);
+    f32 t2;
+    f32 t3 = HeightPowerBasis(t, t2);
     f32 half = 0.5f;
     f32 m1 = half * (p2 - p0);
     f32 d = p2 - p1;
@@ -260,9 +268,9 @@ static inline f32 SplinePD(const f32* p, int s, f32 t, f32* deriv) {
     t3 = HeightCube(t);
     m1 = k * (p2 - p0);
     m2 = k * (p3 - p1);
-    c2 = HeightSplineQuadratic(m1, m2, d);
     f32 tangentSum = m1 + m2;
     f32 twiceChord = 2.0f * d;
+    c2 = HeightSplineQuadratic(m1, m2, d);
     c3 = HeightCoefficientDifference(tangentSum, twiceChord);
     if (deriv) {
         *deriv = m1 + (3.0f * c3 * t2 + 2.0f * c2 * t);
@@ -292,17 +300,29 @@ static inline f32 HeightNormalXZ(const f32* p, int s, f32 t, const f32& zSlope, 
 }
 
 // PROVISIONAL indexed float grid read; same-unit TileH accessor donor.
+
+
+// PROVISIONAL: actual scalar sample read, original name/API unproven.
+static inline f32 ReadHeightSample(const f32* address) {
+    f32 sample = *address;
+    return sample;
+}
+// PROVISIONAL: actual grid indexing followed by the scalar sample read.
 static inline f32 ReadHeightGridPoint(const f32 g[4][4], int row, int column) {
-    return g[row][column];
+    return ReadHeightSample(&g[row][column]);
 }
 
 f32 fn_801DB514(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     f32 col[4];
     f32 dcol[4];
     for (int i = 0; i < 4; i++) {
-        f32 p2 = g[2][i];
-        f32 p3 = g[3][i];
-        col[i] = SplineD(g[0][i], ReadHeightGridPoint(g, 1, i), p2, p3, fx, &dcol[i]);
+        f32 p0;
+        f32 p2;
+        f32 p3;
+        p2 = g[2][i];
+        p0 = g[0][i];
+        p3 = g[3][i];
+        col[i] = SplineD(p0, ReadHeightGridPoint(g, 1, i), p2, p3, fx, &dcol[i]);
     }
     f32 dz;
     f32 h = SplinePD(col, 1, fz, &dz);
