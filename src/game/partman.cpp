@@ -1053,7 +1053,7 @@ void PartSys::DrawRotating(Particle* p, int n) {
         PVtx* v = q;
         for (int k = 0; k < 4; k++, v++) {
             f32 lit = 255.0f * ParticleLightFraction(v->pos.y, pos.y, inv, shade);
-            u8 al = Byte(p->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
+            u8 al = MinI(MaxI((int)(p->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))), 0), 0xFF);
             u8 r = Byte(lit * (redConst + redRamp * t));
             u8 g = Byte(lit * (greenConst + greenRamp * t));
             u8 bl = Byte(lit * (blueConst + blueRamp * t));
