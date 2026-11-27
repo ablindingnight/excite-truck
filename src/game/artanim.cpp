@@ -4,6 +4,7 @@
 // The element player (fn_802AD4C4) is still a placeholder; the loader defines the element/key layouts.
 #include "game/common.h"
 #include "game/plainvec.h"
+#include "game/quat.h"
 #include <revolution/MTX/vec.h>
 #include "macros.h"
 #include "game/strcopy.h"
@@ -75,7 +76,7 @@ struct ArtKey {
     f32 scale[3];  // offset 0x4
     f32 alpha;     // offset 0x10
     f32 pos[3];    // offset 0x14
-    f32 q[4];      // offset 0x20, rotation quaternion
+    Quat q;      // offset 0x20, rotation quaternion
     s32 curve;     // offset 0x30: linear, hermite, start, stop
     s32 signal;    // offset 0x34
 };
@@ -141,7 +142,7 @@ double sqrt(double x);
 double sin(double x);
 double cos(double x);
 s32 fn_802C2C00(s32 mode);
-void fn_8012F57C(f32* out, const f32* a, const f32* b, f32 t);  // slerp
+void fn_8012F57C(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
 void fn_802C9900(f32 alpha);
 void fn_802C9904(void);
 void fn_802C744C(s32 model, f32 m[4][3]);
@@ -285,7 +286,7 @@ static inline void CopyF3(f32* d, const ValVec3& v) {
 }
 
 // Quaternion from a rotation vector (angle = its length). Name unproven.
-static inline void AxisQuat(f32* q, const ValVec3& axis) {
+static inline void AxisQuat(Quat* q, const ValVec3& axis) {
     f32 d = PSVECDotProduct((const Vec*)&axis.x, (const Vec*)&axis.x);
     if (!((f32)__fabs(d) <= __float_epsilon[0])) {
         f32 len = sqrt(d);
@@ -293,15 +294,15 @@ static inline void AxisQuat(f32* q, const ValVec3& axis) {
         d = sin(half);
         f32 w = cos(half);
         f32 k2 = d / len;
-        q[0] = axis.x * k2;
-        q[1] = axis.y * k2;
-        q[2] = axis.z * k2;
-        q[3] = w;
+        q->x = axis.x * k2;
+        q->y = axis.y * k2;
+        q->z = axis.z * k2;
+        q->w = w;
     } else {
-        q[0] = 0.0f;
-        q[1] = 0.0f;
-        q[2] = 0.0f;
-        q[3] = 1.0f;
+        q->x = 0.0f;
+        q->y = 0.0f;
+        q->z = 0.0f;
+        q->w = 1.0f;
     }
 }
 
@@ -433,10 +434,10 @@ ArtAnim* fn_802AC4A8(const char* name, ArtMap* map) {
             n = frames[k];
             key->t = t0 + fn_802AC454((ArtNode*)n, (ArtNode*)named, &prev->t);
             if (n->Has("spin")) {
-                AxisQuat(key->q, ValV3(0.0f, 0.0f, -(0.017453292f * n->GetFloat("spin", 0.0f))));
+                AxisQuat(&key->q, ValV3(0.0f, 0.0f, -(0.017453292f * n->GetFloat("spin", 0.0f))));
             } else {
                 const char* q = n->GetString("q", "0,0,0,1");
-                if (sscanf(q, "%f,%f,%f,%f", &key->q[0], &key->q[1], &key->q[2], &key->q[3]) != 4) {
+                if (sscanf(q, "%f,%f,%f,%f", &key->q.x, &key->q.y, &key->q.z, &key->q.w) != 4) {
                     fn_802E317C("artanim: bad quaternion %s in %s", q, name);
                 }
             }
@@ -594,8 +595,8 @@ static inline void MulVec(f32* out, const f32* in, f32 m[4][3]) {
 // and alpha linearly, rotation by slerp) into a matrix, under the optional parent transform.
 void fn_802AD4C4(ArtAnim* a, f32 t, ArtXform* parent) {
     f32 m[4][3];
-    f32 q[4];
-    f32 pos[3];
+    Quat q;
+    ValVec3 pos;
     f32 scale[3];
     f32 off[3];
     s32 save = fn_802C2C00(0);
@@ -616,47 +617,47 @@ void fn_802AD4C4(ArtAnim* a, f32 t, ArtXform* parent) {
                 } else if (k0->curve == 3) {
                     u = 1.0f - (1.0f - u) * (1.0f - u);
                 }
-                fn_8012F57C(q, k0->q, k1->q, u);
-                pos[2] = Lerp(k0->pos[2], k1->pos[2], u);
-                pos[1] = Lerp(k0->pos[1], k1->pos[1], u);
-                pos[0] = Lerp(k0->pos[0], k1->pos[0], u);
+                fn_8012F57C(&q, &k0->q, &k1->q, u);
+                // Existing complete Vec3 interpolation installation, as exact Path LerpPos.
+                pos.Set(Lerp(k0->pos[0], k1->pos[0], u),
+                        Lerp(k0->pos[1], k1->pos[1], u),
+                        Lerp(k0->pos[2], k1->pos[2], u));
                 f32 ps = parent ? parent->scale : 1.0f;
                 if (parent) {
-                    pos[0] = pos[0] + parent->pos[0];
-                    pos[1] = pos[1] + parent->pos[1];
-                    pos[2] = pos[2] + parent->pos[2];
+                    pos.x = pos.x + parent->pos[0];
+                    pos.y = pos.y + parent->pos[1];
+                    pos.z = pos.z + parent->pos[2];
                 }
-                f32 z2;
-                f32 y2;
-                f32 x2 = q[0] + q[0];
-                f32 yy;
-                f32 xx;
-                y2 = q[1] + q[1];
-                z2 = q[2] + q[2];
-                xx = q[0] * x2;
-                yy = q[1] * y2;
-                f32 zz = q[2] * z2;
-                f32 wy;
-                f32 xz = q[0] * z2;
-                f32 xy = q[0] * y2;
-                f32 yz = q[1] * z2;
-                f32 wx = q[3] * x2;
-                wy = q[3] * y2;
-                f32 wz = q[3] * z2;
-                m[0][0] = 1.0f - (yy + zz);
-                m[0][1] = xy + wz;
-                m[0][2] = xz - wy;
-                m[1][0] = xy - wz;
-                m[1][1] = 1.0f - (xx + zz);
-                m[1][2] = yz + wx;
-                m[2][1] = yz - wx;
-                m[2][0] = xz + wy;
-                m[2][2] = 1.0f - (xx + yy);
-                m[3][0] = pos[0] * ps;
-                m[3][1] = pos[1] * ps;
+                // Complete actual rotation operation from the freshly exact drone donor.
+                f32* column = &m[0][0];
+                f32 x2 = q.x + q.x;
+                f32 y2 = q.y + q.y;
+                f32 z2 = q.z + q.z;
+                f32 xx = q.x * x2;
+                f32 yy = q.y * y2;
+                f32 zz = q.z * z2;
+                f32 wx = q.w * x2;
+                f32 yz = q.y * z2;
+                f32 wy = q.w * y2;
+                f32 wz = q.w * z2;
+                f32 xy = q.x * y2;
+                f32 xz = q.x * z2;
+                column[0] = 1.0f - (yy + zz);
+                column[4] = 1.0f - (xx + zz);
+                column[3] = xy - wz;
+                column[6] = xz + wy;
+                ++column;
+                column[0] = xy + wz;
+                column[6] = yz - wx;
+                ++column;
+                column[0] = xz - wy;
+                column[3] = yz + wx;
+                column[6] = 1.0f - (xx + yy);
+                m[3][0] = pos.x * ps;
+                m[3][1] = pos.y * ps;
                 f32 alpha = k0->alpha + u * (k1->alpha - k0->alpha);
                 AnimElem* e = &a->elems[p->elem];
-                m[3][2] = pos[2] * ps;
+                m[3][2] = pos.z * ps;
                 scale[2] = k0->scale[2] + Mul(u, (k1->scale[2] - k0->scale[2]));
                 scale[1] = k0->scale[1] + u * (k1->scale[1] - k0->scale[1]);
                 scale[0] = k0->scale[0] + u * (k1->scale[0] - k0->scale[0]);
