@@ -1002,6 +1002,7 @@ static inline f32 ParticleLightFraction(f32 y, const f32& originY, f32 inv, f32 
 }
 
 void PartSys::DrawRotating(Particle* p, int n) {
+    f32 size;
     PlainValMatrix* cam = fn_802C86DC();
     f32 now = lbl_8055F738;
     f32 shade = 0.5f * shading;
@@ -1010,11 +1011,11 @@ void PartSys::DrawRotating(Particle* p, int n) {
         f32 age = now - p->birth;
         f32 t = age * invLife;
         f32 inv;
-        f32 size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
+        size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
         size = size > 0.001f ? size : 0.001f;
         inv = 1.0f / (1.414f * size);
-        f32 ang = (f32)fmod(6.2831855f * (f32)p->spin / 256.0f + p->angVel * age * (angConst + angRamp * t),
-                            6.2831855f);
+        f32 ang = 6.2831855f * (f32)p->spin / 256.0f + p->angVel * age * (angConst + angRamp * t);
+        ang = (f32)fmod(ang, 6.2831855f);
         ang = 6.2831855f + ang;
         V3 pos;
         Integrate(&pos, p, age);
@@ -1029,19 +1030,18 @@ void PartSys::DrawRotating(Particle* p, int n) {
         f32 ratio = PSVECDotProduct((const Vec*)&d, (const Vec*)&d) / (1.0f + farDist * farDist);
         f32 fade = Clamp01(nearAlpha + ratio * (1.0f - nearAlpha));
         PVtx q[4];
-        f32 two = 2.0f * size;
-        f32 mtwo = -2.0f * size;
         q[0].pos.x = pos.x + a.x * -size + b.x * size;
+        q[0].pos.y = pos.y + a.y * -size + b.y * size;
         q[0].pos.z = pos.z + a.z * -size + b.z * size;
-        f32 posY = pos.y;
-        q[0].pos.y = posY + a.y * -size + b.y * size;
-        q[1].pos.Set(AddScaledF(q[0].pos.x, two, a.x), AddScaledF(q[0].pos.y, two, a.y), AddScaledF(q[0].pos.z, two, a.z));
-        q[2].pos.x = AddScaledF(q[1].pos.x, mtwo, b.x);
-        q[2].pos.y = AddScaledF(q[1].pos.y, mtwo, b.y);
-        q[2].pos.z = AddScaledF(q[1].pos.z, mtwo, b.z);
-        q[3].pos.x = q[0].pos.x + b.x * mtwo;
-        q[3].pos.y = q[0].pos.y + b.y * mtwo;
-        q[3].pos.z = q[0].pos.z + b.z * mtwo;
+        q[1].pos.x = q[0].pos.x + a.x * (2.0f * size);
+        q[1].pos.y = q[0].pos.y + a.y * (2.0f * size);
+        q[1].pos.z = q[0].pos.z + a.z * (2.0f * size);
+        q[2].pos.x = q[1].pos.x + b.x * (-2.0f * size);
+        q[2].pos.y = q[1].pos.y + b.y * (-2.0f * size);
+        q[2].pos.z = q[1].pos.z + b.z * (-2.0f * size);
+        q[3].pos.x = q[0].pos.x + b.x * (-2.0f * size);
+        q[3].pos.y = q[0].pos.y + b.y * (-2.0f * size);
+        q[3].pos.z = q[0].pos.z + b.z * (-2.0f * size);
         q[1].u = 1.0f;
         q[0].u = 0.0f;
         q[0].v = 0.0f;
