@@ -4,8 +4,14 @@
 #include "game/common.h"
 #include "game/sqrtf.h"
 #include "game/rvec.h"
+#include "game/v2.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+
+// PROVISIONAL names: shared ring-radius storage and actual readonly query.
+extern const f32 kMWRingRadius;
+static inline const f32& MWRingRadius() { return kMWRingRadius; }
+const f32 kMWRingRadius = 325.0f;
 
 struct MWVec2 {
     f32 x, y;
@@ -14,6 +20,12 @@ struct MWVec2 {
 // MWVec3: valvec3.h's ValVec3.
 struct MWVec4 {
     MWVec4(void) {}
+    // PROVISIONAL real XYZ-vector conversion; W remains unspecified as before.
+    MWVec4(const ValVec3& value) {
+        x = value.x;
+        y = value.y;
+        z = value.z;
+    }
     MWVec4(f32 ax, f32 ay, f32 az) {
         x = ax;
         y = ay;
@@ -197,7 +209,7 @@ void fn_802526E0(MWMtx* m) {
     d.y = 0.0f;
     Rotate(&d, a);
     XZ(&m->pos, &d);
-    Scale3(&m->pos, 325.0f);
+    Scale3(&m->pos, MWRingRadius());
     m->pos.y = 4.0f + fn_801DCF48(0, m->pos.x, m->pos.z);
     XZ(&m->x, &d);
     Perp(&d);
@@ -207,13 +219,13 @@ void fn_802526E0(MWMtx* m) {
 
 
 /* Helper name unproven */ static inline void Scale3(RVec3* v, f32 k) { v->x = v->x * k; v->y = v->y * k; v->z = v->z * k; }
-// Actual XYZ record copy; original name/boundary provisional.
-static inline void MWCopyDirection3(RVec3& dst, const MWVec4& value) {
-    dst.x = value.x;
-    dst.y = value.y;
-    dst.z = value.z;
+// PROVISIONAL complete XYZ installation returns the actual working record.
+static inline RVec3& MWInstallDirection3(RVec3* dst, f32 x, f32 y, f32 z) {
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+    return *dst;
 }
-
 void fn_8025280C(MWBody* b, f32 speed) {
     MWVec4 p(b->pos.x, b->pos.y, b->pos.z);
     ValVec3 velocity;
@@ -234,7 +246,7 @@ void fn_8025280C(MWBody* b, f32 speed) {
     }
     len = sqrt(Len2(d.x, d.y));
     if (!(FAbs(len) <= __float_epsilon[0])) {
-        f32 k = 325.0f / len;
+        f32 k = MWRingRadius() / len;
         d.x = d.x * k;
         d.y = d.y * k;
     }
@@ -258,23 +270,20 @@ void fn_8025280C(MWBody* b, f32 speed) {
         t.y = t.y * k;
     }
     {
-        f32 radial;
-        MWVec2 zz;
-        zz.x = b->z.x;
-        zz.y = b->z.z;
-
-        velocity.Set(t.x, b->vel.y, t.y);
-        b->vel = MWVec4(velocity.x, velocity.y, velocity.z);
-        radial = -2.5f * (zz.x * e.x + zz.y * e.y);
+        velocity.y = b->vel.y;
+        velocity.x = t.x;
+        velocity.z = t.y;
+        b->vel = MWVec4(velocity);
+        RVec3& acceleration = MWInstallDirection3(&a, b->accel.x, b->accel.y, b->accel.z);
         f32 h;
         f32 depth;
         { // PROVISIONAL complete response snapshot, actual caller body root.
             axisZ.Set(b->z.x, b->z.y, b->z.z);
-            MWCopyDirection3(a, b->accel);
             axisY.Set(b->y.x, b->y.y, b->y.z);
             axisX.Set(b->x.x, b->x.y, b->x.z);
         }
-        a.y = radial;
+        V2C zz(axisZ.x, axisZ.z);
+        acceleration.y = -2.5f * AddScaledF(zz.x * e.x, e.y, zz.y);
         h = fn_801DCF48(&n, p.x, p.z);
         depth = p.y - h;
         depth = 0.0f > depth ? 0.0f : depth;
@@ -283,12 +292,16 @@ void fn_8025280C(MWBody* b, f32 speed) {
             f32 v = -PSVECDotProduct((const Vec*)&n, (const Vec*)&axisX);
             f32 u3 = Mul(u * u, u);
             f32 v3 = Mul(v * v, v);
-            a.x = a.x + axisX.x * u3 + axisZ.x * v3;
-            a.y = a.y + axisX.y * u3 + axisZ.y * v3;
-            a.z = a.z + axisX.z * u3 + axisZ.z * v3;
-            Scale3(&a, 0.98f);
+            // Two complete scaled-vector additions; keep each lane X then Z.
+            acceleration.x = acceleration.x + axisX.x * u3;
+            acceleration.y = acceleration.y + axisX.y * u3;
+            acceleration.z = acceleration.z + axisX.z * u3;
+            acceleration.x = acceleration.x + axisZ.x * v3;
+            acceleration.y = acceleration.y + axisZ.y * v3;
+            acceleration.z = acceleration.z + axisZ.z * v3;
+            Scale3(&acceleration, 0.98f);
         }
-        b->accel = MWVec4(a.x, a.y, a.z);
+        b->accel = MWVec4(acceleration.x, acceleration.y, acceleration.z);
     }
 }
 

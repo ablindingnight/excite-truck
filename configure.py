@@ -1204,7 +1204,7 @@ config.libs.append(
             Object(Matching, "game/unitmenu.cpp", extra_cflags=["-opt nopropagation"]),
             Object(Matching, "game/profile.cpp"),
             Object(NonMatching, "game/garage.cpp"),
-            Object(NonMatching, "game/minworld.cpp"),
+            Object(Matching, "game/minworld.cpp"),
             Object(Matching, "game/caruimod.cpp"),
             Object(Matching, "game/mstats.cpp"),
             Object(Matching, "game/tunemenu.cpp"),
