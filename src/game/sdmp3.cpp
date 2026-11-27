@@ -827,8 +827,9 @@ void* fn_802EAB28(void* arg) {
                             // Byte-offset pointer form unproven; mirrors the outer sync scan.
                             if (lbl_805600A8[idx] == 0xFF && (((u8*)(idx + (u32)lbl_805600A8))[1] & 0xE0) == 0xE0) {
                                 if (i) {
-                                    const u8* b = lbl_805600A8 + off;
-                                    fn_802E30C8("mp3: found inner frame sync at %d (%x,%x,%x,%x)", i, b[0], b[1], b[2],
+                                    const u8* buffer = lbl_805600A8;
+                                    const u8* b = buffer + off;
+                                    fn_802E30C8("mp3: found inner frame sync at %d (%x,%x,%x,%x)", i, buffer[off], b[1], b[2],
                                                 b[3]);
                                 }
                                 skip = i;
