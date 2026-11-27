@@ -742,13 +742,26 @@ static inline HermiteKey* PingK(HermiteKey* keys, int count, int i) {
     return &keys[-i];
 }
 
+// Helper name/API unproven: resolve the first key and expose its borrowed array for subsequent neighbour queries.
+static inline HermiteKey* FirstPingKey(HermitePathData* path, int count, int i, HermiteKey*& keys) {
+    if (i >= count && i < count * 2) {
+        keys = path->keys;
+        return &keys[count * 2 - i - 1];
+    }
+    if (i >= 0) {
+        keys = path->keys;
+        return &keys[i % count];
+    }
+    keys = path->keys;
+    return &keys[-i];
+}
+
 void HermiteDrone::UpdateReverse(f32 dt) {
     HermitePathData* d = entry->data;
     HermiteKey* k = d->Ping(seg);
-    f32 nt = t + dt;
-    f32 u = k->rate * nt;
+    f32 u = k->rate * (t + dt);
     if (u < 1.0f) {
-        t = nt;
+        t = t + dt;
     } else {
         t = t + (dt - 1.0f / k->rate);
         u = u - 1.0f;
@@ -782,9 +795,10 @@ void HermiteDrone::UpdateReverse(f32 dt) {
     }
     if (d->count - 1 != seg % d->count) {
         HermitePathData* p = entry->data;
-        HermiteKey* keys = p->keys;
+        HermiteKey* keys;
         int count = p->count;
-        Curve(PingK(keys, count, seg - 1), k, PingK(keys, count, seg + 1), PingK(keys, count, seg + 2), u);
+        HermiteKey* previous = FirstPingKey(p, count, seg - 1, keys);
+        Curve(previous, k, PingK(keys, count, seg + 1), PingK(keys, count, seg + 2), u);
     }
     Turn(u);
     v = v0 + u * (v1 - v0);
