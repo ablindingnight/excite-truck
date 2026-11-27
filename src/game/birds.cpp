@@ -264,9 +264,9 @@ static inline void AddPosition(RVec3* out, const RVec3& p, const RVec3& off) {
 void fn_802A86A4(void) {
     RVec3 off;
     RVec3 pos;
-    Boid* b;
+    // Struct name/layout unproven: actual inner-loop index and current boid.
+    struct BirdCursor { int index; Boid* boid; } cursor;
     f32 r;
-    int j;
     int i;
     for (i = 0; i < lbl_804BD6C4.n; i++) {
         Flock* f;
@@ -284,11 +284,11 @@ void fn_802A86A4(void) {
         d.speedMax = f->birdSpeedMax;
         d.speedMin = f->birdSpeedMin;
         r = f->birdRad / 4.0f;
-        for (j = 0; j < f->birds.n; j++) {
-            b = &f->birds.data[j];
+        for (cursor.index = 0; cursor.index < f->birds.n; cursor.index++) {
+            cursor.boid = &f->birds.data[cursor.index];
             off.Set(fn_80287BC8(-r, r), fn_80287BC8(-r, r), fn_80287BC8(-r, r));
             AddPosition(&pos, f->lead.pos, off);
-            InitBoid(b, &d, pos);
+            InitBoid(cursor.boid, &d, pos);
         }
     }
 }

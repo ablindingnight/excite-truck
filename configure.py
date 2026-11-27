@@ -1269,7 +1269,7 @@ config.libs.append(
             Object(NonMatching, "game/artanim.cpp"),
             Object(Matching, "game/stub13.cpp"),
             Object(Matching, "game/cartags.cpp"),
-            Object(NonMatching, "game/birds.cpp"),
+            Object(Matching, "game/birds.cpp"),
             Object(Matching, "game/zonelite.cpp"),
             Object(Matching, "game/lightwall.cpp"),
             Object(Matching, "game/trkefx.cpp"),
