@@ -1069,7 +1069,7 @@ config.libs.append(
             Object(Matching, "game/obstacles.cpp"),
             Object(Matching, "game/corners.cpp"),
             Object(Matching, "game/stub6.cpp"),
-            Object(NonMatching, "game/recordmgr.cpp"),
+            Object(Matching, "game/recordmgr.cpp"),
             Object(Matching, "game/tirelist.cpp"),
             Object(Matching, "game/wheel.cpp"),
             Object(Matching, "game/stub7.cpp"),

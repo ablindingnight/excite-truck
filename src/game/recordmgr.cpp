@@ -114,6 +114,9 @@ struct CarLapTable {
             }
         }
     }
+    void CreateLapTable(int i) {
+        t[i] = LapResultTable::Create();
+    }
     LapResultTable* t[8];  // offset 0x0
     s32 n;                 // offset 0x20
 };
@@ -155,8 +158,6 @@ struct RaceEntries {
     RaceEntry e[8];      // offset 0x0
     s32 n;               // offset 0x3C0
     u8 pad3C4[0x4];
-    s32 order[8];        // offset 0x3C8
-    u8 misc[4][0x10];    // offset 0x3E8
 };
 
 
@@ -181,12 +182,11 @@ u8 lbl_8055E634;
 u8 lbl_8055E635;
 Lap2 lbl_80435740[8];
 RaceEntries lbl_80435780;
+// Sorted entry indices; separate owner inferred from actual pooled address operation.
+static s32 sRaceOrder[8];
+// Four 16-byte race scratch slots; name/ownership provisional from reset use.
+static u8 sRaceScratch[4][0x10];
 
-// The best-time table and the entry list as one block (the end-of-race pass addresses both from one base).
-struct RaceState {
-    Lap2 best[8];         // offset 0x0
-    RaceEntries entries;  // offset 0x40
-};
 
 struct Leaders {
     s32 n;
@@ -408,38 +408,35 @@ RecordMgr* CreateRecordManager(RecordSetup* s);
 
 void fn_801AEF28(const RecordSetup* s) {
     int i;
-    RaceState* st = (RaceState*)lbl_80435740;
     lbl_8055E635 = 1;
     lbl_8055E620 = new ("CarLapTable") CarLapTable;
     lbl_8055E624 = new ("RaceResultTable") RaceResultTable;
     lbl_8055E628 = CreateRecordManager((RecordSetup*)s);
-    RaceEntries* t = &st->entries;
-    t->n = 0;
-    s32* order = t->order;
+    lbl_80435780.n = 0;
+    s32* order = sRaceOrder;
     for (i = 0; i < s->n; i++) {
         s32 type = s->e[i].type;
         if (!CarTypeIsReal(type, (void*)s->car)) {
             break;
         }
-        t->e[i].driver = s->e[i].driver;
-        t->e[i].type = type;
-        s32 nv = t->n;
+        lbl_80435780.e[i].type = s->e[i].type;
+        lbl_80435780.e[i].driver = s->e[i].driver;
+        s32 nv = lbl_80435780.n;
         order[i] = i;
-        t->n = nv + 1;
+        lbl_80435780.n = nv + 1;
         if (fn_801AE600(type)) {
-            lbl_8055E620->t[i] = LapResultTable::Create();
+            lbl_8055E620->CreateLapTable(i);
         }
     }
-    int n = t->Count();
-    for (int i = 0; i < n; i++) {
-        st->best[i].a = -1.0f;
-        st->best[i].b = 1.0f;
+    for (int i = 0; i < lbl_80435780.Count(); i++) {
+        lbl_80435740[i].a = -1.0f;
+        lbl_80435740[i].b = 1.0f;
     }
     lbl_8055E634 = 0;
     lbl_8055E630 = 1000.0f;
     lbl_8055E62C = -1;
     for (int i = 0; i < 4; i++) {
-        memset(st->entries.misc[i], 0, 0x10);
+        memset(sRaceScratch[i], 0, 0x10);
     }
 }
 
@@ -464,18 +461,10 @@ void fn_801AF65C(void) {
     }
 }
 
-// Final place assignment from the sorted entry list; helper name unproven.
-static inline void AssignRacePlaces(RaceEntries* entries) {
-    for (int i = 0; i < entries->n; i++) {
-        lbl_8055E624->r[entries->order[i]].place = i + 1;
-    }
-}
-
 void fn_801AF6FC(void) {
-    RaceState* st = (RaceState*)lbl_80435740;
     int i;
     int mode = fn_801769B8();
-    int notRace = mode != 2;
+    bool notRace = mode != 2;
     if (!notRace) {
         fn_801AE928();
     }
@@ -490,14 +479,15 @@ void fn_801AF6FC(void) {
         lbl_8055E628->Results(lbl_8055E624->r, lbl_8055E624->n);
     }
     if (mode == 1) {
-        int count = st->entries.n;
         int i;
-        for (i = 0; i < count; i++) {
-            st->best[i].a = fn_801AE9E0(i, &st->best[i].b);
+        for (i = 0; i < lbl_80435780.n; i++) {
+            lbl_80435740[i].a = fn_801AE9E0(i, &lbl_80435740[i].b);
         }
     }
-    qsort(st->entries.order, st->entries.n, 4, (mode == 1) ? fn_801AEB58 : CompareRaceResults);
-    AssignRacePlaces(&st->entries);
+    qsort(sRaceOrder, lbl_80435780.n, 4, (mode == 1) ? fn_801AEB58 : CompareRaceResults);
+    for (int i = 0; i < lbl_80435780.n; i++) {
+        lbl_8055E624->r[sRaceOrder[i]].place = i + 1;
+    }
     fn_801AEBD0();
     fn_801AE628(fn_80137C4C());
     if (!notRace) {
@@ -505,8 +495,8 @@ void fn_801AF6FC(void) {
     }
     CheckAndApplyBonus(mode);
     if (mode == 1) {
-        for (int i = 0; i < st->entries.n; i++) {
-            int idx = st->entries.order[i];
+        for (int i = 0; i < lbl_80435780.n; i++) {
+            int idx = sRaceOrder[i];
             UpdateQualifyInfo(idx, i, fn_801AF9EC(idx, 0));
         }
     }
