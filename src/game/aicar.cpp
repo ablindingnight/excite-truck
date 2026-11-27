@@ -1358,9 +1358,16 @@ static inline void TargetLineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* h
         V2 db;
         QueryTransitionTargets(d, ahead, at, &pa, &da, &a, &pb, &db, &b, speed, pos);
         if (height) {
-            f32 ha = LerpRev(a.seg->next->height, a.seg->height, a.t);
-            f32 hb = LerpRev(b.seg->next->height, b.seg->height, b.t);
-            *height = ha + (AiRamp(at, F32(d, 0x1D0), 1.5f)) * (AiSpan(ha, hb));
+            // Same complete new-sample/old-sample blend as exact fn_80195654.
+            // Original helper boundaries and local names remain unproven.
+            f32 k = AiRamp(at, F32(d, 0x1D0), 1.5f);
+            IdealPoint* newPoint = b.seg;
+            IdealPoint* oldPoint = a.seg;
+            IdealPoint* newNext = newPoint->next;
+            IdealPoint* oldNext = oldPoint->next;
+            f32 newHeight = Lerp(newPoint->height, newNext->height, b.t);
+            f32 oldHeight = Lerp(oldPoint->height, oldNext->height, a.t);
+            *height = Lerp(oldHeight, newHeight, k);
         }
     } else if (height) {
         QueryLineHeight((LineFollower*)(d + 0x19C), ahead, pos, speed, height);
