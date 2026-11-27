@@ -1331,6 +1331,13 @@ static inline V2 SampledTransitionPosition(const V2& a, const V2& b, f32 at, f32
                Lerp(a.y, b.y, AiRamp(at, start, 1.5f)));
 }
 
+// PROVISIONAL: complete interpolation borrows its actual current speed sample.
+// Both uses read the same query-produced slot before the final output store.
+// Original helper name and scalar input ownership remain unproven.
+static inline f32 InterpolateSampledSpeed(const f32& current, f32 next, f32 fraction) {
+    return current + fraction * (next - current);
+}
+
 // PROVISIONAL: two real line samples and their actual conditional speed result.
 static inline void QueryTransitionTargets(u8* d, f32 ahead, f32 at,
                                        V2* pa, V2* da, ILPos* a,
@@ -1339,7 +1346,7 @@ static inline void QueryTransitionTargets(u8* d, f32 ahead, f32 at,
     fn_80135B9C((LineFollower*)(d + 0x168), ahead, pa, da, &speedValues[0], a);
     fn_80135B9C((LineFollower*)(d + 0x19C), ahead, pb, db, &speedValues[1], b);
     if (speed) {
-        *speed = speedValues[0] + ((at - F32(d, 0x1D0)) / 1.5f) * (speedValues[1] - speedValues[0]);
+        *speed = InterpolateSampledSpeed(speedValues[0], speedValues[1], AiRamp(at, F32(d, 0x1D0), 1.5f));
     }
     if (pos) {
         *pos = SampledTransitionPosition(*pa, *pb, at, F32(d, 0x1D0));
