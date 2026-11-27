@@ -1323,6 +1323,14 @@ static inline void QueryLineHeight(LineFollower* follower, f32 ahead, V2* pos, f
 }
 
 // PROVISIONAL local call-site boundary; other callers retain existing helper.
+// PROVISIONAL: complete sampled position owns its real time normalization.
+// Existing AiRamp and per-component Lerp preserve the ordered F32 operations.
+// Original helper name and boundary are unproven; external ABI is unchanged.
+static inline V2 SampledTransitionPosition(const V2& a, const V2& b, f32 at, f32 start) {
+    return V2C(Lerp(a.x, b.x, AiRamp(at, start, 1.5f)),
+               Lerp(a.y, b.y, AiRamp(at, start, 1.5f)));
+}
+
 // PROVISIONAL: two real line samples and their actual conditional speed result.
 static inline void QueryTransitionTargets(u8* d, f32 ahead, f32 at,
                                        V2* pa, V2* da, ILPos* a,
@@ -1334,7 +1342,7 @@ static inline void QueryTransitionTargets(u8* d, f32 ahead, f32 at,
         *speed = speedValues[0] + ((at - F32(d, 0x1D0)) / 1.5f) * (speedValues[1] - speedValues[0]);
     }
     if (pos) {
-        *pos = LerpV2(*pa, *pb, (at - F32(d, 0x1D0)) / 1.5f);
+        *pos = SampledTransitionPosition(*pa, *pb, at, F32(d, 0x1D0));
     }
 }
 
