@@ -197,10 +197,7 @@ static inline f32 HeightCube(f32 value) {
     f32 cube = square * value;
     return cube;
 }
-static inline f32 HeightNegativeGradient(const f32& slope) {
-    f32 negative = -slope;
-    return negative;
-}
+
 
 static inline f32 SplineD(f32 p0, f32 p1, f32 p2, f32 p3, f32 t, f32* deriv) {
     f32 t2 = t * t;
@@ -284,7 +281,8 @@ static inline f32 HeightNormalXZ(const f32* p, int s, f32 t, const f32& zSlope, 
     m2 = k * (p3 - p1);
     c3 = HeightSplineCubic(m1, m2, d);
     c2 = 3.0f * d - 2.0f * m1 - m2;
-    normalZ = HeightNegativeGradient(zSlope);
+    f32 negativeZ = -zSlope;
+    normalZ = negativeZ;
     return -(p1 + (m1 * t + (c3 * t3 + c2 * t2)));
 }
 
