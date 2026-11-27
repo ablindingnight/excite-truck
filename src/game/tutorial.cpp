@@ -352,12 +352,12 @@ public:
         }
     }
     virtual int Key(int k) { return 0; }
+    virtual int Query(void* car, int i, int c);
     virtual f32 Time(void) { return 5.0f; }
     virtual int Get(f32* out, int i) {
         *out = speed[i];
         return 1;
     }
-    virtual int Query(void* car, int i, int c);
     virtual int Draw(int a) { return 0; }
     virtual int DrawResults(int a) { return 0; }
     virtual void Draw3D(void) {}
@@ -1716,41 +1716,46 @@ static inline void ReadBound(ValueNode* n, int k, TVec2* w) {
 }
 
 // Helper names unproven.
-static inline f32 QueryMidX(f32 a, f32 b) { return a + 0.5f * (b - a); }
-static inline f32 QueryMidZ(f32 a, f32 b) { return a + 0.5f * (b - a); }
-static inline TVec2 QueryMid2(const TVec2& a, const TVec2& b) {
-    TVec2 r;
-    r.z = QueryMidZ(a.z, b.z);
-    r.x = QueryMidX(a.x, b.x);
-    return r;
+// Coordinate byte-read name/API/ownership PROVISIONAL; addresses stay within the real pts array.
+static inline const f32& QueryReadStridedCoordinate(const void* coordinateBase, int byteOffset) {
+    return *(const f32*)((const u8*)coordinateBase + byteOffset);
+}
+
+// Complete coordinate midpoint name/API/ownership PROVISIONAL; both endpoint pairs consumed.
+static inline TVec2 QueryCoordinateMidpoint(f32 ax, f32 bx, f32 az, f32 bz) {
+    TVec2 m;
+    m.z = az + 0.5f * (bz - az);
+    m.x = ax + 0.5f * (bx - ax);
+    return m;
 }
 
 // name unproven
-static inline int QueryLongestSide(const TVec2& a, const TVec2& b, const TVec2& c) {
-    int best;
-    f32 max;
-    Delta2 e;
-    Delta2 d;
-    f32 len;
-    d.z = c.z - a.z;
-    f32 xv = a.x;
-    d.x = c.x - xv;
-    e.x = a.x - b.x;
-    best = 2;
-    max = d.x * d.x + d.z * d.z;
-    e.z = a.z - b.z;
-    len = Sq(e.x) + e.z * e.z;
-    if (len > max) {
-        max = len;
-        best = 0;
+static inline int QueryLongestSide(const TVec2* points) {
+    TVec2 e; // Reused working vector spans the initial edge calculation and loop.
+    f32 best;
+    f32 dy;
+    f32 dx;
+    int k = 2;
+    {
+        TVec2 d;
+        f32 firstY = points[2].z - points[0].z;
+        f32 firstX = points[2].x - points[0].x;
+        d.x = firstX;
+        d.z = firstY;
+        best = d.x * d.x + d.z * d.z;
     }
-    d.x = b.x - c.x;
-    d.z = b.z - c.z;
-    if (d.x * d.x + d.z * d.z > max) {
-        best = 1;
+    for (int edge = 0; edge < 2; edge++) {
+        dy = points[edge].z - points[edge + 1].z;
+        dx = points[edge].x - points[edge + 1].x;
+        e.x = dx;
+        e.z = dy;
+        f32 len = e.x * e.x + e.z * e.z;
+        if (len > best) {
+            best = len;
+            k = edge;
+        }
     }
-
-    return best;
+    return k;
 }
 
 inline int ChallengeBase::Query(void* carp, int idx, int c) {
@@ -1765,6 +1770,8 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             TVec2 pos;
             TVec2 dir;
             int k;
+            int nextByteOffset; // PROVISIONAL actual adjacent endpoint stride.
+            int selectedByteOffset; // PROVISIONAL actual shared selected-vertex stride.
             int best;
             f32 spd;
             pos.x = 0.0f;
@@ -1775,10 +1782,16 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             for (k = 0; k < 3; w++, k++) {
                 ReadBound(place, k, w);
             }
-            best = QueryLongestSide(pts[0], pts[1], pts[2]);
+            best = QueryLongestSide(pts);
             {
                 f32 inv;
-                pos = QueryMid2(pts[best], pts[(best + 1) % 3]);
+                nextByteOffset = ((best + 1) % 3) * sizeof(TVec2);
+                selectedByteOffset = best * sizeof(TVec2);
+                pos = QueryCoordinateMidpoint(
+                    QueryReadStridedCoordinate(&pts[0].x, selectedByteOffset),
+                    QueryReadStridedCoordinate(&pts[0].x, nextByteOffset),
+                    QueryReadStridedCoordinate(&pts[0].z, selectedByteOffset),
+                    QueryReadStridedCoordinate(&pts[0].z, nextByteOffset));
                 dir.x = pts[(best + 2) % 3].x - pos.x;
                 dir.z = pts[(best + 2) % 3].z - pos.z;
                 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.z * dir.z);
