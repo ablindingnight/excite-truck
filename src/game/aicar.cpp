@@ -2523,18 +2523,21 @@ void fn_80197AB8(u8* d, s32 id, f32 a, f32 b, f32 c) {
     }
 }
 
-static inline int SignDiffers(f32 a, f32 b) { return (s32)(*(u32*)&b & 0x80000000) != (s32)(*(u32*)&a & 0x80000000); }
+static inline int SignDiffers(f32 a, f32 b) { return SignBit(a) != SignBit(b); }
 
-static inline void UpdateFollowLine(u8* d, f32 gap, f32 dir, f32 cur) {
+static inline void FollowingLineValue(u8* d, f32 gap, f32 dir, f32 cur, f32& result) {
     f32 to = F32(d, 0xF8) - gap * dir;
     f32 from = F32(d, 0x278);
     f32 t = Clamp01(Unlerp(cur, 0.0f, F32(d, 0xEC)));
-    F32(d, 0xF4) = Lerp(from, to, t);
+    result = from + t * (to - from);
 }
 
 // Following: while the driver tails another car (0xFC), pick the side to pass on, ease the lateral line toward a
 // point beside it and match its speed; then pull the target point toward the follow line by the follow weight,
 // which fades out once the car is no longer close.
+// PROVISIONAL: actual scaled follow-width margin, original helper existence unproven.
+static inline f32 FollowingLateralMargin(f32 w) { return 0.6f * (lbl_8055A488 + w); }
+
 void fn_80197BD0(u8* d, u8* out) {
     int fade = 1;
     f32 lo = lbl_8055A488;
@@ -2542,6 +2545,7 @@ void fn_80197BD0(u8* d, u8* out) {
     if (U8(d, 0xFC)) {
         if (F32(d, 0xEC) < 4.0f || S32(d, 0x100) > 1) {
             fn_8019315C(d, S32(d, 0x114));
+            f32 side;
             f32 k = FAbs(F32(d, 0x104));
             f32 w = lo + k * (hi - lo);
             int mine = 0;
@@ -2550,9 +2554,10 @@ void fn_80197BD0(u8* d, u8* out) {
                 mine = 1;
             }
             f32 off;
-            f32 side = F32(d, 0xF8);
+            side = F32(d, 0xF8);
             off = side - F32(d, 0x108);
-            int wide = FAbs(side) > F32(d, 0x274) - 0.6f * (lbl_8055A488 + w);
+            f64 sideMagnitude = __fabs(side);
+            int wide = (f32)sideMagnitude > F32(d, 0x274) - FollowingLateralMargin(w);
             if (wide && SignDiffers(off, side) && !mine) {
                 off = side > 0.0f ? 1.0f : -1.0f;
             }
@@ -2572,9 +2577,11 @@ void fn_80197BD0(u8* d, u8* out) {
                 if (busy && SignDiffers(off, F32(d, 0xCC))) {
                     fn_8019309C(d, S32(d, 0xDC), 0);
                 }
-                const struct { f32 value; } currentOffset = {F32(d, 0x54)};
+                f32 currentOffset = F32(d, 0x54);
                 f32 dir = F32(d, 0x10C) > 0.0f ? 1.0f : -1.0f;
-                UpdateFollowLine(d, gap, dir, currentOffset.value);
+                f32 followingLine;
+                FollowingLineValue(d, gap, dir, currentOffset, followingLine);
+                F32(d, 0xF4) = followingLine;
                 f32 u = Clamp01(AiRamp(F32(d, 0xEC), 4.0f, -3.3f));
                 F32(d, 0xF0) = Lerp(F32(d, 0xF0), Lerp(0.0f, 1.0f, u), 0.5f);
                 if (!fn_80193184(d, S32(d, 0x114))) {
@@ -2593,9 +2600,11 @@ void fn_80197BD0(u8* d, u8* out) {
         f32 at = F32(d, 0xF4);
         U8(d, 0x250) = 1;
         V2 tgt;
-        tgt.y = F32(d, 0x4C) + F32(d, 0x5C) * at;
         tgt.x = F32(d, 0x48) + F32(d, 0x58) * at;
-        V2 c = LerpV2(*(V2*)out, tgt, F32(d, 0xF0));
+        tgt.y = F32(d, 0x4C) + F32(d, 0x5C) * at;
+        f32 xv = ((V2*)out)->x;
+        f32 yv = ((V2*)out)->y;
+        V2 c = LerpV2(F32(d, 0xF0), xv, yv, tgt);
         ((V2*)out)->x = c.x;
         ((V2*)out)->y = c.y;
     }
