@@ -244,6 +244,7 @@ struct ObjList {
 struct ObjectPlacer {
     ObjectPlacer(ValueNode* node);
     void Spin(void);
+    void Draw(ObjXform* x);
     s32 weight;        // offset 0x0
     u8 facing;         // offset 0x4
     f32 sway;          // offset 0x8
@@ -597,58 +598,60 @@ void fn_802B2D94(SetPlacer* set) {
 
 }  // extern "C"
 
+inline void ObjectPlacer::Draw(ObjXform* x) {
+    ObjBlock* b;
+    b = this->list.head;
+    if (!b) {
+        return;
+    }
+    if (this->respin) {
+        this->Spin();
+        this->respin = 0;
+    }
+    if (this->facing) {
+        PlainValMatrix face;
+        CalculateBillboardFrame(&face);
+        ObjRot* r = this->rots;
+        for (int k = 0; k < 16; k++, r++) {
+            f32* d = r->m;
+            const f32* f = (const f32*)face.basis;
+            for (int j = 0; j < 3; j++, d += 3, f += 3) {
+                f32 s = r->scale;
+                d[0] = f[0] * s;
+                d[1] = f[1] * s;
+                d[2] = f[2] * s;
+            }
+        }
+    } else if (this->sway > 0.0f) {
+        f32 t = fn_801E7E18();
+        ObjRot* r = this->rots;
+        for (int k = 0; k < sizeof(this->rots) / sizeof(this->rots[0]); k++, r++) {
+            r->m[3] = this->sway * (f32)sin((f32)fmod(3.1415927f * k / 5.0f + t, 6.2831855f));
+            r->m[5] = this->sway * (f32)cos((f32)fmod(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
+        }
+    }
+    fn_802C8BD0(fn_802C28C0());
+    fn_802DC71C(this->model->info, this->model->tex);
+    do {
+        int n = b->count;
+        for (int k = 0; k < n; k++) {
+            ObjLoc* l = &b->data[k];
+            x->pos.x = l->pos.x;
+            x->pos.y = l->pos.y;
+            x->pos.z = l->pos.z;
+            x->rot = *(const ObjRows*)this->rots[l->kind & 15].m;
+            fn_802DCAE4(this->model->info, x, l->scale);
+        }
+        b = b->next;
+    } while (b);
+    fn_802DC8B4();
+    fn_802C8D74();
+}
+
 void MatPlacer::Draw(void) {
-    int k;
     for (int i = 0; i < placers.count; i++) {
         ObjXform x;
-        ObjBlock* b;
-        ObjectPlacer* p = placers.data[i];
-        b = p->list.head;
-        if (!b) {
-            continue;
-        }
-        if (p->respin) {
-            p->Spin();
-            p->respin = 0;
-        }
-        if (p->facing) {
-            PlainValMatrix face;
-            CalculateBillboardFrame(&face);
-            ObjRot* r = p->rots;
-            for (k = 0; k < 16; k++, r++) {
-                f32* d = r->m;
-                const f32* f = (const f32*)face.basis;
-                for (int j = 0; j < 3; j++, d += 3, f += 3) {
-                    f32 s = r->scale;
-                    d[0] = f[0] * s;
-                    d[1] = f[1] * s;
-                    d[2] = f[2] * s;
-                }
-            }
-        } else if (p->sway > 0.0f) {
-            f32 t = fn_801E7E18();
-            ObjRot* r = p->rots;
-            for (k = 0; k < sizeof(p->rots) / sizeof(p->rots[0]); k++, r++) {
-                r->m[3] = p->sway * (f32)sin((f32)fmod(3.1415927f * k / 5.0f + t, 6.2831855f));
-                r->m[5] = p->sway * (f32)cos((f32)fmod(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
-            }
-        }
-        fn_802C8BD0(fn_802C28C0());
-        fn_802DC71C(p->model->info, p->model->tex);
-        do {
-            int n = b->count;
-            for (k = 0; k < n; k++) {
-                ObjLoc* l = &b->data[k];
-                x.pos.x = l->pos.x;
-                x.pos.y = l->pos.y;
-                x.pos.z = l->pos.z;
-                x.rot = *(const ObjRows*)p->rots[l->kind & 15].m;
-                fn_802DCAE4(p->model->info, &x, l->scale);
-            }
-            b = b->next;
-        } while (b);
-        fn_802DC8B4();
-        fn_802C8D74();
+        placers.data[i]->Draw(&x);
     }
 }
 
