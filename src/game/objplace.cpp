@@ -503,6 +503,12 @@ inline void ObjectPlacer::Spin(void) {
     }
 }
 
+// PROVISIONAL readonly query of the loaded element's drawable surface.
+static inline void* QueryGroundSurface(void* element) {
+    void* surface = ((void**)element)[3];
+    return surface;
+}
+
 inline ObjModel::ObjModel(const char* file) {
     tex = -2;
     if (strcasecmp(file, "nul") == 0) {
@@ -512,7 +518,7 @@ inline ObjModel::ObjModel(const char* file) {
         if (model) {
             void* info = ((void**)model)[1];
             const char* tex = fn_802C9C24(info);
-            void* surf = ((void**)info)[3];
+            void* surf = QueryGroundSurface(info);
             bool ok = false;
             if (surf) {
                 this->tex = fn_802B110C(fn_802B1D38, tex);
