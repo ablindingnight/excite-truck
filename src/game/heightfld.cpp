@@ -272,8 +272,8 @@ static inline f32 SplinePD(const f32* p, int s, f32 t, f32* deriv) {
 
 
 
-// PROVISIONAL normal-specific polynomial query.
-static inline f32 NormalSplineValue(const f32* p, int s, f32 t) {
+// PROVISIONAL: complete signed X/Z normal query; name/API unproven.
+static inline f32 HeightNormalXZ(const f32* p, int s, f32 t, const f32& zSlope, f32& normalZ) {
     f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
     k = 0.5f;
     p2 = p[s * 2]; p0 = p[0]; p1 = p[s]; p3 = p[s * 3];
@@ -284,7 +284,8 @@ static inline f32 NormalSplineValue(const f32* p, int s, f32 t) {
     m2 = k * (p3 - p1);
     c3 = HeightSplineCubic(m1, m2, d);
     c2 = 3.0f * d - 2.0f * m1 - m2;
-    return p1 + (m1 * t + (c3 * t3 + c2 * t2));
+    normalZ = HeightNegativeGradient(zSlope);
+    return -(p1 + (m1 * t + (c3 * t3 + c2 * t2)));
 }
 
 f32 fn_801DB514(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
@@ -298,9 +299,9 @@ f32 fn_801DB514(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     }
     f32 dz;
     f32 h = SplinePD(col, 1, fz, &dz);
-    f32 n_z = HeightNegativeGradient(dz);
+    f32 n_z;
     ValVec3 n;
-    f32 n_x = -NormalSplineValue(dcol, 1, fz);
+    f32 n_x = HeightNormalXZ(dcol, 1, fz, dz, n_z);
     n.y = 1.0f / lbl_8055E990->scaleX;
     n.z = n_z;
     n.x = n_x;
