@@ -1030,9 +1030,12 @@ void PartSys::DrawRotating(Particle* p, int n) {
         f32 ratio = PSVECDotProduct((const Vec*)&d, (const Vec*)&d) / (1.0f + farDist * farDist);
         f32 fade = Clamp01(nearAlpha + ratio * (1.0f - nearAlpha));
         PVtx q[4];
-        q[0].pos.x = pos.x + a.x * -size + b.x * size;
-        q[0].pos.y = pos.y + a.y * -size + b.y * size;
-        q[0].pos.z = pos.z + a.z * -size + b.z * size;
+        q[0].pos.x = pos.x + a.x * -size;
+        q[0].pos.y = pos.y + a.y * -size;
+        q[0].pos.z = pos.z + a.z * -size;
+        q[0].pos.x += b.x * size;
+        q[0].pos.y += b.y * size;
+        q[0].pos.z += b.z * size;
         q[1].pos.x = q[0].pos.x + a.x * (2.0f * size);
         q[1].pos.y = q[0].pos.y + a.y * (2.0f * size);
         q[1].pos.z = q[0].pos.z + a.z * (2.0f * size);
@@ -1042,14 +1045,10 @@ void PartSys::DrawRotating(Particle* p, int n) {
         q[3].pos.x = q[0].pos.x + b.x * (-2.0f * size);
         q[3].pos.y = q[0].pos.y + b.y * (-2.0f * size);
         q[3].pos.z = q[0].pos.z + b.z * (-2.0f * size);
-        q[1].u = 1.0f;
-        q[0].u = 0.0f;
-        q[0].v = 0.0f;
-        q[2].u = 1.0f;
-        q[1].v = 0.0f;
-        q[2].v = 1.0f;
-        q[3].v = 1.0f;
-        q[3].u = 0.0f;
+        q[0].u = q[3].u = 0.0f;
+        q[1].u = q[2].u = 1.0f;
+        q[0].v = q[1].v = 0.0f;
+        q[2].v = q[3].v = 1.0f;
         PVtx* v = q;
         for (int k = 0; k < 4; k++, v++) {
             f32 lit = 255.0f * ParticleLightFraction(v->pos.y, pos.y, inv, shade);
