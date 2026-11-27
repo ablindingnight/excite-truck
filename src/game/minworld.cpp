@@ -89,8 +89,10 @@ struct MWV4 {
         z = p.z;
         w = MWScalarLane(w_);
     }
-    MWSolVec Sol(void) const { return MWSolVec4(x, y, z, w); }
+    MWSolVec Sol(void) const { return MWSolVec4((*this)[0], (*this)[1], (*this)[2], (*this)[3]); }
     f32& operator[](int i) { return (&x)[i]; }
+    // PROVISIONAL const lane-query boundary: return the actual loaded field value.
+    f32 operator[](int i) const { f32 value = (&x)[i]; return value; }
     f32 x, y, z, w;
 };
 
