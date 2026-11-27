@@ -161,7 +161,7 @@ volatile s32 lbl_805600B8;  // write position
 s32 lbl_805600BC;       // bytes buffered
 volatile s32 lbl_805600C0[2];  // underruns
 u8 lbl_805600C8;        // abort requested
-u8 lbl_805600C9;        // fading out
+volatile u8 lbl_805600C9;  // fading out; shared by MP3 thread and HandleAudioSync
 s32 lbl_805600CC;       // fade start
 volatile u8 lbl_805600D0;  // enabled
 volatile u8 lbl_805600D1;  // restart
