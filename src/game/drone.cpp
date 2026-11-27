@@ -610,40 +610,29 @@ void HermiteDrone::Draw(void) {
     }
 }
 
+// Helper name/API unproven; ordinary conversion body from newly retail-exact path donor.
 static inline void QuatToFrame(OFrame* f, const Quat* q) {
-    f32 yy;
-    f32 wx;
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
-    f32 yz;
     f32 xx = q->x * x2;
-    yy = q->y * y2;
+    f32 yy = q->y * y2;
     f32 zz = q->z * z2;
-    wx = q->w * x2;
-    yz = q->y * z2;
+    f32 wx = q->w * x2;
+    f32 yz = q->y * z2;
     f32 wy = q->w * y2;
-    f32 xz = q->x * z2;
     f32 wz = q->w * z2;
     f32 xy = q->x * y2;
-    f32 xx1 = 1.0f - (yy + zz);
-    f32 yy1 = 1.0f - (xx + zz);
-    f32 zz1 = 1.0f - (xx + yy);
-    f32 zy = yz - wx;
-    f32 yz1 = yz + wx;
-    f32 zx = xz + wy;
-    f32 xz1 = xz - wy;
-    f32 yx = xy - wz;
-    f32 xy1 = xy + wz;
-    f->x.x = xx1;
-    f->y.y = yy1;
-    f->z.y = zy;
-    f->z.x = zx;
-    f->y.x = yx;
-    f->x.y = xy1;
-    f->x.z = xz1;
-    f->y.z = yz1;
-    f->z.z = zz1;
+    f32 xz = q->x * z2;
+    f->x.x = 1.0f - (yy + zz);
+    f->y.y = 1.0f - (xx + zz);
+    f->y.x = xy - wz;
+    f->z.x = xz + wy;
+    f->x.y = xy + wz;
+    f->z.y = yz - wx;
+    f->x.z = xz - wy;
+    f->y.z = yz + wx;
+    f->z.z = 1.0f - (xx + yy);
 }
 
 void HermiteDrone::Start(HermiteEntry* e) {
