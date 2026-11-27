@@ -1313,11 +1313,11 @@ inline void Challenge::Init(void) {
                 t->mid.y = a.y + b.y;
                 t->mid.x *= 0.5f;
                 t->mid.y *= 0.5f;
-                d2.x = a.x - b.x;
-                d2.z = a.y - b.y;
                 TVec2* c = &t->path->pts[(best + 1) % t->path->n];
                 d1.x = c->x - b.x;
                 d1.z = c->y - b.y;
+                d2.x = a.x - b.x;
+                d2.z = a.y - b.y;
                 e1.x = d1.x;
                 e1.y = 0.0f;
                 e1.z = d1.z;
