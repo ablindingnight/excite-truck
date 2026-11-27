@@ -52,18 +52,8 @@ struct ObjLoc {
 };
 
 struct ObjBlock {
-    ObjBlock(void) {
-        data = 0;
-        cap = 0;
-        count = 0;
-    }
-    ~ObjBlock(void) {
-        if (this) {
-            data = 0;
-            count = 0;
-            cap = 0;
-        }
-    }
+    ObjBlock(void);
+    ~ObjBlock(void);
     void Init(ObjLoc* p, int n) {
         data = p;
         cap = n;
@@ -120,15 +110,32 @@ struct InlineVec {
             cap = 0;
         }
     }
-    inline T* Push(const T& v);
+    T* Push(const T& v);
     T& Next(void) { return data[count++]; }
-    inline int Count(void);
-    inline T* At(int i);
+    int Count(void);
+    T* At(int i);
     T* data;    // offset 0x0
     s32 count;  // offset 0x4
     s32 cap;    // offset 0x8
     T buf[N];   // offset 0xC
 };
+
+template <class T, int N>
+T* InlineVec<T, N>::Push(const T& v) {
+    T* p = &data[count++];
+    *p = v;
+    return p;
+}
+
+template <class T, int N>
+int InlineVec<T, N>::Count(void) {
+    return count;
+}
+
+template <class T, int N>
+T* InlineVec<T, N>::At(int i) {
+    return &data[i];
+}
 
 template <class T>
 void SafeDelete(T*& p) {
@@ -204,7 +211,7 @@ typedef ObjBlockAlloc<ObjLoc, 0x40> ObjAllocator;
 
 struct ObjModel {
     ObjModel(void) { tex = -2; }
-    ObjModel(const char* file);
+    ObjModel(ValueNode* source);
     ~ObjModel(void) {
         if (tex != -2) {
             gxForgetTexture(tex);
@@ -243,6 +250,7 @@ struct ObjList {
 
 struct ObjectPlacer {
     ObjectPlacer(ValueNode* node);
+    void InitializeFromConfig(ValueNode* node);
     void Spin(void);
     void Draw(ObjXform* x);
     s32 weight;        // offset 0x0
@@ -345,6 +353,19 @@ void fn_802B1E28(void) {
 
 ObjLoc::ObjLoc(void) {}
 
+ObjBlock::~ObjBlock(void) {
+    if (this) {
+        data = 0;
+        count = 0;
+        cap = 0;
+    }
+}
+ObjBlock::ObjBlock(void) {
+    data = 0;
+    cap = 0;
+    count = 0;
+}
+
 extern "C" {
 
 static inline void FreeSet(SetPlacer* set) { /* Helper name unproven */
@@ -411,6 +432,9 @@ static inline void InitializePlacerOrder(MatPlacer* placer) {
         placer->order[k] = k;
     }
 }
+
+// PROVISIONAL explicit instances are only the actual already-used methods.
+template MatPlacer** InlineVec<MatPlacer*, 6>::Push(MatPlacer* const&);
 
 MatPlacer::MatPlacer(ValueNode* node, int i) {
     clumpy = 0;
@@ -495,6 +519,13 @@ static inline void InstallScaledPlacerRotation(ObjRot* r, f32 a) {
     ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&r->m[3], 0.0f, 1.0f, 0.0f), r->scale);
     ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&r->m[6], s, 0.0f, c), r->scale);
 }
+// PROVISIONAL complete output-bank initialization with its live range owner.
+static inline void InitializePlacerRotationBank(ObjRot* out, ObjectPlacer* owner) {
+    for (u32 k = 0; k < 16; k++, out++) {
+        out->scale = fn_80129DC4(0, owner->minScale, owner->maxScale);
+        InstallScaledPlacerRotation(out, fn_80129DC4(0, 0.0f, 6.2831855f));
+    }
+}
 inline void ObjectPlacer::Spin(void) {
     ObjRot* r = rots;
     for (u32 k = 0; k < 16; k++, r++) {
@@ -509,7 +540,8 @@ static inline void* QueryGroundSurface(void* element) {
     return surface;
 }
 
-inline ObjModel::ObjModel(const char* file) {
+inline ObjModel::ObjModel(ValueNode* source) {
+    const char* file = source->GetValue("model");
     tex = -2;
     if (strcasecmp(file, "nul") == 0) {
         model = 0;
@@ -537,8 +569,7 @@ inline ObjModel::ObjModel(const char* file) {
     }
 }
 
-ObjectPlacer::ObjectPlacer(ValueNode* node) {
-    model = new ("GroundObject") ObjModel(node->GetValue("model"));
+inline void ObjectPlacer::InitializeFromConfig(ValueNode* node) {
     list.tail = 0;
     list.head = 0;
     weight = node->GetInt("weight", 1);
@@ -547,8 +578,15 @@ ObjectPlacer::ObjectPlacer(ValueNode* node) {
     minScale = node->GetFloat("min_scale", 1.0f);
     maxScale = node->GetFloat("max_scale", 1.0f);
     facing = node->GetBool("axis_facing", 0);
-    Spin();
+    InitializePlacerRotationBank(rots, this);
     respin = 0;
+}
+
+template ObjectPlacer** InlineVec<ObjectPlacer*, 16>::Push(ObjectPlacer* const&);
+
+ObjectPlacer::ObjectPlacer(ValueNode* node) {
+    model = new ("GroundObject") ObjModel(node);
+    InitializeFromConfig(node);
 }
 
 extern "C" {
@@ -654,12 +692,16 @@ inline void ObjectPlacer::Draw(ObjXform* x) {
     fn_802C8D74();
 }
 
+template int InlineVec<MatPlacer*, 6>::Count(void);
+
 void MatPlacer::Draw(void) {
     for (int i = 0; i < placers.count; i++) {
         ObjXform x;
         placers.data[i]->Draw(&x);
     }
 }
+
+template MatPlacer** InlineVec<MatPlacer*, 6>::At(int);
 
 extern "C" {
 
@@ -828,22 +870,6 @@ void fn_802B3E00(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
 
 }  // extern "C"
 
-template <class T, int N>
-inline T* InlineVec<T, N>::Push(const T& v) {
-    T* p = &data[count++];
-    *p = v;
-    return p;
-}
-
-template <class T, int N>
-inline int InlineVec<T, N>::Count(void) {
-    return count;
-}
-
-template <class T, int N>
-inline T* InlineVec<T, N>::At(int i) {
-    return &data[i];
-}
 
 
 
