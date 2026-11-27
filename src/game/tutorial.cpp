@@ -1077,11 +1077,12 @@ int fn_80161ECC(void) {
     return n;
 }
 
+// Form unproven: per-player setup specializes the actual player count to one here, as in GameDoEve's
+// count/slot setup. Native instruction motion hoists the two key high parts from this loop; names and
+// the original loop spelling are unknown. The count also configures the real player count.
 void fn_80161F10(int n) {
     EventInfo* e;
     u32 color;
-    const char* playerCarKey;
-    const char* playerColorKey;
     int ev;
     s32 driver;
     s32 vehicle;
@@ -1089,22 +1090,23 @@ void fn_80161F10(int n) {
     fn_80161D14();
     ev = (int)fn_80161E40(n);
     e = GetEvent(ev);
-    fn_80137C78(1);
-    playerCarKey = "player_car";
-    playerColorKey = "player_color";
-    fn_80137C84(fn_802E4A10(), 0);
-    driver = GetDriver(0)->id;
-    vehicle = GetDriverVehicle(driver)->id;
-    if (e->node->Has(playerCarKey)) {
-        vehicle = FindVehicleNamed(e->node->GetValue(playerCarKey), 0)->id;
+    int playerCount = 1;
+    fn_80137C78(playerCount);
+    for (int player = 0; player < playerCount; player++) {
+        fn_80137C84(fn_802E4A10(), player);
+        driver = GetDriver(player)->id;
+        vehicle = GetDriverVehicle(driver)->id;
+        if (e->node->Has("player_car")) {
+            vehicle = FindVehicleNamed(e->node->GetValue("player_car"), 0)->id;
+        }
+        color = GetDriver(driver)->color;
+        if (e->node->Has("player_color")) {
+            s32 c = e->node->GetIntValue("player_color");
+            color = FindVehicle(vehicle)->colors[c];
+        }
+        SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), player);
+        SetPlayer(player, driver, vehicle, color);
     }
-    color = GetDriver(driver)->color;
-    if (e->node->Has(playerColorKey)) {
-        s32 c = e->node->GetIntValue(playerColorKey);
-        color = FindVehicle(vehicle)->colors[c];
-    }
-    SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
-    SetPlayer(0, driver, vehicle, color);
     lbl_8055A0BC = n;
     lbl_8055A0C0 = fn_801615B4(n);
     fn_8023BEC4(ev, buf);
