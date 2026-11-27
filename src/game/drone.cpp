@@ -366,7 +366,8 @@ static inline void MtxMul(BMtx33* d, const BMtx33* const& a, const BMtx33* b) {
 }
 
 // The rotation of a unit quaternion.
-static inline void QuatToMtx(BMtx33* m, const Quat* q) {
+// Helper name/API unproven: return the actual produced matrix.
+static inline BMtx33* QuatToMtx(BMtx33* m, const Quat* q) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -388,26 +389,10 @@ static inline void QuatToMtx(BMtx33* m, const Quat* q) {
     m->xz = xz - wy;
     m->yz = yz + wx;
     m->zz = 1.0f - (xx + yy);
+    return m;
 }
 
-static inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
-    f32* v = &q->x;
-    int i = 0;
-    if (m[1][1] > m[0][0]) {
-        i = 1;
-    }
-    if (m[2][2] > m[i][i]) {
-        i = 2;
-    }
-    int j = (i + 1) % 3;
-    int k = (j + 1) % 3;
-    f32 s = sqrt(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
-    v[i] = 0.5f * s;
-    s = 0.5f / s;
-    v[3] = (m[j][k] - m[k][j]) * s;
-    v[j] = (m[i][j] + m[j][i]) * s;
-    v[k] = (m[i][k] + m[k][i]) * s;
-}
+
 
 static inline void MtxToQuat(const BMtx33* f, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])f;
@@ -420,7 +405,23 @@ static inline void MtxToQuat(const BMtx33* f, Quat* q) {
         q->y = (m[2][0] - m[0][2]) * s;
         q->z = (m[0][1] - m[1][0]) * s;
     } else {
-        MtxToQuatAxis((f32(*)[3])m, q);
+        f32 (*axis)[3] = (f32(*)[3])m;
+        f32* v = &q->x;
+        int i = 0;
+        if (axis[1][1] > axis[0][0]) {
+            i = 1;
+        }
+        if (axis[2][2] > axis[i][i]) {
+            i = 2;
+        }
+        int j = (i + 1) % 3;
+        int k = (j + 1) % 3;
+        f32 s = sqrt(axis[i][i] - (axis[j][j] + axis[k][k]) + 1.0f);
+        v[i] = 0.5f * s;
+        s = 0.5f / s;
+        v[3] = (axis[j][k] - axis[k][j]) * s;
+        v[j] = (axis[i][j] + axis[j][i]) * s;
+        v[k] = (axis[i][k] + axis[k][i]) * s;
     }
 }
 
@@ -769,15 +770,18 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         k = entry->data->Ping(seg);
         q0 = q1;
         v0 = v1;
-        q1 = entry->data->Ping(seg + 1)->rot;
-        v1 = entry->data->Ping(seg + 1)->v;
         int next = seg + 1;
+        HermitePathData* nextPath = entry->data;
+        q1 = nextPath->Ping(next)->rot;
+        next = seg + 1;
+        nextPath = entry->data;
+        v1 = nextPath->Ping(next)->v;
+        next = seg + 1;
         if (next >= d->count && next < d->count * 2) {
             BMtx33 m;
             BMtx33 r;
-            BMtx33* mp = &m;
+            BMtx33* mp = QuatToMtx(&m, &q1);
             BMtx33* rp = &r;
-            QuatToMtx(mp, &q1);
             f32 c = cos(3.1415927f);
             f32 s = sin(3.1415927f);
             r.xx = c;
