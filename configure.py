@@ -1106,7 +1106,7 @@ config.libs.append(
             Object(Matching, "game/mutphob.cpp"),
             Object(Matching, "game/actseq.cpp"),
             Object(Matching, "game/mgroup.cpp"),
-            Object(NonMatching, "game/path.cpp"),
+            Object(Matching, "game/path.cpp"),
             Object(Matching, "game/pathman.cpp"),
             Object(NonMatching, "game/heightfld.cpp"),
             Object(Matching, "game/garagetweak.cpp"),

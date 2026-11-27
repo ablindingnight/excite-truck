@@ -111,31 +111,24 @@ PathFollower::~PathFollower(void) {}
 static inline RecPath* GetPath(PathFile* f, int i) { return &f->paths[i]; }
 static inline int Match(RecPath* p, const char* name) { return strcmp(p->name, name) == 0; }
 static inline PathKey* Last(RecPath* p) { return &p->keys[p->count - 1]; }
-static inline void Normalize(Quat& q) {
-    f32 inv = 1.0f / (f32)sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
-    q.x *= inv;
-    q.y *= inv;
-    q.z *= inv;
-    q.w *= inv;
-}
+// Quaternion-to-matrix conversion; helper name/API unproven.
 static inline void ToMatrix(PlainValMatrix* m, const Quat& q) {
-    f32 y2 = q.y;
-    y2 += q.y;
-    f32 z2 = q.z + q.z;
     f32 x2 = q.x + q.x;
+    f32 y2 = q.y + q.y;
+    f32 z2 = q.z + q.z;
+    f32 xx = q.x * x2;
     f32 yy = q.y * y2;
     f32 zz = q.z * z2;
-    f32 xx = q.x * x2;
     f32 wx = q.w * x2;
     f32 yz = q.y * z2;
     f32 wy = q.w * y2;
-    f32 xz = q.x * z2;
-    f32 xy = q.x * y2;
     f32 wz = q.w * z2;
+    f32 xy = q.x * y2;
+    f32 xz = q.x * z2;
     m->basis[0].x = 1.0f - (yy + zz);
     m->basis[1].y = 1.0f - (xx + zz);
-    m->basis[2].x = xz + wy;
     m->basis[1].x = xy - wz;
+    m->basis[2].x = xz + wy;
     m->basis[0].y = xy + wz;
     m->basis[2].y = yz - wx;
     m->basis[0].z = xz - wy;
@@ -253,17 +246,10 @@ static inline void SubV3(void* o_, const void* a_, const void* b_) {
 }
 static inline void LerpPos(PlainValMatrix* m, const PathKey* a, const PathKey* b, f32 f) {
     V3 pos;
-    pos.z = Lerp(a->pos.z, b->pos.z, f);
-    f32 y2 = b->pos.y;
-    f32 y_ = a->pos.y;
-    f32 xv;
-    pos.y = Lerp(y_, y2, f);
-    xv = b->pos.x;
-    f32 x_ = a->pos.x;
-    pos.x = Lerp(x_, xv, f);
-    m->origin.z = pos.z;
-    m->origin.y = pos.y;
-    m->origin.x = pos.x;
+    pos.Set(Lerp(a->pos.x,b->pos.x,f), Lerp(a->pos.y,b->pos.y,f), Lerp(a->pos.z,b->pos.z,f));
+    m->origin.z=pos.z;
+    m->origin.y=pos.y;
+    m->origin.x=pos.x;
 }
 static inline void ScaleQ(Quat* o, const Quat* a, f32 k) {
     o->x = a->x * k;
@@ -272,12 +258,13 @@ static inline void ScaleQ(Quat* o, const Quat* a, f32 k) {
     o->w = a->w * k;
 }
 
-static inline void LerpQ(Quat* q, const Quat* a, const Quat* b, f32 f) {  /* Helper name unproven */
-    f32 g = 1.0f - f;
-    q->w = a->w * g + b->w * f;
-    q->z = a->z * g + b->z * f;
-    q->y = a->y * g + b->y * f;
-    q->x = a->x * g + b->x * f;
+// Helper name/API unproven. Complete quaternion weighted blend.
+static inline void LerpQ(Quat* q, const Quat* a, const Quat* b, f32 f) {
+    f32 g=1.0f-f;
+    q->x=a->x*g+b->x*f;
+    q->y=a->y*g+b->y*f;
+    q->z=a->z*g+b->z*f;
+    q->w=a->w*g+b->w*f;
 }
 
 int fn_801DA294(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel) {
@@ -288,10 +275,10 @@ int fn_801DA294(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel) {
         LerpPos(m, a, b, f);
         Quat q;
         LerpQ(&q, &a->rot, &b->rot, f);
-        f32 inv = 1.0f / (f32)sqrt(q.x * q.x + (q.y * q.y + (Len2(q.w, q.z))));
+        f32 inv = 1.0f / (f32)sqrt(q.x * q.x + (q.y * q.y + (q.w*q.w + q.z*q.z)));
+        q.x *= inv;
         q.y *= inv;
         q.z *= inv;
-        q.x *= inv;
         q.w *= inv;
         ToMatrix(m, q);
         f32 rate = 1.0f / MaxF(0.00001f, b->t - a->t);
