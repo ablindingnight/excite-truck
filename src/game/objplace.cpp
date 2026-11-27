@@ -475,28 +475,30 @@ inline void MatPlacer::Rebuild(void) {
     }
 }
 
-// Sixteen random rotations about the vertical axis with random scales.
-static inline void ScaledRow(f32* d, double x, double y, double z, f32 k) {
-    f32 a = (f32)x * k;
-    f32 b = (f32)y * k;
-    f32 c = (f32)z * k;
-    d[0] = a;
-    d[2] = c;
-    d[1] = b;
+// PROVISIONAL complete row installation returns the actual destination row.
+static inline ValVec3& InstallPlacerRotationRow(ValVec3* row, f32 x, f32 y, f32 z) {
+    row->Set(x, y, z);
+    return *row;
+}
+static inline void ScaleInstalledPlacerRow(ValVec3& row, f32 scale) {
+    row.x *= scale;
+    row.y *= scale;
+    row.z *= scale;
 }
 
+// PROVISIONAL complete scaled Y-rotation operation from its consumed angle.
+static inline void InstallScaledPlacerRotation(ObjRot* r, f32 a) {
+    f32 c = cos(a);
+    f32 s = sin(a);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&r->m[0], c, 0.0f, -s), r->scale);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&r->m[3], 0.0f, 1.0f, 0.0f), r->scale);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&r->m[6], s, 0.0f, c), r->scale);
+}
 inline void ObjectPlacer::Spin(void) {
-    double zero = 0.0;
-    double one = 1.0;
     ObjRot* r = rots;
     for (u32 k = 0; k < 16; k++, r++) {
         r->scale = fn_80129DC4(0, minScale, maxScale);
-        f32 a = fn_80129DC4(0, 0.0f, 6.2831855f);
-        f32 c = cos(a);
-        f32 s = sin(a);
-        ScaledRow(&r->m[0], c, zero, -s, r->scale);
-        ScaledRow(&r->m[3], zero, one, zero, r->scale);
-        ScaledRow(&r->m[6], s, zero, c, r->scale);
+        InstallScaledPlacerRotation(r, fn_80129DC4(0, 0.0f, 6.2831855f));
     }
 }
 
@@ -596,6 +598,7 @@ void fn_802B2D94(SetPlacer* set) {
 }  // extern "C"
 
 void MatPlacer::Draw(void) {
+    int k;
     for (int i = 0; i < placers.count; i++) {
         ObjXform x;
         ObjBlock* b;
@@ -612,7 +615,7 @@ void MatPlacer::Draw(void) {
             PlainValMatrix face;
             CalculateBillboardFrame(&face);
             ObjRot* r = p->rots;
-            for (int k = 0; k < 16; k++, r++) {
+            for (k = 0; k < 16; k++, r++) {
                 f32* d = r->m;
                 const f32* f = (const f32*)face.basis;
                 for (int j = 0; j < 3; j++, d += 3, f += 3) {
@@ -625,7 +628,7 @@ void MatPlacer::Draw(void) {
         } else if (p->sway > 0.0f) {
             f32 t = fn_801E7E18();
             ObjRot* r = p->rots;
-            for (int k = 0; k < sizeof(p->rots) / sizeof(p->rots[0]); k++, r++) {
+            for (k = 0; k < sizeof(p->rots) / sizeof(p->rots[0]); k++, r++) {
                 r->m[3] = p->sway * (f32)sin((f32)fmod(3.1415927f * k / 5.0f + t, 6.2831855f));
                 r->m[5] = p->sway * (f32)cos((f32)fmod(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
             }
@@ -634,7 +637,7 @@ void MatPlacer::Draw(void) {
         fn_802DC71C(p->model->info, p->model->tex);
         do {
             int n = b->count;
-            for (int k = 0; k < n; k++) {
+            for (k = 0; k < n; k++) {
                 ObjLoc* l = &b->data[k];
                 x.pos.x = l->pos.x;
                 x.pos.y = l->pos.y;
