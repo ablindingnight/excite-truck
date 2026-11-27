@@ -26,7 +26,7 @@ void RecordStatValue(const char* name, s32* value);
 int fn_80129D90(int seed, int lo, int hi);    // random int
 f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
 f32 fn_801E7E18(void);                      // time
-void CalculateBillboardFrame(void* m);                  // camera facing matrix
+void CalculateBillboardFrame(PlainValMatrix* m);                  // camera facing matrix
 s32 fn_802C28C0(void);
 void fn_802C8BD0(s32 tex);
 void fn_802C8D74(void);
@@ -609,12 +609,12 @@ void MatPlacer::Draw(void) {
             p->respin = 0;
         }
         if (p->facing) {
-            f32 face[9];
-            CalculateBillboardFrame(face);
+            PlainValMatrix face;
+            CalculateBillboardFrame(&face);
             ObjRot* r = p->rots;
             for (int k = 0; k < 16; k++, r++) {
                 f32* d = r->m;
-                const f32* f = face;
+                const f32* f = (const f32*)face.basis;
                 for (int j = 0; j < 3; j++, d += 3, f += 3) {
                     f32 s = r->scale;
                     d[0] = f[0] * s;
