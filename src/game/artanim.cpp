@@ -594,11 +594,23 @@ static inline void MulVec(f32* out, const f32* in, f32 m[4][3]) {
 
 // Draws every path's element at time t: the two keys around t are blended along the key's curve (position, scale
 // and alpha linearly, rotation by slerp) into a matrix, under the optional parent transform.
-void fn_802AD4C4(ArtAnim* a, f32 t, ArtXform* parent) {
+// PROVISIONAL-ARTANIM-READONLY-ANIMATION: shallow descriptor query; mutable child keys retained.
+// PROVISIONAL-ARTANIM-APPEARANCE-QUERY: complete XYZ+alpha; original API/boundary unproven.
+static inline f32 QueryArtKeyAppearance(ValVec3& scale, const ArtKey* k0,
+                                      const ArtKey* k1, f32 u) {
+    f32 alpha = k0->alpha + u * (k1->alpha - k0->alpha);
+    // PROVISIONAL complete real scale vector operation, all outputs consumed.
+    scale.Set(Lerp(k0->scale[0], k1->scale[0], u),
+              Lerp(k0->scale[1], k1->scale[1], u),
+              Lerp(k0->scale[2], k1->scale[2], u));
+    return alpha;
+}
+
+void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
     f32 m[4][3];
     Quat q;
     ValVec3 pos;
-    f32 scale[3];
+    ValVec3 scale;
     f32 off[3];
     s32 save = fn_802C2C00(0);
     for (int i = 0; i < a->nPaths; i++) {
@@ -656,12 +668,9 @@ void fn_802AD4C4(ArtAnim* a, f32 t, ArtXform* parent) {
                 column[6] = 1.0f - (xx + yy);
                 m[3][0] = pos.x * ps;
                 m[3][1] = pos.y * ps;
-                f32 alpha = k0->alpha + u * (k1->alpha - k0->alpha);
-                AnimElem* e = &a->elems[p->elem];
                 m[3][2] = pos.z * ps;
-                scale[2] = k0->scale[2] + Mul(u, (k1->scale[2] - k0->scale[2]));
-                scale[1] = k0->scale[1] + u * (k1->scale[1] - k0->scale[1]);
-                scale[0] = k0->scale[0] + u * (k1->scale[0] - k0->scale[0]);
+                f32 alpha = QueryArtKeyAppearance(scale, k0, k1, u);
+                AnimElem* e = &a->elems[p->elem];
                 f32 es = 1.0f;
                 if (e->xform) {
                     ArtXform* xf = e->xform;
@@ -675,15 +684,15 @@ void fn_802AD4C4(ArtAnim* a, f32 t, ArtXform* parent) {
                     m[3][0] = m[3][0] + off[0];
                     m[3][1] = m[3][1] + off[1];
                     m[3][2] = m[3][2] + off[2];
-                    f32 sx = es * (ps * (scale[0] * e->model.scale));
+                    f32 sx = es * (ps * (scale.x * e->model.scale));
                     m[0][0] = m[0][0] * sx;
                     m[0][1] = m[0][1] * sx;
                     m[0][2] = m[0][2] * sx;
-                    f32 sy = es * (ps * (scale[1] * e->model.scale));
+                    f32 sy = es * (ps * (scale.y * e->model.scale));
                     m[1][0] = m[1][0] * sy;
                     m[1][1] = m[1][1] * sy;
                     m[1][2] = m[1][2] * sy;
-                    f32 sz = es * (ps * (scale[2] * e->model.scale));
+                    f32 sz = es * (ps * (scale.z * e->model.scale));
                     m[2][0] = m[2][0] * sz;
                     m[2][1] = m[2][1] * sz;
                     m[2][2] = m[2][2] * sz;
@@ -703,7 +712,7 @@ void fn_802AD4C4(ArtAnim* a, f32 t, ArtXform* parent) {
                     al = al < 255 ? al : 255;
                     fn_8023389C(e->handle, 0.0f, 0.0f, 0.0f,
                                 (al << 24) | (c & 0xFF0000) | (c & 0xFF00) | (c & 0xFF),
-                                e->text.justify, m, "%s", es * (ps * (scale[0] * e->text.scale)), 1.0f,
+                                e->text.justify, m, "%s", es * (ps * (scale.x * e->text.scale)), 1.0f,
                                 e->text.text);
                 }
                 break;
