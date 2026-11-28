@@ -1186,13 +1186,14 @@ void fn_801E96D8(RaceSetup* s) {
     EventInfo* ev = GetEvent(s->opts.event);
     const char* file = ev->node->GetString("wall_file", 0);
     if (file) {
-        ValueNode* nd;
         ValueTable* t = fn_80131808(file);
         int n = 0;
-        nd = t->GetChild(0);
+        // PROVISIONAL current-node value begins at its actual resource acquisition.
+        ValueNode* nd = t->GetChild(0);
         while (nd) {
-            BOOL right = strncasecmp(nd->GetName(), "Right", 5) == 0;
-            BOOL line;
+            // PROVISIONAL comparison results, matching their actual bool-valued expressions.
+            bool right = strncasecmp(nd->GetName(), "Right", 5) == 0;
+            bool line;
             strncasecmp(nd->GetName(), "Left", 4);
             line = strstr(nd->GetName(), "line") != 0;
             if (strcmp(nd->GetName(), "sfline") != 0 && nd->Has("bound0")) {
@@ -1237,10 +1238,12 @@ void fn_801E96D8(RaceSetup* s) {
                         c.Set(Lerp(cur.x, prev.x, 0.5f),
                               Lerp(cur.y, prev.y, 0.5f),
                               Lerp(cur.z, prev.z, 0.5f));
+                        // Complete the real midpoint-to-origin operation before tangent installation,
+                        // as the freshly exact Path position producer/consumer operation does.
+                        mtx.pos = c;
                         mtx.z.x = cur.x - prev.x;
                         mtx.z.y = 0.0f;
                         mtx.z.z = cur.z - prev.z;
-                        mtx.pos = c;
                         len = PSVECMag((const Vec*)&mtx.z) / 2.0f;
                         PSVECNormalize((const Vec*)&mtx.z, (Vec*)&mtx.z);
                         mtx.y.x = 0.0f;

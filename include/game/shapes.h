@@ -240,9 +240,8 @@ public:
     }
     // Track wall form (world's "wallvol" boxes): width, height, length; the radius pads by the width.
     BoxShape(BoxWallForm, f32 w, f32 h, f32 l) : CollShape(0, 0, 'BOX ', 0.0f, 0.0f) {
-        half.y = h;
-        half.x = w;
-        half.z = l;
+        // PROVISIONAL actual complete half-dimensions installation.
+        half.Set(w, h, l);
         a34 = 0;
         radius = w + (f32)sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
     }
