@@ -1233,10 +1233,11 @@ void fn_801E96D8(RaceSetup* s) {
                         cur.y = 0.0f;
                         cur.z = p.y;
                         cur.y = GroundY(p);
-                        c.x = cur.x + 0.5f * (prev.x - cur.x);
-                        c.z = cur.z + 0.5f * (prev.z - cur.z);
+                        // PROVISIONAL complete consumed midpoint value, as exact Path's XYZ Set.
+                        c.Set(Lerp(cur.x, prev.x, 0.5f),
+                              Lerp(cur.y, prev.y, 0.5f),
+                              Lerp(cur.z, prev.z, 0.5f));
                         mtx.z.x = cur.x - prev.x;
-                        c.y = AddScaledF(cur.y, (prev.y - cur.y), 0.5f);
                         mtx.z.y = 0.0f;
                         mtx.z.z = cur.z - prev.z;
                         mtx.pos = c;
