@@ -61,10 +61,10 @@ struct SkagVec {
     T* buf;     // offset 0xC
 };
 
-// Root square size. Retail's .sdata2 starts with 2.0 and an unreferenced zero word, ahead of Place's map image, and
-// both constructors read the 2.0 from it: a const pair defined up here gives those bytes. Name and the meaning of
-// the second element are unproven.
-static const f32 kSpan[2] = {2.0f, 0.0f};
+// PROVISIONAL root square size: actual used scalar storage and readonly query.
+extern const f32 kSkagRootSpan;
+static inline const f32& RootSquareSize() { return kSkagRootSpan; }
+const f32 kSkagRootSpan = 2.0f;
 
 // Quadrant tables: four separate arrays (retail hoists a base pointer per array in the SkagBag constructor);
 // names unproven.
@@ -100,8 +100,8 @@ struct SkagBag : SkagVec<SkagPoint> {
             SkagPoint* p = &data[count++];
             int tries = 0;
             while (Retry(tries, 500)) {
-                p->x = fn_80129DC4(0, 0.0f, kSpan[0]);
-                p->y = fn_80129DC4(0, 0.0f, kSpan[0]);
+                p->x = fn_80129DC4(0, 0.0f, RootSquareSize());
+                p->y = fn_80129DC4(0, 0.0f, RootSquareSize());
                 bool far = false;
                 for (int k = 0; !far && k < count - 1; k++) {
                     f32 d[2];
@@ -117,7 +117,7 @@ struct SkagBag : SkagVec<SkagPoint> {
             p->id = fn_802B4004();
             memset(p->slots, 0, sizeof(p->slots));
         }
-        f32 size = kSpan[0];
+        f32 size = RootSquareSize();
         for (int k = 0; k < count; k++) {
             SkagPoint* point = &data[k];
             point->Place(&point->x, size, mid);
@@ -313,8 +313,8 @@ static inline int ChildCount(ValueNode* node, int rad) {
 
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     : SkagVec<SkagPoint>(ChildCount(node, rad)) {
-    f32 half = (rad / 2) * kSpan[0];
-    f32 size = rad * kSpan[0];
+    f32 half = (rad / 2) * RootSquareSize();
+    f32 size = rad * RootSquareSize();
     s32 taken[4] = {0, 0, 0, 0};
     int q = fn_80129D90(0, 0, 4);
     int i = 0;
