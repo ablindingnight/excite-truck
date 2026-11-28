@@ -606,6 +606,33 @@ static inline f32 QueryArtKeyAppearance(ValVec3& scale, const ArtKey* k0,
     return alpha;
 }
 
+// PROVISIONAL-ARTANIM-ROTATION-OWNER: complete exact donor body; original API/boundary unproven.
+static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
+    f32 x2 = q->x + q->x;
+    f32 y2 = q->y + q->y;
+    f32 z2 = q->z + q->z;
+    f32 xx = q->x * x2;
+    f32 yy = q->y * y2;
+    f32 zz = q->z * z2;
+    f32 wx = q->w * x2;
+    f32 yz = q->y * z2;
+    f32 wy = q->w * y2;
+    f32 wz = q->w * z2;
+    f32 xy = q->x * y2;
+    f32 xz = q->x * z2;
+    dst[0] = 1.0f - (yy + zz);
+    dst[4] = 1.0f - (xx + zz);
+    dst[3] = xy - wz;
+    dst[6] = xz + wy;
+    ++dst;
+    dst[0] = xy + wz;
+    dst[6] = yz - wx;
+    ++dst;
+    dst[0] = xz - wy;
+    dst[3] = yz + wx;
+    dst[6] = 1.0f - (xx + yy);
+}
+
 void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
     f32 m[4][3];
     Quat q;
@@ -641,31 +668,7 @@ void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
                     pos.y = pos.y + parent->pos[1];
                     pos.z = pos.z + parent->pos[2];
                 }
-                // Complete actual rotation operation from the freshly exact drone donor.
-                f32* column = &m[0][0];
-                f32 x2 = q.x + q.x;
-                f32 y2 = q.y + q.y;
-                f32 z2 = q.z + q.z;
-                f32 xx = q.x * x2;
-                f32 yy = q.y * y2;
-                f32 zz = q.z * z2;
-                f32 wx = q.w * x2;
-                f32 yz = q.y * z2;
-                f32 wy = q.w * y2;
-                f32 wz = q.w * z2;
-                f32 xy = q.x * y2;
-                f32 xz = q.x * z2;
-                column[0] = 1.0f - (yy + zz);
-                column[4] = 1.0f - (xx + zz);
-                column[3] = xy - wz;
-                column[6] = xz + wy;
-                ++column;
-                column[0] = xy + wz;
-                column[6] = yz - wx;
-                ++column;
-                column[0] = xz - wy;
-                column[3] = yz + wx;
-                column[6] = 1.0f - (xx + yy);
+                WriteQuaternionMatrix(&m[0][0], &q);
                 m[3][0] = pos.x * ps;
                 m[3][1] = pos.y * ps;
                 m[3][2] = pos.z * ps;
