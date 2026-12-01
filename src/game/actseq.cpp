@@ -33,7 +33,8 @@ int fn_801B2F24(void);  // racer count
 extern "C" DeityCar* GetDeityCarByIndex(int car);
 
 // Unit-local vector with constructors (port ODR: the SDK and other units define a different Vec).
-struct ActVec {
+// A ValVec3 with constructors: the dir2 default copies dir1 as its base vector (aids cleanup 2026-11-30).
+struct ActVec : ValVec3 {
     ActVec(void) {}
     ActVec(f32 x_, f32 y_, f32 z_) {
         x = x_;
@@ -51,9 +52,6 @@ struct ActVec {
         z = v.z;
         return *this;
     }
-    f32 x;
-    f32 y;
-    f32 z;
 };
 
 extern "C" Sound3D* Create3DSound(const char* name, int cls, ActVec* vel, ActVec* pos);
@@ -1472,9 +1470,7 @@ int Obstacle_ASE::Load(ValueNode* t) {
         speed1 = t->GetFloat("speed1", 0.0f);
         speed2 = t->GetFloat("speed2", speed1);
         dir1 = (t)->GetVec3Or("dir1", ValV3(0.0f, 0.0f, 0.0f));
-        // The by-value default is a copy of dir1 seen as the constructor vector class (a plain ValVec3 lvalue
-        // schedules the copy differently; ActVec is not a ValVec3 subclass yet).
-        dir2 = (t)->GetVec3Or("dir2", *(ValV3*)&dir1);
+        dir2 = (t)->GetVec3Or("dir2", dir1);
         throwPt = (t)->GetVec3Or("throw_pt", ValV3(0.0f, 0.0f, 0.0f));
         resetTimeout = (int)(59.94f * t->GetFloat("reset_timeout", -1.0f));
         AddRaceListener(this);
