@@ -225,7 +225,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             tp.x = Mul(lbl_80487C88.tan.x, h2) + tan->x * h4;
             tp.y = lbl_80487C88.tan.y * h2 + tan->y * h4;
             f32 z2 = tan->z;
-            tp.z = lbl_80487C88.tan.z * h2 + z2 * h4;
+            tp.z = Mul(lbl_80487C88.tan.z, h2) + z2 * h4;
             f32 h1 = 1.0f + (2.0f * t3 - 3.0f * t2);
             f32 h3 = -2.0f * t3 + 3.0f * t2;
             lbl_80487578[nv].pos.x = tp.x + lbl_80487C88.p0.x * h1 + h3 * a.x;
