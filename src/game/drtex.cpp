@@ -197,8 +197,10 @@ void fn_802D78D4(u16* rgb, u16* alpha, const u32* pal, int n) {
         // The (s16) stores size each unrolled copy like retail (the >100-PCode block cut falls after copy 4);
         // without them 164/162 instrs, s16* parameters do not do it either.
         c.word = pal[i];
+        u32 a = c.b[3];
+        a <<= 8;
         rgb[i] = (s16)To565(c.b);
-        alpha[i] = (s16)(c.b[3] << 8 & 0xFF00);
+        alpha[i] = (s16)(a & 0xFF00);
 #else
         // PORT: the palette words are little-endian on disc (A, B, G, R in memory) and the Wii's loader reversed
         // them to R, G, B, A; a little-endian host skips that swap, so reverse the word here. GX reads the TLUTs
