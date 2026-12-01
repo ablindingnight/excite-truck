@@ -156,8 +156,6 @@ inline void SwfAnim::SwapShapeData(u32 i) {
     }
 }
 
-#pragma push
-#pragma opt_lifetimes off  /* Pragma unproven: helps but not exact (PRAGSCAN_2026-11-15) */
 void SwfAnim::LoadFile(const char* name) {
     u32 frameOffset;
     u32 itemOffset;
@@ -230,7 +228,6 @@ void SwfAnim::LoadFile(const char* name) {
         }
     }
 }
-#pragma pop
 
 SwfAnim::SwfAnim() { Reset(); }
 
