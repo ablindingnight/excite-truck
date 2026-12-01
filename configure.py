@@ -1251,7 +1251,7 @@ config.libs.append(
             Object(Matching, "game/chunks.cpp"),
             Object(Matching, "game/carlights.cpp"),
             Object(Matching, "game/stub12.cpp"),
-            Object(NonMatching, "game/flipbook.cpp"),
+            Object(Matching, "game/flipbook.cpp"),
             Object(Matching, "game/roadopac.cpp", extra_cflags=["-opt nopropagation"]),
             Object(Matching, "game/treehit.cpp"),
             Object(Matching, "game/tree.cpp"),
