@@ -674,14 +674,6 @@ static inline int GetEnumOr(ValueNode* n, const char* key, const char* names, in
     return n->Has(key) ? n->GetEnum(key, names) : def;
 }
 
-static inline ValVec3 ZeroVec3(void) {
-    ValVec3 v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    return v;
-}
-
 // Default point, a temporary built in place (the two-float twin of XV3 below).
 struct XP : ValPoint {
     XP(f32 a, f32 b) {
