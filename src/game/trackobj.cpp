@@ -1629,20 +1629,6 @@ inline StaticObject::StaticObject(const char* name, const char* mdl, FacingFn fn
     }
 }
 
-static inline int IsVolume(s32 kind) {
-    switch (kind) {
-    case 6:
-    case 9:
-    case 10:
-    case 14:
-    case 15:
-    case 19:
-    case 22:
-        return 1;
-    }
-    return 0;
-}
-
 template <class T> void PushObject(T** list, T* o) {
     o->next = *list;
     *list = o;
@@ -1652,10 +1638,6 @@ static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const OFrame* frame
     return new (tag) StaticOb(desc, frame, solid, id);
 }
 static inline const char* EventObjectTag(const char* tag = "EWObject") { return tag; }
-
-static inline void ReportObstacleKind(unsigned int kind, const char* format = "eventwob: unhandled static object subtype %x") {
-    fn_802E317C(format, kind);
-}
 
 static inline const char* ObstaclePathKey(const char* key = "path") { return key; }
 static inline const char* SolidIdKey(const char* const& key = "sol_id") { return key; }
