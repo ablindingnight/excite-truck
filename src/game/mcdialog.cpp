@@ -310,19 +310,25 @@ int fn_8023EEF8(void) {
 }
 
 int fn_8023F0E8(void) {
-    const void* line1Name = "line1";  // name unproven
-    const void* line2Name = "line2";  // name unproven
+    const char* tTitle = "Format";  // name unproven
+    const char* tLine1 = "Format your memory card  ?";  // name unproven
+    const char* b2 = "";  // name unproven
+    const char* tLine3 = "This will erase any saved games";  // name unproven
+    const char* b4 = "";  // name unproven
+    const char* b5 = "";  // name unproven
+    const char* tR = "FORMAT";  // name unproven
+    const char* tL = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
         DlgItem(lbl_8055B860, 6, NULL, -2, 13),
         DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
-        DlgItem(CaptionContext(4), "title", "Format"),
-        DlgItem((const char*)line1Name, 3, "Format your memory card  ?", 4, 0),
-        DlgItem(CaptionContext(4), (const char*)line2Name, ""),
-        DI("line3", 3, "This will erase any saved games", 4, 0),
-        DlgItem("line4", "", CaptionContext(4)),
-        DlgItem("line5", "", CaptionContext(4)),
-        DI("rbutton", 3, "FORMAT", 4, 0),
-        DlgItem("lbutton", "DON'T SAVE", CaptionContext(4)),
+        DlgItem("title", 3, tTitle, 4, 0),
+        DI("line1", 3, tLine1, 4, 0),
+        DlgItem(CaptionContext(4), "line2", b2),
+        DI("line3", 3, tLine3, 4, 0),
+        DlgItem("line4", b4, CaptionContext(4)),
+        DlgItem("line5", b5, CaptionContext(4)),
+        DI("rbutton", 3, tR, 4, 0),
+        DlgItem("lbutton", tL, CaptionContext(4)),
         DlgItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
