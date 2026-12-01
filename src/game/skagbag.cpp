@@ -78,7 +78,6 @@ static const f32 kScales[4][2] = {{1.5f, 1.0f}, {1.0f, 1.5f}, {1.0f, 0.5f}, {0.5
 extern "C" u16 fn_802B4004(void);
 namespace {
 
-static inline bool Less(int a, int b) { return a < b; }
 static inline bool Retry(int& t, int n) { return t++ < n; }
 
 static inline int Twice(int v) { return v * 2 - v; }
