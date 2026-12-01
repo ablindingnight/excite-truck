@@ -312,10 +312,8 @@ SkagBag* fn_802B475C(const SkagVec<SkagBag*>* v) { return v->data[fn_80129D90(0,
 }  // extern "C"
 
 static inline int ChildCount(ValueNode* node, int rad) {
-    int lo = node->GetIntValue("min_elems");
-    lo = rad * (rad * lo) / 10;
-    int hi = node->GetIntValue("max_elems");
-    hi = rad * (rad * hi) / 10;
+    int lo = rad * (rad * node->GetIntValue("min_elems")) / 10;
+    int hi = rad * (rad * node->GetIntValue("max_elems")) / 10;
     return fn_80129D90(0, lo, hi + 1);
 }
 
