@@ -353,8 +353,8 @@ int fn_8023F2C4(void) {
 int fn_8023F4B8(void) {
     const char* save = "Save Here?";  // name unproven
     const char* askSave = "Do you wish to save your game";  // name unproven
-    const char* toCard = "to the memory card in";  // name unproven
     const char* blank = "";  // name unproven
+    const char* toCard = "to the memory card in";  // name unproven
     const char* slot1 = "MEMORY CARD slot 1?";  // name unproven
     const char* yes = "YES";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
