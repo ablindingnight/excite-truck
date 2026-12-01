@@ -178,15 +178,14 @@ SkagGrid* lbl_804BE248[128];      // by radius
 
 // Moves a point of a size x size square into the frame of its quadrant.
 static inline f32 Dot2(f32 ax, f32 bx, f32 ay, f32 by) { return ax * bx + ay * by; } /* Helper name unproven */
-static inline f32 Sum2(f32 a, f32 b) { return a + b; } /* name unproven */
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     f32 s[2];
-    f32 t;  /* named y ratio declared before c (form unproven): inline locals number in reverse declaration order */
     f32 dx = pt[0] - size * mid;
     f32 dy = pt[1] - size * mid;
     u16 q = 0;
-    int a = Sum2(dx, dy) > 0.0f;  // int flags (form unproven): bool gives retail's code but another value kind
-    int b = -dx + dy > 0.0f;
+    int a = dx + dy > 0.0f;  // int flags (form unproven): bool gives retail's code but another value kind
+    f32 ndx = -dx;  /* named local (form unproven): one more low-numbered value keeps size * mid out of f31 */
+    int b = ndx + dy > 0.0f;
     if (a) {
         q |= 1;
     }
@@ -194,29 +193,36 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
         q |= 2;
     }
     u16 map[4] = {2, 3, 1, 0};
-    quad = map[q];
-    t = (pt[1] - size * mid) / size;
-    s[1] = t;
+    const f32* u;  /* u and v declared before k (form unproven): k then numbers above them */
+    const f32* v;
+    int k = map[q];  /* local quadrant (form unproven): no reload of quad after the store */
+    quad = k;
+    f32 t = (pt[1] - size * mid) / size;  /* y ratio first, stored after s[0] (form unproven) */
     s[0] = (pt[0] - size * mid) / size;
-    const f32* u = kAxes[quad];
-    const f32* v = kAxes[(quad + 1) & 3];
+    s[1] = t;
+    u = kAxes[k];
+    v = kAxes[(k + 1) & 3];
     x = Dot2(u[0], s[0], u[1], s[1]);
     y = Dot2(v[0], s[0], v[1], s[1]);
 }
 
 // Inverse of Place: back into a size x size square.
-// Name unproven.
-static inline f32 SkagUnplacedCoordinate(f32 center, f32 u, f32 scaledX, f32 v, f32 scaledY) {
-    return center + u * (scaledX / 2) + v * (scaledY / 2);
+// out += a * k for a 2D pair (name and helper unproven).
+static inline void AddScaled(f32* o, const f32* a, f32 k) {
+    o[0] += a[0] * k;
+    o[1] += a[1] * k;
 }
 
 inline void SkagPoint::Unplace(f32* out, f32 size) const {
     f32 sx = x * size;
+    f32 hx = sx / 2;
     f32 sy = y * size;
-    const f32* v = kAxes[(quad + 1) & 3];
-    const f32* u = kAxes[quad];
-    out[0] = SkagUnplacedCoordinate(size / 2.0f, u[0], sx, v[0], sy);
-    out[1] = SkagUnplacedCoordinate(size / 2.0f, u[1], sx, v[1], sy);
+    f32 hy = sy / 2;
+    int qd = quad;  /* local quadrant (form unproven) */
+    out[0] = size / 2.0f;
+    out[1] = size / 2.0f;
+    AddScaled(out, kAxes[qd], hx);
+    AddScaled(out, kAxes[(qd + 1) & 3], hy);
 }
 
 // A child grid: one bag per rad x rad block, built from the four parent cells around it.
@@ -333,17 +339,19 @@ SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
         do {
             q = (q + 1) & 3;
         } while (Retry(t, 100) && taken[q] >= src[q]->count);
-        SkagPoint* s = &src[q]->data[taken[q]];
-        SkagPoint* p = &data[count++];
+        SkagPoint* s = src[q]->At(taken[q]);
+        SkagPoint* p = At(count++);
         p->id = s->id;
         memcpy(p->slots, s->slots, sizeof(p->slots));
         f32 at[2];
         f32 pt[2];
         s->Unplace(pt, half);
-        at[0] = pt[0] + half * kDx[q];
-        at[1] = pt[1] + half * kDy[q];
-        taken[q]++;
+        at[0] = pt[0];  // copy, then offset in place (the overwritten stores shape retail's schedule)
+        at[1] = pt[1];
+        at[0] += half * kDx[q];
+        at[1] += half * kDy[q];
         p->Place(at, size, 0.5f);
+        taken[q]++;
     }
     for (int k = 0; k < 4; k++) {
         *used[k] = taken[k];
