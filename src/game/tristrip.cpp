@@ -212,9 +212,9 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
         v->pos.y = lbl_80487C88.p1.y;
         v->pos.z = lbl_80487C88.p1.z;
         v->color = c0;
+        lbl_8055EAA8++;
         v->u = 1.0f;
         v->v = 0.0f;
-        lbl_8055EAA8++;
         for (i = 1; i <= n; i++) {
             f32 t = (f32)i * step;
             f32 h4;
