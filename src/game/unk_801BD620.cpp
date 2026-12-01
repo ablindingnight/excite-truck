@@ -215,9 +215,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     tmp.y = lbl_805627A8;
     tmp.z = lbl_805627A8;
     tmp.w = lbl_805627A8;
-    sp1F80 = 0xC;
     SCALE_ROW2(t[i9], ident.x + lbl_805627B0);
     SCALE_ROW2(t[i10], ident.x + lbl_805627B0);
+    sp1F80 = 0xC;
+    MVec4* rowA9 = &t[i9];
+    MVec4* rowA10 = &t[i10];
     {
     for (;;) {
         // the zero is read from ident.y every pass; MWCC hoists it (store-forwarded: the frsp f31 the target keeps
@@ -233,13 +235,13 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1C40(temp_f31 + lbl_805627BC);
         Vec4f V1C30;
         V1C30.y = temp_f31 + (temp_f31 + lbl_805627BC);
+        MVec4* rowA6 = &t[a + 6];
         MVec4* rowA0 = &t[a];
         Vec4f V1C20(*rowA0);
         Vec4f V1C10(V1C20);
         MVec4* rowA5 = &t[a + 5];
         Vec4f V1C00(*rowA5);
         Vec4f V1BF0(V1C00);
-        MVec4* rowA6 = &t[a + 6];
         Vec4f V1BE0(*rowA6);
         Vec4f V1BD0(V1BE0);
         Vec4f V1BC0;
@@ -262,7 +264,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         MVec4* rowA3 = &t[a + 3];
         Vec4f V1B60(*rowA3);
         Vec4f V1B50(V1B60);
-        MVec4* rowA9 = &t[i9];
         Vec4f V1B40(*rowA9);
         Vec4f V1B30(V1B40);
         Vec4f V1B20;
@@ -317,7 +318,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1BF0.x = V1A40.x;
         V1BF0.y = V1A40.y;
         V1BF0.z = V1A40.z;
-        MVec4* rowA10 = &t[i10];
         Vec4f V1A30(*rowA10);
         Vec4f V1A20(V1A30);
         Vec4f V1A10;
@@ -760,6 +760,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V19E0.z = V1670.z * V1670.z;
         V1660.x = Sum3(V19E0.x, V19E0.y, V19E0.z);
         V1650.x = temp_f31 + SqrtF(V1660.x);
+        MVec4* rowC18 = &t[c + 18];
+        MVec4* rowC19 = &t[c + 19];
         MVec4* rowC6 = &t[c + 6];
         temp_f19_7 = Mul2(V1650.x, rowC6->x);
         V1610.x = Mul2(V1670.x, temp_f19_7);
@@ -772,7 +774,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1600.y = V1780.y - V1610.y;
         V1600.z = Sub2(V1780.z, V1610.z);
         VSET(V1780, V1600);
-        MVec4* rowC18 = &t[c + 18];
         V15F0.x = rowC18->x;
         V15F0.y = rowC18->y;
         V15F0.z = rowC18->z;
@@ -785,7 +786,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V15D0.y = (V15E0.y * V17A0.x);
         V15D0.z = (V15E0.z * V17A0.x);
         V15D0.w = (V15E0.w * V17A0.x);
-        MVec4* rowC19 = &t[c + 19];
         V15C0.x = rowC19->x;
         V15C0.y = rowC19->y;
         V15C0.z = rowC19->z;
