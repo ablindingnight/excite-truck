@@ -50,8 +50,10 @@ labels only: code and the built game are byte-identical. The old-to-new map is k
 - **An MP3 decoder** (`src/sdk_mp3/`): Excite Truck can play your own MP3s from an SD card. Its MPEG-1 Layer III
   decoder (with a fast DCT) is fully matched, and it also compiles and runs on PC as standalone C.
 - **RAD Bink video playback**: all five Bink units matched and built from source.
-- **Documentation** (`docs/`): how this compiler (MWCC GC 3.0a5) behaves (`compiler.md`), porting notes
-  (`porting.md`), and every remaining matching trick with its status (`matching_aids.md`).
+- **Documentation** (`docs/`): how this compiler (MWCC GC 3.0a5) behaves (`compiler.md`), the code-generation
+  rules found while matching, such as register numbering, constant pools, template and vtable placement
+  (`mwcc_rules.md`, useful for other GameCube/Wii decompilations), porting notes (`porting.md`), and every
+  remaining matching trick with its status (`matching_aids.md`).
 
 ### Goals
 
