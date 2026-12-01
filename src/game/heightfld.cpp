@@ -125,8 +125,6 @@ static inline GTile* TileAt(GroundHeader* g, int tx, int tz) {
     return &g->tiles[i];
 }
 
-static inline GLayer* LayerAt(s32 i) { return i >= 0 ? &lbl_8055E990->layers[i] : 0; }
-
 extern "C" int fn_801DB348(int x, int z, f32* out, s32* mat, u16* unused);
 
 // TileH: name unproven.
