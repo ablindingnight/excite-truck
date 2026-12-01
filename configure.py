@@ -1108,7 +1108,7 @@ config.libs.append(
             Object(Matching, "game/mgroup.cpp"),
             Object(Matching, "game/path.cpp"),
             Object(Matching, "game/pathman.cpp"),
-            Object(NonMatching, "game/heightfld.cpp"),
+            Object(Matching, "game/heightfld.cpp"),
             Object(Matching, "game/garagetweak.cpp"),
             Object(Matching, "game/popup.cpp"),
             Object(Matching, "game/crashmode.cpp"),

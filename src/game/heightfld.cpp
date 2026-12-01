@@ -483,7 +483,8 @@ GroundHeader* GenerateHeightField(void) {
     memset(g, 0, sizeof(GroundHeader));
     int z;
     f32 size = 1024.0f;
-    size *= lbl_80562B60;
+    const f32& cell = lbl_80562B60;  // read through a reference: retail loads the named constant (form unproven)
+    size *= cell;
     g->offZ = g->offX = size / 2.0f;
     g->scaleX = g->scaleZ = lbl_80446F08.w / size;
     lbl_80446F08.data = new ("heightfield") f32[lbl_80446F08.w * lbl_80446F08.h];
