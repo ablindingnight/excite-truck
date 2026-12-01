@@ -281,7 +281,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1AE0.y = V1AF0.y - V1C30.y;
         V1AF0.y = V1AE0.y;
         c1D88 = temp_f31 + lbl_805627C0;
-        c1D84 = temp_f31 + lbl_805627C4;
+        c1D84 = Add2(temp_f31, lbl_805627C4);
         Vec4f V1AD0(c1D88);
         Vec4f V1AC0;
         V1AC0.x = MinF(V1BF0.x, V1AD0.x);
@@ -413,7 +413,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V18C0.x = V1BB0.x - V18D0.x;
         V18D0.z = V18E0.z * V1C50.w;
         V18E0.w = V18F0.w;
-        V18C0.y = V1BB0.y - V18D0.y;
+        V18C0.y = Sub2(V1BB0.y, V18D0.y);
         V18C0.z = V1BB0.z - V18D0.z;
         V18D0.w = V18E0.w * V1C50.w;
         V18C0.w = V1BB0.w - V18D0.w;
@@ -852,7 +852,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1420.w = c1D78;
         V1430.x = (temp_f31 + ident.w);
         V1410.w = ValueOf(MinF(V1440.w, V1420.w));
-        V1400.w = V1410.w * V17A0.z;
+        V1400.w = MulR(V1410.w, V17A0.z);
         V13C0.x = ((temp_f31 + lbl_805627E4));
         V1330.x = rowC21->x;  // retail re-reads row c+21 here as well (lfs 0..12 through the row pointer)
         V13F0.x = (V1470.x * V1400.w);
@@ -1178,18 +1178,18 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0DD0; V0DD0.z = V0DE0.z; V0DD0.y = V0DE0.y; V0DD0.x = V0DE0.x;  // z, y, x copy (Set-style order)
             f32 ddx = V0DD0.x;
             f32 ddy = V0DD0.y;
-            tmp.x = V1B90.x * ddx + V0DF0.x * ddy; tmp.y = V1B90.y * ddx + V0DF0.y * ddy; tmp.z = V1B90.z * ddx + V0DF0.z * ddy;
+            MXV_BEGIN(V1B90, V0DF0, V0DD0);
             MXV_END(V0DC0, V1B50, V0DD0);
-            f32 s1690 = V1690.x;
-            VSCALE(V0DB0, V0DF0, s1690);
+            
+            VSCALE(V0DB0, V0DF0, V1690.x);
             Vec4f V0DA0;
             V0DA0.x = ValueOf(V1C10.x + V0DB0.x);
             V0DA0.y = V1C10.y + V0DB0.y;
             V0DA0.z = V1C10.z + V0DB0.z;
             Vec4f V0D90;
             V0D90.x = V0DC0.x + V0DA0.x;
-            f32 sy = V0DC0.y + V0DA0.y;
-            V0D90.y = sy;
+            
+            V0D90.y = V0DC0.y + V0DA0.y;
             V0D90.z = V0DC0.z + V0DA0.z;
             Vec4f V0D80(V0D90);
             f32 cdx = V1B50.x * V1590.x; f32 cdy = V1B50.y * V1590.x; f32 cdz = V1B50.z * V1590.x;  // V0CD0's products are computed here (the target spills them across the cross product); the object keeps its slot after V0CE0
@@ -1197,7 +1197,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0D60(V0D70);
             VSUB(V0D50, V0D80, V1C10);
             CROSS_BEGIN(V0D60, V0D50);
-            Vec4f V0D40; V0D40.x = (tmp.x - (V0D50.y * V0D60.z)); V0D40.y = (tmp.y - (V0D50.z * V0D60.x)); V0D40.z = (tmp.z - (V0D50.x * V0D60.y));
+            Vec4f V0D40; V0D40.x = SubMul(tmp.x, V0D50.y, V0D60.z); V0D40.y = (tmp.y - (V0D50.z * V0D60.x)); V0D40.z = (tmp.z - (V0D50.x * V0D60.y));
             VLOAD(V0D30, *rowA5);
             Vec4f V0D20(V0D30);
             VADD(V0D10, V0D20, V0D40);
@@ -1209,7 +1209,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0CB0(V0CC0);
             V1900.y = Sq(V0CB0.y);
             V1900.z = Sq(V0CB0.z);
-            V1900.x = ((Sq(V0CB0.x) + V1900.y) + V1900.z);
+            V1900.x = Add2(Sq(V0CB0.x), V1900.y) + V1900.z;
             f32 inv = ident.w / SqrtF(V1900.x);
             V18F0.w = (ident.w - ident.w);
             V18F0.x = (V0CB0.x * inv);
@@ -1243,7 +1243,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0B80((V16F0.x + V0B90.x));
             Vec4f V0B70((MaxF(V0BA0.x, V0B80.x)));
             Vec4f V0B60;
-            V0B60.y = (ident.y + V0B70.x);  // zero read straight from ident.y: this late instance is hoisted first and becomes THE zero register (f31 like retail); form unproven
+            V0B60.y = Add2(ident.y, V0B70.x);  // zero read straight from ident.y: this late instance is hoisted first and becomes THE zero register (f31 like retail); form unproven
             Vec4f V0B50((temp_f31 + ident.w));
             Vec4f V0B40((temp_f31 + lbl_805627FC));
             Vec4f V0B30;
