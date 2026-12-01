@@ -1193,12 +1193,12 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0D90.y = V0DC0.y + V0DA0.y;
             V0D90.z = Add2(V0DC0.z, V0DA0.z);
             Vec4f V0D80(V0D90);
-            VLOAD(V0D70, *rowA6);
+            VLOAD(V0D70, t[a + 6]);
             Vec4f V0D60(V0D70);
             VSUB(V0D50, V0D80, V1C10);
             CROSS_BEGIN(V0D60, V0D50);
             Vec4f V0D40; V0D40.x = SubMul(tmp.x, V0D50.y, V0D60.z); V0D40.y = (tmp.y - (V0D50.z * V0D60.x)); V0D40.z = tmp.z - (Mul2(V0D50.x, V0D60.y));
-            VLOAD(V0D30, *rowA5);
+            VLOAD(V0D30, t[a + 5]);
             Vec4f V0D20(V0D30);
             VADD(V0D10, V0D20, V0D40);
             VSCALE(V0D00, V0DF0, V16B0.x);
@@ -1463,7 +1463,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             DOT_BEGIN(V0370, V0DF0);
             Vec4f V0360(Sum3(V19E0.x, V19E0.y, V19E0.z));
             Vec4f V0350;
-            V0350.w = rowC6->w;
+            V0350.w = t[c + 6].w;
             Vec4f V0340;
             V0340.w = V0350.w;
             Vec4f V0330;
