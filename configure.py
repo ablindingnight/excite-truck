@@ -1276,7 +1276,7 @@ config.libs.append(
             Object(Matching, "game/groundvis.cpp"),
             Object(Matching, "game/gmat.cpp"),
             Object(Matching, "game/objplace.cpp"),
-            Object(NonMatching, "game/skagbag.cpp"),
+            Object(Matching, "game/skagbag.cpp"),
             Object(Matching, "game/simpletga.cpp"),
             Object(Matching, "game/umat.cpp"),
             Object(Matching, "game/tedash.cpp"),

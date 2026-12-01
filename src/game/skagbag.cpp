@@ -74,7 +74,9 @@ static const s32 kDy[4] = {0, 0, 1, 1};
 static const f32 kAxes[4][2] = {{1.0f, 1.0f}, {-1.0f, 1.0f}, {-1.0f, -1.0f}, {1.0f, -1.0f}};
 static const f32 kScales[4][2] = {{1.5f, 1.0f}, {1.0f, 1.5f}, {1.0f, 0.5f}, {0.5f, 1.0f}};
 
+}  // namespace (C functions defined below must not be declared inside it)
 extern "C" u16 fn_802B4004(void);
+namespace {
 
 static inline bool Less(int a, int b) { return a < b; }
 static inline bool Retry(int& t, int n) { return t++ < n; }
@@ -141,7 +143,9 @@ void SafeDelete(T*& p) {
     }
 }
 
+}  // namespace (C functions defined below must not be declared inside it)
 extern "C" SkagBag* fn_802B475C(const SkagVec<SkagBag*>* v);
+namespace {
 
 struct SkagGrid {
     // The root grid: a random root bag in every cell.
