@@ -729,16 +729,18 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     {
         RainbowTable rainbowTypes = {{1, 2, 3, 2, 1}};
         f32 along = 0.0f;
+        s32* rt;
+        int ty;
+        int last;
         BoundPt* seg = b->pts;
         int si = 1;
         int i;
+        int c;
         for (i = 0; i <= steps; i++) {
-            int last = b->n - 1;
+            last = b->n - 1;
             f32 t;
             V2 dir;
             f32 inv;
-            int c;
-            s32* rt;
             f32 d;
             while (si < last && (d = Dist(&seg[0], &seg[1])) < along) {
                 along -= d;
@@ -767,7 +769,6 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
             for (c = 0; c < count; c++) {
                 f32 off = params[2] * (0.5f + ((f32)c - 0.5f * (f32)count));
                 V2 p;
-                int ty;
                 p.x = base.x + perp.x * off;
                 p.y = base.y + perp.y * off;
                 if (rainbow) {
