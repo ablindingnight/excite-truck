@@ -64,8 +64,6 @@ static inline void SFCorner(V2* q, V2* o, V2* a, V2* b, f32 s, f32 t) {
     q->y += b->y * t;
 }
 
-static inline int OddCount(f32 len, f32 size) { return (int)(len / size) | 1; }
-
 ModuleTag lbl_8055F838;
 DrawList* lbl_8055F840;
 s32 lbl_8055F844;
