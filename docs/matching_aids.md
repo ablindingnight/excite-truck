@@ -13,9 +13,9 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
 ## Current list (2026-12-01, generated from handoff/AIDS_VERDICTS_2026-11-16.tsv)
 
-68 sites are still tricks or unproven stand-ins: 60 kept tricks (each with a recorded reason: no natural form is known yet, or the form is transitional until a shared type exists for the port) and 8 open rows (new forms from the 2026-11-30 / 12-01 matches that are not proven yet). Every other verdict row is resolved, genuine, a legitimate helper with an invented name, or not an aid. Line numbers are as recorded in the verdict row and may have moved; `git grep -n "MATCHING-AID"` finds the tagged sites.
+66 sites are still tricks or unproven stand-ins: 58 kept tricks (each with a recorded reason: no natural form is known yet, or the form is transitional until a shared type exists for the port) and 8 open rows (new forms from the 2026-11-30 / 12-01 matches that are not proven yet). Every other verdict row is resolved, genuine, a legitimate helper with an invented name, or not an aid. Line numbers are as recorded in the verdict row and may have moved; `git grep -n "MATCHING-AID"` finds the tagged sites.
 
-### Kept tricks (60)
+### Kept tricks (58)
 
 | Kind | Count | Sites | Why it is still there |
 |---|---|---|---|
@@ -26,7 +26,6 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 | TRICK (selfloop) | 4 | boostman.cpp:174, mem.cpp:435, objplace.cpp:92, objplace.cpp (DynVec ctor self (was 87)) | boostman pointer local (boostman.cpp:170 |
 | TRICK (onefield) | 4 | betarace.cpp:3680, partman.cpp:284, betarace.cpp:3278, betarace.cpp (Pickup::Draw sp_.ang) | a one-field local struct whose field is numbered as a temporary (ball.cpp:284, betarace.cpp:3639) |
 | TRICK: the dtor keeps its own vtable store only with a body MWCC cannot see a | 3 | drone.cpp:1117, trackmod.cpp:969, trackobj.cpp:1843 | the dtor keeps its own vtable store only with a body MWCC cannot see as empty (drone.cpp:1112, trackmod.cpp:921, trackobj.cpp:1809 comments) |
-| TRICK (partial duplicate stores, animobj.cpp:82) | 2 | animobj.cpp:92, animobj.cpp (AnimObj ctor double x/y store (82)) | basis[0].x/y are written twice so the first store survives above the vptr store |
 | TRICK: writes through a cast in a C unit (unk_80116BD4.c:435/1121) that only | 2 | unk_80116BD4.c:1115, unk_80116BD4.c:435 | writes through a cast in a C unit (unk_80116BD4.c:435/1121) that only change numbering |
 | TRICK (linker-strip stand-in) | 2 | trackmod.h (TRACKMOD_DECL / TRACKINST_DECL default __declspec(novtable)), techdemo.cpp (IRaceListener + TriggerMaster __declspec(novtable)) | decides which units keep dead weak tables |
 | TRICK: by-name IdealFollower ctor (cammgr.cpp:44) | 1 | cammgr.cpp:31 | by-name IdealFollower ctor (cammgr.cpp:44) |
@@ -107,6 +106,7 @@ unk_80116644, unk_80107180, unk_8002B0A0, unk_8002B0B0. They still need typed re
 
 | Function | Aid that was used | Natural form | When |
 |---|---|---|---|
+| AnimObj::AnimObj (animobj) | basis[0].x/y written twice (verdict rows 113 and 246, one site) | the frame member is a unit-local `AnimFrame : VecMatrix` (name unproven) whose constructor sets the identity, and the AnimObj constructor resets it with `frame.SetIdentity()`: the identity is written twice as in retail and only the first basis[0].x store survives above the vptr store | trick lane 2026-12-01 |
 | WriteTabularTextLayout (ovlayout) | helper parameter `dt` assigned before it is read (verdict rows 60 and 240, one site) | `WriteElemLine(l, i, q, just, f)` (name unproven) declaring `TextElem* e = &l->data[i]`, then `dt`, then `js`: inline locals number in reverse declaration order, so `dt` numbers above `e` as retail needs (the old helper got that only by making `dt` a formal, created after the `e` formal) | trick lane 2026-12-01 |
 | fn_8017D404 (ball, push the balls near a point) | one-field local struct `sp_.nd` (verdict rows 109 and 225, one site) | physcol's cell iterator: `PhobIter it(cells)` walking `it.w` / `it.nd` over `PhobCell`/`PhobNode` (the grid types of game/phobnode.h); PhobIter moved from physcol into phobnode.h and shared (name unproven). Retail physcol and ball walk the cells the same way | trick lane 2026-12-01 |
 | ValueNodeImpl::GetChildAt (valtable) | `self = this` pointer local (verdict rows 134 and 235, one site) | const accessors `Key(i)` / `Value(i)` (names unproven): a const method's read of `pairs` is not shared with the other read, so the pointer is loaded per use as in retail (plain `pairs[i]` twice shares one load: 5 rows) | trick lane 2026-12-01 |

@@ -42,6 +42,29 @@ public:
     virtual void PostDraw(void);  // 0x14
 };
 
+// The object's frame: a VecMatrix that starts as the identity (name unproven).
+struct AnimFrame : VecMatrix {
+    AnimFrame(void) { SetIdentity(); }
+    void SetIdentity(void) {
+        basis[0].x = 1.0f;
+        basis[0].y = 0.0f;
+        basis[0].z = 0.0f;
+        basis[1].x = 0.0f;
+        basis[1].y = 1.0f;
+        basis[1].z = 0.0f;
+        basis[2].x = 0.0f;
+        basis[2].y = 0.0f;
+        basis[2].z = 1.0f;
+        origin.x = 0.0f;
+        origin.y = 0.0f;
+        origin.z = 0.0f;
+    }
+    AnimFrame& operator=(const VecMatrix& m) {
+        VecMatrix::operator=(m);
+        return *this;
+    }
+};
+
 class AnimObj : public WObj {
 public:
     AnimObj(void);
@@ -54,7 +77,7 @@ public:
     void Update(u8* data);
     s16 Flags(void);
 
-    VecMatrix frame;  // offset 0x4
+    AnimFrame frame;  // offset 0x4
     s32 offset;   // offset 0x34
     s16 flags;    // offset 0x38
 };
@@ -79,23 +102,7 @@ public:
 };
 
 AnimObj::AnimObj(void) {
-    // MATCHING-AID: retail writes the identity twice; only the first basis[0].x store survives (scheduled above the
-    // vtable pointer). Two whole identity blocks, or a frame member whose constructor sets the identity followed by
-    // this body, are EXACT as well (aids audit 2, 2026-11-17); which one the original had is unproven.
-    frame.basis[0].x = 1.0f;
-    frame.basis[0].y = 0.0f;
-    frame.basis[0].x = 1.0f;
-    frame.basis[0].y = 0.0f;
-    frame.basis[0].z = 0.0f;
-    frame.basis[1].x = 0.0f;
-    frame.basis[1].y = 1.0f;
-    frame.basis[1].z = 0.0f;
-    frame.basis[2].x = 0.0f;
-    frame.basis[2].y = 0.0f;
-    frame.basis[2].z = 1.0f;
-    frame.origin.x = 0.0f;
-    frame.origin.y = 0.0f;
-    frame.origin.z = 0.0f;
+    frame.SetIdentity();
     flags = lbl_80562E28;
 }
 
