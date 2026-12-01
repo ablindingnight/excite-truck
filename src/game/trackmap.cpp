@@ -25,8 +25,11 @@ void* operator new(size_t size, const char* tag);
 
 // Vec2: the SDK's (revolution/MTX/mtxtypes.h, same x/y layout).
 
-struct CirclePoint : public Vec3 {
-    CirclePoint(void) {}
+// Retail's __sinit constructs the circle table with __ct__11Vec3StorageFv, the weak copy emitted at this TU's end
+// (dtk split it as the first function of stats). Same layout as game/vec3_init.h's Vec3Storage, whose header
+// declares the constructor out of line for the units that call it; here it is the inline original.
+struct Vec3Storage : public Vec3 {
+    Vec3Storage(void) {}
 };
 
 // Rows: right, forward, up, position.
@@ -212,7 +215,7 @@ public:
 
 ModuleTag lbl_8055D5A8;
 UnkStatic7F lbl_8055D5B0;
-CirclePoint lbl_803582C0[21];
+Vec3Storage lbl_803582C0[21];
 MapMarker lbl_803583C8[16];
 TrackMap lbl_80358508[4];
 SFMarker* lbl_8055D5B4;

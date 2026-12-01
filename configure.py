@@ -988,7 +988,7 @@ config.libs.append(
             Object(Matching, "game/gameloop.cpp"),
             Object(Matching, "game/racing.cpp"),
             Object(Matching, "game/dashhelper.cpp"),
-            Object(NonMatching, "game/trackmap.cpp"),
+            Object(Matching, "game/trackmap.cpp"),
             Object(Matching, "game/unk_80116BD4.c", mw_version="GC/3.0a5",
                    cflags=[*cflags_base, "-use_lmw_stmw on", "-str reuse,pool,readonly", "-fp_contract off", "-D_IEEE_LIBM", "-inline noauto"]),
             Object(Matching, "game/unk_80119214.c", mw_version="GC/3.0a5",

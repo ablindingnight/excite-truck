@@ -189,7 +189,7 @@ game/cmdline.cpp:
 	.sbss       start:0x8055D598 end:0x8055D5A4
 
 game/trackmap.cpp:
-	.text       start:0x80019BBC end:0x8001BA68
+	.text       start:0x80019BBC end:0x8001BA6C
 	.ctors      start:0x802ED0BC end:0x802ED0C0
 	.data       start:0x802FD618 end:0x802FD6D6
 	.bss        start:0x803582C0 end:0x80358628
@@ -198,7 +198,7 @@ game/trackmap.cpp:
 	.sdata2     start:0x80560418 end:0x8056045C
 
 game/stats.cpp:
-	.text       start:0x8001BA68 end:0x8001D7D8
+	.text       start:0x8001BA6C end:0x8001D7D8
 	.ctors      start:0x802ED0C0 end:0x802ED0C4
 	.rodata     start:0x802ED7B8 end:0x802ED818
 	.data       start:0x802FD6D8 end:0x802FDB36
