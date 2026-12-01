@@ -659,7 +659,7 @@ config.libs.append(
             Object(Matching, "MSL/ansi_fp.c", extra_cflags=['-Cpp_exceptions on', '-rostr', '-use_lmw_stmw on']),
             Object(Matching, "MSL/arith.c"),
             Object(Matching, "MSL/buffer_io.c", extra_cflags=['-Cpp_exceptions on', '-use_lmw_stmw on']),
-            Object(NonMatching, "MSL/char_io.c", extra_cflags=['-Cpp_exceptions on', '-use_lmw_stmw on']),
+            Object(Matching, "MSL/char_io.c", extra_cflags=['-Cpp_exceptions on', '-use_lmw_stmw on']),
             Object(Matching, "MSL/ctype.c"),
             Object(Matching, "MSL/errno.c"),
             Object(Matching, "MSL/float.c"),
