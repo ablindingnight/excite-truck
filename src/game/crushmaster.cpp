@@ -463,7 +463,7 @@ public:
         nCars = GetHumanPlayerCount();
         master = m;
     }
-    virtual ~CrushSubTaskMgr(void) {}
+    // implicit dtor
     virtual int vf0C(V2* pos, f32* speed, int car, int d, u32* flags);
     virtual int vf10(V2* pos, f32* speed, int car, int d, u32* flags);
     virtual void vf24(void);
@@ -931,17 +931,18 @@ inline void CrushResults::Load(void) {
     s2C = fn_80207848("timeout.sfx", 1);
 }
 
-inline void CrushMaster::vfFC(void) {
-    results.Unload();
-    layout.Free();
-}
-
-void LayoutRef::Free(void) {
-    if (p) {
-        delete p;
-        p = 0;
+template <class T> void FreeRef(T& r) {
+    if (r.p) {
+        delete r.p;
+        r.p = 0;
     }
 }
+
+inline void CrushMaster::vfFC(void) {
+    results.Unload();
+    FreeRef(layout);
+}
+
 
 inline int CrushMaster::Started1C(int car) { return AliveAI() != 0; }
 
@@ -1474,24 +1475,28 @@ inline int CrushMaster::vf3C(int view) {
     return 1;
 }
 
-class CarBrain {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void Crushed(int by);  // 0x30
+// DeityCar's abstract base (same class as deity.cpp's DeityBlob, whose table is emitted there). The virtual call
+// below makes this unit emit Hold's inline copy after its caller, where retail keeps it (first copy wins).
+struct DeityBlob {
+    virtual void v08(void) = 0;
+    virtual void v0C(void) = 0;
+    virtual void v10(void) = 0;
+    virtual u32 v14(u8* p) { return 0; }
+    virtual void v18(void) = 0;
+    virtual void v1C(void) = 0;
+    virtual void v20(void) = 0;
+    virtual void v24(void) = 0;
+    virtual void v28(u8* p) {}
+    virtual void v2C(u8* p) {}
+    virtual void Hold(int who) {}
+    virtual void v34(u8* p) {}
+    virtual u32 v38(u8* p) { return 0; }
+    virtual ~DeityBlob(void);
 };
 
 struct RVec3;
 extern "C" {
-CarBrain* GetDeityCarByIndex(int car);
+DeityBlob* GetDeityCarByIndex(int car);
 u8 fn_801B3050(int car);
 void BreakOffDetachedParts(RaceCarRec* car);
 }
@@ -1700,7 +1705,7 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
             if (grade >= 1) {
                 f32 now;
                 m->t184.Clear();
-                GetDeityCarByIndex(victim)->Crushed(a);
+                GetDeityCarByIndex(victim)->Hold(a);
                 fn_80171D94(victim);
                 now = lbl_8055E3C8;
                 m->cars[victim].active = 0;
@@ -1727,5 +1732,3 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
     }
 }
 
-// Empty in the shipped game.
-extern "C" void v30__9DeityBlobFv(void) {}

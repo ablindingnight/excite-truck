@@ -20,7 +20,7 @@ struct DeityBlob {
     virtual void v24(void) = 0;
     virtual void v28(u8* p) {}
     virtual void v2C(u8* p) {}
-    virtual void v30(void) {}
+    virtual void Hold(int who) {}
     virtual void v34(u8* p) {}
     virtual u32 v38(u8* p) { return 0; }
     virtual ~DeityBlob(void);

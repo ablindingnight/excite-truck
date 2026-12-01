@@ -1053,7 +1053,7 @@ config.libs.append(
             Object(Matching, "game/ring.cpp"),
             Object(Matching, "game/ringchal.cpp"),
             Object(Matching, "game/techdemo.cpp"),
-            Object(NonMatching, "game/crushmaster.cpp"),
+            Object(Matching, "game/crushmaster.cpp"),
             Object(Matching, "game/physics.cpp"),
             Object(Matching, "game/phob.cpp"),
             Object(Matching, "game/collvol.cpp"),
