@@ -901,8 +901,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
                 ny = s;
             }
         }
-        f32 paramsv = params[0];
-        off = 0.5f * (l - (f32)ny * paramsv);
+        off = 0.5f * (l - (f32)ny * params[0]);
         for (j = 0; j <= ny; j++) {
             f32 s = (off + (f32)j * params[0]) / l;
             V2 pt = LerpC(pa.x, pb.x, pa.y, pb.y, s);
