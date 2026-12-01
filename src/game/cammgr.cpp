@@ -766,9 +766,6 @@ extern const f32 lbl_80563C5C;
 extern const f32 lbl_80563C60;
 extern const f32 lbl_80563C64;
 
-// Re-reads the saved pose (the identity passed in is not used).
-static inline void ResetSavedPose(u8* c, const CamPose& pose) { fn_80276BE4(c + 0x1A4, c + 0x1D4); }
-
 // Resets the four players' camera records, the shake table, the split-screen rects and the shake levels.
 #pragma push
 #pragma opt_lifetimes off
