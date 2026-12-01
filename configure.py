@@ -1306,7 +1306,7 @@ config.libs.append(
             Object(Matching, "game/billboard.cpp"),
             Object(Matching, "game/gx.cpp"),
             Object(Matching, "game/drsurf.cpp"),
-            Object(NonMatching, "game/drtex.cpp"),
+            Object(Matching, "game/drtex.cpp"),
             Object(Matching, "game/discerr.cpp"),
             Object(Matching, "game/bonemgr.cpp"),
             Object(Matching, "game/romfont.cpp"),

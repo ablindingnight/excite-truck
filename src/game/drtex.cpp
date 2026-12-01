@@ -714,12 +714,12 @@ void fn_802D94E4(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
     u32* pd;
     u32* pa;
     u32* pb;
-    int h;
-    int n;
     int w;
-    h = GXGetTexObjHeight((const GXTexObj*)&dst->obj);
+    int n;
+    int h;
     w = GXGetTexObjWidth((const GXTexObj*)&dst->obj);
-    n = w * h * 16 / 32;
+    h = GXGetTexObjHeight((const GXTexObj*)&dst->obj);
+    n = h * w * 16 / 32;
     pd = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&dst->obj) - 0x40000000);
     pa = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&a->obj) - 0x40000000);
     pb = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&b->obj) - 0x40000000);
