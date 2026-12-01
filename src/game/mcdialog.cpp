@@ -373,9 +373,10 @@ int fn_8023F2C4(void) {
 int fn_8023F4B8(void) {
     const char* save = "Save Here?";  // name unproven
     const char* askSave = "Do you wish to save your game";  // name unproven
-    const char* blank = "";  // name unproven
     const char* toCard = "to the memory card in";  // name unproven
     const char* slot1 = "MEMORY CARD slot 1?";  // name unproven
+    const char* blank = "";  // name unproven
+    const char* blank2 = "";  // name unproven
     const char* yes = "YES";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
@@ -383,11 +384,11 @@ int fn_8023F4B8(void) {
         DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
         DlgItem(CaptionContext(4), "title", save),
         DlgItem("line1", 3, askSave, 4, 0),
-        DlgItem("line2", 3, toCard, 4, 0),
+        DlgItem(CaptionContext(4), "line2", toCard),
         DlgItem(CaptionContext(4), "line3", slot1),
-        DlgItem(CaptionContext(4), "line4", blank),
-        DlgItem("line5", "", CaptionContext(4)),
-        DI("rbutton", 3, yes, 4, 0),
+        DlgItem("line4", blank, CaptionContext(4)),
+        DlgItem(CaptionContext(4), "line5", blank2),
+        DlgBlank("rbutton", yes, 4),
         DlgItem("lbutton", dontSave, CaptionContext(4)),
         DlgItem(lbl_804987E0),
     };
