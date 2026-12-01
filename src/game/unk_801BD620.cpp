@@ -68,6 +68,7 @@ static inline f32 Sub2(f32 a, f32 b) { return a - b; }  // by-value inline helpe
 static inline f32 Mul2(f32 a, f32 b) { return a * b; }  // by-value inline helper, name unproven
 static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
 static inline f32 MulAddR(const f32& a, const f32& b, const f32& c, const f32& d) { return (a * b) + (c * d); }  // const-reference inline helper, name unproven
+static inline f32 AddMulAddR(const f32& t, const f32& a, const f32& b, const f32& c, const f32& d) { return t + ((a * b) + (c * d)); }  // const-reference inline helper, name unproven
 static inline f32 SqV(f32 a) { return a * a; }  // by-value square (Sq takes a reference), name unproven
 static inline f32 SqSum2(f32 a) { return (a * a) + (a * a); }  // by-value a*a + a*a (both lanes of a squared length read the same component here), name unproven
 // Setup shape (2026-11-30, measured against the target's block cuts and stack slots; handoff/TC_G10d_HANDOFF_fn_801BA088):
@@ -391,7 +392,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1900.y = V1BB0.y * V1920.y;
         tmp.y = V1BB0.z * V1920.x;
         V1900.w = V1BB0.w * V1920.w;
-        tmp.x = V1BB0.y * V1920.z;
+        tmp.x = MulR(V1BB0.y, V1920.z);
         V1900.z = V1BB0.z * V1920.z;
         tmp.z = V1BB0.x * V1920.y;
         tmp.x = tmp.x + Mul2(V1BB0.x, V1920.w);
@@ -405,7 +406,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V18F0.x = tmp.x - (Mul2(V1920.y, V1BB0.z));
         V18F0.y = tmp.y - (V1920.z * V1BB0.x);
         V18F0.z = tmp.z - (V1920.x * V1BB0.y);
-        V18F0.w = tmp.w - (ident.w * V1900.x);
+        V18F0.w = SubMul(tmp.w, ident.w, V1900.x);
         Vec4f V18E0;
         V18E0.w = V18F0.w;
         V18E0.x = V18F0.x;
@@ -464,7 +465,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1880.z = ValueOf((V1900.x * V1900.y) + (V1900.z * temp_f16_6));
         V1880.x = ValueOf(MulAddR(V1900.y, V1900.z, V1900.x, temp_f16_6));
         V1B50.y = ValueOf(V1B50.w + V1880.x);
-        V1B90.z = V1B50.w + ((V1900.z * V1900.x) + (V1900.y * temp_f16_6));
+        V1B90.z = AddMulAddR(V1B50.w, V1900.z, V1900.x, V1900.y, temp_f16_6);
         V1890.z = ValueOf((V1900.x * V1900.y) - (V1900.z * temp_f16_6));
         V1B90.y = V1890.z;
         V1900.w = V1890.x;
