@@ -262,10 +262,9 @@ struct ProfileMenuItem {
     ProfileMenuItem(const char* n, int t, const void* d, int a0, int a1) {
         type=t; name=n; data=d; arg0=a0; arg1=a1;
     }
-    // A text item with the default caption context (menu.h's MenuItem(name, text, NoCaption()) form).
-    /* Form unproven: a stand-in (handoff FACTS 2026-11-17). */
-    ProfileMenuItem(const char* n, const char* t, const NoCaption& none) {
-        CaptionContext c(*reinterpret_cast<const int*>(&none));
+    // A text item with the default caption context, read through its address first (as menu.h's text item).
+    ProfileMenuItem(const char* n, const char* t, const CaptionContext& context = CaptionContext()) {
+        CaptionContext c(*reinterpret_cast<const int*>(&context));
         type=3; name=n; data=t; arg0=c.value; arg1=0;
     }
     ProfileMenuItem(const UnkStatic123& end) {
@@ -392,16 +391,16 @@ finished:
 int DisplayProfileMenu(void) {
     ProfileMenuItem items[] = {
         ProfileMenuItem(lbl_8055BAC0,8,(const void*)fn_8024C628,0,0),
-        ProfileMenuItem("slot_1",lbl_80498A00[0],NoCaption()),
+        ProfileMenuItem("slot_1",lbl_80498A00[0]),
         ProfileMenuItem("slot_1",0,(const void*)ValidateProfileCreation,0,0),
         ProfileMenuItem("icon_1",2,&lbl_80498A48[0],0,0),
-        ProfileMenuItem("slot_2",lbl_80498A00[1],NoCaption()),
+        ProfileMenuItem("slot_2",lbl_80498A00[1]),
         ProfileMenuItem("slot_2",0,(const void*)ValidateProfileCreation,1,0),
         ProfileMenuItem("icon_2",2,&lbl_80498A48[1],0,0),
-        ProfileMenuItem("slot_3",lbl_80498A00[2],NoCaption()),
+        ProfileMenuItem("slot_3",lbl_80498A00[2]),
         ProfileMenuItem("slot_3",0,(const void*)ValidateProfileCreation,2,0),
         ProfileMenuItem("icon_3",2,&lbl_80498A48[2],0,0),
-        ProfileMenuItem("slot_4",lbl_80498A00[3],NoCaption()),
+        ProfileMenuItem("slot_4",lbl_80498A00[3]),
         ProfileMenuItem("slot_4",0,(const void*)ValidateProfileCreation,3,0),
         ProfileMenuItem("icon_4",2,&lbl_80498A48[3],0,0),
         ProfileMenuItem("load",0,0,4,0),
@@ -469,17 +468,17 @@ void fn_8024CBF4(void) {
 int fn_8024CC54(int* slot, int (*confirm)(int), int create) {
     ProfileMenuItem items[] = {
         ProfileMenuItem(lbl_8055BAC0,8,(const void*)fn_8024CBF4,0,0),
-        ProfileMenuItem("slot_1",lbl_80498A58[0],NoCaption()),
-        ProfileMenuItem("info_1",lbl_80498AA0[0],NoCaption()),
+        ProfileMenuItem("slot_1",lbl_80498A58[0]),
+        ProfileMenuItem("info_1",lbl_80498AA0[0]),
         ProfileMenuItem("slot_1",0,(const void*)confirm,0,0),
-        ProfileMenuItem("slot_2",lbl_80498A58[1],NoCaption()),
-        ProfileMenuItem("info_2",lbl_80498AA0[1],NoCaption()),
+        ProfileMenuItem("slot_2",lbl_80498A58[1]),
+        ProfileMenuItem("info_2",lbl_80498AA0[1]),
         ProfileMenuItem("slot_2",0,(const void*)confirm,1,0),
-        ProfileMenuItem("slot_3",lbl_80498A58[2],NoCaption()),
-        ProfileMenuItem("info_3",lbl_80498AA0[2],NoCaption()),
+        ProfileMenuItem("slot_3",lbl_80498A58[2]),
+        ProfileMenuItem("info_3",lbl_80498AA0[2]),
         ProfileMenuItem("slot_3",0,(const void*)confirm,2,0),
-        ProfileMenuItem("slot_4",lbl_80498A58[3],NoCaption()),
-        ProfileMenuItem("info_4",lbl_80498AA0[3],NoCaption()),
+        ProfileMenuItem("slot_4",lbl_80498A58[3]),
+        ProfileMenuItem("info_4",lbl_80498AA0[3]),
         ProfileMenuItem("slot_4",0,(const void*)confirm,3,0),
         ProfileMenuItem("load",0,0,4,0),
         ProfileMenuItem("save",0,0,5,0),
