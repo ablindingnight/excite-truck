@@ -218,7 +218,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
         for (i = 1; i <= n; i++) {
             f32 t = (f32)i * step;
             f32 h4;
-            f32 t2 = Sq(t);
+            f32 t2 = t * t;
             f32 t3 = t2 * t;
             u32 c = (AlphaByte(lbl_80487C88.alpha + t * (alpha - lbl_80487C88.alpha)) << 24) | 0xFFFFFF;
             f32 h2 = t3 - 2.0f * t2 + t;
@@ -226,15 +226,17 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             ValVec3 tp;
             tp.x = Mul(lbl_80487C88.tan.x, h2) + tan->x * h4;
             tp.y = lbl_80487C88.tan.y * h2 + tan->y * h4;
-            f32 z2 = tan->z;
-            tp.z = Mul(lbl_80487C88.tan.z, h2) + Mul(z2, h4);
-            f32 h1 = 1.0f + (2.0f * t3 - 3.0f * t2);
+            tp.z = lbl_80487C88.tan.z * h2 + tan->z * h4;
+            f32 h1 = 1.0f + (Mul(2.0f, t3) - 3.0f * t2);
             f32 h3 = -2.0f * t3 + 3.0f * t2;
             v = &lbl_80487578[lbl_8055EAA8++];
-            v->pos.x = tp.x + lbl_80487C88.p0.x * h1 + h3 * a.x;
-            v->pos.y = (f32)SumD(tp.y, lbl_80487C88.p0.y * h1) + a.y * h3;
+            v->pos.x = tp.x + Mul(lbl_80487C88.p0.x, h1) + h3 * a.x;
+            v->pos.y = tp.y + lbl_80487C88.p0.y * h1;
             v->u = 0.0f;
-            v->pos.z = (f32)SumD(tp.z, lbl_80487C88.p0.z * h1) + a.z * h3;
+            v->pos.z = tp.z + lbl_80487C88.p0.z * h1;
+            f32* w = &v->pos.y;
+            w[0] += a.y * h3;
+            w[1] += a.z * h3;
             v->v = t;
             v->color = c;
             AddTri(lbl_8055EAA8);
@@ -242,7 +244,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             h3 = -2.0f * t3 + 3.0f * t2;
             v = &lbl_80487578[lbl_8055EAA8++];
             v->pos.x = tp.x + lbl_80487C88.p1.x * h1 + b.x * h3;
-            v->pos.y = tp.y + h1 * lbl_80487C88.p1.y + b.y * h3;
+            v->pos.y = tp.y + lbl_80487C88.p1.y * h1 + b.y * h3;
             f32 zv = lbl_80487C88.p1.z;
             v->pos.z = tp.z + zv * h1 + b.z * h3;
             v->u = 1.0f;
