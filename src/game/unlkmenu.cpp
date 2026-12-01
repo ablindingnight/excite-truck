@@ -138,8 +138,6 @@ static inline MenuItem MakeRatingLabel(const UnlockList& list) {
     return MenuItem(context, "#rating", list.title);
 }
 
-#pragma push
-#pragma opt_propagation off  /* Pragma unproven */
 /* Helper name unproven */
 static inline MenuItem MakeListPanel(MenuState& list, int kind = 5) {
     return MenuItem("unlockable_list", kind, &list, 0, 0);
@@ -165,7 +163,6 @@ extern "C" void fn_802449A0(void) {
     MenuDesc desc = {"unlock.lyt", items, NULL, 0, 0};
     fn_802146BC(&desc, -999, -999, 1);
 }
-#pragma pop
 
 void UnlockList::Enter(void) { LoadCarClassFile(); }
 
