@@ -93,12 +93,13 @@ struct SkagBag : SkagVec<SkagPoint> {
     // A root bag: random points in a 2x2 square, kept apart.
     SkagBag(ValueNode* node)
         : SkagVec<SkagPoint>(RootCount(node)) {
-        f32 mid = 0.5f;  /* centre of the square as a fraction of its size, passed to Place (parameter unproven) */
+        SkagPoint* p;
+        int tries;
         int j = 0;
         if (j < cap)
         for (; j < cap; j++) {
-            SkagPoint* p = &data[count++];
-            int tries = 0;
+            p = &data[count++];
+            tries = 0;
             while (Retry(tries, 500)) {
                 p->x = fn_80129DC4(0, 0.0f, RootSquareSize());
                 p->y = fn_80129DC4(0, 0.0f, RootSquareSize());
@@ -117,10 +118,9 @@ struct SkagBag : SkagVec<SkagPoint> {
             p->id = fn_802B4004();
             memset(p->slots, 0, sizeof(p->slots));
         }
-        f32 size = RootSquareSize();
         for (int k = 0; k < count; k++) {
             SkagPoint* point = &data[k];
-            point->Place(&point->x, size, mid);
+            point->Place(&point->x, RootSquareSize(), 0.5f);  // centre as a fraction of the size (parameter unproven)
         }
     }
     SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used);
@@ -178,6 +178,7 @@ SkagGrid* lbl_804BE248[128];      // by radius
 static inline f32 Dot2(f32 ax, f32 bx, f32 ay, f32 by) { return ax * bx + ay * by; } /* Helper name unproven */
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     f32 s[2];
+    f32 t;  /* named y ratio declared before c (form unproven): inline locals number in reverse declaration order */
     f32 c = size * mid;
     f32 dx = pt[0] - c;
     f32 dy = pt[1] - c;
@@ -192,10 +193,11 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     }
     u16 map[4] = {2, 3, 1, 0};
     quad = map[q];
-    s[1] = (pt[1] - c) / size;
+    t = (pt[1] - c) / size;
+    s[1] = t;
     s[0] = (pt[0] - c) / size;
-    const f32* v = kAxes[(quad + 1) & 3];
     const f32* u = kAxes[quad];
+    const f32* v = kAxes[(quad + 1) & 3];
     x = Dot2(u[0], s[0], u[1], s[1]);
     y = Dot2(v[0], s[0], v[1], s[1]);
 }
@@ -217,13 +219,14 @@ inline void SkagPoint::Unplace(f32* out, f32 size) const {
 
 // A child grid: one bag per rad x rad block, built from the four parent cells around it.
 inline SkagGrid::SkagGrid(ValueNode* node, int rad) {
+    int x, y, k;
     SkagGrid* parent = lbl_804BE248[rad / 2];
     memset(this, 0, sizeof(cells));
-    for (int x = 0; x < 32; x += rad) {
-        for (int y = 0; y < 32; y += rad) {
+    for (x = 0; x < 32; x += rad) {
+        for (y = 0; y < 32; y += rad) {
             SkagBag* bags[4];
             s32* used[4];
-            for (int k = 0; k < 4; k++) {
+            for (k = 0; k < 4; k++) {
                 SkagCell* pc = parent->At(x + rad * kDx[k] / 2, y + rad * kDy[k] / 2);
                 bags[k] = pc->bag;
                 used[k] = &pc->used;
@@ -264,12 +267,16 @@ SkagGrid* fn_802B40B0(int rad, int owner) {
     return 0;
 }
 
-// Only its strings survive in the game.
-void SkagDebug(SkagPoint* p, int q) {
+// Debug round trip of one point through Place and Unplace; stripped from the game, only its strings survive
+// (body and name unproven).
+void SkagDebug(SkagPoint* p) {
     fn_802E30C8("%.2f,%.2f", p->x, p->y);
-    fn_802E30C8("quadrant %d", q);
+    p->Place(&p->x, RootSquareSize(), 0.5f);
+    fn_802E30C8("quadrant %d", p->quad);
     fn_802E30C8("to-quadpoint %.2f,%.2f", p->x, p->y);
-    fn_802E30C8("back-to-skagpoint %.2f,%.2f", p->x, p->y);
+    f32 out[2];
+    p->Unplace(out, RootSquareSize());
+    fn_802E30C8("back-to-skagpoint %.2f,%.2f", out[0], out[1]);
 }
 
 void fn_802B40F8(void) {
