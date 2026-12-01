@@ -400,17 +400,6 @@ static __inline void CamMove(CamFrame* f, const CamVec* local) {
     f->pos.y = f->pos.y + w.y;
     f->pos.z = f->pos.z + w.z;
 }
-// The stick fly modes: turn by the left stick (roll from the d-pad), move by the right stick.
-static __inline void CamFly(CamFrame* f, const FreePad* pad, f32 turn, f32 roll, f32 speed, f32 lift) {
-    CamRot m;
-    CamVec e;
-    CamVec v;
-    CamSet(&e, turn * -fn_8026B844(pad->y0), turn * fn_8026B844(pad->x0), roll * turn);
-    Mat3FromEuler((Mat3*)&m, (const Vec3*)&e);
-    Mat3Mul((Mat3*)&f->rot, (const Mat3*)&m, (const Mat3*)&f->rot);
-    CamSet(&v, pad->y1 * speed, 0.1f * (lift * speed), -pad->x1 * speed);
-    CamMove(f, &v);
-}
 
 #define CAM_MAX(a, b) ((a) > (b) ? (a) : (b))
 
