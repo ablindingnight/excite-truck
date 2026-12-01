@@ -2824,7 +2824,7 @@ void fn_80186DE8(void) {
 static inline void AddScaled(RVec3* o, const RVec3* a, const RVec3* b, f32 k) {
     o->x = a->x + b->x * k;
     o->y = a->y + b->y * k;
-    o->z = AddScaledF(a->z, k, b->z);
+    o->z = a->z + b->z * k;
 }
 
 // v times the body rotation (rows at 0x3C).
@@ -2883,11 +2883,12 @@ void CarBody::vf20(void) {
     AddScaled(acc, acc, &a, 0.050000012f);
     acc->z = 0.0f;
     acc->y = 0.0f;
+    f32 hi = 0.2617994f;  // upper pitch limit (15 deg): a named local, so retail loads it before the lower clamp
     if (ang->z < -0.04363323f) {
         ang->z = -0.04363323f;
         vel->z = MaxF(vel->z, 0.0f);
     }
-    ang->z = MinF(0.2617994f, ang->z);
+    ang->z = MinF(hi, ang->z);
 }
 
 extern "C" {
