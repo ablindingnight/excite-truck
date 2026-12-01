@@ -1058,7 +1058,7 @@ config.libs.append(
             Object(Matching, "game/phob.cpp"),
             Object(Matching, "game/collvol.cpp"),
             Object(Matching, "game/physdriver.cpp"),
-            Object(NonMatching, "game/carbody.cpp"),
+            Object(Matching, "game/carbody.cpp"),
             Object(Matching, "game/cardmg.cpp"),
             Object(Matching, "game/playcar.cpp"),
             Object(Matching, "game/aicar.cpp"),
