@@ -26,12 +26,12 @@ the original author.
 
 ### Progress
 
-Exact matches only (objdiff `report.json`), as of 2026-11-30:
+Exact matches only (objdiff `report.json`), as of 2026-11-30 (evening):
 
 | | Exactly matched code | Functions |
 | :--- | :--- | :--- |
-| **Whole game** | 98.4% (3,002,232 / 3,050,236 bytes) | 13,749 / 13,780 (99.8%) |
-| Excite Truck's own code | 97.7% (1,997,228 / 2,045,232 bytes) | 10,114 / 10,145 |
+| **Whole game** | 98.5% (3,005,172 / 3,050,236 bytes) | 13,751 / 13,780 (99.8%) |
+| Excite Truck's own code | 97.8% (2,000,168 / 2,045,232 bytes) | 10,116 / 10,145 |
 | Nintendo SDK libraries | **100%** (1,005,004 / 1,005,004 bytes) | 3,635 / 3,635 |
 
 The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 99.8%; 720 of 772 units are fully matched.
