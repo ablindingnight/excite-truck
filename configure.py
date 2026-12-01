@@ -1039,7 +1039,7 @@ config.libs.append(
             Object(Matching, "game/zone.cpp"),
             Object(Matching, "game/modeinl.cpp"),
             Object(Matching, "game/records.cpp"),
-            Object(NonMatching, "game/ovlayout.cpp"),
+            Object(Matching, "game/ovlayout.cpp"),
             Object(NonMatching, "game/betarace.cpp"),
             Object(Matching, "game/ilresmgr.cpp"),
             Object(Matching, "game/stunts.cpp"),

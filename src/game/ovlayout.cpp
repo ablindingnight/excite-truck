@@ -447,7 +447,7 @@ public:
     virtual void Draw(void) = 0;
 };
 
-class Layout;
+namespace { class Layout; }
 
 // Something the overlay editor can drag, click and label.
 class EditHandler {
@@ -474,27 +474,28 @@ extern char kLayoutExtension[5];
 class LayoutCmd : public EditHandler {
 public:
     LayoutCmd(Layout* o);
-    virtual u32 HoverColor(void) { return 0xC0C0C0C0; }
-    virtual u32 Color(void) { return 0x40000000; }
     virtual void Click(void);
     virtual const char* Label(void) { return kLayoutSave; }
+    virtual u32 Color(void) { return 0x40000000; }
+    virtual u32 HoverColor(void) { return 0xC0C0C0C0; }
     Layout* owner;  // offset 0x4
 };
 
 // Edit handlers: what dragging a layout element's edit rect does.
 class MoveHandler : public EditHandler {
 public:
+    virtual u32 Color(void) { return 0xFF00FF00; }
     virtual void Drag(const V2* d, void* target) {
         ElemBase* e = (ElemBase*)target;
         e->pos.x += d->x;
         e->pos.y += d->y;
     }
-    virtual u32 Color(void) { return 0xFF00FF00; }
     virtual const char* Label(void) { return kLayoutMove; }
 };
 
 class ResizeHandler : public EditHandler {
 public:
+    virtual u32 Color(void) { return 0xFF0000FF; }
     virtual void Drag(const V2* d, void* target) {
         ArtElem* e = (ArtElem*)target;
         e->pos.x += d->x;
@@ -502,19 +503,18 @@ public:
         e->w -= d->x;
         e->h -= d->y;
     }
-    virtual u32 Color(void) { return 0xFF0000FF; }
     virtual const char* Label(void) { return kLayoutResize; }
 };
 
 class ScaleHandler : public EditHandler {
 public:
+    virtual u32 Color(void) { return 0xFFC0D9D9; }
     virtual void Drag(const V2* d, void* target) {
         TextElem* e = (TextElem*)target;
         f32 s = e->scale + 0.01f * d->x;
         s = 5.0f < s ? 5.0f : s;
         e->scale = s > 0.05f ? s : 0.05f;
     }
-    virtual u32 Color(void) { return 0xFFC0D9D9; }
     virtual const char* Label(void) { return kLayoutScale; }
 };
 
@@ -522,6 +522,12 @@ template <typename T>
 class ChannelHandler : public EditHandler {
 public:
     ChannelHandler(void) { idx = 0; }
+    virtual void Click(void) { idx = (idx + 1) % 4; }
+    virtual u32 Color(void) {
+        u32 colors[4] = {0xFF0000FF, 0xFF00FF00, 0xFFFF0000, 0xFF000000};
+        return colors[idx];
+    }
+    virtual u32 HoverColor(void) { return Color() & 0xFF7F7F7F; }
     virtual void Drag(const V2* d, void* target) {
         u8* c = (u8*)&((T*)target)->color + idx;
         f32 dx = d->x;
@@ -529,12 +535,6 @@ public:
         v = 255.0f < v ? 255.0f : v;
         *c = v > 0.0f ? v : 0.0f;
     }
-    virtual u32 HoverColor(void) { return Color() & 0xFF7F7F7F; }
-    virtual u32 Color(void) {
-        u32 colors[4] = {0xFF0000FF, 0xFF00FF00, 0xFFFF0000, 0xFF000000};
-        return colors[idx];
-    }
-    virtual void Click(void) { idx = (idx + 1) % 4; }
     virtual const char* Label(void) {
         const char* names[4] = {kLayoutBlue, kLayoutGreen, kLayoutRed, kLayoutAlpha};
         return names[idx];
@@ -646,7 +646,7 @@ DynArray<T>* LoadElems(ValueTable* t, const char* name) {
     return a;
 }
 
-class Layout;
+namespace { class Layout; }
 static inline void LoadLayout(Layout* l);
 
 template <typename T>
@@ -671,6 +671,10 @@ struct MouseEvent {
 };
 
 
+// Unit-local (unnamed namespace): retail pools the literals of its in-class inline methods (Save, Edit) with the
+// unit's other strings, which MWCC only does for inline members of an unnamed-namespace class; those methods are
+// compiled after the first vtable batch (TU end) in declaration order, so their strings sit between the batches.
+namespace {
 class Layout : public ILayout {
 public:
     Layout(const char* name) : cmd(this) {
@@ -856,6 +860,7 @@ public:
     DynArray<EditRect>* rects;     // offset 0x48
     EditContext* ctx;              // offset 0x4C
 };
+}  // namespace
 
 static inline void LoadLayout(Layout* l) {
     lbl_8055E208 = 1;
@@ -904,6 +909,14 @@ Layout* fn_80146490(Layout* l) {
 
 }  // extern "C"
 
+template <typename T>
+void SafeDelete(T*& p) {
+    if (p) {
+        delete p;
+        p = 0;
+    }
+}
+
 Layout::~Layout(void) {
     RemoveLayoutFromContainer(this);
     if (table) {
@@ -918,13 +931,6 @@ Layout::~Layout(void) {
     SafeDelete(sets);
 }
 
-template <typename T>
-void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
 
 MoveHandler lbl_8055E20C;
 ResizeHandler lbl_8055E210;
@@ -993,7 +999,8 @@ LayoutCmd::LayoutCmd(Layout* o) { owner = o; }
 
 ILayout::ILayout(void) {}
 
-void LayoutCmd::Click(void) { owner->Save(); }
+// Inline (TU-end, after LayoutCmd's table) like the other handler methods; declarations are in retail's emission order.
+inline void LayoutCmd::Click(void) { owner->Save(); }
 
 struct TextCmd {
     const char* elem;  // offset 0x0
@@ -1429,7 +1436,7 @@ inline BoxCmd* OverlayCmd::BoxAt(int i) {
     return &boxes->a.data[i];
 }
 
-void OverlayCmd::Draw(void) {
+inline void OverlayCmd::Draw(void) {
     BoxCmd* c;
     int i;
     if (!layout) {
