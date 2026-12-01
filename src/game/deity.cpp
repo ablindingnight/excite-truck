@@ -857,7 +857,6 @@ DeityCar::DeityCar(void) {
     line = 0;
 }
 
-DeityBlob::~DeityBlob(void) {}
 
 extern "C" {
 

@@ -72,28 +72,29 @@ public:
     f32 boost;   // offset 0x5EC: catch-up
 };
 
-// The abstract base whose 0x40 table follows DeityCar's in .data (zero slots = pure virtuals). Its six default
-// implementations are tiny inline stubs; the kept copies were emitted first by carbody, playcar, aicar and
-// crushmaster (weak, first definition wins): MWCC emits an inline virtual's copy after a function that calls it
-// virtually. The destructor, declared last, is the only out-of-line virtual, so deity.cpp owns the table. Class and member names unproven.
+// The race director's per-car interface (CarBody::src, GetDeityCarByIndex), DeityCar's abstract base: its 0x40 table
+// follows DeityCar's in .data (zero slots = pure virtuals). Its six default implementations are tiny inline stubs;
+// the kept copies were emitted first by carbody (v14, Held, Release), playcar (v28), aicar (v2C) and crushmaster
+// (Hold), each right after its first virtual caller through a DeityBlob* (weak, first definition wins). The inline
+// destructor's copy and the weak table come from DeityCar's constructor in deity.cpp. Class and member names unproven.
 struct DeityBlob {
-    virtual void v08(void) = 0;
-    virtual void v0C(void) = 0;
-    virtual void v10(void) = 0;
-    virtual u32 v14(u8* p) { return 0; }
-    virtual void v18(void) = 0;
-    virtual void v1C(void) = 0;
-    virtual void v20(void) = 0;
-    virtual void v24(void) = 0;
-    virtual void v28(void* a, void* b, s32* out) {}
-    virtual void v2C(void* a, void* b, s32* out) {}
-    virtual void Hold(int who) {}
-    virtual void v34(u8* p) {}
-    virtual u32 v38(u8* p) { return 0; }
-    virtual ~DeityBlob(void);
+    virtual void Reset(void) = 0;             // 0x08
+    virtual void Update(void) = 0;            // 0x0C
+    virtual DState* State(void) = 0;          // 0x10
+    virtual int v14(void) { return 0; }       // 0x14
+    virtual IdealFollower* Ideal(void) = 0;   // 0x18
+    virtual LineFollower* Line(void) = 0;     // 0x1C
+    virtual DCar* Car(void) = 0;              // 0x20
+    virtual void v24(void) = 0;               // 0x24
+    virtual void v28(void* a, void* b, s32* out) {}  // 0x28
+    virtual void v2C(void* a, void* b, s32* out) {}  // 0x2C
+    virtual void Hold(int who) {}             // 0x30
+    virtual void Release(void) {}             // 0x34
+    virtual int Held(void) { return 0; }      // 0x38
+    virtual ~DeityBlob(void) {}               // 0x3C
 };
 
-class DeityCar {
+class DeityCar : public DeityBlob {
 public:
     DeityCar(void);
     virtual void Reset(void);             // 0x08

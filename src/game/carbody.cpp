@@ -1619,7 +1619,7 @@ void fn_80183E7C(u8* p) {
     if (!NearZero(cb->f2650)) {
         still = 0;
     }
-    if (still && (U32(p, 0x10) != 'PCAR' || ((DeityCar*)cb->src)->v14())) {
+    if (still && (U32(p, 0x10) != 'PCAR' || cb->src->v14())) {
         if (cb->airborne <= 2 && cb->mtx.rot.y.y < 0.35f) {
             if (cb->airborne == 0 || !(AbsNarrow(cb->f2614) <= __float_epsilon[0]) || cb->mtx.rot.y.y < 0.0f) {
                 f32 t = CbAdd(cb->f2614, 0.016683351f);
@@ -2320,7 +2320,6 @@ void fn_80183E7C(u8* p) {
     }
 }
 
-u32 v14__9DeityBlobFPUc(u8* p) { return 0; }
 
 }  // extern "C"
 
@@ -2869,7 +2868,7 @@ void CarBody::vf20(void) {
     RVec3 f;
     ((CollVolume*)p)->CollVolume::vf20();
     if ((CbPart*)((CarBody*)p)->f257C) {
-        ((CbPart*)((CarBody*)p)->f257C)->Update(((DeityCar*)((CarBody*)p)->src)->Held());
+        ((CbPart*)((CarBody*)p)->f257C)->Update(((CarBody*)p)->src->Held());
     }
     if ((CbFx*)((CarBody*)p)->f2580) {
         ((CbFx*)((CarBody*)p)->f2580)->Update();
@@ -2908,7 +2907,6 @@ void CarBody::vf20(void) {
 
 extern "C" {
 
-u32 v38__9DeityBlobFPUc(u8* p) { return 0; }
 
 
 extern f32 lbl_8055E460;  // render interpolation factor between the last two physics steps
@@ -2944,7 +2942,7 @@ void CarBody::vf28(u8* buf) {
     }
     ((CarDrawState*)pose)->hint = *(s16*)&this->hint;
     u16 flags = 0;
-    if (((DeityCar*)this->src)->Held()) {
+    if (this->src->Held()) {
         flags |= 0x40;
     }
     if (!NearZero(this->f2690)) {
@@ -3046,7 +3044,7 @@ void CarBody::vf28(u8* buf) {
         w += 0x74;
         o += 0x6C;
     }
-    ((CarDrawState*)m)->lapDist = ((DeityCar*)this->src)->Ideal()->travel;
+    ((CarDrawState*)m)->lapDist = this->src->Ideal()->travel;
     ((CarDrawState*)m)->f2CC = this->f26CC;
     ((CarDrawState*)m)->f2D0 = this->f5E4;
     ((CarDrawState*)m)->f2D8 = this->f26D4;
@@ -3402,9 +3400,9 @@ void fn_8018A180(u8* p) {
     if (cb->f328) {
         CopyCarStateBlock(cb->f328, (u8*)&cb->state);
         RestoreDamageState(p, (u8*)&cb->state);
-        if (cb->state.x298 < 9 && ((DeityCar*)cb->src)->Held()) {
+        if (cb->state.x298 < 9 && cb->src->Held()) {
             fn_802E30C8("car: unimpairing car %d", cb->index);
-            ((DeityCar*)cb->src)->Release();
+            cb->src->Release();
             fn_8018AF04(p);
         }
     }
@@ -3421,7 +3419,6 @@ void fn_8018A180(u8* p) {
     ((CarGear*)(lbl_8055E918 + cb->index * 0x9C))->Fetch(cb->index);
 }
 
-void v34__9DeityBlobFPUc(u8* p) {}
 
 // Physics tuning sliders: a sink taking (label, value, units, min, max, step).
 struct TuneSink {

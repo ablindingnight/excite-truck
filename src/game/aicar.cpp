@@ -16,6 +16,7 @@
 #include "macros.h"
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/deity.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
@@ -1122,35 +1123,9 @@ f32 fn_80194B60(f32 a, f32 b, f32 p, f32 x) {
     return a + s * (b - a);
 }
 
-// Another racer, as seen through its controller (GetDeityCarByIndex).
-class AIRacer {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual u8* State(void);  // 0x10
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual u8* Car(void);    // 0x20
-};
-
-// The car's control sink (d + 0x28C): takes the steering target, speed and flags.
-class AISink {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(u8* steer, u8* speed, u8* flags);  // 0x28, same arguments as Drive; name unknown
-    virtual void Drive(u8* steer, u8* speed, u8* flags);  // 0x2C
-};
 
 extern "C" {
-AIRacer* GetDeityCarByIndex(int car);
+DeityBlob* GetDeityCarByIndex(int car);
 f32 fn_80134C1C(void);
 f32 fn_801B3064(void);
 f32 fn_80139048(void);
@@ -1173,6 +1148,17 @@ struct AITarget {
 };
 
 
+// The speed bonus toward another car: n . (a - b). A template (name unproven): retail emits it right after
+// fn_80194C4C and BEFORE the DeityBlob::v2C copy that function queues; a plain or inline function comes after the copy.
+template <class V>
+f32 DotDiff(const V* n, const V* a, const V* b) {
+    V v;
+    v.x = a->x - b->x;
+    v.y = a->y - b->y;
+    v.z = a->z - b->z;
+    return PSVECDotProduct(n, &v);
+}
+
 void fn_80194C4C(u8* d, u8* out, f32 t) {
     AITarget* o = (AITarget*)out;
     fn_80194FD0(d, out, t);
@@ -1190,14 +1176,14 @@ void fn_80194C4C(u8* d, u8* out, f32 t) {
         o->speed = speed;
         for (int i = 0; i < fn_801B2F24(); i++) {
             u8* me;
-            AIRacer* r = GetDeityCarByIndex(i);
+            DeityBlob* r = GetDeityCarByIndex(i);
             if (i == CARID(d)) {
                 continue;
             }
             if (S32(r->State(), 0x30) == 0) {
                 me = CAR(d);
-                u8* other = r->Car();
-                o->speed = o->speed + fn_80194F70((RVec3*)(CAR(d) + 0x54), (RVec3*)(other + 0x60), (RVec3*)(me + 0x60));
+                u8* other = (u8*)r->Car();
+                o->speed = o->speed + DotDiff((RVec3*)(CAR(d) + 0x54), (RVec3*)(other + 0x60), (RVec3*)(me + 0x60));
                 break;
             }
         }
@@ -1220,21 +1206,11 @@ void fn_80194C4C(u8* d, u8* out, f32 t) {
         o->speed = 0.0f;
         S32(d, 0x2D0) |= 0x10;
     }
-    ((AISink*)PTR(d, 0x28C))->Drive(out, (u8*)&o->speed, d + 0x2D0);
+    ((DeityBlob*)PTR(d, 0x28C))->v2C(out, &o->speed, (s32*)(d + 0x2D0));
     S32(d, 0x2D0) |= 0x826;
 }
 
-f32 fn_80194F70(const RVec3* n, const RVec3* a, const RVec3* b) {
-    RVec3 v;
-    v.x = a->x - b->x;
-    v.y = a->y - b->y;
-    v.z = a->z - b->z;
-    return PSVECDotProduct(n, &v);
-}
 
-// DeityBlob::v2C's inline default (deity.h); retail emits it here, after fn_80194F70, not right after its virtual
-// caller fn_80194C4C as our compiler would, so it stays a stand-in under the member's name (order unexplained).
-void v2C__9DeityBlobFPvPvPl(u8* d) {}
 
 f32 fn_80194FC8(u8* d) { return fn_8013B744(CARID(d)); }
 
@@ -1451,7 +1427,7 @@ void fn_80194FD0(u8* d, u8* out, f32 t) {
     if (chase) {
         ChaseLineTargets(d, out);
     }
-    ((AISink*)PTR(d, 0x28C))->v28(out, out + 0x8, d + 0x2D0);
+    ((DeityBlob*)PTR(d, 0x28C))->v28(out, out + 0x8, (s32*)(d + 0x2D0));
 }
 
 void fn_801955F0(u8* d, u8* out, f32 t) {
