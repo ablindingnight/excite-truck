@@ -79,6 +79,9 @@ struct ModelPool {
         delete loads;
     }
 
+    // Ages the slots and unloads the oldest loaded model when every slot is busy.
+    void Update(void);
+
     ModelSlot* slots;  // offset 0x0
     LoadPool* loads;   // offset 0x4
     s32 count;         // offset 0x8
@@ -95,24 +98,22 @@ ModuleTag lbl_8055FCF0;
 
 extern "C" {
 
-// Create matches with the null-or-init ternary in the ctor; Update differs only in callee-saved register numbering.
+// Create matches with the null-or-init ternary in the ctor.
 ModelPool* fn_802CE3A4(s32 count, s32 max, s32 slotSize) { return new ("modpool") ModelPool(count, max, slotSize); }
 
 void fn_802CE49C(ModelPool* p) { delete p; }
 
-void fn_802CE4F4(ModelPool* p) {
-    ModelSlot* s;
-    int oldestAge;
-    int busy;
+inline void ModelPool::Update(void) {
     int i;
-    int off;  // MATCHING-AID: byte offset walker, needed for the loop registers
+    int busy;
     ModelSlot* oldest;
+    int oldestAge;
     busy = 0;
     oldest = 0;
     oldestAge = -1;
-    for (i = 0, off = 0; i < p->count; off += sizeof(ModelSlot), i++) {
-        s = (ModelSlot*)((u8*)p->slots + off);
-        if (s->state == 3 && fn_801345A4(p->loads, s->handle)) {
+    for (i = 0; i < count; i++) {
+        ModelSlot* s = &slots[i];
+        if (s->state == 3 && fn_801345A4(loads, s->handle)) {
             s->state = 0;
             s->handle = -1;
         }
@@ -120,22 +121,24 @@ void fn_802CE4F4(ModelPool* p) {
             busy++;
         }
         if (s->state == 2) {
-            s32 age = p->time - s->stamp;
+            s32 age = time - s->stamp;
             if (age > oldestAge || !oldest) {
                 oldestAge = age;
                 oldest = s;
             }
         }
     }
-    if (p->max - busy < 1) {
+    if (max - busy < 1) {
         if (oldest) {
             oldest->Unload();
         } else {
-            fn_802E30C8("modpool: oldest_model is NULL (%d)", p->time);
+            fn_802E30C8("modpool: oldest_model is NULL (%d)", time);
         }
     }
-    fn_8013436C(p->loads);
+    fn_8013436C(loads);
 }
+
+void fn_802CE4F4(ModelPool* p) { p->Update(); }
 
 ModelSlot* fn_802CE630(ModelPool* p, const char* name, s32 arg) {
     int i;
