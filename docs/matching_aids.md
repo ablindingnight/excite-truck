@@ -13,9 +13,9 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
 ## Current list (2026-12-01, generated from handoff/AIDS_VERDICTS_2026-11-16.tsv)
 
-71 sites are still tricks or unproven stand-ins: 63 kept tricks (each with a recorded reason: no natural form is known yet, or the form is transitional until a shared type exists for the port) and 8 open rows (new forms from the 2026-11-30 / 12-01 matches that are not proven yet). Every other verdict row is resolved, genuine, a legitimate helper with an invented name, or not an aid. Line numbers are as recorded in the verdict row and may have moved; `git grep -n "MATCHING-AID"` finds the tagged sites.
+70 sites are still tricks or unproven stand-ins: 62 kept tricks (each with a recorded reason: no natural form is known yet, or the form is transitional until a shared type exists for the port) and 8 open rows (new forms from the 2026-11-30 / 12-01 matches that are not proven yet). Every other verdict row is resolved, genuine, a legitimate helper with an invented name, or not an aid. Line numbers are as recorded in the verdict row and may have moved; `git grep -n "MATCHING-AID"` finds the tagged sites.
 
-### Kept tricks (63)
+### Kept tricks (62)
 
 | Kind | Count | Sites | Why it is still there |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 | TRICK: named byte-offset walker for retail's loop registers | 4 | artanim.cpp:827, fire.cpp:1082, precip.cpp:425, treehit.cpp:176 | named byte-offset walker for retail's loop registers |
 | TRICK (helpershape) | 7 | carbody.cpp:2318, crashmode.cpp:263, fire.cpp:1562, ovlayout.cpp:271, ringchal.cpp:318, ovlayout.cpp (WriteElemLine param dt assigned before read (280)), ringchal.cpp (RingChalMaster::vf10 dont_inline + STOP_SOUND macro (252/130) | helper shapes or a parameter assigned before it is read only to shape register allocation (ovlayout.cpp:292, carbody.cpp:2322 comments) |
 | TRICK (selfloop) | 4 | boostman.cpp:174, mem.cpp:435, objplace.cpp:92, objplace.cpp (DynVec ctor self (was 87)) | boostman pointer local (boostman.cpp:170 |
-| TRICK (onefield) | 5 | ball.cpp:282, betarace.cpp:3680, partman.cpp:284, betarace.cpp:3278, betarace.cpp (Pickup::Draw sp_.ang) | a one-field local struct whose field is numbered as a temporary (ball.cpp:284, betarace.cpp:3639) |
+| TRICK (onefield) | 4 | betarace.cpp:3680, partman.cpp:284, betarace.cpp:3278, betarace.cpp (Pickup::Draw sp_.ang) | a one-field local struct whose field is numbered as a temporary (ball.cpp:284, betarace.cpp:3639) |
 | TRICK: the dtor keeps its own vtable store only with a body MWCC cannot see a | 3 | drone.cpp:1117, trackmod.cpp:969, trackobj.cpp:1843 | the dtor keeps its own vtable store only with a body MWCC cannot see as empty (drone.cpp:1112, trackmod.cpp:921, trackobj.cpp:1809 comments) |
 | TRICK (partial duplicate stores, animobj.cpp:82) | 2 | animobj.cpp:92, animobj.cpp (AnimObj ctor double x/y store (82)) | basis[0].x/y are written twice so the first store survives above the vptr store |
 | TRICK: writes through a cast in a C unit (unk_80116BD4.c:435/1121) that only | 2 | unk_80116BD4.c:1115, unk_80116BD4.c:435 | writes through a cast in a C unit (unk_80116BD4.c:435/1121) that only change numbering |
@@ -107,6 +107,7 @@ unk_80116644, unk_80107180, unk_8002B0A0, unk_8002B0B0. They still need typed re
 
 | Function | Aid that was used | Natural form | When |
 |---|---|---|---|
+| fn_8017D404 (ball, push the balls near a point) | one-field local struct `sp_.nd` (verdict rows 109 and 225, one site) | physcol's cell iterator: `PhobIter it(cells)` walking `it.w` / `it.nd` over `PhobCell`/`PhobNode` (the grid types of game/phobnode.h); PhobIter moved from physcol into phobnode.h and shared (name unproven). Retail physcol and ball walk the cells the same way | trick lane 2026-12-01 |
 | ValueNodeImpl::GetChildAt (valtable) | `self = this` pointer local (verdict rows 134 and 235, one site) | const accessors `Key(i)` / `Value(i)` (names unproven): a const method's read of `pairs` is not shared with the other read, so the pointer is loaded per use as in retail (plain `pairs[i]` twice shares one load: 5 rows) | trick lane 2026-12-01 |
 | fn_801BA088 (unk_801BD620, block 48: quaternion normalise + rotation matrix after the sqrt) | 18 `ValueOf` pass-through reads (file 30 -> 12) plus the MulAddR / AddMulAddR / SqSum2 helpers | natural x, y, z, w statement order with by-value helpers (Mul2 / Add2 / Sub2 / SubMul, new QMulAdd for x*x + x*x, name unproven); `V1900.w` carries the scaled w instead of `temp_f16_6`; 93.51 -> 93.65 | Fable research agent + Claude TC lane 2026-12-01 |
 | Arena::Deactivate (ringchal) | named byte-offset walker `off` | the object loop as an inline member `ObjSet::DisableObjects()` (plain `infos->data[j]`), called on `ObjSet* s = sets->At(i);` | aids lane 2026-12-01 |

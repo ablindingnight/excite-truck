@@ -19,6 +19,7 @@
 #include "game/carbody.h"
 #include "game/mathutil.h"
 #include "game/tscale.h"
+#include "game/phobnode.h"
 
 extern "C" {
 double sqrt(double x);
@@ -273,22 +274,15 @@ RVec3 Home(int car) {
 
 extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, int car) {
     RaceCarRec* by = fn_8017960C(car);
-    struct Node {
-        CollVolume* obj;
-        Node* next;
-    };
-    struct List {
-        Node* head;
-    };
-    List* lists[5];
-    struct { Node* nd; } sp_;  /* MATCHING-AID: one-field local struct; the field is numbered as a temp (structpair.py) */
+    PhobCell* cells[5];
     int n = 5;
+    void FindCellNeighbors(PhobCell** out, int* n, const RVec3* c);
+    FindCellNeighbors(cells, &n, c);
+    PhobIter it(cells);
     int i;
-    void FindCellNeighbors(List** out, int* n, const RVec3* c);
-    FindCellNeighbors(lists, &n, c);
-    for (i = 0; i < n; i++) {
-        for (sp_.nd = lists[i]->head; sp_.nd; sp_.nd = sp_.nd->next) {
-            RigidBody* b = sp_.nd->obj->vf40() ? (RigidBody*)sp_.nd->obj : 0;
+    for (i = 0; i < n; it.w++, i++) {
+        for (it.nd = (*it.w)->head; it.nd; it.nd = it.nd->next) {
+            RigidBody* b = it.nd->phob->vf40() ? (RigidBody*)it.nd->phob : 0;
             if (b) {
                 RVec3 d;
                 f32 d2;

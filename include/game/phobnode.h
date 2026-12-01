@@ -19,4 +19,13 @@ struct PhobCell {
     PhobNode* head;  // offset 0x0
 };
 
+// Walk over the objects of a set of grid cells (physcol, ball): the object, its list node and the cell.
+struct PhobIter {  /* Helper name unproven */
+    CollVolume* p;
+    PhobNode* nd;
+    PhobCell** w;
+
+    PhobIter(PhobCell** cells) : p(0), nd(0), w(cells) {}
+};
+
 #endif

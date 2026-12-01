@@ -14,15 +14,6 @@
 
 #include "game/phobnode.h"
 
-// Walk over the objects of a set of grid cells: the object, its list node and the cell.
-struct PhobIter {  /* Helper name unproven */
-    CollVolume* p;
-    PhobNode* nd;
-    PhobCell** w;
-
-    PhobIter(PhobCell** cells) : p(0), nd(0), w(cells) {}
-};
-
 typedef int (*RayFilter)(s32 id);
 
 struct RayQuery {
