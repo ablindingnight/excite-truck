@@ -1139,7 +1139,7 @@ config.libs.append(
             Object(Matching, "game/fabric.cpp"),
             Object(Matching, "game/trackobj.cpp"),
             Object(Matching, "game/trackgrf.cpp"),
-            Object(NonMatching, "game/drone.cpp"),
+            Object(Matching, "game/drone.cpp"),
             Object(Matching, "game/drivmod.cpp"),
             Object(Matching, "game/terchunk.cpp"),
             Object(Matching, "game/cenvmap.cpp"),

@@ -88,7 +88,7 @@ struct HermitePathData {
 // A Hermite path entry of the handler (0x24).
 struct HermiteEntry {
     HermitePathData* data;  // offset 0x0
-    char pool[0x10];        // offset 0x4
+    char name[0x10];        // offset 0x4 (pool name)
     u16 start;              // offset 0x14
     u16 finish;             // offset 0x16
     f32 intervalMin;        // offset 0x18
@@ -149,24 +149,29 @@ public:
     f32 v;                // offset 0x6C
 };
 
-// A named pool of linear drones (0x98).
-struct LinearPool {
 
-    char name[0x10];          // offset 0x0
-    LinearDrone* unused[16];  // offset 0x10
-    LinearDrone* inUse[16];   // offset 0x50
-    s32 unusedCount;          // offset 0x90
-    s32 inUseCount;           // offset 0x94
+// The Linear/Hermite twins are class templates: retail compiles their out-of-class members at the end of the unit
+// (after the first vtable batch, never inlined, literals pooled; FACTS CLASS-TEMPLATE-MEMBERS-COMPILE-AT-TU-END),
+// which is the "mid-TU flush" in drone's .data. Template, parameter and member names (Pools, DroneMan, DroneTMH,
+// Restock, Take, sInst) are invented.
+// A named pool of drones.
+template <class D, int N> struct Pool {
+    char name[0x10];
+    D* unused[N];
+    D* inUse[N];
+    s32 unusedCount;
+    s32 inUseCount;
 };
 
-struct LinearPools {
-    LinearPools(void);
-    ~LinearPools(void);
+template <class D, class E, int N> struct Pools {
+    typedef Pool<D, N> PoolT;
+    Pools(void);
+    ~Pools(void);
     void Update(f32 dt);
     void Draw(void);
-    void Add(LinearDrone* d);
-    void InitPool(LinearPool* p, const char* n);
-    LinearPool* Find(const char* name) {
+    void Add(D* d);
+    void InitPool(PoolT* p, const char* n);
+    PoolT* Find(const char* name) {
         for (int i = 0; i < count; i++) {
             if (strcasecmp(name, pools[i].name) == 0) {
                 return &pools[i];
@@ -174,73 +179,34 @@ struct LinearPools {
         }
         return 0;
     }
-    void UpdatePool(LinearPool* p, f32 dt);
-    void DrawPool(LinearPool* p);
+    void UpdatePool(PoolT* p, f32 dt);
+    void DrawPool(PoolT* p);
+    static void Take(E* e);
+    static void Restock(D* d);
 
-    LinearPool pools[8];  // offset 0x0
-    s32 count;            // offset 0x4C0
+    PoolT pools[8];
+    s32 count;
+    static Pools* sInst;
 };
 
-// A named pool of Hermite drones (0x58).
-struct HermitePool {
-
-    char name[0x10];           // offset 0x0
-    HermiteDrone* unused[8];   // offset 0x10
-    HermiteDrone* inUse[8];    // offset 0x30
-    s32 unusedCount;           // offset 0x50
-    s32 inUseCount;            // offset 0x54
-};
-
-struct HermitePools {
-    HermitePools(void);
-    ~HermitePools(void);
-    void Update(f32 dt);
-    void Draw(void);
-    void Add(HermiteDrone* d);
-    void InitPool(HermitePool* p, const char* n);
-    HermitePool* Find(const char* name) {
-        for (int i = 0; i < count; i++) {
-            if (strcasecmp(name, pools[i].name) == 0) {
-                return &pools[i];
-            }
-        }
-        return 0;
-    }
-    void UpdatePool(HermitePool* p, f32 dt);
-    void DrawPool(HermitePool* p);
-
-    HermitePool pools[8];  // offset 0x0
-    s32 count;             // offset 0x2C0
-};
-
-class HermiteDroneMan : public TrackInst {
+template <class D, class P, class PL, int M> class DroneMan : public TrackInst {
 public:
-    HermiteDroneMan(void) : count(0) {}
-    virtual ~HermiteDroneMan(void);
+    DroneMan(void) : count(0) {}
+    virtual ~DroneMan(void) {}
     virtual void Update(void* ctx);
     virtual int Kind(void);
-    virtual void Draw2(void* ctx);
-    void AddDrone(TObj* o, HermitePathData* d);
+    virtual void Draw2(void* ctx) { pools.Draw(); }
+    void AddDrone(TObj* o, P* d);
 
-    HermiteDrone drones[32];  // offset 0x4
-    s32 count;                // offset 0xE04
-    HermitePools pools;       // offset 0xE08
+    D drones[M];
+    s32 count;
+    PL pools;
 };
 
-class LinearDroneMan : public TrackInst {
-public:
-    LinearDroneMan(void) : count(0) {}
-    virtual ~LinearDroneMan(void);
-    virtual void Update(void* ctx);
-    virtual int Kind(void);
-    virtual void Draw2(void* ctx);
-    void AddDrone(TObj* o, LinearPathData* d);
-
-    LinearDrone drones[64];  // offset 0x4
-    s32 count;               // offset 0x1004
-    LinearPools pools;       // offset 0x1008
-};
-
+typedef Pools<LinearDrone, LinearPathData, 16> LinearPools;
+typedef Pools<HermiteDrone, HermiteEntry, 8> HermitePools;
+typedef DroneMan<LinearDrone, LinearPathData, LinearPools, 64> LinearDroneMan;
+typedef DroneMan<HermiteDrone, HermitePathData, HermitePools, 32> HermiteDroneMan;
 struct LinearPathSlot {
     const LinearPathData* data;  // offset 0x0
     f32 timer;             // offset 0x4
@@ -271,37 +237,28 @@ public:
     virtual void Init(TObj* o);
     virtual void Apply(void);
     virtual void Unk1C(void);
-    virtual void Draw(TObj* list);
+    virtual void Draw(TObj* list) {}
 
     HermiteEntry paths[4];  // offset 0x4
     s32 count;              // offset 0x94
 };
 
-class LinearDroneTMH : public TrackMod {
+template <class MAN, class P> class DroneTMH : public TrackMod {
 public:
-    LinearDroneTMH(void) { man = 0; }
-    virtual ~LinearDroneTMH(void);
+    DroneTMH(void) { man = 0; }
+    virtual ~DroneTMH(void);
     virtual void Swap(TObj* o);
     virtual void Init(TObj* o);
     virtual void Unk1C(void);
     virtual void Draw(TObj* list);
     virtual void Add(void* scene, const TObj* o, s32 id);
 
-    LinearDroneMan* man;  // offset 0x4
+    MAN* man;
 };
 
-class HermiteDroneTMH : public TrackMod {
-public:
-    HermiteDroneTMH(void) { man = 0; }
-    virtual ~HermiteDroneTMH(void);
-    virtual void Swap(TObj* o);
-    virtual void Init(TObj* o);
-    virtual void Unk1C(void);
-    virtual void Draw(TObj* list);
-    virtual void Add(void* scene, const TObj* o, s32 id);
+typedef DroneTMH<LinearDroneMan, LinearPathData> LinearDroneTMH;
+typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 
-    HermiteDroneMan* man;  // offset 0x4
-};
 
 extern "C" {
 void fn_802C744C(void* model, const OFrame* f);
@@ -328,8 +285,8 @@ struct DroneColor {
 };
 
 static DroneColor lbl_8055EC90;
-LinearPools* lbl_8055EC94;
-HermitePools* lbl_8055EC98;
+template <> LinearPools* LinearPools::sInst = 0;
+template <> HermitePools* HermitePools::sInst = 0;
 
 // d = a * b
 static inline void MtxMul(BMtx33* d, const BMtx33* const& a, const BMtx33* b) {
@@ -488,7 +445,6 @@ void LinearDrone::Start(LinearPathData* d) {
     frame.pos = d->keys[0].pos;
 }
 
-extern "C" void fn_801FEA28(LinearDrone* d);
 
 
 
@@ -516,7 +472,7 @@ void LinearDrone::Advance(f32 dt) {
     if (PSVECDotProduct((const Vec*)&d, (const Vec*)&rem) <= 0.0f) {
         seg++;
         if (seg >= path->count - 1) {
-            fn_801FEA28(this);
+            LinearPools::Restock(this);
             path = 0;
             return;
         }
@@ -847,7 +803,6 @@ void HermiteDrone::UpdateReverse(f32 dt) {
     v = v0 + u * (v1 - v0);
 }
 
-extern "C" void fn_801FEC74(HermiteDrone* d);
 
 void HermiteDrone::UpdateRestock(f32 dt) {
     HermiteKey* k = entry->data->Clamp(seg);
@@ -867,7 +822,7 @@ void HermiteDrone::UpdateRestock(f32 dt) {
         q1 = entry->data->Clamp(seg + 1)->rot;
         v1 = entry->data->Clamp(seg + 1)->v;
     } else {
-        fn_801FEC74(this);
+        HermitePools::Restock(this);
         entry = 0;
         seg = -1;
         return;
@@ -906,7 +861,6 @@ void LinearPathTMH::Init(TObj* o) {
     count++;
 }
 
-extern "C" void fn_801FEB58(LinearPathData* d);
 
 void LinearPathTMH::Unk1C(void) {
     f32 dt = fn_801E7E24();
@@ -916,7 +870,7 @@ void LinearPathTMH::Unk1C(void) {
     LinearPathSlot* s = paths;
     for (int i = 0; i < count; s++, i++) {
         if ((s->timer = s->timer - dt) <= 0.0f) {
-            fn_801FEB58((LinearPathData*)s->data);
+            LinearPools::Take((LinearPathData*)s->data);
             s->timer = fn_80129DC4(0, s->data->intervalMin, s->data->intervalMax);
         }
     }
@@ -950,13 +904,12 @@ void HermitePathTMH::Init(TObj* o) {
     count++;
 }
 
-extern "C" void fn_801FEDA4(HermiteEntry* e);
 
 void HermitePathTMH::Apply(void) {
     HermiteEntry* e = paths;
     for (int i = 0; i < count; e++, i++) {
         if (e->start == 0) {
-            fn_801FEDA4(e);
+            HermitePools::Take(e);
         }
     }
 }
@@ -966,7 +919,7 @@ void HermitePathTMH::Unk1C(void) {
     for (int i = 0; i < count; e++, i++) {
         if (e->start == 1) {
             if ((e->timer = e->timer - fn_801E7E24()) < 0.0f) {
-                fn_801FEDA4(e);
+                HermitePools::Take(e);
                 e->timer = fn_80129DC4(0, e->intervalMin, e->intervalMax);
             }
         }
@@ -981,8 +934,8 @@ void fn_801FE88C(HermitePathTMH* t, HermiteEntry* e) {
     if (!vn) {
         fn_802E317C("path: hermite paths must have an entry in some trkefx file");
     }
-    strncpy(e->pool, vn->GetValue("pool"), 0x10);
-    e->pool[15] = 0;
+    strncpy(e->name, vn->GetValue("pool"), 0x10);
+    e->name[15] = 0;
     e->start = vn->GetEnum("start", starts);
     e->finish = vn->GetEnum("finish", finishes);
     if (e->start == 1) {
@@ -998,10 +951,8 @@ HermitePathTMH::~HermitePathTMH(void) {}
 
 LinearPathTMH::~LinearPathTMH(void) {}
 
-
-extern "C" {
-void fn_801FEA28(LinearDrone* d) {
-    LinearPool* p = lbl_8055EC94->Find(d->name);
+template <class D, class E, int N> void Pools<D, E, N>::Restock(D* d) {
+    PoolT* p = sInst->Find(d->name);
     if (!p) {
         fn_802E317C("path: restocking object with invalid pool %s", d->name);
     }
@@ -1021,17 +972,15 @@ void fn_801FEA28(LinearDrone* d) {
     p->inUseCount--;
     p->unused[p->unusedCount++] = d;
 }
-}
 
-extern "C" {
-void fn_801FEB58(LinearPathData* data) {
-    LinearPool* p = lbl_8055EC94->Find(data->name);
+template <class D, class E, int N> void Pools<D, E, N>::Take(E* data) {
+    PoolT* p = sInst->Find(data->name);
     if (!p) {
         fn_802E317C("path: could not find pool %s", data->name);
     }
     if (p->unusedCount > 0) {
         int r = fn_80129D18(0, p->unusedCount);
-        LinearDrone* d = p->unused[r];
+        D* d = p->unused[r];
         for (r++; r < p->unusedCount; r++) {
             p->unused[r - 1] = p->unused[r];
         }
@@ -1040,110 +989,40 @@ void fn_801FEB58(LinearPathData* data) {
         p->inUse[p->inUseCount++] = d;
     }
 }
-}
 
-
-extern "C" {
-void fn_801FEC74(HermiteDrone* d) {
-    HermitePool* p = lbl_8055EC98->Find(d->name);
-    if (!p) {
-        fn_802E317C("path: restocking object with invalid pool %s", d->name);
-    }
-    int i;
-    int n = p->inUseCount;
-    for (i = 0; i < n; i++) {
-        if (p->inUse[i] == d) {
-            break;
-        }
-    }
-    if (i >= n) {
-        fn_802E317C("path: object mismatch; in_use=%d, unused=%d", n, p->unusedCount);
-    }
-    for (int j = i + 1; j < p->inUseCount; j++) {
-        p->inUse[j - 1] = p->inUse[j];
-    }
-    p->inUseCount--;
-    p->unused[p->unusedCount++] = d;
-}
-}
-
-extern "C" {
-void fn_801FEDA4(HermiteEntry* e) {
-    HermitePool* p = lbl_8055EC98->Find(e->pool);
-    if (!p) {
-        fn_802E317C("path: could not find pool %s", e->pool);
-    }
-    if (p->unusedCount > 0) {
-        int r = fn_80129D18(0, p->unusedCount);
-        HermiteDrone* d = p->unused[r];
-        for (r++; r < p->unusedCount; r++) {
-            p->unused[r - 1] = p->unused[r];
-        }
-        p->unusedCount--;
-        d->Start(e);
-        p->inUse[p->inUseCount++] = d;
-    }
-}
-}
-
-void LinearDroneTMH::Add(void* scene, const TObj* o, s32 id) {
-    LinearPathData* d = (LinearPathData*)o->Data();
+template <class MAN, class P> void DroneTMH<MAN, P>::Add(void* scene, const TObj* o, s32 id) {
+    P* d = (P*)o->Data();
     if (!man) {
-        man = new ("DroneManager") LinearDroneMan;
+        man = new ("DroneManager") MAN;
         fn_802CD320(scene, man);
     }
     man->AddDrone(const_cast<TObj*>(o), d);
 }
 
-void LinearDroneTMH::Draw(TObj* list) {
+template <class MAN, class P> void DroneTMH<MAN, P>::Draw(TObj* list) {
     if (man) {
         man->Draw2(0);
     }
 }
 
-void LinearDroneMan::Draw2(void* ctx) { pools.Draw(); }
+template <class MAN, class P> void DroneTMH<MAN, P>::Unk1C(void) {}
 
-void LinearDroneTMH::Unk1C(void) {}
+template <class MAN, class P> void DroneTMH<MAN, P>::Init(TObj* o) {}
 
-void LinearDroneTMH::Init(TObj* o) {}
+template <class MAN, class P> void DroneTMH<MAN, P>::Swap(TObj* o) {}
 
-void LinearDroneTMH::Swap(TObj* o) {}
+// MATCHING-AID (unproven form): the scene owns the manager (fn_802CD320 registers it), so the handler never deletes
+// it; the compiled-out delete is what keeps this destructor's own vptr store and makes MWCC parse the manager's
+// inline destructor early (FACTS COMPILED-OUT-DELETE-REFERENCES-THE-DTOR). Retail shape, spelling unproven.
+static const bool kHandlerOwnsManager = false;
 
-// MATCHING-AID: the target keeps this dtor's own vtable store, which MWCC only does when the body
-// had a call; a stripped (empty inline) debug call stands in for it (cf. smoke SmokeNop, panelvol DbgLine).
-static inline void DroneTeardown(void* man) {}
-
-LinearDroneTMH::~LinearDroneTMH(void) { DroneTeardown(man); }
-
-void HermiteDroneTMH::Add(void* scene, const TObj* o, s32 id) {
-    HermitePathData* d = (HermitePathData*)o->Data();
-    if (!man) {
-        man = new ("DroneManager") HermiteDroneMan;
-        fn_802CD320(scene, man);
-    }
-    man->AddDrone(const_cast<TObj*>(o), d);
-}
-
-void HermiteDroneTMH::Draw(TObj* list) {
-    if (man) {
-        man->Draw2(0);
+template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {
+    if (kHandlerOwnsManager) {
+        delete man;
     }
 }
 
-void HermiteDroneMan::Draw2(void* ctx) { pools.Draw(); }
-
-void HermiteDroneTMH::Unk1C(void) {}
-
-void HermiteDroneTMH::Init(TObj* o) {}
-
-void HermiteDroneTMH::Swap(TObj* o) {}
-
-// MATCHING-AID: stripped debug call, see ~LinearDroneTMH.
-HermiteDroneTMH::~HermiteDroneTMH(void) { DroneTeardown(man); }
-
-void HermitePathTMH::Draw(TObj* list) {}
-
-void HermiteDroneMan::Update(void* ctx) {
+template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(void* ctx) {
     f32 dt = fn_801E7E24();
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
@@ -1151,10 +1030,10 @@ void HermiteDroneMan::Update(void* ctx) {
     pools.Update(dt);
 }
 
-int HermiteDroneMan::Kind(void) { return 3; }
+template <class D, class P, class PL, int M> int DroneMan<D, P, PL, M>::Kind(void) { return 3; }
 
-void HermiteDroneMan::AddDrone(TObj* o, HermitePathData* d) {
-    if (count >= 32) {
+template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDrone(TObj* o, P* d) {
+    if (count >= M) {
         fn_802E317C("path: exceeded total drone limit");
     }
     drones[count].Init(o, d);
@@ -1162,46 +1041,27 @@ void HermiteDroneMan::AddDrone(TObj* o, HermitePathData* d) {
     count++;
 }
 
-void LinearDroneMan::Update(void* ctx) {
-    f32 dt = fn_801E7E24();
-    if ((f32)__fabs(dt) <= __float_epsilon[0]) {
-        return;
-    }
-    pools.Update(dt);
-}
-
-int LinearDroneMan::Kind(void) { return 3; }
-
-void LinearDroneMan::AddDrone(TObj* o, LinearPathData* d) {
-    if (count >= 64) {
-        fn_802E317C("path: exceeded total drone limit");
-    }
-    drones[count].Init(o, d);
-    pools.Add(&drones[count]);
-    count++;
-}
-
-HermitePools::HermitePools(void) {
-    lbl_8055EC98 = this;
+template <class D, class E, int N> Pools<D, E, N>::Pools(void) {
+    sInst = this;
     count = 0;
 }
 
-HermitePools::~HermitePools(void) { lbl_8055EC98 = 0; }
+template <class D, class E, int N> Pools<D, E, N>::~Pools(void) { sInst = 0; }
 
-void HermitePools::Update(f32 dt) {
+template <class D, class E, int N> void Pools<D, E, N>::Update(f32 dt) {
     for (int i = 0; i < count; i++) {
         UpdatePool(&pools[i], dt);
     }
 }
 
-void HermitePools::Draw(void) {
+template <class D, class E, int N> void Pools<D, E, N>::Draw(void) {
     for (int i = 0; i < count; i++) {
         DrawPool(&pools[i]);
     }
 }
 
-void HermitePools::Add(HermiteDrone* d) {
-    HermitePool* p = Find(d->name);
+template <class D, class E, int N> void Pools<D, E, N>::Add(D* d) {
+    PoolT* p = Find(d->name);
     if (!p) {
         if (count >= 8) {
             fn_802E317C("path: exceeded pool limit (%d)", 8);
@@ -1210,85 +1070,27 @@ void HermitePools::Add(HermiteDrone* d) {
         InitPool(p, d->name);
         count++;
     }
-    if (p->unusedCount + 1 > 8) {
-        fn_802E317C("path: exceeded pool_object limit of %d", 8);
+    if (p->unusedCount + 1 > N) {
+        fn_802E317C("path: exceeded pool_object limit of %d", N);
     }
     p->unused[p->unusedCount++] = d;
 }
 
-void HermitePools::InitPool(HermitePool* p, const char* n) {
+template <class D, class E, int N> void Pools<D, E, N>::InitPool(PoolT* p, const char* n) {
     strncpy(p->name, n, 0x10);
     p->name[15] = 0;
     p->unusedCount = 0;
     p->inUseCount = 0;
 }
 
-void HermitePools::UpdatePool(HermitePool* p, f32 dt) {
+template <class D, class E, int N> void Pools<D, E, N>::UpdatePool(PoolT* p, f32 dt) {
     for (int i = 0; i < p->inUseCount; i++) {
         p->inUse[i]->Update(dt);
     }
 }
 
-void HermitePools::DrawPool(HermitePool* p) {
+template <class D, class E, int N> void Pools<D, E, N>::DrawPool(PoolT* p) {
     for (int i = 0; i < p->inUseCount; i++) {
         p->inUse[i]->Draw();
     }
 }
-
-LinearPools::LinearPools(void) {
-    lbl_8055EC94 = this;
-    count = 0;
-}
-
-LinearPools::~LinearPools(void) { lbl_8055EC94 = 0; }
-
-void LinearPools::Update(f32 dt) {
-    for (int i = 0; i < count; i++) {
-        UpdatePool(&pools[i], dt);
-    }
-}
-
-void LinearPools::Draw(void) {
-    for (int i = 0; i < count; i++) {
-        DrawPool(&pools[i]);
-    }
-}
-
-void LinearPools::Add(LinearDrone* d) {
-    LinearPool* p = Find(d->name);
-    if (!p) {
-        if (count >= 8) {
-            fn_802E317C("path: exceeded pool limit (%d)", 8);
-        }
-        p = &pools[count];
-        InitPool(p, d->name);
-        count++;
-    }
-    if (p->unusedCount + 1 > 16) {
-        fn_802E317C("path: exceeded pool_object limit of %d", 16);
-    }
-    p->unused[p->unusedCount++] = d;
-}
-
-void LinearPools::InitPool(LinearPool* p, const char* n) {
-    strncpy(p->name, n, 0x10);
-    p->name[15] = 0;
-    p->unusedCount = 0;
-    p->inUseCount = 0;
-}
-
-void LinearPools::UpdatePool(LinearPool* p, f32 dt) {
-    for (int i = 0; i < p->inUseCount; i++) {
-        p->inUse[i]->Update(dt);
-    }
-}
-
-void LinearPools::DrawPool(LinearPool* p) {
-    for (int i = 0; i < p->inUseCount; i++) {
-        p->inUse[i]->Draw();
-    }
-}
-
-HermiteDroneMan::~HermiteDroneMan(void) {}
-
-LinearDroneMan::~LinearDroneMan(void) {}
