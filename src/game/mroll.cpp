@@ -863,9 +863,6 @@ extern const f32 lbl_80563760;     // 0.37
 extern const f32 lbl_80563764;     // 1.0
 
 // Draws the text for one car stat at its level ("UICar:STAT_%i_TEXT_%i").
-// The stat value the bars compare against (field 0x24 points at it).
-static inline s32 StatOf(const u8* p) { return *(s32*)PTR(p, 0x24); }
-
 }  // extern "C"
 
 
