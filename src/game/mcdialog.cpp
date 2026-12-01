@@ -110,9 +110,6 @@ static inline DlgItem DI(const void* n, int t, const char* d, MenuArg a, int c) 
 static inline DlgItem DlgBlank(const char* n, const char* t, CaptionContext context) {
     return DlgItem(n, 3, t, *reinterpret_cast<const int*>(&context), 0);
 }
-static inline MenuItem MI(const void* n, int t, const char* d, MenuArg a, int c) {  // name unproven
-    return MenuItem((const char*)n, t, d, a, c);
-}
 // A blank caption item whose context is read through its address at item entry (the by-value context is an
 // object; retail reads it before the item stores, so the cut after line4's text store keeps one li 4 for all
 // four blank items). Helper name and form unproven (mcdialog-A 2026-11-30).
