@@ -100,6 +100,7 @@ public:
 };
 
 #include "game/mcdialog.h"
+#include "game/mathutil.h"
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
@@ -107,7 +108,6 @@ void ResetTransformMatrix(PlainValMatrix* cam);
 void fn_802C8638(PlainValMatrix* cam);
 }
 
-static inline f32 AbsF(f32 v) { return (f32)__fabs(v); }
 
 void operator delete(void* p);
 
@@ -317,7 +317,7 @@ static inline void AppendProgressDot(char* dots) { strcat(dots, "."); }
 /* Helper name unproven */
 static inline void DrawMessageProgress(MemCardDialogBg* bg, const McMsg* m, char* dots, int& n, f32& frac) {
     frac = m->frac;
-    if (!(AbsF(frac) <= __float_epsilon[0])) {
+    if (!(FAbs(frac) <= __float_epsilon[0])) {
         ClearProgressDots(dots);
         for (n = 0; n < (int)(30.0f * frac); n++) {
             AppendProgressDot(dots);
