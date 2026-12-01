@@ -1046,7 +1046,7 @@ config.libs.append(
             Object(Matching, "game/aiobst.cpp"),
             Object(Matching, "game/gradesched.cpp"),
             Object(Matching, "game/aiutil.cpp"),
-            Object(NonMatching, "game/tutorial.cpp"),
+            Object(Matching, "game/tutorial.cpp"),
             Object(Matching, "game/orbit.cpp"),
             Object(Matching, "game/stub5.cpp"),
             Object(Matching, "game/pickup.cpp"),

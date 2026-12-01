@@ -274,6 +274,7 @@ public:
     virtual int vf28(void);
 };
 
+extern "C" int fn_80161BB8(void);
 namespace {
 
 class Challenge;
@@ -331,11 +332,6 @@ public:
         }
         pages.count = 0;
     }
-    virtual void Update(void) {
-        if (!fn_801C5B60()) {
-            fn_801DF074(8, 0);
-        }
-    }
     virtual void Start(void) {
         int i;
         result = 0;
@@ -345,19 +341,17 @@ public:
             fn_801DF380(node->GetString("title", ""), pages.data[i].desc, fn_80161438, pages.data[i].lyt);
         }
     }
-    virtual int Key(int k) { return 0; }
-    virtual int Query(void* car, int i, int c);
-    virtual f32 Time(void) { return 5.0f; }
-    virtual int Get(f32* out, int i) {
-        *out = speed[i];
-        return 1;
+    virtual void Update(void) {
+        if (!fn_801C5B60()) {
+            fn_801DF074(8, 0);
+        }
     }
     virtual int Draw(int a) { return 0; }
     virtual int DrawResults(int a) { return 0; }
     virtual void Draw3D(void) {}
-    virtual int AllowPause(void) { return 1; }
     virtual void Camera(void) {}
-    virtual const char* Title(void) { return node->GetString("title", ""); }
+    virtual int Key(int k) { return 0; }
+    virtual int AllowPause(void) { return 1; }
     virtual void SetResult(int r) {  // 0x60
         if (!resultSet) {
             result = r;
@@ -365,6 +359,13 @@ public:
             resultTime = lbl_8055E3C8;
         }
     }
+    virtual int Get(f32* out, int i) {
+        *out = speed[i];
+        return 1;
+    }
+    virtual int Query(void* car, int i, int c);
+    virtual f32 Time(void) { return 5.0f; }
+    virtual const char* Title(void) { return node->GetString("title", ""); }
     virtual int TimedOut(void) = 0;  // 0x64
 
     ValueNode* node;           // offset 0x4
@@ -439,22 +440,6 @@ public:
         }
         return r;
     }
-    virtual int Key(int k) {
-        if (endTime > 0.5f) {
-            if (k == 'X') {
-                if (cont) {
-                    lbl_8055E2DD = 1;
-                }
-                cont = 1;
-                return 1;
-            }
-            if (k == 0x1Bu) {
-                lbl_8055E2DD = 1;
-                return 1;
-            }
-        }
-        return 0;
-    }
     virtual void Event(int a, int b, int c) {
         if (!IsDone()) {
             switch (a) {
@@ -484,9 +469,25 @@ public:
         }
         return 1;
     }
-    virtual void Draw3D(void);
     virtual int AllowExit(void) { return endTime < 0.5f; }
     virtual void Camera(void);
+    virtual void Draw3D(void);
+    virtual int Key(int k) {
+        if (endTime > 0.5f) {
+            if (k == 'X') {
+                if (cont) {
+                    lbl_8055E2DD = 1;
+                }
+                cont = 1;
+                return 1;
+            }
+            if (k == 0x1Bu) {
+                lbl_8055E2DD = 1;
+                return 1;
+            }
+        }
+        return 0;
+    }
     virtual int TimedOut(void) { return time > limit; }
 
     void Collect(int& i);
@@ -515,6 +516,15 @@ class StuntChallenge : public Challenge, public StuntWatcher {
 public:
     StuntChallenge(ValueNode* n) : Challenge(n) { SetupStunt(this, n); }
     virtual ~StuntChallenge(void) { fn_8015857C(this); }
+    virtual void Start(void) {
+        int i;
+        StartDerivedChallenge();
+        for (i = 0; i < stunts.count; i++) {
+            stunts.data[i].done = 0;
+        }
+        done = 0;
+        stuntTime = 0.0f;
+    }
     virtual void Update(void) {
         int all = AllStunts();
         if (all) {
@@ -530,15 +540,6 @@ public:
         if (!all && got >= needed) {
             SetResult(4);
         }
-    }
-    virtual void Start(void) {
-        int i;
-        StartDerivedChallenge();
-        for (i = 0; i < stunts.count; i++) {
-            stunts.data[i].done = 0;
-        }
-        done = 0;
-        stuntTime = 0.0f;
     }
     virtual int IsDone(void) const {
         f32 delay = finishDelay;
@@ -605,13 +606,6 @@ class FreestyleChallenge : public Challenge {
 public:
     FreestyleChallenge(ValueNode* n) : Challenge(n) { SetupFreestyle(this, n); }
     virtual ~FreestyleChallenge(void) {}
-    virtual void Update(void) {
-        if (OutOfTime()) {
-            ended = 1;
-        }
-        Challenge::Update();
-    }
-    int OutOfTime(void) { return time > limit; }
     virtual void Start(void) {
         StartDerivedChallenge();
         passedScore = 0;
@@ -621,9 +615,7 @@ public:
             fn_8016D294(0, 0, lbl_8055E304 - 1);
         }
     }
-    virtual int IsDone(void) const { return ended; }
     virtual int IsPassed(void) const { return passedScore; }
-    virtual int State(void) { return ended; }
     virtual void Event(int a, int b, int c) {
         if (a == 5 && !ended) {
             if (c >= threshold) {
@@ -632,6 +624,13 @@ public:
             ended = 1;
         }
     }
+    virtual void Update(void) {
+        if (OutOfTime()) {
+            ended = 1;
+        }
+        Challenge::Update();
+    }
+    int OutOfTime(void) { return time > limit; }
     virtual int Draw(int a) {
         if (!ended) {
             return Challenge::Draw(a);
@@ -639,6 +638,8 @@ public:
         return 0;
     }
     virtual int DrawResults(int a);
+    virtual int IsDone(void) const { return ended; }
+    virtual int State(void) { return ended; }
 
     u8 passedScore;  // offset 0x56C
     u8 ended;        // offset 0x56D
@@ -672,9 +673,6 @@ public:
     virtual void Event(int a, int b, int c) {}
     virtual int Draw(int a);
     virtual int DrawResults(int a) { return 1; }
-    virtual void Draw3D(void) {}
-    virtual int AllowPause(void) { return 0; }
-    virtual int AllowExit(void) { return 0; }
     virtual void Camera(void) {
         RMtx cam;
         f32 fov;
@@ -682,6 +680,9 @@ public:
         fn_8026A2CC(&cam, 0, fov);
         fn_8000C630(0x15, -1);
     }
+    virtual void Draw3D(void) {}
+    virtual int AllowPause(void) { return 0; }
+    virtual int AllowExit(void) { return 0; }
     virtual const char* Title(void) { return "Challenge List"; }
 
     u8 pick;  // offset 0x4
@@ -692,11 +693,9 @@ public:
 };
 
 
-extern "C" int fn_80161BB8(void);
 
 class ChalSubTaskMgr : public CSubTaskMgr {
 public:
-    virtual ~ChalSubTaskMgr(void) {}
     virtual int vf0C(int a, int b, int c, int d, u32* flags) {
         if (fn_80161BB8()) {
             *flags |= 0x1150;
@@ -1134,6 +1133,10 @@ int fn_8016212C(int key) { return fn_801613E0(key); }
 
 }  // extern "C"
 
+extern "C" {
+void fn_80147940(ILayout* l, GartElem* e, const char* set, int part);
+void fn_80230F78(u8* alpha, f32* pulse, u32* color, int a);
+}
 namespace {
 
 struct Delta2 {
@@ -1588,10 +1591,6 @@ inline void ChalList::Update(void) {
     }
 }
 
-extern "C" {
-void fn_80147940(ILayout* l, GartElem* e, const char* set, int part);
-void fn_80230F78(u8* alpha, f32* pulse, u32* color, int a);
-}
 
 }  // namespace
 u8 lbl_8055E308;  // warned about the elems
@@ -1699,6 +1698,9 @@ inline int ChalList::Draw(int a) {
 
 // Ideal-line walker (idealline.cpp).
 struct V2;
+extern "C" {
+PathSet* fn_80156A40(void);
+}
 namespace {
 
 struct LineNode {
@@ -1716,9 +1718,6 @@ struct LineHit {
     s32 max;         // offset 0x8
 };
 
-extern "C" {
-PathSet* fn_80156A40(void);
-}
 
 /* Helper name unproven */
 static inline void ReadBound(ValueNode* n, int k, TVec2* w) {
