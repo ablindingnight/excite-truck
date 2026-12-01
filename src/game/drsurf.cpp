@@ -360,6 +360,23 @@ void fn_802D45C0(Surf* s) {
 }
 
 
+static inline f32 DecodeMorphDelta(s16 raw) { return (1.0f / 255) * raw; }
+
+static inline void ApplyMorph(V3* o, const V3& p, const MorphVtx* v) { /* Helper name unproven */
+    f32 wa = lbl_804CA308[v->ia];
+    f32 wb = lbl_804CA308[v->ib];
+    V3 a;
+    a.Set(DecodeMorphDelta(v->a[0]), DecodeMorphDelta(v->a[1]), DecodeMorphDelta(v->a[2]));
+    V3 b;
+    b.Set(DecodeMorphDelta(v->b[0]), DecodeMorphDelta(v->b[1]), DecodeMorphDelta(v->b[2]));
+    o->x = p.x + a.x * wa;
+    o->y = p.y + a.y * wa;
+    o->z = p.z + a.z * wa;
+    o->x = o->x + b.x * wb;
+    o->y = o->y + b.y * wb;
+    o->z = o->z + b.z * wb;
+}
+
 void fn_802D479C(Surf* s) {
     MorphVtx* v;
     int n = s->nverts;
@@ -369,19 +386,8 @@ void fn_802D479C(Surf* s) {
         MorphVtx* m = v;
         V3* o = out;
         for (int i = n; i > 0; i--) {
-            f32 wb = lbl_804CA308[m->ib];
-            f32 wa = lbl_804CA308[m->ia];
-            V3 a;
-            a.Set((1.0f / 255) * m->a[0], (1.0f / 255) * m->a[1], Mul((1.0f / 255), m->a[2]));
-            V3 b;
-            b.Set((1.0f / 255) * m->b[0], (1.0f / 255) * m->b[1], (1.0f / 255) * m->b[2]);
+            ApplyMorph(o, *(const V3*)v, m);
             m++;
-            f32 z = v->z + a.z * wa;
-            f32 x = v->x + a.x * wa;
-            f32 y = v->y + a.y * wa;
-            o->x = x + b.x * wb;
-            o->y = y + b.y * wb;
-            o->z = z + b.z * wb;
             v++;
             o++;
         }
@@ -442,7 +448,6 @@ void fn_802D4988(Surf* s) {
 /* Helper name unproven */
 // Decode the actual signed16 morph displacement unit.
 /* Helper name unproven */
-static inline f32 DecodeMorphDelta(s16 raw) { return (1.0f / 255) * raw; }
 
 static inline void ApplySkinMorph(V3* o, const V3& p, const SkinMorphVtx* v) {
     f32 wa = lbl_804CA308[v->ia];
