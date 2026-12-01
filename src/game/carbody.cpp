@@ -3563,6 +3563,7 @@ void fn_8018A750(u8* p) {
 
 }  // extern "C"
 
+#include <math.h>
 extern "C" {
 double fmod(double x, double y);
 void fn_801C27D8(u8* sim, RVec3* gravity, RVec3* up, RVec3* force, RVec3* torque);
@@ -3575,8 +3576,8 @@ void fn_8018A8A8(u8* p) {
     RVec3 zero(0.0f, 0.0f, 0.0f);
     if (cb->f26C4) {
         f32 t = lbl_8055E3C8;
-        RVec3 wind(1681.65f * ((f32)fmod(t, 0.16f) - 0.08f), 1954.35f * ((f32)fmod(t, 0.14f) - 0.07f),
-                  1363.5f * ((f32)fmod(t, 0.2f) - 0.1f));
+        RVec3 wind(1681.65f * (fmodf(t, 0.16f) - 0.08f), 1954.35f * (fmodf(t, 0.14f) - 0.07f),
+                  1363.5f * (fmodf(t, 0.2f) - 0.1f));
         fn_801C27D8(cb->f26C4, &gravity, &up, &wind, &zero);
     }
     if (cb->f26C8) {
