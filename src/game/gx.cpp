@@ -1492,7 +1492,9 @@ void UpdateRenderState(void) {
 /* Helper name unproven: the fitted field of view; the boundary is needed (in place: UpdateDirtyFlag 100 -> 99.71) */
 static inline f32 FovFit(f32 half, f32 a) { return 2.0f * (f32)atan((f32)tan(half) / a); }
 
-static inline void Loop1_fn_802D14D8(f32 k) {
+/* Helper name unproven: the projection for the current zoom (and the screenshot tile); the inline boundary is
+   needed (body in place: UpdateDirtyFlag 38 rows) */
+static inline void SetZoomProjection(f32 k) {
     f32 aspect = lbl_804C9778.aspect * (k / lbl_804C9778.zoom);
     f32 fovy = FovFit(0.5f * lbl_804C9778.fovy, aspect);
     f32 m[4][4];
@@ -1517,7 +1519,7 @@ void UpdateDirtyFlag(void) {
     }
     lbl_804C9778.dirty = 0;
     f32 k = lbl_8055FE24 ? 1.0f : 0.93333334f;
-    Loop1_fn_802D14D8(k);
+    SetZoomProjection(k);
 }
 
 void UpdateViewportSettings(void) {
