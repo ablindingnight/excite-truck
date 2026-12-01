@@ -1749,11 +1749,9 @@ void PlayerDriver::vf48(void) {
     ia[0] = 0.0f;
     ia[1] = 0.0f;
     ib = 0.0f;
-    ((DmgView*)PTR(PTR(p, 0x34), 0x270))->Inputs(ia, &ib, &ic);
+    ((DeityBlob*)PTR(PTR(p, 0x34), 0x270))->v28(ia, &ib, (s32*)&ic);
 }
 
-
-void v28__9DeityBlobFPUc(u8* p) {}
 
 void Recorder::vf4C(void) {
     u8* p = (u8*)this;

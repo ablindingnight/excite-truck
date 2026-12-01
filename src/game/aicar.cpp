@@ -1232,7 +1232,9 @@ f32 fn_80194F70(const RVec3* n, const RVec3* a, const RVec3* b) {
     return PSVECDotProduct(n, &v);
 }
 
-void v2C__9DeityBlobFPUc(u8* d) {}
+// DeityBlob::v2C's inline default (deity.h); retail emits it here, after fn_80194F70, not right after its virtual
+// caller fn_80194C4C as our compiler would, so it stays a stand-in under the member's name (order unexplained).
+void v2C__9DeityBlobFPvPvPl(u8* d) {}
 
 f32 fn_80194FC8(u8* d) { return fn_8013B744(CARID(d)); }
 

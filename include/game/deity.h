@@ -72,6 +72,27 @@ public:
     f32 boost;   // offset 0x5EC: catch-up
 };
 
+// The abstract base whose 0x40 table follows DeityCar's in .data (zero slots = pure virtuals). Its six default
+// implementations are tiny inline stubs; the kept copies were emitted first by carbody, playcar, aicar and
+// crushmaster (weak, first definition wins): MWCC emits an inline virtual's copy after a function that calls it
+// virtually. The destructor, declared last, is the only out-of-line virtual, so deity.cpp owns the table. Class and member names unproven.
+struct DeityBlob {
+    virtual void v08(void) = 0;
+    virtual void v0C(void) = 0;
+    virtual void v10(void) = 0;
+    virtual u32 v14(u8* p) { return 0; }
+    virtual void v18(void) = 0;
+    virtual void v1C(void) = 0;
+    virtual void v20(void) = 0;
+    virtual void v24(void) = 0;
+    virtual void v28(void* a, void* b, s32* out) {}
+    virtual void v2C(void* a, void* b, s32* out) {}
+    virtual void Hold(int who) {}
+    virtual void v34(u8* p) {}
+    virtual u32 v38(u8* p) { return 0; }
+    virtual ~DeityBlob(void);
+};
+
 class DeityCar {
 public:
     DeityCar(void);

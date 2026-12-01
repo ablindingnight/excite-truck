@@ -9,6 +9,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). vfF8 calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/deity.h"
 #include "game/sound.h"
 #include "game/valuebinding.h"
 #include "game/gamemode.h"
@@ -1474,25 +1475,6 @@ inline int CrushMaster::vf3C(int view) {
     }
     return 1;
 }
-
-// DeityCar's abstract base (same class as deity.cpp's DeityBlob, whose table is emitted there). The virtual call
-// below makes this unit emit Hold's inline copy after its caller, where retail keeps it (first copy wins).
-struct DeityBlob {
-    virtual void v08(void) = 0;
-    virtual void v0C(void) = 0;
-    virtual void v10(void) = 0;
-    virtual u32 v14(u8* p) { return 0; }
-    virtual void v18(void) = 0;
-    virtual void v1C(void) = 0;
-    virtual void v20(void) = 0;
-    virtual void v24(void) = 0;
-    virtual void v28(u8* p) {}
-    virtual void v2C(u8* p) {}
-    virtual void Hold(int who) {}
-    virtual void v34(u8* p) {}
-    virtual u32 v38(u8* p) { return 0; }
-    virtual ~DeityBlob(void);
-};
 
 struct RVec3;
 extern "C" {
