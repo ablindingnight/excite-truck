@@ -352,8 +352,8 @@ int fn_8023F2C4(void) {
     const char* retry = "RETRY";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
-        DlgItem(lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
+        DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
         DlgItem(CaptionContext(4), "title", notFound),
         DI("line1", 3, insertCard, 4, 0),
         DlgItem(CaptionContext(4), "line2", atLeast),
