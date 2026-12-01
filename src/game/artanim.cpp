@@ -598,7 +598,7 @@ static inline void MulVec(f32* out, const f32* in, f32 m[4][3]) {
 // PROVISIONAL-ARTANIM-APPEARANCE-QUERY: complete XYZ+alpha; original API/boundary unproven.
 static inline f32 QueryArtKeyAppearance(ValVec3& scale, const ArtKey* k0,
                                       const ArtKey* k1, f32 u) {
-    f32 alpha = k0->alpha + u * (k1->alpha - k0->alpha);
+    f32 alpha = Lerp(k0->alpha, k1->alpha, u);
     // PROVISIONAL complete real scale vector operation, all outputs consumed.
     scale.Set(Lerp(k0->scale[0], k1->scale[0], u),
               Lerp(k0->scale[1], k1->scale[1], u),
