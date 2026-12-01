@@ -273,18 +273,25 @@ void fn_8023ED30(void) {
 }
 
 int fn_8023EEF8(void) {
-    const void* line2Name = "line2";  // name unproven
+    const char* outOfRoom = "Out of Room";  // name unproven
+    const char* notEnough = "Your Xbox does not have enough";  // name unproven
+    const char* freeBlocks = "free blocks to store settings.";  // name unproven
+    const char* pressA = "Press A to continue without saving";  // name unproven
+    const char* orB = "or B to free more blocks.";  // name unproven
+    const char* aContinue = "A - Continue";  // name unproven
+    const char* freeMore = "B - Free More Blocks";  // name unproven
+    const char* blank = "";  // name unproven
     MenuItem items[] = {
         MenuItem(lbl_8055B860, 6, NULL, -2, 13),
         MenuItem(lbl_8055B860, 6, NULL, -1, 27),
-        MenuItem("title", "Out of Room", CaptionContext(4)),
-        MenuItem("line1", "Your Xbox does not have enough", CaptionContext(4)),
-        MenuItem((const char*)line2Name, 3, "free blocks to store settings.", 4, 0),
-        MenuItem("line3", 3, "Press A to continue without saving", 4, 0),
-        MenuItem("line4", 3, "or B to free more blocks.", 4, 0),
-        MenuItem("line5", "", CaptionContext(4)),
-        MenuItem("rbutton", "A - Continue", CaptionContext(4)),
-        MenuItem("lbutton", "B - Free More Blocks", CaptionContext(4)),
+        MenuItem(CaptionContext(4), "title", outOfRoom),
+        MenuItem("line1", notEnough, CaptionContext(4)),
+        MenuItem("line2", 3, freeBlocks, 4, 0),
+        MenuItem("line3", 3, pressA, 4, 0),
+        MenuItem("line4", 3, orB, 4, 0),
+        MenuItem("line5", blank, CaptionContext(4)),
+        BlankItem("rbutton", aContinue, CaptionContext(4)),
+        MenuItem("lbutton", freeMore, CaptionContext(4)),
         MenuItem(lbl_804987E0),
     };
     lbl_8055F1C4 = 0;
