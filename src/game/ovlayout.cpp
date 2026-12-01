@@ -289,11 +289,11 @@ void fn_80145670(GartSet* s, ValueNode* n) {
     s->handle = fn_8023512C(s->resource);
 }
 
-// MATCHING-AID: inline helper with a parameter assigned before it is read: the value only shapes the register allocation.
-static inline void WriteElemLine(const char* dt, char* q, TextElem* e, char* just, void* f) {
-    const char*js;
-    dt = fn_8013126C(q, e->defText);
-    js = FormatFlagNames(just, 0x40, e->just, lbl_8032CED8);
+// One row of the tabular text layout: element i of the list (name unproven).
+static inline void WriteElemLine(ElemList<TextElem>* l, int i, char* q, char* just, void* f) {
+    TextElem* e = &l->data[i];
+    const char* dt = fn_8013126C(q, e->defText);
+    const char* js = FormatFlagNames(just, 0x40, e->just, lbl_8032CED8);
     fn_802E3AD0(f, "\t%5.1f %5.1f %d #%8.8X %4.2f %16.16s %s \"%s\"\r\n", e->pos.x, e->pos.y, e->elemJust, e->color,
                 e->scale, js, e->name, dt);
 }
@@ -304,12 +304,11 @@ void WriteTabularTextLayout(ElemList<TextElem>* l, void* f) {
     char q[0x130];
     TextElem* e;
     char just[0x40];
-    const char* dt;
     int i;
     fn_802E3AD0(f, "tabular text\r\n");
     fn_802E3AD0(f, "\tx y elem_just color scale just name default_text\r\n");
     for (i = 0; i < l->count; i++) {
-        WriteElemLine(dt, q, &l->data[i], just, f);
+        WriteElemLine(l, i, q, just, f);
     }
     fn_802E3AD0(f, LayoutFileEnd());
 }
