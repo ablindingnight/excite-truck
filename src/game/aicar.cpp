@@ -2344,13 +2344,15 @@ void fn_80198488(u8* d);
 // PROVISIONAL-AICAR-NEIGHBOR-BAND-OWNERS: real interpolation input snapshot.
 // Existing V2/V2C layouts retained; original helper/input/scope ownership unproven.
 // Inherited opt_lifetimes-off and dead blend-test debt retained, not validated here.
-static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b) {
-    RVec3 endpoint;  // 16-byte slot like retail's frame (96); the 3-vector type is unproven
-    endpoint.x = b.x;
-    endpoint.y = b.y;
+// Retail's frame (96) holds two endpoint copies besides tgt/r/c: a caller V2 above tgt with only x stored (sp40)
+// and an inline V2 below r with only y stored (sp12). Both are written here; how the original produced them is
+// unproven (helper boundary and names PROVISIONAL).
+static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b, f32 bx) {
+    V2 ey;
+    ey.y = b.y;
     V2 r;
-    r.y = LerpT(k, yv, endpoint.y);
-    r.x = LerpT(k, xv, endpoint.x);
+    r.y = LerpT(k, yv, ey.y);
+    r.x = LerpT(k, xv, bx);
     return r;
 }
 // PROVISIONAL-AICAR-NEIGHBOR-BAND-OWNERS: actual push-band update inputs.
@@ -2390,18 +2392,18 @@ void fn_8019743C(u8* d, u8* out) {
             F32(d, 0xC8) = priorLimit < hi ? priorLimit : hi;
         }
         NarrowPushBand(d, F32(d, 0xE8));
-        u8* side = 0;
+        u8* side;
         u32 blocked = 0;
+        side = 0;
         f32 k = 2.0f;
         if (F32(d, 0xC8) < F32(d, 0xC4)) {
+            int lcar;
             int which;
-            blocked = U8(d, 0x74);
-            if (!(!blocked || !U8(d, 0x9C))) {
-                u8 r;
-                int lcar = S32(d, 0x90);
-                r = fn_80193110(d, S32(d, 0xB8));
-                u32 l = fn_80193110(d, lcar);
-                which = ((l & 0xFF) << 1) | (r & 0xFF);
+            u8 leftHit = U8(d, 0x74);  // read once: retail tests the loaded byte in both arms
+            if (leftHit && U8(d, 0x9C)) {
+                int rcar = S32(d, 0xB8);
+                lcar = S32(d, 0x90);
+                which = ((fn_80193110(d, lcar) & 0xFF) << 1) | (fn_80193110(d, rcar) & 0xFF);
                 if (!(which == 0 || which == 3)) {
                     which = (which >> 1) & 1;
                     side = which ? d + 0xA0 : d + 0x78;
@@ -2423,8 +2425,8 @@ void fn_8019743C(u8* d, u8* out) {
                     blocked = fn_8019309C(d, S32(side, 0x18), v) == 0;
                 }
             } else {
-                which = blocked == 0;
-                side = blocked ? d + 0x78 : d + 0xA0;
+                which = leftHit == 0;
+                side = leftHit ? d + 0x78 : d + 0xA0;
                 blocked = fn_8019309C(d, S32(side, 0x18), 1) == 0;
             }
             if (which != 0) {
@@ -2484,12 +2486,14 @@ void fn_8019743C(u8* d, u8* out) {
             at = F32(d, 0xE4);
         }
         U8(d, 0x250) = 1;
+        V2 ex;
         V2C tgt;
         tgt.x = F32(d, 0x48) + F32(d, 0x58) * at;
         tgt.y = F32(d, 0x4C) + F32(d, 0x5C) * at;
+        ex.x = tgt.x;
         f32 xv = ((V2*)out)->x;
         f32 yv = ((V2*)out)->y;
-        V2 c = BlendAvoidanceSnapshot(F32(d, 0xE0), xv, yv, tgt);
+        V2 c = BlendAvoidanceSnapshot(F32(d, 0xE0), xv, yv, tgt, ex.x);
         ((V2*)out)->x = c.x;
         ((V2*)out)->y = c.y;
     }
