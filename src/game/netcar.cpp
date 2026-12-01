@@ -18,6 +18,7 @@ struct TQuat {
 };
 
 #include "game/netcar.h"
+#include "game/mathutil.h"
 
 #pragma pack(push, 1)
 struct PVec {
@@ -115,7 +116,6 @@ f32 fn_801A6390(s32 a, s32 b) { return 0.016683351f * (f32)(a - b); }
 
 f32 fn_801A63C4(s32 a, s32 b) { return 0.0192f * fn_801A6390(a, b) / 0.016683351f; }
 
-static inline f32 LerpF(f32 t, f32 a, f32 b) { return a + t * (b - a); } /* Helper name unproven */
 void InterpolatePosition(RVec3* out, const RVec3* a, const RVec3* b, const RVec3* t) {
     f32 startX;
     f32 endX;
@@ -135,9 +135,9 @@ void InterpolatePosition(RVec3* out, const RVec3* a, const RVec3* b, const RVec3
     startX = a->x;
     yWeight = t->y;
     xWeight = t->x;
-    out->z = LerpF(zWeight, startZ, endZ);
-    out->y = LerpF(yWeight, startY, endY);
-    out->x = LerpF(xWeight, startX, endX);
+    out->z = LerpT(zWeight, startZ, endZ);
+    out->y = LerpT(yWeight, startY, endY);
+    out->x = LerpT(xWeight, startX, endX);
 }
 }
 
