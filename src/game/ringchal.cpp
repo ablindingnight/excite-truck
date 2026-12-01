@@ -315,6 +315,14 @@ struct ObjSet {
     IArray<ObjInfo>* infos;      // offset 0x0
     IArray<ObjTeleport>* teles;  // offset 0x4
     void Reset(void);
+    void DisableObjects(void) {
+        for (int j = 0; j < infos->count; j++) {
+            void* h = infos->data[j].obj;
+            if (h) {
+                fn_802BAF98(h, 0);
+            }
+        }
+    }
     u8 loaded;                   // offset 0x8
     u8 active;                   // offset 0x9
     u8 padA[2];
@@ -1451,19 +1459,10 @@ inline void Arena::Deactivate(int i) {
     SET_NAME(this, name, 0x1E);
     FindAndDisableRingSet(name);
     if (i < nFiles) {
-        int j;
-        ObjSet* s = &sets->data[i];
-        int off;  // MATCHING-AID: byte offset walker, needed for the loop registers
+        ObjSet* s = sets->At(i);
         s->active = 0;
-        j = 0;
-        off = 0;
         s->time = lbl_8055E3C8;
-        for (; j < s->infos->count; off += sizeof(s->infos->data[0]), j++) {
-            void* h = ((ObjInfo*)((u8*)s->infos->data + off))->obj;
-            if (h) {
-                fn_802BAF98(h, 0);
-            }
-        }
+        s->DisableObjects();
     }
     if (f24 != -1) {
         fn_8001B450(f24);
