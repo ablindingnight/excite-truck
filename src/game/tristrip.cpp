@@ -173,8 +173,8 @@ static inline f64 SumD(f32 a, f32 b) { return a + b; }
 /* Helper name unproven: difference of two products. */
 static inline f32 MulSub(f32 a, f32 b, f32 c, f32 d) { return a * b - c * d; }
 
-/* Helper name unproven: Hermite tangent term m0*h2 + m1*h4. */
-static inline f32 HermiteTan(f32 m0, f32 t3, f32 t2, f32 t, f32 m1) { return m0 * (t3 - 2.0f * t2 + t) + m1 * (t3 - t2); }
+/* Helper name unproven: Hermite tangent term m0*h2 + m1*h4 (m0 read through a reference). */
+static inline f32 HermiteTanR(const f32& m0, f32 t3, f32 t2, f32 t, f32 m1) { return m0 * (t3 - 2.0f * t2 + t) + m1 * (t3 - t2); }
 
 void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha) {
     if (lbl_80487C88.count >= lbl_80487C88.max) {
@@ -211,9 +211,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
         v->color = c0;
         lbl_8055EAA8++;
         v = &lbl_80487578[lbl_8055EAA8];
-        v->pos.x = lbl_80487C88.p1.x;
-        v->pos.y = lbl_80487C88.p1.y;
-        v->pos.z = lbl_80487C88.p1.z;
+        v->pos.Set(lbl_80487C88.p1.x, lbl_80487C88.p1.y, lbl_80487C88.p1.z);
         v->color = c0;
         lbl_8055EAA8++;
         v->u = 1.0f;
@@ -224,7 +222,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             f32 t3 = Mul(t2, t);
             u32 c = (AlphaByte(Lerp(lbl_80487C88.alpha, alpha, t)) << 24) | 0xFFFFFF;
             ValVec3 tp;
-            tp.x = HermiteTan(lbl_80487C88.tan.x, t3, t2, t, tan->x);
+            tp.x = HermiteTanR(lbl_80487C88.tan.x, t3, t2, t, tan->x);
             tp.y = Mul(lbl_80487C88.tan.y, t3 - 2.0f * t2 + t) + tan->y * (t3 - t2);
             tp.z = lbl_80487C88.tan.z * (t3 - 2.0f * t2 + t) + tan->z * (t3 - t2);
             v = &lbl_80487578[lbl_8055EAA8++];
