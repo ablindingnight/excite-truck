@@ -359,8 +359,8 @@ int fn_8023F4B8(void) {
     const char* yes = "YES";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
-        DlgItem(lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
+        DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
         DlgItem(CaptionContext(4), "title", save),
         DlgItem("line1", 3, askSave, 4, 0),
         DlgItem("line2", 3, toCard, 4, 0),
