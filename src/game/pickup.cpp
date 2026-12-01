@@ -675,20 +675,21 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     BoundPt* seg;
     int ty;
     s32* rt;
+    Bound* b;
     int rainbow;
     int count;
     int id;
-    int type;
     f32 len;
     int steps;
     f32 spacing;
     int limit;
     int k;
+    int type;
     if (!Match(n->GetName())) {
         fn_802E30C8("CoinStripPickupMaker: table name \"%s\" is not a match", n->GetName());
         return 0;
     }
-    Bound* b = ParseBoundPoints(n);
+    b = ParseBoundPoints(n);
     if (b->n < 2) {
         fn_802E30C8("CoinStripPickupMaker: bound for table \"%s\" has less than two points", n->GetName());
         fn_80128658(b);
