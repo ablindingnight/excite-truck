@@ -170,6 +170,9 @@ static inline f32 RibbonCoordinateValue(const f32& value) { return value; }
 /* Helper name unproven. */
 static inline f64 SumD(f32 a, f32 b) { return a + b; }
 
+/* Helper name unproven: difference of two products. */
+static inline f32 MulSub(f32 a, f32 b, f32 c, f32 d) { return a * b - c * d; }
+
 void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha) {
     if (lbl_80487C88.count >= lbl_80487C88.max) {
         fn_802E317C("tristrip: exceeded skid vert limit");
@@ -236,7 +239,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             lbl_80487578[nv].color = c;
             nv++;
             AddTri(nv);
-            h1 = 1.0f + (2.0f * t3 - 3.0f * t2);
+            h1 = 1.0f + MulSub(2.0f, t3, 3.0f, t2);
             h3 = -2.0f * t3 + 3.0f * t2;
             lbl_80487578[nv].pos.x = tp.x + lbl_80487C88.p1.x * h1 + b.x * h3;
             lbl_80487578[nv].pos.y = tp.y + h1 * lbl_80487C88.p1.y + b.y * h3;
