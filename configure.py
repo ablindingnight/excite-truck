@@ -1188,7 +1188,7 @@ config.libs.append(
             Object(Matching, "game/setmenu.cpp"),
             Object(Matching, "game/opsound.cpp"),
             Object(Matching, "game/controls.cpp"),
-            Object(NonMatching, "game/mcdialog.cpp"),
+            Object(Matching, "game/mcdialog.cpp"),
             Object(Matching, "game/nameent.cpp"),
             # mroll.cpp (was uicar.cpp; original name from its own "mroll.cpp: get_player_info" message) was built without loop optimisation: its unrolled stat/focus loops re-read memory each pass
             Object(Matching, "game/mroll.cpp", extra_cflags=["-opt noloop"]),
