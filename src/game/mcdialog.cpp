@@ -91,6 +91,20 @@ void InitializeSaveMenu(CardTask* task) {
     fn_8022D2BC(strings.list, 1);
 }
 
+// Dialog item records: MenuItem's layout and forms; the circle items (char* name) store the name first.
+// Class name and form unproven.
+struct DlgItem {
+    DlgItem(const CaptionContext& context, const char* n, const char* t) { type = 3; name = n; data = t; arg0 = *reinterpret_cast<const int*>(&context); arg1 = 0; }
+    DlgItem(const char* n, CaptionContext context, const char* t) { name = n; type = 3; data = t; arg0 = context.value; arg1 = 0; }
+    DlgItem(const char* n, const char* t, CaptionContext context = CaptionContext()) { type = 3; name = n; data = t; arg0 = (int)context.value; arg1 = 0; }
+    DlgItem(const char* n, int t, const void* d, MenuArg a0, int a1) { type = t; name = n; data = d; arg0 = a0; arg1 = a1; }
+    DlgItem(char* n, int t, const void* d, MenuArg a0, int a1) { name = n; type = t; data = d; arg0 = a0; arg1 = a1; }
+    DlgItem(const UnkStatic123& end) { name = (const char*)end.unk0; type = end.unk4; data = (const void*)end.unk8; arg0 = end.unkC; arg1 = end.unk10; }
+    const char* name; int type; const void* data; MenuArg arg0; int arg1;
+};
+static inline DlgItem DI(const void* n, int t, const char* d, MenuArg a, int c) {  // name unproven
+    return DlgItem((const char*)n, t, d, a, c);
+}
 static inline MenuItem MI(const void* n, int t, const char* d, MenuArg a, int c) {  // name unproven
     return MenuItem((const char*)n, t, d, a, c);
 }
@@ -283,22 +297,22 @@ int fn_8023EEF8(void) {
 int fn_8023F0E8(void) {
     const void* line1Name = "line1";  // name unproven
     const void* line2Name = "line2";  // name unproven
-    MenuItem items[] = {
-        MenuItem(lbl_8055B860, 6, NULL, -2, 13),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
-        MenuItem(CaptionContext(4), "title", "Format"),
-        MenuItem((const char*)line1Name, 3, "Format your memory card  ?", 4, 0),
-        MenuItem(CaptionContext(4), (const char*)line2Name, ""),
-        MI("line3", 3, "This will erase any saved games", 4, 0),
-        MenuItem("line4", "", CaptionContext(4)),
-        MenuItem("line5", "", CaptionContext(4)),
-        MI("rbutton", 3, "FORMAT", 4, 0),
-        MenuItem("lbutton", "DON'T SAVE", CaptionContext(4)),
-        MenuItem(lbl_804987E0),
+    DlgItem items[] = {
+        DlgItem(lbl_8055B860, 6, NULL, -2, 13),
+        DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem(CaptionContext(4), "title", "Format"),
+        DlgItem((const char*)line1Name, 3, "Format your memory card  ?", 4, 0),
+        DlgItem(CaptionContext(4), (const char*)line2Name, ""),
+        DI("line3", 3, "This will erase any saved games", 4, 0),
+        DlgItem("line4", "", CaptionContext(4)),
+        DlgItem("line5", "", CaptionContext(4)),
+        DI("rbutton", 3, "FORMAT", 4, 0),
+        DlgItem("lbutton", "DON'T SAVE", CaptionContext(4)),
+        DlgItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
-    desc.items = items;
+    desc.items = (MenuItem*)items;
     return fn_802146BC(&desc, -999, -999, 1) == -2;
 }
 
@@ -323,42 +337,42 @@ int fn_8023F2C4(void) {
 }
 
 int fn_8023F4B8(void) {
-    MenuItem items[] = {
-        MenuItem(lbl_8055B860, 6, NULL, -2, 13),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
-        MenuItem(CaptionContext(4), "title", "Save Here?"),
-        MI("line1", 3, "Do you wish to save your game", 4, 0),
-        MenuItem("line2", 3, "to the memory card in", 4, 0),
-        MenuItem(CaptionContext(4), "line3", "MEMORY CARD slot 1?"),
-        MenuItem("line4", "", CaptionContext(4)),
-        MenuItem("line5", "", CaptionContext(4)),
-        MI("rbutton", 3, "YES", 4, 0),
-        MenuItem("lbutton", "DON'T SAVE", CaptionContext(4)),
-        MenuItem(lbl_804987E0),
+    DlgItem items[] = {
+        DlgItem(lbl_8055B860, 6, NULL, -2, 13),
+        DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem(CaptionContext(4), "title", "Save Here?"),
+        DI("line1", 3, "Do you wish to save your game", 4, 0),
+        DlgItem("line2", 3, "to the memory card in", 4, 0),
+        DlgItem(CaptionContext(4), "line3", "MEMORY CARD slot 1?"),
+        DlgItem("line4", "", CaptionContext(4)),
+        DlgItem("line5", "", CaptionContext(4)),
+        DI("rbutton", 3, "YES", 4, 0),
+        DlgItem("lbutton", "DON'T SAVE", CaptionContext(4)),
+        DlgItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
-    desc.items = items;
+    desc.items = (MenuItem*)items;
     return fn_802146BC(&desc, -999, -999, 1) == -2;
 }
 
 int fn_8023F694(void) {
-    MenuItem items[] = {
-        MenuItem(lbl_8055B860, 6, NULL, -2, 13),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
-        MenuItem(CaptionContext(4), "title", "Overwrite Old Game?"),
-        MI("line1", 3, "There is a saved game on this memory", 4, 0),
-        MenuItem("line2", 3, "card. Saving now will overwrite", 4, 0),
-        MenuItem(CaptionContext(4), "line3", "your previous saved game."),
-        MenuItem("line4", "", CaptionContext(4)),
-        MenuItem("line5", "", CaptionContext(4)),
-        MI("rbutton", 3, "SAVE", 4, 0),
-        MenuItem("lbutton", "DON'T SAVE", CaptionContext(4)),
-        MenuItem(lbl_804987E0),
+    DlgItem items[] = {
+        DlgItem(lbl_8055B860, 6, NULL, -2, 13),
+        DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem(CaptionContext(4), "title", "Overwrite Old Game?"),
+        DI("line1", 3, "There is a saved game on this memory", 4, 0),
+        DlgItem("line2", 3, "card. Saving now will overwrite", 4, 0),
+        DlgItem(CaptionContext(4), "line3", "your previous saved game."),
+        DlgItem("line4", "", CaptionContext(4)),
+        DlgItem("line5", "", CaptionContext(4)),
+        DI("rbutton", 3, "SAVE", 4, 0),
+        DlgItem("lbutton", "DON'T SAVE", CaptionContext(4)),
+        DlgItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
-    desc.items = items;
+    desc.items = (MenuItem*)items;
     return fn_802146BC(&desc, -999, -999, 1) == -2;
 }
 
