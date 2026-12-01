@@ -1084,23 +1084,15 @@ void HandleCrashCameraEffect(u8* p) {
 }
 
 void fn_802682B0(u8* p) {
-    int row;
-    int* rowp = &row;
     if (U8(p, 0x138)) {
-        // MATCHING-AID: an index the compiler cannot fold (decomp-permuter) gives the target's stfsu; row loops,
-        // a row pointer and straight pointer stores were tried 2026-10-28 (all 5 rows off).
-        lbl_80499050.m[row = 0][*rowp] = lbl_80563C2C.value;
-        lbl_80499050.m[0][1] = lbl_80563C20.value;
-        lbl_80499050.m[0][2] = lbl_80563C20.value;
-        lbl_80499050.m[0][3] = lbl_80563C20.value;
-        lbl_80499050.m[1][0] = lbl_80563C2C.value;
-        lbl_80499050.m[1][1] = lbl_80563C20.value;
-        lbl_80499050.m[1][2] = lbl_80563C20.value;
-        lbl_80499050.m[1][3] = lbl_80563C20.value;
-        lbl_80499050.m[2][0] = lbl_80563C2C.value;
-        lbl_80499050.m[2][1] = lbl_80563C20.value;
-        lbl_80499050.m[2][2] = lbl_80563C20.value;
-        lbl_80499050.m[2][3] = lbl_80563C20.value;
+        // An int counter against the unsigned array size: IRO leaves the loop, the backend unrolls it and keeps the
+        // stores in source order (FACTS BACKEND-UNROLL-KEEPS-WHOLE-OBJECT-ALIAS), as retail.
+        for (int i = 0; i < sizeof(lbl_80499050.m) / sizeof(lbl_80499050.m[0]); i++) {
+            lbl_80499050.m[i][0] = lbl_80563C2C.value;
+            lbl_80499050.m[i][1] = lbl_80563C20.value;
+            lbl_80499050.m[i][2] = lbl_80563C20.value;
+            lbl_80499050.m[i][3] = lbl_80563C20.value;
+        }
     }
     fn_801BFD34(p + 0x7C, &lbl_80499050.m[2][1], p + 0xC0);
     Mat3Mul((Mat3*)(p + 0x58), (Mat3*)&lbl_80499050, (Mat3*)(p + 0xC0));
