@@ -345,10 +345,10 @@ int fn_8023F0E8(void) {
 int fn_8023F2C4(void) {
     const char* notFound = "Memory Card Not Found";  // name unproven
     const char* insertCard = "Please insert a memory card";  // name unproven
-    const char* blank = "";  // name unproven
-    const char* intoSlot = "into MEMORY CARD slot 1";  // name unproven
-    const char* blank2 = "";  // name unproven
     const char* atLeast = "with at least 280KB of free space";  // name unproven
+    const char* intoSlot = "into MEMORY CARD slot 1";  // name unproven
+    const char* blank = "";  // name unproven
+    const char* blank2 = "";  // name unproven
     const char* retry = "RETRY";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
