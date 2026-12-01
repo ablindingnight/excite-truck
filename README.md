@@ -40,6 +40,19 @@ Names: about 1,460 fully matched game functions that only had address names (`fn
 (proposed by a local model from each function's code, comments and callers, reviewed, confidence 4-5 of 5). Names are
 labels only: code and the built game are byte-identical. The old-to-new map is kept with the project notes.
 
+### What's in here
+
+- **The game's own code** (`src/game/`): about 10,000 functions of Excite Truck itself in C and C++, organised by
+  the original source units, with real structures and names where they are known: physics, AI drivers, terrain,
+  menus, tracks and challenges.
+- **A complete Nintendo Revolution SDK build** (`src/revolution/`): every SDK function matched and built from
+  source, including libraries other Wii decompilations cover only partly, such as the 2006 Home Button Menu.
+- **An MP3 decoder** (`src/sdk_mp3/`): Excite Truck can play your own MP3s from an SD card. Its MPEG-1 Layer III
+  decoder (with a fast DCT) is fully matched, and it also compiles and runs on PC as standalone C.
+- **RAD Bink video playback**: all five Bink units matched and built from source.
+- **Documentation** (`docs/`): how this compiler (MWCC GC 3.0a5) behaves (`compiler.md`), porting notes
+  (`porting.md`), and every remaining matching trick with its status (`matching_aids.md`).
+
 ### Goals
 
 - A 100% matching decompilation: every function compiles back to the original bytes.
