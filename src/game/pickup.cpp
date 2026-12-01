@@ -3,6 +3,7 @@
 // point bound, its colour pattern by ring), single coins/stars at bound points and "poop" lists of loose
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
+#include "game/camframe34.h"
 #include "game/common.h"
 #include "game/sqrtf.h"
 #include "game/shapes.h"
@@ -52,13 +53,8 @@ void fn_802C9900(f32 a);
 void fn_802C9904(void);
 }
 
-struct SpinXform {
-    SpinXform(void) {}
-    f32 rot[9];  // offset 0x0
-    f32 pos[3];  // offset 0x24
-};
 
-extern "C" void fn_802C744C(s32 model, const SpinXform* m);
+extern "C" void fn_802C744C(s32 model, const CamFrame34* m);
 
 template <class T, int N>
 struct FixedArr : ArrayRef<T> {
@@ -256,7 +252,7 @@ ModuleTag lbl_8055E348;
 UnkStaticFFFF lbl_8055E350;
 PickupObjMan* lbl_8055E354;
 
-SpinXform lbl_8042FF60[16];
+CamFrame34 lbl_8042FF60[16];
 PickupTrack lbl_80430260[8];
 
 extern s32 lbl_8055E3C4;  // frame
@@ -324,28 +320,192 @@ struct RainbowTable {
     s32 t[5];
 };
 
-const RainbowTable lbl_802F9500 = {{1, 2, 3, 2, 1}};
+
+static inline V2 Lerp2(const V2& a, const V2& b, f32 t) {
+    V2 r;
+    r.y = a.y + t * (b.y - a.y);
+    r.x = a.x + t * (b.x - a.x);
+    return r;
+}
+
+/* Helper name unproven: lerp of two points given as components. */
+static inline V2 LerpC(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
+    V2 r;
+    r.y = ay + t * (by - ay);
+    r.x = ax + t * (bx - ax);
+    return r;
+}
+
+/* Helper name unproven: lerp of two points given as components, y then x into locals. */
+static inline V2 LerpCL(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
+    V2 r;
+    f32 x;
+    f32 y;
+    y = ay + t * (by - ay);
+    x = ax + t * (bx - ax);
+    r.x = x;
+    r.y = y;
+    return r;
+}
+
+/* Helper name unproven: distance between two points given as components. */
+static inline f32 DistC(f32 ax, f32 ay, f32 bx, f32 by) {
+    V2 d;
+    d.y = by - ay;
+    d.x = bx - ax;
+    return sqrt(d.x * d.x + d.y * d.y);
+}
+
+static inline f32 Dist(const BoundPt* a, const BoundPt* b) {
+    V2 d;
+    d.y = b->y - a->y;
+    d.x = b->x - a->x;
+    return sqrt(d.x * d.x + d.y * d.y);
+}
+
+inline int CoinStripPickupMaker::Match(const char* name) {
+    const char* p = "coin_strip";
+    return strncasecmp(name, p, strlen(p)) == 0;
+}
+
+inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* params) {
+    const char* pre;
+    StripName* s;
+    BoundPt* seg;
+    int ty;
+    s32* rt;
+    Bound* b;
+    bool rainbow;
+    int count;
+    int id;
+    f32 len;
+    int steps;
+    f32 spacing;
+    int limit;
+    int k;
+    int type;
+    if (!Match(n->GetName())) {
+        fn_802E30C8("CoinStripPickupMaker: table name \"%s\" is not a match", n->GetName());
+        return 0;
+    }
+    b = ParseBoundPoints(n);
+    if (b->n < 2) {
+        fn_802E30C8("CoinStripPickupMaker: bound for table \"%s\" has less than two points", n->GetName());
+        fn_80128658(b);
+        return 0;
+    }
+    rainbow = strcasecmp(n->GetName(), "coin_strip_rainbow") == 0;
+    count = 1;
+    id = -1;
+    type = 6;
+    if (rainbow) {
+        count = 5;
+    } else {
+        StripTable names = lbl_802F94B8;
+        for (s = names.e; s->type != 6; s++) {
+            pre = s->prefix;
+            if (strncasecmp(n->GetName(), pre, strlen(pre)) == 0) {
+                break;
+            }
+        }
+        if (!s) {
+            fn_802E30C8("CoinStrip: table name \"%s\" doesn't make much sense to me!", n->GetName());
+            type = 1;
+        } else {
+            sscanf(n->GetName(), s->fmt, &count, &id);
+            type = s->type;
+        }
+    }
+    len = 0.0f;
+    limit = b->n;
+    for (k = 1; k < limit; k++) {
+        len += Dist(&b->pts[k - 1], &b->pts[k]);
+    }
+    {
+        int s = (int)(len / params[1]);
+        steps = s > 1 ? s : 1;
+    }
+    spacing = len / (f32)steps;
+    m->BeginGroup(b, id);
+    {
+        RainbowTable rainbowTypes = {{1, 2, 3, 2, 1}};
+        f32 along = 0.0f;
+        int last;
+        seg = b->pts;
+        int si = 1;
+        int i;
+        int c;
+        for (i = 0; i <= steps; i++) {
+            last = b->n - 1;
+            f32 t;
+            V2 dir;
+            f32 inv;
+            f32 d;
+            while (si < last && (d = Dist(&seg[0], &seg[1])) < along) {
+                along -= d;
+                seg++;
+                si++;
+            }
+            t = along / Dist(&seg[0], &seg[1]);
+            if (1.0f < t) {
+                t = 1.0f;
+            }
+            dir.x = seg[1].x - seg[0].x;
+            dir.y = seg[1].y - seg[0].y;
+            // The unit normal of the segment. Retail has dir, perp and base on the stack and no third vector; perp is
+            // copy-initialised from dir (an 8-byte lfd/stfd move).
+            V2 perp = dir;
+            V2 base;
+            f32 x = perp.x;
+            perp.x = perp.y;
+            perp.y = -x;
+            inv = 1.0f / (f32)sqrt(Len2(perp.x, perp.y));
+            perp.x *= inv;
+            perp.y *= inv;
+            base.x = seg[0].x + dir.x * t;
+            base.y = seg[0].y + dir.y * t;
+            rt = rainbowTypes.t;
+            for (c = 0; c < count; c++) {
+                f32 off = params[2] * (0.5f + ((f32)c - 0.5f * (f32)count));
+                V2 p;
+                p.x = base.x + perp.x * off;
+                p.y = base.y + perp.y * off;
+                if (rainbow) {
+                    ty = *rt;
+                } else {
+                    ty = type;
+                }
+                m->Add(ty, p, 0.0f);
+                rt++;
+            }
+            along += spacing;
+        }
+    }
+    m->grouping = 0;
+    fn_80128658(b);
+    return 1;
+}
 
 extern "C" {
 
 void fn_801678D8(void) {
     f32 c;
-    SpinXform* m = lbl_8042FF60;
+    CamFrame34* m = lbl_8042FF60;
     int i;
     f32 sub = lbl_8055E460;
     f32 t = 0.016683351f * ((f32)lbl_8055E3C4 + sub);
     for (i = 0; i < 16; i++) {
         c = cos(6.2831855f * (t + (f32)i / 16.0f));
         f32 s = sin(6.2831855f * (t + (f32)i / 16.0f));
-        m->rot[0] = c;
-        m->rot[1] = 0.0f;
-        m->rot[2] = -s;
-        m->rot[3] = 0.0f;
-        m->rot[4] = 1.0f;
-        m->rot[5] = 0.0f;
-        m->rot[6] = s;
-        m->rot[7] = 0.0f;
-        m->rot[8] = c;
+        m->rot.x.x = c;
+        m->rot.x.y = 0.0f;
+        m->rot.x.z = -s;
+        m->rot.y.x = 0.0f;
+        m->rot.y.y = 1.0f;
+        m->rot.y.z = 0.0f;
+        m->rot.z.x = s;
+        m->rot.z.y = 0.0f;
+        m->rot.z.z = c;
         m++;
     }
 }
@@ -452,12 +612,12 @@ static inline void DrawPickup(int k) {
         int o1 = fn_802C9994(col);
         u32 o2 = fn_802C9950(((col >> 24) >> 1) << 24 | (((col >> 16) & 0xFF) >> 1) << 16 |
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
-        SpinXform* x;
+        CamFrame34* x;
         fn_802C9900((f32)(col >> 24) / 255.0f);
         x = &lbl_8042FF60[((s32)p->type / 12) & 15];
-        x->pos[0] = p->pos[0];
-        x->pos[1] = p->pos[1];
-        x->pos[2] = p->pos[2];
+        x->pos.x = p->pos[0];
+        x->pos.y = p->pos[1];
+        x->pos.z = p->pos[2];
         fn_802C744C(p->type->handle, x);
         fn_802C9994(o1);
         fn_802C9950(o2);
@@ -633,171 +793,6 @@ void fn_801688FC(int id) {
 }
 
 }  // extern "C"
-
-static inline V2 Lerp2(const V2& a, const V2& b, f32 t) {
-    V2 r;
-    r.y = a.y + t * (b.y - a.y);
-    r.x = a.x + t * (b.x - a.x);
-    return r;
-}
-
-/* Helper name unproven: lerp of two points given as components. */
-static inline V2 LerpC(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
-    V2 r;
-    r.y = ay + t * (by - ay);
-    r.x = ax + t * (bx - ax);
-    return r;
-}
-
-/* Helper name unproven: lerp of two points given as components, y then x into locals. */
-static inline V2 LerpCL(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
-    V2 r;
-    f32 x;
-    f32 y;
-    y = ay + t * (by - ay);
-    x = ax + t * (bx - ax);
-    r.x = x;
-    r.y = y;
-    return r;
-}
-
-/* Helper name unproven: distance between two points given as components. */
-static inline f32 DistC(f32 ax, f32 ay, f32 bx, f32 by) {
-    V2 d;
-    d.y = by - ay;
-    d.x = bx - ax;
-    return sqrt(d.x * d.x + d.y * d.y);
-}
-
-static inline f32 Dist(const BoundPt* a, const BoundPt* b) {
-    V2 d;
-    d.y = b->y - a->y;
-    d.x = b->x - a->x;
-    return sqrt(d.x * d.x + d.y * d.y);
-}
-
-inline int CoinStripPickupMaker::Match(const char* name) {
-    const char* p = "coin_strip";
-    return strncasecmp(name, p, strlen(p)) == 0;
-}
-
-inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* params) {
-    const char* pre;
-    StripName* s;
-    BoundPt* seg;
-    int ty;
-    s32* rt;
-    Bound* b;
-    bool rainbow;
-    int count;
-    int id;
-    f32 len;
-    int steps;
-    f32 spacing;
-    int limit;
-    int k;
-    int type;
-    if (!Match(n->GetName())) {
-        fn_802E30C8("CoinStripPickupMaker: table name \"%s\" is not a match", n->GetName());
-        return 0;
-    }
-    b = ParseBoundPoints(n);
-    if (b->n < 2) {
-        fn_802E30C8("CoinStripPickupMaker: bound for table \"%s\" has less than two points", n->GetName());
-        fn_80128658(b);
-        return 0;
-    }
-    rainbow = strcasecmp(n->GetName(), "coin_strip_rainbow") == 0;
-    count = 1;
-    id = -1;
-    type = 6;
-    if (rainbow) {
-        count = 5;
-    } else {
-        StripTable names = lbl_802F94B8;
-        for (s = names.e; s->type != 6; s++) {
-            pre = s->prefix;
-            if (strncasecmp(n->GetName(), pre, strlen(pre)) == 0) {
-                break;
-            }
-        }
-        if (!s) {
-            fn_802E30C8("CoinStrip: table name \"%s\" doesn't make much sense to me!", n->GetName());
-            type = 1;
-        } else {
-            sscanf(n->GetName(), s->fmt, &count, &id);
-            type = s->type;
-        }
-    }
-    len = 0.0f;
-    limit = b->n;
-    for (k = 1; k < limit; k++) {
-        len += Dist(&b->pts[k - 1], &b->pts[k]);
-    }
-    {
-        int s = (int)(len / params[1]);
-        steps = s > 1 ? s : 1;
-    }
-    spacing = len / (f32)steps;
-    m->BeginGroup(b, id);
-    {
-        RainbowTable rainbowTypes = {{1, 2, 3, 2, 1}};
-        f32 along = 0.0f;
-        int last;
-        seg = b->pts;
-        int si = 1;
-        int i;
-        int c;
-        for (i = 0; i <= steps; i++) {
-            last = b->n - 1;
-            f32 t;
-            V2 dir;
-            f32 inv;
-            f32 d;
-            while (si < last && (d = Dist(&seg[0], &seg[1])) < along) {
-                along -= d;
-                seg++;
-                si++;
-            }
-            t = along / Dist(&seg[0], &seg[1]);
-            if (1.0f < t) {
-                t = 1.0f;
-            }
-            dir.x = seg[1].x - seg[0].x;
-            dir.y = seg[1].y - seg[0].y;
-            // The unit normal of the segment. Retail has dir, perp and base on the stack and no third vector; perp is
-            // copy-initialised from dir (an 8-byte lfd/stfd move).
-            V2 perp = dir;
-            V2 base;
-            f32 x = perp.x;
-            perp.x = perp.y;
-            perp.y = -x;
-            inv = 1.0f / (f32)sqrt(Len2(perp.x, perp.y));
-            perp.x *= inv;
-            perp.y *= inv;
-            base.x = seg[0].x + dir.x * t;
-            base.y = seg[0].y + dir.y * t;
-            rt = rainbowTypes.t;
-            for (c = 0; c < count; c++) {
-                f32 off = params[2] * (0.5f + ((f32)c - 0.5f * (f32)count));
-                V2 p;
-                p.x = base.x + perp.x * off;
-                p.y = base.y + perp.y * off;
-                if (rainbow) {
-                    ty = *rt;
-                } else {
-                    ty = type;
-                }
-                m->Add(ty, p, 0.0f);
-                rt++;
-            }
-            along += spacing;
-        }
-    }
-    m->grouping = 0;
-    fn_80128658(b);
-    return 1;
-}
 
 inline int CoinBoxPickupMaker::Match(const char* name) {
     const char* p = "coin_box";
