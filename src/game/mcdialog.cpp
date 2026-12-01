@@ -317,17 +317,18 @@ int fn_8023F0E8(void) {
 }
 
 int fn_8023F2C4(void) {
+    const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
         DlgItem(lbl_8055B860, 6, NULL, -2, 13),
         DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
-        DlgItem("title", CaptionContext(4), "Memory Card Not Found"),
+        DlgItem("title", "Memory Card Not Found", CaptionContext(4)),
         DlgItem("line1", "Please insert a memory card", CaptionContext(4)),
-        DI("line2", 3, "with at least 280KB of free space", 4, 0),
+        DlgItem("line2", "with at least 280KB of free space", CaptionContext(4)),
         DI("line3", 3, "into MEMORY CARD slot 1", 4, 0),
         DlgItem("line4", "", CaptionContext(4)),
         DI("line5", 3, "", 4, 0),
-        DlgItem("rbutton", "RETRY", CaptionContext(4)),
-        DlgItem("lbutton", "DON'T SAVE", CaptionContext(4)),
+        DlgItem(CaptionContext(4), "rbutton", "RETRY"),
+        DlgItem("lbutton", dontSave, CaptionContext(4)),
         DlgItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, fn_8023F91C, 0, 0};
