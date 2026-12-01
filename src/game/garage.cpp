@@ -426,8 +426,8 @@ int fn_8024DAE0(s32* vehicle, u32* color, int slot, GarageList* screen, int bar)
     int cur = IdentGetCurrentSlot();
     if (lbl_80498C48.unk0 != cur) {
         lbl_80498C48.unk0 = cur;
-        for (int i = 0; i < 4; i++) {
-            lbl_80498C48.pairs[i].Clear();
+        for (int i = 0; i < ARRAY_SIZE(lbl_80498C48.pairs);) {
+            lbl_80498C48.pairs[i++].Clear();
         }
     }
     lbl_80498C48.alt = screen->Count() == 1;
