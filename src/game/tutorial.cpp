@@ -1220,20 +1220,29 @@ inline void Challenge::Collect(int& i) {
 }
 
 
-#pragma push
-#pragma opt_common_subs off  /* Pragma unproven: helps but not exact (PRAGSCAN_2026-11-15) */
-// PROVISIONAL complete all-edge query; owns the consumed difference and actual path cursor.
-static inline int InitLongestPathEdge(TPath* p) {
-    TVec2* points = p->pts;
+// Name unproven: wrapped boundary index (index modulo the point count).
+static inline int InitWrappedBoundaryIndex(const TPath* boundary, int index) {
+    return index % boundary->n;
+}
+
+// Name unproven: squared length of the boundary edge ending at point index (wrapped).
+// The Delta2 is a memory object here, so the count is re-read every iteration like retail.
+static inline f32 InitBoundaryEdgeSquaredLength(const TVec2* pts, const TPath* boundary, int index) {
+    const TVec2* c = &pts[index % boundary->n];
+    const TVec2* b = &pts[(index - 1) % boundary->n];
+    Delta2 d;
+    d.z = b->y - c->y;
+    d.x = b->x - c->x;
+    return d.x * d.x + d.z * d.z;
+}
+
+// Name unproven: index of the longest boundary edge. The point base comes in from the caller's own local, so it
+// stays a named value (coloured after the per-iteration count load: retail count r8, base r9).
+static inline int InitLongestPathEdge(const TVec2* points, TPath* p) {
     int best = -1;
     f32 max = -999.0f;
     for (int i = 1; i <= p->n; i++) {
-        TVec2* c = &points[i % p->n];
-        TVec2* b = &points[(i - 1) % p->n];
-        Delta2 d;
-        d.z = b->y - c->y;
-        d.x = b->x - c->x;
-        f32 length = d.x * d.x + d.z * d.z;
+        f32 length = InitBoundaryEdgeSquaredLength(points, p, i);
         if (length > max) {
             max = length;
             best = i;
@@ -1287,7 +1296,8 @@ inline void Challenge::Init(void) {
             TPath* p;
             int i;
             t->path = p = ParseBoundPoints(n->FindChild("end"));
-            int best = InitLongestPathEdge(p);
+            const TVec2* points = p->pts;
+            int best = InitLongestPathEdge(points, p);
             {
                 // PROVISIONAL working-set declaration order, predicted from actual stack-list allocation.
                 ValVec3 n3;
@@ -1297,7 +1307,7 @@ inline void Challenge::Init(void) {
                 Delta2 d1;
                 TVec2 b;
                 TVec2 a;
-                TVec2* pa = &p->pts[(best - 1) % p->n];
+                TVec2* pa = &p->pts[InitWrappedBoundaryIndex(p, best - 1)];
                 t->ends[0].x = pa->x;
                 t->ends[0].y = 0.0f;
                 t->ends[0].z = pa->y;
@@ -1344,7 +1354,6 @@ inline void Challenge::Init(void) {
         }
     }
 }
-#pragma pop
 
 inline void Challenge::Shutdown(void) {
     int i;
