@@ -103,22 +103,18 @@ void fn_80137F74(u32* v) {
     SwapWord(&v[2]);
 }
 
-// MATCHING-AID: machine-extracted inline helper (loopext); it raised the score but nothing proves the original had it.
-
-/* Helper and record names unproven */
+/* Record name unproven */
 struct IrRec { u16 a; u16 b; u32 c; };
-static inline void IrItem(IrRec* r) {
-    SwapHalf(&r->a);
-    SwapHalf(&r->b);
-    SwapWord(&r->c);
-}
 void ProcessResourceData(ResExt* e) {
     int i;
     SwapWord(&e->data[0]);
     SwapWord(&e->data[1]);
     SwapWord(&e->data[2]);
     for (i = 0; i < (s32)e->data[0]; i++) {
-        IrItem(&((IrRec*)&e->data[3])[i]);
+        IrRec* r = &((IrRec*)&e->data[3])[i];
+        SwapHalf(&r->a);
+        SwapHalf(&r->b);
+        SwapWord(&r->c);
     }
 }
 
