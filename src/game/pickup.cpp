@@ -727,7 +727,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     spacing = len / (f32)steps;
     m->BeginGroup(b, id);
     {
-        RainbowTable rainbowTypes = lbl_802F9500;
+        RainbowTable rainbowTypes = {{1, 2, 3, 2, 1}};
         f32 along = 0.0f;
         BoundPt* seg = b->pts;
         int si = 1;
