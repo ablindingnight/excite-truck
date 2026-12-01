@@ -324,8 +324,8 @@ int fn_8023F0E8(void) {
     const char* tR = "FORMAT";  // name unproven
     const char* tL = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
-        DlgItem(lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
+        DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
         DlgItem("title", 3, tTitle, 4, 0),
         DI("line1", 3, tLine1, 4, 0),
         DlgItem(CaptionContext(4), "line2", b2),
