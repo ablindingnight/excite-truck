@@ -1109,7 +1109,7 @@ void fn_801E8F10(const RaceSetup* s) {
     cars = &s->cars;
     fn_802E30C8("+create_cars: num_cars = %d", cars->count);
     d = cars->defs;
-    for (i = 0; i < cars->count; i++, d++) {
+    for (i = 0; i < cars->count; d++, i++) {
         AnimObj* m;
         sprintf(lbl_804881E8, "Create car %i", i);
         fn_80127464();
