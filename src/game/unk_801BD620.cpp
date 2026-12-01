@@ -380,8 +380,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1BD0.z = V1970.z;
         Vec4f V1940(temp_f31 + lbl_805627D0);
         Vec4f V1930;
-        V1930.x = V1BD0.x * V1940.x;
         V1930.z = V1BD0.z * V1940.x;
+        V1930.x = V1BD0.x * V1940.x;
         V1BD0.y = V1970.y;
         V1930.y = V1BD0.y * V1940.x;
         Vec4f V1920(V1930);
@@ -423,8 +423,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V18C0.w = V1BB0.w - V18D0.w;
         V18C0.y = Sub2(V1BB0.y, V18D0.y);
         V1BB0.x = V18C0.x;
-        V1BB0.y = V18C0.y;
         V1BB0.z = V18C0.z;
+        V1BB0.y = V18C0.y;
         V1BB0.w = V18C0.w;
         V1900.y = V1BB0.y * V1BB0.y;
         V1900.z = V1BB0.z * V1BB0.z;
@@ -452,8 +452,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         temp_f16_6 = V18F0.w * c1D50;
         V1900.z = ValueOf(Mul2(V18F0.z, c1D50));
         Vec4f V18A0((temp_f31 + ident.w));
-        V18A0.y = V18A0.x;
         V1BB0.w = V18F0.w;
+        V18A0.y = V18A0.x;
         V18A0.z = V18A0.y;
         Vec4f V1890;
         V1890.x = (V1900.y * V1900.z) - (V1900.x * temp_f16_6);
@@ -461,13 +461,13 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         tmp.x = V18A0.z - (V18A0.z * V18B0.y);
         tmp.y = ValueOf(V18A0.z - (V18A0.z * V18B0.x));
         V1B70.y = ValueOf(tmp.y - (V18A0.z * V18B0.z));
+        V1890.z = ValueOf((V1900.x * V1900.y) - (V1900.z * temp_f16_6));
         Vec4f V1880;
-        V1880.z = ValueOf((V1900.x * V1900.y) + (V1900.z * temp_f16_6));
         V1880.x = ValueOf(MulAddR(V1900.y, V1900.z, V1900.x, temp_f16_6));
         V1B50.y = ValueOf(V1B50.w + V1880.x);
         V1B90.z = AddMulAddR(V1B50.w, V1900.z, V1900.x, V1900.y, temp_f16_6);
-        V1890.z = ValueOf((V1900.x * V1900.y) - (V1900.z * temp_f16_6));
         V1B90.y = V1890.z;
+        V1880.z = ValueOf((V1900.x * V1900.y) + (V1900.z * temp_f16_6));
         V1900.w = V1890.x;
         V1B70.z = V1900.w;
         V1B90.x = ValueOf(tmp.x - (oneP * V18B0.z));
