@@ -1743,9 +1743,8 @@ void fn_80183E7C(u8* p) {
         RVec3 ahead;
         RVec3 behind;
         CbProbe(&ahead, &behind, &cb->mtx.pos, &cb->vel, 0.5f, -2.0f);
-        // MATCHING-AID: CollVolume::hint (0x6C) by raw address: a member address costs this function an instruction (3 forms tried 2026-11-16)
-        ahead.y = fn_801E9FDC((s16*)(p + 0x6C), ahead.x, ahead.z);
-        behind.y = fn_801E9FDC((s16*)(p + 0x6C), behind.x, behind.z);
+        ahead.y = fn_801E9FDC(cb->hint, ahead.x, ahead.z);
+        behind.y = fn_801E9FDC(cb->hint, behind.x, behind.z);
         slope.x = ahead.x - behind.x;
         slope.y = ahead.y - behind.y;
         slope.z = ahead.z - behind.z;
