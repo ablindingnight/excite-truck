@@ -694,23 +694,9 @@ inline Arena::~Arena(void) {
     delete stats;
 }
 
-template <class T>
-RArray<T>::RArray(int n, const char* tag) : ArrayRef<T>(new (tag) T[n], n) { buf = this->data; }
 
-template <class T>
-void RArray<T>::Push(const T& v) {
-    this->data[this->count++] = v;
-}
 
-template <class T>
-inline int RArray<T>::Count(void) {
-    return this->count;
-}
 
-template <class T>
-T* RArray<T>::Add(void) {
-    return &this->data[this->count++];
-}
 
 // Reads the time limit, loads every object file, counts the ring sets and builds the per-set stats.
 /* Helper name unproven: Arena::Init is this one inline body. Retail numbers its locals as an expanded inline's
@@ -754,8 +740,11 @@ inline void Arena::Setup(void) {
 }
 
 void Arena::Init(void) { Setup(); }
+template <> inline void RArray<SetStat>::Push(const SetStat& v) { this->data[this->count++] = v; }
+template <> inline RArray<SetStat>::RArray(int n, const char* tag) : ArrayRef<SetStat>(new (tag) SetStat[n], n) { buf = this->data; }
 
-int Arena::CountRingSets(void) {
+
+inline int Arena::CountRingSets(void) {
     ValueNode* cfg = fn_8000AC38()->vals;
     const char* key = (const char*)fn_80204EA0("ring_file_key");
     int found;
@@ -782,6 +771,7 @@ int Arena::CountRingSets(void) {
     }
     return n;
 }
+template <> inline int RArray<ObjSet>::Count(void) { return this->count; }
 
 static inline int CountInfos(ValueNode* set) {
     ValueNode* c;
@@ -865,8 +855,10 @@ u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     loaded = ok;
     return ok;
 }
+template <> inline ObjSet* RArray<ObjSet>::Add(void) { return &this->data[this->count++]; }
+template <> inline RArray<ObjSet>::RArray(int n, const char* tag) : ArrayRef<ObjSet>(new (tag) ObjSet[n], n) { buf = this->data; }
 
-int Arena::CountFiles(ValueNode* cfg) {
+inline int Arena::CountFiles(ValueNode* cfg) {
     char name[0x1E];
     int n = 0;
     fn_801345D8(name, 0x1E, "object_file_0");
@@ -983,14 +975,14 @@ inline int Arena::CountDynosIn(int n, int& i) {
     return n;
 }
 
-s32 Arena::Size(void) {
+inline s32 Arena::Size(void) {
     int n = 0;
     int i;
     return CountDynosIn(n, i);
 }
 
 
-void Arena::Load(void) {
+inline void Arena::Load(void) {
     struct { ObjInfo* o; int j; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
     ObjSet* d;
     int i;
@@ -1366,11 +1358,10 @@ inline int Arena::PointValue(void) {
         return 0;
     }
 }
+template <> inline int RArray<SetStat>::Count(void) { return this->count; }
+template <> inline SetStat* RArray<SetStat>::At(int i) { return &this->data[i]; }
 
-template <class T>
-inline T* RArray<T>::At(int i) {
-    return &this->data[i];
-}
+
 
 inline void Arena::ShowSetGems(void) {
     char name[0x1E];
@@ -1443,6 +1434,7 @@ inline void ObjSet::Reset(void) {
         teles->data[i].b30 = 0;
     }
 }
+template <> inline ObjSet* RArray<ObjSet>::At(int i) { return &this->data[i]; }
 
 inline void Arena::Deactivate(int i) {
     char name[0x1E];
