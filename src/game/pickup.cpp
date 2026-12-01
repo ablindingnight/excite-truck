@@ -670,6 +670,11 @@ inline int CoinStripPickupMaker::Match(const char* name) {
 }
 
 inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* params) {
+    const char* pre;
+    StripName* s;
+    BoundPt* seg;
+    int ty;
+    s32* rt;
     int rainbow;
     int count;
     int id;
@@ -697,9 +702,8 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
         count = 5;
     } else {
         StripTable names = lbl_802F94B8;
-        StripName* s;
         for (s = names.e; s->type != 6; s++) {
-            const char* pre = s->prefix;
+            pre = s->prefix;
             if (strncasecmp(n->GetName(), pre, strlen(pre)) == 0) {
                 break;
             }
@@ -729,10 +733,8 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     {
         RainbowTable rainbowTypes = {{1, 2, 3, 2, 1}};
         f32 along = 0.0f;
-        s32* rt;
-        int ty;
         int last;
-        BoundPt* seg = b->pts;
+        seg = b->pts;
         int si = 1;
         int i;
         int c;
