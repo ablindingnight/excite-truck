@@ -885,9 +885,8 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
         pick = fn_801698B8;
     }
     m->BeginGroup(b, -1);
-    f32 hr = Mul(0.5f, rest);
     for (i = 0; i <= nx; i++) {
-        f32 t = (hr + (f32)i * params[0]) / w;
+        f32 t = (0.5f * rest + (f32)i * params[0]) / w;
         f32 l;
         int ny;
         int j;
@@ -901,9 +900,9 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
                 ny = s;
             }
         }
-        off = 0.5f * (l - (f32)ny * params[0]);
+        off = l - (f32)ny * params[0];
         for (j = 0; j <= ny; j++) {
-            f32 s = (off + (f32)j * params[0]) / l;
+            f32 s = (0.5f * off + (f32)j * params[0]) / l;
             V2 pt = LerpC(pa.x, pb.x, pa.y, pb.y, s);
             m->Add(pick(j, i, ny, nx), pt, 0.0f);
         }
