@@ -62,6 +62,9 @@ static inline void SetRow(MVec4& d, const Vec4f& s) { d.x = s.x; d.y = s.y; d.z 
 static inline f32 ValueOf(const f32& v) { return v; }  // pass-through read, name unproven
 static inline f32 Sum3(f32 a, f32 b, f32 c) { return (a + b) + c; }  // by-value inline helper, name unproven
 static inline f32 Add2(f32 a, f32 b) { return a + b; }  // by-value inline helper, name unproven
+static inline f32 Sub2(f32 a, f32 b) { return a - b; }  // by-value inline helper, name unproven
+static inline f32 Mul2(f32 a, f32 b) { return a * b; }  // by-value inline helper, name unproven
+static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
 void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
     u8* arg0 = (u8*)t_;
     MVec4* t = t_;
@@ -422,8 +425,8 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
         V1960.y = V1BF0.y * V1C50.w;
         V1960.z = V1BF0.z * V1C50.w;
         Vec4f V1950;
-        V1950.x = V1C10.x + V1960.x;
-        V1950.y = V1C10.y + V1960.y;
+        V1950.x = ValueOf(V1C10.x + V1960.x);
+        V1950.y = ValueOf(V1C10.y + V1960.y);
         V1C10.x = V1950.x;
         V1950.z = V1C10.z + V1960.z;
         V1C10.y = V1950.y;
@@ -444,7 +447,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
         V1900.y = V1BB0.y * V1920.y;
         V1900.z = V1BB0.z * V1920.z;
         V1900.w = V1BB0.w * V1920.w;
-        tmp.x = (V1BB0.y * V1920.z) + (V1BB0.x * V1920.w);
+        tmp.x = (V1BB0.y * V1920.z) + (Mul2(V1BB0.x, V1920.w));
         tmp.y = (V1BB0.z * V1920.x) + (V1BB0.y * V1920.w);
         tmp.z = (V1BB0.z * V1920.w) + (V1BB0.x * V1920.y);
         tmp.w = (V1900.w - V1900.z) - (ident.w * V1900.y);
@@ -452,7 +455,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
         tmp.y = tmp.y + (V1920.y * V1BB0.w);
         tmp.z = tmp.z + (V1920.z * V1BB0.w);
         Vec4f V18F0;
-        V18F0.x = tmp.x - (V1920.y * V1BB0.z);
+        V18F0.x = tmp.x - (Mul2(V1920.y, V1BB0.z));
         V18F0.y = tmp.y - (V1920.z * V1BB0.x);
         V18F0.z = tmp.z - (V1920.x * V1BB0.y);
         V18F0.w = tmp.w - (ident.w * V1900.x);
@@ -484,7 +487,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
         V18F0.x = ValueOf(V1BB0.x * temp_f4_7);
         V1BB0.x = V18F0.x;
         V18F0.z = ValueOf(V1BB0.z * temp_f4_7);
-        V18F0.y = ValueOf(V1BB0.y * temp_f4_7);
+        V18F0.y = V1BB0.y * temp_f4_7;
         V18F0.w = ValueOf(V1BB0.w * temp_f4_7);
         V1BB0.y = V18F0.y;
         V1BB0.z = V18F0.z;
@@ -505,7 +508,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
         V1BB0.w = V18F0.w;
         V18A0.z = V18A0.y;
         Vec4f V1890;
-        V1890.x = ValueOf((V1900.y * V1900.z) - (V1900.x * temp_f16_6));
+        V1890.x = (V1900.y * V1900.z) - (V1900.x * temp_f16_6);
         V1890.y = ValueOf((V1900.z * V1900.x) - (V1900.y * temp_f16_6));
         tmp.x = V18A0.z - (V18A0.z * V18B0.y);
         tmp.y = ValueOf(V18A0.z - (V18A0.z * V18B0.x));
@@ -807,7 +810,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
         V1650.x = temp_f31 + SqrtF(V1660.x);
         temp_f19_7 = V1650.x * rowC6->x;
         V1610.x = ValueOf(V1670.x * temp_f19_7);
-        V1610.y = ValueOf(V1670.y * temp_f19_7);
+        V1610.y = ValueOf(Mul2(V1670.y, temp_f19_7));
         V1620.x = temp_f19_7;
         V1600.x = V1780.x - V1610.x;
         V1640.x = rowC6->x;
@@ -927,7 +930,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
         V1300.w = V1310.w;
         V12D0.x = (V1370.x * V12E0.w);
         V12F0.x = ((temp_f31 + lbl_805627E8));
-        V12A0.x = V16D0.x * V16F0.x;
+        V12A0.x = Mul2(V16D0.x, V16F0.x);
         V12C0.x = V1520.x + V12D0.x;
         V1520.x = V12C0.x;
         rowB8->x = V1520.x;  // retail writes row b+8 here, before the clamp blocks
@@ -1233,7 +1236,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
             VLOAD(V0D30, *rowA5);
             Vec4f V0D20(V0D30);
             Vec4f V0D10;
-            Vec4f V0D00; V0D00.x = V0DF0.x * (V16B0.x); V0D00.y = ValueOf(V0DF0.y * (V16B0.x)); V0D00.z = ValueOf(V0DF0.z * (V16B0.x));
+            Vec4f V0D00; V0D00.x = V0DF0.x * (V16B0.x); V0D00.y = ValueOf(V0DF0.y * (V16B0.x)); V0D00.z = ValueOf(Mul2(V0DF0.z, V16B0.x));
             Vec4f V0CF0;
             Vec4f V0CE0;
             Vec4f V0CD0; V0CD0.x = ValueOf(V1B50.x * (V1590.x)); V0CD0.y = V1B50.y * (V1590.x); V0CD0.z = V1B50.z * (V1590.x);
@@ -1297,7 +1300,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
             Vec4f V0B10((MinF(V0B50.x, V0B20.x)));
             Vec4f V0B00;
             Vec4f V0AF0;
-            V0B00.y = (temp_f31 + V0B10.x);
+            V0B00.y = Add2(temp_f31, V0B10.x);
             V19E0.x = (V0C80.x * V0CE0.x);
             V19E0.y = (V0C80.y * V0CE0.y);
             V0AF0.y = (V0B60.y * V1730.x);
@@ -1338,7 +1341,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
             Vec4f V09A0;
             V09A0.x = (V09E0.x - V09B0.x);
             V09D0.x = V09A0.x;
-            V09A0.y = (V09E0.y - V09B0.y);
+            V09A0.y = Sub2(V09E0.y, V09B0.y);
             V09A0.z = (V09E0.z - V09B0.z);
             V09D0.y = V09A0.y;
             V09D0.z = V09A0.z;
@@ -1457,7 +1460,7 @@ void fn_801BA088(MVec4* t_, int a1, int a2, s16 a3) {
             V04B0.w = ValueOf(V04F0.w + V04C0.x);
             V04A0.y = ValueOf(temp_f31 + V04B0.w);
             Vec4f V0490;
-            V0490.y = (V04A0.y * V06E0.y);
+            V0490.y = MulR(V04A0.y, V06E0.y);
             VSCALE(V0480, V0980, V0490.y);
             VSET(V0980, V0480);
             Vec4f V0470;
