@@ -360,7 +360,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1980.z = V1990.z * V1C50.w;
         Vec4f V1970;
         V1970.x = V1BD0.x + V1980.x;
-        V1970.z = V1BD0.z + V1980.z;
+        V1970.z = Add2(V1BD0.z, V1980.z);
         V1980.y = ValueOf(V1990.y * V1C50.w);
         V1970.y = V1BD0.y + V1980.y;
         Vec4f V1960;
@@ -1387,7 +1387,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0680((temp_f31 + lbl_8056281C));  // retail stack object 0x0680 (restored; b72611f6a had dropped it)
             Vec4f V0670(ValueOf(V06C0.x * V0680.x));
             Vec4f V0660((temp_f31 + lbl_80562820));
-            Vec4f V0650((V0720.x * V0660.x));
+            Vec4f V0650(Mul2(V0720.x, V0660.x));
             Vec4f V0640((V0670.x + V0650.x));
             Vec4f V0630((V0690.x + V0640.x));
             Vec4f V0620;
