@@ -1310,20 +1310,6 @@ int Recorder::vf2C(void) {
 
 }  // extern "C"
 
-// A car's damage model (car + 0x270) as the driver sees it.
-class DmgView {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual u8* Current(void);  // 0x10
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void Inputs(f32* a, f32* b, f32* c);  // 0x28
-};
-
 // A rumble/force-feedback channel (fn_801D0BF8).
 class Rumble {
 public:
@@ -1607,13 +1593,13 @@ void PlayerDriver::vf48(void) {
             if (r) {
                 RumbleMsg msg = {0};
                 msg.kind = ((Gearbox*)PTR(p, 0x38))->Busy();
-                if (!((DmgView*)PTR(PTR(p, 0x34), 0x270))->Current()[0x28]) {
+                if (!((CarBody*)PTR(p, 0x34))->src->State()->hold) {
                     r->Play(PTR(p, 0x34), &msg);
                 }
             }
         }
     }
-    if (((DmgView*)PTR(PTR(p, 0x34), 0x270))->Current()[0x28]) {
+    if (((CarBody*)PTR(p, 0x34))->src->State()->hold) {
         fn_8018ADBC(PTR(p, 0x34), 1.0f);
         fn_8018ADB4(PTR(p, 0x34), 0.0f);
         fn_8018ADA4(PTR(p, 0x34), 0.0f);
@@ -1749,7 +1735,7 @@ void PlayerDriver::vf48(void) {
     ia[0] = 0.0f;
     ia[1] = 0.0f;
     ib = 0.0f;
-    ((DeityBlob*)PTR(PTR(p, 0x34), 0x270))->v28(ia, &ib, (s32*)&ic);
+    ((CarBody*)PTR(p, 0x34))->src->v28(ia, &ib, (s32*)&ic);
 }
 
 
