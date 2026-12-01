@@ -665,7 +665,7 @@ config.libs.append(
             Object(Matching, "MSL/float.c"),
             Object(Matching, "MSL/locale.c", extra_cflags=['-rostr']),
             Object(Matching, "MSL/math_ppc.c"),
-            Object(NonMatching, "MSL/rand.c"),
+            Object(Matching, "MSL/rand.c"),
             Object(Matching, "MSL/w_acos.c", extra_cflags=["-D_IEEE_LIBM"]),
             Object(Matching, "MSL/w_atan2.c", extra_cflags=["-D_IEEE_LIBM"]),
             Object(Matching, "MSL/w_pow.c", extra_cflags=["-D_IEEE_LIBM"]),
