@@ -171,7 +171,6 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
     if (lbl_80487C88.count >= lbl_80487C88.max) {
         fn_802E317C("tristrip: exceeded skid vert limit");
     }
-    SkidSpline* s = &lbl_80487C88;
     ValVec3 a;
     ValVec3 b;
     a.x = p->x - side->x;
@@ -180,10 +179,10 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
     b.y = p->y + side->y;
     a.z = p->z - side->z;
     b.z = p->z + side->z;
-    if (s->count > 0 && draw) {
-        f32 len = fn_802C88D4(s);
-        int n = s->subdiv;
-        int m = (int)((f32)n - len * s->scale);
+    if (lbl_80487C88.count > 0 && draw) {
+        f32 len = fn_802C88D4(&lbl_80487C88);
+        int n = lbl_80487C88.subdiv;
+        int m = (int)((f32)n - len * lbl_80487C88.scale);
         int k = m > 1 ? m : 1;
         if (k < n) {
             n = k;
@@ -192,16 +191,16 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
         if (lbl_8055EAA8 + n * 2 + 2 > 60 || lbl_8055EAAC + n * 6 > 174) {
             fn_801E4E44();
         }
-        u32 c0 = (AlphaByte(s->alpha) << 24) | 0xFFFFFF;
+        u32 c0 = (AlphaByte(lbl_80487C88.alpha) << 24) | 0xFFFFFF;
         int i;
         int nv = lbl_8055EAA8;
         TVtx* v = &lbl_80487578[nv];
-        v->pos = s->p0;
+        v->pos = lbl_80487C88.p0;
         v->u = 0.0f;
         v->v = 0.0f;
         v->color = c0;
         v = &lbl_80487578[nv + 1];
-        v->pos = s->p1;
+        v->pos = lbl_80487C88.p1;
         v->color = c0;
         v->u = 1.0f;
         v->v = 0.0f;
@@ -212,21 +211,21 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             f32 h4;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
-            u32 c = (AlphaByte(s->alpha + t * (alpha - s->alpha)) << 24) | 0xFFFFFF;
+            u32 c = (AlphaByte(lbl_80487C88.alpha + t * (alpha - lbl_80487C88.alpha)) << 24) | 0xFFFFFF;
             f32 h2 = t3 - 2.0f * t2 + t;
             h4 = t3 - t2;
             ValVec3 tp;
-            tp.x = Mul(s->tan.x, h2) + tan->x * h4;
-            tp.y = s->tan.y * h2 + tan->y * h4;
+            tp.x = Mul(lbl_80487C88.tan.x, h2) + tan->x * h4;
+            tp.y = lbl_80487C88.tan.y * h2 + tan->y * h4;
             f32 z2 = tan->z;
-            tp.z = s->tan.z * h2 + z2 * h4;
+            tp.z = lbl_80487C88.tan.z * h2 + z2 * h4;
             f32 h1 = 1.0f + (2.0f * t3 - 3.0f * t2);
             f32 h3 = -2.0f * t3 + 3.0f * t2;
             v = &lbl_80487578[nv];
-            v->pos.x = tp.x + s->p0.x * h1 + h3 * a.x;
-            v->pos.y = RibbonCoordinateValue(tp.y + s->p0.y * h1) + a.y * h3;
+            v->pos.x = tp.x + lbl_80487C88.p0.x * h1 + h3 * a.x;
+            v->pos.y = RibbonCoordinateValue(tp.y + lbl_80487C88.p0.y * h1) + a.y * h3;
             v->u = 0.0f;
-            v->pos.z = tp.z + s->p0.z * h1 + a.z * h3;
+            v->pos.z = tp.z + lbl_80487C88.p0.z * h1 + a.z * h3;
             v->v = t;
             v->color = c;
             nv++;
@@ -234,9 +233,9 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             h1 = 1.0f + (2.0f * t3 - 3.0f * t2);
             h3 = -2.0f * t3 + 3.0f * t2;
             v = &lbl_80487578[nv];
-            v->pos.x = tp.x + s->p1.x * h1 + b.x * h3;
-            v->pos.y = tp.y + h1 * s->p1.y + b.y * h3;
-            f32 zv = s->p1.z;
+            v->pos.x = tp.x + lbl_80487C88.p1.x * h1 + b.x * h3;
+            v->pos.y = tp.y + h1 * lbl_80487C88.p1.y + b.y * h3;
+            f32 zv = lbl_80487C88.p1.z;
             v->pos.z = tp.z + zv * h1 + b.z * h3;
             v->u = 1.0f;
             v->v = t;
@@ -246,11 +245,11 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
         }
         lbl_8055EAA8 = nv;
     }
-    s->p0 = a;
-    s->p1 = b;
-    s->tan = *tan;
-    s->alpha = alpha;
-    s->count++;
+    lbl_80487C88.p0 = a;
+    lbl_80487C88.p1 = b;
+    lbl_80487C88.tan = *tan;
+    lbl_80487C88.alpha = alpha;
+    lbl_80487C88.count++;
 }
 
 void fn_801E58FC(void) {
