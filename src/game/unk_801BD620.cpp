@@ -386,7 +386,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1910(temp_f31 + temp_f31);
         V1920.w = ident.w * V1910.x;
         Vec4f V1900;
-        V1900.x = V1BB0.x * V1920.x;
+        V1900.x = MulR(V1BB0.x, V1920.x);
         V1900.y = V1BB0.y * V1920.y;
         V1900.z = V1BB0.z * V1920.z;
         V1900.w = V1BB0.w * V1920.w;
