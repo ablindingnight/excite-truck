@@ -256,7 +256,7 @@ void UpdateSpinRotations(void) {
     Spin* s = lbl_804B4030;
     for (int i = 0; i < 6; i++, s++) {
         PVec v;
-        // MATCHING-AID: the declaration order z, x, sn, y gives retail's saved float registers; the source form is
+        // NOTE (form unproven, verdict: legitimate source): the declaration order z, x, sn, y gives retail's saved float registers; the source form is
         // unproven. The rows through by-value setters and the by-value square are the natural part (98.91).
         f32 z;
         f32 x;

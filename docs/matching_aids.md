@@ -47,6 +47,22 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 | heightfld.cpp:486 | form unproven (const f32& cell = lbl_80562B60; size *= cell;) | bf1a13a59b |
 | xlobj.cpp:533 | HELPER-UNPROVEN (dead global f32 ShadowCellSize(int n) { return (f32)n; } creates the int-to-float bias constant in retail .sdata2 order; linker strips it) | a10fde94f8 |
 
+### Legitimate source, tag removed (2026-12-01)
+
+AIDS_VERDICTS rates these sites as ordinary source (a named local, a declaration order or a scoped pragma, written
+as plain C/C++). Their comment now reads `NOTE (form unproven, verdict: legitimate source)` instead of
+`MATCHING-AID:`, with the same reason text; the objects are unchanged. The original spelling is still unproven.
+
+| Site | Form | Verdict |
+|---|---|---|
+| sparks.cpp:628 (fn_8028BA44) | single-use local `f32 x` sets the load order | KEPT LEGITIMATE (row 236) |
+| proxer.cpp:415 (ScaleV) | scale copied to a local | KEPT LEGITIMATE (row 238) |
+| chunks.cpp:259 (fn_80292698) | declaration order z, x, sn, y | KEPT LEGITIMATE (row 248) |
+| tree.cpp:667 (DrawTreeType) | one declaration list in retail's order | KEPT LEGITIMATE (row 192) |
+| contmenu.cpp:207 | two named argument locals | KEPT LEGITIMATE (row 123) |
+| sdk_mp3/mp3layer3.c:617 (fn_800C1E88) | named product operands in declaration order | KEPT LEGITIMATE (row 131) |
+| evpath.cpp:377 (fn_8027EEE4) | scoped `#pragma opt_propagation off` | LEGIT-SCOPED-PRAGMA (row 1078) |
+
 ## Older per-function notes (2026-10-23 .. 11-04, kept for history; the current list above supersedes them)
 
 | Function | File | Aid | Source |

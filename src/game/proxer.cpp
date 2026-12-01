@@ -412,7 +412,7 @@ void Pair::UpdateDist(void) { dist2 = Len2(dpos.x, dpos.y); }
 
 extern "C" {
 
-// MATCHING-AID: the scale copied to a local fixes the register order; exact in both callers, real form unproven.
+// NOTE (form unproven, verdict: legitimate source): the scale copied to a local fixes the register order; exact in both callers, real form unproven.
 static inline void ScaleV(V2* o, const V2& v, f32 s) {
     f32 x = v.x;
     f32 k = s;

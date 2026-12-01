@@ -614,7 +614,7 @@ void fn_800C1C1C(s32* in, s32* out) {
 
 /* 6-tap Q20 dot product over four 6-sample groups; outputs at word offsets 0, 2, 6, 8 (strides 2 and 4).
  * d is the sample data, t the window table (callers pass the table second).
- * MATCHING-AID: every product operand is a named local and the declaration order comes from esclimb.
+ * NOTE (form unproven, verdict: legitimate source): every product operand is a named local and the declaration order comes from esclimb.
  * The named reads are what give the original register order; the real names and grouping are unknown. */
 void fn_800C1E88(s32* d, s32* t, s32* out) {
     s32 a5;

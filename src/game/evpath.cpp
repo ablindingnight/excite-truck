@@ -374,7 +374,7 @@ static inline const char* BarTop(int d) {
 }
 
 // "Career difficulty N unlocked" box; the layout depends on the new difficulty.
-// MATCHING-AID: keep the real index across text calls; original propagation setting unproven.
+// NOTE (form unproven, verdict: legitimate source): keep the real index across text calls; original propagation setting unproven.
 #pragma push
 #pragma opt_propagation off
 void fn_8027EEE4(int level) {

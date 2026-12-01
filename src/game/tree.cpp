@@ -664,7 +664,7 @@ static inline void Settle(TreeRec* tr) {
 
 /* Helper name unproven */
 static inline void DrawTreeType(int i) {
-    // MATCHING-AID: one declaration list in this order (the type pointer t in the middle) gives the saved registers;
+    // NOTE (form unproven, verdict: legitimate source): one declaration list in this order (the type pointer t in the middle) gives the saved registers;
     // t is a local of the helper, not its parameter.
     TArray<TreeRec>* list;
     TArray<TCell>* frames;

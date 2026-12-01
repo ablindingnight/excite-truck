@@ -62,7 +62,8 @@ labels only: code and the built game are byte-identical. The old-to-new map is k
   `dont_inline` or `opt_loop_invariants` are ordinary source controls and are not counted as tricks.
 - That goal is not reached yet. The tricks still in the code (75 sites on 2026-12-01: 69 kept tricks with a
   recorded reason and 6 new forms not proven yet) are marked `// MATCHING-AID:` and listed in [docs/matching_aids.md](docs/matching_aids.md), and are
-  being replaced by natural code over time.
+  being replaced by natural code over time. 7 further sites that the verdicts rate as ordinary source carry a
+  `// NOTE (form unproven, verdict: legitimate source)` comment instead (2026-12-01).
 - Logic bugs found while matching are fixed rather than worked around: a function only counts once it does
   what the original does.
 
