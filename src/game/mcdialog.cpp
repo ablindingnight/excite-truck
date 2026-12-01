@@ -324,17 +324,22 @@ int fn_8023F0E8(void) {
 }
 
 int fn_8023F2C4(void) {
+    const char* notFound = "Memory Card Not Found";  // name unproven
+    const char* insertCard = "Please insert a memory card";  // name unproven
+    const char* freeSpace = "with at least 280KB of free space";  // name unproven
+    const char* cardSlot = "into MEMORY CARD slot 1";  // name unproven
+    const char* retry = "RETRY";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
         DlgItem(lbl_8055B860, 6, NULL, -2, 13),
         DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
-        DlgItem("title", CaptionContext(4), "Memory Card Not Found"),
-        DI("line1", 3, "Please insert a memory card", 4, 0),
-        DlgItem(CaptionContext(4), "line2", "with at least 280KB of free space"),
-        DlgItem(CaptionContext(4), "line3", "into MEMORY CARD slot 1"),
+        DlgItem("title", CaptionContext(4), notFound),
+        DI("line1", 3, insertCard, 4, 0),
+        DlgItem(CaptionContext(4), "line2", freeSpace),
+        DlgItem(CaptionContext(4), "line3", cardSlot),
         DlgItem("line4", "", CaptionContext(4)),
         DlgItem("line5", "", CaptionContext(4)),
-        DlgItem(CaptionContext(4), "rbutton", "RETRY"),
+        DlgItem(CaptionContext(4), "rbutton", retry),
         DlgItem("lbutton", dontSave, CaptionContext(4)),
         DlgItem(lbl_804987E0),
     };
