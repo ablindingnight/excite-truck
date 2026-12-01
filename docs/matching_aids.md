@@ -13,7 +13,7 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
 ## Current list (2026-12-01, generated from handoff/AIDS_VERDICTS_2026-11-16.tsv)
 
-72 sites are still tricks or unproven stand-ins: 65 kept tricks (each with a recorded reason: no natural form is known yet, or the form is transitional until a shared type exists for the port) and 7 open rows (new forms from the 2026-11-30 / 12-01 matches that are not proven yet). Every other verdict row is resolved, genuine, a legitimate helper with an invented name, or not an aid. Line numbers are as recorded in the verdict row and may have moved; `git grep -n "MATCHING-AID"` finds the tagged sites.
+73 sites are still tricks or unproven stand-ins: 65 kept tricks (each with a recorded reason: no natural form is known yet, or the form is transitional until a shared type exists for the port) and 8 open rows (new forms from the 2026-11-30 / 12-01 matches that are not proven yet). Every other verdict row is resolved, genuine, a legitimate helper with an invented name, or not an aid. Line numbers are as recorded in the verdict row and may have moved; `git grep -n "MATCHING-AID"` finds the tagged sites.
 
 ### Kept tricks (65)
 
@@ -36,7 +36,7 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 | TRICK (user-approved fallback) | 1 | sdmp3.cpp:555 | ClampedMax reads through a pointer only to stop MWCC's min speculation |
 | TRICK-STAND-IN (approved shared spelling) | 1 | aicar.cpp:787 | BuildMode() == kBuildRetail is an always-true query standing in for retail's late-folded test |
 
-### Open rows (7)
+### Open rows (8)
 
 | Site | Form | Commit |
 |---|---|---|
@@ -47,6 +47,7 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 | heightfld.cpp:486 | form unproven (const f32& cell = lbl_80562B60; size *= cell;) | bf1a13a59b |
 | carbody.cpp:337 | form unproven (F32(p, 0x1C) = F32(p, 0x1C) / 1.0f; read + write-back that the post-colouring load/store peephole deletes; the mechanism is retail-required, field and spelling are not provable) | 5be8e99bf1 |
 | xlobj.cpp:533 | HELPER-UNPROVEN (dead global f32 ShadowCellSize(int n) { return (f32)n; } creates the int-to-float bias constant in retail .sdata2 order; linker strips it) | a10fde94f8 |
+| carbody.cpp:340 | form unproven (dead local f32 slope = -2.0f * a; IRO deletes it, but the front end has already pooled -2.0f, which is retail's .sdata2 order; any dead -2.0f use between the 0.0f store and the 8000 line is equally exact) | b4fd5348a4 |
 
 ### Legitimate source, tag removed (2026-12-01)
 
