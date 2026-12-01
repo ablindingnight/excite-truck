@@ -181,9 +181,9 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
     ValVec3 b;
     a.x = p->x - side->x;
     a.y = p->y - side->y;
+    a.z = p->z - side->z;
     b.x = p->x + side->x;
     b.y = p->y + side->y;
-    a.z = p->z - side->z;
     b.z = p->z + side->z;
     if (lbl_80487C88.count > 0 && draw) {
         f32 len = fn_802C88D4(&lbl_80487C88);
