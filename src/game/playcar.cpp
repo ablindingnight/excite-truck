@@ -153,8 +153,6 @@ static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
     t = CMAX(t, 0.0f);
     return outLo + t * (outHi - outLo);
 }
-static inline f32 PcFade(f32 hi, f32 lo, f32 a, f32 b) { return hi - (hi - lo) * a * b; }
-static inline f32 PcAddF(f32 a, f32 b) { return a + b; }
 template <class O> static inline void PcScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
 template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32* d, f32 k) { o->x = a[0] + d[0] * k; o->y = a[1] + d[1] * k; o->z = a[2] + d[2] * k; }
 #include "game/clamp01.h"
