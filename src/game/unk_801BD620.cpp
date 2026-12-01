@@ -1158,9 +1158,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E10.y = V0E90.y - V0E30.x;
         V0E20.z = V0E90.z + V0E30.z;
         V0E00.w = V0E90.w - V0E30.z;
+        V1000.w = V0E00.w;
         V1000.z = V0E20.z;
         V1000.y = V0E10.y;
-        V1000.w = V0E00.w;
         var_r21 = a2 + 17;
         var_r20 = a2 + 21;
         var_r19 = a2 + 4;
