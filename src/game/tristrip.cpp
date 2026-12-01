@@ -46,7 +46,7 @@ static inline void AddTri(int n) {
     }
 }
 
-static inline int AlphaByte(f32 a) {
+static inline int AlphaByte(const f32& a) {
     int v = (int)(255.0f * a);
     v = v > 0 ? v : 0;
     int c = 0xFF;
@@ -164,18 +164,6 @@ int fn_801E5370(int max, int subdiv, f32 scale) {
 
 // Adds a ribbon edge (p - side, p + side) with tangent tan; when drawing, the span from the previous
 // edge is tessellated with a Hermite curve.
-/* Helper name and ownership unproven: read a computed ribbon coordinate. */
-static inline f32 RibbonCoordinateValue(const f32& value) { return value; }
-
-/* Helper name unproven. */
-static inline f64 SumD(f32 a, f32 b) { return a + b; }
-
-/* Helper name unproven: difference of two products. */
-static inline f32 MulSub(f32 a, f32 b, f32 c, f32 d) { return a * b - c * d; }
-
-/* Helper name unproven: Hermite tangent term m0*h2 + m1*h4 (m0 read through a reference). */
-static inline f32 HermiteTanR(const f32& m0, f32 t3, f32 t2, f32 t, f32 m1) { return m0 * (t3 - 2.0f * t2 + t) + m1 * (t3 - t2); }
-
 void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha) {
     if (lbl_80487C88.count >= lbl_80487C88.max) {
         fn_802E317C("tristrip: exceeded skid vert limit");
@@ -197,7 +185,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             n = k;
         }
         f32 step = 1.0f / (f32)n;
-        if (lbl_8055EAA8 + n * 2 + 2 > 60 || lbl_8055EAAC + n * 6 > 174) {
+        if (lbl_8055EAA8 + 2 + n * 2 > 60 || lbl_8055EAAC + n * 6 > 174) {
             fn_801E4E44();
         }
         u32 c0 = (AlphaByte(lbl_80487C88.alpha) << 24) | 0xFFFFFF;
@@ -210,39 +198,45 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
         v->v = 0.0f;
         v->color = c0;
         lbl_8055EAA8++;
-        v = &lbl_80487578[lbl_8055EAA8];
-        v->pos.Set(lbl_80487C88.p1.x, lbl_80487C88.p1.y, lbl_80487C88.p1.z);
-        v->color = c0;
+        TVtx* v1 = &lbl_80487578[lbl_8055EAA8];
+        v1->pos.x = lbl_80487C88.p1.x;
+        v1->pos.y = lbl_80487C88.p1.y;
+        v1->pos.z = lbl_80487C88.p1.z;
+        v1->u = 1.0f;
+        v1->v = 0.0f;
         lbl_8055EAA8++;
-        v->u = 1.0f;
-        v->v = 0.0f;
+        v1->color = c0;
         for (i = 1; i <= n; i++) {
             f32 t = (f32)i * step;
             f32 t2 = t * t;
-            f32 t3 = Mul(t2, t);
+            f32 t3 = t2 * t;
             u32 c = (AlphaByte(Lerp(lbl_80487C88.alpha, alpha, t)) << 24) | 0xFFFFFF;
             ValVec3 tp;
-            tp.x = HermiteTanR(lbl_80487C88.tan.x, t3, t2, t, tan->x);
-            tp.y = Mul(lbl_80487C88.tan.y, t3 - 2.0f * t2 + t) + tan->y * (t3 - t2);
-            tp.z = lbl_80487C88.tan.z * (t3 - 2.0f * t2 + t) + tan->z * (t3 - t2);
+            tp.x = lbl_80487C88.tan.x * (t3 - 2.0f * t2 + t);
+            tp.y = lbl_80487C88.tan.y * (t3 - 2.0f * t2 + t);
+            tp.z = lbl_80487C88.tan.z * (t3 - 2.0f * t2 + t);
+            tp.x += tan->x * (t3 - t2);
+            tp.y += tan->y * (t3 - t2);
+            tp.z += tan->z * (t3 - t2);
             v = &lbl_80487578[lbl_8055EAA8++];
-            v->pos.x = tp.x + lbl_80487C88.p0.x * (1.0f + (Mul(2.0f, t3) - 3.0f * t2)) + (-2.0f * t3 + 3.0f * t2) * a.x;
-            v->pos.y = tp.y + lbl_80487C88.p0.y * (1.0f + (Mul(2.0f, t3) - 3.0f * t2));
-            v->u = 0.0f;
-            v->pos.z = tp.z + lbl_80487C88.p0.z * (1.0f + (Mul(2.0f, t3) - 3.0f * t2));
+            v->pos.x = tp.x + lbl_80487C88.p0.x * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.y = tp.y + lbl_80487C88.p0.y * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.z = tp.z + lbl_80487C88.p0.z * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.x += a.x * (-2.0f * t3 + 3.0f * t2);
             f32* w = &v->pos.y;
             w[0] += a.y * (-2.0f * t3 + 3.0f * t2);
             w[1] += a.z * (-2.0f * t3 + 3.0f * t2);
+            v->u = 0.0f;
             v->v = t;
             v->color = c;
             AddTri(lbl_8055EAA8);
-            f32 h1 = 1.0f + MulSub(2.0f, t3, 3.0f, t2);
-            f32 h3 = -2.0f * t3 + 3.0f * t2;
             v = &lbl_80487578[lbl_8055EAA8++];
-            v->pos.x = tp.x + lbl_80487C88.p1.x * h1 + b.x * h3;
-            v->pos.y = tp.y + Mul(lbl_80487C88.p1.y, h1) + b.y * h3;
-            f32 zv = lbl_80487C88.p1.z;
-            v->pos.z = tp.z + zv * h1 + b.z * h3;
+            v->pos.x = tp.x + lbl_80487C88.p1.x * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.y = tp.y + lbl_80487C88.p1.y * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.z = tp.z + lbl_80487C88.p1.z * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.x += b.x * (-2.0f * t3 + 3.0f * t2);
+            v->pos.y += b.y * (-2.0f * t3 + 3.0f * t2);
+            v->pos.z += b.z * (-2.0f * t3 + 3.0f * t2);
             v->u = 1.0f;
             v->v = t;
             v->color = c;
