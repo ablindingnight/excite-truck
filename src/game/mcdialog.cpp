@@ -350,17 +350,24 @@ int fn_8023F2C4(void) {
 }
 
 int fn_8023F4B8(void) {
+    const char* save = "Save Here?";  // name unproven
+    const char* askSave = "Do you wish to save your game";  // name unproven
+    const char* toCard = "to the memory card in";  // name unproven
+    const char* blank = "";  // name unproven
+    const char* slot1 = "MEMORY CARD slot 1?";  // name unproven
+    const char* yes = "YES";  // name unproven
+    const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
         DlgItem(lbl_8055B860, 6, NULL, -2, 13),
         DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
-        DlgItem(CaptionContext(4), "title", "Save Here?"),
-        DI("line1", 3, "Do you wish to save your game", 4, 0),
-        DlgItem("line2", 3, "to the memory card in", 4, 0),
-        DlgItem(CaptionContext(4), "line3", "MEMORY CARD slot 1?"),
-        DlgItem("line4", "", CaptionContext(4)),
+        DlgItem(CaptionContext(4), "title", save),
+        DlgItem("line1", 3, askSave, 4, 0),
+        DlgItem("line2", 3, toCard, 4, 0),
+        DlgItem(CaptionContext(4), "line3", slot1),
+        DlgItem(CaptionContext(4), "line4", blank),
         DlgItem("line5", "", CaptionContext(4)),
-        DI("rbutton", 3, "YES", 4, 0),
-        DlgItem("lbutton", "DON'T SAVE", CaptionContext(4)),
+        DI("rbutton", 3, yes, 4, 0),
+        DlgItem("lbutton", dontSave, CaptionContext(4)),
         DlgItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
