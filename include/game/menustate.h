@@ -46,6 +46,9 @@ inline IMenuState::~IMenuState(void) {}
 class MenuState : public IMenuState {
 public:
     MenuState(void) { unk14 = 0; }
+protected:
+    MenuState(int) {}  // no widget-link clear: InitializedMenuState and StatsPage clear it themselves (overload unproven)
+public:
     virtual ~MenuState(void) {}
     virtual void Enter(void) {}   // 0x0C
     virtual void Exit(void) {}    // 0x10
@@ -76,6 +79,12 @@ public:
     s32 w;      // offset 0xC
     s32 h;      // offset 0x10
     int unk14;  // offset 0x14
+};
+
+// Initializes the inherited widget link before derived members; class name unproven.
+class __declspec(novtable) InitializedMenuState : public MenuState {
+public:
+    InitializedMenuState(void) : MenuState(0) { unk14 = 0; }
 };
 
 #endif

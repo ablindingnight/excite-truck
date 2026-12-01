@@ -160,6 +160,8 @@ struct EvPairs {
     EvPairs(const char* tag = "dsa_buf");
     ~EvPairs() { items = 0; count = 0; cap = 0; }
     void Trim();
+    /* Helper name unproven: returns the real appended event-pair slot. */
+    EvPair* Next() { return &items[count++]; }
     EvPair* items;  // offset 0x0
     s32 count;      // offset 0x4
     s32 cap;        // offset 0x8
@@ -178,9 +180,10 @@ struct EvPairsRef {
         EvPairs* q = p;
         if (q) {
             delete[] q->alloc;
-            delete q;
-            p = 0;
+            q->~EvPairs();
+            operator delete(q);
         }
+        p = 0;
     }
     EvPairs* p;
 };
@@ -288,11 +291,7 @@ struct LocEntry {
 /* Class name unproven */
 class LocPicker : public MenuWidget {
 public:
-    LocPicker(EvPairs** p, EvPicker* e) {
-        pairs = p;
-        events = e;
-        cur = 0;
-    }
+    LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve);
     virtual ~LocPicker(void) { cur = 0; }
     virtual const char* Current(void) { return list.data[cur].name; }
     virtual void Prev(void) {
@@ -310,8 +309,11 @@ public:
     // Adds one row per track environment of the pairs (the loop counters number below the walkers in retail:
     // an inline helper, FACTS 2026-11-17 05:50).
     void Build(void) {
-        for (int i = 0; i < (*pairs)->count; i++) {
-            const char* name = (*pairs)->items[i].track;
+        /* Initialization ownership unproven: rebuild the actual environment list. */
+        list.count = 0;
+        EvPairs* current;
+        for (int i = 0; i < (current = *pairs)->count; i++) {
+            const char* name = current->items[i].track;
             const char* env = GetTrackEnviron(name);
             int found = 0;
             for (int j = 0; j < list.count; j++) {
@@ -366,7 +368,8 @@ public:
 class StatsPage : public StatsTable, public MenuState {
 public:
     EvPicker* picker;  // offset 0x4C
-    StatsPage(EvPicker* p) : picker(p) { text[0] = 0; }
+    // This page owns its inherited widget-link reset after display construction.
+    StatsPage(EvPicker* p) : MenuState(0) { unk14 = 0; picker = p; }
     virtual ~StatsPage(void) {}
     virtual void Update(void) {
         s32 a;
@@ -374,34 +377,18 @@ public:
         picker->Get(&a, &b);
         Show(FindTrackEvent(a, b)->id);
     }
-    s32 u54;           // offset 0x54
-    char text[0x100];  // offset 0x58
 };
 
 /* Class name unproven */
 // Course texture page: a DynoTex of the event pictures plus the chosen course.
-class CourseTex : public DynoTex, public MenuState {
+class CourseTex : public DynoTex, public InitializedMenuState {
 public:
     CourseTex(UnlockList* unlocks);
     virtual ~CourseTex(void) {}
     virtual void Enter(void) { Pick(); }
     virtual void Update(void) { Pick(); }
     // Takes the chosen course from the event picker.
-    void Pick(void) {
-        EvPicker* c = picker;
-        if (c) {
-            s32 track;
-            s32 eve;
-            c->Get(&track, &eve);
-            EventInfo* ev = FindTrackEvent(track, eve);
-            id = ev->id;
-            const char* name_ = ((VN*)ev->node)->v14("friendly_name");
-            SafeStrCopy(name, name_, 100);
-        } else {
-            id = -1;
-            name[0] = 0;
-        }
-    }
+    void Pick(void);
 
     EvPicker* picker;  // offset 0x30
     s32 id;            // offset 0x34
@@ -440,7 +427,7 @@ struct GroupEntry {
 
 /* Class name unproven */
 // Location (country) screen of the multiplayer course choice ("multi_country.lyt").
-class CountryScreen : public MenuState {
+class CountryScreen : public InitializedMenuState {
 public:
     CountryScreen(EvList* l);
     virtual ~CountryScreen(void) {}
@@ -462,7 +449,7 @@ public:
 
 /* Class name unproven */
 // Course screen of one location ("multi_course.lyt").
-class CourseScreen : public MenuState {
+class CourseScreen : public InitializedMenuState {
 public:
     CourseScreen(const char* group, EvList* l);
     virtual ~CourseScreen(void) {}
@@ -483,7 +470,30 @@ public:
     s32 sel;                        // offset 0x9C
 };
 
+// Definition ownership/order unproven: preserve actual per-use literal addresses.
+// The name an event is listed under. The u8* parameter is retail's (the string label is
+// @STRING@EventFriendlyName__FPUc).
+inline const char* EventFriendlyName(u8* ev) {
+    return ((EventInfo*)ev)->node->GetString("friendly_name", GetEventDisplayName(((EventInfo*)ev)->id));
+}
+
 inline void MoviePath(char* buf, const char* env) { fn_801345D8(buf, 0x20, "%s/race.%s", env, "m2v"); }
+
+inline void CourseTex::Pick(void) {
+    EvPicker* c = picker;
+    if (c) {
+        s32 track;
+        s32 eve;
+        c->Get(&track, &eve);
+        EventInfo* ev = FindTrackEvent(track, eve);
+        id = ev->id;
+        const char* name_ = ((VN*)ev->node)->v14("friendly_name");
+        SafeStrCopy(name, name_, 100);
+    } else {
+        id = -1;
+        name[0] = 0;
+    }
+}
 
 // Out of class, after MoviePath: retail's weak strings (reverse parse order) put this ctor's after "m2v".
 inline CourseTex::CourseTex(UnlockList* unlocks) : DynoTex(unlocks->count, 0) {
@@ -517,6 +527,29 @@ int fn_802146BC(MenuDesc* desc, int x, int y, int modal);
 void fn_802E317C(const char* fmt, ...);
 void fn_80236914(int which, f32* out, f32 t);
 int CompareStrings(const char** a, const char** b);
+}
+
+/* Constructor boundary unproven: constructs the complete selected location page. */
+inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve) {
+    pairs = p;
+    events = e;
+    cur = 0;
+    Build();
+    fn_80265DCC(list.data, list.count, sizeof(LocEntry), (int (*)(u8*, u8*))CompareStrings);
+    if (lastTrack >= 0 && lastTrack < GetNumTracks()) {
+        const char* env = GetTrackEnviron(GetTrack(lastTrack)->name);
+        for (int j = 0; j < list.count; j++) {
+            if (!strcasecmp(env, list.data[j].env)) {
+                cur = j;
+                break;
+            }
+        }
+    }
+    events->SetEnv(pairs, list.data[cur].env);
+    /* Form unproven: retail calls Select virtually through a pointer known to be &events */
+    EvPicker* pe = e;
+    pe->Select(lastTrack, lastEve);
+    MoviePath(movie, list.data[cur].env);
 }
 
 // Stripped from the shipped game; only its message survives in the unit's .data.
@@ -563,6 +596,14 @@ inline void EvPairs::Trim() {
     }
 }
 
+/* Helper name unproven: binds a mutable caption and its actual buffer capacity. */
+static inline MenuItem StatsTitleItem(char (&text)[0x100]) {
+    const CaptionContext context(sizeof(text));
+    return MenuItem(context, "#title", text);
+}
+
+#pragma push
+#pragma opt_common_subs off  /* Required for strict match: own ablation89 loses the retained input. */
 int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
     if (testing && !fn_802411D4()) {
         return 0;
@@ -577,40 +618,21 @@ int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
     fn_801332D0(0, lbl_8055BF10, eve);
     fn_801332D0(0, lbl_8055BF14, track);
     EvPairsRef pairs;
+    const char* name;
+    EventInfo* ev;
     for (int i = 0; i < GetNumEvents(); i++) {
-        EventInfo* ev = GetEvent(i);
-        const char* name = GetTrack(ev->track)->name;
+        ev = GetEvent(i);
+        name = GetTrack(ev->track)->name;
         if ((testing ? CheckTrackUnlock : fn_80249660)(ev, name)) {
-            EvPair* d = pairs.p->items;
-            int k = pairs.p->count;
-            pairs.p->count = k + 1;
-            d[k].ev = ev;
-            d[k].track = name;
+            EvPair* d = pairs.p->Next();
+            d->ev = ev;
+            d->track = name;
         }
     }
     pairs.p->Trim();
     EvPicker events;
-    s32 lastEve = *eve;
-    s32 lastTrack = *track;
-    LocPicker loc(&pairs.p, &events);
-    loc.Build();
-    fn_80265DCC(loc.list.data, loc.list.count, sizeof(LocEntry), (int (*)(u8*, u8*))CompareStrings);
-    if (lastTrack >= 0 && lastTrack < GetNumTracks()) {
-        const char* env = GetTrackEnviron(GetTrack(lastTrack)->name);
-        for (int j = 0; j < loc.list.count; j++) {
-            if (!strcasecmp(env, loc.list.data[j].env)) {
-                loc.cur = j;
-                break;
-            }
-        }
-    }
-    loc.events->SetEnv(loc.pairs, loc.list.data[loc.cur].env);
-    /* Form unproven: retail calls Select virtually through a pointer known to be &events */
-    EvPicker* pe = &events;
-    pe->Select(lastTrack, lastEve);
-    MoviePath(loc.movie, loc.list.data[loc.cur].env);
-    UnlockList* unlocks = lbl_8055F28C;
-    CourseTex tex(unlocks);
+    LocPicker loc(&pairs.p, &events, *track, *eve);
+    CourseTex tex(lbl_8055F28C);
     tex.picker = &events;
     tex.id = -1;
     tex.name[0] = 0;
@@ -621,17 +643,19 @@ int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
     }
     DiffPicker level(*diff);
     StatsPage stats(&events);
-    lbl_8055F294 = stats.text;
+    char statsText[0x100];
+    statsText[0] = 0;
+    lbl_8055F294 = statsText;
     MenuItem items[] = {
         MenuItem(lbl_8055BAC0, 8, (const void*)fn_80249744, 0, 0),
         MenuItem(lbl_8055BABC, 8, (const void*)fn_80249720, 1, 0),
-        MenuItem("#track", 0x10, &loc, 0, 0),
-        MenuItem("#event_count", 0x10, &events, 0, 0),
-        MenuItem("#ai_strength", 0x10, &level, 0, 0),
+        MenuItem("#track", 0x10, 0, (MenuArg)&loc, 0),
+        MenuItem("#event_count", 0x10, 0, (MenuArg)&events, 0),
+        MenuItem("#ai_strength", 0x10, 0, (MenuArg)&level, 0),
         MenuItem(lbl_8055B860, 6, 0, -1, 27),
         MenuItem(lbl_8055B860, 6, 0, -2, 13),
-        MenuItem("#title", 3, stats.text, 0x100, 0),
-        MenuItem("#course_name", tex.name, NoCaption()),
+        StatsTitleItem(statsText),
+        MenuItem("#course_name", tex.name),
         MenuItem("#trackmap", 0x12, &tex, 0, 0),
         MenuItem("#trackmap", 2, &tex.id, 0, 0),
         MenuItem(0, 5, (MenuState*)&tex, 0, 0),
@@ -659,6 +683,7 @@ int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
     }
     return 1;
 }
+#pragma pop
 
 }  // extern "C"
 
@@ -672,11 +697,6 @@ inline void EvPicker::Select(s32 track, s32 eve) {
 }
 
 
-// The name an event is listed under. The u8* parameter is retail's (the string label is
-// @STRING@EventFriendlyName__FPUc).
-inline const char* EventFriendlyName(u8* ev) {
-    return ((EventInfo*)ev)->node->GetString("friendly_name", GetEventDisplayName(((EventInfo*)ev)->id));
-}
 
 // The event's index within its track, or -1.
 static inline int EveIndex(EventInfo* ev) {
