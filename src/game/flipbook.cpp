@@ -100,13 +100,26 @@ FlipBook* lbl_8055F788;
 
 extern "C" {
 
+// Billboard corner maths (names and forms unproven).
+static inline void FlipDirectionAddScaled(ValVec3* o, const ValVec3* a, f32 s) {
+    o->x += a->x * s;
+    o->y += a->y * s;
+    o->z += a->z * s;
+}
+static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b) {
+    o->x = a->x + b->x;
+    o->y = a->y + b->y;
+    o->z = a->z + b->z;
+}
+static inline void FlipCornerMad(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 s) {
+    o->x = a->x + b->x * s;
+    o->y = a->y + b->y * s;
+    o->z = a->z + b->z * s;
+}
+
 void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
-    f32 sz;
-    f32 sy;
     const PlainValMatrix* m;
-    f32 w;
     int i;
-    f32 sx;
     V3 d;
     f32 uv[4][2];
     m = fn_802C86DC();
@@ -114,25 +127,12 @@ void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 
     d.x = m->basis[0].x * -size;
     d.y = m->basis[0].y * -size;
     d.z = m->basis[0].z * -size;
-    sx = d.x + m->basis[1].x * size;
-    sy = d.y + m->basis[1].y * size;
-    sz = d.z + m->basis[1].z * size;
-    v[0].pos.x = p->x + sx;
-    v[0].pos.y = p->y + sy;
-    v[0].pos.z = p->z + sz;
-    v[2].pos.z = p->z + sz * -1.0f;
-    w = 2.0f * size;
-    v[2].pos.x = p->x + sx * -1.0f;
-    v[2].pos.y = p->y + -1.0f * sy;
-    d.x = sx + w * m->basis[0].x;
-    d.y = sy + w * m->basis[0].y;
-    d.z = sz + m->basis[0].z * w;
-    v[1].pos.x = p->x + d.x;
-    v[1].pos.y = p->y + d.y;
-    v[1].pos.z = p->z + d.z;
-    v[3].pos.x = p->x + -1.0f * d.x;
-    v[3].pos.y = p->y + -d.y * 1.0f;
-    v[3].pos.z = p->z + -1.0f * d.z;
+    FlipDirectionAddScaled(&d, &m->basis[1], size);
+    FlipCornerAdd(&v[0].pos, p, &d);
+    FlipCornerMad(&v[2].pos, p, &d, -1.0f);
+    FlipDirectionAddScaled(&d, &m->basis[0], 2.0f * size);
+    FlipCornerAdd(&v[1].pos, p, &d);
+    FlipCornerMad(&v[3].pos, p, &d, -1.0f);
     uv[0][0] = u1;
     uv[0][1] = v1;
     uv[1][0] = u2;
@@ -141,7 +141,7 @@ void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 
     uv[2][1] = v2;
     uv[3][0] = u1;
     uv[3][1] = v2;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < ARRAY_SIZE(v); i++) {
         v[i].color = color;
         v[i].u = uv[i][0];
         v[i].v = uv[i][1];
