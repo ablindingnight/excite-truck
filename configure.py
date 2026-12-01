@@ -1199,7 +1199,7 @@ config.libs.append(
             Object(Matching, "game/loadscrn.cpp"),
             Object(Matching, "game/unlkmenu.cpp"),
             Object(Matching, "game/popwarn.cpp"),
-            Object(NonMatching, "game/multievt.cpp"),
+            Object(Matching, "game/multievt.cpp"),
             Object(Matching, "game/modeltest.cpp"),
             Object(Matching, "game/unitmenu.cpp", extra_cflags=["-opt nopropagation"]),
             Object(Matching, "game/profile.cpp"),
