@@ -253,16 +253,24 @@ void fn_8023EC94(void) {
 int fn_8023ECF8(int* result) { return lbl_8055F1C8 < fn_802E2C20(); }
 
 void fn_8023ED30(void) {
+    const char* tTitle = "Settings are corrupt";  // name unproven
+    const char* tLine1 = "Unable to load settings.";  // name unproven
+    const char* tLine2 = "Press A to continue.";  // name unproven
+    const char* b3 = "";  // name unproven
+    const char* b4 = "";  // name unproven
+    const char* b5 = "";  // name unproven
+    const char* tA = "A - Continue";  // name unproven
+    const char* b8 = "";  // name unproven
     MenuItem items[] = {
         MenuItem(lbl_8055B860, 6, NULL, -2, 13),
-        MI("title", 3, "Settings are corrupt", 4, 0),
-        MI("line1", 3, "Unable to load settings.", 4, 0),
-        MI("line2", 3, "Press A to continue.", 4, 0),
-        MenuItem("line3", "", CaptionContext(4)),
-        MI("line4", 3, "", 4, 0),
-        MI("line5", 3, "", 4, 0),
-        MI("rbutton", 3, "A - Continue", 4, 0),
-        MI("lbutton", 3, "", 4, 0),
+        MenuItem(CaptionContext(4), "title", tTitle),
+        MenuItem(CaptionContext(4), "line1", tLine1),
+        MenuItem(CaptionContext(4), "line2", tLine2),
+        MenuItem(CaptionContext(4), "line3", b3),
+        MenuItem(CaptionContext(4), "line4", b4),
+        MenuItem(CaptionContext(4), "line5", b5),
+        MenuItem(CaptionContext(4), "rbutton", tA),
+        MenuItem(CaptionContext(4), "lbutton", b8),
         MenuItem(lbl_804987E0),
     };
     lbl_8055F1C4 = 0;
