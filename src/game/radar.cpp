@@ -11,6 +11,7 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 #include "game/makeilpos.h"
+#include "game/nearzero.h"
 
 extern "C" {
 double sqrt(double x);
@@ -41,7 +42,6 @@ u32 lbl_8055E124 = MakeILPos(0x7F00, 0);
 extern const u32 lbl_8055E128 = MakeILPos(0xFFFF, 0);
 
 
-static inline int NearZero(f32 x) { return (f32)__fabs(x) <= __float_epsilon[0]; }
 
 
 // Stripped by the linker; its constants come first in the pool.

@@ -192,18 +192,7 @@ f32 CalculateViewAngleScale(u8* p, f32* scale) {
 
 
 // Cubic ease of a 0..1 screen fraction (mirrored below the midpoint).
-static inline f32 Ease(f32 x) {
-    if (x < -1.0f) {
-        return -1.0f;
-    }
-    if (x > 1.0f) {
-        return 1.0f;
-    }
-    if (x > 0.0f) {
-        return x * (-2.0f * x * x) + 3.0f * x * x;
-    }
-    return x * (-2.0f * x * x) - 3.0f * x * x;
-}
+#include "game/ease.h"
 
 // Adjusts the camera position for the player's split-screen viewport: lifts it by `lift` scaled with
 // the viewport's height, then pulls it toward the target by its vertical placement.

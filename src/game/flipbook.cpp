@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/ease.h"
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
@@ -357,19 +358,6 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
 
 void fn_80296D28(FlipBook* b) { fn_8029690C(b); }
 
-static inline f32 Ease(f32 s) {
-    f32 k;
-    if (s < -1.0f) {
-        k = -1.0f;
-    } else if (s > 1.0f) {
-        k = 1.0f;
-    } else if (s > 0.0f) {
-        k = s * (-2.0f * s * s) + 3.0f * s * s;
-    } else {
-        k = s * (-2.0f * s * s) - 3.0f * s * s;
-    }
-    return k;
-}
 
 
 static inline const ValVec3* FrameOffset(u32 flags, FlipFrame** fr, f32 k) {

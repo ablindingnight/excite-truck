@@ -46,15 +46,7 @@ static inline void StrNCopy(char* dst, const char* src, int len) {
     }
 }
 
-static inline void StrNCat(char* d, const char* s, int n) {
-    while (*d) {
-        n--;
-        d++;
-    }
-    if (n > 0) {
-        StrNCopy(d, s, n);
-    }
-}
+#include "game/strcat.h"
 
 #include "game/oframe.h"
 

@@ -13,6 +13,7 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 #include "game/makeilpos.h"
+#include "game/ease.h"
 
 
 // A ground-plane (x, z) vector.
@@ -1563,18 +1564,6 @@ void fn_8020655C(CamListen* l, int a);
 }
 
 // Smooth step on [-1, 1]: 3t^2 - 2t^3, mirrored for negative t.
-static inline f32 Ease(f32 t) {
-    if (t < -1.0f) {
-        return -1.0f;
-    }
-    if (t > 1.0f) {
-        return 1.0f;
-    }
-    if (t > 0.0f) {
-        return t * (-2.0f * t * t) + 3.0f * t * t;
-    }
-    return t * (-2.0f * t * t) - 3.0f * t * t;
-}
 
 static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == a || out == b) {

@@ -129,7 +129,7 @@ static inline void StrCat(char* d, int n, const char* s) {
     }
 }
 
-static inline int Round(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
+#include "game/round.h"
 
 extern "C" {
 

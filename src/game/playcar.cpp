@@ -157,10 +157,7 @@ static inline f32 PcFade(f32 hi, f32 lo, f32 a, f32 b) { return hi - (hi - lo) *
 static inline f32 PcAddF(f32 a, f32 b) { return a + b; }
 template <class O> static inline void PcScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
 template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32* d, f32 k) { o->x = a[0] + d[0] * k; o->y = a[1] + d[1] * k; o->z = a[2] + d[2] * k; }
-static inline f32 Clamp01(f32 x) {
-    x = 1.0f < x ? 1.0f : x;
-    return x > 0.0f ? x : 0.0f;
-}
+#include "game/clamp01.h"
 
 
 extern "C" {
@@ -328,6 +325,7 @@ public:
 inline RecorderIface::~RecorderIface(void) {}
 
 #include "game/idriver.h"
+#include "game/nearzero.h"
 
 class FieldSaver;
 
@@ -759,7 +757,6 @@ int fn_802B02C8(u8* p);
 int fn_801796C4(void);
 void fn_801B86A4(s32 car);
 
-static inline int NearZero(f32 x) { return (f32)__fabs(x) <= __float_epsilon[0]; }
 
 #define p ((u8*)this)  // the parameter itself: a named u8* copy of this recolours it (retail registers)
 void HybridDriver::v48(void) {

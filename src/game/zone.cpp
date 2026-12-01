@@ -637,6 +637,7 @@ extern "C" u32 fn_8013D18C(u32 i);
 
 #include "game/zoneresults.h"
 #include "game/makeilpos.h"
+#include "game/ease.h"
 
 // Ideal-path walker from the track map unit (0x801352B8..).
 struct CenterLine;
@@ -1835,18 +1836,6 @@ void fn_802A96E8(ZoneVec3* pts, int n, int c, s32 lite, s32 glow);
 }
 
 
-static inline f32 Ease(f32 x) {
-    if (x < -1.0f) {
-        return -1.0f;
-    }
-    if (x > 1.0f) {
-        return 1.0f;
-    }
-    if (x > 0.0f) {
-        return x * (x * -2.0f * x) + x * 3.0f * x;
-    }
-    return x * (x * -2.0f * x) - x * 3.0f * x;
-}
 
 static inline void DrawClock(const ZoneMaster* z, f32 t) {
     char buf[0x14];

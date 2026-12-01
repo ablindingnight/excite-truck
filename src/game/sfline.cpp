@@ -5,6 +5,7 @@
 #include "game/idealline.h"
 #include "game/centerline.h"
 #include "game/mathutil.h"
+#include "game/round.h"
 
 struct SFPath {
     u8 pad0[0x18];
@@ -55,7 +56,6 @@ void UpdateLapDisplay(void);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-static inline int Round(f32 x) { return x < 0.0f ? x - 0.5f : 0.5f + x; }
 
 static inline void SFCorner(V2* q, V2* o, V2* a, V2* b, f32 s, f32 t) {
     q->x = o->x + a->x * s;

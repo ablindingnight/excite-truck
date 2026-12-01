@@ -48,15 +48,7 @@ static inline void StrNCopy(char* dst, const char* src, int len) {
     }
 }
 
-static inline void StrNCat(char* d, const char* s, int n) {
-    while (*d) {
-        n--;
-        d++;
-    }
-    if (n > 0) {
-        StrNCopy(d, s, n);
-    }
-}
+#include "game/strcat.h"
 
 // One picture: its texture rectangle and its size on screen.
 struct Picture {

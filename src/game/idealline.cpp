@@ -7,6 +7,7 @@
 #include "game/plainvec.h"
 #include "game/idealline.h"
 #include "game/mathutil.h"
+#include "game/makeilpos.h"
 
 extern "C" {
 double sqrt(double x);
@@ -643,7 +644,6 @@ void fn_80136768(void) { fn_801569FC(); }
 
 }  // extern "C"
 
-static inline u32 MakeILPos(u32 seg, u32 frac) { return (seg << 16) | frac; }
 
 extern const u32 lbl_8055E0C0 = MakeILPos(0xFFFF, 0);
 u32 lbl_8055E0C4 = MakeILPos(0x7F00, 0);

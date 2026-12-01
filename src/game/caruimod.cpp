@@ -39,6 +39,8 @@ struct Vec3a {
 
 #include "game/carsetup.h"
 #include "game/mathutil.h"
+#include "game/makeilpos.h"
+#include "game/ease.h"
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
@@ -146,17 +148,6 @@ static inline int IsLeft(int i) {
 static inline f32 Sum(f32 a, f32 b) { return a + b; }
 
 // Odd smoothstep: -2|x|^3 + 3x^2 with the sign of x, for x in [-1, 1].
-static inline f32 Ease(f32 x) {
-    if (x < -1.0f) {
-        return -1.0f;
-    } else if (x > 1.0f) {
-        return 1.0f;
-    } else if (x > 0.0f) {
-        return x * (-2.0f * x * x) + 3.0f * x * x;
-    } else {
-        return x * (-2.0f * x * x) - 3.0f * x * x;
-    }
-}
 
 class CarUIModel {
 public:
@@ -665,7 +656,6 @@ WheelHit lbl_80344890[4] = {{"lf", 0.0f, 0.0f}, {"rf", 0.0f, 0.0f}, {"lr", 0.0f,
 
 ModuleTag lbl_8055F318;
 inline s16 MakeS16(s16 v) { return v; }
-static inline u32 MakeILPos(u32 seg, u32 frac) { return (seg << 16) | frac; }
 extern const u16 lbl_8055F320 = MakeS16(0x100);
 extern const u16 lbl_8055F322 = MakeS16(0x405);
 extern const u16 lbl_8055F324 = MakeS16(0x401);
