@@ -1117,7 +1117,7 @@ config.libs.append(
             Object(Matching, "game/physcol.cpp"),
             Object(Matching, "game/joint.cpp"),
             Object(Matching, "game/dbgdraw.cpp"),
-            Object(NonMatching, "game/tristrip.cpp"),
+            Object(Matching, "game/tristrip.cpp"),
             Object(Matching, "game/boneset.cpp"),
             Object(Matching, "game/animstream.cpp"),
             Object(Matching, "game/dbglod.cpp"),
