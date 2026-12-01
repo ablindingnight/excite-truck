@@ -145,11 +145,9 @@ public:
     }
     virtual ValueNode* GetChildAt(int index) {
         int i;
-        // MATCHING-AID: the pointer local moves this down the register order (selfloop.py). The real form is unknown.
-        ValueNodeImpl* self = this;
-        for (i = 0; i < self->count; i++) {
-            if (self->pairs[i].key[0] == '@' && index-- == 0) {
-                return ((ValueTable*)self->file)->FindChild(self->pairs[i].value);
+        for (i = 0; i < count; i++) {
+            if (Key(i)[0] == '@' && index-- == 0) {
+                return ((ValueTable*)file)->FindChild(Value(i));
             }
         }
         if (parent) {
@@ -173,6 +171,10 @@ public:
         return Has(key) ? GetMatrix(key) : def;
     }
     virtual f32 GetRealOr(const char* key, f32 def) { return Has(key) ? GetReal(key) : def; }
+    // Names unproven: const reads of pair i. A const method's read is not shared with another read of pairs, so the
+    // pairs pointer is loaded per use (retail; a plain pairs[i] twice shares one load, 5 rows).
+    const char* Key(int i) const { return pairs[i].key; }
+    const char* Value(int i) const { return pairs[i].value; }
     const char* name;          // offset 0x4
     const char* parentName;    // offset 0x8
     s32 count;                 // offset 0xC
