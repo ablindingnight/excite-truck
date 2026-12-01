@@ -83,7 +83,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     s32 arg2 = a2;
     // limit constants (zero + K) assigned in the pass where they are first used: MWCC hoists them and spills each
     // once, before the loop, to its home slot (declaration order = slot order from 0x1D88 down), reloading per use
-    f32 c1D88, c1D84, c1D80, c1D7C, c1D78, c1D74, c1D70, c1D6C, c1D68, c1D64, c1D60, c1D5C, c1D58, c1D54, c1D50;
+    f32 c1D88, c1D84, c1D80, c1D7C, c1D78, c1D70, c1D6C, c1D68, c1D64, c1D60, c1D5C, c1D58, c1D54, c1D50;
     Vec4f ident;
     Vec4f tmp;
     s32 sp2038;
@@ -842,8 +842,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V14C0.x = V14E0.x * V14D0.x;
         V14B0.x = (temp_f31 + ident.w);
         V14A0.x = MinF(V14C0.x, V14B0.x);
-        c1D74 = temp_f31 + lbl_805627D8;
-        V1490.x = c1D74;
+        V1490.x = (temp_f31 + lbl_805627D8);
         V1480.x = MaxF(V14A0.x, V1490.x);  // retail frsp f2,f18 = store-forward of V14A0.x
         V1450.w = V17A0.w * ((temp_f31 + lbl_805627E0));
         V1470.x = ((temp_f31 + lbl_805627DC));
@@ -860,7 +859,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V13E0.x = V1480.x * V13F0.x;
         V13D0.x = V13E0.x;
         V13B0.w = rowB8->w;
-        V1360.x = c1D74;
+        V1360.x = (temp_f31 + lbl_805627D8);
         V13A0.w = V13B0.w;
         V1390.w = V13A0.w * ((temp_f31 + lbl_805627E4));
         V1380.w = (V1390.w + V13D0.x);
@@ -930,7 +929,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1210.y = MinF(V1230.y, V1220.x);
         V1210.z = MinF(V1230.z, V1220.x);
         V1210.w = MinF(V1230.w, V1220.x);
-        V1200.x = c1D74;
+        V1200.x = (temp_f31 + lbl_805627D8);
         V11F0.x = MaxF(V1210.x, V1200.x);
         V11F0.y = MaxF(V1210.y, V1200.x);
         V11F0.z = MaxF(V1210.z, V1200.x);
@@ -996,7 +995,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V10B0.y = MinF(V10D0.y, V10C0.x);
         V10B0.z = MinF(V10D0.z, V10C0.x);
         V10B0.w = MinF(V10D0.w, V10C0.x);
-        V10A0.x = c1D74;
+        V10A0.x = (temp_f31 + lbl_805627D8);
         V1090.x = MaxF(V10B0.x, V10A0.x);
         V1090.y = MaxF(V10B0.y, V10A0.x);
         V1090.z = MaxF(V10B0.z, V10A0.x);
@@ -1005,7 +1004,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1080.y = AbsF(V1090.y);
         V1080.z = AbsF(V1090.z);
         V1080.w = AbsF(V1090.w);
-        V1070.x = c1D74;
+        V1070.x = (temp_f31 + lbl_805627D8);
         V1060.x = V1080.x * V1070.x;
         V1060.y = V1080.y * V1070.x;
         V1060.z = V1080.z * V1070.x;
