@@ -2480,16 +2480,20 @@ void fn_8019743C(u8* d, u8* out) {
     if (F32(d, 0xE0) > 0.05f) {
         // The target still tests the line-switch blend (now - switch time < length) here and drops the result,
         // like the dead spin clamp in cardmg DetachWheelFromCar; the original's use of it is unknown.
+        // PROVISIONAL: the blend picks the line record the target point is read from (both arms the same here).
+        // The empty arm is a register copy that only disappears after scheduling, and the avoidance offset (0xE4)
+        // is read after the join: retail's order (an `at` read before the test, as before, scheduled it early).
         int blend = F32(d, 0x26C) - F32(d, 0x1D0) < 1.5f;
-        f32 at = F32(d, 0xE4);
+        u8* line = d;
         if (blend) {
-            at = F32(d, 0xE4);
+            line = d;
         }
+        f32 at = F32(d, 0xE4);
         U8(d, 0x250) = 1;
         V2 ex;
         V2C tgt;
-        tgt.x = F32(d, 0x48) + F32(d, 0x58) * at;
-        tgt.y = F32(d, 0x4C) + F32(d, 0x5C) * at;
+        tgt.x = F32(line, 0x48) + F32(line, 0x58) * at;
+        tgt.y = F32(line, 0x4C) + F32(line, 0x5C) * at;
         ex.x = tgt.x;
         f32 xv = ((V2*)out)->x;
         f32 yv = ((V2*)out)->y;
