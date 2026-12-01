@@ -698,6 +698,16 @@ inline Arena::~Arena(void) {
 
 
 
+// Declared before first use (standard C++: specialization before instantiation); defined after their first caller (emission order).
+template <> RArray<SetStat>::RArray(int n, const char* tag);
+template <> void RArray<SetStat>::Push(const SetStat& v);
+template <> int RArray<SetStat>::Count(void);
+template <> SetStat* RArray<SetStat>::At(int i);
+template <> RArray<ObjSet>::RArray(int n, const char* tag);
+template <> ObjSet* RArray<ObjSet>::Add(void);
+template <> int RArray<ObjSet>::Count(void);
+template <> ObjSet* RArray<ObjSet>::At(int i);
+
 // Reads the time limit, loads every object file, counts the ring sets and builds the per-set stats.
 /* Helper name unproven: Arena::Init is this one inline body. Retail numbers its locals as an expanded inline's
    objects (declared at first use), with the new-expression's pointer temporary between cfg and t; as Init's own
