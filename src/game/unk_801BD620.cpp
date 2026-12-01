@@ -67,6 +67,8 @@ static inline f32 Add2(f32 a, f32 b) { return a + b; }  // by-value inline helpe
 static inline f32 Sub2(f32 a, f32 b) { return a - b; }  // by-value inline helper, name unproven
 static inline f32 Mul2(f32 a, f32 b) { return a * b; }  // by-value inline helper, name unproven
 static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
+static inline f32 MulAddR(const f32& a, const f32& b, const f32& c, const f32& d) { return (a * b) + (c * d); }  // const-reference inline helper, name unproven
+static inline f32 SqV(f32 a) { return a * a; }  // by-value square (Sq takes a reference), name unproven
 // Setup shape (2026-11-30, measured against the target's block cuts and stack slots; handoff/TC_G10d_HANDOFF_fn_801BA088):
 // the row indices are s16 parameters copied into ints (the MR/EXTSH copies put the first 100-PCode block cut where the target
 // has it); every row pointer is declared at its first use inside the loop and hoisted by the compiler (target slot order =
@@ -345,7 +347,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V19A0;
         V19A0.x = V19B0.x * V19D0.x;
         V19A0.y = V19B0.y * V19D0.y;
-        tmp.y = (V1B90.y * V19A0.x) + (V1B70.y * V19A0.y);
+        tmp.y = (V1B90.y * V19A0.x) + (Mul2(V1B70.y, V19A0.y));
         V19A0.z = V19B0.z * V19D0.z;
         tmp.x = (V1B90.x * V19A0.x) + (V1B70.x * V19A0.y);
         tmp.z = (V1B90.z * V19A0.x) + (V1B70.z * V19A0.y);
@@ -457,7 +459,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1890.z = ValueOf((V1900.x * V1900.y) - (V1900.z * temp_f16_6));
         Vec4f V1880;
         V1880.z = ValueOf((V1900.x * V1900.y) + (V1900.z * temp_f16_6));
-        V1880.x = ValueOf((V1900.y * V1900.z) + (V1900.x * temp_f16_6));
+        V1880.x = ValueOf(MulAddR(V1900.y, V1900.z, V1900.x, temp_f16_6));
         V1B50.y = ValueOf(V1B50.w + V1880.x);
         V1B90.z = V1B50.w + ((V1900.z * V1900.x) + (V1900.y * temp_f16_6));
         V1B90.y = V1890.z;
@@ -1154,7 +1156,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E30.w = V0E40.w;
         V0E20.z = (V0E90.z + V0E30.z);
         V0E30.y = V0E40.y;
-        V0E20.x = (V0E90.x + V0E30.x);
+        V0E20.x = Add2(V0E90.x, V0E30.x);
         V1000.x = V0E20.x;
         V0E10.y = (V0E90.y - V0E30.x);
         V0E00.w = (V0E90.w - V0E30.z);
@@ -1289,7 +1291,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0A40;
             V0A40.y = (MaxF(V0A70.y, V0A50.y));
             Vec4f V0A30;
-            V0A30.y = V0A40.y;
+            V0A30.y = ValueOf(V0A40.y);
             VSCALE(V0A20, V0C80, V0A30.y);
             Vec4f V0A10(V0A20);
             VSCALE(V0A00, V0CB0, V16D0.x);
@@ -1392,7 +1394,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0620.y = (temp_f31 + V0630.x);
             Vec4f V0610((temp_f31 + lbl_80562824));
             Vec4f V0600;  // retail stack object 0x0600 (restored)
-            V0600.y = (V06E0.y * V06E0.y);
+            V0600.y = SqV(V06E0.y);
             Vec4f V05F0((V0610.x * V0600.y));
             Vec4f V05E0((temp_f31 + lbl_80562828));
             Vec4f V05D0((V05E0.x * V06E0.y));

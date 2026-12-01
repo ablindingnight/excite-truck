@@ -122,7 +122,7 @@ int fn_801E9E78(void* h, ValVec3* p, ValVec3* n, s32* surface);
 void InitializeVehiclePhysicsParams(CarSetup* out);
 void* memcpy(void* dst, const void* src, size_t n);
 void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_801BA088(MVec4* t, int a, int b, s16 c);
+void fn_801BA088(void* t, s16 a, s16 b, s16 c);
 void __ct__4VPosFfff(ValVec3* v, f32 x, f32 y, f32 z);
 s32 lbl_8055A920 = -1;
 MVec4* CopyVector4(MVec4* out, const MVec4* in);
