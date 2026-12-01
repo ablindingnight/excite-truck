@@ -177,14 +177,14 @@ SkagGrid* lbl_804BE248[128];      // by radius
 
 // Moves a point of a size x size square into the frame of its quadrant.
 static inline f32 Dot2(f32 ax, f32 bx, f32 ay, f32 by) { return ax * bx + ay * by; } /* Helper name unproven */
+static inline f32 Sum2(f32 a, f32 b) { return a + b; } /* name unproven */
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     f32 s[2];
     f32 t;  /* named y ratio declared before c (form unproven): inline locals number in reverse declaration order */
-    f32 c = size * mid;
-    f32 dx = pt[0] - c;
-    f32 dy = pt[1] - c;
+    f32 dx = pt[0] - size * mid;
+    f32 dy = pt[1] - size * mid;
     u16 q = 0;
-    int a = dx + dy > 0.0f;  // int flags (form unproven): bool gives retail's code but another value kind
+    int a = Sum2(dx, dy) > 0.0f;  // int flags (form unproven): bool gives retail's code but another value kind
     int b = -dx + dy > 0.0f;
     if (a) {
         q |= 1;
@@ -194,9 +194,9 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     }
     u16 map[4] = {2, 3, 1, 0};
     quad = map[q];
-    t = (pt[1] - c) / size;
+    t = (pt[1] - size * mid) / size;
     s[1] = t;
-    s[0] = (pt[0] - c) / size;
+    s[0] = (pt[0] - size * mid) / size;
     const f32* u = kAxes[quad];
     const f32* v = kAxes[(quad + 1) & 3];
     x = Dot2(u[0], s[0], u[1], s[1]);
@@ -205,17 +205,17 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
 
 // Inverse of Place: back into a size x size square.
 // Name unproven.
-static inline f32 SkagUnplacedCoordinate(f32 center, f32 u, f32 scaledX, f32 v, const f32& y, f32 size) {
-    return center + u * (scaledX / 2) + v * ((y * size) / 2);
+static inline f32 SkagUnplacedCoordinate(f32 center, f32 u, f32 scaledX, f32 v, f32 scaledY) {
+    return center + u * (scaledX / 2) + v * (scaledY / 2);
 }
 
 inline void SkagPoint::Unplace(f32* out, f32 size) const {
-    f32 c = size / 2.0f;
     f32 sx = x * size;
+    f32 sy = y * size;
     const f32* v = kAxes[(quad + 1) & 3];
     const f32* u = kAxes[quad];
-    out[0] = SkagUnplacedCoordinate(c, u[0], sx, v[0], y, size);
-    out[1] = SkagUnplacedCoordinate(c, u[1], sx, v[1], y, size);
+    out[0] = SkagUnplacedCoordinate(size / 2.0f, u[0], sx, v[0], sy);
+    out[1] = SkagUnplacedCoordinate(size / 2.0f, u[1], sx, v[1], sy);
 }
 
 // A child grid: one bag per rad x rad block, built from the four parent cells around it.
@@ -321,7 +321,7 @@ static inline int ChildCount(ValueNode* node, int rad) {
 static inline f32 ScaledSpan(f32 rad, f32 span) { return rad * span; }
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     : SkagVec<SkagPoint>(ChildCount(node, rad)) {
-    f32 half = (rad / 2) * RootSquareSize();
+    f32 half = ScaledSpan(rad / 2, RootSquareSize());
     f32 size = ScaledSpan(rad, RootSquareSize());
     s32 taken[4] = {0, 0, 0, 0};
     int q = fn_80129D90(0, 0, 4);
