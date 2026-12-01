@@ -334,7 +334,7 @@ void fn_8018185C(u8* p, const f32* v) {
     f32 d = F32(p, 0x1C);  /* values built up in place (form unproven): each half is its own object */
     d = d - r0;
     f32 a = (hp - peak) / MaxF(EngineSquare(d), 0.00001f);
-    // A conversion by one (form and field unproven; x / 1.0f and x - 0.0f forms are known elsewhere in this unit):
+    // MATCHING-AID (unproven form): a conversion by one (form and field unproven; x / 1.0f and x - 0.0f forms are known elsewhere in this unit):
     // the divide folds away and the read and write-back leave no instruction (the store goes in the load/store
     // peephole after colouring, then the load is dead), but the value holds a register while the lower curve is
     // coloured. That is what puts `a` in f31 and gives retail's frame. Any field not otherwise touched before the
