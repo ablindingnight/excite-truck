@@ -1115,13 +1115,17 @@ void fn_801E8F10(const RaceSetup* s) {
         fn_80127464();
         LoadTimerMark(lbl_804881E8, 500.0f);
         {
-            Racer r(*d, i);
+            // Constructed through a pointer (PROVISIONAL, unproven): retail builds &r once into the ctor's this and the two
+            // CarModel calls (addi r1,8 then +member offset; &r before d in the args). Placement new gives exactly that
+            // but adds a null check (2 instrs) retail does not have; the original construct is still open.
+            u32 rbuf[sizeof(Racer) / 4];
+            Racer* rp = new (rbuf) Racer(*d, i);
             switch (d->type) {
             case 'S':
-                m = new ("GhostCarObject") PlayerCarModel(&r, (CarDef*)d);
+                m = new ("GhostCarObject") PlayerCarModel(rp, (CarDef*)d);
                 break;
             default:
-                m = new ("CarObject") CarModel(&r, d);
+                m = new ("CarObject") CarModel(rp, d);
                 break;
             }
         }
