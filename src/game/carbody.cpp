@@ -360,7 +360,7 @@ void fn_8018185C(u8* p, const f32* v) {
     F32(p, 0x10) = F32(p, 0x18) + -2.0f * b * top;
     F32(p, 0x14) = peak2 + b * EngineSquare(top);
 }
-static f32 RpmFromRad(f32 w) { return w / 0.10472f; } /* Helper name unproven */
+static f32 RpmFromRad(f32 w) { return w / 0.10471976f; } /* Helper name unproven */
 
 
 void fn_801819A0(u8* p, const u8* cfg, f32 a, f32 b, f32 c) {
