@@ -275,10 +275,12 @@ static inline void SwapHalfS(void* p, u8& t) { u8* b = (u8*)p; t = b[0]; b[0] = 
 static inline void SwapWordS(void*, u8&) {}
 static inline void SwapHalfS(void*, u8&) {}
 #endif
+/* Helper name unproven: the vector as a three-word loop with an unsigned bound (unrolled by the backend). */
 static inline void SwapVec(PVec3* v, u8& sc) {
-    SwapWordS(&v->x, sc);
-    SwapWordS(&v->y, sc);
-    SwapWordS(&v->z, sc);
+    f32* f = &v->x;
+    for (int j = 0; j < 3u; j++) {
+        SwapWordS(&f[j], sc);
+    }
 }
 
 static inline void SwapCell(PCell* c, u8& sc) {
@@ -288,17 +290,7 @@ static inline void SwapCell(PCell* c, u8& sc) {
     SwapWordS(&c->end, sc);
 }
 
-static inline void SwapTri(PTri* t, u8& sc) {
-    SwapHalfS(&t->flags, sc);
-    for (int k = 0; k < 3; k++) {
-        SwapHalfS(&t->v[k], sc);
-        SwapVec(&t->edge[k], sc);
-    }
-    SwapVec(&t->n, sc);
-    SwapWordS(&t->d, sc);
-}
-
-/* The header is swapped as a loop over its six words (SwapWordB(p + i * 4), the trackmod FlareSourceTMH::Swap
+/* The header is swapped as a loop over its six words (SwapWordB per word; the trackmod FlareSourceTMH::Swap
    spelling): before unrolling, the byte addresses have no known offset, so their alias is the whole object and the
    scheduler keeps every byte load/store in order while still moving the field loads and loop counters (retail).
    Written as six SwapWord(&m->field) calls the bytes get exact offsets and interleave. (TC 2026-11-22, schedray) */
@@ -313,16 +305,36 @@ static inline void SwapCells(PMesh* m) {
         SwapCell((PCell*)p, sc);
     }
 }
-/* Helper names unproven: per-table swap loops */
+/* Helper names unproven: per-table swap loops. The triangle record is swapped in place with the loop's own
+   v/e sub-pointers (locals declared between i and off, the record pointer before the counter). Their addi forms
+   live until register allocation and are folded into displacements only afterwards (post-RA ADDI_L_S), so they
+   take r6/r7 and push the counter/pointer to retail's r8/r9 (FACTS ADDPROP-ONE-LINK-PER-INVOCATION; Fable/TC 2026-11-30). */
 static inline void SwapTris(PMesh* m) {
-    int i;
     u8* p;
+    int i;
+    s16* v;
+    PVec3* e;
     int off;
     u8 sc;
+    int k;
     for (i = 0, off = 0; i < m->numTris; off += sizeof(m->tris[0]), i++) {
         p = (u8*)m->tris + off;
-        SwapTri((PTri*)p, sc);
+        SwapHalfS(&((PTri*)p)->flags, sc);
+        v = ((PTri*)p)->v;
+        e = ((PTri*)p)->edge;
+        for (k = 0; k < 3; k++, v++, e++) {
+            SwapHalfS(v, sc);
+            SwapVec(e, sc);
+        }
+        SwapVec(&((PTri*)p)->n, sc);
+        SwapWordS(&((PTri*)p)->d, sc);
     }
+}
+/* Helper name unproven: straight three-word vector swap for the vertex table. */
+static inline void SwapVec3(PVec3* v, u8& sc) {
+    SwapWordS(&v->x, sc);
+    SwapWordS(&v->y, sc);
+    SwapWordS(&v->z, sc);
 }
 /* Helper name unproven */
 // PROVISIONAL vertex operation: same real counted record/byte-stride ownership as the cell operation.
@@ -333,7 +345,7 @@ static inline void SwapVerts(PMesh* m) {
     u8 sc;
     for (i = 0, off = 0; i < m->numVerts; off += sizeof(PVec3), i++) {
         p = (u8*)m->verts + off;
-        SwapVec((PVec3*)p, sc);
+        SwapVec3((PVec3*)p, sc);
     }
 }
 // PROVISIONAL resource-slice API: returned table starts and the updated cursor are all consumed.
@@ -342,12 +354,12 @@ static inline u8* TakeTableBytes(u8*& cursor, u32 bytes) {
     cursor += bytes;
     return start;
 }
-#pragma push
-#pragma ppc_unroll_instructions_limit 100
+/* Header words indexed as a u32 array (spelling unproven): no constant propagation is needed for the six
+   addresses, so AddPropagation's third invocation never runs and the triangle sub-pointers survive to allocation. */
 void fn_801CFA48(PMesh* m) {
     int i;
     for (i = 0; i < 6; i++) {
-        SwapWordB((u8*)m + i * 4);
+        SwapWordB((u8*)&((u32*)m)[i]);
     }
     u8* tableCursor = (u8*)(m + 1);
     m->cells = (PCell*)TakeTableBytes(tableCursor, m->numCells * sizeof(PCell));
@@ -357,7 +369,6 @@ void fn_801CFA48(PMesh* m) {
     SwapVerts(m);
     SwapTris(m);
 }
-#pragma pop
 
 PMesh* fn_801CFEAC(const char* name) {
     u32 ver = 1;
