@@ -1406,9 +1406,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V04F0;
             Vec4f V04E0((temp_f31 + ident.w));
             Vec4f V04D0((V04E0.x - V0500.w));
+            V04F0.w = (V0500.w * V0620.y);
             Vec4f V04C0((V04D0.x * V0590.z));
             Vec4f V04B0;  // retail stack object 0x04B0 (restored)
-            V04F0.w = (V0500.w * V0620.y);
             Vec4f V04A0;
             V04B0.w = ValueOf(V04F0.w + V04C0.x);
             V04A0.y = ValueOf(temp_f31 + V04B0.w);
