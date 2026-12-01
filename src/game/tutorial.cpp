@@ -144,12 +144,6 @@ TaskList lbl_8042FDEC;
 // TVec3: valvec3.h's ValVec3.
 typedef V2 TVec2; // Shared actual ParseBoundPoints point storage.
 static inline f32 Dot2(f32 ax, f32 bx, f32 az, f32 bz) { return ax * bx + az * bz; }
-static inline TVec2 Mid2(const TVec2& a, const TVec2& b) { /* Helper name unproven */
-    TVec2 r;
-    r.x = a.x + (b.x - a.x) / 2.0f;
-    r.y = a.y + 0.5f * (b.y - a.y);
-    return r;
-}
 
 typedef Bound TPath; // Shared actual producer: n at0, cap at4, points at8.
 
