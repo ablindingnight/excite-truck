@@ -676,7 +676,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     int ty;
     s32* rt;
     Bound* b;
-    int rainbow;
+    bool rainbow;
     int count;
     int id;
     f32 len;
@@ -722,12 +722,9 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     for (k = 1; k < limit; k++) {
         len += Dist(&b->pts[k - 1], &b->pts[k]);
     }
-    steps = 1;
     {
         int s = (int)(len / params[1]);
-        if (s > 1) {
-            steps = s;
-        }
+        steps = s > 1 ? s : 1;
     }
     spacing = len / (f32)steps;
     m->BeginGroup(b, id);
