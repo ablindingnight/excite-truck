@@ -166,22 +166,20 @@ inline void Swap(T& a, T& b) {
     b = t;
 }
 
+// Helper name unproven (invented): swaps two elements by unsigned index. The unsigned index keeps IRO from turning
+// a[i] into a pointer walker (FACTS IRO-SR-POINTER-VS-OFFSET), which gives retail's offset loop in Shuffle.
+template <class T>
+inline void SwapAt(T* a, u32 i, u32 j) {
+    T t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+}
+
 template <class T>
 void Shuffle(T* a, int n) {
-    // MATCHING-AID: byte-offset counter divided back to an index (found by upstream); revisit.
-    int last;
-    int off;
-    int i;
-    i = 0;
-    last = n - 1;
-    off = 0;
-    while (i < last) {
+    for (int i = 0; i < n - 1; i++) {
         int j = fn_80129D90(0, i + 1, n);
-        T t = a[off / (int)sizeof(T)];
-        a[off / (int)sizeof(T)] = a[j];
-        a[j] = t;
-        i++;
-        off += sizeof(T);
+        SwapAt(a, i, j);
     }
 }
 
