@@ -126,6 +126,7 @@ struct PickupObjMan {
     PickupObjMan(void);
     ~PickupObjMan(void);
     void BeginGroup(Bound* b, int id);
+    PickupGroup* NextGroup(void) { return &groups.data[groups.count++]; }  /* Helper name unproven */
     void EnableGroups(int id) {
         int i;
         for (i = 0; i < groups.count; i++) {
@@ -159,7 +160,7 @@ template <class A, class B> static inline f32 DistSq(const A& a, const B& b) {
     return d.x * d.x + d.y * d.y;
 }
 inline void PickupObjMan::BeginGroup(Bound* b, int id) {
-    PickupGroup* g = &groups.data[groups.count++];
+    PickupGroup* g = NextGroup();
     if (b) {
         int i;
         g->hasBound = 1;
@@ -656,9 +657,6 @@ static inline f32 DistC(f32 ax, f32 ay, f32 bx, f32 by) {
     return sqrt(d.x * d.x + d.y * d.y);
 }
 
-/* Helper name unproven: start a pickup group for a whole bound. */
-static inline void BeginBoundGroup(PickupObjMan* m, Bound* b) { m->BeginGroup(b, -1); }
-
 static inline f32 Dist(const BoundPt* a, const BoundPt* b) {
     V2 d;
     d.y = b->y - a->y;
@@ -886,7 +884,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
     if (strcasecmp(n->GetName(), "coin_box_2") == 0) {
         pick = fn_801698B8;
     }
-    BeginBoundGroup(m, b);
+    m->BeginGroup(b, -1);
     f32 hr = Mul(0.5f, rest);
     for (i = 0; i <= nx; i++) {
         f32 t = (hr + (f32)i * params[0]) / w;
