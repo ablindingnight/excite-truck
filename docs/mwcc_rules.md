@@ -427,6 +427,12 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 - **Source shape.** One pointer with several displacements means the index was scaled before the field offset
   (`(Vec4*)c + i` then members); `&c->a[i]` and `&c->b[9 + i]` give one induction variable per array. A
   hand-advanced pointer (`p += stride`) is a named local, incremented last.
+- **Pointer walker or offset induction** (observation, one witness: `objplace` Shuffle). For `a[i]` in a loop, IRO
+  reduces the outermost reducible address expression. `a + (x << c)` counts as reducible only when `x` is a variable
+  seen through value-preserving casts (same signedness and not narrower, or unsigned to a wider signed type). An
+  `int` index (sign-preserving) gives a stepped pointer (`mr rP,a; lwz 0(rP); addi rP,4`); a `u32` index on a
+  signed-long address does not reduce at that level, and the back end then makes the offset induction retail shows
+  (`li rO,0; lwzx a,rO; addi rO,4`). If retail has the offset form, check the signedness of the index type.
 
 ### 3.6 Add, copy and constant propagation
 
@@ -483,6 +489,18 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 - **Branches that do nothing.** A kept null test whose inner branch emits nothing is the same value assigned
   again inside it; empty `if` bodies are removed entirely.
 - **Inline alias checks** (`if (out == in)`) on two distinct locals are not folded.
+- **Deleted after colouring, yet it held a register** (observation, one witness: `carbody` fn_8018185C). A read and
+  write-back of the same field in one block (`m = m / 1.0f;`, `m = 1.0f * m;`, `m = m;`, `Set(Get())`) is removed
+  by the peephole pass that runs *after* register colouring: the store-back and then its now-dead load disappear.
+  While the interference graph was built the loaded value was live from the load to the store, so it took a
+  register and pushed its neighbours up, but it leaves no instruction. Compound forms (`m /= 1.0f`) fold away
+  earlier and do nothing. Symptom: every visible register explains itself except one colour that no visible value
+  holds (often a missing callee-saved register or frame). The field must not be accessed elsewhere in that block.
+- **Const-ness of pointer parameters sets alias classes** (same witness). Accesses through a pointer-to-const
+  parameter are not in the worst-case alias set; through a non-const pointer they are. The epilogue's register
+  restores carry the worst-case alias, so in pass 2 they may move above stores made through a `const T*` parameter
+  but not above stores through a `T*` one. Restores sitting after the last stores in retail means that pointer was
+  non-const.
 
 ### 3.10 Operand order of commutative operations
 
@@ -525,6 +543,12 @@ matters is the *kind* of each operand:
   came from such a function.
 - **A constant a unit reads from another unit's `.sdata2`** is a named `extern const` defined in that other unit.
 - **Floats one ulp off** a literal were written as a product (`0.1f * 0.1f`).
+- **Pool entries are created before dead code is removed** (observation, one witness: `carbody`). A float literal's
+  `.sdata2` entry is made when the front end lowers the expression, before IRO deletes dead code. So a dead use
+  (`(void)(-2.0f * a);`, a store to a local that is overwritten later) places the literal in the pool at that point
+  and emits nothing else. `const f32 k = -2.0f;` and `if (0) ...` fold away first and do not. Use it when every
+  function matches but the unit's `.sdata2` order does not: retail created that literal earlier than its first
+  real use.
 
 ### 4.2 Strings
 
@@ -546,6 +570,10 @@ matters is the *kind* of each operand:
   inline members doubles it.
 - **Strings of stripped functions**: write them in a never-called static function, not a `static const char*`
   array (the array is real `.data`).
+- **Classes in an unnamed namespace pool their inline functions' literals** (observation: `ovlayout`, `stunts`).
+  In-class members of a class declared in `namespace { }` are local, not weak, so their string literals join the
+  unit's ordinary pool and are shared with identical strings elsewhere in the unit, where the same members of a
+  named class would get their own weak copies. Thunks and vtables without a key function stay weak.
 
 ### 4.3 Function emission order
 
@@ -571,6 +599,19 @@ matters is the *kind* of each operand:
   `dont_inline` is read at the definition.
 - **A preceding function's shape can leak** (observation, one witness). A function exact when compiled alone but not in its unit can depend on
   the preceding function's source form.
+- **Members of class templates compile at the end of the unit** (`drone`, confirmed with small test files).
+  Non-inline members of a class template (`template <...> R X<...>::f()` written outside the class) are
+  instantiated at the end of the translation unit, after the vtables ordinary code needed, and are not inlined.
+  They come out in passes, and vtables first needed by template code are written between those passes, so the
+  retail signature is a tail of functions whose strings sit after a vtable batch, called with `bl` from early
+  functions, with literals shared between instances of the same template. A function template defined before its
+  first use is the other case: it follows its caller.
+- **A virtual call emits the inline copy right after its caller** (observation, one witness: `crushmaster`). Calling
+  a virtual slot whose implementation is an inline function makes the compiler emit that inline's weak out-of-line
+  copy right after the calling function (in the end-of-unit batch if the caller itself is deferred), although the
+  call goes through the vtable. Across units the first such copy in link order is the one kept. A tiny stub
+  function stranded in an unrelated unit is usually the inline default of a base-class slot, emitted where some
+  unit first called that slot virtually.
 
 ### 4.4 Vtables
 
@@ -668,6 +709,11 @@ matters is the *kind* of each operand:
   non-constant ones.
 
 ---
+- **A `const T&` parameter copies only computed arguments** (observation, one witness: `fn_801BA088`). Passing a
+  computed value (`f(a * b)`) to an inline that takes `const f32&` makes a hidden object and returns it by value:
+  two register copies before the result is used. Passing a plain variable or field (`f(v.x)`) adds nothing. This
+  matters when counting instructions against a block cut (2.2): each computed argument through
+  such a helper costs two.
 
 ## 6. Workflow
 
