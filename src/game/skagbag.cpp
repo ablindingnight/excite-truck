@@ -317,10 +317,12 @@ static inline int ChildCount(ValueNode* node, int rad) {
     return fn_80129D90(0, lo, hi + 1);
 }
 
+// The bag size as a float product: a by-value helper makes rad a float formal (name and helper unproven).
+static inline f32 ScaledSpan(f32 rad, f32 span) { return rad * span; }
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     : SkagVec<SkagPoint>(ChildCount(node, rad)) {
     f32 half = (rad / 2) * RootSquareSize();
-    f32 size = rad * RootSquareSize();
+    f32 size = ScaledSpan(rad, RootSquareSize());
     s32 taken[4] = {0, 0, 0, 0};
     int q = fn_80129D90(0, 0, 4);
     int i = 0;
