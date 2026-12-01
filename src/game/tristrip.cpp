@@ -167,6 +167,9 @@ int fn_801E5370(int max, int subdiv, f32 scale) {
 /* Helper name and ownership unproven: read a computed ribbon coordinate. */
 static inline f32 RibbonCoordinateValue(const f32& value) { return value; }
 
+/* Helper name unproven. */
+static inline f64 SumD(f32 a, f32 b) { return a + b; }
+
 void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha) {
     if (lbl_80487C88.count >= lbl_80487C88.max) {
         fn_802E317C("tristrip: exceeded skid vert limit");
@@ -226,9 +229,9 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             f32 h1 = 1.0f + (2.0f * t3 - 3.0f * t2);
             f32 h3 = -2.0f * t3 + 3.0f * t2;
             lbl_80487578[nv].pos.x = tp.x + lbl_80487C88.p0.x * h1 + h3 * a.x;
-            lbl_80487578[nv].pos.y = RibbonCoordinateValue(tp.y + lbl_80487C88.p0.y * h1) + a.y * h3;
+            lbl_80487578[nv].pos.y = (f32)SumD(tp.y, lbl_80487C88.p0.y * h1) + a.y * h3;
             lbl_80487578[nv].u = 0.0f;
-            lbl_80487578[nv].pos.z = tp.z + lbl_80487C88.p0.z * h1 + a.z * h3;
+            lbl_80487578[nv].pos.z = (f32)SumD(tp.z, lbl_80487C88.p0.z * h1) + a.z * h3;
             lbl_80487578[nv].v = t;
             lbl_80487578[nv].color = c;
             nv++;
