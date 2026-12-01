@@ -1266,7 +1266,7 @@ config.libs.append(
             Object(Matching, "game/trail.cpp"),
             Object(Matching, "game/precip.cpp"),
             Object(Matching, "game/stuntpart.cpp"),
-            Object(NonMatching, "game/artanim.cpp"),
+            Object(Matching, "game/artanim.cpp"),
             Object(Matching, "game/stub13.cpp"),
             Object(Matching, "game/cartags.cpp"),
             Object(Matching, "game/birds.cpp"),
