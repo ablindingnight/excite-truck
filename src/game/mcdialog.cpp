@@ -401,9 +401,10 @@ int fn_8023F4B8(void) {
 int fn_8023F694(void) {
     const char* overwrite = "Overwrite Old Game?";  // name unproven
     const char* savedGame = "There is a saved game on this memory";  // name unproven
-    const char* blank = "";  // name unproven
     const char* willOverwrite = "card. Saving now will overwrite";  // name unproven
     const char* previous = "your previous saved game.";  // name unproven
+    const char* blank = "";  // name unproven
+    const char* blank2 = "";  // name unproven
     const char* saveText = "SAVE";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
@@ -411,11 +412,11 @@ int fn_8023F694(void) {
         DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
         DlgItem(CaptionContext(4), "title", overwrite),
         DlgItem("line1", 3, savedGame, 4, 0),
-        DlgItem("line2", 3, willOverwrite, 4, 0),
+        DlgItem(CaptionContext(4), "line2", willOverwrite),
         DlgItem(CaptionContext(4), "line3", previous),
-        DlgItem(CaptionContext(4), "line4", blank),
-        DlgItem("line5", "", CaptionContext(4)),
-        DI("rbutton", 3, saveText, 4, 0),
+        DlgItem("line4", blank, CaptionContext(4)),
+        DlgItem(CaptionContext(4), "line5", blank2),
+        DlgBlank("rbutton", saveText, 4),
         DlgItem("lbutton", dontSave, CaptionContext(4)),
         DlgItem(lbl_804987E0),
     };
