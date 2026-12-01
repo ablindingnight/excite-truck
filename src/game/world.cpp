@@ -1100,10 +1100,26 @@ CarTypeMap* fn_801E8EA4(int type) {
     return m;
 }
 
+// Helper name unproven (form unproven): fills the Racer through a pointer. Retail reaches the stack Racer through a
+// pointer set up once before the loop (rp below): its member addresses stay &r + offset (addi r1,8 then +24/+88) and
+// &r is formed before d in both CarModel calls. Built in place with the inline ctor, &r + k folds to one offset; a
+// pointer assigned inside the loop is hoisted by LICM and adds a guarded preheader; placement new adds a null check.
+static inline void InitRacer(Racer* r, const CarDef& d, int i) {
+    r->def = d;
+    r->index = i;
+    CarTypeMap* m = fn_801E8EA4(d.type);
+    r->model = m->f8;
+    r->tag = m->tag;
+    memset(r->zero, 0, sizeof(r->zero));
+    fn_801E9DC4(r->zero + 0x40);
+}
+
 void fn_801E8F10(const RaceSetup* s) {
     const RaceCars* cars;
     const CarDef* d;
     int i;
+    u32 rbuf[sizeof(Racer) / 4];
+    Racer* rp = (Racer*)rbuf;
     fn_8012E81C("hobbyset.res");
     fn_8012E81C("part.res");
     cars = &s->cars;
@@ -1115,11 +1131,7 @@ void fn_801E8F10(const RaceSetup* s) {
         fn_80127464();
         LoadTimerMark(lbl_804881E8, 500.0f);
         {
-            // Constructed through a pointer (PROVISIONAL, unproven): retail builds &r once into the ctor's this and the two
-            // CarModel calls (addi r1,8 then +member offset; &r before d in the args). Placement new gives exactly that
-            // but adds a null check (2 instrs) retail does not have; the original construct is still open.
-            u32 rbuf[sizeof(Racer) / 4];
-            Racer* rp = new (rbuf) Racer(*d, i);
+            InitRacer(rp, *d, i);
             switch (d->type) {
             case 'S':
                 m = new ("GhostCarObject") PlayerCarModel(rp, (CarDef*)d);
