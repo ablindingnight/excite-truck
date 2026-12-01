@@ -496,6 +496,31 @@ void fn_802D4C44(Surf* s) {
     }
 }
 
+static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) { /* Helper name unproven */
+    f32 wa = lbl_804CA308[v->ia];
+    f32 wb = lbl_804CA308[v->ib];
+    f32 a = DecodeMorphDelta(v->da);
+    f32 b = DecodeMorphDelta(v->db);
+    o->x = p.x;
+    o->y = p.y + a * wa + b * wb;
+    o->z = p.z;
+}
+
+static inline void SkinYMorphVertex(V3* o, const SkinYMorphVtx* v) { /* Helper name unproven */
+    const BVec* ba = &lbl_804DB068[v->b0];
+    const BVec* bb = &lbl_804DB068[v->b1];
+    f32 w0 = (1.0f / 255) * v->w0;
+    f32 w1 = (1.0f / 255) * v->w1;
+    V3 p;
+    p.x = v->x + ba->x * w0;
+    p.y = v->y + ba->y * w0;
+    p.z = v->z + ba->z * w0;
+    p.x = p.x + bb->x * w1;
+    p.y = p.y + bb->y * w1;
+    p.z = p.z + bb->z * w1;
+    ApplySkinYMorph(o, p, v);
+}
+
 void fn_802D4ECC(Surf* s) {
     SkinYMorphVtx* v;
     int n = s->nverts;
@@ -504,25 +529,7 @@ void fn_802D4ECC(Surf* s) {
     if (out) {
         V3* o = out;
         for (int i = n; i > 0; i--) {
-            V3 p;
-            f32 w0, w1, wa, b, a, wb;
-            const BVec* ba = &lbl_804DB068[v->b0];
-            const BVec* bb = &lbl_804DB068[v->b1];
-            w0 = (1.0f / 255) * v->w0;
-            w1 = (1.0f / 255) * v->w1;
-            p.y = v->y + ba->y * w0;
-            p.x = v->x + ba->x * w0;
-            p.z = v->z + ba->z * w0;
-            p.x = p.x + bb->x * w1;
-            p.y = p.y + bb->y * w1;
-            p.z = p.z + bb->z * w1;
-            a = (1.0f / 255) * v->da;
-            b = (1.0f / 255) * v->db;
-            wa = lbl_804CA308[v->ia];
-            wb = lbl_804CA308[v->ib];
-            o->x = p.x;
-            o->y = AddScaledF(p.y, wa, a) + b * wb;
-            o->z = p.z;
+            SkinYMorphVertex(o, v);
             v++;
             o++;
         }
