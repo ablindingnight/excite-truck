@@ -314,6 +314,8 @@ u8 lbl_8055E4F7;  // the zone-mode limiter message was shown
 extern "C" {
 
 // Name unproven.
+// By-value subtract: the p+0x1C read becomes a formal object (name and helper unproven).
+static inline f32 SubV(f32 a, f32 b) { return a - b; }
 static inline f32 EngineSquare(const f32& value) { return value * value; }
 
 // Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
@@ -323,24 +325,32 @@ void fn_8018185C(const u8* p, f32* v) {
     F32(p, 0x18) = 1.3515152f * (v[5]);
     F32(p, 0x28) = v[3];
     f32 hp = 1.3515152f * (5252.0f * v[0] / MaxF(v[1], 0.00001f));
+    f32 idle;  /* idle and lin declared before top/red (form unproven): they must number above them */
+    f32 lin;
     f32 top;
-    f32 r0 = v[3];
-    f32 peak = Mul(1.3515152f, v[2]);
-    F32(p, 0x24) = 0.0f;
-    f32 d = F32(p, 0x1C) - r0;
-    // PROVISIONAL: upper-curve input declaration scope is unproven.
     f32 red;
+    f32 r0 = v[3];
+    f32 peak = 1.3515152f * v[2];
+    F32(p, 0x24) = 0.0f;
+    f32 d = SubV(F32(p, 0x1C), r0);
     f32 a = (hp - peak) / MaxF(EngineSquare(d), 0.00001f);
-    F32(p, 0x0) = a;
-    F32(p, 0x8) = peak + a * EngineSquare(r0);
-    f32 low = 1.3515152f * (0.3f * v[2]);
-    F32(p, 0x4) = F32(p, 0x18);
-    F32(p, 0x4) += Mul(-2.0f, a) * r0;
+    F32(p, 0x8) = 0.0f;  // lower curve starts from the idle line: c = 0, b = idle (both overwritten below)
+    F32(p, 0x20) = hp / 8000.0f;
+    f32 con = EngineSquare(r0);  /* values built up in place (form unproven): each half is its own object */
+    con *= a;
+    F32(p, 0x8) = peak + con;
+    f32 low = 0.3f * v[2];
     f32 peak2 = 1.3515152f * v[2];
+    lin = -2.0f * a;
+    lin = lin * r0;
+    F32(p, 0x0) = a;
+    low = 1.3515152f * low;
+    idle = F32(p, 0x18);
+    F32(p, 0x4) = idle;
+    F32(p, 0x4) = idle + lin;
     top = F32(p, 0x28);
     red = v[4];
     d = red - top;
-    F32(p, 0x20) = hp / 8000.0f;
     f32 b = (low - peak2) / MaxF(EngineSquare(d), 0.0001f);
     F32(p, 0xC) = b;
     F32(p, 0x10) = F32(p, 0x18) + -2.0f * b * top;
