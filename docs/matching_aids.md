@@ -105,6 +105,7 @@ unk_80116644, unk_80107180, unk_8002B0A0, unk_8002B0B0. They still need typed re
 
 | Function | Aid that was used | Natural form | When |
 |---|---|---|---|
+| fn_801BA088 (unk_801BD620, block 48: quaternion normalise + rotation matrix after the sqrt) | 18 `ValueOf` pass-through reads (file 30 -> 12) plus the MulAddR / AddMulAddR / SqSum2 helpers | natural x, y, z, w statement order with by-value helpers (Mul2 / Add2 / Sub2 / SubMul, new QMulAdd for x*x + x*x, name unproven); `V1900.w` carries the scaled w instead of `temp_f16_6`; 93.51 -> 93.65 | Fable research agent + Claude TC lane 2026-12-01 |
 | Arena::Deactivate (ringchal) | named byte-offset walker `off` | the object loop as an inline member `ObjSet::DisableObjects()` (plain `infos->data[j]`), called on `ObjSet* s = sets->At(i);` | aids lane 2026-12-01 |
 | fn_802CE4F4 (modelpool, slot update) | named byte-offset walker `off` | the loop body as an inline member `ModelPool::Update()` with `ModelSlot* s = &slots[i];`, called from the C wrapper (member locals are inline objects, so the compiler's walker numbers below them) | aids lane 2026-12-01 |
 | fn_80198488 (aicar, pick waiting car) | volatile reads of the two counts | SideHit struct (valid + Hit + best) with a const `Car()` accessor; a const method's read is not CSE'd with the earlier plain read | Claude 2026-10-27 |

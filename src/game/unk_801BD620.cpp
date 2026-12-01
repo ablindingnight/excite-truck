@@ -61,16 +61,14 @@ static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }  // helper names 
 static inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
 static inline f32 Sq(const f32& a) { return a * a; }  // helper name unproven
 static inline void SetRow(MVec4& d, const Vec4f& s) { d.x = s.x; d.y = s.y; d.z = s.z; }  // helper name unproven
+static inline f32 QMulAdd(f32 a, f32 b, f32 c, f32 d) { return (a * b) + (c * d); }  // by-value a*b + c*d (quaternion square sums x*x + x*x); name unproven
 static inline f32 ValueOf(const f32& v) { return v; }  // pass-through read, name unproven
 static inline f32 Sum3(f32 a, f32 b, f32 c) { return (a + b) + c; }  // by-value inline helper, name unproven
 static inline f32 Add2(f32 a, f32 b) { return a + b; }  // by-value inline helper, name unproven
 static inline f32 Sub2(f32 a, f32 b) { return a - b; }  // by-value inline helper, name unproven
 static inline f32 Mul2(f32 a, f32 b) { return a * b; }  // by-value inline helper, name unproven
 static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
-static inline f32 MulAddR(const f32& a, const f32& b, const f32& c, const f32& d) { return (a * b) + (c * d); }  // const-reference inline helper, name unproven
-static inline f32 AddMulAddR(const f32& t, const f32& a, const f32& b, const f32& c, const f32& d) { return t + ((a * b) + (c * d)); }  // const-reference inline helper, name unproven
 static inline f32 SqV(f32 a) { return a * a; }  // by-value square (Sq takes a reference), name unproven
-static inline f32 SqSum2(f32 a) { return (a * a) + (a * a); }  // by-value a*a + a*a (both lanes of a squared length read the same component here), name unproven
 // Setup shape (2026-11-30, measured against the target's block cuts and stack slots; handoff/TC_G10d_HANDOFF_fn_801BA088):
 // the row indices are s16 parameters copied into ints (the MR/EXTSH copies put the first 100-PCode block cut where the target
 // has it); every row pointer is declared at its first use inside the loop and hoisted by the compiler (target slot order =
@@ -189,7 +187,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     f32 sp1DA0;
     f32 sp1D98;
     f32 sp1D90;
-    f32 temp_f16_6;
     f32 temp_f17_13;
     f32 temp_f19_12;
     f32 temp_f19_7;
@@ -432,50 +429,51 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1900.x = (((V1BB0.x * V1BB0.x) + V1900.y) + V1900.z) + V1900.w;
         f32 oneP = temp_f31 + ident.w;  // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
         temp_f4_7 = ident.w / SqrtF(V1900.x);
-        V18F0.x = ValueOf(V1BB0.x * temp_f4_7);
+        V18F0.x = Mul2(V1BB0.x, temp_f4_7);
+        V18F0.y = Mul2(V1BB0.y, temp_f4_7);
+        V18F0.z = Mul2(V1BB0.z, temp_f4_7);
+        V18F0.w = V1BB0.w * temp_f4_7;
         V1BB0.x = V18F0.x;
-        V18F0.z = ValueOf(V1BB0.z * temp_f4_7);
-        V18F0.y = V1BB0.y * temp_f4_7;
-        V18F0.w = ValueOf(MulR(V1BB0.w, temp_f4_7));
         V1BB0.y = V18F0.y;
         V1BB0.z = V18F0.z;
+        V1BB0.w = V18F0.w;
         V1B90.w = temp_f31;
         V1B70.w = temp_f31;
         V1B50.w = temp_f31;
         Vec4f V18B0;
-        V18B0.y = ValueOf((V18F0.y * V18F0.y) + (V18F0.y * V18F0.y));
+        V18B0.x = QMulAdd(V18F0.x, V18F0.x, V18F0.x, V18F0.x);
+        V18B0.y = QMulAdd(V18F0.y, V18F0.y, V18F0.y, V18F0.y);
+        V18B0.z = QMulAdd(V18F0.z, V18F0.z, V18F0.z, V18F0.z);
         c1D50 = lbl_805627D4;
-        V1900.x = ValueOf(V18F0.x * c1D50);
-        V18B0.x = ValueOf((V18F0.x * V18F0.x) + (V18F0.x * V18F0.x));
-        V1900.y = ValueOf(V18F0.y * c1D50);
-        V18B0.z = ValueOf(SqSum2(V18F0.z));
-        temp_f16_6 = V18F0.w * c1D50;
-        V1900.z = ValueOf(Mul2(V18F0.z, c1D50));
+        V1900.x = Mul2(V18F0.x, c1D50);
+        V1900.y = Mul2(V18F0.y, c1D50);
+        V1900.z = V18F0.z * c1D50;
+        V1900.w = Mul2(V18F0.w, c1D50);
         Vec4f V18A0((temp_f31 + ident.w));
-        V1BB0.w = V18F0.w;
         V18A0.y = V18A0.x;
         V18A0.z = V18A0.y;
         Vec4f V1890;
-        V1890.x = (V1900.y * V1900.z) - (V1900.x * temp_f16_6);
-        V1890.y = ValueOf((V1900.z * V1900.x) - (V1900.y * temp_f16_6));
-        tmp.x = V18A0.z - (V18A0.z * V18B0.y);
-        tmp.y = ValueOf(V18A0.z - (V18A0.z * V18B0.x));
-        V1B70.y = ValueOf(tmp.y - (V18A0.z * V18B0.z));
-        V1890.z = ValueOf((V1900.x * V1900.y) - (V1900.z * temp_f16_6));
+        V1890.x = Sub2(V1900.y * V1900.z, V1900.x * V1900.w);
+        V1890.y = Sub2(V1900.z * V1900.x, V1900.y * V1900.w);
+        V1890.z = Sub2(V1900.x * V1900.y, V1900.z * V1900.w);
+        tmp.x = SubMul(V18A0.z, V18A0.z, V18B0.y);
+        tmp.y = V18A0.z - (V18A0.z * V18B0.x);
+        tmp.z = oneP - (oneP * V18B0.x);
         Vec4f V1880;
-        V1880.x = ValueOf(MulAddR(V1900.y, V1900.z, V1900.x, temp_f16_6));
-        V1B50.y = ValueOf(V1B50.w + V1880.x);
-        V1B90.z = AddMulAddR(V1B50.w, V1900.z, V1900.x, V1900.y, temp_f16_6);
+        V1880.x = Add2(V1900.y * V1900.z, V1900.x * V1900.w);
+        V1880.y = Add2(V1900.z * V1900.x, V1900.y * V1900.w);
+        V1880.z = Add2(V1900.x * V1900.y, V1900.z * V1900.w);
+        V1B90.x = tmp.x - (oneP * V18B0.z);
         V1B90.y = V1890.z;
-        V1880.z = ValueOf((V1900.x * V1900.y) + (V1900.z * temp_f16_6));
-        V1900.w = V1890.x;
-        V1B70.z = V1900.w;
-        V1B90.x = ValueOf(tmp.x - (oneP * V18B0.z));
+        V1B90.z = Add2(V1B90.w, V1880.y);
         V1880.y = V1880.z;
-        V1B50.x = V1890.y;
-        tmp.z = ValueOf(oneP - (oneP * V18B0.x));
-        V1B50.z = tmp.z - (oneP * V18B0.y);
+        V1900.w = V1890.x;
         V1B70.x = V1880.y;
+        V1B70.y = SubMul(tmp.y, V18A0.z, V18B0.z);
+        V1B70.z = V1900.w;
+        V1B50.x = V1890.y;
+        V1B50.y = Add2(V1B50.w, V1880.x);
+        V1B50.z = SubMul(tmp.z, oneP, V18B0.y);
         Vec4f V1870(V1BF0);
         SetRow(*rowA5, V1870);
         Vec4f V1860(V1C10);
