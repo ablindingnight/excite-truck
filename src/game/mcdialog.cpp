@@ -270,7 +270,7 @@ void fn_8023ED30(void) {
         MenuItem(CaptionContext(4), "line4", b4),
         MenuItem(CaptionContext(4), "line5", b5),
         MenuItem(CaptionContext(4), "rbutton", tA),
-        MenuItem(CaptionContext(4), "lbutton", b8),
+        MenuItem("lbutton", b8, CaptionContext(4)),
         MenuItem(lbl_804987E0),
     };
     lbl_8055F1C4 = 0;
