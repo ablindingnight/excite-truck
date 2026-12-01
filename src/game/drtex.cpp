@@ -655,33 +655,62 @@ void CopyTextureToBuffer(void) {
 GXTex* fn_802D94DC(void) { return lbl_8055FE18; }
 
 void fn_802D94E4(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
-    int n = GXGetTexObjHeight((const GXTexObj*)&dst->obj) * GXGetTexObjWidth((const GXTexObj*)&dst->obj) * 16 / 32;
-    u32* pd = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&dst->obj) - 0x40000000);
-    u32* pa = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&a->obj) - 0x40000000);
-    u32* pb = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&b->obj) - 0x40000000);
-    u32 kb = __cvt_fp2unsigned(256.0f * t);
-    u32 ka = 0x100 - kb;
+    u32* pd;
+    u32* pa;
+    u32* pb;
+    int h;
+    int n;
+    u32 kb;
+    u32 ka;
+    h = GXGetTexObjHeight((const GXTexObj*)&dst->obj);
+    n = h * GXGetTexObjWidth((const GXTexObj*)&dst->obj) * 16 / 32;
+    pd = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&dst->obj) - 0x40000000);
+    pa = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&a->obj) - 0x40000000);
+    pb = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&b->obj) - 0x40000000);
+    kb = __cvt_fp2unsigned(256.0f * t);
+    ka = 0x100 - kb;
     for (int i = 0; i < n; i++) {
+        u32 ca;
         u32 cb;
-        u32 ca = *pa++;
+        u32 b3;
+        u32 a3;
+        u32 b2;
+        u32 a2;
+        u32 b1;
+        u32 a1;
+        u32 b0;
+        u32 a0;
+        ca = *pa++;
         cb = *pb++;
-        u32 b0 = cb & 0xFF;
-        u32 a0 = ca & 0xFF;
+        b0 = cb & 0xFF;
+        a0 = ca & 0xFF;
         ca >>= 8;
-        u32 a1 = ca & 0xFF;
+        a1 = ca & 0xFF;
         ca >>= 8;
         cb >>= 8;
-        u32 b1 = cb & 0xFF;
+        b1 = cb & 0xFF;
         cb >>= 8;
-        u32 a2 = ca & 0xFF;
-        u32 a3 = ca >> 8 & 0xFF;
-        u32 b2 = cb & 0xFF;
-        u32 b3 = cb >> 8 & 0xFF;
-        u32 r0 = a0 * ka + b0 * kb;
-        u32 r1 = a1 * ka + b1 * kb;
-        u32 r2 = a2 * ka + b2 * kb;
-        u32 r3 = a3 * ka + b3 * kb;
-        *pd++ = r0 >> 8 | (r1 >> 8) << 8 | (r2 >> 8) << 16 | (r3 >> 8) << 24;
+        a2 = ca & 0xFF;
+        a3 = ca >> 8 & 0xFF;
+        b2 = cb & 0xFF;
+        b3 = cb >> 8 & 0xFF;
+        a0 *= ka;
+        b0 *= kb;
+        a1 *= ka;
+        b1 *= kb;
+        a2 *= ka;
+        b2 *= kb;
+        a3 *= ka;
+        b3 *= kb;
+        b0 += a0;
+        b1 += a1;
+        b2 += a2;
+        b3 += a3;
+        u32 c = b0 >> 8;
+        c |= (b1 >> 8) << 8;
+        c |= (b2 >> 8) << 16;
+        c |= (b3 >> 8) << 24;
+        *pd++ = c;
     }
 }
 
