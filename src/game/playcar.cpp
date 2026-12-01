@@ -1753,7 +1753,7 @@ void PlayerDriver::vf48(void) {
 }
 
 
-void DeityCar_vf6C(u8* p) {}
+void v28__9DeityBlobFPUc(u8* p) {}
 
 void Recorder::vf4C(void) {
     u8* p = (u8*)this;

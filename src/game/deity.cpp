@@ -5,6 +5,27 @@
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/idealline.h"
+// The abstract base whose 0x40 table follows DeityCar's in .data (zero slots = pure virtuals). Its six default
+// implementations are tiny inline stubs; the kept copies were emitted first by carbody, playcar, aicar and
+// crushmaster (weak, first definition wins), where they are defined under these mangled names. The destructor,
+// declared last, is the only out-of-line virtual, so this unit owns the table. Class and member names unproven.
+struct DeityBlob {
+    virtual void v08(void) = 0;
+    virtual void v0C(void) = 0;
+    virtual void v10(void) = 0;
+    virtual u32 v14(u8* p) { return 0; }
+    virtual void v18(void) = 0;
+    virtual void v1C(void) = 0;
+    virtual void v20(void) = 0;
+    virtual void v24(void) = 0;
+    virtual void v28(u8* p) {}
+    virtual void v2C(u8* p) {}
+    virtual void v30(void) {}
+    virtual void v34(u8* p) {}
+    virtual u32 v38(u8* p) { return 0; }
+    virtual ~DeityBlob(void);
+};
+
 #include "game/deity.h"
 #include "game/centerline.h"
 #include "game/pathset.h"
@@ -857,9 +878,7 @@ DeityCar::DeityCar(void) {
     line = 0;
 }
 
-struct DeityBlob {
-    virtual ~DeityBlob(void) {}
-};
+DeityBlob::~DeityBlob(void) {}
 
 extern "C" {
 
@@ -868,7 +887,7 @@ void fn_801B228C(void) {
     lbl_8055E684 = 0;
     lbl_8055E678 = 0;
     if (lbl_8055E68C) {
-        delete (DeityBlob*)lbl_8055E68C;
+        delete lbl_8055E68C;
         lbl_8055E68C = 0;
     }
     if (lbl_8055E66C) {

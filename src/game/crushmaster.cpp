@@ -1728,4 +1728,4 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
 }
 
 // Empty in the shipped game.
-extern "C" void DeityCar_vf74(void) {}
+extern "C" void v30__9DeityBlobFv(void) {}

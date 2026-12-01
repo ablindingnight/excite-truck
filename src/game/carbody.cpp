@@ -2306,7 +2306,7 @@ void fn_80183E7C(u8* p) {
     }
 }
 
-u32 DeityCar_vf58(u8* p) { return 0; }
+u32 v14__9DeityBlobFPUc(u8* p) { return 0; }
 
 }  // extern "C"
 
@@ -2894,7 +2894,7 @@ void CarBody::vf20(void) {
 
 extern "C" {
 
-u32 DeityCar_vf7C(u8* p) { return 0; }
+u32 v38__9DeityBlobFPUc(u8* p) { return 0; }
 
 
 extern f32 lbl_8055E460;  // render interpolation factor between the last two physics steps
@@ -3407,7 +3407,7 @@ void fn_8018A180(u8* p) {
     ((CarGear*)(lbl_8055E918 + cb->index * 0x9C))->Fetch(cb->index);
 }
 
-void DeityCar_vf78(u8* p) {}
+void v34__9DeityBlobFPUc(u8* p) {}
 
 // Physics tuning sliders: a sink taking (label, value, units, min, max, step).
 struct TuneSink {
