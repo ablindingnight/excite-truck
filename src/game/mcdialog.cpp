@@ -105,6 +105,11 @@ struct DlgItem {
 static inline DlgItem DI(const void* n, int t, const char* d, MenuArg a, int c) {  // name unproven
     return DlgItem((const char*)n, t, d, a, c);
 }
+// A caption item whose by-value context is read through its address at item entry (the DlgItem twin of BlankItem).
+// Helper name and form unproven (mcdialog-A 2026-12-01).
+static inline DlgItem DlgBlank(const char* n, const char* t, CaptionContext context) {
+    return DlgItem(n, 3, t, *reinterpret_cast<const int*>(&context), 0);
+}
 static inline MenuItem MI(const void* n, int t, const char* d, MenuArg a, int c) {  // name unproven
     return MenuItem((const char*)n, t, d, a, c);
 }
@@ -349,13 +354,13 @@ int fn_8023F2C4(void) {
     DlgItem items[] = {
         DlgItem(lbl_8055B860, 6, NULL, -2, 13),
         DlgItem(lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
-        DlgItem("title", CaptionContext(4), notFound),
+        DlgItem(CaptionContext(4), "title", notFound),
         DI("line1", 3, insertCard, 4, 0),
         DlgItem(CaptionContext(4), "line2", atLeast),
         DlgItem(CaptionContext(4), "line3", intoSlot),
         DlgItem("line4", blank, CaptionContext(4)),
         DlgItem(CaptionContext(4), "line5", blank2),
-        DlgItem(CaptionContext(4), "rbutton", retry),
+        DlgBlank("rbutton", retry, 4),
         DlgItem("lbutton", dontSave, CaptionContext(4)),
         DlgItem(lbl_804987E0),
     };
