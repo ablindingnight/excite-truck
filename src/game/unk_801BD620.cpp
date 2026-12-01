@@ -1192,7 +1192,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0D90.y = V0DC0.y + V0DA0.y;
             V0D90.z = V0DC0.z + V0DA0.z;
             Vec4f V0D80(V0D90);
-            f32 cdx = V1B50.x * V1590.x; f32 cdy = V1B50.y * V1590.x; f32 cdz = V1B50.z * V1590.x;  // V0CD0's products are computed here (the target spills them across the cross product); the object keeps its slot after V0CE0
             VLOAD(V0D70, *rowA6);
             Vec4f V0D60(V0D70);
             VSUB(V0D50, V0D80, V1C10);
@@ -1204,7 +1203,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             VSCALE(V0D00, V0DF0, V16B0.x);
             VADD(V0CF0, V0D10, V0D00);
             Vec4f V0CE0(V0CF0);
-            Vec4f V0CD0; V0CD0.x = cdx; V0CD0.y = cdy; V0CD0.z = cdz;
+            VSCALE(V0CD0, V1B50, V1590.x);  // plain scale at its use: the products are late-numbered temps, so the allocator spills all three across the cross product as in the target
             VSUB(V0CC0, V1B90, V0CD0);
             Vec4f V0CB0(V0CC0);
             V1900.y = Sq(V0CB0.y);
