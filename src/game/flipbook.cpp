@@ -93,8 +93,6 @@ struct BlendFlag {
     const char* name;
 };
 
-static inline f32 Neg1(void) { return -1.0f; }
-
 ModuleTag lbl_8055F780;
 FlipBook* lbl_8055F788;
 
