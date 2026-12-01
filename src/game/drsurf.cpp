@@ -20,6 +20,7 @@
 #include "revolution/GX/GXTypes.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
+#include "game/v2.h"
 
 template <class T>
 static inline void SetXYZ(T* v, f32 x, f32 y, f32 z) { /* Helper name unproven */
@@ -701,7 +702,7 @@ union FogColor {
 
 // Helper name unproven: the body of fn_802D5B8C once its two buffers exist (the target numbers n, col and uv above
 // the surface parameter, as arguments of an inline are).
-static inline void SurfFog(int n, u32* col, f32* uv, const Surf* s) {
+static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
     int i;
     f32* t;
     f32* suv;
@@ -711,30 +712,22 @@ static inline void SurfFog(int n, u32* col, f32* uv, const Surf* s) {
     p = (V3*)s->verts;
     src = (u32*)s->attr;
     c = col;
+    suv = (f32*)s->uv;
     V3 d;
-    // Both frames read as twelve floats (three axis rows, then the position); the offset is rotated by the ROWS.
     const f32* g = (const f32*)lbl_804DB068;
     const f32* a = (const f32*)&lbl_804C56C0;
     const f32* m = (const f32*)&lbl_804C5690;
-    d.y = a[10] - m[10];
-    f32 dx = a[9] - m[9];
-    d.z = a[11] - m[11];
-    {
-        f32 rx = m[0];
-        f32 x = d.z * m[2] + (dx * rx + d.y * m[1]);
-        f32 ux = m[3];
-        f32 y = Mul(d.z, m[5]) + (dx * ux + d.y * m[4]);
-        f32 vx = m[6];
-        f32 z = d.z * m[8] + (dx * vx + d.y * m[7]);
-        d.x = x;
-        d.y = y;
-        d.z = z;
-    }
-    f32 off[2];
-    off[0] = g[3];
-    off[1] = g[4];
+    V2C off(g[3], g[4]);
     f32 k = g[5];
-    suv = (f32*)s->uv;
+    d.x = a[9] - m[9];
+    d.y = a[10] - m[10];
+    d.z = a[11] - m[11];
+    f32 x = Dot3(d.x, m[0], d.y, m[1], d.z, m[2]);
+    f32 y = Dot3(d.x, m[3], d.y, m[4], d.z, m[5]);
+    f32 z = Dot3(d.x, m[6], d.y, m[7], d.z, m[8]);
+    d.x = x;
+    d.y = y;
+    d.z = z;
     t = uv;
     for (i = 0; i < n;) {
         f32 dist = PSVECSquareDistance((const Vec*)p, (const Vec*)&d);
@@ -749,8 +742,8 @@ static inline void SurfFog(int n, u32* col, f32* uv, const Surf* s) {
         src++;
         c++;
         i++;
-        t[0] = suv[0] + off[0];
-        t[1] = suv[1] + off[1];
+        t[0] = suv[0] + off.x;
+        t[1] = suv[1] + off.y;
         suv += 2;
         t += 2;
     }
@@ -760,7 +753,7 @@ static inline void SurfFog(int n, u32* col, f32* uv, const Surf* s) {
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D5B8C(const Surf* s) {
+void fn_802D5B8C(Surf* s) {
     int n = s->nverts;
     u32* col = (u32*)fn_802CFF64(n * 4);
     f32* uv = (f32*)fn_802CFF64(n * 8);
