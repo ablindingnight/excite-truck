@@ -11,6 +11,44 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
     git grep -n "MATCHING-AID"
 
+## Current list (2026-12-01, generated from handoff/AIDS_VERDICTS_2026-11-16.tsv)
+
+75 sites are still tricks or unproven stand-ins: 69 kept tricks (each with a recorded reason: no natural form is known yet, or the form is transitional until a shared type exists for the port) and 6 open rows (new forms from the 2026-11-30 / 12-01 matches that are not proven yet). Every other verdict row is resolved, genuine, a legitimate helper with an invented name, or not an aid. Line numbers are as recorded in the verdict row and may have moved; `git grep -n "MATCHING-AID"` finds the tagged sites.
+
+### Kept tricks (69)
+
+| Kind | Count | Sites | Why it is still there |
+|---|---|---|---|
+| TRICK (port backlog, linkname) | 18 | collshape.h:23, collshape.h:32, betarace.cpp:26, carbody.cpp:3050, carbody.cpp:3243, carbody.cpp:3772, carbody.cpp:558, chalpath.cpp:153, collisionsound.cpp:91, obstacles.cpp:337, phob.cpp:1356, sphcoll.cpp:8, uiapi.cpp:615, obstacles.cpp (OrientedBoxShape ctor by linker name (port task)), panelvol.cpp (RagdollShape ctor by linker name (128/522)), achview.cpp (AchievementTrophyModel::Update __ct__4VPosFfff on f32[3] sid), (VPos (__ct__4VPosFfff by name in trackmod, ball, panelvol, ppsys, ), ppsys.cpp (__ct__4VPosFfff by name) | constructors/tables reached by linker name or extern C |
+| TRICK (NoCaption union stand-in; no shared natural form yet) | 10 | achview.cpp (fn_8025978C text items: (int)NoCaption() (unit-local default), captionctx.h (struct NoCaption (union int value / unsigned raw, operator i), carpick.cpp (fn_8025E034 20 text items: (int)NoCaption()), multievt.cpp (fn_8024974C 24 text items: (int)NoCaption()), frname.cpp (fn_8025CE78 21 text items: (int)NoCaption()), garage.cpp (fn_8024DAE0 17 text items: (int)NoCaption()), menu.h (MenuItem(const char*, const char*, const NoCaption&) overloa), frname.cpp (text items MenuItem(name, text, NoCaption())), mroll.cpp (fn_8023FF1C 14 text items MenuItem(name, text, NoCaption())), recscreen.cpp (fn_8025C204 18 text items MenuItem(name, text, NoCaption())) | tested a menu.h text ctor taking const CaptionContext& context = CaptionContext() with NoCaption's read-first body |
+| TRICK: named byte-offset walker for retail's loop registers | 8 | artanim.cpp:827, fire.cpp:1082, modelpool.cpp:111, objplace.cpp:169, precip.cpp:425, ringchal.cpp:1707, treehit.cpp:176, modelpool.cpp (fn_802CE4F4 off) | named byte-offset walker for retail's loop registers |
+| TRICK (helpershape) | 7 | carbody.cpp:2318, crashmode.cpp:263, fire.cpp:1562, ovlayout.cpp:271, ringchal.cpp:318, ovlayout.cpp (WriteElemLine param dt assigned before read (280)), ringchal.cpp (RingChalMaster::vf10 dont_inline + STOP_SOUND macro (252/130) | helper shapes or a parameter assigned before it is read only to shape register allocation (ovlayout.cpp:292, carbody.cpp:2322 comments) |
+| TRICK (selfloop) | 6 | boostman.cpp:174, mem.cpp:435, objplace.cpp:92, valtable.cpp:156, objplace.cpp (DynVec ctor self (was 87)), valtable.cpp (ValueNodeImpl::GetChildAt self (148)) | boostman pointer local (boostman.cpp:170 |
+| TRICK (onefield) | 5 | ball.cpp:282, betarace.cpp:3680, partman.cpp:284, betarace.cpp:3278, betarace.cpp (Pickup::Draw sp_.ang) | a one-field local struct whose field is numbered as a temporary (ball.cpp:284, betarace.cpp:3639) |
+| TRICK: the dtor keeps its own vtable store only with a body MWCC cannot see a | 3 | drone.cpp:1117, trackmod.cpp:969, trackobj.cpp:1843 | the dtor keeps its own vtable store only with a body MWCC cannot see as empty (drone.cpp:1112, trackmod.cpp:921, trackobj.cpp:1809 comments) |
+| TRICK (partial duplicate stores, animobj.cpp:82) | 2 | animobj.cpp:92, animobj.cpp (AnimObj ctor double x/y store (82)) | basis[0].x/y are written twice so the first store survives above the vptr store |
+| TRICK: writes through a cast in a C unit (unk_80116BD4.c:435/1121) that only | 2 | unk_80116BD4.c:1115, unk_80116BD4.c:435 | writes through a cast in a C unit (unk_80116BD4.c:435/1121) that only change numbering |
+| TRICK (linker-strip stand-in) | 2 | trackmod.h (TRACKMOD_DECL / TRACKINST_DECL default __declspec(novtable)), techdemo.cpp (IRaceListener + TriggerMaster __declspec(novtable)) | decides which units keep dead weak tables |
+| TRICK: by-name IdealFollower ctor (cammgr.cpp:44) | 1 | cammgr.cpp:31 | by-name IdealFollower ctor (cammgr.cpp:44) |
+| TRICK: y read ahead of x by single-use reads (cardmg.cpp:600) | 1 | cardmg.cpp:588 | y read ahead of x by single-use reads (cardmg.cpp:600) |
+| TRICK: by-name ctor call keeps retail's returned-pointer use (natural forms 1 | 1 | cammgr.cpp (IdealFollowerData by-name ctor/dtor (44)) | by-name ctor call keeps retail's returned-pointer use (natural forms 1/1/14 rows |
+| TRICK (data-placing dead function) | 1 | profile.cpp (SetupNameEntry (dead, linker-stripped)) |  |
+| TRICK (user-approved fallback) | 1 | sdmp3.cpp:555 | ClampedMax reads through a pointer only to stop MWCC's min speculation |
+| TRICK-STAND-IN (approved shared spelling) | 1 | aicar.cpp:787 | BuildMode() == kBuildRetail is an always-true query standing in for retail's late-folded test |
+
+### Open rows (6)
+
+| Site | Form | Commit |
+|---|---|---|
+| skagbag.cpp:177 | Helper name unproven | 048d8ac47 |
+| actseq.cpp (*(ValV3*)&dir1 as the dir2 default (Obstacle_ASE::Load)) | cast stand-in | 71611b364 |
+| mroll.cpp:604 | form unproven (RollItem(int, s32*& base, s32* d, ...) ctor: the body assigns base = d) | 88bf085037 |
+| skagbag.cpp:57 | PROVISIONAL-NAME (inline accessor SkagVec<T>::At(int i) { return &data[i]; }, name unproven) | c87461e4bb |
+| heightfld.cpp:486 | form unproven (const f32& cell = lbl_80562B60; size *= cell;) | bf1a13a59b |
+| xlobj.cpp:533 | HELPER-UNPROVEN (dead global f32 ShadowCellSize(int n) { return (f32)n; } creates the int-to-float bias constant in retail .sdata2 order; linker strips it) | a10fde94f8 |
+
+## Older per-function notes (2026-10-23 .. 11-04, kept for history; the current list above supersedes them)
+
 | Function | File | Aid | Source |
 |---|---|---|---|
 | fn_8018A2C0 (physics tuning sliders) | src/game/carbody.cpp | register pinning, scheduling + opt_propagation pragmas (natural form known: literals + unit-string locals; apply once the unit's earlier strings exist) | upstream orangedude27/excite-truck |
