@@ -1290,7 +1290,7 @@ config.libs.append(
             Object(Matching, "game/swlmap.cpp"),
             Object(Matching, "game/preload.cpp"),
             Object(Matching, "game/vidsetup.cpp"),
-            Object(NonMatching, "game/gxcanvas.cpp"),
+            Object(Matching, "game/gxcanvas.cpp"),
             Object(Matching, "game/image.cpp"),
             # Per-file unroll limit (unproven, GENUINE_DEBT 2026-11-16): model.cpp and mlist.cpp fully unroll their
             # 10-word byte-swap loops in retail (pairs kept in order) and unroll the 20-word one 4x5. A unit-wide

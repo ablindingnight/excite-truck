@@ -77,7 +77,12 @@ extern const u32 lbl_8055FBF8 = gxColor(0xFF, 0xFF, 0);
 extern const u32 lbl_8055FBFC = gxColor(0xFF, 0xFF, 0xFF);
 gxCanvas* lbl_8055FC00;
 
-s8 lbl_8055CFF8 = 3;
+// Default canvas format (vidsetup writes it). 8-aligned type: retail .sdata keeps the "canvas" literal at +8,
+// after 7 zero bytes (user-approved layout 2026-12-01; the struct form itself is unproven).
+struct CanvasDefault {
+    s8 fmt;
+} __attribute__((aligned(8)));
+CanvasDefault lbl_8055CFF8 = {3};
 
 extern "C" {
 
@@ -89,7 +94,7 @@ u32 ConvertRgb5ToRgba8(u16 c) { return 0xFF000000 | ((c & 0x7C00) << 9) | ((c & 
 
 u32 fn_802C2CC4(u16 c) { return 0xFF000000 | ((c & 0xF800) << 8) | ((c & 0x7E0) << 5) | ((c & 0x1F) << 3); }
 
-void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, lbl_8055CFF8); }
+void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, lbl_8055CFF8.fmt); }
 
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt) {
     c->fmt = fmt;
