@@ -652,23 +652,7 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
 
 #include "game/gamemode.h"
 #include "game/nearzero.h"
-
-class DmgModel {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual u8* Current(void);  // 0x10
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void Impair(s32 by);  // 0x30
-    virtual void v34(void);
-    virtual int Busy(void);       // 0x38
-};
+#include "game/deity.h"
 
 extern "C" {
 GameMode* fn_801B83A0(void);
@@ -686,7 +670,7 @@ void ResetRaceCarState(u8* p) {
     ((CarBody*)p)->f2690 = k;
     ((CarBody*)p)->f25BC = zero;
     ((CarBody*)p)->f26A0 = lbl_8055E3C8;
-    ((CarBody*)p)->f26A4 = S32(((DmgModel*)((u8*&)((CarBody*)p)->src))->Current(), 0x4);
+    ((CarBody*)p)->f26A4 = S32(((CarBody*)p)->src->State(), 0x4);
     ((CarBody*)p)->f2588 = 0.0f;
     ((CarBody*)p)->f25A0 = 0.0f;
     ((CarBody*)p)->f259D = 0;
@@ -1092,13 +1076,13 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
                 }
             }
         } else if (st >= 9) {
-            if (!((DmgModel*)((u8*&)((CarBody*)p)->src))->Busy()) {
+            if (!((CarBody*)p)->src->Held()) {
                 fn_802E30C8("car %d: re-impairing?", ((CarBody*)p)->index);
                 hit = 1;
             }
         }
         if (hit) {
-            ((DmgModel*)((u8*&)((CarBody*)p)->src))->Impair(other);
+            ((CarBody*)p)->src->Hold(other);
         }
     }
     ((CarBody*)p)->f269C = 0.0f;
