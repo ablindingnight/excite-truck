@@ -1203,7 +1203,7 @@ config.libs.append(
             Object(Matching, "game/modeltest.cpp"),
             Object(Matching, "game/unitmenu.cpp", extra_cflags=["-opt nopropagation"]),
             Object(Matching, "game/profile.cpp"),
-            Object(NonMatching, "game/garage.cpp"),
+            Object(Matching, "game/garage.cpp"),
             Object(Matching, "game/minworld.cpp"),
             Object(Matching, "game/caruimod.cpp"),
             Object(Matching, "game/mstats.cpp"),

@@ -776,7 +776,6 @@ public:
         }
     }
     virtual void Enter(void);
-    virtual int Key(int key);
     virtual void Update(void) {
         s32 i = index;
         if (i >= 0 && i < list->Count()) {
@@ -827,6 +826,7 @@ public:
             fn_80214AF0(0x1F);
         }
     }
+    virtual int Key(int key);
 
     GarageList* list;      // offset 0x18
     u32* color;            // offset 0x1C
@@ -1278,7 +1278,9 @@ void SlotStrip::Draw(void) {
     fn_802354A0(p->art, -41.25f, 5.0f + top, 0.0f, 82.5f, 58.0f, 2, -1);
 }
 
-void UnlockScreen::Enter(void) {
+// Enter/Update/Key are inline: retail emits them at the end of .text with the other vtable-only methods, in
+// declaration order (Enter, Update, Key).
+inline void UnlockScreen::Enter(void) {
     ui->UnloadModel();
     shown = -1;
     model[0] = 0;
@@ -1291,7 +1293,7 @@ void UnlockScreen::Enter(void) {
     revealed = 0;
 }
 
-int UnlockScreen::Key(int key) {
+inline int UnlockScreen::Key(int key) {
     if (key == 0xD) {
         if (AbsF(wait) <= __float_epsilon[0] || AbsF(hold) <= __float_epsilon[0]) {
             Finish(0);
