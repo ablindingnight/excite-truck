@@ -90,33 +90,34 @@ static inline int RootCount(ValueNode* node) {
 }
 
 struct SkagBag : SkagVec<SkagPoint> {
+    // One random point, kept apart from the others (name unproven).
+    void Scatter(SkagPoint* p, int j) {
+        int tries = 0;
+        while (Retry(tries, 500)) {
+            p->x = fn_80129DC4(0, 0.0f, RootSquareSize());
+            p->y = fn_80129DC4(0, 0.0f, RootSquareSize());
+            bool far = false;
+            for (int k = 0; !far && k < count - 1; k++) {
+                f32 d[2];
+                SkagPoint* q = &data[j];
+                d[1] = q->y - p->y;
+                d[0] = q->x - p->x;
+                far = d[0] * d[0] + d[1] * d[1] > 0.25f;
+            }
+            if (!far) {
+                break;
+            }
+        }
+        p->id = fn_802B4004();
+        memset(p->slots, 0, sizeof(p->slots));
+    }
     // A root bag: random points in a 2x2 square, kept apart.
     SkagBag(ValueNode* node)
         : SkagVec<SkagPoint>(RootCount(node)) {
-        SkagPoint* p;
-        int tries;
         int j = 0;
         if (j < cap)
         for (; j < cap; j++) {
-            p = &data[count++];
-            tries = 0;
-            while (Retry(tries, 500)) {
-                p->x = fn_80129DC4(0, 0.0f, RootSquareSize());
-                p->y = fn_80129DC4(0, 0.0f, RootSquareSize());
-                bool far = false;
-                for (int k = 0; !far && k < count - 1; k++) {
-                    f32 d[2];
-                    SkagPoint* q = &data[j];
-                    d[1] = q->y - p->y;
-                    d[0] = q->x - p->x;
-                    far = d[0] * d[0] + d[1] * d[1] > 0.25f;
-                }
-                if (!far) {
-                    break;
-                }
-            }
-            p->id = fn_802B4004();
-            memset(p->slots, 0, sizeof(p->slots));
+            Scatter(&data[count++], j);
         }
         for (int k = 0; k < count; k++) {
             SkagPoint* point = &data[k];
