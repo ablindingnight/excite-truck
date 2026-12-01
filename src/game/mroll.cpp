@@ -600,6 +600,14 @@ struct RollItem {
         arg0 = c.value;
         arg1 = 0;
     }
+    // A stat-bar item that also hands its value pointer back as the base of the following rows. /* form unproven */
+    RollItem(int t, s32*& base, s32* d, MenuArg a0, int a1, const char* n) {
+        type = t;
+        name = n;
+        data = base = d;
+        arg0 = a0;
+        arg1 = a1;
+    }
     RollItem(const UnkStatic123s& end) {
         name = (const char*)end.unk0;
         type = end.unk4;
@@ -653,11 +661,11 @@ int fn_8023FF1C(u8 flag) {
         RollItem(pp.p2.sel.name, NoCaption(), "#controller_2"),
         RollItem(5, pp.p2.screen.state, 0, 0, "#car_position_2"),
         RollItem((text2 = pp.p2.stats.text)[0], NoCaption(), "#stat_text_1_p2"),
-        RollItem(2, &pp.p2.stats.stats.stats[0].value, 0, 0, "#stat_art_1_p2"),
-        RollItem((sv2 = &pp.p2.stats.stats.stats[0].value, text2[1]), NoCaption(), "#stat_text_2_p2"),
+        RollItem(2, sv2, &pp.p2.stats.stats.stats[0].value, 0, 0, "#stat_art_1_p2"),
+        RollItem(text2[1], NoCaption(), "#stat_text_2_p2"),
         RollItem(2, sv2 + 2 * 1, 0, 0, "#stat_art_2_p2"),
         RollItem(text2[2], NoCaption(), "#stat_text_3_p2"),
-        RollItem(2, sv2 + 2 * 2, 0, 0, (const char*)"#stat_art_3_p2"),
+        RollItem(2, sv2 + 2 * 2, 0, 0, "#stat_art_3_p2"),
         RollItem(text2[3], NoCaption(), "#stat_text_4_p2"),
         RollItem(5, &pp.p2.stats.bars[3], 0, 0, "#stat_custom_4_p2"),
         RollItem(text2[4], NoCaption(), "#stat_text_5_p2"),
