@@ -69,6 +69,7 @@ static inline f32 Mul2(f32 a, f32 b) { return a * b; }  // by-value inline helpe
 static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
 static inline f32 MulAddR(const f32& a, const f32& b, const f32& c, const f32& d) { return (a * b) + (c * d); }  // const-reference inline helper, name unproven
 static inline f32 SqV(f32 a) { return a * a; }  // by-value square (Sq takes a reference), name unproven
+static inline f32 SqSum2(f32 a) { return (a * a) + (a * a); }  // by-value a*a + a*a (both lanes of a squared length read the same component here), name unproven
 // Setup shape (2026-11-30, measured against the target's block cuts and stack slots; handoff/TC_G10d_HANDOFF_fn_801BA088):
 // the row indices are s16 parameters copied into ints (the MR/EXTSH copies put the first 100-PCode block cut where the target
 // has it); every row pointer is declared at its first use inside the loop and hoisted by the compiler (target slot order =
@@ -293,7 +294,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1AA0.y = MaxF(V1AC0.y, V1AB0.x);
         V1AA0.z = MaxF(V1AC0.z, V1AB0.x);
         VSET(V1BF0, V1AA0);
-        c1D80 = temp_f31 + lbl_805627C8;
+        c1D80 = Add2(temp_f31, lbl_805627C8);
         Vec4f V1A90(c1D80);
         Vec4f V1A80;
         V1A80.x = MinF(V1BD0.x, V1A90.x);
@@ -443,7 +444,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1900.x = ValueOf(V18F0.x * c1D50);
         V1900.y = ValueOf(V18F0.y * c1D50);
         V18B0.x = ValueOf((V18F0.x * V18F0.x) + (V18F0.x * V18F0.x));
-        V18B0.z = ValueOf((V18F0.z * V18F0.z) + (V18F0.z * V18F0.z));
+        V18B0.z = ValueOf(SqSum2(V18F0.z));
         temp_f16_6 = V18F0.w * c1D50;
         V1900.z = ValueOf(V18F0.z * c1D50);
         Vec4f V18A0((temp_f31 + ident.w));
@@ -1144,7 +1145,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E50.z = V0E60.z;
         V0E80.z = V1690.w;
         V0E70.z = V0E80.z - V0E80.y;
-        V0E70.w = V0E80.w - V0E80.z;
+        V0E70.w = Sub2(V0E80.w, V0E80.z);
         V0E40.x = V0E70.x * V0E50.x;
         V0E40.y = V0E70.y * V0E50.y;
         V0E40.z = V0E70.z * V0E50.z;
