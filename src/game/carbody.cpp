@@ -802,12 +802,10 @@ void fn_80182DF4(u8* p, u8* desc) {
     f32 yFront = 0.44999998f + minY;
     f32 xFront = maxX - 0.44999998f;
     f32 zFrontMid = 0.5f * (zFront + zMid);
-    f32 nb = -b;
-    f32 yr = 0.254f + yRear;
     front.Set(0.7f, 0.1f, 1.0f);
     {
         HVec rel;
-        AddBodySphere(p, &rel, RVec3(nb, yr, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(-b, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
