@@ -583,22 +583,7 @@ void fn_8019386C(u8* d) { fn_80193CE0(d); }
 
 inline void fn_80193870(u8* d) { fn_801945F8(d, "console"); }
 
-void fn_80193878(u8* d) {
-    RVec3 pos;
-    RVec3 at;
-    RVec3 imp;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 13349.999f;
-    u8* car = CAR(d);
-    imp.x = 10.0f;
-    imp.y = 0.0f;
-    imp.z = 0.0f;
-    at.x = F32(car, 0x94) + imp.x;
-    at.y = F32(car, 0x98) + imp.y;
-    at.z = F32(car, 0x9C) + imp.z;
-    ((RigidBody*)CAR(d))->AddImpulse(1.0f, &pos, &at);
-}
+void fn_80193878(u8* d);
 
 // AI debug console commands: name and handler (stored as a pointer to member: this delta, vtable slot).
 struct AICommand {
@@ -616,6 +601,24 @@ AICommand lbl_80333158[4] = {
     {"pit", 0, -1, fn_80193870},
     {"wreck", 0, -1, fn_80193878},
 };
+
+void fn_80193878(u8* d) {
+    RVec3 pos;
+    RVec3 at;
+    RVec3 imp;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 13349.999f;
+    u8* car = CAR(d);
+    imp.x = 10.0f;
+    imp.y = 0.0f;
+    imp.z = 0.0f;
+    at.x = F32(car, 0x94) + imp.x;
+    at.y = F32(car, 0x98) + imp.y;
+    at.z = F32(car, 0x9C) + imp.z;
+    ((RigidBody*)CAR(d))->AddImpulse(1.0f, &pos, &at);
+}
+
 
 
 }  // extern "C"
