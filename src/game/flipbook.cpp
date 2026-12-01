@@ -121,7 +121,7 @@ void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 
     const PlainValMatrix* m;
     int i;
     V3 d;
-    f32 uv[4][2];
+    f32 uv[8];
     m = fn_802C86DC();
     FlipVert v[4];
     d.x = m->basis[0].x * -size;
@@ -133,18 +133,18 @@ void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 
     FlipDirectionAddScaled(&d, &m->basis[0], 2.0f * size);
     FlipCornerAdd(&v[1].pos, p, &d);
     FlipCornerMad(&v[3].pos, p, &d, -1.0f);
-    uv[0][0] = u1;
-    uv[0][1] = v1;
-    uv[1][0] = u2;
-    uv[1][1] = v1;
-    uv[2][0] = u2;
-    uv[2][1] = v2;
-    uv[3][0] = u1;
-    uv[3][1] = v2;
+    uv[0] = u1;
+    uv[1] = v1;
+    uv[2] = u2;
+    uv[3] = v1;
+    uv[4] = u2;
+    uv[5] = v2;
+    uv[6] = u1;
+    uv[7] = v2;
     for (i = 0; i < ARRAY_SIZE(v); i++) {
         v[i].color = color;
-        v[i].u = uv[i][0];
-        v[i].v = uv[i][1];
+        v[i].u = uv[i * 2];
+        v[i].v = uv[i * 2 + 1];
     }
     fn_802C8BD0(tex);
     u16 idx[6] = {0, 1, 2, 2, 0, 3};
