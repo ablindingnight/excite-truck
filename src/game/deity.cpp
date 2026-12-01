@@ -1050,13 +1050,6 @@ static inline const u32& SetGridOrderSlot(s32 place, u32& index) {
     index = (u32)(place - 1);
     return index;
 }
-// MATCHING-AID: machine-extracted inline helper (loopext); it raised the score but nothing proves the original had it.
-static inline void Loop1_fn_801B2910(s32& i) {
-    for (; i < lbl_8055E678; i++) {
-        u32 slot;
-        lbl_80435C30[SetGridOrderSlot(DS((u8*)&lbl_8055E684[i] + 0x4)->place, slot)] = i;
-    }
-}
 
 void fn_801B2910(void) {
     lbl_8055E6A0 = 0;
@@ -1065,8 +1058,10 @@ void fn_801B2910(void) {
     for (int i = 0; i < lbl_8055E678; i++) {
         lbl_8055E684[i].Reset();
     }
-    s32 gridIndex = 0;
-    Loop1_fn_801B2910(gridIndex);
+    for (s32 gridIndex = 0; gridIndex < lbl_8055E678; gridIndex++) {
+        u32 slot;
+        lbl_80435C30[SetGridOrderSlot(DS((u8*)&lbl_8055E684[gridIndex] + 0x4)->place, slot)] = gridIndex;
+    }
     if (lbl_8055E68C) {
         lbl_8055E68C->v24();
     }
