@@ -26,15 +26,15 @@ the original author.
 
 ### Progress
 
-Exact matches only (objdiff `report.json`), as of 2026-11-26:
+Exact matches only (objdiff `report.json`), as of 2026-11-30:
 
 | | Exactly matched code | Functions |
 | :--- | :--- | :--- |
-| **Whole game** | 97.6% (2,976,016 / 3,050,236 bytes) | 13,721 / 13,780 (99.6%) |
-| Excite Truck's own code | 96.4% (1,971,012 / 2,045,232 bytes) | 10,086 / 10,145 |
+| **Whole game** | 98.4% (3,002,232 / 3,050,236 bytes) | 13,749 / 13,780 (99.8%) |
+| Excite Truck's own code | 97.7% (1,997,228 / 2,045,232 bytes) | 10,114 / 10,145 |
 | Nintendo SDK libraries | **100%** (1,005,004 / 1,005,004 bytes) | 3,635 / 3,635 |
 
-The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 99.8%; 709 of 772 units are fully matched.
+The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 99.8%; 720 of 772 units are fully matched.
 
 Names: about 1,460 fully matched game functions that only had address names (`fn_XXXXXXXX`) now have descriptive names
 (proposed by a local model from each function's code, comments and callers, reviewed, confidence 4-5 of 5). Names are
