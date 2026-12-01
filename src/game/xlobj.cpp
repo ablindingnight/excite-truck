@@ -196,6 +196,8 @@ namespace {
 
 template <class T>
 struct Chunk : VecBase<T> {
+    Chunk(void);
+    ~Chunk(void);
     void Init(T* d, int n) {
         this->data = d;
         this->cap = n;
@@ -237,7 +239,7 @@ namespace {
 
 template <class T>
 struct Cell {
-    Cell(void) { head = tail = 0; }
+    Cell(void);
     void Clear(void) { head = tail = 0; }
     T* Alloc(BufPool<T>* pool) {
         T* slot = 0;
@@ -264,6 +266,7 @@ struct Cell {
     Chunk<T>* head;  // offset 0x0
     Chunk<T>* tail;  // offset 0x4
 };
+template <> inline Cell<u16*>::Cell(void) { head = tail = 0; }
 
 }  // namespace
 
@@ -284,6 +287,12 @@ struct Item : Cell<u16*> {
     u8 on;       // offset 0xC
     Item* next;  // offset 0x10
 };
+
+template <> Chunk<u16*>::Chunk(void);
+template <> Chunk<u16*>::~Chunk(void);
+template <> Chunk<Item*>::Chunk(void);
+template <> Chunk<Item*>::~Chunk(void);
+template <> Cell<Item*>::Cell(void);
 
 struct Shadow : Item {
     void GetBounds(V2* lo, V2* hi);
@@ -434,17 +443,9 @@ struct Grid {
     BufPool<Item*>* pool;      // offset 0xC
 };
 
-// Defined after Grid, SetName above the constructor: weak strings come out in reverse definition order of their
-// owners, and retail has SetName's, the constructor's, then BufPool<Item*>'s and Grid's.
+// Defined after Grid, constructor above SetName: with this order the two pooled warning strings land where retail
+// has them (constructor-path copy first, SetName's second).
 struct TexEntry {
-    void SetName(const char* n) {
-        tex = -2;
-        tex = LoadTex(n);
-        name = n;
-        if (tex == -2 && *name) {
-            fn_802E317C("XLFanEmitter: Can't find texture %s", name);
-        }
-    }
     TexEntry(const char* n, int p) {
         name = n;
         tex = LoadTex(n);
@@ -453,6 +454,14 @@ struct TexEntry {
         }
         head = 0;
         prio = p;
+    }
+    void SetName(const char* n) {
+        tex = -2;
+        tex = LoadTex(n);
+        name = n;
+        if (tex == -2 && *name) {
+            fn_802E317C("XLFanEmitter: Can't find texture %s", name);
+        }
     }
     const char* name;  // offset 0x0
     s32 tex;           // offset 0x4
@@ -518,9 +527,10 @@ TexEntry* fn_802B8EF0(int slot, const XScale* sc) {
     return lbl_804C0088[slot];
 }
 
-/* Helper unproven: retail creates the int-to-float bias constant BEFORE the literals of fn_802B8FE0, so an unused static
-   function with an int-to-float conversion was compiled here (dead static functions keep their constants). */
-static f32 ShadowCellSize(int n) { return (f32)n; }
+/* Helper unproven: retail creates the int-to-float bias constant BEFORE the literals of fn_802B8FE0, so a function with
+   an int-to-float conversion was compiled here; nothing calls it and the linker strips it (global, not static: an
+   unreferenced static is compiled late and its constant lands after the others). */
+f32 ShadowCellSize(int n) { return (f32)n; }
 
 XScale* fn_802B8FE0(int i) {
     XScale* e = &lbl_804C004C.data[lbl_804C004C.count++];
@@ -708,6 +718,9 @@ inline void Shadow::GetBounds(V2* lo, V2* hi) {
 inline Shadow* Item::AsShadow(void) { return (Shadow*)this; }
 
 inline int Item::Type(void) { return type; }
+template <> inline Chunk<Item*>::~Chunk(void) {}
+template <> inline Chunk<Item*>::Chunk(void) {}
+template <> inline Cell<Item*>::Cell(void) { head = tail = 0; }
 
 int fn_802B9B50(const void* a, const void* b) { return (*(TexEntry**)a)->prio - (*(TexEntry**)b)->prio; }
 
@@ -719,6 +732,8 @@ void fn_802B9B68(void) {
     lbl_8055FA7C = 0;
     lbl_8055FA78 = 0;
 }
+template <> inline Chunk<u16*>::~Chunk(void) {}
+template <> inline Chunk<u16*>::Chunk(void) {}
 
 static inline void FreeTexEntry(TexEntry* e) {
     if (e) {

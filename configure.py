@@ -1280,7 +1280,7 @@ config.libs.append(
             Object(Matching, "game/simpletga.cpp"),
             Object(Matching, "game/umat.cpp"),
             Object(Matching, "game/tedash.cpp"),
-            Object(NonMatching, "game/xlobj.cpp"),
+            Object(Matching, "game/xlobj.cpp"),
             Object(Matching, "game/lweight.cpp"),
             Object(Matching, "game/stub14.cpp"),
             Object(Matching, "game/faninfo.cpp"),
