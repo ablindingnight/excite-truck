@@ -54,6 +54,7 @@ struct SkagVec {
         }
     }
     void Push(T v) { data[count++] = v; }
+    T* At(int i) { return &data[i]; }  /* name unproven */
     int Size(void) const { return count; }
     T* data;    // offset 0x0
     s32 count;  // offset 0x4
@@ -120,8 +121,8 @@ struct SkagBag : SkagVec<SkagPoint> {
             Scatter(&data[count++], j);
         }
         for (int k = 0; k < count; k++) {
-            SkagPoint* point = &data[k];
-            point->Place(&point->x, RootSquareSize(), 0.5f);  // centre as a fraction of the size (parameter unproven)
+            SkagPoint* point = At(k);
+            point->Place(&data[k].x, RootSquareSize(), 0.5f);  // centre as a fraction of the size (parameter unproven)
         }
     }
     SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used);
