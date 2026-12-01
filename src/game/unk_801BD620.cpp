@@ -1246,7 +1246,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0B80((V16F0.x + V0B90.x));
             Vec4f V0B70((MaxF(V0BA0.x, V0B80.x)));
             Vec4f V0B60;
-            V0B60.y = Add2(ident.y, V0B70.x);  // zero read straight from ident.y: this late instance is hoisted first and becomes THE zero register (f31 like retail); form unproven
+            V0B60.y = ident.y + V0B70.x;  // zero read straight from ident.y, plain add: this late instance is hoisted first and becomes THE zero register; with Add2 its formal object took the zero's number and the contact-loop V0DF0 copy claimed f31, plain it is f31 as in retail
             Vec4f V0B50((temp_f31 + ident.w));
             Vec4f V0B40((temp_f31 + lbl_805627FC));
             Vec4f V0B30;
