@@ -94,6 +94,12 @@ void InitializeSaveMenu(CardTask* task) {
 static inline MenuItem MI(const void* n, int t, const char* d, MenuArg a, int c) {  // name unproven
     return MenuItem((const char*)n, t, d, a, c);
 }
+// A blank caption item whose context is read through its address at item entry (the by-value context is an
+// object; retail reads it before the item stores, so the cut after line4's text store keeps one li 4 for all
+// four blank items). Helper name and form unproven (mcdialog-A 2026-11-30).
+static inline MenuItem BlankItem(const char* n, const char* t, CaptionContext context) {
+    return MenuItem(n, 3, t, *reinterpret_cast<const int*>(&context), 0);
+}
 void fn_8023E7A8(int status) {
     char title[32] = {0};
     char line1[128] = {0};
@@ -188,18 +194,17 @@ void fn_8023E7A8(int status) {
         break;
     }
     lbl_8055F1C8 = fn_802E2C20() + 100;
-    const void* titleName = "title";  // name unproven
     const char* blank = "";  // name unproven
     MenuItem items[] = {
         MenuItem(lbl_8055BAC0, 8, (void*)fn_8023EC94, 0, 0),
         MenuItem("circle1", 2, &circle1, 0, 0),
         MenuItem("circle2", 2, &circle2, 0, 0),
         MenuItem("circle3", 2, &circle3, 0, 0),
-        MenuItem(CaptionContext(32), (const char*)titleName, title),
-        MenuItem(CaptionContext(128), "line1", line1),
-        MenuItem(CaptionContext(128), "line2", line2),
-        MenuItem("line3", CaptionContext(128), line3),
-        MenuItem("line4", 3, blank, 4, 0),
+        MenuItem("title", title, CaptionContext(32)),
+        MenuItem("line1", line1, CaptionContext(128)),
+        MenuItem("line2", 3, line2, 128, 0),
+        MenuItem("line3", 3, line3, 128, 0),
+        BlankItem("line4", blank, 4),
         MenuItem("line5", 3, blank, 4, 0),
         MenuItem("lbutton", 3, blank, 4, 0),
         MenuItem("rbutton", 3, blank, 4, 0),
