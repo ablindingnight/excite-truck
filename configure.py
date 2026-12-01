@@ -672,7 +672,7 @@ config.libs.append(
             Object(Matching, "MSL/w_sqrt.c", extra_cflags=["-D_IEEE_LIBM"]),
             Object(Matching, "MSL/wctype.c"),
             Object(Matching, "MSL/wmem.c"),
-            Object(NonMatching, "MSL/wprintf.c"),
+            Object(Matching, "MSL/wprintf.c"),
             Object(Matching, "MSL/e_asin.c"),
             Object(Matching, "MSL/e_log.c"),
             Object(Matching, "MSL/e_fmod.c"),
