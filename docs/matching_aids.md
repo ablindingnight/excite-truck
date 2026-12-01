@@ -63,6 +63,7 @@ as plain C/C++). Their comment now reads `NOTE (form unproven, verdict: legitima
 | contmenu.cpp:207 | two named argument locals | KEPT LEGITIMATE (row 123) |
 | sdk_mp3/mp3layer3.c:617 (fn_800C1E88) | named product operands in declaration order | KEPT LEGITIMATE (row 131) |
 | evpath.cpp:377 (fn_8027EEE4) | scoped `#pragma opt_propagation off` | LEGIT-SCOPED-PRAGMA (row 1078) |
+| deity.cpp:509 (SortByLapTimeAndRank) | named single-use locals `ta`, `tb` set the load order | KEPT LEGITIMATE (row 136; tag changed 2026-12-01) |
 
 ## Older per-function notes (2026-10-23 .. 11-04, kept for history; the current list above supersedes them)
 

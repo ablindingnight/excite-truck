@@ -506,7 +506,7 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
     ar = a->rank;
     s32 br = b->rank;
     if (aFin && bFin) {
-        // MATCHING-AID: single-use local; it sets the load order. The real form is unknown.
+        // NOTE (form unproven, verdict: legitimate source): named ta/tb set the load order (plain a->finishTime - b->finishTime: 4 rows).
         f32 ta = a->finishTime;
         f32 tb = b->finishTime;
         if ((f32)__fabs(ta - tb) <= __float_epsilon[0]) {
