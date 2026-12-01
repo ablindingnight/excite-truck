@@ -323,23 +323,24 @@ void fn_8018185C(const u8* p, f32* v) {
     F32(p, 0x18) = 1.3515152f * (v[5]);
     F32(p, 0x28) = v[3];
     f32 hp = 1.3515152f * (5252.0f * v[0] / MaxF(v[1], 0.00001f));
+    f32 top;
     f32 r0 = v[3];
     f32 peak = Mul(1.3515152f, v[2]);
+    F32(p, 0x24) = 0.0f;
     f32 d = F32(p, 0x1C) - r0;
     // PROVISIONAL: upper-curve input declaration scope is unproven.
-    f32 top;
-    F32(p, 0x24) = 0.0f;
     f32 red;
     f32 a = (hp - peak) / MaxF(EngineSquare(d), 0.00001f);
     F32(p, 0x0) = a;
     F32(p, 0x8) = peak + a * EngineSquare(r0);
     f32 low = 1.3515152f * (0.3f * v[2]);
-    F32(p, 0x20) = hp / 8000.0f;
-    F32(p, 0x4) = F32(p, 0x18) + Mul(-2.0f, a) * r0;
+    F32(p, 0x4) = F32(p, 0x18);
+    F32(p, 0x4) += Mul(-2.0f, a) * r0;
     f32 peak2 = 1.3515152f * v[2];
     top = F32(p, 0x28);
     red = v[4];
     d = red - top;
+    F32(p, 0x20) = hp / 8000.0f;
     f32 b = (low - peak2) / MaxF(EngineSquare(d), 0.0001f);
     F32(p, 0xC) = b;
     F32(p, 0x10) = F32(p, 0x18) + -2.0f * b * top;
