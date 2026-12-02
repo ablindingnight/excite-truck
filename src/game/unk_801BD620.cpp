@@ -298,7 +298,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1A80.x = MinF(V1BD0.x, V1A90.x);
         V1A80.y = MinF(V1BD0.y, V1A90.x);
         V1A80.z = MinF(V1BD0.z, V1A90.x);
-        c1D7C = Add2(temp_f31, lbl_805627CC);
+        c1D7C = (temp_f31 + lbl_805627CC);
         Vec4f V1A70(c1D7C);
         Vec4f V1A60;
         V1A60.x = MaxF(V1A80.x, V1A70.x);
@@ -393,7 +393,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         tmp.z = V1BB0.x * V1920.y;
         tmp.x = tmp.x + (V1BB0.x * V1920.w);
         tmp.y = tmp.y + (V1BB0.y * V1920.w);
-        tmp.z = tmp.z + (Mul2(V1BB0.z, V1920.w));
+        tmp.z = tmp.z + ((V1BB0.z * V1920.w));
         tmp.x = tmp.x + (V1920.x * V1BB0.w);
         tmp.y = tmp.y + (V1920.y * V1BB0.w);
         tmp.z = tmp.z + (V1920.z * V1BB0.w);
@@ -754,11 +754,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1670.x = V1680.x;
         V1670.y = V1680.y;
         V1670.z = V1680.z;
-        temp_f1_10 = Sum3(V19E0.x, V19E0.y, V19E0.z);
+        temp_f1_10 = ((V19E0.x + V19E0.y) + V19E0.z);
         V19E0.x = V1670.x * V1670.x;
         V19E0.y = V1670.y * V1670.y;
         V19E0.z = V1670.z * V1670.z;
-        V1660.x = Sum3(V19E0.x, V19E0.y, V19E0.z);
+        V1660.x = ((V19E0.x + V19E0.y) + V19E0.z);
         V1650.x = temp_f31 + SqrtF(V1660.x);
         MVec4* rowC6 = &t[c + 6];
         temp_f19_7 = Mul2(V1650.x, rowC6->x);
@@ -768,7 +768,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1600.x = V1780.x - V1610.x;
         V1640.x = t[k6].x;
         V1630.x = V1640.x;
-        V1610.z = Mul2(V1670.z, temp_f19_7);
+        V1610.z = (V1670.z * temp_f19_7);
         V1600.y = V1780.y - V1610.y;
         V1600.z = Sub2(V1780.z, V1610.z);
         VSET(V1780, V1600);
@@ -1210,7 +1210,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0CB0(V0CC0);
             V1900.y = V0CB0.y * V0CB0.y;
             V1900.z = V0CB0.z * V0CB0.z;
-            V1900.x = Add2(Sq(V0CB0.x), V1900.y) + V1900.z;
+            V1900.x = ((V0CB0.x * V0CB0.x) + V1900.y) + V1900.z;
             f32 inv = ident.w / SqrtF(V1900.x);
             V18F0.w = (ident.w - ident.w);
             V18F0.x = (V0CB0.x * inv);
@@ -1226,7 +1226,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0C60(V0C70);
             VSUB(V0C50, V0D80, V0C60);
             DOT_BEGIN(V0C80, V0C50);
-            Vec4f V0C40(Sum3(V19E0.x, V19E0.y, V19E0.z));
+            Vec4f V0C40(((V19E0.x + V19E0.y) + V19E0.z));
             c1D70 = temp_f31 + lbl_805627F4;
             Vec4f V0C30(c1D70);
             Vec4f V0C20((MinF(V0C40.x, V0C30.x)));
@@ -1240,7 +1240,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0BB0(V0BC0);
             Vec4f V0BA0((temp_f31 + temp_f31));
             DOT_BEGIN(V0C80, V0BB0);
-            Vec4f V0B90(Sum3(V19E0.x, V19E0.y, V19E0.z));
+            Vec4f V0B90(((V19E0.x + V19E0.y) + V19E0.z));
             Vec4f V0B80((V16F0.x + V0B90.x));
             Vec4f V0B70((MaxF(V0BA0.x, V0B80.x)));
             Vec4f V0B60;
@@ -1356,7 +1356,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             VSCALE(V0770, V0870, V0780.z);
             VSET(V0980, V0770);
             DOT_BEGIN(V0980, V0980);
-            Vec4f V0760(Sum3(V19E0.x, V19E0.y, V19E0.z));
+            Vec4f V0760(((V19E0.x + V19E0.y) + V19E0.z));
             Vec4f V0750((temp_f31 + SqrtF(V0760.x)));
             c1D54 = temp_f31 + lbl_80562814;
             Vec4f V0740(c1D54);
