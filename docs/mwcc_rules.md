@@ -107,8 +107,10 @@ Values are numbered in bands. Within the function, from lowest to highest number
    - **IRO objects** (CSE temps, strength-reduction walkers, lifetime-split pieces) sit at the bottom, just above
      the named locals, below every inline object. A walker or a CSE'd index is therefore coloured *after* the
      inline objects and just *before* the named locals;
-   - **force-load temps** (`EFORCELOAD`, see 1.5) are created after all front-end and inline objects but before
-     IRO's own temps, so they sit between the two;
+   - **linearisation temps**, including force-load temps (`EFORCELOAD`, see 1.5), are created after inline
+     expansion and before later IRO passes create CSE, walker and split objects. Surviving force-load objects
+     therefore sit below the older inline objects and above those later optimiser objects. Other linearisation
+     temps can interleave with them; this is not an exclusive, contiguous force-load band;
    - **inline and other front-end objects** above them. For one inline, the **locals take the lower numbers, with
      the first-declared local lowest** (the opposite of named locals), and the formals that got an object sit just
      above them, the first formal (`this` first) highest. So an inline's formals are coloured before its locals,
@@ -148,20 +150,36 @@ in creation order, the reverse of the number colouring uses.
   goes through a fresh temp and a copy that is later deleted, so the local is numbered as an ISEL temp at that
   statement. `int` and `float` assignments load straight into the local's register.
 
-### 1.5 Inline return values are temp objects
+### 1.5 Inline returns can create force-load objects
 
-- **Rule.** Any inline `return` expression that reads a variable or memory is wrapped in a force-load
-  by the inliner, and IRO linearisation turns it into a temp object in the low `@` band that IRO does
-  not propagate. So helper results like `Mul(a, b)` are always objects, and they can be early cascade triggers
-  (1.2).
-- **Lever.** If retail's group order looks like "no helper objects here", remove helpers and add them back one at
-  a time. If you need the helper but not the temp, make it return a **named local**
-  (`f32 r = a*b + c*d; return r;`): the force-load then reads a variable and no IRO temp is made.
-- **Accessor temps.** `T* At(int i) { return &data[i]; }` gives such a force-load temp too, numbered after nested
-  inline locals and before CSE temps. A second identical `data[k]` elsewhere makes IRO CSE the shared load into a
-  lower object instead.
-- **Inline returning by value.** Its unnamed result object sits at the *bottom* of the frame, below the
-  temporaries. A result there is `x = Helper(...)`, not a named local.
+- **Rule.** An inline return whose expanded expression still contains an indirect read or call can be wrapped
+  in `EFORCELOAD`. Linearisation materialises a non-void wrapper as an assignment to a compiler-created object.
+  Creation does **not** guarantee survival: propagation, folding and later optimisation can eliminate that
+  object before vreg assignment. Check the actual initial assignments rather than inferring an allocator node
+  from the source helper alone.
+- **Numbering.** A surviving force-load object belongs to the linearisation part of the generated-object band
+  (1.3). Creation labels increase with time; assigned vreg numbers run in the opposite direction, within a
+  register class. In a nested float fixture, inline result objects `@24`/`@25` receive `f86`/`f85`, force objects
+  `@28`/`@32` receive `f84`/`f82`, and a later split object `@61` receives `f80`. Other linearisation objects
+  occupy `f83` and `f81`: the force objects do not form a separate contiguous band.
+- **A named return local is not a universal escape.** Both `return *p * 3.0f;` and
+  `float result = *p * 3.0f; return result;` create a force-load object that survives in the tested accumulation
+  loop. In the second case the wrapper reads the inline result object. Use a named result only when a trace
+  demonstrates the intended effect for that caller.
+- **Accessor example.** `struct Buffer { int* data; int* At(int i) { return &data[i]; } };` creates a force-load
+  object in the tested call, but that object is gone by initial assignment. The accessor spelling alone proves
+  neither its final number nor that it survives. Likewise, a repeated expression is a CSE candidate, not a
+  guarantee of a particular surviving object.
+- **Evidence (2026-12-02, E1 completion).** `bands.cpp` and `nested.cpp`, compiled with the unchanged
+  `game/crushmaster` GC3.0a5 flags. Read-only native traces observe the kind-8 creator at `0x5bbd28`, its real
+  returned object, and the same object's initial assignment by address and name in one invocation. Three
+  accessor/integer-return objects disappear; one direct float-return object, one named float-return object and
+  two nested-return objects survive. The corresponding older-source paths are `CInline_ReturnCheck` and
+  `GenerateForceLoadTempAssignment`; those source names are explanatory counterparts, not GC3.0a5 symbols.
+  Full harnesses and the audited captures are in `handoff/dossier/facts_verify_2026-12-02/`.
+- **Inline returning an aggregate by value.** Its unnamed result object can sit at the bottom of the frame,
+  below temporaries. This is a separate stack-layout observation, not evidence of a retained scalar force-load
+  register object.
 
 ### 1.6 Named, unnamed, and how to switch
 
@@ -357,6 +375,43 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 - **Diagnosis.** If the final code matches but pass-1 order or colours do not, look for store→reload pairs in the
   pass-1 dump. If substituting the target's registers into your pass-2 input reproduces the target's order, the
   remaining order differences are only a consequence of colours.
+
+### 2.7 Check surviving copies and the walker's initial expression
+
+- **Repeated constants do not always leave a dead copy.** For
+  `p[0] = 0; p[1] = x + 17; p[2] = 0; p[3] = x * 3;`, instruction selection emits two zero definitions.
+  Before pass 1, the second definition has disappeared and both stores use the first. No replacement `mr`
+  remains. The earlier claim that every repeated `li` leaves an `mr` until colouring was too strong.
+- **A copy absent from final code may still be in pass 1.** The float-return harness has an unused parameter
+  copy in pass 1 that disappears by pass 2. The walker harness below has a live pointer copy that also
+  disappears later. A producer-to-copy edge can lengthen a scheduling path, but it need not change the common
+  instructions' order. Deleting these two observed copies only in a copied scheduler input did not change that
+  order. Inserting an invented copy into a simulator establishes a hypothetical effect, not that source code
+  or retail contained it.
+- **A constant hidden behind a by-value temporary can leave an unfused walker at instruction selection.**
+
+  ```cpp
+  struct Pair { int x, y; };
+  struct Seed { int value; Seed(int v) : value(v) {} };
+  inline int Start(Seed s) { return s.value; }
+  // Compare with the same loop starting at plain 0.
+  for (int i = Start(Seed(0)); i < n; ++i) {
+      sum += p[i].x;
+      Consume(i, sum);
+  }
+  ```
+
+  The struct form reaches instruction selection as a load of the start, a shift by 3, and an addition to the
+  base. The plain-zero form already uses the base directly. Before pass 1, the struct form folds to extra `li`
+  definitions plus `mr walker,base`: eight preheader instructions versus five. It does **not** universally
+  produce `mr temporary,zero`, and the walker copy is live in later blocks, not globally dead. In the 603 replay
+  its edge increases the base-copy path height from 1 to 2; that alone does not prove a final-order change.
+- **Evidence (2026-12-02, E1 completion).** `walkers.cpp` and `copies.cpp`, unchanged GC3.0a5 game flags,
+  `ISEL=1 SCHEDMETA=1 MODEL=603`. Both passes replay exactly in all 26 nonempty blocks of these five functions.
+  The complete nine-function set has 112 exact block/pass replays, and every traced whole object equals its
+  ordinary build. This verifies the limited mechanisms above; it does not reconstruct AchView's historical
+  source or validate the old synthetic-copy explanation for its retail schedule. Evidence dossier:
+  `handoff/dossier/facts_verify_2026-12-02/`.
 
 ---
 
@@ -828,3 +883,8 @@ If you have seen older notes from this project, these replace them:
 - **"Unused static functions are dropped by the compiler": wrong.** They are compiled and emitted; the linker
   drops the code and keeps the constants live code uses.
 - **"Simplify pushes high-degree values first": wrong.** It sweeps ascending vreg numbers repeatedly (1.2).
+- **"Every inline read result remains an object" and "return a named local to avoid the temp": too strong.**
+  Creation and survival are separate; a named-result return can retain a force-load object (1.5).
+- **"Every repeated `li` leaves a dead `mr` until colouring": not universal.** A minimal source counterexample
+  removes the redundant definition before pass 1. A by-value loop start can remain unfused until instruction
+  selection, but its later copies and constants must be observed rather than assumed (2.7).
