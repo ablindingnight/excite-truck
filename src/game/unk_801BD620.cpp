@@ -890,7 +890,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1300.w = V1310.w;
         V12F0.x = ((temp_f31 + lbl_805627E8));
         V12E0.w = V1C50.w * ((temp_f31 + lbl_805627E8));
-        V12D0.x = Mul2(V1370.x, V12E0.w);
+        Mul2To(V12D0.x, V1370.x, V12E0.w);
         V12C0.x = V1520.x + V12D0.x;
         V1520.x = V12C0.x;
         rowB8->x = V1520.x;
