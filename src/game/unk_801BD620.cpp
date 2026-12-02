@@ -1295,9 +1295,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0AF0.y = MulLV(V0B60.y, V1730.x);
             Vec4f V0AE0;
             V0AE0.y = V0AF0.y;
-            V19E0.z = (V0C80.z * V0CE0.z);
-            Vec4f V0AD0;
             V19E0.x = (V0C80.x * V0CE0.x);
+            Vec4f V0AD0;
+            V19E0.z = (V0C80.z * V0CE0.z);
             Vec4f V0AC0;
             Vec4f V0AB0;
             V19E0.y = (V0C80.y * V0CE0.y);
