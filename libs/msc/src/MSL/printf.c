@@ -1,3 +1,5 @@
+/* Cross-checked against mscharged-decomp/src/MSL/printf.c (reference only).
+ * Unreferenced SDK/MSL definitions are left for the linker to discard. */
 #include "ansi_fp.h"
 #include "ctype.h"
 #include "direct_io.h"
@@ -1278,8 +1280,6 @@ static void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num) {
     return (void*)1;
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (printf: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 int printf(const char* format, ...) {
     va_list args;
 
@@ -1290,10 +1290,7 @@ int printf(const char* format, ...) {
     va_start(args, format);
     return __pformatter(&__FileWrite, (void*)&__files[1], format, args);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (fprintf: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 int fprintf(FILE* file, const char* format, ...) {
     int res;
 
@@ -1308,7 +1305,6 @@ int fprintf(FILE* file, const char* format, ...) {
         return res;
     }
 }
-#endif
 
 int vprintf(const char* pFormat, va_list arg) {
     int ret;
