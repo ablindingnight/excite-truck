@@ -1302,8 +1302,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0AB0;
             V19E0.y = (V0C80.y * V0CE0.y);
             c1D68 = temp_f31 + (temp_f31 + lbl_80562800);
-            V0AC0.x = V1710.x * V0B00.y;
             V0AD0.x = Sum3(V19E0.x, V19E0.y, V19E0.z);
+            V0AC0.x = V1710.x * V0B00.y;
             Vec4f V0AA0;
             c1D64 = temp_f31 + (temp_f31 + temp_f31);  // retail preheader: fadds f28,f31,f31; fadds f0,f31,f28 (x + x)
             Vec4f V0A90;
