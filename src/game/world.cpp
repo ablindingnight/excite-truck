@@ -27,57 +27,7 @@ struct WMtx {
     ValVec3 pos;  // offset 0x24
 };
 
-// The camera part of a view (0x30).
-struct WRot {
-    ValVec3 right;  // offset 0x0
-    ValVec3 up;     // offset 0xC
-    ValVec3 dir;    // offset 0x18
-};
-
-struct WCam {
-    WRot rot;    // offset 0x0
-    ValVec3 pos;    // offset 0x24
-};
-
-// One view of the world as the renderer sees it (0xE0).
-struct WView {
-    f32 time;      // offset 0x0
-    WCam cam;      // offset 0x4
-    f32 fov;       // offset 0x34
-    f32 aspect;    // offset 0x38
-    s32 vx;        // offset 0x3C
-    s32 vy;        // offset 0x40
-    s32 vw;        // offset 0x44
-    s32 vh;        // offset 0x48
-    f32 f4C;       // offset 0x4C
-    f32 f50;       // offset 0x50
-    f32 f54;       // offset 0x54
-    f32 f58;       // offset 0x58
-    u8 pad5C[0x64 - 0x5C];
-    s32 player;    // offset 0x64
-    u8 pad68[0x6C - 0x68];
-    u32 flags;     // offset 0x6C
-    u32 tex;       // offset 0x70
-    u32 size;      // offset 0x74
-    u8 pad78[0xE0 - 0x78];
-};
-
-struct WorldState {
-    WView views[4];      // offset 0x0
-    s32 f380;
-    s32 cams[4];         // offset 0x384
-    s32 numViews;        // offset 0x394
-    s32 f398;            // offset 0x398
-    u8 pad39C[0x3A0 - 0x39C];
-    u8 racers[8][0x38];  // offset 0x3A0
-    RaceProgress progress; // offset 0x560: the race progress (fn_801E7E3C)
-    u8 pad574[0xDB0 - 0x574];
-    s32 fDB0;            // offset 0xDB0
-    f32 fDB4[75];        // offset 0xDB4
-    u8 bufEE0[0x1004];   // offset 0xEE0
-    u8 buf1EE4[0x1004];  // offset 0x1EE4
-    u8 anim[4];          // offset 0x2EE8
-};
+#include "game/worldstate.h"
 
 // The part of a view kept between frames (0x38).
 struct ViewState {
@@ -589,7 +539,7 @@ s32 fn_801E7DF0(int i) { return lbl_80487CF0[i]; }
 
 void fn_801E7E04(int i, s32 v) { lbl_80487CF0[i] = v; }
 
-f32 fn_801E7E18(void) { return lbl_8055EB04->views[0].time; }
+f32 fn_801E7E18(void) { return lbl_8055EB04->time; }
 
 f32 fn_801E7E24(void) { return lbl_8055EB14; }
 
@@ -607,8 +557,8 @@ struct WorldViewCopyCursor {
 };
 
 static inline void SaveNextWorldView(WorldViewCopyCursor& cursor) {
-    u8* current = (u8*)&lbl_8055EB04->views;
-    current = (current + offsetof(WView, cam)) + cursor.sourceOffset;
+    u8* current = (u8*)lbl_8055EB04;
+    current = (current + offsetof(WorldState, views) + offsetof(WView, cam)) + cursor.sourceOffset;
     if (fn_801E87A8()->flags & 2) {
         ((WCam*)current)->rot.right.x *= -1.0f;
         ((WCam*)current)->rot.right.y *= -1.0f;
@@ -629,8 +579,8 @@ void fn_801E7E48(void) {
     int i;
     start = fn_802E2C9C();
     w = PhysicsGetStatePacked();
-    lbl_8055EB14 = MaxF(DMax(MinFRev(w->views[0].time - lbl_8055EB18, 0.5f), -0.5f), 0.0f);
-    lbl_8055EB18 = w->views[0].time;
+    lbl_8055EB14 = MaxF(DMax(MinFRev(w->time - lbl_8055EB18, 0.5f), -0.5f), 0.0f);
+    lbl_8055EB18 = w->time;
     lbl_8055EB04 = w;
     if (lbl_8055EB2C != w->numViews) {
         fn_802C2C60(w->numViews);
@@ -898,7 +848,7 @@ void fn_801E882C(void) { lbl_8055EB08 = 1; }
 
 s32 fn_801E8838(void) {
     if (lbl_8055EB04) {
-        return lbl_8055EB04->fDB0;
+        return lbl_8055EB04->menuState;
     }
     return 0xFF;
 }

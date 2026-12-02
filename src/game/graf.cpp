@@ -3,6 +3,7 @@
 // handlers ("Simple Model", "Sky", ...) created from a factory table, the parallax sky model and the
 // lightning flash overlay. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/worldstate.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
 
@@ -79,11 +80,6 @@ struct GrafFactory {
 };
 
 // GFrame: common.h's PlainValMatrix.
-struct GObj {
-    u8 pad[0xD8];
-    f32 flash;  // offset 0xD8
-    u8 padDC[4];
-};
 
 // The track-model handler base (trackmod.cpp's TrackMod, the same class as GModelHandler above): graf defines its
 // empty default slots in place. Declared here as far as those definitions need, without virtuals: retail graf emits
@@ -144,7 +140,7 @@ int fn_801E85B4(void);
 void* fn_801E8718(int i);
 f32 fn_801E8738(int i);
 void fn_802BF598(void* cam, f32 a);
-GObj* fn_801E7E34(void);
+
 void fn_802AE7F4(void);
 void fn_802AE9D0(void);
 void fn_802AEA44(void);
@@ -638,9 +634,9 @@ void fn_801EBF00(void) {
             fn_802C744C(lbl_8055AFB8, &cam);
         }
         lbl_804885E8[6]->Draw(0);
-        GObj* o = &fn_801E7E34()[fn_801E85B4()];
-        if (!(FAbs(o->flash) <= __float_epsilon[0])) {
-            int a = (int)(255.0f * o->flash);
+        WView* o = &fn_801E7E34()->views[fn_801E85B4()];
+        if (!(FAbs(o->lightning) <= __float_epsilon[0])) {
+            int a = (int)(255.0f * o->lightning);
             a = a > 0 ? a : 0;
             int c = 0xFF;
             if (a < 0xFF) {
@@ -652,7 +648,7 @@ void fn_801EBF00(void) {
             m.origin.x = cf->origin.x;
             m.origin.y = cf->origin.y;
             m.origin.z = cf->origin.z;
-            f32 ang = *(f32*)(o + 1);
+            f32 ang = o->ang;
             f32 co = cos(ang);
             f32 si = sin(ang);
             m.basis[0].x = co;
@@ -664,7 +660,7 @@ void fn_801EBF00(void) {
             m.basis[2].x = si;
             m.basis[2].y = 0.0f;
             m.basis[2].z = co;
-            f32 k = 2.0f * o->flash;
+            f32 k = 2.0f * o->lightning;
             fn_802C9900(1.0f < k ? 1.0f : k);
             fn_802C744C(lbl_8055AFBC, &m);
             fn_802C9904();

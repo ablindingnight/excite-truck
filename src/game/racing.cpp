@@ -4,6 +4,7 @@
 // guesses.
 #include <math.h>
 #include "game/common.h"
+#include "game/worldstate.h"
 #include "game/raceinfo.h"
 #include "game/gart.h"
 #include "game/gamemode.h"
@@ -17,20 +18,7 @@
 #include "game/math_types.h"
 
 // CarInfo: game/carinfo.h.
-struct HitInfo {
-    s32 id;  // offset 0x0
-    u8 pad4[0x4];
-    f32 a;  // offset 0x8
-    f32 b;  // offset 0xC
-    u8 pad10[0x4];
-    s32 type;  // offset 0x14
-};
 
-struct PlayerHits {
-    u8 pad0[0x78];
-    HitInfo hits[4];  // offset 0x78
-    u8 padD8[0xE0 - 0xD8];
-};
 
 class TrackMap;
 
@@ -75,7 +63,7 @@ extern "C" {
 int fn_8027AA48(void);
 void AddDashboardTextRow(const char* text, int a, int b, int c, int flags, f32 scale);
 void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
-PlayerHits* fn_801E7E34(void);
+
 int fn_801E89EC(void);
 int fn_80144F2C(void);
 int fn_80144F34(int view, int team, u8* out);
@@ -573,8 +561,8 @@ void RacingOverlay::Update(void) {
         }
     }
     if (lbl_8055D350->flags & 0x20) {
-        PlayerHits* hits = fn_801E7E34() + lbl_8055D350->player;
-        HitInfo* hit = hits->hits;
+        WView* hits = &fn_801E7E34()->views[lbl_8055D350->player];
+        WorldHitInfo* hit = hits->hits;
         int j;
         for (j = 0; j < 4; j++, hit++) {
             if (hit->id >= 0) {

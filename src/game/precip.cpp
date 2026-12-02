@@ -51,19 +51,7 @@ struct WeatherCfg {
     u8 fogOn;     // offset 0x18
 };
 
-// Per-view screen effects (0xE0); the lightning angle is the first word of the next entry.
-// The world state as this unit reads it (world.cpp's lbl_8055EB04): the world clock, then one 0xE0 record per view.
-// Only the weather fields at the end of a view are named here.
-struct ScreenFx {
-    u8 pad0[0xD4];
-    f32 lightning;  // offset 0xD4
-    f32 flash;      // offset 0xD8
-    f32 ang;        // offset 0xDC: lightning direction
-};
-struct FxWorld {
-    f32 time;           // offset 0x0
-    ScreenFx views[4];  // offset 0x4
-};
+#include "game/worldstate.h"
 
 class SnowSystem {
 public:
@@ -164,7 +152,7 @@ int fn_802C2C00(int mode);
 void SetFogColor(u32 color);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
 void fn_802D3D50(void);
-FxWorld* fn_801E7E34(void);
+
 void fn_802C90F0(s32 tex);
 void fn_802C9124(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 void fn_802C9118(void);
@@ -401,7 +389,7 @@ void fn_802A4D08(void) {
 
 
 void ProcessScreenEffects(void) {
-    ScreenFx* s = &fn_801E7E34()->views[fn_801E85B4()];
+    WView* s = &fn_801E7E34()->views[fn_801E85B4()];
     if (!(FAbs(s->flash) <= __float_epsilon[0])) {
         int a = Alpha(255.0f * s->flash);
         fn_802C90F0(lbl_8055F89C);

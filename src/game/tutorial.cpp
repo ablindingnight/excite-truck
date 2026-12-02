@@ -4,6 +4,7 @@
 // apart from the strings. FIRST DRAFT: the challenge classes' methods are not written yet.
 #include "game/mathutil.h"
 #include "game/common.h"
+#include "game/worldstate.h"
 #include "game/pathset.h"
 #include "game/bound.h"
 #include "game/rmtx.h"
@@ -168,7 +169,7 @@ int fn_80161D50(void);
 void fn_8015857C(class StuntWatcher* w);  // remove stunt watcher
 void fn_8016D294(int a, int b, int c);
 GameMode* fn_801B83A0(void);
-struct MenuState* fn_801E7E34(void);
+
 void fn_80230E90(int a);
 void fn_801796BC(int a);
 void fn_80276CB0(const char* name, int a);
@@ -184,10 +185,6 @@ void fn_801B7C8C(TCar* car, TVec2* pos, TVec2* dir);
 const char* GetEventDisplayName(int id);
 extern s32 lbl_8055E4D0;  // car count
 
-struct MenuState {
-    u8 pad0[0xDB0];
-    s32 menu;  // offset 0xDB0
-};
 extern TCar* lbl_804348E8[];  // race cars
 extern f32 lbl_8055E3C8;      // race clock
 extern f32 __float_epsilon[];    // FLT_EPSILON
@@ -1470,7 +1467,7 @@ inline int FreestyleChallenge::DrawResults(int a) {
 }
 
 inline int ChalList::Key(int k) {
-    if (fn_801E7E34()->menu == 0) {
+    if (fn_801E7E34()->menuState == 0) {
         if (!exit) {
             switch (k) {
             case 0x126: {
