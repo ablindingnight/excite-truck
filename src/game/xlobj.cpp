@@ -386,8 +386,7 @@ inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
     AddScaled(&org, pos, -0.5f, &side);
     Vec2 at;
     AddScaled(&at, pos, 0.5f, &along);
-    Vec3 nrm;
-    DefaultConstructVec3(&nrm);
+    Vec3Storage nrm;
     if (fn_801DCF48(&nrm, at.x, at.y)) {
         Vec2 n2;
         n2.SetXZ(nrm);
