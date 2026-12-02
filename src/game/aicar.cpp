@@ -788,7 +788,8 @@ void AIDriver::vf30(void) {
     memset(d + 0x2FC, 0, 0xC);
     U8(d, 0x74) = 0;
     s32* f = &S32(PTR(d, 0x164), 0xC);
-    if (BuildMode() == kBuildRetail) {
+    BuildKind build = BuildMode();
+    if (build == kBuildRetail) {
         U8(d, 0x250) = 0;
         F32(d, 0xE8) = 0.0f;
         F32(d, 0xE0) = 0.0f;

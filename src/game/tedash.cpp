@@ -705,7 +705,8 @@ void fn_802B6F34(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     maskZ = fn_802B6E30() - 1;
     signedZ = (s16)roundedZ;
     s16 cz;
-    if (BuildMode() == kBuildRetail) {
+    BuildKind build = BuildMode();
+    if (build == kBuildRetail) {
         const s32 scale = lbl_8055CEA0;
         u32 width = b->w;
         height = b->h;

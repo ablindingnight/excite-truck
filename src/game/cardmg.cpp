@@ -845,7 +845,8 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
         /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail's exit here is `bne next;
            b epilogue`, not the single `beq epilogue` of a plain return: the if body still held a test when
            branches were tidied. What the original tested is unknown. */
-        if (BuildMode() == kBuildRetail) {
+        BuildKind build = BuildMode();
+        if (build == kBuildRetail) {
             return;
         }
     }

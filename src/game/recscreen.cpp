@@ -185,7 +185,8 @@ void fn_8025C204(int event, int difficulty) {
     // Helper name unproven; PROVISIONAL (game/buildquery.h): retail starts a new scheduling block after the last
     // inlined ctor (the icons address and the hidden flag are formed there) with no instruction left of a test.
     // The score-row copy operation owns its actual zero terminator across this join; the independent best-time copy does not.
-    if (BuildMode() == kBuildRetail) {
+    BuildKind build = BuildMode();
+    if (build == kBuildRetail) {
         icons[0].icons = set;
         icons[0].visible = hidden;
         icons[1].icons = set;

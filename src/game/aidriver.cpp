@@ -224,12 +224,13 @@ void fn_801349C4(void) {
 
 // PROVISIONAL: original selector/query context and case names are unproven.
 // Retail retains this switch skeleton behind an unconditional jump to frame parity.
-// A by-value enum temporary selecting case 1 reproduces that late fold. BuildQuery is
-// the existing shared stand-in type; kBuildDebug here supplies its observable value 1,
-// not evidence that this routine implements a debug feature.
+// An enum local selecting case 1 reproduces that late fold: IRO does not constant-propagate an
+// enum-typed local (game/buildquery.h). BuildKind is the shared stand-in type; kBuildDebug here
+// supplies its observable value 1, not evidence that this routine implements a debug feature.
 // Case definition order also controls the otherwise-extra final return instruction.
 int EvaluateBuildQueryCase(int i) {
-    switch (BuildQuery(kBuildDebug).kind) {
+    BuildKind build = kBuildDebug;
+    switch (build) {
     case 2: return 1;
     case 0: return i >= 0 && ((i + lbl_8055E3C4) & 1);
     case 1: return lbl_8055E3C4 & 1;

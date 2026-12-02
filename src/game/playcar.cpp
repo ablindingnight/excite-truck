@@ -1388,7 +1388,8 @@ static inline void NoseDown(u8* p, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
     u8* c3;
     c3 = PTR(p, 0x34);
     lean = F32(c3, 0x25F0);
-    if (BuildMode() == kBuildRetail) {
+    BuildKind build = BuildMode();
+    if (build == kBuildRetail) {
         PcAddScaled(&f, &F32(c3, 0x54), &F32(c3, 0x48), 0.0f);
         f32 b;
         f.x *= forceScale * air;

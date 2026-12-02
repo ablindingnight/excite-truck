@@ -3100,7 +3100,8 @@ void fn_801CA67C(void) {
         /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail scheduled the loop setup apart
            from the statements before it, as in achview's tally run (its `li r25,0` for i comes after the name table
            load). 99.28 -> 99.45 with the query. What the original tested here is unknown. */
-        if (BuildMode() == kBuildRetail) {
+        BuildKind build = BuildMode();
+        if (build == kBuildRetail) {
             for (int i = 0; i < 10 && first + i < lbl_8055E7F0; i++) {
                 int k = first + i;
                 sprintf(buf, "%5.2f   %4d   %s", lbl_8055E7F8[k].time, lbl_8055E7F8[k].order, fn_801C98F4(lbl_80562950, lbl_8055E7F8[k].type));
