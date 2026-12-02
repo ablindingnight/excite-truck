@@ -222,7 +222,7 @@ needs a neighbour that no visible instruction provides, suspect one of these:
   the variable while it still holds the value.
 - **Symptom.** A fresh `li rN,0` where a saved register already holds 0, shared by a few equal stores.
 - **Levers.** A running index: `i = 0; Set(&items[i++], ...); Set(&items[i++], ...);` (the addresses fold, the
-  `li` stays). Or an enum-typed local: constants assigned to an enum local are not propagated by the front end
+  `li` stays). Or an enum-typed local: constants assigned to an enum local are not propagated by IRO (3.9)
   (`u8`, `int`, `bool`, pointers and one-member structs are), so `Shown s = kHidden;` gives a fresh `li` at the
   declaration.
 - **A literal bound to a `const T&` parameter** is a pooled constant that is *loaded* (`lbz r0,@N`), never `li`.
@@ -489,6 +489,11 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 - Clamp shapes: `x >= 0 ? x : 0` gives `srwi/subi/and`; `x < 0 ? 0 : x` gives `srawi/andc`.
 - An `if (c1) a = K; else if (c2) a = K2; else a = e;` chain becomes `a = c2 ? K2 : e`, which pools `e`'s
   constants before `c2`'s.
+- **Only an if/else of two plain assignments becomes a select** (9414ab4294). IRO rebuilds `?:` from an if/else
+  whose two branch blocks each hold exactly one plain assignment to the same variable (`GeneratePossibleCondAss`);
+  the back end then speculates one arm. An inline that *returns* from inside the `if`
+  (`if (a < b) return a; return b;`) is not rebuilt: both arms stay behind the branch (`cmpwi; ble; li; b; mr`).
+  So the branchy retail shape is often just a two-return helper, not a pointer read.
 
 ### 3.9 Dead code that leaves traces
 
@@ -502,6 +507,14 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 - **Branches that do nothing.** A kept null test whose inner branch emits nothing is the same value assigned
   again inside it; empty `if` bodies are removed entirely.
 - **Inline alias checks** (`if (out == in)`) on two distinct locals are not folded.
+- **An always-true test on an enum local splits a block and leaves no instruction** (64aaaba4aa, harness-checked
+  over 35 forms). IRO copy/constant propagation replaces a use only when its type equals the definition's
+  (`IRO_is_CPtypeequal`); a compare promotes an enum local to `int`, so `Kind k = kA; if (k == kA)` survives IRO.
+  It reaches the back end as `li; cmpwi; beq`, ends a block for scheduling pass 1 and is folded before pass 2.
+  Retail then looks scheduled around a branch that is not there. `int`, `u8`, `short`, `bool` and pointer locals
+  fold in IRO; `const` enum locals, file constants, macros, enum parameters of inlines given a constant, and
+  `if (EnumQuery() == kA)` without a local fold in the front end. `!=`, `!k` and `switch (k)` behave the same (a
+  switch keeps its skeleton). Signature: one or two instructions sit earlier than any order of a single block allows.
 - **Deleted after colouring, yet it held a register** (observation, one witness: `carbody` fn_8018185C). A read and
   write-back of the same field in one block (`m = m / 1.0f;`, `m = 1.0f * m;`, `m = m;`, `Set(Get())`) is removed
   by the peephole pass that runs *after* register colouring: the store-back and then its now-dead load disappear.
@@ -639,6 +652,12 @@ matters is the *kind* of each operand:
   after the secondary vtable in declaration order. Overloaded virtuals take slots in reverse declaration order.
 - **Every polymorphic base** makes each unit that constructs a derived object emit the base's table as weak data,
   even when the vptr store is optimised away. `__declspec(novtable)` removes both the stores and the table.
+- **novtable is the only way to stop that table** (harness-checked, trick-lane 2026-12-01). Every generated
+  constructor and destructor references its own class's table in the front end (`CABI_InitVTablePtrs`, no
+  exemption for abstract classes), so the weak table is emitted even when the store is dead. An abstract base, no
+  key function, a protected inline destructor or a pure interface all still emit it. With `novtable`, even an
+  out-of-line destructor emits no table. A unit without the base's table, next to one that owns it, compiled the
+  base as novtable (an ATL-style `NO_VTABLE` macro switched off in the owning unit).
 
 ### 4.5 What the linker keeps
 
@@ -676,6 +695,13 @@ matters is the *kind* of each operand:
   mean a branch between the conversions or two different types.
 - **Same-size temps** get slots in reverse creation order; arguments are evaluated right to left, so a by-value
   copy in the second argument is created before a constructor temp in the first.
+- **An unread struct local is split into new temps** (2875b21fd6). Homes are given per size bucket in the
+  order of the function's locals list (named locals in declaration order, then temps; `assign_locals_to_memory`);
+  use counts and lifetimes play no part. But `IRO_SplitLifetimes` (-O4) gives each web of definitions without a
+  common use its own new temp object of the same type: a struct whose fields are stored and never read becomes
+  the original plus one new object per extra field store, appended to the list, so the frame grows and every
+  home shifts. Any surviving use that emits no code (`(void)v.x;`, an unused `f32 len2 = Dot(v, v);`) keeps it
+  whole; `&v`, an unused reference or an empty inline taking `const T&` does not.
 
 ---
 
@@ -692,6 +718,12 @@ matters is the *kind* of each operand:
 - **Signature.** A function where even an empty constructor or a 2-instruction helper is a `bl`, followed by a run
   of tiny weak helpers in reverse first-use order: the function is one big inline body over the budget. Its stack
   slots ascend in order of use (an inlined body's locals) where a plain function's descend.
+- **A per-function total budget, too** (observation, one witness: `fn_801BA088`). Besides the 512 per-inline
+  limit, the whole function has a budget (`inline_max_total_size`, default 10,000 units). Nested expansions run
+  after all first-level ones, so in a function already over the total, every inline that calls an inline stays a
+  `bl` (even a forwarding one-liner or a constructor called from an operator); first-level calls still expand.
+  The witness is about 10.5k units: `#pragma inline_max_total_size(50000)` makes the nested call expand, while
+  `inline_depth` and `inline_max_size` do not. A retail function this big with no such calls had only leaf inlines.
 
 ### 5.2 Evaluation order
 
@@ -720,6 +752,10 @@ matters is the *kind* of each operand:
   caller, several of them in reverse first-use order. The same helper on a class without a destructor inlines.
 - **Base vptr stores** are dead-store-eliminated when the derived constructor reads no memory before its own vptr
   store.
+- **`new` of an abstract class is always an error** (9a957827e0). `CanAllocObject` (CDecl.c) rejects any class with
+  a pure virtual (set at `= 0` or inherited at class completion); no option or pragma skips it. A 0 in a retail
+  vtable slot means a pure virtual in the unit that emitted the table. If another unit creates objects of that class
+  with a plain new-expression, that unit saw a declaration without the `= 0`: the original had two declarations.
 - **Inlined constructors register member/base destroy actions** even with exceptions off and emit unreferenced
   out-of-line copies of inline destructors, which the linker strips. Ignore them when comparing objects.
 
