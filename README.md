@@ -34,7 +34,7 @@ Exact matches only (objdiff `report.json`), as of 2026-12-01:
 | Excite Truck's own code | 99.3% (2,031,512 / 2,045,232 bytes) | 10,144 / 10,145 |
 | Nintendo SDK libraries | **100%** (1,005,004 / 1,005,004 bytes) | 3,635 / 3,635 |
 
-One function is left: `fn_801BA088`, a large floating-point routine (about 13.7 KB of code), currently 97.7% similar, with every instruction and its stack frame already matching retail's shape (only register choices and order remain). The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 99.85%; 754 of 772 units are fully matched.
+One function is left: `fn_801BA088`, a large floating-point routine (about 13.7 KB of code), currently 97.7% similar, with every instruction and its stack frame already matching retail's shape (only register choices and order remain). The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 99.85%; 755 of 772 units are fully matched.
 
 Names: about 1,460 fully matched game functions that only had address names (`fn_XXXXXXXX`) now have descriptive names
 (proposed by a local model from each function's code, comments and callers, reviewed, confidence 4-5 of 5). Names are
@@ -62,7 +62,7 @@ labels only: code and the built game are byte-identical. The old-to-new map is k
   "tricks" (no register pinning, no `volatile` or fake temporaries added only to steer the compiler). `volatile`
   is used only where the data really is shared with callbacks or interrupts. Compiler `#pragma`s such as
   `dont_inline` or `opt_loop_invariants` are ordinary source controls and are not counted as tricks.
-- That goal is not reached yet. The tricks still in the code (48 game sites on 2026-12-02, recounted from source: 39 kept tricks with a
+- That goal is not reached yet. The tricks still in the code (49 game sites on 2026-12-02, recounted from source: 40 kept tricks with a
   recorded reason and 9 forms not proven yet; plus 50 linker-strip stand-ins in the SDK/MSL libraries) are listed in [docs/matching_aids.md](docs/matching_aids.md) (most carry a `// MATCHING-AID:` tag), and are
   being replaced by natural code over time. 8 further sites that the verdicts rate as ordinary source carry a
   `// NOTE (form unproven, verdict: legitimate source)` comment instead (2026-12-01); the 13 reconstructions of
