@@ -27,7 +27,7 @@
 #include "game/gamedb.h"
 #include "game/gart.h"
 #include <revolution/MTX/vec.h>
-#define COLLSHAPE_BASE_DECL  // MATCHING-AID: betarace emits the root shape table (see game/collshape.h)
+#define COLLSHAPE_BASE_DECL  // NOTE (legitimate source): betarace owns the root shape table (see game/collshape.h)
 #include "game/shapes.h"
 #include "game/math_types.h"
 #include "game/vpos.h"

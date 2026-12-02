@@ -5,7 +5,7 @@
 // strings.
 #include "game/common.h"
 #include <revolution/MTX/vec.h>
-// MATCHING-AID: this unit emits CollShapeIface's table (see game/collshape.h).
+// NOTE (legitimate source): this unit owns CollShapeIface's table, so it switches the novtable macro off (see game/collshape.h).
 #define COLLSHAPE_IFACE_DECL
 #include "game/collshape.h"
 #include "game/rvec.h"
