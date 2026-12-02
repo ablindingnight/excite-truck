@@ -8,7 +8,6 @@
 #include "game/spot.h"
 #include "game/sound.h"
 #include "game/raceopts.h"
-#include <revolution/MTX/vec.h>
 #include "game/collshape.h"
 #include "game/rmtx.h"
 #include "game/camframe34.h"
@@ -29,10 +28,16 @@ void fn_801E9DC4(s16* h);
 int fn_801E9E30(s16* h, const f32* pos);
 void StoreBallData(void* l, int car, int a);  // register listener
 void RemoveAssocValue(void* l);                  // unregister listener
-// Vec2's empty constructor, which retail calls out of line in Drop, by its mangled name (xz stays a plain array:
-// PickDrop takes an f32*).
-void __ct__4Vec2Fv(f32* v);
+f32 PSVECDotProduct(const RVec3* a, const RVec3* b);
+void PSVECNormalize(const RVec3* src, RVec3* dst);
 }
+
+// The 2D vector Spot::From takes (game/spot.h declares it), with its out-of-line empty constructor (as in xlobj).
+class Vec2 {
+public:
+    Vec2(void);
+    f32 x, y;
+};
 
 extern "C" void fn_8017E388(RMtx* m);
 
@@ -289,7 +294,7 @@ extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, i
                 d.x = c->x - b->mtx.pos.x;
                 d.y = c->y - b->mtx.pos.y;
                 d.z = c->z - b->mtx.pos.z;
-                d2 = PSVECDotProduct((const Vec*)&d, (const Vec*)&d);
+                d2 = PSVECDotProduct(&d, &d);
                 if (d2 < r * r && d2 > 0.0001f) {
                     f32 fall;
                     RVec3 at;
@@ -301,7 +306,7 @@ extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, i
                     } else {
                         fall = 1.0f - SqrtF(d2) / r;
                     }
-                    PSVECNormalize((const Vec*)&d, (Vec*)&d);
+                    PSVECNormalize(&d, &d);
                     at.x = b->mtx.pos.x + d.x;
                     at.y = b->mtx.pos.y + d.y;
                     at.z = b->mtx.pos.z + d.z;
@@ -411,13 +416,12 @@ void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
 
 inline void Ball::Drop(void) {
     s16 h;
-    f32 xz[2];
+    Vec2 xz;
     f32 up;
-    __ct__4Vec2Fv(xz);
-    PickDrop(xz, &h);
+    PickDrop(&xz.x, &h);
     CamFrame34 m;
     fn_8017E388(&m);
-    ((Spot*)&m.pos)->From(*(const Vec2*)xz);
+    ((Spot*)&m.pos)->From(xz);
     up = DropHeight();
     f32 base = fn_8017960C(car)->Mtx()->pos.y;
     m.pos.y = base + up;
