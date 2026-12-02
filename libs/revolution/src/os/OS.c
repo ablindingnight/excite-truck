@@ -32,7 +32,7 @@ extern void EnableMetroTRKInterrupts(void);
 
 const char* __OSVersion = "<< RVL_SDK - OS \trelease build: "BUILD_DATE" "BUILD_TIME" (0x4200_60422) >>";
 
-static DVDDriveInfo DriveInfo;
+static DVDDriveInfo DriveInfo __attribute__((aligned(32)));
 static DVDCommandBlock DriveBlock;
 OSExecParams __OSRebootParams;
 

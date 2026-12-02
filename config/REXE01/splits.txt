@@ -800,7 +800,7 @@ revolution/mtx/vec.c:
 revolution/os/OS.c:
 	.text       start:0x8004A258 end:0x8004B554
 	.data       start:0x80303E08 end:0x803041F3
-	.bss        start:0x8037D840 end:0x8037D8B0
+	.bss        start:0x8037D840 end:0x8037D8B0 align:32
 	.sdata      start:0x80558F00 end:0x80558F24
 	.sbss       start:0x8055D9C0 end:0x8055DA08
 
