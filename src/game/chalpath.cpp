@@ -63,17 +63,20 @@ int lbl_80345B40[3] = {10, 6, 8};
 
 // The bottom and top bar art for each difficulty (easy, standard, master), copied by GetBottomBarTexture and
 // GetBarTopArtPath.
-// MATCHING-AID (user-approved, 2026-12-01): the declared, never defined copy assignment makes BarArt a non-POD class.
-// MWCC lets loads from a const POD object ("safe const") move above the prologue's stwu; retail's copies stay after
-// it, as a brace-init local's image (not const-qualified) does. Retail also creates the tables and their strings
-// before the MenuDescs. Natural route (handoff/chalpath_link_variants/README_round5): the helpers below look like
-// inline constructors / destructor / members that MWCC did not expand in MenuDoChallengeMode.
-struct BarArt {
+// The used assignment copies the complete path record into each helper's local table.
+// Class/member names and original API boundaries are unproven.
+struct BarArtPaths {
     const char* art[3];
-    BarArt& operator=(const BarArt&);
 };
-static const BarArt sBarBot = {{"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"}};
-static const BarArt sBarTop = {{"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"}};
+struct BarArt {
+    BarArtPaths paths;
+    BarArt& operator=(const BarArt& other) {
+        paths = other.paths;
+        return *this;
+    }
+};
+static const BarArt sBarBot = {{{"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"}}};
+static const BarArt sBarTop = {{{"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"}}};
 extern const MenuDesc lbl_802FA6C0 = {"challengemode.lyt", 0, 0, 0, 0};
 extern "C" int ResetPathFlags(int*);  // newmode1.lyt's poll callback (retail lbl_802FA6D4+8)
 extern const MenuDesc lbl_802FA6D4 = {"newmode1.lyt", 0, ResetPathFlags, 0, 0};
@@ -850,8 +853,9 @@ int DecrementDifficultyEvent(void) {
 }
 
 const char* GetBottomBarTexture(s32* p) {
-    BarArt t = sBarBot;
-    return t.art[*p];
+    BarArt t;
+    t = sBarBot;
+    return t.paths.art[*p];
 }
 
 void SetupMenuItem(MenuItem* p, s32 a, s32 b, s32 c) {
@@ -863,8 +867,9 @@ void SetupMenuItem(MenuItem* p, s32 a, s32 b, s32 c) {
 }
 
 const char* GetBarTopArtPath(s32* p) {
-    BarArt t = sBarTop;
-    return t.art[*p];
+    BarArt t;
+    t = sBarTop;
+    return t.paths.art[*p];
 }
 
 u8* fn_802619D8(u8* p, int i) { return PTR(p, 0x0) + i * 4; }
