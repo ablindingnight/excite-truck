@@ -84,18 +84,21 @@ extern int lbl_8055BC54;
 extern int lbl_804987D0[4];
 extern int lbl_8055F19C;
 extern int lbl_8055F194;
-struct ControlsTableFields {
-    u8 pad0[4]; int columnCount, rowCount; u8 padC[0x24];
-    int controller; void* inputConfig;
+// The controls screen's table: a UITable (18 rows, 2 columns) plus the controller it edits. Names unproven.
+class ControlsTable : public UITable {
+public:
+    ControlsTable(int controller);
+    ~ControlsTable(void) {}
+    int controller;     // offset 0x30
+    void* inputConfig;  // offset 0x34
 };
 struct ControlInputFields { int id, controller; u32 modifiers; u8 flag; };
 extern const int lbl_80563748[2];
 extern const char* lbl_8055BBA0;
-void __ct__7UITableFiiPCi(ControlsTableFields*, int, int, const int*);
 int FindDriverIndex(int);
 void* fn_8018108C(int);
 void GetBindingText(char*, int, const ControlInputFields*);
-extern ControlsTableFields* lbl_8055F190;
+extern ControlsTable* lbl_8055F190;
 extern const char* lbl_80341C40[];
 
 int fn_80137C74(void);
@@ -105,9 +108,9 @@ void fn_80137C84(int, int);
 void SetOptionBooleanValue(ControlValueTableHandle, const char*, int);
 void fn_801333E8(ControlValueTableHandle, const char*, u8*);
 void fn_8023DA64(int, int, int);
-void fn_8023E1FC(ControlsTableFields*);
-void fn_8023E16C(ControlsTableFields*, int);
-void fn_8023E0DC(ControlsTableFields*, int);
+void fn_8023E1FC(ControlsTable*);
+void fn_8023E16C(ControlsTable*, int);
+void fn_8023E0DC(ControlsTable*, int);
 void fn_8023E33C(void*);
 int fn_801A902C(void*);
 void fn_801A9050(ControlInputFields*, int);
@@ -152,9 +155,8 @@ extern "C" {
 
 extern "C" {
 
-ControlsTableFields* fn_8023E078(ControlsTableFields* self, int controller);
-void fn_8023E0DC(ControlsTableFields* self, int selectedRow);
-void fn_8023E16C(ControlsTableFields* self, int selectedRow);
+void fn_8023E0DC(ControlsTable* self, int selectedRow);
+void fn_8023E16C(ControlsTable* self, int selectedRow);
 void fn_8023E33C(void* pointer);
 
 
@@ -192,7 +194,7 @@ virtual void Slot68();
 virtual void Slot6C();
 virtual int GetMap();
 };
-void fn_8023E1FC(ControlsTableFields* self);
+void fn_8023E1FC(ControlsTable* self);
 
 
 // Definitions are deliberately ordered by the original section layout.
@@ -203,7 +205,7 @@ static UnkStatic123 controlsStatic123;    // .bss +0, original 804987B8
 static UnkStatic7F controlsStatic7F;      // .sbss +8, original 8055F188
 int lbl_804987D0[4];                     // .bss +0x18
 int lbl_8055F18C;
-ControlsTableFields* lbl_8055F190;
+ControlsTable* lbl_8055F190;
 int lbl_8055F194;
 void* lbl_8055F198;
 int lbl_8055F19C;
@@ -252,7 +254,6 @@ int fn_802146BC(MenuDesc*, int, int, int);
 void ResetPhysicsFlagsAndState(void);
 void fn_8017EC30(void);
 const char* GetControllerSocketName(int);
-void __dt__7UITableFv(ControlsTableFields*, int);
 void fn_801A7A08(ControlInputFields*, const char*, ControlValueTableHandle);
 void fn_801808DC(void);
 int fn_8023DD80(void);
@@ -279,8 +280,7 @@ extern "C" void fn_8023D4B8(int controller) {
     fn_80137C84(controller, 0);
     ResetPhysicsFlagsAndState();
     lbl_8055F198 = fn_8018108C(FindDriverIndex(controller));
-    ControlsTableFields table;
-    fn_8023E078(&table, controller);
+    ControlsTable table(controller);
     lbl_8055F190 = &table;
     MenuItem items[] = {
         MenuItem("control", 13, &table, 0, 0),
@@ -301,7 +301,6 @@ extern "C" void fn_8023D4B8(int controller) {
     fn_802146BC(&desc, -999, -999, 1);
     fn_8017EC30();
     fn_8023DBCC();
-    __dt__7UITableFv(&table, 0);
 }
 
 extern "C" int fn_8023D6FC(void) { return lbl_8055F18C; }
@@ -472,7 +471,7 @@ extern "C" int fn_8023DFB0(void) { fn_8023DD4C(); return 0; }
 
 extern "C" int fn_8023DFD4(void) {
     fn_8023E16C(lbl_8055F190, lbl_8055F194);
-    int columns = lbl_8055F190->rowCount;
+    int columns = lbl_8055F190->used;
     lbl_8055F194 = (columns + lbl_8055F194 - 1) % columns;
     fn_8023E0DC(lbl_8055F190, lbl_8055F194);
     return 0;
@@ -480,22 +479,20 @@ extern "C" int fn_8023DFD4(void) {
 
 extern "C" int fn_8023E028(void) {
     fn_8023E16C(lbl_8055F190, lbl_8055F194);
-    lbl_8055F194 = (lbl_8055F194 + 1) % lbl_8055F190->rowCount;
+    lbl_8055F194 = (lbl_8055F194 + 1) % lbl_8055F190->used;
     fn_8023E0DC(lbl_8055F190, lbl_8055F194);
     return 0;
 }
 
-extern "C" ControlsTableFields* fn_8023E078(ControlsTableFields* self, int controller) {
-    __ct__7UITableFiiPCi(self, 18, 2, lbl_80563748);
-    self->controller = controller;
-    self->inputConfig = fn_8018108C(FindDriverIndex(controller));
-    fn_8023E1FC(self);
-    return self;
+ControlsTable::ControlsTable(int controller) : UITable(18, 2, lbl_80563748) {
+    this->controller = controller;
+    inputConfig = fn_8018108C(FindDriverIndex(controller));
+    fn_8023E1FC(this);
 }
 
-extern "C" void fn_8023E0DC(ControlsTableFields* self, int selectedRow) {
-    if (selectedRow >= 0 && selectedRow < self->rowCount) {
-        int column = self->columnCount;
+extern "C" void fn_8023E0DC(ControlsTable* self, int selectedRow) {
+    if (selectedRow >= 0 && selectedRow < self->used) {
+        int column = self->cols;
         while (column-- > 0) {
             const char* text = ((UITable*)self)->Get(selectedRow, column, 0);
             ((UITable*)self)->Set(selectedRow, column, text, 1);
@@ -503,9 +500,9 @@ extern "C" void fn_8023E0DC(ControlsTableFields* self, int selectedRow) {
     }
 }
 
-extern "C" void fn_8023E16C(ControlsTableFields* self, int selectedRow) {
-    if (selectedRow >= 0 && selectedRow < self->rowCount) {
-        int column = self->columnCount;
+extern "C" void fn_8023E16C(ControlsTable* self, int selectedRow) {
+    if (selectedRow >= 0 && selectedRow < self->used) {
+        int column = self->cols;
         while (column-- > 0) {
             const char* text = ((UITable*)self)->Get(selectedRow, column, 0);
             ((UITable*)self)->Set(selectedRow, column, text, 0);
@@ -513,7 +510,7 @@ extern "C" void fn_8023E16C(ControlsTableFields* self, int selectedRow) {
     }
 }
 
-extern "C" void fn_8023E1FC(ControlsTableFields* self) {
+extern "C" void fn_8023E1FC(ControlsTable* self) {
     ((UITable*)self)->Clear();
     ControlInputFields input;
     input.controller = self->controller;
