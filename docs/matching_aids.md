@@ -42,7 +42,7 @@ Reconciled against the source on 2026-12-01: every counted site below is live in
 | mroll.cpp:617 | RollItem(int, s32*& base, s32* d, ...) ctor |
 | heightfld.cpp:484 | `const f32& cell = lbl_80562B60;` |
 | xlobj.cpp:533 | dead ShadowCellSize(int) for .sdata2 order |
-| unk_801BD620.cpp:1331 | unused `f32 len2` of the V0870 copy keeps it whole in its retail home while the scale reads V0980 (fn_801BA088) |
+| unk_801BD620.cpp:1377 | unused `f32 len2` of the V0870 copy keeps it whole in its retail home while the scale reads V0980 (fn_801BA088) |
 
 ### Legitimate source, tag removed (2026-12-01)
 

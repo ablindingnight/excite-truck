@@ -4,7 +4,7 @@
 // suspension/tyre pass (rows b/c, per-wheel parameters in rotating Vec4 lanes), then the force/torque accumulators
 // are rescaled. Written by KC (main loop) and Claude/TC (contact loop) from the target, stage 22 of
 // handoff/TC_to_KC_fn_801BA088_stage22_2026-11-03.md: every value the loop body stores is checked symbolically
-// against the target (tools/preserved/ba088_semcheck2.py). NonMatching: 65% fuzzy; statement order/scheduling remain.
+// against the target (tools/preserved/ba088_semcheck2.py). NonMatching: 97.99% (2026-12-02), 3430/3430 instrs; register colours/order remain.
 // CLEANUP: slot-named locals (Vxxxx = the target's stack slot) and m2c temporaries; give them real names (and real
 // row types) before the PC port.
 
@@ -57,7 +57,7 @@ float fn_8002B0B0(double x);  // sqrtf wrapper (out of line in the original)
 // Absolute value through a by-value f32 parameter (helper name unproven): retail loads each lane into f0 and
 // copies it into f1 (fmr) only after storing the previous result, the parameter-object shape.
 static inline f32 AbsF(f32 v) { return fn_8002B0A0(v); }  // by-value inline wrapper: shape retail-required (fmr f1,f0), name unproven
-static inline f32 SqrtF(f32 v) { return fn_8002B0B0(v); }  // same shape (name unproven)
+static inline f32 SqrtF(f32 v) { return fn_8002B0B0(v); }  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
 static inline void SetRow(MVec4& d, const Vec4f& s) { d.x = s.x; d.y = s.y; d.z = s.z; }  // helper name unproven
 static inline f32 QMulAdd(f32 a, f32 b, f32 c, f32 d) { return (a * b) + (c * d); }  // by-value a*b + c*d (quaternion square sums x*x + x*x); name unproven
 static inline f32 Sum3(f32 a, f32 b, f32 c) { return (a + b) + c; }  // by-value inline helper, name unproven
