@@ -27,6 +27,7 @@ struct Vec4f {
     Vec4f r_; r_.x = a_.x * k_.x; r_.y = a_.y * k_.x; r_.z = a_.z * k_.x; Vec4f o_(r_); m.x = o_.x; m.y = o_.y; m.z = o_.z; }
 #define SCALE_ROW2(m, s) { Vec4f k_; k_.x = (s); Vec4f v_(m); Vec4f a_(v_); \
     Vec4f r_; r_.x = a_.x * k_.x; r_.y = a_.y * k_.x; r_.z = a_.z * k_.x; Vec4f o_(r_); m.x = o_.x; m.y = o_.y; m.z = o_.z; }
+#define SCALE_ROW2P(m, s) { Vec4f k_; k_.x = (s); Vec4f v_(m); Vec4f a_(v_); Vec4f r_; r_.x = a_.x * k_.x; r_.y = a_.y * k_.x; r_.z = a_.z * k_.x; Vec4f o_(r_); MVec4* p_ = &m; p_->x = o_.x; p_->y = o_.y; p_->z = o_.z; }
 #define F(p, o) (*(f32*)((u8*)(p) + (o)))
 #define CROSS_BEGIN(a, b) tmp.x = a.y * b.z; tmp.y = a.z * b.x; tmp.z = a.x * b.y
 static inline f32 SubMul(f32 t, f32 a, f32 b) { return t - a * b; }  // by-value inline helper, name unproven
@@ -200,7 +201,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     f32 temp_f5_13;
     f32 var_f27;
     s16 var_r22;
-    int i9 = a + 9, i10 = a + 10; int i5 = a + 5, i6 = a + 6, k6 = c + 6;  // declared last: lowest int spill slots (retail 8072/8068)
+    int i9 = a + 9, i10 = a + 10;  // declared last: lowest int spill slots (retail 8072/8068)
     s16 sp1F80;
     s16 var_r21;
     s16 var_r20;
@@ -220,7 +221,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     tmp.z = lbl_805627A8;
     tmp.w = lbl_805627A8;
     SCALE_ROW2(t[i9], ident.x + lbl_805627B0);
-    SCALE_ROW2(t[i10], ident.x + lbl_805627B0);
+    // MATCHING-AID (unproven form): row a+10 scaled through a block-scope pointer (SCALE_ROW2P) while its twin row a+9 uses
+    // SCALE_ROW2; the asymmetric store path is what gives block 2 retail's integer registers (140/140 rows). Lead to remove it:
+    // the zero-MR contact-loop spelling (dossier G10_block2_int_2026-12-01, variant m1).
+    SCALE_ROW2P(t[i10], ident.x + lbl_805627B0);
     sp1F80 = 0xC;
     MVec4* rowA9 = &t[i9];
     MVec4* rowA10 = &t[i10];
@@ -770,7 +774,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1610.y = Mul2(V1670.y, temp_f19_7);
         V1620.x = temp_f19_7;
         V1600.x = V1780.x - V1610.x;
-        V1640.x = t[k6].x;
+        V1640.x = rowC6->x;
         V1630.x = V1640.x;
         V1610.z = (V1670.z * temp_f19_7);
         V1600.y = V1780.y - V1610.y;
@@ -1198,12 +1202,12 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0D90.y = V0DC0.y + V0DA0.y;
             Add2To(V0D90.z, V0DC0.z, V0DA0.z);
             Vec4f V0D80(V0D90);
-            VLOAD(V0D70, t[i6]);
+            int j6 = a + 6; VLOAD(V0D70, t[j6]);
             Vec4f V0D60(V0D70);
             VSUB(V0D50, V0D80, V1C10);
             CROSS_BEGIN(V0D60, V0D50);
             Vec4f V0D40; V0D40.x = (tmp.x - (V0D50.y * V0D60.z)); V0D40.y = (tmp.y - (V0D50.z * V0D60.x)); V0D40.z = tmp.z - (V0D50.x * V0D60.y);
-            VLOAD(V0D30, t[i5]);
+            int j5 = a + 5; VLOAD(V0D30, t[j5]);
             Vec4f V0D20(V0D30);
             VADD(V0D10, V0D20, V0D40);
             VSCALE(V0D00, V0DF0, V16B0.x);
@@ -1467,10 +1471,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             VSUB(V0370, V0BD0, V0D80);
             DOT_BEGIN(V0370, V0DF0);
             Vec4f V0360; Sum3To(V0360.x, V19E0.x, V19E0.y, V19E0.z);
-            Vec4f V0350;
-            V0350.w = rowC6->w;
+            int j7 = c + 6; Vec4f V0350;
+            V0350.w = t[j7].w;
             Vec4f V0340;
-            V0340.w = V0350.w;
+            V0340.w = t[j7].w;
             Vec4f V0330;
             V0330.w = (V0340.w + V0360.x);
             VSCALE(V0320, V0DF0, V0330.w);
