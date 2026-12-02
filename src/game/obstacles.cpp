@@ -325,11 +325,6 @@ static inline const RVec3* VecAddr(const RVec3& v) { return &v; }  // OrientedBo
 extern "C" {
 void fn_801A0258(CollShape* grp, const RVec3& c, const RVec3& scale, f32 r, f32 k, f32 skin, f32 m, f32 im);
 void fn_801A0444(CollShape* grp, CollShape* box);
-// MATCHING-AID: obstacle-wall:box still calls OrientedBoxShape's constructor by its linker name: its centre
-// argument reads a `const f32& half` temporary created inside the allocation check, which a new-expression cannot hold.
-#ifdef __MWERKS__
-CollShape* __ct__16OrientedBoxShapeFPC4RMtxPC5RVec3P10CollVolumefffff(void* p, u8* frame, const RVec3& c, u8* owner, f32 k, f32 skin, f32 hx, f32 hy, f32 hz);
-#endif
 ValueTable* fn_80131808(const char* name);
 void fn_80131818(ValueTable* t);
 ObMesh* fn_802C6B44(const char* name);
@@ -467,19 +462,8 @@ void Obstacle::Init(BodyDesc* d) {
         corners = 0;
         break;
     case 12: {
-        CollShape* s = (CollShape*)operator new(0x74, "obstacle-wall:box");
-        if (s) {
-            const f32& half = 0.5f;
-#ifdef __MWERKS__
-            s = __ct__16OrientedBoxShapeFPC4RMtxPC5RVec3P10CollVolumefffff(s, (u8*)&mtx, RVec3(0.0f, half * q->b, 0.0f), (u8*)this, 50000.0f,
-                            0.2f, q->a, half * q->b, q->a);
-#else
-            /* PORT: MWCC path keeps the by-name call (MATCHING-AID above) */
-            s = new (s) OrientedBoxShape(&mtx, VecAddr(RVec3(0.0f, half * q->b, 0.0f)), this, 50000.0f, 0.2f, q->a,
-                                         half * q->b, q->a);
-#endif
-        }
-        shape = s;
+        shape = new ("obstacle-wall:box") OrientedBoxShape(&mtx, VecAddr(RVec3(0.0f, 0.5f * q->b, 0.0f)), this, 50000.0f, 0.2f,
+                                                          q->a, 0.5f * q->b, q->a);
         kind = 110;
         corners = 0;
         break;
