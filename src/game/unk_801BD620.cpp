@@ -504,11 +504,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1800.y = V1800.x;
         V1800.z = V1800.y;
         rowA9->x = V1800.y;
-        Vec4f V17F0;
         rowA9->y = V1800.z;
-        V17F0.y = temp_f31;
-        V17F0.x = temp_f31;  // retail stores the zero register f31 straight into V17F0, not a copy of V1800
         rowA9->z = temp_f31;
+        Vec4f V17F0;
+        V17F0.x = temp_f31;  // retail stores the zero register f31 straight into V17F0, not a copy of V1800
+        V17F0.y = temp_f31;
         V17F0.z = temp_f31;
         rowA10->x = V17F0.x;
         rowA10->y = V17F0.y;
