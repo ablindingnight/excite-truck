@@ -3654,13 +3654,14 @@ inline void Pickup::Draw(Color col) {
         ot = fn_802C9994(0);
         V3 at;
         Xform m;
-    struct { f32 ang; } sp_;  /* MATCHING-AID: one-field local struct; the field is numbered as a temp (structpair.py) */
         p.Set(pos[0], 1.25f + pos[1], pos[2]);
         at = p;
-        sp_.ang = 6.2831855f * (f32)fmod(0.5f * fn_801E7E18(), 1.0);
+        const f32& angle = 6.2831855f * (f32)fmod(0.5f * fn_801E7E18(), 1.0);
         Mat3* mr = (Mat3*)&m;
-        m.t = at;
-        mr->SetRotY(sp_.ang);
+        m.t.y = at.y;
+        m.t.x = at.x;
+        m.t.z = at.z;
+        mr->SetRotY(angle);
         fn_802C744C(lbl_80559ECC, &m);
         fn_802C9994(ot);
         fn_802C9950(oc);
