@@ -16,6 +16,7 @@
 #include "game/byteswap.h"
 #include "game/mathutil.h"
 #include "game/camframe34.h"
+#include "game/vpos.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -160,6 +161,7 @@ public:
     MultiFacingTMH(void) { tex = fn_802CAC28("turn.tex", 0); }
     virtual ~MultiFacingTMH(void);
     virtual void Draw(TObj* list);
+    void DrawFacing(TObj* o);
 
     void* tex;  // offset 0x4
 };
@@ -371,10 +373,9 @@ f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);
 extern "C" {
 void fn_801C0E60(TVec* out, const f32* a, const f32* b);
 void CopyMatrix34(TMtx* m, TCam* c);
-f32* __ct__4VPosFfff(PVec* v, f32 x, f32 y, f32 z);
 u32 fn_80144C68(int r, int g, int b, int a);
 void fn_80144DAC(f32* dst, const f32* src);
-void fn_801BFD34(void* vtx, const f32* p, TMtx* m);
+void fn_801BFD34(void* vtx, const PlainRVec3& p, TMtx* m);
 void fn_802C8BD0(void* tex);
 void fn_802C8DB8(void* vtx, int n, u16* idx, int ni);
 void fn_802C8D74(void);
@@ -427,7 +428,7 @@ u8* fn_801F1CE8(TObj* o);
 int IsFaceFacingCamera(u8* d);
 void fn_801F2570(TNode* n);
 void fn_801F3124(void* dst, const void* src);
-void CopyVector3Components(f32* dst, const f32* src);
+void CopyVector3Components(f32* dst, const PlainRVec3& src);
 f32 fn_801F3174(f32 y, f32 x);
 void fn_801F3198(TVec* v);
 void fn_801F3E60(void);
@@ -581,60 +582,61 @@ static inline int FaceSeg(TObj* o, f32*& pos, TCam* cam) {
     return seg;
 }
 
+// One facing sprite (inline member, name unproven). Its corner and base vectors are VPos temporaries passed by
+// reference; as the loop body of an inline, their slots ascend in construction order as in retail.
+inline void MultiFacingTMH::DrawFacing(TObj* o) {
+    TCam* cam = fn_802C86DC();
+    TVtx base;
+    TMtx m;
+    TVtx v[4];
+    int seg;
+    f32 u0;
+    f32 u1;
+    f32 v0;
+    f32 v1;
+    f32* pos;
+    seg = FaceSeg(o, pos, cam);
+    u0 = 0.125f * (seg % 8);
+    v0 = 0.25f * (seg / 8);
+    u1 = 0.125f + u0;
+    v1 = 0.25f + v0;
+    CopyVector3Components(&base.pos.x, VPos(0.0f, 0.0f, 0.0f));
+    base.u = u0;
+    base.v = v0;
+    base.color = fn_80144C68(0xFF, 0xFF, 0xFF, 0xFF);
+    fn_801F3124(&v[0], &base);
+    fn_801F3124(&v[1], &base);
+    fn_801F3124(&v[2], &base);
+    fn_801F3124(&v[3], &base);
+    u16 idx[6] = {0, 1, 2, 2, 1, 3};
+    v[3].u = u1;
+    v[1].u = u1;
+    v[3].v = v1;
+    v[2].v = v1;
+    CopyMatrix34(&m, cam);
+    fn_80144DAC(m.t, pos);
+    fn_801BFD34(&v[0], VPos(-0.5f, 1.0f, 0.0f), &m);
+    fn_801BFD34(&v[1], VPos(0.5f, 1.0f, 0.0f), &m);
+    fn_801BFD34(&v[2], VPos(-0.5f, -1.0f, 0.0f), &m);
+    fn_801BFD34(&v[3], VPos(0.5f, -1.0f, 0.0f), &m);
+    fn_802C8BD0(tex);
+    fn_802C8DB8(v, 4, idx, 6);
+    fn_802C8D74();
+}
+
 void MultiFacingTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
-        TCam* cam = fn_802C86DC();
-        PVec c4;
-        PVec c3;
-        PVec c2;
-        PVec c1;
-        PVec c0;
-        TVtx base;
-        TMtx m;
-        TVtx v[4];
-        int seg;
-        f32 v1;
-        f32 v0;
-        f32 u1;
-        f32 u0;
-        f32* pos;
-        seg = FaceSeg(list, pos, cam);
-        u0 = 0.125f * (seg % 8);
-        v0 = 0.25f * (seg / 8);
-        u1 = 0.125f + u0;
-        v1 = 0.25f + v0;
-        CopyVector3Components(&base.pos.x, __ct__4VPosFfff(&c0, 0.0f, 0.0f, 0.0f));
-        base.u = u0;
-        base.v = v0;
-        base.color = fn_80144C68(0xFF, 0xFF, 0xFF, 0xFF);
-        fn_801F3124(&v[0], &base);
-        fn_801F3124(&v[1], &base);
-        fn_801F3124(&v[2], &base);
-        fn_801F3124(&v[3], &base);
-        u16 idx[6] = {0, 1, 2, 2, 1, 3};
-        v[3].u = u1;
-        v[1].u = u1;
-        v[3].v = v1;
-        v[2].v = v1;
-        CopyMatrix34(&m, cam);
-        fn_80144DAC(m.t, pos);
-        fn_801BFD34(&v[0], __ct__4VPosFfff(&c1, -0.5f, 1.0f, 0.0f), &m);
-        fn_801BFD34(&v[1], __ct__4VPosFfff(&c2, 0.5f, 1.0f, 0.0f), &m);
-        fn_801BFD34(&v[2], __ct__4VPosFfff(&c3, -0.5f, -1.0f, 0.0f), &m);
-        fn_801BFD34(&v[3], __ct__4VPosFfff(&c4, 0.5f, -1.0f, 0.0f), &m);
-        fn_802C8BD0(tex);
-        fn_802C8DB8(v, 4, idx, 6);
-        fn_802C8D74();
+        DrawFacing(list);
     }
 }
 
 extern "C" {
 void fn_801F3124(void* dst, const void* src) { *(TVtx*)dst = *(const TVtx*)src; }
 
-void CopyVector3Components(f32* dst, const f32* src) {
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
+void CopyVector3Components(f32* dst, const PlainRVec3& src) {
+    dst[0] = src.x;
+    dst[1] = src.y;
+    dst[2] = src.z;
 }
 
 f32 fn_801F3174(f32 y, f32 x) { return atan2(y, x); }
