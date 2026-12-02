@@ -5,7 +5,6 @@
 #include "game/common.h"
 #include "game/lerpmtx.h"
 #include <revolution/MTX/vec.h>
-#include "game/vec3_init.h"
 #include "game/rvec.h"
 #include "game/rmtx.h"
 #include "game/collvol.h"
@@ -251,8 +250,10 @@ extern "C" {
 
 PanelVol* CreatePanelVolume(void) { return new ("panel") PanelVol; }
 
-struct WVec : RVec3 {
-    WVec(void) { DefaultConstructVec3(this); }
+// The vector with retail's out-of-line empty default constructor (game/vec3_init.h's Vec3Storage), declared here on
+// the panel's RVec3.
+struct Vec3Storage : RVec3 {
+    Vec3Storage(void);
 };
 
 inline PanelVert::PanelVert(void) { fn_801BFEB0(this); }
@@ -267,7 +268,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     p->part = part;
     p->car = fn_801C0168(p->owner);
     fn_801C014C(p, off);
-    WVec neg;
+    Vec3Storage neg;
     ScaleVector(&neg, off, kNegate);
     CollShape* s = fn_801C00F8(p, 0);
     if (s && GetCollisionShapeType(s) == 'SPHR') {
@@ -284,8 +285,8 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     PanelEdge edges[6] = {
         {0, 1, 0, 0}, {1, 3, 0, 0}, {3, 2, 0, 0}, {2, 0, 0, 0}, {0, 3, 0, 0}, {1, 2, 0, 0},
     };
-    WVec a;
-    WVec b;
+    Vec3Storage a;
+    Vec3Storage b;
     fn_801BFE7C(&a, lo, off);
     fn_801BFE7C(&b, hi, off);
     p->org = 0;
@@ -309,7 +310,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
         verts[i].u = kPanelU;
         verts[i].v = kPanelV;
     }
-    WVec pts[4];
+    Vec3Storage pts[4];
     for (int k = 0; k < 4; k++) {
         fn_80144DAC(&pts[k], &verts[k].p);
     }

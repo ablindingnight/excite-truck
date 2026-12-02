@@ -10,14 +10,4 @@ struct Vec3Storage : ValVec3 {
     Vec3Storage(void);
 };
 
-#ifdef __MWERKS__
-// Call the same constructor for other views of existing vector storage.
-extern "C" void __ct__11Vec3StorageFv(void* storage);
-inline void DefaultConstructVec3(void* storage) {
-    __ct__11Vec3StorageFv(storage);
-}
-#else
-inline void DefaultConstructVec3(void*) {}
-#endif
-
 #endif

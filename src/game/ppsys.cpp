@@ -4,9 +4,14 @@
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
 #include "game/common.h"
 #include <revolution/MTX/vec.h>
-#include "game/vec3_init.h"
 #include "game/rvec.h"
 #include "game/vpos.h"
+
+// The vector with retail's out-of-line empty default constructor (game/vec3_init.h's Vec3Storage), declared here on
+// the particle system's RVec3.
+struct Vec3Storage : RVec3 {
+    Vec3Storage(void);
+};
 #include "game/rmtx.h"
 #include "game/mathutil.h"
 #include "game/tadds.h"
@@ -593,13 +598,10 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
         f32 ez = 0.254f + (half->z + w);
         RVec3 was;
         fn_80144D64(&was, &s->pos[i]);
-        RVec3 p;
-        DefaultConstructVec3(&p);
+        Vec3Storage p;
         fn_80144CD0(&p, &was, m);
-        RVec3 q;
-        DefaultConstructVec3(&q);
-        RVec3 prev;
-        DefaultConstructVec3(&prev);
+        Vec3Storage q;
+        Vec3Storage prev;
         RVec3 v;
         fn_80144D64(&v, vel);
         fn_801C2B9C(&prev, &s->old[i], &v, 0.016666668f);
@@ -623,8 +625,7 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
                 }
             }
             fn_801BFD34(&s->pos[i], &p, m);
-            RVec3 d;
-            DefaultConstructVec3(&d);
+            Vec3Storage d;
             fn_801C0E60(&d, &was, &s->pos[i]);
             f32 k = Max(fn_801C0E44(&d), 0.00001f);
             fn_801C2B9C(&force, &force, &d, 1000.0f * s->w34[i]);
