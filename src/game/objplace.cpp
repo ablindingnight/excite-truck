@@ -4,6 +4,7 @@
 // queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,
 // swaying or facing the camera. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/arrayref.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -71,29 +72,14 @@ struct ObjBlock {
     ObjBlock* next;  // offset 0xC
 };
 
+// A heap-backed ArrayRef. The base's destructor matters to the constructor too: it puts `this` into the constructor's
+// destroy-base cleanup action, so the inlined constructor works on its own copy of the pointer (form unproven).
 template <class T>
-struct DynVec {
-    DynVec(int n, const char* tag = "dsa_buf") {
-        // MATCHING-AID: the pointer local moves this down the register order (selfloop.py). The real form is unknown.
-        DynVec* self = this;
-        self->data = new (tag) T[n];
-        self->cap = n;
-        self->count = 0;
-        self->buf = self->data;
-    }
-    ~DynVec(void) {
-        delete[] buf;
-        if (this) {
-            data = 0;
-            count = 0;
-            cap = 0;
-        }
-    }
-    bool CanAdd(void) const { return count + 1 <= cap; }
-    T* data;    // offset 0x0
-    s32 count;  // offset 0x4
-    s32 cap;    // offset 0x8
-    T* buf;     // offset 0xC
+struct DynVec : ArrayRef<T> {
+    DynVec(int n, const char* tag = "dsa_buf") : ArrayRef<T>(new (tag) T[n], n) { buf = this->data; }
+    ~DynVec(void) { delete[] buf; }
+    bool CanAdd(void) const { return this->count + 1 <= this->cap; }
+    T* buf;  // offset 0xC
 };
 
 template <class T, int N>
