@@ -17,6 +17,8 @@
 #include "game/tscale.h"
 
 
+#include "game/shapes.h"
+
 struct RPacket;
 class CollShape;
 
@@ -112,6 +114,9 @@ void operator delete(void* p);
 
 namespace {
 extern const f32 kNegate;
+extern const f32 kPanelShapeRadius;
+// Radius query (name/API unproven), parsed before its initializer is visible.
+static inline f32 PanelShapeRadius() { return kPanelShapeRadius; }
 extern const f32 kPanelU;
 extern const f32 kPanelV;
 extern const f32 kAxisTolerance;
@@ -125,10 +130,7 @@ void CopyMatrix34(RMtx* dst, const RMtx* src);
 f32 fn_80144CC8(f32 x);
 void fn_80144DAC(RVec3* dst, const RVec3* src);
 void fn_8017E388(RMtx* m);
-// RagdollShape::RagdollShape(frame, strip, owner, r) in sphcoll, called by its linker name: retail loads the 0.25
-// scale before strip, which a new-expression does not (4 rows, aids audit 2 2026-11-17).
-CollShape* __ct__12RagdollShapeFPC4RMtxPvP10CollVolumef(void* mem, const RMtx* m, void* strip, CollVolume* o, f32 r);
-void fn_8019EECC(CollVolume* v, RVec3* c);
+
 void* fn_801C1BA4(int verts, int edges, int links);
 void fn_801C1C7C(void* strip);
 void fn_801C1CBC(void* strip, int nv, PanelVert* v, int ne, const PanelEdge* e, int nl, PanelLink* l);
@@ -446,7 +448,7 @@ void UpdateSphereCenter(CollShape* s, const RVec3* c) {
     sp->center.y = c->y;
     sp->center.z = c->z;
     if (sp->owner) {
-        fn_8019EECC(sp->owner, &sp->center);
+        fn_8019EECC((u8*)sp->owner, &sp->center);
     }
 }
 
@@ -518,14 +520,13 @@ void PanelVol::Init(BodyDesc* d) {
     c.x = 0.0f;
     a.y = 0.0f;
     b.z = 0.0f;
-    void* mem = operator new(0x34, PanelAllocTag<PanelVol>::text);
-    CollShape* s = (CollShape*)mem;
-    if (mem) {
-        f32 scale = 0.25f;
-        s = __ct__12RagdollShapeFPC4RMtxPvP10CollVolumef(mem, &mtx, strip, this, scale);
-    }
+    CollShape* s = new (PanelAllocTag<PanelVol>::text) RagdollShape(&mtx, strip, this, PanelShapeRadius());
     AddShape(s);
     b1E8 = 0;
+}
+
+namespace {
+const f32 kPanelShapeRadius = 0.25f;
 }
 
 void PanelVol::Reset(void) {
