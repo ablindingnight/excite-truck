@@ -847,8 +847,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         c1D74 = temp_f31 + lbl_805627D8;
         V1490.x = c1D74;
         V1480.x = MaxF(V14A0.x, V1490.x);  // retail frsp f2,f18 = store-forward of V14A0.x
-        V1450.w = V17A0.w * ((temp_f31 + lbl_805627E0));
         V1470.x = ((temp_f31 + lbl_805627DC));
+        V1450.w = V17A0.w * ((temp_f31 + lbl_805627E0));
         V1460.x = ((temp_f31 + lbl_805627E0));
         V1440.w = AbsF(V1450.w);
         c1D78 = ident.w * (temp_f31 + ident.w);
