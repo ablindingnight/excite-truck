@@ -43,11 +43,9 @@ struct MenuItem {
         arg0 = (int)context.value;
         arg1 = 0;
     }
-    // A text item with the default caption context: the context is read first, through its address, into a local
-    // context (retail loads it at argument time: 12 instructions per item at instruction selection, load first).
-    /* Form unproven: a stand-in (handoff FACTS 2026-11-17). */
+    // A text item with the default caption (captionctx.h).
     MenuItem(const char* n, const char* t, const NoCaption& none) {
-        CaptionContext c(*reinterpret_cast<const int*>(&none));
+        CaptionContext c(none);
         type = 3;
         name = n;
         data = t;

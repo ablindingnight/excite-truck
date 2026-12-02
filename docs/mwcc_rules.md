@@ -433,6 +433,12 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
   - a cast type in an address: `*(char*)(p + (u32)b)` is not CSE'd with `*(char*)(p + (int)b)`.
 - **Front-end propagation needs** `var = constant` of the variable's exact type, available on every path, read
   at the same type.
+- **An enum object written as an enum and read as `int` is never forwarded** (2026-12-02, NoCaption, 12 sites). The
+  front end folds the enum-to-int conversion into the load (the load itself has type `int`), and IRO forwards a
+  constant, a copy or an assigned expression only between identical types (`IRO_is_CPtypeequal`). So a temporary
+  whose enum member is set by its constructor keeps the value in memory (a store, then a load), and an enum
+  parameter of a nested inline keeps the load where the argument was evaluated. Same root as the late-folded enum
+  test (3.9).
 
 ### 3.2 Const and loads
 

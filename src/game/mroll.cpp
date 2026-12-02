@@ -606,7 +606,7 @@ struct RollItem {
         arg1 = a1;
     }
     RollItem(const char* t, const NoCaption& none, const char* n) {
-        CaptionContext c(*reinterpret_cast<const int*>(&none));
+        CaptionContext c(none);
         type = 3;
         name = n;
         data = t;

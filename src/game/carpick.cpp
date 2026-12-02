@@ -246,7 +246,7 @@ void InitializeCarSelectionScreen(void) {
        compiler cuts a block every 100 instructions while it selects instructions; a text item costs 12 of them
        (a temporary for the default context, its load, the stores), a five-argument item 10. Retail's second zero
        register (`li r18,0`, from "#cup_name_5"'s arg1 through item 16) appears where a cut falls between a
-       context temporary and its load. The NoCaption() overload (menu.h, form unproven) gives that layout. */
+       context temporary and its load. The NoCaption() default (captionctx.h, names unproven) gives that layout. */
     MenuItem items[] = {
         MenuItem(lbl_8055BAC0, 8, (void*)fn_8025F274, 0, 0),
         MenuItem("#cup_name_1", screen.names[0].name, NoCaption()),
