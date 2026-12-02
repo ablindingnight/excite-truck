@@ -1067,9 +1067,9 @@ int fn_80219440(WidgetFragment* self,int key,void* value,int bytes){
  self->properties[self->propertyCount].bytes=bytes;self->properties[self->propertyCount].buffer=previous;
  memcpy(previous,value,bytes);return self->propertyCount++;
 }
-// MATCHING-AID: retail keeps this message in .data right after "WidgetNotify::old_data" but no code reads it;
-// a never-called static keeps its literal in creation order (the linker strips its code; helper name and body unproven).
-static void WidgetNotifyRemoveUnknown(void) { fn_802E317C("Widget: Removing unknown notification"); }
+// NOTE (legitimate source: invented name and body, linker-stripped in retail): retail keeps this message in .data right after "WidgetNotify::old_data" but no code reads it;
+// a never-called global function keeps its literal in creation order (the linker strips its code; helper name and body unproven).
+void WidgetNotifyRemoveUnknown(void) { fn_802E317C("Widget: Removing unknown notification"); }
 
 void fn_802194F4(WidgetFragment* self){FocusNextWidget(self->window);}
 void fn_802194FC(WidgetFragment* self){UpdateWindowFocus(self->window,0);}
@@ -1766,9 +1766,9 @@ Input::Input(int x,int y,int width,int height,char* buffer,int capacity,int stri
  fn_80219440(self,0,buffer,fields->capacity*fields->stride);
  if(fields->second){int height=fn_802C5220(fields->second);int width=((WidgetDispatch*)self)->Slot78();fn_80219284(self,width,height);}
  }
-// MATCHING-AID: retail keeps this message in .data right after "ibeam.img" but no code reads it;
-// a never-called static keeps its literal in creation order (the linker strips its code; helper name and body unproven).
-static void WidgetGetLineBadRow(int row) { fn_802E317C("GetLine: bad row %d", row); }
+// NOTE (legitimate source: invented name and body, linker-stripped in retail): retail keeps this message in .data right after "ibeam.img" but no code reads it;
+// a never-called global function keeps its literal in creation order (the linker strips its code; helper name and body unproven).
+void WidgetGetLineBadRow(int row) { fn_802E317C("GetLine: bad row %d", row); }
 
 Input::~Input(void) {WidgetFragment* self=(WidgetFragment*)this;TextEntryPrefix* fields=(TextEntryPrefix*)self;
   fn_802C519C(fields->first);if(fields->second)fn_802C519C(fields->second);}

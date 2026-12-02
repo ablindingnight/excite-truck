@@ -227,9 +227,9 @@ extern void *memset(void *, int, unsigned int);
 extern void *fn_8012C370(const char *name, unsigned int type, unsigned int *version, unsigned int *size,
                          unsigned char *first, unsigned char *swapped);
 
-// MATCHING-AID (unproven names and bodies): retail keeps the messages of linker-stripped ARAM allocator functions
-// at the start of this unit's .data; a never-called static helper creates them at this point (it is dropped).
-static void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned int end) {
+// NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): retail keeps the messages of linker-stripped ARAM allocator functions
+// at the start of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them at this point.
+void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned int end) {
     fn_802E30C8("reacquire %d!\n", i);
     fn_802E317C("Spu: Can't fit %s into ARAM (%d bytes)", name, size);
     fn_802E30C8(" %2d: %16s : 0x%08x %d", i, name, base, size);
@@ -287,9 +287,9 @@ extern volatile unsigned char lbl_8055FFB4;
 extern int fn_802D9BF0(void);
 extern void AXSetVoiceAdpcmLoop(void *vpb, SpuAdpcmLoop *loop);
 
-// MATCHING-AID (unproven names and bodies): messages of linker-stripped ARQ and Spu test functions, kept by
-// retail between fn_802E4DC8's and fn_802E51D0's strings; a never-called static helper creates them here.
-static void SpuTestMessages(void *req, void *pending, unsigned int addr) {
+// NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped ARQ and Spu test functions, kept by
+// retail between fn_802E4DC8's and fn_802E51D0's strings; a never-called global helper (the linker strips it, as in retail) creates them here.
+void SpuTestMessages(void *req, void *pending, unsigned int addr) {
     fn_802E317C("spu: unknown arq request %p (vs %p)", req, pending);
     fn_802E30C8("aram addr = %x", addr);
     fn_802E30C8("copying noise to ARAM...");
@@ -365,9 +365,9 @@ void fn_802E4F98(void) {
     }
 }
 
-// MATCHING-AID (pool order): retail creates 1.0, 0.0 and 32768 together here; a never-called static volume clamp
+// NOTE (legitimate source: invented name and body, linker-stripped in retail) (pool order): retail creates 1.0, 0.0 and 32768 together here; a never-called global volume clamp
 // creates the first two (the linker strips its code). Helper name and body unproven.
-static float SpuClampVolume(float v) { return v > 1.0f ? 1.0f : (v < 0.0f ? 0.0f : v); }
+float SpuClampVolume(float v) { return v > 1.0f ? 1.0f : (v < 0.0f ? 0.0f : v); }
 // Converts a 0..1 volume to a remote-speaker mix level (0..0x8000), rounding to nearest.
 unsigned short fn_802E5168(float volume) {
     float value = 32768.0f * volume;
@@ -1158,9 +1158,9 @@ void fn_802E6264(void) {
     }
 }
 
-// MATCHING-AID (unproven names and bodies): messages of linker-stripped stream track functions, kept by retail at
-// the end of this unit's .data; a never-called static helper creates them here.
-static void SpuStreamMessages(char *name) {
+// NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped stream track functions, kept by retail at
+// the end of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them here.
+void SpuStreamMessages(char *name) {
     fn_802E317C("spu: can't open stream %s", name);
     fn_802E30C8("spu: queued track %s", name);
     fn_802E317C("spu: sound stream destroy timeout!");

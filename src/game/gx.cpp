@@ -1135,7 +1135,7 @@ void fn_802D0610(u32 set) {
     lbl_8055FD8C = set;
 }
 
-// MATCHING-AID: linker-stripped functions, reconstructed only so the .data string pool keeps the original
+// NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped functions, reconstructed only so the .data string pool keeps the original
 // offsets (their literals stay in the pool; see docs/matching_aids.md). Bodies are guesses.
 void GXCheckEnvMap(const char* name, int lut, int alpha) {
     if (lut) {
@@ -1168,7 +1168,7 @@ void TakeScreenshot(const char* name, int announce) {
     }
 }
 
-// MATCHING-AID: linker-stripped (see GXCheckEnvMap).
+// NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped (see GXCheckEnvMap).
 void GXScreenshotNumbered(int n) {
     char name[32];
     sprintf(name, "tmp_screenshot%02d.tga", n);
@@ -1294,7 +1294,7 @@ void TakeGxScreenshot(void) {
     }
 }
 
-// MATCHING-AID: linker-stripped (see GXCheckEnvMap).
+// NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped (see GXCheckEnvMap).
 void GXPrintRow(const f32* v) { fn_802E30C8(" %5.2f %5.2f %5.2f %5.2f ", v[0], v[1], v[2], v[3]); }
 
 void SetupViewportAndInvalidateCaches(void) {

@@ -308,7 +308,7 @@ ProfileKeyboardState::~ProfileKeyboardState(void) {}
 // Unused (stripped by the linker); defined here, after the destructor, because retail's weak ~ProfileTextState follows
 // ~ProfileKeyboardState and its strings open .data. It constructs a keyboard state: retail's .data keeps a zero-filled
 // MenuState table copy (FACTS 2026-11-17 08:29/13:25), which the unit emits only when it builds a MenuState.
-// PROVISIONAL: body and name unproven (AIDS_VERDICTS row).
+// NOTE (legitimate source: invented name and body, linker-stripped in retail; AIDS_VERDICTS row).
 static void SetupNameEntry(int upper, const char* name, int len) {
     void* lyt = LoadNameLayout("profile_name.lyt");
     int font = LoadNameFont("uifnt.gtx");

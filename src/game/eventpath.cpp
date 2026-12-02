@@ -772,7 +772,7 @@ int CheckEventCompleted(ContestRef* r) {
 
 int fn_8027CB20(ContestRef* r) { return 1; }
 
-// MATCHING-AID: linker-stripped contest describer (the contest twin of GetEventPathCompletionString), reconstructed only so its
+// NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped contest describer (the contest twin of GetEventPathCompletionString), reconstructed only so its
 // literals keep their .data pool slots; the body is a guess.
 void ContestDescribe(ContestRef* r, char* out, int n) {
     if (CheckContestPassStatus(r)) {

@@ -65,7 +65,7 @@ int lbl_80345B40[3] = {10, 6, 8};
 struct BarArt {
     const char* art[3];
 };
-// MATCHING-AID: never used, keeps these strings ahead of the others in the pool; the tables in .rodata come from the initialisers in GetBottomBarTexture and GetBarTopArtPath.
+// NOTE (legitimate source: invented name and body, linker-stripped in retail): never used, keeps these strings ahead of the others in the pool; the tables in .rodata come from the initialisers in GetBottomBarTexture and GetBarTopArtPath.
 static const BarArt sBarBot = {{"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"}};
 static const BarArt sBarTop = {{"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"}};
 extern const MenuDesc lbl_802FA6C0 = {"challengemode.lyt", 0, 0, 0, 0};

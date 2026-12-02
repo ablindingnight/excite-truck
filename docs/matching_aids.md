@@ -15,9 +15,9 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
 Reconciled against the source on 2026-12-01: every counted site below is live in `src/game` / `include/game` (a `MATCHING-AID` tag, a call or definition under a mangled name, `NoCaption`, `BuildMode() == kBuildRetail`, `ClampedMax`, or an open unproven-form tag); duplicate, stale and already-resolved verdict rows are marked so in handoff/AIDS_VERDICTS_2026-11-16.tsv. The old 66 under-counted (untagged by-name calls, one row standing for many NoCaption/BuildMode sites) and over-counted (duplicate and stale rows).
 
-**70 game sites**: 62 kept tricks and 8 open unproven forms. The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
+**58 game sites** (recount.py, 2026-12-01 late): 50 kept tricks and 8 open unproven forms (the 13 pool-string reconstructions were reclassified as legitimate source, see below). The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
 
-### Kept tricks (62)
+### Kept tricks (50)
 
 | Kind | Count | Sites | Why it is still there |
 |---|---|---|---|
@@ -27,7 +27,6 @@ Reconciled against the source on 2026-12-01: every counted site below is live in
 | Dtor keeps its vtable store | 2 | trackmod.cpp:925, trackobj.cpp:1791 | an empty inline teardown call; an empty body drops the store (3 rows) |
 | Linker name / by-name ctor, dtor or table | 7 | collshape.h:23, collshape.h:32, betarace.cpp:30, sphcoll.cpp:8, uiapi.cpp:602 (gText only), collisionsound.cpp:103, collisionsound.cpp:236, panelvol.cpp (RagdollShape), water.cpp RenderBody (Viewport) | constructors, destructors or tables reached by mangled name; transitional until the shared vector/shape/widget types exist (port task) |
 | Novtable / linker-strip stand-ins | 9 | trackmod.h:9, trackinst.h:10, techdemo.cpp:35, techdemo.cpp:51, bonemgr.cpp:23, filecd.cpp:24, sdmp3.cpp:171, chalpath.cpp:156, ball.cpp:202 | decide which units keep dead weak tables (retail has none there) |
-| Linker-stripped functions / data kept for pool order | 13 | chalpath.cpp:68, eventpath.cpp:775, gx.cpp:1138, gx.cpp:1171, gx.cpp:1297, multievt.cpp:556, unk_802E4D84.cpp:230, unk_802E4D84.cpp:290, unk_802E4D84.cpp:368, unk_802E4D84.cpp:1161, widgets.cpp:1070, widgets.cpp:1769, profile.cpp (SetupNameEntry) | reconstructed dead functions or strings that only keep retail's .data/.sdata2 order |
 | NoCaption union stand-in | 12 | captionctx.h, menu.h, achview.cpp, carpick.cpp, frname.cpp, garage.cpp fn_8024DAE0, garage.cpp DisplayCarUnlockScreen, mroll.cpp fn_8023FF1C, mroll.cpp AddFocus, multievt.cpp SelectLocationMenu, multievt.cpp DisplayCourseSelectionMenu, recscreen.cpp | no shared natural caption form yet |
 | BuildMode() == kBuildRetail (approved shared spelling) | 7 | achview.cpp, aicar.cpp, cardmg.cpp, interlude.cpp, playcar.cpp, recscreen.cpp, tedash.cpp | an always-true query standing in for retail's late-folded test (game/buildquery.h) |
 | User-approved fallback | 1 | sdmp3.cpp ClampedMax (3 uses) | reads through a pointer only to stop MWCC's min speculation |
@@ -61,6 +60,26 @@ as plain C/C++). Their comment now reads `NOTE (form unproven, verdict: legitima
 | sdk_mp3/mp3layer3.c:617 (fn_800C1E88) | named product operands in declaration order | KEPT LEGITIMATE (row 131) |
 | evpath.cpp:377 (fn_8027EEE4) | scoped `#pragma opt_propagation off` | LEGIT-SCOPED-PRAGMA (row 1078) |
 | deity.cpp:509 (SortByLapTimeAndRank) | named single-use locals `ta`, `tb` set the load order | KEPT LEGITIMATE (row 136; tag changed 2026-12-01) |
+
+### Pool-string reconstructions: legitimate source, invented names and bodies (2026-12-01, user decision)
+
+Retail's .data/.rodata keeps strings (and one MenuState table copy) that no code reads, in creation order at these
+places: the original had functions there that the linker dead-stripped. The reconstructions are the natural form;
+only their names and bodies are invented. Tags now read `NOTE (legitimate source: invented name and body,
+linker-stripped in retail)`. unk_802E4D84's four helpers and widgets' two were never-called `static` functions (the
+compiler dropped the code); they are now ordinary global functions that the linker strips, retail's own mechanism
+(objdiff unchanged, linked main.dol byte-identical, flipdiff 2026-12-01, trick-lane-4). AIDS_VERDICTS rows:
+"LEGITIMATE (invented names/bodies, linker-stripped in retail)".
+
+| Site | Reconstruction |
+|---|---|
+| chalpath.cpp:68 | unused sBarBot/sBarTop string tables |
+| eventpath.cpp:775 | ContestDescribe |
+| gx.cpp:1138, 1171, 1297 | GXCheckEnvMap, GXScreenshotNumbered, GXPrintRow |
+| multievt.cpp:556 | MultiEvtTestingCheck |
+| unk_802E4D84.cpp:230, 290, 368, 1161 | SpuAramMessages, SpuTestMessages, SpuClampVolume, SpuStreamMessages (now global) |
+| widgets.cpp:1070, 1769 | WidgetNotifyRemoveUnknown, WidgetGetLineBadRow (now global) |
+| profile.cpp (SetupNameEntry) | unused keyboard-state setup (static; builds the MenuState table copy) |
 
 ## Older per-function notes (2026-10-23 .. 11-04, kept for history; the current list above supersedes them)
 
