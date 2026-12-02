@@ -1289,7 +1289,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0AE0;
             V19E0.x = (V0C80.x * V0CE0.x);
             Vec4f V0AD0;
-            Mul2To(V19E0.z, V0C80.z, V0CE0.z);
+            V19E0.z = (V0C80.z * V0CE0.z);
             Vec4f V0AC0;
             V19E0.y = (V0C80.y * V0CE0.y);
             V0AC0.x = V1710.x * V0B00.y;
