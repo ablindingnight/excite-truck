@@ -15,7 +15,7 @@ Tagged entries carry a `MATCHING-AID:` comment; other counted families and untag
 
 Reconciled on 2026-12-02 against `recount.py`, the current source and handoff/AIDS_VERDICTS_2026-11-16.tsv. Historical verdict rows are not a counter: multiple rows can describe the same site, and an OPEN name/form record need not match the scanner's patterns.
 
-**23 scanner-counted entries**: 13 `MATCHING-AID` tags, 2 by-name ctor/dtor call sites and 8 BuildMode-pattern entries. Of these, **19 are retained entries and 4 are OPEN tags**. (37 before 2026-12-02: the 12 NoCaption sites and two collision-sound lifecycle sites now have natural forms, see Replaced by natural source.) The nine existing OPEN records below include **five additional untagged records outside that total**; subtracting all nine from 37 produced the incorrect old “28 kept + 9 open” split. This bookkeeping change does not reclassify those five records or remove their debt. The six novtable sites were already reclassified by the user-approved 669a61484a (43 -> 37); older 43-site totals predate that change.
+**23 scanner-counted entries**: 13 `MATCHING-AID` tags, 2 by-name ctor/dtor call sites and 8 BuildMode-pattern entries. Of these, **19 are retained entries and 4 are OPEN tags**. (37 before 2026-12-02: the 12 NoCaption sites and two collision-sound lifecycle sites now have natural forms, see Replaced by natural source.) The eight remaining OPEN records below include **four additional untagged records outside that total**; subtracting all nine from 37 produced the incorrect old “28 kept + 9 open” split. The remaining four untagged records retain their existing verdicts; the heightfield reference was replaced by the real query described below. The six novtable sites were already reclassified by the user-approved 669a61484a (43 -> 37); older 43-site totals predate that change.
 
 The scanner has a known scope defect: its eighth BuildMode entry is the commented example in `include/game/buildquery.h:14`, while the real enum selector `aidriver.cpp::EvaluateBuildQueryCase` is not recognized (`switch`, value 1). Thus 23 is a reproducible scanner total, **not a complete census of every unproven source form**. New G10 helper-name drafts are separate naming debt, not extra counted tricks; see [G10 helper audit prep](g10_helper_audit.md).
 
@@ -32,7 +32,7 @@ The SDK/MSL libraries carry another **50** `MATCHING-AID` tags (GXTexture.c 31, 
 | BuildMode-pattern entries (approved shared spelling; simpler form 2026-12-01) | 8 | seven tests: achview.cpp, aicar.cpp, cardmg.cpp, interlude.cpp, playcar.cpp, recscreen.cpp, tedash.cpp; plus the header example at buildquery.h:14 | an always-true test standing in for retail's late-folded test, now a plain enum local: `BuildKind build = BuildMode(); if (build == kBuildRetail)` (game/buildquery.h: enum + inline query, no class). IRO does not constant-propagate an enum-typed local (IRO_is_CPtypeequal: the promoted use type differs from the def), so the test survives to the back-end fold; an int local folds early. Reclassification as legitimate source is a pending user decision (handoff/MORNING_QUEUE_2026-12-02.md; evidence handoff/dossier/trick_families_2026-12-02/NOTES.md) |
 | Non-POD table type (user-approved 2026-12-01, links chalpath) | 1 | chalpath.cpp BarArt (declared-only operator=) | MWCC treats a const POD object as "safe const" and lifts its loads above the prologue stwu; retail copies the bar tables after it, like a brace-init image. Natural near-miss on file: helpers inline + an over-512 inline wrapper gives retail order and .rodata with plain images, MenuDoChallengeMode 252 rows (handoff/chalpath_link_variants/README_round5_2026-12-01.md) |
 
-### Existing OPEN name/form records (9; four counted, five outside the scanner)
+### Existing OPEN name/form records (8; four counted, four outside the scanner)
 
 | Site | Form | Included in scanner total? |
 |---|---|---|
@@ -42,9 +42,14 @@ The SDK/MSL libraries carry another **50** `MATCHING-AID` tags (GXTexture.c 31, 
 | skagbag.cpp:57 | SkagVec<T>::At accessor (name unproven) | no (untagged debt) |
 | skagbag.cpp:183 | Dot2(ax, bx, ay, by) (helper name unproven) | no (untagged debt) |
 | mroll.cpp:617 | RollItem(int, s32*& base, s32* d, ...) ctor (form unproven) | no (untagged debt) |
-| heightfld.cpp:484 | `const f32& cell = lbl_80562B60;` (form unproven) | no (untagged debt) |
 | xlobj.cpp:519 | dead ShadowCellSize(int) for .sdata2 order (form unproven) | no (untagged debt) |
 | unk_801BD620.cpp:1378 (tag), 1380 (len2) | unused `f32 len2` of the V0870 copy keeps it whole in its retail home while the scale reads V0980 (fn_801BA088) | yes (tag) |
+
+### Heightfield local reference replaced by a real cell-size query (2026-12-02)
+
+GenerateHeightField now consumes `HeightCellSize()` instead of a local `const f32&` alias. The query reads the externally declared cell-size constant before its initializer is visible, modeling an ordinary declaration-only header boundary. Its original name/API is unproven; the body performs the actual cell-size read, with no extra or unused operation.
+
+Compiler cause: CInit records an initialized const float as Q_INLINE_DATA; CExpr_RewriteConst replaces a direct read of that object with EFLOATCONST. A query parsed against the extern declaration keeps the named read. Actual GC3.0a5 controls show that a direct read and a query defined after the initializer both retain 177 instructions but change relocations; the declaration-only query preserves all function bytes, allocated data/attributes and raw relocation records. Only generated numeric local names in .strtab change. The complete source-linked DOL is retail-identical. TWW/TP c_m3d.h's inline cM3d_IsZero uses a declared external float constant before its separate definition: a corpus precedent for this source boundary, not proof of the original query name.
 
 ### Legitimate source, tag removed (2026-12-01)
 
