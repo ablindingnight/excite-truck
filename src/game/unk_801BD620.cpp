@@ -68,6 +68,7 @@ static inline void SubMulTo(f32& o, f32 t, f32 a, f32 b) { o = t - a * b; }  // 
 static inline void Mul2To(f32& o, f32 a, f32 b) { o = a * b; }  // same family (by-value formals, result through a reference); name unproven
 static inline void Add2To(f32& o, f32 a, f32 b) { o = a + b; }
 static inline void Sub2To(f32& o, f32 a, f32 b) { o = a - b; }
+static inline void QMulAddTo(f32& o, f32 a, f32 b, f32 c, f32 d) { o = (a * b) + (c * d); }  // reference form of QMulAdd (same family as Mul2To); name unproven
 static inline f32 AddLV(f32 a, f32 b) { f32 r = a + b; return r; }  // by-value leaf with a named result; name unproven
 static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
 static inline f32 SqV(f32 a) { return a * a; }  // by-value square (Sq takes a reference), name unproven
@@ -432,50 +433,50 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         f32 oneP = temp_f31 + ident.w;  // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
         temp_f4_7 = ident.w / SqrtF(V1900.x);
         V18F0.w = V1BB0.w * temp_f4_7;
-        Mul2To(V18F0.z, V1BB0.z, temp_f4_7);
-        V18F0.x = Mul(V1BB0.x, temp_f4_7);
-        V1BB0.w = V18F0.w;
-        V18F0.y = Mul(V1BB0.y, temp_f4_7);
-        V1BB0.x = V18F0.x;
-        V1BB0.y = V18F0.y;
         Vec4f V18B0;
-        V1B90.w = temp_f31;
-        V1B70.w = temp_f31;
-        V1BB0.z = V18F0.z;
-        V1B50.w = temp_f31;
-        V18B0.y = QMulAdd(V18F0.y, V18F0.y, V18F0.y, V18F0.y);
-        c1D50 = lbl_805627D4;
-        V1900.z = Mul(V18F0.z, c1D50);
-        V1900.w = Mul(V18F0.w, c1D50);
-        Mul2To(V1900.y, V18F0.y, c1D50);
-        Mul2To(V1900.x, V18F0.x, c1D50);
         Vec4f V18A0((temp_f31 + ident.w));
+        c1D50 = lbl_805627D4;
+        V1900.w = V18F0.w * c1D50;
+        Mul2To(V18F0.z, V1BB0.z, temp_f4_7);
+        Mul2To(V1900.z, V18F0.z, c1D50);
         V18B0.z = QMulAdd(V18F0.z, V18F0.z, V18F0.z, V18F0.z);
+        V1B90.w = temp_f31;
+        V1BB0.w = V18F0.w;
+        V1B50.w = temp_f31;
+        V1BB0.z = V18F0.z;
+        V18F0.x = Mul(V1BB0.x, temp_f4_7);
+        V18F0.y = Mul(V1BB0.y, temp_f4_7);
+        QMulAddTo(V18B0.y, V18F0.y, V18F0.y, V18F0.y, V18F0.y);
         Vec4f V1890;
+        V18A0.y = V18A0.x;
+        V1900.y = V18F0.y * c1D50;
+        V1BB0.y = V18F0.y;
+        Mul2To(V1900.x, V18F0.x, c1D50);
+        QMulAddTo(V18B0.x, V18F0.x, V18F0.x, V18F0.x, V18F0.x);
+        Vec4f V1880;
+        V18A0.z = V18A0.y;
         Sub2To(V1890.x, V1900.y * V1900.z, V1900.x * V1900.w);
         Sub2To(V1890.z, V1900.x * V1900.y, V1900.z * V1900.w);
-        V18A0.y = V18A0.x;
-        V18B0.x = QMulAdd(V18F0.x, V18F0.x, V18F0.x, V18F0.x);
-        V18A0.z = V18A0.y;
-        tmp.y = V18A0.z - (V18A0.z * V18B0.x);
-        tmp.x = SubMul(V18A0.z, oneP, V18B0.y);
-        Vec4f V1880;
-        V1880.z = AddLV(V1900.x * V1900.y, V1900.z * V1900.w);
+        SubMulTo(tmp.y, V18A0.z, V18A0.z, V18B0.x);
+        SubMulTo(tmp.x, oneP, oneP, V18B0.y);
+        V1880.z = Add2(V1900.x * V1900.y, V1900.z * V1900.w);
         V1890.y = Sub2(V1900.z * V1900.x, V1900.y * V1900.w);
-        tmp.z = oneP - (oneP * V18B0.x);
         V1B90.x = tmp.x - (oneP * V18B0.z);
         V1880.y = Add2(V1900.z * V1900.x, V1900.y * V1900.w);
-        Add2To(V1880.x, V1900.y * V1900.z, V1900.x * V1900.w);
-        V1B50.x = V1890.y;
-        V1B90.y = V1890.z;
         V1B90.z = Add2(V1B90.w, V1880.y);
-        V1880.y = V1880.z;
+        V1BB0.x = V18F0.x;
         V1B70.y = SubMul(tmp.y, V18A0.z, V18B0.z);
+        V1B90.y = V1890.z;
+        V1B50.x = V1890.y;
+        V1880.y = V1880.z;
+        SubMulTo(tmp.z, V18A0.z, oneP, V18B0.x);
+        V1880.x = (V1900.y * V1900.z) + (V1900.x * V1900.w);
         V1900.w = V1890.x;
-        V1B70.z = V1900.w;
+        V1B70.w = temp_f31;
         Add2To(V1B50.y, V1B50.w, V1880.x);
         SubMulTo(V1B50.z, tmp.z, oneP, V18B0.y);
         V1B70.x = V1880.y;
+        V1B70.z = V1900.w;
         Vec4f V1870(V1BF0);
         SetRow(*rowA5, V1870);
         Vec4f V1860(V1C10);
