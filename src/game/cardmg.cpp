@@ -597,13 +597,12 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
                 DentPoint* o = (DentPoint*)((u8*&)((CarBody*)p)->layout) + other;
                 DentVec* go = (DentVec*)(p + 0x5FC) + other;
                 DentVec op;
-                // MATCHING-AID (kept, audited 2026-11-16): y read ahead of x (single-use reads); the target adds y first but stores x
-                // first. Natural forms measured in DentBodyPoint (EXACT with this): plain sums 14 diff rows, y operands swapped 14,
-                // y first 18, reversed operands 18, copy then add 24, only go->y in a local 6.
-                f32 yv = go->y;
-                f32 y2 = o->pos.y;
-                op.x = o->pos.x + go->x;
-                op.y = y2 + yv;
+                f32 positionY = o->pos.y + go->y;
+                f32 goalX = go->x;
+                f32 otherX = o->pos.x;
+                f32 positionX = otherX + goalX;
+                op.x = positionX;
+                op.y = positionY;
                 op.z = o->pos.z + go->z;
                 DentVec dir;
                 dir.x = op.x - at.x;
