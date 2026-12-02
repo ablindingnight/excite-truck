@@ -434,7 +434,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1BB0.y = V18F0.y;
         V1BB0.x = V18F0.x;
         V1BB0.z = V18F0.z;
-        V1B90.w = temp_f31;
         V1B70.w = temp_f31;
         V1B50.w = temp_f31;
         V18F0.w = V1BB0.w * temp_f4_7;
@@ -443,11 +442,12 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1BB0.w = V18F0.w;
         V18B0.y = QMulAdd(V18F0.y, V18F0.y, V18F0.y, V18F0.y);
         V18B0.z = QMulAdd(V18F0.z, V18F0.z, V18F0.z, V18F0.z);
+        V1B90.w = temp_f31;
         c1D50 = lbl_805627D4;
+        V1900.w = Mul2(V18F0.w, c1D50);
         V1900.x = Mul2(V18F0.x, c1D50);
         V1900.y = Mul2(V18F0.y, c1D50);
         V1900.z = Mul2(V18F0.z, c1D50);
-        V1900.w = Mul2(V18F0.w, c1D50);
         Vec4f V18A0((temp_f31 + ident.w));
         V18A0.y = V18A0.x;
         V18A0.z = V18A0.y;
@@ -863,7 +863,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V13A0.w = V13B0.w;
         V1390.w = V13A0.w * ((temp_f31 + lbl_805627E4));
         V1380.w = (V1390.w + V13D0.x);
-        V1370.x = V1770.x + V1380.w;
+        V1370.x = ident.y + V1380.w;
         V1360.x = (temp_f31 + lbl_805627D8);
         V1350.w = V17A0.w * V1360.x;
         V1340.x = (V13D0.x * V1350.w);
@@ -919,7 +919,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1500.z = V1510.z + V1510.y;
         V1500.w = V1510.w + V1510.z;
         V18F0.x = V1500.x + V1500.z;
-        V1250.y = V1770.x + V18F0.x;
+        V1250.y = ident.y + V18F0.x;
         rowB8->y = V1250.y;
         V1240.x = ((temp_f31 + lbl_805627EC));
         V1230.x = V16D0.x * ((temp_f31 + lbl_805627EC));
