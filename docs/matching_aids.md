@@ -11,42 +11,39 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
     git grep -n "MATCHING-AID"
 
-## Current list (2026-12-01, generated from handoff/AIDS_VERDICTS_2026-11-16.tsv)
+## Current list (2026-12-01, counted from source)
 
-66 sites are still tricks or unproven stand-ins: 58 kept tricks (each with a recorded reason: no natural form is known yet, or the form is transitional until a shared type exists for the port) and 8 open rows (new forms from the 2026-11-30 / 12-01 matches that are not proven yet). Every other verdict row is resolved, genuine, a legitimate helper with an invented name, or not an aid. Line numbers are as recorded in the verdict row and may have moved; `git grep -n "MATCHING-AID"` finds the tagged sites.
+Reconciled against the source on 2026-12-01: every counted site below is live in `src/game` / `include/game` (a `MATCHING-AID` tag, a call or definition under a mangled name, `NoCaption`, `BuildMode() == kBuildRetail`, `ClampedMax`, or an open unproven-form tag); duplicate, stale and already-resolved verdict rows are marked so in handoff/AIDS_VERDICTS_2026-11-16.tsv. The old 66 under-counted (untagged by-name calls, one row standing for many NoCaption/BuildMode sites) and over-counted (duplicate and stale rows).
 
-### Kept tricks (58)
+**88 game sites**: 80 kept tricks and 8 open unproven forms. The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
+
+### Kept tricks (80)
 
 | Kind | Count | Sites | Why it is still there |
 |---|---|---|---|
-| TRICK (port backlog, linkname) | 18 | collshape.h:23, collshape.h:32, betarace.cpp:26, carbody.cpp:3050, carbody.cpp:3243, carbody.cpp:3772, carbody.cpp:558, chalpath.cpp:153, collisionsound.cpp:91, obstacles.cpp:337, phob.cpp:1356, sphcoll.cpp:8, uiapi.cpp:615, obstacles.cpp (OrientedBoxShape ctor by linker name (port task)), panelvol.cpp (RagdollShape ctor by linker name (128/522)), achview.cpp (AchievementTrophyModel::Update __ct__4VPosFfff on f32[3] sid), (VPos (__ct__4VPosFfff by name in trackmod, ball, panelvol, ppsys, ), ppsys.cpp (__ct__4VPosFfff by name) | constructors/tables reached by linker name or extern C |
-| TRICK (NoCaption union stand-in; no shared natural form yet) | 10 | achview.cpp (fn_8025978C text items: (int)NoCaption() (unit-local default), captionctx.h (struct NoCaption (union int value / unsigned raw, operator i), carpick.cpp (fn_8025E034 20 text items: (int)NoCaption()), multievt.cpp (fn_8024974C 24 text items: (int)NoCaption()), frname.cpp (fn_8025CE78 21 text items: (int)NoCaption()), garage.cpp (fn_8024DAE0 17 text items: (int)NoCaption()), menu.h (MenuItem(const char*, const char*, const NoCaption&) overloa), frname.cpp (text items MenuItem(name, text, NoCaption())), mroll.cpp (fn_8023FF1C 14 text items MenuItem(name, text, NoCaption())), recscreen.cpp (fn_8025C204 18 text items MenuItem(name, text, NoCaption())) | tested a menu.h text ctor taking const CaptionContext& context = CaptionContext() with NoCaption's read-first body |
-| TRICK: named byte-offset walker for retail's loop registers | 4 | artanim.cpp:827, fire.cpp:1082, precip.cpp:425, treehit.cpp:176 | named byte-offset walker for retail's loop registers |
-| TRICK (helpershape) | 5 | carbody.cpp:2318, crashmode.cpp:263, fire.cpp:1562, ringchal.cpp:318, ringchal.cpp (RingChalMaster::vf10 dont_inline + STOP_SOUND macro (252/130) | helper shapes or a parameter assigned before it is read only to shape register allocation (ovlayout.cpp:292, carbody.cpp:2322 comments) |
-| TRICK (selfloop) | 4 | boostman.cpp:174, mem.cpp:435, objplace.cpp:92, objplace.cpp (DynVec ctor self (was 87)) | boostman pointer local (boostman.cpp:170 |
-| TRICK (onefield) | 4 | betarace.cpp:3680, partman.cpp:284, betarace.cpp:3278, betarace.cpp (Pickup::Draw sp_.ang) | a one-field local struct whose field is numbered as a temporary (ball.cpp:284, betarace.cpp:3639) |
-| TRICK: the dtor keeps its own vtable store only with a body MWCC cannot see a | 3 | drone.cpp:1117, trackmod.cpp:969, trackobj.cpp:1843 | the dtor keeps its own vtable store only with a body MWCC cannot see as empty (drone.cpp:1112, trackmod.cpp:921, trackobj.cpp:1809 comments) |
-| TRICK: writes through a cast in a C unit (unk_80116BD4.c:435/1121) that only | 2 | unk_80116BD4.c:1115, unk_80116BD4.c:435 | writes through a cast in a C unit (unk_80116BD4.c:435/1121) that only change numbering |
-| TRICK (linker-strip stand-in) | 2 | trackmod.h (TRACKMOD_DECL / TRACKINST_DECL default __declspec(novtable)), techdemo.cpp (IRaceListener + TriggerMaster __declspec(novtable)) | decides which units keep dead weak tables |
-| TRICK: by-name IdealFollower ctor (cammgr.cpp:44) | 1 | cammgr.cpp:31 | by-name IdealFollower ctor (cammgr.cpp:44) |
-| TRICK: y read ahead of x by single-use reads (cardmg.cpp:600) | 1 | cardmg.cpp:588 | y read ahead of x by single-use reads (cardmg.cpp:600) |
-| TRICK: by-name ctor call keeps retail's returned-pointer use (natural forms 1 | 1 | cammgr.cpp (IdealFollowerData by-name ctor/dtor (44)) | by-name ctor call keeps retail's returned-pointer use (natural forms 1/1/14 rows |
-| TRICK (data-placing dead function) | 1 | profile.cpp (SetupNameEntry (dead, linker-stripped)) |  |
-| TRICK (user-approved fallback) | 1 | sdmp3.cpp:555 | ClampedMax reads through a pointer only to stop MWCC's min speculation |
-| TRICK-STAND-IN (approved shared spelling) | 1 | aicar.cpp:787 | BuildMode() == kBuildRetail is an always-true query standing in for retail's late-folded test |
+| Walker / loop register order | 6 | artanim.cpp:784, fire.cpp:1021, treehit.cpp:162, precip.cpp:397, boostman.cpp:170, objplace.cpp:77 | named byte-offset walkers or a self-pointer copy that set retail's loop registers; no natural exact form yet (ATTEMPTS has the mechanisms) |
+| One-field struct / cast numbering | 4 | betarace.cpp:3639, unk_80116BD4.c:435, unk_80116BD4.c:1121, cardmg.cpp:600 | a field or cast write that only changes numbering or read order |
+| Helper shapes | 1 | carbody.cpp:2339 | invented compare helpers that materialise values (mfcr) |
+| Dtor keeps its vtable store | 2 | trackmod.cpp:925, trackobj.cpp:1791 | an empty inline teardown call; an empty body drops the store (3 rows) |
+| Linker name / by-name ctor, dtor or table | 25 | collshape.h:23, collshape.h:32, betarace.cpp:30, sphcoll.cpp:8, cammgr.cpp:44, obstacles.cpp:328, uiapi.cpp:602, collisionsound.cpp:103, collisionsound.cpp:236, achview.cpp (AchievementTrophyModel::Turn VPos), ppsys.cpp (fn_801C28A8 VPos), masslist.cpp (PostUpdateCar VPos), trackmod.cpp (MultiFacingTMH::Draw VPos), panelvol.cpp (RagdollShape), ball.cpp:416 (Vec2), xlobj.cpp FillA (Vec2), xlobj.cpp FillB (Vec2), xlobj.cpp BinShadows (Vec2), vec3_init.h + groundvis.cpp (Vec3Storage), controls.cpp (UITable), trackmod.cpp:871 (CamFrame34), water.cpp RenderFaces (CamFrame34), water.cpp RenderBody (Viewport), carbody.cpp:961 (CarSoundBase dtor copy), sparks.cpp:321 (Chunks dtor) | constructors, destructors or tables reached by mangled name; transitional until the shared vector/shape/widget types exist (port task) |
+| Novtable / linker-strip stand-ins | 9 | trackmod.h:9, trackinst.h:10, techdemo.cpp:35, techdemo.cpp:51, bonemgr.cpp:23, filecd.cpp:24, sdmp3.cpp:171, chalpath.cpp:156, ball.cpp:202 | decide which units keep dead weak tables (retail has none there) |
+| Linker-stripped functions / data kept for pool order | 13 | chalpath.cpp:68, eventpath.cpp:775, gx.cpp:1138, gx.cpp:1171, gx.cpp:1297, multievt.cpp:556, unk_802E4D84.cpp:230, unk_802E4D84.cpp:290, unk_802E4D84.cpp:368, unk_802E4D84.cpp:1161, widgets.cpp:1070, widgets.cpp:1769, profile.cpp (SetupNameEntry) | reconstructed dead functions or strings that only keep retail's .data/.sdata2 order |
+| NoCaption union stand-in | 12 | captionctx.h, menu.h, achview.cpp, carpick.cpp, frname.cpp, garage.cpp fn_8024DAE0, garage.cpp DisplayCarUnlockScreen, mroll.cpp fn_8023FF1C, mroll.cpp AddFocus, multievt.cpp SelectLocationMenu, multievt.cpp DisplayCourseSelectionMenu, recscreen.cpp | no shared natural caption form yet |
+| BuildMode() == kBuildRetail (approved shared spelling) | 7 | achview.cpp, aicar.cpp, cardmg.cpp, interlude.cpp, playcar.cpp, recscreen.cpp, tedash.cpp | an always-true query standing in for retail's late-folded test (game/buildquery.h) |
+| User-approved fallback | 1 | sdmp3.cpp ClampedMax (3 uses) | reads through a pointer only to stop MWCC's min speculation |
 
-### Open rows (8)
+### Open unproven forms (8)
 
-| Site | Form | Commit |
-|---|---|---|
-| skagbag.cpp:177 | Helper name unproven | 048d8ac47 |
-| actseq.cpp (*(ValV3*)&dir1 as the dir2 default (Obstacle_ASE::Load)) | cast stand-in | 71611b364 |
-| mroll.cpp:604 | form unproven (RollItem(int, s32*& base, s32* d, ...) ctor: the body assigns base = d) | 88bf085037 |
-| skagbag.cpp:57 | PROVISIONAL-NAME (inline accessor SkagVec<T>::At(int i) { return &data[i]; }, name unproven) | c87461e4bb |
-| heightfld.cpp:486 | form unproven (const f32& cell = lbl_80562B60; size *= cell;) | bf1a13a59b |
-| carbody.cpp:337 | form unproven (F32(p, 0x1C) = F32(p, 0x1C) / 1.0f; read + write-back that the post-colouring load/store peephole deletes; the mechanism is retail-required, field and spelling are not provable) | 5be8e99bf1 |
-| xlobj.cpp:533 | HELPER-UNPROVEN (dead global f32 ShadowCellSize(int n) { return (f32)n; } creates the int-to-float bias constant in retail .sdata2 order; linker strips it) | a10fde94f8 |
-| carbody.cpp:340 | form unproven (dead local f32 slope = -2.0f * a; IRO deletes it, but the front end has already pooled -2.0f, which is retail's .sdata2 order; any dead -2.0f use between the 0.0f store and the 8000 line is equally exact) | b4fd5348a4 |
+| Site | Form |
+|---|---|
+| carbody.cpp:337 | dead `-2.0f * a` that sets .sdata2 order (b4fd5348a4) |
+| carbody.cpp:341 | read + write-back `F32(p,0x1C) / 1.0f` (5be8e99bf1) |
+| drone.cpp:1014 | compiled-out delete keeps the dtor's vptr store |
+| skagbag.cpp:57 | SkagVec<T>::At accessor (name unproven) |
+| skagbag.cpp:183 | Dot2(ax, bx, ay, by) (helper unproven) |
+| mroll.cpp:617 | RollItem(int, s32*& base, s32* d, ...) ctor |
+| heightfld.cpp:484 | `const f32& cell = lbl_80562B60;` |
+| xlobj.cpp:533 | dead ShadowCellSize(int) for .sdata2 order |
 
 ### Legitimate source, tag removed (2026-12-01)
 
