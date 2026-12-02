@@ -196,7 +196,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     f32 temp_f5_13;
     f32 var_f27;
     s16 var_r22;
-    int i9 = a + 9, i10 = a + 10;  // declared last: lowest int spill slots (retail 8072/8068)
+    int i9 = a + 9, i10 = a + 10; int i5 = a + 5, i6 = a + 6, k6 = c + 6;  // declared last: lowest int spill slots (retail 8072/8068)
     s16 sp1F80;
     s16 var_r21;
     s16 var_r20;
@@ -235,13 +235,13 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1C40(temp_f31 + lbl_805627BC);
         Vec4f V1C30;
         V1C30.y = temp_f31 + (temp_f31 + lbl_805627BC);
-        MVec4* rowA6 = &t[a + 6];
         MVec4* rowA0 = &t[a];
         Vec4f V1C20(*rowA0);
         Vec4f V1C10(V1C20);
         MVec4* rowA5 = &t[a + 5];
         Vec4f V1C00(*rowA5);
         Vec4f V1BF0(V1C00);
+        MVec4* rowA6 = &t[a + 6];
         Vec4f V1BE0(*rowA6);
         Vec4f V1BD0(V1BE0);
         Vec4f V1BC0;
@@ -760,20 +760,19 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V19E0.z = V1670.z * V1670.z;
         V1660.x = Sum3(V19E0.x, V19E0.y, V19E0.z);
         V1650.x = temp_f31 + SqrtF(V1660.x);
-        MVec4* rowC18 = &t[c + 18];
-        MVec4* rowC19 = &t[c + 19];
         MVec4* rowC6 = &t[c + 6];
         temp_f19_7 = Mul2(V1650.x, rowC6->x);
         V1610.x = Mul2(V1670.x, temp_f19_7);
         V1610.y = Mul2(V1670.y, temp_f19_7);
         V1620.x = temp_f19_7;
         V1600.x = V1780.x - V1610.x;
-        V1640.x = rowC6->x;
+        V1640.x = t[k6].x;
         V1630.x = V1640.x;
         V1610.z = Mul2(V1670.z, temp_f19_7);
         V1600.y = V1780.y - V1610.y;
         V1600.z = Sub2(V1780.z, V1610.z);
         VSET(V1780, V1600);
+        MVec4* rowC18 = &t[c + 18];
         V15F0.x = rowC18->x;
         V15F0.y = rowC18->y;
         V15F0.z = rowC18->z;
@@ -786,6 +785,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V15D0.y = (V15E0.y * V17A0.x);
         V15D0.z = (V15E0.z * V17A0.x);
         V15D0.w = (V15E0.w * V17A0.x);
+        MVec4* rowC19 = &t[c + 19];
         V15C0.x = rowC19->x;
         V15C0.y = rowC19->y;
         V15C0.z = rowC19->z;
@@ -1193,12 +1193,12 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0D90.y = V0DC0.y + V0DA0.y;
             V0D90.z = Add2(V0DC0.z, V0DA0.z);
             Vec4f V0D80(V0D90);
-            VLOAD(V0D70, t[a + 6]);
+            VLOAD(V0D70, t[i6]);
             Vec4f V0D60(V0D70);
             VSUB(V0D50, V0D80, V1C10);
             CROSS_BEGIN(V0D60, V0D50);
             Vec4f V0D40; V0D40.x = SubMul(tmp.x, V0D50.y, V0D60.z); V0D40.y = (tmp.y - (V0D50.z * V0D60.x)); V0D40.z = tmp.z - (Mul2(V0D50.x, V0D60.y));
-            VLOAD(V0D30, t[a + 5]);
+            VLOAD(V0D30, t[i5]);
             Vec4f V0D20(V0D30);
             VADD(V0D10, V0D20, V0D40);
             VSCALE(V0D00, V0DF0, V16B0.x);
@@ -1463,7 +1463,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             DOT_BEGIN(V0370, V0DF0);
             Vec4f V0360(Sum3(V19E0.x, V19E0.y, V19E0.z));
             Vec4f V0350;
-            V0350.w = t[c + 6].w;
+            V0350.w = rowC6->w;
             Vec4f V0340;
             V0340.w = V0350.w;
             Vec4f V0330;
