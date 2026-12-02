@@ -353,7 +353,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V19A0.y = V19B0.y * V19D0.y;
         V19A0.z = V19B0.z * V19D0.z;
         tmp.x = (Mul(V1B90.x, V19A0.x)) + (V1B70.x * V19A0.y);
-        tmp.y = (Mul(V1B90.y, V19A0.x)) + (V1B70.y * V19A0.y);
+        tmp.y = Mul(V1B90.y, V19A0.x);
+        tmp.y = (V1B70.y * V19A0.y) + tmp.y;
         tmp.z = (V1B90.z * V19A0.x) + (V1B70.z * V19A0.y);
         Vec4f V1990;
         V1990.x = tmp.x + (V1B50.x * V19A0.z);
@@ -431,7 +432,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1900.y = V1BB0.y * V1BB0.y;
         V1900.z = V1BB0.z * V1BB0.z;
         V1900.w = V1BB0.w * V1BB0.w;
-        V1900.x = (((V1BB0.x * V1BB0.x) + V1900.y) + V1900.z) + V1900.w;
+        V1900.x = V1900.y + (V1BB0.x * V1BB0.x);
+        V1900.x = V1900.x + V1900.z;
+        V1900.x = V1900.x + V1900.w;
         f32 oneP = temp_f31 + ident.w;  // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
         temp_f4_7 = ident.w / SqrtF(V1900.x);
         V1B90.w = temp_f31;
@@ -860,7 +863,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         c1D74 = temp_f31 + lbl_805627D8;
         V1490.x = c1D74;
         V1480.x = MaxF(V14A0.x, V1490.x);  // retail frsp f2,f18 = store-forward of V14A0.x
-        V1470.x = ((temp_f31 + lbl_805627DC));
+        f32 suspensionLimit = lbl_805627DC;
+        V1470.x = temp_f31 + suspensionLimit;
         V1450.w = V17A0.w * ((temp_f31 + lbl_805627E0));
         V1460.x = ((temp_f31 + lbl_805627E0));
         V1440.w = AbsF(V1450.w);
