@@ -19,7 +19,7 @@ Reconciled on 2026-12-02 against `recount.py`, the current source and handoff/AI
 
 The scanner has a known scope defect: its eighth BuildMode entry is the commented example in `include/game/buildquery.h:14`, while the real enum selector `aidriver.cpp::EvaluateBuildQueryCase` is not recognized (`switch`, value 1). Thus 19 is a reproducible scanner total, **not a complete census of every unproven source form**. New G10 helper-name drafts are separate naming debt, not extra counted tricks; see [G10 helper audit prep](g10_helper_audit.md).
 
-The SDK/MSL libraries carry another **50** `MATCHING-AID` tags (GXTexture.c 31, MSL 18, db_console 1), all linker-strip stand-ins excluded from this game scanner. The 13 pool-string reconstructions and six novtable sites remain legitimate under the recorded user decisions.
+The SDK/MSL libraries retain **48** `MATCHING-AID` tags (GXTexture.c 31, MSL 16, db_console 1), excluded from the game scanner. Another 2 SDK/MSL tagged sites now use ordinary reference-cross-checked definitions in `ansi_files.c`. The original linker strips their unreferenced functions/data normally; per-file and combined native source links are retail-identical. The `db_console` unused Color destructor anchor remains OPEN: the same-family TP reconstruction uses the same workaround, and removing it loses the required destructor. Reference code establishes the library operation, not proof of the historical source spelling. The 13 pool-string reconstructions and six novtable sites remain legitimate under the recorded user decisions.
 
 ### Retained scanner entries (15)
 

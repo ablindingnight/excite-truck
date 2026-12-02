@@ -1,3 +1,5 @@
+/* Cross-checked against mscharged-decomp/src/MSL/ansi_files.c (reference only).
+ * Unreferenced SDK/MSL definitions are left for the linker to discard. */
 #include <ansi_files.h>
 #include <file_struct.h>
 #include <stdio.h>
@@ -83,8 +85,6 @@ FILE __files[4] = {
     },
 };
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (__find_unopened_file and __init_file: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 FILE* __find_unopened_file(void)
 {
     FILE* file = __files[2].next_file;
@@ -142,7 +142,6 @@ void __init_file(FILE* file, file_modes mode, char* buff, size_t size)
 
     file->idle_fn = 0;
 }
-#endif
 
 void __close_all(void)
 {
@@ -174,8 +173,6 @@ void __close_all(void)
     }
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (__flush_line_buffered_output_files: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 int __flush_line_buffered_output_files(void)
 {
     int result = 0;
@@ -195,7 +192,6 @@ int __flush_line_buffered_output_files(void)
 
     return result;
 }
-#endif
 
 unsigned int __flush_all(void)
 {
