@@ -100,24 +100,30 @@ Values are numbered in bands. Within the function, from lowest to highest number
 1. **Parameters.**
 2. **Named locals, in reverse declaration order** (the first declared local gets the highest number of the band).
    So "the replay wants this local numbered later" means *declare it earlier*.
-3. **`@` objects, newest first.** This band holds inline copies (formals, locals, `this`, return objects),
-   parse-time temporaries (the pointer of a `new`, struct returns, `?:` values) and optimiser temporaries. Inside
-   it:
-   - an inline's **locals are created first, then its formals**, so a formal sits just below the callee's
-     locals, and the locals number in reverse declaration order;
+3. **`@` objects, newest first** (the object created last gets the lowest number). This band holds inline copies
+   (formals, locals, `this`, return objects), parse-time temporaries (the pointer of a `new`, struct returns, `?:`
+   values) and optimiser temporaries. Because IRO runs after the front end and the inliner, its objects are the
+   newest, so from the bottom of the band up:
+   - **IRO objects** (CSE temps, strength-reduction walkers, lifetime-split pieces) sit at the bottom, just above
+     the named locals, below every inline object. A walker or a CSE'd index is therefore coloured *after* the
+     inline objects and just *before* the named locals;
+   - **force-load temps** (`EFORCELOAD`, see 1.5) are created after all front-end and inline objects but before
+     IRO's own temps, so they sit between the two;
+   - **inline and other front-end objects** above them. For one inline, the **locals take the lower numbers, with
+     the first-declared local lowest** (the opposite of named locals), and the formals that got an object sit just
+     above them, the first formal (`this` first) highest. So an inline's formals are coloured before its locals,
+     and its first-declared local is coloured last of them;
    - inlines are expanded **level by level**: every top-level inline's objects are older than any object of an
-     inline called *inside* an inline, so nested-inline temps number after all of the function's other inline
-     objects, in call order;
+     inline called *inside* an inline, so nested-inline objects are newer (lower) than all of the function's other
+     inline objects;
    - `@` objects for one inline helper follow the helper's **definition** order relative to other inlines, not
      the call site's position.
-4. **Force-load temps** (`EFORCELOAD`, see 1.5): after all front-end and inline objects, before IRO's CSE and
-   induction temps.
-5. **IRO temps:** CSE temps, strength-reduction walkers, lifetime-split pieces, regenerated selects.
-   Scalarised struct members and strength-reduction walkers come after every inline temp (observation: seen in one case, not yet confirmed in general).
-6. **ISEL temps**, in the order instructions are generated. Always numbered highest.
+4. **ISEL temps**, in the order instructions are generated. Always numbered highest. A local that IRO regenerates
+   into a select is the exception that numbers last of all (see 1.6).
 
-Since colouring pops the highest numbers first, ISEL temps and late IRO temps grab registers before objects,
-and **named locals are coloured last**.
+Since colouring pops the highest numbers first, ISEL temps grab registers first, then the inline objects, then
+IRO's temps, and **named locals are coloured last**. If you read the compiler's own `@N` labels, remember they count
+in creation order, the reverse of the number colouring uses.
 
 - **Symptom → lever.** A loop counter coloured last (high callee-saved register just below the named pointers)
   is the function's own named local; a counter coloured early (low volatile register) is an inline's local.
@@ -170,16 +176,21 @@ and **named locals are coloured last**.
   keeps `steps` named. Same instructions.
 - **Declaration order and assignment order act separately.** Named locals get vregs at declaration (reverse
   order), before any IRO temp; ISEL values follow assignment order.
-- **Compound assignment** (observation from a single case) (`x += e`) can keep `x`'s object for the result where `x = x + e` does not. A targeted
-  lever, not a general one.
+- **Compound assignment does not split a float local; plain reassignment does.** `x = x * k` (or `x = x + e`)
+  splits a float local in two: the first value keeps the name and the result becomes a new `@` object.
+  `x *= k` / `x += e` keeps one named object for both values. Integer locals did not split in either spelling.
 - **A non-const named local pins a constant.** A float constant retail loads early and keeps live across a branch
   is a plain `f32 hi = 0.26f;`. `const` locals, `static const`, and inline formals all fold to the use.
 
 ### 1.7 Variables that split
 
-- **Self-assigned locals split per unrolled copy.** A single-use named local is propagated before unrolling and
-  disappears. A self-assigned one (`u32 a = c.b[3]; a <<= 8;`) is not; after IRO unrolling, lifetime splitting
-  creates one object per copy, numbered below every per-copy ISEL temp. `u8` self-assigns fold; 32-bit types work.
+- **Self-assigned locals split per unrolled copy.** A single-use named *integer* local is propagated before
+  unrolling and disappears. A self-assigned one (`u32 a = c.b[3]; a <<= 8;`) is not; after IRO unrolling, lifetime
+  splitting creates one object per copy, numbered below every per-copy ISEL temp. `u8` self-assigns fold; 32-bit
+  types work.
+- **Float locals are not propagated.** A single-use named *float* local (`f32 t = p[i] * 2.0f; q[i] = t;`, or a
+  plain `f32 t = p[i];`) survives and splits per unrolled copy just like a self-assigned integer. So for floats,
+  "named or not" is decided by whether you write the local at all.
 - **A local assigned in two exclusive branches** gets a new `@` object for the second assignment, numbered among
   the inline objects. If the target wants it in the named band, it was a branch-local variable.
 - **A function-level `int i` reused by two sequential loops stays one value.** A second loop counter in a volatile
@@ -427,12 +438,14 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 - **Source shape.** One pointer with several displacements means the index was scaled before the field offset
   (`(Vec4*)c + i` then members); `&c->a[i]` and `&c->b[9 + i]` give one induction variable per array. A
   hand-advanced pointer (`p += stride`) is a named local, incremented last.
-- **Pointer walker or offset induction** (observation, one witness: `objplace` Shuffle). For `a[i]` in a loop, IRO
+- **Pointer walker or offset induction** (confirmed with small test files and on `objplace` Shuffle). For `a[i]` in a loop, IRO
   reduces the outermost reducible address expression. `a + (x << c)` counts as reducible only when `x` is a variable
   seen through value-preserving casts (same signedness and not narrower, or unsigned to a wider signed type). An
   `int` index (sign-preserving) gives a stepped pointer (`mr rP,a; lwz 0(rP); addi rP,4`); a `u32` index on a
   signed-long address does not reduce at that level, and the back end then makes the offset induction retail shows
-  (`li rO,0; lwzx a,rO; addi rO,4`). If retail has the offset form, check the signedness of the index type.
+  (`li rO,0; lwzx a,rO; addi rO,4`). If retail has the offset form, check the signedness of the index type:
+  `a[(u32)i]` with an `int i`, or an inline accessor taking a `u32` index, gives the offset form; a `u32` loop
+  counter does not (no cast is left, so it reduces to a pointer again), nor does an accessor taking an `int`.
 
 ### 3.6 Add, copy and constant propagation
 
@@ -543,7 +556,7 @@ matters is the *kind* of each operand:
   came from such a function.
 - **A constant a unit reads from another unit's `.sdata2`** is a named `extern const` defined in that other unit.
 - **Floats one ulp off** a literal were written as a product (`0.1f * 0.1f`).
-- **Pool entries are created before dead code is removed** (observation, one witness: `carbody`). A float literal's
+- **Pool entries are created before dead code is removed** (confirmed with small test files and on `carbody`). A float literal's
   `.sdata2` entry is made when the front end lowers the expression, before IRO deletes dead code. So a dead use
   (`(void)(-2.0f * a);`, a store to a local that is overwritten later) places the literal in the pool at that point
   and emits nothing else. `const f32 k = -2.0f;` and `if (0) ...` fold away first and do not. Use it when every
@@ -570,7 +583,7 @@ matters is the *kind* of each operand:
   inline members doubles it.
 - **Strings of stripped functions**: write them in a never-called static function, not a `static const char*`
   array (the array is real `.data`).
-- **Classes in an unnamed namespace pool their inline functions' literals** (observation: `ovlayout`, `stunts`).
+- **Classes in an unnamed namespace pool their inline functions' literals** (confirmed with small test files; `ovlayout`, `stunts`).
   In-class members of a class declared in `namespace { }` are local, not weak, so their string literals join the
   unit's ordinary pool and are shared with identical strings elsewhere in the unit, where the same members of a
   named class would get their own weak copies. Thunks and vtables without a key function stay weak.
@@ -606,12 +619,13 @@ matters is the *kind* of each operand:
   retail signature is a tail of functions whose strings sit after a vtable batch, called with `bl` from early
   functions, with literals shared between instances of the same template. A function template defined before its
   first use is the other case: it follows its caller.
-- **A virtual call emits the inline copy right after its caller** (observation, one witness: `crushmaster`). Calling
+- **A virtual call emits the inline copy right after its caller** (confirmed with small test files; `crushmaster`). Calling
   a virtual slot whose implementation is an inline function makes the compiler emit that inline's weak out-of-line
   copy right after the calling function (in the end-of-unit batch if the caller itself is deferred), although the
   call goes through the vtable. Across units the first such copy in link order is the one kept. A tiny stub
   function stranded in an unrelated unit is usually the inline default of a base-class slot, emitted where some
-  unit first called that slot virtually.
+  unit first called that slot virtually. Inline virtuals that nothing calls are not emitted this way, and a slot
+  already emitted by an earlier caller is not emitted again.
 
 ### 4.4 Vtables
 
@@ -649,6 +663,12 @@ matters is the *kind* of each operand:
 - **Size classes.** Memory locals are placed in passes for sizes ≤1, 2, 4, 8, 16, ... bytes, smallest class at the
   lowest offsets. Within a class, list order: **reverse declaration order** (the first declared local gets the
   highest slot of its class). Inline locals land at the bottom of their class.
+- **Inside an inlined body the order flips.** The objects of an inlined body get slots in *ascending* declaration
+  order (first constructed lowest), and its temporaries come after its named locals, also ascending. A plain
+  function body gives the same objects in reverse order, with its temporaries lowest. So retail slots that ascend
+  in construction order, where your source needs the locals declared in reverse to match, mean the body (or the
+  loop body) was an inline function: move it into one and declare each object where it is constructed.
+  Extended temporaries (`const T& x = T(...)`) count as named objects.
 - Moving a declaration never moves an object across classes. A small object above a big one is probably a field
   of the big one, hidden in its padding.
 - **Code-generation temps** (int/float conversion doubles, struct `?:` results) come after every class, at the
@@ -691,9 +711,13 @@ matters is the *kind* of each operand:
 - **`new` null checks.** A class `new` wraps the constructor call in a null check (`addic.; beq`) unless the
   class's constructor allocates itself; every placement `new (p) T(...)` gets one. No null check in retail means no
   placement new.
-- **Inline destructors** on local objects lose their own `if (this)`; a nested base destructor's test usually
-  survives. Both tests survive when the destructor passes `this` to a `const T&` (or `T* const&`) parameter of
+- **Inline destructors** on local objects lose their own `if (this)`, and in the plain case (a base class with an
+  inline destructor) the base destructor's test folds too, for a single local and for every array element. A
+  surviving base test needs something more. Both tests survive when the destructor passes `this` to a `const T&` (or `T* const&`) parameter of
   another inline, which forces a real local for `this`.
+- **A by-value class with a destructor blocks inlining.** An inline function that takes or returns by value a
+  class with a destructor (even an empty `~T() {}`) is never inlined. Its weak copy is emitted after the first
+  caller, several of them in reverse first-use order. The same helper on a class without a destructor inlines.
 - **Base vptr stores** are dead-store-eliminated when the derived constructor reads no memory before its own vptr
   store.
 - **Inlined constructors register member/base destroy actions** even with exceptions off and emit unreferenced
@@ -758,6 +782,12 @@ If you have seen older notes from this project, these replace them:
   table whose first definition was in an earlier-linked unit (4.5).
 - **"Which LICM pass hoists a value sets its number": wrong.** Hoisting never renumbers; birth time does (1.10).
 - **"Locals are numbered in declaration order": inverted.** Named locals are numbered in reverse declaration order.
+- **"IRO temps and walkers are numbered above the inline objects" and "an inline's formals sit below its
+  locals": inverted** (both confirmed with small test files). In the numbers colouring uses, IRO's temps are the
+  lowest `@` objects and an inline's formals sit above its locals (1.3). The older notes read the compiler's
+  creation-order `@N` labels, which count the other way.
+- **"`x *= k` splits with the result keeping the name": not reproduced.** In small test files the compound form
+  never splits; only `x = x * k` does, and there the first value keeps the name (1.6).
 - **"An inlined formal's parameter order never matters": wrong** for formals that get an object (5.2).
 - **"Unused static functions are dropped by the compiler": wrong.** They are compiled and emitted; the linker
   drops the code and keeps the constants live code uses.
