@@ -442,8 +442,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Mul2To(V18F0.y, V1BB0.y, temp_f4_7);
         V18F0.x = Mul(V1BB0.x, temp_f4_7);
         V18F0.z = V1BB0.z * temp_f4_7;
-        V1BB0.x = V18F0.x;
         V18F0.w = V1BB0.w * temp_f4_7;
+        V1BB0.x = V18F0.x;
         V1BB0.y = V18F0.y;
         Vec4f V18B0;
         QMulAddTo(V18B0.z, V18F0.z, V18F0.z, V18F0.z, V18F0.z);
