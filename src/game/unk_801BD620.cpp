@@ -435,14 +435,14 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V18F0.w = V1BB0.w * temp_f4_7;
         Mul2To(V18F0.z, V1BB0.z, temp_f4_7);
         V18F0.x = Mul2(V1BB0.x, temp_f4_7);
+        V1BB0.w = V18F0.w;
         V18F0.y = Mul2(V1BB0.y, temp_f4_7);
         V1BB0.x = V18F0.x;
-        V1BB0.w = V18F0.w;
-        V1BB0.z = V18F0.z;
         V1BB0.y = V18F0.y;
         Vec4f V18B0;
         V1B90.w = temp_f31;
         V1B70.w = temp_f31;
+        V1BB0.z = V18F0.z;
         V1B50.w = temp_f31;
         V18B0.y = QMulAdd(V18F0.y, V18F0.y, V18F0.y, V18F0.y);
         c1D50 = lbl_805627D4;
@@ -453,10 +453,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V18A0((temp_f31 + ident.w));
         V18B0.z = QMulAdd(V18F0.z, V18F0.z, V18F0.z, V18F0.z);
         Vec4f V1890;
+        V1890.x = Sub2(V1900.y * V1900.z, V1900.x * V1900.w);
         V1890.z = Sub2(V1900.x * V1900.y, V1900.z * V1900.w);
         V18A0.y = V18A0.x;
         V18B0.x = QMulAdd(V18F0.x, V18F0.x, V18F0.x, V18F0.x);
-        V1890.x = Sub2(V1900.y * V1900.z, V1900.x * V1900.w);
         V18A0.z = V18A0.y;
         tmp.y = V18A0.z - (V18A0.z * V18B0.x);
         tmp.x = SubMul(V18A0.z, oneP, V18B0.y);
