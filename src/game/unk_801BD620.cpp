@@ -82,7 +82,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     s32 arg2 = a2;
     // limit constants (zero + K) assigned in the pass where they are first used: MWCC hoists them and spills each
     // once, before the loop, to its home slot (declaration order = slot order from 0x1D88 down), reloading per use
-    f32 c1D88, c1D84, c1D80, c1D7C, c1D78, c1D70, c1D6C, c1D68, c1D64, c1D60, c1D5C, c1D58, c1D54, c1D50;
+    f32 c1D88, c1D84, c1D80, c1D7C, c1D78, c1D74, c1D70, c1D6C, c1D68, c1D64, c1D60, c1D5C, c1D58, c1D54, c1D50;
     Vec4f ident;
     Vec4f tmp;
     s32 sp2038;
@@ -279,7 +279,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1AE0;
         V1AE0.y = V1AF0.y - V1C30.y;
         V1AF0.y = V1AE0.y;
-        c1D88 = temp_f31 + lbl_805627C0;
+        c1D88 = Add2(temp_f31, lbl_805627C0);
         c1D84 = Add2(temp_f31, lbl_805627C4);
         Vec4f V1AD0(c1D88);
         Vec4f V1AC0;
@@ -428,37 +428,37 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1900.x = (((V1BB0.x * V1BB0.x) + V1900.y) + V1900.z) + V1900.w;
         f32 oneP = temp_f31 + ident.w;  // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
         temp_f4_7 = ident.w / SqrtF(V1900.x);
+        V18F0.w = V1BB0.w * temp_f4_7;
         V18F0.z = Mul2(V1BB0.z, temp_f4_7);
         V18F0.x = Mul2(V1BB0.x, temp_f4_7);
         V18F0.y = Mul2(V1BB0.y, temp_f4_7);
-        V1BB0.y = V18F0.y;
-        V1BB0.x = V18F0.x;
-        V1BB0.z = V18F0.z;
         V1B70.w = temp_f31;
+        V1BB0.x = V18F0.x;
+        V1BB0.y = V18F0.y;
         V1B50.w = temp_f31;
-        V18F0.w = V1BB0.w * temp_f4_7;
         Vec4f V18B0;
-        V18B0.x = QMulAdd(V18F0.x, V18F0.x, V18F0.x, V18F0.x);
+        V1BB0.z = V18F0.z;
         V1BB0.w = V18F0.w;
         V18B0.y = QMulAdd(V18F0.y, V18F0.y, V18F0.y, V18F0.y);
-        V18B0.z = QMulAdd(V18F0.z, V18F0.z, V18F0.z, V18F0.z);
         V1B90.w = temp_f31;
         c1D50 = lbl_805627D4;
         V1900.w = Mul2(V18F0.w, c1D50);
         V1900.x = Mul2(V18F0.x, c1D50);
+        V18B0.z = QMulAdd(V18F0.z, V18F0.z, V18F0.z, V18F0.z);
         V1900.y = Mul2(V18F0.y, c1D50);
+        V18B0.x = QMulAdd(V18F0.x, V18F0.x, V18F0.x, V18F0.x);
         V1900.z = Mul2(V18F0.z, c1D50);
         Vec4f V18A0((temp_f31 + ident.w));
-        V18A0.y = V18A0.x;
-        V18A0.z = V18A0.y;
         Vec4f V1890;
         V1890.x = Sub2(V1900.y * V1900.z, V1900.x * V1900.w);
+        V18A0.y = V18A0.x;
+        V18A0.z = V18A0.y;
         V1890.z = Sub2(V1900.x * V1900.y, V1900.z * V1900.w);
         V1890.y = Sub2(V1900.z * V1900.x, V1900.y * V1900.w);
+        tmp.y = V18A0.z - (V18A0.z * V18B0.x);
         tmp.x = SubMul(V18A0.z, V18A0.z, V18B0.y);
         Vec4f V1880;
         V1880.x = Add2(V1900.y * V1900.z, V1900.x * V1900.w);
-        tmp.y = V18A0.z - (V18A0.z * V18B0.x);
         tmp.z = oneP - (oneP * V18B0.x);
         V1880.y = Add2(V1900.z * V1900.x, V1900.y * V1900.w);
         V1880.z = Add2(V1900.x * V1900.y, V1900.z * V1900.w);
@@ -844,7 +844,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V14C0.x = V14E0.x * V14D0.x;
         V14B0.x = (temp_f31 + ident.w);
         V14A0.x = MinF(V14C0.x, V14B0.x);
-        V1490.x = (temp_f31 + lbl_805627D8);
+        c1D74 = temp_f31 + lbl_805627D8;
+        V1490.x = c1D74;
         V1480.x = MaxF(V14A0.x, V1490.x);  // retail frsp f2,f18 = store-forward of V14A0.x
         V1450.w = V17A0.w * ((temp_f31 + lbl_805627E0));
         V1470.x = ((temp_f31 + lbl_805627DC));
