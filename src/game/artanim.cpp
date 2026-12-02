@@ -112,6 +112,8 @@ struct ArtListBase {
         count = 0;
         max = 0;
     }
+    int Count(void) const { return count; }
+    ArtAnimEntry* At(int i) { return &items[i]; }
     ArtAnimEntry* items;  // offset 0x0
     s32 count;       // offset 0x4
     s32 max;         // offset 0x8
@@ -779,13 +781,18 @@ ArtPlayer::ArtPlayer(int n) {
     t = lbl_8055E3C8;
 }
 
-ArtPlayer::~ArtPlayer(void) {
-    int i = list->count;
-    int off = i * sizeof(list->items[0]);  // MATCHING-AID: byte offset walker and the comma test, needed for the loop registers
-    while (off -= sizeof(list->items[0]), i-- > 0) {
-        fn_802AD30C(((ArtAnimEntry*)((u8*)list->items + off))->anim);
+// Releases the animations, last entry first, and empties the list. It has to be an inline with the count read
+// through the list's accessor: that keeps the counter an object of its own, numbered above the loop's offset walker
+// (helper and accessor names unproven).
+inline void ArtPlayer::FreeAnims(void) {
+    for (int i = list->Count(); i-- > 0;) {
+        fn_802AD30C(list->At(i)->anim);
     }
     list->count = 0;
+}
+
+ArtPlayer::~ArtPlayer(void) {
+    FreeAnims();
     ArtList* l = list;
     if (l) {
         l->~ArtList();

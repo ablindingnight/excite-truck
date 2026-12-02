@@ -20,6 +20,7 @@ public:
     void Rewind(void);
     void Update(void);
     void Draw(ArtXform* xf);  // the art transform (or 0)
+    void FreeAnims(void);     // releases every entry's animation (inline in artanim.cpp)
 
     ArtList* list;  // offset 0x0
     f32 t;          // offset 0x4
