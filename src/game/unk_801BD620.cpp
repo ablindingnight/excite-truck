@@ -700,8 +700,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1770.z = rowA10->z;
         V1760.y = V1770.y;
         V1760.x = V1770.x;
-        V1750.x = rowA0->x;
         V1760.z = V1770.z;
+        V1750.x = rowA0->x;
         V1750.y = rowA0->y;
         V1750.z = rowA0->z;
         V1740.x = rowC8->x;
