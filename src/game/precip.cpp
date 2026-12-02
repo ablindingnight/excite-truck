@@ -52,10 +52,17 @@ struct WeatherCfg {
 };
 
 // Per-view screen effects (0xE0); the lightning angle is the first word of the next entry.
+// The world state as this unit reads it (world.cpp's lbl_8055EB04): the world clock, then one 0xE0 record per view.
+// Only the weather fields at the end of a view are named here.
 struct ScreenFx {
-    u8 pad0[0xD8];
-    f32 lightning;  // offset 0xD8
-    f32 flash;      // offset 0xDC
+    u8 pad0[0xD4];
+    f32 lightning;  // offset 0xD4
+    f32 flash;      // offset 0xD8
+    f32 ang;        // offset 0xDC: lightning direction
+};
+struct FxWorld {
+    f32 time;           // offset 0x0
+    ScreenFx views[4];  // offset 0x4
 };
 
 class SnowSystem {
@@ -157,7 +164,7 @@ int fn_802C2C00(int mode);
 void SetFogColor(u32 color);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
 void fn_802D3D50(void);
-ScreenFx* fn_801E7E34(void);
+FxWorld* fn_801E7E34(void);
 void fn_802C90F0(s32 tex);
 void fn_802C9124(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 void fn_802C9118(void);
@@ -383,7 +390,7 @@ void fn_802A4D08(void) {
     } else if (lbl_8055F888) {
         lbl_8055F888->Draw();
     }
-    f32 f = fn_801E7E34()->flash;
+    f32 f = fn_801E7E34()->views[0].flash;
     if (!((f32)__fabs(f) <= __float_epsilon[0])) {
         int a = Alpha(0.5f * (255.0f * f));
         fn_802C90F0(lbl_8055F89C);
@@ -394,9 +401,7 @@ void fn_802A4D08(void) {
 
 
 void ProcessScreenEffects(void) {
-    // MATCHING-AID: one variable holds the byte offset, then the pointer; plain &a[i] keeps the offset in its own register.
-    ScreenFx* s = (ScreenFx*)(fn_801E85B4() * (int)sizeof(ScreenFx));
-    s = (ScreenFx*)((u8*)fn_801E7E34() + (int)s);
+    ScreenFx* s = &fn_801E7E34()->views[fn_801E85B4()];
     if (!(FAbs(s->flash) <= __float_epsilon[0])) {
         int a = Alpha(255.0f * s->flash);
         fn_802C90F0(lbl_8055F89C);
@@ -406,7 +411,7 @@ void ProcessScreenEffects(void) {
     if (!((f32)__fabs(s->lightning) <= __float_epsilon[0]) && lbl_8055F898 != -1) {
         PlainValMatrix m;
         m.origin = fn_802C86DC()->origin;
-        f32 ang = *(f32*)(s + 1);
+        f32 ang = s->ang;
         f32 c = cos(ang);
         f32 sn = sin(ang);
         m.basis[0].x = c;
