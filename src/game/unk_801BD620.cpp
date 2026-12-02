@@ -433,7 +433,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         f32 oneP = temp_f31 + ident.w;  // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
         temp_f4_7 = ident.w / SqrtF(V1900.x);
         V18F0.w = V1BB0.w * temp_f4_7;
-        V18F0.z = Mul2(V1BB0.z, temp_f4_7);
+        Mul2To(V18F0.z, V1BB0.z, temp_f4_7);
         V18F0.x = Mul2(V1BB0.x, temp_f4_7);
         V18F0.y = Mul2(V1BB0.y, temp_f4_7);
         V1BB0.x = V18F0.x;
@@ -448,7 +448,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         c1D50 = lbl_805627D4;
         V1900.z = Mul2(V18F0.z, c1D50);
         V1900.w = Mul2(V18F0.w, c1D50);
-        V1900.y = Mul2(V18F0.y, c1D50);
+        Mul2To(V1900.y, V18F0.y, c1D50);
         V1900.x = Mul2(V18F0.x, c1D50);
         Vec4f V18A0((temp_f31 + ident.w));
         V18B0.z = QMulAdd(V18F0.z, V18F0.z, V18F0.z, V18F0.z);
@@ -466,7 +466,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         tmp.z = oneP - (oneP * V18B0.x);
         V1B90.x = tmp.x - (oneP * V18B0.z);
         V1880.y = Add2(V1900.z * V1900.x, V1900.y * V1900.w);
-        V1880.x = Add2(V1900.y * V1900.z, V1900.x * V1900.w);
+        Add2To(V1880.x, V1900.y * V1900.z, V1900.x * V1900.w);
         V1B50.x = V1890.y;
         V1B90.y = V1890.z;
         V1B90.z = Add2(V1B90.w, V1880.y);
@@ -1196,7 +1196,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0D90.x = Add2(V0DC0.x, V0DA0.x);
             
             V0D90.y = V0DC0.y + V0DA0.y;
-            V0D90.z = Add2(V0DC0.z, V0DA0.z);
+            Add2To(V0D90.z, V0DC0.z, V0DA0.z);
             Vec4f V0D80(V0D90);
             VLOAD(V0D70, t[i6]);
             Vec4f V0D60(V0D70);
