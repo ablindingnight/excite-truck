@@ -75,6 +75,7 @@ compiler dropped the code); they are now ordinary global functions that the link
 |---|---|
 | ~~chalpath.cpp:68~~ | sBarBot/sBarTop: no longer an unused reconstruction; since the chalpath link (2026-12-01) they are the tables the bar functions copy (see the Non-POD table type row) |
 | eventpath.cpp:775 | ContestDescribe |
+| partman.cpp:853 | CreateEditInterface (user-approved 2026-12-02): its warning string survives, and its `new PartTweak` makes the compiler emit TweakBase's all-zero (all-pure) table, retail lbl_8034911C; same pattern as waterpool's WaterCreateEditIface / IWaterIface |
 | gx.cpp:1138, 1171, 1297 | GXCheckEnvMap, GXScreenshotNumbered, GXPrintRow |
 | multievt.cpp:556 | MultiEvtTestingCheck |
 | unk_802E4D84.cpp:230, 290, 368, 1161 | SpuAramMessages, SpuTestMessages, SpuClampVolume, SpuStreamMessages (now global) |

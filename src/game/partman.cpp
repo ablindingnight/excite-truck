@@ -127,18 +127,19 @@ struct TypeEntry {
     s32 refs;       // offset 0x14
 };
 
-// PartTweak's base (names unproven). Its vf18/vf1C are the empty out-of-line functions that PartTweak's overrides
-// tail-call (retail fn_802916E8/EC). Defining them here makes this unit emit the base's 0x24 table, which no code
-// references, so the linker keeps it as retail's zero block after the vtables (lbl_8034911C).
+// PartTweak's base, the editing interface (names unproven). Every slot is pure, so its table (emitted here because
+// CreateEditInterface constructs a PartTweak) is retail's all-zero block after the vtables (lbl_8034911C). vf18/vf1C
+// still have bodies: the empty out-of-line functions that PartTweak's overrides tail-call (retail fn_802916E8/EC).
 struct TweakBase {
-    virtual ~TweakBase(void) {}
+    virtual ~TweakBase(void) = 0;
     virtual s32 vf0C(void) = 0;
     virtual s32 vf10(void) = 0;
     virtual int vf14(void) = 0;
-    virtual void vf18(void);
-    virtual void vf1C(void);
+    virtual void vf18(void) = 0;
+    virtual void vf1C(void) = 0;
     virtual void vf20(void) = 0;
 };
+inline TweakBase::~TweakBase(void) {}
 
 struct PartTweak2 {
     virtual ~PartTweak2(void);
@@ -845,9 +846,16 @@ void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
     }
 }
 
-// The particle editor hook (dead in the shipped build; only its string remains).
-static void NoEditInterface(void) {
-    fn_802E30C8("particle: tried to create editing interface in non-edit mode");
+// The particle editor hook (name and parameter unproven). Nothing calls it in the shipped build, so the linker strips
+// it; what remains is its warning string and TweakBase's table, which the inline PartTweak constructor makes this
+// file emit. Every TweakBase slot is pure, so that table is retail's all-zero block (waterpool's IWaterIface and
+// WaterCreateEditIface are the same pattern).
+TweakBase* CreateEditInterface(int editMode) {
+    if (!editMode) {
+        fn_802E30C8("particle: tried to create editing interface in non-edit mode");
+        return 0;
+    }
+    return new ("partman") PartTweak;
 }
 
 void PartSys::Integrate(V3* out, const Particle* p, f32 age) {

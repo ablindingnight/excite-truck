@@ -1246,7 +1246,7 @@ config.libs.append(
             Object(Matching, "game/smoke.cpp"),
             Object(Matching, "game/sparks.cpp"),
             Object(Matching, "game/skid.cpp"),
-            Object(NonMatching, "game/partman.cpp"),
+            Object(Matching, "game/partman.cpp"),
             Object(Matching, "game/sunflare.cpp"),
             Object(Matching, "game/chunks.cpp"),
             Object(Matching, "game/carlights.cpp"),
