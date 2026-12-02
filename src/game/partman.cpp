@@ -849,7 +849,8 @@ void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
 // The particle editor hook (name and parameter unproven). Nothing calls it in the shipped build, so the linker strips
 // it; what remains is its warning string and TweakBase's table, which the inline PartTweak constructor makes this
 // file emit. Every TweakBase slot is pure, so that table is retail's all-zero block (waterpool's IWaterIface and
-// WaterCreateEditIface are the same pattern).
+// WaterCreateEditIface are the same pattern). Without the construction no table is emitted and the linked main.dol
+// is 0x20 bytes short (chalpath-link lane, 2026-12-02; dossier unitlink_partman_2026-12-01).
 TweakBase* CreateEditInterface(int editMode) {
     if (!editMode) {
         fn_802E30C8("particle: tried to create editing interface in non-edit mode");
