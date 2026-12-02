@@ -41,38 +41,19 @@ public:
 class CenterLine;
 
 
-// MATCHING-AID: UpdateIdealFollower keeps idealline.h's IdealFollower as plain storage built and destroyed by linker name:
-// retail passes the constructor's RETURNED pointer to fn_80134E34, which a named IdealFollower local cannot give
-// (+1 instruction for every form tried, aids audit 2 2026-11-17); the other two users are real IdealFollower locals.
-struct IdealFollowerData {
-    u8 pad0[0x4];    // offset 0x0
-    IdealPoint* seg; // offset 0x4, current line segment
-    f32 t;           // offset 0x8, how far along it
-    u8 padC[0x4];    // offset 0xC
-    f32 dir[2];      // offset 0x10, heading (x, z)
-    u8 pad18[0x14];  // offset 0x18
-    CenterLine* line;  // offset 0x2C
-    u8 pad30[0x20];  // offset 0x30
-    u8* buf;         // offset 0x50
-    u8 pad54[0x14];  // offset 0x54
-};
 
 // A position on the ideal line: the segment and how far along it.
 #include "game/ilpos.h"
 
 extern "C" {
-f32 fn_80134E34(IdealFollowerData* f, f32 dist);  // aidriver: returns the follower's distance
-ILPos fn_80136468(IdealFollowerData* f, f32 m);  // idealline: returns the ILPos by value
+f32 fn_80134E34(f32 dist);  // aidriver: the ideal-line look-ahead distance (a negative dist takes the default)
+ILPos fn_80136468(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void BuildFixedCameraFrame(u8* rec, const IdealPoint* seg, f32 t, f32 k);
 }
 
 extern CamPose lbl_80499950;  // trackside camera frames
 extern CamPose lbl_80499920;
 
-extern "C" IdealFollowerData* __ct__13IdealFollowerFiP10CenterLine(IdealFollowerData* f, int mode, CenterLine* line);
-// The base LineFollower destructor (idealline.cpp) that IdealFollower's inlined destructor ends with, by its
-// mangled name like the constructor above (IdealFollowerData is a flat struct here).
-extern "C" void __dt__12LineFollowerFv(IdealFollowerData* f, int del);
 
 extern "C" {
 void EventUnInstallHandler(void* cb);
@@ -1363,18 +1344,13 @@ void fn_80268D94(void) {
 }
 
 void UpdateIdealFollower(void) {
-    IdealFollowerData f;
-    const ILPos& at = fn_80136468(&f, fn_80134E34(__ct__13IdealFollowerFiP10CenterLine(&f, 0, 0), lbl_80563C28.value));
+    IdealFollower f(0, 0);
+    const ILPos& at = fn_80136468(&f, fn_80134E34(lbl_80563C28.value));
     ILPos& pos = const_cast<ILPos&>(at);  // the returned temporary itself (not a const object)
     if (!pos.seg) {
         pos.seg = f.line->points;
     }
     BuildFixedCameraFrame((u8*)&lbl_80499950, pos.seg, pos.t, lbl_80563C9C);
-    if (f.buf) {
-        delete[] f.buf;
-    }
-    f.buf = 0;
-    __dt__12LineFollowerFv(&f, 0);
 }
 
 
