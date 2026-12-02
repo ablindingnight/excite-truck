@@ -1,3 +1,5 @@
+/* Cross-checked against tp/libs/dolphin/src/gx/GXTexture.c (reference only).
+ * Unreferenced SDK/MSL definitions are left for the linker to discard. */
 // Excite Truck (Sep 7 2006 GX): adapted from the TP decomp; SDK conditionals resolved for this
 // build and ET API differences applied (const object parameters, 24-bit image address field).
 #include <revolution/gx.h>
@@ -51,9 +53,7 @@ u8 GXTexImage2Ids[8] = { 0x90, 0x91, 0x92, 0x93, 0xB0, 0xB1, 0xB2, 0xB3 };
 u8 GXTexImage3Ids[8] = { 0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7 };
 u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9A, 0x9B, 0xB8, 0xB9, 0xBA, 0xBB };
 static u8 GX2HWFiltConv[6] = { 0x00, 0x04, 0x01, 0x05, 0x02, 0x06 };
-#if 0 /* MATCHING-AID: linker-dead-stripped data disabled in our object (only the stripped functions use it) */
 static u8 HW2GXFiltConv[8] = { 0x00, 0x02, 0x04, 0x00, 0x01, 0x03, 0x05, 0x00 };
-#endif
 
 static void __GXGetTexTileShift(GXTexFmt fmt, u32* rowTileS, u32* colTileS) {
     switch (fmt) {
@@ -327,8 +327,6 @@ void GXInitTexObjLOD(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_filt, 
     SET_REG_FIELD(819, t->mode1, 8, 8, lmax);
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInitTexObjData: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInitTexObjData(GXTexObj* obj, void* image_ptr) {
     u32 imageBase;
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
@@ -339,7 +337,6 @@ void GXInitTexObjData(GXTexObj* obj, void* image_ptr) {
     imageBase = ((u32)image_ptr >> 5) & 0x01FFFFFF;
     SET_REG_FIELD(843, t->image3, 21, 0, imageBase);
 }
-#endif
 
 void GXInitTexObjWrapMode(GXTexObj* obj, GXTexWrapMode sm, GXTexWrapMode tm) {
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
@@ -371,8 +368,6 @@ void GXInitTexObjFilter(GXTexObj* obj, GXTexFilter min_filt, GXTexFilter mag_fil
     SET_REG_FIELD(912, t->mode0, 3, 5, GX2HWFiltConv[min_filt]);
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInitTexObjMaxLOD: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInitTexObjMaxLOD(GXTexObj* obj, f32 max_lod) {
     u8 lmax;
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
@@ -388,10 +383,7 @@ void GXInitTexObjMaxLOD(GXTexObj* obj, f32 max_lod) {
     lmax = 16.0f * max_lod;
     SET_REG_FIELD(938, t->mode1, 8, 8, lmax);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInitTexObjMinLOD: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInitTexObjMinLOD(GXTexObj* obj, f32 min_lod) {
     u8 lmin;
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
@@ -407,10 +399,7 @@ void GXInitTexObjMinLOD(GXTexObj* obj, f32 min_lod) {
     lmin = 16.0f * min_lod;
     SET_REG_FIELD(964, t->mode1, 8, 0, lmin);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInitTexObjLODBias: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInitTexObjLODBias(GXTexObj* obj, f32 lod_bias) {
     u8 lbias;
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
@@ -426,10 +415,7 @@ void GXInitTexObjLODBias(GXTexObj* obj, f32 lod_bias) {
     lbias = 32.0f * lod_bias;
     SET_REG_FIELD(991, t->mode0, 8, 9, lbias);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInitTexObjBiasClamp: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInitTexObjBiasClamp(GXTexObj* obj, u8 bias_clamp) {
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
@@ -438,10 +424,7 @@ void GXInitTexObjBiasClamp(GXTexObj* obj, u8 bias_clamp) {
 
     SET_REG_FIELD(1011, t->mode0, 1, 21, bias_clamp);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInitTexObjEdgeLOD: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInitTexObjEdgeLOD(GXTexObj* obj, u8 do_edge_lod) {
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
@@ -450,10 +433,7 @@ void GXInitTexObjEdgeLOD(GXTexObj* obj, u8 do_edge_lod) {
 
     SET_REG_FIELD(1031, t->mode0, 1, 8, do_edge_lod ? 0 : 1);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInitTexObjMaxAniso: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInitTexObjMaxAniso(GXTexObj* obj, GXAnisotropy max_aniso) {
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
 
@@ -462,7 +442,6 @@ void GXInitTexObjMaxAniso(GXTexObj* obj, GXAnisotropy max_aniso) {
 
     SET_REG_FIELD(1051, t->mode0, 2, 19, max_aniso);
 }
-#endif
 
 void GXInitTexObjUserData(GXTexObj* obj, void* user_data) {
     __GXTexObjInt* t = (__GXTexObjInt*)obj;
@@ -479,8 +458,6 @@ void* GXGetTexObjUserData(const GXTexObj* obj) {
     return t->userData;
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjAll: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXGetTexObjAll(const GXTexObj* obj, void** image_ptr, u16* width, u16* height, GXTexFmt* format, GXTexWrapMode* wrap_s, GXTexWrapMode* wrap_t, u8* mipmap) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)obj;
 
@@ -493,7 +470,6 @@ void GXGetTexObjAll(const GXTexObj* obj, void** image_ptr, u16* width, u16* heig
     *wrap_t = GET_REG_FIELD(t->mode0, 2, 2);
     *mipmap = (t->flags & 1) == 1;
 }
-#endif
 
 void* GXGetTexObjData(const GXTexObj* to) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)to;
@@ -544,8 +520,6 @@ GXBool GXGetTexObjMipMap(const GXTexObj* to) {
     return (t->flags & 1) == 1;
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjLODAll: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXGetTexObjLODAll(const GXTexObj* tex_obj, GXTexFilter* min_filt, GXTexFilter* mag_filt, f32* min_lod, f32* max_lod, f32* lod_bias, u8* bias_clamp, u8* do_edge_lod, GXAnisotropy* max_aniso) {
     s16 tmp;
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
@@ -561,50 +535,35 @@ void GXGetTexObjLODAll(const GXTexObj* tex_obj, GXTexFilter* min_filt, GXTexFilt
     *do_edge_lod = !GET_REG_FIELD(t->mode0, 1, 8);
     *max_aniso = GET_REG_FIELD(t->mode0, 2, 19);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjMinFilt: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 GXTexFilter GXGetTexObjMinFilt(const GXTexObj* tex_obj) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
 
     ASSERTMSGLINE(1182, tex_obj, "Texture Object Pointer is null");
     return HW2GXFiltConv[GET_REG_FIELD(t->mode0, 3, 5)];
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjMagFilt: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 GXTexFilter GXGetTexObjMagFilt(const GXTexObj* tex_obj) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
 
     ASSERTMSGLINE(1189, tex_obj, "Texture Object Pointer is null");
     return GET_REG_FIELD(t->mode0, 1, 4);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjMinLOD: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 f32 GXGetTexObjMinLOD(const GXTexObj* tex_obj) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
 
     ASSERTMSGLINE(1195, tex_obj, "Texture Object Pointer is null");
     return (u32)GET_REG_FIELD(t->mode1, 8, 0) / 16.0f;
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjMaxLOD: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 f32 GXGetTexObjMaxLOD(const GXTexObj* tex_obj) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
 
     ASSERTMSGLINE(1201, tex_obj, "Texture Object Pointer is null");
     return (u32)GET_REG_FIELD(t->mode1, 8, 8) / 16.0f;
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjLODBias: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 f32 GXGetTexObjLODBias(const GXTexObj* tex_obj) {
     s16 tmp;
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
@@ -613,47 +572,34 @@ f32 GXGetTexObjLODBias(const GXTexObj* tex_obj) {
     tmp = (s32)GET_REG_FIELD(t->mode0, 8, 9);
     return (s8)tmp / 32.0f;
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjBiasClamp: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 GXBool GXGetTexObjBiasClamp(const GXTexObj* tex_obj) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
 
     ASSERTMSGLINE(1215, tex_obj, "Texture Object Pointer is null");
     return (u32)GET_REG_FIELD(t->mode0, 1, 21);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjEdgeLOD: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 GXBool GXGetTexObjEdgeLOD(const GXTexObj* tex_obj) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
 
     ASSERTMSGLINE(1221, tex_obj, "Texture Object Pointer is null");
     return !GET_REG_FIELD(t->mode0, 1, 8);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjMaxAniso: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 GXAnisotropy GXGetTexObjMaxAniso(const GXTexObj* tex_obj) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
 
     ASSERTMSGLINE(1227, tex_obj, "Texture Object Pointer is null");
     return GET_REG_FIELD(t->mode0, 2, 19);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexObjTlut: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 u32 GXGetTexObjTlut(const GXTexObj* tex_obj) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)tex_obj;
 
     ASSERTMSGLINE(1235, tex_obj, "Texture Object Pointer is null");
     return t->tlutName;
 }
-#endif
 
 void GXLoadTexObjPreLoaded(const GXTexObj* obj, const GXTexRegion* region, GXTexMapID id) {
     __GXTlutRegionInt* tlr;
@@ -732,8 +678,6 @@ void GXInitTlutObj(GXTlutObj* tlut_obj, void* lut, GXTlutFmt fmt, u16 n_entries)
     t->numEntries = n_entries;
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTlutObjAll: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXGetTlutObjAll(const GXTlutObj* tlut_obj, void **data, GXTlutFmt* format, u16* numEntries) {
     const __GXTlutObjInt* t = (const __GXTlutObjInt *)tlut_obj;
 
@@ -742,27 +686,20 @@ void GXGetTlutObjAll(const GXTlutObj* tlut_obj, void **data, GXTlutFmt* format, 
     *format = GET_REG_FIELD(t->tlut, 2, 10);
     *numEntries = t->numEntries;
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTlutObjData: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void* GXGetTlutObjData(const GXTlutObj* tlut_obj) {
     const __GXTlutObjInt* t = (const __GXTlutObjInt *)tlut_obj;
 
     ASSERTMSGLINE(1391, tlut_obj, "TLut Object Pointer is null");
     return (void *)(GET_REG_FIELD(t->loadTlut0, 21, 0) << 5);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTlutObjFmt: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 GXTlutFmt GXGetTlutObjFmt(const GXTlutObj* tlut_obj) {
     const __GXTlutObjInt* t = (const __GXTlutObjInt *)tlut_obj;
 
     ASSERTMSGLINE(1398, tlut_obj, "TLut Object Pointer is null");
     return GET_REG_FIELD(t->tlut, 2, 10);
 }
-#endif
 
 u16 GXGetTlutObjNumEntries(const GXTlutObj* tlut_obj) {
     const __GXTlutObjInt* t = (const __GXTlutObjInt *)tlut_obj;
@@ -848,8 +785,6 @@ void GXInitTexCacheRegion(GXTexRegion* region, u8 is_32b_mipmap, u32 tmem_even, 
     t->isCached = 1;
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInitTexPreLoadRegion: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInitTexPreLoadRegion(GXTexRegion* region, u32 tmem_even, u32 size_even, u32 tmem_odd, u32 size_odd) {
     __GXTexRegionInt* t = (__GXTexRegionInt *)region;
 
@@ -875,10 +810,7 @@ void GXInitTexPreLoadRegion(GXTexRegion* region, u32 tmem_even, u32 size_even, u
     t->sizeEven = (u16)(size_even >> 5);
     t->sizeOdd = (u16)(size_odd >> 5);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTexRegionAll: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXGetTexRegionAll(const GXTexRegion* region, u8* is_cached, u8* is_32b_mipmap, u32* tmem_even, u32* size_even, u32* tmem_odd, u32* size_odd) {
     const __GXTexRegionInt* t = (const __GXTexRegionInt *)region;
 
@@ -923,7 +855,6 @@ void GXGetTexRegionAll(const GXTexRegion* region, u8* is_cached, u8* is_32b_mipm
     *is_32b_mipmap = t->is32bMipmap;
     *is_cached = t->isCached;
 }
-#endif
 
 void GXInitTlutRegion(GXTlutRegion* region, u32 tmem_addr, GXTlutSize tlut_size) {
     __GXTlutRegionInt* t = (__GXTlutRegionInt *)region;
@@ -939,8 +870,6 @@ void GXInitTlutRegion(GXTlutRegion* region, u32 tmem_addr, GXTlutSize tlut_size)
     SET_REG_FIELD(1664, t->loadTlut1, 8, 24, 0x65);
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXGetTlutRegionAll: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXGetTlutRegionAll(const GXTlutRegion* region, u32* tmem_addr, GXTlutSize* tlut_size) {
     const __GXTlutRegionInt* t = (const __GXTlutRegionInt *)region;
 
@@ -948,10 +877,7 @@ void GXGetTlutRegionAll(const GXTlutRegion* region, u32* tmem_addr, GXTlutSize* 
     *tmem_addr = (GET_REG_FIELD(t->loadTlut1, 10, 0) << 9) + 0x80000;
     *tlut_size = GET_REG_FIELD(t->loadTlut1, 11, 10);
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXInvalidateTexRegion: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXInvalidateTexRegion(GXTexRegion* region) {
     s32 wle;
     s32 hle;
@@ -1011,7 +937,6 @@ void GXInvalidateTexRegion(GXTexRegion* region) {
 
     reg0; reg1; r;  // needed to match
 }
-#endif
 
 void GXInvalidateTexAll(void) {
     u32 reg0;
@@ -1040,8 +965,6 @@ GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback f) {
     return oldcb;
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXPreLoadEntireTexture: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXPreLoadEntireTexture(GXTexObj* tex_obj, GXTexRegion* region) {
     GXBool isMipMap;
     GXBool is32bit; 
@@ -1196,10 +1119,7 @@ void GXPreLoadEntireTexture(GXTexObj* tex_obj, GXTexRegion* region) {
     // needed to match debug
     maxLevelIndex; maxLevelIndex; base; base; base; tmem1; tmem1; tmem2; tmem2;
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXSetTexCoordScaleManually: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXSetTexCoordScaleManually(GXTexCoordID coord, GXBool enable, u16 ss, u16 ts) {
     CHECK_GXBEGIN(1991, "GXSetTexCoordScaleManually");
     ASSERTMSGLINEV(1993, coord < GX_MAX_TEXCOORD, "%s: bad texcoord specified", "GXSetTexCoordScaleManually");
@@ -1213,10 +1133,7 @@ void GXSetTexCoordScaleManually(GXTexCoordID coord, GXBool enable, u16 ss, u16 t
         __GXData->bpSentNot = 0;
     }
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXSetTexCoordCylWrap: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXSetTexCoordCylWrap(GXTexCoordID coord, u8 s_enable, u8 t_enable) {
     CHECK_GXBEGIN(2023, "GXSetTexCoordCylWrap");
     ASSERTMSGLINEV(2025, coord < GX_MAX_TEXCOORD, "%s: bad texcoord specified", "GXSetTexCoordCylWrap");
@@ -1229,10 +1146,7 @@ void GXSetTexCoordCylWrap(GXTexCoordID coord, u8 s_enable, u8 t_enable) {
         __GXData->bpSentNot = 0;
     }
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (GXSetTexCoordBias: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void GXSetTexCoordBias(GXTexCoordID coord, u8 s_enable, u8 t_enable) {
     CHECK_GXBEGIN(2054, "GXSetTexCoordBias");
     ASSERTMSGLINEV(2056, coord < GX_MAX_TEXCOORD, "%s: bad texcoord specified", "GXSetTexCoordBias");
@@ -1245,7 +1159,6 @@ void GXSetTexCoordBias(GXTexCoordID coord, u8 s_enable, u8 t_enable) {
         __GXData->bpSentNot = 0;
     }
 }
-#endif
 
 static void __SetSURegs(u32 tmap, u32 tcoord) {
     u32 w;
@@ -1318,13 +1231,10 @@ void __GXSetSUTexRegs(void) {
     }
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (__GXGetSUTexSize: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void __GXGetSUTexSize(GXTexCoordID coord, u16* width, u16* height) {
     *width = (u16)__GXData->suTs0[coord] + 1;
     *height = (u16)__GXData->suTs1[coord] + 1;
 }
-#endif
 
 void __GXSetTmemConfig(u32 config) {
     switch (config) {
