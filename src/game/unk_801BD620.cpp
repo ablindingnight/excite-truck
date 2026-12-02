@@ -71,6 +71,7 @@ static inline void SubMulTo(f32& o, f32 t, f32 a, f32 b) { o = t - a * b; }  // 
 static inline void Mul2To(f32& o, f32 a, f32 b) { o = a * b; }  // same family (by-value formals, result through a reference); name unproven
 static inline void Add2To(f32& o, f32 a, f32 b) { o = a + b; }
 static inline void Sub2To(f32& o, f32 a, f32 b) { o = a - b; }
+static inline f32 AddLV(f32 a, f32 b) { f32 r = a + b; return r; }  // by-value leaf with a named result; name unproven
 static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
 static inline f32 SqV(f32 a) { return a * a; }  // by-value square (Sq takes a reference), name unproven
 // Setup shape (2026-11-30, measured against the target's block cuts and stack slots; handoff/TC_G10d_HANDOFF_fn_801BA088):
@@ -462,7 +463,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         tmp.y = V18A0.z - (V18A0.z * V18B0.x);
         tmp.x = SubMul(V18A0.z, oneP, V18B0.y);
         Vec4f V1880;
-        V1880.z = Add2(V1900.x * V1900.y, V1900.z * V1900.w);
+        V1880.z = AddLV(V1900.x * V1900.y, V1900.z * V1900.w);
         V1890.y = Sub2(V1900.z * V1900.x, V1900.y * V1900.w);
         tmp.z = oneP - (oneP * V18B0.x);
         V1B90.x = tmp.x - (oneP * V18B0.z);
