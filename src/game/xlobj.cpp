@@ -37,9 +37,6 @@ void RecordStatValue(const char* name, s32* value);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 FanCell* fn_802BE844(s16 x, s16 y, int size);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
-// Vec2's empty constructor, which retail calls out of line here, by its mangled name: declaring it out of line in
-// the class would add calls at every other default-constructed Vec2.
-void __ct__4Vec2Fv(class Vec2* v);
 void ScaleVector2f(struct V2* r, const struct V2* a, f32 s);
 void NormalizeVector(struct V2* v);
 void fn_80144D64(Vec3* d, const Vec3* s);
@@ -86,7 +83,7 @@ void operator delete[](void* p);
 
 class Vec2 : public V2 {
 public:
-    Vec2(void) {}
+    Vec2(void);  // out of line (empty, defined in another unit): retail calls it at each default construction
     Vec2(const V2& v) { *this = (const Vec2&)v; }
     Vec2& operator=(const Vec2& v);
     void SetXZ(const Vec3& v);
@@ -352,11 +349,8 @@ void RotateVector2D(V2* v, f32 a);
 f32 ConvertDegreesToRadians(f32 deg);
 inline void FillA(Shadow* s, ValueNode* node, const ValMatrix* m) {
     Vec2 org;
-    __ct__4Vec2Fv(&org);
     Vec2 along;
-    __ct__4Vec2Fv(&along);
     Vec2 side;
-    __ct__4Vec2Fv(&side);
     along.SetXZ(*(const Vec3*)&m->basis[2]);
     NormalizeVector(&along);
     side.SetXZ(*(const Vec3*)&m->basis[0]);
@@ -377,18 +371,13 @@ inline void FillA(Shadow* s, ValueNode* node, const ValMatrix* m) {
 
 inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
     Vec2 org;
-    __ct__4Vec2Fv(&org);
     Vec2 along;
-    __ct__4Vec2Fv(&along);
     Vec2 side;
-    __ct__4Vec2Fv(&side);
     Vec2 size;
-    __ct__4Vec2Fv(&size);
     ScaleVector2f(&size, &PtV2(node->GetPoint("size")), scale);
     Vec3 sun;
     fn_80144D64(&sun, fn_802C9A40());
     Vec2 dir;
-    __ct__4Vec2Fv(&dir);
     dir.SetXZ(sun);
     NormalizeVector(&dir);
     ScaleVector2f(&along, &dir, size.y);
@@ -396,13 +385,11 @@ inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
     fn_802BAA50(&side);
     AddScaled(&org, pos, -0.5f, &side);
     Vec2 at;
-    __ct__4Vec2Fv(&at);
     AddScaled(&at, pos, 0.5f, &along);
     Vec3 nrm;
     DefaultConstructVec3(&nrm);
     if (fn_801DCF48(&nrm, at.x, at.y)) {
         Vec2 n2;
-        __ct__4Vec2Fv(&n2);
         n2.SetXZ(nrm);
         f32 k = Remap(-0.6f, -0.1f, 0.4f, 1.0f, Dot(&n2, &dir));
         ScaleVector2f(&along, &along, k);
@@ -561,8 +548,6 @@ static inline void BinShadows(Grid& g, TexEntry* te, const f32& s) {
     f32 step = 2.0f * h;
     for (Item* it = te->head; it; it = it->next) {
         Vec2 lo, hi;
-        __ct__4Vec2Fv(&lo);
-        __ct__4Vec2Fv(&hi);
         it->AsShadow()->GetBounds(&lo, &hi);
         int x0 = (h + step * Floor(lo.x / step)) / s;
         int y0 = (h + step * Floor(lo.y / step)) / s;
