@@ -1171,7 +1171,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E30.x = V0E40.x;
         V0E30.z = V0E40.z;
         V0E20.x = V0E90.x + V0E30.x;
-        Sub2To(V0E10.y, V0E90.y, V0E30.x);
+        V0E10.y = V0E90.y - V0E30.x;
         V0E30.w = V0E40.w;
         V1000.x = V0E20.x;
         var_r17 = a2 + 13;
