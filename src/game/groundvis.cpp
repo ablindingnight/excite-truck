@@ -93,9 +93,9 @@ void fn_8029790C(int a);
 void fn_802B0914(void);
 void fn_802B0954(void);
 #ifdef __MWERKS__
-u32 fn_802B127C(u32 t, const Vec* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
+u32 fn_802B127C(u32 t, const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-u16 fn_802B127C(u32 t, const Vec* p);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+u16 fn_802B127C(u32 t, const ValVec3* p);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void fn_802B14B4(u32 t);
 int fn_802B1C50(u32 t, u32 a, u32 b);
@@ -234,9 +234,9 @@ void fn_802AFF6C(GroundBuf* b);
 void fn_802AFF80(GroundBuf* b, u16 v);
 u16 fn_802AFFA8(s16 x, s16 y);
 void fn_802B0024(GroundBuf* b, u16 v);
-u16 fn_802B0070(const Vec* p);
-void fn_802B009C(Vec* out, int a, s16 x, s16 y);
-void fn_802B0114(Vec* v);
+u16 fn_802B0070(const ValVec3* p);
+void fn_802B009C(ValVec3* out, int a, s16 x, s16 y);
+void fn_802B0114(ValVec3* v);
 u32 fn_802B0118(const FanCell* c);
 u32 fn_802B0124(const FanCell* c);
 s16 fn_802B0130(const GroundNode* n);
@@ -254,14 +254,14 @@ void fn_802B11BC(u32 t);
 void fn_802B2D24(u32 o);
 int fn_802B12E0(u32 t, GroundBuf* out, FanCell* cell, s16 half);
 void fn_802B13F8(u32 t, FanCell* cell, GroundBuf* b, s16 half, f32 alpha);
-void fn_802B1BF0(u32 t, Vec* out, int i);
+void fn_802B1BF0(u32 t, ValVec3* out, int i);
 void fn_802BDFBC(FanCell* cell, s16 lod, f32 blend);
 GroundList* fn_802B4F10(s32* used, s16 x, s16 y, s16 size, int lod);
-void fn_80144DAC(Vec* dst, const Vec* src);
-void fn_8025AD3C(Vec* out, const Vec* a, const Vec* b, f32 t);
-void fn_801C0E60(Vec* out, const Vec* a, const Vec* b);
-void fn_801C2B9C(Vec* out, const Vec* a, const Vec* b, f32 t);
-void fn_802B3E00(void* list, const Vec* pos, u16 kind, f32 scale);
+void fn_80144DAC(ValVec3* dst, const ValVec3* src);
+void fn_8025AD3C(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
+void fn_801C0E60(ValVec3* out, const ValVec3* a, const ValVec3* b);
+void fn_801C2B9C(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
+void fn_802B3E00(void* list, const ValVec3* pos, u16 kind, f32 scale);
 }
 
 f32 Remap(f32 lo, f32 hi, f32 outLo, f32 outHi, f32 v);
@@ -333,16 +333,15 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 bag = fn_802B4F10(&used, bx, by, step * 2, fn_802B0118(cell));
     }
     f32 alpha = Remap(0.0f, 0.6f, 0.0f, 1.0f, n->scale);
-    Vec corner[5];
+    ValVec3 corner[5];
     fn_802B0114(&corner[0]);
     fn_802B0114(&corner[1]);
     fn_802B0114(&corner[2]);
     fn_802B0114(&corner[3]);
     fn_802B0114(&corner[4]);
-    Vec* centerp = bag ? &corner[4] : 0;
+    ValVec3* centerp = bag ? &corner[4] : 0;
 
-    Vec here;
-    __ct__11Vec3StorageFv(&here);
+    Vec3Storage here;
     fn_802B009C(&here, 0, n->x, n->y);
     if (centerp) {
         fn_80144DAC(centerp, &here);
@@ -350,8 +349,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     u16 id;
     u16* e;
     if (1.0f != alpha) {
-        Vec from;
-        __ct__11Vec3StorageFv(&from);
+        Vec3Storage from;
         e = n->edge[n->unk6];
         u16 at = n->unk6 < 2 ? 0 : n->size;
         if (e[at] > 0xFFFD) {
@@ -363,7 +361,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
         } else {
             fn_802B1BF0(lbl_8055F974, &from, e[at]);
         }
-        Vec mixed;
+        ValVec3 mixed;
         fn_8025AD3C(&mixed, &from, &here, alpha);
         id = fn_802B0070(&mixed);
     } else {
@@ -400,17 +398,15 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
             if (1.0f == alpha) {
                 *em = fn_802AFFA8(mx, my);
             } else {
-                Vec a;
-                __ct__11Vec3StorageFv(&a);
+                Vec3Storage a;
                 if (*first > 0xFFFD) {
                     fn_802B1BF0(lbl_8055F974, &a, *first);
                 } else {
                     fn_802B009C(&a, 0, n->x + step * startX[i], n->y + step * startY[i]);
                 }
-                Vec b;
-                __ct__11Vec3StorageFv(&b);
+                Vec3Storage b;
                 fn_802B009C(&b, 0, mx, my);
-                Vec m;
+                ValVec3 m;
                 fn_8025AD3C(&m, &a, &b, alpha);
                 *em = fn_802B0070(&m);
             }
@@ -468,8 +464,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
         for (int j = 0; j < fn_802AFF54(bag); j++) {
             GroundItem* it = (GroundItem*)fn_802AFF5C(bag, j);
             if (it->lists[lod]) {
-                Vec pos;
-                __ct__11Vec3StorageFv(&pos);
+                Vec3Storage pos;
                 fn_801C2B9C(&pos, &corner[4], &corner[it->corner], it->t0);
                 fn_801C2B9C(&pos, &pos, &corner[(it->corner + 1) & 3], it->t1);
                 if (j < used) {
@@ -838,7 +833,7 @@ void fn_802AFF6C(GroundBuf* b) { b->data[0] = b->count - 1; }
 void fn_802AFF80(GroundBuf* b, u16 v) { b->Add(v); }
 
 u16 fn_802AFFA8(s16 x, s16 y) {
-    Vec p;
+    ValVec3 p;
     p.x = x * lbl_80564AF0.cell;
     p.z = y * lbl_80564AF0.cell;
     p.y = fn_801DCF48(0, p.x, p.z);
@@ -851,15 +846,15 @@ void fn_802B0024(GroundBuf* b, u16 v) {
     b->Add(v);
 }
 
-u16 fn_802B0070(const Vec* p) { return fn_802B127C(lbl_8055F974, p); }
+u16 fn_802B0070(const ValVec3* p) { return fn_802B127C(lbl_8055F974, p); }
 
-void fn_802B009C(Vec* out, int a, s16 x, s16 y) {
+void fn_802B009C(ValVec3* out, int a, s16 x, s16 y) {
     out->x = x * lbl_80564AF0.cell;
     out->z = y * lbl_80564AF0.cell;
     out->y = fn_801DCF48(a, out->x, out->z);
 }
 
-void fn_802B0114(Vec* v) {}
+void fn_802B0114(ValVec3* v) {}
 
 u32 fn_802B0118(const FanCell* c) { return (c->bits >> 6) & 7; }
 
@@ -919,7 +914,7 @@ void fn_802B0288(GroundSet* g) {
     lbl_8055F970 = g;
 }
 
-static inline int InWorld(const Vec* p) {
+static inline int InWorld(const ValVec3* p) {
     f32 half = 1024.0f * lbl_80564AF0.cell / 2.0f;
     int in = 0;
     if (p->x > -half && p->x < half && p->z > -half && p->z < half) {
@@ -930,13 +925,13 @@ static inline int InWorld(const Vec* p) {
 
 // World position to grid cell; the name is ours.
 static inline int Grid(f32 v) { return v / lbl_80564AF0.cell; }
-static inline FanCell* CellAt(const Vec* p) {
+static inline FanCell* CellAt(const ValVec3* p) {
     int x = Grid(p->x);
     int z = Grid(p->z);
     return fn_802BE844((s16)(x & ~7) + 4, (s16)(z & ~7) + 4, 4);
 }
 
-int fn_802B02C8(const Vec* p) {
+int fn_802B02C8(const ValVec3* p) {
     if (fn_802AE7AC()) {
         if (InWorld(p)) {
             return !(CellAt(p)->bits & 0x1000000);
@@ -946,7 +941,7 @@ int fn_802B02C8(const Vec* p) {
     return 0;
 }
 
-int fn_802B03C0(const Vec* p) {
+int fn_802B03C0(const ValVec3* p) {
     int r = 0;
     if (fn_802AE7AC() && lbl_8055F970) {
         if (InWorld(p)) {
@@ -957,7 +952,7 @@ int fn_802B03C0(const Vec* p) {
     return r;
 }
 
-int fn_802B04D4(const Vec* p) {
+int fn_802B04D4(const ValVec3* p) {
     if (crystalMode) {
         return fn_801EA0E8(p->x, p->z) < -0.95f;
     }

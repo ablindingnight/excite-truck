@@ -266,8 +266,7 @@ s32 UpdateBoneTransforms(const BoneSet* set, const BFrame* world, int n, BFrame*
             fn_801C7254(&l);
             BFrame* s = &skin[d];
             Mat3Mul((Mat3*)s, (const Mat3*)&w, (const Mat3*)&l);
-            BVec tmp;
-            DefaultConstructVec3(&tmp);
+            Vec3Storage tmp;
             fn_801E67B4(&tmp, &b->rest.t, s);
             BVec* t = &s->t;
             fn_801C0E60(t, &b->rest.t, &tmp);
