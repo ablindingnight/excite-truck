@@ -938,6 +938,13 @@ public:
     virtual void v30(void);
 };
 
+// The sound set at 0x2584 (unk_8020DE74.cpp), declared as far as its deletion needs: its destructor is inline, so the
+// virtual delete in ~CarBody emits the weak copy right after it, as in retail.
+class CarSoundBase {
+public:
+    virtual ~CarSoundBase() {}
+};
+
 extern "C" void fn_801D1100(u8* p);
 extern "C" void DecrementLayoutReference(u8* p);
 extern "C" void fn_8018A6F4(u8* p);
@@ -950,22 +957,11 @@ CarBody::~CarBody(void) {
     if ((CbPart*)this->f2580) {
         delete (CbPart*)this->f2580;
     }
-    delete (CbPart*)this->f2584;
+    delete (CarSoundBase*)this->f2584;
     fn_8018A6F4((u8*)this);
     DecrementLayoutReference(((u8*&)this->layout));
     lbl_8055E4D0--;
 }
-
-extern "C" {
-
-u8* __dt__12CarSoundBaseFv(u8* p, int del) {  // ~CarSoundBase (unk_8020DE74), weak copy
-    if (p && del > 0) {
-        operator delete(p);
-    }
-    return p;
-}
-
-}  // extern "C"
 
 void CarBody::Reset(void) {
     u8* p = (u8*)this;
