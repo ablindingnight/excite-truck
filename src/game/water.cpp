@@ -14,6 +14,7 @@ const f32 lbl_80564D78[1] = {2.0f};
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/camframe34.h"
 
 
 void* operator new(size_t size, const char* tag);
@@ -92,7 +93,6 @@ void fn_802C8638(const PlainValMatrix* cam);
 void fn_802C88BC(int mode);
 void fn_802C10C8(void);
 void RenderFarTreeBatch(f32 dist);
-void __ct__10CamFrame34Fv(PlainValMatrix* f);
 void fn_80144DAC(PVec* out, const PVec* in);
 void fn_802C8B98(s32 tex, const PlainValMatrix* m);
 void fn_802C8DB8(const WVert* v, int nv, const u16* idx, int ni);
@@ -586,11 +586,10 @@ inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
     fn_802C00A0(&hf);
     Perspective ps(0.1f, 2.0f, hf);
     for (i = 0; i < 6; i++) {
-        PlainValMatrix f;
-        __ct__10CamFrame34Fv(&f);
+        CamFrame34 f;
         fn_802C0054((Mat3*)&f, (const Mat3*)&k->frames[i]);
-        fn_80144DAC(&f.origin, &m.origin);
-        fn_802C8B98(k->faces[i], &f);
+        fn_80144DAC((PVec*)&f.pos, &m.origin);
+        fn_802C8B98(k->faces[i], (const PlainValMatrix*)&f);
         fn_802C8DB8(k->quad, 4, k->idx, 6);
         fn_802C8D74();
     }

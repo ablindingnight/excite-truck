@@ -15,6 +15,7 @@
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
+#include "game/camframe34.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -373,7 +374,6 @@ void CopyMatrix34(TMtx* m, TCam* c);
 f32* __ct__4VPosFfff(PVec* v, f32 x, f32 y, f32 z);
 u32 fn_80144C68(int r, int g, int b, int a);
 void fn_80144DAC(f32* dst, const f32* src);
-void __ct__10CamFrame34Fv(Mat3* m);
 void fn_801BFD34(void* vtx, const f32* p, TMtx* m);
 void fn_802C8BD0(void* tex);
 void fn_802C8DB8(void* vtx, int n, u16* idx, int ni);
@@ -866,13 +866,12 @@ inline void RotatorTMH::Swap(TObj* o) {
 
 inline void RotatorTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
-        TMtx m;
         f32 a = list->d30 * fn_801E7E18();
-        __ct__10CamFrame34Fv(&m.r);
-        Mat3RotY(&m.r, a);
-        Mat3Mul(&m.r, &m.r, &list->rot);
-        fn_80144DAC(m.t, list->pos);
-        fn_802C744C(list->model, &m);
+        CamFrame34 m;
+        Mat3RotY((Mat3*)&m.rot, a);
+        Mat3Mul((Mat3*)&m.rot, (Mat3*)&m.rot, &list->rot);
+        fn_80144DAC(&m.pos.x, list->pos);
+        fn_802C744C(list->model, (TMtx*)&m);
     }
 }
 

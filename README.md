@@ -62,7 +62,7 @@ labels only: code and the built game are byte-identical. The old-to-new map is k
   "tricks" (no register pinning, no `volatile` or fake temporaries added only to steer the compiler). `volatile`
   is used only where the data really is shared with callbacks or interrupts. Compiler `#pragma`s such as
   `dont_inline` or `opt_loop_invariants` are ordinary source controls and are not counted as tricks.
-- That goal is not reached yet. The tricks still in the code (85 game sites on 2026-12-01, recounted from source: 77 kept tricks with a
+- That goal is not reached yet. The tricks still in the code (83 game sites on 2026-12-01, recounted from source: 75 kept tricks with a
   recorded reason and 8 forms not proven yet; plus 50 linker-strip stand-ins in the SDK/MSL libraries) are listed in [docs/matching_aids.md](docs/matching_aids.md) (most carry a `// MATCHING-AID:` tag), and are
   being replaced by natural code over time. 8 further sites that the verdicts rate as ordinary source carry a
   `// NOTE (form unproven, verdict: legitimate source)` comment instead (2026-12-01).
