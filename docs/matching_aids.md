@@ -15,16 +15,15 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
 Reconciled against the source on 2026-12-01: every counted site below is live in `src/game` / `include/game` (a `MATCHING-AID` tag, a call or definition under a mangled name, `NoCaption`, `BuildMode() == kBuildRetail`, `ClampedMax`, or an open unproven-form tag); duplicate, stale and already-resolved verdict rows are marked so in handoff/AIDS_VERDICTS_2026-11-16.tsv. The old 66 under-counted (untagged by-name calls, one row standing for many NoCaption/BuildMode sites) and over-counted (duplicate and stale rows).
 
-**50 game sites** (recount.py, 2026-12-01 late): 42 kept tricks and 8 open unproven forms (the 13 pool-string reconstructions were reclassified as legitimate source, see below). The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
+**49 game sites** (recount.py, 2026-12-01 late): 41 kept tricks and 8 open unproven forms (the 13 pool-string reconstructions were reclassified as legitimate source, see below). The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
 
-### Kept tricks (42)
+### Kept tricks (41)
 
 | Kind | Count | Sites | Why it is still there |
 |---|---|---|---|
 | Walker / loop register order | 6 | artanim.cpp:784, fire.cpp:1021, treehit.cpp:162, precip.cpp:397, boostman.cpp:170, objplace.cpp:77 | named byte-offset walkers or a self-pointer copy that set retail's loop registers; no natural exact form yet (ATTEMPTS has the mechanisms) |
 | One-field struct / cast numbering | 4 | betarace.cpp:3639, unk_80116BD4.c:435, unk_80116BD4.c:1121, cardmg.cpp:600 | a field or cast write that only changes numbering or read order |
 | Helper shapes | 1 | carbody.cpp:2339 | invented compare helpers that materialise values (mfcr) |
-| Dtor keeps its vtable store | 1 | trackobj.cpp:1791 | an empty inline teardown call; an empty body drops the store (3 rows). trackmod.cpp resolved 2026-12-01 with tp's JSUInputStream form (inline accessor test before a compiled-out report) |
 | Linker name / by-name ctor, dtor or table | 7 | collshape.h:23, collshape.h:32, betarace.cpp:30, sphcoll.cpp:8, uiapi.cpp:602 (gText only), collisionsound.cpp:103, collisionsound.cpp:236, panelvol.cpp (RagdollShape), water.cpp RenderBody (Viewport) | constructors, destructors or tables reached by mangled name; transitional until the shared vector/shape/widget types exist (port task) |
 | Novtable / linker-strip stand-ins | 2 | sdmp3.cpp:171, chalpath.cpp:156 (ball, bonemgr, filecd and techdemo x2 removed 2026-12-01 with the user's approval: natural form, main.dol byte-identical, only their .data objdiff score drops; the trackmod.h / trackinst.h novtable defaults removed 2026-12-01 late: every includer already declared both classes without it) | decide which units keep dead weak tables (retail has none there) |
 | NoCaption union stand-in | 12 | captionctx.h, menu.h, achview.cpp, carpick.cpp, frname.cpp, garage.cpp fn_8024DAE0, garage.cpp DisplayCarUnlockScreen, mroll.cpp fn_8023FF1C, mroll.cpp AddFocus, multievt.cpp SelectLocationMenu, multievt.cpp DisplayCourseSelectionMenu, recscreen.cpp | no shared natural caption form yet |

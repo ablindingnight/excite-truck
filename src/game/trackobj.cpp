@@ -327,6 +327,7 @@ public:
     AnimDesc(ValueNode* vn);
     virtual ~AnimDesc(void);
     virtual void Create(const PlacedObj* o);
+    bool HasModel(void) const { return animModel != 0; }
     OFrame place;            // offset 0x10C
     const char* animModel;   // offset 0x13C
     const char* streams[8];  // offset 0x140
@@ -1788,11 +1789,14 @@ inline CollShape* CreateWallCollisionShape(const ObstacleDesc* d) {
 }
 }
 
-// MATCHING-AID: the target keeps this dtor's own vtable store, which MWCC only does when the body
-// had a call; a stripped (empty inline) debug call stands in for it (cf. smoke SmokeNop, panelvol DbgLine).
-static inline void AnimDescTeardown(const char* model) {}
-
-inline AnimDesc::~AnimDesc(void) { AnimDescTeardown(animModel); }
+// The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream
+// (`if (!isGood()) OS_REPORT(...)`, tp): the inline test that is left is what keeps the destructor's own vtable store.
+// Accessor name and the reported condition are unproven.
+inline AnimDesc::~AnimDesc(void) {
+    if (!HasModel()) {
+        // OS_REPORT(...): compiled out in the release build
+    }
+}
 
 
 
