@@ -69,11 +69,12 @@ struct BarArt {
 static const BarArt sBarBot = {{"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"}};
 static const BarArt sBarTop = {{"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"}};
 extern const MenuDesc lbl_802FA6C0 = {"challengemode.lyt", 0, 0, 0, 0};
-extern const MenuDesc lbl_802FA6D4 = {"newmode1.lyt", 0, 0, 0, 0};
+extern "C" int ResetPathFlags(int*);  // newmode1.lyt's poll callback (retail lbl_802FA6D4+8)
+extern const MenuDesc lbl_802FA6D4 = {"newmode1.lyt", 0, ResetPathFlags, 0, 0};
 
 extern "C" {
 
-int ResetPathFlags(void) {
+int ResetPathFlags(int*) {
     if (lbl_8055F3E9 && !lbl_8055F3EC) {
         u8* o = PTR(lbl_8055F420, 0x14);
         U8(o, 0x49) = 1;
