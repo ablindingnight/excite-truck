@@ -70,6 +70,7 @@ static inline void Add2To(f32& o, f32 a, f32 b) { o = a + b; }
 static inline void Sub2To(f32& o, f32 a, f32 b) { o = a - b; }
 static inline void QMulAddTo(f32& o, f32 a, f32 b, f32 c, f32 d) { o = (a * b) + (c * d); }  // reference form of QMulAdd (same family as Mul2To); name unproven
 static inline f32 AddLV(f32 a, f32 b) { f32 r = a + b; return r; }  // by-value leaf with a named result; name unproven
+static inline f32 SubLV(f32 a, f32 b) { f32 r = a - b; return r; }  // by-value leaf with a named result (AddLV family); name unproven
 static inline f32 MulLV(f32 a, f32 b) { f32 r = a * b; return r; }  // by-value leaf with a named result (AddLV family); name unproven
 static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
 static inline f32 SqV(f32 a) { return a * a; }  // by-value square (Sq takes a reference), name unproven
@@ -1125,64 +1126,64 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0ED0.y = MaxF(V0EF0.y, V0EE0.x);
         V0ED0.z = MaxF(V0EF0.z, V0EE0.x);
         V0ED0.w = MaxF(V0EF0.w, V0EE0.x);
+        V0E80.z = V1690.z;
         V0E80.w = V1690.w;
         V0E80.y = V1690.y;
-        V0E80.z = V1690.z;
-        V0E80.x = V1690.x;
         MVec4* rowC17 = &t[c + 17];
         V0EC0.w = rowC17->w;
-        V0EC0.z = rowC17->z;
         V0EC0.x = rowC17->x;
-        V0EC0.y = rowC17->y;
-        { f32 r_ = V0E80.x; V0E80.x = V0E80.y; V0E80.y = V0E80.z; V0E80.z = V0E80.w; V0E80.w = r_; }
-        V0EB0.z = V0EC0.z;
+        V0E80.x = V1690.x;
         V0EB0.x = V0EC0.x;
+        V0EC0.y = rowC17->y;
         V0EB0.y = V0EC0.y;
         V0EA0.y = V0ED0.y * V0EB0.y;
-        V0EA0.z = V0ED0.z * V0EB0.z;
-        V0E90.z = V1000.z - V0EA0.z;
-        V0E70.w = V0E80.w - V0E80.z;
-        V0EA0.x = V0ED0.x * V0EB0.x;
+        { f32 r_ = V0E80.x; V0E80.x = V0E80.y; V0E80.y = V0E80.z; V0E80.z = V0E80.w; V0E80.w = r_; }
+        V0EC0.z = rowC17->z;
+        V0EB0.z = V0EC0.z;
+        Mul2To(V0EA0.z, V0ED0.z, V0EB0.z);
+        Sub2To(V0E90.z, V1000.z, V0EA0.z);
+        V0EA0.x = Mul(V0ED0.x, V0EB0.x);
         V0E90.x = V1000.x - V0EA0.x;
-        V0E70.y = V0E80.y - V0E80.x;
-        V0E90.y = V1000.y - V0EA0.y;
-        V0E70.x = V0E80.x - V0E80.w;
-        V0E70.z = V0E80.z - V0E80.y;
-        V0EB0.w = V0EC0.w;
-        V0EA0.w = V0ED0.w * V0EB0.w;
-        V0E90.w = V1000.w - V0EA0.w;
         MVec4* rowC15 = &t[c + 15];
-        V0E60.z = rowC15->z;
-        V0E60.y = rowC15->y;
+        V0E90.y = V1000.y - V0EA0.y;
+        Sub2To(V0E70.y, V0E80.y, V0E80.x);
+        V0EB0.w = V0EC0.w;
+        Sub2To(V0E70.w, V0E80.w, V0E80.z);
+        Sub2To(V0E70.x, V0E80.x, V0E80.w);
         V0E60.x = rowC15->x;
+        Sub2To(V0E70.z, V0E80.z, V0E80.y);
+        V0EA0.w = MulLV(V0ED0.w, V0EB0.w);
+        V0E90.w = SubLV(V1000.w, V0EA0.w);
         V0E60.w = rowC15->w;
+        var_r21 = a2 + 17;
+        V0E60.z = rowC15->z;
         V0E50.z = V0E60.z;
+        var_r20 = a2 + 21;
         V0E50.x = V0E60.x;
-        V0E40.x = V0E70.x * V0E50.x;
-        V0E50.y = V0E60.y;
         V0E50.w = V0E60.w;
-        V0E40.z = V0E70.z * V0E50.z;
+        var_r22 = a3;
+        V0E60.y = rowC15->y;
+        V0E50.y = V0E60.y;
+        Mul2To(V0E40.x, V0E70.x, V0E50.x);
         V0E40.y = V0E70.y * V0E50.y;
-        V0E40.w = V0E70.w * V0E50.w;
+        Mul2To(V0E40.w, V0E70.w, V0E50.w);
+        V0E40.z = V0E70.z * V0E50.z;
         V0E30.x = V0E40.x;
         V0E30.z = V0E40.z;
         V0E20.x = V0E90.x + V0E30.x;
-        V0E10.y = V0E90.y - V0E30.x;
-        V1000.x = V0E20.x;
-        V1000.y = V0E10.y;
+        Sub2To(V0E10.y, V0E90.y, V0E30.x);
         V0E30.w = V0E40.w;
-        V0E30.y = V0E40.y;
+        V1000.x = V0E20.x;
+        var_r17 = a2 + 13;
         V0E20.z = V0E90.z + V0E30.z;
+        V0E30.y = V0E40.y;
         V1000.z = V0E20.z;
+        V1000.y = V0E10.y;
         V0E00.w = V0E90.w - V0E30.z;
-        V1000.w = V0E00.w;
-        var_r21 = a2 + 17;
-        var_r20 = a2 + 21;
-        var_r19 = a2 + 4;
         var_r16 = 4;
         var_r18 = a2 + 9;
-        var_r17 = a2 + 13;
-        var_r22 = a3;
+        V1000.w = V0E00.w;
+        var_r19 = a2 + 4;
         int c10 = a3 + 10;
         for (;;) {
             if (var_r16 == 0) break;
