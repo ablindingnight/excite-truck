@@ -45,6 +45,15 @@ The SDK/MSL libraries carry another **50** `MATCHING-AID` tags (GXTexture.c 31, 
 | xlobj.cpp:519 | dead ShadowCellSize(int) for .sdata2 order (form unproven) | no (untagged debt) |
 | unk_801BD620.cpp:1378 (tag), 1380 (len2) | unused `f32 len2` of the V0870 copy keeps it whole in its retail home while the scale reads V0980 (fn_801BA088) | yes (tag) |
 
+### Drone and Pickup angle: measured boundaries (2026-12-02)
+
+The assigned drone handler delete and betarace `Pickup::Draw` angle holder remain unproven matching aids. No losing replacement was adopted.
+
+- **Drone:** ordinary empty, implicit and nonthrowing empty destructors each give 16 instructions instead of retail's 19 in both handlers. The missing three instructions load and store the handler vtable pointer. Whole-object calibrated native captures show that write already absent at instruction selection; the observed later unlinks remove only register copies. The older reference compiler's `CABI_TransDestructor` / `CABI_InitVTablePtrs` explains vtable initialization, and `scandelete` resolves the manager destructor before constant folding. It does not expose the actual GC3.0a5 predicate that omits the empty handler's write. That frontend predicate and a natural source replacement remain open; adding arbitrary work would merely replace the aid.
+- **Pickup angle:** the exact holder remains memory through instruction selection: an angle `STFS` and two `LFS` uses. Both actual IRO scalarization calls disable the `sp_` record and create no replacement Object. Thus this site's temporary numbering must not be attributed to an IRO field-replacement birth. Later native unlinks remove the loads and the angle store before scheduling. The reference backend's `ValueNumbering.c` (`simpleload`, `recentlystored`) and `PCodeInfo.c` (`can_reuse_stored_value`, `makecopyforload`) describe the corresponding stored-float reuse route; the unlink trace alone does not prove every alias predicate. A natural lifetime-extended `const f32&` keeps 114 instructions and scores 99.96%, but four instructions exchange Y/Z lane accesses. These are different lane operations, not moved stack homes. Existing complete vector-copy and typed matrix/transform operations also fail exact comparison.
+
+Evidence and all nine source controls: `handoff/codex_tasks_2026-12-02/REPORT_tricks.md`. The positive controls use the actual GC3.0a5 executable; the public compiler source is an older reference, not an asserted identical implementation.
+
 ### Heightfield local reference replaced by a real cell-size query (2026-12-02)
 
 GenerateHeightField now consumes `HeightCellSize()` instead of a local `const f32&` alias. The query reads the externally declared cell-size constant before its initializer is visible, modeling an ordinary declaration-only header boundary. Its original name/API is unproven; the body performs the actual cell-size read, with no extra or unused operation.
