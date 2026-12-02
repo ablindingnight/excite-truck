@@ -599,13 +599,9 @@ void* operator new(unsigned long size, const char* tag);
 extern "C" char* strstr(const char*, const char*);
 extern "C" int abs(int);
 extern "C" void* fn_80215270(int, int);
-// MATCHING-AID (transitional): the factory still calls these constructors by linker name. ArrowBtn, RadioButton and
-// TabButton: retail evaluates the watched value into a named local after the allocation check (a new-expression swaps
-// saved registers); gText: its table has a pure 0x8C slot, and MWCC refuses a new-expression on an abstract class.
-extern "C" WidgetFragment* __ct__11RadioButtonFiiiPvP11OwnedWidget(WidgetFragment*, int, int, int, void*, void*);
-extern "C" WidgetFragment* __ct__9TabButtonFiiiPvP11OwnedWidget(WidgetFragment*, int, int, int, void*, void*);
+// MATCHING-AID (transitional): the factory still calls gText's constructor by linker name: its table has a pure 0x8C
+// slot, and MWCC refuses a new-expression on an abstract class.
 extern "C" WidgetFragment* __ct__5gTextFiiiP11OwnedWidgetPv(WidgetFragment*, int, int, int, void*, void*);
-extern "C" WidgetFragment* __ct__8ArrowBtnFiiPviiPvff(WidgetFragment*, int, int, void*, int, int, void*, float, float);
 extern "C" void fn_802E30C8(const char *, ...);
 extern "C" int fn_80129BC4(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
@@ -729,28 +725,6 @@ static UITriple sDefaultView;
 
 static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
     return (UIStyle*)fn_8021227C(styles, (char*)name, kind);
-}
-
-static inline WidgetFragment* CreateImageRadioButton(UIDesc* d, void* styles) {
-    UIStyle* style = FindStyle(styles, d->style, 2);
-    WidgetFragment* memory = (WidgetFragment*)operator new(0x25c, "RadioButton");
-    if (memory) {
-        if (style) style = (UIStyle*)style->value;
-        else style = (UIStyle*)&lbl_8055EF4C;
-        memory = __ct__11RadioButtonFiiiPvP11OwnedWidget(memory, d->x, d->y, d->field9c, style, new ("rimg") UIImageRef(d->name, d->flags));
-    }
-    return memory;
-}
-
-static inline WidgetFragment* CreateImageTabButton(UIDesc* d, void* styles) {
-    UIStyle* style = FindStyle(styles, d->style, 2);
-    WidgetFragment* memory = (WidgetFragment*)operator new(0x25c, "TabButton");
-    if (memory) {
-        if (style) style = (UIStyle*)style->value;
-        else style = (UIStyle*)&lbl_8055EF54;
-        memory = __ct__9TabButtonFiiiPvP11OwnedWidget(memory, d->x, d->y, d->field9c, style, new ("timg") UIImageRef(d->name, d->flags));
-    }
-    return memory;
 }
 
 extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
@@ -877,18 +851,16 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         break;
     }
     case 14: {
-        p = CreateImageRadioButton(d, styles);
+        UIStyle* style = FindStyle(styles, d->style, 2);
+        p = (WidgetFragment*)new ("RadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
+                                            (OwnedWidget*)new ("rimg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 15: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)operator new(0x25c, "BRadioButton");
-        if (p) {
-            if (style) style = (UIStyle*)style->value;
-            else style = (UIStyle*)&lbl_8055EF4C;
-            p = __ct__11RadioButtonFiiiPvP11OwnedWidget(p, d->x, d->y, d->field9c, style, fn_8021203C(d->name, 2, -1, -1));
-        }
+        p = (WidgetFragment*)new ("BRadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
+                                                             (OwnedWidget*)fn_8021203C(d->name, 2, -1, -1));
         widgets[count++] = p;
         break;
     }
@@ -942,21 +914,11 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
                                    (float*)(range ? range->value : &lbl_8055EF50), low, d->field9c, high);
             widgets[count++] = p;
         }
-        p = (WidgetFragment*)operator new(0x268, "ArrowBtn");
-        if (p) {
-            void* value;
-            if (range) value = range->value;
-            else value = &lbl_8055EF50;
-            p = __ct__8ArrowBtnFiiPviiPvff(p, d->x, d->y + 1, value, abs((int)d->field9c), -1, fn_80215270(0, 1), low, high);
-        }
+        p = (WidgetFragment*)new ("ArrowBtn") ArrowBtn(d->x, d->y + 1, range ? range->value : &lbl_8055EF50,
+                                                       abs((int)d->field9c), -1, fn_80215270(0, 1), low, high);
         widgets[count++] = p;
-        p = (WidgetFragment*)operator new(0x268, "ArrowBtn");
-        if (p) {
-            void* value;
-            if (range) value = range->value;
-            else value = &lbl_8055EF50;
-            p = __ct__8ArrowBtnFiiPviiPvff(p, d->x + d->dx - 14, d->y + 1, value, abs((int)d->field9c), 1, fn_80215270(1, 1), low, high);
-        }
+        p = (WidgetFragment*)new ("ArrowBtn") ArrowBtn(d->x + d->dx - 14, d->y + 1, range ? range->value : &lbl_8055EF50,
+                                                       abs((int)d->field9c), 1, fn_80215270(1, 1), low, high);
         widgets[count++] = p;
         break;
     }
@@ -1037,18 +999,16 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         break;
     }
     case 16: {
-        p = CreateImageTabButton(d, styles);
+        UIStyle* style = FindStyle(styles, d->style, 2);
+        p = (WidgetFragment*)new ("TabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
+                                            (OwnedWidget*)new ("timg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 27: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)operator new(0x25c, "BTabButton");
-        if (p) {
-            if (style) style = (UIStyle*)style->value;
-            else style = (UIStyle*)&lbl_8055EF54;
-            p = __ct__9TabButtonFiiiPvP11OwnedWidget(p, d->x, d->y, d->field9c, style, fn_8021203C(d->name, 1, -1, -1));
-        }
+        p = (WidgetFragment*)new ("BTabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
+                                                         (OwnedWidget*)fn_8021203C(d->name, 1, -1, -1));
         widgets[count++] = p;
         break;
     }
