@@ -1198,7 +1198,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0D60(V0D70);
             VSUB(V0D50, V0D80, V1C10);
             CROSS_BEGIN(V0D60, V0D50);
-            Vec4f V0D40; V0D40.x = SubMul(tmp.x, V0D50.y, V0D60.z); V0D40.y = (tmp.y - (V0D50.z * V0D60.x)); V0D40.z = tmp.z - (Mul2(V0D50.x, V0D60.y));
+            Vec4f V0D40; V0D40.x = (tmp.x - (V0D50.y * V0D60.z)); V0D40.y = (tmp.y - (V0D50.z * V0D60.x)); V0D40.z = tmp.z - (V0D50.x * V0D60.y);
             VLOAD(V0D30, t[i5]);
             Vec4f V0D20(V0D30);
             VADD(V0D10, V0D20, V0D40);
