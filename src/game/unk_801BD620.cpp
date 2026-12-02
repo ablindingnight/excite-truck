@@ -11,6 +11,7 @@
 #include "game/common.h"
 
 #include "game/mvec4.h"
+#include "game/mathutil.h"
 
 // The by-value vector the original was written with: the user copy constructor copies xyz only. The vector macros
 // below declare their result (no braces) so the locals keep the target's slot order.
@@ -57,15 +58,11 @@ float fn_8002B0B0(double x);  // sqrtf wrapper (out of line in the original)
 // copies it into f1 (fmr) only after storing the previous result, the parameter-object shape.
 static inline f32 AbsF(f32 v) { return fn_8002B0A0(v); }  // by-value inline wrapper: shape retail-required (fmr f1,f0), name unproven
 static inline f32 SqrtF(f32 v) { return fn_8002B0B0(v); }  // same shape (name unproven)
-static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }  // helper names unproven
-static inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
-static inline f32 Sq(const f32& a) { return a * a; }  // helper name unproven
 static inline void SetRow(MVec4& d, const Vec4f& s) { d.x = s.x; d.y = s.y; d.z = s.z; }  // helper name unproven
 static inline f32 QMulAdd(f32 a, f32 b, f32 c, f32 d) { return (a * b) + (c * d); }  // by-value a*b + c*d (quaternion square sums x*x + x*x); name unproven
 static inline f32 Sum3(f32 a, f32 b, f32 c) { return (a + b) + c; }  // by-value inline helper, name unproven
 static inline f32 Add2(f32 a, f32 b) { return a + b; }  // by-value inline helper, name unproven
 static inline f32 Sub2(f32 a, f32 b) { return a - b; }  // by-value inline helper, name unproven
-static inline f32 Mul2(f32 a, f32 b) { return a * b; }  // by-value inline helper, name unproven
 static inline void Sum3To(f32& o, f32 a, f32 b, f32 c) { o = a + b; o = o + c; }  // by-value formals, result through a reference (no return object); names unproven
 static inline void SubMulTo(f32& o, f32 t, f32 a, f32 b) { o = t - a * b; }  // same family as Mul2To (by-value formals, result through a reference); name unproven
 static inline void Mul2To(f32& o, f32 a, f32 b) { o = a * b; }  // same family (by-value formals, result through a reference); name unproven
@@ -352,8 +349,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V19A0.x = V19B0.x * V19D0.x;
         V19A0.y = V19B0.y * V19D0.y;
         V19A0.z = V19B0.z * V19D0.z;
-        tmp.x = (Mul2(V1B90.x, V19A0.x)) + (V1B70.x * V19A0.y);
-        tmp.y = (Mul2(V1B90.y, V19A0.x)) + (V1B70.y * V19A0.y);
+        tmp.x = (Mul(V1B90.x, V19A0.x)) + (V1B70.x * V19A0.y);
+        tmp.y = (Mul(V1B90.y, V19A0.x)) + (V1B70.y * V19A0.y);
         tmp.z = (V1B90.z * V19A0.x) + (V1B70.z * V19A0.y);
         Vec4f V1990;
         V1990.x = tmp.x + (V1B50.x * V19A0.z);
@@ -362,7 +359,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1980;
         V1980.x = V1990.x * V1C50.w;
         V1980.y = V1990.y * V1C50.w;
-        V1980.z = Mul2(V1990.z, V1C50.w);
+        V1980.z = Mul(V1990.z, V1C50.w);
         Vec4f V1970;
         V1970.x = V1BD0.x + V1980.x;
         V1970.y = V1BD0.y + V1980.y;
@@ -436,9 +433,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         temp_f4_7 = ident.w / SqrtF(V1900.x);
         V18F0.w = V1BB0.w * temp_f4_7;
         Mul2To(V18F0.z, V1BB0.z, temp_f4_7);
-        V18F0.x = Mul2(V1BB0.x, temp_f4_7);
+        V18F0.x = Mul(V1BB0.x, temp_f4_7);
         V1BB0.w = V18F0.w;
-        V18F0.y = Mul2(V1BB0.y, temp_f4_7);
+        V18F0.y = Mul(V1BB0.y, temp_f4_7);
         V1BB0.x = V18F0.x;
         V1BB0.y = V18F0.y;
         Vec4f V18B0;
@@ -448,8 +445,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1B50.w = temp_f31;
         V18B0.y = QMulAdd(V18F0.y, V18F0.y, V18F0.y, V18F0.y);
         c1D50 = lbl_805627D4;
-        V1900.z = Mul2(V18F0.z, c1D50);
-        V1900.w = Mul2(V18F0.w, c1D50);
+        V1900.z = Mul(V18F0.z, c1D50);
+        V1900.w = Mul(V18F0.w, c1D50);
         Mul2To(V1900.y, V18F0.y, c1D50);
         Mul2To(V1900.x, V18F0.x, c1D50);
         Vec4f V18A0((temp_f31 + ident.w));
@@ -767,9 +764,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1660.x = ((V19E0.x + V19E0.y) + V19E0.z);
         V1650.x = temp_f31 + SqrtF(V1660.x);
         MVec4* rowC6 = &t[c + 6];
-        temp_f19_7 = Mul2(V1650.x, rowC6->x);
-        V1610.x = Mul2(V1670.x, temp_f19_7);
-        V1610.y = Mul2(V1670.y, temp_f19_7);
+        temp_f19_7 = Mul(V1650.x, rowC6->x);
+        V1610.x = Mul(V1670.x, temp_f19_7);
+        V1610.y = Mul(V1670.y, temp_f19_7);
         V1620.x = temp_f19_7;
         V1600.x = V1780.x - V1610.x;
         V1640.x = rowC6->x;
@@ -1378,11 +1375,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V06C0(V06D0.x);
             Vec4f V06B0((temp_f31 + lbl_80562818));
             Vec4f V06A0; V06A0.x = V0720.x * V06B0.x;
-            Vec4f V0690(Mul2(V06C0.x, V06A0.x));
+            Vec4f V0690(Mul(V06C0.x, V06A0.x));
             Vec4f V0680((temp_f31 + lbl_8056281C));  // retail stack object 0x0680 (restored; b72611f6a had dropped it)
             Vec4f V0670((V06C0.x * V0680.x));
             Vec4f V0660((temp_f31 + lbl_80562820));
-            Vec4f V0650(Mul2(V0720.x, V0660.x));
+            Vec4f V0650(Mul(V0720.x, V0660.x));
             Vec4f V0640((V0670.x + V0650.x));
             Vec4f V0630((V0690.x + V0640.x));
             Vec4f V0620;
