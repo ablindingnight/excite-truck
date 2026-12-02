@@ -9,6 +9,7 @@
 #include "game/menu.h"
 #include <string.h>
 #include "game/vec3_init.h"
+#include "game/vpos.h"
 #include "game/math_types.h"
 #include "game/mat3_inl.h"
 
@@ -766,7 +767,6 @@ void fn_80144DAC(f32* dst, const f32* src);
 f32 fn_80144CC8(f32 x);
 void fn_801BFEBC(f32* v, f32 x, f32 y, f32 z);
 void fn_801F3198(f32* v);
-void __ct__4VPosFfff(f32* v, f32 x, f32 y, f32 z);
 f32 GetAbsoluteValue(f32 x);
 void CalculateVectorCrossProduct(f32* out, const f32* a, const f32* b);
 Mat3* fn_802C86DC(void);
@@ -779,14 +779,6 @@ inline f32 fn_8025ADF4(f32 x);
 
 static inline f32 LerpF(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 
-// Bind the shared empty vector constructor directly: inside Turn (an inline body over the compiler's inline budget,
-// see game/mat3_inl.h) a wrapper around it would itself stay a call.
-#ifdef __MWERKS__
-#define InitTrophyVec3 __ct__11Vec3StorageFv
-#else
-#define InitTrophyVec3 DefaultConstructVec3
-#endif
-
 // The visibility test stays in the virtual; the work is one inline body (Turn). Turn calls Mat3Mul twice, and
 // Mat3Mul alone is over MWCC's nested-inline budget (FACTS 2026-11-17 fable-rules2), so every helper Turn uses
 // stays a call and the weak copies follow Update in reverse first-use order. No pragma is involved.
@@ -798,52 +790,46 @@ inline void AchievementTrophyModel::Update(int x, int y, int w, int h, f32 dt) {
 }
 
 // Turns the trophy: the +/- buttons spin it, the stick or pointer tilts it, then the frame at p + 0x84
-// (right, up, forward) is rebuilt around the tilted up vector. Locals are declared in order of use: an inlined
-// body's stack slots ascend in declaration order, which is retail's layout (v 8, side 20, ... r 80, spin 92).
+// (right, up, forward) is rebuilt around the tilted up vector. Every vector is declared where it is constructed: an
+// inlined body's stack slots ascend in declaration order, which is retail's layout (v 8, side 20, ... r 80, spin 92).
 inline void AchievementTrophyModel::Turn(f32 dt) {
     ViewPad pad;
-    f32 v[3];
-    f32 side[3];
-    f32 fwd[3];
-    f32 a[3];
-    f32 b[3];
-    f32 c[3];
-    f32 r[3];
-    Mat3 spin;
     if (ReadJoyStatus(&pad, 0)) {
         f32 plus = (pad.hold & 2) ? 1.0f : 0.0f;
         f32 minus = (pad.hold & 8) ? -1.0f : 0.0f;
         lbl_8055F398 += dt * (3.1415927f * (minus + plus));
-        InitTrophyVec3(v);
+        Vec3Storage v;
         if (pad.flags & 0x20) {
-            fn_80144DAC(v, pad.dir);
+            fn_80144DAC(&v.x, pad.dir);
         } else {
-            fn_801BFEBC(v, pad.x, -fn_8025ADF4(Max(0.0f, 1.0f - fn_80144CC8(pad.x) + fn_80144CC8(pad.y))), pad.y);
+            fn_801BFEBC(&v.x, pad.x, -fn_8025ADF4(Max(0.0f, 1.0f - fn_80144CC8(pad.x) + fn_80144CC8(pad.y))), pad.y);
         }
-        fn_8025AD8C((u8*)rot, lbl_80498EAC, lbl_80498EAC, v, dt);
+        fn_8025AD8C((u8*)rot, lbl_80498EAC, lbl_80498EAC, &v.x, dt);
         fn_801BFEBC(&rot[3], lbl_80498EAC[0], -lbl_80498EAC[1], lbl_80498EAC[2]);
         fn_801F3198(&rot[3]);
     }
-    __ct__4VPosFfff(side, 1.0f, 0.0f, 0.0f);
-    __ct__4VPosFfff(fwd, 0.0f, 0.0f, 1.0f);
-    f32 tilt = GetAbsoluteValue(fn_8025AD88(side, &rot[3]));
-    GetAbsoluteValue(fn_8025AD88(&rot[3], fwd));
+    VPos side(1.0f, 0.0f, 0.0f);
+    VPos fwd(0.0f, 0.0f, 1.0f);
+    f32 tilt = GetAbsoluteValue(fn_8025AD88(&side.x, &rot[3]));
+    GetAbsoluteValue(fn_8025AD88(&rot[3], &fwd.x));
     if (tilt > 0.707f) {
-        InitTrophyVec3(a);
-        InitTrophyVec3(b);
-        InitTrophyVec3(c);
-        CalculateVectorCrossProduct(c, side, &rot[3]);
-        CalculateVectorCrossProduct(a, &rot[3], c);
-        CalculateVectorCrossProduct(b, &rot[3], fwd);
-        fn_8025AD3C(r, a, b, Remap(0.707f, 0.996f, 0.0f, 1.0f, tilt));
+        Vec3Storage a;
+        Vec3Storage b;
+        Vec3Storage c;
+        f32 r[3];
+        CalculateVectorCrossProduct(&c.x, &side.x, &rot[3]);
+        CalculateVectorCrossProduct(&a.x, &rot[3], &c.x);
+        CalculateVectorCrossProduct(&b.x, &rot[3], &fwd.x);
+        fn_8025AD3C(r, &a.x, &b.x, Remap(0.707f, 0.996f, 0.0f, 1.0f, tilt));
         CalculateVectorCrossProduct(&rot[6], r, &rot[3]);
         fn_801F3198(&rot[6]);
         CalculateVectorCrossProduct(rot, &rot[3], &rot[6]);
     } else {
-        CalculateVectorCrossProduct(&rot[6], side, &rot[3]);
+        CalculateVectorCrossProduct(&rot[6], &side.x, &rot[3]);
         fn_801F3198(&rot[6]);
         CalculateVectorCrossProduct(rot, &rot[3], &rot[6]);
     }
+    Mat3 spin;
     Mat3RotY(&spin, lbl_8055F398);
     Mat3Mul((Mat3*)rot, &spin, (Mat3*)rot);
     Mat3Mul((Mat3*)rot, (Mat3*)rot, fn_802C86DC());
@@ -911,8 +897,6 @@ void LoadEnvironmentMapTexture(void*);
 void fn_802C744C(s32 model, u8* m);
 
 }  // extern "C"
-
-#undef InitTrophyVec3
 
 // Places the trophy: scaled to the view and moved in front of the camera so its size class fills the screen.
 // An inline body (its locals take the low stack slots in declaration order); its one Mat3Mul puts it over the
