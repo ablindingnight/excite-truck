@@ -1328,6 +1328,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             VSCALE(V0880, V0890, V0B00.y);
             VSET(V0980, V0880);
             Vec4f V0870(V0980);
+            // MATCHING-AID (unproven form): unused squared length of the V0870 copy - one surviving use keeps V0870 whole in its
+            // retail home (0x870) while the scale below reads V0980 (dossier G10_V0870_2026-12-02)
+            f32 len2 = V0870.x * V0870.x + V0870.y * V0870.y + V0870.z * V0870.z;
             VLOAD4(V0860, t[c10]);
             Vec4f V0850;
             VSET(V0850, V0860);
@@ -1356,7 +1359,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0790.y = (MaxF(V07C0.y, V07A0.y));
             Vec4f V0780;
             V0780.z = (temp_f31 + (V07D0.z / V0790.y));
-            VSCALE(V0770, V0870, V0780.z);
+            VSCALE(V0770, V0980, V0780.z);
             VSET(V0980, V0770);
             DOT_BEGIN(V0980, V0980);
             Vec4f V0760(((V19E0.x + V19E0.y) + V19E0.z));
