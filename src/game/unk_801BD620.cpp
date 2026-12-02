@@ -354,7 +354,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V19A0.z = V19B0.z * V19D0.z;
         tmp.x = (Mul(V1B90.x, V19A0.x)) + (V1B70.x * V19A0.y);
         tmp.y = Mul(V1B90.y, V19A0.x);
-        tmp.y = (V1B70.y * V19A0.y) + tmp.y;
+        tmp.y += V1B70.y * V19A0.y;
         tmp.z = (V1B90.z * V19A0.x) + (V1B70.z * V19A0.y);
         Vec4f V1990;
         V1990.x = tmp.x + (V1B50.x * V19A0.z);
@@ -432,7 +432,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1900.y = V1BB0.y * V1BB0.y;
         V1900.z = V1BB0.z * V1BB0.z;
         V1900.w = V1BB0.w * V1BB0.w;
-        V1900.x = V1900.y + (V1BB0.x * V1BB0.x);
+        V1900.x = V1BB0.x * V1BB0.x;
+        V1900.x += V1900.y;
         V1900.x = V1900.x + V1900.z;
         V1900.x = V1900.x + V1900.w;
         f32 oneP = temp_f31 + ident.w;  // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
@@ -1243,7 +1244,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0C60(V0C70);
             VSUB(V0C50, V0D80, V0C60);
             DOT_BEGIN(V0C80, V0C50);
-            Vec4f V0C40(((V19E0.x + V19E0.y) + V19E0.z));
+            Vec4f V0C40(V19E0.z);
+            V0C40.x += V19E0.x + V19E0.y;
             c1D70 = temp_f31 + lbl_805627F4;
             Vec4f V0C30(c1D70);
             Vec4f V0C20((MinF(V0C40.x, V0C30.x)));
