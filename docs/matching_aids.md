@@ -15,7 +15,7 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
 Reconciled against the source on 2026-12-01: every counted site below is live in `src/game` / `include/game` (a `MATCHING-AID` tag, a call or definition under a mangled name, `NoCaption`, `BuildMode() == kBuildRetail`, `ClampedMax`, or an open unproven-form tag); duplicate, stale and already-resolved verdict rows are marked so in handoff/AIDS_VERDICTS_2026-11-16.tsv. The old 66 under-counted (untagged by-name calls, one row standing for many NoCaption/BuildMode sites) and over-counted (duplicate and stale rows).
 
-**54 game sites** (recount.py, 2026-12-01 late; +1 G10 SCALE_ROW2P): 45 kept tricks and 9 open unproven forms (the 13 pool-string reconstructions were reclassified as legitimate source, see below). The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
+**53 game sites** (recount.py, 2026-12-01 late): 45 kept tricks and 8 open unproven forms (the 13 pool-string reconstructions were reclassified as legitimate source, see below). The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
 
 ### Kept tricks (50)
 
@@ -31,7 +31,7 @@ Reconciled against the source on 2026-12-01: every counted site below is live in
 | BuildMode() == kBuildRetail (approved shared spelling) | 7 | achview.cpp, aicar.cpp, cardmg.cpp, interlude.cpp, playcar.cpp, recscreen.cpp, tedash.cpp | an always-true query standing in for retail's late-folded test (game/buildquery.h) |
 | User-approved fallback | 1 | sdmp3.cpp ClampedMax (3 uses) | reads through a pointer only to stop MWCC's min speculation |
 
-### Open unproven forms (9)
+### Open unproven forms (8)
 
 | Site | Form |
 |---|---|
@@ -43,7 +43,6 @@ Reconciled against the source on 2026-12-01: every counted site below is live in
 | mroll.cpp:617 | RollItem(int, s32*& base, s32* d, ...) ctor |
 | heightfld.cpp:484 | `const f32& cell = lbl_80562B60;` |
 | xlobj.cpp:533 | dead ShadowCellSize(int) for .sdata2 order |
-| unk_801BD620.cpp:227 | SCALE_ROW2P: row a+10 scaled through a block-scope pointer, its twin a+9 not (fn_801BA088 block 2) |
 
 ### Legitimate source, tag removed (2026-12-01)
 
