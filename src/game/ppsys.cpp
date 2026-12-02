@@ -6,6 +6,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/vec3_init.h"
 #include "game/rvec.h"
+#include "game/vpos.h"
 #include "game/rmtx.h"
 #include "game/mathutil.h"
 #include "game/tadds.h"
@@ -121,7 +122,6 @@ void RelaxPhysicsConstraints(PSys* s);
 void fn_801C1320(PSys* s);
 void fn_801C1B60(PSys* s);
 void fn_801C2B9C(RVec3* out, const RVec3* a, const RVec3* d, f32 k);
-void __ct__4VPosFfff(RVec3* v, f32 x, f32 y, f32 z);
 void fn_80144D64(RVec3* d, const RVec3* s);
 void fn_80144CD0(RVec3* out, const RVec3* p, const RMtx* m);
 void fn_80144DAC(RVec3* d, const RVec3* s);
@@ -574,39 +574,33 @@ static inline int CountOrAll(int n, PSys* s) {
     return n;
 }
 
-void fn_801C28A8(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, const RVec3* spin, int first, int last,
+// The body of fn_801C28A8 (inline, name unproven): its vectors are declared where they are constructed; as an
+// inline body their stack slots ascend in construction order (sum, force, was, p, q, prev, v, d), as in retail.
+static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, const RVec3* spin, int first, int last,
                  RVec3* center, RVec3* push) {
-    RVec3 d;
-    RVec3 v;
-    RVec3 prev;
-    RVec3 q;
-    RVec3 p;
-    RVec3 was;
-    RVec3 force;
-    RVec3 sum;
     int n = last;
     n = CountOrAll(n, s);
-    __ct__4VPosFfff(&sum, 0.0f, 0.0f, 0.0f);
-    __ct__4VPosFfff(&force, 0.0f, 0.0f, 0.0f);
+    VPos sum(0.0f, 0.0f, 0.0f);
+    VPos force(0.0f, 0.0f, 0.0f);
     f32 total = 0.0f;
     for (int i = first; i < n; i++) {
-        f32 w;
-        f32 k;
         if (s->free[i] == 0) {
             continue;
         }
-        f32 ez;
-        f32 ey;
-        f32 ex;
-        w = s->w30[i];
-        ex = 0.254f + (half->x + w);
-        ey = 0.254f + (half->y + w);
-        ez = 0.254f + (half->z + w);
+        f32 w = s->w30[i];
+        f32 ex = 0.254f + (half->x + w);
+        f32 ey = 0.254f + (half->y + w);
+        f32 ez = 0.254f + (half->z + w);
+        RVec3 was;
         fn_80144D64(&was, &s->pos[i]);
+        RVec3 p;
         DefaultConstructVec3(&p);
         fn_80144CD0(&p, &was, m);
+        RVec3 q;
         DefaultConstructVec3(&q);
+        RVec3 prev;
         DefaultConstructVec3(&prev);
+        RVec3 v;
         fn_80144D64(&v, vel);
         fn_801C2B9C(&prev, &s->old[i], &v, 0.016666668f);
         fn_80144CD0(&q, &prev, m);
@@ -629,9 +623,10 @@ void fn_801C28A8(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, co
                 }
             }
             fn_801BFD34(&s->pos[i], &p, m);
+            RVec3 d;
             DefaultConstructVec3(&d);
             fn_801C0E60(&d, &was, &s->pos[i]);
-            k = Max(fn_801C0E44(&d), 0.00001f);
+            f32 k = Max(fn_801C0E44(&d), 0.00001f);
             fn_801C2B9C(&force, &force, &d, 1000.0f * s->w34[i]);
             fn_801C2B9C(&sum, &sum, &s->pos[i], k);
             total += k;
@@ -643,6 +638,11 @@ void fn_801C28A8(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, co
     if (push) {
         fn_80144DAC(push, &force);
     }
+}
+
+void fn_801C28A8(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, const RVec3* spin, int first, int last,
+                 RVec3* center, RVec3* push) {
+    BoxPush(s, m, half, vel, spin, first, last, center, push);
 }
 
 void fn_801C2B9C(RVec3* out, const RVec3* a, const RVec3* d, f32 k) {
