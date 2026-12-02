@@ -31,9 +31,9 @@ static inline int MapIntegerMinNew(int a,int b){if(a<b)return a;return b;}
 #include "game/binding.h"
 typedef char BindingSize16[sizeof(Binding)==16?1:-1];
 struct WidgetDispatch {virtual ~WidgetDispatch();virtual void Slot0c();virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual void Slot1c(int,int);virtual void Slot20();virtual void Slot24(void*);virtual void Slot28();virtual void Slot2c();virtual void Slot30();virtual void Slot34();virtual void Slot38();virtual void Slot3c(int,int);virtual void Slot40(int,int);virtual void Slot44();virtual void Slot48();virtual void Slot4c();virtual void Slot50();virtual void Slot54();virtual void Slot58();virtual void Slot5c();virtual void Slot60();virtual int Slot64(int);virtual void Slot68();virtual void Slot6c();virtual int Slot70(int,int);virtual void Slot74(int,void*);virtual int Slot78();virtual void Slot7c();virtual void Slot80();virtual int Slot84();virtual const char* Slot88();};
-struct OwnedWidget {virtual ~OwnedWidget();virtual void Slot0c();virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual int Slot1c();};
+
 struct CallbackPrefix {char prefix[0x254];unsigned char active,unknown255,flag256,flag257;int(*callback)(void*);void* context;};
-struct OwnedWidgetPrefix {char prefix[0x244];OwnedWidget* child;int x,y,kind;};
+
 struct ModelResourcePrefix {void* vtable;int resource;};
 struct WidgetProperty {void* value;int key,bytes;void* buffer;};
 // The factory identifies type/style and two separate integers at +0x88/+0x8c.
@@ -1112,7 +1112,7 @@ CheckBox::CheckBox(int x,int y,const char* text,unsigned char* flag,int height) 
 }
 
 int CheckBox::Slot64(int key){return UIWidget::Slot64(key);}
-gText::gText(int x,int y,int width,OwnedWidget* value,void* watched) : UIImageButton(x,y,width,0,0,value) {WidgetFragment* self=(WidgetFragment*)this;
+gText::gText(int x,int y,int width,UIImage* value,void* watched) : UIImageButton(x,y,width,0,0,value) {WidgetFragment* self=(WidgetFragment*)this;
  self->label=(const char*)watched;if(watched)fn_80219440(self,0,watched,4);}
 gText::~gText(void) {}
 ArtWidget::ArtWidget(WidgetDesc* desc,const char* text,int value) : UIWidget(desc) {WidgetFragment* self=(WidgetFragment*)this;
@@ -1279,11 +1279,11 @@ void BackWidget::Slot0C(void) {
  fields->active=CreateBackgroundWithTexture(fields->textureName,1,1,1,(30.0f));
 }
 void BackWidget::Slot10(void) {BackgroundWidgetPrefix* fields=(BackgroundWidgetPrefix*)((WidgetFragment*)this);FreeBackground(fields->active);fields->active=0;}
-RadioButton::RadioButton(int x,int y,int kind,void* watched,OwnedWidget* child) : UIImageButton(x,y,0,0,0,child) {WidgetFragment* self=(WidgetFragment*)this;
+RadioButton::RadioButton(int x,int y,int kind,void* watched,UIImage* child) : UIImageButton(x,y,0,0,0,child) {WidgetFragment* self=(WidgetFragment*)this;
  WatchedChildPrefix* fields=(WatchedChildPrefix*)self;fields->watched=watched;fields->kind=kind;
  if(watched)fn_80219440(self,0,watched,4);}
 int RadioButton::Slot64(int key) {return UIWidget::Slot64(key);}
-TabButton::TabButton(int x,int y,int kind,void* watched,OwnedWidget* child) : UIImageButton(x,y,0,0,0,child) {WidgetFragment* self=(WidgetFragment*)this;
+TabButton::TabButton(int x,int y,int kind,void* watched,UIImage* child) : UIImageButton(x,y,0,0,0,child) {WidgetFragment* self=(WidgetFragment*)this;
  WatchedChildPrefix* fields=(WatchedChildPrefix*)self;fields->watched=watched;fields->kind=kind;
  if(watched)fn_80219440(self,0,watched,4);fn_80219440(self,1,fn_80216708(),1);}
 void TabButton::Slot0C(void) {
@@ -2336,17 +2336,18 @@ void MenuGrid::Slot4C(int x, int y) {
         }
     }
 }
-UIImageButton::UIImageButton(int x,int y,int kind,int dx,int dy,OwnedWidget* child) : UIWidget(x,y,x+dx,y+dy,kind) {WidgetFragment* self=(WidgetFragment*)this;
- OwnedWidgetPrefix* fields=(OwnedWidgetPrefix*)self;fields->x=x;fields->y=y;fields->kind=kind;fields->child=child;
+UIImageButton::UIImageButton(int x,int y,int kind,int dx,int dy,UIImage* child) : UIWidget(x,y,x+dx,y+dy,kind) {WidgetFragment* self=(WidgetFragment*)this;
+ posX=x;posY=y;this->kind=kind;this->child=child;
  ((WidgetDispatch*)self)->Slot84();}
-UIImageButton::~UIImageButton(void) {WidgetFragment* self=(WidgetFragment*)this;OwnedWidget* child=((OwnedWidgetPrefix*)self)->child;delete child;}
+UIImageButton::~UIImageButton(void) {delete child;}
 void UIImageButton::Slot84(void) {WidgetMarkDirty(((WidgetFragment*)this));}
-void UIImageButton::Slot1C(int x, int y) {UIWidget::Slot1C(x,y);OwnedWidgetPrefix* fields=(OwnedWidgetPrefix*)((WidgetFragment*)this);fields->x=x;fields->y=y;}
-IButton::IButton(void* context,int x,int y,int dx,int dy,OwnedWidget* child,int (*callback)(void*),unsigned char a,unsigned char b) : UIImageButton(x,y,0,dx,dy,child) {WidgetFragment* self=(WidgetFragment*)this;
+void UIImageButton::Slot1C(int x, int y) {UIWidget::Slot1C(x,y);posX=x;posY=y;}
+IButton::IButton(void* context,int x,int y,int dx,int dy,UIImage* child,int (*callback)(void*),unsigned char a,unsigned char b) : UIImageButton(x,y,0,dx,dy,child) {WidgetFragment* self=(WidgetFragment*)this;
  CallbackPrefix* fields=(CallbackPrefix*)self;fields->context=context;fields->callback=callback;fields->flag256=a;fields->flag257=b;fields->unknown255=0;fields->active=0;}
 ResourcePrefix::ResourcePrefix(const char* path, const char* t) {
  resource=fn_80232578(path);text=t;
 }
+inline UIImage::~UIImage(void) {}
 ResourcePrefix::~ResourcePrefix(void) {
  fn_802328D4(resource);
 }
@@ -2800,7 +2801,7 @@ var_r4++;var_r7++;}
 int ButtonList::Slot64(int key) {RollingActionPrefix* f=(RollingActionPrefix*)((WidgetFragment*)this);if(f->focus&&f->token!=*f->focus)return 0;switch(key){case 0x127:if(f->list->vertical){UpdateMenuSelection(((WidgetFragment*)this)->window);return 1;}break;case 0x125:if(f->list->vertical){UpdateWindowMenuSelection(((WidgetFragment*)this)->window);return 1;}break;case 0x128:((CycleList*)f->list)->Next();fn_80226570(((WidgetFragment*)this),-1);f->direction=2;f->stamp=CalculateTimeDelta();return 1;case 0x126:((CycleList*)f->list)->Prev();fn_80226570(((WidgetFragment*)this),1);f->direction=1;f->stamp=CalculateTimeDelta();return 1;case 13:{void* context;int(*callback)(void*)=f->list->callback;context=(void*)((CycleList*)f->list)->Value();if(!callback||callback(context))fn_802168BC(reinterpret_cast<int>(context));return 1;}}return 0;}
 int ButtonList::Slot6C(int key) {Bound27c* f=(Bound27c*)((WidgetFragment*)this);if(f->focus&&f->token!=*f->focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
 void fn_80226570(WidgetFragment* self,int delta){RollingRowsPrefix* f=(RollingRowsPrefix*)self;for(int i=0;i<f->list->count;i++){f->rows[i].previous=f->rows[i].current;f->rows[i].target-=f->speed*(float)delta;if(f->rows[i].target>f->upper)f->rows[i].target-=f->period;if(f->rows[i].target<f->lower)f->rows[i].target+=f->period;}}
-MenuBtn::MenuBtn(void* context,int x,int y,int dx,int dy,OwnedWidget* child,int (*callback)(void*)) : IButton(context,x,y,dx,dy,child,callback,1,0) {WidgetFragment* self=(WidgetFragment*)this;Bound264* f=(Bound264*)self;f->token=fn_80228F40(x,y);f->focus=0;}
+MenuBtn::MenuBtn(void* context,int x,int y,int dx,int dy,UIImage* child,int (*callback)(void*)) : IButton(context,x,y,dx,dy,child,callback,1,0) {WidgetFragment* self=(WidgetFragment*)this;Bound264* f=(Bound264*)self;f->token=fn_80228F40(x,y);f->focus=0;}
 
 void MenuBtn::Slot14(void) {Bound264* f=(Bound264*)((WidgetFragment*)this);f->focus=UpdateMenuEntries(((WidgetFragment*)this)->window,f->token,((WidgetFragment*)this));fn_80219440(((WidgetFragment*)this),1,f->focus,4);}
 void MenuBtn::Slot3C(int, int) {Bound264* f=(Bound264*)((WidgetFragment*)this);*f->focus=f->token;}
@@ -3144,7 +3145,7 @@ inline void IButton::Slot40(int, int) {
 inline int IButton::Slot88(void) {
  CallbackPrefix* fields=(CallbackPrefix*)((WidgetFragment*)this);u32 result;
  if(fields->context!=(void*)-66666){if(((WidgetFragment*)this)->flag18)result=2+(fields->active!=0);else result=0;}else result=1;
- if(((OwnedWidgetPrefix*)((WidgetFragment*)this))->child->Slot1c()==3&&result==3)result=1;return result;
+ if(child->Frames()==3&&result==3)result=1;return result;
 }
 inline void IButton::Slot58(void) {((WidgetDispatch*)((WidgetFragment*)this))->Slot84();((WidgetFragment*)this)->flag18=1;}
 inline void IButton::Slot5C(void) {((WidgetDispatch*)((WidgetFragment*)this))->Slot84();((WidgetFragment*)this)->flag18=0;}
@@ -3170,7 +3171,7 @@ inline void UIImageButton::Slot28(void) {const char* label;int height=((WidgetFr
 inline void TabButton::Slot34(void) {((WidgetFragment*)this)->flag19=1;WidgetMarkDirty(((WidgetFragment*)this));((PointerEventDispatch*)((WidgetFragment*)this))->Slot3c(((WidgetFragment*)this)->left,((WidgetFragment*)this)->top);}
 inline void TabButton::Slot3C(int, int) {LeafStoredValue* fields=(LeafStoredValue*)((WidgetFragment*)this);if(fields->destination)*fields->destination=fields->value;}
 inline int TabButton::Slot68(void) {return 1;}
-inline int UIImageButton::Slot70(int x, int y) {LeafChildPrefix* fields=(LeafChildPrefix*)((WidgetFragment*)this);return fields->child->HitTest(fields->first,fields->second,x,y);}
+inline int UIImageButton::Slot70(int x, int y) {return child->Hit(posX,posY,x,y);}
 inline void UIImageButton::Slot20(int dx, int dy) {UIWidget::Slot20(dx,dy);((WidgetFragment*)this)->y+=dx;((WidgetFragment*)this)->width+=dy;}
 
 

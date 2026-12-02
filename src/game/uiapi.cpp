@@ -16,6 +16,8 @@
 // This unit creates gText objects, so it sees gText's last virtual without the pure specifier (see uiwidget.h).
 #define GTEXT_SLOT8C_PURE
 #include "game/uiwidget.h"
+inline UIImage::~UIImage(void) {}
+
 #include "game/locstring.h"
 
 extern "C" s32 fn_80218C14(s32, s32, s32);
@@ -478,7 +480,7 @@ public:
     s32 divisor;  // 0xC
 };
 
-extern "C" void *fn_8021203C(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
+extern "C" UIImage* fn_8021203C(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char *name = strrchr(arg0, 0x2e);
     static char canvasSuffix[] = "cvs";
     if (strcasecmp(name + 1, "stp") == 0) {
@@ -775,8 +777,8 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
             widgets[count++] = p;
             break;
         }
-        void* image = new ("gTextImage") ResourcePrefix(d->style, (const char*)text->value);
-        p = (WidgetFragment*)new ("gText") gText(d->x, d->y, d->kind, (OwnedWidget*)image, 0);
+        UIImage* image = new ("gTextImage") ResourcePrefix(d->style, (const char*)text->value);
+        p = (WidgetFragment*)new ("gText") gText(d->x, d->y, d->kind, image, 0);
         widgets[count++] = p;
         break;
     }
@@ -792,7 +794,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         void* image = button ? button->arg1 : 0;
         const char* label = text ? (const char*)text->value : d->name;
         void* handler = button ? button->value : (void*)fn_80212338;
-        OwnedWidget* ref = (OwnedWidget*)new ("StyleImage") UIImageRef(label, d->flags);
+        UIImage* ref = new ("StyleImage") UIImageRef(label, d->flags);
         if (d->field9c == 1 || !fn_80129BC4()) {
             p = (WidgetFragment*)new ("IButton") IButton(image, d->x, d->y, d->dx, d->dy, ref, (int (*)(void*))handler, 0, d->field9c != 0);
             widgets[count++] = p;
@@ -830,7 +832,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         const char* path = text ? (const char*)text->value : d->name;
         void* watched = useStyle ? (void*)d->style : (value ? value->value : 0);
         if (strstr(path, ".img")) {
-            p = (WidgetFragment*)new ("imgstamproll") gText(d->x, d->y, d->kind, (OwnedWidget*)new ("imgimg") AnimationPrefix(path, d->dx, d->dy), watched);
+            p = (WidgetFragment*)new ("imgstamproll") gText(d->x, d->y, d->kind, new ("imgimg") AnimationPrefix(path, d->dx, d->dy), watched);
             widgets[count++] = p;
             break;
         }
@@ -847,14 +849,14 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
     case 14: {
         UIStyle* style = FindStyle(styles, d->style, 2);
         p = (WidgetFragment*)new ("RadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
-                                            (OwnedWidget*)new ("rimg") UIImageRef(d->name, d->flags));
+                                            new ("rimg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 15: {
         UIStyle* style = FindStyle(styles, d->style, 2);
         p = (WidgetFragment*)new ("BRadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
-                                                             (OwnedWidget*)fn_8021203C(d->name, 2, -1, -1));
+                                                             fn_8021203C(d->name, 2, -1, -1));
         widgets[count++] = p;
         break;
     }
@@ -995,14 +997,14 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
     case 16: {
         UIStyle* style = FindStyle(styles, d->style, 2);
         p = (WidgetFragment*)new ("TabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
-                                            (OwnedWidget*)new ("timg") UIImageRef(d->name, d->flags));
+                                            new ("timg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 27: {
         UIStyle* style = FindStyle(styles, d->style, 2);
         p = (WidgetFragment*)new ("BTabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
-                                                         (OwnedWidget*)fn_8021203C(d->name, 1, -1, -1));
+                                                         fn_8021203C(d->name, 1, -1, -1));
         widgets[count++] = p;
         break;
     }

@@ -133,7 +133,7 @@ public:
 // (4-argument 0x80215824, then 6-argument 0x80215828), which is what retail has. FACTS 2026-11-17 12:20.
 class UIImage {  /* Class name unproven */
 public:
-    virtual ~UIImage(void) {}                                                  // fn_802121D4 (its copy follows make_image)
+    virtual inline ~UIImage(void);                                                  // fn_802121D4 (its copy follows make_image)
 
     virtual void Draw(int x, int y, int a, int b, int c, int frame) { Draw(x, y, a, frame); }  // 0x80215828
     virtual void Draw(int x, int y, int a, unsigned int frame) {}              // 0x80215824
@@ -196,10 +196,9 @@ public:
 
 // A widget drawn by an owned child image (vtable lbl_8033F90C; class name unproven). Its Slot20/28/70 and its
 // subclasses' small slots are inline members defined in widgets.cpp (the TU-end copies).
-struct OwnedWidget;
 class UIImageButton : public UIWidget {  /* Class name unproven; vtable lbl_8033F90C */
 public:
-    UIImageButton(int x, int y, int kind, int dx, int dy, OwnedWidget* child);  // fn_80222340
+    UIImageButton(int x, int y, int kind, int dx, int dy, UIImage* child);  // fn_80222340
     virtual ~UIImageButton(void);                // fn_802223C4: deletes the child
     virtual void Slot1C(int x, int y);           // fn_80222468
     virtual int Slot70(int x, int y);            // inline fn_80229AE4
@@ -207,13 +206,13 @@ public:
     virtual void Slot20(int dx, int dy);         // inline fn_80229B0C
     virtual void Slot84(void);                   // fn_80222450
     virtual int Slot88(void);                    // fn_8021AB88: the draw state
-    OwnedWidget* child;          // 0x244
+    UIImage* child;          // 0x244
     int posX, posY, kind;        // 0x248
 };
 
 class IButton : public UIImageButton {  /* Class name unproven (allocation tag "IButton"); vtable lbl_8033F880 */
 public:
-    IButton(void* context, int x, int y, int dx, int dy, OwnedWidget* child, int (*callback)(void*), unsigned char a, unsigned char b);  // fn_802224B4
+    IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a, unsigned char b);  // fn_802224B4
     virtual ~IButton(void) {}                    // inline: out-of-line copy fn_802266B0
     virtual void Slot3C(int a, int b);           // inline fn_80229628
     virtual void Slot40(int a, int b);           // inline fn_80229640
@@ -228,7 +227,7 @@ public:
 
 class MenuBtn : public IButton {  /* Class name unproven (allocation tag "MenuBtn"); vtable lbl_8033F7F4 */
 public:
-    MenuBtn(void* context, int x, int y, int dx, int dy, OwnedWidget* child, int (*callback)(void*));  // fn_80226630 (implicit dtor fn_80229550)
+    MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*));  // fn_80226630 (implicit dtor fn_80229550)
     virtual void Slot14(void);                   // fn_80226708
     virtual void Slot3C(int a, int b);           // fn_80226758
     virtual void Slot40(int a, int b);           // fn_80226768
@@ -305,7 +304,7 @@ public:
 
 class gText : public UIImageButton {  /* Class name unproven (allocation tags "gText"/"imgstamproll"); vtable lbl_8033F4B8 */
 public:
-    gText(int x, int y, int width, OwnedWidget* value, void* watched);  // fn_8021995C
+    gText(int x, int y, int width, UIImage* value, void* watched);  // fn_8021995C
     virtual ~gText(void);                        // fn_802199D0 (empty)
     virtual int Slot88(void);                    // inline fn_802298DC
 #ifdef __MWERKS__
@@ -348,7 +347,7 @@ public:
 
 class RadioButton : public UIImageButton {  /* Class name unproven (allocation tags "RadioButton"/"BRadioButton"); vtable lbl_8033F324 */
 public:
-    RadioButton(int x, int y, int kind, void* watched, OwnedWidget* child);  // fn_8021A77C (implicit dtor fn_80229388)
+    RadioButton(int x, int y, int kind, void* watched, UIImage* child);  // fn_8021A77C (implicit dtor fn_80229388)
     virtual void Slot0C(void);                   // inline fn_80229900
     virtual void Slot58(void);                   // inline fn_80229918
     virtual void Slot5C(void);                   // inline fn_80229958
@@ -361,7 +360,7 @@ public:
 
 class TabButton : public UIImageButton {  /* Class name unproven (allocation tags "TabButton"/"BTabButton"); vtable lbl_8033F298 */
 public:
-    TabButton(int x, int y, int kind, void* watched, OwnedWidget* child);  // fn_8021A808 (implicit dtor fn_80229330)
+    TabButton(int x, int y, int kind, void* watched, UIImage* child);  // fn_8021A808 (implicit dtor fn_80229330)
     virtual void Slot0C(void);                   // fn_8021A8A8
     virtual void Slot28(void);                   // fn_8021AA18
     virtual void Slot34(void);                   // inline fn_80229A94
