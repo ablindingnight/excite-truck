@@ -42,7 +42,7 @@ struct SparkEntry {
 
 class Chunks {
 public:
-    virtual ~Chunks(void);
+    virtual ~Chunks(void) {}
     virtual void Reset(void) = 0;
     virtual void Update(void) = 0;
     virtual void Draw(void) = 0;
@@ -316,14 +316,6 @@ void UninstallEventHandlersAndFreeMemory(void) {
 }
 
 }  // extern "C"
-
-// Chunks' destructor, emitted here (named so the Chunks vtable pairs; the class's vtable stays in chunks.cpp).
-extern "C" Chunks* __dt__6ChunksFv(Chunks* c, short del) {
-    if (c && del > 0) {
-        operator delete(c);
-    }
-    return c;
-}
 
 extern "C" {
 
