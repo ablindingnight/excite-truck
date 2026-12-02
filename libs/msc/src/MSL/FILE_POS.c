@@ -1,3 +1,5 @@
+/* Cross-checked against mscharged-decomp/src/MSL/FILE_POS.c (reference only).
+ * Unreferenced SDK/MSL definitions are left for the linker to discard. */
 #include "FILE_POS.h"
 #include "buffer_io.h"
 #include "critical_regions.h"
@@ -117,8 +119,6 @@ int _fseek(FILE* file, fpos_t offset, int whence)
     return 0;
 }
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (fseek: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 int fseek(FILE* stream, long offset, int whence)
 {
     int code;
@@ -128,14 +128,10 @@ int fseek(FILE* stream, long offset, int whence)
     __end_critical_region(stdin_access);
     return code;
 }
-#endif
 
-/* MATCHING-AID: linker-dead-stripped function disabled in our object (rewind: in the original source, stripped by the retail linker; the port does not need it either). */
-#if 0
 void rewind(FILE* stream)
 {
     stream->file_state.error = 0;
     _fseek(stream, 0, SEEK_SET);
     stream->file_state.error = 0;
 }
-#endif
