@@ -7,41 +7,45 @@ by natural source when we find the real shape (also better for the PC port).
 Compiler `#pragma`s are not aids (project decision, 2026-11-04): they are legitimate source controls and
 may be used anywhere. Rows below that mention pragmas are aids only for their other items.
 
-Each one carries a `MATCHING-AID:` comment. List them with:
+Tagged entries carry a `MATCHING-AID:` comment; other counted families and untagged OPEN debt are listed separately below. List the tags with:
 
     git grep -n "MATCHING-AID"
 
-## Current list (2026-12-01, counted from source)
+## Current list (2026-12-02, reconciled with the live scanner)
 
-Reconciled against the source on 2026-12-01: every counted site below is live in `src/game` / `include/game` (a `MATCHING-AID` tag, a call or definition under a mangled name, `NoCaption`, `BuildMode()` with `build == kBuildRetail`, `ClampedMax`, or an open unproven-form tag); duplicate, stale and already-resolved verdict rows are marked so in handoff/AIDS_VERDICTS_2026-11-16.tsv. The old 66 under-counted (untagged by-name calls, one row standing for many NoCaption/BuildMode sites) and over-counted (duplicate and stale rows).
+Reconciled on 2026-12-02 against `recount.py`, the current source and handoff/AIDS_VERDICTS_2026-11-16.tsv. Historical verdict rows are not a counter: multiple rows can describe the same site, and an OPEN name/form record need not match the scanner's patterns.
 
-**37 game sites** (recount.py, 2026-12-02; -6 novtable macros reclassified as legitimate source, user decision; +1 G10 V0870 len2; +1 chalpath BarArt non-POD, user-approved): 28 kept tricks and 9 open unproven forms (the 13 pool-string reconstructions were reclassified as legitimate source, see below). The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
+**37 scanner-counted entries**: 15 `MATCHING-AID` tags, 2 by-name ctor/dtor call sites, 12 NoCaption sites and 8 BuildMode-pattern entries. Of these, **33 are retained entries and 4 are OPEN tags**. The nine existing OPEN records below include **five additional untagged records outside that total**; subtracting all nine from 37 produced the incorrect old “28 kept + 9 open” split. This bookkeeping change does not reclassify those five records or remove their debt. The six novtable sites were already reclassified by the user-approved 669a61484a (43 -> 37); older 43-site totals predate that change.
 
-### Kept tricks (28)
+The scanner has a known scope defect: its eighth BuildMode entry is the commented example in `include/game/buildquery.h:14`, while the real enum selector `aidriver.cpp::EvaluateBuildQueryCase` is not recognized (`switch`, value 1). Thus 37 is a reproducible scanner total, **not a complete census of every unproven source form**. The two NoCaption header entries are also part of its declared counting scope. New G10 helper-name drafts are separate naming debt, not extra counted tricks; see [G10 helper audit prep](g10_helper_audit.md).
+
+The SDK/MSL libraries carry another **50** `MATCHING-AID` tags (GXTexture.c 31, MSL 18, db_console 1), all linker-strip stand-ins excluded from this game scanner. The 13 pool-string reconstructions and six novtable sites remain legitimate under the recorded user decisions.
+
+### Retained scanner entries (33)
 
 | Kind | Count | Sites | Why it is still there |
 |---|---|---|---|
 | Walker / loop register order | 3 | fire.cpp:1021, treehit.cpp:162, boostman.cpp:170 (artanim ~ArtPlayer walker removed 2026-12-02: inline FreeAnims with `for (int i = list->Count(); i-- > 0;)`; precip offset/pointer variable removed 2026-12-02: the view records start at +4 in the world state, plain `&world->views[view]`; objplace DynVec self copy removed 2026-12-02: DynVec derives from ArrayRef, whose destructor gives the constructor its own copy of this) | named byte-offset walkers or a self-pointer copy that set retail's loop registers; no natural exact form yet (ATTEMPTS has the mechanisms) |
-| One-field struct / cast numbering | 4 | betarace.cpp:3639, unk_80116BD4.c:435, unk_80116BD4.c:1121, cardmg.cpp:600 | a field or cast write that only changes numbering or read order |
-| Helper shapes | 1 | carbody.cpp:2339 | invented compare helpers that materialise values (mfcr) |
+| One-field struct / cast numbering | 4 | betarace.cpp:3657, unk_80116BD4.c:435, unk_80116BD4.c:1121, cardmg.cpp:600 | a field or cast write that only changes numbering or read order |
+| Helper shapes | 1 | carbody.cpp:2335 | invented compare helpers that materialise values (mfcr) |
 | Linker name / by-name ctor, dtor or table | 4 | collisionsound.cpp:103, collisionsound.cpp:236, panelvol.cpp (RagdollShape), water.cpp RenderBody (Viewport) | constructors, destructors or tables reached by mangled name; transitional until the shared vector/shape/widget types exist (port task) |
 | NoCaption union stand-in | 12 | captionctx.h, menu.h, achview.cpp, carpick.cpp, frname.cpp, garage.cpp fn_8024DAE0, garage.cpp DisplayCarUnlockScreen, mroll.cpp fn_8023FF1C, mroll.cpp AddFocus, multievt.cpp SelectLocationMenu, multievt.cpp DisplayCourseSelectionMenu, recscreen.cpp | no shared natural caption form yet |
-| BuildMode() late-folded test (approved shared spelling; simpler form 2026-12-01) | 7 | achview.cpp, aicar.cpp, cardmg.cpp, interlude.cpp, playcar.cpp, recscreen.cpp, tedash.cpp | an always-true test standing in for retail's late-folded test, now a plain enum local: `BuildKind build = BuildMode(); if (build == kBuildRetail)` (game/buildquery.h: enum + inline query, no class). IRO does not constant-propagate an enum-typed local (IRO_is_CPtypeequal: the promoted use type differs from the def), so the test survives to the back-end fold; an int local folds early. Reclassification as legitimate source is a pending user decision (handoff/MORNING_QUEUE_2026-12-02.md; evidence handoff/dossier/trick_families_2026-12-02/NOTES.md) |
+| BuildMode-pattern entries (approved shared spelling; simpler form 2026-12-01) | 8 | seven tests: achview.cpp, aicar.cpp, cardmg.cpp, interlude.cpp, playcar.cpp, recscreen.cpp, tedash.cpp; plus the header example at buildquery.h:14 | an always-true test standing in for retail's late-folded test, now a plain enum local: `BuildKind build = BuildMode(); if (build == kBuildRetail)` (game/buildquery.h: enum + inline query, no class). IRO does not constant-propagate an enum-typed local (IRO_is_CPtypeequal: the promoted use type differs from the def), so the test survives to the back-end fold; an int local folds early. Reclassification as legitimate source is a pending user decision (handoff/MORNING_QUEUE_2026-12-02.md; evidence handoff/dossier/trick_families_2026-12-02/NOTES.md) |
 | Non-POD table type (user-approved 2026-12-01, links chalpath) | 1 | chalpath.cpp BarArt (declared-only operator=) | MWCC treats a const POD object as "safe const" and lifts its loads above the prologue stwu; retail copies the bar tables after it, like a brace-init image. Natural near-miss on file: helpers inline + an over-512 inline wrapper gives retail order and .rodata with plain images, MenuDoChallengeMode 252 rows (handoff/chalpath_link_variants/README_round5_2026-12-01.md) |
 
-### Open unproven forms (9)
+### Existing OPEN name/form records (9; four counted, five outside the scanner)
 
-| Site | Form |
-|---|---|
-| carbody.cpp:337 | dead `-2.0f * a` that sets .sdata2 order (b4fd5348a4) |
-| carbody.cpp:341 | read + write-back `F32(p,0x1C) / 1.0f` (5be8e99bf1) |
-| drone.cpp:1014 | compiled-out delete keeps the dtor's vptr store |
-| skagbag.cpp:57 | SkagVec<T>::At accessor (name unproven) |
-| skagbag.cpp:183 | Dot2(ax, bx, ay, by) (helper unproven) |
-| mroll.cpp:617 | RollItem(int, s32*& base, s32* d, ...) ctor |
-| heightfld.cpp:484 | `const f32& cell = lbl_80562B60;` |
-| xlobj.cpp:533 | dead ShadowCellSize(int) for .sdata2 order |
-| unk_801BD620.cpp:1377 | unused `f32 len2` of the V0870 copy keeps it whole in its retail home while the scale reads V0980 (fn_801BA088) |
+| Site | Form | Included in scanner total? |
+|---|---|---|
+| carbody.cpp:337 | dead `-2.0f * a` that sets .sdata2 order (b4fd5348a4) | yes (tag) |
+| carbody.cpp:341 | read + write-back `F32(p,0x1C) / 1.0f` (5be8e99bf1) | yes (tag) |
+| drone.cpp:1012 | compiled-out delete keeps the dtor's vptr store | yes (tag) |
+| skagbag.cpp:57 | SkagVec<T>::At accessor (name unproven) | no (untagged debt) |
+| skagbag.cpp:183 | Dot2(ax, bx, ay, by) (helper name unproven) | no (untagged debt) |
+| mroll.cpp:617 | RollItem(int, s32*& base, s32* d, ...) ctor (form unproven) | no (untagged debt) |
+| heightfld.cpp:484 | `const f32& cell = lbl_80562B60;` (form unproven) | no (untagged debt) |
+| xlobj.cpp:519 | dead ShadowCellSize(int) for .sdata2 order (form unproven) | no (untagged debt) |
+| unk_801BD620.cpp:1379 | unused `f32 len2` of the V0870 copy keeps it whole in its retail home while the scale reads V0980 (fn_801BA088) | yes (tag) |
 
 ### Legitimate source, tag removed (2026-12-01)
 
