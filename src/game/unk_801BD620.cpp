@@ -1429,9 +1429,14 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0700.x = Add2(temp_f31, ident.w);
             Vec4f V06D0;
             Vec4f V06C0;
-            V0720.x = V0730.x;
-            Add2To(V06F0.x, temp_f31, (V0700.x / V0720.x));
-            V06D0.x = MulLV(V0720.x, V0720.x);
+            f32 reciprocalSquared;
+            f32 cubicSpeed;
+            f32 polynomialPartial;
+            f32 speed = V0730.x;
+            V0720.x = speed;
+            V06F0.x = Add2(temp_f31, (V0700.x / V0720.x));
+            f32 squaredSpeed = V0720.x * V0720.x;
+            V06D0.x = squaredSpeed;
             V06E0.y = AddLV(temp_f31, V06F0.x);
             Vec4f V06B0;
             V06C0.x = V06D0.x;
@@ -1439,8 +1444,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V06B0.x = temp_f31 + lbl_80562818;
             Vec4f V0690;
             Vec4f V0680;
-            Mul2To(V0710.w, ident.w, V0720.x);
-            Mul2To(V06A0.x, V0720.x, V06B0.x);
+            f32 weightedSpeed = ident.w * V0720.x;
+            V0710.w = weightedSpeed;
+            cubicSpeed = V0720.x * V06B0.x;
+            V06A0.x = cubicSpeed;
             Add2To(V0680.x, temp_f31, lbl_8056281C);  // retail stack object 0x0680 (restored; b72611f6a had dropped it)
             Vec4f V0670((V06C0.x * V0680.x));
             Vec4f V0660;
@@ -1453,14 +1460,17 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0620;
             Vec4f V0610;
             Vec4f V0600;  // retail stack object 0x0600 (restored)
-            V0640.x = Add2(V0670.x, V0650.x);
+            polynomialPartial = V0670.x + V0650.x;
+            V0640.x = polynomialPartial;
             V0630.x = AddLV(V0690.x, V0640.x);
             V0610.x = temp_f31 + lbl_80562824;
-            V0600.y = SqV(V06E0.y);
-            Vec4f V05F0(MulLV(V0610.x, V0600.y));
+            reciprocalSquared = V06E0.y * V06E0.y;
+            V0600.y = reciprocalSquared;
+            Vec4f V05F0;
             Vec4f V05E0;
             V05E0.x = temp_f31 + lbl_80562828;
-            Vec4f V05D0((V05E0.x * V06E0.y));
+            Vec4f V05D0(Mul(V05E0.x, V06E0.y));
+            V05F0.x = Mul(V0610.x, V0600.y);
             Vec4f V05C0;
             Vec4f V05B0;
             Vec4f V05A0;
@@ -1469,10 +1479,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Add2To(V05C0.x, temp_f31, lbl_8056282C);
             V05B0.x = Add2(V05D0.x, V05C0.x);
             Vec4f V0580((temp_f31 + lbl_80562830));
-            V05A0.x = V05F0.x + V05B0.x;
+            V05A0.x = AddLV(V05F0.x, V05B0.x);
             V0590.z = AddLV(temp_f31, V05A0.x);
             Vec4f V0570((temp_f31 + lbl_80562834));
-            Vec4f V0560((V0720.x - V0570.x));
+            Vec4f V0560;
+            V0560.x = V0720.x - V0570.x;
             Vec4f V0550(Mul(V0580.x, V0560.x));
             Vec4f V0540(Add2(temp_f31, ident.w));
             Vec4f V0530((MinF(V0550.x, V0540.x)));
