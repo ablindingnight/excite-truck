@@ -1345,8 +1345,7 @@ void fn_80268D94(void) {
 
 void UpdateIdealFollower(void) {
     IdealFollower f(0, 0);
-    const ILPos& at = fn_80136468(&f, fn_80134E34(lbl_80563C28.value));
-    ILPos& pos = const_cast<ILPos&>(at);  // the returned temporary itself (not a const object)
+    ILPos pos = fn_80136468(&f, fn_80134E34(lbl_80563C28.value));
     if (!pos.seg) {
         pos.seg = f.line->points;
     }
