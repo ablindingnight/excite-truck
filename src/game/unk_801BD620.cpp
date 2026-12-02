@@ -449,7 +449,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1900.z = Mul2(V18F0.z, c1D50);
         V1900.w = Mul2(V18F0.w, c1D50);
         Mul2To(V1900.y, V18F0.y, c1D50);
-        V1900.x = Mul2(V18F0.x, c1D50);
+        Mul2To(V1900.x, V18F0.x, c1D50);
         Vec4f V18A0((temp_f31 + ident.w));
         V18B0.z = QMulAdd(V18F0.z, V18F0.z, V18F0.z, V18F0.z);
         Vec4f V1890;
@@ -469,12 +469,12 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Add2To(V1880.x, V1900.y * V1900.z, V1900.x * V1900.w);
         V1B50.x = V1890.y;
         V1B90.y = V1890.z;
-        V1B90.z = Add2(V1B90.w, V1880.y);
+        Add2To(V1B90.z, V1B90.w, V1880.y);
         V1880.y = V1880.z;
         V1B70.y = SubMul(tmp.y, V18A0.z, V18B0.z);
         V1900.w = V1890.x;
         V1B70.z = V1900.w;
-        V1B50.y = Add2(V1B50.w, V1880.x);
+        Add2To(V1B50.y, V1B50.w, V1880.x);
         V1B50.z = SubMul(tmp.z, oneP, V18B0.y);
         V1B70.x = V1880.y;
         Vec4f V1870(V1BF0);
@@ -1193,7 +1193,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0DA0.y = V1C10.y + V0DB0.y;
             V0DA0.z = V1C10.z + V0DB0.z;
             Vec4f V0D90;
-            V0D90.x = Add2(V0DC0.x, V0DA0.x);
+            Add2To(V0D90.x, V0DC0.x, V0DA0.x);
             
             V0D90.y = V0DC0.y + V0DA0.y;
             Add2To(V0D90.z, V0DC0.z, V0DA0.z);
