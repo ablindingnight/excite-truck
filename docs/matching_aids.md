@@ -45,7 +45,7 @@ The SDK/MSL libraries carry another **50** `MATCHING-AID` tags (GXTexture.c 31, 
 | mroll.cpp:617 | RollItem(int, s32*& base, s32* d, ...) ctor (form unproven) | no (untagged debt) |
 | heightfld.cpp:484 | `const f32& cell = lbl_80562B60;` (form unproven) | no (untagged debt) |
 | xlobj.cpp:519 | dead ShadowCellSize(int) for .sdata2 order (form unproven) | no (untagged debt) |
-| unk_801BD620.cpp:1379 | unused `f32 len2` of the V0870 copy keeps it whole in its retail home while the scale reads V0980 (fn_801BA088) | yes (tag) |
+| unk_801BD620.cpp:1378 (tag), 1380 (len2) | unused `f32 len2` of the V0870 copy keeps it whole in its retail home while the scale reads V0980 (fn_801BA088) | yes (tag) |
 
 ### Legitimate source, tag removed (2026-12-01)
 

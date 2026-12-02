@@ -32,6 +32,6 @@ Review notes from the existing playbook:
 - SqrtF here calls fn_8002B0B0. game/sqrtf.h's SqrtF uses `(f32)sqrt(v)`; these bodies differ. The current source comment already records the port trap. A rename must be independently verified by the matching lane.
 - SqV is by value; shared Sq takes a reference. Renaming or consolidation is not a docs-only operation.
 - To helpers write actual results through references; LV helpers return actual named scalar results. Existing body/shape evidence remains in the ledger/playbook; original API names remain OPEN.
-- The existing unused len2 form is separate debt at **unk_801BD620.cpp:1379** in fn_801BA088. It is one of the four OPEN tags counted by recount.py. A line reference can move with another lane's source commit; the function and len2 identifier are the durable anchors.
+- The existing unused len2 form is separate debt at **unk_801BD620.cpp:1380** (tag at 1378) in fn_801BA088. It is one of the four OPEN tags counted by recount.py. A line reference can move with another lane's source commit; the function and len2 identifier are the durable anchors.
 
 No source comment change, helper-body change, compiler experiment or source adoption was performed for this preparation.
