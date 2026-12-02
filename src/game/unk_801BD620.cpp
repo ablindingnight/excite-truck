@@ -733,9 +733,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1700.y = rowC7->y;
         V1700.z = rowC7->z;
         V1700.w = rowC7->w;
-        V16F0.y = V1700.y;
-        MVec4* rowB3 = &t[b + 3];
         V16F0.x = V1700.x;
+        MVec4* rowB3 = &t[b + 3];
+        V16F0.y = V1700.y;
         V16F0.z = V1700.z;
         V16F0.w = V1700.w;
         V16E0.x = rowB3->x;
