@@ -13,6 +13,8 @@
 #include "game/menu.h"
 #include "game/menuwidget_inl.h"
 #include "game/gxcanvas.h"
+// This unit creates gText objects, so it sees gText's last virtual without the pure specifier (see uiwidget.h).
+#define GTEXT_SLOT8C_PURE
 #include "game/uiwidget.h"
 #include "game/locstring.h"
 
@@ -599,9 +601,6 @@ void* operator new(unsigned long size, const char* tag);
 extern "C" char* strstr(const char*, const char*);
 extern "C" int abs(int);
 extern "C" void* fn_80215270(int, int);
-// MATCHING-AID (transitional): the factory still calls gText's constructor by linker name: its table has a pure 0x8C
-// slot, and MWCC refuses a new-expression on an abstract class.
-extern "C" WidgetFragment* __ct__5gTextFiiiP11OwnedWidgetPv(WidgetFragment*, int, int, int, void*, void*);
 extern "C" void fn_802E30C8(const char *, ...);
 extern "C" int fn_80129BC4(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
@@ -777,8 +776,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
             break;
         }
         void* image = new ("gTextImage") ResourcePrefix(d->style, (const char*)text->value);
-        p = (WidgetFragment*)operator new(0x258, "gText");
-        if (p) p = __ct__5gTextFiiiP11OwnedWidgetPv(p, d->x, d->y, d->kind, image, 0);
+        p = (WidgetFragment*)new ("gText") gText(d->x, d->y, d->kind, (OwnedWidget*)image, 0);
         widgets[count++] = p;
         break;
     }
@@ -832,11 +830,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         const char* path = text ? (const char*)text->value : d->name;
         void* watched = useStyle ? (void*)d->style : (value ? value->value : 0);
         if (strstr(path, ".img")) {
-            p = (WidgetFragment*)operator new(0x258, "imgstamproll");
-            if (p) {
-                void* image = new ("imgimg") AnimationPrefix(path, d->dx, d->dy);
-                p = __ct__5gTextFiiiP11OwnedWidgetPv(p, d->x, d->y, d->kind, image, watched);
-            }
+            p = (WidgetFragment*)new ("imgstamproll") gText(d->x, d->y, d->kind, (OwnedWidget*)new ("imgimg") AnimationPrefix(path, d->dx, d->dy), watched);
             widgets[count++] = p;
             break;
         }

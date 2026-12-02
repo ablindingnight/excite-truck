@@ -309,10 +309,17 @@ public:
     virtual ~gText(void);                        // fn_802199D0 (empty)
     virtual int Slot88(void);                    // inline fn_802298DC
 #ifdef __MWERKS__
-    virtual void Slot8C(void) = 0;               // 0x8C: pure in retail's table (meaning unknown)
+    // NOTE (user-approved 2026-12-02): slot 0x8C is pure in retail's table (it holds 0), yet retail's uiapi creates
+    // gText objects with plain new-expressions, which MWCC refuses for an abstract class. So the unit that emits the
+    // table saw `= 0` here and uiapi did not: uiapi.cpp defines GTEXT_SLOT8C_PURE empty before this header. That one
+    // specifier is the whole difference (same size, layout and slots). The slot's meaning is unknown.
+#ifndef GTEXT_SLOT8C_PURE
+#define GTEXT_SLOT8C_PURE = 0
+#endif
+    virtual void Slot8C(void) GTEXT_SLOT8C_PURE;  // 0x8C
 #else
-    // PORT: retail's gText table has a pure slot 0x8C, but gText objects are built (by-name ctor); a pure slot makes
-    // the class abstract and clang compiles its deleting destructor to a trap. Plain and empty on the host (never called).
+    // PORT: a pure slot would make the class abstract and clang compiles its deleting destructor to a trap. Plain and
+    // empty on the host (never called).
     virtual void Slot8C(void) {}
 #endif
     void* watched;               // 0x254
