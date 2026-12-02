@@ -7,6 +7,7 @@
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 #include "game/vec3_init.h"
+#include "game/vpos.h"
 
 
 
@@ -50,6 +51,13 @@ struct MLVec4 {
         w = MLScalarLane(w_);
     }
     f32 x, y, z, w;
+};
+
+// An MVec4 built by out-of-line constructors (retail calls them on PostUpdateCar's temporaries; MVec4's own
+// constructors are inline). Name unproven.
+struct MassVec : MVec4 {
+    MassVec(f32 x, f32 y, f32 z);
+    MassVec(f32 x, f32 y, f32 z, f32 w);
 };
 
 struct MassSet {
@@ -123,12 +131,9 @@ void InitializeVehiclePhysicsParams(CarSetup* out);
 void* memcpy(void* dst, const void* src, size_t n);
 void fn_802E30C8(const char* fmt, ...);  // debug print
 void fn_801BA088(void* t, s16 a, s16 b, s16 c);
-void __ct__4VPosFfff(ValVec3* v, f32 x, f32 y, f32 z);
 s32 lbl_8055A920 = -1;
-MVec4* CopyVector4(MVec4* out, const MVec4* in);
-MVec4* SetVector4Components(MVec4* out, f32 x, f32 y, f32 z, f32 w);
-MVec4* fn_801BF164(MVec4* out, const MVec4* in);
-MVec4* SetVector3Components(MVec4* out, f32 x, f32 y, f32 z);
+MVec4* CopyVector4(MVec4* out, const MVec4& in);
+MVec4* fn_801BF164(MVec4* out, const MVec4& in);
 void fn_801BF198(ValVec3* out, const ValVec3* in);
 void fn_801BF0C4(ValVec3* p, ValVec3* n, void* h, s32* surface);
 }
@@ -495,8 +500,6 @@ void fn_801BEDA8(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32*
 static inline void PostUpdateCar(int car) {
     int i;
     s32 surface;
-    ValVec3 p, up, pt, n;
-    MVec4 t0, t1, t2, t3, t4, t5;
     memcpy(&lbl_80436D48[0], &lbl_8055E794[car], sizeof(MassSet));
     memcpy(&lbl_80436D48[0xB], &lbl_8055E798[car], sizeof(ContactSet));
     memcpy(&lbl_80436D48[0x2A], &lbl_8055E79C[car], sizeof(CrossSet));
@@ -510,28 +513,28 @@ static inline void PostUpdateCar(int car) {
     CxEntry* cx = &lbl_8055E7A4[car];
     ContactSet* cs = &lbl_8055E798[car];
     MassSet* m = &lbl_8055E794[car];
-    DefaultConstructVec3(&p);
+    Vec3Storage p;
     fn_801BF198(&p, (ValVec3*)&m->pos);
     if (!fn_801BD628(&p)) {
         fn_802E30C8("CarPostUpdate: illegal mass position (%f %f %f)", p.x, p.y, p.z);
-        fn_801BF164(&m->pos, SetVector3Components(&t0, MassListZero(), 100.0f, MassListZero()));
-        CopyVector4(&m->quat, SetVector4Components(&t1, MassListZero(), MassListZero(), MassListZero(), MassListOne()));
-        fn_801BF164(&m->vel, fn_801BF164(&m->v60, SetVector3Components(&t2, MassListZero(), MassListZero(), MassListZero())));
-        CopyVector4(&cs->v0, CopyVector4(&cs->v10, CopyVector4(&cs->v20, CopyVector4(&cs->v30,
-            SetVector4Components(&t3, MassListZero(), MassListZero(), MassListZero(), MassListZero())))));
+        fn_801BF164(&m->pos, MassVec(MassListZero(), 100.0f, MassListZero()));
+        CopyVector4(&m->quat, MassVec(MassListZero(), MassListZero(), MassListZero(), MassListOne()));
+        fn_801BF164(&m->vel, *fn_801BF164(&m->v60, MassVec(MassListZero(), MassListZero(), MassListZero())));
+        CopyVector4(&cs->v0, *CopyVector4(&cs->v10, *CopyVector4(&cs->v20, *CopyVector4(&cs->v30,
+            MassVec(MassListZero(), MassListZero(), MassListZero(), MassListZero())))));
         fn_801BF198(&p, (ValVec3*)&m->pos);
     }
-    DefaultConstructVec3(&up);
+    Vec3Storage up;
     fn_801BF198(&up, (ValVec3*)&m->rot[2]);
     for (i = 0; i < 4; i++) {
-        DefaultConstructVec3(&pt);
+        Vec3Storage pt;
         fn_801BF198(&pt, &cs->pts[i].p);
         surface = 0xFF;
-        __ct__4VPosFfff(&n, MassListZero(), MassListOne(), MassListZero());
-        fn_801BF0C4(&pt, &n, cx, &surface);
+        VPos n(MassListZero(), MassListOne(), MassListZero());
+        fn_801BF0C4(&pt, (ValVec3*)&n, cx, &surface);
         cx->surface[i] = surface;
-        CopyVector4((MVec4*)&cs->nrm[i], SetVector4Components(&t4, n.x, n.y, n.z, pt.y));
-        fn_801BF164((MVec4*)&cs->ref[i], SetVector3Components(&t5, pt.x, pt.y, pt.z));
+        CopyVector4((MVec4*)&cs->nrm[i], MassVec(n.x, n.y, n.z, pt.y));
+        fn_801BF164((MVec4*)&cs->ref[i], MassVec(pt.x, pt.y, pt.z));
     }
 }
 
@@ -550,35 +553,33 @@ void fn_801BF0C4(ValVec3* p, ValVec3* n, void* h, s32* surface) {
     }
 }
 
-MVec4* CopyVector4(MVec4* out, const MVec4* in) {
-    out->x = in->x;
-    out->y = in->y;
-    out->z = in->z;
-    out->w = in->w;
+MVec4* CopyVector4(MVec4* out, const MVec4& in) {
+    out->x = in.x;
+    out->y = in.y;
+    out->z = in.z;
+    out->w = in.w;
     return out;
 }
 
-MVec4* SetVector4Components(MVec4* out, f32 x, f32 y, f32 z, f32 w) {
-    out->x = x;
-    out->y = y;
-    out->z = z;
-    out->w = w;
+MassVec::MassVec(f32 x, f32 y, f32 z, f32 w) {
+    this->x = x;
+    this->y = y;
+    this->z = z;
+    this->w = w;
+}
+
+MVec4* fn_801BF164(MVec4* out, const MVec4& in) {
+    out->x = in.x;
+    out->y = in.y;
+    out->z = in.z;
+    out->w = in.w;
     return out;
 }
 
-MVec4* fn_801BF164(MVec4* out, const MVec4* in) {
-    out->x = in->x;
-    out->y = in->y;
-    out->z = in->z;
-    out->w = in->w;
-    return out;
-}
-
-MVec4* SetVector3Components(MVec4* out, f32 x, f32 y, f32 z) {
-    out->x = x;
-    out->y = y;
-    out->z = z;
-    return out;
+MassVec::MassVec(f32 x, f32 y, f32 z) {
+    this->x = x;
+    this->y = y;
+    this->z = z;
 }
 
 void fn_801BF198(ValVec3* out, const ValVec3* in) { out->Set(in->x, in->y, in->z); }
