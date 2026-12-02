@@ -32,9 +32,8 @@ int fn_80139B5C(RaceCarRec* car, Bound* b);  // inside bound
 RaceCarRec* fn_8017960C(int id);
 }
 
-// MATCHING-AID (linker-strip stand-in, as COLLSHAPE_BASE_DECL): retail keeps IRaceListener tables only in other units;
-// techdemo's weak copy is a duplicate the linker strips (this .data is not addressed from the section start).
-class __declspec(novtable) IRaceListener {
+// NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
+class IRaceListener {
 public:
     virtual void a0(void) = 0;
     virtual void a1(void) = 0;
@@ -48,8 +47,8 @@ void fn_801777CC(IRaceListener* l);
 void fn_801777D0(IRaceListener* l);
 }
 
-// MATCHING-AID (novtable, plausible original): no TriggerMaster table exists in any retail unit (its vptr stores are dead).
-class __declspec(novtable) TriggerMaster {
+// NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
+class TriggerMaster {
 public:
     virtual ~TriggerMaster(void) {}
     virtual void Draw(void) = 0;

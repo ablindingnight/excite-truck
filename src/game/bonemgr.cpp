@@ -20,10 +20,8 @@ void operator delete[](void* p);
 
 extern char lbl_80346798[];  // defined in stub16.cpp (.data, not const in retail)
 
-// MATCHING-AID (novtable, plausible original): retail has no AllocBuf table or destructor in any unit (StackAlloc's
-// destructor inlines buf = 0 and its base vptr store is gone); without novtable this unit emits a dead weak
-// __vt__8AllocBuf the linker strips (objdiff .data 92.31). Same reading as chalpath PathNode.
-class __declspec(novtable) AllocBuf {
+// NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
+class AllocBuf {
 public:
     AllocBuf(const char* n, s32 s, u8* b) {
         name = n;

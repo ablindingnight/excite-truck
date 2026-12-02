@@ -15,7 +15,7 @@ Each one carries a `MATCHING-AID:` comment. List them with:
 
 Reconciled against the source on 2026-12-01: every counted site below is live in `src/game` / `include/game` (a `MATCHING-AID` tag, a call or definition under a mangled name, `NoCaption`, `BuildMode() == kBuildRetail`, `ClampedMax`, or an open unproven-form tag); duplicate, stale and already-resolved verdict rows are marked so in handoff/AIDS_VERDICTS_2026-11-16.tsv. The old 66 under-counted (untagged by-name calls, one row standing for many NoCaption/BuildMode sites) and over-counted (duplicate and stale rows).
 
-**58 game sites** (recount.py, 2026-12-01 late): 50 kept tricks and 8 open unproven forms (the 13 pool-string reconstructions were reclassified as legitimate source, see below). The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
+**53 game sites** (recount.py, 2026-12-01 late): 45 kept tricks and 8 open unproven forms (the 13 pool-string reconstructions were reclassified as legitimate source, see below). The SDK/MSL libraries carry another 50 `MATCHING-AID` tags, all linker-dead-stripped functions or data disabled in our objects (GXTexture.c 31, MSL 18, db_console 1); they are listed by `git grep -n MATCHING-AID -- libs` and are not counted above.
 
 ### Kept tricks (50)
 
@@ -26,7 +26,7 @@ Reconciled against the source on 2026-12-01: every counted site below is live in
 | Helper shapes | 1 | carbody.cpp:2339 | invented compare helpers that materialise values (mfcr) |
 | Dtor keeps its vtable store | 2 | trackmod.cpp:925, trackobj.cpp:1791 | an empty inline teardown call; an empty body drops the store (3 rows) |
 | Linker name / by-name ctor, dtor or table | 7 | collshape.h:23, collshape.h:32, betarace.cpp:30, sphcoll.cpp:8, uiapi.cpp:602 (gText only), collisionsound.cpp:103, collisionsound.cpp:236, panelvol.cpp (RagdollShape), water.cpp RenderBody (Viewport) | constructors, destructors or tables reached by mangled name; transitional until the shared vector/shape/widget types exist (port task) |
-| Novtable / linker-strip stand-ins | 9 | trackmod.h:9, trackinst.h:10, techdemo.cpp:35, techdemo.cpp:51, bonemgr.cpp:23, filecd.cpp:24, sdmp3.cpp:171, chalpath.cpp:156, ball.cpp:202 | decide which units keep dead weak tables (retail has none there) |
+| Novtable / linker-strip stand-ins | 4 | trackmod.h:9, trackinst.h:10, sdmp3.cpp:171, chalpath.cpp:156 (ball, bonemgr, filecd and techdemo x2 removed 2026-12-01 with the user's approval: natural form, main.dol byte-identical, only their .data objdiff score drops) | decide which units keep dead weak tables (retail has none there) |
 | NoCaption union stand-in | 12 | captionctx.h, menu.h, achview.cpp, carpick.cpp, frname.cpp, garage.cpp fn_8024DAE0, garage.cpp DisplayCarUnlockScreen, mroll.cpp fn_8023FF1C, mroll.cpp AddFocus, multievt.cpp SelectLocationMenu, multievt.cpp DisplayCourseSelectionMenu, recscreen.cpp | no shared natural caption form yet |
 | BuildMode() == kBuildRetail (approved shared spelling) | 7 | achview.cpp, aicar.cpp, cardmg.cpp, interlude.cpp, playcar.cpp, recscreen.cpp, tedash.cpp | an always-true query standing in for retail's late-folded test (game/buildquery.h) |
 | User-approved fallback | 1 | sdmp3.cpp ClampedMax (3 uses) | reads through a pointer only to stop MWCC's min speculation |
