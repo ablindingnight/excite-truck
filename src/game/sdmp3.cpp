@@ -551,24 +551,17 @@ int ValidateMp3Format(MP3Info* info, int strict) {
 #define SyncAt(b) ((b)[0] == 0xFF && ((b)[1] & 0xE0) == 0xE0)
 #define SyncIdx(p, k) ((p)[k] == 0xFF && ((p)[(k) + 1] & 0xE0) == 0xE0)
 
-// aid stand-in, unproven: retail's clamp arms are non-speculated; only a pointer-variable deref reproduces it
-// (sibling fn_802EB7D4 speculates; flags ruled out). MWCC speculates any min whose arms are a constant or plain local.
-static inline int ClampedMax(int v, int hi) {  // name unproven
-    int* p = &v;
-    if (*p > hi) return hi;
-    return *p;
+// The smaller of two ints, written with returns: MWCC keeps both arms behind the branch for this form, as retail
+// does at every use below; a ?: or an if/else assignment is turned into a select that loads one arm early.
+static inline int Min(int a, int b) {  // name unproven
+    if (a < b) return a;
+    return b;
 }
 
-/* Helper name unproven */ // read-size clamp; inherited pointer-arm stand-in remains PROVISIONAL.
-static inline int ClampedMp3ReadSize(int value, int remaining) {
-    int* p = &value;
-    return value < remaining ? *p : remaining;
-}
-
+/* Helper name unproven */ // free bytes in the output ring ahead of the read position
 static inline int Mp3RingFreeSpace(s32 readPosition) {
-    s32* p = &readPosition;
-    return lbl_805600B8 < readPosition ? readPosition - lbl_805600B8
-                                     : lbl_805600A4 - (lbl_805600B8 - *p);
+    if (lbl_805600B8 < readPosition) return readPosition - lbl_805600B8;
+    return lbl_805600A4 - (lbl_805600B8 - readPosition);
 }
 
 /* Helper name unproven */ // complete decode loop with caller-owned scratch and carried progress.
@@ -581,7 +574,7 @@ static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s3
             break;
         }
         skip = -1;
-        for (i = 0; i < ClampedMax(n, 0x400); i++) {
+        for (i = 0; i < Min(0x400, n); i++) {
             idx = off + i;
             // Byte-offset pointer form unproven; mirrors the outer sync scan.
             if (lbl_805600A8[idx] == 0xFF && (((u8*)(idx + (u32)lbl_805600A8))[1] & 0xE0) == 0xE0) {
@@ -771,7 +764,7 @@ void* fn_802EAB28(void* arg) {
                 fn_802E30C8("mp3: perhaps not enough bytes left?");
             }
             int n = lbl_805600AC;
-            n = ClampedMp3ReadSize(n, left);
+            n = Min(n, left);
             int done = 1;
             if (pos >= size) {
                 done = 1;
@@ -865,7 +858,7 @@ void* fn_802EAB28(void* arg) {
                 }
                 if (!hdr) {
                     int found = 0;
-                    for (int i = 0; i < ClampedMax(n, 0x400); i++) {
+                    for (int i = 0; i < Min(0x400, n); i++) {
                         if (lbl_805600A8[i] == 0xFF && (((u8*)(i + (u32)lbl_805600A8))[1] & 0xE0) == 0xE0) {
                             if (i) {
                                 fn_802E30C8("mp3: found header frame sync at %d", i);
