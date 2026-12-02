@@ -313,6 +313,7 @@ public:
     virtual void Draw(TObj* list);
     virtual void Add(void* scene, const TObj* o, s32 id);
     XFadeList* List(void* scene);
+    bool HasFaders(void) const { return faders != 0; }
 
     XFader* faders;   // offset 0x4
     XFadeList* list;  // offset 0x8
@@ -921,11 +922,14 @@ inline void OptTerrainTMH::Link(int a, void* b, int c, void* d, int e) {
     fn_802CD33C(d, e, 0);
 }
 
-// MATCHING-AID: the target keeps this dtor's own vtable store, which MWCC only does when the body
-// had a call; a stripped (empty inline) debug call stands in for it (cf. smoke SmokeNop, panelvol DbgLine).
-static inline void XFaderTeardown(XFader* faders) {}
-
-inline XFaderTMH::~XFaderTMH(void) { XFaderTeardown(faders); }
+// The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream
+// (`if (!isGood()) OS_REPORT(...)`, tp): the inline test that is left is what keeps the destructor's own vtable store.
+// Accessor name and the reported condition are unproven.
+inline XFaderTMH::~XFaderTMH(void) {
+    if (!HasFaders()) {
+        // OS_REPORT(...): compiled out in the release build
+    }
+}
 
 inline void XFaderTMH::Swap(TObj* o) {
     u8* p = (u8*)&o->d2C;
