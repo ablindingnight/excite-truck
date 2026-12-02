@@ -8,6 +8,7 @@ class RigidBody {public:void VelAt(RVec3* out,const RVec3* at);};
 class ModuleTag {public:ModuleTag(){RegisterModuleTag(this);}u8 flag;ModuleTag* next;};
 
 typedef unsigned long size_t;
+void* operator new(size_t, const char*);
 struct OwnedSound { virtual ~OwnedSound(); };
 struct Channel {virtual ~Channel();virtual void Slot0c();virtual void Slot10();virtual int Start(const char*);virtual void Slot18();virtual void Slot1c();virtual void Stop();virtual int Status();};
 struct SoundHandle: OwnedSound {u32 unknown4;float gain;Channel* channel;char pad[0x39];u8 playing,paused,stopped,unknown4c,dirty;};
@@ -16,11 +17,10 @@ struct Body { char pad[0x10]; u32 tag; char pad14[0x6c-0x14]; short material; ch
 struct Contact { void* vtable; Body* body; char pad[0x18]; int kind; };
 struct Message { u32 words[14]; };
 struct OwnedSound;
-// A collision-sound slot (vtable lbl_80335DAC; class name unproven). Its dtor (fn_801B3C98) is out-of-line after the
-// ctor; fn_801B3BD4, the element dtor handed to __construct_array, repeats its body (see the MATCHING-AID there).
+// A collision-sound value (vtable lbl_80335DAC; class name unproven).
 struct Entry {
-    Entry(void);  // fn_801B3C64
-    virtual ~Entry(void);
+    inline Entry(void);  // inline member constructor
+    virtual inline ~Entry(void);
     float a,b,c,d,e,f;
     void* sound;
     u32 key1,key2;
@@ -28,9 +28,11 @@ struct Entry {
 };
 struct SndPool { void* items; int count,index; };
 struct Node { u32 key; SndPool* pool; Node* left; Node* right; };
-struct Manager { SndPool pools[6]; Node nodes[43]; Node* root; Entry entries[16]; int next; };
+// PROVISIONAL natural containment hypothesis; original type names unknown.
+struct CollisionSoundSlot { Entry value; };
+struct CollisionSoundManager { CollisionSoundManager(void); ~CollisionSoundManager(void); SndPool pools[6]; Node nodes[43]; Node* root; CollisionSoundSlot entries[16]; int next; };
 typedef char EntrySize[(sizeof(Entry)==0x2c)?1:-1];
-typedef char ManagerSize[(sizeof(Manager)==0x5c0)?1:-1];
+typedef char ManagerSize[(sizeof(CollisionSoundManager)==0x5c0)?1:-1];
 struct SoundInfo { const char* name; int pool; float gain; };
 struct SoundTuple { const char* name; float gain; };
 struct KeyInfo { int pool,first,second; };
@@ -64,16 +66,6 @@ public:
     virtual float vf60(void);
 };
 
-#ifndef __MWERKS__
-/* PORT: MWCC path keeps retail's linker-name form, see FACTS 13e */
-// Outside the extern "C" block below: constructs the Manager's entries with Entry's constructor.
-#include <new>
-static void ConstructEntries(Entry* e, int n) {
-    for (int i = 0; i < n; i++) {
-        new (&e[i]) Entry;
-    }
-}
-#endif
 
 extern "C" {
 extern const SoundInfo lbl_802F9630[13];
@@ -88,7 +80,7 @@ void __destroy_arr(void*,void*,int,int);
 void* Create3DSound(const char*,int,void*,void*);
 void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
 extern char lbl_80335D3C[],lbl_80335D80[];extern int lbl_80435C50[8];
-extern Manager* lbl_8055E6C0;
+extern CollisionSoundManager* lbl_8055E6C0;
 void* __nw__FUlPCc(unsigned long,const char*);
 void* memset(void*,int,size_t);
 void fn_801796CC(int,const Message*,int);
@@ -97,19 +89,13 @@ void PhysReplayUninstallEventHandler(void*);
 void fn_802E317C(const char*,...);
 void __construct_array(void*,void*,void*,int,int);
 extern ModuleTag lbl_8055E6B8;
-Manager* InitializeCollisionSoundManager(Manager*);
-void* fn_801B3BD4(Entry*,int);
-#ifdef __MWERKS__
-// MATCHING-AID (by name): the Manager ctor below hands the Entry ctor to __construct_array by its linker name.
-extern "C" Entry* __ct__5EntryFv(Entry*);
-#endif
-Manager* DestroySoundManager(Manager*,int);
-void fn_801B3DBC(Manager*);
-void InitializeSoundPools(Manager*);
-void fn_801B4204(Manager*);
-void InitializeCollisionSounds(Manager*);
-void ClearCollisionEntries(Manager*);
-Node* FindNodeByKey(Manager*,Node*,u32);
+
+void fn_801B3DBC(CollisionSoundManager*);
+void InitializeSoundPools(CollisionSoundManager*);
+void fn_801B4204(CollisionSoundManager*);
+void InitializeCollisionSounds(CollisionSoundManager*);
+void ClearCollisionEntries(CollisionSoundManager*);
+Node* FindNodeByKey(CollisionSoundManager*,Node*,u32);
 
 
 struct V3 {float x,y,z;};
@@ -135,11 +121,11 @@ float PSVECMag(const V3*);
 void fn_801B5360(int,const void*,int);
 void fn_801B85E0(Body*,Body*,const V3*,const V3*);
 void fn_801B3084(Body*,Body*,const V3*,const V3*);
-int fn_801B3DC0(Manager*,u32,u32);
-void PlayCollisionSound(Manager*,const Vec3*,Contact*,Contact*,int,float);
+int fn_801B3DC0(CollisionSoundManager*,u32,u32);
+void PlayCollisionSound(CollisionSoundManager*,const Vec3*,Contact*,Contact*,int,float);
 int CompareNodeKeys(const Node*,const Node*);
-Node* fn_801B447C(Manager*,Node*,int);
-void* fn_801B4570(Manager*,u32);
+Node* fn_801B447C(CollisionSoundManager*,Node*,int);
+void* fn_801B4570(CollisionSoundManager*,u32);
 inline void ScaleVInto(const V3& p,const float& f,V3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
 
 
@@ -159,7 +145,7 @@ int fn_801B3390(){return 0x14;}
 
 int fn_801B3398(const Message* input){Message message=*input;fn_801796CC(1,&message,0x38);return 0x38;}
 
-void fn_801B3448(){Manager* p=(Manager*)__nw__FUlPCc(0x5c0,lbl_80335D3C);if(p)p=InitializeCollisionSoundManager(p);lbl_8055E6C0=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)fn_801B3398);}
+void fn_801B3448(){CollisionSoundManager* p=new (lbl_80335D3C) CollisionSoundManager;lbl_8055E6C0=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)fn_801B3398);}
 
 void fn_801B34A4(){fn_801B3DBC(lbl_8055E6C0);memset(lbl_80435C50,0,0x20);}
 
@@ -227,40 +213,29 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const V3* position,
 
 void fn_801B3B24(u8*, void*, void*){}
 
-void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)fn_801B3390);PhysReplayUninstallEventHandler((void*)fn_801B3398);DestroySoundManager(lbl_8055E6C0,1);lbl_8055E6C0=0;}
+void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)fn_801B3390);PhysReplayUninstallEventHandler((void*)fn_801B3398);delete lbl_8055E6C0;lbl_8055E6C0=0;}
 
-#ifdef __MWERKS__
-Manager* InitializeCollisionSoundManager(Manager* self){__construct_array(self->entries,(void*)__ct__5EntryFv,(void*)fn_801B3BD4,0x2c,16);InitializeSoundPools(self);fn_801B4204(self);InitializeCollisionSounds(self);return self;}
+inline Entry::Entry(void){a=lbl_80562624;b=lbl_80562624;c=lbl_80562624;d=lbl_80562624;e=lbl_80562624;f=lbl_80562624;sound=0;}
+inline Entry::~Entry(void){if(sound){delete (OwnedSound*)sound;sound=0;}}
+
+CollisionSoundManager::CollisionSoundManager(void){InitializeSoundPools(this);fn_801B4204(this);InitializeCollisionSounds(this);}
 
 
-// MATCHING-AID: retail repeats Entry's destructor body here (the element dtor handed to __construct_array); an explicit
-// self->Entry::~Entry() call is not inlined, so this stand-in stores the vtable by its linker name.
-extern "C" void* __vt__5Entry[];
-inline void EntryCleanup(Entry* self){if(self){*(void**)self=__vt__5Entry;if(self->sound){delete (OwnedSound*)self->sound;self->sound=0;}}}
-void* fn_801B3BD4(Entry* self,int destroy){if(self){EntryCleanup(self);if(destroy>0)__dl__FPv(self);}return self;}
-#else
-/* PORT: MWCC path keeps retail's linker-name form, see FACTS 13e */
-// The same behaviour in plain C++: the entries are constructed with Entry's constructor, and the element dtor runs
-// Entry's destructor (Entry's vtable comes from its out-of-line virtual destructor).
-Manager* InitializeCollisionSoundManager(Manager* self){ConstructEntries(self->entries,16);InitializeSoundPools(self);fn_801B4204(self);InitializeCollisionSounds(self);return self;}
-void* fn_801B3BD4(Entry* self,int destroy){if(self){self->Entry::~Entry();if(destroy>0)__dl__FPv(self);}return self;}
-#endif
 
-Entry::Entry(void){a=lbl_80562624;b=lbl_80562624;c=lbl_80562624;d=lbl_80562624;e=lbl_80562624;f=lbl_80562624;sound=0;}
 
-Entry::~Entry(void){if(sound){delete (OwnedSound*)sound;sound=0;}}
 
-Manager* DestroySoundManager(Manager* self,int destroy){if(self){for(int i=0;i<6;i++)__dla__FPv(self->pools[i].items);__destroy_arr(self->entries,(void*)fn_801B3BD4,0x2c,16);if(destroy>0)__dl__FPv(self);}return self;}
 
-void fn_801B3DBC(Manager* self){ClearCollisionEntries(self);}
+CollisionSoundManager::~CollisionSoundManager(void){for(int i=0;i<6;i++)__dla__FPv(pools[i].items);}
 
-int fn_801B3DC0(Manager* self,u32 first,u32 second){
- Entry* entry=self->entries;
+void fn_801B3DBC(CollisionSoundManager* self){ClearCollisionEntries(self);}
+
+int fn_801B3DC0(CollisionSoundManager* self,u32 first,u32 second){
+ CollisionSoundSlot* entry=self->entries;
  int found=0;
  int i=0;
  while(found==0&&i<16){
   found=0;
-  if(entry->key1==first&&entry->key2==second&&entry->time>lbl_8055E3C8-lbl_80562630)found=1;
+  if(entry->value.key1==first&&entry->value.key2==second&&entry->value.time>lbl_8055E3C8-lbl_80562630)found=1;
   entry++;
   i++;
  }
@@ -271,10 +246,10 @@ inline u32 PairKey(int first,int second){if(first<0||second<0)return (u32)-1;u32
 
 #pragma push
 #pragma opt_lifetimes off
-void PlayCollisionSound(Manager* self,const Vec3* position,Contact* first,Contact* second,int secondKind,float amplitude){
+void PlayCollisionSound(CollisionSoundManager* self,const Vec3* position,Contact* first,Contact* second,int secondKind,float amplitude){
  u32 key=PairKey(first->kind,secondKind);
  SoundTuple* choice=(SoundTuple*)fn_801B4570(self,key);
- Entry* entry=self->entries+self->next;
+ Entry* entry=&self->entries[self->next].value;
  const char* name=choice->name;
  Channel* channel=((SoundHandle*)entry->sound)->channel;
  if(channel->Status()!=3)channel->Stop();
@@ -307,23 +282,23 @@ int Sound::vf14(void) { return 0; }
 
 extern "C" {
 
-void InitializeSoundPools(Manager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&lbl_802F9630[at].pool==pool)at++;int count=at-first;if(count<1)fn_802E317C(lbl_80335D50,pool);self->pools[pool].items=__nwa__FUlPCc(count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=lbl_802F9630[first+i].name;item->gain=lbl_802F9630[first+i].gain;}}}
+void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&lbl_802F9630[at].pool==pool)at++;int count=at-first;if(count<1)fn_802E317C(lbl_80335D50,pool);self->pools[pool].items=__nwa__FUlPCc(count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=lbl_802F9630[first+i].name;item->gain=lbl_802F9630[first+i].gain;}}}
 
 inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int first=row->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
-void fn_801B4204(Manager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(lbl_802F96CC+i);self->nodes[i].pool=self->pools+lbl_802F96CC[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=fn_801B447C(self,self->nodes,43);}
+void fn_801B4204(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(lbl_802F96CC+i);self->nodes[i].pool=self->pools+lbl_802F96CC[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=fn_801B447C(self,self->nodes,43);}
 
-void InitializeCollisionSounds(Manager* self){const char* name=lbl_802F9630[0].name;for(int i=0;i<16;i++){Entry* entry=self->entries+i;entry->sound=Create3DSound(name,5,&entry->d,&entry->a);entry->key1=0;entry->key2=0;entry->time=lbl_80562650;}self->next=0;}
+void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=lbl_802F9630[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,5,&entry->d,&entry->a);entry->key1=0;entry->key2=0;entry->time=lbl_80562650;}self->next=0;}
 
-void ClearCollisionEntries(Manager* self){for(int i=0;i<16;i++){self->entries[i].key1=0;self->entries[i].key2=0;self->entries[i].time=lbl_80562650;}}
+void ClearCollisionEntries(CollisionSoundManager* self){for(int i=0;i<16;i++){self->entries[i].value.key1=0;self->entries[i].value.key2=0;self->entries[i].value.time=lbl_80562650;}}
 
 int CompareNodeKeys(const Node* a,const Node* b){if(a->key<b->key)return -1;if(a->key>b->key)return 1;fn_802E317C(lbl_80335D80);return 0;}
 
-Node* fn_801B447C(Manager* self,Node* nodes,int count){if(count==1)return nodes;int middle=count/2;if(middle>0)nodes[middle].left=fn_801B447C(self,nodes,middle);int remaining=count-middle-1;if(remaining>0)nodes[middle].right=fn_801B447C(self,nodes+middle+1,remaining);return nodes+middle;}
+Node* fn_801B447C(CollisionSoundManager* self,Node* nodes,int count){if(count==1)return nodes;int middle=count/2;if(middle>0)nodes[middle].left=fn_801B447C(self,nodes,middle);int remaining=count-middle-1;if(remaining>0)nodes[middle].right=fn_801B447C(self,nodes+middle+1,remaining);return nodes+middle;}
 
-Node* FindNodeByKey(Manager* self,Node* node,u32 key){if(key<node->key){if(node->left)return FindNodeByKey(self,node->left,key);return 0;}if(key>node->key){if(node->right)return FindNodeByKey(self,node->right,key);return 0;}return node;}
+Node* FindNodeByKey(CollisionSoundManager* self,Node* node,u32 key){if(key<node->key){if(node->left)return FindNodeByKey(self,node->left,key);return 0;}if(key>node->key){if(node->right)return FindNodeByKey(self,node->right,key);return 0;}return node;}
 
-void* fn_801B4570(Manager* self,u32 key){SndPool* pool=(SndPool*)self;Node* node=FindNodeByKey(self,self->root,key);if(node)pool=node->pool;SoundTuple* result=(SoundTuple*)pool->items+pool->index;pool->index=(pool->index+1)%pool->count;return result;}
+void* fn_801B4570(CollisionSoundManager* self,u32 key){SndPool* pool=(SndPool*)self;Node* node=FindNodeByKey(self,self->root,key);if(node)pool=node->pool;SoundTuple* result=(SoundTuple*)pool->items+pool->index;pool->index=(pool->index+1)%pool->count;return result;}
 
 }  // extern "C"
 
@@ -359,7 +334,7 @@ extern const KeyInfo lbl_802F96CC[43]={
 extern "C" {
 int lbl_80435C50[8];
 ModuleTag lbl_8055E6B8;
-Manager* lbl_8055E6C0;
+CollisionSoundManager* lbl_8055E6C0;
 }
 
 // Collision sound constants.
