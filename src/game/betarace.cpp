@@ -877,7 +877,7 @@ struct Palette {
     Color c[5];
 };
 
-void UseColor(const Color& c);
+inline void UseColor(const Color& c);
 
 // A star or coin lying on the track; the models are shared by all of them.
 namespace {
@@ -898,6 +898,7 @@ struct Pickup {
         }
     }
     void Draw(Color col);
+    void DrawModel(Color col, bool spin);  // Name unproven
     Palette* GetPalette(void);
     void Update(void);
 
@@ -2763,6 +2764,7 @@ T* FixedList<T, N>::Add(const T& v) {
     *p = v;
     return p;
 }
+template <> Pickup** FixedList<Pickup*, 0x80>::Add(Pickup* const& v);
 
 // A tuning table entry lookup (arenabnd.cpp).
 struct TableRef {
@@ -2895,6 +2897,11 @@ inline void BetaMaster::LoadLevel(void) {
 }
 
 inline void BetaMaster::vfF4(void) { LoadLevel(); }
+template <> inline Pickup** FixedList<Pickup*, 0x80>::Add(Pickup* const& v) {
+    Pickup** p = &a.data[a.count++];
+    *p = v;
+    return p;
+}
 
 
 struct Model {
@@ -3582,8 +3589,8 @@ f32 fn_80149650(void);
 }
 
 inline Color LerpColor(Color a, Color b, f32 t);
-void DrawMorph(const VPos& pos, int a, int b);
-void DrawSpin(const VPos& pos, const Xform* m);
+inline void DrawMorph(const VPos& pos, int a, int b);
+inline void DrawSpin(const VPos& pos, const Xform* m);
 
 static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
     if (out == in) {
@@ -3623,11 +3630,22 @@ inline void BetaMaster::vf44(void) {
 }
 #pragma dont_inline reset
 
-inline void Pickup::Draw(Color col) {
-    if (kind == 3) {
+// Name unproven: the bubble models (spinning question mark or morph gadget) share one drawing helper. With DrawMorph's
+// body its inline estimate is over the budget, so Draw expands it but keeps every call in it (UseColor, DrawSpin,
+// DrawMorph), and their weak copies follow Draw in reverse first-use order like the original.
+inline void Pickup::DrawModel(Color col, bool spin) {
+    if (spin) {
         Color tmp = col;
         UseColor(tmp);
         DrawSpin(VPos(pos[0], pos[1], pos[2]), (const Xform*)hB8);
+    } else {
+        DrawMorph(VPos(pos[0], 1.25f + pos[1], pos[2]), 0, 0);
+    }
+}
+
+inline void Pickup::Draw(Color col) {
+    if (kind == 3) {
+        DrawModel(col, true);
     } else if (kind == 4) {
         int ot;
         Color oc;
@@ -3650,7 +3668,7 @@ inline void Pickup::Draw(Color col) {
         int ot;
         Color oc = fn_802C9950(col);
         ot = fn_802C9994(0);
-        DrawMorph(VPos(pos[0], 1.25f + pos[1], pos[2]), 0, 0);
+        DrawModel(col, false);
         fn_802C9994(ot);
         fn_802C9950(oc);
     }
@@ -3718,7 +3736,7 @@ static inline void SetRingRotation(Mat3* out, double radians) {
     out->m[2][2] = c;
 }
 
-void DrawMorph(const VPos& pos, int tex, int realClock) {
+inline void DrawMorph(const VPos& pos, int tex, int realClock) {
     V3 p;
     Mat3 sc;
     Xform b;
@@ -3801,7 +3819,7 @@ public:
 
 static inline void Scale(V3* out, const V3* in, f32 s) { out->x = in->x * s; out->y = in->y * s; out->z = in->z * s; }  /* Helper name unproven */
 
-void DrawSpin(const VPos& pos, const Xform* src) {
+inline void DrawSpin(const VPos& pos, const Xform* src) {
     Xform a;
     Xform b;
     f32 box[6];
@@ -3842,7 +3860,7 @@ void DrawSpin(const VPos& pos, const Xform* src) {
     fn_802C744C(lbl_80559ED4, &a);
 }
 
-void UseColor(const Color& c) {}
+inline void UseColor(const Color& c) {}
 
 inline Color LerpColor(Color a, Color b, f32 t) {
     Color c;
