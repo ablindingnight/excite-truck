@@ -1214,7 +1214,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0CB0(V0CC0);
             V1900.y = V0CB0.y * V0CB0.y;
             V1900.z = V0CB0.z * V0CB0.z;
-            V1900.x = ((V0CB0.x * V0CB0.x) + V1900.y) + V1900.z;
+            V1900.x = Add2(Add2(V0CB0.x * V0CB0.x, V1900.y), V1900.z);
             f32 inv = ident.w / SqrtF(V1900.x);
             V18F0.w = (ident.w - ident.w);
             V18F0.x = (V0CB0.x * inv);
