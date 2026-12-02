@@ -4,19 +4,14 @@
 #include "game/common.h"
 
 // The track-model handler base (trackmod.cpp), shared by trackmod, drone and fabric, which each had their own copy.
-// Every slot is inline or pure (no key function): fabric and drone keep their dead weak tables as zero blocks
-// (FACTS 2026-11-17 08:29) and define TRACKMOD_DECL empty; elsewhere the linker strips the copy and the novtable
-// default is the stand-in (MATCHING-AID, as COLLSHAPE_BASE_DECL). graf.cpp's retail copies of the default slots sit
+// Every slot is inline or pure (no key function): trackmod emits the table the linker keeps, and fabric and drone
+// keep their dead weak copies as zero blocks (FACTS 2026-11-17 08:29; WEAK-TABLE-FIRST-DEFINITION-WINS). graf.cpp's retail copies of the default slots sit
 // among graf's own functions, so graf keeps a declaration without virtuals that defines them in place.
 // Slot names are guesses.
 struct TObj;
 struct TNode;
 
-#ifndef TRACKMOD_DECL
-#define TRACKMOD_DECL __declspec(novtable)
-#endif
-
-class TRACKMOD_DECL TrackMod {
+class TrackMod {
 public:
     virtual ~TrackMod(void) {}
     virtual void Swap(TObj* o) {}                                  // 0xC

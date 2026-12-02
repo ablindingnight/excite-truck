@@ -1,7 +1,5 @@
 // trackmod.cpp emits the first (kept) TrackMod/TrackInst vtables: later units (fabric) then get linker-blanked zero
-// copies, as in retail (FACTS WEAK-TABLE-FIRST-DEFINITION-WINS). Replaces the novtable stand-in.
-#define TRACKMOD_DECL
-#define TRACKINST_DECL
+// copies, as in retail (FACTS WEAK-TABLE-FIRST-DEFINITION-WINS).
 // Track model handlers (0x801F1C24-0x801F4CD8, "trackmod"): the per-type handlers ("TMH") for
 // special track model objects: camera-facing sprites (point, axis and multi-angle facing), the sky
 // cone mask, the sun and the lighting colours, rotators, cross-faders, flare sources, scrolling

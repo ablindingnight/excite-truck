@@ -123,8 +123,6 @@ public:
 };
 
 // fabric keeps its dead weak TrackMod and TrackInst tables (zero blocks after its own; FACTS 2026-11-17 08:29).
-#define TRACKMOD_DECL
-#define TRACKINST_DECL
 #include "game/trackmod.h"
 #include "game/trackinst.h"
 
