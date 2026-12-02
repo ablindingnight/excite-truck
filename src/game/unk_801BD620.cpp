@@ -1350,10 +1350,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V19E0.z = V0C80.z * V09E0.z;
             Vec4f V09B0;
             V09C0.x = V09C0.x + V19E0.z;
-            V09B0.z = V0C80.z * (V09C0.x);
             V09B0.x = V0C80.x * (V09C0.x);
             Vec4f V09A0;
             V09B0.y = V0C80.y * (V09C0.x);
+            V09B0.z = V0C80.z * (V09C0.x);
             Sub2To(V09A0.x, V09E0.x, V09B0.x);
             Sub2To(V09A0.y, V09E0.y, V09B0.y);
             Sub2To(V09A0.z, V09E0.z, V09B0.z);
