@@ -1245,7 +1245,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             VSUB(V0C50, V0D80, V0C60);
             DOT_BEGIN(V0C80, V0C50);
             Vec4f V0C40(V19E0.z);
-            V0C40.x += V19E0.x + V19E0.y;
+            Add2To(V0C40.x, (V19E0.x + V19E0.y), V0C40.x);
             c1D70 = temp_f31 + lbl_805627F4;
             Vec4f V0C30(c1D70);
             Vec4f V0C20((MinF(V0C40.x, V0C30.x)));
