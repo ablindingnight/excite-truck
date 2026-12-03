@@ -682,8 +682,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         MVec4* rowB25 = &t[b + 25];
         V17C0.x = kA_ * kB_;
         V17B0.x = rowB25->x;
-        V17A0.x = V17B0.x;
         V17B0.y = rowB25->y;
+        V17A0.x = V17B0.x;
         V17B0.z = rowB25->z;
         V17D0.x = kB_;
         V17A0.z = V17B0.z;
@@ -1031,10 +1031,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1060.z = V1080.z * V1070.x;
         V10D0.y = V1060.y;
         V10D0.x = V1060.x;
-        V1050.x = V1070.x;
         V10D0.z = V1060.z;
         V1060.w = V1080.w * V1070.x;
         V10D0.w = V1060.w;
+        V1050.x = V1070.x;
         MVec4* rowC12 = &t[c + 12];
         V1040.x = rowC12->x;
         V1040.y = rowC12->y;
@@ -1135,10 +1135,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E80.x = V1690.x;
         MVec4* rowC17 = &t[c + 17];
         V0EC0.y = rowC17->y;
-        V0EC0.w = rowC17->w;
         V0E80.w = V1690.w;
         V0EB0.y = V0EC0.y;
         V0EC0.z = rowC17->z;
+        V0EC0.w = rowC17->w;
         V0E80.y = V1690.y;
         var_r22 = a3;
         MVec4* rowC15 = &t[c + 15];
@@ -1311,10 +1311,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0A80;
             Vec4f V0A70;
             Vec4f V0A60;
-            V0A80.y = c1D68;
             Vec4f V0A50;
             V0AB0.x = V0AD0.x * V0AC0.x;
             V0AA0.y = Sub2(V0AE0.y, V0AB0.x);
+            V0A80.y = c1D68;
             V0A70.y = (MinF(V0AA0.y, V0A80.y));
             Vec4f V0A40;
             Add2To(V0A60.x, temp_f31, temp_f31);
