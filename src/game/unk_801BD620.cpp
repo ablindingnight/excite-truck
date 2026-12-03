@@ -472,10 +472,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         SubMulTo(tmp.z, oneP, oneP, V18B0.x);
         V1B50.z = SubMul(tmp.z, oneP, V18B0.y);
         V18A0.z = V18A0.y;
-        V1B90.y = V1890.z;
         SubMulTo(tmp.y, V18A0.z, V18A0.z, V18B0.x);
         SubMulTo(tmp.x, oneP, V18A0.z, V18B0.y);
         V1B70.w = temp_f31;
+        V1B90.y = V1890.z;
         V1B90.x = SubMul(tmp.x, oneP, V18B0.z);
         V1900.w = V1890.x;
         V1B90.z = V1B90.w + V1880.y;
