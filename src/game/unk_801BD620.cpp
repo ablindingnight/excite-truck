@@ -778,8 +778,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Sum3To(V1660.x, V19E0.x, V19E0.y, V19E0.z);
         f32 t_V1650x = temp_f31 + SqrtF(V1660.x); V1650.x = t_V1650x;
         temp_f19_7 = MulLV(V1650.x, rowC6->x);
-        V1610.x = Mul(V1670.x, temp_f19_7);
         V1640.x = rowC6->x;
+        V1610.x = Mul(V1670.x, temp_f19_7);
         V1620.x = temp_f19_7;
         V1630.x = V1640.x;
         V1610.y = V1670.y * temp_f19_7;
