@@ -683,9 +683,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V17E0.x = kA_;
         V17B0.y = rowB25->y;
         V17A0.x = V17B0.x;
-        V17C0.x = kA_ * kB_;
         V17B0.z = rowB25->z;
         V17D0.x = kB_;
+        V17C0.x = kA_ * kB_;
         V17A0.z = V17B0.z;
         V17B0.w = rowB25->w;
         V17A0.y = V17B0.y;
