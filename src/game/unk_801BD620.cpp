@@ -1158,14 +1158,14 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E90.x = V1000.x - V0EA0.x;
         Sub2To(V0E70.x, V0E80.x, V0E80.w);
         V0E70.y = V0E80.y - V0E80.x;
-        V0E90.y = V1000.y - V0EA0.y;
+        Sub2To(V0E70.z, V0E80.z, V0E80.y);
         V0E70.w = V0E80.w - V0E80.z;
         V0E60.x = rowC15->x;
         V0E60.w = rowC15->w;
         V0E90.w = SubLV(V1000.w, V0EA0.w);
         V0E50.x = V0E60.x;
         V0E50.w = V0E60.w;
-        Sub2To(V0E70.z, V0E80.z, V0E80.y);
+        V0E90.y = V1000.y - V0EA0.y;
         var_r20 = a2 + 21;
         V0E60.y = rowC15->y;
         V0E50.y = V0E60.y;
