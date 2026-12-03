@@ -2334,10 +2334,7 @@ extern "C" {
 // and the body state into the solver records, step the solver, then per car apply drag, boost, lift and
 // air-control forces, read the solved pose and velocities back, rebuild the four wheels' contact state, and work
 // out the throttle/brake/steer limits (water, offroad, airborne, boost) before the drive model update.
-// MATCHING-AID: invented helpers (the target materialises these compares as values, mfcr); unproven.
 
-/* Helper name unproven: NearZero with the narrowed value held in a local (retail's numbering at the a.w test). */
-static inline int NearZeroD(f32 x) { f32 value = (f32)__fabs(x); return value <= __float_epsilon[0]; }
 static inline void CbSet3Y(f32* d, const f32& o, f32 x, f32 y, f32 z) { d[0] = x; d[2] = z; d[1] = y - o; } // name unproven
 // Name unproven.
 static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
@@ -2800,7 +2797,9 @@ void fn_80186DE8(void) {
         ((CarBody*)car)->f25F8 = brake;
         CbVec4 a = CbVec4(x->pts[6]);
         a.w = ((CarBody*)car)->setupA.f20 - ((CarBody*)car)->setupA.f24;
-        if (!NearZeroD(((CarBody*)car)->f2650)) {
+        f32 zeroMagnitude = (f32)__fabs(((CarBody*)car)->f2650);
+        int isZero = zeroMagnitude <= __float_epsilon[0];
+        if (!isZero) {
             f32 off = 0.0f;
             a.w = a.w * off;
         }
