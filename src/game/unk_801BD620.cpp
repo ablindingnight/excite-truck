@@ -466,7 +466,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V18A0.y = V18A0.x;
         V18A0.z = V18A0.y;
         tmp.z = oneP - (oneP * V18B0.x);
-        Add2To(V1880.y, V1900.z * V1900.x, V1900.y * V1900.w);
+        V1880.y = (MulR(V1900.z, V1900.x) + (V1900.y * V1900.w));
         V1B70.w = temp_f31;
         Sub2To(V1890.y, V1900.z * V1900.x, V1900.y * V1900.w);
         Add2To(V1880.z, V1900.x * V1900.y, V1900.z * V1900.w);
