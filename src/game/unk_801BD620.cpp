@@ -1292,7 +1292,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0B20.x = temp_f31 + V0B30.y;
             V0B10.x = MinF(V0B50.x, V0B20.x);
             V0B00.y = Add2(temp_f31, V0B10.x);
-            V0AF0.y = MulLV(V0B60.y, V1730.x);
+            V0AF0.y = MulLV(V1730.x, V0B60.y);
             Vec4f V0AE0;
             V0AE0.y = V0AF0.y;
             V19E0.x = (V0C80.x * V0CE0.x);
