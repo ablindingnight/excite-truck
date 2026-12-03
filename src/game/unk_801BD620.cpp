@@ -688,10 +688,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V17C0.x = kA_ * kB_;
         V17A0.z = V17B0.z;
         V17B0.w = rowB25->w;
+        V1790.x = rowA9->x;
         V17A0.y = V17B0.y;
         V17A0.w = V17B0.w;
         V1C50.w = ident.w * (kA_ * kB_);
-        V1790.x = rowA9->x;
         MVec4* rowC8 = &t[c + 8];
         MVec4* rowC9 = &t[c + 9];
         V1790.y = rowA9->y;
@@ -712,9 +712,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1740.x = rowC8->x;
         V1740.y = rowC8->y;
         V1740.z = rowC8->z;
+        V1740.w = rowC8->w;
         V1C10.x = V1750.x;
         V1C10.z = V1750.z;
-        V1740.w = rowC8->w;
         V1730.z = V1740.z;
         V1730.w = V1740.w;
         V1C10.y = V1750.y;
