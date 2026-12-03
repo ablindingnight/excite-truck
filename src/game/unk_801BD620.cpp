@@ -485,9 +485,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1B70.y = SubMul(tmp.y, V18A0.z, V18B0.z);
         V1B70.x = V1880.y;
         Vec4f V1870(V1BF0);
-        SetRow(*rowA5, V1870);
         Vec4f V1860(V1C10);
         Vec4f V1850(V1BD0);  // retail stack object 0x1850 (restored; 0e8671d42 had dropped it)
+        SetRow(*rowA5, V1870);
         SetRow(*rowA0, V1860);
         Vec4f V1840;
         SetRow(*rowA6, V1850);
@@ -685,7 +685,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V17A0.x = V17B0.x;
         V17B0.z = rowB25->z;
         V17D0.x = kB_;
-        V17C0.x = kA_ * kB_;
+        V17C0.x = Mul(kA_, kB_);
         V17A0.z = V17B0.z;
         V17B0.w = rowB25->w;
         V17A0.y = V17B0.y;
@@ -699,6 +699,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1770.x = rowA10->x;
         V1780.y = V1790.y;
         V1780.z = V1790.z;
+        MVec4* rowC7 = &t[c + 7];
         V1780.x = V1790.x;
         V1770.y = rowA10->y;
         V1770.z = rowA10->z;
@@ -710,19 +711,18 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1750.z = rowA0->z;
         V1740.x = rowC8->x;
         V1740.y = rowC8->y;
-        V1C10.y = V1750.y;
+        V1740.z = rowC8->z;
         V1C10.x = V1750.x;
+        V1C10.y = V1750.y;
         V1C10.z = V1750.z;
         V1730.y = V1740.y;
-        V1740.z = rowC8->z;
         V1740.w = rowC8->w;
-        V1730.x = V1740.x;
         V1730.z = V1740.z;
         V1730.w = V1740.w;
         V1720.z = rowC9->z;
+        V1730.x = V1740.x;
         V1720.x = rowC9->x;
         V1720.y = rowC9->y;
-        MVec4* rowC7 = &t[c + 7];
         V1710.x = V1720.x;
         V1720.w = rowC9->w;
         V1710.y = V1720.y;
