@@ -498,8 +498,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         SetRow(*rowA4, V1840);
         rowA4->w = V1840.w;
         Vec4f V1830(V1B90);
-        Vec4f V1820(V1B70);
         SetRow(*rowA1, V1830);
+        Vec4f V1820(V1B70);
         SetRow(*rowA2, V1820);
         Vec4f V1810(V1B50);
         SetRow(*rowA3, V1810);
@@ -677,11 +677,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V0E10;
         Vec4f V0E00;
         f32 kA_ = temp_f31 + lbl_805627B4;
-        V17E0.x = kA_;
         f32 kB_ = temp_f31 + lbl_805627B8;
         MVec4* rowB25 = &t[b + 25];
         V17C0.x = kA_ * kB_;
         V17B0.x = rowB25->x;
+        V17E0.x = kA_;
         V17B0.y = rowB25->y;
         V17A0.x = V17B0.x;
         V17B0.z = rowB25->z;
@@ -692,10 +692,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V17A0.w = V17B0.w;
         V1C50.w = ident.w * (kA_ * kB_);
         V1790.x = rowA9->x;
-        V1790.y = rowA9->y;
         MVec4* rowC8 = &t[c + 8];
-        V1790.z = rowA9->z;
         MVec4* rowC9 = &t[c + 9];
+        V1790.y = rowA9->y;
+        V1790.z = rowA9->z;
         V1770.x = rowA10->x;
         V1780.y = V1790.y;
         V1780.z = V1790.z;
@@ -713,9 +713,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1C10.y = V1750.y;
         V1C10.x = V1750.x;
         V1C10.z = V1750.z;
+        V1730.y = V1740.y;
         V1740.z = rowC8->z;
         V1740.w = rowC8->w;
-        V1730.y = V1740.y;
         V1730.x = V1740.x;
         V1730.z = V1740.z;
         V1730.w = V1740.w;
