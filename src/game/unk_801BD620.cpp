@@ -1134,9 +1134,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E80.z = V1690.z;
         V0E80.x = V1690.x;
         MVec4* rowC17 = &t[c + 17];
-        V0EC0.y = rowC17->y;
         V0EC0.w = rowC17->w;
-        V0E80.y = V1690.y;
+        V0EC0.y = rowC17->y;
         var_r22 = a3;
         V0EC0.z = rowC17->z;
         V0EB0.w = V0EC0.w;
@@ -1144,6 +1143,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0EB0.y = V0EC0.y;
         V0E80.w = V1690.w;
         V0EC0.x = rowC17->x;
+        V0E80.y = V1690.y;
         MVec4* rowC15 = &t[c + 15];
         V0EB0.x = V0EC0.x;
         V0EA0.z = MulLV(V0ED0.z, V0EB0.z);
