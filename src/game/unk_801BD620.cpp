@@ -459,9 +459,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1890;
         V1BB0.w = V18F0.w;
         V1900.z = Mul(V18F0.z, c1D50);
-        V1B50.w = temp_f31;
         Sub2To(V1890.x, V1900.y * V1900.z, V1900.x * V1900.w);
         V1890.z = (V1900.x * V1900.y) - (V1900.z * V1900.w);
+        V1B50.w = temp_f31;
         Vec4f V1880;
         V18A0.y = V18A0.x;
         V18A0.z = V18A0.y;
@@ -481,7 +481,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1B90.z = V1B90.w + V1880.y;
         V1900.w = V1890.x;
         V1B70.z = V1900.w;
-        V1B50.y = V1B50.w + V1880.x;
+        Add2To(V1B50.y, V1B50.w, V1880.x);
         V1880.y = V1880.z;
         V1B70.x = V1880.y;
         Vec4f V1870(V1BF0);
