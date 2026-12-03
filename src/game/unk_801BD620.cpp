@@ -1382,15 +1382,13 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0890.x = (V0980.x + V08A0.x);
             V0890.y = (V0980.y + V08A0.y);
             V0890.z = (V0980.z + V08A0.z);
-            t[var_r18].x = (V0890.x * V0B00.y);
-            t[var_r18].y = (V0890.y * V0B00.y);
-            t[var_r18].z = (V0890.z * V0B00.y);
+
             VSCALE(V0880, V0890, V0B00.y);
             VSET(V0980, V0880);
             Vec4f V0870(V0980);
-            // MATCHING-AID (unproven form): unused squared length of the V0870 copy - one surviving use keeps V0870 whole in its
-            // retail home (0x870) while the scale below reads V0980 (dossier G10_V0870_2026-12-02)
-            f32 len2 = V0870.x * V0870.x + V0870.y * V0870.y + V0870.z * V0870.z;
+            t[var_r18].x = V0870.x;
+            t[var_r18].y = V0870.y;
+            t[var_r18].z = V0870.z;
             VLOAD4(V0860, t[c10]);
             Vec4f V0850;
             VSET(V0850, V0860);
