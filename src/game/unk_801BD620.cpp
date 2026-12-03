@@ -1294,7 +1294,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0AF0;
             V0B00.y = temp_f31 + V0B10.x;
             Vec4f V0AE0;
-            V0AF0.y = V1730.x * V0B60.y;
+            V0AF0.y = V0B60.y * V1730.x;
             V0AE0.y = V0AF0.y;
             V19E0.x = (V0C80.x * V0CE0.x);
             Vec4f V0AD0;
