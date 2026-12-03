@@ -783,7 +783,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1620.x = temp_f19_7;
         V1600.x = V1780.x - V1610.x;
         V1640.x = rowC6->x;
-        V1610.z = Mul(V1670.z, temp_f19_7);
+        V1610.z = V1670.z * temp_f19_7;
         V1630.x = V1640.x;
         V1600.y = V1780.y - V1610.y;
         V1600.z = V1780.z - V1610.z;
