@@ -1145,14 +1145,14 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0EB0.z = V0EC0.z;
         V0EC0.x = rowC17->x;
         MVec4* rowC15 = &t[c + 15];
-        V0EA0.z = Mul(V0ED0.z, V0EB0.z);
+        V0EA0.z = V0ED0.z * V0EB0.z;
         V0E90.z = SubLV(V1000.z, V0EA0.z);
         V0EB0.x = V0EC0.x;
-        V0EA0.w = Mul(V0ED0.w, V0EB0.w);
+        V0E60.z = rowC15->z;
+        V0EA0.w = MulLV(V0ED0.w, V0EB0.w);
         V0EA0.x = MulLV(V0ED0.x, V0EB0.x);
         var_r21 = a2 + 17;
         { f32 r_ = V0E80.x; V0E80.x = V0E80.y; V0E80.y = V0E80.z; V0E80.z = V0E80.w; V0E80.w = r_; }
-        V0E60.z = rowC15->z;
         V0E50.z = V0E60.z;
         V0EA0.y = MulLV(V0ED0.y, V0EB0.y);
         V0E90.x = V1000.x - V0EA0.x;
