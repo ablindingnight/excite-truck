@@ -448,7 +448,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         c1D50 = lbl_805627D4;
         Vec4f V18B0;
         QMulAddTo(V18B0.z, V18F0.z, V18F0.z, V18F0.z, V18F0.z);
-        V1900.x = Mul(V18F0.x, c1D50);
+        V1900.x = (V18F0.x * c1D50);
         Mul2To(V1900.w, V18F0.w, c1D50);
         QMulAddTo(V18B0.x, V18F0.x, V18F0.x, V18F0.x, V18F0.x);
         V1900.y = MulLV(V18F0.y, c1D50);
