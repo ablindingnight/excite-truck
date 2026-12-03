@@ -679,11 +679,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         f32 kA_ = temp_f31 + lbl_805627B4;
         f32 kB_ = temp_f31 + lbl_805627B8;
         MVec4* rowB25 = &t[b + 25];
-        V17C0.x = kA_ * kB_;
         V17B0.x = rowB25->x;
         V17E0.x = kA_;
         V17B0.y = rowB25->y;
         V17A0.x = V17B0.x;
+        V17C0.x = kA_ * kB_;
         V17B0.z = rowB25->z;
         V17D0.x = kB_;
         V17A0.z = V17B0.z;
