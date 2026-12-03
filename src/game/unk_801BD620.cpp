@@ -35,7 +35,7 @@ static inline f32 SubMul(f32 t, f32 a, f32 b) { return t - a * b; }  // by-value
 #define DOT_BEGIN(a, b) V19E0.x = a.x * b.x; V19E0.y = a.y * b.y; V19E0.z = a.z * b.z
 #define MXV_END(o, c, v) Vec4f o; o.x = tmp.x + c.x * v.z; o.y = tmp.y + c.y * v.z; o.z = tmp.z + c.z * v.z
 #define VADD(o, a, b) Vec4f o; o.x = a.x + b.x; o.y = a.y + b.y; o.z = a.z + b.z
-#define VLOAD(o, p) Vec4f o(p)
+#define VLOAD(o, p) Vec4f o; o.x = (p).x; o.y = (p).y; o.z = (p).z
 #define VLOAD4(o, p) Vec4f o; o.x = (p).x; o.y = (p).y; o.z = (p).z; o.w = (p).w
 #define VSCALE(o, a, s) Vec4f o; o.x = a.x * (s); o.y = a.y * (s); o.z = a.z * (s)
 #define VSTORE(p, v) (p).x = v.x; (p).y = v.y; (p).z = v.z
