@@ -459,8 +459,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1900.z = Mul(V18F0.z, c1D50);
         V1BB0.z = V18F0.z;
         V1BB0.w = V18F0.w;
-        V1B50.w = temp_f31;
         V1890.x = (V1900.y * V1900.z) - (V1900.w * V1900.x);
+        V1B50.w = temp_f31;
         Vec4f V1880;
         V1890.z = (V1900.x * V1900.y) - (V1900.z * V1900.w);
         V18A0.y = V18A0.x;
