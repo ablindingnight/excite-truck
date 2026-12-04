@@ -502,13 +502,13 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         SetRow(*rowA0, V1860);
         Vec4f V1840;
         SetRow(*rowA6, V1850);
+        V1840.z = V1BB0.z;
         V1840.x = V1BB0.x;
         Vec4f V1830(V1B90);
         Vec4f V1820(V1B70);
         Vec4f V1810(V1B50);
         V1840.w = V1BB0.w;
         V1840.y = V1BB0.y;
-        V1840.z = V1BB0.z;
         SetRow(*rowA4, V1840);
         rowA4->w = V1840.w;
         StoreBasisRows(*rowA1, *rowA2, *rowA3, V1830, V1820, V1810);
