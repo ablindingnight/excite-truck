@@ -1164,8 +1164,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E90.x = SubLV(V1000.x, V0EA0.x);
         { f32 r_ = V0E80.x; V0E80.x = V0E80.y; V0E80.y = V0E80.z; V0E80.z = V0E80.w; V0E80.w = r_; }
         Sub2To(V0E70.x, V0E80.x, V0E80.w);
-        Sub2To(V0E70.z, V0E80.z, V0E80.y);
         V0E70.y = V0E80.y - V0E80.x;
+        Sub2To(V0E70.z, V0E80.z, V0E80.y);
         Sub2To(V0E70.w, V0E80.w, V0E80.z);
         V0E60.x = rowC15->x;
         V0E60.w = rowC15->w;
