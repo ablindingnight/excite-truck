@@ -860,6 +860,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1500.y = V1510.y + V1510.x;
         V1500.z = V1510.z + V1510.y;
         temp_f1_12 = V1500.x + V1500.z;
+        c1D78 = ident.w * (temp_f31 + ident.w);
         V1500.w = V1510.w + V1510.z;
         V18F0.x = V1500.x + V1500.z;
         V18F0.x = V1500.x + V1500.z;
@@ -868,26 +869,23 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V14D0.x = (temp_f31 + ident.w);  // retail splats f29 = zero + 1 into each of these, not a copy chain
         V14C0.x = V14E0.x * V14D0.x;
         V14B0.x = (temp_f31 + ident.w);
-        temp_f5_13 = V1500.x + V1500.z;
         V14A0.x = MinF(V14C0.x, V14B0.x);
         c1D74 = temp_f31 + lbl_805627D8;
         V1490.x = c1D74;
         V1480.x = MaxF(V14A0.x, V1490.x);  // retail frsp f2,f18 = store-forward of V14A0.x
         f32 suspensionLimit = lbl_805627DC;
         V1470.x = temp_f31 + suspensionLimit;
-        V1450.w = V17A0.w * ((temp_f31 + lbl_805627E0));
+        V1450.w = Mul(V17A0.w, ((temp_f31 + lbl_805627E0)));
         V1460.x = ((temp_f31 + lbl_805627E0));
         V1440.w = AbsF(V1450.w);
         V1430.x = (temp_f31 + ident.w);
-        c1D78 = ident.w * (temp_f31 + ident.w);
         V1420.w = c1D78;
         V1410.w = MinF(V1440.w, V1420.w);
         V1400.w = V1410.w * V17A0.z;
         V13F0.x = (V1470.x * V1400.w);
         V13E0.x = V1480.x * V13F0.x;
-        V13D0.x = V13E0.x;
-        V13C0.x = ((temp_f31 + lbl_805627E4));
         V13B0.w = rowB8->w;
+        V13D0.x = V13E0.x;
         V13A0.w = V13B0.w;
         V1390.w = V13A0.w * ((temp_f31 + lbl_805627E4));
         V1380.w = (V1390.w + V13D0.x);
@@ -905,16 +903,17 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1320.w = V1330.w;
         V1310.x = V1320.x * V1340.x;
         V1310.y = V1320.y * V1340.x;
+        V13C0.x = ((temp_f31 + lbl_805627E4));
         V1310.z = V1320.z * V1340.x;
-        V1310.w = V1320.w * V1340.x;
         V1300.x = V1310.x;
+        Mul2To(V1310.w, V1320.w, V1340.x);
         V1300.y = V1310.y;
         V1300.z = V1310.z;
         V1300.w = V1310.w;
-        V12F0.x = ((temp_f31 + lbl_805627E8));
+        Add2To(V12F0.x, temp_f31, lbl_805627E8);
         V12E0.w = V1C50.w * ((temp_f31 + lbl_805627E8));
         Mul2To(V12D0.x, V1370.x, V12E0.w);
-        V12C0.x = V1520.x + V12D0.x;
+        V12C0.x = AddLV(V1520.x, V12D0.x);
         V1520.x = V12C0.x;
         rowB8->x = V1520.x;
         V12B0.x = V1520.x;
@@ -924,6 +923,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V12A0.w = V16D0.w * V16F0.w;
         V1290.x = rowC21->x;
         V1290.y = rowC21->y;
+        temp_f5_13 = V1500.x + V1500.z;
         V1290.z = rowC21->z;
         V1290.w = rowC21->w;
         V1280.x = V1290.x;
@@ -950,7 +950,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1250.y = ident.y + V18F0.x;
         rowB8->y = V1250.y;
         V1240.x = ((temp_f31 + lbl_805627EC));
-        V1230.x = V16D0.x * ((temp_f31 + lbl_805627EC));
+        Mul2To(V1230.x, V16D0.x, ((temp_f31 + lbl_805627EC)));
         V1230.y = V16D0.y * ((temp_f31 + lbl_805627EC));
         V1230.z = V16D0.z * ((temp_f31 + lbl_805627EC));
         V1230.w = V16D0.w * ((temp_f31 + lbl_805627EC));
