@@ -1157,10 +1157,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0EA0.y = Mul(V0ED0.y, V0EB0.y);
         V0EA0.z = MulLV(V0ED0.z, V0EB0.z);
         var_r21 = a2 + 17;
+        V0EA0.w = MulLV(V0ED0.w, V0EB0.w);
         V0E90.z = SubLV(V1000.z, V0EA0.z);
         V0E50.z = V0E60.z;
         V0EA0.x = Mul(V0ED0.x, V0EB0.x);
-        V0EA0.w = MulLV(V0ED0.w, V0EB0.w);
         V0E90.x = SubLV(V1000.x, V0EA0.x);
         { f32 r_ = V0E80.x; V0E80.x = V0E80.y; V0E80.y = V0E80.z; V0E80.z = V0E80.w; V0E80.w = r_; }
         Sub2To(V0E70.x, V0E80.x, V0E80.w);
