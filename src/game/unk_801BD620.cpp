@@ -729,12 +729,12 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1740.w = rowC8->w;
         V1720.x = rowC9->x;
         V1720.y = rowC9->y;
+        V1710.x = V1720.x;
         V1720.w = rowC9->w;
         V1710.y = V1720.y;
         V1760.y = V1770.y;
         V1730.z = V1740.z;
         V1730.w = V1740.w;
-        V1710.x = V1720.x;
         temp_f1_10 = Add2((V19E0.x + V19E0.y), V19E0.z);
         V1710.z = V1720.z;
         V1710.w = V1720.w;
