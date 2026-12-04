@@ -862,8 +862,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         temp_f1_12 = V1500.x + V1500.z;
         V1500.w = V1510.w + V1510.z;
         V18F0.x = V1500.x + V1500.z;
-        V14F0.x = V18F0.x;
         V18F0.x = V1500.x + V1500.z;
+        V14F0.x = V18F0.x;
         V14E0.x = V14F0.x - V1520.x;
         V14D0.x = (temp_f31 + ident.w);  // retail splats f29 = zero + 1 into each of these, not a copy chain
         V14C0.x = V14E0.x * V14D0.x;
