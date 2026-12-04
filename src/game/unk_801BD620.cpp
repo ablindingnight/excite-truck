@@ -1422,7 +1422,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             VSCALE(V0770, V0980, V0780.z);
             VSET(V0980, V0770);
             DOT_BEGIN(V0980, V0980);
-            Vec4f V0760(((V19E0.x + V19E0.y) + V19E0.z));
+            Vec4f V0760(V19E0.x);
+            V0760.x += V19E0.y;
+            V0760.x += V19E0.z;
             Vec4f V0750((temp_f31 + SqrtF(V0760.x)));
             c1D54 = temp_f31 + lbl_80562814;
             Vec4f V0740(c1D54);
