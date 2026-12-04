@@ -59,6 +59,17 @@ float fn_8002B0B0(double x);  // sqrtf wrapper (out of line in the original)
 static inline f32 AbsF(f32 v) { return fn_8002B0A0(v); }  // by-value inline wrapper: shape retail-required (fmr f1,f0), name unproven
 static inline f32 SqrtF(f32 v) { return fn_8002B0B0(v); }  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
 static inline void SetRow(MVec4& d, const Vec4f& s) { d.x = s.x; d.y = s.y; d.z = s.z; }  // helper name unproven
+static inline void StoreBasisRows(MVec4& d0, MVec4& d1, MVec4& d2, const Vec4f& s0, const Vec4f& s1, const Vec4f& s2) {
+    d0.x = s0.x;
+    d0.y = s0.y;
+    d0.z = s0.z;
+    d1.x = s1.x;
+    d1.y = s1.y;
+    d1.z = s1.z;
+    d2.x = s2.x;
+    d2.y = s2.y;
+    d2.z = s2.z;
+}  // whole 3x3 basis publication; provisional API name; w untouched
 static inline f32 QMulAdd(f32 a, f32 b, f32 c, f32 d) { return (a * b) + (c * d); }  // by-value a*b + c*d (quaternion square sums x*x + x*x); name unproven
 static inline f32 Sum3(f32 a, f32 b, f32 c) { return (a + b) + c; }  // by-value inline helper, name unproven
 static inline f32 Add2(f32 a, f32 b) { return a + b; }  // by-value inline helper, name unproven
@@ -500,9 +511,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1840.z = V1BB0.z;
         SetRow(*rowA4, V1840);
         rowA4->w = V1840.w;
-        SetRow(*rowA1, V1830);
-        SetRow(*rowA2, V1820);
-        SetRow(*rowA3, V1810);
+        StoreBasisRows(*rowA1, *rowA2, *rowA3, V1830, V1820, V1810);
         Vec4f V1800;
         V1800.z = ident.y;
         V1800.x = ident.y;
