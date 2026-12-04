@@ -504,9 +504,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1840;
         V1840.x = V1BB0.x;
         V1840.y = V1BB0.y;
+        V1840.z = V1BB0.z;
         V1840.w = V1BB0.w;
         Vec4f V1830(V1B90);
-        V1840.z = V1BB0.z;
         Vec4f V1820(V1B70);
         Vec4f V1810(V1B50);
         SetRow(*rowA4, V1840);
