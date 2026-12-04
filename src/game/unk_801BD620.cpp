@@ -1148,8 +1148,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0EB0.z = V0EC0.z;
         V0EB0.x = V0EC0.x;
         V0E80.y = V1690.y;
-        V0EC0.w = rowC17->w;
         V0EB0.y = V0EC0.y;
+        V0EC0.w = rowC17->w;
         MVec4* rowC15 = &t[c + 15];
         V0E80.w = V1690.w;
         V0EB0.w = V0EC0.w;
