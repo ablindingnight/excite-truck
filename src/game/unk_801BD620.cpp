@@ -1201,8 +1201,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             if (var_r16 == 0) break;
             var_r16 = var_r16 - 1;
             Vec4f V0DF0(V1B70);
-            VLOAD(V0DE0, t[var_r22]);
-            Vec4f V0DD0; V0DD0.z = V0DE0.z; V0DD0.y = V0DE0.y; V0DD0.x = V0DE0.x;  // z, y, x copy (Set-style order)
+            Vec4f V0DE0(t[var_r22]);
+            Vec4f V0DD0(V0DE0);
             f32 ddx = V0DD0.x;
             f32 ddy = V0DD0.y;
             MXV_BEGIN(V1B90, V0DF0, V0DD0);
