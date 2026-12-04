@@ -475,14 +475,14 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1890.z = (V1900.x * V1900.y) - (V1900.z * V1900.w);
         Vec4f V1880;
         V18A0.y = V18A0.x;
-        V1B70.w = temp_f31;
         V18A0.z = V18A0.y;
+        V1B70.w = temp_f31;
         tmp.z = oneP - (oneP * V18B0.x);
         V1880.y = (MulR(V1900.z, V1900.x) + (V1900.y * V1900.w));
         Sub2To(V1890.y, V1900.z * V1900.x, V1900.y * V1900.w);
         Add2To(V1880.z, V1900.x * V1900.y, V1900.z * V1900.w);
-        Add2To(V1880.x, V1900.y * V1900.z, V1900.x * V1900.w);
         tmp.y = SubMul(V18A0.z, V18A0.z, V18B0.x);
+        Add2To(V1880.x, V1900.y * V1900.z, V1900.x * V1900.w);
         SubMulTo(V1B50.z, tmp.z, oneP, V18B0.y);
         SubMulTo(tmp.x, oneP, V18A0.z, V18B0.y);
         SubMulTo(V1B70.y, tmp.y, V18A0.z, V18B0.z);
