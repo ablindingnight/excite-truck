@@ -692,11 +692,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V17E0.x = kA_;
         V17B0.z = rowB25->z;
         V17B0.y = rowB25->y;
-        V17D0.x = kB_;
+        V17C0.x = MulLV(kA_, kB_);
         V17A0.x = V17B0.x;
         V17A0.z = V17B0.z;
+        V17D0.x = kB_;
         V17A0.y = V17B0.y;
-        V17C0.x = MulLV(kA_, kB_);
         V17B0.w = rowB25->w;
         V1790.x = rowA9->x;
         V1790.y = rowA9->y;
@@ -731,10 +731,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1720.y = rowC9->y;
         V1710.x = V1720.x;
         V1720.w = rowC9->w;
+        V1730.w = V1740.w;
         V1710.y = V1720.y;
         V1760.y = V1770.y;
         V1730.z = V1740.z;
-        V1730.w = V1740.w;
         Add2To(temp_f1_10, (V19E0.x + V19E0.y), V19E0.z);
         V1710.z = V1720.z;
         V1710.w = V1720.w;
