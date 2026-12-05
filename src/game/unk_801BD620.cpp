@@ -718,8 +718,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1750.z = rowA0->z;
         V1760.x = V1770.x;
         V1C10.y = V1750.y;
+        V1760.z = V1770.z;
         V1740.x = rowC8->x;
-        V1730.x = V1740.x;
         V1740.y = rowC8->y;
         V1740.z = rowC8->z;
         V1740.w = rowC8->w;
@@ -733,8 +733,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1720.w = rowC9->w;
         V1710.x = V1720.x;
         V1C10.z = V1750.z;
-        V1760.z = V1770.z;
         V1730.w = V1740.w;
+        V1730.x = V1740.x;
         Add2To(temp_f1_10, (V19E0.x + V19E0.y), V19E0.z);
         V1710.z = V1720.z;
         V1710.w = V1720.w;
