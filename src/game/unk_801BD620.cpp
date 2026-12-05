@@ -1188,14 +1188,14 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0E20.z = V0E90.z + V0E30.z;
         V1000.x = V0E20.x;
         V1000.z = V0E20.z;
-        var_r17 = a2 + 13;
         V0E10.y = V0E90.y - V0E30.x;
         V1000.y = V0E10.y;
         V0E00.w = V0E90.w - V0E30.z;
         V1000.w = V0E00.w;
         var_r16 = 4;
-        var_r18 = a2 + 9;
         var_r19 = a2 + 4;
+        var_r18 = a2 + 9;
+        var_r17 = a2 + 13;
         int c10 = a3 + 10;
         for (;;) {
             if (var_r16 == 0) break;
