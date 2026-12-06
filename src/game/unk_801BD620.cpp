@@ -861,9 +861,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V18F0.x = V1500.x + V1500.z;
         V14F0.x = V18F0.x;
         V14E0.x = V14F0.x - V1520.x;
-        V14D0.x = (temp_f31 + ident.w);  // retail splats f29 = zero + 1 into each of these, not a copy chain
+        V14D0.x = (ident.y + ident.w);  // retail splats f29 = zero + 1 into each of these, not a copy chain
         V14C0.x = V14E0.x * V14D0.x;
-        V14B0.x = (temp_f31 + ident.w);
+        V14B0.x = (ident.y + ident.w);
         V14A0.x = MinF(V14C0.x, V14B0.x);
         c1D74 = temp_f31 + lbl_805627D8;
         V1490.x = c1D74;
@@ -873,7 +873,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1450.w = Mul(V17A0.w, ((temp_f31 + lbl_805627E0)));
         V1460.x = ((temp_f31 + lbl_805627E0));
         V1440.w = AbsF(V1450.w);
-        V1430.x = (temp_f31 + ident.w);
+        V1430.x = (ident.y + ident.w);
         V1420.w = c1D78;
         V1410.w = MinF(V1440.w, V1420.w);
         V1400.w = V1410.w * V17A0.z;
@@ -882,7 +882,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V13B0.w = rowB8->w;
         V13D0.x = V13E0.x;
         V13A0.w = V13B0.w;
-        V1390.w = V13A0.w * ((temp_f31 + lbl_805627E4));
+        V13C0.x = ((temp_f31 + lbl_805627E4));
+        V1390.w = V13A0.w * V13C0.x;
         V1380.w = (V1390.w + V13D0.x);
         V1360.x = (temp_f31 + lbl_805627D8);
         V1370.x = ident.y + V1380.w;
@@ -898,7 +899,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1320.w = V1330.w;
         V1310.x = V1320.x * V1340.x;
         V1310.y = V1320.y * V1340.x;
-        V13C0.x = ((temp_f31 + lbl_805627E4));
         V1310.z = V1320.z * V1340.x;
         Mul2To(V1310.w, V1320.w, V1340.x);
         V1300.x = V1310.x;
@@ -949,7 +949,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1230.y = V16D0.y * ((temp_f31 + lbl_805627EC));
         V1230.z = V16D0.z * ((temp_f31 + lbl_805627EC));
         V1230.w = V16D0.w * ((temp_f31 + lbl_805627EC));
-        V1220.x = (temp_f31 + ident.w);
+        V1220.x = (ident.y + ident.w);
         V1210.x = MinF(V1230.x, V1220.x);
         V1210.y = MinF(V1230.y, V1220.x);
         V1210.z = MinF(V1230.z, V1220.x);
@@ -1015,7 +1015,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V10D0.y = V10E0.y;
         V10D0.z = V10E0.z;
         V10D0.w = V10E0.w;
-        V10C0.x = (temp_f31 + ident.w);
+        V10C0.x = (ident.y + ident.w);
         V10B0.x = MinF(V10D0.x, V10C0.x);
         V10B0.y = MinF(V10D0.y, V10C0.x);
         V10B0.z = MinF(V10D0.z, V10C0.x);
@@ -1058,7 +1058,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1000.y = V1010.y;
         V1000.z = V1010.z;
         V1000.w = V1010.w;
-        V0FF0.x = (temp_f31 + temp_f31);  // retail splats zero+zero from f28 each time, not a copy
+        V0FF0.x = (ident.y + ident.y);  // retail splats zero+zero from f28 each time, not a copy
         V0FE0.x = MaxF(V10D0.x, V0FF0.x);
         V0FE0.y = MaxF(V10D0.y, V0FF0.x);
         V0FE0.z = MaxF(V10D0.z, V0FF0.x);
@@ -1076,7 +1076,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0FB0.y = V0FC0.y * V0FE0.y;
         V0FB0.z = V0FC0.z * V0FE0.z;
         V0FB0.w = V0FC0.w * V0FE0.w;
-        V0FA0.x = (temp_f31 + temp_f31);
+        V0FA0.x = (ident.y + ident.y);
         V0F90.x = MinF(V10D0.x, V0FA0.x);
         V0F90.y = MinF(V10D0.y, V0FA0.x);
         V0F90.z = MinF(V10D0.z, V0FA0.x);
@@ -1128,7 +1128,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V0EF0.y = V1690.y - V0F00.y;
         V0EF0.z = V1690.z - V0F00.z;
         V0EF0.w = (V1690.w) - V0F00.w;
-        V0EE0.x = (temp_f31 + temp_f31);
+        V0EE0.x = (ident.y + ident.y);
         V0ED0.x = MaxF(V0EF0.x, V0EE0.x);
         V0ED0.y = MaxF(V0EF0.y, V0EE0.x);
         V0ED0.z = MaxF(V0EF0.z, V0EE0.x);
@@ -1322,7 +1322,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0A80.y = c1D68;
             V0A70.y = (MinF(V0AA0.y, V0A80.y));
             Vec4f V0A40;
-            Add2To(V0A60.x, temp_f31, temp_f31);
+            Add2To(V0A60.x, ident.y, ident.y);
             V0A50.y = c1D64;
             V0A40.y = (MaxF(V0A70.y, V0A50.y));
             Vec4f V0A30;
@@ -1370,7 +1370,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0970((V16D0.x * V0BB0.y));
             c1D60 = (temp_f31 + ident.w) * (temp_f31 + lbl_80562804);
             Vec4f V0960(AbsF(V0970.x));
-            Vec4f V0950((temp_f31 + ident.w));
+            Vec4f V0950((ident.y + ident.w));
             Vec4f V0940((temp_f31 + lbl_80562804));  // retail stack objects 0x0940/0x0930 (restored, see below)
             Vec4f V0930(c1D60);
             Vec4f V0920((MaxF(V0960.x, V0930.x)));
@@ -1439,7 +1439,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V06D0;
             Vec4f V06C0;
             f32 reciprocalSquared;
-            V0700.x = temp_f31 + ident.w;
+            V0700.x = ident.y + ident.w;
             f32 cubicSpeed;
             f32 polynomialPartial;
             f32 speed = V0730.x;
@@ -1498,14 +1498,14 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0560;
             V0560.x = V0720.x - V0570.x;
             Vec4f V0550(MulLV(V0580.x, V0560.x));
-            Vec4f V0540((temp_f31 + ident.w));
+            Vec4f V0540((ident.y + ident.w));
             f32 clippedSlip;
             if (V0550.x < V0540.x)
                 clippedSlip = V0550.x;
             else
                 clippedSlip = V0540.x;
             Vec4f V0530(clippedSlip);
-            Vec4f V0520((temp_f31 + temp_f31));
+            Vec4f V0520((ident.y + ident.y));
             Vec4f V0510((MaxF(V0530.x, V0520.x)));
             Vec4f V0500;
             V0500.w = MulLV(ident.w, V0510.x);
