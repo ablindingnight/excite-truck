@@ -1759,8 +1759,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         }
     }
         // retail recomputes each row address from the raw index here (slwi + add), byte-offset form
-        SCALE_ROW((*(MVec4*)(arg0 + i9 * 16)), lbl_805627B8 + ident.x);
-        SCALE_ROW((*(MVec4*)(arg0 + i10 * 16)), ident.x + lbl_805627B8);
+        f32 rowScale = lbl_805627B8;
+        SCALE_ROW((*(MVec4*)(arg0 + i9 * 16)), ident.x + rowScale);
+        SCALE_ROW((*(MVec4*)(arg0 + i10 * 16)), ident.x + rowScale);
     }
 }
 
