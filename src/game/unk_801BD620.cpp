@@ -205,7 +205,6 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     f32 sp1D90;
     f32 temp_f17_13;
     f32 temp_f19_12;
-    f32 temp_f19_7;
     f32 temp_f1_10;
     f32 temp_f1_12;
     f32 temp_f31;
@@ -783,14 +782,13 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Mul2To(V19E0.y, V1670.y, V1670.y);
         V19E0.z = V1670.z * V1670.z;
         Sum3To(V1660.x, V19E0.x, V19E0.y, V19E0.z);
-        f32 t_V1650x = temp_f31 + SqrtF(V1660.x); V1650.x = t_V1650x;
-        temp_f19_7 = MulLV(V1650.x, rowC6->x);
+        V1650.x = temp_f31 + SqrtF(V1660.x);
         V1640.x = rowC6->x;
-        V1610.x = Mul(V1670.x, temp_f19_7);
-        V1620.x = temp_f19_7;
         V1630.x = V1640.x;
-        V1610.y = V1670.y * temp_f19_7;
-        V1610.z = V1670.z * temp_f19_7;
+        V1620.x = V1650.x * V1630.x;
+        V1610.x = V1670.x * V1620.x;
+        V1610.y = V1670.y * V1620.x;
+        V1610.z = V1670.z * V1620.x;
         V1600.x = V1780.x - V1610.x;
         V1600.y = V1780.y - V1610.y;
         V1600.z = V1780.z - V1610.z;
