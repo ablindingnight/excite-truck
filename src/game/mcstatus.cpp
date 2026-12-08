@@ -531,7 +531,6 @@ inline void MemCardDialogMgr::Close(void) {
 }
 
 extern "C" void fn_80216CA8(void);
-extern const char lbl_8055BAC0[8];  // ""
 extern "C" inline void SetupMemCardMenuItems(void);
 
 // Shows a memory card message with its progress bar (on the plain background without the layout).
@@ -577,7 +576,7 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
     }
     MenuItem items[] = {
         MenuItem("__first", 5, &state, 0, 0),
-        MenuItem(lbl_8055BAC0, 8, (const void*)SetupMemCardMenuItems, 0, 0),
+        MenuItem(SetupMemCardMenuItems),
         MenuItem("#title", cfg->title, CaptionContext(strlen(cfg->title))),
         MenuItem("#msg", cfg->text, CaptionContext(strlen(cfg->text))),
         MenuItem("#option_1", 0, 0, (int)choices[0].text, 0),

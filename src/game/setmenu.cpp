@@ -56,9 +56,6 @@ int GetDisplayType(void);                     // widescreen mode
 void SetDisplayType(int mode);
 int GetSoundMode(void);                     // sound mode
 void MixerSetSoundMode(int mode);
-extern char lbl_8055BAC0[8];
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F138;
@@ -78,7 +75,7 @@ void HideRivalsOption(void) {
     }
 }
 
-int fn_8023C2E4(void) {
+int fn_8023C2E4(int) {
     fn_80236900();
     return 1;
 }
@@ -113,17 +110,17 @@ int UpdateDisplayAudioMenu(int* result) {
     return 0;
 }
 
-int fn_8023C3CC(void) { return 0; }
+int fn_8023C3CC(int) { return 0; }
 
 void CreateAdjustMenu(void) {
     MenuItem items[] = {
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023C2E4, -1, 27),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023C3CC, -10, 0x126),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023C3CC, 10, 0x128),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023C3CC, -1, 0x125),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023C3CC, 1, 0x127),
-        MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
-        MenuItem(lbl_8055BAC0, 8, (void*)HideRivalsOption, 0, 0),
+        MenuItem(27, -1, fn_8023C2E4),
+        MenuItem(0x126, -10, fn_8023C3CC),
+        MenuItem(0x128, 10, fn_8023C3CC),
+        MenuItem(0x125, -1, fn_8023C3CC),
+        MenuItem(0x127, 1, fn_8023C3CC),
+        MenuItem(fn_80236914),
+        MenuItem(HideRivalsOption),
         lbl_80498788,
     };
     MenuDesc desc = {"s_adjust.lyt", items, NULL, 0, 0};
@@ -139,10 +136,10 @@ void SetupDisplayAudioMenu(const char* layout) {
     MenuItem items[] = {
         MenuItem("display", 16, NULL, (MenuArg)&display, 0),
         MenuItem("audio", 16, NULL, (MenuArg)&audio, 0),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8023C2E4, -1, 27),
+        MenuItem(27, -1, fn_8023C2E4),
         MenuItem("adjust", 0, NULL, 3, 0),
-        MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
-        MenuItem(lbl_8055BAC0, 8, (void*)HideRivalsOption, 0, 0),
+        MenuItem(fn_80236914),
+        MenuItem(HideRivalsOption),
         lbl_80498788,
     };
     MenuDesc desc = {layout, items, UpdateDisplayAudioMenu, 0, 0};

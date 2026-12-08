@@ -104,7 +104,6 @@ int ShowCreditsPage(ValueNode* node);
 void GamePanic(const char*,...);
 void ParseCreditItem(CreditItemFields* self,ValueNode* node);
 
-extern "C" const char lbl_8055BAC0[1],lbl_8055BAB8[1];
 struct CreditTextDescFields {
     const char* resource;f32 angleMin,angleMax,speedMin,speedMax;
     f32 accelerationX,accelerationY,spinMin,spinMax;int capacity;f32 emissionRate;
@@ -598,8 +597,8 @@ extern "C" void CreditsFadeInTick(int which, f32* out, f32 t) {
 
 extern "C" void FadeInCredits(void) {
     MenuItem items[]={
-      MenuItem(lbl_8055BAC0,8,(void*)fn_802658FC,0,0),
-      MenuItem(lbl_8055BAB8,8,(void*)CreditsFadeInTick,2,0),
+      MenuItem(fn_802658FC),
+      MenuItem(CreditsFadeInTick),
       creditsStatic123
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
@@ -615,8 +614,8 @@ extern "C" void CreditsFadeOutTick(int which, f32* out, f32 t) {
 
 extern "C" void FadeOutCredits(void) {
     MenuItem items[]={
-      MenuItem(lbl_8055BAC0,8,(void*)fn_80265A28,0,0),
-      MenuItem(lbl_8055BAB8,8,(void*)CreditsFadeOutTick,2,0),
+      MenuItem(fn_80265A28),
+      MenuItem(CreditsFadeOutTick),
       creditsStatic123
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;

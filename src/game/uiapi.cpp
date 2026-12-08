@@ -1380,14 +1380,13 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
 extern "C" s32 HasPushedMovie(void);
 extern "C" void DebugPrint(const char *, ...);
 extern "C" UnkStatic123 lbl_80490510;  // this unit's 0x7B end-of-list item
-extern "C" u8 lbl_8055B860;
 // Plays a movie inside the playvid layout (skipped while a movie cannot play).
 extern "C" void UIPlayVideo(const char* movie) {
     if (HasPushedMovie() == 0) {
         DebugPrint("UI: playing video '%s' in a layout", movie);
         MenuItem items[] = {
             MenuItem("#movie_file", 3, movie, 0, 0),
-            MenuItem((const char*)&lbl_8055B860, 6, NULL, -2, 13),
+            MenuItem(13, -2),
             MenuItem(lbl_80490510),
         };
         MenuDesc desc = {"playvid.lyt", items, NULL, 0, 0};
@@ -1544,8 +1543,6 @@ extern "C" void UIShowGroup(s32);
 extern "C" s32 fn_802152CC(void);
 
 // UIOkBox: title + message with a single OK button (group 31 is hidden while it shows).
-#pragma push
-#pragma global_optimizer off
 extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
     int result = 2;
     const char* caption = "Button - OK";
@@ -1556,10 +1553,10 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
     MenuItem items[] = {
         MenuItem("ok", 2, &result, 0, 0),
         MenuItem("ok", 0, NULL, -2, 0),
-        MenuItem((const char*)&lbl_8055B860, 6, NULL, -1, 27),
-        MenuItem((const char*)&lbl_8055B860, 6, NULL, -2, 13),
-        MenuItem("buttonok", caption, 4),
-        MenuItem("title", title, 0x20),
+        MenuItem(27, -1),
+        MenuItem(13, -2),
+        MenuItem("buttonok", caption, CaptionContext(4)),
+        MenuItem("title", title, CaptionContext(0x20)),
         MenuItem("message", message, 4),
         MenuItem(lbl_80490510),
     };
@@ -1573,7 +1570,6 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
         UIShowGroup(0x1F);
     }
 }
-#pragma pop
 
 extern "C" void ShowOkDialog(const char* title, const char* message) {
     ShowOkDialogWithPoll(title, message, 0);
@@ -1602,7 +1598,7 @@ extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*pol
         MenuItem("message", message, 4),
         MenuItem("yes", 0, NULL, -2, 0),
         MenuItem("no", 0, NULL, -3, 0),
-        MenuItem((const char*)&lbl_8055B860, 6, NULL, -3, 27),
+        MenuItem(27, -3),
         MenuItem(lbl_80490510),
     };
     MenuDesc desc = {"yesno.lyt", items, poll, 0, 0};

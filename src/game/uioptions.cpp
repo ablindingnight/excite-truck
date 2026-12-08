@@ -77,9 +77,6 @@ void* gTextGetFont(const char* font);
 void ReleaseGTextFont(void* font);
 int ConfirmEraseBody(int unused);
 int fn_802399AC(void);
-extern char lbl_8055BABC[4];
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 // The options values behind the universal page, with the values on entry.
@@ -444,7 +441,7 @@ public:
             UIHideGroup(0x1D);
         }
     }
-    static int Dolby(void) {
+    static int Dolby(int) {
         if (lbl_8055F110 && lbl_8055F110->dolby) {
             return 1;
         }
@@ -479,7 +476,7 @@ int ConfirmEraseBody(int unused) {
     return r;
 }
 
-void fn_80239A94(void) { lbl_8055BAC8 = UIGetMenuIndex(); }
+void fn_80239A94(struct Window*) { lbl_8055BAC8 = UIGetMenuIndex(); }
 
 void fn_80239AB8(void) { UISetMenuIndex(lbl_8055BAC8); }
 
@@ -487,9 +484,9 @@ void DrawOptionsScreen(void) {
     int done = 0;
     do {
         MenuItem items[] = {
-            MenuItem(lbl_8055BAC0, 8, (void*)fn_80239AB8, 0, 0),
-            MenuItem(lbl_8055BABC, 8, (void*)fn_80239A94, 1, 0),
-            MenuItem(lbl_8055B860, 6, 0, -1, 0x1B),
+            MenuItem(fn_80239AB8),
+            MenuItem(fn_80239A94),
+            MenuItem(0x1B, -1),
             MenuItem("volume", 0, 0, 0, 0),
             MenuItem("screen", 0, 0, 8, 0),
             MenuItem("controller", 0, 0, 3, 0),
@@ -501,7 +498,7 @@ void DrawOptionsScreen(void) {
             MenuItem("erasedata", 0, (void*)ConfirmEraseBody, 6, 0),
             MenuItem("units", 0, 0, 12, 0),
             MenuItem("stats", 0, 0, 13, 0),
-            MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
+            MenuItem(fn_80236914),
             lbl_804986F8,
         };
         MenuDesc desc = {"options.lyt", 0, 0, 0, 0};
@@ -561,7 +558,7 @@ void DrawOptionsScreen(void) {
     } while (!done);
 }
 
-int ConfirmTrackMusicChange(void) {
+int ConfirmTrackMusicChange(int) {
     if (sCur.track != sCur.trackOld && HasMp3Tracks()) {
         return ShowYesNoDialogSimple(GetLocalizedString("TrackMusic:CONFIRM_CHANGE_HEAD"), GetLocalizedString("TrackMusic:CONFIRM_CHANGE_BODY"), 0);
     }
@@ -640,8 +637,8 @@ extern "C" void ShowOptionsMenu(void) {
                             MenuItem("iconcustom", 5, &iconCap, 0, 0),
                             MenuItem("cerase", 5, &erase, 0, 0),
                             MenuItem("decide", 0, 0, -2, 0),
-                            MenuItem(lbl_8055B860, 6, (void*)ConfirmTrackMusicChange, -1, 0x1B),
-                            MenuItem(lbl_8055B860, 6, (void*)SoundCaption::Dolby, 0x10, 0x121),
+                            MenuItem(0x1B, -1, ConfirmTrackMusicChange),
+                            MenuItem(0x121, 0x10, SoundCaption::Dolby),
                             lbl_804986F8,
                         };
                         MenuDesc desc = lbl_802FA054;

@@ -34,8 +34,6 @@ int gxGetImage(const char* name);  // load image
 void ReleaseImage(int image);
 int GetImageWidth(int image);  // image width
 void DrawImageFrame(int image, int frame, f32 x, f32 y, f32 z);
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 
@@ -127,7 +125,7 @@ ModuleTag lbl_8055F228;
 static UnkStatic123 lbl_80498878;
 u32 lbl_8055F230 = ARGB(0x7F, 0, 0, 0);
 
-extern "C" int fn_8024497C(void) {
+extern "C" int fn_8024497C(int) {
     fn_80236900();
     return 1;
 }
@@ -138,12 +136,6 @@ static inline MenuItem MakeRatingLabel(const UnlockList& list) {
     return MenuItem(context, "#rating", list.title);
 }
 
-/* Helper name unproven */
-static inline MenuItem MakeUnlockOption(void) {
-    int on = 2;
-    return MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, on, 0);
-}
-
 extern "C" void ShowUnlockMenu(void) {
     UnlockList list;
     int arrows = 1;
@@ -151,8 +143,8 @@ extern "C" void ShowUnlockMenu(void) {
         MenuItem("downarrow", 2, &arrows, 0, 0),
         MakeRatingLabel(list),
         MenuItem("unlockable_list", 5, &list, 0, 0),
-        MenuItem(lbl_8055B860, 6, (void*)fn_8024497C, -1, 27),
-        MakeUnlockOption(),
+        MenuItem(27, -1, fn_8024497C),
+        MenuItem(fn_80236914),
         MenuItem(lbl_80498878),
     };
     MenuDesc desc = {"unlock.lyt", items, NULL, 0, 0};

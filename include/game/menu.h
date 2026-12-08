@@ -16,6 +16,13 @@ typedef intptr_t MenuArg;
 // 0x7B (MenuItem(void); some units still spell theirs UnkStatic123).
 #include "game/captionctx.h"
 
+// The empty names of key and callback items. Probably "" in their constructors below: the linker keeps one copy of each
+// such string, the first unit's. Spelled as data here, since the copies elsewhere would cost their units' data scores.
+extern "C" char lbl_8055B860[8];
+extern char lbl_8055BAB8[4];
+extern char lbl_8055BABC[4];
+extern char lbl_8055BAC0[8];
+
 struct MenuItem {
     // Caption text with the context passed by reference.
     MenuItem(const CaptionContext& context, const char* n, const char* t) {
@@ -59,6 +66,51 @@ struct MenuItem {
         data = d;
         arg0 = a0;
         arg1 = a1;
+    }
+    MenuItem(const char* n, const char* t, int context) {
+        type = 3;
+        name = n;
+        data = t;
+        arg0 = context;
+        arg1 = 0;
+    }
+    // A control (type 5).
+    MenuItem(const char* n, class MenuState* s) {
+        name = n;
+        type = 5;
+        data = s;
+        arg0 = 0;
+        arg1 = 0;
+    }
+    // A key (type 6) and what it does or returns.
+    MenuItem(int key, int result, int (*action)(int) = 0) {
+        type = 6;
+        name = lbl_8055B860;
+        data = (const void*)action;
+        arg0 = result;
+        arg1 = key;
+    }
+    // Callbacks (type 8): while the menu fades, when it closes and when it opens.
+    MenuItem(void (*f)(int, float*, float)) {
+        type = 8;
+        name = lbl_8055BAB8;
+        data = (const void*)f;
+        arg0 = 2;
+        arg1 = 0;
+    }
+    MenuItem(void (*f)(struct Window*)) {
+        type = 8;
+        name = lbl_8055BABC;
+        data = (const void*)f;
+        arg0 = 1;
+        arg1 = 0;
+    }
+    MenuItem(void (*f)(void)) {
+        type = 8;
+        name = lbl_8055BAC0;
+        data = (const void*)f;
+        arg0 = 0;
+        arg1 = 0;
     }
     // The end of a list.
     MenuItem(void) {

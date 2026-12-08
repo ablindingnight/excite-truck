@@ -30,9 +30,6 @@ void UIShowGroup(int id);
 void UIDisableGroup(int id);
 void UISetMenuIndex(int index);
 int UIGetMenuIndex(void);
-extern char lbl_8055BAC0[8];
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F360;
@@ -91,13 +88,13 @@ void HandleTutorialMenu(void) {
         lbl_8055F370.index = gNextLessonSet;
     }
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (void*)RefreshTutorialMenu, 0, 0),
+        MenuItem(RefreshTutorialMenu),
         MenuItem("set1", 0, NULL, 0, 0),
         MenuItem("set2", 0, NULL, 1, 0),
         MenuItem("set3", 0, NULL, 2, 0),
         MenuItem("set4", 0, NULL, 3, 0),
-        MenuItem(lbl_8055B860, 6, NULL, -1, 27),
-        MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
+        MenuItem(27, -1),
+        MenuItem(fn_80236914),
         lbl_80498E68,
     };
     MenuDesc desc = {"tutorial.lyt", items, SaveTutorialMenuIndex, 0, 0};

@@ -52,10 +52,6 @@ void SetEffectsVolume(f32 v);
 void SetSoundOption(s32 q);
 void SetMusicPlayerVolume(f32 v);
 void fn_80221EA0(MenuState* m, int item, void* value, int kind);
-extern char lbl_8055BAC0[8];
-extern char lbl_8055BABC[4];
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 // GameSound options state behind the menu items.
@@ -134,7 +130,7 @@ void HideSoundMenuGroups(void) {
     UIHideGroup(1);
 }
 
-void fn_8023CA50(void) {}
+void fn_8023CA50(struct Window*) {}
 
 void LoadAudioSettings(void) {
     gOptionsMusicEnabled = 0;
@@ -163,7 +159,7 @@ int InitializeSoundOptions(void) {
     return 0;
 }
 
-int fn_8023CB80(void) {
+int fn_8023CB80(int) {
     fn_80236900();
     return 1;
 }
@@ -172,8 +168,8 @@ static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
 
 void InitializeSoundMenu(void) {
     MenuItem items[] = {
-        MenuItem(lbl_8055B860, 6, 0, -1, 0x1B),
-        MenuItem(lbl_8055B860, 6, 0, -2, 0xD),
+        MenuItem(0x1B, -1),
+        MenuItem(0xD, -2),
         lbl_804987A0,
     };
     MenuDesc desc = gImageTestMenu;
@@ -206,7 +202,7 @@ void ShowSoundMenu(const char* layout) {
         }
         {
             MenuItem items[] = {
-                MenuItem(lbl_8055BAC0, 8, (void*)HideSoundMenuGroups, 0, 0),
+                MenuItem(HideSoundMenuGroups),
                 MenuItem(0, 5, &opts, 0, 0),
                 MenuItem("default", 0, (void*)InitializeSoundOptions, 0, 0),
                 VolumeItem("video_volume", &gOptionsVideoVolume, 0.0f, 1.0f),
@@ -220,9 +216,9 @@ void ShowSoundMenu(const char* layout) {
                 MenuItem("mixer", 2, &mixer, 0, 0),
                 MenuItem("mixer_name", mixerName, CaptionContext(0x100)),
                 MenuItem("circle_list", 10, &list, 0, 0),
-                MenuItem(lbl_8055B860, 6, (void*)fn_8023CB80, -1, 0x1B),
-                MenuItem(lbl_8055BABC, 8, (void*)fn_8023CA50, 1, 0),
-                MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
+                MenuItem(0x1B, -1, fn_8023CB80),
+                MenuItem(fn_8023CA50),
+                MenuItem(fn_80236914),
                 lbl_804987A0,
             };
             MenuDesc desc = {layout, items, 0, 0, 0};

@@ -196,12 +196,10 @@ void UnloadEves(void);
 void LoadModeEves(int mode);
 extern "C" CarChoiceList* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
-extern "C" int AdvanceToNextUnlockedVehicle(int* key);
-extern "C" int fn_8025ECBC(int* key);
-extern "C" void HideUnavailableCarRows(u8* p);
+extern "C" int AdvanceToNextUnlockedVehicle(int);
+extern "C" int fn_8025ECBC(int);
+extern "C" void HideUnavailableCarRows(void);
 extern "C" void PopulateCarSelectionRows(CarPickScreen* s);
-extern "C" u8 lbl_8055B860;
-extern char lbl_8055BAC0[8];  // "" (shared menu-item name)
 
 extern "C" {
 
@@ -244,7 +242,7 @@ void InitializeCarSelectionScreen(void) {
        register (`li r18,0`, from "#cup_name_5"'s arg1 through item 16) appears where a cut falls between a
        context temporary and its load. The NoCaption() default (captionctx.h, names unproven) gives that layout. */
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (void*)HideUnavailableCarRows, 0, 0),
+        MenuItem(HideUnavailableCarRows),
         MenuItem("#cup_name_1", screen.names[0].name, NoCaption()),
         MenuItem("#cup_select_1", 2, &screen.names[0].state, 0, 0),
         MenuItem("#cup_name_2", screen.names[1].name, NoCaption()),
@@ -275,9 +273,9 @@ void InitializeCarSelectionScreen(void) {
         MenuItem("car_icon_3", 5, screen.icons[2], 0, 0),
         MenuItem("car_icon_4", 5, screen.icons[3], 0, 0),
         MenuItem("car_icon_5", 5, screen.icons[4], 0, 0),
-        MenuItem((const char*)&lbl_8055B860, 6, (void*)fn_8025ECBC, 0, 0x125),
-        MenuItem((const char*)&lbl_8055B860, 6, (void*)AdvanceToNextUnlockedVehicle, 0, 0x127),
-        MenuItem((const char*)&lbl_8055B860, 6, NULL, -1, 0x1B),
+        MenuItem(0x125, 0, fn_8025ECBC),
+        MenuItem(0x127, 0, AdvanceToNextUnlockedVehicle),
+        MenuItem(0x1B, -1),
         MenuItem(lbl_80498EE8),
     };
     MenuDesc desc = {"times.lyt", items, NULL, 0, 0};
@@ -390,7 +388,7 @@ static inline void ShowBestRows(CarPickScreen* s) {
     }
 }
 
-void HideUnavailableCarRows(u8* p) {
+void HideUnavailableCarRows(void) {
     for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {
             UIHideGroup(i + 0x10);
@@ -418,7 +416,7 @@ static inline void HighlightBest(void) {
 }
 
 // "Previous car" on the records screen.
-int fn_8025ECBC(int* key) {
+int fn_8025ECBC(int) {
     if (gCarPickScreen->cur > 0) {
         gCarPickScreen->cur--;
         PopulateCarSelectionRows(gCarPickScreen);
@@ -428,7 +426,7 @@ int fn_8025ECBC(int* key) {
 }
 
 // "Next car" on the records screen: moves to the next car any list has unlocked.
-int AdvanceToNextUnlockedVehicle(int* key) {
+int AdvanceToNextUnlockedVehicle(int) {
     if (AnyUnlocked(gCarPickScreen->cur + 1)) {
         gCarPickScreen->cur++;
         PopulateCarSelectionRows(gCarPickScreen);

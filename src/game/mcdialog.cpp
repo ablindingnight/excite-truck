@@ -26,10 +26,6 @@ s32 GetMilliseconds(void);  // milliseconds
 int fn_802E8D84(void);
 void DebugPrint(const char* fmt, ...);  // debug print
 int ShowYesNoDialogWithPoll(const char* title, const char* msg, int a);
-extern char lbl_8055BAC0[8];
-extern char lbl_8055BABC[4];
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F1A0;
@@ -48,14 +44,14 @@ extern "C" {
 
 const char* GetMemoryLayoutFile(void) { return "mem3line.lyt"; }
 
-void fn_8023F870(void);
+void fn_8023F870(struct Window*);
 void fn_8023F874(void);
 int UpdateSavingDialog(int* result);
 void UpdateMemDialogLines(void);
 int IsMemCardMessageDone(int* result);
 int fn_8023F91C(int* result);
 int fn_8023F964(int* result);
-int ConfirmDontEverSave(void);
+int ConfirmDontEverSave(int);
 
 static inline MenuItem MakeSavingTitle(CardTask* task) {
     const struct { int length; } label = {(int)strlen(task->Title())};
@@ -74,11 +70,11 @@ void InitializeSaveMenu(CardTask* task) {
         StringListAdd(strings.list, "SAVING", 0);
     }
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (void*)fn_8023F874, 0, 0),
-        MenuItem(lbl_8055BABC, 8, (void*)fn_8023F870, 1, 0),
+        MenuItem(fn_8023F874),
+        MenuItem(fn_8023F870),
         MakeSavingTitle(task),
         MenuItem("circle_list", 10, strings.list, 0, 0),
-        MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
+        MenuItem(fn_80236914),
         MenuItem(lbl_804987E0),
     };
     MenuDesc desc = {"msaving.lyt", items, UpdateSavingDialog, 0, 0};
@@ -86,25 +82,6 @@ void InitializeSaveMenu(CardTask* task) {
     delete strings.list;
 }
 
-// Dialog item records: MenuItem's layout and forms; the circle items (char* name) store the name first.
-// Class name and form unproven.
-struct DlgItem {
-    DlgItem(const CaptionContext& context, const char* n, const char* t) { type = 3; name = n; data = t; arg0 = *reinterpret_cast<const int*>(&context); arg1 = 0; }
-    DlgItem(const char* n, CaptionContext context, const char* t) { name = n; type = 3; data = t; arg0 = context.value; arg1 = 0; }
-    DlgItem(const char* n, const char* t, CaptionContext context = CaptionContext()) { type = 3; name = n; data = t; arg0 = (int)context.value; arg1 = 0; }
-    DlgItem(const char* n, int t, const void* d, MenuArg a0, int a1) { type = t; name = n; data = d; arg0 = a0; arg1 = a1; }
-    DlgItem(char* n, int t, const void* d, MenuArg a0, int a1) { name = n; type = t; data = d; arg0 = a0; arg1 = a1; }
-    DlgItem(const UnkStatic123& end) { name = (const char*)end.unk0; type = end.unk4; data = (const void*)end.unk8; arg0 = end.unkC; arg1 = end.unk10; }
-    const char* name; int type; const void* data; MenuArg arg0; int arg1;
-};
-static inline DlgItem DI(const void* n, int t, const char* d, MenuArg a, int c) {  // name unproven
-    return DlgItem((const char*)n, t, d, a, c);
-}
-// A caption item whose by-value context is read through its address at item entry (the DlgItem twin of BlankItem).
-// Helper name and form unproven (mcdialog-A 2026-12-01).
-static inline DlgItem DlgBlank(const char* n, const char* t, CaptionContext context) {
-    return DlgItem(n, 3, t, *reinterpret_cast<const int*>(&context), 0);
-}
 // A blank caption item whose context is read through its address at item entry (the by-value context is an
 // object; retail reads it before the item stores, so the cut after line4's text store keeps one li 4 for all
 // four blank items). Helper name and form unproven (mcdialog-A 2026-11-30).
@@ -207,7 +184,7 @@ void ShowMemCardStatus(int status) {
     gMemCardStatusCloseTime = GetMilliseconds() + 100;
     const char* blank = "";  // name unproven
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (void*)UpdateMemDialogLines, 0, 0),
+        MenuItem(UpdateMemDialogLines),
         MenuItem("circle1", 2, &circle1, 0, 0),
         MenuItem("circle2", 2, &circle2, 0, 0),
         MenuItem("circle3", 2, &circle3, 0, 0),
@@ -259,7 +236,7 @@ void ShowSettingsCorruptDialog(void) {
     const char* tA = "A - Continue";  // name unproven
     const char* b8 = "";  // name unproven
     MenuItem items[] = {
-        MenuItem(lbl_8055B860, 6, NULL, -2, 13),
+        MenuItem(13, -2),
         MenuItem(CaptionContext(4), "title", tTitle),
         MenuItem(CaptionContext(4), "line1", tLine1),
         MenuItem(CaptionContext(4), "line2", tLine2),
@@ -287,8 +264,8 @@ int ShowOutOfRoomDialog(void) {
     const char* freeMore = "B - Free More Blocks";  // name unproven
     const char* blank = "";  // name unproven
     MenuItem items[] = {
-        MenuItem(lbl_8055B860, 6, NULL, -2, 13),
-        MenuItem(lbl_8055B860, 6, NULL, -1, 27),
+        MenuItem(13, -2),
+        MenuItem(27, -1),
         MenuItem(CaptionContext(4), "title", outOfRoom),
         MenuItem("line1", notEnough, CaptionContext(4)),
         MenuItem("line2", 3, freeBlocks, 4, 0),
@@ -315,18 +292,18 @@ int ShowFormatMemCardDialog(void) {
     const char* b5 = "";  // name unproven
     const char* tR = "FORMAT";  // name unproven
     const char* tL = "DON'T SAVE";  // name unproven
-    DlgItem items[] = {
-        DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem((const char*)lbl_8055B860, 6, (void*)ConfirmDontEverSave, -1, 27),
-        DlgItem(CaptionContext(4), "title", tTitle),
-        DlgItem(CaptionContext(4), "line1", tLine1),
-        DlgItem(CaptionContext(4), "line2", b2),
-        DlgItem(CaptionContext(4), "line3", tLine3),
-        DlgItem(CaptionContext(4), "line4", b4),
-        DlgItem(CaptionContext(4), "line5", b5),
-        DlgBlank("rbutton", tR, 4),
-        DlgItem("lbutton", tL, CaptionContext(4)),
-        DlgItem(lbl_804987E0),
+    MenuItem items[] = {
+        MenuItem(13, -2),
+        MenuItem(27, -1, ConfirmDontEverSave),
+        MenuItem(CaptionContext(4), "title", tTitle),
+        MenuItem(CaptionContext(4), "line1", tLine1),
+        MenuItem(CaptionContext(4), "line2", b2),
+        MenuItem(CaptionContext(4), "line3", tLine3),
+        MenuItem(CaptionContext(4), "line4", b4),
+        MenuItem(CaptionContext(4), "line5", b5),
+        BlankItem("rbutton", tR, 4),
+        MenuItem("lbutton", tL, CaptionContext(4)),
+        MenuItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
@@ -343,18 +320,18 @@ int ShowMemoryCardNotFoundDialog(void) {
     const char* blank2 = "";  // name unproven
     const char* retry = "RETRY";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
-    DlgItem items[] = {
-        DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem((const char*)lbl_8055B860, 6, (void*)ConfirmDontEverSave, -1, 27),
-        DlgItem(CaptionContext(4), "title", notFound),
-        DI("line1", 3, insertCard, 4, 0),
-        DlgItem(CaptionContext(4), "line2", atLeast),
-        DlgItem(CaptionContext(4), "line3", intoSlot),
-        DlgItem("line4", blank, CaptionContext(4)),
-        DlgItem(CaptionContext(4), "line5", blank2),
-        DlgBlank("rbutton", retry, 4),
-        DlgItem("lbutton", dontSave, CaptionContext(4)),
-        DlgItem(lbl_804987E0),
+    MenuItem items[] = {
+        MenuItem(13, -2),
+        MenuItem(27, -1, ConfirmDontEverSave),
+        MenuItem(CaptionContext(4), "title", notFound),
+        MenuItem("line1", 3, insertCard, 4, 0),
+        MenuItem(CaptionContext(4), "line2", atLeast),
+        MenuItem(CaptionContext(4), "line3", intoSlot),
+        MenuItem("line4", blank, CaptionContext(4)),
+        MenuItem(CaptionContext(4), "line5", blank2),
+        BlankItem("rbutton", retry, 4),
+        MenuItem("lbutton", dontSave, CaptionContext(4)),
+        MenuItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, fn_8023F91C, 0, 0};
     desc.layout = GetMemoryLayoutFile();
@@ -371,18 +348,18 @@ int ShowSaveToCardPrompt(void) {
     const char* blank2 = "";  // name unproven
     const char* yes = "YES";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
-    DlgItem items[] = {
-        DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem((const char*)lbl_8055B860, 6, (void*)ConfirmDontEverSave, -1, 27),
-        DlgItem(CaptionContext(4), "title", save),
-        DlgItem("line1", 3, askSave, 4, 0),
-        DlgItem(CaptionContext(4), "line2", toCard),
-        DlgItem(CaptionContext(4), "line3", slot1),
-        DlgItem("line4", blank, CaptionContext(4)),
-        DlgItem(CaptionContext(4), "line5", blank2),
-        DlgBlank("rbutton", yes, 4),
-        DlgItem("lbutton", dontSave, CaptionContext(4)),
-        DlgItem(lbl_804987E0),
+    MenuItem items[] = {
+        MenuItem(13, -2),
+        MenuItem(27, -1, ConfirmDontEverSave),
+        MenuItem(CaptionContext(4), "title", save),
+        MenuItem("line1", 3, askSave, 4, 0),
+        MenuItem(CaptionContext(4), "line2", toCard),
+        MenuItem(CaptionContext(4), "line3", slot1),
+        MenuItem("line4", blank, CaptionContext(4)),
+        MenuItem(CaptionContext(4), "line5", blank2),
+        BlankItem("rbutton", yes, 4),
+        MenuItem("lbutton", dontSave, CaptionContext(4)),
+        MenuItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
@@ -399,18 +376,18 @@ int ShowOverwriteSaveDialog(void) {
     const char* blank2 = "";  // name unproven
     const char* saveText = "SAVE";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
-    DlgItem items[] = {
-        DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem((const char*)lbl_8055B860, 6, (void*)ConfirmDontEverSave, -1, 27),
-        DlgItem(CaptionContext(4), "title", overwrite),
-        DlgItem("line1", 3, savedGame, 4, 0),
-        DlgItem(CaptionContext(4), "line2", willOverwrite),
-        DlgItem(CaptionContext(4), "line3", previous),
-        DlgItem("line4", blank, CaptionContext(4)),
-        DlgItem(CaptionContext(4), "line5", blank2),
-        DlgBlank("rbutton", saveText, 4),
-        DlgItem("lbutton", dontSave, CaptionContext(4)),
-        DlgItem(lbl_804987E0),
+    MenuItem items[] = {
+        MenuItem(13, -2),
+        MenuItem(27, -1, ConfirmDontEverSave),
+        MenuItem(CaptionContext(4), "title", overwrite),
+        MenuItem("line1", 3, savedGame, 4, 0),
+        MenuItem(CaptionContext(4), "line2", willOverwrite),
+        MenuItem(CaptionContext(4), "line3", previous),
+        MenuItem("line4", blank, CaptionContext(4)),
+        MenuItem(CaptionContext(4), "line5", blank2),
+        BlankItem("rbutton", saveText, 4),
+        MenuItem("lbutton", dontSave, CaptionContext(4)),
+        MenuItem(lbl_804987E0),
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
@@ -418,7 +395,7 @@ int ShowOverwriteSaveDialog(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
-void fn_8023F870(void) {}
+void fn_8023F870(struct Window*) {}
 
 void fn_8023F874(void) {}
 
@@ -471,7 +448,7 @@ void McDialogStrippedImages(void) {
     DebugPrint("*uibig.res/mc_full.img");
 }
 
-int ConfirmDontEverSave(void) { return ShowYesNoDialogWithPoll("Don't Ever Save", "Are you sure?", 0); }
+int ConfirmDontEverSave(int) { return ShowYesNoDialogWithPoll("Don't Ever Save", "Are you sure?", 0); }
 
 // Stripped from ET; only its string remains.
 void McDialogStrippedImageError(void) { DebugPrint("mmemcard: image %s not found"); }

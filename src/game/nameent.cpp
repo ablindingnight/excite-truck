@@ -26,9 +26,6 @@ void ShowWirelessWarning(void);
 void fn_80236914(int which, f32* out, f32 t);
 void StringListAdd(StringList* l, const char* s, int a);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-extern char lbl_8055BAC0[8];
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 /* Helper name unproven */
@@ -67,12 +64,12 @@ int InitializeNameEntryMenu(char* name, int maxLen) {
         StringListAdd(&list, "ENTER NAME", 0);
     }
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (void*)fn_8023FA9C, 0, 0),
+        MenuItem(fn_8023FA9C),
         Text("player", "", CaptionContext(4)),
         MenuItem("namechooser", 5, gNameChooserPtr, 0, 0),
         MenuItem("circle_list", 10, &list, 0, 0),
-        MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
-        MenuItem(lbl_8055B860, 6, NULL, -1, 27),
+        MenuItem(fn_80236914),
+        MenuItem(27, -1),
         MenuItem(lbl_804987F8),
     };
     MenuDesc desc = {"namenter.lyt", items, CheckIfDone, 0, 0};

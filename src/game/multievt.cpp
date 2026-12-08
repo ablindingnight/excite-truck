@@ -493,10 +493,6 @@ inline CourseTex::CourseTex(const UnlockList* unlocks) : DynoTex(unlocks->count,
 }
 
 extern u8 lbl_8055F291;
-extern "C" char lbl_8055B860[8];
-extern char lbl_8055BAC0[8];
-extern char lbl_8055BABC[4];
-extern char lbl_8055BAB8[4];
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
@@ -554,7 +550,7 @@ int UpdateMultiplayerEventMenu(s32* out) {
     return 0;
 }
 
-void fn_80249720(void) { lbl_8055BF34 = UIGetMenuIndex(); }
+void fn_80249720(struct Window*) { lbl_8055BF34 = UIGetMenuIndex(); }
 
 void fn_80249744(void) { UISetMenuIndex(lbl_8055BF34); }
 
@@ -626,13 +622,13 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     statsText[0] = 0;
     lbl_8055F294 = statsText;
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (const void*)fn_80249744, 0, 0),
-        MenuItem(lbl_8055BABC, 8, (const void*)fn_80249720, 1, 0),
+        MenuItem(fn_80249744),
+        MenuItem(fn_80249720),
         MenuItem("#track", 0x10, 0, (MenuArg)&loc, 0),
         MenuItem("#event_count", 0x10, 0, (MenuArg)&events, 0),
         MenuItem("#ai_strength", 0x10, 0, (MenuArg)&level, 0),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
-        MenuItem(lbl_8055B860, 6, 0, -2, 13),
+        MenuItem(27, -1),
+        MenuItem(13, -2),
         StatsTitleItem(statsText),
         MenuItem("#course_name", tex.name),
         MenuItem("#trackmap", 0x12, &tex, 0, 0),
@@ -642,7 +638,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem("Stat", 0xD, &stats, 0, 0),
         MenuItem("Value", 0xD, &stats, 1, 0),
         MenuItem(0, 5, (MenuState*)&stats, 0, 0),
-        MenuItem(lbl_8055BAB8, 8, (const void*)fn_80236914, 2, 0),
+        MenuItem(fn_80236914),
         MenuItem(lbl_80498998),
     };
     const char* lyt = testing ? "multi_evt.lyt" : "track1.lyt";
@@ -779,7 +775,6 @@ int ExitIfControllerMissing(s32* p) {
     return 0;
 }
 
-extern char lbl_8055B860[8];
 
 // Location menu: on a choice stores the location name in *sel and returns 1.
 int SelectLocationMenu(const char** sel, u8* list) {
@@ -819,7 +814,7 @@ int SelectLocationMenu(const char** sel, u8* list) {
         MenuItem("#cup_5", screen.Cup(4)),
         MenuItem("#course_5", screen.Course(4)),
         MenuItem("#lock_5", 2, screen.Lock(4), 0, 0),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
+        MenuItem(27, -1),
         MenuItem(lbl_80498998),
     };
     MenuDesc desc = {"multi_country.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
@@ -832,7 +827,6 @@ int SelectLocationMenu(const char** sel, u8* list) {
     return 0;
 }
 
-extern char lbl_8055B860[8];
 
 // Course menu of location sel; on a choice stores the event in *key and returns 1.
 int DisplayCourseSelectionMenu(s32* key, const char* sel, u8* list) {
@@ -856,7 +850,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, u8* list) {
         MenuItem("#trackmap", 0x12, screen.Tex(), 0, 0),
         MenuItem("#trackmap", 2, screen.IdPtr(), 0, 0),
         MenuItem("#course_name", screen.Name()),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
+        MenuItem(27, -1),
         MenuItem(lbl_80498998),
     };
     MenuDesc desc = {"multi_course.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};

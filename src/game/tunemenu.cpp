@@ -28,7 +28,6 @@ static inline MenuItem Slider(const char* n, f32* v, f32 lo, f32 hi) { return Me
 
 extern "C" {
 TuneScales* FindOrAddTweakMultiplier(const char*);  // the current car's scales
-extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F358;
@@ -58,8 +57,8 @@ extern "C" void ShowCarTuneMenu(const char* chassis) {
         MenuItem("grip", 2, &steps, 0, 0),
         Slider("slip", &t->slip, lo, hi),
         MenuItem("slip", 2, &steps, 0, 0),
-        MenuItem(lbl_8055B860, 6, NULL, -1, 27),
-        MenuItem(lbl_8055B860, 6, NULL, -2, 13),
+        MenuItem(27, -1),
+        MenuItem(13, -2),
         MenuItem(lbl_80498E50),
     };
     MenuDesc desc = {"$garage.lyt", items, NULL, 0, 0};

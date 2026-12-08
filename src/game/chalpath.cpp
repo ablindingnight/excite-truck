@@ -47,9 +47,6 @@ void UIShowGroup(int s);
 
 void operator delete(void* p);
 
-extern u8 lbl_8055B860[8];
-extern u8 lbl_8055BAB8[4];
-extern u8 lbl_8055BAC0[8];
 extern bool lbl_8055F3E9;
 extern u8 lbl_8055F3EC;
 extern u8 gShowingChallengeRecords;
@@ -818,7 +815,7 @@ int AdvanceToNextDifficulty(void) {
 void SetArrowMenuItem(MenuItem* p, s32 a, s32 b, s32 c) {
     p->data = (const void*)c;
     p->type = 6;
-    p->name = (const char*)lbl_8055B860;
+    p->name = lbl_8055B860;
     p->arg0 = b;
     p->arg1 = a;
 }
@@ -875,7 +872,7 @@ LevelNode** fn_80261A08(NodeVec3* v, int i) { return &v->data[i]; }
 void fn_80261A18(MenuItem* p, s32 a) {
     p->data = (const void*)a;
     p->type = 8;
-    p->name = (const char*)lbl_8055BAB8;
+    p->name = lbl_8055BAB8;
     p->arg0 = 2;
     p->arg1 = 0;
 }
@@ -888,7 +885,7 @@ void fn_80261A40(int x, f32* out, f32 t) {
 void fn_80261A7C(MenuItem* p, s32 a) {
     p->data = (const void*)a;
     p->type = 8;
-    p->name = (const char*)lbl_8055BAC0;
+    p->name = lbl_8055BAC0;
     p->arg0 = 0;
     p->arg1 = 0;
 }
@@ -957,8 +954,8 @@ void ShowChallengeUnlockMessage(u8* p, int difficulty) {
         MenuItem(0, 5, &sUnlockAnim, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(buf)),
-        MenuItem((const char*)lbl_8055B860, 6, 0, -2, 13),
-        MenuItem((const char*)lbl_8055BAB8, 8, (const void*)fn_80261A40, 2, 0),
+        MenuItem(lbl_8055B860, 6, 0, -2, 13),
+        MenuItem(lbl_8055BAB8, 8, (const void*)fn_80261A40, 2, 0),
         MenuItem(lbl_80498F00),
     };
     MenuDesc desc = lbl_802FA6D4;

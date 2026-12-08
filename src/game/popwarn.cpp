@@ -81,9 +81,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" s32 lbl_8055BEA8;
 extern "C" s32 lbl_8055BEC0;
-extern char lbl_8055B860[8];
-extern char lbl_8055BAC0[4];  // ""
-extern char lbl_8055BABC[4];  // ""
 
 ModuleTag lbl_8055F250;
 UnkStatic123 lbl_804988F0;  // this unit's end-of-menu tag
@@ -130,7 +127,7 @@ int GetLastKeyChannel(void);
 const char* GetLocalizedString(const char* key);
 
 // "Wrong controller type" warning, repeated while the bad controller stays connected.
-int DisplayControllerTypeWarning(void) {
+int DisplayControllerTypeWarning(int) {
     int chan = GetLastKeyChannel();
     if (chan >= 0 && chan < 4) {
         UIHideGroup(0x1F);
@@ -201,7 +198,7 @@ static inline void ShowKioskMenu(MenuArt& logo) {
     MenuItem items[] = {
         MenuItem(logoName, 5, &logo, 0, 0),
         KioskVersionItem(),
-        MenuItem(lbl_8055B860, 6, (const void*)DisplayControllerTypeWarning, -2, 13),
+        MenuItem(13, -2, DisplayControllerTypeWarning),
         MenuItem(lbl_804988F0),
     };
     MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))BlinkKioskGroup, 0, 0};
@@ -750,7 +747,7 @@ int UpdateMultiplayerOption(void) {
     return 0;
 }
 
-void fn_80247768(void) { lbl_8055BEAC = UIGetMenuIndex(); }
+void fn_80247768(struct Window*) { lbl_8055BEAC = UIGetMenuIndex(); }
 
 void fn_8024778C(void) {
     static s32 sLastMode = 6;
@@ -789,18 +786,18 @@ void fn_8024778C(void) {
     }
 }
 
-void StoreCareerDifficultyChoice(void) { lbl_8055BEB0 = UIGetMenuIndex(); }
+void StoreCareerDifficultyChoice(struct Window*) { lbl_8055BEB0 = UIGetMenuIndex(); }
 
 // Career difficulty menu.
 int DrawCareerDifficultyMenu(void) {
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (const void*)fn_8024778C, 0, 0),
-        MenuItem(lbl_8055BABC, 8, (const void*)StoreCareerDifficultyChoice, 1, 0),
+        MenuItem(fn_8024778C),
+        MenuItem(StoreCareerDifficultyChoice),
         // Literal-pool offsets differ (0x10.. vs 0x2A0..) until the unit's earlier strings are literals too.
         MenuItem("career_0", 0, 0, 3, 0),
         MenuItem("career_1", 0, 0, 4, 0),
         MenuItem("career_2", 0, 0, 5, 0),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
+        MenuItem(27, -1),
         MenuItem(lbl_804988F0),
     };
     MenuDesc desc = {"excite_diff.lyt", 0, 0, 0, 0};
@@ -834,18 +831,18 @@ void fn_80247A0C(void) {
     }
 }
 
-void fn_80247AAC(void) { lbl_8055BEB4 = UIGetMenuIndex(); }
+void fn_80247AAC(struct Window*) { lbl_8055BEB4 = UIGetMenuIndex(); }
 
 // Challenge difficulty menu.
 s32 lbl_8055BEC0 = -1;
 
 int CreateChallengeMenu(void) {
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (const void*)fn_80247A0C, 0, 0),
-        MenuItem(lbl_8055BABC, 8, (const void*)fn_80247AAC, 1, 0),
+        MenuItem(fn_80247A0C),
+        MenuItem(fn_80247AAC),
         MenuItem("challenge_0", 0, 0, 6, 0),
         MenuItem("challenge_1", 0, 0, 7, 0),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
+        MenuItem(27, -1),
         MenuItem(lbl_804988F0),
     };
     MenuDesc desc = {"chaldiff.lyt", 0, 0, 0, 0};
@@ -934,9 +931,9 @@ int CalculateMenuOptions(void) {
     lbl_8055BEC0 = slot;
     MenuItem items[] = {
         MenuItem(0, 5, &list, 0, 0),
-        MenuItem(lbl_8055BAC0, 8, (const void*)fn_8024768C, 0, 0),
-        MenuItem(lbl_8055BABC, 8, (const void*)fn_80247768, 1, 0),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
+        MenuItem(fn_8024768C),
+        MenuItem(fn_80247768),
+        MenuItem(27, -1),
         MenuItem("new_game", 0, 0, 1, 0),
         MenuItem("load", 0, 0, 2, 0),
         MenuItem("career_0", 0, 0, 3, 0),
@@ -1064,7 +1061,7 @@ void DisplayThankYouScreen(void) {
     MenuTimer t(5000, 0);
     LogoMover logo(lbl_8055BEF4);
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (const void*)fn_80248398, 0, 0),
+        MenuItem(fn_80248398),
         MenuItem("logo_mover", 5, &logo, 0, 0),
         MenuItem(0, 5, &t, 0, 0),
         MenuItem(lbl_804988F0),

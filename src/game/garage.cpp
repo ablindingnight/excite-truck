@@ -261,8 +261,8 @@ s32 GetCarSlotCount(u8* p);
 u8* GetCarSlotEntry(u8* p, int i);
 void SetCarSlotSelection(u8* p, s32 v, int set);
 u32 fn_8024EBE4(u8* p);
-int ConfirmGarageCar(void);
-int PickRandomGarageCar(void);
+int ConfirmGarageCar(int);
+int PickRandomGarageCar(int);
 u8* CreateChassisList(int n);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar);
 }
@@ -270,7 +270,6 @@ int IdentGetCurrentSlot(void);
 void CarStatsInit(void);
 void CarStatsShutdown(void);
 extern u8 gWidescreenDisplay;            // widescreen
-extern const char lbl_8055B860[8];  // ""
 
 #include "game/heapmark.h"
 #include "game/strcopy.h"
@@ -447,9 +446,9 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#races_run", (char*)(u8*)&cars + 0x3C, NoCaption()),
                     MenuItem("#aaa", (char*)(u8*)&cars + 0x50, NoCaption()),
                     MenuItem(0, 5, (u8*)&cars, 0, 0),
-                    MenuItem(lbl_8055B860, 6, (const void*)PickRandomGarageCar, 0, 0x72),
-                    MenuItem(lbl_8055B860, 6, 0, -1, 0x1B),
-                    MenuItem(lbl_8055B860, 6, (const void*)ConfirmGarageCar, -2, 0xD),
+                    MenuItem(0x72, 0, PickRandomGarageCar),
+                    MenuItem(0x1B, -1),
+                    MenuItem(0xD, -2, ConfirmGarageCar),
                     MenuItem(lbl_80498C30),
                 };
                 const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
@@ -473,8 +472,8 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
                     MenuItem("#races_run", (char*)(u8*)&cars + 0x3C, NoCaption()),
                     MenuItem("#aaa", (char*)(u8*)&cars + 0x50, NoCaption()),
-                    MenuItem(lbl_8055B860, 6, 0, -1, 0x1B),
-                    MenuItem(lbl_8055B860, 6, 0, -2, 0xD),
+                    MenuItem(0x1B, -1),
+                    MenuItem(0xD, -2),
                     MenuItem(lbl_80498C30),
                 };
                 MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))fn_8024DADC, 0, 0};
@@ -565,7 +564,7 @@ void SetCarSlotSelection(u8* p, s32 v, int set) {
 
 u32 fn_8024EBE4(u8* p) { return GetSelColor(p); }
 
-int ConfirmGarageCar(void) {
+int ConfirmGarageCar(int) {
     int ok = 0;
     if (GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6)) {
         ok = 1;
@@ -620,7 +619,7 @@ static inline void ShowCar(u8* g, s32 sel) {
 }
 
 // Picks a random car for the garage and shows it.
-int PickRandomGarageCar(void) {
+int PickRandomGarageCar(int) {
     s32 sel = RandomInt(1, ((CarSlotList*)lbl_8055F2EC)->count - 1);
     u8* g = lbl_8055F2EC;
     ((CarSlotList*)g)->sel = sel;

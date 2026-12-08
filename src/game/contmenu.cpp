@@ -69,7 +69,6 @@ int MemCardSystemSave(void);
 void StopRumble(int ch);
 int CountActiveControllers(void);
 void GamePanic(const char* fmt, ...);
-extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F428;
@@ -276,7 +275,7 @@ public:
 
 extern "C" {
 
-int PreviousControlPage(void) {
+int PreviousControlPage(int) {
     if (--gControllerRow < 0) {
         gControllerRow = 0;
     }
@@ -284,7 +283,7 @@ int PreviousControlPage(void) {
     return 0;
 }
 
-int SelectNextControllerRow(void) {
+int SelectNextControllerRow(int) {
     if (++gControllerRow > gLastControllerRow) {
         gControllerRow = gLastControllerRow;
     }
@@ -292,7 +291,7 @@ int SelectNextControllerRow(void) {
     return 0;
 }
 
-int IsLastControllerRow(void) { return gControllerRow == gLastControllerRow; }
+int IsLastControllerRow(int) { return gControllerRow == gLastControllerRow; }
 
 void MenuDoControlUnified(void) {
     RumbleItem rumble[2];
@@ -308,10 +307,10 @@ void MenuDoControlUnified(void) {
         MenuItem("c2rumble", 5, &rumble[1], 0, 0),
         MenuItem("c2speaker", 5, &speaker[1], 0, 0),
         MenuItem("decide", 5, &decide, 0, 0),
-        MenuItem(lbl_8055B860, 6, (void*)PreviousControlPage, 0, 0x126),
-        MenuItem(lbl_8055B860, 6, (void*)SelectNextControllerRow, 0, 0x128),
-        MenuItem(lbl_8055B860, 6, (void*)IsLastControllerRow, -2, 13),
-        MenuItem(lbl_8055B860, 6, NULL, -1, 27),
+        MenuItem(0x126, 0, PreviousControlPage),
+        MenuItem(0x128, 0, SelectNextControllerRow),
+        MenuItem(13, -2, IsLastControllerRow),
+        MenuItem(27, -1),
         lbl_80498F40,
     };
     MenuDesc desc = {"contunified.lyt", items, NULL, 0, 0};

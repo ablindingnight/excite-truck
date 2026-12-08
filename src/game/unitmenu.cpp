@@ -45,8 +45,6 @@ int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
 void SyncOptionBool(int section, const char* name, bool* v);
 void SetOptionBooleanValue(int section, const char* name, bool v);
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F2A8;
@@ -62,8 +60,8 @@ extern "C" void ShowUnitsMenu(void) {
     ValueMulti multi(&units, labels, values, 2);
     MenuItem items[] = {
         MenuItem("units", 16, NULL, (MenuArg)&multi, 0),
-        MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
-        MenuItem(lbl_8055B860, 6, NULL, -2, 27),
+        MenuItem(fn_80236914),
+        MenuItem(27, -2),
         lbl_804989D0,
     };
     MenuDesc desc = {"units.lyt", items, NULL, 0, 0};

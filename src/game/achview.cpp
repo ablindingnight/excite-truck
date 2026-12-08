@@ -101,8 +101,6 @@ AchCategoryRef gAchievementCategories[7] = {
 };
 
 void* operator new(unsigned long n, const char* tag);
-extern const char lbl_8055BAB8[4];  // ""
-extern const char lbl_8055B860[8];  // ""
 s32 AchievementsGetLevelThreshold(int category, int level);
 extern "C" {
 u8* LoadTextureByName(const char* name, int a);
@@ -421,7 +419,7 @@ int DrawAchievementTrophyView(u8* p) {
         SafeSprintf(counts[i - 1], 0x20, "%d", AchievementsGetLevelThreshold(av->q.category, i));
     }
     MenuItem items[] = {
-        MenuItem(lbl_8055BAB8, 8, (const void*)fn_80259740, 2, 0),
+        MenuItem(fn_80259740),
         MenuItem(0, 5, ctl, 0, 0),
         MenuItem("trophy", 0x13, &view, 0, 0),
         MenuItem("trophy", ctl->text),
@@ -432,7 +430,7 @@ int DrawAchievementTrophyView(u8* p) {
         MenuItem("cnt3", counts[2]),
         MenuItem("cnt4", counts[3]),
         MenuItem("cnt5", counts[4]),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
+        MenuItem(27, -1),
         MenuItem(lbl_80498E98),
     };
     MenuDesc desc = gTrophyPopupMenu;
@@ -529,7 +527,7 @@ int RenderAchievementViewer(u8* p) {
         fn_80236910("a_ep_achieve_new.val");
     }
     MenuItem items[] = {
-        MenuItem(lbl_8055BAB8, 8, (const void*)fn_80259740, 2, 0),
+        MenuItem(fn_80259740),
         MenuItem("achievement_custom", 5, p, 0, 0),
         MenuItem(0, 5, &frontFace, 0, 0),
         MenuItem(0, 5, &backFace, 0, 0),

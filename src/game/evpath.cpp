@@ -299,7 +299,6 @@ UIObjects* GetUIObjects(void) { return gEventPathObjects; }
 
 }  // extern "C"
 
-extern char lbl_8055B860[8];
 
 extern "C" {
 
@@ -308,7 +307,7 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
     MenuItem items[] = {
         MenuItem("#title", title),
         MenuItem("#message", message),
-        MenuItem(lbl_8055B860, 6, 0, -2, 13),
+        MenuItem(13, -2),
         MenuItem(lbl_804B2FF8),
     };
     MenuDesc desc = {"ep_unlock.lyt", 0, 0, 0, 0};
@@ -331,8 +330,6 @@ int CheckCareerUnlockSound(void) {
 
 }  // extern "C"
 
-extern char lbl_8055BAB8[4];  // ""
-extern char lbl_8055BAC0[4];  // ""
 extern "C" const char* GetLocalizedString(const char* key);
 extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 
@@ -375,8 +372,8 @@ void ShowCareerDifficultyUnlocked(int level) {
         MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(buf)),
-        MenuItem(lbl_8055B860, 6, 0, -2, 13),
-        MenuItem(lbl_8055BAB8, 8, (const void*)fn_8027EE74, 2, 0),
+        MenuItem(13, -2),
+        MenuItem(fn_8027EE74),
         MenuItem(lbl_804B2FF8),
     };
     // Template name unproven. Install the dynamic layout and items after copying the defaults.
@@ -407,7 +404,7 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
         MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CHALLENGE")),
         MenuItem("message", GetLocalizedString(buf)),
-        MenuItem(lbl_8055B860, 6, 0, -2, 13),
+        MenuItem(13, -2),
         MenuItem(lbl_804B2FF8),
     };
     MenuDesc desc = {"unlock_crr_chal.lyt", 0, 0, 0, 0};
@@ -483,7 +480,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
         MenuItem("cup_icon", 2, &bar.frame, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(msg)),
-        MenuItem(lbl_8055B860, 6, 0, -2, 13),
+        MenuItem(13, -2),
         MenuItem(lbl_804B2FF8),
     };
     MenuDesc desc = {"ep_completecup.lyt", 0, 0, 0, 0};
@@ -496,12 +493,12 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
 }
 
 int fn_8024739C(int* item);
-int ConfirmCupSelection(void);
-int ValidateEventSlotSelection(void);
-int AdvanceToNextUnlockedEvent(void);
-int FindNextUnlockedEvent(void);
-int SelectNextCupOfSameState(void);
-int SelectPrevCupOfSameState(void);
+int ConfirmCupSelection(int);
+int ValidateEventSlotSelection(int);
+int AdvanceToNextUnlockedEvent(int);
+int FindNextUnlockedEvent(int);
+int SelectNextCupOfSameState(int);
+int SelectPrevCupOfSameState(int);
 void PlaySlotUnlockAnimation(void);
 
 // A path's cup screen: a marker per cup (at most five) with its name and progress, coloured and titled for
@@ -519,7 +516,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         bars[i].SetCup(path->Get(i), 0);
     }
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (const void*)PlaySlotUnlockAnimation, 0, 0),
+        MenuItem(PlaySlotUnlockAnimation),
         MenuItem("cup_help", gEvPathCupHelp),
         MenuItem("path_1", 5, &bars[0], 0, 0),
         MenuItem("cup_bar_1", 2, &bars[0].style, 0, 0),
@@ -544,13 +541,13 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem("#bar4_top_color", BarTop(diff)),
         MenuItem("#bar4_bot_color", BarBottom(diff)),
         MenuItem("#screen_title", GetLocalizedString(CupTitle(diff))),
-        MenuItem(lbl_8055B860, 6, (const void*)SelectPrevCupOfSameState, 0, 0x125),
-        MenuItem(lbl_8055B860, 6, (const void*)SelectNextCupOfSameState, 0, 0x127),
-        MenuItem(lbl_8055B860, 6, (const void*)FindNextUnlockedEvent, 0, 0x128),
-        MenuItem(lbl_8055B860, 6, (const void*)AdvanceToNextUnlockedEvent, 0, 0x126),
-        MenuItem(lbl_8055B860, 6, (const void*)ValidateEventSlotSelection, -2, 13),
-        MenuItem(lbl_8055B860, 6, (const void*)ConfirmCupSelection, -1, 0x1B),
-        MenuItem(lbl_8055BAB8, 8, (const void*)fn_8027EE74, 2, 0),
+        MenuItem(0x125, 0, SelectPrevCupOfSameState),
+        MenuItem(0x127, 0, SelectNextCupOfSameState),
+        MenuItem(0x128, 0, FindNextUnlockedEvent),
+        MenuItem(0x126, 0, AdvanceToNextUnlockedEvent),
+        MenuItem(13, -2, ValidateEventSlotSelection),
+        MenuItem(0x1B, -1, ConfirmCupSelection),
+        MenuItem(fn_8027EE74),
         MenuItem(lbl_804B2FF8),
     };
     MenuDesc desc = {"ep_chcup.lyt", 0, (int (*)(int*))fn_8024739C, 0, 0};
@@ -578,7 +575,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
     return picked;
 }
 
-int ConfirmCupSelection(void) {
+int ConfirmCupSelection(int) {
     if (gSelectedCupBar == 0) {
         SuppressKeySound();
         return 0;
@@ -595,7 +592,7 @@ void StartSpecialUiAnime(const char* name);
 void PlayUISound(int s);
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
-int ValidateEventSlotSelection(void) {
+int ValidateEventSlotSelection(int) {
     int i = gCupBars.Find((u8*)gSelectedCupBar);
     if (i >= 0) {
         int ok;
@@ -626,7 +623,7 @@ int ValidateEventSlotSelection(void) {
 extern "C" {
 
 // When the current event is done, picks the first not-yet-done event as the next unlock.
-int AdvanceToNextUnlockedEvent(void) {
+int AdvanceToNextUnlockedEvent(int) {
     u8* cur = (u8*)gSelectedCupBar;
     if (cur && ((EvCupBar*)cur)->Cup() && ((EvCupBar*)cur)->cup->Gated()) {
         lbl_8055F690 = gSelectedCupBar;
@@ -663,7 +660,7 @@ extern "C" {
 void SuppressKeySound(void);
 
 // While the current event is not done, picks the first done event as the one to show.
-int FindNextUnlockedEvent(void) {
+int FindNextUnlockedEvent(int) {
     u8* cur = (u8*)gSelectedCupBar;
     if (cur && ((EvCupBar*)cur)->Cup() && !((EvCupBar*)cur)->cup->Gated()) {
         lbl_8055F68C = gSelectedCupBar;
@@ -684,7 +681,7 @@ int FindNextUnlockedEvent(void) {
 }
 
 // Next event in the same state (done/not done) as the current one.
-int SelectNextCupOfSameState(void) {
+int SelectNextCupOfSameState(int) {
     if (gSelectedCupBar) {
         int i = BarIndex(gSelectedCupBar);
         u8* cur = (u8*)gCupBars.data[i];
@@ -709,7 +706,7 @@ int SelectNextCupOfSameState(void) {
 }
 
 // Previous event in the same state as the current one.
-int SelectPrevCupOfSameState(void) {
+int SelectPrevCupOfSameState(int) {
     if (gSelectedCupBar) {
         int i = BarIndex(gSelectedCupBar);
         u8* cur = (u8*)gCupBars.data[i];
@@ -1046,11 +1043,11 @@ extern "C" int GetDifficultyBool(const char* key, int level, int event);
 void* operator new(unsigned long n, const char* tag);
 
 extern "C" {
-int ConfirmEventBar(void);
-int ConfirmEventSelection(void);
-int CheckContestEvent(void);
-int SelectNextEventBar(void);
-int SelectPreviousUnlockedEvent(void);
+int ConfirmEventBar(int);
+int ConfirmEventSelection(int);
+int CheckContestEvent(int);
+int SelectNextEventBar(int);
+int SelectPreviousUnlockedEvent(int);
 
 // The bracket's event screen: a bar per event (at most five) with best/pass and grade, the bracket's cup
 // marker, the selected event's title, best time and map; after a result the improved event's score counts
@@ -1175,12 +1172,12 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         MenuItem("#bar4_top_color", BarTop(diff)),
         MenuItem("#bar4_bot_color", BarBottom(diff)),
         MenuItem("#screen_title", GetLocalizedString(EventTitle(diff))),
-        MenuItem(lbl_8055B860, 6, (const void*)SelectPreviousUnlockedEvent, 0, 0x126),
-        MenuItem(lbl_8055B860, 6, (const void*)SelectNextEventBar, 0, 0x128),
-        MenuItem(lbl_8055B860, 6, (const void*)CheckContestEvent, -2, 13),
-        MenuItem(lbl_8055B860, 6, (const void*)ConfirmEventSelection, -1, 0x1B),
-        MenuItem(lbl_8055B860, 6, (const void*)ConfirmEventBar, 0, 0x121),
-        MenuItem(lbl_8055BAB8, 8, (const void*)fn_8027EE74, 2, 0),
+        MenuItem(0x126, 0, SelectPreviousUnlockedEvent),
+        MenuItem(0x128, 0, SelectNextEventBar),
+        MenuItem(13, -2, CheckContestEvent),
+        MenuItem(0x1B, -1, ConfirmEventSelection),
+        MenuItem(0x121, 0, ConfirmEventBar),
+        MenuItem(fn_8027EE74),
         MenuItem(lbl_804B2FF8),
     };
     const char* layout = "ep_chevent.lyt";
@@ -1201,7 +1198,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
     return picked;
 }
 
-int ConfirmEventBar(void) {
+int ConfirmEventBar(int) {
     if (lbl_8055F684 && gSelectedEventBar) {
         s32 a = ((EvEventBar*)gSelectedEventBar)->contest->Difficulty();
         ShowEventRecordsMenu((u8*)((EvEventBar*)gSelectedEventBar)->contest->EventId(), a);
@@ -1211,7 +1208,7 @@ int ConfirmEventBar(void) {
     return 0;
 }
 
-int ConfirmEventSelection(void) {
+int ConfirmEventSelection(int) {
     if (gEventBars.Find((u8*)gSelectedEventBar) >= 0) {
         return 1;
     }
@@ -1219,7 +1216,7 @@ int ConfirmEventSelection(void) {
     return 0;
 }
 
-int CheckContestEvent(void) {
+int CheckContestEvent(int) {
     int i = gEventBars.Find((u8*)gSelectedEventBar);
     if (i >= 0 && ((EvEventBar*)gEventBars.data[i])->contest) {
         return 1;
@@ -1234,7 +1231,7 @@ int CheckContestEvent(void) {
 extern "C" {
 
 // Selects the next event that has an unlock condition and shows its title, description and best time.
-int SelectNextEventBar(void) {
+int SelectNextEventBar(int) {
     int cur = gEventBars.Find((u8*)gSelectedEventBar);
     if (cur >= 0) {
         s32 i = cur;
@@ -1251,7 +1248,7 @@ int SelectNextEventBar(void) {
 }
 
 // Selects the previous event that has an unlock condition and shows its title, description and best time.
-int SelectPreviousUnlockedEvent(void) {
+int SelectPreviousUnlockedEvent(int) {
     int cur = gEventBars.Find((u8*)gSelectedEventBar);
     if (cur >= 0) {
         s32 i = cur;

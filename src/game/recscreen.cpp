@@ -27,26 +27,23 @@ u32 lbl_8055F3B0 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 
-void fn_8025C028(void) { lbl_8055C390 = UIGetMenuIndex(); }
+void fn_8025C028(struct Window*) { lbl_8055C390 = UIGetMenuIndex(); }
 
 void fn_8025C04C(void) { UISetMenuIndex(lbl_8055C390); }
 
 void MenuDoAchievementsViewer(void);
 void InitializeStuntRecordsScreen(void);
 void InitializeCarSelectionScreen(void);
-extern char lbl_8055B860[8];
-extern char lbl_8055BAC0[4];  // ""
-extern char lbl_8055BABC[4];  // ""
 
 // Records menu: achievements, tricks or times until backed out.
 void HandleRecordsMenu(void) {
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (const void*)fn_8025C04C, 0, 0),
-        MenuItem(lbl_8055BABC, 8, (const void*)fn_8025C028, 1, 0),
+        MenuItem(fn_8025C04C),
+        MenuItem(fn_8025C028),
         MenuItem("achievements", 0, 0, 0, 0),
         MenuItem("tricks", 0, 0, 1, 0),
         MenuItem("times", 0, 0, 2, 0),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
+        MenuItem(27, -1),
         MenuItem(lbl_80498EB8),
     };
     MenuDesc desc = {"records.lyt", 0, 0, 0, 0};
@@ -256,7 +253,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         MenuItem("#grade_5", rows[4].grade, NoCaption()),
         MenuItem("#time_5", rows[4].time, NoCaption()),
         MenuItem("car_icon_5", 5, &icons[4], 0, 0),
-        MenuItem(lbl_8055B860, 6, 0, -2, 27),
+        MenuItem(27, -2),
         MenuItem(lbl_80498EB8),
     };
     MenuDesc desc = {"ep_records.lyt", items, NULL, 0, 0};

@@ -80,8 +80,6 @@ public:
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
-extern char lbl_8055BAB8[4];
-extern char lbl_8055B860[8];
 }
 
 static const int lbl_80563AA8[2] = {32, 32};
@@ -105,8 +103,8 @@ extern "C" void ShowStatsMenu(void) {
         MenuItem("record", 13, &state.stats, 0, 0),
         MenuItem("value", 13, &state.stats, 1, 0),
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
-        MenuItem(lbl_8055B860, 6, NULL, -1, 27),
-        MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
+        MenuItem(27, -1),
+        MenuItem(fn_80236914),
         lbl_80498E38,
     };
     MenuDesc desc = {"mstats.lyt", items, NULL, 0, 0};

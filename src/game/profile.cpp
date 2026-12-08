@@ -3,7 +3,7 @@
 #include "game/common.h"
 #include <string.h>  // strlen as the intrinsic: the cursor read before it is reused after it (Key's delete loop)
 #include "game/menustate.h"
-#include "game/captionctx.h"
+#include "game/menu.h"
 #include "game/mathutil.h"
 
 // Retail's first .sdata2 entry (name unproven). A whole number, so MWCC keeps the load.
@@ -256,28 +256,6 @@ u8 lbl_8055F2D0[8];
 
 // Menu records preserve five-word physical layout; callback source types remain
 // provisional. The current source is a compiling first draft, not a linked unit.
-struct ProfileMenuItem {
-    ProfileMenuItem(const char* n, int t, const void* d, int a0, int a1) {
-        type=t; name=n; data=d; arg0=a0; arg1=a1;
-    }
-    // A text item with the default caption context, read through its address first (as menu.h's text item).
-    ProfileMenuItem(const char* n, const char* t, const CaptionContext& context = CaptionContext()) {
-        CaptionContext c(*reinterpret_cast<const int*>(&context));
-        type=3; name=n; data=t; arg0=c.value; arg1=0;
-    }
-    ProfileMenuItem(const UnkStatic123& end) {
-        name=(const char*)end.unk0; type=end.unk4; data=(const void*)end.unk8;
-        arg0=end.unkC; arg1=end.unk10;
-    }
-    const char* name; int type; const void* data; int arg0,arg1;
-};
-struct ProfileMenuDesc {
-    const char* layout; ProfileMenuItem* items;
-    int (*poll)(int*); int unkC,unk10;
-};
-extern char lbl_8055BAC0[8];
-extern char lbl_8055B860[8];
-int UIDoMappedDialog(ProfileMenuDesc*, int, int, int);
 void UIPlayTransitionIn(const char*);
 void UIPlayTransitionOut(const char*);
 
@@ -385,26 +363,26 @@ int ValidateProfileCreation(int slot) {
 }
 
 int DisplayProfileMenu(void) {
-    ProfileMenuItem items[] = {
-        ProfileMenuItem(lbl_8055BAC0,8,(const void*)RefreshProfileSlotIcons,0,0),
-        ProfileMenuItem("slot_1",gProfileMenuSlotNames[0]),
-        ProfileMenuItem("slot_1",0,(const void*)ValidateProfileCreation,0,0),
-        ProfileMenuItem("icon_1",2,&gProfileMenuIcons[0],0,0),
-        ProfileMenuItem("slot_2",gProfileMenuSlotNames[1]),
-        ProfileMenuItem("slot_2",0,(const void*)ValidateProfileCreation,1,0),
-        ProfileMenuItem("icon_2",2,&gProfileMenuIcons[1],0,0),
-        ProfileMenuItem("slot_3",gProfileMenuSlotNames[2]),
-        ProfileMenuItem("slot_3",0,(const void*)ValidateProfileCreation,2,0),
-        ProfileMenuItem("icon_3",2,&gProfileMenuIcons[2],0,0),
-        ProfileMenuItem("slot_4",gProfileMenuSlotNames[3]),
-        ProfileMenuItem("slot_4",0,(const void*)ValidateProfileCreation,3,0),
-        ProfileMenuItem("icon_4",2,&gProfileMenuIcons[3],0,0),
-        ProfileMenuItem("load",0,0,4,0),
-        ProfileMenuItem("save",0,0,5,0),
-        ProfileMenuItem(lbl_8055B860,6,0,-1,27),
-        ProfileMenuItem(profileStatic123)
+    MenuItem items[] = {
+        MenuItem(RefreshProfileSlotIcons),
+        MenuItem("slot_1",gProfileMenuSlotNames[0], NoCaption()),
+        MenuItem("slot_1",0,(const void*)ValidateProfileCreation,0,0),
+        MenuItem("icon_1",2,&gProfileMenuIcons[0],0,0),
+        MenuItem("slot_2",gProfileMenuSlotNames[1], NoCaption()),
+        MenuItem("slot_2",0,(const void*)ValidateProfileCreation,1,0),
+        MenuItem("icon_2",2,&gProfileMenuIcons[1],0,0),
+        MenuItem("slot_3",gProfileMenuSlotNames[2], NoCaption()),
+        MenuItem("slot_3",0,(const void*)ValidateProfileCreation,2,0),
+        MenuItem("icon_3",2,&gProfileMenuIcons[2],0,0),
+        MenuItem("slot_4",gProfileMenuSlotNames[3], NoCaption()),
+        MenuItem("slot_4",0,(const void*)ValidateProfileCreation,3,0),
+        MenuItem("icon_4",2,&gProfileMenuIcons[3],0,0),
+        MenuItem("load",0,0,4,0),
+        MenuItem("save",0,0,5,0),
+        MenuItem(27, -1),
+        MenuItem(profileStatic123)
     };
-    ProfileMenuDesc desc={"demoprofile.lyt",0,0,0,0};
+    MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;
     UpdateSlotLabels();
     if (!lbl_8055F2CA) {
@@ -462,26 +440,26 @@ void InitProfileSlotMenu(void) {
 }
 
 int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
-    ProfileMenuItem items[] = {
-        ProfileMenuItem(lbl_8055BAC0,8,(const void*)InitProfileSlotMenu,0,0),
-        ProfileMenuItem("slot_1",gProfileSelectSlotNames[0]),
-        ProfileMenuItem("info_1",gProfileSelectInfo[0]),
-        ProfileMenuItem("slot_1",0,(const void*)confirm,0,0),
-        ProfileMenuItem("slot_2",gProfileSelectSlotNames[1]),
-        ProfileMenuItem("info_2",gProfileSelectInfo[1]),
-        ProfileMenuItem("slot_2",0,(const void*)confirm,1,0),
-        ProfileMenuItem("slot_3",gProfileSelectSlotNames[2]),
-        ProfileMenuItem("info_3",gProfileSelectInfo[2]),
-        ProfileMenuItem("slot_3",0,(const void*)confirm,2,0),
-        ProfileMenuItem("slot_4",gProfileSelectSlotNames[3]),
-        ProfileMenuItem("info_4",gProfileSelectInfo[3]),
-        ProfileMenuItem("slot_4",0,(const void*)confirm,3,0),
-        ProfileMenuItem("load",0,0,4,0),
-        ProfileMenuItem("save",0,0,5,0),
-        ProfileMenuItem(lbl_8055B860,6,0,-1,27),
-        ProfileMenuItem(profileStatic123)
+    MenuItem items[] = {
+        MenuItem(InitProfileSlotMenu),
+        MenuItem("slot_1",gProfileSelectSlotNames[0], NoCaption()),
+        MenuItem("info_1",gProfileSelectInfo[0], NoCaption()),
+        MenuItem("slot_1",0,(const void*)confirm,0,0),
+        MenuItem("slot_2",gProfileSelectSlotNames[1], NoCaption()),
+        MenuItem("info_2",gProfileSelectInfo[1], NoCaption()),
+        MenuItem("slot_2",0,(const void*)confirm,1,0),
+        MenuItem("slot_3",gProfileSelectSlotNames[2], NoCaption()),
+        MenuItem("info_3",gProfileSelectInfo[2], NoCaption()),
+        MenuItem("slot_3",0,(const void*)confirm,2,0),
+        MenuItem("slot_4",gProfileSelectSlotNames[3], NoCaption()),
+        MenuItem("info_4",gProfileSelectInfo[3], NoCaption()),
+        MenuItem("slot_4",0,(const void*)confirm,3,0),
+        MenuItem("load",0,0,4,0),
+        MenuItem("save",0,0,5,0),
+        MenuItem(27, -1),
+        MenuItem(profileStatic123)
     };
-    ProfileMenuDesc desc={"demoprofile.lyt",0,0,0,0};
+    MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;
     InitializePlayerProfiles(create);
     int result=UIDoMappedDialog(&desc,-999,-999,1);

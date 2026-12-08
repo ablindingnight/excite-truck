@@ -84,7 +84,6 @@ int GetEveMode(void);
 void UnloadEves(void);
 void LoadModeEves(int mode);
 extern "C" void FindBestRecordLine(RecordLine* r, u32 type);
-extern "C" u8 lbl_8055B860;
 
 // Hides the HUD groups of the two difficulties a stunt record was not set on.
 static inline void HideOtherDifficulties(int line, RecordLine* l) {
@@ -153,7 +152,7 @@ void InitializeStuntRecordsScreen(void) {
         MenuItem("stunt_record_7", lines[6].value, NoCaption()),
         MenuItem("stunt_location_7", lines[6].text, NoCaption()),
         MenuItem("car_icon_7", 5, &lines[6].widget, 0, 0),
-        MenuItem((const char*)&lbl_8055B860, 6, NULL, -1, 0x1B),
+        MenuItem(0x1B, -1),
         MenuItem(lbl_80498ED0),
     };
     MenuDesc desc = {"tricks.lyt", items, NULL, 0, 0};

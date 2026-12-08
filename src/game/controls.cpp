@@ -124,10 +124,10 @@ void fn_8023DA2C(ControlValueTableHandle object, const char* key, int value, int
 void SaveControllerAssignments(void);
 void RestoreControllerAssignments(void);
 void ResetControlsToDefault(void);
-int fn_8023DFB0(void);
+int fn_8023DFB0(int);
 
-int SelectPrevControl(void);
-int SelectNextControl(void);
+int SelectPrevControl(int);
+int SelectNextControl(int);
 
 // The controller-type option cycler on the controls menu (vtable lbl_80341C50: the MenuWidget base virtuals plus
 // these): steps through the control types fn_801A902C counts, -1 = none.
@@ -249,18 +249,17 @@ void ResetAllControls(void);
 // CaptionContext: game/menu.h.
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
-extern char lbl_8055B860[8];
 int UIDoMappedDialog(MenuDesc*, int, int, int);
 void ResetPhysicsFlagsAndState(void);
 void FreePhysDrivers(void);
 const char* GetControllerSocketName(int);
 void SaveBinding(ControlInputFields*, const char*, ControlValueTableHandle);
 void InitDriverInput(void);
-int ShowControlPopup(void);
+int ShowControlPopup(int);
 
 void ShowControlsMenu(int controller);
 
-int ShowControlPopup(void);
+int ShowControlPopup(int);
 
 
 // Original pointer-table contents recovered from DOL; not a placement claim.
@@ -285,11 +284,11 @@ extern "C" void ShowControlsMenu(int controller) {
     MenuItem items[] = {
         MenuItem("control", 13, &table, 0, 0),
         MenuItem("input", 13, &table, 1, 0),
-        MenuItem(lbl_8055B860, 6, (const void*)SelectNextControl, 0, 0x128),
-        MenuItem(lbl_8055B860, 6, (const void*)SelectPrevControl, 0, 0x126),
-        MenuItem(lbl_8055B860, 6, (const void*)ShowControlPopup, 0, 13),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_8023DFB0, 0, 0x6F),
+        MenuItem(0x128, 0, SelectNextControl),
+        MenuItem(0x126, 0, SelectPrevControl),
+        MenuItem(13, 0, ShowControlPopup),
+        MenuItem(27, -1),
+        MenuItem(0x6F, 0, fn_8023DFB0),
         MenuItem("#controller_name", GetControllerSocketName(controller)),
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
         MenuItem(controlsStatic123)
@@ -435,7 +434,7 @@ extern "C" void ResetControlsToDefault(void) {
     FillControlsTable(gControlsTable);
 }
 
-extern "C" int ShowControlPopup(void) {
+extern "C" int ShowControlPopup(int) {
     if (gSelectedControl >= 17) { ResetControlsToDefault(); return 0; }
     ControlInputFields initial;
     initial.controller = lbl_8055F19C;
@@ -446,8 +445,8 @@ extern "C" int ShowControlPopup(void) {
     MenuItem items[] = {
         MenuItem("#title", 3, ((UITable*)gControlsTable)->Get(gSelectedControl, 0, 0), 0, 0),
         MenuItem("#input", 16, 0, (MenuArg)&choice, 0),
-        MenuItem(lbl_8055B860, 6, 0, -1, 27),
-        MenuItem(lbl_8055B860, 6, 0, -2, 13),
+        MenuItem(27, -1),
+        MenuItem(13, -2),
         MenuItem(controlsStatic123)
     };
     MenuDesc desc = {"controlpop.lyt", 0, 0, 0, 0};
@@ -465,9 +464,9 @@ extern "C" int ShowControlPopup(void) {
     return 0;
 }
 
-extern "C" int fn_8023DFB0(void) { ResetControlsToDefault(); return 0; }
+extern "C" int fn_8023DFB0(int) { ResetControlsToDefault(); return 0; }
 
-extern "C" int SelectPrevControl(void) {
+extern "C" int SelectPrevControl(int) {
     UnhighlightControlsRow(gControlsTable, gSelectedControl);
     int columns = gControlsTable->used;
     gSelectedControl = (columns + gSelectedControl - 1) % columns;
@@ -475,7 +474,7 @@ extern "C" int SelectPrevControl(void) {
     return 0;
 }
 
-extern "C" int SelectNextControl(void) {
+extern "C" int SelectNextControl(int) {
     UnhighlightControlsRow(gControlsTable, gSelectedControl);
     gSelectedControl = (gSelectedControl + 1) % gControlsTable->used;
     HighlightControlsRow(gControlsTable, gSelectedControl);

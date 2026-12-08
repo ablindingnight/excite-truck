@@ -1835,19 +1835,11 @@ int Input::Slot64(int key) {
 CDetect::CDetect(int x,int y,int parameter,Binding* value,int height) : UILabel(x,y,0,height,0,0), parameter(parameter) {WidgetFragment* self=(WidgetFragment*)this;BindingFieldPrefix* f=(BindingFieldPrefix*)self;f->value=value;GetBindingText(f->buffer,24,value);AddWidgetNotify(self,0,value,16);UpdateWidgetBounds(self);}
 void CDetect::Slot74(int, void*) {GetBindingText(((BindingFieldPrefix*)((WidgetFragment*)this))->buffer,24,((BindingFieldPrefix*)((WidgetFragment*)this))->value);WidgetMarkDirty(((WidgetFragment*)this));}
 int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearInputBuffer();*result=-2;return 1;}return 0;}
-#include "game/captionctx.h"
-struct WidgetMenuEntry {
- const char* name;int type;const void* data;int arg0,arg1;
- inline WidgetMenuEntry(const char* n,const char* t,int context=0){data=t;arg0=context;name=n;type=3;arg1=0;}
- inline WidgetMenuEntry(const char* n,int t,const void* d,int a0,int a1){type=t;name=n;data=d;arg0=a0;arg1=a1;}
- inline WidgetMenuEntry(const UnkStatic123s& end){name=(const char*)end.unk0;type=end.unk4;data=(const void*)end.unk8;arg0=end.unkC;arg1=end.unk10;}
-};
+#include "game/menu.h"
 struct WidgetKeyboardFields {char prefix[0x254];char text[24];const char* value;Binding* binding;};
-struct WidgetMenuDesc {const char* layout;WidgetMenuEntry* items;int(*poll)(int*);int flags,extra;};
-typedef char WidgetMenuEntrySize20[sizeof(WidgetMenuEntry)==20?1:-1];typedef char WidgetMenuDescSize20[sizeof(WidgetMenuDesc)==20?1:-1];typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];typedef char WidgetKeyboardFieldsSize274[sizeof(WidgetKeyboardFields)==0x274?1:-1];
-extern "C" {extern WidgetMenuDesc lbl_802F9EE0;extern const char lbl_8055B890[6],lbl_8055B898[8],lbl_8055B8A0[3],lbl_8055B860[8];void ResetInputBindState();int UIDoMappedDialog(WidgetMenuDesc*,int,int,int);}
+typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];typedef char WidgetKeyboardFieldsSize274[sizeof(WidgetKeyboardFields)==0x274?1:-1];
+extern "C" {void ResetInputBindState();}
 extern "C" {int UpdateKeyDetect(int*);}
-static char sKeyDetectTitle[] = "title";
 void CDetect::Slot40(int, int) {
   WidgetKeyboardFields *f = (WidgetKeyboardFields *) ((WidgetFragment*)this);
   ResetInputBindState();
@@ -1855,19 +1847,19 @@ void CDetect::Slot40(int, int) {
   strcpy(gKeyDetect.label, f->text);
   KeyDetect *file = &gKeyDetect;
   file->binding = f->binding;
-  WidgetMenuEntry items[] = {
-    WidgetMenuEntry(sKeyDetectTitle,"Set Control",128),
-    WidgetMenuEntry("message",3,f->value,128,0),
-    WidgetMenuEntry("no", 0, 0, -1, 0),
-    WidgetMenuEntry(lbl_8055B860, 6, 0, -1, 27),
-    WidgetMenuEntry(lbl_80490920)
+  MenuItem items[] = {
+    MenuItem("title","Set Control",CaptionContext(128)),
+    MenuItem("message",3,f->value,128,0),
+    MenuItem("no", 0, 0, -1, 0),
+    MenuItem(27, -1),
+    MenuItem(lbl_80490920)
   };
 
 
 
 
 
-  WidgetMenuDesc desc = {"cancel.lyt",0,UpdateKeyDetect,0,0};
+  MenuDesc desc = {"cancel.lyt",0,UpdateKeyDetect,0,0};
   desc.items = items;
   if ((-2) == UIDoMappedDialog(&desc, -999, -999, 1))
   {
