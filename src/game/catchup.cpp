@@ -41,21 +41,16 @@ int fn_80138BFC(f32 x) { return (f32)__fabs(x) <= 10.0f * __float_epsilon[0]; }
 
 
 int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {
-    f32 a;
-    f32 hi;
-    f32 b;
-    f32 c;
-    f32 disc;
     if (miss) {
         *miss = 0.0f;
     }
-    a = m->a1;
-    hi = m->a2;
+    f32 a = m->a1;
+    f32 hi = m->a2;
     a = (hi - a) / 2;
-    b = m->v2 - m->v1;
-    c = m->p2 - m->p1;
+    f32 b = m->v2 - m->v1;
+    f32 c = m->p2 - m->p1;
     if (!fn_80138BFC(a)) {
-        disc = b * b - 4.0f * a * c;
+        f32 disc = b * b - 4.0f * a * c;
         if (disc >= 0.0f) {
             f32 r[2];
             r[0] = (-b + (f32)sqrt(disc)) / (2.0f * a);
@@ -119,7 +114,6 @@ f32 fn_80138F38(const Motion* m) {
         f32 a2v = m->a2;
         f32 stop = -m->v2 / a2v;
         if (stop <= t) {
-            f32 r;
             f32 square = stop * stop;
             f32 advance = m->p2 + stop * m->v2;
             f32 p = advance + 0.5f * m->a2 * square;
@@ -127,7 +121,7 @@ f32 fn_80138F38(const Motion* m) {
             l.p2 = p;
             l.a2 = 0.0f;
             l.v2 = 0.0f;
-            r = fn_80138DF4(&l);
+            f32 r = fn_80138DF4(&l);
             lbl_8055E100 += 6;
             return r;
         }
