@@ -2711,7 +2711,7 @@ void CarBody::vf28(u8* buf) {
         LerpSnapshotMatrix(&tmp, (const SnapPose*)&this->prev, (const SnapPose*)&this->world, gPhysicsTickAlpha);
         *pose = tmp;
     }
-    ((CarDrawState*)pose)->hint = *(s16*)&this->hint;
+    ((CarDrawState*)pose)->hint = this->hint[0];
     u16 flags = 0;
     if (this->src->Held()) {
         flags |= 0x40;
