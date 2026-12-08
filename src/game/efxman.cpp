@@ -8,6 +8,7 @@
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/tscale.h"
+#include "game/mathutil.h"
 
 class ValueNodeV {
 public:
@@ -301,11 +302,10 @@ extern f32 __float_epsilon[];    // FLT_EPSILON
 
 ModuleTag lbl_8055F6A8;
 static inline s16 EfxS(s16 v) { return v; }  /* Helper name unproven */
-static inline f32 DefaultEfxAngle(f32 value) { return value; }
 extern const s16 lbl_8055F6B0 = EfxS(0x100);
 extern const s16 lbl_8055F6B2 = EfxS(0x405);
 extern const s16 lbl_8055F6B4 = EfxS(0x401);
-extern const f32 lbl_8055F6B8 = DefaultEfxAngle(0.7853982f);
+extern const f32 lbl_8055F6B8 = DegToRad(45.0f);
 u8 lbl_8055F6BC;
 s32 lbl_8055F6C0;      // callback count
 EfxInfo* lbl_8055F6C4;
