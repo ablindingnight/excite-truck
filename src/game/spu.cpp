@@ -9,6 +9,7 @@
 #include "game/common.h"
 #include "game/byteswap.h"
 #include "game/strcopy.h"
+#include "game/mathutil.h"
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag registered by its static initializer (the 8-byte function
 // after the code, formerly the separate split unk_802E6B48) and the globals after it (.sbss 0x8055FF70..0x8055FFB8,
@@ -365,8 +366,7 @@ float SpuClampVolume(float v) { return v > 1.0f ? 1.0f : (v < 0.0f ? 0.0f : v); 
 unsigned short ConvertVolumeToSpeakerMix(float volume) {
     float value = 32768.0f * volume;
     int converted = (int)(value < 0.0f ? value - 0.5f : value + 0.5f);
-    int result = converted & ((-converted & ~converted) >> 31);  // negative -> 0
-    return result < 0x8000 ? result : 0x8000;
+    return MinI(MaxI(converted, 0), 0x8000);
 }
 
 // Wii Remote speaker setup, last step: the speaker is playing, so mark the remote ready and reset its encoder.
