@@ -178,9 +178,6 @@ static inline int Sample(int x, int z, f32* out, s32* mat, u16* unused) {
     return 0;
 }
 
-// HeightSquare: name unproven.
-static inline f32 HeightSquare(const f32& value) { return value * value; }
-
 // PROVISIONAL real scalar polynomial operations; original names/boundaries unproven.
 // PROVISIONAL: actual coefficient difference from its two arithmetic inputs.
 static inline f32 HeightCoefficientDifference(f32 tangentSum, f32 twiceChord) {
@@ -261,7 +258,7 @@ static inline f32 SplinePD(const f32* p, int s, f32 t, f32* deriv) {
     k = 0.5f;
     p2 = p[s * 2]; p0 = p[0]; p1 = p[s]; p3 = p[s * 3];
     d = p2 - p1;
-    t2 = HeightSquare(t);
+    t2 = Sq(t);
     t3 = HeightCube(t);
     m1 = k * (p2 - p0);
     m2 = k * (p3 - p1);

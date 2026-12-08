@@ -1867,8 +1867,6 @@ static inline void Normalize(V2& v) {
     v.y *= inv;
 }
 
-static inline f32 PathLerp(f32 a, f32 b, f32 k) { return a + k * (b - a); }
-
 /* Helper name unproven */
 static inline void ReadBound(ValueNode* n, int k, V2* w) {
     char b[0x10];
@@ -1941,10 +1939,10 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
                 pos.mode = 10000;
                 pos.t = 0.0f;
                 lf.Locate(&mid, 0, &pos, 0);
-                mid.x = PathLerp(pos.seg->pos.x, pos.seg->next->pos.x, pos.t);
-                mid.y = PathLerp(pos.seg->pos.y, pos.seg->next->pos.y, pos.t);
-                dir.x = PathLerp(pos.seg->dir.x, pos.seg->next->dir.x, pos.t);
-                dir.y = PathLerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
+                mid.x = Lerp(pos.seg->pos.x, pos.seg->next->pos.x, pos.t);
+                mid.y = Lerp(pos.seg->pos.y, pos.seg->next->pos.y, pos.t);
+                dir.x = Lerp(pos.seg->dir.x, pos.seg->next->dir.x, pos.t);
+                dir.y = Lerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
                 Normalize(dir);
             }
             PlaceCarOnGround(out, &mid, &dir);

@@ -128,7 +128,6 @@ static inline int ClampI(int x, int lo, int hi) {
 inline f32 Max(f32 a, f32 b) { return a > b ? a : b; }
 inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
 inline f32 Floor(f32 x) { return floor(x); }
-static inline f32 LerpDiffFirst(f32 a, f32 b, f32 t) { return a + (b - a) * t; }
 static inline f32 Sum(f32 a, f32 b) { return a + b; }
 
 // One gate: two posts on the ground plane, an optional ring height.
@@ -144,7 +143,7 @@ public:
     void Init(ValueNode* node, f32 w);
     void Scale(f32 f);
     Gate& operator=(const Gate& o);
-    ZoneVec3 Center(void) const { return ZoneVec3(LerpDiffFirst(a.x, b.x, 0.5f), LerpDiffFirst(a.y, b.y, 0.5f), LerpDiffFirst(a.z, b.z, 0.5f)); }
+    ZoneVec3 Center(void) const { return ZoneVec3(Lerp(a.x, b.x, 0.5f), Lerp(a.y, b.y, 0.5f), Lerp(a.z, b.z, 0.5f)); }
 
     f32 t;      // offset 0x18
     s16 h;      // offset 0x1C
@@ -192,7 +191,7 @@ struct Tune {
 
     f32 BonusAt(f32 t) const {
         f32 v = timeBonus;
-        return LerpDiffFirst(v, 0.0f, Clamp01(InvLerp(0.0f, timeBonusLen, t - timeBonusStartT)));
+        return Lerp(v, 0.0f, Clamp01(InvLerp(0.0f, timeBonusLen, t - timeBonusStartT)));
     }
 };
 
@@ -261,7 +260,7 @@ struct ZoneCar {
     ZoneCar(void);
     f32 BonusScale(void) {
         if (tC8.Active()) {
-            return LerpDiffFirst(0.0f, 1.0f, Clamp01(InvLerp(0.5f, 1.0f, tC8.Progress())));
+            return Lerp(0.0f, 1.0f, Clamp01(InvLerp(0.5f, 1.0f, tC8.Progress())));
         }
         return 1.0f;
     }
@@ -877,7 +876,7 @@ static inline void TailPoint(V2& q, const V2& p, Truck* t) {
     Offset(q, p, dir, -0.083416760f);
 }
 static inline void CenterOf(ZoneVec3& out, const Gate* g) {
-    out.Set(LerpDiffFirst(g->a.x, g->b.x, 0.5f), LerpDiffFirst(g->a.y, g->b.y, 0.5f), LerpDiffFirst(g->a.z, g->b.z, 0.5f));
+    out.Set(Lerp(g->a.x, g->b.x, 0.5f), Lerp(g->a.y, g->b.y, 0.5f), Lerp(g->a.z, g->b.z, 0.5f));
 }
 
 // Seconds a gate adds (declared extern above). Defined here, between the first function that pools 0.5f and
@@ -1651,7 +1650,7 @@ extern "C" void fn_zone_WideOpen(ILayout* l, int mode, int mult, f32* out) {
 void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
     if (c->gate) {
         f32 k = c->BonusScale();
-        f32 a = LerpDiffFirst(1.0f, 0.0f, Clamp01(InvLerp(0.0f, gZoneTuning.timeBonusLen,
+        f32 a = Lerp(1.0f, 0.0f, Clamp01(InvLerp(0.0f, gZoneTuning.timeBonusLen,
                                                  fn_8013CB3C() - c->bonusT - gZoneTuning.timeBonusStartT)));
         ArtElem* pie = mainLyt->FindArt("bonus_pie");
         f32 r = pie->w * k;
@@ -1675,7 +1674,7 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
             star.pos.y = pie->pos.y;
             CenterArtElem(&star);
             ScaleArtElemAroundCenter(&star, k);
-            DrawArtElem(&star, LerpPackedColor(0xFFFFFF, 0xFFFFFFFF, LerpDiffFirst(1.0f, 0.0f, Clamp01(InvLerp(0.2f, 0.0f, a)))),
+            DrawArtElem(&star, LerpPackedColor(0xFFFFFF, 0xFFFFFFFF, Lerp(1.0f, 0.0f, Clamp01(InvLerp(0.2f, 0.0f, a)))),
                         tex[3]);
         }
     }
@@ -1683,15 +1682,15 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
 
 void ZoneMaster::DrawNothing(int p, ZoneCar* c) const {}
 
-extern "C" int fn_8013F438(f32 t) { return LerpDiffFirst(200.0f, 0.0f, Clamp01(InvLerp(0.2f, 0.8f, t))); }
+extern "C" int fn_8013F438(f32 t) { return Lerp(200.0f, 0.0f, Clamp01(InvLerp(0.2f, 0.8f, t))); }
 
 extern "C" void fn_8013F498(f32 t, V2* a, V2* b) {
-    f32 s = LerpDiffFirst(150.0f, 50.0f, Clamp01(InvLerp(0.0f, 1.0f, t)));
+    f32 s = Lerp(150.0f, 50.0f, Clamp01(InvLerp(0.0f, 1.0f, t)));
     f32 h = s / 4;
     V2 c;
     V2 d1;
     V2 d2;
-    f32 y = LerpDiffFirst(0.0f, 50.0f, Clamp01(InvLerp(0.0f, 1.0f, t * t)));
+    f32 y = Lerp(0.0f, 50.0f, Clamp01(InvLerp(0.0f, 1.0f, t * t)));
     c.x = 0.0f;
     c.y = y;
     d1.x = -s;
@@ -1715,7 +1714,7 @@ extern "C" void fn_zone_LevelTitle(ILayout* l) {
 void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
     if (level > 0) {
         if (t74.Active()) {
-            f32 a = LerpDiffFirst(0.0f, 1.0f, Clamp01(InvLerp(0.6f, 1.0f, t74.Progress())));
+            f32 a = Lerp(0.0f, 1.0f, Clamp01(InvLerp(0.6f, 1.0f, t74.Progress())));
             TextElem* it = mainLyt->Find("middle_message");
             if (it) {
                 TextElem m;
@@ -1739,7 +1738,7 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
                 }
             }
         } else if (t6C.Active()) {
-            f32 a = LerpDiffFirst(0.0f, 1.0f, Clamp01(InvLerp(0.6f, 1.0f, t6C.Progress())));
+            f32 a = Lerp(0.0f, 1.0f, Clamp01(InvLerp(0.6f, 1.0f, t6C.Progress())));
             TextElem* it = mainLyt->Find("middle_message");
             if (it) {
                 TextElem m;
@@ -1762,7 +1761,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
         V2 b;
         f32 s;
         fn_8013F498(t, &a, &b);
-        s = LerpDiffFirst(1.8f, 1.0f, Clamp01(InvLerp(0.4f, 0.9f, t)));
+        s = Lerp(1.8f, 1.0f, Clamp01(InvLerp(0.4f, 0.9f, t)));
         DrawFormattedString(col, 12, "TIME MISSED", s, 0.0f, fn_8013EFBC(a.y));
     }
     if (c->timeLeft < gZoneTuning.lowTimeWarnT) {
@@ -1912,7 +1911,7 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
             if (k == 2) {
                 col = 0xFFFFFF;
             }
-            DrawLerpedArtElem(arts[k - 1], arts[k], -1, col, tex[3], Ease(LerpDiffFirst(0.0f, 1.0f, Clamp01(InvLerp(keys[k - 1], keys[k], age)))));
+            DrawLerpedArtElem(arts[k - 1], arts[k], -1, col, tex[3], Ease(Lerp(0.0f, 1.0f, Clamp01(InvLerp(keys[k - 1], keys[k], age)))));
         }
     }
 }
@@ -1955,9 +1954,9 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* c) const {
             CenterArtElem(&s0);
             if (c->stats.bonus > 0) {
                 DrawLerpedArtElem(&s0, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpDiffFirst(0.0f, 1.0f, Clamp01(InvLerp(0.0f, c->tD8.len / 2, fn_8013CB3C() - c->tD8.start))));
+                            Lerp(0.0f, 1.0f, Clamp01(InvLerp(0.0f, c->tD8.len / 2, fn_8013CB3C() - c->tD8.start))));
                 DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpDiffFirst(0.0f, 1.0f,
+                            Lerp(0.0f, 1.0f,
                                  Clamp01(InvLerp(c->tD8.len / 2, c->tD8.len, fn_8013CB3C() - c->tD8.start))));
             } else {
                 DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp01(c->tD8.Progress() * 2.0f));
@@ -2076,7 +2075,7 @@ int ZoneHud::Update(ZoneCar* c) {
     if (tb && t > 0.0f) {
         f32 now = gPhysicsTime;
         f32 u = Clamp01(InvLerp(0.0f, 1.0f, now - t));
-        shown = LerpDiffFirst(0.0f, tb + 0.5f, u);
+        shown = Lerp(0.0f, tb + 0.5f, u);
         left = tb - shown;
     }
     SafeSprintf(bonus, 0x14, "%d", shown);
@@ -2579,7 +2578,7 @@ inline int ZoneMaster::vf3C(int p) {
     }
     if (!IsTutorialTaskActive()) {
         if (t < t0) {
-            f32 a = LerpDiffFirst(0.0f, 1.0f, Clamp01(InvLerp(t1, t2, t)));
+            f32 a = Lerp(0.0f, 1.0f, Clamp01(InvLerp(t1, t2, t)));
             TextElem* b0 = mainLyt->Find("star_body_0");
             TextElem* b1 = mainLyt->Find("star_body_1");
             UpdateScoreOverlays(GetViewCar(p), 0);
@@ -2598,7 +2597,7 @@ inline int ZoneMaster::vf3C(int p) {
             TextElem* tb;
             TextElem* bt;
             DrawLayoutArtByName(mainLyt, "stop_watch_art", "stop_watch_artset", 0);
-            a = LerpDiffFirst(0.0f, 1.0f, Clamp01(InvLerp(t4, t5, t)));
+            a = Lerp(0.0f, 1.0f, Clamp01(InvLerp(t4, t5, t)));
             tb = mainLyt->Find("time_body_0");
             bt = mainLyt->Find("big_timer");
             if (h0 && h1 && tb && bt) {

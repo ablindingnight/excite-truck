@@ -3,6 +3,7 @@
 // Written against raw field offsets; the large routines and the initialiser are still stubs. Names
 // are guesses apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "macros.h"
 #include "game/menustate.h"
 #include "game/buildquery.h"
@@ -770,7 +771,6 @@ inline f32 fn_8025ADF4(f32 x);
 
 }  // extern "C"
 
-static inline f32 LerpF(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 
 // The visibility test stays in the virtual; the work is one inline body (Turn). Turn calls Mat3Mul twice, and
 // Mat3Mul alone is over MWCC's nested-inline budget (FACTS 2026-11-17 fable-rules2), so every helper Turn uses
@@ -835,7 +835,7 @@ static inline void SetVec3(f32* v, f32 x, f32 y, f32 z) {
 }
 extern "C" {
 inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t) {
-    SetVec3(out, LerpF(a[0], b[0], t), LerpF(a[1], b[1], t), LerpF(a[2], b[2], t));
+    SetVec3(out, Lerp(a[0], b[0], t), Lerp(a[1], b[1], t), Lerp(a[2], b[2], t));
 }
 
 inline f32 fn_8025AD88(const f32* a, const f32* b) { return PSVECDotProduct(a, b); }
@@ -843,9 +843,9 @@ inline f32 fn_8025AD88(const f32* a, const f32* b) { return PSVECDotProduct(a, b
 inline void fn_8025AD8C(u8* self, f32* out, const f32* a, const f32* b, f32 t) {
     f32 s = 4.1f * t;
     f32 k = 1.0f < s ? 1.0f : s;
-    out[0] = LerpF(a[0], b[0], k);
-    out[1] = LerpF(a[1], b[1], k);
-    out[2] = LerpF(a[2], b[2], k);
+    out[0] = Lerp(a[0], b[0], k);
+    out[1] = Lerp(a[1], b[1], k);
+    out[2] = Lerp(a[2], b[2], k);
 }
 
 inline f32 fn_8025ADF4(f32 x) { return (f32)sqrt(x); }
@@ -855,7 +855,6 @@ inline f32 fn_8025ADF4(f32 x) { return (f32)sqrt(x); }
 #include "game/viewport.h"
 
 // LightDir: valvec3.h's ValVec3.
-static inline f32 DegToRad(f32 d) { return d * 3.1415927f / 180.0f; }
 ModuleTag lbl_8055F388;
 UnkStatic123s lbl_80498E98;
 UnkStatic7F lbl_8055F390;
@@ -947,11 +946,10 @@ inline void AchievementTrophyModel::Draw(void) {
 }
 
 extern "C" {
-static inline f32 ScaleRange(f32 x, f32 scale) { return x * scale; }
 inline f32 GetRangeMidpoint(f32* r) {
     f32 d = r[1] - r[0];
     f32 out = r[0];
-    out += ScaleRange(d, 0.5f);
+    out += d / 2.0f;
     return out;
 }
 
@@ -990,8 +988,6 @@ inline void TrophyController::Update(void) {
 extern "C" void SuppressKeySound(void);
 extern "C" void PlayUISound(int s);
 
-static inline int MaxI(int a, int b) { return a > b ? a : b; }
-static inline int MinI(int a, int b) { return a < b ? a : b; }
 
 // Moves the shown level by d within [1, unlocked]; a bump sound when it can't move.
 static inline void StepLevel(u8* p, int d) {

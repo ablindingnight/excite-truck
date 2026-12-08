@@ -3,6 +3,7 @@
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
 #include <math.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/pathset.h"
 #include "game/gart.h"
 #include "game/idealline.h"
@@ -348,7 +349,6 @@ void FreeTrackMap(TrackMap* map) {
 
 void fn_8001A1F0(void) {}
 
-static inline f32 Dot3(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz) { return ax * bx + ay * by + az * bz; }
 
 static inline void MulVec(Vec3* out, const Vec3* in, const Basis* m) {
     if (out == in) {
@@ -397,9 +397,6 @@ static inline f32 Ease(f32 t) {
 
 
 
-static inline u32 ARGB(u8 a, u8 r, u8 g, u8 b) { return a << 24 | r << 16 | g << 8 | b; }
-// Name unproven: inverse lerp; parameter order unproven (lo, hi, v evaluated right to left gives retail load order).
-static inline f32 Unlerp(f32 lo, f32 hi, f32 v) { return (v - lo) / (hi - lo); }
 // Name unproven: consumed map texture projection; parameter order unproven (hs after value numbers it below value; origin.y read through the map pointer inside, found by TC block-1 helper).
 static inline f32 MapTextureV(f32 one, f32 half, f32 value, f32 hs, const TrackMap* m, f32 texSize) {
     return one - (half + hs * value) + m->origin.y / texSize;
@@ -549,7 +546,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     f32 dist = GetCarInfo(view)->draw->lapDist;
     f32 t;
     scale = 1.0f / (map->width / 2.0f);
-    t = Unlerp(map->minSpeed, map->maxSpeed, GetCarInfo(view)->draw->speedXZ / 0.44444445f);
+    t = InvLerp(map->minSpeed, map->maxSpeed, GetCarInfo(view)->draw->speedXZ / 0.44444445f);
     f32 lo;
     f32 hi;
     hi = map->maxWidth;
@@ -719,7 +716,6 @@ int AddTrackMapIcon(const Vec2* pos, gArtSet* art, int part) {
 
 void fn_8001B450(int index) { lbl_803583C8[index].Reset(); }
 
-static inline f32 NLerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
 
 // Point and heading on the path, t of the way from node n to the next (name unproven; retail has the same
 // block in aicar fn_80195F6C and LineFollower::Locate).
@@ -727,10 +723,10 @@ static inline f32 NLerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
 // against the caller's other float work.
 static inline f32 MagSq(const Vec2& v) { return v.x * v.x + v.y * v.y; }
 static inline void NodeAt(const IdealPoint* n, f32 t, Vec2* p, Vec2* d) {
-    p->x = NLerpT(t, n->pos.x, n->next->pos.x);
-    p->y = NLerpT(t, n->pos.y, n->next->pos.y);
-    d->x = NLerpT(t, n->dir.x, n->next->dir.x);
-    d->y = NLerpT(t, n->dir.y, n->next->dir.y);
+    p->x = Lerp(n->pos.x, n->next->pos.x, t);
+    p->y = Lerp(n->pos.y, n->next->pos.y, t);
+    d->x = Lerp(n->dir.x, n->next->dir.x, t);
+    d->y = Lerp(n->dir.y, n->next->dir.y, t);
 }
 
 void DrawIdealLineStrip(int index, f32 width) {
@@ -822,7 +818,7 @@ void RenderTrackMapTexture(TrackMap* map) {
 
     fn_802CB274(map->target);
     fn_802C9294(map->target, 0);
-    fov = 0.34906584f;
+    fov = DegToRad(20.0f);
     f32 t = tan(fov / 2);
     dist = 0.5f * map->width / t;
     Perspective proj(dist - 1.0f, 1.0f + dist, fov);

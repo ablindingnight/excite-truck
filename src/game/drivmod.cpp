@@ -161,11 +161,10 @@ static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
     out->z += b->z / 2.0f;
 }
 
-// Scalar lerp with the endpoints by reference, and the componentwise vector lerp built on it: Set evaluates its
+// The componentwise vector lerp: Set evaluates its
 // arguments right to left (z, y, x) and stores x, y, z, which is retail's order (names unproven).
-static inline f32 LerpR(const f32& a, const f32& b, f32 t) { return a + t * (b - a); }
 static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t) {
-    out->Set(LerpR(a.x, b.x, t), LerpR(a.y, b.y, t), LerpR(a.z, b.z, t));
+    out->Set(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }
 DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     gDriverModelName = name;

@@ -342,7 +342,7 @@ inline void OverheatOverlay::Update(int player, int unused) {
             a = layout->Find("overheat_text");
             b = layout->Find("overheat_text_end");
             if (a && b) {
-                InterpolateTextElement(&item, a, b, Lerp(0.0f, 1.0f, Clamp01((gPhysicsTime - s->start - 1.0f) / 0.39999998f)));
+                InterpolateTextElement(&item, a, b, Lerp(0.0f, 1.0f, Clamp01(InvLerp(1.0f, 1.4f, gPhysicsTime - s->start))));
                 item.color = LerpPackedColor(a->color, b->color, PulseFast());
                 item.color &= 0xFFFFFFu;
                 item.color |= static_cast<u32>(alpha) << 24;
@@ -424,9 +424,9 @@ inline void GradeOverlay::Update(int player, int score) {
                     if (popping) {
                         name = GetGradeDisplayName(grade);
                         if (popTimer.Progress() > 0.5f) {
-                            item.scale *= Lerp(1.0f, 1.7f, Clamp01((popTimer.Progress() - 1.0f) / -0.5f));
+                            item.scale *= Lerp(1.0f, 1.7f, Clamp01(InvLerp(1.0f, 0.5f, popTimer.Progress())));
                         } else {
-                            item.scale *= Lerp(1.7f, 1.0f, Clamp01((popTimer.Progress() - 0.5f) / -0.5f));
+                            item.scale *= Lerp(1.7f, 1.0f, Clamp01(InvLerp(0.5f, 0.0f, popTimer.Progress())));
                         }
                     } else {
                         item.scale *= scale;

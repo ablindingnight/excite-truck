@@ -836,7 +836,7 @@ static inline f32 CameraRumble(CamRec* c) {
         bool chase = (m >= 0 && m < 10) || m == 0xE;
         if (chase) {
             r = fn_801B8950(c->target);
-            f32 k = ((f32)__fabs(PSVECDotProduct(&c->pose.basis[2], &c->carFrame.basis[2])) - 0.97f) / -0.100000024f;
+            f32 k = InvLerp(0.97f, 0.87f, (f32)__fabs(PSVECDotProduct(&c->pose.basis[2], &c->carFrame.basis[2])));
             k = (1.0f < k) ? 1.0f : k;
             k = (k > 0.0f) ? k : 0.0f;
             return r * Lerp(1.0f, 0.5f, k);

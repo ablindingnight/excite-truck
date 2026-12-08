@@ -397,8 +397,6 @@ void InitTreeRec(TreeRec* tr, const TRot* r, const TreeType* t) {
     tr->hit = 0;
 }
 
-static inline f32 MidF(f32 a, f32 b) { return a + 0.5f * (b - a); }
-
 static inline void SetV(RVec3& v, f32 x, f32 y, f32 z) {
     v.x = x;
     v.y = y;
@@ -408,7 +406,7 @@ static inline void SetV(RVec3& v, f32 x, f32 y, f32 z) {
 static inline void ReadCyl(TreeType* t, ValueNode* n, RVec3& c) {
     const ValVec3 p1 = n->GetVec3("cyl_p1");
     const ValVec3 p2 = n->GetVec3("cyl_p2");
-    SetV(c, MidF(p1.x, p2.x), MidF(p1.y, p2.y), MidF(p1.z, p2.z));
+    SetV(c, Lerp(p1.x, p2.x, 0.5f), Lerp(p1.y, p2.y, 0.5f), Lerp(p1.z, p2.z, 0.5f));
     t->cyl.center = c;
     t->cyl.axis.x = p1.x - p2.x;
     t->cyl.axis.y = p1.y - p2.y;

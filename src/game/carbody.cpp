@@ -1445,7 +1445,7 @@ template <class O> static inline void CbScaleSelf(O* o, f32 k) { o->x = o->x * k
 // PROVISIONAL: body-mass query name and by-value return ownership are unproven.
 static inline f32 BodyMass(CarBody* cb) { return cb->mass; }
 // PROVISIONAL: named roll-blend factor ownership is unproven.
-static inline f32 RollGain(CarBody* cb, f32 a) { f32 m = BodyMass(cb); f32 b = Clamp01((cb->speed - 4.4444447f) / 8.888888f); f32 gain = Lerp(0.0f, 1.0f, b); return gain * (m * 100.0f * 9.81f * 0.305f * a); }
+static inline f32 RollGain(CarBody* cb, f32 a) { f32 m = BodyMass(cb); f32 b = Clamp01(InvLerp(4.4444447f, 13.333333f, cb->speed)); f32 gain = Lerp(0.0f, 1.0f, b); return gain * (m * 100.0f * 9.81f * 0.305f * a); }
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 

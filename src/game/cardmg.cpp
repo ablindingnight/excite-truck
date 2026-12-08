@@ -3,6 +3,7 @@
 // raw field offsets; the large routines and the initialiser are still stubs. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/carlayout.h"
 #include "game/buildquery.h"
 #include "game/mtx33.h"
@@ -109,7 +110,6 @@ static inline void MulM(DMat3* out, const DMat3* a, const DMat3* b) {
 static inline void DmgScale3(f32* v, f32 k) { v[0] *= k; v[1] *= k; v[2] *= k; }
 template <class O> static inline void DmgScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
 template <class O, class A, class D> static inline void DmgAddScaled(O* o, const A* a, const D* d, f32 k) { o->x = a->x + d->x * k; o->y = a->y + d->y * k; o->z = a->z + d->z * k; }
-static inline f32 Dot3(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz) { return ax * bx + ay * by + az * bz; }
 
 static inline void MulVec(EVec* out, const EVec* in, const DMat3* m) {
     if (out == in) {
@@ -259,10 +259,7 @@ s32 RandomInt(int a, int b);
 
 extern "C" {
 
-static inline f32 MinF(f32 v, f32 hi) { return hi < v ? hi : v; }
-static inline f32 MaxF(f32 v, f32 lo) { return v > lo ? v : lo; }
-static inline f32 ClampF(f32 v, f32 lo, f32 hi) { return MaxF(MinF(v, hi), lo); }
-static inline f32 Lower(f32 a, f32 b) { return a < b ? a : b; }
+static inline f32 ClampF(f32 v, f32 lo, f32 hi) { return MaxF(MinF(hi, v), lo); }
 
 static inline void Scale(EVec* out, const EVec* v, f32 k) {
     out->x = v->x * k;
@@ -330,7 +327,7 @@ void UpdateHingedParts(u8* p) {
             s->spin = ClampF(s->spin, -20.0f, 20.0f);
             if (s->angle > 1.0f) {
                 s->angle = 1.0f;
-                s->spin = Lower(s->spin, 0.0f);
+                s->spin = MinF(s->spin, 0.0f);
             } else if (s->angle < 0.044999998f) {
                 if ((fn_801769CC()->type & 0x4000) && s->spin < 0.0f && RandomInt(4, 10) < 1) {
                     s->angle = 0.0f;
@@ -422,8 +419,6 @@ static inline void SetE(EVec* d, const EVec* s) {
     d->y = s->y;
     d->z = s->z;
 }
-static inline f32 DmgMax(f32 a, f32 b) { return a > b ? a : b; }
-static inline f32 LerpF(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 
 // Fills the model's damage pose: eases the wheel offsets toward their targets, bends the body points by the
 // lean/twist (when the deformation is on), hides the parts that are gone and lists the flying ones with their
@@ -454,9 +449,9 @@ static inline void ApplyDamagePointDeformation(DmgCarView* car, u8* p, f32 roll,
         v.x += roll * (-0.3f * (pt->center.x * (az - 0.7f)));
         v.y += roll * (-0.3f * (pt->center.y * (az - 0.7f)));
         v.z += -0.5f * z * roll;
-        f32 w = DmgMax(0.0f, 3.0f - az);
+        f32 w = MaxF(0.0f, 3.0f - az);
         v.y += leanScale * (pt->center.y * w);
-        v.x += twist * DmgMax(0.0f, 3.0f - AbsFlt(pt->center.z));
+        v.x += twist * MaxF(0.0f, 3.0f - AbsFlt(pt->center.z));
         // PROVISIONAL: original model-point view address grouping.
         DmgPose* pointView = (DmgPose*)((EVec*)mdl + pointIndex);
         pointView->pt[0] = v;
@@ -498,7 +493,7 @@ static inline void ListDamageParts(u8* p, u8* m) {
                     f32* a = (f32*)&s->prev;
                     f32* b = (f32*)&s->cur;
                     for (int j = 0; j < 12; j++) {
-                        *o++ = LerpF(*a++, *b++, t);
+                        *o++ = Lerp(*a++, *b++, t);
                     }
                     d->frame = f;
                 }
@@ -865,7 +860,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             return;
         }
         h = di;
-        h.v[1] = MinF(h.v[1], 0.0f);
+        h.v[1] = MinF(0.0f, h.v[1]);
         f32 hm = PSVECMag((const Vec*)h.v);
         f32 boost = lbl_8055A460;
         if (other >= 0) {
@@ -1088,13 +1083,11 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
 
 }  // extern "C"
 
-static inline f32 FMin(f32 a, f32 b) { return b < a ? b : a; }
-static inline f32 FMax(f32 a, f32 b) { return a > b ? a : b; }
 
 // A dent offset (-0.508..0.508) packed into a byte.
 static inline u8 PackDent(f32 v) {
-    f32 t = FMax(FMin((v - -0.508f) / 1.016f, 1.0f), 0.0f);
-    return LerpF(0.0f, 255.0f, t) + 0.5f;
+    f32 t = MaxF(MinF(1.0f, (v - -0.508f) / 1.016f), 0.0f);
+    return Lerp(0.0f, 255.0f, t) + 0.5f;
 }
 
 #define DMG_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -1102,7 +1095,7 @@ static inline u8 PackDent(f32 v) {
 // A packed dent byte back to its offset.
 static inline f32 UnpackDent(u32 b, f32 span, f32 lo, f32 hi) {
     f32 t = DMG_MIN(1.0f, (b - lo) / (hi - lo));
-    t = FMax(t, lo);
+    t = MaxF(t, lo);
     return -0.508f + t * span;
 }
 
