@@ -336,7 +336,7 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
         dd.x = lc.x - cv->center.x;
         dd.y = lc.y - cv->center.y;
         dd.z = lc.z - cv->center.z;
-        t = -PSVECDotProduct((const Vec*)&dd, (const Vec*)&cv->axis);
+        t = -PSVECDotProduct(&dd, &cv->axis);
         dd.x += cv->axis.x * t;
         dd.y += cv->axis.y * t;
         dd.z += cv->axis.z * t;
@@ -418,7 +418,7 @@ void ComputeFrictionImpulse(RVec3* out, const RVec3* pt, const RVec3* n, u8* a, 
     rel.x = va.x - vb.x;
     rel.y = va.y - vb.y;
     rel.z = va.z - vb.z;
-    f32 d = PSVECDotProduct((const Vec*)n, (const Vec*)&rel);
+    f32 d = PSVECDotProduct(n, &rel);
     dn.x = n->x * d;
     dn.y = n->y * d;
     dn.z = n->z * d;
@@ -542,7 +542,7 @@ void fn_802C1A0C(PlayerCtx* c, int car);
 // event for hard enough player crashes.
 static inline f32 InvMass(f32 m) { return 1.0f / m; }
 
-static inline f32 VDot(const RVec3* a, const RVec3* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
+static inline f32 VDot(const RVec3* a, const RVec3* b) { return PSVECDotProduct(a, b); }
 
 void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f32 s, f32 u, f32 v) {
     RVec3 pa;
@@ -623,7 +623,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
     rel.x = va.x - vb.x;
     rel.y = va.y - vb.y;
     rel.z = va.z - vb.z;
-    f32 vn = PSVECDotProduct((const Vec*)&rel, (const Vec*)n);
+    f32 vn = PSVECDotProduct(&rel, n);
     f32 st = MaxF(((CollShape*)p)->stiff, ((CollShape*)q)->stiff);
     if (vn > 0.0f) {
         st *= 0.8f;
@@ -651,8 +651,8 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
     rb.y = pt->y - fq->pos.y;
     rb.z = pt->z - fq->pos.z;
     if (vn < 0.0f) {
-        PSVECCrossProduct((const Vec*)&ra, (const Vec*)n, (Vec*)&ca);
-        PSVECCrossProduct((const Vec*)&rb, (const Vec*)n, (Vec*)&cb);
+        PSVECCrossProduct(&ra, n, &ca);
+        PSVECCrossProduct(&rb, n, &cb);
         if (pb) {
             MulVec(&ia, &ca, (RMtx*)&pb->worldInvI);
         } else {
@@ -660,7 +660,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
             ia.y = 0.0f;
             ia.z = 0.0f;
         }
-        PSVECCrossProduct((const Vec*)&ia, (const Vec*)&ra, (Vec*)&ta);
+        PSVECCrossProduct(&ia, &ra, &ta);
         if (qb) {
             MulVec(&ib, &cb, (RMtx*)&qb->worldInvI);
         } else {
@@ -668,7 +668,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
             ib.y = 0.0f;
             ib.z = 0.0f;
         }
-        PSVECCrossProduct((const Vec*)&ib, (const Vec*)&rb, (Vec*)&tb);
+        PSVECCrossProduct(&ib, &rb, &tb);
         tt.x = ta.x + tb.x;
         tt.y = ta.y + tb.y;
         tt.z = ta.z + tb.z;
@@ -678,7 +678,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
         if (-vn < Mph(20.0f)) {
             e = 0.2f;
         }
-        f32 j = -(1.0f + e) * PSVECDotProduct((const Vec*)rp, (const Vec*)n) / (ima + imb + VDot(n, &tt));
+        f32 j = -(1.0f + e) * PSVECDotProduct(rp, n) / (ima + imb + VDot(n, &tt));
         J.x = n->x * j;
         J.y = n->y * j;
         J.z = n->z * j;
@@ -694,8 +694,8 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
             tv.x *= inv;
             tv.y *= inv;
             tv.z *= inv;
-            PSVECCrossProduct((const Vec*)&ra, (const Vec*)&tv, (Vec*)&ca2);
-            PSVECCrossProduct((const Vec*)&rb, (const Vec*)&tv, (Vec*)&cb2);
+            PSVECCrossProduct(&ra, &tv, &ca2);
+            PSVECCrossProduct(&rb, &tv, &cb2);
             if (pb) {
                 MulVec(&ia2, &ca2, (RMtx*)&pb->worldInvI);
             } else {
@@ -703,7 +703,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
                 ia2.y = 0.0f;
                 ia2.z = 0.0f;
             }
-            PSVECCrossProduct((const Vec*)&ia2, (const Vec*)&ra, (Vec*)&ta2);
+            PSVECCrossProduct(&ia2, &ra, &ta2);
             if (qb) {
                 MulVec(&ib2, &cb2, (RMtx*)&qb->worldInvI);
             } else {
@@ -711,11 +711,11 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
                 ib2.y = 0.0f;
                 ib2.z = 0.0f;
             }
-            PSVECCrossProduct((const Vec*)&ib2, (const Vec*)&rb, (Vec*)&tb2);
+            PSVECCrossProduct(&ib2, &rb, &tb2);
             tt2.x = ta2.x + tb2.x;
             tt2.y = ta2.y + tb2.y;
             tt2.z = ta2.z + tb2.z;
-            f32 jt = -1.0f * PSVECDotProduct((const Vec*)rp, (const Vec*)&tv) / (ima + imb + VDot(&tv, &tt2));
+            f32 jt = -1.0f * PSVECDotProduct(rp, &tv) / (ima + imb + VDot(&tv, &tt2));
             jt = ClampExt(jt, (f32)__fabs(j * mu));
             J.x = J.x + tv.x * jt;
             J.y = J.y + tv.y * jt;
@@ -730,7 +730,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
                     fast = 0;
                 }
             }
-            if ((fast || qk == 0x74) && PSVECDotProduct((const Vec*)&J, (const Vec*)&J) >= 10000.0f &&
+            if ((fast || qk == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
                 ((CarBody*)pb)->speed > Mph(15.0f) && VE(q)->v30()) {
                 f32 sc = fn_8018AE7C((u8*)pb);
                 J.x *= sc;
@@ -904,10 +904,10 @@ void ResolveSphereGroundCollision(u8* p, const f32* c, f32* d, f32 r) {
         dv.x = dx;
         dv.y = dy;
         dv.z = dz;
-        f32 depth = r - PSVECDotProduct((const Vec*)&nrm, (const Vec*)&dv);
+        f32 depth = r - PSVECDotProduct(&nrm, &dv);
         o->VelAt(&v, &pt);
         f32 k = depth * ((CollShape*)p)->stiff;
-        f32 vn = -PSVECDotProduct((const Vec*)&v, (const Vec*)&nrm);
+        f32 vn = -PSVECDotProduct(&v, &nrm);
         f32 ny = nrm.y;
         f32 nx = nrm.x;
         imp.x = nx * k;
@@ -1082,7 +1082,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
     d.x = cp.x - c->x;
     d.y = cp.y - c->y;
     d.z = cp.z - c->z;
-    f32 len = sqrt(PSVECDotProduct((const Vec*)&d, (const Vec*)&d));
+    f32 len = sqrt(PSVECDotProduct(&d, &d));
     r = 0.2f + (-len + r);
     if (len < 0.01f) {
         if (debug) {
@@ -1296,7 +1296,7 @@ int CollideSphereWithBox(u8* p, u8* q, const RVec3* off, const RVec3* dir) {
         dd.x = f.pos.x - c.x;
         dd.y = f.pos.y - c.y;
         dd.z = f.pos.z - c.z;
-        if (PSVECDotProduct((const Vec*)&dd, (const Vec*)&rv) > 0.001f) {
+        if (PSVECDotProduct(&dd, &rv) > 0.001f) {
             ToBoxSpace(&l, &back, &f);
         }
     }
@@ -1307,7 +1307,7 @@ int CollideSphereWithBox(u8* p, u8* q, const RVec3* off, const RVec3* dir) {
     d.x = cp.x - c.x;
     d.y = cp.y - c.y;
     d.z = cp.z - c.z;
-    f32 len = sqrt(PSVECDotProduct((const Vec*)&d, (const Vec*)&d));
+    f32 len = sqrt(PSVECDotProduct(&d, &d));
     if (len < 0.05f) {
         return 0;
     }
@@ -1327,7 +1327,7 @@ int CollideSphereWithBox(u8* p, u8* q, const RVec3* off, const RVec3* dir) {
             bool pa = (pf & mask) != 0;
             if ((qa && IsCarObj((u8*)pb)) || (pa && IsCarObj((u8*)qb))) {
                 fr = gCarOnCarFriction;
-                t = 2.8f * (PSVECDotProduct((const Vec*)&pb->mtx.rot.z, (const Vec*)&qb->mtx.rot.z) - 0.5f);
+                t = 2.8f * (PSVECDotProduct(&pb->mtx.rot.z, &qb->mtx.rot.z) - 0.5f);
                 fr *= MaxF(MinF(1.0f, t), 0.0f);
                 if (pa) {
                     fp = fr;
@@ -2397,11 +2397,11 @@ void BoxSphereShape::vf14(void) {
                 d.x = pos.x - w.x;
                 d.y = pos.y - w.y;
                 d.z = pos.z - w.z;
-                f32 depth = PSVECDotProduct((const Vec*)&d, (const Vec*)&nrm);
+                f32 depth = PSVECDotProduct(&d, &nrm);
                 f32* acc = &((BoxSlip*)p)->slip[i].x;
                 if (depth > 0.0f) {
                     rb->VelAt(&vel, &w);
-                    f32 vn = PSVECDotProduct((const Vec*)&vel, (const Vec*)&nrm);
+                    f32 vn = PSVECDotProduct(&vel, &nrm);
                     vt.x = vel.x + nrm.x * -vn;
                     vt.y = vel.y + nrm.y * -vn;
                     vt.z = vel.z + nrm.z * -vn;
@@ -2591,7 +2591,7 @@ static inline f32 CentreDist2(u8* p, u8* q) {
     d.x = fp->pos.x - fq->pos.x;
     d.y = fp->pos.y - fq->pos.y;
     d.z = fp->pos.z - fq->pos.z;
-    return PSVECDotProduct((const Vec*)&d, (const Vec*)&d);
+    return PSVECDotProduct(&d, &d);
 }
 
 // d = p's frame centre relative to box q's centre.
@@ -3214,7 +3214,7 @@ static inline f32 DistSq(const RVec3* a, const RVec3* b) {
     d.x = a->x - b->x;
     d.y = a->y - b->y;
     d.z = a->z - b->z;
-    return PSVECDotProduct((const Vec*)&d, (const Vec*)&d);
+    return PSVECDotProduct(&d, &d);
 }
 
 // Moves frame x by c, given in its own axes.
@@ -3652,8 +3652,8 @@ void MeshShape::vf38(RVec3* a, RVec3* b) const {
 
 f32 MeshShape::Radius(void) {
     u8* p = (u8*)this;
-    f32 a = PSVECDotProduct((const Vec*)&this->max, (const Vec*)&this->max);
-    f32 b = PSVECDotProduct((const Vec*)&this->min, (const Vec*)&this->min);
+    f32 a = PSVECDotProduct(&this->max, &this->max);
+    f32 b = PSVECDotProduct(&this->min, &this->min);
     return (f32)sqrt(b > a ? b : a);
 }
 
