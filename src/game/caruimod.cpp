@@ -822,7 +822,6 @@ void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
         PSVECNormalize(&p->frame.b.v[0], &p->frame.b.v[0]);
         PSVECNormalize(&p->frame.b.v[1], &p->frame.b.v[1]);
         PSVECNormalize(&p->frame.b.v[2], &p->frame.b.v[2]);
-        f32 back = -1.5566f;
         TAddS(&gCarUICameraTarget, &mid, &p->frame.b.v[2], -1.5566f);
         TAddS(&gCarUICameraTarget, &gCarUICameraTarget, &p->frame.b.v[1], 1.2283f);
         if (m->loaded) {
