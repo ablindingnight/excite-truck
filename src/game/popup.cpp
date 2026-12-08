@@ -186,14 +186,12 @@ int LookupEffectNameIndex(const char* name) {
 void LoadPopupDefinitions(void) {
     PopupDef* d;
     const char* file;
-    int i;
-    ValueNode* n;
     fn_801332D0(Prefs(), "popups_seen", &lbl_8055E9DC);
     file = "popups.val";
     lbl_8055E9E4 = fn_80131810(file);
     if (lbl_8055E9E4) {
-        i = 0;
-        n = lbl_8055E9E4->GetChild(0);
+        int i = 0;
+        ValueNode* n = lbl_8055E9E4->GetChild(0);
         while (n) {
             if (strcasecmp(n->GetName(), "popup") == 0) {
                 d = &lbl_804872B0[LookupEffectNameIndex(n->GetValue("name"))];
@@ -279,7 +277,7 @@ void fn_801DEFE0(void) {
 int fn_801DF060(void) { return lbl_8055E9E8 != 0; }
 
 int fn_801DF074(int id, int sound) {
-    if ((u32)(id - 7) <= 1 && fn_801E85A4() == 1 && lbl_8055E9E8 == 0) {
+    if ((id == 7 || id == 8) && fn_801E85A4() == 1 && lbl_8055E9E8 == 0) {
         if (lbl_804872B0[id].repeat || !(lbl_8055E9DC & (1 << id))) {
             fn_801DE9F0(id, sound);
             return 1;
@@ -300,9 +298,8 @@ int HandlePopupDisplay(void) {
                 DrawFormattedString(-1, 0xC, "Press A to continue", 1.0f, 0.0f, -200.0f);
                 fn_801DE890(lbl_8055E9E8);
             }
-            PopupDrawer* p = lbl_804872B0[lbl_8055E9E8].drawer;
-            if (p) {
-                p->Draw();
+            if (lbl_804872B0[lbl_8055E9E8].drawer) {
+                lbl_804872B0[lbl_8055E9E8].drawer->Draw();
             }
             fn_80011A2C();
         }
