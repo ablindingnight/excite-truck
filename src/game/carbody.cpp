@@ -33,11 +33,7 @@ static inline f32 CbSub(const f32& a, const f32& b) { f32 r = a - b; return r; }
 static inline void CbScaleTo(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define U16(p, o) (*(u16*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 class VR {
 public:
@@ -1534,7 +1530,7 @@ void fn_80183E7C(CarBody* p) {
         if (jump) {
             lim = driveTune.v[4];
         }
-        HVec dir = *(HVec*)&p->vel;
+        HVec dir = p->vel;
         f32 inv = 1.0f / MaxF(1.0f, PSVECMag(&p->vel));
         dir.x = dir.x * inv;
         dir.y = dir.y * inv;
@@ -1614,7 +1610,7 @@ void fn_80183E7C(CarBody* p) {
         }
     }
     if (p->airborne && p->airTime > 0.35f) {
-        HVec right = *(HVec*)&p->mtx.rot.x;
+        HVec right = p->mtx.rot.x;
         f32 slide = -PSVECDotProduct(&right, &p->vel);
         f32 t = Clamp01(InvLerp(0.35f, 1.5f, p->airTime));
         f32 lt = Lerp(0.0f, 0.5f, t);
@@ -1644,7 +1640,7 @@ void fn_80183E7C(CarBody* p) {
         const f32 inputPitch = p->pitchInput;
         f32 pitch = inputPitch + 0.75f * stall * GetRandomFloatInRange(4, -1.0f, 1.0f);
         f32 roll = BodyRollInput(p);
-        HVec fl = *(HVec*)&p->vel;
+        HVec fl = p->vel;
         fl.y = 0.0f;
         f32 m = MaxF(1.0f, PSVECMag(&fl));
         f32 inv = 1.0f / m;
@@ -1737,7 +1733,7 @@ void fn_80183E7C(CarBody* p) {
         }
         target -= Mph(20.0f) * p->f25E4;
         f32 want = target;
-        HVec dir = *(HVec*)&p->vel;
+        HVec dir = p->vel;
         dir.y = 0.0f;
         f32 m = MaxF(0.01f, PSVECMag(&dir));
         one = 1.0f;
@@ -2373,7 +2369,7 @@ void StepCarBodies(void) {
         car->mtx = fr;
         car->Transform();
         *car->hint = e->id;
-        HVec o = *(HVec*)&car->accel;
+        HVec o = car->accel;
         RVec3 vel(m->vel.x, m->vel.y, m->vel.z);
         RVec3 avel(m->avel.x, m->avel.y, m->avel.z);
         f32 steer;
@@ -2926,8 +2922,8 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, cons
     hit.z *= k;
     if (force > 741.6667f) {
         const HRot* rot = (const HRot*)&p->mtx;
-        const HVec* org = (const HVec*)&p->mtx.pos;
-        const HVec* com = (const HVec*)&p->offset;
+        const HVec* org = &p->mtx.pos;
+        const HVec* com = &p->offset;
         HFrame fr(*rot);
         if (&fr.pos == com) {
             f32 x = Dot3(com->x, rot->rows0.x, com->y, rot->rows1.x, com->z, rot->rows2.x);
