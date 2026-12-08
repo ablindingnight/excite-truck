@@ -115,7 +115,6 @@ double sqrt(double x);
 
 // The track walls are shapes.h's BoxShape (wall form).
 
-static inline f32 Angle(f32 a) { return a; }
 static inline double DMax(f32 a, f32 b) { return a > b ? a : b; }
 
 int GetNumPlayers(void);
@@ -298,7 +297,7 @@ static inline CarModel* GetPlayer(u32 i) { return i < 8 ? lbl_80488648[i] : 0; }
 
 ModuleTag lbl_8055EAF0;
 UnkStaticFFFF lbl_8055EAF8;
-f32 lbl_8055EAFC = Angle(0.7853982f);
+f32 lbl_8055EAFC = DegToRad(45.0f);
 UnkStatic7F lbl_8055EB00;
 WorldState* lbl_8055EB04;  // the world being run
 u8 lbl_8055EB08;
