@@ -807,15 +807,6 @@ void fn_80232D3C(const char* text, GTextFont* f, u32 color, int align, const UIX
     }
 }
 
-/* Helper name unproven: resets the pen, the character index and the colour for one pass; the boundary is needed (in place: DrawTextWithOutline 100 -> 98.52) */
-static inline f32 RestartLine(f32 x0, int& i, u32& cc, u32 c) {
-    f32 px;
-    px = x0;
-    i = 0;
-    cc = c;
-    return px;
-}
-
 void DrawTextWithOutline(const char* text, GTextFont* f, u32 color, int align, f32 x, f32 y, f32 scale, f32 z, f32 xs) {
     int i;
     u32 c;
@@ -832,13 +823,13 @@ void DrawTextWithOutline(const char* text, GTextFont* f, u32 color, int align, f
         f32 x0 = px;
         strlen(text);
         for (passes = (f->outline != NULL) + 1; passes > 0; passes--) {
-            GTextFont* ff;
-            u32 cc;
-            px = RestartLine(x0, i, cc, c);
-            ff = f;
+            u32 cc = c;
+            GTextFont* ff = f;
+            px = x0;
+            i = 0;
             if (passes == 2) {
                 ff = f->outline;
-                cc = fn_80231718(cc);
+                cc = fn_80231718(c);
             }
             fn_80233E80(ff, cc);
             while (text[i]) {
