@@ -56,18 +56,15 @@ PathFile* fn_801D9CC4(const char* name) {
         return 0;
     }
     if (swapped) {
-        RecPath* p;
-        PathKey* k;
         int i;
-        int j;
         SwapWord(&f->count);
         for (i = 0; i < f->count; ++i) {
-            p = &f->paths[i];
+            RecPath* p = &f->paths[i];
             SwapWord(&p->count);
             SwapWord(&p->keys);
             p->keys = (PathKey*)((u8*)f + (u32)p->keys);
-            for (j = 0; j < p->count; j++) {
-                k = &p->keys[j];
+            for (int j = 0; j < p->count; j++) {
+                PathKey* k = &p->keys[j];
                 for (unsigned w = 0; w < 2; ++w) {
                     u8* words = (u8*)k + w * 16;
                     SWAPBYTES4(words + 0);
@@ -138,9 +135,8 @@ void fn_801D9F84(PathFollower* p, PathFile* f) {
 int fn_801D9FC4(PathFollower* p, const char* name) {
     int n;
     PathFile* f = p->file;
-    int i;
     n = f->count;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         if (strcmp((char*)f + i * (int)sizeof(RecPath) + 4, name) == 0) {  // signed stride from the file, then the header
             return 1;
         }
