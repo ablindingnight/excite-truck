@@ -290,7 +290,7 @@ void fn_80231714(u32* color) {}
 
 u32 fn_80231718(u32 c) {
     u32 m = lbl_8055F060.value;
-    return (c & 0xFF000000) | (((m >> 16) & 0xFF) << 16) | (((m >> 8) & 0xFF) << 8) | (m & 0xFF);
+    return ARGB(c >> 24, m >> 16, m >> 8, m);
 }
 
 GTextFont* LoadOutlineFont(const char* name) {
