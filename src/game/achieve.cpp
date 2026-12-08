@@ -9,9 +9,9 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 const char* GetLocalizedString(const char* key);  // localize
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 int GetWorldFadeAlpha(void);
@@ -193,7 +193,7 @@ inline AchSchedule::AchSchedule(ValueNode* node) {
         }
     }
     if (count == 0) {
-        fn_802E317C("Achievements: achievements table %s has no \"level\" tables!", node->GetName());
+        GamePanic("Achievements: achievements table %s has no \"level\" tables!", node->GetName());
     }
     levels = new ("schedule_item") AchLevel[count];
     count = 0;
@@ -217,7 +217,7 @@ void AchLoad(void) {
         }
     }
 
-    gAchievementsTable = fn_80131810("achievements.val");
+    gAchievementsTable = TryLoadValueTable("achievements.val");
     if (gAchievementsTable == NULL) {
         return;
     }

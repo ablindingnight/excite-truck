@@ -73,13 +73,13 @@ extern int gProfileMenuIcons[4];
 extern char* lbl_8055F2C4;
 void MemCardSystemLoad(void);
 void MemCardSystemSave(void);
-void fn_802E7128(void);
+void SaveMemCard(void);
 int fn_802E8D84(void);
 const char* GetLocalizedString(const char* key);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int flags);
 void UIDisableGroup(int item);
 void UISetMenuIndex(int item);
-int fn_80232B70(int font);
+int GetGTextFontHeight(int font);
 void CalculateScreenPosition(f32*, f32*, int, int);
 void DrawColoredQuad(u32, f32, f32, f32, f32, f32);
 void DrawColoredText(const void*, int, f32, f32, u32, int, f32, f32, f32);
@@ -512,7 +512,7 @@ void InitializeProfileSlot(void) {
         IdentClearSlot();
         IdentSetSlotName(IdentGetDefaultName(slot));
         if (fn_802E8D84()) {
-            fn_802E7128();
+            SaveMemCard();
         }
     }
 }
@@ -528,7 +528,7 @@ void fn_8024CFB4(void) {
 
 void ProfileTextState::Enter(void) {
     ProfileTextFields* self=(ProfileTextFields*)this;
-    int fontHeight = fn_80232B70(self->font);
+    int fontHeight = GetGTextFontHeight(self->font);
     self->scale = (f32)self->height / (f32)fontHeight;
 }
 
@@ -582,7 +582,7 @@ void ProfileKeyboardState::Enter(void) {
     f32 cellWidth;f32 width=(f32)self->width;f32 cellHeight=(f32)self->height/4.0f;cellWidth=width/10.0f;
     f32 textWidth = CalculateTextWidth(self->font, "BS", self->widthScale);
     textWidth=self->scale*textWidth;f32 fitWidth=(cellWidth-5.5f)/textWidth;
-    int fontHeight=fn_80232B70(self->font);f32 heightGap=cellHeight-5.5f;f32 fitHeight=heightGap/(f32)fontHeight;
+    int fontHeight=GetGTextFontHeight(self->font);f32 heightGap=cellHeight-5.5f;f32 fitHeight=heightGap/(f32)fontHeight;
     self->scale = fitHeight < fitWidth ? fitHeight : fitWidth;
     self->upper=0;self->upper=!self->upper;
     const char* key = self->upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";

@@ -14,7 +14,7 @@ ModuleTag lbl_8055FCF8;
 
 extern "C" {
 
-void fn_802CE860(int n) { BeginTriStrip(n * 4); }
+void BeginBillboards(int n) { BeginTriStrip(n * 4); }
 
 void fn_802CE868(void) { EndTriStrip(); }
 

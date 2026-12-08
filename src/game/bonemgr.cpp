@@ -10,7 +10,7 @@
 extern "C" {
 void* memset(void* p, int c, u32 n);
 void* memcpy(void* d, const void* s, u32 n);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 void* operator new(size_t size, const char* tag);
@@ -47,7 +47,7 @@ public:
     void* Alloc(const s32& n) {
         s32 a = (n + 3) & ~3;
         if (a + used + 8 > size) {
-            fn_802E317C(lbl_80346798, name, n, Size() / 1024);
+            GamePanic(lbl_80346798, name, n, Size() / 1024);
             return 0;
         }
         s32* h = (s32*)(buf + Used());
@@ -128,7 +128,7 @@ u8 lbl_8055FE58;
 BoneMgr* gBoneManager;
 BoneCmd* lbl_8055FE60;
 CamFrame34 lbl_804DAC48[22];
-BVec lbl_804DB068[81];
+BVec gBoneVectors[81];
 Mtx33 lbl_804DB434;
 u32 lbl_804DB458[4];
 
@@ -136,7 +136,7 @@ extern "C" {
 
 void CopyBoneVectors(int start, const BVec* src, int n) {
     for (int i = 0; i < n; i++) {
-        lbl_804DB068[start + i] = src[i];
+        gBoneVectors[start + i] = src[i];
     }
 }
 

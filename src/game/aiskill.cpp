@@ -16,7 +16,7 @@ char* strcat(char* d, const char* s);
 int sscanf(const char* s, const char* fmt, ...);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);    // random float
 int fn_8027AA48(void);
@@ -59,7 +59,7 @@ struct StrengthDef {
 
 #include "game/resext.h"
 
-extern "C" DeityCar* fn_801B2ED0(int i);
+extern "C" DeityCar* GetDeityCar(int i);
 extern "C" ResExt* FindIdealLineExtType0(void* res);
 
 
@@ -73,14 +73,14 @@ extern "C" {
 
 void CheckTableElementExists(ValueNode* t, const char* key, const char* table) {
     if (!t->Has(key)) {
-        fn_802E317C("AI: Warning: table \"%s\" has no element \"%s\"", table, key);
+        GamePanic("AI: Warning: table \"%s\" has no element \"%s\"", table, key);
     }
 }
 
 // Stripped by the linker; keeps its message in place.
 f32 fn_8013A660_ghost(void* ghost) {
     if (!ghost) {
-        fn_802E317C("AI: Warning: No ghost data.");
+        GamePanic("AI: Warning: No ghost data.");
     }
     return 60.0f;
 }
@@ -291,7 +291,7 @@ void fn_8013B56C(void) { lbl_8055E160 = 0; }
 SkillEntry* GetSkillEntry(int i) { return &gSkillOverrides.entries[i]; }
 
 f32 GetCarRaceLineTime(int car) {
-    ResExt* e = FindIdealLineExtType0(fn_801B2ED0(car)->Line()->line);
+    ResExt* e = FindIdealLineExtType0(GetDeityCar(car)->Line()->line);
     if (e) {
         return e->fdata[1];
     }
@@ -318,7 +318,7 @@ void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
         *lvl = defs[strength].level;
         *frac = defs[strength].frac;
     } else {
-        fn_802E317C("Unrecognized AI Strength %d", strength);
+        GamePanic("Unrecognized AI Strength %d", strength);
         *lvl = 0;
         *frac = 0.0f;
     }

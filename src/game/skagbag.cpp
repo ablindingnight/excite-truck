@@ -9,7 +9,7 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
@@ -293,7 +293,7 @@ void SkagDebug(SkagPoint* p) {
 }
 
 void LoadSkagBags(void) {
-    ValueTable* t = fn_80131810("skagbag.val");
+    ValueTable* t = TryLoadValueTable("skagbag.val");
     ValueNode* root = t->FindChild("skagbag_matrix");
     if (root) {
         int n = root->GetIntValue("root_skagbags");

@@ -20,7 +20,7 @@ void ResetTransformMatrix(PlainValMatrix* cam);
 void SetRenderCamera(PlainValMatrix* cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 int ReadJoyStatus(JoyStatus* pad, int chan);
-void fn_80011A2C(void);
+void FlushDashDrawing(void);
 }
 
 
@@ -141,7 +141,7 @@ int UpdateTuneDashboard(void) {
             TouchTuneDash();
         }
     }
-    fn_80011A2C();
+    FlushDashDrawing();
     return active;
 }
 

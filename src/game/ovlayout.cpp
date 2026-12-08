@@ -184,7 +184,7 @@ int CountNamedChildren(ValueTable* t, const char* name) {
 extern const f32 kLayoutLeftLimit;
 extern const f32 kLayoutWideOffset;
 
-f32 fn_801451DC(f32 x, int just) {
+f32 OverlayToScreenX(f32 x, int just) {
     x -= 320.0f;
     if (IsWidescreen() || IsLetterbox()) {
         if (just == 0) {
@@ -222,7 +222,7 @@ f32 ScaleOverlayWidth(f32 v, u32 flags) {
     return v;
 }
 
-f32 fn_801452B4(f32 y) { return 240.0f - y + lbl_8055E204; }
+f32 OverlayToScreenY(f32 y) { return 240.0f - y + lbl_8055E204; }
 
 f32 LayoutXToScreen(f32 x) { return x + 320.0f; }
 
@@ -370,49 +370,49 @@ void SetRectPosition(Rect* r, int n) {
 }
 
 void DrawTextElement(const TextElem* e, const char* text) {
-    f32 y = fn_801452B4(e->pos.y);
-    DrawFormattedString(e->scale, fn_801451DC(e->pos.x, e->elemJust), y, e->color, e->just, text);
+    f32 y = OverlayToScreenY(e->pos.y);
+    DrawFormattedString(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, text);
 }
 
 void fn_80145C08(const TextElem* e, const char* text) {
-    f32 y = fn_801452B4(e->pos.y);
-    DrawFormattedColoredText(e->scale, fn_801451DC(e->pos.x, e->elemJust), y, e->color, e->just, text);
+    f32 y = OverlayToScreenY(e->pos.y);
+    DrawFormattedColoredText(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, text);
 }
 
 
 static inline const char* LayoutTextFormat() { return "%s"; }
 
 void fn_80145C7C(const TextElem* e, const char* text) {
-    f32 y = fn_801452B4(e->pos.y);
-    DrawFormattedTextElement(e->scale, fn_801451DC(e->pos.x, e->elemJust), y, e->color, e->just, LayoutTextFormat(), text);
+    f32 y = OverlayToScreenY(e->pos.y);
+    DrawFormattedTextElement(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, LayoutTextFormat(), text);
 }
 
 void DrawGartElemPart(const GartElem* e, gArtSet* art, int part) {
     f32 y;
     f32 w;
     w = ScaleOverlayWidth(e->w, e->elemJust);
-    y = fn_801452B4(e->pos.y);
-    DrawArtPictureRect(art, fn_801451DC(e->pos.x, e->elemJust), y, 0.0f, w, e->h, part, e->color);
+    y = OverlayToScreenY(e->pos.y);
+    DrawArtPictureRect(art, OverlayToScreenX(e->pos.x, e->elemJust), y, 0.0f, w, e->h, part, e->color);
 }
 
 }  // extern "C"
 
 extern "C" {
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 char* strrchr(const char* s, int c);
 char* strcpy(char* d, const char* s);
 size_t strlen(const char* s);
 int vsprintf(char* buf, const char* fmt, va_list args);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 CreateFileFromName(const char* name);        // open file for writing
 void FileClose(s32* f);                // close file
 int PollQueuedEvent(void* ev);               // next mouse event
 void BeginTexturedDrawWorld(s32 tex);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void fn_802C8E48(void);
-void fn_802C8D74(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
+void EndStripDraw(void);
+void EndTexturedDraw(void);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 void fn_80011278(u32 color, f32 x, f32 y, f32 w, f32 h);
@@ -683,7 +683,7 @@ public:
         ctx = 0;
         editing = 0;
         fn_80146BD4(this->name, name, 0x20, 0);
-        table = fn_80131810(name);
+        table = TryLoadValueTable(name);
         if (table) {
             LoadLayout(this);
         }
@@ -717,8 +717,8 @@ public:
         }
     }
     static void DrawInfo(const BoxElem* e) {
-        QueueColoredRectangle(fn_801451DC(e->pos.x, 4), fn_801452B4(e->pos.y - 15.0f), 100.0f, 15.0f, 0x40000000);
-        DrawFormattedString(0.6f, fn_801451DC(e->pos.x, 4), fn_801452B4(e->pos.y - 15.0f), -1, 9, "%.0f, %.0f (%.0f, %.0f)",
+        QueueColoredRectangle(OverlayToScreenX(e->pos.x, 4), OverlayToScreenY(e->pos.y - 15.0f), 100.0f, 15.0f, 0x40000000);
+        DrawFormattedString(0.6f, OverlayToScreenX(e->pos.x, 4), OverlayToScreenY(e->pos.y - 15.0f), -1, 9, "%.0f, %.0f (%.0f, %.0f)",
                     e->pos.x, e->pos.y, e->w, e->h);
     }
     virtual void ToggleEdit(void) { editing = !editing; }
@@ -739,7 +739,7 @@ public:
             } else {
                 col = 0xC0FFFFFF;
             }
-            QueueColoredRectangle(fn_801451DC(g->pos.x, 4), fn_801452B4(g->pos.y), g->w, g->h, col);
+            QueueColoredRectangle(OverlayToScreenX(g->pos.x, 4), OverlayToScreenY(g->pos.y), g->w, g->h, col);
             if (c->active && g == c->active->target) {
                 DrawInfo(g);
             }
@@ -757,7 +757,7 @@ public:
             c = ctx;
             other = !c->hover || a != c->hover->target;
             col = other ? 0x70FFFFFF : 0xC0FFFFFF;
-            QueueColoredRectangle(fn_801451DC(a->pos.x, 4), fn_801452B4(a->pos.y), a->w, a->h, col);
+            QueueColoredRectangle(OverlayToScreenX(a->pos.x, 4), OverlayToScreenY(a->pos.y), a->w, a->h, col);
             if (c->active && a == c->active->target) {
                 DrawInfo(a);
             }
@@ -782,21 +782,21 @@ public:
                 col = selected->handler->Color();
             }
             if (selected->target) {
-                QueueColoredRectangle(fn_801451DC(((ElemBase*)selected->target)->pos.x + selected->r.x, 4),
-                            fn_801452B4(((ElemBase*)selected->target)->pos.y + selected->r.y), selected->r.w, selected->r.h, col);
+                QueueColoredRectangle(OverlayToScreenX(((ElemBase*)selected->target)->pos.x + selected->r.x, 4),
+                            OverlayToScreenY(((ElemBase*)selected->target)->pos.y + selected->r.y), selected->r.w, selected->r.h, col);
             } else {
-                QueueColoredRectangle(fn_801451DC(selected->r.x, 4), fn_801452B4(selected->r.y), selected->r.w, selected->r.h, col);
+                QueueColoredRectangle(OverlayToScreenX(selected->r.x, 4), OverlayToScreenY(selected->r.y), selected->r.w, selected->r.h, col);
             }
             label = selected->handler->Label();
             if (label) {
                 if (!selected->target) {
-                    DrawFormattedString(0.6f, fn_801451DC(selected->r.x, 4), fn_801452B4(selected->r.y), -1, 9, LayoutTextFormat(), label);
+                    DrawFormattedString(0.6f, OverlayToScreenX(selected->r.x, 4), OverlayToScreenY(selected->r.y), -1, 9, LayoutTextFormat(), label);
                 } else if (selected == c->hover) {
-                    DrawFormattedString(0.6f, fn_801451DC(selected->r.x + ((ElemBase*)selected->target)->pos.x, 4),
-                                fn_801452B4(selected->r.y + ((ElemBase*)selected->target)->pos.y - 10.0f), -1, 12,
+                    DrawFormattedString(0.6f, OverlayToScreenX(selected->r.x + ((ElemBase*)selected->target)->pos.x, 4),
+                                OverlayToScreenY(selected->r.y + ((ElemBase*)selected->target)->pos.y - 10.0f), -1, 12,
                                 LayoutTextFormat(), label);
-                    QueueColoredRectangle(fn_801451DC(20.0f, 4), fn_801452B4(60.0f), 150.0f, 15.0f, 0x40000000);
-                    DrawFormattedString(0.6f, fn_801451DC(20.0f, 4), fn_801452B4(60.0f), -1, 9, LayoutTextFormat(),
+                    QueueColoredRectangle(OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), 150.0f, 15.0f, 0x40000000);
+                    DrawFormattedString(0.6f, OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), -1, 9, LayoutTextFormat(),
                                 ((ElemBase*)selected->target)->name);
                 }
             }
@@ -1150,21 +1150,21 @@ extern "C" OverlayCmd* CreateOverlayLayoutCmd(ILayout* l, ValueNode* n) { return
 extern "C" {
 
 // Stripped by the linker; only its warning string survives in .data.
-void fn_ovlayout_DrawTexturedRect(void) { fn_802E317C("warning: OVDrawTexturedRect is not widescreen-safe"); }
+void fn_ovlayout_DrawTexturedRect(void) { GamePanic("warning: OVDrawTexturedRect is not widescreen-safe"); }
 
 void DrawOverlayQuad(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f32 u0, f32 v0, f32 u1, f32 v1) {
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(4)) {
-        fn_802C8E00(fn_801451DC(x, just), fn_801452B4(y), 0.0f, u0, v0, color, 0);
-        fn_802C8E00(fn_801451DC(x + w, just), fn_801452B4(y), 0.0f, u1, v0, color, 0);
-        fn_802C8E00(fn_801451DC(x, just), fn_801452B4(y + h), 0.0f, u0, v1, color, 1);
-        fn_802C8E00(fn_801451DC(x + w, just), fn_801452B4(y + h), 0.0f, u1, v1, color, 1);
-        fn_802C8E48();
+        AddStripDrawVertex(OverlayToScreenX(x, just), OverlayToScreenY(y), 0.0f, u0, v0, color, 0);
+        AddStripDrawVertex(OverlayToScreenX(x + w, just), OverlayToScreenY(y), 0.0f, u1, v0, color, 0);
+        AddStripDrawVertex(OverlayToScreenX(x, just), OverlayToScreenY(y + h), 0.0f, u0, v1, color, 1);
+        AddStripDrawVertex(OverlayToScreenX(x + w, just), OverlayToScreenY(y + h), 0.0f, u1, v1, color, 1);
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
-f32 fn_80147204(const TextElem* e, const char* text) {
+f32 GetTextElemWidth(const TextElem* e, const char* text) {
     if (e) {
         if ((u8)*text == 1) {
             text++;
@@ -1182,7 +1182,7 @@ void DrawTextElementf(TextElem* e, const char* fmt, ...) {
         vsprintf(buf, fmt, args);
         va_end(args);
         if (strlen(buf) >= 0x200) {
-            fn_802E317C("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
         DrawTextElement(e, buf);
     }
@@ -1196,7 +1196,7 @@ void FormatTextElementWithValidation(TextElem* e, const char* fmt, ...) {
         vsprintf(buf, fmt, args);
         va_end(args);
         if (strlen(buf) >= 0x200) {
-            fn_802E317C("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
         fn_80145C08(e, buf);
     }
@@ -1211,13 +1211,13 @@ void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...) {
         vsprintf(buf, fmt, args);
         va_end(args);
         if (strlen(buf) >= 0x200) {
-            fn_802E317C("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
         DrawTextElement(e, buf);
     }
 }
 
-void fn_801474EC(TextElem* e, const char* fmt, ...) {
+void PrintTextElem(TextElem* e, const char* fmt, ...) {
     if (e) {
         va_list args;
         char buf[0x200];
@@ -1225,13 +1225,13 @@ void fn_801474EC(TextElem* e, const char* fmt, ...) {
         vsprintf(buf, fmt, args);
         va_end(args);
         if (strlen(buf) >= 0x200) {
-            fn_802E317C("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
         fn_80145C7C(e, buf);
     }
 }
 
-void fn_801475D0(ILayout* l, const char* name, const char* fmt, ...) {
+void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...) {
     TextElem* e = l->Find(name);
     if (e) {
         va_list args;
@@ -1240,7 +1240,7 @@ void fn_801475D0(ILayout* l, const char* name, const char* fmt, ...) {
         vsprintf(buf, fmt, args);
         va_end(args);
         if (strlen(buf) >= 0x200) {
-            fn_802E317C("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
         fn_80145C7C(e, buf);
     }
@@ -1252,17 +1252,17 @@ void DrawTextElemDefault(TextElem* e) {
     }
 }
 
-void fn_801476D8(const ArtElem* e, u32 color, s32 tex) {
+void DrawArtElem(const ArtElem* e, u32 color, s32 tex) {
     if (e) {
         BeginTexturedDrawWorld(tex);
         if (BeginStripDraw(4)) {
-            fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust), fn_801452B4(e->pos.y), 0.0f, e->u0, e->v0, color, 0);
-            fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust) + ScaleOverlayWidth(e->w, e->elemJust), fn_801452B4(e->pos.y), 0.0f, e->u1, e->v0, color, 0);
-            fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust), fn_801452B4(e->pos.y + e->h), 0.0f, e->u0, e->v1, color, 1);
-            fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust) + ScaleOverlayWidth(e->w, e->elemJust), fn_801452B4(e->pos.y + e->h), 0.0f, e->u1, e->v1, color, 1);
-            fn_802C8E48();
+            AddStripDrawVertex(OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), 0.0f, e->u0, e->v0, color, 0);
+            AddStripDrawVertex(OverlayToScreenX(e->pos.x, e->elemJust) + ScaleOverlayWidth(e->w, e->elemJust), OverlayToScreenY(e->pos.y), 0.0f, e->u1, e->v0, color, 0);
+            AddStripDrawVertex(OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y + e->h), 0.0f, e->u0, e->v1, color, 1);
+            AddStripDrawVertex(OverlayToScreenX(e->pos.x, e->elemJust) + ScaleOverlayWidth(e->w, e->elemJust), OverlayToScreenY(e->pos.y + e->h), 0.0f, e->u1, e->v1, color, 1);
+            EndStripDraw();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
     }
 }
 
@@ -1310,7 +1310,7 @@ void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char
     vsprintf(buf, fmt, args);
     va_end(args);
     if (strlen(buf) >= 0x200) {
-        fn_802E317C("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+        GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
     InterpolateTextElement(&e, a, b, t);
     DrawTextElementf(&e, LayoutTextFormat(), buf);
@@ -1324,7 +1324,7 @@ void ValidateAndFormatTextElement(const TextElem* a, const TextElem* b, const ch
     vsprintf(buf, fmt, args);
     va_end(args);
     if (strlen(buf) >= 0x200) {
-        fn_802E317C("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+        GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
     InterpolateTextElement(&e, a, b, t);
     FormatTextElementWithValidation(&e, LayoutTextFormat(), buf);
@@ -1333,7 +1333,7 @@ void ValidateAndFormatTextElement(const TextElem* a, const TextElem* b, const ch
 void DrawLerpedArtElem(const ArtElem* a, const ArtElem* b, u32 c0, u32 c1, s32 tex, f32 t) {
     ArtElem e;
     InterpolateArtElement(&e, a, b, t);
-    fn_801476D8(&e, LerpPackedColor(c0, c1, t), tex);
+    DrawArtElem(&e, LerpPackedColor(c0, c1, t), tex);
 }
 
 u32 LerpPackedColor(u32 a, u32 b, f32 t) {
@@ -1377,17 +1377,17 @@ void ScaleArtElemAroundCenter(ArtElem* e, f32 s) {
 
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1) {
-    DrawArcSegment(color, segs, tex, fn_801451DC(x, 0), fn_801452B4(y), w, h, start, step, u0, v0, u1, v1);
+    DrawArcSegment(color, segs, tex, OverlayToScreenX(x, 0), OverlayToScreenY(y), w, h, start, step, u0, v0, u1, v1);
 }
 
 void fn_80147FF0(const GartElem* e, u32 color) {
     f32 w = ScaleOverlayWidth(e->w, e->elemJust);
-    fn_80011278(color, fn_801451DC(e->pos.x, e->elemJust), fn_801452B4(e->pos.y), w, e->h);
+    fn_80011278(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h);
 }
 
 void DrawOverlayBox(const GartElem* e, u32 color, gArtSet* art) {
     f32 w = ScaleOverlayWidth(e->w, e->elemJust);
-    DrawLoadingScreenBackground(color, fn_801451DC(e->pos.x, e->elemJust), fn_801452B4(e->pos.y), w, e->h, art);
+    DrawLoadingScreenBackground(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h, art);
 }
 
 void DrawGartElemSolid(const GartElem* e) {
@@ -1396,10 +1396,10 @@ void DrawGartElemSolid(const GartElem* e) {
 
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
     if (ox) {
-        *ox = fn_801451DC(x, just);
+        *ox = OverlayToScreenX(x, just);
     }
     if (oy) {
-        *oy = fn_801452B4(y);
+        *oy = OverlayToScreenY(y);
     }
 }
 

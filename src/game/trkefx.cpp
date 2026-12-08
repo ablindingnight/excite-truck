@@ -4,7 +4,7 @@
 #include "game/arrayref.h"
 
 extern "C" {
-ValueTable* fn_80131810(const char* name);  // load value file, quiet
+ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
 }
 
@@ -21,7 +21,7 @@ TableList gTrackEffectTables;
 extern "C" {
 
 void RegisterValueTable(const char* name) {
-    ValueTable* t = fn_80131810(name);
+    ValueTable* t = TryLoadValueTable(name);
     if (t) {
         *gTrackEffectTables.Next() = t;
     }

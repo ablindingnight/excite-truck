@@ -125,20 +125,20 @@ struct ItemPool {
 
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void fn_8012C4E4(void* res, void (*cb)(void*, void*), void* user);
+void ReleaseResourceWithCallback(void* res, void (*cb)(void*, void*), void* user);
 const char* fn_8012C58C(void* res);
 int ResourceExists(const char* name);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const MFrame* GetCameraMatrix(void);
 void BeginTexturedDraw(s32 tex);
 void BeginTexturedDrawWithMatrix(s32 tex, const MFrame* m);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 int IsOutsideScene(void);
 int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
 int fn_802C9638(const ValVec3* c, u8* clip, f32 r);
 const ValVec3* GetLightDirection(void);
 s32 SwapCullMode(s32 v);
-s32 fn_802CAC28(const char* name, s32 key);
+s32 LoadTextureByName(const char* name, s32 key);
 s32 fn_802CAC44(const char* name, s32 kind);
 void gxForgetTexture(s32 id);
 const char* GetTextureName(s32 id);
@@ -167,7 +167,7 @@ void fn_802DB2B4(void);
 void fn_802DB2B8(void);
 void fn_802DB2BC(u8 clip);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 f32 PSVECSquareDistance(const ValVec3* a, const ValVec3* b);
 f32 PSVECDistance(const ValVec3* a, const ValVec3* b);
 }
@@ -329,7 +329,7 @@ void DrawTexNodeList(TexNode* t) {
             fn_802DB2BC(n->clip);
             DrawSurfWithState(n->prim);
         }
-        fn_802C8D74();
+        EndTexturedDraw();
         t->list = 0;
     }
 }
@@ -428,7 +428,7 @@ TexNode* FindOrCreateTexNode(s32 tex, s32 key, u16 prio) {
         if (!empty) {
             empty = gTextureNodes.Alloc();
             if (!empty) {
-                fn_802E317C("model: out of texnodes!");
+                GamePanic("model: out of texnodes!");
             }
         }
         empty->tex = tex;
@@ -456,7 +456,7 @@ u16 fn_802C5BEC(u32 a, u32 b) { return MakeTexturePriority(5, 100) + (u16)Twice(
 
 void SetZOnlyTexture(MSurf* s, s32 inst, MSurf* base) {
     u32 type = s->type;
-    s32 tex = fn_802CAC28("zonly.tex", 0);
+    s32 tex = LoadTextureByName("zonly.tex", 0);
     s->tex[inst] = FindOrCreateTexNode(tex, type, base->tex[inst]->prio - 1);
 }
 
@@ -693,7 +693,7 @@ void mrModelFixup(ModelInfo* m, const char* name) {
             break;
         }
         default:
-            fn_802E317C("mrModelFixup: unknown extra type 0x%x in %s", x->tag, name);
+            GamePanic("mrModelFixup: unknown extra type 0x%x in %s", x->tag, name);
             break;
         }
     }
@@ -722,7 +722,7 @@ ModelInfo* LoadModelInfo(const char* name) {
     if (m) {
         if (swapped) {
             if (ver != 12) {
-                fn_802E317C("Bad MOD version: %04x; expecting %04x (%s)", ver, 12, name);
+                GamePanic("Bad MOD version: %04x; expecting %04x (%s)", ver, 12, name);
             }
             DCStoreRangeNoSync(m, size);
             mrModelFixup(m, name);
@@ -732,7 +732,7 @@ ModelInfo* LoadModelInfo(const char* name) {
         }
         return m;
     }
-    fn_802E317C("Couldn't load ModelInfo %s", name);
+    GamePanic("Couldn't load ModelInfo %s", name);
     return 0;
 }
 
@@ -745,11 +745,11 @@ static void ReportModelToggle(const char* name, s32 i, int on) {
     }
 }
 
-void ReleaseModelInfo(ModelInfo* m) { fn_8012C4E4(m, fn_802C5E6C, m); }
+void ReleaseModelInfo(ModelInfo* m) { ReleaseResourceWithCallback(m, fn_802C5E6C, m); }
 
 void fn_802C6C30(void) {}
 
-ModelInfo* fn_802C6C34(s32 i) { return GetModelInfoByIndex(i); }
+ModelInfo* GetModelInfo(s32 i) { return GetModelInfoByIndex(i); }
 
 void ReleaseModelNode(s32 i) {
     ModelNode* slot = GetModelNodeSlot(i);
@@ -808,7 +808,7 @@ s32 GetOrCreateModelInstance(const char* name, ModelInfo* m, s32 inst, const cha
         if (!empty) {
             empty = gModelNodes.Alloc();
             if (!empty) {
-                fn_802E317C("Can't build model! (Increase MAX_MODELS)");
+                GamePanic("Can't build model! (Increase MAX_MODELS)");
             }
         }
         empty->refs = 0;
@@ -816,7 +816,7 @@ s32 GetOrCreateModelInstance(const char* name, ModelInfo* m, s32 inst, const cha
         empty->inst = inst;
         empty->spheres = GetModelSpheres(m);
         if (inst >= m->maxInst) {
-            fn_802E317C("model: tried to create instance %d, but max is %d: %s", inst, m->maxInst, name);
+            GamePanic("model: tried to create instance %d, but max is %d: %s", inst, m->maxInst, name);
         }
         int sorted = ModelHasTypedSurfs(m);
         for (int j = 0; j < m->nLists; j++) {
@@ -850,14 +850,14 @@ s32 mrModelLoad(const char* name, s32 inst, const char* prefix) {
 // The async model loader's checks (dead in the shipped build; only its strings remain).
 static void AsyncModelChecks(const char* name, s32 have, s32 need, int created) {
     if (have < need) {
-        fn_802E317C("ModelLoadAsync(%s): buffer too small (%d < %d)!", name, have, need);
+        GamePanic("ModelLoadAsync(%s): buffer too small (%d < %d)!", name, have, need);
     }
     if (!created) {
-        fn_802E317C("ModelLoadAsync(%s): AsyncResourceCreate fails!", name);
+        GamePanic("ModelLoadAsync(%s): AsyncResourceCreate fails!", name);
     }
 }
 
-void fn_802C703C(s32 i) { ReleaseModelNode(i); }
+void ReleaseModel(s32 i) { ReleaseModelNode(i); }
 
 void mrModelDraw(s32 i) {
     if (i != -1) {
@@ -910,7 +910,7 @@ void fn_802C729C(s32 i, f32 range) {
     }
 }
 
-void fn_802C744C(s32 i, const MFrame* f) { DrawModelMasked(i, f, 0xFFFFFFFF, 0xFFFFFFFF); }
+void DrawWholeModel(s32 i, const MFrame* f) { DrawModelMasked(i, f, 0xFFFFFFFF, 0xFFFFFFFF); }
 
 void DrawModelWithMask(s32 i, u32 mask) {
     if (i != -1) {
@@ -947,7 +947,7 @@ void DrawModelWithTexture(s32 i, const MFrame* f, s32 tex) {
             for (int e = 0; e < m->nElems; e++) {
                 DrawSurfWithState(m->elems[e].prim);
             }
-            fn_802C8D74();
+            EndTexturedDraw();
         }
     }
 }
@@ -996,7 +996,7 @@ void AddModelRemaps(const Remap* src, int n) {
     }
 }
 
-void fn_802C7A00(void) { gTextureRemaps.count = 0; }
+void ClearTextureRemaps(void) { gTextureRemaps.count = 0; }
 
 const char* GetModelName(s32 i) { return fn_8012C58C(GetModelInfoByIndex(i)); }
 
@@ -1046,7 +1046,7 @@ void DrawModelShadowVolume(s32 i, const MFrame* f, u32 mask, f32 t) {
         SetShadowExtrusion(t);
         fn_802DB2BC(clip);
         fn_802C7734(f);
-        ModelInfo* m = fn_802C6C34(i);
+        ModelInfo* m = GetModelInfo(i);
         for (int e = 0; e < m->nElems; e++) {
             if (mask & (1 << m->elems[e].bit)) {
                 DrawSurfWithState(m->elems[e].prim);

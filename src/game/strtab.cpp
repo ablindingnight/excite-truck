@@ -12,9 +12,9 @@ struct StringTable {
 };
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
-int fn_8012C4D8(void* p);
+int ReleaseResource(void* p);
 }
 
 ModuleTag lbl_8055E018;
@@ -26,10 +26,10 @@ StringTable* LoadStringTable(const char* name) {
     u32 version;
     StringTable* t = (StringTable*)ResourceGet(name, 'STAB', &version, 0, 0, &swap);
     if (!t) {
-        fn_802E317C("Can't find string table %s", name);
+        GamePanic("Can't find string table %s", name);
     }
     if (version != 0) {
-        fn_802E317C("Wrong string table version %x (expecting %x) in %s", version, 0, name);
+        GamePanic("Wrong string table version %x (expecting %x) in %s", version, 0, name);
     }
     if (swap) {
         SwapWordB((u8*)&t->count);
@@ -42,7 +42,7 @@ StringTable* LoadStringTable(const char* name) {
     return t;
 }
 
-int fn_8012F2E4(StringTable* t) { return fn_8012C4D8(t); }
+int fn_8012F2E4(StringTable* t) { return ReleaseResource(t); }
 
 u32 GetStringTableCount(StringTable* t) { return t->count; }
 

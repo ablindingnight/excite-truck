@@ -153,12 +153,12 @@ public:
 
 extern "C" {
 ValueNode* FindTrackEffectNode(const char* name);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 int DecodeBase64String(f32* out, int size, const char* text);
 f32 PSVECSquareDistance(const void* a, const void* b);
 f32 PSVECDistance(const void* a, const void* b);
 f32 PSVECDotProduct(const void* a, const void* b);
-void* fn_802CAC28(const char* name, int a);
+void* LoadTextureByName(const char* name, int a);
 void gxForgetTexture(void* tex);
 double log2(double x);
 f32 GetWorldFrameTime(void);
@@ -168,12 +168,12 @@ f32 EfxRandomFloat(f32 lo, f32 hi);
 f32 fn_802C9A4C(f32 lod);
 void BeginTexturedDrawWorld(void* tex);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int cont);
-void fn_802C8E48(void);
-void fn_802C8D74(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int cont);
+void EndStripDraw(void);
+void EndTexturedDraw(void);
 int IsVisibleAtIndex(void* ctx, s32 id);
 void AddMListObject(void* scene, TrackInst* inst);
-void* fn_802C9C24(void* model);
+void* GetImageRefName(void* model);
 extern f32 __float_epsilon[];
 }
 
@@ -231,7 +231,7 @@ void fn_801F4DCC(void) { gManualFabricManager->Draw(); }
 void AddManualFabric(const char* table, RMtx* m) {
     ValueNode* vn = FindTrackEffectNode(table);
     if (!vn) {
-        fn_802E317C("mesh: could not find table %s", table);
+        GamePanic("mesh: could not find table %s", table);
     }
     gManualFabricManager->Add(vn, m);
 }
@@ -243,7 +243,7 @@ int ValidateAnchorStyle(const char* name) {
             return i + 1;
         }
     }
-    fn_802E317C("mesh: invalid anchor style %s", name);
+    GamePanic("mesh: invalid anchor style %s", name);
     return 0;
 }
 
@@ -259,7 +259,7 @@ u32 ParseFabricFlags(ValueNode* vn) {
         flags |= 4;
     }
     if ((flags & 1) && (flags & 4)) {
-        fn_802E317C("mesh: flags can't be rigid");
+        GamePanic("mesh: flags can't be rigid");
     }
     return flags;
 }
@@ -303,7 +303,7 @@ int GetBase64Value(ValueNode* vn, const char* key, f32* out, int size) {
 
 void ValidateAndSetupQuadCorners(Quad* q, ValueNode* vn, const RMtx* m) {
     if (!vn->FindChild("ul") || !vn->FindChild("ur") || !vn->FindChild("ll") || !vn->FindChild("lr")) {
-        fn_802E317C("mesh: table %s is missing corner geometry");
+        GamePanic("mesh: table %s is missing corner geometry");
     }
     CalculateFabricCorner(&q->c[0], vn->FindChild("ul"), m);
     CalculateFabricCorner(&q->c[1], vn->FindChild("ur"), m);
@@ -375,7 +375,7 @@ static inline int AnchorCount(Fabric* f, int style) {
         n = rows;
         break;
     default:
-        fn_802E317C("mesh: invalid anchor style %d", style);
+        GamePanic("mesh: invalid anchor style %d", style);
         n = 0;
         break;
     }
@@ -413,7 +413,7 @@ void InitializeFabricAnchors(Fabric* f, int style) {
         }
         break;
     default:
-        fn_802E317C("mesh: invalid anchor style %d", style);
+        GamePanic("mesh: invalid anchor style %d", style);
         break;
     }
     f->anchors = a;
@@ -520,7 +520,7 @@ void InitFabric(Fabric* f, const Quad* q, const char* tex, int style, u32 flags)
     umax = MaxF(q->c[0].u, MaxF(q->c[1].u, MaxF(q->c[2].u, q->c[3].u)));
     vmin = MinF(q->c[0].v, MinF(q->c[1].v, MinF(q->c[2].v, q->c[3].v)));
     vmax = MaxF(q->c[0].v, MaxF(q->c[1].v, MaxF(q->c[2].v, q->c[3].v)));
-    f->tex = fn_802CAC28(tex, 0);
+    f->tex = LoadTextureByName(tex, 0);
     f64 dv = __fabs(vmax - vmin);
     f64 du = __fabs(umax - umin);
     span = MaxF((f32)du, (f32)dv);
@@ -677,7 +677,7 @@ void GenerateFabricForces(PVec* out, int n, f32 gravity, f32 wind, const PVec* r
 static inline void SubmitVertex(const DrawVert& vertex, const Vec3Storage& position, int c) {
     const f32 v = vertex.v;
     const f32 u = vertex.u;
-    fn_802C8E00(position.x, position.y, position.z, u, v, vertex.color, c > 0);
+    AddStripDrawVertex(position.x, position.y, position.z, u, v, vertex.color, c > 0);
 }
 
 void DrawFabricMesh(const Fabric* f) {
@@ -694,14 +694,14 @@ void DrawFabricMesh(const Fabric* f) {
                 const f32 x = p->x;
                 const f32 u = d->u;
                 const f32 v = d->v;
-                fn_802C8E00(x, p->y, p->z, u, v, d->color, c > 0);
+                AddStripDrawVertex(x, p->y, p->z, u, v, d->color, c > 0);
                 i = c + r * f->cols;
                 SubmitVertex(f->draw[i], f->cur[i], c);
             }
         }
-        fn_802C8E48();
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
     fn_802C9A4C(old);
 }
 }
@@ -759,7 +759,7 @@ void UniformFabricMan::Add(Quad* q, void* tex, ValueNode* vn, s32 id) {
     Fabric* f;
     int style;
     if (count >= 32) {
-        fn_802E317C("mesh: exceeded uniform fabric limit");
+        GamePanic("mesh: exceeded uniform fabric limit");
     }
     f = &fabrics[count];
     style = ValidateAnchorStyle(vn->GetValue("anchor"));
@@ -814,7 +814,7 @@ void NonUniformFabricMan::Add(Quad* q, void* tex, ValueNode* vn, s32 id) {
     WindFabric* f;
     int style;
     if (count >= 8) {
-        fn_802E317C("mesh: exceeded non-uniform fabric limit");
+        GamePanic("mesh: exceeded non-uniform fabric limit");
     }
     f = &fabrics[count];
     style = ValidateAnchorStyle(vn->GetValue("anchor"));
@@ -881,11 +881,11 @@ void ManualFabricMan::Add(ValueNode* vn, RMtx* m) {
     int style;
     Quad q;
     if (count >= 4) {
-        fn_802E317C("mesh: exceeded manual fabric limit");
+        GamePanic("mesh: exceeded manual fabric limit");
     }
     flags = ParseFabricFlags(vn);
     if (flags & 1) {
-        fn_802E317C("mesh: only uniform meshes can be added manually");
+        GamePanic("mesh: only uniform meshes can be added manually");
     }
     f = &fabrics[count];
     tex = vn->GetValue("texture");
@@ -940,9 +940,9 @@ void AddFabricMesh(TObj* o, u8* data, void* scene, s32 id) {
     void* tex;
     Quad q;
     if (!vn) {
-        fn_802E317C("mesh: could not find table %s", data);
+        GamePanic("mesh: could not find table %s", data);
     }
-    tex = fn_802C9C24(o->models[1]);
+    tex = GetImageRefName(o->models[1]);
     ReadFabricQuad(&q, data, vn);
     if (!(ParseFabricFlags(vn) & 1)) {
         gUniformFabricManager->Add(&q, tex, vn, id);

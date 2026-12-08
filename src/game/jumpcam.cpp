@@ -75,7 +75,7 @@ s32 gJumpCamPointCount;       // jump count
 GameSound* gJumpCamWhooshSound;   // whoosh
 GameSound* gJumpCamHeartSound;   // heartbeat
 JumpPt gJumpCamPoints[16];
-JumpState lbl_8049A0E8[8];
+JumpState gJumpCamStates[8];
 
 CameraRacerSlot::CameraRacerSlot(void) {}
 
@@ -139,9 +139,9 @@ void HandleJumpCameraActivation(int player) {
     f32 now = gPhysicsTime;
     JumpCar* c = GetRaceCarRec(player);
     if (GetPhysViewCount() == 1 && c->type == 'P') {
-        JumpState* s = &lbl_8049A0E8[player];
+        JumpState* s = &gJumpCamStates[player];
         if (s->active) {
-            if ((c->airborne >= 2 && now - s->time > 1.0f) || now - lbl_8049A0E8[player].time > 3.0f) {
+            if ((c->airborne >= 2 && now - s->time > 1.0f) || now - gJumpCamStates[player].time > 3.0f) {
                 s->active = 0;
                 if (gJumpCamHeartSound) {
                     gJumpCamHeartSound->Stop();
@@ -154,7 +154,7 @@ void HandleJumpCameraActivation(int player) {
                 }
                 fn_802C2C68(0, 1);
                 SetPhysicsSpeedMode(2);
-                lbl_8049A0E8[player].blend = 0.85f;
+                gJumpCamStates[player].blend = 0.85f;
             }
         } else {
             V2 p;
@@ -172,7 +172,7 @@ void HandleJumpCameraActivation(int player) {
                     s->time = now;
                 }
             }
-            if (now - lbl_8049A0E8[player].time < 1.0f && c->airborne == 0) {
+            if (now - gJumpCamStates[player].time < 1.0f && c->airborne == 0) {
                 if (c->y - GetGroundHeightKeepHint(&c->hint, c->x, c->z) > 1.0f) {
                     s->active = 1;
                     if (gJumpCamWhooshSound) {
@@ -184,7 +184,7 @@ void HandleJumpCameraActivation(int player) {
                 ClearSoundPrimaryOnly();
                 SetPhysicsSpeedMode(1);
                 SetPauseState(0);
-                lbl_8049A0E8[player].blend = 0.0f;
+                gJumpCamStates[player].blend = 0.0f;
             }
         }
     }
@@ -216,7 +216,7 @@ void FreeJumpCams(void) {
     ReleaseGameSound(&gJumpCamHeartSound);
 }
 
-void ClearCameraBuffer(void) { memset(lbl_8049A0E8, 0, sizeof(lbl_8049A0E8)); }
+void ClearCameraBuffer(void) { memset(gJumpCamStates, 0, sizeof(gJumpCamStates)); }
 
 void UpdateJumpCams(void) {
     if (gJumpCamPointCount > 0) {
@@ -227,21 +227,21 @@ void UpdateJumpCams(void) {
 }
 
 int GetJumpCamBlend(int player, f32* out) {
-    if (lbl_8049A0E8[player].active) {
-        *out = lbl_8049A0E8[player].blend;
+    if (gJumpCamStates[player].active) {
+        *out = gJumpCamStates[player].blend;
         return 1;
     }
     return 0;
 }
 
 int SelectJumpCam(int player, int cam) {
-    if (lbl_8049A0E8[player].active) {
+    if (gJumpCamStates[player].active) {
         SetCameraNextMode(11, cam, 0);
         return 1;
     }
     return 0;
 }
 
-int IsPlayerActive(int player) { return lbl_8049A0E8[player].active; }
+int IsPlayerActive(int player) { return gJumpCamStates[player].active; }
 
 }  // extern "C"

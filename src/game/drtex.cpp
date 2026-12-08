@@ -31,13 +31,13 @@ void UseMem2ForNextAlloc(void);
 void* MemAllocType1(const char* tag, u32 size);
 void MemFreeType1(void* p);
 void fn_802CFEEC(void);
-void fn_802CFF50(void);
-void fn_802CFF5C(u32 flags);
+void DirtyAllGxState(void);
+void SetGxRenderFlags(u32 flags);
 void SetBlendMode(u32 zhint);
 void fn_802D2614(void);
 void ResetVertexFormatState(void);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 // Unit-local (port ODR: other units define a different TexImage).
@@ -73,8 +73,8 @@ struct TexBind {
     u8 env2;    // offset 0xB
 };
 
-extern u32 lbl_8055FD1C;  // render flags
-extern u8 lbl_8055FD24;
+extern u32 gGxRenderFlags;  // render flags
+extern u8 gGxAlphaRef;
 extern u32 lbl_8055FD2C;  // frame
 extern u32 lbl_8055FD30;
 extern TexBind lbl_804C5700;
@@ -84,7 +84,7 @@ static const u16 lbl_8055FE10 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FE12 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FE14 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 GXTex* lbl_8055FE18;  // bound base texture
-GXTex* lbl_8055FE1C;  // bound envmap
+GXTex* gBoundEnvMap;  // bound envmap
 GXTex* lbl_8055FE20;  // bound lightmap
 GXTex* lbl_8055FE24;  // render target
 GXTex* gGxTextureList;  // texture table
@@ -114,7 +114,7 @@ GXTex* AllocateTextureSlot(const char* name) {
         }
     }
     DumpTextureInfo();
-    fn_802E317C("dr: out of textures for %s", name);
+    GamePanic("dr: out of textures for %s", name);
     return 0;
 }
 
@@ -146,7 +146,7 @@ int fn_802D76DC(u32 fmt) {
     case 0x4C:
         return 0;
     }
-    fn_802E317C("drgc/tex: 0x%x is unrecognized tex format", fmt);
+    GamePanic("drgc/tex: 0x%x is unrecognized tex format", fmt);
     return 1;
 }
 
@@ -254,7 +254,7 @@ GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     } else if (d->format == 0x45 || d->format == 2) {
         fmt = 4;
     } else {
-        fn_802E317C("gx: can't create raw texture %s in format 0x%x", name, d->format);
+        GamePanic("gx: can't create raw texture %s in format 0x%x", name, d->format);
     }
     GXTex* t = d->user ? d->user : AllocateTextureSlot(name);
     SafeStrCopy(t->name, name, 32);
@@ -315,7 +315,7 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
         fmt = 5;
         break;
     default:
-        fn_802E317C("create_generic_texture: unhandled type %x", d->format);
+        GamePanic("create_generic_texture: unhandled type %x", d->format);
         break;
     }
     GXTex* t = d->user ? d->user : AllocateTextureSlot(name);
@@ -448,7 +448,7 @@ GXTex* InitializeTextureWithAlpha(const GXTexDesc* d, const char* name) {
 void InitializeTextureArray(void) {
     lbl_8055FE24 = 0;
     lbl_8055FE20 = 0;
-    lbl_8055FE1C = 0;
+    gBoundEnvMap = 0;
     lbl_8055FE18 = 0;
     gGxTextureList = (GXTex*)new ("texture_list") u8[450 * sizeof(GXTex)];
     for (int i = 0; i < 450; i++) {
@@ -522,7 +522,7 @@ GXTex* drCreateTexture(const GXTexDesc* d, const char* name) {
         t = CreateTextureFromDescriptor(d, name);
         break;
     default:
-        fn_802E317C("drCreateTexture: unknown type 0x%x (%s)", d->format, name);
+        GamePanic("drCreateTexture: unknown type 0x%x (%s)", d->format, name);
         break;
     }
     FlushTextureData(t);
@@ -543,8 +543,8 @@ void ReleaseTextureResources(GXTex* t) {
     if (lbl_8055FE18 == t) {
         lbl_8055FE18 = 0;
     }
-    if (lbl_8055FE1C == t) {
-        lbl_8055FE1C = 0;
+    if (gBoundEnvMap == t) {
+        gBoundEnvMap = 0;
     }
     if (lbl_8055FE20 == t) {
         lbl_8055FE20 = 0;
@@ -567,9 +567,9 @@ void fn_802D915C(GXTex* t) { ReleaseTexture(t); }
 void LoadTextureObject(GXTex* t, int) {
     ResetVertexFormatState();
     lbl_8055FE18 = t;
-    fn_802CFF5C(t->flags | (lbl_8055FD1C & ~0x14E));
+    SetGxRenderFlags(t->flags | (gGxRenderFlags & ~0x14E));
     SetBlendMode(t->zhint);
-    lbl_8055FD24 = t->alphaRef;
+    gGxAlphaRef = t->alphaRef;
     if (t->lut) {
         GXLoadTlut((GXTlutObj*)&t->tlut, (u32)0);
     }
@@ -586,9 +586,9 @@ void LoadTextureObject(GXTex* t, int) {
 }
 
 void LoadEnvironmentMapTexture(GXTex* t) {
-    lbl_8055FE1C = t;
+    gBoundEnvMap = t;
     if (t->lut) {
-        fn_802E317C("dr: envmap with lut data disallowed (%s)", t);
+        GamePanic("dr: envmap with lut data disallowed (%s)", t);
     }
     GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)2);
     if (t->hasAlpha) {
@@ -597,15 +597,15 @@ void LoadEnvironmentMapTexture(GXTex* t) {
     lbl_804C5700.env2 = t->hasAlpha;
 }
 
-void fn_802D92B0(void) { LoadEnvironmentMapTexture(lbl_8055FE1C); }
+void fn_802D92B0(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }
 
 void ValidateLightmapTexture(GXTex* t) {
     lbl_8055FE20 = t;
     if (t->hasAlpha) {
-        fn_802E317C("dr: lightmap with alpha channel disallowed (%s)", t);
+        GamePanic("dr: lightmap with alpha channel disallowed (%s)", t);
     }
     if (t->lut) {
-        fn_802E317C("dr: lightmap with lut data disallowed (%s)", t);
+        GamePanic("dr: lightmap with lut data disallowed (%s)", t);
     }
     GXInitTexObjWrapMode((GXTexObj*)&t->obj, (GXTexWrapMode)0, (GXTexWrapMode)0);
     GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)3);
@@ -643,7 +643,7 @@ void CopyTextureToBuffer(void) {
     GXSetColorUpdate((GXBool)1);
     GXCopyTex((void*)(GXGetTexObjData((const GXTexObj*)o)), (GXBool)1);
     lbl_8055FE24 = 0;
-    fn_802CFF50();
+    DirtyAllGxState();
 }
 
 GXTex* GetBoundBaseTexture(void) { return lbl_8055FE18; }

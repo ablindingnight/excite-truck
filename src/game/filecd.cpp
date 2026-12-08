@@ -17,7 +17,7 @@ char* strcpy(char* dst, const char* src);
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void fn_80127464(void);  // idle while waiting
 }
 
@@ -177,14 +177,14 @@ public:
     }
     virtual int ReadAsync(void* dst, s32 len) {
         if (DVDReadAsyncPrio(&info, dst, len, pos, (DVDAsyncCallback)NULL, 2) <= 0) {
-            fn_802E317C("filecd: DVDRead fails!");
+            GamePanic("filecd: DVDRead fails!");
         }
         pos += len;
         return 1;
     }
     virtual int IsDone(void) { return DVDGetCommandBlockStatus((const DVDCommandBlock*)&info.block) == 0; }
     virtual s32 Write(const void* src, s32 len) {
-        fn_802E317C("filecd: write not supported (%s)", name);
+        GamePanic("filecd: write not supported (%s)", name);
         return -1;
     }
     virtual s32 Tell(void) { return pos; }
@@ -227,7 +227,7 @@ void* FileCD::operator new(size_t size, const char* tag) {
             return lbl_804FBAA0[i].data;
         }
     }
-    fn_802E317C("filecd: out of nodes (%s)", tag);
+    GamePanic("filecd: out of nodes (%s)", tag);
     return lbl_8055FF40;
 }
 
@@ -238,7 +238,7 @@ void FileCD::operator delete(void* p) {
             return;
         }
     }
-    fn_802E317C("FileDisk: can't find node 0x%p", p);
+    GamePanic("FileDisk: can't find node 0x%p", p);
 }
 
 extern "C" FileDisk* CreateFileDisk(void) {

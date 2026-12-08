@@ -11,7 +11,7 @@ void* memset(void* p, int c, size_t n);
 char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 int sprintf(char* buf, const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void DebugPrint(const char* fmt, ...);  // debug print
 void GetMemoryArena(int arena, void** base, u32* size);
 void BusyWaitMilliseconds(int unk);
@@ -199,7 +199,7 @@ void* MemAllocTyped(const char* name, s32 size, int type) {
     void* p;
     fn_80127964();
     if (!gMemEnabled && gMemPanicIfDisabled) {
-        fn_802E317C("MemAlloc(%s): Subsystem is disabled.", name);
+        GamePanic("MemAlloc(%s): Subsystem is disabled.", name);
     }
     if (lbl_8055DF8C) {
         if (!lbl_8055DF81) {
@@ -232,7 +232,7 @@ void* operator new(size_t size) {
     if (gMemEnabled) {
         return MemAllocTyped(lbl_8055DF84 ? lbl_8055DF84 : "<unknown>", size, 3);
     }
-    fn_802E317C("new called with no name! (size == %d", size);
+    GamePanic("new called with no name! (size == %d", size);
     return lbl_8055DF98;
 }
 
@@ -244,7 +244,7 @@ void MemFree(void* p, int type) {
     }
     fn_80127964();
     if (!gMemEnabled && gMemPanicIfDisabled) {
-        fn_802E317C("MemFree: Subsystem is disabled.");
+        GamePanic("MemFree: Subsystem is disabled.");
     }
     if (lbl_8041E140.Contains(p)) {
         lbl_8041E140.Free(p, type);
@@ -267,11 +267,11 @@ extern "C" {
 
 // Stripped from ET; only their strings remain.
 void* MemStrippedMalloc(size_t size) {
-    fn_802E317C("Do not use malloc()");
+    GamePanic("Do not use malloc()");
     return 0;
 }
 
-void MemStrippedFree(void* p) { fn_802E317C("Do not use free()"); }
+void MemStrippedFree(void* p) { GamePanic("Do not use free()"); }
 
 void MemForbidWhenDisabled(void) { gMemPanicIfDisabled = 1; }
 
@@ -310,7 +310,7 @@ void StackHeap::Init(void* b, u32 s) {
         highest = 0;
         peak = 0;
     } else {
-        fn_802E317C("Can't alloc %dK", (s32)s / 1024);
+        GamePanic("Can't alloc %dK", (s32)s / 1024);
     }
 }
 
@@ -322,7 +322,7 @@ void StackHeap::Shutdown(void) {
     DebugPrint("stackmem: Unused: %dK", (size - peak) / 1024);
     if (used) {
         Dump(1);
-        fn_802E317C("stackmem: Memory not freed: stack_top != 0 (%d)", used);
+        GamePanic("stackmem: Memory not freed: stack_top != 0 (%d)", used);
     }
     base = 0;
 }
@@ -340,7 +340,7 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
     }
     if (size + used + 64 >= this->size) {
         Dump(1);
-        fn_802E317C("MemAlloc(%s, %d): exceeded stack", name, size);
+        GamePanic("MemAlloc(%s, %d): exceeded stack", name, size);
     }
     b = (StackBlock*)(base + used);
     memset(b, 0, sizeof(StackBlock));
@@ -383,25 +383,25 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
 void StackHeap::Free(void* p, int type) {
     StackBlock* b = (StackBlock*)p - 1;
     if (b->cookie != STACK_COOKIE) {
-        fn_802E317C("MemFree: bad cookie at %x", b);
+        GamePanic("MemFree: bad cookie at %x", b);
     }
     if (*(u32*)((u8*)p + AlignUp(((StackBlock*)p - 1)->request, 4)) != STACK_COOKIE) {
-        fn_802E317C("MemFree: overrun: footer cookie corruption in %s", b->name);
+        GamePanic("MemFree: overrun: footer cookie corruption in %s", b->name);
     }
     for (u8* q = (u8*)p + b->request; q < (u8*)p + AlignUp(b->request, 4); q++) {
         if (*q != FILL_BYTE) {
-            fn_802E317C("MemFree: overrun: footer cookie corruption (%x:@EOB+%d) in %s (%2.2x != %2.2x)", q,
+            GamePanic("MemFree: overrun: footer cookie corruption (%x:@EOB+%d) in %s (%2.2x != %2.2x)", q,
                         q - ((u8*)p + b->request), b->name, *q, FILL_BYTE);
         }
     }
     if (b->cookie2 != STACK_COOKIE) {
-        fn_802E317C("MemFree: underrun: header cookie corruption in %s (0x%x)", b->name, b->cookie2);
+        GamePanic("MemFree: underrun: header cookie corruption in %s (0x%x)", b->name, b->cookie2);
     }
     if (!b->inUse) {
-        fn_802E317C("MemFree: %s not in use", b->name);
+        GamePanic("MemFree: %s not in use", b->name);
     }
     if (b->type != type) {
-        fn_802E317C("MemFree: %s was allocated %s, freed %s", b->name, GetAllocationTypeName(b->type), GetAllocationTypeName(type));
+        GamePanic("MemFree: %s was allocated %s, freed %s", b->name, GetAllocationTypeName(b->type), GetAllocationTypeName(type));
     }
     b->inUse = 0;
     while (top) {
@@ -428,7 +428,7 @@ void StackHeap::Dump(int flags) {
         while (off < used) {
             StackBlock* b = (StackBlock*)(base + off);
             if (b->cookie != STACK_COOKIE) {
-                fn_802E317C("MemDump fails %x", b);
+                GamePanic("MemDump fails %x", b);
             }
             bool internal = strcmp(b->name, "internal") == 0;
             DebugPrint("%s%-16.16s  %10d bytes  %10x", b->inUse && !internal ? "" : "!", b->name, b->size, b);
@@ -454,7 +454,7 @@ void StackHeap::Verify(void) {
     for (s32 off = 0; off < used;) {
         StackBlock* b = (StackBlock*)(base + off);
         if (b->cookie != STACK_COOKIE) {
-            fn_802E317C("MemVerifyAll fails %x", b);
+            GamePanic("MemVerifyAll fails %x", b);
         }
         off += b->size + 64;
     }
@@ -502,7 +502,7 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
     s32 aligned = AlignUp(s, 16);
     total = aligned + 0x20;
     if (total + used > size) {
-        fn_802E317C("LightStackAlloc: Out of room for %s:%dK", name, aligned / 1024);
+        GamePanic("LightStackAlloc: Out of room for %s:%dK", name, aligned / 1024);
     }
     u8* blk = base + used;
     *(u32*)blk = 0xAAAA5555;

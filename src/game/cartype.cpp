@@ -4,7 +4,7 @@
 #include "game/raceopts.h"
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void ResetAllLightPresets(void);
 void fn_802793AC(void);
 void ClearCarTweaks(void);
@@ -40,7 +40,7 @@ int CarTypeIsReal(int type, RaceOpts* car) {
         }
         return car->flags & 1;
     default:
-        fn_802E317C("CarTypeIsReal: Unrecognized CarType: %d", type);
+        GamePanic("CarTypeIsReal: Unrecognized CarType: %d", type);
         return 0;
     }
 }

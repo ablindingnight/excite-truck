@@ -176,7 +176,7 @@ int FindNearestDamagePoint(u8* p, const f32* pos) {
 extern "C" {
 void* memset(void* p, int c, unsigned long n);
 int FindJointMatrixByName(s32 model, const char* name, DFrame** bone);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 void CopyCarStateBlock(u8* block, CarState* out);
 void fn_80279CD8(CarState* s);
 }
@@ -233,7 +233,7 @@ void InitializeCarDamage(u8* p, u8* desc) {
             if (l->name[1] == 'W') {
                 *point = FindNearestDamagePoint(p, (f32*)(p + (l->name[2] - '0') * 0x74 + 0x23DC));
             } else {
-                fn_802E317C("cardmg: unknown special helper %s", l->name);
+                GamePanic("cardmg: unknown special helper %s", l->name);
             }
         }
         if (FindJointMatrixByName(((CarBody*)p)->model, l->name, &bone)) {

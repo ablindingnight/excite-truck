@@ -24,7 +24,7 @@
 #include "game/mathutil.h"
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 double log2(double x);
 double ceil(double x);
 double pow(double x, double y);
@@ -74,8 +74,8 @@ struct GXf {
     f32 m[12];
 };
 
-extern BVec lbl_804DB068[81];
-extern u8 lbl_8055FD24;
+extern BVec gBoneVectors[81];
+extern u8 gGxAlphaRef;
 extern u32 lbl_8055FD30;
 extern "C" GXTex* GetBoundBaseTexture(void);
 
@@ -149,7 +149,7 @@ extern "C" {
 void SetupTextureAlphaTest(void) {
     lbl_8055FEB0 = 0;
     GXTex* t = lbl_804DB468[0];
-    lbl_8055FD24 = t->alphaRef;
+    gGxAlphaRef = t->alphaRef;
     GXSetAlphaCompare((GXCompare)4, (u8)t->alphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
 }
 
@@ -202,17 +202,17 @@ void SetupTextureEnvironment(void) {
 
 void LoadGroundTexMatrices(void) {
     f32 a[2][4] = {0};
-    a[0][0] = lbl_804DB068[1].x;
-    a[1][2] = lbl_804DB068[1].y;
+    a[0][0] = gBoneVectors[1].x;
+    a[1][2] = gBoneVectors[1].y;
     f32 b[2][4] = {0};
-    b[0][0] = lbl_804DB068[2].x;
-    b[1][2] = lbl_804DB068[2].y;
+    b[0][0] = gBoneVectors[2].x;
+    b[1][2] = gBoneVectors[2].y;
     GXLoadTexMtxImm((const f32 (*)[4])(a), (u32)0x1E, (GXMtxType)1);
     GXLoadTexMtxImm((const f32 (*)[4])(b), (u32)0x21, (GXMtxType)1);
 }
 
 void fn_802DB58C(void) {
-    f32 s = lbl_804DB068[1].x;
+    f32 s = gBoneVectors[1].x;
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = s;
     m[1][2] = s;
@@ -497,7 +497,7 @@ void EndOceanMaterial(void) {
 
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
     SetupVertexAttributes(verts, nverts);
-    f32 opacity = lbl_804DB068[1].z;
+    f32 opacity = gBoneVectors[1].z;
     u8 a = MinI(MaxI(Round(255.0f * opacity), 0), 0xFF);
     if (a != lbl_8055FEA0) {
         GXColor c;
@@ -525,10 +525,10 @@ Surf* fn_802DC628(Surf* m) { return m; }
 void SetCpuLightTexture(void) {
     GXTex* t = lbl_804DB468[0];
     if (GXGetTexObjFmt((const GXTexObj*)&t->obj) != 6) {
-        fn_802E317C("I only cpu-light from 8888 textures");
+        GamePanic("I only cpu-light from 8888 textures");
     }
     if (GXGetTexObjWidth((const GXTexObj*)&t->obj) != 0x200) {
-        fn_802E317C("I only cpu-light from 512x512 textures");
+        GamePanic("I only cpu-light from 512x512 textures");
     }
     lbl_8055FEBC = (u8*)GXGetTexObjData((const GXTexObj*)&t->obj) + 0x80000000;
 }
@@ -580,7 +580,7 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
         lbl_8055FEB0 = (t->flags >> 3) & 1;
     }
     GXSetAlphaCompare((GXCompare)4, (u8)t->alphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
-    lbl_8055FD24 = t->alphaRef;
+    gGxAlphaRef = t->alphaRef;
     lbl_804DB480.list.count = 0;
     lbl_804DB480.model = 0;
     lbl_804DB480.pending = 1;

@@ -15,7 +15,7 @@ int ResourceExists(const char* name);
 void* LoadModelInfo(const char* name);
 s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
 void mrModelUnload(s32 inst);
-void fn_802C744C(s32 inst, const ValMatrix* m);
+void DrawWholeModel(s32 inst, const ValMatrix* m);
 void ProcessScreenEffects(void);
 }
 
@@ -128,7 +128,7 @@ void DrawSky(void) {
         m.origin.x = cam->pos.x;
         m.origin.y = cam->pos.y;
         m.origin.z = cam->pos.z;
-        fn_802C744C(lbl_8055FB14, (ValMatrix*)&m);
+        DrawWholeModel(lbl_8055FB14, (ValMatrix*)&m);
     }
     ProcessScreenEffects();
     SetSunFlareDirection(&gSkySunPosition);

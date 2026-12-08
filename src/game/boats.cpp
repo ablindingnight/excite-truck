@@ -6,13 +6,13 @@
 #include "game/math_types.h"
 
 extern "C" {
-ValueTable* fn_80131810(const char* name);  // load value file, quiet
+ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-void fn_802C744C(s32 model, const ValMatrix* m);
+void DrawWholeModel(s32 model, const ValMatrix* m);
 double sin(double x);
 }
 
@@ -39,7 +39,7 @@ extern "C" {
 void LoadBoatData(void) {
     ValueTable* t;
     lbl_804C109C.count = 0;
-    t = fn_80131810("_boat.val");
+    t = TryLoadValueTable("_boat.val");
     if (t) {
         ValueNode* boats = t->FindChild("boats");
         char name[32];
@@ -107,7 +107,7 @@ void UpdateBoatTransforms(void) {
         pos.x += off.x;
         pos.y += off.y;
         pos.z += off.z;
-        fn_802C744C(b.model, &m);
+        DrawWholeModel(b.model, &m);
     }
 }
 

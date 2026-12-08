@@ -36,7 +36,7 @@ void DrawAxisIndicator(const ValVec3* p, f32 a, f32 b);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
 void DrawTextWithBackground(int x, int y, const char* text);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 void RegisterEventHandler(int (*handler)(const PGfxEvent*), int kind);
 void EventUnInstallHandler(int (*handler)(const PGfxEvent*));
 
@@ -66,7 +66,7 @@ int pgfx_handler(const PGfxEvent* ev) {
         DrawAxisIndicator(&ev->pos, ev->f34, 0.1f);
         return 0x38;
     default:
-        fn_802E317C("pgfx_handler: Unrecognized event type %d", ev->type);
+        GamePanic("pgfx_handler: Unrecognized event type %d", ev->type);
         return 0;
     }
 }

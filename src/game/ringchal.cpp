@@ -35,13 +35,13 @@ int strcasecmp(const char* a, const char* b);
 char* strstr(const char* s, const char* t);
 u32 strlen(const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void SafeSprintf(char* buf, int size, const char* fmt, ...);
 void FormatIntegerBuffer(char* buf, int size, int value);         // number with separators
 void FormatTime(char* buf, int size, int digits, f32 v);  // fixed-point number
 int FindGradeForScore(int score);                                // grade for a score
 ValueTable* LoadValueTable(const char* name);  // open .val table
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);  // close .val table
 s32 GetDifficultyLevel(void);
 s32 GetDifficultyTuningString(const char* key);
@@ -52,7 +52,7 @@ void InitRings(void);
 void ActivateRingSetByName(const char* name);  // activate ring set
 void FindAndDisableRingSet(const char* name);  // deactivate ring set
 void ResetRingSystem(void);
-void fn_8016A68C(void);
+void ShutdownRings(void);
 void fn_8001B450(s32 h);
 s32 SetXLItemOn(void* obj, int on);
 void StopGameSound(GameSound* s);
@@ -98,14 +98,14 @@ extern const ValueBinding lbl_802FAA40;
 
 extern "C" {
 void UpdateDashHelper(void);
-int fn_80161C38(void);
+int IsTutorialTaskActive(void);
 }  // extern "C"
 void UpdateScoreOverlays(int, int);
 extern "C" {
 int GetViewCar(int view);
 const char* GetLocalizedString(const char* key);
 void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
-f32 fn_80147204(TextElem* e, const char* text);
+f32 GetTextElemWidth(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
 s32 GetPassingGrade(void);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
@@ -113,7 +113,7 @@ void fn_80130978(char* buf, int size, f32 v);
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {
-f32 fn_80144C80(f32 a, f32 b, f32 t);
+f32 LerpFloat(f32 a, f32 b, f32 t);
 f32 SmoothStepSigned(f32 t);
 void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
@@ -122,15 +122,15 @@ int IsWidescreen(void);
 }  // extern "C"
 void DrawText(ILayout*, const char*);
 extern "C" {
-void fn_801475D0(ILayout* l, const char* name, const char* fmt, ...);
+void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 }
 
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
 double sqrt(double x);
-void fn_802C744C(s32 model, const ValMatrix* m);
+void DrawWholeModel(s32 model, const ValMatrix* m);
 void SetDrawAlpha(f32 alpha);
-void fn_802C9904(void);
+void ResetTevAlpha(void);
 void UpdateRingSet(void);
 int GetFrameCounter(void);
 }  // extern "C"
@@ -147,7 +147,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 struct CenterLine;
 
 extern "C" {
-PathSet* fn_80156A40(void);
+PathSet* GetRacingLines(void);
 void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 }
 
@@ -189,7 +189,7 @@ void* operator new[](size_t size, const char* tag);
 
 #include "game/configroot.h"
 
-ConfigRoot* fn_8000AC38(void);
+ConfigRoot* GetRaceEventInfo(void);
 
 extern f32 gPhysicsTime;  // time
 
@@ -477,7 +477,7 @@ public:
     u8 b8;             // offset 0x8
     u8 b9;             // offset 0x9
     u8 padA[2];
-    ArtPlayer* layout; // offset 0xC
+    ArtAnimManager* layout; // offset 0xC
     u8 noBonus;        // offset 0x10
     u8 pad11[3];
     GameSound* sBonus;    // offset 0x14
@@ -624,7 +624,7 @@ void RingResults::Update(int score, int rings, int bonus) {
                 Play(s1C);
             }
             if (f100) {
-                layout->Pause(fF4);
+                layout->PauseAnim(fF4);
                 state = 2;
             }
             break;
@@ -637,7 +637,7 @@ void RingResults::Update(int score, int rings, int bonus) {
             break;
         case 3:
             if (f104) {
-                layout->Pause(fF4);
+                layout->PauseAnim(fF4);
                 state = 4;
             }
             break;
@@ -717,7 +717,7 @@ inline void Arena::Setup(ValueNode* cfg) {
     SafeSprintf(name, 0x1E, "object_file_0");
     sets = new ("rc_object_sets") RArray<ObjSet>(CountFiles(cfg), "rc_object_files");
     while (cfg->Has(name)) {
-        ValueTable* t = fn_80131810(cfg->GetValue(name));
+        ValueTable* t = TryLoadValueTable(cfg->GetValue(name));
         if (t) {
             ValueNode* n;
             for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
@@ -745,7 +745,7 @@ inline void Arena::Setup(ValueNode* cfg) {
 
 // Reads the time limit, then sets up the rings.
 void Arena::Init(void) {
-    ValueNode* cfg = fn_8000AC38()->vals;
+    ValueNode* cfg = GetRaceEventInfo()->vals;
     if (cfg->Has("time_limit")) {
         timer.Set(cfg->GetFloat("time_limit"));
     } else {
@@ -758,12 +758,12 @@ template <> inline RArray<SetStat>::RArray(int n, const char* tag) : ArrayRef<Se
 
 
 inline int Arena::CountRingSets(void) {
-    ValueNode* cfg = fn_8000AC38()->vals;
+    ValueNode* cfg = GetRaceEventInfo()->vals;
     const char* key = (const char*)GetDifficultyTuningString("ring_file_key");
     int found;
     int n = 0;
     if (cfg->Has(key)) {
-        ValueTable* t = fn_80131810(cfg->GetValue(key));
+        ValueTable* t = TryLoadValueTable(cfg->GetValue(key));
         if (t) {
             do {
                 char prefix[0x1E];
@@ -833,7 +833,7 @@ u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
                     }
                 }
                 if (!d) {
-                    fn_802E317C("freestyle: unknown dyno type %s", dyno);
+                    GamePanic("freestyle: unknown dyno type %s", dyno);
                 }
                 if (HasChild(d, "xlo_info")) {
                     o->type = 0;
@@ -852,7 +852,7 @@ u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
             } else if (!strcmp(c->GetValue("dyno"), "teleport")) {
                 ObjTeleport* t = teles->Add();
                 if (strcmp(c->GetValue("dyno"), "teleport")) {
-                    fn_802E317C("Trying to load non-teleport object as teleport");
+                    GamePanic("Trying to load non-teleport object as teleport");
                 }
                 t->mtx = c->GetMatrix("unfloat_frame64");
                 t->radius = c->GetFloat("radius", 80.0f);
@@ -1016,7 +1016,7 @@ inline void Arena::Load(void) {
         SafeSprintf(buf, n, "set_%i_15", (a)->curSet);                    \
         break;                                                            \
     default:                                                              \
-        fn_802E317C("Unknown difficulty specification in Ring Challenge mode"); \
+        GamePanic("Unknown difficulty specification in Ring Challenge mode"); \
         break;                                                            \
     }
 
@@ -1067,7 +1067,7 @@ static inline void LoadGemArt(Arena* ar) {
             break;
         }
         default:
-            fn_802E317C("Unknown difficulty specification in Ring Challenge mode");
+            GamePanic("Unknown difficulty specification in Ring Challenge mode");
             break;
         }
     }
@@ -1104,7 +1104,7 @@ inline RingChalMaster::~RingChalMaster(void) {
         delete players.data[i];
     }
     lbl_8055E378 = 0;
-    fn_8016A68C();
+    ShutdownRings();
 }
 
 
@@ -1239,7 +1239,7 @@ inline void Arena::Tally(void) {
                 lvl = 2;
                 break;
             default:
-                fn_802E317C("Freestyle::get_ring_point_value_from_difficulty - Unknown point value mapping");
+                GamePanic("Freestyle::get_ring_point_value_from_difficulty - Unknown point value mapping");
                 lvl = 0;
                 break;
             }
@@ -1352,7 +1352,7 @@ inline int Arena::PointValue(void) {
     case 2:
         return 15;
     default:
-        fn_802E317C("Unknown point value specification in Ring Challenge mode");
+        GamePanic("Unknown point value specification in Ring Challenge mode");
         return 0;
     }
 }
@@ -1384,7 +1384,7 @@ inline void Arena::ShowSetGems(void) {
         break;
     }
     default:
-        fn_802E317C("Unknown difficulty specification in Ring Challenge mode");
+        GamePanic("Unknown difficulty specification in Ring Challenge mode");
         break;
     }
 }
@@ -1455,11 +1455,11 @@ inline void RingChalMaster::vfB8(ZoneResults* r) {
     }
 }
 
-// Helper name unproven. One inline body: with the ArtPlayer constructor, the loader and Reset inside it, it is over
+// Helper name unproven. One inline body: with the ArtAnimManager constructor, the loader and Reset inside it, it is over
 // MWCC's nested-inline budget (512 units, FACTS 2026-11-17 11:16), so those three stay calls with no pragma. The
 // same member shape exists in zone (ZoneHud) and ringchal (RingResults).
 inline void RingResults::Open(void) {
-    layout = new ("ArtAnimManager") ArtPlayer(1);
+    layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();
     Reset();
 }
@@ -1510,7 +1510,7 @@ static inline f32 Ease(f32 t) {
 
 static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t) { FormatAndLayoutTextElement(a, b, text, t); }
 
-static inline f32 Width(TextElem* e, const char* text) { return fn_80147204(e, text); }
+static inline f32 Width(TextElem* e, const char* text) { return GetTextElemWidth(e, text); }
 
 inline int RingChalMaster::vf3C(int view) {
     f32 t = GetRaceProgress()->time;
@@ -1525,7 +1525,7 @@ inline int RingChalMaster::vf3C(int view) {
     if (t < full1) {
         UpdateDashHelper();
     }
-    if (!fn_80161C38()) {
+    if (!IsTutorialTaskActive()) {
         if (t < end0) {
             f32 k = Lerp(0.0f, 1.0f, Clamp01((t - in0) / (full0 - in0)));
             TextElem* body = layout->Find("star_body_0");
@@ -1613,7 +1613,7 @@ inline void RingChalMaster::vf40(void) {
             for (j = 0, off = 0; j < s->infos->count; off += sizeof(ObjInfo), j++) {
                 ObjInfo* o = (ObjInfo*)((u8*)s->infos->data + off);
                 if (o->type == 1) {
-                    fn_802C744C(o->model, &o->mtx);
+                    DrawWholeModel(o->model, &o->mtx);
                 }
             }
         } else if (!s->active) {
@@ -1627,10 +1627,10 @@ inline void RingChalMaster::vf40(void) {
                     for (j = 0, off = 0; j < s->infos->count; off += sizeof(s->infos->data[0]), j++) {
                         ObjInfo* o = (ObjInfo*)((u8*)s->infos->data + off);
                         if (o->type == 1) {
-                            fn_802C744C(o->model, &o->mtx);
+                            DrawWholeModel(o->model, &o->mtx);
                         }
                     }
-                    fn_802C9904();
+                    ResetTevAlpha();
                 }
             }
         }
@@ -1911,7 +1911,7 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
     int i;
     int k;
     V2* w;
-    ValueNode* cfg = fn_8000AC38()->vals;
+    ValueNode* cfg = GetRaceEventInfo()->vals;
     if (cfg) {
         char name[0x10];
         ValueNode* sp;
@@ -1935,7 +1935,7 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
             Normalize(dir);
             if (sp->GetBool("on_racingline", 1)) {
                 LineFollower lf;
-                lf.SetLine((CenterLine*)fn_80156A40()->GetRacingLine(0));
+                lf.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
                 ILPos pos;
                 pos.seg = 0;
                 pos.mode = 10000;
@@ -2014,16 +2014,16 @@ inline void RingChalMaster::DrawRings(void) const {
                         star = *starScore;
                         if (dt < a) {
                             f32 k = Remap(0.05f * j, 0.2f + 0.05f * j, 0.0f, 1.0f, dt);
-                            star.pos.x = fn_80144C80(sx, x0 + j * star.w, SmoothStepSigned(k));
-                            star.pos.y = fn_80144C80(sy, y0, SmoothStepSigned(k));
+                            star.pos.x = LerpFloat(sx, x0 + j * star.w, SmoothStepSigned(k));
+                            star.pos.y = LerpFloat(sy, y0, SmoothStepSigned(k));
                             ALPHA(star.color, k);
                         } else if (dt > 0.3f + a + 0.05f * j && dt - (0.3f + a) < b) {
                             f32 u = dt - a - 0.3f;
                             if (u > 0.05f * j) {
                                 f32 k = Remap(0.0f, 0.25f, 0.0f, 1.0f, u - 0.05f * j);
                                 f32 k2 = Remap(0.0f, 0.2f, 0.0f, 1.0f, u - 0.05f * j);
-                                star.pos.x = fn_80144C80(x0 + j * star.w, cx, k);
-                                star.pos.y = fn_80144C80(y0, cy, k);
+                                star.pos.x = LerpFloat(x0 + j * star.w, cx, k);
+                                star.pos.y = LerpFloat(y0, cy, k);
                                 ALPHA(star.color, 1.0f - k2);
                             }
                         } else {
@@ -2036,7 +2036,7 @@ inline void RingChalMaster::DrawRings(void) const {
                 }
                 if (dt < 0.2f) {
                     f32 k = Remap(0.0f, 0.2f, 0.0f, 1.0f, dt);
-                    txt.scale = fn_80144C80(4.0f, txt.scale, k);
+                    txt.scale = LerpFloat(4.0f, txt.scale, k);
                     ALPHA(txt.color, k);
                 }
             }
@@ -2046,10 +2046,10 @@ inline void RingChalMaster::DrawRings(void) const {
             f32 k;
             hl = icon;
             k = Remap(0.0f, 0.75f, 0.0f, 1.0f, arena.f28);
-            hl.w = fn_80144C80(icon.w, 2.5f * icon.w, k);
-            hl.h = fn_80144C80(icon.h, 2.5f * icon.h, k);
-            hl.pos.x = fn_80144C80(icon.pos.x, icon.pos.x - (2.5f * icon.w - icon.w) / 2.0f, k);
-            hl.pos.y = fn_80144C80(icon.pos.y, icon.pos.y - (2.5f * icon.h - icon.h) / 2.0f, k);
+            hl.w = LerpFloat(icon.w, 2.5f * icon.w, k);
+            hl.h = LerpFloat(icon.h, 2.5f * icon.h, k);
+            hl.pos.x = LerpFloat(icon.pos.x, icon.pos.x - (2.5f * icon.w - icon.w) / 2.0f, k);
+            hl.pos.y = LerpFloat(icon.pos.y, icon.pos.y - (2.5f * icon.h - icon.h) / 2.0f, k);
             ALPHA(hl.color, 1.0f - k);
             DrawLayoutArtPart(l, &hl, "star_art", 0);
         }
@@ -2069,7 +2069,7 @@ inline void RingChalMaster::DrawRings(void) const {
                         Play__9GameSoundFv(arena.sMissFlag);
                     }
                     k = Remap(0.0f, 0.1f, 0.0f, 1.0f, dt);
-                    m.scale = fn_80144C80(10.0f, m.scale, k);
+                    m.scale = LerpFloat(10.0f, m.scale, k);
                     ALPHA(m.color, k);
                 } else if (dt > 1.6f) {
                     f32 k = Remap(1.5f, 1.6f, 0.0f, 1.0f, dt);
@@ -2086,11 +2086,11 @@ inline void RingChalMaster::DrawRings(void) const {
                         Play__9GameSoundFv(arena.sMissFlag);
                     }
                     k = Remap(0.0f, 0.1f, 0.0f, 1.0f, d2);
-                    n.scale = fn_80144C80(10.0f, n.scale, k);
+                    n.scale = LerpFloat(10.0f, n.scale, k);
                     ALPHA(n.color, k);
                 } else if (d2 > 1.6f) {
                     f32 k = Remap(1.6f, 1.7f, 0.0f, 1.0f, d2);
-                    n.scale = fn_80144C80(n.scale, 10.0f, k);
+                    n.scale = LerpFloat(n.scale, 10.0f, k);
                     ALPHA(n.color, 1.0f - k);
                 }
                 DrawTextElemDefault(&n);
@@ -2102,7 +2102,7 @@ inline void RingChalMaster::DrawRings(void) const {
         arrow = *arrowIcon;
         if (arena.curSet > 0) {
             f32 k = Remap(0.0f, 0.1f, 0.0f, 1.0f, Time() - arena.stats->At(arena.curSet - 1)->time);
-            arrow.pos.y = fn_80144C80(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, SmoothStepSigned(k));
+            arrow.pos.y = LerpFloat(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, SmoothStepSigned(k));
         }
         DrawLayoutArtPart(l, &arrow, "arrow_art", 0);
     }
@@ -2139,15 +2139,15 @@ inline void RingChalMaster::DrawRings(void) const {
                     }
                     k = Remap(0.0f, 0.15f, 0.0f, 1.0f, d);
                     ALPHA(nx.color, k);
-                    nx.w = fn_80144C80(10.0f * next->w, next->w, k);
-                    nx.h = fn_80144C80(10.0f * next->h, next->h, k);
-                    nx.pos.x = fn_80144C80(next->pos.x - 10.0f * next->w / 2.0f, next->pos.x, k);
-                    nx.pos.y = fn_80144C80(next->pos.y - 10.0f * next->h / 2.0f, next->pos.y, k);
+                    nx.w = LerpFloat(10.0f * next->w, next->w, k);
+                    nx.h = LerpFloat(10.0f * next->h, next->h, k);
+                    nx.pos.x = LerpFloat(next->pos.x - 10.0f * next->w / 2.0f, next->pos.x, k);
+                    nx.pos.y = LerpFloat(next->pos.y - 10.0f * next->h / 2.0f, next->pos.y, k);
                 }
                 if (d > 1.35f) {
                     f32 k = Remap(1.35f, 1.7f + 0.2f, 0.0f, 1.0f, d);
-                    nx.pos.x = fn_80144C80(next->pos.x, target->pos.x, SmoothStepSigned(k));
-                    nx.pos.y = fn_80144C80(next->pos.y, target->pos.y, SmoothStepSigned(k));
+                    nx.pos.x = LerpFloat(next->pos.x, target->pos.x, SmoothStepSigned(k));
+                    nx.pos.y = LerpFloat(next->pos.y, target->pos.y, SmoothStepSigned(k));
                     ALPHA(tr.color, 1.0f - Remap(1.5f, 1.65f, 0.0f, 1.0f, d));
                 }
                 switch (arena.stats->At(arena.curSet)->best) {
@@ -2194,14 +2194,14 @@ inline void ArenaTimer::Draw(ILayout* l) const {
     char buf[0x20];
     fn_80130978(buf, 0x20, MaxF(0.0f, t));
     DrawLayoutArtByName(l, "stop_watch_art", "stop_watch_artset", 0);
-    fn_801475D0(l, "timer", "%s", buf);
+    PrintLayoutText(l, "timer", "%s", buf);
 }
 
 inline void RingChalMaster::vf0C(void) {
     f32 rt = CalculateFrameTime();
     if (!bA8 && rt < 6.75f) {
         bA8 = 1;
-        if (sPreRace && !fn_80161C38() && fn_80179650() == 1 && !fn_80009C84()) {
+        if (sPreRace && !IsTutorialTaskActive() && fn_80179650() == 1 && !fn_80009C84()) {
             GameSound* pre = sPreRace;
             pre->start = 1;
             pre->loop = 0;

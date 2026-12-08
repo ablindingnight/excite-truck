@@ -6,7 +6,7 @@
 extern "C" {
 void* MemAllocType1(const char* name, u32 size);  // MemAlloc
 void MemFreeType1(void* p);                      // MemFree
-void fn_802E317C(const char* fmt, ...);         // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);         // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 ModuleTag lbl_8055DFE8;
@@ -28,7 +28,7 @@ void Pool::Init(const char* n, s32 c, s32 size, void* buffer) {
         free = (void**)mem;
         Reset();
     } else {
-        fn_802E317C("Unable to allocate memory for pool");
+        GamePanic("Unable to allocate memory for pool");
     }
 }
 
@@ -52,7 +52,7 @@ void* Pool::Alloc(void) {
     void** p = free;
     if (!p) {
         if (panic) {
-            fn_802E317C("Panic: out of memory in pool(%s)", name);
+            GamePanic("Panic: out of memory in pool(%s)", name);
         } else {
             return 0;
         }

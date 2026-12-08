@@ -56,13 +56,13 @@ void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
 void fn_8024C370(void);
 void ShowStatsMenu(void);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);
-int fn_802104D0(void);
+int HasMp3Tracks(void);
 s32 GetTrackMusicMode(void);
 void SetTrackMusicMode(s32 mode);
 void SetEffectsVolume(f32 v);
-void fn_8020A5F8(f32 v);
+void SetMusicPlayerVolume(f32 v);
 void SetDisplayType(s32 mode);
 void MixerSetSoundMode(s32 mode);
 s32 GetDisplayType(void);
@@ -394,7 +394,7 @@ public:
     virtual void Exit(void) {}
     virtual int Key(int key) { return 0; }
     virtual void Update(void) {
-        u32 en = fn_802104D0();
+        u32 en = HasMp3Tracks();
         if (en == 1) {
             UIEnableGroup(3);
         } else {
@@ -563,14 +563,14 @@ void DrawOptionsScreen(void) {
         case 14:
             break;
         default:
-            fn_802E317C("bad options return");
+            GamePanic("bad options return");
             break;
         }
     } while (!done);
 }
 
 int ConfirmTrackMusicChange(void) {
-    if (sCur.track != sCur.trackOld && fn_802104D0()) {
+    if (sCur.track != sCur.trackOld && HasMp3Tracks()) {
         return ShowYesNoDialogSimple(GetLocalizedString("TrackMusic:CONFIRM_CHANGE_HEAD"), GetLocalizedString("TrackMusic:CONFIRM_CHANGE_BODY"), 0);
     }
     return 1;
@@ -578,7 +578,7 @@ int ConfirmTrackMusicChange(void) {
 
 void UpdateAudioSettings(const OptValues* v, int force) {
     SetEffectsVolume(v->sfx);
-    fn_8020A5F8(v->music);
+    SetMusicPlayerVolume(v->music);
     if (force || v->aspect != v->aspectOld) {
         DebugPrint("WSM: %d", v->aspect);
         SetDisplayType(v->aspect);
@@ -663,7 +663,7 @@ extern "C" void ShowOptionsMenu(void) {
                                 SetOptionFloatValue(4, "music_volume", sCur.music);
                                 SetOptionFloatValue(4, "effects_volume", sCur.sfx);
                                 SetOptionInt(IdentGetCurrentSlot() + 0xC, "icon_set", sCur.icon);
-                                if (fn_802104D0()) {
+                                if (HasMp3Tracks()) {
                                     SetTrackMusicMode(sCur.track);
                                 }
                                 if (fn_802E8D84()) {

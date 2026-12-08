@@ -16,7 +16,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 int ResourceExists(const char* name);       // resource exists
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 inst);
-void fn_802C744C(s32 inst, const ValMatrix* m);
+void DrawWholeModel(s32 inst, const ValMatrix* m);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -52,7 +52,7 @@ struct ModelData {
     JointChunk** chunks;   // offset 0x14
 };
 
-extern "C" ModelData* fn_802C6C34(int model);
+extern "C" ModelData* GetModelInfo(int model);
 
 struct Joint {
     s32 inst;          // offset 0x0
@@ -97,7 +97,7 @@ static inline void RotZ(Mat3* m, f32 angle) {
 extern "C" {
 
 int FindJointEntry(int model, int index, JointEntry** entry, ValMatrix** mtx) {
-    ModelData* md = fn_802C6C34(model);
+    ModelData* md = GetModelInfo(model);
     for (int i = 0; i < md->numChunks; i++) {
         JointChunk* c = md->chunks[i];
         if (c->tag == 'MRJT' && index >= 0 && index < c->count) {
@@ -134,7 +134,7 @@ int FindJointMatrixByName(int model, const char* name, ValMatrix** out) {
 
 JointEntry* FindJointByName(int model, const char* name, char* modelName) {
     JointEntry* e;
-    ModelData* md = fn_802C6C34(model);
+    ModelData* md = GetModelInfo(model);
     for (int i = 0; i < md->numChunks; i++) {
         JointChunk* c = md->chunks[i];
         if (c->tag == 'MRJT') {
@@ -234,7 +234,7 @@ void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root) 
     out->z = w.origin.z;
 }
 
-void fn_801E3488(ValVec3* out, const Joint* j) {
+void GetJointPosition(ValVec3* out, const Joint* j) {
     ValMatrix root;
     Identity(&root);
     GetJointWorldPosition(out, j, &root);
@@ -244,7 +244,7 @@ void DrawJointModel(const Joint* j, const ValMatrix* root) {
     if (j->inst != -1) {
         ValMatrix w;
         ComputeJointWorldMatrix(&w, j, root);
-        fn_802C744C(j->inst, &w);
+        DrawWholeModel(j->inst, &w);
     }
 }
 

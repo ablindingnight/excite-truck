@@ -13,9 +13,9 @@ double sqrt(double x);
 double acos(double x);
 double sin(double x);
 int strcmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 magic, s32* version, int a, int b, u8* swapped);  // load resource
-void fn_8012C4D8(void* p);                                                               // free resource
+void ReleaseResource(void* p);                                                               // free resource
 extern f32 __float_epsilon[];
 }
 
@@ -48,11 +48,11 @@ PathFile* LoadPathFile(const char* name) {
     u8 swapped = 0;
     PathFile* f = (PathFile*)ResourceGet(name, 'PPth', &version, 0, 0, &swapped);
     if (!f) {
-        fn_802E317C("path: can't find %s", name);
+        GamePanic("path: can't find %s", name);
         return 0;
     }
     if (version != 0) {
-        fn_802E317C("path: version mismatch on %s (%x != %x)", name, version, 0);
+        GamePanic("path: version mismatch on %s (%x != %x)", name, version, 0);
         return 0;
     }
     if (swapped) {
@@ -78,7 +78,7 @@ PathFile* LoadPathFile(const char* name) {
     return f;
 }
 
-void fn_801D9F24(PathFile* f) { fn_8012C4D8(f); }
+void fn_801D9F24(PathFile* f) { ReleaseResource(f); }
 
 }  // extern "C"
 

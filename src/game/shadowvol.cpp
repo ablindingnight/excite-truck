@@ -71,7 +71,7 @@ void InitializeStaticShadows(void);
 void UnloadModelInstances(void);
 void UpdateShadowAlpha(void);
 void DrawShadowVolumes(void);
-void fn_80297A08(ShadowCaster* c);
+void AddShadowCaster(ShadowCaster* c);
 void StoreStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
 
 void InitShadowVolumes(void*) {
@@ -101,7 +101,7 @@ void fn_80297980(void) {}
 
 void fn_80297984(void) {}
 
-void fn_80297988(ShadowCaster* c) { fn_80297A08(c); }
+void fn_80297988(ShadowCaster* c) { AddShadowCaster(c); }
 
 void fn_8029798C(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
     StoreStaticShadow(model, mtx, color, alpha, radius);
@@ -117,7 +117,7 @@ void DrawShadowVolumes(void) {
     }
 }
 
-void fn_80297A08(ShadowCaster* c) {
+void AddShadowCaster(ShadowCaster* c) {
     if (lbl_8055F7A4 < 64) {
         lbl_804B4F10[lbl_8055F7A4] = c;
         lbl_8055F7A4++;

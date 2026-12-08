@@ -8,11 +8,11 @@
 
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void fn_8012C4D8(void* res);
+void ReleaseResource(void* res);
 u32 GetMilliseconds(void);                   // milliseconds
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal
-s32 fn_802CAC28(const char* name, int a);
+void GamePanic(const char* fmt, ...);  // fatal
+s32 LoadTextureByName(const char* name, int a);
 void gxForgetTexture(s32 tex);
 s32 GetTopUIContext(void);
 }
@@ -25,7 +25,7 @@ extern "C" {
 void SetUIVertex(SwfVtx* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void BeginTexturedDrawWithMatrix(s32 tex, s32 a);
 void fn_802C8DB8(SwfVtx* v, int nv, const u16* idx, int ni);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 }
 
 struct Sw2Texture {
@@ -125,7 +125,7 @@ void SwfAnim::DrawItem(const Sw2Item* it) {
     } else {
         fn_802C8DB8(v, 3, tri, 3);
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void SwfAnim::DrawFrame(u32 frame) {
@@ -168,7 +168,7 @@ void SwfAnim::LoadFile(const char* name) {
         return;
     }
     if (ver != 1) {
-        fn_802E317C("SWF: Wrong sw2 version! Expected %u, got %u", 1, ver);
+        GamePanic("SWF: Wrong sw2 version! Expected %u, got %u", 1, ver);
     }
     if (!swapped) {
         return;
@@ -257,7 +257,7 @@ void SwfAnim::Load(const char* name) {
     last = data->numFrames - 1;
     for (u32 i = 0; i < data->numTextures; i++) {
         if (data->textures[i].name[0]) {
-            data->textures[i].handle = fn_802CAC28(data->textures[i].name, 0);
+            data->textures[i].handle = LoadTextureByName(data->textures[i].name, 0);
         } else {
             data->textures[i].handle = -1;
         }
@@ -272,7 +272,7 @@ void SwfAnim::Unload() {
                 data->textures[i].handle = -2;
             }
         }
-        fn_8012C4D8(data);
+        ReleaseResource(data);
         data = 0;
     }
 }

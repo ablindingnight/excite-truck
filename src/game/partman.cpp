@@ -10,7 +10,7 @@
 #include "game/mathutil.h"
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
@@ -20,10 +20,10 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 EfxRandomFloat(f32 lo, f32 hi);            // random float
 int EfxRandomMod(int n);                     // random int
 f32 GetWorldTime(void);                      // game time
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 f32 fn_802C9A4C(f32 x);
 void fn_802C8DB8(void* verts, int nverts, const u16* idx, int n);
 }
@@ -156,7 +156,7 @@ struct TypeTable {
 typedef void (PartSys::*DrawFn)(Particle*, int);
 
 ModuleTag lbl_8055F730;
-f32 lbl_8055F738;  // particle clock
+f32 gParticleTime;  // particle clock
 u8 allow_particle_add;   // between pre- and post-update
 u8 lbl_8055F73D;
 PartSys* lbl_8055F740;  // first system in draw order
@@ -164,7 +164,7 @@ u8 lbl_8055F744;     // needs sorting
 s32 lbl_8055F748;
 u8 lbl_8055F74C;  // warned about adds outside the update
 
-SysList lbl_804B34B0;    // every system, in draw order
+SysList gPartSysList;    // every system, in draw order
 SysList lbl_804B35B4;    // systems made from explicit params
 TypeTable lbl_804B36B8;  // systems shared by table name
 // A buffer whose user was stripped (type unproven); the linker keeps it because this unit addresses its .bss from
@@ -189,7 +189,7 @@ void fn_8028FC40(PartSys* s, const V3* pos, const V3* dir, f32 angVel);
 void LoadParticleParams(PartParams* p, ValueNode* vn);
 
 void ResetParticleGlobals(void) {
-    ClearPartSysList(&lbl_804B34B0);
+    ClearPartSysList(&gPartSysList);
     ClearPartSysList(&lbl_804B35B4);
     ResetTypeTableCount(&lbl_804B36B8);
     lbl_8055F740 = 0;
@@ -198,9 +198,9 @@ void ResetParticleGlobals(void) {
 }
 
 void SortParticleSystems(void) {
-    if (lbl_804B34B0.count > 0) {
-        SortPartSysByPriority(&lbl_804B34B0);
-        lbl_8055F740 = lbl_804B34B0.items[0];
+    if (gPartSysList.count > 0) {
+        SortPartSysByPriority(&gPartSysList);
+        lbl_8055F740 = gPartSysList.items[0];
     }
     lbl_8055F744 = 0;
 }
@@ -211,22 +211,22 @@ void fn_8028DFFC(void) {
 }
 
 void fn_8028E024(void) {
-    if (lbl_804B34B0.count > 0) {
-        SortPartSysByPriority(&lbl_804B34B0);
-        lbl_8055F740 = lbl_804B34B0.items[0];
+    if (gPartSysList.count > 0) {
+        SortPartSysByPriority(&gPartSysList);
+        lbl_8055F740 = gPartSysList.items[0];
     }
     lbl_8055F744 = 0;
 }
 
 void SetParticleTimeStep(f32 t) {
-    lbl_8055F738 = t;
+    gParticleTime = t;
     allow_particle_add = 1;
 }
 
 void UpdateAllItems(void) {
     allow_particle_add = 0;
-    for (int i = 0; i < lbl_804B34B0.count; i++) {
-        lbl_804B34B0.items[i]->Update(lbl_8055F738);
+    for (int i = 0; i < gPartSysList.count; i++) {
+        gPartSysList.items[i]->Update(gParticleTime);
     }
 }
 
@@ -234,25 +234,25 @@ void InitParticleManager(void) {
     fn_8028F5A4();
     fn_8028EE28(&lbl_804B36B8);
     fn_8028ED80(&lbl_804B35B4);
-    fn_8028ED80(&lbl_804B34B0);
+    fn_8028ED80(&gPartSysList);
 }
 
 void ResetAllItems(void) {
-    lbl_8055F738 = 0.0f;
-    for (int i = 0; i < lbl_804B34B0.count; i++) {
-        lbl_804B34B0.items[i]->Reset();
+    gParticleTime = 0.0f;
+    for (int i = 0; i < gPartSysList.count; i++) {
+        gPartSysList.items[i]->Reset();
     }
 }
 
 void fn_8028E1A4(void) {
-    lbl_8055F738 = GetWorldTime();
+    gParticleTime = GetWorldTime();
     allow_particle_add = 1;
 }
 
 void UpdateParticleSystems(void) {
     allow_particle_add = 0;
-    for (int i = 0; i < lbl_804B34B0.count; i++) {
-        lbl_804B34B0.items[i]->Update(lbl_8055F738);
+    for (int i = 0; i < gPartSysList.count; i++) {
+        gPartSysList.items[i]->Update(gParticleTime);
     }
 }
 
@@ -263,16 +263,16 @@ void DrawParticleSystems(int) {
         f32 old = fn_802C9A4C(0.0f);
         s32 tex = lbl_8055F740->tex;
         BeginTexturedDrawWorld(tex);
-        for (int i = 0; i < lbl_804B34B0.count; i++) {
-            s32 t = TexOf(lbl_804B34B0.items[i]);
+        for (int i = 0; i < gPartSysList.count; i++) {
+            s32 t = TexOf(gPartSysList.items[i]);
             if (t != tex) {
-                fn_802C8D74();
+                EndTexturedDraw();
                 BeginTexturedDrawWorld(t);
                 tex = t;
             }
-            lbl_804B34B0.items[i]->Draw();
+            gPartSysList.items[i]->Draw();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
         fn_802C9A4C(old);
     }
 }
@@ -282,14 +282,14 @@ static const char* gParticleTypeNames[3] = {"Simple", "Animated", "Rotating"};
 PartSys* CreateParticleSystem(const PartParams* p, const void* owner, const char* tex) {
     PartSys* s = new ("partman") PartSys(p, tex);
     AddToPartSysList(&lbl_804B35B4, s);
-    AddToPartSysList(&lbl_804B34B0, s);
+    AddToPartSysList(&gPartSysList, s);
     fn_8028F5A0(owner, s);
     return s;
 }
 
 void DestroyParticleSystem(PartSys* s) {
     if (RemoveParticleSystem(&lbl_804B35B4, s)) {
-        RemoveParticleSystem(&lbl_804B34B0, s);
+        RemoveParticleSystem(&gPartSysList, s);
         delete s;
     }
 }
@@ -304,19 +304,19 @@ PartSys* LoadParticleSystem(const char* name) {
     PartParams p;
     ValueNode* vn = FindTrackEffectNode(name);
     if (!vn) {
-        fn_802E317C("particle: could not find table %s", name);
+        GamePanic("particle: could not find table %s", name);
     }
     LoadParticleParams(&p, vn);
     PartSys* s = new ("partman") PartSys(&p, vn->GetValue("texture"));
     lbl_804B36B8.Add(s, name);
-    AddToPartSysList(&lbl_804B34B0, s);
+    AddToPartSysList(&gPartSysList, s);
     fn_8028F5A0(name, s);
     return s;
 }
 
 void ProcessPartSystemRelease(PartSys* s) {
     if (lbl_804B36B8.Release(s)) {
-        RemoveParticleSystem(&lbl_804B34B0, s);
+        RemoveParticleSystem(&gPartSysList, s);
         delete s;
     }
 }
@@ -334,7 +334,7 @@ int FindParticleTypeIndex(const char* name) {
             return i;
         }
     }
-    fn_802E317C("particle: could not find type '%s'", name);
+    GamePanic("particle: could not find type '%s'", name);
     return 3;
 }
 
@@ -430,7 +430,7 @@ int RemoveParticleSystem(SysList* l, PartSys* s) {
             return 1;
         }
     }
-    fn_802E317C("particle: could not find system %x in bucket", s);
+    GamePanic("particle: could not find system %x in bucket", s);
     return 0;
 }
 
@@ -464,7 +464,7 @@ int TypeTable::Release(PartSys* s) {
             return --e[i].refs == 0;
         }
     }
-    fn_802E317C("particle: could not find system %x in bucket", s);
+    GamePanic("particle: could not find system %x in bucket", s);
     return 0;
 }
 
@@ -619,7 +619,7 @@ int PowerOf4Sqrt(int n) {
             return 1 << i;
         }
     }
-    fn_802E317C("particle: power_of_4_sqrt failed on %d", n);
+    GamePanic("particle: power_of_4_sqrt failed on %d", n);
     return 0;
 }
 
@@ -678,7 +678,7 @@ PartSys::PartSys(const PartParams* p, const char* tex) {
     SetParams(p);
     parts = AllocParts(p->maxParticles);
     cap = p->maxParticles;
-    this->tex = fn_802CAC28(tex, 0);
+    this->tex = LoadTextureByName(tex, 0);
 }
 
 inline Particle::Particle(void) {}
@@ -810,7 +810,7 @@ void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
     Particle p;
     p.pos = *pos;
     p.vel = *vel;
-    p.birth = lbl_8055F738;
+    p.birth = gParticleTime;
     p.size = size;
     switch (type) {
     case 0:
@@ -824,7 +824,7 @@ void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
         p.angVel = angVel;
         break;
     default:
-        fn_802E317C("particle: invalid type %d", type);
+        GamePanic("particle: invalid type %d", type);
         break;
     }
     if (head < 0) {
@@ -890,7 +890,7 @@ void PartSys::DrawSprites(Particle* p, int n) {
     f32 size;
     cam = GetCameraMatrix();
     int i;
-    t0 = lbl_8055F738;
+    t0 = gParticleTime;
     V3 d1;
     V3 d2;
     d1.x = cam->basis[1].x - cam->basis[0].x;
@@ -943,7 +943,7 @@ void PartSys::DrawSprites(Particle* p, int n) {
 
 void PartSys::DrawAnimated(Particle* p, int n) {
     PlainValMatrix* cam = GetCameraMatrix();
-    f32 t0 = lbl_8055F738;
+    f32 t0 = gParticleTime;
     V3 d1;
     V3 d2;
     d1.x = cam->basis[1].x - cam->basis[0].x;
@@ -1004,7 +1004,7 @@ static inline f32 ParticleLightFraction(f32 y, const f32& originY, f32 inv, f32 
 void PartSys::DrawRotating(Particle* p, int n) {
     f32 size;
     PlainValMatrix* cam = GetCameraMatrix();
-    f32 now = lbl_8055F738;
+    f32 now = gParticleTime;
     f32 shade = 0.5f * shading;
     QuadBatch batch;
     for (int i = 0; i < n; p++, i++) {

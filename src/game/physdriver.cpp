@@ -12,7 +12,7 @@ void* operator new(size_t size, const char* tag);
 extern "C" {
 void StopRumble(int ch);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 void fn_802E8524(int a, int ch);
 void SetRemoteRumble(int ch, f32 a, f32 b);
 void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
@@ -29,7 +29,7 @@ s32 GetCameraMode(int car);
 void InitDriverInput(void);
 int SyncOptionBool(void* t, const char* name, u8* out);
 int GetOrSetOptionFloat(void* t, const char* name, f32* out);
-s32 fn_80137CFC(s32 car);
+s32 GetPlayerController(s32 car);
 f32 fn_8014C8F8(f32 x, f32 lo, f32 hi);
 f32 fn_801429D0(f32 a, f32 b);
 void BindInputKey(const char* a, const char* b, void* t);
@@ -41,7 +41,7 @@ void InitializeJoyStatus(int a);
 int IsBindingPressed(void* b);  // button down
 int ControlExists(void* b);  // button bound
 f32 GetJoystickAxisValue(void* b);  // button analog value
-f32 fn_80144C80(f32 a, f32 b, f32 t);
+f32 LerpFloat(f32 a, f32 b, f32 t);
 int fn_802E85B0(s32 ch);
 int fn_80179300(void);
 }
@@ -298,7 +298,7 @@ inline void PhysDriver::Update(f32 dt) {
     u8 dthr;
     u8 dbrk;
     DButton* b;
-    if (fn_80137CFC(car) != ch) {
+    if (GetPlayerController(car) != ch) {
         DebugPrint("driver: controller changed for player %d", car);
         Init();
     }
@@ -368,7 +368,7 @@ inline void PhysDriver::Update(f32 dt) {
             }
         }
         if (gDriverSmoothing) {
-            steer = fn_80144C80(steer, prev, 0.4f);
+            steer = LerpFloat(steer, prev, 0.4f);
         }
     }
     {
@@ -558,7 +558,7 @@ inline void PhysDriver::Init(void) {
     u8 pedals;
     JoyStatus info;
     char buf[0x40];
-    ch = fn_80137CFC(car);
+    ch = GetPlayerController(car);
     steerDead = 0.05f;
     thrDead = 0.05f;
     brkDead = 0.15f;
@@ -735,7 +735,7 @@ inline f32 GetAbsoluteValue(f32 x) {
 extern "C" void PhysDriverUpdate(f32 dt) {
     if (!lbl_8055E4B8) {
         PhysDriver* d;
-        fn_802E317C("I don't expect PhysDriverUpdate (fg) to be used");
+        GamePanic("I don't expect PhysDriverUpdate (fg) to be used");
         InitializeJoyStatus(1);
         for (int i = 0; i < 4; i++) {
             d = gPhysDrivers[i];
@@ -799,7 +799,7 @@ extern "C" void InitDriverInput(void) {
 
 inline PhysDriver::PhysDriver(int i) {
     car = i;
-    ch = fn_80137CFC(i);
+    ch = GetPlayerController(i);
     rumble = 0;
     if (fn_8027AA48()) {
         f348 = 0x10;

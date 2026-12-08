@@ -18,9 +18,9 @@ double atof(const char* s);
 void* memmove(void* d, const void* s, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
-int fn_8012C4D8(void* p);
+int ReleaseResource(void* p);
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }
 void IdentRegisterCallback(void (*cb)(int slot, int event));
@@ -96,25 +96,25 @@ void LoadOptionsFile(void) {
         gOptionCallbacks[i].fn = 0;
     }
     if (!ParseOptionsFile(gDefaultOptionsFileName, 0, OPT_SECTION_NONE)) {
-        fn_802E317C("Can't load %s", gDefaultOptionsFileName);
+        GamePanic("Can't load %s", gDefaultOptionsFileName);
     }
     AddMemCardChunk('OPTs', 6, gOptionsFilePtr, sizeof(OptionsFile), HandleOptionEvent);
     IdentRegisterCallback(HandleIdentityClear);
 }
 
 // Stripped from ET; only its string remains.
-void OptionsLoadFile(const char* name) { fn_802E317C("Couldn't load %s", name); }
+void OptionsLoadFile(const char* name) { GamePanic("Couldn't load %s", name); }
 
 void OptionsDefault(int section) {
     if (!ParseOptionsFile(gDefaultOptionsFileName, 0, section)) {
-        fn_802E317C("OptionsDefault: can't load %s", GetSectionName(section));
+        GamePanic("OptionsDefault: can't load %s", GetSectionName(section));
     }
 }
 
 void CheckForLeakedCallbacks(void) {
     for (int i = 0; i < OPT_MAX_CALLBACKS; i++) {
         if (gOptionCallbacks[i].fn) {
-            fn_802E317C("opt: callback %s (%x) was never removed", gOptionCallbacks[i].name, gOptionCallbacks[i].fn);
+            GamePanic("opt: callback %s (%x) was never removed", gOptionCallbacks[i].name, gOptionCallbacks[i].fn);
         }
     }
     delete gOptionsFilePtr;
@@ -210,16 +210,16 @@ int RegisterOptionCallback(const char* name, void (*fn)(void)) {
             return i;
         }
     }
-    fn_802E317C("opt: too many callbacks (%s)", name);
+    GamePanic("opt: too many callbacks (%s)", name);
     return -1;
 }
 
 void RemoveOptionCallback(int i, void (*fn)(void)) {
     if (!gOptionCallbacks[i].fn) {
-        fn_802E317C("opt: removing non-existent callback %d", i);
+        GamePanic("opt: removing non-existent callback %d", i);
     }
     if (gOptionCallbacks[i].fn != fn) {
-        fn_802E317C("opt: removing callback that doesn't match %s (%p != %p)", gOptionCallbacks[i].name,
+        GamePanic("opt: removing callback that doesn't match %s (%p != %p)", gOptionCallbacks[i].name,
                     gOptionCallbacks[i].fn, fn);
     }
     gOptionCallbacks[i].fn = 0;
@@ -227,7 +227,7 @@ void RemoveOptionCallback(int i, void (*fn)(void)) {
 
 // Stripped from ET; only its string remains.
 void OptionsAddPatchup(const char* section, const char* name) {
-    fn_802E317C("OptionsAddPatchup: can't find %s : %s", section, name);
+    GamePanic("OptionsAddPatchup: can't find %s : %s", section, name);
 }
 
 int CompareOptionItems(const void* a, const void* b) {
@@ -362,7 +362,7 @@ int ParseOptionsFile(const char* name, int quiet, int section) {
                 ok = 0;
             }
         }
-        fn_8012C4D8((void*)data);
+        ReleaseResource((void*)data);
     } else {
         DebugPrint("Couldn't open options file: %s", name);
     }

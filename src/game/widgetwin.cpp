@@ -43,8 +43,8 @@ void ProcessWidgetWindowUpdate(void);
 void TickWindowWidgets(Window* w);
 void DrawVisibleWidgets(Window* w);
 void SetRenderClearColor(u32 color);
-void fn_802C87B4(s32 x, s32 y, s32 w, s32 h);
-void fn_802C88BC(int a);
+void SetRenderViewport(s32 x, s32 y, s32 w, s32 h);
+void ClearRenderScreen(int a);
 void SetUIPulseEnabled(int active);
 void DrawWindowContent(Window* w);
 int PollQueuedEvent(PadPos* p);
@@ -59,7 +59,7 @@ int IsKeyWaiting(void);
 u32 HandleScreenshotInput(void);
 void ProcessWindowInput(Window* w, u16 key);
 void UpdateUIFrameTime(void);
-void fn_80129AFC(void);
+void UpdateMenuJoyPads(void);
 void UpdateWindowWidgets(Window* w);
 void HandleMemcardAsyncError(void);
 void BeginRenderFrame(void);
@@ -67,11 +67,11 @@ void RenderWidgetWindows(void);
 void UpdateWindowPosition(void);
 int UIIsLite(void);
 void fn_80230DA0(void);
-void fn_802C855C(void);
+void FinishRenderFrame(void);
 void FinishVideoFrame(void);
-void fn_802E317C(const char* fmt, ...);
-void fn_8021889C(Window* win, int g, f32 t);
-void fn_80218968(Window* win, int g, f32 t);
+void GamePanic(const char* fmt, ...);
+void HideWindowGroup(Window* win, int g, f32 t);
+void ShowWindowGroup(Window* win, int g, f32 t);
 int fn_8021885C(Window* win, int g);
 void EnableWidgetGroup(Window* win, int g);
 void fn_80218ADC(Window* win, int g);
@@ -115,14 +115,14 @@ extern const u32 lbl_8055EF68 = InitialFFFFWord();
 static UnkStatic123 lbl_804908B0;
 static inline u32 Initial7FWord() { return 0x7F000000u; }
 extern const u32 lbl_8055EF6C = Initial7FWord();
-static Window* lbl_804908C8[16];
+static Window* gOpenWindows[16];
 u8 lbl_8055EF70;   // the active window reported a result
 s32 lbl_8055EF74;  // that result
 s32 lbl_8055EF78;  // run depth
 Window* lbl_8055EF7C;
 s32 gPointerX;  // pointer x
 s32 gPointerY;  // pointer y
-Window* lbl_8055EF88;  // the active window
+Window* gActiveWindow;  // the active window
 void (*lbl_8055EF8C)(void);
 void (*lbl_8055EF90)(void);
 f32 lbl_8055EF94;  // fade
@@ -164,7 +164,7 @@ static f32 CursorCoord(int n) { if (n < 0) return 0.0f; return (f32)n; }
 extern "C" {
 
 void UpdateWindowPosition(void) {
-    Window* w = lbl_8055EF88 ? GetWindowCursor(lbl_8055EF88) : 0;
+    Window* w = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
     if (w || lbl_8055EF7C) {
         UIXform m;
         f32 x;
@@ -192,31 +192,31 @@ void fn_80216194(void) {
 void fn_802161CC(int all) {
     int i;
     for (i = 0; i < 16; i++) {
-        if (lbl_804908C8[i] && (all || lbl_804908C8[i] != lbl_8055EF88)) {
-            TickWindowWidgets(lbl_804908C8[i]);
+        if (gOpenWindows[i] && (all || gOpenWindows[i] != gActiveWindow)) {
+            TickWindowWidgets(gOpenWindows[i]);
         }
     }
 }
 
 void RenderWidgetWindows(void) {
     for (int i = 0; i < 16; i++) {
-        if (lbl_804908C8[i]) {
-            DrawVisibleWidgets(lbl_804908C8[i]);
+        if (gOpenWindows[i]) {
+            DrawVisibleWidgets(gOpenWindows[i]);
         }
     }
     if (lbl_8055EF8C) {
         lbl_8055EF8C();
     }
     SetRenderClearColor(0xFF0000FF);
-    fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
-    fn_802C88BC(2);
+    SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
+    ClearRenderScreen(2);
     for (int i = 0; i < 16; i++) {
-        Window* w = lbl_804908C8[i];
+        Window* w = gOpenWindows[i];
         if (w) {
             UIXform m;
             VecP v;
             VecP t;
-            fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+            SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
             ResetTransformMatrix(&m);
             SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
             v.Set(-(f32)w->x, (f32)w->y, 0.0f);
@@ -225,7 +225,7 @@ void RenderWidgetWindows(void) {
             m.translation.v[1] += t.y;
             m.translation.v[2] += t.z;
             SetRenderCamera(&m);
-            SetUIPulseEnabled(w == lbl_8055EF88);
+            SetUIPulseEnabled(w == gActiveWindow);
             DrawWindowContent(w);
         }
     }
@@ -237,36 +237,36 @@ void ProcessTouchInput(void) {
     if (PollQueuedEvent(&p)) {
         gPointerX = (s32)(640.0f * (f32)p.x / (f32)gScreenWidth);
         gPointerY = (s32)(480.0f * (f32)p.y / (f32)gScreenHeight);
-        if (lbl_8055EF88) {
+        if (gActiveWindow) {
             switch (p.button) {
             case 1:
-                HandleWindowPressRelease(lbl_8055EF88, gPointerX, gPointerY);
+                HandleWindowPressRelease(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 3:
-                HandleWindowRelease(lbl_8055EF88, gPointerX, gPointerY);
+                HandleWindowRelease(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 0:
-                HandleWindowPress(lbl_8055EF88, gPointerX, gPointerY);
+                HandleWindowPress(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 2:
-                WindowPressB(lbl_8055EF88, gPointerX, gPointerY);
+                WindowPressB(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 8:
-                UpdateWindowPointer(lbl_8055EF88, gPointerX, gPointerY);
+                UpdateWindowPointer(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 6:
-                fn_80217834(lbl_8055EF88, gPointerX, gPointerY);
+                fn_80217834(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 7:
-                fn_80217854(lbl_8055EF88, gPointerX, gPointerY);
+                fn_80217854(gActiveWindow, gPointerX, gPointerY);
                 break;
             }
         }
     }
     if (IsKeyWaiting()) {
         u32 key = HandleScreenshotInput();
-        if (lbl_8055EF88) {
-            ProcessWindowInput(lbl_8055EF88, key);
+        if (gActiveWindow) {
+            ProcessWindowInput(gActiveWindow, key);
         }
     }
 }
@@ -278,12 +278,12 @@ void RunWidgetWindowFrame(void) {
         lbl_8055EF90();
     }
     ProcessTouchInput();
-    if (lbl_8055EF88) {
-        fn_80129AFC();
+    if (gActiveWindow) {
+        UpdateMenuJoyPads();
     }
     fn_802161CC(0);
-    if (lbl_8055EF88) {
-        UpdateWindowWidgets(lbl_8055EF88);
+    if (gActiveWindow) {
+        UpdateWindowWidgets(gActiveWindow);
     }
     if (depth == lbl_8055EF78) {
         if (!lbl_8055EF70) {
@@ -303,7 +303,7 @@ void ProcessWidgetWindowUpdate(void) {
     if (lbl_8055F024) {
         fn_80230DA0();
     }
-    fn_802C855C();
+    FinishRenderFrame();
     FinishVideoFrame();
 }
 
@@ -311,9 +311,9 @@ u8* fn_80216708(void) { return &lbl_8055EF98; }
 
 void InitWidgetWindows(void) {
     int i;
-    lbl_8055EF88 = 0;
+    gActiveWindow = 0;
     for (i = 0; i < 16; i++) {
-        lbl_804908C8[i] = 0;
+        gOpenWindows[i] = 0;
     }
     lbl_8055EF7C = 0;
     lbl_8055EF8C = 0;
@@ -326,25 +326,25 @@ Window* CreateWidgetWindow(const char* a, s32 b, s32 c, s32 d, s32 e, s32 f) {
     Window* w = new ("WidgetWindow") Window(a, b, c, d, e, f);
     int i;
     for (i = 0; i < 16; i++) {
-        if (!lbl_804908C8[i]) {
-            lbl_804908C8[i] = w;
+        if (!gOpenWindows[i]) {
+            gOpenWindows[i] = w;
             return w;
         }
     }
-    fn_802E317C("Can't allocate another window (increase MAX_WINDOWS)");
+    GamePanic("Can't allocate another window (increase MAX_WINDOWS)");
     return 0;
 }
 
 void DeleteUnmanagedWindow(Window* w) {
     int i;
     for (i = 0; i < 16; i++) {
-        if (lbl_804908C8[i] == w) {
+        if (gOpenWindows[i] == w) {
             delete w;
-            lbl_804908C8[i] = 0;
+            gOpenWindows[i] = 0;
             return;
         }
     }
-    fn_802E317C("Deleting unmanaged window");
+    GamePanic("Deleting unmanaged window");
 }
 
 void SetWidgetWindowResult(s32 result) {
@@ -352,9 +352,9 @@ void SetWidgetWindowResult(s32 result) {
     lbl_8055EF70 = 1;
 }
 
-void fn_802168CC(Window* w, int g, f32 t) { fn_8021889C(w, g, t); }
+void HideWidgetGroup(Window* w, int g, f32 t) { HideWindowGroup(w, g, t); }
 
-void fn_802168D0(Window* w, int g, f32 t) { fn_80218968(w, g, t); }
+void ShowWidgetGroup(Window* w, int g, f32 t) { ShowWindowGroup(w, g, t); }
 
 int fn_802168D4(Window* w, int g) { return fn_8021885C(w, g); }
 
@@ -364,7 +364,7 @@ void fn_802168DC(Window* w, int g) { fn_80218ADC(w, g); }
 
 void fn_802168E0(Window* w, int g, int a, int b) { fn_80218B88(w, g, a, b); }
 
-Window* GetActiveWidgetWindow(void) { return lbl_8055EF88; }
+Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 
 void fn_802168EC(Window* w, Widget* widget, int group) { AddWidgetToWindow(w, widget, group); }
 
@@ -391,8 +391,8 @@ s32 InitializeWindowFade(Window* w) {
     lbl_8055EF98 = 1;
     fn_80127A84(&gPointerX, &gPointerY, &b);
     fade.in = 0.0f;
-    prev = lbl_8055EF88;
-    lbl_8055EF88 = w;
+    prev = gActiveWindow;
+    gActiveWindow = w;
     fade.out = 0.0f;
     PushUiAnimeState();
     OpenWindowWidgets(w);
@@ -402,7 +402,7 @@ s32 InitializeWindowFade(Window* w) {
     if (prev) {
         lbl_8055EF74 = 0;
     }
-    UpdateWindowPointer(lbl_8055EF88, gPointerX, gPointerY);
+    UpdateWindowPointer(gActiveWindow, gPointerX, gPointerY);
     UpdateUIFrameTime();
     UpdateUIFrameTime();
     rate = 1.0f / MaxF(fade.in, 0.01f);
@@ -411,18 +411,18 @@ s32 InitializeWindowFade(Window* w) {
     lbl_8055EF94 = t;
     while (!lbl_8055EF70) {
         UpdateGlobalTime();
-        if (lbl_8055EF88) {
-            if (lbl_8055EF88->update) {
-                lbl_8055EF88->update(lbl_8055EF88);
+        if (gActiveWindow) {
+            if (gActiveWindow->update) {
+                gActiveWindow->update(gActiveWindow);
             }
             if (t < 1.0f) {
-                CallWindowFade(lbl_8055EF88, 1, &fade, t);
+                CallWindowFade(gActiveWindow, 1, &fade, t);
             } else {
                 if (!started) {
                     started = 1;
                     UpdateUIPulse(0);
                 }
-                CallWindowFade(lbl_8055EF88, 2, &fade, 1.0f);
+                CallWindowFade(gActiveWindow, 2, &fade, 1.0f);
             }
         }
         if (t < 0.65f) {
@@ -466,8 +466,8 @@ s32 InitializeWindowFade(Window* w) {
         }
         if (fade.out > zero) {
             UpdateGlobalTime();
-            if (lbl_8055EF88) {
-                CallWindowFade(lbl_8055EF88, 3, &fade, tOut);
+            if (gActiveWindow) {
+                CallWindowFade(gActiveWindow, 3, &fade, tOut);
             }
         }
         fn_802161CC(1);
@@ -481,11 +481,11 @@ s32 InitializeWindowFade(Window* w) {
     fn_80216194();
     lbl_8055EF70 = 0;
     CloseWindowWidgets(w);
-    lbl_8055EF88 = prev;
+    gActiveWindow = prev;
     if (prev) {
         UpdateWindowPointer(prev, gPointerX, gPointerY);
         if (!w->noSound) {
-            fn_80217478(lbl_8055EF88);
+            fn_80217478(gActiveWindow);
         }
     }
     PopAnimState();

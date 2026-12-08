@@ -11,7 +11,7 @@
 
 extern "C" {
 int OSReport(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
 int GetMilliseconds(void);  // milliseconds
@@ -145,7 +145,7 @@ volatile u8 lbl_80560062;  // thread running
 volatile u8 lbl_80560063;  // thread finished
 Signal lbl_80560068;  // SD changed
 Signal lbl_80560070;  // track list changed
-s32 lbl_80560078;     // track requested
+s32 gRequestedMp3Track;     // track requested
 s32 lbl_8056007C;     // scanned track count
 s32 gMp3TrackCount;     // track count
 void* gMp3Streams[2];  // streams
@@ -163,7 +163,7 @@ volatile s32 gMp3Underruns[2];  // underruns
 u8 lbl_805600C8;        // abort requested
 volatile u8 lbl_805600C9;  // fading out; shared by MP3 thread and HandleAudioSync
 s32 lbl_805600CC;       // fade start
-volatile u8 lbl_805600D0;  // enabled
+volatile u8 gMp3Enabled;  // enabled
 volatile u8 lbl_805600D1;  // restart
 
 namespace {
@@ -314,13 +314,13 @@ void InitializeDriveCache(void) {
     c->c = 1;
     lbl_805076B8.cache = c;
     if (VFInit(0x20000)) {
-        fn_802E317C("FAInit fails");
+        GamePanic("FAInit fails");
     }
     if (VFSetMediaCallback(0, ReportSdCardInsertion, ReportSdCardRemoval)) {
-        fn_802E317C("FARegistCB fails");
+        GamePanic("FARegistCB fails");
     }
     if (VFAttachDrive(0, 0, 0, &lbl_805076B8)) {
-        fn_802E317C("FAAttach fails");
+        GamePanic("FAAttach fails");
     }
     lbl_80560061 = (lbl_805076B8.flags >> 4) & 1;
 }
@@ -330,7 +330,7 @@ void HandleDriveRemovalErrors(void) {
         DebugPrint("FAUnmount fails");
     }
     if (VFDetachDrive(lbl_805076B8.letter)) {
-        fn_802E317C("FADetach fails");
+        GamePanic("FADetach fails");
     }
 }
 
@@ -405,7 +405,7 @@ void HandleAudioSync(void) {
         fade = 1.0f;
     }
     for (int i = 0; i < 2; i++) {
-        SetSpuVoiceVolume(gMp3Voices[i], (lbl_805600D0 && !lbl_805600D1) ? gMp3Volume * fade : 0.0f);
+        SetSpuVoiceVolume(gMp3Voices[i], (gMp3Enabled && !lbl_805600D1) ? gMp3Volume * fade : 0.0f);
         SetSpuVoiceDepth(gMp3Voices[i], 0.4f);
     }
 }
@@ -726,10 +726,10 @@ void* Mp3ThreadMain(void* arg) {
             lbl_80560070.Raise();
             lbl_805600C9 = 0;
         }
-        if (!r && lbl_80560078 != -1 && lbl_80560078 < lbl_8056007C) {
+        if (!r && gRequestedMp3Track != -1 && gRequestedMp3Track < lbl_8056007C) {
             pos = 0;
             size = 0;
-            r = LoadMp3Track(lbl_80560078, &size);
+            r = LoadMp3Track(gRequestedMp3Track, &size);
             errs = 0;
             if (r && r->Seek(r->Size() - 0x80) && r->Read(gMp3Id3Tag, 0x80) &&
                 strncmp((char*)gMp3Id3Tag, "TAG", 3) == 0) {
@@ -741,7 +741,7 @@ void* Mp3ThreadMain(void* arg) {
                 strncpy(gMp3TagInfo.album, tag + 0x3F, 0x1E);
                 gMp3TagInfo.album[0x1E] = 0;
             }
-            lbl_80560078 = -1;
+            gRequestedMp3Track = -1;
         }
         if (lbl_805600C8) {
             if (!lbl_805600C9) {
@@ -919,7 +919,7 @@ void* Mp3ThreadMain(void* arg) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
 starveWaitTest:
                             underruns = gMp3Underruns;
-                            if (underruns[1] >= 4 || lbl_805600D1 || !lbl_805600D0) break;
+                            if (underruns[1] >= 4 || lbl_805600D1 || !gMp3Enabled) break;
                         }
                         lbl_8055D26C = lbl_8055D268;
                         lbl_8055D264 = lbl_8055D25C;
@@ -928,7 +928,7 @@ starveWaitTest:
                         for (;;) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
 rateWaitTest:
-                            if (lbl_8055D260 == lbl_8055D264 || lbl_805600D1 || !lbl_805600D0) break;
+                            if (lbl_8055D260 == lbl_8055D264 || lbl_805600D1 || !gMp3Enabled) break;
                         }
                         DebugPrint("mp3: completed sample rate change");
                         OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
@@ -1092,7 +1092,7 @@ int Mp3ResetHandler(int ev) {
 void InitializeMp3Audio(void) {
     lbl_8055D260 = -1;
     lbl_8055D264 = 44100;
-    lbl_80560078 = -1;
+    gRequestedMp3Track = -1;
     lbl_8055D25C = lbl_8055D264;
     gMp3DecoderHeap = new ("mp3_heap") u8[0x10000 - 0x1280];
     gPcmBufferSize = 0x47FC0;
@@ -1111,14 +1111,14 @@ void InitializeMp3Audio(void) {
         SetSpuVoicePitch(gMp3Voices[i], 0.0f);
         PlaySpuVoiceLooped(gMp3Voices[i]);
     }
-    lbl_805600D0 = 0;
+    gMp3Enabled = 0;
     OSInitMutex((OSMutex*)lbl_805584A0);
     InitializeDriveCache();
     InitSdFileSystem();
     lbl_80560062 = 1;
     lbl_80560063 = 0;
     if (!OSCreateThread((OSThread*)gMp3Thread, (OSThreadFunc)Mp3ThreadMain, (void*)0, (void*)(gMp3ThreadStack + 0x3FE0), (u32)0x3FE0, (s32)14, (u16)1)) {
-        fn_802E317C("mp3: can't create thread");
+        GamePanic("mp3: can't create thread");
     }
     RegisterResetCallback(Mp3ResetHandler, "mp3");
     OSResumeThread((OSThread*)gMp3Thread);
@@ -1150,21 +1150,21 @@ s32 GetMp3TrackCount(void) { return gMp3TrackCount; }
 
 const char* GetMp3TrackName(int i) { return gMp3Tracks[i].name; }
 
-void RequestMp3Track(s32 i) { lbl_80560078 = i; }
+void RequestMp3Track(s32 i) { gRequestedMp3Track = i; }
 
-s32 GetRequestedMp3Track(void) { return lbl_80560078; }
+s32 GetRequestedMp3Track(void) { return gRequestedMp3Track; }
 
-void ClearMp3TrackRequest(void) { lbl_80560078 = -1; }
+void ClearMp3TrackRequest(void) { gRequestedMp3Track = -1; }
 
 void fn_802EC138(void) {
-    if (!lbl_805600D0) {
+    if (!gMp3Enabled) {
         lbl_805600D1 = 1;
     }
-    lbl_805600D0 = 1;
+    gMp3Enabled = 1;
 }
 
 void fn_802EC158(void) {
-    lbl_805600D0 = 0;
+    gMp3Enabled = 0;
     lbl_805600D1 = 0;
     for (int i = 0; i < 2; i++) {
         SetSpuVoicePitch(gMp3Voices[i], 0.0f);
@@ -1174,7 +1174,7 @@ void fn_802EC158(void) {
 
 void SetMp3Volume(f32 vol) {
     gMp3Volume = vol;
-    if (lbl_805600D0) {
+    if (gMp3Enabled) {
         fn_802EC138();
     }
 }

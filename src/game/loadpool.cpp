@@ -6,9 +6,9 @@
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info);  // ResourceGetStream
-void fn_8012C958(AsyncResource* r);                                 // ResourceStreamClose
+void DeleteAsyncResource(AsyncResource* r);                                 // ResourceStreamClose
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -52,7 +52,7 @@ LoadPool::~LoadPool(void) {
         if (s->state != 0 && s->state == 1) {
             DebugPrint("loadpool: canceling stream...");
             s->res->Cancel();
-            fn_8012C958(s->res);
+            DeleteAsyncResource(s->res);
         }
     }
     delete[] slots;
@@ -69,7 +69,7 @@ void PollLoadPool(LoadPool* pool) {
             u8* data = s->res->Poll(&size);
             if (data) {
                 s->state = 2;
-                fn_8012C958(s->res);
+                DeleteAsyncResource(s->res);
                 s->res = 0;
                 if (s->cb) {
                     s->cb(data, size, s->arg);
@@ -98,7 +98,7 @@ int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCal
             s->state = 1;
             s->res = ResourceGetStream(name, type, info);
             if (!s->res) {
-                fn_802E317C("loadpool: can't load %s", name);
+                GamePanic("loadpool: can't load %s", name);
             }
             s->cb = cb;
             s->arg = arg;
@@ -107,10 +107,10 @@ int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCal
                 size = total;
             }
             if (size > pool->slotSize) {
-                fn_802E317C("loadpool: resource %s too big (%d > %d)", name, size, pool->slotSize);
+                GamePanic("loadpool: resource %s too big (%d > %d)", name, size, pool->slotSize);
             }
             if (offset + size > total) {
-                fn_802E317C("loadpool: requesting more than %d bytes at %d+%d", total, offset, size);
+                GamePanic("loadpool: requesting more than %d bytes at %d+%d", total, offset, size);
             }
             s->size = size;
             s->res->Load(s->buf, size, offset);

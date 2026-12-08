@@ -17,7 +17,7 @@ void fn_802E6B38(int i, char* buf);
 void BeginUIText(void);
 void fn_802389E4(void);
 void fn_80238A74(int x, int y, const char* text, u32 color);
-void fn_80238B44(int x0, int y0, int x1, int y1, u32 color);
+void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);
 }
 
 
@@ -108,7 +108,7 @@ void DrawSoundDashMenu(void) {
     fn_80238A74(12, 12, "SOUND DASH", 0xFF2D2DC8);
     int i;
     if (lbl_8055EE24 == 1) {
-        fn_80238B44(7, 7, 350, 448, 0x8C000000);
+        DrawUIRect(7, 7, 350, 448, 0x8C000000);
         for (i = 0; i < 32; i++) {
             char buf[0x110];
             int y;
@@ -122,7 +122,7 @@ void DrawSoundDashMenu(void) {
         }
     } else if (lbl_8055EE24 == 0) {
         int k;
-        fn_80238B44(7, 7, 300, 448, 0x8C000000);
+        DrawUIRect(7, 7, 300, 448, 0x8C000000);
         i = GetSoundSampleCount() * 2;
         for (k = 0; k < i; k++) {
             char buf[64];

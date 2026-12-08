@@ -11,7 +11,7 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
 char* strrchr(const char* s, int c);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
@@ -369,7 +369,7 @@ void LoadDriverLists(void) {
         LoadDriverList(lbl_8055D53C);
     }
     if (gVehicleCount == 0) {
-        fn_802E317C("driver: No vehicles.");
+        GamePanic("driver: No vehicles.");
     }
     for (i = 0; i < gDriverCount; i++) {
         DriverInfo* d = &gDriverInfoList[i];
@@ -482,10 +482,10 @@ void LoadVehicle(ValueNode* node) {
                 }
             }
             if (v->base == 0) {
-                fn_802E317C("driver: Can't find non-extreme version of %s", v->chassis);
+                GamePanic("driver: Can't find non-extreme version of %s", v->chassis);
             }
         } else {
-            fn_802E317C("driver: 'Extreme' chassis does not contain '_e'? (%s)", v->chassis);
+            GamePanic("driver: 'Extreme' chassis does not contain '_e'? (%s)", v->chassis);
         }
     } else {
         v->base = v->id;
@@ -552,7 +552,7 @@ void CheckDuplicateNumbers(void) {
     for (i = 0; i < gDriverCount; i++) {
         for (j = i + 1; j < gDriverCount; j++) {
             if (gDriverInfoList[i].id == gDriverInfoList[j].id) {
-                fn_802E317C("driver: Drivers %s and %s have the same number (%d)", gDriverInfoList[i].name,
+                GamePanic("driver: Drivers %s and %s have the same number (%d)", gDriverInfoList[i].name,
                             gDriverInfoList[j].name, gDriverInfoList[j].id);
             }
         }
@@ -560,7 +560,7 @@ void CheckDuplicateNumbers(void) {
     for (i = 0; i < gVehicleCount; i++) {
         for (j = i + 1; j < gVehicleCount; j++) {
             if (gVehicleInfoList[i].id == gVehicleInfoList[j].id) {
-                fn_802E317C("driver: two vehicles (%s and %s) have the same number (%d)",
+                GamePanic("driver: two vehicles (%s and %s) have the same number (%d)",
                             gVehicleInfoList[i].chassis, gVehicleInfoList[j].chassis, gVehicleInfoList[i].id);
             }
         }

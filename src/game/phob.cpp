@@ -23,7 +23,7 @@ void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
 double sin(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 GetMilliseconds(void);
 s64 GetMicroseconds(void);
 void BusyWaitMilliseconds(int ms);
@@ -644,13 +644,13 @@ Phob* CreatePhobOfType(PhobMsg* m, s32 pos) {
                 fn_80179D8C(p, pos);
                 p->Init(m);
             } else {
-                fn_802E317C("Can't create phobtype %s", FourCCToString(m->type));
+                GamePanic("Can't create phobtype %s", FourCCToString(m->type));
             }
         } else {
-            fn_802E317C("Creating phobtype %s is forbidden", FourCCToString(m->type));
+            GamePanic("Creating phobtype %s is forbidden", FourCCToString(m->type));
         }
     } else {
-        fn_802E317C("Can't find phobtype %s", FourCCToString(m->type));
+        GamePanic("Can't find phobtype %s", FourCCToString(m->type));
     }
     lbl_8055E454 = 0;
     return p;
@@ -846,10 +846,10 @@ s64 GetPhysClockDeviation(PhysClock* c) {
 
 s32 GetPhysicsTickDeviation(PhysClock* c) { return GetPhysClockDeviation(c) / 16683; }
 
-void fn_80179758(const char* fmt, ...);
+void PhobPrint(const char* fmt, ...);
 
 s32 fn_80178C4C(u16* m) {
-    fn_80179758((const char*)(m + 2));
+    PhobPrint((const char*)(m + 2));
     return m[0] + 4;
 }
 
@@ -1199,7 +1199,7 @@ s32 GetMessageSizeOfType(u32 type) {
     if (t) {
         return t->size;
     }
-    fn_802E317C("Can't find message size for type %s", FourCCToString(type));
+    GamePanic("Can't find message size for type %s", FourCCToString(type));
     return -1;
 }
 
@@ -1219,7 +1219,7 @@ f32 GetPhysicsTimeDeviation(void) {
     return 0.016683351f * (f32)GetPhysicsTickDeviation(&lbl_80430850);
 }
 
-void fn_80179758(const char* fmt, ...) {}
+void PhobPrint(const char* fmt, ...) {}
 
 void fn_801797A8(const char* fmt, ...) {}
 

@@ -36,8 +36,8 @@ void RemoveBackgroundFunction(void (*fn)(void));
 
 ModuleTag lbl_8055DFC8;
 JoyPad lbl_80422180[4];
-KeyMap lbl_80422380;  // menu keys
-KeyMap lbl_804223A0;  // game keys
+KeyMap lbl_80422380;  // game keys
+KeyMap gMenuKeyMap;  // menu keys
 s32 lbl_804223C0[14];  // key slot -> button index
 u8 lbl_8055DFD0;      // stick arrows enabled
 s32 lbl_8055DFD4;     // owning pad (-1: any)
@@ -53,25 +53,25 @@ void JoyUpdate(void) {
 
 void InitializeInputConfig(void) {
     lbl_80422380.enabled = 1;
-    lbl_804223A0.enabled = 1;
+    gMenuKeyMap.enabled = 1;
     lbl_80422380.ownerOnly = 0;
     lbl_80422380.keys[1] = 'X';
     lbl_80422380.keys[0] = 'T';
     lbl_80422380.keys[4] = 0x1B;
     lbl_80422380.keys[2] = 'C';
     lbl_80422380.keys[3] = 'S';
-    lbl_804223A0.ownerOnly = 1;
-    lbl_804223A0.stickDirs = 0;
-    lbl_804223A0.keys[1] = 0xD;
-    lbl_804223A0.keys[4] = 0x113;
-    lbl_804223A0.keys[0] = ' ';
-    lbl_804223A0.keys[2] = 'o';
-    lbl_804223A0.keys[3] = 0x1B;
-    lbl_804223A0.keys[12] = 0x121;
-    lbl_804223A0.keys[5] = 0;
-    lbl_804223A0.keys[7] = 0;
-    lbl_804223A0.keys[6] = 0;
-    lbl_804223A0.keys[8] = 0;
+    gMenuKeyMap.ownerOnly = 1;
+    gMenuKeyMap.stickDirs = 0;
+    gMenuKeyMap.keys[1] = 0xD;
+    gMenuKeyMap.keys[4] = 0x113;
+    gMenuKeyMap.keys[0] = ' ';
+    gMenuKeyMap.keys[2] = 'o';
+    gMenuKeyMap.keys[3] = 0x1B;
+    gMenuKeyMap.keys[12] = 0x121;
+    gMenuKeyMap.keys[5] = 0;
+    gMenuKeyMap.keys[7] = 0;
+    gMenuKeyMap.keys[6] = 0;
+    gMenuKeyMap.keys[8] = 0;
 }
 
 void fn_801294FC(int key, int chan) { fn_802E4800(key | (chan & 0xF) << 12); }
@@ -210,9 +210,9 @@ void SetInputChannel(s32 chan) { lbl_8055DFD4 = chan; }
 
 s32 fn_80129AF4(void) { return lbl_8055DFD4; }
 
-void fn_80129AFC(void) {
+void UpdateMenuJoyPads(void) {
     for (int i = 0; i < 4; i++) {
-        UpdateJoyPad(&lbl_80422180[i], i, &lbl_804223A0);
+        UpdateJoyPad(&lbl_80422180[i], i, &gMenuKeyMap);
     }
 }
 

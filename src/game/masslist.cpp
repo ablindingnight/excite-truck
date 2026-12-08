@@ -405,7 +405,7 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 a) {
     lbl_8055E7A8 = 1;
 }
 
-void fn_801BEAEC(int car, int i, ValVec3* out) {
+void GetMassListWheelPos(int car, int i, ValVec3* out) {
     const ValVec3* p = &gContactSetLists[car].wheel[i];
     out->Set(p->x, p->y, p->z);
 }

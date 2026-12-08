@@ -37,13 +37,13 @@ void fn_80236774(void);
 
 void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
 void fn_802C8DB8(UIVertex* v, int nv, const u16* idx, int ni);
-void fn_802C8D74(void);
-void fn_802C87B4(int x, int y, int w, int h);
-void fn_802C88BC(int a);
+void EndTexturedDraw(void);
+void SetRenderViewport(int x, int y, int w, int h);
+void ClearRenderScreen(int a);
 void BeginRenderFrame(void);
 void SetRenderCamera(const void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
-void fn_802C855C(void);
+void FinishRenderFrame(void);
 void FinishVideoFrame(void);
 int fn_802C9A68(void);
 int IsLetterbox(void);
@@ -185,7 +185,7 @@ void DrawAnimatedWidget(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h,
     SetUIVertex(&v[3], color, x1, y1, z, 1.0f, 1.0f);
     u16 idx[6] = {0, 3, 1, 0, 2, 3};
     fn_802C8DB8(v, 4, idx, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void DrawTextScrollingX(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
@@ -241,7 +241,7 @@ void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32
 
 void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
-    int lines = fn_80232B70(font);
+    int lines = GetGTextFontHeight(font);
     f32 y0 = y + t * speed;
     f32 height = scale * lines;
     f32 l = -240.0f - margin;
@@ -275,7 +275,7 @@ void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     SetUIVertex(&v[3], c, x1, y1, z, 0.0f, 0.0f);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
     fn_802C8DB8(v, 4, idx, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 UIVertex CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
@@ -297,15 +297,15 @@ void ExtractColorComponents(u32 c, u8* a, u8* r, u8* g, u8* b) {
 }
 
 void DrawLoadingScreenElements(const void* m) {
-    fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
-    fn_802C88BC(3);
+    SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
+    ClearRenderScreen(3);
     BeginRenderFrame();
     SetRenderCamera(m);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
 }
 
-void fn_80230B38(void) {
-    fn_802C855C();
+void FinishUIFrame(void) {
+    FinishRenderFrame();
     FinishVideoFrame();
 }
 
@@ -461,7 +461,7 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u
     SetUIVertex(&v[3], c, x + w, y - h, z, u1, v1);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
     fn_802C8DB8(v, 4, idx, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {

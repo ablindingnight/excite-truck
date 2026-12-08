@@ -24,13 +24,13 @@ void DebugPrint(const char* fmt, ...);  // debug print
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 const char* GetLocalizedString(const char* key);  // localize
 ILayout* LoadOverlayLayout(const char* name);
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 GameSound* CreateSound2D(const char* name, int flags);
-int fn_801E85A4(void);
+int GetViewCount(void);
 int GetDifficultyLevel(void);
 void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
-void fn_801476D8(ArtElem* art, u32 color, s32 tex);
+void DrawArtElem(ArtElem* art, u32 color, s32 tex);
 int FindGradeForScore(int score);
 void DrawTextElemDefault(TextElem* item);
 int GetCurrentGradeThreshold(void);
@@ -56,7 +56,7 @@ extern f32 gPhysicsTime;  // current time
 extern f32 __float_epsilon[];
 
 static inline s32 LoadScoreTex(void) {
-    return fn_802CAC28("betatex2.tex", 0);
+    return LoadTextureByName("betatex2.tex", 0);
 }
 
 static inline GameSound* LoadGradeSound(void) {
@@ -160,11 +160,11 @@ ILayout* gOverlayLapTitleLayout;
 Overlay* gStandardOverlays[6];
 
 static inline ILayout* GetLayout(void) {
-    return fn_801E85A4() == 2 ? gOverlayBetaLayout2Player : gOverlayBetaLayout;
+    return GetViewCount() == 2 ? gOverlayBetaLayout2Player : gOverlayBetaLayout;
 }
 
 static inline ILayout* GetResLayout(void) {
-    return fn_801E85A4() == 2 ? gOverlayResultsLayout2Player : gOverlayResultsLayout;
+    return GetViewCount() == 2 ? gOverlayResultsLayout2Player : gOverlayResultsLayout;
 }
 
 static inline TextElem* FindResItem(const char* name) {
@@ -263,7 +263,7 @@ inline ScoreOverlay::~ScoreOverlay(void) {
 inline void ScoreOverlay::DrawStars(ILayout* layout) {
     s32 t = tex;
     u32 color = layout->Find("star_color_1")->color;
-    fn_801476D8(layout->FindArt("score_star_art"), color, t);
+    DrawArtElem(layout->FindArt("score_star_art"), color, t);
 }
 
 inline void ScoreOverlay::Update(int player, int score) {

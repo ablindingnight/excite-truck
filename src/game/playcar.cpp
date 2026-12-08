@@ -128,7 +128,7 @@ void fn_801B664C(void);
 s32 fn_801293A4(void);
 void GetOrSetOptionFloat(u8* ctx, const char* name, u8* value);
 u8* GetPhysStats(void);
-s32 fn_801B2F54(s32 car);
+s32 GetDeityCarLap(s32 car);
 f32 fn_8018AE3C(CarBody* car);
 f32 fn_8018AE4C(CarBody* car);
 void DebugPrint(const char* fmt, ...);
@@ -286,7 +286,7 @@ public:
     virtual int vf18(int x);
     virtual void vf1C(int x, int y, int* outx, int* outy, f32 t);
     virtual int vf20(int x);
-    virtual void Start(void);
+    virtual void Connect(void);
     virtual void Stop(void);
     virtual void vf2C(void);
     virtual void vf30(void);
@@ -325,7 +325,7 @@ public:
     virtual u32 Flags(void);
     virtual void Init(void* car_, void* q);
     virtual void SetCar(void* car_);
-    virtual void Start(void);
+    virtual void Connect(void);
     virtual void Stop(void);
     virtual void vf2C(void);
     virtual void vf30(void);
@@ -623,7 +623,7 @@ u32 HybridDriver::Flags(void) {
 void Recorder::SetRumble(int a) {
     ((VPx*)src)->v78(a); }
 
-void HybridDriver::Start(void) {
+void HybridDriver::Connect(void) {
     SwitchActiveView(this, 0);
     fn_801B6650(body);
     IDriver* cur = fn_80191100(this);
@@ -941,7 +941,7 @@ void SwitchActiveView(HybridDriver* p, IDriver* next) {
         }
         p->active = next;
         if (next) {
-            next->Start();
+            next->Connect();
         }
     }
 }
@@ -1014,11 +1014,11 @@ public:
 
 extern u32 lbl_8055D430;
 int SyncOptionBool(int section, const char* name, bool* v);
-int fn_8018B06C(CarBody* body);
+int GetCarGear(CarBody* body);
 
 static inline BOOL OptHardcore(void) { return (lbl_8055D430 & 1) && (lbl_8055D430 & 4); }
 
-void PlayerDriver::Start(void) {
+void PlayerDriver::Connect(void) {
     Gearbox* gb = input;
     body->f2680 = gb->Kind();
     body->f267C = 0;
@@ -1052,7 +1052,7 @@ void PlayerDriver::Start(void) {
         stability = false;
         braking = false;
     }
-    input->SetGear(fn_8018B06C(body));
+    input->SetGear(GetCarGear(body));
     input->SetRatio(body->f25F4);
     padIndex = ((Recorder*)input)->id;
     jolt.x = 0.0f;
@@ -1088,7 +1088,7 @@ void PlayerDriver::Init(void* car_, void* q) {
     CarBody* car = (CarBody*)car_;
     body = car;
     index = car->index;
-    Start();
+    Connect();
     jolt.x = 0.0f;
     jolt.y = 0.0f;
     jolt.z = 0.0f;
@@ -1164,7 +1164,7 @@ public:
 };
 
 extern "C" {
-int fn_8018B06C(CarBody* body);
+int GetCarGear(CarBody* body);
 
 void PlayerDriver::vf4C(FieldSaver* s) {
     SaveField f[3] = {
@@ -1172,7 +1172,7 @@ void PlayerDriver::vf4C(FieldSaver* s) {
         {&autoClutch, 1, "auto_clutch"},
         {0, 0, 0},
     };
-    ((VPx*)input)->v24(fn_8018B06C(body));
+    ((VPx*)input)->v24(GetCarGear(body));
     s->Save(f);
 }
 
@@ -1236,12 +1236,12 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" {
 f32* fn_8018AE5C(CarBody* car);
 int fn_8018B084(CarBody* car);
-void fn_8018ADA4(CarBody* car, f32 v);
-void fn_8018ADB4(CarBody* car, f32 v);
-void fn_8018ADBC(CarBody* car, f32 v);
+void SetCarSteering(CarBody* car, f32 v);
+void SetCarThrottle(CarBody* car, f32 v);
+void SetCarBrake(CarBody* car, f32 v);
 void fn_8018ADC4(CarBody* car, f32 v);
-void fn_8018ADCC(CarBody* car, f32 v);
-void fn_8018ADD4(CarBody* car, int v);
+void SetCarHandbrake(CarBody* car, f32 v);
+void RequestCarGear(CarBody* car, int v);
 void fn_8018ADEC(CarBody* car);
 void fn_8018AE2C(CarBody* car, f32 v);
 void fn_8018AE34(CarBody* car, f32 v);
@@ -1372,11 +1372,11 @@ void PlayerDriver::vf48(void) {
     CarBody* c4;
     f32 initialSteer = 0.0f;
     st = input->Steer(sp);
-    fn_8018ADA4(body, dir * (initialSteer + st));
+    SetCarSteering(body, dir * (initialSteer + st));
     if (input->Clutch() < 0.25f) {
-        fn_8018ADB4(body, input->Throttle());
+        SetCarThrottle(body, input->Throttle());
     } else {
-        fn_8018ADB4(body, 0.0f);
+        SetCarThrottle(body, 0.0f);
     }
     body->f260E = input->v30();
     if (fn_801769CC()->type & 0x20000) {
@@ -1421,7 +1421,7 @@ void PlayerDriver::vf48(void) {
         rx.y *= m;
         rx.z *= m;
         PcAddScaled(&at, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
-        if (fn_8018B06C(body) < 0) {
+        if (GetCarGear(body) < 0) {
             if ((f32)__fabs(fwd) < 4.4444447f) {
                 rx.x *= kNegOne;
                 rx.y *= kNegOne;
@@ -1438,35 +1438,35 @@ void PlayerDriver::vf48(void) {
         NoseDown(this, air, fwd, f, at2);
     }
     if (f30 != 3) {
-        fn_8018ADBC(body, input->Speed());
+        SetCarBrake(body, input->Speed());
     } else {
-        fn_8018ADBC(body, 0.0f);
+        SetCarBrake(body, 0.0f);
     }
-    fn_8018ADCC(body, input->Clutch());
+    SetCarHandbrake(body, input->Clutch());
     fn_8018AE2C(body, input->v44());
     fn_8018AE34(body, dir * input->v48());
     cl = input->v18();
     if (input->v34() || f30 == 3) {
-        fn_8018ADD4(body, -1);
+        RequestCarGear(body, -1);
         car = body;
         if (VDot(&car->vel, &car->mtx.rot.z) < 6.6666665f ||
             input->Throttle() > 0.6f) {
-            fn_8018ADB4(body, MaxF(1.0f, input->Throttle()));
+            SetCarThrottle(body, MaxF(1.0f, input->Throttle()));
         } else {
-            fn_8018ADBC(body, 1.0f);
+            SetCarBrake(body, 1.0f);
             cl = 0.0f;
             if (body->f25D0 < 3500.0f) {
-                fn_8018ADB4(body, MaxF(1.0f, input->Throttle()));
+                SetCarThrottle(body, MaxF(1.0f, input->Throttle()));
             }
         }
     } else if (autoShift) {
-        if (body->f25CC > 0.0f || fn_8018B06C(body) > 0 ||
+        if (body->f25CC > 0.0f || GetCarGear(body) > 0 ||
             input->Throttle() > 0.5f) {
             fn_8018ADEC(body);
         }
     } else {
-        fn_8018ADD4(body, input->v20());
-        input->SetGear(fn_8018B06C(body));
+        RequestCarGear(body, input->v20());
+        input->SetGear(GetCarGear(body));
     }
     c = 1.0f - input->Clutch();
     fn_8018ADC4(body, MaxF(cl, c));
@@ -1482,11 +1482,11 @@ void PlayerDriver::vf48(void) {
     }
     hold = input->Busy();
     if (fn_801796B4() || fn_801796C4()) {
-        fn_8018ADBC(body, 1.0f);
-        fn_8018ADB4(body, 0.0f);
-        fn_8018ADA4(body, 0.0f);
+        SetCarBrake(body, 1.0f);
+        SetCarThrottle(body, 0.0f);
+        SetCarSteering(body, 0.0f);
         if (!autoShift) {
-            fn_8018ADD4(body, 0);
+            RequestCarGear(body, 0);
             input->SetGear(0);
         }
         fn_8018AE24(body, 0);
@@ -1505,9 +1505,9 @@ void PlayerDriver::vf48(void) {
         }
     }
     if (body->src->State()->hold) {
-        fn_8018ADBC(body, 1.0f);
-        fn_8018ADB4(body, 0.0f);
-        fn_8018ADA4(body, 0.0f);
+        SetCarBrake(body, 1.0f);
+        SetCarThrottle(body, 0.0f);
+        SetCarSteering(body, 0.0f);
     }
     yaw = -VDot(&jolt, &body->mtx);
     side = (f32)__fabs(VDot(&jolt, &body->mtx.rot.z));
@@ -1702,7 +1702,7 @@ void PlayerDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
 
 void PlayerDriver::vf2C(void) {
     U32(GetPhysStats(), 0x0) = 0;
-    s32 v = fn_801B2F54(index);
+    s32 v = GetDeityCarLap(index);
     S32(GetPhysStats(), 0x4) = v;
     f32 a = body->f25CC;
     F32(GetPhysStats(), 0x8) = a;

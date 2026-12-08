@@ -10,7 +10,7 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strncmp(const char* a, const char* b, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 GetMilliseconds(void);                   // milliseconds
 int GetConsoleSoundMode(void);                   // sound mode
 void GetOrSetOptionFloat(int owner, const char* key, f32* value);
@@ -106,7 +106,7 @@ public:
     virtual int vf14(void) { return 1; }
     virtual int Usable(void) { return 1; }
     virtual void SetListeners(void* listeners) {}
-    virtual void Shutdown(void) {}
+    virtual void End(void) {}
     virtual Sound* CreateSound(const char* name, int mode, int unscaled) { return new ("Null Sound") NullSound; }
 
     u32 data[3];  // offset 0x4: the caps
@@ -228,7 +228,7 @@ void ShutdownMixer(int destroy) {
     h = gMixerVolumeHandles.h;
     for (i = 0; i < gMixerVolumeHandles.count; h++, i++) {
         if (h->owner) {
-            fn_802E317C("mixer: \"%s\" never destroyed their volume handle", h->owner);
+            GamePanic("mixer: \"%s\" never destroyed their volume handle", h->owner);
         }
     }
     if (destroy) {
@@ -251,7 +251,7 @@ void ProcessSoundMixer(Mixer* m, int dontCare) {
         int ok = dontCare == 0;
         if (dontCare == 1 && m->Usable()) {
             ok = 1;
-            m->Shutdown();
+            m->End();
         }
         if (ok) {
             gMixerListData.list[gMixerListData.count++] = m;

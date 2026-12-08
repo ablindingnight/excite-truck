@@ -173,19 +173,19 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
 int RandomInt(int seed, int range);
 f32 GetWorldTime(void);
 f32 GetWorldFrameTime(void);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 ValueNode* FindTrackEffectNode(const char* name);
 ModelInfo* LoadModelInfo(const char* model);
 void ReleaseModelInfo(ModelInfo* m);
-const char* fn_802C9C24(const u8* tex);
+const char* GetImageRefName(const u8* tex);
 void AddModelRemaps(TexRemap* r, int n);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);
 int ResourceExists(const char* name);
 s32 mrModelLoad(const char* model, int a, int b);
 void mrModelUnload(s32 model);
 u32 SetRenderAmbientColor(u32 color);
-u32 fn_802C9994(u32 color);
-void fn_802C744C(s32 model, const Chunk* c);
+u32 SetRenderLightColor(u32 color);
+void DrawWholeModel(s32 model, const Chunk* c);
 int EfxRandomMod(int n);
 void fn_801E9DD4(const char* a, const char* b);
 void fn_801E9DD8(void);
@@ -193,7 +193,7 @@ int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
 }
 
 extern f32 __float_epsilon[];
-extern CarModel* lbl_80488648[8];
+extern CarModel* gCarModels[8];
 
 const char* lbl_8055C958 = "Andrew";
 const char* lbl_8055C964 = "chunk";
@@ -307,7 +307,7 @@ Chunks* CreateChunkSystem(ValueNode* vn, int type, const char* base, int inst, c
     case 3:
         return new ("wood chunk sys") WoodChunks(vn, base, inst, remap);
     default:
-        fn_802E317C("chunk: invalid chunk type %d", type);
+        GamePanic("chunk: invalid chunk type %d", type);
         return 0;
     }
 }
@@ -326,7 +326,7 @@ Chunks* GetOrCreateChunkSystem(const char* name) {
     }
     ValueNode* vn = FindTrackEffectNode(name);
     if (!vn) {
-        fn_802E317C("chunk: could not find table %s", name);
+        GamePanic("chunk: could not find table %s", name);
     }
     int type = ParseChunkTypeName(vn->GetValue("type"));
     const char* base = vn->GetValue("model_base");
@@ -375,7 +375,7 @@ void RemapModelTexture(const char* model, int id, const char* tex) {
     SafeStrCopy(r.newName, tex, 16);
     r.id = id;
     for (int i = 0; i < m->nElems; i++) {
-        SafeStrCopy(r.name, fn_802C9C24((u8*)m->elems + i * 0x10), 16);
+        SafeStrCopy(r.name, GetImageRefName((u8*)m->elems + i * 0x10), 16);
         AddModelRemaps(&r, 1);
     }
     ReleaseModelInfo(m);
@@ -388,7 +388,7 @@ int ParseChunkTypeName(const char* name) {
             return t[i].type;
         }
     }
-    fn_802E317C("chunk: invalid type '%s'", name);
+    GamePanic("chunk: invalid type '%s'", name);
     return 0;
 }
 }
@@ -420,7 +420,7 @@ int Bucket::Release(Chunks* sys) {
             return --entries[i].refs == 0;
         }
     }
-    fn_802E317C("chunk: could not find system %x in bucket", sys);
+    GamePanic("chunk: could not find system %x in bucket", sys);
     return 0;
 }
 
@@ -448,14 +448,14 @@ void CarChunks::Update(void) {
 void CarChunks::Draw(void) {
     Chunk* c;
     u32 c0 = SetRenderAmbientColor(0);
-    u32 c1 = fn_802C9994(0);
+    u32 c1 = SetRenderLightColor(0);
     c = chunks;
     for (int i = 0; i < count; c++, i++) {
         SetRenderAmbientColor(colors[c->color].dim);
-        fn_802C9994(colors[c->color].full);
-        fn_802C744C(models[c->model], c);
+        SetRenderLightColor(colors[c->color].full);
+        DrawWholeModel(models[c->model], c);
     }
-    fn_802C9994(c1);
+    SetRenderLightColor(c1);
     SetRenderAmbientColor(c0);
 }
 
@@ -504,7 +504,7 @@ static inline int Dim(u32 c) {
 }
 
 
-static inline CarModel* CarAt(u32 i) { return i < 8 ? lbl_80488648[i] : 0; }
+static inline CarModel* CarAt(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 
 void CarChunks::InitColors(void) {
     u32 i;
@@ -616,7 +616,7 @@ void TerrainChunks::Update(void) {
 void TerrainChunks::Draw(void) {
     Chunk* c = chunks;
     for (int i = 0; i < count; c++, i++) {
-        fn_802C744C(models[c->model], c);
+        DrawWholeModel(models[c->model], c);
     }
 }
 
@@ -759,7 +759,7 @@ void WoodChunks::Update(void) {
 void WoodChunks::Draw(void) {
     WoodChunk* c = chunks;
     for (int i = 0; i < count; c++, i++) {
-        fn_802C744C(models[c->model], (const Chunk*)c);
+        DrawWholeModel(models[c->model], (const Chunk*)c);
     }
 }
 

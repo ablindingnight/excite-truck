@@ -25,11 +25,11 @@ double cos(double x);
 double sin(double x);
 double ceil(double x);
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 int GetMilliseconds(void);                   // milliseconds
 int ResourceExists(const char* name);       // file exists
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 ValueNode* GetUMatGlobalParams(void);
 void RecordStatValue(const char* name, s32* value);
@@ -45,7 +45,7 @@ f32 fn_801DCF48(Vec3* n, f32 x, f32 z);  // ground height
 f32 Remap(float, float, float, float, float);
 extern "C" {
 void ShrinkStackBlock(void* p, s32 shrink);         // MemShrink
-void fn_80265DCC(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
+void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 struct XSeg* FindExtensionByType(void* line, struct XSeg* prev);
 #ifdef __MWERKS__
 void fn_80136414(struct XSample* out, void* it, int idx);
@@ -62,7 +62,7 @@ static inline void fn_80136414(struct XSample* out, void* it, int idx) {
 }
 #endif
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 s32 GetSwlMapTexture(void);
 s32 GetRoadOpacityTexture(void);
 void SetGroundLayerTexture(s32 tex, int stage);
@@ -97,7 +97,7 @@ public:
     virtual void* Get(int i);  // 0xC
 };
 
-extern "C" XPathSet* fn_80156A40(void);
+extern "C" XPathSet* GetRacingLines(void);
 
 struct XNode {
     f32 x;        // offset 0x0
@@ -435,7 +435,7 @@ struct TexEntry {
         name = n;
         tex = LoadTex(n);
         if (tex == -2 && *n) {
-            fn_802E317C("XLFanEmitter: Can't find texture %s", n);
+            GamePanic("XLFanEmitter: Can't find texture %s", n);
         }
         head = 0;
         prio = p;
@@ -445,7 +445,7 @@ struct TexEntry {
         tex = LoadTex(n);
         name = n;
         if (tex == -2 && *name) {
-            fn_802E317C("XLFanEmitter: Can't find texture %s", name);
+            GamePanic("XLFanEmitter: Can't find texture %s", name);
         }
     }
     const char* name;  // offset 0x0
@@ -489,7 +489,7 @@ s32 fn_802B8E50(const char* name) {
         ok = 1;
     }
     if (ok) {
-        return fn_802CAC28(name, 0);
+        return LoadTextureByName(name, 0);
     }
     return -2;
 }
@@ -744,7 +744,7 @@ void AddRacingLine(void* line, int idx) {
     XSample smp;
     ScopeTimer timer("XLAddRacingLine");
     if (!line) {
-        line = fn_80156A40()->Get(0);
+        line = GetRacingLines()->Get(0);
     }
     LineFollower it;
     it.SetLine((CenterLine*)line);
@@ -781,7 +781,7 @@ void AddRacingLine(void* line, int idx) {
 void XLAddRacingLines(void) {
     ScopeTimer timer("XLAddRacingLines");
     InlineVec<void*, 4> lines;
-    void* first = fn_80156A40()->Get(0);
+    void* first = GetRacingLines()->Get(0);
     void* l = first;
     int i = 0;
     while (lines.count + 1 <= lines.cap && i < 3) {
@@ -790,7 +790,7 @@ void XLAddRacingLines(void) {
             slot = l;
         }
         i++;
-        l = fn_80156A40()->Get(i);
+        l = GetRacingLines()->Get(i);
         if (l == first || !l) {
             break;
         }
@@ -913,7 +913,7 @@ void XLEndAddObjects(void) {
         FillFanCellItems(sz);
     }
     lbl_8055FA80->Shrink();
-    fn_80265DCC(lbl_804BFFF4.data, lbl_804BFFF4.count, 4, CompareTexEntryPrio);
+    SortArray(lbl_804BFFF4.data, lbl_804BFFF4.count, 4, CompareTexEntryPrio);
 }
 
 void SetXLItemOn(Item* it, u8 on) { it->on = on; }
@@ -1016,7 +1016,7 @@ void DrawPrio999Decals(void* verts, int nverts) {
                     it->Clear();
                 }
                 fn_802DC134();
-                fn_802C8D74();
+                EndTexturedDraw();
                 break;
             case 2: {
 
@@ -1029,7 +1029,7 @@ void DrawPrio999Decals(void* verts, int nverts) {
                 SetGroundLayerTexture(-1, 1);
                 SetGroundLayerTexture(-1, 2);
                 fn_802DC27C();
-                fn_802C8D74();
+                EndTexturedDraw();
                 break;
             }
             }
@@ -1086,7 +1086,7 @@ void DrawTransparentObjects(void* verts, int nverts) {
                     it->Clear();
                 }
                 fn_802DC134();
-                fn_802C8D74();
+                EndTexturedDraw();
                 break;
             case 2: {
 
@@ -1099,7 +1099,7 @@ void DrawTransparentObjects(void* verts, int nverts) {
                 SetGroundLayerTexture(-1, 1);
                 SetGroundLayerTexture(-1, 2);
                 fn_802DC27C();
-                fn_802C8D74();
+                EndTexturedDraw();
                 break;
             }
             }

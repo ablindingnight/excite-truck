@@ -14,7 +14,7 @@ int strcasecmp(const char* a, const char* b);
 struct GTextFont;
 GTextFont* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(GTextFont* font);
-int fn_80232B70(GTextFont* font);  // font height
+int GetGTextFontHeight(GTextFont* font);  // font height
 f32 GetEffectsVolume(void);      // effects volume
 }
 
@@ -264,7 +264,7 @@ TextStyle* UIObjectsImpl::SetStyle(const char* name, u32 flags, int size, u32 co
         TextStyle* s = fonts.data[i].style;
         s->flags = (s->flags & ~7) | (flags & 7);
         s->flags = (s->flags & ~0x58) | (flags & 0x78);
-        int h = fn_80232B70(s->font);
+        int h = GetGTextFontHeight(s->font);
         s->scale = (f32)size / (f32)h;
         s->color = color;
         return s;

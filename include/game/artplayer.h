@@ -8,13 +8,13 @@ struct ArtList;   // artanim.cpp
 
 // A player for a set of named art animations (artanim.cpp): add by name, start/pause/resume, update and draw
 // through an optional art transform. awards, betarace, crushmaster, ringchal and zone own one. Names are guesses.
-class ArtPlayer {
+class ArtAnimManager {
 public:
-    ArtPlayer(int n);
-    ~ArtPlayer(void);
+    ArtAnimManager(int n);
+    ~ArtAnimManager(void);
     int Add(const char* name, int map);
     void Start(int i);
-    void Pause(int i);
+    void PauseAnim(int i);
     void Resume(int i);
     void StopAll(void);
     void Rewind(void);

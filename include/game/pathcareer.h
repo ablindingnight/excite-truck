@@ -12,10 +12,10 @@ void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(i
 void fn_802840F4(void);
 void fn_802840F8(void);
 int GetLastKeyChannel(void);
-void fn_80137C84(int a, int b);
+void SetPlayerController(int a, int b);
 void ShowUnlockedCarsBetweenPoints(s32 a, s32 b, void* list, s32* x);
 void TallyRunAchievements(void);
-void fn_802E7128(void);
+void SaveMemCard(void);
 }
 
 #include "game/grades.h"
@@ -273,7 +273,7 @@ void InitializeCareerEvents(void);
 void UnloadAllSlotPaths(void);
 Path* GetCareerPath(int i);
 int fn_8027B94C(int i);
-int fn_8027BAB8(IPath* p);
+int IsEventPathDone(IPath* p);
 void fn_8027BCC0(int difficulty, s32* total, s32* max);
 void fn_8027BCC8(int difficulty, s32* total, s32* max);
 void AddSneakerHighScores(void);

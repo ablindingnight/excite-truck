@@ -143,18 +143,18 @@ void* memset(void* p, int c, size_t n);
 double sqrt(double x);
 double sin(double x);
 double cos(double x);
-s32 fn_802C2C00(s32 mode);
+s32 SetFogEnabled(s32 mode);
 void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
 void SetDrawAlpha(f32 alpha);
-void fn_802C9904(void);
-void fn_802C744C(s32 model, f32 m[4][3]);
+void ResetTevAlpha(void);
+void DrawWholeModel(s32 model, f32 m[4][3]);
 void DrawModelMasked(s32 model, f32 m[4][3], s32 a, u32 mask);
 // PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
 void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32 m[4][3], const char* fmt, f32 scale,
                  f32 xs, ...);
 s32 mrModelLoad(const char* name, int a, int b);
 s32 gTextGetFont(const char* name);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 int sscanf(const char* s, const char* fmt, ...);
 char* strstr(const char* s, const char* sub);
 int strcmp(const char* a, const char* b);
@@ -163,7 +163,7 @@ void ReleaseGTextFont(s32 h);
 void BeginUIText(void);
 void fn_802389E4(void);
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
-void fn_80238B44(int x, int y, int w, int h, u32 color);
+void DrawUIRect(int x, int y, int w, int h, u32 color);
 void mrModelUnload(s32 model);
 u32 GetMilliseconds(void);
 void DebugPrint(const char* fmt, ...);
@@ -408,7 +408,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
                 }
             }
         } else {
-            fn_802E317C("artanim: unknown elem type %s", type);
+            GamePanic("artanim: unknown elem type %s", type);
         }
     }
     // The path loops count with the local nPaths (retail CTR loop); possible once the 12-byte vectors became
@@ -441,7 +441,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             } else {
                 const char* q = n->GetString("q", "0,0,0,1");
                 if (sscanf(q, "%f,%f,%f,%f", &key->q.x, &key->q.y, &key->q.z, &key->q.w) != 4) {
-                    fn_802E317C("artanim: bad quaternion %s in %s", q, name);
+                    GamePanic("artanim: bad quaternion %s in %s", q, name);
                 }
             }
             if (n->Has("xy")) {
@@ -628,7 +628,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
     ValVec3 pos;
     ValVec3 scale;
     f32 off[3];
-    s32 save = fn_802C2C00(0);
+    s32 save = SetFogEnabled(0);
     for (int i = 0; i < a->nPaths; i++) {
         ArtPath* p = &a->paths[i];
         for (int k = 0; k < p->nKeys - 1; k++) {
@@ -694,11 +694,11 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     SetDrawAlpha(alpha);
                     s32 group = e->model.mapped ? *e->model.mapped : e->model.group;
                     if (group < 0) {
-                        fn_802C744C(e->handle, m);
+                        DrawWholeModel(e->handle, m);
                     } else {
                         DrawModelMasked(e->handle, m, -1, 1 << group);
                     }
-                    fn_802C9904();
+                    ResetTevAlpha();
                 } else if (e->type == 1) {
                     u32 c = e->text.color;
                     f32 av = alpha * (f32)(c >> 24);
@@ -714,7 +714,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
             }
         }
     }
-    fn_802C2C00(save);
+    SetFogEnabled(save);
 }
 
 void DrawArtAnimViewer(void) {
@@ -724,7 +724,7 @@ void DrawArtAnimViewer(void) {
     }
     f32 t = 0.001f * (s32)(now - lbl_8055F944);
     BeginUIText();
-    fn_80238B44(0, 0, 300, 50, 0xC0000000);
+    DrawUIRect(0, 0, 300, 50, 0xC0000000);
     int valid = 0;
     if (gArtTimingSelection >= 0 && gArtTimingSelection < lbl_8055F93C) {
         valid = 1;
@@ -766,7 +766,7 @@ int HandleArtTimingKey(int key) {
 
 }  // extern "C"
 
-ArtPlayer::ArtPlayer(int n) {
+ArtAnimManager::ArtAnimManager(int n) {
     list = new ("anim_list") ArtList(n);
     t = gPhysicsTime;
 }
@@ -774,14 +774,14 @@ ArtPlayer::ArtPlayer(int n) {
 // Releases the animations, last entry first, and empties the list. It has to be an inline with the count read
 // through the list's accessor: that keeps the counter an object of its own, numbered above the loop's offset walker
 // (helper and accessor names unproven).
-inline void ArtPlayer::FreeAnims(void) {
+inline void ArtAnimManager::FreeAnims(void) {
     for (int i = list->Count(); i-- > 0;) {
         ReleaseArtAnim(list->At(i)->anim);
     }
     list->count = 0;
 }
 
-ArtPlayer::~ArtPlayer(void) {
+ArtAnimManager::~ArtAnimManager(void) {
     FreeAnims();
     ArtList* l = list;
     if (l) {
@@ -790,7 +790,7 @@ ArtPlayer::~ArtPlayer(void) {
     }
 }
 
-int ArtPlayer::Add(const char* name, int map) {
+int ArtAnimManager::Add(const char* name, int map) {
     ArtAnim* anim = LoadArtAnim(name, (ArtMap*)map);
     if (anim) {
         int k;
@@ -813,7 +813,7 @@ int ArtPlayer::Add(const char* name, int map) {
     return -1;
 }
 
-void ArtPlayer::Start(int i) {
+void ArtAnimManager::Start(int i) {
     ArtAnimEntry* item = &list->items[i];
     if (!item->active) {
         item->active = 1;
@@ -822,7 +822,7 @@ void ArtPlayer::Start(int i) {
     }
 }
 
-void ArtPlayer::Pause(int i) {
+void ArtAnimManager::PauseAnim(int i) {
     ArtAnimEntry* item = &list->items[i];
     if (!item->paused) {
         if (!item->active) {
@@ -835,20 +835,20 @@ void ArtPlayer::Pause(int i) {
     }
 }
 
-void ArtPlayer::Resume(int i) {
+void ArtAnimManager::Resume(int i) {
     ArtAnimEntry* item = &list->items[i];
     if (item->paused) {
         item->paused = 0;
     }
 }
 
-void ArtPlayer::StopAll(void) {
+void ArtAnimManager::StopAll(void) {
     for (int i = 0; i < list->count; i++) {
         list->items[i].active = 0;
     }
 }
 
-void ArtPlayer::Rewind(void) {
+void ArtAnimManager::Rewind(void) {
     for (int i = 0; i < list->count; i++) {
         if (list->items[i].active) {
             list->items[i].t0 = t - list->items[i].anim->length;
@@ -856,7 +856,7 @@ void ArtPlayer::Rewind(void) {
     }
 }
 
-void ArtPlayer::Update(void) {
+void ArtAnimManager::Update(void) {
     t = gPhysicsTime;
     for (int i = 0; i < list->count; i++) {
         ArtAnimEntry* item = &list->items[i];
@@ -870,7 +870,7 @@ void ArtPlayer::Update(void) {
     }
 }
 
-void ArtPlayer::Draw(ArtXform* xf) {
+void ArtAnimManager::Draw(ArtXform* xf) {
     for (int i = 0; i < list->count; i++) {
         ArtAnimEntry* item = &list->items[i];
         if (item->active) {

@@ -8,11 +8,11 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void GetLocalizedString(const char* event_path);
-void fn_80265DCC(void* base, int num, int size, int (*cmp)(const void*, const void*));
+void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));
 s32 GetCurrentSlotPoints(void);
 int fn_8027DE68(int);
 }  // extern "C"
@@ -94,7 +94,7 @@ void LoadUnlockables(void) {
             u->order = order++;
         }
     }
-    fn_80265DCC(gUnlockables.data, gUnlockables.count, sizeof(Unlockable), CompareUnlockables);
+    SortArray(gUnlockables.data, gUnlockables.count, sizeof(Unlockable), CompareUnlockables);
 }
 
 static inline int FindChassisUnlock(const char* name) {
@@ -197,7 +197,7 @@ s32 GetMaxExcitePoints(void) {
             return gUnlockables.data[i].points;
         }
     }
-    fn_802E317C("Unlockable: didn't find \"%s\" unlockable!", type);
+    GamePanic("Unlockable: didn't find \"%s\" unlockable!", type);
     return 0;
 }
 

@@ -11,7 +11,7 @@ void* memset(void* dst, int c, size_t n);
 void PhysicsAddMessage(const char* name, s32* offset);  // find an animation slot
 void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);
-void fn_802C744C(void* model, const void* frame);
+void DrawWholeModel(void* model, const void* frame);
 void DrawModelMasked(s32 sprite, const void* frame, s32 tex, s32 size);
 void MarkBoneMgrDirty(void);
 s32 fn_802C7A40(int a, void* buf, int size, int b, const void* src, int c);
@@ -124,7 +124,7 @@ AnimModel::AnimModel(const char* name, const char* model) {
 
 AnimModel::~AnimModel(void) { mrModelUnload(model); }
 
-void AnimModel::Draw(void) { fn_802C744C(model, &frame); }
+void AnimModel::Draw(void) { DrawWholeModel(model, &frame); }
 
 AnimPoint::AnimPoint(const char* name) {
     Bind(name);

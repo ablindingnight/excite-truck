@@ -115,10 +115,10 @@ int strcasecmp(const char* a, const char* b);
 int strncmp(const char* a, const char* b, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 int IsPhysicsPaused(void);
-int fn_801E85A4(void);  // player views
+int GetViewCount(void);  // player views
 int GetWorldNumPlayers(void);  // max player views
 PlainValMatrix* GetViewCamera(int i);
 void GetViewRect(s32* x, s32* y, s32* w, s32* h, int i);
@@ -134,8 +134,8 @@ void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* c);
 ValueTable* GetTrackEffectTable(int i);
-void fn_802C92D0(void);
-void fn_802C92D8(void);
+void Begin2DUntexturedDraw(void);
+void End2DDraw(void);
 void DrawFilledRect(s32 x, s32 y, s32 w, s32 h, u32 color);
 void DebugPrint(const char* fmt, ...);
 }
@@ -204,7 +204,7 @@ void CleanupParticleEffects(void) {
 
 void fn_8029F124(void) {
     UpdateEmitterSystems();
-    for (int i = 0; i < fn_801E85A4(); i++) {
+    for (int i = 0; i < GetViewCount(); i++) {
         gFullScreenTints[i] = 0;
     }
 }
@@ -241,15 +241,15 @@ void UpdateParticleEmitters(void) {
 
 void DrawScreenTints(void) {
     fn_802029FC();
-    for (int i = 0; i < fn_801E85A4(); i++) {
-        if (fn_801E85A4() == 1) {
-            fn_802C92D0();
+    for (int i = 0; i < GetViewCount(); i++) {
+        if (GetViewCount() == 1) {
+            Begin2DUntexturedDraw();
             if (gFullScreenTints[i] >> 24) {
                 s32 x, y, w, h;
                 GetViewRect(&x, &y, &w, &h, i);
                 DrawFilledRect(x, y, w, h, gFullScreenTints[i]);
             }
-            fn_802C92D8();
+            End2DDraw();
         }
         gFullScreenTints[i] = 0;
     }
@@ -380,7 +380,7 @@ void ReadEmitterInstance(ValueNode* node) {
 
 void LoadParticleEmitters(void) {
     lbl_804B9B7C.n = 0;
-    ValueTable* t = fn_80131810("partemit.val");
+    ValueTable* t = TryLoadValueTable("partemit.val");
     if (t) {
         int i = 0;
         ValueNode* n = t->GetChild(i++);
@@ -515,7 +515,7 @@ void SpawnParticleChunks(const EmitterDef* d, const Spawn* s) {
 
 void ApplyEmitterFog(const EmitterDef* d, const Spawn* s) {
     f32 a;
-    for (int i = 0; i < fn_801E85A4(); i++) {
+    for (int i = 0; i < GetViewCount(); i++) {
         PlainValMatrix v = *GetViewCamera(i);
         RVec3 p;
         RVec3 diff;

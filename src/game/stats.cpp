@@ -12,7 +12,7 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 void* memmove(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
@@ -382,7 +382,7 @@ BOOL RealStatistic::IsNewRecord(f32 v) {
         }
         switch (compare) {
         default:
-            fn_802E317C("RealStatistic: stat type %x has invalid compare type %x!", GetType(),
+            GamePanic("RealStatistic: stat type %x has invalid compare type %x!", GetType(),
                         GetType() & STF_COMPARE_MASK);
         case STF_COMPARE_HIGHER:
             return v > best;
@@ -418,7 +418,7 @@ BOOL IntStatistic::IsNewRecord(s32 v) {
         }
         switch (GetType() & STF_COMPARE_MASK) {
         default:
-            fn_802E317C("IntStatistic: stat type %x has invalid compare type %x!", GetType(),
+            GamePanic("IntStatistic: stat type %x has invalid compare type %x!", GetType(),
                         GetType() & STF_COMPARE_MASK);
         case STF_COMPARE_HIGHER:
             return v > best;
@@ -458,7 +458,7 @@ StatEntry* CreateStat(int identity, u32 type, const char* name) {
     StatEntry* e;
 
     if (gStatLists[identity]->count + 1 > gStatLists[identity]->max) {
-        fn_802E317C("Stats: create_stat couldn't add a stat to identity %d; try increasing MAX_STATS_PER_IDENTITY "
+        GamePanic("Stats: create_stat couldn't add a stat to identity %d; try increasing MAX_STATS_PER_IDENTITY "
                     "from %d",
                     identity, MAX_STATS_PER_IDENTITY);
     }
@@ -501,7 +501,7 @@ const StatTypeInfo* GetStatTypeInfo(s32 type) {
             return info;
         }
     }
-    fn_802E317C("Stats: get_stat_type_info called with invalid type %d", type);
+    GamePanic("Stats: get_stat_type_info called with invalid type %d", type);
     return NULL;
 }
 
@@ -528,7 +528,7 @@ HighScoreList* FindHighScoreList(int identity, const char* name, s32 key, BOOL c
     }
     DebugPrint("Stats: creating a new high score list for %s", name);
     if (empty == NULL) {
-        fn_802E317C("Stats: didn't find an empty slot for %s!", name);
+        GamePanic("Stats: didn't find an empty slot for %s!", name);
     }
     memset(empty, 0, sizeof(HighScoreList));
     empty->name = gStatsStrings->Intern(name);
@@ -560,7 +560,7 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
             FormatDistanceValue(buf, size, 1, v);
             break;
         default:
-            fn_802E317C("stats: unit type (%x) is not value with data type STF_DATA_TYPE_REAL", type & STF_UNIT_MASK);
+            GamePanic("stats: unit type (%x) is not value with data type STF_DATA_TYPE_REAL", type & STF_UNIT_MASK);
         case 0x4000:
             SafeSprintf(buf, size, "%.1f", v);
             break;
@@ -582,14 +582,14 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
             SafeSprintf(buf, size, "%d %s", value, GetLocalizedString("Records:JUMP_COMBO_UNITS") + 1);
             break;
         default:
-            fn_802E317C("stats: unit type (%x) is not value with data type STF_DATA_TYPE_INT", type & STF_UNIT_MASK);
+            GamePanic("stats: unit type (%x) is not value with data type STF_DATA_TYPE_INT", type & STF_UNIT_MASK);
         case 0x4000:
             SafeSprintf(buf, size, "%d", value);
             break;
         }
         break;
     default:
-        fn_802E317C("stats: unknown data type field (%x)", type & STF_DATA_TYPE_MASK);
+        GamePanic("stats: unknown data type field (%x)", type & STF_DATA_TYPE_MASK);
         SafeSprintf(buf, size, "INVALID_DATA_TYPE");
         break;
     }
@@ -604,7 +604,7 @@ u32 GetStatTypeFromIndex(u32 index) {
             return *(u32*)&info->type;
         }
     }
-    fn_802E317C("Stats: get_from_index called with invalid index %d", index);
+    GamePanic("Stats: get_from_index called with invalid index %d", index);
     return 0;
 }
 
@@ -829,7 +829,7 @@ int CompareStatValues(StatEntry* a, int a_slot, StatEntry* b, int b_slot) {
                     }
                     return 1;
                 default:
-                    fn_802E317C("compare_stats: invalid stat compare type %x", a->type & STF_COMPARE_MASK);
+                    GamePanic("compare_stats: invalid stat compare type %x", a->type & STF_COMPARE_MASK);
                     return 0;
                 }
             case STF_DATA_TYPE_INT:
@@ -839,11 +839,11 @@ int CompareStatValues(StatEntry* a, int a_slot, StatEntry* b, int b_slot) {
                 case STF_COMPARE_HIGHER:
                     return (s32)av->value > (s32)bv->value ? -1 : 1;
                 default:
-                    fn_802E317C("compare_stats: invalid stat compare type %x", a->type & STF_COMPARE_MASK);
+                    GamePanic("compare_stats: invalid stat compare type %x", a->type & STF_COMPARE_MASK);
                     return 0;
                 }
             default:
-                fn_802E317C("compare_stats: invalid stat data type %x", a->type & STF_DATA_TYPE_MASK);
+                GamePanic("compare_stats: invalid stat data type %x", a->type & STF_DATA_TYPE_MASK);
                 return 0;
             }
         }

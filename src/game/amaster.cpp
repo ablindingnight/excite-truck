@@ -8,7 +8,7 @@
 #include "game/gamedb.h"
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void InitTutorial(void);
 void ShutdownTutorialChallenges(void);
 void StartTutorialChallenge(void);
@@ -19,7 +19,7 @@ int HandleTutorialKey(int a, int b);
 int fn_80161B94(void);
 int IsTutorialDone(int car);
 int fn_80161BDC(int a, int b, int c);
-int fn_80161C38(void);
+int IsTutorialTaskActive(void);
 void fn_8027DED8(int car, struct Damage* d);
 int fn_801CB6B4(int a, int b, int c);
 void TeleportCarToTrack(int car);
@@ -93,7 +93,7 @@ GameMode* CreateArenaMaster(const RaceSetup* s) {
     case 0x180304:
         return CreateCrushMaster(s);
     default:
-        fn_802E317C("Can't create master for arena event 0x%x", s->opts.type);
+        GamePanic("Can't create master for arena event 0x%x", s->opts.type);
         return NULL;
     }
 }
@@ -227,7 +227,7 @@ int fn_801B8848(void) { return gCurrentArenaMaster->vf34(); }
 int fn_801B885C(int p) { return gCurrentArenaMaster->vf3C(p); }
 
 int fn_801B8874(void) {
-    if (fn_80161C38()) {
+    if (IsTutorialTaskActive()) {
         DrawTutorial();
         return 1;
     }
@@ -235,7 +235,7 @@ int fn_801B8874(void) {
 }
 
 f32 fn_801B88BC(void) {
-    if (fn_80161C38()) {
+    if (IsTutorialTaskActive()) {
         return GetTutorialTime();
     } else {
         return gCurrentArenaMaster->vf38();

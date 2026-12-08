@@ -14,7 +14,7 @@ char* strncpy(char* dst, const char* src, size_t n);
 int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
@@ -133,7 +133,7 @@ ModeInfo* GetModeInfo(int mode) {
         }
     }
     if (i >= 5) {
-        fn_802E317C("get_mode_info: can't find mode %d", mode);
+        GamePanic("get_mode_info: can't find mode %d", mode);
     }
     return &gModeInfo[i];
 }
@@ -202,7 +202,7 @@ Event* FindReserveEvent(int track, int n) {
             k++;
         }
     }
-    fn_802E317C("Eve: Victor sucks.  Tried to find eve %d, reserve contest %d.", track, n);
+    GamePanic("Eve: Victor sucks.  Tried to find eve %d, reserve contest %d.", track, n);
     return NULL;
 }
 
@@ -218,7 +218,7 @@ Event* FindTrackEvent(int track, int n) {
             k++;
         }
     }
-    fn_802E317C("Eve: Chris sucks.  Tried to find eve %d, contest %d.", track, n);
+    GamePanic("Eve: Chris sucks.  Tried to find eve %d, contest %d.", track, n);
     return NULL;
 }
 
@@ -316,7 +316,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     }
     SafeStrCopy(t->track, node->GetValue("track"), sizeof(t->track));
     if (FindTrack(t->track) == -1) {
-        fn_802E317C("Eve(%s):  I don't know track '%s'", file, t->track);
+        GamePanic("Eve(%s):  I don't know track '%s'", file, t->track);
     }
     t->sort_minor = 1;
     t->sort_major = 1;
@@ -325,7 +325,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     if (node->Has("car_class")) {
         t->car_class = GetCarClassIdByName(node->GetValue("car_class"));
         if (t->car_class == 6) {
-            fn_802E317C("Eve(%s): Invalid car_class name for eve %s", file, t->name);
+            GamePanic("Eve(%s): Invalid car_class name for eve %s", file, t->name);
         }
     } else {
         t->car_class = 1;
@@ -335,11 +335,11 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     if (t->chassis != NULL) {
         for (i = 0; t->chassis->GetPair(i, &chassis, &value); i++) {
             if (FindCarClassByChassis(chassis) == 6) {
-                fn_802E317C("Eve: %s chassis allowed has invalid chassis %s", t->name, chassis);
+                GamePanic("Eve: %s chassis allowed has invalid chassis %s", t->name, chassis);
             }
         }
         if (i > MAX_CHASSIS_ALLOWED) {
-            fn_802E317C("Eve: %s has too many chassis allowed (%d requested, %d max)", t->name, i,
+            GamePanic("Eve: %s has too many chassis allowed (%d requested, %d max)", t->name, i,
                         MAX_CHASSIS_ALLOWED);
         }
     }
@@ -352,7 +352,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     CheckNoField("purse", node, t->name);
     if (node->Has("speed_factor") || node->Has("skill_range")) {
         if (!node->Has("speed_factor") || !node->Has("skill_range")) {
-            fn_802E317C("eve: Eve %s must have both speed_factor and skill_range or neither", t->name);
+            GamePanic("eve: Eve %s must have both speed_factor and skill_range or neither", t->name);
         }
     }
     terrain = node->GetInt("terrain_mask", 0);
@@ -361,10 +361,10 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
             Event* e;
 
             if (gEventCount >= MAX_EVENTS) {
-                fn_802E317C("Eve: too many overall contests (%d), ask a programmer to increase", gEventCount);
+                GamePanic("Eve: too many overall contests (%d), ask a programmer to increase", gEventCount);
             }
             if (t->num_contests >= MAX_CONTESTS) {
-                fn_802E317C("Eve: %s has too many contests (%d), ask a programmer to increase", t->name,
+                GamePanic("Eve: %s has too many contests (%d), ask a programmer to increase", t->name,
                             t->num_contests);
             }
             e = &gEventTable[gEventCount];
@@ -374,16 +374,16 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
             if (c->Has("event_type")) {
                 e->type = FindEventType(c->GetValue("event_type"));
                 if (e->type == 0) {
-                    fn_802E317C("Eve %s, contest %d has bad event_type", t->name, gEventCount + 1);
+                    GamePanic("Eve %s, contest %d has bad event_type", t->name, gEventCount + 1);
                 }
             } else {
-                fn_802E317C("Eve %s, contest %d has no event_type", t->name, gEventCount + 1);
+                GamePanic("Eve %s, contest %d has no event_type", t->name, gEventCount + 1);
             }
             sprintf(title, "%s: %s", t->name, GetEventTypeDisplayName(e->type));
             e->laps = c->GetInt("laps", 0);
             e->drivers = c->GetInt("max_cars", MAX_CARS);
             if (e->drivers > MAX_CARS) {
-                fn_802E317C("Eve: %s has %d cars, %d is max", title, e->drivers, MAX_CARS);
+                GamePanic("Eve: %s has %d cars, %d is max", title, e->drivers, MAX_CARS);
             }
             e->terrain = c->GetInt("terrain_mask", -1);
             if (e->terrain == 0xFFFFFFFF) {
@@ -404,11 +404,11 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
             CheckNoField("time", c, title);
             if (c->Has("speed_factor") || c->Has("skill_range")) {
                 if (!c->Has("speed_factor") || !c->Has("skill_range")) {
-                    fn_802E317C("Eve: %s must have both speed_factor and skill_range or neither", title);
+                    GamePanic("Eve: %s must have both speed_factor and skill_range or neither", title);
                 }
             }
             if ((e->type & 0x400) && e->drivers * 2 > MAX_CARS) {
-                fn_802E317C("Eve: %s has too many vehicles (%d cars + %d trailers > %d max)", title, e->drivers,
+                GamePanic("Eve: %s has too many vehicles (%d cars + %d trailers > %d max)", title, e->drivers,
                             e->drivers, MAX_CARS);
             }
             gEventCount++;
@@ -416,7 +416,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
         }
     }
     if (t->num_contests <= 0) {
-        fn_802E317C("Eve: eve %s has no contests!", t->name);
+        GamePanic("Eve: eve %s has no contests!", t->name);
     }
 }
 
@@ -435,12 +435,12 @@ void ParseEveTable(ValueTable* table, const char* file) {
         for (i = 0; (c = table->GetChild(i)) != NULL; i++) {
             if (strcasecmp(c->GetName(), "include") == 0) {
                 if (!ResourceExists(c->GetValue("name"))) {
-                    fn_802E317C("eve: Can't include \"%s\", no such resource", c->GetValue("name"));
+                    GamePanic("eve: Can't include \"%s\", no such resource", c->GetValue("name"));
                 }
                 LoadEveFile(c->GetString("name", NULL));
             } else if (strcasecmp(c->GetName(), "eve") == 0) {
                 if (gTrackCount >= MAX_TRACKS) {
-                    fn_802E317C("Too many eves (more than %d) increase MAX_EVES", gTrackCount - 1);
+                    GamePanic("Too many eves (more than %d) increase MAX_EVES", gTrackCount - 1);
                 }
                 if (IsEveAllowed(c)) {
                     ParseTrack(&gTrackTable[gTrackCount], gTrackCount, c, file);
@@ -448,7 +448,7 @@ void ParseEveTable(ValueTable* table, const char* file) {
                 }
             } else if (strcasecmp(c->GetName(), "myo_eve") == 0) {
                 if (gMakeYourOwnTrackCount >= MAX_TRACKS) {
-                    fn_802E317C("Too many make-your-own eves (more than %d) - increase MAX_EVES", gMakeYourOwnTrackCount - 1);
+                    GamePanic("Too many make-your-own eves (more than %d) - increase MAX_EVES", gMakeYourOwnTrackCount - 1);
                 }
                 if (IsEveAllowed(c)) {
                     ParseTrack(&gMakeYourOwnTracks[gMakeYourOwnTrackCount].track, -1 - gMakeYourOwnTrackCount, c, file);
@@ -466,7 +466,7 @@ void ParseEveTable(ValueTable* table, const char* file) {
 
 void CheckNoField(const char* key, ValueNode* node, const char* what) {
     if (node->Has(key)) {
-        fn_802E317C("Eve: %s shouldn't have a %s field", what, key);
+        GamePanic("Eve: %s shouldn't have a %s field", what, key);
     }
 }
 

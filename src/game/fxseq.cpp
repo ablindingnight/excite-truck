@@ -10,7 +10,7 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // resource exists
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
@@ -99,7 +99,7 @@ static FXElem* CreateElem(ValueNode* node) {
         found = 1;
     }
     if (!found) {
-        fn_802E317C("efx-seq: Don't recognize type %s", name);
+        GamePanic("efx-seq: Don't recognize type %s", name);
     }
     return elem;
 }

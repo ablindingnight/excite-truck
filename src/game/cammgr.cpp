@@ -74,7 +74,7 @@ extern f32 gCameraFov;
 // A scratch 3x4 matrix.
 #include "game/mtx34.h"
 
-extern Mtx34 lbl_80499050;
+extern Mtx34 gFreeCamPose;
 extern f32 gPhysicsTime;
 extern f32 lbl_8055C4E0;
 extern f32 lbl_8055C4E4;
@@ -789,7 +789,7 @@ void CleanupCameraManager(void) {
 
 CamPose* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 
-CamRec* fn_802678E4(int i) { return GetCameraRecord(i); }
+CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 
 // What the sound listener follows: the target car and this camera's pose.
 struct ListenerRef {
@@ -798,7 +798,7 @@ struct ListenerRef {
     void* vel;  // offset 0x8
 };
 
-void fn_8020655C(const ListenerRef& l, int i);
+void SetSoundListener(const ListenerRef& l, int i);
 int ApplyInterludeCamera(CamView* view, int idx);
 void SelectJumpCam(int target, int idx);
 int GetJumpCamBlend(int target, f32* out);
@@ -886,7 +886,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     }
     UpdateChaseCameraShake(c, idx);
     ListenerRef l = {c->target, &c->pose, &c->vel};
-    fn_8020655C(l, idx);
+    SetSoundListener(l, idx);
     if (c->mode != 0x11) {
         CamPose blend;
         LerpPose(&blend, &c->lastPose, &c->pose, gPhysicsTickAlpha);
@@ -1001,19 +1001,19 @@ void fn_802682B0(CamRec* c) {
     if (c->b138) {
         // An int counter against the unsigned array size: IRO leaves the loop, the backend unrolls it and keeps the
         // stores in source order (FACTS BACKEND-UNROLL-KEEPS-WHOLE-OBJECT-ALIAS), as retail.
-        for (int i = 0; i < sizeof(lbl_80499050.m) / sizeof(lbl_80499050.m[0]); i++) {
-            lbl_80499050.m[i][0] = 1.0f;
-            lbl_80499050.m[i][1] = 0.0f;
-            lbl_80499050.m[i][2] = 0.0f;
-            lbl_80499050.m[i][3] = 0.0f;
+        for (int i = 0; i < sizeof(gFreeCamPose.m) / sizeof(gFreeCamPose.m[0]); i++) {
+            gFreeCamPose.m[i][0] = 1.0f;
+            gFreeCamPose.m[i][1] = 0.0f;
+            gFreeCamPose.m[i][2] = 0.0f;
+            gFreeCamPose.m[i][3] = 0.0f;
         }
     }
-    TransformPointByMtx((u8*)&c->pose.origin, &lbl_80499050.m[2][1], (u8*)&c->carFrame);
-    Mat3Mul((Mat3*)&c->pose, (Mat3*)&lbl_80499050, (Mat3*)&c->carFrame);
+    TransformPointByMtx((u8*)&c->pose.origin, &gFreeCamPose.m[2][1], (u8*)&c->carFrame);
+    Mat3Mul((Mat3*)&c->pose, (Mat3*)&gFreeCamPose, (Mat3*)&c->carFrame);
     c->fov = gCameraFov;
 }
 
-void fn_8026E850(f32* pos, const f32* target, u8* cam, const f32* up);
+void AimCamera(f32* pos, const f32* target, u8* cam, const f32* up);
 int GetGroundAt(void* ground, ValVec3* p, ValVec3* n, s32* hit);
 extern f32 lbl_8055C4F0;  // mount blend time (aim, up, fov)
 extern f32 lbl_8055C4F4;  // mount blend time (position)
@@ -1038,7 +1038,7 @@ f32 lbl_8055F48C;
 GameSound* gCameraCheerSound;
 u32 gCrashVolumeHandle;
 u8 lbl_8055F498;
-Mtx34 lbl_80499050;
+Mtx34 gFreeCamPose;
 CamRec lbl_80499080[4];
 CamPose lbl_80499920;
 CamPose lbl_80499950;
@@ -1163,7 +1163,7 @@ void UpdateIdealLineCamera(CamRec* c) {
     RVec3 up(Lerp(o0->up.x, o1->up.x, ka), Lerp(o0->up.y, o1->up.y, ka), Lerp(o0->up.z, o1->up.z, ka));
     PSVECNormalize(&up, &up);
     c->fov = Lerp(lbl_803467E8[lbl_8055F4A0].fov, lbl_803467E8[lbl_8055F4A4].fov, ka);
-    fn_8026E850(&bl.x, &al.x, (u8*)c, &up.x);
+    AimCamera(&bl.x, &al.x, (u8*)c, &up.x);
 }
 
 void fn_80268B94(s32 v) {
@@ -1318,7 +1318,7 @@ void camera_car(CamRec* c, int which);
 void OrbitCameraAroundCar(CamRec* rec, f32 a, f32 b, f32 c);
 void CalculateNamedCameraBlend(CamRec* c, int idx);
 void PushScriptCamNode(CamRec* c);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 int fn_80268BA4(int mode);
 void fn_802682B0(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);
@@ -1485,7 +1485,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             CalculateNamedCameraBlend(c, idx);
             break;
         default:
-            fn_802E317C("Unrecognized camera type (%d) (id=%d)", c->mode, idx);
+            GamePanic("Unrecognized camera type (%d) (id=%d)", c->mode, idx);
             break;
         }
     }

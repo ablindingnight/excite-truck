@@ -23,7 +23,7 @@ void GetModelBox(int model, f32* bounds);
 int ModelHasJoint(int model, const char* name);  // has joint
 struct Joint;
 Joint* CreateJoint(int model, const char* name, int flags);
-void fn_801E3488(struct RVec3* out, const Joint* j);  // joint position
+void GetJointPosition(struct RVec3* out, const Joint* j);  // joint position
 void FreeJoint(Joint* j);
 void fn_801796CC(u8 type, const void* data, u32 n);
 }
@@ -46,7 +46,7 @@ CarBody* fn_80182010(CarBody* b);          // CarBody ctor
 void fn_801836E0(CarBody* b, int del);     // CarBody dtor
 void fn_80189C64(CarBody* b);
 void fn_8018A08C(CarBody* b);
-void fn_8018ADA4(CarBody* b, f32 steer);
+void SetCarSteering(CarBody* b, f32 steer);
 CarBody* GetRaceCarRec(int index);
 }
 
@@ -158,7 +158,7 @@ RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
     if (ModelHasJoint(model, name)) {
         Joint* j = CreateJoint(model, name, -1);
         if (j) {
-            fn_801E3488(&out, j);
+            GetJointPosition(&out, j);
             FreeJoint(j);
         }
     } else {
@@ -302,7 +302,7 @@ inline void Trailer::Update(void) {
     torque.x = 0.0f;
     AddTorque(torque);
     if (!low) {
-        fn_8018ADA4(this, detached ? 0.25f : 0.0f);
+        SetCarSteering(this, detached ? 0.25f : 0.0f);
     } else {
         CarBody* c = car;
         RVec3 l;
@@ -320,7 +320,7 @@ inline void Trailer::Update(void) {
         f32 s = 0.2f * l.x - 0.3f * avel.y - a;
         s = (1.0f < s) ? 1.0f : s;
         s = (s > -1.0f) ? s : -1.0f;
-        fn_8018ADA4(this, s);
+        SetCarSteering(this, s);
     }
     if (!detached) {
         ApplyJointSpringDamping(&hitch);

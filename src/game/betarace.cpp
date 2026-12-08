@@ -41,7 +41,7 @@ void* memset(void* d, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 void DebugPrint(const char* fmt, ...);                      // debug print
-void fn_802E317C(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
 const char* GetLocalizedString(const char* key);                    // localize
 const char* GetOrdinalSuffix(s32 value);                          // ordinal suffix
 void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
@@ -71,7 +71,7 @@ static inline s32 NoModel(void) { return -1; }
 struct TextElem;
 extern "C" const f32 kBetaNegativeOne;
 
-extern "C" void fn_801474EC(TextElem* e, const char* fmt, ...);
+extern "C" void PrintTextElem(TextElem* e, const char* fmt, ...);
 
 
 
@@ -126,7 +126,7 @@ struct GartElem : BoxElem {
 
 extern "C" {
 void DrawTextElemDefault(TextElem* e);
-void fn_801476D8(const ArtElem* e, u32 color, s32 tex);
+void DrawArtElem(const ArtElem* e, u32 color, s32 tex);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
@@ -242,7 +242,7 @@ s32 lbl_80559EC0 = 3;
 void FormatTimeDisplay(TextElem* e, f32 secs) {
     char buf[0x20];
     FormatTime(buf, sizeof(buf), 3, secs);
-    fn_801474EC(e, "%s", buf);
+    PrintTextElem(e, "%s", buf);
 }
 
 f32 GetSinePulse(int period) {
@@ -531,7 +531,7 @@ public:
 
     s32 state;              // offset 0x0
     f32 bonusStart;         // offset 0x4
-    ArtPlayer* anim;       // offset 0x8
+    ArtAnimManager* anim;       // offset 0x8
     u8 go;                  // offset 0xC
     GameSound* bonusSnd;        // offset 0x10
     GameSound* noBonusSnd;      // offset 0x14
@@ -932,8 +932,8 @@ extern "C" {
 CoinFrame CollectPickups(int player);
 int GetFrameCounter(void);
 DeityCar* GetDeityCarByIndex(int id);
-DeityCar* fn_801B2ED0(int id);
-void fn_801DF074(int a, int b);
+DeityCar* GetDeityCar(int id);
+void TryShowPopup(int a, int b);
 void fn_801796EC(int type, void* data, int size);
 f32 fn_801D48F4(void* obj);
 void TutorialEvent(int a, int id, int b);
@@ -1032,7 +1032,7 @@ extern "C" {
 f32 GetDifficultyFloat(const char* name);  // tuning value
 GameSound* CreateSound2D(const char* name, int flags);
 }  // extern "C"
-Settings* fn_8000AC38(void);
+Settings* GetRaceEventInfo(void);
 extern "C" {
 void InitPickups(void);
 }
@@ -1040,7 +1040,7 @@ void InitPickups(void);
 static inline void InitCoins(Coins* c) {
     ValueNode* v;
     c->enabled = 0;
-    v = fn_8000AC38()->vals;
+    v = GetRaceEventInfo()->vals;
     if (v->Has("coin_file")) {
         InitPickups();
         c->obj = 0;
@@ -1169,7 +1169,7 @@ public:
         return 1;
     }
     virtual int vf20(int car) const {
-        DState* s = fn_801B2ED0(car)->State();
+        DState* s = GetDeityCar(car)->State();
         int r = 0;
         if (StillRacing(s) && !(timer.now > timer.limit)) {
             r = 1;
@@ -1290,7 +1290,7 @@ int fn_8026B0C0(int view);
 void SetInputMask(u32 color);
 void SetDefaultOutlineColor(void);
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
-f32 fn_80144C80(f32 a, f32 b, f32 t);
+f32 LerpFloat(f32 a, f32 b, f32 t);
 int RoundToNearestInt(f32 x);
 void ScaleArtElemAroundCenter(ArtElem* e, f32 s);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
@@ -1374,7 +1374,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                                         col &= 0xFFFFFF;
                                         col |= 0x70000000;
                                     }
-                                    fn_801476D8(&s, col, tx);
+                                    DrawArtElem(&s, col, tx);
                                     e.pos.x += e.w;
                                 }
                             }
@@ -1409,7 +1409,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                         TextElem te = *t;
                         f32 al;
                         te.scale = Remap(0.0f, 1.0f, 3.0f * te.scale, te.scale, p);
-                        al = fn_80144C80(0.0f, 1.0f, p);
+                        al = LerpFloat(0.0f, 1.0f, p);
                         te.color = PackRgba(255.0f * al, ColG(c0), ColB(c0), ColA(c0));
                         DrawTextElementf(&te, "%s", cur->GetText0());
                     }
@@ -1454,8 +1454,8 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                     if (sa) {
                         ArtElem s2 = *sa;
                         s2.pos.x = s2.pos.x - s2.w / 2.0f - 4.0f * s2.w / 2.0f;
-                        st.w = sc * fn_80144C80(s2.w, st.w, p);
-                        st.h = sc * fn_80144C80(s2.h, st.h, p);
+                        st.w = sc * LerpFloat(s2.w, st.w, p);
+                        st.h = sc * LerpFloat(s2.h, st.h, p);
                         st.pos.x = st.pos.x - 0.5f * st.w * n;
                         st.pos.y = st.pos.y - 0.5f * st.h;
                         SetV2(st.pos, LerpV2(s2.pos, st.pos, p));
@@ -1471,8 +1471,8 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                         f32 sc2 = Remap(0.0f, 1.0f, 1.5f, 1.0f, fadeOut);
                         ArtElem s3 = *stars;
                         st = *sa;
-                        st.w = sc2 * fn_80144C80(s3.w, st.w, fadeOut);
-                        st.h = sc2 * fn_80144C80(s3.h, st.h, fadeOut);
+                        st.w = sc2 * LerpFloat(s3.w, st.w, fadeOut);
+                        st.h = sc2 * LerpFloat(s3.h, st.h, fadeOut);
                         s3.pos.x = s3.pos.x - st.w * n / 2.0f;
                         s3.pos.y = s3.pos.y - 0.5f * st.h;
                         SetV2(st.pos, LerpV2(s3.pos, st.pos, fadeOut));
@@ -1483,7 +1483,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                     u32 col = l->Find("star_color_1")->color;
                     int i;
                     for (i = 0; i < n; i++) {
-                        fn_801476D8(&base, col, tx);
+                        DrawArtElem(&base, col, tx);
                         if (n >= 5) {
                             f32 r = Remap(0.0f, 0.7f, 0.0f, 1.0f, fadeIn);
                             ArtElem b2 = base;
@@ -1493,7 +1493,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                             red = (1.0f - r) * ColR(col);
                             c2 = PackRgba(red, ColG(col), ColB(col), ColA(col));
                             b2.pos.x = b2.pos.x + 0.5f * ((i - 2) * (b2.w - base.w));
-                            fn_801476D8(&b2, c2, tx);
+                            DrawArtElem(&b2, c2, tx);
                         }
                         base.pos.x += base.w * (1.0f - fadeOut);
                     }
@@ -1591,7 +1591,7 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
         }
         if (signal[1]) {
             LOG_STATE(this, "first anim - moving to wait state");
-            anim->Pause(animArg);
+            anim->PauseAnim(animArg);
             state = 2;
         }
         break;
@@ -1819,7 +1819,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         int i;
         if (!work.slotBytes) {
             if (rc->f1F0 == 0x50) {
-                fn_801DF074(2, 1);
+                TryShowPopup(2, 1);
             }
             fullFlash = 2.0f;
         }
@@ -1900,7 +1900,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     }
     if (star) {
         if (rc->f1F0 == 0x50) {
-            fn_801DF074(3, 1);
+            TryShowPopup(3, 1);
         }
         fn_801D488C(star, 1, 1, &lastPos);
         AwardBetaCar(id, 3, *(f32*)&star);
@@ -1909,7 +1909,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
     }
     if (GetDeityCarByIndex(id)->State()->mode == 0 && rc->f1F0 == 0x50 && rc->speed > 44.444447f) {
-        fn_801DF074(4, 1);
+        TryShowPopup(4, 1);
     }
     f58 = 0.0f;
     SetPlayerBoostFlag(id, meterObj->Count());
@@ -1966,8 +1966,8 @@ void DrawBoostGauge(int view);
 }  // extern "C"
 void UpdateLapTitleOverlay(int);
 extern "C" {
-int fn_801E85A4(void);
-int fn_80161C38(void);
+int GetViewCount(void);
+int IsTutorialTaskActive(void);
 double fmod(double x, double y);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
 f32 GetCenterLineLength(void);
@@ -2037,14 +2037,14 @@ inline void DrawBonanza(Coins* co, CoinCar* car) {
                 break;
             case 1:
                 g = *s0;
-                g.pos.x = fn_80144C80(s0->pos.x, s1->pos.x, 2.0f * SmoothStepSigned(0.5f + 0.5f * t) - 1.0f);
-                g.pos.y = fn_80144C80(s0->pos.y, s1->pos.y, t);
+                g.pos.x = LerpFloat(s0->pos.x, s1->pos.x, 2.0f * SmoothStepSigned(0.5f + 0.5f * t) - 1.0f);
+                g.pos.y = LerpFloat(s0->pos.y, s1->pos.y, t);
                 break;
             case 2:
                 g = *s2;
-                g.pos.x = fn_80144C80(s1->pos.x, s2->pos.x, 2.0f * SmoothStepSigned(0.5f * t));
-                g.pos.y = fn_80144C80(s1->pos.y, s2->pos.y, t);
-                w = fn_80144C80(w, 0.0f, t);
+                g.pos.x = LerpFloat(s1->pos.x, s2->pos.x, 2.0f * SmoothStepSigned(0.5f * t));
+                g.pos.y = LerpFloat(s1->pos.y, s2->pos.y, t);
+                w = LerpFloat(w, 0.0f, t);
                 break;
             default:
                 g = *s2;
@@ -2072,7 +2072,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
     s32 pts = Round(shown);
     int grade = FindGradeForScore(pts);
     int pal;
-    if (!fn_80161C38() && lbl_8055E4D0 > 1 && pts > shownInt && grade <= GetPassingGrade() && grade >= 0) {
+    if (!IsTutorialTaskActive() && lbl_8055E4D0 > 1 && pts > shownInt && grade <= GetPassingGrade() && grade >= 0) {
         TextElem* t = l->Find("high_score_title");
         if (t) {
             f32 phase = 6.2831855f * countUp / 0.5f;
@@ -2081,7 +2081,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
             DrawTextElemDefault(&e);
         }
     }
-    if (!fn_80161C38()) {
+    if (!IsTutorialTaskActive()) {
         UpdateScoreOverlays(id, pts);
     }
     {
@@ -2112,7 +2112,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
                 e.scale *= 1.0f + 0.4f * k;
                 e.color = LerpPackedColor(0xFFFFFFFF, 0xFFFF0000, k);
                 FormatTime(buf, sizeof(buf), 2, left);
-                fn_801474EC(&e, "%s", buf);
+                PrintTextElem(&e, "%s", buf);
             }
         }
     }
@@ -2159,7 +2159,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
             }
         }
     }
-    if (fn_80161C38()) {
+    if (IsTutorialTaskActive()) {
         return;
     }
     {
@@ -2172,12 +2172,12 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
         TextElem* ft;
         TextElem* tl;
         art = TimeArtIndex();
-        DrawLayoutArtByName(fn_801E85A4() == 2 ? gBetaLayout2Player : gBetaLayout, "time_limit_art", "excite_artset", art);
+        DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "time_limit_art", "excite_artset", art);
         tl = l->Find("time_limit");
         if (tl) {
             FormatTimeDisplay(tl, limit);
         }
-        DrawLayoutArtByName(fn_801E85A4() == 2 ? gBetaLayout2Player : gBetaLayout, "stop_watch_art", "stop_watch_artset", 0);
+        DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "stop_watch_art", "stop_watch_artset", 0);
         tc = l->Find("time_counter");
         ft = l->Find("finish_timer");
         if (tc && ft && !master->timer.Finishing()) {
@@ -2221,7 +2221,7 @@ void BetaCar::SetResultsView(FinishAnimation* a) {
     GetWorldTime();
     if (!result.dnf) {
         if (GetNumPlayers() == 2) {
-            ArtPlayer* h = a->anim;
+            ArtAnimManager* h = a->anim;
             f32 r[4];
             r[0] = 1.5f;
             r[1] = 8.5f;
@@ -2363,7 +2363,7 @@ void BetaCar::Finish(const RaceCarRec* rc) {
 
 extern "C" {
 int IsWidescreen(void);  // widescreen
-void fn_801777CC(IRaceListener* l);
+void AddPhysicsListener(IRaceListener* l);
 void AddCarListener(IStuntListener* l);
 void AddRaceListener(IPickupListener* l);
 s32 gTextGetFont(const char* name);  // load font
@@ -2388,7 +2388,7 @@ static inline void InitBeta(BetaMaster* m) {
     gBetaResultsLayout2Player = LoadOverlayLayout("betares_2.val");
     m->b9E0 = 0;
     m->nCars = 0;
-    fn_801777CC(m);
+    AddPhysicsListener(m);
     AddCarListener(m);
     AddRaceListener(m);
     m->coinSnd = CreateSound2D("pickup_coin.sfx", 1);
@@ -2413,7 +2413,7 @@ static inline void AwardCar(BetaCar* c, int id, int kind, f32 v) {
     case 1:
         c->flash[1] = 1.5f;
         if (GetRaceCarRec(id)->f1F0 == 0x50) {
-            fn_801DF074(1, 1);
+            TryShowPopup(1, 1);
         }
         break;
     case 6:
@@ -2469,7 +2469,7 @@ extern "C" {
 void WaitForResourceSet(const char* res);
 const char* GetDifficultyString(const char* key, int a, int event);
 int ResourceExists(const char* name);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 double ceil(double x);
 
 // The retail data keeps this track name before the lap-limit strings.
@@ -2495,7 +2495,7 @@ f32 CalculateTimeLimit(int event, int a) {
         if (!ResourceExists(buf)) {
             SafeSprintf(buf, sizeof(buf), "%s_%s.val", res, t->name);
         }
-        vt = fn_80131810(buf);
+        vt = TryLoadValueTable(buf);
         if (vt) {
             f32 lap = vt->FindChild("info")->GetFloat("lap_time");
             FreeValueTable(vt);
@@ -2514,9 +2514,9 @@ extern "C" {
 void ReleaseGTextFont(s32 font);
 void RemoveRaceListener(IPickupListener* l);
 void RemoveCarListener(IStuntListener* l);
-void fn_801777D0(IRaceListener* l);
+void RemovePhysicsListener(IRaceListener* l);
 void fn_80167838(void);
-void fn_8016A68C(void);
+void ShutdownRings(void);
 }
 
 inline BetaMaster::~BetaMaster(void) {
@@ -2570,10 +2570,10 @@ inline BetaMaster::~BetaMaster(void) {
     }
     RemoveRaceListener(this);
     RemoveCarListener(this);
-    fn_801777D0(this);
+    RemovePhysicsListener(this);
     lbl_8055E268 = 0;
     fn_80167838();
-    fn_8016A68C();
+    ShutdownRings();
 }
 
 // One named value the results animation can show: 1 = text, 2 = int, 3 = signal, 4 = model.
@@ -2603,7 +2603,7 @@ s32 GetDifficultyLevel(void);  // difficulty
 // Helper name unproven: creates one finish animation. Setup stays a call because this inlined body, with Setup
 // expanded, is over the inline size limit.
 inline void FinishAnimation::Create(void) {
-    anim = new ("artanim_man") ArtPlayer(2);
+    anim = new ("artanim_man") ArtAnimManager(2);
     Setup();
 }
 
@@ -2702,7 +2702,7 @@ extern f32 hispeedThresh;  // high-speed threshold
 extern f32 scoreFactor;  // score factor
 
 extern "C" {
-s32 fn_80204BB4(const char* s);
+s32 GetDifficultyLevelIndex(const char* s);
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 double sqrt(double x);
 int sprintf(char* s, const char* fmt, ...);
@@ -2731,12 +2731,12 @@ inline void BetaMaster::LoadLevel(void) {
             DebugPrint("betarace: score_factor = %1.2f", scoreFactor);
         }
     }
-    ValueTable* triggerFile = fn_80131810(GetEvent(fn_801769CC()->event)->node->GetString("trigger_file", "triggers.val"));
+    ValueTable* triggerFile = TryLoadValueTable(GetEvent(fn_801769CC()->event)->node->GetString("trigger_file", "triggers.val"));
     if (triggerFile) {
         ValueNode* n;
         for (int triggerIndex = 0; (n = triggerFile->GetChild(triggerIndex)) != 0; triggerIndex++) {
             int d = GetDifficultyLevel();
-            int nd = n->Has("difficulty_level") ? fn_80204BB4(n->GetValue("difficulty_level")) : d;
+            int nd = n->Has("difficulty_level") ? GetDifficultyLevelIndex(n->GetValue("difficulty_level")) : d;
             if (nd == d) {
                 stars.Add(new ("trigger") Pickup(n));
             }
@@ -2756,7 +2756,7 @@ inline void BetaMaster::LoadLevel(void) {
             }
         }
     }
-    ValueTable* puddleFile = fn_80131810("puddles.val");
+    ValueTable* puddleFile = TryLoadValueTable("puddles.val");
     if (puddleFile) {
         ValueNode* n;
         for (int puddleIndex = 0; (n = puddleFile->GetChild(puddleIndex)) != 0; puddleIndex++) {
@@ -2853,10 +2853,10 @@ struct TrackSample {
 };
 
 extern "C" {
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void* LoadActionSequence(const char* name);
 Model* LoadModelInfo(const char* name);
-const char* fn_802C9C24(void* mat);
+const char* GetImageRefName(void* mat);
 void AddModelRemaps(TexOverride* o, int on);
 void ReleaseModelInfo(Model* m);
 s32 mrModelLoad(const char* name, int a, int b);
@@ -2892,7 +2892,7 @@ static inline void SatModel(const char* name, const char* tex) {
     }
     o.flag = 1;
     for (work.index = 0; work.index < work.model->nMats; work.index++) {
-        work.copy.src = fn_802C9C24(work.model->mats + work.index * 0x10);
+        work.copy.src = GetImageRefName(work.model->mats + work.index * 0x10);
         work.copy.left = 0x10;
         work.copy.dst = o.mat;
         while ((*work.copy.dst++ = *work.copy.src++) != 0) {
@@ -2914,7 +2914,7 @@ inline Pickup::Pickup(ValueNode* n) {
     char buf[0x20];
     int k;
     s32 trk;
-    tex.h = fn_802CAC28("trigglow.tex", 0);
+    tex.h = LoadTextureByName("trigglow.tex", 0);
     name = n->GetName();
     objs[0] = LoadActionSequence(n->GetName());
     const char* types = "bank\0jump\0misc\0spin\0multi";
@@ -2948,7 +2948,7 @@ inline Pickup::Pickup(ValueNode* n) {
         lbl_80559ECC = mrModelLoad(qst, 0, 0);
         gPickupBubbleModel = mrModelLoad("morph_bubble.mod", 0, 0);
         gPickupQuestionModel = mrModelLoad("morph_qmark.mod", 0, 0);
-        gPickupZDrawTexture = fn_802CAC28("zdraw.tex", 0);
+        gPickupZDrawTexture = LoadTextureByName("zdraw.tex", 0);
     }
     c[0] = 0.0f;
     c[1] = 0.0f;
@@ -3118,7 +3118,7 @@ u8 fn_801D48F8(void* seq);  /* PORT: the definition's width (x86 leaves the uppe
 int fn_801D4904(void* seq);
 int fn_801D4900(void* seq);
 f32 CalculateFrameTime(void);
-int fn_80161C38(void);
+int IsTutorialTaskActive(void);
 }  // extern "C"
 int fn_80009C84(void);
 extern "C" {
@@ -3272,11 +3272,11 @@ inline void BetaMaster::vf0C(void) {
     lead = CalculateFrameTime();
     if (!b450 && lead < 8.0f) {
         b450 = 1;
-        if (preraceSnd && !fn_80161C38() && fn_80179650() == 1 && !fn_80009C84()) {
+        if (preraceSnd && !IsTutorialTaskActive() && fn_80179650() == 1 && !fn_80009C84()) {
             preraceSnd->Play();
         }
     }
-    if (!timer.b10 && lead <= 0.0f && !fn_80161C38()) {
+    if (!timer.b10 && lead <= 0.0f && !IsTutorialTaskActive()) {
         timer.b10 = 1;
         StopSound(timer.tick);
     }
@@ -3364,7 +3364,7 @@ inline void BetaMaster::vf0C(void) {
 }
 
 extern "C" {
-int fn_801E85A4(void);
+int GetViewCount(void);
 int GetViewTargetCar(int view);
 int GetCurrentViewIndex(void);
 int GetViewCar(int view);
@@ -3375,7 +3375,7 @@ void UpdateRingSet(void);
 
 inline int BetaMaster::vf54(int p) {
     int f;
-    if (fn_80161C38()) {
+    if (IsTutorialTaskActive()) {
         return 0x5608;
     }
     f = fn_80179650() > 1 ? 0x160B : 0x564B;
@@ -3436,7 +3436,7 @@ inline void BetaMaster::vf94(RaceCarRec* rc, int idx) {
 
 inline int BetaMaster::vf8C(int p, int key) {
     if (key == 'X' && vf68()) {
-        int n = fn_801E85A4();
+        int n = GetViewCount();
         int i;
         for (i = 0; i < n; i++) {
             if (cars[GetViewTargetCar(i)].result.dnf || n > 1) {
@@ -3490,8 +3490,8 @@ extern "C" {
 Color SetRenderAmbientColor(Color c);  // set the draw colour, returns the old one
 int GetMilliseconds(void);         // milliseconds
 void DrawModelWithTexture(s32 model, const Xform* m, s32 tex);
-int fn_802C9994(int on);
-void fn_802C744C(s32 model, const Xform* m);
+int SetRenderLightColor(int on);
+void DrawWholeModel(s32 model, const Xform* m);
 void* GetCameraMatrix(void);
 f32 fn_80149650(void);
 }
@@ -3559,7 +3559,7 @@ inline void Pickup::Draw(Color col) {
         Color oc;
         V3 p;
         oc = SetRenderAmbientColor(col);
-        ot = fn_802C9994(0);
+        ot = SetRenderLightColor(0);
         V3 at;
         Xform m;
         p.Set(pos[0], 1.25f + pos[1], pos[2]);
@@ -3570,15 +3570,15 @@ inline void Pickup::Draw(Color col) {
         m.t.x = at.x;
         m.t.z = at.z;
         mr->SetRotY(angle);
-        fn_802C744C(lbl_80559ECC, &m);
-        fn_802C9994(ot);
+        DrawWholeModel(lbl_80559ECC, &m);
+        SetRenderLightColor(ot);
         SetRenderAmbientColor(oc);
     } else {
         int ot;
         Color oc = SetRenderAmbientColor(col);
-        ot = fn_802C9994(0);
+        ot = SetRenderLightColor(0);
         DrawModel(col, false);
-        fn_802C9994(ot);
+        SetRenderLightColor(ot);
         SetRenderAmbientColor(oc);
     }
 }
@@ -3626,7 +3626,7 @@ static inline void DrawPart(int tex, const s32& model, const Xform* m) {
     if (tex) {
         DrawModelWithTexture(model, m, gPickupZDrawTexture);
     } else {
-        fn_802C744C(model, m);
+        DrawWholeModel(model, m);
     }
 }
 
@@ -3760,8 +3760,8 @@ inline void DrawSpin(const VPos& pos, const Xform* src) {
         b.r.m[0][1] = -b.r.m[0][1];
         b.r.m[0][2] = -b.r.m[0][2];
     }
-    fn_802C744C(gPickupQuestionModel, &b);
-    fn_802C744C(gPickupBubbleModel, &a);
+    DrawWholeModel(gPickupQuestionModel, &b);
+    DrawWholeModel(gPickupBubbleModel, &a);
 }
 
 inline void UseColor(const Color& c) {}
@@ -3791,11 +3791,11 @@ inline void BetaMaster::vf4C(int view) const {
         vf88();
         return;
     }
-    (fn_801E85A4() == 2 ? gBetaLayout2Player : gBetaLayout)->Edit();
+    (GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout)->Edit();
     {
         const BetaCar* c = &cars[GetViewCar(view)];
         if (c) {
-            c->DrawHud(fn_801E85A4() == 2 ? gBetaLayout2Player : gBetaLayout, view);
+            c->DrawHud(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
             fn_801CB7BC(0);
         }
     }
@@ -3804,7 +3804,7 @@ inline void BetaMaster::vf4C(int view) const {
 inline void BetaMaster::vf50(int view) {
     BetaCar* c = &cars[GetViewCar(view)];
     if (c) {
-        c->DrawResults(fn_801E85A4() == 2 ? gBetaLayout2Player : gBetaLayout, view);
+        c->DrawResults(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
     }
 }
 
@@ -3813,7 +3813,7 @@ inline int BetaMaster::vf58(void) { return 0; }
 inline int BetaMaster::vf68(void) const {
     int i;
     fn_80179650();
-    for (i = 0; i < fn_801E85A4(); i++) {
+    for (i = 0; i < GetViewCount(); i++) {
         if (!cars[GetViewTargetCar(i)].result.dnf && anims[i].state != 2) {
             return 0;
         }
@@ -3856,7 +3856,7 @@ inline int BetaMaster::vf5C(int view) const {
 }
 
 inline void BetaMaster::vf60(int view) {
-    int n = fn_801E85A4();
+    int n = GetViewCount();
     if (n > 1) {
         int any = 0;
         int i;
@@ -3884,16 +3884,16 @@ extern "C" {
 void DrawPlayerLapCounter(int, int, int);
 extern "C" {
 void FormatIntWithPrefix(char* buf, s32 size, s32 value);
-f32 fn_80147204(TextElem* e, const char* text);  // text width
+f32 GetTextElemWidth(TextElem* e, const char* text);  // text width
 }
 
 
-static inline ILayout* Overlay(void) { return fn_801E85A4() == 2 ? gBetaLayout2Player : gBetaLayout; }
+static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
 static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t, ILayout* l) {
     FormatAndLayoutTextElement(a, b, text, t);
 }
-static inline f32 Width(TextElem* e, const char* text, ILayout* l) { return fn_80147204(e, text); }
+static inline f32 Width(TextElem* e, const char* text, ILayout* l) { return GetTextElemWidth(e, text); }
 
 static inline f32 Ease(f32 t) {
     if (t < kBetaNegativeOne) {
@@ -3926,7 +3926,7 @@ inline int BetaMaster::vf3C(int view) {
     if (t < full2) {
         UpdateDashHelper();
     }
-    if (!fn_80161C38()) {
+    if (!IsTutorialTaskActive()) {
     if (t < end0) {
         f32 k = Lerp(0.0f, 1.0f, Clamp01((t - in0) / (full0 - in0)));
         TextElem* body = Overlay()->Find("star_body_0");
@@ -4000,7 +4000,7 @@ inline void BetaMaster::vfB8(ZoneResults* r) {
     }
 }
 
-extern RaceCarRec* lbl_804348E8[];  // race cars
+extern RaceCarRec* gCarBodies[];  // race cars
 
 extern "C" {
 int GetRacerCount(void);
@@ -4010,7 +4010,7 @@ void DrawPickups(void);
 }
 
 inline int BetaMaster::vf24(void) const {
-    RaceCarRec** it = lbl_804348E8;
+    RaceCarRec** it = gCarBodies;
     int r;
     int any = 0;
     for (int i = 0; i < GetRacerCount(); i++) {
@@ -4068,7 +4068,7 @@ extern "C" int IsTutorialDone(void);
 extern "C" {
 // Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.
 enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
-void fn_80206750(GameSound* s, int car, SoundRoute route);
+void RouteSoundToPlayer(GameSound* s, int car, SoundRoute route);
 void fn_8018A120(RaceCarRec* rc);
 }
 
@@ -4114,7 +4114,7 @@ inline void BetaCar::Reset(void) {
     }
     meterSmooth = 0.0f;
     meter = 0.0f;
-    if ((u32)lbl_804348E8[id]->type == 'ACAR') {
+    if ((u32)gCarBodies[id]->type == 'ACAR') {
         meter = lbl_80559EBC;
     }
     fullTime = 0.0f;
@@ -4140,7 +4140,7 @@ inline void BetaCar::Reset(void) {
         }
         pan = fn_80009C84() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
         if (h->bigSnd) {
-            fn_80206750(h->bigSnd, h->racer, pan);
+            RouteSoundToPlayer(h->bigSnd, h->racer, pan);
         }
     }
     bA8 = 0;
@@ -4149,7 +4149,7 @@ inline void BetaCar::Reset(void) {
     {
         SoundRoute pan = fn_80009C84() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
         if (starSnd) {
-            fn_80206750(starSnd, id, pan);
+            RouteSoundToPlayer(starSnd, id, pan);
         }
     }
 }
@@ -4257,14 +4257,14 @@ static inline StuntList* CreateCarStunts() {
 }
 
 inline void BetaMaster::InitCar(int i) {
-        bool acar = (u32)lbl_804348E8[i]->type == 'ACAR';
+        bool acar = (u32)gCarBodies[i]->type == 'ACAR';
         cars[i].hud = new ("stuntdash") CarHud(i, acar);
         cars[i].stunts = CreateCarStunts();
         cars[i].master = this;
         cars[i].id = i;
         cars[i].mode = !acar;
-        cars[i].tex[0] = fn_802CAC28("zonetex.tex", 0);
-        cars[i].tex[1] = fn_802CAC28("zonetex4.tex", 0);
+        cars[i].tex[0] = LoadTextureByName("zonetex.tex", 0);
+        cars[i].tex[1] = LoadTextureByName("zonetex4.tex", 0);
         {
             const char* trackName = GetTrack(GetEvent(fn_801769CC()->event)->track)->name;
             const char* star = "betatex2.tex";
@@ -4276,17 +4276,17 @@ inline void BetaMaster::InitCar(int i) {
             SafeSprintf(text.key, sizeof(text.key), "icon_set");
             SyncOptionInt((u8*)IdentGetCurrentSlot() + 0xC, text.key, &set);
             if (!set) {
-                cars[i].tex[2] = fn_802CAC28(star, 0);
+                cars[i].tex[2] = LoadTextureByName(star, 0);
             } else {
                 char prefix[8];
                 memset(prefix, 0, sizeof(prefix));
                 strncpy(prefix, trackName, 3);
                 SafeSprintf(text.file, sizeof(text.file), "%sstar1.tex", prefix, set);
                 if (ResourceExists(text.file)) {
-                    cars[i].tex[2] = fn_802CAC28(text.file, 0);
+                    cars[i].tex[2] = LoadTextureByName(text.file, 0);
                 } else {
                     DebugPrint("Couldn't find star icon texture %s!", text.file);
-                    cars[i].tex[2] = fn_802CAC28(star, 0);
+                    cars[i].tex[2] = LoadTextureByName(star, 0);
                 }
             }
         }
@@ -4343,7 +4343,7 @@ inline void BetaMaster::b2Body(StuntEvt* e, int car) {
             if (h == e->Id()) {
                 t = stars.a.data[i];
                 if ((f32)__fabs(t->respawn) <= __float_epsilon[0] &&
-                    FAbs(lbl_804348E8[car]->f2690) <= __float_epsilon[0] && !IsTutorialDone()) {
+                    FAbs(gCarBodies[car]->f2690) <= __float_epsilon[0] && !IsTutorialDone()) {
                     t->hit[car] = 1;
                 }
             }
@@ -4352,9 +4352,9 @@ inline void BetaMaster::b2Body(StuntEvt* e, int car) {
     if (e->Type() == 's') {
         bc = &cars[car];
         f = &bc->bA8;
-        turbo = lbl_804348E8[car]->f25BC > __float_epsilon[0];
+        turbo = gCarBodies[car]->f25BC > __float_epsilon[0];
         if (f[0]) {
-            bc->meterObj->Crash(lbl_804348E8[bc->id]);
+            bc->meterObj->Crash(gCarBodies[bc->id]);
         }
         if (f[1]) {
             cars[car].Wipe();
@@ -4368,7 +4368,7 @@ inline void BetaMaster::b2Body(StuntEvt* e, int car) {
                 f[1] = 1;
             }
         }
-        cars[car].meterObj->Land(lbl_804348E8[bc->id]);
+        cars[car].meterObj->Land(gCarBodies[bc->id]);
     }
 }
 
@@ -4416,7 +4416,7 @@ inline void BetaMaster::c2(Body* b, int car) {
             f32 pts = TakePoints(bumps.a.data[i], b);
             if (pts > 0.5f) {
                 if (coinSnd) {
-                    fn_80206750(coinSnd, car, SOUND_ROUTE_MIX);
+                    RouteSoundToPlayer(coinSnd, car, SOUND_ROUTE_MIX);
                     coinSnd->Play();
                 }
                 cars[car].score += pts;
@@ -4426,7 +4426,7 @@ inline void BetaMaster::c2(Body* b, int car) {
         for (j = 0; j < bumps2.a.count; j++) {
             if (TakeInv(bumps2.a.data[j], b, car)) {
                 if (starSnd) {
-                    fn_80206750(starSnd, car, fn_80009C84() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
+                    RouteSoundToPlayer(starSnd, car, fn_80009C84() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();
                 }
                 fn_8018A120(rc);

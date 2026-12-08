@@ -16,7 +16,7 @@ void DecrementUpdatableCount(void);                // unregister
 
 #include "game/drawable.h"
 
-extern RaceCarRec* lbl_804348E8[8];
+extern RaceCarRec* gCarBodies[8];
 extern s32 gCarElemCount;  // number of cars
 
 #include "game/carelem.h"
@@ -43,7 +43,7 @@ extern "C" void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }
 void CarElem::Update(int car) { Fetch(car); }
 
 void CarElem::Fetch(int car) {
-    RaceCarRec* c = lbl_804348E8[car];
+    RaceCarRec* c = gCarBodies[car];
     CbSetup* src = &c->setupA;
     BuildTorqueCurveFromConfig(&curve, src, 1.25f * c->f2DC, c->f2E4, c->f2E8);
     f30 = src->f64;
@@ -68,7 +68,7 @@ inline void CarElem::ApplyCurve(f32 x, f32 k) {
 }
 
 void CarElem::Compute(int car) {
-    RaceCarRec* c = lbl_804348E8[car];
+    RaceCarRec* c = gCarBodies[car];
     ApplyCurve(c->f25D0, c->f25F4);  // rpm, load
 }
 

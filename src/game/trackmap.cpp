@@ -80,31 +80,31 @@ void FreeValueTable(ValueTable* table);
 int CreateRenderTargetTexture(int w, int h, int a, int b);
 void DestroyTextureEntry(int rt);
 void fn_802CB274(int rt);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void BeginRenderFrame(void);
-void fn_802C855C(void);
+void FinishRenderFrame(void);
 int GetViewCar(int player);
 Mtx34* GetViewCamera(int player);
 CarInfo* GetCarInfo(int index);
 int GetHumanPlayerCount(void);
 RaceCarRec* GetRaceCarRec(int index);
-PlayerObj* fn_802678E4(int player);
+PlayerObj* GetCameraRec(int player);
 int GetUtilCenterline(void);
 Vec3 ConvertMetersToIdealLinePos(int path, f32 dist);  // idealline: returns the ILPos by value
 u32 ApplyTopUIAlpha(int unk);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void fn_802C8DB8(Vertex* v, int nv, const u16* idx, int ni);
 void BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
-void fn_802C8E48(void);
-PathSet* fn_80156A40(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
+void EndStripDraw(void);
+PathSet* GetRacingLines(void);
 void fn_802D3050(int pass);
 void fn_802C9294(int rt, int unk);
 void fn_802C88CC(u32 color);
-int fn_802C2C00(int mode);
+int SetFogEnabled(int mode);
 void SetRenderCamera(PlainValMatrix* cam);
 }
 
@@ -291,14 +291,14 @@ TrackMap* CreateTrackMap(int player) {
         }
         FreeValueTable(table);
         map->target = CreateRenderTargetTexture(map->texSize, map->texSize, 0, 0x21);
-        map->lineTex = fn_802CAC28("mapline.tex", 0);
-        map->line2Tex = fn_802CAC28("mapline2.tex", 0);
+        map->lineTex = LoadTextureByName("mapline.tex", 0);
+        map->line2Tex = LoadTextureByName("mapline2.tex", 0);
         BeginRenderFrame();
         RenderTrackMapTexture(map);
-        fn_802C855C();
+        FinishRenderFrame();
         map->trucks = new ("truckdraw") TruckDraw;
-        map->backTex = fn_802CAC28("mapback.tex", 0);
-        map->frontTex = fn_802CAC28("mapfront.tex", 0);
+        map->backTex = LoadTextureByName("mapback.tex", 0);
+        map->frontTex = LoadTextureByName("mapfront.tex", 0);
         map->player = player;
         return map;
     }
@@ -561,7 +561,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     const Vec3& path = ConvertMetersToIdealLinePos(GetUtilCenterline(), dist);  // unused
     {
         RaceCarRec* tr = GetRaceCarRec(view);
-        PlayerObj* obj = fn_802678E4(map->player);
+        PlayerObj* obj = GetCameraRec(map->player);
         dir.x = obj->dirX;
         dir.y = obj->dirY;
         if (obj->ctrl->reversed) {
@@ -642,7 +642,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         BeginTexturedDrawWorld(map->tex);
     }
     fn_802C8DB8(verts, 41, idx, 180);
-    fn_802C8D74();
+    EndTexturedDraw();
     GetCarInfo(view);
     for (int truck = 0; truck < GetHumanPlayerCount(); truck++) {
         Vec3* pr;  // &rel for MulVecT only (the PSVEC calls recompute &rel like retail)
@@ -794,20 +794,20 @@ void DrawIdealLineStrip(int index, f32 width) {
             prev = node->dist;
             v.x = p.x + d.x * (-width / 2);
             v.y = p.y + d.y * (-width / 2);
-            fn_802C8E00(v.x, 0.0f, v.y, 0.0f, t, -1, flag);
+            AddStripDrawVertex(v.x, 0.0f, v.y, 0.0f, t, -1, flag);
             v.x = p.x + d.x * (width / 2);
             v.y = p.y + d.y * (width / 2);
-            fn_802C8E00(v.x, 0.0f, v.y, 1.0f, t, -1, flag);
+            AddStripDrawVertex(v.x, 0.0f, v.y, 1.0f, t, -1, flag);
             flag = 1;
         }
     }
-    fn_802C8E48();
+    EndStripDraw();
 }
 
 void DrawRacingLinesOnMap(f32 width) {
     int i;
     int id;
-    for (i = 0; (id = (int)fn_80156A40()->GetRacingLine(i)) != 0; i++) {
+    for (i = 0; (id = (int)GetRacingLines()->GetRacingLine(i)) != 0; i++) {
         DrawIdealLineStrip(id, width);
     }
 }
@@ -828,7 +828,7 @@ void RenderTrackMapTexture(TrackMap* map) {
     Perspective proj(dist - 1.0f, 1.0f + dist, fov);
     Viewport vp(0, 0, map->texSize, map->texSize);
     fn_802C88CC(0xFFFFFF);
-    old = fn_802C2C00(0);
+    old = SetFogEnabled(0);
     cam.origin.x = 0.0f;
     cam.origin.y = dist;
     cam.origin.z = 0.0f;
@@ -844,13 +844,13 @@ void RenderTrackMapTexture(TrackMap* map) {
     SetRenderCamera(&cam);
     BeginTexturedDrawWorld(map->lineTex);
     DrawRacingLinesOnMap(map->lineWidth);
-    fn_802C8D74();
+    EndTexturedDraw();
     fn_8001B7B8(0);
     BeginTexturedDrawWorld(map->line2Tex);
     DrawRacingLinesOnMap(map->lineWidth);
-    fn_802C8D74();
+    EndTexturedDraw();
     fn_8001B7B8(1);
-    fn_802C2C00(old);
+    SetFogEnabled(old);
     fn_802C9294(-2, 0);
 }
 

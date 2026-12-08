@@ -10,7 +10,7 @@ char* strrchr(const char* s, int c);
 int strcmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
 void MemFreeType1(void* p);               // MemFree
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 ValueNode* GetEmptyValueNode(void);  // empty value node
 }
@@ -125,7 +125,7 @@ static inline LineInfo* LoadCached(LineCacheEntry* found, Name64& name) {
     ValueTable* t;
     if (!found) {
         li = 0;
-        t = fn_80131810("lineinfo.val");
+        t = TryLoadValueTable("lineinfo.val");
         if (t) {
             char buf[0x80];
             char* key = ExtractFilenameFromPath(buf, 0x80, name.s);

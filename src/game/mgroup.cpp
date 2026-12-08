@@ -21,20 +21,20 @@ extern char kMorphRegion[];
 extern "C" {
 int strcmp(const char* a, const char* b);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131810(const char* name);  // load value file, quiet
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* table);
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 inst);
 void mrModelDraw(s32 inst);
 void SetDrawAlpha(f32 alpha);
-void fn_802C9904(void);
+void ResetTevAlpha(void);
 void SetWorldMorphWeight(int region, f32 t);
 }
 
 void* operator new(size_t size, const char* tag);
 
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 
 // One terrain region moved by a morph group.
 struct MorphRegion {
@@ -43,7 +43,7 @@ struct MorphRegion {
         stop = node->GetFloat(kStopTime);
         const char* name = node->GetValue(kTerrainRegion);
         if (!regions->HasChild(name)) {
-            fn_802E317C(kMissingRegion, name);
+            GamePanic(kMissingRegion, name);
         }
         index = regions->FindChild(name)->GetIntValue(kRegionIndex);
         next = NULL;
@@ -203,12 +203,12 @@ void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused);
 
 void LoadMorphAndRegionData(void) {
     gMorphGroups = NULL;
-    ValueTable* regions = fn_80131810("mregion.val");
+    ValueTable* regions = TryLoadValueTable("mregion.val");
     if (regions) {
-        ValueTable* morph = fn_80131810("mmorph.val");
+        ValueTable* morph = TryLoadValueTable("mmorph.val");
         if (morph) {
             CreateMorphGroupFromKey(&gMorphGroups, morph->FindChild("morph_groups"), "morph_group", regions);
-            ValueTable* wl = fn_80131810("wlmodels.val");
+            ValueTable* wl = TryLoadValueTable("wlmodels.val");
             if (wl) {
                 LoadOmlLists(&gOverlayModelLists, wl->FindChild("oml_lists"), kOverlay, 0);
                 LinkGroupsToLists();
@@ -367,7 +367,7 @@ void DrawMorphGroups(void) {
             l->dirty = 0;
         }
     }
-    fn_802C9904();
+    ResetTevAlpha();
 }
 
 }  // extern "C"

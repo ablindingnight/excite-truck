@@ -95,7 +95,7 @@ void CalculateScreenPosition(f32* x, f32* y, int a, int b);
 void DrawImageFrame(void* p, int a, f32 x, f32 y, f32 z);
 int fn_80215228(void);
 void SetRenderClearColor(u32 color);
-void fn_802C88BC(int a);
+void ClearRenderScreen(int a);
 void UpdateTopSlot(void);
 void AppendNodeToUIList(const Style* s);
 const Style* GetTopUIContext(void);
@@ -539,7 +539,7 @@ void MoveMenuVertical(Window* win) { MoveWindowMenuCursor(win, 0, 0); }
 
 void fn_802180D4(Window* win) { MoveWindowMenuCursor(win, 0, 1); }
 
-void ValidateMenuIndex(Window* win, int i) {
+void SetMenuIndex(Window* win, int i) {
     if (i < 0 || i >= win->menuCount) {
         DebugPrint("SetMenuIndex(%d) out of range (%d)", i, win->menuCount);
         return;
@@ -642,7 +642,7 @@ void DrawWindowContent(Window* win) {
         DrawImageFrame(win->image, 0, x, y, 0.0f);
     } else if (fn_80215228() && !win->noSound) {
         SetRenderClearColor(0xFF000000);
-        fn_802C88BC(3);
+        ClearRenderScreen(3);
     }
     int style = -1;
     for (int i = 0; i < win->count; i++) {
@@ -687,7 +687,7 @@ void DrawWindowContent(Window* win) {
 
 int fn_8021885C(Window* win, int g) { return (win->hiddenGroups & GetWidgetGroupMask(g)) == 0; }
 
-void fn_8021889C(Window* win, int g, f32 t) {
+void HideWindowGroup(Window* win, int g, f32 t) {
     if (!(win->hiddenGroups & GetWidgetGroupMask(g))) {
         win->hiddenGroups |= GetWidgetGroupMask(g);
         int n = 0;
@@ -703,7 +703,7 @@ void fn_8021889C(Window* win, int g, f32 t) {
     }
 }
 
-void fn_80218968(Window* win, int g, f32 t) {
+void ShowWindowGroup(Window* win, int g, f32 t) {
     if (win->hiddenGroups & GetWidgetGroupMask(g)) {
         int n = 0;
         win->hiddenGroups &= ~GetWidgetGroupMask(g);

@@ -221,7 +221,7 @@ struct ObDesc {
 extern "C" {
 
 ObDesc* fn_801792F8(void);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 u8* CreateDynamicObstacle(void);
 
 // Creates the obstacle object for the current track's obstacle type.
@@ -240,7 +240,7 @@ u8* CreateTrackObstacle(void) {
     case 15:
     case 19:
     case 22:
-        fn_802E317C("obstacle: tried to create an Obstacle intended only for the SOL");
+        GamePanic("obstacle: tried to create an Obstacle intended only for the SOL");
         return 0;
     default:
         return (u8*)new ("obst") Obstacle;

@@ -15,7 +15,7 @@ int sprintf(char* s, const char* fmt, ...);
 char* strcpy(char* d, const char* s);
 double atof(const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void SetDroneSpeedSettings(void* cars, void* race);
 f32 GetCenterLineLength(void);
 void CreateProxer(s32 count);
@@ -42,9 +42,9 @@ void UpdateOrbitPositions(void);
 u8* GetRaceCarRec(int i);
 u32 GetPhysicsFlags(void);
 u8* fn_801792F8(void);
-void fn_8018ADBC(void* car, f32 v);
-void fn_8018ADB4(void* car, f32 v);
-void fn_8018ADA4(void* car, f32 v);
+void SetCarBrake(void* car, f32 v);
+void SetCarThrottle(void* car, f32 v);
+void SetCarSteering(void* car, f32 v);
 }
 
 
@@ -76,7 +76,7 @@ public:
     virtual ~AIDriver(void);
     virtual void Init(void* car, void* q);
     virtual u32 Flags(void);
-    virtual void Start(void);
+    virtual void Connect(void);
     virtual void Stop(void);
     virtual void vf30(void);
     virtual void vf38(const RVec3* dir, RVec3* b, int kind, u8* other);
@@ -89,7 +89,7 @@ class NullDriver : public IDriver {
 public:
     virtual ~NullDriver(void);
     virtual void Init(void* car, void* q) {}
-    virtual void Start(void) {}
+    virtual void Connect(void) {}
     virtual void Stop(void) {}
 };
 
@@ -99,10 +99,10 @@ public:
     virtual ~ParkDriver(void);
     virtual void Init(void* car, void* q) { SetCar(car); }
     virtual void SetCar(void* c) { car = c; }
-    virtual void Start(void) {
-        fn_8018ADBC(car, 1.0f);
-        fn_8018ADB4(car, 0.0f);
-        fn_8018ADA4(car, 0.0f);
+    virtual void Connect(void) {
+        SetCarBrake(car, 1.0f);
+        SetCarThrottle(car, 0.0f);
+        SetCarSteering(car, 0.0f);
     }
     virtual void Stop(void) {}
     virtual u32 Flags(void) { return flag ? 0x100 : 0; }
@@ -113,7 +113,7 @@ public:
 
 extern const f32 lbl_80560108;
 extern const f32 lbl_8056010C;
-extern Proxer* lbl_8055E0D4;  // AI system
+extern Proxer* gProxer;  // AI system
 extern u32 gPhysicsFrame;
 
 ModuleTag lbl_8055E098;
@@ -215,7 +215,7 @@ void ActivateAiCars(void) {
     for (i = 0; i < 8; i++) {
         p = gAiCarInfos[i];
         if (p) {
-            lbl_8055E0D4->Activate(p->idx);
+            gProxer->Activate(p->idx);
             fn_8013A200(p->idx);
             p->active = 1;
         }
@@ -250,22 +250,22 @@ void UpdateAICarStates(void) {
         p = gAiCarInfos[i];
         if (p) {
             if (p->active) {
-                lbl_8055E0D4->Activate(p->idx);
+                gProxer->Activate(p->idx);
             } else {
-                lbl_8055E0D4->Update(p->idx);
+                gProxer->Update(p->idx);
             }
             p->active = 0;
             fn_8013A204(p->idx);
         }
     }
     if (EvaluateBuildQueryCase(-1)) {
-        lbl_8055E0D4->Process();
+        gProxer->Process();
     }
     TickCatchup();
     UpdateOrbitPositions();
 }
 
-void UpdateDriverList(void) { lbl_8055E0D4->UpdateAll(); }
+void UpdateDriverList(void) { gProxer->UpdateAll(); }
 
 f32 GetAiTunable(const char* key, f32 def) {
     const char* s = GetConfigValue(key, 0);
@@ -282,7 +282,7 @@ const char* GetConfigValue(const char* key, const char* def) {
     return def;
 }
 
-f32 fn_80134C1C(void) { return gAiPitSpeed; }
+f32 GetAiPitSpeed(void) { return gAiPitSpeed; }
 
 s32 fn_80134C24(int i) {
     if (i >= 0 && i < 8) {
@@ -345,7 +345,7 @@ f32 fn_80134E00(void) {
 
 f32 fn_80134E34(f32 d) {
     f32 t = d < 0.0f ? fn_80134E00() : d;
-    f32 speed = fn_80134C1C();
+    f32 speed = GetAiPitSpeed();
     return fn_80134D20() - t * speed;
 }
 

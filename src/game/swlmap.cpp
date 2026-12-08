@@ -5,16 +5,16 @@
 extern "C" {
 
 int ResourceExists(const char* name);
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 int CreateRenderTargetTexture(int w, int h, int a, int b);
 void fn_802CB274(int rt);
 void fn_802C9294(int rt, int unk);
 void SetRenderCamera(ValMatrix* cam);
-void fn_802C87B4(int x, int y, int w, int h);
+void SetRenderViewport(int x, int y, int w, int h);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void SetRenderClearColor(u32 color);
-void fn_802C88BC(int unk);
-int fn_802C2C00(int on);
+void ClearRenderScreen(int unk);
+int SetFogEnabled(int on);
 void DrawMorphGroups(void);
 void DestroyTextureEntry(int rt);
 void gxForgetTexture(s32 tex);
@@ -39,7 +39,7 @@ void LoadSwlMapTexture(void) {
     const char* name = "swlmap.tex";
     s32 tex;
     if (ResourceExists(name)) {
-        tex = fn_802CAC28(name, 0);
+        tex = LoadTextureByName(name, 0);
     } else {
         tex = -2;
     }
@@ -65,13 +65,13 @@ void RenderSwlMap(void) {
         cam.basis[2].y = -1.0f;
         cam.basis[2].z = 0.0f;
         SetRenderCamera(&cam);
-        fn_802C87B4(0, 0, 0x200, 0x200);
+        SetRenderViewport(0, 0, 0x200, 0x200);
         SetupCameraProjection(1.0f, 100.0f + cam.origin.y, 1.5707964f);
         SetRenderClearColor(0xFF00FF00);
-        fn_802C88BC(-1);
-        int old = fn_802C2C00(0);
+        ClearRenderScreen(-1);
+        int old = SetFogEnabled(0);
         DrawMorphGroups();
-        fn_802C2C00(old);
+        SetFogEnabled(old);
         fn_802C9294(-1, 0);
     }
 }

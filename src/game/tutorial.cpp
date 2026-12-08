@@ -24,7 +24,7 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 void RestartPhysics(void);
 int FindStuntTypeByName(const char* name);  // stunt type by name
@@ -34,10 +34,10 @@ void SetOptionInt(void* slot, const char* key, s32 value);
 void PlayDashSounds(void);
 void fn_80137C78(int a);
 void* GetLastKeyChannel(void);
-void fn_80137C84(void* a, int b);
+void SetPlayerController(void* a, int b);
 void fn_80137C80(int a);
 void fn_8023BEC4(int event, void* out);
-void fn_802E7128(void);
+void SaveMemCard(void);
 void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 mode);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
@@ -175,23 +175,23 @@ void fn_801796BC(int a);
 void SetNamedCamera(const char* name, int a);
 int GetWorldFadeAlpha(void);
 void DrawTextElementf(void* elem, const char* fmt, ...);
-void fn_8018ADBC(TCar* car, f32 v);
-void fn_8018ADB4(TCar* car, f32 v);
-void fn_8018ADA4(TCar* car, f32 v);
+void SetCarBrake(TCar* car, f32 v);
+void SetCarThrottle(TCar* car, f32 v);
+void SetCarSteering(TCar* car, f32 v);
 void StartPhysicsMode(int a, int b);
-void fn_8017691C(void);
+void FadeOutAndEndRaceIfIdle(void);
 void PlaceCarOnGround(TCar* car, TVec2* pos, TVec2* dir);
 }
 const char* GetEventDisplayName(int id);
 extern s32 lbl_8055E4D0;  // car count
 
-extern TCar* lbl_804348E8[];  // race cars
+extern TCar* gCarBodies[];  // race cars
 extern f32 gPhysicsTime;      // race clock
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 extern "C" {
 int IsInterludePlaying(void);
-void fn_801DF074(int a, int b);
+void TryShowPopup(int a, int b);
 void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), void* arg);
 int GetRacerCount(void);
 int IsCarInBound(TCar* car, TPath* path);
@@ -199,9 +199,9 @@ void StartReturnToCarCam(int a);
 void SnapToGround(void* p);
 void fn_802A95A8(const void* a, const void* b);
 void fn_802A95AC(int a);
-void fn_801476D8(void* art, s32 color, s32 tex);
+void DrawArtElem(void* art, s32 color, s32 tex);
 void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
-void fn_801475D0(ILayout* l, const char* elem, const char* fmt, ...);
+void PrintLayoutText(ILayout* l, const char* elem, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);  // localize
 s32 mrModelLoad(const char* name, int a, int b);
 void GetModelBox(s32 model, f32* box);
@@ -212,12 +212,12 @@ double sqrt(double x);
 void MemFreeType1(void* p);  // MemFree
 void mrModelUnload(s32 model);
 }  // extern "C"
-void fn_8000C630(long, int);
+void SetRacingCamera(long, int);
 extern "C" {
 s32 SetRenderAmbientColor(s32 a);
-s32 fn_802C9994(s32 a);
+s32 SetRenderLightColor(s32 a);
 void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 ILayout* CreateOverlayLayoutCmd(ILayout* l, ValueNode* desc);
 }
@@ -287,7 +287,7 @@ public:
         ValueTable* cmds;
         int n;
         pages.count = 0;
-        cmds = fn_80131810("tutcmd.val");
+        cmds = TryLoadValueTable("tutcmd.val");
         n = 0;
         do {
             n++;
@@ -334,7 +334,7 @@ public:
     }
     virtual void Update(void) {
         if (!IsInterludePlaying()) {
-            fn_801DF074(8, 0);
+            TryShowPopup(8, 0);
         }
     }
     virtual int Draw(int a) { return 0; }
@@ -435,7 +435,7 @@ public:
         if (!IsDone()) {
             switch (a) {
             case 0:
-                if (lbl_804348E8[b]->model == 'PCAR') {
+                if (gCarBodies[b]->model == 'PCAR') {
                     SetResult(2);
                     crashed = 1;
                 }
@@ -447,10 +447,10 @@ public:
         f32 now = gPhysicsTime;
         if (now > Time() && !IsPassed()) {
             char buf[0x14];
-            fn_801476D8(gChallengeListLayout->FindArt("timer_art"), -1, gTutorialTimerTexture);
+            DrawArtElem(gChallengeListLayout->FindArt("timer_art"), -1, gTutorialTimerTexture);
             DrawTextElemDefault(gChallengeListLayout->Find("timer_title"));
             FormatTime(buf, sizeof(buf), 3, limit - time);
-            fn_801475D0(gChallengeListLayout, "timer", "%s", buf);
+            PrintLayoutText(gChallengeListLayout, "timer", "%s", buf);
         }
         return 0;
     }
@@ -562,7 +562,7 @@ public:
     virtual int Draw(int a);
     virtual int DrawResults(int a);
     virtual void Notify(s32 type, int car, int rank) {
-        if (lbl_804348E8[car]->model == 'PCAR' && done < stunts.count && !IsDone()) {
+        if (gCarBodies[car]->model == 'PCAR' && done < stunts.count && !IsDone()) {
             int i;
             for (i = 0; i < stunts.count; i++) {
                 StuntReq* r = &stunts.data[i];
@@ -669,7 +669,7 @@ public:
         f32 fov;
         GetTipsCamera(&cam, &fov);
         fn_8026A2CC(&cam, 0, fov);
-        fn_8000C630(0x15, -1);
+        SetRacingCamera(0x15, -1);
     }
     virtual void Draw3D(void) {}
     virtual int AllowPause(void) { return 0; }
@@ -695,7 +695,7 @@ public:
         return 0;
     }
     virtual int vf10(int a, f32* out, int car) {
-        if (lbl_804348E8[car]) {
+        if (gCarBodies[car]) {
             *out = 0.0f;
             gTutorialChallenges.data[gTutorialChallengeIndex]->Get(out, car);
         }
@@ -782,10 +782,10 @@ void CreateTutorialChallenges(void) {
     }
 }
 
-int fn_80161C38(void);
+int IsTutorialTaskActive(void);
 
 int fn_801613E0(int key) {
-    if (fn_80161C38()) {
+    if (IsTutorialTaskActive()) {
         switch (key) {
         case 3:
             gTutorialChallengeIndex = 0;
@@ -868,11 +868,11 @@ void LoadTutorialAssets(void) {
     int i;
     gChallengeListLayout = LoadOverlayLayout("challist.val");
     gTutorialOverlayLayout = LoadOverlayLayout("tutovr.val");
-    gTutorialBarTopTexture = fn_802CAC28("bar1_top.tex", 0);
-    gTutorialBarBottomTexture = fn_802CAC28("bar1_bot.tex", 0);
-    gTutorialPassTexture = fn_802CAC28("tut_pass.tex", 0);
-    gTutorialFailTexture = fn_802CAC28("tut_fail.tex", 0);
-    gTutorialTimerTexture = fn_802CAC28("tut_timer.tex", 0);
+    gTutorialBarTopTexture = LoadTextureByName("bar1_top.tex", 0);
+    gTutorialBarBottomTexture = LoadTextureByName("bar1_bot.tex", 0);
+    gTutorialPassTexture = LoadTextureByName("tut_pass.tex", 0);
+    gTutorialFailTexture = LoadTextureByName("tut_fail.tex", 0);
+    gTutorialTimerTexture = LoadTextureByName("tut_timer.tex", 0);
     gTutorialBoxArt = gArtGet("tut_box.art");
     for (i = 0; i < gTutorialChallenges.count; i++) {
         gTutorialChallenges.data[i]->Load();
@@ -981,7 +981,7 @@ void UpdateTutorialCamera(void) {
     }
 }
 
-int fn_80161C38(void) { return gCurrentTutorialTask != 0; }
+int IsTutorialTaskActive(void) { return gCurrentTutorialTask != 0; }
 
 int TutorialAllowsStunts(void) {
     if (gCurrentTutorialTask) {
@@ -1077,7 +1077,7 @@ void RunTutorialEvent(int n) {
     int playerCount = 1;
     fn_80137C78(playerCount);
     for (int player = 0; player < playerCount; player++) {
-        fn_80137C84(GetLastKeyChannel(), player);
+        SetPlayerController(GetLastKeyChannel(), player);
         driver = GetDriver(player)->id;
         vehicle = GetDriverVehicle(driver)->id;
         if (e->node->Has("player_car")) {
@@ -1099,7 +1099,7 @@ void RunTutorialEvent(int n) {
     fn_80137C80(0);
     AchievementsClearSession();
     GetTutorialLevel();
-    fn_802E7128();
+    SaveMemCard();
 }
 
 int CountEventChallenges(int event) {
@@ -1144,8 +1144,8 @@ inline void Challenge::Collect(int& i) {
         for (n = 0; n < GetRacerCount(); n++) {
             // The test reads the table and the car pointer is taken inside. MWCC merges the two loads into one
             // late temporary, so the car is coloured after both loop walkers (retail r23).
-            if (lbl_804348E8[n]->model == 'PCAR') {
-                car = lbl_804348E8[n];
+            if (gCarBodies[n]->model == 'PCAR') {
+                car = gCarBodies[n];
                 for (j = 0; j < tokens.count; j++) {
                     t = &tokens.data[j];
                     if (t->active) {
@@ -1193,7 +1193,7 @@ inline void Challenge::Collect(int& i) {
         if ((f32)__fabs(endTime) <= __float_epsilon[0]) {
             StartReturnToCarCam(0);
             for (i = 0; i < GetRacerCount(); i++) {
-                GetGameMode()->vf94((RaceCarRec*)lbl_804348E8[i], i);
+                GetGameMode()->vf94((RaceCarRec*)gCarBodies[i], i);
             }
         }
         endTime += 0.016683351f;
@@ -1276,7 +1276,7 @@ inline void Challenge::Init(void) {
         m = w > m ? w : m;
         radius = m / 2.0f;
     }
-    tex = fn_802CAC28("zonelite.tex", 0);
+    tex = LoadTextureByName("zonelite.tex", 0);
     snd = CreateSound2D("levelup.sfx", 1);
     pillars = node->GetBool("draw_pillars", 0);
     if (sscanf(node->GetString("pillar_color", "#ffffff00"), "#%x", &color) != 1) {
@@ -1368,16 +1368,16 @@ inline void Challenge::Camera(void) {
             f32 fov;
             GetTipsCamera(&cam, &fov);
             fn_8026A2CC(&cam, 0, fov);
-            fn_8000C630(0x15, -1);
+            SetRacingCamera(0x15, -1);
         } else {
-            fn_8000C630(0x20, -1);
+            SetRacingCamera(0x20, -1);
         }
     }
 }
 
 inline void Challenge::Draw3D(void) {
     s32 z = SetRenderAmbientColor(-0x100);
-    s32 c = fn_802C9994(0);
+    s32 c = SetRenderLightColor(0);
     if (model != -1) {
         int i;
         for (i = 0; i < tokens.count; i++) {
@@ -1388,12 +1388,12 @@ inline void Challenge::Draw3D(void) {
         }
     }
     SetRenderAmbientColor(z);
-    fn_802C9994(c);
+    SetRenderLightColor(c);
 }
 
 static inline void DrawBars(void) {
-    fn_801476D8(gChallengeListLayout->FindArt("bar_top"), -1, gTutorialBarTopTexture);
-    fn_801476D8(gChallengeListLayout->FindArt("bar_bot"), -1, gTutorialBarBottomTexture);
+    DrawArtElem(gChallengeListLayout->FindArt("bar_top"), -1, gTutorialBarTopTexture);
+    DrawArtElem(gChallengeListLayout->FindArt("bar_bot"), -1, gTutorialBarBottomTexture);
 }
 
 inline int StuntChallenge::Draw(int a) { return Challenge::Draw(a); }
@@ -1404,11 +1404,11 @@ inline int StuntChallenge::DrawResults(int a) {
     ArtElem* art;
     DrawBars();
     if (IsPassed()) {
-        fn_801476D8(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
+        DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
         DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:PASSED_HEAD"));
         body = GetLocalizedString("Tutorial:PASSED_BODY");
     } else {
-        fn_801476D8(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
+        DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
         DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:FAILED_HEAD"));
         if (result == 4) {
             body = GetLocalizedString("Tutorial:FAILED_BODY_STUNT");
@@ -1438,11 +1438,11 @@ inline int FreestyleChallenge::DrawResults(int a) {
     ArtElem* art;
     DrawBars();
     if (IsPassed()) {
-        fn_801476D8(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
+        DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
         DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:PASSED_HEAD"));
         body = GetLocalizedString("Tutorial:PASSED_BODY");
     } else {
-        fn_801476D8(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
+        DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
         DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:FAILED_HEAD"));
         if (OutOfTime()) {
             body = GetLocalizedString("Tutorial:FAILED_BODY_TIME");
@@ -1546,17 +1546,17 @@ inline void ChalList::Start(void) {
 inline void ChalList::Update(void) {
     int i;
     if (lbl_8055A0B4 <= CountMandatoryChallenges() && gTutorialLevel > CountMandatoryChallenges() && !told) {
-        fn_801DF074(8, 1);
+        TryShowPopup(8, 1);
         told = 1;
     }
     for (i = 0; i < lbl_8055E4D0; i++) {
-        TCar* car = lbl_804348E8[i];
+        TCar* car = gCarBodies[i];
         RMtx m;
         ValVec3 v;
         ValVec3 w;
-        fn_8018ADBC(car, 1.0f);
-        fn_8018ADB4(car, 0.0f);
-        fn_8018ADA4(car, 0.0f);
+        SetCarBrake(car, 1.0f);
+        SetCarThrottle(car, 0.0f);
+        SetCarSteering(car, 0.0f);
         m = car->frame;
         m.pos.x = 0.0f;
         m.pos.y = 999.0f + 20.0f * (f32)i;
@@ -1577,7 +1577,7 @@ inline void ChalList::Update(void) {
         if (gTutorialChallengeIndex < gTutorialChallenges.count) {
             StartPhysicsMode(0x8002, 0);
         } else {
-            fn_8017691C();
+            FadeOutAndEndRaceIfIdle();
         }
     }
 }
@@ -1690,7 +1690,7 @@ inline int ChalList::Draw(int a) {
 // Ideal-line walker (idealline.cpp).
 struct V2;
 extern "C" {
-PathSet* fn_80156A40(void);
+PathSet* GetRacingLines(void);
 }
 namespace {
 
@@ -1795,7 +1795,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 LineHit h;
                 LineNode* n;
                 f32 inv;
-                it.SetLine((CenterLine*)fn_80156A40()->GetRacingLine(0));
+                it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
                 h.node = 0;
                 h.max = 10000;
                 h.t = 0.0f;

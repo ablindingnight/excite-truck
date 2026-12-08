@@ -41,7 +41,7 @@ struct PMesh {
 
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void fn_8012C4D8(void* res);
+void ReleaseResource(void* res);
 void GetRenderCamera(PFrame* cam);
 void DrawLineSegment(const PVec3* a, const PVec3* b, u32 color, f32 width);
 }
@@ -380,7 +380,7 @@ PMesh* LoadPMesh(const char* name) {
     return m;
 }
 
-void fn_801CFF14(PMesh* m) { fn_8012C4D8(m); }
+void fn_801CFF14(PMesh* m) { ReleaseResource(m); }
 
 // Wireframe of the mesh's front faces.
 void DrawPMeshWireframe(PMesh* m, const PFrame* xf) {

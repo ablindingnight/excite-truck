@@ -145,7 +145,7 @@ const char* GetGMatLayerName(void* layers, s32 i);
 void MemAllowWhenDisabled(void);
 void MemForbidWhenDisabled(void);
 u8 IsMemAllowedWhenDisabled(void);
-ObjSrc* fn_80156A40(void);
+ObjSrc* GetRacingLines(void);
 void fn_802A7BDC(int fd, void* obj);
 int CreateFileFromName(const char* name);
 void FilePrintf(int fd, const char* fmt, ...);
@@ -182,7 +182,7 @@ void ResetTransformMatrix(void* m);
 void SetRenderCamera(void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawPlayerDashRows(int a);
-void fn_80011A2C(void);
+void FlushDashDrawing(void);
 int PollQueuedEvent(CursorState* c);
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
@@ -315,7 +315,7 @@ void NextTedashMode(const char* s) {
 void fn_802B5F24(int fd) {
     MemAllowWhenDisabled();
     for (int i = 0; i < 10; i++) {
-        void* obj = fn_80156A40()->Get(0);
+        void* obj = GetRacingLines()->Get(0);
         if (!obj) {
             break;
         }
@@ -1218,7 +1218,7 @@ void UpdateGameModeDisplay(void) {
     UpdateTextElementColor(gTedashLayout->Find("mode_button"), mode);
     gTedashLayout->Edit();
     DrawPlayerDashRows(0);
-    fn_80011A2C();
+    FlushDashDrawing();
 }
 
 // Debug-dash key handler (keys arrive as unsigned codes).

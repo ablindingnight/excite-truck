@@ -4,7 +4,7 @@
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-s32 fn_802CAC28(const char* name, int a);  // load texture
+s32 LoadTextureByName(const char* name, int a);  // load texture
 void gxForgetTexture(s32 tex);
 }
 
@@ -17,7 +17,7 @@ extern "C" {
 int IsValidTextureIndex(s32 tex);
 
 void LoadLineTexture(void) {
-    gEfxLineTexture = fn_802CAC28("efx_line.tex", 0);
+    gEfxLineTexture = LoadTextureByName("efx_line.tex", 0);
     if (!IsValidTextureIndex(gEfxLineTexture)) {
         DebugPrint("drawline: Couldn't get the line texture");
     }

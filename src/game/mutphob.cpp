@@ -23,12 +23,12 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 double sqrt(double x);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void fn_801796CC(u8 type, const void* data, u32 n);
 void SetStaticCollEnabled(void* obj, int a);
 int GetSurfaceTypeId(const char* name);  // surface type by name
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 
@@ -156,7 +156,7 @@ void LoadPhobConfig(PhobConfig* c, ValueNode* t) {
         c->a = t->GetFloat("len");
         break;
     default:
-        fn_802E317C("mut_phob: invalid type %d", kind);
+        GamePanic("mut_phob: invalid type %d", kind);
         break;
     }
 }
@@ -164,7 +164,7 @@ void LoadPhobConfig(PhobConfig* c, ValueNode* t) {
 void LoadPhobConfigByName(PhobConfig* c, const char* name) {
     const char* files[2] = {"trk_sobj.val", "race.res/sobj.val"};
     for (u32 i = 0; i < 2; i++) {
-        ValueTable* t = (ValueTable*)fn_80131810(files[i]);
+        ValueTable* t = (ValueTable*)TryLoadValueTable(files[i]);
         if (t) {
             if (t->HasChild(name)) {
                 LoadPhobConfig(c, t->FindChild(name));
@@ -174,7 +174,7 @@ void LoadPhobConfigByName(PhobConfig* c, const char* name) {
             FreeValueTable((ValueTable*)t);
         }
     }
-    fn_802E317C("mut_phob: could not find config '%s'", name);
+    GamePanic("mut_phob: could not find config '%s'", name);
 }
 
 // A free chunk, or else the oldest one (parked first).
@@ -215,7 +215,7 @@ extern "C" int ParseMutPhobType(const char* name) {
             return kinds[i].kind;
         }
     }
-    fn_802E317C("mut_phob: invalid type '%s'", name);
+    GamePanic("mut_phob: invalid type '%s'", name);
     return 0;
 }
 
@@ -397,7 +397,7 @@ void InitializePhobShape(MutPhob* p, const PhobConfig* c) {
         break;
     }
     default:
-        fn_802E317C("mut_phob: invalid type %d", c->kind);
+        GamePanic("mut_phob: invalid type %d", c->kind);
         break;
     }
     p->shape->SetSurface(c->surf);

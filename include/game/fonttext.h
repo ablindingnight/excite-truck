@@ -8,8 +8,8 @@ extern "C" {
 void DeleteFont(BitmapFont*);
 int GetFontTextWidth(BitmapFont*,const char*);
 int CalculateFontStringWidth(BitmapFont*,const char*,int);
-int fn_801E4B00(BitmapFont*);
-int fn_801E4B48(BitmapFont*);
+int GetFontAscentHeight(BitmapFont*);
+int GetFontDescentHeight(BitmapFont*);
 int GetFontTotalHeight(BitmapFont*);
 void DrawTextWithFormatting(BitmapFont*,unsigned long,unsigned long,int,int,const char*,...);
 void FormatAndDrawText(BitmapFont*,unsigned long,unsigned long,int,int,const char*,int);

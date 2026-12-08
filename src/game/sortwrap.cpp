@@ -5,6 +5,6 @@ extern "C" void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const
 
 ModuleTag lbl_8055F468;
 
-extern "C" void fn_80265DCC(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*)) {
+extern "C" void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*)) {
     qsort(base, n, size, cmp);
 }

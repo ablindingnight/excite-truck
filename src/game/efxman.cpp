@@ -180,7 +180,7 @@ void DrawBoostAreas(void);
 int FindJointMatrixByName(s32 model, const char* name, void** out);
 int fn_801E7DF0(int a);
 f32 GetWorldFrameTime(void);
-int fn_801E85A4(void);
+int GetViewCount(void);
 const VecMatrix* GetViewCamera(int view);
 int GetViewCar(int view);
 f32 GetViewAspectScale(int view);
@@ -190,7 +190,7 @@ CarInfo* GetCarInfo(int i);
 EfxDriver* GetCarInfoByIndex(int i);
 s32 GetCarSecondLodModel(void* model);
 f32 GetWheelTireRadius(void* model, int wheel);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
@@ -297,7 +297,7 @@ void FreeTrackEffectTables(void);
 
 void* operator new[](size_t size, const char* name);
 
-extern void* lbl_80488648[];  // car models
+extern void* gCarModels[];  // car models
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
@@ -565,14 +565,14 @@ ValueNodeV* FindEffectNode(EfxInfo* e, const char* key) {
 
 ValVec3 GetEffectNodeVector(const EfxInfo* e, const char* node, const char* key) {
     if (!e->node || !e->node->Find(node)) {
-        fn_802E317C("efx: this model doesn't support '%s'", node);
+        GamePanic("efx: this model doesn't support '%s'", node);
     }
     return e->node->Find(node)->GetVec3(key);
 }
 
 ValVec3 GetNodeVector3(const EfxInfo* e, const char* node, const char* key, ValVec3 def) {
     if (!e->node || !e->node->Find(node)) {
-        fn_802E317C("efx: this model doesn't support '%s'", node);
+        GamePanic("efx: this model doesn't support '%s'", node);
     }
     return e->node->Find(node)->GetVec3Or(key, def);
 }
@@ -581,7 +581,7 @@ void* fn_80288060(EfxInfo* e, int i) { return e->ex[i]; }
 
 int FindEfxCarJoint(EfxInfo* e, const char* name, void** out) {
     u32 idx = e - gEfxCarTable;
-    return FindJointMatrixByName(GetCarSecondLodModel(idx < 8 ? lbl_80488648[idx] : 0), name, out);
+    return FindJointMatrixByName(GetCarSecondLodModel(idx < 8 ? gCarModels[idx] : 0), name, out);
 }
 
 void LoadPlayerCarEffects(void) {
@@ -589,7 +589,7 @@ void LoadPlayerCarEffects(void) {
     gEfxCarTable = new ("efx car tab") EfxInfo[n];
     for (int i = 0; i < GetHumanPlayerCount(); i++) {
         CarInfo* d = GetCarInfo(i);
-        s32 model = GetCarSecondLodModel((u32)i < 8 ? lbl_80488648[i] : 0);
+        s32 model = GetCarSecondLodModel((u32)i < 8 ? gCarModels[i] : 0);
         LoadEffectFile(&gEfxCarTable[i], d->setup.paint, model, d->setup.flags);
     }
 }
@@ -627,7 +627,7 @@ void UpdateEfxCarData(void) {
     for (int i = 0; i < gEfxCars.count; c++, i++) {
         EfxDriver* d = GetCarInfoByIndex(i);
         PhysCar* phys = d->phys;
-        EfxModel* model = (EfxModel*)((u32)i < 8 ? lbl_80488648[i] : 0);
+        EfxModel* model = (EfxModel*)((u32)i < 8 ? gCarModels[i] : 0);
         c->m = model->m;
         c->hint = phys->hint;
         c->vel.x = phys->vel.x;
@@ -692,7 +692,7 @@ void SortEfxCars(void) {
     int carOf[4];
     VecMatrix cams[4];
     int i;
-    int n = fn_801E85A4();
+    int n = GetViewCount();
     for (i = 0; i < n; i++) {
         cams[i] = *GetViewCamera(i);
         carOf[i] = GetViewCar(i);

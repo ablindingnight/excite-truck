@@ -102,13 +102,13 @@ int strncasecmp(const char* a, const char* b, size_t n);
 extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void fn_8012C4D8(void* p);
-ValueTable* fn_80131810(const char* name);
+void ReleaseResource(void* p);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
-s32 fn_802CAC28(const char* name, s32 key);
+s32 LoadTextureByName(const char* name, s32 key);
 s32 LoadTextureResourceHeader(const char* name, const char* data);
 void gxForgetTexture(s32 tex);
 void DestroyTextureEntry(s32 tex);
@@ -122,11 +122,11 @@ void SetUIVertex(UIVert* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
 void BeginTexturedDrawWorld(s32 tex);
 void Begin2DDraw(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void fn_802C8DB8(UIVert* v, int nv, const u16* idx, int ni);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int row);
-void fn_802C8E48(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int row);
+void EndStripDraw(void);
 }
 
 template <bool HasFirstByte>
@@ -217,7 +217,7 @@ static const u16 lbl_8055F044 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 UnkStatic7F lbl_8055F048;
 UnkStaticFF00 lbl_8055F04C;
 u32 lbl_8055F050;          // the current text colour
-IngameText lbl_8055F058;   // the in-game text font and count
+IngameText gIngameText;   // the in-game text font and count
 FixedArray<EscSeq, 48> gTextEscapeSequences;
 FixedArray<ArtItem, 16> lbl_8049846C;
 UnkStaticFF00 lbl_8055F060;  // the outline colour mask
@@ -267,7 +267,7 @@ int ReleaseFontEntry(int idx) {
     FontEntry* e = &gFontTrackerPtr->e[idx];
     if (--e->refs < 1) {
         gxForgetTexture(e->font->tex);
-        fn_8012C4D8(e->font);
+        ReleaseResource(e->font);
         operator delete[](e->name);
         gFontTrackerPtr->e[idx] = gFontTrackerPtr->e[--gFontTrackerPtr->count];
         return 1;
@@ -365,12 +365,12 @@ void DrawUiArtItems(const UIXform* m) {
             f32 y0 = it->y;
             f32 x1 = x0 + it->w;
             f32 y1 = y0 - it->h;
-            fn_802C8E00(x0, y0, it->z, 0.0f, 0.0f, color, 0);
-            fn_802C8E00(x1, y0, it->z, 1.0f, 0.0f, color, 0);
-            fn_802C8E00(x0, y1, it->z, 0.0f, 1.0f, color, 1);
-            fn_802C8E00(x1, y1, it->z, 1.0f, 1.0f, color, 1);
-            fn_802C8E48();
-            fn_802C8D74();
+            AddStripDrawVertex(x0, y0, it->z, 0.0f, 0.0f, color, 0);
+            AddStripDrawVertex(x1, y0, it->z, 1.0f, 0.0f, color, 0);
+            AddStripDrawVertex(x0, y1, it->z, 0.0f, 1.0f, color, 1);
+            AddStripDrawVertex(x1, y1, it->z, 1.0f, 1.0f, color, 1);
+            EndStripDraw();
+            EndTexturedDraw();
         }
     }
     lbl_8049846C.count = 0;
@@ -546,7 +546,7 @@ void DrawOutlinedText(const char* s, GTextFont* f, u32 color, int align, const U
 
 void InitializeFontSystem(void) {
     if (gFontTrackerPtr) {
-        fn_802E317C("Font system already loaded! (gTextBegin() called twice)");
+        GamePanic("Font system already loaded! (gTextBegin() called twice)");
     }
     gFontTrackerPtr = (FontTracker*)operator new(sizeof(FontTracker), "gtext:fontTracker");
     memset(gFontTrackerPtr, 0, sizeof(FontTracker));
@@ -558,7 +558,7 @@ void LoadEscapeSequenceData(void) {
     ValueNode* n;
     int i;
     gTextEscapeSequences.count = 0;
-    t = fn_80131810("esc_seq.val");
+    t = TryLoadValueTable("esc_seq.val");
     if (t) {
         for (i = 0; (n = t->GetChild(i)) != NULL; i++) {
             if (strcasecmp(n->GetName(), "esc_seq") == 0) {
@@ -573,7 +573,7 @@ void LoadEscapeSequenceData(void) {
                     e->art = NULL;
                     e->artIdx = 0;
                     e->postspace = 0.0f;
-                    e->tex = fn_802CAC28(n->GetValue("tex"), 0);
+                    e->tex = LoadTextureByName(n->GetValue("tex"), 0);
                 }
                 e->scale = n->GetFloat("scale", 1.0f);
                 e->takeColor = n->GetBool("take_color", 0);
@@ -600,7 +600,7 @@ void FreeFontTracker(void) {
         FontEntry* e = &gFontTrackerPtr->e[i];
         DebugPrint("gText: font %s gone but not forgotten", e->name);
         DestroyTextureEntry(e->font->tex);
-        fn_8012C4D8(e->font);
+        ReleaseResource(e->font);
         operator delete[](e->name);
     }
     operator delete(gFontTrackerPtr);
@@ -622,10 +622,10 @@ GTextFont* gTextGetFont(const char* name) {
     GTextFont* f = (GTextFont*)ResourceGet(name, 'GTEX', &version, &size, &ok, &swapped);
     if (f != NULL) {
         if (version != 8) {
-            fn_802E317C("gText: Font \"%s\" has bad version %d", name, version);
+            GamePanic("gText: Font \"%s\" has bad version %d", name, version);
         }
         if (!ok) {
-            fn_802E317C("Duplicate fonts allocated (%s).  Why? How? Arrrrrrggggg.", name);
+            GamePanic("Duplicate fonts allocated (%s).  Why? How? Arrrrrrggggg.", name);
         }
     } else {
         DebugPrint("gText: Null font %s!", name);
@@ -650,7 +650,7 @@ GTextFont* gTextGetFont(const char* name) {
     tex[11] = 0;
     strcat(tex, ".tex");
     if (strlen(tex) > 16) {
-        fn_802E317C("gText: Texture name %s is longer than %d, it's %d", tex, 16, strlen(tex));
+        GamePanic("gText: Texture name %s is longer than %d, it's %d", tex, 16, strlen(tex));
     }
     s32 t = LoadTextureResourceHeader(tex, f->texName);
     if (t == -1) {
@@ -732,7 +732,7 @@ f32 CalculateTextWidth(GTextFont* f, const char* s, f32 xs) {
     return (w + gaps) * GetTopUIContext()->scale;
 }
 
-int fn_80232B70(GTextFont* f) { return f->height; }
+int GetGTextFontHeight(GTextFont* f) { return f->height; }
 
 int fn_80232B78(GTextFont* f) { return f->b5; }
 
@@ -858,7 +858,7 @@ void DrawWrappedText(const char* text, GTextFont* f, u32 color, int align, int i
                 buf[k] = ' ';
             }
         }
-        f32 yy = y - line++ * (scale * fn_80232B70(f));
+        f32 yy = y - line++ * (scale * GetGTextFontHeight(f));
         if (!ingame) {
             DrawColoredText(buf, f, x, yy, color, align, scale, z, xs);
         } else {
@@ -1014,7 +1014,7 @@ void BeginFontWorld(GTextFont* f, u32 color) {
     Begin2DDraw(f->tex);
 }
 
-void fn_80233EBC(void) { fn_802C8D74(); }
+void fn_80233EBC(void) { EndTexturedDraw(); }
 
 void DrawGlyphQuad(GTextFont* f, int c, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
     if (c != ' ') {
@@ -1033,7 +1033,7 @@ f32 CalculateTextRenderWidth(int idx) {
     f32 w = 0.0f;
     f32 gaps = 0.0f;
     int i = 0;
-    GTextFont* f = lbl_8055F058.font;
+    GTextFont* f = gIngameText.font;
     const char* s = gIngameTextBuffer[idx].text;
     strlen(s);
     while (s[i]) {
@@ -1059,7 +1059,7 @@ f32 CalculateTextRenderWidth(int idx) {
 }
 
 void AdjustTextAlignment(int idx, int align) {
-    GTextFont* f = lbl_8055F058.font;
+    GTextFont* f = gIngameText.font;
     f32 scale = gIngameTextBuffer[idx].scale;
     f32 xs = gIngameTextBuffer[idx].xs;
     if (align & 1) {
@@ -1083,14 +1083,14 @@ void AdjustTextAlignment(int idx, int align) {
 
 GTextFont* LoadTextFont(const char* font) {
     gIngameTextBuffer = (TextItem*)operator new[](0x60 * sizeof(TextItem), "gText ingame buffer");
-    lbl_8055F058.font = gTextGetFont(font);
-    lbl_8055F058.count = 0;
-    return lbl_8055F058.font;
+    gIngameText.font = gTextGetFont(font);
+    gIngameText.count = 0;
+    return gIngameText.font;
 }
 
 void FreeTextBuffer(void) {
-    ReleaseGTextFont(lbl_8055F058.font);
-    lbl_8055F058.font = NULL;
+    ReleaseGTextFont(gIngameText.font);
+    gIngameText.font = NULL;
     operator delete[](gIngameTextBuffer);
     gIngameTextBuffer = NULL;
 }
@@ -1104,29 +1104,29 @@ void QueueText(const char* s, u32 color, int align, int wide, f32 x, f32 y, f32 
     const char* str = s;
     c = color;
     fn_80232024(&str, &c);
-    if (lbl_8055F058.count >= 0x60) {
+    if (gIngameText.count >= 0x60) {
         RenderTextWithOutline();
     }
-    strncpy(gIngameTextBuffer[lbl_8055F058.count].text, str, 0x40);
-    gIngameTextBuffer[lbl_8055F058.count].text[0x3F] = 0;
-    gIngameTextBuffer[lbl_8055F058.count].color = c;
-    gIngameTextBuffer[lbl_8055F058.count].masked = ApplyOutlineColor(c);
-    gIngameTextBuffer[lbl_8055F058.count].x = x;
-    gIngameTextBuffer[lbl_8055F058.count].y = y;
-    gIngameTextBuffer[lbl_8055F058.count].scale = scale;
-    int& count = lbl_8055F058.count;
+    strncpy(gIngameTextBuffer[gIngameText.count].text, str, 0x40);
+    gIngameTextBuffer[gIngameText.count].text[0x3F] = 0;
+    gIngameTextBuffer[gIngameText.count].color = c;
+    gIngameTextBuffer[gIngameText.count].masked = ApplyOutlineColor(c);
+    gIngameTextBuffer[gIngameText.count].x = x;
+    gIngameTextBuffer[gIngameText.count].y = y;
+    gIngameTextBuffer[gIngameText.count].scale = scale;
+    int& count = gIngameText.count;
     if (wide) {
         gIngameTextBuffer[count].xs = 0.45f * scale;
     } else {
         gIngameTextBuffer[count].xs = scale;
     }
     AdjustTextAlignment(count, align);
-    lbl_8055F058.count++;
+    gIngameText.count++;
 }
 
 int GetQueuedTextLength(void) {
     TextItem* it = gIngameTextBuffer;
-    int n = lbl_8055F058.count;
+    int n = gIngameText.count;
     int total = 0;
     for (int i = 0; i < n; it++, i++) {
         total += strlen(it->text);
@@ -1154,16 +1154,16 @@ void RenderTextWithOutline(void) {
     TextItem* it;
     int passes;
     int i;
-    for (passes = (lbl_8055F058.font->outline != NULL) + 1; passes > 0; passes--) {
+    for (passes = (gIngameText.font->outline != NULL) + 1; passes > 0; passes--) {
         if (passes == 2) {
-            state.f = lbl_8055F058.font->outline;
+            state.f = gIngameText.font->outline;
         } else {
-            state.f = lbl_8055F058.font;
+            state.f = gIngameText.font;
         }
         BeginTexturedDrawWorld(state.f->tex);
         int n = GetQueuedTextLength() * 4;
         if (n > 0 && BeginStripDraw(n)) {
-            for (i = 0; i < lbl_8055F058.count; i++) {
+            for (i = 0; i < gIngameText.count; i++) {
                 it = &gIngameTextBuffer[i];
                 f32 h = state.f->height * it->scale;
                 f32 y1;
@@ -1190,29 +1190,29 @@ void RenderTextWithOutline(void) {
                     x += it->xs * state.f->glyphs[c].pre;
                     f32 x1 = x + it->scale * state.f->glyphs[c].width;
                     if (c != ' ') {
-                        fn_802C8E00(x, y1, 0.0f, state.f->glyphs[c].u0, state.f->glyphs[c].v0, *state.cp, 0);
-                        fn_802C8E00(x1, y1, 0.0f, state.f->glyphs[c].u1, state.f->glyphs[c].v0, *state.cp, 0);
-                        fn_802C8E00(x, y0, 0.0f, state.f->glyphs[c].u0, state.f->glyphs[c].v1, *state.cp, 1);
-                        fn_802C8E00(x1, y0, 0.0f, state.f->glyphs[c].u1, state.f->glyphs[c].v1, *state.cp, 1);
+                        AddStripDrawVertex(x, y1, 0.0f, state.f->glyphs[c].u0, state.f->glyphs[c].v0, *state.cp, 0);
+                        AddStripDrawVertex(x1, y1, 0.0f, state.f->glyphs[c].u1, state.f->glyphs[c].v0, *state.cp, 0);
+                        AddStripDrawVertex(x, y0, 0.0f, state.f->glyphs[c].u0, state.f->glyphs[c].v1, *state.cp, 1);
+                        AddStripDrawVertex(x1, y0, 0.0f, state.f->glyphs[c].u1, state.f->glyphs[c].v1, *state.cp, 1);
                     }
                     j += state.len;
                     x += it->scale * state.f->glyphs[c].width;
                     x += it->xs * state.f->glyphs[c].post;
                 }
             }
-            fn_802C8E48();
+            EndStripDraw();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
         if (passes == 2) {
             ClearEscArtQueue();
         } else {
             DrawUiArtItems(NULL);
         }
     }
-    lbl_8055F058.count = 0;
+    gIngameText.count = 0;
 }
 
-void ClearIngameText(void) { lbl_8055F058.count = 0; }
+void ClearIngameText(void) { gIngameText.count = 0; }
 
 struct GTextStyle {
     GTextFont* font;  // offset 0x0
@@ -1232,7 +1232,7 @@ void DrawTextFormatted(GTextStyle* st, const char* fmt, f32 x, f32 y, ...) {
 
 // Unused (the canvas path was removed): MWCC drops the function and keeps its string.
 static void gTextPrintfIntoCanvas(void) {
-    fn_802E317C("gTextPrintfIntoCanvas: WTF is wrong with you? gxCanvas is so 1997.");
+    GamePanic("gTextPrintfIntoCanvas: WTF is wrong with you? gxCanvas is so 1997.");
 }
 
 }  // extern "C"

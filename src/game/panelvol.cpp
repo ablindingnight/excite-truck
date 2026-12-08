@@ -127,8 +127,8 @@ extern "C" {
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void CopyMatrix34(RMtx* dst, const RMtx* src);
-f32 fn_80144CC8(f32 x);
-void fn_80144DAC(RVec3* dst, const RVec3* src);
+f32 SquareFloat(f32 x);
+void CopyVec3(RVec3* dst, const RVec3* src);
 void fn_8017E388(RMtx* m);
 
 void* CreatePSysObj(int verts, int edges, int links);
@@ -143,7 +143,7 @@ void* memset(void* dst, int c, size_t n);
 void AddVec3(RVec3* out, const RVec3* a, const RVec3* b);
 void fn_801BFEB0(PanelVert* v);
 s16* fn_801BFEB4(CollVolume* v);
-void fn_801BFEBC(RVec3* v, f32 x, f32 y, f32 z);
+void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z);
 void SetCollVolumeMatrix(CollVolume* v, const RMtx* m);
 void TransformPositionByMatrix(RMtx* m, const RVec3* v);
 void UpdateSphereCenter(CollShape* s, const RVec3* c);
@@ -280,8 +280,8 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     CopyMatrix34(&m, car->World());
     TransformPositionByMatrix(&m, &neg);
     SetCollVolumeMatrix(p, &m);
-    fn_801BFEBC(&p->vel, 0.0f, 0.0f, 0.0f);
-    fn_801BFEBC(&p->avel, 0.0f, 0.0f, 0.0f);
+    SetVec3Xyz(&p->vel, 0.0f, 0.0f, 0.0f);
+    SetVec3Xyz(&p->avel, 0.0f, 0.0f, 0.0f);
     ResetGroundHint(fn_801BFEB4(p));
     PanelVert verts[4];
     PanelEdge edges[6] = {
@@ -314,7 +314,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     }
     Vec3Storage pts[4];
     for (int k = 0; k < 4; k++) {
-        fn_80144DAC(&pts[k], &verts[k].p);
+        CopyVec3(&pts[k], &verts[k].p);
     }
     CamFrame34 frame;
     CalculatePanelMatrix(p, frame.Mtx(), pts);
@@ -423,7 +423,7 @@ void fn_801BFEB0(PanelVert* v) {}
 
 s16* fn_801BFEB4(CollVolume* v) { return v->hint; }
 
-void fn_801BFEBC(RVec3* v, f32 x, f32 y, f32 z) {
+void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -613,11 +613,11 @@ void PanelVol::Update(void) {
     }
     RMtx w;
     CamFrame34 m;
-    fn_80144DAC(&m.Mtx()->pos, &pts[org]);
+    CopyVec3(&m.Mtx()->pos, &pts[org]);
     SubtractVec3(&m.Mtx()->rot.x, &pts[e0b], &pts[e0a]);
     SubtractVec3(&m.Mtx()->rot.y, &pts[e1b], &pts[e1a]);
     CalculateVectorCrossProduct(&m.Mtx()->rot.z, &m.Mtx()->rot.x, &m.Mtx()->rot.y);
-    f32 eps = fn_80144CC8(0.01f);
+    f32 eps = SquareFloat(0.01f);
     if (GetVec3SquaredLength(&m.Mtx()->rot.z) > eps) {
         OrthonormalizeMatrix((Mat3*)&m.Mtx()->rot);
     } else {

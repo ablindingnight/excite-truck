@@ -25,7 +25,7 @@ public:
     virtual int Usable(void) = 0;
     virtual Sound* CreateSound(const char* name, int mode, int unscaled) = 0;
     virtual void SetListeners(void* listeners) = 0;
-    virtual void Shutdown(void) = 0;
+    virtual void End(void) = 0;
     virtual void vf28(void);
     virtual void vf2C(int a);
     virtual void vf30(int a, int b);

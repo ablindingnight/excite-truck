@@ -9,9 +9,9 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 int fn_802CAF8C(s32 tex);  // texture has alpha
 ValueNode* GetUMatGlobalParams(void);
@@ -21,10 +21,10 @@ void RecordStatValue(const char* name, s32* value);
 void* fn_802CFFA0(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(void* ctx, void* batch);
-s32 fn_802C2C00(s32 mode);
+s32 SetFogEnabled(s32 mode);
 s32 GetSwlMapTexture(void);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void BeginGroundMaterial(int);  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
 void EndGroundMaterial(void);
 void SetGroundLayerTexture(s32 tex, int stage);
@@ -273,7 +273,7 @@ s32 LoadGroundTexture(const char* name) {
         ok = true;
     }
     if (ok) {
-        return fn_802CAC28(name, 0);
+        return LoadTextureByName(name, 0);
     }
     return -2;
 }
@@ -289,8 +289,8 @@ int GetCrystalMode(void) { return GetUMatGlobalParams()->GetBool("crystal_mode",
 
 // Only their strings survive in the game.
 void GMatDebug1(void) {
-    fn_802E317C("layerset");
-    fn_802E317C("ground_material");
+    GamePanic("layerset");
+    GamePanic("ground_material");
 }
 
 void CreateGmatAllocator(void) { gGmatAllocator = new ("gmat-tba") GAllocator; }
@@ -353,10 +353,10 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
         t->Set(u[k - 1], v[k - 1], k - 1);
         t->tex = fn_802B110C(LoadGroundTexture, file);
         if (t->tex == -2) {
-            fn_802E317C("gmat: Texture %s does not exist.", file);
+            GamePanic("gmat: Texture %s does not exist.", file);
         }
         if (k == 1 && t->tex != -2 && fn_802CAF8C(t->tex) && !GetCrystalMode()) {
-            fn_802E317C("gmat: texture #1 (\"%s\") has alpha enabled, would be ignored.", file);
+            GamePanic("gmat: texture #1 (\"%s\") has alpha enabled, would be ignored.", file);
         }
     }
     name = mname;
@@ -397,11 +397,11 @@ inline GMat::GMat(ValueNode* node, ValueNode* tune) {
             const char* mname = node->FindChild(mat)->GetName();
             layers.Next()->Load(ground, mname, tune);
         } else {
-            fn_802E317C("gmat: umat table: %s does not contain ground subtable", mat);
+            GamePanic("gmat: umat table: %s does not contain ground subtable", mat);
         }
     }
     if (layers.count == 0) {
-        fn_802E317C("gmat: mat %s contains no layers", name);
+        GamePanic("gmat: mat %s contains no layers", name);
     }
     LoadMaps(node);
 }
@@ -416,9 +416,9 @@ void CreateGMaterial(ValueNode* node, ValueNode* tune) {
 
 // Only their strings survive in the game.
 void GMatDebug2(void) {
-    fn_802E317C("resource");
-    fn_802E317C("GroundLayer: Can't load %s");
-    fn_802E317C("GMatTGASet");
+    GamePanic("resource");
+    GamePanic("GroundLayer: Can't load %s");
+    GamePanic("GMatTGASet");
 }
 
 s32 fn_802B110C(s32 (*load)(const char*), const char* name) { return load(name); }
@@ -547,7 +547,7 @@ void DrawGMatLayers(GMat* g) {
     fn_802B1BEC();
     if (g->verts.Count() > 0) {
         LoadGroundTexScales(g);
-        s32 old = fn_802C2C00(0);
+        s32 old = SetFogEnabled(0);
         if (lbl_8055FA59) {
             BeginTexturedDrawWorld(g->worldmap);
         } else {
@@ -591,8 +591,8 @@ void DrawGMatLayers(GMat* g) {
             }
         }
         EndGroundMaterial();
-        fn_802C8D74();
-        fn_802C2C00(old);
+        EndTexturedDraw();
+        SetFogEnabled(old);
         DrawPrio999Decals(g->verts.At(0), g->verts.Count());
         DrawWorldMapAndOcean(g);
         DrawTransparentObjects(g->verts.At(0), g->verts.Count());
@@ -631,7 +631,7 @@ void DrawWorldMapAndOcean(GMat* g) {
             DrawGroundFansAlpha(verts, n, s->idx, s->idx[0] + 1);
         }
         EndOceanMaterial();
-        fn_802C8D74();
+        EndTexturedDraw();
     }
     if (g->crystal && g->oceanmap != -2) {
         tex = g->oceanmap;
@@ -672,7 +672,7 @@ void DrawWorldMapAndOcean(GMat* g) {
         u16 idx[14] = {6, 0, 2, 6, 4, 5, 1, 6, 3, 1, 5, 7, 6, 2};
         DrawGroundFansAlpha(lbl_804BE190, 8, idx, 14);
         EndOceanMaterial();
-        fn_802C8D74();
+        EndTexturedDraw();
     }
     g->strips.count = 0;
 }

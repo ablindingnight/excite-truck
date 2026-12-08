@@ -4,7 +4,7 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 }
@@ -64,7 +64,7 @@ void LoadCarClassFile(void) {
             }
         }
     } else {
-        fn_802E317C("carclass: no class file?");
+        GamePanic("carclass: no class file?");
     }
 }
 

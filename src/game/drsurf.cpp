@@ -34,7 +34,7 @@ static inline void SetXYZ(T* v, f32 x, f32 y, f32 z) { /* Helper name unproven *
 // SkinMtx: common.h's PlainValMatrix.
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 void* AllocDynData(u32 size);              // frame allocation
 void SetMemAlignment(int align);
@@ -153,15 +153,15 @@ struct FatMesh {
 };
 
 extern Mat3 gGxPositionMatrix[1];
-extern PlainValMatrix lbl_804C5690;
+extern PlainValMatrix gGxModelMatrix;
 extern PlainValMatrix lbl_804C56C0;
 extern V3 lbl_804C56F0;
 extern TexState lbl_804C5700;
-extern BVec lbl_804DB068[81];
+extern BVec gBoneVectors[81];
 extern PlainValMatrix lbl_804DAC48[22];
 extern u8 lbl_8055FD19;
-extern u32 lbl_8055FD1C;
-extern u32 lbl_8055FD20;
+extern u32 gGxRenderFlags;
+extern u32 gGxDirtyBits;
 extern u8 lbl_8055FD25;
 extern u32 lbl_8055FD28;
 
@@ -233,8 +233,8 @@ static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
 
 static inline void Skin2(const SkinVtx* v, V3* out, int n) {
     for (int i = n; i > 0; i--) {
-        const BVec* a = &lbl_804DB068[v->b0];
-        const BVec* b = &lbl_804DB068[v->b1];
+        const BVec* a = &gBoneVectors[v->b0];
+        const BVec* b = &gBoneVectors[v->b1];
         f32 w0 = (1.0f / 255) * v->w0;
         f32 w1 = (1.0f / 255) * v->w1;
         out->x = v->x + a->x * w0;
@@ -467,8 +467,8 @@ static inline void ApplySkinMorph(V3* o, const V3& p, const SkinMorphVtx* v) {
 
 static inline void SkinMorphVertex(V3* o, const SkinMorphVtx* v) {
 
-    const BVec* ba = &lbl_804DB068[v->b0];
-    const BVec* bb = &lbl_804DB068[v->b1];
+    const BVec* ba = &gBoneVectors[v->b0];
+    const BVec* bb = &gBoneVectors[v->b1];
     f32 w0 = (1.0f / 255) * v->w0;
     f32 w1 = (1.0f / 255) * v->w1;
     V3 p;
@@ -512,8 +512,8 @@ static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) {
 }
 
 static inline void SkinYMorphVertex(V3* o, const SkinYMorphVtx* v) { /* Helper name unproven */
-    const BVec* ba = &lbl_804DB068[v->b0];
-    const BVec* bb = &lbl_804DB068[v->b1];
+    const BVec* ba = &gBoneVectors[v->b0];
+    const BVec* bb = &gBoneVectors[v->b1];
     f32 w0 = (1.0f / 255) * v->w0;
     f32 w1 = (1.0f / 255) * v->w1;
     V3 p;
@@ -661,7 +661,7 @@ void DrawShadowVolumeSurf(Surf* s) {
     if (out) {
         V3 l;
         const V3* dir = fn_802D2D04();
-        const Mat3* rot = &lbl_804C5690.Mat();
+        const Mat3* rot = &gGxModelMatrix.Mat();
         MulVecR(&l, dir, rot);
         o = out;
         for (int i = 0; i < n; i++) {
@@ -726,9 +726,9 @@ static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
     c = col;
     suv = (f32*)s->uv;
     V3 d;
-    const f32* g = (const f32*)lbl_804DB068;
+    const f32* g = (const f32*)gBoneVectors;
     const f32* a = (const f32*)&lbl_804C56C0;
-    const f32* m = (const f32*)&lbl_804C5690;
+    const f32* m = (const f32*)&gGxModelMatrix;
     V2C off(g[3], g[4]);
     f32 k = g[5];
     d.x = a[9] - m[9];
@@ -912,13 +912,13 @@ void fn_802D5FE4(Surf* s) {
         DrawDistanceFadedSurface(s);
         break;
     case 0x1D:
-        fn_802E317C("drgc/surf: Can't draw VF_DXL_NMATRIX_LMSURF conventionally.");
+        GamePanic("drgc/surf: Can't draw VF_DXL_NMATRIX_LMSURF conventionally.");
         break;
     case 0x1E:
         DrawSurfTex(s);
         break;
     default:
-        fn_802E317C("drDrawSurface (DL): unhandled vertex fmt %d", s->fmt);
+        GamePanic("drDrawSurface (DL): unhandled vertex fmt %d", s->fmt);
         break;
     }
 }
@@ -957,7 +957,7 @@ void SetSurfRenderState(Surf* s) {
     }
     if (s->flags & 4) {
         if (lbl_8055FD28 != s->tex) {
-            lbl_8055FD20 |= 0x20;
+            gGxDirtyBits |= 0x20;
         }
         lbl_8055FD28 = s->tex;
     }
@@ -1142,7 +1142,7 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
             }
             v += 0x10;
         }
-        fn_802E317C("surf: a color facing surf got through!");
+        GamePanic("surf: a color facing surf got through!");
         s->fmt = 0x1A;
         v = (u8*)s->verts;
         for (int i = 0; i < s->nverts; i++) {
@@ -1240,7 +1240,7 @@ void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict i
 
 void DrawSurfWithState(Surf* s) {
     SetSurfRenderState(s);
-    if (lbl_8055FD1C & 8) {
+    if (gGxRenderFlags & 8) {
         fn_802D6170(s);
     } else {
         fn_802D5FE4(s);
@@ -1263,7 +1263,7 @@ void FixupSurf(Surf* s, u32 base, const char* name) {
         *(u32*)type = s->magic;
         SwapWordV(type);
         type[4] = 0;
-        fn_802E317C("gx: %s has bad surf type %s", name, type);
+        GamePanic("gx: %s has bad surf type %s", name, type);
     }
 }
 
@@ -1297,8 +1297,8 @@ static inline void SkinJob(DeformJob* j) {
     for (int i = 0; i < n; i++) {
         const SkinVtx* v = &((const SkinVtx*)j->src)[i];
         V3* o = &((V3*)j->dst)[i];
-        const BVec* a = &lbl_804DB068[v->b0];
-        const BVec* b = &lbl_804DB068[v->b1];
+        const BVec* a = &gBoneVectors[v->b0];
+        const BVec* b = &gBoneVectors[v->b1];
         f32 w0 = (1.0f / 255) * v->w0;
         f32 w1 = (1.0f / 255) * v->w1;
         o->x = v->x + a->x * w0;

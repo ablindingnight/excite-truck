@@ -12,7 +12,7 @@
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 int strcasecmp(const char* a, const char* b);
 int strcmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
@@ -90,7 +90,7 @@ public:
     virtual int Usable(void);
     virtual Sound* CreateSound(const char* name, int mode, int unscaled);
     virtual void SetListeners(void* listeners);
-    virtual void Shutdown(void);
+    virtual void End(void);
     virtual void vf28(void);
     virtual void vf2C(int a);
     virtual void vf30(int a, int b);
@@ -176,7 +176,7 @@ public:
     virtual void vf48(f32 v) { param30 = v; }
     virtual void vf4C(f32 v) { param34 = v; }
     virtual void vf50(u32 mask) { param38 = mask; }
-    virtual void Set3D(void* vel, void* pos) { fn_802E317C("SndVoice::Set3D"); }
+    virtual void Set3D(void* vel, void* pos) { GamePanic("SndVoice::Set3D"); }
     virtual f32 vf60(void) { return length; }
     virtual void vf58(void) {}
     virtual void Event(s32* ev) {}
@@ -366,11 +366,11 @@ int VoiceSoundMixer::Usable(void) {
     return 1;
 }
 
-void VoiceSoundMixer::Shutdown(void) {
+void VoiceSoundMixer::End(void) {
     fn_802E6B34();
     for (int i = 0; i < 0x200; i++) {
         if (voices[i] != 0) {
-            fn_802E317C("VoiceSoundMixer::End: unfreed sound! (%x)", voices[i]);
+            GamePanic("VoiceSoundMixer::End: unfreed sound! (%x)", voices[i]);
         }
     }
     delete[] voices;
@@ -414,7 +414,7 @@ void VoiceSoundMixer::vf2C(int arg1) {
         }
         FreeValueTable(list);
     } else {
-        fn_802E317C("can't get sounds.val");
+        GamePanic("can't get sounds.val");
     }
     fn_802E58B8(arg1);
 }
@@ -527,12 +527,12 @@ inline VoiceSound::VoiceSound(const char* name, int slot, u8 unscaled) {
     ext = strchr(buf, '.');
     if (ext != 0) {
         if (strcasecmp(ext, ".sfx") != 0) {
-            fn_802E317C("voicesnd: sound %s doesn't end in sfx!", name);
+            GamePanic("voicesnd: sound %s doesn't end in sfx!", name);
         }
         *ext = 0;
         StrNCat(buf, ".2.sfx", sizeof(buf));
     } else {
-        fn_802E317C("voicesnd: sound %s has no extension!", name);
+        GamePanic("voicesnd: sound %s has no extension!", name);
     }
     stream1 = GetSpuSample(buf);
     sample = FindSoundSample(name);

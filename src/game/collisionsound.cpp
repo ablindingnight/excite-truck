@@ -85,7 +85,7 @@ void* memset(void*,int,size_t);
 void fn_801796CC(int,const Message*,int);
 void SetEventHandler(int,void*);
 void PhysReplayUninstallEventHandler(void*);
-void fn_802E317C(const char*,...);
+void GamePanic(const char*,...);
 void __construct_array(void*,void*,void*,int,int);
 extern ModuleTag lbl_8055E6B8;
 
@@ -276,7 +276,7 @@ int Sound::vf14(void) { return 0; }
 
 extern "C" {
 
-void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&lbl_802F9630[at].pool==pool)at++;int count=at-first;if(count<1)fn_802E317C(lbl_80335D50,pool);self->pools[pool].items=operator new[](count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=lbl_802F9630[first+i].name;item->gain=lbl_802F9630[first+i].gain;}}}
+void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&lbl_802F9630[at].pool==pool)at++;int count=at-first;if(count<1)GamePanic(lbl_80335D50,pool);self->pools[pool].items=operator new[](count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=lbl_802F9630[first+i].name;item->gain=lbl_802F9630[first+i].gain;}}}
 
 inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int first=row->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
@@ -286,7 +286,7 @@ void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=lbl
 
 void ClearCollisionEntries(CollisionSoundManager* self){for(int i=0;i<16;i++){self->entries[i].value.key1=0;self->entries[i].value.key2=0;self->entries[i].value.time=-5.0f;}}
 
-int CompareNodeKeys(const Node* a,const Node* b){if(a->key<b->key)return -1;if(a->key>b->key)return 1;fn_802E317C(lbl_80335D80);return 0;}
+int CompareNodeKeys(const Node* a,const Node* b){if(a->key<b->key)return -1;if(a->key>b->key)return 1;GamePanic(lbl_80335D80);return 0;}
 
 Node* BuildCollisionSoundSubtree(CollisionSoundManager* self,Node* nodes,int count){if(count==1)return nodes;int middle=count/2;if(middle>0)nodes[middle].left=BuildCollisionSoundSubtree(self,nodes,middle);int remaining=count-middle-1;if(remaining>0)nodes[middle].right=BuildCollisionSoundSubtree(self,nodes+middle+1,remaining);return nodes+middle;}
 

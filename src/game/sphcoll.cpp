@@ -230,7 +230,7 @@ void fn_801CFF14(u8* p);
 void DrawPMeshWireframe(u8* p, u32 a);
 u8* LoadPMesh(const char* name);
 int RaycastPMesh(u8* m, const RVec3* org, const RVec3* dir, f32* t, RVec3* nrm);  // pmesh.cpp (PMesh*, PVec3: same layouts)
-void fn_8012C4E4(void* a, void* fn, int b);
+void ReleaseResourceWithCallback(void* a, void* fn, int b);
 void fn_801796EC(int kind, void* msg, int size);
 void fn_801D0650(u8* p);
 void fn_801D06C4(u8* p);
@@ -454,7 +454,7 @@ void NotifyCarHitWall(u8* p, void* w) {
     }
 }
 
-void fn_801BEAEC(int car, int wheel, PVec3A* out);                       // wheel position (masslist.cpp)
+void GetMassListWheelPos(int car, int wheel, PVec3A* out);                       // wheel position (masslist.cpp)
 void BlendCarContact(int car, int wheel, const RVec3* at, const PVec3A* n);  // wheel contact (masslist.cpp)
 
 static inline int IsCarObj(const u8* o) {
@@ -1053,7 +1053,7 @@ int CollideSphereTubeSide(u8* p, const f32* c, u8* q, f32 r) {
 }
 
 extern "C" void DebugPrint(const char* fmt, ...);
-extern "C" void fn_802E317C(const char* fmt, ...);
+extern "C" void GamePanic(const char* fmt, ...);
 
 // l = (p - frame origin) in the frame's axes.
 static inline void ToBoxSpace(RVec3* l, const RVec3* p, const RMtx* f) {
@@ -1127,7 +1127,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
                 return 0;
             }
         } else if (rb) {
-            fn_802E317C("volume: explicit_sphere_box method: code should never get here");
+            GamePanic("volume: explicit_sphere_box method: code should never get here");
             RVec3 v;
             rb->VelAt(&v, c);
             MulAdd(&cp.x, &c->x, &v.x, 0.025025027f);
@@ -2185,7 +2185,7 @@ void SphereShape::vf28(void) {
     this->f3C = 0.0f;
 }
 
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 
 // Collides sphere `p` against volume `o` by its type tag.
 void SphereShape::vf10(u8* o) {
@@ -2218,7 +2218,7 @@ void SphereShape::vf10(u8* o) {
         ((VGroup*)o)->v10(p);
         break;
     default:
-        fn_802E317C("Unsupported collision type: Sphere-%x", ((CollShape*)o)->type);
+        GamePanic("Unsupported collision type: Sphere-%x", ((CollShape*)o)->type);
         break;
     }
 }
@@ -2379,7 +2379,7 @@ void BoxSphereShape::vf28(void) {
 }
 
 extern f32 gPhysicsTime;  // race time
-extern "C" f32 fn_801E9DDC(u8* hint, f32 x, f32 z);  // returns f32 as in ground.cpp (its stored result forwards through frsp)
+extern "C" f32 GetGroundHeightWithHint(u8* hint, f32 x, f32 z);  // returns f32 as in ground.cpp (its stored result forwards through frsp)
 extern "C" void fn_801B3B24(u8* p, const RVec3* at, const RVec3* v);
 extern "C" double fmod(double x, double y);
 extern "C" double sin(double x);
@@ -2442,7 +2442,7 @@ void BoxSphereShape::vf14(void) {
                 w.z = w.z + m->pos.z;
                 pos.x = w.x;
                 pos.z = w.z;
-                pos.y = fn_801E9DDC((u8*)rb->hint, w.x, w.z);
+                pos.y = GetGroundHeightWithHint((u8*)rb->hint, w.x, w.z);
                 d.x = pos.x - w.x;
                 d.y = pos.y - w.y;
                 d.z = pos.z - w.z;
@@ -2719,7 +2719,7 @@ void SphereGroup::vf10(u8* q) {
                     RVec3 bl;
                     RVec3 bw;
                     RVec3 n;
-                    fn_801BEAEC(id, w, &wp);
+                    GetMassListWheelPos(id, w, &wp);
                     RMtx* m = ((BoxShape*)q)->frame;
                     bl.x = wp.v[0] - m->pos.x;
                     bl.y = wp.v[1] - m->pos.y;
@@ -2793,7 +2793,7 @@ void SphereGroup::vf10(u8* q) {
                 RVec3 hit;
                 RVec3 vel;
                 f32 depth;
-                fn_801BEAEC(id, w, &wp);
+                GetMassListWheelPos(id, w, &wp);
                 SphScale(&vel.x, &((CarBody*)car)->mtx.rot.x.x, 0.3048f);
                 if (CollideSpherePolyhedron(wp.v, (u32)q, &hit.x, &depth, &n.x, &vel.x, 1.0f)) {
                     BlendCarContact(id, w, &hit, (PVec3A*)&n);
@@ -2815,7 +2815,7 @@ void SphereGroup::vf10(u8* q) {
                 PVec3A c;
                 PVec3A d;
                 int n;
-                fn_801BEAEC(id, w, &wp);
+                GetMassListWheelPos(id, w, &wp);
                 c = wp;
                 SphAddScaled(c.v, c.v, &((CarBody*)car)->mtx.rot.y.x, 1.1f);
                 n = 64;
@@ -2857,7 +2857,7 @@ void SphereGroup::vf14(void) {
         if (IsCarObj(car)) {
             int id = ((CarBody*)car)->index;
             for (int w = 0; w < 4; w++) {
-                fn_801BEAEC(id, w, &wp);
+                GetMassListWheelPos(id, w, &wp);
                 c = wp;
                 SphAddScaled(c.v, c.v, &((CarBody*)car)->mtx.rot.y.x, 1.0f);
                 n = 64;
@@ -3422,7 +3422,7 @@ void RingVol::vf10(u8* o) {
         CollideFlatSphereRing(o, ((u8*)this));
         break;
     default:
-        fn_802E317C("Unsupported collision type: Ring-%x", ((CollShape*)o)->type);
+        GamePanic("Unsupported collision type: Ring-%x", ((CollShape*)o)->type);
         break;
     }
 }
@@ -3742,7 +3742,7 @@ void fn_801A44D4(SolGroup* g) {
     }
 }
 
-void fn_801A4538(void* a) { fn_8012C4E4(a, (void*)fn_801A44D4, 0); }
+void fn_801A4538(void* a) { ReleaseResourceWithCallback(a, (void*)fn_801A44D4, 0); }
 
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swapped);  // res.cpp
 void fn_801A4768(s32* p, s32 base);

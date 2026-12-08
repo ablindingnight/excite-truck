@@ -55,7 +55,7 @@ double atan(double x);
 s64 GetMicroseconds(void);  // OSGetTime
 f32 __cvt_sll_flt(s64 v);
 u32 __cvt_fp2unsigned(f64 v);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 int sprintf(char* buf, const char* fmt, ...);
 int GetMilliseconds(void);                   // milliseconds
@@ -68,7 +68,7 @@ void RegisterResetCallback(int (*cb)(int), const char* name);
 int IsProgressiveMode(void);
 void ClearPostRetraceCallback(void);
 void SetupSystemCallbacks(void);
-void HandleResetSequence(void);
+void drIdle(void);
 void InitializeTextureArray(void);
 void FreeTextureMemory(void);
 void InitVertexFormats(void);
@@ -255,7 +255,7 @@ struct PointLight {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 extern u8 lbl_8055FE58;
-extern void* lbl_8055FE1C;
+extern void* gBoundEnvMap;
 extern void* lbl_8055FE20;
 struct GXTex;
 extern GXTex* lbl_8055FE24;  // drtex.cpp's render target (null when drawing to the frame buffer)
@@ -263,20 +263,20 @@ extern volatile u8 lbl_8055FE39;
 extern u32 lbl_804DB458[4];
 
 f32 gGxPositionMatrix[4][4];      // loaded position matrix
-PlainValMatrix lbl_804C5690;           // view
+PlainValMatrix gGxModelMatrix;           // view
 PlainValMatrix lbl_804C56C0;           // camera
 V3 lbl_804C56F0;             // camera side axis
 TexState lbl_804C5700;
-Capture lbl_804C5710;
+Capture gGxBlink;
 GXRenderModeObj lbl_804C9724;
 XFB gExternalFrameBuffer;
-Proj lbl_804C9778;
-Fog lbl_804C97B0;
-Light lbl_804C97D0;
+Proj gGxViewSetup;
+Fog gGxFog;
+Light gGxLight;
 char gScreenshotName[0x100];    // screenshot name
 TexState lbl_804C9930;
 ShotBuf gShadowAlphaBuffer;
-VisTests lbl_804C9984;
+VisTests gVisTests;
 
 struct GPMetric {
     s32 id;
@@ -312,9 +312,9 @@ PlainValMatrix lbl_804CA2D8;
 s64 lbl_8055FD10;   // draw sync time
 u8 lbl_8055FD18;
 u8 lbl_8055FD19;
-u32 lbl_8055FD1C;   // render flags
-u32 lbl_8055FD20;   // dirty flags
-u8 lbl_8055FD24;    // alpha ref
+u32 gGxRenderFlags;   // render flags
+u32 gGxDirtyBits;   // dirty flags
+u8 gGxAlphaRef;    // alpha ref
 u8 lbl_8055FD25;    // lighting on
 u32 lbl_8055FD28;   // tev color 2
 s32 lbl_8055FD2C;   // last finished frame
@@ -325,7 +325,7 @@ volatile u8 lbl_8055FD3C;   // draw done (set by the draw-done callback)
 s32 lbl_8055FD40;
 s32 lbl_8055FD44;   // retraces
 s32 lbl_8055FD48;   // black frames
-s32 lbl_8055FD4C;   // retraces since flip
+s32 gGxRetracesSinceFlip;   // retraces since flip
 u8 lbl_8055FD50;    // scanline effect
 void* lbl_8055FD54;
 void* lbl_8055FD58;
@@ -341,7 +341,7 @@ s32 lbl_8055FD7C;
 void (*lbl_8055FD80)(void);  // tev cleanup
 u8 lbl_8055FD84;
 u8 lbl_8055FD85;
-u16 lbl_8055FD86;   // blend
+u16 gGxBlendMode;   // blend
 u16 lbl_8055FD88;
 s32 lbl_8055FD8C;   // light set
 u8 lbl_8055FD90;    // screenshot running
@@ -383,9 +383,9 @@ void AssertNoActiveVisibilityTests(void);
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h);
 void fn_802D09E4(void);
 void ResetGraphicsState(void);
-void fn_802CFF5C(u32 flags);
+void SetGxRenderFlags(u32 flags);
 void SetBlendMode(u16 blend);
-void fn_802CFF50(void);
+void DirtyAllGxState(void);
 void fn_802CF5D0(void);
 void ResetAlphaCompare(void);
 int ResetDisplayAndFlush(int reset);
@@ -444,7 +444,7 @@ void InitializeVideoMode(void) {
         gRenderMode = &GXMpal480IntDf;
         break;
     default:
-        fn_802E317C("gx: invalid TV format");
+        GamePanic("gx: invalid TV format");
         break;
     }
     GXAdjustForOverscan((const GXRenderModeObj*)gRenderMode, (GXRenderModeObj*)&lbl_804C9724, (u16)0, (u16)0x10);
@@ -481,7 +481,7 @@ void HandleDrawSyncToken(u16 token) {
         break;
     }
     default:
-        fn_802E317C("gx: unhandled draw sync token %x", token);
+        GamePanic("gx: unhandled draw sync token %x", token);
         break;
     }
 }
@@ -497,13 +497,13 @@ void OnGxDrawSync(u16 token) {
     } while (lbl_8055D0F6 != token);
 }
 
-void fn_802CED50(s32 x, s32 y, s32 w, s32 h) {
-    lbl_804C5710.x = x;
-    lbl_804C5710.y = y;
-    lbl_804C5710.w = w;
-    lbl_804C5710.h = h;
-    lbl_804C5710.pending = 1;
-    lbl_804C5710.active = 1;
+void StartGxBlink(s32 x, s32 y, s32 w, s32 h) {
+    gGxBlink.x = x;
+    gGxBlink.y = y;
+    gGxBlink.w = w;
+    gGxBlink.h = h;
+    gGxBlink.pending = 1;
+    gGxBlink.active = 1;
 }
 
 void CheckGpHangState(void) {
@@ -582,10 +582,10 @@ void OnGxPreRetrace(u32 count) {
     if (lbl_8055FD44 == 4000) {
         OSReport("gx: hang? or perhaps the disk drive has powered down...\n");
     }
-    Capture* cap = &lbl_804C5710;
+    Capture* cap = &gGxBlink;
     lbl_8055FD44++;
-    lbl_8055FD4C++;
-    if (lbl_8055FD4C < 5 || (!lbl_8055FD50 && !cap->active)) {
+    gGxRetracesSinceFlip++;
+    if (gGxRetracesSinceFlip < 5 || (!lbl_8055FD50 && !cap->active)) {
         return;
     }
     if (cap->pending) {
@@ -598,16 +598,16 @@ void OnGxPreRetrace(u32 count) {
         }
     }
     if (cap->active) {
-        int m = lbl_8055FD4C % 60;
+        int m = gGxRetracesSinceFlip % 60;
         if (m != 0 && m != 45) {
             return;
         }
-    } else if (lbl_8055FD4C % 2 != 0) {
+    } else if (gGxRetracesSinceFlip % 2 != 0) {
         return;
     }
     buf = gExternalFrameBuffer.cur;
     DCInvalidateRange((const void*)buf, (u32)(gExternalFrameBuffer.w * gExternalFrameBuffer.h * 2));
-    int y = (lbl_8055FD4C >> 2) & 1;
+    int y = (gGxRetracesSinceFlip >> 2) & 1;
     if (lbl_8055FD50) {
         for (; y < gExternalFrameBuffer.h; y += 2) {
             for (int x = 0; x < gExternalFrameBuffer.w; x++) {
@@ -618,7 +618,7 @@ void OnGxPreRetrace(u32 count) {
     }
     if (cap->active) {
         u16* dst = gExternalFrameBuffer.cur;
-        if (lbl_8055FD4C % 60 < 30) {
+        if (gGxRetracesSinceFlip % 60 < 30) {
             int w = cap->w;
             for (int y = 0; y < cap->h; y++) {
                 u16* d = &dst[gExternalFrameBuffer.w * (cap->y + y) + cap->x];
@@ -654,7 +654,7 @@ void RegisterGxResetOnce(void) {
 void fn_802CF5D0(void) {}
 
 void ResetAlphaCompare(void) {
-    lbl_8055FD24 = 0;
+    gGxAlphaRef = 0;
     lbl_8055FD91 = 0;
     GXSetAlphaCompare((GXCompare)4, (u8)0, (GXAlphaOp)1, (GXCompare)0, (u8)0);
 }
@@ -668,7 +668,7 @@ static inline GXLightSet* NewLightSets(void) { return new ("local_flist") GXLigh
 void InitializeGraphicsSystem(void) {
     lbl_8055FD7C = 0;
     lbl_8055FD48 = 3;
-    lbl_8055FD4C = 0;
+    gGxRetracesSinceFlip = 0;
     lbl_8055FD50 = 0;
     lbl_8055FD2C = -0x259;
     lbl_8055FD30 = -0x258;
@@ -707,9 +707,9 @@ void InitializeGraphicsSystem(void) {
     VISetPreRetraceCallback((VIRetraceCallback)OnGxPreRetrace);
     fn_80127468();
     InitializeBoneManager();
-    fn_802CFF5C(0x17);
+    SetGxRenderFlags(0x17);
     SetBlendMode(lbl_8055FD0A);
-    lbl_8055FD20 = -1;
+    gGxDirtyBits = -1;
     u32 n = GXGetTexBufferSize((u16)0x280, (u16)0x1C0, (u32)1, (GXBool)0, (u8)0);
     SetMemAlignment(0x20);
     gShadowAlphaBuffer.buf = new ("shadow alpha mem") u8[n];
@@ -720,7 +720,7 @@ void InitializeGraphicsSystem(void) {
     InitializeBlurTexture();
     lbl_8055FD40 = -1;
     fn_80127468();
-    RegisterBackgroundTask(HandleResetSequence, "drIdle");
+    RegisterBackgroundTask(drIdle, "drIdle");
     RenderLoadingScreen();
     lbl_8055FD48 = 0;
     VISetBlack((BOOL)0);
@@ -781,7 +781,7 @@ void InitializeGraphicsContext(void) {
     a[3].x = 0.0f;
     a[3].y = 0.0f;
     a[3].z = 0.0f;
-    b = (V3*)&lbl_804C5690;
+    b = (V3*)&gGxModelMatrix;
     b[0].x = 1.0f;
     b[0].y = 0.0f;
     b[0].z = 0.0f;
@@ -827,11 +827,11 @@ void InitializeGraphicsContext(void) {
     lbl_8055FD85 = 1;
     lbl_8055FD25 = 0;
     lbl_8055FD84 = 1;
-    fn_802CFF5C(0x17);
-    fn_802CFF50();
+    SetGxRenderFlags(0x17);
+    DirtyAllGxState();
     SetBlendMode(lbl_8055FD0A);
-    if (lbl_8055FE1C) {
-        LoadEnvironmentMapTexture(lbl_8055FE1C);
+    if (gBoundEnvMap) {
+        LoadEnvironmentMapTexture(gBoundEnvMap);
     }
     if (lbl_8055FE20) {
         ValidateLightmapTexture(lbl_8055FE20);
@@ -840,7 +840,7 @@ void InitializeGraphicsContext(void) {
 }
 
 void CleanupGraphicsAndDisplay(void) {
-    RemoveBackgroundFunction(HandleResetSequence);
+    RemoveBackgroundFunction(drIdle);
     ClearPostRetraceCallback();
     VISetPreRetraceCallback((VIRetraceCallback)0);
     DebugPrint("gx: max dynamic data used = %d", gDynDataMaxUsed);
@@ -891,9 +891,9 @@ void fn_802CFCA0(void) {
     GXInvalidateVtxCache();
     GXSetDrawSync((u16)1);
     lbl_8055FD30++;
-    if (!lbl_804C97B0.range && !((f32)__fabs(lbl_804C97B0.depth) <= FEPS)) {
-        lbl_804C97B0.range = 1;
-        lbl_804C97B0.dirty = 1;
+    if (!gGxFog.range && !((f32)__fabs(gGxFog.depth) <= FEPS)) {
+        gGxFog.range = 1;
+        gGxFog.dirty = 1;
     }
 }
 
@@ -953,9 +953,9 @@ void ResetGraphicsState(void) {
     lbl_8055FE39 = 0;
 }
 
-void fn_802CFF50(void) { lbl_8055FD20 = -1; }
+void DirtyAllGxState(void) { gGxDirtyBits = -1; }
 
-void fn_802CFF5C(u32 flags) { lbl_8055FD1C = flags; }
+void SetGxRenderFlags(u32 flags) { gGxRenderFlags = flags; }
 
 void* AllocDynData(u32 size) {
     s32 n = (size + 0x1F) & ~0x1F;
@@ -970,28 +970,28 @@ void* AllocDynData(u32 size) {
 
 void* fn_802CFFA0(u32 size) { return AllocDynData(size); }
 
-void SetBlendMode(u16 blend) { lbl_8055FD86 = blend; }
+void SetBlendMode(u16 blend) { gGxBlendMode = blend; }
 
 void fn_802CFFAC(u8 r, u8 g, u8 b) {
     GXColor col = CreateGXColor(r, g, b, 0);
-    lbl_804C97B0.color.r = col.r;
-    lbl_804C97B0.color.g = col.g;
-    lbl_804C97B0.color.b = col.b;
-    lbl_804C97B0.color.a = col.a;
-    lbl_804C97B0.dirty = 1;
+    gGxFog.color.r = col.r;
+    gGxFog.color.g = col.g;
+    gGxFog.color.b = col.b;
+    gGxFog.color.a = col.a;
+    gGxFog.dirty = 1;
 }
 
 void SetFogRange(f32 start, f32 end, f32 depth) {
-    lbl_804C97B0.start = start;
+    gGxFog.start = start;
     if (!((f32)__fabs(depth) <= FEPS)) {
-        lbl_804C97B0.range = 1;
-        lbl_804C97B0.end = start + (end - start) / depth;
+        gGxFog.range = 1;
+        gGxFog.end = start + (end - start) / depth;
     } else {
-        lbl_804C97B0.end = end;
-        lbl_804C97B0.range = 0;
+        gGxFog.end = end;
+        gGxFog.range = 0;
     }
-    lbl_804C97B0.depth = depth;
-    lbl_804C97B0.dirty = 1;
+    gGxFog.depth = depth;
+    gGxFog.dirty = 1;
 }
 
 void SetGxTevAlpha(f32 a) {
@@ -1000,34 +1000,34 @@ void SetGxTevAlpha(f32 a) {
     GXColor c;
     c.r = c.g = c.b = 0xFF;
     c.a = (int)x;
-    lbl_804C97D0.alpha = c.a;
-    lbl_804C97D0.dirty = 1;
+    gGxLight.alpha = c.a;
+    gGxLight.dirty = 1;
     GXSetTevColor((GXTevRegID)1, (GXColor)c);
     lbl_804C5700.dirty = 1;
 }
 
 void SetGxAmbientColor(u8 r, u8 g, u8 b) {
-    lbl_804C97D0.color.r = r;
-    lbl_804C97D0.color.g = g;
-    lbl_804C97D0.color.b = b;
-    lbl_804C97D0.color.a = 0xFF;
-    lbl_804C97D0.dirty = 1;
+    gGxLight.color.r = r;
+    gGxLight.color.g = g;
+    gGxLight.color.b = b;
+    gGxLight.color.a = 0xFF;
+    gGxLight.dirty = 1;
 }
 
 void SetAmbientColor(u8 r, u8 g, u8 b) {
-    lbl_804C97D0.amb.r = r;
-    lbl_804C97D0.amb.g = g;
-    lbl_804C97D0.amb.b = b;
-    lbl_804C97D0.amb.a = 0;
-    lbl_804C97D0.dirty = 1;
+    gGxLight.amb.r = r;
+    gGxLight.amb.g = g;
+    gGxLight.amb.b = b;
+    gGxLight.amb.a = 0;
+    gGxLight.dirty = 1;
 }
 
 void SetDirectionScale(const V3* dir, f32 scale) {
-    lbl_804C97D0.dir.x = dir->x;
-    lbl_804C97D0.dir.y = dir->y;
-    lbl_804C97D0.dir.z = dir->z;
-    lbl_804C97D0.scale = scale;
-    lbl_804C97D0.dirty = 1;
+    gGxLight.dir.x = dir->x;
+    gGxLight.dir.y = dir->y;
+    gGxLight.dir.z = dir->z;
+    gGxLight.scale = scale;
+    gGxLight.dirty = 1;
 }
 
 void SetGxViewport(s32 x, s32 y, s32 w, s32 h) {
@@ -1036,35 +1036,35 @@ void SetGxViewport(s32 x, s32 y, s32 w, s32 h) {
         h = 0.5f + 448.0f * h / 480.0f;
     }
     SetupOverlayRenderState();
-    lbl_804C9778.vx = x;
-    lbl_804C9778.vy = y;
-    lbl_804C9778.vw = w;
-    lbl_804C9778.vh = h;
-    lbl_804C9778.vpDirty = 1;
-    lbl_804C9778.dirty = 1;
-    lbl_804C9778.aspect = (f32)w / (f32)h;
+    gGxViewSetup.vx = x;
+    gGxViewSetup.vy = y;
+    gGxViewSetup.vw = w;
+    gGxViewSetup.vh = h;
+    gGxViewSetup.vpDirty = 1;
+    gGxViewSetup.dirty = 1;
+    gGxViewSetup.aspect = (f32)w / (f32)h;
 }
 
 void fn_802D02F8(u32 color, u8 on) {
-    lbl_804C9778.overlayC = on;
-    lbl_804C9778.overlayZ = 1;
+    gGxViewSetup.overlayC = on;
+    gGxViewSetup.overlayZ = 1;
     GXColor col = ConvertArgbToGxColor(color);
-    lbl_804C9778.overlay.r = col.r;
-    lbl_804C9778.overlay.g = col.g;
-    lbl_804C9778.overlay.b = col.b;
-    lbl_804C9778.overlay.a = col.a;
+    gGxViewSetup.overlay.r = col.r;
+    gGxViewSetup.overlay.g = col.g;
+    gGxViewSetup.overlay.b = col.b;
+    gGxViewSetup.overlay.a = col.a;
 }
 
 void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom) {
-    lbl_804C9778.dirty = 1;
-    lbl_804C9778.nearZ = n;
-    lbl_804C9778.farZ = f;
-    lbl_804C9778.fovy = fovy;
-    lbl_804C9778.zoom = zoom;
-    lbl_804C9778.tanHalf = tan(fovy / 2.0f);
-    lbl_804C97B0.nearZ = n;
-    lbl_804C97B0.farZ = f;
-    lbl_804C97B0.dirty = 1;
+    gGxViewSetup.dirty = 1;
+    gGxViewSetup.nearZ = n;
+    gGxViewSetup.farZ = f;
+    gGxViewSetup.fovy = fovy;
+    gGxViewSetup.zoom = zoom;
+    gGxViewSetup.tanHalf = tan(fovy / 2.0f);
+    gGxFog.nearZ = n;
+    gGxFog.farZ = f;
+    gGxFog.dirty = 1;
 }
 
 void SetGxCamera(const PlainValMatrix* cam) {
@@ -1094,9 +1094,9 @@ s32 AddLightSet(const PlainValMatrix* view) {
     GXLightSet* s = &lbl_8055FDB0[n];
     lbl_8055FDAC = n + 1;
     s->view = *view;
-    *(LightColors*)&s->amb = *(const LightColors*)&lbl_804C97D0.amb;
-    *(LightDir*)&s->dir = *(const LightDir*)&lbl_804C97D0.dir;
-    s->scale = lbl_804C97D0.scale;
+    *(LightColors*)&s->amb = *(const LightColors*)&gGxLight.amb;
+    *(LightDir*)&s->dir = *(const LightDir*)&gGxLight.dir;
+    s->scale = gGxLight.scale;
     return n + 1;
 }
 
@@ -1106,12 +1106,12 @@ void UseGxLightSet(u32 set) {
     }
     if (set != 0) {
         GXLightSet* s = &lbl_8055FDB0[set - 1];
-        lbl_804C5690 = s->view;
+        gGxModelMatrix = s->view;
         lbl_8055FD70 = 1;
-        *(LightColors*)&lbl_804C97D0.amb = *(const LightColors*)&s->amb;
-        *(LightDir*)&lbl_804C97D0.dir = *(const LightDir*)&s->dir;
-        lbl_804C97D0.scale = s->scale;
-        lbl_804C97D0.dirty = 1;
+        *(LightColors*)&gGxLight.amb = *(const LightColors*)&s->amb;
+        *(LightDir*)&gGxLight.dir = *(const LightDir*)&s->dir;
+        gGxLight.scale = s->scale;
+        gGxLight.dirty = 1;
     } else {
         PlainValMatrix m;
         m.basis[0].x = 1.0f;
@@ -1126,7 +1126,7 @@ void UseGxLightSet(u32 set) {
         m.origin.x = 0.0f;
         m.origin.y = 0.0f;
         m.origin.z = 0.0f;
-        lbl_804C5690 = m;
+        gGxModelMatrix = m;
         lbl_8055FD70 = 1;
     }
     lbl_8055FD8C = set;
@@ -1306,7 +1306,7 @@ void SetupViewportAndInvalidateCaches(void) {
 }
 
 void CopyDisplayToFrameBuffer(void) {
-    lbl_8055FD4C = 0;
+    gGxRetracesSinceFlip = 0;
     GXSetZMode((GXBool)1, (GXCompare)GX_LEQUAL, (GXBool)1);
     GXSetColorUpdate((GXBool)1);
     TakeGxScreenshot();
@@ -1329,7 +1329,7 @@ void CopyDisplayToFrameBuffer(void) {
     }
     VIFlush();
     gExternalFrameBuffer.cur = gExternalFrameBuffer.buf;
-    fn_802CFF50();
+    DirtyAllGxState();
 }
 
 void ConvertMatrixToOpenGLFormat(f32 out[3][4], const PlainValMatrix* m) {
@@ -1349,10 +1349,10 @@ void ConvertMatrixToOpenGLFormat(f32 out[3][4], const PlainValMatrix* m) {
 
 void fn_802D0E48(int pass) {
     if (pass == 0) {
-        GXSetAlphaCompare((GXCompare)3, (u8)lbl_8055FD24, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+        GXSetAlphaCompare((GXCompare)3, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
         GXSetZMode((GXBool)1, (GXCompare)GX_LEQUAL, (GXBool)0);
     } else if (pass == 1) {
-        GXSetAlphaCompare((GXCompare)4, (u8)lbl_8055FD24, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+        GXSetAlphaCompare((GXCompare)4, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
         GXSetZMode((GXBool)1, (GXCompare)GX_LEQUAL, (GXBool)1);
     }
 }
@@ -1368,11 +1368,11 @@ int ConvertBlendMode(int f) {
 }
 
 static inline void ApplyBlend(void) {
-    if (lbl_8055FD86 == lbl_8055FD08) {
+    if (gGxBlendMode == lbl_8055FD08) {
         GXSetBlendMode((GXBlendMode)0, (GXBlendFactor)0, (GXBlendFactor)0, (GXLogicOp)5);
     } else {
-        int hi = lbl_8055FD86 >> 8;
-        int lo = lbl_8055FD86 & 0xFF;
+        int hi = gGxBlendMode >> 8;
+        int lo = gGxBlendMode & 0xFF;
         GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)(ConvertBlendMode(hi)), (GXBlendFactor)(ConvertBlendMode(lo)), (GXLogicOp)5);
     }
 }
@@ -1396,9 +1396,9 @@ void UpdateRenderState(void) {
     if (lbl_8055FDB4) {
         return;
     }
-    u32 f = lbl_8055FD1C;
-    u32 d = lbl_8055FD20 | (f ^ lbl_8055FD74);
-    lbl_8055FD20 = 0;
+    u32 f = gGxRenderFlags;
+    u32 d = gGxDirtyBits | (f ^ lbl_8055FD74);
+    gGxDirtyBits = 0;
     if (d) {
         if (d & 6) {
             if (f & 6) {
@@ -1409,16 +1409,16 @@ void UpdateRenderState(void) {
             }
         }
         if (d & 1) {
-            GXSetColorUpdate((GXBool)(lbl_8055FD1C & 1));
+            GXSetColorUpdate((GXBool)(gGxRenderFlags & 1));
         }
         if (d & 0x10) {
-            GXSetAlphaUpdate((GXBool)((lbl_8055FD1C >> 4) & 1));
+            GXSetAlphaUpdate((GXBool)((gGxRenderFlags >> 4) & 1));
         }
         if (d & 0x20) {
             GXSetTevColor((GXTevRegID)2, (GXColor)(*(GXColor*)&lbl_8055FD28));
         }
         if (d & 0x40) {
-            if (lbl_8055FD1C & 0x40) {
+            if (gGxRenderFlags & 0x40) {
                 GXSetDstAlpha((GXBool)0, (u8)0);
                 GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)0, (u8)0);
             } else {
@@ -1429,44 +1429,44 @@ void UpdateRenderState(void) {
         }
         if (d & 0x80) {
             ApplyBlend();
-            lbl_8055FD88 = lbl_8055FD86;
+            lbl_8055FD88 = gGxBlendMode;
             lbl_804C5700.dirty = 1;
         }
         if (d & 0x100) {
             lbl_804C5700.dirty = 1;
         }
-        lbl_8055FD74 = lbl_8055FD1C;
+        lbl_8055FD74 = gGxRenderFlags;
     }
-    if (lbl_8055FD24 != lbl_8055FD91) {
-        GXSetAlphaCompare((GXCompare)4, (u8)lbl_8055FD24, (GXAlphaOp)1, (GXCompare)0, (u8)0);
-        lbl_8055FD91 = lbl_8055FD24;
+    if (gGxAlphaRef != lbl_8055FD91) {
+        GXSetAlphaCompare((GXCompare)4, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+        lbl_8055FD91 = gGxAlphaRef;
     }
-    if (lbl_8055FD86 != lbl_8055FD88) {
+    if (gGxBlendMode != lbl_8055FD88) {
         ApplyBlend();
-        lbl_8055FD88 = lbl_8055FD86;
+        lbl_8055FD88 = gGxBlendMode;
         lbl_804C5700.dirty = 1;
     }
     if (lbl_8055FE58) {
         GXSetTevColor((GXTevRegID)3, (GXColor)(ConvertArgbToGxColor(lbl_804DB458[1])));
         lbl_8055FE58 = 0;
     }
-    if (lbl_804C97B0.dirty) {
-        lbl_804C97B0.dirty = 0;
-        GXSetFog((GXFogType)(lbl_804C97B0.range ? GX_FOG_PERSP_LIN : GX_FOG_NONE), lbl_804C97B0.color, lbl_804C97B0.start, lbl_804C97B0.end, lbl_804C97B0.nearZ, lbl_804C97B0.farZ);
+    if (gGxFog.dirty) {
+        gGxFog.dirty = 0;
+        GXSetFog((GXFogType)(gGxFog.range ? GX_FOG_PERSP_LIN : GX_FOG_NONE), gGxFog.color, gGxFog.start, gGxFog.end, gGxFog.nearZ, gGxFog.farZ);
     }
-    if (lbl_804C97D0.dirty) {
-        lbl_804C97D0.dirty = 0;
+    if (gGxLight.dirty) {
+        gGxLight.dirty = 0;
         GXColor w = CreateGXColor(0xFF, 0xFF, 0xFF, 0xFF);
         GXColor k = CreateGXColor(0, 0, 0, 0xFF);
         V3 p;
-        ScaleV3(&p, &lbl_804C97D0.dir, -1048576.0f);
-        GXInitLightPos((GXLightObj*)&lbl_804C97D0.obj, p.x, p.y, -p.z);
-        GXInitLightColor((GXLightObj*)&lbl_804C97D0.obj, (GXColor)(ScaleColor(lbl_804C97D0.amb, lbl_804C97D0.scale)));
-        GXInitLightDistAttn((GXLightObj*)&lbl_804C97D0.obj, 1.0f, 1.0f, (GXDistAttnFn)0);
-        GXLoadLightObjImm((const GXLightObj*)&lbl_804C97D0.obj, (GXLightID)1);
+        ScaleV3(&p, &gGxLight.dir, -1048576.0f);
+        GXInitLightPos((GXLightObj*)&gGxLight.obj, p.x, p.y, -p.z);
+        GXInitLightColor((GXLightObj*)&gGxLight.obj, (GXColor)(ScaleColor(gGxLight.amb, gGxLight.scale)));
+        GXInitLightDistAttn((GXLightObj*)&gGxLight.obj, 1.0f, 1.0f, (GXDistAttnFn)0);
+        GXLoadLightObjImm((const GXLightObj*)&gGxLight.obj, (GXLightID)1);
         GXSetChanMatColor((GXChannelID)0, (GXColor)w);
-        GXSetChanMatColor((GXChannelID)2, (GXColor)(CreateGXColor(0, 0, 0, lbl_804C97D0.alpha)));
-        GXSetChanAmbColor((GXChannelID)0, (GXColor)lbl_804C97D0.color);
+        GXSetChanMatColor((GXChannelID)2, (GXColor)(CreateGXColor(0, 0, 0, gGxLight.alpha)));
+        GXSetChanAmbColor((GXChannelID)0, (GXColor)gGxLight.color);
         GXSetChanAmbColor((GXChannelID)2, (GXColor)k);
     }
     if (lbl_8055FD25 != lbl_8055FD85 || lbl_8055FD84) {
@@ -1492,10 +1492,10 @@ static inline f32 FovFit(f32 half, f32 a) { return 2.0f * (f32)atan((f32)tan(hal
 /* Helper name unproven: the projection for the current zoom (and the screenshot tile); the inline boundary is
    needed (body in place: UpdateDirtyFlag 38 rows) */
 static inline void SetZoomProjection(f32 k) {
-    f32 aspect = lbl_804C9778.aspect * (k / lbl_804C9778.zoom);
-    f32 fovy = FovFit(0.5f * lbl_804C9778.fovy, aspect);
+    f32 aspect = gGxViewSetup.aspect * (k / gGxViewSetup.zoom);
+    f32 fovy = FovFit(0.5f * gGxViewSetup.fovy, aspect);
     f32 m[4][4];
-    C_MTXPerspective((f32 (*)[4])(m), fovy / 0.017453292f, aspect, lbl_804C9778.nearZ, lbl_804C9778.farZ);
+    C_MTXPerspective((f32 (*)[4])(m), fovy / 0.017453292f, aspect, gGxViewSetup.nearZ, gGxViewSetup.farZ);
     if (lbl_8055FE24 == 0 && gScreenshotTile >= 0 && gScreenshotTile < gScreenshotTilesX * gScreenshotTilesY) {
         int ty = gScreenshotTile / gScreenshotTilesX;
         int tx = gScreenshotTile - ty * gScreenshotTilesX;
@@ -1511,25 +1511,25 @@ static inline void SetZoomProjection(f32 k) {
 }
 
 void UpdateDirtyFlag(void) {
-    if (!lbl_804C9778.dirty) {
+    if (!gGxViewSetup.dirty) {
         return;
     }
-    lbl_804C9778.dirty = 0;
+    gGxViewSetup.dirty = 0;
     f32 k = lbl_8055FE24 ? 1.0f : 0.93333334f;
     SetZoomProjection(k);
 }
 
 void UpdateViewportSettings(void) {
-    if (!lbl_804C9778.vpDirty) {
+    if (!gGxViewSetup.vpDirty) {
         return;
     }
-    lbl_804C9778.vpDirty = 0;
+    gGxViewSetup.vpDirty = 0;
     if (gRenderMode->field_rendering) {
-        GXSetViewportJitter(lbl_804C9778.vx, lbl_804C9778.vy, lbl_804C9778.vw, lbl_804C9778.vh, 0.0f, 1.0f, (u32)(VIGetNextField()));
+        GXSetViewportJitter(gGxViewSetup.vx, gGxViewSetup.vy, gGxViewSetup.vw, gGxViewSetup.vh, 0.0f, 1.0f, (u32)(VIGetNextField()));
     } else {
-        GXSetViewport(lbl_804C9778.vx, lbl_804C9778.vy, lbl_804C9778.vw, lbl_804C9778.vh, 0.0f, 1.0f);
+        GXSetViewport(gGxViewSetup.vx, gGxViewSetup.vy, gGxViewSetup.vw, gGxViewSetup.vh, 0.0f, 1.0f);
     }
-    GXSetScissor((u32)lbl_804C9778.vx, (u32)lbl_804C9778.vy, (u32)lbl_804C9778.vw, (u32)lbl_804C9778.vh);
+    GXSetScissor((u32)gGxViewSetup.vx, (u32)gGxViewSetup.vy, (u32)gGxViewSetup.vw, (u32)gGxViewSetup.vh);
     ResetVertexFormatState();
 }
 
@@ -1551,9 +1551,9 @@ void SetupLightWithDirection(GXLightObj* l, const V3* pos, const V3* cam, GXColo
 
 void SetupGxLights(void) {
     V3 d;
-    d.x = lbl_804C5690.origin.x - lbl_804C56C0.origin.x;
-    d.y = lbl_804C5690.origin.y - lbl_804C56C0.origin.y;
-    d.z = lbl_804C5690.origin.z - lbl_804C56C0.origin.z;
+    d.x = gGxModelMatrix.origin.x - lbl_804C56C0.origin.x;
+    d.y = gGxModelMatrix.origin.y - lbl_804C56C0.origin.y;
+    d.z = gGxModelMatrix.origin.z - lbl_804C56C0.origin.z;
     f32 mag = PSVECMag((const Vec*)&d);
     mag = mag > 0.001f ? mag : 0.001f;
     f32 inv = 1.0f / mag;
@@ -1571,7 +1571,7 @@ void SetupGxLights(void) {
         }
         lbl_8055FDCC = lbl_8055FDC8;
     } else {
-        SetupLightWithDirection(lbl_804CA118, &d, &lbl_804C97D0.dir, ScaleColor(lbl_804C97D0.amb, lbl_804C97D0.scale), 64.0f);
+        SetupLightWithDirection(lbl_804CA118, &d, &gGxLight.dir, ScaleColor(gGxLight.amb, gGxLight.scale), 64.0f);
         lbl_8055FDCC++;
     }
     u32 mask = 0;
@@ -1590,9 +1590,9 @@ void SetupGxLights(void) {
 
 void LoadVerticalTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
-    m[0][0] = 0.5f * -lbl_804C5690.basis[0].y;
-    m[0][1] = 0.5f * -lbl_804C5690.basis[1].y;
-    m[0][2] = 0.5f * -lbl_804C5690.basis[2].y;
+    m[0][0] = 0.5f * -gGxModelMatrix.basis[0].y;
+    m[0][1] = 0.5f * -gGxModelMatrix.basis[1].y;
+    m[0][2] = 0.5f * -gGxModelMatrix.basis[2].y;
     GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x21, (GXMtxType)1);
 }
 
@@ -1654,8 +1654,8 @@ void UpdateModelViewMatrix(void) {
     PlainValMatrix inv;
     Invert(&inv, &lbl_804C56C0);
     PlainValMatrix w;
-    TransformPointByMtx(&w.origin, &lbl_804C5690.origin, &inv);
-    Mat3Mul(&w.Mat(), &lbl_804C5690.Mat(), &inv.Mat());
+    TransformPointByMtx(&w.origin, &gGxModelMatrix.origin, &inv);
+    Mat3Mul(&w.Mat(), &gGxModelMatrix.Mat(), &inv.Mat());
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &w);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)0);
     if (lbl_8055FD19) {
@@ -1674,10 +1674,10 @@ void UpdateModelViewMatrix(void) {
         f32 t[3][4];
         f32 s[3][4];
         f32 st[3][4];
-        SetupCameraOrientation(&look, &lbl_804C56C0.origin, &lbl_804C5690.origin);
+        SetupCameraOrientation(&look, &lbl_804C56C0.origin, &gGxModelMatrix.origin);
         Invert(&li, &look);
-        TransformPointByMtx(&lw.origin, &lbl_804C5690.origin, &li);
-        Mat3Mul(&lw.Mat(), &lbl_804C5690.Mat(), &li.Mat());
+        TransformPointByMtx(&lw.origin, &gGxModelMatrix.origin, &li);
+        Mat3Mul(&lw.Mat(), &gGxModelMatrix.Mat(), &li.Mat());
         ConvertMatrixToOpenGLFormat(m, &lw);
         PSMTXInvXpose((const f32 (*)[4])(m), (f32 (*)[4])(b));
         PSMTXScale((f32 (*)[4])(s), 0.5f, -0.5f, 0.0f);
@@ -1689,7 +1689,7 @@ void UpdateModelViewMatrix(void) {
     }
     case 1:
     case 5: {
-        Mat3 rotv = lbl_804C5690.Mat();
+        Mat3 rotv = gGxModelMatrix.Mat();
         f32 xy, yz, xz;
         xy = rotv.m[0][1];
         rotv.m[0][1] = rotv.m[1][0];
@@ -1715,7 +1715,7 @@ void UpdateModelViewMatrix(void) {
         break;
     }
     f32 n[3][4];
-    ConvertMatrixToOpenGLFormat(n, &lbl_804C5690);
+    ConvertMatrixToOpenGLFormat(n, &gGxModelMatrix);
     n[0][3] = n[1][3] = n[2][3] = 0.0f;
     GXLoadNrmMtxImm((const f32 (*)[4])(n), (u32)0);
     if (lbl_804C5700.mode == 2) {
@@ -1724,7 +1724,7 @@ void UpdateModelViewMatrix(void) {
 }
 
 void SetupOverlayRenderState(void) {
-    if (!lbl_804C9778.overlayC && !lbl_804C9778.overlayZ) {
+    if (!gGxViewSetup.overlayC && !gGxViewSetup.overlayZ) {
         return;
     }
     UpdateViewportSettings();
@@ -1745,20 +1745,20 @@ void SetupOverlayRenderState(void) {
     f32 pm[3][4];
     ConvertMatrixToOpenGLFormat(pm, identity);
     GXLoadPosMtxImm((const f32 (*)[4])(pm), (u32)0);
-    f32 hw = 0.5f * lbl_804C9778.vw;
-    f32 hh = 0.5f * lbl_804C9778.vh;
+    f32 hw = 0.5f * gGxViewSetup.vw;
+    f32 hh = 0.5f * gGxViewSetup.vh;
     f32 o[4][4];
     C_MTXOrtho((f32 (*)[4])(o), hh, -hh, -hw, hw, 1.0f, 2.0f);
     GXSetProjection((const f32 (*)[4])(o), (GXProjectionType)1);
     GXSetDstAlpha((GXBool)0, (u8)0);
     GXSetBlendMode((GXBlendMode)0, (GXBlendFactor)1, (GXBlendFactor)0, (GXLogicOp)5);
-    GXSetColorUpdate((GXBool)lbl_804C9778.overlayC);
-    GXSetAlphaUpdate((GXBool)lbl_804C9778.overlayC);
-    GXSetZMode((GXBool)1, (GXCompare)GX_ALWAYS, (GXBool)lbl_804C9778.overlayZ);
-    GXSetFog((GXFogType)GX_FOG_NONE, lbl_804C97B0.color, 0.0f, 0.0f, 0.0f, 0.0f);
+    GXSetColorUpdate((GXBool)gGxViewSetup.overlayC);
+    GXSetAlphaUpdate((GXBool)gGxViewSetup.overlayC);
+    GXSetZMode((GXBool)1, (GXCompare)GX_ALWAYS, (GXBool)gGxViewSetup.overlayZ);
+    GXSetFog((GXFogType)GX_FOG_NONE, gGxFog.color, 0.0f, 0.0f, 0.0f, 0.0f);
     GXSetNumTevStages((u8)1);
     GXSetNumTexGens((u8)0);
-    GXSetTevColor((GXTevRegID)1, (GXColor)lbl_804C9778.overlay);
+    GXSetTevColor((GXTevRegID)1, (GXColor)gGxViewSetup.overlay);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0xFF, (GXTexMapID)0xFF, (GXChannelID)0xFF);
     GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)2);
     GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);
@@ -1783,15 +1783,15 @@ void SetupOverlayRenderState(void) {
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevOp((GXTevStageID)0, (GXTevMode)0);
     GXSetDstAlpha((GXBool)1, (u8)gGxDestinationAlpha);
-    lbl_804C9778.overlayZ = 0;
-    lbl_804C9778.overlayC = 0;
-    fn_802CFF50();
-    lbl_804C9778.dirty = 1;
+    gGxViewSetup.overlayZ = 0;
+    gGxViewSetup.overlayC = 0;
+    DirtyAllGxState();
+    gGxViewSetup.dirty = 1;
     UpdateDirtyFlag();
     lbl_804C5700.dirty = 1;
     lbl_8055FD70 = 1;
-    lbl_804C97D0.dirty = 1;
-    lbl_804C97B0.dirty = 1;
+    gGxLight.dirty = 1;
+    gGxFog.dirty = 1;
     ResetVertexFormatState();
 }
 
@@ -1816,7 +1816,7 @@ void SetupTextureEffectStages(void) {
     base2 = lbl_804C5700.base2;
     envA = lbl_804C5700.envA;
     int stage = 0;
-    int alphaOnly = (lbl_8055FD1C >> 6) & 1;
+    int alphaOnly = (gGxRenderFlags >> 6) & 1;
     int coord = 0;
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)(lbl_804C5700.lmap ? 0x1E : 0x3C), (GXBool)0, (u32)0x7D);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
@@ -1834,11 +1834,11 @@ void SetupTextureEffectStages(void) {
         GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
         GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)8, (GXTevColorArg)0xA, (GXTevColorArg)0xF);
         int n = 0;
-        if (0x100 & lbl_8055FD1C) {
+        if (0x100 & gGxRenderFlags) {
             in[0] = 4;
             n = 1;
         }
-        if (lbl_804C97D0.alpha < 0xFF) {
+        if (gGxLight.alpha < 0xFF) {
             in[n++] = 1;
         }
         if (!lbl_8055FD25 && n < 2) {
@@ -1923,7 +1923,7 @@ void fn_802D2B0C(void) {
             lbl_8055FD70 = 1;
             break;
         case 3:
-            if (lbl_8055FD86 == lbl_8055FD0C) {
+            if (gGxBlendMode == lbl_8055FD0C) {
                 SetupTextureEffectStages();
             } else {
                 if (lbl_804C5700.base2) {
@@ -1946,7 +1946,7 @@ void fn_802D2B0C(void) {
     UpdateModelViewMatrix();
 }
 
-V3* fn_802D2D04(void) { return &lbl_804C97D0.dir; }
+V3* fn_802D2D04(void) { return &gGxLight.dir; }
 
 GXRenderModeObj* GetGxRenderMode(void) { return gRenderMode; }
 
@@ -2004,7 +2004,7 @@ void UpdateFrameBuffer(void) {
     gExternalFrameBuffer.cur = gExternalFrameBuffer.buf;
 }
 
-void fn_802D3050(int on) { lbl_8055FD1C = on ? lbl_8055FD1C | 0x10 : lbl_8055FD1C & ~0x10; }
+void fn_802D3050(int on) { gGxRenderFlags = on ? gGxRenderFlags | 0x10 : gGxRenderFlags & ~0x10; }
 
 void SetDestinationAlpha(u8 a) {
     gGxDestinationAlpha = a;
@@ -2020,7 +2020,7 @@ void fn_802D30DC(void* p) { lbl_8055FD5C = p; }
 
 void* fn_802D30E4(void) { return (u8*)lbl_8055FD54 + 0x24; }
 
-void* fn_802D30F0(void) { return (u8*)lbl_8055FE1C + 0x24; }
+void* fn_802D30F0(void) { return (u8*)gBoundEnvMap + 0x24; }
 
 void* fn_802D30FC(void) { return fn_802D30F0(); }
 
@@ -2041,7 +2041,7 @@ void* fn_802D3138(void) { return (u8*)lbl_8055FD58 + 0x24; }
 
 void fn_802D3144(void) {
     ApplyBlend();
-    lbl_8055FD88 = lbl_8055FD86;
+    lbl_8055FD88 = gGxBlendMode;
     lbl_804C5700.dirty = 1;
 }
 
@@ -2051,7 +2051,7 @@ int SetupTransparentRendering(int) {
     GXSetAlphaUpdate((GXBool)1);
     GXSetDstAlpha((GXBool)0, (u8)0);
     ResetAlphaCompare();
-    lbl_8055FD1C &= ~0x8;
+    gGxRenderFlags &= ~0x8;
     GXSetNumTevStages((u8)1);
     GXSetNumTexGens((u8)0);
     GXSetZMode((GXBool)1, (GXCompare)GX_GEQUAL, (GXBool)0);
@@ -2066,7 +2066,7 @@ int SetupTransparentRendering(int) {
 
 void SetupRenderState(void) {
     lbl_804C5700.dirty = 1;
-    fn_802CFF50();
+    DirtyAllGxState();
     lbl_8055FDB4 = 0;
     GXSetCullMode((GXCullMode)0);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
@@ -2077,13 +2077,13 @@ void fn_802D3360(void) {
     ResetAlphaCompare();
     lbl_8055FD84 = 1;
     lbl_804C5700.dirty = 1;
-    fn_802CFF50();
+    DirtyAllGxState();
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x3C, (GXBool)0, (u32)0x7D);
     for (int i = 0; i < 4; i++) {
         GXSetTexCoordGen2((GXTexCoordID)i, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x3C, (GXBool)0, (u32)0x7D);
     }
     ResetGxIndirectStages();
-    if (lbl_8055FE1C) {
+    if (gBoundEnvMap) {
         fn_802D92B0();
     }
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
@@ -2118,8 +2118,8 @@ void Setup2DProjection(void) {
     GXSetVtxDesc((GXAttr)0xD, (GXAttrType)1);
     GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
     GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)0xD, (GXCompCnt)1, (GXCompType)4, (u8)0);
-    f32 u = (f32)lbl_804C9778.vw / 640.0f;
-    f32 v = u * (f32)lbl_804C9778.vh / 448.0f;
+    f32 u = (f32)gGxViewSetup.vw / 640.0f;
+    f32 v = u * (f32)gGxViewSetup.vh / 448.0f;
     GXBegin((GXPrimitive)0x80, (GXVtxFmt)0, (u16)4);
     WGPIPE.f = 0.0f;
     WGPIPE.f = 0.0f;
@@ -2142,13 +2142,13 @@ void Setup2DProjection(void) {
     WGPIPE.f = 0.0f;
     WGPIPE.f = v;
     ResetVertexFormatState();
-    lbl_804C9778.dirty = 1;
+    gGxViewSetup.dirty = 1;
     lbl_8055FD70 = 1;
 }
 
 void CopyTextureAndSetupRenderState(u32 color) {
-    GXSetTexCopySrc((u16)lbl_804C9778.vx, (u16)lbl_804C9778.vy, (u16)lbl_804C9778.vw, (u16)lbl_804C9778.vh);
-    GXSetTexCopyDst((u16)lbl_804C9778.vw, (u16)lbl_804C9778.vh, (GXTexFmt)0x27, (GXBool)0);
+    GXSetTexCopySrc((u16)gGxViewSetup.vx, (u16)gGxViewSetup.vy, (u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh);
+    GXSetTexCopyDst((u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh, (GXTexFmt)0x27, (GXBool)0);
     GXCopyTex((void*)gShadowAlphaBuffer.buf, (GXBool)0);
     GXPixModeSync();
     GXSetColorUpdate((GXBool)1);
@@ -2171,42 +2171,42 @@ void CopyTextureAndSetupRenderState(u32 color) {
 
 void ResetVisTests(void) {
     for (int i = 0; i < 0x40; i++) {
-        lbl_804C9984.tests[i].used = 0;
-        lbl_804C9984.tests[i].hit = 0;
+        gVisTests.tests[i].used = 0;
+        gVisTests.tests[i].hit = 0;
     }
-    lbl_804C9984.count = 0;
+    gVisTests.count = 0;
 }
 
 void AssertNoActiveVisibilityTests(void) {
-    VisTest* t = lbl_804C9984.tests;
+    VisTest* t = gVisTests.tests;
     for (int i = 0; i < 0x40; i++) {
         if (t->used) {
-            fn_802E317C("visibility test still in use");
+            GamePanic("visibility test still in use");
         }
         t++;
     }
 }
 
 void ResolveVisTests(void) {
-    for (int i = 0; i < lbl_804C9984.count; i++) {
-        VisTest* t = lbl_804C9984.queue[i];
+    for (int i = 0; i < gVisTests.count; i++) {
+        VisTest* t = gVisTests.queue[i];
         u32 z;
         GXPeekZ((u16)t->x, (u16)t->y, (u32*)&z);
         t->hit = t->z < z;
     }
-    lbl_804C9984.count = 0;
+    gVisTests.count = 0;
 }
 
 VisTest* AllocateVisibilityTest(void*, f32 rate) {
     VisTest* t = 0;
     for (int i = 0; i < 0x40; i++) {
-        if (!lbl_804C9984.tests[i].used) {
-            t = &lbl_804C9984.tests[i];
+        if (!gVisTests.tests[i].used) {
+            t = &gVisTests.tests[i];
             break;
         }
     }
     if (!t) {
-        fn_802E317C("exceeded visibility test limit");
+        GamePanic("exceeded visibility test limit");
     }
     t->used = 1;
     t->hit = 0;
@@ -2225,14 +2225,14 @@ int UpdateVisTest(VisTest* t, const V3* p) {
     if (x >= 0 && x < 0x280 && y >= 0 && y < 0x1C0) {
         t->x = x;
         t->y = y;
-        f32 f = lbl_804C9778.farZ;
-        f32 n = lbl_804C9778.nearZ;
+        f32 f = gGxViewSetup.farZ;
+        f32 n = gGxViewSetup.nearZ;
         f32 z = -p->z;
         f32 range = f - n;
         t->z = __cvt_fp2unsigned(16777215.0f + 16777215.0f * ((z * (-n / range) - f * n / range) / -z));
-        if (lbl_804C9984.count < 0x40) {
-            lbl_804C9984.queue[lbl_804C9984.count] = t;
-            lbl_804C9984.count++;
+        if (gVisTests.count < 0x40) {
+            gVisTests.queue[gVisTests.count] = t;
+            gVisTests.count++;
         }
     } else {
         t->hit = 0;
@@ -2275,8 +2275,8 @@ void DrawVisTestQuad(VisTest* t, f32 r, const V3* c, const V3* a, const V3* b, u
 }
 
 void fn_802D3D50(void) {
-    lbl_804C97B0.range = 0;
-    lbl_804C97B0.dirty = 1;
+    gGxFog.range = 0;
+    gGxFog.dirty = 1;
 }
 
 void fn_802D3D6C(void) { lbl_804C5700.lmap = 1; }
@@ -2306,14 +2306,14 @@ void ClearIndirectTexture(void) { lbl_804C5700.ind = 0; }
 
 void SetScanlineEffect(u8 on) {
     lbl_8055FD50 = on;
-    lbl_8055FD4C = 0;
-    lbl_804C5710.active = 0;
-    lbl_804C5710.pending = 0;
+    gGxRetracesSinceFlip = 0;
+    gGxBlink.active = 0;
+    gGxBlink.pending = 0;
 }
 
 int IsTakingScreenshot(void) { return gScreenshotTile >= 0; }
 
-void fn_802D3ECC(u16 blend) { lbl_8055FD86 = blend; }
+void fn_802D3ECC(u16 blend) { gGxBlendMode = blend; }
 
 }  // extern "C"
 
@@ -2329,7 +2329,7 @@ struct SimpleHeap {
     ~SimpleHeap(void) {
         if (used) {
             Dump("~SimpleHeap");
-            fn_802E317C("SimpleHeap Destroyed with pending allocations");
+            GamePanic("SimpleHeap Destroyed with pending allocations");
         }
     }
     void* Alloc(u32 size) {
@@ -2370,7 +2370,7 @@ struct SimpleHeap {
             res = (u8*)b + align + 1;
         }
         if (!res && active) {
-            fn_802E317C("SimpleHeap: out of memory for %d byte allocation.", n);
+            GamePanic("SimpleHeap: out of memory for %d byte allocation.", n);
         }
         return res;
     }

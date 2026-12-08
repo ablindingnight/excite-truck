@@ -104,13 +104,13 @@ s32 GetEfxCarCount(void);
 void RegisterEfxCallback(void (*cb)(const SkidEntry* e, int n));
 SkidNode* FindTrackEffectNode(const char* name);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void PushCameraDepthScale(f32 a);
 f32 fn_802C9A4C(f32 lod);
-void fn_802C967C(void);
-s32 fn_802CAC28(const char* name, int flags);
+void RestoreCameraProjection(void);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 void* operator new[](size_t size, const char* name);
@@ -124,8 +124,8 @@ SkidPt* gSkidPointPool;     // point pool
 SkidStrip* gSkidStripPool;  // strip pool
 SkidSlot* gSkidWheelSlots;   // per-wheel slots
 s32 gSkidWheelCount;         // wheel count
-s32 lbl_8055F728;         // type count
-SkidType lbl_804B3400[4];
+s32 gSkidTypeCount;         // type count
+SkidType gSkidTypes[4];
 s32 lbl_804B3470[8];      // skid type of each terrain
 u32 lbl_804B3490[8];      // last surface of each car
 
@@ -174,35 +174,35 @@ void DrawSkidMarks(void) {
     if (lbl_8055F714) {
         f32 old = fn_802C9A4C(lbl_8055F710);
         PushCameraDepthScale(1.1f);
-        SkidType* t = lbl_804B3400;
-        for (int i = 0; i < lbl_8055F728; t++, i++) {
+        SkidType* t = gSkidTypes;
+        for (int i = 0; i < gSkidTypeCount; t++, i++) {
             if (t->total > 1) {
                 BeginTexturedDrawWorld(t->tex);
                 if (InitSkidSpline(t->total, 4, 0.075f * GetViewAspectScale(-1))) {
                     DrawSkidType(i);
                     fn_801E58FC();
                 }
-                fn_802C8D74();
+                EndTexturedDraw();
             }
         }
-        fn_802C967C();
+        RestoreCameraProjection();
         fn_802C9A4C(old);
     }
 }
 
 void ParseSkidParameters(SkidType* t, SkidNode* n) {
-    t->tex = fn_802CAC28(n->GetValue("texture"), 0);
+    t->tex = LoadTextureByName(n->GetValue("texture"), 0);
     t->bias = n->GetFloat("alpha_bias");
     t->slope = n->GetFloat("alpha_slope");
     t->thresh = n->GetFloat("skid_thresh");
     t->size = n->GetIntValue("buffer_size");
     if (t->size < 8 || t->size > 36) {
-        fn_802E317C("skid: invalid buffer size %d", t->size);
+        GamePanic("skid: invalid buffer size %d", t->size);
     }
 }
 
 int LoadTerrainSkidData(void) {
-    lbl_8055F728 = 0;
+    gSkidTypeCount = 0;
     for (int i = 0; i < 8; i++) {
         char buf[32];
         SafeSprintf(buf, 32, "terrain_%d", i);
@@ -211,42 +211,42 @@ int LoadTerrainSkidData(void) {
             n = n->Find("skid");
         }
         if (n) {
-            ParseSkidParameters(&lbl_804B3400[lbl_8055F728], n);
-            lbl_804B3470[i] = lbl_8055F728++;
+            ParseSkidParameters(&gSkidTypes[gSkidTypeCount], n);
+            lbl_804B3470[i] = gSkidTypeCount++;
         } else {
             lbl_804B3470[i] = -1;
         }
     }
-    return lbl_8055F728 > 0;
+    return gSkidTypeCount > 0;
 }
 
 void ForgetSkidTextures(void) {
-    for (int i = 0; i < lbl_8055F728; i++) {
-        gxForgetTexture(lbl_804B3400[i].tex);
+    for (int i = 0; i < gSkidTypeCount; i++) {
+        gxForgetTexture(gSkidTypes[i].tex);
     }
 }
 
 void InitializeSkidBuffers(void) {
     int total = 0;
     int i;
-    for (i = 0; i < lbl_8055F728; i++) {
-        total += lbl_804B3400[i].size;
+    for (i = 0; i < gSkidTypeCount; i++) {
+        total += gSkidTypes[i].size;
     }
     gSkidWheelCount = GetEfxCarCount() * 4;
     int nPts = total * gSkidWheelCount;
-    int nStrips = lbl_8055F728 * gSkidWheelCount;
+    int nStrips = gSkidTypeCount * gSkidWheelCount;
     gSkidPointPool = new ("skid pt pool") SkidPt[nPts];
     gSkidStripPool = new ("skid buffer pool") SkidStrip[nStrips];
     gSkidWheelSlots = new ("skid wheel tab") SkidSlot[gSkidWheelCount];
     SkidPt* p = gSkidPointPool;
     SkidStrip* s = gSkidStripPool;
-    for (int j = 0; j < lbl_8055F728; j++) {
-        lbl_804B3400[j].strips = s;
+    for (int j = 0; j < gSkidTypeCount; j++) {
+        gSkidTypes[j].strips = s;
         for (int k = 0; k < gSkidWheelCount; k++) {
             s->pts = p;
-            s->len = lbl_804B3400[j].size;
+            s->len = gSkidTypes[j].size;
             s++;
-            p += lbl_804B3400[j].size;
+            p += gSkidTypes[j].size;
         }
     }
 }
@@ -268,9 +268,9 @@ void FreeSkidBuffers(void) {
 
 void ResetSkidSlots(void) {
     int i;
-    for (i = 0; i < lbl_8055F728; i++) {
+    for (i = 0; i < gSkidTypeCount; i++) {
         for (int k = 0; k < gSkidWheelCount; k++) {
-            lbl_804B3400[i].strips[k].n = 0;
+            gSkidTypes[i].strips[k].n = 0;
         }
     }
     for (int j = 0; j < gSkidWheelCount; j++) {
@@ -303,18 +303,18 @@ void CompactSkidStrip(SkidStrip* s) {
 }
 
 void CompactSkidStrips(void) {
-    for (int i = 0; i < lbl_8055F728; i++) {
-        lbl_804B3400[i].total = 0;
+    for (int i = 0; i < gSkidTypeCount; i++) {
+        gSkidTypes[i].total = 0;
         for (int k = 0; k < gSkidWheelCount; k++) {
-            SkidStrip* s = &lbl_804B3400[i].strips[k];
+            SkidStrip* s = &gSkidTypes[i].strips[k];
             CompactSkidStrip(s);
-            lbl_804B3400[i].total += s->n;
+            gSkidTypes[i].total += s->n;
         }
     }
 }
 
 void DrawSkidType(int i) {
-    SkidType* t = &lbl_804B3400[i];
+    SkidType* t = &gSkidTypes[i];
     for (int k = 0; k < gSkidWheelCount; k++) {
         SkidStrip* s = &t->strips[k];
         for (int j = 0; j < s->n; j++) {
@@ -391,7 +391,7 @@ void UpdateWheelSkid(const SkidEntry* e, int wi, f32 now) {
     int idx = wi + e->index * 4;
     slot = &gSkidWheelSlots[idx];
     if (w->terrain < 8 && (type = lbl_804B3470[w->terrain]) >= 0) {
-        t = &lbl_804B3400[type];
+        t = &gSkidTypes[type];
         int skid = 0;
         if (w->ground && w->slip > t->thresh) {
             skid = 1;

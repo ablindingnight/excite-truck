@@ -9,7 +9,7 @@ static const u32 lbl_802F8F08[256] = {
 #include "dumpdata/lbl_802F8F08.inc"
 };
 
-extern "C" u32 fn_80132E7C(const void* data, s32 len) {
+extern "C" u32 ComputeCrc32(const void* data, s32 len) {
     const u8* p = (const u8*)data;
     u32 crc;
     if (len >= 4) {

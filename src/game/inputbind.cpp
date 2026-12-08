@@ -46,7 +46,7 @@ void fn_80127A84(s32* x, s32* y, s32* buttons);
 int fn_80129AE8(JoyStatus* out, int chan);
 void LoadOptionString(int section, const char* key, char* out, int len);
 void SetOptionString(int section, const char* key, const char* s);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 }
@@ -279,9 +279,9 @@ extern const NamePair lbl_802F9588[21] = {
 #include "dumpdata/lbl_802F9588.inc"
 };
 
-// DUMP_DATA lbl_803342D0 {cstrptr,cstrptr,s32,s32,u8,u8[3],u8,u8[3]}
-BindEntry lbl_803342D0[0x7A] = {
-#include "dumpdata/lbl_803342D0.inc"
+// DUMP_DATA gBindEntries {cstrptr,cstrptr,s32,s32,u8,u8[3],u8,u8[3]}
+BindEntry gBindEntries[0x7A] = {
+#include "dumpdata/gBindEntries.inc"
 };
 }
 
@@ -293,7 +293,7 @@ s8 lbl_8055E5D4;          // key codes filled in
 
 static JoyStatus gCurrentPads[4];  // current pads
 static JoyStatus gPreviousPads[4];  // last frame's
-static Mouse lbl_80435370;  // current mouse
+static Mouse gMouse;  // current mouse
 static Mouse lbl_8043537C;  // last frame's
 
 static LocString lbl_80435388("ControlStrings:JoyAXPlus");
@@ -379,47 +379,47 @@ const NamePair* FindInputBindingByName(const char* name) {
 
 void InitializeInputBindings(void) {
     if (!lbl_8055E5D4) {
-        lbl_803342D0[73].key = fn_802E47F8(0x1E);
-        lbl_803342D0[74].key = fn_802E47F8(0x30);
-        lbl_803342D0[75].key = fn_802E47F8(0x2E);
-        lbl_803342D0[76].key = fn_802E47F8(0x20);
-        lbl_803342D0[77].key = fn_802E47F8(0x12);
-        lbl_803342D0[78].key = fn_802E47F8(0x21);
-        lbl_803342D0[79].key = fn_802E47F8(0x22);
-        lbl_803342D0[80].key = fn_802E47F8(0x23);
-        lbl_803342D0[81].key = fn_802E47F8(0x17);
-        lbl_803342D0[82].key = fn_802E47F8(0x24);
-        lbl_803342D0[83].key = fn_802E47F8(0x25);
-        lbl_803342D0[84].key = fn_802E47F8(0x26);
-        lbl_803342D0[85].key = fn_802E47F8(0x32);
-        lbl_803342D0[86].key = fn_802E47F8(0x31);
-        lbl_803342D0[87].key = fn_802E47F8(0x18);
-        lbl_803342D0[88].key = fn_802E47F8(0x10);
-        lbl_803342D0[89].key = fn_802E47F8(0x13);
-        lbl_803342D0[90].key = fn_802E47F8(0x1F);
-        lbl_803342D0[91].key = fn_802E47F8(0x16);
-        lbl_803342D0[92].key = fn_802E47F8(0x2F);
-        lbl_803342D0[93].key = fn_802E47F8(0x11);
-        lbl_803342D0[94].key = fn_802E47F8(0x2D);
-        lbl_803342D0[95].key = fn_802E47F8(0x15);
-        lbl_803342D0[96].key = fn_802E47F8(0x2C);
-        lbl_803342D0[97].key = fn_802E47F8(0x7);
-        lbl_803342D0[98].key = fn_802E47F8(0x8);
-        lbl_803342D0[99].key = fn_802E47F8(0x9);
-        lbl_803342D0[100].key = fn_802E47F8(0xA);
-        lbl_803342D0[101].key = fn_802E47F8(0xB);
-        lbl_803342D0[102].key = fn_802E47F8(0x1A);
-        lbl_803342D0[103].key = fn_802E47F8(0x1B);
-        lbl_803342D0[104].key = fn_802E47F8(0x27);
-        lbl_803342D0[105].key = fn_802E47F8(0x28);
-        lbl_803342D0[106].key = fn_802E47F8(0x33);
-        lbl_803342D0[107].key = fn_802E47F8(0x34);
-        lbl_803342D0[108].key = fn_802E47F8(0x35);
-        lbl_803342D0[109].key = fn_802E47F8(0xC);
-        lbl_803342D0[110].key = fn_802E47F8(0xD);
+        gBindEntries[73].key = fn_802E47F8(0x1E);
+        gBindEntries[74].key = fn_802E47F8(0x30);
+        gBindEntries[75].key = fn_802E47F8(0x2E);
+        gBindEntries[76].key = fn_802E47F8(0x20);
+        gBindEntries[77].key = fn_802E47F8(0x12);
+        gBindEntries[78].key = fn_802E47F8(0x21);
+        gBindEntries[79].key = fn_802E47F8(0x22);
+        gBindEntries[80].key = fn_802E47F8(0x23);
+        gBindEntries[81].key = fn_802E47F8(0x17);
+        gBindEntries[82].key = fn_802E47F8(0x24);
+        gBindEntries[83].key = fn_802E47F8(0x25);
+        gBindEntries[84].key = fn_802E47F8(0x26);
+        gBindEntries[85].key = fn_802E47F8(0x32);
+        gBindEntries[86].key = fn_802E47F8(0x31);
+        gBindEntries[87].key = fn_802E47F8(0x18);
+        gBindEntries[88].key = fn_802E47F8(0x10);
+        gBindEntries[89].key = fn_802E47F8(0x13);
+        gBindEntries[90].key = fn_802E47F8(0x1F);
+        gBindEntries[91].key = fn_802E47F8(0x16);
+        gBindEntries[92].key = fn_802E47F8(0x2F);
+        gBindEntries[93].key = fn_802E47F8(0x11);
+        gBindEntries[94].key = fn_802E47F8(0x2D);
+        gBindEntries[95].key = fn_802E47F8(0x15);
+        gBindEntries[96].key = fn_802E47F8(0x2C);
+        gBindEntries[97].key = fn_802E47F8(0x7);
+        gBindEntries[98].key = fn_802E47F8(0x8);
+        gBindEntries[99].key = fn_802E47F8(0x9);
+        gBindEntries[100].key = fn_802E47F8(0xA);
+        gBindEntries[101].key = fn_802E47F8(0xB);
+        gBindEntries[102].key = fn_802E47F8(0x1A);
+        gBindEntries[103].key = fn_802E47F8(0x1B);
+        gBindEntries[104].key = fn_802E47F8(0x27);
+        gBindEntries[105].key = fn_802E47F8(0x28);
+        gBindEntries[106].key = fn_802E47F8(0x33);
+        gBindEntries[107].key = fn_802E47F8(0x34);
+        gBindEntries[108].key = fn_802E47F8(0x35);
+        gBindEntries[109].key = fn_802E47F8(0xC);
+        gBindEntries[110].key = fn_802E47F8(0xD);
         lbl_8055E5D4 = 1;
     }
-    lbl_8055E5CC = lbl_803342D0;
+    lbl_8055E5CC = gBindEntries;
     lbl_8055E5D0 = 0x7A;
 }
 
@@ -436,11 +436,11 @@ void InitializeJoyStatus(int reset) {
     }
     fn_80127A84(&x, &y, &buttons);
     s32 w = gScreenWidth / 2;
-    lbl_80435370.x = (f32)(x - w) / (f32)w;
-    lbl_80435370.y = (f32)(y - (gScreenHeight / 2)) / (f32)(gScreenHeight / 2);
-    lbl_80435370.b0 = buttons & 1;
-    lbl_80435370.b1 = (buttons >> 1) & 1;
-    lbl_80435370.b2 = (buttons >> 2) & 1;
+    gMouse.x = (f32)(x - w) / (f32)w;
+    gMouse.y = (f32)(y - (gScreenHeight / 2)) / (f32)(gScreenHeight / 2);
+    gMouse.b0 = buttons & 1;
+    gMouse.b1 = (buttons >> 1) & 1;
+    gMouse.b2 = (buttons >> 2) & 1;
 }
 
 void SaveInputBinding(Binding* b, const char* key, int section) {
@@ -457,17 +457,17 @@ void SaveBinding(Binding* b, const char* key, int section) {
 }
 
 void ResetInputBindState(void) {
-    lbl_80435370.x = 0.0f;
-    lbl_80435370.y = 0.0f;
-    lbl_80435370.b2 = 0;
-    lbl_80435370.b1 = 0;
-    lbl_80435370.b0 = 0;
+    gMouse.x = 0.0f;
+    gMouse.y = 0.0f;
+    gMouse.b2 = 0;
+    gMouse.b1 = 0;
+    gMouse.b0 = 0;
     InitializeJoyStatus(1);
     InitializeJoyStatus(1);
     for (int i = 0; i < 4; i++) {
         gPreviousPads[i] = gCurrentPads[i];
     }
-    lbl_8043537C = lbl_80435370;
+    lbl_8043537C = gMouse;
 }
 
 int FindValidInputBinding(Binding* out) {
@@ -606,31 +606,31 @@ f32 GetJoystickAxisValue(const Binding* b) {
     case 5:
         switch (b->code) {
         case 0:
-            return MaxF(0.0f, -lbl_80435370.x);
+            return MaxF(0.0f, -gMouse.x);
         case 1:
-            return MaxF(0.0f, lbl_80435370.x);
+            return MaxF(0.0f, gMouse.x);
         case 2:
-            return MaxF(0.0f, -lbl_80435370.y);
+            return MaxF(0.0f, -gMouse.y);
         case 3:
-            return MaxF(0.0f, lbl_80435370.y);
+            return MaxF(0.0f, gMouse.y);
         case 4:
-            return 0.5f * (1.0f - lbl_80435370.x);
+            return 0.5f * (1.0f - gMouse.x);
         case 6:
-            return 0.5f * (1.0f - lbl_80435370.y);
+            return 0.5f * (1.0f - gMouse.y);
         case 5:
-            return 0.5f * (1.0f + lbl_80435370.x);
+            return 0.5f * (1.0f + gMouse.x);
         case 7:
-            return 0.5f * (1.0f + lbl_80435370.y);
+            return 0.5f * (1.0f + gMouse.y);
         }
         break;
     case 6:
         switch (b->code) {
         case 0:
-            return lbl_80435370.b0 ? 1.0f : 0.0f;
+            return gMouse.b0 ? 1.0f : 0.0f;
         case 2:
-            return lbl_80435370.b1 ? 1.0f : 0.0f;
+            return gMouse.b1 ? 1.0f : 0.0f;
         case 1:
-            return lbl_80435370.b2 ? 1.0f : 0.0f;
+            return gMouse.b2 ? 1.0f : 0.0f;
         }
         break;
     case 1:
@@ -649,12 +649,12 @@ f32 GetPrevBindingAxis(const Binding* b) {
 
     int pad = b->pad;
     JoyStatus saved = gCurrentPads[pad];
-    Mouse m = lbl_80435370;
+    Mouse m = gMouse;
     gCurrentPads[pad] = gPreviousPads[pad];
-    lbl_80435370 = lbl_8043537C;
+    gMouse = lbl_8043537C;
     f32 result = GetJoystickAxisValue(b);
     gCurrentPads[pad] = saved;
-    lbl_80435370 = m;
+    gMouse = m;
     return result;
 }
 
@@ -665,12 +665,12 @@ int WasBindingPressed(const Binding* b) {
 
     int pad = b->pad;
     JoyStatus saved = gCurrentPads[pad];
-    Mouse m = lbl_80435370;
+    Mouse m = gMouse;
     gCurrentPads[pad] = gPreviousPads[pad];
-    lbl_80435370 = lbl_8043537C;
+    gMouse = lbl_8043537C;
     int result = IsBindingPressed(b);
     gCurrentPads[pad] = saved;
-    lbl_80435370 = m;
+    gMouse = m;
     return result;
 }
 
@@ -754,7 +754,7 @@ int ControlExists(const Binding* b) {
         case 31:
             return (info.hold >> 7) & 1;
         default:
-            fn_802E317C("ControlExists: unhandled axis %d", b->code);
+            GamePanic("ControlExists: unhandled axis %d", b->code);
             return 0;
         }
     }

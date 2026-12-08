@@ -57,7 +57,7 @@ int CalculateFontStringWidth(Font* f, const char* s, int n) {
     return GetDebugTextWidth(s);
 }
 
-int fn_801E4B00(Font* f) {
+int GetFontAscentHeight(Font* f) {
     if (f) {
         int a;
         int b = 0;
@@ -67,7 +67,7 @@ int fn_801E4B00(Font* f) {
     return fn_802C501C();
 }
 
-int fn_801E4B48(Font* f) {
+int GetFontDescentHeight(Font* f) {
     if (f) {
         int a;
         int b = 0;
@@ -77,7 +77,7 @@ int fn_801E4B48(Font* f) {
     return 0;
 }
 
-int GetFontTotalHeight(Font* f) { return fn_801E4B00(f) + fn_801E4B48(f); }
+int GetFontTotalHeight(Font* f) { return GetFontAscentHeight(f) + GetFontDescentHeight(f); }
 
 void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const char* fmt, ...) {
     char buf[0x1000];
@@ -91,11 +91,11 @@ void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const c
         x -= w / 2;
     }
     if (flags & 8) {
-        y += fn_801E4B00(f);
+        y += GetFontAscentHeight(f);
     } else if (flags & 0x10) {
-        y += (fn_801E4B00(f) - fn_801E4B48(f)) / 2;
+        y += (GetFontAscentHeight(f) - GetFontDescentHeight(f)) / 2;
     } else if (flags & 0x40) {
-        y -= fn_801E4B48(f);
+        y -= GetFontDescentHeight(f);
     }
     if (f) {
         for (const u8* p = (const u8*)buf; *p;) {

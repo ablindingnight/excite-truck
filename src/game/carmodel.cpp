@@ -105,7 +105,7 @@ void DrawJointModel(Joint* bone, const VecMatrix* f);
 void SetJointRotationZ(Joint* bone, f32 angle);
 s32 fn_801E7E2C(void);
 s32 GetViewCar(s32 a);
-f32 fn_801E8738(s32 a);
+f32 GetViewFov(s32 a);
 f32 GetViewAspectScale(s32 a);
 int fn_801E8954(s32 a);
 int fn_801E897C(s32 a);
@@ -127,20 +127,20 @@ f32 GetTireRadius(void* w);
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
 void fn_80201018(void* p, CarDrawView* c, int a);
-void* fn_802792E4(const char* name);
+void* GetCarLayout(const char* name);
 void DecrementLayoutReference(void* p);
 void fn_80297988(CarModel* m);
 void fn_802AB770(s32 index);
 void RestoreStuntFog(void);
 ValueTable* LoadValueTable(const char* name);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 void WaitForResourceSet(const char* name);
 int ResourceExists(const char* name);
 int SyncOptionBool(int a, const char* name, u8* flag);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 void* fn_80179CB0(void);
-ModelInfo* fn_802C6C34(s32 model);
+ModelInfo* GetModelInfo(s32 model);
 void mrModelUnload(s32 model);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void DrawModelMasked(s32 model, const VecMatrix* f, s32 mat, u32 mask);
@@ -149,25 +149,25 @@ u32 ParseHexMask(const char* s);
 s32 fn_802C7A34(int a, void* p, s32 n);
 s32 fn_802C7A40(int a, void* p, s32 n, int b, BoneArg* c, int d);
 const VecMatrix* GetCameraMatrix(void);
-void fn_802C88BC(int a);
+void ClearRenderScreen(int a);
 f32 GetDistanceToCamera(const Vec* p);
 f32 GetSquaredDistanceToCamera(const Vec* p);
 void BeginTexturedDrawWithMatrix(s32 tex, const VecMatrix* f);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 u32 SetRenderAmbientColor(u32 c);
-u32 fn_802C9994(u32 c);
+u32 SetRenderLightColor(u32 c);
 f32 SetRenderLightScale(f32 a);
 const Vec* GetLightDirection(void);
 void MarkBoneMgrDirty(void);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern u8 lbl_8055E614;
 
-CarModel* lbl_80488648[8];
+CarModel* gCarModels[8];
 CarTint lbl_80488668;
 
 ModuleTag lbl_8055EBA8;
@@ -201,7 +201,7 @@ static inline void MulVecT(Vec* out, const Vec* in, const Vec* m) {
 
 
 
-static inline CarModel* CarAt(u32 i) { return i < 8 ? lbl_80488648[i] : 0; }
+static inline CarModel* CarAt(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 
 extern "C" {
 
@@ -225,7 +225,7 @@ void ParseGaugeDefinition(Gauge* g, ValueNode* n, s32 model, const char* name, f
     f32 cx = 0.0f;
     f32 cy = 0.0f;
     if (sscanf(n->GetValue(name), "%f, %f", &cx, &cy) != 2) {
-        fn_802E317C("%s: bad format", name);
+        GamePanic("%s: bad format", name);
     }
     g->bone = CreateJoint(model, name, -1);
     g->count = 0;
@@ -239,14 +239,14 @@ void ParseGaugeDefinition(Gauge* g, ValueNode* n, s32 model, const char* name, f
         f32 x = 0.0f;
         f32 y = 0.0f;
         if (sscanf(n->GetValue(key), "%f %f,%f", &p->val, &x, &y) != 3) {
-            fn_802E317C("gauge %s: bad format", key);
+            GamePanic("gauge %s: bad format", key);
         }
         p->angle = Atan2F(x - cx, -(y - cy));
         p->val *= scale - offset;
         p->val += offset;
     }
     if (g->count < 2) {
-        fn_802E317C("gauge %s: pair_count < 2", name);
+        GamePanic("gauge %s: pair_count < 2", name);
     }
     int last = g->count - 1;
     g->min = g->pairs[0].val;
@@ -332,7 +332,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     SafeStrCopy(buf, d->vehicleName, 64);
     StrNCat(buf, ".car", 64);
     WaitForResourceSet(buf);
-    res = (CarRes*)fn_802792E4(d->vehicleName);
+    res = (CarRes*)GetCarLayout(d->vehicleName);
     InitializeCarInfo(r->index, 0, (CarDef*)d);
     models = drawModels;
     lods = lodTable;
@@ -345,7 +345,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     CreateCarWheels(this, r);
     LoadXrayModelData(this, r, d->vehicleName, dir);
     s32 drv = d->driver;
-    lbl_80488648[index] = this;
+    gCarModels[index] = this;
     r->lodModel = lodModels[1];
     s32 c = FindDriver(drv)->color;
     color = c;
@@ -378,7 +378,7 @@ CarModel::~CarModel(void) {
         fn_801EFFF8(wheels[i]);
         wheels[i] = 0;
     }
-    lbl_80488648[index] = 0;
+    gCarModels[index] = 0;
     fn_801EF428(tire, 1);
     DecrementLayoutReference(res);
     res = 0;
@@ -432,7 +432,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     if (m->index != 0) {
         return;
     }
-    CarModel** p = lbl_80488648;
+    CarModel** p = gCarModels;
     for (int i = 0; *p && i < 8; p++, i++) {
         if (pass != fn_801ECC8C(*p)) {
             UpdateCarLodBasedOnDistance(*p);
@@ -441,7 +441,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     CarModel* mine = CarAt(GetViewCar(-1));
     CarModel* list[8];
     int n = 0;
-    p = lbl_80488648;
+    p = gCarModels;
     CarModel** q = list;
     for (int i = 0; *p && i < 8; p++, i++) {
         if (*p != mine) {
@@ -451,7 +451,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     }
     lbl_80488668.alpha = SetRenderLightScale(1.0f);
     u32 c0 = SetRenderAmbientColor(lbl_80488668.c0);
-    u32 c1 = fn_802C9994(lbl_80488668.c1);
+    u32 c1 = SetRenderLightColor(lbl_80488668.c1);
     for (int i = 0; i < n; i++) {
         CarModel* c = list[i];
         u32 t = fn_801ECC8C(c);
@@ -502,7 +502,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
         }
     }
     SetRenderLightScale(lbl_80488668.alpha);
-    fn_802C9994(c1);
+    SetRenderLightColor(c1);
     SetRenderAmbientColor(c0);
 }
 
@@ -685,8 +685,8 @@ static inline void OffsetDashboardFrame(VecMatrix& f) {
 }
 
 void DrawDashboardOverlay(CarModel* m) {
-    SetupCameraProjection(0.1f, 20.0f, fn_801E8738(-1));
-    fn_802C88BC(2);
+    SetupCameraProjection(0.1f, 20.0f, GetViewFov(-1));
+    ClearRenderScreen(2);
     s32 tex = fn_801E7E2C();
     if (tex != -1) {
         VecMatrix f;
@@ -700,7 +700,7 @@ void DrawDashboardOverlay(CarModel* m) {
         OffsetDashboardFrame(f);
         BeginTexturedDrawWithMatrix(tex, &f);
         fn_802C8DB8(v, 4, idx, 6);
-        fn_802C8D74();
+        EndTexturedDraw();
     }
     if (!lbl_8055AFC8) {
         DrawModelMasked(m->chassis, &m->frame, 0, 5);
@@ -842,7 +842,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         k--;
     } while (!n && k >= 0);
     if (!n) {
-        fn_802E317C("Can't get detail table for %s", name);
+        GamePanic("Can't get detail table for %s", name);
     }
     ValueNode* use = (ValueNode*)t->FindChild(n->GetValue("use"));
     m->minLod = n->GetIntValue("min");
@@ -867,7 +867,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         f32 dist = 0.0f;
         char mode[32] = "n";
         if (sscanf(use->GetValue(key), "%f %s", &dist, mode) != 2) {
-            fn_802E317C("Lod table %s: bad value %s", name, use->GetValue(key));
+            GamePanic("Lod table %s: bad value %s", name, use->GetValue(key));
         }
         char* y = strchr(mode, 'y');
         LodEntry* e = &m->lods[m->numLods];
@@ -895,7 +895,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         }
         m->numShadows = i;
         if (i > 0) {
-            ModelInfo* mi = fn_802C6C34(m->shadows[0].model);
+            ModelInfo* mi = GetModelInfo(m->shadows[0].model);
             m->shadowRadius = mi->radius + PSVECMag((const Vec*)&mi->center);
             fn_80297988(m);
         } else {
@@ -980,7 +980,7 @@ void CreateCarWheels(CarModel* m, Racer* r) {
 void LoadXrayModelData(CarModel* m, Racer* r, const char* name, const char* dir) {
     char p[256];
     SafeSprintf(p, 256, "%s.car/efxmesh.val", name);
-    ValueTable* t = fn_80131810(p);
+    ValueTable* t = TryLoadValueTable(p);
     if (t && t->HasChild("boneset")) {
         ValueNode* b = t->FindChild("boneset");
         char mp[256];
@@ -1048,7 +1048,7 @@ PlayerCarModel::PlayerCarModel(Racer* r, CarDef* d) : CarModel(r, d) {}
 PlayerCarModel::~PlayerCarModel(void) {}
 
 void PlayerCarModel::Set(const AnimSlot* s) {
-    CarModel* src = lbl_80488648[((const CarDrawView*)s)->carIndex];
+    CarModel* src = gCarModels[((const CarDrawView*)s)->carIndex];
     models = src->lodModels;
     lods = src->lodTable;
     lodCount = &src->numLods;

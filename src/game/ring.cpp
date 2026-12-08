@@ -16,7 +16,7 @@ int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 const char* GetDifficultyTuningString(const char* name);  // tuning string
 int ResourceExists(const char* name);          // file exists
@@ -24,7 +24,7 @@ s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 void DrawModelMasked(s32 model, const ValMatrix* m, int a, int b);
 void SetDrawAlpha(f32 a);
-void fn_802C9904(void);
+void ResetTevAlpha(void);
 f32 GetWorldTime(void);
 }
 
@@ -32,7 +32,7 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 }  // extern "C"
-Event* fn_8000AC38(void);
+Event* GetRaceEventInfo(void);
 extern "C" {
 RaceCarRec* GetRaceCarRec(int id);
 }
@@ -409,7 +409,7 @@ static inline void UpdateRings(int set) {
                 } else {
                     DrawModelMasked(r->type->model, &m, -1, 2);
                 }
-                fn_802C9904();
+                ResetTevAlpha();
             }
         }
     }
@@ -422,7 +422,7 @@ void UpdateRingSet(void) {
     }
 }
 
-void fn_8016A68C(void) {
+void ShutdownRings(void) {
     FreeRingResources();
     UnloadRingData();
 }
@@ -479,7 +479,7 @@ int CountRingsNamed(const char* name) {
 
 void InitializeRadiusScoreRings(void) {
     int i;
-    radiusScoreMode = fn_8000AC38()->node->GetBool("radius_score_mode", 0);
+    radiusScoreMode = GetRaceEventInfo()->node->GetBool("radius_score_mode", 0);
     lbl_804302F0.Reserve(5);
     for (i = 1; lbl_804302F0.count + 1 <= lbl_804302F0.cap && i < 100; i++) {
         RingType* t = lbl_804302F0.Add();
@@ -499,10 +499,10 @@ void LoadRingSetsFromTable(void) {
     const char* key;
     gRings.Reserve(180);
     gRingSets.Reserve(36);
-    vals = fn_8000AC38()->node;
+    vals = GetRaceEventInfo()->node;
     key = GetDifficultyTuningString("ring_file_key");
     if (vals->Has(key)) {
-        ValueTable* t = fn_80131810(vals->GetValue(key));
+        ValueTable* t = TryLoadValueTable(vals->GetValue(key));
         if (t) {
             ValueNode* n;
             int i;

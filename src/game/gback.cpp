@@ -16,9 +16,9 @@ int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strcpy(char* d, const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // file exists
-int fn_802CAC28(const char* name, int a);  // load a texture
+int LoadTextureByName(const char* name, int a);  // load a texture
 void gxForgetTexture(int tex);
 int RandomIntInRange(int seed, int lo, int hi);  // random int
 f32 GetUIFrameTime(void);                      // frame time
@@ -26,7 +26,7 @@ const Mat3* GetTopUIContext(void);              // camera
 void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);
 void BeginTexturedDrawWithMatrix(int tex, const PlainValMatrix* m);
 void fn_802C8DB8(const void* verts, int nv, const u16* idx, int ni);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 u32 ApplyTopUIAlpha(int color);
 }
 
@@ -84,7 +84,7 @@ void InitializeBackgroundMatrix(Background* bg);
 
 void InitializeBackgroundSystem(void) {
     if (gBackgroundTrackerList) {
-        fn_802E317C("gBack system started twice.  Next time just call gBackBegin once.");
+        GamePanic("gBack system started twice.  Next time just call gBackBegin once.");
     }
     strcpy(lbl_80497E3C.name, "");
 }
@@ -187,7 +187,7 @@ Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s3
     FindBackgroundNodeByName(tex);
     Background* bg = (Background*)operator new(sizeof(Background), "gBack");
     if (ResourceExists(tex)) {
-        bg->tex = fn_802CAC28(tex, 0);
+        bg->tex = LoadTextureByName(tex, 0);
         bg->texScale = texScale;
     } else {
         bg->tex = -1;
@@ -219,7 +219,7 @@ void RemoveBackgroundNode(Background* bg) {
     BackNode* n = gBackgroundTrackerList;
     while (n->bg != bg) {
         if (!n) {
-            fn_802E317C("Asked to forget background %s that I don't remeber.", bg->name);
+            GamePanic("Asked to forget background %s that I don't remeber.", bg->name);
         }
         prev = n;
         n = n->next;
@@ -269,7 +269,7 @@ void DrawBackgroundLayer(Background* bg) {
     TransformCameraSpaceMatrix(out, in);
     BeginTexturedDrawWithMatrix(bg->tex, &cm);
     fn_802C8DB8(verts, 4, idx, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 static inline f32 Jitter(f32 amount) {

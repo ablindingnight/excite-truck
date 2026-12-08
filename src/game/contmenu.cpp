@@ -68,7 +68,7 @@ int fn_802E8D84(void);
 int MemCardSystemSave(void);
 void StopRumble(int ch);
 int CountActiveControllers(void);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 extern char lbl_8055B860[8];
 }
 
@@ -227,7 +227,7 @@ public:
         if (sound) {
             sound->SetVolume(1.0f);
         } else {
-            fn_802E317C("Invalid sound file in SpeakerControl");
+            GamePanic("Invalid sound file in SpeakerControl");
         }
     }
     virtual ~SpeakerItem(void) {
@@ -331,7 +331,7 @@ void MenuDoControlUnified(void) {
         lbl_8055F434 = 0;
         break;
     default:
-        fn_802E317C("MenuDoControlUnified: invalid return value from dialog!");
+        GamePanic("MenuDoControlUnified: invalid return value from dialog!");
         break;
     }
 }

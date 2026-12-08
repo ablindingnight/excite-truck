@@ -28,7 +28,7 @@ extern UIStyleNameFields gUIStyleNames[27];
 char* strstr(const char*,const char*);
 char* strncpy(char*,const char*,unsigned long);
 int strcasecmp(const char*,const char*);
-void fn_802E317C(const char*,...);
+void GamePanic(const char*,...);
 
 
 void FreeUIStyles(void);
@@ -119,7 +119,7 @@ static inline int StyleAddPair(int a,int b) { return a+b; }
 
 
 
-ValueTable* fn_80131810(const char*);
+ValueTable* TryLoadValueTable(const char*);
 void FreeValueTable(ValueTable*);
 void DebugPrint(const char*,...);
 
@@ -214,7 +214,7 @@ int AllocUIStyle(const UIStyleInputFields* input) {
     for(int i=0;i<256;p++,i++) {
         if(!p->active) {SetUIStyle(i,input);return i;}
     }
-    fn_802E317C("UIStyle: too many styles");
+    GamePanic("UIStyle: too many styles");
     return -1;
 }
 
@@ -287,7 +287,7 @@ static inline void StyleMultilineWidth(UIStyleRecordFields* s,const char* text,i
         if(s->resource08) {
             if(s->height<1.0f) width=StyleMaximum(width,CalculateMultilineTextWidth(s->resource08,text,n));
             else {
-                width=StyleMaximum(width,(s->height*CalculateMultilineTextWidth(s->resource08,text,n))/(f32)fn_80232B70(s->resource08));
+                width=StyleMaximum(width,(s->height*CalculateMultilineTextWidth(s->resource08,text,n))/(f32)GetGTextFontHeight(s->resource08));
             }
         }
         end=strchr(text,10);text=end;if(text)text++;
@@ -298,10 +298,10 @@ static inline void StyleMultilineFontHeight(UIStyleRecordFields* s,int lines,f32
     f32 outerBase;
     GTextFont* font=s->resource08;
     if(font) {
-        if(s->height<1.0f) height=(f32)lines*(f32)fn_80232B70(font);
+        if(s->height<1.0f) height=(f32)lines*(f32)GetGTextFontHeight(font);
         else {
-            outerBase=(f32)fn_80232B70(font);
-            height=(s->height*(f32)(lines*fn_80232B70(font)))/outerBase;
+            outerBase=(f32)GetGTextFontHeight(font);
+            height=(s->height*(f32)(lines*GetGTextFontHeight(font)))/outerBase;
         }
     }
 }
@@ -337,7 +337,7 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
         else if(s->field38&16) dy=(-height)/2.0f;
         else if(s->field38&32) {
             dy=0.0f;
-            if(s->resource04)dy=-(f32)fn_801E4B00(s->resource04);
+            if(s->resource04)dy=-(f32)GetFontAscentHeight(s->resource04);
             if(s->resource08)dy=-(f32)fn_80232B78(s->resource08);
         }
         width+=0.5f*(f32)(GetFontTextWidth(s->resource04,"X")+1);
@@ -383,7 +383,7 @@ void CalculateTextCursorPosition(int style,const char* text,int n,int* outX,int*
             if(s->resource08) x+=(int)CalculateTextWidth(s->resource08,ch,1.0f);
             else if(s->resource04) x+=GetFontTextWidth(s->resource04,ch);
         } else {
-            if(s->resource08) y+=fn_80232B70(s->resource08);
+            if(s->resource08) y+=GetGTextFontHeight(s->resource08);
             else if(s->resource04) y+=GetFontTotalHeight(s->resource04);
             x=(int)s->field3C_2;
         }
@@ -409,7 +409,7 @@ int CalculateStyleTextWidth(int style,const char* text) {
         if(s->resource08) {
             f32 scale;
             if(s->height<1.0f) scale=1.0f;
-            else scale=s->height/(f32)fn_80232B70(s->resource08);
+            else scale=s->height/(f32)GetGTextFontHeight(s->resource08);
             width=(int)(scale*CalculateTextWidth(s->resource08,text,1.0f));
         }
         flags=s->field38;
@@ -435,32 +435,32 @@ int fn_8022B620(int style,const char* text) {
         if(s->resource04) {
             if(s->field38&8) top=GetFontTotalHeight(s->resource04);
             else if(s->field38&16) top=GetFontTotalHeight(s->resource04)/2;
-            else if(s->field38&32) top=fn_801E4B48(s->resource04);
+            else if(s->field38&32) top=GetFontDescentHeight(s->resource04);
             else top=0;
         }
         if(s->resource08) {
             if(s->field38&8) {
-                if(s->height<1.0f) top=fn_80232B70(s->resource08);
+                if(s->height<1.0f) top=GetGTextFontHeight(s->resource08);
                 else top=(int)s->height;
             } else if(s->field38&16) {
-                if(s->height<1.0f) top=fn_80232B70(s->resource08)/2;
+                if(s->height<1.0f) top=GetGTextFontHeight(s->resource08)/2;
                 else top=(int)(0.5f*s->height);
             } else top=0;
         }
         int bottom=0;
         if(s->resource04) {
             if(s->field38&16) bottom=GetFontTotalHeight(s->resource04)/2;
-            else if(s->field38&32) bottom=fn_801E4B00(s->resource04);
+            else if(s->field38&32) bottom=GetFontAscentHeight(s->resource04);
             else if(s->field38&64) bottom=GetFontTotalHeight(s->resource04);
             else bottom=0;
         }
         if(s->resource08) {
             f32 scale;
             if(s->height<1.0f) scale=1.0f;
-            else scale=s->height/(f32)fn_80232B70(s->resource08);
-            if(s->field38&16) bottom=(int)(scale*(f32)fn_80232B70(s->resource08) / 2.0f);
+            else scale=s->height/(f32)GetGTextFontHeight(s->resource08);
+            if(s->field38&16) bottom=(int)(scale*(f32)GetGTextFontHeight(s->resource08) / 2.0f);
             else if(s->field38&32) bottom=(int)(scale*(f32)fn_80232B78(s->resource08));
-            else if(s->field38&64) bottom=(int)(scale*(f32)fn_80232B70(s->resource08));
+            else if(s->field38&64) bottom=(int)(scale*(f32)GetGTextFontHeight(s->resource08));
             else bottom=0;
         }
         int edge=(int)s->field3C_5;
@@ -479,7 +479,7 @@ void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame)
         DrawStampFrame(s->field64_0,x,y,remainder,0);
     } else if(s->field64_1) GetImagePictureCount(s->field64_1);
     if(text && !s->resource08) {
-        fn_802E317C("uiStyle: gxFonts no longer exist! use gFonts and Draw3D");
+        GamePanic("uiStyle: gxFonts no longer exist! use gFonts and Draw3D");
         int height=GetFontTotalHeight(s->resource04);
         int lines=CountCharacterOccurrences((const signed char*)text,10)+1;
         if(s->field38&16) y-=((lines-1)*height)/2;
@@ -586,7 +586,7 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
         DrawColoredQuad(s->colors20[frame],px,py,px+width,py-height,depth);
     }
     if(text&&s->resource08) {
-        int lineHeight=fn_80232B70(s->resource08);
+        int lineHeight=GetGTextFontHeight(s->resource08);
         int lines=CountCharacterOccurrences((const signed char*)text,10)+1;
         if(s->field38&16)y-=(f32)(((lines-1)*lineHeight)/2);
         else if(s->field38&64)y-=(f32)((lines-1)*lineHeight);
@@ -643,7 +643,7 @@ void LoadInputFieldStyles(void) {
     defaults.words0C[2]=0xFF2DC82D; defaults.words0C[3]=0xFF2DC82D;
     defaults.words0C[7]=0xFF2D2DC8; defaults.words0C[8]=0xFF2D2DC8;
     defaults.words0C[9]=0xFFD6003C; defaults.words0C[10]=0xFFD6003C;
-    ValueTable* table=fn_80131810("styles.val");
+    ValueTable* table=TryLoadValueTable("styles.val");
     if(table) {
         ValueNode* node;
         for(int i=0;(node=table->GetChild(i))!=0;i++) {
@@ -700,7 +700,7 @@ UIStyleRecordFields* fn_8022CA2C(int i) {return &lbl_80490968[i];}
 
 f32 GetStyleTextScale(UIStyleRecordFields* s) {
     if(s->height<1.0f) return 1.0f;
-    return s->height/(f32)fn_80232B70(s->resource08);
+    return s->height/(f32)GetGTextFontHeight(s->resource08);
 }
 
 void fn_8022CAA8(UIStyleRecordFields* s,const UIStyleInputFields* input) {

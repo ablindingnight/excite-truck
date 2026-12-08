@@ -11,10 +11,10 @@ int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 const char* GetLocalizedString(const char* key);  // localize
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
-void fn_8012C4D8(void* res);
+void ReleaseResource(void* res);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -68,7 +68,7 @@ LytFile* LoadLayoutFile(const char* name) {
     LytFile* f = (LytFile*)ResourceGet(name, 'LAYT', &version, &size, 0, &swapped);
     if (f) {
         if (version != 5) {
-            fn_802E317C("Wrong layout version in %s: %x != %x", name, version, 5);
+            GamePanic("Wrong layout version in %s: %x != %x", name, version, 5);
         }
         if (swapped) {
             LytElem* e = f->elems = (LytElem*)(f + 1);
@@ -105,12 +105,12 @@ LytFile* LoadLayoutFile(const char* name) {
             }
         }
     } else {
-        fn_802E317C("Can't get layout %s", name);
+        GamePanic("Can't get layout %s", name);
     }
     return f;
 }
 
-void fn_8022E4BC(LytFile* f) { fn_8012C4D8(f); }
+void fn_8022E4BC(LytFile* f) { ReleaseResource(f); }
 
 // From layout functions the linker stripped: only their messages survive in .data.
 static const char* CantWriteMsg(void) { return "Can't write %s"; }        /* Helper name unproven */

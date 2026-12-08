@@ -171,11 +171,11 @@ void StopGameSound(GameSound* s) {
 
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a) { return (r << 24) | (g << 16) | (b << 8) | a; }
 
-f32 fn_80144C80(f32 a, f32 b, f32 t) { return a + t * (b - a); }
+f32 LerpFloat(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 
 int RoundToNearestInt(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
-f32 fn_80144CC8(f32 x) { return x * x; }
+f32 SquareFloat(f32 x) { return x * x; }
 
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
 void InverseTransformPoint(Vec3* out, const Vec3* p, const RMtx* m) {
@@ -205,7 +205,7 @@ void fn_80144D80(Mtx33* m, f32 x, f32 y, f32 z) {
     m->zz = z;
 }
 
-void fn_80144DAC(Vec3* d, const Vec3* s) {
+void CopyVec3(Vec3* d, const Vec3* s) {
     d->x = s->x;
     d->y = s->y;
     d->z = s->z;

@@ -23,7 +23,7 @@ int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 int ResourceExists(const char* name);                            // file exists
 ValueTable* LoadValueTable(const char* name);                    // load a .val
 void FreeValueTable(ValueTable* t);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int mrModelLoad(const char* name, int remap, int b);  // load a model
 void mrModelUnload(int model);
 void DrawModelMasked(int model, const ValMatrix* m, int a, u32 mask);
@@ -46,7 +46,7 @@ struct MatList {
 extern "C" {
 MatList* LoadModelInfo(const char* model);
 void ReleaseModelInfo(MatList* l);
-const char* fn_802C9C24(const char* name);
+const char* GetImageRefName(const char* name);
 void AddModelRemaps(Remap* r, int n);
 }
 
@@ -167,7 +167,7 @@ void DrawWheelModel(WheelMod* w, const ValMatrix* m);
 void DrawWheelGroundShadow(WheelMod* w, const ValMatrix* m, s16 hint);
 WheelMod* GetWheelMod(s32 car, s32 index);
 
-void fn_801EFF4C(void) {
+void InitWheelMods(void) {
     InitializeWheelClassTabs();
     ClearWheelModTable();
 }
@@ -206,7 +206,7 @@ WheelMod* WheelModStripped0(const char* cls) { return CreateWheelModIn(cls, (Whe
 void AddMaterialRemapsForModel(const char* model, s32 remap, WNode* t) {
     MatList* l = LoadModelInfo(model);
     for (int i = 0; i < l->count; i++) {
-        const char* name = fn_802C9C24(l->names + i * 0x10);
+        const char* name = GetImageRefName(l->names + i * 0x10);
         if (t->Has(name)) {
             const char* to = t->GetValue(name);
             Remap r;
@@ -241,7 +241,7 @@ void ParseWheelLodEntries(WheelClass* c, WNode* t, const char* file) {
         f32 dist = 0.0f;
         char flags[0x20] = "n";
         if (sscanf(t->GetValue(key), "%f %s", &dist, flags) != 2) {
-            fn_802E317C("wheelmod: bad lod entry in %s: %s", file, t->GetValue(key));
+            GamePanic("wheelmod: bad lod entry in %s: %s", file, t->GetValue(key));
         }
         lod->dist2 = dist * dist;
         lod->spin = strchr(flags, 'y') != 0;
@@ -319,7 +319,7 @@ void LoadWheelClassData(WheelClass* c, const char* name) {
     char file[0x20];
     sprintf(file, "%s.val", name);
     if (!ResourceExists(file)) {
-        fn_802E317C("wheelmod: invalid wheel class '%s'", name);
+        GamePanic("wheelmod: invalid wheel class '%s'", name);
     }
     WTable* t = (WTable*)LoadValueTable(file);
     InitializeWheelDimensions(c, t->FindChild("dimensions"));
@@ -367,7 +367,7 @@ void InitializeWheelClassTabs(void) {
 }
 
 // From a function the linker stripped.
-void WheelModStripped(void) { fn_802E317C("wheelmod: can't change classes of an attached wheel"); }
+void WheelModStripped(void) { GamePanic("wheelmod: can't change classes of an attached wheel"); }
 
 void UnloadWheelLodModels(void) {
     for (int i = 0; i < gWheelClassCount; i++) {
@@ -599,7 +599,7 @@ void ClearWheelModTable(void) { memset(gWheelMods, 0, sizeof(gWheelMods)); }
 void CheckWheelsFreed(void) {
     for (int i = 0; i < 64; i++) {
         if (gWheelMods[i]) {
-            fn_802E317C("wheelmod: not all wheels deallocated!");
+            GamePanic("wheelmod: not all wheels deallocated!");
         }
     }
 }
@@ -609,7 +609,7 @@ WheelMod* GetWheelMod(s32 car, s32 index) { return gWheelMods[GetWheelSlotIndex(
 void CheckWheelEntryDuplicate(WheelMod* w) {
     s32 i = GetWheelSlotIndex(w->car, w->index);
     if (gWheelMods[i]) {
-        fn_802E317C("wheelmod: duplicate wheel entry: car %d, wheel %d", w->car, w->index);
+        GamePanic("wheelmod: duplicate wheel entry: car %d, wheel %d", w->car, w->index);
     }
     gWheelMods[i] = w;
 }
@@ -617,7 +617,7 @@ void CheckWheelEntryDuplicate(WheelMod* w) {
 void ValidateWheelEntry(WheelMod* w) {
     s32 i = GetWheelSlotIndex(w->car, w->index);
     if (!gWheelMods[i]) {
-        fn_802E317C("wheelmod: could not find wheel entry: car %d, wheel %d", w->car, w->index);
+        GamePanic("wheelmod: could not find wheel entry: car %d, wheel %d", w->car, w->index);
     }
     gWheelMods[i] = 0;
 }
@@ -639,7 +639,7 @@ u32 CreateModelMaskFromState(u32 state) {
         mask = 0x200;
         break;
     default:
-        fn_802E317C("wheelmod: can't create model mask (invalid state %x)", state & ~0x10);
+        GamePanic("wheelmod: can't create model mask (invalid state %x)", state & ~0x10);
         break;
     }
     return mask;

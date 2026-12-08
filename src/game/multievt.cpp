@@ -505,9 +505,9 @@ void SyncOptionInt(int slot, const char* name, s32* value);
 void SetOptionInt(int slot, const char* name, s32 value);
 void BuildPathEventList(EvListBuf* list);
 void ShrinkStackBlock(void* p, s32 shrink);
-void fn_80265DCC(void* base, int n, int size, int (*cmp)(u8*, u8*));
+void SortArray(void* base, int n, int size, int (*cmp)(u8*, u8*));
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 void fn_80236914(int which, f32* out, f32 t);
 int CompareStrings(const char** a, const char** b);
 }
@@ -518,7 +518,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
     events = e;
     cur = 0;
     Build();
-    fn_80265DCC(list.data, list.count, sizeof(LocEntry), (int (*)(u8*, u8*))CompareStrings);
+    SortArray(list.data, list.count, sizeof(LocEntry), (int (*)(u8*, u8*))CompareStrings);
     if (lastTrack >= 0 && lastTrack < GetNumTracks()) {
         const char* env = GetTrackEnviron(GetTrack(lastTrack)->name);
         for (int j = 0; j < list.count; j++) {
@@ -537,7 +537,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
 // NOTE (legitimate source: invented name and body, linker-stripped in retail): reconstructed so the literal pool keeps the original offsets (see docs/matching_aids.md).
 void MultiEvtTestingCheck(void) {
     if (!AreFirstTwoControllersConnected()) {
-        fn_802E317C("Testing mode only allowed from Single Race path");
+        GamePanic("Testing mode only allowed from Single Race path");
     }
 }
 
@@ -976,7 +976,7 @@ CountryScreen::CountryScreen(EvList* l) {
             anyNew = 1;
         }
     }
-    fn_80265DCC(groups.data, groups.count, sizeof(GroupEntry), (int (*)(u8*, u8*))CompareEventStrings);
+    SortArray(groups.data, groups.count, sizeof(GroupEntry), (int (*)(u8*, u8*))CompareEventStrings);
     memset(slots, 0, 0x208);
     sel = -1;
 }

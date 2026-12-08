@@ -67,7 +67,7 @@ char* strcat(char* d, const char* s);
 char* strrchr(const char* s, int c);
 double sqrt(double x);
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void fn_8012C4D8(void* res);
+void ReleaseResource(void* res);
 void* CreateResourceStreamBuf(u32 size);
 void FreeResourceStreamBuf(void* b);
 int fn_8012EDA8(void* b, const char* name, u32 type, u32* version);
@@ -83,7 +83,7 @@ s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 void DrawModelMasked(s32 model, const ValMatrix* m, s32 a, int b);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 #define AMIN(a, b) ((a) < (b) ? (a) : (b))
@@ -112,7 +112,7 @@ void release_buffer(void* b) {
             return;
         }
     }
-    fn_802E317C("anim: release_buffer: unknown buffer %p", b);
+    GamePanic("anim: release_buffer: unknown buffer %p", b);
 }
 
 void AllocAnimStreamBuffers(void) {
@@ -132,7 +132,7 @@ AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags) {
     s32 model = mrModelLoad(name, flags, 0);
     void* skel = GetModelBoneSet(model);
     if (!skel) {
-        fn_802E317C("anim: %s has no bone set", name);
+        GamePanic("anim: %s has no bone set", name);
     }
     AnimInst* a = new ("mranm") AnimInst;
     memset(a, 0, sizeof(AnimInst));
@@ -186,10 +186,10 @@ AnimRes* LoadAnimationResource(const char* name) {
     u32 ver;
     AnimRes* r = (AnimRes*)ResourceGet(name, 'Anim', &ver, &size, &first, &swapped);
     if (!r) {
-        fn_802E317C("anim: can't get %s", name);
+        GamePanic("anim: can't get %s", name);
     }
     if (ver != 2) {
-        fn_802E317C("anim: %s is wrong version (%x != %x)", name, ver, 2);
+        GamePanic("anim: %s is wrong version (%x != %x)", name, ver, 2);
     }
     strcpy(r->name, name);
     char* dot = strrchr(r->name, '.');
@@ -200,7 +200,7 @@ AnimRes* LoadAnimationResource(const char* name) {
     return r;
 }
 
-void fn_801E6CC4(AnimRes* r) { fn_8012C4D8(r); }
+void fn_801E6CC4(AnimRes* r) { ReleaseResource(r); }
 
 void SetAnimationLoopMode(AnimInst* a, u8 loop) { a->loop = loop; }
 
@@ -210,7 +210,7 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
     a->lastFrame = -1;
     a->time = -t;
     if (r && a->numBones < r->numBones) {
-        fn_802E317C("anim: bone-count mismatch:  %d (model) != %d (stream)", a->numBones, r->numBones);
+        GamePanic("anim: bone-count mismatch:  %d (model) != %d (stream)", a->numBones, r->numBones);
     }
     for (int i = 0; i < a->numBones + 1; i++) {
         BoneKey* b = &a->bones[i];
@@ -221,7 +221,7 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
     if (r && r->numFrames > r->resident) {
         u32 ver;
         if (!a->streaming) {
-            fn_802E317C("anim: tried to play nonresident anim stream with non-streaming model");
+            GamePanic("anim: tried to play nonresident anim stream with non-streaming model");
         }
         if (!a->buf) {
             a->buf = AllocAnimStreamBuffer();
@@ -231,10 +231,10 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
             return;
         }
         if (!fn_8012EDA8(a->buf, r->name, 'Anm0', &ver)) {
-            fn_802E317C("anim: can't get nonresident stream %s", r->name);
+            GamePanic("anim: can't get nonresident stream %s", r->name);
         }
         if (ver != 2) {
-            fn_802E317C("anim: %s is wrong version (%x != %x)", r->name, 2);
+            GamePanic("anim: %s is wrong version (%x != %x)", r->name, 2);
         }
     } else if (a->buf) {
         release_buffer(a->buf);

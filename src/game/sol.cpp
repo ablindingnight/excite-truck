@@ -9,7 +9,7 @@
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
-void fn_802E317C(const char* fmt, ...);               // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);               // fatal: print, then exit() -> PPCHalt (never returns)
 void* MemAllocType1(const char* tag, s32 size);          // MemAlloc
 void MemFreeType1(void* p);                             // MemFree
 }
@@ -144,7 +144,7 @@ void LinkTouchingBoxEnds(StaticCollObject* list) {
     }
 }
 
-void InsertObjectIntoQuadTree(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x0, f32 z0, f32 x1, f32 z1) {
+void add_object(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x0, f32 z0, f32 x1, f32 z1) {
     f32 cx = 0.5f * (x0 + x1);
     f32 cz = 0.5f * (z0 + z1);
     SolRect rects[4] = {{x0, z0, cx, cz}, {cx, z0, x1, cz}, {x0, cz, cx, z1}, {cx, cz, x1, z1}};
@@ -160,12 +160,12 @@ void InsertObjectIntoQuadTree(StaticCollObject* phob, s32 index, QuadTree* t, in
         }
     }
     if (n == 0) {
-        fn_802E317C("sol:add_object(): Object not in any square");
+        GamePanic("sol:add_object(): Object not in any square");
     } else if (n == 1) {
         if (!t->children) {
             t->children = new ("QuadTree::children") QuadTree[4];
         }
-        InsertObjectIntoQuadTree(phob, index, &t->children[last], depth + 1, rects[last].x0, rects[last].z0, rects[last].x1,
+        add_object(phob, index, &t->children[last], depth + 1, rects[last].x0, rects[last].z0, rects[last].x1,
                     rects[last].z1);
     } else {
         f32 dx = x1 - x0;
@@ -184,7 +184,7 @@ void InsertObjectIntoQuadTree(StaticCollObject* phob, s32 index, QuadTree* t, in
             }
             for (int i = 0; i < 4; i++) {
                 if (hit[i]) {
-                    InsertObjectIntoQuadTree(phob, index, &t->children[i], depth + 1, rects[i].x0, rects[i].z0, rects[i].x1,
+                    add_object(phob, index, &t->children[i], depth + 1, rects[i].x0, rects[i].z0, rects[i].x1,
                                 rects[i].z1);
                 }
             }
@@ -233,7 +233,7 @@ void InsertSolObjects(QuadTree* t, StaticCollObject** list, int n) {
         lbl_80435EB8.z0 = min.z - 4.0f;
         lbl_80435EB8.x1 = max.x + 4.0f;
         lbl_80435EB8.z1 = max.z + 4.0f;
-        InsertObjectIntoQuadTree(list[i], i, t, 0, -4000000.0f, -4000000.0f, 4000000.0f, 4000000.0f);
+        add_object(list[i], i, t, 0, -4000000.0f, -4000000.0f, 4000000.0f, 4000000.0f);
     }
 }
 

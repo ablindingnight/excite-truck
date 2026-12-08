@@ -352,8 +352,8 @@ void rdft(int n, int isgn, f32 *a, int *ip, f32 *w);  // rdft
 void ddct(int n, int isgn, f32 *a, int *ip, f32 *w);  // ddct
 void makewt(int nw, int *ip, f32 *w);                     // makewt
 void makect(int nc, int *ip, f32 *c);                     // makect
-void fn_80120CA4(int n, f32 *a, int *ip, int nw, f32 *w);    // cftfsub
-void fn_80120E14(int n, f32 *a, int *ip, int nw, f32 *w);    // cftbsub
+void cftfsub(int n, f32 *a, int *ip, int nw, f32 *w);    // cftfsub
+void cftbsub(int n, f32 *a, int *ip, int nw, f32 *w);    // cftbsub
 void bitrv2(int n, int *ip, f32 *a);                    // bitrv2
 void bitrv2conj(int n, int *ip, f32 *a);                    // bitrv2conj
 void bitrv216(f32 *a);                                    // bitrv216

@@ -3,7 +3,7 @@
 
 #include "game/common.h"
 
-// An event-table entry (eve.cpp; ring reaches the current one through fn_8000AC38 for its .val node). Names are
+// An event-table entry (eve.cpp; ring reaches the current one through GetRaceEventInfo for its .val node). Names are
 // guesses.
 struct Event {
     s32 index;        // offset 0x0

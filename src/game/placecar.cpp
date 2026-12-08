@@ -34,24 +34,24 @@ struct GroundInfo {
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
 void* memset(void* p, int c, u32 n);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801769B8(void);
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+int GetPhysicsMode(void);
 u32 GetPhysicsFlags(void);
 int fn_801796B4(void);
 ILPos GetILPosAtDistance(const LineFollower* f, f32 m);
 ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);
 f32 GetAiCarHalfLength(void);
-DeityCar* fn_801B2ED0(int id);
+DeityCar* GetDeityCar(int id);
 int fn_801B3050(int car);
-PathSet* fn_80156A40(void);
+PathSet* GetRacingLines(void);
 LineFollower* GetUtilCenterline(void);
-f32 fn_80134C1C(void);
+f32 GetAiPitSpeed(void);
 void ResetGroundHint(s16* h);
 int SnapToGroundWithHint(s16* h, const V3* pos);
 int GetGroundAt(s16* h, V3* pos, V3* normal, GroundInfo* info);
 int HandleCarRespawn(Respawn* r, int car, int mode);
 void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
-void fn_801B8054(CarPlace* r, LineFollower* f, f32 side, f32 dist);
+void PlaceCarOnLine(CarPlace* r, LineFollower* f, f32 side, f32 dist);
 }
 
 ModuleTag lbl_8055E730;
@@ -62,7 +62,7 @@ int GetCarStartMode(int mode) {
     EventDesc* d = fn_801769CC();
     int r = 1;
     if (d->type & 0x100) {
-        int a = fn_801769B8();
+        int a = GetPhysicsMode();
         int z = (a == 0);
         switch (mode) {
         case 0x51:
@@ -138,7 +138,7 @@ f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 
 
 void fn_801B79D4(Respawn* r, int car, int mode) {
-    LineFollower* f = fn_801B2ED0(car)->Line();
+    LineFollower* f = GetDeityCar(car)->Line();
     f32 row = GetAiCarHalfLength();
     f32 len = GetLeagueCarLength();
     row = 0.61f + (len + row);
@@ -153,7 +153,7 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
     }
     row = -GetLeagueCarLength() / 2.0f - (f32)(car / 2) * row;
     f32 back = 100.0f;
-    IdealPoint* first = ((CenterLine*)fn_80156A40()->GetRacingLine(0))->points;
+    IdealPoint* first = ((CenterLine*)GetRacingLines()->GetRacingLine(0))->points;
     IdealPoint* p = first;
     IdealPoint* best = first;
     do {
@@ -166,7 +166,7 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
     row = (fn_801769CC()->flags & 1) ? row : start + row;
     PlaceCarAlongLine(r, f, 0, side, row, 0.0f);
     if (r->mode == 1) {
-        f32 v = fn_80134C1C();
+        f32 v = GetAiPitSpeed();
         r->vel.x = r->place.basis[2].x * v;
         r->vel.y = r->place.basis[2].y * v;
         r->vel.z = r->place.basis[2].z * v;
@@ -274,7 +274,7 @@ void fn_801B7F4C(Respawn* r, int slot, int mode) {
     if (GetUtilCenterline()->line->start) {
         IdealPoint* st = GetUtilCenterline()->line->start;
         f32 base = 200.0f + st->dist;
-        fn_801B8054(r, GetUtilCenterline(), 0.0f, (lbl_80562720 + base) + (f32)slot * spacing);
+        PlaceCarOnLine(r, GetUtilCenterline(), 0.0f, (lbl_80562720 + base) + (f32)slot * spacing);
     } else {
         PlaceCarAlongLine(r, GetUtilCenterline(), 0, 0.0f, (f32)slot * spacing, 0.0f);
     }
@@ -284,7 +284,7 @@ void fn_801B8040(CarPlace* r, const ILPos* p, f32 side) { CalculateCarPositionAn
 
 void fn_801B8048(CarPlace* r, LineFollower* f, f32 side, f32 dist) { PlaceCarAlongLine(r, f, 0, side, dist, 0.0f); }
 
-void fn_801B8054(CarPlace* r, LineFollower* f, f32 side, f32 dist) { PlaceCarAlongLine(r, f, 1, side, dist, 0.0f); }
+void PlaceCarOnLine(CarPlace* r, LineFollower* f, f32 side, f32 dist) { PlaceCarAlongLine(r, f, 1, side, dist, 0.0f); }
 
 
 void PlaceCarAtTeleport(CarPlace* r, const ObjTeleport* t) {
@@ -316,7 +316,7 @@ void InitCarStart(Respawn* r, int car, int mode) {
             fn_801B79D4(r, car, mode);
             break;
         default:
-            fn_802E317C("physics/PlaceCar: unknown start mode %d", m);
+            GamePanic("physics/PlaceCar: unknown start mode %d", m);
             break;
         }
     }

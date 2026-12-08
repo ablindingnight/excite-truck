@@ -15,7 +15,7 @@ int strcasecmp(const char* a, const char* b);
 double sqrt(double x);
 double cos(double x);
 double sin(double x);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void ResetGroundHint(s16* h);
@@ -23,7 +23,7 @@ int SnapToGroundWithHint(s16* h, void* pos);
 f32 EfxRandomFloat(f32 lo, f32 hi);
 void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);
-void fn_802C744C(void* model, const void* frame);
+void DrawWholeModel(void* model, const void* frame);
 void DebugPrint(const char* fmt, ...);
 }
 
@@ -197,7 +197,7 @@ inline Flock::Flock(ValueNode* n) {
 void LoadBirdFlocks(void) {
     int i;
     gBirdFlocks.n = 0;
-    ValueTable* t = fn_80131810("birds.val");
+    ValueTable* t = TryLoadValueTable("birds.val");
     if (t) {
         int next = 0;
         ValueNode* n = t->GetChild(next++);
@@ -397,7 +397,7 @@ inline void Flock::Draw(void) {
         m.up.y = 1.0f;
         m.up.z = 0.0f;
         PSVECCrossProduct((const Vec*)&m.up, (const Vec*)&m.fwd, (Vec*)&m.side);
-        fn_802C744C(models.data[j % models.n], &m);
+        DrawWholeModel(models.data[j % models.n], &m);
     }
 }
 

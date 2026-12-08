@@ -5,7 +5,7 @@
 
 extern "C" {
 int vsprintf(char* s, const char* fmt, va_list args);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 ModuleTag lbl_8055E090;
@@ -17,7 +17,7 @@ void SafeSprintf(char* buf, int size, const char* fmt, ...) {
     va_start(args, fmt);
     int n = vsprintf(buf, fmt, args);
     if (n >= size) {
-        fn_802E317C("strfunc: buffer overflow (%d > %d)", n + 1, size);
+        GamePanic("strfunc: buffer overflow (%d > %d)", n + 1, size);
     }
     buf[size - 1] = 0;
 }

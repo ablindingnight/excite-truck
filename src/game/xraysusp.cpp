@@ -16,7 +16,7 @@ extern "C" {
 int mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(int model);                        // release a model
 void GetModelBounds(int model, f32* x0, f32* x1, f32* y0, f32* y1, f32* z0, f32* z1);  // bounds
-void fn_802C744C(int model, const ValMatrix* m);
+void DrawWholeModel(int model, const ValMatrix* m);
 void DrawModelMasked(int model, const ValMatrix* m, int a, int b);
 int fn_802C7A34(int a, const ValVec3* v, int n);
 Joint* CreateJoint(int model, const char* name, int flags);
@@ -216,7 +216,7 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
         Mat3FromEuler(&r, (const Vec3*)&turn);
         Mat3Mul((Mat3*)&hub, &r, (Mat3*)&hub);
     }
-    fn_802C744C(s->hub, &hub);
+    DrawWholeModel(s->hub, &hub);
     f32 quarter = 0.7853982f;
     TAddS(&p, &w.origin, &w.basis[1], 0.3f);
     GetJointWorldPosition(&q, s->mountU, root);

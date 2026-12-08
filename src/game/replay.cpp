@@ -49,14 +49,14 @@ extern "C" {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 u32 fn_8026E20C(void);
 void fn_8026E204(u32 flags);
 int IsPhysicsPaused(void);
-void fn_80011A2C(void);
+void FlushDashDrawing(void);
 int IsHomeButtonActive(void);
 int ReadJoyStatus(JoyStatus* pad, int unk);
 void SetPhysicsSpeedMode(int unk);
@@ -69,8 +69,8 @@ void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
 void UpdateWorld(void);
 void BeginRenderFrame(void);
-void fn_802C855C(void);
-void fn_802C87B4(int x, int y, int w, int h);
+void FinishRenderFrame(void);
+void SetRenderViewport(int x, int y, int w, int h);
 void DrawWorld(int a, int b);
 void ResetTransformMatrix(PlainValMatrix* cam);
 void SetRenderCamera(PlainValMatrix* cam);
@@ -81,7 +81,7 @@ int IsScriptMovieRunning(void);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 int IsScriptRecording(void);
 void UpdateUIFrameTime(void);
-void fn_80129AFC(void);
+void UpdateMenuJoyPads(void);
 void FinishVideoFrame(void);
 int IsKeyWaiting(void);
 u32 HandleScreenshotInput(void);
@@ -98,10 +98,10 @@ void SetDebugCameraMode(int cam);
 int GetBlimpCamMode(void);
 void fn_801CEFD4(int unk);
 int fn_80137C74(void);
-int fn_80137CFC(int player);
+int GetPlayerController(int player);
 void SetInputChannel(int pad);
 int GetViewTargetCar(int player);
-void fn_801E86E8(int index, int unk);
+void SetViewTargetCar(int index, int unk);
 ILayout* LoadOverlayLayout(const char* name);
 int GetMilliseconds(void);
 void fn_80179588(void);
@@ -113,7 +113,7 @@ int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);
 int GetWorldFadeAlpha(void);
 void UpdateUIPulse(int unk);
-void fn_8017691C(void);
+void FadeOutAndEndRaceIfIdle(void);
 void SelectNextViewCar(int unk);
 void fn_801E882C(void);
 void PlayNextSound(void);
@@ -177,7 +177,7 @@ ActionList lbl_8034F3D0;
 PromptTimes lbl_8034F44C;
 
 u8 lbl_8055D36C;
-u8 lbl_8055D36D;  // replay running
+u8 gReplayScreenActive;  // replay running
 s32 lbl_8055D370;
 ILayout* gReplayLayout;
 bool lbl_8055D378[2];  // restart / replay requested
@@ -342,7 +342,7 @@ void DrawReplayPrompts(int camera) {
                 break;
             }
         }
-        fn_80011A2C();
+        FlushDashDrawing();
     }
 }
 
@@ -479,9 +479,9 @@ void RunDebugReplay(void) {
         }
         UpdateWorld();
         BeginRenderFrame();
-        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+        SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         DrawWorld(1, 0);
-        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+        SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
         SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
@@ -510,9 +510,9 @@ void RunDebugReplay(void) {
                 FormatAndPrintText(1.0f, 0xFF4080FF, 10, x, y, "B: %1.1f", b);
             }
         }
-        fn_802C855C();
+        FinishRenderFrame();
         UpdateUIFrameTime();
-        fn_80129AFC();
+        UpdateMenuJoyPads();
         FinishVideoFrame();
         if (resume) {
             resume = 0;
@@ -656,10 +656,10 @@ void RunReplay(void) {
     lbl_8055D378[1] = 0;
     fn_801CEFD4(0);
     fn_80137C74();
-    SetInputChannel(fn_80137CFC(0));
+    SetInputChannel(GetPlayerController(0));
     player = GetViewTargetCar(0);
     gReplayLayout = LoadOverlayLayout("replaylyt.val");
-    lbl_8055D36D = 1;
+    gReplayScreenActive = 1;
     lbl_8055D36C = 0;
     lbl_805589B0 = 1;
     lbl_8055D380.Start();
@@ -750,7 +750,7 @@ void RunReplay(void) {
                     if (selection == 2) {
                         lbl_8055D37A = 0;
                     } else {
-                        fn_8017691C();
+                        FadeOutAndEndRaceIfIdle();
                         exiting = 1;
                     }
                     break;
@@ -859,7 +859,7 @@ void RunReplay(void) {
                 case 0x1B:
                     break;
                 default:
-                    fn_802E317C("control-stream replay - action %d undefined!", cmd);
+                    GamePanic("control-stream replay - action %d undefined!", cmd);
                     break;
                 }
                 if (handled) {
@@ -869,13 +869,13 @@ void RunReplay(void) {
         }
         camera = fn_80008C5C();
         BeginRenderFrame();
-        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+        SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         UpdateWorld();
         SetCameraNextMode(camera, 0, newCam);
         newCam = 0;
         DrawWorld(1, 0);
         GetMilliseconds();
-        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+        SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
         SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
@@ -909,20 +909,20 @@ void RunReplay(void) {
         if (GetWorldFadeAlpha()) {
             FillScreen(GetWorldFadeAlpha() << 24);
         }
-        fn_802C855C();
+        FinishRenderFrame();
         UpdateUIFrameTime();
-        fn_80129AFC();
+        UpdateMenuJoyPads();
         FinishVideoFrame();
     }
     SetPrimaryOnlyFlag();
     fn_801795B0();
-    fn_801E86E8(player, 0);
+    SetViewTargetCar(player, 0);
     SetDebugCameraMode(savedCam);
     if (gReplayLayout) {
         delete gReplayLayout;
     }
     gReplayLayout = 0;
-    lbl_8055D36D = 0;
+    gReplayScreenActive = 0;
     fn_801CEFD4(1);
     lbl_8055D378[0] = selection == 1;
     lbl_8055D378[1] = selection == 2;
@@ -930,16 +930,16 @@ void RunReplay(void) {
 
 void fn_80009C80(void) { RunReplay(); }
 
-int fn_80009C84(void) { return lbl_8055D36D; }
+int fn_80009C84(void) { return gReplayScreenActive; }
 
 int fn_80009C8C(void) {
-    int result = !lbl_8055D36D && lbl_8055D378[0];
+    int result = !gReplayScreenActive && lbl_8055D378[0];
     lbl_8055D378[0] = 0;
     return result;
 }
 
 int fn_80009CB8(void) {
-    int result = !lbl_8055D36D && lbl_8055D378[1];
+    int result = !gReplayScreenActive && lbl_8055D378[1];
     lbl_8055D378[1] = 0;
     return result;
 }

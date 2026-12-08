@@ -140,7 +140,7 @@ void CalculateCameraMatrix(RMtx* out, const RVec3* eye, const RVec3* target, con
     out->rot.z = fwd;
 }
 
-void fn_8026E850(const RVec3* eye, const RVec3* target, CamRec* cam, const RVec3* up) {
+void AimCamera(const RVec3* eye, const RVec3* target, CamRec* cam, const RVec3* up) {
     CalculateCameraMatrix((RMtx*)&cam->pose, eye, target, up);  // the pose as a 3x4 frame
 }
 

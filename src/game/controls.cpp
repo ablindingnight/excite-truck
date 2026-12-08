@@ -83,7 +83,7 @@ extern int gControllerConfig;
 extern int lbl_8055BC54;
 extern int lbl_804987D0[4];
 extern int lbl_8055F19C;
-extern int lbl_8055F194;
+extern int gSelectedControl;
 // The controls screen's table: a UITable (18 rows, 2 columns) plus the controller it edits. Names unproven.
 class ControlsTable : public UITable {
 public:
@@ -98,13 +98,13 @@ extern const char* lbl_8055BBA0;
 int FindDriverIndex(int);
 void* GetOrCreatePhysDriver(int);
 void GetBindingText(char*, int, const ControlInputFields*);
-extern ControlsTable* lbl_8055F190;
+extern ControlsTable* gControlsTable;
 extern const char* gControllerConfigNames[];
 
 int fn_80137C74(void);
 void fn_80137C78(int);
-int fn_80137CFC(int);
-void fn_80137C84(int, int);
+int GetPlayerController(int);
+void SetPlayerController(int, int);
 void SetOptionBooleanValue(ControlValueTableHandle, const char*, int);
 void SyncOptionBool(ControlValueTableHandle, const char*, u8*);
 void ResetControls(int, int, int);
@@ -205,8 +205,8 @@ static UnkStatic123 controlsStatic123;    // .bss +0, original 804987B8
 static UnkStatic7F controlsStatic7F;      // .sbss +8, original 8055F188
 int lbl_804987D0[4];                     // .bss +0x18
 int gControllerConfig;
-ControlsTable* lbl_8055F190;
-int lbl_8055F194;
+ControlsTable* gControlsTable;
+int gSelectedControl;
 void* lbl_8055F198;
 int lbl_8055F19C;
 
@@ -214,7 +214,7 @@ int lbl_8055F19C;
 extern const ControlActionInfoFields all_controls[29];
 extern const ControlKeyDefaultFields gDefaultControlOptions[8];
 int strcasecmp(const char*, const char*);
-void fn_802E317C(const char*, ...);
+void GamePanic(const char*, ...);
 void SetOptionString(ControlValueTableHandle, const char*, const char*);
 ControlActionDescriptorFields* FindDefaultControl(const char*);
 
@@ -277,11 +277,11 @@ extern "C" void ShowControlsMenu(int controller) {
     lbl_8055F19C = controller;
     fn_8023DB68();
     fn_80137C78(1);
-    fn_80137C84(controller, 0);
+    SetPlayerController(controller, 0);
     ResetPhysicsFlagsAndState();
     lbl_8055F198 = GetOrCreatePhysDriver(FindDriverIndex(controller));
     ControlsTable table(controller);
-    lbl_8055F190 = &table;
+    gControlsTable = &table;
     MenuItem items[] = {
         MenuItem("control", 13, &table, 0, 0),
         MenuItem("input", 13, &table, 1, 0),
@@ -296,8 +296,8 @@ extern "C" void ShowControlsMenu(int controller) {
     };
     MenuDesc desc = {"controltab.lyt", 0, 0, 0, 0};
     desc.items = items;
-    lbl_8055F194 = 0;
-    fn_8023E0DC(lbl_8055F190, 0);
+    gSelectedControl = 0;
+    fn_8023E0DC(gControlsTable, 0);
     UIDoMappedDialog(&desc, -999, -999, 1);
     FreePhysDrivers();
     fn_8023DBCC();
@@ -363,7 +363,7 @@ extern "C" void ResetAllControls(void) {
             SetOptionString(controller + 8, "view", "Button 5");
             break;
         default:
-            fn_802E317C("mcontroller: unhandled controller mode %d", GetControllerConfig());
+            GamePanic("mcontroller: unhandled controller mode %d", GetControllerConfig());
             break;
         }
     }
@@ -403,13 +403,13 @@ info=all_controls;
 extern "C" void fn_8023DB68(void) {
     lbl_8055BC54 = fn_80137C74();
     int* out = lbl_804987D0;
-    for (int i = 0; i < lbl_8055BC54; out++, i++) *out = fn_80137CFC(i);
+    for (int i = 0; i < lbl_8055BC54; out++, i++) *out = GetPlayerController(i);
 }
 
 extern "C" void fn_8023DBCC(void) {
     fn_80137C78(lbl_8055BC54);
     int* in = lbl_804987D0;
-    for (int i = 0; i < lbl_8055BC54; in++, i++) fn_80137C84(*in, i);
+    for (int i = 0; i < lbl_8055BC54; in++, i++) SetPlayerController(*in, i);
     lbl_8055BC54 = -1;
 }
 
@@ -418,7 +418,7 @@ extern "C" ControlActionInfoFields* get_control_info(const char* key) {
     for (int i = 0; i < 29; i++, info++) {
         if (!strcasecmp(info->key, key)) return (ControlActionInfoFields*)&all_controls[i];
     }
-    fn_802E317C("get_control_info: %s was not found in all_controls.", key);
+    GamePanic("get_control_info: %s was not found in all_controls.", key);
     return 0;
 }
 
@@ -432,19 +432,19 @@ extern "C" ControlActionDescriptorFields* FindDefaultControl(const char* key) {
 
 extern "C" void fn_8023DD4C(void) {
     ResetControls(lbl_8055F19C, 1, 1);
-    fn_8023E1FC(lbl_8055F190);
+    fn_8023E1FC(gControlsTable);
 }
 
 extern "C" int ShowControlPopup(void) {
-    if (lbl_8055F194 >= 17) { fn_8023DD4C(); return 0; }
+    if (gSelectedControl >= 17) { fn_8023DD4C(); return 0; }
     ControlInputFields initial;
     initial.controller = lbl_8055F19C;
     initial.flag = 0;
     ControlValueTableHandle table = ((ControlsConfigCallView*)lbl_8055F198)->GetMap();
-    SaveInputBinding(&initial, gDefaultControls[lbl_8055F194].key, table);
+    SaveInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
     ControlsChoiceFields choice(&initial);
     MenuItem items[] = {
-        MenuItem("#title", 3, ((UITable*)lbl_8055F190)->Get(lbl_8055F194, 0, 0), 0, 0),
+        MenuItem("#title", 3, ((UITable*)gControlsTable)->Get(gSelectedControl, 0, 0), 0, 0),
         MenuItem("#input", 16, 0, (MenuArg)&choice, 0),
         MenuItem(lbl_8055B860, 6, 0, -1, 27),
         MenuItem(lbl_8055B860, 6, 0, -2, 13),
@@ -458,8 +458,8 @@ extern "C" int ShowControlPopup(void) {
         selected.flag = 0;
         fn_8023E504(&choice, &selected);
         table = ((ControlsConfigCallView*)lbl_8055F198)->GetMap();
-        SaveBinding(&selected, gDefaultControls[lbl_8055F194].key, table);
-        fn_8023E1FC(lbl_8055F190);
+        SaveBinding(&selected, gDefaultControls[gSelectedControl].key, table);
+        fn_8023E1FC(gControlsTable);
         InitDriverInput();
     }
     return 0;
@@ -468,17 +468,17 @@ extern "C" int ShowControlPopup(void) {
 extern "C" int fn_8023DFB0(void) { fn_8023DD4C(); return 0; }
 
 extern "C" int fn_8023DFD4(void) {
-    fn_8023E16C(lbl_8055F190, lbl_8055F194);
-    int columns = lbl_8055F190->used;
-    lbl_8055F194 = (columns + lbl_8055F194 - 1) % columns;
-    fn_8023E0DC(lbl_8055F190, lbl_8055F194);
+    fn_8023E16C(gControlsTable, gSelectedControl);
+    int columns = gControlsTable->used;
+    gSelectedControl = (columns + gSelectedControl - 1) % columns;
+    fn_8023E0DC(gControlsTable, gSelectedControl);
     return 0;
 }
 
 extern "C" int fn_8023E028(void) {
-    fn_8023E16C(lbl_8055F190, lbl_8055F194);
-    lbl_8055F194 = (lbl_8055F194 + 1) % lbl_8055F190->used;
-    fn_8023E0DC(lbl_8055F190, lbl_8055F194);
+    fn_8023E16C(gControlsTable, gSelectedControl);
+    gSelectedControl = (gSelectedControl + 1) % gControlsTable->used;
+    fn_8023E0DC(gControlsTable, gSelectedControl);
     return 0;
 }
 

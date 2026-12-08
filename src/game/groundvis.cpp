@@ -143,10 +143,10 @@ void fn_802C2A34(void);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void PushCameraDepthScale(f32 a);
-void fn_802C967C(void);
-void fn_802C9904(void);
+void RestoreCameraProjection(void);
+void ResetTevAlpha(void);
 void SetRenderAmbientColor(u32 c);
-void fn_802C9994(u32 c);
+void SetRenderLightColor(u32 c);
 int SwapCullMode(int a);
 void BeginGroundDraw(void);
 void EndGroundDraw(void);
@@ -163,7 +163,7 @@ ModuleTag lbl_8055F960;
 UnkStaticFFFF lbl_8055F968;
 extern const f32 lbl_8055F96C = QuarterPi();
 GroundSet* lbl_8055F970;   // active ground set
-u32 lbl_8055F974;          // terrain
+u32 gGroundMaterial;          // terrain
 u32 lbl_8055F978;          // objects
 s32 lbl_8055F97C;          // water cell value
 u8 gHasSwellMap;           // has a swell map
@@ -253,7 +253,7 @@ void EndGroundBatch(u32 t, FanCell* cell, GroundBuf* b, s16 half, f32 alpha);
 void GetGMatVertex(u32 t, ValVec3* out, int i);
 void SetFanCellTreeFade(FanCell* cell, s16 lod, f32 blend);
 GroundList* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
-void fn_80144DAC(ValVec3* dst, const ValVec3* src);
+void CopyVec3(ValVec3* dst, const ValVec3* src);
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 void SubtractVec3(ValVec3* out, const ValVec3* a, const ValVec3* b);
 void AddScaledVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
@@ -303,7 +303,7 @@ static inline int NodeVisible(const Vec* c, f32 radius, f32 k, f32* dist) {
 // Builds the triangle fan of one visible node and places its scattered objects.
 static inline void DrawNode(GroundNode* n, FanCell* cell) {
     GroundBuf buf;
-    if (!BeginGroundBatch(lbl_8055F974, &buf, cell, GetGroundNodeHalfSize(n))) {
+    if (!BeginGroundBatch(gGroundMaterial, &buf, cell, GetGroundNodeHalfSize(n))) {
         return;
     }
     // Corner offsets of each side, in half-node steps: start, middle and end.
@@ -337,7 +337,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     Vec3Storage here;
     GroundCellToWorld(&here, 0, n->x, n->y);
     if (centerp) {
-        fn_80144DAC(centerp, &here);
+        CopyVec3(centerp, &here);
     }
     u16 id;
     u16* e;
@@ -352,7 +352,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 s16 fy = n->y + py[n->unk6] * GetGroundNodeHalfSize(n);
                 GroundCellToWorld(&from, 0, fx, fy);
         } else {
-            GetGMatVertex(lbl_8055F974, &from, e[at]);
+            GetGMatVertex(gGroundMaterial, &from, e[at]);
         }
         ValVec3 mixed;
         LerpVec3(&mixed, &from, &here, alpha);
@@ -379,7 +379,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
             if (*first == 0xFFFE) {
                 bag = 0;
             } else {
-                GetGMatVertex(lbl_8055F974, &corner[i], *first);
+                GetGMatVertex(gGroundMaterial, &corner[i], *first);
                 corner[i].x = gGroundCellSize * (f32)(n->x + (s16)step * startX[i]);
                 corner[i].z = gGroundCellSize * (f32)(n->y + (s16)step * startY[i]);
                 SubtractVec3(&corner[i], &corner[i], &corner[4]);
@@ -393,7 +393,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
             } else {
                 Vec3Storage a;
                 if (*first > 0xFFFD) {
-                    GetGMatVertex(lbl_8055F974, &a, *first);
+                    GetGMatVertex(gGroundMaterial, &a, *first);
                 } else {
                     GroundCellToWorld(&a, 0, n->x + step * startX[i], n->y + step * startY[i]);
                 }
@@ -450,7 +450,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     }
     AddGroundIndex(&buf, prev);
     StoreGroundBufCount(&buf);
-    EndGroundBatch(lbl_8055F974, cell, &buf, GetGroundNodeHalfSize(n), alpha);
+    EndGroundBatch(gGroundMaterial, cell, &buf, GetGroundNodeHalfSize(n), alpha);
 
     if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->scale > 0.5f))) {
         int lod = fn_802B0118(cell);
@@ -511,11 +511,11 @@ void DrawGroundObjects(void) {
     BeginModelQueue();
     PushCameraDepthScale(1.1f);
     fn_80287A34(0);
-    fn_802C967C();
+    RestoreCameraProjection();
     fn_802879E4(0);
     DrawStaticObList();
     DrawAllTexPriorities();
-    fn_802C9904();
+    ResetTevAlpha();
     fn_801FA738();
 }
 
@@ -530,11 +530,11 @@ void fn_802AE774(void) {
     XLEndAddObjects();
 }
 
-int fn_802AE7AC(void) { return gGroundWeightTable != 0; }
+int HasGroundWeightTable(void) { return gGroundWeightTable != 0; }
 
 void SetGroundLightColors(void) {
     SetRenderAmbientColor(0x555766);
-    fn_802C9994(0xFFF5D9);
+    SetRenderLightColor(0xFFF5D9);
 }
 
 void InitGroundVis(void) {
@@ -622,7 +622,7 @@ void ApplyActiveGroundSet(void) {
     if (!lbl_8055F970) {
         SetCurrentGroundSet(GetUMat(0));
     }
-    lbl_8055F974 = lbl_8055F970->terrain;
+    gGroundMaterial = lbl_8055F970->terrain;
     lbl_8055F978 = lbl_8055F970->objects;
     for (int i = 0; i < 4; i++) {
         SetDecalTextureName(lbl_8055F970->layers[i].a, i);
@@ -705,7 +705,7 @@ static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, 
 
 void BuildVisibleGround(const GroundFrame* cam) {
     ApplyActiveGroundSet();
-    ResetGMatGeometry(lbl_8055F974);
+    ResetGMatGeometry(gGroundMaterial);
     fn_802B2D24(lbl_8055F978);
     lbl_804BE0B0.cam = *cam;
     SetGroundCameraQuadrant(&lbl_804BE0B0.cam);
@@ -830,7 +830,7 @@ u16 AddGroundVertexAt(s16 x, s16 y) {
     p.x = x * gGroundCellSize;
     p.z = y * gGroundCellSize;
     p.y = fn_801DCF48(0, p.x, p.z);
-    return AddGMatVertex(lbl_8055F974, &p);
+    return AddGMatVertex(gGroundMaterial, &p);
 }
 
 void InitGroundBuf(GroundBuf* b, u16 v) {
@@ -839,7 +839,7 @@ void InitGroundBuf(GroundBuf* b, u16 v) {
     b->Add(v);
 }
 
-u16 fn_802B0070(const ValVec3* p) { return AddGMatVertex(lbl_8055F974, p); }
+u16 fn_802B0070(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
 
 void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
     out->x = x * gGroundCellSize;
@@ -859,7 +859,7 @@ void fn_802B0144(void) { BuildVisibleGround(GetViewCamera(-1)); }
 
 void fn_802B016C(void) {
     BeginGroundDraw();
-    DrawGMatLayers(lbl_8055F974);
+    DrawGMatLayers(gGroundMaterial);
     fn_802BDD54();
     DrawSetPlacer(lbl_8055F978);
     ClearSkagOwnerFilter();
@@ -874,7 +874,7 @@ void DrawGround(void) {
         mode = 2;
     }
     int old = SwapCullMode(mode);
-    DrawGMatLayers(lbl_8055F974);
+    DrawGMatLayers(gGroundMaterial);
     SwapCullMode(old);
     EndGroundDraw();
     DrawGroundObjects();
@@ -884,7 +884,7 @@ void DrawGround(void) {
 }
 
 void DrawGroundPlacers(void) {
-    if (fn_802AE7AC()) {
+    if (HasGroundWeightTable()) {
         BeginGroundDraw();
         DrawSetPlacer(lbl_8055F978);
         ClearSkagOwnerFilter();
@@ -893,7 +893,7 @@ void DrawGroundPlacers(void) {
 }
 
 void fn_802B0254(void) {
-    if (fn_802AE7AC()) {
+    if (HasGroundWeightTable()) {
         BeginGroundDraw();
         UpdateAndDrawTrees();
         EndGroundDraw();
@@ -925,7 +925,7 @@ static inline FanCell* CellAt(const ValVec3* p) {
 }
 
 int fn_802B02C8(const ValVec3* p) {
-    if (fn_802AE7AC()) {
+    if (HasGroundWeightTable()) {
         if (InWorld(p)) {
             return !(CellAt(p)->bits & 0x1000000);
         }
@@ -936,7 +936,7 @@ int fn_802B02C8(const ValVec3* p) {
 
 int GetGroundSurfaceType(const ValVec3* p) {
     int r = 0;
-    if (fn_802AE7AC() && lbl_8055F970) {
+    if (HasGroundWeightTable() && lbl_8055F970) {
         if (InWorld(p)) {
             u32 f = CellAt(p)->bits;
             r = GetGMatLayerSurface(lbl_8055F970->terrain, (f >> 6) & 7, ((f >> 24) & 1) ^ 1);

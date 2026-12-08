@@ -19,14 +19,14 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 void UIUpdateAnimeContext(s32 id, void* obj);
 const char* GetLastLayoutName(void);
 f32 CalculateTimeDelta(void);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 extern char gUiAnimFileName[100];  // anim file for the next push (defined after lbl_80498650)
@@ -340,7 +340,7 @@ int fn_80237EFC(const char* name);
 
 void InitUiAnime(void) {
     if (lbl_8055F0C4) {
-        fn_802E317C("uiAnime: system started twice");
+        GamePanic("uiAnime: system started twice");
     }
     lbl_8055F0BC = 0;
     gCurrentUiAnimeState = 0;
@@ -409,11 +409,11 @@ void fn_80236918(const char* name) { ValidateAnimationParent(name, GetLastLayout
 
 void fn_80236950(void) { fn_80237A9C(); }
 
-void fn_80236954(const char* name) { fn_80237DA0(name); }
+void StartSpecialUiAnime(const char* name) { fn_80237DA0(name); }
 
 void fn_80236958(const char* name) { fn_80237E7C(name); }
 
-int fn_8023695C(const char* name) { return fn_80237EFC(name); }
+int GetSpecialUiAnimeState(const char* name) { return fn_80237EFC(name); }
 
 void fn_80236960(const char* name) {
     if (name) {
@@ -434,7 +434,7 @@ void ValidateAnimationParent(const char* name, const char* parent) {
     if (!gUiAnimFileName[0]) {
         FormatAnimationName(gUiAnimFileName, 100, name);
     }
-    ValueTable* t = fn_80131810(gUiAnimFileName);
+    ValueTable* t = TryLoadValueTable(gUiAnimFileName);
     if (t) {
         int any = 1;
         if (!strcasecmp(parent, "")) {

@@ -12,7 +12,7 @@ void* operator new[](size_t size, const char* tag);
 extern "C" {
 ValueTable* LoadValueTable(const char* name);  // load a .val table
 void FreeValueTable(ValueTable* t);            // release it
-u8* fn_802CAC28(const char* name, int flags);  // load a texture
+u8* LoadTextureByName(const char* name, int flags);  // load a texture
 int strcmp(const char* a, const char* b);
 void gxForgetTexture(u8* tex);
 }
@@ -91,8 +91,8 @@ public:
                         if (k) {
                             c->name.Append("_e");
                         }
-                        c->tex = fn_802CAC28(k ? "caricons0e.tex" : "caricons0.tex", 0);
-                        c->overlay = fn_802CAC28(k ? "caricons1e.tex" : "caricons1.tex", 0);
+                        c->tex = LoadTextureByName(k ? "caricons0e.tex" : "caricons0.tex", 0);
+                        c->overlay = LoadTextureByName(k ? "caricons1e.tex" : "caricons1.tex", 0);
                         c->u1 = n->GetFloat("u1");
                         c->v1 = n->GetFloat("v1");
                         c->u2 = n->GetFloat("u2");

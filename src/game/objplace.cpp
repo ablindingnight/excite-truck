@@ -15,13 +15,13 @@ double sin(double x);
 double fmod(double x, double y);
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);
-const char* fn_802C9C24(void* info);  // texture name
+const char* GetImageRefName(void* info);  // texture name
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 void RecordStatValue(const char* name, s32* value);
 int RandomIntInRange(int seed, int lo, int hi);    // random int
@@ -30,7 +30,7 @@ f32 GetWorldTime(void);                      // time
 void CalculateBillboardFrame(PlainValMatrix* m);                  // camera facing matrix
 s32 GetSwlMapTexture(void);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void BeginGroundModelBatch(void* info, s32 tex);
 void fn_802DCAE4(void* info, const void* xf, f32 scale);
 void EndGroundModelBatch(void);
@@ -328,7 +328,7 @@ s32 fn_802B1D38(const char* name) {
         ok = true;
     }
     if (ok) {
-        return fn_802CAC28(name, 0);
+        return LoadTextureByName(name, 0);
     }
     return -2;
 }
@@ -517,22 +517,22 @@ inline ObjModel::ObjModel(ValueNode* source) {
         model = fn_802B2C34(LoadModelInfo, file);
         if (model) {
             void* info = ((void**)model)[1];
-            const char* tex = fn_802C9C24(info);
+            const char* tex = GetImageRefName(info);
             void* surf = QueryGroundSurface(info);
             bool ok = false;
             if (surf) {
                 this->tex = fn_802B110C(fn_802B1D38, tex);
                 if (this->tex == -2) {
-                    fn_802E317C("gobject: Can't find texture %s", tex);
+                    GamePanic("gobject: Can't find texture %s", tex);
                 }
                 this->info = surf;
                 ok = true;
             }
             if (!ok) {
-                fn_802E317C("gobject: model %s provides neither color nor normal IndexedSurface.", file);
+                GamePanic("gobject: model %s provides neither color nor normal IndexedSurface.", file);
             }
         } else {
-            fn_802E317C("gobject: Can't load model %s", file);
+            GamePanic("gobject: Can't load model %s", file);
         }
     }
 }
@@ -657,7 +657,7 @@ inline void ObjectPlacer::Draw(ObjXform* x) {
         b = b->next;
     } while (b);
     EndGroundModelBatch();
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 template int InlineVec<MatPlacer*, 6>::Count(void);

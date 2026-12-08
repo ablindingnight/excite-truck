@@ -56,7 +56,7 @@ u8* GetFramebuffer(int* width, int* height);
 void UpdateFrameBuffer(void);
 
 void gxPoint(int x, int y, u32 color);
-void fn_802CED50(int x, int y, int w, int h);
+void StartGxBlink(int x, int y, int w, int h);
 }
 
 ModuleTag lbl_8055FE68;
@@ -242,7 +242,7 @@ void RenderLoadingScreen(void) {
     ClearScreen();
     DrawWrappedString(-450, 380, "LOADING");
     UpdateFrameBuffer();
-    fn_802CED50(450, 380, 120, 30);
+    StartGxBlink(450, 380, 120, 30);
 }
 
 }  // extern "C"

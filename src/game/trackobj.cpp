@@ -95,7 +95,7 @@ static const TypeList sTypes = {{
 }};
 
 extern "C" {
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 void mrModelUnload(void* model);
 void* mrModelLoad(const char* model, int a, int b);
@@ -106,7 +106,7 @@ void FreeAnimationInstance(void* anim);
 
 // A loaded class file (8).
 struct ClassFile {
-    ClassFile(const char* path) { table = fn_80131810(path); }
+    ClassFile(const char* path) { table = TryLoadValueTable(path); }
     ~ClassFile(void) {
         if (table) {
             FreeValueTable(table);
@@ -384,7 +384,7 @@ struct EWState {
 
 extern "C" {
 int DecodeBase64String(void* out, int size, const char* text);
-s32 fn_80204BB4(const char* level);
+s32 GetDifficultyLevelIndex(const char* level);
 s32 GetDifficultyLevel(void);
 void* LoadModelInfo(const char* model);
 void ReleaseModelInfo(void* model);
@@ -392,12 +392,12 @@ void DrawModelMasked(void* model, const PlainValMatrix* f, int a, int mode);
 void DrawModelShadowVolume(void* model, const PlainValMatrix* f, int a, f32 alpha);
 void TransformPointByMtx(void* out, const void* p, const PlainValMatrix* m);
 s32 GetSurfaceTypeId(const char* surface);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);
 ValueNode* GetEmptyValueNode(void);
 void fn_80204018(ObjDesc* d, PlacedObj* o);
 void fn_80204014(void* p, ValueNode* node, ValueNode* props);
-extern "C++" Settings* fn_8000AC38(void);
+extern "C++" Settings* GetRaceEventInfo(void);
 void fn_8020401C(RaceDesc* r);
 void fn_80204020(void);
 int fn_8020402C(void);
@@ -554,7 +554,7 @@ void ObjDesc::Read(PlacedObj* o, ValueNode* vn) {
         Lift(&o->frame, drop);
     }
     if (vn->Has("difficulty_level")) {
-        o->level = fn_80204BB4(vn->GetValue("difficulty_level"));
+        o->level = GetDifficultyLevelIndex(vn->GetValue("difficulty_level"));
     } else {
         o->level = GetDifficultyLevel();
     }
@@ -743,7 +743,7 @@ static inline u32 FindShape(ValueNode* vn) {
     u32 i = 0;
     while (strcasecmp(names.names[i], type) != 0) {
         if (++i == 24) {
-            fn_802E317C("Unknown obj type: \"%s\"", type);
+            GamePanic("Unknown obj type: \"%s\"", type);
         }
     }
     return i;
@@ -960,7 +960,7 @@ ValueNode* FindNamedValueNode(int (*pred)(ValueNode*), const char* name) {
         e = e->next;
     }
     if (!n) {
-        fn_802E317C("Can't find \"%s\"", name);
+        GamePanic("Can't find \"%s\"", name);
     }
     return n;
 }
@@ -1013,7 +1013,7 @@ void ValidateDynamicObjectPlacement(ValueNode* vn, u32 flags) {
     PlacedObj p;
     d->Read(&p, vn);
     if (d->forbidden && !(flags & 4)) {
-        fn_802E317C("eventwob: Someone tried to create a \"%s\", which is not allowed.", d);
+        GamePanic("eventwob: Someone tried to create a \"%s\", which is not allowed.", d);
     }
     if (p.level != GetDifficultyLevel()) {
         DebugPrint("eventwob: rejecting a \"%s\" based on difficulty level", name);
@@ -1056,7 +1056,7 @@ void FreeObjDescs(ObjDesc** list) {
 }
 
 void LoadObjectDefinitions(const char* file, u32 flags) {
-    ValueTable* t = fn_80131810(file);
+    ValueTable* t = TryLoadValueTable(file);
     if (t) {
         if (t->HasChild("objects")) {
             ProcessObjectChildren(t->FindChild("objects"), flags);
@@ -1071,7 +1071,7 @@ void LoadTrackObjects(void) {
         ProcessObjectChildren(r.node, 3);
     }
     LoadObjectDefinitions("def_objects.val", 3);
-    if (fn_8000AC38()->vals->GetBool("load_bonus_items", 0)) {
+    if (GetRaceEventInfo()->vals->GetBool("load_bonus_items", 0)) {
         LoadObjectDefinitions("bonusitems.val", 3);
     }
     LoadObjectDefinitions("trackwob.val", 2);
@@ -1664,7 +1664,7 @@ static inline PlainValMatrix* MakeVolume(ObstacleObjDesc* d, const PlacedObj* o,
         shape = CreateTubeCollisionShape(&d->phys);
         break;
     default:
-        fn_802E317C("eventwob: unhandled static object subtype %x", static_cast<unsigned int>(d->phys.kind));
+        GamePanic("eventwob: unhandled static object subtype %x", static_cast<unsigned int>(d->phys.kind));
         shape = 0;
         break;
     }

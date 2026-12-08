@@ -12,7 +12,7 @@ void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
 void* memmove(void* dst, const void* src, u32 n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void fn_801E1D20(void);
 void InvalidateWeatherSettings(void);
 void fn_80178DD0(void);
@@ -123,14 +123,14 @@ s32 lbl_8055E400;
 volatile s32 lbl_8055A2F0 = 1;
 f32 lbl_8055A2F4 = 3.0f;
 
-RaceMode lbl_804303C8;
-RaceMode lbl_804303D4;
+RaceMode gPhysicsMode;
+RaceMode gNextPhysicsMode;
 EventDesc lbl_804303E0;
 char lbl_804303F8[0x20];
 PendingCall lbl_80430418;
 LocString gDnfText("High_Scores:DNF");
 u8 lbl_80430454[0x104];  // unreferenced bytes after the DNF string (symbols.txt had them inside gDnfText)
-Fader lbl_80430558;
+Fader gPhysFader;
 PhysListener* lbl_80430570[8];
 
 extern f32 lbl_8055A3A0;
@@ -147,7 +147,7 @@ void fn_80176F24(void);
 void fn_80176FC4(void);
 void SetPhysFaderOpaque(void);
 void FadeToPhysicsRestart(void);
-void fn_801770C8(void);
+void FadeOutAndEndRace(void);
 void fn_80177138(void);
 void UpdateFadeState(void);
 int UpdateFadeAlpha(void);
@@ -176,12 +176,12 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     SetFrameCount(0);
     fn_801E1D20();
     fn_80178DD0();
-    lbl_804303C8.Clear();
-    lbl_804303D4.Clear();
-    lbl_804303C8.mode = 0;
-    lbl_804303C8.flags = 0x2800;
+    gPhysicsMode.Clear();
+    gNextPhysicsMode.Clear();
+    gPhysicsMode.mode = 0;
+    gPhysicsMode.flags = 0x2800;
     if (!(s->flags & 1)) {
-        lbl_804303C8.flags |= 0x400;
+        gPhysicsMode.flags |= 0x400;
     }
     lbl_8055E3E4 = 1;
     lbl_8055A3A0 = 1.0f;
@@ -219,7 +219,7 @@ void FinishPhysicsInit(void) {
     while (gPhysicsState == 1) {
         UpdatePhysicsState();
         if (++tries >= 10) {
-            fn_802E317C("can't get physics out of init");
+            GamePanic("can't get physics out of init");
         }
     }
     gPhysicsState = 3;
@@ -234,7 +234,7 @@ void EndPhysics(void) {
     while (gPhysicsState != 8) {
         UpdatePhysicsState();
         if (++tries >= 10) {
-            fn_802E317C("can't get physics to end");
+            GamePanic("can't get physics to end");
         }
     }
     ClearAudioHandle(&gPhysicsVolumeHandle);
@@ -244,7 +244,7 @@ void RestartPhysics(void) {
     if (IsPhysFaderActive()) {
         DebugPrint("physics: hey, phys-fader was active (restart)");
     }
-    lbl_804303D4.mode = 4;
+    gNextPhysicsMode.mode = 4;
     FadeToPhysicsRestart();
 }
 
@@ -260,10 +260,10 @@ void StartPhysicsMode(int mode, const u8* extra) {
     if (IsPhysFaderActive()) {
         DebugPrint("physics: hey, phys-fader was active! (new race mode)");
     }
-    lbl_804303D4.mode = mode;
-    lbl_804303D4.flags = flags;
+    gNextPhysicsMode.mode = mode;
+    gNextPhysicsMode.flags = flags;
     if (extra) {
-        lbl_804303D4.extra[0] = *extra;
+        gNextPhysicsMode.extra[0] = *extra;
     }
     if (flags & 0x1000) {
         fn_80176F24();
@@ -288,7 +288,7 @@ void ResetPhysicsSystem(int arg) {
         while (gPhysicsState == 5) {
             UpdatePhysicsState();
             if (++tries >= 10) {
-                fn_802E317C("can't get physics to restart");
+                GamePanic("can't get physics to restart");
             }
         }
     }
@@ -298,14 +298,14 @@ void ResetPhysicsSystem(int arg) {
     while (lbl_8055E3EC) {
         UpdatePhysicsState();
         if (++tries >= 10) {
-            fn_802E317C("can't get physics to postrace phobs");
+            GamePanic("can't get physics to postrace phobs");
         }
     }
 }
 
-void fn_8017691C(void) {
+void FadeOutAndEndRaceIfIdle(void) {
     if (!IsPhysFaderActive()) {
-        fn_801770C8();
+        FadeOutAndEndRace();
     }
 }
 
@@ -317,9 +317,9 @@ void PhysicsAddMessage(s32* data, s32* pos) {
     lbl_8055E3CC += GetMessageSizeOfType(data[0]);
 }
 
-s32 GetPhysicsFlags(void) { return lbl_804303C8.flags; }
+s32 GetPhysicsFlags(void) { return gPhysicsMode.flags; }
 
-s32 fn_801769B8(void) { return lbl_804303C8.mode; }
+s32 GetPhysicsMode(void) { return gPhysicsMode.mode; }
 
 s32 fn_801769C4(void) { return lbl_8055E3E8; }
 
@@ -370,7 +370,7 @@ StatePacket* PhysicsGetStatePacked(void) {
         BusyWaitMilliseconds(0);
         if (GetMilliseconds() - t0 > 10000) {
             DebugPrint("PhysicsGetStatePacket(): detail: deviation %f seconds", GetPhysicsTimeDeviation());
-            fn_802E317C("PhysicsGetStatePacket(): waited for more than %d seconds", 10);
+            GamePanic("PhysicsGetStatePacket(): waited for more than %d seconds", 10);
         }
         if ((u16)++n == 0) {
             DebugPrint("PhysicsGetStatePacked: waiting...%d", n);
@@ -405,9 +405,9 @@ s32* CopySizedBuffer(s32* dst, const s32* src) {
 }
 
 void fn_80176C4C(void) {
-    if (lbl_804303D4.mode != 4) {
-        lbl_804303C8 = lbl_804303D4;
-        lbl_804303D4.Clear();
+    if (gNextPhysicsMode.mode != 4) {
+        gPhysicsMode = gNextPhysicsMode;
+        gNextPhysicsMode.Clear();
     }
     ResetRacePhysics();
     gPhysicsState = 3;
@@ -447,7 +447,7 @@ void UpdatePhysicsState(void) {
     case 8:
         break;
     default:
-        fn_802E317C("Unknown physics state: %d", gPhysicsState);
+        GamePanic("Unknown physics state: %d", gPhysicsState);
         break;
     }
     if (lbl_8055E3D4) {
@@ -463,12 +463,12 @@ void UpdatePhysicsState(void) {
 void fn_80176DD4(void) { lbl_8055E3D4 = 1; }
 
 static inline void FadeIn(void) {
-    lbl_80430558.state = 1;
-    lbl_80430558.done = 0;
-    lbl_80430558.time = GetMilliseconds() + 50;
-    lbl_80430558.frame = gPhysicsFrame + 3;
-    lbl_80430558.hold = 0;
-    lbl_80430558.alpha = 0;
+    gPhysFader.state = 1;
+    gPhysFader.done = 0;
+    gPhysFader.time = GetMilliseconds() + 50;
+    gPhysFader.frame = gPhysicsFrame + 3;
+    gPhysFader.hold = 0;
+    gPhysFader.alpha = 0;
 }
 
 void fn_80176DE0(void) { FadeIn(); }
@@ -480,9 +480,9 @@ void fn_80176E4C(void) {
 }
 
 void ResetPhysicsForMode(void) {
-    if (lbl_804303D4.mode != 4) {
+    if (gNextPhysicsMode.mode != 4) {
         fn_801AED68();
-        if (lbl_804303D4.flags & 0x200) {
+        if (gNextPhysicsMode.flags & 0x200) {
             fn_801AED5C();
         }
     }
@@ -500,20 +500,20 @@ void RestartPhysicsAndFadeIn(void) {
     FadeIn();
 }
 
-int IsPhysFaderActive(void) { return lbl_80430558.state != 0 && lbl_80430558.state != 3; }
+int IsPhysFaderActive(void) { return gPhysFader.state != 0 && gPhysFader.state != 3; }
 
 static inline void FadeOut(void (*done)(void)) {
-    lbl_80430558.done = done;
-    lbl_80430558.state = 2;
-    lbl_80430558.time = GetMilliseconds();
-    lbl_80430558.frame = gPhysicsFrame;
-    lbl_80430558.hold = 7;
-    lbl_80430558.alpha = 0;
+    gPhysFader.done = done;
+    gPhysFader.state = 2;
+    gPhysFader.time = GetMilliseconds();
+    gPhysFader.frame = gPhysicsFrame;
+    gPhysFader.hold = 7;
+    gPhysFader.alpha = 0;
     PausePhysics();
 }
 
 void fn_80176FC4(void) {
-    if (lbl_80430558.state == 3) {
+    if (gPhysFader.state == 3) {
         RestartPhysicsAndFadeIn();
     } else {
         FadeOut(RestartPhysicsAndFadeIn);
@@ -522,14 +522,14 @@ void fn_80176FC4(void) {
 }
 
 void FadeToPhysicsRestart(void) {
-    if (lbl_80430558.state == 3) {
+    if (gPhysFader.state == 3) {
         RestartPhysicsAndFadeIn();
     } else {
         FadeOut(RestartPhysicsAndFadeIn);
     }
 }
 
-void fn_801770C8(void) {
+void FadeOutAndEndRace(void) {
     FadeOut(fn_80176DD4);
     ResumePhysics();
 }
@@ -540,12 +540,12 @@ void fn_80177138(void) {
 }
 
 static inline void FadeStep(void) {
-    if (lbl_80430558.state - 1 <= 1u) {
+    if (gPhysFader.state - 1 <= 1u) {
         if (IsHomeButtonActive()) {
-            if (lbl_80430558.state == 2) {
-                int a = lbl_80430558.alpha;
-                lbl_80430558.hold = 7;
-                lbl_80430558.alpha = MIN(a, 250);
+            if (gPhysFader.state == 2) {
+                int a = gPhysFader.alpha;
+                gPhysFader.hold = 7;
+                gPhysFader.alpha = MIN(a, 250);
             }
         } else if (!gPhysicsPaused) {
             f32 speed = fn_80176A1C() == 2 ? fn_80176A2C() : 1.0f;
@@ -556,37 +556,37 @@ static inline void FadeStep(void) {
             speed = MAX(speed, 0.001f);
             frames = (int)(45.0f / speed);
             now = gPhysicsFrame;
-            d = MIN(2, now - lbl_80430558.frame);
-            a = lbl_80430558.alpha + (d * 255) / frames;
+            d = MIN(2, now - gPhysFader.frame);
+            a = gPhysFader.alpha + (d * 255) / frames;
             a = a > 0 ? a : 0;
             a = MIN(a, 255);
-            lbl_80430558.frame = now;
-            lbl_80430558.alpha = a;
+            gPhysFader.frame = now;
+            gPhysFader.alpha = a;
         } else {
             s32 t = GetMilliseconds();
-            int d = MIN(33, t - lbl_80430558.time);
-            int a = lbl_80430558.alpha + (d * 255) / 750;
+            int d = MIN(33, t - gPhysFader.time);
+            int a = gPhysFader.alpha + (d * 255) / 750;
             a = a > 0 ? a : 0;
-            lbl_80430558.alpha = MIN(a, 255);
-            lbl_80430558.time = t;
+            gPhysFader.alpha = MIN(a, 255);
+            gPhysFader.time = t;
         }
     }
 }
 
 void UpdateFadeState(void) {
     FadeStep();
-    if (lbl_80430558.alpha == 255 && lbl_80430558.hold > 0) {
-        lbl_80430558.hold--;
+    if (gPhysFader.alpha == 255 && gPhysFader.hold > 0) {
+        gPhysFader.hold--;
     }
-    if (lbl_80430558.alpha == 255 && lbl_80430558.hold <= 0 && (lbl_80430558.state == 1 || lbl_80430558.state == 2)) {
+    if (gPhysFader.alpha == 255 && gPhysFader.hold <= 0 && (gPhysFader.state == 1 || gPhysFader.state == 2)) {
         s32 ns = 3;
-        if (lbl_80430558.state == 1) {
+        if (gPhysFader.state == 1) {
             ns = 0;
         }
-        lbl_80430558.state = ns;
-        if (lbl_80430558.done) {
-            lbl_80430558.done();
-            lbl_80430558.done = 0;
+        gPhysFader.state = ns;
+        if (gPhysFader.done) {
+            gPhysFader.done();
+            gPhysFader.done = 0;
         }
     }
 }
@@ -594,18 +594,18 @@ void UpdateFadeState(void) {
 int UpdateFadeAlpha(void) {
     u8 a;
     FadeStep();
-    if (lbl_80430558.state == 0 || lbl_80430558.state == 1) {
-        a = 255 - lbl_80430558.alpha;
+    if (gPhysFader.state == 0 || gPhysFader.state == 1) {
+        a = 255 - gPhysFader.alpha;
     } else {
-        a = lbl_80430558.alpha;
+        a = gPhysFader.alpha;
     }
     SetVolumeClamped(gPhysicsVolumeHandle, (f32)(255 - a) / 255.0f);
     return a;
 }
 
 void SetPhysFaderOpaque(void) {
-    lbl_80430558.alpha = 255;
-    lbl_80430558.state = 3;
+    gPhysFader.alpha = 255;
+    gPhysFader.state = 3;
 }
 
 void fn_80177608(PhysListener* l) { l->Init(); }
@@ -628,7 +628,7 @@ void RegisterPhysicsListener(PhysListener* l) {
     int n = lbl_8055E400;
     for (int i = 0; i < n; i++) {
         if (l == lbl_80430570[i]) {
-            fn_802E317C("Physics: tried to register a state listener that was already registered!");
+            GamePanic("Physics: tried to register a state listener that was already registered!");
             return;
         }
     }
@@ -645,7 +645,7 @@ void UnregisterPhysicsListener(PhysListener* l) {
             return;
         }
     }
-    fn_802E317C("Physics: tried to unregister a state listener that was not registered!");
+    GamePanic("Physics: tried to unregister a state listener that was not registered!");
 }
 
 void fn_80177790(void) { InvokePhysicsListeners(fn_80177608); }
@@ -658,8 +658,8 @@ void NotifyPhysicsPaused(void) { InvokePhysicsListeners(PausePhysicsListener); }
 
 void fn_801777C0(void) { InvokePhysicsListeners(fn_80177648); }
 
-void fn_801777CC(PhysListener* l) { RegisterPhysicsListener(l); }
+void AddPhysicsListener(PhysListener* l) { RegisterPhysicsListener(l); }
 
-void fn_801777D0(PhysListener* l) { UnregisterPhysicsListener(l); }
+void RemovePhysicsListener(PhysListener* l) { UnregisterPhysicsListener(l); }
 
 }  // extern "C"

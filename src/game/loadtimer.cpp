@@ -4,9 +4,9 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_802C92D0(void);
+void Begin2DUntexturedDraw(void);
 void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
-void fn_802C92D8(void);
+void End2DDraw(void);
 u32 GetMilliseconds(void);  // tick count
 }
 
@@ -26,41 +26,41 @@ ModuleTag lbl_8055D4E0;
 UnkStatic7F lbl_8055D4E8;
 u8 lbl_8055D4EC;
 u8 lbl_80558AD0 = 1;
-LoadTimer lbl_80351790;
+LoadTimer gLoadTimer;
 
 void DrawFade(f32 alpha) {
-    fn_802C92D0();
+    Begin2DUntexturedDraw();
     int a = (int)(255.0f * alpha) > 0 ? (int)(255.0f * alpha) : 0;
     DrawFilledRect(-20, -20, gLayoutWidth + 20, gLayoutHeight + 20, (a < 255 ? a : 255) << 24);
-    fn_802C92D8();
+    End2DDraw();
 }
 
 void LoadTimerInit(void) {
-    lbl_80351790.active = 0;
-    memset(lbl_80351790.name, 0, sizeof(lbl_80351790.name));
-    lbl_80351790.start = 0;
-    lbl_80351790.duration = 0.0f;
-    lbl_80351790.progress = 0.0f;
+    gLoadTimer.active = 0;
+    memset(gLoadTimer.name, 0, sizeof(gLoadTimer.name));
+    gLoadTimer.start = 0;
+    gLoadTimer.duration = 0.0f;
+    gLoadTimer.progress = 0.0f;
     lbl_8055D4EC = 1;
 }
 
 void LoadTimerBegin(const char* name, int, int, f32 duration) {
     lbl_80558AD0 = 1;
-    strncpy(lbl_80351790.name, name, sizeof(lbl_80351790.name) - 1);
-    lbl_80351790.name[sizeof(lbl_80351790.name) - 1] = '\0';
-    lbl_80351790.duration = duration;
-    lbl_80351790.progress = 0.0f;
-    lbl_80351790.start = GetMilliseconds();
-    lbl_80351790.active = 1;
+    strncpy(gLoadTimer.name, name, sizeof(gLoadTimer.name) - 1);
+    gLoadTimer.name[sizeof(gLoadTimer.name) - 1] = '\0';
+    gLoadTimer.duration = duration;
+    gLoadTimer.progress = 0.0f;
+    gLoadTimer.start = GetMilliseconds();
+    gLoadTimer.active = 1;
 }
 
 void LoadTimerMark(const char* name, f32 step) {
-    f32 progress = lbl_80351790.progress + step;
+    f32 progress = gLoadTimer.progress + step;
 
-    strncpy(lbl_80351790.name, name, sizeof(lbl_80351790.name) - 1);
-    lbl_80351790.progress = progress;
-    lbl_80351790.name[sizeof(lbl_80351790.name) - 1] = '\0';
-    lbl_80351790.elapsed = GetMilliseconds() - lbl_80351790.start;
+    strncpy(gLoadTimer.name, name, sizeof(gLoadTimer.name) - 1);
+    gLoadTimer.progress = progress;
+    gLoadTimer.name[sizeof(gLoadTimer.name) - 1] = '\0';
+    gLoadTimer.elapsed = GetMilliseconds() - gLoadTimer.start;
 }
 
 void LoadTimerProgress(void) {
@@ -68,9 +68,9 @@ void LoadTimerProgress(void) {
 }
 
 void LoadTimerEnd(const char* name) {
-    strncpy(lbl_80351790.name, name, sizeof(lbl_80351790.name) - 1);
-    lbl_80351790.name[sizeof(lbl_80351790.name) - 1] = '\0';
-    lbl_80351790.active = 0;
+    strncpy(gLoadTimer.name, name, sizeof(gLoadTimer.name) - 1);
+    gLoadTimer.name[sizeof(gLoadTimer.name) - 1] = '\0';
+    gLoadTimer.active = 0;
 }
 
 void DrawFade2(f32 alpha) {
@@ -78,10 +78,10 @@ void DrawFade2(f32 alpha) {
 }
 
 void LoadTimerShutdown(void) {
-    lbl_80351790.active = 0;
-    memset(lbl_80351790.name, 0, sizeof(lbl_80351790.name));
-    lbl_80351790.start = 0;
-    lbl_80351790.duration = 0.0f;
-    lbl_80351790.progress = 0.0f;
+    gLoadTimer.active = 0;
+    memset(gLoadTimer.name, 0, sizeof(gLoadTimer.name));
+    gLoadTimer.start = 0;
+    gLoadTimer.duration = 0.0f;
+    gLoadTimer.progress = 0.0f;
     lbl_8055D4EC = 0;
 }

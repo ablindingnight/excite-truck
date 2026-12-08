@@ -5,7 +5,7 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 struct Phrase {
@@ -37,7 +37,7 @@ ModuleTag lbl_8055E728;
 // string and float pools (the pool order needs them before the table).
 void SpotterCheckCount(int n) {
     if (n >= 129) {
-        fn_802E317C("spotter: too many phrases");
+        GamePanic("spotter: too many phrases");
     }
 }
 

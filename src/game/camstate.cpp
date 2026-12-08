@@ -459,7 +459,7 @@ void UpdateCameraPose(u8* p, const f32* w, f32 t) {
     cr->fov = t;
 }
 
-void fn_8026E850(f32* pos, const f32* target, u8* cam, const f32* up);
+void AimCamera(f32* pos, const f32* target, u8* cam, const f32* up);
 
 // Re-aims the camera, then slides it along its view axis toward `dist` from the target.
 void AdjustCameraPosition(u8* p, f32 k, f32 dist) {
@@ -469,7 +469,7 @@ void AdjustCameraPosition(u8* p, f32 k, f32 dist) {
     up[0] = 0.0f;
     up[1] = 1.0f;
     up[2] = 0.0f;
-    fn_8026E850((f32*)&cr->pose.origin, (f32*)&cr->carFrame.origin, p, up);
+    AimCamera((f32*)&cr->pose.origin, (f32*)&cr->carFrame.origin, p, up);
     d[0] = cr->carFrame.origin.x - cr->pose.origin.x;
     d[1] = cr->carFrame.origin.y - cr->pose.origin.y;
     d[2] = cr->carFrame.origin.z - cr->pose.origin.z;
@@ -582,7 +582,7 @@ void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed) {
     up[0] = 0.0f;
     up[1] = 1.0f;
     up[2] = 0.0f;
-    fn_8026E850(&pos.x, (f32*)&cr->carFrame.origin, p, up);
+    AimCamera(&pos.x, (f32*)&cr->carFrame.origin, p, up);
     cr->fov = 1.0471976f;
 }
 

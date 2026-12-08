@@ -89,7 +89,7 @@ public:
 static UnkStatic123s lbl_804B2FF8;            // this unit's end-of-menu tag
 UnkStatic7F lbl_8055F678;
 u8 lbl_8055F67C;
-UIObjects* lbl_8055F680;
+UIObjects* gEventPathObjects;
 bool lbl_8055F684;
 u8 lbl_8055F685;
 PtrInt gSelectedCupBar;
@@ -255,46 +255,46 @@ extern "C" {
 
 // Loads the screen's images, fonts and sounds.
 void LoadScreenAssets(void) {
-    lbl_8055F680 = CreateUIObjects();
-    lbl_8055F680->AddImage("meter_unlockable", "ep_ticker.art", 4);
-    lbl_8055F680->AddImage("meter_minor", "ep_ticker.art", 3);
-    lbl_8055F680->AddImage("meter_major", "ep_ticker.art", 1);
-    lbl_8055F680->AddImage("meter_tick", "ep_ticker.art", 2);
-    lbl_8055F680->AddImage("meter_finger", "ep_ticker.art", 4);
-    lbl_8055F680->AddImage(GetEventTypeName(0x180201), "event_icons.art", 1);
-    lbl_8055F680->AddImage(GetEventTypeName(0x180302), "event_icons.art", 2);
-    lbl_8055F680->AddImage("Time Attack", "event_icons.art", 1);
-    lbl_8055F680->AddImage("bronze", "ep_cupicon1.art", 0);
-    lbl_8055F680->AddImage("silver", "ep_cupicon1.art", 1);
-    lbl_8055F680->AddImage("gold", "ep_cupicon1.art", 2);
-    lbl_8055F680->AddImage("platinum", "ep_cupicon1.art", 3);
-    lbl_8055F680->AddImage("diamond", "ep_cupicon1.art", 4);
-    lbl_8055F680->AddImage("cup_star", "ep_cupicon1.art", 5);
-    lbl_8055F680->AddImage("star_small_empty", "star_ab.art", 1);
-    lbl_8055F680->AddImage("star_small_full", "star_ab.art", 0);
-    lbl_8055F680->AddImage("silver_unlock", "cup_unlk1.art", 0);
-    lbl_8055F680->AddImage("gold_unlock", "cup_unlk1.art", 1);
-    lbl_8055F680->AddImage("platinum_unlock", "cup_unlk2.art", 0);
-    lbl_8055F680->AddImage("diamond_unlock", "cup_unlk2.art", 1);
-    lbl_8055F680->AddImage("nocup_unlock", "bar5.art", 6);
-    lbl_8055F680->AddFont("normal", "uifnt.gtx");
-    lbl_8055F680->AddFont("outline", "uifnt_o.gtx");
-    lbl_8055F680->AddSound("scoreup_tally", "a_tally.sfx", 1);
-    lbl_8055F680->AddSound("scoreup_gradeup", "a_grade1.sfx", 0);
-    lbl_8055F680->AddSound("scoreup_AAA", "a_grade2.sfx", 0);
-    lbl_8055F680->AddSound("scoreup_passevent", "a_starfill.sfx", 0);
-    lbl_8055F680->AddSound("scoreup_perfectevent", "a_starfill.sfx", 0);
-    lbl_8055F680->AddSound("passed_cup", "a_cheerhit.sfx", 0);
-    lbl_8055F680->AddSound("passed_career", "a_grade1.sfx", 0);
-    lbl_8055F680->AddSound("unlocked_career", "a_levelup.sfx", 0);
+    gEventPathObjects = CreateUIObjects();
+    gEventPathObjects->AddImage("meter_unlockable", "ep_ticker.art", 4);
+    gEventPathObjects->AddImage("meter_minor", "ep_ticker.art", 3);
+    gEventPathObjects->AddImage("meter_major", "ep_ticker.art", 1);
+    gEventPathObjects->AddImage("meter_tick", "ep_ticker.art", 2);
+    gEventPathObjects->AddImage("meter_finger", "ep_ticker.art", 4);
+    gEventPathObjects->AddImage(GetEventTypeName(0x180201), "event_icons.art", 1);
+    gEventPathObjects->AddImage(GetEventTypeName(0x180302), "event_icons.art", 2);
+    gEventPathObjects->AddImage("Time Attack", "event_icons.art", 1);
+    gEventPathObjects->AddImage("bronze", "ep_cupicon1.art", 0);
+    gEventPathObjects->AddImage("silver", "ep_cupicon1.art", 1);
+    gEventPathObjects->AddImage("gold", "ep_cupicon1.art", 2);
+    gEventPathObjects->AddImage("platinum", "ep_cupicon1.art", 3);
+    gEventPathObjects->AddImage("diamond", "ep_cupicon1.art", 4);
+    gEventPathObjects->AddImage("cup_star", "ep_cupicon1.art", 5);
+    gEventPathObjects->AddImage("star_small_empty", "star_ab.art", 1);
+    gEventPathObjects->AddImage("star_small_full", "star_ab.art", 0);
+    gEventPathObjects->AddImage("silver_unlock", "cup_unlk1.art", 0);
+    gEventPathObjects->AddImage("gold_unlock", "cup_unlk1.art", 1);
+    gEventPathObjects->AddImage("platinum_unlock", "cup_unlk2.art", 0);
+    gEventPathObjects->AddImage("diamond_unlock", "cup_unlk2.art", 1);
+    gEventPathObjects->AddImage("nocup_unlock", "bar5.art", 6);
+    gEventPathObjects->AddFont("normal", "uifnt.gtx");
+    gEventPathObjects->AddFont("outline", "uifnt_o.gtx");
+    gEventPathObjects->AddSound("scoreup_tally", "a_tally.sfx", 1);
+    gEventPathObjects->AddSound("scoreup_gradeup", "a_grade1.sfx", 0);
+    gEventPathObjects->AddSound("scoreup_AAA", "a_grade2.sfx", 0);
+    gEventPathObjects->AddSound("scoreup_passevent", "a_starfill.sfx", 0);
+    gEventPathObjects->AddSound("scoreup_perfectevent", "a_starfill.sfx", 0);
+    gEventPathObjects->AddSound("passed_cup", "a_cheerhit.sfx", 0);
+    gEventPathObjects->AddSound("passed_career", "a_grade1.sfx", 0);
+    gEventPathObjects->AddSound("unlocked_career", "a_levelup.sfx", 0);
 }
 
 void FreeEvPathUIObjects(void) {
-    delete lbl_8055F680;
-    lbl_8055F680 = 0;
+    delete gEventPathObjects;
+    gEventPathObjects = 0;
 }
 
-UIObjects* GetUIObjects(void) { return lbl_8055F680; }
+UIObjects* GetUIObjects(void) { return gEventPathObjects; }
 
 }  // extern "C"
 
@@ -487,7 +487,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     };
     MenuDesc desc = {"ep_completecup.lyt", 0, 0, 0, 0};
     desc.items = items;
-    lbl_8055F680->PlaySound("passed_cup");
+    gEventPathObjects->PlaySound("passed_cup");
     UIDoMappedDialog(&desc, -999, -999, 1);
     if (shown) {
         UIShowGroup(0x1F);
@@ -590,7 +590,7 @@ int fn_80280898(void) {
 int IsUnlockAll(void);
 
 extern "C" {
-void fn_80236954(const char* name);
+void StartSpecialUiAnime(const char* name);
 void PlayUISound(int s);
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
@@ -607,7 +607,7 @@ int ValidateEventSlotSelection(void) {
             int idx = EventSlot((u8*)gSelectedCupBar);
             char buf[0x1E];
             SafeSprintf(buf, 0x1E, "select_%d", idx + 1);
-            fn_80236954(buf);
+            StartSpecialUiAnime(buf);
             return 1;
         }
         SuppressKeySound();
@@ -740,14 +740,14 @@ void PlaySlotUnlockAnimation(void) {
     if (lbl_804B3048.Find((u8*)gSelectedCupBar) >= 0 && fn_802368EC()) {
         char buf[0x1E];
         SafeSprintf(buf, 0x1E, "back_select_%d", EventSlot((u8*)gSelectedCupBar) + 1);
-        fn_80236954(buf);
+        StartSpecialUiAnime(buf);
     }
     u8* next = (u8*)lbl_8055F694;
     if (next) {
         gSelectedCupBar = 0;
         char buf[0x1E];
         SafeSprintf(buf, 0x1E, "unlock_%d", EventSlot(next) + 1);
-        fn_80236954(buf);
+        StartSpecialUiAnime(buf);
     }
 }
 
@@ -1408,7 +1408,7 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg
     delete list;
 }
 
-int fn_8023695C(const char* name);
+int GetSpecialUiAnimeState(const char* name);
 
 // Event screen setup: progress text ("%d/%d" of the cup's parts) and the event's title.
 }  // extern "C"
@@ -1430,13 +1430,13 @@ inline void EvCupBar::Enter(void) {
         timer = 0.0f;
         if (cup) {
             if (cup->AllDone() && !perfect) {
-                fn_80236954("cup_perfected");
+                StartSpecialUiAnime("cup_perfected");
                 add_anim_to_wait_for("cup_perfected");
             }
             int show = 0;
             style = (u8*)this == (u8*)gSelectedCupBar ? 6 : 7;
             if (cup->Open()) {
-                if (!cup->AllDone() || fn_8023695C("cup_perfected")) {
+                if (!cup->AllDone() || GetSpecialUiAnimeState("cup_perfected")) {
                     show = 1;
                 }
             }
@@ -1486,11 +1486,11 @@ static inline int Selectable(EvCupBar* e) { return e->Cup() && (IsUnlockAll() ||
 static inline void RefreshCup(EvCupBar* b) {
     if (b->cup) {
         if (b->cup->AllDone() && !b->perfect) {
-            fn_80236954("cup_perfected");
+            StartSpecialUiAnime("cup_perfected");
             add_anim_to_wait_for("cup_perfected");
         }
         b->style = (u8*)b == (u8*)gSelectedCupBar ? 6 : 7;
-        int show = b->cup->Open() && (!b->cup->AllDone() || fn_8023695C("cup_perfected"));
+        int show = b->cup->Open() && (!b->cup->AllDone() || GetSpecialUiAnimeState("cup_perfected"));
         b->showStars = show;
         if (show) {
             int n = b->cup->Count();
@@ -1549,7 +1549,7 @@ inline void EvCupBar::Update(void) {
         if ((u8*)this == (u8*)lbl_8055F694) {
             char buf[30];
             SafeSprintf(buf, 30, "unlock_%d", CupSlot(this) + 1);
-            if (fn_8023695C(buf) == 2) {
+            if (GetSpecialUiAnimeState(buf) == 2) {
                 fn_80236958(buf);
                 lbl_8055F694 = 0;
                 SelectEvent(lbl_804B3048.Find(this));
@@ -1618,7 +1618,7 @@ extern "C" {
 static inline void PlayBarAnim(EvEventBar* b, const char* anim) {
     char buf[100];
     SafeSprintf(buf, 100, "%s%d", anim, lbl_804B30D8.Find(b) + 1);
-    fn_80236954(buf);
+    StartSpecialUiAnime(buf);
     add_anim_to_wait_for(buf);
 }
 
@@ -1761,7 +1761,7 @@ extern "C" {
 // While any of the queued animations still plays (or for a moment after), waits.
 static inline int AnimsBusy(ScoreAccumulator* a) {
     for (int i = 0; i < a->anims.count; i++) {
-        if (fn_8023695C(a->anims.data[i].name)) {
+        if (GetSpecialUiAnimeState(a->anims.data[i].name)) {
             a->wait = 1.0f;
             return 1;
         }

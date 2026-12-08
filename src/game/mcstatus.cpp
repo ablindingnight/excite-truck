@@ -40,18 +40,18 @@ u8* gxGetImage(const char* name);
 void DebugPrint(const char* fmt, ...);
 u8* gTextGetFont(const char* name);
 void BeginRenderFrame(void);
-void fn_802C87B4(int a, int b, s32 w, s32 h);
-void fn_802C88BC(int a);
+void SetRenderViewport(int a, int b, s32 w, s32 h);
+void ClearRenderScreen(int a);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawImageWithParams(u8* img, int a, f32 x, f32 y, f32 z, f32 w, f32 h);
-void fn_802C92D0(void);
+void Begin2DUntexturedDraw(void);
 void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
-void fn_802C92D8(void);
+void End2DDraw(void);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
 f32 CalculateTextWidth(u8* font, const char* text, f32 scale);
 void fn_802335F0(const char* text, u8* font, f32 x, f32 y);
 void fn_802C9A70(int a);
-void fn_802C855C(void);
+void FinishRenderFrame(void);
 void FinishVideoFrame(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
@@ -64,7 +64,7 @@ s32 GetMilliseconds(void);  // milliseconds
 void BusyWaitMilliseconds(int ms);
 u16 HandleScreenshotInput(void);  // key
 int IsKeyWaiting(void);
-void fn_80129AFC(void);
+void UpdateMenuJoyPads(void);
 double sin(double x);
 }
 
@@ -282,8 +282,8 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         PlainValMatrix cam;
         char text[0x200];
         BeginRenderFrame();
-        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
-        fn_802C88BC(2);
+        SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
+        ClearRenderScreen(2);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
         SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
@@ -294,9 +294,9 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         if (bg->image) {
             DrawImageWithParams(bg->image, 0, x0, y0, 0.0f, w, h);
         } else {
-            fn_802C92D0();
+            Begin2DUntexturedDraw();
             DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
-            fn_802C92D8();
+            End2DDraw();
         }
 
         // Read the title, then walk the mutable message copy with the same cursor.
@@ -367,9 +367,9 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         ax = 155.0f;
         DrawAccept(bg, ax, ay);
         fn_802C9A70(1);
-        fn_802C855C();
+        FinishRenderFrame();
         FinishVideoFrame();
-        fn_80129AFC();
+        UpdateMenuJoyPads();
         if (IsKeyWaiting()) {
             switch (HandleScreenshotInput()) {
             case 0x126:
@@ -427,8 +427,8 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
     PlainValMatrix cam;
     char text[0x200];
     BeginRenderFrame();
-    fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
-    fn_802C88BC(2);
+    SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
+    ClearRenderScreen(2);
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
@@ -442,9 +442,9 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
     if (bg->image) {
         DrawImageWithParams(bg->image, 0, x0, y0, 0.0f, w, h);
     } else {
-        fn_802C92D0();
+        Begin2DUntexturedDraw();
         DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
-        fn_802C92D8();
+        End2DDraw();
     }
     const char* msg = m->text;
     const char* title = m->title;
@@ -500,7 +500,7 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
     }
     DrawMessageProgress(bg, m, dots, n, frac);
     fn_802C9A70(1);
-    fn_802C855C();
+    FinishRenderFrame();
     FinishVideoFrame();
 }
 

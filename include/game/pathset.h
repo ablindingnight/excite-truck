@@ -5,7 +5,7 @@
 
 struct IdealLineRes;
 
-// The set of lines the AI follows (ilresmgr's RacingLines is the one fn_80156A40 returns). The destructor is the
+// The set of lines the AI follows (ilresmgr's RacingLines is the one GetRacingLines returns). The destructor is the
 // LAST slot, so 0x08 is a plain virtual. One declaration for ilresmgr, deity and orbit (port vtable views, 2026-11-16).
 class PathSet {
 public:
@@ -22,6 +22,6 @@ public:
     virtual ~PathSet(void) {}                              // 0x28
 };
 
-extern "C" PathSet* fn_80156A40(void);
+extern "C" PathSet* GetRacingLines(void);
 
 #endif

@@ -8,7 +8,7 @@
 extern "C" {
 void* memset(void* p, int c, u32 n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int GetRacerCount(void);                   // racer count
 void PausePhysics(void);
 }
@@ -110,7 +110,7 @@ ReplayEvents lbl_80435C70;
 ModuleTag lbl_8055E6C8;
 u8 lbl_8055E6D0;
 s32 lbl_8055E6D4;
-Replay* lbl_8055E6D8;
+Replay* gPhysicsReplay;
 u8* lbl_8055E6DC;
 
 extern s32 gPhysicsFrame;  // game time
@@ -334,13 +334,13 @@ void InterpolateHeaderPacket(Header* h, const HeaderPacket* a, const HeaderPacke
 void fn_801B5060(const HeaderPacket* a, const HeaderPacket* b, f32 t) { InterpolateHeaderPacket(GetPhysStats(), a, b, t); }
 
 void ProcessReplayData(ReplayObj** list, int n) {
-    if (lbl_8055E6D8 == 0 || !HasReplayFrames(lbl_8055E6D8)) {
+    if (gPhysicsReplay == 0 || !HasReplayFrames(gPhysicsReplay)) {
         return;
     }
     u8* a;
     u8* b;
     f32 t;
-    if (LockReplayFrames(lbl_8055E6D8, &a, &b, &t, gPhysicsFrame)) {
+    if (LockReplayFrames(gPhysicsReplay, &a, &b, &t, gPhysicsFrame)) {
         u8* start = a;
         fn_801B5060((HeaderPacket*)a, (HeaderPacket*)b, t);
         a += sizeof(HeaderPacket);
@@ -372,9 +372,9 @@ void ProcessReplayData(ReplayObj** list, int n) {
             }
         }
         lbl_8055E6DC = start;
-        UnlockReplayHandles(lbl_8055E6D8, gPhysicsFrame);
+        UnlockReplayHandles(gPhysicsReplay, gPhysicsFrame);
     }
-    if (IsReplayAtEnd(lbl_8055E6D8, gPhysicsFrame)) {
+    if (IsReplayAtEnd(gPhysicsReplay, gPhysicsFrame)) {
         PausePhysics();
     }
 }
@@ -385,7 +385,7 @@ void ResetPhysReplay(void) {
     memset(lbl_80435C70.handlers, 0, sizeof(lbl_80435C70.handlers));
     lbl_80435C70.unk200 = 0;
     lbl_80435C70.unk204 = 0;
-    lbl_8055E6D8 = 0;
+    gPhysicsReplay = 0;
     lbl_8055E6D0 = 0;
     lbl_8055E6D4 = 3;
 }
@@ -396,19 +396,19 @@ void CreateReplay(void) {
     if (r) {
         r = InitializeReplay(r);
     }
-    lbl_8055E6D8 = r;
+    gPhysicsReplay = r;
 }
 
 void fn_801B5318(void* p) {}
 
 void FreePhysReplay(void) {
-    if (lbl_8055E6D8) {
-        DestroyReplay(lbl_8055E6D8, 1);
-        lbl_8055E6D8 = 0;
+    if (gPhysicsReplay) {
+        DestroyReplay(gPhysicsReplay, 1);
+        gPhysicsReplay = 0;
     }
 }
 
-void fn_801B5354(void) { EnableReplay(lbl_8055E6D8); }
+void fn_801B5354(void) { EnableReplay(gPhysicsReplay); }
 
 void fn_801B535C(void* list, int n) {}
 
@@ -423,7 +423,7 @@ void PhysReplayUninstallEventHandler(EventHandler h) {
             return;
         }
     }
-    fn_802E317C("PhysReplayUninstallEventHandler: couldn't find handler 0x%x!", h);
+    GamePanic("PhysReplayUninstallEventHandler: couldn't find handler 0x%x!", h);
 }
 
 }  // extern "C"

@@ -258,10 +258,10 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 
 
 extern "C" {
-void fn_802C744C(void* model, const PlainValMatrix* f);
+void DrawWholeModel(void* model, const PlainValMatrix* f);
 void mrModelDraw(void* model);
 f32 SetRenderLightScale(f32 v);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 f32 GetWorldFrameTime(void);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
 int RandomInt(int seed, int range);
@@ -427,7 +427,7 @@ void LinearDrone::Update(f32 dt) {
 
 void LinearDrone::Draw(void) {
     if (path) {
-        fn_802C744C(model, &frame);
+        DrawWholeModel(model, &frame);
     }
 }
 
@@ -532,7 +532,7 @@ void HermiteDrone::Update(f32 dt) {
         UpdateRestock(dt);
         break;
     default:
-        fn_802E317C("path: unknown end behavior %d", entry->finish);
+        GamePanic("path: unknown end behavior %d", entry->finish);
         break;
     }
 }
@@ -540,7 +540,7 @@ void HermiteDrone::Update(f32 dt) {
 void HermiteDrone::Draw(void) {
     if (entry) {
         f32 old = SetRenderLightScale(v);
-        fn_802C744C(model, &frame);
+        DrawWholeModel(model, &frame);
         SetRenderLightScale(old);
     }
 }
@@ -838,7 +838,7 @@ void LinearPathTMH::Swap(TObj* o) {
 void LinearPathTMH::Init(TObj* o) {
     const LinearPathData* d = (const LinearPathData*)o->Data();
     if (count >= 6) {
-        fn_802E317C("exceeded limit of %d paths", 6);
+        GamePanic("exceeded limit of %d paths", 6);
     }
     f32 lo = d->intervalMin;
     f32 hi = d->intervalMax;
@@ -882,7 +882,7 @@ extern "C" void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e);
 void HermitePathTMH::Init(TObj* o) {
     HermitePathData* d = (HermitePathData*)o->Data();
     if (count >= 4) {
-        fn_802E317C("path: exceeded hermite path limit");
+        GamePanic("path: exceeded hermite path limit");
     }
     HermiteEntry* e = &paths[count];
     e->data = d;
@@ -918,7 +918,7 @@ void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
     const char* finishes = "loop\0reverse\0restock";
     ValueNode* vn = FindTrackEffectNode(e->data->name);
     if (!vn) {
-        fn_802E317C("path: hermite paths must have an entry in some trkefx file");
+        GamePanic("path: hermite paths must have an entry in some trkefx file");
     }
     strncpy(e->name, vn->GetValue("pool"), 0x10);
     e->name[15] = 0;
@@ -939,7 +939,7 @@ LinearPathTMH::~LinearPathTMH(void) {}
 template <class D, class E, int N> void Pools<D, E, N>::Restock(D* d) {
     PoolT* p = sInst->Find(d->name);
     if (!p) {
-        fn_802E317C("path: restocking object with invalid pool %s", d->name);
+        GamePanic("path: restocking object with invalid pool %s", d->name);
     }
     int i;
     int n = p->inUseCount;
@@ -949,7 +949,7 @@ template <class D, class E, int N> void Pools<D, E, N>::Restock(D* d) {
         }
     }
     if (i >= n) {
-        fn_802E317C("path: object mismatch; in_use=%d, unused=%d", n, p->unusedCount);
+        GamePanic("path: object mismatch; in_use=%d, unused=%d", n, p->unusedCount);
     }
     for (int j = i + 1; j < p->inUseCount; j++) {
         p->inUse[j - 1] = p->inUse[j];
@@ -961,7 +961,7 @@ template <class D, class E, int N> void Pools<D, E, N>::Restock(D* d) {
 template <class D, class E, int N> void Pools<D, E, N>::Take(E* data) {
     PoolT* p = sInst->Find(data->name);
     if (!p) {
-        fn_802E317C("path: could not find pool %s", data->name);
+        GamePanic("path: could not find pool %s", data->name);
     }
     if (p->unusedCount > 0) {
         int r = RandomInt(0, p->unusedCount);
@@ -1019,7 +1019,7 @@ template <class D, class P, class PL, int M> int DroneMan<D, P, PL, M>::Kind(voi
 
 template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDrone(TObj* o, P* d) {
     if (count >= M) {
-        fn_802E317C("path: exceeded total drone limit");
+        GamePanic("path: exceeded total drone limit");
     }
     drones[count].Init(o, d);
     pools.Add(&drones[count]);
@@ -1049,14 +1049,14 @@ template <class D, class E, int N> void Pools<D, E, N>::Add(D* d) {
     PoolT* p = Find(d->name);
     if (!p) {
         if (count >= 8) {
-            fn_802E317C("path: exceeded pool limit (%d)", 8);
+            GamePanic("path: exceeded pool limit (%d)", 8);
         }
         p = &pools[count];
         InitPool(p, d->name);
         count++;
     }
     if (p->unusedCount + 1 > N) {
-        fn_802E317C("path: exceeded pool_object limit of %d", N);
+        GamePanic("path: exceeded pool_object limit of %d", N);
     }
     p->unused[p->unusedCount++] = d;
 }

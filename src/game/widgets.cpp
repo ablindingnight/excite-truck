@@ -180,7 +180,7 @@ static inline void InlineOffsetSet(WidgetWindowOffsetPrefix* f,int x,int y){f->x
 extern "C" {
 extern const float lbl_805634E4,lbl_805634E8;
 Background* CreateBackgroundWithTexture(const char*,unsigned char,unsigned char,int,float);
-void fn_80218968(void*,int,float);void fn_8021889C(void*,int,float);
+void ShowWindowGroup(void*,int,float);void HideWindowGroup(void*,int,float);
 }
 
 
@@ -531,7 +531,7 @@ struct LeafChildDispatch {virtual ~LeafChildDispatch();virtual void Slot0c();vir
 struct LeafChildPrefix {char base[0x244];LeafChildDispatch* child;int first,second;};
 struct LeafResource250 {char base[0x250];void* resource;};
 extern "C" {
-void fn_802C744C(int,void*);
+void DrawWholeModel(int,void*);
 }
 
 
@@ -541,7 +541,7 @@ typedef char AdapterPrefixSize[(sizeof(AdapterPrefix)==0x280)?1:-1];
 extern "C" {
 void* memset(void*,int,unsigned long);int strcasecmp(const char*,const char*);
 void UpdateViewportDimensions(WidgetFragment*,float);
-void fn_802C88BC(int);
+void ClearRenderScreen(int);
 }
 
 
@@ -673,7 +673,7 @@ struct AssetRotationPrefix {char base[0x25c];UIContext* matrix;unsigned char own
 struct AssetFormatPrefix {char base[0x244];int first;GTextFont* resource;char gap24c[13];char text[64];unsigned char owned;char gap29a[2];UIContext* asset;};
 extern "C" {
 extern const float lbl_805634F8;extern const char lbl_8055B88C[4];
-void fn_802E317C(const char*,...);
+void GamePanic(const char*,...);
 void InitTextBoxRotation(WidgetFragment*,float,float,float);
 void fn_80227044(WidgetFragment*,float,float,float);
 void DrawTabBoxBackground(float x,float y,float width,float height);
@@ -858,7 +858,7 @@ public:
     matrix.translation.z -= center.z;
   }
 }
-    virtual void Draw(void) {if(resource!=-1)fn_802C744C(resource,&matrix);}
+    virtual void Draw(void) {if(resource!=-1)DrawWholeModel(resource,&matrix);}
 
     int resource;               // 0x4
     ModelFitMatrixNew matrix;   // 0x8
@@ -872,7 +872,7 @@ extern const float lbl_805634D8;
 struct TimedImage349 {char base[0x244];float x,y,width,height;int resource;float rate,stamp;UIContext* asset;bool increasing;char pad265[3];float first,second;bool reverse;};
 extern "C" {
 extern const float lbl_805634C8;
-int fn_802CAC28(const char*,int);
+int LoadTextureByName(const char*,int);
 
 }
 
@@ -946,7 +946,7 @@ extern "C" {
 typedef unsigned int GroupSearchWordNew;
 typedef struct GroupSearchContextNew {char base[0x238];GroupSearchWordNew group;} GroupSearchContextNew;
 typedef struct GroupSearchProxyNew {char base[0x14];GroupSearchContextNew* context;} GroupSearchProxyNew;
-void fn_802E317C(const char*,...);
+void GamePanic(const char*,...);
 int fn_80221EA8(GroupSearchProxyNew* self);
 
 }
@@ -1069,7 +1069,7 @@ int AddWidgetNotify(WidgetFragment* self,int key,void* value,int bytes){
 }
 // NOTE (legitimate source: invented name and body, linker-stripped in retail): retail keeps this message in .data right after "WidgetNotify::old_data" but no code reads it;
 // a never-called global function keeps its literal in creation order (the linker strips its code; helper name and body unproven).
-void WidgetNotifyRemoveUnknown(void) { fn_802E317C("Widget: Removing unknown notification"); }
+void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
 void fn_802194F4(WidgetFragment* self){FocusNextWidget(self->window);}
 void fn_802194FC(WidgetFragment* self){UpdateWindowFocus(self->window,0);}
@@ -1124,12 +1124,12 @@ void InitializeArtWidget(WidgetFragment* self,int kind,const char* name,int styl
  const char* font=0;if(kind!=6&&kind!=3)font=(const char*)argument;
  float sharedScale,sharedWidth;switch(kind){
  case 0:case 1:case 7:break;
- case 4:if(font){f->fontResource=gTextGetFont(font);int height=fn_80232B70(f->fontResource);height=height<1?1:height;sharedWidth=(float)((WidgetDispatch*)self)->Slot78()/(float)height;float width=CalculateTextWidth(f->fontResource,name,(1.0f));width=width>(1.0f)?width:(1.0f);float other=(float)(self->bottom-self->top)/width;f->scale=sharedWidth<other?sharedWidth:other;}break;
- case 2:if(font){f->fontResource=gTextGetFont(font);int h=fn_80232B70(f->fontResource);float height=(float)(self->bottom-self->top);h=h<1?1:h;float scale=height/(float)h;float width=CalculateTextWidth(f->fontResource,name,(1.0f));sharedWidth=(1.0f);if(width>sharedWidth)sharedWidth=width;float other=(float)((WidgetDispatch*)self)->Slot78()/sharedWidth;f->scale=scale<other?scale:other;}break;
+ case 4:if(font){f->fontResource=gTextGetFont(font);int height=GetGTextFontHeight(f->fontResource);height=height<1?1:height;sharedWidth=(float)((WidgetDispatch*)self)->Slot78()/(float)height;float width=CalculateTextWidth(f->fontResource,name,(1.0f));width=width>(1.0f)?width:(1.0f);float other=(float)(self->bottom-self->top)/width;f->scale=sharedWidth<other?sharedWidth:other;}break;
+ case 2:if(font){f->fontResource=gTextGetFont(font);int h=GetGTextFontHeight(f->fontResource);float height=(float)(self->bottom-self->top);h=h<1?1:h;float scale=height/(float)h;float width=CalculateTextWidth(f->fontResource,name,(1.0f));sharedWidth=(1.0f);if(width>sharedWidth)sharedWidth=width;float other=(float)((WidgetDispatch*)self)->Slot78()/sharedWidth;f->scale=scale<other?scale:other;}break;
  case 9:f->resource=gArtGet(name);break;
  case 3:case 6:case 8:f->resource=gArtGet(name);if(argument)AddWidgetNotify(self,0,(void*)argument,4);break;
- case 5:if(font){f->fontResource=gTextGetFont(font);int h=fn_80232B70(f->fontResource);float height=(float)(self->bottom-self->top);h=h<1?1:h;float scale=height/(float)h;float width=CalculateTextWidth(f->fontResource,name,(1.0f));sharedWidth=(1.0f);if(width>sharedWidth)sharedWidth=width;float other=(float)((WidgetDispatch*)self)->Slot78()/sharedWidth;f->scale=scale<other?scale:other;}break;
- default:fn_802E317C("ArtWidget: unknown type %d",kind);break;
+ case 5:if(font){f->fontResource=gTextGetFont(font);int h=GetGTextFontHeight(f->fontResource);float height=(float)(self->bottom-self->top);h=h<1?1:h;float scale=height/(float)h;float width=CalculateTextWidth(f->fontResource,name,(1.0f));sharedWidth=(1.0f);if(width>sharedWidth)sharedWidth=width;float other=(float)((WidgetDispatch*)self)->Slot78()/sharedWidth;f->scale=scale<other?scale:other;}break;
+ default:GamePanic("ArtWidget: unknown type %d",kind);break;
  }
 }
 ArtWidget::~ArtWidget(void) {WidgetFragment* self=(WidgetFragment*)this;SourceResourcePrefix* f=(SourceResourcePrefix*)self;switch(f->kind){case 3:case 6:case 8:case 9:if(f->resource)gArtForget(static_cast<gArtSet*>(f->resource));break;case 2:case 4:case 5:if(f->font)ReleaseGTextFont(f->font);break;}f->resource=0;}
@@ -1293,8 +1293,8 @@ void TabButton::Slot0C(void) {
 }
 void TabButton::Slot74(int mode, void*) {
  WatchedChildPrefix* fields=(WatchedChildPrefix*)((WidgetFragment*)this);
- if(*(int*)fields->watched==fields->kind)fn_80218968(((WidgetFragment*)this)->window,fields->kind,mode==2?(0.0f):(0.3f));
- else fn_8021889C(((WidgetFragment*)this)->window,fields->kind,mode==2?(0.0f):(0.3f));
+ if(*(int*)fields->watched==fields->kind)ShowWindowGroup(((WidgetFragment*)this)->window,fields->kind,mode==2?(0.0f):(0.3f));
+ else HideWindowGroup(((WidgetFragment*)this)->window,fields->kind,mode==2?(0.0f):(0.3f));
  ((WidgetDispatch*)((WidgetFragment*)this))->Slot84();
 }
 int TabButton::Slot88(void) {
@@ -1765,7 +1765,7 @@ Input::Input(int x,int y,int width,int height,char* buffer,int capacity,int stri
  }
 // NOTE (legitimate source: invented name and body, linker-stripped in retail): retail keeps this message in .data right after "ibeam.img" but no code reads it;
 // a never-called global function keeps its literal in creation order (the linker strips its code; helper name and body unproven).
-void WidgetGetLineBadRow(int row) { fn_802E317C("GetLine: bad row %d", row); }
+void WidgetGetLineBadRow(int row) { GamePanic("GetLine: bad row %d", row); }
 
 Input::~Input(void) {WidgetFragment* self=(WidgetFragment*)this;TextEntryPrefix* fields=(TextEntryPrefix*)self;
   ReleaseImage(fields->first);if(fields->second)ReleaseImage(fields->second);}
@@ -2187,7 +2187,7 @@ void ScrollBar::Slot28(void) {
 }
 void fn_80221E7C(WidgetFragment* self){WidgetFragment* parent=(WidgetFragment*)self->kind;if(parent)WidgetMarkDirty(parent);}
 void fn_80221EA0(WidgetFragment* self,int key,void* value,int size){AddWidgetNotify((WidgetFragment*)self->kind,key,value,size);}
-int fn_80221EA8(GroupSearchProxyNew* self){GroupSearchWordNew one=1;GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(one<<index))return index;}fn_802E317C("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
+int fn_80221EA8(GroupSearchProxyNew* self){GroupSearchWordNew one=1;GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(one<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
 }  // extern "C"
 
 // MenuState::Finish (loadscrn and the menu states call it as a member): ends the running menu with result r.
@@ -2291,7 +2291,7 @@ void ResourcePrefix::Draw(int x, int y, int, unsigned int) {
 }
 void ResourcePrefix::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
     ResourcePrefix* self = (ResourcePrefix*)this;
- *left=first;*top=second;*right=first+(int)CalculateTextWidth(self->resource,self->text,(1.0f));*bottom=first+fn_80232B70(self->resource);
+ *left=first;*top=second;*right=first+(int)CalculateTextWidth(self->resource,self->text,(1.0f));*bottom=first+GetGTextFontHeight(self->resource);
 }
 ImagePrefix::ImagePrefix(const char* path){image=gArtGet(path);}
 ImagePrefix::~ImagePrefix(void) {
@@ -2338,7 +2338,7 @@ int AnimationPrefix::Hit(int x, int y, int testX, int testY) {
 }
 int AnimationPrefix::Frames(void) {
     AnimationPrefix* self = (AnimationPrefix*)this;return GetImagePictureCount(self->handle);}
-CircleList::CircleList(WidgetDesc* desc,void* context) : UIWidget(desc), context(context) {WidgetFragment* self=(WidgetFragment*)this;UnsignedAssetPrefix* f=(UnsignedAssetPrefix*)self;f->resource=gTextGetFont(desc->name);if(!f->resource)fn_802E317C("Widget CircleList: Invalid font %s",desc->name);f->mode=desc->fielda0;f->scale=(float)(u32)desc->field9c;f->elapsed=(0.2094f);}
+CircleList::CircleList(WidgetDesc* desc,void* context) : UIWidget(desc), context(context) {WidgetFragment* self=(WidgetFragment*)this;UnsignedAssetPrefix* f=(UnsignedAssetPrefix*)self;f->resource=gTextGetFont(desc->name);if(!f->resource)GamePanic("Widget CircleList: Invalid font %s",desc->name);f->mode=desc->fielda0;f->scale=(float)(u32)desc->field9c;f->elapsed=(0.2094f);}
 CircleList::~CircleList(void) {WidgetFragment* self=(WidgetFragment*)this;ReleaseGTextFont(((UnsignedAssetPrefix*)self)->resource);}
 void CircleList::Slot28(void) {
     int count;
@@ -2441,7 +2441,7 @@ int i;for(i=0;i<f->count;i++){if(i==*f->selected){selectedX=x;{
 i=*f->selected;int selected=i;
 // Reconstructed unused int-to-float conversion work observed in the original.
 // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
-float screenWidth=(float)gLayoutWidth;float screenHeight=(float)gLayoutHeight;float left=selectedX-f->widths[selected]/2.0f-f->spacing/2.0f;left=4.0f+left;int textHeight=fn_80232B70(f->resource);float height=(2.0f)+f->scale*(float)textHeight;float width=f->spacing+f->widths[selected];
+float screenWidth=(float)gLayoutWidth;float screenHeight=(float)gLayoutHeight;float left=selectedX-f->widths[selected]/2.0f-f->spacing/2.0f;left=4.0f+left;int textHeight=GetGTextFontHeight(f->resource);float height=(2.0f)+f->scale*(float)textHeight;float width=f->spacing+f->widths[selected];
 DrawColoredQuad(0x96646464u,left,y-(2.0f),left+width,(y-height)-4.0f,(0.0f));
 DrawColoredQuad(0x96282828u,left,y-(2.0f),(2.0f)+left,(y-height)-4.0f,(0.0f));
 DrawColoredQuad(0x96282828u,left,y-(2.0f),left+width,y-4.0f,(0.0f));
@@ -2460,7 +2460,7 @@ int GetSelectionCount(WidgetFragment* self){return ((SelectionPrefix*)self)->cou
 int fn_802237F0(WidgetFragment* self,int index){return ((SelectionPrefix*)self)->icons[index];}
 BarTab::BarTab(int x,int y,void* model,int* watched) : BottomBar(x,y,(const StringList*)model,watched), watched(watched) {WidgetFragment* self=(WidgetFragment*)this;if(watched)AddWidgetNotify(self,0,watched,4);AddWidgetNotify(self,1,fn_80216708(),1);}
 void BarTab::Slot0C(void) {((WidgetDispatch*)((WidgetFragment*)this))->Slot74(2,0);UnlockSelectionPrefix(((WidgetFragment*)this));ResetMenuCursor(((WidgetFragment*)this)->window);}
-void BarTab::Slot74(int mode, void*) {SelectWatchedPrefix* f=(SelectWatchedPrefix*)((WidgetFragment*)this);void* window;for(int i=0;i<GetSelectionCount(((WidgetFragment*)this));i++){if(i==*f->watched){float duration=mode==2?(0.0f):(0.3f);window=((WidgetFragment*)this)->window;int item=fn_802237F0(((WidgetFragment*)this),i);fn_80218968(window,item,duration);}else{float duration=mode==2?(0.0f):(0.3f);window=((WidgetFragment*)this)->window;int item=fn_802237F0(((WidgetFragment*)this),i);fn_8021889C(window,item,duration);}}WidgetMarkDirty(((WidgetFragment*)this));}
+void BarTab::Slot74(int mode, void*) {SelectWatchedPrefix* f=(SelectWatchedPrefix*)((WidgetFragment*)this);void* window;for(int i=0;i<GetSelectionCount(((WidgetFragment*)this));i++){if(i==*f->watched){float duration=mode==2?(0.0f):(0.3f);window=((WidgetFragment*)this)->window;int item=fn_802237F0(((WidgetFragment*)this),i);ShowWindowGroup(window,item,duration);}else{float duration=mode==2?(0.0f):(0.3f);window=((WidgetFragment*)this)->window;int item=fn_802237F0(((WidgetFragment*)this),i);HideWindowGroup(window,item,duration);}}WidgetMarkDirty(((WidgetFragment*)this));}
 int BarTab::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x127:fn_802235B4(((WidgetFragment*)this));return 1;case 0x125:UpdateNavigationSelection(((WidgetFragment*)this));return 1;}}return UIWidget::Slot64(key);}
 void BarTab::Slot28(void) {if(*fn_80216708())UnlockSelectionPrefix(((WidgetFragment*)this));else fn_802237D0(((WidgetFragment*)this));BottomBar::Slot28();}
 int BarTab::Slot68(void) {return 1;}
@@ -2502,7 +2502,7 @@ int FadeButton::Slot64(int key) {
     WidgetFragment* self = (WidgetFragment*)this;ToggleImagePrefix* f=(ToggleImagePrefix*)self;if(!f->focus)return 0;if(f->token!=*f->focus)return 0;switch(key){case 13:if(f->callback&&!f->callback(f->context))return 1;SetWidgetWindowResult(reinterpret_cast<int>(f->context));return 1;case 0x126:UpdateWindowMenuSelection(self->window);return 1;case 0x128:UpdateMenuSelection(self->window);return 1;}return 0;}
 int FadeButton::Slot6C(int key) {
     WidgetFragment* self = (WidgetFragment*)this;int* focus=(int*)self->unknown258;if(focus&&(int)self->label!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
-TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) { WidgetFragment* self=(WidgetFragment*)this;ResourceTextPrefix* f=(ResourceTextPrefix*)self;strcpy(f->text,"");f->localized=0;switch(desc->fielda0){case 0:f->localized=1;strcpy(f->text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(f->text,"Continued on %c%d",first,second);break;}}if(context)f->context=context;else f->context=(int)GetLocalizedString((const char*)desc+0x20);f->resource=gTextGetFont((const char*)desc+0x40);f->style=desc->style90;f->flags=desc->flags;f->scale=desc->scale/(float)fn_80232B70(f->resource);f->owned=0;f->asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))InitTextBoxRotation(self,x,y,z);}
+TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) { WidgetFragment* self=(WidgetFragment*)this;ResourceTextPrefix* f=(ResourceTextPrefix*)self;strcpy(f->text,"");f->localized=0;switch(desc->fielda0){case 0:f->localized=1;strcpy(f->text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(f->text,"Continued on %c%d",first,second);break;}}if(context)f->context=context;else f->context=(int)GetLocalizedString((const char*)desc+0x20);f->resource=gTextGetFont((const char*)desc+0x40);f->style=desc->style90;f->flags=desc->flags;f->scale=desc->scale/(float)GetGTextFontHeight(f->resource);f->owned=0;f->asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))InitTextBoxRotation(self,x,y,z);}
 TextBox::~TextBox(void) {WidgetFragment* self=(WidgetFragment*)this;AssetFormatPrefix* f=(AssetFormatPrefix*)self;if(f->owned)DeleteUIContext(f->asset);ReleaseGTextFont(f->resource);f->resource=0;f->first=0;strcpy(f->text,"");}
 void InitTextBoxRotation(WidgetFragment* self,float x,float y,float z){ResourceTextPrefix* f=(ResourceTextPrefix*)self;f->owned=1;f->asset=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void DrawTextJustified(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
@@ -2521,7 +2521,7 @@ void TextBox::Slot28(void) {
   do{const char* next=NextResourceTextGlyphNew(text);int n=next-text;for(int i=0;i<n;i++)*destination++=*text++;}while(f->scale*CalculateTextWidth(f->resource,firstPass,(1.0f))<width&&*text&&*text!='\n');
   const char* end=text;if(*text){while(*text!=' '&&*text!='\n'&&text>begin)--text;}if(text<=begin)text=end;if(*text==' '||*text=='\n')++text;
  }
- origin.y=(float)origin.y+(0.5f)*(float)(((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top);int lineHeight=fn_80232B70(f->resource);float fontHeight=(float)lineHeight;float scaledLineCount=((0.5f)*(float)(lines-1))*f->scale;origin.y=(float)origin.y-scaledLineCount*fontHeight;
+ origin.y=(float)origin.y+(0.5f)*(float)(((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top);int lineHeight=GetGTextFontHeight(f->resource);float fontHeight=(float)lineHeight;float scaledLineCount=((0.5f)*(float)(lines-1))*f->scale;origin.y=(float)origin.y-scaledLineCount*fontHeight;
  }
  int line=0;text=(const char*)f->context;
  while(*text){const char* begin=text;memset(output,0,512);int size=0;
@@ -2530,7 +2530,7 @@ void TextBox::Slot28(void) {
   }
   const char* end=text;int originalSize=size;if(*text){while(*text!=' '&&text!=begin&&*text!='\n'){--text;--size;}}if(text==begin){text=end;size=originalSize;}output[size]=0;if(*text==' '||*text=='\n')++text;
   for(int i=0;i<size;i++){if(output[i]=='^')output[i]=' ';}
-  int screenHeight=gLayoutHeight;float projectedX=(float)gLayoutWidth/(-2.0f);float x=projectedX+left;int h=fn_80232B70(f->resource);float metric=f->scale*(float)h;float y=(float)line++*metric;y=(float)origin.y+y;y=(((float)screenHeight/2.0f))-y;
+  int screenHeight=gLayoutHeight;float projectedX=(float)gLayoutWidth/(-2.0f);float x=projectedX+left;int h=GetGTextFontHeight(f->resource);float metric=f->scale*(float)h;float y=(float)line++*metric;y=(float)origin.y+y;y=(((float)screenHeight/2.0f))-y;
   if(!f->localized&&y<((float)screenHeight/2.0f)-(height+(float)((WidgetFragment*)this)->top)){DrawColoredText(f->text,f->resource,x+width,y,f->style,10,f->scale-(0.1f),(0.0f),(1.0f));goto finish;}
   int flags=f->flags;if(flags&4)x+=(width/2.0f);
   if(flags&2)DrawTextJustified(output,f->resource,f->style,9,x,y,f->scale,width,(0.0f),(1.0f));
@@ -2539,7 +2539,7 @@ void TextBox::Slot28(void) {
  }
  finish:if(f->owned)UpdateTopSlot();
 }
-ButtonList::ButtonList(RollingListData* list,WidgetDesc* desc) : UIWidget(desc), list(list) {WidgetFragment* self=(WidgetFragment*)this;RollingListFullPrefix* f=(RollingListFullPrefix*)self;f->resource=gTextGetFont("uifnt.gtx");f->count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);f->x=(float)gLayoutWidth/(-2.0f);f->x+=(float)self->left;f->y=(float)gLayoutHeight/2.0f-(float)self->top;f->lineHeight=(5.0f)+(float)fn_80232B70(f->resource);f->period=f->lineHeight*(float)f->list->count;f->upper=f->y+(0.5f)*f->period;f->lower=f->y-(0.5f)*f->period;int row=0;f->rows=(RollingRow*)operator new[](f->list->count*12,"button_info");for(int i=f->list->index;i<f->list->count;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}for(int i=0;i<f->list->index;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}f->direction=0;f->stamp=CalculateTimeDelta();f->elapsed=(0.0f);f->nextStamp=CalculateTimeDelta();f->focus=0;f->token=MakeWidgetToken(self->left,self->top);}
+ButtonList::ButtonList(RollingListData* list,WidgetDesc* desc) : UIWidget(desc), list(list) {WidgetFragment* self=(WidgetFragment*)this;RollingListFullPrefix* f=(RollingListFullPrefix*)self;f->resource=gTextGetFont("uifnt.gtx");f->count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);f->x=(float)gLayoutWidth/(-2.0f);f->x+=(float)self->left;f->y=(float)gLayoutHeight/2.0f-(float)self->top;f->lineHeight=(5.0f)+(float)GetGTextFontHeight(f->resource);f->period=f->lineHeight*(float)f->list->count;f->upper=f->y+(0.5f)*f->period;f->lower=f->y-(0.5f)*f->period;int row=0;f->rows=(RollingRow*)operator new[](f->list->count*12,"button_info");for(int i=f->list->index;i<f->list->count;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}for(int i=0;i<f->list->index;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}f->direction=0;f->stamp=CalculateTimeDelta();f->elapsed=(0.0f);f->nextStamp=CalculateTimeDelta();f->focus=0;f->token=MakeWidgetToken(self->left,self->top);}
 ButtonList::~ButtonList(void) {WidgetFragment* self=(WidgetFragment*)this;RollingRowsPrefix* f=(RollingRowsPrefix*)self;if(f->rows)operator delete[](f->rows);f->rows=0;if(((RollingListFullPrefix*)self)->resource)ReleaseGTextFont(((RollingListFullPrefix*)self)->resource);((RollingListFullPrefix*)self)->resource=0;self->x=0;}
 void ButtonList::Slot14(void) {Bound27c* f=(Bound27c*)((WidgetFragment*)this);f->focus=UpdateMenuEntries(((WidgetFragment*)this)->window,f->token,((WidgetFragment*)this));AddWidgetNotify(((WidgetFragment*)this),1,f->focus,4);}
 void ButtonList::Slot7C(void) {UIWidget::Slot7C();}
@@ -2745,7 +2745,7 @@ void fn_80227044(WidgetFragment* self,float x,float y,float z){AssetRotationPref
 ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
   WidgetFragment* self=(WidgetFragment*)this;TimedImage349* f=(TimedImage349*)self;
  CalculateScreenPosition(&f->x,&f->y,self->left,self->top);f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();
- const char* name=(const char*)desc+0x40;f->resource=-1;if(name)f->resource=fn_802CAC28(name,0);
+ const char* name=(const char*)desc+0x40;f->resource=-1;if(name)f->resource=LoadTextureByName(name,0);
  if(!(f->resource!=-2&&f->resource!=-1))DebugPrint("Widget: ColorBackground can't find texture");
  f->rate=(float)(u32)desc->field9c/(10.0f);f->stamp=CalculateTimeDelta();f->asset=CreateIdentityUIContext();f->increasing=1;f->first=(0.0f);f->second=(0.0f);
  if(*(int*)((char*)desc+0xb0))f->reverse=1;else f->reverse=0;}
@@ -2983,7 +2983,7 @@ void ModelWidget::Slot2C(void){((AdapterPrefix*)this)->target->Leave();}
 void MenuCustomView::Unk18(void){}
 void ModelWidget::Slot28(void){
  AdapterPrefix* fields=(AdapterPrefix*)((WidgetFragment*)this);Viewport saved(fields->left,fields->top,fields->right,fields->bottom);
- fn_802C88BC(2);fields->target->Draw();
+ ClearRenderScreen(2);fields->target->Draw();
 }
 void UpdateViewportDimensions(WidgetFragment *source, float opacity) {MapViewportReceiverNew* viewport=(MapViewportReceiverNew*)source;
     MapRendererNew *renderer;

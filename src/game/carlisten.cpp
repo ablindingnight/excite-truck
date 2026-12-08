@@ -88,61 +88,61 @@ struct RaceListenerList : ArrayRef<RaceListener*> {
 };
 
 ModuleTag lbl_8055E8C8;
-CarListenerList lbl_804386B4;
-RaceListenerList lbl_8043870C;
+CarListenerList gCarListeners;
+RaceListenerList gRaceListeners;
 
 extern "C" {
 
-void AddCarListener(CarListener* l) { *lbl_804386B4.Next() = l; }
+void AddCarListener(CarListener* l) { *gCarListeners.Next() = l; }
 
-void RemoveCarListener(CarListener* l) { lbl_804386B4.Remove(l); }
+void RemoveCarListener(CarListener* l) { gCarListeners.Remove(l); }
 
 void fn_801D0650(int a) {
-    for (int i = 0; i < lbl_804386B4.count; i++) {
-        lbl_804386B4.data[i]->OnA(a);
+    for (int i = 0; i < gCarListeners.count; i++) {
+        gCarListeners.data[i]->OnA(a);
     }
 }
 
 void fn_801D06C4(int a) {
-    for (int i = 0; i < lbl_804386B4.count; i++) {
-        lbl_804386B4.data[i]->OnB(a);
+    for (int i = 0; i < gCarListeners.count; i++) {
+        gCarListeners.data[i]->OnB(a);
     }
 }
 
 void ProcessCarEvent(int a, int unused, CarBody* car, int b) {
     if (IsCar(car)) {
         s32 id = car->index;
-        for (int i = 0; i < lbl_804386B4.count; i++) {
-            lbl_804386B4.data[i]->OnCar(a, id, b);
+        for (int i = 0; i < gCarListeners.count; i++) {
+            gCarListeners.data[i]->OnCar(a, id, b);
         }
     }
 }
 
-void AddRaceListener(RaceListener* l) { *lbl_8043870C.Next() = l; }
+void AddRaceListener(RaceListener* l) { *gRaceListeners.Next() = l; }
 
-void RemoveRaceListener(RaceListener* l) { lbl_8043870C.Remove(l); }
+void RemoveRaceListener(RaceListener* l) { gRaceListeners.Remove(l); }
 
 void NotifyAllListeners(int a) {
-    for (int i = 0; i < lbl_8043870C.count; i++) {
-        lbl_8043870C.data[i]->OnA(a);
+    for (int i = 0; i < gRaceListeners.count; i++) {
+        gRaceListeners.data[i]->OnA(a);
     }
 }
 
 void fn_801D0934(int a) {
-    for (int i = 0; i < lbl_8043870C.count; i++) {
-        lbl_8043870C.data[i]->OnB(a);
+    for (int i = 0; i < gRaceListeners.count; i++) {
+        gRaceListeners.data[i]->OnB(a);
     }
 }
 
 void fn_801D09A8(int a, int b) {
-    for (int i = 0; i < lbl_8043870C.count; i++) {
-        lbl_8043870C.data[i]->OnC(a, b);
+    for (int i = 0; i < gRaceListeners.count; i++) {
+        gRaceListeners.data[i]->OnC(a, b);
     }
 }
 
 void fn_801D0A24(int a, int b) {
-    for (int i = 0; i < lbl_8043870C.count; i++) {
-        lbl_8043870C.data[i]->OnD(a, b);
+    for (int i = 0; i < gRaceListeners.count; i++) {
+        gRaceListeners.data[i]->OnD(a, b);
     }
 }
 

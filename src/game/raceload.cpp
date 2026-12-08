@@ -11,9 +11,9 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 int fn_80137C74(void);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void QueueResourceSet(const char* name);
 void ReleaseResourceSet(const char* name);
 void WaitForResourceSet(const char* name);
@@ -116,13 +116,13 @@ void ForCarResource(void (*fn)(const char* name), const char* car) {
 void CheckWeatherResource(void) {
     const char* contest = gRaceEventInfo->node->GetValue("weather");
     const char* res = "none";
-    ValueTable* table = fn_80131810("weather.val");
+    ValueTable* table = TryLoadValueTable("weather.val");
     if (table) {
         res = table->FindChild("weather")->GetValue("res");
         FreeValueTable(table);
     }
     if (strcasecmp(res, contest)) {
-        fn_802E317C("game: weather mismatch (contest=%s,resource=%s)", contest, res);
+        GamePanic("game: weather mismatch (contest=%s,resource=%s)", contest, res);
     }
 }
 
@@ -241,4 +241,4 @@ void fn_8000ABE0(RaceSetup* rs) {
 
 char* GetTrackResourceFileName(void) { return gRaceTrackResource; }
 
-EventInfo* fn_8000AC38(void) { return gRaceEventInfo; }
+EventInfo* GetRaceEventInfo(void) { return gRaceEventInfo; }

@@ -560,7 +560,7 @@ long fn_802104B8(void) {
     return gTrackMusicIndex != -1;
 }
 
-long fn_802104D0(void) {
+long HasMp3Tracks(void) {
     return GetMp3TrackCount() > 0;
 }
 
@@ -734,8 +734,8 @@ extern "C" void ResetTransformMatrix(void *);
 extern "C" void SetRenderCamera(void *);
 extern "C" void SetupCameraProjection(float, float, float);
 extern "C" void DrawDashSolidRect(unsigned long, float, float, float, float);
-extern "C" void fn_80011A2C(void);
-extern "C" void fn_802C9904(void);
+extern "C" void FlushDashDrawing(void);
+extern "C" void ResetTevAlpha(void);
 extern "C" float GetUIPulse(int);
 extern "C" float CalculateDashTextWidth(const char *, float);
 extern "C" void DrawTextElementf(void *, const char *, ...);
@@ -758,7 +758,7 @@ extern "C" void DrawTrackMusicMenu(void) {
     SetRenderCamera(camera);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
     DrawDashSolidRect(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
-    fn_80011A2C();
+    FlushDashDrawing();
     if (gTrackMusicLayout != 0) {
         CourseVec2 col;
         CourseVec2 step;
@@ -910,8 +910,8 @@ extern "C" void DrawTrackMusicMenu(void) {
         }
         DrawTextElemDefault(COURSE_LAYOUT->FindText("cancel_prompt"));
     }
-    fn_80011A2C();
-    fn_802C9904();
+    FlushDashDrawing();
+    ResetTevAlpha();
 }
 extern "C" {
 

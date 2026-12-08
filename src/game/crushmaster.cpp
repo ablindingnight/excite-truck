@@ -41,7 +41,7 @@ double cos(double x);
 double sin(double x);
 double fmod(double x, double y);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void SafeSprintf(char* buf, int size, const char* fmt, ...);
 void FormatIntegerBuffer(char* buf, int size, int value);         // number with separators
 void FormatTime(char* buf, int size, int digits, f32 v);  // fixed-point number
@@ -67,7 +67,7 @@ BoundSet* LoadBoundSet(const char* name);
 void DeleteBoundSet(BoundSet* s);
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y);
 int IsOverWater(const ValVec3* p);
-s32 fn_802CAC28(const char* name, int a);  // load texture
+s32 LoadTextureByName(const char* name, int a);  // load texture
 void gxForgetTexture(s32 tex);
 }
 
@@ -90,7 +90,7 @@ void* operator new(size_t size, const char* tag);
 #include "game/makeilpos.h"
 #include "game/mathutil.h"
 
-ConfigRoot* fn_8000AC38(void);
+ConfigRoot* GetRaceEventInfo(void);
 
 
 extern "C" GameSound* CreateSound2D(const char* name, int a);
@@ -156,7 +156,7 @@ struct MarkVtx {
 extern "C" {
 void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8DB8(MarkVtx* v, int nv, const u16* idx, int ni);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -271,7 +271,7 @@ public:
     u8 b8;             // offset 0x8
     u8 b9;             // offset 0x9
     u8 padA[2];
-    ArtPlayer* layout; // offset 0xC: the results' art animation player
+    ArtAnimManager* layout; // offset 0xC: the results' art animation player
     u8 noBonus;        // offset 0x10
     u8 pad11[3];
     GameSound* sBonus;    // offset 0x14
@@ -633,7 +633,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
         u16 idx[6] = {0, 1, 2, 0, 4, 3};
         BeginTexturedDrawWorld(gCrushWhiteTexture);
         fn_802C8DB8(v, 5, idx, 6);
-        fn_802C8D74();
+        EndTexturedDraw();
         i = 5;
         MarkVtx* p = v;
         while (i--) {
@@ -642,7 +642,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
         }
         BeginTexturedDrawWorld(-1);
         fn_802C8DB8(v, 5, idx, 6);
-        fn_802C8D74();
+        EndTexturedDraw();
     }
 }
 
@@ -754,7 +754,7 @@ void CrushResults::Update(int score, int kills, int bonus) {
                 Play(s1C);
             }
             if (f100) {
-                layout->Pause(fF4);
+                layout->PauseAnim(fF4);
                 state = 2;
             }
             break;
@@ -767,7 +767,7 @@ void CrushResults::Update(int score, int kills, int bonus) {
             break;
         case 3:
             if (f104) {
-                layout->Pause(fF4);
+                layout->PauseAnim(fF4);
                 state = 4;
             }
             break;
@@ -782,8 +782,8 @@ void CrushResults::Update(int score, int kills, int bonus) {
 static inline void CrushSetup(CrushMaster* m) {
     const char* nogo = "crush_nogo.val";
     gCrushNoGoBounds = LoadBoundSet(nogo);
-    gCrushWhiteTexture = fn_802CAC28("white_zr.tex", 0);
-    m->radarTex = fn_802CAC28("ovradar.tex", 0);
+    gCrushWhiteTexture = LoadTextureByName("white_zr.tex", 0);
+    m->radarTex = LoadTextureByName("ovradar.tex", 0);
     if (gCrushNoGoBounds) {
         DebugPrint("crush: Loaded forbidden zones from %s", nogo);
     }
@@ -810,7 +810,7 @@ inline CrushMaster::~CrushMaster(void) {
 // Helper name unproven: a table of the config file by (hashed) name.
 static inline ValueNode* FindTable(const char* name) {
     const char* key = (const char*)GetDifficultyTuningString(name);
-    return fn_8000AC38()->vals->FindChild(key);
+    return GetRaceEventInfo()->vals->FindChild(key);
 }
 
 // Helper name unproven: reads the crush_table tuning values.
@@ -833,7 +833,7 @@ inline void CrushMaster::LoadTuning(ValueNode* t) {
 // Helper name unproven: results set-up. Load and Reset stay out of line here (an inlined body does not
 // expand inlines defined after it), which is what the target shows; no pragma is needed.
 inline void CrushResults::Init(void) {
-    layout = new ("ArtAnimManager") ArtPlayer(1);
+    layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();
     Reset();
 }
@@ -854,7 +854,7 @@ inline void CrushMaster::vfF8(void) {
     LoadTuning(FindTable("crush_table"));
     spawns.count = 0;
     {
-        ValueNode* sp = fn_8000AC38()->vals->FindChild("spawns");
+        ValueNode* sp = GetRaceEventInfo()->vals->FindChild("spawns");
         if (sp) {
             int k;
             for (k = 0;; k++) {
@@ -952,7 +952,7 @@ int IsLoadingActive(void);
 extern "C" {
 void UpdateDashHelper(void);
 void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
-f32 fn_80147204(TextElem* e, const char* text);
+f32 GetTextElemWidth(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
 s32 GetPassingGrade(void);
 }  // extern "C"
@@ -963,7 +963,7 @@ void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* e);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
-void fn_801475D0(ILayout* l, const char* name, const char* fmt, ...);
+void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
 void fn_80130978(char* buf, int size, f32 v);
 f32 GetWorldTime(void);
@@ -975,12 +975,12 @@ int vsprintf(char* buf, const char* fmt, va_list args);
 
 extern "C" {
 int GetViewCar(int view);
-void fn_8018AF04(RaceCarRec* car);
+void RestoreCarDamage(RaceCarRec* car);
 void ResetGroundHint(s16* h);
 f32 fn_801DCF48(int a, f32 x, f32 z);  // ground height
 void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 f32 CalculateFrameTime(void);  // race time
-int fn_80161C38(void);
+int IsTutorialTaskActive(void);
 int fn_80179650(void);
 }  // extern "C"
 int fn_80009C84(void);
@@ -1015,7 +1015,7 @@ inline void CrushMaster::vf0C(void) {
     int i;
     if (!b2B8 && CalculateFrameTime() < 6.75f) {
         b2B8 = 1;
-        if (sPreRace && !fn_80161C38() && fn_80179650() == 1 && !fn_80009C84()) {
+        if (sPreRace && !IsTutorialTaskActive() && fn_80179650() == 1 && !fn_80009C84()) {
             sPreRace->Play();
         }
     }
@@ -1133,7 +1133,7 @@ inline void CrushMaster::vfA8(int car, int b) {
         V2 d;
         V2 fwd;
         rec = GetRaceCarRec(car);
-        fn_8018AF04(rec);
+        RestoreCarDamage(rec);
         r.hint = -1;
         ResetGroundHint(&r.hint);
         r.unk3C = 0;
@@ -1318,7 +1318,7 @@ inline void CrushMaster::vf4C(int view) const {
                 fn_80130978(buf, 0x20, left);
             }
             if (AliveAI() > 0) {
-                fn_801475D0(layout.p, "timer", "%s", buf);
+                PrintLayoutText(layout.p, "timer", "%s", buf);
                 DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
             }
         }
@@ -1354,7 +1354,7 @@ static inline void UpdateTextElementFormat(ILayout* l, const char* from, const c
         vsprintf(buf, fmt, args);
         va_end(args);
         if (strlen(buf) >= 0x80) {
-            fn_802E317C(" oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+            GamePanic(" oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
         DrawTextElementf(&e, "%s", buf);
     } else {
@@ -1417,7 +1417,7 @@ inline int CrushMaster::vf8C(int p, int key) {
 
 static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t) { FormatAndLayoutTextElement(a, b, text, t); }
 
-static inline f32 Width(TextElem* e, const char* text) { return fn_80147204(e, text); }
+static inline f32 Width(TextElem* e, const char* text) { return GetTextElemWidth(e, text); }
 
 inline int CrushMaster::vf3C(int view) {
     f32 t = GetRaceProgress()->time;
@@ -1432,7 +1432,7 @@ inline int CrushMaster::vf3C(int view) {
     if (t < full1) {
         UpdateDashHelper();
     }
-    if (!fn_80161C38()) {
+    if (!IsTutorialTaskActive()) {
         if (t < end0) {
             f32 k = Lerp(0.0f, 1.0f, Clamp01((t - in0) / (full0 - in0)));
             TextElem* body = layout.p->Find("star_body_0");

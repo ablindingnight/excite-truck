@@ -146,10 +146,10 @@ void CopyCourseData(void* buf);
 void CopyTextureData(void* buf);
 const PlainValMatrix* GetCameraMatrix(void);
 void BeginTexturedDraw(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
 void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
-s32 fn_802CAC28(const char* name, s32 key);
+s32 LoadTextureByName(const char* name, s32 key);
 void gxForgetTexture(s32 id);
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
@@ -160,7 +160,7 @@ void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
 u8* fn_802DB2A8(s32 n);
 void fn_802DB2B0(s32 n);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 extern RenderCtx* lbl_8055DFC4;
@@ -291,7 +291,7 @@ int SortByPriority(const void* pa, const void* pb) {
 void SortAndInitializeRenderBatches(MList* m) {
     for (int i = 0; i < m->e.n; i++) {
         MLBatch* e = &m->e.p[i];
-        e->tex = fn_802CAC28(e->name, 0);
+        e->tex = LoadTextureByName(e->name, 0);
     }
     qsort(m->e.p, m->e.n, sizeof(MLBatch), CompareMLBatches);
     for (int i = 0; i < m->e.n; i++) {
@@ -338,7 +338,7 @@ void SortAndInitializeRenderBatches(MList* m) {
         } else if (pr == 9) {
             cls = 4;
         } else {
-            fn_802E317C("mlist: unhandled priority %d", pr);
+            GamePanic("mlist: unhandled priority %d", pr);
         }
         m->ranges[cls].Add(i);
     }
@@ -564,7 +564,7 @@ void FlushRenderQueue(int pri) {
                     BeginTexturedDraw(tex);
                     dl = fn_802DB2A8(2 * n);
                     if (!dl) {
-                        fn_802C8D74();
+                        EndTexturedDraw();
                         open = 0;
                         break;
                     }
@@ -585,7 +585,7 @@ void FlushRenderQueue(int pri) {
         }
         if (open) {
             fn_802DB2B0(cnt);
-            fn_802C8D74();
+            EndTexturedDraw();
         }
     }
     fn_802DB2A0();

@@ -33,8 +33,8 @@ extern CreditsKeyEnabler* lbl_8055F44C;
 extern u8 lbl_8055F450;
 
 void fn_80236914(int, f32*, f32);
-void fn_80236954(const char*);
-int fn_8023695C(const char*);
+void StartSpecialUiAnime(const char*);
+int GetSpecialUiAnimeState(const char*);
 f32 GetUIFrameTime(void);
 void SetWidgetWindowResult(int);
 void SuppressKeySound(void);
@@ -101,7 +101,7 @@ void fn_80236910(const char*);
 extern "C" {
 int ShowCreditsPage(ValueNode* node);
 
-void fn_802E317C(const char*,...);
+void GamePanic(const char*,...);
 void fn_802640C4(CreditItemFields* self,ValueNode* node);
 
 extern "C" const char lbl_8055BAC0[1],lbl_8055BAB8[1];
@@ -216,7 +216,7 @@ CreditBackgroundFields* fn_802646D0(CreditBackgroundFields* self);
 // Imported calls only; no reconstruction in the held AX/SPU range.
 int fn_8020A69C(void);
 void UpdateMusicTrackIndex(int);
-ValueTable* fn_80131810(const char*);
+ValueTable* TryLoadValueTable(const char*);
 void FreeValueTable(ValueTable*);
 int fn_802ECF00(const char*);
 int fn_802ECF04(void);
@@ -351,9 +351,9 @@ extern "C" void ShowCredits(int before,u8 allowSkip,int after) {
     lbl_8055F450=allowSkip;
     int previous=fn_8020A69C();UpdateMusicTrackIndex(1);
     if(before)FadeOutCredits();
-    ValueTable* table=fn_80131810("credits.val");
+    ValueTable* table=TryLoadValueTable("credits.val");
     if(table) {
-        if(!fn_802ECF00(gCreditsMovie))fn_802E317C("credits: failed to push my movie (%s) onto the stack!",gCreditsMovie);
+        if(!fn_802ECF00(gCreditsMovie))GamePanic("credits: failed to push my movie (%s) onto the stack!",gCreditsMovie);
         FadeInCredits();
         CreditBackgroundFields background;
         CreditsFade fade;
@@ -363,7 +363,7 @@ extern "C" void ShowCredits(int before,u8 allowSkip,int after) {
             index++;
         }
         UpdateMusicTrackIndex(-1);FadeOutCredits();
-        if(!fn_802ECF04())fn_802E317C("credits: failed to pop my movie from the stack!");
+        if(!fn_802ECF04())GamePanic("credits: failed to pop my movie from the stack!");
         FreeValueTable(table);
     }
     if(after)FadeInCredits();
@@ -395,7 +395,7 @@ extern "C" void fn_802640C4(CreditItemFields* self,ValueNode* node) {
         state->SetDuration(node->GetFloat("timer",(0.0f)));
         lbl_80498F78.Append(state);
         self->name=0;fn_80264098(self,5);self->data=state;
-    } else fn_802E317C("ValTable_UIDialogMapping: can't handle item type '%s'",type);
+    } else GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'",type);
 }
 
 extern "C" void fn_802643B8(CreditItemFields* self) {
@@ -589,11 +589,11 @@ int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditIt
     return result!=-1;
 }
 
-extern "C" void fn_802658FC(void) { fn_80236954("fade_in"); }
+extern "C" void fn_802658FC(void) { StartSpecialUiAnime("fade_in"); }
 
 extern "C" void fn_80265904(int which, f32* out, f32 t) {
     fn_80236914(which, out, t);
-    if (fn_8023695C("fade_in") == 2) { fn_80216CA8(); SetWidgetWindowResult(0); }
+    if (GetSpecialUiAnimeState("fade_in") == 2) { fn_80216CA8(); SetWidgetWindowResult(0); }
 }
 
 extern "C" void FadeInCredits(void) {
@@ -606,11 +606,11 @@ extern "C" void FadeInCredits(void) {
     UIDoMappedDialog(&desc,-999,-999,1);
 }
 
-extern "C" void fn_80265A28(void) { fn_80236954("fade_out"); }
+extern "C" void fn_80265A28(void) { StartSpecialUiAnime("fade_out"); }
 
 extern "C" void fn_80265A34(int which, f32* out, f32 t) {
     fn_80236914(which, out, t);
-    if (fn_8023695C("fade_out") == 2) { fn_80216CA8(); SetWidgetWindowResult(0); }
+    if (GetSpecialUiAnimeState("fade_out") == 2) { fn_80216CA8(); SetWidgetWindowResult(0); }
 }
 
 extern "C" void FadeOutCredits(void) {

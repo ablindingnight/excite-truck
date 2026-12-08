@@ -41,7 +41,7 @@ struct ModelChunks {
 };
 
 extern "C" {
-ModelChunks* fn_802C6C34(s32 model);
+ModelChunks* GetModelInfo(s32 model);
 s32 fn_802C7A38(int a, const BFrame* m, s32 n);
 void TransformPointByMtx(BVec* out, const BVec* v, const BFrame* m);
 void TransposeMat3(Mtx33* m);
@@ -156,7 +156,7 @@ extern "C" {
 void RotateBoneVector(BVec* out, const BVec* in, const BFrame* m);
 
 BoneSet* GetModelBoneSet(s32 model) {
-    ModelChunks* d = fn_802C6C34(model);
+    ModelChunks* d = GetModelInfo(model);
     for (int i = 0; i < d->count; i++) {
         u32* c = d->chunks[i];
         if (*c == 'MRBN') {

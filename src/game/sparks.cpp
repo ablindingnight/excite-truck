@@ -105,13 +105,13 @@ void fn_8028E584(void* e, const void* p, const void* v);
 Chunks* fn_802929D8(int type, const char* base, int inst, const char* remap);
 SparkNode* FindTrackEffectNode(const char* name);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void fn_802C8E48(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
+void EndStripDraw(void);
 const Vec* GetLightDirection(void);
 f32 fn_802C9A4C(f32 lod);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 double sin(double x);
 double cos(double x);
@@ -628,7 +628,7 @@ SparkSys::SparkSys(int n, f32 l) {
     max = n;
     life = l;
     invLife = 1.0f / l;
-    tex = fn_802CAC28("spark.tex", 0);
+    tex = LoadTextureByName("spark.tex", 0);
     lod = log2(40.0f / 3.0f);
 }
 
@@ -671,7 +671,7 @@ void SparkSys::Draw(void) {
         } else {
             DrawAll(&cam, &cam);
         }
-        fn_802C8D74();
+        EndTexturedDraw();
         fn_802C9A4C(old);
     }
     views[view] = cam;
@@ -771,19 +771,19 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
         q[2].z = q[0].z + d.z;
         TAddS(&q[2], &q[2], &u, 0.075f);
         TAddS(&q[3], &q[2], &cam->basis[0], 0.075f);
-        fn_802C8E00(q[0].x, q[0].y, q[0].z, 0.0f, 1.0f, color, 0);
-        fn_802C8E00(q[1].x, q[1].y, q[1].z, 1.0f, 1.0f, color, 0);
-        fn_802C8E00(q[2].x, q[2].y, q[2].z, 0.0f, 0.0f, color, 1);
-        fn_802C8E00(q[3].x, q[3].y, q[3].z, 1.0f, 0.0f, color, 1);
+        AddStripDrawVertex(q[0].x, q[0].y, q[0].z, 0.0f, 1.0f, color, 0);
+        AddStripDrawVertex(q[1].x, q[1].y, q[1].z, 1.0f, 1.0f, color, 0);
+        AddStripDrawVertex(q[2].x, q[2].y, q[2].z, 0.0f, 0.0f, color, 1);
+        AddStripDrawVertex(q[3].x, q[3].y, q[3].z, 1.0f, 0.0f, color, 1);
     }
-    fn_802C8E48();
+    EndStripDraw();
 }
 
 ShardSys::ShardSys(int n) {
     pts = new ("shard tab") Shard[n];
     count = 0;
     max = n;
-    tex = fn_802CAC28("shard.tex", 0);
+    tex = LoadTextureByName("shard.tex", 0);
     lod = log2(10.0);
 }
 
@@ -894,15 +894,15 @@ void ShardSys::Draw(void) {
             }
             u32 color = ShadeColor(r, light);
             Vec p;
-            fn_802C8E00(s->pos.x, s->pos.y, s->pos.z, 0.0f, 1.0f, color, 0);
+            AddStripDrawVertex(s->pos.x, s->pos.y, s->pos.z, 0.0f, 1.0f, color, 0);
             TAddS(&p, &s->pos, (const Vec*)r.m[0], 0.1f);
-            fn_802C8E00(p.x, p.y, p.z, 1.0f, 1.0f, color, 0);
+            AddStripDrawVertex(p.x, p.y, p.z, 1.0f, 1.0f, color, 0);
             TAddS(&p, &s->pos, (const Vec*)r.m[2], 0.1f);
-            fn_802C8E00(p.x, p.y, p.z, 0.0f, 0.0f, color, 1);
+            AddStripDrawVertex(p.x, p.y, p.z, 0.0f, 0.0f, color, 1);
         }
-        fn_802C8E48();
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
     fn_802C9A4C(old);
 }
 

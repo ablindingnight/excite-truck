@@ -11,9 +11,9 @@ char* strchr(const char* s, int c);
 void* memset(void* dst, int c, size_t n);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // resource exists
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 handle);
 void* GetGxTexture(s32 handle);
 u32 ReadTexturePixel(void* tex, int x, int y);
@@ -51,7 +51,7 @@ s32 LoadWeightTexture(const char* name) {
         ok = 1;
     }
     if (ok) {
-        return fn_802CAC28(name, 0);
+        return LoadTextureByName(name, 0);
     }
     return -2;
 }
@@ -116,7 +116,7 @@ void LoadLayerWeightMaps(void) {
         SafeSprintf(buf, sizeof(buf), "%s_%c.tex", names[i / 3], chans[i % 3]);
         gLayerWeightTextureHandles[i] = LoadWeightTexture(buf);
         if (gLayerWeightTextureHandles[i] == -2) {
-            fn_802E317C("lweight: no matmap texture for layer %d?", i);
+            GamePanic("lweight: no matmap texture for layer %d?", i);
         }
         lbl_804C00B0[i] = (gLayerWeightTextureHandles[i] == -2) ? NULL : GetGxTexture(gLayerWeightTextureHandles[i]);
     }

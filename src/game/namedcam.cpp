@@ -326,7 +326,7 @@ void fn_8026A51C(CamRec* c, u8* own, int idx);
 int fn_801B89F8(void);
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 int GetPhysViewCount(void);
-u8* fn_802678E4(int slot);
+u8* GetCameraRec(int slot);
 f32 fn_802704E0(int mode, f32 t);
 void ResetGroundHint(s16* h);
 void TransposeMat3(Mat3* m);  // transpose
@@ -430,7 +430,7 @@ void StartReturnToCarCam(int slot) {
     CamPose rel;
     Mat3 inv;
     CamVec3 axis;
-    CamRec* src = (CamRec*)fn_802678E4(slot);
+    CamRec* src = (CamRec*)GetCameraRec(slot);
     lbl_804A0C60[slot] = *src;
     CamRec* rec = &lbl_804A0C60[slot];
     lbl_804A15C0[slot] = 0.0f;

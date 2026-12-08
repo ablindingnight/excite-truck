@@ -423,12 +423,12 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 ChalPath* GetChallengePath(int a);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 int GetLastKeyChannel(void);
-void fn_80137C84(int pad, int slot);
+void SetPlayerController(int pad, int slot);
 void RunEventStart(CareerRun* r);
 int fn_802E8D84(void);
-void fn_802E7128(void);
+void SaveMemCard(void);
 extern u8 lbl_8055F3E8;
 extern ChalPath* lbl_8055F3E4;
 }
@@ -508,7 +508,7 @@ static inline void BuildMap(PathScreenBuf* s) {
     if (s->sound) {
         s->sound->SetVolume(1.0f);
     } else {
-        fn_802E317C("Error creating unlock sound in MCHALLENGEMODE!");
+        GamePanic("Error creating unlock sound in MCHALLENGEMODE!");
     }
 }
 
@@ -521,7 +521,7 @@ static f32 kGrow = 0.5f;
 static f32 kShrink = 0.5f;
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 GarageChassisList* CreateChassisList(int n);
 int SelectVehicleAndColor(u8* a, u8* b, int c, GarageChassisList* list, u32 d);
 
@@ -536,14 +536,14 @@ int ChooseChallengeVehicle(u8* a, u8* b, int track, u32 d) {
     if (t && t->node && ((TrackTable*)t->node)->HasTable("vehicle_map")) {
         chassis = ((TrackTable*)t->node)->GetTable("vehicle_map")->GetString("default_vehicle", 0);
     } else {
-        fn_802E317C("MenuDoChallengeMode::ChooseVehicle - Expecting vehicle_map table and found none!");
+        GamePanic("MenuDoChallengeMode::ChooseVehicle - Expecting vehicle_map table and found none!");
     }
     GarageChassisList* list = 0;
     if (chassis) {
         list = CreateChassisList(1);
         list->Add(chassis, 1, 0);
     } else {
-        fn_802E317C("MenuDoChallengeMode::ChooseVehicle - Default chassis is NULL!");
+        GamePanic("MenuDoChallengeMode::ChooseVehicle - Default chassis is NULL!");
     }
     int r = SelectVehicleAndColor(a, b, 0, list, d);
     delete list;
@@ -574,7 +574,7 @@ static inline void InitMapNodes(u8* p) {  // name unproven (InitializeChallengeM
     if (((PathScreenBuf*)p)->sound) {
         ((PathScreenBuf*)p)->sound->SetVolume(1.0f);
     } else {
-        fn_802E317C("Error creating unlock sound in MCHALLENGEMODE!");
+        GamePanic("Error creating unlock sound in MCHALLENGEMODE!");
     }
     RedrawNodes();
 }
@@ -603,7 +603,7 @@ void RunChallengeEvent(void) {
         FreeScreen(lbl_8055F420);
         SetPlayer(0, driver, vehicle, color);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
-        fn_80137C84(GetLastKeyChannel(), 0);
+        SetPlayerController(GetLastKeyChannel(), 0);
         u8 out[0xB0];
         memset(out, 0, sizeof(out));
         CareerRun run;
@@ -623,7 +623,7 @@ void RunChallengeEvent(void) {
         InitMapNodes(lbl_8055F420);
         bool nowComplete = SCREEN_BUF->AllComplete();
         if (fn_802E8D84()) {
-            fn_802E7128();
+            SaveMemCard();
         }
         if (!wasComplete && nowComplete) {
             lbl_8055F3E8 = 1;
@@ -739,7 +739,7 @@ void MenuDoChallengeMode(int arg) {
                 r = -1;
                 goto done;
             }
-            fn_802E317C("MenuDoChallengeMode: invalid return value from dialog!");
+            GamePanic("MenuDoChallengeMode: invalid return value from dialog!");
         }
     done:;
     } while (r != -1);
@@ -997,7 +997,7 @@ void InitializeChallengeMode(PathScreenBuf* s) {
     if (s->sound) {
         s->sound->SetVolume(1.0f);
     } else {
-        fn_802E317C("Error creating unlock sound in MCHALLENGEMODE!");
+        GamePanic("Error creating unlock sound in MCHALLENGEMODE!");
     }
     RedrawNodes();
 }

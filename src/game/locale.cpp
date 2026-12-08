@@ -17,11 +17,11 @@ void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
 int atoi(const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
-int fn_8012C4D8(void* p);
-void fn_8012BEF0(const char* name);  // ResourceSetLoad
+int ReleaseResource(void* p);
+void LoadResourceSetNow(const char* name);  // ResourceSetLoad
 void fn_8012BF24(const char* name);  // ResourceSetUnload
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
@@ -456,7 +456,7 @@ void LoadLanguageFile(int lang) {
     if (lang >= 0 && lang < sizeof(gLanguages) / sizeof(gLanguages[0])) {
         UnloadCurrentLanguage();
         BumpLocaleVersion();
-        fn_8012BEF0(gLanguages[lang].res);
+        LoadResourceSetNow(gLanguages[lang].res);
         {
             const char* name = "lang.lng";
             s32 size = 0;
@@ -465,7 +465,7 @@ void LoadLanguageFile(int lang) {
             void* data = ResourceGet(name, 'LANG', &version, &size, 0, &swap);
             if (data) {
                 memcpy(s_lang.buf, data, size);
-                fn_8012C4D8(data);
+                ReleaseResource(data);
                 if (version == 1) {
                     FixLanguageFileEntries((LangFile*)s_lang.buf);
                 } else {
@@ -491,7 +491,7 @@ const char* fn_80131264(const char* key) { return LookupLocalizedString(key); }
 const char* fn_80131268(const char* key) { return GetLocalizedString(key); }
 
 char* LocaleUnXlator(char* dst, const char* src) {
-    fn_802E317C("LocaleUnXlator - really shouldn't use this in non-DEBUG mode");
+    GamePanic("LocaleUnXlator - really shouldn't use this in non-DEBUG mode");
     SafeStrCopy(dst, src, 300);
     return dst;
 }

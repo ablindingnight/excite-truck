@@ -15,13 +15,13 @@ void RenderTextWithOutline(void);
 void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int flags, f32 scale, f32 z, f32 alpha);
 s32 gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(s32 font);
-int fn_80232B70(int font);
+int GetGTextFontHeight(int font);
 void ResetTransformMatrix(PlainValMatrix* cam);
 void SetRenderCamera(PlainValMatrix* cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void BeginTexturedDrawWorld(s32 tex);
 void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 }
 
 extern s32 gScreenWidth;  // screen width
@@ -81,7 +81,7 @@ void fn_802389E4(void) {
     fn_802344C4(0);
 }
 
-int GetUITextHeight(void) { return 0.4f * fn_80232B70(lbl_8055F0D4); }
+int GetUITextHeight(void) { return 0.4f * GetGTextFontHeight(lbl_8055F0D4); }
 
 void fn_80238A74(int x, int y, const char* text, u32 color) { DrawUIOverlayText(x, y - 3, text, color, 9); }
 
@@ -93,11 +93,11 @@ void DrawUITextF(int x, int y, u32 color, const char* fmt, ...) {
     fn_80238A74(x, y, buf, color);
 }
 
-void fn_80238B44(int x0, int y0, int x1, int y1, u32 color) {
+void DrawUIRect(int x0, int y0, int x1, int y1, u32 color) {
     BeginTexturedDrawWorld(-1);
     DrawFilledRect(x0 - gScreenWidth / 2, gScreenHeight / 2 - y0, x1 - gScreenWidth / 2, gScreenHeight / 2 - y1,
                 color);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 }  // extern "C"

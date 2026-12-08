@@ -23,7 +23,7 @@ int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
 void DebugPrint(const char* fmt, ...);  // debug print
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 u8* GetRaceCarRec(int car);
 int GetRacerCount(void);  // racer count
@@ -189,7 +189,7 @@ ModuleTag lbl_8055E948;
 static UnkStatic123 lbl_804422D8;
 UnkStatic7F lbl_8055E950;
 Rumble gRumbleSound;
-ASText lbl_80442310;
+ASText gActionText;
 FixedArr<ActionSequence*, 64> gActionSequences;
 u8 lbl_8055E954;  // started
 
@@ -280,8 +280,8 @@ inline void DrawTitle(u32 color, const char* s) { DrawFormattedString(color, 12,
 inline void DrawLine(u32 color, f32 y, const char* s) { DrawFormattedString(color, 12, "%s", 1.0f, 0.0f, y, s); }
 
 extern "C" void fn_801D490C(void) {
-    f32 dur = lbl_80442310.duration;
-    f32 start = lbl_80442310.start;
+    f32 dur = gActionText.duration;
+    f32 start = gActionText.start;
     f32 now = gPhysicsTime;
     if (now < start + dur) {
         f32 a = 1.0f;
@@ -298,9 +298,9 @@ extern "C" void fn_801D490C(void) {
         }
         char* line;
         u32 color = (((int)(255.0f * a) << 24) | 0xFFFFFF) & ~0xFF;
-        DrawTitle(color, lbl_80442310.title);
+        DrawTitle(color, gActionText.title);
         char buf[0x40];
-        SafeStrCopy(buf, lbl_80442310.text, 0x40);
+        SafeStrCopy(buf, gActionText.text, 0x40);
         f32 y = 100.0f;
         line = buf;
         while (line && *line) {
@@ -481,7 +481,7 @@ void UpdateEngineSound(void) {
 }
 
 void LoadActionSequences(const char* file) {
-    ValueTable* t = fn_80131810(file);
+    ValueTable* t = TryLoadValueTable(file);
     if (!t) {
         DebugPrint("ActionSequence: can't load value file %s", file);
         return;
@@ -720,7 +720,7 @@ void FindAndDisableRingSet(const char* name);  // switch a ring set off
 extern "C" Sound3D* CreateSound2D(const char* name, int flags);  // 2D sound
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* FindMorphGroupByName(const char* name);     // find morph group
 void SetMorphGroupPosition(void* group, f32 t);    // set morph group position
 int CheckRegionExists(void* group, int index);  // morph group contains index
@@ -800,7 +800,7 @@ public:
                 to = pos1;
                 break;
             default:
-                fn_802E317C("bad ActionSequenceEvent::Direction '%d' in Begin!", dir);
+                GamePanic("bad ActionSequenceEvent::Direction '%d' in Begin!", dir);
                 break;
             }
             state = 2;
@@ -1770,11 +1770,11 @@ int Text_ASE::State(void) { return state; }
 
 int Text_ASE::Begin(int reverse) {
     if (state == 1) {
-        lbl_80442310.duration = length;
+        gActionText.duration = length;
         const f32 start = gPhysicsTime;
-        lbl_80442310.start = start;
-        SafeStrCopy(lbl_80442310.title, title, 0x40);
-        SafeStrCopy(lbl_80442310.text, text, 0x40);
+        gActionText.start = start;
+        SafeStrCopy(gActionText.title, title, 0x40);
+        SafeStrCopy(gActionText.text, text, 0x40);
         state = 3;
         return 1;
     }

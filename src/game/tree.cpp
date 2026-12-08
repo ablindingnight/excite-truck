@@ -26,13 +26,13 @@ extern "C" {
 double sqrt(double x);
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // resource exists
 void* ResourceGet(const char* name, u32 magic, u32* version, int a, int b, u8* swapped);  // load resource
-void fn_8012C4D8(void* p);                                                               // free resource
-ValueTable* fn_80131810(const char* name);
+void ReleaseResource(void* p);                                                               // free resource
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-s32 fn_802CAC28(const char* name, int a);  // texture handle
+s32 LoadTextureByName(const char* name, int a);  // texture handle
 void gxForgetTexture(s32 tex);
 int GetSurfaceTypeId(const char* name);  // surface type by name
 void fn_80127464(void);             // keep alive
@@ -48,7 +48,7 @@ f32 GetWorldTime(void);
 int fn_8020403C(void);
 void* GetSwlMapTexture(void);
 void BeginTexturedDrawWorld(void* p);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void BeginGroundModelBatch(s32 model, s32 tex);
 void EndGroundModelBatch(void);
 void BeginGroundDraw(void);
@@ -73,7 +73,7 @@ struct TModelData {
 };
 
 extern "C" {
-const char* fn_802C9C24(TModelData* d);
+const char* GetImageRefName(TModelData* d);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 TModel* fn_802B2C34(void* (*load)(const char*), const char* name);
 struct ModelInfo;
@@ -244,7 +244,7 @@ s32 CheckResourceExists(const char* name) {
         ok = 1;
     }
     if (ok) {
-        return fn_802CAC28(name, 0);
+        return LoadTextureByName(name, 0);
     }
     return -2;
 }
@@ -279,9 +279,9 @@ void LinkTreeCells(TArray<TCell>* a) {
 s32 GetModelId(TModel* m) { return m->data->id; }
 
 s32 GetTreeTexture(const TModel* m) {
-    const char* name = fn_802C9C24(m->data);
+    const char* name = GetImageRefName(m->data);
     if (!ResourceExists(name)) {
-        fn_802E317C("tree: Missing texture %s", name);
+        GamePanic("tree: Missing texture %s", name);
     }
     return fn_802B110C(CheckResourceExists, name);
 }
@@ -419,7 +419,7 @@ static inline void ReadCyl(TreeType* t, ValueNode* n, RVec3& c) {
 
 void LoadTreeClassData(void) {
     TreeType* t;
-    gTreeClassTable = fn_802B561C(fn_80131810, "treeclass.val");
+    gTreeClassTable = fn_802B561C(TryLoadValueTable, "treeclass.val");
     if (gTreeClassTable) {
         ValueNode* n;
         for (int i = 0; (n = gTreeClassTable->GetChild(i)) != 0; i++) {
@@ -563,7 +563,7 @@ void LoadTreeListFile(void) {
                 LoadTreeSet(e, t);
             }
         } else {
-            fn_802E317C("tree: bad treelist version %d", version);
+            GamePanic("tree: bad treelist version %d", version);
         }
     }
 }
@@ -696,7 +696,7 @@ static inline void DrawTreeType(int i) {
             }
         }
         EndGroundModelBatch();
-        fn_802C8D74();
+        EndTexturedDraw();
         near = t->set->near;
         list2 = t->set->list;
         if (t->farTris <= 10) {
@@ -739,7 +739,7 @@ static inline void DrawTreeType(int i) {
                 }
             }
             EndGroundModelBatch();
-            fn_802C8D74();
+            EndTexturedDraw();
         }
     }
 }
@@ -775,7 +775,7 @@ void FreeTreePreloader(TreePreloader** p);
 void FreeTrees(void) {
     FreeTreeTypeList();
     if (gTreeListFile) {
-        fn_8012C4D8(gTreeListFile);
+        ReleaseResource(gTreeListFile);
         gTreeListFile = 0;
     }
     CleanUpTreeData();
@@ -859,7 +859,7 @@ static inline void DrawFarTrees(int i, f32 range) {
                 }
             }
             EndGroundModelBatch();
-            fn_802C8D74();
+            EndTexturedDraw();
         }
     }
 }

@@ -24,7 +24,7 @@ extern "C" {
 char* strrchr(const char* s, int c);
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 void DebugPrint(const char* fmt, ...);                      // debug print
-void fn_802E317C(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
 void WaitForResourceSet(const char* res);
 const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
@@ -38,7 +38,7 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 RaceCarRec* GetRaceCarRec(int id);
 f32 CalculateFrameTime(void);
 int GetRacerCount(void);
-DeityCar* fn_801B2ED0(int i);
+DeityCar* GetDeityCar(int i);
 V2* FindClosestIdealPoint(V2* p, int a, IdealLineRes* line);  // closest point on a line
 }
 
@@ -277,7 +277,7 @@ public:
         for (i = 0; i < n; i++) {
             FixedList<IdealLineRes*, 8> cand;
             LineSide right;
-            if (fn_801B2ED0(i)->State()->grid.lane > 0.0f) {
+            if (GetDeityCar(i)->State()->grid.lane > 0.0f) {
                 right = kRight;
             } else {
                 right = kLeft;
@@ -316,7 +316,7 @@ public:
     CarLine cars[8];                 // offset 0xE4
 };
 
-// The manager behind fn_80156A40: forwards to the centre line and the racing line source.
+// The manager behind GetRacingLines: forwards to the centre line and the racing line source.
 class RacingLines : public PathSet {
 public:
     RacingLines(LineSource* r, LineSource* c) {
@@ -371,7 +371,7 @@ static inline void InitCenter(CenterSource* c) {
     char buf[0x40];
     c->line = LoadIdealLineResource(BuildTrackFilename(buf, sizeof(buf)));
     if (!c->line) {
-        fn_802E317C("ilresmgr: Can't load \"%s\"", buf);
+        GamePanic("ilresmgr: Can't load \"%s\"", buf);
     }
 }
 
@@ -416,7 +416,7 @@ static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center) {
         }
     }
     if (s->lines.a.count == 0) {
-        fn_802E317C("ilresmgr: I expected at least \"line1\" in the racing line set");
+        GamePanic("ilresmgr: I expected at least \"line1\" in the racing line set");
     }
     {
         ValueNode* regs = set->FindChild("legal_transition_regions");
@@ -470,6 +470,6 @@ void fn_801569FC(void) {
     gRacingLinesPtr = 0;
 }
 
-PathSet* fn_80156A40(void) { return gRacingLinesPtr; }
+PathSet* GetRacingLines(void) { return gRacingLinesPtr; }
 
 }  // extern "C"

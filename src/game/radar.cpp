@@ -17,10 +17,10 @@ extern "C" {
 double sqrt(double x);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int mode);  // layout -> screen
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
-void fn_802C8E48(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
+void EndStripDraw(void);
 u8* GetRaceCarRec(int i);
 int IsCarRacing(int i);
 }
@@ -28,7 +28,7 @@ int IsCarRacing(int i);
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 extern s32 lbl_8055E4D0;    // car count
 
-extern "C" void fn_801476D8(const ArtElem* art, u32 color, s32 tex);
+extern "C" void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
 
 // Camera: common.h's PlainValMatrix.
 extern "C" PlainValMatrix* GetViewCamera(int);
@@ -72,13 +72,13 @@ void DrawRadarBlip(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha
         f32 y;
         u32 color = ((s32)(255.0f * alpha) << 24) | 0xFFFFFF;
         LayoutToScreenPos(&x, &y, fwd.x + (pos->x - side.x), fwd.y + (pos->y - side.y), 0);
-        fn_802C8E00(x, y, 0.0f, art->u0, art->v0, color, 0);
+        AddStripDrawVertex(x, y, 0.0f, art->u0, art->v0, color, 0);
         LayoutToScreenPos(&x, &y, fwd.x + (pos->x + side.x), fwd.y + (pos->y + side.y), 0);
-        fn_802C8E00(x, y, 0.0f, art->u1, art->v0, color, 0);
+        AddStripDrawVertex(x, y, 0.0f, art->u1, art->v0, color, 0);
         LayoutToScreenPos(&x, &y, pos->x - side.x - fwd.x, pos->y - side.y - fwd.y, 0);
-        fn_802C8E00(x, y, 0.0f, art->u0, art->v1, color, 1);
+        AddStripDrawVertex(x, y, 0.0f, art->u0, art->v1, color, 1);
         LayoutToScreenPos(&x, &y, pos->x + side.x - fwd.x, pos->y + side.y - fwd.y, 0);
-        fn_802C8E00(x, y, 0.0f, art->u1, art->v1, color, 1);
+        AddStripDrawVertex(x, y, 0.0f, art->u1, art->v1, color, 1);
     }
 }
 
@@ -121,7 +121,7 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
     f32 dist;
     f32 scale;
     f32 alpha;
-    fn_801476D8(l->FindArt("radar_bg_art"), -1, tex);
+    DrawArtElem(l->FindArt("radar_bg_art"), -1, tex);
     bg = l->FindArt("radar_rect");
     V2 origin = bg->pos;
     V2 corner;
@@ -196,9 +196,9 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
             screen.y = Remap(p.z, range, -range, origin.y, corner.y);
             DrawRadarBlip(l, &screen, &d, i == self, scale, alpha);
         }
-        fn_802C8E48();
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 }  // extern "C"

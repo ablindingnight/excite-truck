@@ -88,7 +88,7 @@ ModuleTag lbl_8055EDC8;
 int gMusicOptionCallback = -1;          // settings callback handle
 u8 lbl_8055EDD0;                // active
 u8 lbl_8055EDD4[2];             // song loaded
-f32 lbl_8055EDD8;               // volume
+f32 gMenuMusicVolume;               // volume
 u8 lbl_8055EDDC;                // playing
 int lbl_8055EDE0;               // current song
 volatile int lbl_8055EDE4;      // requested song
@@ -98,13 +98,13 @@ MusicTrack gMusicPlayerTracks[2];
 extern "C" {
 
 f32 GetMenuMusicVolume(void);
-void fn_8020A5F8(f32 v);
+void SetMusicPlayerVolume(f32 v);
 void fn_8020A634(void);
 
 void SetMusicVolume(void) {
     f32 v = GetMenuMusicVolume();
     GetOrSetOptionFloat(4, "music_volume", &v);
-    fn_8020A5F8(v);
+    SetMusicPlayerVolume(v);
 }
 
 void UpdateMusicVolumeSettings(int ident, int event) {
@@ -113,7 +113,7 @@ void UpdateMusicVolumeSettings(int ident, int event) {
     case 3:
         GetOrSetOptionFloat(ident + 0xC, "player_music_vol", &v);
         SetOptionFloatValue(4, "music_volume", v);
-        fn_8020A5F8(v);
+        SetMusicPlayerVolume(v);
         break;
     case 1:
     case 2:
@@ -122,7 +122,7 @@ void UpdateMusicVolumeSettings(int ident, int event) {
         break;
     case 0:
         SetOptionFloatValue(4, "music_volume", v);
-        fn_8020A5F8(v);
+        SetMusicPlayerVolume(v);
         break;
     }
 }
@@ -159,7 +159,7 @@ void UpdateMusicFadeAndLoad(void) {
             for (part = 0; part < 1; part++) {
                 MusicVoice* v = t->voice;
                 if (v) {
-                    v->SetVolume(lbl_8055EDD8 * fade);
+                    v->SetVolume(gMenuMusicVolume * fade);
                     v->SetUnk64(0.0f);
                     v->SetUnk68(0.0f);
                     if (i == lbl_8055EDE0 && lbl_8055EDDC) {
@@ -178,7 +178,7 @@ void InitializeMusicBuffer(void) {
         gMusicPlayerTracks[i].buf = new ("mus_buf") u8[0x70];
     }
     lbl_8055EDDC = 0;
-    lbl_8055EDD8 = 0.7f;
+    gMenuMusicVolume = 0.7f;
     SetOptionFloatValue(4, "music_volume", 0.7f);
     gMusicOptionCallback = RegisterOptionCallback("Music", SetMusicVolume);
     IdentRegisterCallback(UpdateMusicVolumeSettings);
@@ -228,9 +228,9 @@ void ReleaseMusicPlayer(void) {
     }
 }
 
-f32 GetMenuMusicVolume(void) { return lbl_8055EDD8; }
+f32 GetMenuMusicVolume(void) { return gMenuMusicVolume; }
 
-void fn_8020A5F8(f32 v) { lbl_8055EDD8 = v; }
+void SetMusicPlayerVolume(f32 v) { gMenuMusicVolume = v; }
 
 void PlayMusicTrack(void) {
     DebugPrint("music: play!");

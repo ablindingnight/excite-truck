@@ -104,7 +104,7 @@ extern const char lbl_8055BAB8[4];  // ""
 extern const char lbl_8055B860[8];  // ""
 s32 AchievementsGetLevelThreshold(int category, int level);
 extern "C" {
-u8* fn_802CAC28(const char* name, int a);
+u8* LoadTextureByName(const char* name, int a);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 }
 
@@ -155,7 +155,7 @@ int AchievementsGetLevelCount(int category);
 extern "C" void FormatIntWithPrefix(char* buf, s32 size, s32 value);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" int strcasecmp(const char* a, const char* b);
-extern "C" void fn_80236954(const char* name);
+extern "C" void StartSpecialUiAnime(const char* name);
 extern "C" void fn_80236958(const char* name);
 extern "C" f32 GetUIFrameTime(void);
 extern "C" void SetWidgetWindowResult(int);
@@ -200,7 +200,7 @@ public:
         rot[8] = 1.0f;
         model[0] = 0;
         level[0] = 0;
-        env = fn_802CAC28("tr_env.tex", 0);
+        env = LoadTextureByName("tr_env.tex", 0);
         shown = 0;
         levelNum = 5;
     }
@@ -609,7 +609,7 @@ void LoadAchievementSounds(void);
 void DeleteAchievementView(void);
 int RenderAchievementViewer(u8* p);
 int DrawAchievementTrophyView(u8* p);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 
 // Tally run: every category that changed since the last visit counts up in turn.
 void TallyRunAchievements(void) {
@@ -664,7 +664,7 @@ void MenuDoAchievementsViewer(void) {
             run = 0;
             break;
         default:
-            fn_802E317C("MenuDoAchievementsViewer: bad return value %d from do_accumulate_single_achievement", r);
+            GamePanic("MenuDoAchievementsViewer: bad return value %d from do_accumulate_single_achievement", r);
             break;
         }
     }
@@ -756,10 +756,10 @@ extern f32 lbl_80498EAC[3];  // smoothed view direction
 
 extern "C" {
 int ReadJoyStatus(ViewPad* pad, int chan);
-void fn_80144DAC(f32* dst, const f32* src);
-f32 fn_80144CC8(f32 x);
-void fn_801BFEBC(f32* v, f32 x, f32 y, f32 z);
-void fn_801F3198(f32* v);
+void CopyVec3(f32* dst, const f32* src);
+f32 SquareFloat(f32 x);
+void SetVec3Xyz(f32* v, f32 x, f32 y, f32 z);
+void NormalizeVec3(f32* v);
 f32 GetAbsoluteValue(f32 x);
 void CalculateVectorCrossProduct(f32* out, const f32* a, const f32* b);
 Mat3* GetCameraMatrix(void);
@@ -793,13 +793,13 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         lbl_8055F398 += dt * (3.1415927f * (minus + plus));
         Vec3Storage v;
         if (pad.flags & 0x20) {
-            fn_80144DAC(&v.x, pad.dir);
+            CopyVec3(&v.x, pad.dir);
         } else {
-            fn_801BFEBC(&v.x, pad.x, -fn_8025ADF4(Max(0.0f, 1.0f - fn_80144CC8(pad.x) + fn_80144CC8(pad.y))), pad.y);
+            SetVec3Xyz(&v.x, pad.x, -fn_8025ADF4(Max(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
         }
         fn_8025AD8C((u8*)rot, lbl_80498EAC, lbl_80498EAC, &v.x, dt);
-        fn_801BFEBC(&rot[3], lbl_80498EAC[0], -lbl_80498EAC[1], lbl_80498EAC[2]);
-        fn_801F3198(&rot[3]);
+        SetVec3Xyz(&rot[3], lbl_80498EAC[0], -lbl_80498EAC[1], lbl_80498EAC[2]);
+        NormalizeVec3(&rot[3]);
     }
     VPos side(1.0f, 0.0f, 0.0f);
     VPos fwd(0.0f, 0.0f, 1.0f);
@@ -815,11 +815,11 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         CalculateVectorCrossProduct(&b.x, &rot[3], &fwd.x);
         LerpVec3(r, &a.x, &b.x, Remap(0.707f, 0.996f, 0.0f, 1.0f, tilt));
         CalculateVectorCrossProduct(&rot[6], r, &rot[3]);
-        fn_801F3198(&rot[6]);
+        NormalizeVec3(&rot[6]);
         CalculateVectorCrossProduct(rot, &rot[3], &rot[6]);
     } else {
         CalculateVectorCrossProduct(&rot[6], &side.x, &rot[3]);
-        fn_801F3198(&rot[6]);
+        NormalizeVec3(&rot[6]);
         CalculateVectorCrossProduct(rot, &rot[3], &rot[6]);
     }
     Mat3 spin;
@@ -880,14 +880,14 @@ void SubtractVec3(f32* out, const f32* a, const f32* b);
 void AddVec3(f32* out, const f32* a, const f32* b);
 void DebugPrint(const char* fmt, ...);
 u32 SetRenderAmbientColor(u32 c);
-u32 fn_802C9994(u32 c);
+u32 SetRenderLightColor(u32 c);
 f32 SetRenderLightScale(f32 v);
 ValVec3* GetLightDirection(void);
 void SetRenderLightDirection(const ValVec3* d);
 void fn_802D7554(int on);
 void* GetGxTexture(s32 tex);
 void LoadEnvironmentMapTexture(void*);
-void fn_802C744C(s32 model, u8* m);
+void DrawWholeModel(s32 model, u8* m);
 
 }  // extern "C"
 
@@ -913,7 +913,7 @@ inline void AchievementTrophyModel::Place(void) {
         u8* m = (u8*)GetCameraMatrix();
         AddScaledVec3(&xform[9], (f32*)(m + 0x24), (f32*)(m + 0x18), Max(d, nearD));
         Vec3Storage c;
-        fn_801BFEBC(&c.x, GetRangeMidpoint(bounds), GetRangeMidpoint(bounds + 2), GetRangeMidpoint(bounds + 4));
+        SetVec3Xyz(&c.x, GetRangeMidpoint(bounds), GetRangeMidpoint(bounds + 2), GetRangeMidpoint(bounds + 4));
         RotateBoneVector(&c.x, &c.x, (u8*)xform);
         SubtractVec3(&xform[9], &xform[9], &c.x);
         AddVec3(&xform[9], &xform[9], (f32*)(cam + 0x24));
@@ -931,18 +931,18 @@ inline void AchievementTrophyModel::Draw(void) {
     dir.y = -0.7f;
     dir.z = 0.7f;
     u32 oldAmb = SetRenderAmbientColor(0xFF646464);
-    u32 oldDiff = fn_802C9994(0xFFB4B4B4);
+    u32 oldDiff = SetRenderLightColor(0xFFB4B4B4);
     f32 oldSpec = SetRenderLightScale(1.0f);
     ValVec3 saved = *GetLightDirection();
     SetRenderLightDirection(&dir);
     fn_802D7554(1);
     LoadEnvironmentMapTexture(GetGxTexture((s32)env));
     Perspective persp(0.1f, 100.0f, lbl_8055F39C);
-    fn_802C744C(handle, (u8*)xform);
+    DrawWholeModel(handle, (u8*)xform);
     fn_802D7554(0);
     SetRenderLightDirection(&saved);
     SetRenderLightScale(oldSpec);
-    fn_802C9994(oldDiff);
+    SetRenderLightColor(oldDiff);
     SetRenderAmbientColor(oldAmb);
 }
 
@@ -1041,7 +1041,7 @@ inline void AchView::Exit(void) {}
 // sound), then shows the level arrows and markers.
 inline void AchView::Update(void) {
     if (strcasecmp(previousModelName, modelName) != 0 && modelName.text[0]) {
-        fn_80236954("trophy_present");
+        StartSpecialUiAnime("trophy_present");
         previousModelName.CopyFrom(modelName);
     }
     if (lbl_8055F3A0 && tally >= 0.8f) {

@@ -49,21 +49,21 @@ f32 fn_801DCF48(int a, f32 x, f32 z);                          // terrain height
 void fn_802BE07C(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
 void SetRenderCamera(const EFrame* cam);
 void SetRenderClearColor(u32 color);
-void fn_802C87B4(int x, int y, int w, int h);
-void fn_802C88BC(int a);
+void SetRenderViewport(int x, int y, int w, int h);
+void ClearRenderScreen(int a);
 void BeginTexturedDrawWithMatrix(s32 tex, const EFrame* m);
 void BeginTexturedDrawWorld(s32 tex);
 void Begin2DDraw(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void fn_802C8DB8(EVtx* v, int nv, const u16* idx, int ni);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
-void fn_802C8E48(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
+void EndStripDraw(void);
 void fn_802C9294(s32 rt, int a);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 ValVec3* GetLightDirection(void);
 void* GetGxTexture(s32 tex);
-s32 fn_802CAC28(const char* name, int a);
+s32 LoadTextureByName(const char* name, int a);
 void gxForgetTexture(s32 tex);
 void SetTextureName(s32 tex, const char* name);
 void SetTexturePriorities(s32 tex, int a, int b);
@@ -95,7 +95,7 @@ s32 lbl_8055ED14;  // mode
 u8 lbl_8055ED18;
 s32 lbl_8055ED1C;  // current object texture
 
-TFixed<EnvTex, 64> lbl_8048897C;
+TFixed<EnvTex, 64> gEnvTextures;
 EFrame lbl_80488B88;
 
 
@@ -151,7 +151,7 @@ void DrawEnvMapPreview(s32 rt) {
         v[1].color = c;
         v[0].color = c;
         fn_802C8DB8(v, 4, idx, 6);
-        fn_802C8D74();
+        EndTexturedDraw();
     }
 }
 
@@ -167,11 +167,11 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 y = -dir.y;
     f32 elev = 180.0f * (f32)asin(0.0f > y ? 0.0f : y) / 3.1415927f;
     void* result = 0;
-    EnvTex* e = lbl_8048897C.data + 1;
-    for (int i = 1; i < lbl_8048897C.n; e++, i++) {
+    EnvTex* e = gEnvTextures.data + 1;
+    for (int i = 1; i < gEnvTextures.n; e++, i++) {
         if (e->idx > elev) {
-            EnvTex* b = &lbl_8048897C.data[i];
-            EnvTex* a = &lbl_8048897C.data[i - 1];
+            EnvTex* b = &gEnvTextures.data[i];
+            EnvTex* a = &gEnvTextures.data[i - 1];
             f32 t = InvLerp(a->idx, b->idx, elev);
             t = 1.0f < t ? 1.0f : t;
             t = t > 0.0f ? t : 0.0f;
@@ -184,8 +184,8 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
         }
     }
     if (!result) {
-        int last = lbl_8048897C.n - 1;
-        result = GetGxTexture(lbl_8048897C.data[last].tex);
+        int last = gEnvTextures.n - 1;
+        result = GetGxTexture(gEnvTextures.data[last].tex);
     }
     fn_802D30DC(result);
 }
@@ -258,17 +258,17 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         p.x = -181.01926f;
         p.y = 181.01926f;
         Rotate(&p, a);
-        fn_802C8E00(p.x, 0.0f, p.y, -0.20710647f, -0.20710647f, -1, 0);
+        AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, -0.20710647f, -1, 0);
         Rotate(&p, -1.5707963705062866);
-        fn_802C8E00(p.x, 0.0f, p.y, 1.2071065f, -0.20710647f, -1, 0);
+        AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, -0.20710647f, -1, 0);
         p.x *= -1.0f;
         p.y *= -1.0f;
-        fn_802C8E00(p.x, 0.0f, p.y, -0.20710647f, 1.2071065f, -1, 1);
+        AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, 1.2071065f, -1, 1);
         Rotate(&p, 1.5707963705062866);
-        fn_802C8E00(p.x, 0.0f, p.y, 1.2071065f, 1.2071065f, -1, 1);
-        fn_802C8E48();
+        AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, 1.2071065f, -1, 1);
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 #define ENV_PROJECT(m, w, d, sx, sy)                                      d.x = (w).x - (m)->pos.x;                                             d.y = (w).y - (m)->pos.y;                                             d.z = (w).z - (m)->pos.z;                                             {                                                                         f32 x = Dot3(d.x, (m)->x.x, d.y, (m)->x.y, d.z, (m)->x.z);             f32 y = Dot3(d.x, (m)->y.x, d.y, (m)->y.y, d.z, (m)->y.z);             f32 z = Dot3(d.x, (m)->z.x, d.y, (m)->z.y, d.z, (m)->z.z);             d.x = x;                                                              d.y = y;                                                              d.z = z;                                                          }                                                                     {                                                                         f32 len = PSVECMag((const Vec*)&d);                                               if (0.01f > len) {                                                        len = 0.01f;                                                      }                                                                     f32 s = 1.0f / len;                                                   d.x *= s;                                                             d.y *= s;                                                             d.z *= s;                                                         }                                                                     sx = 73.98844f * d.x / (1.0f + d.y);                                  sy = 73.98844f * d.z / (1.0f + d.y);
@@ -301,17 +301,17 @@ void DrawEnvironmentRings(EFrame* m) {
                 ValVec3 d;
                 ENV_PROJECT(m, w, d, sx, sy);
             }
-            fn_802C8E00(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
+            AddStripDrawVertex(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
             w.y = -200.0f;
             {
                 ValVec3 d;
                 ENV_PROJECT(m, w, d, sx, sy);
             }
-            fn_802C8E00(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
+            AddStripDrawVertex(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
         }
     }
-    fn_802C8E48();
-    fn_802C8D74();
+    EndStripDraw();
+    EndTexturedDraw();
 }
 
 // Object silhouettes: a camera-facing w x h quad over each of the n points.
@@ -348,7 +348,7 @@ static inline f32 SideLen(f32 x, f32 y) { return sqrt(x * x + y * y); }
 void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
     if (tex != lbl_8055ED1C) {
         lbl_8055ED1C = tex;
-        fn_802C8D74();
+        EndTexturedDraw();
         BeginTexturedDrawWorld(lbl_8055ED1C);
         fn_802D3ECC(lbl_8055ECF0);
     }
@@ -391,11 +391,11 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
                     EnvProject(m, q, e, sx, sy);
                     f32 u = hi ? 1.0f : 0.0f;
                     f32 v = lo ? 1.0f : 0.0f;
-                    fn_802C8E00(sx, 0.0f, sy, u, v, 0xFF404040, k >= 2);
+                    AddStripDrawVertex(sx, 0.0f, sy, u, v, 0xFF404040, k >= 2);
                 }
             }
         }
-        fn_802C8E48();
+        EndStripDraw();
     }
 }
 
@@ -404,7 +404,7 @@ void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
     BeginTexturedDrawWorld(-1);
     lbl_80488B88 = *m;
     fn_802BE07C(&cam->pos, DrawEnvMapTreeBatch);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void DrawEnvironmentRingsAtPosition(const ValVec3* v, const EFrame* cam, EFrame* m) {
@@ -437,10 +437,10 @@ void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
         view.z.y = -1.0f;
         view.z.z = 0.0f;
         SetRenderCamera(&view);
-        fn_802C87B4(0, 0, 0x100, 0x100);
+        SetRenderViewport(0, 0, 0x100, 0x100);
         SetupCameraProjection(1.0f, 512.0f, 1.5707964f);
         SetRenderClearColor(0xFF00FF00);
-        fn_802C88BC(-1);
+        ClearRenderScreen(-1);
         EFrame out;
         DrawEnvMapSky(v, cam, &out);
         if (fn_80202BE4() == 0 && objects) {
@@ -460,16 +460,16 @@ void LoadEnvironmentMaps(int mode) {
     if (mode == 1) {
         tn = "shwenv.tex";
     }
-    gCarEnvMapTexture = fn_802CAC28(tn, 0);
-    gAmbientMapTexture = fn_802CAC28("ambmap.tex", 0);
-    gImapTexture = fn_802CAC28("imap.tex", 0);
+    gCarEnvMapTexture = LoadTextureByName(tn, 0);
+    gAmbientMapTexture = LoadTextureByName("ambmap.tex", 0);
+    gImapTexture = LoadTextureByName("imap.tex", 0);
     for (int i = 0; i < 90; i++) {
         SafeSprintf(buf, 32, "imap%d.tex", i);
         if (ResourceExists(buf)) {
             EnvTex e;
-            e.tex = fn_802CAC28(buf, 0);
+            e.tex = LoadTextureByName(buf, 0);
             e.idx = i;
-            lbl_8048897C.Push(e);
+            gEnvTextures.Push(e);
         }
     }
     gEnvMapRenderTarget = CreateRenderTargetTexture(0x100, 0x100, 0, 1);
@@ -498,10 +498,10 @@ void FreeEnvMaps(void) {
     ForgetEnvMapTexture(&gImapTexture);
     fn_802D050C(0);
     fn_802D30DC(0);
-    for (int i = 0; i < lbl_8048897C.n; i++) {
-        ForgetEnvMapTexture(&lbl_8048897C.data[i].tex);
+    for (int i = 0; i < gEnvTextures.n; i++) {
+        ForgetEnvMapTexture(&gEnvTextures.data[i].tex);
     }
-    lbl_8048897C.n = 0;
+    gEnvTextures.n = 0;
 }
 
 void UpdateEnvMaps(const EFrame* cam, const ValVec3* v, int objects) {

@@ -17,8 +17,8 @@ char* strstr(const char* s, const char* sub);
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-u32 fn_80132E7C(const void* p, s32 n);   // crc
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+u32 ComputeCrc32(const void* p, s32 n);   // crc
 int LoadFileWithName(const char* path);       // open
 s32 GetFileSize(int fd);                 // file size
 void FileClose(int* fd);               // close
@@ -129,7 +129,7 @@ void ValidateResourceSetReferences(ResourceSet* set);
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
-int fn_8012C4D8(void* p);
+int ReleaseResource(void* p);
 void fn_8012D908(const char* name);
 }
 
@@ -145,13 +145,13 @@ static inline void FourCC(char* s, u32 v) {
 inline ResToc* GetToc(const char* name);
 
 extern "C" {
-void fn_8012BEF0(const char* name);
+void LoadResourceSetNow(const char* name);
 void fn_8012BF24(const char* name);
 }
 
 class TocLib {
 public:
-    TocLib(void) { fn_8012BEF0("tocres.res"); }
+    TocLib(void) { LoadResourceSetNow("tocres.res"); }
     ~TocLib(void) { fn_8012BF24("tocres.res"); }
     // Reads one table of contents again if its file has changed.
     void ReloadFile(const char* name) {
@@ -175,7 +175,7 @@ public:
                                         name, th.count, toc->count);
                         }
                     }
-                    fn_8012C4D8(toc);
+                    ReleaseResource(toc);
                 } else {
                     DebugPrint("reload: no eth for %s", name);
                 }
@@ -211,7 +211,7 @@ inline ResToc* GetToc(const char* name) {
         SwapWordB((u8*)&toc->count);
         SwapWordB((u8*)&toc->loadSize);
         if (toc->version != 0 || toc->size != 0x14) {
-            fn_802E317C("res: Bad external toc version/size (%d != %d || %d != %d)", toc->version, 0,
+            GamePanic("res: Bad external toc version/size (%d != %d || %d != %d)", toc->version, 0,
                         toc->size, 0x14);
         }
         for (i = 0; i < toc->count; i++) {
@@ -269,12 +269,12 @@ public:
         int i;
         for (i = 0; i < hdr.resCount; i++) {
             if (entries[i].flags & 4) {
-                fn_802E317C("res: extracted resource memory not freed until set unload. (%s)", &entries[i]);
+                GamePanic("res: extracted resource memory not freed until set unload. (%s)", &entries[i]);
             }
             entries[i].flags &= ~0xF;
         }
         if (toc) {
-            fn_8012C4D8(toc);
+            ReleaseResource(toc);
         }
         if (mem) {
             MemFreeType2(mem);
@@ -327,14 +327,14 @@ int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* e, u8* base) {
     int ok;
     e->data = (ResData*)(base + e->offset - 8);
     fn_8012A46C(e->data->body, "toc fixup");
-    ok = (e->crc - fn_80132E7C(e->data->body, e->size)) == 0;
+    ok = (e->crc - ComputeCrc32(e->data->body, e->size)) == 0;
     if (ok) {
         if (e->flags & 8) {
             DebugPrint("*************************************");
             DebugPrint("** DID YOU KNOW? Only non-resident **");
             DebugPrint("**   resources may be extracted!   **");
             DebugPrint("*************************************");
-            fn_802E317C("%s[%d]/%s was already resident!", set, idx, e);
+            GamePanic("%s[%d]/%s was already resident!", set, idx, e);
         }
         e->flags |= 8;
     } else {
@@ -380,7 +380,7 @@ void FreeAsyncResourcePool(void) {
 
 int ValidateResourceSetHeader(ResSetHeader* h, const char* name, u32 fileSize) {
     u32 magic;
-    fn_80132E7C(h, 0x30);
+    ComputeCrc32(h, 0x30);
     magic = h->magic;
     if (magic != 'RST0') {
         char s[5];
@@ -424,7 +424,7 @@ int ValidateResourceSet(ResourceSet* set, s32 size) {
     s32 count = set->hdr.resCount;
     u8* base = (u8*)e;
     u32 crc = set->hdr.tocCrc;
-    int ok = crc == fn_80132E7C(e, count * sizeof(ResEntry));
+    int ok = crc == ComputeCrc32(e, count * sizeof(ResEntry));
     if (ok) {
         int i;
         for (i = 0; i < count; e++, i++) {
@@ -482,20 +482,20 @@ int ValidateResourceToc(ResourceSet* set, u8* base, s32 size) {
     ResEntry* e;
     u32 i;
     if (!gTocLibrary) {
-        fn_802E317C("res(%s): TOC library unavailable, can't load.", set);
+        GamePanic("res(%s): TOC library unavailable, can't load.", set);
     }
     ResToc* const toc = GetToc(set->name);
     if (!toc) {
-        fn_802E317C("res(%s): Library has no TOC for set.", set);
+        GamePanic("res(%s): Library has no TOC for set.", set);
     }
     if (set->hdr.createTime != toc->createTime) {
-        fn_802E317C("res(%s): TOC mismatch (create_time) (%d != %d)", set, set->hdr.createTime, toc->createTime);
+        GamePanic("res(%s): TOC mismatch (create_time) (%d != %d)", set, set->hdr.createTime, toc->createTime);
     }
     if (set->hdr.resCount != toc->count) {
-        fn_802E317C("res(%s): TOC mismatch (res_count) (%d != %d)", set, set->hdr.resCount, toc->count);
+        GamePanic("res(%s): TOC mismatch (res_count) (%d != %d)", set, set->hdr.resCount, toc->count);
     }
     if (set->hdr.loadSize != toc->loadSize) {
-        fn_802E317C("res(%s): TOC mismatch (load_size) (%d != %d)", set, set->hdr.loadSize, toc->loadSize);
+        GamePanic("res(%s): TOC mismatch (load_size) (%d != %d)", set, set->hdr.loadSize, toc->loadSize);
     }
     entries = toc->entries;
     e = entries;
@@ -657,7 +657,7 @@ ResourceSet* FindResourceEntry(const char* name, int* idx, int flags) {
         }
     }
     if (found && found->pending && !quiet) {
-        fn_802E317C("res(%s/%s): Get-Before-Wait failure! Resource set still in flight.",
+        GamePanic("res(%s/%s): Get-Before-Wait failure! Resource set still in flight.",
                     found ? found->name : "?", name);
     }
     if (!any && found && !star && !(found->entries[*idx].flags & 8)) {
@@ -686,7 +686,7 @@ int LoadResourceFile(ResourceSet* set, int idx) {
                 d->magic = 'MGI!';
                 FileSeekToPosition(fd, e->offset + set->hdr.baseOffset);
                 ReadFileBuffer(fd, d->body, e->size);
-                if (e->crc == fn_80132E7C(d->body, e->size)) {
+                if (e->crc == ComputeCrc32(d->body, e->size)) {
                     e->flags |= 0xC;
                     e->data = d;
                     e->mem = mem;
@@ -827,7 +827,7 @@ ResourceSet* FindResourceByName(ResourceSet* list, const char* name) {
     return s;
 }
 
-ResourceSet* LoadResourceSetWithRetry(const char* name, ResourceSet** list) {
+ResourceSet* get_resource_set(const char* name, ResourceSet** list) {
     ResourceSet* set = FindResourceByName(*list, name);
     if (!set) {
         int tries;
@@ -870,7 +870,7 @@ void QueueResourceSet(const char* name);
 void WaitForResourceSet(const char* name);
 void ReleaseResourceSet(const char* name);
 
-void fn_8012BEF0(const char* name) {
+void LoadResourceSetNow(const char* name) {
     QueueResourceSet(name);
     WaitForResourceSet(name);
 }
@@ -919,9 +919,9 @@ void ForEachResourceInSet(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* 
     }
 }
 
-int fn_8012C4D8(void* p) { return DecrementResourceReference(p, 0, 0); }
+int ReleaseResource(void* p) { return DecrementResourceReference(p, 0, 0); }
 
-int fn_8012C4E4(void* p, void (*cb)(void*, void*), void* arg) { return DecrementResourceReference(p, cb, arg); }
+int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg) { return DecrementResourceReference(p, cb, arg); }
 
 void DeleteAsyncSetQueue(void);
 
@@ -936,7 +936,7 @@ void ResourceEnd(void) {
         for (; s; s = s->next) {
             DebugPrint("res: set never unloaded: %s with %d refs", s, s->refs);
         }
-        fn_802E317C("ResourceEnd: sets remain loaded.");
+        GamePanic("ResourceEnd: sets remain loaded.");
     }
 }
 
@@ -1001,7 +1001,7 @@ u8* AsyncResource::Poll(s32* sizeOut) {
     }
     if (handle == -1 && buf) {
         e = entry;
-        if (size < e->size || fn_80132E7C(buf, e->size) == e->crc) {
+        if (size < e->size || ComputeCrc32(buf, e->size) == e->crc) {
             data = buf;
             if (sizeOut) {
                 *sizeOut = e->size;
@@ -1022,7 +1022,7 @@ void AsyncResource::Cancel(void) {
     }
 }
 
-extern "C" void fn_8012C958(AsyncResource* r) {
+extern "C" void DeleteAsyncResource(AsyncResource* r) {
     if (r->handle != -1) {
         r->Cancel();
     }
@@ -1163,7 +1163,7 @@ int AsyncResourceSet::Restart(const char* name) {
         SwapResSetHeader(&set.hdr);
         set.mem = 0;
         if (set.hdr.baseOffset + set.hdr.loadSize > bufSize) {
-            fn_802E317C(ResStrings::ResidencySizeError(), bufSize, set.hdr.loadSize);
+            GamePanic(ResStrings::ResidencySizeError(), bufSize, set.hdr.loadSize);
         }
         if (set.hdr.flags & 1) {
             set.entries = 0;
@@ -1263,7 +1263,7 @@ void AsyncResourceSet::Update(void) {
         SwapResSetHeader(&set.hdr);
         set.mem = 0;
         if (set.hdr.baseOffset + set.hdr.loadSize > bufSize) {
-            fn_802E317C(ResStrings::ResidencySizeError(), bufSize, set.hdr.loadSize);
+            GamePanic(ResStrings::ResidencySizeError(), bufSize, set.hdr.loadSize);
         }
         if (set.hdr.flags & 1) {
             set.entries = 0;
@@ -1349,7 +1349,7 @@ static inline QueueNode* FindPendingWith(QueueNode* n, const char* name) {
         if (present) {
             found = n;
         }
-        fn_8012C4D8(toc);
+        ReleaseResource(toc);
         n = n->next;
     }
     return found;
@@ -1449,7 +1449,7 @@ public:
         }
         for (QueueNode* n = pending.First(); n; n = n->next) {
             if (!strcasecmp(n->name, name)) {
-                fn_802E317C("res: wtf!  this node should not be in the fifo anymore");
+                GamePanic("res: wtf!  this node should not be in the fifo anymore");
             }
         }
         for (QueueNode* n = pool.Used(); n; n = n->link) {
@@ -1481,7 +1481,7 @@ public:
     void CheckGet(const char* name) {
         QueueNode* found = FindPendingWith(pending.head, name);
         if (found) {
-            fn_802E317C("res-CRIP(%s/%s): Get-Before-Wait error! Must wait for set.", found->name, name);
+            GamePanic("res-CRIP(%s/%s): Get-Before-Wait error! Must wait for set.", found->name, name);
         }
     }
     QueueNode* FindNodeFor(const char* name);
@@ -1536,7 +1536,7 @@ extern "C" void QueueResourceSet(const char* name) {
             return;
         }
     }
-    LoadResourceSetWithRetry(name, &gLoadedResourceSets);
+    get_resource_set(name, &gLoadedResourceSets);
 }
 
 void AsyncSetQueue::Process(void) {
@@ -1594,10 +1594,10 @@ s32 TocSizer::LoadSize(const char* name) {
     ResToc* toc = GetToc(name);
     s32 size;
     if (!toc) {
-        fn_802E317C(ResStrings::NoTocEntryError(), name);
+        GamePanic(ResStrings::NoTocEntryError(), name);
     }
     size = toc->loadSize + 0x80;
-    fn_8012C4D8(toc);
+    ReleaseResource(toc);
     return size;
 }
 
@@ -1742,7 +1742,7 @@ extern "C" void WaitForResourceSet(const char* name) {
 
 extern "C" int IsResourceSetLoaded(const char* name) { return FindResourceByName(gLoadedResourceSets, name) != 0; }
 
-extern "C" void fn_8012E96C(const char* name) {
+extern "C" void WaitForAsyncResourceSet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
         int idx;
@@ -1770,7 +1770,7 @@ QueueNode* AsyncSetQueue::FindNodeFor(const char* name) {
         if (TocHas(toc, name)) {
             found = n;
         }
-        fn_8012C4D8(toc);
+        ReleaseResource(toc);
         n = n->next;
     }
     return found;
@@ -1816,7 +1816,7 @@ extern "C" void FreeResourceStreamBuf(StreamBuf* b) {
     for (i = 0; i < 2; i++, s++) {
         if (s->res) {
             s->res->Cancel();
-            fn_8012C958(s->res);
+            DeleteAsyncResource(s->res);
             s->res = 0;
         }
     }
@@ -1832,7 +1832,7 @@ extern "C" int fn_8012EDA8(StreamBuf* b, const char* name, u32 type, u32* info) 
     for (s = slots, i = 0; i < 2; i++, s++) {
         if (s->res) {
             s->res->Cancel();
-            fn_8012C958(s->res);
+            DeleteAsyncResource(s->res);
             s->res = 0;
             s->state = 0;
         }

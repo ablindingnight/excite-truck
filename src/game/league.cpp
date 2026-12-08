@@ -8,7 +8,7 @@ int sprintf(char* s, const char* fmt, ...);
 char* strcpy(char* d, const char* s);
 int strcasecmp(const char* a, const char* b);
 void* memset(void* p, int c, size_t n);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 }
@@ -26,7 +26,7 @@ ModuleTag lbl_8055E0D8;
 u8 lbl_8055E0E0;
 s32 gCurrentLeagueIndex = -1;
 League* gLeagues[4];
-s32 lbl_8042F798[4];
+s32 gPlayerControllers[4];
 
 extern "C" {
 
@@ -41,14 +41,14 @@ const char* GetLeagueName(int i) {
     case 0:
         return "Dirt";
     default:
-        fn_802E317C("driver: bad league %d", i);
+        GamePanic("driver: bad league %d", i);
         return 0;
     }
 }
 
 League* GetActiveLeague(void) {
     if (gCurrentLeagueIndex == -1) {
-        fn_802E317C("AIDriver: league not set!");
+        GamePanic("AIDriver: league not set!");
     }
     return gLeagues[gCurrentLeagueIndex];
 }
@@ -86,7 +86,7 @@ void InitializeLeagueData(void) {
         SetPlayerIndex(i);
         GetActiveLeague();
         for (int j = 0; j < 4; j++) {
-            lbl_8042F798[j] = 4;
+            gPlayerControllers[j] = 4;
         }
         LoadCarDimensions();
         ResetLeagueIndex();
@@ -119,23 +119,23 @@ void AssignPlayerDriver(s32 player, int driver) { SetPlayerDriver(player, driver
 
 void fn_80137C80(int player) { ClearPlayer(player); }
 
-void fn_80137C84(int player, int driver) { lbl_8042F798[driver] = driver; }
+void SetPlayerController(int player, int driver) { gPlayerControllers[driver] = driver; }
 
 int FindDriverIndex(int driver) {
     int n = GetNumPlayers();
     for (int i = 0; i < n; i++) {
-        if (driver == lbl_8042F798[i]) {
+        if (driver == gPlayerControllers[i]) {
             return i;
         }
     }
     return -1;
 }
 
-s32 fn_80137CFC(int player) { return lbl_8042F798[player]; }
+s32 GetPlayerController(int player) { return gPlayerControllers[player]; }
 
 void ResetPlayerPads(void) {
     for (int i = 0; i < 4; i++) {
-        fn_80137C84(i, i);
+        SetPlayerController(i, i);
     }
 }
 

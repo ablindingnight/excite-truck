@@ -11,7 +11,7 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void fn_80279464(void);
@@ -79,7 +79,7 @@ void LoadTracks(void) {
             gTrackListData.entries[gTrackListData.count].friendly_name = track->GetString("friendly_name", "");
             gTrackListData.entries[gTrackListData.count].environment = track->GetString("environ", "");
             if (++gTrackListData.count >= 40) {
-                fn_802E317C("race: Too many tracks!");
+                GamePanic("race: Too many tracks!");
                 break;
             }
         }
@@ -110,7 +110,7 @@ const char* GetEventTypeName(u32 type) {
             return e->name;
         }
     }
-    fn_802E317C("race: can't find event type for 0x%x", type);
+    GamePanic("race: can't find event type for 0x%x", type);
     return "?";
 }
 
@@ -120,7 +120,7 @@ const char* GetEventTypeDisplayName(u32 type) {
             return e->display_name;
         }
     }
-    fn_802E317C("race: can't find event type for 0x%x", type);
+    GamePanic("race: can't find event type for 0x%x", type);
     return "unknown";
 }
 
@@ -178,7 +178,7 @@ const char* GetTrackEnviron(const char* name) {
     return gTrackListData.entries[FindTrack(name)].environment;
 }
 
-extern "C" s32 fn_800081F0(Unk_8000822C* obj) {
+extern "C" s32 GetEventLaps(Unk_8000822C* obj) {
     if ((obj->flags & 1) == 0) {
         return GetEvent(obj->id)->laps;
     } else {

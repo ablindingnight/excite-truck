@@ -18,13 +18,13 @@ char* strrchr(const char* s, int c);
 extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
 StringTable* LoadStringTable(const char* name);
 int fn_8012F2E4(StringTable* t);
 int GetStringTableCount(StringTable* t);
 const char* GetStringTableEntry(StringTable* t, int row, int col);
-s32 fn_802CAC28(const char* name, s32 key);  // load texture
+s32 LoadTextureByName(const char* name, s32 key);  // load texture
 void gxForgetTexture(s32 tex);
 void TouchTexture(s32 tex);
 extern f32 __float_epsilon[];
@@ -79,7 +79,7 @@ u32 ApplyTopUIAlpha(int color);
 UIVertex CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 v);
 void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void fn_802C8DB8(UIVertex* v, int nv, const u16* idx, int ni);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 f32 fn_802C9A4C(f32 a);
 }
 
@@ -91,7 +91,7 @@ static inline void DrawRect(u32 c, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f3
     v[3] = CreateUIVertex(c, x + w, y - h, z, u1, v1);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
     fn_802C8DB8(v, 4, idx, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 ModuleTag lbl_8055F078;
@@ -127,7 +127,7 @@ void UntrackArtSet(gArtSet* s) {
     TrackNode* n = gArtSetTrackerList;
     while (n->set != s) {
         if (n == NULL) {
-            fn_802E317C("Asked to forget art %s that I don't remeber.", s->name);
+            GamePanic("Asked to forget art %s that I don't remeber.", s->name);
         }
         prev = n;
         n = n->next;
@@ -176,7 +176,7 @@ void LoadArtSetFromTable(gArtSet* s, const char* file) {
         fn_8012F2E4(t);
         prev->next = NULL;
     } else {
-        fn_802E317C("gArt: Failed to get (%s) that holds art info. Texture may be absent too.", file);
+        GamePanic("gArt: Failed to get (%s) that holds art info. Texture may be absent too.", file);
     }
 }
 
@@ -198,7 +198,7 @@ Picture* GetPictureAtIndex(gArtSet* s, int idx) {
 
 void gArtStartCheck(void) {
     if (gArtSetTrackerList) {
-        fn_802E317C("gArt started twice. (tracker != NULL)");
+        GamePanic("gArt started twice. (tracker != NULL)");
     }
 }
 
@@ -225,9 +225,9 @@ gArtSet* gArtGet(const char* name) {
         return s;
     }
     s = (gArtSet*)operator new(sizeof(gArtSet), "gArtSet");
-    s->tex = fn_802CAC28(path, 0);
+    s->tex = LoadTextureByName(path, 0);
     if (s->tex == -1) {
-        fn_802E317C("gArt: Null texture from %s", path);
+        GamePanic("gArt: Null texture from %s", path);
     }
     s->refs = 1;
     s->pictures = NULL;
@@ -238,7 +238,7 @@ gArtSet* gArtGet(const char* name) {
     if (dot) {
         *dot = 0;
     } else {
-        fn_802E317C("gArt: Couldn't find the extension part of %s", info);
+        GamePanic("gArt: Couldn't find the extension part of %s", info);
     }
     StrNCat(info, ".tab", 128);
     LoadArtSetFromTable(s, info);
@@ -368,7 +368,7 @@ void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32
     u16 idx6[6] = {0, 1, 3, 0, 3, 2};
     BeginTexturedDrawWithMatrix(tex, mp);
     fn_802C8DB8(v, 4, idx6, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void fn_80235CBC(gArtSet* s, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int color) {
@@ -390,7 +390,7 @@ void fn_80235CBC(gArtSet* s, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int col
             v[3] = CreateUIVertex(c, x + w, y - h, z, u1, v1);
             u16 idx6[6] = {0, 1, 3, 0, 3, 2};
             fn_802C8DB8(v, 4, idx6, 6);
-            fn_802C8D74();
+            EndTexturedDraw();
         }
     }
 }
@@ -463,7 +463,7 @@ DynoTex::~DynoTex(void) {
 
 void DynoTex::Add(int id, const char* name) {
     if (ResourceExists(name)) {
-        s32 tex = fn_802CAC28(name, 0);
+        s32 tex = LoadTextureByName(name, 0);
         Entry* e = &entries[count++];
         SafeStrCopy(e->name, name, 33);
         e->id = id;

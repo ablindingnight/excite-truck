@@ -33,7 +33,7 @@ public:
 };
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 int GetLastKeyChannel(void);
 void ReleaseGTextFont(u8* p);
 u8* gTextGetFont(const char* name);
@@ -106,7 +106,7 @@ void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
         }
         s++;
     }
-    fn_802E317C("mroll.cpp: get_player_info got bad index %d (there are only %d players set up)", id, n);
+    GamePanic("mroll.cpp: get_player_info got bad index %d (there are only %d players set up)", id, n);
 }
 
 }  // extern "C"
@@ -505,7 +505,7 @@ public:
                     g->sel->SetActive(0);
                     break;
                 default:
-                    fn_802E317C("JoinLeaveWidget: invalid state %d found on focus group #%d", g->state, i);
+                    GamePanic("JoinLeaveWidget: invalid state %d found on focus group #%d", g->state, i);
                     break;
                 }
                 g->prev = g->state;
@@ -541,7 +541,7 @@ static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, in
             return;
         }
     }
-    fn_802E317C("JoinLeaveWidget: tried to add too many focii! (%d is the max)", 2);
+    GamePanic("JoinLeaveWidget: tried to add too many focii! (%d is the max)", 2);
 }
 
 extern u8 gWidescreenDisplay;  // wide-screen layout
@@ -704,7 +704,7 @@ int MenuDoRollCall(u8 flag) {
             run = 0;
             break;
         default:
-            fn_802E317C("MenuDoRollCall: received an invalid return value (%d) from the dialog!", r);
+            GamePanic("MenuDoRollCall: received an invalid return value (%d) from the dialog!", r);
             break;
         }
     }

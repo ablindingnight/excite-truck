@@ -6,12 +6,12 @@
 #include <revolution/SC/scsystem.h>
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // panic
+void GamePanic(const char* fmt, ...);  // panic
 }
 
 ModuleTag lbl_80560038;
 u8 lbl_80560040;   // read
-s32 lbl_80560044;  // widescreen
+s32 gSystemAspectRatio;  // widescreen
 s32 gConsoleSoundMode;  // sound mode
 bool gProgressiveMode;  // progressive
 bool gRumbleEnabled;  // rumble
@@ -30,14 +30,14 @@ void InitializeSystemConfig(void) {
         status = SCCheckStatus();
     } while (status == 1);
     if (status == 2) {
-        fn_802E317C("config: SCCheckStatus returns error!");
+        GamePanic("config: SCCheckStatus returns error!");
     }
     switch (SCGetAspectRatio()) {
     default:
-        lbl_80560044 = 0;
+        gSystemAspectRatio = 0;
         break;
     case 1:
-        lbl_80560044 = 1;
+        gSystemAspectRatio = 1;
         break;
     }
     switch (SCGetSoundMode()) {
@@ -64,7 +64,7 @@ void UpdateWpadSettings(void) {
     gWpadSpeakerVolume = SCGetWpadSpeakerVolume() / 127.0f;
 }
 
-s32 fn_802E9A0C(void) { return lbl_80560044; }
+s32 GetSystemAspectRatio(void) { return gSystemAspectRatio; }
 
 s32 GetConsoleSoundMode(void) { return gConsoleSoundMode; }
 

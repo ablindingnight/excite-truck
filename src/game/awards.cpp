@@ -24,10 +24,10 @@ extern "C" {
 void* LoadOverlayLayout(const char* name);  // layout
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
 int fn_80160AB4(void);
-int fn_80161C38(void);
+int IsTutorialTaskActive(void);
 void* CreateSound2D(const char* name, int a);
 int GetHumanPlayerCount(void);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 const char* GetLocalizedString(const char* key);  // localize
 void FormatIntegerBuffer(char* buf, s32 size, s32 value);  // format a score
 void fn_80130978(char* buf, int size, f32 v);      // format a time
@@ -161,7 +161,7 @@ public:
     virtual ~VObj(void);
 };
 
-// The handler list; its storage follows it in AwardsMgr (handlerBuf).
+// The handler list; its storage follows it in StatsModule (handlerBuf).
 struct HandlerVec {
     HandlerVec(void);
     ~HandlerVec(void) {
@@ -190,7 +190,7 @@ struct RecordRow {
     FixedStr<20> time;   // offset 0x28
 };
 
-// One ArtPlayer binding: what a named layout element shows.
+// One ArtAnimManager binding: what a named layout element shows.
 struct Cmd {
     s32 op;           // 1 text, 3 int, 5 scale
     const char* name;
@@ -203,7 +203,7 @@ struct Results {
     void Reset(void);
     s32 state;                  // offset 0x0
     f32 t;                      // offset 0x4
-    ArtPlayer* anim;            // offset 0x8
+    ArtAnimManager* anim;            // offset 0x8
     LayoutObj* moveSfx;         // offset 0xC
     LayoutObj* landSfx;         // offset 0x10
     LayoutObj* failSfx;         // offset 0x14
@@ -279,9 +279,9 @@ struct PopupQueue {
 
 namespace {
 
-struct AwardsMgr {
-    AwardsMgr(void);
-    ~AwardsMgr(void);
+struct StatsModule {
+    StatsModule(void);
+    ~StatsModule(void);
     s32 event;                // offset 0x0
     s32 difficulty;           // offset 0x4
     LayoutObj* sfx;           // offset 0x8
@@ -309,31 +309,31 @@ struct AwardsMgr {
 
 ModuleTag lbl_8055E878;
 u8 lbl_8055E880;
-AwardsMgr* gAwardsManager;
+StatsModule* gStatsModule;
 
 
-#define Disabled() (OptE3Demo() || fn_80161C38())
+#define Disabled() (OptE3Demo() || IsTutorialTaskActive())
 
 static inline int CarSlot(int car) {
     CarInfo* c = GetCarInfo(car);
     return c->active ? (c->setup.slot & 3) : -1;
 }
 
-static inline u8 CarOff(AwardsMgr* m, int car) {
+static inline u8 CarOff(StatsModule* m, int car) {
     int s = CarSlot(car);
     return s >= 0 ? m->off[s] : 1;
 }
 
 extern "C" {
 
-void CreateAwardsManager(void);
-void ResetAwardManager(void);
+void CreateStatsModule(void);
+void ResetStatsModule(void);
 void fn_801CCAEC(int car);
 void EnableCarAwards(int car);
 void PauseGame(void);
-void ResumeAwardsManager(void);
+void ResumeStatsModule(void);
 void SubmitAwardScore(void);
-void FreeAwardsMgr(void);
+void FreeStatsModule(void);
 void PushAwardIntStat(u32 type, int car, long v);
 void PushStatReal(u32 type, int car, f32 v);
 void PushFinishPlace(int car, long place);
@@ -348,7 +348,7 @@ int fn_801CE874(int car);
 int IsMultiplayer(void);
 int HasEarnedRequiredGrade(void);
 void fn_801CB3F8(void);
-void UpdateRecordAnimation(Results* r, AwardsMgr* m);
+void UpdateRecordAnimation(Results* r, StatsModule* m);
 void SetupRecordAnimation(Results* r);
 
 void InitAwards(void) {
@@ -356,7 +356,7 @@ void InitAwards(void) {
         return;
     }
     lbl_8055E880 = 1;
-    CreateAwardsManager();
+    CreateStatsModule();
     fn_801CB3F8();
 }
 
@@ -364,7 +364,7 @@ void ResetAwardsForRace(void) {
     if (Disabled()) {
         return;
     }
-    ResetAwardManager();
+    ResetStatsModule();
     fn_801CB3F8();
 }
 
@@ -403,7 +403,7 @@ void ResumeAwards(void) {
     if (Disabled()) {
         return;
     }
-    ResumeAwardsManager();
+    ResumeStatsModule();
 }
 
 void fn_801CB4DC(void) {
@@ -418,7 +418,7 @@ void ShutdownAwards(void) {
         return;
     }
     lbl_8055E880 = 0;
-    FreeAwardsMgr();
+    FreeStatsModule();
 }
 
 void fn_801CB55C(int car, long place) {
@@ -451,7 +451,7 @@ void fn_801CB6B4(int, int, int) {
     }
 }
 
-void fn_801CB6E4(u32 type, int car, long v) {
+void AddAwardIntStat(u32 type, int car, long v) {
     if (Disabled()) {
         return;
     }
@@ -593,7 +593,7 @@ inline RealStatHandler::RealStatHandler(u32 type, const StatDesc* d)
 StatHandler* StatHandler_Create(u32 type, const StatDesc* d) {
     switch (type & 0x300) {
     default:
-        fn_802E317C("StatHandler::Create: stat type %x has invalid data type flag %x", type, type & 0x300);
+        GamePanic("StatHandler::Create: stat type %x has invalid data type flag %x", type, type & 0x300);
     case 0x200:
         return new ("award_int") IntStatHandler(type, d);
     case 0x100:
@@ -642,8 +642,8 @@ extern const Cmd lbl_802FAA40;  // list terminator
 
 // Records animation update: fills the texts once, then plays the bar in, pauses it at the new place and
 // grows the record rows.
-void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
-    if (!r->anim || !gAwardsManager) {
+void UpdateRecordAnimation(Results* r, StatsModule* m) {
+    if (!r->anim || !gStatsModule) {
         return;
     }
     RealStatistic rec(IdentGetCurrentSlot(), 0x20507, m->event, m->difficulty);
@@ -657,10 +657,10 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
     } else {
         r->timeHeading.Set(GetLocalizedString("RecordsAnim:EXTRA_TIME"));
     }
-    if (gAwardsManager->hasTime && rec.IsNewRecord(gAwardsManager->time)) {
+    if (gStatsModule->hasTime && rec.IsNewRecord(gStatsModule->time)) {
         r->recordTitle.Set("");
         r->newRecordTitle.Set(newTitle);
-        fn_80130978(r->recordTime.s, 20, gAwardsManager->time);
+        fn_80130978(r->recordTime.s, 20, gStatsModule->time);
     } else {
         r->newRecordTitle.Set("");
         r->recordTitle.Set(title);
@@ -670,10 +670,10 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
             fn_80130978(r->recordTime.s, 20, -__float_max[0]);
         }
     }
-    FormatIntegerBuffer(r->score.s, 20, gAwardsManager->score);
-    r->grade.Set(gAwardsManager->grade != -1 ? GetGradeDisplayName(gAwardsManager->grade) : "");
-    if (gAwardsManager->hasTime) {
-        fn_80130978(r->time.s, 20, gAwardsManager->time);
+    FormatIntegerBuffer(r->score.s, 20, gStatsModule->score);
+    r->grade.Set(gStatsModule->grade != -1 ? GetGradeDisplayName(gStatsModule->grade) : "");
+    if (gStatsModule->hasTime) {
+        fn_80130978(r->time.s, 20, gStatsModule->time);
     } else {
         fn_80130978(r->time.s, 20, -__float_max[0]);
     }
@@ -692,7 +692,7 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
         }
     }
     r->name.Set(IdentGetSlotName(IdentGetCurrentSlot()));
-    int rank = gAwardsManager->rank;
+    int rank = gStatsModule->rank;
     int ranked = 0;
     if (rank >= 0 && rank < sizeof(r->rows) / sizeof(r->rows[0])) {
         ranked = 1;
@@ -710,8 +710,8 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
                 o->b4B = 1;
                 o->b49 = 1;
             }
-            if (gAwardsManager->rank < 0 || r->n - 1 <= gAwardsManager->rank) {
-                r->anim->Pause(r->animId);
+            if (gStatsModule->rank < 0 || r->n - 1 <= gStatsModule->rank) {
+                r->anim->PauseAnim(r->animId);
                 o = r->moveSfx;
                 if (o) {
                     o->b4A = 1;
@@ -746,7 +746,7 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
     case 3:
         break;
     default:
-        fn_802E317C("RecordsAnimation: invalid state %d", r->state);
+        GamePanic("RecordsAnimation: invalid state %d", r->state);
         break;
     }
     if (ranked) {
@@ -771,11 +771,11 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
     r->anim->Update();
 }
 
-void RevertAllStats(AwardsMgr* m);
+void RevertAllStats(StatsModule* m);
 void fn_801CC768(LayoutObj* l, f32 speed);
 StatHandler** fn_801CC784(HandlerVec* v);
 
-inline AwardsMgr::AwardsMgr(void) {
+inline StatsModule::StatsModule(void) {
     layout = (ILayout*)LoadOverlayLayout("awards_lyt.val");
     recLayout = (ILayout*)LoadOverlayLayout("awards_pr.val");
     paused = 0;
@@ -798,12 +798,12 @@ inline AwardsMgr::AwardsMgr(void) {
     RevertAllStats(this);
 }
 
-void CreateAwardsManager(void) {
-    gAwardsManager = new ("StatsModule") AwardsMgr;
+void CreateStatsModule(void) {
+    gStatsModule = new ("StatsModule") StatsModule;
 }
 
 /* Helper name unproven */
-static inline void ResetAwardState(AwardsMgr* m) {
+static inline void ResetAwardState(StatsModule* m) {
     m->q.head = 0;
     m->q.tail = &m->q.head;
     memset(m->popups, 0, sizeof(m->popups));
@@ -816,7 +816,7 @@ static inline void ResetAwardState(AwardsMgr* m) {
     m->results.Reset();
 }
 
-static inline void ResetAwards(AwardsMgr* m) {
+static inline void ResetAwards(StatsModule* m) {
     if (!m->paused) {
         for (int i = 0; i < m->handlers.n; i++) {
             if (m->handlers.data[i]) {
@@ -827,7 +827,7 @@ static inline void ResetAwards(AwardsMgr* m) {
     }
 }
 
-void RevertAllStats(AwardsMgr* m) {
+void RevertAllStats(StatsModule* m) {
     if (!m->paused) {
         for (int i = 0; i < m->handlers.n; i++) {
             if (m->handlers.data[i]) {
@@ -860,13 +860,13 @@ HandlerVec::HandlerVec(void) {
     n = 0;
 }
 
-void ResetAwardManager(void) {
-    AwardsMgr* m = gAwardsManager;
+void ResetStatsModule(void) {
+    StatsModule* m = gStatsModule;
     ResetAwards(m);
 }
 
 void fn_801CCAEC(int car) {
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     int s = CarSlot(car);
     if (s >= 0) {
         m->off[s] = 1;
@@ -874,18 +874,18 @@ void fn_801CCAEC(int car) {
 }
 
 void EnableCarAwards(int car) {
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     int s = CarSlot(car);
     if (s >= 0) {
         m->off[s] = 0;
     }
 }
 
-void PauseGame(void) { gAwardsManager->paused = 1; }
+void PauseGame(void) { gStatsModule->paused = 1; }
 
-void ResumeAwardsManager(void) { gAwardsManager->paused = 0; }
+void ResumeStatsModule(void) { gStatsModule->paused = 0; }
 
-static inline void CommitHandlers(AwardsMgr* m) {
+static inline void CommitHandlers(StatsModule* m) {
     for (int i = 0; i < m->handlers.n; i++) {
         if (m->handlers.data[i]) {
             m->handlers.data[i]->stat->Commit();
@@ -893,7 +893,7 @@ static inline void CommitHandlers(AwardsMgr* m) {
     }
 }
 
-static inline void CommitAndRecordScore(AwardsMgr* m) {
+static inline void CommitAndRecordScore(StatsModule* m) {
     CommitHandlers(m);
     if (!IsMultiplayer() && m->score != 0) {
         for (int i = 0; i < GetHumanPlayerCount(); i++) {
@@ -908,13 +908,13 @@ static inline void CommitAndRecordScore(AwardsMgr* m) {
 }
 
 void SubmitAwardScore(void) {
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     if (!m->paused) {
         CommitAndRecordScore(m);
     }
 }
 
-inline AwardsMgr::~AwardsMgr(void) {
+inline StatsModule::~StatsModule(void) {
     if (art) {
         gArtForget(art);
     }
@@ -930,12 +930,12 @@ inline AwardsMgr::~AwardsMgr(void) {
     handlers.n = 0;
 }
 
-void FreeAwardsMgr(void) {
-    delete gAwardsManager;
-    gAwardsManager = 0;
+void FreeStatsModule(void) {
+    delete gStatsModule;
+    gStatsModule = 0;
 }
 
-static inline int FindHandlerIndex(AwardsMgr* m, u32 type) {
+static inline int FindHandlerIndex(StatsModule* m, u32 type) {
     for (int i = 0; i < m->handlers.n; i++) {
         if (IsStatHandlerOfType(m->handlers.data[i], type)) {
             return i;
@@ -944,15 +944,15 @@ static inline int FindHandlerIndex(AwardsMgr* m, u32 type) {
     return -1;
 }
 
-static inline int FindHandler(AwardsMgr* m, u32 type) {
+static inline int FindHandler(StatsModule* m, u32 type) {
     int i = FindHandlerIndex(m, type);
     if (i < 0) {
-        fn_802E317C("Awards: can't find stat info for type %d!", type);
+        GamePanic("Awards: can't find stat info for type %d!", type);
     }
     return i;
 }
 
-static inline Popup* PopQueue(AwardsMgr* m) {
+static inline Popup* PopQueue(StatsModule* m) {
     Popup* r = 0;
     if (m->q.head) {
         r = m->q.head;
@@ -965,7 +965,7 @@ static inline Popup* PopQueue(AwardsMgr* m) {
     return r;
 }
 
-static inline void ShowPopup(AwardsMgr* m, StatHandler* h) {
+static inline void ShowPopup(StatsModule* m, StatHandler* h) {
     Popup* found = 0;
     Popup* free = 0;
     for (int i = 0; i < 30; i++) {
@@ -1005,7 +1005,7 @@ void PushAwardIntStat(u32 type, int car, long v) {
     if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     if (m->paused) {
         return;
     }
@@ -1021,7 +1021,7 @@ void PushAwardIntStat(u32 type, int car, long v) {
 }  // extern "C"
 
 int StatHandler::PushInt(long v) {
-    fn_802E317C("StatHandler: data type \"int\" is not accepted here!");
+    GamePanic("StatHandler: data type \"int\" is not accepted here!");
     return 0;
 }
 
@@ -1031,7 +1031,7 @@ void PushStatReal(u32 type, int car, f32 v) {
     if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     if (m->paused) {
         return;
     }
@@ -1047,11 +1047,11 @@ void PushStatReal(u32 type, int car, f32 v) {
 }  // extern "C"
 
 int StatHandler::PushReal(f32 v) {
-    fn_802E317C("StatHandler: data type \"real\" is not accepted here!");
+    GamePanic("StatHandler: data type \"real\" is not accepted here!");
     return 0;
 }
 
-static inline void UpdateRank(AwardsMgr* m) {
+static inline void UpdateRank(StatsModule* m) {
     if (m->rank < 0 && m->hasTime) {
         if (m->score >= 0) {
             m->rank = StatsGetHighScoreRank(IdentGetCurrentSlot(), m->event, m->difficulty, m->score, m->time);
@@ -1065,7 +1065,7 @@ void PushFinishPlace(int car, long place) {
     if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     if (m->paused) {
         return;
     }
@@ -1081,7 +1081,7 @@ void PushFinishPlace(int car, long place) {
             AchievementsAdd(1, 1);
         }
     } else {
-        fn_802E317C("Awards: place was pushed to me twice!");
+        GamePanic("Awards: place was pushed to me twice!");
     }
 }
 
@@ -1089,7 +1089,7 @@ void ProcessAwardSubmission(int car, long score, long grade) {
     if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     if (m->paused) {
         return;
     }
@@ -1113,7 +1113,7 @@ void ProcessAwardSubmission(int car, long score, long grade) {
         }
         UpdateRank(m);
     } else {
-        fn_802E317C("Awards: score and grade were pushed to me twice!");
+        GamePanic("Awards: score and grade were pushed to me twice!");
     }
 }
 
@@ -1127,28 +1127,28 @@ void GetAwardScoreAndGrade(s32* score, s32* grade) {
         }
     } else {
         if (score) {
-            *score = gAwardsManager->score;
+            *score = gStatsModule->score;
         }
         if (grade) {
-            *grade = gAwardsManager->grade;
+            *grade = gStatsModule->grade;
         }
     }
 }
 
 /* Helper name unproven */
-static inline void PushRaceTime(AwardsMgr* m, f32 t) {
+static inline void PushRaceTime(StatsModule* m, f32 t) {
     if (m->time < 0.0f) {
         u32 type = 0x20507;
         int i = FindHandlerIndex(m, 0x20507);
         if (i < 0) {
-            fn_802E317C("Awards: can't find stat info for type %d!", type);
+            GamePanic("Awards: can't find stat info for type %d!", type);
         }
         m->handlers.data[i]->PushReal(t);
         m->time = t;
         m->hasTime = 1;
         UpdateRank(m);
     } else {
-        fn_802E317C("Awards: race time was pushed to me twice: first %.2f, then %.2f!", m->time, t);
+        GamePanic("Awards: race time was pushed to me twice: first %.2f, then %.2f!", m->time, t);
     }
 }
 
@@ -1158,7 +1158,7 @@ void PushCarRaceTime(int car, int valid, f32 t) {
     if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     if (m->paused) {
         return;
     }
@@ -1178,7 +1178,7 @@ void PushCarRaceTime(int car, int valid, f32 t) {
 // Live-update pop-up draw: the head of the queue slides in from the right for its first quarter second and
 // out for its last, showing the stat's label, its value (the art for the difficulty) and the title.
 
-static inline Popup* NextPopup(AwardsMgr* m, int car, f32 dt) {
+static inline Popup* NextPopup(StatsModule* m, int car, f32 dt) {
     while (m->q.head) {
         Popup* p = m->q.head;
         if (fn_8026B0C0(car)) {
@@ -1213,7 +1213,7 @@ void UpdateLivePopupAnimation(int car) {
     if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     if (!m->layout) {
         return;
     }
@@ -1267,7 +1267,7 @@ void fn_801CDDCC(void) {
     if (IsMultiplayer()) {
         return;
     }
-    SetupRecordAnimation(&gAwardsManager->results);
+    SetupRecordAnimation(&gStatsModule->results);
 }
 
 // Binds the record texts and scales to a_records.val; returns the animation id.
@@ -1315,7 +1315,7 @@ static inline int BindRecords(Results* r, int diff) {
 
 // Records animation setup: binds the layout, loads the sounds and resets.
 void SetupRecordAnimation(Results* r) {
-    r->anim = new ("records_anim") ArtPlayer(16);
+    r->anim = new ("records_anim") ArtAnimManager(16);
     int diff = GetDifficultyLevel();
     r->animId = BindRecords(r, diff);
     r->moveSfx = (LayoutObj*)CreateSound2D("pr_recordmove.sfx", 1);
@@ -1360,7 +1360,7 @@ void DrawAwardResults(void) {
     if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     UpdateRecordAnimation(&m->results, m);
     if (m->results.anim) {
         m->results.anim->Draw((ArtXform*)&m->results.nameScale);
@@ -1374,14 +1374,14 @@ int fn_801CE75C(void) {
     if (IsMultiplayer()) {
         return 1;
     }
-    return gAwardsManager->results.state == 3;
+    return gStatsModule->results.state == 3;
 }
 
 void ClearAwardDisplayObjects(void) {
     if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = gAwardsManager;
+    StatsModule* m = gStatsModule;
     if (m->results.anim) {
         delete m->results.anim;
         m->results.anim = 0;

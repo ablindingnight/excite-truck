@@ -12,9 +12,9 @@ int sscanf(const char* s, const char* fmt, ...);
 int atoi(const char* s);
 double atof(const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
-int fn_8012C4D8(void* p);
+int ReleaseResource(void* p);
 const char* GetLocalizedString(const char* key);  // Localize
 int DecodeBase64String(void* out, s32 size, const char* in);  // base64 decode
 void __register_global_object(void* obj, void* dtor, void* chain);
@@ -89,7 +89,7 @@ public:
             }
             names += strlen(names) + 1;
         }
-        fn_802E317C("Can't find enum value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
+        GamePanic("Can't find enum value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
         return -1;
     }
     virtual f32 GetScale(const char* key, f32 t) {
@@ -97,7 +97,7 @@ public:
         f32 b;
         const char* s = GetValue(key);
         if (sscanf(s, "%f, %f", &a, &b) != 2) {
-            fn_802E317C("Bad scale value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
+            GamePanic("Bad scale value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
         }
         return a + t * (b - a);
     }
@@ -105,7 +105,7 @@ public:
         ValVec3 v;
         const char* s = GetValue(key);
         if (sscanf(s, "%f, %f, %f", &v.x, &v.y, &v.z) != 3) {
-            fn_802E317C("Bad vector value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
+            GamePanic("Bad vector value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
         }
         return v;
     }
@@ -113,7 +113,7 @@ public:
         ValPoint v;
         const char* s = GetValue(key);
         if (sscanf(s, "%f, %f", &v.x, &v.y) != 2) {
-            fn_802E317C("Bad vector value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
+            GamePanic("Bad vector value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
         }
         return v;
     }
@@ -139,7 +139,7 @@ public:
         if (DecodeBase64String(&v, sizeof(v), s)) {
             SwapWordB((u8*)&v);
         } else {
-            fn_802E317C("Bad real64 value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
+            GamePanic("Bad real64 value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
         }
         return v;
     }
@@ -195,7 +195,7 @@ inline const char* ValueNodeImpl::GetValue(const char* key) {
     ValuePair* p = FindPair(key);
     p = OrInherited(p, key);
     if (!p) {
-        fn_802E317C("ValueTable: Can't find entry \"%s\" in \"%s\"", key, GetName());
+        GamePanic("ValueTable: Can't find entry \"%s\" in \"%s\"", key, GetName());
     }
     return p->value;
 }
@@ -262,17 +262,17 @@ public:
                 for (int j = 0; j < count; j++) {
                     if (!strcasecmp(pn, nodes[j].name)) {
                         if (i == j) {
-                            fn_802E317C("valtab: table \"%s\" parented to self!", pn);
+                            GamePanic("valtab: table \"%s\" parented to self!", pn);
                         }
                         if (found) {
-                            fn_802E317C("valtab: table \"%s\" has ambiguous parent \"%s\"", nodes[i].GetName(), pn);
+                            GamePanic("valtab: table \"%s\" has ambiguous parent \"%s\"", nodes[i].GetName(), pn);
                         }
                         found = 1;
                         nodes[i].parent = &nodes[j];
                     }
                 }
                 if (!found) {
-                    fn_802E317C("valtab: table \"%s\" has missing parent \"%s\"", nodes[i].GetName(), pn);
+                    GamePanic("valtab: table \"%s\" has missing parent \"%s\"", nodes[i].GetName(), pn);
                 }
             }
         }
@@ -284,7 +284,7 @@ public:
                 return &nodes[i];
             }
         }
-        fn_802E317C("ValueTable \"%s\" not found in %d tables", name, count);
+        GamePanic("ValueTable \"%s\" not found in %d tables", name, count);
         return 0;
     }
     virtual int HasChild(const char* name) {
@@ -328,19 +328,19 @@ ValueTable* LoadValueTableFile(const char* name, int quiet) {
                 new (f) ValueFile;
             }
         } else {
-            fn_802E317C("valtable: mismatched version on %s", name);
+            GamePanic("valtable: mismatched version on %s", name);
         }
     } else if (!quiet) {
-        fn_802E317C("Can't get value file %s", name);
+        GamePanic("Can't get value file %s", name);
     }
     return f;
 }
 
 ValueTable* LoadValueTable(const char* name) { return LoadValueTableFile(name, 0); }
 
-ValueTable* fn_80131810(const char* name) { return LoadValueTableFile(name, 1); }
+ValueTable* TryLoadValueTable(const char* name) { return LoadValueTableFile(name, 1); }
 
-void FreeValueTable(ValueTable* t) { fn_8012C4D8(t); }
+void FreeValueTable(ValueTable* t) { ReleaseResource(t); }
 
 ValueTable* ValueFileLoadHumanReadable(const char* name, const char*, const char*) {
     DebugPrint("Attempt to call ValueFileLoadHumanReadable() from non-PC platform???");

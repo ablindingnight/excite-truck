@@ -69,9 +69,9 @@ char* strchr(const char* s, int c);
 char* strrchr(const char* s, int c);
 int strcasecmp(const char* a, const char* b);
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void fn_8012C4D8(void* res);
+void ReleaseResource(void* res);
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);
-void fn_8012C958(AsyncResource* r);
+void DeleteAsyncResource(AsyncResource* r);
 void SetMemAlignment(int a);
 void UseMem2ForNextAlloc(void);
 int IsOutsideScene(void);
@@ -90,7 +90,7 @@ void fn_802DB2C4(void* gx);
 void SetGroundTextureSlot(void* a, void* gx);
 u32 GetMilliseconds(void);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 struct SimpleHeap;
@@ -117,12 +117,12 @@ struct SimpleHeap {
     ~SimpleHeap(void) {
         if (used) {
             Dump("~SimpleHeap");
-            fn_802E317C("SimpleHeap Destroyed with pending allocations");
+            GamePanic("SimpleHeap Destroyed with pending allocations");
         }
     }
     void* Alloc(s32 n);
     static void ReportAllocationFailure(s32 size) {
-        fn_802E317C("SimpleHeap: out of memory for %d byte allocation.", size);
+        GamePanic("SimpleHeap: out of memory for %d byte allocation.", size);
     }
     void Dump(const char* who) {
         DebugPrint("SimpleHeap dump: %s", who);
@@ -287,7 +287,7 @@ extern "C" {
 void InitTexCache(void);
 void DestroyTextureCache(void);
 void UnloadTextureMip(s32 id);
-s32 fn_802CAC28(const char* name, s32 key);
+s32 LoadTextureByName(const char* name, s32 key);
 void gxForgetTexture(s32 id);
 void DropTextureRef(s32 id);
 TexListEntry* AllocTexListEntry(void);
@@ -306,7 +306,7 @@ SimpleHeap* GetTexCacheHeap(TexCache* c);
 
 // Stripped from the DOL; only their strings remain.
 int TexBitsPerTexel(int fmt) {
-    fn_802E317C("texture: get_bits_per_texel: unknown tex type %d", fmt);
+    GamePanic("texture: get_bits_per_texel: unknown tex type %d", fmt);
     return 0;
 }
 
@@ -317,11 +317,11 @@ void InitializeTextureList(void) {
         memset(&gTextureList[i], 0, sizeof(TexListEntry));
     }
     lbl_8055FCB8 = -2;
-    lbl_8055FCB4 = fn_802CAC28(gNullTextureName, 0);
+    lbl_8055FCB4 = LoadTextureByName(gNullTextureName, 0);
     if (lbl_8055FCB4 == -1) {
-        fn_802E317C("texture: could not load %s!!", gNullTextureName);
+        GamePanic("texture: could not load %s!!", gNullTextureName);
     }
-    gLightMapTexture = fn_802CAC28("gclmap.tex", 0);
+    gLightMapTexture = LoadTextureByName("gclmap.tex", 0);
     if (gLightMapTexture != -1) {
         DebugPrint("texture: loaded lightmap");
         ValidateLightmapTexture(gTextureList[gLightMapTexture].gx);
@@ -339,7 +339,7 @@ void ReleaseTextureCache(void) {
     lbl_8055FCB4 = -1;
     for (int i = 0; i < 512; i++) {
         if (gTextureList[i].refs) {
-            fn_802E317C("gxTexture: texture %d (%s) still in use", i, gTextureList[i].name);
+            GamePanic("gxTexture: texture %d (%s) still in use", i, gTextureList[i].name);
         }
     }
     DestroyTextureCache();
@@ -377,7 +377,7 @@ s32 LoadTextureSpan(const char* name) {
     AsyncResource* r = ResourceGetStream(buf, 'TEX ', &ver);
     if (r) {
         span = r->Span();
-        fn_8012C958(r);
+        DeleteAsyncResource(r);
     }
     return span;
 }
@@ -437,10 +437,10 @@ TTHeader* LoadTextureHeader(const char* name, s32 kind) {
     TTHeader* h = (TTHeader*)ResourceGet(name, 'TEX ', &ver, &size, &first, &swapped);
     if (h) {
         if ((u32)h & 0x7F) {
-            fn_802E317C("tt_texture(%s) misaligned (0x%x)", name, h);
+            GamePanic("tt_texture(%s) misaligned (0x%x)", name, h);
         }
         if (ver != 15) {
-            fn_802E317C("tt_texture(%s) bad version (%d)", name, ver);
+            GamePanic("tt_texture(%s) bad version (%d)", name, ver);
         }
         if (swapped) {
             FixupTextureHeader(h, name, 0, kind);
@@ -495,7 +495,7 @@ const char* GetTextureExtractName(const char* name) {
     if (IsSpecialTextureName(name)) {
         const char* p = strchr(name, '/');
         if (!p) {
-            fn_802E317C("texture: bad extraction name %s", name);
+            GamePanic("texture: bad extraction name %s", name);
         }
         return p + 1;
     }
@@ -504,10 +504,10 @@ const char* GetTextureExtractName(const char* name) {
 
 s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     if (strlen(name) >= 16 && !IsSpecialTextureName(name) && !HasPathSlash(name)) {
-        fn_802E317C("texture: \"%s\" is too long (%d >= %d)", name, strlen(name), 16);
+        GamePanic("texture: \"%s\" is too long (%d >= %d)", name, strlen(name), 16);
     }
     if (strlen(name) >= 32) {
-        fn_802E317C("texture: \"%s\" is really too long (%d >= %d)", name, strlen(name), 32);
+        GamePanic("texture: \"%s\" is really too long (%d >= %d)", name, strlen(name), 32);
     }
     if (*name == 0 && kind == 1) {
         name = "white.tex";
@@ -535,7 +535,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
         }
     }
     if (slot < 0) {
-        fn_802E317C("Out of textures (%s)", name);
+        GamePanic("Out of textures (%s)", name);
     }
     if (!shared) {
         res = LoadTextureHeader(name, kind);
@@ -576,7 +576,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     return slot;
 }
 
-s32 fn_802CAC28(const char* name, s32 key) { return LoadTextureFile(name, key, 0, 14); }
+s32 LoadTextureByName(const char* name, s32 key) { return LoadTextureFile(name, key, 0, 14); }
 
 s32 LoadTextureResourceHeader(const char* name, TTHeader* res) { return LoadTextureFile(name, 0, res, 14); }
 
@@ -587,7 +587,7 @@ void gxForgetTexture(s32 id) {
         return;
     }
     if (id >= 0 && id < 512 && gTextureList[id].refs <= 0) {
-        fn_802E317C("gxForgetTexture: \"%s\" refcount = %d", gTextureList[id].name, gTextureList[id].refs);
+        GamePanic("gxForgetTexture: \"%s\" refcount = %d", gTextureList[id].name, gTextureList[id].refs);
     }
     TexListEntry* t = &gTextureList[id];
     if (t->shared) {
@@ -596,7 +596,7 @@ void gxForgetTexture(s32 id) {
     }
     if (--t->refs == 0 && t->res) {
         UnloadTextureMip(id);
-        fn_8012C4D8(t->res);
+        ReleaseResource(t->res);
         t->res = 0;
         ReleaseTextureResources(t->gx);
     }
@@ -712,20 +712,20 @@ TexListEntry* AllocTexListEntry(void) {
         }
     }
     if (slot < 0) {
-        fn_802E317C("tex: Out of texture slots");
+        GamePanic("tex: Out of texture slots");
     }
     return &gTextureList[slot];
 }
 
-void TexGrab(void) { fn_802E317C("gxGrabTexture not supported"); }
+void TexGrab(void) { GamePanic("gxGrabTexture not supported"); }
 
 void TexGrabOpaque(s32 id) {
     if (id == -1) {
-        fn_802E317C("gxGrabOpaqueTexture: grabbing NULL texture");
+        GamePanic("gxGrabOpaqueTexture: grabbing NULL texture");
     }
 }
 
-void TexCopy(void) { fn_802E317C("gxCopyTexture not supported"); }
+void TexCopy(void) { GamePanic("gxCopyTexture not supported"); }
 
 s32 CreateRenderTargetTexture(u16 w, u16 h, int unused, u32 flags) {
     const char* name = "rtarg";
@@ -884,7 +884,7 @@ static inline void CancelMipLoads(TexCache* c, s32 id, HeapBlock**& cursor) {
             if (l->wait == -1) {
                 l->res->Cancel();
             }
-            fn_8012C958(l->res);
+            DeleteAsyncResource(l->res);
             l->res = 0;
             fn_802D915C(l->gx);
             l->gx = 0;
@@ -938,7 +938,7 @@ void UnlinkMipLoadNode(MipLoad** list, MipLoad* l) {
         list = &p->next;
     }
     if (!found) {
-        fn_802E317C("tex:unlink_node: can't find node!");
+        GamePanic("tex:unlink_node: can't find node!");
     }
 }
 
@@ -986,7 +986,7 @@ void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* d) {
         list = &p->next;
     }
     if (!found) {
-        fn_802E317C("tex:unlink_node: can't find node!");
+        GamePanic("tex:unlink_node: can't find node!");
     }
 }
 
@@ -1069,10 +1069,10 @@ void LoadTextureResource(TexCache* c, MipLoad* l, s32 id) {
     l->tex = id;
     l->gx = LoadTextureHandle();
     if (!l->res) {
-        fn_802E317C("tex: Can't load %s...how did tm0_bytes get set to nonzero?", buf);
+        GamePanic("tex: Can't load %s...how did tm0_bytes get set to nonzero?", buf);
     }
     if (ver != 15) {
-        fn_802E317C("tex: bad tex version on %s (%d != %d)", buf, ver, 15);
+        GamePanic("tex: bad tex version on %s (%d != %d)", buf, ver, 15);
     }
     MoveMipLoad(&c->loads, &c->freeLoads, l);
 }
@@ -1109,7 +1109,7 @@ void TexCacheInflate(s32 k) { DebugPrint("texcache: won't inflate cache to %dK",
 
 void TexZHint(s32 id) {
     DebugPrint("the z hint is %x", gTextureList[id].res->zhint);
-    fn_802E317C("texture.cpp");
+    GamePanic("texture.cpp");
 }
 
 }  // extern "C"
@@ -1185,7 +1185,7 @@ void ProcessTextureLoadCompletion(TexCache* c) {
                     t->mip0Mem = l->mem;
                     t->mip0 = LoadTextureMip0(h, (u32)l->gx, gTextureList[l->tex].kind);
                     l->gx = 0;
-                    fn_8012C958(l->res);
+                    DeleteAsyncResource(l->res);
                     l->res = 0;
                     l->mem = 0;
                     MoveMipLoad(&c->freeLoads, &c->loads, l);

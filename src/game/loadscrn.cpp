@@ -18,7 +18,7 @@ struct LoadView {
 
 extern "C" {
 f32 GetMenuMusicVolume(void);
-void fn_8020A5F8(f32 volume);
+void SetMusicPlayerVolume(f32 volume);
 void fn_8020A634(void);
 void WaitForResourceSet(const char* name);
 s32 GetMilliseconds(void);
@@ -26,7 +26,7 @@ int IsHomeButtonActive(void);
 void FillScreen(u32 color);
 void ResetTransformMatrix(LoadView* v);
 void DrawLoadingScreenElements(LoadView* v);
-void fn_80230B38(void);
+void FinishUIFrame(void);
 }
 
 // A menu state; most slots are empty defaults.
@@ -79,7 +79,7 @@ extern "C" void fn_80244738(void) {
     DrawLoadingScreenElements(&view);
     FillScreen(0xFF000000);
     DrawLoadingTextOnly();
-    fn_80230B38();
+    FinishUIFrame();
     LoadingNop();
 }
 
@@ -97,13 +97,13 @@ void LoadScreenState::Enter(void) {
 void LoadScreenState::Exit(void) {
     LoadingStop3();
     fn_8020A634();
-    fn_8020A5F8(volume);
+    SetMusicPlayerVolume(volume);
 }
 
 void LoadScreenState::Update(void) {
     s32 elapsed = GetMilliseconds() - start;
     f32 f = 1.0f - (f32)elapsed / (f32)duration;
-    fn_8020A5F8(volume * ((0.0f > f) ? 0.0f : f));
+    SetMusicPlayerVolume(volume * ((0.0f > f) ? 0.0f : f));
     if (elapsed > duration && !IsHomeButtonActive()) {
         Finish(0);
     }

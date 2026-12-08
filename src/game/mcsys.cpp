@@ -7,10 +7,10 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 u8* MemAllocType1(const char* tag, u32 size);
 void MemFreeType1(void* p);
-u32 fn_80132E7C(const void* data, s32 len);  // checksum
+u32 ComputeCrc32(const void* data, s32 len);  // checksum
 int ReadMemoryCardFile(const char* name, void* buf, u32 size);  // read save file
 int SaveGameFile(const char* name, void* buf, u32 size);  // write save file
 }
@@ -71,7 +71,7 @@ void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(i
     DebugPrint("chunk: %s (%x) %d bytes", MemCardCookieToString(cookie), version, size);
     for (int i = 0; i < gMemCardChunkCount; i++) {
         if (cookie == gMemCardChunks[i].cookie) {
-            fn_802E317C("MemCardSystem: cookie %x already added", cookie);
+            GamePanic("MemCardSystem: cookie %x already added", cookie);
         }
     }
     MemCardChunk* c = &gMemCardChunks[gMemCardChunkCount];
@@ -115,7 +115,7 @@ int MemCardSystemLoad(void) {
         DebugPrint("(%x, %x, %d, %d)", h->magic, h->version, h->headerSize, h->dataSize);
         DebugPrint("data_size = %d", dataSize);
     } else {
-        u32 sum = fn_80132E7C(h->data, h->dataSize);
+        u32 sum = ComputeCrc32(h->data, h->dataSize);
         if (sum != h->checksum) {
             DebugPrint("Memcard: bad checksum (%x != %x)", sum, h->checksum);
         } else {
@@ -202,14 +202,14 @@ int MemCardSystemSave(void) {
         }
         p += m->size;
     }
-    h->checksum = fn_80132E7C(h->data, h->dataSize);
+    h->checksum = ComputeCrc32(h->data, h->dataSize);
     DebugPrint("memcard: writing file (%d blocks, %d bytes)", (s32)(total + 0x1FFF) / 0x2000, total);
     int r = SaveGameFile(gSaveFileName[0], h, total);
     MemFreeType1(h);
     return r;
 }
 
-int fn_802E7128(void) { return MemCardSystemSave(); }
+int SaveMemCard(void) { return MemCardSystemSave(); }
 
 void fn_802E712C(void) {}
 

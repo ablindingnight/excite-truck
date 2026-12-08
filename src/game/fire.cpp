@@ -100,14 +100,14 @@ void fn_8028E584(void* e, const Vec* p, const Vec* v);
 void GetModelBox(s32 model, f32* box);
 const VecMatrix* GetCameraMatrix(void);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void fn_802C8E48(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
+void EndStripDraw(void);
 f32 fn_802C9A4C(f32 lod);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 double sqrt(double x);
 double cos(double x);
 double sin(double x);
@@ -116,7 +116,7 @@ void* memset(void* dst, int c, size_t n);
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
-extern void* lbl_80488648[];  // car models
+extern void* gCarModels[];  // car models
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
@@ -895,9 +895,9 @@ void RingSlots::Draw(void) {
                 DrawSlot(i);
             }
         }
-        fn_802C8E48();
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 int RingSlots::FindSlot(int* out) {
@@ -936,7 +936,7 @@ void RingSlots::DrawSlot(int i) {
         for (int j = 0; j < 4; j++) {
             f32 u = (j & 1) ? 1.0f : 0.0f;
             f32 v = (j & 2) ? 0.0f : 1.0f;
-            fn_802C8E00(s->pts[j].x, s->pts[j].y, s->pts[j].z, u, v, color, j > 1);
+            AddStripDrawVertex(s->pts[j].x, s->pts[j].y, s->pts[j].z, u, v, color, j > 1);
         }
     }
 }
@@ -959,7 +959,7 @@ void BigRingMan::Update(void) {
 
 void BigRingMan::Spawn(const FireCar* m, f32 radius) {
     if (count >= 2) {
-        fn_802E317C("fire: exceeded ring fire limit");
+        GamePanic("fire: exceeded ring fire limit");
     }
     Make(&rings[count], m, radius);
     count++;
@@ -1119,7 +1119,7 @@ void GroundFire::Corners(Vec* p, Vec* e1, Vec* e2) {
 void GroundFire::Start(int idx) {
     f32 box[6];
     const FireCar* c = GetEfxCar(idx);
-    GetModelBox(GetCarSecondLodModel((u32)idx < 8 ? lbl_80488648[idx] : 0), box);
+    GetModelBox(GetCarSecondLodModel((u32)idx < 8 ? gCarModels[idx] : 0), box);
     m = *(const VecMatrix*)c;
     off = ValV3(box[0], box[2], box[4]);
     car = idx;
@@ -1298,15 +1298,15 @@ void ExhaustTorchMan::Draw(void) {
         BeginTexturedDrawWorld(edgeTex);
         if (BeginStripDraw(total * 4)) {
             DrawEdges();
-            fn_802C8E48();
+            EndStripDraw();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
         BeginTexturedDrawWorld(faceTex);
         if (BeginStripDraw(total * 8)) {
             DrawFaces();
-            fn_802C8E48();
+            EndStripDraw();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
         fn_802C9A4C(old);
     }
 }
@@ -1338,16 +1338,16 @@ void ExhaustTorchMan::CellUV(int idx, f32* u0, f32* u1, f32* v0, f32* v1) {
 }
 
 void ExhaustTorchMan::Load(void) {
-    faceTex = fn_802CAC28(gBigFireFaceTexture, 0);
-    edgeTex = fn_802CAC28(gBigFireEdgeTexture, 0);
+    faceTex = LoadTextureByName(gBigFireFaceTexture, 0);
+    edgeTex = LoadTextureByName(gBigFireEdgeTexture, 0);
     if (!GetExactSquareRoot(&grid, 16) || !GetExactLog2(&shift, grid)) {
-        fn_802E317C("fire: numerical error with backfire textures");
+        GamePanic("fire: numerical error with backfire textures");
     }
     unk1F4 = 16 - (shift << 1);
     cell = 1.0f / grid;
 }
 
-static inline void Vertex(u32 c, int idx, const Vec& p, f32 u, f32 v) { fn_802C8E00(p.x, p.y, p.z, u, v, c, idx); }  /* Helper name unproven */
+static inline void Vertex(u32 c, int idx, const Vec& p, f32 u, f32 v) { AddStripDrawVertex(p.x, p.y, p.z, u, v, c, idx); }  /* Helper name unproven */
 
 void ExhaustTorchMan::DrawEdge(const Vec* p, int frame, const Vec* a, const Vec* b, f32 len) {
     Vec c[4];

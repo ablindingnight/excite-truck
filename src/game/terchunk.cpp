@@ -24,7 +24,7 @@ void DrawModelWithMask(s32 inst, int a);
 void DrawModelMasked(s32 inst, const ValMatrix* m, s32 color, int flags);
 s32 fn_802C7A3C(f32 a, f32 b, f32 c);
 int SwapCullMode(int mode);
-int fn_801E85A4(void);
+int GetViewCount(void);
 int GetCurrentViewIndex(void);
 int GetViewTargetCar(int a);
 f32 GetWorldTime(void);
@@ -86,7 +86,7 @@ u8 lbl_8055ECD8;                   // terrain disabled
 int lbl_8055ECDC;                  // prefetch chunk
 u8 lbl_8055ECE0;                   // prefetch requested
 int lbl_804888D0[4];               // nearest chunk per player
-VisibleList lbl_804888E0;          // drawn chunk models
+VisibleList gVisibleTerChunks;          // drawn chunk models
 ValVec3 lbl_80488964;              // prefetch position
 
 static inline void Identity(ValMatrix* m) {
@@ -107,7 +107,7 @@ static inline void Identity(ValMatrix* m) {
 
 extern "C" {
 
-int GetTerChunkRange(void) { return fn_801E85A4() == 1 ? lbl_8055ECD4 : lbl_8055B410; }
+int GetTerChunkRange(void) { return GetViewCount() == 1 ? lbl_8055ECD4 : lbl_8055B410; }
 
 s32 CreateFarModelInstance(const char* name) {
     s32 inst = -1;
@@ -192,7 +192,7 @@ void InitTerrainChunks(void) {
     for (int i = 0; i < 4; i++) {
         lbl_804888D0[i] = -1;
     }
-    lbl_804888E0.count = 0;
+    gVisibleTerChunks.count = 0;
 }
 
 void FreeTerChunks(void) {
@@ -208,7 +208,7 @@ void FreeTerChunks(void) {
         gTerrainChunks = NULL;
     }
     gTerrainChunkCount = 0;
-    lbl_804888E0.count = 0;
+    gVisibleTerChunks.count = 0;
 }
 
 void DrawTerrainFarModels(void) {
@@ -242,7 +242,7 @@ static inline void RotateChunkVector(ValVec3* out, const ValVec3* in, const Plai
     out->z = z;
 }
 void DrawTerChunks(void) {
-    lbl_804888E0.count = 0;
+    gVisibleTerChunks.count = 0;
     if (lbl_8055ECD8) {
         int lap = GetCarInfo(GetViewTargetCar(-1))->draw->hint;
         if (lap >= 0) {
@@ -279,8 +279,8 @@ void DrawTerChunks(void) {
         s32 inst = GetModelSlotInstance(c->slot);
         if (inst != -1) {
             DrawModelWithMask(inst, -13);
-            if (lbl_804888E0.count < 0x20) {
-                lbl_804888E0.insts[lbl_804888E0.count++] = inst;
+            if (gVisibleTerChunks.count < 0x20) {
+                gVisibleTerChunks.insts[gVisibleTerChunks.count++] = inst;
             }
         }
     }
@@ -310,8 +310,8 @@ void fn_802029FC(void) {
     s32 color = fn_802C7A3C(1.0f - frac, 0.0f, 50.0f);
     ValMatrix m;
     Identity(&m);
-    for (int i = 0; i < (int)lbl_804888E0.count; i++) {
-        DrawModelMasked(lbl_804888E0.insts[i], &m, color, 8);
+    for (int i = 0; i < (int)gVisibleTerChunks.count; i++) {
+        DrawModelMasked(gVisibleTerChunks.insts[i], &m, color, 8);
     }
 }
 

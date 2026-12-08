@@ -5,9 +5,9 @@
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);     // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);     // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);  // load value file
-ValueTable* fn_80131810(const char* name);  // load value file, quiet
+ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
 }
 
@@ -33,7 +33,7 @@ void LoadSurfaceTypes(void) {
     ValueTable* trk;
     lbl_8055E8C0 = 1;
     def = LoadValueTable("surftype.val");
-    trk = fn_80131810("trksurf.val");
+    trk = TryLoadValueTable("trksurf.val");
     for (int i = 0; i < 8; i++) {
         SurfType* s = &lbl_80338098[i];
         char key[64];
@@ -79,7 +79,7 @@ s32 GetSurfaceTypeId(const char* name) {
             return names[i].id;
         }
     }
-    fn_802E317C("surftype: invalid surface type '%s'", name);
+    GamePanic("surftype: invalid surface type '%s'", name);
     return 100;
 }
 

@@ -24,7 +24,7 @@ extern f32 gPhysicsTime;  // current race time
 static inline V2 Sub(const V2& a, const V2& b) { return V2C(a.x - b.x, a.y - b.y); }
 
 
-extern "C" PathSet* fn_80156A40(void);
+extern "C" PathSet* GetRacingLines(void);
 
 // Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
 // against the caller's other float work.
@@ -373,7 +373,7 @@ int LineFollower::SetLine(CenterLine* l) {
 
 IdealFollower::IdealFollower(int withTimes, CenterLine* l) {
     if (!l) {
-        l = ((CenterLine*)fn_80156A40()->GetLine(0));
+        l = ((CenterLine*)GetRacingLines()->GetLine(0));
     }
     if (SetLine(l)) {
         if (withTimes) {
@@ -594,7 +594,7 @@ void IdealFollower::UpdatePerp(void) {
 
 extern "C" {
 
-f32 GetCenterLineLength(void) { return ((CenterLine*)fn_80156A40()->GetLine(0))->len[0]; }
+f32 GetCenterLineLength(void) { return ((CenterLine*)GetRacingLines()->GetLine(0))->len[0]; }
 
 void fn_80136764(void) { LoadRacingLines(); }
 

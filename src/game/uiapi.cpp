@@ -21,7 +21,7 @@ inline UIImage::~UIImage(void) {}
 #include "game/locstring.h"
 
 extern "C" s32 SetWindowStyle(s32, s32, s32);
-extern "C" s32 fn_802E317C(const char *, ...);
+extern "C" s32 GamePanic(const char *, ...);
 extern "C" void fn_80214934(const void *, s32, void *, s32);
 extern "C" char* strrchr(const char *, int);
 extern "C" s32 SafeSprintf(void *, s32, const char *, ...);
@@ -32,14 +32,14 @@ extern "C" void UIPlayVideo(const char*);
 
 extern "C" s32 GetActiveWidgetWindow(void);
 class Window;
-extern "C" void fn_802168CC(Window* window, s32 group, f32 time);
-extern "C" void fn_802168D0(Window* window, s32 group, f32 time);
+extern "C" void HideWidgetGroup(Window* window, s32 group, f32 time);
+extern "C" void ShowWidgetGroup(Window* window, s32 group, f32 time);
 extern "C" s32 fn_802168D4(Window* window, s32 group);
 extern "C" void fn_802168D8(Window* window, s32 group);
 extern "C" void fn_802168DC(Window* window, s32 group);
 extern "C" void fn_802168E0(Window* window, s32 group, s32 x, s32 y);
 
-extern "C" s32 ValidateMenuIndex(s32, s32);
+extern "C" s32 SetMenuIndex(s32, s32);
 
 
 class VfObj {
@@ -159,7 +159,7 @@ extern "C" void fn_802E1058(void);
 extern "C" void* memset(void*, int, unsigned long);
 extern "C" void DebugPrint(const char *, ...);
 extern "C" void InitializeBinkAudioMemory(void);
-extern "C" void fn_8012BEF0(const char*);
+extern "C" void LoadResourceSetNow(const char*);
 extern "C" void InitializeMusicPlayer(void);
 extern "C" void LoadUiFont(void);
 extern "C" void* gxGetImage(const char*);
@@ -196,7 +196,7 @@ extern "C" void UIBeginMode(int mode) {
     gUIStartMemory = GetHeapUsedBytes(0);
     lbl_8055EF08 = 1;
     if (!lite) {
-        fn_8012BEF0("uiaction.res");
+        LoadResourceSetNow("uiaction.res");
         if (timer) {
             LoadTimerProgress();
         }
@@ -408,7 +408,7 @@ extern "C" void fn_80211FF0(void) {
 
 extern "C" s32 ResourceExists(s32);
 extern "C" s32 LoadStampWithVersionCheck(s32);
-extern "C" s32 LoadAndSwapCanvas(s32);
+extern "C" s32 gxCanvasGet(s32);
 // Image/text reference handed to buttons ("StyleImage", "rimg", "timg").
 // The three image classes and UICustom declare their virtuals in retail's emission order (see the note at
 // "Deferred inline code" near the end of the file); a new virtual keeps its slot at the end of the table.
@@ -444,7 +444,7 @@ public:
     CvsImage(char* name, s32 div) {
         void* c;
         if (ResourceExists((s32)name)) {
-            c = (void*)LoadAndSwapCanvas((s32)name);
+            c = (void*)gxCanvasGet((s32)name);
             value = c;
             count = *(s32*)((char*)c + 12) / div;
         } else {
@@ -477,7 +477,7 @@ extern "C" UIImage* make_image(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (strcasecmp(name + 1, "art") == 0) {
         return new ("aimg") ImagePrefix(arg0);
     }
-    fn_802E317C("make_image: unknown extension %s", name + 1);
+    GamePanic("make_image: unknown extension %s", name + 1);
     return 0;
 }
 
@@ -1168,7 +1168,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         break;
     }
     default:
-        ((s32 (*)(const char *, ...))fn_802E317C)("Unknown type: %d", d->type);
+        ((s32 (*)(const char *, ...))GamePanic)("Unknown type: %d", d->type);
         break;
     }
     UIStyle* group = FindStyle(styles, d->style, 0x14);
@@ -1319,7 +1319,7 @@ extern "C" void fn_802141A0(Window** out, const UIMapping* map, int x, int y, in
                 win->fadeStyle = (void (*)(Style*, u32, s32, s32, s32, s32, int, f32))s->value;
                 break;
             default:
-                ((s32 (*)(const char *, ...))fn_802E317C)("UIMAP_FUNC: bad func %d", s->arg1);
+                ((s32 (*)(const char *, ...))GamePanic)("UIMAP_FUNC: bad func %d", s->arg1);
                 break;
             }
             break;
@@ -1382,13 +1382,13 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     return result;
 }
 
-extern "C" s32 fn_802ECEEC(void);
+extern "C" s32 HasPushedMovie(void);
 extern "C" void DebugPrint(const char *, ...);
 extern "C" UnkStatic123 lbl_80490510;  // this unit's 0x7B end-of-list item
 extern "C" u8 lbl_8055B860;
 // Plays a movie inside the playvid layout (skipped while a movie cannot play).
 extern "C" void UIPlayVideo(const char* movie) {
-    if (fn_802ECEEC() == 0) {
+    if (HasPushedMovie() == 0) {
         DebugPrint("UI: playing video '%s' in a layout", movie);
         MenuItem items[] = {
             MenuItem("#movie_file", 3, movie, 0, 0),
@@ -1426,24 +1426,24 @@ extern "C" s32 UIGroupIsVisible(s32 arg0) {
     s32 result = 0;
     s32 check = GetActiveWidgetWindow();
     if (check != 0) result = fn_802168D4((Window*)check, arg0);
-    else ((s32 (*)(const char *, ...))fn_802E317C)("UIGroupIsVisible(): No active window");
+    else ((s32 (*)(const char *, ...))GamePanic)("UIGroupIsVisible(): No active window");
     return result;
 }
 
 extern "C" void UIHideGroup(s32 arg0) {
     s32 temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        fn_802168CC((Window*)temp, arg0, 0.0f);
+        HideWidgetGroup((Window*)temp, arg0, 0.0f);
     } else {
-        ((s32 (*)(const char *, ...))fn_802E317C)("UIHideGroup(): No active window");
+        ((s32 (*)(const char *, ...))GamePanic)("UIHideGroup(): No active window");
     }
 }
 extern "C" void UIShowGroup(s32 arg0) {
     s32 temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        fn_802168D0((Window*)temp, arg0, 0.0f);
+        ShowWidgetGroup((Window*)temp, arg0, 0.0f);
     } else {
-        ((s32 (*)(const char *, ...))fn_802E317C)("UIShowGroup(): No active window");
+        ((s32 (*)(const char *, ...))GamePanic)("UIShowGroup(): No active window");
     }
 }
 
@@ -1452,7 +1452,7 @@ extern "C" void UIDisableGroup(s32 arg0) {
     if (temp != 0) {
         fn_802168DC((Window*)temp, arg0);
     } else {
-        ((s32 (*)(const char *, ...))fn_802E317C)("UIDisableGroup(): No active window");
+        ((s32 (*)(const char *, ...))GamePanic)("UIDisableGroup(): No active window");
     }
 }
 extern "C" void UIEnableGroup(s32 arg0) {
@@ -1460,7 +1460,7 @@ extern "C" void UIEnableGroup(s32 arg0) {
     if (temp != 0) {
         fn_802168D8((Window*)temp, arg0);
     } else {
-        ((s32 (*)(const char *, ...))fn_802E317C)("UIEnableGroup(): No active window");
+        ((s32 (*)(const char *, ...))GamePanic)("UIEnableGroup(): No active window");
     }
 }
 
@@ -1470,7 +1470,7 @@ extern "C" void UIMoveGroup(s32 group, s32 x, s32 y) {
     if (temp != 0) {
         fn_802168E0((Window*)temp, group, x, y);
     } else {
-        ((s32 (*)(const char *, ...))fn_802E317C)("UIMoveGroup(): No active window");
+        ((s32 (*)(const char *, ...))GamePanic)("UIMoveGroup(): No active window");
     }
 }
 
@@ -1479,13 +1479,13 @@ extern "C" void UIMoveGroup(s32 group, s32 x, s32 y) {
 // no-window path is all that is kept here.
 static void UIUnfocus(void) {
     if (GetActiveWidgetWindow() == 0) {
-        fn_802E317C("UIUnfocus(): No active window");
+        GamePanic("UIUnfocus(): No active window");
     }
 }
 
 static void UIRefocus(void) {
     if (GetActiveWidgetWindow() == 0) {
-        fn_802E317C("UIRefocus(): No active window");
+        GamePanic("UIRefocus(): No active window");
     }
 }
 
@@ -1494,28 +1494,28 @@ extern "C" void UIUpdateAnimeContext(s32 arg0, s32 arg1) {
     if (w != 0) {
         SetWindowStyle(w, arg0, arg1);
     } else {
-        fn_802E317C("UIUpdateAnimeContext: No active Window");
+        GamePanic("UIUpdateAnimeContext: No active Window");
     }
 }
 
 extern "C" void UISetMenuIndex(s32 arg0) {
     s32 temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        ((s32 (*)(s32, s32))ValidateMenuIndex)(temp, arg0);
+        ((s32 (*)(s32, s32))SetMenuIndex)(temp, arg0);
     } else {
-        ((s32 (*)(const char *, ...))fn_802E317C)("UISetMenuIndex: No active window");
+        ((s32 (*)(const char *, ...))GamePanic)("UISetMenuIndex: No active window");
     }
 }
 
 extern "C" s32 GetActiveWidgetWindow(void);
 extern "C" s32 GetWindowMenuIndex(s32);
-extern "C" s32 fn_802E317C(const char *, ...);
+extern "C" s32 GamePanic(const char *, ...);
 extern "C" s32 UIGetMenuIndex(void) {
     s32 w = GetActiveWidgetWindow();
     if (w != 0) {
         return GetWindowMenuIndex(w);
     }
-    fn_802E317C("UIGetMenuIndex: No active window");
+    GamePanic("UIGetMenuIndex: No active window");
     return 0;
 }
 

@@ -10,7 +10,7 @@ extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 int strcmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 }
@@ -197,7 +197,7 @@ void LoadCarPhysicsValues(CarSetup* s, const char* name) {
     sprintf(path, "%s.car/physics.val", name);
     ValueTable* t = LoadValueTable(path);
     if (!t) {
-        fn_802E317C("carsetup: can't get %s", path);
+        GamePanic("carsetup: can't get %s", path);
     }
     LoadCarChassisParams(s, t);
     FreeValueTable(t);
@@ -218,7 +218,7 @@ TweakMul* FindOrAddTweakMultiplier(const char* name) {
             return &t->mul;
         }
     }
-    fn_802E317C("carsetup: out of tweaks!");
+    GamePanic("carsetup: out of tweaks!");
     return 0;
 }
 

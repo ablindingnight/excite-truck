@@ -17,11 +17,11 @@ int sscanf(const char* s, const char* fmt, ...);
 int ResourceExists(const char* name);  // resource exists
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-s32 fn_802CAC28(const char* name, int a);  // texture handle
+s32 LoadTextureByName(const char* name, int a);  // texture handle
 void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8DB8(void* verts, int n, const u16* idx, int ni);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 }
 
 struct CtypeTables {
@@ -141,7 +141,7 @@ void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2,
     BeginTexturedDrawWorld(tex);
     u16 idx[6] = {0, 1, 2, 2, 0, 3};
     fn_802C8DB8(v, 4, idx, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 int IsFlipBookFrameNode(ValueNode* n) { return strcasecmp(n->GetName(), "frame") == 0; }
@@ -198,7 +198,7 @@ int ParseFlipFrameData(FlipFrame* f, ValueNode* n, const FlipFrame* def) {
         f->color |= n->GetIntValue("blue");
     }
     if (n->Has("tex")) {
-        f->tex = fn_802CAC28(n->GetValue("tex"), 0);
+        f->tex = LoadTextureByName(n->GetValue("tex"), 0);
     } else {
         f->tex = def->tex;
     }

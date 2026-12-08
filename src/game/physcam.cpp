@@ -153,7 +153,7 @@ extern "C" int CameraModeToCycleIndex(int x);
 
 extern "C" {
 
-void fn_80270B00(const char* fmt, ...) {}
+void CamRegionPrint(const char* fmt, ...) {}
 
 u32 GetCurrentEventType(void) { return fn_801E87A8()->type; }
 
@@ -172,11 +172,11 @@ void PrepareCameraRegions(LineFollower* line, u32 flags) {
         RegionSphere* cam;
         u8 check = (flags >> 8) & 1;
         lbl_8055F564 = check;
-        fn_80270B00("Preparing regions (%d)", gCamRegionSphereCount);
+        CamRegionPrint("Preparing regions (%d)", gCamRegionSphereCount);
         cam = lbl_8049EDC8;
         for (int i = 0; i < gCamRegionSphereCount; i++) {
-            fn_80270B00("  Region %d:", i);
-            fn_80270B00("  ...is ok for event type");
+            CamRegionPrint("  Region %d:", i);
+            CamRegionPrint("  ...is ok for event type");
             CamRegion* r = &gCamRegions[gCamRegionCount];
             r->cam = cam;
             if (check) {
@@ -186,7 +186,7 @@ void PrepareCameraRegions(LineFollower* line, u32 flags) {
             cam++;
         }
         if (!gCamRegionCount) {
-            fn_80270B00("Found no regions!  Using only region 0");
+            CamRegionPrint("Found no regions!  Using only region 0");
             gCamRegions[0].cam = lbl_8049EDC8;
             if (check) {
                 gCamRegions[0].Prepare((u8*)line);
@@ -286,13 +286,13 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
                 MeetAdjacentAngleWindows(&refs[n - 1], &refs[0], wrap);
             }
         }
-        fn_80270B00("Region longitudes: (%d)", gCamRegionCount);
+        CamRegionPrint("Region longitudes: (%d)", gCamRegionCount);
         int i;
         CamRegion* r = gCamRegions;
         for (i = 0; i < gCamRegionCount; i++) {
-            fn_80270B00("  %2d: %.3f  %.3f", i, r->longitudes[0], r->longitudes[1]);
+            CamRegionPrint("  %2d: %.3f  %.3f", i, r->longitudes[0], r->longitudes[1]);
             if (r->dual) {
-                fn_80270B00(" +%2d: %.3f  %.3f", i, r->longitudes[2], r->longitudes[3]);
+                CamRegionPrint(" +%2d: %.3f  %.3f", i, r->longitudes[2], r->longitudes[3]);
             }
             r++;
         }
@@ -459,14 +459,14 @@ extern "C" {
 void fn_802704D4(int to, u8* cam);
 void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 extern u8 lbl_8055F480;
-extern f32 lbl_80499050[12];    // last camera frame
+extern f32 gFreeCamPose[12];    // last camera frame
 int RandomIntInRange(int seed, int lo, int hi);  // random int
 int IsPhysicsPaused(void);
 u32 GetMilliseconds(void);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 void ResetGroundHint(u8* h);
 int SnapToGroundWithHint(u8* h, f32* pos);
-f32 fn_801E9DDC(u8* h, f32 x, f32 z);
+f32 GetGroundHeightWithHint(u8* h, f32 x, f32 z);
 void UpdateCamShake(u8* shake, u32 t, int a);
 void fn_80266070(u8* shake, f32* a, f32* b, f32* c);
 void fn_80266170(u8* funky, u32 t, int a, int fresh, f32 fov);
@@ -686,7 +686,7 @@ void fn_80271624(int mode, u8* p) {
                 CalculateCameraPoseFromCarFrame(p);
                 break;
             default:
-                fn_802E317C("Unknown camera %d", tv->type);
+                GamePanic("Unknown camera %d", tv->type);
                 break;
             }
             lbl_8055F54C = tv->type;
@@ -721,18 +721,18 @@ void fn_80271624(int mode, u8* p) {
             top.basis[2].z = 0.0f;
             TransformPointByMtx((u8*)&r->pose.origin, (f32*)&top.origin, (u8*)&r->carFrame);
             Mat3Mul((Mat3*)&r->pose, &top.Mat(), (Mat3*)&r->carFrame);
-            *(CamPose*)lbl_80499050 = r->pose;
+            *(CamPose*)gFreeCamPose = r->pose;
         }
     } else {
         r->pose.origin.x = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.x / 100.041f)) - 50.0f);
         r->pose.origin.z = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.z / 100.041f)) - 50.0f);
         ResetGroundHint((u8*)&r->h1EC);
         if (!SnapToGroundWithHint((u8*)&r->h1EC, (f32*)&r->pose.origin)) {
-            r->pose.origin.y = fn_801E9DDC((u8*)&r->h1EC, r->carFrame.origin.x, r->carFrame.origin.z);
+            r->pose.origin.y = GetGroundHeightWithHint((u8*)&r->h1EC, r->carFrame.origin.x, r->carFrame.origin.z);
         }
         r->pose.origin.y += 1.5f;
         fn_80274E94(p);
-        *(CamPose*)lbl_80499050 = r->pose;
+        *(CamPose*)gFreeCamPose = r->pose;
     }
 }
 
@@ -765,22 +765,22 @@ int RegionSphere::Load(ValueNode* t) {
     int i;
     Reset();
     if (!t->Has("location_x")) {
-        fn_80270B00(REGION_MISSING, "location_x");
+        CamRegionPrint(REGION_MISSING, "location_x");
         return 0;
     }
     pos[0] = t->GetFloat("location_x");
     if (!t->Has("location_y")) {
-        fn_80270B00(REGION_MISSING, "location_y");
+        CamRegionPrint(REGION_MISSING, "location_y");
         return 0;
     }
     pos[1] = t->GetFloat("location_y");
     if (!t->Has("location_z")) {
-        fn_80270B00(REGION_MISSING, "location_z");
+        CamRegionPrint(REGION_MISSING, "location_z");
         return 0;
     }
     pos[2] = t->GetFloat("location_z");
     if (!t->Has("radius")) {
-        fn_80270B00(REGION_MISSING, "radius");
+        CamRegionPrint(REGION_MISSING, "radius");
         return 0;
     }
     radius = t->GetFloat("radius");
@@ -798,7 +798,7 @@ int RegionSphere::Load(ValueNode* t) {
         }
     }
     if (!t->Has("camera_count")) {
-        fn_80270B00(REGION_MISSING, "camera_count");
+        CamRegionPrint(REGION_MISSING, "camera_count");
         return 0;
     }
     cameraCount = t->GetIntValue("camera_count");
@@ -806,7 +806,7 @@ int RegionSphere::Load(ValueNode* t) {
         char name[16];
         sprintf(name, "camera%d", j);
         if (!t->Has(name)) {
-            fn_80270B00(REGION_MISSING, name);
+            CamRegionPrint(REGION_MISSING, name);
             return 0;
         }
         cameras[j] = t->GetIntValue(name);
@@ -925,7 +925,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
 void LogCamLongitude(const char* name, LineFollower* src, f32 x) {
     f32 v[2];
     GetLinePointAt(src, v, x);
-    fn_80270B00("  %s: %.3f  (%.3f, %.3f)", name, x, v[0], v[1]);
+    CamRegionPrint("  %s: %.3f  (%.3f, %.3f)", name, x, v[0], v[1]);
 }
 
 int IsStrictlyBetween(f32 x, f32 a, f32 b) {
@@ -1009,9 +1009,9 @@ void CamRegion::Prepare(u8* line) {
                 f32 v = seg->dist + seg->len * sol[j];
                 if (k < 4) {
                     longitudes[k++] = v;
-                    fn_80270B00("  solution: %.3f", longitudes[k - 1]);
+                    CamRegionPrint("  solution: %.3f", longitudes[k - 1]);
                 } else {
-                    fn_80270B00("    too many solutions, discarding %.3f", v);
+                    CamRegionPrint("    too many solutions, discarding %.3f", v);
                 }
             }
         }
@@ -1021,12 +1021,12 @@ void CamRegion::Prepare(u8* line) {
         if (next == first || k >= 4 || next->ilpos == 0) {
             done = 1;
         } else if (next->ilpos < idx) {
-            fn_80270B00("** PhysCam: lon_idx < old_lon_idx, but lon_idx != 0");
+            CamRegionPrint("** PhysCam: lon_idx < old_lon_idx, but lon_idx != 0");
             done = 1;
         }
     } while (!done);
     if (k == 0) {
-        fn_80270B00("failed to find intersection, using lame method");
+        CamRegionPrint("failed to find intersection, using lame method");
         ILPos pos;
         ((LineFollower*)line)->Locate(&center, 0, &pos, 0);
         f32 mid = pos.seg->dist + pos.seg->len * pos.t;
@@ -1049,7 +1049,7 @@ void CamRegion::Prepare(u8* line) {
         k++;
     }
     if (k > 2) {
-        fn_80270B00("  region is in the x!");
+        CamRegionPrint("  region is in the x!");
         dual = 1;
     } else {
         dual = 0;
@@ -1076,7 +1076,7 @@ void CamRegion::Prepare(u8* line) {
             longitudes[1] = t0;
         }
     }
-    fn_80270B00("  finding line points for (%.3f, %.3f)", center.x, center.y);
+    CamRegionPrint("  finding line points for (%.3f, %.3f)", center.x, center.y);
     LogCamLongitude("start_long", (LineFollower*)line, longitudes[0]);
     LogCamLongitude("end_long", (LineFollower*)line, longitudes[1]);
     if (dual) {

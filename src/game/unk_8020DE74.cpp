@@ -266,8 +266,8 @@ extern "C" float GetGroundHeightKeepHint(short *cell, float x, float z);
 extern "C" void fn_8020C910(float);
 extern "C" long fn_802104B8(void);
 extern "C" long fn_802104FC(void);
-extern "C" int fn_802BF4F0(void);
-extern "C" float fn_802BF590(void);
+extern "C" int HasWater(void);
+extern "C" float GetWaterHeight(void);
 
 static inline float HudClamp01(float t) {
     float r = lbl_80563368 < t ? lbl_80563368 : t;
@@ -473,14 +473,14 @@ void CarSound::Update() {
         p.x += ((CarBody *)v)->mtx.pos.x;
         p.y += ((CarBody *)v)->mtx.pos.y;
         p.z += ((CarBody *)v)->mtx.pos.z;
-        if (p.y < fn_802BF590()) {
+        if (p.y < GetWaterHeight()) {
             underwater = 1;
             break;
         }
         wheel += 0x74;
     }
 
-    if (splash != 0 && fn_802BF4F0()) {
+    if (splash != 0 && HasWater()) {
         if (underwater) {
             float splashSpeedScale = lbl_805633C8;
             float verticalSpeed = ((CarBody *)vehicle)->speed;
@@ -496,10 +496,10 @@ void CarSound::Update() {
             HudPart_Hide(splash);
         }
     }
-    if (dive != 0 && fn_802BF4F0() && underwater && !this->underwater) {
+    if (dive != 0 && HasWater() && underwater && !this->underwater) {
         HudPart_Play(dive);
     }
-    if (surface != 0 && fn_802BF4F0() && this->underwater && !underwater && gPhysicsTime > lbl_80563380) {
+    if (surface != 0 && HasWater() && this->underwater && !underwater && gPhysicsTime > lbl_80563380) {
         HudPart_Play(surface);
     }
     this->underwater = underwater;
@@ -532,7 +532,7 @@ void CarSound::Update() {
 
 
 extern "C++" long fn_80009C84(void);  /* replay.cpp (C++ linkage) */
-extern void fn_80206750(void *, void *, long);
+extern void RouteSoundToPlayer(void *, void *, long);
 
 // Applies the current mode (0 while fn_80009C84 is set, otherwise 2) to the three optional parts.
 void CarSound::Reset() {
@@ -541,11 +541,11 @@ void CarSound::Reset() {
     long mode = 2;
     if (busy) mode = 0;
     if (boost != 0)
-        fn_80206750(boost, owner, mode);
+        RouteSoundToPlayer(boost, owner, mode);
     if (tilt != 0)
-        fn_80206750(tilt, owner, mode);
+        RouteSoundToPlayer(tilt, owner, mode);
     if (p50 != 0)
-        fn_80206750(p50, owner, mode);
+        RouteSoundToPlayer(p50, owner, mode);
 }
 
 void CarSound::vf14() {

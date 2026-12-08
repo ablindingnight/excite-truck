@@ -14,7 +14,7 @@ extern "C" {
 void* memset(void* p, int c, u32 n);
 int strcmp(const char* a, const char* b);
 double sin(double x);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, int n, const char* fmt, ...);  // snprintf
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                // random float
 s32 fn_801FB1F4(int n);
@@ -89,13 +89,13 @@ struct TreeEvent {
 
 
 ModuleTag lbl_8055FB20;
-s32 lbl_8055FB28;      // classes
+s32 gTreeClassCount;      // classes
 s32 lbl_8055FB2C;      // trees
 RMtx** gTreesById;   // trees by id
 s32 lbl_8055FB34;      // next shake slot
 f32 lbl_8055FB38;      // time
 s32 lbl_8055CFA0 = -10000;  // handle base
-TreeClass lbl_804C0810[16];
+TreeClass gTreeClasses[16];
 Shake lbl_804C0E10[8];
 LastHit lbl_804C1050[8];
 
@@ -195,8 +195,8 @@ public:
         if (n) {
             TreeClass* c;
             const char* name = n->GetString("name", "");
-            c = lbl_804C0810;
-            for (int i = 0; i < lbl_8055FB28; c++, i++) {
+            c = gTreeClasses;
+            for (int i = 0; i < gTreeClassCount; c++, i++) {
                 if (strcmp(name, c->name) == 0) {
                     c->drops[c->nDrops++] = o;
                 }
@@ -215,13 +215,13 @@ TreeHit lbl_8055FB40;
 extern "C" {
 
 TreeClass* FindTreeClassById(int id) {
-    for (int i = 0; i < lbl_8055FB28; i++) {
-        TreeClass* c = &lbl_804C0810[i];
+    for (int i = 0; i < gTreeClassCount; i++) {
+        TreeClass* c = &gTreeClasses[i];
         if (id >= c->first && id <= c->last) {
             return c;
         }
     }
-    fn_802E317C("treehit: can't find class for tree %d", id);
+    GamePanic("treehit: can't find class for tree %d", id);
     return 0;
 }
 
@@ -245,15 +245,15 @@ void fn_802C1A08(void);
 
 void InitializeTreeHitSystem(void) {
     lbl_8055FB2C = 0;
-    lbl_8055FB28 = 0;
+    gTreeClassCount = 0;
     lbl_8055CFA0 = fn_801FB1F4(8000);
     lbl_8055FB38 = 0.0f;
     gTreesById = new ("treehittree") RMtx*[8000];
     AddCarListener(&lbl_8055FB40);
     AddRaceListener(&lbl_8055FB40);
     for (int i = 0; i < 16; i++) {
-        memset(&lbl_804C0810[i], 0, sizeof(TreeClass));
-        SafeStrCopy(lbl_804C0810[i].name, "???INVALID???", sizeof(lbl_804C0810[i].name));
+        memset(&gTreeClasses[i], 0, sizeof(TreeClass));
+        SafeStrCopy(gTreeClasses[i].name, "???INVALID???", sizeof(gTreeClasses[i].name));
     }
     for (int i = 0; i < 8; i++) {
         memset(&lbl_804C0E10[i], 0, sizeof(Shake));
@@ -266,8 +266,8 @@ void InitializeTreeHitSystem(void) {
 void CleanUpTreeData(void) {
     RemoveCarListener(&lbl_8055FB40);
     RemoveRaceListener(&lbl_8055FB40);
-    for (int i = 0; i < lbl_8055FB28; i++) {
-        TreeClass* c = &lbl_804C0810[i];
+    for (int i = 0; i < gTreeClassCount; i++) {
+        TreeClass* c = &gTreeClasses[i];
         if (c->drops) {
             delete[] c->drops;
         }
@@ -275,14 +275,14 @@ void CleanUpTreeData(void) {
     delete[] gTreesById;
     gTreesById = 0;
     lbl_8055FB2C = 0;
-    lbl_8055FB28 = 0;
+    gTreeClassCount = 0;
 }
 
 int InitializeTreeClass(ValueNode* cfg) {
-    int n = lbl_8055FB28;
-    TreeClass* c = &lbl_804C0810[n];
+    int n = gTreeClassCount;
+    TreeClass* c = &gTreeClasses[n];
     c->first = -1;
-    lbl_8055FB28++;
+    gTreeClassCount++;
     c->wobble = 1;
     c->cfg = cfg;
     for (u32 i = 0; i < 8; i++) {
@@ -298,7 +298,7 @@ int InitializeTreeClass(ValueNode* cfg) {
 }
 
 u8* RegisterTreeHit(RMtx* t, int cls) {
-    TreeClass* c = &lbl_804C0810[cls];
+    TreeClass* c = &gTreeClasses[cls];
     int id = lbl_8055FB2C++;
     gTreesById[id] = t;
     if (c->first < 0) {
@@ -317,8 +317,8 @@ void InitializeTreeObstacles(void) {
     const char* model;
     ValueNode* d;
 
-    for (i = 0; i < lbl_8055FB28; i++) {
-        c = &lbl_804C0810[i];
+    for (i = 0; i < gTreeClassCount; i++) {
+        c = &gTreeClasses[i];
         c->wobble = !c->cfg->GetBool("no_wobble", 0);
         d = c->cfg->FindChild("drop_model");
         if (d) {

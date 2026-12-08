@@ -2,7 +2,7 @@
 // guesses apart from the message.
 #include "game/common.h"
 
-extern "C" void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+extern "C" void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 
 struct VideoModeInfo {
     s32 width;   // offset 0x0
@@ -24,6 +24,6 @@ extern "C" VideoModeInfo* VidGetVideoModeInfo(int mode) {
     if (mode >= 0 && mode < 7) {
         return &lbl_8034BC00[mode];
     }
-    fn_802E317C("VidGetVideoModeInfo(%d): Unknown video mode", mode);
+    GamePanic("VidGetVideoModeInfo(%d): Unknown video mode", mode);
     return 0;
 }

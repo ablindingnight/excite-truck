@@ -14,7 +14,7 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memmove(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 GetMilliseconds(void);                   // milliseconds
 s32 GetSoundChannelCount(void);                   // sound quality
 int GetCameraTarget(int a);                  // local player
@@ -133,7 +133,7 @@ SoundManager::~SoundManager(void) {
     }
     all.count = 0;
     if (mixer) {
-        mixer->Shutdown();
+        mixer->End();
     }
     RemoveBgObject(this);
     enabled = 0;
@@ -266,7 +266,7 @@ void SoundManager::CheckPlaying(void) {
         }
     }
     if (playing > max) {
-        fn_802E317C("Hey I suck!  playing > max_sounds (%d > %d)", playing, max);
+        GamePanic("Hey I suck!  playing > max_sounds (%d > %d)", playing, max);
     }
 }
 
@@ -314,7 +314,7 @@ void SoundManager::SortClasses(void) {
             SortClass(&classes[c]);
             break;
         default:
-            fn_802E317C("%s/%d: Invalid soundclass! (%s)", "soundmgr.cpp", 613, GetSoundClassName(c));
+            GamePanic("%s/%d: Invalid soundclass! (%s)", "soundmgr.cpp", 613, GetSoundClassName(c));
             break;
         }
     }
@@ -368,7 +368,7 @@ void SoundManager::Remove(GameSound* s) {
             classes[c].first--;
         }
     } else {
-        fn_802E317C("SoundManager::Remove(): Can't find sound (%s).", s->name);
+        GamePanic("SoundManager::Remove(): Can't find sound (%s).", s->name);
     }
 }
 

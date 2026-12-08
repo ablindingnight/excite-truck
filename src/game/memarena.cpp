@@ -4,7 +4,7 @@
 #include <revolution/OS/OSArena.h>
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // panic
+void GamePanic(const char* fmt, ...);  // panic
 }
 
 ModuleTag lbl_8055FF28;
@@ -19,7 +19,7 @@ extern "C" void GetMemoryArena(int id, u32* start, u32* size) {
         lo = (u32)OSGetMEM2ArenaLo();
         hi = (u32)OSGetMEM2ArenaHi();
     } else {
-        fn_802E317C("mem: bad memory id %d", id);
+        GamePanic("mem: bad memory id %d", id);
     }
     lo = (lo + 0x7F) & ~0x7F;
     *start = lo;

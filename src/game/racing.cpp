@@ -29,7 +29,7 @@ double cos(double x);
 double sin(double x);
 double fmod(double x, double y);
 char* strcpy(char* dst, const char* src);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
@@ -40,7 +40,7 @@ int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 f32 GetWorldFrameTime(void);
 int IsWidescreen(void);
 f32 fn_80011EB0(int player);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void SyncOptionBool(int type, const char* name, u8* out);
 TrackMap* CreateTrackMap(int player);
@@ -48,7 +48,7 @@ void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
 ILayout* LoadOverlayLayout(const char* name);
 }  // extern "C"
-void fn_8000C630(long, int);
+void SetRacingCamera(long, int);
 extern "C" {
 int fn_8026B0C0(int player);
 GameUI* GetGameMode(void);
@@ -84,7 +84,7 @@ void BeginTexturedDrawWorld(s32 tex);
 void BeginTriStrip(int n);
 void AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
 void EndTriStrip(void);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void DrawLayoutArt(ILayout* layout, const char* name, gArtSet* art, int frame);
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);
@@ -223,7 +223,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
     if (p) {
         box = *p;
     } else {
-        fn_802E317C("RaceOverlay: required layout element \"timer_box\" was not found!");
+        GamePanic("RaceOverlay: required layout element \"timer_box\" was not found!");
         box.pos.x = 433.0f;
         box.pos.y = 130.0f;
         box.w = 174.0f;
@@ -310,7 +310,7 @@ RacingOverlay::RacingOverlay(int player) {
     arrowsArt = gArtGet("arrows.art");
     uiArt = gArtGet("uielems.art");
     zoneArt = gArtGet("zonetex3.art");
-    zoneTex = fn_802CAC28("zonetex3.tex", 0);
+    zoneTex = LoadTextureByName("zonetex3.tex", 0);
     this->player = player;
     units = 0;
     SyncOptionBool(5, "units", &units);
@@ -352,7 +352,7 @@ RacingOverlay::~RacingOverlay(void) {
 void RacingOverlay::Draw(void) {
     if (unk8) {
         if (lbl_8055D350->time - lbl_8055D350->info->start < lbl_80562068 - 0.25f) {
-            fn_8000C630(0x17, -1);
+            SetRacingCamera(0x17, -1);
         }
     } else {
         f32 t = lbl_8055D350->info->time;
@@ -368,7 +368,7 @@ void RacingOverlay::Draw(void) {
             draw = 1;
         }
         if (draw) {
-            fn_8000C630(0x17, -1);
+            SetRacingCamera(0x17, -1);
         }
     }
 }
@@ -756,7 +756,7 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
         AddStripVertex(pts[i].x, pts[i].y, pts[i].z, u, v, -1, back);
     }
     EndTriStrip();
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void Mat3FromEuler(Mat3* m, const Vec3* r) {

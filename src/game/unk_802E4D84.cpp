@@ -187,15 +187,15 @@ extern int lbl_8055FF78;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
-extern void fn_8012BEF0(const char *name);
+extern void LoadResourceSetNow(const char *name);
 extern void ForEachResourceInSet(void (*)(void), int, const char *name);
 extern void fn_802E589C(char *name);
 extern int LoadSpuSampleToCache(char *name);
 extern int sprintf(char *, const char *, ...);
-extern void fn_802E317C(const char *fmt, ...);  // Spu warning
+extern void GamePanic(const char *fmt, ...);  // Spu warning
 extern int lbl_8055FF98;
 extern void fn_80128670(int);
-extern void fn_8012C4D8(void *res);
+extern void ReleaseResource(void *res);
 void ReleaseSpuSample(void *arg0);
 extern void fn_8012BF24(void *);
 extern void *memcpy(void *, const void *, unsigned int);
@@ -230,7 +230,7 @@ extern void *ResourceGet(const char *name, unsigned int type, unsigned int *vers
 // at the start of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them at this point.
 void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned int end) {
     DebugPrint("reacquire %d!\n", i);
-    fn_802E317C("Spu: Can't fit %s into ARAM (%d bytes)", name, size);
+    GamePanic("Spu: Can't fit %s into ARAM (%d bytes)", name, size);
     DebugPrint(" %2d: %16s : 0x%08x %d", i, name, base, size);
     DebugPrint("aram_base: %08x  last_end: %08x", base, end);
 }
@@ -247,7 +247,7 @@ SpuSampleRes *SpuGetSampleResource(char *name) {
     res = (SpuSampleRes *)ResourceGet(name, 'SFX0', &version, 0, &first, &swapped);
     if (res != 0) {
         if (version != 3) {
-            fn_802E317C("Spu: %s has wrong version (%x != %x)", name, version, 3);
+            GamePanic("Spu: %s has wrong version (%x != %x)", name, version, 3);
         }
         if (swapped) {
             SwapWord(&res->size);
@@ -288,7 +288,7 @@ extern void AXSetVoiceAdpcmLoop(void *vpb, SpuAdpcmLoop *loop);
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped ARQ and Spu test functions, kept by
 // retail between SpuGetSampleResource's and MarkRemoteSpeakerReady's strings; a never-called global helper (the linker strips it, as in retail) creates them here.
 void SpuTestMessages(void *req, void *pending, unsigned int addr) {
-    fn_802E317C("spu: unknown arq request %p (vs %p)", req, pending);
+    GamePanic("spu: unknown arq request %p (vs %p)", req, pending);
     DebugPrint("aram addr = %x", addr);
     DebugPrint("copying noise to ARAM...");
     DebugPrint("filled ARAM with noise!");
@@ -496,7 +496,7 @@ void SpuBegin(void) {
     for (i = 0; i < 0x20; i++) {
         vpb = AXAcquireVoice(0x1F, 0, 0);
         if (vpb == 0) {
-            fn_802E317C("Spu: can't acquire voice %d", i);
+            GamePanic("Spu: can't acquire voice %d", i);
         }
         AXSetVoiceState(vpb, 0);
         AXSetVoiceType(vpb, 0);
@@ -538,14 +538,14 @@ void SpuShutdown(void) {
     fn_802E6B34();
     for (i = 0; i < 0x20; i++) {
         if (SPU_VOICE_TABLE[i].active != 0) {
-            fn_802E317C("Spu: channel %s still in use", SPU_VOICE_TABLE[i].sample);
+            GamePanic("Spu: channel %s still in use", SPU_VOICE_TABLE[i].sample);
         }
         AXFreeVoice(SPU_VOICE_TABLE[i].vpb);
         SPU_VOICE_TABLE[i].vpb = 0;
     }
     for (int j = 0; j < 0x100; j++) {
         if (SPU_SAMPLES[j].refs > 0) {
-            fn_802E317C("Spu: sample %s still in use", SPU_SAMPLES[j].name);
+            GamePanic("Spu: sample %s still in use", SPU_SAMPLES[j].name);
         }
     }
     operator delete[](SPU_VOICES);
@@ -592,7 +592,7 @@ extern int lbl_8055FF78;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
-extern void fn_8012BEF0(const char *name);
+extern void LoadResourceSetNow(const char *name);
 extern void ForEachResourceInSet(void (*)(void), int, const char *name);
 extern int LoadSpuSampleToCache(char *name);
 int SpuResourceFilter(void *arg0, int arg1) {
@@ -602,7 +602,7 @@ int SpuResourceFilter(void *arg0, int arg1) {
 
 void fn_802E58B8(char *name) {
     SafeStrCopy(lbl_804FC558[lbl_8055FF78++], name, 0x20);
-    fn_8012BEF0(name);
+    LoadResourceSetNow(name);
     ForEachResourceInSet((void (*)())fn_802E589C, 0, name);
 }
 
@@ -618,7 +618,7 @@ void SpuCacheSample(int arg0, int arg1) {
 
 void LoadSpuPackage(char *name) {
     SafeStrCopy(lbl_804FC558[lbl_8055FF78++], name, 0x20);
-    fn_8012BEF0(name);
+    LoadResourceSetNow(name);
     ForEachResourceInSet((void (*)())SpuResourceFilter, 0, name);
 }
 
@@ -669,14 +669,14 @@ SpuSample *GetSpuSample(char *name) {
         }
     }
     if (free < 0) {
-        fn_802E317C("Spu: out of samples (%s)", name);
+        GamePanic("Spu: out of samples (%s)", name);
     }
     res = SpuGetSampleResource(name);
     if (res == 0) {
         return 0;
     }
     if ((magic = res->magic = 0xCFFE) != 0xCFFE) {
-        fn_802E317C("spu: %s is not a GameCube ADPCM format file (%x != %x)", name, magic, 0xCFFE);
+        GamePanic("spu: %s is not a GameCube ADPCM format file (%x != %x)", name, magic, 0xCFFE);
     }
     unsigned int size = res->size;
     length = (float)(size >> 1) / 22050.0f;
@@ -689,7 +689,7 @@ SpuSample *GetSpuSample(char *name) {
     memset(s, 0, sizeof(SpuSample));
     unsigned int addr = (unsigned int)res->data;
     if (addr & 0x1F) {
-        fn_802E317C("spu: %s is misaligned (%p)!", base, addr);
+        GamePanic("spu: %s is misaligned (%p)!", base, addr);
     }
     s->size = size;
     s->refs = 1;
@@ -723,10 +723,10 @@ extern void UseMem2ForNextAlloc(void);
 void ReleaseSpuSample(void *arg0) {
     SpuSample *smp = (SpuSample *)arg0;
     if (smp->refs == 1 && smp->users > 0) {
-        fn_802E317C("Spu: sample %s still in use by %d channels", smp, smp->users);
+        GamePanic("Spu: sample %s still in use by %d channels", smp, smp->users);
     }
     if (--smp->refs == 0 && smp->res != 0) {
-        fn_8012C4D8(smp->res);
+        ReleaseResource(smp->res);
         smp->res = 0;
     }
 }
@@ -743,7 +743,7 @@ SpuSample *CreateSpuStream(char *name, unsigned int size, int format, int (*fill
         }
     }
     if (free < 0) {
-        fn_802E317C("spu: out of samples for stream %s", name);
+        GamePanic("spu: out of samples for stream %s", name);
     }
     s = &SPU_SAMPLES[free];
     memset(s, 0, sizeof(SpuSample));
@@ -770,7 +770,7 @@ SpuSample *CreateSpuStream(char *name, unsigned int size, int format, int (*fill
 void FreeSpuStream(void *arg0) {
     SpuSample *smp = (SpuSample *)arg0;
     if (smp->users > 0) {
-        fn_802E317C("Spu: stream %s still in use by %d channels", smp, smp->users);
+        GamePanic("Spu: stream %s still in use by %d channels", smp, smp->users);
     }
     delete[] smp->data;
     smp->data = 0;
@@ -817,7 +817,7 @@ SpuVoice *SpuAllocVoice(SpuSample *s) {
 void FreeSpuVoice(void *arg0) {
     SpuVoice *v = (SpuVoice *)arg0;
     if (v->play != 0) {
-        fn_802E317C("Spu: channel %d/%s is still playing", v->unk0, v->sample);
+        GamePanic("Spu: channel %d/%s is still playing", v->unk0, v->sample);
     }
     v->sample->users -= 1;
     v->active = 0;
@@ -925,7 +925,7 @@ void fn_802E6264(void) {
                 AXSetMode(2);
                 break;
             default:
-                fn_802E317C("spu: bad sound mode %d", gSpuOutputMode);
+                GamePanic("spu: bad sound mode %d", gSpuOutputMode);
                 break;
             }
         }
@@ -1053,7 +1053,7 @@ void fn_802E6264(void) {
                         adpcm.yn2 = hdr.yn2;
                         AXSetVoiceAdpcm(v->vpb, &adpcm);
                     } else {
-                        fn_802E317C("spu: bad sample type %d", s->locked);
+                        GamePanic("spu: bad sample type %d", s->locked);
                     }
                     {
                         AXPBSRC src;
@@ -1132,9 +1132,9 @@ void fn_802E6264(void) {
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped stream track functions, kept by retail at
 // the end of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them here.
 void SpuStreamMessages(char *name) {
-    fn_802E317C("spu: can't open stream %s", name);
+    GamePanic("spu: can't open stream %s", name);
     DebugPrint("spu: queued track %s", name);
-    fn_802E317C("spu: sound stream destroy timeout!");
+    GamePanic("spu: sound stream destroy timeout!");
 }
 
 const char* fn_802E6ABC(void*) {

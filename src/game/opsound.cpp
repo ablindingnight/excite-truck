@@ -52,7 +52,7 @@ void SetCurrentSoundOption(s32 i);
 s32 GetCurrentMixerIndex(void);
 void SetEffectsVolume(f32 v);
 void SetSoundOption(s32 q);
-void fn_8020A5F8(f32 v);
+void SetMusicPlayerVolume(f32 v);
 void fn_80221EA0(MenuState* m, int item, void* value, int kind);
 extern char lbl_8055BAC0[8];
 extern char lbl_8055BABC[4];
@@ -275,7 +275,7 @@ void SoundOptions::Changed(int item, void* value) {
         UpdateMixerName();
         break;
     case 3:
-        fn_8020A5F8(*music);
+        SetMusicPlayerVolume(*music);
         break;
     case 0:
         SetEffectsVolume(*fx);

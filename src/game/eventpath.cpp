@@ -12,14 +12,14 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 ValueTable* LoadValueTable(const char* name);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 const char* GetLocalizedString(const char* key);  // localized text
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
-int fn_80204BB4(const char* difficulty);
+int GetDifficultyLevelIndex(const char* difficulty);
 const char* GetDifficultyString(const char* key, int difficulty, int event);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 }
 
 // HighScore: game/highscore.h.
@@ -151,7 +151,7 @@ int IsBracketPassed(const char* name);
 int IsBracketUnlocked(const char* name);
 void GetBracketPathText(const char* name, char* out, int n);
 int fn_8027BA24(IPath* p);
-int fn_8027BAB8(IPath* p);
+int IsEventPathDone(IPath* p);
 
 int LoadContestEvent(Contest* c, ValueNode* n) {
     c->node = n;
@@ -179,7 +179,7 @@ int LoadContestEvent(Contest* c, ValueNode* n) {
             }
         }
         if (!found) {
-            fn_802E317C("EventPathEvent: there is no contest with \"name %s\"", name);
+            GamePanic("EventPathEvent: there is no contest with \"name %s\"", name);
             return 0;
         }
         c->bestGrade = GetEventTopGrade(name);
@@ -212,7 +212,7 @@ int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
     if (n) {
         int diff = 0;
         if (n->Has("minimum_difficulty")) {
-            diff = fn_80204BB4(n->GetValue("minimum_difficulty"));
+            diff = GetDifficultyLevelIndex(n->GetValue("minimum_difficulty"));
             if (GetOracleDifficulty() < diff) {
                 b->valid = 0;
             }
@@ -258,7 +258,7 @@ void ClearBracket(Bracket* b) {
 
 void LoadPathBrackets(Path* p, const char* file, u8 career) {
     p->career = career;
-    p->table = fn_80131810(file);
+    p->table = TryLoadValueTable(file);
     if (p->table) {
         ValueNode* c;
         for (int i = 0; (c = p->table->GetChild(i)) != 0; i++) {
@@ -329,7 +329,7 @@ int fn_8027B8C0(int i) { return fn_8027BA24(GetCareerPath(i)); }
 int fn_8027B8E4(int i, int slot) {
     int cur = IdentGetCurrentSlot();
     IdentSelectSlot(slot);
-    int r = fn_8027BAB8(GetCareerPath(i));
+    int r = IsEventPathDone(GetCareerPath(i));
     IdentSelectSlot(cur);
     return r;
 }
@@ -339,7 +339,7 @@ int fn_8027B94C(int i) { return fn_8027B8E4(i, IdentGetCurrentSlot()); }
 int fn_8027B984(int i, int slot) {
     int cur = IdentGetCurrentSlot();
     IdentSelectSlot(slot);
-    int r = fn_8027BAB8(GetChallengePath(i));
+    int r = IsEventPathDone(GetChallengePath(i));
     IdentSelectSlot(cur);
     return r;
 }
@@ -355,7 +355,7 @@ int fn_8027BA24(IPath* p) {
     return 1;
 }
 
-int fn_8027BAB8(IPath* p) {
+int IsEventPathDone(IPath* p) {
     for (int i = 0; i < p->Count(); i++) {
         if (!p->Get(i)->AllDone()) {
             return 0;
@@ -702,7 +702,7 @@ int fn_8027CE4C(const char* name) {
     case 1:
         return fn_8027CB20(r);
     default:
-        fn_802E317C("eventpath: contest %s has unknown event-path type %d", name, r->type);
+        GamePanic("eventpath: contest %s has unknown event-path type %d", name, r->type);
         return 1;
     }
 }
@@ -715,7 +715,7 @@ int IsContestPassed(const char* name) {
     case 1:
         return CheckContestPassStatus(r);
     default:
-        fn_802E317C("eventpath: contest %s has unknown event-path type %d", name, r->type);
+        GamePanic("eventpath: contest %s has unknown event-path type %d", name, r->type);
         return 1;
     }
 }
@@ -728,7 +728,7 @@ int HasContestTopGrade(const char* name) {
     case 1:
         return CheckEventCompleted(r);
     default:
-        fn_802E317C("eventpath: contest %s has unknown event-path type %d", name, r->type);
+        GamePanic("eventpath: contest %s has unknown event-path type %d", name, r->type);
         return 1;
     }
 }
@@ -754,7 +754,7 @@ int IsBracketUnlocked(const char* name) {
     case 1:
         return fn_8027CBF0(b);
     default:
-        fn_802E317C("eventpath: bracket %s has unknown event-path type %d", name, b->type);
+        GamePanic("eventpath: bracket %s has unknown event-path type %d", name, b->type);
         return 1;
     }
 }
@@ -767,7 +767,7 @@ int IsBracketPassed(const char* name) {
     case 1:
         return AreBracketContestsPassed(b);
     default:
-        fn_802E317C("eventpath: bracket %s has unknown event-path type %d", name, b->type);
+        GamePanic("eventpath: bracket %s has unknown event-path type %d", name, b->type);
         return 1;
     }
 }
@@ -782,7 +782,7 @@ void GetBracketPathText(const char* name, char* out, int n) {
         GetEventPathCompletionString(b, out, n);
         break;
     default:
-        fn_802E317C("eventpath: contest %s has unknown event-path type %d", name, b->type);
+        GamePanic("eventpath: contest %s has unknown event-path type %d", name, b->type);
         break;
     }
 }

@@ -13,8 +13,8 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal
-int fn_802E9A0C(void);                   // aspect
+void GamePanic(const char* fmt, ...);  // fatal
+int GetSystemAspectRatio(void);                   // aspect
 int LoadFileWithName(const char* path);       // open
 u32 GetFileSize(int fd);                 // size
 void ReadFileBuffer(int fd, void* buf, u32 n);
@@ -103,14 +103,14 @@ static void* gHomeButtonCallbacks[8];  // callbacks
 
 extern "C" {
 
-bool fn_802EC4BC(void) { return fn_802E9A0C() == 1; }
+bool fn_802EC4BC(void) { return GetSystemAspectRatio() == 1; }
 
 void* LoadHomeButtonFile(const char* name) {
     char path[0x40];
     SafeSprintf(path, sizeof(path), "homeButton2/%s", name);
     int fd = LoadFileWithName(path);
     if (fd == -1) {
-        fn_802E317C("homebtn: can't open %s", path);
+        GamePanic("homebtn: can't open %s", path);
     }
     u32 size = GetFileSize(fd);
     SetMemAlignment(0x20);
@@ -210,7 +210,7 @@ void CleanupHomeButtonResources(void) {
     HBMDelete();
     for (int i = 0; i < 8; i++) {
         if (gHomeButtonCallbacks[i]) {
-            fn_802E317C("homebtn: callback %p never removed", gHomeButtonCallbacks[i]);
+            GamePanic("homebtn: callback %p never removed", gHomeButtonCallbacks[i]);
         }
     }
     delete[] (u8*)gHomeButtonData.mem;

@@ -117,7 +117,7 @@ extern u8* lbl_8055F2EC;
 
 extern "C" ValueTable* LoadValueTable(const char* name);
 extern "C" void FreeValueTable(ValueTable* t);
-extern "C" u8* fn_802CAC28(const char* name, int flags);
+extern "C" u8* LoadTextureByName(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strcasecmp(const char* a, const char* b);
 
@@ -154,7 +154,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #include "game/strcopy.h"
 
-extern "C" void fn_802E317C(const char* fmt, ...);
+extern "C" void GamePanic(const char* fmt, ...);
 
 // Animated slot: shown value chases the selected one.
 struct SlotAnim {
@@ -638,7 +638,7 @@ inline SlotStrip::SlotStrip(int n) {
         s->t = 0.0f;
     }
     art = gArtGet("caricona.art");
-    tex = fn_802CAC28("cariconb.tex", 0);
+    tex = LoadTextureByName("cariconb.tex", 0);
     sel = 0;
 }
 
@@ -675,7 +675,7 @@ CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* pane
             }
             e->icon[k] = FindIcon(icons, name);
             if (e->icon[k] < 0) {
-                fn_802E317C("mvehicle: can't find %s in caricons.val", name);
+                GamePanic("mvehicle: can't find %s in caricons.val", name);
             }
         }
         int on = 0;
@@ -726,7 +726,7 @@ extern "C" UIObjects* CreateUIObjects(void);
 // The car unlock screen's state (vtable __vt__12UnlockScreen): walks `list`, revealing each unlocked car with the
 // trophy cue.
 extern "C" {
-void fn_80236954(const char* event);
+void StartSpecialUiAnime(const char* event);
 void UIShowGroup(int s);
 f32 GetUIFrameTime(void);
 }
@@ -790,7 +790,7 @@ public:
             }
             if (ui->ModelLoaded()) {
                 if (!revealed) {
-                    fn_80236954("reveal_car");
+                    StartSpecialUiAnime("reveal_car");
                 }
                 revealed = 1;
             } else {

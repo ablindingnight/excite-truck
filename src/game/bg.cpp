@@ -65,7 +65,7 @@ public:
 };
 
 extern "C" {
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void DebugPrint(const char* fmt, ...);  // debug print
 u32 GetMilliseconds(void);
 }
@@ -110,7 +110,7 @@ void RegisterBackgroundTask(BgFunc fn, const char* name) {
         t->dead = 0;
     }
     if (!ok) {
-        fn_802E317C("bg: too many tasks (adding %s)", name);
+        GamePanic("bg: too many tasks (adding %s)", name);
     }
 }
 
@@ -124,7 +124,7 @@ void RegisterBgTaskObject(BgObject* obj, const char* name) {
         t->dead = 0;
     }
     if (!ok) {
-        fn_802E317C("bg: too many task objects (adding %s)", name);
+        GamePanic("bg: too many task objects (adding %s)", name);
     }
 }
 

@@ -128,7 +128,7 @@ void StepPSys(PSys* s);
 void AddScaledVec3(RVec3* out, const RVec3* a, const RVec3* d, f32 k);
 void fn_80144D64(RVec3* d, const RVec3* s);
 void InverseTransformPoint(RVec3* out, const RVec3* p, const RMtx* m);
-void fn_80144DAC(RVec3* d, const RVec3* s);
+void CopyVec3(RVec3* d, const RVec3* s);
 f32 GetAbsoluteValue(f32 x);
 void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m);
 void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b);
@@ -614,7 +614,7 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
         ScaleVector(center, &sum, 1.0f / Max(total, 0.000001f));
     }
     if (push) {
-        fn_80144DAC(push, &force);
+        CopyVec3(push, &force);
     }
 }
 

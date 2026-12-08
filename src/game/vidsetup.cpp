@@ -60,12 +60,12 @@ s32 gLayoutWidth;
 s32 gLayoutHeight;
 s32 lbl_8055FBA4;
 u8 lbl_8055FBA8;
-ClearColor lbl_804C1328;
+ClearColor gFogSettings;
 
 extern "C" {
 
 void SetBackgroundColor(f32 r, f32 g, f32 b);
-int fn_802C2C00(u8 on);
+int SetFogEnabled(u8 on);
 
 void SetVideoMode(s32 mode) {
     lbl_8055FBA4 = mode;
@@ -88,7 +88,7 @@ void InitVideo(int) {
     InitializeRenderMatrix();
     SetFogColor(0xFF00FF00);
     SetBackgroundColor(0.0f, 1.0f, 0.0f);
-    fn_802C2C00(1);
+    SetFogEnabled(1);
     AllocAnimStreamBuffers();
 }
 
@@ -108,32 +108,32 @@ void FinishVideoFrame(void) {
 }
 
 inline void ApplyClear(double b) {
-    SetFogRange(lbl_804C1328.r, lbl_804C1328.g, lbl_804C1328.on ? (f32)b : 0.0f);
+    SetFogRange(gFogSettings.r, gFogSettings.g, gFogSettings.on ? (f32)b : 0.0f);
 }
 
 void SetBackgroundColor(f32 r, f32 g, f32 b) {
-    lbl_804C1328.r = r;
-    lbl_804C1328.g = g;
-    lbl_804C1328.b = b;
+    gFogSettings.r = r;
+    gFogSettings.g = g;
+    gFogSettings.b = b;
     ApplyClear(b);
 }
 
-void fn_802C2BB8(f32* r, f32* g, f32* b) {
+void GetFogRange(f32* r, f32* g, f32* b) {
     if (r) {
-        *r = lbl_804C1328.r;
+        *r = gFogSettings.r;
     }
     if (g) {
-        *g = lbl_804C1328.g;
+        *g = gFogSettings.g;
     }
     if (b) {
-        *b = lbl_804C1328.b;
+        *b = gFogSettings.b;
     }
 }
 
-int fn_802C2C00(u8 on) {
-    u8 old = lbl_804C1328.on;
-    lbl_804C1328.on = on;
-    SetFogRange(lbl_804C1328.r, lbl_804C1328.g, lbl_804C1328.on ? lbl_804C1328.b : 0.0f);
+int SetFogEnabled(u8 on) {
+    u8 old = gFogSettings.on;
+    gFogSettings.on = on;
+    SetFogRange(gFogSettings.r, gFogSettings.g, gFogSettings.on ? gFogSettings.b : 0.0f);
     return old;
 }
 

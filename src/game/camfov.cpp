@@ -124,7 +124,7 @@ public:
 }  // extern "C"
 int IsLoadingActive(void);
 extern "C" {
-CamDriver* fn_801B2ED0(int id);
+CamDriver* GetDeityCar(int id);
 int IsPhysicsPaused(void);
 extern f32 lbl_8055F528;  // fov range by speed
 extern f32 lbl_8055F52C;
@@ -165,7 +165,7 @@ f32 CalculateCameraFieldOfView(const u8* p) {
         r = boost ? r : fov;
     } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->airborne < 1) {
         r = cr->f194;
-    } else if (boost && *(s32*)(fn_801B2ED0(cr->car->index)->v10() + 0x24) != 1) {
+    } else if (boost && *(s32*)(GetDeityCar(cr->car->index)->v10() + 0x24) != 1) {
         r = cr->f194 + 0.05f * (r - cr->f194);
     } else {
         r = cr->f194 + 0.02f * (fov - cr->f194);
@@ -553,7 +553,7 @@ f32 EaseQuadratic(f32 t, f32 a) {
     return (1.0f - a) * t + a * sq;
 }
 
-s32 fn_8018B06C(CarBody* car);
+s32 GetCarGear(CarBody* car);
 void DebugPrint(const char* fmt, ...);
 
 // The physics camera (mode 4 on a split screen or the TV output): trails the car like the chase camera
@@ -600,7 +600,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         if (along > 3.5555556f || along < -5.3333335f) {
             dir = along > 0.0f ? 1.0f : -1.0f;
         }
-        f32 on = fn_8018B06C(c->car) < 0 ? -1.0f : 1.0f;
+        f32 on = GetCarGear(c->car) < 0 ? -1.0f : 1.0f;
         if (c->car->f260C) {
             on *= -1.0f;
         }

@@ -18,17 +18,17 @@ extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 void Begin2DDrawUnscaled(int tex);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void fn_802C8E48(void);
-void fn_802C8D74(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
+void EndStripDraw(void);
+void EndTexturedDraw(void);
 PlainValMatrix* GetCameraMatrix(void);
 void GetScreenCameraFrame(PlainValMatrix* m);
 void SetRenderCamera(PlainValMatrix* cam);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-int fn_802C2C00(int on);
-int fn_801E85A4(void);       // player views
+int SetFogEnabled(int on);
+int GetViewCount(void);       // player views
 int GetViewCar(int view);  // car of a view
 int IsCarRacing(int car);   // car is racing
 CarInfo* GetCarInfo(int car);
@@ -48,7 +48,7 @@ void DrawBarVertex(u32 color, int idx, f32 x, f32 y, f32 u, f32 v) {
     f32 px = (f32)gScreenWidth * Lerp(0.49f, 0.51f, (x - -1.0f) / 2.0f);
     f32 py = (f32)gScreenHeight * Lerp(0.93f, 0.07f, y);
     RVec3 p(px, py, 0.0f);
-    fn_802C8E00(p.x, p.y, p.z, u, v, color, idx);
+    AddStripDrawVertex(p.x, p.y, p.z, u, v, color, idx);
 }
 
 void DrawSplitBar(void) {
@@ -62,12 +62,12 @@ void DrawSplitBar(void) {
     DrawBarVertex(-1, 0, 1.0f, 0.995f, 0.0f, 0.0f);
     DrawBarVertex(-1, 1, -1.0f, 1.0f, 0.0f, 0.0f);
     DrawBarVertex(-1, 1, 1.0f, 1.0f, 0.0f, 0.0f);
-    fn_802C8E48();
-    fn_802C8D74();
+    EndStripDraw();
+    EndTexturedDraw();
 }
 
 int fn_80205964(void) {
-    for (int i = 0; i < fn_801E85A4(); i++) {
+    for (int i = 0; i < GetViewCount(); i++) {
         if (IsCarRacing(GetViewCar(i))) {
             return 1;
         }
@@ -78,7 +78,7 @@ int fn_80205964(void) {
 void DrawCarPositionIndicators(void) {
     f32 lapLen = GetCenterLineLength();
     f32 total = lapLen * (f32)GetRaceProgress()->laps;
-    int n = fn_801E85A4();
+    int n = GetViewCount();
     for (int i = 0; i < n; i++) {
         int car = GetViewCar(i);
         if (IsCarRacing(car)) {
@@ -110,8 +110,8 @@ void DrawCarPositionIndicators(void) {
                 y2 = MaxF(0.0f, y2 - Lerp(0.07f, 0.25f, Ramp(y2, 0.1f, 0.5f)));
                 DrawBarVertex(color & 0xFFFFFF, 1, side, y2, 0.0f, 0.0f);
                 DrawBarVertex(dark & 0xFFFFFF, 1, 0.0f, y2, 0.0f, 0.0f);
-                fn_802C8E48();
-                fn_802C8D74();
+                EndStripDraw();
+                EndTexturedDraw();
             }
             if (gSplitScreenCarTexture != -2) {
                 Begin2DDrawUnscaled(gSplitScreenCarTexture);
@@ -121,8 +121,8 @@ void DrawCarPositionIndicators(void) {
                 y -= margin;
                 DrawBarVertex(-1, 1, iconX, y, 0.0f, 0.0f);
                 DrawBarVertex(-1, 1, 0.0f, y, 0.0f, 1.0f);
-                fn_802C8E48();
-                fn_802C8D74();
+                EndStripDraw();
+                EndTexturedDraw();
             }
         }
     }
@@ -130,7 +130,7 @@ void DrawCarPositionIndicators(void) {
 
 static inline void DividerVertex(u32 color, int idx, f32 x, f32 y) {
     RVec3 p(x, y, 0.0f);
-    fn_802C8E00(p.x, p.y, p.z, 0.0f, 0.0f, color, idx);
+    AddStripDrawVertex(p.x, p.y, p.z, 0.0f, 0.0f, color, idx);
 }
 
 void DrawSplitScreenDivider(void) {
@@ -149,8 +149,8 @@ void DrawSplitScreenDivider(void) {
         DividerVertex(0x00404040, i > 0, cx - ws[i], (f32)gScreenHeight * ys[i]);
         DividerVertex(0xFF404040, i > 0, cx, (f32)gScreenHeight * ys[i]);
     }
-    fn_802C8E48();
-    fn_802C8D74();
+    EndStripDraw();
+    EndTexturedDraw();
 }
 
 void DrawSplitScreenMessages(void) {
@@ -171,7 +171,7 @@ void DrawSplitScreenMessages(void) {
     SetRenderCamera(&saved);
 }
 
-void LoadCarTexture(void) { gSplitScreenCarTexture = fn_802CAC28("mpov_car.tex", 0); }
+void LoadCarTexture(void) { gSplitScreenCarTexture = LoadTextureByName("mpov_car.tex", 0); }
 
 void ForgetSplitScreenCarTexture(void) {
     if (gSplitScreenCarTexture != -2) {
@@ -181,15 +181,15 @@ void ForgetSplitScreenCarTexture(void) {
 }
 
 void DrawSplitScreenOverlay(void) {
-    if (fn_801E85A4() > 1) {
-        int old = fn_802C2C00(0);
+    if (GetViewCount() > 1) {
+        int old = SetFogEnabled(0);
         DrawSplitScreenDivider();
         if (fn_80205964()) {
             DrawSplitBar();
             DrawSplitScreenMessages();
         }
         DrawCarPositionIndicators();
-        fn_802C2C00((u8)old);
+        SetFogEnabled((u8)old);
     }
 }
 

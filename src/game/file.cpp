@@ -10,7 +10,7 @@ int strncmp(const char* a, const char* b, size_t n);
 char* strncpy(char* dst, const char* src, size_t n);
 void* memset(void* dst, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 class File;
@@ -98,7 +98,7 @@ FileSystem* GetSpecialFileSystem(const char* path) {
     return NULL;
 }
 
-FileSystem* fn_802E333C(const char* path) {
+FileSystem* GetFileSystem(const char* path) {
     FileSystem* fs = GetSpecialFileSystem(path);
     if (fs) {
         return fs;
@@ -114,7 +114,7 @@ FileSystem* fn_802E336C(const char* path) {
     return lbl_8055FF1C;
 }
 
-FileFinder* fn_802E339C(void) { return fn_802E333C(NULL)->Finder(); }
+FileFinder* fn_802E339C(void) { return GetFileSystem(NULL)->Finder(); }
 
 }  // extern "C"
 
@@ -124,10 +124,10 @@ extern "C" {
 
 FileEntry* ValidateFileEntry(int id, const char* file, int line) {
     if (id < 0 || id == -1 || id > 0x10) {
-        fn_802E317C("file: bad file_id %d (%s, %d)", id, file, line);
+        GamePanic("file: bad file_id %d (%s, %d)", id, file, line);
     }
     if (!gOpenFiles.e[id].used) {
-        fn_802E317C("file: %d|%s not in use (%s, %d)", id, gOpenFiles.e[id].name, file, line);
+        GamePanic("file: %d|%s not in use (%s, %d)", id, gOpenFiles.e[id].name, file, line);
     }
     return &gOpenFiles.e[id];
 }
@@ -154,7 +154,7 @@ void FileShutdown(void) {
 void ReportOpenFiles(void) {
     for (int i = 0; i < 0x10; i++) {
         if (gOpenFiles.e[i].used) {
-            fn_802E317C("file: %s still in use", gOpenFiles.e[i].name);
+            GamePanic("file: %s still in use", gOpenFiles.e[i].name);
         }
     }
 }
@@ -168,12 +168,12 @@ int AddFileEntry(const char* name, File* f) {
             return i;
         }
     }
-    fn_802E317C("file: too many files (%s)", name);
+    GamePanic("file: too many files (%s)", name);
     return -1;
 }
 
 int FileCreate(const char* name) {
-    File* f = fn_802E333C(name)->Create(name);
+    File* f = GetFileSystem(name)->Create(name);
     if (f) {
         return AddFileEntry(name, f);
     }
@@ -181,7 +181,7 @@ int FileCreate(const char* name) {
 }
 
 int LoadFileWithName(const char* name) {
-    File* f = fn_802E333C(name)->Open(name);
+    File* f = GetFileSystem(name)->Open(name);
     if (f) {
         return AddFileEntry(name, f);
     }
@@ -206,7 +206,7 @@ void ReadFileBuffer(int id, void* buf, s32 len) {
     s32 n = len;
     FileReadBytes(id, buf, &n);
     if (n != len) {
-        fn_802E317C("file: can't read %d bytes from %s", len, e->name);
+        GamePanic("file: can't read %d bytes from %s", len, e->name);
     }
 }
 
@@ -252,8 +252,8 @@ void FilePrintf(int id, const char* fmt, ...) {
     vsprintf(buf, fmt, args);
     if (id != -666) {
         WriteFileData(id, buf, strlen(buf));
-    } else if (fn_802E333C(NULL)) {
-        fn_802E333C(NULL)->Print(buf);
+    } else if (GetFileSystem(NULL)) {
+        GetFileSystem(NULL)->Print(buf);
     }
 }
 
@@ -270,7 +270,7 @@ s32 FileFindNext(void* a, void* b, void* c) {
     if (f) {
         return f->FindNext(a, b, c);
     }
-    fn_802E317C("FileFindNext: not supported");
+    GamePanic("FileFindNext: not supported");
     return 0;
 }
 
@@ -279,7 +279,7 @@ void FileFindClose(void* a) {
     if (f) {
         f->FindClose(a);
     } else {
-        fn_802E317C("FileFindClose: not supported");
+        GamePanic("FileFindClose: not supported");
     }
 }
 

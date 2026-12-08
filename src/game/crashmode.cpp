@@ -22,10 +22,10 @@ ValueTable* LoadValueTable(const char* name);  // load value file
 void FreeValueTable(ValueTable* t);
 const char* GetLocalizedString(const char* key);  // localize
 ILayout* LoadOverlayLayout(const char* name);    // load layout
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 Sound2D* CreateSound2D(const char* name, int flags);
-void fn_801476D8(const ArtElem* a, u32 color, s32 tex);
+void DrawArtElem(const ArtElem* a, u32 color, s32 tex);
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
 f32 SmoothStepSigned(f32 x);  // ease in/out
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
@@ -34,17 +34,17 @@ void DrawGartElemSolid(GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
 f32 fn_80176A2C(void);
 f32 GetWorldTime(void);
-f32 fn_802C9A50(void);
+f32 GetWidescreenScale(void);
 int IsTutorialDone(void);
 int fn_80179650(void);
 int IsCarRacing(int car);
 int IsPhysicsPaused(void);
-int fn_801E85A4(void);
+int GetViewCount(void);
 int GetViewCar(int view);
 GameUI* GetGameMode(void);
 void RegisterUpdatable(class Updatable* u);  // register
 void DecrementUpdatableCount(class Updatable* u);  // unregister
-extern RaceCarRec* lbl_804348E8[8];
+extern RaceCarRec* gCarBodies[8];
 extern s32 lbl_8055E4D0;  // number of cars
 extern f32 gPhysicsTime;  // race time
 extern s32 gScreenWidth;  // screen width
@@ -126,10 +126,10 @@ public:
     CrashMode(void) {
         lbl_8055EA04 = this;
         layout = LoadOverlayLayout("crashlyt.val");
-        boostTex = fn_802CAC28("boost1.tex", 0);
-        zoneTex = fn_802CAC28("zonetex.tex", 0);
-        tapTex = fn_802CAC28("tapbut.tex", 0);
-        betaTex = fn_802CAC28("betatex2.tex", 0);
+        boostTex = LoadTextureByName("boost1.tex", 0);
+        zoneTex = LoadTextureByName("zonetex.tex", 0);
+        tapTex = LoadTextureByName("tapbut.tex", 0);
+        betaTex = LoadTextureByName("betatex2.tex", 0);
         boostSnd = CreateSound2D("crashbst.sfx", 1);
         for (int i = 0; i < 3; i++) {
             pumpSnd[i] = CreateSound2D("crashpump.sfx", 1);
@@ -211,11 +211,11 @@ static inline void DrawFill(CrashMode* m, ArtElem* fl, ArtElem* fr, f32 fill) {
     ArtElem e(*fl);
     e.w *= a;
     e.u1 *= a;
-    fn_801476D8(&e, -1, m->boostTex);
+    DrawArtElem(&e, -1, m->boostTex);
     e = *fr;
     e.w *= b;
     e.u1 *= b;
-    fn_801476D8(&e, -1, m->boostTex);
+    DrawArtElem(&e, -1, m->boostTex);
 }
 
 /* Helper name unproven */
@@ -250,7 +250,7 @@ int DrawBoostGauge(int view) {
     if (NearZero(Car(car)->F2690())) {
         return 0;
     }
-    if (fn_801E85A4() > 1) {
+    if (GetViewCount() > 1) {
         DrawText(m->layout, "crashed");
         return 1;
     }
@@ -315,7 +315,7 @@ int DrawBoostGauge(int view) {
 
 }  // extern "C"
 
-inline void DrawArt(ArtElem* e, s32 tex) { fn_801476D8(e, -1, tex); }
+inline void DrawArt(ArtElem* e, s32 tex) { DrawArtElem(e, -1, tex); }
 
 // ArtElem's copy, after its uses as DrawArt above, so this unit calls the out-of-line weak copy (retail's kept copy
 // is betarace's).
@@ -324,19 +324,19 @@ inline void DrawArt(ArtElem* e, s32 tex) { fn_801476D8(e, -1, tex); }
 
 
 
-inline void DrawArt(ILayout* l, const char* name, s32 tex) { fn_801476D8(l->FindArt(name), -1, tex); }
+inline void DrawArt(ILayout* l, const char* name, s32 tex) { DrawArtElem(l->FindArt(name), -1, tex); }
 
 inline f32 Fmod(f32 a, f32 b) { return fmod(a, b); }
 
-inline void DrawArt(ILayout* l, const char* name, u32 color, s32 tex) { fn_801476D8(l->FindArt(name), color, tex); }
+inline void DrawArt(ILayout* l, const char* name, u32 color, s32 tex) { DrawArtElem(l->FindArt(name), color, tex); }
 
-inline RaceCarRec* Car(int i) { return lbl_804348E8[i]; }
+inline RaceCarRec* Car(int i) { return gCarBodies[i]; }
 
 extern "C" {
 
 void CalculateCrashDamage(int car) {
     CrashState* s = &lbl_8055EA04->cars[car];
-    RaceCarRec* rc = lbl_804348E8[car];
+    RaceCarRec* rc = gCarBodies[car];
     s->pump = 0.15f;
     s->elapsed = 0.0f;
     s->time = -100.0f;
@@ -363,7 +363,7 @@ void HandleWhiteoutEffect(void) {
             e = m->layout->FindBox("whiteout");
             f32 t = MaxF(MinF(1.0f, (left - dur / 2.0f) / (0.1f - dur / 2.0f)), 0.0f);
             e->color = ((int)Lerp(0.0f, 255.0f, t) << 24) | 0xFFFFFF;
-            e->w = (f32)gScreenWidth / fn_802C9A50();
+            e->w = (f32)gScreenWidth / GetWidescreenScale();
             DrawGartElemSolid(e);
         }
     }

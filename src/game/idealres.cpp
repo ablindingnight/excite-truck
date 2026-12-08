@@ -12,9 +12,9 @@
 extern "C" {
 double sqrt(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
-int fn_8012C4D8(void* p);
+int ReleaseResource(void* p);
 void* GetLineInfoByName(const char* name);
 void fn_8013C428(void* p);
 }
@@ -162,7 +162,7 @@ void ProcessResourceExtension(ResExt* e) {
         SwapExtensionData(e);
         break;
     default:
-        fn_802E317C("idealres: unhandled ext type %x", e->type);
+        GamePanic("idealres: unhandled ext type %x", e->type);
         break;
     }
 }
@@ -401,7 +401,7 @@ IdealLineRes* LoadIdealLineResource(const char* name) {
             }
         }
         if (!ok) {
-            fn_8012C4D8(r);
+            ReleaseResource(r);
             r = 0;
         }
     }
@@ -410,7 +410,7 @@ IdealLineRes* LoadIdealLineResource(const char* name) {
 
 void FreeIdealLineResources(IdealLineRes** pr) {
     fn_8013C428((*pr)->blips);
-    fn_8012C4D8(*pr);
+    ReleaseResource(*pr);
     *pr = 0;
 }
 

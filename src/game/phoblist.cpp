@@ -3,7 +3,7 @@
 // apart from the messages and allocation tags.
 #include "game/common.h"
 
-extern "C" void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+extern "C" void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -42,7 +42,7 @@ PhobNode* AllocPhobNode(void) {
         n->next = 0;
         return n;
     }
-    fn_802E317C("PhobList: out of nodes");
+    GamePanic("PhobList: out of nodes");
     return 0;
 }
 
@@ -129,7 +129,7 @@ void RemovePhobFromCell(PhobCell* c, CollVolume* p) {
         }
         prev = n;
     }
-    fn_802E317C("PhobList: removing unknown phob");
+    GamePanic("PhobList: removing unknown phob");
 }
 
 }  // extern "C"

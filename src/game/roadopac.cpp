@@ -6,7 +6,7 @@
 
 extern "C" {
 int ResourceExists(const char* name);         // resource exists
-s32 fn_802CAC28(const char* name, int a);  // texture handle
+s32 LoadTextureByName(const char* name, int a);  // texture handle
 void gxForgetTexture(s32 tex);
 void* GetGxTexture(s32 handle);
 void SetTexturePixelI4(void* tex, int x, int y, u32 color);
@@ -35,7 +35,7 @@ extern "C" {
 s32 LoadTextureIfExists(const char* name) {
     int ok = name && ResourceExists(name);
     if (ok) {
-        return fn_802CAC28(name, 0);
+        return LoadTextureByName(name, 0);
     }
     return -2;
 }

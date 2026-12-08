@@ -36,9 +36,9 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int sprintf(char* s, const char* fmt, ...);
 void* memset(void* d, int c, size_t n);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
-ValueTable* fn_80131810(const char* name);  // load value file, quiet
+ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
 }  // extern "C"
 const char* GetTrackResourceFileName(void);
@@ -48,7 +48,7 @@ void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug
 void GetOrSetOptionFloat(int type, const char* name, f32* out);
 int mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(int model);
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 int fn_80176A1C(void);
 void ResetGroundHint(s16* h);
@@ -229,7 +229,7 @@ public:
 };
 
 extern Tune gZoneTuning;
-extern "C" void* fn_802C6C34(int id);
+extern "C" void* GetModelInfo(int id);
 struct Shape {
     u8 pad0[0x2C];
     f32 left;   // offset 0x2C
@@ -323,7 +323,7 @@ struct ZoneCar {
         }
     }
     void SetWidth(Truck* t) {
-        Shape* s = (Shape*)fn_802C6C34(t->model);
+        Shape* s = (Shape*)GetModelInfo(t->model);
         gateWidth = s->right - s->left;
     }
 
@@ -526,7 +526,7 @@ struct ZoneHud {
         i114 = 0;
         i118 = 0;
         if (anim) {
-            ((ArtPlayer*)(anim))->StopAll();
+            ((ArtAnimManager*)(anim))->StopAll();
         }
         StopSound(timeBonusAnim);
         StopSound(noTimeBonusAnim);
@@ -546,7 +546,7 @@ struct ZoneHud {
     u8 b8;      // offset 0x8
     u8 b9;      // offset 0x9
     u8 padA[0x2];
-    ArtPlayer* anim;  // offset 0xC (0x140)
+    ArtAnimManager* anim;  // offset 0xC (0x140)
     u8 noBonus;            // offset 0x10
     u8 pad11[0x3];
     GameSound* timeBonusAnim;    // offset 0x14
@@ -812,7 +812,7 @@ public:
 static inline void LoadSound(GameSound*& s, const char* name) {
     s = CreateSound2D(name, 1);
     if (!s) {
-        fn_802E317C("%s does not exist", name);
+        GamePanic("%s does not exist", name);
     }
 }
 
@@ -1062,11 +1062,11 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : t6C(0.8f), t74(0.8f), t7C(1.0f), t84(1
     layouts.a.a.Add(closureLyt);
     resultLyt = LoadOverlayLayout("zlresult.val");
     layouts.a.a.Add(resultLyt);
-    tex[0] = fn_802CAC28("zonetex.tex", 0);
-    tex[1] = fn_802CAC28("zonetex2.tex", 0);
-    tex[2] = fn_802CAC28("zonelowt.tex", 0);
-    tex[3] = fn_802CAC28("betatex2.tex", 0);
-    tex[4] = fn_802CAC28("zonetex5.tex", 0);
+    tex[0] = LoadTextureByName("zonetex.tex", 0);
+    tex[1] = LoadTextureByName("zonetex2.tex", 0);
+    tex[2] = LoadTextureByName("zonelowt.tex", 0);
+    tex[3] = LoadTextureByName("betatex2.tex", 0);
+    tex[4] = LoadTextureByName("zonetex5.tex", 0);
     n = race->cars.count;
     lbl_8055E1C0 = this;
     nCars = n;
@@ -1086,8 +1086,8 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : t6C(0.8f), t74(0.8f), t7C(1.0f), t84(1
         file = ((EventInfo*)GetEvent(fn_801769CC()->event))->node->GetString("zonefile", "zones");
         SafeSprintf(buf, sizeof(buf), "*%s/%s.va0", GetTrackResourceFileName(), file);
     }
-    t = fn_80131810(buf);
-    conf = fn_80131810("zoneconf.val");
+    t = TryLoadValueTable(buf);
+    conf = TryLoadValueTable("zoneconf.val");
     if (t) {
         node = 0;
         if (conf && conf->HasChild("config")) {
@@ -1100,7 +1100,7 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : t6C(0.8f), t74(0.8f), t7C(1.0f), t84(1
         }
         FreeValueTable(t);
     } else {
-        fn_802E317C("zone: no zones file (%s)", buf);
+        GamePanic("zone: no zones file (%s)", buf);
         levels = 0;
     }
     AddTuneFloat("Time-Bonus Freeze", &gZoneTuning.timeBonusStartT, 0.5f, 4.0f, 0.1f);
@@ -1463,7 +1463,7 @@ extern "C" {
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);
 void ScaleArtElemAroundCenter(ArtElem* a, f32 s);
-void fn_801476D8(ArtElem* a, u32 color, s32 tex);
+void DrawArtElem(ArtElem* a, u32 color, s32 tex);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void DrawTextElemDefault(TextElem* item);
 void FormatAndLayoutTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
@@ -1611,7 +1611,7 @@ int ZoneMaster::vf5C(int p) const {
             vf4C(p);
         }
         if (hud.anim) {
-            ((ArtPlayer*)(hud.anim))->Draw(0);
+            ((ArtAnimManager*)(hud.anim))->Draw(0);
         }
     } else {
         vf4C(p);
@@ -1626,11 +1626,11 @@ int ZoneMaster::vf68(void) const { return hud.state == 2; }
 
 void ZoneMaster::vf4C(int p) const { DrawHud(p); }
 
-extern "C" void fn_801475D0(ILayout* l, const char* name, const char* fmt, ...);
+extern "C" void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 
 // Stripped by the linker; keep their literals in place.
 extern "C" void fn_zone_TextElem(int len, const char* fmt) {
-    fn_802E317C(" oversized text elem (len %d, fmt \"%s\")", len, fmt);
+    GamePanic(" oversized text elem (len %d, fmt \"%s\")", len, fmt);
 }
 
 extern "C" void fn_zone_WideOpen(ILayout* l, int mode, int mult, f32* out) {
@@ -1644,8 +1644,8 @@ extern "C" void fn_zone_WideOpen(ILayout* l, int mode, int mult, f32* out) {
     } else {
         msg = "WIDE OPEN";
     }
-    fn_801475D0(l, "wideopen_msg", "%s", msg);
-    fn_801475D0(l, "wideopen_mult", "%d", mult);
+    PrintLayoutText(l, "wideopen_msg", "%s", msg);
+    PrintLayoutText(l, "wideopen_mult", "%d", mult);
 }
 
 void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
@@ -1675,7 +1675,7 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
             star.pos.y = pie->pos.y;
             CenterArtElem(&star);
             ScaleArtElemAroundCenter(&star, k);
-            fn_801476D8(&star, LerpPackedColor(0xFFFFFF, 0xFFFFFFFF, LerpDiffFirst(1.0f, 0.0f, Clamp01(InvLerp(0.2f, 0.0f, a)))),
+            DrawArtElem(&star, LerpPackedColor(0xFFFFFF, 0xFFFFFFFF, LerpDiffFirst(1.0f, 0.0f, Clamp01(InvLerp(0.2f, 0.0f, a)))),
                         tex[3]);
         }
     }
@@ -1786,7 +1786,7 @@ void ZoneMaster::DrawGateStar(int p, ZoneCar* c) const {
             l = *a;
             CenterArtElem(&l);
             ScaleArtElemAroundCenter(&l, k);
-            fn_801476D8(&l, -1, tex[3]);
+            DrawArtElem(&l, -1, tex[3]);
         }
         DrawTextElemDefault(mainLyt->Find("next_gate"));
     }
@@ -1819,13 +1819,13 @@ int ZoneMaster::vf20(int car) const {
 extern "C" {
 void BeginTexturedDrawWorld(s32 tex);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void fn_802C8E48(void);
-void fn_802C8D74(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
+void EndStripDraw(void);
+void EndTexturedDraw(void);
 void FormatTime(char* buf, int size, int digits, f32 t);
 void DrawLayoutArtByName(ILayout* l, const char* name, const char* set, int index);
 void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
-void fn_801474EC(TextElem* item, const char* fmt, ...);
+void PrintTextElem(TextElem* item, const char* fmt, ...);
 }  // extern "C"
 void UpdateScoreOverlays(int, int);
 extern "C" {
@@ -1839,7 +1839,7 @@ void DrawLightWall(ZoneVec3* pts, int n, int c, s32 lite, s32 glow);
 static inline void DrawClock(const ZoneMaster* z, f32 t) {
     char buf[0x14];
     FormatTime(buf, 0x14, 3, t);
-    fn_801475D0(z->mainLyt, "big_timer", "%s", buf);
+    PrintLayoutText(z->mainLyt, "big_timer", "%s", buf);
     DrawLayoutArtByName(z->mainLyt, "stop_watch_art", "stop_watch_artset", 0);
 }
 
@@ -1854,26 +1854,26 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
             f32 h = bar->h;
             f32 w = bar->w;
             u32 col;
-            fn_802C8E00(x, y, 0.0f, 0.46484375f, 0.98828125f, -1, 0);
-            fn_802C8E00(x, y - h, 0.0f, 0.46484375f, 0.98828125f, -1, 0);
-            fn_802C8E00(x + w, y, 0.0f, 0.46484375f, 0.98828125f, -1, 1);
-            fn_802C8E00(x + w, y - h, 0.0f, 0.46484375f, 0.98828125f, -1, 1);
+            AddStripDrawVertex(x, y, 0.0f, 0.46484375f, 0.98828125f, -1, 0);
+            AddStripDrawVertex(x, y - h, 0.0f, 0.46484375f, 0.98828125f, -1, 0);
+            AddStripDrawVertex(x + w, y, 0.0f, 0.46484375f, 0.98828125f, -1, 1);
+            AddStripDrawVertex(x + w, y - h, 0.0f, 0.46484375f, 0.98828125f, -1, 1);
             col = lbl_8055E1C4;
-            fn_802C8E00(x, y, 0.0f, 0.46484375f, 0.98828125f, col, 0);
-            fn_802C8E00(x, y - h, 0.0f, 0.46484375f, 0.98828125f, col, 0);
-            fn_802C8E00(x + w * c->timeLeft, y, 0.0f, 0.46484375f, 0.98828125f, col, 1);
-            fn_802C8E00(x + w * c->timeLeft, y - h, 0.0f, 0.46484375f, 0.98828125f, col, 1);
-            fn_802C8E00(x, y, 0.0f, 0.90625f, 0.92578125f, -1, 0);
-            fn_802C8E00(x, y - h, 0.0f, 0.90625f, 1.0f, -1, 0);
-            fn_802C8E00(14.0f + x, y, 0.0f, 0.9609375f, 0.92578125f, -1, 1);
-            fn_802C8E00(14.0f + x, y - h, 0.0f, 0.9609375f, 1.0f, -1, 1);
-            fn_802C8E00(x + w - 14.0f, y, 0.0f, 0.9609375f, 0.92578125f, -1, 1);
-            fn_802C8E00(x + w - 14.0f, y - h, 0.0f, 0.9609375f, 1.0f, -1, 1);
-            fn_802C8E00(x + w, y, 0.0f, 1.0f, 0.92578125f, -1, 1);
-            fn_802C8E00(x + w, y - h, 0.0f, 1.0f, 1.0f, -1, 1);
-            fn_802C8E48();
+            AddStripDrawVertex(x, y, 0.0f, 0.46484375f, 0.98828125f, col, 0);
+            AddStripDrawVertex(x, y - h, 0.0f, 0.46484375f, 0.98828125f, col, 0);
+            AddStripDrawVertex(x + w * c->timeLeft, y, 0.0f, 0.46484375f, 0.98828125f, col, 1);
+            AddStripDrawVertex(x + w * c->timeLeft, y - h, 0.0f, 0.46484375f, 0.98828125f, col, 1);
+            AddStripDrawVertex(x, y, 0.0f, 0.90625f, 0.92578125f, -1, 0);
+            AddStripDrawVertex(x, y - h, 0.0f, 0.90625f, 1.0f, -1, 0);
+            AddStripDrawVertex(14.0f + x, y, 0.0f, 0.9609375f, 0.92578125f, -1, 1);
+            AddStripDrawVertex(14.0f + x, y - h, 0.0f, 0.9609375f, 1.0f, -1, 1);
+            AddStripDrawVertex(x + w - 14.0f, y, 0.0f, 0.9609375f, 0.92578125f, -1, 1);
+            AddStripDrawVertex(x + w - 14.0f, y - h, 0.0f, 0.9609375f, 1.0f, -1, 1);
+            AddStripDrawVertex(x + w, y, 0.0f, 1.0f, 0.92578125f, -1, 1);
+            AddStripDrawVertex(x + w, y - h, 0.0f, 1.0f, 1.0f, -1, 1);
+            EndStripDraw();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
     } else {
         int i;
         f32 now;
@@ -1884,14 +1884,14 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
             TextElem* a = mainLyt->Find("timer_increase_0");
             TextElem item;
             InterpolateTextElement(&item, a, mainLyt->Find("timer_increase_1"), t);
-            fn_801474EC(&item, "+%.0f", f98);
+            PrintTextElem(&item, "+%.0f", f98);
         }
         if (t84.Active()) {
             f32 t = Ease(t84.Progress());
             TextElem* a = mainLyt->Find("timer_decrease_0");
             TextElem item;
             InterpolateTextElement(&item, a, mainLyt->Find("timer_decrease_1"), t);
-            fn_801474EC(&item, "-%.0f", f9C);
+            PrintTextElem(&item, "-%.0f", f9C);
         }
         now = fn_8013CB3C();
         for (i = 0; events.a.Get(i); i++) {
@@ -1982,7 +1982,7 @@ void ZoneMaster::DrawHud(int p) const {
         if (lbl_8055E1BC) {
             ArtElem* a = mainLyt->FindArt("sudden_death");
             if (a) {
-                fn_801476D8(a, -1, tex[0]);
+                DrawArtElem(a, -1, tex[0]);
             }
         }
     }
@@ -2104,7 +2104,7 @@ int ZoneHud::Update(ZoneCar* c) {
     }
     switch (state) {
     case 0:
-        ((ArtPlayer*)(anim))->Start(animId);
+        ((ArtAnimManager*)(anim))->Start(animId);
         if (strlen(failText)) {
             Show(complete2);
         } else {
@@ -2126,27 +2126,27 @@ int ZoneHud::Update(ZoneCar* c) {
             Play(ringAnim);
         }
         if (i114) {
-            ((ArtPlayer*)(anim))->Pause(animId);
+            ((ArtAnimManager*)(anim))->PauseAnim(animId);
             state = 2;
         }
         break;
     case 2:
         if (b9) {
-            ((ArtPlayer*)(anim))->Resume(animId);
+            ((ArtAnimManager*)(anim))->Resume(animId);
             Play(outro);
             state = 3;
         }
         break;
     case 3:
         if (i118) {
-            ((ArtPlayer*)(anim))->Pause(animId);
+            ((ArtAnimManager*)(anim))->PauseAnim(animId);
             state = 4;
         }
         break;
     case 4:
         break;
     }
-    ((ArtPlayer*)(anim))->Update();
+    ((ArtAnimManager*)(anim))->Update();
     return state != 4;
 }
 
@@ -2159,17 +2159,17 @@ int GetPlayerCarIndex(int i);
 void PushRaceScoreAndGrade(int car, int score, int grade);
 void RecordAwardRaceTime(int car, int a, f32 t);
 void* GetUtilCenterline(void);
-void* fn_802C6C34(int id);
+void* GetModelInfo(int id);
 int GetDifficultyLevel(void);
 void fn_801352B8(void* it);
 int fn_80135D60(void* it, int index);
 void fn_8013530C(void* it, int unk);
 void DebugPrint(const char* fmt, ...);  // debug print
 void UpdateDashHelper(void);
-int fn_80161C38(void);
+int IsTutorialTaskActive(void);
 int GetPassingGrade(void);
 int GetGradeScoreThreshold(int x);
-f32 fn_80147204(TextElem* item, const char* text);
+f32 GetTextElemWidth(TextElem* item, const char* text);
 void fn_80130978(char* buf, int size, f32 t);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 extern s32 gPhysicsFrame;
@@ -2184,8 +2184,8 @@ extern "C" void fn_80141458(void) {}
 extern "C" GameMode* CreateZoneMaster(RaceSetup* race) { return new ("ZoneMaster") ZoneMaster(race); }
 
 Glow::Glow(void) {
-    lite = fn_802CAC28("zonelite.tex", 0);
-    glow = fn_802CAC28("zoneglow.tex", 0);
+    lite = LoadTextureByName("zonelite.tex", 0);
+    glow = LoadTextureByName("zoneglow.tex", 0);
 }
 
 Glow::~Glow(void) {
@@ -2475,7 +2475,7 @@ inline void* ZoneMaster::vfE8(void) { return CreateZoneSubTask(); }
 inline int ZoneMaster::vfA0(Respawn* r, int idx, int c) {
     LineFollower it;
     CenterLine* path;
-    it.SetLine((CenterLine*)fn_80156A40()->GetRacingLine(0));
+    it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
     path = it.line;
     fn_801B8048(r, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
     ScaleV((ZoneVec3*)&r->vel, (const ZoneVec3*)&r->place.basis[2], 4.4444447f);
@@ -2577,7 +2577,7 @@ inline int ZoneMaster::vf3C(int p) {
     if (t < t5) {
         UpdateDashHelper();
     }
-    if (!fn_80161C38()) {
+    if (!IsTutorialTaskActive()) {
         if (t < t0) {
             f32 a = LerpDiffFirst(0.0f, 1.0f, Clamp01(InvLerp(t1, t2, t)));
             TextElem* b0 = mainLyt->Find("star_body_0");
@@ -2589,7 +2589,7 @@ inline int ZoneMaster::vf3C(int p) {
                 FormatAndLayoutTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(a));
                 FormatIntegerBuffer(buf, 0x14, GetGradeScoreThreshold(GetPassingGrade()));
                 it = *b0;
-                it.pos.x -= fn_80147204(&it, buf) * 0.5f;
+                it.pos.x -= GetTextElemWidth(&it, buf) * 0.5f;
                 FormatAndLayoutTextElement(&it, b1, buf, Ease(a));
             }
         }
@@ -2608,7 +2608,7 @@ inline int ZoneMaster::vf3C(int p) {
                 f32 t = GetCar(GetViewCar(0))->clock;
                 fn_80130978(buf, 0x14, t);
                 it = *tb;
-                it.pos.x += fn_80147204(&it, buf) * 0.5f;
+                it.pos.x += GetTextElemWidth(&it, buf) * 0.5f;
                 FormatAndLayoutTextElement(&it, bt, buf, Ease(a));
             }
         }
@@ -2620,11 +2620,11 @@ inline f32 ZoneMaster::vf38(void) { return 7.75f; }
 
 inline int ZoneMaster::vf64(void) { return 1; }
 
-// Helper name unproven. One inline body: with the ArtPlayer constructor, the loader and Reset inside it, it is over
+// Helper name unproven. One inline body: with the ArtAnimManager constructor, the loader and Reset inside it, it is over
 // MWCC's nested-inline budget (512 units, FACTS 2026-11-17 11:16), so those three stay calls with no pragma. The
 // same member shape exists in zone (ZoneHud) and ringchal (RingResults).
 inline void ZoneHud::Open(void) {
-    anim = new ("ArtAnimManager") ArtPlayer(1);
+    anim = new ("ArtAnimManager") ArtAnimManager(1);
     Init();
     Reset();
 }
@@ -2638,7 +2638,7 @@ struct HudBinding {
     const char* name;
     void* ptr;
 };
-// A HUD value binding for ArtPlayer::Add, built by value: the array is zero-filled and each entry copied in.
+// A HUD value binding for ArtAnimManager::Add, built by value: the array is zero-filled and each entry copied in.
 /* Helper name unproven: the by-value builder is what the target shows (EXACT 2026-11-08); its name is a guess. */
 static inline HudBinding Bind(s32 type, const char* name, void* ptr) {
     HudBinding b;
@@ -2674,7 +2674,7 @@ inline void ZoneHud::Init(void) {
     SafeStrCopy(totalText, "150", 0x14);
     FormatTime(timeLeft, 0x14, 2, 15.0f);
     level = GetDifficultyLevel() + 1;
-    animId = ((ArtPlayer*)(anim))->Add("a_zone_finish.val", (int)(b));
+    animId = ((ArtAnimManager*)(anim))->Add("a_zone_finish.val", (int)(b));
     timeBonusAnim = CreateSound2D("pr_gatechal1.sfx", 1);
     noTimeBonusAnim = CreateSound2D("pr_gatechal1_nobonus.sfx", 1);
     ringAnim = CreateSound2D("pr_gatechal2.sfx", 1);

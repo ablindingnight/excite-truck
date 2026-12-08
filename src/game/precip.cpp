@@ -142,13 +142,13 @@ s32 GetMilliseconds(void);
 f32 GetWorldFrameTime(void);
 WeatherCfg* GetWeatherDef(void);
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
-s32 fn_802CAC28(const char* name, int a);
+s32 LoadTextureByName(const char* name, int a);
 void gxForgetTexture(s32 tex);
 ValueNode* FindTrackEffectNode(const char* name);
 s32 mrModelLoad(const char* model, int a, int b);
 void mrModelUnload(s32 model);
 void DestroyParticleSystem(s32 sys);
-int fn_802C2C00(int mode);
+int SetFogEnabled(int mode);
 void SetFogColor(u32 color);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
 void fn_802D3D50(void);
@@ -159,9 +159,9 @@ void fn_802C9118(void);
 int GetCurrentViewIndex(void);
 const PlainValMatrix* GetCameraMatrix(void);
 void SetDrawAlpha(f32 a);
-void fn_802C744C(s32 model, const PlainValMatrix* f);
-void fn_802C9904(void);
-void fn_802E317C(const char* fmt, ...);
+void DrawWholeModel(s32 model, const PlainValMatrix* f);
+void ResetTevAlpha(void);
+void GamePanic(const char* fmt, ...);
 void fn_8028E61C(PartParams* d);
 s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
 ValueNode* GetEffectInfo(int i);
@@ -175,22 +175,22 @@ ValueTable* GetTrackEffectTable(int i);
 const PlainValMatrix* GetViewCamera(int view);
 int DidViewCut(int view);
 f32 fn_802C9A4C(f32 size);
-f32 fn_802C9A50(void);
+f32 GetWidescreenScale(void);
 void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* m);
 int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
 void fn_801E5174(f32 x, f32 y, f32 z);
 void EndTriStripSprites(void);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
-f32 fn_801E8738(int view);
+f32 GetViewFov(int view);
 f32 GetViewNearPlane(int view);
-f32 fn_801E8894(int view);
+f32 GetViewFarPlane(int view);
 void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view);
 void GetWindVelocity(PVec* wind);
 double log2(double x);
 int SnapToGround(ValVec3* p);
 void BeginTexturedDrawWorld(s32 tex);
-int fn_802CE860(int n);
+int BeginBillboards(int n);
 void DrawBillboardQuad(u32 color, int i, f32 size, f32 x, f32 y, f32 z);
 void fn_802CE868(void);
 }
@@ -295,7 +295,7 @@ void InitializeWeatherEffects(void) {
     }
     RegisterEfxCallback(ProcessRainCollision);
     InitializeMistEffects();
-    gPrecipWhiteTexture = fn_802CAC28("white_st.tex", 0);
+    gPrecipWhiteTexture = LoadTextureByName("white_st.tex", 0);
     const char* model = "litening.mod";
     ValueNode* w = FindTrackEffectNode("weather");
     if (w) {
@@ -355,13 +355,13 @@ void UpdatePrecip(void) {
 void ApplyWeatherFog(void) {
     WeatherCfg* c = GetWeatherDef();
     if (c->fogOn) {
-        fn_802C2C00(1);
+        SetFogEnabled(1);
         SetFogColor(c->color);
         SetBackgroundColor(c->fog[0], c->fog[1], c->fog[2]);
     }
 }
 
-void fn_802A4D00(void) { fn_802C2C00(0); }
+void fn_802A4D00(void) { SetFogEnabled(0); }
 
 void DrawWeatherEffects(void) {
     WeatherCfg* c = GetWeatherDef();
@@ -408,8 +408,8 @@ void ProcessScreenEffects(void) {
         m.basis[2].y = 0.0f;
         m.basis[2].z = c;
         SetDrawAlpha(MinF(1.0f, 2.0f * s->lightning));
-        fn_802C744C(lbl_8055F898, &m);
-        fn_802C9904();
+        DrawWholeModel(lbl_8055F898, &m);
+        ResetTevAlpha();
     }
 }
 
@@ -426,7 +426,7 @@ int ReadDroplet(Droplet* d, ValueNode* vn) {
         d->sv = vn->GetVec3("sv");
         d->tv = vn->GetVec3("tv");
         if (2.5f * Area(&d->sv, &d->tv) < 2.0f) {
-            fn_802E317C("weather: droplet source is too small");
+            GamePanic("weather: droplet source is too small");
         }
         return 1;
     }
@@ -601,8 +601,8 @@ void DrawAllParticles(void) {
 SnowSystem::SnowSystem(int n, int v) {
     pts = new ("snowflakes") WPt[n];
     max = n;
-    flakeTex = fn_802CAC28(lbl_8055CBBC, 0);
-    quadTex = fn_802CAC28(lbl_8055CBB8, 0);
+    flakeTex = LoadTextureByName(lbl_8055CBBC, 0);
+    quadTex = LoadTextureByName(lbl_8055CBB8, 0);
     view = v;
     Reset();
 }
@@ -695,7 +695,7 @@ void SnowSystem::Draw(void) {
         }
         EndTriStripSprites();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
     fn_802C9A4C(old);
     fn_802C90F0(quadTex);
     for (int gx = 0; gx < gScreenWidth / 64 + 1; gx++) {
@@ -715,9 +715,9 @@ void SnowSystem::Wobble(void) {
 }
 
 void SnowSystem::Frustum(void) {
-    f32 half = 0.5f * fn_801E8738(view);
+    f32 half = 0.5f * GetViewFov(view);
     f32 n = GetViewNearPlane(view);
-    f32 f = fn_801E8894(view);
+    f32 f = GetViewFarPlane(view);
     s32 x, y, w, h;
     GetViewRect(&x, &y, &w, &h, view);
     f32 t = tan(half);
@@ -739,7 +739,7 @@ void SnowSystem::Drift(void) {
 }
 
 void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
-    f32 tx = tanHalf / fn_802C9A50();
+    f32 tx = tanHalf / GetWidescreenScale();
     f32 ty = tanHalf;
     f32 dt = fn_802A4AD4();
     ValVec3 wind;
@@ -799,7 +799,7 @@ struct PVec2 {
     }
 };
 void SnowSystem::Spawn(void) {
-    f32 asp = fn_802C9A50();
+    f32 asp = GetWidescreenScale();
     f32 ty = tanHalf;
     f32 tx = ty / asp;
     while (count < max) {
@@ -825,7 +825,7 @@ void SnowSystem::Spawn(void) {
 RainSystem::RainSystem(int n, int v) {
     pts = new ("raindrops") WPt[n];
     max = n;
-    tex = fn_802CAC28(lbl_8055CBC0, 0);
+    tex = LoadTextureByName(lbl_8055CBC0, 0);
     view = v;
     Reset();
 }
@@ -892,14 +892,14 @@ void RainSystem::Draw(void) {
         }
         EndTriStripSprites();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
     fn_802C9A4C(old);
 }
 
 void RainSystem::Frustum(void) {
-    f32 half = 0.5f * fn_801E8738(view);
+    f32 half = 0.5f * GetViewFov(view);
     f32 n = GetViewNearPlane(view);
-    f32 f = fn_801E8894(view);
+    f32 f = GetViewFarPlane(view);
     s32 x, y, w, h;
     GetViewRect(&x, &y, &w, &h, view);
     f32 t = tan(half);
@@ -912,7 +912,7 @@ void RainSystem::Frustum(void) {
 }
 
 void RainSystem::Move(const PVec* d) {
-    f32 tx = tanHalf / fn_802C9A50();
+    f32 tx = tanHalf / GetWidescreenScale();
     f32 ty = tanHalf;
     f32 k = -10.0f * fn_802A4AD4();
     PVec m;
@@ -955,7 +955,7 @@ void RainSystem::Fill(void) {
 }
 
 void RainSystem::Spawn(void) {
-    f32 asp = fn_802C9A50();
+    f32 asp = GetWidescreenScale();
     f32 ty = tanHalf;
     f32 tx = ty / asp;
     if (vel.z >= -0.01f) {
@@ -1007,12 +1007,12 @@ Mist::Mist(ValueNode* vn) {
     rad = vn->GetFloat("rad");
     hit = vn->GetFloat("hit");
     v = vn->GetVec3("v");
-    tex = fn_802CAC28(vn->GetValue("texture"), 0);
+    tex = LoadTextureByName(vn->GetValue("texture"), 0);
     pointScale = log2(0.5f / size);
     color = MistColorV(vn->GetVec3("color"));
     density = vn->GetFloat("density");
     if (!SnapToGround(&center)) {
-        fn_802E317C("weather: terrain lookup failed for '%s'", vn->GetName());
+        GamePanic("weather: terrain lookup failed for '%s'", vn->GetName());
     }
 }
 
@@ -1083,7 +1083,7 @@ void Mist::Draw(void) {
     if (a > 0) {
         f32 old = fn_802C9A4C(pointScale);
         BeginTexturedDrawWorld(tex);
-        if (fn_802CE860(count)) {
+        if (BeginBillboards(count)) {
             f32 k = (f32)a / Sq(rad);
             for (int i = 0; i < count; i++) {
                 WPt* p = &pts[i];
@@ -1097,7 +1097,7 @@ void Mist::Draw(void) {
             }
             fn_802CE868();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
         fn_802C9A4C(old);
     }
     fn_802D3D50();

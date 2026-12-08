@@ -9,7 +9,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void BeginUIText(void);
 void fn_802389E4(void);
 void fn_80238A74(int x, int y, const char* s, u32 color);
-void fn_80238B44(int x, int y, int w, int h, u32 color);
+void DrawUIRect(int x, int y, int w, int h, u32 color);
 int IsTextureCacheEnabled(void);
 int HasFreeMipLoads(void);
 int IsPhysicsPaused(void);
@@ -63,7 +63,7 @@ static void DmaTestStatus(char* buf, int i, int n, f32 lon, f32 lat) {  /* Helpe
 void DrawLodDebugInfo(void) {
     char buf[80];
     BeginUIText();
-    fn_80238B44(10, 10, 230, 84, 0x80000000);
+    DrawUIRect(10, 10, 230, 84, 0x80000000);
     sprintf(buf, "LOD Factor:  %4.1f", gLodFactor);
     fn_80238A74(15, 15, buf, -1);
     fn_80238A74(15, 27, "[=down ]=up '=1.0", -1);
@@ -82,7 +82,7 @@ void DrawLodDebugInfo(void) {
     }
     if (lbl_8055EA8F) {
         int y = 100;
-        fn_80238B44(20, 100, 320, 112, 0x60000000);
+        DrawUIRect(20, 100, 320, 112, 0x60000000);
         for (int i = 0; i < lbl_804874F0.count; i++) {
             fn_80238A74(20, y, lbl_804874F0.text, -1);
             y -= 12;

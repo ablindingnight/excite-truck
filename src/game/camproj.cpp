@@ -5,9 +5,9 @@
 int GetEventSizeClass(int type);
 
 extern "C" {
-f32 fn_801E8738(int cam);
+f32 GetViewFov(int cam);
 f32 GetViewNearPlane(int cam);
-f32 fn_801E8894(int cam);
+f32 GetViewFarPlane(int cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void SetCameraFarPlane(f32 farPlane);
 void fn_801EBC2C(void);
@@ -46,7 +46,7 @@ void fn_801EA1FC(void) {
 void fn_801EA210(int cam, f32 fov) {
     if (!lbl_8055EB58) {
         f32 nearPlane = GetViewNearPlane(cam);
-        SetupCameraProjection(nearPlane, fn_801E8894(cam), fov);
+        SetupCameraProjection(nearPlane, GetViewFarPlane(cam), fov);
     } else {
         SetupCameraProjection(1.0f, 150.0f, lbl_8055AF68);
     }
@@ -54,7 +54,7 @@ void fn_801EA210(int cam, f32 fov) {
 
 void fn_801EA28C(int cam, f32 fov) {
     f32 nearPlane = GetViewNearPlane(cam);
-    SetupCameraProjection(nearPlane, fn_801E8894(cam), fov);
+    SetupCameraProjection(nearPlane, GetViewFarPlane(cam), fov);
 }
 
 void ResetCameraProjection(void) {
@@ -95,7 +95,7 @@ void ResetSkyAndFog(void) {
 void fn_801EA400(void) { fn_801EBCAC(); }
 
 void fn_801EA404(int unused, int arg) {
-    f32 fov = fn_801E8738(-1);
+    f32 fov = GetViewFov(-1);
     fn_801EA210(-1, fov);
     fn_801FC904();
     fn_801EA28C(-1, fov);
@@ -106,7 +106,7 @@ void fn_801EA404(int unused, int arg) {
 
 int fn_801EA470(void) { return lbl_8055EB58; }
 
-void fn_801EA478(int cam) { fn_801EA210(cam, fn_801E8738(cam)); }
+void fn_801EA478(int cam) { fn_801EA210(cam, GetViewFov(cam)); }
 
 }  // extern "C"
 

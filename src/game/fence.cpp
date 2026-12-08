@@ -6,10 +6,10 @@
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 }
 
 // FencePost: rvec.h's RVec3.
@@ -60,7 +60,7 @@ void InitializeFenceArray(void) {
     for (int i = 0; i < 64; i++) {
         gChainLinkFences[i].count = 0;
     }
-    gFencePoleTexture = fn_802CAC28("fencepol.tex", 0);
+    gFencePoleTexture = LoadTextureByName("fencepol.tex", 0);
     RegisterEventHandler(HandleFenceEvent, 6);
 }
 
@@ -109,7 +109,7 @@ void DrawFences(void) {
             fn_802C8DB8(v, f->count * 2, idx, (f->count - 1) * 6);
         }
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 }  // extern "C"

@@ -8,7 +8,7 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);  // a0*b0 + a1*b1 + a2*b2 (modeinl.cpp)
@@ -78,7 +78,7 @@ void UIContext::operator delete(void* p) {
 
 void UIContextBegin(void) {
     if (gUIContextTrackerPtr) {
-        fn_802E317C("UIContextBegin called twice! UIContextBegin called twice! see how annoying it is?");
+        GamePanic("UIContextBegin called twice! UIContextBegin called twice! see how annoying it is?");
     }
     gUIContextTrackerPtr = new ("UIContextTracker") UIContextTracker;
     gUIContextTrackerPtr->head = NULL;

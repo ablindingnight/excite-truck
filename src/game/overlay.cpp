@@ -59,7 +59,7 @@ struct RetryFlags {
 extern "C" {
 int ReadJoyStatus(JoyStatus* out, int unk);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
-int fn_801769B8(void);
+int GetPhysicsMode(void);
 int GetHumanPlayerCount(void);
 int GetMilliseconds(void);
 int GetViewTargetCar(int player);
@@ -71,7 +71,7 @@ u32 fn_801B84D8(int player);
 extern u8 lbl_8055F024;
 void fn_80230DA0(void);
 int GetPhysicsFlags(void);
-int fn_801E85A4(void);
+int GetViewCount(void);
 void ClearDashRows(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
@@ -81,14 +81,14 @@ int fn_801E89EC(void);
 void IsEscapeMenuActive(void);
 extern "C" {
 void DrawPlayerDashRows(int player);
-void fn_80011A2C(void);
+void FlushDashDrawing(void);
 void DrawPlayerNameBox(const char* text, int unk);
 int fn_801B8914(void);
 void StartPhysicsMode(int a, int b);
 int fn_801B8900(void);
 ILayout* LoadOverlayLayout(const char* name);
 void PausePhysics(void);
-void fn_8017691C(void);
+void FadeOutAndEndRaceIfIdle(void);
 GameUI* GetGameMode(void);
 void ShowMessageText(const char* text, int player);
 int fn_801B885C(int player);
@@ -151,13 +151,13 @@ void UpdateTutorialCamera(void);
 int HandlePopupDisplay(void);
 int DrawTutorial(void);
 int GetControllerConfig(void);
-void fn_802C9904(void);
+void ResetTevAlpha(void);
 int HandlePopupInput(int key);
 int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);
 void StartReturnToCarCam(int player);
 }  // extern "C"
-void fn_8000C630(long, int);
+void SetRacingCamera(long, int);
 extern "C" {
 f32 GetDashScreenRight(void);
 f32 GetScreenBottom(void);
@@ -178,7 +178,7 @@ extern RaceInfo* lbl_8055D350;
 extern RetryFlags lbl_8055D340;
 extern s32 lbl_8055D348;
 
-static inline int IsFreeRun(void) { return fn_801769B8() == 0; }
+static inline int IsFreeRun(void) { return GetPhysicsMode() == 0; }
 
 int fn_80009C84(void);
 static inline int GetTime(void) { return fn_80009C84() ? lbl_8055D348 : GetMilliseconds(); }
@@ -443,7 +443,7 @@ static void fn_8000545C(void) {}
 static void fn_80005460(void) {}
 
 void fn_80005464(void) {
-    lbl_8034EE84.mode = fn_801769B8();
+    lbl_8034EE84.mode = GetPhysicsMode();
     lbl_8034EE84.split = 0;
     if (lbl_8034EE84.mode == 2 && GetHumanPlayerCount() > 1) {
         lbl_8034EE84.split = 1;
@@ -552,7 +552,7 @@ void fn_800057D0(void) {
 
 void fn_80005930(void) {
     int i;
-    int n = fn_801E85A4();
+    int n = GetViewCount();
     GameOverlay* overlay2;
     GameOverlay* overlay;
     int j;
@@ -589,7 +589,7 @@ void fn_80005930(void) {
             }
         }
         DrawPlayerDashRows(lbl_8055D350->player);
-        fn_80011A2C();
+        FlushDashDrawing();
     }
     for (j = 0; j < n; j++) {
         fn_80005740(j);
@@ -602,7 +602,7 @@ void fn_80005930(void) {
             overlay2->DrawPlayer(j);
         }
         DrawPlayerDashRows(lbl_8055D350->player);
-        fn_80011A2C();
+        FlushDashDrawing();
     }
 }
 
@@ -730,7 +730,7 @@ void fn_800060E0(bool restart, bool retry) {
     lbl_8055D340.restart = restart;
     lbl_8055D340.retry = retry;
     PausePhysics();
-    fn_8017691C();
+    FadeOutAndEndRaceIfIdle();
 }
 
 void ClosureOverlay::Update(void) {
@@ -795,7 +795,7 @@ void ResultsOverlay::Update(void) {
         shown = state;
         start = GetTime();
     }
-    fn_80011A2C();
+    FlushDashDrawing();
     switch (state) {
     case 3:
         DrawMenu();
@@ -1103,7 +1103,7 @@ void fn_80007238(void) {
     PlainValMatrix cam;
     lbl_8034EE84.info = GetRaceProgress();
     lbl_8034EE84.time = GetWorldTime();
-    lbl_8034EE84.numViews = fn_801E85A4();
+    lbl_8034EE84.numViews = GetViewCount();
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
     f32 wide = 1.4396f;
@@ -1122,7 +1122,7 @@ void fn_80007238(void) {
         fn_800053CC();
     }
     DrawPaTestPrompt();
-    fn_80011A2C();
+    FlushDashDrawing();
     fn_800057BC();
     LoadingFadeOut();
 }
@@ -1141,8 +1141,8 @@ void fn_80007318(int) {
     lbl_8034EE84.time = GetWorldTime();
     gOverlaySet.replay->Update();
     fn_800057BC();
-    fn_80011A2C();
-    fn_802C9904();
+    FlushDashDrawing();
+    ResetTevAlpha();
 }
 
 void fn_800073D8(int selection) {
@@ -1162,7 +1162,7 @@ void fn_800073D8(int selection) {
         break;
     }
     results->DrawMenu();
-    fn_80011A2C();
+    FlushDashDrawing();
 }
 
 void fn_80007498(void) { fn_80011A50(); }
@@ -1171,7 +1171,7 @@ int fn_8000749C(void) { return lbl_8055D340.active && lbl_8055D340.restart; }
 
 int fn_800074C4(void) { return lbl_8055D340.active && lbl_8055D340.retry; }
 
-int fn_80007554(int player, u32 type, int key);
+int SendOverlayKey(int player, u32 type, int key);
 
 int fn_800074EC(int key) {
     if (LoadingHandleKey(key)) {
@@ -1180,10 +1180,10 @@ int fn_800074EC(int key) {
     if (HandlePopupInput(key)) {
         return 1;
     }
-    return fn_80007554(FindDriverIndex(GetLastKeyChannel()), 1000, key);
+    return SendOverlayKey(FindDriverIndex(GetLastKeyChannel()), 1000, key);
 }
 
-int fn_80007554(int player, u32 type, int key) {
+int SendOverlayKey(int player, u32 type, int key) {
     GameOverlay* overlay = gOverlaySet.players[player].next;
     if (overlay) {
         return overlay->HandleKey(player, type, key);
@@ -1206,7 +1206,7 @@ inline void ClosureOverlay::Enter(void) {
 
 inline void ClosureOverlay::Draw(void) {
     if (!(lbl_8055D350->truck->raceFlags & 0x20)) {
-        fn_8000C630(0x20, lbl_8055D350->player);
+        SetRacingCamera(0x20, lbl_8055D350->player);
     }
 }
 
@@ -1253,7 +1253,7 @@ inline void ResultsOverlay::Enter(void) {
 
 inline int ResultsOverlay::IsFullScreen(void) { return 1; }
 
-inline void ResultsOverlay::Draw(void) { fn_8000C630(0x20, -1); }
+inline void ResultsOverlay::Draw(void) { SetRacingCamera(0x20, -1); }
 
 inline int ResultsOverlay::HandleKey(int player, u32 type, int key) {
     if (player != 0) {
@@ -1281,7 +1281,7 @@ inline void ArenaPreRaceOverlay::Reset(void) {
     unk5 = 0;
 }
 
-inline void ArenaPreRaceOverlay::Draw(void) { fn_8000C630(0xB, -1); }
+inline void ArenaPreRaceOverlay::Draw(void) { SetRacingCamera(0xB, -1); }
 
 inline int ArenaPreRaceOverlay::IsDone(void) { return unk4; }
 
@@ -1304,7 +1304,7 @@ inline void ArenaPostRaceOverlay::Reset(void) { unk4 = 0; }
 
 inline int ArenaPostRaceOverlay::IsDone(void) { return unk4; }
 
-inline void ArenaPostRaceOverlay::Draw(void) { fn_8000C630(0xB, -1); }
+inline void ArenaPostRaceOverlay::Draw(void) { SetRacingCamera(0xB, -1); }
 
 inline void ArenaPostRaceOverlay::Update(void) {
     if (!fn_801B880C()) {

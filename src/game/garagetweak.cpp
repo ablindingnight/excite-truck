@@ -66,8 +66,8 @@ void ApplyCarSetup(RaceCarRec* car);                   // apply the car's tweaks
 void ResetTransformMatrix(PlainValMatrix* c);
 void SetRenderCamera(PlainValMatrix* c);
 void SetupCameraProjection(f32 nearZ, f32 farZ, f32 fov);
-void fn_80011A2C(void);
-extern RaceCarRec* lbl_804348E8[8];
+void FlushDashDrawing(void);
+extern RaceCarRec* gCarBodies[8];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
 }
 
@@ -91,7 +91,7 @@ public:
 
 extern "C" {
 
-RaceCarRec* GetLocalRaceCar(void) { return lbl_804348E8[GetPlayerCarIndex(0)]; }
+RaceCarRec* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
 CarTune* fn_801DDEAC(void) { return (CarTune*)&GetLocalRaceCar()->setupA; }  // the tuned setup (CbSetup)
 
@@ -195,7 +195,7 @@ void UpdateTweakDisplay(void) {
             }
         }
     }
-    fn_80011A2C();
+    FlushDashDrawing();
 }
 
 int HandleGarageInput(int key) {

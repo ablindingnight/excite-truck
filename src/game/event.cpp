@@ -6,7 +6,7 @@
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 typedef int (*EventHandler)(void* ev);
@@ -46,7 +46,7 @@ void EventUnInstallHandler(EventHandler h) {
     }
 done:
     if (!found) {
-        fn_802E317C("EventUnInstallHandler: Can't find handler!");
+        GamePanic("EventUnInstallHandler: Can't find handler!");
     }
 }
 
@@ -69,7 +69,7 @@ void DispatchEventQueue(EventQueue* q) {
         if (len != -1) {
             pos += len + 1;
         } else {
-            fn_802E317C("world/event.cpp: No handler for evt type %d", *((u8*)q + pos + 4));
+            GamePanic("world/event.cpp: No handler for evt type %d", *((u8*)q + pos + 4));
             break;
         }
     }

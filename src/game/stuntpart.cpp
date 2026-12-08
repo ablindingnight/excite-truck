@@ -59,18 +59,18 @@ void EmitParticleTrail(void* e, const ValVec3* p, const ValVec3* v, f32 spin);
 // by-value aggregates); partman takes const pointers.
 static inline void EmitCopy(void* e, ValVec3 p, ValVec3 v) { fn_8028E584(e, &p, &v); }
 static inline void EmitCopySpin(void* e, ValVec3 p, ValVec3 v, f32 spin) { EmitParticleTrail(e, &p, &v, spin); }
-u8 fn_802C2C00(u8 a);
+u8 SetFogEnabled(u8 a);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
-void fn_802C2BB8(f32* a, f32* b, f32* c);
+void GetFogRange(f32* a, f32* b, f32* c);
 void GetModelBox(s32 model, f32* box);
 void* GetCameraMatrix(void);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void fn_802C8E48(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
+void EndStripDraw(void);
 u32 SetFogColor(u32 color);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 double cos(double x);
 double sin(double x);
@@ -80,7 +80,7 @@ double fmod(double x, double y);
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
-extern void* lbl_80488648[];  // car models
+extern void* gCarModels[];  // car models
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
@@ -217,7 +217,7 @@ StuntEmitters* gStuntEmittersPtr;
 StuntPart* gStuntParts;
 bool lbl_8055F92C;
 u8 lbl_8055F92D;
-SavedFog lbl_804BD7B0;
+SavedFog gSavedStuntFog;
 
 s32 gStuntAirstreamTexture = -2;  // trail texture
 s32 gStuntEntryPuffTexture = -2;  // spark texture
@@ -292,7 +292,7 @@ void ProjectVectorOntoPlane(Vec* out, const Vec* v, const Vec* a, const Vec* b) 
 void MeasureStuntPart(int idx) {
     StuntPart* p = &gStuntParts[idx];
     f32 box[6];
-    GetModelBox(GetCarSecondLodModel((u32)idx < 8 ? lbl_80488648[idx] : 0), box);
+    GetModelBox(GetCarSecondLodModel((u32)idx < 8 ? gCarModels[idx] : 0), box);
     p->sizeX = box[1] - box[0];
     p->sizeY = box[3] - box[2];
     p->sizeZ = box[5] - box[4];
@@ -472,11 +472,11 @@ void DrawStuntTrail(void* cam, StuntPart* p, const StuntCar* car) {
             u8 g = lbl_8055CC78;
             u8 b = lbl_8055CC74;
             u32 color = ARGB(Round(lbl_8055CC6C * (f * (255.0f * (p->alpha * p->facing)))), r, g, b);
-            fn_802C8E00(v.x, v.y, v.z, (i % 2) ? 0.0f : 1.0f, phase - f, color, 1);
+            AddStripDrawVertex(v.x, v.y, v.z, (i % 2) ? 0.0f : 1.0f, phase - f, color, 1);
         }
-        fn_802C8E48();
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void fn_802AAF00(void* cam, StuntPart* p, const StuntCar* car) {}
@@ -506,12 +506,12 @@ void DrawStuntSparks(void* cam, const StuntPart* p, const StuntCar* car) {
                     f32 h = i ? p->sizeY / 2.0f - 0.4f : 0.4f + p->sizeY / 2.0f;
                     TAddS(&v[i], &v[i], (const Vec*)&m.basis[1], h);
                     u32 color = Round(255.0f * p->sparkAmt) << 24 | 0xFFFFFF;
-                    fn_802C8E00(v[i].x, v[i].y, v[i].z, i ? 1.0f : 0.0f, 1.0f - fj / 4.0f, color, 1);
+                    AddStripDrawVertex(v[i].x, v[i].y, v[i].z, i ? 1.0f : 0.0f, 1.0f - fj / 4.0f, color, 1);
                 }
             }
-            fn_802C8E48();
+            EndStripDraw();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
     }
 }
 
@@ -521,8 +521,8 @@ void InitializeStuntEffects(void) {
     gStuntParts = new ("efxstuntcar") StuntPart[8];
     gStuntEmittersPtr = new ("stuntpart") StuntEmitters;
     ResetStuntParts();
-    gStuntAirstreamTexture = fn_802CAC28("airstrm.tex", 0);
-    gStuntEntryPuffTexture = fn_802CAC28("entrypuff.tex", 0);
+    gStuntAirstreamTexture = LoadTextureByName("airstrm.tex", 0);
+    gStuntEntryPuffTexture = LoadTextureByName("entrypuff.tex", 0);
     RegisterEventHandler(HandleStuntPowerEvent, 15);
     RegisterEventHandler(StuntReentryHandler, 16);
     RegisterEventHandler(HandleStuntSparkEvent, 17);
@@ -643,16 +643,16 @@ void fn_802AB770(int idx) {
         z = -1000.0f * p->fogT - jump;
     }
     color = p->fogColor;
-    lbl_8055F92D = fn_802C2C00(1);
-    lbl_804BD7B0.color = SetFogColor(color);
-    fn_802C2BB8(&lbl_804BD7B0.a, &lbl_804BD7B0.b, &lbl_804BD7B0.c);
+    lbl_8055F92D = SetFogEnabled(1);
+    gSavedStuntFog.color = SetFogColor(color);
+    GetFogRange(&gSavedStuntFog.a, &gSavedStuntFog.b, &gSavedStuntFog.c);
     SetBackgroundColor(z, 1000.0f + z, 1.0f);
 }
 
 void RestoreStuntFog(void) {
-    SetFogColor(lbl_804BD7B0.color);
-    SetBackgroundColor(lbl_804BD7B0.a, lbl_804BD7B0.b, lbl_804BD7B0.c);
-    fn_802C2C00(lbl_8055F92D);
+    SetFogColor(gSavedStuntFog.color);
+    SetBackgroundColor(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);
+    SetFogEnabled(lbl_8055F92D);
 }
 
 void fn_802AB9E0(f32 t) { SetParticleTimeStep(t); }
@@ -722,16 +722,16 @@ void fn_802ABE58(f32* t, f32* out, u32* color, f32 dt) {
 }
 
 void fn_802ABFF8(f32 z, u32 color) {
-    lbl_8055F92D = fn_802C2C00(1);
-    lbl_804BD7B0.color = SetFogColor(color);
-    fn_802C2BB8(&lbl_804BD7B0.a, &lbl_804BD7B0.b, &lbl_804BD7B0.c);
+    lbl_8055F92D = SetFogEnabled(1);
+    gSavedStuntFog.color = SetFogColor(color);
+    GetFogRange(&gSavedStuntFog.a, &gSavedStuntFog.b, &gSavedStuntFog.c);
     SetBackgroundColor(z, 1000.0f + z, 1.0f);
 }
 
 void RestoreUIStuntFog(void) {
-    SetFogColor(lbl_804BD7B0.color);
-    SetBackgroundColor(lbl_804BD7B0.a, lbl_804BD7B0.b, lbl_804BD7B0.c);
-    fn_802C2C00(lbl_8055F92D);
+    SetFogColor(gSavedStuntFog.color);
+    SetBackgroundColor(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);
+    SetFogEnabled(lbl_8055F92D);
 }
 
 }  // extern "C"

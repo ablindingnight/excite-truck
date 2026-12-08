@@ -20,7 +20,7 @@ double sqrt(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
 void MemFreeType1(void* p);                     // MemFree
-ValueTable* fn_80131810(const char* name);     // load value file, quiet
+ValueTable* TryLoadValueTable(const char* name);     // load value file, quiet
 void FreeValueTable(ValueTable* t);
 }
 
@@ -128,15 +128,15 @@ class BoostMan;
 }
 
 extern "C" {
-void fn_801777CC(IRaceListener* l);  // add race listener
-void fn_801777D0(IRaceListener* l);  // remove race listener
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+void AddPhysicsListener(IRaceListener* l);  // add race listener
+void RemovePhysicsListener(IRaceListener* l);  // remove race listener
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void fn_802C8E48(void);
-void fn_802C8D74(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
+void EndStripDraw(void);
+void EndTexturedDraw(void);
 void fn_80160B14(void* p);
 void NormalizeVector(V2* v);
 void CalculateVectorDifference(V2* r, const V2* a, const V2* b);
@@ -149,7 +149,7 @@ V2 CalculateBoundCenter(Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 u8* GetRaceCarRec(int car);
-int fn_801E85A4(void);       // player views
+int GetViewCount(void);       // player views
 int GetCurrentViewIndex(void);       // current view
 int GetViewCar(int view);  // car of a view
 void LoadBoosterAreas(BoostMan* m);
@@ -164,8 +164,8 @@ class BoostMan : public IRaceListener {
 public:
     BoostMan(void) {
         int i;
-        lines = fn_802CAC28("bstrlines.tex", 0);
-        arrows = fn_802CAC28("bstrarrows.tex", 0);
+        lines = LoadTextureByName("bstrlines.tex", 0);
+        arrows = LoadTextureByName("bstrarrows.tex", 0);
         LoadBoosterAreas(this);
         // MATCHING-AID: through a pointer local the loop seeds pointers from the base; through this it indexes. The real form is unknown.
         BoostMan* m = this;
@@ -173,7 +173,7 @@ public:
             m->cars[i] = -1;
             m->players[i].Reset();
         }
-        fn_801777CC(this);
+        AddPhysicsListener(this);
     }
     void Init(int i) {
         cars[i] = -1;
@@ -200,7 +200,7 @@ public:
 };
 }  // namespace
 
-static inline void Vertex(const u32& c, int idx, const Spot& p, f32 u, f32 v) { f32 x = p.x; f32 y = p.y; f32 z = p.z; fn_802C8E00(x, y, z, u, v, c, idx); }
+static inline void Vertex(const u32& c, int idx, const Spot& p, f32 u, f32 v) { f32 x = p.x; f32 y = p.y; f32 z = p.z; AddStripDrawVertex(x, y, z, u, v, c, idx); }
 
 inline void BoostVtx::Draw(int idx) {
     Vertex(color, idx, pos, u, v);
@@ -336,7 +336,7 @@ void LoadBoosterAreas(BoostMan* m) {
     int i;
     ValueNode* n;
     const char* name = ((EventInfo*)GetEvent(fn_801769CC()->event))->node->GetString("booster_file", "boosters.val");
-    t = fn_80131810(name);
+    t = TryLoadValueTable(name);
     if (t) {
         for (i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (!AddArea(m, n)) {
@@ -458,10 +458,10 @@ static inline void DrawView(BoostMan* m) {
     m->cars[view] = GetViewCar(view);
     BeginTexturedDrawWorld(m->lines);
     DrawLines(m, &m->players[view]);
-    fn_802C8D74();
+    EndTexturedDraw();
     BeginTexturedDrawWorld(m->arrows);
     DrawArrows(m, &m->players[view]);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void DrawBoostAreas(void) {
@@ -500,7 +500,7 @@ void RenderBoostArea(BoostArea* a, u32 color) {
                 a->Vtx(i, j)->Emit(color, 1);
             }
         }
-        fn_802C8E48();
+        EndStripDraw();
     }
 }
 
@@ -523,7 +523,7 @@ void ClearBoostManager(void) {
 }  // extern "C"
 
 BoostMan::~BoostMan(void) {
-    fn_801777D0(this);
+    RemovePhysicsListener(this);
     Clear();
     if (lines != -2) {
         gxForgetTexture(lines);
@@ -558,7 +558,7 @@ static inline int Boosting(u8* rec) {
 
 void BoostMan::a3(void) {
     int i;
-    for (i = 0; i < fn_801E85A4(); i++) {
+    for (i = 0; i < GetViewCount(); i++) {
         int car = cars[i];
         if (car != players[i].car) {
             players[i].Reset();

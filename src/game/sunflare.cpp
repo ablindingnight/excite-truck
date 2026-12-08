@@ -44,20 +44,20 @@ static inline f32 Mul(f32 b, f32 a) { return a * b; }
 
 extern "C" {
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-ValueTable* fn_80131810(const char* name);  // load value file, quiet
+ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
 ValueNode* FindTrackEffectNode(const char* name);   // track effect table lookup
 WeatherDef* GetWeatherDef(void);
 f32 GetSkyParallaxScale(void);
-int fn_802C2C00(int on);
+int SetFogEnabled(int on);
 PlainValMatrix* GetCameraMatrix(void);
 void Begin2DDraw(int a);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void TransformWorldToScreen(const SunVecP* p, SunVecP* out);
 int IsScreenPointVisible(const SunVecP* p, f32 r);
 void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
 void* GetGxTexture(s32 tex);
-s32 fn_802CAC28(const char* name, s32 key);
+s32 LoadTextureByName(const char* name, s32 key);
 void gxForgetTexture(s32 id);
 void* AllocateVisibilityTest(void* tex, f32 scale);
 void FreeVisTest(void* obj);
@@ -98,7 +98,7 @@ void InitializeSunFlareSet(FlareSet* fs, ValueNode* node) {
         f->pos.x = 0.0f;
         f->pos.y = 0.0f;
         f->pos.z = 0.0f;
-        f->tex = fn_802CAC28(c->GetValue("texture"), 0);
+        f->tex = LoadTextureByName(c->GetValue("texture"), 0);
         f->obj = NULL;
         f->visible = 0;
         f->color = ((int)(255.0f * alpha) << 24) | 0xFFFFFF;
@@ -130,7 +130,7 @@ void InitializeSunSprite(void) {
     s->pos.x = 0.0f;
     s->pos.y = 0.0f;
     s->pos.z = 0.0f;
-    s->tex = fn_802CAC28("burst.tex", 0);
+    s->tex = LoadTextureByName("burst.tex", 0);
     s->obj = AllocateVisibilityTest(GetGxTexture(s->tex), 0.1f);
     s->visible = 0;
     s->color = 0xFFFFFFFF;
@@ -273,7 +273,7 @@ void DrawLensFlares(FlareSet* fs) {
         if (f->visible && IsScreenPointVisible(&f->pos, 0.0f)) {
             Begin2DDraw(f->tex);
             DrawFlareSprite(f, 0);
-            fn_802C8D74();
+            EndTexturedDraw();
         }
     }
 }
@@ -282,7 +282,7 @@ void DrawSunSprite(void) {
     Sprite* s = &lbl_804B4010;
     Begin2DDraw(s->tex);
     DrawFlareSprite(s, 1);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 
@@ -294,7 +294,7 @@ void InitializeSunFlare(void) {
     }
     lbl_8055F75C = on;
     if (lbl_8055F75C) {
-        ValueTable* t = fn_80131810("flare.val");
+        ValueTable* t = TryLoadValueTable("flare.val");
         if (t != NULL) {
             if (t->HasChild("sun")) {
                 InitializeSunFlareSet(&gSunFlareSet, t->FindChild("sun"));
@@ -329,7 +329,7 @@ void DrawSunAndFlares(void) {
         return;
     }
     {
-        int old = fn_802C2C00(0);
+        int old = SetFogEnabled(0);
         if (lbl_804B4010.visible) {
             fn_802D3BB0(lbl_804B4010.obj);
         }
@@ -339,7 +339,7 @@ void DrawSunAndFlares(void) {
         if (gSunFlareSet.visible) {
             DrawLensFlares(&gSunFlareSet);
         }
-        fn_802C2C00(old);
+        SetFogEnabled(old);
     }
 }
 

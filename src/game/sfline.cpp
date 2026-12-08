@@ -33,10 +33,10 @@ struct DrawList;
 
 extern "C" {
 }  // extern "C"
-SFConfig* fn_8000AC38(void);
+SFConfig* GetRaceEventInfo(void);
 extern "C" {
-int fn_80161C38(void);
-SFPathSet* fn_80156A40(void);
+int IsTutorialTaskActive(void);
+SFPathSet* GetRacingLines(void);
 int SnapToGroundWithHint(s16* h, ValVec3* pos);
 void ResetGroundHint(s16* h);
 double log2(double x);
@@ -45,10 +45,10 @@ DrawList* CreateRenderFlare(int n);
 void DeleteFlare(DrawList* d);
 void fn_802CA09C(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);
 void fn_802CA0A0(DrawList* d);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void InitLapBanner(void);
 void UnloadLapModels(void);
 void UpdateLapDisplay(void);
@@ -106,10 +106,10 @@ f32 ProjectVectorOntoDirection(const V2* dir, const V2* a, const V2* b) {
 }
 
 int ShouldShowGroundSFLine(void) {
-    SFConfig* c = fn_8000AC38();
+    SFConfig* c = GetRaceEventInfo();
     int show = c->vals->GetBool("show_ground_sfline", 1);
     u32 mode = c->mode;
-    return show && mode != 0x180304 && (mode & 0x100) && !fn_80161C38();
+    return show && mode != 0x180304 && (mode & 0x100) && !IsTutorialTaskActive();
 }
 
 IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, SFPath* path) {
@@ -134,12 +134,12 @@ IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, SFPath* path)
 }
 
 void GetStartLine(V2* pos, V2* dir) {
-    SFPath* path = fn_80156A40()->GetPath(0);
+    SFPath* path = GetRacingLines()->GetPath(0);
     IdealPoint* f = path->nodes;
     dir->x = f->dir.x;
     dir->y = f->dir.y;
     LineFollower it;
-    SFPath* line = fn_80156A40()->GetLine(0);
+    SFPath* line = GetRacingLines()->GetLine(0);
     it.SetLine((CenterLine*)line);
     ILPos h;
     it.Locate((V2*)path->nodes, 0, &h, 0);
@@ -161,7 +161,7 @@ void InitSFLine(void) {
         f32 zero;
         f32 range;
         s16 h;
-        gSFLineSquareTexture = fn_802CAC28("sfsquare.tex", 0);
+        gSFLineSquareTexture = LoadTextureByName("sfsquare.tex", 0);
         f32 len = 45.0f;
         f32 sz = 1.5f;
         n = (int)(len / sz) | 1;
@@ -218,7 +218,7 @@ void DrawSFLine(void) {
     if (lbl_8055F840) {
         BeginTexturedDrawWorld(gSFLineSquareTexture);
         fn_802CA0A0(lbl_8055F840);
-        fn_802C8D74();
+        EndTexturedDraw();
     }
 }
 

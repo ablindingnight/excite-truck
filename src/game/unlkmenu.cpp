@@ -26,7 +26,7 @@ const char* GetCarClassNameById(s32 id);
 void CalculateScreenPosition(f32* x, f32* y, int a, int b);  // element position
 int gTextGetFont(const char* name);              // load font
 void ReleaseGTextFont(int font);
-int fn_80232B70(int font);  // font height
+int GetGTextFontHeight(int font);  // font height
 void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int flags, f32 scale, f32 z, f32 alpha);
 void PrintFormattedText(int font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale,
                  f32 alpha, ...);
@@ -77,8 +77,8 @@ public:
         f32 left = px;
         f32 ptsX = lockX - 15.0f;
         f32 textX = left + w / 2.8f;
-        f32 nameScale = 22.0f / fn_80232B70(font);
-        f32 ptsScale = 20.0f / fn_80232B70(font);
+        f32 nameScale = 22.0f / GetGTextFontHeight(font);
+        f32 ptsScale = 20.0f / GetGTextFontHeight(font);
         int rating = fn_80019888();
         f32 rowY = py;
         for (int i = 0; i < 3; i++) {

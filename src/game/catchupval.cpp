@@ -8,7 +8,7 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
@@ -19,7 +19,7 @@ f32 CalculateRankDifference(int a, int b);
 }
 
 
-extern "C" DeityCar* fn_801B2ED0(int i);
+extern "C" DeityCar* GetDeityCar(int i);
 
 struct Catchup {
     f32 begin;    // offset 0x0
@@ -41,7 +41,7 @@ ModuleTag lbl_8055E168;
 s32 lbl_8055E170;  // compared car rank
 s32 lbl_8055E174;  // frame counter
 CatchupState lbl_8042F8A8;
-Catchup lbl_8042F8B8;
+Catchup gCatchupSettings;
 
 extern "C" {
 
@@ -66,7 +66,7 @@ void LoadCatchupValues(Catchup* tbl, s32 n) {
         }
         FreeValueTable(t);
     } else {
-        fn_802E317C("no catchup.val?");
+        GamePanic("no catchup.val?");
     }
 }
 
@@ -85,12 +85,12 @@ void UpdateCatchupValue(void) {
         int id = -1;
         for (i = GetRacerCount() - 1; i >= 0; i--) {
             id = GetCarIdByPlace(i);
-            found = fn_801B2ED0(id)->State();
+            found = GetDeityCar(id)->State();
             if (--k <= 0) {
                 break;
             }
         }
-        if (found && fn_801B2ED0(leader)->State()->place > found->place) {
+        if (found && GetDeityCar(leader)->State()->place > found->place) {
             f32 d = CalculateRankDifference(leader, id);
             lbl_8042F8A8.dist = d;
             lbl_8042F8A8.car = id;
@@ -98,8 +98,8 @@ void UpdateCatchupValue(void) {
         }
     }
     if (GetCatchupDistance(&dist)) {
-        f32 t = (dist - lbl_8042F8B8.begin) / ((lbl_8042F8B8.begin + lbl_8042F8B8.effect) - lbl_8042F8B8.begin);
-        lbl_8042F8A8.speed = LerpClamped(1.0f, lbl_8042F8B8.speed, t);
+        f32 t = (dist - gCatchupSettings.begin) / ((gCatchupSettings.begin + gCatchupSettings.effect) - gCatchupSettings.begin);
+        lbl_8042F8A8.speed = LerpClamped(1.0f, gCatchupSettings.speed, t);
     } else {
         lbl_8042F8A8.speed = 1.0f;
     }
@@ -115,17 +115,17 @@ void CalculateCatchupValues(s32 n) {
     // The four settings are blended as an array of floats: a counted-down loop the compiler unrolls.
     const f32* lo = (const f32*)&tbl[lvl];
     f32 t = frac;
-    f32* d = (f32*)&lbl_8042F8B8;
+    f32* d = (f32*)&gCatchupSettings;
     int k = 4;
     while (k--) {
         const f32 value = lo[0] + t * (lo[4] - lo[0]);
         *d++ = value;
         lo++;
     }
-    int cnt = (int)Round(lbl_8042F8B8.compare);
+    int cnt = (int)Round(gCatchupSettings.compare);
     cnt = cnt > 1 ? cnt : 1;
     lbl_8055E170 = cnt < n - 1 ? cnt : n - 1;
-    lbl_8042F8B8.speed = lbl_8042F8B8.speed < 1.0f ? lbl_8042F8B8.speed : 1.0f;
+    gCatchupSettings.speed = gCatchupSettings.speed < 1.0f ? gCatchupSettings.speed : 1.0f;
 }
 
 void ResetCatchupState(void) {

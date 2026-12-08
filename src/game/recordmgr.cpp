@@ -15,7 +15,7 @@ int GetTotalLaps(void);           // total laps
 void UpdateQualifyInfo(int, int, f32);
 int GetHumanPlayerCount(void);           // human count
 u8* GetCarInfo(int i);          // car info (first byte: still racing)
-int fn_801769B8(void);           // game mode
+int GetPhysicsMode(void);           // game mode
 void* GetLeagueIndex(void);
 int CarTypeIsReal(s32 type, void* car);
 int fn_801B8728(void* s);
@@ -450,7 +450,7 @@ void fn_801AF65C(void) {
 
 void FinalizeRaceResults(void) {
     int i;
-    int mode = fn_801769B8();
+    int mode = GetPhysicsMode();
     bool notRace = mode != 2;
     if (!notRace) {
         FinishRemainingPlayers();

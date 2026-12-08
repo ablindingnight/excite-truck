@@ -17,11 +17,11 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 double sqrt(double x);
 f32 PSVECDotProduct(const void* a, const void* b);
-void fn_80265DCC(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
+void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 }
 
 void* operator new(size_t size, const char* tag);
@@ -296,7 +296,7 @@ int CompareObstaclesBySegment(const void* a, const void* b) { return ((const Obs
 
 void BuildObstacleSegmentIndex(IdealFollower* trk) {
     if (gAiObstacles->Size() > 0) {
-        fn_80265DCC(gAiObstacles->a.data, gAiObstacles->a.count, sizeof(Obst), CompareObstaclesBySegment);
+        SortArray(gAiObstacles->a.data, gAiObstacles->a.count, sizeof(Obst), CompareObstaclesBySegment);
         int nseg = trk->line->Count();
         gAiObstacleIndex = new ("ai-obsindex") DynArray<Obst*>(nseg);
         int j = 0;
@@ -334,7 +334,7 @@ void FreeAiObstacles(void) {
 
 void InitAiObstacles(SolGroup** groups, int n) {
     IdealFollower* trk = GetUtilCenterline();
-    ValueTable* vt = fn_80131810("aiobst.val");
+    ValueTable* vt = TryLoadValueTable("aiobst.val");
     ValueNode* objs = vt ? vt->FindChild("objects") : 0;
     int total = CountTubeObstacles(groups, n);
     total += CountCircleNodes(objs);

@@ -10,7 +10,7 @@ void* memset(void* dst, int c, size_t n);
 char* strncpy(char* dst, const char* src, size_t n);
 int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // resource exists
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
@@ -103,10 +103,10 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
                 link->planar = child->GetFloat("planar");
                 link->pop = child->GetFloat("pop", 0.0f);
                 if (link->i < 1 || link->i >= 162) {
-                    fn_802E317C("layout: link: \"i\" out of range (%d)", link->i);
+                    GamePanic("layout: link: \"i\" out of range (%d)", link->i);
                 }
                 if (link->j < 1 || link->j >= 162) {
-                    fn_802E317C("layout: link: \"i\" out of range (%d)", link->j);
+                    GamePanic("layout: link: \"i\" out of range (%d)", link->j);
                 }
             }
         }
@@ -197,7 +197,7 @@ CarLayout* FindOrLoadCarLayout(const char* car, int unused) {
     return l;
 }
 
-CarLayout* fn_802792E4(const char* car) { return FindOrLoadCarLayout(car, 0); }
+CarLayout* GetCarLayout(const char* car) { return FindOrLoadCarLayout(car, 0); }
 
 void DecrementLayoutReference(CarLayout* l) {
     if (--l->refs == 0) {

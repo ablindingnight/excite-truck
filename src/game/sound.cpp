@@ -33,7 +33,7 @@ void ShutdownMixer(int destroy);
 
 
 class GameSound;
-extern "C" void fn_80206750(GameSound* s, s32 player, int on);
+extern "C" void RouteSoundToPlayer(GameSound* s, s32 player, int on);
 
 class SoundDash : public Sound2D {
 public:
@@ -110,7 +110,7 @@ extern "C" {
 
 void fn_80206550(s32 n) { gSoundManagerPtr->SetListenerCount(n); }
 
-void fn_8020655C(const Listener& l, int i) { gSoundManagerPtr->SetListener(l, i); }
+void SetSoundListener(const Listener& l, int i) { gSoundManagerPtr->SetListener(l, i); }
 
 const char* GetSoundClassName(int cls) {
     const char* names[10] = {
@@ -165,7 +165,7 @@ GameSound::~GameSound(void) {
     }
 }
 
-extern "C" void fn_80206750(GameSound* s, s32 player, int on) {
+extern "C" void RouteSoundToPlayer(GameSound* s, s32 player, int on) {
     int idx = -1;
     for (int i = 0; i < lbl_8055ED88; i++) {
         if (player == lbl_804891E8[i]) {
@@ -446,7 +446,7 @@ void Sound2D::Update(Listener* l, int n) {
 
 SoundDash::SoundDash(const char* name, int cls, s32 player, int on) : Sound2D(name, cls) {
     this->player = player;
-    fn_80206750(this, player, on);
+    RouteSoundToPlayer(this, player, on);
 }
 
 void SoundDash::PreUpdate(Listener* __restrict l, int n) {

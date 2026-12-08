@@ -13,9 +13,9 @@ void GetStartLine(void* pos, void* dir);
 int ResourceExists(const char* name);
 s32 mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(s32 model);
-void fn_802C744C(s32 model, const void* frame);
+void DrawWholeModel(s32 model, const void* frame);
 void GetModelBox(s32 model, f32* box);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 int GetCurrentViewIndex(void);
 int GetViewCar(int a);
@@ -168,7 +168,7 @@ void InitLapBanner(void) {
         }
         SetZoneLine(&lbl_8055F8F8, &lbl_8055F908);
         lbl_8055F8F1 = 0;
-        gZoneLightTexture = fn_802CAC28("zonelite.tex", 0);
+        gZoneLightTexture = LoadTextureByName("zonelite.tex", 0);
         ResetLapStates();
     }
 }
@@ -230,7 +230,7 @@ void UpdateLapDisplay(void) {
         which = shown;
     }
     if (which >= 0 && gLapModels[which].model != -1) {
-        fn_802C744C(gLapModels[which].model, &lbl_804BD760);
+        DrawWholeModel(gLapModels[which].model, &lbl_804BD760);
     }
 }
 

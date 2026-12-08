@@ -242,7 +242,7 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
             }
         }
         int oldBest = path->Get(bi)->Get(ci)->Best();
-        int oldPaths = fn_8027BAB8(path);
+        int oldPaths = IsEventPathDone(path);
         VehicleInfo* v = FindVehicle(vehicle);
         int special = !(v->flags & 2);
         bool hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
@@ -251,7 +251,7 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
         fn_802840F8();
         SetPlayer(0, driver, vehicle, x);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
-        fn_80137C84(GetLastKeyChannel(), 0);
+        SetPlayerController(GetLastKeyChannel(), 0);
         int lim = fn_8027DE68(0) == 0;
         AchSetScoreLimiter(lim);
         if (path->Get(bi)->Unlocked()) {
@@ -299,7 +299,7 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
                 int nowOpen = path->Get(bi)->Get(ci)->Done();
                 int nowBracketUnlocked = path->Get(bi)->Unlocked();
                 int nowBracketDone = path->Get(bi)->AllDone();
-                int nowPaths = fn_8027BAB8(path);
+                int nowPaths = IsEventPathDone(path);
                 int nowPrev = 1;
                 for (int i = 0; i < path->Count(); i++) {
                     nowPrev = nowPrev && path->Get(i)->Unlocked();
@@ -317,7 +317,7 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
                 res.newly[6] = !hadCareer && nowCareer;
             }
         }
-        fn_802E7128();
+        SaveMemCard();
     }
     fn_802840F8();
 }

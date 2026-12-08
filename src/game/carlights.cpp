@@ -45,9 +45,9 @@ s32 GetEffectInfo(s32 i);
 const VecMatrix* GetCameraMatrix(void);
 f32 GetSquaredDistanceToCamera(const Vec* p);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 }
 
@@ -75,7 +75,7 @@ LightSet lbl_804B42F0[8];
 
 extern "C" {
 
-void fn_80295CC4(LightSet* s, s32 model, const char* name, ValVec3 color, int unused, Vec off, f32 rad);
+void AddCarEfxLight(LightSet* s, s32 model, const char* name, ValVec3 color, int unused, Vec off, f32 rad);
 
 void InitializeCarLights(void) {
     LightSet* s = lbl_804B42F0;
@@ -83,8 +83,8 @@ void InitializeCarLights(void) {
     for (i = 0; i < GetEfxCarCount(); s++, i++) {
         s->count = 0;
     }
-    gCarLightsTexture = fn_802CAC28("lights.tex", 0);
-    gCarGlowTexture = fn_802CAC28("glowz.tex", 0);
+    gCarLightsTexture = LoadTextureByName("lights.tex", 0);
+    gCarGlowTexture = LoadTextureByName("glowz.tex", 0);
     if (GetWeatherDef()->night || GetWeatherDef()->precip == 1) {
         s32 model;
         LightSet* lightSet = lbl_804B42F0;
@@ -103,15 +103,15 @@ void InitializeCarLights(void) {
             SetVec(&up, 0.0f, 0.0f, 1.0f);
             model = GetEffectInfo(i);
             LightSet* currentSet = lightSet;
-            fn_80295CC4(currentSet, model, "left headlight", white, 0, front, 0.35f);
-            fn_80295CC4(currentSet, model, "right headlight", white, 0, front, 0.35f);
-            fn_80295CC4(currentSet, model, "left taillight", red, 0, back, 0.15f);
-            fn_80295CC4(currentSet, model, "right taillight", red, 0, back, 0.15f);
+            AddCarEfxLight(currentSet, model, "left headlight", white, 0, front, 0.35f);
+            AddCarEfxLight(currentSet, model, "right headlight", white, 0, front, 0.35f);
+            AddCarEfxLight(currentSet, model, "left taillight", red, 0, back, 0.15f);
+            AddCarEfxLight(currentSet, model, "right taillight", red, 0, back, 0.15f);
             const char* accFmt = "acc light %d";
             for (int j = 0; j < 8; j++) {
                 char buf[0x40];
                 SafeSprintf(buf, 0x40, accFmt, j + 1);
-                fn_80295CC4(currentSet, model, buf, acc, 0, up, 0.15f);
+                AddCarEfxLight(currentSet, model, buf, acc, 0, up, 0.15f);
             }
         }
     }
@@ -317,7 +317,7 @@ void DrawCarLights(void) {
             }
         }
     }
-    fn_802C8D74();
+    EndTexturedDraw();
     BeginTexturedDrawWorld(gCarGlowTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
         s = &lbl_804B42F0[i];
@@ -351,7 +351,7 @@ void DrawCarLights(void) {
             }
         }
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void AddCarLight(LightSet* s, const VecMatrix* frame, const Vec* off, f32 w, f32 h, u32 color, s32 type) {
@@ -372,7 +372,7 @@ struct LightDefaultColor : ValVec3 {
     LightDefaultColor(const ValVec3& v) : ValVec3(v) {}
 };
 
-void fn_80295CC4(LightSet* s, s32 model, const char* name, ValVec3 color, int unused, Vec off, f32 rad) {
+void AddCarEfxLight(LightSet* s, s32 model, const char* name, ValVec3 color, int unused, Vec off, f32 rad) {
     const VecMatrix* frame;
     const LightDefaultColor def(color);
     // Start with the real width default; the property path updates it below.

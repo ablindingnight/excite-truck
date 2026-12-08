@@ -18,7 +18,7 @@ void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
 void MemFreeType1(void* p);                     // MemFree
 f32 GetCenterLineLength(void);                         // center line length
 u8* GetRaceCarRec(int i);
-void* fn_802C6C34(int id);
+void* GetModelInfo(int id);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -69,7 +69,7 @@ struct CarPhys {
     f32 vz;  // offset 0x120
 };
 
-extern "C" DeityCar* fn_801B2ED0(int i);
+extern "C" DeityCar* GetDeityCar(int i);
 
 inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
     dpos.x = b->pos.x - a->pos.x;
@@ -79,7 +79,7 @@ inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
 
 ModuleTag lbl_8055E0C8;
 Proxer* gProxerPtr;
-Proxer* lbl_8055E0D4;
+Proxer* gProxer;
 
 Proxer::Proxer(s32 n) {
     s32 size;
@@ -139,7 +139,7 @@ void Proxer::Activate(int i) {
 
 void Proxer::Update(int i) {
     CarRec* r = Rec(i);
-    Follower* f = (Follower*)fn_801B2ED0(i)->Ideal();
+    Follower* f = (Follower*)GetDeityCar(i)->Ideal();
     if (r->active) {
         IdealPointP* s;
         f32 y;
@@ -196,7 +196,7 @@ void Proxer::UpdateAll(void) {
     int k;
     for (i = 0; i < count; i++) {
         CarRec* r = Rec(i);
-        CarPhys* c = (CarPhys*)fn_801B2ED0(i)->Car();
+        CarPhys* c = (CarPhys*)GetDeityCar(i)->Car();
         r->pos.x = c->x;
         r->pos.y = c->z;
         r->vel.x = c->vx;
@@ -238,8 +238,8 @@ bool WillBeAhead(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
 int DoCarsOverlap(int i, int j) {
     CarBody* ca = (CarBody*)GetRaceCarRec(i);
     CarBody* cb = (CarBody*)GetRaceCarRec(j);
-    const ModelInfo* ma = (const ModelInfo*)fn_802C6C34(ca->model);
-    const ModelInfo* mb = (const ModelInfo*)fn_802C6C34(cb->model);
+    const ModelInfo* ma = (const ModelInfo*)GetModelInfo(ca->model);
+    const ModelInfo* mb = (const ModelInfo*)GetModelInfo(cb->model);
     int r = 0;
     if (WillBeAhead((ProxBody*)&ca->mtx, (ProxBody*)&cb->mtx, ma->box[5], mb->box[4]) &&
         WillBeAhead((ProxBody*)&cb->mtx, (ProxBody*)&ca->mtx, mb->box[5], ma->box[4])) {
@@ -458,15 +458,15 @@ f32 GetPredictedLineX(ProxQuery* q) {
     return r->pos.x + Mul(r->vel.x, q->when->t);
 }
 
-void CreateProxer(s32 n) { gProxerPtr = lbl_8055E0D4 = new ("Proxer") Proxer(n); }
+void CreateProxer(s32 n) { gProxerPtr = gProxer = new ("Proxer") Proxer(n); }
 
 void DestroyProxer(void) {
-    delete lbl_8055E0D4;
-    lbl_8055E0D4 = 0;
+    delete gProxer;
+    gProxer = 0;
     gProxerPtr = 0;
 }
 
-void fn_80137904(void) { lbl_8055E0D4->Build(); }
+void fn_80137904(void) { gProxer->Build(); }
 
 }  // extern "C"
 

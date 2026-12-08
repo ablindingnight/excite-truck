@@ -152,17 +152,17 @@ void fn_8028E584(s32 sys, const RVec3* pos, const RVec3* vel);
 void EmitDustTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 ValueNode* FindTrackEffectNode(const char* name);  // track effect table lookup
-int fn_802BF4F0(void);                     // has water
-f32 fn_802BF590(void);                     // water level
+int HasWater(void);                     // has water
+f32 GetWaterHeight(void);                     // water level
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 f32 fn_802C9A4C(f32 size);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-int fn_802CE860(int n);
+int BeginBillboards(int n);
 void fn_802CE868(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 }
 
 extern u32 lbl_8055D430;
@@ -507,7 +507,7 @@ u32 ParseTrailTypeString(const char* name) {
             return types[i].type;
         }
     }
-    fn_802E317C("trail: invalid system type %s", name);
+    GamePanic("trail: invalid system type %s", name);
     return 0;
 }
 
@@ -533,7 +533,7 @@ TrailSys* CreateTrailSystem(ValueNode* cfg) {
     case 6:
         return new ("mud trail sys") MudTrail(cfg);
     default:
-        fn_802E317C("trail: invalid type %d", type);
+        GamePanic("trail: invalid type %d", type);
         return 0;
     }
 }
@@ -549,7 +549,7 @@ void EmitWheelTrails(const TRacer* r, int n) {
             for (w = 0; w < 4; w++) {
                 TWheel* wh = &r->body->wheels[w];
                 if (wh->contact && wh->surface >= 0 && wh->surface < 8 && gTerrainTrails[wh->surface]) {
-                    if (!fn_802BF4F0() || wh->world.y > fn_802BF590()) {
+                    if (!HasWater() || wh->world.y > GetWaterHeight()) {
                         gTerrainTrails[wh->surface]->Emit(r, w);
                     }
                 }
@@ -651,12 +651,12 @@ void DustTrail::Update(void) {
         TBody* b = GetEfxCar(i);
         f32 slip;
         f32 r;
-        if (fn_802BF4F0()) {
+        if (HasWater()) {
             wh = b->wheels;
             int n = 4;
             int w;
             for (w = 0; w < 4; w++, wh++) {
-                if (wh->world.y < fn_802BF590() || !wh->contact) {
+                if (wh->world.y < GetWaterHeight() || !wh->contact) {
                     n--;
                 }
             }
@@ -1228,7 +1228,7 @@ Paint::Paint(const PaintDesc* d, const char* name) {
     alphaCurve.a = (d->alpha1 - d->alpha0) / d->alphaMid;
     alphaCurve.b = (d->alpha2 - d->alpha1) / (1.0f - d->alphaMid);
     alphaCurve.mid = d->alphaMid;
-    tex = fn_802CAC28(name, 0);
+    tex = LoadTextureByName(name, 0);
     pointSize = log2(2.0f / sizeCurve.At(0.5f));
     Reset();
 }
@@ -1290,7 +1290,7 @@ void Paint::Draw(void) {
     if (n >= 1) {
         f32 old = fn_802C9A4C(pointSize);
         BeginTexturedDrawWorld(tex);
-        if (fn_802CE860(n)) {
+        if (BeginBillboards(n)) {
             f32 now = GetWorldTime();
             int i;
             for (i = 0; i < n; i++) {
@@ -1306,7 +1306,7 @@ void Paint::Draw(void) {
             }
             fn_802CE868();
         }
-        fn_802C8D74();
+        EndTexturedDraw();
         fn_802C9A4C(old);
     }
 }

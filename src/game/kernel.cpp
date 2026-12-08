@@ -24,7 +24,7 @@ extern "C" {
 void* radmalloc(u32 size);  // allocate
 void radfree(void* p);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 int DVDCancelAll(void);
 void __WPADShutdown(void);
 s32 WPADGetStatus(void);
@@ -529,7 +529,7 @@ void LogStackUsage(void) {
 
 void CheckStackOverrun(void) {
     if (gStackCheckState.bottom && *gStackCheckState.bottom != 0x53FFEEDD) {
-        fn_802E317C("STACK OVERRUN!");
+        GamePanic("STACK OVERRUN!");
     }
 }
 
@@ -719,7 +719,7 @@ void ResetSystem(int mode) {
     }
 }
 
-void PlatExitProcess(int code) { fn_802E317C("PlatExitProcess(%d)", code); }
+void PlatExitProcess(int code) { GamePanic("PlatExitProcess(%d)", code); }
 
 }  // extern "C"
 

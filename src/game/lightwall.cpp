@@ -11,9 +11,9 @@ double fmod(double x, double y);
 f32 GetWorldTime(void);  // time
 void BeginTexturedDrawWorld(s32 tex);
 int BeginStripDraw(int n);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void fn_802C8E48(void);
-void fn_802C8D74(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
+void EndStripDraw(void);
+void EndTexturedDraw(void);
 void BeginTriStrip(int n);
 int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
 void EndTriStrip(void);
@@ -94,23 +94,23 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
                 v.x = p->x + right->x * s;
                 v.y = p->y + right->y * s;
                 v.z = p->z + right->z * s;
-                fn_802C8E00(v.x, v.y, v.z, 0.0f, v0, c, 0);
+                AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v0, c, 0);
                 v.x += right->x * w;
                 v.y += right->y * w;
                 v.z += right->z * w;
-                fn_802C8E00(v.x, v.y, v.z, 1.0f, v0, c, 0);
+                AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v0, c, 0);
                 v.y += 105.0f;
                 TAddSTo(&v, right, -w);
-                fn_802C8E00(v.x, v.y, v.z, 0.0f, v1, color & 0xFFFFFF, 1);
+                AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v1, color & 0xFFFFFF, 1);
                 v.x += right->x * w;
                 v.y += right->y * w;
                 v.z += right->z * w;
-                fn_802C8E00(v.x, v.y, v.z, 1.0f, v1, color & 0xFFFFFF, 1);
+                AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v1, color & 0xFFFFFF, 1);
             }
         }
-        fn_802C8E48();
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
     if (tex2) {
         BeginTexturedDrawWorld(tex2);
         BeginStripDraw(n * 4);
@@ -138,24 +138,24 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
                 v.y = pts->y + right->y * s;
                 v.z = pts->z + right->z * s;
                 TAddSTo(&v, &cam->fwd, 0.1f);
-                fn_802C8E00(v.x, v.y, v.z, 0.0f, v0, c, 0);
+                AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v0, c, 0);
                 s = 4.0f * w;
                 v.x += right->x * s;
                 v.y += right->y * s;
                 v.z += right->z * s;
-                fn_802C8E00(v.x, v.y, v.z, 1.0f, v0, c, 0);
+                AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v0, c, 0);
                 v.y += 105.0f;
                 TAddSTo(&v, right, 4.0f * -w);
-                fn_802C8E00(v.x, v.y, v.z, 0.0f, v1, color & 0xFFFFFF, 1);
+                AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v1, color & 0xFFFFFF, 1);
                 s = 4.0f * w;
                 v.x += right->x * s;
                 v.y += right->y * s;
                 v.z += right->z * s;
-                fn_802C8E00(v.x, v.y, v.z, 1.0f, v1, color & 0xFFFFFF, 1);
+                AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v1, color & 0xFFFFFF, 1);
             }
         }
-        fn_802C8E48();
-        fn_802C8D74();
+        EndStripDraw();
+        EndTexturedDraw();
     }
 }
 
@@ -190,7 +190,7 @@ void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fad
     AddStripVertex(seg.a.x, seg.a.y + h, seg.a.z, fu0, fv0, c, 1);
     AddStripVertex(seg.b.x, seg.b.y + h, seg.b.z, fu1, fv0, c, 1);
     EndTriStrip();
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 }  // extern "C"

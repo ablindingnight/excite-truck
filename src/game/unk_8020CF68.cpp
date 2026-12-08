@@ -16,14 +16,14 @@ void fn_8000C730(void);
 
 extern "C" {
 
-extern int gSoundMenuVolumeHandle, gSoundMenuSelection, gSoundMenuLayout;
+extern int gVolumeDashHandle, gVolumeDashSelection, gVolumeDashLayout;
 extern void *lbl_8055EE7C, *lbl_8055EE80;
 extern char lbl_8055EE94;
-extern float lbl_8055EE84, lbl_8055EE88, gSoundMenuMusicVolume, gSoundMenuEffectsVolume, lbl_8055EE98, lbl_8055EE9C;
+extern float lbl_8055EE84, lbl_8055EE88, gVolumeDashMusicVolume, gVolumeDashEffectsVolume, lbl_8055EE98, lbl_8055EE9C;
 extern float __float_epsilon[];
 extern int GetMilliseconds(void);
 extern void PlayNextSound(void);
-extern void IncreaseSoundMenuValue(int);
+extern void IncreaseVolumeDashValue(int);
 extern double fabs(double);
 extern void SetVolumeClamped(int, float);
 extern void ClearSoundPrimaryOnly(void);
@@ -37,30 +37,30 @@ extern void UpdateUIPulse(int);
 extern void *AllocateVolumeHandle(const char *);
 extern void *LoadOverlayLayout(const char *);
 extern void ClearAudioHandle(void *);
-extern int fn_802104D0(void);
+extern int HasMp3Tracks(void);
 
 int fn_8020CF68(void) {
-    return fn_802104D0();
+    return HasMp3Tracks();
 }
 
-extern void fn_8020A5F8(float);
+extern void SetMusicPlayerVolume(float);
 extern void SetMenuMusicVolume(float);
 extern void SetEffectsVolume(float);
 extern void SetOptionFloatValue(int, char *, float);
 extern void fn_800121F0(void);
-extern void MoveSoundMenuSelection(int);
-extern int gSoundMenuSelection;
-extern float gSoundMenuMusicVolume, gSoundMenuEffectsVolume, lbl_8055EE98, lbl_8055EE9C;
+extern void MoveVolumeDashSelection(int);
+extern int gVolumeDashSelection;
+extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume, lbl_8055EE98, lbl_8055EE9C;
 
-// Raises the selected sound-menu value one step (the counterpart of DecreaseSoundMenuValue).
-void IncreaseSoundMenuValue(int arg0) {
+// Raises the selected sound-menu value one step (the counterpart of DecreaseVolumeDashValue).
+void IncreaseVolumeDashValue(int arg0) {
     switch (arg0) {
     case 0:
-        gSoundMenuMusicVolume = MIN(0.1f + gSoundMenuMusicVolume, 1.0f);
-        SetMenuMusicVolume(gSoundMenuMusicVolume);
+        gVolumeDashMusicVolume = MIN(0.1f + gVolumeDashMusicVolume, 1.0f);
+        SetMenuMusicVolume(gVolumeDashMusicVolume);
         break;
     case 1:
-        gSoundMenuEffectsVolume = MIN(0.1f + gSoundMenuEffectsVolume, 1.0f);
+        gVolumeDashEffectsVolume = MIN(0.1f + gVolumeDashEffectsVolume, 1.0f);
         break;
     case 4:
         fn_8000C6E4();
@@ -68,14 +68,14 @@ void IncreaseSoundMenuValue(int arg0) {
     }
 }
 
-void DecreaseSoundMenuValue(int arg0) {
+void DecreaseVolumeDashValue(int arg0) {
     switch (arg0) {
     case 0:
-        gSoundMenuMusicVolume = MAX(gSoundMenuMusicVolume - 0.1f, 0.0f);
-        SetMenuMusicVolume(gSoundMenuMusicVolume);
+        gVolumeDashMusicVolume = MAX(gVolumeDashMusicVolume - 0.1f, 0.0f);
+        SetMenuMusicVolume(gVolumeDashMusicVolume);
         break;
     case 1:
-        gSoundMenuEffectsVolume = MAX(gSoundMenuEffectsVolume - 0.1f, 0.0f);
+        gVolumeDashEffectsVolume = MAX(gVolumeDashEffectsVolume - 0.1f, 0.0f);
         break;
     case 4:
         fn_8000C730();
@@ -83,56 +83,56 @@ void DecreaseSoundMenuValue(int arg0) {
     }
 }
 
-void SaveSoundMenuVolumes(void) {
-    fn_8020A5F8(gSoundMenuMusicVolume);
-    SetMenuMusicVolume(gSoundMenuMusicVolume);
-    SetEffectsVolume(gSoundMenuEffectsVolume);
-    SetOptionFloatValue(4, "music_volume", gSoundMenuMusicVolume);
-    SetOptionFloatValue(4, "effects_volume", gSoundMenuEffectsVolume);
+void SaveVolumeDashVolumes(void) {
+    SetMusicPlayerVolume(gVolumeDashMusicVolume);
+    SetMenuMusicVolume(gVolumeDashMusicVolume);
+    SetEffectsVolume(gVolumeDashEffectsVolume);
+    SetOptionFloatValue(4, "music_volume", gVolumeDashMusicVolume);
+    SetOptionFloatValue(4, "effects_volume", gVolumeDashEffectsVolume);
     fn_800121F0();
 }
 
-void MoveSoundMenuSelection(int arg0) {
-    int value = (gSoundMenuSelection + arg0 + 3) % 3;
-    gSoundMenuSelection = value;
+void MoveVolumeDashSelection(int arg0) {
+    int value = (gVolumeDashSelection + arg0 + 3) % 3;
+    gVolumeDashSelection = value;
     if (value == 2 && fn_8020CF68() == 0)
-        gSoundMenuSelection = (gSoundMenuSelection + arg0 + 3) % 3;
+        gVolumeDashSelection = (gVolumeDashSelection + arg0 + 3) % 3;
     UpdateUIPulse(1);
     lbl_8055EE9C = 0.0f;
     lbl_8055EE98 = 0.0f;
 }
 
-void InitSoundMenu(void) {
-    gSoundMenuVolumeHandle = (int)AllocateVolumeHandle("volume-dash");
-    SetVolumeClamped(gSoundMenuVolumeHandle, 1.0f);
+void InitVolumeDash(void) {
+    gVolumeDashHandle = (int)AllocateVolumeHandle("volume-dash");
+    SetVolumeClamped(gVolumeDashHandle, 1.0f);
     lbl_8055EE7C = 0;
     lbl_8055EE80 = 0;
-    gSoundMenuLayout = (int)LoadOverlayLayout("vollyt.val");
+    gVolumeDashLayout = (int)LoadOverlayLayout("vollyt.val");
 }
 
-void FreeSoundMenu(void) {
-    ILayout *obj = (ILayout *)gSoundMenuLayout;
+void FreeVolumeDash(void) {
+    ILayout *obj = (ILayout *)gVolumeDashLayout;
     if (obj != 0) {
         delete obj;
-        gSoundMenuLayout = 0;
+        gVolumeDashLayout = 0;
     }
-    ClearAudioHandle(&gSoundMenuVolumeHandle);
+    ClearAudioHandle(&gVolumeDashHandle);
     lbl_8055EE7C = 0;
     lbl_8055EE80 = 0;
 }
-void OpenSoundMenu(void) {
+void OpenVolumeDash(void) {
     lbl_8055EE94 = 1;
     float value = GetEffectsVolume();
-    gSoundMenuEffectsVolume = value;
+    gVolumeDashEffectsVolume = value;
     lbl_8055EE88 = value;
     value = GetMenuMusicVolume();
-    gSoundMenuMusicVolume = value;
+    gVolumeDashMusicVolume = value;
     lbl_8055EE84 = value;
     if (fn_80265D64() == 0)
         PausePhysics();
     SetPrimaryOnlyFlag();
-    SetVolumeClamped(gSoundMenuVolumeHandle, 0.0f);
-    gSoundMenuSelection = 0;
+    SetVolumeClamped(gVolumeDashHandle, 0.0f);
+    gVolumeDashSelection = 0;
     lbl_8055EE9C = 0.0f;
     lbl_8055EE98 = 0.0f;
     UpdateUIPulse(1);
@@ -140,16 +140,16 @@ void OpenSoundMenu(void) {
 
 void fn_8020D29C(void) {
     lbl_8055EE94 = 0;
-    SetVolumeClamped(gSoundMenuVolumeHandle, 1.0f);
+    SetVolumeClamped(gVolumeDashHandle, 1.0f);
     ClearSoundPrimaryOnly();
     ResumePhysics();
 }
 
-typedef struct SoundMenuLabels {
+typedef struct VolumeDashLabels {
     const char *names[3];
-} SoundMenuLabels;
+} VolumeDashLabels;
 
-const SoundMenuLabels gSoundMenuLabels = {{"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"}};
+const VolumeDashLabels gVolumeDashLabels = {{"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"}};
 extern void ResetTransformMatrix(void *);
 extern void SetRenderCamera(void *);
 extern void SetupCameraProjection(float, float, float);
@@ -161,8 +161,8 @@ extern void GetUIPulseGlow(unsigned char *, float *, unsigned long *, int);
 extern void DrawLayoutArtPart(int, void *, const char *, int);
 extern void DrawTextElementf(void *, const char *, ...);
 extern void DrawTextElemDefault(void *);
-extern void fn_80011A2C(void);
-extern void fn_802C9904(void);
+extern void FlushDashDrawing(void);
+extern void ResetTevAlpha(void);
 
 // A text box from the layout (0x20 bytes); color at 0x18.
 typedef struct LayoutVec {
@@ -188,9 +188,9 @@ typedef struct LayoutPane {
 } LayoutPane;
 
 // The sound menu layout: slot 0x0C finds a text box, slot 0x14 a picture pane.
-class SoundMenuLayout {
+class VolumeDashLayout {
 public:
-    virtual ~SoundMenuLayout(void);  // 0x08 (a Layout: slot 0 is __dt__6Layout)
+    virtual ~VolumeDashLayout(void);  // 0x08 (a Layout: slot 0 is __dt__6Layout)
     virtual LayoutText *FindText(const char *name);
     virtual void vf10(void);
     virtual LayoutPane *FindPane(const char *name);
@@ -209,7 +209,7 @@ static inline float Ramp(float now, float start, float delay, float len) {
     t = 1.0f < t ? 1.0f : t;
     return t > 0.0f ? t : 0.0f;
 }
-void DrawSoundMenu(void) {
+void DrawVolumeDash(void) {
     float camera[12];
 
     if (lbl_8055EE80 != 0) {
@@ -220,11 +220,11 @@ void DrawSoundMenu(void) {
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
     float now = 0.001f * (float)GetMilliseconds();
     DrawDashSolidRect(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
-    if (gSoundMenuLayout != 0) {
-        DrawLayoutTextF(gSoundMenuLayout, "title", "%s", GetLocalizedString("Volume:TITLE"));
+    if (gVolumeDashLayout != 0) {
+        DrawLayoutTextF(gVolumeDashLayout, "title", "%s", GetLocalizedString("Volume:TITLE"));
     }
-    SoundMenuLabels labels = gSoundMenuLabels;
-    if (gSoundMenuLayout != 0) {
+    VolumeDashLabels labels = gVolumeDashLabels;
+    if (gVolumeDashLayout != 0) {
         for (long i = 0; i < sizeof(labels.names) / sizeof(labels.names[0]); i++) {
             char value[0x20] = {0};
             char paneName[0x20];
@@ -235,10 +235,10 @@ void DrawSoundMenu(void) {
 
             switch (i) {
             case 0:
-                SafeSprintf(value, sizeof(value), "%s: %-3d", text, (int)(0.5f + 100.0f * gSoundMenuMusicVolume));
+                SafeSprintf(value, sizeof(value), "%s: %-3d", text, (int)(0.5f + 100.0f * gVolumeDashMusicVolume));
                 break;
             case 1:
-                SafeSprintf(value, sizeof(value), "%s: %-3d", text, (int)(0.5f + 100.0f * gSoundMenuEffectsVolume));
+                SafeSprintf(value, sizeof(value), "%s: %-3d", text, (int)(0.5f + 100.0f * gVolumeDashEffectsVolume));
                 break;
             case 4:
                 SafeSprintf(value, sizeof(value), "Edit: %s", fn_8000C69C());
@@ -249,21 +249,21 @@ void DrawSoundMenu(void) {
             }
             SafeSprintf(paneName, sizeof(paneName), "item%d_button", i);
             SafeSprintf(textName, sizeof(textName), "item%d", i);
-            bool selected = i == gSoundMenuSelection;
-            box = *((SoundMenuLayout *)gSoundMenuLayout)->FindText(textName);
+            bool selected = i == gVolumeDashSelection;
+            box = *((VolumeDashLayout *)gVolumeDashLayout)->FindText(textName);
             unsigned char alpha = 0xFF;
             float scale = 0.0f;
             if (selected) {
                 GetUIPulseGlow(&alpha, &scale, &box.color, 1);
             }
-            pane = ((SoundMenuLayout *)gSoundMenuLayout)->FindPane(paneName);
+            pane = ((VolumeDashLayout *)gVolumeDashLayout)->FindPane(paneName);
             if (pane != 0) {
                 LayoutPane back;
                 back = *pane;
                 if (i == 2 && fn_8020CF68() == 0) {
                     back.color = HalveAlpha(back.color);
                 }
-                DrawLayoutArtPart(gSoundMenuLayout, &back, "menu_artset", selected ? 1 : 2);
+                DrawLayoutArtPart(gVolumeDashLayout, &back, "menu_artset", selected ? 1 : 2);
                 if (selected) {
                     LayoutPane glow;
                     glow = *pane;
@@ -272,7 +272,7 @@ void DrawSoundMenu(void) {
                     glow.w = glow.w * (1.0f + scale);
                     glow.h = glow.h * (1.0f + scale);
                     glow.color = ARGB(alpha, (glow.color >> 16) & 0xFF, (glow.color >> 8) & 0xFF, glow.color & 0xFF);
-                    DrawLayoutArtPart(gSoundMenuLayout, &glow, "menu_artset", 1);
+                    DrawLayoutArtPart(gVolumeDashLayout, &glow, "menu_artset", 1);
                 }
             }
             if (selected && i >= 0 && (i < 5 || i == 4)) {
@@ -284,12 +284,12 @@ void DrawSoundMenu(void) {
 
                 switch (i) {
                 case 0:
-                    if ((float)__fabs(gSoundMenuMusicVolume) <= __float_epsilon[0]) canDec = 0;
-                    if (1.0f == gSoundMenuMusicVolume) canInc = 0;
+                    if ((float)__fabs(gVolumeDashMusicVolume) <= __float_epsilon[0]) canDec = 0;
+                    if (1.0f == gVolumeDashMusicVolume) canInc = 0;
                     break;
                 case 1:
-                    if ((float)__fabs(gSoundMenuEffectsVolume) <= __float_epsilon[0]) canDec = 0;
-                    if (1.0f == gSoundMenuEffectsVolume) canInc = 0;
+                    if ((float)__fabs(gVolumeDashEffectsVolume) <= __float_epsilon[0]) canDec = 0;
+                    if (1.0f == gVolumeDashEffectsVolume) canInc = 0;
                     break;
                 case 2:
                     canInc = 0;
@@ -307,24 +307,24 @@ void DrawSoundMenu(void) {
                     rightColor = ((unsigned long)(int)Lerp(255.0f, 0.0f, t) << 24) | 0x00FFFFFF;
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_left_arrow", textName);
-                arrow = ((SoundMenuLayout *)gSoundMenuLayout)->FindPane(arrowName);
+                arrow = ((VolumeDashLayout *)gVolumeDashLayout)->FindPane(arrowName);
                 if (arrow != 0) {
                     LayoutPane a;
                     a = *arrow;
                     t = Ramp(now, lbl_8055EE98, 0.4f, -0.4f);
                     a.color = leftColor;
                     a.pos.v[0] = a.pos.v[0] - Lerp(0.0f, 10.0f, t);
-                    DrawLayoutArtPart(gSoundMenuLayout, &a, "left_arrow_art", 1);
+                    DrawLayoutArtPart(gVolumeDashLayout, &a, "left_arrow_art", 1);
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_right_arrow", textName);
-                arrow = ((SoundMenuLayout *)gSoundMenuLayout)->FindPane(arrowName);
+                arrow = ((VolumeDashLayout *)gVolumeDashLayout)->FindPane(arrowName);
                 if (arrow != 0) {
                     LayoutPane a;
                     a = *arrow;
                     t = Ramp(now, lbl_8055EE9C, 0.4f, -0.4f);
                     a.color = rightColor;
                     a.pos.v[0] += Lerp(0.0f, 10.0f, t);
-                    DrawLayoutArtPart(gSoundMenuLayout, &a, "right_arrow_art", 1);
+                    DrawLayoutArtPart(gVolumeDashLayout, &a, "right_arrow_art", 1);
                 }
             }
             if (i == 2 && fn_8020CF68() == 0) {
@@ -332,44 +332,44 @@ void DrawSoundMenu(void) {
             }
             DrawTextElementf(&box, "%s", value);
         }
-        DrawTextElemDefault(((SoundMenuLayout *)gSoundMenuLayout)->FindText("cancel_prompt"));
-        if (gSoundMenuSelection == 2) {
-            DrawTextElemDefault(((SoundMenuLayout *)gSoundMenuLayout)->FindText("ok_prompt"));
+        DrawTextElemDefault(((VolumeDashLayout *)gVolumeDashLayout)->FindText("cancel_prompt"));
+        if (gVolumeDashSelection == 2) {
+            DrawTextElemDefault(((VolumeDashLayout *)gVolumeDashLayout)->FindText("ok_prompt"));
         }
     }
-    fn_80011A2C();
-    fn_802C9904();
+    FlushDashDrawing();
+    ResetTevAlpha();
 }
 
 void fn_8020DABC(void) {
-    SetMenuMusicVolume(gSoundMenuMusicVolume);
-    SetEffectsVolume(gSoundMenuEffectsVolume);
+    SetMenuMusicVolume(gVolumeDashMusicVolume);
+    SetEffectsVolume(gVolumeDashEffectsVolume);
     fn_800121F0();
-    if (gSoundMenuSelection == 2 && fn_8020CF68() == 0)
-        MoveSoundMenuSelection(-1);
+    if (gVolumeDashSelection == 2 && fn_8020CF68() == 0)
+        MoveVolumeDashSelection(-1);
 }
 
-int HandleSoundMenuKey(int arg0) {
+int HandleVolumeDashKey(int arg0) {
     int var_r31 = 1;
 
     switch (arg0) {
     case 0x126:
-        MoveSoundMenuSelection(-1);
+        MoveVolumeDashSelection(-1);
         break;
     case 0x128:
-        MoveSoundMenuSelection(1);
+        MoveVolumeDashSelection(1);
         break;
     case 0x125:
-        switch (gSoundMenuSelection) {
+        switch (gVolumeDashSelection) {
         case 0:
-            if (!((float)__fabs(gSoundMenuMusicVolume) <= __float_epsilon[0])) {
+            if (!((float)__fabs(gVolumeDashMusicVolume) <= __float_epsilon[0])) {
                 lbl_8055EE98 = 0.001f * (float)GetMilliseconds();
             } else {
                 var_r31 = 0;
             }
             break;
         case 1:
-            if (!((float)__fabs(gSoundMenuEffectsVolume) <= __float_epsilon[0])) {
+            if (!((float)__fabs(gVolumeDashEffectsVolume) <= __float_epsilon[0])) {
                 lbl_8055EE98 = 0.001f * (float)GetMilliseconds();
             } else {
                 var_r31 = 0;
@@ -382,19 +382,19 @@ int HandleSoundMenuKey(int arg0) {
             var_r31 = 0;
             break;
         }
-        DecreaseSoundMenuValue(gSoundMenuSelection);
+        DecreaseVolumeDashValue(gVolumeDashSelection);
         break;
     case 0x127:
-        switch (gSoundMenuSelection) {
+        switch (gVolumeDashSelection) {
         case 0:
-            if (gSoundMenuMusicVolume < 1.0f) {
+            if (gVolumeDashMusicVolume < 1.0f) {
                 lbl_8055EE9C = 0.001f * (float)GetMilliseconds();
             } else {
                 var_r31 = 0;
             }
             break;
         case 1:
-            if (gSoundMenuEffectsVolume < 1.0f) {
+            if (gVolumeDashEffectsVolume < 1.0f) {
                 lbl_8055EE9C = 0.001f * (float)GetMilliseconds();
             } else {
                 var_r31 = 0;
@@ -407,20 +407,20 @@ int HandleSoundMenuKey(int arg0) {
             var_r31 = 0;
             break;
         }
-        IncreaseSoundMenuValue(gSoundMenuSelection);
+        IncreaseVolumeDashValue(gVolumeDashSelection);
         break;
     case 0x58:
     case 0xD:
-        if (lbl_8055EE7C != 0 && gSoundMenuSelection == 2) {
-            ((void (*)(int, int))lbl_8055EE7C)(gSoundMenuSelection, arg0);
-            SaveSoundMenuVolumes();
+        if (lbl_8055EE7C != 0 && gVolumeDashSelection == 2) {
+            ((void (*)(int, int))lbl_8055EE7C)(gVolumeDashSelection, arg0);
+            SaveVolumeDashVolumes();
             break;
         }
         return 0;
     case 0x53:
         if (lbl_8055EE7C != 0) {
-            ((void (*)(int, int))lbl_8055EE7C)(gSoundMenuSelection, arg0);
-            SaveSoundMenuVolumes();
+            ((void (*)(int, int))lbl_8055EE7C)(gVolumeDashSelection, arg0);
+            SaveVolumeDashVolumes();
         }
         break;
     case 0x1B:
@@ -453,15 +453,15 @@ char fn_8020DE1C(void) {
 ModuleTag lbl_8055EE68;
 UnkStatic123s lbl_80489C70;
 UnkStatic7F lbl_8055EE70;
-int gSoundMenuVolumeHandle;
-int gSoundMenuSelection;
+int gVolumeDashHandle;
+int gVolumeDashSelection;
 void *lbl_8055EE7C;
 void *lbl_8055EE80;
 float lbl_8055EE84;
 float lbl_8055EE88;
-float gSoundMenuMusicVolume;
-float gSoundMenuEffectsVolume;
+float gVolumeDashMusicVolume;
+float gVolumeDashEffectsVolume;
 char lbl_8055EE94;
 float lbl_8055EE98;
 float lbl_8055EE9C;
-int gSoundMenuLayout;
+int gVolumeDashLayout;

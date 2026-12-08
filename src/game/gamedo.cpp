@@ -53,10 +53,10 @@ const char* GetEventTypeDisplayName(u32 type);
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int GetDifficultyBool(const char* key, int track, int eve);
 int IsWidescreen(void);
-void fn_802CED50(int x, int y, int w, int h);
+void StartGxBlink(int x, int y, int w, int h);
 void fn_802ECC18(int a);
 void ShowKioskLoadScreen(int track, int eve, int difficulty);
 void fn_8020A634(void);
@@ -68,7 +68,7 @@ void fn_80244738(void);
 void UIBegin(void);
 void InitializeCareerEvents(void);
 void PlayMusicTrack(void);
-int fn_802ECEEC(void);
+int HasPushedMovie(void);
 void fn_802ECEC0(void);
 void fn_802ECEC4(void);
 int fn_80204024(void);
@@ -77,7 +77,7 @@ void SetInputChannel(int a);
 int fn_802411CC(void);
 void fn_802411C8(void);
 void fn_802411D0(int i, s32* vehicle, u32* color, int* pad);
-void fn_80137C84(int pad, int slot);
+void SetPlayerController(int pad, int slot);
 int MenuDoRollCall(int a);
 int ProcessMultiplayerEventChoice(int* track, int* eve, int* difficulty);
 int fn_8024A4C4(int* track, int* eve, int* difficulty);
@@ -119,7 +119,7 @@ void fn_8023B77C(void) {
         left = 310;
         right = 444;
     }
-    fn_802CED50(left * 640 / 512, 392, (right - left) * 640 / 512, 31);
+    StartGxBlink(left * 640 / 512, 392, (right - left) * 640 / 512, 31);
 }
 
 void SetRaceTrackFromEvent(RaceSetup* rs, int track, int eve);
@@ -164,7 +164,7 @@ void fn_8023B904(GameDoSetup* rs, RaceStandings* out, int skip) {
 }
 
 void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty, int skip) {
-    int paused = fn_802ECEEC();
+    int paused = HasPushedMovie();
     if (paused) {
         fn_802ECEC0();
     }
@@ -199,7 +199,7 @@ void InitializePlayers(void) {
         int pad;
         u32 color;
         fn_802411D0(i, &vehicle, &color, &pad);
-        fn_80137C84(pad, i);
+        SetPlayerController(pad, i);
         ClearPlayer(i);
         SetPlayer(i, id, vehicle, color);
     }
@@ -228,7 +228,7 @@ int ChooseRaceVehicle(s32* id, s32* vehicle, u32* color, int unused) {
 
 void RunPlayerRace(void) {
     fn_80137C78(1);
-    fn_80137C84(GetLastKeyChannel(), 0);
+    SetPlayerController(GetLastKeyChannel(), 0);
     s32 id = GetDriver(0)->id;
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;
     u32 color = GetDriver(0)->color;
@@ -300,7 +300,7 @@ void ValidatePlayerCount(const char* arg) {
     int n = atoi(arg);
     lbl_8055BB30 = n;
     if (n == 0 || __abs(n) > 4) {
-        fn_802E317C("Can't set %d players.  That's crazy.", n);
+        GamePanic("Can't set %d players.  That's crazy.", n);
     }
 }
 
@@ -313,9 +313,9 @@ void GameDoEve(int track, int eve) {
     fn_80137C78(n);
     for (int i = 0; i < n; i++) {
         if (lbl_8055BB30 >= 0) {
-            fn_80137C84(GetLastKeyChannel(), i);
+            SetPlayerController(GetLastKeyChannel(), i);
         } else {
-            fn_80137C84(i, i);
+            SetPlayerController(i, i);
         }
         AssignPlayerDriver(GetDriver(i)->id, i);
     }

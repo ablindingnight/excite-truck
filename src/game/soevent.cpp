@@ -15,7 +15,7 @@ int strncmp(const char* a, const char* b, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 void fn_801796CC(u8 type, const void* data, u32 n);
@@ -24,7 +24,7 @@ int GetRacerCount(void);  // racer count
 int mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(int model);
 int ParseHexMask(const char* name);  // chunk mask
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 extern f32 gPhysicsTime;      // race time
@@ -233,7 +233,7 @@ HeldEffect lbl_80438898[8];
 SoEvent lbl_80438958[32];
 
 // Starts holding effect 'e' until 't' at world point 'p', kept in the car's frame.
-extern CarBody* lbl_804348E8[];
+extern CarBody* gCarBodies[];
 
 extern "C" {
 
@@ -265,7 +265,7 @@ void ReplayHeldEffects(void) {
             if (now > h->time) {
                 h->active = 0;
             } else {
-                CarBody* car = lbl_804348E8[i];
+                CarBody* car = gCarBodies[i];
                 MulVec(&m.pos, &h->pos, (const SoVec*)&car->mtx.rot);
                 m.pos.x += car->mtx.pos.x;
                 m.pos.y += car->mtx.pos.y;
@@ -293,7 +293,7 @@ void HandleCarHitSObj(SObj* obj, const SoVec* pos, CarBody* car) {
                 SetStaticCollEnabled(obj, 0);
             }
         } else if (obj->id > 0) {
-            fn_802E317C("soevent: no such event class (%d)", obj->id);
+            GamePanic("soevent: no such event class (%d)", obj->id);
         }
     }
 }
@@ -378,7 +378,7 @@ void ProcessEventElement(ValueNodeV* t) {
 }
 
 void ProcessSoEventEntries(const char* file) {
-    SoValueTable* table = (SoValueTable*)fn_80131810(file);
+    SoValueTable* table = (SoValueTable*)TryLoadValueTable(file);
     if (table) {
         for (int i = 0; table->GetChild(i); i++) {
             ValueNodeV* t = table->GetChild(i);

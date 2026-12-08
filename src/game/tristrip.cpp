@@ -25,7 +25,7 @@ struct SkidSpline {
 extern "C" {
 void DrawColVtxTriangles(TVtx* v, int nv, const u16* idx, int ni);
 f32 GetDistanceToCamera(const SkidSpline* s);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 ModuleTag lbl_8055EAA0;
@@ -162,7 +162,7 @@ int InitSkidSpline(int max, int subdiv, f32 scale) {
 // edge is tessellated with a Hermite curve.
 void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha) {
     if (gSkidTriStrip.count >= gSkidTriStrip.max) {
-        fn_802E317C("tristrip: exceeded skid vert limit");
+        GamePanic("tristrip: exceeded skid vert limit");
     }
     ValVec3 a;
     ValVec3 b;

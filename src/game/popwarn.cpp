@@ -34,7 +34,7 @@ struct ModeEntry {
 extern "C" {
 int GetMilliseconds(void);
 void gArtForget(u8* p);
-void fn_8020A5F8(f32 v);
+void SetMusicPlayerVolume(f32 v);
 void ShowBootLogoLayout(const char* lyt);
 void UIShowGroup(int s);
 void UIHideGroup(int s);
@@ -89,12 +89,12 @@ UnkStatic123 lbl_804988F0;  // this unit's end-of-menu tag
 UnkStatic7F lbl_8055F258;
 s32 lbl_8055F25C;
 u8 lbl_8055F260;  // career mode active
-f32 lbl_8055F264;
+f32 gMenuMusicBaseVolume;
 u8 lbl_8055F268;
 
-extern "C" void fn_802E317C(const char* fmt, ...);
+extern "C" void GamePanic(const char* fmt, ...);
 
-inline void KioskLoadLog(void) { fn_802E317C("MenuShowKioskLoadIntoGame!"); }
+inline void KioskLoadLog(void) { GamePanic("MenuShowKioskLoadIntoGame!"); }
 
 // A scrolling menu art widget that owns its image ("extruck.art").
 class MenuArt : public MenuState {
@@ -217,7 +217,7 @@ int RunKioskMenu(void) {
 }
 
 
-void SetMenuMusicScale(f32 v) { fn_8020A5F8(v * lbl_8055F264); }
+void SetMenuMusicScale(f32 v) { SetMusicPlayerVolume(v * gMenuMusicBaseVolume); }
 
 
 // Timed menu widget (vtable lbl_803436C0): closes the menu after dur ms.
@@ -438,7 +438,7 @@ int GetNumTracks(void);
 extern "C" {
 f32 GetMenuMusicVolume(void);
 void SetControllerConfig(int a);
-void fn_80129AFC(void);
+void UpdateMenuJoyPads(void);
 void ClearInputBuffer(void);
 void ResetAllControls(void);
 int ShowKioskMenuScreen(void);
@@ -454,12 +454,12 @@ extern "C" {
 // chosen demo track with its song.
 void HandleKioskAttractLoop(void) {
     if (!lbl_8055F268) {
-        lbl_8055F264 = GetMenuMusicVolume();
+        gMenuMusicBaseVolume = GetMenuMusicVolume();
         lbl_8055F268 = 1;
     }
     lbl_8055F260 = 1;
     SetControllerConfig(0);
-    fn_80129AFC();
+    UpdateMenuJoyPads();
     ClearInputBuffer();
     ResetAllControls();
     int skip = 0;
@@ -555,7 +555,7 @@ void ShowOkDialog(const char* title, const char* text);
 void ShowOptionsMenu(void);
 void MemCardSystemSave(void);
 void fn_80137C78(int n);
-void fn_80137C84(int pad, int slot);
+void SetPlayerController(int pad, int slot);
 void RunPlayerRace(void);
 void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);
@@ -624,7 +624,7 @@ void MenuDoDemo(void) {
                     SetPlayerName(IdentGetDefaultName(0), 0);
                     fn_80137C78(1);
                     int slot = IdentGetCurrentSlot();
-                    fn_80137C84(GetLastKeyChannel(), slot);
+                    SetPlayerController(GetLastKeyChannel(), slot);
                     SetInputChannel(GetLastKeyChannel());
                     RunPlayerRace();
                     break;
@@ -651,7 +651,7 @@ void MenuDoDemo(void) {
                     stay = 0;
                     break;
                 default:
-                    fn_802E317C("MenuDoDemo: bad return value %s from demo menu!");
+                    GamePanic("MenuDoDemo: bad return value %s from demo menu!");
                     break;
                 }
             } while (stay);
@@ -1233,7 +1233,7 @@ inline void MenuTimer::Update(void) {
             Finish(-2);
             break;
         default:
-            fn_802E317C("mdemo: unhandled ending type %d", kind);
+            GamePanic("mdemo: unhandled ending type %d", kind);
             break;
         }
         if ((fade & kind) && fn_8020A640()) {

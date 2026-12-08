@@ -1785,8 +1785,8 @@ void rdft(int n, int isgn, f32 *a, int *ip, f32 *w)
 {
     void makewt(int nw, int *ip, f32 *w);
     void makect(int nc, int *ip, f32 *c);
-    void fn_80120CA4(int n, f32 *a, int *ip, int nw, f32 *w);
-    void fn_80120E14(int n, f32 *a, int *ip, int nw, f32 *w);
+    void cftfsub(int n, f32 *a, int *ip, int nw, f32 *w);
+    void cftbsub(int n, f32 *a, int *ip, int nw, f32 *w);
     void rftfsub(int n, f32 *a, int nc, f32 *c);
     void rftbsub(int n, f32 *a, int nc, f32 *c);
     int nw, nc;
@@ -1804,10 +1804,10 @@ void rdft(int n, int isgn, f32 *a, int *ip, f32 *w)
     }
     if (isgn >= 0) {
         if (n > 4) {
-            fn_80120CA4(n, a, ip + 2, nw, w);
+            cftfsub(n, a, ip + 2, nw, w);
             rftfsub(n, a, nc, w + nw);
         } else if (n == 4) {
-            fn_80120CA4(n, a, ip + 2, nw, w);
+            cftfsub(n, a, ip + 2, nw, w);
         }
         xi = a[0] - a[1];
         a[0] += a[1];
@@ -1817,9 +1817,9 @@ void rdft(int n, int isgn, f32 *a, int *ip, f32 *w)
         a[0] -= a[1];
         if (n > 4) {
             rftbsub(n, a, nc, w + nw);
-            fn_80120E14(n, a, ip + 2, nw, w);
+            cftbsub(n, a, ip + 2, nw, w);
         } else if (n == 4) {
-            fn_80120E14(n, a, ip + 2, nw, w);
+            cftbsub(n, a, ip + 2, nw, w);
         }
     }
 }
@@ -1828,8 +1828,8 @@ void ddct(int n, int isgn, f32 *a, int *ip, f32 *w)
 {
     void makewt(int nw, int *ip, f32 *w);
     void makect(int nc, int *ip, f32 *c);
-    void fn_80120CA4(int n, f32 *a, int *ip, int nw, f32 *w);
-    void fn_80120E14(int n, f32 *a, int *ip, int nw, f32 *w);
+    void cftfsub(int n, f32 *a, int *ip, int nw, f32 *w);
+    void cftbsub(int n, f32 *a, int *ip, int nw, f32 *w);
     void rftfsub(int n, f32 *a, int nc, f32 *c);
     void rftbsub(int n, f32 *a, int nc, f32 *c);
     void dctsub(int n, f32 *a, int nc, f32 *c);
@@ -1856,18 +1856,18 @@ void ddct(int n, int isgn, f32 *a, int *ip, f32 *w)
         a[0] += xr;
         if (n > 4) {
             rftbsub(n, a, nc, w + nw);
-            fn_80120E14(n, a, ip + 2, nw, w);
+            cftbsub(n, a, ip + 2, nw, w);
         } else if (n == 4) {
-            fn_80120E14(n, a, ip + 2, nw, w);
+            cftbsub(n, a, ip + 2, nw, w);
         }
     }
     dctsub(n, a, nc, w + nw);
     if (isgn >= 0) {
         if (n > 4) {
-            fn_80120CA4(n, a, ip + 2, nw, w);
+            cftfsub(n, a, ip + 2, nw, w);
             rftfsub(n, a, nc, w + nw);
         } else if (n == 4) {
-            fn_80120CA4(n, a, ip + 2, nw, w);
+            cftfsub(n, a, ip + 2, nw, w);
         }
         xr = a[0] - a[1];
         a[0] += a[1];
@@ -1956,7 +1956,7 @@ void makect(int nc, int *ip, f32 *c)
 
 #define CDFT_RECURSIVE_N 512  /* length of the recursive FFT mode, <= (L1 cache size) / 16 */
 
-void fn_80120CA4(int n, f32 *a, int *ip, int nw, f32 *w)
+void cftfsub(int n, f32 *a, int *ip, int nw, f32 *w)
 {
     void bitrv2(int n, int *ip, f32 *a);
     void bitrv216(f32 *a);
@@ -2001,7 +2001,7 @@ void fn_80120CA4(int n, f32 *a, int *ip, int nw, f32 *w)
     }
 }
 
-void fn_80120E14(int n, f32 *a, int *ip, int nw, f32 *w)
+void cftbsub(int n, f32 *a, int *ip, int nw, f32 *w)
 {
     void bitrv2conj(int n, int *ip, f32 *a);
     void bitrv216neg(f32 *a);

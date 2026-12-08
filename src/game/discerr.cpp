@@ -16,7 +16,7 @@ typedef void (*OSStateCallback)(void);
 void DebugPrint(const char* fmt, ...);  // debug print
 void HandleGxFifoOverflow(void);
 void ResetSystem(int reason);
-void fn_80129AFC(void);
+void UpdateMenuJoyPads(void);
 void fn_802E6264(void);
 void UpdateRemoteControllerStatus(void);
 int fn_802CF834(void);
@@ -96,7 +96,7 @@ void HandleDVDStatus(u32 count) {
     }
 }
 
-void HandleResetSequence(void) {
+void drIdle(void) {
     if (lbl_8055FFB4) {
         return;
     }
@@ -130,7 +130,7 @@ void HandleResetSequence(void) {
             }
             break;
         }
-        fn_80129AFC();
+        UpdateMenuJoyPads();
         fn_802E6264();
         UpdateRemoteControllerStatus();
         OSDisableInterrupts();

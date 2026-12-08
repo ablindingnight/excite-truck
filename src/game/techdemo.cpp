@@ -15,7 +15,7 @@ void MemFreeType1(void* p);              // MemFree
 s32 LoadActionSequence(const char* name);      // sequence by name
 void fn_801D488C(s32 seq, int a, int b, const f32* pos);
 int GetRacerCount(void);                  // car count
-int fn_801B2F54(int car);               // lap
+int GetDeityCarLap(int car);               // lap
 void ResetGroundHint(s16* h);
 void SnapToGroundWithHint(s16* h, f32* pos);
 }
@@ -43,8 +43,8 @@ public:
 };
 
 extern "C" {
-void fn_801777CC(IRaceListener* l);
-void fn_801777D0(IRaceListener* l);
+void AddPhysicsListener(IRaceListener* l);
+void RemovePhysicsListener(IRaceListener* l);
 }
 
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
@@ -92,13 +92,13 @@ public:
 ModuleTag lbl_8055E380;
 UnkStaticFFFF lbl_8055E388;
 
-inline TechDemoMaster::TechDemoMaster(void) { fn_801777CC(this); }
+inline TechDemoMaster::TechDemoMaster(void) { AddPhysicsListener(this); }
 
 extern "C" TriggerMaster* CreateTriggerMaster(void) { return new ("TriggerMaster") TechDemoMaster; }
 
 inline TechDemoMaster::~TechDemoMaster(void) {
     int i;
-    fn_801777D0(this);
+    RemovePhysicsListener(this);
     for (i = 0; i < zones.count; i++) {
         zones.data[i].Free();
     }
@@ -117,7 +117,7 @@ inline void TechDemoMaster::Draw(void) {
 inline void TechDemoMaster::a4(void) {}
 
 inline void ActZone::Check(int c) {
-    if (!done && fn_801B2F54(c) >= lap && IsCarInBound(GetRaceCarRec(c), bound)) {
+    if (!done && GetDeityCarLap(c) >= lap && IsCarInBound(GetRaceCarRec(c), bound)) {
         f32 m[3];
         m[0] = pt[0].x + pt[1].x;
         m[1] = pt[0].y + pt[1].y;

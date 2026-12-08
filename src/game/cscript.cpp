@@ -35,7 +35,7 @@ struct ScriptPlayer {
 };
 
 extern "C" {
-ScriptPlayer* fn_802678E4(int player);
+ScriptPlayer* GetCameraRec(int player);
 }
 
 
@@ -200,7 +200,7 @@ int fn_802787FC(void) {
 }
 
 int fn_80278820(void) {
-    if (fn_802678E4(0)->mode == 25 && gScriptMovieArmed && gPhysicsFrame < gScriptMovieStartFrame) {
+    if (GetCameraRec(0)->mode == 25 && gScriptMovieArmed && gPhysicsFrame < gScriptMovieStartFrame) {
         return 1;
     }
     return gCameraMovieRunning ? 0 : lbl_8055F5C8;

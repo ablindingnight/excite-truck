@@ -24,8 +24,8 @@ double cos(double x);
 double sin(double x);
 void* memset(void* dst, int c, u32 n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131810(const char* name);
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 void MemFreeType1(void* p);  // MemFree
 s32 mrModelLoad(const char* name, int a, int b);
@@ -47,14 +47,14 @@ Bound* ParseBoundPoints(ValueNode* n);
 V2 CalculateBoundCenter(Bound* b);
 RaceCarRec* GetRaceCarRec(int id);
 PlainValMatrix* GetCameraMatrix(void);
-int fn_802C9994(u32 c);
+int SetRenderLightColor(u32 c);
 u32 SetRenderAmbientColor(u32 c);
 void SetDrawAlpha(f32 a);
-void fn_802C9904(void);
+void ResetTevAlpha(void);
 }
 
 
-extern "C" void fn_802C744C(s32 model, const CamFrame34* m);
+extern "C" void DrawWholeModel(s32 model, const CamFrame34* m);
 
 template <class T, int N>
 struct FixedArr : ArrayRef<T> {
@@ -292,7 +292,7 @@ PickupType* get_pickup_type_info(int type) {
             return t;
         }
     }
-    fn_802E317C("get_pickup_type_info: invalid type %d passed!", type);
+    GamePanic("get_pickup_type_info: invalid type %d passed!", type);
     return gPickupTypes;
 }
 
@@ -532,7 +532,7 @@ void InitPickups(void) {
             params[1] = p->GetFloat("strip_step_size", params[1]);
             params[2] = p->GetFloat("strip_wid_step_size", params[2]);
         }
-        t = fn_80131810(vals->GetValue("coin_file"));
+        t = TryLoadValueTable(vals->GetValue("coin_file"));
         if (t) {
             int i;
             for (i = 0; (n = t->GetChild(i)) != 0; i++) {
@@ -610,7 +610,7 @@ static inline void DrawPickup(int k) {
     Pickup* p = &gPickupObjManager->objs.data[k];
     if (p->type && p->type->handle && !p->taken) {
         u32 col = p->type ? p->type->color : 0xFFFFFFFF;
-        int o1 = fn_802C9994(col);
+        int o1 = SetRenderLightColor(col);
         u32 o2 = SetRenderAmbientColor(((col >> 24) >> 1) << 24 | (((col >> 16) & 0xFF) >> 1) << 16 |
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
         CamFrame34* x;
@@ -619,10 +619,10 @@ static inline void DrawPickup(int k) {
         x->pos.x = p->pos[0];
         x->pos.y = p->pos[1];
         x->pos.z = p->pos[2];
-        fn_802C744C(p->type->handle, x);
-        fn_802C9994(o1);
+        DrawWholeModel(p->type->handle, x);
+        SetRenderLightColor(o1);
         SetRenderAmbientColor(o2);
-        fn_802C9904();
+        ResetTevAlpha();
     }
 }
 

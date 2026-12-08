@@ -42,32 +42,32 @@ public:
 };
 
 ModuleTag lbl_8055FFE8;
-StrmBank* lbl_8055FFF0;
+StrmBank* gStreamBank;
 
 extern "C" {
 
 StrmBank* CreateNullStreamBank(void);
 
-void InitStreamBanks(void) { lbl_8055FFF0 = CreateNullStreamBank(); }
+void InitStreamBanks(void) { gStreamBank = CreateNullStreamBank(); }
 
 void FreeStreamBankManager(void) {
-    if (lbl_8055FFF0) {
-        delete lbl_8055FFF0;
-        lbl_8055FFF0 = 0;
+    if (gStreamBank) {
+        delete gStreamBank;
+        gStreamBank = 0;
     }
 }
 
-int LoadStreamBank(s32 a) { return lbl_8055FFF0->LoadBank(a); }
+int LoadStreamBank(s32 a) { return gStreamBank->LoadBank(a); }
 
 void UnloadAudioBank(s32 a) {
     DebugPrint("+StrmUnloadBank");
-    lbl_8055FFF0->UnloadBank(a);
+    gStreamBank->UnloadBank(a);
     DebugPrint("-StrmUnloadBank");
 }
 
-void fn_802E765C(s32 a, s32 b, s32 c) { lbl_8055FFF0->vf14(a, b, c); }
+void fn_802E765C(s32 a, s32 b, s32 c) { gStreamBank->vf14(a, b, c); }
 
-void fn_802E7684(s32 a) { lbl_8055FFF0->vf20(a); }
+void fn_802E7684(s32 a) { gStreamBank->vf20(a); }
 
 StrmBank* CreateNullStreamBank(void) {
     OSGetConsoleType();

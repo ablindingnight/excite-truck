@@ -98,22 +98,22 @@ public:
 
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void fn_8012C4D8(void* res);
+void ReleaseResource(void* res);
 int ResourceExists(const char* name);
 void mrModelFixup(void* res, const char* name);
 s32 GetOrCreateModelInstance(const char* tag, void* res, int a, int b);
 void BuildModelDisplayLists(void* res);
 void fn_802C6FB4(void* res);
-void fn_802C703C(s32 h);
+void ReleaseModel(s32 h);
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 int FindJointMatrixByName(s32 model, const char* name, f32** out);
-void fn_802C744C(s32 model, const PlainValMatrix* m);
+void DrawWholeModel(s32 model, const PlainValMatrix* m);
 void GetRenderCamera(PlainValMatrix* cam);
 PlainValMatrix* GetCameraMatrix(void);
 void HandleFullscreenUnsupported(u32 color);
 void SetDrawAlpha(f32 a);
-void fn_802C9904(void);
+void ResetTevAlpha(void);
 void SwapAndRelocateMList(void* l, void* base);
 void SortAndInitializeRenderBatches(void* l);
 void ReleaseMList(void* l);
@@ -126,7 +126,7 @@ void DrawModelPriority(int a);
 void fn_802C7AD4(void);
 void fn_802C7730(PlainValMatrix* f);
 void PushCameraDepthScale(f32 a);
-void fn_802C967C(void);
+void RestoreCameraProjection(void);
 void DrawTerChunks(void);
 void CalculateBillboardFrame(PlainValMatrix* f);
 int fn_801EA470(void);
@@ -135,10 +135,10 @@ void DrawShadowVolumePass(int a);
 void fn_801F4DCC(void);
 void fn_80287A34(int a);
 void fn_802879E4(int a);
-int fn_801E85A4(void);
+int GetViewCount(void);
 int GetCurrentViewIndex(void);
 void* GetViewCamera(int i);
-f32 fn_801E8738(int i);
+f32 GetViewFov(int i);
 void ReflectWaterCamera(void* cam, f32 a);
 
 void InitGroundVis(void);
@@ -151,7 +151,7 @@ void fn_802B05D8(void);
 double cos(double x);
 double sin(double x);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -339,7 +339,7 @@ void fixup_display_list(GNode* root, u32 base) {
             break;
         }
         default:
-            fn_802E317C("fixup_display_list: unrecognized DisplayNodeType %d", n->type);
+            GamePanic("fixup_display_list: unrecognized DisplayNodeType %d", n->type);
             break;
         }
         n = n->next;
@@ -394,7 +394,7 @@ void init_display_list(GNode* root) {
             break;
         }
         default:
-            fn_802E317C("init_display_list: unexpected display node type %d", n->type);
+            GamePanic("init_display_list: unexpected display node type %d", n->type);
             break;
         }
         n = n->next;
@@ -470,7 +470,7 @@ int LoadGrafResource(const char* name) {
             init_display_list(gGrafResource->root);
             StartAllSprites();
         } else {
-            fn_802E317C("bad graf version %d", ver, 0x15);
+            GamePanic("bad graf version %d", ver, 0x15);
         }
     } else {
         InitGroundVis();
@@ -508,7 +508,7 @@ void UnloadGrafResource(void) {
     if (gGrafResource) {
         ReleaseGrafModels(gGrafResource->root);
         DeleteGrafModelHandlers();
-        fn_8012C4D8(gGrafResource);
+        ReleaseResource(gGrafResource);
         gGrafResource = 0;
     } else {
         ShutdownGroundVis();
@@ -546,16 +546,16 @@ void TrackMod::Unk1C(void) {}
 extern "C" {
 
 void fn_801EBD18(int view) {
-    if (fn_801E85A4() > 1) {
-        ReflectWaterCamera(GetViewCamera(view), fn_801E8738(view));
+    if (GetViewCount() > 1) {
+        ReflectWaterCamera(GetViewCamera(view), GetViewFov(view));
     }
 }
 
 void fn_801EBD70(void) {
     if (!gGrafResource) {
         fn_802B0144();
-        if (fn_801E85A4() == 1) {
-            ReflectWaterCamera(GetViewCamera(-1), fn_801E8738(-1));
+        if (GetViewCount() == 1) {
+            ReflectWaterCamera(GetViewCamera(-1), GetViewFov(-1));
         }
     }
 }
@@ -577,7 +577,7 @@ void fn_801EBDCC(void) {
             DrawModelPriority(2);
             DrawModelPriority(3);
             fn_80287A34(0);
-            fn_802C967C();
+            RestoreCameraProjection();
             FlushRenderQueue(2);
             fn_802879E4(0);
             DrawModelPriority(4);
@@ -620,7 +620,7 @@ void DrawSkyAndLightning(void) {
             cam.basis[2].x = 0.0f;
             cam.basis[2].y = 0.0f;
             cam.basis[2].z = 1.0f;
-            fn_802C744C(gSkyModel, &cam);
+            DrawWholeModel(gSkyModel, &cam);
         }
         lbl_804885E8[6]->Draw(0);
         WView* o = &fn_801E7E34()->views[GetCurrentViewIndex()];
@@ -651,8 +651,8 @@ void DrawSkyAndLightning(void) {
             m.basis[2].z = co;
             f32 k = 2.0f * o->lightning;
             SetDrawAlpha(1.0f < k ? 1.0f : k);
-            fn_802C744C(gLightningModel, &m);
-            fn_802C9904();
+            DrawWholeModel(gLightningModel, &m);
+            ResetTevAlpha();
         }
     } else {
         fn_802B05D8();
@@ -672,7 +672,7 @@ void fn_801EC11C(void) {
 void GrafReleaser::Visit(GModel* m, void* res, s32 handle) {
     if (m->handle != -1) {
         fn_802C6FB4(res);
-        fn_802C703C(m->handle);
+        ReleaseModel(m->handle);
     }
     if (m->kind == 1) {
         GetModelHandler(m)->Release(m);

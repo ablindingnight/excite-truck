@@ -16,7 +16,7 @@ inline s32 RaceCarRec::Air(void) const { return airborne; }
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
-extern RaceCarRec* lbl_804348E8[];
+extern RaceCarRec* gCarBodies[];
 
 // The HUD's stunt pop-up and a results line (StuntDisplay), and what hands them out (StuntFactory: the HUD,
 // the results list).
@@ -31,14 +31,14 @@ void* memset(void* d, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 void DebugPrint(const char* fmt, ...);                      // debug print
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 const char* GetLocalizedString(const char* key);  // localize
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);
 f32 GetDifficultyFloat(const char* name);  // tuning value
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score
-void fn_801CB6E4(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
+void AddAwardIntStat(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
 void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
 // The weak out-of-line copy of NearZero, which retail calls in some trackers while others expand it (the macro
 // below), as (NearZero)(x) so the macro does not expand: an inline NearZero function expands at every call
@@ -793,7 +793,7 @@ public:
             }
             if (!full && playing > 0) {
                 if (effect) {
-                    fn_801CB6E4(effect, car, playing);
+                    AddAwardIntStat(effect, car, playing);
                 }
                 playing = 0;
             }
@@ -805,7 +805,7 @@ public:
     void StopEffect(void) {
     if (playing > 0) {
         if (effect) {
-            fn_801CB6E4(effect, car, playing);
+            AddAwardIntStat(effect, car, playing);
         }
         playing = 0;
     }
@@ -834,7 +834,7 @@ public:
         count = 0;
         if (p > 0) {
             if (effect) {
-                fn_801CB6E4(effect, car, p);
+                AddAwardIntStat(effect, car, p);
             }
             playing = 0;
         }
@@ -1054,7 +1054,7 @@ f32 GetWorldFrameTime(void);
 }  // extern "C"
 int fn_80009C84(void);
 extern "C" {
-void fn_80206750(GameSound* s, int car, int pan);
+void RouteSoundToPlayer(GameSound* s, int car, int pan);
 }
 
 inline s32 Round(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
@@ -1124,7 +1124,7 @@ public:
         ground = 0.0f;
         jumps = 0;
         if (effects > 0) {
-            fn_801CB6E4(0x50204, car, effects);
+            AddAwardIntStat(0x50204, car, effects);
             effects = 0;
         }
     }
@@ -1338,7 +1338,7 @@ public:
     virtual void Reset(void) {
         CountTracker::Reset();
         if (spins > 0) {
-            fn_801CB6E4(0x48203, car, spins);
+            AddAwardIntStat(0x48203, car, spins);
             spins = 0;
         }
         rolls = 0;
@@ -1360,7 +1360,7 @@ public:
         Crash(rc);
         if (spins > 0) {
             if (spins > 0) {
-                fn_801CB6E4(0x48203, car, spins);
+                AddAwardIntStat(0x48203, car, spins);
                 spins = 0;
             }
             angle = 0.0f;
@@ -1425,7 +1425,7 @@ public:
             pan = 0;
         }
         if (snd) {
-            fn_80206750(snd, car2, pan);
+            RouteSoundToPlayer(snd, car2, pan);
         }
     }
     virtual f32 Rate(const RaceCarRec* rc);
@@ -1476,7 +1476,7 @@ inline f32 JumpComboTracker::Rate(const RaceCarRec* rc) {
     if (ground > 0.8f) {
         jumps = 0;
         if (effects > 0) {
-            fn_801CB6E4(0x50204, car, effects);
+            AddAwardIntStat(0x50204, car, effects);
             effects = 0;
         }
     }
@@ -1606,7 +1606,7 @@ inline f32 SpinTracker::Rate(const RaceCarRec* rc) {
         f27C += GetWorldFrameTime();
         if (rolls > 0 || f27C > 0.75f) {
             if (spins > 0) {
-                fn_801CB6E4(0x48203, car, spins);
+                AddAwardIntStat(0x48203, car, spins);
                 spins = 0;
             }
             angle = 0.0f;
@@ -1783,7 +1783,7 @@ inline CountSound::CountSound(const char* a, const char* b, int car) {
 
 extern "C" {
 static inline void LoadStuntRankData(Tracker* t) {
-    ValueTable* vt = fn_80131810("stunts.val");
+    ValueTable* vt = TryLoadValueTable("stunts.val");
     ValueTable* def = LoadValueTable("stuntdef.val");
     ValueNode* node;
     const char* name;
@@ -1986,7 +1986,7 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 
-int IsAiCar(int car) { return (u32)lbl_804348E8[car]->type == 'ACAR'; }
+int IsAiCar(int car) { return (u32)gCarBodies[car]->type == 'ACAR'; }
 
 
 Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed) {

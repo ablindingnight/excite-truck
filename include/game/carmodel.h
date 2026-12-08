@@ -1,7 +1,7 @@
 #ifndef GAME_CARMODEL_H
 #define GAME_CARMODEL_H
 // A race car as the world draws it (carmodel.cpp): its LOD models, the dashboard gauges and needle sliders, the
-// shadow LODs and the deform/x-ray state; lbl_80488648 holds the eight. One declaration for every unit (port ODR
+// shadow LODs and the deform/x-ray state; gCarModels holds the eight. One declaration for every unit (port ODR
 // work, 2026-11-16). NeedleSlider was carmodel.cpp's Slider (uiwidget.h's UI Slider owns that name). Names
 // unproven apart from the mangled CarModel/PlayerCarModel/Gauge.
 #include "game/common.h"

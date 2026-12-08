@@ -167,7 +167,7 @@ void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 extern "C" ValueTable* LoadValueTable(const char* name);
 extern "C" void FreeValueTable(ValueTable* t);
-extern "C" u8* fn_802CAC28(const char* name, int flags);
+extern "C" u8* LoadTextureByName(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 
 extern s32 lbl_8055F2E8;

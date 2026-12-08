@@ -44,7 +44,7 @@ void* memset(void* dst, int c, size_t n);
 void* MemAllocType1(const char* name, u32 size);  // alloc
 void MemFreeType1(void* p);                      // free
 ValueTable* LoadValueTable(const char* name);
-ValueTable* fn_80131810(const char* name);
+ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 s32 LerpPackedColor(s32 a, s32 b, f32 t);
@@ -68,7 +68,7 @@ void DrawModelShadowVolume(s32 model, const CarUIFrame* f, s32 mat, f32 t);
 u32 ParseHexMask(const char* s);
 const CarUIFrame* GetCameraMatrix(void);
 void SetRenderLightDirection(const Vec* dir);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 
@@ -284,7 +284,7 @@ void CarUIModel::LoadEfx(const char* path) {
         ValueNode* n;
         char file[0x100];
         SafeSprintf(file, 0x100, "%s/efxmesh.val", path);
-        ValueTable* t = fn_80131810(file);
+        ValueTable* t = TryLoadValueTable(file);
         if (!t) {
             efx = -1;
             numBones = 0;
@@ -307,7 +307,7 @@ void CarUIModel::LoadEfx(const char* path) {
                 groupMask = -1;
             }
         } else {
-            fn_802E317C("carmodelview: %s has no boneset table", file);
+            GamePanic("carmodelview: %s has no boneset table", file);
         }
         if (t->HasChild("at_rest")) {
             ValV3 zero(0.0f, 0.0f, 0.0f);
@@ -476,10 +476,10 @@ int fn_8012CC20(AsyncResourceSet* s, const char* name);
 void DeleteAsyncResourceSet(AsyncResourceSet* s);
 int ResourceExists(const char* name);
 void WaitForResourceSet(const char* name);
-void fn_8012E96C(const char* name);
+void WaitForAsyncResourceSet(const char* name);
 f32 fn_801DCF48(void*, f32, f32);  // (GVec* normal, x, z) in heightfld.cpp: ground height
 void FindJointMatrixByName(s32 model, const char* name, const CarUIFrame** f);
-void fn_801EFF4C(void);
+void InitWheelMods(void);
 void FreeWheelMods(void);
 void CalculateBillboardFrame(void* p);
 void LoadEnvironmentMaps(int a);
@@ -503,20 +503,20 @@ void RestoreUIStuntFog(void);
 void ShutdownGroundVis(void);
 void BuildVisibleGround(const CarUIFrame* f);
 void fn_802B016C(void);
-u8 fn_802C2C00(u8 a);
+u8 SetFogEnabled(u8 a);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
-void fn_802C2BB8(f32* a, f32* b, f32* c);
-void fn_802C744C(s32 model, const CarUIFrame* f);
+void GetFogRange(f32* a, f32* b, f32* c);
+void DrawWholeModel(s32 model, const CarUIFrame* f);
 void fn_802C7730(void* p);
 void GetModelBox(s32 model, Vec* box);
 f32 GetModelRadius(s32 model);
-void fn_802C7A00(void);
+void ClearTextureRemaps(void);
 void SetRenderCamera(const CarUIFrame* f);
 void SetRenderClearColor(int a);
-void fn_802C87B4(int a, int b, s32 w, s32 h);
-void fn_802C88BC(int a);
+void SetRenderViewport(int a, int b, s32 w, s32 h);
+void ClearRenderScreen(int a);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
 void FillScreen(u32 a);
 f32 fn_802C9744(void);
@@ -524,12 +524,12 @@ void SetupCameraProjection(f32 a, f32 b, f32 c);
 void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
 u32 SetFogColor(u32 c);
 void SetRenderAmbientColor(u32 c);
-void fn_802C9994(u32 c);
+void SetRenderLightColor(u32 c);
 f32 SetRenderLightScale(f32 a);
-f32 fn_802C9A50(void);
+f32 GetWidescreenScale(void);
 int fn_802C9C8C(u32 a);
 void CopyScreenTexture(void);
-s32 fn_802CAC28(const char* name, int flags);
+s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 int IsTakingScreenshot(void);
 void DebugPrint(const char* fmt, ...);
@@ -673,7 +673,7 @@ static inline void RemoveIdleLoader(ResourceLoader* loader, ResourceLoader** slo
 }
 
 static inline void ReportNoIdleLoader(void) {
-    fn_802E317C("ResourceLoader::DestroyOne - didn't find an idle ResourceLoader - did you forget to call "
+    GamePanic("ResourceLoader::DestroyOne - didn't find an idle ResourceLoader - did you forget to call "
                 "ResourceLoader::Unload?");
 }
 
@@ -864,7 +864,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         f32 offX = 0.0f;
         f32 b;
         f32 offY = offX;
-        int w2 = (f32)ceil(w / fn_802C9A50());
+        int w2 = (f32)ceil(w / GetWidescreenScale());
         f32 hw;
         f32 hh;
         f32 cx;
@@ -1004,7 +1004,7 @@ void CarUIScreen::Init(const char* view) {
     if (view) {
         LoadView(view);
     }
-    tex = fn_802CAC28("showtile.tex", 0);
+    tex = LoadTextureByName("showtile.tex", 0);
     CreateLoader();
     CreateLoader();
     model = new ("CarUISM") CarUIModel;
@@ -1048,9 +1048,9 @@ void LoadResourceFiles(int a) {
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
     WaitForResourceSet("race.res");
-    fn_8012E96C("swlmap.tex");
+    WaitForAsyncResourceSet("swlmap.tex");
     LoadEnvironmentMaps(a != 0);
-    fn_801EFF4C();
+    InitWheelMods();
     lbl_8055F330 = 0;
     InitUIStuntEmitters();
 }
@@ -1063,7 +1063,7 @@ void fn_8025567C(void) {
     FreeUIStuntEmitters();
     FreeWheelMods();
     FreeEnvMaps();
-    fn_802C7A00();
+    ClearTextureRemaps();
 }
 
 }  // extern "C"
@@ -1298,8 +1298,8 @@ void CarUIScreen::SetupCamera(void) {
         DebugPrint("%s", "GC: so no one is actually clearing the backbuffer besides me");
     }
     SetRenderClearColor(0);
-    fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
-    fn_802C88BC(-1);
+    SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
+    ClearRenderScreen(-1);
 }
 
 struct LightDirs {
@@ -1438,7 +1438,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     }
     BeginTexturedDrawWorld(tex);
     fn_802C8DB8(v, 301, idx, 1350);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 struct ColorState {
@@ -1469,7 +1469,7 @@ void CarUIScreen::Draw(void) {
     } else {
         SetRenderAmbientColor(0x555766);
     }
-    fn_802C9994(0xFFF5D9);
+    SetRenderLightColor(0xFFF5D9);
     u8 env[0x30];
     CalculateBillboardFrame(env);
     fn_802C7730(env);
@@ -1490,7 +1490,7 @@ void CarUIScreen::Draw(void) {
             id.pos.x = cam.pos.x;
             id.pos.y = cam.pos.y;
             id.pos.z = cam.pos.z;
-            fn_802C744C(bg, f);
+            DrawWholeModel(bg, f);
         } else {
             DrawModelMasked(bg, f, 0, 1);
         }
@@ -1510,9 +1510,9 @@ void CarUIScreen::Draw(void) {
     }
     ColorState st;
     if (tint) {
-        st.alpha = fn_802C2C00(1);
+        st.alpha = SetFogEnabled(1);
         st.color = SetFogColor(0xFF000000);
-        fn_802C2BB8(&st.a, &st.b, &st.c);
+        GetFogRange(&st.a, &st.b, &st.c);
         SetBackgroundColor(1.0f, 1.01f, 1.0f);
     } else {
         memset(&st, 0, 0x14);
@@ -1529,7 +1529,7 @@ void CarUIScreen::Draw(void) {
     if (tint) {
         SetFogColor(st.color);
         SetBackgroundColor(st.a, st.b, st.c);
-        fn_802C2C00(st.alpha);
+        SetFogEnabled(st.alpha);
     }
     if (bg != -1) {
         CarUIFrame id;

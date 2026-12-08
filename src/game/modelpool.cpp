@@ -6,7 +6,7 @@ extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
 char* strcpy(char* d, const char* s);
 void fn_802C6FB4(s32 model);
-void fn_802C703C(s32 inst);
+void ReleaseModel(s32 inst);
 void mrModelFixup(u8* data, const char* name);
 void BuildModelDisplayLists(s32 model);
 s32 GetOrCreateModelInstance(const char* name, s32 model, int a, int b);
@@ -47,7 +47,7 @@ struct ModelSlot {
     void Unload(void) {
         if (state == 2) {
             fn_802C6FB4(model);
-            fn_802C703C(inst);
+            ReleaseModel(inst);
             inst = -1;
             model = 0;
             state = 3;

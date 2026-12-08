@@ -11,10 +11,10 @@ const f32 lbl_80564D50 = 2;
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 double ceil(double x);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_8012E96C(const char* name);
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void WaitForAsyncResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
-void fn_8012C4D8(void* res);
+void ReleaseResource(void* res);
 int GetLayerWeight(short x, short z, int layer);  // layer weight
 f32 fn_801DCF48(int a, f32 x, f32 z);         // terrain height
 }
@@ -63,7 +63,7 @@ int GetFanGridCellCount(short size) {
 
 void LoadFanInfoFile(void) {
     const char* name = "faninfo.fnf";
-    fn_8012E96C(name);
+    WaitForAsyncResourceSet(name);
     lbl_8055FACC = 0;
     u32 version;
     u32 size;
@@ -99,9 +99,9 @@ void LoadFanInfoFile(void) {
             }
             lbl_8055FACC = 1;
         } else {
-            fn_802E317C("faninfo: Bad finfo ver %d", version);
+            GamePanic("faninfo: Bad finfo ver %d", version);
         }
-        fn_8012C4D8(data);
+        ReleaseResource(data);
     }
 }
 

@@ -86,12 +86,12 @@ extern "C" {
 void* memset(void* p, int c, u32 n);
 double sqrt(double x);
 void QuatSlerp(TQuat* out, const TQuat* a, const TQuat* b, f32 t);  // slerp
-void fn_8018ADA4(CarBody* b, f32 v);
-void fn_8018ADB4(CarBody* b, f32 v);
-void fn_8018ADBC(CarBody* b, f32 v);
+void SetCarSteering(CarBody* b, f32 v);
+void SetCarThrottle(CarBody* b, f32 v);
+void SetCarBrake(CarBody* b, f32 v);
 void fn_8018ADC4(CarBody* b, f32 v);
-void fn_8018ADCC(CarBody* b, f32 v);
-void fn_8018ADD4(CarBody* b, s32 v);
+void SetCarHandbrake(CarBody* b, f32 v);
+void RequestCarGear(CarBody* b, s32 v);
 Link* GetDeityCarByIndex(int car);
 void UpdateCarPhysics(int car, RMtx* m, RVec3* vel, RVec3* avel);
 int fn_801E89EC(void);
@@ -242,21 +242,21 @@ void NetCar::Update(void) {
         avel.x = 0.0f;
         avel.y = 0.0f;
         avel.z = 0.0f;
-        fn_8018ADBC(this, 0.0f);
-        fn_8018ADB4(this, 0.0f);
+        SetCarBrake(this, 0.0f);
+        SetCarThrottle(this, 0.0f);
         fn_8018ADC4(this, 0.0f);
         linkObj->Ready();
         UpdateCarPhysics(index, &mtx, &vel, &avel);
     }
     if (!waiting && state == 3) {
-        fn_8018ADA4(this, ptab[0].throttle);
-        fn_8018ADCC(this, 0.0f);
+        SetCarSteering(this, ptab[0].throttle);
+        SetCarHandbrake(this, 0.0f);
         if (ptab[0].gear != -1) {
-            fn_8018ADD4(this, ptab[0].gear);
+            RequestCarGear(this, ptab[0].gear);
         }
         fn_8018ADC4(this, 0.0f);
-        fn_8018ADBC(this, ptab[0].steer);
-        fn_8018ADB4(this, ptab[0].brake);
+        SetCarBrake(this, ptab[0].steer);
+        SetCarThrottle(this, ptab[0].brake);
         gProxerPtr->SortCar(index);
         if ((l != 2 || lastLink != 0) && l != 0) {
             Predict();

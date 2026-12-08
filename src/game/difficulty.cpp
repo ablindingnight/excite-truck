@@ -10,7 +10,7 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
-void fn_802E317C(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 }
@@ -80,7 +80,7 @@ public:
             v = Find(key);
         }
         if (!v) {
-            fn_802E317C("Difficulty: \"%s\" was not found", key);
+            GamePanic("Difficulty: \"%s\" was not found", key);
         }
         return v;
     }
@@ -131,11 +131,11 @@ int FindDifficultyLevelIndex(const char* name) {
             return i;
         }
     }
-    fn_802E317C("Difficulty: can't find a difficulty level named '%s'", name);
+    GamePanic("Difficulty: can't find a difficulty level named '%s'", name);
     return 0;
 }
 
-int fn_80204BB4(const char* name) { return FindDifficultyLevelIndex(name); }
+int GetDifficultyLevelIndex(const char* name) { return FindDifficultyLevelIndex(name); }
 
 void InitializeDifficulty(void) {
     lbl_8055ED58 = 1;

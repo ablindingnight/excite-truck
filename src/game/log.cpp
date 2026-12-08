@@ -49,7 +49,7 @@ void Abend(const char* msg) {
     }
 }
 
-void fn_802E317C(const char* fmt, ...) {
+void GamePanic(const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
     fn_802E3028(fmt, args, "PANIC: ");

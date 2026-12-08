@@ -6,7 +6,7 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
@@ -57,13 +57,13 @@ void CarStatsInit(void) {
                     break;
                 }
                 if (k >= MAX_CAR_STATS) {
-                    fn_802E317C("stat table for %s has too many stats (limit: %d)", cs->chassis, MAX_CAR_STATS);
+                    GamePanic("stat table for %s has too many stats (limit: %d)", cs->chassis, MAX_CAR_STATS);
                 }
                 cs->stats[k].name = entry->GetValue(name_key);
                 cs->stats[k].value = entry->GetIntValue(value_key);
             }
             if (k == 0) {
-                fn_802E317C("stat table for %s has no stats! (maybe you didn't number from 1)", cs->chassis);
+                GamePanic("stat table for %s has no stats! (maybe you didn't number from 1)", cs->chassis);
             }
         }
     }
@@ -75,7 +75,7 @@ CarStats* CarStatsLookup(const char* chassis) {
             return &gCarStatsArray[i];
         }
     }
-    fn_802E317C("CarStatsLookup: no such car as %s, AFAIK", chassis);
+    GamePanic("CarStatsLookup: no such car as %s, AFAIK", chassis);
     return NULL;
 }
 

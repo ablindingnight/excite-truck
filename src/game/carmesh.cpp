@@ -5,8 +5,8 @@
 
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
-int fn_8012C4D8(void* p);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+int ReleaseResource(void* p);
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 struct MeshVert {
@@ -113,10 +113,10 @@ void* LoadCarMesh(const char* name) {
     bool swap = true;
     u32* mesh = (u32*)ResourceGet(name, 'CMsh', &version, 0, 0, &swap);
     if (!mesh) {
-        fn_802E317C("could not load car mesh %s", name);
+        GamePanic("could not load car mesh %s", name);
     }
     if (version) {
-        fn_802E317C("car mesh version mismatch: %d != %d", version, 0);
+        GamePanic("car mesh version mismatch: %d != %d", version, 0);
     }
     if (swap) {
         for (int i = 0; i < 8; i++) {
@@ -127,6 +127,6 @@ void* LoadCarMesh(const char* name) {
     return mesh;
 }
 
-void fn_801D21B4(void* mesh) { fn_8012C4D8(mesh); }
+void fn_801D21B4(void* mesh) { ReleaseResource(mesh); }
 
 }  // extern "C"

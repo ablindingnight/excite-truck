@@ -12,9 +12,9 @@ extern "C" {
 void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
 void MemFreeType1(void* p);                     // MemFree
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
-void fn_8012C4D8(void* res);
+void ReleaseResource(void* res);
 void fn_802DB2C8(void* src, int x, int y);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 void* memset(void* dst, int c, u32 n);
 u32 strlen(const char* s);
 int abs(int x);
@@ -74,7 +74,7 @@ extern const u32 lbl_8055FBF0 = gxColor(0xFF, 0, 0);
 extern const u32 lbl_8055FBF4 = gxColor(0xFF, 0, 0xFF);
 extern const u32 lbl_8055FBF8 = gxColor(0xFF, 0xFF, 0);
 extern const u32 lbl_8055FBFC = gxColor(0xFF, 0xFF, 0xFF);
-gxCanvas* lbl_8055FC00;
+gxCanvas* gCurrentCanvas;
 
 // Default canvas format (vidsetup writes it). 8-aligned type: retail .sdata keeps the "canvas" literal at +8,
 // after 7 zero bytes (user-approved layout 2026-12-01; the struct form itself is unproven).
@@ -110,7 +110,7 @@ void FreeCanvasPixels(gxCanvas* c) {
     memset(c, 0, sizeof(gxCanvas));
 }
 
-gxCanvas* LoadAndSwapCanvas(const char* name) {
+gxCanvas* gxCanvasGet(const char* name) {
     u32 ver;
     u32 size;
     u8 swapped;
@@ -136,15 +136,15 @@ gxCanvas* LoadAndSwapCanvas(const char* name) {
                 }
             }
         } else {
-            fn_802E317C("gxCanvasGet(%s): wrong ver (%x != %x)", name, ver, 1);
+            GamePanic("gxCanvasGet(%s): wrong ver (%x != %x)", name, ver, 1);
         }
     } else {
-        fn_802E317C("gxCanvasGet(%s) fails", name);
+        GamePanic("gxCanvasGet(%s) fails", name);
     }
     return c;
 }
 
-void fn_802C2FC4(gxCanvas* c) { fn_8012C4D8(c); }
+void fn_802C2FC4(gxCanvas* c) { ReleaseResource(c); }
 
 void ClampCanvasCoordinates(gxCanvas* c, int x0, int y0, int x1, int y1) {
     c->cx0 = x0 >= 0 ? x0 : 0;
@@ -161,8 +161,8 @@ void SetCanvasCoordinates(gxCanvas* c) {
 }
 
 gxCanvas* SetCurrentCanvas(gxCanvas* c) {
-    gxCanvas* old = lbl_8055FC00;
-    lbl_8055FC00 = c;
+    gxCanvas* old = gCurrentCanvas;
+    gCurrentCanvas = c;
     return old;
 }
 
@@ -244,7 +244,7 @@ void SetCanvasPixel16(int x, int y, u32 color);
 void SetPixelColor(int x, int y, u32 color);
 
 void gxPoint(int x, int y, u32 color) {
-    gxCanvas* c = lbl_8055FC00;
+    gxCanvas* c = gCurrentCanvas;
     if (c->flags & 4) {
         return;
     }
@@ -254,25 +254,25 @@ void gxPoint(int x, int y, u32 color) {
     } else if (fmt == 5) {
         SetPixelColor(x, y, color);
     } else {
-        fn_802E317C("gxPoint: bad format %d", gxFmt(c));
+        GamePanic("gxPoint: bad format %d", gxFmt(c));
     }
 }
 
 void SetCanvasPixel16(int x, int y, u32 color) {
-    if (IsPointInCanvas(lbl_8055FC00, x, y)) {
+    if (IsPointInCanvas(gCurrentCanvas, x, y)) {
         u16 v = color >> 16;
-        if (lbl_8055FC00->fmt == 3) {
+        if (gCurrentCanvas->fmt == 3) {
             v = color;
         }
-        *GetPixelAddress(lbl_8055FC00, x, y) = v;
+        *GetPixelAddress(gCurrentCanvas, x, y) = v;
     }
 }
 
 static inline u32 gx565To8888(u32 c) { return 0xFF000000 | ((c & 0xF800) << 8) | ((c & 0x7E0) << 5) | ((c & 0x1F) << 3); }
 
 void SetPixelColor(int x, int y, u32 color) {
-    if (IsPointInCanvas(lbl_8055FC00, x, y)) {
-        u32* p = GetCanvasPixel32(lbl_8055FC00, x, y);
+    if (IsPointInCanvas(gCurrentCanvas, x, y)) {
+        u32* p = GetCanvasPixel32(gCurrentCanvas, x, y);
         *p = gx565To8888(color >> 16);
     }
 }
@@ -282,7 +282,7 @@ void DrawRectangleFilled(int x0, int y0, int x1, int y1, u32 color);
 void DrawColoredRectangle(int x0, int y0, int x1, int y1, u32 color);
 
 void FillCanvasRect(int x0, int y0, int x1, int y1, u32 color) {
-    gxCanvas* c = lbl_8055FC00;
+    gxCanvas* c = gCurrentCanvas;
     if (gxIs16(c->fmt)) {
         if (c->fmt != 1) {
             DrawFilledRectangle(x0, y0, x1, y1, color);
@@ -298,17 +298,17 @@ void DrawFilledRectangle(int x0, int y0, int x1, int y1, u32 color) {
     if (x1 == x0 || y1 == y0) {
         return;
     }
-    if (!ClipRectCoordinates(lbl_8055FC00, &x0, &y0, &x1, &y1)) {
+    if (!ClipRectCoordinates(gCurrentCanvas, &x0, &y0, &x1, &y1)) {
         return;
     }
     u16 v = color >> 16;
     int w = x1 - x0;
     int h = y1 - y0;
-    if (lbl_8055FC00->fmt == 3) {
+    if (gCurrentCanvas->fmt == 3) {
         v = color;
     }
-    u16* p = GetPixelAddress(lbl_8055FC00, x0, y0);
-    int skip = (lbl_8055FC00->stride - w * 2) / 2;
+    u16* p = GetPixelAddress(gCurrentCanvas, x0, y0);
+    int skip = (gCurrentCanvas->stride - w * 2) / 2;
     do {
         int n = w;
         do {
@@ -322,15 +322,15 @@ void DrawRectangleFilled(int x0, int y0, int x1, int y1, u32 color) {
     if (x1 == x0 || y1 == y0) {
         return;
     }
-    if (!ClipRectCoordinates(lbl_8055FC00, &x0, &y0, &x1, &y1)) {
+    if (!ClipRectCoordinates(gCurrentCanvas, &x0, &y0, &x1, &y1)) {
         return;
     }
     u32 v;
     int w = x1 - x0;
     int h = y1 - y0;
     v = gx565To8888(color >> 16);
-    u32* p = GetCanvasPixel32(lbl_8055FC00, x0, y0);
-    int skip = (lbl_8055FC00->stride - w * 4) / 4;
+    u32* p = GetCanvasPixel32(gCurrentCanvas, x0, y0);
+    int skip = (gCurrentCanvas->stride - w * 4) / 4;
     do {
         int n = w;
         do {
@@ -345,7 +345,7 @@ void DrawColoredRectangle(int x0, int y0, int x1, int y1, u32 color) {
     if (x1 == x0 || y1 == y0) {
         return;
     }
-    if (!ClipRectCoordinates(lbl_8055FC00, &x0, &y0, &x1, &y1)) {
+    if (!ClipRectCoordinates(gCurrentCanvas, &x0, &y0, &x1, &y1)) {
         return;
     }
     u16 v;
@@ -353,8 +353,8 @@ void DrawColoredRectangle(int x0, int y0, int x1, int y1, u32 color) {
     int h = y1 - y0;
     int b = (color & 0x1F) << 3;
     v = (b >> 4) | (((color >> 2) & 0xF0) | ((color >> 3) & 0xF00));
-    u16* p = GetPixelAddress(lbl_8055FC00, x0, y0);
-    int skip = (lbl_8055FC00->stride - w * 2) / 2;
+    u16* p = GetPixelAddress(gCurrentCanvas, x0, y0);
+    int skip = (gCurrentCanvas->stride - w * 2) / 2;
     do {
         int n = w;
         do {
@@ -383,7 +383,7 @@ void CopyCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     } else if (src->fmt == 5 && gxIs16(dst->fmt)) {
         CopyCanvas32To16(src, x0, y0, x1, y1, dst, dx, dy);
     } else {
-        fn_802E317C("unsupported copy (%d -> %d)", gxFmt(src), gxFmt(dst));
+        GamePanic("unsupported copy (%d -> %d)", gxFmt(src), gxFmt(dst));
     }
 }
 
@@ -395,7 +395,7 @@ void BlitCanvasAlpha(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* ds
     } else if (src->fmt == 5 && gxIs16(dst->fmt)) {
         AlphaBlitCanvasTo16(src, x0, y0, x1, y1, dst, dx, dy);
     } else {
-        fn_802E317C("unsupported alpha blit (%d -> %d)", gxFmt(src), gxFmt(dst));
+        GamePanic("unsupported alpha blit (%d -> %d)", gxFmt(src), gxFmt(dst));
     }
 }
 
@@ -471,7 +471,7 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
             d += dskip;
         } while (--h > 0);
     } else {
-        fn_802E317C("copy_16_to_16: can't convert from %d to %d", src->fmt, dst->fmt);
+        GamePanic("copy_16_to_16: can't convert from %d to %d", src->fmt, dst->fmt);
     }
 }
 
@@ -524,7 +524,7 @@ void CopyCanvasRegionWithFormatConversion(gxCanvas* src, int x0, int y0, int x1,
             d += dskip;
         } while (--h > 0);
     } else {
-        fn_802E317C("Can't copy from %d to %d", src->fmt, dst->fmt);
+        GamePanic("Can't copy from %d to %d", src->fmt, dst->fmt);
     }
 }
 
@@ -564,19 +564,19 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
             d += dskip;
         } while (--h > 0);
     } else {
-        fn_802E317C("Unsupported copy format: %d -> %d", src->fmt, dst->fmt);
+        GamePanic("Unsupported copy format: %d -> %d", src->fmt, dst->fmt);
     }
 }
 
 void BlitCanvasToScreen(gxCanvas* src, int x, int y) {
-    if (lbl_8055FC00->flags & 4) {
+    if (gCurrentCanvas->flags & 4) {
         fn_802DB2C8(src, x, y);
         return;
     }
-    CopyCanvasRegion(src, 0, 0, src->w, src->h, lbl_8055FC00, x, y);
+    CopyCanvasRegion(src, 0, 0, src->w, src->h, gCurrentCanvas, x, y);
 }
 
-void DrawCanvasRegion(gxCanvas* src, int x, int y) { BlitCanvasAlpha(src, 0, 0, src->w, src->h, lbl_8055FC00, x, y); }
+void DrawCanvasRegion(gxCanvas* src, int x, int y) { BlitCanvasAlpha(src, 0, 0, src->w, src->h, gCurrentCanvas, x, y); }
 
 // ARGB4444 source over a 555/565 destination.
 void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
@@ -621,7 +621,7 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
             d += dskip;
         } while (--h > 0);
     } else {
-        fn_802E317C("unsupported alpha blit format");
+        GamePanic("unsupported alpha blit format");
     }
 }
 
@@ -678,7 +678,7 @@ void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
             d = (u16*)((u8*)d + destinationRowBytes);
         } while (--h > 0);
     } else {
-        fn_802E317C("unsupported alpha blit format");
+        GamePanic("unsupported alpha blit format");
     }
 }
 
@@ -767,7 +767,7 @@ gxStamp* LoadStampWithVersionCheck(const char* name) {
     gxStamp* st = (gxStamp*)ResourceGet(name, 'STMP', &ver, &size, 0, &swapped);
     if (st) {
         if (ver != 3) {
-            fn_802E317C("Wrong stamp version in \"%s\": %x (expecting %x)", name, ver, 3);
+            GamePanic("Wrong stamp version in \"%s\": %x (expecting %x)", name, ver, 3);
         }
         if (swapped) {
             SwapWordV(&st->w);
@@ -795,7 +795,7 @@ gxStamp* LoadStampWithVersionCheck(const char* name) {
 
 void FreeStamp(gxStamp* st) {
     if (st) {
-        fn_8012C4D8(st);
+        ReleaseResource(st);
     }
 }
 
@@ -813,7 +813,7 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     int col;
     int rowEnd;
     u8 k;
-    gxCanvas* c = lbl_8055FC00;
+    gxCanvas* c = gCurrentCanvas;
     if (c->flags & 4) {
         return;
     }
@@ -842,7 +842,7 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     }
     for (; row < rowEnd; row++) {
         run = st->rows[st->h * frame + row];
-        u16* d = GetPixelAddress(lbl_8055FC00, ox, row + oy);
+        u16* d = GetPixelAddress(gCurrentCanvas, ox, row + oy);
     col = 0;
     while (col < colEnd) {
         n = *run++;

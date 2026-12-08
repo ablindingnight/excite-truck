@@ -30,19 +30,19 @@ struct DCam {
 };
 
 extern "C" {
-s32 fn_802CAC28(const char* name, int a);
+s32 LoadTextureByName(const char* name, int a);
 void gxForgetTexture(s32 tex);
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
-void fn_802C744C(s32 model, const DbgFrame* m);
+void DrawWholeModel(s32 model, const DbgFrame* m);
 void GetModelBounds(s32 model, f32* x0, f32* y0, f32* z0, f32* x1, f32* y1, f32* z1);
 void BeginTexturedDrawWorld(s32 tex);
 int BeginStripDraw(int prim);
-void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
-void fn_802C8E48(void);
-void fn_802C8D74(void);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
+void EndStripDraw(void);
+void EndTexturedDraw(void);
 void fn_802C8DB8(DVtx* v, int nv, const u16* idx, int ni);
-void fn_802C9904(void);
+void ResetTevAlpha(void);
 DCam* GetCameraMatrix(void);
 }
 
@@ -132,34 +132,34 @@ void DrawDebugFrameAxes(const DbgFrame* m, u32 c0, u32 c1) {
             pos.x += m->pos.x;
             pos.y += m->pos.y;
             pos.z += m->pos.z;
-            fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
+            AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
             TAddSTo(&pos, &m->z, 2.0f);
-            fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
+            AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
         }
         TAddSTo(&pos, &m->x, 2.0f);
-        fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 0);
+        AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 0);
         TAddSTo(&pos, &m->y, 2.0f);
         TAddSTo(&pos, &m->x, -2.0f);
-        fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
+        AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
         TAddSTo(&pos, &m->x, 2.0f);
-        fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
+        AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
         TAddSTo(&pos, &m->z, -2.0f);
-        fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 0);
+        AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 0);
         TAddSTo(&pos, &m->x, -2.0f);
-        fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 0);
+        AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 0);
         TAddSTo(&pos, &m->y, -2.0f);
         TAddSTo(&pos, &m->x, 2.0f);
-        fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
+        AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
         TAddSTo(&pos, &m->x, -2.0f);
-        fn_802C8E00(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
-        fn_802C8E48();
+        AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
+        EndStripDraw();
     }
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void LoadDebugGeometry(void) {
     f32 x0, y0, x1, y1, z0, z1;
-    gDebugWhiteTexture = fn_802CAC28("white_zr.tex", 0);
+    gDebugWhiteTexture = LoadTextureByName("white_zr.tex", 0);
     gDebugSphereModel = mrModelLoad("sphere.mod", 0, 0);
     GetModelBounds(gDebugSphereModel, &x0, &y0, &z0, &x1, &y1, &z1);
     lbl_8055EA68 = (f32)__fabs(y1 - y0) / 2;
@@ -203,8 +203,8 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     u16 idx[6] = {0, 1, 2, 0, 4, 3};
     BeginTexturedDrawWorld(gDebugWhiteTexture);
     fn_802C8DB8(v, 5, idx, 6);
-    fn_802C8D74();
-    fn_802C9904();
+    EndTexturedDraw();
+    ResetTevAlpha();
 }
 
 static inline void ScaleFrame(DbgFrame* m, f32 s) {
@@ -228,7 +228,7 @@ void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
     m.pos.x = pos->x;
     m.pos.y = pos->y;
     m.pos.z = pos->z;
-    fn_802C744C(gDebugSphereModel, &m);
+    DrawWholeModel(gDebugSphereModel, &m);
 }
 
 // Box of the given width from a to b.
@@ -281,8 +281,8 @@ void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
     v[2].pos.z += cam->right.z * (0.866f * -size);
     BeginTexturedDrawWorld(gDebugWhiteTexture);
     fn_802C8DB8(v, 3, idx, 3);
-    fn_802C8D74();
-    fn_802C9904();
+    EndTexturedDraw();
+    ResetTevAlpha();
 }
 
 // Red/green/blue axis bars of the frame.

@@ -29,7 +29,7 @@ f32 GetDifficultyFloat(const char* name);          // tuning value
 const char* GetDifficultyTuningString(const char* name);  // tuning string
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 GetCenterLineLength(void);                      // center line length
-s32 fn_800081F0(const void* race);                // laps
+s32 GetEventLaps(const void* race);                // laps
 }  // extern "C"
 f32 Max(float, float);
 extern "C" {
@@ -277,7 +277,7 @@ extern "C" {
 
 f32 GetOrbitRaceLength(const void* race) {
     f32 len = GetCenterLineLength();
-    return len * fn_800081F0(race);
+    return len * GetEventLaps(race);
 }
 
 /* Helper name unproven: reads the role entries of the orbit table. */
@@ -529,9 +529,9 @@ static inline void UpdateCar(OrbitCarState* s, OrbitCar* car) {
         crazy = diff > gOrbitConfigParams.crazyLon;
         if (diff > gOrbitConfigParams.switchLon && IsOrbitTimePast(&s->laneTime)) {
             if (crazy) {
-                fn_80156A40()->Switch(s->id, 1);
+                GetRacingLines()->Switch(s->id, 1);
             } else {
-                fn_80156A40()->Switch(s->id, 0);
+                GetRacingLines()->Switch(s->id, 0);
             }
             SetOrbitTimer(&s->laneTime, 7.0f, 15.0f);
         }

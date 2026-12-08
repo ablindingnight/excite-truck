@@ -84,14 +84,14 @@ double fmod(double x, double y);
 double ceil(double x);
 double sin(double x);
 double cos(double x);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void DebugPrint(const char* fmt, ...);  // debug print
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 f32 GetWorldTime(void);
-int fn_801E85A4(void);
+int GetViewCount(void);
 int LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)
 void FreeTextBuffer(void);
-int fn_80232B70(int font);
+int GetGTextFontHeight(int font);
 int gTextGetFont(const char* name);
 void ReleaseGTextFont(int font);
 f32 CalculateTextWidth(int font, const char* text, f32 scale);
@@ -112,7 +112,7 @@ int fn_80137C74(void);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void fn_802C8DB8(Vertex* v, int nv, const u16* idx, int ni);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 int GetTopUIContext(void);
 void BeginTexturedDrawWithMatrix(s32 tex, int unk);
 void BeginTriStrip(int n);
@@ -279,12 +279,12 @@ const char* lbl_80558AA0 = "centerrows2.art";
 
 QueuedRect gQueuedRectangles[256];
 ScreenBox lbl_80350EB0;
-ScreenBox lbl_80350EC4;
+ScreenBox gDashScreenBox;
 ScreenBox lbl_80350ED8[4];
-ViewLayout lbl_80350F28[4];
+ViewLayout gPlayerViewLayouts[4];
 DashRowList lbl_80350F88;  // left rows
 DashRowList lbl_80351214;  // right rows
-DashRowList lbl_803514A0;  // centre rows
+DashRowList gDashCenterRows;  // centre rows
 BoxInfo lbl_80351738;
 
 int gDashTextFont;  // font
@@ -569,7 +569,7 @@ void DrawDashBarRows(int player) {
 }
 
 f32 GetCenterItemScale(int type) {
-    if (fn_801E85A4() > 2) {
+    if (GetViewCount() > 2) {
         return 1.0f;
     }
     switch (type) {
@@ -582,7 +582,7 @@ f32 GetCenterItemScale(int type) {
     case 14:
         return 1.0f;
     default:
-        fn_802E317C("get_center_item_scale(%d) - not a center (DCIT_) item!", type);
+        GamePanic("get_center_item_scale(%d) - not a center (DCIT_) item!", type);
         break;
     }
     return 1.0f;
@@ -599,7 +599,7 @@ u32 GetCenterItemColor(int type) {
     case 14:
         return 0xFFFFAC00;
     default:
-        fn_802E317C("get_center_item_color(%d) - not a center (DCIT_) item!", type);
+        GamePanic("get_center_item_color(%d) - not a center (DCIT_) item!", type);
         break;
     }
     return 0xFFFFFFFF;
@@ -607,7 +607,7 @@ u32 GetCenterItemColor(int type) {
 
 f32 GetCenterTextTop(int player, f32 height) {
     f32 y;
-    if (fn_801E85A4() == 1) {
+    if (GetViewCount() == 1) {
         if (player < 0) {
             y = GetDashScreenTop();
         } else {
@@ -629,7 +629,7 @@ void DrawCenterTextRows(int player) {
     f32 total;
     int j;
 
-    if (lbl_803514A0.count == 0) {
+    if (gDashCenterRows.count == 0) {
         return;
     }
     if (player < 0) {
@@ -638,12 +638,12 @@ void DrawCenterTextRows(int player) {
         x = GetPlayerViewCenterX(player);
     }
     total = 0.0f;
-    for (int i = 0; i < lbl_803514A0.count; i++) {
-        total += GetCenterItemScale(lbl_803514A0.rows[i].type);
+    for (int i = 0; i < gDashCenterRows.count; i++) {
+        total += GetCenterItemScale(gDashCenterRows.rows[i].type);
     }
     total *= gDashTextHeight;
     f32 y = GetCenterTextTop(player, total);
-    for (j = 0, row = lbl_803514A0.rows; j < lbl_803514A0.count; row++, j++) {
+    for (j = 0, row = gDashCenterRows.rows; j < gDashCenterRows.count; row++, j++) {
         f32 scale = GetCenterItemScale(row->type);
         f32 lineH = scale * gDashTextHeight;
         f32 ty = y - 0.5f * lineH;
@@ -654,7 +654,7 @@ void DrawCenterTextRows(int player) {
 
 void LoadDashFonts(const char* font) {
     gDashTextFont = LoadTextFont(font);
-    gDashTextHeight = 0.73333335f * fn_80232B70(gDashTextFont);
+    gDashTextHeight = 0.73333335f * GetGTextFontHeight(gDashTextFont);
     lbl_8055D49C = GetMaxDigitWidth();
     gDashBigTextFont = gTextGetFont("bigtext.gtx");
 }
@@ -881,7 +881,7 @@ void DrawContinueBackground(f32 x, f32 y, f32 scale) {
 }
 
 void DrawCenteredTextWithBackground(const char* text) {
-    f32 scale = 35.0f / fn_80232B70(lbl_8055D4C4);
+    f32 scale = 35.0f / GetGTextFontHeight(lbl_8055D4C4);
     f32 x = GetCenterX();
     f32 y = GetDashScreenTop();
     if (lbl_8055D4C0) {
@@ -896,7 +896,7 @@ void DrawCenteredTextWithBackground(const char* text) {
 }
 
 void DrawCenteredText(const char* text) {
-    f32 scale = 27.0f / fn_80232B70(lbl_8055D4C8);
+    f32 scale = 27.0f / GetGTextFontHeight(lbl_8055D4C8);
     f32 x = GetCenterX();
     f32 y = 13.0f + GetScreenBottom();
     f32 w = scale * CalculateTextWidth(lbl_8055D4C8, text, 1.0f);
@@ -948,7 +948,7 @@ void DrawFormattedTextElement(u32 color, int flags, const char* fmt, f32 scale, 
         vsprintf(buf, fmt, args);
         va_end(args);
         if (strlen(buf) >= 0x200) {
-            fn_802E317C("dashhelper: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+            GamePanic("dashhelper: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
         PrintFormattedText(gDashDigitFont, color, flags, "%s", x, y, 0.0f, scale, 1.0f, buf);
     }
@@ -1007,9 +1007,9 @@ f32 CalculateDashTextWidth(const char* text, f32 scale) {
     return 0.73333335f * (scale * CalculateTextWidth(gDashTextFont, text, 1.0f));
 }
 
-f32 GetDashTextHeight(f32 scale) { return 0.73333335f * (scale * fn_80232B70(gDashTextFont)); }
+f32 GetDashTextHeight(f32 scale) { return 0.73333335f * (scale * GetGTextFontHeight(gDashTextFont)); }
 
-int fn_80010964(int size) { return size * fn_80232B70(gDashTextFont) / gDashTextHeight; }
+int fn_80010964(int size) { return size * GetGTextFontHeight(gDashTextFont) / gDashTextHeight; }
 
 f32 GetTextScaleForSize(int size) { return (f32)size / (f32)gDashTextHeight; }
 
@@ -1031,7 +1031,7 @@ void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
 
 void fn_80010B74(void) { BeginTexturedDrawWorld(-1); }
 
-void fn_80010B7C(void) { fn_802C8D74(); }
+void fn_80010B7C(void) { EndTexturedDraw(); }
 
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color) {
     QueuedRect r;
@@ -1105,8 +1105,8 @@ void fn_80010F08(void) {
 }
 
 void ResetCounters(void) {
-    lbl_803514A0.count = 0;
-    lbl_803514A0.wide = 0;
+    gDashCenterRows.count = 0;
+    gDashCenterRows.wide = 0;
 }
 
 void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide) {
@@ -1143,7 +1143,7 @@ void WrapAndAddTextRows(const char* text, int type) {
                 buf[space] = 0;
                 text -= n - space - 1;
             }
-            row = AddRow(&lbl_803514A0);
+            row = AddRow(&gDashCenterRows);
             strncpy(row->text, buf, 40);
             row->text[40] = 0;
             row->a = 0;
@@ -1153,7 +1153,7 @@ void WrapAndAddTextRows(const char* text, int type) {
             row->slide = 1.0f;
         }
     } else {
-        row = AddRow(&lbl_803514A0);
+        row = AddRow(&gDashCenterRows);
         strncpy(row->text, text, 40);
         row->text[40] = 0;
         row->a = 0;
@@ -1300,10 +1300,10 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f3
         AddStripVertex(x + ratio * p.x, y + ratio * p.y, 0.0f, u, t, color, 1);
     }
     EndTriStrip();
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
-void fn_80011A2C(void) {
+void FlushDashDrawing(void) {
     DrawQueuedRectangles();
     RenderTextWithOutline();
 }
@@ -1369,12 +1369,12 @@ void SetScreenViewports(int n) {
         views[2].width = (5.0f - l) / 2;
         views[3].width = (r - 5.0f) / 2;
     }
-    lbl_80350EC4.top = 240.0f - t;
-    lbl_80350EC4.bottom = -240.0f + b;
-    lbl_80350EC4.left = -320.0f + l;
-    lbl_80350EC4.right = 320.0f - r;
+    gDashScreenBox.top = 240.0f - t;
+    gDashScreenBox.bottom = -240.0f + b;
+    gDashScreenBox.left = -320.0f + l;
+    gDashScreenBox.right = 320.0f - r;
     if (n < 3) {
-        lbl_80350EB0 = lbl_80350EC4;
+        lbl_80350EB0 = gDashScreenBox;
     } else {
         lbl_80350EB0.top = 120.0f - t;
         lbl_80350EB0.bottom = -120.0f + b;
@@ -1385,38 +1385,38 @@ void SetScreenViewports(int n) {
     rows = ((cnt > 1) + 1) * 2;
     int cols = ((cnt > 2) + 1) * 2;
     for (int i = 0; i < cnt; i++) {
-        lbl_80350F28[i].top = 480.0f / rows - views[i].top;
-        lbl_80350F28[i].bottom = -480.0f / rows + views[i].bottom;
-        lbl_80350F28[i].left = -640.0f / cols + views[i].left;
-        lbl_80350F28[i].right = 640.0f / cols - views[i].right;
-        lbl_80350F28[i].centerX = (lbl_80350F28[i].left + lbl_80350F28[i].right) / 2;
-        lbl_80350F28[i].centerY = (lbl_80350F28[i].top + lbl_80350F28[i].bottom) / 2;
+        gPlayerViewLayouts[i].top = 480.0f / rows - views[i].top;
+        gPlayerViewLayouts[i].bottom = -480.0f / rows + views[i].bottom;
+        gPlayerViewLayouts[i].left = -640.0f / cols + views[i].left;
+        gPlayerViewLayouts[i].right = 640.0f / cols - views[i].right;
+        gPlayerViewLayouts[i].centerX = (gPlayerViewLayouts[i].left + gPlayerViewLayouts[i].right) / 2;
+        gPlayerViewLayouts[i].centerY = (gPlayerViewLayouts[i].top + gPlayerViewLayouts[i].bottom) / 2;
         lbl_80350ED8[i] = views[i];
     }
     lbl_8055D4A4 = 1;
 }
 
-f32 GetPlayerViewTop(int player) { return lbl_80350F28[player].top; }
+f32 GetPlayerViewTop(int player) { return gPlayerViewLayouts[player].top; }
 
-f32 GetDashViewLeft(int player) { return lbl_80350F28[player].left; }
+f32 GetDashViewLeft(int player) { return gPlayerViewLayouts[player].left; }
 
-f32 GetPlayerViewRight(int player) { return lbl_80350F28[player].right; }
+f32 GetPlayerViewRight(int player) { return gPlayerViewLayouts[player].right; }
 
-f32 GetPlayerViewCenterX(int player) { return lbl_80350F28[player].centerX; }
+f32 GetPlayerViewCenterX(int player) { return gPlayerViewLayouts[player].centerX; }
 
-f32 GetPlayerViewCenterY(int player) { return lbl_80350F28[player].centerY; }
+f32 GetPlayerViewCenterY(int player) { return gPlayerViewLayouts[player].centerY; }
 
-f32 GetScreenLeft(void) { return lbl_80350EC4.left; }
+f32 GetScreenLeft(void) { return gDashScreenBox.left; }
 
-f32 GetDashScreenRight(void) { return lbl_80350EC4.right; }
+f32 GetDashScreenRight(void) { return gDashScreenBox.right; }
 
-f32 GetDashScreenTop(void) { return lbl_80350EC4.top; }
+f32 GetDashScreenTop(void) { return gDashScreenBox.top; }
 
-f32 GetScreenBottom(void) { return lbl_80350EC4.bottom; }
+f32 GetScreenBottom(void) { return gDashScreenBox.bottom; }
 
-f32 GetCenterX(void) { return (lbl_80350EC4.left + lbl_80350EC4.right) / 2; }
+f32 GetCenterX(void) { return (gDashScreenBox.left + gDashScreenBox.right) / 2; }
 
-f32 GetScreenCenterY(void) { return (lbl_80350EC4.top + lbl_80350EC4.bottom) / 2; }
+f32 GetScreenCenterY(void) { return (gDashScreenBox.top + gDashScreenBox.bottom) / 2; }
 
 f32 fn_80011EB0(int player) { return lbl_80350ED8[player].right; }
 

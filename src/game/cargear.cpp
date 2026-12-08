@@ -26,7 +26,7 @@ struct GearSrc {
     f32 ratio[7];   // offset 0x38
 };
 
-extern RaceCarRec* lbl_804348E8[8];
+extern RaceCarRec* gCarBodies[8];
 extern s32 gCarElemCount;  // number of cars
 
 #include "game/carelem.h"
@@ -57,7 +57,7 @@ void CarGear::Update(int car) { Fetch(car); }
 
 
 void CarGear::Fetch(int car) {
-    RaceCarRec* c = lbl_804348E8[car];
+    RaceCarRec* c = gCarBodies[car];
     CarElem* e = &gCarElems[car];
     f28 = ((GearSrc*)&c->setupA)->wheel;
     f24 = 0.10471976f * Lerp(c->wheels[0].v3C, c->wheels[3].v3C, ((GearSrc*)&c->setupA)->f2C) / f28;
@@ -114,7 +114,7 @@ void CarGear::Clear(int car) {
 }
 
 void CarGear::Compute(int car) {
-    RaceCarRec* c = lbl_804348E8[car];
+    RaceCarRec* c = gCarBodies[car];
     f32 load = c->f25F4;
     f4 = 0.0f;
     if (request == -10) {

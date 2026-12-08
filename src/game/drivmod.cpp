@@ -114,9 +114,9 @@ u8* CreateChildJoint(u8* node, const char* name, int a);
 s32 mrModelLoad(const char* name, int a, int b);
 u8* GetModelBoneSet(s32 model);
 void CopyBoneSet(u8* skel, DBone* out, int* n);
-void fn_801E3488(ValVec3* out, u8* helper);
+void GetJointPosition(ValVec3* out, u8* helper);
 void GetJointMatrix(PlainValMatrix* out, u8* helper);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 u8* CreatePSysObj(int nPart, int nStick, int nAnchor);
 void InitPSys(u8* sys, int nv, const DVertDesc* v, int ne, const DEdgeDesc* e, int np, const DPinDesc* p);
 }
@@ -183,13 +183,13 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     d->model = mrModelLoad("driver01.mod", 0, 0);
     d->skel = GetModelBoneSet(d->model);
     ValVec3 lh;
-    fn_801E3488(&lh, d->lhand);
+    GetJointPosition(&lh, d->lhand);
     ValVec3 lfoot;
     lfoot.x = lh.x;
     lfoot.y = lh.y;
     lfoot.z = lh.z;
     ValVec3 rh;
-    fn_801E3488(&rh, d->rhand);
+    GetJointPosition(&rh, d->rhand);
     ValVec3 rfoot;
     rfoot.x = rh.x;
     rfoot.y = rh.y;
@@ -199,7 +199,7 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     CopyBoneSet(d->skel, bones, &n);
     u8* butt;
     if (!FindJointMatrixByName(skel, "butt", &butt)) {
-        fn_802E317C("drivmod: can't get butt helper from %s", name);
+        GamePanic("drivmod: can't get butt helper from %s", name);
     }
     d->butt = ((PlainValMatrix*)butt)->origin;
     f32 by = ((PlainValMatrix*)butt)->basis[1].y;
@@ -305,13 +305,13 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
     d->skel = GetModelBoneSet(d->model);
     ValVec3 ls = *(ValVec3*)GetDriverHelperPos(skel, "lshoulder");
     ValVec3 lh;
-    fn_801E3488(&lh, d->lhand);
+    GetJointPosition(&lh, d->lhand);
     ValVec3 lmid;
     MidPoint(&lmid, &lh, &ls);
     lmid.y -= 0.2032f;
     ValVec3 rs = *(ValVec3*)GetDriverHelperPos(skel, "rshoulder");
     ValVec3 rh;
-    fn_801E3488(&rh, d->rhand);
+    GetJointPosition(&rh, d->rhand);
     ValVec3 rmid;
     MidPoint(&rmid, &rh, &rs);
     rmid.y -= 0.2032f;

@@ -61,7 +61,7 @@ f32 lbl_8055EE4C;  // fade
 f32 lbl_8055EE50;  // fade target
 f32 lbl_8055EE54;  // post-race duck
 u8 lbl_8055EE58;   // muted
-MusicTrack lbl_80489BE0[3];
+MusicTrack gRaceMusicTracks[3];
 char gTrackMusicSongName[0x20];  // track song
 const char* lbl_8055B5D0 = "mus_prerace.sng";
 const char* lbl_8055B5D4 = "mus_postrace.sng";
@@ -78,8 +78,8 @@ void UpdateMusicVolume(void) {
         }
         fn_80210510(v);
         for (int i = 0; i < 3; i++) {
-            if (lbl_80489BE0[i].snd) {
-                lbl_80489BE0[i].snd->SetVolume(0.0f);
+            if (gRaceMusicTracks[i].snd) {
+                gRaceMusicTracks[i].snd->SetVolume(0.0f);
             }
         }
     } else {
@@ -89,8 +89,8 @@ void UpdateMusicVolume(void) {
         }
         fn_80210510(0.0f);
         for (int i = 0; i < 3; i++) {
-            if (lbl_80489BE0[i].snd) {
-                lbl_80489BE0[i].snd->SetVolume(lbl_8055EE40 ? 0.2f * music : music);
+            if (gRaceMusicTracks[i].snd) {
+                gRaceMusicTracks[i].snd->SetVolume(lbl_8055EE40 ? 0.2f * music : music);
             }
         }
     }
@@ -120,7 +120,7 @@ void LoadMusicTracks(void) {
     lbl_8055EE50 = 1.0f;
     lbl_8055EE54 = 1.0f;
     for (int i = 0; i < 3; i++) {
-        MusicTrack* t = &lbl_80489BE0[i];
+        MusicTrack* t = &gRaceMusicTracks[i];
         const char* song = NULL;
         u8* loaded = NULL;
         switch (i) {
@@ -170,10 +170,10 @@ void StopMusicAndCleanup(void) {
     gGoalLineSound = NULL;
     fn_802103BC();
     for (int i = 0; i < 3; i++) {
-        if (lbl_80489BE0[i].snd) {
-            lbl_80489BE0[i].snd->Stop();
-            delete lbl_80489BE0[i].snd;
-            lbl_80489BE0[i].snd = NULL;
+        if (gRaceMusicTracks[i].snd) {
+            gRaceMusicTracks[i].snd->Stop();
+            delete gRaceMusicTracks[i].snd;
+            gRaceMusicTracks[i].snd = NULL;
         }
     }
     ReleaseResourceSet(gTrackMusicSongName);
@@ -254,7 +254,7 @@ void UpdateMusicState(void) {
     f32 d = MaxF(MinF(0.2f, lbl_8055EE50 - lbl_8055EE4C), -0.2f);
     lbl_8055EE4C = MaxF(MinF(1.0f, lbl_8055EE4C + d), 0.0f);
     UpdateMusicVolume();
-    t = lbl_80489BE0;
+    t = gRaceMusicTracks;
     for (int i = 0; i < 3; i++, t++) {
         if (i == track) {
             int sting = 0;
@@ -302,7 +302,7 @@ void LoadTrackMusic(const char* track) {
     QueueResourceSet(lbl_8055B5D0);
     QueueResourceSet(lbl_8055B5D4);
     for (i = 0; i < 3; i++) {
-        MusicTrack* t = &lbl_80489BE0[i];
+        MusicTrack* t = &gRaceMusicTracks[i];
         for (int alt = 0; alt < 1; alt++) {
             switch (i) {
             case 0:

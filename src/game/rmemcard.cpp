@@ -28,7 +28,7 @@ extern char kCreateStart[];
 extern "C" {
 void* memcpy(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void GamePanic(const char* fmt, ...);  // fatal
 s32 GetMilliseconds(void);                   // milliseconds
 void ResetSystem(int a);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
@@ -40,7 +40,7 @@ void SetMemAlignment(int a);
 void UseMem2ForNextAlloc(void);
 void ResetMemCardChunks(void);
 void fn_802E6B94(void);
-void fn_8012C4D8(void* p);
+void ReleaseResource(void* p);
 void WaitForResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 type, void* a, s32* size, int b, int c);
 int IsHomeButtonActive(void);
@@ -327,7 +327,7 @@ int RegisterResetHandler(int phase, int mode) {
 void InitializeMemoryCard(void) {
     s32 r = NANDInit();
     if (r != 0) {
-        fn_802E317C("rmemcard: NANDInit returns %d", r);
+        GamePanic("rmemcard: NANDInit returns %d", r);
     }
     UseMem2ForNextAlloc();
     SetMemAlignment(0x80);
@@ -390,7 +390,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     s32 got;
     if (gMemcardAsyncBuffer) {
         if (size > 0x55730) {
-            fn_802E317C("memcard: too big for ASYNC_MEMCARD_BYTES (%d > %d)", size, 0x55730);
+            GamePanic("memcard: too big for ASYNC_MEMCARD_BYTES (%d > %d)", size, 0x55730);
         }
         got = NANDRead((NANDFileInfo*)file, (void*)gMemcardAsyncBuffer, (u32)size);
         if (got == size) {
@@ -455,7 +455,7 @@ inline void ProcessSaveTask(void) {
 }
 
 inline void FinishSaveTask(SaveTask* t) {
-    fn_8012C4D8(t->banner);
+    ReleaseResource(t->banner);
     t->banner = 0;
     t->bannerSize = 0;
     t->data = 0;
@@ -464,7 +464,7 @@ inline void FinishSaveTask(SaveTask* t) {
 }
 
 inline void FailSaveTask(SaveTask* t) {
-    fn_8012C4D8(t->banner);
+    ReleaseResource(t->banner);
     t->banner = 0;
     t->bannerSize = 0;
     t->data = 0;

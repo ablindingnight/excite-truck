@@ -142,10 +142,10 @@ public:
     void* dark;            // offset 0xA4
 };
 
-class FireSmokeMan {
+class MiscSmokeMan {
 public:
-    FireSmokeMan(void);
-    ~FireSmokeMan(void);
+    MiscSmokeMan(void);
+    ~MiscSmokeMan(void);
     void InitSmall(void);
     void InitLarge(void);
 
@@ -182,7 +182,7 @@ public:
 ModuleTag lbl_8055F6D0;
 EngineSmokeMan* gEngineSmokeManager;
 ExhaustSmokeMan* gExhaustSmokeManager;
-FireSmokeMan* gFireSmokeManager;
+MiscSmokeMan* gMiscSmokeManager;
 RadiatorSmokeMan* gRadiatorSmokeManager;
 SVec lbl_804B3220;
 SVec lbl_804B322C;
@@ -197,7 +197,7 @@ void UpdateSmokeEffects(const SmokeEntry* e, int n);
 
 void InitializeSmokeSystems(void) {
     gEngineSmokeManager = new ("engine smoke man") EngineSmokeMan;
-    gFireSmokeManager = new ("misc smoke man") FireSmokeMan;
+    gMiscSmokeManager = new ("misc smoke man") MiscSmokeMan;
     gExhaustSmokeManager = new ("exhaust smoke man") ExhaustSmokeMan;
     gRadiatorSmokeManager = new ("radiator smoke man") RadiatorSmokeMan;
     RegisterEfxCallback(UpdateSmokeEffects);
@@ -206,8 +206,8 @@ void InitializeSmokeSystems(void) {
 void CleanUpSmokeEffects(void) {
     delete gRadiatorSmokeManager;
     gRadiatorSmokeManager = 0;
-    delete gFireSmokeManager;
-    gFireSmokeManager = 0;
+    delete gMiscSmokeManager;
+    gMiscSmokeManager = 0;
     delete gExhaustSmokeManager;
     gExhaustSmokeManager = 0;
     delete gEngineSmokeManager;
@@ -227,9 +227,9 @@ void fn_80288A20(void) {
     }
 }
 
-void SpawnLargeFireSmoke(const Vec* p, const Vec* v) { fn_8028E584(gFireSmokeManager->large, p, v); }
+void SpawnLargeFireSmoke(const Vec* p, const Vec* v) { fn_8028E584(gMiscSmokeManager->large, p, v); }
 
-void SpawnSmallFireSmoke(const Vec* p, const Vec* v) { fn_8028E584(gFireSmokeManager->small, p, v); }
+void SpawnSmallFireSmoke(const Vec* p, const Vec* v) { fn_8028E584(gMiscSmokeManager->small, p, v); }
 
 void fn_80288A70(const void*, const Vec*, f32) {}
 
@@ -499,17 +499,17 @@ void ExhaustSmokeMan::Emit(void* e, int car, int part) {
     fn_8028E584(e, &p, &d);
 }
 
-FireSmokeMan::FireSmokeMan(void) {
+MiscSmokeMan::MiscSmokeMan(void) {
     InitSmall();
     InitLarge();
 }
 
-FireSmokeMan::~FireSmokeMan(void) {
+MiscSmokeMan::~MiscSmokeMan(void) {
     DestroyParticleSystem(large);
     DestroyParticleSystem(small);
 }
 
-void FireSmokeMan::InitSmall(void) {
+void MiscSmokeMan::InitSmall(void) {
     PartParams e;
     e.maxParticles = 0x60;
     e.maxLife = 1.5f;
@@ -538,7 +538,7 @@ void FireSmokeMan::InitSmall(void) {
     small = CreateParticleSystem(&e, "small fire smoke", gSmokeTextureName);
 }
 
-void FireSmokeMan::InitLarge(void) {
+void MiscSmokeMan::InitLarge(void) {
     PartParams e;
     e.maxParticles = 0x80;
     e.maxLife = 2.75f;

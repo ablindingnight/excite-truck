@@ -17,7 +17,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
 void MemFreeType1(void* p);                     // MemFree
 void ShrinkStackBlock(void* p, s32 shrink);         // MemShrink
-ValueTable* fn_80131810(const char* name);     // load value file, quiet
+ValueTable* TryLoadValueTable(const char* name);     // load value file, quiet
 void FreeValueTable(ValueTable* t);
 }  // extern "C"
 
@@ -83,7 +83,7 @@ struct BoundSet {
 #include "game/mathutil.h"
 
 ModuleTag lbl_8055E130;
-ValueTable* lbl_8055E138;  // external bound table
+ValueTable* gArenaBoundTable;  // external bound table
 ValueNode* lbl_8055E13C;   // event values
 char gExternalBoundTablePath[0x80];   // external table path
 
@@ -211,7 +211,7 @@ V2 CalculateBoundCenter(const Bound* b) {
 
 BoundSet* LoadBoundSet(const char* name) {
     BoundSet* s = 0;
-    ValueTable* t = fn_80131810(name);
+    ValueTable* t = TryLoadValueTable(name);
     if (t) {
         s = new ("bound_set") BoundSet(t);
     }
@@ -246,18 +246,18 @@ void LoadEventTable(EventInfo* ev) {
     } else {
         sprintf(path, "*%s/%s.va0", GetTrackResourceFileName(), name);
     }
-    lbl_8055E138 = fn_80131810(path);
-    if (!lbl_8055E138 && !full) {
+    gArenaBoundTable = TryLoadValueTable(path);
+    if (!gArenaBoundTable && !full) {
         strcpy(strrchr(path, '.'), ".val");
-        lbl_8055E138 = fn_80131810(path + 1);
+        gArenaBoundTable = TryLoadValueTable(path + 1);
     }
     strcpy(gExternalBoundTablePath, path);
     lbl_8055E13C = ev->node;
 }
 
 void fn_8013A074(void) {
-    if (lbl_8055E138) {
-        FreeValueTable(lbl_8055E138);
+    if (gArenaBoundTable) {
+        FreeValueTable(gArenaBoundTable);
     }
     lbl_8055E13C = 0;
     gExternalBoundTablePath[0] = 0;
@@ -267,9 +267,9 @@ void fn_8013A074(void) {
 
 TableRef::TableRef(const char* what, const char* name) {
     node = 0;
-    if (lbl_8055E138 && *name) {
-        if (lbl_8055E138->HasChild(name)) {
-            node = lbl_8055E138->FindChild(name);
+    if (gArenaBoundTable && *name) {
+        if (gArenaBoundTable->HasChild(name)) {
+            node = gArenaBoundTable->FindChild(name);
         } else {
             DebugPrint("%s: no %s table in \"%s\"", what, name, gExternalBoundTablePath);
         }

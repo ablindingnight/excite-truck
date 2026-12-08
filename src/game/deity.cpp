@@ -21,7 +21,7 @@ void* memset(void* dst, int c, size_t n);
 void* memmove(void* dst, const void* src, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* name);
@@ -150,7 +150,7 @@ f32 lbl_8055E6A4;    // green flag time
 s32 lbl_8055E6A8;
 f32 lbl_8055E6AC;
 CrossQueue gCrossingQueue;
-s32 lbl_80435C30[8];  // cars by place
+s32 gCarsByPlace[8];  // cars by place
 
 extern "C" {
 int IsOverWater(void* pos);
@@ -160,12 +160,12 @@ void DeleteBoundSet(void* regions);
 void fn_801B8040(TeleportInfo* t, ILPos* at, f32 a);
 int GetGroundHeightAndNormal(f32* pos, f32* h, int a, int b, int c);
 void fn_8018A08C(DCar* car);
-void fn_8018AF04(DCar* car);
+void RestoreCarDamage(DCar* car);
 void fn_8018B0D0(DCar* car, int mode);
 s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
 int IsPhysicsPaused(void);
 int GetPlayerCarIndex(int view);  // car of a local player
-int fn_800081F0(EventDesc* r);
+int GetEventLaps(EventDesc* r);
 DMaster* GetGameMode(void);
 DAI* CreateSubTaskManager(int a);
 void AddTuneSwitch(const char* key, u8* out);
@@ -295,7 +295,7 @@ void TeleportDeityCar(DeityCar* c, TeleportInfo* t) {
     IdealPoint* to = c->Ideal()->il.seg;
     CountCrossing(c, from, to);
     if (!(fn_801769CC()->type & 0x4000)) {
-        fn_8018AF04(c->Car());
+        RestoreCarDamage(c->Car());
         c->Release();
     }
     c->stuck = 0;
@@ -458,7 +458,7 @@ void TeleportCarNearPlace(int i, s32 place) {
         }
     }
     if (quick) {
-        fn_8018AF04(car);
+        RestoreCarDamage(car);
     } else {
         TeleportInfo t;
         t.a40 = -1;
@@ -523,9 +523,9 @@ DState* DeityCar::State2(void) { return &state; }
 extern "C" {
 
 void SortAndAssignPlaces(void) {
-    qsort(lbl_80435C30, gDeityCarCount, 4, SortByLapTimeAndRank);
+    qsort(gCarsByPlace, gDeityCarCount, 4, SortByLapTimeAndRank);
     for (int i = 0; i < gDeityCarCount; i++) {
-        gDeityProxyList[lbl_80435C30[i]].state.place = i + 1;
+        gDeityProxyList[gCarsByPlace[i]].state.place = i + 1;
     }
 }
 
@@ -538,7 +538,7 @@ void OffsetCameraTarget(int slot, int car) {
         if (base >= 0 && base < gDeityCarCount) {
             k = gDeityProxyList[base].State()->place - 1;
         }
-        SetCameraNextTarget(lbl_80435C30[(gDeityCarCount + (car + k)) % gDeityCarCount], slot);
+        SetCameraNextTarget(gCarsByPlace[(gDeityCarCount + (car + k)) % gDeityCarCount], slot);
     }
 }
 
@@ -636,7 +636,7 @@ void InitializeDeityCar(DeityCar* c, int index, DCar* car) {
     c->car = car;
     c->start = index;
     c->state.place = index + 1;
-    PathSet* ps = fn_80156A40();
+    PathSet* ps = GetRacingLines();
     c->follower = new ("Deity:center_line") IdealFollower(1, (CenterLine*)ps->CenterFor(index));
     c->line = new ("Deity:racing_line") LineFollower;
     c->line->link = c->follower;
@@ -672,7 +672,7 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
 
 void AttachDeityCarToLines(DeityCar* c) {
     DCar* car = c->car;
-    fn_80156A40()->Snap(car->il, (const f32*)((u8*)car + 0x60));
+    GetRacingLines()->Snap(car->il, (const f32*)((u8*)car + 0x60));
     DCar* k = c->car;
     f32 q[3];
     f32 a = k->ahead;
@@ -682,12 +682,12 @@ void AttachDeityCarToLines(DeityCar* c) {
     V2 p;
     p.x = q[0];
     p.y = q[2];
-    c->line->Attach((CenterLine*)fn_80156A40()->LineFor(c->index), &p, 0);
+    c->line->Attach((CenterLine*)GetRacingLines()->LineFor(c->index), &p, 0);
 #ifndef __MWERKS__
     // PORT: Attach leaves the follower unpositioned when the line did not change; the first reset then reads a null
     // segment. Before the grid placement the car's position can be uninitialised: start at the line's first point.
     if (!c->line->il.seg) {
-        CenterLine* rl = (CenterLine*)fn_80156A40()->LineFor(c->index);
+        CenterLine* rl = (CenterLine*)GetRacingLines()->LineFor(c->index);
         c->line->SetPosition(&p, 0, (k->pos[0] == k->pos[0] && __fabs(k->pos[0]) < 1e6f) ? 0 : (rl ? rl->points : 0));
         if (!c->line->il.seg && rl) {
             c->line->SetPosition(&p, 0, rl->points);
@@ -701,7 +701,7 @@ void AttachDeityCarToLines(DeityCar* c) {
 }
 
 void UpdateCarPathData(DeityCar* c) {
-    PathSet* ps = fn_80156A40();
+    PathSet* ps = GetRacingLines();
     c->follower->SetLine((CenterLine*)ps->CenterFor(c->index));
     c->line->SetLine((CenterLine*)ps->LineFor(c->index));
     c->follower->Reset();
@@ -738,7 +738,7 @@ void DeityCar::Update(void) {
     V2 p;
     p.x = q[0];
     p.y = q[2];
-    PathSet* ps = fn_80156A40();
+    PathSet* ps = GetRacingLines();
     follower->Attach((CenterLine*)ps->CenterFor(index), &p, 0);
     line->Attach((CenterLine*)ps->LineFor(index), &p, 0);
     int free = fn_801B1130(index) && !gUnlimitedLaps;
@@ -830,7 +830,7 @@ void InitializeRaceSettings(EventDesc* r) {
     gDeityCarCount = n;
     lbl_8055E67C = 0;
     gDeityProxyList = new ("proxy_list") DeityCar[n];
-    gTotalLaps = fn_800081F0(fn_801769CC());
+    gTotalLaps = GetEventLaps(fn_801769CC());
     lbl_8055E68C = GetGameMode()->GetAI();
     if (!lbl_8055E68C) {
         lbl_8055E68C = CreateSubTaskManager(0);
@@ -1024,8 +1024,8 @@ void InitializeDeityTestMode(void) {
     lbl_8055E6A4 = 0.0f;
     lbl_8055E69C = 0;
     lbl_8055E6A0 = 0;
-    memset(lbl_80435C30, -1, sizeof(lbl_80435C30));
-    fn_80156A40()->Reset();
+    memset(gCarsByPlace, -1, sizeof(gCarsByPlace));
+    GetRacingLines()->Reset();
     for (int i = 0; i < gDeityCarCount; i++) {
         UpdateCarPathData(&gDeityProxyList[i]);
     }
@@ -1061,7 +1061,7 @@ void ResetDeityRace(void) {
     }
     for (s32 gridIndex = 0; gridIndex < gDeityCarCount; gridIndex++) {
         u32 slot;
-        lbl_80435C30[SetGridOrderSlot(gDeityProxyList[gridIndex].state.place, slot)] = gridIndex;
+        gCarsByPlace[SetGridOrderSlot(gDeityProxyList[gridIndex].state.place, slot)] = gridIndex;
     }
     if (lbl_8055E68C) {
         lbl_8055E68C->v24();
@@ -1074,7 +1074,7 @@ void ResetDeityRace(void) {
     DCar* lastRight = 0;
     DCar* lastLeft = 0;
     for (int i = 0; i < gDeityCarCount; i++) {
-        DeityCar* c = &gDeityProxyList[lbl_80435C30[i]];
+        DeityCar* c = &gDeityProxyList[gCarsByPlace[i]];
         DState* st = &c->state;
         if ((i & 1) || solo) {
             st->grid.ahead = lastRight;
@@ -1086,7 +1086,7 @@ void ResetDeityRace(void) {
             lastLeft = c->Car();
         }
     }
-    fn_80156A40()->Assign();
+    GetRacingLines()->Assign();
 }
 
 }  // extern "C"
@@ -1192,7 +1192,7 @@ void InitializeRaceState(DeityStatus* s) {
 
 DeityCar* GetDeityCarByIndex(int i) { return &gDeityProxyList[i]; }
 
-DeityCar* fn_801B2ED0(int i) { return GetDeityCarByIndex(i); }
+DeityCar* GetDeityCar(int i) { return GetDeityCarByIndex(i); }
 
 s32 GetTotalLaps(void) { return gTotalLaps; }
 
@@ -1206,9 +1206,9 @@ s32 GetRacerCount(void) { return gDeityCarCount; }
 
 int IsCarFinished(int i) { return gDeityProxyList[i].finished; }
 
-int GetCarIdByPlace(int place) { return lbl_80435C30[place]; }
+int GetCarIdByPlace(int place) { return gCarsByPlace[place]; }
 
-u32 fn_801B2F54(int i) { return gDeityProxyList[i].State()->lap; }
+u32 GetDeityCarLap(int i) { return gDeityProxyList[i].State()->lap; }
 
 
 /* Helper name unproven */
@@ -1295,7 +1295,7 @@ void ResetLineFollowerPosition(int i) {
 }
 
 void UpdateQualifyInfo(int i, s32 start, f32 qual) {
-    fn_802E317C("+DeityStuffQualifyInfo(%d, %d, %f)", i, start, qual);
+    GamePanic("+DeityStuffQualifyInfo(%d, %d, %f)", i, start, qual);
     gDeityProxyList[i].start = start;
     gDeityProxyList[i].state.qual = qual;
 }

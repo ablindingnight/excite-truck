@@ -30,8 +30,8 @@ void fn_802D3360(void);
 void SetGxTevAlpha(f32 a);
 void Begin2DDraw(int a);
 void fn_802C8DB8(void* verts, int nverts, const u16* idx, int n);
-void fn_802C8D74(void);
-void fn_802E317C(const char* fmt, ...);  // fatal
+void EndTexturedDraw(void);
+void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 int GetMilliseconds(void);                   // milliseconds
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
@@ -526,11 +526,11 @@ struct SimpleHeap {
     ~SimpleHeap(void) {
         if (used) {
             Dump("~SimpleHeap");
-            fn_802E317C("SimpleHeap Destroyed with pending allocations");
+            GamePanic("SimpleHeap Destroyed with pending allocations");
         }
     }
     static void ReportAllocationFailure(s32 size) {
-        fn_802E317C("SimpleHeap: out of memory for %d byte allocation.", size);
+        GamePanic("SimpleHeap: out of memory for %d byte allocation.", size);
     }
     void* Alloc(u32 size) {
         s32 n = (size + align) & ~align;
@@ -692,7 +692,7 @@ void LoadBinkMovie(BinkMovie* m) {
         BinkGetFrameBuffersInfo(m->bink, m->info);
         BinkGetFrameBuffersInfo(m->bink, m->info);
         if (!AllocateVideoFrames(m->tex)) {
-            fn_802E317C("bmovie: can't create bink texture set");
+            GamePanic("bmovie: can't create bink texture set");
         }
         BinkRegisterFrameBuffers(m->bink, m->info);
         m->time = GetMilliseconds();
@@ -808,7 +808,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     }
     u16 ix[6] = {0, 1, 2, 2, 1, 3};
     fn_802C8DB8(v, 4, ix, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
     u32* b = m->bink;
     x = 320.0f + x;
     y = 240.0f + -y;

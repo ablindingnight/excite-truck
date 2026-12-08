@@ -84,14 +84,14 @@ void fn_802ECEC4(void) {
     PushMovieInfo(lbl_8055D300);
 }
 
-int fn_802ECEEC(void) { return gMovieStack != 0; }
+int HasPushedMovie(void) { return gMovieStack != 0; }
 
 int fn_802ECF00(const char* name) { return PushMovieInfo(name); }
 
 int fn_802ECF04(void) { return PopMovieStack(); }
 
 MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
-    if (fn_802ECEEC()) {
+    if (HasPushedMovie()) {
         return gMovieStack;
     }
     MovieInfo* m = (MovieInfo*)operator new(sizeof(MovieInfo), "MoviePlayInfo");

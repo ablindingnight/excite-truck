@@ -6,14 +6,14 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 int ResourceExists(const char* name);
-s32 fn_802CAC28(const char* name, int flags);  // load texture
+s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-ValueTable* fn_80131810(const char* name);  // load value file, quiet
+ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
-void fn_8012E96C(const char* name);
+void WaitForAsyncResourceSet(const char* name);
 ValueNode* GetEmptyValueNode(void);  // empty value node
 void CreateGMaterial(ValueNode* n, ValueNode* ground);
 void AddSetPlacer(ValueNode* n);
@@ -76,7 +76,7 @@ extern "C" {
 s32 LoadUMatRoadTexture(const char* name) {
     int ok = name && ResourceExists(name);
     if (ok) {
-        return fn_802CAC28(name, 0);
+        return LoadTextureByName(name, 0);
     }
     return -2;
 }
@@ -97,7 +97,7 @@ int IsUnifiedMaterialSet(ValueNode* n) { return !strcasecmp("unified_material_se
 ValueTable* fn_802B561C(TableLoader f, const char* name);
 
 void LoadMaterialTable(const char* name) {
-    ValueTable* t = fn_802B561C(fn_80131810, name);
+    ValueTable* t = fn_802B561C(TryLoadValueTable, name);
     if (t) {
         ValueNode* n;
         *lbl_804BE454.Next() = t;
@@ -109,7 +109,7 @@ void LoadMaterialTable(const char* name) {
             }
         }
     } else {
-        fn_802E317C("UMat: Can't load %s", name);
+        GamePanic("UMat: Can't load %s", name);
     }
 }
 
@@ -139,7 +139,7 @@ void InitUMatFromNode(UMat* m, ValueNode* n) {
 
 void LoadUmat(void) {
     const char* name = "umat.val";
-    fn_8012E96C(name);
+    WaitForAsyncResourceSet(name);
     LoadMaterialTable(name);
     if (!gUMatGlobalParams) {
         gUMatGlobalParams = GetEmptyValueNode();

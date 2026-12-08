@@ -52,7 +52,7 @@ extern "C" {
 TCam* GetCameraMatrix(void);
 void fn_802C7730(TFrame* f);
 void mrModelDraw(void* model);
-void* fn_802CAC28(const char* name, int a);
+void* LoadTextureByName(const char* name, int a);
 void gxForgetTexture(void* tex);
 }
 
@@ -156,7 +156,7 @@ public:
 
 class MultiFacingTMH : public TrackMod {
 public:
-    MultiFacingTMH(void) { tex = fn_802CAC28("turn.tex", 0); }
+    MultiFacingTMH(void) { tex = LoadTextureByName("turn.tex", 0); }
     virtual ~MultiFacingTMH(void);
     virtual void Draw(TObj* list);
     void DrawFacing(TObj* o);
@@ -372,22 +372,22 @@ extern "C" {
 void SubtractVec3(TVec* out, const f32* a, const f32* b);
 void CopyMatrix34(TMtx* m, TCam* c);
 u32 PackRgba(int r, int g, int b, int a);
-void fn_80144DAC(f32* dst, const f32* src);
+void CopyVec3(f32* dst, const f32* src);
 void TransformPointByMtx(void* vtx, const PlainRVec3& p, TMtx* m);
 void BeginTexturedDrawWorld(void* tex);
 void fn_802C8DB8(void* vtx, int n, u16* idx, int ni);
-void fn_802C8D74(void);
+void EndTexturedDraw(void);
 double atan2(double y, double x);
 double atan(double x);
 double cos(double x);
 double sin(double x);
 double sqrt(double x);
 double fmod(double x, double y);
-f32 fn_801E8738(int view);
+f32 GetViewFov(int view);
 void DrawModelMasked(void* model, void* mtx, s32 a, u32 mask);
-void fn_802C9994(u32 color);
+void SetRenderLightColor(u32 color);
 void DebugPrint(const char* fmt, ...);
-void fn_802E317C(const char* fmt, ...);
+void GamePanic(const char* fmt, ...);
 s32* GetWeatherDef(void);
 void SetSunColor(u32 color);
 void SetRenderLightDirection(TVec* dir);
@@ -397,12 +397,12 @@ void SetShadowColor(u32 color);
 void SetSunFlareIntensity(f32 v);
 void SetFogColor(u32 color);
 f32 GetWorldTime(void);
-void fn_802C744C(void* model, TMtx* m);
+void DrawWholeModel(void* model, TMtx* m);
 void AddMListObject(void* scene, TrackInst* inst);
 void fn_802CD33C(void* a, int b, int c);
 f32 GetDistanceToCamera(const void* p);
 void SetDrawAlpha(f32 a);
-void fn_802C9904(void);
+void ResetTevAlpha(void);
 void GetModelBox(void* model, f32* bounds);
 ValueNode* FindTrackEffectNode(void* data);
 void UpdateMatrixSlot(void* ctx, s32 id, TMtx* m);
@@ -424,11 +424,11 @@ static inline void NegInto(PVec* o, const f32* v, f32 k) {
 extern "C" {
 u8* fn_801F1CE8(TObj* o);
 int IsFaceFacingCamera(const PlainValMatrix* d);
-void fn_801F2570(TNode* n);
+void DrawTrackModelTree(TNode* n);
 void fn_801F3124(void* dst, const void* src);
 void CopyVector3Components(f32* dst, const PlainRVec3& src);
 f32 fn_801F3174(f32 y, f32 x);
-void fn_801F3198(TVec* v);
+void NormalizeVec3(TVec* v);
 void fn_801F3E60(void);
 
 // Billboard frame facing the camera, upright.
@@ -530,17 +530,17 @@ void AxisFacingTMH::DrawTree(TNode* tree) {
     CalculateBillboardFrame(&f);
     fn_802C7730(&f);
     if (tree) {
-        fn_801F2570(tree->left);
+        DrawTrackModelTree(tree->left);
         mrModelDraw(tree->obj->model);
-        fn_801F2570(tree->right);
+        DrawTrackModelTree(tree->right);
     }
 }
 
-extern "C" inline void fn_801F2570(TNode* n) {
+extern "C" inline void DrawTrackModelTree(TNode* n) {
     if (n) {
-        fn_801F2570(n->left);
+        DrawTrackModelTree(n->left);
         mrModelDraw(n->obj->model);
-        fn_801F2570(n->right);
+        DrawTrackModelTree(n->right);
     }
 }
 
@@ -572,7 +572,7 @@ static inline int FaceSeg(TObj* o, f32*& pos, TCam* cam) {
     int seg;
     pos = o->pos;
     SubtractVec3(&dir, pos, cam->pos);
-    fn_801F3198(&dir);
+    NormalizeVec3(&dir);
     seg = (int)(32.0f * (-fn_801F3174(dir.x, dir.z) / 6.2831855f));
     if (seg < 0) {
         seg += 32;
@@ -612,14 +612,14 @@ inline void MultiFacingTMH::DrawFacing(TObj* o) {
     v[3].v = v1;
     v[2].v = v1;
     CopyMatrix34(&m, cam);
-    fn_80144DAC(m.t, pos);
+    CopyVec3(m.t, pos);
     TransformPointByMtx(&v[0], VPos(-0.5f, 1.0f, 0.0f), &m);
     TransformPointByMtx(&v[1], VPos(0.5f, 1.0f, 0.0f), &m);
     TransformPointByMtx(&v[2], VPos(-0.5f, -1.0f, 0.0f), &m);
     TransformPointByMtx(&v[3], VPos(0.5f, -1.0f, 0.0f), &m);
     BeginTexturedDrawWorld(tex);
     fn_802C8DB8(v, 4, idx, 6);
-    fn_802C8D74();
+    EndTexturedDraw();
 }
 
 void MultiFacingTMH::Draw(TObj* list) {
@@ -639,7 +639,7 @@ void CopyVector3Components(f32* dst, const PlainRVec3& src) {
 
 f32 fn_801F3174(f32 y, f32 x) { return atan2(y, x); }
 
-void fn_801F3198(TVec* v) { PSVECNormalize((const Vec*)v, (Vec*)v); }
+void NormalizeVec3(TVec* v) { PSVECNormalize((const Vec*)v, (Vec*)v); }
 }
 
 SkyTMH::~SkyTMH(void) { obj = 0; }
@@ -670,7 +670,7 @@ void SkyTMH::Draw(TObj* list) {
             f32 half;
             u32 i;
             mask = 1;
-            half = 0.5f * (1.25f * fn_801E8738(-1));
+            half = 0.5f * (1.25f * GetViewFov(-1));
             c = cone;
             for (i = 0; i < 32; i++, cone += 4, c += 4) {
                 d = PSVECDotProduct((const Vec*)cam->dir, (const Vec*)cone);
@@ -695,7 +695,7 @@ void SunTMH::Swap(TObj* o) {
     SwapWordB(d + 12);
 }
 
-SunTMH::~SunTMH(void) { fn_802C9994(-1); }
+SunTMH::~SunTMH(void) { SetRenderLightColor(-1); }
 
 void SunTMH::Init(TObj* o) {
     u8* d = fn_801F1CE8(o);
@@ -717,7 +717,7 @@ inline void SunTMH::Apply(void) {
         dir[1] = 100.0f;
         dir[2] = 30.0f;
     }
-    fn_802C9994(color);
+    SetRenderLightColor(color);
     SetSunColor(color);
     NegInto(&d, dir, -1.0f);
     PSVECNormalize((const Vec*)&d, (Vec*)&d);
@@ -766,7 +766,7 @@ inline void AmbientColorTMH::Apply(void) {
     }
 }
 
-inline void AmbientColorTMH::Draw(TObj* list) { fn_802E317C("AmbientColorTMH: shouldn't draw!"); }
+inline void AmbientColorTMH::Draw(TObj* list) { GamePanic("AmbientColorTMH: shouldn't draw!"); }
 
 inline ShadowColorTMH::~ShadowColorTMH(void) {}
 
@@ -792,7 +792,7 @@ inline void ShadowColorTMH::Apply(void) {
     }
 }
 
-inline void ShadowColorTMH::Draw(TObj* list) { fn_802E317C("ShadowColorTMH: shouldn't draw!"); }
+inline void ShadowColorTMH::Draw(TObj* list) { GamePanic("ShadowColorTMH: shouldn't draw!"); }
 
 inline SunIntensityTMH::~SunIntensityTMH(void) {}
 
@@ -818,7 +818,7 @@ inline void SunIntensityTMH::Apply(void) {
     }
 }
 
-inline void SunIntensityTMH::Draw(TObj* list) { fn_802E317C("SunIntensityTMH: shouldn't draw!"); }
+inline void SunIntensityTMH::Draw(TObj* list) { GamePanic("SunIntensityTMH: shouldn't draw!"); }
 
 inline FogColorTMH::~FogColorTMH(void) {}
 
@@ -844,7 +844,7 @@ inline void FogColorTMH::Apply(void) {
     }
 }
 
-inline void FogColorTMH::Draw(TObj* list) { fn_802E317C("FogColorTMH: shouldn't draw!"); }
+inline void FogColorTMH::Draw(TObj* list) { GamePanic("FogColorTMH: shouldn't draw!"); }
 
 inline void RotatorTMH::Swap(TObj* o) {
     u8* p = (u8*)o + 0x18;
@@ -863,8 +863,8 @@ inline void RotatorTMH::Draw(TObj* list) {
         CamFrame34 m;
         Mat3RotY((Mat3*)&m.rot, a);
         Mat3Mul((Mat3*)&m.rot, (Mat3*)&m.rot, &list->rot);
-        fn_80144DAC(&m.pos.x, list->pos);
-        fn_802C744C(list->model, (TMtx*)&m);
+        CopyVec3(&m.pos.x, list->pos);
+        DrawWholeModel(list->model, (TMtx*)&m);
     }
 }
 
@@ -941,7 +941,7 @@ inline void XFaderTMH::Draw(TObj* list) {
             if (d > f->start) {
                 SetDrawAlpha(Clamp01(f->scale * (d - f->start)));
                 mrModelDraw(f->model);
-                fn_802C9904();
+                ResetTevAlpha();
             }
         }
     }
@@ -958,7 +958,7 @@ inline void XFaderTMH::Add(void* scene, const TObj* __restrict o, s32 id) {
     f32 b[6];
     l = List(scene);
     if (l->count >= 48) {
-        fn_802E317C("trackmod: exceeded xfader limit!");
+        GamePanic("trackmod: exceeded xfader limit!");
     }
     f = &l->fades[l->count];
     GetModelBox(o->model, b);
@@ -989,14 +989,14 @@ inline void FlareSourceTMH::Swap(TObj* o) {
     }
 }
 
-inline void FlareSourceTMH::Init(TObj* o) { fn_802E317C("trackmod: local flare sources not support"); }
+inline void FlareSourceTMH::Init(TObj* o) { GamePanic("trackmod: local flare sources not support"); }
 
 inline void FlareSourceTMH::Draw(TObj* list) {}
 
 inline void WaterTMH::Swap(TObj* o) {
     u8* p;
     int i;
-    fn_802E317C("Water objects not currently supported");
+    GamePanic("Water objects not currently supported");
     p = (u8*)&o->d2C;
     for (i = 0; i < 3; i++, p += 12) {
         SwapWordB(p);
@@ -1120,7 +1120,7 @@ inline void XFadeList::DrawFade(XFade** vis, int i) {
     if (d > f->start) {
         SetDrawAlpha(Clamp01(f->scale * (d - f->start)));
         mrModelDraw(f->model);
-        fn_802C9904();
+        ResetTevAlpha();
     }
 }
 
@@ -1194,7 +1194,7 @@ inline RotList::RotList(void) {
 
 /* Helper name unproven */
 static inline void ReportRotatorLimit(const char* message = "trackmod: exceeded rotator limit") {
-    fn_802E317C(message);
+    GamePanic(message);
 }
 
 inline void RotList::Check(void) {
