@@ -353,9 +353,8 @@ void LoadOrbitConfigParams(ValueNode* table) {
 void LoadOrbitTable(void) {
     ValueTable* t = fn_80131808("orbit.val");
     const char* name = fn_80204EA0("orbit_table");
-    ValueNode* n;
     fn_802E30C8("orbit: loading from subtable \"%s\"", name);
-    n = t->FindChild(name);
+    ValueNode* n = t->FindChild(name);
     fn_80165A30(n);
     LoadOrbitConfigParams(n);
     fn_80131818(t);
@@ -363,8 +362,7 @@ void LoadOrbitTable(void) {
 
 Role* fn_80166040(s32 id) {
     Role* r = 0;
-    int i;
-    for (i = 0; i < lbl_8042FEB0.count; i++) {
+    for (int i = 0; i < lbl_8042FEB0.count; i++) {
         if (lbl_8042FEB0.data[i].owner == -1) {
             r = &lbl_8042FEB0.data[i];
             r->owner = id;
@@ -432,7 +430,6 @@ void LogSpeedFactorDebugInfo(void) {
 void* lbl_8055E330;  // boost bounds
 
 void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race) {
-    int i;
     lbl_8055E324 = fn_801659D0(race);
     LoadOrbitTable();
     lbl_8042FE38.maxSf = GetEvent(fn_801769CC()->event)->node->GetFloat("orbit_max_sf", lbl_8042FE38.maxSf);
@@ -440,7 +437,7 @@ void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race)
                 lbl_8042FE38.minLon);
     lbl_8055E32C = new ("orbit-ci") DynArray<OrbitCarState>(n);
     lbl_8055E32C->a.count = 0;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         lbl_8055E32C->Add()->Set(i, cars[i].type == 'P');
     }
     lbl_8055E32A = race->type != 0x180304;
@@ -561,7 +558,6 @@ static inline void UpdateCar(OrbitCarState* s, OrbitCar* car) {
 }
 
 void UpdateOrbitPositions(void) {
-    int i;
     if (fn_801667F0()) {
         int frozen = fn_8016616C();
         lbl_8055E318 = lbl_8055E3C8;
@@ -574,7 +570,7 @@ void UpdateOrbitPositions(void) {
             if (lbl_8055E328) {
                 fn_802E30C8("orbit: positions are frozen.");
             }
-            for (i = 0; i < lbl_8055E32C->Count(); i++) {
+            for (int i = 0; i < lbl_8055E32C->Count(); i++) {
                 OrbitCarState* s = lbl_8055E32C->At(i);
                 f32 d = fn_8016618C(GetDeityCarByIndex(s->id));
                 s->frozen = 1;
@@ -582,7 +578,7 @@ void UpdateOrbitPositions(void) {
             }
         }
         LogSpeedFactorDebugInfo();
-        for (i = 0; i < lbl_8055E32C->Count(); i++) {
+        for (int i = 0; i < lbl_8055E32C->Count(); i++) {
             OrbitCarState* s = lbl_8055E32C->At(i);
             UpdateCar(s, GetDeityCarByIndex(s->id));
         }
@@ -594,14 +590,12 @@ f32 fn_80166DD4(Ramp* r) { return RampValue(r); }
 void fn_80166E54(Role* r) { r->start += 0.016683351f; }
 
 void UpdateRampTarget(Ramp* r, f32 v) {
-    f32 target = r->to;
-    if (!NearEq(v, target)) {
+    if (!NearEq(v, r->to)) {
         f32 cur = RampValue(r);
         r->to = v;
         r->from = cur;
         r->t0 = lbl_8055E318;
-        f32 d = r->from - r->to;
-        r->t1 = lbl_8055E318 + (f32)__fabs(d) / r->rate;
+        r->t1 = lbl_8055E318 + FAbs(r->from - r->to) / r->rate;
     }
 }
 
