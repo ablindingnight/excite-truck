@@ -24,9 +24,7 @@ typedef char CheckStylePointerWidth[(sizeof(void*)==4 && sizeof(u32)==4)?1:-1];
 struct UIStyleNameFields {int value; const char* name;};
 extern "C" {
 extern UIStyleRecordFields lbl_80490968[256];
-extern const char lbl_8055B8B0[5],lbl_8055B8B8[5];
-extern const char lbl_8033FBE8[];
-extern const UIStyleNameFields lbl_8033FF98[27];
+extern UIStyleNameFields lbl_8033FF98[27];
 char* strstr(const char*,const char*);
 char* strncpy(char*,const char*,unsigned long);
 int strcasecmp(const char*,const char*);
@@ -41,7 +39,6 @@ f32 fn_8022CA40(UIStyleRecordFields*);
 
 
 extern UIStyleRecordFields lbl_80497D68;
-extern const char lbl_8055B918[5],lbl_8055B920[5],lbl_8033FC40[];
 void* memset(void*,int,unsigned long);
 void LoadInputFieldStyles(void);
 
@@ -72,7 +69,6 @@ int LoadStampWithVersionCheck(const char*);
 
 
 
-extern const char lbl_8055B928[5],lbl_80340070[];
 int sscanf(const char*,const char*,...);
 int abs(int);
 void fn_8022B390(int,const char*,int,int*,int*);
@@ -105,12 +101,10 @@ u32 fn_802C51AC(u32);
 
 char* strchr(const char*,int);
 unsigned long strlen(const char*);
-extern const char lbl_8033FC08[];
 
 
 
 
-extern const char lbl_8055B930[7],lbl_8055B938[6],lbl_8055B940[7],lbl_8055B948[7],lbl_8055B950[8];
 int GetStampHeight(u32);
 int fn_802C5220(u32);
 
@@ -119,106 +113,18 @@ int fn_802C5220(u32);
 
 // .data (in retail order): defined before the functions so the per-string pieces can be static.
 extern "C" {
-__declspec(section ".data") const char lbl_8033FBE8[25] = "\x55\x49\x53\x74\x79\x6C\x65\x3A\x20\x74\x6F\x6F\x20\x6D\x61\x6E\x79\x20\x73\x74\x79\x6C\x65\x73";
-__declspec(section ".data") const char lbl_8033FC08[56] = "\x75\x69\x53\x74\x79\x6C\x65\x3A\x20\x67\x78\x46\x6F\x6E\x74\x73\x20\x6E\x6F\x20\x6C\x6F\x6E\x67\x65\x72\x20\x65\x78\x69\x73\x74\x21\x20\x75\x73\x65\x20\x67\x46\x6F\x6E\x74\x73\x20\x61\x6E\x64\x20\x44\x72\x61\x77\x33\x44";
-__declspec(section ".data") const char lbl_8033FC40[10] = "\x75\x69\x66\x6E\x74\x2E\x67\x74\x78";
-__declspec(section ".data") static const char lbl_8033FC4C[11] = "\x73\x74\x79\x6C\x65\x73\x2E\x76\x61\x6C";
-__declspec(section ".data") static const char lbl_8033FC58[12] = "\x73\x74\x79\x6C\x65\x5F\x69\x6E\x64\x65\x78";
-__declspec(section ".data") static const char lbl_8033FC64[11] = "\x73\x74\x79\x6C\x65\x5F\x6E\x61\x6D\x65";
-__declspec(section ".data") static const char lbl_8033FC70[44] = "\x55\x49\x3A\x20\x73\x74\x79\x6C\x65\x20\x74\x61\x62\x6C\x65\x20\x68\x61\x73\x20\x6E\x6F\x20\x73\x74\x79\x6C\x65\x5F\x6E\x61\x6D\x65\x2C\x20\x73\x6B\x69\x70\x70\x69\x6E\x67";
-__declspec(section ".data") static const char lbl_8033FC9C[45] = "\x55\x49\x3A\x20\x73\x74\x79\x6C\x65\x20\x25\x73\x20\x61\x70\x70\x65\x61\x72\x73\x20\x74\x6F\x20\x62\x65\x20\x69\x6E\x76\x61\x6C\x69\x64\x2C\x20\x73\x6B\x69\x70\x70\x69\x6E\x67";
-__declspec(section ".data") static const char lbl_8033FCCC[10] = "\x28\x75\x6E\x6E\x61\x6D\x65\x64\x29";
-__declspec(section ".data") static const char lbl_8033FCD8[10] = "\x66\x6F\x6E\x74\x5F\x6E\x61\x6D\x65";
-__declspec(section ".data") static const char lbl_8033FCE4[10] = "\x66\x6F\x6E\x74\x5F\x73\x69\x7A\x65";
-__declspec(section ".data") static const char lbl_8033FCF0[21] = "\x68\x6F\x72\x69\x7A\x6F\x6E\x74\x61\x6C\x5F\x61\x6C\x69\x67\x6E\x6D\x65\x6E\x74";
-__declspec(section ".data") static const char lbl_8033FD08[51] = "\x55\x49\x3A\x20\x75\x6E\x65\x78\x70\x65\x63\x74\x65\x64\x20\x68\x6F\x72\x69\x7A\x6F\x6E\x74\x61\x6C\x20\x61\x6C\x69\x67\x6E\x6D\x65\x6E\x74\x20\x27\x25\x73\x27\x2C\x20\x69\x67\x6E\x6F\x72\x69\x6E\x67";
-__declspec(section ".data") static const char lbl_8033FD3C[19] = "\x76\x65\x72\x74\x69\x63\x61\x6C\x5F\x61\x6C\x69\x67\x6E\x6D\x65\x6E\x74";
-__declspec(section ".data") static const char lbl_8033FD50[9] = "\x62\x61\x73\x65\x6C\x69\x6E\x65";
-__declspec(section ".data") static const char lbl_8033FD5C[49] = "\x55\x49\x3A\x20\x75\x6E\x65\x78\x70\x65\x63\x74\x65\x64\x20\x76\x65\x72\x74\x69\x63\x61\x6C\x20\x61\x6C\x69\x67\x6E\x6D\x65\x6E\x74\x20\x27\x25\x73\x27\x2C\x20\x69\x67\x6E\x6F\x72\x69\x6E\x67";
-__declspec(section ".data") static const char lbl_8033FD90[9] = "\x62\x75\x74\x74\x6F\x6E\x5F\x78";
-__declspec(section ".data") static const char lbl_8033FD9C[9] = "\x62\x75\x74\x74\x6F\x6E\x5F\x79";
-__declspec(section ".data") const char lbl_8033FDA8[13] = "\x53\x54\x59\x4C\x45\x5F\x42\x55\x54\x54\x4F\x4E";
-__declspec(section ".data") const char lbl_8033FDB8[15] = "\x53\x54\x59\x4C\x45\x5F\x43\x48\x45\x43\x4B\x42\x4F\x58";
-__declspec(section ".data") const char lbl_8033FDC8[18] = "\x53\x54\x59\x4C\x45\x5F\x52\x41\x44\x49\x4F\x42\x55\x54\x54\x4F\x4E";
-__declspec(section ".data") const char lbl_8033FDDC[21] = "\x53\x54\x59\x4C\x45\x5F\x54\x52\x41\x43\x4B\x55\x49\x5F\x42\x55\x54\x54\x4F\x4E";
-__declspec(section ".data") const char lbl_8033FDF4[12] = "\x53\x54\x59\x4C\x45\x5F\x49\x4E\x50\x55\x54";
-__declspec(section ".data") const char lbl_8033FE00[14] = "\x53\x54\x59\x4C\x45\x5F\x4E\x55\x4D\x45\x52\x49\x43";
-__declspec(section ".data") const char lbl_8033FE10[14] = "\x53\x54\x59\x4C\x45\x5F\x43\x44\x45\x54\x45\x43\x54";
-__declspec(section ".data") const char lbl_8033FE20[14] = "\x53\x54\x59\x4C\x45\x5F\x4C\x49\x53\x54\x42\x4F\x58";
-__declspec(section ".data") const char lbl_8033FE30[12] = "\x53\x54\x59\x4C\x45\x5F\x4C\x41\x42\x45\x4C";
-__declspec(section ".data") const char lbl_8033FE3C[13] = "\x53\x54\x59\x4C\x45\x5F\x52\x4C\x41\x42\x45\x4C";
-__declspec(section ".data") const char lbl_8033FE4C[14] = "\x53\x54\x59\x4C\x45\x5F\x4D\x45\x53\x53\x41\x47\x45";
-__declspec(section ".data") const char lbl_8033FE5C[19] = "\x53\x54\x59\x4C\x45\x5F\x4C\x4F\x4E\x47\x5F\x4D\x45\x53\x53\x41\x47\x45";
-__declspec(section ".data") const char lbl_8033FE70[12] = "\x53\x54\x59\x4C\x45\x5F\x54\x49\x54\x4C\x45";
-__declspec(section ".data") const char lbl_8033FE7C[18] = "\x53\x54\x59\x4C\x45\x5F\x42\x49\x47\x43\x48\x45\x43\x4B\x42\x4F\x58";
-__declspec(section ".data") const char lbl_8033FE90[12] = "\x53\x54\x59\x4C\x45\x5F\x4D\x55\x4C\x54\x49";
-__declspec(section ".data") const char lbl_8033FE9C[14] = "\x53\x54\x59\x4C\x45\x5F\x53\x50\x49\x4E\x4E\x45\x52";
-__declspec(section ".data") const char lbl_8033FEAC[20] = "\x53\x54\x59\x4C\x45\x5F\x43\x41\x52\x45\x54\x5F\x42\x55\x54\x54\x4F\x4E\x32";
-__declspec(section ".data") const char lbl_8033FEC0[19] = "\x53\x54\x59\x4C\x45\x5F\x43\x41\x52\x45\x54\x5F\x42\x55\x54\x54\x4F\x4E";
-__declspec(section ".data") const char lbl_8033FED4[14] = "\x53\x54\x59\x4C\x45\x5F\x42\x55\x54\x54\x4F\x4E\x32";
-__declspec(section ".data") const char lbl_8033FEE8[16] = "\x53\x54\x59\x4C\x45\x5F\x43\x48\x41\x4C\x4C\x45\x4E\x47\x45";
-__declspec(section ".data") const char lbl_8033FEF8[14] = "\x53\x54\x59\x4C\x45\x5F\x4F\x50\x54\x49\x4F\x4E\x53";
-__declspec(section ".data") const char lbl_8033FF08[18] = "\x53\x54\x59\x4C\x45\x5F\x4E\x41\x4D\x45\x43\x48\x4F\x4F\x53\x45\x52";
-__declspec(section ".data") const char lbl_8033FF1C[17] = "\x53\x54\x59\x4C\x45\x5F\x42\x54\x48\x5F\x4C\x4F\x43\x4B\x45\x44";
-__declspec(section ".data") const char lbl_8033FF30[19] = "\x53\x54\x59\x4C\x45\x5F\x42\x55\x54\x54\x4F\x4E\x5F\x53\x4D\x41\x4C\x4C";
-__declspec(section ".data") const char lbl_8033FF44[21] = "\x53\x54\x59\x4C\x45\x5F\x45\x4E\x44\x5F\x45\x56\x45\x5F\x42\x55\x54\x54\x4F\x4E";
-__declspec(section ".data") const char lbl_8033FF5C[26] = "\x53\x54\x59\x4C\x45\x5F\x53\x54\x41\x52\x54\x5F\x53\x43\x52\x45\x45\x4E\x5F\x42\x55\x54\x54\x4F\x4E";
-__declspec(section ".data") const char lbl_8033FF78[31] = "\x53\x54\x59\x4C\x45\x5F\x4D\x41\x58\x5F\x49\x53\x5F\x4E\x4F\x54\x5F\x41\x5F\x56\x41\x4C\x49\x44\x5F\x53\x54\x59\x4C\x45";
-__declspec(section ".data") const UIStyleNameFields lbl_8033FF98[27] = {
- {0,lbl_8033FDA8+0},
- {1,lbl_8033FDB8+0},
- {2,lbl_8033FDC8+0},
- {3,lbl_8033FDDC+0},
- {4,lbl_8033FDF4+0},
- {5,lbl_8033FE00+0},
- {6,lbl_8033FE10+0},
- {7,lbl_8033FE20+0},
- {8,lbl_8033FE30+0},
- {9,lbl_8033FE3C+0},
- {10,lbl_8033FE4C+0},
- {11,lbl_8033FE5C+0},
- {12,lbl_8033FE70+0},
- {13,lbl_8033FE7C+0},
- {14,lbl_8033FE90+0},
- {15,lbl_8033FE9C+0},
- {16,lbl_8033FEAC+0},
- {17,lbl_8033FEC0+0},
- {18,lbl_8033FED4+0},
- {19,lbl_8033FEE8+0},
- {20,lbl_8033FEF8+0},
- {21,lbl_8033FF08+0},
- {22,lbl_8033FF1C+0},
- {23,lbl_8033FF30+0},
- {24,lbl_8033FF44+0},
- {25,lbl_8033FF5C+0},
- {26,lbl_8033FF78+0},
-};
-__declspec(section ".data") const char lbl_80340070[15] = "\x25\x64\x2C\x20\x25\x64\x2C\x20\x25\x64\x2C\x20\x25\x64";
-__declspec(section ".data") static const char lbl_80340080[11] = "\x66\x6F\x72\x65\x67\x72\x6F\x75\x6E\x64";
-__declspec(section ".data") static const char lbl_8034008C[23] = "\x66\x6F\x72\x65\x67\x72\x6F\x75\x6E\x64\x5F\x68\x69\x67\x68\x6C\x69\x67\x68\x74\x65\x64";
-__declspec(section ".data") static const char lbl_803400A4[11] = "\x62\x61\x63\x6B\x67\x72\x6F\x75\x6E\x64";
-__declspec(section ".data") static const char lbl_803400B0[23] = "\x62\x61\x63\x6B\x67\x72\x6F\x75\x6E\x64\x5F\x68\x69\x67\x68\x6C\x69\x67\x68\x74\x65\x64";
-__declspec(section ".data") static const char lbl_803400C8[12] = "\x74\x65\x78\x74\x5F\x65\x66\x66\x65\x63\x74";
-__declspec(section ".data") static const char lbl_803400D4[12] = "\x6D\x65\x6E\x75\x5F\x62\x75\x74\x74\x6F\x6E";
-__declspec(section ".data") static const char lbl_803400E0[12] = "\x63\x6F\x6C\x6F\x72\x5F\x63\x79\x63\x6C\x65";
-__declspec(section ".data") static const char lbl_803400EC[28] = "\x63\x6F\x6C\x6F\x72\x5F\x63\x79\x63\x6C\x65\x5F\x62\x6C\x61\x63\x6B\x5F\x6F\x75\x74\x6C\x69\x6E\x65";
 }
 static inline int StyleAddPair(int a,int b) { return a+b; }
 
 
 
 
-extern const UIStyleInputFields lbl_802F9F58;
-extern const char lbl_8055B8C4[6],lbl_8055B8CC[5],lbl_8055B8D4[6],lbl_8055B8DC[7];
-extern const char lbl_8055B8E4[4],lbl_8055B8E8[7],lbl_8055B8F0[7];
-extern const char lbl_8055B8F8[4],lbl_8055B8FC[3],lbl_8055B900[6],lbl_8055B908[8],lbl_8055B910[7];
 ValueTable* fn_80131810(const char*);
 void fn_80131818(ValueTable*);
 void fn_802E30C8(const char*,...);
 
 
 
-extern const char lbl_8055B8C0[2];
 void GetStampOffset(u32,int*,int*);
 
 }
@@ -288,9 +194,9 @@ void fn_8022A5E4(void) {
 
 void fn_8022A7D0(void) {fn_8022C9D0();}
 
-int fn_8022A7D4(const char* s) {return strstr(s,lbl_8055B8B0)!=0;}
+int fn_8022A7D4(const char* s) {return strstr(s,".img")!=0;}
 
-int fn_8022A804(const char* s) {return strstr(s,lbl_8055B8B8)!=0;}
+int fn_8022A804(const char* s) {return strstr(s,".art")!=0;}
 
 u32 fn_8022A834(u32 color) {
     u32 rgb=color&0xFFFFFF;
@@ -308,7 +214,7 @@ int fn_8022A86C(const UIStyleInputFields* input) {
     for(int i=0;i<256;p++,i++) {
         if(!p->active) {fn_8022A858(i,input);return i;}
     }
-    fn_802E317C(lbl_8033FBE8);
+    fn_802E317C("UIStyle: too many styles");
     return -1;
 }
 
@@ -434,7 +340,7 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
             if(s->resource04)dy=-(f32)fn_801E4B00(s->resource04);
             if(s->resource08)dy=-(f32)fn_80232B78(s->resource08);
         }
-        width+=0.5f*(f32)(fn_801E4A6C(s->resource04,lbl_8055B8C0)+1);
+        width+=0.5f*(f32)(fn_801E4A6C(s->resource04,"X")+1);
         int b;
         int a;
         a=(int)s->field3C_2;b=(int)s->field3C_4;
@@ -573,7 +479,7 @@ void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame)
         DrawStampFrame(s->field64_0,x,y,remainder,0);
     } else if(s->field64_1) fn_802C51AC(s->field64_1);
     if(text && !s->resource08) {
-        fn_802E317C(lbl_8033FC08);
+        fn_802E317C("uiStyle: gxFonts no longer exist! use gFonts and Draw3D");
         int height=fn_801E4BA8(s->resource04);
         int lines=CountCharacterOccurrences((const signed char*)text,10)+1;
         if(s->field38&16) y-=((lines-1)*height)/2;
@@ -732,51 +638,51 @@ void fn_8022BD40(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused
 }
 
 void LoadInputFieldStyles(void) {
-    UIStyleInputFields defaults=lbl_802F9F58;
+    UIStyleInputFields defaults={"uifnt.gtx",25.0f,20,{0,0,0,0,0,0,0,0,0,0,0},4,0,0,0,0xFFFFFFFF,0.0f,0.0f,0xFFFFFFFF};
     defaults.words0C[0]=0xFFD6003C; defaults.words0C[1]=0xFFD6003C;
     defaults.words0C[2]=0xFF2DC82D; defaults.words0C[3]=0xFF2DC82D;
     defaults.words0C[7]=0xFF2D2DC8; defaults.words0C[8]=0xFF2D2DC8;
     defaults.words0C[9]=0xFFD6003C; defaults.words0C[10]=0xFFD6003C;
-    ValueTable* table=fn_80131810(lbl_8033FC4C);
+    ValueTable* table=fn_80131810("styles.val");
     if(table) {
         ValueNode* node;
         for(int i=0;(node=table->GetChild(i))!=0;i++) {
-            if(strcasecmp(node->GetName(),lbl_8055B8C4)!=0)continue;
+            if(strcasecmp(node->GetName(),"style")!=0)continue;
             int id;
-            if(node->Has(lbl_8033FC58)) id=node->GetIntValue(lbl_8033FC58);
+            if(node->Has("style_index")) id=node->GetIntValue("style_index");
             else {
-                if(!node->Has(lbl_8033FC64)) {fn_802E30C8(lbl_8033FC70);continue;}
-                id=LookupStyleValue(node->GetValue(lbl_8033FC64));
+                if(!node->Has("style_name")) {fn_802E30C8("UI: style table has no style_name, skipping");continue;}
+                id=LookupStyleValue(node->GetValue("style_name"));
             }
-            if(id<0||id>=256) {fn_802E30C8(lbl_8033FC9C,node->GetString(lbl_8033FC64,lbl_8033FCCC));continue;}
+            if(id<0||id>=256) {fn_802E30C8("UI: style %s appears to be invalid, skipping",node->GetString("style_name","(unnamed)"));continue;}
             UIStyleInputFields input=defaults;
-            input.fontName=node->GetString(lbl_8033FCD8,input.fontName);
-            input.height=node->GetFloat(lbl_8033FCE4,input.height);
+            input.fontName=node->GetString("font_name",input.fontName);
+            input.height=node->GetFloat("font_size",input.height);
             int horizontal=1;
-            if(node->Has(lbl_8033FCF0)) {
-                const char* value=node->GetValue(lbl_8033FCF0);
-                if(strcasecmp(value,lbl_8055B8CC)==0)horizontal=1;
-                else if(strcasecmp(value,lbl_8055B8D4)==0)horizontal=2;
-                else if(strcasecmp(value,lbl_8055B8DC)==0)horizontal=4;
-                else fn_802E30C8(lbl_8033FD08,value);
+            if(node->Has("horizontal_alignment")) {
+                const char* value=node->GetValue("horizontal_alignment");
+                if(strcasecmp(value,"left")==0)horizontal=1;
+                else if(strcasecmp(value,"right")==0)horizontal=2;
+                else if(strcasecmp(value,"center")==0)horizontal=4;
+                else fn_802E30C8("UI: unexpected horizontal alignment '%s', ignoring",value);
             }
             int vertical=8;
-            if(node->Has(lbl_8033FD3C)) {
-                const char* value=node->GetValue(lbl_8033FD3C);
-                if(strcasecmp(value,lbl_8055B8E4)==0)vertical=8;
-                else if(strcasecmp(value,lbl_8055B8E8)==0)vertical=16;
-                else if(strcasecmp(value,lbl_8033FD50)==0)vertical=32;
-                else if(strcasecmp(value,lbl_8055B8F0)==0)vertical=64;
-                else fn_802E30C8(lbl_8033FD5C,value);
+            if(node->Has("vertical_alignment")) {
+                const char* value=node->GetValue("vertical_alignment");
+                if(strcasecmp(value,"top")==0)vertical=8;
+                else if(strcasecmp(value,"middle")==0)vertical=16;
+                else if(strcasecmp(value,"baseline")==0)vertical=32;
+                else if(strcasecmp(value,"bottom")==0)vertical=64;
+                else fn_802E30C8("UI: unexpected vertical alignment '%s', ignoring",value);
             }
             input.field08=horizontal|vertical;
-            fn_8022CDE4(&input.words0C[0],node->FindChild(lbl_8055B8F8));
-            fn_8022CDE4(&input.words0C[7],node->FindChild(lbl_8055B8FC));
-            if(node->Has(lbl_8055B900))input.resource=node->GetValue(lbl_8055B900);
-            input.field54=node->GetInt(lbl_8055B908,input.field54);
-            input.field48=node->GetInt(lbl_8055B910,input.field48);
-            input.field4C=node->GetFloat(lbl_8033FD90,input.field4C);
-            input.field50=node->GetFloat(lbl_8033FD9C,input.field50);
+            fn_8022CDE4(&input.words0C[0],node->FindChild("off"));
+            fn_8022CDE4(&input.words0C[7],node->FindChild("on"));
+            if(node->Has("stamp"))input.resource=node->GetValue("stamp");
+            input.field54=node->GetInt("ext_art",input.field54);
+            input.field48=node->GetInt("button",input.field48);
+            input.field4C=node->GetFloat("button_x",input.field4C);
+            input.field50=node->GetFloat("button_y",input.field50);
             fn_8022A858(id,&input);
         }
         fn_80131818(table);
@@ -801,9 +707,9 @@ void fn_8022CAA8(UIStyleRecordFields* s,const UIStyleInputFields* input) {
     s->active=1;
     s->resource04=0;
     s->resource08=0;
-    if(strstr(input->fontName,lbl_8055B918)) s->resource08=fn_80232578(lbl_8033FC40);
+    if(strstr(input->fontName,".fnt")) s->resource08=fn_80232578("uifnt.gtx");
     const char* font=input->fontName;
-    if(strstr(font,lbl_8055B920)) s->resource08=fn_80232578(font);
+    if(strstr(font,".gtx")) s->resource08=fn_80232578(font);
     s->height=input->height;
     s->colors0C[0]=fn_8022A834(input->words0C[0]);
     s->colors0C[1]=fn_8022A834(input->words0C[7]);
@@ -835,6 +741,35 @@ void fn_8022CAA8(UIStyleRecordFields* s,const UIStyleInputFields* input) {
     }
     s->field3C_7=(u32)-1;
 }
+UIStyleNameFields lbl_8033FF98[27] = {
+ {0,"STYLE_BUTTON"},
+ {1,"STYLE_CHECKBOX"},
+ {2,"STYLE_RADIOBUTTON"},
+ {3,"STYLE_TRACKUI_BUTTON"},
+ {4,"STYLE_INPUT"},
+ {5,"STYLE_NUMERIC"},
+ {6,"STYLE_CDETECT"},
+ {7,"STYLE_LISTBOX"},
+ {8,"STYLE_LABEL"},
+ {9,"STYLE_RLABEL"},
+ {10,"STYLE_MESSAGE"},
+ {11,"STYLE_LONG_MESSAGE"},
+ {12,"STYLE_TITLE"},
+ {13,"STYLE_BIGCHECKBOX"},
+ {14,"STYLE_MULTI"},
+ {15,"STYLE_SPINNER"},
+ {16,"STYLE_CARET_BUTTON2"},
+ {17,"STYLE_CARET_BUTTON"},
+ {18,"STYLE_BUTTON2"},
+ {19,"STYLE_CHALLENGE"},
+ {20,"STYLE_OPTIONS"},
+ {21,"STYLE_NAMECHOOSER"},
+ {22,"STYLE_BTH_LOCKED"},
+ {23,"STYLE_BUTTON_SMALL"},
+ {24,"STYLE_END_EVE_BUTTON"},
+ {25,"STYLE_START_SCREEN_BUTTON"},
+ {26,"STYLE_MAX_IS_NOT_A_VALID_STYLE"},
+};
 
 int LookupStyleValue(const char* name) {
     const UIStyleNameFields* p=lbl_8033FF98;
@@ -847,8 +782,8 @@ int LookupStyleValue(const char* name) {
 u32 fn_8022CD0C(const char* text) {
     u32 result;
     int c0,c1,c2,c3;
-    if(sscanf(text,lbl_8055B928,&result)==1) return result;
-    int n=sscanf(text,lbl_80340070,&c0,&c1,&c2,&c3);
+    if(sscanf(text,"0x%x",&result)==1) return result;
+    int n=sscanf(text,"%d, %d, %d, %d",&c0,&c1,&c2,&c3);
     if(n==3) { u32 h=(0xFF000000|((c0&255)<<16)); u32 l=((c2&255)|((c1&255)<<8)); result=l|h; }
     else if(n==4) result=((c0&255)<<24)|((c1&255)<<16)|((c2&255)<<8)|(c3&255);
     else result=0xFFFF00FF;
@@ -857,21 +792,21 @@ u32 fn_8022CD0C(const char* text) {
 
 void fn_8022CDE4(u32* out,ValueNode* node) {
     if(node) {
-        if(node->Has(lbl_80340080)) out[0]=fn_8022CD0C(node->GetValue(lbl_80340080));
-        if(node->Has(lbl_8034008C)) out[1]=fn_8022CD0C(node->GetValue(lbl_8034008C));
-        if(node->Has(lbl_803400A4)) out[2]=fn_8022CD0C(node->GetValue(lbl_803400A4));
-        if(node->Has(lbl_803400B0)) out[3]=fn_8022CD0C(node->GetValue(lbl_803400B0));
-        if(node->Has(lbl_803400C8)) {
-            const char* value=node->GetValue(lbl_803400C8);
-            if(strcasecmp(value,lbl_8055B930)==0) out[4]=0;
-            else if(strcasecmp(value,lbl_8055B938)==0) out[4]=4;
-            else if(strcasecmp(value,lbl_8055B940)==0) out[4]=2;
-            else if(strcasecmp(value,lbl_803400D4)==0) out[4]=1;
-            else if(strcasecmp(value,lbl_803400E0)==0) out[4]=5;
-            else if(strcasecmp(value,lbl_803400EC)==0) out[4]=6;
+        if(node->Has("foreground")) out[0]=fn_8022CD0C(node->GetValue("foreground"));
+        if(node->Has("foreground_highlighted")) out[1]=fn_8022CD0C(node->GetValue("foreground_highlighted"));
+        if(node->Has("background")) out[2]=fn_8022CD0C(node->GetValue("background"));
+        if(node->Has("background_highlighted")) out[3]=fn_8022CD0C(node->GetValue("background_highlighted"));
+        if(node->Has("text_effect")) {
+            const char* value=node->GetValue("text_effect");
+            if(strcasecmp(value,"normal")==0) out[4]=0;
+            else if(strcasecmp(value,"pulse")==0) out[4]=4;
+            else if(strcasecmp(value,"shadow")==0) out[4]=2;
+            else if(strcasecmp(value,"menu_button")==0) out[4]=1;
+            else if(strcasecmp(value,"color_cycle")==0) out[4]=5;
+            else if(strcasecmp(value,"color_cycle_black_outline")==0) out[4]=6;
             else out[4]=fn_8022CD0C(value);
         }
-        if(node->Has(lbl_8055B948)) sscanf(node->GetValue(lbl_8055B948),lbl_8055B950,&out[5],&out[6]);
+        if(node->Has("offset")) sscanf(node->GetValue("offset"),"%d,%d",&out[5],&out[6]);
     }
 }
 
@@ -880,90 +815,11 @@ void fn_8022CDE4(u32* out,ValueNode* node) {
 
 extern "C" {
 
-extern const UIStyleInputFields lbl_802F9F58;
-extern const char lbl_8033FBE8[25];
-extern const char lbl_8033FC08[56];
-extern const char lbl_8033FC40[10];
-extern const char lbl_8033FDA8[13];
-extern const char lbl_8033FDB8[15];
-extern const char lbl_8033FDC8[18];
-extern const char lbl_8033FDDC[21];
-extern const char lbl_8033FDF4[12];
-extern const char lbl_8033FE00[14];
-extern const char lbl_8033FE10[14];
-extern const char lbl_8033FE20[14];
-extern const char lbl_8033FE30[12];
-extern const char lbl_8033FE3C[13];
-extern const char lbl_8033FE4C[14];
-extern const char lbl_8033FE5C[19];
-extern const char lbl_8033FE70[12];
-extern const char lbl_8033FE7C[18];
-extern const char lbl_8033FE90[12];
-extern const char lbl_8033FE9C[14];
-extern const char lbl_8033FEAC[20];
-extern const char lbl_8033FEC0[19];
-extern const char lbl_8033FED4[14];
-extern const char lbl_8033FEE8[16];
-extern const char lbl_8033FEF8[14];
-extern const char lbl_8033FF08[18];
-extern const char lbl_8033FF1C[17];
-extern const char lbl_8033FF30[19];
-extern const char lbl_8033FF44[21];
-extern const char lbl_8033FF5C[26];
-extern const char lbl_8033FF78[31];
-extern const UIStyleNameFields lbl_8033FF98[27];
-extern const char lbl_80340070[15];
-extern const char lbl_8055B8B0[5];
-extern const char lbl_8055B8B8[5];
-extern const char lbl_8055B8C0[2];
-extern const char lbl_8055B8C4[6];
-extern const char lbl_8055B8CC[5];
-extern const char lbl_8055B8D4[6];
-extern const char lbl_8055B8DC[7];
-extern const char lbl_8055B8E4[4];
-extern const char lbl_8055B8E8[7];
-extern const char lbl_8055B8F0[7];
-extern const char lbl_8055B8F8[4];
-extern const char lbl_8055B8FC[3];
-extern const char lbl_8055B900[6];
-extern const char lbl_8055B908[8];
-extern const char lbl_8055B910[7];
-extern const char lbl_8055B918[5];
-extern const char lbl_8055B920[5];
-extern const char lbl_8055B928[5];
-extern const char lbl_8055B930[7];
-extern const char lbl_8055B938[6];
-extern const char lbl_8055B940[7];
-extern const char lbl_8055B948[7];
-extern const char lbl_8055B950[8];
-__declspec(section ".rodata") const UIStyleInputFields lbl_802F9F58 = {lbl_8033FC40,25.0f,20,{0,0,0,0,0,0,0,0,0,0,0},4,0,0,0,0xFFFFFFFF,0.0f,0.0f,0xFFFFFFFF};
+extern UIStyleNameFields lbl_8033FF98[27];
 ModuleTag lbl_8055EFC0;
 UnkStatic123s lbl_80490950;
 UIStyleRecordFields lbl_80490968[256];
 UIStyleRecordFields lbl_80497D68;
-__declspec(section ".sdata") const char lbl_8055B8B0[5] = "\x2E\x69\x6D\x67";
-__declspec(section ".sdata") const char lbl_8055B8B8[5] = "\x2E\x61\x72\x74";
-__declspec(section ".sdata") const char lbl_8055B8C0[2] = "\x58";
-__declspec(section ".sdata") const char lbl_8055B8C4[6] = "\x73\x74\x79\x6C\x65";
-__declspec(section ".sdata") const char lbl_8055B8CC[5] = "\x6C\x65\x66\x74";
-__declspec(section ".sdata") const char lbl_8055B8D4[6] = "\x72\x69\x67\x68\x74";
-__declspec(section ".sdata") const char lbl_8055B8DC[7] = "\x63\x65\x6E\x74\x65\x72";
-__declspec(section ".sdata") const char lbl_8055B8E4[4] = "\x74\x6F\x70";
-__declspec(section ".sdata") const char lbl_8055B8E8[7] = "\x6D\x69\x64\x64\x6C\x65";
-__declspec(section ".sdata") const char lbl_8055B8F0[7] = "\x62\x6F\x74\x74\x6F\x6D";
-__declspec(section ".sdata") const char lbl_8055B8F8[4] = "\x6F\x66\x66";
-__declspec(section ".sdata") const char lbl_8055B8FC[3] = "\x6F\x6E";
-__declspec(section ".sdata") const char lbl_8055B900[6] = "\x73\x74\x61\x6D\x70";
-__declspec(section ".sdata") const char lbl_8055B908[8] = "\x65\x78\x74\x5F\x61\x72\x74";
-__declspec(section ".sdata") const char lbl_8055B910[7] = "\x62\x75\x74\x74\x6F\x6E";
-__declspec(section ".sdata") const char lbl_8055B918[5] = "\x2E\x66\x6E\x74";
-__declspec(section ".sdata") const char lbl_8055B920[5] = "\x2E\x67\x74\x78";
-__declspec(section ".sdata") const char lbl_8055B928[5] = "\x30\x78\x25\x78";
-__declspec(section ".sdata") const char lbl_8055B930[7] = "\x6E\x6F\x72\x6D\x61\x6C";
-__declspec(section ".sdata") const char lbl_8055B938[6] = "\x70\x75\x6C\x73\x65";
-__declspec(section ".sdata") const char lbl_8055B940[7] = "\x73\x68\x61\x64\x6F\x77";
-__declspec(section ".sdata") const char lbl_8055B948[7] = "\x6F\x66\x66\x73\x65\x74";
-__declspec(section ".sdata") const char lbl_8055B950[8] = "\x25\x64\x2C\x25\x64";
 UnkStatic7F lbl_8055EFC8;
 
 
