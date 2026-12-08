@@ -144,7 +144,7 @@ SpawnPhob* SpawnMutPhob(int model, int chunk, const SoXform* xf, const SoVec* of
 
 struct HitMsg {
     SoVec pos;     // offset 0x0
-    SoVec vel;     // offset 0xC
+    ValVec3 vel;   // offset 0xC
     s16 surf;    // offset 0x18
     s32 effect;  // offset 0x1C
 };
@@ -270,7 +270,7 @@ void ReplayHeldEffects(void) {
                 m.pos.x += car->mtx.pos.x;
                 m.pos.y += car->mtx.pos.y;
                 m.pos.z += car->mtx.pos.z;
-                m.vel = *(const SoVec*)&car->vel;
+                m.vel = car->vel;
                 m.surf = car->hint[0];
                 m.effect = h->effect;
                 fn_801796CC(10, &m, 0x20);
@@ -413,7 +413,7 @@ SoEvent* CreateEventInstance(int id) {
 void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) {
     HitMsg m;
     m.pos = *pos;
-    m.vel = *(const SoVec*)&car->vel;
+    m.vel = car->vel;
     m.surf = car->hint[0];
     for (int i = 0; i < s->count; i++) {
         int effect = s->effects[i].id;

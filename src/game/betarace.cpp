@@ -897,15 +897,13 @@ struct Pickup {
 
 struct Puddle {
     Puddle(const f32* p, f32 rad, u8 fromFile) {
-        x = p[0];
-        y = p[1];
-        z = p[2];
+        pos.x = p[0];
+        pos.y = p[1];
+        pos.z = p[2];
         r = rad;
         b10 = fromFile;
     }
-    f32 x;   // offset 0x0
-    f32 y;   // offset 0x4
-    f32 z;   // offset 0x8
+    V3 pos;  // offset 0x0
     f32 r;   // offset 0xC
     u8 b10;  // offset 0x10
 };
@@ -1855,8 +1853,8 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         for (j = 0; j < puddles->count; j++) {
             Puddle* p = puddles->items[j];
             const RVec3& pos = rc->mtx.pos;
-            f32 dz = pos.z - p->z;
-            f32 dx = pos.x - p->x;
+            f32 dz = pos.z - p->pos.z;
+            f32 dx = pos.x - p->pos.x;
             const f32 radius = p->r;
             // PROVISIONAL actual squared-value names and ownership.
             f32 dxSquared = dx * dx;
@@ -2826,9 +2824,9 @@ inline void BetaMaster::LoadLevel(void) {
             // and the target has them expanded here.
             Puddle* q = (Puddle*)operator new(sizeof(Puddle), "puddle");
             if (q) {
-                q->x = pos[0];
-                q->y = pos[1];
-                q->z = pos[2];
+                q->pos.x = pos[0];
+                q->pos.y = pos[1];
+                q->pos.z = pos[2];
                 q->r = r;
                 q->b10 = 1;
             }
@@ -3472,8 +3470,8 @@ inline int BetaMaster::vf8C(int p, int key) {
 
 /* Helper name unproven: the vertical marker drawn at a puddle read from the track file. */
 static inline void DrawPuddleMarker(const Puddle* p, u32 col) {
-    V3 a = *(V3*)&p->x;
-    V3 b = *(V3*)&p->x;
+    V3 a = p->pos;
+    V3 b = p->pos;
     a.y = a.y - 0.75f;
     b.y += 0.75f;
     DrawLineSegment(&a, &b, col, p->r);
@@ -3749,11 +3747,6 @@ static inline void ScaleRot(Mat3* m, f32 s) {
     m->m[2][2] *= s;
 }
 
-class V3Init : public V3 {  /* Helper name unproven */
-public:
-    V3Init(f32 x_, f32 y_, f32 z_) { x = x_; y = y_; z = z_; }
-};
-
 static inline void Scale(V3* out, const V3* in, f32 s) { out->x = in->x * s; out->y = in->y * s; out->z = in->z * s; }  /* Helper name unproven */
 
 inline void DrawSpin(const VPos& pos, const Xform* src) {
@@ -3767,7 +3760,7 @@ inline void DrawSpin(const VPos& pos, const Xform* src) {
     // PROVISIONAL actual Z half-extent owner and inline X extent; original spelling/ownership unproven.
     const f32 halfz = (box[5] - box[4]) / 2.0f;
     const f32 deltay = box[3] - box[2];
-    V3Init c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
+    ValV3 c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
     V3 n;
     Scale(&n, &c, kBetaNegativeOne);
     MulVec(&n, &n, &b.r);

@@ -15,20 +15,16 @@ void TakeScreenshot(const char* name, int a);
 
 void* operator new[](size_t size, const char* tag);
 
-struct ScriptCamFrame {
-    ValMatrix mtx;  // offset 0x0
-};
-
 struct ScriptNode {
     ScriptNode(void) {}
-    ScriptCamFrame frame;  // offset 0x0
+    ValMatrix frame;  // offset 0x0
     f32 fov;         // offset 0x30
     s32 tick;        // offset 0x34
 };
 
 struct ScriptCam {
     u8 pad0[0x58];
-    ScriptCamFrame frame;  // offset 0x58
+    ValMatrix frame;  // offset 0x58
     u8 pad88[0xBC - 0x88];
     f32 fov;  // offset 0xBC
 };
@@ -162,18 +158,18 @@ void InterpolateCameraAnimation(ScriptCam* cam) {
             }
         }
     } else {
-        cam->frame.mtx.basis[0].x = 1.0f;
-        cam->frame.mtx.basis[0].y = 0.0f;
-        cam->frame.mtx.basis[0].z = 0.0f;
-        cam->frame.mtx.basis[1].x = 0.0f;
-        cam->frame.mtx.basis[1].y = 1.0f;
-        cam->frame.mtx.basis[1].z = 0.0f;
-        cam->frame.mtx.basis[2].x = 0.0f;
-        cam->frame.mtx.basis[2].y = 0.0f;
-        cam->frame.mtx.basis[2].z = 1.0f;
-        cam->frame.mtx.origin.x = 0.0f;
-        cam->frame.mtx.origin.y = 0.0f;
-        cam->frame.mtx.origin.z = 0.0f;
+        cam->frame.basis[0].x = 1.0f;
+        cam->frame.basis[0].y = 0.0f;
+        cam->frame.basis[0].z = 0.0f;
+        cam->frame.basis[1].x = 0.0f;
+        cam->frame.basis[1].y = 1.0f;
+        cam->frame.basis[1].z = 0.0f;
+        cam->frame.basis[2].x = 0.0f;
+        cam->frame.basis[2].y = 0.0f;
+        cam->frame.basis[2].z = 1.0f;
+        cam->frame.origin.x = 0.0f;
+        cam->frame.origin.y = 0.0f;
+        cam->frame.origin.z = 0.0f;
         cam->fov = 1.5707964f;
     }
 }

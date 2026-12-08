@@ -249,7 +249,7 @@ CarSound::~CarSound() {
 }
 
 
-typedef struct HudVec { float x, y, z; } HudVec;
+typedef ValVec3 HudVec;
 
 extern float __float_epsilon[];
 extern float gPhysicsTime;
@@ -511,7 +511,7 @@ void CarSound::Update() {
         spd = ((CarBody *)v)->speed;
         if (FAbs(((CarBody *)v)->f2690) <= __float_epsilon[0] && spd > lbl_805633DC && ((CarBody *)v)->airborne > 1 &&
             !underwater) {
-            float dot = FAbs(PSVECDotProduct((const Vec*)((HudVec *)((unsigned char *)&((CarBody *)v)->vel)), (const Vec*)((HudVec *)((unsigned char *)&((CarBody *)v)->mtx))));
+            float dot = FAbs(PSVECDotProduct(((HudVec *)((unsigned char *)&((CarBody *)v)->vel)), ((HudVec *)((unsigned char *)&((CarBody *)v)->mtx))));
             float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? lbl_805633E0 : lbl_805633E4);
             shown = dot > lim;
             if (shown) {

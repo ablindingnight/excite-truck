@@ -56,7 +56,8 @@ public:
 
 // A (0x10): bounding sphere of a group.
 struct MLSphere {
-    f32 x, y, z, r;
+    ValVec3 c;
+    f32 r;
 };
 
 // B (0x20): a box tested against the eye, gated by its sphere.
@@ -220,7 +221,7 @@ static inline u8 CullPoint(const ValVec3& p, f32 r) {  // name unproven
 }
 static inline u8 Cull(const MLSphere* sp) {
     MLSphere s = *sp;
-    return CullPoint(*(const ValVec3*)&s, s.r);
+    return CullPoint(s.c, s.r);
 }
 
 extern "C" {

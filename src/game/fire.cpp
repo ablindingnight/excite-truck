@@ -61,14 +61,6 @@ struct FColor {
     f32 b_;
 };
 
-struct FireVec : ValVec3 {
-    FireVec(f32 a, f32 b, f32 c) {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
 #include "game/fxseq.h"
 #include "game/clamp01.h"
 #include "game/tscale.h"
@@ -1072,7 +1064,7 @@ void GroundFire::Reset(void) {
     m.origin.x = 0.0f;
     m.origin.y = 0.0f;
     m.origin.z = 0.0f;
-    *(FireVec*)&off = FireVec(0.0f, 0.0f, 0.0f);
+    off = ValV3(0.0f, 0.0f, 0.0f);
     car = -1;
     ring = -1;
 }
@@ -1129,7 +1121,7 @@ void GroundFire::Start(int idx) {
     const FireCar* c = GetEfxCar(idx);
     GetModelBox(GetCarSecondLodModel((u32)idx < 8 ? lbl_80488648[idx] : 0), box);
     m = *(const VecMatrix*)c;
-    *(FireVec*)&off = FireVec(box[0], box[2], box[4]);
+    off = ValV3(box[0], box[2], box[4]);
     car = idx;
     Vec p;
     Vec e1;

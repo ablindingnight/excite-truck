@@ -38,9 +38,7 @@ struct PLink {
     s32 a;      // offset 0x0
     s32 b;      // offset 0x4
     f32 c;      // offset 0x8
-    f32 d;      // offset 0xC
-    f32 e;      // offset 0x10
-    f32 f;      // offset 0x14
+    RVec3 d;    // offset 0xC
     const void* g;    // offset 0x18
 };
 
@@ -266,9 +264,9 @@ static inline void AddLink(PSys* s, s32 a, s32 b, f32 c, const RVec3* axis, cons
     k->a = a;
     k->b = b;
     k->c = c;
-    k->d = axis->x;
-    k->e = axis->y;
-    k->f = axis->z;
+    k->d.x = axis->x;
+    k->d.y = axis->y;
+    k->d.z = axis->z;
     k->g = g;
 }
 
@@ -369,7 +367,7 @@ void RelaxPhysicsConstraints(PSys* s) {
             if (!s->free[l->b]) {
                 wa = 0.01f;
             }
-            MulRot(&axis, *(RVec3*)&l->d, (const RMtx*)l->g);
+            MulRot(&axis, l->d, (const RMtx*)l->g);
             Sub(&d, pb, pa);
             f32 dot = PSVECDotProduct((const Vec*)&axis, (const Vec*)&d);
             TScale(&proj, &axis, dot);
@@ -492,7 +490,7 @@ void fn_801C2170(PSys* s, const PSysDesc* d, const void* owner) {
     }
     for (i = 0; i < d->nLinks; i++) {
         const PLink* l = &d->links[i];
-        AddLink(s, l->a, l->b, l->c, (const RVec3*)&l->d, owner);
+        AddLink(s, l->a, l->b, l->c, &l->d, owner);
     }
 }
 

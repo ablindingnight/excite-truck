@@ -154,8 +154,8 @@ public:
 };
 
 struct RadiatorPoint {
-    Vec pos;  // offset 0x0
-    Vec dir;  // offset 0xC
+    ValVec3 pos;  // offset 0x0
+    ValVec3 dir;  // offset 0xC
 };
 
 struct RadiatorCar {
@@ -639,8 +639,8 @@ void RadiatorSmokeMan::InitCars(void) {
             p = c->pts;
             for (int k = 0; k < c->count; k++, p++) {
                 ValueNodeV* sub = node->GetChild(k);
-                *(ValVec3*)&p->pos = sub->GetVec3("arm");
-                *(ValVec3*)&p->dir = sub->GetVec3("dir");
+                p->pos = sub->GetVec3("arm");
+                p->dir = sub->GetVec3("dir");
             }
         } else {
             c->count = 0;
