@@ -2634,15 +2634,14 @@ void fn_80197BD0(u8* d, u8* out) {
                 fade = 0;
             }
             followingDestination = out;
-            goto followingReady;
+        } else {
+            followingDestination = out;
         }
-        followingDestination = out;
     } else {
         S32(d, 0x114) = -1;
         S32(d, 0x118) = -1;
         followingDestination = out;
     }
-followingReady:
     out = followingDestination;
     if (F32(d, 0xF0) > 0.05f) {
         f32 at = F32(d, 0xF4);
