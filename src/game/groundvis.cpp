@@ -501,11 +501,7 @@ void SetGroundCameraQuadrant(const GroundFrame* cam) {
 }
 
 f32 GetHorizontalDistance(const Vec* a, const Vec* b) {
-    f32 dz = a->z - b->z;
-    f32 dx = a->x - b->x;
-    f32 z2 = dz * dz;
-    f32 x2 = dx * dx;
-    return sqrt(x2 + z2);
+    return sqrt(Sq(a->x - b->x) + Sq(a->z - b->z));
 }
 
 void DrawGroundObjects(void) {
