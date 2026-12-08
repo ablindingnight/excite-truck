@@ -80,7 +80,7 @@ void UIContextBegin(void) {
     if (lbl_8055F004) {
         fn_802E317C("UIContextBegin called twice! UIContextBegin called twice! see how annoying it is?");
     }
-    lbl_8055F004 = (UIContextTracker*)::operator new(sizeof(UIContextTracker), "UIContextTracker");
+    lbl_8055F004 = new ("UIContextTracker") UIContextTracker;
     lbl_8055F004->head = NULL;
     lbl_8055F004->top = lbl_8055F004->head;
 }
@@ -100,7 +100,7 @@ void UIContextEnd(void) {
         lbl_8055F004->top = NULL;
         lbl_8055F004->head = NULL;
     }
-    ::operator delete(lbl_8055F004);
+    delete lbl_8055F004;
     lbl_8055F004 = NULL;
 }
 
@@ -116,7 +116,8 @@ cnode* GetStackBottomNode(void) {
     if (n == top) {
         return NULL;
     }
-    for (; n->next != top; n = n->next) {
+    while (n->next != top) {
+        n = n->next;
     }
     return n;
 }
