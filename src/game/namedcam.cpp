@@ -332,7 +332,6 @@ void ResetGroundHint(s16* h);
 void TransposeMat3(Mat3* m);  // transpose
 void TransformPointByMtx(CamVec3* out, const CamVec3* v, const CamPose* m);
 void InverseTransformPoint(CamVec3* out, const CamVec3* p, const CamPose* m);
-void CalculateCameraMatrix(CamPose* out, const CamVec3* eye, const CamVec3* target, const CamVec3* up);
 double atan2(double y, double x);
 double atan(double x);
 double tan(double x);
@@ -594,8 +593,7 @@ static inline void BlendNamedCam(
     Mat3& swingRot,
     Vec3& swing,
     Vec3& tilt,
-    CamVec3& back,
-    CamVec3& up) {
+    CamVec3& back) {
     CamVec3 offset;
     Mat3 tiltRot;
     u8 own;
@@ -653,10 +651,7 @@ static inline void BlendNamedCam(
     lbl_804A15C0[slot] = s;
     frame.origin.y += 0.65f * (8.0f * s);
     frame.origin.y = MaxF(frame.origin.y, GetGroundHeightNoHint(frame.origin.x, frame.origin.z) + 4.0f);
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    CalculateCameraMatrix(&frame, &frame.origin, &c->carFrame.origin, &up);
+    CalculateCameraMatrix((RMtx*)&frame, frame.origin, c->carFrame.origin, RVec3(0.0f, 1.0f, 0.0f));
     tf = DegToRad(60.0f);
     InterpolateCameraMatrix((RMtx*)&blend, (const RMtx*)&lbl_804A0C60[slot].pose, (const RMtx*)&frame, e);
     f32 fov = Lerp(lbl_804A0C60[slot].fov, tf, e);
@@ -676,8 +671,7 @@ void CalculateNamedCameraBlend(CamRec* c, int slot) {
     Vec3 swing;
     Vec3 tilt;
     CamVec3 back;
-    CamVec3 up;
-    BlendNamedCam(c, slot, tf, blend, frame, swingRot, swing, tilt, back, up);
+    BlendNamedCam(c, slot, tf, blend, frame, swingRot, swing, tilt, back);
 }
 #pragma pop
 

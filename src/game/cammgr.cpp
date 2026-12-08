@@ -7,6 +7,7 @@
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>
+#include "game/camblend.h"
 #include "game/camrec.h"
 #include "game/camview.h"
 #include "game/idealline.h"
@@ -1013,7 +1014,6 @@ void fn_802682B0(CamRec* c) {
     c->fov = gCameraFov;
 }
 
-void AimCamera(f32* pos, const f32* target, u8* cam, const f32* up);
 int GetGroundAt(void* ground, ValVec3* p, ValVec3* n, s32* hit);
 extern f32 lbl_8055C4F0;  // mount blend time (aim, up, fov)
 extern f32 lbl_8055C4F4;  // mount blend time (position)
@@ -1162,7 +1162,7 @@ void UpdateIdealLineCamera(CamRec* c) {
     RVec3 up(Lerp(o0->up.x, o1->up.x, ka), Lerp(o0->up.y, o1->up.y, ka), Lerp(o0->up.z, o1->up.z, ka));
     PSVECNormalize(&up, &up);
     c->fov = Lerp(lbl_803467E8[lbl_8055F4A0].fov, lbl_803467E8[lbl_8055F4A4].fov, ka);
-    AimCamera(&bl.x, &al.x, (u8*)c, &up.x);
+    AimCamera(bl, al, c, up);
 }
 
 void fn_80268B94(s32 v) {

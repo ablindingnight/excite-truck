@@ -10,6 +10,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/mathutil.h"
+#include "game/camblend.h"
 
 // The unit's module tag, registered by its static initializer (the 8-byte function after the code, formerly the
 // separate split unk_8026E224).
@@ -68,7 +69,6 @@ extern f32 gCameraFov;       // its field of view
 extern s32 gBlimpCamCar;       // the car the replay camera follows (-1: none)
 s32 GetCameraTarget(s32 i);
 CamCar* GetRaceCarRec(s32 car);
-void CalculateCameraMatrix(CamFrame* out, const CamVec* eye, const CamVec* target, const CamVec* up);
 void TransformPointByMtx(CamVec* out, const CamVec* v, const CamFrame* m);
 
 // The pad as ReadJoyStatus fills it (achview's ViewPad, keybd's KeyState): sticks, the analog trigger at 0x1C,
@@ -850,7 +850,6 @@ void fn_8026DAA8(CamView* c) {
             CamCar* a;
             CamCar* b;
             CamFrame f;
-            CamVec up;
             idx = GetCameraTarget(0);
             a = GetRaceCarRec(gBlimpCamCar);
             b = GetRaceCarRec(idx);
@@ -858,10 +857,7 @@ void fn_8026DAA8(CamView* c) {
             f.pos.x += gFreeCamPose.pos.x;
             f.pos.y += gFreeCamPose.pos.y;
             f.pos.z += gFreeCamPose.pos.z;
-            up.x = 0.0f;
-            up.y = 1.0f;
-            up.z = 0.0f;
-            CalculateCameraMatrix(&c->frame, &f.pos, &b->frame.pos, &up);
+            CalculateCameraMatrix((RMtx*)&c->frame, *(const ValVec3*)&f.pos, *(const ValVec3*)&b->frame.pos, RVec3(0.0f, 1.0f, 0.0f));
         } else {
             c->frame.rot.axes[0].x = 1.0f;
             c->frame.rot.axes[0].y = 0.0f;

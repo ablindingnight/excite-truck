@@ -5,6 +5,7 @@
 #include "game/carbody.h"
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
+#include "game/camblend.h"
 #include "game/camframe.h"
 #include "game/camrec.h"
 #include "game/math_types.h"
@@ -451,17 +452,12 @@ void UpdateCameraPose(u8* p, const f32* w, f32 t) {
     cr->fov = t;
 }
 
-void AimCamera(f32* pos, const f32* target, u8* cam, const f32* up);
 
 // Re-aims the camera, then slides it along its view axis toward `dist` from the target.
 void AdjustCameraPosition(u8* p, f32 k, f32 dist) {
     CamRec* cr = (CamRec*)p;
     f32 d[3];
-    f32 up[3];
-    up[0] = 0.0f;
-    up[1] = 1.0f;
-    up[2] = 0.0f;
-    AimCamera((f32*)&cr->pose.origin, (f32*)&cr->carFrame.origin, p, up);
+    AimCamera(cr->pose.origin, cr->carFrame.origin, cr, RVec3(0.0f, 1.0f, 0.0f));
     d[0] = cr->carFrame.origin.x - cr->pose.origin.x;
     d[1] = cr->carFrame.origin.y - cr->pose.origin.y;
     d[2] = cr->carFrame.origin.z - cr->pose.origin.z;
@@ -570,11 +566,7 @@ void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed) {
         lbl_8055F588 = pos.y;
     }
     pos.y += height;
-    f32 up[3];
-    up[0] = 0.0f;
-    up[1] = 1.0f;
-    up[2] = 0.0f;
-    AimCamera(&pos.x, (f32*)&cr->carFrame.origin, p, up);
+    AimCamera(pos, cr->carFrame.origin, cr, RVec3(0.0f, 1.0f, 0.0f));
     cr->fov = DegToRad(60.0f);
 }
 

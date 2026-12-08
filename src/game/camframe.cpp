@@ -102,14 +102,14 @@ void InterpolateCameraMatrix(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
     out->pos = pos;
 }
 
-void CalculateCameraMatrix(RMtx* out, const RVec3* eye, const RVec3* target, const RVec3* up) {
+void CalculateCameraMatrix(RMtx* out, const ValVec3& eye, const ValVec3& target, const ValVec3& up) {
     RVec3 d;
     RVec3 fwd;
     RVec3 upv;
-    out->pos = *eye;
-    d.x = target->x - eye->x;
-    d.y = target->y - eye->y;
-    d.z = target->z - eye->z;
+    out->pos = *(const RVec3*)&eye;
+    d.x = target.x - eye.x;
+    d.y = target.y - eye.y;
+    d.z = target.z - eye.z;
     out->rot.x.x = 1.0f;
     out->rot.x.y = 0.0f;
     out->rot.x.z = 0.0f;
@@ -126,7 +126,7 @@ void CalculateCameraMatrix(RMtx* out, const RVec3* eye, const RVec3* target, con
         return;
     }
     out->rot.z = d;
-    PSVECCrossProduct((const Vec*)up, (const Vec*)&out->rot.z, (Vec*)&out->rot.x);
+    PSVECCrossProduct((const Vec*)&up, (const Vec*)&out->rot.z, (Vec*)&out->rot.x);
     PSVECCrossProduct((const Vec*)&out->rot.z, (const Vec*)&out->rot.x, (Vec*)&out->rot.y);
     RVec3 right;
     right.Set(out->rot.x.x, out->rot.x.y, out->rot.x.z);
@@ -140,7 +140,7 @@ void CalculateCameraMatrix(RMtx* out, const RVec3* eye, const RVec3* target, con
     out->rot.z = fwd;
 }
 
-void AimCamera(const RVec3* eye, const RVec3* target, CamRec* cam, const RVec3* up) {
+void AimCamera(const ValVec3& eye, const ValVec3& target, CamRec* cam, const ValVec3& up) {
     CalculateCameraMatrix((RMtx*)&cam->pose, eye, target, up);  // the pose as a 3x4 frame
 }
 
