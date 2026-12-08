@@ -351,14 +351,6 @@ void CopyAsciiString(char* dst, const char* src, int n) {
     *dst = 0;
 }
 
-static inline f32 Ramp(f32 x, f32 a, f32 len) {
-    f32 ceiling = 1.0f;
-    x = (x - a) / len;
-    x = ceiling < x ? ceiling : x;
-    return x > 0.0f ? x : 0.0f;
-}
-
-
 void HandleAudioSync(void) {
     static u8 channelDrift;
     if (channelDrift) {
@@ -400,7 +392,7 @@ void HandleAudioSync(void) {
     }
     f32 fade;
     if (lbl_805600C9) {
-        fade = Lerp(1.0f, 0.0f, Ramp(0.001f * (f32)(GetMilliseconds() - lbl_805600CC), 0.0f, 0.25f));
+        fade = LerpRange(0.0f, 0.25f, 1.0f, 0.0f, 0.001f * (f32)(GetMilliseconds() - lbl_805600CC));
     } else {
         fade = 1.0f;
     }
@@ -858,7 +850,7 @@ void* Mp3ThreadMain(void* arg) {
                 if (!hdr) {
                     int found = 0;
                     for (int i = 0; i < Min(0x400, n); i++) {
-                        if (gMp3Buffer[i] == 0xFF && (((u8*)(i + (u32)gMp3Buffer))[1] & 0xE0) == 0xE0) {
+                        if (gMp3Buffer[i] == 0xFF && (gMp3Buffer[i + 1] & 0xE0) == 0xE0) {
                             if (i) {
                                 DebugPrint("mp3: found header frame sync at %d", i);
                             }
