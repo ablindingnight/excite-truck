@@ -728,7 +728,7 @@ extern "C" {
 void SyncOptionInt(int slot, const char* name, s32* value);
 void SetOptionInt(int slot, const char* name, s32 value);
 void BuildPathEventList(EvListBuf* list);
-int ChooseMultiplayerCourse(s32* key, const u8* list);
+int ChooseMultiplayerCourse(s32* key, const EvList* list);
 
 // Multiplayer event choice: starts from the remembered track/event, runs the pickers and remembers the
 // result. Returns 0 when backed out.
@@ -750,7 +750,7 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
             }
         }
     }
-    if (ChooseMultiplayerCourse(&key, (u8*)&list)) {
+    if (ChooseMultiplayerCourse(&key, (EvList*)&list)) {
         *track = GetEvent(key)->track;
         *eve = -1;
         int k = GetTrack(*track)->events;
@@ -777,11 +777,11 @@ int ExitIfControllerMissing(s32* p) {
 
 
 // Location menu: on a choice stores the location name in *sel and returns 1.
-int SelectLocationMenu(const char** sel, u8* list) {
+int SelectLocationMenu(const char** sel, EvList* list) {
     if (!AreFirstTwoControllersConnected()) {
         return 0;
     }
-    CountryScreen screen((EvList*)list);
+    CountryScreen screen(list);
     screen.Select(*sel);
     MenuItem items[] = {
         MenuItem("__first", 5, &screen, 0, 0),
@@ -829,11 +829,11 @@ int SelectLocationMenu(const char** sel, u8* list) {
 
 
 // Course menu of location sel; on a choice stores the event in *key and returns 1.
-int DisplayCourseSelectionMenu(s32* key, const char* sel, u8* list) {
+int DisplayCourseSelectionMenu(s32* key, const char* sel, EvList* list) {
     if (!AreFirstTwoControllersConnected()) {
         return 0;
     }
-    CourseScreen screen(sel, (EvList*)list);
+    CourseScreen screen(sel, list);
     screen.Select(*key);
     MenuItem items[] = {
         MenuItem("__first", 5, &screen, 0, 0),
@@ -875,15 +875,15 @@ static inline int FindById(const EvList* list, const s32* key) {
     return -1;
 }
 
-int ChooseMultiplayerCourse(s32* key, const u8* list) {
-    int i = FindById((const EvList*)list, key);
-    const char* sel = i >= 0 ? ((EvList*)list)->items[i].group : 0;
+int ChooseMultiplayerCourse(s32* key, const EvList* list) {
+    int i = FindById(list, key);
+    const char* sel = i >= 0 ? list->items[i].group : 0;
     if (fn_80215228()) {
         lbl_8055F298 = 0;
     }
-    while (lbl_8055F298 || SelectLocationMenu(&sel, (u8*)list)) {
+    while (lbl_8055F298 || SelectLocationMenu(&sel, (EvList*)list)) {
         lbl_8055F298 = 0;
-        if (DisplayCourseSelectionMenu(key, sel, (u8*)list)) {
+        if (DisplayCourseSelectionMenu(key, sel, (EvList*)list)) {
             lbl_8055F298 = 1;
             break;
         }
