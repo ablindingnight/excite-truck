@@ -4,6 +4,7 @@
 // and a UV rectangle. Shared, reference-counted, by the car menus (garage, carpick, frname, recscreen). One declaration
 // for every unit (port ODR work, 2026-11-16). Class and helper names unproven; field names follow the .val keys.
 #include "game/common.h"
+#include "game/strcopy.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -33,16 +34,6 @@ template <int N> struct IconName {
         if (n > 0) { CopyTail(s, n, d); }
     }
 };
-
-static inline void CopyIconName(char* d, int n, const char* s) {
-    char* p = d;
-    while ((*p++ = *s++) != 0) {
-        if (--n <= 0) {
-            p[-1] = 0;
-            break;
-        }
-    }
-}
 
 // One icon (0x38).
 struct CarIcon {
@@ -96,7 +87,7 @@ public:
                     }
                     for (int k = 0; k < 2; k++) {
                         CarIcon* c = &table->icons[table->count++];
-                        CopyIconName(c->name, 32, n->GetValue("chassis"));
+                        SafeStrCopy(c->name, n->GetValue("chassis"), 32);
                         if (k) {
                             c->name.Append("_e");
                         }
