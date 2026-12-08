@@ -20,9 +20,8 @@ void fn_801286A0(void* p, s32 shrink);         // MemShrink
 ValueTable* fn_80131810(const char* name);     // load value file, quiet
 void fn_80131818(ValueTable* t);
 }  // extern "C"
+
 const char* fn_8000AC2C(void);
-extern "C" {
-}
 
 const char* GetEventTypeName(u32 type);
 void* operator new(size_t size, const char* tag);
@@ -128,11 +127,9 @@ Bound* ParseBoundPoints(ValueNode* n) {
     char buf[0x10];
     s32 cnt = ValidateArenaBoundPoints(n);
     Bound* b = NewBound(cnt);
-    BoundPt* p;
-    int i;
+    BoundPt* p = b->pts;
+    int i = 0;
     const char* v;
-    p = b->pts;
-    i = 0;
     do {
         sprintf(buf, "bound%d", i);
         v = n->GetString(buf, 0);
@@ -164,8 +161,7 @@ int IsPointInBound(const Bound* b, f32 x, f32 y) {
     const BoundPt* p = b->pts;
     int n = b->n;
     int c = 0;
-    int i;
-    for (i = 0; i < n; p++, i++) {
+    for (int i = 0; i < n; p++, i++) {
         const BoundPt* q = &b->pts[(i + 1) % n];
         bool up = p->y < q->y;
         if (up) {
@@ -199,13 +195,12 @@ V2 CalculateBoundCenter(const Bound* b) {
     V2C lo;
     V2C hi;
     const BoundPt* p = &b->pts[1];
-    int i;
     hi.x = b->pts[0].x;
     hi.y = b->pts[0].y;
     lo.x = b->pts[0].x;
     lo.y = b->pts[0].y;
     int limit = b->n;
-    for (i = 1; i < limit; i++, p++) {
+    for (int i = 1; i < limit; i++, p++) {
         lo.x = MinF(p->x, lo.x);
         lo.y = MinF(p->y, lo.y);
         hi.x = MaxF(p->x, hi.x);
@@ -243,13 +238,11 @@ int fn_80139EC4(BoundSet* s, f32 x, f32 y) {
 void LoadEventTable(EventInfo* ev) {
     char buf[0x40];
     char path[0x80];
-    const char* name;
-    bool full;
     sprintf(buf, "c_%s", GetEventTypeName(ev->type));
-    name = ev->node->GetString("external_table", buf);
-    full = strchr(name, '/') != 0;
+    const char* name = ev->node->GetString("external_table", buf);
+    bool full = strchr(name, '/') != 0;
     if (full) {
-        strncpy(path, name, 0x80);
+        strncpy(path, name, sizeof(path));
     } else {
         sprintf(path, "*%s/%s.va0", fn_8000AC2C(), name);
     }
