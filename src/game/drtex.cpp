@@ -345,8 +345,6 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
     return t;
 }
 
-// Helper name unproven: 4-byte (8-texel) CI4 tiles across a row, used in place like TilesAcross (fn_802D86BC).
-static inline int TilesAcross4(int row) { return row / 4; }
 // Helper name unproven: bytes per CI4 row (two texels each). Used in place as the inner bound it stays a separate w / 2
 // (retail recomputes it after the named row); a plain `x < w / 2` here is CSE'd with row (315/318).
 static inline int BytesAcross(int w) { return w / 2; }
@@ -377,7 +375,7 @@ void fn_802D81C4(GXTexDesc* d, const char*) {
     const u8* src = tmp;
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < BytesAcross(w); x++) {
-            tex[((y / 8) * TilesAcross4(row) + x / 4) * 32 + (y % 8) * 4 + x % 4] = src[y * row + x];
+            tex[((y / 8) * (row / 4) + x / 4) * 32 + (y % 8) * 4 + x % 4] = src[y * row + x];
         }
     }
     delete[] tmp;
