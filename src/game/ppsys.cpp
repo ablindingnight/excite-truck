@@ -496,9 +496,9 @@ void fn_801C2170(PSys* s, const PSysDesc* d, const void* owner) {
 
 // Gives every particle the velocity of a body moving with 'vel' and spinning with 'avel' about 'at'.
 /* Helper name unproven: gives every particle the velocity of a moving, spinning body. */
-static inline void SetBodyVelocity(PSys* s, const RVec3* at, const RVec3* avel, const RVec3* vel) {
-    RVec3 r;
+static inline void SetBodyVelocity(PSys* s, const RVec3* vel, const RVec3* at, const RVec3* avel) {
     for (int i = 0; i < s->nPart; i++) {
+        RVec3 r;
         RVec3 v;
         Sub(&r, &s->pos[i], at);
         PSVECCrossProduct((const Vec*)avel, (const Vec*)&r, (Vec*)&v);
@@ -508,7 +508,7 @@ static inline void SetBodyVelocity(PSys* s, const RVec3* at, const RVec3* avel, 
 }
 
 void SetPanelVelocity(PSys* s, const RVec3* vel, const RVec3* at, const RVec3* avel) {
-    SetBodyVelocity(s, at, avel, vel);
+    SetBodyVelocity(s, vel, at, avel);
 }
 
 /* Helper name unproven: accessor for the particle count (a getter; the call-site value goes through it). */
