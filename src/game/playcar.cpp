@@ -1236,10 +1236,9 @@ static inline void ResetPart(PartXf* x) {
 
 void fn_80191758(u8* p) {
     strcpy(lbl_804A16E8[S32(p, 0x28)].name, (const char*)(PTR(p, 0x20) + 0x234));
-    ResetPart(&lbl_804A16E8[S32(p, 0x28)].parts[0]);
-    ResetPart(&lbl_804A16E8[S32(p, 0x28)].parts[1]);
-    ResetPart(&lbl_804A16E8[S32(p, 0x28)].parts[2]);
-    ResetPart(&lbl_804A16E8[S32(p, 0x28)].parts[3]);
+    for (int i = 0; i < 4; i++) {
+        ResetPart(&lbl_804A16E8[S32(p, 0x28)].parts[i]);
+    }
 }
 
 }  // extern "C"
