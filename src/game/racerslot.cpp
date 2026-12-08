@@ -8,6 +8,7 @@
 #include "game/racer_camera_slot.h"
 #include "game/camrec.h"
 #include "game/carbody.h"
+#include "game/springcar.h"
 #include "macros.h"
 #include <string.h>
 #include <math.h>
@@ -51,15 +52,6 @@ static inline void MulVec(const Mat3& m, const ValVec3& src, ValVec3* dst) {
     }
 }
 
-
-// The car's controller; slot 0x14 returns its option flags.
-class Ctl {
-public:
-    virtual ~Ctl(void);  // 0x08 (the car's Controller (0x270C, Hybrid/IDriver): slot 0 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual u32 Flags(void);
-};
 
 ModuleTag lbl_8055F4B0;
 CameraRacerSlot lbl_80499E60[4];
@@ -133,8 +125,8 @@ int fn_8026A698(u8* p, int i) {
     CameraRacerSlot* s = &lbl_80499E60[i];
     int ok = 1;
     if (car->type == 'PCAR') {
-        u8* ctl = PTR(car, 0x270C);
-        if (((Ctl*)ctl)->Flags() & 0x20) {
+        Controller* ctl = ((SpringCar*)car)->ctl;
+        if (ctl->vf14() & 0x20) {
             ok = 0;
         }
     }
