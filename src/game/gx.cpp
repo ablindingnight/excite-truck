@@ -1648,44 +1648,6 @@ static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
     out->origin.y *= -1.0f;
     out->origin.z *= -1.0f;
 }
-static inline void InvertR(PlainValMatrix* const& out, const PlainValMatrix* m) {  /* Helper name unproven: Invert with the destination by reference */
-    out->Mat() = m->Mat();
-    f32 t = out->basis[0].y;
-    out->basis[0].y = out->basis[1].x;
-    out->basis[1].x = t;
-    t = out->basis[0].z;
-    out->basis[0].z = out->basis[2].x;
-    out->basis[2].x = t;
-    t = out->basis[1].z;
-    out->basis[1].z = out->basis[2].y;
-    out->basis[2].y = t;
-    MulVecT(&out->origin, &m->origin, &m->Mat());
-    out->origin.x *= -1.0f;
-    out->origin.y *= -1.0f;
-    out->origin.z *= -1.0f;
-}
-
-/* Helper name unproven. */
-static inline void LoadProjectedTexture(Mat3& rotv, const PlainValMatrix& pose) {
-    rotv = pose.Mat();
-    f32 t = rotv.m[0][1];
-    rotv.m[0][1] = rotv.m[1][0];
-    rotv.m[1][0] = t;
-    t = rotv.m[0][2];
-    rotv.m[0][2] = rotv.m[2][0];
-    rotv.m[2][0] = t;
-    t = rotv.m[1][2];
-    rotv.m[1][2] = rotv.m[2][1];
-    rotv.m[2][1] = t;
-    f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
-    m[0][0] = 0.5f * rotv.m[0][0];
-    m[0][1] = 0.5f * rotv.m[0][1];
-    m[0][2] = 0.5f * rotv.m[0][2];
-    m[1][0] = 0.5f * rotv.m[1][0];
-    m[1][1] = 0.5f * rotv.m[1][1];
-    m[1][2] = 0.5f * rotv.m[1][2];
-    GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x2A, (GXMtxType)1);
-}
 
 void UpdateModelViewMatrix(void) {
     if (!lbl_8055FD70) {
@@ -1730,8 +1692,25 @@ void UpdateModelViewMatrix(void) {
     }
     case 1:
     case 5: {
-        Mat3 rotv;
-        LoadProjectedTexture(rotv, lbl_804C5690);
+        Mat3 rotv = lbl_804C5690.Mat();
+        f32 xy, yz, xz;
+        xy = rotv.m[0][1];
+        rotv.m[0][1] = rotv.m[1][0];
+        rotv.m[1][0] = xy;
+        xz = rotv.m[0][2];
+        rotv.m[0][2] = rotv.m[2][0];
+        rotv.m[2][0] = xz;
+        yz = rotv.m[1][2];
+        rotv.m[1][2] = rotv.m[2][1];
+        rotv.m[2][1] = yz;
+        f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
+        m[0][0] = 0.5f * rotv.m[0][0];
+        m[0][1] = 0.5f * rotv.m[0][1];
+        m[0][2] = 0.5f * rotv.m[0][2];
+        m[1][0] = 0.5f * rotv.m[1][0];
+        m[1][1] = 0.5f * rotv.m[1][1];
+        m[1][2] = 0.5f * rotv.m[1][2];
+        GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x2A, (GXMtxType)1);
         break;
     }
     case 4:
@@ -1975,9 +1954,23 @@ V3* fn_802D2D04(void) { return &lbl_804C97D0.dir; }
 GXRenderModeObj* fn_802D2D14(void) { return lbl_8055FD64; }
 
 void InvertCameraMatrix(void) {
-    const PlainValMatrix* camera = &lbl_804C56C0;
-    PlainValMatrix* const world = &lbl_804CA2D8;
-    InvertR(world, camera);
+    const PlainValMatrix* m = &lbl_804C56C0;
+    PlainValMatrix* out = &lbl_804CA2D8;
+    out->Mat() = m->Mat();
+    f32 xy, yz, xz;
+    xy = out->basis[0].y;
+    out->basis[0].y = out->basis[1].x;
+    out->basis[1].x = xy;
+    xz = out->basis[0].z;
+    out->basis[0].z = out->basis[2].x;
+    out->basis[2].x = xz;
+    yz = out->basis[1].z;
+    out->basis[1].z = out->basis[2].y;
+    out->basis[2].y = yz;
+    MulVecT(&out->origin, &m->origin, &m->Mat());
+    out->origin.x *= -1.0f;
+    out->origin.y *= -1.0f;
+    out->origin.z *= -1.0f;
     GXSetCurrentMtx((u32)0);
 }
 
