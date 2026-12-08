@@ -382,17 +382,14 @@ extern "C" void UnloadFlatWaterModel(void) {
 }
 
 extern "C" void CheckWaterPoolSpacing(void) {
-    WaterPool** p = gWaterPools;
-    WaterPool** q;
-    for (int i = 0; i < gWaterPoolCount; p++, i++) {
+    for (int i = 0; i < gWaterPoolCount; i++) {
         Vec c;
         f32 r;
-        GetWaterPoolSphere(*p, &c, &r);
-        q = &gWaterPools[i + 1];
-        for (int j = i + 1; j < gWaterPoolCount; q++, j++) {
+        GetWaterPoolSphere(gWaterPools[i], &c, &r);
+        for (int j = i + 1; j < gWaterPoolCount; j++) {
             Vec c2;
             f32 r2;
-            GetWaterPoolSphere(*q, &c2, &r2);
+            GetWaterPoolSphere(gWaterPools[j], &c2, &r2);
             if (PSVECDistance((const Vec*)&c, (const Vec*)&c2) < r2 + (250.0f + r)) {
                 GamePanic("water: pools are too close");
             }
