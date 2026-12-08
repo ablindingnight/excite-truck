@@ -319,10 +319,8 @@ extern "C" void InitializeChallengeMode(PathScreenBuf* s);
 // Node lists with inline storage for 6 events / 3 difficulties.
 struct NodeVec6 {
     inline void Init(void);  // name unproven (weak, emitted after use)
-    void Push(EventNode* p) {
-        EventNode** d = data + count++;  // the slot address in one expression: no index local, like retail (form unproven)
-        *d = p;
-    }
+    EventNode*& Next(void) { return data[count++]; }  /* Helper name unproven */
+    void Push(EventNode* p) { Next() = p; }
     EventNode** data;  // offset 0x0
     s32 count;         // offset 0x4
     s32 cap;           // offset 0x8
@@ -331,10 +329,8 @@ struct NodeVec6 {
 
 struct NodeVec3 {
     inline void Init(void);  // name unproven (weak, emitted after use)
-    void Push(LevelNode* p) {
-        LevelNode** d = data + count++;  // the slot address in one expression: no index local, like retail (form unproven)
-        *d = p;
-    }
+    LevelNode*& Next(void) { return data[count++]; }  /* Helper name unproven */
+    void Push(LevelNode* p) { Next() = p; }
     LevelNode** data;  // offset 0x0
     s32 count;         // offset 0x4
     s32 cap;           // offset 0x8
