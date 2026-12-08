@@ -785,16 +785,6 @@ extern "C" u32 fn_802C03E0(u32 c) {
     return (g << 16 | b << 8) | (r << 24 | a);
 }
 
-// Helper names unproven: vector steps as the target evaluates them.
-static inline void MadV3(void* o_, const void* a_, const void* b_, f32 s) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    const f32* b = (const f32*)b_;
-    o[0] = a[0] + b[0] * s;
-    o[1] = a[1] + b[1] * s;
-    o[2] = a[2] + b[2] * s;
-}
-
 template <class O, class A, class D> static inline void AddScaledK(O* o, const A* a, const D* d, f32 s) { o->x = a->x + d->x * s; o->y = a->y + d->y * s; o->z = a->z + d->z * s; }  /* Helper name unproven */
 /* Helper name unproven */
 static inline void CrossUpR(PVec* out, const PVec* a) {
@@ -932,10 +922,10 @@ void WaterSystem::Draw(void) {
     fn_802C98DC(&dummy, &nz, &dummy, &dummy);
     nz += 0.001f;
     PVec c;
-    MadV3(&c.x, &cam2.origin.x, &cam2.basis[2].x, nz);
+    AddScaledK(&c, &cam2.origin, &cam2.basis[2], nz);
     f32 sc = (lbl_8055FAF4 - c.y) / MaxF(0.001f, cam2.basis[1].y);
     PVec q;
-    MadV3(&q.x, &c.x, &cam2.basis[1].x, sc);
+    AddScaledK(&q, &c, &cam2.basis[1], sc);
     PVec ax = cam2.basis[2];
     ax.y = 0.0f;
     PVec fw;
