@@ -202,13 +202,13 @@ extern void fn_8012BF24(void *);
 extern void *memcpy(void *, const void *, unsigned int);
 extern void DCFlushRange(void *, unsigned int);
 extern void DCInvalidateRange(void *, unsigned int);
-extern void __dla__FPv(void *);
+extern "C++" void operator delete[](void* p);
 extern char lbl_804FC690[];  // the Spu alarm
 extern void *lbl_8055FFB0;
 extern unsigned int lbl_8055FF84;  // ARAM buffer size
 extern void fn_801282EC(int align);
 extern void fn_801282F4(void);
-extern void *__nwa__FUlPCc(unsigned long size, const char *tag);  // operator new[](size, tag)
+extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern int OSDisableInterrupts(void);
 // Copies `size` bytes to "ARAM" (main memory here) and flushes them.
 void fn_802E4D84(void *dst, void *src, int size, int dir) {
@@ -495,9 +495,9 @@ void fn_802E5478(void) {
     AIInit(0);
     AXInit();
     AXSetMode(0);
-    lbl_8055FF90 = (unsigned char *)__nwa__FUlPCc(0x100 * 0xB0, "SpuSample");
-    SPU_VOICES = (unsigned char *)__nwa__FUlPCc(0x20 * 0x2C, "SpuChannel");
-    lbl_8055FF9C = (SpuSample **)__nwa__FUlPCc(0x100 * 4, "Spucache");
+    lbl_8055FF90 = (unsigned char *)operator new[](0x100 * 0xB0, "SpuSample");
+    SPU_VOICES = (unsigned char *)operator new[](0x20 * 0x2C, "SpuChannel");
+    lbl_8055FF9C = (SpuSample **)operator new[](0x100 * 4, "Spucache");
     lbl_8055FFA0 = 0;
     memset(lbl_8055FF90, 0, 0x100 * 0xB0);
     memset(SPU_VOICES, 0, 0x20 * 0x2C);
@@ -513,10 +513,10 @@ void fn_802E5478(void) {
     }
     lbl_8055FF88 = (int)lbl_8055FF7C + (lbl_8055FF84 - 0x20000);
     fn_801282EC(0x20);
-    zero = __nwa__FUlPCc(0x20000, "zero_buf");
+    zero = operator new[](0x20000, "zero_buf");
     memset(zero, 0, 0x20000);
     fn_802E4D84((void *)lbl_8055FF88, zero, 0x20000, 1);
-    __dla__FPv(zero);
+    operator delete[](zero);
     AXRegisterCallback(fn_802E4F98);
     fn_802E6B04();
     OSCreateAlarm(lbl_804FC690);
@@ -557,11 +557,11 @@ void fn_802E56F0(void) {
             fn_802E317C("Spu: sample %s still in use", SPU_SAMPLES[j].name);
         }
     }
-    __dla__FPv(SPU_VOICES);
+    operator delete[](SPU_VOICES);
     SPU_VOICES = 0;
-    __dla__FPv(lbl_8055FF90);
+    operator delete[](lbl_8055FF90);
     lbl_8055FF90 = 0;
-    __dla__FPv(lbl_8055FF9C);
+    operator delete[](lbl_8055FF9C);
     lbl_8055FF9C = 0;
     AXQuit();
     AIReset();
@@ -730,7 +730,7 @@ SpuSample *fn_802E5AE8(char *name) {
 
 extern void fn_801282EC(int align);
 extern void fn_801282F4(void);
-extern void *__nwa__FUlPCc(unsigned long size, const char *tag);  // operator new[](size, tag)
+
 
 // Drops a reference to a cached sample, freeing its data with the last one.
 void fn_802E5D5C(void *arg0) {
@@ -763,7 +763,7 @@ SpuSample *fn_802E5DD8(char *name, unsigned int size, int format, int (*fill)(vo
     memset(s, 0, sizeof(SpuSample));
     fn_801282EC(0x80);
     fn_801282F4();
-    s->data = (unsigned char *)__nwa__FUlPCc(size, "stream_buf");
+    s->data = (unsigned char *)operator new[](size, "stream_buf");
     memset(s->data, 0, size);
     s->loop = 1;
     s->addr = (unsigned int)s->data - 0x80000000;

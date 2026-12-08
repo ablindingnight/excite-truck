@@ -14,8 +14,8 @@ extern "C" {
 double atof(const char* s);
 int strcasecmp(const char* a, const char* b);
 char* strrchr(const char* s, int c);
-void* __nw__FUlPCc(u32 size, const char* tag);
-void* __nwa__FUlPCc(u32 size, const char* tag);
+extern "C++" void* operator new(unsigned long size, const char* tag);
+extern "C++" void* operator new[](unsigned long size, const char* tag);
 void fn_802E30C8(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal
 int fn_8012C33C(const char* name);       // file exists
@@ -118,14 +118,14 @@ void fn_80234D44(gArtSet* s) {
     if (s) {
         TrackNode* n = lbl_8055F084;
         if (n == NULL) {
-            lbl_8055F084 = (TrackNode*)__nw__FUlPCc(8, "gArt tracker");
+            lbl_8055F084 = (TrackNode*)operator new(8, "gArt tracker");
             lbl_8055F084->set = s;
             lbl_8055F084->next = NULL;
         } else {
             while (n->next != NULL) {
                 n = n->next;
             }
-            TrackNode* t = (TrackNode*)__nw__FUlPCc(8, "gArt tracker");
+            TrackNode* t = (TrackNode*)operator new(8, "gArt tracker");
             n->next = t;
             t->set = s;
             t->next = NULL;
@@ -170,7 +170,7 @@ void LoadArtSetFromTable(gArtSet* s, const char* file) {
         int rows = fn_8012F2E8(t);
         Picture* prev = NULL;
         for (int i = 0; i < rows; i++) {
-            Picture* p = (Picture*)__nw__FUlPCc(sizeof(Picture), "gArt");
+            Picture* p = (Picture*)operator new(sizeof(Picture), "gArt");
             p->u0 = atof(fn_8012F2F0(t, i, 0));
             p->v0 = atof(fn_8012F2F0(t, i, 1));
             p->u1 = atof(fn_8012F2F0(t, i, 2));
@@ -235,7 +235,7 @@ gArtSet* fn_8023512C(const char* name) {
         s->refs++;
         return s;
     }
-    s = (gArtSet*)__nw__FUlPCc(sizeof(gArtSet), "gArtSet");
+    s = (gArtSet*)operator new(sizeof(gArtSet), "gArtSet");
     s->tex = fn_802CAC28(path, 0);
     if (s->tex == -1) {
         fn_802E317C("gArt: Null texture from %s", path);
@@ -466,7 +466,7 @@ f32 GArtStrippedToFloat(int i) { return i; }
 
 DynoTex::DynoTex(int max, int flip) {
     this->max = max;
-    entries = (Entry*)__nwa__FUlPCc(max * sizeof(Entry), "dynotex");
+    entries = (Entry*)operator new[](max * sizeof(Entry), "dynotex");
     count = 0;
     current = -2;
     this->flip = flip;

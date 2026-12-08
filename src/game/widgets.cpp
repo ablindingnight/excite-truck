@@ -72,10 +72,10 @@ void fn_802235B4(WidgetFragment*);void UpdateNavigationSelection(WidgetFragment*
 
 extern const float lbl_805634A0,lbl_805634A4,lbl_805634A8,lbl_805634AC,lbl_805634B0,lbl_805634B4;
 float fn_80214D48();
-int fn_8021525C();void __dla__FPv(void*);
+int fn_8021525C();extern "C++" void operator delete[](void* p);
 void InitializeWidgetFragment(WidgetFragment*,int,int,int,int,int);
 void UpdateWidgetBounds(WidgetFragment*);
-void __dl__FPv(void*);
+extern "C++" void operator delete(void* p);
 char* strcpy(char*,const char*);
 
 void InitializeWidgetFragment(WidgetFragment* self,int left,int top,int right,int bottom,int kind);
@@ -83,7 +83,7 @@ void InitializeWidgetFragment(WidgetFragment* self,int left,int top,int right,in
 void UpdateWidgetFadeAnimation(WidgetFragment*);
 int memcmp(const void*,const void*,unsigned long);
 void* memcpy(void*,const void*,unsigned long);
-void* __nwa__FUlPCc(unsigned long,const char*);
+extern "C++" void* operator new[](unsigned long size, const char* tag);
 
 void FocusNextWidget(void*);void UpdateWindowFocus(void*,void*);void fn_80217AC0(void*);
 void fn_80219284(WidgetFragment* self,int width,int height);
@@ -865,7 +865,7 @@ public:
     float angle, speed;         // 0x38
 };
 extern "C" {
-void* __nw__FUlPCc(unsigned long,const char*);extern const float lbl_805634D8;
+extern const float lbl_805634D8;
 }
 
 // Observed timed-image prefix: byte 0x264 is the fade direction, and 0x270 reverses angular motion.
@@ -1032,7 +1032,7 @@ void UpdateWidgetFadeAnimation(WidgetFragment* self){
  else self->fadeOut=(-1.0f);
 }
 UIWidget::~UIWidget(void){
- for(int i=0;i<propertyCount;i++)__dla__FPv(properties[i].buffer);
+ for(int i=0;i<propertyCount;i++)operator delete[](properties[i].buffer);
 }
 void UIWidget::Slot1C(int x,int y){
  int r=x+Slot78();
@@ -1062,7 +1062,7 @@ void AnimateWidgetFadeOut(WidgetFragment* self,float duration){
  self->fadeOut=(-1.0f);
 }
 int fn_80219440(WidgetFragment* self,int key,void* value,int bytes){
- void* previous=__nwa__FUlPCc(bytes,"WidgetNotify::old_data");
+ void* previous=operator new[](bytes,"WidgetNotify::old_data");
  self->properties[self->propertyCount].key=key;self->properties[self->propertyCount].value=value;
  self->properties[self->propertyCount].bytes=bytes;self->properties[self->propertyCount].buffer=previous;
  memcpy(previous,value,bytes);return self->propertyCount++;
@@ -1461,7 +1461,7 @@ void IntNumeric::Slot74(int, void*) {UpdateNumericDisplay(((WidgetFragment*)this
 Multi::Multi(int x,int y,int* value,const char* list,int height,int first,int second,int style) : UILabel(x,y,0,height,0,0) {WidgetFragment* self=(WidgetFragment*)this;
  ChoiceWidgetPrefix* fields=(ChoiceWidgetPrefix*)self;
  fields->first=first;fields->second=second;fields->style=style;fields->value=value;fields->count=0;
- fields->choices=(const char**)__nwa__FUlPCc(CountNullTerminatedStrings(list)*4,"multi_vlist");
+ fields->choices=(const char**)operator new[](CountNullTerminatedStrings(list)*4,"multi_vlist");
  while(*list){fields->choices[fields->count++]=list;list+=strlen(list)+1;}
  fn_80219440(self,0,value,4);UpdateChoiceWidgetText(self);fields->focus=0;fields->token=fn_80228F40(x,y);}
 void Multi::Slot14(void) {
@@ -1496,7 +1496,7 @@ int Multi::Slot64(int key) {
   break;
  }return 0;
 }
-Multi::~Multi(void) {WidgetFragment* self=(WidgetFragment*)this;__dla__FPv(((ChoiceWidgetPrefix*)self)->choices);}
+Multi::~Multi(void) {WidgetFragment* self=(WidgetFragment*)this;operator delete[](((ChoiceWidgetPrefix*)self)->choices);}
 void Multi::Slot28(void) {
     float x;
     float y;
@@ -2626,8 +2626,8 @@ void TextBox::Slot28(void) {
  }
  finish:if(f->owned)UpdateTopSlot();
 }
-ButtonList::ButtonList(RollingListData* list,WidgetDesc* desc) : UIWidget(desc), list(list) {WidgetFragment* self=(WidgetFragment*)this;RollingListFullPrefix* f=(RollingListFullPrefix*)self;f->resource=fn_80232578("uifnt.gtx");f->count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);f->x=(float)lbl_8055FB9C/(-2.0f);f->x+=(float)self->left;f->y=(float)lbl_8055FBA0/2.0f-(float)self->top;f->lineHeight=(5.0f)+(float)fn_80232B70(f->resource);f->period=f->lineHeight*(float)f->list->count;f->upper=f->y+(0.5f)*f->period;f->lower=f->y-(0.5f)*f->period;int row=0;f->rows=(RollingRow*)__nwa__FUlPCc(f->list->count*12,"button_info");for(int i=f->list->index;i<f->list->count;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}for(int i=0;i<f->list->index;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}f->direction=0;f->stamp=CalculateTimeDelta();f->elapsed=(0.0f);f->nextStamp=CalculateTimeDelta();f->focus=0;f->token=fn_80228F40(self->left,self->top);}
-ButtonList::~ButtonList(void) {WidgetFragment* self=(WidgetFragment*)this;RollingRowsPrefix* f=(RollingRowsPrefix*)self;if(f->rows)__dla__FPv(f->rows);f->rows=0;if(((RollingListFullPrefix*)self)->resource)fn_802328D4(((RollingListFullPrefix*)self)->resource);((RollingListFullPrefix*)self)->resource=0;self->x=0;}
+ButtonList::ButtonList(RollingListData* list,WidgetDesc* desc) : UIWidget(desc), list(list) {WidgetFragment* self=(WidgetFragment*)this;RollingListFullPrefix* f=(RollingListFullPrefix*)self;f->resource=fn_80232578("uifnt.gtx");f->count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);f->x=(float)lbl_8055FB9C/(-2.0f);f->x+=(float)self->left;f->y=(float)lbl_8055FBA0/2.0f-(float)self->top;f->lineHeight=(5.0f)+(float)fn_80232B70(f->resource);f->period=f->lineHeight*(float)f->list->count;f->upper=f->y+(0.5f)*f->period;f->lower=f->y-(0.5f)*f->period;int row=0;f->rows=(RollingRow*)operator new[](f->list->count*12,"button_info");for(int i=f->list->index;i<f->list->count;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}for(int i=0;i<f->list->index;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}f->direction=0;f->stamp=CalculateTimeDelta();f->elapsed=(0.0f);f->nextStamp=CalculateTimeDelta();f->focus=0;f->token=fn_80228F40(self->left,self->top);}
+ButtonList::~ButtonList(void) {WidgetFragment* self=(WidgetFragment*)this;RollingRowsPrefix* f=(RollingRowsPrefix*)self;if(f->rows)operator delete[](f->rows);f->rows=0;if(((RollingListFullPrefix*)self)->resource)fn_802328D4(((RollingListFullPrefix*)self)->resource);((RollingListFullPrefix*)self)->resource=0;self->x=0;}
 void ButtonList::Slot14(void) {Bound27c* f=(Bound27c*)((WidgetFragment*)this);f->focus=UpdateMenuEntries(((WidgetFragment*)this)->window,f->token,((WidgetFragment*)this));fn_80219440(((WidgetFragment*)this),1,f->focus,4);}
 void ButtonList::Slot7C(void) {UIWidget::Slot7C();}
 void fn_8022591C(WidgetFragment* self){RollingInterpolationPrefix* f=(RollingInterpolationPrefix*)self;if(f->direction){float now=CalculateTimeDelta();if(f->stamp>now)f->stamp=now-0.2f;float elapsed=now-f->stamp;if(elapsed>0.2f){for(int i=0;i<f->list->count;i++){float target=f->rows[i].target;f->rows[i].current=target;f->rows[i].previous=target;}f->direction=0;}else{for(int i=0;i<f->list->count;i++){switch(f->direction){case 0:break;case 2:if(f->rows[i].target>f->rows[i].previous)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->rows[i].target,elapsed,0.2f);else if(f->rows[i].target<f->rows[i].previous){if(f->rows[i].current>f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->upper+(f->rows[i].target-f->lower),elapsed,0.2f);else if(f->rows[i].current<f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->lower-(f->upper-f->rows[i].previous),f->rows[i].target,elapsed,0.2f);}break;case 1:if(f->rows[i].target<f->rows[i].previous)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->rows[i].target,elapsed,0.2f);else if(f->rows[i].target>f->rows[i].previous){if(f->rows[i].current<f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->lower-(f->upper-f->rows[i].target),elapsed,0.2f);else if(f->rows[i].current>f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->upper+(f->rows[i].previous-f->lower),f->rows[i].target,elapsed,0.2f);}break;}if(f->rows[i].current>f->upper)f->rows[i].current-=f->period;else if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;}}}}

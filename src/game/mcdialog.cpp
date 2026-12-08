@@ -17,7 +17,7 @@ public:
 };
 
 extern "C" {
-void* __nw__FUlPCc(u32 size, const char* tag);
+extern "C++" void* operator new(unsigned long size, const char* tag);
 MenuStrList* fn_8022D228(MenuStrList* l, int count, int len);
 void fn_8022D2BC(MenuStrList* l, int flags);
 void fn_8022D350(MenuStrList* l, const char* s, int a);
@@ -71,7 +71,7 @@ void InitializeSaveMenu(CardTask* task) {
     lbl_8055F1BC = 0;
     lbl_8055F1B8 = now + 1000;
     struct { MenuStrList* list; } strings;
-    strings.list = (MenuStrList*)__nw__FUlPCc(0x14, "string_list");
+    strings.list = (MenuStrList*)operator new(0x14, "string_list");
     if (strings.list) {
         strings.list = fn_8022D228(strings.list, 14, 32);
     }

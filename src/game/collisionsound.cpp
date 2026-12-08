@@ -73,15 +73,15 @@ extern const KeyInfo lbl_802F96CC[43];
 extern char lbl_80335D50[],lbl_80335D74[];
 extern float lbl_8055E3C8;extern int lbl_8055E3C4;
 extern const float lbl_80562624,lbl_80562630,lbl_8056264C,lbl_80562650;
-void* __nwa__FUlPCc(unsigned long,const char*);
-void __dla__FPv(void*);
-void __dl__FPv(void*);
+extern "C++" void* operator new[](unsigned long size, const char* tag);
+extern "C++" void operator delete[](void* p);
+extern "C++" void operator delete(void* p);
 void __destroy_arr(void*,void*,int,int);
 void* Create3DSound(const char*,int,void*,void*);
 void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
 extern char lbl_80335D3C[],lbl_80335D80[];extern int lbl_80435C50[8];
 extern CollisionSoundManager* lbl_8055E6C0;
-void* __nw__FUlPCc(unsigned long,const char*);
+
 void* memset(void*,int,size_t);
 void fn_801796CC(int,const Message*,int);
 void SetEventHandler(int,void*);
@@ -225,7 +225,7 @@ CollisionSoundManager::CollisionSoundManager(void){InitializeSoundPools(this);fn
 
 
 
-CollisionSoundManager::~CollisionSoundManager(void){for(int i=0;i<6;i++)__dla__FPv(pools[i].items);}
+CollisionSoundManager::~CollisionSoundManager(void){for(int i=0;i<6;i++)operator delete[](pools[i].items);}
 
 void fn_801B3DBC(CollisionSoundManager* self){ClearCollisionEntries(self);}
 
@@ -282,7 +282,7 @@ int Sound::vf14(void) { return 0; }
 
 extern "C" {
 
-void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&lbl_802F9630[at].pool==pool)at++;int count=at-first;if(count<1)fn_802E317C(lbl_80335D50,pool);self->pools[pool].items=__nwa__FUlPCc(count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=lbl_802F9630[first+i].name;item->gain=lbl_802F9630[first+i].gain;}}}
+void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&lbl_802F9630[at].pool==pool)at++;int count=at-first;if(count<1)fn_802E317C(lbl_80335D50,pool);self->pools[pool].items=operator new[](count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=lbl_802F9630[first+i].name;item->gain=lbl_802F9630[first+i].gain;}}}
 
 inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int first=row->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 

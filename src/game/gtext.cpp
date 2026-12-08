@@ -100,8 +100,8 @@ int vsprintf(char* buf, const char* fmt, va_list args);
 int sprintf(char* buf, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
-void* __nw__FUlPCc(u32 size, const char* tag);
-void* __nwa__FUlPCc(u32 size, const char* tag);
+extern "C++" void* operator new(unsigned long size, const char* tag);
+extern "C++" void* operator new[](unsigned long size, const char* tag);
 void fn_802E30C8(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal
 int fn_8012C33C(const char* name);       // file exists
@@ -262,7 +262,7 @@ void RegisterFontEntry(GTextFont* f, const char* name) {
     FontEntry* e = &lbl_8055F068->e[lbl_8055F068->count++];
     e->font = f;
     e->refs = 1;
-    e->name = (char*)__nwa__FUlPCc(0x40, "font name");
+    e->name = (char*)operator new[](0x40, "font name");
     strcpy(e->name, name);
 }
 
@@ -589,7 +589,7 @@ void InitializeFontSystem(void) {
     if (lbl_8055F068) {
         fn_802E317C("Font system already loaded! (gTextBegin() called twice)");
     }
-    lbl_8055F068 = (FontTracker*)__nw__FUlPCc(sizeof(FontTracker), "gtext:fontTracker");
+    lbl_8055F068 = (FontTracker*)operator new(sizeof(FontTracker), "gtext:fontTracker");
     memset(lbl_8055F068, 0, sizeof(FontTracker));
 }
 
@@ -1132,7 +1132,7 @@ void AdjustTextAlignment(int idx, int align) {
 }
 
 GTextFont* LoadTextFont(const char* font) {
-    lbl_8055F06C = (TextItem*)__nwa__FUlPCc(0x60 * sizeof(TextItem), "gText ingame buffer");
+    lbl_8055F06C = (TextItem*)operator new[](0x60 * sizeof(TextItem), "gText ingame buffer");
     lbl_8055F058.font = fn_80232578(font);
     lbl_8055F058.count = 0;
     return lbl_8055F058.font;

@@ -103,8 +103,8 @@ void Append(MenuState* value){MenuState** data=items;int index=count++;data[inde
 };
 extern CreditStateListFields lbl_80498F78;
 extern const char lbl_803464A8[];
-void* __nw__FUlPCc(unsigned long,const char*);
-void __dl__FPv(void*);
+
+extern "C++" void operator delete(void* p);
 unsigned long strlen(const char*);
 void fn_80264484(CreditItemFields* self);
 }
@@ -129,9 +129,9 @@ void* lbl_8055F448;
 CreditsKeyEnabler* lbl_8055F44C;
 u8 lbl_8055F450;
 
-void* __nwa__FUlPCc(unsigned long,const char*);
+
 void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
-void __dla__FPv(void*);
+extern "C++" void operator delete[](void* p);
 extern const char lbl_803464B4[],lbl_803464C8[];
 extern const char lbl_8055C498[8],lbl_8055C4A0[8];
 int strcasecmp(const char*,const char*);
@@ -153,7 +153,7 @@ struct CreditTextDescFields {
     f32 lifetime,fadeTime,size,sizeDelta;
 };
 struct CreditGlyphStorageObservedNew {CreditGlyphStorageObservedNew(int);~CreditGlyphStorageObservedNew(){items=0;count=0;capacity=0;}void* items;int count,capacity;};
-struct CreditGlyphBatchFields:CreditGlyphStorageObservedNew {CreditGlyphBatchFields(int);~CreditGlyphBatchFields(){__dla__FPv(allocation);}void* allocation;f32 inverseX,inverseY,inverseZ,elapsed;};
+struct CreditGlyphBatchFields:CreditGlyphStorageObservedNew {CreditGlyphBatchFields(int);~CreditGlyphBatchFields(){operator delete[](allocation);}void* allocation;f32 inverseX,inverseY,inverseZ,elapsed;};
 struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields&);~CreditFontGroupFields();void Spawn(const ValPoint&);CreditTextDescFields desc;gArtSet* resource;CreditGlyphBatchFields glyphs;};
 // The credits' menu states: menu items of type 5 point at one. MWCC emits their vtables in REVERSE declaration
 // order, so they are declared here in the reverse of their .data order (lbl_803464F8 QuitHotkey, KeyEnabler,
@@ -242,7 +242,7 @@ extern CreditTextDescFields lbl_80346364;
 extern const char lbl_8055C490[8];
 
 }
-inline CreditGlyphStorageObservedNew::CreditGlyphStorageObservedNew(int n){void* buffer=__nwa__FUlPCc(n*32,lbl_8055C490);items=buffer;capacity=n;count=0;}
+inline CreditGlyphStorageObservedNew::CreditGlyphStorageObservedNew(int n){void* buffer=operator new[](n*32,lbl_8055C490);items=buffer;capacity=n;count=0;}
 inline CreditGlyphBatchFields::CreditGlyphBatchFields(int n):CreditGlyphStorageObservedNew(n),allocation(items){}
 static inline void CreditGroupInit(CreditFontGroupFields* self,int capacity) {
 
@@ -688,7 +688,7 @@ int allocated=count+5;CreditItemFields* items=new(lbl_803464B4) CreditItemFields
     desc.items=items;
     fn_80236910(lbl_803464C8);
     int result=fn_802146BC(&desc,-999,-999,1);
-    if(items)__dla__FPv((char*)items-16);
+    if(items)operator delete[]((char*)items-16);
     for(int i=0;i<lbl_80498F78.count;i++)delete lbl_80498F78.items[i];
     lbl_80498F78.count=0;
     return result!=-1;

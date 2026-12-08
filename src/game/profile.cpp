@@ -188,7 +188,7 @@ extern "C" {
 // Physical cleanup views only. The original retains null checks for embedded
 // member addresses; these are represented explicitly, not claimed idiomatic C++.
 void fn_802328D4(int);
-void __dl__FPv(void*);
+extern "C++" void operator delete(void* p);
 struct ProfileTextCleanupFields { u8 pad0[0x34]; int font; };
 struct ProfileKeyboardCleanupFields {
     u8 pad0[0x18];

@@ -229,7 +229,7 @@ ControlActionDescriptorFields* fn_8023DCCC(const char* key);
 
 
 
-void __dl__FPv(void*);
+extern "C++" void operator delete(void* p);
 }
 
 extern "C" {
