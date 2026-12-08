@@ -349,10 +349,8 @@ u32 fn_8000E2D8(int kind) {
 }
 
 u32 fn_8000E338(int value) {
-    if (value <= 15) {
-        if ((f32)fmod(fn_801E7E18(), 1.0) > 0.5f) {
-            return 0xFFFFFFFF;
-        }
+    if (value <= 15 && (f32)fmod(fn_801E7E18(), 1.0) > 0.5f) {
+        return 0xFFFFFFFF;
     }
     if (value <= 40) {
         return 0xFFF70000;
@@ -361,17 +359,13 @@ u32 fn_8000E338(int value) {
 }
 
 void DrawDashRows(int player) {
-    DashRowList* list = &lbl_80350F88;
     f32 top;
-    f32 y;
     f32 right;
-    f32 pad;
-    f32 maxSlide;
     DashRow* row;
     u32 barColor;
     int i;
 
-    if (list->count < 1) {
+    if (lbl_80350F88.count < 1) {
         return;
     }
     if (player < 0) {
@@ -379,34 +373,29 @@ void DrawDashRows(int player) {
     } else {
         top = fn_80011DC0(player);
     }
-    y = MinF(0.0f, fn_80011EC8(player) - GetArtHeight(lbl_80350F88.art, fn_8000DFA8(0)));
+    f32 y = MinF(0.0f, fn_80011EC8(player) - GetArtHeight(lbl_80350F88.art, fn_8000DFA8(0)));
     y = y + top - 50.0f;
     if (player < 0) {
         right = fn_80011E34();
     } else {
         right = fn_80011DD4(player);
     }
-    pad = lbl_80350F88.wide ? 56.0f : 0.0f;
-    maxSlide = 0.0f;
+    f32 pad = lbl_80350F88.wide ? 56.0f : 0.0f;
+    f32 maxSlide = 0.0f;
     barColor = lbl_8055D48C.value;
-    for (i = 0, row = lbl_80350F88.rows; i < lbl_80350F88.count; row++, i++) {
+    for (i = 0; i < lbl_80350F88.count; i++) {
+        row = &lbl_80350F88.rows[i];
         char buf[16];
-        int part;
-        int part2;
-        part = fn_8000DFA8(row->type);
-        part2 = fn_8000DFC0(row->type);
+        int part = fn_8000DFA8(row->type);
+        int part2 = fn_8000DFC0(row->type);
         f32 w = pad + fn_80235EF0(lbl_80350F88.art, part);
         f32 h = GetArtHeight(lbl_80350F88.art, part);
         f32 x = Lerp(-5.0f, right + w, row->slide) - w;
-        f32 x5;
-        f32 xr;
-        f32 x10;
-        f32 ty;
         fn_80235EF0(lbl_80350F88.art, part2);
-        x5 = 5.0f + x;
-        xr = x + w - 5.0f;
-        x10 = 5.0f + x5;
-        ty = 1.0f + (y - Mul(h, 0.5f));
+        f32 x5 = 5.0f + x;
+        f32 xr = x + w - 5.0f;
+        f32 x10 = 5.0f + x5;
+        f32 ty = 1.0f + (y - Mul(h, 0.5f));
         switch (row->type) {
         case 1:
             DrawColoredTextWithShadow(fn_8000E2D8(row->a), 0x11, "%s", 1.0f, x10, ty, row);
@@ -467,9 +456,6 @@ void DrawDashRows(int player) {
 void DrawDashBarRows(int player) {
     f32 right;
     f32 top;
-    f32 y;
-    f32 pad;
-    f32 maxSlide;
     DashRow* row;
     u32 barColor;
     int i;
@@ -487,12 +473,13 @@ void DrawDashBarRows(int player) {
     } else {
         top = fn_80011DC0(player);
     }
-    y = MinF(0.0f, fn_80011EC8(player) - GetArtHeight(lbl_80351214.art, fn_8000DFA8(0)));
-    y = y + top;
-    pad = lbl_80351214.wide ? 56.0f : 0.0f;
-    maxSlide = 0.0f;
+    f32 y = MinF(0.0f, fn_80011EC8(player) - GetArtHeight(lbl_80351214.art, fn_8000DFA8(0)));
+    y += top;
+    f32 pad = lbl_80351214.wide ? 56.0f : 0.0f;
+    f32 maxSlide = 0.0f;
     barColor = lbl_8055D48C.value;
-    for (i = 0, row = lbl_80351214.rows; i < lbl_80351214.count; row++, i++) {
+    for (i = 0; i < lbl_80351214.count; i++) {
+        row = &lbl_80351214.rows[i];
         char buf[16];
         int part;
         int part2;
@@ -508,15 +495,12 @@ void DrawDashBarRows(int player) {
         f32 size;
         f32 x9;
         f32 half;
-        f32 xr;
         fn_80235EF0(lbl_80351214.art, part2);
         x9 = 9.0f + x;
         x5 = 5.0f + x;
-        xr = x + w;
+        f32 xr = x + w;
         ty = 1.0f + (y - h / 2.0f);
         switch (row->type) {
-        f32 bh;
-        f32 cy;
         case 1:
             DrawFormattedString(fn_8000E2D8(row->a), 0x12, "%s", 1.1f, x9, ty, row);
             break;
@@ -553,7 +537,7 @@ void DrawDashBarRows(int player) {
             DrawDashRow(row, fn_8000E338(row->a), x5, ty);
             {
                 bw = 2.0f;
-                bh = kBarHeight;
+                f32 bh = kBarHeight;
                 half = 0.5f;
                 fn_800109E4(barColor, x5 + Mul(row->c, kBarWidth) / 100.0f - 1.0f, ty + bh * half, bw, bh);
             }
@@ -566,7 +550,7 @@ void DrawDashBarRows(int player) {
             break;
         case 10:
             size = 20.0f;
-            cy = ty + 0.5f * size;
+            f32 cy = ty + 0.5f * size;
             DrawFormattedString(fn_8000E2D8(row->a), 0x12, "%s", 1.0f, x9, ty, row);
             if (row->b >= 0) {
                 DrawSpriteWithSize(lbl_8055D4CC, row->b, x9, cy, size, size);
@@ -576,16 +560,12 @@ void DrawDashBarRows(int player) {
         maxSlide = MaxF(maxSlide, row->slide);
         y -= h - 1.0f;
     }
-    {
-        int part;
-        int part2;
-        part = fn_8000DFA8(0);
-        part2 = fn_8000DFC0(0);
-        fn_80235EF0(lbl_80351214.art, part);
-        fn_80235EF0(lbl_80351214.art, part2);
-        GetArtHeight(lbl_80351214.art, part);
-        f32 sw = lbl_8055CFF0;
-    }
+    int part = fn_8000DFA8(0);
+    int part2 = fn_8000DFC0(0);
+    fn_80235EF0(lbl_80351214.art, part);
+    fn_80235EF0(lbl_80351214.art, part2);
+    GetArtHeight(lbl_80351214.art, part);
+    f32 sw = lbl_8055CFF0;
 }
 
 f32 GetCenterItemScale(int type) {
@@ -648,8 +628,6 @@ void fn_8000EF74(int player) {
     DashRow* row;
     f32 total;
     int j;
-    f32 y;
-    int i;
 
     if (lbl_803514A0.count == 0) {
         return;
@@ -660,11 +638,11 @@ void fn_8000EF74(int player) {
         x = fn_80011E04(player);
     }
     total = 0.0f;
-    for (i = 0; i < lbl_803514A0.count; i++) {
+    for (int i = 0; i < lbl_803514A0.count; i++) {
         total += GetCenterItemScale(lbl_803514A0.rows[i].type);
     }
     total *= lbl_80558A90;
-    y = fn_8000EEC8(player, total);
+    f32 y = fn_8000EEC8(player, total);
     for (j = 0, row = lbl_803514A0.rows; j < lbl_803514A0.count; row++, j++) {
         f32 scale = GetCenterItemScale(row->type);
         f32 lineH = scale * lbl_80558A90;
@@ -782,14 +760,12 @@ void DrawGoText(void) {
     Viewport vp(0, 0, lbl_8055CFF0, lbl_8055CFF4);
     f32 t;
     int num;
-    u8 alpha;
-    f32 phase;
 
     t = fn_801E7E3C()->time;
     num = -1;
     char text[32] = {0};
-    alpha = 255;
-    phase = 0.0f;
+    u8 alpha = 255;
+    f32 phase = 0.0f;
     if (t > 3.0f) {
     } else if (t > 0.01f && t <= 3.0f) {
         char key[20];
@@ -801,13 +777,12 @@ void DrawGoText(void) {
         fn_801345D8(key, sizeof(key), "BigText:321_GO_%d", num);
         SafeStrCopy(text, fn_80131268(key), sizeof(text));
     } else if (-t < 1.5f) {
-        f32 left;
         num = 0;
         if (lbl_80558A98 != 0) {
             lbl_8055D4B8->Play();
         }
         phase = Lerp(0.0f, 1.0f, Clamp01(Unlerp(-t, 0.5f, 1.5f)));
-        left = 1.5f - -t;
+        f32 left = 1.5f - -t;
         if (left < 0.7f) {
             f32 fade = left / 0.7f;
             alpha *= fade;
@@ -820,9 +795,8 @@ void DrawGoText(void) {
         TextElem* out = lbl_8055D4B0->Find("321GO_out");
         if (in && out) {
             TextElem a;
-            TextElem b;
             a = *in;
-            b = *out;
+            TextElem b = *out;
             a.color = (alpha << 24) | (a.color & 0xFFFFFF);
             b.color = a.color;
             SetInputMask(-1);
@@ -844,7 +818,6 @@ void GetArcUV(f32 c, f32 s, f32* u, f32* v) {
 }
 
 void LoadDashboardAssets(void) {
-    int n;
     fn_8000F188("hlparrow.mod");
     fn_8000F2A8("left_rows.art", "right_rows.art");
     LoadStartSounds("321go.art");
@@ -854,7 +827,7 @@ void LoadDashboardAssets(void) {
     fn_8000F498("nicebox.art");
     lbl_8055D494 = fn_80232578("digiface.gtx");
     lbl_8055D4B0 = fn_80145E70("laptitle.val");
-    n = GetNumPlayers();
+    int n = GetNumPlayers();
     if (n > 1) {
         lbl_80351738.Init(lbl_80558AA0, 13.0f);
     } else {
@@ -934,11 +907,9 @@ void DrawCenteredText(const char* text) {
         DrawSpriteWithSize(lbl_8055D4C0, 2, bx - fn_80235EF0(lbl_8055D4C0, 2) - 7.0f, by, 0.0f, 0.0f);
         DrawSpriteWithSize(lbl_8055D4C0, 2, 7.0f + (bx + w), by, 0.0f, 0.0f);
     }
-    {
-        f32 ty = 2.0f + y;
-        PrintFormattedText(lbl_8055D4C8, 0xFF000000, 0x14, "%s", 1.0f + x, ty - 1.0f, 0.0f, scale, 1.0f, text);
-        PrintFormattedText(lbl_8055D4C8, -1, 0x14, "%s", x, ty, 0.0f, scale, 1.0f, text);
-    }
+    f32 ty = 2.0f + y;
+    PrintFormattedText(lbl_8055D4C8, 0xFF000000, 0x14, "%s", 1.0f + x, ty - 1.0f, 0.0f, scale, 1.0f, text);
+    PrintFormattedText(lbl_8055D4C8, -1, 0x14, "%s", x, ty, 0.0f, scale, 1.0f, text);
 }
 
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...) {
@@ -1076,12 +1047,10 @@ void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color) {
 }
 
 void DrawQueuedRectangles(void) {
-    int i;
-    QueuedRect* r;
     if (lbl_8055D4A8 > 0) {
         fn_80010B74();
-        for (i = 0; i < lbl_8055D4A8; i++) {
-            r = &lbl_8034F6B0[i];
+        for (int i = 0; i < lbl_8055D4A8; i++) {
+            QueuedRect* r = &lbl_8034F6B0[i];
             DrawGradientRectangle(r->x, r->y, r->w, r->h, r->color0, r->color1);
         }
         fn_80010B7C();
@@ -1154,7 +1123,6 @@ void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide) {
 void WrapAndAddTextRows(const char* text, int type) {
     char buf[0x200];
     int n;
-    int space;
     DashRow* row;
     f32 wrap = lbl_8055D4D8;
     f32 scale = GetCenterItemScale(type);
@@ -1162,7 +1130,7 @@ void WrapAndAddTextRows(const char* text, int type) {
         while (*text) {
             memset(buf, 0, sizeof(buf));
             n = 0;
-            space = -1;
+            int space = -1;
             while (*text && *text != '\n' && fn_800108C8(buf, scale) < wrap) {
                 if (*text == ' ') {
                     space = n;
@@ -1222,12 +1190,9 @@ struct Vec2 {
 
 void DrawLoadingScreenBackground(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     Vec2 p;
-    f32 pw;
-    f32 a;
-    f32 b;
 
-    pw = fn_80235EF0(art, 0);
-    b = GetArtHeight(art, 0);
+    f32 pw = fn_80235EF0(art, 0);
+    f32 b = GetArtHeight(art, 0);
     p.x = x;
     p.y = y;
     fn_802354A0(art, p.x, p.y, 0.0f, pw, b, 0, color);
@@ -1249,7 +1214,7 @@ void DrawLoadingScreenBackground(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet*
     p.y = b + (y - h);
     fn_802354A0(art, p.x, p.y, 0.0f, pw, GetArtHeight(art, 3), 3, color);
 
-    a = fn_80235EF0(art, 0);
+    f32 a = fn_80235EF0(art, 0);
     p.y = y;
     p.x = x + a;
     pw = w - (a + fn_80235EF0(art, 1));
@@ -1298,8 +1263,7 @@ static inline void Rotate(Vec2* v, f32 angle) {
 
 
 void fn_80011630(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step,
-                 f32 u0, f32 v0, f32 incomingU1, f32 v1) {
-    const f32& u1 = static_cast<f32>(incomingU1);
+                 f32 u0, f32 v0, f32 u1, f32 v1) {
     Vec2 d;
     Vec2 p;
     f32 ratio;
@@ -1358,17 +1322,14 @@ void SetScreenViewports(int n) {
     f32 l;
     f32 r;
     f32 t;
-    f32 b;
-    int i;
     int rows;
-    int cols;
 
     lbl_8055D4A0 = n;
     CalculateScreenMargins(&top, &bottom, &left, &right);
     l = left;
     r = right;
     t = top;
-    b = bottom;
+    f32 b = bottom;
     if (n == 1) {
         views[0].top = t;
         views[0].bottom = b;
@@ -1422,8 +1383,8 @@ void SetScreenViewports(int n) {
     }
     int cnt = lbl_8055D4A0;
     rows = ((cnt > 1) + 1) * 2;
-    cols = ((cnt > 2) + 1) * 2;
-    for (i = 0; i < cnt; i++) {
+    int cols = ((cnt > 2) + 1) * 2;
+    for (int i = 0; i < cnt; i++) {
         lbl_80350F28[i].top = 480.0f / rows - views[i].top;
         lbl_80350F28[i].bottom = -480.0f / rows + views[i].bottom;
         lbl_80350F28[i].left = -640.0f / cols + views[i].left;
@@ -1463,12 +1424,10 @@ f32 fn_80011EC8(int player) { return lbl_80350ED8[player].top; }
 
 f32 fn_80011EDC(void) {
     f32 max = 0.0f;
-    int i;
-    for (i = 0; i < 10; i++) {
+    for (int i = 0; i < 10; i++) {
         char buf[8];
-        f32 w;
         sprintf(buf, "%c", (char)('0' + i));
-        w = 0.73333335f * CalculateTextWidth(lbl_8055D490, buf, 1.0f);
+        f32 w = 0.73333335f * CalculateTextWidth(lbl_8055D490, buf, 1.0f);
         if (w > max) {
             max = w;
         }
