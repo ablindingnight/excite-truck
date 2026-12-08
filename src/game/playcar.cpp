@@ -886,13 +886,12 @@ void HybridDriver::vf2C(void) {
 }
 
 void HybridDriver::vf30(void) {
-    int z = 0;
-    SetMode(this, z);
-    lbl_8055E520 = z;
+    SetMode(this, 0);
+    lbl_8055E520 = 0;
     Recorder* o = rec;
     if (IsReplayActive()) {
-        o->pos = z;
-        lbl_8055E524 = z;
+        o->pos = 0;
+        lbl_8055E524 = 0;
     }
     o->buf = o->start;
     ai->vf30();
