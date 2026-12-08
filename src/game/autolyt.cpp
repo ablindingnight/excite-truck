@@ -2,6 +2,7 @@
 // builds a plain fallback layout from a menu description. Names are guesses apart from the
 // messages.
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/menu.h"
 #include "game/byteswap.h"
 
@@ -53,8 +54,6 @@ struct LytFile {
     LytElem* elems;  // offset 0x64
 };
 
-// MenuItem: game/menu.h.
-// MenuDesc: game/menu.h.
 static inline LytElem* NextElem(LytFile* f, int& n) { return &f->elems[n++]; }
 
 ModuleTag lbl_8055EFE0;
@@ -100,15 +99,7 @@ LytFile* LoadLayoutFile(const char* name) {
                     break;
                 }
                 if (e->text[0] == '|') {
-                    const char* s = fn_80131234(e->text + 1);
-                    int n = sizeof(e->text);
-                    char* d = e->text;
-                    while ((*d++ = *s++) != '\0') {
-                        if (--n <= 0) {
-                            d[-1] = '\0';
-                            break;
-                        }
-                    }
+                    SafeStrCopy(e->text, fn_80131234(e->text + 1), sizeof(e->text));
                 }
                 e++;
             }
@@ -140,10 +131,9 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
     e->w = 640;
     e->h = 480;
     strcpy(e->text, "savebkg1.img");
-    const char* title = desc->layout;
     e = NextElem(f, n);
     e->type = 0x1C;
-    strcpy(e->text, title);
+    strcpy(e->text, desc->layout);
     e->x = 320;
     e->y = 30;
     e->w = 32;
