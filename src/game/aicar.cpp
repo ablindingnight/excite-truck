@@ -1344,12 +1344,8 @@ f32 fn_80194FC8(AIDriver* d);
 CarBody* GetRaceCarRec(s32 car);
 extern "C" void GetPairRelativePos(Pair* p, int car, V2* out);
 
-static inline V2 LerpV2(const V2& a, const V2& b, f32 t) {
-    V2 r;
-    r.x = Lerp(a.x, b.x, t);
-    f32 fromY = a.y;
-    r.y = Lerp(fromY, b.y, t);
-    return r;
+static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
+    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
 }
 
 // Where the AI's line is `ahead` metres on: while it is switching lines (old 0x168, new 0x19C) the two
@@ -1439,15 +1435,6 @@ static inline void QueryLineHeight(LineFollower* follower, f32 ahead, V2* pos, f
     *height = Lerp(point.seg->height, NextPositionHeight(&point), point.t);
 }
 
-// PROVISIONAL local call-site boundary; other callers retain existing helper.
-// PROVISIONAL: complete sampled position owns its real time normalization.
-// Existing AiRamp and per-component Lerp preserve the ordered F32 operations.
-// Original helper name and boundary are unproven; external ABI is unchanged.
-static inline V2 SampledTransitionPosition(const V2& a, const V2& b, f32 at, f32 start) {
-    return V2C(Lerp(a.x, b.x, AiRamp(at, start, 1.5f)),
-               Lerp(a.y, b.y, AiRamp(at, start, 1.5f)));
-}
-
 // PROVISIONAL: complete interpolation borrows its actual current speed sample.
 // Both uses read the same query-produced slot before the final output store.
 // Original helper name and scalar input ownership remain unproven.
@@ -1466,7 +1453,7 @@ static inline void QueryTransitionTargets(AIDriver* d, f32 ahead, f32 at,
         *speed = InterpolateSampledSpeed(speedValues[0], speedValues[1], AiRamp(at, d->lines.switchTime, 1.5f));
     }
     if (pos) {
-        *pos = SampledTransitionPosition(*pa, *pb, at, d->lines.switchTime);
+        *pos = LerpV2(*pa, *pb, AiRamp(at, d->lines.switchTime, 1.5f));
     }
 }
 
@@ -2295,14 +2282,6 @@ int fn_8019703C(AIDriver* d, const NearCar* p) {
     return 0;
 }
 
-/* Helper name unproven */
-static inline V2 LerpV2(f32 k, f32 xv, f32 yv, const V2& b) {
-    V2 r;
-    r.y = Lerp(yv, b.y, k);
-    r.x = Lerp(xv, b.x, k);
-    return r;
-}
-
 void fn_801971AC(AIDriver* d, V2* io) {
     if (d->pitStep && d->mode != 1) {
         d->pitBlend += 0.5f * 0.016683351f;
@@ -2311,11 +2290,7 @@ void fn_801971AC(AIDriver* d, V2* io) {
         V2 tgt;
         tgt.x = d->drive.linePos.x + d->drive.lineSide.x * off;
         tgt.y = d->drive.linePos.y + d->drive.lineSide.y * off;
-        f32 xv = io->x;
-        f32 yv = io->y;
-        V2 c = LerpV2(k, xv, yv, tgt);
-        io->x = c.x;
-        io->y = c.y;
+        *io = LerpV2(*io, tgt, k);
     }
 }
 
@@ -2696,11 +2671,7 @@ void SteerAroundFollowedCar(AIDriver* d, AITarget* out) {
         V2 tgt;
         tgt.x = d->drive.linePos.x + d->drive.lineSide.x * at;
         tgt.y = d->drive.linePos.y + d->drive.lineSide.y * at;
-        f32 xv = ((V2*)out)->x;
-        f32 yv = ((V2*)out)->y;
-        V2 c = LerpV2(d->tail.weight, xv, yv, tgt);
-        ((V2*)out)->x = c.x;
-        ((V2*)out)->y = c.y;
+        *(V2*)out = LerpV2(*(V2*)out, tgt, d->tail.weight);
     }
     if (fade) {
         d->tail.weight *= 0.986f * 0.986f;
