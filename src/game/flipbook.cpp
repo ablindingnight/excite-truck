@@ -84,10 +84,6 @@ struct FlipBook {
     s32 count;          // offset 0x2C
 };
 
-struct GVec {
-    s32 v[3];
-};
-
 struct BlendFlag {
     u32 flag;
     const char* name;
@@ -394,11 +390,9 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     f32 v2 = (flags & 1) ? Lerp(a->v2, n->v2, k) : a->v2;
     u32 color = (flags & 2) ? fn_80296A10(a->color, n->color, k) : a->color;
     f32 size = (flags & 8) ? Lerp(fr[0]->size, fr[1]->size, k) : fr[0]->size;
-    ValVec3 d;
+    const ValVec3* o = FrameOffset(flags, fr, k);
+    ValVec3 d = *o;
     V3 p;
-    const ValVec3* o;
-    o = FrameOffset(flags, fr, k);
-    *(GVec*)&d = *(const GVec*)o;
     p.x = d.x + pos->x;
     p.y = d.y + pos->y;
     p.z = d.z + pos->z;
