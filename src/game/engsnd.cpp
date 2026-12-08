@@ -164,8 +164,7 @@ inline void EngineSound::Register(void) {
 }
 
 static inline f32 Smooth(f32 a) {
-    f32 aa = a * a;
-    return (3.0f - 2.0f * a) * aa;
+    return (3.0f - 2.0f * a) * Sq(a);
 }
 
 extern "C" {
