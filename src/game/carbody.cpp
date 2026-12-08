@@ -3510,14 +3510,14 @@ void fn_801C2BDC(u8* sim, s32* n, RVec3** pos, RVec3** old);
 void fn_801BEB30(s32 car, u8** out);
 
 
-// v in the body frame (rotation rows at 0x70, position at 0x94), in place.
-static inline void ToBody(CarBody* p, RVec3* o, const RVec3* v) {
-    o->x = v->x - p->world.pos.x;
-    o->y = v->y - p->world.pos.y;
-    o->z = v->z - p->world.pos.z;
-    f32 x = Dot3(o->x, p->world.rot.x.x, o->y, p->world.rot.x.y, o->z, p->world.rot.x.z);
-    f32 y = Dot3(o->x, p->world.rot.y.x, o->y, p->world.rot.y.y, o->z, p->world.rot.y.z);
-    f32 z = Dot3(o->x, p->world.rot.z.x, o->y, p->world.rot.z.y, o->z, p->world.rot.z.z);
+// v in the frame's own space.
+static inline void ToBody(const RMtx& frame, RVec3* o, const RVec3* v) {
+    o->x = v->x - frame.pos.x;
+    o->y = v->y - frame.pos.y;
+    o->z = v->z - frame.pos.z;
+    f32 x = Dot3(o->x, frame.rot.x.x, o->y, frame.rot.x.y, o->z, frame.rot.x.z);
+    f32 y = Dot3(o->x, frame.rot.y.x, o->y, frame.rot.y.y, o->z, frame.rot.y.z);
+    f32 z = Dot3(o->x, frame.rot.z.x, o->y, frame.rot.z.y, o->z, frame.rot.z.z);
     o->x = x;
     o->y = y;
     o->z = z;
@@ -3531,12 +3531,10 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         RVec3* old = 0;
         s32 n = 0;
         fn_801C2BDC(p->f26C4, &n, &pos, &old);
-        s32 i = 0;
-        if (p->mesh->count > 0) {
-            for (; i < p->mesh->count; i++) {
-                CarMesh* d = p->mesh;
-                ToBody(p, (RVec3*)(m + 0xE24) + (d->first + i), &pos[d->vert[i]]);
-            }
+        for (int i = 0; i < p->mesh->count; i++) {
+            CarMesh* d = p->mesh;
+            const RMtx& world = p->world;
+            ToBody(world, (RVec3*)(m + 0xE24) + (d->first + i), &pos[d->vert[i]]);
         }
     }
     if (p->f26C8) {
@@ -3544,12 +3542,10 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         RVec3* old = 0;
         s32 n = 0;
         fn_801C2BDC(p->f26C8, &n, &pos, &old);
-        s32 i = 0;
-        if (p->mesh->nAerials > 0) {
-            for (; i < p->mesh->nAerials; i++) {
-                CarMesh* d = p->mesh;
-                ToBody(p, (RVec3*)(m + 0xE24) + d->aerials[i].point, &pos[i * 2 + 1]);
-            }
+        for (int i = 0; i < p->mesh->nAerials; i++) {
+            CarMesh* d = p->mesh;
+            const RMtx& world = p->world;
+            ToBody(world, (RVec3*)(m + 0xE24) + d->aerials[i].point, &pos[i * 2 + 1]);
         }
     }
     CbSolCross* x = 0;
