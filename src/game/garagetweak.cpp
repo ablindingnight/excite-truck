@@ -143,8 +143,6 @@ void fn_801DE12C(void) { lbl_8055E9CC = fn_802E2C20(); }
 
 void fn_801DE150(void) {}
 
-#pragma push
-#pragma opt_loop_invariants off
 void UpdateTweakDisplay(void) {
     fn_801DDF0C();
     PlainValMatrix cam;
@@ -163,9 +161,10 @@ void UpdateTweakDisplay(void) {
         int a = (t - 5000) * 0xC0 / 1000;
         a = a > 0 ? a : 0;
         a = a < 0xC0 ? a : 0xC0;
-        name.color -= a << 24;
-        name2.color -= a << 24;
-        value.color -= a << 24;
+        TextElem* elems[3] = {&name, &name2, &value};
+        for (int k = 0; k < 3; k++) {
+            elems[k]->color -= a << 24;
+        }
     }
     for (int i = -1; i < lbl_8055E9C4; i++) {
         TextElem n = name;
@@ -198,7 +197,6 @@ void UpdateTweakDisplay(void) {
     }
     fn_80011A2C();
 }
-#pragma pop
 
 
 int HandleGarageInput(int key) {
