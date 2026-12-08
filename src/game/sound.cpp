@@ -149,12 +149,10 @@ GameSound::GameSound(const char* name, int cls) {
     unk1C = 1.0f;
     length = 0.0f;
     event = 0;
-    param[0] = 0.0f;
-    paramDirty[0] = 1;
-    param[1] = 0.0f;
-    paramDirty[1] = 1;
-    param[2] = 0.0f;
-    paramDirty[2] = 1;
+    for (int i = 0; i < 3; i++) {
+        param[i] = 0.0f;
+        paramDirty[i] = 1;
+    }
 }
 
 GameSound::~GameSound(void) {
