@@ -526,9 +526,9 @@ public:
         if (anim) {
             state = 0;
             bonusStart = kBetaNegativeOne.value;
-            signal[0] = 0;
-            signal[1] = 0;
-            signal[2] = 0;
+            for (int i = 0; i < sizeof(signal) / sizeof(signal[0]); i++) {
+                signal[i] = 0;
+            }
             go = 0;
             anim->StopAll();
             StopSound(bonusSnd);
@@ -1368,12 +1368,9 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
     pal = fn_8026B0C0(view);
     {
         u8 done[6];
-        done[0] = 0;
-        done[1] = 0;
-        done[2] = 0;
-        done[3] = 0;
-        done[4] = 0;
-        done[5] = 0;
+        for (int j = 0; j < sizeof(done); j++) {
+            done[j] = 0;
+        }
         StuntCIter it(&h->pending, 0);
         for (; it.Valid(); it.Next()) {
             if (it->Value() > 0.5f) {
@@ -3082,14 +3079,9 @@ inline Pickup::Pickup(ValueNode* n) {
     glow[9] = 0xFF4000C4;
     hB8 = 0;
     hC0 = 0;
-    hit[0] = 0;
-    hit[1] = 0;
-    hit[2] = 0;
-    hit[3] = 0;
-    hit[4] = 0;
-    hit[5] = 0;
-    hit[6] = 0;
-    hit[7] = 0;
+    for (int i = 0; i < 8; i++) {
+        hit[i] = 0;
+    }
     trk = fn_80178C9C();
     if (kind == 3) {
         f32 box[6];
@@ -4193,11 +4185,9 @@ inline void BetaCar::Reset(void) {
     moving = 0;
     fade = 0.0f;
     fullFlash = 0.0f;
-    flash[0] = 0.0f;
-    flash[1] = 0.0f;
-    flash[2] = 0.0f;
-    flash[3] = 0.0f;
-    flash[4] = 0.0f;
+    for (int i = 0; i < sizeof(flash) / sizeof(flash[0]); i++) {
+        flash[i] = 0.0f;
+    }
     countUp = 0.0f;
     f5C = 0.0f;
     f60 = 0.0f;
@@ -4261,14 +4251,9 @@ inline void BetaMaster::a2(void) {
     for (i = 0; i < stars.a.count; i++) {
         Pickup* t = stars.a.data[i];
         t->respawn = 0.0f;
-        t->hit[0] = 0;
-        t->hit[1] = 0;
-        t->hit[2] = 0;
-        t->hit[3] = 0;
-        t->hit[4] = 0;
-        t->hit[5] = 0;
-        t->hit[6] = 0;
-        t->hit[7] = 0;
+        for (int j = 0; j < sizeof(t->hit) / sizeof(t->hit[0]); j++) {
+            t->hit[j] = 0;
+        }
         t->which = 0;
         if (t->kind == 4) {
             t->switchLeft = t->switchTime;
