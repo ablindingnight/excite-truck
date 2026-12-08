@@ -72,14 +72,12 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
 }
 
 void IdentInit(void) {
-    int i;
-
     lbl_8055D470 = 1;
     lbl_8055D468 = fn_801284E8("IdentInfo", lbl_80558A88);
     fn_802E6BD8('Idnt', 2, lbl_8055D468, lbl_80558A88, IdentSaveEvent);
     lbl_8055D46C = (IdentInfo*)lbl_8055D468;
     IdentResetAll();
-    for (i = NUM_SLOTS - 1; i >= 0; i--) {
+    for (int i = NUM_SLOTS - 1; i >= 0; i--) {
         IdentSelectSlot(i);
         IdentClearSlot();
     }
@@ -108,12 +106,9 @@ int IdentGetCurrentSlot(void) {
 }
 
 void IdentSetSlotName(const char* name) {
-    int n;
-    char* dst;
-
     lbl_8055D46C->slots[lbl_8055D46C->current].state = 2;
-    n = NAME_LEN;
-    dst = lbl_8055D46C->slots[lbl_8055D46C->current].name;
+    int n = NAME_LEN;
+    char* dst = lbl_8055D46C->slots[lbl_8055D46C->current].name;
     while ((*dst++ = *name++) != '\0') {
         if (--n <= 0) {
             dst[-1] = '\0';
@@ -141,10 +136,8 @@ void IdentMarkSlotUsed(void) {
 }
 
 const char* IdentGetSlotName(int slot) {
-    IdentSlot* s;
-
     fn_80247624();
-    s = &lbl_8055D46C->slots[slot];
+    IdentSlot* s = &lbl_8055D46C->slots[slot];
     if (s->state == 0) {
         return fn_80131234("UIProfile:EMPTY_SLOT");
     }
@@ -160,9 +153,7 @@ BOOL IdentIsSlotEmpty(int slot) {
 }
 
 void IdentRegisterCallback(IdentCallback cb) {
-    int i;
-
-    for (i = 0; i < lbl_8055D460; i++) {
+    for (int i = 0; i < lbl_8055D460; i++) {
         if (lbl_8034F628[i] == cb) {
             fn_802E30C8("tried to register callback at %p more than once!", cb);
             return;
@@ -172,15 +163,7 @@ void IdentRegisterCallback(IdentCallback cb) {
 }
 
 void IdentSetDefaultName(const char* name, int slot) {
-    int n = NAME_LEN;
-    char* dst = lbl_8055D46C->default_names[slot];
-
-    while ((*dst++ = *name++) != '\0') {
-        if (--n <= 0) {
-            dst[-1] = '\0';
-            return;
-        }
-    }
+    SafeStrCopy(lbl_8055D46C->default_names[slot], name, NAME_LEN);
 }
 
 char* IdentGetDefaultName(int slot) {
@@ -188,8 +171,6 @@ char* IdentGetDefaultName(int slot) {
 }
 
 void IdentSaveEvent(int event) {
-    int i;
-
     switch (event) {
     case 1:
         IdentSelectSlot(lbl_8055D46C->current);
@@ -216,24 +197,15 @@ void IdentSaveEvent(int event) {
     }
 }
 
-
 void IdentResetAll(void) {
-
     lbl_8055D46C->current = 0;
     for (int i = 0; i < NUM_SLOTS; i++) {
         lbl_8055D46C->slots[i].state = 0;
         SafeStrCopy(lbl_8055D46C->slots[i].name, "", NAME_LEN);
     }
     for (int i = 0; i < NUM_SLOTS; i++) {
-        const char* src;
-        int n;
-        char* dst;
-
         fn_801345D8(lbl_8055D46C->default_names[i], NAME_LEN, "PlayerName:%d", i + 1);
-        src = fn_80131234(lbl_8055D46C->default_names[i]);
-        n = NAME_LEN;
-        dst = lbl_8055D46C->default_names[i];
-        SafeStrCopy(dst, src, n);
+        SafeStrCopy(lbl_8055D46C->default_names[i], fn_80131234(lbl_8055D46C->default_names[i]), NAME_LEN);
         lbl_8055D46C->unkAC[i] = -1;
     }
 }
