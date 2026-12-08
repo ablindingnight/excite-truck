@@ -11,13 +11,9 @@
 #include "game/v2.h"
 #include "game/raceopts.h"
 #include "game/plainvec.h"
-// Lane offset of the grid columns (5.0f): this unit's FIRST .sdata2 entry in retail, negated at run time, so it is a
-// named constant defined before any code whose value is not folded. A one-field const struct gives exactly that
-// (type unproven; same idiom as placecar's lbl_80562650).
-#include "game/gridtune.h"
 #include "game/mathutil.h"
-extern const GridTune lbl_805625B8;
-const GridTune lbl_805625B8 = {5.0f};
+// Lane offset of the grid columns: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
+const f32 lbl_805625B8 = 5;
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -1078,8 +1074,8 @@ void fn_801B2910(void) {
     f32 now = lbl_8055E3C8;
     fn_801B234C(0.033366702f + now);
     bool solo = lbl_8055E678 == 1;
-    f32 left = solo ? 0.0f : -lbl_805625B8.laneOffset;
-    f32 right = solo ? 0.0f : lbl_805625B8.laneOffset;
+    f32 left = solo ? 0.0f : -lbl_805625B8;
+    f32 right = solo ? 0.0f : lbl_805625B8;
     DCar* lastRight = 0;
     DCar* lastLeft = 0;
     for (int i = 0; i < lbl_8055E678; i++) {
