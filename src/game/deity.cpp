@@ -251,18 +251,17 @@ u32 fn_801B08E8(u32 a, u32 b, u32 n) {
 }
 
 static inline void RecordCrossing(s32 car, f32 tm) {
-    CrossQueue* q = &lbl_80435BE8;
-    if ((u32)q->n < 8) {
+    if ((u32)lbl_80435BE8.n < 8) {
         Crossing e;
         e.car = car;
         e.time = tm;
         int i;
-        for (i = 0; i < q->n; i++) {
-            if (q->e[i].time > tm) {
+        for (i = 0; i < lbl_80435BE8.n; i++) {
+            if (lbl_80435BE8.e[i].time > tm) {
                 break;
             }
         }
-        memmove(&lbl_80435BE8.e[i] + 1, &lbl_80435BE8.e[i], (q->n - i) * 8);
+        memmove(&lbl_80435BE8.e[i] + 1, &lbl_80435BE8.e[i], (lbl_80435BE8.n - i) * 8);
         lbl_80435BE8.e[i] = e;
         lbl_80435BE8.n++;
     }
@@ -736,8 +735,6 @@ f32 CalculateRankDifference(int a, int b);
 // Per-car update: tracks the car along the centre and racing lines from a point just ahead of it, keeps the last
 // good line positions, records start/finish crossings in order, takes back a lap when it ran the line backwards,
 // runs the finish check and, with several players, scales the catch-up boost by how far the leader is ahead.
-#pragma push
-#pragma opt_propagation off
 void DeityCar::Update(void) {
     f32 now = lbl_8055E3C8;
     *(f32*)((u8*)this + 0x18) = now - finishTime;
@@ -811,7 +808,6 @@ void DeityCar::Update(void) {
         Car()->boost = Lerp(0.0f, 1.0f, t);
     }
 }
-#pragma pop
 
 void DeityCar::v28(void* a, void* b, s32* out) {
     *out = 0;
