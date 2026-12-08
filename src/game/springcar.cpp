@@ -274,7 +274,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
                 pt.y = car->mtx.pos.y;
                 pt.z = car->mtx.pos.z;
             }
-            ((RigidBody*)car)->AddForceAt(imp, pt);
+            car->AddForceAt(imp, pt);
             car->push.x = 0.0f;
             car->push.y = 0.0f;
             car->push.z = 0.0f;
@@ -342,23 +342,17 @@ void SpringCar::HitWall(WallObj* w) {
     }
 }
 
-void SpringCar::OnHit(const RVec3* a_, const RVec3* b_, int kind, void* c_) {
-    const RVec3* a = (const RVec3*)a_;
-    const RVec3* b = (const RVec3*)b_;
-    int c = (int)c_;
-    CarBody::OnHit(a_, b_, kind, c_);
-    ctl->vf38(a, b, kind, c);
+void SpringCar::OnHit(const RVec3* a, const RVec3* b, int kind, void* c) {
+    CarBody::OnHit(a, b, kind, c);
+    ctl->vf38(a, b, kind, (int)c);
     if (kind == 0x6D) {
         lift.Reset();
     }
 }
 
-void SpringCar::OnImpulse(const RVec3* a_, const RVec3* b_, int kind, void* c_, void* by) {
-    const RVec3* a = (const RVec3*)a_;
-    const RVec3* b = (const RVec3*)b_;
-    int c = (int)c_;
-    CarBody::OnImpulse(a_, b_, kind, c_, by);
-    ctl->vf3C(a, b, kind, c);
+void SpringCar::OnImpulse(const RVec3* a, const RVec3* b, int kind, void* c, void* by) {
+    CarBody::OnImpulse(a, b, kind, c, by);
+    ctl->vf3C(a, b, kind, (int)c);
     if (kind == 0x6D) {
         lift.Reset();
     }
@@ -416,7 +410,7 @@ void Lift::Apply(SpringCar* car) {
         at.y = car->mtx.pos.y;
         at.z = car->mtx.pos.z;
     }
-    ((RigidBody*)car)->AddForceAt(RVec3(0.0f, f, 0.0f), at);
+    car->AddForceAt(RVec3(0.0f, f, 0.0f), at);
 }
 
 void Lift::Step(SpringCar* car, f32 rate) {
