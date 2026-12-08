@@ -270,8 +270,7 @@ extern "C" void fn_801EFC90(XraySusp* x, const ValMatrix* carMtx, void** __restr
     f32 back = car->wheelbase - In(55.0f);
     ValMatrix m = car->mtx;
     f32 up = GetTireRadius(wheels[1]) - In(14.0f);
-    f32 half;
-    half = car->track - In(30.25f);
+    f32 half = car->track - In(30.25f);
     TAddS(&m.origin, &m.origin, &m.basis.z, back);
     TAddS(&m.origin, &m.origin, &m.basis.y, up);
     ValMatrix left = m;
