@@ -290,8 +290,6 @@ void CarUIModel::Unload(void) {
 
 void CarUIModel::LoadEfx(const char* path) {
     if (efx == -1) {
-        const char** name;
-        u8* boneCursor;
         ValueNode* n;
         char file[0x100];
         fn_801345D8(file, 0x100, "%s/efxmesh.val", path);
@@ -323,14 +321,10 @@ void CarUIModel::LoadEfx(const char* path) {
         if (t->HasChild("at_rest")) {
             ValV3 zero(0.0f, 0.0f, 0.0f);
             ValueNode* r = t->FindChild("at_rest");
-            // Keep the bone member displacement in each vector store.
-            boneCursor = reinterpret_cast<u8*>(this);
-            const size_t bonesOffset = offsetof(CarUIModel, bones);
-            for (int boneIndex = 0; boneIndex < numBones; boneCursor += sizeof(ValVec3), boneIndex++) {
+            for (int i = 0; i < numBones; i++) {
                 char key[0x20];
-                fn_801345D8(key, 0x20, "%d", boneIndex);
-                ValVec3& bone = *reinterpret_cast<ValVec3*>(boneCursor + bonesOffset);
-                bone = r->GetVec3Or(key, zero);
+                fn_801345D8(key, 0x20, "%d", i);
+                bones[i] = r->GetVec3Or(key, zero);
             }
         } else {
             memset(bones, sizeof(bones), 0);
@@ -338,9 +332,8 @@ void CarUIModel::LoadEfx(const char* path) {
         const char* susp[4] = {"lf", "rf", "lr", "rr"};
         if (t->HasChild("susp")) {
             ValueNode* s = t->FindChild("susp");
-            name = susp;
-            for (int j = 0; j < 4; name++, j++) {
-                s->GetInt(*name, -1);
+            for (int j = 0; j < 4; j++) {
+                s->GetInt(susp[j], -1);
             }
         }
         fn_80131818(t);
