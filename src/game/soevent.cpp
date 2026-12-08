@@ -95,7 +95,6 @@ static inline int IsCar(const CarBody* o) {
 // (port ODR). /* Helper names unproven */
 struct SoBasis {
     SoBasis(void) {}
-    SoBasis(const SoBasis& o) : x(o.x), y(o.y), z(o.z) {}
     ValVec3 x, y, z;
 };
 
