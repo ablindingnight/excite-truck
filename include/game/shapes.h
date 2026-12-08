@@ -53,7 +53,7 @@ public:
     virtual void vf38(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
     virtual void vf4C(void);
-    virtual ~SphereShape(void);
+    virtual ~SphereShape(void) {}
     f32 radius;    // offset 0x24
     RVec3 center;  // offset 0x28
     f32 f34;       // offset 0x34
@@ -88,6 +88,7 @@ public:
 // its vtable is emitted because its members are defined in sphcoll. Class name unproven.
 class AttachedSphereShape : public SphereShape {
 public:
+    AttachedSphereShape(u32 data, u32 swap);
     virtual void vf0C(void);
     virtual void vf14(void);
     virtual void vf24(const RVec3* v, const RVec3* at, int kind, void* c, void* by);

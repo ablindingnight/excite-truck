@@ -2313,14 +2313,11 @@ static inline void SetAttachedSphereY(f32* out, f32 relativeY, f32 radius, f32 a
     *out = relativeY + (0.06f + radius + attachmentHeight);
 }
 
-// Re-centres the sphere on its attachment (offset by 0x58 / lift), then refreshes it.
-// Provisional original ownership: out-of-line destructors in retail function order.
-// Pragma unproven: keep actual inherited cleanup expandable under this unit's noauto policy.
-#pragma push
-#pragma auto_inline on
-SphereShape::~SphereShape(void) {}
-#pragma pop
+// Nothing calls this, so the linker stripped it. It must exist: it is where SphereShape's inline destructor comes out.
+// The parameters are a guess (SphereShape's own).
+AttachedSphereShape::AttachedSphereShape(u32 data, u32 swap) : SphereShape(data, swap) {}
 
+// Re-centres the sphere on its attachment (offset by 0x58 / lift), then refreshes it.
 void AttachedSphereShape::vf0C(void) {
     u8* p = (u8*)this;
     u8* m = this->attach;
