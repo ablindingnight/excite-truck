@@ -703,7 +703,7 @@ int LoadResourceFile(ResourceSet* set, int idx) {
             u32 start = fn_802E2C20();
             int fd = LoadFileWithName(set->path);
             if (fd != -1) {
-                ResData* d = (ResData*)(mem + 0x78);
+                ResData* d = (ResData*)(mem + 0x80 - offsetof(ResData, body));
                 d->entry = e;
                 d->magic = 'MGI!';
                 FileSeekToPosition(fd, e->offset + set->hdr.baseOffset);
