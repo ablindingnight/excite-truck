@@ -758,46 +758,44 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
     m.m[2][1] = t;
     Mat3* pm = &m;  // one named address: retail forms it once, among the copy's words
     MulMat(pm, pm, (const Mat3*)cam);
-    int i = 0;
-    if (count > 0) {
-        for (; i < count; i++) {
-            u32 color;
-            Spark* s = &pts[i];
-            Vec p;
-            Vec d;
-            f32 a = invLife * (now - s->t);
-            // opaque white with the given alpha; the shared ARGB inline is the boundary (in place: DrawAll 100 -> 99.58)
-            color = ARGB((int)(255.0f * (1.0f - a * a)), 0xFF, 0xFF, 0xFF);
-            TAddS(&p, &s->pos, &s->vel, 5.0f * -dt);
-            p.x -= prev->origin.x;
-            p.y -= prev->origin.y;
-            p.z -= prev->origin.z;
-            MulVec(&p, &p, (const Vec*)&m);
-            p.x = p.x + cam->origin.x;
-            p.y = p.y + cam->origin.y;
-            p.z = p.z + cam->origin.z;
-            d.x = p.x - s->pos.x;
-            d.y = p.y - s->pos.y;
-            d.z = p.z - s->pos.z;
-            f32 sign = PSVECDotProduct(&cam->basis[1], &d) > 0.0f ? 1.0f : -1.0f;
-            Vec q[4];
-            Vec u;
-            u.x = cam->basis[1].x * sign;
-            u.y = cam->basis[1].y * sign;
-            u.z = cam->basis[1].z * sign;
-            TAddS(&q[0], &s->pos, &u, -0.0375f);
-            TAddS(&q[0], &q[0], &cam->basis[0], -0.0375f);
-            TAddS(&q[1], &q[0], &cam->basis[0], 0.075f);
-            q[2].x = q[0].x + d.x;
-            q[2].y = q[0].y + d.y;
-            q[2].z = q[0].z + d.z;
-            TAddS(&q[2], &q[2], &u, 0.075f);
-            TAddS(&q[3], &q[2], &cam->basis[0], 0.075f);
-            fn_802C8E00(q[0].x, q[0].y, q[0].z, 0.0f, 1.0f, color, 0);
-            fn_802C8E00(q[1].x, q[1].y, q[1].z, 1.0f, 1.0f, color, 0);
-            fn_802C8E00(q[2].x, q[2].y, q[2].z, 0.0f, 0.0f, color, 1);
-            fn_802C8E00(q[3].x, q[3].y, q[3].z, 1.0f, 0.0f, color, 1);
-        }
+    for (int i = 0; i < count; i++) {
+        u32 color;
+        Spark* s = &pts[i];
+        Vec p;
+        Vec d;
+        f32 a = invLife * (now - s->t);
+        // opaque white with the given alpha; the shared ARGB inline is the boundary (in place: DrawAll 100 -> 99.58)
+        color = ARGB((int)(255.0f * (1.0f - a * a)), 0xFF, 0xFF, 0xFF);
+        TAddS(&p, &s->pos, &s->vel, 5.0f * -dt);
+        p.x -= prev->origin.x;
+        p.y -= prev->origin.y;
+        p.z -= prev->origin.z;
+        MulVec(&p, &p, (const Vec*)&m);
+        const Vec& eye = cam->origin;
+        p.x = p.x + eye.x;
+        p.y = p.y + eye.y;
+        p.z = p.z + eye.z;
+        d.x = p.x - s->pos.x;
+        d.y = p.y - s->pos.y;
+        d.z = p.z - s->pos.z;
+        f32 sign = PSVECDotProduct(&cam->basis[1], &d) > 0.0f ? 1.0f : -1.0f;
+        Vec q[4];
+        Vec u;
+        u.x = cam->basis[1].x * sign;
+        u.y = cam->basis[1].y * sign;
+        u.z = cam->basis[1].z * sign;
+        TAddS(&q[0], &s->pos, &u, -0.0375f);
+        TAddS(&q[0], &q[0], &cam->basis[0], -0.0375f);
+        TAddS(&q[1], &q[0], &cam->basis[0], 0.075f);
+        q[2].x = q[0].x + d.x;
+        q[2].y = q[0].y + d.y;
+        q[2].z = q[0].z + d.z;
+        TAddS(&q[2], &q[2], &u, 0.075f);
+        TAddS(&q[3], &q[2], &cam->basis[0], 0.075f);
+        fn_802C8E00(q[0].x, q[0].y, q[0].z, 0.0f, 1.0f, color, 0);
+        fn_802C8E00(q[1].x, q[1].y, q[1].z, 1.0f, 1.0f, color, 0);
+        fn_802C8E00(q[2].x, q[2].y, q[2].z, 0.0f, 0.0f, color, 1);
+        fn_802C8E00(q[3].x, q[3].y, q[3].z, 1.0f, 0.0f, color, 1);
     }
     fn_802C8E48();
 }
