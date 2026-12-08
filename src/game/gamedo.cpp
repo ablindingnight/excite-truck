@@ -1,6 +1,7 @@
 // Single events (0x8023B764-0x8023C2B4): sets up and runs one event, head-to-head sessions and
 // direct-to-track starts from the command line. Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/davmap.h"
 #include "game/racesetup.h"
 #include "game/gamedb.h"
@@ -31,7 +32,6 @@ public:
     RaceStandings result;  // offset 0x4
 };
 
-// A screen run between head-to-head races.
 #include "game/sessionscreen.h"
 
 #include "game/heapmark.h"
@@ -71,8 +71,6 @@ void PlayMusicTrack(void);
 int fn_802ECEEC(void);
 void fn_802ECEC0(void);
 void fn_802ECEC4(void);
-int fn_80128314(int heap);
-int fn_80265D58(void);
 int fn_80204024(void);
 void fn_8012BF28(void);
 void SetInputChannel(int a);
@@ -311,10 +309,9 @@ void GameDoEve(int track, int eve) {
     EventInfo* e = FindTrackEvent(track, eve);
     fn_802E30C8("GameDoEve: eve [%s] contest [%s] at %s", t->title,
                 e->node->GetString("name", GetEventTypeDisplayName(e->type)), t->name);
-    int i;
     int n = Abs(lbl_8055BB30);
     fn_80137C78(n);
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         if (lbl_8055BB30 >= 0) {
             fn_80137C84(fn_802E4A10(), i);
         } else {
@@ -323,7 +320,7 @@ void GameDoEve(int track, int eve) {
         AssignPlayerDriver(GetDriver(i)->id, i);
     }
     fn_8023BEB8(track, eve, NULL);
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         fn_80137C80(i);
     }
 }
@@ -332,25 +329,9 @@ void SetRaceTrackFromEvent(RaceSetup* rs, int track, int eve) {
     TrackInfo* t = GetTrack(track);
     EventInfo* e = FindTrackEvent(track, eve);
     if (e->node->Has("track")) {
-        const char* s = e->node->GetValue("track");
-        int n = sizeof(rs->track);
-        char* d = rs->track;
-        while ((*d++ = *s++) != '\0') {
-            if (--n <= 0) {
-                d[-1] = '\0';
-                break;
-            }
-        }
+        SafeStrCopy(rs->track, e->node->GetValue("track"), sizeof(rs->track));
     } else {
-        const char* s = t->name;
-        int n = sizeof(rs->track);
-        char* d = rs->track;
-        while ((*d++ = *s++) != '\0') {
-            if (--n <= 0) {
-                d[-1] = '\0';
-                break;
-            }
-        }
+        SafeStrCopy(rs->track, t->name, sizeof(rs->track));
     }
     fn_8000824C(&rs->opts.event, e->id);
 }
