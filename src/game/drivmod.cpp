@@ -632,7 +632,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     f32 oldy = d->fCC;
     d->fC8 = 0.0f;
     d->fCC = 0.0f;
-    switch (((CarDrawState*)car)->f48) {
+    switch ((s32)((CarDrawState*)car)->f48) {
     case -1:
         d->fC8 = 1.0f;
         d->fCC = -1.0f;
