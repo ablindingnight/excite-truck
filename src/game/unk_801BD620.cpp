@@ -36,7 +36,6 @@ struct SolverVector {
 #define LOAD_XYZ_LOCAL(o, p) SolverVector o; o.x = (p).x; o.y = (p).y; o.z = (p).z
 #define LOAD_XYZW_LOCAL(o, p) SolverVector o; o.x = (p).x; o.y = (p).y; o.z = (p).z; o.w = (p).w
 #define SCALE_XYZ_LOCAL(o, a, s) SolverVector o; o.x = a.x * (s); o.y = a.y * (s); o.z = a.z * (s)
-#define STORE_XYZ(p, v) (p).x = v.x; (p).y = v.y; (p).z = v.z
 #define SUBTRACT_XYZ_LOCAL(o, a, b) SolverVector o; o.x = a.x - b.x; o.y = a.y - b.y; o.z = a.z - b.z
 #define SET_XYZ(d, s) d.x = s.x; d.y = s.y; d.z = s.z
 #define ROTATE_WHEEL_LANES(r, v) SolverVector r; r.x = v.y; r.y = v.z; r.z = v.w; r.w = v.x; v.x = r.x; v.y = r.y; v.z = r.z; v.w = r.w
