@@ -25,11 +25,6 @@ double cos(double x);
 
 
 
-// The hit point is copied from p as a raw 12-byte block (word loads/stores), not field by field.
-struct PVecRaw {
-    f32 v[3];
-};
-
 // A random tumble: an axis, a speed and this frame's rotation (0x34).
 struct Spin {
     Spin(void) {}
@@ -547,10 +542,9 @@ void CarChunks::Step(void) {
             p.x = p.x + v.x * dt;
             p.y = p.y + v.y * dt;
             p.z = p.z + v.z * dt;
-            PVec hit;
+            PVec hit = p;
             PVec nrm;
             nrm.x = 0.0f;
-            *(PVecRaw*)&hit = *(const PVecRaw*)&p;
             nrm.y = 1.0f;
             nrm.z = 0.0f;
             s32 id = 0;
@@ -694,10 +688,9 @@ void TerrainChunks::Step(void) {
             p.x = p.x + v.x * dt;
             p.y = p.y + v.y * dt;
             p.z = p.z + v.z * dt;
-            PVec hit;
+            PVec hit = p;
             PVec nrm;
             nrm.x = 0.0f;
-            *(PVecRaw*)&hit = *(const PVecRaw*)&p;
             nrm.y = 1.0f;
             nrm.z = 0.0f;
             s32 id = 0;
