@@ -472,9 +472,9 @@ void fn_801C014C(CollVolume* v, const RVec3* off) {
     v->CollVolume::vf20();
 }
 
-s32 fn_801C0168(RigidBody* car) { return *(s32*)((u8*)car + 0x5A4); }
+s32 fn_801C0168(RigidBody* car) { return ((CarBody*)car)->f5A4; }
 
-s32 fn_801C0170(RigidBody* car) { return *(s32*)((u8*)car + 0x59C); }
+s32 fn_801C0170(RigidBody* car) { return ((CarBody*)car)->model; }
 
 f32 fn_801C0178(void) { return lbl_8055E3C8; }
 
