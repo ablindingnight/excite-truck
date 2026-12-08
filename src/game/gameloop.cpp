@@ -9,8 +9,8 @@
 #include "game/joy.h"
 #include "game/makeilpos.h"
 
-static const f32 DemoNear[] = {1.0f};
-static const f32 DemoFar[] = {1000.0f};
+const f32 DemoNear = 1;
+const f32 DemoFar = 1000;
 static const f32 DemoFov[] = {1.4398966f};
 
 // One entry of the game-mode function table lbl_802FBC90 (draw, key, update, enter, leave). Was "GameMode", the name of
@@ -806,10 +806,10 @@ void game_loop(void) {
 }
 
 void fn_8000BD64(void) {
-    lbl_8034F5F8.x = DemoFar[0];
+    lbl_8034F5F8.x = DemoFar;
     lbl_8034F5F8.z = 0.0f;
     lbl_8034F5F8.y = 0.0f;
-    lbl_8034F604.x = DemoFar[0];
+    lbl_8034F604.x = DemoFar;
     lbl_8034F604.z = 0.0f;
     lbl_8034F604.y = 0.0f;
 }
@@ -947,8 +947,8 @@ void fn_8000C5CC(void) {
     PlainValMatrix cam;
     ResetTransformMatrix(&cam);
     fn_802C8638(&cam);
-    SetupCameraProjection(DemoNear[0], DemoFar[0], DemoFov[0]);
-    DrawColoredTextWithShadow(0xFFFFFF00, 9, "DEMO", DemoNear[0], -270.0f, -180.0f);
+    SetupCameraProjection(DemoNear, DemoFar, DemoFov[0]);
+    DrawColoredTextWithShadow(0xFFFFFF00, 9, "DEMO", DemoNear, -270.0f, -180.0f);
     fn_80011A2C();
     fn_802C9904();
 }
