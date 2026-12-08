@@ -228,3 +228,7 @@ static LocString s_cameraOverhead("CameraNames:Overhead");
 static LocString s_cameraAerial("CameraNames:Aerial");
 static LocString s_cameraBlimp("CameraNames:Blimp");
 static LocString s_cameraTV("CameraNames:TV");
+
+// A buffer whose user was stripped (type unproven); the linker keeps it because this unit addresses its .bss from
+// the section start.
+u8 lbl_8034F1B0[0x200];

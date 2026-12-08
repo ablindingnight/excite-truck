@@ -591,7 +591,7 @@ int fn_801781C0(s32 x) {
 }
 
 char* fn_801781F4(u32 v) {
-    static char text[4];
+    static char text[5];  // the four characters and the terminator (the callers print it with %s)
     *(u32*)text = v;
     Swap(text[0], text[3]);
     Swap(text[1], text[2]);

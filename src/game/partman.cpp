@@ -167,6 +167,9 @@ u8 lbl_8055F74C;  // warned about adds outside the update
 SysList lbl_804B34B0;    // every system, in draw order
 SysList lbl_804B35B4;    // systems made from explicit params
 TypeTable lbl_804B36B8;  // systems shared by table name
+// A buffer whose user was stripped (type unproven); the linker keeps it because this unit addresses its .bss from
+// the section start.
+u8 lbl_804B3CC0[0x200];
 
 extern "C" {
 

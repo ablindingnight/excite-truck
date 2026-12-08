@@ -3,6 +3,9 @@
 // per-view accessors (viewport, camera fields, player index), the wind, and the track walls from
 // the event's "wall_file". Names are guesses apart from the strings.
 #include "game/common.h"
+// The track walls are built through the inline shape constructors, so this unit emits the root shape table (weak,
+// 0xC), as tree.cpp and mutphob.cpp do: the linker keeps its 12 zero bytes at the end of this unit's .data.
+#define COLLSHAPE_BASE_DECL
 #include <stddef.h>
 #include "game/carmodel.h"
 #include "game/racer.h"

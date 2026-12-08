@@ -38,7 +38,6 @@ const char* GetEventTypeDisplayName(u32 type);
 
 #define MAX_TRACKS 35
 #define MAX_EVENTS 250
-#define MAX_MYO 71
 #define MAX_VAL_FILES 32
 #define MAX_CONTESTS 64
 #define MAX_CHASSIS_ALLOWED 7
@@ -92,6 +91,12 @@ struct MyoTrack {
     s32 unk84;     // offset 0x84
 };
 
+// An entry of the last eve array, which nothing in ET refers to (names unproven).
+struct UnkEve {
+    MyoTrack myo;  // offset 0x0
+    s32 unk88;     // offset 0x88
+};
+
 struct ValFiles {
     ValueTable* tables[MAX_VAL_FILES];  // offset 0x0
     s32 count;                          // offset 0x80
@@ -137,7 +142,10 @@ EveStatic lbl_80351828;
 ValFiles lbl_8035183C;
 Track lbl_803518C0[MAX_TRACKS];
 Event lbl_80352AD0[MAX_EVENTS];
-MyoTrack lbl_803551E0[MAX_MYO];
+MyoTrack lbl_803551E0[MAX_TRACKS];
+// Nothing uses it (its users were stripped); the linker keeps it because this unit addresses its .bss from the
+// section start. MAX_TRACKS entries of 0x8C bytes fill the room up to racing's .bss.
+UnkEve lbl_80356478[MAX_TRACKS];
 
 void LoadEves(int mode);
 void LoadEveFile(const char* name);
