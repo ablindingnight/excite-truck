@@ -8,10 +8,8 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 
-// PROVISIONAL names: shared ring-radius storage and actual readonly query.
-extern const f32 kMWRingRadius;
-static inline const f32& MWRingRadius() { return kMWRingRadius; }
-const f32 kMWRingRadius = 325.0f;
+// Ring radius (name unproven). A whole number, so MWCC keeps the load.
+const f32 kMWRingRadius = 325;
 
 struct MWVec2 {
     f32 x, y;
@@ -209,7 +207,7 @@ void fn_802526E0(MWMtx* m) {
     d.y = 0.0f;
     Rotate(&d, a);
     XZ(&m->pos, &d);
-    Scale3(&m->pos, MWRingRadius());
+    Scale3(&m->pos, kMWRingRadius);
     m->pos.y = 4.0f + fn_801DCF48(0, m->pos.x, m->pos.z);
     XZ(&m->x, &d);
     Perp(&d);
@@ -246,7 +244,7 @@ void fn_8025280C(MWBody* b, f32 speed) {
     }
     len = sqrt(Len2(d.x, d.y));
     if (!(FAbs(len) <= __float_epsilon[0])) {
-        f32 k = MWRingRadius() / len;
+        f32 k = kMWRingRadius / len;
         d.x = d.x * k;
         d.y = d.y * k;
     }
