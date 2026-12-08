@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include "game/common.h"
 #include "game/event.h"
+#include "game/strcopy.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -50,19 +51,6 @@ const char* GetEventTypeDisplayName(u32 type);
 #define MODE_CHALLENGE 0x133
 #define MODE_NONE 0x134
 
-#define COPY_STRING(dst_, src_, size_)                  \
-    {                                                   \
-        const char* src = (src_);                       \
-        int n = (size_);                                \
-        char* dst = (dst_);                             \
-        while ((*dst++ = *src++) != '\0') {             \
-            if (--n <= 0) {                             \
-                dst[-1] = '\0';                         \
-                break;                                  \
-            }                                           \
-        }                                               \
-    }
-
 struct ModeInfo {
     s32 mode;          // offset 0x0
     const char* name;  // offset 0x4
@@ -102,22 +90,6 @@ struct ValFiles {
     s32 count;                          // offset 0x80
 };
 
-class EveStatic {
-public:
-    EveStatic(void) {
-        unk4 = 123;
-        unk0 = 0;
-        unk8 = 0;
-        unkC = 0;
-        unk10 = 0;
-    }
-    u32 unk0;
-    u32 unk4;
-    u32 unk8;
-    u32 unkC;
-    u32 unk10;
-};
-
 s32 lbl_80558AD8 = MODE_NONE;
 
 ModeInfo lbl_802FC638[] = {
@@ -138,7 +110,7 @@ ValueNode* lbl_8055D514;   // videotest_e3_vehicle_map
 s32 lbl_8055D518;          // make-your-own tracks
 s32 lbl_8055D51C;
 
-EveStatic lbl_80351828;
+UnkStatic123s lbl_80351828;
 ValFiles lbl_8035183C;
 Track lbl_803518C0[MAX_TRACKS];
 Event lbl_80352AD0[MAX_EVENTS];
@@ -303,18 +275,13 @@ void LoadEves(int mode) {
 }
 
 BOOL IsEveAllowed(ValueNode* node) {
-    ModeInfo* info;
-    const char* name;
-    BOOL allowed;
-    const char* modes;
-
     if (OptDirectToTrack()) {
         return 1;
     }
-    info = GetModeInfo(lbl_80558AD8);
-    name = info->name;
-    allowed = info->default_allow;
-    modes = node->GetString("mode", NULL);
+    ModeInfo* info = GetModeInfo(lbl_80558AD8);
+    const char* name = info->name;
+    BOOL allowed = info->default_allow;
+    const char* modes = node->GetString("mode", NULL);
     if (modes != NULL) {
         allowed = 0;
         if (strstr(modes, name) != NULL) {
@@ -347,7 +314,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
         const char* key = "league";
         t->league = node->Has(key) ? node->GetEnum(key, leagues) : 0;
     }
-    COPY_STRING(t->track, node->GetValue("track"), sizeof(t->track));
+    SafeStrCopy(t->track, node->GetValue("track"), sizeof(t->track));
     if (FindTrack(t->track) == -1) {
         fn_802E317C("Eve(%s):  I don't know track '%s'", file, t->track);
     }
@@ -392,7 +359,6 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     for (j = 0; (c = node->GetChildAt(j)) != NULL; j++) {
         if (strcasecmp(c->GetName(), "contest") == 0) {
             Event* e;
-            s32 opt;
 
             if (lbl_8055D508 >= MAX_EVENTS) {
                 fn_802E317C("Eve: too many overall contests (%d), ask a programmer to increase", lbl_8055D508);
@@ -421,7 +387,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
             }
             e->terrain = c->GetInt("terrain_mask", -1);
             if (e->terrain == 0xFFFFFFFF) {
-                opt = c->GetInt("opt_terrain", 0);
+                s32 opt = c->GetInt("opt_terrain", 0);
                 if (opt != 0) {
                     e->terrain = 1 << (opt - 1);
                 } else {
@@ -514,8 +480,7 @@ void LoadEveFile(const char* name) {
 }
 
 int CompareDisplayOrder(const void* a, const void* b) {
-    s32 oa = ((const Track*)a)->node->GetInt("display_order", 99);
-    return oa - ((const Track*)b)->node->GetInt("display_order", 99);
+    return ((const Track*)a)->node->GetInt("display_order", 99) - ((const Track*)b)->node->GetInt("display_order", 99);
 }
 
 // Stripped from ET; only its strings remain.
