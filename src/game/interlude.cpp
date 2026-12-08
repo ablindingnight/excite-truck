@@ -2061,10 +2061,7 @@ void fn_801C7A28(void) {
 }
 
 void SetTeleportOffset(void) {
-    f32 z = atof(gInterludeInputLine);
-    lbl_80438498.x = 0.0f;
-    lbl_80438498.y = 0.0f;
-    lbl_80438498.z = z;
+    lbl_80438498.Set(0.0f, 0.0f, atof(gInterludeInputLine));
     strcpy(gInterludeInputLine, "");
 }
 
@@ -3118,12 +3115,8 @@ void DrawInterludeEditor(void) {
                 s16 hint;
                 ResetGroundHint(&hint);
                 ValVec3 p;
-                f32 z = tp->pt.y;
-                f32 x = tp->pt.x;
-                p.x = x;
-                p.y = 0.0f;
-                p.z = z;
-                p.y = GetGroundHeightWithHint(&hint, x, z);
+                p.Set(tp->pt.x, 0.0f, tp->pt.y);
+                p.y = GetGroundHeightWithHint(&hint, p.x, p.z);
                 DrawDebugSphere(&p, 2.0f, 0xFF0000FF);
             }
             break;
@@ -3134,12 +3127,8 @@ void DrawInterludeEditor(void) {
                 s16 hint;
                 ResetGroundHint(&hint);
                 ValVec3 p;
-                f32 z = th->z;
-                f32 x = th->x;
-                p.x = x;
-                p.y = 0.0f;
-                p.z = z;
-                p.y = GetGroundHeightWithHint(&hint, x, z);
+                p.Set(th->x, 0.0f, th->z);
+                p.y = GetGroundHeightWithHint(&hint, p.x, p.z);
                 DrawDebugSphere(&p, 2.0f, 0xFF00FF00);
             }
             break;
