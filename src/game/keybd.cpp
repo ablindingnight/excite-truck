@@ -62,12 +62,8 @@ int HandleScreenshotInput(void) {
         lbl_8055FF50[3] = 0;
     }
     u16 key = code;
-    // Two separate compares in the target (an || folds into a range check).
-    if (key == 0x17A) {
-        goto shot;
-    }
-    if (key == 0x17B) {
-    shot:
+    // Written with &&: an || folds into a range check; retail has two compares.
+    if (!(key != 0x17A && key != 0x17B)) {
         if (lbl_8055FF60 == 0x112) {
             char name[0x20];
             sprintf(name, "shot%02d.tga", lbl_8055FF64);
