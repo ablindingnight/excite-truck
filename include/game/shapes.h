@@ -5,7 +5,6 @@
 #include "game/rvec.h"
 #include "game/rmtx.h"
 #include "game/collshape.h"
-#include "game/w3.h"
 
 // The collision shape classes (sphcoll.cpp defines their members and emits their vtables). One declaration for
 // every unit that builds or uses them (port ODR work, 2026-11-16). Constructors other units inline are declared
@@ -307,7 +306,7 @@ public:
 
 // A bounding plane: unit normal plus distance.
 struct PolyPlane {
-    W3 n;   // offset 0x0
+    RVec3 n;  // offset 0x0
     f32 d;  // offset 0xC
 };
 

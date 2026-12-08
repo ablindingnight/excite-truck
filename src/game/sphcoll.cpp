@@ -320,13 +320,13 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
 
     pl = ((PolyShape*)o)->planes;
     for (int i = 0; i < ((PolyShape*)o)->n; pl++, i++) {
-        a = AbsD(PSVECDotProduct(&lv, (const Vec*)&pl->n));
-        f32 distance = PSVECDotProduct(&lc, (const Vec*)&pl->n) - pl->d;
+        a = AbsD(PSVECDotProduct(&lv, &pl->n));
+        f32 distance = PSVECDotProduct(&lc, &pl->n) - pl->d;
         d = distance + a;
         if (d >= 0.001f) {
             sum += d * d;
             q = &push[count++];
-            q->n = *(RVec3*)&pl->n;
+            q->n = pl->n;
             q->d = d;
         }
     }
@@ -3396,8 +3396,7 @@ PolyShape::PolyShape(const RMtx* a, const PolyPlane* planes, s32 n, const RVec3*
     ((u32&)this->fDC) = 0;
     this->n = n;
     for (int i = 0; i < this->n; i++) {
-        this->planes[i].n = planes[i].n;
-        this->planes[i].d = planes[i].d;
+        this->planes[i] = planes[i];
     }
     this->lo.x = lo->x;
     this->lo.y = lo->y;
