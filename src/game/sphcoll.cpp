@@ -3046,43 +3046,17 @@ void TubeBase::vf4C(void) {
 TubeShape::TubeShape(u32 a, u32 swap) : TubeBase(a, swap) {}
 
 // Axis-aligned bounds of the volume: both axis end points (org +- axis * k), widened by k.
-static inline void SetLowerXY(RVec3* out, const RVec3& a, f32 k, f32 y) {
-    out->x = a.x - k;
-    out->y = y;
-}
-
 void TubeShape::vf38(RVec3* lo, RVec3* hi) const {
-    PVec3A org;
-    PVec3A axis;
+    RMtx* m = this->frame;
+    f32 k = LoadF(&this->rad);
+    RVec3 org = m->pos;
+    RVec3 axis = m->rot.z;
     RVec3 a;
     RVec3 b;
-    RMtx* m = this->frame;
-    f32 k = this->rad;
-    org = *(PVec3A*)&m->pos;
-    axis = *(PVec3A*)&m->rot.z;
-    MulAdd(&a.x, org.v, axis.v, k);
-    MulAdd(&b.x, org.v, axis.v, -k);
-    {
-        RVec3 mn;
-        RVec3 la;
-        RVec3 lb;
-        lb.Set(b.x - k, b.y - k, b.z - k);
-        const struct { f32 y; } bias = {a.y - k};
-        SetLowerXY(&la, a, k, bias.y);
-        const f32 laZ = a.z - k;
-        la.z = laZ;
-        mn.Set(la.x < lb.x ? la.x : lb.x, MinF(la.y, lb.y), MinF(la.z, lb.z));
-        *lo = mn;
-    }
-    {
-        RVec3 mx;
-        RVec3 ha;
-        RVec3 hb;
-        hb.Set(b.x + k, b.y + k, b.z + k);
-        ha.Set(a.x + k, a.y + k, a.z + k);
-        mx.Set(ha.x > hb.x ? ha.x : hb.x, MaxF(ha.y, hb.y), MaxF(ha.z, hb.z));
-        *hi = mx;
-    }
+    MulAdd(&a.x, &org.x, &axis.x, k);
+    MulAdd(&b.x, &org.x, &axis.x, -k);
+    *lo = VMin(RVec3(a.x - k, a.y - k, a.z - k), RVec3(b.x - k, b.y - k, b.z - k));
+    *hi = VMax(RVec3(a.x + k, a.y + k, a.z + k), RVec3(b.x + k, b.y + k, b.z + k));
 }
 
 void DebugPrint(const char* fmt, ...);
