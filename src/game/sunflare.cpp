@@ -2,6 +2,7 @@
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 #include "game/common.h"
 #include "game/weather.h"
+#include "game/tadds.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
 
@@ -218,10 +219,7 @@ void DrawLensFlares(FlareSet* fs) {
     PlainValMatrix* c = GetCameraMatrix();
     SunVecP pivot;
     SunVecP dir;
-    f32 pivotDepthv = fs->pivotDepth;
-    pivot.x = c->origin.x + c->basis[2].x * pivotDepthv;
-    pivot.y = c->origin.y + c->basis[2].y * fs->pivotDepth;
-    pivot.z = c->origin.z + c->basis[2].z * fs->pivotDepth;
+    TAddS(&pivot, &c->origin, &c->basis[2], fs->pivotDepth);
     dir.x = pivot.x - fs->sunPos.x;
     dir.y = pivot.y - fs->sunPos.y;
     dir.z = pivot.z - fs->sunPos.z;
