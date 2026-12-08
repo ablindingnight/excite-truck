@@ -1018,35 +1018,35 @@ void ResetCarBody(CarBody* p) {
     }
     p->f1E3C = 0;
     p->f1E40 = 0;
-    u8* w = (u8*)&p->wheels[0];
-    for (int i = 0; i < 4; i++, w += 0x74) {
-        ((CbWheel*)w)->spin = 0.0f;
-        ((CbWheel*)w)->loadN = 0.0f;
-        ((CbWheel*)w)->load = 0.0f;
-        ((CbWheel*)w)->v18 = 0.0f;
-        ((CbWheel*)w)->steer = 0.0f;
-        ((CbWheel*)w)->v10 = 0.0f;
-        ((CbWheel*)w)->prevSlip = 0.0f;
-        ((CbWheel*)w)->slip = 0.0f;
-        ((CbWheel*)w)->grounded = 0;
-        ((CbWheel*)w)->contact[0] = 0.0f;
-        ((CbWheel*)w)->contact[1] = 0.0f;
-        ((CbWheel*)w)->contact[2] = 0.0f;
-        ((CbWheel*)w)->local[0] = 0.0f;
-        ((CbWheel*)w)->local[1] = 0.0f;
-        ((CbWheel*)w)->local[2] = 0.0f;
-        ((CbWheel*)w)->plane.nRight = 0.0f;
-        ((CbWheel*)w)->plane.nFwd = 0.0f;
-        ((CbWheel*)w)->plane.ground[0] = 0.0f;
-        ((CbWheel*)w)->plane.ground[1] = 0.0f;
-        ((CbWheel*)w)->plane.ground[2] = 0.0f;
-        ((CbWheel*)w)->normal[0] = 0.0f;
-        ((CbWheel*)w)->normal[1] = 1.0f;
-        ((CbWheel*)w)->normal[2] = 0.0f;
-        ((CbWheel*)w)->groundH = 0;
-        ((CbWheel*)w)->comp = 0.0f;
-        ((CbWheel*)w)->sound = 0;
-        ((CbWheel*)w)->flags = 0;
+    CbWheel* w = p->wheels;
+    for (int i = 0; i < 4; i++, w++) {
+        w->spin = 0.0f;
+        w->loadN = 0.0f;
+        w->load = 0.0f;
+        w->v18 = 0.0f;
+        w->steer = 0.0f;
+        w->v10 = 0.0f;
+        w->prevSlip = 0.0f;
+        w->slip = 0.0f;
+        w->grounded = 0;
+        w->contact[0] = 0.0f;
+        w->contact[1] = 0.0f;
+        w->contact[2] = 0.0f;
+        w->local[0] = 0.0f;
+        w->local[1] = 0.0f;
+        w->local[2] = 0.0f;
+        w->plane.nRight = 0.0f;
+        w->plane.nFwd = 0.0f;
+        w->plane.ground[0] = 0.0f;
+        w->plane.ground[1] = 0.0f;
+        w->plane.ground[2] = 0.0f;
+        w->normal[0] = 0.0f;
+        w->normal[1] = 1.0f;
+        w->normal[2] = 0.0f;
+        w->groundH = 0;
+        w->comp = 0.0f;
+        w->sound = 0;
+        w->flags = 0;
     }
     IdealFollower* f = GetDeityCar(p->index)->Ideal();
     f->il.mode = 0;
@@ -2707,8 +2707,8 @@ static inline void LerpSnapshotMatrix(SnapPose* out, const SnapPose* previous, c
 
 void CarBody::vf28(u8* buf) {
     SnapPose tmp;
-    u8* m = buf + this->a8;
-    memset(m, 0, 0xFA8);
+    CarDrawState* m = (CarDrawState*)(buf + this->a8);
+    memset(m, 0, sizeof(CarDrawState));
     SnapPose* pose = (SnapPose*)(buf + this->a8);
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         *pose = *(SnapPose*)&this->world;
@@ -2724,47 +2724,47 @@ void CarBody::vf28(u8* buf) {
     if (!NearZero(this->f2690)) {
         flags |= 0x20;
     }
-    ((CarDrawState*)m)->f34 = this->engineRpm;
-    ((CarDrawState*)m)->speedXZ = sqrt(Sq(vel.x) + Sq(vel.z));
-    ((CarDrawState*)m)->f3C = this->steerAmount;
-    ((CarDrawState*)m)->f38 = this->f25F4;
-    ((CarDrawState*)m)->f40 = this->f25E4;
-    ((CarDrawState*)m)->f44 = this->f25F8;
-    ((CarDrawState*)m)->f48 = GetCarGear(this);
-    ((CarDrawState*)m)->f50 = 100.0f;
+    m->f34 = this->engineRpm;
+    m->speedXZ = sqrt(Sq(vel.x) + Sq(vel.z));
+    m->f3C = this->steerAmount;
+    m->f38 = this->f25F4;
+    m->f40 = this->f25E4;
+    m->f44 = this->f25F8;
+    m->f48 = GetCarGear(this);
+    m->f50 = 100.0f;
     if (lbl_8055E4F5 && this->nAdded == 0) {
-        ((CarDrawState*)m)->blink = (gPhysicsFrame & 4) ? 0.0f : 1.0f;
+        m->blink = (gPhysicsFrame & 4) ? 0.0f : 1.0f;
     } else {
-        ((CarDrawState*)m)->blink = 1.0f;
+        m->blink = 1.0f;
     }
-    ((CarDrawState*)m)->flags = flags;
-    ((CarDrawState*)m)->vel[0] = this->vel.x;
-    ((CarDrawState*)m)->vel[1] = this->vel.y;
-    ((CarDrawState*)m)->vel[2] = this->vel.z;
-    ((CarDrawState*)m)->speed = this->speed;
-    ((CarDrawState*)m)->overheat = this->overheatTime;
-    ((CarDrawState*)m)->damage[0] = this->f26E0 ? MaxF(this->f2690, 0.01f) : this->f2690;
-    ((CarDrawState*)m)->damage[1] = this->f2694;
-    ((CarDrawState*)m)->damage[2] = this->f2698;
-    ((CarDrawState*)m)->f298 = this->a268C;
+    m->flags = flags;
+    m->vel[0] = this->vel.x;
+    m->vel[1] = this->vel.y;
+    m->vel[2] = this->vel.z;
+    m->speed = this->speed;
+    m->overheat = this->overheatTime;
+    m->damage[0] = this->f26E0 ? MaxF(this->f2690, 0.01f) : this->f2690;
+    m->damage[1] = this->f2694;
+    m->damage[2] = this->f2698;
+    m->f298 = this->a268C;
     f32 v = this->turboTimeLeft;
     if (Positive(v)) {
-        ((CarDrawState*)m)->f2D4 = v;
+        m->f2D4 = v;
     } else {
-        ((CarDrawState*)m)->f2D4 = 0.0f;
+        m->f2D4 = 0.0f;
     }
-    ((CarDrawState*)m)->heat = this->engineHeat;
-    ((CarDrawState*)m)->f29C = this->f5A0;
+    m->heat = this->engineHeat;
+    m->f29C = this->f5A0;
     if (this->f25E4 > 0.1f && !(flags & 0x20)) {
-        ((u32&)((CarDrawState*)m)->f29C) |= 0x20000000;
+        ((u32&)m->f29C) |= 0x20000000;
     } else {
-        ((u32&)((CarDrawState*)m)->f29C) |= 0x10000000;
+        ((u32&)m->f29C) |= 0x10000000;
     }
-    ((CarDrawState*)m)->f238 = this->f2660;
-    ((CarDrawState*)m)->f23C = this->f2664;
-    ((CarDrawState*)m)->f240 = this->f2668;
+    m->f238 = this->f2660;
+    m->f23C = this->f2664;
+    m->f240 = this->f2668;
     f32 sink = 0.0f;
-    u8* wheels = (u8*)&((CarDrawState*)m)->wheels;
+    u8* wheels = (u8*)&m->wheels;
     u8* w = ((u8*)this) + 0x23AC;
     u8* o = wheels;
     for (int i = 0; i < 4; i++) {
@@ -2815,30 +2815,30 @@ void CarBody::vf28(u8* buf) {
         w += 0x74;
         o += 0x6C;
     }
-    ((CarDrawState*)m)->lapDist = this->src->Ideal()->travel;
-    ((CarDrawState*)m)->f2CC = this->f26CC;
-    ((CarDrawState*)m)->f2D0 = this->f5E4;
-    ((CarDrawState*)m)->f2D8 = this->f26D4;
-    UpdateCarDamageModel(this, m);
+    m->lapDist = this->src->Ideal()->travel;
+    m->f2CC = this->f26CC;
+    m->f2D0 = this->f5E4;
+    m->f2D8 = this->f26D4;
+    UpdateCarDamageModel(this, (u8*)m);
     if (sink > 0.01f) {
-        ((CarDrawState*)m)->pose.pos.v[0] = ((CarDrawState*)m)->pose.pos.v[0] + ((CarDrawState*)m)->pose.rot.m[3] * sink;
-        ((CarDrawState*)m)->pose.pos.v[1] = ((CarDrawState*)m)->pose.pos.v[1] + ((CarDrawState*)m)->pose.rot.m[4] * sink;
-        ((CarDrawState*)m)->pose.pos.v[2] = ((CarDrawState*)m)->pose.pos.v[2] + ((CarDrawState*)m)->pose.rot.m[5] * sink;
+        m->pose.pos.v[0] = m->pose.pos.v[0] + m->pose.rot.m[3] * sink;
+        m->pose.pos.v[1] = m->pose.pos.v[1] + m->pose.rot.m[4] * sink;
+        m->pose.pos.v[2] = m->pose.pos.v[2] + m->pose.rot.m[5] * sink;
         for (int i = 0; i < 4; i++) {
             F32(wheels + i * 0x6C, 0x4) = MaxF(F32(wheels + i * 0x6C, 0x4) - sink, -In(24.0f));
         }
-        u8* e = (u8*)&((CarDrawState*)m)->points;
-        for (int i = 0; i < ((CarDrawState*)m)->nPoints; i++) {
-            ((CarDrawPoint*)e)->pos[0] = ((CarDrawPoint*)e)->pos[0] + ((CarDrawState*)m)->pose.rot.m[3] * sink;
-            ((CarDrawPoint*)e)->pos[1] = ((CarDrawPoint*)e)->pos[1] + ((CarDrawState*)m)->pose.rot.m[4] * sink;
-            ((CarDrawPoint*)e)->pos[2] = ((CarDrawPoint*)e)->pos[2] + ((CarDrawState*)m)->pose.rot.m[5] * sink;
-            e += 0x34;
+        CarDrawPoint* e = m->points;
+        for (int i = 0; i < m->nPoints; i++) {
+            e->pos[0] = e->pos[0] + m->pose.rot.m[3] * sink;
+            e->pos[1] = e->pos[1] + m->pose.rot.m[4] * sink;
+            e->pos[2] = e->pos[2] + m->pose.rot.m[5] * sink;
+            e++;
         }
     }
     if (mesh) {
-        fn_8018A9F0(this, m);
+        fn_8018A9F0(this, (u8*)m);
     } else {
-        ((CarDrawState*)m)->nMeshPoints = 0;
+        m->nMeshPoints = 0;
     }
 }
 
@@ -3602,13 +3602,13 @@ void vf30__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const CbPacket* 
     SetCarBrake(p, Lerp(v1, v0, t));
     p->a4 = cur->flags | prev->flags;
     p->boostHeld = (cur->flags >> 8) & 1;
-    u8* w = (u8*)&p->wheels[0];
+    CbWheel* w = p->wheels;
     const u8* c = cur->wheel[0];
     const u8* q = prev->wheel[0];
     for (int i = 0; i < 4; i++) {
         f32 s0 = PkUnpack(q[2], 255.0f, 0.0f, 2.0f);
         f32 s1 = PkUnpack(c[2], 255.0f, 0.0f, 2.0f);
-        ((CbWheel*)w)->prevSlip = ((CbWheel*)w)->slip = Lerp(s1, s0, t);
+        w->prevSlip = w->slip = Lerp(s1, s0, t);
         f32 a0;
         f32 a1 = PkUnpack(c[0], 255.0f, -6.2831855f, 2.0f * 6.2831855f);
         a0 = PkUnpack(q[0], 255.0f, -6.2831855f, 2.0f * 6.2831855f);
@@ -3619,19 +3619,19 @@ void vf30__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const CbPacket* 
         } else if (a1 - a0 > 3.1415927f) {
             a0 += 6.2831855f;
         }
-        ((CbWheel*)w)->spin = Lerp(a1, a0, t);
+        w->spin = Lerp(a1, a0, t);
         f32 l1;
         f32 l0 = PkUnpack(q[1], 255.0f, -100.0f, 200.0f);
         l1 = PkUnpack(c[1], 255.0f, -100.0f, 200.0f);
-        ((CbWheel*)w)->load = Lerp(l1, l0, t);
+        w->load = Lerp(l1, l0, t);
         f32 k0 = PkUnpack(q[3], 255.0f, 0.0f, 10.0f);
         f32 k1 = PkUnpack(c[3], 255.0f, 0.0f, 10.0f);
         u8 f = c[4];
-        ((CbWheel*)w)->comp = Lerp(k1, k0, t);
-        ((CbWheel*)w)->flags = f;
-        ((CbWheel*)w)->sound = 1;
-        ((CbWheel*)w)->grounded = f & 1;
-        w += 0x74;
+        w->comp = Lerp(k1, k0, t);
+        w->flags = f;
+        w->sound = 1;
+        w->grounded = f & 1;
+        w++;
         c += 5;
         q += 5;
     }
@@ -3685,19 +3685,19 @@ s32 CarBody::vf34(RPacket* pk_) {
     }
     pk->flags = this->a4;
     pk->gear = gCarGears[this->index].gear;
-    u8* w = ((u8*)this) + 0x23AC;
+    CbWheel* w = wheels;
     u8* out = pk->wheel[0];
     for (int i = 0; i < 4; i++) {
-        u32 flags = ((CbWheel*)w)->flags;
-        if (((CbWheel*)w)->grounded) {
+        u32 flags = w->flags;
+        if (w->grounded) {
             flags |= 1;
         }
-        out[2] = Pack(((CbWheel*)w)->slip, 0.0f, 2.0f, 255.0f);
-        out[0] = Pack(((CbWheel*)w)->spin, -6.2831855f, 6.2831855f, 255.0f);
-        out[1] = Pack(((CbWheel*)w)->load, -100.0f, 100.0f, 255.0f);
-        out[3] = Pack(((CbWheel*)w)->comp, 0.0f, 10.0f, 255.0f);
+        out[2] = Pack(w->slip, 0.0f, 2.0f, 255.0f);
+        out[0] = Pack(w->spin, -6.2831855f, 6.2831855f, 255.0f);
+        out[1] = Pack(w->load, -100.0f, 100.0f, 255.0f);
+        out[3] = Pack(w->comp, 0.0f, 10.0f, 255.0f);
         out[4] = flags;
-        w += 0x74;
+        w++;
         out += 5;
     }
     return 0x44;
