@@ -713,28 +713,27 @@ static inline int EveIndex(EventInfo* ev) {
 static inline EvPair& PairAtByte(EvPairs* pairs, int offset) { return *(EvPair*)((u8*)pairs->items + offset); }
 
 inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
-    EvPicker* p = this;
     int i;
     EventInfo* ev;
     int offset;
     int j;
-    p->env = env_;
-    p->cur = 0;
-    p->count = 0;
+    env = env_;
+    cur = 0;
+    count = 0;
     i = 0;
     offset = 0;
     for (; i < (*pairs)->count; offset += sizeof(EvPair), ++i) {
-        if (!strcasecmp(GetTrackEnviron(PairAtByte(*pairs, offset).track), p->env)) {
+        if (!strcasecmp(GetTrackEnviron(PairAtByte(*pairs, offset).track), env)) {
             ev = PairAtByte(*pairs, offset).ev;
-            p->ents[p->count].track = ev->track;
-            p->ents[p->count].eve = EveIndex(ev);
+            ents[count].track = ev->track;
+            ents[count].eve = EveIndex(ev);
             j = FindUnlock(ev, lbl_8055F28C);
             if (lbl_8055F290 && j >= 0) {
-                p->ents[p->count].name = lbl_8055F28C->entries[j].name;
+                ents[count].name = lbl_8055F28C->entries[j].name;
             } else {
-                p->ents[p->count].name = EventFriendlyName((u8*)ev);
+                ents[count].name = EventFriendlyName((u8*)ev);
             }
-            p->count++;
+            count++;
         }
     }
 }
