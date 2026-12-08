@@ -56,9 +56,9 @@ int HandleScreenshotInput(void) {
     lbl_8055FF5A = k;
     u32 code = k & ~0xF000;
     if (code) {
-        lbl_8055FF50[0] = lbl_8055FF50[1];
-        lbl_8055FF50[1] = lbl_8055FF50[2];
-        lbl_8055FF50[2] = lbl_8055FF50[3];
+        for (int i = 0; i < 3; i++) {
+            lbl_8055FF50[i] = lbl_8055FF50[i + 1];
+        }
         lbl_8055FF50[3] = 0;
     }
     u16 key = code;
@@ -102,9 +102,9 @@ void fn_802E4800(u16 key) {
             return;
         }
     }
-    lbl_8055FF50[0] = lbl_8055FF50[1];
-    lbl_8055FF50[1] = lbl_8055FF50[2];
-    lbl_8055FF50[2] = lbl_8055FF50[3];
+    for (int i = 0; i < 3; i++) {
+        lbl_8055FF50[i] = lbl_8055FF50[i + 1];
+    }
     lbl_8055FF50[3] = key;
 }
 
