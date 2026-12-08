@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
+#include "game/uivertex.h"
 
 void* operator new(size_t size, const char* tag);
 
@@ -248,21 +249,6 @@ void TransformCameraSpaceMatrix(PlainValMatrix* out, const PlainValMatrix* m) {
     Mat3Mul(&out->Mat(), &m->Mat(), cam);
 }
 
-struct BackXY {
-    f32 x;
-    f32 y;
-} __attribute__((aligned(8)));
-
-struct BackVert {
-    BackXY xy;
-    u32 a8;
-    u32 aC;
-    f32 u;
-    f32 v;
-} __attribute__((aligned(8)));
-
-extern "C" BackVert CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 v);
-
 
 void DrawBackgroundLayer(Background* bg) {
     f32 scale = bg->texScale;
@@ -270,7 +256,7 @@ void DrawBackgroundLayer(Background* bg) {
     u32 color = fn_80230B9C(bg->tint);
     f32 w = bg->width;
     f32 h = bg->height;
-    BackVert verts[4] __attribute__((aligned(16)));
+    UIVertex verts[4] __attribute__((aligned(16)));
     verts[0] = CreateUIVertex(color, -w, h, dist, 0.0f, 0.0f);
     verts[1] = CreateUIVertex(color, w, h, dist, scale, 0.0f);
     verts[2] = CreateUIVertex(color, -w, -h, dist, 0.0f, scale);
