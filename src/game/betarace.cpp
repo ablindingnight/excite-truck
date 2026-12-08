@@ -215,6 +215,7 @@ struct FixedList {
         *p = v;
     }
     T* Add(const T& v);
+    T operator[](int i) const { return a.data[i]; }
     ArrayRef<T> a;  // offset 0x0
     T storage[N];   // offset 0xC
 };
@@ -1148,6 +1149,7 @@ public:
     virtual void vf94(RaceCarRec* rc, int i);
     virtual int vf8C(int p, int key);
     virtual void vf48(void);
+    void DrawBig(Pickup* p, int on);
     virtual void vf44(void);
     virtual void vf4C(int p) const;
     virtual void vf50(int p);
@@ -3588,28 +3590,28 @@ static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
     }
 }
 
-#pragma dont_inline on
+// Draws a big pickup while the player's meter is full. With Draw's body it is over the inline budget, so its calls stay
+// calls. Name unproven.
+inline void BetaMaster::DrawBig(Pickup* p, int on) {
+    if (NearZero(p->respawn) && on && p->big) {
+        p->Draw(LerpColor(p->GetPalette()->c[1], p->GetPalette()->c[0], fn_80149650()));
+    }
+}
+
 inline void BetaMaster::vf44(void) {
-    struct { int on; Pickup* p; } st;  /* Struct unproven: on and p as fields of a small local (MWCC numbers struct fields as temps) */
-    BetaCar* c;
     int car = fn_801E866C(fn_801E85B4());
-    int i;
     if (vf20(car)) {
-        c = &cars[car];
+        BetaCar* c = &cars[car];
         if (c) {
-            st.on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
-            for (i = 0; i < stars.a.count; i++) {
-                st.p = stars.a.data[i];
-                if (NearZero(st.p->respawn) && st.on && st.p->big) {
-                    st.p->Draw(LerpColor(st.p->GetPalette()->c[1], st.p->GetPalette()->c[0], fn_80149650()));
-                }
+            int on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
+            for (int i = 0; i < stars.a.count; i++) {
+                DrawBig(stars[i], on);
             }
         }
     }
     fn_80167844();
     UpdateRingSet();
 }
-#pragma dont_inline reset
 
 // Name unproven: the bubble models (spinning question mark or morph gadget) share one drawing helper. With DrawMorph's
 // body its inline estimate is over the budget, so Draw expands it but keeps every call in it (UseColor, DrawSpin,
