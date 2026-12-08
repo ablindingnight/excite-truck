@@ -34,7 +34,7 @@ Exact matches only (objdiff `report.json`), as of 2026-12-07:
 | Excite Truck's own code | **100%** (2,045,232 / 2,045,232 bytes) | 10,145 / 10,145 |
 | Nintendo SDK libraries | **100%** (1,005,004 / 1,005,004 bytes) | 3,635 / 3,635 |
 
-Every function matches. The last one, `fn_801BA088` (the car's rigid-body and suspension step, a 13.7 KB floating-point routine), compiles to retail's exact bytes as of 2026-12-07, and its unit is linked from source. The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 99.95871%; 757 of 763 units are fully matched (the rest are 6 auto-generated data units).
+Every function matches. The last one, `fn_801BA088` (the car's rigid-body and suspension step, a 13.7 KB floating-point routine), compiles to retail's exact bytes as of 2026-12-07, and its unit is linked from source. The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 100% too, and all 757 units are fully matched.
 
 Names: about 1,460 fully matched game functions that only had address names (`fn_XXXXXXXX`) now have descriptive names
 (proposed by a local model from each function's code, comments and callers, reviewed, confidence 4-5 of 5). Names are
