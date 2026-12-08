@@ -1065,8 +1065,6 @@ void fn_801C1CBC(s32 sys, int nv, FenceVert* v, int ne, FenceEdge* e, int np, Fe
 // collision sphere range of each span.
 }  // extern "C"
 
-#pragma push
-#pragma opt_lifetimes off
 void FencePole::Reset(void) {
     Obstacle::Reset();
     if (index == lbl_8055E5EC - 1 && lbl_8055E5F0) {
@@ -1095,24 +1093,16 @@ void FencePole::Reset(void) {
                 b.x += F32(prev, 0x210);
                 b.y += F32(prev, 0x214);
                 b.z += F32(prev, 0x218);
-                f32 weightedZ;
                 for (int j = 0; j < 5; j++) {
                     if (j > 0) {
-                        f32 weightedY;
-                        f32 weightedX;
-                        f32 weight = (f32)j;
-                        const f32 nextWeight = weight / 5.0f;
-                        weight = 1.0f - nextWeight;
                         FenceVert* v = &verts[nv++];
-                        weightedY = b.y;
-                        weightedX = b.x;
-                        weightedZ = b.z;
-                        weightedY *= weight;
-                        weightedX *= weight;
-                        weightedZ *= weight;
-                        v->pos.x = weightedX + a.x * nextWeight;
-                        v->pos.y = weightedY + a.y * nextWeight;
-                        v->pos.z = weightedZ + a.z * nextWeight;
+                        f32 t = (f32)j / 5.0f;
+                        v->pos.x = b.x * (1.0f - t);
+                        v->pos.y = b.y * (1.0f - t);
+                        v->pos.z = b.z * (1.0f - t);
+                        v->pos.x += a.x * t;
+                        v->pos.y += a.y * t;
+                        v->pos.z += a.z * t;
                         v->w34 = 1.0f;
                         v->w30 = 1.0f;
                     }
@@ -1142,7 +1132,6 @@ void FencePole::Reset(void) {
         fn_801C1CBC(lbl_8055E5F0, nv, verts, ne, edges, np, pins);
     }
 }
-#pragma pop
 
 void FencePole::Update(void) {
     u8* p = (u8*)this;
