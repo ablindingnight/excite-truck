@@ -393,6 +393,7 @@ struct EvEntry {
 };
 
 struct EvList {
+    EvEntry& At(int i) { return items[i]; }  /* Helper name unproven */
     EvEntry* items;  // offset 0x0
     s32 count;       // offset 0x4
 };
@@ -959,19 +960,13 @@ void CountryScreen::Refresh(void) {
     }
 }
 
-template <class T>
-/* Helper name unproven: the address of element i; the accessor boundary is needed (in place: CountryScreen ctor 100 -> 98.62) */
-static inline T* ElemAt(T* p, int i) {
-    return &p[i];
-}
-
 extern "C" int CompareEventStrings(u8* a, u8* b);
 
 CountryScreen::CountryScreen(EvList* l) {
     list = l;
     anyNew = 0;
     for (int i = 0; i < l->count; i++) {
-        EvEntry* e = ElemAt(l->items, i);
+        EvEntry* e = &l->At(i);
         int isNew = 1;
         int j;
         for (j = 0; j < groups.Size(); j++) {
