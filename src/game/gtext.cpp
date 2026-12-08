@@ -63,8 +63,6 @@ struct TextItem {
 };
 
 struct IngameText {
-    /* Helper name unproven */
-    void Advance() { count++; }
     GTextFont* font;  // offset 0x0
     int count;   // offset 0x4
 };
@@ -1159,7 +1157,7 @@ void fn_802344CC(const char* s, u32 color, int align, int wide, f32 x, f32 y, f3
         lbl_8055F06C[count].xs = scale;
     }
     AdjustTextAlignment(count, align);
-    lbl_8055F058.Advance();
+    lbl_8055F058.count++;
 }
 
 int fn_80234654(void) {
