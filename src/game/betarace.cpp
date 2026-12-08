@@ -490,9 +490,10 @@ public:
         m[9] = 0.0f;
         m[10] = 0.0f;
         m[11] = 0.0f;
-        m[9] = pos[0];
-        m[10] = pos[1];
-        m[11] = pos[2];
+        f32* origin = &m[9];
+        origin[0] = pos[0];
+        origin[1] = pos[1];
+        origin[2] = pos[2];
         spin[0] = 0.0f;
         spin[1] = 0.0f;
         spin[2] = 0.0f;
@@ -1873,21 +1874,19 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
             meterSmooth = 0.0f;
             maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
         }
-        j = 0;
-        if (puddles->count > 0) {
-            for (; j < puddles->count; j++) {
-                Puddle* p = puddles->items[j];
-                f32 dz = rc->mtx.pos.z - p->z;
-                f32 dx = rc->mtx.pos.x - p->x;
-                const f32 radius = p->r;
-                // PROVISIONAL actual squared-value names and ownership.
-                f32 dxSquared = dx * dx;
-                f32 dzSquared = dz * dz;
-                f32 radiusSquared = radius * radius;
-                if (dxSquared + dzSquared < radiusSquared ? rc->airborne > 0 : 0) {
-                    f32 v = rc->f25A0 - 0.1f;
-                    rc->f25A0 = 0.0f > v ? 0.0f : v;
-                }
+        for (j = 0; j < puddles->count; j++) {
+            Puddle* p = puddles->items[j];
+            const RVec3& pos = rc->mtx.pos;
+            f32 dz = pos.z - p->z;
+            f32 dx = pos.x - p->x;
+            const f32 radius = p->r;
+            // PROVISIONAL actual squared-value names and ownership.
+            f32 dxSquared = dx * dx;
+            f32 dzSquared = dz * dz;
+            f32 radiusSquared = radius * radius;
+            if (dxSquared + dzSquared < radiusSquared ? rc->airborne > 0 : 0) {
+                f32 v = rc->f25A0 - 0.1f;
+                rc->f25A0 = 0.0f > v ? 0.0f : v;
             }
         }
         work.position = &rc->mtx.pos.x;
@@ -4247,23 +4246,17 @@ inline void BetaMaster::a2(void) {
             t->switchLeft = t->switchTime;
         }
     }
-    i = 0;
-    if (bumps.a.count > 0) {
-        for (; i < bumps.a.count; i++) {
-            Token* t = bumps.a.data[i];
-            t->active = 1;
-            t->start = -999.0f;
-            t->Show();
-        }
+    for (i = 0; i < bumps.a.count; i++) {
+        Token* t = bumps.a.data[i];
+        t->active = 1;
+        t->start = -999.0f;
+        t->Show();
     }
-    i = 0;
-    if (bumps2.a.count > 0) {
-        for (; i < bumps2.a.count; i++) {
-            Token* t = bumps2.a.data[i];
-            t->active = 1;
-            t->start = -999.0f;
-            t->Show();
-        }
+    for (i = 0; i < bumps2.a.count; i++) {
+        Token* t = bumps2.a.data[i];
+        t->active = 1;
+        t->start = -999.0f;
+        t->Show();
     }
     timer.b10 = 0;
     timer.now = 0.0f;
