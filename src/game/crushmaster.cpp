@@ -23,6 +23,7 @@
 #include "game/respawn.h"
 #include <revolution/MTX/vec.h>
 #include "game/rigid.h"
+#include "game/groundvis.h"
 #include "game/carbody.h"
 #include <stdarg.h>
 
@@ -66,7 +67,6 @@ extern "C" {
 BoundSet* LoadBoundSet(const char* name);
 void DeleteBoundSet(BoundSet* s);
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y);
-int IsOverWater(const ValVec3* p);
 s32 LoadTextureByName(const char* name, int a);  // load texture
 void gxForgetTexture(s32 tex);
 }
@@ -526,15 +526,7 @@ int IsInCrushForbiddenZone(const V2* p) {
 }
 
 int IsCrushPositionClear(const V2& p) {
-    ValVec3 v;
-    f32 x;
-    f32 z;
-    z = p.y;
-    x = p.x;
-    v.x = x;
-    v.y = 10.0f;
-    v.z = z;
-    if (IsOverWater(&v)) {
+    if (IsOverWater(RVec3(p.x, 10.0f, p.y))) {
         return 0;
     }
     if (gCrushNoGoBounds && IsPointInBoundSet(gCrushNoGoBounds, p.x, p.y)) {
@@ -1144,12 +1136,12 @@ inline void CrushMaster::vfA8(int car, int b) {
         r.vel.z = 0.0f;
         at.x = rec->mtx.pos.x;
         at.y = rec->mtx.pos.z;
-        if (IsOverWater(pos) || !IsCrushPositionClear(at)) {
+        if (IsOverWater(*pos) || !IsCrushPositionClear(at)) {
             {
                 SpotDst(&dst, pos);
             }
             jump = 0;
-            if (IsOverWater(pos) && !IsInCrushForbiddenZone(&at)) {
+            if (IsOverWater(*pos) && !IsInCrushForbiddenZone(&at)) {
                 jump = 1;
             }
             if (jump) {

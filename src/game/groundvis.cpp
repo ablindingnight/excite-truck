@@ -3,6 +3,7 @@
 // Names are guesses apart from the value keys and messages.
 #include "game/common.h"
 #include "game/faninfo.h"
+#include "game/groundvis.h"
 #include "game/raceopts.h"
 #include <revolution/MTX.h>
 #include "game/vec3_init.h"
@@ -945,14 +946,14 @@ int GetGroundSurfaceType(const ValVec3* p) {
     return r;
 }
 
-int IsOverWater(const ValVec3* p) {
+int IsOverWater(const ValVec3& p) {
     if (crystalMode) {
-        return GetGroundHeightNoHint(p->x, p->z) < -0.95f;
+        return GetGroundHeightNoHint(p.x, p.z) < -0.95f;
     }
     if (waterLayer >= 0) {
-        if (InWorld(p)) {
-            int x = p->x / gGroundCellSize;
-            int z = p->z / gGroundCellSize;
+        if (InWorld(&p)) {
+            int x = p.x / gGroundCellSize;
+            int z = p.z / gGroundCellSize;
             return GetLayerWeight(x, z, waterLayer) > (u8)lbl_8055F97C;
         }
         return 1;

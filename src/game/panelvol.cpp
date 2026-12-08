@@ -7,6 +7,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
 #include "game/rmtx.h"
+#include "game/psys.h"
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/camframe34.h"
@@ -135,7 +136,6 @@ void* CreatePSysObj(int verts, int edges, int links);
 void DeletePSysObj(void* strip);
 void InitPSys(void* strip, int nv, PanelVert* v, int ne, const PanelEdge* e, int nl, PanelLink* l);
 void SetPanelVelocity(void* strip, const RVec3* vel, const RVec3* pos, const RVec3* avel);
-void StepPSysAndGetPoints(void* strip, RVec3* out, s32* n, const RVec3& pos, const RVec3& dir, const RVec3& f, const RVec3& t);
 void ResetGroundHint(s16* h);
 int GetGroundAt(s16* h, RVec3* p, RVec3* n, s32* id);
 void* memset(void* dst, int c, size_t n);
@@ -603,7 +603,7 @@ void PanelVol::Update(void) {
     pos = p;
     dir = nrm;
     RVec3 pts[8];
-    StepPSysAndGetPoints(strip, pts, &n, p, nrm, f, t);
+    StepPSysAndGetPoints((PSys*)strip, pts, &n, p, nrm, f, t);
     int i;
     for (i = 0; i < n; i++) {
         RVec3 a = pts[i];

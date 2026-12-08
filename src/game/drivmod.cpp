@@ -8,6 +8,7 @@
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "game/rvec.h"
+#include "game/psys.h"
 #include <string.h>
 #include "game/mathutil.h"
 
@@ -589,7 +590,6 @@ extern const RiderLinks lbl_802F9D00;
 void SetJointRotationZ(u8* helper, f32 angle);
 void DrawJointModel(u8* helper, PlainValMatrix* m);
 void ComputeJointWorldMatrix(PlainValMatrix* out, u8* helper, const PlainValMatrix* frame);
-void StepPSysAndGetPoints(u8* sys, BVec* pts, int* n, const RVec3& g, const RVec3& up, const RVec3& a, const RVec3& b);
 s32 UpdateBoneTransforms(u8* skel, BonePose* bones, int n, int x);
 void DrawModelMasked(s32 model, const PlainValMatrix* m, s32 a, int b);
 
@@ -616,7 +616,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     BonePose rm;
     BRot tilt;
     BRot turn;
-    int cnt;
+    s32 cnt;
     int n;
     if (!show || !d) {
         return;
@@ -688,7 +688,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     MulM(&rest.basis[0].x, &body.basis[0].x, &rot.rx.x);
     d->rest.origin = d->body.origin;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
-    StepPSysAndGetPoints(d->sys, pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    StepPSysAndGetPoints((PSys*)d->sys, (RVec3*)pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     n = 32;
     CopyBoneSet(d->skel, bones, &n);
     // Retail builds this pose and never reads it (its user was stripped): the compiler splits it into one home

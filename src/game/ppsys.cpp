@@ -13,6 +13,7 @@ struct Vec3Storage : RVec3 {
     Vec3Storage(void);
 };
 #include "game/rmtx.h"
+#include "game/psys.h"
 #include "game/mathutil.h"
 #include "game/tadds.h"
 #include "game/tscale.h"

@@ -14,6 +14,7 @@
 #include "game/hitch.h"
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/psys.h"
 #include "game/tscale.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
@@ -1190,7 +1191,6 @@ struct FenceMsg {
     f32 pts[6][3];    // offset 0xC
 };
 
-void StepPSysAndGetPoints(s32 rope, f32 (*out)[3], s32* n, const RVec3& gravity, const RVec3& up, const RVec3& b, const RVec3& a);
 void fn_801796CC(int kind, void* msg, int size);
 
 // Samples the fence rope and sends each linked post pair its span of points.
@@ -1199,7 +1199,7 @@ void SampleFenceRopePoints(void) {
         f32 out[0x13C][3];
         FenceMsg m;
         s32 n = 0x13C;
-        StepPSysAndGetPoints(lbl_8055E5F0, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        StepPSysAndGetPoints((PSys*)lbl_8055E5F0, (RVec3*)out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         for (int i = 0; i < lbl_8055E5EC; i++) {
             FencePole* next;
             FencePole* post;

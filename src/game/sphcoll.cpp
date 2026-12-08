@@ -25,6 +25,7 @@
 
 #include "game/pvec3a.h"
 #include "game/mathutil.h"
+#include "game/psys.h"
 
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
@@ -3222,8 +3223,6 @@ void RagdollShape::vf38(RVec3* lo, RVec3* hi) const {
 }
 
 void GetPSysParticles(s32 sys, s32* n, RVec3** pts, s32* stride);
-void fn_801C28A8(s32 sys, const PlainValMatrix* f, const RVec3& ext, const RVec3& vel, const RVec3& spin, s32 a, s32 b,
-                 RVec3* at, RVec3* push);
 
 static inline f32 DistSq(const RVec3* a, const RVec3* b) {
     RVec3 d;
@@ -3285,7 +3284,7 @@ void RagdollShape::vf10(u8* o) {
             Shift(&x, &c);
             RVec3 at;
             RVec3 push;
-            fn_801C28A8(this->f30, &x, HalfExtents(box), vel, spin, this->f28, this->f2C, &at, &push);
+            fn_801C28A8((PSys*)this->f30, (const RMtx*)&x, HalfExtents(box), vel, spin, this->f28, this->f2C, &at, &push);
             if (PSVECDotProduct(&push, &push) > 10.0f) {
                 ProcessCollisionResponse(o, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
             }
@@ -3307,7 +3306,7 @@ void RagdollShape::vf10(u8* o) {
                 vel = ((RigidBody*)body)->vel;
                 spin = ((RigidBody*)body)->avel;
             }
-            fn_801C28A8(this->f30, (PlainValMatrix*)VE(o)->v50(), HalfExtents(o), vel, spin, 0, -1, 0, 0);
+            fn_801C28A8((PSys*)this->f30, (const RMtx*)VE(o)->v50(), HalfExtents(o), vel, spin, 0, -1, 0, 0);
         }
     } else if (((CollShape*)o)->type == 'POLY') {
         s32 n = 0;

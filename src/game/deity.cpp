@@ -13,6 +13,8 @@
 #include "game/plainvec.h"
 #include "game/tscale.h"
 #include "game/mathutil.h"
+#include "game/groundvis.h"
+#include "game/rvec.h"
 // Lane offset of the grid columns: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 lbl_805625B8 = 5;
 
@@ -153,7 +155,6 @@ CrossQueue gCrossingQueue;
 s32 gCarsByPlace[8];  // cars by place
 
 extern "C" {
-int IsOverWater(void* pos);
 int IsPointInBoundSet(void* regions, f32 x, f32 z);
 void* LoadBoundSet(const char* name);
 void DeleteBoundSet(void* regions);
@@ -200,11 +201,7 @@ int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
         V2 p;
         p.x = pos->x + dir->x * s;
         p.y = pos->y + dir->y * s;
-        f32 v[3];
-        v[0] = p.x;
-        v[1] = 0.0f;
-        v[2] = p.y;
-        if (IsOverWater(v)) {
+        if (IsOverWater(RVec3(p.x, 0.0f, p.y))) {
             return 1;
         }
         if (gBadTeleportBounds && IsPointInBoundSet(gBadTeleportBounds, p.x, p.y)) {

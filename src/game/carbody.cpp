@@ -22,6 +22,8 @@
 #include "game/gamedb.h"
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/groundvis.h"
+#include "game/psys.h"
 
 
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
@@ -1386,7 +1388,6 @@ void fn_801796EC(int kind, void* data, int size);
 int RandomInt(int a, int b);
 f32 GetRandomFloatInRange(int a, f32 lo, f32 hi);
 f32 GetGroundHeightKeepHint(s16* cell, f32 x, f32 z);
-int IsOverWater(const RVec3* p);
 f32 fn_80181A94(void);
 f32 GetLandingBoostTime(void);
 void AwardBetaCar(s32 id, int kind, f32 v);
@@ -1660,7 +1661,7 @@ void fn_80183E7C(CarBody* p) {
         if (hard && sink < landingTune.v[8]) {
             bad = 1;
         }
-        if (!IsOverWater(&p->mtx.pos)) {
+        if (!IsOverWater(p->mtx.pos)) {
             if (ramp) {
                 if (tilt < 0.9f && p->f2618 > 0.5f) {
                     if (!((f32)__fabs(gBadLandingBounceTime) <= __float_epsilon[0])) {
@@ -1932,7 +1933,7 @@ void fn_80183E7C(CarBody* p) {
     if (HasWater() && p->mtx.pos.y < 0.25f + GetWaterHeight()) {
         deep = 1;
     }
-    if (p->f25C4 > 0.01f || (p->airborne > 0 && IsOverWater(&p->mtx.pos) && deep)) {
+    if (p->f25C4 > 0.01f || (p->airborne > 0 && IsOverWater(p->mtx.pos) && deep)) {
         if ((f32)__fabs(p->f25C4) <= __float_epsilon[0]) {
             ((CbFx*)p->f2584)->v30();
             if (NearZero(p->f2690)) {
@@ -3426,7 +3427,6 @@ void BuildSpringSystem(CarBody* p) {
 #include <math.h>
 extern "C" {
 double fmod(double x, double y);
-void StepPSysWithForce(u8* sim, const RVec3& gravity, const RVec3& up, const RVec3& force, const RVec3& torque);
 
 // Feeds the flapping parts (flags/aerials at 0x26C4/0x26C8) their wind and motion input.
 void UpdateFlappingParts(CarBody* p) {
@@ -3437,12 +3437,12 @@ void UpdateFlappingParts(CarBody* p) {
         f32 t = gPhysicsTime;
         RVec3 wind(1681.65f * (fmodf(t, 0.16f) - 0.08f), 1954.35f * (fmodf(t, 0.14f) - 0.07f),
                   1363.5f * (fmodf(t, 0.2f) - 0.1f));
-        StepPSysWithForce(p->f26C4, gravity, up, wind, zero);
+        StepPSysWithForce((PSys*)p->f26C4, gravity, up, wind, zero);
     }
     if (p->f26C8) {
         RVec3 v;
         Scale(&v, &p->vel, -227.25f);
-        StepPSysWithForce(p->f26C8, gravity, up, v, zero);
+        StepPSysWithForce((PSys*)p->f26C8, gravity, up, v, zero);
     }
 }
 

@@ -414,7 +414,6 @@ void SpringCar::vf28(u8* buf) {
 
 void Lift::Apply(SpringCar* car) {
     RVec3 at;
-    RVec3 imp;
     if (car->avel.x > DegToRad(15.0f)) {
         f32 k = 2.0f * (-0.1f - car->mtx.rot.z.y);
         k = 0.0f > k ? 0.0f : k;
@@ -426,10 +425,7 @@ void Lift::Apply(SpringCar* car) {
         at.y = car->mtx.pos.y;
         at.z = car->mtx.pos.z;
     }
-    imp.y = f;
-    imp.x = 0.0f;
-    imp.z = 0.0f;
-    ((RigidBody*)car)->AddForceAt(imp, at);
+    ((RigidBody*)car)->AddForceAt(RVec3(0.0f, f, 0.0f), at);
 }
 
 void Lift::Step(SpringCar* car, f32 rate) {
