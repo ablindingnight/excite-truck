@@ -20,9 +20,8 @@ struct JoyStatus {
     u8 buttons[32];  // offset 0x20
     u32 dir;         // offset 0x40
     JoyInfo info;    // offset 0x44
-    s32 unk54[2];    // offset 0x54
-    u32 f5C;         // offset 0x5C
-    u8 connected;    // offset 0x60
+    f32 acc[3];      // offset 0x54
+    u8 lowBattery;   // offset 0x60
 };
 
 #endif

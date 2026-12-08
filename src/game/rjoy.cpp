@@ -3,6 +3,7 @@
 // steering value and an analogue throttle, keeps a short history of the tilt angle, drives the rumble motor
 // with a PWM accumulator and watches the radio sensitivity. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/joy.h"
 #include <revolution/KPAD/KPAD.h>
 #include <revolution/WPAD/WPAD.h>
 #include "game/mathutil.h"
@@ -53,26 +54,7 @@ struct KStatus {
 struct Remote {
     u8 connected;   // offset 0x0
     u8 pad1[3];
-    f32 steer;      // offset 0x4
-    f32 throttle;   // offset 0x8
-    u8 padC[0x24 - 0xC];
-    u8 b24;         // offset 0x24: buttons
-    u8 b25;
-    u8 b26;
-    u8 b27;
-    u8 b28;
-    u8 b29;
-    u8 b2A;
-    u8 b2B;
-    u8 pad2C[0x44 - 0x2C];
-    u32 dir;        // offset 0x44
-    u32 a48;        // offset 0x48
-    u32 a4C;        // offset 0x4C
-    u8 pad50[0x54 - 0x50];
-    u32 flags;      // offset 0x54
-    f32 acc[3];     // offset 0x58
-    u8 isExt;       // offset 0x64
-    u8 pad65[3];
+    JoyStatus status;  // offset 0x4
     s32 histPos;    // offset 0x68
     f32 angle;      // offset 0x6C
     f32 hist[16];   // offset 0x70
@@ -282,10 +264,10 @@ static inline f32 Clamp1(f32 x) {
 
 void UpdateJoystickInput(Remote* r, const KStatus* k) {
     u32 hold = k->hold;
-    r->isExt = r->info.lowBat != 0;
-    r->a48 = 0x800F;
-    r->a4C = 0xFF;
-    r->flags |= 0x10;
+    r->status.lowBattery = r->info.lowBat != 0;
+    r->status.info.hold = 0x800F;
+    r->status.info.bits = 0xFF;
+    r->status.info.b |= 0x10;
     u32 d = 0;
     if (hold & 2) {
         d |= 1;
@@ -301,7 +283,7 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
     }
     f32 x = k->accX;
     f32 y = -k->accY;
-    r->dir = d;
+    r->status.dir = d;
     r->angle = -(f32)atan2(x, y);
     f32 ang = r->angle;
     if (ang > 3.1415927f) {
@@ -309,19 +291,19 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
     } else if (ang < -3.1415927f) {
         ang += 6.2831855f;
     }
-    r->steer = CalculateSteerResponse(Clamp1(-2.0f * k->accZ));
-    r->throttle = Clamp1((1.0f / 6.0f) * (-8.0f * ang / 3.1415927f));
-    r->b25 = (hold >> 9) & 1;
-    r->b24 = (hold >> 8) & 1;
-    r->b28 = (hold >> 11) & 1;
-    r->b26 = (hold >> 10) & 1;
-    r->b2B = (hold >> 4) & 1;
-    r->b27 = (hold >> 12) & 1;
-    r->b29 = (hold >> 15) & 1;
-    r->flags |= 0x20;
-    r->acc[0] = 0.01f * -k->accZ;
-    r->acc[1] = 0.01f * k->accY;
-    r->acc[2] = 0.01f * -k->accX;
+    r->status.x = CalculateSteerResponse(Clamp1(-2.0f * k->accZ));
+    r->status.y = Clamp1((1.0f / 6.0f) * (-8.0f * ang / 3.1415927f));
+    r->status.buttons[1] = (hold >> 9) & 1;
+    r->status.buttons[0] = (hold >> 8) & 1;
+    r->status.buttons[4] = (hold >> 11) & 1;
+    r->status.buttons[2] = (hold >> 10) & 1;
+    r->status.buttons[7] = (hold >> 4) & 1;
+    r->status.buttons[3] = (hold >> 12) & 1;
+    r->status.buttons[5] = (hold >> 15) & 1;
+    r->status.info.b |= 0x20;
+    r->status.acc[0] = 0.01f * -k->accZ;
+    r->status.acc[1] = 0.01f * k->accY;
+    r->status.acc[2] = 0.01f * -k->accX;
 }
 
 s8 lbl_8055D230[8] = {6, 6, 6, 6};
@@ -395,7 +377,7 @@ void UpdateRemoteControllerStatus(void) {
             r->connected = 0;
             DebugPrint("rjoy: #%d: disconnected", chan);
         }
-        if (r->b29) {
+        if (r->status.buttons[5]) {
             if (!r->home) {
                 r->home = 1;
                 RequestHomeMenu();
@@ -403,7 +385,7 @@ void UpdateRemoteControllerStatus(void) {
         } else {
             r->home = 0;
         }
-        int hold = fn_802E77B8(chan) && r->b2B && r->b29 && r->b27;
+        int hold = fn_802E77B8(chan) && r->status.buttons[7] && r->status.buttons[5] && r->status.buttons[3];
         s32 t = GetMilliseconds();
         if (!hold) {
             r->lastHome = t;
@@ -429,18 +411,9 @@ void InitJoyButtonMap(s32* m) {
     m[6] = 6;
 }
 
-struct RemoteOut {
-    f32 v0, v1, v2, v3, v4, v5, v6, v7;  // offset 0x0
-    u8 b[0x20];                          // offset 0x20
-    u32 w0;                              // offset 0x40
-    u32 w[6];                            // offset 0x44
-    u32 w7;                              // offset 0x5C
-    u8 isExt;                            // offset 0x60
-};
-
-u8 GetRemoteStatus(RemoteOut* out, s32 chan) {
+u8 GetRemoteStatus(JoyStatus* out, s32 chan) {
     Remote* r = &gRemoteControllers[chan];
-    *out = *(RemoteOut*)&r->steer;
+    *out = r->status;
     return r->connected;
 }
 
