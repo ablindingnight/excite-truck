@@ -214,10 +214,9 @@ void CarUIModel::Reset(void) {
     memset(&efx, 0, 0x3D8);
     efx = -1;
     Identity(&frame);
-    Identity(&wheels[0]);
-    Identity(&wheels[1]);
-    Identity(&wheels[2]);
-    Identity(&wheels[3]);
+    for (int i = 0; i < sizeof(wheels) / sizeof(wheels[0]); i++) {
+        Identity(&wheels[i]);
+    }
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = 0.0f;
@@ -441,10 +440,9 @@ void CarUIModel::DrawEfx(void) {
         Scale(b, &p, -1.0f);
         s32* bs = boneset;
         if (bs) {
-            Lift((Vec*)&bones[bs[0x33]], SubFrom(offset.y, wheelY[0]));
-            Lift((Vec*)&bones[bs[0x34]], SubFrom(offset.y, wheelY[1]));
-            Lift((Vec*)&bones[bs[0x35]], SubFrom(offset.y, wheelY[2]));
-            Lift((Vec*)&bones[bs[0x36]], SubFrom(offset.y, wheelY[3]));
+            for (int i = 0; i < sizeof(wheelY) / sizeof(wheelY[0]); i++) {
+                Lift((Vec*)&bones[bs[0x33 + i]], SubFrom(offset.y, wheelY[i]));
+            }
         }
         fn_802C70AC(efx, f, fn_802C7A34(1, (Vec*)&bones[1], numBones), groupMask);
     }
