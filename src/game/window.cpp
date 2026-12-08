@@ -147,7 +147,6 @@ void fn_80216D34(void) { lbl_8055EFAC = 0; }
 
 Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     const Style* s;
-    int i;
     this->x = x;
     f490 = f;
     this->y = y;
@@ -181,21 +180,20 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
             noSound = 1;
         }
     }
-    for (i = 0; i < 0x20; i++) {
+    for (int i = 0; i < 0x20; i++) {
         b46D[i] = 0;
     }
     menuCount = 0;
     menuCur = -1;
     s = fn_8022EE9C();
-    for (i = 0; i < 31; i++) {
+    for (int i = 0; i < 31; i++) {
         styles[i] = *s;
     }
     DeleteUIContext(s);
 }
 
 Window::~Window(void) {
-    int i;
-    for (i = count - 1; i >= 0; i--) {
+    for (int i = count - 1; i >= 0; i--) {
         delete widgets[i];
     }
     fn_802C2D94(fC);
@@ -213,8 +211,7 @@ Window::~Window(void) {
 extern "C" {
 
 void fn_8021734C(Window* win) {
-    int i;
-    for (i = 0; i < win->count; i++) {
+    for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Open();
         if (win->fade) {
             fn_802368B4(StyleOf(win->widgets[i]));
@@ -226,11 +223,10 @@ void fn_8021734C(Window* win) {
 }
 
 void CloseWindowWidgets(Window* win) {
-    int i;
     if (win->close) {
         win->close();
     }
-    for (i = win->count - 1; i >= 0; i--) {
+    for (int i = win->count - 1; i >= 0; i--) {
         win->widgets[i]->Close();
     }
     fn_80216D28();
@@ -347,14 +343,13 @@ void fn_80217854(Window* win, s32 x, s32 y) {
 }
 
 void ProcessWindowInput(Window* win, u32 key) {
-    int i;
     fn_80216D34();
     if (!win->pressed) {
         if (win->focus && win->focus->Key(key)) {
             fn_80218E08(win, key);
             return;
         }
-        for (i = 0; i < win->count; i++) {
+        for (int i = 0; i < win->count; i++) {
             Widget* wd = win->widgets[i];
             if (wd != win->focus && Visible(wd) && wd->enabled && wd->Key(key)) {
                 fn_80218E08(win, key);
@@ -366,12 +361,10 @@ void ProcessWindowInput(Window* win, u32 key) {
 
 void FocusNextWidget(Window* win) {
     int i = win->focus ? fn_802182F0(win, win->focus) : 0;
-    int n;
     if (i >= 0) {
-        for (n = 0; n < win->count - 1; n++) {
-            Widget* wd;
+        for (int n = 0; n < win->count - 1; n++) {
             i++;
-            wd = win->widgets[i % win->count];
+            Widget* wd = win->widgets[i % win->count];
             if (Visible(wd) && wd->Focusable() && wd->enabled) {
                 UpdateWindowFocus(win, wd);
                 return;
@@ -384,11 +377,9 @@ void FocusNextWidget(Window* win) {
 
 void fn_80217AC0(Window* win) {
     int i = win->focus ? fn_802182F0(win, win->focus) : 0;
-    int n;
-    for (n = 0; n < win->count - 1; n++) {
-        Widget* wd;
+    for (int n = 0; n < win->count - 1; n++) {
         i--;
-        wd = win->widgets[(i + win->count) % win->count];
+        Widget* wd = win->widgets[(i + win->count) % win->count];
         if (Visible(wd) && wd->Focusable() && wd->enabled) {
             UpdateWindowFocus(win, wd);
             return;
@@ -412,13 +403,12 @@ void UpdateMenuSelection(Window* win) {
     int next;
     int i;
     int cur;
-    int vis;
     Widget* wd;
     if (n < 1) {
         return;
     }
     cur = -1;
-    vis = 0;
+    int vis = 0;
     for (int j = 0; j < n; j++) {
         if (win->menuCur == win->menu[j].id) {
             cur = j;
@@ -449,17 +439,12 @@ void UpdateMenuSelection(Window* win) {
 void UpdateWindowMenuSelection(Window* win) {
     Widget* wd;
     int n = win->menuCount;
-    int cur;
-    int vis;
-    int i;
-    int next;
-    int j;
     if (n < 1) {
         return;
     }
-    cur = -1;
-    vis = 0;
-    i = n;
+    int cur = -1;
+    int vis = 0;
+    int i = n;
     while (i-- > 0) {
         if (win->menuCur == win->menu[i].id) {
             cur = i;
@@ -469,8 +454,8 @@ void UpdateWindowMenuSelection(Window* win) {
             vis++;
         }
     }
-    next = -1;
-    for (j = 1; j < n; j++) {
+    int next = -1;
+    for (int j = 1; j < n; j++) {
         int idx = (cur + n - j) % n;
         Widget* wd = win->menu[idx].w;
         if (Visible(wd) && wd->enabled) {
@@ -492,11 +477,9 @@ void fn_80217EC0(Window* win, int horizontal, int negative) {
     int i;
     int cur;
     int best;
-    Widget* cw;
     int bestScore;
     int score;
     s32 dx;
-    s32 dy;
 
     n = win->menuCount;
 
@@ -509,8 +492,7 @@ void fn_80217EC0(Window* win, int horizontal, int negative) {
             cur = first;
         }
     }
-    cw = win->menu[cur].w;
-    Widget* wd;
+    Widget* cw = win->menu[cur].w;
     best = cur;
     s32 pos[2] = {cw->x, cw->y};
     bestScore = 100000;
@@ -519,12 +501,12 @@ void fn_80217EC0(Window* win, int horizontal, int negative) {
         if (i == cur) {
             continue;
         }
-        wd = win->menu[i].w;
+        Widget* wd = win->menu[i].w;
         if (!Visible(wd) || !wd->enabled) {
             continue;
         }
         dx = pos[0] - wd->x;
-        dy = pos[1] - wd->y;
+        s32 dy = pos[1] - wd->y;
         if (horizontal) {
             if (dx * Sign(negative) <= 10) {
                 continue;
@@ -566,8 +548,7 @@ void ValidateMenuIndex(Window* win, int i) {
 }
 
 int fn_80218120(Window* win) {
-    int i;
-    for (i = 0; i < win->menuCount; i++) {
+    for (int i = 0; i < win->menuCount; i++) {
         if (win->menuCur == win->menu[i].id) {
             return i;
         }
@@ -591,8 +572,7 @@ void UpdateWindowFocus(Window* win, Widget* wd) {
 }
 
 int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
-    int i;
-    for (i = win->count - 1; i >= 0; i--) {
+    for (int i = win->count - 1; i >= 0; i--) {
         Widget* wd = win->widgets[i];
         if (wd->enabled && Visible(wd) && wd->Hit(x, y)) {
             return i;
@@ -602,8 +582,7 @@ int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
 }
 
 int fn_802182F0(Window* win, Widget* wd) {
-    int i;
-    for (i = 0; i < win->count; i++) {
+    for (int i = 0; i < win->count; i++) {
         if (win->widgets[i] == wd) {
             return i;
         }
@@ -622,14 +601,12 @@ int fn_8021832C(Window* win) {
 }
 
 void fn_80218370(Window* win) {
-    int i;
     Widget* wd;
-    BOOL found;
-    for (i = 0; i < win->count; i++) {
+    for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Tick();
     }
-    found = 0;
-    for (i = 0; i < win->menuCount; i++) {
+    BOOL found = 0;
+    for (int i = 0; i < win->menuCount; i++) {
         if (win->menuCur == win->menu[i].id) {
             wd = win->menu[i].w;
             if (wd->enabled && Visible(wd)) {
@@ -644,15 +621,13 @@ void fn_80218370(Window* win) {
 }
 
 void fn_80218464(Window* win) {
-    int i;
-    for (i = 0; i < win->count; i++) {
+    for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Tick2();
     }
 }
 
 void DrawVisibleWidgets(Window* win) {
-    int i;
-    for (i = 0; i < win->count; i++) {
+    for (int i = 0; i < win->count; i++) {
         if (Visible(win->widgets[i])) {
             win->widgets[i]->DrawText();
         }
@@ -660,8 +635,6 @@ void DrawVisibleWidgets(Window* win) {
 }
 
 void DrawWindowContent(Window* win) {
-    int style;
-    int i;
     if (win->image) {
         f32 x;
         f32 y;
@@ -671,15 +644,13 @@ void DrawWindowContent(Window* win) {
         fn_802C86E8(0xFF000000);
         fn_802C88BC(3);
     }
-    style = -1;
-    for (i = 0; i < win->count; i++) {
+    int style = -1;
+    for (int i = 0; i < win->count; i++) {
         Widget* wd = win->widgets[i];
-        int s;
-        BOOL pushed;
         if (!Visible(wd)) {
             continue;
         }
-        s = StyleOf(wd);
+        int s = StyleOf(wd);
         if (s != style) {
             if (style != -1) {
                 UpdateTopSlot();
@@ -688,13 +659,11 @@ void DrawWindowContent(Window* win) {
             AppendNodeToUIList(&win->styles[s]);
         }
         f32 al = Alpha(wd);
-        pushed = 0;
+        BOOL pushed = 0;
         if (al < 0.9f && win->fadeStyle) {
-            Style tmp;
-            f32 a;
             pushed = 1;
-            tmp = *GetTopUIContext();
-            a = Alpha(wd);
+            Style tmp = *GetTopUIContext();
+            f32 a = Alpha(wd);
             {
                 s32 x;
                 u32 mask;
@@ -720,11 +689,9 @@ int fn_8021885C(Window* win, int g) { return (win->hiddenGroups & fn_80216D14(g)
 
 void fn_8021889C(Window* win, int g, f32 t) {
     if (!(win->hiddenGroups & fn_80216D14(g))) {
-        int n;
-        int i;
         win->hiddenGroups |= fn_80216D14(g);
-        n = 0;
-        for (i = 0; i < win->count; i++) {
+        int n = 0;
+        for (int i = 0; i < win->count; i++) {
             if (win->hiddenGroups & win->widgets[i]->mask) {
                 AnimateWidgetFadeOut(win->widgets[i], t);
                 n++;
@@ -739,9 +706,8 @@ void fn_8021889C(Window* win, int g, f32 t) {
 void fn_80218968(Window* win, int g, f32 t) {
     if (win->hiddenGroups & fn_80216D14(g)) {
         int n = 0;
-        int i;
         win->hiddenGroups &= ~fn_80216D14(g);
-        for (i = 0; i < win->count; i++) {
+        for (int i = 0; i < win->count; i++) {
             if (!(win->hiddenGroups & win->widgets[i]->mask)) {
                 fn_80219358(win->widgets[i], t);
                 n++;
@@ -756,9 +722,8 @@ void fn_80218968(Window* win, int g, f32 t) {
 void fn_80218A34(Window* win, int g) {
     if (win->disabledGroups & fn_80216D14(g)) {
         Widget* wd;
-        int i;
         win->disabledGroups &= ~fn_80216D14(g);
-        for (i = 0; i < win->count; i++) {
+        for (int i = 0; i < win->count; i++) {
             wd = win->widgets[i];
             if (!(win->disabledGroups & wd->mask)) {
                 wd->enabled = 1;
@@ -773,9 +738,8 @@ void fn_80218A34(Window* win, int g) {
 void fn_80218ADC(Window* win, int g) {
     if (!(win->disabledGroups & fn_80216D14(g))) {
         Widget* wd;
-        int i;
         win->disabledGroups |= fn_80216D14(g);
-        for (i = 0; i < win->count; i++) {
+        for (int i = 0; i < win->count; i++) {
             wd = win->widgets[i];
             if (win->disabledGroups & wd->mask) {
                 wd->enabled = 0;
@@ -789,8 +753,7 @@ void fn_80218ADC(Window* win, int g) {
 
 void fn_80218B88(Window* win, int g, int a, int b) {
     u32 m = fn_80216D14(g);
-    int i;
-    for (i = 0; i < win->count; i++) {
+    for (int i = 0; i < win->count; i++) {
         if (m & win->widgets[i]->mask) {
             win->widgets[i]->Group(a, b);
         }
@@ -810,8 +773,7 @@ void AddWidgetToWindow(Window* win, Widget* wd, int g) {
 }
 
 void fn_80218D54(Window* win, int id) {
-    int i;
-    for (i = 0; i < win->count; i++) {
+    for (int i = 0; i < win->count; i++) {
         if (win->widgets[i]->Focusable() && id == win->widgets[i]->Id()) {
             UpdateWindowFocus(win, win->widgets[i]);
             return;
