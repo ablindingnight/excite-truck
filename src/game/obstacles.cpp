@@ -749,71 +749,70 @@ void fn_801796CC(int kind, void* msg, int size);
 
 // One frame of a sleeping/settled obstacle (rest pose at 0x1EC, rest timer at 0x21C).
 void Obstacle::Update(void) {
-    Obstacle* p = this;
-    if (p->u222) {
+    if (u222) {
         ValVec3 lin;
         ValVec3 ang;
-        p->b1E9 = 0;
-        ((RigidBody*)p)->Flush((RVec3*)&lin, (RVec3*)&ang);
+        b1E9 = 0;
+        Flush((RVec3*)&lin, (RVec3*)&ang);
         return;
     }
-    if (PSVECDotProduct((const Vec*)((f32*)&p->vel), (const Vec*)((f32*)&p->vel)) > 0.1f * 0.1f ||
-        PSVECDotProduct((const Vec*)((f32*)&p->avel), (const Vec*)((f32*)&p->avel)) > 0.1f * 0.1f) {
-        if (p->mtx.pos.y > -500.0f) {
-            InitializeObstacleData((u8*)p);
+    if (PSVECDotProduct((const Vec*)((f32*)&vel), (const Vec*)((f32*)&vel)) > 0.1f * 0.1f ||
+        PSVECDotProduct((const Vec*)((f32*)&avel), (const Vec*)((f32*)&avel)) > 0.1f * 0.1f) {
+        if (mtx.pos.y > -500.0f) {
+            InitializeObstacleData((u8*)this);
         }
     }
-    if (p->asleep) {
-        if (lbl_8055E3C4 == 1 || lbl_8055E3C8 > 1.0f + p->sleepTime) {
-            fn_801AC254((u8*)p);
-            p->avel.x = 0.0f;
-            p->avel.y = 0.0f;
-            p->avel.z = 0.0f;
-            p->vel.x = 0.0f;
-            p->vel.y = 0.0f;
-            p->vel.z = 0.0f;
-        } else if (!p->u221) {
-            ((RigidBody*)p)->RigidBody::Update();
-            p->vel.x *= 0.99983317f;
-            p->vel.y *= 0.99983317f;
-            p->vel.z *= 0.99983317f;
-            p->avel.x *= 0.99983317f;
-            p->avel.y *= 0.99983317f;
-            p->avel.z *= 0.99983317f;
-            if (p->u238 > 0.0f) {
-                fn_801ABB54((u8*)p);
+    if (asleep) {
+        if (lbl_8055E3C4 == 1 || lbl_8055E3C8 > 1.0f + sleepTime) {
+            fn_801AC254((u8*)this);
+            avel.x = 0.0f;
+            avel.y = 0.0f;
+            avel.z = 0.0f;
+            vel.x = 0.0f;
+            vel.y = 0.0f;
+            vel.z = 0.0f;
+        } else if (!u221) {
+            RigidBody::Update();
+            vel.x *= 0.99983317f;
+            vel.y *= 0.99983317f;
+            vel.z *= 0.99983317f;
+            avel.x *= 0.99983317f;
+            avel.y *= 0.99983317f;
+            avel.z *= 0.99983317f;
+            if (u238 > 0.0f) {
+                fn_801ABB54((u8*)this);
             }
             int up = 0;
-            if (p->u234 && p->mtx.rot.y.y > 0.5f) {
+            if (u234 && mtx.rot.y.y > 0.5f) {
                 up = 1;
             }
-            p->u234 = up;
+            u234 = up;
         } else {
-            ((RigidBody*)p)->RigidBody::Update();
-            p->avel.x = 0.0f;
-            p->avel.y = 0.0f;
-            p->avel.z = 0.0f;
-            p->vel.x = 0.0f;
-            p->vel.y = 0.0f;
-            p->vel.z = 0.0f;
-            *(Pose12*)&p->mtx.rot.x = *(Pose12*)&p->restPose;
-            ((CollVolume*)p)->CollVolume::Transform();
+            RigidBody::Update();
+            avel.x = 0.0f;
+            avel.y = 0.0f;
+            avel.z = 0.0f;
+            vel.x = 0.0f;
+            vel.y = 0.0f;
+            vel.z = 0.0f;
+            *(Pose12*)&mtx.rot.x = *(Pose12*)&restPose;
+            CollVolume::Transform();
         }
-        if (p->mtx.pos.y < -500.0f) {
-            ((Obstacle*)p)->Reset();
+        if (mtx.pos.y < -500.0f) {
+            Reset();
         }
     }
-    if (p->u235) {
+    if (u235) {
         ObHitMsg m;
-        ObRotate(&m.pos, (f32*)&p->world.rot.x, (ValVec3*)&p->hitOffset);
-        m.pos.x += p->world.pos.x;
-        m.pos.y += p->world.pos.y;
-        m.pos.z += p->world.pos.z;
-        m.obj = (u8*)p;
-        m.flag = p->u234;
+        ObRotate(&m.pos, (f32*)&world.rot.x, (ValVec3*)&hitOffset);
+        m.pos.x += world.pos.x;
+        m.pos.y += world.pos.y;
+        m.pos.z += world.pos.z;
+        m.obj = (u8*)this;
+        m.flag = u234;
         fn_801796CC(9, &m, sizeof(ObHitMsg));
     }
-    p->nImp = 0;
+    nImp = 0;
 }
 
 void Obstacle::vf20(void) { CollVolume::vf20(); }
@@ -950,13 +949,12 @@ void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_)
 }
 
 void Obstacle::Reset(void) {
-    Obstacle* p = this;
-    InitializeObstacleData((u8*)p);
-    *(Pose12*)&p->mtx.rot.x = *(Pose12*)&p->restPose;
-    ((CollVolume*)p)->CollVolume::Transform();
-    ((RigidBody*)p)->RigidBody::Reset();
-    p->chainArmed = 1;
-    p->u234 = p->u235;
+    InitializeObstacleData((u8*)this);
+    *(Pose12*)&mtx.rot.x = *(Pose12*)&restPose;
+    CollVolume::Transform();
+    RigidBody::Reset();
+    chainArmed = 1;
+    u234 = u235;
 }
 
 extern "C" {
@@ -982,13 +980,12 @@ Obstacle::~Obstacle(void) { lbl_8055E5E4 = 0; }
 #pragma pop
 
 FencePole::FencePole(void) {
-    FencePole* p = this;
     if (!lbl_8055E5EC) {
         lbl_8055E5F0 = 0;
     }
-    p->index = lbl_8055E5EC++;
-    lbl_80435628[p->index] = (u8*)p;
-    p->ropeIndex = -1;
+    index = lbl_8055E5EC++;
+    lbl_80435628[index] = (u8*)this;
+    ropeIndex = -1;
 }
 
 FencePole::~FencePole(void) {
@@ -1073,9 +1070,8 @@ void fn_801C1CBC(s32 sys, int nv, FenceVert* v, int ne, FenceEdge* e, int np, Fe
 #pragma push
 #pragma opt_lifetimes off
 void FencePole::Reset(void) {
-    FencePole* p = this;
-    ((Obstacle*)p)->Obstacle::Reset();
-    if (p->index == lbl_8055E5EC - 1 && lbl_8055E5F0) {
+    Obstacle::Reset();
+    if (index == lbl_8055E5EC - 1 && lbl_8055E5F0) {
         FenceVert verts[320];
         FenceEdge edges[320];
         FencePin pins[64];
@@ -1213,16 +1209,15 @@ static inline void WriteFencePose(u8* buf, u8* p) {
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
 // draw falls between physics steps) and part id; links also work out both anchor points.
 void FencePole::vf28(u8* buf) {
-    FencePole* p = this;
-    WriteFencePose(buf, (u8*)p);
-    if (((u8*)p->prev)) {
+    WriteFencePose(buf, (u8*)this);
+    if (((u8*)prev)) {
         ValVec3 a;
-        ObRotate(&a, (f32*)&p->mtx.rot.x, (ValVec3*)&p->anchor);
-        a.x += p->mtx.pos.x;
-        a.y += p->mtx.pos.y;
-        a.z += p->mtx.pos.z;
+        ObRotate(&a, (f32*)&mtx.rot.x, (ValVec3*)&this->anchor);
+        a.x += mtx.pos.x;
+        a.y += mtx.pos.y;
+        a.z += mtx.pos.z;
         const ValVec3* anchor;
-        u8* o = ((u8*)p->prev);
+        u8* o = ((u8*)prev);
         ValVec3 b;
         anchor = (const ValVec3*)(o + 0x244);
         ObRotate(&b, (const f32*)(o + 0x3C), anchor);
