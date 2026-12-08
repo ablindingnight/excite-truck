@@ -60,14 +60,14 @@ struct ValTable;
 class DriverInterface {
 public:
     DriverInterface(void);
-    virtual void SetGear(int g) = 0;     // 0x8
+    virtual void SetMaxGear(int g) = 0;  // 0x8
     virtual f32 Steer(void) = 0;         // 0xC
     virtual f32 Throttle(void) = 0;      // 0x10
     virtual f32 Brake(void) = 0;         // 0x14
-    virtual f32 Grip(void) = 0;          // 0x18
+    virtual f32 ClutchEngagement(void) = 0;  // 0x18
     virtual f32 vf1C(void) = 0;          // 0x1C
-    virtual s32 MaxGear(void) = 0;       // 0x20
-    virtual void SetMaxGear(s32 g) = 0;  // 0x24
+    virtual s32 Gear(void) = 0;          // 0x20
+    virtual void SetGear(s32 g) = 0;     // 0x24
     virtual void SetThrottle(f32 v) = 0;  // 0x28
     virtual u8 vf2C(void) = 0;           // 0x2C
     virtual u8 vf30(void) = 0;           // 0x30
@@ -98,14 +98,14 @@ public:
     PhysDriver(int i);
     void Init(void);
     void Update(f32 dt);
-    virtual void SetGear(int g);
+    virtual void SetMaxGear(int g);
     virtual f32 Steer(void);
     virtual f32 Throttle(void);
     virtual f32 Brake(void);
-    virtual f32 Grip(void);
+    virtual f32 ClutchEngagement(void);
     virtual f32 vf1C(void);
-    virtual s32 MaxGear(void);
-    virtual void SetMaxGear(s32 g);
+    virtual s32 Gear(void);
+    virtual void SetGear(s32 g);
     virtual void SetThrottle(f32 v);
     virtual u8 vf2C(void);
     virtual u8 vf30(void);
@@ -135,7 +135,7 @@ public:
     f32 steerAdd;   // offset 0x10
     f32 brake;      // offset 0x14
     f32 brakeAdd;   // offset 0x18
-    f32 grip;       // offset 0x1C
+    f32 clutchInput;  // offset 0x1C
     f32 throttle;   // offset 0x20
     f32 throttleAdd;  // offset 0x24
     f32 eBrakeInput;        // offset 0x28
@@ -148,8 +148,8 @@ public:
     f32 brkDead;      // offset 0x44
     f32 brkOver;      // offset 0x48
     f32 brkSpeed;     // offset 0x4C
-    s32 maxGear;    // offset 0x50
-    s32 gear;       // offset 0x54
+    s32 gear;       // offset 0x50
+    s32 maxGear;    // offset 0x54
     u8 hornHeld;         // offset 0x58
     u8 shiftHeld;         // offset 0x59
     u8 reverseHeld;         // offset 0x5A
@@ -474,15 +474,15 @@ inline void PhysDriver::Update(f32 dt) {
     }
     if (fn_801A8EE4(&clutchButton)) {
         if (IsBindingPressed(&clutchButton)) {
-            grip += 10.0f * dt;
-        } else if (grip > 0.0f) {
-            grip = Max(grip - 5.0f * dt, 0.0f);
+            clutchInput += 10.0f * dt;
+        } else if (clutchInput > 0.0f) {
+            clutchInput = Max(clutchInput - 5.0f * dt, 0.0f);
         }
-        if (grip > 1.0f) {
-            grip = 1.0f;
+        if (clutchInput > 1.0f) {
+            clutchInput = 1.0f;
         }
     } else {
-        grip = GetJoystickAxisValue(&clutchButton);
+        clutchInput = GetJoystickAxisValue(&clutchButton);
     }
     helpHeld = IsBindingPressed(&helpButton);
     {
@@ -518,15 +518,15 @@ inline void PhysDriver::Update(f32 dt) {
     if (!freeShift) {
         if (IsBindingPressed(&upshiftButton)) {
             if (!shiftHeld) {
-                if (maxGear < gear) {
-                    maxGear++;
+                if (gear < maxGear) {
+                    gear++;
                 }
                 shiftHeld = 1;
             }
         } else if (IsBindingPressed(&downshiftButton)) {
             if (!shiftHeld) {
-                if (maxGear > -1) {
-                    maxGear--;
+                if (gear > -1) {
+                    gear--;
                 }
                 shiftHeld = 1;
             }
@@ -536,14 +536,14 @@ inline void PhysDriver::Update(f32 dt) {
     } else {
         int k;
         shiftHeld = 0;
-        maxGear = 0;
-        for (k = 0; k < gear; k++) {
+        gear = 0;
+        for (k = 0; k < maxGear; k++) {
             if (IsBindingPressed(&freeG[k])) {
-                maxGear = k + 1;
+                gear = k + 1;
             }
         }
         if (IsBindingPressed(&freeRev)) {
-            maxGear = -1;
+            gear = -1;
         }
     }
     UpdateRumbleEffects(this);
@@ -816,15 +816,15 @@ inline PhysDriver::PhysDriver(int i) {
     brkDead = 0.1f;
     brkSpeed = 1.0f;
     brkOver = 0.1f;
-    maxGear = 0;
     gear = 0;
+    maxGear = 0;
     steer = 0.0f;
     steerAdd = 0.0f;
     brake = 0.0f;
     throttle = 0.0f;
     brakeAdd = 0.0f;
     throttleAdd = 0.0f;
-    grip = 0.0f;
+    clutchInput = 0.0f;
     eBrakeInput = 0.0f;
     hornHeld = 0;
     throttleJustPressed = 0;
@@ -890,10 +890,10 @@ void PhysDriver::SetRumbleC(f32 a, f32 b) {
     rumC[1] = b;
 }
 
-void PhysDriver::SetGear(int g) {
-    gear = g;
-    if (maxGear > g) {
-        maxGear = g;
+void PhysDriver::SetMaxGear(int g) {
+    maxGear = g;
+    if (gear > g) {
+        gear = g;
     }
 }
 
@@ -912,17 +912,17 @@ f32 PhysDriver::Throttle(void) { return MIN(throttle + throttleAdd, 1.0f); }
 
 f32 PhysDriver::Brake(void) { return MIN(brake + brakeAdd, 1.0f); }
 
-f32 PhysDriver::Grip(void) {
-    f32 t = 1.1f - 1.2f * grip;
+f32 PhysDriver::ClutchEngagement(void) {
+    f32 t = 1.1f - 1.2f * clutchInput;
     t = MAX(0.0f, t);
     return MIN(1.0f, t);
 }
 
 f32 PhysDriver::vf1C(void) { return eBrakeInput; }
 
-s32 PhysDriver::MaxGear(void) { return maxGear; }
+s32 PhysDriver::Gear(void) { return gear; }
 
-void PhysDriver::SetMaxGear(s32 g) { maxGear = g; }
+void PhysDriver::SetGear(s32 g) { gear = g; }
 
 void PhysDriver::SetThrottle(f32 v) {
     v = MIN(1.0f, v);
