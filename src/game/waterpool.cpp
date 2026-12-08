@@ -525,21 +525,10 @@ extern "C" void fn_8029CD14(void) {
 
 static inline f32 SqrtF(f32 v) { return (f32)sqrt(v); }
 
-// Helper names unproven: vector steps as the target evaluates them.
-static inline void AddScaledV3(void* o_, const void* a_, f32 s) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    o[0] += a[0] * s;
-    o[1] += a[1] * s;
-    o[2] += a[2] * s;
-}
-static inline void MadV3(void* o_, const void* a_, const void* b_, f32 s) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    const f32* b = (const f32*)b_;
-    o[0] = a[0] + b[0] * s;
-    o[1] = a[1] + b[1] * s;
-    o[2] = a[2] + b[2] * s;
+static inline void MadT(Vec* o, const Vec* a, const Vec* b, f32 s) {
+    o->x = a->x + b->x * s;
+    o->y = a->y + b->y * s;
+    o->z = a->z + b->z * s;
 }
 // Helper name unproven: arguments read right to left, stores left to right.
 static inline void SetVP(ValPoint* p, f32 x, f32 y) {
@@ -570,7 +559,7 @@ extern "C" void fn_8029CD48(WaterCar* car) {
         v.z = car->vel.z + car->axes[0].z * kick;
         up = 5.0f < up ? 5.0f : up;
         ValPoint flat;
-        MadV3(&v.x, &v.x, &car->axes[1].x, up);
+        MadT(&v, &v, &car->axes[1], up);
         SetVP(&flat, car->vel.x, car->vel.z);
         f32 s = SqrtF(flat.x * flat.x + flat.y * flat.y);
         int n = (int)(0.25f * s) < 6 ? (int)(0.25f * s) : 6;
@@ -590,18 +579,6 @@ extern "C" void fn_8029CD48(WaterCar* car) {
     }
 }
 
-// Helper name unproven: arguments read right to left, stores go x, y, z.
-static inline void SetV3(void* o_, f32 x, f32 y, f32 z) {
-    f32* o = (f32*)o_;
-    o[0] = x;
-    o[1] = y;
-    o[2] = z;
-}
-static inline void MadT(Vec* o, const Vec* a, const Vec* b, f32 s) {
-    o->x = a->x + b->x * s;
-    o->y = a->y + b->y * s;
-    o->z = a->z + b->z * s;
-}
 
 static inline f32 Mag2(f32 x, f32 y) { return (f32)sqrt(x * x + y * y); }
 
@@ -632,7 +609,7 @@ WaterPool::WaterPool(const PoolDesc* d, const PoolGeom* g, const char* texName) 
     f32 iy = 1.0f / (ny - 1);
     dyx = g->up.x * iy;
     dyz = g->up.y * iy;
-    SetV3(&center, g->origin.x + 0.5f * (g->right.x + g->up.x), g->origin.y, g->origin.z + 0.5f * (g->right.y + g->up.y));
+    SetVec(&center, g->origin.x + 0.5f * (g->right.x + g->up.x), g->origin.y, g->origin.z + 0.5f * (g->right.y + g->up.y));
     radius = PSVECDistance((const Vec*)&center, (const Vec*)&origin);
     verts = new ("water vcache") PoolVtx[nx * 2];
     tex = fn_802CAC28(texName, 0);
