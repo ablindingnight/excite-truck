@@ -40,7 +40,7 @@ extern "C" Sound2D* CreateSound2D(const char* name, int flags);
 namespace {
 struct MusicTrack {
     char name[0x20];  // offset 0x0
-    Sound2D* snd;     // offset 0x20
+    Sound2D* snd[1];  // offset 0x20, one per part (a song has one part)
 };
 }  // namespace
 
@@ -67,8 +67,6 @@ const char* lbl_8055B5D4 = "mus_postrace.sng";
 
 extern "C" {
 
-#pragma push
-#pragma ppc_unroll_instructions_limit 40
 void UpdateMusicVolume(void) {
     f32 v = lbl_8055EE48 * lbl_8055EE4C;
     if (lbl_8055EE58) {
@@ -77,8 +75,10 @@ void UpdateMusicVolume(void) {
         }
         fn_80210510(v);
         for (int i = 0; i < 3; i++) {
-            if (gRaceMusicTracks[i].snd) {
-                gRaceMusicTracks[i].snd->SetVolume(0.0f);
+            for (int part = 0; part < 1; part++) {
+                if (gRaceMusicTracks[i].snd[part]) {
+                    gRaceMusicTracks[i].snd[part]->SetVolume(0.0f);
+                }
             }
         }
     } else {
@@ -88,13 +88,14 @@ void UpdateMusicVolume(void) {
         }
         fn_80210510(0.0f);
         for (int i = 0; i < 3; i++) {
-            if (gRaceMusicTracks[i].snd) {
-                gRaceMusicTracks[i].snd->SetVolume(lbl_8055EE40 ? 0.2f * music : music);
+            for (int part = 0; part < 1; part++) {
+                if (gRaceMusicTracks[i].snd[part]) {
+                    gRaceMusicTracks[i].snd[part]->SetVolume(lbl_8055EE40 ? 0.2f * music : music);
+                }
             }
         }
     }
 }
-#pragma pop
 
 /* Helper name unproven */
 struct HeapGuard {
@@ -142,11 +143,11 @@ void LoadMusicTracks(void) {
             fn_802064D0(gTrackMusicSongName);
             for (int part = 0; part < 1; part++) {
                 if (t->name[0]) {
-                    t->snd = CreateSound2D(t->name, 0);
+                    t->snd[part] = CreateSound2D(t->name, 0);
                 }
-                if (t->snd) {
-                    t->snd->SetPan(0.0f);
-                    t->snd->SetDepth(0.0f);
+                if (t->snd[part]) {
+                    t->snd[part]->SetPan(0.0f);
+                    t->snd[part]->SetDepth(0.0f);
                 }
             }
             *loaded = 1;
@@ -169,10 +170,12 @@ void StopMusicAndCleanup(void) {
     gGoalLineSound = NULL;
     fn_802103BC();
     for (int i = 0; i < 3; i++) {
-        if (gRaceMusicTracks[i].snd) {
-            gRaceMusicTracks[i].snd->Stop();
-            delete gRaceMusicTracks[i].snd;
-            gRaceMusicTracks[i].snd = NULL;
+        for (int part = 0; part < 1; part++) {
+            if (gRaceMusicTracks[i].snd[part]) {
+                gRaceMusicTracks[i].snd[part]->Stop();
+                delete gRaceMusicTracks[i].snd[part];
+                gRaceMusicTracks[i].snd[part] = NULL;
+            }
         }
     }
     ReleaseResourceSet(gTrackMusicSongName);
@@ -263,12 +266,18 @@ void UpdateMusicState(void) {
                     sting = 1;
                 }
             }
-            if (t->snd && !sting) {
-                t->snd->PlayLoop();
-                t->snd->SetPitch(1.0f);
+            for (int part = 0; part < 1; part++) {
+                if (t->snd[part] && !sting) {
+                    t->snd[part]->PlayLoop();
+                    t->snd[part]->SetPitch(1.0f);
+                }
             }
-        } else if (t->snd) {
-            t->snd->Stop();
+        } else {
+            for (int part = 0; part < 1; part++) {
+                if (t->snd[part]) {
+                    t->snd[part]->Stop();
+                }
+            }
         }
     }
     fn_80210688(0);
