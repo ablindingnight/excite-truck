@@ -933,7 +933,7 @@ void ResultsOverlay::DrawMenu(void) {
                 button.pos.y -= 0.5f * button.h * pulse;
                 button.w *= kOverlayFullScale.value + pulse;
                 button.h *= kOverlayFullScale.value + pulse;
-                button.color = (button.color & 0xFF0000) | (alpha << 24) | (button.color & 0xFFFF);
+                button.color = ARGB(alpha, button.color >> 16, button.color >> 8, button.color);
                 fn_80147940(layout, &button, "menu_artset", 1);
             }
             fn_801476C4(&text);
