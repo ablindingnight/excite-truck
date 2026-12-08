@@ -16,10 +16,9 @@ extern "C" {
 u8 fn_8012F7E0(char c) {
     static u8 init = 1;
     if (init) {
-        int i;
         init = 0;
         memset(lbl_80422F40, 0xFF, sizeof(lbl_80422F40));
-        for (i = 0; i < 64; i++) {
+        for (int i = 0; i < 64; i++) {
             lbl_80422F40[lbl_8032AFE0[i]] = i;
         }
     }
@@ -29,11 +28,9 @@ u8 fn_8012F7E0(char c) {
 u32 fn_8012F968(const char* s) {
     const char* p = s;
     u32 v = 0;
-    int i;
-    for (i = 0; i < 4; i++, p++) {
-        u8 d;
+    for (int i = 0; i < 4; i++, p++) {
         v <<= 6;
-        d = fn_8012F7E0(*p);
+        u8 d = fn_8012F7E0(*p);
         if (!(d & 0xC0)) {
             v |= d;
         } else {
@@ -47,16 +44,13 @@ u32 fn_8012F968(const char* s) {
 int DecodeBase64String(u8* out, s32 size, const char* in) {
     s32 len = strlen(in);
     int ok = 1;
-    s32 i;
-    s32 n;
     if (len & 3) {
         return 0;
     }
-    for (i = 0, n = 0; i < len && n < size; i += 4) {
+    for (s32 i = 0, n = 0; i < len && n < size; i += 4) {
         u32 v = fn_8012F968(in + i);
-        int shift;
         if (!(v & 0xFF000000)) {
-            for (shift = 16; n < size && shift >= 0; shift -= 8) {
+            for (int shift = 16; n < size && shift >= 0; shift -= 8) {
                 out[n++] = v >> shift;
             }
         } else {
