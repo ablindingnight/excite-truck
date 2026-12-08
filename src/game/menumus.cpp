@@ -19,8 +19,6 @@ u8 fn_802104B8(void);
 void fn_80210688(int a);
 }  // extern "C"
 u8 fn_8000D75C(void);
-extern "C" {
-}  // extern "C"
 int fn_80009C84(void);
 extern "C" {
 int fn_801B85CC(void);   // race over
@@ -121,8 +119,8 @@ void LoadMusicTracks(void) {
     lbl_8055EE4C = 1.0f;
     lbl_8055EE50 = 1.0f;
     lbl_8055EE54 = 1.0f;
-    MusicTrack* t = lbl_80489BE0;
-    for (int i = 0; i < 3; i++, t++) {
+    for (int i = 0; i < 3; i++) {
+        MusicTrack* t = &lbl_80489BE0[i];
         const char* song = NULL;
         u8* loaded = NULL;
         switch (i) {
@@ -171,12 +169,11 @@ void StopMusicAndCleanup(void) {
     }
     lbl_8055EE38 = NULL;
     fn_802103BC();
-    MusicTrack* t = lbl_80489BE0;
-    for (int i = 0; i < 3; i++, t++) {
-        if (t->snd) {
-            t->snd->Stop();
-            delete t->snd;
-            t->snd = NULL;
+    for (int i = 0; i < 3; i++) {
+        if (lbl_80489BE0[i].snd) {
+            lbl_80489BE0[i].snd->Stop();
+            delete lbl_80489BE0[i].snd;
+            lbl_80489BE0[i].snd = NULL;
         }
     }
     fn_8012E498(lbl_80489C50);
@@ -206,17 +203,14 @@ void UpdateMusicState(void) {
     }
     lbl_8055EE58 = fn_802104B8();
     lbl_8055EE40 = fn_8000D75C();
-    int loading;
-    int over;
     MusicTrack* t;
     int pre;
-    int track;
-    loading = 0;
+    int loading = 0;
     if (IsLoadingActive() && !fn_80009C84()) {
         loading = 1;
     }
     pre = loading;
-    over = 1;
+    int over = 1;
     if (!fn_801B85CC() && !fn_80009C84()) {
         over = 0;
     }
@@ -226,7 +220,7 @@ void UpdateMusicState(void) {
         lbl_8055EE46 = 1;
         pre = lbl_8055EE45;
     }
-    track = 0;
+    int track = 0;
     if (pre) {
         track = 1;
     } else if (over) {
@@ -301,17 +295,15 @@ void fn_8020C918(int) {}
 void fn_8020C91C(int) {}
 
 void LoadTrackMusic(const char* track) {
-    MusicTrack* t;
     const char* name = track;
     int i;
-    int alt;
     fn_801345D8(lbl_80489C50, 0x20, "mus_%s.sng", track);
     fn_8012DDA8(lbl_80489C50);
     fn_8012DDA8(lbl_8055B5D0);
     fn_8012DDA8(lbl_8055B5D4);
-    t = lbl_80489BE0;
-    for (i = 0; i < 3; i++, t++) {
-        for (alt = 0; alt < 1; alt++) {
+    for (i = 0; i < 3; i++) {
+        MusicTrack* t = &lbl_80489BE0[i];
+        for (int alt = 0; alt < 1; alt++) {
             switch (i) {
             case 0:
                 fn_801345D8(t->name, 0x20, "mus_%s%s.sfx", name, alt == 1 ? ".2" : "");
@@ -328,7 +320,3 @@ void LoadTrackMusic(const char* track) {
 }
 
 }  // extern "C"
-
-// NonMatching: LoadMusicTracks still issues the hoisted constant 1 one store later than the target; case 2
-// there loads song before the loaded flag (swapping it here fixes that row but lowers objdiff's score until
-// the constant also moves). UpdateMusicVolume is now exact.
