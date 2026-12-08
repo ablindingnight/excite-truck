@@ -3460,24 +3460,22 @@ void fn_8018A750(CarBody* p) {
         int n = p->mesh->nAerials;
         int ne = p->mesh->nAerials;  // edge count read on its own (retail keeps it in r8 across the loop)
         int nv = n * 2;
-        int i = 0;
-        if (n > 0) {
-            for (; i < p->mesh->nAerials; i++) {
-                // indexed (not through a SprVert* local): the copy then re-rounds w34/w30 (retail frsp f3,f5 / f2,f4)
-                verts[i * 2].pos.v[0] = p->world.pos.x;
-                verts[i * 2].pos.v[1] = p->world.pos.y;
-                verts[i * 2].pos.v[2] = p->world.pos.z;
-                verts[i * 2].w34 = 1.0f;
-                verts[i * 2].w30 = 0.5f;
-                verts[i * 2 + 1] = verts[i * 2];
-                edges[i].a = i * 2;
-                edges[i].b = i * 2 + 1;
-                edges[i].extra = 0.0f;
-                edges[i].stiff = 1.0f - p->mesh->aerials[i].unkA8;
-                pins[i].idx = i * 2;
-                pins[i].mtx = (u8*)&p->world;
-                pins[i].at = 0;
-            }
+        for (int i = 0; i < p->mesh->nAerials; i++) {
+            const RVec3& pos = p->world.pos;
+            // indexed (not through a SprVert* local): the copy then re-rounds w34/w30 (retail frsp f3,f5 / f2,f4)
+            verts[i * 2].pos.v[0] = pos.x;
+            verts[i * 2].pos.v[1] = pos.y;
+            verts[i * 2].pos.v[2] = pos.z;
+            verts[i * 2].w34 = 1.0f;
+            verts[i * 2].w30 = 0.5f;
+            verts[i * 2 + 1] = verts[i * 2];
+            edges[i].a = i * 2;
+            edges[i].b = i * 2 + 1;
+            edges[i].extra = 0.0f;
+            edges[i].stiff = 1.0f - p->mesh->aerials[i].unkA8;
+            pins[i].idx = i * 2;
+            pins[i].mtx = (u8*)&p->world;
+            pins[i].at = 0;
         }
         fn_801C1CBC(p->f26C8, nv, verts, n, edges, ne, pins);
     }
