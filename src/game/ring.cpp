@@ -160,17 +160,7 @@ MechaSimpleArray<RingSet> gRingSets;
 
 #define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
 
-static inline void StrCopyN(char* d, const char* s) {
-    const char* src = s;
-    char* dst = d;
-    int n = 30;
-    while ((*dst++ = *src++) != 0) {
-        if (--n <= 0) {
-            dst[-1] = 0;
-            break;
-        }
-    }
-}
+#include "game/strcopy.h"
 
 inline void RingType::Make(int i) {
     if (radiusScoreMode) {
@@ -226,7 +216,7 @@ inline void RingSet::Load(ValueNode* n) {
     if (n->Has("name")) {
         ValueNode* c;
         int j;
-        StrCopyN(name, n->GetValue("name"));
+        SafeStrCopy(name, n->GetValue("name"), sizeof(name));
         first = gRings.count;
         count = 0;
         for (j = 0; (c = n->GetChildAt(j)) != 0; j++) {
