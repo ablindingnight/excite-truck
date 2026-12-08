@@ -55,13 +55,7 @@ extern s32 gPhysicsFrame;  // frame counter
 extern f32 gPhysicsTime;  // current time
 extern f32 __float_epsilon[];
 
-static inline s32 LoadScoreTex(void) {
-    return LoadTextureByName("betatex2.tex", 0);
-}
 
-static inline GameSound* LoadGradeSound(void) {
-    return CreateSound2D("gradeup.sfx", 1);
-}
 
 // Interval timer on the race clock; its inline methods are shared with zone and crushmaster.
 #include "game/timer.h"
@@ -78,7 +72,7 @@ public:
 
 class ScoreOverlay : public Overlay {
 public:
-    ScoreOverlay(void) { tex = LoadScoreTex(); }
+    ScoreOverlay(void) { tex = LoadTextureByName("betatex2.tex", 0); }
     virtual ~ScoreOverlay(void);
     virtual void Update(int player, int score);
 
@@ -105,7 +99,7 @@ public:
 class GradeOverlay : public Overlay {
 public:
     GradeOverlay(void) : popTimer(0.8f), fadeTimer(0.5f) {
-        sound = LoadGradeSound();
+        sound = CreateSound2D("gradeup.sfx", 1);
         for (int i = 0; i < sizeof(grades) / sizeof(grades[0]); i++) {
             grades[i] = -1;
         }
