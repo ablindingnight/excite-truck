@@ -680,45 +680,32 @@ void UpdateWaterPool(WaterPool* p) {
     UpdateWaterSimulation(p);
 }
 
-/* Helper name unproven. */
-static inline void DrawWaterStrip(WaterPool* p, PoolVtx** rows, int j, int& i) {
-    PoolVtx* a;
-    PoolVtx* b;
-    a = rows[j & 1];
-    b = rows[1 - (j & 1)];
-    for (i = 0; i < p->nx; i++) {
-        SetPoolVertex(p, (PoolVtx*)((u8*)a + i * (int)sizeof(PoolVtx)), i, j);
-        const PoolVtx& vertexBack = *(const PoolVtx*)((const u8*)b + i * (int)sizeof(PoolVtx));
-        const f32 xBack = vertexBack.pos.x;
-        const f32 vBack = vertexBack.t;
-        const f32 uBack = vertexBack.s;
-        fn_802C8E00(xBack, vertexBack.pos.y, vertexBack.pos.z, uBack, vBack, vertexBack.color, i > 0);
-        const PoolVtx& vertexFront = *(const PoolVtx*)((const u8*)a + i * (int)sizeof(PoolVtx));
-        const f32 xFront = vertexFront.pos.x;
-        const f32 vFront = vertexFront.t;
-        const f32 uFront = vertexFront.s;
-        fn_802C8E00(xFront, vertexFront.pos.y, vertexFront.pos.z, uFront, vFront, vertexFront.color, i > 0);
-    }
-}
+/* Helper names unproven: one textured vertex (boostman.cpp has one like it), and one of the pool's. */
+static inline void Vertex(const Vec& q, f32 u, f32 v, u32 c, int idx) { fn_802C8E00(q.x, q.y, q.z, u, v, c, idx); }
+
+static inline void DrawVertex(const PoolVtx& v, int idx) { Vertex(v.pos, v.s, v.t, v.color, idx); }
 
 void DrawWaterPool(WaterPool* p) {
-    int i = (p->ny - 1) * (p->nx * 2);
+    int n = (p->ny - 1) * (p->nx * 2);
+    int i;
     const VecMatrix* cam = GetCameraMatrix();
     p->eye.x = cam->origin.x;
     p->eye.y = cam->origin.y;
     p->eye.z = cam->origin.z;
     BeginTexturedDrawWorld(p->tex);
-    if (BeginStripDraw(i)) {
+    if (BeginStripDraw(n)) {
         PoolVtx* rows[2];
-        PoolVtx* first = p->verts;
-        rows[0] = first;
-        rows[1] = first + p->nx;
+        rows[0] = p->verts;
+        rows[1] = p->verts + p->nx;
         for (i = 0; i < p->nx; i++) {
-            SetPoolVertex(p, (PoolVtx*)((u8*)first + i * (int)sizeof(PoolVtx)), i, 0);
+            SetPoolVertex(p, &rows[0][i], i, 0);
         }
-        PoolVtx** table = &rows[0];
         for (int j = 1; j < p->ny; j++) {
-            DrawWaterStrip(p, table, j, i);
+            for (i = 0; i < p->nx; i++) {
+                SetPoolVertex(p, &rows[j & 1][i], i, j);
+                DrawVertex(rows[1 - (j & 1)][i], i > 0);
+                DrawVertex(rows[j & 1][i], i > 0);
+            }
         }
         fn_802C8E48();
     }
