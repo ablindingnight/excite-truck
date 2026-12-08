@@ -1353,8 +1353,7 @@ void CarUIScreen::DrawLights(void) {
     Vec z;
     Vec y;
     Vec x;
-    int i = 0;
-    for (; i < 4u; i++) {
+    for (int i = 0; i < sizeof(dirs) / sizeof(dirs.d[0]) + 1; i++) {
         f = *fn_802C86DC();
         f.b.v[1].y = 1.0f;
         f.b.v[0].y = 0.0f;
