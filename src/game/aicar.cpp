@@ -2567,8 +2567,6 @@ static inline void FollowingLineValue(u8* d, f32 gap, f32 dir, f32 cur, f32& res
 // Following: while the driver tails another car (0xFC), pick the side to pass on, ease the lateral line toward a
 // point beside it and match its speed; then pull the target point toward the follow line by the follow weight,
 // which fades out once the car is no longer close.
-// PROVISIONAL: actual scaled follow-width margin, original helper existence unproven.
-static inline f32 FollowingLateralMargin(f32 w) { return 0.6f * (lbl_8055A488 + w); }
 
 void fn_80197BD0(u8* d, u8* out) {
     int fade = 1;
@@ -2590,7 +2588,8 @@ void fn_80197BD0(u8* d, u8* out) {
             side = F32(d, 0xF8);
             off = side - F32(d, 0x108);
             f64 sideMagnitude = __fabs(side);
-            int wide = (f32)sideMagnitude > F32(d, 0x274) - FollowingLateralMargin(w);
+            f32 margin = 0.6f * (lbl_8055A488 + w);
+            int wide = (f32)sideMagnitude > F32(d, 0x274) - margin;
             if (wide && SignDiffers(off, side) && !mine) {
                 off = side > 0.0f ? 1.0f : -1.0f;
             }
