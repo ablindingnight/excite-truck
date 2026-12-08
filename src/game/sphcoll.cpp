@@ -1503,12 +1503,11 @@ void CollideTubeFlatSphere(u8* p, u8* q) {
     fn_8019CE3C(q, (u32)p);
 }
 
-void fn_801A1F44(RVec3* out, u8* q);
+RVec3 fn_801A1F44(u8* q);
 
 // Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
 void CollideFlatSphereBox(u8* p, u8* q, const RVec3* a, const RVec3* b) {
-    RVec3 c;
-    fn_801A1F44(&c, q);
+    RVec3 c = fn_801A1F44(q);
     f32 d[3];
     d[0] = c.x - ((FlatSphereShape*)p)->f34;
     d[1] = c.y - ((FlatSphereShape*)p)->f38;
@@ -1926,7 +1925,7 @@ int IntersectRayBox(const RVec3* from, const RVec3* dir, f32* t, const RMtx* m, 
 
 // One box half-axis: direction and extent.
 struct BoxAxis {
-    PVec3A dir;
+    PlainRVec3 dir;
     f32 ext;
 };
 
@@ -1951,17 +1950,11 @@ static inline BoxAxis& BoxHalfAxisAt(BoxAxis* axes, u32 index) { return axes[ind
 int CollideTubeBoxEdges(u8* p, u8* q) {
     TubeShape* t;
     RMtx fr = *(RMtx*)VE(q)->v50();
-    const f32 halfX = LoadF(&((BoxShape*)q)->half.x);
-    const f32 halfY = LoadF(&((BoxShape*)q)->half.y);
-    const f32 halfZ = LoadF(&((BoxShape*)q)->half.z);
+    const f32 halfX = ((BoxShape*)q)->half.x;
+    const f32 halfY = ((BoxShape*)q)->half.y;
+    const f32 halfZ = ((BoxShape*)q)->half.z;
     bool hit = false;
-    BoxAxis ax[3] = {0};
-    ax[0].dir = *(PVec3A*)&fr.rot.x.x;
-    ax[0].ext = halfX;
-    ax[1].dir = *(PVec3A*)&fr.rot.y.x;
-    ax[1].ext = halfY;
-    ax[2].dir = *(PVec3A*)&fr.rot.z.x;
-    ax[2].ext = halfZ;
+    BoxAxis ax[3] = {{fr.rot.x, halfX}, {fr.rot.y, halfY}, {fr.rot.z, halfZ}};
     int i;
     for (i = 0; i < 3; i++) {
         if (i == 1) {
@@ -1972,25 +1965,25 @@ int CollideTubeBoxEdges(u8* p, u8* q) {
         BoxAxis* ab = &ax[(i + 2) % 3];
         int j;
         BoxAxis& ai = BoxHalfAxisAt(ax, i);
-        e.axis.x = ai.dir.v[0];
-        e.axis.y = ai.dir.v[1];
-        e.axis.z = ai.dir.v[2];
-        e.a.x = aa->dir.v[0];
-        e.a.y = aa->dir.v[1];
-        e.a.z = aa->dir.v[2];
-        e.b.x = ab->dir.v[0];
-        e.b.y = ab->dir.v[1];
-        e.b.z = ab->dir.v[2];
+        e.axis.x = ai.dir.x;
+        e.axis.y = ai.dir.y;
+        e.axis.z = ai.dir.z;
+        e.a.x = aa->dir.x;
+        e.a.y = aa->dir.y;
+        e.a.z = aa->dir.z;
+        e.b.x = ab->dir.x;
+        e.b.y = ab->dir.y;
+        e.b.z = ab->dir.z;
         for (j = 0; j < 4; j++) {
             e.pos = fr.pos;
             f32 k = (aa->ext - 0.75f) * ((j & 1) ? -1.0f : 1.0f);
-            e.pos.x += aa->dir.v[0] * k;
-            e.pos.y += aa->dir.v[1] * k;
-            e.pos.z += aa->dir.v[2] * k;
+            e.pos.x += aa->dir.x * k;
+            e.pos.y += aa->dir.y * k;
+            e.pos.z += aa->dir.z * k;
             k = (ab->ext - 0.75f) * ((j & 2) ? -1.0f : 1.0f);
-            e.pos.x += ab->dir.v[0] * k;
-            e.pos.y += ab->dir.v[1] * k;
-            e.pos.z += ab->dir.v[2] * k;
+            e.pos.x += ab->dir.x * k;
+            e.pos.y += ab->dir.y * k;
+            e.pos.z += ab->dir.z * k;
             t = new (lbl_80435020) TubeShape(((BoxShape*)q)->owner, (const RMtx*)&e, LoadF(&((BoxShape*)q)->stiff),
                                              LoadF(&((BoxShape*)q)->skin), 0.75f, LoadF(&ai.ext));
             hit |= CollideTubes((u8*)t, p, 1, q);
@@ -2633,8 +2626,7 @@ static inline f32 CentreDist2(u8* p, u8* q) {
 
 // d = p's frame centre relative to box q's centre.
 static inline void FromBoxCentre(RVec3* d, u8* p, u8* q) {
-    RVec3 c;
-    fn_801A1F44(&c, q);
+    RVec3 c = fn_801A1F44(q);
     RMtx* fp = ((SphereGroup*)p)->frame;
     d->x = fp->pos.x - c.x;
     d->y = fp->pos.y - c.y;
@@ -3149,9 +3141,9 @@ int BoxShape::vf18(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
     return 0;
 }
 
-void fn_801A1F44(RVec3* out, u8* q) {
+RVec3 fn_801A1F44(u8* q) {
     RMtx* o = (RMtx*)VE(q)->v50();
-    *(PVec3A*)out = *(PVec3A*)&o->pos;
+    return o->pos;
 }
 
 // Axis-aligned bounds of the box: its 8 corners (+-hx, +-hy, +-hz) through the volume's frame.
@@ -3215,9 +3207,7 @@ OrientedBoxShape::OrientedBoxShape(const RMtx* a, const RVec3& c, CollVolume* b,
 // Takes the frame's rotation (0x44), then the world centre (0x68) = frame * local centre (0x38).
 void OrientedBoxShape::vf0C(void) {
     RMtx* f = this->frame;
-    ((PVec3A*)&this->rot)[0] = ((PVec3A*)&f->rot)[0];
-    ((PVec3A*)&this->rot)[1] = ((PVec3A*)&f->rot)[1];
-    ((PVec3A*)&this->rot)[2] = ((PVec3A*)&f->rot)[2];
+    this->rot = f->rot;
     MulVec((RVec3*)&this->world, (RVec3*)&this->centre, f);
     this->world.x = this->world.x + f->pos.x;
     this->world.y = this->world.y + f->pos.y;

@@ -268,7 +268,7 @@ public:
     virtual u8* vf54(void);
     virtual ~OrientedBoxShape(void);
     PlainRVec3 centre;   // offset 0x38
-    f32 rot[9];          // offset 0x44: its own copy of the frame's rotation (vf54)
+    RMat33 rot;          // offset 0x44: its own copy of the frame's rotation (vf54)
     PlainRVec3 world;    // offset 0x68: world centre
 };
 
