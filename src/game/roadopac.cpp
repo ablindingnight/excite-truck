@@ -2,6 +2,7 @@
 // and, when an editable copy exists, writing grey values into it at world positions (mapped to texels around
 // the centre) and saving it as "roadopac.tga". Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 
 extern "C" {
 int fn_8012C33C(const char* name);         // resource exists
@@ -76,7 +77,7 @@ void fn_802C21C0(void) {
 
 void fn_802C21DC(int x, int z, u32 v) {
     if (lbl_8055FB54) {
-        u32 c = ((v & 0xFF) | ((v & 0xFF) << 8)) | ((v << 24) | ((v & 0xFF) << 16));
+        u32 c = ARGB(v, v, v, v);
         s16 px = fn_802C2120(x);
         s16 pz = fn_802C2120(z);
         OpacImage* im = lbl_8055FB54;
