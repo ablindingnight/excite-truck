@@ -1,11 +1,10 @@
 #ifndef GAME_ROLL_STRINGS_H
 #define GAME_ROLL_STRINGS_H
 
-// These inline definitions keep the widgets' messages in their retail data order (after the vtables).
+// The colour label's key, shared by garage and mroll. Weak strings come out in reverse definition order, so this follows
+// statbar.h.
 struct RollStrings {  /* Helper name unproven */
     static const char* ColorKey(void) { return "UICar:COLOR%d"; }
-    static const char* StatFont(void) { return "uifnt_o.gtx"; }
-    static const char* StatKey(void) { return "UICar:STAT_%i_TEXT_%i"; }
 };
 
 #endif

@@ -3,7 +3,6 @@
 
 #include "game/common.h"
 #include "game/menustate.h"
-#include "game/roll_strings.h"
 
 extern "C" {
 void fn_802328D4(u8* p);
@@ -30,7 +29,7 @@ public:
         index = -1;
         value = 0;
         flag = 0;
-        font = fn_80232578(RollStrings::StatFont());
+        font = fn_80232578("uifnt_o.gtx");
     }
     virtual ~StatBar(void) {
         value = 0;
@@ -52,7 +51,7 @@ public:
                 }
             }
             char buf[0x1E];
-            fn_801345D8(buf, 0x1E, RollStrings::StatKey(), index, lvl);
+            fn_801345D8(buf, 0x1E, "UICar:STAT_%i_TEXT_%i", index, lvl);
             int align = 10;
             f32 size = lbl_8056375C;
             if (*flag) {

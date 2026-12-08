@@ -131,10 +131,9 @@ const char* GetControllerSocketName(s32 slot);
 }
 
 
-#include "game/roll_strings.h"
-
 // One stat bar (shared with garage.cpp).
 #include "game/statbar.h"
+#include "game/roll_strings.h"
 
 #include "game/vehcolor.h"
 

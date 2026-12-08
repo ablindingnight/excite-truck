@@ -4,10 +4,6 @@
 // stubs. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/gart.h"
-// Included before caricontable.h: weak strings come out in REVERSE definition order of their inline owners, and
-// retail has IconPool's five before RollStrings' three.
-#include "game/roll_strings.h"
-#include "game/caricontable.h"
 #include "game/locstring.h"
 #include "game/gamedb.h"
 #include "game/menu.h"
@@ -16,6 +12,10 @@
 // body; the list classes implement the rest.
 #include "game/sessionscreen.h"
 typedef SessionScreen GarageList;
+// Weak strings come out in reverse definition order of their inline owners: StatBar, RollStrings, then IconPool.
+#include "game/statbar.h"
+#include "game/roll_strings.h"
+#include "game/caricontable.h"
 
 #include <string.h>
 
@@ -177,9 +177,6 @@ struct CarEntry {
 CarStats* CarStatsLookup(const char* chassis);
 BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas);
 s32 AchievementsGetModelStat(int category, const char* model);
-
-// One stat bar (shared with the car select screen, mroll.cpp).
-#include "game/statbar.h"
 
 // The stat panel: the car's stats, one bar and caption per stat.
 struct StatPanel {
