@@ -30,8 +30,7 @@ void InitializeRandomGenerator(Ranmar* r, int ij, int kl);
 f32 fn_8012A080(Ranmar* r);
 
 void fn_80129C24(void) {
-    int i;
-    for (i = 0; i < 7; i++) {
+    for (int i = 0; i < 7; i++) {
         fn_80129C64(i);
     }
 }
@@ -58,9 +57,8 @@ int fn_80129D18(int index, int n) {
 int fn_80129D90(int index, int lo, int hi) { return lo + fn_80129D18(index, hi - lo); }
 
 f32 fn_80129DC4(int index, f32 lo, f32 hi) {
-    f32 range;
     int r = fn_80129D18(index, 100000);
-    range = hi - lo;
+    f32 range = hi - lo;
     return lo + range * (r / 99999.0f);
 }
 
@@ -68,18 +66,14 @@ f32 fn_80129DC4(int index, f32 lo, f32 hi) {
 f32 RandomZero(void) { return 0.0f; }
 
 void InitializeRandomGenerator(Ranmar* r, int ij, int kl) {
-    f32 s;
-    f32 t;
     int i = (int)(f32)fmod(ij / 177.0f, 177.0) + 2;
     int j = (int)(f32)fmod((f32)ij, 177.0) + 2;
     int k = (int)(f32)fmod(kl / 169.0f, 178.0) + 1;
     int l = (int)(f32)fmod((f32)kl, 169.0);
-    int ii;
-    int jj;
-    for (ii = 0; ii <= 96; ii++) {
-        s = 0.0f;
-        t = 0.5f;
-        jj = 0;
+    for (int ii = 0; ii <= 96; ii++) {
+        f32 s = 0.0f;
+        f32 t = 0.5f;
+        int jj = 0;
         do {
             int m = (f32)fmod((f32)fmod((f32)(i * j), 179.0) * k, 179.0);
             i = j;
