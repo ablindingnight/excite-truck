@@ -390,11 +390,6 @@ inline BoostArea::BoostArea(void) {
 
 inline IRaceListener::IRaceListener(void) {}
 
-/* Helper name unproven */
-static inline BoostArea& AreaAt(BoostArea* areas, int index) {
-    return areas[index];
-}
-
 extern "C" {
 
 static inline int InArea(BoostMan* m, CarBody* rec) {
@@ -410,8 +405,9 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
             p.x += rec->mtx.pos.x;
             p.y += rec->mtx.pos.y;
             p.z += rec->mtx.pos.z;
+            BoostArea* a = &m->areas.data[i];
             hit = 0;
-            if (AreaAt(m->areas.data, i).bound && IsPointInBound(m->areas.data[i].bound, p.x, p.z)) {
+            if (a->bound && IsPointInBound(a->bound, p.x, p.z)) {
                 hit = 1;
             }
             if (hit) {
