@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/menucustomview.h"
 #include "game/uiwidget.h"
@@ -1115,7 +1116,7 @@ ArtWidget::ArtWidget(WidgetDesc* desc,const char* text,int value) : UIWidget(des
  InitializeArtWidget(self,desc->flags,text,desc->field9c,value,desc->fielda0,desc->fielda4!=0);}
 void InitializeArtWidget(WidgetFragment* self,int kind,const char* name,int style,int argument,int flags,bool flag){
  ResourceInit357* f=(ResourceInit357*)self;f->argument=argument;f->name=name;f->flags=flags;f->style=style;f->kind=kind;
- const char* source=name;int remaining=32;char* destination=f->cache;while((*destination++=*source++)!=0){if(--remaining<=0){destination[-1]=0;break;}}
+ SafeStrCopy(f->cache,name,32);
  f->flag=flag;f->fontResource=0;f->scale=(1.0f);
  const char* font=0;if(kind!=6&&kind!=3)font=(const char*)argument;
  float sharedScale,sharedWidth;switch(kind){
@@ -2177,7 +2178,7 @@ void ScrollBar::Slot28(void) {
 }
 void fn_80221E7C(WidgetFragment* self){WidgetFragment* parent=(WidgetFragment*)self->kind;if(parent)WidgetMarkDirty(parent);}
 void fn_80221EA0(WidgetFragment* self,int key,void* value,int size){AddWidgetNotify((WidgetFragment*)self->kind,key,value,size);}
-int fn_80221EA8(GroupSearchProxyNew* self){GroupSearchWordNew one=1;GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(one<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
+int fn_80221EA8(GroupSearchProxyNew* self){GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(1u<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
 }  // extern "C"
 
 // MenuState::Finish (loadscrn and the menu states call it as a member): ends the running menu with result r.
@@ -2962,8 +2963,7 @@ void MenuCustomView::Reset(void){}
 void ModelWidget::Slot7C(void){
  AdapterPrefix* fields=(AdapterPrefix*)((WidgetFragment*)this);
  if(fields->name&&strcasecmp(fields->lastName,fields->name)!=0){
-  const char* source=fields->name;int remaining=32;char* destination=fields->lastName;
-  while((*destination++=*source++)!=0){if(--remaining<=0){destination[-1]=0;break;}}
+  SafeStrCopy(fields->lastName,fields->name,32);
   fields->target->Name(fields->lastName);
  }
  UpdateViewportDimensions(((WidgetFragment*)this),GetUIFrameTime());
