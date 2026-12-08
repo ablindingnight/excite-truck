@@ -1,7 +1,7 @@
 // Player car driver (0x8018FB18-0x8019309C): the PlayerDriver/LocalCar side of the car code - input
 // to throttle/steer/brake, replay packet recording ("replaypkt"), force-feedback jolts ("ff_jolt"),
 // the hybrid control mode, and the per-car wrapper objects that forward to the physics car. Written
-// against raw field offsets; the large routines are still stubs. Names are guesses apart from the
+// against field offsets at first; the large routines are still stubs. Names are guesses apart from the
 // strings.
 #include "game/common.h"
 #include "game/axisrow.h"
@@ -22,14 +22,6 @@
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define B8(p, o) (*(bool*)((u8*)(p) + (o)))
-// The meter flag at +0x34 is a VOLATILE field (form provisional; user-approved 2026-11-17). Retail keeps a store that
-// MWCC's post-schedule peephole deletes unless volatile, and volatile at all 11 accesses changes no other function
-// (fable-rules FACTS 2026-11-17; Codex verified). It replaces a one-site volatile cast (fb0251d59).
-#define VU8(p, o) (*(volatile u8*)((u8*)(p) + (o)))
-#define VB8(p, o) (*(volatile bool*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 struct PFlags {
     u8 lvl : 3;
@@ -83,59 +75,8 @@ public:
 #endif
 };
 
-#define VP(p) ((VPx*)(p))
-
-// The player controller (lbl_80333018) and its drivers (IDriver family at +0x8/+0xC, active one at +0x10):
-// slot 0x08 is the destructor. Class name unproven.
-class VCtl {
-public:
-    virtual ~VCtl(void);
-    virtual void v0C(void);
-    virtual void v10(u8* car);
-    virtual u32 v14(void);
-    virtual int v18(int x);
-    virtual void v1C(s32 x, s32 y, s32* dx, s32* dy, f32 t);
-    virtual int v20(int x);
-    virtual void v24(int a);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual int v38(void);
-    virtual void v3C(u32 a, u32 b, int c, u32 d);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-};
-
-#define VC(p) ((VCtl*)(p))
-
-class VDtor {
-public:
-    virtual ~VDtor(void);
-};
-
 f32 lbl_8055A468 = 7.5f;
 f32 lbl_8055A46C = 12.5f;
-
-static inline void SetMode(u8* p, int on) {
-    U8(p, 0x24) = 1;
-    B8(p, 0x25) = on;
-    B8(p, 0x26) = !B8(p, 0x25);
-}
-
-// The same interface viewed with an argument-less slot 0x24.
-class VPa {
-public:
-    virtual ~VPa(void);  // PlayerDriver_vf08 is the destructor
-    virtual void s0C(void);
-    virtual void s10(void);
-    virtual void s14(void);
-    virtual void s18(void);
-    virtual void s1C(void);
-    virtual void s20(void);
-    virtual void v24(void);
-};
 
 #define kNegOne -1.0f
 #define k255 255.0f
@@ -158,20 +99,26 @@ template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32*
 #include "game/clamp01.h"
 
 
+class IDriver;
+class HybridDriver;
+class PlayerDriver;
+class Gearbox;
+struct Recorder;
+
 extern "C" {
 s32 fn_80137C74(void);
 int fn_801B89E0(void);
 void fn_801B665C(void);
-void fn_801B6664(u8* p);
-void fn_8018AE24(u8* car, int v);
-void SwitchActiveView(u8* p, u32 a);
-void fn_80191758(u8* p);
-int fn_801B526C(u8* p);
+void fn_801B6664(HybridDriver* p);
+void fn_8018AE24(CarBody* car, int v);
+void SwitchActiveView(HybridDriver* p, IDriver* next);
+void fn_80191758(HybridDriver* p);
+int fn_801B526C(HybridDriver* p);
 int fn_801769F8(void);
-void fn_801B6650(u8* p);
-void ResetLightPreset(u8* p);
-void fn_801797A8(u8* p, const char* fmt, ...);
-u32 fn_80191100(u8* p);
+void fn_801B6650(CarBody* car);
+void ResetLightPreset(s32 pad);
+void fn_801797A8(s32 pad, const char* fmt, ...);
+IDriver* fn_80191100(HybridDriver* p);
 void fn_801B6660(void);
 int IsReplayActive(void);
 void fn_801B6658(void);
@@ -181,9 +128,9 @@ void fn_801B664C(void);
 s32 fn_801293A4(void);
 void fn_801331C4(u8* ctx, const char* name, u8* value);
 u8* fn_80178C90(void);
-s32 fn_801B2F54(u8* p);
-f32 fn_8018AE3C(u8* car);
-f32 fn_8018AE4C(u8* car);
+s32 fn_801B2F54(s32 car);
+f32 fn_8018AE3C(CarBody* car);
+f32 fn_8018AE4C(CarBody* car);
 void fn_802E30C8(const char* fmt, ...);
 }
 
@@ -193,7 +140,7 @@ void* operator new[](unsigned long n, const char* tag);
 
 extern s32 lbl_8055E3C4;
 
-u8* lbl_804349A0[4];
+HybridDriver* lbl_804349A0[4];
 u8* lbl_804349B0[4];
 
 ModuleTag lbl_8055E508;
@@ -349,7 +296,25 @@ public:
     virtual void vf40(void);
     virtual void vf44(void);
     virtual void v48(void);
-    u8 pad04[0x3C - 4];
+    Recorder* rec;          // offset 0x4
+    IDriver* ai;            // offset 0x8 (whoever drives when the player does not)
+    PlayerDriver* player;   // offset 0xC
+    IDriver* active;        // offset 0x10
+    DeityBlob* deity;       // offset 0x14
+    IdealFollower* ideal;   // offset 0x18
+    s32 index;              // offset 0x1C
+    CarBody* body;          // offset 0x20
+    u8 f24;                 // offset 0x24
+    bool f25;               // offset 0x25
+    bool f26;               // offset 0x26
+    s32 pad;                // offset 0x28
+    f32 f2C;                // offset 0x2C
+    f32 f30;                // offset 0x30
+    // Volatile (form provisional; user-approved 2026-11-17): retail keeps a store that MWCC's post-schedule peephole
+    // deletes unless volatile.
+    volatile bool f34;      // offset 0x34
+    u8 pad35[3];
+    u8 f38;                 // offset 0x38
 };
 
 // The player's own driver (retail lbl_80332FC4, "PlayerDriver" new tag).
@@ -370,8 +335,25 @@ public:
     virtual void vf48(void);
     virtual void vf4C(FieldSaver* s);
     virtual void vf50(void);
-    u8 pad04[0x44 - 4];
+    bool autoShift;    // offset 0x4
+    bool autoClutch;   // offset 0x5
+    s32 padIndex;      // offset 0x8
+    s32 f0C;           // offset 0xC: the frame of the last vf38
+    RVec3 jolt;        // offset 0x10
+    f32 joltScale;     // offset 0x1C ("ff_jolt")
+    f32 joltHist[4];   // offset 0x20
+    s32 f30;           // offset 0x30: 0 without automatic shifting, 3 reversing, 4 driving, 5 and up about to reverse
+    CarBody* body;     // offset 0x34
+    Gearbox* input;    // offset 0x38
+    s32 index;         // offset 0x3C
+    f32 f40;           // offset 0x40
 };
+
+static inline void SetMode(HybridDriver* p, int on) {
+    p->f24 = 1;
+    p->f25 = on;
+    p->f26 = !p->f25;
+}
 
 
 extern "C" {
@@ -384,17 +366,17 @@ u32 CreateParkDriver(void);
 SpringCar* BuildLocalPlayerCar(void) {
     u8* drv;
     u8* hyb;
-    u8* prof = (u8*)fn_801769CC();
+    RaceOpts* prof = fn_801769CC();
     u32 ctl = fn_801B83A0()->PlayerController();
-    lbl_8055E522 = (U32(prof, 0x4) >> 8) & 1;
-    if (U32(prof, 0x4) == 0x180304) {
+    lbl_8055E522 = (prof->type >> 8) & 1;
+    if (prof->type == 0x180304) {
         lbl_8055E522 = 0;
     }
     if (!ctl) {
-        if (U32(prof, 0x4) & 0x100) {
+        if (prof->type & 0x100) {
             ctl = CreateAIDriver();
-        } else if (U32(prof, 0x4) == 0x180201) {
-            ctl = GetArenaDriverByType(U32(prof, 0x4));
+        } else if (prof->type == 0x180201) {
+            ctl = GetArenaDriverByType(prof->type);
         } else {
             ctl = CreateParkDriver();
         }
@@ -439,19 +421,18 @@ static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
 }  // extern "C"
 
 HybridDriver::HybridDriver(u32 a, u32 b) {
-    u8* p = (u8*)this;
     if (lbl_8055E518 == 0) {
         AllocateReplayBuffers();
     }
-    lbl_804349A0[lbl_8055E518++] = p;
-    U8(p, 0x38) = 1;
+    lbl_804349A0[lbl_8055E518++] = this;
+    f38 = 1;
     lbl_8055E520 = 0;
     lbl_8055E523 = 0;
-    U32(p, 0x8) = a;
-    U32(p, 0xC) = b;
-    U32(p, 0x10) = 0;
-    U32(p, 0x4) = 0;
-    S32(p, 0x28) = 0x10000;
+    ai = (IDriver*)a;
+    player = (PlayerDriver*)b;
+    active = 0;
+    rec = 0;
+    pad = 0x10000;
     if (!fn_801B6668()) {
         fn_801B664C();
     }
@@ -498,26 +479,9 @@ public:
     virtual u8 v68(void);
 };
 
-// The drivers at +0x8/+0xC (IDriver family: destructor at 0x08, Init at 0x0C).
-class CarCtl {
-public:
-    virtual ~CarCtl(void);
-    virtual void Attach(u8* car, u8* q);
-};
-
-// The car's DeityCar (+0x14, GetDeityCarByIndex): Reset at 0x08 (not a destructor), State at 0x10, Ideal at 0x18.
-class DeityView {
-public:
-    virtual void Reset(void);
-    virtual void Update(void);
-    virtual u8* Info(void);
-    virtual void v14(void);
-    virtual s32 v18(void);
-};
-
 extern "C" {
 ReplaySrc* fn_8018108C(s32 id);
-DeityView* GetDeityCarByIndex(s32 id);
+DeityBlob* GetDeityCarByIndex(s32 id);
 }
 
 // The car's replay recorder (0x24): writes packets into the car's replay buffer.
@@ -585,22 +549,21 @@ extern "C" {
 }  // extern "C"
 
 HybridDriver::~HybridDriver(void) {
-    u8* p = (u8*)this;
     if (fn_801B6668()) {
         fn_801B6654();
     }
-    if (PTR(p, 0x4)) {
+    if (rec) {
 #ifdef __MWERKS__
-        VP(PTR(p, 0x4))->v80(1);
+        ((VPx*)rec)->v80(1);
 #else
-        delete VP(PTR(p, 0x4));  // PORT: the deleting destructor (MWCC's v80(1))
+        delete ((VPx*)rec);  // PORT: the deleting destructor (MWCC's v80(1))
 #endif
     }
-    PTR(p, 0x4) = 0;
-    delete (VDtor*)PTR(p, 0x8);
-    PTR(p, 0x8) = 0;
-    delete (VDtor*)PTR(p, 0xC);
-    PTR(p, 0xC) = 0;
+    rec = 0;
+    delete ai;
+    ai = 0;
+    delete player;
+    player = 0;
     if (--lbl_8055E518 == 0) {
         fn_8018FCC4();
     }
@@ -611,45 +574,40 @@ Recorder::~Recorder(void) {}
 
 extern "C" {
 
-#define p ((u8*)this)  // the parameter itself: a named u8* copy of this recolours it (retail registers)
 void HybridDriver::Init(void* car_, void* q_) {
-    S32(p, 0x28) = U8(((u8*)car_), 0x260) & 3;
-    Recorder* r = new ("repl_di") Recorder(S32(p, 0x28));
-    PTR(p, 0x4) = (u8*)r;
-    PTR(PTR(p, 0xC), 0x38) = (u8*)r;
-    B8(p, 0x25) = S32(((u8*)q_), 0x5C) == 0;
-    B8(p, 0x26) = S32(((u8*)q_), 0x5C) != 0;
-    PTR(p, 0x20) = ((u8*)car_);
-    S32(p, 0x1C) = S32(((u8*)car_), 0x1EC);
-    DeityView* c = GetDeityCarByIndex(S32(p, 0x1C));
-    PTR(p, 0x14) = (u8*)c;
-    S32(p, 0x18) = c->v18();
-    ((CarCtl*)PTR(p, 0x8))->Attach(((u8*)car_), ((u8*)q_));
-    ((CarCtl*)PTR(p, 0xC))->Attach(((u8*)car_), ((u8*)q_));
+    pad = ((CarBody*)car_)->ident.b6C & 3;
+    Recorder* r = new ("repl_di") Recorder(pad);
+    rec = r;
+    player->input = (Gearbox*)r;
+    f25 = S32(q_, 0x5C) == 0;
+    f26 = S32(q_, 0x5C) != 0;
+    body = (CarBody*)car_;
+    index = ((CarBody*)car_)->index;
+    deity = GetDeityCarByIndex(index);
+    ideal = deity->Ideal();
+    ai->Init(car_, q_);
+    player->Init(car_, q_);
     if (OptProfile()) {
         lbl_8055E528 = 1;
     }
 }
-#undef p
 
 void HybridDriver::SetCar(void* car_) {
-    u8* p = (u8*)this;
-    u8* car = (u8*)car_;
-    PTR(p, 0x20) = car;
-    S32(p, 0x1C) = S32(car, 0x1EC);
-    VC(PTR(p, 0x8))->v10(car);
-    VC(PTR(p, 0xC))->v10(car);
+    CarBody* car = (CarBody*)car_;
+    body = car;
+    index = car->index;
+    ai->SetCar(car);
+    player->SetCar(car);
 }
 
 u32 HybridDriver::Flags(void) {
-    u8* p = (u8*)this;
-    if (!fn_801B526C(p)) {
-        if (PTR(p, 0x4) && fn_801769F8()) {
-            VP(PTR(p, 0x4))->v78(0);
+    if (!fn_801B526C(this)) {
+        if (rec && fn_801769F8()) {
+            ((VPx*)rec)->v78(0);
         }
-        if (PTR(p, 0x10)) {
-            u32 f = VC(PTR(p, 0x10))->v14();
-            if (!VU8(p, 0x34)) {
+        if (active) {
+            u32 f = active->Flags();
+            if (!f34) {
                 f |= 0x10;
             }
             if (lbl_8055E521) {
@@ -663,31 +621,27 @@ u32 HybridDriver::Flags(void) {
 }
 
 void Recorder::SetRumble(int a) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v78(a); }
+    ((VPx*)src)->v78(a); }
 
-#define p ((u8*)this)  // the parameter itself: a named u8* copy of this recolours it (retail registers)
 void HybridDriver::Start(void) {
-    SwitchActiveView(p, 0);
-    fn_801B6650(PTR(p, 0x20));
-    u32 cur = fn_80191100(p);
-    if (cur != U32(p, 0x8)) {
-        SwitchActiveView(p, U32(p, 0x8));
+    SwitchActiveView(this, 0);
+    fn_801B6650(body);
+    IDriver* cur = fn_80191100(this);
+    if (cur != ai) {
+        SwitchActiveView(this, ai);
     } else {
-        SwitchActiveView(p, U32(p, 0xC));
+        SwitchActiveView(this, player);
     }
-    SwitchActiveView(p, cur);
-    if (U8(p, 0x38)) {
-        U8(p, 0x38) = 0;
-        ResetLightPreset(PTR(p, 0x28));
+    SwitchActiveView(this, cur);
+    if (f38) {
+        f38 = 0;
+        ResetLightPreset(pad);
     }
-    VC(p)->v30();
+    vf30();
 }
-#undef p
 
 void HybridDriver::Stop(void) {
-    u8* p = (u8*)this;
-    SwitchActiveView(p, 0); }
+    SwitchActiveView(this, 0); }
 
 // Modes 0 and 1 (meaning not known yet) are compared as an enum.
 enum PlayMode { PLAY_MODE_0, PLAY_MODE_1 };
@@ -751,17 +705,16 @@ void fn_801769E0(void);
 void SetFrameCount(s32 frame);
 int fn_801B851C(s32 car);
 int IsPlayerActive(s32 car);
-int fn_802B02C8(u8* p);
+int fn_802B02C8(RVec3* p);
 int fn_801796C4(void);
 void fn_801B86A4(s32 car);
 
 
-#define p ((u8*)this)  // the parameter itself: a named u8* copy of this recolours it (retail registers)
 void HybridDriver::v48(void) {
-    u8* info = ((DeityView*)PTR(p, 0x14))->Info();
+    DState* info = deity->State();
     f32 now = lbl_8055E3C8;
-    Recorder* rec = (Recorder*)PTR(p, 0x4);
-    f32 speed = ((RaceCarRec*)PTR(p, 0x20))->Speed();
+    Recorder* rec = this->rec;
+    f32 speed = ((RaceCarRec*)body)->Speed();
     s32 frame = lbl_8055E3C4;
     if (frame >= rec->cap) {
         frame = rec->cap - 1;
@@ -789,128 +742,121 @@ void HybridDriver::v48(void) {
         fn_801769E0();
         SetFrameCount(lbl_8055E3C4);
     }
-    VP(PTR(p, 0x4))->v74();
-    if (S32(PTR(p, 0x20), 0x2620)) {
-        VP(PTR(p, 0x4))->v7C();
+    ((VPx*)this->rec)->v74();
+    if (body->airborne) {
+        ((VPx*)this->rec)->v7C();
     }
     if (!lbl_8055E529) {
-        bool late = lbl_8055E3C8 - F32(PTR(p, 0x20), 0x26D8) < 0.4f;
-        if (S32(info, 0x24) == 3 || lbl_8055E528 || OptPaTest() || late) {
-            SwitchActiveView(p, U32(p, 0x8));
-        } else if (U8(p, 0x25)) {
-            if (!U8(p, 0x26)) {
-                SwitchActiveView(p, U32(p, 0xC));
+        bool late = lbl_8055E3C8 - body->f26D8 < 0.4f;
+        if (info->mode == 3 || lbl_8055E528 || OptPaTest() || late) {
+            SwitchActiveView(this, ai);
+        } else if (f25) {
+            if (!f26) {
+                SwitchActiveView(this, player);
             } else {
-                SwitchActiveView(p, U32(p, 0x8));
+                SwitchActiveView(this, ai);
             }
-        } else if (S32(info, 0x24) == 1) {
-            SwitchActiveView(p, U32(p, 0x8));
-        } else if (!fn_801B851C(S32(p, 0x1C)) || IsPlayerActive(S32(p, 0x1C))) {
-            SwitchActiveView(p, U32(p, 0x8));
+        } else if (info->mode == 1) {
+            SwitchActiveView(this, ai);
+        } else if (!fn_801B851C(index) || IsPlayerActive(index)) {
+            SwitchActiveView(this, ai);
         } else {
-            SwitchActiveView(p, U32(p, 0xC));
+            SwitchActiveView(this, player);
         }
     } else {
-        SwitchActiveView(p, U32(p, 0xC));
+        SwitchActiveView(this, player);
     }
-    if (PTR(p, 0x10) == PTR(p, 0xC)) {
-        VC(PTR(p, 0xC))->v48();
+    if (active == player) {
+        player->vf48();
     } else {
-        VP(PTR(p, 0x4))->v78(0);
+        ((VPx*)this->rec)->v78(0);
     }
     int landed = 0;
-    if (VP(PTR(p, 0x4))->v38()) {
-        if (!U8(p, 0x24)) {
+    if (((VPx*)this->rec)->v38()) {
+        if (!f24) {
             landed = 1;
         }
-        U8(p, 0x24) = 1;
+        f24 = 1;
     } else {
-        U8(p, 0x24) = 0;
+        f24 = 0;
     }
     bool off = false;
-    if (fn_801B83A0()->vE0(S32(p, 0x1C), &off)) {
-        if ((VB8(p, 0x34) = !off)) {
-            F32(p, 0x2C) = CMAX(F32(p, 0x2C), now);
+    if (fn_801B83A0()->vE0(index, &off)) {
+        if ((f34 = !off)) {
+            f2C = CMAX(f2C, now);
         }
     } else {
-        u8* car = PTR(p, 0x20);
-        f32 dist = ((RaceCarRec*)car)->src->Ideal()->travel;
-        f32 moved = dist - F32(p, 0x30);
+        CarBody* car = body;
+        f32 dist = car->src->Ideal()->travel;
+        f32 moved = dist - f30;
         int stopped;
-        int lap = (((RaceCarRec*)PTR(p, 0x20))->src->State()->flags >> 2) & 1;
-        car = PTR(p, 0x20);
-        stopped = NearZero(F32(car, 0x2690));
+        int lap = (body->src->State()->flags >> 2) & 1;
+        car = body;
+        stopped = NearZero(car->f2690);
         if (stopped) {
-            stopped = now - F32(car, 0x26D8) >= 5.0f;
+            stopped = now - car->f26D8 >= 5.0f;
         }
         if (lap && stopped) {
-            VU8(p, 0x34) = 0;
-        } else if (moved > 106.66667f || moved < -500.0f || !stopped || !fn_802B02C8(car + 0x60)) {
-            F32(p, 0x30) = dist;
-            F32(p, 0x2C) = CMAX(F32(p, 0x2C), now);
-            VU8(p, 0x34) = 1;
-        } else if (now - F32(p, 0x2C) > kSix) {
-            VU8(p, 0x34) = 0;
-            F32(p, 0x2C) = 1.0f + (now - kSix);
-            F32(p, 0x30) = 17.777779f + (dist - 106.66667f);
+            f34 = 0;
+        } else if (moved > 106.66667f || moved < -500.0f || !stopped || !fn_802B02C8(&car->mtx.pos)) {
+            f30 = dist;
+            f2C = CMAX(f2C, now);
+            f34 = 1;
+        } else if (now - f2C > kSix) {
+            f34 = 0;
+            f2C = 1.0f + (now - kSix);
+            f30 = 17.777779f + (dist - 106.66667f);
         }
     }
     if (fn_801796C4() || !lbl_8055E522) {
-        F32(p, 0x2C) = now;
-        VU8(p, 0x34) = 1;
+        f2C = now;
+        f34 = 1;
     }
-    if (!VU8(p, 0x34) && landed) {
-        VU8(p, 0x34) = 1;
-        F32(p, 0x2C) = CMAX(F32(p, 0x2C), now);
-        fn_801B86A4(S32(p, 0x1C));
+    if (!f34 && landed) {
+        f34 = 1;
+        f2C = CMAX(f2C, now);
+        fn_801B86A4(index);
     }
-    if (!U8(p, 0x26)) {
-        u8* other = PTR(PTR(p, 0x18), 0x4);
-        if ((other ? VU8(other, 0x34) : 3) == 0) {
-            U8(p, 0x26) = 1;
-            S32(PTR(p, 0x18), 0xC) = 0;
+    if (!f26) {
+        IdealPoint* seg = ideal->il.seg;
+        if ((seg ? seg->type : 3) == 0) {
+            f26 = 1;
+            ideal->il.mode = 0;
         }
     }
-    if (PTR(p, 0x10) == PTR(p, 0xC) && lbl_8055E523 && !lbl_8055E520) {
+    if (active == player && lbl_8055E523 && !lbl_8055E520) {
         int off = 0;
         for (int i = 0; i < 4; i++) {
-            if (!fn_80190368(S32(PTR(p, 0x20) + i * 0x74, 0x2410))) {
+            if (!fn_80190368(body->wheels[i].groundH)) {
                 off = 1;
             }
         }
         if (off) {
             lbl_8055E520 = 1;
-            fn_801797A8(PTR(p, 0x28), "\x01" "Don't leave the road!");
+            fn_801797A8(pad, "\x01" "Don't leave the road!");
         }
     }
 }
-#undef p
 
 int Recorder::vf34(void) {
-    u8* p = (u8*)this;
-    return PF(PTR(p, 0x8))->b4 != 0; }
+    return PF(buf)->b4 != 0; }
 
 f32 Recorder::Throttle(void) {
-    u8* p = (u8*)this;
-    return PadRange(U8(PTR(p, 0x8), 0x2), 0.0f, 255.0f, 0.0f, 1.0f);
+    return PadRange(buf[2], 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
 f32 Recorder::Brake(void) {
-    u8* p = (u8*)this;
-    return PadRange(U8(PTR(p, 0x8), 0x3), 0.0f, 255.0f, 0.0f, 1.0f);
+    return PadRange(buf[3], 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
 int Recorder::vf38(void) {
-    u8* p = (u8*)this;
-    return PF(PTR(p, 0x8))->b3 != 0; }
+    return PF(buf)->b3 != 0; }
 
 void Recorder::Stop(void) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v7C(); }
+    ((VPx*)src)->v7C(); }
 
 void Recorder::Buttons(void) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v74(); }
+    ((VPx*)src)->v74(); }
 
 int fn_80190CD0(f32 x, f32 lo, f32 hi) { return ((int)(0.5f + Lerp(0.0f, 255.0f, Clamp01((x - lo) / (hi - lo)))) >> 4) & 0xF; }
 
@@ -921,9 +867,9 @@ int fn_80190D9C(f32 x, f32 lo, f32 hi) { return (int)(0.5f + Lerp(0.0f, 65535.0f
 u32 fn_80190E00(u8* p) { return U32(p, 0x8); }
 
 void fn_80190E08(void) {
-    u8** a = lbl_804349A0;
+    HybridDriver** a = lbl_804349A0;
     for (int i = 0; i < lbl_8055E518; i++) {
-        VC(*a)->v48();
+        (*a)->v48();
         a++;
     }
 }
@@ -931,132 +877,105 @@ void fn_80190E08(void) {
 void fn_80190E6C(void) { fn_80190E08(); }
 
 void HybridDriver::vf2C(void) {
-    u8* p = (u8*)this;
-    u8* o = PTR(p, 0x10);
+    IDriver* o = active;
     if (o) {
-        VC(o)->v2C();
+        o->vf2C();
     }
     fn_801B665C();
 }
 
-#define p ((u8*)this)  // the parameter itself: a named u8* copy of this recolours it (retail registers)
 void HybridDriver::vf30(void) {
     int z = 0;
-    SetMode(p, z);
+    SetMode(this, z);
     lbl_8055E520 = z;
-    u8* o = PTR(p, 0x4);
+    Recorder* o = rec;
     if (IsReplayActive()) {
-        U32(o, 0xC) = z;
+        o->pos = z;
         lbl_8055E524 = z;
     }
-    S32(o, 0x8) = S32(o, 0x18);
-    VC(PTR(p, 0x8))->v30();
-    VC(PTR(p, 0xC))->v30();
-    SwitchActiveView(p, 0);
-    SwitchActiveView(p, fn_80191100(p));
+    o->buf = o->start;
+    ai->vf30();
+    player->vf30();
+    SwitchActiveView(this, 0);
+    SwitchActiveView(this, fn_80191100(this));
     fn_801B6658();
-    VU8(p, 0x34) = 0;
-    F32(p, 0x30) = 0.0f;
-    VU8(p, 0x34) = 1;
-    F32(p, 0x2C) = 10.0f;
+    f34 = 0;
+    f30 = 0.0f;
+    f34 = 1;
+    f2C = 10.0f;
 }
-#undef p
 
 void HybridDriver::vf34(void) {
-    u8* p = (u8*)this;
-    fn_80191758(p); }
+    fn_80191758(this); }
 
 void HybridDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
-    u8* p = (u8*)this;
-    VC(PTR(p, 0x10))->v38(); }
+    active->vf38(dir, b, kind, other); }
 
-#define p ((u8*)this)  // the parameter itself: a named u8* copy of this recolours it (retail registers)
 void HybridDriver::vf3C(const RVec3* a_, RVec3* b_, int c, u8* d_) {
-    if (!PTR(p, 0x10)) {
+    if (!active) {
         return;
     }
-    if (PTR(p, 0x10) == PTR(p, 0xC) && lbl_8055E523 && !lbl_8055E520 && c != 1) {
+    if (active == player && lbl_8055E523 && !lbl_8055E520 && c != 1) {
         lbl_8055E520 = 1;
-        fn_801797A8(PTR(p, 0x28), "Hit object!");
+        fn_801797A8(pad, "Hit object!");
     }
-    VC(PTR(p, 0x10))->v3C(((u32)a_), ((u32)b_), c, ((u32)d_));
+    active->vf3C(a_, b_, c, d_);
 }
-#undef p
 
 void HybridDriver::vf40(void) {
-    u8* p = (u8*)this;
-    fn_801B6664(p); }
+    fn_801B6664(this); }
 
 void HybridDriver::vf44(void) {
-    u8* p = (u8*)this;
-    u8* o = PTR(p, 0x10);
+    IDriver* o = active;
     if (o) {
-        VC(o)->v44();
+        o->vf44();
     }
 }
-
-// The camera/view slots seen as switchable modes: 0x24 enters, 0x28 leaves.
-class VSwitch {
-public:
-    virtual ~VSwitch(void);  // 0x08 (the Hybrid's IDriver: slot 0 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void Enter(void);  // 0x24
-    virtual void Leave(void);  // 0x28
-};
 
 // Makes `next` the active view (offset 0x10): the old one leaves, the new one enters.
-void SwitchActiveView(u8* p, u32 next) {
-    VSwitch* cur = (VSwitch*)PTR(p, 0x10);
-    if ((VSwitch*)next != cur) {
+void SwitchActiveView(HybridDriver* p, IDriver* next) {
+    IDriver* cur = p->active;
+    if (next != cur) {
         if (cur) {
-            cur->Leave();
+            cur->Stop();
         }
-        PTR(p, 0x10) = (u8*)next;
+        p->active = next;
         if (next) {
-            ((VSwitch*)next)->Enter();
+            next->Start();
         }
     }
 }
 
-u32 fn_80191100(u8* p) { return U32(p, 0xc); }
+IDriver* fn_80191100(HybridDriver* p) { return p->player; }
 
 int HybridDriver::vf18(int x) {
-    u8* p = (u8*)this;
-    int a = VC(PTR(p, 0xC))->v18(x);
-    return a + VC(PTR(p, 0x8))->v18(x + a);
+    int a = player->vf18(x);
+    return a + ai->vf18(x + a);
 }
 
 void HybridDriver::vf1C(int x, int y, int* outx, int* outy, f32 t) {
-    u8* p = (u8*)this;
-    s32 ax;
-    s32 ay;
-    s32 bx;
-    s32 by;
-    VC(PTR(p, 0xC))->v1C(x, y, &ax, &ay, t);
-    VC(PTR(p, 0x8))->v1C(x + ax, y + ay, &bx, &by, t);
+    int ax;
+    int ay;
+    int bx;
+    int by;
+    player->vf1C(x, y, &ax, &ay, t);
+    ai->vf1C(x + ax, y + ay, &bx, &by, t);
     *outx = ax + bx;
     *outy = ay + by;
     fn_801B6660();
-    U8(PTR(p, 0x20), 0x260C) = 0;
+    body->f260C = 0;
 }
 
 int HybridDriver::vf20(int x) {
-    u8* p = (u8*)this;
-    int a = x + VC(PTR(p, 0xC))->v20(x);
-    a = a + VC(PTR(p, 0x8))->v20(a);
+    int a = x + player->vf20(x);
+    a = a + ai->vf20(a);
     return a - x;
 }
 
 PlayerDriver::PlayerDriver(void) {
-    u8* p = (u8*)this;
-    U32(p, 0x34) = 0;
-    U32(p, 0x38) = 0;
-    S32(p, 0x8) = -1;
+    body = 0;
+    input = 0;
+    padIndex = -1;
 }
 
 // Transmission interface at +0x38 of the shifter.
@@ -1095,38 +1014,37 @@ public:
 
 extern u32 lbl_8055D430;
 int fn_801333E8(int section, const char* name, bool* v);
-int fn_8018B06C(u8* body);
+int fn_8018B06C(CarBody* body);
 
 static inline BOOL OptHardcore(void) { return (lbl_8055D430 & 1) && (lbl_8055D430 & 4); }
 
 void PlayerDriver::Start(void) {
-    u8* p = (u8*)this;
-    Gearbox* gb = (Gearbox*)PTR(p, 0x38);
-    U8(PTR(p, 0x34), 0x2680) = gb->Kind();
-    S32(PTR(p, 0x34), 0x267C) = 0;
-    F32(PTR(p, 0x34), 0x5F0) = 1.0f;
-    bool autoShift = true;
-    B8(p, 0x4) = autoShift;
-    fn_801333E8(((Gearbox*)PTR(p, 0x38))->ParamSection(), "auto_shifting", (bool*)(p + 0x4));
-    B8(p, 0x5) = true;
-    fn_801333E8(((Gearbox*)PTR(p, 0x38))->ParamSection(), "auto_clutch", (bool*)(p + 0x5));
-    if (B8(p, 0x4)) {
-        B8(p, 0x5) = true;
+    Gearbox* gb = input;
+    body->f2680 = gb->Kind();
+    body->f267C = 0;
+    body->f5F0 = 1.0f;
+    bool shift = true;
+    autoShift = shift;
+    fn_801333E8(input->ParamSection(), "auto_shifting", &autoShift);
+    autoClutch = true;
+    fn_801333E8(input->ParamSection(), "auto_clutch", &autoClutch);
+    if (autoShift) {
+        autoClutch = true;
     }
-    if (!B8(p, 0x4)) {
-        autoShift = false;
+    if (!autoShift) {
+        shift = false;
     }
     int mode = 0;
-    if (autoShift) {
+    if (shift) {
         mode = 4;
     }
-    S32(p, 0x30) = mode;
+    f30 = mode;
     bool stability = true;
     bool braking = true;
     bool hardcore = false;
-    fn_801333E8(((Gearbox*)PTR(p, 0x38))->ParamSection(), "arc_stability_help", &stability);
-    fn_801333E8(((Gearbox*)PTR(p, 0x38))->ParamSection(), "arcade_braking_help", &braking);
-    fn_801333E8(((Gearbox*)PTR(p, 0x38))->ParamSection(), "hardcore_mode", &hardcore);
+    fn_801333E8(input->ParamSection(), "arc_stability_help", &stability);
+    fn_801333E8(input->ParamSection(), "arcade_braking_help", &braking);
+    fn_801333E8(input->ParamSection(), "hardcore_mode", &hardcore);
     if (OptHardcore()) {
         hardcore = true;
     }
@@ -1134,81 +1052,71 @@ void PlayerDriver::Start(void) {
         stability = false;
         braking = false;
     }
-    ((Gearbox*)PTR(p, 0x38))->SetGear(fn_8018B06C(PTR(p, 0x34)));
-    ((Gearbox*)PTR(p, 0x38))->SetRatio(F32(PTR(p, 0x34), 0x25F4));
-    S32(p, 0x8) = S32(PTR(p, 0x38), 0x20);
-    F32(p, 0x10) = 0.0f;
-    F32(p, 0x14) = 0.0f;
-    F32(p, 0x18) = 0.0f;
-    memset(p + 0x20, 0, 0x10);
+    input->SetGear(fn_8018B06C(body));
+    input->SetRatio(body->f25F4);
+    padIndex = ((Recorder*)input)->id;
+    jolt.x = 0.0f;
+    jolt.y = 0.0f;
+    jolt.z = 0.0f;
+    memset(joltHist, 0, 0x10);
 }
 
 void Recorder::SetThrottle(f32 t) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v28(t); }
+    ((VPx*)src)->v28(t); }
 
 void Recorder::SetMaxGear(int v) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v24(v);
-    PF(PTR(p, 0x8))->lvl = v + 1;
+    ((VPx*)src)->v24(v);
+    PF(buf)->lvl = v + 1;
 }
 
 void Recorder::vf6C(void) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v6C(); }
+    ((VPx*)src)->v6C(); }
 
 u8 Recorder::vf68(void) {
-    u8* p = (u8*)this;
-    return U8(p, 0x14); }
+    return cfg[3]; }
 
 void PlayerDriver::Stop(void) {
-    u8* p = (u8*)this;
-    U8(PTR(p, 0x34), 0x2680) = 0;
-    fn_8018AE24(PTR(p, 0x34), 0);
-    U8(PTR(p, 0x34), 0x260E) = 0;
-    VP(PTR(p, 0x38))->v78(0);
-    U8(PTR(p, 0x34), 0x260C) = 0;
-    S32(p, 0x8) = -1;
+    body->f2680 = 0;
+    fn_8018AE24(body, 0);
+    body->f260E = 0;
+    ((VPx*)input)->v78(0);
+    body->f260C = 0;
+    padIndex = -1;
 }
 
 void PlayerDriver::Init(void* car_, void* q) {
-    u8* p = (u8*)this;
-    u8* car = (u8*)car_;
-    PTR(p, 0x34) = car;
-    S32(p, 0x3C) = S32(car, 0x1EC);
-    ((VPa*)p)->v24();
-    F32(p, 0x10) = 0.0f;
-    F32(p, 0x14) = 0.0f;
-    F32(p, 0x18) = 0.0f;
-    memset(p + 0x20, 0, 0x10);
-    F32(p, 0x1C) = 1.0f;
-    fn_801331C4(VP(PTR(p, 0x38))->v70(), "ff_jolt", p + 0x1C);
+    CarBody* car = (CarBody*)car_;
+    body = car;
+    index = car->index;
+    Start();
+    jolt.x = 0.0f;
+    jolt.y = 0.0f;
+    jolt.z = 0.0f;
+    memset(joltHist, 0, 0x10);
+    joltScale = 1.0f;
+    fn_801331C4(((VPx*)input)->v70(), "ff_jolt", (u8*)&joltScale);
 }
 
 void Recorder::vf70(void) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v70(); }
+    ((VPx*)src)->v70(); }
 
 void PlayerDriver::SetCar(void* car_) {
-    u8* p = (u8*)this;
-    u8* car = (u8*)car_;
-    PTR(p, 0x34) = car;
-    S32(p, 0x3C) = S32(car, 0x1EC);
+    CarBody* car = (CarBody*)car_;
+    body = car;
+    index = car->index;
 }
 
 PlayerDriver::~PlayerDriver(void) {
-    u8* p = (u8*)this;
-    U32(p, 0x38) = 0;
+    input = 0;
 }
 
 void PlayerDriver::vf30(void) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x38))->v24(0);
-    if (S32(p, 0x30)) {
-        S32(p, 0x30) = 4;
+    ((VPx*)input)->v24(0);
+    if (f30) {
+        f30 = 4;
     }
-    S32(p, 0xC) = -1;
-    F32(p, 0x40) = 0.0f;
+    f0C = -1;
+    f40 = 0.0f;
 }
 
 // Per-player body-part transforms (lbl_804A16E8).
@@ -1234,10 +1142,10 @@ static inline void ResetPart(PartXf* x) {
     x->b = 1.0f;
 }
 
-void fn_80191758(u8* p) {
-    strcpy(lbl_804A16E8[S32(p, 0x28)].name, (const char*)(PTR(p, 0x20) + 0x234));
+void fn_80191758(HybridDriver* p) {
+    strcpy(lbl_804A16E8[p->pad].name, p->body->ident.model);
     for (int i = 0; i < 4; i++) {
-        ResetPart(&lbl_804A16E8[S32(p, 0x28)].parts[i]);
+        ResetPart(&lbl_804A16E8[p->pad].parts[i]);
     }
 }
 
@@ -1256,63 +1164,61 @@ public:
 };
 
 extern "C" {
-int fn_8018B06C(u8* body);
+int fn_8018B06C(CarBody* body);
 
 void PlayerDriver::vf4C(FieldSaver* s) {
-    u8* p = (u8*)this;
     SaveField f[3] = {
-        {p + 4, 1, "auto_shifting"},
-        {p + 5, 1, "auto_clutch"},
+        {&autoShift, 1, "auto_shifting"},
+        {&autoClutch, 1, "auto_clutch"},
         {0, 0, 0},
     };
-    VP(PTR(p, 0x38))->v24(fn_8018B06C(PTR(p, 0x34)));
+    ((VPx*)input)->v24(fn_8018B06C(body));
     s->Save(f);
 }
 
-void fn_80191928(u8* p) {
-    if (S32(p, 0x30) == 0) {
+void fn_80191928(PlayerDriver* p) {
+    if (p->f30 == 0) {
         return;
     }
-    u8* body = PTR(p, 0x34);
-    if (F32(body, 0x2618) > 1.0f) {
-        S32(p, 0x30) = 4;
+    CarBody* body = p->body;
+    if (body->f2618 > 1.0f) {
+        p->f30 = 4;
         return;
     }
-    f32 speed = ((Gearbox*)PTR(p, 0x38))->Speed();
-    int busy = ((Gearbox*)PTR(p, 0x38))->Busy();
+    f32 speed = p->input->Speed();
+    int busy = p->input->Busy();
     bool moving = speed > 0.1f;
-    body = PTR(p, 0x34);
-    f32 d = PSVECDotProduct((Vec*)(body + 0x54), (Vec*)(body + 0x118));
+    body = p->body;
+    f32 d = PSVECDotProduct((Vec*)&body->mtx.rot.z, (Vec*)&body->vel);
     int steady;
-    if (S32(p, 0x30) == 4) {
+    if (p->f30 == 4) {
         steady = moving && d < 0.8888889f;
     } else {
         steady = moving && d < 2.6666667f;
     }
     if (!steady || busy) {
-        S32(p, 0x30) = 4;
-    } else if (S32(p, 0x30) == 4) {
-        S32(p, 0x30) = 5;
-    } else if (S32(p, 0x30) >= 5) {
-        if (++S32(p, 0x30) - 5 == 29) {
-            S32(p, 0x30) = 3;
+        p->f30 = 4;
+    } else if (p->f30 == 4) {
+        p->f30 = 5;
+    } else if (p->f30 >= 5) {
+        if (++p->f30 - 5 == 29) {
+            p->f30 = 3;
         }
         if (d < -1.3333334f) {
-            S32(p, 0x30) = 3;
+            p->f30 = 3;
         }
     }
 }
 
 int Recorder::vf2C(void) {
-    u8* p = (u8*)this;
-    return PF(PTR(p, 0x8))->b1 != 0; }
+    return PF(buf)->b1 != 0; }
 
 }  // extern "C"
 
 // A rumble/force-feedback channel (fn_801D0BF8).
 class Rumble {
 public:
-    virtual void Play(u8* car, void* msg);  // 0x08
+    virtual void Play(CarBody* car, void* msg);  // 0x08
 };
 
 struct RumbleMsg {
@@ -1328,18 +1234,18 @@ extern f32 lbl_8055E3C8;  // race time
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
-f32* fn_8018AE5C(u8* car);
-int fn_8018B084(u8* car);
-void fn_8018ADA4(u8* car, f32 v);
-void fn_8018ADB4(u8* car, f32 v);
-void fn_8018ADBC(u8* car, f32 v);
-void fn_8018ADC4(u8* car, f32 v);
-void fn_8018ADCC(u8* car, f32 v);
-void fn_8018ADD4(u8* car, int v);
-void fn_8018ADEC(u8* car);
-void fn_8018AE2C(u8* car, f32 v);
-void fn_8018AE34(u8* car, f32 v);
-f32 fn_8018AE54(u8* car);
+f32* fn_8018AE5C(CarBody* car);
+int fn_8018B084(CarBody* car);
+void fn_8018ADA4(CarBody* car, f32 v);
+void fn_8018ADB4(CarBody* car, f32 v);
+void fn_8018ADBC(CarBody* car, f32 v);
+void fn_8018ADC4(CarBody* car, f32 v);
+void fn_8018ADCC(CarBody* car, f32 v);
+void fn_8018ADD4(CarBody* car, int v);
+void fn_8018ADEC(CarBody* car);
+void fn_8018AE2C(CarBody* car, f32 v);
+void fn_8018AE34(CarBody* car, f32 v);
+f32 fn_8018AE54(CarBody* car);
 int fn_801796B4(void);
 Rumble* fn_801D0BF8(s32 car, int a);
 double fmod(double x, double y);
@@ -1379,22 +1285,22 @@ static inline void SpinXform(f32* out, const f32* in, const f32* m) {
    declared here. The -3000 * air factor is written in each product: retail's factor is a code-generation temporary
    (f2), not a named value. Open: retail also keeps `air` alive up to the lean load (native replay, see
    handoff/dossier/native_lane/playcar_vf48.md). */
-static inline void NoseDown(u8* p, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
+static inline void NoseDown(PlayerDriver* p, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
     // Coefficient name unproven: this named scale preserves retail's first-pass load order.
     f32 forceScale = -3000.0f;
     f32 lean;
     f32 q;
-    u8* c3;
-    c3 = PTR(p, 0x34);
-    lean = F32(c3, 0x25F0);
+    CarBody* c3;
+    c3 = p->body;
+    lean = c3->f25F0;
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
-        PcAddScaled(&f, &F32(c3, 0x54), &F32(c3, 0x48), 0.0f);
+        PcAddScaled(&f, &c3->mtx.rot.z.x, &c3->mtx.rot.y.x, 0.0f);
         f32 b;
         f.x *= forceScale * air;
         f.y *= forceScale * air;
         f.z *= forceScale * air;
-        b = ((Gearbox*)PTR(p, 0x38))->Speed();
+        b = p->input->Speed();
         q = lean * lean;
         f.x *= b;
         f.y *= b;
@@ -1403,9 +1309,9 @@ static inline void NoseDown(u8* p, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
         f.x *= q;
         f.y *= q;
         f.z *= q;
-        PcAddScaled(&at2, &F32(c3, 0x60), &F32(c3, 0x54), -2.0f);
+        PcAddScaled(&at2, &c3->mtx.pos.x, &c3->mtx.rot.z.x, -2.0f);
         if (fwd > -3.5555556f) {
-            ((RigidBody*)PTR(p, 0x34))->AddForceAt(&f, &at2);
+            p->body->AddForceAt(&f, &at2);
         }
     }
 }
@@ -1413,7 +1319,6 @@ static inline void NoseDown(u8* p, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
 // narrowing its return preserves retail's FRSP temporaries in the real four-sample loop.
 static inline f32 NarrowSample(f64 absolute) { return absolute; }
 void PlayerDriver::vf48(void) {
-    u8* p = (u8*)this;
     RVec3 rx;
     f32 cl;
     RVec3 at;
@@ -1429,7 +1334,7 @@ void PlayerDriver::vf48(void) {
     f32 air;
     f32 sn;
     f32 s;
-    u8* car;
+    CarBody* car;
     RVec3 f2;
     f32 wob;
     f32 ax;
@@ -1441,82 +1346,82 @@ void PlayerDriver::vf48(void) {
     RVec3 u;
     int hold;
     f32 yaw;
-    fn_80191928(p);
+    fn_80191928(this);
     f32 fwd;
     f32 ia[2];
-    lbl_8055E51C = VMag(fn_8018AE5C(PTR(p, 0x34)));
+    lbl_8055E51C = VMag(fn_8018AE5C(body));
     f32 ic;
-    car = PTR(p, 0x34);
+    car = body;
     f32 rough;
-    fwd = VDot(car + 0x118, car + 0x54);
+    fwd = VDot(&car->vel, &car->mtx.rot.z);
     f32 sp;
     f32 ga;
-    f32 engaged = ((Gearbox*)PTR(p, 0x38))->v64() ? 1.0f : 0.0f;
+    f32 engaged = input->v64() ? 1.0f : 0.0f;
     f32 sum;
     if (!((fn_801769CC()->flags & 2))) {
         dir = 1.0f;
     } else {
         dir = kNegOne;
     }
-    ((Gearbox*)PTR(p, 0x38))->SetDir(fn_8018B084(PTR(p, 0x34)));
-    lbl_8055E0D0->SortCar(S32(p, 0x3C));
-    car = PTR(p, 0x34);
-    double speed = __fabs(VDot(car + 0x118, car + 0x54));
+    input->SetDir(fn_8018B084(body));
+    lbl_8055E0D0->SortCar(index);
+    car = body;
+    double speed = __fabs(VDot(&car->vel, &car->mtx.rot.z));
     sp = (f32)speed;
     f32 mag;
-    u8* c4;
+    CarBody* c4;
     f32 initialSteer = 0.0f;
-    st = ((Gearbox*)PTR(p, 0x38))->Steer(sp);
-    fn_8018ADA4(PTR(p, 0x34), dir * (initialSteer + st));
-    if (((Gearbox*)PTR(p, 0x38))->Clutch() < 0.25f) {
-        fn_8018ADB4(PTR(p, 0x34), ((Gearbox*)PTR(p, 0x38))->Throttle());
+    st = input->Steer(sp);
+    fn_8018ADA4(body, dir * (initialSteer + st));
+    if (input->Clutch() < 0.25f) {
+        fn_8018ADB4(body, input->Throttle());
     } else {
-        fn_8018ADB4(PTR(p, 0x34), 0.0f);
+        fn_8018ADB4(body, 0.0f);
     }
-    U8(PTR(p, 0x34), 0x260E) = ((Gearbox*)PTR(p, 0x38))->v30();
+    body->f260E = input->v30();
     if (fn_801769CC()->type & 0x20000) {
         air = 1.0f;
     } else {
         air = 0.5f;
     }
-    if (lbl_8055E3C4 - S32(p, 0xC) > 10 && F32(car = PTR(p, 0x34), 0x25F4) > 0.9f && fwd < 4.4444447f &&
-        S32(car, 0x2620) >= 3 && !lbl_8055E52A) {
+    if (lbl_8055E3C4 - f0C > 10 && (car = body)->f25F4 > 0.9f && fwd < 4.4444447f &&
+        car->airborne >= 3 && !lbl_8055E52A) {
         f32 roll;
         f32 boost;
         f32 m;
-        PcAddScaled(&rx, &F32(car, 0x54), &F32(car, 0x48), 0.0f);
+        PcAddScaled(&rx, &car->mtx.rot.z.x, &car->mtx.rot.y.x, 0.0f);
         f32 g;
         f32 steer;
         f32 k;
-        steer = MaxF(MinF(1.0f, F32(PTR(p, 0x34), 0x25F0)), kNegOne);
-        u8* c2;
-        c2 = PTR(p, 0x34);
-        boost = MinF(1.0f, (F32(c2, 0x25D4) - 1.7777778f) / 3.5555556f);
+        steer = MaxF(MinF(1.0f, body->f25F0), kNegOne);
+        CarBody* c2;
+        c2 = body;
+        boost = MinF(1.0f, (c2->speed - 1.7777778f) / 3.5555556f);
         boost = MaxF(boost, 0.0f);
         f32 low;
         f32 high;
         high = 1.0f;
         low = 0.0f;
         f32 range = high - low;
-        f32 pr = steer * -F32(c2, 0x128);
+        f32 pr = steer * -c2->avel.y;
         roll = MaxF(MinF(1.0f, pr * -20.0f), 0.0f);
         k = 1.0f - (range * roll) * (steer * steer);
         rx.x *= k;
         rx.y *= k;
         f32 slow;
         rx.z *= k;
-        slow = MaxF(MinF(1.0f, 1.0f - F32(PTR(p, 0x34), 0x25D4) / 17.777779f), 0.0f);
+        slow = MaxF(MinF(1.0f, 1.0f - body->speed / 17.777779f), 0.0f);
         g = slow * (-0.1f * (steer * FAbs(steer)));
-        rx.x += F32(car, 0x3C) * g;
-        rx.y = rx.y + F32(car, 0x40) * g;
-        rx.z = rx.z + F32(car, 0x44) * g;
-        f32 tr = F32(PTR(p, 0x34), 0x25F8);
+        rx.x += car->mtx.rot.x.x * g;
+        rx.y = rx.y + car->mtx.rot.x.y * g;
+        rx.z = rx.z + car->mtx.rot.x.z * g;
+        f32 tr = body->f25F8;
         m = 30000.0f * air * tr;
         rx.x *= m;
         rx.y *= m;
         rx.z *= m;
-        PcAddScaled(&at, &F32(car, 0x60), &F32(car, 0x54), -2.0f);
-        if (fn_8018B06C(PTR(p, 0x34)) < 0) {
+        PcAddScaled(&at, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
+        if (fn_8018B06C(body) < 0) {
             if ((f32)__fabs(fwd) < 4.4444447f) {
                 rx.x *= kNegOne;
                 rx.y *= kNegOne;
@@ -1527,85 +1432,85 @@ void PlayerDriver::vf48(void) {
                 rx.z *= 0.0f;
             }
         }
-        ((RigidBody*)PTR(p, 0x34))->AddForceAt(&rx, &at);
+        body->AddForceAt(&rx, &at);
     }
-    if (S32(PTR(p, 0x34), 0x2620) >= 3 && ((Gearbox*)PTR(p, 0x38))->Speed() > 0.1f) {
-        NoseDown(p, air, fwd, f, at2);
+    if (body->airborne >= 3 && input->Speed() > 0.1f) {
+        NoseDown(this, air, fwd, f, at2);
     }
-    if (S32(p, 0x30) != 3) {
-        fn_8018ADBC(PTR(p, 0x34), ((Gearbox*)PTR(p, 0x38))->Speed());
+    if (f30 != 3) {
+        fn_8018ADBC(body, input->Speed());
     } else {
-        fn_8018ADBC(PTR(p, 0x34), 0.0f);
+        fn_8018ADBC(body, 0.0f);
     }
-    fn_8018ADCC(PTR(p, 0x34), ((Gearbox*)PTR(p, 0x38))->Clutch());
-    fn_8018AE2C(PTR(p, 0x34), ((Gearbox*)PTR(p, 0x38))->v44());
-    fn_8018AE34(PTR(p, 0x34), dir * ((Gearbox*)PTR(p, 0x38))->v48());
-    cl = ((Gearbox*)PTR(p, 0x38))->v18();
-    if (((Gearbox*)PTR(p, 0x38))->v34() || S32(p, 0x30) == 3) {
-        fn_8018ADD4(PTR(p, 0x34), -1);
-        car = PTR(p, 0x34);
-        if (VDot(car + 0x118, 0x54 + car) < 6.6666665f ||
-            ((Gearbox*)PTR(p, 0x38))->Throttle() > 0.6f) {
-            fn_8018ADB4(PTR(p, 0x34), MaxF(1.0f, ((Gearbox*)PTR(p, 0x38))->Throttle()));
+    fn_8018ADCC(body, input->Clutch());
+    fn_8018AE2C(body, input->v44());
+    fn_8018AE34(body, dir * input->v48());
+    cl = input->v18();
+    if (input->v34() || f30 == 3) {
+        fn_8018ADD4(body, -1);
+        car = body;
+        if (VDot(&car->vel, &car->mtx.rot.z) < 6.6666665f ||
+            input->Throttle() > 0.6f) {
+            fn_8018ADB4(body, MaxF(1.0f, input->Throttle()));
         } else {
-            fn_8018ADBC(PTR(p, 0x34), 1.0f);
+            fn_8018ADBC(body, 1.0f);
             cl = 0.0f;
-            if (F32(PTR(p, 0x34), 0x25D0) < 3500.0f) {
-                fn_8018ADB4(PTR(p, 0x34), MaxF(1.0f, ((Gearbox*)PTR(p, 0x38))->Throttle()));
+            if (body->f25D0 < 3500.0f) {
+                fn_8018ADB4(body, MaxF(1.0f, input->Throttle()));
             }
         }
-    } else if (B8(p, 0x4)) {
-        if (F32(PTR(p, 0x34), 0x25CC) > 0.0f || fn_8018B06C(PTR(p, 0x34)) > 0 ||
-            ((Gearbox*)PTR(p, 0x38))->Throttle() > 0.5f) {
-            fn_8018ADEC(PTR(p, 0x34));
+    } else if (autoShift) {
+        if (body->f25CC > 0.0f || fn_8018B06C(body) > 0 ||
+            input->Throttle() > 0.5f) {
+            fn_8018ADEC(body);
         }
     } else {
-        fn_8018ADD4(PTR(p, 0x34), ((Gearbox*)PTR(p, 0x38))->v20());
-        ((Gearbox*)PTR(p, 0x38))->SetGear(fn_8018B06C(PTR(p, 0x34)));
+        fn_8018ADD4(body, input->v20());
+        input->SetGear(fn_8018B06C(body));
     }
-    c = 1.0f - ((Gearbox*)PTR(p, 0x38))->Clutch();
-    fn_8018ADC4(PTR(p, 0x34), MaxF(cl, c));
-    if (lbl_8055E52B && ((Gearbox*)PTR(p, 0x38))->v3C()) {
+    c = 1.0f - input->Clutch();
+    fn_8018ADC4(body, MaxF(cl, c));
+    if (lbl_8055E52B && input->v3C()) {
         int calm;
-        calm = (f32)__fabs(F32(PTR(p, 0x34), 0x2690)) <= __float_epsilon[0];
+        calm = (f32)__fabs(body->f2690) <= __float_epsilon[0];
         if (!lbl_8055E52C && (lbl_8055E52B || calm)) {
-            fn_801B86A4(S32(p, 0x3C));
+            fn_801B86A4(index);
         }
         lbl_8055E52C = 1;
     } else {
         lbl_8055E52C = 0;
     }
-    hold = ((Gearbox*)PTR(p, 0x38))->Busy();
+    hold = input->Busy();
     if (fn_801796B4() || fn_801796C4()) {
-        fn_8018ADBC(PTR(p, 0x34), 1.0f);
-        fn_8018ADB4(PTR(p, 0x34), 0.0f);
-        fn_8018ADA4(PTR(p, 0x34), 0.0f);
-        if (!B8(p, 0x4)) {
-            fn_8018ADD4(PTR(p, 0x34), 0);
-            ((Gearbox*)PTR(p, 0x38))->SetGear(0);
+        fn_8018ADBC(body, 1.0f);
+        fn_8018ADB4(body, 0.0f);
+        fn_8018ADA4(body, 0.0f);
+        if (!autoShift) {
+            fn_8018ADD4(body, 0);
+            input->SetGear(0);
         }
-        fn_8018AE24(PTR(p, 0x34), 0);
+        fn_8018AE24(body, 0);
     } else {
-        fn_8018AE24(PTR(p, 0x34), hold);
+        fn_8018AE24(body, hold);
         if (OptRumble()) {
             Rumble* r;
-            r = fn_801D0BF8(S32(p, 0x3C), 0);
+            r = fn_801D0BF8(index, 0);
             if (r) {
                 RumbleMsg msg = {0};
-                msg.kind = ((Gearbox*)PTR(p, 0x38))->Busy();
-                if (!((CarBody*)PTR(p, 0x34))->src->State()->hold) {
-                    r->Play(PTR(p, 0x34), &msg);
+                msg.kind = input->Busy();
+                if (!body->src->State()->hold) {
+                    r->Play(body, &msg);
                 }
             }
         }
     }
-    if (((CarBody*)PTR(p, 0x34))->src->State()->hold) {
-        fn_8018ADBC(PTR(p, 0x34), 1.0f);
-        fn_8018ADB4(PTR(p, 0x34), 0.0f);
-        fn_8018ADA4(PTR(p, 0x34), 0.0f);
+    if (body->src->State()->hold) {
+        fn_8018ADBC(body, 1.0f);
+        fn_8018ADB4(body, 0.0f);
+        fn_8018ADA4(body, 0.0f);
     }
-    yaw = -VDot(p + 0x10, PTR(p, 0x34) + 0x3C);
-    side = (f32)__fabs(VDot(0x10 + p, PTR(p, 0x34) + 0x54));
+    yaw = -VDot(&jolt, &body->mtx);
+    side = (f32)__fabs(VDot(&jolt, &body->mtx.rot.z));
     if (yaw < 0.0f) {
         s = kNegOne;
     } else {
@@ -1613,50 +1518,50 @@ void PlayerDriver::vf48(void) {
     }
     sum = 0.0f;
     mag = 0.0f;
-    ((f32*)(0x20 + p))[lbl_8055E3C4 % 4] = (yaw + s * (0.4f * side)) * 0.1f;
+    joltHist[lbl_8055E3C4 % 4] = (yaw + s * (0.4f * side)) * 0.1f;
     for (i = 0; i < 4; i++) {
         f32 h;
-        h = ((f32*)(p + 0x20))[i];
+        h = joltHist[i];
         sum = sum + h;
         mag = mag + NarrowSample(__fabs(h));
     }
     wob = (sum > 0.0f ? 1.0f : kNegOne) * mag;
-    u8* c5;
+    CarBody* c5;
     int odd;
     f32 gb;
-    wob *= F32(p, 0x1C);
+    wob *= joltScale;
     wob *= 0.009f;
-    c4 = PTR(p, 0x34);
-    f32 gr = F32(c4, 0x2570);
-    f32 gl = F32(c4, 0x24FC);
+    c4 = body;
+    f32 gr = c4->wheels[3].comp;
+    f32 gl = c4->wheels[2].comp;
     grip = gl + gr;
-    rough = VMag(c4 + 0x26B4);
-    lim = MinF(1.0f, Mul(10.0f, F32(PTR(p, 0x34), 0x264C)));
+    rough = VMag(&c4->push);
+    lim = MinF(1.0f, Mul(10.0f, body->f264C));
     ga = 0.033000004f * rough + lim;
-    F32(p, 0x40) = 0.8f * F32(p, 0x40) + 0.0039600004f * rough;
-    gb = F32(p, 0x40) + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
-    fn_8018AE54(PTR(p, 0x34));
+    f40 = 0.8f * f40 + 0.0039600004f * rough;
+    gb = f40 + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
+    fn_8018AE54(body);
     odd = (lbl_8055E3C4 >> 1) & 1;
     if (!fn_801796B4() && IsReplayActive() && !fn_801796C4() &&
-        NearZero(F32(PTR(p, 0x34), 0x2690))) {
+        NearZero(body->f2690)) {
         const f32* v;
         f32 buzz;
         f32 str;
         f32 sr;
         f32 airt;
-        c5 = PTR(p, 0x34);
+        c5 = body;
         fmod(lbl_8055E3C8, 1.0);
         buzz = (0.25f * ga + 0.25f * gb) * (odd ? kNegOne : 1.0f);
-        ((Gearbox*)PTR(p, 0x38))->v50(0.0f, fn_8018AE4C(c5) * 0.25f, wob + buzz);
+        input->v50(0.0f, fn_8018AE4C(c5) * 0.25f, wob + buzz);
         f32 turn;
-        c5 = PTR(p, 0x34);
+        c5 = body;
         str = 1.0f;
-        sr = F32(c5, 0x25D4) / 4.4444447f;
+        sr = c5->speed / 4.4444447f;
         if (str < sr) {
             sr = str;
         }
         str *= MaxF(sr, 0.0f);
-        PcScaleTo(&w, &F32(c5, 0x124), -0.05f);
+        PcScaleTo(&w, &c5->avel.x, -0.05f);
         /* The spin vector's length reuses mag (the wobble sum above is finished): a second lifetime of a reused
            variable is numbered above every named local, which is where retail colours it (f24, obtained before
            cl / grip / yaw / initialSteer take it). */
@@ -1703,152 +1608,131 @@ void PlayerDriver::vf48(void) {
         }
         f32 sl;
         f32 ref;
-        v = (const f32*)(PTR(p, 0x34) + 0x3C);
-        u8* c6;
+        v = &body->mtx.rot.x.x;
+        CarBody* c6;
         SpinXform(&u.x, v, spin);
-        f32 sr2 = F32(c5, 0x2488);
-        f32 sl2 = F32(c5, 0x2414);
+        f32 sr2 = c5->wheels[1].comp;
+        f32 sl2 = c5->wheels[0].comp;
         slip = MaxF(0.0f, 1.0f - 0.5f * (sl2 + sr2));
         str *= slip;
         ref = 0.1f;
-        f32 spd = F32(PTR(p, 0x34), 0x25D4);
+        f32 spd = body->speed;
         ref = ref > spd ? ref : spd;
-        turn = VDot(0x118 + PTR(p, 0x34), &u) / ref;
+        turn = VDot(&body->vel, &u) / ref;
         turn = MaxF(MinF(0.9f, 10.0f * turn), -0.9f);
-        c6 = PTR(p, 0x34);
-        sl = MaxF(MinF(1.0f, (f32)__fabs(F32(c6, 0x25F0)) / 0.25f), 0.0f);
+        c6 = body;
+        sl = MaxF(MinF(1.0f, (f32)__fabs(c6->f25F0) / 0.25f), 0.0f);
         turn *= sl;
         f32 coefficient = 0.9f;
-        airt = MaxF(F32(c6, 0x23B8), 0.0f) + MaxF(F32(c6, 0x242C), 0.0f);
+        airt = MaxF(c6->wheels[0].slip, 0.0f) + MaxF(c6->wheels[1].slip, 0.0f);
         str *= MinF(19.68504f * airt, 1.0f);
-        ((Gearbox*)PTR(p, 0x38))->SetRumbleB(str, turn, coefficient);
-        ((Gearbox*)PTR(p, 0x38))->v58(ga, gb);
-        ((Gearbox*)PTR(p, 0x38))->v78(1);
+        input->SetRumbleB(str, turn, coefficient);
+        input->v58(ga, gb);
+        input->v78(1);
     } else {
-        ((Gearbox*)PTR(p, 0x38))->v78(0);
+        input->v78(0);
     }
-    ((Gearbox*)PTR(p, 0x38))->v40();
-    U8(PTR(p, 0x34), 0x260C) = ((Gearbox*)PTR(p, 0x38))->v4C();
-    F32(p, 0x10) = 0.0f;
-    F32(p, 0x14) = 0.0f;
-    F32(p, 0x18) = 0.0f;
+    input->v40();
+    body->f260C = input->v4C();
+    jolt.x = 0.0f;
+    jolt.y = 0.0f;
+    jolt.z = 0.0f;
     ia[0] = 0.0f;
     ia[1] = 0.0f;
     ib = 0.0f;
-    ((CarBody*)PTR(p, 0x34))->src->v28(ia, &ib, (s32*)&ic);
+    body->src->v28(ia, &ib, (s32*)&ic);
 }
 
 
 void Recorder::vf4C(void) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v4C(); }
+    ((VPx*)src)->v4C(); }
 
 f32 Recorder::vf40(void) {
-    u8* p = (u8*)this;
-    return VP(PTR(p, 0x4))->v40(); }
+    return ((VPx*)src)->v40(); }
 
 void Recorder::SetRumbleC(f32 a, f32 b) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v58(a, b); }
+    ((VPx*)src)->v58(a, b); }
 
 void Recorder::SetRumbleB(f32 strength, f32 turn, f32 coefficient) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->SetRumbleB(strength, turn, coefficient);
+    ((VPx*)src)->SetRumbleB(strength, turn, coefficient);
 }
 
 void Recorder::SetRumbleA(f32 a, f32 b, f32 c) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v50(a, b, c); }
+    ((VPx*)src)->v50(a, b, c); }
 
 int Recorder::vf3C(void) {
-    u8* p = (u8*)this;
-    return PF(PTR(p, 0x8))->b2 != 0; }
+    return PF(buf)->b2 != 0; }
 
 int Recorder::MaxGear(void) {
-    u8* p = (u8*)this;
-    return PF(PTR(p, 0x8))->lvl - 1; }
+    return PF(buf)->lvl - 1; }
 
 f32 Recorder::Grip(void) {
-    u8* p = (u8*)this;
-    u8 b = *(PTR(p, 0x8) + 0x6);
+    u8 b = buf[6];
     return PadRange((u8)((b & 0xF0) | ((b >> 4) & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
 f32 Recorder::vf48(void) {
-    u8* p = (u8*)this;
-    return PadRange(U8(PTR(p, 0x8), 0x5), 0.0f, 255.0f, -1.0f, 1.0f);
+    return PadRange(buf[5], 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
 f32 Recorder::vf44(void) {
-    u8* p = (u8*)this;
-    return PadRange(U8(PTR(p, 0x8), 0x4), 0.0f, 255.0f, -1.0f, 1.0f);
+    return PadRange(buf[4], 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
 int Recorder::vf30(void) {
-    u8* p = (u8*)this;
-    return PF(PTR(p, 0x8))->b0 != 0; }
+    return PF(buf)->b0 != 0; }
 
 f32 Recorder::vf1C(void) {
-    u8* p = (u8*)this;
-    u8 b = *(PTR(p, 0x8) + 0x6);
+    u8 b = buf[6];
     return PadRange((u8)(((b << 4) & 0xF0) | (b & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
 f32 Recorder::Steer(void) {
-    u8* p = (u8*)this;
-    return PadRange(*(u16*)PTR(p, 0x8), 0.0f, 65535.0f, -3.0f, 3.0f);
+    return PadRange(*(u16*)buf, 0.0f, 65535.0f, -3.0f, 3.0f);
 }
 
 void Recorder::SetGear(int gear) {
-    u8* p = (u8*)this;
-    VP(PTR(p, 0x4))->v08(gear); }
+    ((VPx*)src)->v08(gear); }
 
 u8 Recorder::vf64(void) {
-    u8* p = (u8*)this;
-    return U8(p, 0x12); }
+    return cfg[1]; }
 
 void PlayerDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
-    u8* p = (u8*)this;
-    S32(p, 0xC) = lbl_8055E3C4; }
+    f0C = lbl_8055E3C4; }
 
 void PlayerDriver::vf2C(void) {
-    u8* p = (u8*)this;
     U32(fn_80178C90(), 0x0) = 0;
-    s32 v = fn_801B2F54(PTR(p, 0x3C));
+    s32 v = fn_801B2F54(index);
     S32(fn_80178C90(), 0x4) = v;
-    f32 a = F32(PTR(p, 0x34), 0x25CC);
+    f32 a = body->f25CC;
     F32(fn_80178C90(), 0x8) = a;
-    f32 b = fn_8018AE3C(PTR(p, 0x34));
+    f32 b = fn_8018AE3C(body);
     F32(fn_80178C90(), 0xC) = b;
-    f32 c = fn_8018AE4C(PTR(p, 0x34));
+    f32 c = fn_8018AE4C(body);
     F32(fn_80178C90(), 0x10) = c;
 }
 
 u32 PlayerDriver::Flags(void) { return 0x20; }
 
 void PlayerDriver::vf3C(const RVec3* v, RVec3* imp_, int a_, u8* other_) {
-    u8* p = (u8*)this;
-    f32 a = F32(p, 0x10) + v->x;
-    f32 b = F32(p, 0x14) + v->y;
-    f32 c = F32(p, 0x18) + v->z;
-    F32(p, 0x10) = a;
-    F32(p, 0x14) = b;
-    F32(p, 0x18) = c;
+    f32 a = jolt.x + v->x;
+    f32 b = jolt.y + v->y;
+    f32 c = jolt.z + v->z;
+    jolt.x = a;
+    jolt.y = b;
+    jolt.z = c;
 }
 
 void PlayerDriver::vf44(void) {
-    u8* p = (u8*)this;
-    F32(p, 0x40) = 0.0f; }
+    f40 = 0.0f; }
 
 void PlayerDriver::vf50(void) {}
 
 u8 Recorder::vf5C(void) {
-    u8* p = (u8*)this;
-    return U8(p, 0x11); }
+    return cfg[0]; }
 
 u8 Recorder::vf60(void) {
-    u8* p = (u8*)this;
-    return U8(p, 0x13); }
+    return cfg[2]; }
 
 
 
