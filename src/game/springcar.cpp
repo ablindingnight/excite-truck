@@ -197,12 +197,6 @@ inline int SpringWall::Ramping(void) {
 }
 
 /* Helper name unproven */
-static inline void AddScaledV(RVec3* out, const RVec3* a, const RVec3* b, f32 k) {
-    out->x = a->x + b->x * k;
-    out->y = a->y + b->y * k;
-    out->z = a->z + b->z * k;
-}
-/* Helper name unproven */
 static inline f32 AbsPos(f32 x) { return 0.0f < x ? x : -x; }
 void SpringWall::Apply(SpringCar* car, RVec3* acc) {
     if (owner) {
@@ -221,7 +215,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         t = 1.0f < t ? 1.0f : t;
         t = t > 0.0f ? t : 0.0f;
         target = vel + t * (depth - vel);
-        AddScaledV(&p, &car->mtx.pos, &v, 0.016683351f);
+        AddScaled(&p, &car->mtx.pos, &v, 0.016683351f);
         dist = PlaneDist(&n, &p, &owner->plane->origin);
         // Unused, as in retail: only its compare of the stored distance survives (what it fed is unproven;
         // its arms create no new float literal - retail has no -1.0f in this function's pool).
@@ -269,7 +263,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             f64 absWide = __fabs(pen);
             f32 absPen = (f32)absWide;
             at.y = 0.0f;
-            if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct((const Vec*)((RVec3*)&at), (const Vec*)&n) < 0.0f && (f32)__fabs(car->avel.y) < 1.5707964f) {
+            if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct((const Vec*)&at, (const Vec*)&n) < 0.0f && (f32)__fabs(car->avel.y) < 1.5707964f) {
                 f32 m = Mph(40.0f) / pen;
                 m = 1.0f < m ? 1.0f : m;
                 m = 0.8f * m;
@@ -344,10 +338,7 @@ void SpringCar::HitWall(WallObj* w) {
         DebugPrint("%5.5d: springwall: Out of walls!", gPhysicsFrame);
     }
     {
-        RVec3 z;
-        z.x = 0.0f;
-        z.y = 0.0f;
-        z.z = 0.0f;
+        RVec3 z(0.0f, 0.0f, 0.0f);
         ctl->vf38(&z, &z, 0x3EA, 0);
     }
 }
@@ -436,11 +427,8 @@ void Lift::Step(SpringCar* car, f32 rate) {
             f32 r = car->speed / rate;
             if (r > 0.6f && car->vel.y > 0.0f && car->vel.y < 0.5f * car->speed) {
                 if (++count > 4) {
-                    f32 m = 1.0f - r;
-                    f32 now = gPhysicsTime;
-                    t = now;
-                    m = 1.0f < m ? 1.0f : m;
-                    m = m > 0.0f ? m : 0.0f;
+                    t = gPhysicsTime;
+                    f32 m = MaxF(MinF(1.0f, 1.0f - r), 0.0f);
                     f = 9.81f * (m * car->mass);
                     state = 0;
                     while (--count) {
