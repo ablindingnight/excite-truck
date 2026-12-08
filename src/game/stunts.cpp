@@ -430,7 +430,7 @@ public:
     virtual void Reset(void) {
         Hide();
         dur = 0.0f;
-        StopFx();
+        StopEffect();
         f264 = 0.0f;
         since = 0.016683351f;
     }
@@ -438,14 +438,6 @@ public:
     virtual int Airborne(const RaceCarRec* rc) = 0;  // 0x94
     virtual void Ended(f32 d) {}               // 0x98
 
-    void StopFx(void) {
-        if (f260 > minT) {
-            if (effect) {
-                fn_801CB750(effect, car, f260);
-            }
-            f260 = 0.0f;
-        }
-    }
     f32 End(void) {
         f32 pts = 0.0f;
         if (dur > minT && Rank() > 0) {
@@ -487,7 +479,7 @@ public:
         } else {
             Hide();
             since += 0.016683351f;
-            StopFx();
+            StopEffect();
         }
         int n = ranks.a.count;
         int k = Rank();
@@ -819,7 +811,7 @@ public:
         }
         if (NearZero(timer) || full) {
             if (count > 0) {
-                r = Take();
+                r = Collect(rc);
             }
             if (!full && playing > 0) {
                 if (effect) {
@@ -850,7 +842,7 @@ public:
 }
     virtual void Stop(const RaceCarRec* rc) {
         if (count > 0) {
-            Take();
+            Collect(rc);
         }
     }
     virtual int Grounded(void) const { return 1; }  // 0x94
@@ -858,14 +850,6 @@ public:
     virtual s32 Shown(void) const { return count; }  // 0x98
     virtual int Capped(void) const { return 1; }    // 0x9C
 
-    f32 Take(void) {
-        f32 pts = Points(Rank()) * mult;
-        Score(&pts);
-        Hide();
-        count = 0;
-        mult = 1.0f;
-        return pts;
-    }
     virtual void Reset(void) {
         s32 p = playing;
         count = 0;
@@ -879,7 +863,7 @@ public:
         mult = 1.0f;
         Hide();
     }
-    virtual void Crash(const RaceCarRec* rc) { Take(); }
+    virtual void Crash(const RaceCarRec* rc) { Collect(rc); }
 
     u8 pad24C[0x250 - 0x24C];
     f32 window;   // offset 0x250
