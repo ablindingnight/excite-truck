@@ -53,11 +53,9 @@ void ResetScoreTable(void) {
         delete lbl_8055E2BC;
         lbl_8055E2BC = 0;
     }
-    lbl_8042FD60.score[0] = -1;
-    lbl_8042FD60.score[1] = -1;
-    lbl_8042FD60.score[2] = -1;
-    lbl_8042FD60.score[3] = -1;
-    lbl_8042FD60.score[4] = -1;
+    for (int i = 0; i < 5; i++) {
+        lbl_8042FD60.score[i] = -1;
+    }
 }
 
 void LoadGradeSchedule(void) {
