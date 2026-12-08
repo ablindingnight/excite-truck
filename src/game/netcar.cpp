@@ -370,10 +370,7 @@ void NetCar::Snap(void) {
     SetState(state);
     ptab[1] = ptab[2] = ptab[0];
     {
-        RVec3 z;
-        z.x = 0.0f;
-        z.y = 0.0f;
-        z.z = 0.0f;
+        RVec3 z(0.0f, 0.0f, 0.0f);
         ptab[1].frame--;
         ptab[2].frame -= 2;
         v[2].x = z.x;
