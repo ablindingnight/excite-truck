@@ -327,16 +327,13 @@ static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
 extern "C" {
 
 /* Helper name unproven */
-static inline ArtItem* ItemAt(int off) {
-    return (ArtItem*)((u8*)lbl_8049846C.data + off);
+static inline ArtItem* ItemAt(int i) {
+    return &lbl_8049846C.data[i];
 }
 
 void DrawUiArtItems(const UIXform* m) {
-    int off;
-    int i = 0;
-    off = 0;
-    for (; i < lbl_8049846C.count; off += sizeof(lbl_8049846C.data[0]), i++) {
-        ArtItem* it = ItemAt(off);
+    for (int i = 0; i < lbl_8049846C.count; i++) {
+        ArtItem* it = ItemAt(i);
         EscSeq* e = &lbl_80497F14.data[it->esc];
         u32 color = e->takeColor ? it->color : fn_80230B9C((it->color & 0xFF000000) | 0xFFFFFF);
         if (e->art) {
