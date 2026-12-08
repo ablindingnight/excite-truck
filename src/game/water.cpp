@@ -277,16 +277,9 @@ void LoadWaterGraphicsSettings(void) {
 f32 fn_802BEFB4(void) {
     u8* c = GetCarInfo(GetViewCar(-1));
     f32 h = *(f32*)(*(u8**)(c + 8) + 0x64);
-    f32 t = MaxF(MinF(1.0f, InvLerp(Mph(50.0f), Mph(150.0f), h)), 0.0f);
-    return 0.7f + Mul(t, 1.3f);
+    return LerpRange(Mph(50.0f), Mph(150.0f), 0.7f, 2.0f, h);
 }
 
-// Maps x from [x0, x1] onto [y0, y1], clamped to the segment.
-/* Helper name unproven */
-static inline f32 MapClamped_hm(f32 x0, f32 x1, f32 y0, f32 y1, f32 x) {
-    f32 u = MaxF(MinF(1.0f, InvLerp(x0, x1, x)), 0.0f);
-    return y0 + u * (y1 - y0);
-}
 f32 fn_802BF02C(f32 x) {
     PtTable t = {{
         {0.0f, 0.6f}, {0.2f * 3.1415927f, 0.4f}, {0.4f * 3.1415927f, 0.0f}, {3.1415927f, 0.0f},
@@ -294,7 +287,7 @@ f32 fn_802BF02C(f32 x) {
     }};
     for (unsigned int i = 1; i < 7; i++) {
         if (t.p[i].x > x) {
-            return MapClamped_hm(t.p[i - 1].x, t.p[i].x, t.p[i - 1].y, t.p[i].y, x);
+            return LerpRange(t.p[i - 1].x, t.p[i].x, t.p[i - 1].y, t.p[i].y, x);
         }
     }
     return t.p[6].y;
