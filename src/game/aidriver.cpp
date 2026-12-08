@@ -131,7 +131,7 @@ AICarInfo::AICarInfo(s32 i) {
 }
 
 extern "C" {
-const char* GetConfigValue(const char* key, const char* def);
+const char* GetEventAiString(const char* key, const char* def);
 f32 GetAiTunable(const char* key, f32 def);
 int EvaluateBuildQueryCase(int i);
 s32 GetCarNumber(int i);
@@ -266,17 +266,17 @@ void UpdateAICarStates(void) {
     UpdateOrbitPositions();
 }
 
-void UpdateDriverList(void) { gProxer->UpdateAll(); }
+void UpdateProxer(void) { gProxer->UpdateAll(); }
 
 f32 GetAiTunable(const char* key, f32 def) {
-    const char* s = GetConfigValue(key, 0);
+    const char* s = GetEventAiString(key, 0);
     if (s) {
         def = atof(s);
     }
     return def;
 }
 
-const char* GetConfigValue(const char* key, const char* def) {
+const char* GetEventAiString(const char* key, const char* def) {
     if (gEventAiNode && gEventAiNode->Has(key)) {
         return gEventAiNode->GetValue(key);
     }
@@ -396,7 +396,7 @@ IDriver* CreateParkDriver(void) { return new ("ParkDriver") ParkDriver(false); }
 IDriver* fn_801350C0(void) { return new ("ParkDriver") ParkDriver(true); }
 
 // Stripped by the linker.
-const char* fn_801350C0_rtt_pack_lon(void) { return GetConfigValue("rtt_pack_lon", 0); }
+const char* fn_801350C0_rtt_pack_lon(void) { return GetEventAiString("rtt_pack_lon", 0); }
 
 s32 GetRacingCarCount(void) { return gRacingCarCount; }
 

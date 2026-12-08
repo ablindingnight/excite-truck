@@ -85,8 +85,8 @@ void UpdateUIFrameTime(void);
 void UpdateMenuJoyPads(void);
 void FinishVideoFrame(void);
 int IsKeyWaiting(void);
-u32 HandleScreenshotInput(void);
-void ConvertSecondsToFrames(f32 t);
+u32 ReadKey(void);
+void SetScriptMovieStart(f32 t);
 void SetMovieEndFrame(f32 t);
 void CancelScriptMovie(void);
 void EndRecordingOnTick(void);
@@ -97,7 +97,7 @@ void QueueNextViewTarget(int unk);
 void QueuePrevViewTarget(int unk);
 void SetDebugCameraMode(int cam);
 int GetBlimpCamMode(void);
-void fn_801CEFD4(int unk);
+void SetReplayRecording(int unk);
 int fn_80137C74(void);
 int GetPlayerController(int player);
 void SetInputChannel(int pad);
@@ -520,13 +520,13 @@ void RunDebugReplay(void) {
             PausePhysics();
         }
         if (IsKeyWaiting()) {
-            u32 key = HandleScreenshotInput();
+            u32 key = ReadKey();
             switch ((u16)key) {
             case 0x1B:
                 done = 1;
                 break;
             case '1':
-                ConvertSecondsToFrames(t);
+                SetScriptMovieStart(t);
                 DebugPrint("replay: set A point");
                 break;
             case '2':
@@ -655,7 +655,7 @@ void RunReplay(void) {
 
     gReplayRequests[0] = 0;
     gReplayRequests[1] = 0;
-    fn_801CEFD4(0);
+    SetReplayRecording(0);
     fn_80137C74();
     SetInputChannel(GetPlayerController(0));
     player = GetViewTargetCar(0);
@@ -719,7 +719,7 @@ void RunReplay(void) {
             }
         }
         if (IsKeyWaiting()) {
-            u32 key = HandleScreenshotInput();
+            u32 key = ReadKey();
             if (IsHomeButtonActive() || FindDriverIndex(GetLastKeyChannel()) < 0) {
                 DebugPrint("IGNORE KEY");
                 key = 0;
@@ -924,7 +924,7 @@ void RunReplay(void) {
     }
     gReplayLayout = 0;
     gReplayScreenActive = 0;
-    fn_801CEFD4(1);
+    SetReplayRecording(1);
     gReplayRequests[0] = selection == 1;
     gReplayRequests[1] = selection == 2;
 }

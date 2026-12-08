@@ -510,7 +510,7 @@ void ReleaseFireResources(void) {
     gEngineFireManager = 0;
 }
 
-void ResetAllEffects(void) {
+void ResetFireEffects(void) {
     gEngineFireManager->Reset();
     gBackfireManager->Reset();
     gTorchFireManager->Reset();

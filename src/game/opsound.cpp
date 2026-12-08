@@ -46,10 +46,10 @@ void SyncOptionBool(int section, const char* key, bool* v);
 void SetOptionBooleanValue(int section, const char* key, bool v);
 s32 GetMixerCount(void);  // mixer count
 Mixer* GetMixerByIndex(int i);
-void SetCurrentSoundOption(s32 i);
+void SetCurrentMixerIndex(s32 i);
 s32 GetCurrentMixerIndex(void);
 void SetEffectsVolume(f32 v);
-void SetSoundOption(s32 q);
+void SetSoundQuality(s32 q);
 void SetMusicPlayerVolume(f32 v);
 void fn_80221EA0(MenuState* m, int item, void* value, int kind);
 }
@@ -144,7 +144,7 @@ void LoadAudioSettings(void) {
     SetEffectsVolume(gOptionsEffectsVolume);
     gOptionsSoundQuality = 0;
     SyncOptionInt(4, "quality", &gOptionsSoundQuality);
-    SetSoundOption(gOptionsSoundQuality);
+    SetSoundQuality(gOptionsSoundQuality);
     gOptionsTireVolume = 1.0f;
     GetOrSetOptionFloat(4, "tire_volume", &gOptionsTireVolume);
     gOptionsVideoVolume = 1.0f;
@@ -262,7 +262,7 @@ void SoundOptions::Changed(int item, void* value) {
         if (*mixer >= GetMixerCount()) {
             *mixer = GetMixerCount() - 1;
         }
-        SetCurrentSoundOption(*mixer);
+        SetCurrentMixerIndex(*mixer);
         UpdateMixerName();
         break;
     case 3:
@@ -272,7 +272,7 @@ void SoundOptions::Changed(int item, void* value) {
         SetEffectsVolume(*fx);
         break;
     case 1:
-        SetSoundOption(*quality);
+        SetSoundQuality(*quality);
         break;
     case 4:
         if (sound) {

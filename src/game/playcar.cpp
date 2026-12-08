@@ -109,7 +109,7 @@ int fn_801B89E0(void);
 void fn_801B665C(void);
 void fn_801B6664(HybridDriver* p);
 void SetCarBoostHeld(CarBody* car, int v);
-void SwitchActiveView(HybridDriver* p, IDriver* next);
+void SwitchActiveDriver(HybridDriver* p, IDriver* next);
 void InitPlayerTires(HybridDriver* p);
 int fn_801B526C(HybridDriver* p);
 int IsPhysicsPaused(void);
@@ -118,7 +118,7 @@ void ResetPlayerTires(s32 pad);
 void fn_801797A8(s32 pad, const char* fmt, ...);
 IDriver* GetHybridPlayerDriver(HybridDriver* p);
 void fn_801B6660(void);
-int IsReplayActive(void);
+int IsReplayRecording(void);
 void fn_801B6658(void);
 int fn_801B6668(void);
 void fn_801B6654(void);
@@ -534,7 +534,7 @@ struct Recorder : public RecorderIface {
         src = GetOrCreatePhysDriver(n);
         pos = 0;
         lbl_8055E524 = 0;
-        if (IsReplayActive()) {
+        if (IsReplayRecording()) {
             cfg[0] = src->v5C();
             cfg[1] = src->v64();
             cfg[2] = src->v60();
@@ -622,15 +622,15 @@ void Recorder::SetRumble(int a) {
     ((VPx*)src)->v78(a); }
 
 void HybridDriver::Connect(void) {
-    SwitchActiveView(this, 0);
+    SwitchActiveDriver(this, 0);
     fn_801B6650(body);
     IDriver* cur = GetHybridPlayerDriver(this);
     if (cur != ai) {
-        SwitchActiveView(this, ai);
+        SwitchActiveDriver(this, ai);
     } else {
-        SwitchActiveView(this, player);
+        SwitchActiveDriver(this, player);
     }
-    SwitchActiveView(this, cur);
+    SwitchActiveDriver(this, cur);
     if (f38) {
         f38 = 0;
         ResetPlayerTires(pad);
@@ -639,7 +639,7 @@ void HybridDriver::Connect(void) {
 }
 
 void HybridDriver::Stop(void) {
-    SwitchActiveView(this, 0); }
+    SwitchActiveDriver(this, 0); }
 
 // Modes 0 and 1 (meaning not known yet) are compared as an enum.
 enum PlayMode { PLAY_MODE_0, PLAY_MODE_1 };
@@ -700,7 +700,7 @@ int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 int IsReplayPlaying(void);
 void PausePhysics(void);
-void SetFrameCount(s32 frame);
+void SetPhysicsFrame(s32 frame);
 int fn_801B851C(s32 car);
 int IsPlayerActive(s32 car);
 int fn_802B02C8(RVec3* p);
@@ -718,7 +718,7 @@ void HybridDriver::v48(void) {
         frame = rec->cap - 1;
     }
     rec->buf = rec->start + frame * 8;
-    if (IsReplayActive()) {
+    if (IsReplayRecording()) {
         if (frame >= rec->pos) {
             lbl_8055E524 = rec->pos = frame + 1;
         }
@@ -738,7 +738,7 @@ void HybridDriver::v48(void) {
     }
     if (IsReplayPlaying() && frame >= rec->pos - 1) {
         PausePhysics();
-        SetFrameCount(gPhysicsFrame);
+        SetPhysicsFrame(gPhysicsFrame);
     }
     ((VPx*)this->rec)->v74();
     if (body->airborne) {
@@ -747,22 +747,22 @@ void HybridDriver::v48(void) {
     if (!lbl_8055E529) {
         bool late = gPhysicsTime - body->f26D8 < 0.4f;
         if (info->mode == 3 || lbl_8055E528 || OptPaTest() || late) {
-            SwitchActiveView(this, ai);
+            SwitchActiveDriver(this, ai);
         } else if (f25) {
             if (!f26) {
-                SwitchActiveView(this, player);
+                SwitchActiveDriver(this, player);
             } else {
-                SwitchActiveView(this, ai);
+                SwitchActiveDriver(this, ai);
             }
         } else if (info->mode == 1) {
-            SwitchActiveView(this, ai);
+            SwitchActiveDriver(this, ai);
         } else if (!fn_801B851C(index) || IsPlayerActive(index)) {
-            SwitchActiveView(this, ai);
+            SwitchActiveDriver(this, ai);
         } else {
-            SwitchActiveView(this, player);
+            SwitchActiveDriver(this, player);
         }
     } else {
-        SwitchActiveView(this, player);
+        SwitchActiveDriver(this, player);
     }
     if (active == player) {
         player->vf48();
@@ -886,15 +886,15 @@ void HybridDriver::vf30(void) {
     SetMode(this, 0);
     lbl_8055E520 = 0;
     Recorder* o = rec;
-    if (IsReplayActive()) {
+    if (IsReplayRecording()) {
         o->pos = 0;
         lbl_8055E524 = 0;
     }
     o->buf = o->start;
     ai->vf30();
     player->vf30();
-    SwitchActiveView(this, 0);
-    SwitchActiveView(this, GetHybridPlayerDriver(this));
+    SwitchActiveDriver(this, 0);
+    SwitchActiveDriver(this, GetHybridPlayerDriver(this));
     fn_801B6658();
     f34 = 0;
     f30 = 0.0f;
@@ -930,7 +930,7 @@ void HybridDriver::vf44(void) {
 }
 
 // Makes `next` the active view (offset 0x10): the old one leaves, the new one enters.
-void SwitchActiveView(HybridDriver* p, IDriver* next) {
+void SwitchActiveDriver(HybridDriver* p, IDriver* next) {
     IDriver* cur = p->active;
     if (next != cur) {
         if (cur) {
@@ -1538,7 +1538,7 @@ void PlayerDriver::vf48(void) {
     gb = f40 + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
     fn_8018AE54(body);
     odd = (gPhysicsFrame >> 1) & 1;
-    if (!fn_801796B4() && IsReplayActive() && !fn_801796C4() &&
+    if (!fn_801796B4() && IsReplayRecording() && !fn_801796C4() &&
         NearZero(body->f2690)) {
         const f32* v;
         f32 buzz;

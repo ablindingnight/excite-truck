@@ -64,7 +64,7 @@ u32 AchievementsGetForSlot(int, int);
 extern "C" {
 void fn_802E712C(void);
 int SafeSprintf(char*, unsigned long, const char*, ...);
-int InitializeNameEntryMenu(char*, int);
+int RunNameEntryMenu(char*, int);
 int IsCareerPathDoneInSlot(int, int);
 int IsChallengePathDoneInSlot(int, int);
 void UIHideGroup(int);
@@ -324,7 +324,7 @@ int SaveAndUpdateSlotLabels(void) {
 int SelectOrCreateProfileSlot(int slot) {
     if (IdentIsSlotEmpty(slot)) {
         char name[18] = {0};
-        if (InitializeNameEntryMenu(name, 18)) {
+        if (RunNameEntryMenu(name, 18)) {
             IdentSelectSlot(slot);
             IdentClearSlot();
             IdentSetSlotName(name);

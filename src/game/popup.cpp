@@ -67,7 +67,7 @@ void SyncOptionInt(void* prefs, const char* name, u32* v);
 void SetOptionInt(void* prefs, const char* name, u32 v);
 Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);
-void ClearAudioHandle(s32* h);
+void FreeVolumeHandle(s32* h);
 void SetVolumeClamped(s32 h, f32 v);
 int GetViewCount(void);
 void PausePhysics(void);
@@ -172,7 +172,7 @@ void DismissPopup(void) {
     gPopupStartTime = GetMicroseconds();
 }
 
-int LookupEffectNameIndex(const char* name) {
+int FindPopupIndex(const char* name) {
     const char* names[7] = {"none", "nice_landing", "morph_enabled", "morph_activated", "excite_turbo", "excite_jump",
                             "excite_overheat"};
     for (u32 i = 0; i < 7; i++) {
@@ -194,7 +194,7 @@ void LoadPopupDefinitions(void) {
         ValueNode* n = gPopupTable->GetChild(0);
         while (n) {
             if (strcasecmp(n->GetName(), "popup") == 0) {
-                d = &gPopupDefs[LookupEffectNameIndex(n->GetValue("name"))];
+                d = &gPopupDefs[FindPopupIndex(n->GetValue("name"))];
                 d->text = n->GetValue("text");
                 d->repeat = n->GetBool("repeat", 0);
             }
@@ -237,7 +237,7 @@ void ClearPopupResources(void) {
         }
         fn_801DE88C(i);
     }
-    ClearAudioHandle(&gPopupVolumeHandle);
+    FreeVolumeHandle(&gPopupVolumeHandle);
     if (gLevelUpSound) {
         delete gLevelUpSound;
         gLevelUpSound = 0;

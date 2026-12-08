@@ -590,7 +590,7 @@ long GetTrackMusicMode(void) {
  
 extern long LoadOverlayLayout(const char *);
 extern long AllocateVolumeHandle(const char *);
-extern long ClearAudioHandle(void *);
+extern long FreeVolumeHandle(void *);
 extern long fn_8000DA10(void);
 extern long gTrackMusicLayout;
 extern long gTrackMusicVolumeHandle;
@@ -686,7 +686,7 @@ void InitTrackMusicDash(void) {
  
 }  // extern "C"
 extern "C" void FreeTrackMusicDash(void) {
-    ClearAudioHandle(&gTrackMusicVolumeHandle);
+    FreeVolumeHandle(&gTrackMusicVolumeHandle);
     // Retail calls the layout's deleting destructor. Spelled as a delete through the real type: an explicit call of
     // the first slot on a view class only destroyed it on the PC (Itanium splits complete/deleting dtors).
     delete (ILayout *)gTrackMusicLayout;

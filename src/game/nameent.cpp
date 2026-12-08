@@ -49,14 +49,14 @@ int CheckIfDone(int* result) {
     return 0;
 }
 
-void fn_8023FA9C(void) {
+void ShowNameEntryWarning(void) {
     UIHideGroup(12);
     ShowWirelessWarning();
     UIHideGroup(31);
     UIShowGroup(12);
 }
 
-int InitializeNameEntryMenu(char* name, int maxLen) {
+int RunNameEntryMenu(char* name, int maxLen) {
     strcat(name, "_");
     gNameChooserPtr = new ("name_chooser") NameChooser(name, maxLen);
     StringList list(10, 32);
@@ -64,7 +64,7 @@ int InitializeNameEntryMenu(char* name, int maxLen) {
         StringListAdd(&list, "ENTER NAME", 0);
     }
     MenuItem items[] = {
-        MenuItem(fn_8023FA9C),
+        MenuItem(ShowNameEntryWarning),
         Text("player", "", CaptionContext(4)),
         MenuItem("namechooser", 5, gNameChooserPtr, 0, 0),
         MenuItem("circle_list", 10, &list, 0, 0),
@@ -85,7 +85,7 @@ void ValidatePlayerName(int slot) {
     if (strstr(name, "Player-") || strstr(name, "Guest") || strstr(name, "Driver-")) {
         strcpy(name, "");
     }
-    if (InitializeNameEntryMenu(name, 19) && strcmp(IdentGetDefaultName(slot), name) && strcmp(name, "")) {
+    if (RunNameEntryMenu(name, 19) && strcmp(IdentGetDefaultName(slot), name) && strcmp(name, "")) {
         IdentSetDefaultName(name, slot);
     }
 }

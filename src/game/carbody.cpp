@@ -381,7 +381,7 @@ f32 fn_80181AEC(void) { return driveTune.v[3]; }
 extern "C++" int OptE3Demo(void);  // cmdline.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C" {
 void AddTuneFloat(const char* name, f32* var, f32 lo, f32 hi, f32 step);  // debug tunable
-int ParseBooleanString(const char* name);                                       // debug switch
+int GetDifficultyTuningBool(const char* name);                                       // debug switch
 }
 
 // Resets the car body tunables (when asked) and registers them with the debug tuner.
@@ -421,7 +421,7 @@ void RegisterCarBodyTunables(void) {
         AddTuneFloat("Overheat target speed", &heatTune.v[11], 0.0f, 180.0f, 5.0f);
         AddTuneFloat("Nonboost slowdown", &heatTune.v[12], 0.0f, 10.0f, 0.25f);
     }
-    if (ParseBooleanString("unlimited_turbo")) {
+    if (GetDifficultyTuningBool("unlimited_turbo")) {
         heatTune.v[3] = 0.0f;
     } else {
         heatTune.v[3] = burn;
@@ -529,7 +529,7 @@ u8* CreateEngineSound(CarBody* p);
 u8* CreateTireSound(CarBody* p);
 u8* CreateCarSound(CarBody* p);
 void fn_801D108C(s32 car);
-int ParseBooleanString(const char* name);
+int GetDifficultyTuningBool(const char* name);
 void DebugPrint(const char* fmt, ...);
 void BuildCarBodyCollision(CarBody* p, CarDesc* desc);
 }  // extern "C"
@@ -666,7 +666,7 @@ void CarBody::Init(BodyDesc* d) {
     fn_801D108C(index);
     FreeValueTable(table);
     u8 trees = 0;
-    if (player && ParseBooleanString("player_destroys_trees")) {
+    if (player && GetDifficultyTuningBool("player_destroys_trees")) {
         trees = 1;
     }
     f25C8 = trees;

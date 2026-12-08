@@ -901,7 +901,7 @@ const char* LoadCareerEventTexture(int ev) {
     return gCareerEventTextureName;
 }
 
-int CompareEventStrings(const GroupEntry* a, const GroupEntry* b) {
+int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b) {
     u8 fa = a->flag;
     if (fa && !b->flag) {
         return 1;
@@ -947,7 +947,7 @@ void CountryScreen::Refresh(void) {
     }
 }
 
-extern "C" int CompareEventStrings(const GroupEntry* a, const GroupEntry* b);
+extern "C" int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b);
 
 CountryScreen::CountryScreen(EvList* l) {
     list = l;
@@ -970,7 +970,7 @@ CountryScreen::CountryScreen(EvList* l) {
             anyNew = 1;
         }
     }
-    SortArray(groups.data, groups.count, sizeof(GroupEntry), (int (*)(u8*, u8*))CompareEventStrings);
+    SortArray(groups.data, groups.count, sizeof(GroupEntry), (int (*)(u8*, u8*))CompareGroupEntries);
     memset(slots, 0, 0x208);
     sel = -1;
 }

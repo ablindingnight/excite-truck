@@ -1037,7 +1037,7 @@ void CarUIScreen::LoadView(const char* view) {
 
 extern "C" {
 
-void LoadResourceFiles(int a) {
+void LoadCarUIResources(int a) {
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
     WaitForResourceSet("race.res");
@@ -1102,7 +1102,7 @@ void CarUIScreen::Unk24(void) {}
 
 void CarUIScreen::Activate(void) {
     if (gCarUIViewCount == 0) {
-        LoadResourceFiles(mode);
+        LoadCarUIResources(mode);
     }
     if (gCarUITrackScene) {
         CreateMinWorldCar();

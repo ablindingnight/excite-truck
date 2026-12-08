@@ -368,7 +368,7 @@ Role* AcquireOrbitRole(s32 id) {
 
 OrbitCar* GetOrbitPlayerCar(void) { return GetDeityCarByIndex(GetPlayerCarIndex(-1)); }
 
-f32 CalculateLapDistance(void) {
+f32 GetOrbitPlayerTotalLon(void) {
     OrbitCar* p = GetOrbitPlayerCar();
     int lap = p->Progress()->laps - 1;
     f32 len = GetCenterLineLength();
@@ -559,7 +559,7 @@ void UpdateOrbitPositions(void) {
         if (gOrbitConfigParams.trackSpeed) {
             gOrbitSpeedFactor *= GetPlayerSpeedRatio();
         }
-        gOrbitPlayerTotalLon = CalculateLapDistance();
+        gOrbitPlayerTotalLon = GetOrbitPlayerTotalLon();
         if (AreOrbitDistancesFrozen() && !frozen) {
             if (gOrbitDebugPrints) {
                 DebugPrint("orbit: positions are frozen.");
@@ -692,7 +692,7 @@ int GetOrbitLowGravity(int i) {
 
 void CheckTurtleEnabled(f32 left) {
     if (!gOrbitTurtle && left < gOrbitConfigParams.turtleTime) {
-        f32 need = (gOrbitRaceLength - CalculateLapDistance()) / gOrbitConfigParams.turtleSpeed;
+        f32 need = (gOrbitRaceLength - GetOrbitPlayerTotalLon()) / gOrbitConfigParams.turtleSpeed;
         if (need > left) {
             DebugPrint("orbit: TURTLE ENABLED: Player cannot possibly finish");
             DebugPrint("orbit: %.2f remains, Player won't finish before %.2f", left, need);

@@ -99,7 +99,7 @@ void InitializeUIDrawingContext(void) {
 }
 
 void CleanupUIResources(void) {
-    UpdateTopSlot();
+    PopUIContext();
     delete gRootUIContext;
     fn_80236774();
     HandleArtCleanup();

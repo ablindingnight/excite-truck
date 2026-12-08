@@ -305,7 +305,7 @@ void PromptNandWearCorrupt(void) {
     }
 }
 
-int RegisterResetHandler(int phase, int mode) {
+int NandResetHandler(int phase, int mode) {
     if (phase == 1) {
         BlockOnSaveTask("reset hander", ProcessSaveTask);
     }
@@ -322,7 +322,7 @@ void InitializeMemoryCard(void) {
     gMemcardAsyncBuffer = new ("mc_async") u8[0x55730];
     ResetMemCardChunks();
     RegisterBackgroundTask(ProcessSaveTask, "memcard");
-    RegisterResetCallback(RegisterResetHandler, "NAND");
+    RegisterResetCallback(NandResetHandler, "NAND");
 }
 
 void EndMemoryCardOperation(void) {

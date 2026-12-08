@@ -86,7 +86,7 @@ CanvasDefault lbl_8055CFF8 = {3};
 extern "C" {
 
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt);
-void SetCanvasCoordinates(gxCanvas* c);
+void ResetCanvasClip(gxCanvas* c);
 void fn_802C5024(int x, int y, int ch, u32 color);
 
 u32 ConvertRgb5ToRgba8(u16 c) { return 0xFF000000 | ((c & 0x7C00) << 9) | ((c & 0x3E0) << 6) | ((c & 0x1F) << 3); }
@@ -102,7 +102,7 @@ void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt) {
     c->w = w;
     c->h = h;
     c->stride = w * gxBpp(fmt);
-    SetCanvasCoordinates(c);
+    ResetCanvasClip(c);
 }
 
 void FreeCanvasPixels(gxCanvas* c) {
@@ -146,14 +146,14 @@ gxCanvas* gxCanvasGet(const char* name) {
 
 void fn_802C2FC4(gxCanvas* c) { ReleaseResource(c); }
 
-void ClampCanvasCoordinates(gxCanvas* c, int x0, int y0, int x1, int y1) {
+void SetCanvasClip(gxCanvas* c, int x0, int y0, int x1, int y1) {
     c->cx0 = x0 >= 0 ? x0 : 0;
     c->cy0 = y0 >= 0 ? y0 : 0;
     c->cx1 = x1 < c->w ? x1 : c->w;
     c->cy1 = y1 < c->h ? y1 : c->h;
 }
 
-void SetCanvasCoordinates(gxCanvas* c) {
+void ResetCanvasClip(gxCanvas* c) {
     c->cx0 = 0;
     c->cy0 = 0;
     c->cx1 = c->w;
@@ -277,24 +277,24 @@ void SetPixelColor(int x, int y, u32 color) {
     }
 }
 
-void DrawFilledRectangle(int x0, int y0, int x1, int y1, u32 color);
-void DrawRectangleFilled(int x0, int y0, int x1, int y1, u32 color);
-void DrawColoredRectangle(int x0, int y0, int x1, int y1, u32 color);
+void FillCanvasRect16(int x0, int y0, int x1, int y1, u32 color);
+void FillCanvasRect32(int x0, int y0, int x1, int y1, u32 color);
+void FillCanvasRect4444(int x0, int y0, int x1, int y1, u32 color);
 
 void FillCanvasRect(int x0, int y0, int x1, int y1, u32 color) {
     gxCanvas* c = gCurrentCanvas;
     if (gxIs16(c->fmt)) {
         if (c->fmt != 1) {
-            DrawFilledRectangle(x0, y0, x1, y1, color);
+            FillCanvasRect16(x0, y0, x1, y1, color);
         } else {
-            DrawColoredRectangle(x0, y0, x1, y1, color);
+            FillCanvasRect4444(x0, y0, x1, y1, color);
         }
     } else if (c->fmt == 5) {
-        DrawRectangleFilled(x0, y0, x1, y1, color);
+        FillCanvasRect32(x0, y0, x1, y1, color);
     }
 }
 
-void DrawFilledRectangle(int x0, int y0, int x1, int y1, u32 color) {
+void FillCanvasRect16(int x0, int y0, int x1, int y1, u32 color) {
     if (x1 == x0 || y1 == y0) {
         return;
     }
@@ -318,7 +318,7 @@ void DrawFilledRectangle(int x0, int y0, int x1, int y1, u32 color) {
     } while (--h > 0);
 }
 
-void DrawRectangleFilled(int x0, int y0, int x1, int y1, u32 color) {
+void FillCanvasRect32(int x0, int y0, int x1, int y1, u32 color) {
     if (x1 == x0 || y1 == y0) {
         return;
     }
@@ -341,7 +341,7 @@ void DrawRectangleFilled(int x0, int y0, int x1, int y1, u32 color) {
 }
 
 // ARGB4444: replaces the colour and keeps the destination alpha.
-void DrawColoredRectangle(int x0, int y0, int x1, int y1, u32 color) {
+void FillCanvasRect4444(int x0, int y0, int x1, int y1, u32 color) {
     if (x1 == x0 || y1 == y0) {
         return;
     }

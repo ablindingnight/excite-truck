@@ -107,7 +107,7 @@ ILayout* LoadOverlayLayout(const char* name);
 const char* fn_80131268(const char* key);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
-void ValidateAndFormatTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 int fn_80137C74(void);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void fn_802C8DB8(Vertex* v, int nv, const u16* idx, int ni);
@@ -122,7 +122,7 @@ void RenderTextWithOutline(void);
 void ClearIngameText(void);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
 void GetOrSetOptionFloat(int type, const char* name, f32* out);
-void FormatNumberWithUnit(char* buf, int size, s32 value);
+void FormatOrdinal(char* buf, int size, s32 value);
 const char* GetOrdinalSuffix(s32 value);
 
 f32 GetDashScreenTop(void);
@@ -793,7 +793,7 @@ void DrawGoText(void) {
             a.color = (alpha << 24) | (a.color & 0xFFFFFF);
             b.color = a.color;
             SetOutlineColor(-1);
-            ValidateAndFormatTextElement(&a, &b, "%s", phase, text);
+            DrawBlendedColoredTextElement(&a, &b, "%s", phase, text);
             SetDefaultOutlineColor();
         }
     }
@@ -1174,14 +1174,14 @@ void DrawPlayerDashRows(int player) {
     DrawCenterTextRows(player);
 }
 
-void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h) { DrawLoadingScreenBackground(color, x, y, w, h, gNiceBoxArt); }
+void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h) { DrawNineSliceBox(color, x, y, w, h, gNiceBoxArt); }
 
 struct Vec2 {
     f32 x;
     f32 y;
 };
 
-void DrawLoadingScreenBackground(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
+void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     Vec2 p;
 
     f32 pw = GetPictureWidth(art, 0);
@@ -1464,7 +1464,7 @@ char* FormatIntegerWithSuffix(s32 value, char* out) {
         char text[20];
         const char* suffix;
     } num;
-    FormatNumberWithUnit(num.text, sizeof(num.text), value);
+    FormatOrdinal(num.text, sizeof(num.text), value);
     num.suffix = GetOrdinalSuffix(value);
     strcpy(out, num.text);
     return out;

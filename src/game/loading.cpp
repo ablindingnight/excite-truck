@@ -480,7 +480,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
         f32 box_h = 140.0f;
         f32 box_y = 0.5f * box_h - 80.0f;
         f32 box_x = panelSlide - 225.0f;
-        DrawLoadingScreenBackground(((((alpha * 192) / 255) << 24) | 0xFFFFFF), box_x, box_y, 450.0f, box_h, gLoadingTipsBoxArt);
+        DrawNineSliceBox(((((alpha * 192) / 255) << 24) | 0xFFFFFF), box_x, box_y, 450.0f, box_h, gLoadingTipsBoxArt);
 
         static LocString s_title("Tips:TITLE");
         CalculateTextWidth(gLoadingFont, s_title.Get(), 1.0f);
@@ -491,7 +491,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
         f32 eased = Ease(t);
         f32 panelLeft = 160.0f;
         f32 panel_x = gScreenWidth * (eased * 4.0f) - panelLeft;
-        DrawLoadingScreenBackground((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, panelLeft, gLoadingTipsBoxArt);
+        DrawNineSliceBox((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, panelLeft, gLoadingTipsBoxArt);
 
         int rows[3] = {10, 8, 9};
         int* row = rows;

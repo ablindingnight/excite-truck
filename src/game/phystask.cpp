@@ -55,9 +55,9 @@ void ProcessAlarmEvents(void);
 int IsInterludePlaying(void);
 void UpdateArenaMaster(void);
 void debug_event(void);
-void fn_801D47F8(void);
+void UpdateActionSequencesAndRumble(void);
 void UpdateAICarStates(void);
-void UpdateDriverList(void);
+void UpdateProxer(void);
 void UpdatePhysDrivers(f32 dt);
 void CollidePhobs(void* list, int n);
 void UpdateWeatherEffects(void);
@@ -65,7 +65,7 @@ void ProcessLapCrossings(void);
 void fn_80265D88(void);
 void NotifyPhysicsPaused(void);
 void RestartPhysListeners(void);
-void SetFrameCount(s32 frame);
+void SetPhysicsFrame(s32 frame);
 void fn_801279D0(void);
 void fn_80179D8C(void* p, s32 pos);
 int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, s32 g);
@@ -85,7 +85,7 @@ int fn_80265D64(void);
 s64 __div2i(s64 a, s64 b);
 void SetCameraNextTarget(int car, int view);
 void SetCarSetupType(int car, s32 kind);
-void ResetTrackSurfaceData(void);
+void ResetWorldMorphs(void);
 void ClearUpdateList(void);
 s32* GetPhysicsSeed(void);
 void CreateCarManagers(void);
@@ -93,7 +93,7 @@ void InitializeCrashMode(void);
 void InitializePathManager(void);
 void fn_801D0E0C(void);
 void fn_80127464(void);
-void fn_801CEFAC(void);
+void InitReplayFlags(void);
 void SeedRandomGenerator(int a, s32 b, s32 c);
 int fn_80137C74(void);
 void ResetPhysReplay(void);
@@ -111,7 +111,7 @@ void ClearInterludeState(void);
 void LoadGoalLineSound(void);
 void InitializeSoundEffects(void);
 void fn_801C1B9C(void);
-void LoadTrackObjectResources(void);
+void LoadSoEvents(void);
 void fn_801D32D0(void);
 void LoadMorphAndRegionData(void);
 void InitializeRumbleSound(void);
@@ -147,7 +147,7 @@ void ReleaseSolGroups(void);
 void ClearBoostManager(void);
 void ClearPopupResources(void);
 void ShutdownAwards(void);
-void ResetSoundSystem(void);
+void ShutdownActionSequences(void);
 void UnloadMorphGroups(void);
 void fn_801D32DC(void);
 void fn_801D2210(void);
@@ -157,7 +157,7 @@ void FreeDeity(void);
 void FreeTireList(void);
 void fn_801B06CC(void);
 void FreeInterludeActionList(void);
-void StopMusicAndCleanup(void);
+void FreeRaceMusic(void);
 void FreeGarageTweak(void);
 void ShutdownCarBodyModule(void);
 void FreeDamageInfo(void);
@@ -166,18 +166,18 @@ void UnloadTrackMesh(void);
 void UninstallCollisionSoundHandlers(void);
 void FreePhobList(void);
 void FreePhysReplay(void);
-void fn_801CEFC4(void);
+void ClearReplayFlags(void);
 void SetSoundListenerCount(int a);
 void fn_801D0E70(void);
 void DeleteAllUpdatables(void);
 void SetGameSolGroup(void*);  // Group* (physcol.cpp)
-int IsReplayActive(void);
+int IsReplayRecording(void);
 void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
 void SavePopupSeenFlags(void);
 void ResetMasterState(void);
 void fn_801B34A4(void);
-void ClearCameraBuffer(void);
+void ClearJumpCamStates(void);
 void ResetTreeHits(void);
 void fn_80134998(void);
 void InitializeDeityTestMode(void);
@@ -189,7 +189,7 @@ void fn_80265D60(void);
 void InitializeDamageSlots(void);
 void ActivateAiCars(void);
 void ResetAwardsForRace(void);
-void fn_801D481C(void);
+void StopActionSequencesAndRumble(void);
 void ResetInterlude(void);
 void ResetRaceMusic(void);
 void ResetLightning(void);
@@ -203,7 +203,7 @@ void ResumeAwards(void);
 void fn_801AED68(void);
 s32 GetCameraMode(int a);
 void UpdateCameraTracking(void* car, int i);
-void InitializeRaceState(void* p);
+void FillDeityStatus(void* p);
 void FillDamageInfo(void* p);
 void fn_801B848C(void* p);
 void SetPlayerLightning(void* p);
@@ -380,7 +380,7 @@ int CollVolume::vf40(void) { return 0; }
 
 int CollVolume::vf44(void) { return 1; }
 
-void ResetTrackSurfaceData(void) {
+void ResetWorldMorphs(void) {
     int i;
     for (i = 0; i < 75; i++) {
         gPrevWorldMorphWeights[i] = 0.0f;
@@ -528,14 +528,14 @@ void UpdatePhysicsTick(void) {
             UpdateArenaMaster();
         }
         debug_event();
-        fn_801D47F8();
+        UpdateActionSequencesAndRumble();
         fn_801EA1F0();
         if (!net) {
             if (!IsInterludePlaying()) {
                 UpdateAICarStates();
             }
         } else {
-            UpdateDriverList();
+            UpdateProxer();
         }
         NormalizeNextPhob();
         lbl_80432878.len = 0;
@@ -561,7 +561,7 @@ void UpdatePhysicsTick(void) {
     fn_80265D88();
     if (!paused) {
         NotifyPhysicsPaused();
-        SetFrameCount(gPhysicsFrame + 1);
+        SetPhysicsFrame(gPhysicsFrame + 1);
     }
     fn_801279D0();
     if (busy) {
@@ -912,7 +912,7 @@ void SetWorldMorphWeight(int i, f32 v) {
     SetHeightMorphWeight(i, v);
 }
 
-void fn_80178DD0(void) { ResetTrackSurfaceData(); }
+void fn_80178DD0(void) { ResetWorldMorphs(); }
 
 static inline void Seeds(void) {
     SeedRandomGenerator(4, lbl_8055E418[0], lbl_8055E418[1]);
@@ -931,7 +931,7 @@ void InitializeRacePhysics(s32 stream) {
     InitializePathManager();
     fn_801D0E0C();
     fn_80127464();
-    fn_801CEFAC();
+    InitReplayFlags();
     MakeRandomSeeds(lbl_8055E418);
     MakeRandomSeeds(lbl_8055E420);
     MakeRandomSeeds(lbl_8055E428);
@@ -961,7 +961,7 @@ void InitializeRacePhysics(s32 stream) {
     LoadGoalLineSound();
     InitializeSoundEffects();
     fn_801C1B9C();
-    LoadTrackObjectResources();
+    LoadSoEvents();
     fn_801D32D0();
     LoadMorphAndRegionData();
     InitializeRumbleSound();
@@ -1054,7 +1054,7 @@ void CleanupRaceSession(void) {
     ClearBoostManager();
     ClearPopupResources();
     ShutdownAwards();
-    ResetSoundSystem();
+    ShutdownActionSequences();
     UnloadMorphGroups();
     fn_801D32DC();
     fn_801D2210();
@@ -1064,7 +1064,7 @@ void CleanupRaceSession(void) {
     FreeTireList();
     fn_801B06CC();
     FreeInterludeActionList();
-    StopMusicAndCleanup();
+    FreeRaceMusic();
     FreeGarageTweak();
     ShutdownCarBodyModule();
     FreeDamageInfo();
@@ -1075,7 +1075,7 @@ void CleanupRaceSession(void) {
     FreePhysReplay();
     delete gUtilCenterLine;
     gUtilCenterLine = 0;
-    fn_801CEFC4();
+    ClearReplayFlags();
     SetSoundListenerCount(1);
     fn_801D0E70();
     gCarElemCount = 0;
@@ -1098,20 +1098,20 @@ void ResetRacePhysics(void) {
     gPhysicsTickAlpha = 1.0f;
     gCarSetupsPending = 0;
     gFramesSincePause = 0;
-    ResetTrackSurfaceData();
-    if (IsReplayActive()) {
+    ResetWorldMorphs();
+    if (IsReplayRecording()) {
         MakeRandomSeeds(lbl_8055E418);
         MakeRandomSeeds(lbl_8055E420);
         MakeRandomSeeds(lbl_8055E428);
     }
     Seeds();
-    SetFrameCount(0);
+    SetPhysicsFrame(0);
     ResetAllMorphGroups();
     ClearAlarmEvents();
     SavePopupSeenFlags();
     ResetMasterState();
     fn_801B34A4();
-    ClearCameraBuffer();
+    ClearJumpCamStates();
     ResetTreeHits();
     fn_80134998();
     InitializeDeityTestMode();
@@ -1141,7 +1141,7 @@ void ResetRacePhysics(void) {
     gPhysMessageSerial++;
     ActivateAiCars();
     ResetAwardsForRace();
-    fn_801D481C();
+    StopActionSequencesAndRumble();
     ResetInterlude();
     ResetRaceMusic();
     ResetLightning();
@@ -1238,7 +1238,7 @@ StatePacket* PackPhysicsState(void) {
     for (i = 0; i < 4; i++) {
         p->views[i] = gPlayerCarIndices[i];
     }
-    if (!IsReplayActive() || fn_801781C0(GetCameraMode(0)) || fn_801B526C()) {
+    if (!IsReplayRecording() || fn_801781C0(GetCameraMode(0)) || fn_801B526C()) {
         p->nViews = 1;
     }
     gPhysViewCount = p->nViews;
@@ -1254,7 +1254,7 @@ StatePacket* PackPhysicsState(void) {
     for (i = 0; i < gPhobCount; i++) {
         gPhobArray[i]->vf28(buf);
     }
-    InitializeRaceState(p);
+    FillDeityStatus(p);
     FillDamageInfo(p);
     fn_801B848C(p);
     p->stats = gPhysStats;

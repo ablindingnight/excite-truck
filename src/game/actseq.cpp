@@ -196,15 +196,15 @@ u8 gActionSequencesStarted;  // started
 
 extern "C" {
 void LoadActionSequences(const char* file);
-void UpdateAllObjects(void);
-void UpdateEngineSound(void);
-void StopAllActiveObjects(void);
+void UpdateActionSequences(void);
+void UpdateRumbleSound(void);
+void StopActionSequences(void);
 void ClearActionSequences(void);
-void ResetAllObjects(void);
+void ResetActionSequences(void);
 ActionSequence* FindActionSequenceByName(const char* name);
 void StartActionSequence(ActionSequence* s, int forward);
 int HasActionSequenceRumble(ActionSequence* s);
-void UpdateCameraTargetPosition(ActionSequence* s, const ActVec* pos);
+void AddRumbleSoundTime(ActionSequence* s, const ActVec* pos);
 
 void InitializeRumbleSound(void) {
     gActionSequencesStarted = 1;
@@ -219,22 +219,22 @@ void InitializeRumbleSound(void) {
     }
 }
 
-void fn_801D47F4(void) { ResetAllObjects(); }
+void fn_801D47F4(void) { ResetActionSequences(); }
 
-void fn_801D47F8(void) {
-    UpdateAllObjects();
-    UpdateEngineSound();
+void UpdateActionSequencesAndRumble(void) {
+    UpdateActionSequences();
+    UpdateRumbleSound();
 }
 
-void fn_801D481C(void) {
+void StopActionSequencesAndRumble(void) {
     gRumbleSound.pos.x = 0.0f;
     gRumbleSound.pos.y = 0.0f;
     gRumbleSound.pos.z = 0.0f;
     gRumbleSound.time = 0.0f;
-    StopAllActiveObjects();
+    StopActionSequences();
 }
 
-void ResetSoundSystem(void) {
+void ShutdownActionSequences(void) {
     gActionSequencesStarted = 0;
     delete gRumbleSound.snd;
     ClearActionSequences();
@@ -242,10 +242,10 @@ void ResetSoundSystem(void) {
 
 ActionSequence* LoadActionSequence(const char* name) { return FindActionSequenceByName(name); }
 
-void fn_801D488C(ActionSequence* s, int a, int rumble, const ActVec* pos) {
+void StartActionSequenceWithRumble(ActionSequence* s, int a, int rumble, const ActVec* pos) {
     StartActionSequence(s, a);
     if (rumble && HasActionSequenceRumble(s)) {
-        UpdateCameraTargetPosition(s, pos);
+        AddRumbleSoundTime(s, pos);
     }
 }
 
@@ -462,12 +462,12 @@ void ActionSequence::Start(int fwd) {
 
 extern "C" {
 
-void UpdateCameraTargetPosition(ActionSequence* s, const ActVec* pos) {
+void AddRumbleSoundTime(ActionSequence* s, const ActVec* pos) {
     gRumbleSound.pos = *pos;
     gRumbleSound.time += 3.0f;
 }
 
-void UpdateEngineSound(void) {
+void UpdateRumbleSound(void) {
     Sound3D* s = gRumbleSound.snd;
     if (!s) {
         return;
@@ -501,13 +501,13 @@ void LoadActionSequences(const char* file) {
     FreeValueTable(t);
 }
 
-void UpdateAllObjects(void) {
+void UpdateActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
         gActionSequences.data[i]->Update();
     }
 }
 
-void StopAllActiveObjects(void) {
+void StopActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
         gActionSequences.data[i]->Stop();
     }
@@ -523,7 +523,7 @@ void ClearActionSequences(void) {
     }
 }
 
-void ResetAllObjects(void) {
+void ResetActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
         gActionSequences.data[i]->Reset();
     }
@@ -1416,7 +1416,7 @@ public:
                 DebugPrint("TriggerActionSequenceEvent: no action sequence found with name %s", seq);
             } else {
                 ActVec zero(0.0f, 0.0f, 0.0f);
-                fn_801D488C(s, 1, 0, &zero);
+                StartActionSequenceWithRumble(s, 1, 0, &zero);
             }
             state = 3;
         }
@@ -1906,7 +1906,7 @@ extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* t) {
 extern "C" void ActionSequenceCommand(const char* name) {
     if (!name) {
         DebugPrint("actseqs resetting");
-        ResetAllObjects();
+        ResetActionSequences();
         return;
     }
     ActionSequence* s = FindActionSequenceByName(name);

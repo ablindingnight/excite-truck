@@ -108,7 +108,7 @@ extern "C" {
 
 MutPhob* GetFreeOrOldestMutPhob(void);
 void PlaceChunkWithSettings(MutPhob* p, int model, int mask, const RMtx* xf, const RVec3* offset, const PhobConfig* c, void* src);
-void ResetPhysicsState(MutPhob* p);
+void ParkMutPhob(MutPhob* p);
 void InitializePhobShape(MutPhob* p, const PhobConfig* c);
 void SwingMutPhobUpright(MutPhob* p, f32 now);
 int ParseMutPhobType(const char* name);
@@ -190,7 +190,7 @@ MutPhob* GetFreeOrOldestMutPhob(void) {
             t = oldest->time;
         }
     }
-    ResetPhysicsState(oldest);
+    ParkMutPhob(oldest);
     return oldest;
 }
 
@@ -272,7 +272,7 @@ void MutPhob::Update(void) {
         avel.y *= 1.0f - 0.01f * 0.016683351f;
         avel.z *= 1.0f - 0.01f * 0.016683351f;
     } else {
-        ResetPhysicsState(this);
+        ParkMutPhob(this);
         nImp = 0;
     }
 }
@@ -341,7 +341,7 @@ void PlaceChunkWithSettings(MutPhob* p, int model, int mask, const RMtx* xf, con
 }
 
 // Parks chunk 'p' below the world.
-void ResetPhysicsState(MutPhob* p) {
+void ParkMutPhob(MutPhob* p) {
     if (p->kind == MP_HINGED && p->src) {
         SetStaticCollEnabled(p->src, 1);
     }
@@ -419,7 +419,7 @@ void SwingMutPhobUpright(MutPhob* p, f32 now) {
         p->mtx.pos = p->home.pos;
         p->CollVolume::Transform();
     } else {
-        ResetPhysicsState(p);
+        ParkMutPhob(p);
     }
 }
 

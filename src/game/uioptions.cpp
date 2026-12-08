@@ -565,7 +565,7 @@ int ConfirmTrackMusicChange(int) {
     return 1;
 }
 
-void UpdateAudioSettings(const OptValues* v, int force) {
+void ApplyOptionValues(const OptValues* v, int force) {
     SetEffectsVolume(v->sfx);
     SetMusicPlayerVolume(v->music);
     if (force || v->aspect != v->aspectOld) {
@@ -578,7 +578,7 @@ void UpdateAudioSettings(const OptValues* v, int force) {
 }
 
 int UpdateOptionsScreen(int* result) {
-    UpdateAudioSettings(&sCur, 0);
+    ApplyOptionValues(&sCur, 0);
     sCur.aspectOld = sCur.aspect;
     sCur.audioOld = sCur.audio;
     if (gEraseButton->Armed()) {

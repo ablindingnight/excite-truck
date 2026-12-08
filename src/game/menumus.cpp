@@ -163,7 +163,7 @@ void LoadGoalLineSound(void) {
     lbl_8055EE46 = 0;
 }
 
-void StopMusicAndCleanup(void) {
+void FreeRaceMusic(void) {
     if (gGoalLineSound) {
         delete gGoalLineSound;
     }

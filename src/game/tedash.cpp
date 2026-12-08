@@ -155,7 +155,7 @@ int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);
 void FileFindClose(int h);
 f32 GetHeightfieldHeight(V3* nrm, f32 x, f32 z);
-void LoadMaterialMaps(void);
+void SaveMaterialMapTgas(void);
 void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(s32 x, s32 z, s32 v);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
@@ -225,7 +225,7 @@ Cursor gTedashCursor;
 
 extern "C" {
 
-const char* GetResourceTypeName(int i) {
+const char* GetTedashModeName(int i) {
     const char* names[4] = {"Objects", "Advanced", "Material-Map", "Road-Opacity"};
     if (i >= 0 && (u32)i < 4) {
         return names[i];
@@ -279,7 +279,7 @@ int ParseObjectIndex(const char* s) { return ParsePrefixedInteger("object", s); 
 
 int IsObjectItemName(const char* s) { return ParseObjectIndex(s) != -1; }
 
-int CheckLayerChange(const char* s) {
+int IsOtherLayerItemName(const char* s) {
     int i = ParsePrefixedInteger("layer", s);
     int cur = GetWaterLayer();
     int r = 0;
@@ -298,7 +298,7 @@ void LoadLayerData(const char* s) {
     gLayerListCooldown.last = -100.0f;
 }
 
-void LoadBrushTexture(const char* s) {
+void SelectTedashBrush(const char* s) {
     gTedashBrush = ParsePrefixedInteger("brush", s);
     gBrushListCooldown.last = -100.0f;
 }
@@ -366,10 +366,10 @@ void TedashGenerateWmap(const char* name) {
     MemForbidWhenDisabled();
 }
 
-void fn_802B61B8(const char* name) {
+void TedashSaveMatmap(const char* name) {
     switch (gTedashMode) {
     case 2:
-        LoadMaterialMaps();
+        SaveMaterialMapTgas();
         break;
     case 3:
         SaveRoadOpacityTga();
@@ -387,7 +387,7 @@ void ToggleTedashObjects(const char* name) { gTedashObjectLayer = gTedashObjectL
 
 static DashCmd lbl_8034A670[4] = {
     {"layer_dropdown", 0, OpenLayerDropdown},
-    {0, CheckLayerChange, OpenLayerDropdown},
+    {0, IsOtherLayerItemName, OpenLayerDropdown},
     {"brush_dropdown", 0, OpenBrushDropdown},
     {0, IsBrushItemName, OpenBrushDropdown},
 };
@@ -408,12 +408,12 @@ static DashCmd gTedashCommands[11] = {
     {"object_clump", 0, ToggleClumpFlag},
     {"mode_button", 0, NextTedashMode},
     {"generate_wmap", 0, TedashGenerateWmap},
-    {"save_matmap", 0, fn_802B61B8},
+    {"save_matmap", 0, TedashSaveMatmap},
     {"toggle_objects", 0, ToggleTedashObjects},
     {"dump_world_model", 0, SaveWorldModelFile},
     {0, IsObjectItemName, SelectTedashObject},
-    {0, CheckLayerChange, LoadLayerData},
-    {0, IsBrushItemName, LoadBrushTexture},
+    {0, IsOtherLayerItemName, LoadLayerData},
+    {0, IsBrushItemName, SelectTedashBrush},
 };
 
 void ProcessCommandElement(TextElem* e) {
@@ -459,7 +459,7 @@ int CheckTextElementHover(const TextElem* e, const char* text) {
     return r;
 }
 
-void UpdateTextElementColor(TextElem* e, const char* fmt, ...) {
+void DrawTedashText(TextElem* e, const char* fmt, ...) {
     char buf[0x100];
     va_list args;
     va_start(args, fmt);
@@ -509,7 +509,7 @@ void UpdateTextElementColor(TextElem* e, const char* fmt, ...) {
 
 void UpdateTedashMaterialText(void) {
     World* w = GetTedashMaterial();
-    UpdateTextElementColor(gTedashLayout->Find("cur_material"), "Material: %s", w->name);
+    DrawTedashText(gTedashLayout->Find("cur_material"), "Material: %s", w->name);
 }
 
 void DrawTedashBox(const char* name) {
@@ -517,7 +517,7 @@ void DrawTedashBox(const char* name) {
     DrawGartElemBox(b, b->color);
 }
 
-void UpdateStatsDisplay(void) {
+void DrawTedashStats(void) {
     Stat* s;
     DrawTedashBox("stats_box");
     TextElem* num = gTedashLayout->Find("stats_colnumber");
@@ -537,9 +537,9 @@ void UpdateStatsDisplay(void) {
     }
 }
 
-void GenerateWorldMap(void) {
-    UpdateTextElementColor(gTedashLayout->Find("generate_wmap"), "Generate World Map");
-    UpdateTextElementColor(gTedashLayout->Find("dump_world_model"), "Generate World Model");
+void UpdateAdvancedPage(void) {
+    DrawTedashText(gTedashLayout->Find("generate_wmap"), "Generate World Map");
+    DrawTedashText(gTedashLayout->Find("dump_world_model"), "Generate World Model");
 }
 
 const char* GetBrushPath(int mode) {
@@ -848,10 +848,10 @@ void UpdateTerrainPainting(void) {
     }
 }
 
-void UpdateObjectVisibility(const char* label) {
-    UpdateTextElementColor(gTedashLayout->Find("save_matmap"), label);
+void DrawTedashPaintTexts(const char* label) {
+    DrawTedashText(gTedashLayout->Find("save_matmap"), label);
     const char* t = AreTedashObjectsOn() ? "Objects On" : "Objects Off";
-    UpdateTextElementColor(gTedashLayout->Find("toggle_objects"), t);
+    DrawTedashText(gTedashLayout->Find("toggle_objects"), t);
 }
 
 // PROVISIONAL: copy-helper ownership and spelling. Retail copies these two
@@ -881,14 +881,14 @@ void UpdateBrushSelector(void) {
     t.color = src->color;
     t.defText = src->defText;
     char nm[0x20];
-    UpdateTextElementColor(gTedashLayout->Find("brush_dropdown"), "Brushes");
+    DrawTedashText(gTedashLayout->Find("brush_dropdown"), "Brushes");
     if (gBrushListCooldown.Waiting()) {
         RescanBrushes();
         if (gTedashBrushes.count > 0) {
             for (int i = 0; i < gTedashBrushes.count; i++) {
                 SafeSprintf(nm, 0x20, "brush:%d", i);
                 t.name = nm;
-                UpdateTextElementColor(&t, "%s", &gTedashBrushes.data[i]);
+                DrawTedashText(&t, "%s", &gTedashBrushes.data[i]);
                 t.pos.y += row;
             }
         } else {
@@ -905,7 +905,7 @@ void UpdateBrushSelector(void) {
 
 void PopulateLayerDropdown(void) {
     f32 row = (gTedashLayout->FindBox("matmap_col"))->h;
-    UpdateTextElementColor(gTedashLayout->Find("layer_dropdown"), "Layers");
+    DrawTedashText(gTedashLayout->Find("layer_dropdown"), "Layers");
     TextElem t = *gTedashLayout->Find("layer_col");
     char nm[0x20];
     if (gLayerListCooldown.Waiting()) {
@@ -914,7 +914,7 @@ void PopulateLayerDropdown(void) {
             for (int i = 0; i < GetLayerCount(layers); i++) {
                 SafeSprintf(nm, 0x20, "layer:%d", i);
                 t.name = nm;
-                UpdateTextElementColor(&t, "%s", GetGMatLayerName(layers, i));
+                DrawTedashText(&t, "%s", GetGMatLayerName(layers, i));
                 t.pos.y += row;
             }
         } else {
@@ -926,12 +926,12 @@ void PopulateLayerDropdown(void) {
 }
 
 void UpdateRoadOpacityPage(void) {
-    UpdateObjectVisibility("Save Road-Opacity Map");
+    DrawTedashPaintTexts("Save Road-Opacity Map");
     UpdateBrushSelector();
 }
 
-void SaveMaterialMaps(void) {
-    UpdateObjectVisibility("Save Material Maps");
+void UpdateMaterialMapPage(void) {
+    DrawTedashPaintTexts("Save Material Maps");
     UpdateBrushSelector();
     PopulateLayerDropdown();
 }
@@ -940,7 +940,7 @@ void SaveMaterialMaps(void) {
 #pragma opt_loop_invariants off
 void UpdateObjectStatistics(void) {
     if (gTedashObjectLayer == 6) {
-        UpdateTextElementColor(gTedashLayout->Find("objects"), "All Objects");
+        DrawTedashText(gTedashLayout->Find("objects"), "All Objects");
         return;
     }
     World* w = GetTedashMaterial();
@@ -951,7 +951,7 @@ void UpdateObjectStatistics(void) {
     if (*clump) {
         cl = "Clumpy";
     }
-    UpdateTextElementColor(gTedashLayout->Find("object_clump"), "%s", cl);
+    DrawTedashText(gTedashLayout->Find("object_clump"), "%s", cl);
     TextElem num = *gTedashLayout->Find("objcolnumber");
     TextElem name = *gTedashLayout->Find("objcolname");
     f32 row = (gTedashLayout->FindBox("stats_col"))->h;
@@ -962,21 +962,21 @@ void UpdateObjectStatistics(void) {
         TextElem t = num;
         t.name = nm;
         t.pos.y += row * (f32)i;
-        UpdateTextElementColor(&t, "%d", *it->density);
+        DrawTedashText(&t, "%d", *it->density);
         TextElem t2 = name;
         t2.name = nm;
         t2.pos.y += row * (f32)i;
-        UpdateTextElementColor(&t2, "%s", it->name);
+        DrawTedashText(&t2, "%s", it->name);
     }
     ObjItem it;
     if (GetTedashSelectedObject(&it)) {
         DrawTedashBox("object_box");
         DrawTextElemDefault(gTedashLayout->Find("scale_title"));
         DrawLayoutTextF(gTedashLayout, "obj_name", "%s", it.name);
-        UpdateTextElementColor(gTedashLayout->Find("obj_scale_min"), "%.2f", it.scale->min);
-        UpdateTextElementColor(gTedashLayout->Find("obj_scale_max"), "%.2f", it.scale->max);
+        DrawTedashText(gTedashLayout->Find("obj_scale_min"), "%.2f", it.scale->min);
+        DrawTedashText(gTedashLayout->Find("obj_scale_max"), "%.2f", it.scale->max);
     }
-    UpdateTextElementColor(gTedashLayout->Find("objects"), "Object layer: %d", gTedashObjectLayer + 1);
+    DrawTedashText(gTedashLayout->Find("objects"), "Object layer: %d", gTedashObjectLayer + 1);
 }
 #pragma pop
 
@@ -1133,7 +1133,7 @@ void UpdateTedashCursor(CursorState* in) {
     }
 }
 
-void HandleCursorInput(void) {
+void PollTedashCursor(void) {
     if (gTedashLayout->IsEditing() == 0) {
         CursorState c;
         if (PollQueuedEvent(&c)) {
@@ -1161,7 +1161,7 @@ void LoadTedashValues(void) {
     lbl_8055FA34 = -1;
 }
 
-void UnloadRaceAssets(void) {
+void FreeTedash(void) {
     fn_8026E214((void*)lbl_8055FA00);
     SafeDelete(gTedashLayout);
     if (lbl_8055FA34 != -1) {
@@ -1173,7 +1173,7 @@ void UnloadRaceAssets(void) {
 
 void UpdateTedash(void) {
     if (gTedashLayout) {
-        HandleCursorInput();
+        PollTedashCursor();
         SetCurrentGroundSet(GetUMat(gTedashMaterialIndex));
         if (gTedashMode != 1 && gTedashObjectLayer != 6) {
             SetSkagOwnerFilter(gTedashObjectLayer);
@@ -1182,7 +1182,7 @@ void UpdateTedash(void) {
 }
 
 
-void UpdateGameModeDisplay(void) {
+void DrawTedash(void) {
     u8 m[0x30];
     if (!gTedashLayout) {
         return;
@@ -1199,31 +1199,31 @@ void UpdateGameModeDisplay(void) {
     ClearTedashHover();
     UpdateTedashMaterialText();
     if (gTedashMode != 2 && gTedashMode != 3) {
-        UpdateStatsDisplay();
+        DrawTedashStats();
     }
     switch (gTedashMode) {
     case 0:
         UpdateObjectStatistics();
         break;
     case 1:
-        GenerateWorldMap();
+        UpdateAdvancedPage();
         break;
     case 2:
-        SaveMaterialMaps();
+        UpdateMaterialMapPage();
         break;
     case 3:
         UpdateRoadOpacityPage();
         break;
     }
-    const char* mode = GetResourceTypeName(gTedashMode % 4);
-    UpdateTextElementColor(gTedashLayout->Find("mode_button"), mode);
+    const char* mode = GetTedashModeName(gTedashMode % 4);
+    DrawTedashText(gTedashLayout->Find("mode_button"), mode);
     gTedashLayout->Edit();
     DrawPlayerDashRows(0);
     FlushDashDrawing();
 }
 
 // Debug-dash key handler (keys arrive as unsigned codes).
-int HandleDebugDashInput(u32 key) {
+int HandleTedashKey(u32 key) {
     ILayout* l = gTedashLayout;
     if (l) {
         switch (key) {
@@ -1262,7 +1262,7 @@ int HandleDebugDashInput(u32 key) {
     return 0;
 }
 
-void RecordStatValue(const char* name, u32* value) {
+void AddTedashStat(const char* name, u32* value) {
     if (HasSwlmap()) {
         return;
     }

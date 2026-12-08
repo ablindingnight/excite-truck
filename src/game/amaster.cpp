@@ -114,7 +114,7 @@ void InitializeArenaMaster(const RaceSetup* s) {
 
 void fn_801B8318(void) { gCurrentArenaMaster->vfF4(); }
 
-void ResetRaceState(void) {
+void ShutdownArenaMaster(void) {
     ShutdownTutorialChallenges();
     delete gCurrentArenaMaster;
     gCurrentArenaMaster = NULL;

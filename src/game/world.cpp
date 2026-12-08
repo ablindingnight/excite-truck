@@ -203,7 +203,7 @@ void FreeAIRaceData(void);
 void fn_80265D90(void);
 void FreeFabricManagers(void);
 void ShutdownTrackObjects(void);
-void ResetRaceState(void);
+void ShutdownArenaMaster(void);
 void fn_801DCE10(void);
 void EndRaceResults(void);
 void FreeCarInfo(void);
@@ -490,7 +490,7 @@ void WorldEndCommon(RaceSetup* s) {
     FreeFabricManagers();
     UnloadRaceWallModel();
     ShutdownTrackObjects();
-    ResetRaceState();
+    ShutdownArenaMaster();
     for (i = 0; i < gWorldObjectCount; i++) {
         delete gWorldObjects[i];
     }

@@ -327,9 +327,9 @@ void ShutdownPrecip(void) {
     }
 }
 
-void ResetAllParticles(void);
+void ResetMists(void);
 void UpdatePrecipSystems(void);
-void DrawAllParticles(void);
+void DrawMists(void);
 
 void ResetRainEffects(void) {
     if (gRainSystemPtr) {
@@ -338,7 +338,7 @@ void ResetRainEffects(void) {
     if (gSnowSystemPtr) {
         gSnowSystemPtr->Reset();
     }
-    ResetAllParticles();
+    ResetMists();
 }
 
 void UpdatePrecip(void) {
@@ -365,7 +365,7 @@ void DisableFog(void) { SetFogEnabled(0); }
 
 void DrawWeatherEffects(void) {
     WeatherCfg* c = GetWeatherDef();
-    DrawAllParticles();
+    DrawMists();
     if (c->fogOn) {
         ClearGxFogRange();
     }
@@ -574,7 +574,7 @@ void FreeMists(void) {
     gMistCount = 0;
 }
 
-void ResetAllParticles(void) {
+void ResetMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Reset();
     }
@@ -586,7 +586,7 @@ void UpdatePrecipSystems(void) {
     }
 }
 
-void DrawAllParticles(void) {
+void DrawMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Draw();
     }

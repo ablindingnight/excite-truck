@@ -17,7 +17,7 @@ int HasTextureZHint(s32 tex);  // texture has alpha
 ValueNode* GetUMatGlobalParams(void);
 int HasSwlmap(void);
 int IsCrystalMode(void);
-void RecordStatValue(const char* name, s32* value);
+void AddTedashStat(const char* name, s32* value);
 void* fn_802CFFA0(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(void* ctx, void* batch);
@@ -300,8 +300,8 @@ void FreeGmatAllocator(void) { SafeDelete(gGmatAllocator); }
 void ResetBlockCount(void) { gGmatAllocator->blocks.count = 0; }
 
 void InitGmat(void) {
-    RecordStatValue("last-gmat-tris", &gGmatTriangleCount);
-    RecordStatValue("last-wmap-tris", &gWorldMapTriangleCount);
+    AddTedashStat("last-gmat-tris", &gGmatTriangleCount);
+    AddTedashStat("last-wmap-tris", &gWorldMapTriangleCount);
     CreateGmatAllocator();
 }
 

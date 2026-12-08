@@ -321,7 +321,7 @@ static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
     }
 }
 
-void UpdateCarPhysics(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel) {
+void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel) {
     MassSet* s = &gMassLists[car];
     MVec4 q;
     s->pos = MassVec(mtx->origin.x, mtx->origin.y, mtx->origin.z);

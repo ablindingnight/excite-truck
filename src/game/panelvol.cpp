@@ -146,7 +146,7 @@ void fn_801BFEB0(PanelVert* v);
 s16* GetVolumeGroundHint(CollVolume* v);
 void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z);
 void SetCollVolumeMatrix(CollVolume* v, const RMtx* m);
-void TransformPositionByMatrix(RMtx* m, const RVec3* v);
+void MoveFrameLocal(RMtx* m, const RVec3* v);
 void UpdateSphereCenter(CollShape* s, const RVec3* c);
 u32 GetCollisionShapeType(CollShape* s);
 CollShape* GetCollVolumeShape(CollVolume* v, int i);
@@ -279,7 +279,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     }
     RMtx m;
     CopyMatrix34(&m, car->World());
-    TransformPositionByMatrix(&m, &neg);
+    MoveFrameLocal(&m, &neg);
     SetCollVolumeMatrix(p, &m);
     SetVec3Xyz(&p->vel, 0.0f, 0.0f, 0.0f);
     SetVec3Xyz(&p->avel, 0.0f, 0.0f, 0.0f);
@@ -426,7 +426,7 @@ void SetCollVolumeMatrix(CollVolume* v, const RMtx* m) {
     v->Transform();
 }
 
-void TransformPositionByMatrix(RMtx* m, const RVec3* v) {
+void MoveFrameLocal(RMtx* m, const RVec3* v) {
     RVec3 t;
     MulVec(&t, v, &m->rot.x);
     m->pos.x = m->pos.x + t.x;

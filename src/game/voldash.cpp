@@ -37,7 +37,7 @@ extern void PausePhysics(void);
 extern void UpdateUIPulse(int);
 extern void *AllocateVolumeHandle(const char *);
 extern void *LoadOverlayLayout(const char *);
-extern void ClearAudioHandle(void *);
+extern void FreeVolumeHandle(void *);
 extern int HasMp3Tracks(void);
 
 int fn_8020CF68(void) {
@@ -117,7 +117,7 @@ void FreeVolumeDash(void) {
         delete obj;
         gVolumeDashLayout = 0;
     }
-    ClearAudioHandle(&gVolumeDashHandle);
+    FreeVolumeHandle(&gVolumeDashHandle);
     lbl_8055EE7C = 0;
     lbl_8055EE80 = 0;
 }

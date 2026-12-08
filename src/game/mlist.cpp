@@ -142,8 +142,8 @@ struct RenderCtx {
 extern "C" {
 void SetScratchOwner(const char* name);
 void ClearScratchOwner(void);
-void CopyCourseData(void* buf);
-void CopyTextureData(void* buf);
+void CopyFromScratchBuffer(void* buf);
+void CopyToScratchBuffer(void* buf);
 const PlainValMatrix* GetCameraMatrix(void);
 void BeginTexturedDraw(s32 tex);
 void EndTexturedDraw(void);
@@ -490,7 +490,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     for (int i = 0; i < m->numObjs; i++) {
         m->objs[i]->Calc(m);
     }
-    CopyCourseData(lbl_804C1480);
+    CopyFromScratchBuffer(lbl_804C1480);
     ClearScratchOwner();
 }
 
@@ -506,7 +506,7 @@ void HideMListPiece(MList* m, int i) {
     gScratchBuffer->vis[k] = 0;
 }
 
-int IsVisibleAtIndex(MList* m, int i) {
+int IsMListPieceVisible(MList* m, int i) {
     if (i < 0) {
         return 0;
     }
@@ -529,7 +529,7 @@ void FlushRenderQueue(int pri) {
     s32 cnt;
     void* id;
     SetScratchOwner("mlist: flush");
-    CopyTextureData(lbl_804C1480);
+    CopyToScratchBuffer(lbl_804C1480);
     m = gDrawnMList;
     MLArray<MLStrip> da = m->d;
     MLRange r = m->ranges[pri];

@@ -19,7 +19,7 @@ typedef char UIContextSize60[sizeof(UIContext)==60?1:-1];
 extern "C" {
 // Push borrows the mutable context until pop; the producer stores this pointer, not a copy.
 void AppendNodeToUIList(UIContext*);
-void UpdateTopSlot(void);
+void PopUIContext(void);
 UIContext* GetTopUIContext(void);
 UIContext* CreateUIContext(const UIXform*,float);
 void DeleteUIContext(UIContext*);

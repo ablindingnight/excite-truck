@@ -435,7 +435,7 @@ extern "C" {
 f32 GetMenuMusicVolume(void);
 void SetControllerConfig(int a);
 void UpdateMenuJoyPads(void);
-void ClearInputBuffer(void);
+void ClearKeyQueue(void);
 void ResetAllControls(void);
 int ShowKioskMenuScreen(void);
 int fn_80278A1C(const char* movie);
@@ -456,7 +456,7 @@ void HandleKioskAttractLoop(void) {
     gCareerModeActive = 1;
     SetControllerConfig(0);
     UpdateMenuJoyPads();
-    ClearInputBuffer();
+    ClearKeyQueue();
     ResetAllControls();
     int skip = 0;
     for (;;) {

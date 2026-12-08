@@ -106,7 +106,7 @@ void UpdateScoreOverlays(int, int);
 extern "C" {
 int GetViewCar(int view);
 const char* GetLocalizedString(const char* key);
-void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
 f32 GetTextElemWidth(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
 s32 GetPassingGrade(void);
@@ -1531,13 +1531,13 @@ inline int RingChalMaster::vf3C(int view) {
             UpdateScoreOverlays(GetViewCar(view), 0);
             if (h0 && h1 && body && denom) {
                 char buf[0x14];
-                FormatAndLayoutTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
+                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 {
                     TextElem e;
                     e = *body;
                     e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
-                    FormatAndLayoutTextElement(&e, denom, buf, Ease(k));
+                    DrawBlendedTextElement(&e, denom, buf, Ease(k));
                 }
             }
         }
@@ -1550,13 +1550,13 @@ inline int RingChalMaster::vf3C(int view) {
             timer = layout->Find("timer");
             if (h0 && h1 && body && timer) {
                 char buf[0x14];
-                FormatAndLayoutTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
+                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
                 fn_80130978(buf, sizeof(buf), arena.timer.t);
                 {
                     TextElem e;
                     e = *body;
                     e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
-                    FormatAndLayoutTextElement(&e, timer, buf, Ease(k));
+                    DrawBlendedTextElement(&e, timer, buf, Ease(k));
                 }
             }
         }

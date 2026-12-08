@@ -55,7 +55,7 @@ void mrModelUnload(s32 model);
 void mrModelDraw(s32 model);
 void PushCameraDepthScale(f32 scale);
 void RestoreCameraProjection(void);
-void fn_802D3D6C(void);
+void EnableTextureMatrix(void);
 void DisableTextureMatrix(void);
 void LoadTextureMatrix(int slot, const TexMtx* m);
 void SetDrawAlpha(f32 a);
@@ -299,7 +299,7 @@ void UpdateWaterRings(void) {
         {0.65f, 0.0f, 0.0f}, {0.65f, 0.25f, 0.66f * 3.1415927f}, {0.65f, 0.5f, 1.33f * 3.1415927f},
     }};
     PushCameraDepthScale(1.01f);
-    fn_802D3D6C();
+    EnableTextureMatrix();
     for (u32 i = 0; i < 3; i++) {
         f32 a = fmod(lbl_8055FAF8 + rings.r[i].phase, 6.2831855f);
         f32 h = LerpRange(-1.0f, 1.0f, 0.0f, 1.0f - rings.r[i].scale, cos(a));

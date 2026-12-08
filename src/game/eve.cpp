@@ -24,7 +24,7 @@ void LoadCarClassFile(void);
 void FreeCarClassFile(void);
 s32 FindCarClassByChassis(const char* chassis);
 s32 GetCarClassIdByName(const char* car_class);
-void ClearStringFlags(char* buf, int size);
+void ClearStringList(char* buf, int size);
 void AppendStringToList(char* buf, int size, const char* s);
 }
 
@@ -306,7 +306,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
 
     memset(t, 0, sizeof(Track));
     t->index = index;
-    ClearStringFlags(leagues, sizeof(leagues));
+    ClearStringList(leagues, sizeof(leagues));
     for (i = 0; i < 4; i++) {
         const char* name = GetLeague(i)->name;
         AppendStringToList(leagues, sizeof(leagues), name);

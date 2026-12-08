@@ -217,7 +217,7 @@ void FreeJumpCams(void) {
     ReleaseGameSound(&gJumpCamHeartSound);
 }
 
-void ClearCameraBuffer(void) { memset(gJumpCamStates, 0, sizeof(gJumpCamStates)); }
+void ClearJumpCamStates(void) { memset(gJumpCamStates, 0, sizeof(gJumpCamStates)); }
 
 void UpdateJumpCams(void) {
     if (gJumpCamPointCount > 0) {

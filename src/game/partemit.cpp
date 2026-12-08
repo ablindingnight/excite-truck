@@ -298,7 +298,7 @@ void LoadParticleRef(ParticleRef* p, ValueNode* node) {
     }
 }
 
-void ParseParticleSystemParams(ChunkRef* c, ValueNode* node) {
+void ParseEmitterChunk(ChunkRef* c, ValueNode* node) {
     if (SetNodePresentFlag(&c->enabled, node)) {
         c->sys = GetOrCreateChunkSystem(node->GetValue("sys_name"));
         c->upwards = node->GetFloat("upwards", 0.0f);
@@ -342,7 +342,7 @@ void ParseTrackEffectDefinition(ValueNode* node) {
     d->repeat = node->GetInt("repeat", 1);
     *(ValVec3*)&d->dpos = node->GetVec3Or("dpos", zero3);
     LoadParticleRef(&d->part, node->FindChild("particle"));
-    ParseParticleSystemParams(&d->chunk, node->FindChild("chunk"));
+    ParseEmitterChunk(&d->chunk, node->FindChild("chunk"));
     gEmitterDefCount++;
 }
 

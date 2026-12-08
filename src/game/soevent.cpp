@@ -240,11 +240,11 @@ extern "C" {
 void ProcessSoEventEntries(const char* file);
 void UnloadSpawnedModels(void);
 void SortEventList(void);
-SoEvent* CreateEventInstance(int id);
+SoEvent* FindSoEvent(int id);
 void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id);
 void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel, f32 mass);
 
-void LoadTrackObjectResources(void) {
+void LoadSoEvents(void) {
     gSoEventCount = 0;
     ProcessSoEventEntries("race.res/sobj.val");
     ProcessSoEventEntries("trk_sobj.val");
@@ -282,7 +282,7 @@ void ReplayHeldEffects(void) {
 // A car hit scripted object 'obj' at 'pos'.
 void HandleCarHitSObj(SObj* obj, const SoVec* pos, CarBody* car) {
     if (IsCar(car)) {
-        SoEvent* e = CreateEventInstance(obj->id);
+        SoEvent* e = FindSoEvent(obj->id);
         if (e) {
             f32 speed = PSVECMag((const Vec*)&car->vel);
             if (e->effect.enabled && speed > e->effect.minSpeed) {
@@ -403,7 +403,7 @@ int CompareSoEventIds(const void* a, const void* b) { return ((const SoEvent*)a)
 
 void SortEventList(void) { qsort(gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds); }
 
-SoEvent* CreateEventInstance(int id) {
+SoEvent* FindSoEvent(int id) {
     if (id <= 0) {
         return 0;
     }

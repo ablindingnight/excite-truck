@@ -80,9 +80,9 @@ void FreeRomFont(void);
 void RenderLoadingScreen(void);
 void InitializeBlurTexture(void);
 void ClearBlurTexture(void);
-void Setup2DRenderState(void);
+void DrawHomeMenu(void);
 void LoadEnvironmentMapTexture(void* tex);
-void ValidateLightmapTexture(void* tex);
+void BindLightmapTexture(void* tex);
 void fn_802D92B0(void);
 void SetupTevSwapModes(void);
 void ConfigureTextureStage0(void);
@@ -367,7 +367,7 @@ void ResolveVisTests(void);
 void SetupViewportAndInvalidateCaches(void);
 void CopyDisplayToFrameBuffer(void);
 void UpdateViewportSettings(void);
-void UpdateDirtyFlag(void);
+void UpdateGxProjection(void);
 void SetupOverlayRenderState(void);
 void UpdateRenderState(void);
 void SetupGxLights(void);
@@ -727,10 +727,10 @@ inline GXLightSet::GXLightSet(void) {}
 
 int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 
-void SetAmbientColor(u8 r, u8 g, u8 b);
+void SetGxLightColor(u8 r, u8 g, u8 b);
 void SetGxAmbientColor(u8 r, u8 g, u8 b);
 void SetGxTevAlpha(f32 a);
-void SetDirectionScale(const V3* dir, f32 scale);
+void SetGxLightDirection(const V3* dir, f32 scale);
 void SetGxViewport(s32 x, s32 y, s32 w, s32 h);
 void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom);
 void SetGxCamera(const PlainValMatrix* cam);
@@ -795,11 +795,11 @@ void InitializeGraphicsContext(void) {
     gGxCameraSide.z = 0.0f;
     gGxModelViewDirty = 1;
     gGxTexState.dirty = 1;
-    SetAmbientColor(0xFF, 0xFF, 0xFF);
+    SetGxLightColor(0xFF, 0xFF, 0xFF);
     SetGxAmbientColor(0x20, 0x20, 0x20);
     SetGxTevAlpha(1.0f);
     ValV3 dir(0.0f, -1.0f, 0.0f);
-    SetDirectionScale(&dir, 1.0f);
+    SetGxLightDirection(&dir, 1.0f);
     SetGxViewport(0, 0, gScreenWidth, gScreenHeight);
     SetGxProjection(0.5f, 1000.0f, 1.5707964f, 1.0f);
     PlainValMatrix cam;
@@ -827,7 +827,7 @@ void InitializeGraphicsContext(void) {
         LoadEnvironmentMapTexture(gBoundEnvMap);
     }
     if (gBoundLightmapTex) {
-        ValidateLightmapTexture(gBoundLightmapTex);
+        BindLightmapTexture(gBoundLightmapTex);
     }
     gShadowAlphaPass = 0;
 }
@@ -864,7 +864,7 @@ void CleanupGraphicsAndDisplay(void) {
     gDynData = 0;
 }
 
-void fn_802CFCA0(void) {
+void BeginGxFrame(void) {
     GXFifoObj fifo;
     void* rd;
     void* wr;
@@ -901,8 +901,8 @@ void SetupGraphicsFifo(void) {
     VIConfigure((const GXRenderModeObj*)gRenderMode);
 }
 
-void HandleFrameSync(void) {
-    Setup2DRenderState();
+void FinishGxFrame(void) {
+    DrawHomeMenu();
     s32 used = gDynDataUsed + lbl_8055FD9C;
     gDynDataMaxUsed = used > gDynDataMaxUsed ? used : gDynDataMaxUsed;
     ProcessDeformQueues();
@@ -932,9 +932,9 @@ void HandleFrameSync(void) {
     GXDisableBreakPt();
 }
 
-void fn_802CFEEC(void) {
-    fn_802CFCA0();
-    HandleFrameSync();
+void WaitGxFrame(void) {
+    BeginGxFrame();
+    FinishGxFrame();
 }
 
 void ResetGraphicsState(void) {
@@ -1007,7 +1007,7 @@ void SetGxAmbientColor(u8 r, u8 g, u8 b) {
     gGxLight.dirty = 1;
 }
 
-void SetAmbientColor(u8 r, u8 g, u8 b) {
+void SetGxLightColor(u8 r, u8 g, u8 b) {
     gGxLight.amb.r = r;
     gGxLight.amb.g = g;
     gGxLight.amb.b = b;
@@ -1015,7 +1015,7 @@ void SetAmbientColor(u8 r, u8 g, u8 b) {
     gGxLight.dirty = 1;
 }
 
-void SetDirectionScale(const V3* dir, f32 scale) {
+void SetGxLightDirection(const V3* dir, f32 scale) {
     gGxLight.dir.x = dir->x;
     gGxLight.dir.y = dir->y;
     gGxLight.dir.z = dir->z;
@@ -1038,7 +1038,7 @@ void SetGxViewport(s32 x, s32 y, s32 w, s32 h) {
     gGxViewSetup.aspect = (f32)w / (f32)h;
 }
 
-void fn_802D02F8(u32 color, u8 on) {
+void ClearGxScreen(u32 color, u8 on) {
     gGxViewSetup.overlayC = on;
     gGxViewSetup.overlayZ = 1;
     GXColor col = ConvertArgbToGxColor(color);
@@ -1459,11 +1459,11 @@ void UpdateRenderState(void) {
     }
 }
 
-/* Helper name unproven: the fitted field of view; the boundary is needed (in place: UpdateDirtyFlag 100 -> 99.71) */
+/* Helper name unproven: the fitted field of view; the boundary is needed (in place: UpdateGxProjection 100 -> 99.71) */
 static inline f32 FovFit(f32 half, f32 a) { return 2.0f * (f32)atan((f32)tan(half) / a); }
 
 /* Helper name unproven: the projection for the current zoom (and the screenshot tile); the inline boundary is
-   needed (body in place: UpdateDirtyFlag 38 rows) */
+   needed (body in place: UpdateGxProjection 38 rows) */
 static inline void SetZoomProjection(f32 k) {
     f32 aspect = gGxViewSetup.aspect * (k / gGxViewSetup.zoom);
     f32 fovy = FovFit(0.5f * gGxViewSetup.fovy, aspect);
@@ -1483,7 +1483,7 @@ static inline void SetZoomProjection(f32 k) {
     GXSetProjection((const f32 (*)[4])(m), (GXProjectionType)0);
 }
 
-void UpdateDirtyFlag(void) {
+void UpdateGxProjection(void) {
     if (!gGxViewSetup.dirty) {
         return;
     }
@@ -1758,7 +1758,7 @@ void SetupOverlayRenderState(void) {
     gGxViewSetup.overlayC = 0;
     DirtyAllGxState();
     gGxViewSetup.dirty = 1;
-    UpdateDirtyFlag();
+    UpdateGxProjection();
     gGxTexState.dirty = 1;
     gGxModelViewDirty = 1;
     gGxLight.dirty = 1;
@@ -1767,7 +1767,7 @@ void SetupOverlayRenderState(void) {
 }
 
 void fn_802D2614(void) {
-    UpdateDirtyFlag();
+    UpdateGxProjection();
     UpdateViewportSettings();
     SetupOverlayRenderState();
     UpdateRenderState();
@@ -2016,7 +2016,7 @@ void ApplyGxBlendMode(void) {
     gGxTexState.dirty = 1;
 }
 
-int SetupTransparentRendering(int) {
+int BeginShadowAlphaPass(int) {
     gShadowAlphaPass = 1;
     GXSetColorUpdate((GXBool)0);
     GXSetAlphaUpdate((GXBool)1);
@@ -2250,7 +2250,7 @@ void ClearGxFogRange(void) {
     gGxFog.dirty = 1;
 }
 
-void fn_802D3D6C(void) { gGxTexState.lmap = 1; }
+void EnableTextureMatrix(void) { gGxTexState.lmap = 1; }
 
 void DisableTextureMatrix(void) { gGxTexState.lmap = 0; }
 

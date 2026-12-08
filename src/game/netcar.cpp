@@ -94,7 +94,7 @@ void fn_8018ADC4(CarBody* b, f32 v);
 void SetCarHandbrake(CarBody* b, f32 v);
 void RequestCarGear(CarBody* b, s32 v);
 Link* GetDeityCarByIndex(int car);
-void UpdateCarPhysics(int car, RMtx* m, RVec3* vel, RVec3* avel);
+void SetMassListMotion(int car, RMtx* m, RVec3* vel, RVec3* avel);
 int fn_801E89EC(void);
 void ResetGroundHint(s16* h);
 void fn_80265D40(CarBody* b, s32 i);
@@ -227,7 +227,7 @@ void NetCar::Update(void) {
         SetCarThrottle(this, 0.0f);
         fn_8018ADC4(this, 0.0f);
         linkObj->Ready();
-        UpdateCarPhysics(index, &mtx, &vel, &avel);
+        SetMassListMotion(index, &mtx, &vel, &avel);
     }
     if (!waiting && state == 3) {
         SetCarSteering(this, ptab[0].throttle);
@@ -435,7 +435,7 @@ void NetCar::Predict(void) {
         vel.y = 1.0f;
         vel.z = 0.0f;
     }
-    UpdateCarPhysics(index, &mtx, &vel, &avel);
+    SetMassListMotion(index, &mtx, &vel, &avel);
     if (ptab[0].snap) {
         Snap();
         ptab[0].snap = 0;

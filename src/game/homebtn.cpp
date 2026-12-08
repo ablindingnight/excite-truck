@@ -32,10 +32,10 @@ void ResetSystem(int mode);
 void WPADControlMotor(s32 chan, u32 cmd);
 void* GetGxRenderMode(void);  // render mode
 void ResetGxState(void);
-void fn_802CFCA0(void);
-void fn_802D02F8(u32 color, int a);
+void BeginGxFrame(void);
+void ClearGxScreen(u32 color, int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);
-void HandleFrameSync(void);
+void FinishGxFrame(void);
 void ResetGraphicsState(void);
 void fn_80127464(void);
 
@@ -278,7 +278,7 @@ void HandleHomeButtonActivation(void) {
     }
 }
 
-void Setup2DRenderState(void) {
+void DrawHomeMenu(void) {
     if (!gHomeMenuShowing) {
         return;
     }
@@ -323,10 +323,10 @@ void fn_802ECC18(u8 idle) { lbl_805600E9 = idle; }
 
 void DrawBlackFrame(void) {
     if (!LoadingFrame()) {
-        fn_802CFCA0();
-        fn_802D02F8(0xFF000000, 1);
+        BeginGxFrame();
+        ClearGxScreen(0xFF000000, 1);
         DrawColVtxTriangles(0, 0, 0, 0);
-        HandleFrameSync();
+        FinishGxFrame();
         ResetGraphicsState();
     }
 }

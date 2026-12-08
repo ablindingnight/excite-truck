@@ -106,7 +106,7 @@ void SwapThreeWords(u32* v) {
 
 /* Record name unproven */
 struct IrRec { u16 a; u16 b; u32 c; };
-void ProcessResourceData(ResExt* e) {
+void SwapExtType2Data(ResExt* e) {
     SwapWord(&e->data[0]);
     SwapWord(&e->data[1]);
     SwapWord(&e->data[2]);
@@ -155,7 +155,7 @@ void ProcessResourceExtension(ResExt* e) {
         SwapThreeWords(e->data);
         break;
     case 2:
-        ProcessResourceData(e);
+        SwapExtType2Data(e);
         break;
     case 3:
         SwapExtensionData(e);
@@ -273,7 +273,7 @@ void ProcessTypeOneExtensions(IdealLineRes* res) {
     }
 }
 
-f32 NormalizeAngleDifference(f32 a, f32 lap, f32 b, f32 radius) {
+f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
     f32 d = a - b;
     f32 x;
     if ((f32)__fabs(d) > lap / 2) {
@@ -306,7 +306,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
         IdealPoint* end;
         f32 acc;
         do {
-            f32 w = NormalizeAngleDifference(p->dist, lap, amount, radius);
+            f32 w = GetLapDistanceFalloff(p->dist, lap, amount, radius);
             if (w > 0.0f) {
                 V2 m = V2C(Lerp(q->dir.x, p->dir.x, 0.5f), Lerp(q->dir.y, p->dir.y, 0.5f));
                 V2 n = m;
@@ -410,7 +410,7 @@ ResExt* FindIdealLineExtType0(IdealLineRes* res) {
     return r;
 }
 
-ResExt* FindExtensionByType(IdealLineRes* res, ResExt* prev) {
+ResExt* FindNextIdealLineExtType2(IdealLineRes* res, ResExt* prev) {
     ResExt* r;
     ResExt* e = prev ? prev->next : 0;
     r = 0;

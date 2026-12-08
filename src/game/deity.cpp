@@ -1159,7 +1159,7 @@ struct DeityStatus {
     s32 a578;       // offset 0x578
 };
 
-void InitializeRaceState(DeityStatus* s) {
+void FillDeityStatus(DeityStatus* s) {
     memset(&s->leaderLap, 0, 0x1C);
     s->leaderLap = GetLeaderLap();
     s->first = GetCarIdByPlace(0);

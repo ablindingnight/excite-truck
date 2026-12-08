@@ -134,7 +134,7 @@ extern "C" {
 }  // extern "C"
 void ShutdownOverlays(void);
 extern "C" {
-void ClearAudioHandle(void** p);
+void FreeVolumeHandle(void** p);
 void FreeDashHelper(void);
 void DeleteDashSoundPlayer(void);
 void FreeDashText(void);
@@ -1060,7 +1060,7 @@ void ShutdownRaceOverlays(void) {
         delete gOverlaySet.unk60;
     }
     memset(&gOverlaySet, 0, sizeof(gOverlaySet));
-    ClearAudioHandle(&gDashboardVolumeHandle);
+    FreeVolumeHandle(&gDashboardVolumeHandle);
     FreeDashHelper();
     DeleteDashSoundPlayer();
     FreeDashText();

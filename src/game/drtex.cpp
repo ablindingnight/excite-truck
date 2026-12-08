@@ -30,7 +30,7 @@ void SetMemAlignment(int align);
 void UseMem2ForNextAlloc(void);
 void* MemAllocType1(const char* tag, u32 size);
 void MemFreeType1(void* p);
-void fn_802CFEEC(void);
+void WaitGxFrame(void);
 void DirtyAllGxState(void);
 void SetGxRenderFlags(u32 flags);
 void SetBlendMode(u32 zhint);
@@ -527,7 +527,7 @@ GXTex* drCreateTexture(const GXTexDesc* d, const char* name) {
 
 void ReleaseTextureResources(GXTex* t) {
     if (t->uses && gLastFinishedFrame - t->lastFrame >= (u32)-0x100) {
-        fn_802CFEEC();
+        WaitGxFrame();
     }
     if (t->lut) {
         delete[] t->lut;
@@ -595,7 +595,7 @@ void LoadEnvironmentMapTexture(GXTex* t) {
 
 void fn_802D92B0(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }
 
-void ValidateLightmapTexture(GXTex* t) {
+void BindLightmapTexture(GXTex* t) {
     gBoundLightmapTex = t;
     if (t->hasAlpha) {
         GamePanic("dr: lightmap with alpha channel disallowed (%s)", t);

@@ -46,7 +46,7 @@ void SetDefaultGradeScores(void) {
     }
 }
 
-void ResetScoreTable(void) {
+void ShutdownGradeSchedule(void) {
     if (gGradeSchedule) {
         delete gGradeSchedule;
         gGradeSchedule = 0;
@@ -59,7 +59,7 @@ void ResetScoreTable(void) {
 void LoadGradeSchedule(void) {
     int ok;
     const char* file;
-    ResetScoreTable();
+    ShutdownGradeSchedule();
     file = "grades.val";
     ok = 0;
     const char* key = "grades";
@@ -123,6 +123,6 @@ int GetNeededGrade(void) {
     return g != -1 ? g : GetPassingGrade();
 }
 
-void fn_80160AE4(void) { ResetScoreTable(); }
+void fn_80160AE4(void) { ShutdownGradeSchedule(); }
 
 }  // extern "C"

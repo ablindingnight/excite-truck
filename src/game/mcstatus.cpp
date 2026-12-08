@@ -62,7 +62,7 @@ void DrawImageFrame(u8* img, int a, f32 x, f32 y, f32 z);
 void PrintFormattedText(u8* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
 s32 GetMilliseconds(void);  // milliseconds
 void BusyWaitMilliseconds(int ms);
-u16 HandleScreenshotInput(void);  // key
+u16 ReadKey(void);  // key
 int IsKeyWaiting(void);
 void UpdateMenuJoyPads(void);
 double sin(double x);
@@ -371,7 +371,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         FinishVideoFrame();
         UpdateMenuJoyPads();
         if (IsKeyWaiting()) {
-            switch (HandleScreenshotInput()) {
+            switch (ReadKey()) {
             case 0x126:
                 if (sel > 0) {
                     PlayUISound(0);

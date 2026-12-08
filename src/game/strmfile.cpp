@@ -104,6 +104,6 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
 
 int fn_802E7544(int id) { return IsFileReadDone(id); }
 
-void HandleAsyncResourceCancel(s32 f) { FileClose(&f); }
+void CloseStreamFile(s32 f) { FileClose(&f); }
 
 }  // extern "C"

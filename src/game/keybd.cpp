@@ -36,21 +36,21 @@ u8 gKeysHeld[0x100];  // keys held
 
 extern "C" {
 
-void ClearInputBuffer(void);
+void ClearKeyQueue(void);
 void fn_802E4A2C(void);
 
 void fn_802E46AC(void) {}
 
 void KeyboardInit(void) {
     gLastKeyTime = 0;
-    ClearInputBuffer();
+    ClearKeyQueue();
     gKeyboardChannel[0] = -1;
     fn_802E46AC();
 }
 
 void ResetKeyboardChannel(void) { gKeyboardChannel[0] = -1; }
 
-int HandleScreenshotInput(void) {
+int ReadKey(void) {
     fn_802E4A2C();
     u16 k = gKeyQueue[0];
     gLastKeyRead = k;
@@ -83,7 +83,7 @@ int IsKeyWaiting(void) {
     return gKeyQueue[0] != 0;
 }
 
-void ClearInputBuffer(void) { memset(gKeyQueue, 0, sizeof(gKeyQueue)); }
+void ClearKeyQueue(void) { memset(gKeyQueue, 0, sizeof(gKeyQueue)); }
 
 int fn_802E47F8(int) { return 0; }
 

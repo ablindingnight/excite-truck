@@ -48,7 +48,7 @@ s32 RandomIntInRange(int stream, s32 lo, s32 hi);
 int GetPhysViewCount(void);
 void FreeCameraScript(void);
 void fn_802733F0(void);
-void ClearAudioHandle(void* p);
+void FreeVolumeHandle(void* p);
 void ResetGroundHint(void* p);
 void fn_802735F4(int i, u8 b);
 int GetCameraModeFlags(int mode);
@@ -770,7 +770,7 @@ void CleanupCameraManager(void) {
         delete gCameraCheerSound;
         gCameraCheerSound = 0;
     }
-    ClearAudioHandle(&gCrashVolumeHandle);
+    FreeVolumeHandle(&gCrashVolumeHandle);
 }
 
 CamPose* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }

@@ -132,7 +132,7 @@ void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
 void DrawLayoutArtPart(ILayout* l, GartElem* b, const char* set, int part);
-void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
 ILayout* LoadOverlayLayout(const char* name);
 }
 
@@ -921,7 +921,7 @@ void TryShowPopup(int a, int b);
 void AppendPhysEvent(int type, void* data, int size);
 f32 fn_801D48F4(void* obj);
 void TutorialEvent(int a, int id, int b);
-void fn_801D488C(void* obj, int a, int b, V3* pos);
+void StartActionSequenceWithRumble(void* obj, int a, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
 void SetPlayerBoostFlag(int id, int n);
 void fn_8018A098(RaceCarRec* rc, f32 v);
@@ -1403,7 +1403,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                         TextElem e2 = *t2;
                         e1.color = PackRgba(ColR(e1.color), ColG(c0), ColB(c0), ColA(c0));
                         e2.color = PackRgba(ColR(e2.color), ColG(c0), ColB(c0), ColA(c0));
-                        FormatAndLayoutTextElement(&e1, &e2, "%s", p, names[2]);
+                        DrawBlendedTextElement(&e1, &e2, "%s", p, names[2]);
                     }
                 }
                 SetDefaultOutlineColor();
@@ -1411,7 +1411,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                 TextElem* t1 = l->Find(names[0]);
                 TextElem* t2 = l->Find(names[1]);
                 if (t1 && t2) {
-                    FormatAndLayoutTextElement(t1, t2, "%s", a, names[2]);
+                    DrawBlendedTextElement(t1, t2, "%s", a, names[2]);
                 }
             }
             stars = l->FindArt("hi_score_stars");
@@ -1869,7 +1869,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         if (rc->f1F0 == 0x50) {
             TryShowPopup(3, 1);
         }
-        fn_801D488C(star, 1, 1, &lastPos);
+        StartActionSequenceWithRumble(star, 1, 1, &lastPos);
         AwardBetaCar(id, 3, *(f32*)&star);
         star = 0;
         boosts++;
@@ -3833,7 +3833,7 @@ f32 GetTextElemWidth(TextElem* e, const char* text);  // text width
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
 static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t, ILayout* l) {
-    FormatAndLayoutTextElement(a, b, text, t);
+    DrawBlendedTextElement(a, b, text, t);
 }
 static inline f32 Width(TextElem* e, const char* text, ILayout* l) { return GetTextElemWidth(e, text); }
 

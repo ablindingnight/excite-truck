@@ -33,7 +33,7 @@ int LoadStreamFile(const char* path);
 void GetStreamFileOffsetAndSize(int h, s32* sector, s32* size);
 int ReadStreamSector(s32 sector, void* buf, s32 size);  // start read
 int fn_802E7544(int h);                            // read done
-void HandleAsyncResourceCancel(int h);                           // finish read
+void CloseStreamFile(int h);                           // finish read
 char* strlwr(char* s);
 void UseMem2ForNextAlloc(void);
 void SetMemAlignment(s32 align);
@@ -996,7 +996,7 @@ u8* AsyncResource::Poll(s32* sizeOut) {
     ResEntry* e;
     u8* data = 0;
     if (handle != -1 && fn_802E7544(handle)) {
-        HandleAsyncResourceCancel(handle);
+        CloseStreamFile(handle);
         handle = -1;
     }
     if (handle == -1 && buf) {
@@ -1016,7 +1016,7 @@ u8* AsyncResource::Poll(s32* sizeOut) {
 
 void AsyncResource::Cancel(void) {
     if (handle != -1) {
-        HandleAsyncResourceCancel(handle);
+        CloseStreamFile(handle);
         handle = -1;
         buf = 0;
     }
@@ -1055,7 +1055,7 @@ public:
         switch (state) {
         case 2:
             if (handle != -1) {
-                HandleAsyncResourceCancel(handle);
+                CloseStreamFile(handle);
                 handle = -1;
             }
             set.Unload();
@@ -1157,7 +1157,7 @@ extern "C" int fn_8012CC20(AsyncResourceSet* s, const char* name) { return s->Re
 int AsyncResourceSet::Restart(const char* name) {
     if (state == 2 && fn_802E7544(handle) && Ready()) {
         int ok;
-        HandleAsyncResourceCancel(handle);
+        CloseStreamFile(handle);
         handle = -1;
         CopyHeader(&set.hdr, (ResSetHeader*)buf);
         SwapResSetHeader(&set.hdr);
@@ -1187,7 +1187,7 @@ int AsyncResourceSet::Restart(const char* name) {
     switch (state) {
     case 2:
         if (handle != -1) {
-            HandleAsyncResourceCancel(handle);
+            CloseStreamFile(handle);
             handle = -1;
         }
         set.Unload();
@@ -1259,7 +1259,7 @@ inline void AsyncResourceSet::Retry(void) {
 void AsyncResourceSet::Update(void) {
     if (state == 2 && fn_802E7544(handle)) {
         int ok;
-        HandleAsyncResourceCancel(handle);
+        CloseStreamFile(handle);
         handle = -1;
         set.hdr = *(ResSetHeader*)buf;
         SwapResSetHeader(&set.hdr);

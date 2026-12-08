@@ -140,7 +140,7 @@ LocString lbl_8048929C("Sound:NoSound");
 extern "C" {
 
 void SetEffectsVolume(f32 v);
-void SetSoundOption(s32 q);
+void SetSoundQuality(s32 q);
 
 f32 ApplyVolumeModifiers(f32 v) {
     VolumeHandle* h = gMixerVolumeHandles.h;
@@ -158,7 +158,7 @@ void LoadAudioSettingsFromConfig(void) {
     GetOrSetOptionFloat(4, "effects_volume", &gMixerEffectsVolume);
     SetEffectsVolume(gMixerEffectsVolume);
     SyncOptionInt(4, "quality", &gMixerSoundQuality);
-    SetSoundOption(gMixerSoundQuality);
+    SetSoundQuality(gMixerSoundQuality);
 }
 
 void UpdateSoundVolumes(int ident, int event) {
@@ -216,7 +216,7 @@ s32 GetMixerCount(void) { return gMixerListData.count; }
 
 Mixer* GetMixerByIndex(int i) { return gMixerListData.list[i]; }
 
-void SetCurrentSoundOption(s32 i) { gMixerListData.current = i; }
+void SetCurrentMixerIndex(s32 i) { gMixerListData.current = i; }
 
 s32 GetCurrentMixerIndex(void) { return gMixerListData.current; }
 
@@ -296,7 +296,7 @@ void SetEffectsVolume(f32 v) {
     UpdateEffectsVolume();
 }
 
-void SetSoundOption(s32 q) {
+void SetSoundQuality(s32 q) {
     if (q >= 0 && q <= 2) {
         gMixerSoundQuality = q;
     } else {
@@ -304,7 +304,7 @@ void SetSoundOption(s32 q) {
     }
 }
 
-s32 GetSoundChannelCount(void) { return gMixerSoundQuality; }
+s32 GetSoundQuality(void) { return gMixerSoundQuality; }
 
 void MixerSetSoundMode(int) { DebugPrint("mixer: MixerSetSoundMode is a NOOP"); }
 
@@ -323,7 +323,7 @@ VolumeHandle* AllocateVolumeHandle(void* owner) {
     return h;
 }
 
-void ClearAudioHandle(VolumeHandle** ph) {
+void FreeVolumeHandle(VolumeHandle** ph) {
     if (*ph) {
         (*ph)->owner = NULL;
         while (gMixerVolumeHandles.count > 0) {

@@ -28,17 +28,17 @@ void InitializeModelBuffers(void);
 void mrModelEnd(void);
 void SetGxFogColor(int r, int g, int b);
 void SetGxAmbientColor(int r, int g, int b);
-void SetAmbientColor(int r, int g, int b);
+void SetGxLightColor(int r, int g, int b);
 void fn_802C7758(void);
 void UseLightSetForFrame(int a);
 void ResetTextureCacheStats(void);
-void fn_802CFCA0(void);
-void HandleFrameSync(void);
+void BeginGxFrame(void);
+void FinishGxFrame(void);
 void UpdateTextureCache(void);
 void SetGxCamera(void* mtx);
 void SetGxViewport(int x, int y, int w, int h);
-void CalculateFieldOfViewScale(int w, f32 f);
-void fn_802D02F8(u32 color, int a);
+void SetTextureSizeScale(int w, f32 f);
+void ClearGxScreen(u32 color, int a);
 void BindTexture(s32);
 void ClearBoundTexture(void);
 struct ColVtx;
@@ -49,9 +49,9 @@ void EndTriStrip(void);
 void SetRenderTexture(int a);
 void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
 void SetGxTevAlpha(f32 a);
-void SetDirectionScale(void* v, f32 a);
+void SetGxLightDirection(void* v, f32 a);
 f32 fn_802D93E0(void);
-int SetupTransparentRendering(int a);
+int BeginShadowAlphaPass(int a);
 void CopyTextureAndSetupRenderState(int a);
 void SetupRenderState(void);
 void SetCullMode(int a);
@@ -239,11 +239,11 @@ void ShutdownRenderState(void) {
 void BeginRenderFrame(void) {
     gRenderDrawState = 1;
     ResetTextureCacheStats();
-    fn_802CFCA0();
+    BeginGxFrame();
 }
 
 void FinishRenderFrame(void) {
-    HandleFrameSync();
+    FinishGxFrame();
     UpdateTextureCache();
     gRenderDrawState = 0;
 }
@@ -299,12 +299,12 @@ void SetRenderViewport(int x, int y, int w, int h) {
     gViewportHeight = h;
     gViewportAspect = (f32)w / (f32)h;
     SetGxViewport(x, y, w, h);
-    CalculateFieldOfViewScale(w, gCameraTanHalfFov);
+    SetTextureSizeScale(w, gCameraTanHalfFov);
 }
 
-void ClearRenderScreen(int a) { fn_802D02F8(gRenderClearColor, a & 1); }
+void ClearRenderScreen(int a) { ClearGxScreen(gRenderClearColor, a & 1); }
 
-void fn_802C88CC(u32 color) { fn_802D02F8(color, 1); }
+void fn_802C88CC(u32 color) { ClearGxScreen(color, 1); }
 
 f32 GetDistanceToCamera(const VecP* p) { return PSVECDistance((const Vec*)&gRenderCamera.origin, (const Vec*)p); }
 
@@ -515,7 +515,7 @@ void FillScreen(u32 color) {
     End2DDraw();
 }
 
-void HandleFullscreenUnsupported(u32) {
+void mrFullscreenAdd(u32) {
     if (lbl_8055FC94) {
         return;
     }
@@ -617,7 +617,7 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     lbl_8055FC58 = 1.0f / (f32)sin(1.5707964f - 2.0f * v / 2.0f);
     f32 aspect = is2D ? 1.0f : gWidescreenScale / gLetterboxScale;
     SetGxProjection(gCameraNear, gCameraFar, fov, aspect);
-    CalculateFieldOfViewScale(gViewportWidth, gCameraTanHalfFov);
+    SetTextureSizeScale(gViewportWidth, gCameraTanHalfFov);
 }
 
 void GetProjectionParams(f32* tanHalf, f32* near, f32* far, f32* sinHalf) {
@@ -648,11 +648,11 @@ u32 SetRenderAmbientColor(u32 color) {
 u32 SetRenderLightColor(u32 color) {
     u32 old = lbl_8055FC80;
     lbl_8055FC80 = color;
-    SetAmbientColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+    SetGxLightColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
     return old;
 }
 
-void ApplyRenderLightScale(void) { SetDirectionScale(&gRenderLightDir, gRenderLightScale); }
+void ApplyRenderLightScale(void) { SetGxLightDirection(&gRenderLightDir, gRenderLightScale); }
 
 f32 SetRenderLightScale(f32 v) {
     f32 old = gRenderLightScale;
@@ -735,7 +735,7 @@ s32 SwapCullMode(s32 mode) {
 
 int fn_802C9C8C(int a) {
     ClearBoundTexture();
-    if (SetupTransparentRendering(1)) {
+    if (BeginShadowAlphaPass(1)) {
         lbl_8055FC84 = a;
         gRenderDrawState = 4;
         return 1;

@@ -207,7 +207,7 @@ static inline f32 Rand(f32 lo, f32 hi) { return GetRandomFloatInRange(0, lo, hi)
 
 extern "C" {
 
-void ClearFrameBuffer(void) { gChunkSystems.Clear(); }
+void ClearChunkSystems(void) { gChunkSystems.Clear(); }
 
 static inline f64 Rest(f32 x, f32 used) { return sqrt(1.0f - x * x - used); }
 

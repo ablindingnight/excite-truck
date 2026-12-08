@@ -28,7 +28,7 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void AppendPhysEvent(int type, const void* data, int size);  // post event
 void ResetGroundHint(s16* h);
 int SnapToGroundWithHint(s16* h, const f32* pos);
-void StoreBallData(void* l, int car, int a);  // register listener
+void AddAssocEntry(void* l, int car, int a);  // register listener
 void RemoveAssocValue(void* l);                  // unregister listener
 f32 PSVECDotProduct(const RVec3* a, const RVec3* b);
 void PSVECNormalize(const RVec3* src, RVec3* dst);
@@ -349,7 +349,7 @@ void Ball::Init(BodyDesc* desc) {
     b1E9 = 0;
     resetPending = 1;
     active = 0;
-    StoreBallData((IBallListener*)this, car, 0);
+    AddAssocEntry((IBallListener*)this, car, 0);
     startPos = mtx.pos;
     explPos = mtx.pos;
     sndStart = Create3DSound(BallStrings::StartSound(), 5, &vel, &startPos);

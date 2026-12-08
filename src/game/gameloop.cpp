@@ -73,7 +73,7 @@ void ResetProf(void);
 void fn_80127954(void);
 void SetScanlineEffect(int unk);
 void fn_80265D78(void);
-void UnloadRaceAssets(void);
+void FreeTedash(void);
 void FreeTrackMusicDash(void);
 void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
@@ -121,7 +121,7 @@ void SetInputChannel(int unk);
 void ProcessPlayerInput(void);
 int GetPhysicsFlags(void);
 int IsKeyWaiting(void);
-u32 HandleScreenshotInput(void);
+u32 ReadKey(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
@@ -211,8 +211,8 @@ void UpdateTweakDisplay(void);
 int HandleGarageInput(int key);
 void ResetTweakFadeTimer(void);
 void fn_801DE150(void);
-void UpdateGameModeDisplay(void);
-int HandleDebugDashInput(int key);
+void DrawTedash(void);
+int HandleTedashKey(int key);
 void UpdateTedash(void);
 void EnterTedash(void);
 void LeaveTedash(void);
@@ -278,7 +278,7 @@ GameModeEntry gGameModeTable[25] = {
     {DrawVolumeDash, HandleVolumeDashKey, UpdateVolumeDash, OpenVolumeDash, CloseVolumeDash},
     {DrawTuneMode, HandleTuneModeKey, NULL, fn_80204A50, NULL},
     {UpdateTweakDisplay, HandleGarageInput, NULL, ResetTweakFadeTimer, fn_801DE150},
-    {UpdateGameModeDisplay, HandleDebugDashInput, UpdateTedash, EnterTedash, LeaveTedash},
+    {DrawTedash, HandleTedashKey, UpdateTedash, EnterTedash, LeaveTedash},
     {fn_80148218, fn_8014821C, fn_80148224, fn_80148228, fn_8014822C},
     {fn_8000AC98, fn_8000AC9C, fn_8000ACA4, fn_8000ACA8, fn_8000ACAC},
     {DrawTrackMusicMenu, HandleTrackMusicKey, UpdateTrackMusicMenu, OpenTrackMusicMenu, CloseTrackMusicMenu},
@@ -453,7 +453,7 @@ void gameloop_end(RaceSetup* rs) {
     for (i = 0; i < 4; i++) {
         SetOptionInt(i + 12, "last_race_cam", gRacingCams[i].cam);
     }
-    UnloadRaceAssets();
+    FreeTedash();
     FreeTrackMusicDash();
     FreeVolumeDash();
     FreeEscapeMenu();
@@ -723,7 +723,7 @@ void fn_8000B950(void) {
         fn_8000B838();
     }
     if (IsKeyWaiting()) {
-        u32 key = HandleScreenshotInput();
+        u32 key = ReadKey();
         key = IsHomeButtonActive() ? 0 : key;
         if ((u16)key) {
             if ((GetPhysicsFlags() & 0x4000) && ((u16)key == 'X' || (u16)key == '\r') && !IsEscapeMenuActive() &&

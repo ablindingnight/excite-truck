@@ -30,7 +30,7 @@ void DrawArtElem(const ArtElem* a, u32 color, s32 tex);
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
 f32 SmoothStepSigned(f32 x);  // ease in/out
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
-void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
+void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
 void DrawGartElemSolid(GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
 f32 GetSlowMotionScale(void);
@@ -223,7 +223,7 @@ static inline void DrawFill(CrashMode* m, ArtElem* fl, ArtElem* fr, f32 fill) {
 // them as the inline's parameters (aids audit 2, 2026-11-17: replaces a parameter assigned before it was read).
 static inline void LayoutBoost(TextElem* out, TextElem* text, f32 k) {
     if (text && out) {
-        FormatAndLayoutTextElement(text, out, GetLocalizedString("Crash:BOOST"), k);
+        DrawBlendedTextElement(text, out, GetLocalizedString("Crash:BOOST"), k);
     }
 }
 

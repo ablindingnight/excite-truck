@@ -97,7 +97,7 @@ void DrawImageFrame(void* p, int a, f32 x, f32 y, f32 z);
 int fn_80215228(void);
 void SetRenderClearColor(u32 color);
 void ClearRenderScreen(int a);
-void UpdateTopSlot(void);
+void PopUIContext(void);
 void AppendNodeToUIList(const Style* s);
 const Style* GetTopUIContext(void);
 void AnimateWidgetFadeOut(Widget* w, f32 t);
@@ -654,7 +654,7 @@ void DrawWindowContent(Window* win) {
         int s = StyleOf(wd);
         if (s != style) {
             if (style != -1) {
-                UpdateTopSlot();
+                PopUIContext();
             }
             style = s;
             AppendNodeToUIList(&win->styles[s]);
@@ -678,11 +678,11 @@ void DrawWindowContent(Window* win) {
         }
         wd->Draw();
         if (pushed) {
-            UpdateTopSlot();
+            PopUIContext();
         }
     }
     if (style != -1) {
-        UpdateTopSlot();
+        PopUIContext();
     }
 }
 

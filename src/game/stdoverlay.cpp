@@ -46,7 +46,7 @@ void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 CarInfo* GetCarInfo(int player);
 f32 GetWorldTime(void);
-void ValidateAndFormatTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 }
 
 int GetNumPlayers(void);
@@ -503,8 +503,8 @@ inline void LapTitleOverlay::Update(int player, int unused) {
             }
             t = LerpRange(keys[seg], keys[seg + 1], 0.0f, 1.0f, elapsed);
             SetOutlineColor(0xFFFFFFFF);
-            ValidateAndFormatTextElement(left[seg], left[seg + 1], "%s", t, leftText);
-            ValidateAndFormatTextElement(right[seg], right[seg + 1], "%s", t, rightText);
+            DrawBlendedColoredTextElement(left[seg], left[seg + 1], "%s", t, leftText);
+            DrawBlendedColoredTextElement(right[seg], right[seg + 1], "%s", t, rightText);
             SetDefaultOutlineColor();
         }
     }

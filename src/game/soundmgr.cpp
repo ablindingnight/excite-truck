@@ -16,7 +16,7 @@ void* memmove(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 GetMilliseconds(void);                   // milliseconds
-s32 GetSoundChannelCount(void);                   // sound quality
+s32 GetSoundQuality(void);                   // sound quality
 int GetCameraTarget(int a);                  // local player
 const char* GetSoundClassName(int cls);        // sound class name
 }
@@ -200,7 +200,7 @@ void SoundManager::ReapOneShots(void) {
 }
 
 void SoundManager::Allocate(void) {
-    int q = GetSoundChannelCount();
+    int q = GetSoundQuality();
     int avail = lbl_802F9DC8[q].total;
     int want[9];
     int got[9];
@@ -258,7 +258,7 @@ void SoundManager::Allocate(void) {
 }
 
 void SoundManager::CheckPlaying(void) {
-    int max = lbl_802F9DC8[GetSoundChannelCount()].total;
+    int max = lbl_802F9DC8[GetSoundQuality()].total;
     int playing = 0;
     for (int i = 0; i < all.count; i++) {
         if (all.first[i]->dev->State() == 1) {

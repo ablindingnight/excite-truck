@@ -31,7 +31,7 @@ void* FindAssocEntry(s32 a, s32 b) {
     return 0;
 }
 
-void StoreBallData(void* value, s32 a, s32 b) {
+void AddAssocEntry(void* value, s32 a, s32 b) {
     gAssocEntries[gAssocEntryCount].b = b;
     gAssocEntries[gAssocEntryCount].a = a;
     gAssocEntries[gAssocEntryCount].value = value;

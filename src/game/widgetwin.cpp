@@ -57,7 +57,7 @@ void UpdateWindowPointer(Window* w, s32 x, s32 y);
 void fn_80217834(Window* w, s32 x, s32 y);
 void fn_80217854(Window* w, s32 x, s32 y);
 int IsKeyWaiting(void);
-u32 HandleScreenshotInput(void);
+u32 ReadKey(void);
 void ProcessWindowInput(Window* w, u16 key);
 void UpdateUIFrameTime(void);
 void UpdateMenuJoyPads(void);
@@ -231,7 +231,7 @@ void RenderWidgetWindows(void) {
     SetUIPulseEnabled(1);
 }
 
-void ProcessTouchInput(void) {
+void PollWindowInput(void) {
     PadPos p;
     if (PollQueuedEvent(&p)) {
         gPointerX = (s32)(640.0f * (f32)p.x / (f32)gScreenWidth);
@@ -263,7 +263,7 @@ void ProcessTouchInput(void) {
         }
     }
     if (IsKeyWaiting()) {
-        u32 key = HandleScreenshotInput();
+        u32 key = ReadKey();
         if (gActiveWindow) {
             ProcessWindowInput(gActiveWindow, key);
         }
@@ -276,7 +276,7 @@ void RunWidgetWindowFrame(void) {
     if (lbl_8055EF90) {
         lbl_8055EF90();
     }
-    ProcessTouchInput();
+    PollWindowInput();
     if (gActiveWindow) {
         UpdateMenuJoyPads();
     }
@@ -426,7 +426,7 @@ s32 InitializeWindowFade(Window* w) {
         }
         if (t < 0.65f) {
             while (IsKeyWaiting()) {
-                HandleScreenshotInput();
+                ReadKey();
             }
         }
         RunWidgetWindowFrame();

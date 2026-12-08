@@ -100,7 +100,7 @@ extern "C" {
 
 // The stunt records screen ("tricks.lyt"): the best of five stunt stats, each with where it was set and
 // the car it was set with; the difficulty columns that did not set a record are hidden.
-void InitializeStuntRecordsScreen(void) {
+void RunStuntRecordsScreen(void) {
     int mode = GetEveMode();
     if (mode != 0x130) {
         UnloadEves();

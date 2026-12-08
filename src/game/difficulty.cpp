@@ -150,7 +150,7 @@ f32 GetDifficultyFloat(const char* key) { return atof(gCurrentDifficulty->Get(ke
 
 const char* GetDifficultyTuningString(const char* key) { return gCurrentDifficulty->Get(key); }
 
-int ParseBooleanString(const char* key) {
+int GetDifficultyTuningBool(const char* key) {
     const char* v = gCurrentDifficulty->Get(key);
     return strcasecmp(v, "yes") == 0 || strcasecmp(v, "true") == 0;
 }

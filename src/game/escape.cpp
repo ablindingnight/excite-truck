@@ -39,7 +39,7 @@ void* AllocateVolumeHandle(const char* name);
 void SetVolumeClamped(void* p, f32 value);
 ILayout* LoadOverlayLayout(const char* name);
 Sound2D* CreateSound2D(const char* name, int flags);
-void ClearAudioHandle(void** p);
+void FreeVolumeHandle(void** p);
 f32 GetEffectsVolume(void);
 int fn_80265D64(void);
 void PausePhysics(void);
@@ -235,7 +235,7 @@ void FreeEscapeMenu(void) {
         delete gEscapeLayout;
         gEscapeLayout = 0;
     }
-    ClearAudioHandle(&gEscapeVolumeHandle);
+    FreeVolumeHandle(&gEscapeVolumeHandle);
     gEscapeMenuActive = 0;
     gEscapeConfirming = 0;
     gMissingControllerShown = 0;

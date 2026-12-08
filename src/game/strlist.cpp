@@ -11,7 +11,7 @@ static MenuItem lbl_80497DE0;
 
 extern "C" {
 
-void ClearStringFlags(char* list, int) {
+void ClearStringList(char* list, int) {
     list[1] = 0;
     list[0] = 0;
 }

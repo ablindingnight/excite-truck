@@ -1187,7 +1187,7 @@ void DrawTextElementf(TextElem* e, const char* fmt, ...) {
     }
 }
 
-void FormatTextElementWithValidation(TextElem* e, const char* fmt, ...) {
+void DrawColoredTextElementf(TextElem* e, const char* fmt, ...) {
     if (e) {
         va_list args;
         char buf[0x200];
@@ -1301,7 +1301,7 @@ void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b,
 void InterpolateArtElement(ArtElem* out, const ArtElem* a, const ArtElem* b, f32 t);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
 
-void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
+void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
     va_list args;
     char buf[0x200];
     TextElem e;
@@ -1315,7 +1315,7 @@ void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char
     DrawTextElementf(&e, LayoutTextFormat(), buf);
 }
 
-void ValidateAndFormatTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
+void DrawBlendedColoredTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
     va_list args;
     char buf[0x200];
     TextElem e;
@@ -1326,7 +1326,7 @@ void ValidateAndFormatTextElement(const TextElem* a, const TextElem* b, const ch
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
     InterpolateTextElement(&e, a, b, t);
-    FormatTextElementWithValidation(&e, LayoutTextFormat(), buf);
+    DrawColoredTextElementf(&e, LayoutTextFormat(), buf);
 }
 
 void DrawLerpedArtElem(const ArtElem* a, const ArtElem* b, u32 c0, u32 c1, s32 tex, f32 t) {
@@ -1386,7 +1386,7 @@ void DrawGartElemBox(const GartElem* e, u32 color) {
 
 void DrawOverlayBox(const GartElem* e, u32 color, gArtSet* art) {
     f32 w = ScaleOverlayWidth(e->w, e->elemJust);
-    DrawLoadingScreenBackground(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h, art);
+    DrawNineSliceBox(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h, art);
 }
 
 void DrawGartElemSolid(const GartElem* e) {

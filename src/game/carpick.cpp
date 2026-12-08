@@ -196,7 +196,7 @@ void UnloadEves(void);
 void LoadModeEves(int mode);
 extern "C" CarChoiceList* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
-extern "C" int AdvanceToNextUnlockedVehicle(int);
+extern "C" int SelectNextRecordsCup(int);
 extern "C" int SelectPreviousRecordsCup(int);
 extern "C" void HideUnavailableCarRows(void);
 extern "C" void PopulateCarSelectionRows(CarPickScreen* s);
@@ -218,7 +218,7 @@ static inline void FreeIcons(CarPickScreen* s) {
     }
 }
 
-void InitializeCarSelectionScreen(void) {
+void RunTimeRecordsScreen(void) {
     int mode = GetEveMode();
     if (mode != 0x130) {
         UnloadEves();
@@ -274,7 +274,7 @@ void InitializeCarSelectionScreen(void) {
         MenuItem("car_icon_4", 5, screen.icons[3], 0, 0),
         MenuItem("car_icon_5", 5, screen.icons[4], 0, 0),
         MenuItem(0x125, 0, SelectPreviousRecordsCup),
-        MenuItem(0x127, 0, AdvanceToNextUnlockedVehicle),
+        MenuItem(0x127, 0, SelectNextRecordsCup),
         MenuItem(0x1B, -1),
         lbl_80498EE8,
     };
@@ -426,7 +426,7 @@ int SelectPreviousRecordsCup(int) {
 }
 
 // "Next car" on the records screen: moves to the next car any list has unlocked.
-int AdvanceToNextUnlockedVehicle(int) {
+int SelectNextRecordsCup(int) {
     if (AnyUnlocked(gCarPickScreen->cur + 1)) {
         gCarPickScreen->cur++;
         PopulateCarSelectionRows(gCarPickScreen);

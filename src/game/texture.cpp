@@ -82,7 +82,7 @@ int HasFreeTextureSlot(void);
 void* LoadTextureHandle(void);
 void fn_802D915C(void* gx);
 void LoadTextureObject(void* gx, int map);
-void ValidateLightmapTexture(void* gx);
+void BindLightmapTexture(void* gx);
 void SetRenderTargetTexture(void* gx);
 void CopyTextureToBuffer(void);
 void fn_802DB2C0(void* gx);
@@ -324,7 +324,7 @@ void InitializeTextureList(void) {
     gLightMapTexture = LoadTextureByName("gclmap.tex", 0);
     if (gLightMapTexture != -1) {
         DebugPrint("texture: loaded lightmap");
-        ValidateLightmapTexture(gTextureList[gLightMapTexture].gx);
+        BindLightmapTexture(gTextureList[gLightMapTexture].gx);
     } else {
         DebugPrint("texture: can't load lightmap (pre-genesis)");
     }
@@ -1202,7 +1202,7 @@ void ProcessTextureLoadCompletion(TexCache* c) {
     }
 }
 
-void CalculateFieldOfViewScale(int w, f32 fov) { gTextureSizeScale = 2.0f * fov / w; }
+void SetTextureSizeScale(int w, f32 fov) { gTextureSizeScale = 2.0f * fov / w; }
 
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale) {
     if (id == -1) {

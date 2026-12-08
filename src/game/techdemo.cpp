@@ -13,7 +13,7 @@ int strcmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
 void MemFreeType1(void* p);              // MemFree
 s32 LoadActionSequence(const char* name);      // sequence by name
-void fn_801D488C(s32 seq, int a, int b, const f32* pos);
+void StartActionSequenceWithRumble(s32 seq, int a, int b, const f32* pos);
 int GetRacerCount(void);                  // car count
 int GetDeityCarLap(int car);               // lap
 void ResetGroundHint(s16* h);
@@ -125,7 +125,7 @@ inline void ActZone::Check(int c) {
         m[0] *= 0.5f;
         m[1] *= 0.5f;
         m[2] *= 0.5f;
-        fn_801D488C(seq, 1, 1, m);
+        StartActionSequenceWithRumble(seq, 1, 1, m);
         done = 1;
     }
 }

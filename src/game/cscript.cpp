@@ -210,7 +210,7 @@ void fn_8027888C(u8 v) { lbl_8055F5C8 = v; }
 
 void fn_80278894(u8 v) { lbl_8055F5BB = v; }
 
-void ConvertSecondsToFrames(f32 sec) {
+void SetScriptMovieStart(f32 sec) {
     f32 t = sec / 0.016683351f;
     gScriptMovieStartFrame = ROUND(t);
 }

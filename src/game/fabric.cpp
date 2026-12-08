@@ -171,7 +171,7 @@ int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int cont);
 void EndStripDraw(void);
 void EndTexturedDraw(void);
-int IsVisibleAtIndex(void* ctx, s32 id);
+int IsMListPieceVisible(void* ctx, s32 id);
 void AddMListObject(void* scene, TrackInst* inst);
 void* GetImageRefName(void* model);
 extern f32 __float_epsilon[];
@@ -734,7 +734,7 @@ void UniformFabricMan::Update(void* ctx) {
             RelaxFabricSticks(f);
             UpdateFabricAnchors(f);
         }
-        f->visible = IsVisibleAtIndex(ctx, f->id);
+        f->visible = IsMListPieceVisible(ctx, f->id);
     }
 }
 
@@ -790,7 +790,7 @@ void NonUniformFabricMan::Update(void* ctx) {
             RelaxFabricSticks(&f->f);
             UpdateFabricAnchors(&f->f);
         }
-        f->f.visible = IsVisibleAtIndex(ctx, f->f.id);
+        f->f.visible = IsMListPieceVisible(ctx, f->f.id);
     }
 }
 

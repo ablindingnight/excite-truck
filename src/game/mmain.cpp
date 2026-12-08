@@ -13,7 +13,7 @@ void InitDrivingOptions(void);
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
 void SetInputChannel(int a);
-void ClearInputBuffer(void);
+void ClearKeyQueue(void);
 void ResetEventQueue(void);
 void InitializeCareerEvents(void);
 #ifdef __MWERKS__
@@ -65,7 +65,7 @@ void InitDemoMode(void) {
 
 void RunFrontEnd(void) {
     SetInputChannel(0);
-    ClearInputBuffer();
+    ClearKeyQueue();
     ResetEventQueue();
     fn_8023B618();
     InitializeCareerEvents();

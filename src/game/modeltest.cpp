@@ -17,7 +17,7 @@ void FinishRenderFrame(void);
 void FinishVideoFrame(void);
 void UpdateMenuJoyPads(void);
 int IsKeyWaiting(void);
-int HandleScreenshotInput(void);
+int ReadKey(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 }
@@ -117,7 +117,7 @@ void RunModelTextureViewer(void) {
             DebugPrint("frame %08x", frame);
         }
         UpdateMenuJoyPads();
-        if (IsKeyWaiting() && (u16)HandleScreenshotInput() == 0x1B) {
+        if (IsKeyWaiting() && (u16)ReadKey() == 0x1B) {
             break;
         }
     }

@@ -20,8 +20,8 @@ void SetScratchOwner(s32 owner) { gScratchOwner = owner; }
 
 void ClearScratchOwner(void) { gScratchOwner = 0; }
 
-void CopyCourseData(void* dst) { memcpy(dst, gScratchBuffer, 0x4000); }
+void CopyFromScratchBuffer(void* dst) { memcpy(dst, gScratchBuffer, 0x4000); }
 
-void CopyTextureData(const void* src) { memcpy(gScratchBuffer, src, 0x4000); }
+void CopyToScratchBuffer(const void* src) { memcpy(gScratchBuffer, src, 0x4000); }
 
 }  // extern "C"

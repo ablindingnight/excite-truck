@@ -937,7 +937,7 @@ int IsLoadingActive(void);
 
 extern "C" {
 void UpdateDashHelper(void);
-void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
 f32 GetTextElemWidth(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
 s32 GetPassingGrade(void);
@@ -1389,7 +1389,7 @@ inline int CrushMaster::vf8C(int p, int key) {
 }
 
 
-static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t) { FormatAndLayoutTextElement(a, b, text, t); }
+static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t) { DrawBlendedTextElement(a, b, text, t); }
 
 static inline f32 Width(TextElem* e, const char* text) { return GetTextElemWidth(e, text); }
 

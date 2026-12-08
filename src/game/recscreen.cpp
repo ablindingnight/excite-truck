@@ -32,8 +32,8 @@ void SaveRecordsMenuIndex(struct Window*) { gRecordsMenuIndex = UIGetMenuIndex()
 void RestoreRecordsMenuIndex(void) { UISetMenuIndex(gRecordsMenuIndex); }
 
 void MenuDoAchievementsViewer(void);
-void InitializeStuntRecordsScreen(void);
-void InitializeCarSelectionScreen(void);
+void RunStuntRecordsScreen(void);
+void RunTimeRecordsScreen(void);
 
 // Records menu: achievements, tricks or times until backed out.
 void HandleRecordsMenu(void) {
@@ -55,10 +55,10 @@ void HandleRecordsMenu(void) {
             MenuDoAchievementsViewer();
             break;
         case 1:
-            InitializeStuntRecordsScreen();
+            RunStuntRecordsScreen();
             break;
         case 2:
-            InitializeCarSelectionScreen();
+            RunTimeRecordsScreen();
             break;
         case -1:
         default:

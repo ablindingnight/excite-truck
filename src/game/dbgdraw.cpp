@@ -165,7 +165,7 @@ void LoadDebugGeometry(void) {
     lbl_8055EA68 = (f32)__fabs(y1 - y0) / 2;
 }
 
-void CleanupGraphicsResources(void) {
+void FreeDebugGeometry(void) {
     gxForgetTexture(gDebugWhiteTexture);
     mrModelUnload(gDebugSphereModel);
 }

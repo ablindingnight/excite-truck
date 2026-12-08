@@ -515,8 +515,8 @@ struct TextEntryPrefix {char base[0x244];int state,capacity,stride,cursor;char u
 typedef char TextEntryPrefixSize[(sizeof(TextEntryPrefix)==0xa64)?1:-1];
 extern "C" {
 
-void ClampCanvasCoordinates(void*,int,int,int,int);void fn_80228DC4(ObservedClipPrefix*,void*,int,int,int,int);
-void CalculateTextCursorPosition(int,const char*,int,int*,int*);void DrawCanvasLine(int,int,int,int,int);void SetCanvasCoordinates(void*);
+void SetCanvasClip(void*,int,int,int,int);void fn_80228DC4(ObservedClipPrefix*,void*,int,int,int,int);
+void CalculateTextCursorPosition(int,const char*,int,int*,int*);void DrawCanvasLine(int,int,int,int,int);void ResetCanvasClip(void*);
 int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 lbl_8055FBF8;
 // Observed text-entry prefix only; no complete allocation or buffer-storage ownership claim.
 typedef struct TextPaintReceiverNew TextPaintReceiverNew;
@@ -640,7 +640,7 @@ struct DelegatePaintPrefix {char base[0x244];DelegatePaintDispatch* child;int fi
 struct ResourceDescriptorPrefix {int zero,token,x,y,kind,width,height;float point;char text[0x64];int extra84,extra88,extra8c,extra90,extra94,extra98,extra9c,extraa0,extraa4;};
 extern "C" {
 extern KeyDetect gKeyDetect;
-void InitializeJoyStatus(int);int FindValidInputBinding(Binding*);void ClearInputBuffer();void DebugPrint(const char*,...);
+void InitializeJoyStatus(int);int FindValidInputBinding(Binding*);void ClearKeyQueue();void DebugPrint(const char*,...);
 int UpdateKeyDetect(int* result);
 void DrawTabBox(gArtSet* self,float x,float y,float width,float height);
 }
@@ -1298,7 +1298,7 @@ int TabButton::Slot88(void) {
  return (selected!=0)|mode;
 }
 void TabButton::Slot28(void) {
-    FocusPaintPrefix* self = (FocusPaintPrefix*)this;FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=FocusSelected(self);if(!*fn_80216708()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=((WidgetFragment*)self)->bottom-((WidgetFragment*)self)->top;self->child->Paint(self->first,self->second,self->third,((WidgetDispatch*)self)->Slot78(),height,((WidgetDispatch*)self)->Slot88());UpdateTopSlot();}
+    FocusPaintPrefix* self = (FocusPaintPrefix*)this;FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=FocusSelected(self);if(!*fn_80216708()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=((WidgetFragment*)self)->bottom-((WidgetFragment*)self)->top;self->child->Paint(self->first,self->second,self->third,((WidgetDispatch*)self)->Slot78(),height,((WidgetDispatch*)self)->Slot88());PopUIContext();}
 int UIImageButton::Slot88(void) {return 0;}
 int TabButton::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x126:FocusPrevWidget(((WidgetFragment*)this)->window);return 1;case 0x128:FocusNextWidget(((WidgetFragment*)this)->window);return 1;}}return UIWidget::Slot64(key);}
 UIArrowButton::UIArrowButton(int x,int y,void* handle) : UIWidget(x,y,x+GetImageWidth(handle),y+GetImageHeight(handle),0) {
@@ -1383,7 +1383,7 @@ Vec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffs
 float x,y,z;memcpy(&x,&desc->rx,4);memcpy(&y,&desc->ry,4);memcpy(&z,&desc->rz,4);
 if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)f->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);f->pose=CreateUIContext(&pose,(1.0f));}}
 CustomText::~CustomText(void) {WidgetFragment* self=(WidgetFragment*)this;RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)self;if(f->pose){DeleteUIContext(f->pose);f->pose=0;}ReleaseUIStyleRecord(f->resource);}
-void CustomText::Slot28(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)((WidgetFragment*)this);if(f->pose){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->pose,context);AppendNodeToUIList(&scope);}UILabel::Slot28();if(f->pose)UpdateTopSlot();}
+void CustomText::Slot28(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)((WidgetFragment*)this);if(f->pose){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->pose,context);AppendNodeToUIList(&scope);}UILabel::Slot28();if(f->pose)PopUIContext();}
 Column::Column(FormattedChoiceDescriptor* desc, UITable* provider, int column) : UIWidget((WidgetDesc*)desc) { WidgetFragment* self=(WidgetFragment*)this;InitColumnWidget(self,desc->width,desc->height,provider,column,desc->name,desc->font,desc->option90,desc->optiona4,desc->option94,desc->option98,(int)desc->lineHeight,desc->option84);}
 void InitColumnWidget(WidgetFragment* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third){PageTextPrefix* f=(PageTextPrefix*)self;int horizontal=0;f->column=column;f->list=list;f->rowHeight=rowHeight;f->image=0;int vertical=0;if(flags&4)horizontal=width/2;else if(flags&2)horizontal=width;if(flags&0x60)vertical=rowHeight;else if(flags&0x10)vertical=rowHeight/2;UIStyleInputFields spec={};spec.fontName=font;spec.field08=flags;spec.words0C[0]=value;spec.words0C[1]=second;spec.words0C[2]=third;spec.words0C[3]=horizontal;spec.words0C[4]=vertical;spec.words0C[7]=first;spec.words0C[8]=second;spec.words0C[9]=third;spec.words0C[10]=horizontal;spec.field38=vertical;f->font=AllocUIStyle(&spec);f->iconOffset=(CalculateStyleTextHeight(f->font,"Foo")-23)/2;AddWidgetNotify(self,0,&list->changes,4);list->SetVisible(height/rowHeight);}
 Column::~Column(void) {WidgetFragment* self=(WidgetFragment*)this;PageTextPrefix* f=(PageTextPrefix*)self;ReleaseUIStyleRecord(f->font);if(f->image)ReleaseImage(f->image);}
@@ -1776,7 +1776,7 @@ void Input::Slot24(void* context) {TextPaintReceiverNew* fields=(TextPaintReceiv
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     initialLeft = fields->left;
     initialTop = fields->top;
-    ClampCanvasCoordinates(context, initialLeft, initialTop, initialLeft + ((WidgetDispatch*)((WidgetFragment*)this))->Slot78(), fields->bottom);
+    SetCanvasClip(context, initialLeft, initialTop, initialLeft + ((WidgetDispatch*)((WidgetFragment*)this))->Slot78(), fields->bottom);
     UIWidget::Slot24(context);
     if ((void *) fields->second != 0) {
         imageTop = fields->top;
@@ -1785,7 +1785,7 @@ void Input::Slot24(void* context) {TextPaintReceiverNew* fields=(TextPaintReceiv
     }
     finalLeft = fields->left;
     finalTop = fields->top;
-    ClampCanvasCoordinates(context, finalLeft, finalTop, finalLeft + ((WidgetDispatch*)((WidgetFragment*)this))->Slot78(), fields->bottom);
+    SetCanvasClip(context, finalLeft, finalTop, finalLeft + ((WidgetDispatch*)((WidgetFragment*)this))->Slot78(), fields->bottom);
     DrawStyledTextWithEffects(fields->font, fields->left, fields->top, fields->buffer, fields->flag19 != 0);
     if ((int) fields->flag19 != 0) {
         CalculateTextCursorPosition(fields->font, fields->buffer, fields->cursor, &cursorX, &cursorY);
@@ -1793,7 +1793,7 @@ void Input::Slot24(void* context) {TextPaintReceiverNew* fields=(TextPaintReceiv
         caretX = cursorX + fields->left;
         DrawCanvasLine(caretX, caretY + 2, caretX, caretY + 0xC, lbl_8055FBF8);
     }
-    SetCanvasCoordinates(context);
+    ResetCanvasClip(context);
 }
 void Input::Slot28(void) {
  TextEntryPrefix* f=(TextEntryPrefix*)((WidgetFragment*)this);float height;
@@ -1835,7 +1835,7 @@ int Input::Slot64(int key) {
 }
 CDetect::CDetect(int x,int y,int parameter,Binding* value,int height) : UILabel(x,y,0,height,0,0), parameter(parameter) {WidgetFragment* self=(WidgetFragment*)this;BindingFieldPrefix* f=(BindingFieldPrefix*)self;f->value=value;GetBindingText(f->buffer,24,value);AddWidgetNotify(self,0,value,16);UpdateWidgetBounds(self);}
 void CDetect::Slot74(int, void*) {GetBindingText(((BindingFieldPrefix*)((WidgetFragment*)this))->buffer,24,((BindingFieldPrefix*)((WidgetFragment*)this))->value);WidgetMarkDirty(((WidgetFragment*)this));}
-int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearInputBuffer();*result=-2;return 1;}return 0;}
+int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearKeyQueue();*result=-2;return 1;}return 0;}
 struct WidgetKeyboardFields {char prefix[0x254];char text[24];const char* value;Binding* binding;};
 typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];typedef char WidgetKeyboardFieldsSize274[sizeof(WidgetKeyboardFields)==0x274?1:-1];
 extern "C" {void ResetInputBindState();}
@@ -2366,7 +2366,7 @@ void CircleList::Slot28(void) {
                 Mat3Mul(&dst->xf.basis, &m, &dst->xf.basis);
                 AppendNodeToUIList(dst);
                 DrawColoredText(one, self->font, (0.0f), self->radius, self->color, 9, (1.0f), (0.0f), (1.0f));
-                UpdateTopSlot();
+                PopUIContext();
                 pos += CalculateTextWidth(self->font, one, (1.0f));
             }
             pos += spacing;
@@ -2448,7 +2448,7 @@ int BarTab::Slot68(void) {return 1;}
 MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) { WidgetFragment* self=(WidgetFragment*)this;ImageDescriptorPrefix* f=(ImageDescriptorPrefix*)self;CalculateScreenPosition(&f->x,&f->y,desc->x,desc->y);f->value=desc->field9c;const char* name=(const char*)desc+0x40;if(name)f->image=gxGetImage(name);else f->image=0;f->width=(float)desc->dx;f->height=(float)desc->dx;f->alpha=(1.0f);f->asset=CreateIdentityUIContext();f->context=context;}
 MenuImage::~MenuImage(void) {WidgetFragment* self=(WidgetFragment*)this;TwoCleanupPrefix* f=(TwoCleanupPrefix*)self;if(f->image)ReleaseImage(f->image);f->image=0;DeleteUIContext(f->asset);}
 void MenuImage::Slot28(void) {
-    WidgetFragment* self = (WidgetFragment*)this;ImageAlphaPrefix* f=(ImageAlphaPrefix*)self;f->asset->alpha=(1.0f)-f->blend;float zero=(0.0f);if(f->asset->alpha>zero&&f->image){FullDrawStatePrefix scope;const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->asset,context);AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,f->x,f->y,zero,f->width,f->height);UpdateTopSlot();}}
+    WidgetFragment* self = (WidgetFragment*)this;ImageAlphaPrefix* f=(ImageAlphaPrefix*)self;f->asset->alpha=(1.0f)-f->blend;float zero=(0.0f);if(f->asset->alpha>zero&&f->image){FullDrawStatePrefix scope;const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->asset,context);AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,f->x,f->y,zero,f->width,f->height);PopUIContext();}}
 void MenuImage::Slot7C(void) {
     WidgetFragment* self = (WidgetFragment*)this;TweenPrefix* f=(TweenPrefix*)self;if(f->selected==f->state[3])f->blend=(0.0f);else f->blend=(1.0f);UIWidget::Slot7C();}
 MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {WidgetFragment* self=(WidgetFragment*)this;LargeImage355* f=(LargeImage355*)self;f->name=0;f->flag=0;f->resource=-2;f->image=0;
@@ -2478,7 +2478,7 @@ void FadeButton::Slot7C(void) {
 void FadeButton::Slot74(int, void*) {
     WidgetFragment* self = (WidgetFragment*)this;TimedFocusPrefix* f=(TimedFocusPrefix*)self;if(!f->active&&f->token==*f->focus){f->inactive=0;f->active=1;}else if(f->active&&f->token!=*f->focus){f->active=0;f->inactive=1;}f->stamp=GetElapsedSeconds();f->previous=f->value;}
 void FadeButton::Slot28(void) {
-    WidgetFragment* self = (WidgetFragment*)this;ToggleImagePrefix* f=(ToggleImagePrefix*)self;if(f->image){if(!self->enabled)f->asset->alpha=(0.5f);else if(f->active)f->asset->alpha=f->alpha;else f->asset->alpha=f->mode==1?(1.0f):(0.0f);InterpolateTransforms(f->scope,GetTopUIContext(),f->asset);AppendNodeToUIList(f->scope);int frame,height;height=self->bottom-self->top;frame=f->frame%GetImagePictureCount(f->image);DrawImageWithParams(f->image,frame,f->x,f->y,(0.0f),(float)((WidgetDispatch*)self)->Slot78(),(float)height);UpdateTopSlot();}}
+    WidgetFragment* self = (WidgetFragment*)this;ToggleImagePrefix* f=(ToggleImagePrefix*)self;if(f->image){if(!self->enabled)f->asset->alpha=(0.5f);else if(f->active)f->asset->alpha=f->alpha;else f->asset->alpha=f->mode==1?(1.0f):(0.0f);InterpolateTransforms(f->scope,GetTopUIContext(),f->asset);AppendNodeToUIList(f->scope);int frame,height;height=self->bottom-self->top;frame=f->frame%GetImagePictureCount(f->image);DrawImageWithParams(f->image,frame,f->x,f->y,(0.0f),(float)((WidgetDispatch*)self)->Slot78(),(float)height);PopUIContext();}}
 int FadeButton::Slot64(int key) {
     WidgetFragment* self = (WidgetFragment*)this;ToggleImagePrefix* f=(ToggleImagePrefix*)self;if(!f->focus)return 0;if(f->token!=*f->focus)return 0;switch(key){case 13:if(f->callback&&!f->callback(f->context))return 1;SetWidgetWindowResult(reinterpret_cast<int>(f->context));return 1;case 0x126:UpdateWindowMenuSelection(self->window);return 1;case 0x128:UpdateMenuSelection(self->window);return 1;}return 0;}
 int FadeButton::Slot6C(int key) {
@@ -2518,7 +2518,7 @@ void TextBox::Slot28(void) {
   else DrawColoredText(output,f->resource,x,y,f->style,flags,f->scale,(0.0f),(1.0f));
 
  }
- finish:if(f->owned)UpdateTopSlot();
+ finish:if(f->owned)PopUIContext();
 }
 ButtonList::ButtonList(RollingListData* list,WidgetDesc* desc) : UIWidget(desc), list(list) {WidgetFragment* self=(WidgetFragment*)this;RollingListFullPrefix* f=(RollingListFullPrefix*)self;f->resource=gTextGetFont("uifnt.gtx");f->count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);f->x=(float)gLayoutWidth/(-2.0f);f->x+=(float)self->left;f->y=(float)gLayoutHeight/2.0f-(float)self->top;f->lineHeight=(5.0f)+(float)GetGTextFontHeight(f->resource);f->period=f->lineHeight*(float)f->list->count;f->upper=f->y+(0.5f)*f->period;f->lower=f->y-(0.5f)*f->period;int row=0;f->rows=(RollingRow*)operator new[](f->list->count*12,"button_info");for(int i=f->list->index;i<f->list->count;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}for(int i=0;i<f->list->index;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}f->direction=0;f->stamp=GetElapsedSeconds();f->elapsed=(0.0f);f->nextStamp=GetElapsedSeconds();f->focus=0;f->token=MakeWidgetToken(self->left,self->top);}
 ButtonList::~ButtonList(void) {WidgetFragment* self=(WidgetFragment*)this;RollingRowsPrefix* f=(RollingRowsPrefix*)self;if(f->rows)operator delete[](f->rows);f->rows=0;if(((RollingListFullPrefix*)self)->resource)ReleaseGTextFont(((RollingListFullPrefix*)self)->resource);((RollingListFullPrefix*)self)->resource=0;self->x=0;}
@@ -2706,7 +2706,7 @@ int MenuBtn::Slot88(void) {SelectionActionPrefix* f=(SelectionActionPrefix*)((Wi
 RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) { WidgetFragment* self=(WidgetFragment*)this;CenteredImagePrefix* f=(CenteredImagePrefix*)self;f->image=gxGetImage(desc->name);if(!f->image)DebugPrint("RotImage: couldn't find image %s!",desc->name);f->asset=CreateIdentityUIContext();CalculateScreenPosition(&f->x,&f->y,self->left,self->top);f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;f->value=desc->field9c;}
 RotImage::~RotImage(void) {WidgetFragment* self=(WidgetFragment*)this;GXAssetImage244Prefix* f=(GXAssetImage244Prefix*)self;if(f->asset)DeleteUIContext(f->asset);f->asset=0;if(f->image)ReleaseImage(f->image);f->image=0;}
 void RotImage::Slot28(void) {
-    WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;CenteredImagePrefix* f=(CenteredImagePrefix*)self;float time=GetElapsedSeconds();UIContext* m=f->asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, SpinAngle359(f->value,time/(30.0f)));RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;if(f->image){InterpolateTransforms(&scope,f->asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,-f->width/2.0f,f->height/2.0f,(0.0f),f->width,f->height);UpdateTopSlot();}}
+    WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;CenteredImagePrefix* f=(CenteredImagePrefix*)self;float time=GetElapsedSeconds();UIContext* m=f->asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, SpinAngle359(f->value,time/(30.0f)));RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;if(f->image){InterpolateTransforms(&scope,f->asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,-f->width/2.0f,f->height/2.0f,(0.0f),f->width,f->height);PopUIContext();}}
 ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {WidgetFragment* self=(WidgetFragment*)this;EffectImage351* f=(EffectImage351*)self;
  f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();
  f->mode=desc->field9c;if(!(f->mode>=0&&f->mode<=15))DebugPrint("Invalid type for ControlButtonImg! %d",f->mode);
@@ -2721,7 +2721,7 @@ ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {WidgetFragment*
  }
 ControlButton::~ControlButton(void) {WidgetFragment* self=(WidgetFragment*)this;EffectImage351* f=(EffectImage351*)self;if(f->owned)DeleteUIContext(f->matrix);if(f->image)gArtForget(f->image);f->image=0;}
 void ControlButton::Slot28(void) {
-    WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */SceneResourcePrefix* f=(SceneResourcePrefix*)self;if(f->owned){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->asset,context);AppendNodeToUIList(&scope);}CalculateScreenPosition(&f->x,&f->y,self->left,self->top);if(f->model&&f->frame>=0&&f->frame<15)DrawArtPictureRect(f->model, f->x, f->y, (0.0f), f->width, f->height, f->frame, 0xffffffffu);if(f->owned)UpdateTopSlot();}
+    WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */SceneResourcePrefix* f=(SceneResourcePrefix*)self;if(f->owned){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->asset,context);AppendNodeToUIList(&scope);}CalculateScreenPosition(&f->x,&f->y,self->left,self->top);if(f->model&&f->frame>=0&&f->frame<15)DrawArtPictureRect(f->model, f->x, f->y, (0.0f), f->width, f->height, f->frame, 0xffffffffu);if(f->owned)PopUIContext();}
 void SetAssetRotation(WidgetFragment* self,float x,float y,float z){AssetRotationPrefix* f=(AssetRotationPrefix*)self;f->owned=1;f->matrix=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->matrix->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
   WidgetFragment* self=(WidgetFragment*)this;TimedImage349* f=(TimedImage349*)self;
@@ -2808,7 +2808,7 @@ void ColorBackground::Slot28(void) {
         DrawTexturedQuad(image->x - (float) gLayoutWidth, image->y, image->width, image->height, image->textureHandle, (0.0f), (0.0f), (1.0f), (1.0f), -1U);
         DrawTexturedQuad(image->x, image->y - ((30.0f) + (float) gLayoutHeight), image->width, image->height, image->textureHandle, (0.0f), (0.0f), (1.0f), (1.0f), -1U);
         DrawTexturedQuad(image->x - (float) gLayoutWidth, image->y - ((30.0f) + (float) gLayoutHeight), image->width, image->height, image->textureHandle, (0.0f), (0.0f), (1.0f), (1.0f), -1U);
-        UpdateTopSlot();
+        PopUIContext();
     }
     image->lastUpdateTime = now;
 }

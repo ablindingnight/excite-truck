@@ -94,8 +94,8 @@ UIObjects* gEventPathObjects;
 bool lbl_8055F684;
 u8 lbl_8055F685;
 PtrInt gSelectedCupBar;
-PtrInt lbl_8055F68C;
-PtrInt lbl_8055F690;
+PtrInt gLastUngatedCupBar;
+PtrInt gLastGatedCupBar;
 PtrInt lbl_8055F694;
 u32 gSelectedEventBar;
 s32 lbl_8055F69C;
@@ -495,8 +495,8 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
 int fn_8024739C(int* item);
 int ConfirmCupSelection(int);
 int ValidateEventSlotSelection(int);
-int AdvanceToNextUnlockedEvent(int);
-int FindNextUnlockedEvent(int);
+int SelectUngatedCup(int);
+int SelectGatedCup(int);
 int SelectNextCupOfSameState(int);
 int SelectPrevCupOfSameState(int);
 void PlaySlotUnlockAnimation(void);
@@ -543,8 +543,8 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem("#screen_title", GetLocalizedString(CupTitle(diff))),
         MenuItem(0x125, 0, SelectPrevCupOfSameState),
         MenuItem(0x127, 0, SelectNextCupOfSameState),
-        MenuItem(0x128, 0, FindNextUnlockedEvent),
-        MenuItem(0x126, 0, AdvanceToNextUnlockedEvent),
+        MenuItem(0x128, 0, SelectGatedCup),
+        MenuItem(0x126, 0, SelectUngatedCup),
         MenuItem(13, -2, ValidateEventSlotSelection),
         MenuItem(0x1B, -1, ConfirmCupSelection),
         MenuItem(fn_8027EE74),
@@ -568,8 +568,8 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
     }
     gSelectedCupBar = 0;
     gCupBars.count = 0;
-    lbl_8055F68C = 0;
-    lbl_8055F690 = 0;
+    gLastUngatedCupBar = 0;
+    gLastGatedCupBar = 0;
     gEvPathCupHelp[0] = 0;
     lbl_8055F694 = 0;
     return picked;
@@ -623,21 +623,21 @@ int ValidateEventSlotSelection(int) {
 extern "C" {
 
 // When the current event is done, picks the first not-yet-done event as the next unlock.
-int AdvanceToNextUnlockedEvent(int) {
+int SelectUngatedCup(int) {
     EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
     if (cur && cur->Cup() && cur->cup->Gated()) {
-        lbl_8055F690 = gSelectedCupBar;
-        if (!lbl_8055F68C) {
+        gLastGatedCupBar = gSelectedCupBar;
+        if (!gLastUngatedCupBar) {
             for (int i = 0; i < gCupBars.count; i++) {
                 EvCupBar* e = (EvCupBar*)gCupBars.data[i];
                 if (e->cup && !e->cup->Gated()) {
-                    lbl_8055F68C = (PtrInt)e;
+                    gLastUngatedCupBar = (PtrInt)e;
                     break;
                 }
             }
         }
-        if (lbl_8055F68C) {
-            int i = BarIndex(lbl_8055F68C);
+        if (gLastUngatedCupBar) {
+            int i = BarIndex(gLastUngatedCupBar);
             gEvPathCupHelp[0] = 0;
             if (i >= 0 && i < gCupBars.count) {
                 EvCupBar* e = (EvCupBar*)gCupBars.data[i];
@@ -660,21 +660,21 @@ extern "C" {
 void SuppressKeySound(void);
 
 // While the current event is not done, picks the first done event as the one to show.
-int FindNextUnlockedEvent(int) {
+int SelectGatedCup(int) {
     EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
     if (cur && cur->Cup() && !cur->cup->Gated()) {
-        lbl_8055F68C = gSelectedCupBar;
-        if (!lbl_8055F690) {
+        gLastUngatedCupBar = gSelectedCupBar;
+        if (!gLastGatedCupBar) {
             for (int i = 0; i < gCupBars.count; i++) {
                 EvCupBar* e = (EvCupBar*)gCupBars.data[i];
                 if (e->cup && e->cup->Gated()) {
-                    lbl_8055F690 = (PtrInt)e;
+                    gLastGatedCupBar = (PtrInt)e;
                     break;
                 }
             }
         }
-        if (lbl_8055F690) {
-            SelectEvent(BarIndex(lbl_8055F690));
+        if (gLastGatedCupBar) {
+            SelectEvent(BarIndex(gLastGatedCupBar));
         }
     }
     return 0;
@@ -1047,7 +1047,7 @@ int ConfirmEventBar(int);
 int ConfirmEventSelection(int);
 int CheckContestEvent(int);
 int SelectNextEventBar(int);
-int SelectPreviousUnlockedEvent(int);
+int SelectPreviousEventBar(int);
 
 // The bracket's event screen: a bar per event (at most five) with best/pass and grade, the bracket's cup
 // marker, the selected event's title, best time and map; after a result the improved event's score counts
@@ -1172,7 +1172,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         MenuItem("#bar4_top_color", BarTop(diff)),
         MenuItem("#bar4_bot_color", BarBottom(diff)),
         MenuItem("#screen_title", GetLocalizedString(EventTitle(diff))),
-        MenuItem(0x126, 0, SelectPreviousUnlockedEvent),
+        MenuItem(0x126, 0, SelectPreviousEventBar),
         MenuItem(0x128, 0, SelectNextEventBar),
         MenuItem(13, -2, CheckContestEvent),
         MenuItem(0x1B, -1, ConfirmEventSelection),
@@ -1248,7 +1248,7 @@ int SelectNextEventBar(int) {
 }
 
 // Selects the previous event that has an unlock condition and shows its title, description and best time.
-int SelectPreviousUnlockedEvent(int) {
+int SelectPreviousEventBar(int) {
     int cur = gEventBars.Find((u8*)gSelectedEventBar);
     if (cur >= 0) {
         s32 i = cur;

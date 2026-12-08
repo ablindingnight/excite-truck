@@ -406,7 +406,7 @@ void ResetTevAlpha(void);
 void GetModelBox(void* model, f32* bounds);
 ValueNode* FindTrackEffectNode(void* data);
 void UpdateMatrixSlot(void* ctx, s32 id, TMtx* m);
-int IsVisibleAtIndex(void* ctx, s32 id);
+int IsMListPieceVisible(void* ctx, s32 id);
 void HideMListPiece(void* ctx, s32 id);
 void* fn_802C7A3C(f32 u, f32 v, f32 w);
 extern u16 lbl_802F9B20[6];
@@ -1126,7 +1126,7 @@ inline void XFadeList::Draw2(void* ctx) {
     int n = 0;
     int i;
     for (i = 0; i < count; i++) {
-        if (IsVisibleAtIndex(ctx, fades[i].id)) {
+        if (IsMListPieceVisible(ctx, fades[i].id)) {
             vis[n++] = &fades[i];
         }
     }
@@ -1158,7 +1158,7 @@ inline void ScrollList::Draw2(void* ctx) {
     m[3][1] = 0.0f;
     m[3][2] = 0.0f;
     for (int i = 0; i < count; i++) {
-        if (IsVisibleAtIndex(ctx, scrolls[i].id)) {
+        if (IsMListPieceVisible(ctx, scrolls[i].id)) {
             f32 v = scrolls[i].v;
             f32 u = scrolls[i].u;
             uv[1] = v * t;
@@ -1170,7 +1170,7 @@ inline void ScrollList::Draw2(void* ctx) {
 }
 
 inline void FacingTestInst::Update(void* ctx) {
-    if (IsVisibleAtIndex(ctx, id) && !IsFaceFacingCamera((const PlainValMatrix*)data)) {
+    if (IsMListPieceVisible(ctx, id) && !IsFaceFacingCamera((const PlainValMatrix*)data)) {
         HideMListPiece(ctx, id);
     }
 }

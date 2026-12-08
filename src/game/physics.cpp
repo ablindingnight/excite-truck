@@ -29,11 +29,11 @@ void FreePhysDrivers(void);
 void fn_801AE5A8(void);
 void fn_801AE5AC(void);
 void InstallPgfxHandler(void);
-void UninstallEventHandler(void);
+void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
 void fn_801D0BF4(void);
 s32 AllocateVolumeHandle(const char* name);
-void ClearAudioHandle(s32* h);
+void FreeVolumeHandle(s32* h);
 void SetVolumeClamped(s32 h, f32 v);
 s32 GetMessageSizeOfType(s32 a);
 void fn_8013A208(void);
@@ -57,7 +57,7 @@ void fn_80179140(void);
 void BumpPhysMessageSerial(void);
 void fn_801AED68(void);
 void fn_801AED5C(void);
-int IsReplayActive(void);
+int IsReplayRecording(void);
 int IsHomeButtonActive(void);
 f32 __cvt_sll_flt(s64 v);
 }
@@ -139,7 +139,7 @@ extern f32 gPhysicsTickAlpha;
 extern "C" {
 
 void fn_80176610(void);
-void SetFrameCount(s32 frame);
+void SetPhysicsFrame(s32 frame);
 void UpdatePhysicsState(void);
 void fn_80176DE0(void);
 int IsPhysFaderActive(void);
@@ -173,7 +173,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     lbl_8055E3D8 = 1;
     gPhysicsSpeedMode = 1;
     gSlowMotionScale = 3.0f;
-    SetFrameCount(0);
+    SetPhysicsFrame(0);
     ClearWeatherLoaded();
     fn_80178DD0();
     gPhysicsMode.Clear();
@@ -200,7 +200,7 @@ void ShutdownPhysics(void) {
     EndPhysListeners();
     gPhysicsState = 0;
     fn_801D0BF4();
-    UninstallEventHandler();
+    UninstallPgfxHandler();
     fn_801AE5AC();
     FreePhysDrivers();
     DeleteMemStream(gPhysicsInitStream);
@@ -237,7 +237,7 @@ void EndPhysics(void) {
             GamePanic("can't get physics to end");
         }
     }
-    ClearAudioHandle(&gPhysicsVolumeHandle);
+    FreeVolumeHandle(&gPhysicsVolumeHandle);
 }
 
 void RestartPhysics(void) {
@@ -349,7 +349,7 @@ void SetSlowMotionScale(f32 v) { gSlowMotionScale = v; }
 
 f32 GetSlowMotionScale(void) { return gSlowMotionScale; }
 
-void SetFrameCount(s32 frame) {
+void SetPhysicsFrame(s32 frame) {
     gPhysicsFrame = frame;
     gPhysicsTime = 0.016683351f * (f32)frame;
 }
@@ -486,8 +486,8 @@ void ResetPhysicsForMode(void) {
             fn_801AED5C();
         }
     }
-    if (!IsReplayActive()) {
-        SetFrameCount(0);
+    if (!IsReplayRecording()) {
+        SetPhysicsFrame(0);
     }
     ApplyNextPhysicsMode();
 }

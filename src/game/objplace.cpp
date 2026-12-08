@@ -24,7 +24,7 @@ void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);
 const char* GetImageRefName(void* info);  // texture name
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
-void RecordStatValue(const char* name, s32* value);
+void AddTedashStat(const char* name, s32* value);
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 GetWorldTime(void);                      // time
@@ -347,8 +347,8 @@ s32 GetModelDataTriCount(s32* m) {
 bool IsObjectValueNode(ValueNode* n) { return strcasecmp("object", n->GetName()) == 0; }
 
 void InitGroundObjects(void) {
-    RecordStatValue("gobjects", &gGroundObjectsDrawn);
-    RecordStatValue("gobject-tris", &gGroundObjectTriangleCount);
+    AddTedashStat("gobjects", &gGroundObjectsDrawn);
+    AddTedashStat("gobject-tris", &gGroundObjectTriangleCount);
     gObjLocAllocator = new ("objloc-allocator") ObjAllocator;
 }
 

@@ -309,7 +309,7 @@ void UninstallEventHandlersAndFreeMemory(void) {
     gLongSparks = 0;
 }
 
-void ResetAllSystems(void) {
+void ResetSparkSystems(void) {
     gShortSparks->Reset();
     gLongSparks->Reset();
     gGlassShards->Reset();
@@ -370,7 +370,7 @@ void UpdateExplosions(void) {
     }
 }
 
-void GenerateSkidEffects(const SparkEntry* e, int n);
+void EmitTerrainChunks(const SparkEntry* e, int n);
 
 void LoadTerrainChunkData(void) {
     int n = 0;
@@ -396,7 +396,7 @@ void LoadTerrainChunkData(void) {
             tc->sys = 0;
         }
     }
-    RegisterEfxCallback(GenerateSkidEffects);
+    RegisterEfxCallback(EmitTerrainChunks);
 }
 
 void FreeTerChunkSystems(void) {
@@ -409,7 +409,7 @@ void FreeTerChunkSystems(void) {
     }
 }
 
-void GenerateSkidEffects(const SparkEntry* e, int n) {
+void EmitTerrainChunks(const SparkEntry* e, int n) {
     const SparkWheel* w;
     if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;

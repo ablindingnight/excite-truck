@@ -31,7 +31,7 @@ int ResourceExists(const char* name);       // file exists
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 ValueNode* GetUMatGlobalParams(void);
-void RecordStatValue(const char* name, s32* value);
+void AddTedashStat(const char* name, s32* value);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 FanCell* GetFanCell(s16 x, s16 y, int size);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
@@ -45,7 +45,7 @@ f32 Remap(float, float, float, float, float);
 extern "C" {
 void ShrinkStackBlock(void* p, s32 shrink);         // MemShrink
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
-struct XSeg* FindExtensionByType(void* line, struct XSeg* prev);
+struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
 #ifdef __MWERKS__
 void fn_80136414(struct XSample* out, void* it, int idx);
 #else
@@ -698,8 +698,8 @@ template <> inline Cell<Item*>::Cell(void) { head = tail = 0; }
 int CompareTexEntryPrio(const void* a, const void* b) { return (*(TexEntry**)a)->prio - (*(TexEntry**)b)->prio; }
 
 void InitXLObjects(void) {
-    RecordStatValue("xlobj-tris", &gXlObjTriangleCount);
-    RecordStatValue("xlobj-fans", &gXlObjFanCount);
+    AddTedashStat("xlobj-tris", &gXlObjTriangleCount);
+    AddTedashStat("xlobj-fans", &gXlObjFanCount);
     memset(gRacingLineTexEntries, 0, sizeof(gRacingLineTexEntries));
     gXlObjFanAllocator = new ("XLOFanAlloc") BufPool<u16*>(0x500);
     gTreeShadowList = 0;
@@ -746,7 +746,7 @@ void AddRacingLine(void* line, int idx) {
     LineFollower it;
     it.SetLine((CenterLine*)line);
     XScale* sc = AddRoadScale(idx);
-    XSeg* s = FindExtensionByType(line, 0);
+    XSeg* s = FindNextIdealLineExtType2(line, 0);
     if (s) {
         f32 w = s->width;
         sc->u = 1.0f / w;
@@ -770,7 +770,7 @@ void AddRacingLine(void* line, int idx) {
                     lbl_8055FA84++;
                 }
             }
-            s = FindExtensionByType(line, s);
+            s = FindNextIdealLineExtType2(line, s);
         } while (s);
     }
 }
@@ -795,11 +795,11 @@ void XLAddRacingLines(void) {
     int total = 0;
     for (int j = 0; j < lines.count; j++) {
         void* ln = lines.data[j];
-        XSeg* s = FindExtensionByType(ln, 0);
+        XSeg* s = FindNextIdealLineExtType2(ln, 0);
         if (s) {
             do {
                 total += s->count;
-                s = FindExtensionByType(ln, s);
+                s = FindNextIdealLineExtType2(ln, s);
             } while (s);
         }
     }

@@ -90,7 +90,7 @@ void ShowOutOfRoomDialog(void);
 void ShowMemoryCardNotFoundDialog(void);
 void ShowSettingsCorruptDialog(void);
 void fn_802789AC(void);
-void ClearInputBuffer(void);
+void ClearKeyQueue(void);
 
 void StopMusicTrack(void);
 void UIEnd(void);
@@ -98,7 +98,7 @@ void fn_8020CA34(void);
 void fn_802789B0(void);
 void HandleAppShutdown(void);
 void fn_80141458(void);
-void CleanupGraphicsResources(void);
+void FreeDebugGeometry(void);
 void FreeLeagues(void);
 void FreeEscSequences(void);
 void ResetLanguageData(void);
@@ -238,7 +238,7 @@ void AppInit(void) {
     fn_802E9888(ShowSettingsCorruptDialog);
     fn_802789AC();
     fn_80127464();
-    ClearInputBuffer();
+    ClearKeyQueue();
     PlayAttractMovie();
 }
 
@@ -262,7 +262,7 @@ void AppShutdown(void) {
     StatsShutdown();
     IdentShutdown();
     RaceShutdown();
-    CleanupGraphicsResources();
+    FreeDebugGeometry();
     DriverShutdown();
     FreeLeagues();
     FreeEscSequences();

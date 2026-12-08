@@ -8,26 +8,26 @@ void fn_801AED68(void);
 void fn_801AED5C(void);
 }
 
-u8 lbl_8055AB50 = 1;
+u8 gReplayRecording = 1;
 ModuleTag lbl_8055E898;
 u8 gReplayPlaying;
 u8 lbl_8055E8A1;
 
 extern "C" {
 
-void fn_801CEFAC(void) {
-    lbl_8055AB50 = 1;
+void InitReplayFlags(void) {
+    gReplayRecording = 1;
     gReplayPlaying = 0;
     lbl_8055E8A1 = 1;
 }
 
-void fn_801CEFC4(void) {
-    lbl_8055AB50 = 0;
+void ClearReplayFlags(void) {
+    gReplayRecording = 0;
     gReplayPlaying = 0;
 }
 
-void fn_801CEFD4(u8 on) {
-    lbl_8055AB50 = on;
+void SetReplayRecording(u8 on) {
+    gReplayRecording = on;
     if (on) {
         fn_801AED68();
     } else {
@@ -45,7 +45,7 @@ void EndReplayPlayback(void) {
     gReplayPlaying = 0;
 }
 
-int IsReplayActive(void) { return lbl_8055AB50 != 0; }
+int IsReplayRecording(void) { return gReplayRecording != 0; }
 
 int IsReplayPlaying(void) { return gReplayPlaying != 0; }
 

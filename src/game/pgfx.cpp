@@ -73,6 +73,6 @@ int pgfx_handler(const PGfxEvent* ev) {
 
 void InstallPgfxHandler(void) { RegisterEventHandler(pgfx_handler, 3); }
 
-void UninstallEventHandler(void) { EventUnInstallHandler(pgfx_handler); }
+void UninstallPgfxHandler(void) { EventUnInstallHandler(pgfx_handler); }
 
 }  // extern "C"

@@ -78,7 +78,7 @@ void WriteLayerWeightPixels(short x, short z, const u8* weights, const u8* old) 
     }
 }
 
-void LoadWeightImage(const char* name, int base) {
+void SaveWeightImage(const char* name, int base) {
     WeightImage* img = CreateSimpleTGAImage(512, 512);
     if (img) {
         for (int x = 0; x < 512; x++) {
@@ -164,20 +164,20 @@ void CheckWeightMapSums(void) {
     }
 }
 
-void LoadMaterialMaps(void) {
+void SaveMaterialMapTgas(void) {
     CheckWeightMapSums();
     u8 was = IsMemAllowedWhenDisabled();
     if (!was) {
         MemAllowWhenDisabled();
     }
-    LoadWeightImage("matmap", 0);
-    LoadWeightImage("matmap2", 3);
+    SaveWeightImage("matmap", 0);
+    SaveWeightImage("matmap2", 3);
     if (!was) {
         MemForbidWhenDisabled();
     }
 }
 
-void ValidateWeightChecksum(const u8* w, int adj) {
+void CheckWeightSum(const u8* w, int adj) {
     u32 sum = 0;
     for (int i = 0; i < 6; i++) {
         sum += w[i];
@@ -188,11 +188,11 @@ void ValidateWeightChecksum(const u8* w, int adj) {
     }
 }
 
-u8 SwapNibbles(u8 v) { return (v & 0xF0) | (v >> 4); }
+u8 RepeatHighNibble(u8 v) { return (v & 0xF0) | (v >> 4); }
 
 void NormalizeLayerWeights(u8* w, int layer, int keep) {
     for (int i = 0; i < 6; i++) {
-        w[i] = SwapNibbles(w[i]);
+        w[i] = RepeatHighNibble(w[i]);
     }
     int sum = 0;
     for (int i = 0; i < 6; i++) {
@@ -260,7 +260,7 @@ int UpdateLayerValueWithLerp(short x, short z, int layer, u8 value, f32 strength
                     }
                 }
                 NormalizeLayerWeights(next, layer, locked);
-                ValidateWeightChecksum(next, layer);
+                CheckWeightSum(next, layer);
                 WriteLayerWeightPixels(x, z, next, cur);
                 done = 1;
             }

@@ -86,14 +86,14 @@ void UIContextBegin(void) {
 }
 
 extern "C" {
-cnode* GetStackBottomNode(void);
+cnode* GetNodeBelowTop(void);
 void PopUIContextNode(cnode* n);
 }
 
 void UIContextEnd(void) {
     if (gUIContextTrackerPtr->top) {
         DebugPrint("UIcontext: Some contexts not popped.  Freeing memory now.");
-        for (cnode* n = GetStackBottomNode(); n; n = GetStackBottomNode()) {
+        for (cnode* n = GetNodeBelowTop(); n; n = GetNodeBelowTop()) {
             PopUIContextNode(gUIContextTrackerPtr->top);
         }
         delete gUIContextTrackerPtr->top;
@@ -107,7 +107,7 @@ void UIContextEnd(void) {
 extern "C" {
 
 // Returns the node below the top of the stack.
-cnode* GetStackBottomNode(void) {
+cnode* GetNodeBelowTop(void) {
     cnode* n = gUIContextTrackerPtr->head;
     if (!n) {
         return NULL;
@@ -141,7 +141,7 @@ void AppendNodeToUIList(UIContext* ctx) {
 }
 
 void PopUIContextNode(cnode* n) {
-    cnode* prev = GetStackBottomNode();
+    cnode* prev = GetNodeBelowTop();
     if (!prev) {
         gUIContextTrackerPtr->top = NULL;
         gUIContextTrackerPtr->head = gUIContextTrackerPtr->top;
@@ -152,7 +152,7 @@ void PopUIContextNode(cnode* n) {
     delete n;
 }
 
-void UpdateTopSlot(void) { PopUIContextNode(gUIContextTrackerPtr->top); }
+void PopUIContext(void) { PopUIContextNode(gUIContextTrackerPtr->top); }
 
 UIContext* GetTopUIContext(void) {
     if (gUIContextTrackerPtr->top) {

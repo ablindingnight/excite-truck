@@ -1337,7 +1337,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
 
 extern "C" void fn_802D08C4(int);
 extern "C" void ResetEventQueue(void);
-extern "C" void ClearInputBuffer(void);
+extern "C" void ClearKeyQueue(void);
 extern "C" void FocusWindowWidgetById(Window*, int);
 extern "C" void fn_80236918(const char*);
 extern "C" int InitializeWindowFade(Window*);
@@ -1353,7 +1353,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     Window* win;
     OpenMappedWindow(&win, (const UIMapping*)desc, x, y, modal, 0);
     ResetEventQueue();
-    ClearInputBuffer();
+    ClearKeyQueue();
     s32 (*poll)(s32*) = lbl_8055EF0C;
     FocusWindowWidgetById(win, 0);
     lbl_8055EF0C = (s32 (*)(s32*))desc->poll;

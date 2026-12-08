@@ -198,7 +198,7 @@ double sqrt(double x);
 
 void InitializeSparkEffects(void);
 void UninstallEventHandlersAndFreeMemory(void);
-void ResetAllSystems(void);
+void ResetSparkSystems(void);
 void UpdateSparkSystems(void);
 void DrawSparkEffects(int mode);
 void DrawAllSystems(void);
@@ -221,7 +221,7 @@ void fn_80288A20(void);
 void InitializeSunFlare(void);
 void FreeSunFlare(void);
 void HideSunFlares(void);
-void ClearFrameBuffer(void);
+void ClearChunkSystems(void);
 void InitChunkSpins(void);
 void fn_80292618(void);
 void fn_8029261C(void);
@@ -242,7 +242,7 @@ void fn_80297980(void);
 void fn_80297ED4(void);
 void InitializeFireSystems(void);
 void ReleaseFireResources(void);
-void ResetAllEffects(void);
+void ResetFireEffects(void);
 void DrawFireEffects(int mode);
 void UpdateFireEffects(void);
 void InitWaterPools(void);
@@ -322,7 +322,7 @@ void InitEfxSystems(void* a) {
     gEfxCallbackCount = 0;
     InitTrackEffectTables();
     ResetParticleGlobals();
-    ClearFrameBuffer();
+    ClearChunkSystems();
     InitShadowVolumes(a);
     fn_80297ED4();
     fn_8029605C();
@@ -396,8 +396,8 @@ void ExecuteEffectFunctions(void) {
 void ResetCarEffects(void) {
     InitBirdFlocks();
     ResetAllItems();
-    ResetAllEffects();
-    ResetAllSystems();
+    ResetFireEffects();
+    ResetSparkSystems();
     ResetSkidMarks();
     HideSunFlares();
     fn_80294CC0();

@@ -72,7 +72,7 @@ void LoadCarDimensions(void) {
     FreeValueTable(t);
 }
 
-void SetPlayerIndex(s32 i) { gCurrentLeagueIndex = i; }
+void SetCurrentLeagueIndex(s32 i) { gCurrentLeagueIndex = i; }
 
 void ResetLeagueIndex(void) { gCurrentLeagueIndex = -1; }
 
@@ -83,7 +83,7 @@ void InitializeLeagueData(void) {
         gLeagues[i] = (League*)operator new(sizeof(League), "league");
         memset(gLeagues[i], 0, sizeof(League));
         strcpy(gLeagues[i]->name, GetLeagueName(i));
-        SetPlayerIndex(i);
+        SetCurrentLeagueIndex(i);
         GetActiveLeague();
         for (int j = 0; j < 4; j++) {
             gPlayerControllers[j] = 4;
@@ -91,7 +91,7 @@ void InitializeLeagueData(void) {
         LoadCarDimensions();
         ResetLeagueIndex();
     }
-    SetPlayerIndex(0);
+    SetCurrentLeagueIndex(0);
 }
 
 void FreeLeagues(void) {

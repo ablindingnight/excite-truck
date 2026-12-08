@@ -111,7 +111,7 @@ int FindJointMatrixByName(s32 model, const char* name, f32** out);
 void DrawWholeModel(s32 model, const PlainValMatrix* m);
 void GetRenderCamera(PlainValMatrix* cam);
 PlainValMatrix* GetCameraMatrix(void);
-void HandleFullscreenUnsupported(u32 color);
+void mrFullscreenAdd(u32 color);
 void SetDrawAlpha(f32 a);
 void ResetTevAlpha(void);
 void SwapAndRelocateMList(void* l, void* base);
@@ -428,7 +428,7 @@ void DeleteGrafModelHandlers(void) {
     }
 }
 
-void StartAllSprites(void) {
+void StartModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
         gModelHandlers[i]->Start();
     }
@@ -468,7 +468,7 @@ int LoadGrafResource(const char* name) {
                 SwapAndRelocateMList(gGrafResource->list1, gGrafResource->list1);
             }
             init_display_list(gGrafResource->root);
-            StartAllSprites();
+            StartModelHandlers();
         } else {
             GamePanic("bad graf version %d", ver, 0x15);
         }
@@ -631,7 +631,7 @@ void DrawSkyAndLightning(void) {
             if (a < 0xFF) {
                 c = a;
             }
-            HandleFullscreenUnsupported(ARGB(0xFF, c, c, c));
+            mrFullscreenAdd(ARGB(0xFF, c, c, c));
             PlainValMatrix* cf = GetCameraMatrix();
             PlainValMatrix m;
             m.origin.x = cf->origin.x;

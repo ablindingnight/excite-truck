@@ -1455,7 +1455,7 @@ void ScaleArtElemAroundCenter(ArtElem* a, f32 s);
 void DrawArtElem(ArtElem* a, u32 color, s32 tex);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void DrawTextElemDefault(TextElem* item);
-void FormatAndLayoutTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
+void DrawBlendedTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
 void DrawLerpedArtElem(ArtElem* a, ArtElem* b, int c, int d, s32 tex, f32 alpha);
 void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x, f32 y, ...);
 }
@@ -1707,7 +1707,7 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
                 m = *it;
                 m.scale *= 0.3f;
                 m.color = 0xFFFFFF;
-                FormatAndLayoutTextElement(it, &m, "PERFECT LEVEL", a);
+                DrawBlendedTextElement(it, &m, "PERFECT LEVEL", a);
             }
             {
                 ArtElem* star = mainLyt->FindArt("perfect_star_art");
@@ -1731,7 +1731,7 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
                 m = *it;
                 m.scale *= 0.3f;
                 m.color = 0xFFFFFF;
-                FormatAndLayoutTextElement(it, &m, "LEVEL %d", a, level + 1);
+                DrawBlendedTextElement(it, &m, "LEVEL %d", a, level + 1);
             }
         }
     }
@@ -1812,7 +1812,7 @@ void PrintTextElem(TextElem* item, const char* fmt, ...);
 }  // extern "C"
 void UpdateScoreOverlays(int, int);
 extern "C" {
-void ValidateAndFormatTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 void DrawModelMasked(int model, void* mtx, int a, int b);
 void DrawLightWall(ZoneVec3* pts, int n, int c, s32 lite, s32 glow);
 }
@@ -1914,7 +1914,7 @@ void ZoneMaster::DrawMissedFlag(int p, ZoneCar* c) const {
         TextElem* a = mainLyt->Find("missed_start");
         TextElem* b = mainLyt->Find("missed_end");
         f32 t = c->tA0.Progress();
-        ValidateAndFormatTextElement(a, b, a->defText, t * t);
+        DrawBlendedColoredTextElement(a, b, a->defText, t * t);
     }
 }
 
@@ -2561,11 +2561,11 @@ inline int ZoneMaster::vf3C(int p) {
             if (h0 && h1 && b0 && b1) {
                 char buf[0x14];
                 TextElem it;
-                FormatAndLayoutTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(a));
+                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(a));
                 FormatIntegerBuffer(buf, 0x14, GetGradeScoreThreshold(GetPassingGrade()));
                 it = *b0;
                 it.pos.x -= GetTextElemWidth(&it, buf) * 0.5f;
-                FormatAndLayoutTextElement(&it, b1, buf, Ease(a));
+                DrawBlendedTextElement(&it, b1, buf, Ease(a));
             }
         }
         if (t < t3) {
@@ -2579,12 +2579,12 @@ inline int ZoneMaster::vf3C(int p) {
             if (h0 && h1 && tb && bt) {
                 char buf[0x14];
                 TextElem it;
-                FormatAndLayoutTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(a));
+                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(a));
                 f32 t = GetCar(GetViewCar(0))->clock;
                 fn_80130978(buf, 0x14, t);
                 it = *tb;
                 it.pos.x += GetTextElemWidth(&it, buf) * 0.5f;
-                FormatAndLayoutTextElement(&it, bt, buf, Ease(a));
+                DrawBlendedTextElement(&it, bt, buf, Ease(a));
             }
         }
     }

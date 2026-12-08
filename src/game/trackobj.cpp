@@ -996,7 +996,7 @@ void CreatePlacedObject(ObjDesc* d, const PlacedObj* parent, u32 flags) {
     }
 }
 
-void ValidateDynamicObjectPlacement(ValueNode* vn, u32 flags) {
+void CreateDynamicObject(ValueNode* vn, u32 flags) {
     const char* name = vn->GetValue("dyno");
     ObjDesc* d = FindOrCreateObjDesc(name);
     PlacedObj p;
@@ -1018,7 +1018,7 @@ void ProcessObjectChildren(ValueNode* vn, u32 flags) {
     int i = 0;
     while ((c = vn->GetChildAt(i)) != 0) {
         if (strcasecmp(c->GetName(), "object") == 0) {
-            ValidateDynamicObjectPlacement(c, flags);
+            CreateDynamicObject(c, flags);
         }
         i++;
     }

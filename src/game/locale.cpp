@@ -449,7 +449,7 @@ const char* GetOrdinalSuffix(int n) {
     return GetLocalizedString(ords[n % 10]);
 }
 
-int FormatNumberWithUnit(char* buf, s32 size, int n) { return SafeSprintf(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
+int FormatOrdinal(char* buf, s32 size, int n) { return SafeSprintf(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
 
 void BumpLocaleVersion(void);
 
@@ -518,7 +518,7 @@ void ResolveLocString(LocString* s) {
     }
 }
 
-void ParseStringToIndex(const char* s) {
+void SetLanguageFromString(const char* s) {
     if (isdigit(*s)) {
         gLanguageIndex = atoi(s);
     } else {

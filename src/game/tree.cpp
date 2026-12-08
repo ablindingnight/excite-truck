@@ -36,7 +36,7 @@ s32 LoadTextureByName(const char* name, int a);  // texture handle
 void gxForgetTexture(s32 tex);
 int GetSurfaceTypeId(const char* name);  // surface type by name
 void fn_80127464(void);             // keep alive
-void RecordStatValue(const char* name, s32* value);
+void AddTedashStat(const char* name, s32* value);
 int HasSwlmap(void);
 void InitializeTreeHitSystem(void);
 void CleanUpTreeData(void);
@@ -742,8 +742,8 @@ void DrawAllTrees(void) {
 void InitTrees(void) {
     InitializeTreeHitSystem();
     LoadTreeClassData();
-    RecordStatValue("tree-count", &gTreesDrawn);
-    RecordStatValue("tree-tri-count", &gTreeTriangleCount);
+    AddTedashStat("tree-count", &gTreesDrawn);
+    AddTedashStat("tree-tri-count", &gTreeTriangleCount);
     int x = HasSwlmap();
     gTreesCollide = x == 0;
     if (x) {
