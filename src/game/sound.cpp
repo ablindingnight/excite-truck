@@ -452,11 +452,8 @@ SoundDash::SoundDash(const char* name, int cls, s32 player, int on) : Sound2D(na
 
 void SoundDash::PreUpdate(Listener* __restrict l, int n) {
     heard = false;
-    int i = 0;
-    if (n > 0) {
-        for (; i < n; i++) {
-            heard = heard | (l[i].id == player);
-        }
+    for (int i = 0; i < n; i++) {
+        heard |= l[i].id == player;
     }
     active = (active & heard) != 0;
 }
