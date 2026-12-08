@@ -263,7 +263,6 @@ inline FileCD* FileDisk::OpenCD(const char* name) {
 inline File* FileDisk::Open(const char* name) { return OpenCD(name); }
 
 #pragma push
-#pragma global_optimizer off
 // Default arguments let MWCC create the report strings when emitting their callers.
 static inline void ReportDVDCloseError(const char* path, const char* format = "filecd: error closing file %s") {
     fn_802E30C8(format, path);
