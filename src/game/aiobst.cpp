@@ -101,11 +101,9 @@ void fn_8019321C(Vec2* out, const Vec2* local, Frame* f);
 
 void SetV2(V2& d, const V2& s);
 
-static inline const char* ObstacleArrayTag() { return "dsa_buf"; }
-
 template <class T>
 struct DynArray {
-    DynArray(int n) : a(new (ObstacleArrayTag()) T[n], n) { alloc = a.data; }
+    DynArray(int n, const char* tag = "dsa_buf") : a(new (tag) T[n], n) { alloc = a.data; }
     ~DynArray(void) { delete[] alloc; }
     T* Add(void) { return &a.data[a.count++]; }
     void Push(T v) {
