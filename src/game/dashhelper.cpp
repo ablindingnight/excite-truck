@@ -11,13 +11,8 @@
 #include "game/raceprog.h"
 #include "game/dashhelper.h"
 
-extern const f32 kBarWidth;
-extern const f32 kBarHeight;
-static inline const f32& GetBarWidth(void) { return kBarWidth; }
-static inline const f32& GetBarHeight(void) { return kBarHeight; }
-
-const f32 kBarWidth = 89.0f;
-const f32 kBarHeight = 17.0f;
+const f32 kBarWidth = 89;
+const f32 kBarHeight = 17;
 
 void* operator new(size_t size, const char* tag);
 
@@ -321,19 +316,19 @@ int fn_8000DFC0(int type) { return lbl_802FC2A8[type].part2; }
 
 void DrawDashRow(const DashRow* row, u32 color, f32 x, f32 y) {
     if (row->c > 0 && row->type == 9) {
-        fn_800109E4(((int)(2.55f * row->c) << 24) | 0xFDB300, x, y + GetBarHeight() / 2.0f, GetBarWidth(), GetBarHeight());
+        fn_800109E4(((int)(2.55f * row->c) << 24) | 0xFDB300, x, y + kBarHeight / 2.0f, kBarWidth, kBarHeight);
     }
-    fn_800109E4(-1, x, y + GetBarHeight() / 2.0f, row->b * GetBarWidth() / 100.0f, GetBarHeight());
-    fn_800109E4(color, x, y + GetBarHeight() / 2.0f, row->a * GetBarWidth() / 100.0f, GetBarHeight());
-    DrawColoredTextWithShadow(-1, 0x14, "%s", 1.0f, x + GetBarWidth() / 2.0f, y, row);
+    fn_800109E4(-1, x, y + kBarHeight / 2.0f, row->b * kBarWidth / 100.0f, kBarHeight);
+    fn_800109E4(color, x, y + kBarHeight / 2.0f, row->a * kBarWidth / 100.0f, kBarHeight);
+    DrawColoredTextWithShadow(-1, 0x14, "%s", 1.0f, x + kBarWidth / 2.0f, y, row);
 }
 
 void DrawSpeedGaugeBar(const DashRow* row, u32 color, f32 x, f32 y) {
     if (row->c > 0 && row->type == 9) {
-        fn_800109E4(((int)(2.55f * row->c) << 24) | 0xFDB300, x, y + GetBarHeight() / 2.0f, GetBarWidth(), GetBarHeight());
+        fn_800109E4(((int)(2.55f * row->c) << 24) | 0xFDB300, x, y + kBarHeight / 2.0f, kBarWidth, kBarHeight);
     }
-    fn_800109E4(-1, x, y + GetBarHeight() / 2.0f, row->b * GetBarWidth() / 100.0f, GetBarHeight());
-    fn_800109E4(color, x, y + GetBarHeight() / 2.0f, row->a * GetBarWidth() / 100.0f, GetBarHeight());
+    fn_800109E4(-1, x, y + kBarHeight / 2.0f, row->b * kBarWidth / 100.0f, kBarHeight);
+    fn_800109E4(color, x, y + kBarHeight / 2.0f, row->a * kBarWidth / 100.0f, kBarHeight);
     DrawColoredTextWithShadow(-1, 0x11, "%s", 1.0f, 4.0f + x, y, row);
 }
 
@@ -453,12 +448,8 @@ void DrawDashRows(int player) {
             DrawDashRow(row, fn_8000E338(row->a), x5 + pad, ty);
             {
                 f32 bx = x5 + pad;
-                f32 fill = bx + Mul(row->c, GetBarWidth()) / 100.0f;
-                f32 half;
-                f32 bh = GetBarHeight();
-                half = 0.5f;
-                const f32 width = GetBarWidth();
-                fn_800109E4(barColor, fill, ty + bh * half, width + bx - fill, bh);
+                f32 fill = bx + row->c * kBarWidth / 100.0f;
+                fn_800109E4(barColor, fill, ty + kBarHeight / 2.0f, kBarWidth + bx - fill, kBarHeight);
             }
             break;
         case 8:
@@ -562,9 +553,9 @@ void DrawDashBarRows(int player) {
             DrawDashRow(row, fn_8000E338(row->a), x5, ty);
             {
                 bw = 2.0f;
-                bh = GetBarHeight();
+                bh = kBarHeight;
                 half = 0.5f;
-                fn_800109E4(barColor, x5 + Mul(row->c, GetBarWidth()) / 100.0f - 1.0f, ty + bh * half, bw, bh);
+                fn_800109E4(barColor, x5 + Mul(row->c, kBarWidth) / 100.0f - 1.0f, ty + bh * half, bw, bh);
             }
             break;
         case 8:
