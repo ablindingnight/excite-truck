@@ -14,10 +14,9 @@
 #include "game/mathutil.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
-// Passed to fn_80176A24 (3.0f; name unproven). A named constant with external linkage defined before any code:
-// retail keeps it as the FIRST .sdata2 entry, separate from the pooled 3.0f literal used further down.
-extern const f32 lbl_80563D08;
-const f32 lbl_80563D08 = 3.0f;
+// Passed to fn_80176A24 (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps it apart from the
+// pooled 3.0f.
+const f32 lbl_80563D08 = 3;
 
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
@@ -264,8 +263,7 @@ int fn_8026A698(u8* p, int i) {
         f.origin.y += up;
         Turn(&f.Mat(), (f32)atan(up / 6.0f), 0.0f, 0.0f);
     }
-    const f32& duration = lbl_80563D08;
-    fn_80176A24(duration);
+    fn_80176A24(lbl_80563D08);
     fn_80176A00(2);
     f32 k = MinF(1.0f, 3000.0f * (3.0f * s->t));
     f32 e;
