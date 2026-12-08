@@ -415,7 +415,7 @@ void BeginRaceResults(const RecordSetup* s) {
             gCarLapTable->CreateLapTable(i);
         }
     }
-    for (int i = 0; i < gRaceEntries.Count(); i++) {
+    for (int i = 0; i < gRaceEntries.n; i++) {
         gRaceBestLaps[i].a = -1.0f;
         gRaceBestLaps[i].b = 1.0f;
     }
