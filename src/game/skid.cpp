@@ -367,23 +367,14 @@ static inline void Update_hm(SkidType* t, int idx, SkidCar* car, SkidWheel* w) {
 
 /* Helper name unproven */
 static inline void Start_hm(SkidType* t, int idx, SkidCar* car, SkidWheel* w) {
-    SkidStrip* s;
-    SkidPt* p;
-    SkidPt* q;
-    s = &t->strips[idx];
-    p = &s->pts[s->n];
-    q = &s->pts[s->n + 1];
+    SkidStrip* s = &t->strips[idx];
+    SkidPt* p = &s->pts[s->n];
+    SkidPt* q = &s->pts[s->n + 1];
     FillPoint(p, car, w, t);
     p->on = 0;
-    q->pos.x = p->pos.x;
-    q->pos.y = p->pos.y;
-    q->pos.z = p->pos.z;
-    q->d2.x = p->d2.x;
-    q->d2.y = p->d2.y;
-    q->d2.z = p->d2.z;
-    q->d1.x = p->d1.x;
-    q->d1.y = p->d1.y;
-    q->d1.z = p->d1.z;
+    q->pos = p->pos;
+    q->d2 = p->d2;
+    q->d1 = p->d1;
     q->alpha = p->alpha;
     q->on = 1;
     s->n += 2;
