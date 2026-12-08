@@ -1899,13 +1899,6 @@ inline void StaticObject::Draw(void) {
 
 
 
-static inline f32 FadeShadowExtent(f32 distance, f32 cutoff, f32 extent) {
-    f32 delta = distance - cutoff;
-    f32 ratio = InvLerp(0.0f, 5.0f, delta);
-    f32 t = MaxF(MinF(1.0f, ratio), 0.0f);
-    return Lerp(extent, 0.0f, t);
-}
-
 inline void StaticObject::vf1C(void) {
     f32 s = GetViewAspectScale(-1);
     f32 s2 = s * s;
@@ -1914,7 +1907,7 @@ inline void StaticObject::vf1C(void) {
     f32 a;
     if (d2 > shadow.cutoff * shadow.cutoff) {
         f32 d = (f32)sqrt(d2);
-        a = FadeShadowExtent(d, shadow.cutoff, shadow.extend);
+        a = LerpRange(0.0f, 5.0f, shadow.extend, 0.0f, d - shadow.cutoff);
     } else {
         a = shadow.extend;
     }
