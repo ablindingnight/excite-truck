@@ -21,17 +21,16 @@ void gxForgetTexture(s32 tex);
 
 }  // extern "C"
 
-extern const f32 lbl_80564EB0;
+const f32 lbl_80564EB0 = 2;
 
 ModuleTag lbl_8055FB60;
 static inline u32 DefaultMapFlags(void) { return 0xFFFF0000u; }
 const u32 lbl_8055FB68 = DefaultMapFlags();
 s32 lbl_8055FB6C;  // render target
 s32 lbl_8055FB70;  // loaded texture
-// The scale is defined below so MWCC computes this during startup.
+// Computed at startup: MWCC does not fold a whole-number f32 constant.
 const f32 lbl_8055FB74 = 1024.0f * lbl_80564EB0;
 
-const f32 lbl_80564EB0 = 2.0f;
 static const f32 MapTexelSize[] = { 1.0f / 512.0f };
 
 extern "C" {
