@@ -1349,9 +1349,7 @@ void debug_event(void) {
                         // Retail reads the two entries again for atan2: a const view is not merged with the reads above.
                         const ValMatrix& cf = f;
                         f32 yaw = InterludeYaw(cf.basis[2].x, cf.basis[2].z);
-                        V2 pt;
-                        pt.y = f.origin.z;
-                        pt.x = f.origin.x;
+                        V2 pt = XZ(f.origin);
                         PlaceCarWithYaw(pl, &pt, yaw);
                     }
                     break;
