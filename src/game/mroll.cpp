@@ -363,11 +363,9 @@ struct StatPanel {
             }
         } else {
             memset(this, 0, sizeof(CarStats));
-            text[0][0] = 0;
-            text[1][0] = 0;
-            text[2][0] = 0;
-            text[3][0] = 0;
-            text[4][0] = 0;
+            for (int i = 0; i < sizeof(text) / sizeof(text[0]); i++) {
+                text[i][0] = 0;
+            }
         }
     }
 };
@@ -793,11 +791,9 @@ extern "C" {
 
 StatPanel::StatPanel(void) {
     memset(this, 0, sizeof(CarStats));
-    text[0][0] = 0;
-    text[1][0] = 0;
-    text[2][0] = 0;
-    text[3][0] = 0;
-    text[4][0] = 0;
+    for (int i = 0; i < sizeof(text) / sizeof(text[0]); i++) {
+        text[i][0] = 0;
+    }
 }
 
 ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
