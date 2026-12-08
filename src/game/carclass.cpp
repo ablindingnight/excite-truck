@@ -25,8 +25,7 @@ CarClass lbl_8032C478[] = {
 extern "C" {
 
 void fn_8013C748(void) {
-    CarClass* c;
-    for (c = lbl_8032C478; c->name; c++) {
+    for (CarClass* c = lbl_8032C478; c->name; c++) {
         c->node = 0;
     }
 }
@@ -58,8 +57,7 @@ void LoadCarClassFile(void) {
     lbl_8055E188 = fn_80131808("carclass.val");
     if (lbl_8055E188) {
         ValueNode* n;
-        int i;
-        for (i = 0; (n = lbl_8055E188->GetChild(i)) != 0; i++) {
+        for (int i = 0; (n = lbl_8055E188->GetChild(i)) != 0; i++) {
             CarClass* c = FindCarClassByName(n->GetName());
             if (c->id != 6) {
                 c->node = n;
@@ -77,14 +75,12 @@ void fn_8013C8B8(void) {
 }
 
 s32 FindCarClassByChassis(const char* chassis) {
-    int i;
-    for (i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
         CarClass* c = fn_8013C800(i);
         ValueNode* n = c->node->FindChild("chassis");
-        int j;
         const char* key;
         const char* val;
-        for (j = 0; n->GetPair(j, &key, &val); j++) {
+        for (int j = 0; n->GetPair(j, &key, &val); j++) {
             if (!strcasecmp(val, chassis)) {
                 return c->id;
             }
