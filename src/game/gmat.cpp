@@ -543,13 +543,11 @@ void fn_802B14B4(GMat* g) {
     InlineVec<GTex, 6>* texs;
     int i;
     int k;
-    s32 old;
-    GList* lp;
 
     fn_802B1BEC();
     if (g->verts.Count() > 0) {
         fn_802B1B60(g);
-        old = fn_802C2C00(0);
+        s32 old = fn_802C2C00(0);
         if (lbl_8055FA59) {
             fn_802C8BD0(g->worldmap);
         } else {
@@ -570,7 +568,7 @@ void fn_802B14B4(GMat* g) {
             verts = g->verts.At(0);
             n = g->verts.Count();
             bit = 1 << i;
-            lp = &g->lists[bit];
+            GList* lp = &g->lists[bit];
             for (m = bit; m < 65; lp++, m++) {
                 if ((m & bit) && !lp->Empty()) {
                     first = ((bit - 1) & m) == 0;
@@ -611,7 +609,6 @@ void fn_802B1758(GMat* g) {
     f32 x;
     int k;
     f32 y;
-    f32 far;
     f32 z;
     if (g->lists[0].head && g->worldmap != -2) {
         tex = g->worldmap;
@@ -662,7 +659,7 @@ void fn_802B1758(GMat* g) {
             c->y = y;
             c->z = z;
         }
-        far = 2048.0f * kWorldScale;
+        f32 far = 2048.0f * kWorldScale;
         c = &lbl_804BE190[4];
         for (k = 4; k < 8; k++, c++) {
             z = (f32)((k & 1) ? -1 : 1) * far;
