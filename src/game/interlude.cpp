@@ -803,13 +803,6 @@ struct XV3 : ValVec3 {
     }
 };
 
-// Helper name unproven: copies a vector read from the table.
-static inline void CopyV(ValVec3* d, const ValVec3& s) {
-    d->x = s.x;
-    d->y = s.y;
-    d->z = s.z;
-}
-
 void fn_801C3D88(const char* name) {
     memset(lbl_8055E7F8, 0, 64 * sizeof(InterludeEvent));
     for (int i = 0; i < 64; i++) {
@@ -876,8 +869,8 @@ void fn_801C3D88(const char* name) {
             // Bound here, not in a helper: retail keeps this result right below o's on the stack.
             const ValVec3& dir = n->GetVec3("dir");
             AxisAngleRows(&c->rot, dir);
-            CopyV(&c->v, n->GetVec3Or("v", XV3(0.0f, 0.0f, 0.0f)));
-            CopyV(&c->av, n->GetVec3Or("av", XV3(0.0f, 0.0f, 0.0f)));
+            c->v = n->GetVec3Or("v", XV3(0.0f, 0.0f, 0.0f));
+            c->av = n->GetVec3Or("av", XV3(0.0f, 0.0f, 0.0f));
             c->end = fn_801C3450(c->time + n->GetFloat("duration", 9999.0f));
             c->accel = n->GetBool("accel", 1);
             c->target = fn_801C3A00(fn_801C3954(n->GetString("who", "nobody")));
@@ -956,7 +949,7 @@ void fn_801C3D88(const char* name) {
             w->mask &= ~fn_801C3954(w->except);
             switch (w->kind) {
             case 0: {
-                CopyV(&w->pt, n->GetVec3("pt"));  // a plain temporary (retail: below the bound results)
+                w->pt = n->GetVec3("pt");  // a plain temporary (retail: below the bound results)
                 break;
             }
             default:
