@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/gart.h"
 #include "game/raceopts.h"
+#include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
 #include "macros.h"
 
@@ -91,17 +92,6 @@ void fn_802A7C68(void) {
     }
 }
 
-// Helper name unproven.
-static inline f32 ClampRampWeight(f32 a) {
-    f32 capped = MIN(1.0f, a);
-    return MAX(capped, 0.0f);
-}
-
-static inline f32 Ramp(f32 v, f32 x0, f32 x1, f32 y0, f32 y1) {
-    const f32 a = ClampRampWeight((v - x0) / (x1 - x0));
-    return y0 + a * (y1 - y0);
-}
-
 void DrawCarGemIcon(int car, int gem, f32 t) {
     TagObj* o = GetCarInfo(car)->obj;
     ValVec3 p = o->pos;
@@ -110,8 +100,8 @@ void DrawCarGemIcon(int car, int gem, f32 t) {
     f32 size;
     p.y += 2.5f;
     TransformWorldToScreen(&p, &scr);
-    color = (int)(255.0f * Ramp(t, 1.0f, 0.0f, 1.0f, 0.0f)) << 24 | 0xFFFFFF;
-    size = Ramp(t, 1.0f, 0.0f, 24.0f, 14.0f);
+    color = (int)(255.0f * LerpRange(1.0f, 0.0f, 1.0f, 0.0f, t)) << 24 | 0xFFFFFF;
+    size = LerpRange(1.0f, 0.0f, 24.0f, 14.0f, t);
     if (IsScreenPointVisible(&scr, 0.0f)) {
         fn_80235CBC(gCarTagGemArt, gem, scr.x - 0.5f * size, scr.y - 0.5f * size, 0.0f, size, size, color);
     }
@@ -175,13 +165,13 @@ void DrawCarPlaceTags(void) {
             d = PSVECSquareDistance((const Vec*)&p, (const Vec*)(&GetCameraPose(GetCurrentViewIndex())->pos));
             if (IsScreenPointVisible(&scr, 0.0f)) {
                 char buf[8];
-                u32 color = WhiteAlpha(Ramp(d, nearDist, farDist, 1.0f, 0.0f));
+                u32 color = WhiteAlpha(LerpRange(nearDist, farDist, 1.0f, 0.0f, d));
                 DrawOutlinedTextF(gCarTagFont, color, 0x44, "%s", scr.x, scr.y, 0.0f, 0.42000002f, 1.0f,
                             FormatIntegerWithSuffix(c->place, buf));
             }
         }
         if (AreRivalsEnabled()) {
-            f32 b = Ramp(d, farDist, 3.0f * farDist, 1.0f, 0.0f);
+            f32 b = LerpRange(farDist, 3.0f * farDist, 1.0f, 0.0f, d);
             s32 id;
             s32 me;
             id = c->regId;
