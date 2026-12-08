@@ -464,9 +464,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V18A0;
         Vec4f V1890;
         Vec4f V1880;
+        Mul2To(V18F0.y, V1BB0.y, temp_f4_7);
         V1B90.w = temp_f31;
         V18F0.x = Mul(V1BB0.x, temp_f4_7);
-        Mul2To(V18F0.y, V1BB0.y, temp_f4_7);
         V18F0.z = V1BB0.z * temp_f4_7;
         V18F0.w = V1BB0.w * temp_f4_7;
         V1BB0.x = V18F0.x;
@@ -474,13 +474,13 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         c1D50 = lbl_805627D4;
         QMulAddTo(V18B0.z, V18F0.z, V18F0.z, V18F0.z, V18F0.z);
         Mul2To(V1900.w, V18F0.w, c1D50);
-        Mul2To(V1900.x, V18F0.x, c1D50);
         QMulAddTo(V18B0.x, V18F0.x, V18F0.x, V18F0.x, V18F0.x);
         V1900.y = MulLV(V18F0.y, c1D50);
         QMulAddTo(V18B0.y, V18F0.y, V18F0.y, V18F0.y, V18F0.y);
-        V1900.z = Mul(V18F0.z, c1D50);
+        V1900.z = MulLV(V18F0.z, c1D50);
         V1BB0.z = V18F0.z;
         V1BB0.w = V18F0.w;
+        Mul2To(V1900.x, V18F0.x, c1D50);
         V1B70.w = temp_f31;
         V1B50.w = temp_f31;
         V18A0.x = AddLV(temp_f31, ident.w);
