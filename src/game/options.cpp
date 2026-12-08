@@ -88,12 +88,11 @@ extern "C" {
 int fn_80133010(void) { return lbl_8055E07C != 0; }
 
 void LoadOptionsFile(void) {
-    int i;
     lbl_8055E078 = 1;
     lbl_8055E07C = new ("OptionsFile") OptionsFile;
     lbl_8055E07C->count = 0;
     lbl_8055E080 = 0;
-    for (i = 0; i < OPT_MAX_CALLBACKS; i++) {
+    for (int i = 0; i < OPT_MAX_CALLBACKS; i++) {
         lbl_8042F718[i].fn = 0;
     }
     if (!ParseOptionsFile(lbl_80559B58, 0, OPT_SECTION_NONE)) {
@@ -113,8 +112,7 @@ void OptionsDefault(int section) {
 }
 
 void CheckForLeakedCallbacks(void) {
-    int i;
-    for (i = 0; i < OPT_MAX_CALLBACKS; i++) {
+    for (int i = 0; i < OPT_MAX_CALLBACKS; i++) {
         if (lbl_8042F718[i].fn) {
             fn_802E317C("opt: callback %s (%x) was never removed", lbl_8042F718[i].name, lbl_8042F718[i].fn);
         }
@@ -194,7 +192,7 @@ void SetOptionString(int section, const char* name, const char* s) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
     strncpy(it->value.s, s, sizeof(it->value.s));
-    it->value.s[15] = 0;
+    it->value.s[sizeof(it->value.s) - 1] = 0;
     it->value.i = fn_801338D8(it->value.s);
     it->value.f = fn_80133960(it->value.s);
     it->value.b = fn_80133844(it->value.s);
@@ -205,8 +203,7 @@ void SetOptionString(int section, const char* name, const char* s) {
 }
 
 int fn_8013365C(const char* name, void (*fn)(void)) {
-    int i;
-    for (i = 0; i < OPT_MAX_CALLBACKS; i++) {
+    for (int i = 0; i < OPT_MAX_CALLBACKS; i++) {
         if (!lbl_8042F718[i].fn) {
             lbl_8042F718[i].fn = fn;
             lbl_8042F718[i].name = name;
@@ -303,8 +300,7 @@ const char* GetSectionName(int section) {
 }
 
 int FindOptionSectionIndex(const char* name) {
-    int i;
-    for (i = 0; i < 17; i++) {
+    for (int i = 0; i < 17; i++) {
         if (!strcasecmp(name, GetSectionName(i))) {
             return i;
         }
@@ -324,14 +320,12 @@ int ParseOptionsFile(const char* name, int quiet, int section) {
     int ok = 0;
     if (data) {
         int curSection;
-        int versionOk;
         cur = data;
-        versionOk = 0;
+        int versionOk = 0;
         ok = 1;
         curSection = 0;
         while (ok && fn_80133A08(&cur, size - (cur - data), line, sizeof(line))) {
-            char c = line[0];
-            if (c == '[') {
+            if (line[0] == '[') {
                 char* close = strchr(line, ']');
                 int sec = OPT_SECTION_NONE;
                 if (close) {
@@ -343,7 +337,7 @@ int ParseOptionsFile(const char* name, int quiet, int section) {
                 } else {
                     fn_802E30C8("opt: bad section on line %d", cur);
                 }
-            } else if (c == ';' || c == 0 || c == '#') {
+            } else if (line[0] == ';' || line[0] == 0 || line[0] == '#') {
             } else if (versionOk) {
                 if (lbl_8055E07C->count < OPT_MAX_ITEMS) {
                     char* sp = strchr(line, ' ');
@@ -376,8 +370,7 @@ int ParseOptionsFile(const char* name, int quiet, int section) {
 }
 
 int FindOrCreateOptionItem(OptItem** out, int section, const char* name) {
-    int i;
-    for (i = 0; i < lbl_8055E07C->count; i++) {
+    for (int i = 0; i < lbl_8055E07C->count; i++) {
         OptItem* it = &lbl_8055E07C->items[i];
         if (section == it->section && !strncasecmp(name, it->name, 19)) {
             *out = &lbl_8055E07C->items[i];
@@ -389,7 +382,7 @@ int FindOrCreateOptionItem(OptItem** out, int section, const char* name) {
         lbl_8055E07C->count++;
         it->section = section;
         strncpy(it->name, name, sizeof(it->name));
-        it->name[19] = 0;
+        it->name[sizeof(it->name) - 1] = 0;
         if (strlen(name) >= sizeof(it->name)) {
             fn_802E30C8("OPTIONS WARNING: truncating option name \"%s\" to \"%s\"", name, it->name);
         }
@@ -405,8 +398,7 @@ int FindOrCreateOptionItem(OptItem** out, int section, const char* name) {
 }
 
 void fn_80133F3C(int section) {
-    int i;
-    for (i = 0; i < lbl_8055E07C->count; i++) {
+    for (int i = 0; i < lbl_8055E07C->count; i++) {
         if (lbl_8055E07C->items[i].section == section) {
             lbl_8055E07C->count--;
             memmove(&lbl_8055E07C->items[i], &lbl_8055E07C->items[i] + 1,
@@ -418,18 +410,16 @@ void fn_80133F3C(int section) {
 
 void HandleOptionEvent(int event) {
     if (event == 1) {
-        int k;
-        for (k = 0; k < lbl_8055E080; k++) {
+        for (int k = 0; k < lbl_8055E080; k++) {
             OptItem* p = &lbl_8042F558[k];
-            int i;
-            for (i = 0; i < lbl_8055E07C->count; i++) {
+            for (int i = 0; i < lbl_8055E07C->count; i++) {
                 OptItem* it = &lbl_8055E07C->items[i];
                 if (p->section == it->section && !strcasecmp(p->name, it->name)) {
                     *it = *p;
                 }
             }
         }
-        for (k = 0; k < OPT_MAX_CALLBACKS; k++) {
+        for (int k = 0; k < OPT_MAX_CALLBACKS; k++) {
             if (lbl_8042F718[k].fn) {
                 lbl_8042F718[k].fn();
             }
