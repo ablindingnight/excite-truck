@@ -2600,9 +2600,9 @@ void SphereGroup::vf38(RVec3* lo, RVec3* hi) const {
 void AddSphereToGroup(u8* p, u8* s);
 
 // Adds a sphere part (radius r) at c to the group.
-void AddSpherePart(u8* grp, const RVec3* c, const void*, f32 r, f32 s0, f32 s1, f32, f32) {
-    SphereShape* s = new ("SphereGroupPart") SphereShape(((CollShape*)grp)->owner, ((CollShape*)grp)->frame, s0, s1, r, *c);
-    AddSphereToGroup(grp, (u8*)s);
+void AddSpherePart(CollShape* grp, const RVec3& c, const RVec3&, f32 r, f32 s0, f32 s1, f32, f32) {
+    SphereShape* s = new ("SphereGroupPart") SphereShape(grp->owner, grp->frame, s0, s1, r, c);
+    AddSphereToGroup((u8*)grp, (u8*)s);
 }
 
 void AddSphereToGroup(u8* p, u8* s) {
@@ -2623,8 +2623,8 @@ void AddSphereToGroup(u8* p, u8* s) {
     g->count++;
 }
 
-void fn_801A0444(u8* p, u8* q) {
-    ((SphereGroup*)p)->child = q;
+void fn_801A0444(CollShape* p, CollShape* q) {
+    ((SphereGroup*)p)->child = (u8*)q;
     ((SphereGroup*)p)->f164 = ((BoxShape*)q)->half.x;
     ((SphereGroup*)p)->f168 = ((BoxShape*)q)->half.y;
     ((SphereGroup*)p)->f16C = ((BoxShape*)q)->half.z;

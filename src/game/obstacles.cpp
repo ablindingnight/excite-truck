@@ -312,8 +312,6 @@ extern f32 __float_epsilon[];      // FLT_EPSILON
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 struct PolyPlane;
 extern "C" {
-void AddSpherePart(CollShape* grp, const RVec3& c, const RVec3& scale, f32 r, f32 k, f32 skin, f32 m, f32 im);
-void fn_801A0444(CollShape* grp, CollShape* box);
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 ObMesh* LoadModelInfo(const char* name);

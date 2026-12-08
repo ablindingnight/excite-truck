@@ -246,7 +246,7 @@ public:
     s32 index;                   // offset 0x1EC
     s32 f1F0;                    // offset 0x1F0
     CbIdent ident;               // offset 0x1F4
-    u8* f268;                    // offset 0x268
+    CollShape* f268;             // offset 0x268
     CarLayout* layout;           // offset 0x26C (carlayout.cpp; cardmg walks its deformable points)
     DeityBlob* src;              // offset 0x270
     CbDescBlock block;           // offset 0x274

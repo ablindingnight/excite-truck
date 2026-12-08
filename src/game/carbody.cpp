@@ -152,7 +152,7 @@ struct BodyState;
 
 extern "C" {
 void fn_801838C8(CarBody* p);
-void ScaleSphereGroup(u8* p, f32 s);
+void ScaleSphereGroup(CollShape* p, f32 s);
 void ApplyCarSetup(CarBody* p);
 CarMesh* LoadCarMesh(const char* name);
 s32 CreatePSysObjFromDesc(const void*);  // const PSysDesc*
@@ -717,18 +717,13 @@ s32 CreateJoint(s32 model, const char* name, s32 a);
 HVec* GetJointBaseOrigin(s32 joint);
 void FreeJoint(s32 joint);
 void GetModelBounds(s32 model, f32* x0, f32* x1, f32* y0, f32* y1, f32* z0, f32* z1);
-void AddSpherePart(u8* grp, const HVec* c, const RVec3* mat, f32 r, f32 k, f32 d, f32 m, f32 im);
-void fn_801A0444(u8* grp, u8* box);
 }  // extern "C"
 void* operator new(unsigned long n, const char* tag);
 extern "C" {
 
-static inline void AddBodyCorner(CarBody* p, RVec3* pos, f32 x, f32 y, f32 z, f32 spring) {
-    pos->x = x;
-    pos->y = y;
-    pos->z = z;
+static inline void AddBodyCorner(CarBody* p, const RVec3& pos, f32 spring) {
     Corner* c = AllocateCornerFromPool();
-    c->pos = *pos;
+    c->pos = pos;
     c->spring = spring;
     c->friction = 0.5f;
     c->vel.x = 0.0f;
@@ -739,22 +734,19 @@ static inline void AddBodyCorner(CarBody* p, RVec3* pos, f32 x, f32 y, f32 z, f3
     p->contacts = c;
 }
 
-// One sphere of the body's collision group, at a point in body space (made relative to the centre of mass).
-static inline void AddBodySphere(CarBody* p, HVec* rel, const RVec3& at, const RVec3* mat, f32 r, f32 k, f32 d, f32 m, f32 im) {
-    rel->x = at.x - p->offset.x;
-    rel->y = at.y - p->offset.y;
-    rel->z = at.z - p->offset.z;
-    AddSpherePart(p->f268, rel, mat, r, k, d, m, im);
+// A point in body space, made relative to the centre of mass.
+static inline RVec3 BodyPoint(const CarBody* p, f32 x, f32 y, f32 z) {
+    RVec3 at(x, y, z);
+    RVec3 r;
+    r.x = at.x - p->offset.x;
+    r.y = at.y - p->offset.y;
+    r.z = at.z - p->offset.z;
+    return r;
 }
 
 // Builds the body's collision: two wheel contact corners at the "wheel" joint, then a group of twelve spheres
 // sized from the model's bounding box (front, middle and rear rows) and a box around the whole body.
 void BuildCarBodyCollision(CarBody* p, u8* desc) {
-    HVec c;
-    RVec3 rear;
-    RVec3 mid;
-    RVec3 front;
-    RVec3 center;
     f32 minX = 0.0f;
     f32 maxX = 0.0f;
     f32 minY = 0.0f;
@@ -771,18 +763,12 @@ void BuildCarBodyCollision(CarBody* p, u8* desc) {
     s32 wheel = CreateJoint(p->model, "wheel", -1);
     if (wheel) {
         HVec* o = GetJointBaseOrigin(wheel);
-        {
-            RVec3 pos;
-            AddBodyCorner(p, &pos, o->x, maxY + p->offset.y + 0.1016f, o->z, 2.0f * stiff);
-        }
-        {
-            RVec3 pos;
-            AddBodyCorner(p, &pos, -o->x, maxY + p->offset.y + 0.1016f, o->z, 2.0f * stiff);
-        }
+        AddBodyCorner(p, RVec3(o->x, maxY + p->offset.y + 0.1016f, o->z), 2.0f * stiff);
+        AddBodyCorner(p, RVec3(-o->x, maxY + p->offset.y + 0.1016f, o->z), 2.0f * stiff);
         FreeJoint(wheel);
     }
     minY = MaxF(minY, 0.2f);
-    __memcpy(&c, &p->offset, sizeof(HVec));  // MWCC memcpy intrinsic (word copy); c stays a frame object above rear
+    RVec3 c = p->offset;
     minX += c.x;
     maxX += c.x;
     minY += c.y;
@@ -793,7 +779,7 @@ void BuildCarBodyCollision(CarBody* p, u8* desc) {
         maxZ -= 30.0f * 0.0254f;  // 30 in
     }
     p->f5BC = maxZ;
-    u8* g = (u8*)new ("car-volume") SphereGroup((const RMtx*)&p->mtx, p);
+    CollShape* g = new ("car-volume") SphereGroup((const RMtx*)&p->mtx, p);
     p->f268 = g;
     f32 zRear = maxZ - 0.45000002f;
     f32 yMid = 0.45000002f + minY;
@@ -804,67 +790,31 @@ void BuildCarBodyCollision(CarBody* p, u8* desc) {
     f32 zMid = 0.5f * (minZ + maxZ);
     f32 zRearMid = 0.5f * (zRear + zMid);
     f32 ySide = minY + h;
-    rear.Set(0.7f, 0.1f, 1.0f);
-    mid.Set(0.7f, 0.1f, 1.0f);
+    RVec3 rear(0.7f, 0.1f, 1.0f);
+    RVec3 mid(0.7f, 0.1f, 1.0f);
     f32 xSide = maxX - h;
     f32 zFront = 0.44999998f + minZ;
     f32 yFront = 0.44999998f + minY;
     f32 xFront = maxX - 0.44999998f;
     f32 zFrontMid = 0.5f * (zFront + zMid);
-    front.Set(0.7f, 0.1f, 1.0f);
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(-b, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(0.0f, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(b, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(-a, 0.254f + yMid, zRearMid), &mid, 0.45000002f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(a, 0.254f + yMid, zRearMid), &mid, 0.45000002f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(0.8f * -xSide, 0.254f + ySide, zMid), &rear, h, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(0.8f * xSide, 0.254f + ySide, zMid), &rear, h, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(-xFront, 0.254f + yFront, zFrontMid), &front, 0.44999998f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(xFront, 0.254f + yFront, zFrontMid), &front, 0.44999998f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(-xFront, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(0.0f, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
-    }
-    {
-        HVec rel;
-        AddBodySphere(p, &rel, RVec3(xFront, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
-    }
-    center.Set(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
-    u8* box = (u8*)new ("car_box") OrientedBoxShape((const RMtx*)&p->mtx, center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
+    RVec3 front(0.7f, 0.1f, 1.0f);
+    AddSpherePart(p->f268, BodyPoint(p, -b, 0.254f + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, 0.0f, 0.254f + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, b, 0.254f + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, -a, 0.254f + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, a, 0.254f + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, 0.8f * -xSide, 0.254f + ySide, zMid), rear, h, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, 0.8f * xSide, 0.254f + ySide, zMid), rear, h, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, -xFront, 0.254f + yFront, zFrontMid), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, xFront, 0.254f + yFront, zFrontMid), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, -xFront, 0.254f + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, 0.0f, 0.254f + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, xFront, 0.254f + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
+    RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
+    CollShape* box = new ("car_box") OrientedBoxShape((const RMtx*)&p->mtx, center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
                           0.5f * (maxZ - minZ));
     fn_801A0444(p->f268, box);
-    p->AddShape((CollShape*)p->f268);
+    p->AddShape(p->f268);
     p->b1E8 = 1;
     ((CbShapeV*)p->f268)->SetGroup(0x6D);
     if (p->type == 'PCAR') {
