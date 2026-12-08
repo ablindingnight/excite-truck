@@ -141,9 +141,8 @@ inline void ModelPool::Update(void) {
 void fn_802CE4F4(ModelPool* p) { p->Update(); }
 
 ModelSlot* fn_802CE630(ModelPool* p, const char* name, s32 arg) {
-    int i;
     ModelSlot* s;
-    for (i = 0; i < p->count; i++) {
+    for (int i = 0; i < p->count; i++) {
         s = &p->slots[i];
         if (!s->used && s->state == 0) {
             s->used = 1;
