@@ -29,10 +29,8 @@ u8 lbl_80558AD0 = 1;
 LoadTimer lbl_80351790;
 
 void DrawFade(f32 alpha) {
-    int a;
-
     fn_802C92D0();
-    a = (int)(255.0f * alpha) > 0 ? (int)(255.0f * alpha) : 0;
+    int a = (int)(255.0f * alpha) > 0 ? (int)(255.0f * alpha) : 0;
     fn_802C92DC(-20, -20, lbl_8055FB9C + 20, lbl_8055FBA0 + 20, (a < 255 ? a : 255) << 24);
     fn_802C92D8();
 }
