@@ -123,11 +123,6 @@ void* operator new[](size_t size, const char* name);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern u32 lbl_8055D430;    // debug flags
 
-
-
-
-
-
 // out = b * a, through a temporary when out aliases an input.
 static inline void MulMat(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == b || out == a) {
@@ -246,7 +241,6 @@ public:
     f32 lod;     // offset 0x10
 };
 
-
 struct TerChunk {
     Chunks* sys;    // offset 0x0
     f32 thresh;     // offset 0x4
@@ -315,10 +309,6 @@ void UninstallEventHandlersAndFreeMemory(void) {
     lbl_8055F6F4 = 0;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 void ResetAllSystems(void) {
     lbl_8055F6F0->Reset();
     lbl_8055F6F4->Reset();
@@ -370,15 +360,11 @@ void fn_8028AA6C(const Vec* pos, FXSequence* seq, f32 scale) {
 
 void UpdateExplosions(void) {
     f32 now = fn_801E7E18();
-    Explosion* e = lbl_804B32B8.ex;
     for (int i = 0; i < lbl_804B32B8.count;) {
+        Explosion* e = &lbl_804B32B8.ex[i];
         if (!e->seq->Play(now - e->t, (const ValVec3*)&e->pos)) {
-            Explosion* last = &lbl_804B32B8.ex[--lbl_804B32B8.count];
-            e->t = last->t;
-            e->pos = last->pos;
-            e->seq = last->seq;
+            *e = lbl_804B32B8.ex[--lbl_804B32B8.count];
         } else {
-            e++;
             i++;
         }
     }
@@ -387,11 +373,11 @@ void UpdateExplosions(void) {
 void GenerateSkidEffects(const SparkEntry* e, int n);
 
 void LoadTerrainChunkData(void) {
-    TerChunk* tc = lbl_804B3238;
     int n = 0;
-    for (int i = 0; i < 8; i++, tc++) {
+    for (int i = 0; i < 8; i++) {
+        TerChunk* tc = &lbl_804B3238[i];
         char buf[32];
-        fn_801345D8(buf, 32, "terrain_%d", i);
+        fn_801345D8(buf, sizeof(buf), "terrain_%d", i);
         SparkNode* node = fn_802AE414(buf);
         if (node) {
             node = node->Find("chunk");
@@ -414,8 +400,8 @@ void LoadTerrainChunkData(void) {
 }
 
 void fn_8028AD78(void) {
-    TerChunk* tc = lbl_804B3238;
-    for (int i = 0; i < 8; i++, tc++) {
+    for (int i = 0; i < 8; i++) {
+        TerChunk* tc = &lbl_804B3238[i];
         if (tc->sys) {
             delete tc->sys;
             tc->sys = 0;
@@ -574,11 +560,10 @@ int ProcessImpactEffects(const void* evp) {
     int chunkCount;
     Chunks* sys;
     if (ev->terrain >= 0 && ev->terrain < 8 && (sys = lbl_804B3238[ev->terrain].sys) != 0) {
-        int i;
         chunkCount = n / 3;
         f32 spread = MIN(0.0003f * mag, 6.0f);
         f32 zero = 0.0f;
-        for (i = 0; i < chunkCount; i++) {
+        for (int i = 0; i < chunkCount; i++) {
             Vec d;
             TScale(&d, &ev->vel, fn_80287BC8(-0.25f, 1.0f));
             d.x = d.x + fn_80287BC8(-spread, spread);
@@ -597,11 +582,9 @@ int fn_8028B93C(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     Vec v;
     Vec p;
-    f32 s;
-    int i;
     TScale(&v, &ev->vel, 0.5f);
-    s = 0.05f * PSVECMag(&ev->vel);
-    for (i = 0; i < 2; i++) {
+    f32 s = 0.05f * PSVECMag(&ev->vel);
+    for (int i = 0; i < 2; i++) {
         SetVec(&p, ev->pos.x + fn_80287BC8(-0.15f, 0.15f), ev->pos.y + fn_80287BC8(-0.15f, 0.15f),
                ev->pos.z + fn_80287BC8(-0.15f, 0.15f));
         lbl_8055F6F0->Emit(1, &p, &v, s);
@@ -613,9 +596,7 @@ int fn_8028B93C(const void* evp) {
 int fn_8028BA44(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     Vec v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
+    SetVec(&v, 0.0f, 0.0f, 0.0f);
     fn_80288A70(ev, &v, ev->pos.x);
     // NOTE (form unproven, verdict: legitimate source): single-use local; it sets the load order. The real form is unknown.
     f32 x = ev->pos.x;
@@ -746,8 +727,7 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
     f32 now = fn_801E7E18();
     f32 dt = fn_801E7E24();
     Mat3 m = *(const Mat3*)prev;
-    f32 t;
-    t = m.m[0][1];
+    f32 t = m.m[0][1];
     m.m[0][1] = m.m[1][0];
     m.m[1][0] = t;
     t = m.m[0][2];
@@ -759,13 +739,12 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
     Mat3* pm = &m;  // one named address: retail forms it once, among the copy's words
     MulMat(pm, pm, (const Mat3*)cam);
     for (int i = 0; i < count; i++) {
-        u32 color;
         Spark* s = &pts[i];
         Vec p;
         Vec d;
         f32 a = invLife * (now - s->t);
         // opaque white with the given alpha; the shared ARGB inline is the boundary (in place: DrawAll 100 -> 99.58)
-        color = ARGB((int)(255.0f * (1.0f - a * a)), 0xFF, 0xFF, 0xFF);
+        u32 color = ARGB((int)(255.0f * (1.0f - a * a)), 0xFF, 0xFF, 0xFF);
         TAddS(&p, &s->pos, &s->vel, 5.0f * -dt);
         p.x -= prev->origin.x;
         p.y -= prev->origin.y;
@@ -869,7 +848,6 @@ void ShardSys::Draw(void) {
         Vec light = *fn_802C9A40();
         f32 now = fn_801E7E18();
         for (int i = 0; i < count; i++) {
-            u32 color;
             Shard* s = &pts[i];
             Vec a;
             Mat3 r;
@@ -884,13 +862,10 @@ void ShardSys::Draw(void) {
                 // The squares are named, t*x and t*y are written in each entry, and the y and z diagonal entries are
                 // computed ahead of their rows (rigid RigidBody::Update, FACTS 2026-11-17 13:25).
                 f32 t;
-                f32 yDiag;
-                f32 zDiag;
                 f32 xx;
                 f32 yy;
                 f32 zz;
-                f32 cs;
-                cs = cos(ang);
+                f32 cs = cos(ang);
                 xx = x * x;
                 yy = y * y;
                 zz = z * z;
@@ -898,11 +873,11 @@ void ShardSys::Draw(void) {
                 r.m[0][0] = cs + t * xx;
                 r.m[0][1] = y * (t * x) + sn * z;
                 r.m[0][2] = z * (t * x) - sn * y;
-                yDiag = cs + t * yy;
+                f32 yDiag = cs + t * yy;
                 r.m[1][0] = y * (t * x) - sn * z;
                 r.m[1][1] = yDiag;
                 r.m[1][2] = z * (t * y) + sn * x;
-                zDiag = cs + t * zz;
+                f32 zDiag = cs + t * zz;
                 r.m[2][0] = z * (t * x) + sn * y;
                 r.m[2][1] = z * (t * y) - sn * x;
                 r.m[2][2] = zDiag;
@@ -917,7 +892,7 @@ void ShardSys::Draw(void) {
                 r.m[2][1] = 0.0f;
                 r.m[2][2] = 1.0f;
             }
-            color = ShadeColor(r, light);
+            u32 color = ShadeColor(r, light);
             Vec p;
             fn_802C8E00(s->pos.x, s->pos.y, s->pos.z, 0.0f, 1.0f, color, 0);
             TAddS(&p, &s->pos, (const Vec*)r.m[0], 0.1f);
