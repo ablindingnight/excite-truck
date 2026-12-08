@@ -29,8 +29,6 @@ struct FixedArr : ArrayRef<T> {
 
 static inline BOOL NameEq(const char* a, const char* b) { return strcasecmp(a, b) == 0; }
 
-// Copies at most n - 1 characters and always terminates.
-
 struct TextStyle {
     TextStyle(const char* file) {
         font = 0;
@@ -144,21 +142,21 @@ UIObjectsImpl::~UIObjectsImpl(void) {
 
 void UIObjectsImpl::AddImage(const char* name, const char* file, int frame) {
     UIImageDef* e = &images.data[images.count++];
-    SafeStrCopy(e->name, name, 0x20);
-    SafeStrCopy(e->file, file, 0x20);
+    SafeStrCopy(e->name, name, sizeof(e->name));
+    SafeStrCopy(e->file, file, sizeof(e->file));
     e->img = fn_8023512C(file);
     e->frame = frame;
 }
 
 void UIObjectsImpl::AddFont(const char* name, const char* file) {
     UIFont* e = &fonts.data[fonts.count++];
-    SafeStrCopy(e->name, name, 0x20);
+    SafeStrCopy(e->name, name, sizeof(e->name));
     e->style = new ("gText") TextStyle(file);
 }
 
 void UIObjectsImpl::AddSound(const char* name, const char* file, u8 loop) {
     UISound* e = &sounds.data[sounds.count++];
-    SafeStrCopy(e->name, name, 0x20);
+    SafeStrCopy(e->name, name, sizeof(e->name));
     e->snd = fn_80207848(file, 0);
     e->volume = 1.0f;
     e->loop = loop;
