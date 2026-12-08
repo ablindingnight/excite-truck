@@ -1854,12 +1854,9 @@ static inline void Sub(V2& r, const V2& a, const V2& b) {
 
 static inline f32 LenSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
-// Complete coordinate midpoint name/API/ownership PROVISIONAL; both endpoint pairs consumed.
-static inline V2 RespawnCoordinateMidpoint(f32 ax, f32 bx, f32 ay, f32 by) {
-    V2 m;
-    m.y = ay + 0.5f * (by - ay);
-    m.x = ax + 0.5f * (bx - ax);
-    return m;
+/* Helper name unproven */
+static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
+    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
 }
 
 static inline void Normalize(V2& v) {
@@ -1929,7 +1926,7 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
                 ReadBound(sp, i, w);
             }
             k = RespawnLongestSide(pts);
-            mid = RespawnCoordinateMidpoint(pts[k].x, pts[(k + 1) % 3].x, pts[k].y, pts[(k + 1) % 3].y);
+            mid = LerpV2(pts[k], pts[(k + 1) % 3], 0.5f);
             Sub(dir, pts[(k + 2) % 3], mid);
             Normalize(dir);
             if (sp->GetBool("on_racingline", 1)) {
