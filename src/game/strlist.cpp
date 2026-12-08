@@ -32,7 +32,7 @@ void AppendStringToList(char* list0, int size0, const char* s) {
         if (size >= 1) {
             list[len] = 0;
         } else {
-            (list + len)[-2] = 0;
+            *(list + len - 2) = 0;
         }
     }
 }
