@@ -106,7 +106,7 @@ IdealPoint* FindClosestIdealPoint(V2* p, V2* d, CenterLine* line) {
             f32 a;
             v.x = p->x - seg->pos.x;
             v.y = p->y - seg->pos.y;
-            a = Sum(Sq(DotFromOrigin2D(&seg->dir, p, &seg->pos)), Sq(Dot4(seg->dir.y, -seg->dir.x, v.x, v.y)));
+            a = Sq(DotFromOrigin2D(&seg->dir, p, &seg->pos)) + Sq(Dot4(seg->dir.y, -seg->dir.x, v.x, v.y));
             if (a < best) {
                 found = seg;
                 best = a;
