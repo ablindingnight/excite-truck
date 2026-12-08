@@ -450,8 +450,7 @@ static inline void ListDamageParts(u8* p, u8* m) {
             }
             if (s->state == 2 || s->state == 4) {
                 DmgDraw* d = (DmgDraw*)(m + 0xA7C) + ((CarDrawState*)m)->nPoints++;
-                f64 absStep = __fabs(t - 1.0f);
-                f32 step = (f32)absStep;
+                f32 step = AbsD(t - 1.0f);
                 if (step <= __float_epsilon[0]) {
                     d->frame = s->cur;
                 } else {
