@@ -26,7 +26,6 @@
 
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
-template <class C> static inline void SphAheadXZY(f32* o, f32 x, const C* c, const f32* v, f32 k) { o[0] = x + v[0] * k; o[2] = c->z + v[2] * k; o[1] = c->y + v[1] * k; }
 static inline f32 SphAdd(f32 a, f32 b) { return a + b; }
 static inline void SphScale(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 static inline void SphAddScaled(f32* o, const f32* a, const f32* d, f32 k) { o[0] = a[0] + d[0] * k; o[1] = a[1] + d[1] * k; o[2] = a[2] + d[2] * k; }
