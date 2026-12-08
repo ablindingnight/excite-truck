@@ -563,7 +563,11 @@ void mrModelEnd(void) {
 }
 
 /* Macro name unproven: one word byte-swapped through its own block temporary. */
+#if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
 #define MSWAP4(p) { u8* b_ = (u8*)(p); u8 t = b_[0]; b_[0] = b_[3]; b_[3] = t; t = b_[1]; b_[1] = b_[2]; b_[2] = t; }
+#else
+#define MSWAP4(p) {}  // PC: the little-endian file data is already native (see byteswap.h)
+#endif
 // PROVISIONAL: helper name/boundary unproven; each reference supplies a real byte store.
 static inline void StoreJointByteReference(u8* destination, const u8& value) {
     *destination = value;
