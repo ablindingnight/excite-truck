@@ -540,7 +540,7 @@ void fn_802A042C(const EmitterDef* d, const Spawn* s) {
             int al = add + (lbl_8055F820[i] >> 24);
             al = al > 0 ? al : 0;
             int c = al < 0xFF ? al : 0xFF;
-            lbl_8055F820[i] = (c << 24) | (d->fogColor & 0xFF0000) | (d->fogColor & 0xFF00) | (d->fogColor & 0xFF);
+            lbl_8055F820[i] = ARGB(c, d->fogColor >> 16, d->fogColor >> 8, d->fogColor);
         }
     }
 }
