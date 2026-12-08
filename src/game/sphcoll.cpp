@@ -1645,11 +1645,6 @@ int fn_8019D484(const f32* p0, const f32* d0, const f32* p1, const f32* d1, f32*
 
 // Tube p against tube q: closest points of the two axes (parameters clamped to the half lengths when
 // `clamp`, else out-of-range is a miss); overlapping radii report one contact at the midpoint.
-// Complete tube overlap depth; original helper boundary and name unproven.
-static inline f32 TubeOverlapDepth(const TubeShape& tube, const f32& otherRadius, f32 distance) {
-    f32 ownRadius = tube.rad;
-    return SphAdd(LoadF(&otherRadius), ownRadius) - distance;
-}
 
 // Complete actual midpoint; original operation boundary and name unproven.
 static inline void BuildTubeContactPoint(RVec3& out, const RVec3& a, const RVec3& b) {
@@ -1751,7 +1746,9 @@ int fn_8019D618(u8* p, u8* q, int clamp, u8* who) {
     if ((f32)__fabs(dist) <= __float_epsilon[0]) {
         return 0;
     }
-    f32 pen = TubeOverlapDepth(*(const TubeShape*)q, F32(p, 0x24), dist);
+    f32 rb = ((TubeShape*)q)->rad;
+    f32 ra = ((TubeShape*)p)->rad;
+    f32 pen = ra + rb - dist;
     if (pen < 0.0f) {
         return 0;
     }
