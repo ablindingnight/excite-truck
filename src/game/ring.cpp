@@ -158,7 +158,6 @@ MechaSimpleArray<RingType> gRingTypes;
 MechaSimpleArray<Ring> gRings;
 MechaSimpleArray<RingSet> gRingSets;
 
-#define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
 
 #include "game/strcopy.h"
 
