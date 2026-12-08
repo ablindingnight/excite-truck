@@ -5,11 +5,6 @@
 #include "game/sound.h"
 #include "game/v2.h"
 
-// Was V2::Set here (x then the second component).
-static inline void SetV2(V2* v, f32 ax, f32 az) {
-    v->x = ax;
-    v->y = az;
-}
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/racer_camera_slot.h"
@@ -87,10 +82,9 @@ CameraRacerSlot::CameraRacerSlot(void) {}
 extern "C" {
 
 void LoadSoundWithVolume(GameSound** out, const char* name) {
-    GameSound* s = fn_80207848(name, 0);
-    *out = s;
-    if (s) {
-        s->SetVolume(lbl_8055C4F8);
+    *out = fn_80207848(name, 0);
+    if (*out) {
+        (*out)->SetVolume(lbl_8055C4F8);
     }
 }
 
@@ -111,13 +105,11 @@ void ParseJumpPointData(ValueNode* n) {
 
 void LoadJumpCameraData(void) {
     char name[24];
-    const char* file;
     lbl_8055F4C8 = 0;
-    file = GetEvent(fn_801769CC()->event)->node->GetString("jump_file", 0);
+    const char* file = GetEvent(fn_801769CC()->event)->node->GetString("jump_file", 0);
     if (file) {
-        char* dot;
         strncpy(name, file, 11);
-        dot = strchr(name, '.');
+        char* dot = strchr(name, '.');
         if (dot) {
             *dot = 0;
         }
@@ -143,8 +135,6 @@ void LoadJumpCameraData(void) {
     }
 }
 
-// Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
-
 void HandleJumpCameraActivation(int player) {
     f32 now = lbl_8055E3C8;
     JumpCar* c = fn_8017960C(player);
@@ -168,15 +158,14 @@ void HandleJumpCameraActivation(int player) {
             }
         } else {
             V2 p;
-            JumpPt* j;
             int found;
             int i;
             found = 0;
             p.x = c->x;
             p.y = c->z;
-            for (i = 0, j = lbl_8049A028; i < lbl_8055F4C8 && !found; j++, i++) {
-                V2 d;
-                SetV2(&d, p.x - j->x, p.y - j->z);
+            for (i = 0; i < lbl_8055F4C8 && !found; i++) {
+                JumpPt* j = &lbl_8049A028[i];
+                V2C d(p.x - j->x, p.y - j->z);
                 if (d.x * d.x + d.y * d.y < Sq(j->rad)) {
                     s->jump = i;
                     found = 1;
@@ -206,9 +195,8 @@ void HandleJumpCameraActivation(int player) {
 
 // Debug dump; unreferenced, so the linker strips it, but its strings stay in .data.
 void JumpCamDump(void) {
-    int i;
     fn_802E30C8("JumpCam Dump:");
-    for (i = 0; i < lbl_8055F4C8; i++) {
+    for (int i = 0; i < lbl_8055F4C8; i++) {
         fn_802E30C8("%d: (%0.3f,%0.3f), %0.2fm", i, lbl_8049A028[i].x, lbl_8049A028[i].z, lbl_8049A028[i].rad);
     }
 }
@@ -232,8 +220,7 @@ void ClearCameraBuffer(void) { memset(lbl_8049A0E8, 0, sizeof(lbl_8049A0E8)); }
 
 void fn_8026B6E4(void) {
     if (lbl_8055F4C8 > 0) {
-        int i;
-        for (i = 0; i < fn_801B2F24(); i++) {
+        for (int i = 0; i < fn_801B2F24(); i++) {
             HandleJumpCameraActivation(i);
         }
     }
