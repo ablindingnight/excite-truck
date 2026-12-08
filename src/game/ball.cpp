@@ -438,10 +438,8 @@ inline void Ball::TryDrop(void) {
 }
 
 inline void Ball::CheckBounds(void) {
-    struct P {
-        f32 v[3];
-    } p = *(P*)&mtx.pos;
-    if (!fn_801E9E30(hint, p.v)) {
+    RVec3 p = mtx.pos;
+    if (!fn_801E9E30(hint, &p.x)) {
         resetPending = 1;
     }
 }
