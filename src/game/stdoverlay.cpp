@@ -106,14 +106,9 @@ class GradeOverlay : public Overlay {
 public:
     GradeOverlay(void) : popTimer(0.8f), fadeTimer(0.5f) {
         sound = LoadGradeSound();
-        grades[0] = -1;
-        grades[1] = -1;
-        grades[2] = -1;
-        grades[3] = -1;
-        grades[4] = -1;
-        grades[5] = -1;
-        grades[6] = -1;
-        grades[7] = -1;
+        for (int i = 0; i < sizeof(grades) / sizeof(grades[0]); i++) {
+            grades[i] = -1;
+        }
     }
     virtual ~GradeOverlay(void);
     virtual void Update(int player, int score);
