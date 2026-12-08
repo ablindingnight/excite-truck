@@ -409,22 +409,21 @@ int DisplayProfileMenu(void) {
 }
 
 void InitializePlayerProfiles(int emptyAvailable) {
-    char* name = &gProfileSelectSlotNames[0][0];
-    char* description = &gProfileSelectInfo[0][0];
-    u8* available;int slot=0;available=lbl_8055F2D0;
-    for (; slot < 4; slot++, name += 18, description += 100, available++) {
+    for (int slot = 0; slot < 4; slot++) {
+        char* name = gProfileSelectSlotNames[slot];
+        char* description = gProfileSelectInfo[slot];
         if (IdentIsSlotEmpty(slot)) {
             const char* src = GetLocalizedString("PlayerName:EMPTY");
             ProfileCopyLabelNew(src,18,name);
             memset(description, 0, 100);
-            *available = emptyAvailable;
+            lbl_8055F2D0[slot] = emptyAvailable;
         } else {
             char key[100];
             SafeSprintf(key, 100, "PlayerName:%d", slot + 1);
             const char* src = GetLocalizedString(key);
             ProfileCopyLabelNew(src,18,name);
             FormatIntegerBuffer(description, 100, AchievementsGetForSlot(0, slot));
-            *available = 1;
+            lbl_8055F2D0[slot] = 1;
         }
     }
 }
