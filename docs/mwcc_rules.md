@@ -267,8 +267,8 @@ needs a neighbour that no visible instruction provides, suspect one of these:
   2's. A retail spill area that contradicts vreg order means the first values were spilled in an earlier round.
 - **Constants.** Hoisted float constants spill in birth order; birth is the first use in IR order. Reordering two
   statements so a constant is used first moves its slot.
-- **Spill cost** weights each use by 8^loop-depth. Loop depth is frozen once, early in IRO; statements created or
-  merged later (regenerated selects, `&&` chains) inherit the depth of the node they are merged into.
+- **Spill cost** weights each use by 8^loop-depth. Loop depth is not fixed early: in two traced functions 3.0a5
+  calculated it five times, and the depths followed when the flow graph changed.
 - **A failed round you never see.** A debugger dump of the *successful* round can hide that an earlier round
   failed and rematerialised a constant (an unroll guard `lis 0x8000`), which changes every later colour. If a
   block has a 30-value clique, check the failed round.
@@ -457,8 +457,12 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 
 - **Two different mechanisms.** IRO LICM (gated by `opt_loop_invariants`) runs *before* literals and strings are
   pooled, so anything it hoists moves ahead in the pool. Back-end code motion (not gated by that pragma) runs
-  later, moves only a unique virtual-register definition, never moves a value computed straight into an argument
-  register, and in loop bodies over 25 instructions only moves from blocks that dominate the back edge.
+  later, moves only a unique virtual-register definition and never moves a value computed straight into an argument
+  register.
+- **Large loops.** In loop bodies over about 25 instructions, back-end motion takes ordinary arithmetic only from blocks
+  that dominate the back edge. A conditional `fmuls` was hoisted from loops of 9 and 17 final instructions but not 34 and
+  50. Constants and addresses (`li`, `lfs` literals, `lis`, stack `addi`) were hoisted at every size tested, and IRO LICM
+  still hoists integer arithmetic from large loops.
 - **Order in the preheader.** Inner loops are processed first, then the loop, then its siblings. Within a loop,
   blocks are visited header last and instructions in code order; each move is appended to the preheader, so the
   preheader holds hoisted code in move order. A one-trip inner loop (`for (k = 0; k < 1; k++)`) leaves no code but
@@ -870,6 +874,8 @@ matters is the *kind* of each operand:
 
 If you have seen older notes from this project, these replace them:
 
+- **"Loop depth is frozen once, so merged statements inherit a depth": wrong for 3.0a5** (1.11).
+- **"Loop size does not matter for hoisting" and "`li` is never hoisted from a large loop": both too broad** (3.3).
 - **`frsp` from an inline returning `f64`: wrong.** That form never produced an `frsp`; it changed instruction
   order. Use 3.7: `frsp` survives only when its input has no unique single-precision definition at constant
   propagation, typically through a late store-forward.

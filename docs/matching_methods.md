@@ -70,7 +70,7 @@ The search has three layers:
   It offers legal forms and preserves the base's read/write conflicts and declaration order.
   It can separate a scalar constructor's declaration from its movable initialisation. This is
   a restricted parser, not a general C++ semantic-equivalence checker.
-- **`janneal`** proposes small legal statement moves and form changes together, including exchanges
+- **`janneal`** (a G10 script, kept with that case's notes and not in `tools/scan`) proposes small legal statement moves and form changes together, including exchanges
   of plain and helper forms. Real compiles score each proposal. The chain can visit penalised
   states, but its saved guarded best must satisfy every acceptance guard.
 - **`jcycle`** revisits regions on the current whole-file base, merges a region's best state,
