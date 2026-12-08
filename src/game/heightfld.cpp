@@ -372,8 +372,6 @@ int fn_801DC258(f32* out, s32* mat, u16* unused, ValVec3* normal, f32 x, f32 z) 
 
 /* The target keeps the 32x32 height swaps as plain loops (no unrolled copies): opt_unroll_loops off
    makes the structure exact; only the row pointer / address registers differ in the two inner loops. */
-#pragma push
-#pragma opt_unroll_loops off
 /* Helper name unproven */
 }
 template <class T>
@@ -384,7 +382,7 @@ extern "C" {
 
 void fn_801DC32C(GroundHeader* g) {
     u32* w = (u32*)g;
-    for (int k = 0; k < 13; k++) {
+    for (int k = 0; k < sizeof(GroundHeader) / sizeof(u32); k++) {
         SwapWord(&w[k]);
     }
     g->tiles = (GTile*)((u8*)g + (u32)g->tiles);
@@ -404,13 +402,13 @@ void fn_801DC32C(GroundHeader* g) {
         SwapWord(&t->base);
         SwapWord(&t->scale);
         for (int a = 0; a < 32; a++) {
-            for (int b = 0; b < 32; b++) {
+            for (int b = 0; b < sizeof(t->h) / sizeof(t->h[0]); b++) {
                 SwapHalfV(&AtR(t->h, b)[a]);
             }
         }
         SwapWord(&t->x);
         SwapWord(&t->z);
-        for (int r = 0; r < 32; r++) {
+        for (int r = 0; r < sizeof(t->rows) / sizeof(t->rows[0]); r++) {
             SwapWord(&t->rows[r]);
         }
         SwapWord(&t->layer);
@@ -437,7 +435,7 @@ void fn_801DC32C(GroundHeader* g) {
         SwapWord(&l->base);
         SwapWord(&l->scale);
         for (int a = 0; a < 32; a++) {
-            for (int b = 0; b < 32; b++) {
+            for (int b = 0; b < sizeof(l->h) / sizeof(l->h[0]); b++) {
                 SwapHalfV(&AtR(l->h, b)[a]);
             }
         }
@@ -446,12 +444,11 @@ void fn_801DC32C(GroundHeader* g) {
     }
     for (i = 0; i < g->numItems; i++) {
         GItem* it = &g->items[i];
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < sizeof(it->w) / sizeof(it->w[0]); k++) {
             SwapWord(&it->w[k]);
         }
     }
 }
-#pragma pop
 
 GroundHeader* LoadGroundHeader(void) {
     u32 ver = 0;
