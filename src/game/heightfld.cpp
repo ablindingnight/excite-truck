@@ -27,6 +27,7 @@ double cos(double x);
 struct GTile {
     f32 base;        // offset 0x0
     f32 scale;       // offset 0x4
+    u16& At(int i, int j) { return h[i][j]; }  /* Helper name unproven */
     u16 h[32][32];   // offset 0x8
     s32 x;           // offset 0x808
     s32 z;           // offset 0x80C
@@ -38,6 +39,7 @@ struct GTile {
 struct GLayer {
     f32 base;        // offset 0x0
     f32 scale;       // offset 0x4
+    u16& At(int i, int j) { return h[i][j]; }  /* Helper name unproven */
     u16 h[32][32];   // offset 0x8
     s32 weight;      // offset 0x808
     s32 next;        // offset 0x80C
@@ -368,14 +370,6 @@ int fn_801DC258(f32* out, s32* mat, u16* unused, ValVec3* normal, f32 x, f32 z) 
 
 /* The target keeps the 32x32 height swaps as plain loops (no unrolled copies): opt_unroll_loops off
    makes the structure exact; only the row pointer / address registers differ in the two inner loops. */
-/* Helper name unproven */
-}
-template <class T>
-static inline T& AtR(T* p, int i) {
-    return p[i];
-}
-extern "C" {
-
 void fn_801DC32C(GroundHeader* g) {
     u32* w = (u32*)g;
     for (int k = 0; k < sizeof(GroundHeader) / sizeof(u32); k++) {
@@ -399,7 +393,7 @@ void fn_801DC32C(GroundHeader* g) {
         SwapWord(&t->scale);
         for (int a = 0; a < 32; a++) {
             for (int b = 0; b < sizeof(t->h) / sizeof(t->h[0]); b++) {
-                SwapHalfV(&AtR(t->h, b)[a]);
+                SwapHalfV(&t->At(b, a));
             }
         }
         SwapWord(&t->x);
@@ -432,7 +426,7 @@ void fn_801DC32C(GroundHeader* g) {
         SwapWord(&l->scale);
         for (int a = 0; a < 32; a++) {
             for (int b = 0; b < sizeof(l->h) / sizeof(l->h[0]); b++) {
-                SwapHalfV(&AtR(l->h, b)[a]);
+                SwapHalfV(&l->At(b, a));
             }
         }
         SwapWord(&l->weight);
