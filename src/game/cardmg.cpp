@@ -469,20 +469,20 @@ static inline f32 AbsFlt(f32 v) { return (f32)__fabs(v); }
 static inline void ApplyDamagePointDeformation(DmgCarView* car, u8* p, f32 roll, f32 lean, f32 twist, DmgPose* mdl, int& pointIndex) {
     f32 leanScale = 0.5f * lean;
     for (pointIndex = 1; pointIndex < car->nPoints; pointIndex++) {
-        u8* pt = PTR(p, 0x26C) + pointIndex * 0x34;
+        const LayoutBone* pt = &((CarBody*)p)->layout->bones[pointIndex];
         EVec v;
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 0.0f;
-        f32 z = F32(pt, 0x28);
+        f32 z = pt->center.z;
         double az_d = __fabs(z);
         f32 az = az_d;
-        v.x += roll * (-0.3f * (F32(pt, 0x20) * (az - 0.7f)));
-        v.y += roll * (-0.3f * (F32(pt, 0x24) * (az - 0.7f)));
+        v.x += roll * (-0.3f * (pt->center.x * (az - 0.7f)));
+        v.y += roll * (-0.3f * (pt->center.y * (az - 0.7f)));
         v.z += -0.5f * z * roll;
         f32 w = DmgMax(0.0f, 3.0f - az);
-        v.y += leanScale * (F32(pt, 0x24) * w);
-        v.x += twist * DmgMax(0.0f, 3.0f - AbsFlt(F32(pt, 0x28)));
+        v.y += leanScale * (pt->center.y * w);
+        v.x += twist * DmgMax(0.0f, 3.0f - AbsFlt(pt->center.z));
         // PROVISIONAL: original model-point view address grouping.
         DmgPose* pointView = (DmgPose*)((EVec*)mdl + pointIndex);
         pointView->pt[0] = v;
@@ -586,14 +586,14 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
         at.x = pt->pos.x + gi->x;
         at.y = pt->pos.y + gi->y;
         at.z = pt->pos.z + gi->z;
-        for (int n = 0; n < S32(((u8*&)((CarBody*)p)->layout), 0x20F0); n++) {
-            DentLink* l = (DentLink*)PTR(((u8*&)((CarBody*)p)->layout), 0x20EC) + n;
+        for (int n = 0; n < ((CarBody*)p)->layout->numLinks; n++) {
+            DentLink* l = (DentLink*)((CarBody*)p)->layout->links + n;
             other = l->a;
             if ((other == i && l->b != from) || (l->b == i && other != from)) {
                 if (other == i) {
                     other = l->b;
                 }
-                DentPoint* o = (DentPoint*)((u8*&)((CarBody*)p)->layout) + other;
+                DentPoint* o = (DentPoint*)((CarBody*)p)->layout + other;
                 DentVec* go = (DentVec*)(p + 0x5FC) + other;
                 DentVec op;
                 f32 positionY = o->pos.y + go->y;
@@ -668,7 +668,7 @@ void ResetRaceCarState(u8* p) {
     ((CarBody*)p)->f2690 = k;
     ((CarBody*)p)->f25BC = zero;
     ((CarBody*)p)->f26A0 = lbl_8055E3C8;
-    ((CarBody*)p)->f26A4 = S32(((CarBody*)p)->src->State(), 0x4);
+    ((CarBody*)p)->f26A4 = ((CarBody*)p)->src->State()->place;
     ((CarBody*)p)->f2588 = 0.0f;
     ((CarBody*)p)->f25A0 = 0.0f;
     ((CarBody*)p)->f259D = 0;
@@ -1065,7 +1065,7 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
                     }
                     if (fn_80129D18(4, 4) == 0) {
                         int corner = HitCorner(&da);
-                        if (!(U32(p + corner * 0x74, 0x241C) & 8)) {
+                        if (!(((CarBody*)p)->wheels[corner].flags & 8)) {
                             DetachWheelFromCar(p, corner);
                         }
                     }
@@ -1235,27 +1235,27 @@ void fn_801AFC44(s32 car, int wheel, WLaunch* m, WVec3* vel, WVec3* imp);
 // Knocks wheel i off the car: dims its channel in the car's cross-link colour, then launches it from
 // the hub with the car's velocity plus its own spin.
 void DetachWheelFromCar(u8* p, int i) {
-    u8* w = p + i * 0x74;
-    if (U32(w, 0x241C) & 8) {
+    CbWheel* w = &((CarBody*)p)->wheels[i];
+    if (w->flags & 8) {
         fn_802E30C8("cardmg: wheel %d is already missing from car %d", i, ((CarBody*)p)->index);
     }
-    u8* x;
+    CDSolVec* x;  // the car's solver rows (masslist.cpp's CrossSet)
     WLaunch m;
-    fn_801BEB30(((CarBody*)p)->index, &x);
+    fn_801BEB30(((CarBody*)p)->index, (u8**)&x);
     f32 s;
-    CDVec4 c(*(CDSolVec*)(x + 0x70), s);
+    CDVec4 c(x[7], s);
     c[i] *= 0.15f;
-    *(CDSolVec*)(x + 0x70) = c.Sol();
+    x[7] = c.Sol();
     m.rot = *(WFrame*)&((CarBody*)p)->mtx;
-    m.pos = *(WVec3*)(w + 0x23D0);
+    m.pos = *(WVec3*)w->contact;
     TAddS(&m.pos, &m.pos, &m.rot.row1, 0.3f);
     WVec3 vel;
     ((RigidBody*)p)->VelAt((RVec3*)&vel, (RVec3*)&m.pos);
-    s = F32(w, 0x23AC);
+    s = w->load;
     if ((f32)__fabs(s) < 5.0f) {
         s = s < 0.0f ? -5.0f : 5.0f;
     }
-    f32 spin = F32(w, 0x23AC);
+    f32 spin = w->load;
     WVec3 imp;
     imp.x = m.rot.row0.x * spin;
     imp.y = m.rot.row0.y * spin;
@@ -1264,7 +1264,7 @@ void DetachWheelFromCar(u8* p, int i) {
     imp.y += ((CarBody*)p)->avel.y;
     imp.z += ((CarBody*)p)->avel.z;
     fn_801AFC44(((CarBody*)p)->index, i, &m, &vel, &imp);
-    U32(w, 0x241C) |= 8;
+    w->flags |= 8;
 }
 
 // Live state of one damageable part (17 of them at car + 0x152C).
@@ -1284,7 +1284,7 @@ void BreakOffDetachedParts(u8* p) {
     DamagePart* t = lbl_80332840;
     for (int i = 0; i < 17; i++) {
         if ((w->attached && w->hp > 0 && !w->state) || w->state == 2) {
-            s32 bone = *(s32*)((u8*)t + 0x8);
+            s32 bone = t->bit;
             ValVec3* lo = &((CarBody*)p)->layout->bounds[bone].min;
             ValVec3* hi = lo + 1;
             ValVec3 c;
@@ -1294,7 +1294,7 @@ void BreakOffDetachedParts(u8* p) {
             c.x *= -0.5f;
             c.y *= -0.5f;
             c.z *= -0.5f;
-            fn_801BF2A4(p, 1 << bone, &c, lo, lo + 1, *(s32*)((u8*)t + 0x34), (u8*)t + 0x38);
+            fn_801BF2A4(p, 1 << bone, &c, lo, lo + 1, t->x34, (u8*)&t->x38);
             w->state = 3;
             w->flag78 = 0;
         }

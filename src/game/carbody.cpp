@@ -12,7 +12,9 @@
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/carbody.h"
+#include "game/carmesh.h"
 #include "game/carelem.h"
+#include "game/cargear.h"
 #include "game/deity.h"
 #include "game/idealline.h"
 #include "game/rmtx.h"
@@ -106,13 +108,6 @@ public:
     virtual int sCC(s32 id);
 };
 
-class VG {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual u8* v10(void);
-};
-
 // Two tuning values set together.
 struct F32Pair {
     f32 a;  // offset 0x0
@@ -159,7 +154,7 @@ extern "C" {
 void fn_801838C8(CarBody* p);
 void fn_801A1474(u8* p, f32 s);
 void fn_8018A180(CarBody* p);
-u8* LoadCarMesh(u8* name);
+CarMesh* LoadCarMesh(const char* name);
 s32 fn_801C1C1C(const void*);  // const PSysDesc*
 s32 fn_801C1BA4(s32 a, s32 b, s32 c);
 }
@@ -234,7 +229,7 @@ void fn_801BD790(void);
 void fn_801BF1B8(s32 car, u8 a);
 int fn_801B2F2C(s32 car);
 void fn_801C1C7C(u8* p);
-void fn_801D21B4(u8* p);
+void fn_801D21B4(CarMesh* p);
 void fn_801C2BF8(u8* p, f32* m);
 f32 fn_80181AEC(void);
 void fn_8018A8A8(CarBody* p);
@@ -263,7 +258,7 @@ static HeatTune heatTune;        // 0x80434950
 extern u8 lbl_8055E4F4;
 extern f32 lbl_8055E3C8;
 extern F32Pair lbl_8055E4E0;
-extern u8* lbl_8055E918;
+extern CarGear* lbl_8055E918;
 extern s32 lbl_8055E4D0;
 extern s32 lbl_8055E4D4;
 f32 lbl_8055A3A0 = 1.0f;  // physics writes it
@@ -510,7 +505,7 @@ void fn_80181FEC(void) {
 }  // extern "C"
 
 CarBody::CarBody(void) {
-    *(s16*)((u8*)this + 0x2B4) = -1;
+    block.h40 = -1;
     fn_801BD808();
     lbl_804348E8[lbl_8055E4D0++] = this;
 }
@@ -602,7 +597,7 @@ void CarBody::Init(BodyDesc* d) {
         f5A0 = 0x0FF807FF;
     }
     if (fn_801769CC()->type & 0x400) {
-        U32(((u8*)this), 0x5A0) |= 0x80000000;
+        f5A0 |= 0x80000000;
     }
     index = cd->index;
     f1F0 = cd->f68;
@@ -610,9 +605,9 @@ void CarBody::Init(BodyDesc* d) {
     layout = fn_802792E4(((char*)this + 0x234));
     s32 id = ident.vehicle;
     *(CbDescBlock*)(((u8*)this) + 0x274) = *(CbDescBlock*)&cd->block;
-    S32(((u8*)this), 0x328) = FindVehicleBlockById(id);
+    f328 = (u8*)FindVehicleBlockById(id);
     if (!fn_8027AA48()) {
-        S32(((u8*)this), 0x328) = 0;
+        f328 = 0;
     }
     fn_801345D8(path, 0x50, "%s.car/physics.val", ((char*)this + 0x234));
     CbValueTable* table = fn_80131808(path);
@@ -651,9 +646,9 @@ void CarBody::Init(BodyDesc* d) {
     setup.f114 = setup.f114 * f2FC;
     for (s32 i = 0; i < 4; i++) {
         CbValueNode* axle = table->FindChild((i == 0 || i == 1) ? "Front" : "Rear");
-        F32((u8*)this + i * 0x74, 0x23E8) = F32(((u8*)d) + i * 4, 0x10C);
-        F32((u8*)this + i * 0x74, 0x23EC) = 0.0254f * axle->GetFloat("max_compression", 8.0f) - F32((u8*)this + i * 0x74, 0x23E8);
-        F32((u8*)&setup + i * 0x24, 0x98) = F32((u8*)this + i * 0x74, 0x23E8);
+        wheels[i].v3C = cd->wheel[i];
+        wheels[i].v40 = 0.0254f * axle->GetFloat("max_compression", 8.0f) - wheels[i].v3C;
+        setup.wheels[i].travel = wheels[i].v3C;
     }
     cd->mass = setup.mass / 0.4545f;
     cd->ix = setup.f04 / 0.042279866f;
@@ -684,11 +679,11 @@ void CarBody::Init(BodyDesc* d) {
     *(CbSetup*)&setupA = setup;
     *(CbSetup*)&setupB = *(CbSetup*)&setupA;
     fn_801BDA74(index, (u8*)&setupA);
-    u8* wheels = 0;
-    fn_801BEB30(index, &wheels);
+    f32 (*points)[4] = 0;
+    fn_801BEB30(index, (u8**)&points);
     for (int w = 0; w < 4; w++) {
-        RVec3* d = (RVec3*)((u8*)this + 0x23DC + w * 0x74);
-        d->Set(F32(wheels, w * 0x10), F32(wheels, w * 0x10 + 4), F32(wheels, w * 0x10 + 8));
+        RVec3* d = (RVec3*)wheels[w].local;
+        d->Set(points[w][0], points[w][1], points[w][2]);
     }
     fn_801836DC(this, (u8*)cd);
     fn_80182DF4(this, (u8*)cd);
@@ -908,7 +903,6 @@ struct CVec4 {
     f32 x, y, z, w;
 };
 
-#include "game/cargear.h"
 
 // A sub-object owned by the body, destroyed through its virtual destructor.
 class CbPart {
@@ -1170,7 +1164,7 @@ void fn_801838C8(CarBody* p) {
         ((CbWheel*)w)->normal[2] = 0.0f;
         ((CbWheel*)w)->groundH = 0;
         ((CbWheel*)w)->comp = 0.0f;
-        U8(w, 0x6C) = 0;
+        ((CbWheel*)w)->sound = 0;
         ((CbWheel*)w)->flags = 0;
     }
     IdealFollower* f = fn_801B2ED0(p->index)->Ideal();
@@ -2618,7 +2612,7 @@ void fn_80186DE8(void) {
         }
         ds = MaxF(ds, -lim);
         car->f25F0 = car->f25F0 + ds;
-        water = (f32*)(lbl_8055E918 + i * 0x9C);
+        water = (f32*)&lbl_8055E918[i];
         f32* ground = &lbl_8055E908[i].f0;
         throttle = Clamp01(CbAdd(car->f25E0, water[1]));
         if (!(fn_801769CC()->type & 0x4000) && !NearZero(car->f2690)) {
@@ -3001,10 +2995,10 @@ void CarBody::vf28(u8* buf) {
             e += 0x34;
         }
     }
-    if (S32(((u8*)this), 0x26C0)) {
+    if (mesh) {
         fn_8018A9F0(this, m);
     } else {
-        ((CarDrawState*)m)->fFA4 = 0;
+        ((CarDrawState*)m)->nMeshPoints = 0;
     }
 }
 
@@ -3142,8 +3136,8 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, cons
 
 int fn_80189BDC(CarBody* p) {
     if (p->type != 'TRLR') {
-        u8* o = ((VG*)((u8*&)p->src))->v10();
-        if (o && (S32(o, 0x24) == 1 || S32(o, 0x24) == 3)) {
+        DState* o = p->src->State();
+        if (o && (o->mode == 1 || o->mode == 3)) {
             return 0;
         }
     }
@@ -3264,18 +3258,18 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const u8* s) {
     p->push.x = 0.0f;
     p->push.y = 0.0f;
     p->push.z = 0.0f;
-    *p->hint = *(s16*)(s + 0x40);
+    *p->hint = ((BodyState*)s)->hint;
     fn_801E9DD0(p->hint, frame.pos.x, frame.pos.z);
-    ((CarGear*)(lbl_8055E918 + p->index * 0x9C))->Clear(p->index);
+    lbl_8055E918[p->index].Clear(p->index);
     f32 speed = p->f25CC;
     fn_801BE400(p->index, &frame, speed);
-    fn_801B30C0(p->index, 0, PTR(s, 0x3C));
+    fn_801B30C0(p->index, 0, (void*)((BodyState*)s)->a3C);
     for (int i = 0; i < p->nAdded; i++) {
         ShapeAt(p, i)->Reset();
     }
     for (int w = 0; w < 4; w++) {
-        F32(p, 0x23AC + w * 0x74) = 0.0f;
-        F32(p, 0x2414 + w * 0x74) = 0.0f;
+        p->wheels[w].load = 0.0f;
+        p->wheels[w].comp = 0.0f;
     }
     fn_8018A750(p);
     p->f2638 = 0;
@@ -3347,7 +3341,7 @@ void fn_8018A180(CarBody* p) {
     p->invMass = 1.0f / p->setupA.mass;
     fn_801BDA74(p->index, (u8*)&p->setupA);
     lbl_8055E908[p->index].Fetch(p->index);
-    ((CarGear*)(lbl_8055E918 + p->index * 0x9C))->Fetch(p->index);
+    lbl_8055E918[p->index].Fetch(p->index);
 }
 
 
@@ -3387,22 +3381,22 @@ void fn_8018A2C0(CarBody* p, TuneSink* t) {
 }
 
 void fn_8018A654(CarBody* p, const u8* cfg) {
-    if (*(s8*)(cfg + 0xEC)) {  // CarDesc::part (typed access reuses the address: lbzu)
-        u8* m = LoadCarMesh((u8*)cfg + 0xEC);
-        p->f26C0 = m;
-        if (S32(m, 0x10) > 0) {
-            S32(p, 0x26C4) = fn_801C1C1C(m);
+    if (((CarDesc*)cfg)->part[0]) {
+        CarMesh* m = LoadCarMesh((const char*)cfg + 0xEC);
+        p->mesh = m;
+        if (m->nVerts > 0) {
+            p->f26C4 = (u8*)fn_801C1C1C(m);
         } else {
             p->f26C4 = 0;
         }
-        s32 n = S32(p->f26C0, 0xC8);
+        s32 n = p->mesh->nAerials;
         if (n > 0) {
-            S32(p, 0x26C8) = fn_801C1BA4(n * 2, n, n);
+            p->f26C8 = (u8*)fn_801C1BA4(n * 2, n, n);
         } else {
             p->f26C8 = 0;
         }
     } else {
-        p->f26C0 = 0;
+        p->mesh = 0;
         p->f26C4 = 0;
         p->f26C8 = 0;
     }
@@ -3415,8 +3409,8 @@ void fn_8018A6F4(CarBody* p) {
     if (p->f26C4) {
         fn_801C1C7C(p->f26C4);
     }
-    if (p->f26C0) {
-        fn_801D21B4(p->f26C0);
+    if (p->mesh) {
+        fn_801D21B4(p->mesh);
     }
 }
 
@@ -3448,7 +3442,7 @@ struct SprPin {
 
 extern "C" {
 void fn_801C1CBC(u8* sys, int nv, const SprVert* v, int ne, const SprEdge* e, int np, const SprPin* pins);
-void fn_801C2170(u8* sys, u8* desc, void* owner);
+void fn_801C2170(u8* sys, const CarMesh* desc, void* owner);
 }
 
 
@@ -3457,18 +3451,18 @@ extern "C" {
 // Builds the body's spring system: per attachment point a pinned particle and a free one, joined by an edge.
 void fn_8018A750(CarBody* p) {
     if (p->f26C4) {
-        fn_801C2170(p->f26C4, p->f26C0, (u8*)&p->world);
+        fn_801C2170(p->f26C4, p->mesh, (u8*)&p->world);
     }
     if (p->f26C8) {
         SprVert verts[8];
         SprEdge edges[4];
         SprPin pins[4];
-        int n = S32(p->f26C0, 0xC8);
-        int ne = S32(p->f26C0, 0xC8);  // edge count read on its own (retail keeps it in r8 across the loop)
+        int n = p->mesh->nAerials;
+        int ne = p->mesh->nAerials;  // edge count read on its own (retail keeps it in r8 across the loop)
         int nv = n * 2;
         int i = 0;
         if (n > 0) {
-            for (; i < S32(p->f26C0, 0xC8); i++) {
+            for (; i < p->mesh->nAerials; i++) {
                 // indexed (not through a SprVert* local): the copy then re-rounds w34/w30 (retail frsp f3,f5 / f2,f4)
                 verts[i * 2].pos.v[0] = p->world.pos.x;
                 verts[i * 2].pos.v[1] = p->world.pos.y;
@@ -3479,7 +3473,7 @@ void fn_8018A750(CarBody* p) {
                 edges[i].a = i * 2;
                 edges[i].b = i * 2 + 1;
                 edges[i].extra = 0.0f;
-                edges[i].stiff = 1.0f - F32(p->f26C0 + i * 8, 0xA8);
+                edges[i].stiff = 1.0f - p->mesh->aerials[i].unkA8;
                 pins[i].idx = i * 2;
                 pins[i].mtx = (u8*)&p->world;
                 pins[i].at = 0;
@@ -3540,10 +3534,10 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         s32 n = 0;
         fn_801C2BDC(p->f26C4, &n, &pos, &old);
         s32 i = 0;
-        if (S32(p->f26C0, 0xA4) > 0) {
-            for (; i < S32(p->f26C0, 0xA4); i++) {
-                u8* d = p->f26C0;
-                ToBody(p, (RVec3*)(m + 0xE24) + (S32(d, 0xA0) + i), &pos[((s32*)(d + 0x20))[i]]);
+        if (p->mesh->count > 0) {
+            for (; i < p->mesh->count; i++) {
+                CarMesh* d = p->mesh;
+                ToBody(p, (RVec3*)(m + 0xE24) + (d->first + i), &pos[d->vert[i]]);
             }
         }
     }
@@ -3553,10 +3547,10 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         s32 n = 0;
         fn_801C2BDC(p->f26C8, &n, &pos, &old);
         s32 i = 0;
-        if (S32(p->f26C0, 0xC8) > 0) {
-            for (; i < S32(p->f26C0, 0xC8); i++) {
-                u8* d = p->f26C0;
-                ToBody(p, (RVec3*)(m + 0xE24) + ((s32*)(d + 0xAC))[i * 2], &pos[i * 2 + 1]);
+        if (p->mesh->nAerials > 0) {
+            for (; i < p->mesh->nAerials; i++) {
+                CarMesh* d = p->mesh;
+                ToBody(p, (RVec3*)(m + 0xE24) + d->aerials[i].point, &pos[i * 2 + 1]);
             }
         }
     }
@@ -3565,10 +3559,10 @@ void fn_8018A9F0(CarBody* p, u8* m) {
     CbVec4 h(x->v70);
     for (int i = 0; i < sizeof(h) / sizeof(f32); i++) {
         f32 y = p->f5AC + (((CarDrawState*)m)->wheels[i].pos[1] + h[i]);
-        RVec3* o = &((RVec3*)(m + 0xE24))[((s32*)(p->f26C0 + 0xCC))[i]];
+        RVec3* o = &((RVec3*)(m + 0xE24))[p->mesh->wheelPoint[i]];
         o->Set(0.0f, y, 0.0f);
     }
-    ((CarDrawState*)m)->fFA4 = S32(p->f26C0, 0xDC);
+    ((CarDrawState*)m)->nMeshPoints = p->mesh->nPoints;
 }
 
 void fn_8018ADA4(CarBody* p, f32 v) { p->f25DC = v; }
@@ -3583,11 +3577,11 @@ void fn_8018ADC4(CarBody* p, f32 v) { p->f25E8 = v; }
 
 void fn_8018ADCC(CarBody* p, f32 v) { p->f25EC = v; }
 
-void fn_8018ADD4(CarBody* p, s32 v) { S32(lbl_8055E918 + p->index * 0x9C, 0x8) = v; }
+void fn_8018ADD4(CarBody* p, s32 v) { lbl_8055E918[p->index].request = v; }
 
-void fn_8018ADEC(CarBody* p) { S32(lbl_8055E918 + p->index * 0x9C, 0x8) = -10; }
+void fn_8018ADEC(CarBody* p) { lbl_8055E918[p->index].request = -10; }
 
-void fn_8018AE08(CarBody* p) { S32(lbl_8055E918 + p->index * 0x9C, 0x8) = -10; }
+void fn_8018AE08(CarBody* p) { lbl_8055E918[p->index].request = -10; }
 
 void fn_8018AE24(CarBody* p, u8 v) { p->f260D = v; }
 
@@ -3651,16 +3645,15 @@ void fn_8018F6F8(CarBody* p);
 // Puts the car back in one piece: restores the saved damage state (the alternate copy when fn_801CF064 says so),
 // clears the wheels' detached flags and resets the matching cross-link state.
 // Clears a wheel's detached flag and returns its saved load. /* Helper name unproven */
-static inline f32 CbReattach(u8* w) {
-    S32(w, 0x0) &= ~8;
-    return F32(w, -0x34);
+static inline f32 CbReattach(CbWheel* w) {
+    w->flags &= ~8;
+    return w->v3C;
 }
 void fn_8018AF04(CarBody* p) {
     RestoreDamageState(p, !fn_801CF064() ? &p->state : &p->saved);
     CVec4 load;
-    u8* w = (u8*)p + 0x241C;
-    for (int i = 0; i < 4; i++, w += 0x74) {
-        (&load.x)[i] = CbReattach(w);
+    for (int i = 0; i < 4; i++) {
+        (&load.x)[i] = CbReattach(&p->wheels[i]);
     }
     u8* x;
     fn_801BEB30(p->index, &x);
@@ -3679,9 +3672,9 @@ void fn_8018AF04(CarBody* p) {
     p->f25C4 = 0.0f;
 }
 
-u32 fn_8018B06C(CarBody* p) { return U32(lbl_8055E918 + p->index * 0x9C, 0x14); }
+u32 fn_8018B06C(CarBody* p) { return lbl_8055E918[p->index].gear; }
 
-u32 fn_8018B084(CarBody* p) { return U32(lbl_8055E918 + p->index * 0x9C, 0x20); }
+u32 fn_8018B084(CarBody* p) { return lbl_8055E918[p->index].count; }
 
 }  // extern "C"
 
@@ -3804,15 +3797,15 @@ void vf30__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const CbPacket* 
         u8 f = c[4];
         ((CbWheel*)w)->comp = LerpT(t, k1, k0);
         ((CbWheel*)w)->flags = f;
-        U8(w, 0x6C) = 1;
+        ((CbWheel*)w)->sound = 1;
         ((CbWheel*)w)->grounded = f & 1;
         w += 0x74;
         c += 5;
         q += 5;
     }
-    u8* rec = lbl_8055E918 + p->index * 0x9C;
-    S32(rec, 0x14) = cur->gear;
-    S32(rec, 0x8) = cur->gear;
+    CarGear* rec = &lbl_8055E918[p->index];
+    rec->gear = cur->gear;
+    rec->request = cur->gear;
     p->f2678 = cur->w40;
     *nb = 0x44;
     *na = 0x44;
@@ -3843,22 +3836,23 @@ s32 fn_801363A0(u8* seg, u8* pos);
 }  // extern "C"
 
 s32 CarBody::vf34(RPacket* pk_) {
+    CbPacket* pk = (CbPacket*)pk_;
     ((RigidBody*)((u8*)this))->RigidBody::vf34((RPacket*)((u8*)pk_));
-    U16(((u8*)pk_), 0x20) = Pack(this->f25D0, -2000.0f, 12000.0f, 65535.0f);
-    U8(((u8*)pk_), 0x22) = Pack(this->f25F0, -1.2f, 1.2f, 255.0f);
-    U8(((u8*)pk_), 0x23) = Pack(this->f25F4, 0.0f, 1.0f, 255.0f);
+    pk->rpm = Pack(this->f25D0, -2000.0f, 12000.0f, 65535.0f);
+    pk->steer = Pack(this->f25F0, -1.2f, 1.2f, 255.0f);
+    pk->throttle = Pack(this->f25F4, 0.0f, 1.0f, 255.0f);
     const int control = Pack(this->f25E4, 0.0f, 1.0f, 255.0f);
-    U8(((u8*)pk_), 0x24) = control;
+    pk->brake = control;
     f32 k = 1.0f;
     const int variation = (int)(0.5f + Lerp(0.0f, 255.0f, k));
-    U8(((u8*)pk_), 0x3C) = variation;
+    pk->boost = variation;
     u8* seg = (u8*)this->src->Ideal();
-    S32(((u8*)pk_), 0x40) = fn_801363A0(seg, seg + 4);
-    if (U8(((u8*)pk_), 0x3C) == 0) {
-        U8(((u8*)pk_), 0x3C) = 1;
+    pk->w40 = fn_801363A0(seg, seg + 4);
+    if (pk->boost == 0) {
+        pk->boost = 1;
     }
-    U16(((u8*)pk_), 0x3A) = this->a4;
-    U8(((u8*)pk_), 0x25) = S32(lbl_8055E918 + this->index * 0x9C, 0x14);
+    pk->flags = this->a4;
+    pk->gear = lbl_8055E918[this->index].gear;
     u8* w = ((u8*)this) + 0x23AC;
     u8* out = ((u8*)pk_) + 0x26;
     for (int i = 0; i < 4; i++) {
@@ -3917,10 +3911,10 @@ void fn_8018BE54(CarBody* p, f32 s) {
     p->setupA.f10 = p->setupB.f10 * k;
     p->setupA.f14 = p->setupB.f14 * k;
     p->setupA.f20 = p->setupB.f20 * k;
-    F32(p, 0x3AC) = k * F32(p, 0x4E4);
-    F32(p, 0x3D0) = k * F32(p, 0x508);
-    F32(p, 0x3F4) = k * F32(p, 0x52C);
-    F32(p, 0x418) = k * F32(p, 0x550);
+    p->setupA.wheels[0].height = k * p->setupB.wheels[0].height;
+    p->setupA.wheels[1].height = k * p->setupB.wheels[1].height;
+    p->setupA.wheels[2].height = k * p->setupB.wheels[2].height;
+    p->setupA.wheels[3].height = k * p->setupB.wheels[3].height;
     fn_8018A180(p);
 }
 
@@ -3937,4 +3931,3 @@ void CarBody::Update(void) {
 
 
 s32 CarBody::vf2C(RPacket* pk) { return 0x44; }
-

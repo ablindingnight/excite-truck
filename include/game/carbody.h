@@ -13,6 +13,7 @@
 
 struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::src; DeityCar implements it)
 struct CarLayout;
+struct CarMesh;  // carmesh.h
 
 // The contact plane under a wheel.
 struct CbPlane {
@@ -53,7 +54,13 @@ struct HVec {
 
 // One wheel's setup inside CbSetup.
 struct CbWheelSetup {
-    s32 w[9];
+    f32 height;   // offset 0x0 ("Front Height"/"Rear Height")
+    f32 spring;   // offset 0x4 ("Front Springs"/"Rear Springs")
+    s32 unk8;     // offset 0x8
+    f32 damping;  // offset 0xC ("Front Damping"/"Rear Damping")
+    s32 unk10[2];
+    f32 travel;   // offset 0x18 (the wheel's v3C)
+    s32 unk1C[2];
 };
 
 // Tuned car setup (0x138 bytes): read from the car's physics tables, kept twice in the body (0x32C, 0x464).
@@ -170,8 +177,9 @@ struct CarDrawState {
     s32 f2D8;                 // offset 0x2D8
     u8 pad2DC[0xA78 - 0x2DC];
     s32 nPoints;              // offset 0xA78
-    u8 points[0xFA4 - 0xA7C]; // offset 0xA7C: CarDrawPoint records
-    s32 fFA4;                 // offset 0xFA4
+    CarDrawPoint points[18];  // offset 0xA7C
+    RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (carbody fn_8018A9F0)
+    s32 nMeshPoints;          // offset 0xFA4
 };
 typedef char CarDrawStateSize[sizeof(CarDrawState) == 0xFA8 ? 1 : -1];
 
@@ -391,7 +399,7 @@ public:
     u8 pad26AD[0x26B0 - 0x26AD];
     s32 f26B0;                   // offset 0x26B0
     RVec3 push;                  // offset 0x26B4
-    u8* f26C0;                   // offset 0x26C0
+    CarMesh* mesh;               // offset 0x26C0
     u8* f26C4;                   // offset 0x26C4
     u8* f26C8;                   // offset 0x26C8
     f32 f26CC;                   // offset 0x26CC
