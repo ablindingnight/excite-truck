@@ -12,8 +12,6 @@
 #include "game/mathutil.h"
 #include "game/ease.h"
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
@@ -778,8 +776,8 @@ int fn_802610C8(void) {
     if (lbl_8055F3EB) {
         lbl_8055F3EA = 1;
         fn_80214A9C(0x1E);
-        s32 a = (*(VPage**)(lbl_8055F420 + S32(lbl_8055F420, 0x0) * 4 + 0x60))->v24();
-        fn_8025C204((*(VPage**)(lbl_8055F420 + S32(lbl_8055F420, 0x0) * 4 + 0x60))->v20(), a);
+        s32 a = ((VPage*)((PathScreenBuf*)lbl_8055F420)->evObjs[SCREEN->event])->v24();
+        fn_8025C204(((VPage*)((PathScreenBuf*)lbl_8055F420)->evObjs[SCREEN->event])->v20(), a);
         fn_80214AF0(0x1E);
         fn_80230E90(0);
         lbl_8055F3EA = 0;
@@ -894,7 +892,7 @@ void fn_80261A7C(MenuItem* p, s32 a) {
 }
 
 void fn_80261AA0(void) {
-    for (int i = 0; i < S32(lbl_8055F420, 0xC); i++) {
+    for (int i = 0; i < SCREEN->numLevels; i++) {
         fn_80214A9C(i + 10);
     }
 }
