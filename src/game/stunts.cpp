@@ -1726,7 +1726,6 @@ inline CrashTracker::CrashTracker(StuntFactory* h, int c) : ValueTracker(h, c) {
 
 inline CarHitTracker::CarHitTracker(StuntFactory* h, int c) : Tracker(h, c) {
     int i;
-    hits[0].timer = 0.0f;
     car2 = c;
     f290 = 0.0f;
     f28C = 0.0f;
