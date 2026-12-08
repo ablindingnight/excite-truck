@@ -1136,11 +1136,8 @@ inline void Arena::Step(PlayerData* pd) {
             if (hit > 0) {
                 stats->At(curSet)->done = 1;
                 f34 = f30;
-                {
-                    int pts = stats->At(curSet)->best;
-                    f30 += pts;
-                    difficulty++;
-                }
+                f30 += stats->At(curSet)->best;
+                difficulty++;
                 if (difficulty > 2) {
                     difficulty = 2;
                 }
@@ -1199,8 +1196,7 @@ inline void Arena::Tally(void) {
         if (f28 > 1.75f) {
             f28 = 0.0f;
         }
-        int expired = timer.t <= 0.0f;
-        if (expired) {
+        if (timer.Expired()) {
             b49 = 1;
         } else if (CalculateFrameTime() <= 0.0f) {
             timer.t -= 0.0166833512f;
@@ -1260,11 +1256,7 @@ inline void Arena::Tally(void) {
             if (!NearZeroF(a)) {
                 f32 t = UnlerpClamped(0.0f, b, lbl_8055E3C8 - stats->data[k].time);
                 f32 v = Lerp(a, 0.0f, t);
-                GameSound* cheer = sLongCheer;
-                if (v != cheer->volume) {
-                    cheer->volumeDirty = 1;
-                    cheer->volume = v;
-                }
+                sLongCheer->SetVolume(v);
             }
         }
     }
@@ -1372,10 +1364,7 @@ template <> inline SetStat* RArray<SetStat>::At(int i) { return &this->data[i]; 
 inline void Arena::ShowSetGems(void) {
     char name[0x1E];
     if (f24 != -1) {
-        if (f24 != -1) {
-            fn_8001B450(f24);
-            f24 = -1;
-        }
+        ClearGems();
     }
     SET_NAME(this, name, 0x1E);
     switch (difficulty) {
@@ -1444,10 +1433,7 @@ inline void Arena::Deactivate(int i) {
         s->time = lbl_8055E3C8;
         s->DisableObjects();
     }
-    if (f24 != -1) {
-        fn_8001B450(f24);
-        f24 = -1;
-    }
+    ClearGems();
 }
 
 inline void ArenaTimer::Reset(void) { t = limit; }
@@ -1494,7 +1480,7 @@ inline void RingResults::Reset(void) {
     f100 = 0;
     f104 = 0;
     if (layout) {
-        ((ArtPlayer*)(layout))->StopAll();
+        layout->StopAll();
     }
     Stop(sBonus);
     Stop(sNoBonus);
@@ -1606,7 +1592,7 @@ inline void RingResults::Load(void) {
     StrCopyN(finalScore, "150", 0x14);
     fn_80130980(timeBonus, 0x14, 2, 75.0f);
     fF0 = fn_80204CF0() + 1;
-    fF4 = ((ArtPlayer*)(layout))->Add("a_ring_finish.val", (int)(b));
+    fF4 = layout->Add("a_ring_finish.val", (int)(b));
     sBonus = fn_80207848("pr_ringchal1.sfx", 1);
     sNoBonus = fn_80207848("pr_ringchal1_nobonus.sfx", 1);
     s1C = fn_80207848("pr_ringchal2.sfx", 1);
@@ -1671,11 +1657,7 @@ inline int RingChalMaster::vf54(int p) { return 0x1408; }
 
 
 inline int RingChalMaster::vf24(void) const {
-    int r = 0;
-    if (GetFrameCounter() && arena.b49 && !b9C) {
-        r = 1;
-    }
-    return r;
+    return GetFrameCounter() && arena.b49 && !b9C;
 }
 
 inline int RingChalMaster::vf68(void) const {
@@ -1695,7 +1677,7 @@ inline int RingChalMaster::vf5C(int p) const {
             vf4C(p);
         }
         if (results.layout) {
-            ((ArtPlayer*)(results.layout))->Draw(0);
+            results.layout->Draw(0);
         }
     }
     if (vf68()) {
@@ -1968,9 +1950,7 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
             fn_801B7C8C(out, &mid, &dir);
             {
                 f32 s = (4.0f / 9.0f) * sp->GetFloat("speed", 0.0f);
-                out->vel.x = out->place.basis[2].x * s;
-                out->vel.y = out->place.basis[2].y * s;
-                out->vel.z = out->place.basis[2].z * s;
+                ScaleV(&out->vel, &out->place.basis[2], s);
             }
             return 1;
         }
@@ -1993,8 +1973,7 @@ inline void RingChalMaster::DrawRings(void) const {
     int n;
     int j;
     TextElem* nr;
-    ILayout* l;
-    l = layout;
+    ILayout* l = layout;
     arena.timer.Draw(l);
     setScore = l->Find("ring_set_score");
     setIcon = (Box*)l->FindBox("ring_set_icon");
@@ -2123,8 +2102,7 @@ inline void RingChalMaster::DrawRings(void) const {
         arrow = *arrowIcon;
         if (arena.curSet > 0) {
             f32 k = Remap(0.0f, 0.1f, 0.0f, 1.0f, Time() - arena.stats->At(arena.curSet - 1)->time);
-            int s = arena.curSet;
-            arrow.pos.y = fn_80144C80(arrowIcon->pos.y + (s - 1) * 40, arrowIcon->pos.y + s * 40, fn_80144BD8(k));
+            arrow.pos.y = fn_80144C80(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, fn_80144BD8(k));
         }
         fn_80147940(l, &arrow, "arrow_art", 0);
     }
@@ -2214,8 +2192,7 @@ inline void RingChalMaster::vf4C(int view) const {
 
 inline void ArenaTimer::Draw(ILayout* l) const {
     char buf[0x20];
-    f32 shown = MaxF(0.0f, t);
-    fn_80130978(buf, 0x20, shown);
+    fn_80130978(buf, 0x20, MaxF(0.0f, t));
     fn_8014784C(l, "stop_watch_art", "stop_watch_artset", 0);
     fn_801475D0(l, "timer", "%s", buf);
 }
@@ -2300,8 +2277,7 @@ inline void ObjSet::CheckTeleport(Phob* car) {
         dz = a.y - b.y;
         d.x = dx;
         d.y = dz;
-        f64 wide = sqrt(d.x * d.x + d.y * d.y);
-        f32 distance = (f32)wide;
+        f32 distance = sqrt(d.x * d.x + d.y * d.y);
         f32 radius = t->radius;
         if (distance < radius) {
             data[cur].b30 = 0;
