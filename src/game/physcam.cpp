@@ -1133,25 +1133,24 @@ int fn_80272C24(f32 x, f32 a, f32 b, f32 m) {
 // How strongly `r` applies to `car` (0..1 into *weight); returns whether the region is usable.
 }  // extern "C"
 int CamRegion::Weight(u8* car, f32* weight, int type) {
-    CamRegion* r = this;
     *weight = 0.0f;
-    if (!S32(r->cam, 0x58)) {
+    if (!S32(cam, 0x58)) {
         return 0;
     }
-    if (type != -1 && type != S32(r->cam, 0x5C)) {
+    if (type != -1 && type != S32(cam, 0x5C)) {
         return 0;
     }
     int ok = 1;
     if (lbl_8055F564) {
         f32 wrap = F32(PTR((u8*)((DeityCar*)PTR(car, 0x270))->Ideal(), 0x2C), 0x8);
-        if (fn_80272C24(lbl_8055F568, r->longitudes[0], r->longitudes[1], wrap) ||
-            (r->dual && fn_80272C24(lbl_8055F568, r->longitudes[2], r->longitudes[3], wrap))) {
+        if (fn_80272C24(lbl_8055F568, longitudes[0], longitudes[1], wrap) ||
+            (dual && fn_80272C24(lbl_8055F568, longitudes[2], longitudes[3], wrap))) {
             *weight = 1.0f;
             return 1;
         }
         ok = 0;
     }
-    f32 d = PSVECDistance((const Vec*)(car + 0x60), (const Vec*)r->cam) - F32(r->cam, 0xC);
+    f32 d = PSVECDistance((const Vec*)(car + 0x60), (const Vec*)cam) - F32(cam, 0xC);
     if (d <= 0.0f) {
         *weight = 1.0f;
     } else {
