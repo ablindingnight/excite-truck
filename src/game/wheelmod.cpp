@@ -370,14 +370,10 @@ void InitializeWheelClassTabs(void) {
 void WheelModStripped(void) { fn_802E317C("wheelmod: can't change classes of an attached wheel"); }
 
 void UnloadWheelLodModels(void) {
-    int i;
-    int l;
-    int j;
-    int k;
-    for (i = 0; i < lbl_8055EBF0; i++) {
+    for (int i = 0; i < lbl_8055EBF0; i++) {
         WheelLod* lods = lbl_8055EBEC[i].lods;
-        for (l = 0; l < lbl_8055EBEC[i].numLods; l++) {
-            for (j = 0; j < 2; j++) {
+        for (int l = 0; l < lbl_8055EBEC[i].numLods; l++) {
+            for (int j = 0; j < 2; j++) {
                 if (lods[l].slow[j] != -1) {
                     mrModelUnload(lods[l].slow[j]);
                 }
@@ -386,7 +382,7 @@ void UnloadWheelLodModels(void) {
                 }
             }
         }
-        for (k = 0; k < lbl_8055EBEC[i].shadow.count; k++) {
+        for (int k = 0; k < lbl_8055EBEC[i].shadow.count; k++) {
             mrModelUnload(lbl_8055EBEC[i].shadow.lods[k].model);
         }
     }
