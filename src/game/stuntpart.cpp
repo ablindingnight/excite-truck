@@ -89,7 +89,6 @@ extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
 
-static inline u32 TrailColor(int a, u8 r, u8 g, u8 b) { return a << 24 | r << 16 | g << 8 | b; }
 
 
 // One car's stunt effects.
@@ -471,7 +470,7 @@ void DrawStuntTrail(void* cam, StuntPart* p, const StuntCar* car) {
             u8 r = lbl_8055CC70;
             u8 g = lbl_8055CC78;
             u8 b = lbl_8055CC74;
-            u32 color = TrailColor(Round(lbl_8055CC6C * (f * (255.0f * (p->alpha * p->facing)))), r, g, b);
+            u32 color = ARGB(Round(lbl_8055CC6C * (f * (255.0f * (p->alpha * p->facing)))), r, g, b);
             fn_802C8E00(v.x, v.y, v.z, (i % 2) ? 0.0f : 1.0f, phase - f, color, 1);
         }
         fn_802C8E48();
@@ -586,10 +585,9 @@ void fn_802AB6D4(void) {
     }
 }
 
-static inline u32 MakeFog(u8 b, u8 g, u8 r) { return 0xFF000000 | b << 16 | g << 8 | r; }
 
 static inline u32 FogColor(void) {
-    return MakeFog(fn_80129D90(0, 240, 255), fn_80129D90(0, 250, 255), fn_80129D90(0, 140, 255));
+    return ARGB(0xFF, fn_80129D90(0, 240, 255), fn_80129D90(0, 250, 255), fn_80129D90(0, 140, 255));
 }
 
 void fn_802AB770(int idx) {
@@ -616,7 +614,7 @@ void fn_802AB770(int idx) {
         r = fn_80129D90(0, 140, 255);
         g = fn_80129D90(0, 250, 255);
         b = fn_80129D90(0, 240, 255);
-        p->fogColor = MakeFog(b, g, r);
+        p->fogColor = ARGB(0xFF, b, g, r);
     }
     h = car->height;
     if (lbl_8055F92C) {
