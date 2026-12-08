@@ -188,7 +188,6 @@ void SwfAnim::LoadFile(const char* name) {
     data->shapes = (Sw2Shape*)(base + (u32)data->shapes);
     data->cxforms = (Sw2Cxform*)(base + (u32)data->cxforms);
     data->frames = (Sw2Frame*)(base + (u32)data->frames);
-    u32 i;
     for (u32 n = 0; n < data->numFrames; n++) {
         data->frames[n].items = (Sw2Item*)(base + (u32)data->frames[n].items);
         if (data->frames[n].extra) {
@@ -198,7 +197,7 @@ void SwfAnim::LoadFile(const char* name) {
     for (u32 n = 0; n < data->numTextures; n++) {
         SwapWordT(&data->textures[n].handle);
     }
-    i = 0;
+    u32 i = 0;
     if (data->numShapes != 0) {
         for (; i < data->numShapes; i++) {
             SwapShapeData(i);
