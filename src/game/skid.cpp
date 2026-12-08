@@ -281,30 +281,19 @@ void ResetSkidSlots(void) {
 }
 
 void fn_8028D58C(SkidStrip* s) {
-    int keep;
     SkidPt* end = s->pts + s->n;
     SkidPt* p;
     SkidPt* start = s->pts + MAX(s->n - s->len + 2, 0);
     for (p = start; p < end; p++) {
-        keep = 0;
-        if (p > start && p->on &&
-            (p->alpha >= 0x100 || p[-1].alpha >= 0x100 || p + 1 >= end || (p[1].on && p[1].alpha >= 0x100))) {
-            keep = 1;
-        }
-        p->on = keep;
+        p->on = p > start && p->on &&
+                (p->alpha >= 0x100 || p[-1].alpha >= 0x100 || p + 1 >= end || (p[1].on && p[1].alpha >= 0x100));
     }
     SkidPt* out = s->pts;
     for (p = start; p < end; p++) {
         if (p->on || (p + 1 < end && p[1].on)) {
-            out->pos.x = p->pos.x;
-            out->pos.y = p->pos.y;
-            out->pos.z = p->pos.z;
-            out->d1.x = p->d1.x;
-            out->d1.y = p->d1.y;
-            out->d1.z = p->d1.z;
-            out->d2.x = p->d2.x;
-            out->d2.y = p->d2.y;
-            out->d2.z = p->d2.z;
+            out->pos = p->pos;
+            out->d1 = p->d1;
+            out->d2 = p->d2;
             out->alpha = MAX(p->alpha - 0x80, 0);
             out->on = p->on;
             out++;
