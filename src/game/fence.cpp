@@ -56,9 +56,8 @@ int fn_802A0944(const Fence* e) {
 }
 
 void InitializeFenceArray(void) {
-    int i;
     lbl_8055F834 = new ("chainlink") Fence[64];
-    for (i = 0; i < 64; i++) {
+    for (int i = 0; i < 64; i++) {
         lbl_8055F834[i].count = 0;
     }
     lbl_8055CB68 = fn_802CAC28("fencepol.tex", 0);
@@ -75,19 +74,16 @@ void CleanupFenceResources(void) {
 
 void fn_802A0B50(void) {}
 
-// Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
 void fn_802A0B54(void) {
-    int i;
     fn_802C8BD0(lbl_8055CB68);
-    for (i = 0; i < 64; i++) {
+    for (int i = 0; i < 64; i++) {
         Fence* f = &lbl_8055F834[i];
         if (f->count > 1) {
             u16 idx[32];
             FenceVtx v[12];
             f32 v0 = 0.25f * f->type;
             f32 len = 1.0f + (f->type * 6);
-            int j;
-            for (j = 0; j < f->count; j++) {
+            for (int j = 0; j < f->count; j++) {
                 int vertex = j * 2;
                 f32 tu = j / 5.0f;
                 v[vertex].pos.x = f->posts[j].x;
