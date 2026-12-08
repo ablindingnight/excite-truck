@@ -244,8 +244,6 @@ int fn_801B3DC0(CollisionSoundManager* self,u32 first,u32 second){
 
 inline u32 PairKey(int first,int second){if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
-#pragma push
-#pragma opt_lifetimes off
 void PlayCollisionSound(CollisionSoundManager* self,const Vec3* position,Contact* first,Contact* second,int secondKind,float amplitude){
  u32 key=PairKey(first->kind,secondKind);
  SoundTuple* choice=(SoundTuple*)fn_801B4570(self,key);
@@ -256,11 +254,10 @@ void PlayCollisionSound(CollisionSoundManager* self,const Vec3* position,Contact
  if(channel->Start(name)){
   entry->key1=(u32)first;entry->key2=(u32)second;entry->time=lbl_8055E3C8;
   float gain=CollisionMin(lbl_8056264C,amplitude*choice->gain);
-  entry->d=lbl_80562624;entry->e=lbl_80562624;entry->f=lbl_80562624;
+  V3 zero={lbl_80562624,lbl_80562624,lbl_80562624};
+  entry->d=zero.x;entry->e=zero.y;entry->f=zero.z;
   entry->a=position->x;entry->b=position->y;entry->c=position->z;
   SoundHandle* sound=(SoundHandle*)entry->sound;
-  // The original zero vector lives at SP+8 with lifetime optimization disabled.
-  V3 zero={lbl_80562624,lbl_80562624,lbl_80562624};
   if (sound) {
    if (gain != sound->gain) {
     sound->dirty = 1;
@@ -274,7 +271,6 @@ void PlayCollisionSound(CollisionSoundManager* self,const Vec3* position,Contact
   self->next=(self->next+1)%16;
  }
 }
-#pragma pop
 
 }  // extern "C"
 
