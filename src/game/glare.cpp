@@ -15,14 +15,6 @@
 // Helper name unproven: arguments evaluate b, a, t, which sets the load order of the expanded form.
 static inline f32 LerpT(f32 t, const f32& a, f32 b) { return a + t * (b - a); }
 
-// GXTexObj: the SDK's.
-
-// GXRenderModeObj: the SDK's.
-
-// GXVtxDescList: the SDK's.
-
-// GXVtxAttrFmtList: the SDK's.
-
 extern "C" {
 GXRenderModeObj* fn_802D2D14(void);
 void* fn_802CFF64(u32 size);  // frame allocation
@@ -174,19 +166,18 @@ void fn_802DD754(void) {
     BlurTex* t;
     int j;
     Streak* s;
-    int pass;
     if (AnyGlare()) {
         ConfigureGraphicsPipeline();
-        for (pass = 0; pass < 5; pass++) {
+        for (int pass = 0; pass < 5; pass++) {
             t = lbl_8055FED8;
-            GXSetTexCopySrc((u16)0, (u16)0, (u16)lbl_8055FED0, (u16)lbl_8055FED4);
-            GXSetTexCopyDst((u16)t->w, (u16)t->h, (GXTexFmt)4, (GXBool)t->mip);
-            GXCopyTex((void*)t->data, (GXBool)0);
+            GXSetTexCopySrc(0, 0, lbl_8055FED0, lbl_8055FED4);
+            GXSetTexCopyDst(t->w, t->h, (GXTexFmt)4, (GXBool)t->mip);
+            GXCopyTex(t->data, (GXBool)0);
             t->valid = 1;
-            GXLoadTexObj((const GXTexObj*)&lbl_8055FED8->obj, (GXTexMapID)0);
+            GXLoadTexObj(&lbl_8055FED8->obj, (GXTexMapID)0);
             s = lbl_804DB6A0.s;
             for (j = 0; j < lbl_804DB6A0.count; j++) {
-                DrawLightStreakEffect(s, pass, (f32)(1 << pass), 0.5f);
+                DrawLightStreakEffect(s, pass, 1 << pass, 0.5f);
                 s++;
             }
         }
@@ -279,16 +270,16 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     GlareVtx(buf, &n, s, 0.7f, 0.9f, 0, du, dv);
     GlareVtx(buf, &n, s, 1.0f - 0.09f, 0.09f, color, du, dv);
     GlareVtx<GlareVertexNamedX>(buf, &n, s, 0.7f, 0.3f, 0, du, dv);
-    GlareVtx<GlareVertexNamedVEnd>(buf, &n, s, 0.09f, 0.09f, color, du, dv);
+    GlareVtx(buf, &n, s, 0.09f, 0.09f, color, du, dv);
     GlareVtx(buf, &n, s, 0.3f, 0.3f, 0, du, dv);
     GlareVtx(buf, &n, s, 0.3f, 0.3f, 0, du, dv);
     GlareVtx(buf, &n, s, 0.3f, 0.9f, 0, du, dv);
     GlareVtx(buf, &n, s, 0.7f, 0.3f, 0, du, dv);
     GlareVtx(buf, &n, s, 0.7f, 0.9f, 0, du, dv);
-    GXSetArray((GXAttr)9, (const void*)buf, (u8)0x18);
-    GXSetArray((GXAttr)0xD, (const void*)&buf->u, (u8)0x18);
-    GXSetArray((GXAttr)0xB, (const void*)&buf->color, (u8)0x18);
-    GXBegin((GXPrimitive)0x98, (GXVtxFmt)0, (u16)0x18);
+    GXSetArray((GXAttr)9, buf, 0x18);
+    GXSetArray((GXAttr)0xD, &buf->u, 0x18);
+    GXSetArray((GXAttr)0xB, &buf->color, 0x18);
+    GXBegin((GXPrimitive)0x98, (GXVtxFmt)0, 0x18);
     for (int i = 0; i < n; ++i) {
         WGPIPE = i;
         WGPIPE = i;
@@ -303,21 +294,21 @@ void ConfigureGraphicsPipeline(void) {
     GXClearVtxDesc();
     GXSetVtxDescv(desc);
     GXVtxAttrFmtList fmt[4] = {{(GXAttr)9, (GXCompCnt)1, (GXCompType)4, 0}, {(GXAttr)0xD, (GXCompCnt)1, (GXCompType)4, 0}, {(GXAttr)0xB, (GXCompCnt)1, (GXCompType)5, 0}, {(GXAttr)0xFF, (GXCompCnt)0, (GXCompType)0, 0}};
-    GXSetVtxAttrFmtv((GXVtxFmt)0, (const GXVtxAttrFmtList*)fmt);
+    GXSetVtxAttrFmtv((GXVtxFmt)0, fmt);
     GXSetViewport(0.0f, 0.0f, lbl_8055FED0, lbl_8055FED4, 0.0f, 1.0f);
     f32 proj[4][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, -0.5f},
                       {0.0f, 0.0f, 0.0f, 1.0f}};
-    GXSetProjection((const f32 (*)[4])(proj), (GXProjectionType)1);
+    GXSetProjection(proj, (GXProjectionType)1);
     f32 m[3][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
-    GXLoadPosMtxImm((const f32 (*)[4])(m), (u32)0);
-    GXSetCurrentMtx((u32)0);
-    GXSetNumChans((u8)1);
+    GXLoadPosMtxImm(m, 0);
+    GXSetCurrentMtx(0);
+    GXSetNumChans(1);
     GXSetChanCtrl((GXChannelID)4, (GXBool)0, (GXColorSrc)1, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
     GXSetChanCtrl((GXChannelID)5, (GXBool)0, (GXColorSrc)1, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
     SetupTextureStage0();
     GXSetColorUpdate((GXBool)1);
     GXSetZMode((GXBool)0, (GXCompare)7, (GXBool)0);
-    GXSetAlphaCompare((GXCompare)4, (u8)0, (GXAlphaOp)0, (GXCompare)7, (u8)0xFF);
+    GXSetAlphaCompare((GXCompare)4, 0, (GXAlphaOp)0, (GXCompare)7, 0xFF);
 }
 
 void fn_802DEA6C(void) {
