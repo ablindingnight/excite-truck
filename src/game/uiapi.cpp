@@ -183,17 +183,7 @@ static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     memset(slot->voices, 0, sizeof(slot->voices));
 }
 
-// Copies at most n characters, always terminating.
-static inline void CopyName(const char* src, int n, char* dst) {
-    char* d = dst;
-    int left = n;
-    while ((*d++ = *src++) != 0) {
-        if (--left <= 0) {
-            d[-1] = 0;
-            break;
-        }
-    }
-}
+#include "game/strcopy.h"
 
 // UIBegin: mode 0 = lite (only the two lite arrows), 1 = arcade-style sounds, else race-day sounds.
 extern "C" void fn_80211690(int mode) {
@@ -312,7 +302,7 @@ extern "C" void fn_80211690(int mode) {
     if (timer) {
         LoadTimerEnd__FPCc("-UIBegin", 0);
     }
-    CopyName(lbl_8055B6B0, 100, lbl_8033CAE8);
+    SafeStrCopy(lbl_8033CAE8, lbl_8055B6B0, 100);
     const char* label = lite ? "UIBeginLite" : "UIBegin";
     fn_802E30C8("%s: overhead = %dK", label, (fn_80128314(0) - lbl_8055EF18) / 1024);
     fn_802ECC18(1);
@@ -1388,7 +1378,7 @@ extern "C" int fn_802146BC(MenuDesc* desc, int x, int y, int modal) {
         fn_802E30C8("UIDoMappedDialog overlap %s, %d != %d", desc->layout, now, mem);
     }
     fn_802D08C4(0);
-    CopyName(desc->layout ? desc->layout : lbl_8055B6BC, 100, lbl_8033CAE8);
+    SafeStrCopy(lbl_8033CAE8, desc->layout ? desc->layout : lbl_8055B6BC, 100);
     return result;
 }
 
