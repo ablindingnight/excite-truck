@@ -7,6 +7,7 @@
 #include "game/cardrawwheel.h"
 #include "game/remap.h"
 #include "game/math_types.h"
+#include "game/mathutil.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -140,8 +141,7 @@ static inline void Identity(ValMatrix* m) {
 }
 
 ModuleTag lbl_8055EBE0;
-static inline f32 Angle(f32 a) { return a; }
-extern const f32 lbl_8055EBE8 = Angle(0.7853982f);
+extern const f32 lbl_8055EBE8 = DegToRad(45.0f);
 WheelClass* lbl_8055EBEC;  // class table
 s32 lbl_8055EBF0;          // classes loaded
 WheelMod* lbl_80488798[64];   // by car * 4 + wheel
@@ -434,7 +434,6 @@ WheelMod* DestroyWheelMod(WheelMod* w, int del) {
     return w;
 }
 
-static inline f32 Dot3(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz) { return ax * bx + ay * by + az * bz; }
 
 static inline void MulVec(ValVec3* out, const ValVec3* in, const ValVec3* m) {
     if (out == in) {
@@ -541,7 +540,6 @@ void DrawWheelShadow(WheelMod* w, const ValMatrix* m, f32 height) {
     }
 }
 
-static inline f32 Mul(f32 a, f32 b) { return a * b; }
 
 void fn_801F1494(WheelMod* w, const ValMatrix* m, s16 hint) {
     WheelShadow* s = &w->cls->shadow;
