@@ -399,16 +399,8 @@ extern "C" void fn_8017AE94(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
     RVec3 z;
     RVec3 y;
     RVec3 x;
-    for (i = 0; i < 2; i++) {
-        o[0] = p[0] + t * (q[0] - p[0]);
-        o[1] = p[1] + t * (q[1] - p[1]);
-        o[2] = p[2] + t * (q[2] - p[2]);
-        o[3] = p[3] + t * (q[3] - p[3]);
-        o[4] = p[4] + t * (q[4] - p[4]);
-        o[5] = p[5] + t * (q[5] - p[5]);
-        o += 6;
-        p += 6;
-        q += 6;
+    for (i = 0; i < 12; i++) {
+        o[i] = p[i] + t * (q[i] - p[i]);
     }
     PSVECNormalize((const Vec*)&out->rot.x, (Vec*)&out->rot.x);
     PSVECNormalize((const Vec*)&out->rot.y, (Vec*)&out->rot.y);
