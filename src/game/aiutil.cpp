@@ -53,9 +53,7 @@ void AddVector2D(V2* r, const V2* a, const V2* b) {
 }
 
 f32 CalculateDistanceSquared(const V2* a, const V2* b) {
-    V2 d;
-    d.y = a->y - b->y;
-    d.x = a->x - b->x;
+    V2C d(a->x - b->x, a->y - b->y);
     return d.x * d.x + d.y * d.y;
 }
 

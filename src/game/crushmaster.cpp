@@ -1574,12 +1574,6 @@ static inline f32 RadSq(void) {
     return r * r;
 }
 
-// Helper name unproven: arguments read right to left, stores go x, y.
-static inline void SetD(V2* o, f32 x, f32 y) {
-    o->x = x;
-    o->y = y;
-}
-
 static inline void Retarget(CrushTarget* t, int i) {
     V2 here;
     RaceCarRec* rec = GetRaceCarRec(i);
@@ -1604,10 +1598,9 @@ inline void CrushSubTaskMgr::vf20(void) {
         if (master->vf20(i)) {
             RaceCarRec* rec = GetRaceCarRec(i);
             V2 pos;
-            V2 d;
             pos.x = rec->mtx.pos.x;
             pos.y = rec->mtx.pos.z;
-            SetD(&d, pos.x - t->x, pos.y - t->y);
+            V2C d(pos.x - t->x, pos.y - t->y);
             if (d.x * d.x + d.y * d.y < RadSq() || gPhysicsTime > t->until) {
                 Retarget(t, i);
             }

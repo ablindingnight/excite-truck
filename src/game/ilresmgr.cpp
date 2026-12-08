@@ -254,11 +254,8 @@ public:
         bi = -1;
         for (i = 0; i < lines.a.count; i++) {
             V2* q = FindClosestIdealPoint(&p, 0, lines.a.data[i].line);
-            V2 d;
-            f32 dd;
-            d.y = p.y - q->y;
-            d.x = p.x - q->x;
-            dd = d.x * d.x + d.y * d.y;
+            V2C d(p.x - q->x, p.y - q->y);
+            f32 dd = d.x * d.x + d.y * d.y;
             if (dd < best) {
                 bi = i;
                 best = dd;

@@ -284,13 +284,6 @@ f32 NormalizeAngleDifference(f32 a, f32 lap, f32 b, f32 radius) {
     return Ease(x);
 }
 
-static inline V2 MakeV2( f32 x,f32 y) {
-    V2 r;
-    r.x = x;
-    r.y = y;
-    return r;
-}
-
 static inline void Perp(V2* v) {
     f32 t = v->x;
     v->x = v->y;
@@ -318,13 +311,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
         do {
             f32 w = NormalizeAngleDifference(p->dist, lap, amount, radius);
             if (w > 0.0f) {
-                f32 qx;
-                f32 py = p->dir.y;
-                f32 qy = q->dir.y;
-                f32 px = p->dir.x;
-                qx = q->dir.x;
-                f32 y = qy + 0.5f * (py - qy);
-                V2 m = MakeV2(qx + 0.5f * (px - qx), y);
+                V2 m = V2C(Lerp(q->dir.x, p->dir.x, 0.5f), Lerp(q->dir.y, p->dir.y, 0.5f));
                 V2 n = m;
                 Perp(&n);
                 p->height += w * step;
