@@ -310,7 +310,8 @@ int SetTriggerMinSpeed(SoTrigger* s, ValueNodeV* t) {
 
 void ParseEffectParameters(SoEffects* s, ValueNodeV* t) {
     if (SetTriggerMinSpeed(s, t)) {
-        s->effects[s->count = 0].id = -1;
+        s->count = 0;
+        s->effects[s->count].id = -1;
         for (s->count++; s->count < 4; s->count++) {
             char key[0x20];
             SafeSprintf(key, 0x20, "effect%d", s->count);
