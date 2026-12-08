@@ -388,8 +388,7 @@ void init_display_list(GNode* root) {
                 fn_802C6FA8(m->res);
                 if (m->kind == 1) {
                     GetModelHandler(m)->Init(m);
-                    GrafRes* g = lbl_8055EBA0;
-                    GetModelHandler(m)->Attach(m, g->list0, m->unk1C, g->list1, m->unk18);
+                    GetModelHandler(m)->Attach(m, lbl_8055EBA0->list0, m->unk1C, lbl_8055EBA0->list1, m->unk18);
                 }
             }
             break;
@@ -569,13 +568,7 @@ void fn_801EBDCC(void) {
         CalculateBillboardFrame(&f);
         fn_802C7730(&f);
         int alt = fn_801EA470();
-        void* list;
-        if (alt) {
-            list = lbl_8055EBA0->list1;
-        } else {
-            list = lbl_8055EBA0->list0;
-        }
-        fn_802CD37C(list, 0, 0, 0, lbl_8055EB98[0], lbl_8055EB98[1]);
+        fn_802CD37C(alt ? lbl_8055EBA0->list1 : lbl_8055EBA0->list0, 0, 0, 0, lbl_8055EB98[0], lbl_8055EB98[1]);
         FlushRenderQueue(0);
         fn_802C7A94(1);
         if (!alt) {
