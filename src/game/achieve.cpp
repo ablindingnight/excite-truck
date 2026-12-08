@@ -4,6 +4,7 @@
 // other names are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/strcopy.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -480,17 +481,7 @@ s32 AchGetModelStat(int category, const char* model) {
 
 static inline void StoreModelStat(int found, int empty, const char* name, int category, s32 value) {
     if (found < 0) {
-        char* dst;
-        int n;
-        dst = s_race.models[empty].name;
-        n = sizeof(s_race.models[empty].name);
-
-        while ((*dst++ = *name++) != '\0') {
-            if (--n <= 0) {
-                dst[-1] = '\0';
-                break;
-            }
-        }
+        SafeStrCopy(s_race.models[empty].name, name, sizeof(s_race.models[empty].name));
         s_race.models[empty].values[category] = value;
     } else {
         s_race.models[found].values[category] += value;
