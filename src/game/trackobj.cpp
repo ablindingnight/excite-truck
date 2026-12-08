@@ -1635,8 +1635,8 @@ template <class T> void PushObject(T** list, T* o) {
     *list = o;
 }
 /* Helper name unproven: creates the static obstacle for a placed object. */
-static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const OFrame* frame, OFrame* solid, s32 id, const char* tag = "wall-gob") {
-    return new (tag) StaticOb(desc, frame, solid, id);
+static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const OFrame* frame, OFrame* solid, s32 id) {
+    return new ("wall-gob") StaticOb(desc, frame, solid, id);
 }
 static inline const char* EventObjectTag(const char* tag = "EWObject") { return tag; }
 
