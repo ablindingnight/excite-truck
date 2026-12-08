@@ -217,8 +217,7 @@ void InitChunkSpins(void) {
         f32 x = Rand(-1.0f, 1.0f);
         f32 r = Rest(x, 0.0f);
         f32 y = Rand(-(f32)Rest(x, 0.0f), r);
-        f32 y2 = y * y;
-        f32 z = Rest(x, y2);
+        f32 z = Rest(x, Sq(y));
         f32 sign = Rand(-1.0f, 1.0f) > 0.0f ? 1.0f : -1.0f;
         PVec a;
         a.x = x;
@@ -342,11 +341,6 @@ void ReleaseChunkSystem(Chunks* sys) {
     }
 }
 
-static inline f32 AbsF(f32 v) {
-    double a = __fabs(v);
-    return a;
-}
-
 int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
     PVec d;
     d.x = pos->x - hit->x;
@@ -359,7 +353,8 @@ int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
         pos->x = pos->x + n->x * back;
         pos->y = pos->y + n->y * back;
         pos->z = pos->z + n->z * back;
-        f32 k = 0.4f * AbsF(vn) - vn;
+        f32 a = AbsD(vn);
+        f32 k = 0.4f * a - vn;
         vel->x = vel->x + n->x * k;
         vel->y = vel->y + n->y * k;
         vel->z = vel->z + n->z * k;
