@@ -41,7 +41,7 @@ static const char* lbl_8034C80C[] = {
 
 ModuleTag lbl_8055FE30;
 u8 lbl_8055FE38;   // reset pending
-u8 lbl_8055FE39;   // reset allowed later
+volatile u8 lbl_8055FE39;   // reset allowed later
 int lbl_8055FE3C;  // disc state
 u8 lbl_8055FE40;   // reset button held
 u8 lbl_8055FE41;   // power button pressed

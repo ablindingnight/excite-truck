@@ -258,7 +258,7 @@ extern void* lbl_8055FE1C;
 extern void* lbl_8055FE20;
 struct GXTex;
 extern GXTex* lbl_8055FE24;  // drtex.cpp's render target (null when drawing to the frame buffer)
-extern u8 lbl_8055FE39;
+extern volatile u8 lbl_8055FE39;
 extern u32 lbl_804DB458[4];
 
 f32 lbl_804C5650[4][4];      // loaded position matrix
@@ -944,8 +944,6 @@ void fn_802CFEEC(void) {
     HandleFrameSync();
 }
 
-#pragma push
-#pragma peephole off
 void ResetGraphicsState(void) {
     lbl_8055FD44 = 0;
     fn_802CF5D0();
@@ -954,7 +952,6 @@ void ResetGraphicsState(void) {
     lbl_8055FDAC = 0;
     lbl_8055FE39 = 0;
 }
-#pragma pop
 
 void fn_802CFF50(void) { lbl_8055FD20 = -1; }
 
