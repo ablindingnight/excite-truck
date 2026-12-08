@@ -249,7 +249,9 @@ struct ObjectPlacer {
     const char* name;  // offset 0x2A4
 };
 
+struct ObjTweak;
 struct MatPlacer {
+    void GetTweakers(InlineVec<ObjTweak, 1>* out, u8** clumpyOut);
     MatPlacer(ValueNode* node, int index);
     void Rebuild(void);
     int TotalWeight(void) {
@@ -689,26 +691,26 @@ template MatPlacer** InlineVec<MatPlacer*, 6>::At(int);
 
 extern "C" {
 
+}
+inline void MatPlacer::GetTweakers(InlineVec<ObjTweak, 1>* out, u8** clumpyOut) {
+    if (out) {
+        for (int k = 0; k < placers.count && out->count + 1 <= out->cap; k++) {
+            ObjectPlacer* p = placers.data[k];
+            ObjTweak* t = &out->data[out->count++];
+            t->name = p->name;
+            t->placer = p;
+            t->scales = &p->minScale;
+        }
+    }
+    if (clumpyOut) {
+        *clumpyOut = &clumpy;
+    }
+}
+
+extern "C" {
 void ExtractTweakersFromLayer(InlineVec<ObjTweak, 1>* out, u8** clumpy, InlineVec<MatPlacer*, 6>* set, int layer) {
-    ObjectPlacer* p;
-    int k;
-    ObjTweak* t;
     if (layer >= 0 && layer < set->count) {
-        const struct { MatPlacer* placer; } layerEntry = {set->data[layer]};
-        if (out) {
-            u32 offset;
-            for (k = 0, offset = 0; k < layerEntry.placer->placers.count && out->count + 1 <= out->cap;
-                 ++k, offset += sizeof(ObjectPlacer*)) {
-                p = *(ObjectPlacer**)((u8*)layerEntry.placer->placers.data + offset);
-                t = &out->data[out->count++];
-                t->name = p->name;
-                t->placer = p;
-                t->scales = &p->minScale;
-            }
-        }
-        if (clumpy) {
-            *clumpy = &layerEntry.placer->clumpy;
-        }
+        set->data[layer]->GetTweakers(out, clumpy);
     } else {
         fn_802E30C8("GetTweakers(%d): This layer index is out of range (%d->%d)", layer, 0, set->count);
     }
