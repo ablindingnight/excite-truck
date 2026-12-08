@@ -252,6 +252,3 @@ void UpdateMusicTrackIndex(int song) {
 int fn_8020A69C(void) { return lbl_8055EDE0; }
 
 }  // extern "C"
-
-// NonMatching: UpdateMusicFadeAndLoad gives the clamp's second int-to-float conversion its own stack temp and
-// hoists the loop's 1/0 constants before the string addresses (7 diffs).

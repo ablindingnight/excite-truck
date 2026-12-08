@@ -291,6 +291,3 @@ void GameMode::vfA8(int a, int b) { fn_801B0F70(a, b); }
 void GameMode::FillResults(void* r) { InitializeDeitySnapshot(r); }
 
 int GameMode::Reset(void) { return CreateSubTaskManager(0); }
-
-// NonMatching: the code matches, but the null master's vtable needs the GameMode default virtuals
-// (weak copies in zone, modeinl, aiutil, racing, overlay, betarace and aidriver) named first.

@@ -268,5 +268,3 @@ void fn_801E35D4(Joint* j, const Mat3* r) {
 ValVec3* fn_801E3630(Joint* j) { return &j->base.origin; }
 
 }  // extern "C"
-
-// NonMatching (link): needs the Pool base (pool.cpp) symbols to link. Every function matches (2026-11-14 audit).

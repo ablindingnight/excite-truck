@@ -352,7 +352,3 @@ f32 fn_802091CC(void) { return ApplyVolumeModifiers(1.0f); }
 NullMixer::~NullMixer(void) {}
 
 int Mixer::vf14(void) { return 0; }
-
-// NonMatching (link): NullSound's vtable slot 0x14 is the shared `return 0` fn_801B3FD0 (defined in
-// collisionsound.cpp); our Sound::vf14 has no symbol to bind to. Code is 100%.
-

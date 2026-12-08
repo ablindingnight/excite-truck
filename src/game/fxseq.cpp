@@ -208,6 +208,3 @@ int FXSequence::Play(f32 t, const ValVec3* pos) {
     }
     return t < length;
 }
-
-// NonMatching: Load's induction-variable registers, GetLength's loop registers and the argument
-// scheduling around GetVec3Or differ.

@@ -212,5 +212,3 @@ void CarGearMgr::vf10(void) {
 void CarGearMgr::vf1C(s32 car) { lbl_8055E918[car].Update(car); }
 
 void CarGearMgr::vf0C(void) { lbl_8055E918 = new ("carelem") CarGear[lbl_8055E8F8]; }
-
-// NonMatching: Fetch and Compute pick different float registers (19 and 10 diffs, same instructions).
