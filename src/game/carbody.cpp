@@ -3192,31 +3192,31 @@ struct TuneSink {
 
 // Registers the body's tunables (mass, moments, power, geometry, springs, damping, tires) with a tuning menu.
 void AddCarTuningEntries(CarBody* p, TuneSink* t) {
-    u8* body = (u8*)p + 0x32C;
+    CbSetup* body = &p->setupA;
     const char* m = " m";
     const char* kg = " kg";
     const char* kgm2 = " kg m2";
     const char* nm = " N/m";
     const char* nsm = " N-s/m";
-    t->Add("Mass", body, kg, 100.0f, 5000.0f, 50.0f);
-    t->Add("Yaw Moment", body + 8, kgm2, 100.0f, 50000.0f, 50.0f);
-    t->Add("Pitch Moment", body + 4, kgm2, 100.0f, 50000.0f, 50.0f);
-    t->Add("Roll Moment", body + 0xC, kgm2, 100.0f, 50000.0f, 50.0f);
+    t->Add("Mass", &body->mass, kg, 100.0f, 5000.0f, 50.0f);
+    t->Add("Yaw Moment", &body->f08, kgm2, 100.0f, 50000.0f, 50.0f);
+    t->Add("Pitch Moment", &body->f04, kgm2, 100.0f, 50000.0f, 50.0f);
+    t->Add("Roll Moment", &body->f0C, kgm2, 100.0f, 50000.0f, 50.0f);
     t->Add("Engine Power", &p->f2DC, "", 0.1f, 3.0f, 0.05f);
-    t->Add("Final Drive", body + 0x30, "", 0.5f, 6.0f, 0.05f);
+    t->Add("Final Drive", &body->f30, "", 0.5f, 6.0f, 0.05f);
     t->Add("Speed Limiter", &p->f5A8, " m/s", 10.0f, 200.0f, 1.0f);
-    t->Add("Wheelbase", body + 0x18, m, 0.1f, 5.0f, 0.01f);
-    t->Add("Front Track", body + 0x10, m, 0.1f, 5.0f, 0.01f);
-    t->Add("Rear Track", body + 0x14, m, 0.1f, 5.0f, 0.01f);
-    t->Add("CG Height", body + 0x20, m, -1.0f, 1.0f, 0.01f);
-    t->Add("Front Height", body + 0x80, m, 0.0f, 1.0f, 0.01f);
-    t->Add("Rear Height", body + 0xC8, m, 0.0f, 1.0f, 0.01f);
-    t->Add("Front Springs", body + 0x84, nm, 1000.0f, 50000.0f, 500.0f);
-    t->Add("Rear Springs", body + 0xCC, nm, 1000.0f, 50000.0f, 500.0f);
-    t->Add("Front Damping", body + 0x8C, nsm, 500.0f, 10000.0f, 50.0f);
-    t->Add("Rear Damping", body + 0xD4, nsm, 500.0f, 10000.0f, 50.0f);
-    t->Add("Tire Grip", body + 0x110, " G", 0.1f, 3.0f, 0.1f);
-    t->Add("Tire Slip", body + 0x114, "", 0.1f, 6.0f, 0.1f);
+    t->Add("Wheelbase", &body->f18, m, 0.1f, 5.0f, 0.01f);
+    t->Add("Front Track", &body->f10, m, 0.1f, 5.0f, 0.01f);
+    t->Add("Rear Track", &body->f14, m, 0.1f, 5.0f, 0.01f);
+    t->Add("CG Height", &body->f20, m, -1.0f, 1.0f, 0.01f);
+    t->Add("Front Height", &body->wheels[0].height, m, 0.0f, 1.0f, 0.01f);
+    t->Add("Rear Height", &body->wheels[2].height, m, 0.0f, 1.0f, 0.01f);
+    t->Add("Front Springs", &body->wheels[0].spring, nm, 1000.0f, 50000.0f, 500.0f);
+    t->Add("Rear Springs", &body->wheels[2].spring, nm, 1000.0f, 50000.0f, 500.0f);
+    t->Add("Front Damping", &body->wheels[0].damping, nsm, 500.0f, 10000.0f, 50.0f);
+    t->Add("Rear Damping", &body->wheels[2].damping, nsm, 500.0f, 10000.0f, 50.0f);
+    t->Add("Tire Grip", &body->f110, " G", 0.1f, 3.0f, 0.1f);
+    t->Add("Tire Slip", &body->f114, "", 0.1f, 6.0f, 0.1f);
 }
 
 void LoadCarBodyMesh(CarBody* p, const CarDesc* cfg) {
