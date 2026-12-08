@@ -11,6 +11,7 @@
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
+#include "game/rvec.h"
 
 // Car state as returned per car index.
 struct FireCar {
@@ -561,10 +562,7 @@ void UpdateFireEffects(void) {
 void fn_802981EC(const FireCar* m, f32 radius) { lbl_8055F7CC->Spawn(m, radius); }
 
 void SpawnFireAt(const Vec* p) {
-    Vec v;
-    v.x = 0.0f;
-    v.y = 1.0f;
-    v.z = 0.0f;
+    RVec3 v(0.0f, 1.0f, 0.0f);
     EmitParticles(gTorchFireParticles, p, &v);
     SpawnLargeFireSmoke(p, &v);
 }
@@ -671,11 +669,8 @@ void RingFireMan::Tick(FireRing* r, f32 dt) {
     f32 a = GetRandomFloatInRange(0, -1.0f, 1.0f);
     f32 s = sqrt(1.0f - a * a);
     f32 b = GetRandomFloatInRange(0, -s, s);
-    Vec v;
+    RVec3 v(0.0f, 0.0f, 0.0f);
     Vec p;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
     TAddS(&p, &r->p0, &r->e1, a);
     TAddS(&p, &p, &r->e2, b);
     p.y += 0.125f;
@@ -1034,10 +1029,7 @@ static inline void MixVec(Vec* o, const Vec* a, const Vec* b, f32 t) {
 
 void BigRingMan::Tick(BigRing* r, f32 now) {
     if (r->t > 1.0f - __float_epsilon[0]) {
-        Vec v;
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
+        RVec3 v(0.0f, 0.0f, 0.0f);
         for (int i = 0; i < r->count; i++) {
             f32 f = GetRandomFloatInRange(0, 0.0f, 1.0f);
             Vec p;
