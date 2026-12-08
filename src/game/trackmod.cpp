@@ -949,7 +949,7 @@ static inline f32 MidOf(f32 lo, f32 hi, f32 s) {
     return lo + d * s;
 }
 
-inline void XFaderTMH::Add(void* scene, const TObj* __restrict o, s32 id) {
+inline void XFaderTMH::Add(void* scene, const TObj* o, s32 id) {
     XFadeList* l;
     XFade* f;
     f32 b[6];
