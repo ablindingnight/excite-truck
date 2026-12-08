@@ -317,19 +317,13 @@ static f32 Smooth(f32 t) {
 }
 
 
-static inline f32 TrailAlpha(f32 growth, f32 power) {
-    f32 fraction = MIN(1.0f, (power - 0.35f) / 0.65f);
-    fraction = MAX(fraction, 0.0f);
-    return Lerp(0.0f, growth, fraction);
-}
-
 void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
     p->phase = fmod(p->phase + 8.0f * dt, 1.0);
     if (p->power >= 0.35f && !p->hold && p->trig) {
         p->trig = 0;
         f32 growth = MIN(p->grow + 2.0f * dt, 1.0f);
         p->grow = growth;
-        p->alpha = TrailAlpha(p->grow, p->power);
+        p->alpha = LerpRange(0.35f, 1.0f, 0.0f, p->grow, p->power);
     } else {
         p->grow = MAX(p->grow - 5.0f * dt, 0.0f);
         p->alpha = MAX(p->alpha - 5.0f * dt, 0.0f);
