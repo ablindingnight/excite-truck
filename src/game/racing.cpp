@@ -734,7 +734,7 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = angle;
-    Mat3FromEuler(&frame.rotation, &rot);
+    Mat3FromEuler(&frame.rotation, rot);
     frame.translation.x = x;
     frame.translation.y = y;
     frame.translation.z = 0.0f;
@@ -759,10 +759,10 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
     EndTexturedDraw();
 }
 
-void Mat3FromEuler(Mat3* m, const Vec3* r) {
-    f32 x = r->x;
-    f32 y = r->y;
-    f32 z = r->z;
+void Mat3FromEuler(Mat3* m, const Vec3& r) {
+    f32 x = r.x;
+    f32 y = r.y;
+    f32 z = r.z;
     Mat3 t;
     Mat3RotY(m, y);
     Mat3RotX(&t, x);

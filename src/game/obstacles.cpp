@@ -1190,7 +1190,7 @@ struct FenceMsg {
     f32 pts[6][3];    // offset 0xC
 };
 
-void StepPSysAndGetPoints(s32 rope, f32 (*out)[3], s32* n, f32* d, f32* c, f32* b, f32* a);
+void StepPSysAndGetPoints(s32 rope, f32 (*out)[3], s32* n, const RVec3& gravity, const RVec3& up, const RVec3& b, const RVec3& a);
 void fn_801796CC(int kind, void* msg, int size);
 
 // Samples the fence rope and sends each linked post pair its span of points.
@@ -1198,24 +1198,8 @@ void SampleFenceRopePoints(void) {
     if (lbl_8055E5F0) {
         f32 out[0x13C][3];
         FenceMsg m;
-        f32 d[3];
-        f32 c[3];
-        f32 b[3];
-        f32 a[3];
         s32 n = 0x13C;
-        a[0] = 0.0f;
-        a[1] = 0.0f;
-        a[2] = 0.0f;
-        b[0] = 0.0f;
-        b[1] = 0.0f;
-        b[2] = 0.0f;
-        c[0] = 0.0f;
-        c[1] = 1.0f;
-        c[2] = 0.0f;
-        d[0] = 0.0f;
-        d[1] = -10000.0f;
-        d[2] = 0.0f;
-        StepPSysAndGetPoints(lbl_8055E5F0, out, &n, d, c, b, a);
+        StepPSysAndGetPoints(lbl_8055E5F0, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         for (int i = 0; i < lbl_8055E5EC; i++) {
             FencePole* next;
             FencePole* post;

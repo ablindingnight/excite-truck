@@ -832,7 +832,7 @@ public:
     RotationVec center;
     RotationVec3New rotation((0.0f),angle,(0.0f));
     RotationMatrix tmp;
-    Mat3FromEuler(&tmp, &rotation);
+    Mat3FromEuler(&tmp, rotation);
     Mat3Mul(&matrix.basis, &tmp, &matrix.basis);
     ModelFitBoundsNew bounds;
     GetModelBox(resource, &bounds);
@@ -1387,7 +1387,7 @@ int resource=AllocUIStyle(&spec);f->resource=resource;((WidgetFragment*)this)->h
 ChoicePoseNew pose;pose.basis.m[0][0]=(1.0f);pose.basis.m[0][1]=(0.0f);pose.basis.m[0][2]=(0.0f);pose.basis.m[1][0]=(0.0f);pose.basis.m[1][1]=(1.0f);pose.basis.m[1][2]=(0.0f);pose.basis.m[2][0]=(0.0f);pose.basis.m[2][1]=(0.0f);pose.basis.m[2][2]=(1.0f);pose.translation.v[0]=(0.0f);pose.translation.v[1]=(0.0f);pose.translation.v[2]=(0.0f);
 Vec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffsetNew(&pose,&input);
 float x,y,z;memcpy(&x,&desc->rx,4);memcpy(&y,&desc->ry,4);memcpy(&z,&desc->rz,4);
-if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)f->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);f->pose=CreateUIContext(&pose,(1.0f));}}
+if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)f->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);f->pose=CreateUIContext(&pose,(1.0f));}}
 CustomText::~CustomText(void) {WidgetFragment* self=(WidgetFragment*)this;RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)self;if(f->pose){DeleteUIContext(f->pose);f->pose=0;}ReleaseUIStyleRecord(f->resource);}
 void CustomText::Slot28(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)((WidgetFragment*)this);if(f->pose){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->pose,context);AppendNodeToUIList(&scope);}UILabel::Slot28();if(f->pose)UpdateTopSlot();}
 Column::Column(FormattedChoiceDescriptor* desc, UITable* provider, int column) : UIWidget((WidgetDesc*)desc) { WidgetFragment* self=(WidgetFragment*)this;InitColumnWidget(self,desc->width,desc->height,provider,column,desc->name,desc->font,desc->option90,desc->optiona4,desc->option94,desc->option98,(int)desc->lineHeight,desc->option84);}
@@ -2381,7 +2381,7 @@ void CircleList::Slot28(void) {
                 Vec input = {x, y, 0.0f};
                 ChoiceApplyOffsetNew(&dst->xf, &input);
                 float angleProduct = scale * pos; Vec rotation = {0.0f, 0.0f, angleProduct + base};
-                Mat3FromEuler(&m, (const RotationVec*)&rotation);
+                Mat3FromEuler(&m, *(const RotationVec*)&rotation);
                 Mat3Mul(&dst->xf.basis, &m, &dst->xf.basis);
                 AppendNodeToUIList(dst);
                 DrawColoredText(one, self->font, (0.0f), self->radius, self->color, 9, (1.0f), (0.0f), (1.0f));
@@ -2504,7 +2504,7 @@ int FadeButton::Slot6C(int key) {
     WidgetFragment* self = (WidgetFragment*)this;int* focus=(int*)self->unknown258;if(focus&&(int)self->label!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
 TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) { WidgetFragment* self=(WidgetFragment*)this;ResourceTextPrefix* f=(ResourceTextPrefix*)self;strcpy(f->text,"");f->localized=0;switch(desc->fielda0){case 0:f->localized=1;strcpy(f->text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(f->text,"Continued on %c%d",first,second);break;}}if(context)f->context=context;else f->context=(int)GetLocalizedString((const char*)desc+0x20);f->resource=gTextGetFont((const char*)desc+0x40);f->style=desc->style90;f->flags=desc->flags;f->scale=desc->scale/(float)GetGTextFontHeight(f->resource);f->owned=0;f->asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))InitTextBoxRotation(self,x,y,z);}
 TextBox::~TextBox(void) {WidgetFragment* self=(WidgetFragment*)this;AssetFormatPrefix* f=(AssetFormatPrefix*)self;if(f->owned)DeleteUIContext(f->asset);ReleaseGTextFont(f->resource);f->resource=0;f->first=0;strcpy(f->text,"");}
-void InitTextBoxRotation(WidgetFragment* self,float x,float y,float z){ResourceTextPrefix* f=(ResourceTextPrefix*)self;f->owned=1;f->asset=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
+void InitTextBoxRotation(WidgetFragment* self,float x,float y,float z){ResourceTextPrefix* f=(ResourceTextPrefix*)self;f->owned=1;f->asset=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void DrawTextJustified(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
 static inline const char* NextResourceTextGlyphNew(const char* p){const unsigned char* u=(const unsigned char*)p;if((*u&0xf0)==0xe0)return p+3;if((*u&0xe0)==0xc0)return p+2;return p+1;}
 // NonMatching: text origin uses F24 instead of the original F25 (four instruction words).
@@ -2725,7 +2725,7 @@ int MenuBtn::Slot88(void) {SelectionActionPrefix* f=(SelectionActionPrefix*)((Wi
 RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) { WidgetFragment* self=(WidgetFragment*)this;CenteredImagePrefix* f=(CenteredImagePrefix*)self;f->image=gxGetImage(desc->name);if(!f->image)DebugPrint("RotImage: couldn't find image %s!",desc->name);f->asset=CreateIdentityUIContext();CalculateScreenPosition(&f->x,&f->y,self->left,self->top);f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;f->value=desc->field9c;}
 RotImage::~RotImage(void) {WidgetFragment* self=(WidgetFragment*)this;GXAssetImage244Prefix* f=(GXAssetImage244Prefix*)self;if(f->asset)DeleteUIContext(f->asset);f->asset=0;if(f->image)ReleaseImage(f->image);f->image=0;}
 void RotImage::Slot28(void) {
-    WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;CenteredImagePrefix* f=(CenteredImagePrefix*)self;float time=CalculateTimeDelta();UIContext* m=f->asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, SpinAngle359(f->value,time/(30.0f)));RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,&rotation);Mat3Mul(target,&matrix,target);f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;if(f->image){InterpolateTransforms(&scope,f->asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,-f->width/2.0f,f->height/2.0f,(0.0f),f->width,f->height);UpdateTopSlot();}}
+    WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;CenteredImagePrefix* f=(CenteredImagePrefix*)self;float time=CalculateTimeDelta();UIContext* m=f->asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, SpinAngle359(f->value,time/(30.0f)));RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;if(f->image){InterpolateTransforms(&scope,f->asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,-f->width/2.0f,f->height/2.0f,(0.0f),f->width,f->height);UpdateTopSlot();}}
 ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {WidgetFragment* self=(WidgetFragment*)this;EffectImage351* f=(EffectImage351*)self;
  f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();
  f->mode=desc->field9c;if(!(f->mode>=0&&f->mode<=15))DebugPrint("Invalid type for ControlButtonImg! %d",f->mode);
@@ -2741,7 +2741,7 @@ ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {WidgetFragment*
 ControlButton::~ControlButton(void) {WidgetFragment* self=(WidgetFragment*)this;EffectImage351* f=(EffectImage351*)self;if(f->owned)DeleteUIContext(f->matrix);if(f->image)gArtForget(f->image);f->image=0;}
 void ControlButton::Slot28(void) {
     WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */SceneResourcePrefix* f=(SceneResourcePrefix*)self;if(f->owned){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->asset,context);AppendNodeToUIList(&scope);}CalculateScreenPosition(&f->x,&f->y,self->left,self->top);if(f->model&&f->frame>=0&&f->frame<15)DrawArtPictureRect(f->model, f->x, f->y, (0.0f), f->width, f->height, f->frame, 0xffffffffu);if(f->owned)UpdateTopSlot();}
-void fn_80227044(WidgetFragment* self,float x,float y,float z){AssetRotationPrefix* f=(AssetRotationPrefix*)self;f->owned=1;f->matrix=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->matrix->xf.basis;Mat3FromEuler(&matrix,(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
+void fn_80227044(WidgetFragment* self,float x,float y,float z){AssetRotationPrefix* f=(AssetRotationPrefix*)self;f->owned=1;f->matrix=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->matrix->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
   WidgetFragment* self=(WidgetFragment*)this;TimedImage349* f=(TimedImage349*)self;
  CalculateScreenPosition(&f->x,&f->y,self->left,self->top);f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();
@@ -2813,7 +2813,7 @@ void ColorBackground::Slot28(void) {
         transformInput.y = (0.0f);
         transformInput.z = image->rotationAngle;
         rotationPose = image->pose;
-        Mat3FromEuler((RotationMatrix*)&rotationMatrix, (RotationVec*)&transformInput);
+        Mat3FromEuler((RotationMatrix*)&rotationMatrix, transformInput);
         Mat3Mul(&rotationPose->xf.basis, &rotationMatrix, &rotationPose->xf.basis);
         transformInput.SetZYX((0.0f),(float)gLayoutHeight/2.0f,(float)gLayoutWidth/2.0f);
         secondPose = image->pose;

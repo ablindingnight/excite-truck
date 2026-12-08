@@ -376,13 +376,13 @@ void CarUIModel::SetPose(const CarUIFrame* f, const f32* wy, const f32* steer) {
             a.x = 0.0f;
             a.y = 3.1415927f;
             a.z = 0.0f;
-            Mat3FromEuler((Mat3*)&r, (const Vec3*)&a);
+            Mat3FromEuler((Mat3*)&r, a);
             Mat3Mul((Mat3*)&w, (const Mat3*)&r, (const Mat3*)&w);
         }
         b.x = steer[i] * (left ? 1.0f : -1.0f);
         b.y = 0.0f;
         b.z = 0.0f;
-        Mat3FromEuler((Mat3*)&r2, (const Vec3*)&b);
+        Mat3FromEuler((Mat3*)&r2, b);
         Mat3Mul((Mat3*)&w, (const Mat3*)&r2, (const Mat3*)&w);
         wheels[i] = w;
     }
@@ -964,14 +964,14 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         a.y = yaw;
         a.z = 0.0f;
         Mtx33 ry;
-        Mat3FromEuler((Mat3*)&ry, (const Vec3*)&a);
+        Mat3FromEuler((Mat3*)&ry, a);
         Mat3Mul((Mat3*)&cam, (const Mat3*)&ry, (const Mat3*)&cam);
         ValVec3 b;
         b.x = pitch;
         b.y = 0.0f;
         b.z = 0.0f;
         Mtx33 rx;
-        Mat3FromEuler((Mat3*)&rx, (const Vec3*)&b);
+        Mat3FromEuler((Mat3*)&rx, b);
         Mat3Mul((Mat3*)&cam, (const Mat3*)&rx, (const Mat3*)&cam);
         f32 rideHeightv = model->rideHeight;
         cam.pos.y -= rideHeightv;

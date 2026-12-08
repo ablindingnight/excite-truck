@@ -95,7 +95,7 @@ void UpdateBoatTransforms(void) {
         ang.x = roll;
         ang.y = 0.0f;
         ang.z = roll;
-        Mat3FromEuler((Mat3*)&rot, (const Vec3*)&ang);
+        Mat3FromEuler((Mat3*)&rot, ang);
         Mat3Mul((Mat3*)&m, (const Mat3*)&rot, (const Mat3*)&m);
         ValVec3& pos = m.origin;
         pos.x += b.pos.x;

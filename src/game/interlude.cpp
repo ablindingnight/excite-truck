@@ -608,7 +608,7 @@ void fn_801C3A3C(CarPlace* p, f32 h, f32 yaw) {
     e.y = yaw;
     e.z = 0.0f;
     Mat3 r;
-    Mat3FromEuler(&r, (const Vec3*)&e);
+    Mat3FromEuler(&r, e);
     Mat3Mul(&p->place.Mat(), &r, &p->place.Mat());
 }
 
@@ -1342,7 +1342,7 @@ void debug_event(void) {
                         ValVec3 euler;
                         euler.Set(0.0f, tp->yaw, 0.0f);
                         Mat3 r;
-                        Mat3FromEuler(&r, (const Vec3*)&euler);
+                        Mat3FromEuler(&r, euler);
                         Mat3Mul(&f.Mat(), &r, &f.Mat());
                         f32 ox = off.x;
                         f.origin.x += f.basis[0].x * ox;

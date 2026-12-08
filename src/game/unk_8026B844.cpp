@@ -234,10 +234,10 @@ void UpdateFlyCam(void) {
     Mat3* rot = (Mat3*)&gFreeCamPose.rot;
     rot->SetScale(1.0f);
     yawE.Set(0.0f, lbl_8055F4F4, 0.0f);
-    Mat3FromEuler(&yawM, &yawE);
+    Mat3FromEuler(&yawM, yawE);
     Mat3Mul(rot, &yawM, rot);
     pitchE.Set(-lbl_8055F4F8, 0.0f, 0.0f);
-    Mat3FromEuler(&pitchM, &pitchE);
+    Mat3FromEuler(&pitchM, pitchE);
     Mat3Mul(rot, &pitchM, rot);
 }
 
@@ -592,7 +592,7 @@ void UpdateDebugCamera(int player) {
         }
         const CamRot* rot = &gFreeCamPose.rot;
         CamAddRotated(gFreeCamPose.pos, lbl_8049A1F0, rot);
-        Mat3FromEuler((Mat3*)&m, (const Vec3*)&lbl_8049A1FC);
+        Mat3FromEuler((Mat3*)&m, *(const Vec3*)&lbl_8049A1FC);
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&m, (const Mat3*)&gFreeCamPose.rot);
     } else if (pad.w44[3] & 0x10) {
         // Orbit: the left stick turns about the vertical and tilts, the d-pad moves.
@@ -651,10 +651,10 @@ void UpdateDebugCamera(int player) {
         lbl_8055F510 = target + 0.95f * (lbl_8055F510 - target);
         RotReset(&gFreeCamPose);
         CamSet(&yawE, 0.0f, yaw, 0.0f);
-        Mat3FromEuler((Mat3*)&yawM, (const Vec3*)&yawE);
+        Mat3FromEuler((Mat3*)&yawM, *(const Vec3*)&yawE);
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&yawM, (const Mat3*)&gFreeCamPose.rot);
         CamSet(&pitchE, -lbl_8055F510, 0.0f, 0.0f);
-        Mat3FromEuler((Mat3*)&pitchM, (const Vec3*)&pitchE);
+        Mat3FromEuler((Mat3*)&pitchM, *(const Vec3*)&pitchE);
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&pitchM, (const Mat3*)&gFreeCamPose.rot);
         x = OrbitKeys(pad, 0.0f, speed, z);
         CamSet(&v, x, ZeroN(), z);
@@ -713,7 +713,7 @@ void UpdateDebugCamera(int player) {
                     CamVec e;
                     CamVec v;
                     CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y0), turn * ApplyFlyPadDeadzone(pad.x0), roll * turn);
-                    Mat3FromEuler((Mat3*)&m, (const Vec3*)&e);
+                    Mat3FromEuler((Mat3*)&m, *(const Vec3*)&e);
                     Mat3Mul((Mat3*)&(&gFreeCamPose)->rot, (const Mat3*)&m, (const Mat3*)&(&gFreeCamPose)->rot);
                     CamSet(&v, pad.y1 * speed, 0.1f * (lift * speed), -pad.x1 * speed);
                     CamMove((&gFreeCamPose), &v);
@@ -749,7 +749,7 @@ void UpdateDebugCamera(int player) {
                     CamVec e;
                     CamVec v;
                     CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y0), turn * ApplyFlyPadDeadzone(pad.x0), roll * turn);
-                    Mat3FromEuler((Mat3*)&m, (const Vec3*)&e);
+                    Mat3FromEuler((Mat3*)&m, *(const Vec3*)&e);
                     Mat3Mul((Mat3*)&((CamFrame*)&gBlimpCamState)->rot, (const Mat3*)&m, (const Mat3*)&((CamFrame*)&gBlimpCamState)->rot);
                     CamSet(&v, pad.y1 * speed, 0.1f * (lift * speed), -pad.x1 * speed);
                     CamMove(((CamFrame*)&gBlimpCamState), &v);

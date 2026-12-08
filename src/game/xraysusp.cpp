@@ -214,7 +214,7 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
         turn.x = 0.0f;
         turn.y = 3.1415927f;
         turn.z = 0.0f;
-        Mat3FromEuler(&r, (const Vec3*)&turn);
+        Mat3FromEuler(&r, turn);
         Mat3Mul((Mat3*)&hub, &r, (Mat3*)&hub);
     }
     DrawWholeModel(s->hub, &hub);

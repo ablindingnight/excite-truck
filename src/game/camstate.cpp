@@ -30,15 +30,11 @@ void fn_80273B4C(u8* p) {
     CamRec* cr = (CamRec*)p;
     CarBody* car = cr->car;
     if (car) {
-        f32 euler[3];
         f32 side = car->f260C ? -1.0f : 1.0f;
         f32 zero = 0.0f;
         f32 ang = zero * DegToRad(45.0f);
-        euler[0] = zero;
-        euler[1] = ang * side;
-        euler[2] = zero;
         Mat3 rot;
-        Mat3FromEuler(&rot, (const Vec3*)euler);
+        Mat3FromEuler(&rot, RVec3(zero, ang * side, zero));
         Mat3Mul(&cr->pose.Mat(), &rot, &cr->pose.Mat());
     }
 }
@@ -88,8 +84,8 @@ void CalculateCameraPoseFromCar(u8* p) {
     CVec3 n;
     CVec3 pos;
     CsVec bounce;
-    f32 euler[3];
-    f32 flipEuler[3];
+    Vec3 euler;
+    Vec3 flipEuler;
     CVec3 w;
     if (c->b138) {
         c->v28.x = 0.0f;
@@ -147,16 +143,16 @@ void CalculateCameraPoseFromCar(u8* p) {
         c->pose.origin.z = c->pose.origin.z + c->carFrame.basis[1].z * g;
     }
     fn_80273B4C(p);
-    euler[0] = c->car->f5C0;
-    euler[1] = 0.0f;
-    euler[2] = 0.0f;
-    Mat3FromEuler(&rot, (const Vec3*)euler);
+    euler.x = c->car->f5C0;
+    euler.y = 0.0f;
+    euler.z = 0.0f;
+    Mat3FromEuler(&rot, euler);
     Mat3Mul(&c->pose.Mat(), &rot, &c->pose.Mat());
     if (c->car->f260C) {
-        flipEuler[0] = 0.0f;
-        flipEuler[1] = 3.1415927f;
-        flipEuler[2] = 0.0f;
-        Mat3FromEuler(&flip, (const Vec3*)flipEuler);
+        flipEuler.x = 0.0f;
+        flipEuler.y = 3.1415927f;
+        flipEuler.z = 0.0f;
+        Mat3FromEuler(&flip, flipEuler);
         Mat3Mul(&c->pose.Mat(), &flip, &c->pose.Mat());
     }
 }
@@ -199,7 +195,7 @@ void UpdateCameraFrameFromCar(u8* p) {
     euler[0] = 0.0f;
     euler[1] = 3.1415927f;
     euler[2] = 0.0f;
-    Mat3FromEuler(&rot, (const Vec3*)euler);
+    Mat3FromEuler(&rot, *(const Vec3*)euler);
     Mat3Mul(&cr->pose.Mat(), &rot, &cr->pose.Mat());
     v.x = 0.0f;
     v.y = 0.8f;
@@ -226,12 +222,8 @@ void UpdateOverheadCamera(u8* unused, u8* p) {
     cr->pose.origin.x = zero;
     cr->pose.origin.y = zero;
     cr->pose.origin.z = zero;
-    f32 axis[3];
-    axis[0] = 1.5707964f;
-    axis[1] = zero;
-    axis[2] = zero;
     Mat3 rot;
-    Mat3FromEuler(&rot, (const Vec3*)axis);
+    Mat3FromEuler(&rot, RVec3(1.5707964f, 0.0f, 0.0f));
     Mat3Mul(&cr->pose.Mat(), &rot, &cr->pose.Mat());
     cr->pose.origin.x = cr->carFrame.origin.x;
     cr->pose.origin.y = cr->carFrame.origin.y;

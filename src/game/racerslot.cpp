@@ -81,12 +81,8 @@ static inline void FollowStep(CameraRacerSlot* s, const ValVec3& d) {  // name u
 
 // name unproven
 static inline void Turn(Mat3* m, f32 x, f32 y, f32 z) {
-    f32 e[3];
-    e[0] = x;
-    e[1] = y;
-    e[2] = z;
     Mat3 r;
-    Mat3FromEuler(&r, (const Vec3*)e);
+    Mat3FromEuler(&r, RVec3(x, y, z));
     Mat3Mul(m, &r, m);
 }
 

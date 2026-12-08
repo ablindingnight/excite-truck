@@ -656,7 +656,7 @@ void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) 
     a.y = 0.0f;
     a.z = 0.0f;
     Mat3 r30;
-    Mat3FromEuler(&r30, (const Vec3*)&a);
+    Mat3FromEuler(&r30, a);
     Mat3Mul(mp, &r30, mp);
     BeginTexturedDrawWithMatrix(s->sun, &m);
     fn_802C8DB8(v, 4, idx.i, 6);

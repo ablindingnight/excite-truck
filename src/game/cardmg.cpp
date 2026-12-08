@@ -270,7 +270,7 @@ static inline void Scale(EVec* out, const EVec* v, f32 k) {
 // Turns m by the euler angles e (applied first).
 static inline void TurnEuler(DMat3* m, const EVec* e) {
     DMat3 r;
-    Mat3FromEuler((Mat3*)&r, (const Vec3*)e);
+    Mat3FromEuler((Mat3*)&r, *(const Vec3*)e);
     Mat3Mul((Mat3*)m, (Mat3*)&r, (Mat3*)m);
 }
 

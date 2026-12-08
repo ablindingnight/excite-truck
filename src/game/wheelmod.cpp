@@ -480,12 +480,12 @@ void PoseWheelFromState(WheelMod* w, const CarDrawWheel* s, const ValMatrix* m, 
     ValVec3 roll;
     roll.Set(0.0f, 0.0f, s->v18);
     Mat3 r;
-    Mat3FromEuler(&r, (const Vec3*)&roll);
+    Mat3FromEuler(&r, roll);
     Mat3Mul((Mat3*)&w->mtx, &r, (Mat3*)&w->mtx);
     ValVec3 steer;
     steer.Set(0.0f, s->steer + (left ? 0.0f : 3.1415927f), 0.0f);
     Mat3 r2;
-    Mat3FromEuler(&r2, (const Vec3*)&steer);
+    Mat3FromEuler(&r2, steer);
     Mat3Mul((Mat3*)&w->mtx, &r2, (Mat3*)&w->mtx);
     if (!((f32)__fabs(scale - 1.0f) <= __float_epsilon[0])) {
         w->mtx.basis[0].x *= scale;
@@ -578,7 +578,7 @@ void RotateWheelForSpin(WheelMod* w, int lod, f32 spin) {
         a.y = 0.0f;
         a.z = 0.0f;
         Mat3 r;
-        Mat3FromEuler(&r, (const Vec3*)&a);
+        Mat3FromEuler(&r, a);
         Mat3Mul((Mat3*)&m, &r, (Mat3*)&m);
     }
     f32 k = w->cls->scale;
