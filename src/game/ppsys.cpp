@@ -559,7 +559,7 @@ static inline int CountOrAll(int n, PSys* s) {
 
 // The body of fn_801C28A8 (inline, name unproven): its vectors are declared where they are constructed; as an
 // inline body their stack slots ascend in construction order (sum, force, was, p, q, prev, v, d), as in retail.
-static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, const RVec3* spin, int first, int last,
+static inline void BoxPush(PSys* s, const RMtx* m, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
                  RVec3* center, RVec3* push) {
     int n = CountOrAll(last, s);
     VPos sum(0.0f, 0.0f, 0.0f);
@@ -570,9 +570,9 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
             continue;
         }
         f32 w = s->w30[i];
-        f32 ex = 0.254f + (half->x + w);
-        f32 ey = 0.254f + (half->y + w);
-        f32 ez = 0.254f + (half->z + w);
+        f32 ex = 0.254f + (half.x + w);
+        f32 ey = 0.254f + (half.y + w);
+        f32 ez = 0.254f + (half.z + w);
         RVec3 was;
         fn_80144D64(&was, &s->pos[i]);
         Vec3Storage p;
@@ -580,7 +580,7 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
         Vec3Storage q;
         Vec3Storage prev;
         RVec3 v;
-        fn_80144D64(&v, vel);
+        fn_80144D64(&v, &vel);
         AddScaledVec3(&prev, &s->old[i], &v, 1.0f / 60.0f);
         InverseTransformPoint(&q, &prev, m);
         if (GetAbsoluteValue(p.x) < ex && GetAbsoluteValue(p.y) < ey && GetAbsoluteValue(p.z) < ez) {
@@ -618,7 +618,7 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
     }
 }
 
-void fn_801C28A8(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, const RVec3* spin, int first, int last,
+void fn_801C28A8(PSys* s, const RMtx* m, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
                  RVec3* center, RVec3* push) {
     BoxPush(s, m, half, vel, spin, first, last, center, push);
 }

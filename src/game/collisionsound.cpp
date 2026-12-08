@@ -150,12 +150,12 @@ void fn_801B34A4(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(lbl_80435C50,0,
 // Preserve the by-value position copy in the sound packet construction.
 #pragma push
 #pragma opt_propagation off
-void ProcessCollisionResponse(Contact* first,Contact* second,const V3* position,const V3* inputA,const V3* inputB,int kind){
- V3 vectorA=*inputA;V3 vectorB=*inputB;
+void ProcessCollisionResponse(Contact* first,Contact* second,const V3& position,const V3& inputA,const V3& inputB,int kind){
+ V3 vectorA=inputA;V3 vectorB=inputB;
  if(!first->body){Contact* temp=first;first=second;second=temp;ScaleVInto(vectorA,-1.0f,vectorA);ScaleVInto(vectorB,-1.0f,vectorB);if(second)kind=second->kind;}
  V3 firstVelocity,relative,secondVelocity;
- ((RigidBody*)first->body)->VelAt((RVec3*)&firstVelocity,(const RVec3*)position);
- if(second&&second->body)((RigidBody*)second->body)->VelAt((RVec3*)&secondVelocity,(const RVec3*)position);
+ ((RigidBody*)first->body)->VelAt((RVec3*)&firstVelocity,(const RVec3*)&position);
+ if(second&&second->body)((RigidBody*)second->body)->VelAt((RVec3*)&secondVelocity,(const RVec3*)&position);
  else{secondVelocity.x=0.0f;secondVelocity.y=0.0f;secondVelocity.z=0.0f;}
  relative.x=firstVelocity.x-secondVelocity.x;relative.y=firstVelocity.y-secondVelocity.y;relative.z=firstVelocity.z-secondVelocity.z;
  float impact=PSVECDotProduct(&vectorB,&vectorA);
@@ -187,24 +187,24 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const V3* position,
   message.velocity.x = sumx;
   message.velocity.y = sumy;
   message.velocity.z = sumz;
-  message.vectorA=vectorA;message.position=*position;message.vectorB=vectorB;message.kind=kind;message.car=firstCar->id;
+  message.vectorA=vectorA;message.position=position;message.vectorB=vectorB;message.kind=kind;message.car=firstCar->id;
   fn_801796CC(1,(const Message*)&message,0x38);
   CollisionMessage queued=message;fn_801B5360(15,&queued,0x38);
   if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->id;fn_801796CC(1,(const Message*)&message,0x38);CollisionMessage queuedOther=message;fn_801B5360(15,&queuedOther,0x38);}
  }
  if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&IsCarAgainstWorld(first,kind)){
-  SurfaceMessage surface;surface.position=*position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;fn_801796CC(0,(const Message*)&surface,0x20);
+  SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;fn_801796CC(0,(const Message*)&surface,0x20);
  }
  if(firstCar&&kind<8&&lbl_80435C50[firstCar->id]<gPhysicsFrame){
-  EffectMessage effect;effect.position=*position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;fn_801796CC(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=gPhysicsFrame;
+  EffectMessage effect;effect.position=position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;fn_801796CC(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=gPhysicsFrame;
  }
- if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,position,&vectorA);fn_801B3084(firstCar,other,position,&vectorA);}
+ if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);fn_801B3084(firstCar,other,&position,&vectorA);}
  V3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
  if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),250000.0f)){
   float magnitude=PSVECMag(&magnitudeVector);float capped=CollisionMin(35000.0f,magnitude);
   float amplitude=0.3f+0.7f*(capped/35000.0f);
-  SoundMessage message(1234,*position,amplitude);fn_801B5360(1,&message,0x14);
-  PlayCollisionSound(gCollisionSoundManagerPtr,(const Vec3*)position,first,second,kind,amplitude);
+  SoundMessage message(1234,position,amplitude);fn_801B5360(1,&message,0x14);
+  PlayCollisionSound(gCollisionSoundManagerPtr,(const Vec3*)&position,first,second,kind,amplitude);
  }
 }
 #pragma pop
