@@ -301,17 +301,13 @@ void UpdateWaterRings(void) {
     f32 k = fn_802BEFB4();
     lbl_8055FAF8 += k * GetWorldFrameTime();
     RingTable rings = {{
-        {0.65f, 0.0f, 0.0f}, {0.65f, 0.25f, 2.07345128f}, {0.65f, 0.5f, 4.1783185f},
+        {0.65f, 0.0f, 0.0f}, {0.65f, 0.25f, 0.66f * 3.1415927f}, {0.65f, 0.5f, 1.33f * 3.1415927f},
     }};
     PushCameraDepthScale(1.01f);
     fn_802D3D6C();
     for (u32 i = 0; i < 3; i++) {
         f32 a = fmod(lbl_8055FAF8 + rings.r[i].phase, 6.2831855f);
-        f32 w;
-        f32 c = cos(a);
-        w = 1.0f - rings.r[i].scale;
-        f32 s = MaxF(MinF(1.0f, InvLerp(-1.0f, 1.0f, c)), 0.0f);
-        f32 h = Lerp(0.0f, w, s);
+        f32 h = LerpRange(-1.0f, 1.0f, 0.0f, 1.0f - rings.r[i].scale, cos(a));
         TexMtx m = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 0.0f}}};
         f32 top = h + rings.r[i].scale;
         f32 inv = 1.0f / rings.r[i].scale;
