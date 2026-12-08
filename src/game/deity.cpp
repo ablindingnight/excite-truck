@@ -564,7 +564,7 @@ void UpdateStuckTimer(DeityCar* c) {
         c->stuck = 0;
     }
     bool over = (f32)c->stuck > 29.97f;
-    SetFlagBit((u32*)((u8*)c + 0x4), 4, over);
+    SetFlagBit(&c->state.flags, 4, over);
 }
 
 }  // extern "C"
@@ -761,7 +761,7 @@ void DeityCar::Update(void) {
     }
     line->Update(&p);
     IdealFollower* f = follower;
-    if (*((u8*)f + 0x64)) {
+    if (f->flag) {
         SetRank(index);
     } else {
         SetRank(GetAbsoluteIlpos(f, &f->il));
