@@ -528,9 +528,9 @@ static inline void MadT(Vec* o, const Vec* a, const Vec* b, f32 s) {
     o->z = a->z + b->z * s;
 }
 // Helper name unproven: arguments read right to left, stores left to right.
-static inline void SetVP(ValPoint* p, f32 x, f32 y) {
-    p->x = x;
-    p->y = y;
+static inline void SetPt(ValPoint* o, f32 x, f32 y) {
+    o->x = x;
+    o->y = y;
 }
 extern "C" void SplashCarInWater(WaterCar* car) {
     for (int i = 0; i < 4; i++) {
@@ -557,7 +557,7 @@ extern "C" void SplashCarInWater(WaterCar* car) {
         up = 5.0f < up ? 5.0f : up;
         ValPoint flat;
         MadT(&v, &v, &car->axes[1], up);
-        SetVP(&flat, car->vel.x, car->vel.z);
+        SetPt(&flat, car->vel.x, car->vel.z);
         f32 s = SqrtF(flat.x * flat.x + flat.y * flat.y);
         int n = (int)(0.25f * s) < 6 ? (int)(0.25f * s) : 6;
         for (int k = 0; k < n; k++) {
@@ -805,11 +805,6 @@ void AddWaterPoolHeight(WaterPool* p, int x, int y, f32 amount) {
 }
 
 static inline f32 Dot2(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
-
-static inline void SetPt(ValPoint* o, f32 x, f32 y) {
-    o->x = x;
-    o->y = y;
-}
 
 int IsPointInWaterPool(WaterPool* p, const Vec* at) {
     int in = 0;
