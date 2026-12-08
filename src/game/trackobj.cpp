@@ -34,17 +34,7 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 double sqrt(double x);
 }
 
-static inline void StrNCopy(char* dst, const char* src, int len) {
-    char* d = dst;
-    int n = len;
-    const char* s = src;
-    while ((*d++ = *s++) != 0) {
-        if (--n <= 0) {
-            d[-1] = 0;
-            break;
-        }
-    }
-}
+#include "game/strcopy.h"
 
 #include "game/strcat.h"
 
@@ -647,7 +637,7 @@ ObjDesc* ParseObjectDescription(ValueNode* vn, const PlainValMatrix* parent, int
         }
     }
     if (!IsCompositeType(type)) {
-        StrNCopy(d->model, vn->GetValue("model"), sizeof(d->model));
+        SafeStrCopy(d->model, vn->GetValue("model"), sizeof(d->model));
         d->hasFrame = InitializeFrameFromLocal(&d->frame, vn, parent);
         CalculateDropHeight(vn, d);
         d->forbidden = vn->GetBool("forbidden_in_objects_file", 0);
@@ -658,7 +648,7 @@ ObjDesc* ParseObjectDescription(ValueNode* vn, const PlainValMatrix* parent, int
         d->drop = vn->GetFloat("drop_height", d->drop);
     }
     if (named) {
-        StrNCopy(d->name, vn->GetValue("name"), sizeof(d->name));
+        SafeStrCopy(d->name, vn->GetValue("name"), sizeof(d->name));
     }
     return d;
 }
@@ -788,10 +778,10 @@ static inline void ReadShape(ObstacleDesc* d, ValueNode* vn) {
         d->shape.f[1] = vn->GetFloat("ring_rad");
         break;
     case 10:
-        StrNCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
+        SafeStrCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
         if (!d->shape.name[0]) {
             char* dot;
-            StrNCopy(d->shape.name, vn->GetString("model", ""), 16);
+            SafeStrCopy(d->shape.name, vn->GetString("model", ""), 16);
             dot = strrchr(d->shape.name, '.');
             if (dot) {
                 *dot = 0;
@@ -800,10 +790,10 @@ static inline void ReadShape(ObstacleDesc* d, ValueNode* vn) {
         }
         break;
     case 20:
-        StrNCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
+        SafeStrCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
         if (!d->shape.name[0]) {
             char* dot;
-            StrNCopy(d->shape.name, vn->GetString("model", ""), 16);
+            SafeStrCopy(d->shape.name, vn->GetString("model", ""), 16);
             dot = strrchr(d->shape.name, '.');
             if (dot) {
                 *dot = 0;
@@ -837,7 +827,7 @@ static inline void ReadShape(ObstacleDesc* d, ValueNode* vn) {
         break;
     }
     case 21: {
-        StrNCopy(&d->shape.name[0x14], vn->GetValue("model"), 16);
+        SafeStrCopy(&d->shape.name[0x14], vn->GetValue("model"), 16);
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("y_rad", d->shape.f[0]);
         ((PVec*)&d->shape.f[2])->Set(vn->GetVec3("offset"));
@@ -1464,10 +1454,10 @@ void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* vn) {
         d->shape.f[1] = vn->GetFloat("ring_rad");
         break;
     case 10:
-        StrNCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
+        SafeStrCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
         if (!d->shape.name[0]) {
             char* dot;
-            StrNCopy(d->shape.name, vn->GetString("model", ""), 16);
+            SafeStrCopy(d->shape.name, vn->GetString("model", ""), 16);
             dot = strrchr(d->shape.name, '.');
             if (dot) {
                 *dot = 0;
@@ -1476,10 +1466,10 @@ void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* vn) {
         }
         break;
     case 20:
-        StrNCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
+        SafeStrCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
         if (!d->shape.name[0]) {
             char* dot;
-            StrNCopy(d->shape.name, vn->GetString("model", ""), 16);
+            SafeStrCopy(d->shape.name, vn->GetString("model", ""), 16);
             dot = strrchr(d->shape.name, '.');
             if (dot) {
                 *dot = 0;
@@ -1513,7 +1503,7 @@ void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* vn) {
         break;
     }
     case 21: {
-        StrNCopy(&d->shape.name[0x14], vn->GetValue("model"), 16);
+        SafeStrCopy(&d->shape.name[0x14], vn->GetValue("model"), 16);
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("y_rad", d->shape.f[0]);
         ((PVec*)&d->shape.f[2])->Set(vn->GetVec3("offset"));
