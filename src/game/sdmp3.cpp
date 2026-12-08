@@ -539,10 +539,6 @@ int ValidateMp3Format(MP3Info* info, int strict) {
     return ok;
 }
 
-// MPEG frame sync test. A macro, not an inline: retail tests the bytes directly with no 0/1 result in a register.
-#define SyncAt(b) ((b)[0] == 0xFF && ((b)[1] & 0xE0) == 0xE0)
-#define SyncIdx(p, k) ((p)[k] == 0xFF && ((p)[(k) + 1] & 0xE0) == 0xE0)
-
 // The smaller of two ints, written with returns: MWCC keeps both arms behind the branch for this form, as retail
 // does at every use below; a ?: or an if/else assignment is turned into a select that loads one arm early.
 static inline int Min(int a, int b) {  // name unproven
