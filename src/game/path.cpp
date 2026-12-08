@@ -43,20 +43,6 @@ ModuleTag lbl_8055E970;
 
 extern "C" {
 
-/* Helper name unproven. The count uses separate byte temporaries. */
-static inline void SwapPathCount(RecPath* path) {
-#if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
-    return;  // PC: the little-endian file data is already native (see byteswap.h)
-#endif
-    u8* p = (u8*)&path->count;
-    u8 first = p[0];
-    p[0] = p[3];
-    p[3] = first;
-    u8 second = p[1];
-    p[1] = p[2];
-    p[2] = second;
-}
-
 PathFile* fn_801D9CC4(const char* name) {
     s32 version = 0;
     u8 swapped = 0;
@@ -77,7 +63,7 @@ PathFile* fn_801D9CC4(const char* name) {
         SwapWord(&f->count);
         for (i = 0; i < f->count; ++i) {
             p = &f->paths[i];
-            SwapPathCount(p);
+            SwapWord(&p->count);
             SwapWord(&p->keys);
             p->keys = (PathKey*)((u8*)f + (u32)p->keys);
             for (j = 0; j < p->count; j++) {
