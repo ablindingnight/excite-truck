@@ -4,6 +4,7 @@
 // (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect
 // ripple pass. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/blendpair.h"
 #include "game/gxtex.h"
 #include "game/surf.h"
 #include <revolution/GX/GXTypes.h>
@@ -103,8 +104,6 @@ struct Batch {
 
 }  // namespace
 
-static inline u16 TexShort(int v) { return v; }
-
 
 static inline GXColor Rgba(u8 r, u8 g, u8 b, u8 a) {
     GXColor c;
@@ -117,9 +116,9 @@ static inline GXColor Rgba(u8 r, u8 g, u8 b, u8 a) {
 
 
 ModuleTag lbl_8055FE90;
-u16 lbl_8055FE98 = TexShort(0x100);
-u16 lbl_8055FE9A = TexShort(0x405);
-u16 lbl_8055FE9C = TexShort(0x401);
+static const u16 lbl_8055FE98 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 lbl_8055FE9A = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 lbl_8055FE9C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u8 lbl_8055FE9E;   // tev setup dirty
 s32 lbl_8055FEA0;  // last tev alpha
 s32 lbl_8055FEA4;  // bound layers

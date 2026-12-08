@@ -4,6 +4,7 @@
 // on-screen size, discarding the least useful ones a couple of frames later. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/blendpair.h"
 #include "game/asyncres.h"
 #include "game/byteswap.h"
 #include "game/strcopy.h"
@@ -268,12 +269,10 @@ struct TexCache {
 }  // namespace
 
 
-static inline u16 TexShort(int v) { return v; }
-
 ModuleTag lbl_8055FCA0;
-u16 lbl_8055FCA8 = TexShort(0x100);
-extern const u16 lbl_8055FCAA = TexShort(0x405);
-u16 lbl_8055FCAC = TexShort(0x401);
+static const u16 lbl_8055FCA8 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 lbl_8055FCAA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 lbl_8055FCAC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 TexListEntry* lbl_8055FCB0;
 s32 lbl_8055FCB4;     // null texture
 s32 lbl_8055FCB8;     // bound texture

@@ -3,6 +3,7 @@
 // car list for the effect callbacks, reads each car's efx.val, and owns the effects random
 // number generator. Names are guesses apart from the allocation tags and messages.
 #include "game/common.h"
+#include "game/blendpair.h"
 #include "game/vecmatrix.h"
 #include "game/carinfo.h"
 #include "macros.h"
@@ -301,10 +302,9 @@ extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
 ModuleTag lbl_8055F6A8;
-static inline s16 EfxS(s16 v) { return v; }  /* Helper name unproven */
-extern const s16 lbl_8055F6B0 = EfxS(0x100);
-extern const s16 lbl_8055F6B2 = EfxS(0x405);
-extern const s16 lbl_8055F6B4 = EfxS(0x401);
+static const u16 lbl_8055F6B0 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 lbl_8055F6B2 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 lbl_8055F6B4 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 extern const f32 lbl_8055F6B8 = DegToRad(45.0f);
 u8 lbl_8055F6BC;
 s32 lbl_8055F6C0;      // callback count

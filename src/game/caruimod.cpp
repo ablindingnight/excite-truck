@@ -2,6 +2,7 @@
 // efx bone mesh read from the car's .car folder), its resource loader and the menu state that
 // draws it. Names are guesses apart from the file names, value keys and messages.
 #include "game/common.h"
+#include "game/blendpair.h"
 #include "game/tadds.h"
 #include "game/wheelsetup.h"
 #include "game/mtx33.h"
@@ -637,10 +638,9 @@ struct WheelHit {
 WheelHit lbl_80344890[4] = {{"lf", 0.0f, 0.0f}, {"rf", 0.0f, 0.0f}, {"lr", 0.0f, 0.0f}, {"rr", 0.0f, 0.0f}};
 
 ModuleTag lbl_8055F318;
-inline s16 MakeS16(s16 v) { return v; }
-extern const u16 lbl_8055F320 = MakeS16(0x100);
-extern const u16 lbl_8055F322 = MakeS16(0x405);
-extern const u16 lbl_8055F324 = MakeS16(0x401);
+static const u16 lbl_8055F320 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 lbl_8055F322 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 lbl_8055F324 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 extern const u32 lbl_8055F328 = MakeILPos(0xFFFF, 0);
 UnkStatic123 lbl_80498DF0;
 extern const u32 lbl_8055F32C = MakeILPos(0x7F00, 0);

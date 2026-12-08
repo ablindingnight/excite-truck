@@ -1,6 +1,7 @@
 // ROM font text (0x802DACD4-0x802DB2A0): loads the console's ROM font and draws boot-screen
 // messages with it straight onto a cleared screen. Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/blendpair.h"
 #include <revolution/OS/OSFont.h>
 #include "game/gxcanvas.h"
 
@@ -14,8 +15,6 @@ void fn_80128658(void* p);                     // MemFree
 }
 
 #include "game/unkstatics16.h"
-
-inline s16 MakeS16(s16 v) { return v; }
 
 // Unit-local (port ODR: other units define a different TexImage).
 namespace {
@@ -61,9 +60,9 @@ void fn_802CED50(int x, int y, int w, int h);
 }
 
 ModuleTag lbl_8055FE68;
-s16 lbl_8055FE70 = MakeS16(0x100);
-extern const s16 lbl_8055FE72 = MakeS16(0x405);
-s16 lbl_8055FE74 = MakeS16(0x401);
+static const u16 lbl_8055FE70 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 lbl_8055FE72 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 lbl_8055FE74 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 void* lbl_8055FE78;  // font data
 void* lbl_8055FE7C;  // font sheet
 void* lbl_8055FE80;  // font texture

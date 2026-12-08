@@ -1,10 +1,9 @@
 // Video setup (0x802C2A48-0x802C2CAC): picks the video mode, brings up and tears down the
 // graphics modules, and keeps the clear color. Names are guesses.
 #include "game/common.h"
+#include "game/blendpair.h"
 
 #include "game/unkstatics16.h"
-
-inline s16 MakeS16(s16 v) { return v; }
 
 struct VidModeInfo {
     u32 width;
@@ -53,11 +52,9 @@ u32 lbl_8055CFF4 = 480;  // screen height
 extern u8 lbl_8055CFF8;
 
 ModuleTag lbl_8055FB88;
-// Three shorts shared by many units (a common header). The target stores 0x401 before 0x405;
-// no declaration form tried yet reproduces that order, so this unit stays NonMatching.
-s16 lbl_8055FB90 = MakeS16(0x100);
-extern const s16 lbl_8055FB92 = MakeS16(0x405);
-s16 lbl_8055FB94 = MakeS16(0x401);
+static const u16 lbl_8055FB90 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 lbl_8055FB92 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 lbl_8055FB94 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u32 lbl_8055FB98;
 s32 lbl_8055FB9C;
 s32 lbl_8055FBA0;

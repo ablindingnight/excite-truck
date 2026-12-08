@@ -1,6 +1,7 @@
 // Debug LOD page (0x801E45CC-0x801E4A2C): a debug-menu page showing the LOD factor, the selected car
 // and wheel, the wireframe and cache flags, with key handlers for them. Names are guesses.
 #include "game/common.h"
+#include "game/blendpair.h"
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
@@ -19,8 +20,6 @@ void fn_802E4CDC(void);
 
 #include "game/unkstatics16.h"
 #include "game/makeilpos.h"
-
-inline s16 MakeS16(s16 v) { return v; }
 
 struct DbgLog {
     char text[0x80];
@@ -42,9 +41,9 @@ bool lbl_8055AEDC = true;
 
 ModuleTag lbl_8055EA70;
 extern const u32 lbl_8055EA78 = MakeILPos(0xFFFF, 0);
-s16 lbl_8055EA7C = MakeS16(0x100);
-extern const s16 lbl_8055EA7E = MakeS16(0x405);
-extern const s16 lbl_8055EA80 = MakeS16(0x401);
+static const u16 lbl_8055EA7C = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 lbl_8055EA7E = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 lbl_8055EA80 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u32 lbl_8055EA84 = MakeILPos(0x7F00, 0);
 const char* lbl_8055EA88;
 bool lbl_8055EA8C;

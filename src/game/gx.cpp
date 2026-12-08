@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/blendpair.h"
 #include "game/texstate.h"
 #include <revolution/GX/GXTypes.h>
 #include <revolution/GX/GXAttr.h>
@@ -302,10 +303,9 @@ extern s32 __float_epsilon[];  // FLT_EPSILON
 #define FEPS (*(f32*)__float_epsilon)
 
 ModuleTag lbl_8055FD00;
-static inline u16 BlendKey(int v) { return v; }
-extern const u16 lbl_8055FD08 = BlendKey(0x100);
-u16 lbl_8055FD0A = BlendKey(0x405);
-u16 lbl_8055FD0C = BlendKey(0x401);
+static const u16 lbl_8055FD08 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 lbl_8055FD0A = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 lbl_8055FD0C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 PointLight lbl_804CA088[7];
 GXLightObj lbl_804CA118[7];
 PlainValMatrix lbl_804CA2D8;
