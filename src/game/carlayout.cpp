@@ -3,6 +3,7 @@
 // from the keys and messages.
 #include "game/common.h"
 #include "game/carlayout.h"
+#include "game/units.h"
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
@@ -77,7 +78,7 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
                 SetInches(&b->center, mod->GetVec3("link_center"));
                 b->welded = node->GetBool("is_welded", 0);
                 b->weakness = node->GetFloat("weakness");
-                b->dmgDist = node->GetFloat("dmg_dist", 0.2032f);
+                b->dmgDist = node->GetFloat("dmg_dist", In(8.0f));
             } else {
                 DebugPrint("layout: WARNING: Car \"%s\" using bad bone info for bone %d", car, i);
                 SetBoneDefaultBounds(b);

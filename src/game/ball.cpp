@@ -497,7 +497,7 @@ void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
     mtx = m;
     CollVolume::Transform();
     if (DbgFlag(0x80)) {
-        vel.Set(0.0f, -19.62f, 0.0f);
+        vel.Set(0.0f, -2.0f * 9.81f, 0.0f);
     } else if (DbgFlag(0x10)) {
         RVec3 d;
         TScale(&d, &m.rot.z, 0.707f);

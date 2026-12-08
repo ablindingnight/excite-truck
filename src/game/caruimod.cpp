@@ -798,7 +798,7 @@ void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
         for (int i = 0; i < 4; i++) {
             p->wheelY[i] = m->setup.modelOffset.y;
             if (model != -1) {
-                p->wheelY[i] -= 0.2032f;
+                p->wheelY[i] -= In(8.0f);
             }
         }
     }
@@ -830,7 +830,7 @@ void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
             f32 back;
             const Vec& wheel = m->WheelPosition(1);
             f32 h = -p->wheelY[1];
-            back = -(0.1524f + wheel.z);
+            back = -(In(6.0f) + wheel.z);
             p->frame.pos.x = mid.x + p->frame.b.v[2].x * back;
             p->frame.pos.y = mid.y + p->frame.b.v[2].y * back;
             p->frame.pos.z = mid.z + p->frame.b.v[2].z * back;
@@ -1449,7 +1449,7 @@ void CarUIScreen::Draw(void) {
     if (lbl_8055F330) {
         GetMinWorldSlot(index, &p);
         for (int i = 0; i < 4; i++) {
-            p.wheelY[i] = p.wheelY[i] < -0.3048f ? p.wheelY[i] : -0.3048f;
+            p.wheelY[i] = p.wheelY[i] < -In(12.0f) ? p.wheelY[i] : -In(12.0f);
         }
     } else {
         InitializeCarSlotView(&p, bg, model);

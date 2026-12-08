@@ -4,6 +4,7 @@
 // strings.
 #include "game/common.h"
 #include "game/carbody.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/plainvec.h"
@@ -241,7 +242,7 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     LerpS(&m2, rfoot, rknee, 0.5f);
     rfoot = m2;
     MidPoint(&pelvis, &lhip, &rhip);
-    pelvis.y -= 1.27f;
+    pelvis.y -= In(50.0f);
     d->body.basis[0].x = 1.0f;
     d->body.basis[0].y = 0.0f;
     d->body.basis[0].z = 0.0f;
@@ -309,23 +310,23 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
     GetJointPosition(&lh, d->lhand);
     ValVec3 lmid;
     MidPoint(&lmid, &lh, &ls);
-    lmid.y -= 0.2032f;
+    lmid.y -= In(8.0f);
     ValVec3 rs = *(ValVec3*)GetDriverHelperPos(skel, "rshoulder");
     ValVec3 rh;
     GetJointPosition(&rh, d->rhand);
     ValVec3 rmid;
     MidPoint(&rmid, &rh, &rs);
-    rmid.y -= 0.2032f;
+    rmid.y -= In(8.0f);
     ValVec3 chest;
     MidPoint(&chest, &ls, &rs);
-    chest.y -= 1.27f;
+    chest.y -= In(50.0f);
     DBone bones[32];
     int n = 32;
     CopyBoneSet(d->skel, bones, &n);
     d->butt.x = rs.x - bones[4].m.origin.x;
     d->butt.y = rs.y - bones[4].m.origin.y;
     d->butt.z = rs.z - bones[4].m.origin.z;
-    d->butt.y += 0.0762f;
+    d->butt.y += In(3.0f);
     d->body.basis[0].x = 1.0f;
     d->body.basis[0].y = 0.0f;
     d->body.basis[0].z = 0.0f;
@@ -721,8 +722,8 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     Mat3Mul((Mat3*)&pose[3].rot, (Mat3*)&tilt, (Mat3*)&pose[3].rot);
     links = lbl_802F9D00;
     ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, (BonePose*)&m);
-    DmPush(&pose[9].pos, &pose[8].rot.rx, 0.0762f);
-    DmPush(&pose[6].pos, &pose[5].rot.rx, 0.0762f);
+    DmPush(&pose[9].pos, &pose[8].rot.rx, In(3.0f));
+    DmPush(&pose[6].pos, &pose[5].rot.rx, In(3.0f));
     Mat3FromEuler((Mat3*)&turn, RVec3(d->yaw, 0.0f, 0.0f));
     Mat3Mul((Mat3*)&pose[0].rot, (Mat3*)&turn, (Mat3*)&pose[0].rot);
     BVec root = pose[0].pos;

@@ -1108,7 +1108,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
                 }
                 return 0;
             }
-            r = 0.254f;
+            r = In(10.0f);
             if (len < 0.01f) {
                 return 0;
             }
@@ -1150,7 +1150,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
                 }
                 return 0;
             }
-            r = 0.254f;
+            r = In(10.0f);
         } else {
             return 0;
         }

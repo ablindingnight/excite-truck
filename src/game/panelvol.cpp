@@ -4,6 +4,7 @@
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/lerpmtx.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
 #include "game/rmtx.h"
@@ -493,8 +494,8 @@ template <class T> struct PanelAllocTag {
 
 // Define these values in their emission order to match the float pool.
 const f32 kNegate = -1.0f;
-const f32 kPanelU = 4.545f;
-const f32 kPanelV = 0.127f;
+const f32 kPanelU = Lb(10.0f);
+const f32 kPanelV = In(5.0f);
 const f32 kAxisTolerance = 0.0001f;
 }
 
@@ -506,7 +507,7 @@ void PanelVol::Init(BodyDesc* d) {
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     desc.kind = d->kind;
-    desc.mass = 45.45f;
+    desc.mass = Lb(100.0f);
     desc.ix = 4.227986812591553f;
     desc.iy = 4.227986812591553f;
     desc.iz = 4.227986812591553f;

@@ -56,19 +56,19 @@ struct LightPart {
 };
 
 LightPart lbl_80332D08[13] = {
-    {"left headlight", 2, 0.0254f, 15},
-    {"right headlight", 3, 0.0254f, 16},
-    {"left taillight", 0, 0.0254f, 17},
-    {"right taillight", 1, 0.0254f, 18},
-    {"front window", 4, 0.0254f, 11},
-    {"left window", 5, 0.0254f, 13},
-    {"right window", 6, 0.0254f, 14},
-    {"rear window", 7, 0.0254f, 12},
-    {"$W0", 8, 0.2032f, -1},
-    {"$W1", 9, 0.2032f, -1},
-    {"$W2", 10, 0.2032f, -1},
-    {"$W3", 11, 0.2032f, -1},
-    {"hood latch", 12, 0.0254f, -1},
+    {"left headlight", 2, In(1.0f), 15},
+    {"right headlight", 3, In(1.0f), 16},
+    {"left taillight", 0, In(1.0f), 17},
+    {"right taillight", 1, In(1.0f), 18},
+    {"front window", 4, In(1.0f), 11},
+    {"left window", 5, In(1.0f), 13},
+    {"right window", 6, In(1.0f), 14},
+    {"rear window", 7, In(1.0f), 12},
+    {"$W0", 8, In(8.0f), -1},
+    {"$W1", 9, In(8.0f), -1},
+    {"$W2", 10, In(8.0f), -1},
+    {"$W3", 11, In(8.0f), -1},
+    {"hood latch", 12, In(1.0f), -1},
 };
 
 f32 Dot(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz);
@@ -206,7 +206,7 @@ void InitializeCarDamage(u8* p, u8* desc) {
         }
     }
     ((CarBody*)p)->f5F8 = *(s32*)((u8*&)((CarBody*)p)->layout);
-    ((CarBody*)p)->f5F4 = 1818.0f / Lb(((CarDesc*)desc)->mass);
+    ((CarBody*)p)->f5F4 = Lb(4000.0f) / Lb(((CarDesc*)desc)->mass);
     if (((CarBody*)p)->f314 >= -0.0001f) {
         ((CarBody*)p)->f5F4 = ((CarBody*)p)->f5F4 * ((CarBody*)p)->f314;
     } else {
@@ -310,7 +310,7 @@ void UpdateHingedParts(u8* p) {
             arm.x = h.x - at.x;
             arm.y = h.y - at.y;
             arm.z = h.z - at.z;
-            v2.y += 4.905f;
+            v2.y += 0.5f * 9.81f;
             Scale(&v2, &v2, 0.4f);
             if (RandomInt(4, 4) < 3) {
                 DmgAddScaled(&v2, &v2, &v1, 0.3f);
@@ -1108,7 +1108,7 @@ void RestoreDamageState(u8* p, const u8* q) {
     ((CarBody*)p)->f2694 = h;
     ((CarBody*)p)->f2698 = ((CarState*)q)->duration;
     ((CarBody*)p)->a268C = ((CarState*)q)->x298;
-    const f32 dentSpan = 1.016f;
+    const f32 dentSpan = In(40.0f);
     for (int i = 0; i < ((CarBody*)p)->f5F8; i++) {
         ((CarBody*)p)->goal[i].x = UnpackDent(((CarState*)q)->col.c[i][0], dentSpan, 0.0f, 255.0f);
         ((CarBody*)p)->goal[i].y = UnpackDent(((CarState*)q)->col.c[i][1], dentSpan, 0.0f, 255.0f);

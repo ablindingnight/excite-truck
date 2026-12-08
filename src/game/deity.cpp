@@ -228,8 +228,8 @@ void fn_801B07B4(TeleportInfo* t, const ILPos* at) {
             t->pos.y = 0.6286f + h;
         }
     }
-    t->pos.y += 7.625f;
-    t->vel.y = -4.905f;
+    t->pos.y += Ft(25.0f);
+    t->vel.y = -0.5f * 9.81f;
 }
 
 u32 GetForwardTrackDistance(u32 a, u32 b, u32 n) {

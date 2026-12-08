@@ -763,8 +763,8 @@ void BuildCarBodyCollision(CarBody* p, u8* desc) {
     s32 wheel = CreateJoint(p->model, "wheel", -1);
     if (wheel) {
         HVec* o = GetJointBaseOrigin(wheel);
-        AddBodyCorner(p, RVec3(o->x, maxY + p->offset.y + 0.1016f, o->z), 2.0f * stiff);
-        AddBodyCorner(p, RVec3(-o->x, maxY + p->offset.y + 0.1016f, o->z), 2.0f * stiff);
+        AddBodyCorner(p, RVec3(o->x, maxY + p->offset.y + In(4.0f), o->z), 2.0f * stiff);
+        AddBodyCorner(p, RVec3(-o->x, maxY + p->offset.y + In(4.0f), o->z), 2.0f * stiff);
         FreeJoint(wheel);
     }
     minY = MaxF(minY, 0.2f);
@@ -798,18 +798,18 @@ void BuildCarBodyCollision(CarBody* p, u8* desc) {
     f32 xFront = maxX - 0.44999998f;
     f32 zFrontMid = 0.5f * (zFront + zMid);
     RVec3 front(0.7f, 0.1f, 1.0f);
-    AddSpherePart(p->f268, BodyPoint(p, -b, 0.254f + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, 0.0f, 0.254f + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, b, 0.254f + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, -a, 0.254f + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, a, 0.254f + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, 0.8f * -xSide, 0.254f + ySide, zMid), rear, h, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, 0.8f * xSide, 0.254f + ySide, zMid), rear, h, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, -xFront, 0.254f + yFront, zFrontMid), front, 0.44999998f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, xFront, 0.254f + yFront, zFrontMid), front, 0.44999998f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, -xFront, 0.254f + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, 0.0f, 0.254f + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
-    AddSpherePart(p->f268, BodyPoint(p, xFront, 0.254f + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, -b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, 0.0f, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, -a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, 0.8f * -xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, 0.8f * xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, -xFront, In(10.0f) + yFront, zFrontMid), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, xFront, In(10.0f) + yFront, zFrontMid), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, -xFront, In(10.0f) + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, 0.0f, In(10.0f) + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(p->f268, BodyPoint(p, xFront, In(10.0f) + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
     RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
     CollShape* box = new ("car_box") OrientedBoxShape((const RMtx*)&p->mtx, center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
                           0.5f * (maxZ - minZ));
@@ -2927,7 +2927,7 @@ void CarBody::vf28(u8* buf) {
         ((CarDrawState*)m)->pose.pos.v[1] = ((CarDrawState*)m)->pose.pos.v[1] + ((CarDrawState*)m)->pose.rot.m[4] * sink;
         ((CarDrawState*)m)->pose.pos.v[2] = ((CarDrawState*)m)->pose.pos.v[2] + ((CarDrawState*)m)->pose.rot.m[5] * sink;
         for (int i = 0; i < 4; i++) {
-            F32(wheels + i * 0x6C, 0x4) = MaxF(F32(wheels + i * 0x6C, 0x4) - sink, -0.6096f);
+            F32(wheels + i * 0x6C, 0x4) = MaxF(F32(wheels + i * 0x6C, 0x4) - sink, -In(24.0f));
         }
         u8* e = (u8*)&((CarDrawState*)m)->points;
         for (int i = 0; i < ((CarDrawState*)m)->nPoints; i++) {
@@ -2999,7 +2999,7 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, cons
                 local.x = x;
                 local.y = y;
                 local.z = z;
-                if (local.z < -0.508f && PSVECDotProduct((const Vec*)imp, (const Vec*)&p->world.rot.z) > 0.0f) {
+                if (local.z < -In(20.0f) && PSVECDotProduct((const Vec*)imp, (const Vec*)&p->world.rot.z) > 0.0f) {
                     scale = 0.0f;
                 }
             }
@@ -3550,7 +3550,7 @@ f32 fn_8018AE7C(CarBody* p) {
     if (Positive(p->f25BC)) {
         return 0.15f;
     }
-    if (p->mass > 1363.5f) {
+    if (p->mass > Lb(3000.0f)) {
         return 0.15f;
     }
     return 0.5f;

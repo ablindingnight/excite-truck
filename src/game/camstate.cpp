@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/carbody.h"
 #include "game/rvec.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/camblend.h"
 #include "game/camframe.h"
@@ -173,7 +174,7 @@ void UpdateCameraFrame(u8* p) {
     CVec3 v;
     CVec3 w;
     cr->pose = cr->carFrame;
-    f32 h = car->wheels[1].local[2] - 1.397f;
+    f32 h = car->wheels[1].local[2] - In(55.0f);
     v.Set(0.0f, 0.8f, -0.1f + h);
     MulVec(&w, &v, (PlainValMatrix*)&cr->pose);
     cr->pose.origin.x = cr->pose.origin.x + w.x;
@@ -283,7 +284,7 @@ void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff) {
     f32 v = DegToRad(112.5f);
     f32 half = DegToRad(67.5f);
     f32 inv = zoom > 0.1f ? 1.0f / zoom : 1.0f;
-    f32 w = 30.5f * inv;
+    f32 w = Ft(100.0f) * inv;
     f32 a = CsAtanTwice(w / d * CsTanHalf(half));
     v = v < a ? v : a;
     v = v > lo ? v : lo;
@@ -361,8 +362,8 @@ void fn_80274EA8(u8* p) {
     d[1] = cr->pose.origin.y - cr->carFrame.origin.y;
     d[2] = cr->pose.origin.z - cr->carFrame.origin.z;
     f32 m = PSVECMag((const Vec*)d);
-    if (m > 183.0f) {
-        f32 s = -(m - 183.0f) / m;
+    if (m > Ft(600.0f)) {
+        f32 s = -(m - Ft(600.0f)) / m;
         cr->pose.origin.x = cr->pose.origin.x + d[0] * s;
         cr->pose.origin.y = cr->pose.origin.y + d[1] * s;
         cr->pose.origin.z = cr->pose.origin.z + d[2] * s;

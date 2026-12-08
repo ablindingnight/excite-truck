@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/mathutil.h"
 #include "game/rvec.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/tadds.h"
@@ -205,7 +206,7 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
     ValVec3 p;
     Mat3* pr;
     w = *wheel;
-    f32 k = 0.2159f * -s->side;
+    f32 k = In(8.5f) * -s->side;
     w.origin.x += root->basis[0].x * k;
     w.origin.y += root->basis[0].y * k;
     w.origin.z += root->basis[0].z * k;
@@ -283,11 +284,11 @@ struct XrayWheel {
 extern "C" void fn_801EFC90(XraySusp* x, const ValMatrix* carMtx, void** __restrict wheels) {
     XrayContext*& ctx = x->ctx;
     const XrayCar* car = (const XrayCar*)carMtx;
-    f32 back = car->wheelbase - 1.397f;
+    f32 back = car->wheelbase - In(55.0f);
     ValMatrix m = car->mtx;
-    f32 up = GetTireRadius(wheels[1]) - 0.3556f;
+    f32 up = GetTireRadius(wheels[1]) - In(14.0f);
     f32 half;
-    half = car->track - 0.76835f;
+    half = car->track - In(30.25f);
     TAddS(&m.origin, &m.origin, &m.basis[2], back);
     TAddS(&m.origin, &m.origin, &m.basis[1], up);
     ValMatrix left = m;

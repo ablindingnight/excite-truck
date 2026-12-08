@@ -1307,14 +1307,14 @@ void fn_80194C4C(AIDriver* d, AITarget* out, f32 t) {
             }
         }
     } else {
-        f32 gap = 0.61f + (lbl_8055A48C + GetAiCarHalfLength());
+        f32 gap = Ft(2.0f) + (lbl_8055A48C + GetAiCarHalfLength());
         f32 dist = PSVECDistance(&((RigidBody*)g->grid.ahead)->mtx.pos, &d->body->mtx.pos);
         if (dist > gap) {
             out->speed = LerpRange(gap, 2.0f * gap, speed, Mph(10.0f) + speed, dist);
         } else {
             f32 lo = speed - Mph(10.0f);
             lo = 0.0f > lo ? 0.0f : lo;
-            f32 k = Clamp01((dist - (0.61f + lbl_8055A48C)) / (gap - (0.61f + lbl_8055A48C)));
+            f32 k = Clamp01((dist - (Ft(2.0f) + lbl_8055A48C)) / (gap - (Ft(2.0f) + lbl_8055A48C)));
             out->speed = lo + k * (speed - lo);
         }
     }
@@ -1665,7 +1665,7 @@ void fn_801959AC(AIDriver* d) {
     case 1:
     {
         f32 off = d->pitLine;
-        if ((f32)__fabs(d->now.lateral - off) < 0.61f) {
+        if ((f32)__fabs(d->now.lateral - off) < Ft(2.0f)) {
             d->pitStep = 2;
         }
         break;
@@ -1813,13 +1813,13 @@ void fn_80195F6C(AIDriver* d) {
         w *= 100.0f;
     }
     d->now.trackHalf = 0.5f * w;
-    d->now.laneHalf = 0.5f * (w - lbl_8055A488) - 0.305f;
+    d->now.laneHalf = 0.5f * (w - lbl_8055A488) - Ft(1.0f);
     int calm = d->mode == 0 || d->mode == 3;
     if (!calm) {
-        d->now.laneHalf = d->now.laneHalf - 0.61f;
+        d->now.laneHalf = d->now.laneHalf - Ft(2.0f);
     }
     if (d->now.laneHalf <= 0.0f) {
-        DebugPrint("%.1f == (%.1f-%.1f)/2-%.1f", d->now.laneHalf, w, lbl_8055A488, 0.305f);
+        DebugPrint("%.1f == (%.1f-%.1f)/2-%.1f", d->now.laneHalf, w, lbl_8055A488, Ft(1.0f));
     }
     d->now.lateral = d->ideal->lateral;
     d->now.travel = d->ideal->travel;
@@ -2382,7 +2382,7 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
             f32 c0 = d->avoid.left.hit.rel.x;
             f32 relativeCenter = (c0 + Mul(0.5f, d->avoid.left.hit.vel.x));
             f32 priorLimit = d->avoid.lo;
-            f32 lo = (0.61f + lbl_8055A488) + (d->now.lateral + relativeCenter);
+            f32 lo = (Ft(2.0f) + lbl_8055A488) + (d->now.lateral + relativeCenter);
             d->avoid.lo = priorLimit > lo ? priorLimit : lo;
         }
         if (d->avoid.right.valid) {
@@ -2390,7 +2390,7 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
             f32 c0 = d->avoid.right.hit.rel.x;
             f32 relativeCenter = (c0 + Mul(0.5f, d->avoid.right.hit.vel.x));
             f32 priorLimit = d->avoid.hi;
-            f32 hi = (d->now.lateral + relativeCenter) - (0.61f + lbl_8055A488);
+            f32 hi = (d->now.lateral + relativeCenter) - (Ft(2.0f) + lbl_8055A488);
             d->avoid.hi = priorLimit < hi ? priorLimit : hi;
         }
         NarrowPushBand(d, d->avoid.push);
@@ -2446,7 +2446,7 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
         }
         if (blocked) {
             f32 room = side->rel.y;
-            if (d->talk.f1 || room < 0.61f) {
+            if (d->talk.f1 || room < Ft(2.0f)) {
                 d->flags |= 0x40;
             }
         }
@@ -2463,7 +2463,7 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
             }
             d->avoid.line = d->now.lateral + diff;
             d->avoid.push = 0.0f;
-            f32 t = FAbs(diff) / 0.61f;
+            f32 t = FAbs(diff) / Ft(2.0f);
             t = Clamp01(t);
             f32 cur = d->avoid.weight;
             if (cur < t) {
@@ -2628,7 +2628,7 @@ void SteerAroundFollowedCar(AIDriver* d, AITarget* out) {
             if (moved) {
                 d->tail.f10C = off;
             }
-            f32 gap = 0.915f + 0.5f * (w + lbl_8055A488);
+            f32 gap = Ft(3.0f) + 0.5f * (w + lbl_8055A488);
             if (FAbs(off) < gap) {
                 int busy = 0;
                 if (d->avoid.right.valid || d->avoid.left.valid) {

@@ -259,13 +259,13 @@ void Trailer::Init(BodyDesc* desc) {
     f32 b[6];
     GetModelBox(model, b);
     if (low) {
-        hitchLocal = RVec3(0.0f, 0.0f, b[5] - 0.2032f);
+        hitchLocal = RVec3(0.0f, 0.0f, b[5] - In(8.0f));
     }
     f32 cb[6];
     GetModelBox(car->model, cb);
-    RVec3 cd = low ? RVec3(0.0f, 0.0f, cb[4] - 0.1524f) : RVec3(0.0f, 0.4318f, cb[4] - 0.2032f);
+    RVec3 cd = low ? RVec3(0.0f, 0.0f, cb[4] - In(6.0f)) : RVec3(0.0f, In(17.0f), cb[4] - In(8.0f));
     hitchCar = GetTrailerJointPosition(car->model, "hitch", cd);
-    hitchCar.y += 0.127f;
+    hitchCar.y += In(5.0f);
 }
 
 void Trailer::Reset(void) {
