@@ -1016,17 +1016,6 @@ void CreateObstacleParticles(void) {
 
 }  // extern "C"
 
-static inline void Mix(ValVec3* o, const ValVec3* a, f32 ka, const ValVec3* b, f32 kb) {
-    o->x = a->x * ka + b->x * kb;
-    o->y = a->y * ka + b->y * kb;
-    o->z = a->z * ka + b->z * kb;
-}
-static inline void Mix2(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 t) {
-    f32 s = 1.0f - t;
-    o->x = a->x * s + b->x * t;
-    o->y = a->y * s + b->y * t;
-    o->z = a->z * s + b->z * t;
-}
 
 // Cloth setup records for ppsys.
 struct FenceVert {

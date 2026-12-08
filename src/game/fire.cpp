@@ -1218,11 +1218,6 @@ static inline void AddV(Vec* o, const Vec* a, const Vec* b) {
     o->y = a->y + b->y;
     o->z = a->z + b->z;
 }
-static inline void AddR(Vec* o, const Vec& a, const Vec& b) {
-    o->x = a.x + b.x;
-    o->y = a.y + b.y;
-    o->z = a.z + b.z;
-}
 void BoostFireMan::Update(int i, const FireCar* car, f32 dt, f32 dist) {
     BoostEntry* e = Entry(i);
     if (!((f32)__fabs(car->boost) <= __float_epsilon[0])) {
