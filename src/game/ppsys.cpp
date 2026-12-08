@@ -481,14 +481,12 @@ void fn_801C2170(PSys* s, const PSysDesc* d, const void* owner) {
     s->nStick = 0;
     s->nAnchor = 0;
     s->nLink = 0;
-    i = 0;
-    if (d->nVerts > 0) {
-        for (; i < d->nVerts; i++) {
-            const PVertDesc* v = &d->verts[i];
-            RVec3 p;
-            Transform(&p, v->pos, (const RMtx*)owner);
-            AddPart(s, &p, v->w34, v->w30);
-        }
+    for (i = 0; i < d->nVerts; i++) {
+        const PVertDesc* v = &d->verts[i];
+        const RMtx* m = (const RMtx*)owner;
+        RVec3 p;
+        Transform(&p, v->pos, m);
+        AddPart(s, &p, v->w34, v->w30);
     }
     for (i = 0; i < d->nEdges; i++) {
         const PEdgeDesc* e = &d->edges[i];
