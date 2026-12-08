@@ -32,8 +32,7 @@ s32 fn_8027AC64(RegUser* u) {
 int fn_8027AC80(const RegUser* u) { return FindRegEntryById(&lbl_804A433C, u->regId) != 0; }
 
 RegEntry* FindRegEntryById(RegTable* table, s32 id) {
-    int i;
-    for (i = 0; i < table->count; i++) {
+    for (int i = 0; i < table->count; i++) {
         if (id == table->items[i]->id) {
             return table->items[i];
         }
