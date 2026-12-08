@@ -568,12 +568,8 @@ void mrModelEnd(void) {
 #else
 #define MSWAP4(p) {}  // PC: the little-endian file data is already native (see byteswap.h)
 #endif
-// PROVISIONAL: helper name/boundary unproven; each reference supplies a real byte store.
-static inline void StoreJointByteReference(u8* destination, const u8& value) {
-    *destination = value;
-}
-// PROVISIONAL: reconstructed joint count/payload helper; original name/boundary unproven.
-static inline void FixJointPayloadDirectReferences(MExtra* x) {
+// Names unproven: the joint and bone tables of a model file.
+static inline void FixJoints(MExtra* x) {
     SwapWordT(&x->n);
     int j;
     u32* w;
@@ -583,44 +579,20 @@ static inline void FixJointPayloadDirectReferences(MExtra* x) {
         w = q;
         for (int k = 0; k < 12; w += 2, k += 2) {
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
-            {
-                u8* b = (u8*)w;
-                u8 saved = b[0];
-                u8 loaded = b[3];
-                StoreJointByteReference(b, loaded);
-                b[3] = saved;
-                saved = b[1];
-                loaded = b[2];
-                StoreJointByteReference(b + 1, loaded);
-                b[2] = saved;
-            }
-            {
-                u8* b = (u8*)(w + 1);
-                u8 saved = b[0];
-                u8 loaded = b[3];
-                StoreJointByteReference(b, loaded);
-                b[3] = saved;
-                saved = b[1];
-                loaded = b[2];
-                StoreJointByteReference(b + 1, loaded);
-                b[2] = saved;
-            }
+            MSWAP4(w)
+            MSWAP4(w + 1)
 #endif
         }
         p += 0x50;
     }
 }
 
-// PROVISIONAL: reconstructed bone count/payload/tail helper; original name/boundary unproven.
-static inline void FixBonePayloadPairedReferences(MExtra* x) {
+static inline void FixBones(MExtra* x) {
     SwapWordT(&x->n);
     u32* w;
     u8* p = (u8*)x + 0x10;
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
-    u8 saved0;
-    u8 loaded0;
-    u8 saved1;
-    u8 loaded1;
+    u8 t;
 #endif
     int j;
     for (j = 0; j < x->n; j++) {
@@ -628,28 +600,20 @@ static inline void FixBonePayloadPairedReferences(MExtra* x) {
         w = q;
         for (int k = 0; k < 12; w += 2, k += 2) {
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
-            {
-                u8* b = (u8*)w;
-                saved0 = b[0];
-                loaded0 = b[3];
-                StoreJointByteReference(b, loaded0);
-                b[3] = saved0;
-                saved0 = b[1];
-                loaded0 = b[2];
-                StoreJointByteReference(b + 1, loaded0);
-                b[2] = saved0;
-            }
-            {
-                u8* b = (u8*)(w + 1);
-                saved1 = b[0];
-                loaded1 = b[3];
-                StoreJointByteReference(b, loaded1);
-                b[3] = saved1;
-                saved1 = b[1];
-                loaded1 = b[2];
-                StoreJointByteReference(b + 1, loaded1);
-                b[2] = saved1;
-            }
+            u8* b = (u8*)w;
+            t = b[0];
+            b[0] = b[3];
+            b[3] = t;
+            t = b[1];
+            b[1] = b[2];
+            b[2] = t;
+            b = (u8*)(w + 1);
+            t = b[0];
+            b[0] = b[3];
+            b[3] = t;
+            t = b[1];
+            b[1] = b[2];
+            b[2] = t;
 #endif
         }
         SwapWordT(p + 0x30);
@@ -708,11 +672,11 @@ void mrModelFixup(ModelInfo* m, const char* name) {
         SwapWordT(&x->size);
         switch (x->tag) {
         case 'MRJT': {
-            FixJointPayloadDirectReferences(x);
+            FixJoints(x);
             break;
         }
         case 'MRBN': {
-            FixBonePayloadPairedReferences(x);
+            FixBones(x);
             break;
         }
         case 'SPHL': {
