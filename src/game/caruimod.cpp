@@ -249,7 +249,7 @@ void CarUIModel::Load(const char* carName) {
     for (i = 0; i < 4; i++) {
         setup.wheels[i].radius = IsFront(i) ? GetTireRadius(fwheels) : GetTireRadius(rwheels);
     }
-    offset = *(Vec*)&setup.modelOffset;
+    offset = setup.modelOffset;
     f32 wheelbase = setup.wheelbase;
     f32 ftrack = setup.ftrack;
     f32 rtrack = setup.rtrack;
