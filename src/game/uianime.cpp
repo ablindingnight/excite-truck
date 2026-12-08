@@ -161,12 +161,10 @@ inline UiAnimList::UiAnimList(ValueTable* t, const char* key) {
     n = 0;
     len = 0.0f;
     if (t) {
-        {
-            ValueNode* c;
-            for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
-                if (!strcasecmp(c->GetName(), "anim")) {
-                    n++;
-                }
+        ValueNode* c;
+        for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
+            if (!strcasecmp(c->GetName(), "anim")) {
+                n++;
             }
         }
         if (n > 0) {
@@ -174,9 +172,7 @@ inline UiAnimList::UiAnimList(ValueTable* t, const char* key) {
             UiAnimTrack* tr;
             tracks = new ("ui_anim") UiAnimTrack[n];
             n = 0;
-            ValueNode* c;
-            int i;
-            for (i = 0; (c = t->GetChild(i)) != 0; i++) {
+            for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
                 if (!strcasecmp(c->GetName(), "anim") && HasNode(c, key)) {
                     sub = c->FindChild(key);
                     int id = c->GetIntValue("anim_index");
@@ -307,8 +303,7 @@ static inline UIContext* EvalTrack(UiAnimTrack* tr, f32 time) {
             }
         }
         if (k == -1) {
-            UiAnimKey* a = &tr->keys[0];
-            obj = MakeObj(a->p, a->scale, a->alpha);
+            obj = MakeObj(tr->keys[0].p, tr->keys[0].scale, tr->keys[0].alpha);
         } else if (k == tr->n - 1) {
             obj = MakeObj(tr->keys[tr->n - 1].p, tr->keys[tr->n - 1].scale, tr->keys[tr->n - 1].alpha);
         } else {
