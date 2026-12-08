@@ -103,16 +103,16 @@ public:
     TvCamera(void) {}
     ~TvCamera(void) {}
     int Load(ValueNode* t);
-    f32 pos[3];      // offset 0x0, x/y/z
-    f32 ex[3];       // offset 0xC, ex_1..ex_3
+    ValVec3 pos;      // offset 0x0, x/y/z
+    ValVec3 ex;       // offset 0xC, ex_1..ex_3
     f32 fov;         // offset 0x18
     u8 moves;        // offset 0x1C, has an "_a" end pose
     u8 flags;        // offset 0x1D, 1 funky_fov, 2 shakey, 4 rumble, 8 focus_blur
     u8 pad1E[2];
-    f32 from[3];     // offset 0x20
-    f32 to[3];       // offset 0x2C, x_a/y_a/z_a
-    f32 exFrom[3];   // offset 0x38
-    f32 exTo[3];     // offset 0x44, ex_1_a..ex_3_a
+    ValVec3 from;     // offset 0x20
+    ValVec3 to;       // offset 0x2C, x_a/y_a/z_a
+    ValVec3 exFrom;   // offset 0x38
+    ValVec3 exTo;     // offset 0x44, ex_1_a..ex_3_a
     f32 fovFrom;     // offset 0x50
     f32 fovTo;       // offset 0x54, new_fov_a / fov_a
     s32 type;        // offset 0x58
@@ -433,7 +433,7 @@ void ReloadCameraStats(void) {
 
 
 
-RVec3 fn_802715C4(TvCamera* tv) { return RVec3(DegToRad(tv->ex[0]), DegToRad(tv->ex[1]), DegToRad(tv->ex[2])); }
+RVec3 fn_802715C4(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
 
 f32 GetTvCameraFov(TvCamera* tv) {
     f32 x = MIN(lbl_8055F544, DegToRad(tv->fov));
@@ -503,11 +503,11 @@ struct TvVec3 : ValVec3 {
 };
 
 /* Helper name unproven: out = a + e * (b - a) per component. */
-static inline void TvLerp3(f32* out, const f32* a, const f32* b, f32 e) {
-    TvVec3 v(TvLerp(a[0], b[0], e), TvLerp(a[1], b[1], e), TvLerp(a[2], b[2], e));
-    out[0] = v.x;
-    out[1] = v.y;
-    out[2] = v.z;
+static inline void TvLerp3(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 e) {
+    TvVec3 v(TvLerp(a.x, b.x, e), TvLerp(a.y, b.y, e), TvLerp(a.z, b.z, e));
+    out->x = v.x;
+    out->y = v.y;
+    out->z = v.z;
 }
 
 /* Helper name unproven: the type 12 camera, like UpdateFixedTvCamera (its w is this helper's local in retail). */
@@ -588,22 +588,22 @@ void fn_80271624(int mode, u8* p) {
                         }
                     }
                     f32 e = Ease(f);
-                    TvLerp3(tv->pos, tv->from, tv->to, e);
-                    TvLerp3(tv->ex, tv->exFrom, tv->exTo, e);
+                    TvLerp3(&tv->pos, tv->from, tv->to, e);
+                    TvLerp3(&tv->ex, tv->exFrom, tv->exTo, e);
                     tv->fov = TvLerp(tv->fovFrom, tv->fovTo, e);
                 } else {
-                    tv->pos[0] = tv->from[0];
-                    tv->pos[1] = tv->from[1];
-                    tv->pos[2] = tv->from[2];
-                    tv->ex[0] = tv->exFrom[0];
-                    tv->ex[1] = tv->exFrom[1];
-                    tv->ex[2] = tv->exFrom[2];
+                    tv->pos.x = tv->from.x;
+                    tv->pos.y = tv->from.y;
+                    tv->pos.z = tv->from.z;
+                    tv->ex.x = tv->exFrom.x;
+                    tv->ex.y = tv->exFrom.y;
+                    tv->ex.z = tv->exFrom.z;
                     tv->fov = tv->fovFrom;
                 }
             }
-            r->pose.origin.x = tv->pos[0];
-            r->pose.origin.y = tv->pos[1];
-            r->pose.origin.z = tv->pos[2];
+            r->pose.origin.x = tv->pos.x;
+            r->pose.origin.y = tv->pos.y;
+            r->pose.origin.z = tv->pos.z;
             r->vel.x = 0.0f;
             r->vel.y = 0.0f;
             r->vel.z = 0.0f;
@@ -653,7 +653,7 @@ void fn_80271624(int mode, u8* p) {
                 break;
             }
             case 17:
-                AdjustCameraPosition(p, tv->ex[0], tv->ex[1]);
+                AdjustCameraPosition(p, tv->ex.x, tv->ex.y);
                 break;
             case 16:
                 SetupFixedCameraPose(p);
@@ -1123,13 +1123,6 @@ extern "C" {
 // One "cam" table: position, extras, field of view ("new_fov", or old-style "fov" * 0.75), type and
 // flags, plus an optional end pose ("x_a"...) the camera moves to.
 /* Helper name unproven */
-static inline void Copy3(f32* d, const f32* s) {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-}
-
-/* Helper name unproven */
 static inline int CameraEffectValueOf(const int& value) { return value; }
 /* Helper name unproven: the complete byte-effect mask calculation. */
 static inline int ComposeCameraEffects(int first, int shakey, int rumble, int blur) {
@@ -1140,18 +1133,18 @@ static inline int ComposeCameraEffects(int first, int shakey, int rumble, int bl
 }
 int TvCamera::Load(ValueNode* t) {
     if (t->Has("x") && t->Has("y") && t->Has("z") && (t->Has("fov") || t->Has("new_fov")) && t->Has("type")) {
-        pos[0] = t->GetFloat("x");
-        pos[1] = t->GetFloat("y");
-        pos[2] = t->GetFloat("z");
+        pos.x = t->GetFloat("x");
+        pos.y = t->GetFloat("y");
+        pos.z = t->GetFloat("z");
         if (t->Has("new_fov")) {
             fov = t->GetFloat("new_fov");
         } else {
             fov = 0.75f * t->GetFloat("fov");
         }
         type = GetCameraTypeIndex(t->GetValue("type"));
-        ex[0] = t->GetFloat("ex_1", 0.0f);
-        ex[1] = t->GetFloat("ex_2", 0.0f);
-        ex[2] = t->GetFloat("ex_3", 1.0f);
+        ex.x = t->GetFloat("ex_1", 0.0f);
+        ex.y = t->GetFloat("ex_2", 0.0f);
+        ex.z = t->GetFloat("ex_3", 1.0f);
         int funky = t->GetBool("funky_fov", 0);
         int shakey = t->GetBool("shakey", 0);
         int rumble = t->GetBool("rumble", 0);
@@ -1177,12 +1170,12 @@ int TvCamera::Load(ValueNode* t) {
         }
         if (t->Has("x_a") && t->Has("y_a") && t->Has("z_a")) {
             moves = 1;
-            Copy3(from, pos);
-            Copy3(exFrom, ex);
+            from = pos;
+            exFrom = ex;
             fovFrom = fov;
-            to[0] = t->GetFloat("x_a", pos[0]);
-            to[1] = t->GetFloat("y_a", 20.0f + pos[1]);
-            to[2] = t->GetFloat("z_a", pos[2]);
+            to.x = t->GetFloat("x_a", pos.x);
+            to.y = t->GetFloat("y_a", 20.0f + pos.y);
+            to.z = t->GetFloat("z_a", pos.z);
             if (t->Has("new_fov_a")) {
                 fovTo = t->GetFloat("new_fov_a");
             } else if (t->Has("fov_a")) {
@@ -1190,9 +1183,9 @@ int TvCamera::Load(ValueNode* t) {
             } else {
                 fovTo = fovFrom;
             }
-            exTo[0] = t->GetFloat("ex_1_a", exFrom[0]);
-            exTo[1] = t->GetFloat("ex_2_a", exFrom[1]);
-            exTo[2] = t->GetFloat("ex_3_a", exFrom[2]);
+            exTo.x = t->GetFloat("ex_1_a", exFrom.x);
+            exTo.y = t->GetFloat("ex_2_a", exFrom.y);
+            exTo.z = t->GetFloat("ex_3_a", exFrom.z);
         } else {
             moves = 0;
         }
@@ -1213,20 +1206,20 @@ static void SaveTvCamera(void* f, const TvCamera* c) {
     WriteText(f, "\tshakey\t\t%s\r\n", BoolName(c->flags & 2));
     WriteText(f, "\trumble\t\t%s\r\n", BoolName(c->flags & 4));
     WriteText(f, "\tfocus_blur\t\t%s\r\n", BoolName(c->flags & 8));
-    WriteText(f, "\tx\t\t%1.1f\r\n", c->pos[0]);
-    WriteText(f, "\ty\t\t%1.1f\r\n", c->pos[1]);
-    WriteText(f, "\tz\t\t%1.1f\r\n", c->pos[2]);
-    WriteText(f, "\tex_1\t\t%1.1f\r\n", c->ex[0]);
-    WriteText(f, "\tex_2\t\t%1.1f\r\n", c->ex[1]);
-    WriteText(f, "\tex_3\t\t%1.1f\r\n", c->ex[2]);
+    WriteText(f, "\tx\t\t%1.1f\r\n", c->pos.x);
+    WriteText(f, "\ty\t\t%1.1f\r\n", c->pos.y);
+    WriteText(f, "\tz\t\t%1.1f\r\n", c->pos.z);
+    WriteText(f, "\tex_1\t\t%1.1f\r\n", c->ex.x);
+    WriteText(f, "\tex_2\t\t%1.1f\r\n", c->ex.y);
+    WriteText(f, "\tex_3\t\t%1.1f\r\n", c->ex.z);
     WriteText(f, "\tnew_fov\t\t%1.1f\r\n", c->fov);
     if (c->moves) {
-        WriteText(f, "\tx_a\t\t%1.1f\r\n", c->to[0]);
-        WriteText(f, "\ty_a\t\t%1.1f\r\n", c->to[1]);
-        WriteText(f, "\tz_a\t\t%1.1f\r\n", c->to[2]);
-        WriteText(f, "\tex_1_a\t\t%1.1f\r\n", c->exTo[0]);
-        WriteText(f, "\tex_2_a\t\t%1.1f\r\n", c->exTo[1]);
-        WriteText(f, "\tex_3_a\t\t%1.1f\r\n", c->exTo[2]);
+        WriteText(f, "\tx_a\t\t%1.1f\r\n", c->to.x);
+        WriteText(f, "\ty_a\t\t%1.1f\r\n", c->to.y);
+        WriteText(f, "\tz_a\t\t%1.1f\r\n", c->to.z);
+        WriteText(f, "\tex_1_a\t\t%1.1f\r\n", c->exTo.x);
+        WriteText(f, "\tex_2_a\t\t%1.1f\r\n", c->exTo.y);
+        WriteText(f, "\tex_3_a\t\t%1.1f\r\n", c->exTo.z);
         WriteText(f, "\tnew_fov_a\t\t%1.1f\r\n", c->fovTo);
     }
     WriteText(f, "NICE_CAMERA_NAME");
