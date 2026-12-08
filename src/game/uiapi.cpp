@@ -1168,7 +1168,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         break;
     }
     default:
-        ((s32 (*)(const char *, ...))GamePanic)("Unknown type: %d", d->type);
+        GamePanic("Unknown type: %d", d->type);
         break;
     }
     UIStyle* group = FindStyle(styles, d->style, 0x14);
@@ -1319,7 +1319,7 @@ extern "C" void fn_802141A0(Window** out, const UIMapping* map, int x, int y, in
                 win->fadeStyle = (void (*)(Style*, u32, s32, s32, s32, s32, int, f32))s->value;
                 break;
             default:
-                ((s32 (*)(const char *, ...))GamePanic)("UIMAP_FUNC: bad func %d", s->arg1);
+                GamePanic("UIMAP_FUNC: bad func %d", s->arg1);
                 break;
             }
             break;
@@ -1426,7 +1426,7 @@ extern "C" s32 UIGroupIsVisible(s32 arg0) {
     s32 result = 0;
     s32 check = GetActiveWidgetWindow();
     if (check != 0) result = fn_802168D4((Window*)check, arg0);
-    else ((s32 (*)(const char *, ...))GamePanic)("UIGroupIsVisible(): No active window");
+    else GamePanic("UIGroupIsVisible(): No active window");
     return result;
 }
 
@@ -1435,7 +1435,7 @@ extern "C" void UIHideGroup(s32 arg0) {
     if (temp != 0) {
         HideWidgetGroup((Window*)temp, arg0, 0.0f);
     } else {
-        ((s32 (*)(const char *, ...))GamePanic)("UIHideGroup(): No active window");
+        GamePanic("UIHideGroup(): No active window");
     }
 }
 extern "C" void UIShowGroup(s32 arg0) {
@@ -1443,7 +1443,7 @@ extern "C" void UIShowGroup(s32 arg0) {
     if (temp != 0) {
         ShowWidgetGroup((Window*)temp, arg0, 0.0f);
     } else {
-        ((s32 (*)(const char *, ...))GamePanic)("UIShowGroup(): No active window");
+        GamePanic("UIShowGroup(): No active window");
     }
 }
 
@@ -1452,7 +1452,7 @@ extern "C" void UIDisableGroup(s32 arg0) {
     if (temp != 0) {
         fn_802168DC((Window*)temp, arg0);
     } else {
-        ((s32 (*)(const char *, ...))GamePanic)("UIDisableGroup(): No active window");
+        GamePanic("UIDisableGroup(): No active window");
     }
 }
 extern "C" void UIEnableGroup(s32 arg0) {
@@ -1460,7 +1460,7 @@ extern "C" void UIEnableGroup(s32 arg0) {
     if (temp != 0) {
         fn_802168D8((Window*)temp, arg0);
     } else {
-        ((s32 (*)(const char *, ...))GamePanic)("UIEnableGroup(): No active window");
+        GamePanic("UIEnableGroup(): No active window");
     }
 }
 
@@ -1470,7 +1470,7 @@ extern "C" void UIMoveGroup(s32 group, s32 x, s32 y) {
     if (temp != 0) {
         fn_802168E0((Window*)temp, group, x, y);
     } else {
-        ((s32 (*)(const char *, ...))GamePanic)("UIMoveGroup(): No active window");
+        GamePanic("UIMoveGroup(): No active window");
     }
 }
 
@@ -1503,7 +1503,7 @@ extern "C" void UISetMenuIndex(s32 arg0) {
     if (temp != 0) {
         ((s32 (*)(s32, s32))SetMenuIndex)(temp, arg0);
     } else {
-        ((s32 (*)(const char *, ...))GamePanic)("UISetMenuIndex: No active window");
+        GamePanic("UISetMenuIndex: No active window");
     }
 }
 
@@ -1645,7 +1645,7 @@ extern "C" void* GetUIArrowImage(int dir, int set) {
     if (set >= 3) {
         set = 1;
     }
-    return ((void* (*)[4])gUIArrowImages)[set][dir];
+    return gUIArrowImages[set][dir];
 }
 
 extern "C" void fn_80215298(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 arg4, s32 arg5, s32 arg6) {
@@ -1872,18 +1872,17 @@ inline int UIYesNoHandler::Key(int arg1) {
     case 0x125:
         UISetMenuIndex(0);
         UpdateUIPulse(0);
-        goto done;
+        break;
     case 0x127:
         UISetMenuIndex(1);
         UpdateUIPulse(0);
-        goto done;
+        break;
     case 0x126:
     case 0x128:
-        goto done;
+        break;
     default:
         return 0;
     }
-done:
     return 1;
 }
 
