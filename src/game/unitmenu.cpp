@@ -50,7 +50,7 @@ extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F2A8;
-static UnkStatic123 lbl_804989D0;
+static MenuItem lbl_804989D0;
 UnkStatic7F lbl_8055F2B0;
 
 extern "C" void fn_8024C070(void) {
@@ -64,7 +64,7 @@ extern "C" void fn_8024C070(void) {
         MenuItem("units", 16, NULL, (MenuArg)&multi, 0),
         MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
         MenuItem(lbl_8055B860, 6, NULL, -2, 27),
-        *(MenuItem*)&lbl_804989D0,
+        lbl_804989D0,
     };
     MenuDesc desc = {"units.lyt", items, NULL, 0, 0};
     fn_802146BC(&desc, -999, -999, 1);

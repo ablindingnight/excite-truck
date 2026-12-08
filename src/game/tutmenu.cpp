@@ -36,7 +36,7 @@ extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F360;
-static UnkStatic123 lbl_80498E68;
+static MenuItem lbl_80498E68;
 int lbl_8055F368;  // set holding the next lesson
 TutorialChoice lbl_8055F370;
 
@@ -98,7 +98,7 @@ void HandleTutorialMenu(void) {
         MenuItem("set4", 0, NULL, 3, 0),
         MenuItem(lbl_8055B860, 6, NULL, -1, 27),
         MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
-        *(MenuItem*)&lbl_80498E68,
+        lbl_80498E68,
     };
     MenuDesc desc = {"tutorial.lyt", items, fn_80258104, 0, 0};
     int result;

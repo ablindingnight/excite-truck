@@ -125,7 +125,7 @@ f32 lbl_8055F170;   // tire_volume
 f32 lbl_8055F174;   // video_volume
 s32 lbl_8055F178;   // race_music_enabled
 s32 lbl_8055F17C;   // quality
-static UnkStatic123 lbl_804987A0;
+static MenuItem lbl_804987A0;
 
 extern "C" {
 
@@ -176,7 +176,7 @@ void InitializeSoundMenu(void) {
     MenuItem items[] = {
         MenuItem(lbl_8055B860, 6, 0, -1, 0x1B),
         MenuItem(lbl_8055B860, 6, 0, -2, 0xD),
-        *(MenuItem*)&lbl_804987A0,
+        lbl_804987A0,
     };
     MenuDesc desc = lbl_802FA090;
     desc.items = items;
@@ -227,7 +227,7 @@ void fn_8023CC84(const char* layout) {
                 MenuItem(lbl_8055B860, 6, (void*)fn_8023CB80, -1, 0x1B),
                 MenuItem(lbl_8055BABC, 8, (void*)fn_8023CA50, 1, 0),
                 MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
-                MenuItem(lbl_804987A0),
+                lbl_804987A0,
             };
             MenuDesc desc = {layout, items, 0, 0, 0};
             if (fn_802146BC(&desc, -999, -999, 1) == -2) {

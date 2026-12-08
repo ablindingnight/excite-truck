@@ -62,7 +62,7 @@ extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F138;
-static UnkStatic123 lbl_80498788;
+static MenuItem lbl_80498788;
 UnkStatic7F lbl_8055F140;
 int lbl_8055F144;  // sound mode
 int lbl_8055F148;  // widescreen mode
@@ -124,7 +124,7 @@ void CreateAdjustMenu(void) {
         MenuItem(lbl_8055B860, 6, (void*)fn_8023C3CC, 1, 0x127),
         MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
         MenuItem(lbl_8055BAC0, 8, (void*)fn_8023C2B4, 0, 0),
-        *(MenuItem*)&lbl_80498788,
+        lbl_80498788,
     };
     MenuDesc desc = {"s_adjust.lyt", items, NULL, 0, 0};
     fn_802146BC(&desc, -999, -999, 1);
@@ -143,7 +143,7 @@ void SetupDisplayAudioMenu(const char* layout) {
         MenuItem("adjust", 0, NULL, 3, 0),
         MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
         MenuItem(lbl_8055BAC0, 8, (void*)fn_8023C2B4, 0, 0),
-        *(MenuItem*)&lbl_80498788,
+        lbl_80498788,
     };
     MenuDesc desc = {layout, items, fn_8023C308, 0, 0};
     for (;;) {

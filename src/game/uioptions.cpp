@@ -269,7 +269,7 @@ public:
 };
 
 ModuleTag lbl_8055F100;
-static UnkStatic123s lbl_804986F8;
+static MenuItem lbl_804986F8;
 static OptValues sCur;    // lbl_8049870C
 static OptValues sSaved;  // lbl_80498730
 #pragma explicit_zero_data on
@@ -510,7 +510,7 @@ void DrawOptionsScreen(void) {
             MenuItem("units", 0, 0, 12, 0),
             MenuItem("stats", 0, 0, 13, 0),
             MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
-            MenuItem(lbl_804986F8),
+            lbl_804986F8,
         };
         MenuDesc desc = {"options.lyt", 0, 0, 0, 0};
         desc.items = items;
@@ -650,7 +650,7 @@ extern "C" void fn_80239F74(void) {
                             MenuItem("decide", 0, 0, -2, 0),
                             MenuItem(lbl_8055B860, 6, (void*)ConfirmTrackMusicChange, -1, 0x1B),
                             MenuItem(lbl_8055B860, 6, (void*)SoundCaption::Dolby, 0x10, 0x121),
-                            *(MenuItem*)&lbl_804986F8,
+                            lbl_804986F8,
                         };
                         MenuDesc desc = lbl_802FA054;
                         desc.items = items;

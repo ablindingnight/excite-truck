@@ -13,7 +13,7 @@ typedef intptr_t MenuArg;
 #endif
 
 // Menu records handed to fn_802146BC: five words per item, ended by an item whose type is
-// 0x7B (each unit's UnkStatic123 object).
+// 0x7B (MenuItem(void); some units still spell theirs UnkStatic123).
 #include "game/captionctx.h"
 
 struct MenuItem {
@@ -59,6 +59,14 @@ struct MenuItem {
         data = d;
         arg0 = a0;
         arg1 = a1;
+    }
+    // The end of a list.
+    MenuItem(void) {
+        type = 123;
+        name = 0;
+        data = 0;
+        arg0 = 0;
+        arg1 = 0;
     }
     MenuItem(const UnkStatic123& end) {
         name = (const char*)end.unk0;

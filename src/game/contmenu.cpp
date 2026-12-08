@@ -73,7 +73,7 @@ extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F428;
-static UnkStatic123 lbl_80498F40;
+static MenuItem lbl_80498F40;
 UnkStatic7F lbl_8055F430;
 int lbl_8055F434;      // the selected row
 int lbl_8055C440 = 4;  // the last row
@@ -312,7 +312,7 @@ void MenuDoControlUnified(void) {
         MenuItem(lbl_8055B860, 6, (void*)fn_802630C0, 0, 0x128),
         MenuItem(lbl_8055B860, 6, (void*)fn_80263104, -2, 13),
         MenuItem(lbl_8055B860, 6, NULL, -1, 27),
-        *(MenuItem*)&lbl_80498F40,
+        lbl_80498F40,
     };
     MenuDesc desc = {"contunified.lyt", items, NULL, 0, 0};
     switch (fn_802146BC(&desc, -999, -999, 1)) {

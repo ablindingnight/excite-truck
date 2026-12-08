@@ -89,7 +89,7 @@ static const int lbl_80563AB0[2] = {32, 20};
 static const int lbl_80563AB8[2] = {20, 20};
 
 ModuleTag lbl_8055F348;
-static UnkStatic123 lbl_80498E38;
+static MenuItem lbl_80498E38;
 UnkStatic7F lbl_8055F350;
 
 extern "C" void fn_80257284(void) {
@@ -107,7 +107,7 @@ extern "C" void fn_80257284(void) {
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
         MenuItem(lbl_8055B860, 6, NULL, -1, 27),
         MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
-        *(MenuItem*)&lbl_80498E38,
+        lbl_80498E38,
     };
     MenuDesc desc = {"mstats.lyt", items, NULL, 0, 0};
     while (fn_802146BC(&desc, -999, -999, 1) != -1) {

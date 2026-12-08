@@ -59,14 +59,14 @@ public:
 extern "C" int fn_802146BC(MenuDesc* desc, int x, int y, int a);
 
 ModuleTag lbl_8055F218;
-static UnkStatic123 lbl_80498860;
+static MenuItem lbl_80498860;
 UnkStatic7F lbl_8055F220;
 
 extern "C" void fn_802445FC(int track, int eve, int difficulty) {
     LoadScreenState state(FindTrackEvent(track, eve), difficulty);
     MenuItem items[] = {
         MenuItem(NULL, 5, &state, 0, 0),
-        *(MenuItem*)&lbl_80498860,
+        lbl_80498860,
     };
     MenuDesc desc = {"loadksk_gc.lyt", items, NULL, 0, 0};
     fn_802146BC(&desc, -999, -999, 1);
