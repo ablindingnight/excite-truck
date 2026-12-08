@@ -676,8 +676,8 @@ void CarBody::Init(BodyDesc* d) {
     if (type == 'ACAR') {
         setup.f2C = 0.75f;
     }
-    *(CbSetup*)&setupA = setup;
-    *(CbSetup*)&setupB = *(CbSetup*)&setupA;
+    setupA = setup;
+    setupB = setupA;
     ApplyCarSetupToPhysics(index, (u8*)&setupA);
     f32 (*points)[4] = 0;
     GetMassListCx(index, (u8**)&points);
