@@ -432,10 +432,6 @@ u32 mult64anddiv(u32 a, u32 b, u32 d) {
     u32 lo = a * b;
     u32 s;
     u32 v;
-    /* MATCHING-AID: remainder slot written through a cast; the store emits no code but is removed after numbering,
-       which keeps rhat/r2 whole as in retail. It mirrors textbook divlu's *r out-parameter; a real u32* rem
-       parameter scores far worse. The original form is unproven. */
-    u32 rem;
     if ((d & (d - 1)) == 0) {
         s = __cntlzw(d);
 #ifdef __MWERKS__
@@ -457,9 +453,10 @@ u32 mult64anddiv(u32 a, u32 b, u32 d) {
     vn0 = v & 0xFFFF;
     un1 = lo >> 16;
     q1 = hi / vn1;
-    rhat = hi - (q1 * vn1);
-    r = (rhat << 16) | un1;
-    *(u32 *)&rem = rhat;
+    rhat = hi;
+    rhat -= q1 * vn1;
+    r = rhat << 16;
+    r |= un1;
     p = q1 * vn0;
     if (r < p) {
         r += v;
@@ -472,7 +469,8 @@ u32 mult64anddiv(u32 a, u32 b, u32 d) {
     un21 = r - p;
     q0 = un21 / vn1;
     rhat2 = un21 - (q0 * vn1);
-    r2 = (rhat2 << 16) | (lo & 0xFFFF);
+    r2 = rhat2 << 16;
+    r2 |= lo & 0xFFFF;
     p2 = q0 * vn0;
     if (r2 < p2) {
         r2 += v;
@@ -481,7 +479,6 @@ u32 mult64anddiv(u32 a, u32 b, u32 d) {
             q0--;
         }
     }
-    *(u32 *)&rem = r2;
     return (q1 << 16) | q0;
 }
 #pragma pop
