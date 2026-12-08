@@ -923,7 +923,7 @@ void PartSys::DrawSprites(Particle* p, int n) {
         g = Byte(255.0f * (greenConst + greenRamp * t));
         const u32 r = Byte(255.0f * (redConst + redRamp * t));
         a = Byte(p->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
-        color = ((u32)a << 24) | ((u8)r << 16) | (g << 8) | b;
+        color = ARGB(a, r, g, b);
         int rot = p->rot;
         const struct { int v, u; } uv = {(rot >> 1) & 1, ((rot + 1) & 2) >> 1};
         PVtx q[4];
@@ -971,7 +971,7 @@ void PartSys::DrawAnimated(Particle* p, int n) {
         u8 g = Byte(255.0f * (greenConst + greenRamp * t));
         u8 r = Byte(255.0f * (redConst + redRamp * t));
         u8 a = Byte(p->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
-        u32 color = (a << 24) | (r << 16) | (g << 8) | b;
+        u32 color = ARGB(a, r, g, b);
         PVtx q[4];
         q[0].pos.x = pos.x + d1.x * size;
         q[0].pos.y = pos.y + d1.y * size;
@@ -1056,7 +1056,7 @@ void PartSys::DrawRotating(Particle* p, int n) {
             u8 r = Byte(lit * (redConst + redRamp * t));
             u8 g = Byte(lit * (greenConst + greenRamp * t));
             u8 bl = Byte(lit * (blueConst + blueRamp * t));
-            v->color = (al << 24) | (r << 16) | (g << 8) | bl;
+            v->color = ARGB(al, r, g, bl);
         }
         batch.Add(q);
     }
