@@ -695,10 +695,10 @@ void RunReplay(void) {
             RestartPhysics();
             idle = GetMilliseconds();
         }
-        int key = IsPhysicsPaused();
-        if (key != paused) {
-            paused = key;
-            if (!key) {
+        u32 p = IsPhysicsPaused();
+        if (p != paused) {
+            paused = p;
+            if (!p) {
                 ClearSoundPrimaryOnly();
             } else {
                 SetPrimaryOnlyFlag();
@@ -719,7 +719,7 @@ void RunReplay(void) {
             }
         }
         if (IsKeyWaiting()) {
-            key = HandleScreenshotInput();
+            u32 key = HandleScreenshotInput();
             if (IsHomeButtonActive() || FindDriverIndex(GetLastKeyChannel()) < 0) {
                 DebugPrint("IGNORE KEY");
                 key = 0;
