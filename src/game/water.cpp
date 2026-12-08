@@ -29,12 +29,7 @@ double sqrt(double x);
 
 // Frame: common.h's PlainValMatrix (x/y/z rows -> basis[0..2], pos -> origin).
 // A coloured, textured vertex (0x18).
-struct WVert {
-    PVec pos;   // offset 0x0
-    u32 color;  // offset 0xC
-    f32 u;      // offset 0x10
-    f32 v;      // offset 0x14
-};
+#include "game/wvert.h"
 
 // A 2x4 texture matrix.
 struct TexMtx {

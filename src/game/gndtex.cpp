@@ -20,6 +20,7 @@
 #include <revolution/MTX/mtx.h>
 #include <revolution/OS/OSCache.h>
 #include "game/plainvec.h"
+#include "game/wvert.h"
 #include "game/mathutil.h"
 
 extern "C" {
@@ -746,11 +747,11 @@ void fn_802DD228(void) {
     GXSetTevDirect((GXTevStageID)0);
 }
 
-void DrawWaterGeometry(u8* verts, int n, const u16* idx, int count) {
-    GXSetArray((GXAttr)9, (const void*)verts, (u8)0x18);
-    GXSetArray((GXAttr)0xB, (const void*)(verts + 0xC), (u8)0x18);
-    GXSetArray((GXAttr)0xD, (const void*)(verts + 0x10), (u8)0x18);
-    DCFlushRange((const void*)verts, (u32)(n * 0x18));
+void DrawWaterGeometry(WVert* verts, int n, const u16* idx, int count) {
+    GXSetArray((GXAttr)9, (const void*)&verts->pos, (u8)sizeof(WVert));
+    GXSetArray((GXAttr)0xB, (const void*)&verts->color, (u8)sizeof(WVert));
+    GXSetArray((GXAttr)0xD, (const void*)&verts->u, (u8)sizeof(WVert));
+    DCFlushRange((const void*)verts, (u32)(n * sizeof(WVert)));
     GXBegin((GXPrimitive)0x90, (GXVtxFmt)0, (u16)count);
     for (int i = 0; i < count; i++) {
         u16 k = idx[i];
