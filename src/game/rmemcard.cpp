@@ -121,7 +121,7 @@ Dialog gMemcardDialogs[8] = {
 
 ModuleTag lbl_80560018;
 u8* gMemcardAsyncBuffer;       // async buffer
-DialogHost* lbl_80560024;
+DialogHost* gNandDialogHost;
 u8 lbl_80560028;
 s32 gNandDialogDepth;       // dialog nesting
 const char* g_filename;  // file name
@@ -143,12 +143,12 @@ void ProcessSaveTask(void);
 int BlockOnSaveTask(const char* what, void (*poll)(void));
 
 void OpenNandDialogHost(void) {
-    lbl_80560024->Open();
+    gNandDialogHost->Open();
     lbl_80560028 = 1;
 }
 
 void CloseNandDialogHost(void) {
-    lbl_80560024->Close();
+    gNandDialogHost->Close();
     lbl_80560028 = 0;
 }
 
@@ -160,7 +160,7 @@ int RunTranslatedNandDialog(const Dialog* d) {
             c.btn[i].label = GetLocalizedString(d->btn[i].label);
         }
     }
-    return lbl_80560024->Run(&c);
+    return gNandDialogHost->Run(&c);
 }
 
 void MemCardEndCallback(void) { fn_80127464(); }
@@ -172,7 +172,7 @@ void AcquireNandDialogHost(void) {
     gNandDialogDepth++;
 }
 
-void fn_802E8874(void) {
+void LeaveNandDialog(void) {
     if (--gNandDialogDepth == 0) {
         CloseNandDialogHost();
     }
@@ -181,7 +181,7 @@ void fn_802E8874(void) {
 int ShowNandDialog(int which) {
     AcquireNandDialogHost();
     int r = RunTranslatedNandDialog(&gMemcardDialogs[which]);
-    fn_802E8874();
+    LeaveNandDialog();
     return r;
 }
 
@@ -333,7 +333,7 @@ void EndMemoryCardOperation(void) {
     gMemcardAsyncBuffer = 0;
 }
 
-void SetNandDialogHost(DialogHost* h) { lbl_80560024 = h; }
+void SetNandDialogHost(DialogHost* h) { gNandDialogHost = h; }
 
 int fn_802E8D84(void) { return 1; }
 

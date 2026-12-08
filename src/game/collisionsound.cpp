@@ -78,7 +78,7 @@ extern char lbl_80335D3C[],lbl_80335D80[];extern int lbl_80435C50[8];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 void* memset(void*,int,size_t);
-void fn_801796CC(int,const Message*,int);
+void AppendPhysMsg(int,const Message*,int);
 void SetEventHandler(int,void*);
 void PhysReplayUninstallEventHandler(void*);
 void GamePanic(const char*,...);
@@ -135,7 +135,7 @@ Body* GetCarBodyFromContact(Contact* self) {
 
 int fn_801B3390(){return 0x14;}
 
-int SendCollisionMessage(const Message* input){Message message=*input;fn_801796CC(1,&message,0x38);return 0x38;}
+int SendCollisionMessage(const Message* input){Message message=*input;AppendPhysMsg(1,&message,0x38);return 0x38;}
 
 void InitializeCollisionSoundManager(){CollisionSoundManager* p=new (lbl_80335D3C) CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)SendCollisionMessage);}
 
@@ -179,15 +179,15 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
   message.velocity.y = sumy;
   message.velocity.z = sumz;
   message.vectorA=vectorA;message.position=position;message.vectorB=vectorB;message.kind=kind;message.car=firstCar->id;
-  fn_801796CC(1,(const Message*)&message,0x38);
+  AppendPhysMsg(1,(const Message*)&message,0x38);
   CollisionMessage queued=message;fn_801B5360(15,&queued,0x38);
-  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->id;fn_801796CC(1,(const Message*)&message,0x38);CollisionMessage queuedOther=message;fn_801B5360(15,&queuedOther,0x38);}
+  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->id;AppendPhysMsg(1,(const Message*)&message,0x38);CollisionMessage queuedOther=message;fn_801B5360(15,&queuedOther,0x38);}
  }
  if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&IsCarAgainstWorld(first,kind)){
-  SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;fn_801796CC(0,(const Message*)&surface,0x20);
+  SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;AppendPhysMsg(0,(const Message*)&surface,0x20);
  }
  if(firstCar&&kind<8&&lbl_80435C50[firstCar->id]<gPhysicsFrame){
-  EffectMessage effect;effect.position=position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;fn_801796CC(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=gPhysicsFrame;
+  EffectMessage effect;effect.position=position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;AppendPhysMsg(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=gPhysicsFrame;
  }
  if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);fn_801B3084(firstCar,other,&position,&vectorA);}
  RVec3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;

@@ -43,7 +43,7 @@ int ControlExists(void* b);  // button bound
 f32 GetJoystickAxisValue(void* b);  // button analog value
 f32 LerpFloat(f32 a, f32 b, f32 t);
 int fn_802E85B0(s32 ch);
-int fn_80179300(void);
+int GetFramesSincePause(void);
 }
 
 struct DButton {
@@ -493,7 +493,7 @@ inline void PhysDriver::Update(f32 dt) {
         b58 = horn;
     }
     b5D = IsBindingJustPressed(&b8C);
-    if (fn_80179300() < 40) {
+    if (GetFramesSincePause() < 40) {
         b58 = 0;
     }
     b68 = IsBindingPressed(&b17C);

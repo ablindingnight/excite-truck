@@ -78,7 +78,7 @@ int QueryGroundAt(s16* hint, V3* pos, V3* normal, int flags, f32 x, f32 z) {
     return ProjectToGround(hint, &p, pos, normal, flags);
 }
 
-int fn_801E9F08(s16* hint, const V3* at, V3* outPos, V3* outNormal, int flags, f32 maxDist) {
+int ProjectPointToGround(s16* hint, const V3* at, V3* outPos, V3* outNormal, int flags, f32 maxDist) {
     V3 p;
     f32 z;
     f32 y;

@@ -399,7 +399,7 @@ void SetFogColor(u32 color);
 f32 GetWorldTime(void);
 void DrawWholeModel(void* model, TMtx* m);
 void AddMListObject(void* scene, TrackInst* inst);
-void fn_802CD33C(void* a, int b, int c);
+void SetMListPieceVisible(void* a, int b, int c);
 f32 GetDistanceToCamera(const void* p);
 void SetDrawAlpha(f32 a);
 void ResetTevAlpha(void);
@@ -425,9 +425,9 @@ extern "C" {
 u8* fn_801F1CE8(TObj* o);
 int IsFaceFacingCamera(const PlainValMatrix* d);
 void DrawTrackModelTree(TNode* n);
-void fn_801F3124(void* dst, const void* src);
+void CopyTrackVertex(void* dst, const void* src);
 void CopyVector3Components(f32* dst, const PlainRVec3& src);
-f32 fn_801F3174(f32 y, f32 x);
+f32 TrackAtan2(f32 y, f32 x);
 void NormalizeVec3(TVec* v);
 void fn_801F3E60(void);
 
@@ -573,7 +573,7 @@ static inline int FaceSeg(TObj* o, f32*& pos, TCam* cam) {
     pos = o->pos;
     SubtractVec3(&dir, pos, cam->pos);
     NormalizeVec3(&dir);
-    seg = (int)(32.0f * (-fn_801F3174(dir.x, dir.z) / 6.2831855f));
+    seg = (int)(32.0f * (-TrackAtan2(dir.x, dir.z) / 6.2831855f));
     if (seg < 0) {
         seg += 32;
     }
@@ -602,10 +602,10 @@ inline void MultiFacingTMH::DrawFacing(TObj* o) {
     base.u = u0;
     base.v = v0;
     base.color = PackRgba(0xFF, 0xFF, 0xFF, 0xFF);
-    fn_801F3124(&v[0], &base);
-    fn_801F3124(&v[1], &base);
-    fn_801F3124(&v[2], &base);
-    fn_801F3124(&v[3], &base);
+    CopyTrackVertex(&v[0], &base);
+    CopyTrackVertex(&v[1], &base);
+    CopyTrackVertex(&v[2], &base);
+    CopyTrackVertex(&v[3], &base);
     u16 idx[6] = {0, 1, 2, 2, 1, 3};
     v[3].u = u1;
     v[1].u = u1;
@@ -629,7 +629,7 @@ void MultiFacingTMH::Draw(TObj* list) {
 }
 
 extern "C" {
-void fn_801F3124(void* dst, const void* src) { *(TVtx*)dst = *(const TVtx*)src; }
+void CopyTrackVertex(void* dst, const void* src) { *(TVtx*)dst = *(const TVtx*)src; }
 
 void CopyVector3Components(f32* dst, const PlainRVec3& src) {
     dst[0] = src.x;
@@ -637,7 +637,7 @@ void CopyVector3Components(f32* dst, const PlainRVec3& src) {
     dst[2] = src.z;
 }
 
-f32 fn_801F3174(f32 y, f32 x) { return atan2(y, x); }
+f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
 
 void NormalizeVec3(TVec* v) { PSVECNormalize((const Vec*)v, (Vec*)v); }
 }
@@ -907,8 +907,8 @@ inline void OptTerrainTMH::Swap(TObj* o) {
 inline void OptTerrainTMH::Draw(TObj* list) {}
 
 inline void OptTerrainTMH::Link(int a, void* b, int c, void* d, int e) {
-    fn_802CD33C(b, c, 0);
-    fn_802CD33C(d, e, 0);
+    SetMListPieceVisible(b, c, 0);
+    SetMListPieceVisible(d, e, 0);
 }
 
 // The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream

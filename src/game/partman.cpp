@@ -174,7 +174,7 @@ u8 lbl_804B3CC0[0x200];
 extern "C" {
 
 void ClearPartSysList(SysList* l);
-void fn_8028ED80(SysList* l);
+void ClearSysList(SysList* l);
 void AddToPartSysList(SysList* l, PartSys* s);
 int RemoveParticleSystem(SysList* l, PartSys* s);
 void ResetTypeTableCount(TypeTable* t);
@@ -183,9 +183,9 @@ int FindPartTypeByName(TypeTable* t, const char* name, s32* idx);
 void SortPartSysByPriority(SysList* l);
 void fn_8028F5A0(const void* owner, PartSys* s);
 void fn_8028F5A4(void);
-void fn_8028FAE4(PartSys* s, const V3* pos, const V3* dir, f32 size);
+void EmitSizedParticle(PartSys* s, const V3* pos, const V3* dir, f32 size);
 void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale);
-void fn_8028FC40(PartSys* s, const V3* pos, const V3* dir, f32 angVel);
+void EmitSpinningParticle(PartSys* s, const V3* pos, const V3* dir, f32 angVel);
 void LoadParticleParams(PartParams* p, ValueNode* vn);
 
 void ResetParticleGlobals(void) {
@@ -210,7 +210,7 @@ void fn_8028DFFC(void) {
     lbl_8055F73D = 1;
 }
 
-void fn_8028E024(void) {
+void SortPartSystems(void) {
     if (gPartSysList.count > 0) {
         SortPartSysByPriority(&gPartSysList);
         gFirstPartSys = gPartSysList.items[0];
@@ -233,8 +233,8 @@ void UpdateAllItems(void) {
 void InitParticleManager(void) {
     fn_8028F5A4();
     fn_8028EE28(&gPartTypes);
-    fn_8028ED80(&lbl_804B35B4);
-    fn_8028ED80(&gPartSysList);
+    ClearSysList(&lbl_804B35B4);
+    ClearSysList(&gPartSysList);
 }
 
 void ResetAllItems(void) {
@@ -323,9 +323,9 @@ void ProcessPartSystemRelease(PartSys* s) {
 
 void EmitParticles(PartSys* s, const V3* pos, const V3* dir) { EmitParticleEffect(s, pos, dir, 1.0f); }
 
-void EmitDustTrail(PartSys* s, const V3* pos, const V3* dir, f32 size) { fn_8028FAE4(s, pos, dir, size); }
+void EmitDustTrail(PartSys* s, const V3* pos, const V3* dir, f32 size) { EmitSizedParticle(s, pos, dir, size); }
 
-void EmitParticleTrail(PartSys* s, const V3* pos, const V3* dir, f32 angVel) { fn_8028FC40(s, pos, dir, angVel); }
+void EmitParticleTrail(PartSys* s, const V3* pos, const V3* dir, f32 angVel) { EmitSpinningParticle(s, pos, dir, angVel); }
 
 
 int FindParticleTypeIndex(const char* name) {
@@ -416,7 +416,7 @@ void LoadParticleParams(PartParams* p, ValueNode* vn) {
 
 void ClearPartSysList(SysList* l) { l->count = 0; }
 
-void fn_8028ED80(SysList* l) { l->count = 0; }
+void ClearSysList(SysList* l) { l->count = 0; }
 
 void AddToPartSysList(SysList* l, PartSys* s) {
     l->items[l->count] = s;
@@ -733,23 +733,23 @@ void PartSys::Update(f32 t) {
     head = i;
 }
 
-static DrawFn lbl_80348FD0[3] = {&PartSys::DrawSprites, &PartSys::DrawAnimated, &PartSys::DrawRotating};
+static DrawFn gPartDrawFns[3] = {&PartSys::DrawSprites, &PartSys::DrawAnimated, &PartSys::DrawRotating};
 
 void PartSys::Draw(void) {
     if (head < 0) {
         return;
     }
     if (head < tail) {
-        (this->*lbl_80348FD0[type])(parts + head, tail - head);
+        (this->*gPartDrawFns[type])(parts + head, tail - head);
     } else {
-        (this->*lbl_80348FD0[type])(parts + head, cap - head);
-        (this->*lbl_80348FD0[type])(parts, tail);
+        (this->*gPartDrawFns[type])(parts + head, cap - head);
+        (this->*gPartDrawFns[type])(parts, tail);
     }
 }
 
 extern "C" {
 
-void fn_8028FAE4(PartSys* s, const V3* pos, const V3* dir, f32 size) {
+void EmitSizedParticle(PartSys* s, const V3* pos, const V3* dir, f32 size) {
     if (s->CanEmit()) {
         V3 v;
         CalcParticleVelocity(&v, dir, &s->spread, &s->velScale, s->upKick, 1.0f);
@@ -765,7 +765,7 @@ void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale) {
     }
 }
 
-void fn_8028FC40(PartSys* s, const V3* pos, const V3* dir, f32 angVel) {
+void EmitSpinningParticle(PartSys* s, const V3* pos, const V3* dir, f32 angVel) {
     if (s->CanEmit()) {
         V3 v;
         CalcParticleVelocity(&v, dir, &s->spread, &s->velScale, s->upKick, 1.0f);

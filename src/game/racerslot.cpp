@@ -15,7 +15,7 @@
 #include "game/mathutil.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
-// Passed to fn_80176A24 (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps it apart from the
+// Passed to SetSlowMotionScale (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps it apart from the
 // pooled 3.0f.
 const f32 lbl_80563D08 = 3;
 
@@ -27,7 +27,7 @@ extern f32 __float_epsilon[];
 extern "C" {
 int IsReplayPlaying(void);
 void SetPhysicsSpeedMode(int mode);
-void fn_80176A24(f32 t);
+void SetSlowMotionScale(f32 t);
 int GetPhysViewCount(void);
 int IsCarRacing(int car);
 int fn_8026A38C(void);
@@ -54,7 +54,7 @@ static inline void MulVec(const Mat3& m, const ValVec3& src, ValVec3* dst) {
 
 
 ModuleTag lbl_8055F4B0;
-CameraRacerSlot lbl_80499E60[4];
+CameraRacerSlot gCameraRacerSlots[4];
 
 extern "C" {
 
@@ -115,7 +115,7 @@ struct MatRef { Mat3* m; };  // name unproven
 
 int fn_8026A698(u8* p, int i) {
     CarBody* car = ((CamRec*)p)->car;
-    CameraRacerSlot* s = &lbl_80499E60[i];
+    CameraRacerSlot* s = &gCameraRacerSlots[i];
     int ok = 1;
     if (car->type == 'PCAR') {
         Controller* ctl = ((SpringCar*)car)->ctl;
@@ -246,7 +246,7 @@ int fn_8026A698(u8* p, int i) {
         f.origin.y += up;
         Turn(&f.Mat(), (f32)atan(up / 6.0f), 0.0f, 0.0f);
     }
-    fn_80176A24(lbl_80563D08);
+    SetSlowMotionScale(lbl_80563D08);
     SetPhysicsSpeedMode(2);
     f32 k = MinF(1.0f, 3000.0f * (3.0f * s->t));
     f32 e;
@@ -266,6 +266,6 @@ int fn_8026A698(u8* p, int i) {
     return 1;
 }
 
-int fn_8026B0C0(int i) { return lbl_80499E60[i].active; }
+int IsCameraRacerSlotActive(int i) { return gCameraRacerSlots[i].active; }
 
 }  // extern "C"

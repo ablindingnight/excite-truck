@@ -761,7 +761,7 @@ int ControlExists(const Binding* b) {
     return type != 0;
 }
 
-int fn_801A902C(void*) {
+int GetControlCount(void*) {
     InitializeInputBindings();
     return 21;
 }

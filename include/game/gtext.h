@@ -15,7 +15,7 @@ typedef char FontSize28[sizeof(GTextFont)==0x1C?1:-1];
 extern "C" {
 GTextFont* gTextGetFont(const char*);
 void ReleaseGTextFont(GTextFont*);
-void SetInputMask(unsigned long);
+void SetOutlineColor(unsigned long);
 float CalculateTextWidth(GTextFont*,const char*,float);
 int GetGTextFontHeight(GTextFont*);
 int fn_80232B78(GTextFont*);

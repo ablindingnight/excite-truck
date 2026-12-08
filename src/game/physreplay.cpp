@@ -198,19 +198,19 @@ void ResetFramePool(FramePool* p) {
     p->heap->Reset();
 }
 
-ReplayFrame* fn_801B479C(FramePool* p, u32 i) { return &p->frames[i]; }
+ReplayFrame* GetReplayFrameAt(FramePool* p, u32 i) { return &p->frames[i]; }
 
-u32 fn_801B47AC(FramePool* p) { return p->head; }
+u32 GetFirstReplayFrameIndex(FramePool* p) { return p->head; }
 
-u32 fn_801B47D4(FramePool* p, u32 i);
+u32 GetPrevReplayFrameIndex(FramePool* p, u32 i);
 
-u32 fn_801B47B4(FramePool* p) { return fn_801B47D4(p, p->tail); }
+u32 GetLastReplayFrameIndex(FramePool* p) { return GetPrevReplayFrameIndex(p, p->tail); }
 
 u32 GetNextReplayFrame(FramePool* p, u32 i) {
     return (i + 1 < p->count) ? i + 1 : 0;
 }
 
-u32 fn_801B47D4(FramePool* p, u32 i) {
+u32 GetPrevReplayFrameIndex(FramePool* p, u32 i) {
     return (i != 0) ? i - 1 : p->count - 1;
 }
 
@@ -281,19 +281,19 @@ int HasReplayFrames(Replay* r) {
     return GetReplayFrameCount(&r->pool) && r->enabled;
 }
 
-s32 GetReplayStartTime(Replay* r) { return fn_801B479C(&r->pool, fn_801B47AC(&r->pool))->time; }
+s32 GetReplayStartTime(Replay* r) { return GetReplayFrameAt(&r->pool, GetFirstReplayFrameIndex(&r->pool))->time; }
 
-s32 GetReplayEndTime(Replay* r) { return fn_801B479C(&r->pool, fn_801B47B4(&r->pool))->time; }
+s32 GetReplayEndTime(Replay* r) { return GetReplayFrameAt(&r->pool, GetLastReplayFrameIndex(&r->pool))->time; }
 
 int IsReplayAtEnd(Replay* r, s32 time) { return time >= GetReplayEndTime(r); }
 
-ReplayFrame* GetReplayFrame(Replay* r, u32 i) { return fn_801B479C(&r->pool, i); }
+ReplayFrame* GetReplayFrame(Replay* r, u32 i) { return GetReplayFrameAt(&r->pool, i); }
 
-ReplayFrame* GetReplayFrameAfter(Replay* r, u32 i) { return fn_801B479C(&r->pool, GetNextReplayFrame(&r->pool, i)); }
+ReplayFrame* GetReplayFrameAfter(Replay* r, u32 i) { return GetReplayFrameAt(&r->pool, GetNextReplayFrame(&r->pool, i)); }
 
 u32 GetReplayFrameIndexAt(Replay* r, s32 time) {
     int d = time - GetReplayStartTime(r);
-    u32 i = fn_801B47AC(&r->pool);
+    u32 i = GetFirstReplayFrameIndex(&r->pool);
     int n = d / 6;
     while (n--) {
         i = GetNextReplayFrame(&r->pool, i);

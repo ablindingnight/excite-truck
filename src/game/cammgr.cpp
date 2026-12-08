@@ -69,7 +69,7 @@ struct ShakeEntry {
     s32 n;  // offset 0x8
 };
 
-extern f32 lbl_8055C4C0;
+extern f32 gMaxFunkyFov;
 extern f32 gCameraFov;
 
 // A scratch 3x4 matrix.
@@ -88,12 +88,12 @@ extern GameSound* gCameraCheerSound;
 extern u32 gCrashVolumeHandle;
 extern s32 lbl_8055F4A0;
 extern s32 lbl_8055F4A4;
-extern u8 lbl_8055F4A8[8];
+extern u8 gCamGroundHint[8];
 extern CamRec gCameraRecords[4];
 extern s32 gPendingCameraOffsets[];
 extern f32 lbl_80499980[];
 extern u8 lbl_8055F488;
-extern f32 lbl_8055F484;
+extern f32 gCameraFarPlane;
 
 // Camera shake: walks the random shake table (gCamShakeTable), easing between consecutive entries.
 struct CamShake {
@@ -184,7 +184,7 @@ u8* InitFunkyFov(u8* p) {
 void ResetFunkyFov(FunkyFov* f) {
     f->acc = 0;
     f->last = 0;
-    f->target = lbl_8055C4C0;
+    f->target = gMaxFunkyFov;
     f->t = 1.0f;
 }
 
@@ -202,7 +202,7 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     if (fresh) {
         f->last = now;
         f->acc = 0;
-        f->target = MinF(gFunkyFovScale * fov, lbl_8055C4C0);
+        f->target = MinF(gFunkyFovScale * fov, gMaxFunkyFov);
     }
     if (paused) {
         f->last = now;
@@ -283,7 +283,7 @@ static inline void ShakeMul(ShakeMat* pd, const ShakeMat* pa, const ShakeMat* pb
 
 // ShakeVec: rvec.h's RVec3.
 extern "C" {
-int fn_8026B0C0(int view);
+int IsCameraRacerSlotActive(int view);
 double sin(double x);
 double cos(double x);
 
@@ -519,7 +519,7 @@ void SetViewClipPlanes(CamView* p) {
     c = (c > 0.0f) ? c : 0.0f;
     f32 k = -2.5f;
     p->nearZ = 3.0f + c * k;
-    p->farZ = lbl_8055F484 * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
+    p->farZ = gCameraFarPlane * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
 }
 
 // KFrame: common.h's PlainValMatrix.
@@ -1017,7 +1017,7 @@ ModuleTag lbl_8055F470;
 u32 lbl_8055F478 = ARGB(0xFF, 0xFF, 0, 0);
 f32 gCameraFov = DegToRad(82.5f);  // default field of view
 u8 lbl_8055F480;
-f32 lbl_8055F484;
+f32 gCameraFarPlane;
 u8 lbl_8055F488;
 f32 lbl_8055F48C;
 GameSound* gCameraCheerSound;
@@ -1033,8 +1033,8 @@ s32 gPendingCameraOffsets[4];
 f32 gPassByRangeSq = Sq(30.0f);
 s32 lbl_8055F4A0;
 s32 lbl_8055F4A4;
-u8 lbl_8055F4A8[8];
-extern const CamMount lbl_803467E8[3] = {
+u8 gCamGroundHint[8];
+extern const CamMount gCamMounts[3] = {
     {{0.0f, 0.7f, 0.0f}, {0.0f, 0.8f, 9.0f}, DegToRad(42.5f), 1},
     {{0.0f, -0.5f, -30.5f}, {0.0f, 2.1f, 1.0f}, DegToRad(55.0f), 1},
     {{0.1f, 1.1f, -0.2f}, {-9.5f, 2.5f, 4.2f}, DegToRad(60.0f), 0},
@@ -1062,7 +1062,7 @@ static inline void SetM3(f32* o, f32 x, f32 y, f32 z) {
 
 
 void UpdateIdealLineCamera(CamRec* c) {
-    RVec3 m[2][2] = {RVec3(lbl_803467E8[lbl_8055F4A0].off[0], lbl_803467E8[lbl_8055F4A0].off[1], lbl_803467E8[lbl_8055F4A0].off[2]), RVec3(lbl_803467E8[lbl_8055F4A0].look[0], lbl_803467E8[lbl_8055F4A0].look[1], lbl_803467E8[lbl_8055F4A0].look[2]), RVec3(lbl_803467E8[lbl_8055F4A4].off[0], lbl_803467E8[lbl_8055F4A4].off[1], lbl_803467E8[lbl_8055F4A4].off[2]), RVec3(lbl_803467E8[lbl_8055F4A4].look[0], lbl_803467E8[lbl_8055F4A4].look[1], lbl_803467E8[lbl_8055F4A4].look[2])};
+    RVec3 m[2][2] = {RVec3(gCamMounts[lbl_8055F4A0].off[0], gCamMounts[lbl_8055F4A0].off[1], gCamMounts[lbl_8055F4A0].off[2]), RVec3(gCamMounts[lbl_8055F4A0].look[0], gCamMounts[lbl_8055F4A0].look[1], gCamMounts[lbl_8055F4A0].look[2]), RVec3(gCamMounts[lbl_8055F4A4].off[0], gCamMounts[lbl_8055F4A4].off[1], gCamMounts[lbl_8055F4A4].off[2]), RVec3(gCamMounts[lbl_8055F4A4].look[0], gCamMounts[lbl_8055F4A4].look[1], gCamMounts[lbl_8055F4A4].look[2])};
     MountView out[2];
     f32 zero;
     f32 t;
@@ -1095,7 +1095,7 @@ void UpdateIdealLineCamera(CamRec* c) {
             v.z = xz.y;
             ValVec3 n;
             hit = 0;
-            GetGroundAt(&lbl_8055F4A8, &v, &n, &hit);
+            GetGroundAt(&gCamGroundHint, &v, &n, &hit);
             r = &fr[j];
             SetM3(&r->basis.z.x, f.dir.x, 0.0f, f.dir.y);
             PSVECNormalize(&r->basis.z, &r->basis.z);
@@ -1137,23 +1137,23 @@ void UpdateIdealLineCamera(CamRec* c) {
     }
     t = gPhysicsTime - c->mount.start;
     f32 ka;
-    ka = lbl_803467E8[lbl_8055F4A0].on ? Ease(t / gCamMountBlendTime) : t / gCamMountBlendTime;
+    ka = gCamMounts[lbl_8055F4A0].on ? Ease(t / gCamMountBlendTime) : t / gCamMountBlendTime;
     f32 kb;
-    kb = lbl_803467E8[lbl_8055F4A0].on ? Ease(t / gCamMountPosBlendTime) : t / gCamMountPosBlendTime;
+    kb = gCamMounts[lbl_8055F4A0].on ? Ease(t / gCamMountPosBlendTime) : t / gCamMountPosBlendTime;
     MountView* o0 = &out[0];
     MountView* o1 = &out[1];
     RVec3 bl(Lerp(o0->b.x, o1->b.x, ka), Lerp(o0->b.y, o1->b.y, ka), Lerp(o0->b.z, o1->b.z, ka));
     RVec3 al(Lerp(o0->a.x, o1->a.x, kb), Lerp(o0->a.y, o1->a.y, kb), Lerp(o0->a.z, o1->a.z, kb));
     RVec3 up(Lerp(o0->up.x, o1->up.x, ka), Lerp(o0->up.y, o1->up.y, ka), Lerp(o0->up.z, o1->up.z, ka));
     PSVECNormalize(&up, &up);
-    c->fov = Lerp(lbl_803467E8[lbl_8055F4A0].fov, lbl_803467E8[lbl_8055F4A4].fov, ka);
+    c->fov = Lerp(gCamMounts[lbl_8055F4A0].fov, gCamMounts[lbl_8055F4A4].fov, ka);
     AimCamera(bl, al, c, up);
 }
 
 void fn_80268B94(s32 v) {
     lbl_8055F4A0 = v;
     lbl_8055F4A4 = v;
-    ResetGroundHint(&lbl_8055F4A8);
+    ResetGroundHint(&gCamGroundHint);
 }
 
 // Mode set as a bit mask over modes 4..23 (the original tests a mask, not a switch).
@@ -1258,7 +1258,7 @@ static inline f32 ShakeAxis(f32 amp, f32 phase, f32 twoPi) {
 // (a sine wave per axis plus jitter), easing out with the time since the hit.
 void UpdateChaseCameraShake(CamRec* c, int idx) {
     f32 t, amp, twoPi;
-    if (!fn_8026B0C0(idx) && !IsPhysicsPaused()) {
+    if (!IsCameraRacerSlotActive(idx) && !IsPhysicsPaused()) {
         bool chase = false;
         int m = c->mode;
         if ((m >= 0 && m < 10) || m == 0xE) {
@@ -1605,7 +1605,7 @@ f32 fn_8026A520(int i) {
     return 0.0f;
 }
 
-void SetCameraFarPlane(f32 v) { lbl_8055F484 = v; }
+void SetCameraFarPlane(f32 v) { gCameraFarPlane = v; }
 
 int fn_8026A554(s32* p) {
     s32 i = *p;
@@ -1629,7 +1629,7 @@ f32 lbl_8055C4B0 = 0.65f;
 s32 gFunkyFovEaseStart = 1000;
 s32 gFunkyFovEaseEnd = 2500;
 f32 gFunkyFovScale = 3.0f;
-f32 lbl_8055C4C0 = 130.0f;
+f32 gMaxFunkyFov = 130.0f;
 f32 lbl_8055C4C4 = 30.0f;
 u8 gShakeCamRotation = 1;
 f32 gCamTrackLookahead = 10.0f;

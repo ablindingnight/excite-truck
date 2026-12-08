@@ -43,7 +43,7 @@ void SetFogRange(f32 a, f32 b, f32 c);
 void InitGlareStreaks(int n);
 void SetGlarePower(int i, f32 power);
 void fn_802DD750(void);
-void fn_802DE774(void);
+void ClearGlareStreaks(void);
 
 }  // extern "C"
 
@@ -64,7 +64,7 @@ ClearColor gFogSettings;
 
 extern "C" {
 
-void SetBackgroundColor(f32 r, f32 g, f32 b);
+void StoreAndSetFogRange(f32 r, f32 g, f32 b);
 int SetFogEnabled(u8 on);
 
 void SetVideoMode(s32 mode) {
@@ -87,7 +87,7 @@ void InitVideo(int) {
     CreateJointPool();
     InitializeRenderMatrix();
     SetFogColor(0xFF00FF00);
-    SetBackgroundColor(0.0f, 1.0f, 0.0f);
+    StoreAndSetFogRange(0.0f, 1.0f, 0.0f);
     SetFogEnabled(1);
     AllocAnimStreamBuffers();
 }
@@ -107,7 +107,7 @@ void FinishVideoFrame(void) {
     fn_802E4C18(0);
 }
 
-void SetBackgroundColor(f32 r, f32 g, f32 b) {
+void StoreAndSetFogRange(f32 r, f32 g, f32 b) {
     gFogSettings.r = r;
     gFogSettings.g = g;
     gFogSettings.b = b;
@@ -139,6 +139,6 @@ void fn_802C2C64(int i, f32 power) { SetGlarePower(i, power); }
 
 void fn_802C2C68(int, int) { fn_802DD750(); }
 
-void fn_802C2C6C(void) { fn_802DE774(); }
+void fn_802C2C6C(void) { ClearGlareStreaks(); }
 
 }  // extern "C"

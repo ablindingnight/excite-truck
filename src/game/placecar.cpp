@@ -42,7 +42,7 @@ ILPos GetILPosAtDistance(const LineFollower* f, f32 m);
 ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);
 f32 GetAiCarHalfLength(void);
 DeityCar* GetDeityCar(int id);
-int fn_801B3050(int car);
+int GetCarStartSlot(int car);
 PathSet* GetRacingLines(void);
 LineFollower* GetUtilCenterline(void);
 f32 GetAiPitSpeed(void);
@@ -137,13 +137,13 @@ void PlaceCarAlongLine(CarPlace* r, LineFollower* f, int byIlpos, f32 side, f32 
 f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 
 
-void fn_801B79D4(Respawn* r, int car, int mode) {
+void PlaceCarOnGrid(Respawn* r, int car, int mode) {
     LineFollower* f = GetDeityCar(car)->Line();
     f32 row = GetAiCarHalfLength();
     f32 len = GetLeagueCarLength();
     row = 0.61f + (len + row);
     if (mode != 0x53 && mode != 0x54) {
-        car = fn_801B3050(car);
+        car = GetCarStartSlot(car);
     }
     f32 side;
     if (car & 1) {
@@ -280,7 +280,7 @@ void fn_801B7F4C(Respawn* r, int slot, int mode) {
     }
 }
 
-void fn_801B8040(CarPlace* r, const ILPos* p, f32 side) { CalculateCarPositionAndDirection(r, p, side, 0.0f); }
+void PlaceCarAtLinePos(CarPlace* r, const ILPos* p, f32 side) { CalculateCarPositionAndDirection(r, p, side, 0.0f); }
 
 void fn_801B8048(CarPlace* r, LineFollower* f, f32 side, f32 dist) { PlaceCarAlongLine(r, f, 0, side, dist, 0.0f); }
 
@@ -313,7 +313,7 @@ void InitCarStart(Respawn* r, int car, int mode) {
             break;
         case 1:
         case 2:
-            fn_801B79D4(r, car, mode);
+            PlaceCarOnGrid(r, car, mode);
             break;
         default:
             GamePanic("physics/PlaceCar: unknown start mode %d", m);

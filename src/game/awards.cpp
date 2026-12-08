@@ -343,7 +343,7 @@ void fn_801CDDCC(void);
 void DrawAwardResults(void);
 int fn_801CE75C(void);
 void ClearAwardDisplayObjects(void);
-int fn_801CE874(int car);
+int IsAwardCarActive(int car);
 int IsMultiplayer(void);
 int HasEarnedRequiredGrade(void);
 void DisableHumanAwards(void);
@@ -420,11 +420,11 @@ void ShutdownAwards(void) {
     FreeStatsModule();
 }
 
-void fn_801CB55C(int car, long place) {
+void RecordFinishPlace(int car, long place) {
     if (Disabled()) {
         return;
     }
-    if (fn_801CE874(car)) {
+    if (IsAwardCarActive(car)) {
         PushAwardIntStat(kStatFinish, car, place);
         PushFinishPlace(car, place);
     }
@@ -607,7 +607,7 @@ const char* StatsGetLabel(u32 type);
 
 extern "C" {
 f32 GetWorldFrameTime(void);
-int fn_8026B0C0(int player);
+int IsCameraRacerSlotActive(int player);
 int GetDifficultyLevel(void);
 void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
@@ -1173,7 +1173,7 @@ void PushCarRaceTime(int car, int valid, f32 t) {
 static inline Popup* NextPopup(StatsModule* m, int car, f32 dt) {
     while (m->q.head) {
         Popup* p = m->q.head;
-        if (fn_8026B0C0(car)) {
+        if (IsCameraRacerSlotActive(car)) {
             if (p->shown) {
                 if (p->time < 0.25f) {
                     PopQueue(m);
@@ -1392,7 +1392,7 @@ void ClearAwardDisplayObjects(void) {
     }
 }
 
-int fn_801CE874(int car) { return GetCarInfo(car)->active; }
+int IsAwardCarActive(int car) { return GetCarInfo(car)->active; }
 
 int IsMultiplayer(void) { return GetNumPlayers() > 1; }
 

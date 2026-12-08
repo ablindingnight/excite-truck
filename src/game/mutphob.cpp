@@ -25,7 +25,7 @@ int strcasecmp(const char* a, const char* b);
 double sqrt(double x);
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-void fn_801796CC(u8 type, const void* data, u32 n);
+void AppendPhysMsg(u8 type, const void* data, u32 n);
 void SetStaticCollEnabled(void* obj, int a);
 int GetSurfaceTypeId(const char* name);  // surface type by name
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
@@ -311,7 +311,7 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int k, void* c) {
         m.vel = o->vel;
         m.surf = o->hint[0];
         m.effect = effect;
-        fn_801796CC(10, &m, 0x20);
+        AppendPhysMsg(10, &m, 0x20);
     }
     if (kind == MP_HINGED && car != o && o && IsCar(o)) {
         car = o;

@@ -111,7 +111,7 @@ void BuildBasisFromDirection(const ValVec3* dir, DBasis* out) {
     PSVECCrossProduct((const Vec*)&out->z, (const Vec*)&out->x, (Vec*)&out->y);
 }
 
-u32 fn_801E36F0(u32 c) { return ((c >> 1) & 0x7F7F7F) | (c & 0xFF000000); }
+u32 HalveColor(u32 c) { return ((c >> 1) & 0x7F7F7F) | (c & 0xFF000000); }
 
 // Wire box of the unit cube [-1,1]^3 placed by the frame: c0 for the -z face, c1 for the edges along z
 // and the +z face.
@@ -192,7 +192,7 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     AddScaled(&v[2], &b.z, &b.x, 1.0f);
     AddScaled(&v[3], &b.z, &b.y, -1.0f);
     AddScaled(&v[4], &b.z, &b.y, 1.0f);
-    u32 dark = fn_801E36F0(color);
+    u32 dark = HalveColor(color);
     for (int i = 0; i < 5; i++) {
         v[i].color = color;
         v[i].u = 0.1f * (f32)i;

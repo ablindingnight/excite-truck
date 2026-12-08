@@ -112,7 +112,7 @@ u32 lbl_8055F2E0 = ARGB(0x7F, 0, 0, 0);
 extern s32 gCarIconsRefCount;
 static GarageFlags lbl_80498C48;
 static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
-extern u8* lbl_8055F2EC;
+extern u8* gGarageCarPick;
 
 
 extern "C" ValueTable* LoadValueTable(const char* name);
@@ -135,7 +135,7 @@ static inline int FindIcon(CarIconTable* pool, const char* name) {
 
 CarIconTable* gCarIcons;
 s32 gCarIconsRefCount;
-u8* lbl_8055F2EC;
+u8* gGarageCarPick;
 
 static inline void FreeIconPool(CarIconTable* pool) {
     if (pool) {
@@ -337,9 +337,9 @@ class CarPick : public CarSlotList {
 public:
     CarPick(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui)
         : CarSlotList(list, color, car, panel, ui) {
-        lbl_8055F2EC = (u8*)this;
+        gGarageCarPick = (u8*)this;
     }
-    virtual ~CarPick(void) { lbl_8055F2EC = 0; }
+    virtual ~CarPick(void) { gGarageCarPick = 0; }
     virtual int Key(int key);
 };
 
@@ -569,7 +569,7 @@ int ConfirmGarageCar(int) {
     if (GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6)) {
         ok = 1;
     }
-    if (ok || ((CarSlotList*)lbl_8055F2EC)->list->Unlocked(((CarSlotList*)lbl_8055F2EC)->sel)) {
+    if (ok || ((CarSlotList*)gGarageCarPick)->list->Unlocked(((CarSlotList*)gGarageCarPick)->sel)) {
         return 1;
     }
     SuppressKeySound();
@@ -620,8 +620,8 @@ static inline void ShowCar(u8* g, s32 sel) {
 
 // Picks a random car for the garage and shows it.
 int PickRandomGarageCar(int) {
-    s32 sel = RandomInt(1, ((CarSlotList*)lbl_8055F2EC)->count - 1);
-    u8* g = lbl_8055F2EC;
+    s32 sel = RandomInt(1, ((CarSlotList*)gGarageCarPick)->count - 1);
+    u8* g = gGarageCarPick;
     ((CarSlotList*)g)->sel = sel;
     ShowCar(g, SelectedCar(g));
     return 0;

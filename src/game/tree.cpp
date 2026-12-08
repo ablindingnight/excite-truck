@@ -599,26 +599,26 @@ inline void TCell::Swap() {
 
 TListEntry* RebaseTreeListEntry(TListEntry* off, u8* base) { return (TListEntry*)((u8*)off + (u32)base); }
 
-TCell* fn_802BD694(TCell* off, u8* base);
+TCell* RelocateTCells(TCell* off, u8* base);
 
 void FixFileArrayHeader(TFileArray<TCell>* a, u8* base) {
     TCell* c;
     SwapWord(&a->n);
     SwapWord(&a->data);
-    a->data = fn_802BD694(a->data, base);
+    a->data = RelocateTCells(a->data, base);
     for (u32 i = 0; i < a->n; i++) {
         a->data[i].Swap();
     }
 }
 
-TCell* fn_802BD694(TCell* off, u8* base) { return (TCell*)((u8*)off + (u32)base); }
+TCell* RelocateTCells(TCell* off, u8* base) { return (TCell*)((u8*)off + (u32)base); }
 
-TreeRec* fn_802BD80C(TreeRec* off, u8* base);
+TreeRec* RelocateTreeRecs(TreeRec* off, u8* base);
 
 void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
     SwapWord(&a->n);
     SwapWord(&a->data);
-    a->data = fn_802BD80C(a->data, base);
+    a->data = RelocateTreeRecs(a->data, base);
     for (u32 i = 0; i < a->n; i++) {
         f32* m = (f32*)&a->data[i].mtx;
         for (int k = 0; k < sizeof(a->data[i].mtx) / sizeof(f32); k++) {
@@ -627,7 +627,7 @@ void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
     }
 }
 
-TreeRec* fn_802BD80C(TreeRec* off, u8* base) { return (TreeRec*)((u8*)off + (u32)base); }
+TreeRec* RelocateTreeRecs(TreeRec* off, u8* base) { return (TreeRec*)((u8*)off + (u32)base); }
 
 static inline bool Live(TCell* c) { return c->fade >= 0.0f; }
 
@@ -905,7 +905,7 @@ TreeType* FindTreeForCell(TCell* c) {
 
 typedef void (*TreeQuery)(s32 handle, const RVec3* pos, int size, int n, f32 r, f32 h);
 
-void fn_802BE07C(const RVec3* pos, TreeQuery cb) {
+void ForEachNearbyTree(const RVec3* pos, TreeQuery cb) {
     s16 bx = ((s16)(int)(pos->x / kTreeCellScale) / 128) * 128 + 0x40;
     s16 bz = ((s16)(int)(pos->z / kTreeCellScale) / 128) * 128 + 0x40;
     for (int i = -0x80; i <= 0x80; i += 0x80) {

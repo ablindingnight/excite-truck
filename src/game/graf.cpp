@@ -119,7 +119,7 @@ void SortAndInitializeRenderBatches(void* l);
 void ReleaseMList(void* l);
 void CalcMList(void* l, int a, int b, int c, f32 x, f32 y);
 void FlushRenderQueue(int pass);
-void fn_802CDAA8(void);
+void ClearDrawnMList(void);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void DrawModelPriority(int a);
@@ -132,7 +132,7 @@ void CalculateBillboardFrame(PlainValMatrix* f);
 int fn_801EA470(void);
 void DrawStaticObList(void);
 void DrawShadowVolumePass(int a);
-void fn_801F4DCC(void);
+void DrawManualFabric(void);
 void fn_80287A34(int a);
 void fn_802879E4(int a);
 int GetViewCount(void);
@@ -145,7 +145,7 @@ void InitGroundVis(void);
 void ShutdownGroundVis(void);
 void fn_802AEA44(void);
 void fn_802AEAA8(void);
-void fn_802B0144(void);
+void BuildGroundForCurrentView(void);
 void DrawGround(void);
 void fn_802B05D8(void);
 double cos(double x);
@@ -545,7 +545,7 @@ void TrackMod::Unk1C(void) {}
 
 extern "C" {
 
-void fn_801EBD18(int view) {
+void ReflectWaterForView(int view) {
     if (GetViewCount() > 1) {
         ReflectWaterCamera(GetViewCamera(view), GetViewFov(view));
     }
@@ -553,7 +553,7 @@ void fn_801EBD18(int view) {
 
 void fn_801EBD70(void) {
     if (!gGrafResource) {
-        fn_802B0144();
+        BuildGroundForCurrentView();
         if (GetViewCount() == 1) {
             ReflectWaterCamera(GetViewCamera(-1), GetViewFov(-1));
         }
@@ -588,11 +588,11 @@ void DrawTrackGraf(void) {
         DrawAllTexPriorities();
         if (!alt) {
             DrawShadowVolumePass(0);
-            fn_801F4DCC();
+            DrawManualFabric();
             FlushRenderQueue(4);
         }
         fn_802C7AD4();
-        fn_802CDAA8();
+        ClearDrawnMList();
     } else {
         DrawGround();
     }

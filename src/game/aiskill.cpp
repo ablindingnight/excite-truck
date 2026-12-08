@@ -286,7 +286,7 @@ void SetDroneSpeedSettings(AIGrid* g, void*) {
     lbl_8055E161 = 0;
 }
 
-void fn_8013B56C(void) { gAiSkillActive = 0; }
+void ClearAiSkillActive(void) { gAiSkillActive = 0; }
 
 SkillEntry* GetSkillEntry(int i) { return &gSkillOverrides.entries[i]; }
 
@@ -298,7 +298,7 @@ f32 GetCarRaceLineTime(int car) {
     return 60.0f;
 }
 
-f32 fn_8013B5DC(int car, int seed) {
+f32 PickAiRaceLineTime(int car, int seed) {
     SkillEntry* e = GetSkillEntry(car);
     f32 v = GetCarRaceLineTime(car) / e->race;
     return v + v * GetRandomFloatInRange(seed, -0.005f, 0.005f);
@@ -306,7 +306,7 @@ f32 fn_8013B5DC(int car, int seed) {
 
 f32 GetAiQualifyValue(int car) {
     f32 bias = GetAiTunable("qualify_bias", 0.0f);
-    f32 v = fn_8013B5DC(car, 3);
+    f32 v = PickAiRaceLineTime(car, 3);
     return v + bias;
 }
 

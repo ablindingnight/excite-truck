@@ -619,7 +619,7 @@ int HasActionSequenceRumble(ActionSequence* s) {
 
 extern "C" {
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-void fn_801796CC(u8 type, const void* data, u32 n);
+void AppendPhysMsg(u8 type, const void* data, u32 n);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 }
 
@@ -1059,7 +1059,7 @@ public:
         int elapsed = gPhysicsFrame - (startFrame + delay);
         if (state == 2 && elapsed > 0) {
             s32 m = effect;
-            fn_801796CC(11, &m, 4);
+            AppendPhysMsg(11, &m, 4);
             if (elapsed >= length) {
                 state = 3;
             }
@@ -1532,7 +1532,7 @@ void Obstacle_ASE::Hit(Body* b, const ActVec* pos) {
                 return;
             }
             m.effect = e->id;
-            fn_801796CC(10, &m, 0x20);
+            AppendPhysMsg(10, &m, 0x20);
         }
     }
 }
@@ -1653,7 +1653,7 @@ void TrackEffect_ASE::Update(void) {
         m.vel = v;
         ResetGroundHint(&m.surf);
         m.effect = effectId;
-        fn_801796CC(10, &m, 0x20);
+        AppendPhysMsg(10, &m, 0x20);
         if (elapsed >= length) {
             state = 3;
         }

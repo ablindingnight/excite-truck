@@ -21,7 +21,7 @@ void operator delete(void* p);
 ModuleTag lbl_8055F3B8;
 MenuItem lbl_80498ED0;
 u32 lbl_8055F3C0 = ARGB(0x7F, 0, 0, 0);
-s32 lbl_8055F3C4;
+s32 gFriendlyNames;
 
 
 // A record line's car icon: a menu state (vtable lbl_80345718, followed in .data by the zero-filled space of this
@@ -63,16 +63,16 @@ template <class T>
 class SimpleArray : public ArrayBase<T> {};
 
 // The HUD groups the stunt-records screen hides, a menu state built and torn down on the screen's stack
-// (lbl_8055F3C4 points at it).
+// (gFriendlyNames points at it).
 class FriendlyNames : public MenuState {
 public:
     FriendlyNames(void) {
         names.data = storage;
         names.cap = 30;
         names.count = 0;
-        lbl_8055F3C4 = (s32)this;
+        gFriendlyNames = (s32)this;
     }
-    virtual ~FriendlyNames(void) { lbl_8055F3C4 = 0; }
+    virtual ~FriendlyNames(void) { gFriendlyNames = 0; }
     virtual void Enter(void);
     u32& Next(void) { return names.data[names.count++]; }
 
@@ -89,7 +89,7 @@ extern "C" void FindBestRecordLine(RecordLine* r, u32 type);
 static inline void HideOtherDifficulties(int line, RecordLine* l) {
     for (int d = 0; d < 3; d++) {
         if (d != l->difficulty) {
-            FriendlyNames* h = (FriendlyNames*)lbl_8055F3C4;
+            FriendlyNames* h = (FriendlyNames*)gFriendlyNames;
             h->Next() = line + 1 + d * 10;
         }
     }

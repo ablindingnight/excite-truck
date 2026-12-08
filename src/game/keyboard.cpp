@@ -21,8 +21,8 @@ void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
 void GetUIPulseGlow(u8* flash, f32* t, u32* color, int a);
 void DrawColoredText(const char* text, s32 font, f32 x, f32 y, u32 color, int align, f32 scale, f32 a, f32 b);
 void UpdateUIPulse(int a);
-f32 CalculateTimeDelta(void);  // seconds
-void fn_80221E7C(void* state);
+f32 GetElapsedSeconds(void);  // seconds
+void MarkParentWidgetDirty(void* state);
 }
 
 extern "C" double fmod(double x, double y);
@@ -211,7 +211,7 @@ void NameChooser::Exit(void) {
 
 NameChooser::~NameChooser(void) {}
 
-void NameChooser::Changed(int key, void* value) { fn_80221E7C(this); }
+void NameChooser::Changed(int key, void* value) { MarkParentWidgetDirty(this); }
 
 void NameChooser::Draw(void) {
     u32 sel;
@@ -288,7 +288,7 @@ void NameChooser::Draw(void) {
     n = max - 1;
     int len = Length();
     int last = len < n - 1 ? len : n - 1;
-    bool blink = (f32)fmod(CalculateTimeDelta(), 0.6f) > 0.3f;
+    bool blink = (f32)fmod(GetElapsedSeconds(), 0.6f) > 0.3f;
     for (int i = 0; i < n; i++) {
         int cursor = blink && i == last;
         color = cursor ? 0xFF000000 : 0xFFFFFFFF;

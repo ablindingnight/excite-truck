@@ -10,7 +10,7 @@ extern "C" {
 void* memset(void* p, int c, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 int GetRacerCount(void);           // racer count
-s32 fn_801B3050(int i);          // racer id
+s32 GetCarStartSlot(int i);          // racer id
 int GetTotalLaps(void);           // total laps
 void UpdateQualifyInfo(int, int, f32);
 int GetHumanPlayerCount(void);           // human count
@@ -62,7 +62,7 @@ struct RaceResultTable {
             memset(e, 0, sizeof(RaceResult));
             e->best = 86400.0f;
             e->place = -100;
-            e->id = (i < GetRacerCount()) ? fn_801B3050(i) : -1;
+            e->id = (i < GetRacerCount()) ? GetCarStartSlot(i) : -1;
         }
     }
     RaceResult* r;  // offset 0x0

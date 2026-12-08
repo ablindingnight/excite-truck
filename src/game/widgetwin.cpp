@@ -95,7 +95,7 @@ void UpdateGlobalTime(void);
 void UpdateUIPulse(int a);
 void RunWidgetWindowFrame(void);
 f32 GetUIFrameTime(void);
-void fn_80236900(void);
+void SetUiAnimeForward(void);
 void SetUiAnimeReverse(void);
 void fn_80216194(void);
 void CloseWindowWidgets(Window* w);
@@ -439,7 +439,7 @@ s32 InitializeWindowFade(Window* w) {
     }
     fn_8012742C();
     if (gWidgetWindowResult == -1) {
-        fn_80236900();
+        SetUiAnimeForward();
     } else {
         SetUiAnimeReverse();
     }

@@ -138,7 +138,7 @@ extern "C" {
 s32 GetOracleDifficulty(void);
 s32 GetEventTopGrade(const char* name);
 int IsContestPassed(const char* name);
-int fn_8027CE4C(const char* name);
+int IsContestOpen(const char* name);
 int HasContestTopGrade(const char* name);
 int IsBracketPassed(const char* name);
 int IsBracketUnlocked(const char* name);
@@ -177,7 +177,7 @@ int LoadContestEvent(Contest* c, ValueNode* n) {
         }
         c->bestGrade = GetEventTopGrade(name);
         c->unlocked = IsContestPassed(name);
-        c->open = fn_8027CE4C(name);
+        c->open = IsContestOpen(name);
         c->done = HasContestTopGrade(name);
         HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), c->event, c->difficulty, 0);
         if (h) {
@@ -197,7 +197,7 @@ int Contest::Open(void) { return open; }
 
 int Contest::Unlocked(void) { return unlocked; }
 
-void fn_8027AF94(Contest* c) { c->valid = 0; }
+void InvalidateContest(Contest* c) { c->valid = 0; }
 
 int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
     b->node = n;
@@ -243,7 +243,7 @@ int Contest::Done(void) { return done; }
 
 void ClearBracket(Bracket* b) {
     for (int i = 0; i < b->contests.n; i++) {
-        fn_8027AF94(&b->contests.data[i]);
+        InvalidateContest(&b->contests.data[i]);
     }
     b->contests.n = 0;
     b->name = 0;
@@ -687,7 +687,7 @@ void SetupCareerChallenge(Path* p, int slot, int difficulty) {
     LeaveEves(mode);
 }
 
-int fn_8027CE4C(const char* name) {
+int IsContestOpen(const char* name) {
     ContestRef* r = GetContestByString(gEventPathOracle, name);
     switch (r->type) {
     case 0:

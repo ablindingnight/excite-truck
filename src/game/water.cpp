@@ -217,7 +217,7 @@ u32 shimWaterColor;
 f32 gWaterHeight;
 f32 lbl_8055FAF8;
 s32 lbl_8055FAFC;
-Skybox* lbl_8055FB00;
+Skybox* gWaterSkybox;
 f32 lbl_8055FB04;
 WaterBase* gWaterSystems[4];
 
@@ -508,10 +508,10 @@ WaterEnvMap::WaterEnvMap(void) {
     }
     if (lbl_8055FAFC == 0) {
         Skybox* sb = new ("skybox") Skybox("env_sun.tex");
-        lbl_8055FB00 = sb;
+        gWaterSkybox = sb;
     }
     lbl_8055FAFC++;
-    sky = lbl_8055FB00;
+    sky = gWaterSkybox;
     scale = 1.0f;
 }
 
@@ -530,8 +530,8 @@ WaterEnvMap::~WaterEnvMap(void) {
     }
     if (sky) {
         if (--lbl_8055FAFC == 0) {
-            delete lbl_8055FB00;
-            lbl_8055FB00 = 0;
+            delete gWaterSkybox;
+            gWaterSkybox = 0;
         }
         sky = 0;
     }

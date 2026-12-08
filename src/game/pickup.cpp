@@ -252,7 +252,7 @@ u32 lbl_8055E350 = ARGB(0xFF, 0xFF, 0, 0);
 PickupObjMan* gPickupObjManager;
 
 CamFrame34 lbl_8042FF60[16];
-PickupTrack lbl_80430260[8];
+PickupTrack gPickupTracks[8];
 
 extern s32 gPhysicsFrame;  // frame
 extern f32 gPhysicsTickAlpha;
@@ -575,7 +575,7 @@ inline void PickupObjMan::Reset(void) {
 
 void ResetPickups(void) {
     gPickupObjManager->Reset();
-    PickupTrack* e = lbl_80430260;
+    PickupTrack* e = gPickupTracks;
     for (int i = 0; i < 8; i++) {
         (e++)->frame = -1;
     }
@@ -681,7 +681,7 @@ PickupCounts CollectPickups(int player) {
     RaceCarRec* rec;
     memset(&res, 0, sizeof(res));
     rec = GetRaceCarRec(player);
-    if (gPhysicsFrame - 1 == lbl_80430260[player].frame) {
+    if (gPhysicsFrame - 1 == gPickupTracks[player].frame) {
         int done = 0;
         f32 r = 0.0f;
         V2 pos;
@@ -699,7 +699,7 @@ PickupCounts CollectPickups(int player) {
         if (car) {
             f32 l[3];
             BoxShape* dims;
-            SubVec(l, lbl_80430260[player].pos, &rec->mtx.pos.x);
+            SubVec(l, gPickupTracks[player].pos, &rec->mtx.pos.x);
             RotVec(l, &rec->mtx.rot.x.x, l);
             dims = (BoxShape*)car->child;
             f32 x = l[0];
@@ -747,14 +747,14 @@ PickupCounts CollectPickups(int player) {
         }
         res.n[5] = done;
     }
-    lbl_80430260[player].pos[0] = rec->mtx.pos.x;
-    lbl_80430260[player].pos[1] = rec->mtx.pos.y;
-    lbl_80430260[player].pos[2] = rec->mtx.pos.z;
-    lbl_80430260[player].frame = gPhysicsFrame;
+    gPickupTracks[player].pos[0] = rec->mtx.pos.x;
+    gPickupTracks[player].pos[1] = rec->mtx.pos.y;
+    gPickupTracks[player].pos[2] = rec->mtx.pos.z;
+    gPickupTracks[player].frame = gPhysicsFrame;
     return res;
 }
 
-void fn_801688B4(int id) { gPickupObjManager->EnableGroups(id); }
+void EnablePickupGroups(int id) { gPickupObjManager->EnableGroups(id); }
 
 void DisablePickupGroups(int id) {
     gPickupObjManager->DisableGroups(id);

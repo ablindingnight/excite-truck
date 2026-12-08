@@ -8,7 +8,7 @@
 extern "C" {
 
 extern void RunHomeMenu(void);
-extern void fn_80127F70(void);
+extern void UpdateBackgroundTasksNow(void);
 extern void UpdateBackgroundTasksIfDue(void);
 extern void PlatExitProcess(s32);
 typedef struct CallbackList {
@@ -56,7 +56,7 @@ void fn_80127464(void) {
 
 void fn_80127468(void) {
     RunHomeMenu();
-    fn_80127F70();
+    UpdateBackgroundTasksNow();
 }
 
 void ExitWithCallbacks(s32 arg0) {

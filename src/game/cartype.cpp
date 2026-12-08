@@ -16,7 +16,7 @@ ModuleTag lbl_8055F600;
 
 extern "C" {
 
-void fn_80279464(void) {
+void ResetTiresAndTweaks(void) {
     ResetAllPlayerTires();
     ClearCarTweaks();
 }

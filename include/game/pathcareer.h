@@ -230,7 +230,7 @@ public:
 };
 
 extern "C" {
-void fn_8027AF94(Contest* c);
+void InvalidateContest(Contest* c);
 void ClearBracket(Bracket* b);
 void UnloadPath(Path* p);
 }
@@ -239,7 +239,7 @@ inline Path::~Path(void) { UnloadPath(this); }
 
 inline Bracket::~Bracket(void) { ClearBracket(this); }
 
-inline Contest::~Contest(void) { fn_8027AF94(this); }
+inline Contest::~Contest(void) { InvalidateContest(this); }
 
 struct SlotPaths {
     Path career[3];  // offset 0x0
@@ -266,7 +266,7 @@ struct CareerRun {
 };
 
 extern "C" {
-void fn_8027AF94(Contest* c);
+void InvalidateContest(Contest* c);
 void ClearBracket(Bracket* b);
 void UnloadPath(Path* p);
 void InitializeCareerEvents(void);

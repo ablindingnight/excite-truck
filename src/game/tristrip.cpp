@@ -106,7 +106,7 @@ int BeginPrecipStrip(int unused, const ValVec3* dir, f32 width, u8 alpha) {
     return 1;
 }
 
-void fn_801E5174(f32 x, f32 y, f32 z) {
+void AddTriStripQuad(f32 x, f32 y, f32 z) {
     if (gTriStripVertexCount + 4 > 60 || gTriStripIndexCount + 6 > 174) {
         FlushTriStrip();
     }
@@ -242,7 +242,7 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
     gSkidTriStrip.count++;
 }
 
-void fn_801E58FC(void) {
+void EndTriStripMode(void) {
     FlushTriStrip();
     gTriStripMode = 0;
 }

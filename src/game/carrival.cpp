@@ -17,7 +17,7 @@
 void fn_RegTableUser(RegTable* t) { delete[] t; }  /* Helper name unproven */
 
 extern "C" {
-RegUser* fn_8027ABF8(s32 id);
+RegUser* FindCarRegEntry(s32 id);
 s32 fn_8027AC08(RegUser* u, s32 key);
 void fn_8013CA3C(int a, int b);  // empty in the shipped game
 }
@@ -37,7 +37,7 @@ u8 lbl_804A2200[0x580];
 RegTable lbl_804A278C;
 RegTable lbl_804A27CC;
 u8 lbl_804A2800[0x16E0];
-RivalRace lbl_804A3EE0;
+RivalRace gRivalRace;
 u8 gRivalsEnabled;   // rivals enabled
 s32 gRivalRatingThreshold;  // rating threshold
 u8 lbl_8055F63C;
@@ -48,15 +48,15 @@ int AreRivalsEnabled(void) { return gRivalsEnabled; }
 
 void AssignRivalCars(void) {
     if (gRivalsEnabled) {
-        for (int i = 0; i < lbl_804A3EE0.setup.cars.count; i++) {
-            RegUser* u = fn_8027ABF8(lbl_804A3EE0.setup.cars.defs[i].driver);
+        for (int i = 0; i < gRivalRace.setup.cars.count; i++) {
+            RegUser* u = FindCarRegEntry(gRivalRace.setup.cars.defs[i].driver);
             s32 best = -1;
             int bestIdx = -1;
-            for (int j = 0; j < lbl_804A3EE0.setup.cars.count; j++) {
+            for (int j = 0; j < gRivalRace.setup.cars.count; j++) {
                 if (j == i) {
                     continue;
                 }
-                s32 id = lbl_804A3EE0.setup.cars.defs[j].driver;
+                s32 id = gRivalRace.setup.cars.defs[j].driver;
                 if (best == -1 || fn_8027AC08(u, id) < fn_8027AC08(u, best)) {
                     best = id;
                     bestIdx = j;

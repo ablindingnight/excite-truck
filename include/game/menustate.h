@@ -5,7 +5,7 @@
 
 struct gxCanvas;
 
-extern "C" void fn_80221E7C(void*);
+extern "C" void MarkParentWidgetDirty(void*);
 
 // The handler interface: all pure apart from the empty destructor, and novtable (no table in any retail unit and
 // no vptr store in MenuState's constructor or destructor).
@@ -53,7 +53,7 @@ public:
     virtual void Enter(void) {}   // 0x0C
     virtual void Exit(void) {}    // 0x10
     virtual void Unk14(void) {}
-    virtual void Changed(int key, void* value) { fn_80221E7C(this); }  // 0x18: a property changed (UICustom::Slot74 forwards here)
+    virtual void Changed(int key, void* value) { MarkParentWidgetDirty(this); }  // 0x18: a property changed (UICustom::Slot74 forwards here)
     virtual void Update(void) {}  // 0x1C
     virtual void Unk20(void) {}
     virtual void Unk24(gxCanvas*) {}  // 0x24: draw hook, given the canvas (UICustomHandler fills its rect)

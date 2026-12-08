@@ -13,7 +13,7 @@
 #endif
 LOGOMOVER_INLINE void LogoMover::Enter(void) {
     m.active = 1;
-    m.idx = fn_80221EA8((u8*)this);
+    m.idx = GetControlGroup((u8*)this);
 }
 LOGOMOVER_INLINE void LogoMover::Exit(void) { m.active = 0; }
 // One frame of motion: shows/hides the menu item, applies a pending jump or move, eases toward the target.

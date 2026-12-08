@@ -79,7 +79,7 @@ ModuleTag lbl_80560000;
 u8 gRumbleAllowed;   // motor allowed
 u8 gRumbleLastPause = 0;  // last pause state
 s32 gWpadAllocCount;  // allocations
-s32 lbl_80560010;  // last poll
+s32 gLastJoyPollTime;  // last poll
 s32 lbl_80560014;  // polls
 Remote gRemoteControllers[4];
 void* gWpadAllocs[4];
@@ -309,10 +309,10 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
 s8 lbl_8055D230[8] = {6, 6, 6, 6};
 void UpdateRemoteControllerStatus(void) {
     s32 now = GetMilliseconds();
-    if (lbl_80560010 < now && now - lbl_80560010 < 15) {
+    if (gLastJoyPollTime < now && now - gLastJoyPollTime < 15) {
         return;
     }
-    lbl_80560010 = now;
+    gLastJoyPollTime = now;
     lbl_80560014++;
     u32 paused = IsHomeButtonActive();
     if (paused != gRumbleLastPause) {

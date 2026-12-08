@@ -29,12 +29,12 @@ void LoadGradeSchedule(void);
 void fn_80160AE4(void);
 void FreeAiObstacles(void);
 void fn_8013A1EC(void);
-void fn_8013B56C(void);
+void ClearAiSkillActive(void);
 void FreeOrbit(void);
 void DestroyProxer(void);
 void ResetCatchupState(void);
 void ResetOrbit(void);
-void fn_80137904(void);
+void BuildProxer(void);
 void fn_8013A1F0(void);
 void fn_8013A200(s32 idx);
 void fn_8013A204(s32 idx);
@@ -42,7 +42,7 @@ void TickCatchup(void);
 void UpdateOrbitPositions(void);
 u8* GetRaceCarRec(int i);
 u32 GetPhysicsFlags(void);
-u8* fn_801792F8(void);
+u8* GetCurrentPhobMsg(void);
 void SetCarBrake(void* car, f32 v);
 void SetCarThrottle(void* car, f32 v);
 void SetCarSteering(void* car, f32 v);
@@ -189,7 +189,7 @@ void FreeAIRaceData(void) {
     fn_80160AE4();
     FreeAiObstacles();
     fn_8013A1EC();
-    fn_8013B56C();
+    ClearAiSkillActive();
     FreeOrbit();
     for (i = 0; i < 8; i++) {
         if (gAiCarInfos[i]) {
@@ -206,7 +206,7 @@ void fn_80134994(void) {}
 void fn_80134998(void) {
     ResetCatchupState();
     ResetOrbit();
-    fn_80137904();
+    BuildProxer();
     fn_8013A1F0();
 }
 
@@ -374,7 +374,7 @@ void* CreateAICar(void) {
     EventDesc* desc = GetPhysicsRaceOpts();
     IDriver* d;
     bool park = false;
-    if (fn_801792F8()[0xD8] & 4) {
+    if (GetCurrentPhobMsg()[0xD8] & 4) {
         park = true;
     }
     if (park) {

@@ -62,8 +62,8 @@ f32 gPostRaceMusicDuck;  // post-race duck
 u8 gRaceMusicMuted;   // muted
 MusicTrack gRaceMusicTracks[3];
 char gTrackMusicSongName[0x20];  // track song
-const char* lbl_8055B5D0 = "mus_prerace.sng";
-const char* lbl_8055B5D4 = "mus_postrace.sng";
+const char* gPreraceSongName = "mus_prerace.sng";
+const char* gPostraceSongName = "mus_postrace.sng";
 
 extern "C" {
 
@@ -129,11 +129,11 @@ void LoadMusicTracks(void) {
             loaded = &gTrackSongLoaded;
             break;
         case 1:
-            song = lbl_8055B5D0;
+            song = gPreraceSongName;
             loaded = &gPreRaceSongLoaded;
             break;
         case 2:
-            song = lbl_8055B5D4;
+            song = gPostraceSongName;
             loaded = &gPostRaceSongLoaded;
             break;
         }
@@ -179,8 +179,8 @@ void StopMusicAndCleanup(void) {
         }
     }
     ReleaseResourceSet(gTrackMusicSongName);
-    ReleaseResourceSet(lbl_8055B5D4);
-    ReleaseResourceSet(lbl_8055B5D0);
+    ReleaseResourceSet(gPostraceSongName);
+    ReleaseResourceSet(gPreraceSongName);
     gPostRaceSongLoaded = 0;
     gPreRaceSongLoaded = 0;
     gTrackSongLoaded = 0;
@@ -307,8 +307,8 @@ void LoadTrackMusic(const char* track) {
     int i;
     SafeSprintf(gTrackMusicSongName, 0x20, "mus_%s.sng", track);
     QueueResourceSet(gTrackMusicSongName);
-    QueueResourceSet(lbl_8055B5D0);
-    QueueResourceSet(lbl_8055B5D4);
+    QueueResourceSet(gPreraceSongName);
+    QueueResourceSet(gPostraceSongName);
     for (i = 0; i < 3; i++) {
         MusicTrack* t = &gRaceMusicTracks[i];
         for (int alt = 0; alt < 1; alt++) {

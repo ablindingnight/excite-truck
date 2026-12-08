@@ -62,9 +62,9 @@ u32 lbl_8055F8E8 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055F8EC = ARGB(0xFF, 0xFF, 0, 0);
 u8 lbl_8055F8F0;  // on
 u8 lbl_8055F8F1;  // free laps
-ZV2 lbl_8055F8F8;  // line position
-ZV2 lbl_8055F900;  // line normal
-ZV2 lbl_8055F908;  // line direction
+ZV2 gZoneLinePos;  // line position
+ZV2 gZoneLineNormal;  // line normal
+ZV2 gZoneLineDir;  // line direction
 s32 gZoneLightTexture = -2;  // light texture
 
 static ValVec3 gZoneLineStart;
@@ -150,16 +150,16 @@ void SetZoneLine(const ZV2* pos, const ZV2* dir) {
 
 void InitLapBanner(void) {
     if ((lbl_8055F8F0 = fn_802A9048()) != 0) {
-        GetStartLine(&lbl_8055F8F8, &lbl_8055F908);
-        lbl_8055F900 = lbl_8055F908;
-        Perp(&lbl_8055F900);
+        GetStartLine(&gZoneLinePos, &gZoneLineDir);
+        gZoneLineNormal = gZoneLineDir;
+        Perp(&gZoneLineNormal);
         LapModel* m = gLapModels;
         for (u32 i = 0; i < 4; i++, m++) {
             if (ResourceExists(m->name)) {
                 m->model = mrModelLoad(m->name, 0, 0);
             }
         }
-        SetZoneLine(&lbl_8055F8F8, &lbl_8055F908);
+        SetZoneLine(&gZoneLinePos, &gZoneLineDir);
         lbl_8055F8F1 = 0;
         gZoneLightTexture = LoadTextureByName("zonelite.tex", 0);
         ResetLapStates();

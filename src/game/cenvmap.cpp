@@ -45,8 +45,8 @@ double sin(double x);
 double sqrt(double x);
 int ResourceExists(const char* name);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
-f32 fn_801DCF48(int a, f32 x, f32 z);                          // terrain height
-void fn_802BE07C(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
+f32 GetHeightfieldHeight(int a, f32 x, f32 z);                          // terrain height
+void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
 void SetRenderCamera(const EFrame* cam);
 void SetRenderClearColor(u32 color);
 void SetRenderViewport(int x, int y, int w, int h);
@@ -71,11 +71,11 @@ s32 CreateRenderTargetTexture(int w, int h, int a, int b);
 void DestroyTextureEntry(s32 rt);
 void fn_802CB274(s32 rt);
 void fn_802CB288(s32 rt);
-void fn_802D050C(void* tex);
+void SetGxAmbientMap(void* tex);
 void fn_802D3050(int a);
 void SetDestinationAlpha(int a);
 void fn_802D30DC(void* tex);
-void fn_802D3ECC(u16 a);
+void SetGxBlendMode(u16 a);
 void LoadEnvironmentMapTexture(void* tex);
 void BlendTextures(void* dst, void* a, void* b, f32 t);
 }
@@ -321,7 +321,7 @@ void DrawEnvironmentRings(EFrame* m) {
             p.x += m->pos.x;
             f32 z = p.y + m->pos.z;
             p.y = z;
-            w.Set(p.x, fn_801DCF48(0, p.x, z), z);
+            w.Set(p.x, GetHeightfieldHeight(0, p.x, z), z);
             {
                 ValVec3 d;
                 EnvProject(m, w, d, sx, sy);
@@ -347,7 +347,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
         gEnvMapObjectTexture = tex;
         EndTexturedDraw();
         BeginTexturedDrawWorld(gEnvMapObjectTexture);
-        fn_802D3ECC(lbl_8055ECF0);
+        SetGxBlendMode(lbl_8055ECF0);
     }
     if (BeginStripDraw(n * 8)) {
         const EFrame* m = &gEnvMapFrame;
@@ -400,7 +400,7 @@ void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
     gEnvMapObjectTexture = -1;
     BeginTexturedDrawWorld(-1);
     gEnvMapFrame = *m;
-    fn_802BE07C(&cam->pos, DrawEnvMapTreeBatch);
+    ForEachNearbyTree(&cam->pos, DrawEnvMapTreeBatch);
     EndTexturedDraw();
 }
 
@@ -493,7 +493,7 @@ void FreeEnvMaps(void) {
     ForgetEnvMapTexture(&gCarEnvMapTexture);
     ForgetEnvMapTexture(&gAmbientMapTexture);
     ForgetEnvMapTexture(&gImapTexture);
-    fn_802D050C(0);
+    SetGxAmbientMap(0);
     fn_802D30DC(0);
     for (int i = 0; i < gEnvTextures.n; i++) {
         ForgetEnvMapTexture(&gEnvTextures.data[i].tex);
@@ -504,7 +504,7 @@ void FreeEnvMaps(void) {
 void UpdateEnvMaps(const EFrame* cam, const ValVec3* v, int objects) {
     RenderEnvMap(cam, v, objects);
     LoadEnvironmentMapTexture(GetGxTexture(gEnvMapRenderTarget));
-    fn_802D050C(GetGxTexture(gAmbientMapTexture));
+    SetGxAmbientMap(GetGxTexture(gAmbientMapTexture));
 }
 
 void fn_80203EC0(void) {}

@@ -392,7 +392,7 @@ extern void *lbl_8055DEF8;
 extern void *lbl_8055DEFC;
 extern void ***lbl_80559948;
 extern u32 *lbl_8055994C;
-extern void fn_80127F70(void);
+extern void UpdateBackgroundTasksNow(void);
 extern void UpdateBackgroundTasksIfDue(void);
 extern s32 BinkFileIdle(DVDFileInfo *);
 extern s32 OSDisableInterrupts(void);

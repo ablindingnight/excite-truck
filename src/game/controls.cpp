@@ -82,7 +82,7 @@ typedef int ControlValueTableHandle;
 extern int gControllerConfig;
 extern int gSavedControllerCount;
 extern int gSavedPlayerControllers[4];
-extern int lbl_8055F19C;
+extern int gControlsController;
 extern int gSelectedControl;
 // The controls screen's table: a UITable (18 rows, 2 columns) plus the controller it edits. Names unproven.
 class ControlsTable : public UITable {
@@ -112,7 +112,7 @@ void FillControlsTable(ControlsTable*);
 void UnhighlightControlsRow(ControlsTable*, int);
 void HighlightControlsRow(ControlsTable*, int);
 void UpdateControlChoiceLabel(void*);
-int fn_801A902C(void*);
+int GetControlCount(void*);
 void BindInputByIndex(ControlInputFields*, int);
 
 int GetControllerConfig(void);
@@ -130,7 +130,7 @@ int SelectPrevControl(int);
 int SelectNextControl(int);
 
 // The controller-type option cycler on the controls menu (vtable lbl_80341C50: the MenuWidget base virtuals plus
-// these): steps through the control types fn_801A902C counts, -1 = none.
+// these): steps through the control types GetControlCount counts, -1 = none.
 class ControlsChoiceFields : public MenuWidget {
 public:
     ControlsChoiceFields(const ControlInputFields* value);
@@ -207,8 +207,8 @@ int gSavedPlayerControllers[4];                     // .bss +0x18
 int gControllerConfig;
 ControlsTable* gControlsTable;
 int gSelectedControl;
-void* lbl_8055F198;
-int lbl_8055F19C;
+void* gControlsDriver;
+int gControlsController;
 
 
 extern const ControlActionInfoFields all_controls[29];
@@ -271,12 +271,12 @@ int gSavedControllerCount = -1;
 
 // Definitions ordered by original owning identities, not ordinal pairing.
 extern "C" void ShowControlsMenu(int controller) {
-    lbl_8055F19C = controller;
+    gControlsController = controller;
     SaveControllerAssignments();
     fn_80137C78(1);
     SetPlayerController(controller, 0);
     ResetPhysicsFlagsAndState();
-    lbl_8055F198 = GetOrCreatePhysDriver(FindDriverIndex(controller));
+    gControlsDriver = GetOrCreatePhysDriver(FindDriverIndex(controller));
     ControlsTable table(controller);
     gControlsTable = &table;
     MenuItem items[] = {
@@ -428,16 +428,16 @@ extern "C" ControlActionDescriptorFields* FindDefaultControl(const char* key) {
 }
 
 extern "C" void ResetControlsToDefault(void) {
-    ResetControls(lbl_8055F19C, 1, 1);
+    ResetControls(gControlsController, 1, 1);
     FillControlsTable(gControlsTable);
 }
 
 extern "C" int ShowControlPopup(int) {
     if (gSelectedControl >= 17) { ResetControlsToDefault(); return 0; }
     ControlInputFields initial;
-    initial.controller = lbl_8055F19C;
+    initial.controller = gControlsController;
     initial.flag = 0;
-    ControlValueTableHandle table = ((ControlsConfigCallView*)lbl_8055F198)->GetMap();
+    ControlValueTableHandle table = ((ControlsConfigCallView*)gControlsDriver)->GetMap();
     SaveInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
     ControlsChoiceFields choice(&initial);
     MenuItem items[] = {
@@ -451,10 +451,10 @@ extern "C" int ShowControlPopup(int) {
     desc.items = items;
     if (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {
         ControlInputFields selected;
-        selected.controller = lbl_8055F19C;
+        selected.controller = gControlsController;
         selected.flag = 0;
         GetControlChoiceBinding(&choice, &selected);
-        table = ((ControlsConfigCallView*)lbl_8055F198)->GetMap();
+        table = ((ControlsConfigCallView*)gControlsDriver)->GetMap();
         SaveBinding(&selected, gDefaultControls[gSelectedControl].key, table);
         FillControlsTable(gControlsTable);
         InitDriverInput();
@@ -550,12 +550,12 @@ extern "C" void UpdateControlChoiceLabel(void* pointer) {
     }
 }
 
-extern "C" void fn_8023E3D8(ControlsChoiceFields* self, int direction){int count=fn_801A902C(self)+1;int next=count+direction;++self->selected;self->selected=(self->selected+next)%count-1;UpdateControlChoiceLabel(self);}
+extern "C" void fn_8023E3D8(ControlsChoiceFields* self, int direction){int count=GetControlCount(self)+1;int next=count+direction;++self->selected;self->selected=(self->selected+next)%count-1;UpdateControlChoiceLabel(self);}
 
 ControlsChoiceFields::ControlsChoiceFields(const ControlInputFields* value) {
     ControlsChoiceFields* self=this;
     self->selected = -1;
-    int i = fn_801A902C(self);
+    int i = GetControlCount(self);
     while (i-- > 0) {
         ControlInputFields candidate;
         candidate.controller = 0;

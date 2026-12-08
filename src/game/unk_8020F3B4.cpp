@@ -85,7 +85,7 @@ long FormatSongFileName(long arg0, long arg1, long arg2) {
     return result;
 }
 
-extern char lbl_804904D0[0x40];
+extern char gRaceSongName[0x40];
 extern int IsResourceSetLoaded(const char *name);
 extern void WaitForResourceSet(const char *name);
 extern void LoadMp3Resource(int slot, const char *name);
@@ -93,9 +93,9 @@ extern void DebugPrint(const char *, ...);
 
 void LoadTrackMusicFiles(void) {
     char buf[0x40];
-    if (!gRaceMusicLoaded && IsResourceSetLoaded((const char *)FormatSongFileName((long)lbl_804904D0, (long)buf, sizeof(buf)))) {
-        WaitForResourceSet((const char *)FormatSongFileName((long)lbl_804904D0, (long)buf, sizeof(buf)));
-        LoadMp3Resource(0, (const char *)FormatMp3FileName((long)lbl_804904D0, (long)buf, sizeof(buf)));
+    if (!gRaceMusicLoaded && IsResourceSetLoaded((const char *)FormatSongFileName((long)gRaceSongName, (long)buf, sizeof(buf)))) {
+        WaitForResourceSet((const char *)FormatSongFileName((long)gRaceSongName, (long)buf, sizeof(buf)));
+        LoadMp3Resource(0, (const char *)FormatMp3FileName((long)gRaceSongName, (long)buf, sizeof(buf)));
         DebugPrint("Tried to load %s!", buf);
         gRaceMusicLoaded = 1;
     }
@@ -1035,7 +1035,7 @@ u32 lbl_8055EEB8 = ARGB(0x7F, 0, 0, 0);
 char gTrackMusicSaveData[0x6400];
 Unk_804900AC gTrackMusicSongs;
 Unk_804902C4 gTrackMusicShuffle;
-char lbl_804904D0[0x40];
+char gRaceSongName[0x40];
 extern "C" {
 
 // The unit's .sbss (0x8055EEBC-0x8055EEF7).

@@ -59,7 +59,7 @@ void* CreateWheelModIn(const char* cls, void* buf);
 void DrawWheelModel(void* w, const CarUIFrame* f);
 void DrawWheelShadow(void* w, const CarUIFrame* f, f32 a);
 f32 GetTireRadius(void* w);
-f32 CalculateTimeDelta(void);
+f32 GetElapsedSeconds(void);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void mrModelUnload(s32 model);
@@ -220,7 +220,7 @@ void CarUIModel::Reset(void) {
 
 CarUIModel::CarUIModel(void) {
     Reset();
-    start = CalculateTimeDelta();
+    start = GetElapsedSeconds();
     animSet = 0;
     anim = 0;
     fwheelBuf = MemAllocType1("fwheelbuf", GetWheelModSize());
@@ -393,7 +393,7 @@ void CarUIModel::SetPose(const CarUIFrame* f, const f32* wy, const f32* steer) {
 void CarUIModel::Draw(void) {
     Vec tmp[80];
     memset(tmp, 0, sizeof(tmp));
-    f32 t = InvLerp(0.0f, 0.25f, CalculateTimeDelta() - start);
+    f32 t = InvLerp(0.0f, 0.25f, GetElapsedSeconds() - start);
     t = MIN(1.0f, t);
     t = MAX(t, 0.0f);
     s32 frameNo = LerpPackedColor(animSet, anim, Ease(Lerp(0.0f, 1.0f, t)));
@@ -479,7 +479,7 @@ void DeleteAsyncResourceSet(AsyncResourceSet* s);
 int ResourceExists(const char* name);
 void WaitForResourceSet(const char* name);
 void WaitForAsyncResourceSet(const char* name);
-f32 fn_801DCF48(void*, f32, f32);  // (GVec* normal, x, z) in heightfld.cpp: ground height
+f32 GetHeightfieldHeight(void*, f32, f32);  // (GVec* normal, x, z) in heightfld.cpp: ground height
 void FindJointMatrixByName(s32 model, const char* name, const CarUIFrame** f);
 void InitWheelMods(void);
 void FreeWheelMods(void);
@@ -500,13 +500,13 @@ void FreeUIStuntEmitters(void);
 void EmitUIStuntSpin(const CarUIFrame* f, const Vec* off, f32 a, f32 b, f32 c);
 void fn_802ABE50(void);
 void fn_802ABE58(f32* p, f32* a, u32* b, f32 dt);
-void fn_802ABFF8(f32 b, u32 a);
+void SetStuntFog(f32 b, u32 a);
 void RestoreUIStuntFog(void);
 void ShutdownGroundVis(void);
 void BuildVisibleGround(const CarUIFrame* f);
 void fn_802B016C(void);
 u8 SetFogEnabled(u8 a);
-void SetBackgroundColor(f32 a, f32 b, f32 c);
+void StoreAndSetFogRange(f32 a, f32 b, f32 c);
 void GetFogRange(f32* a, f32* b, f32* c);
 void DrawWholeModel(s32 model, const CarUIFrame* f);
 void fn_802C7730(void* p);
@@ -521,7 +521,7 @@ void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
 void FillScreen(u32 a);
-f32 fn_802C9744(void);
+f32 GetCameraFovAngle(void);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
 u32 SetFogColor(u32 c);
@@ -657,7 +657,7 @@ u8 lbl_8055F346;
 u8 lbl_8055F347;
 ResourceLoader* gResourceLoaders[4];
 Vec gCarUICameraTarget;  // camera target
-CarUIScreen* lbl_80498E28[4];
+CarUIScreen* gCarUIScreens[4];
 
 static inline void CreateLoader(void) {
     ResourceLoader* l = new ("ResLoader") ResourceLoader("caruimod");
@@ -953,7 +953,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             f32 ny = -offY;
             MAdd(&cam.pos, &cam.pos, &cam.b.v[1], ny);
             clearance = 2.0f * aspect;
-            if (!gCarUITrackScene || Sum(fn_801DCF48(0, cam.pos.x, cam.pos.z), clearance) < cam.pos.y) {
+            if (!gCarUITrackScene || Sum(GetHeightfieldHeight(0, cam.pos.x, cam.pos.z), clearance) < cam.pos.y) {
                 break;
             }
             pitch += 1.5707964f / 800.0f;
@@ -1090,7 +1090,7 @@ void CarUIScreen::SetCar(const char* name) {
     SafeStrCopy(carName, name, 0x20);
     pending = 1;
     if (loaded[0]) {
-        requestTime = CalculateTimeDelta();
+        requestTime = GetElapsedSeconds();
     } else {
         requestTime = -10000.0f;
     }
@@ -1116,7 +1116,7 @@ void CarUIScreen::Activate(void) {
     }
     index = gCarUIViewCount;
     gCarUIViewCount++;
-    lbl_80498E28[index] = this;
+    gCarUIScreens[index] = this;
     pitch = 0.197f;
     yaw = 2.452f;
     unkA4 = 0.059f;
@@ -1164,7 +1164,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         UpdateMinWorld(dt);
     }
     int ready = 0;
-    if (pending && CalculateTimeDelta() - requestTime > 0.45f) {
+    if (pending && GetElapsedSeconds() - requestTime > 0.45f) {
         ready = 1;
     }
     if (ready && !loading[0]) {
@@ -1198,7 +1198,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
             u32 want = anim;
             if (m->anim != want) {
                 if (m->anim != 0) {
-                    f32 t = InvLerp(0.0f, 0.25f, CalculateTimeDelta() - m->start);
+                    f32 t = InvLerp(0.0f, 0.25f, GetElapsedSeconds() - m->start);
                     t = MIN(1.0f, t);
                     t = MAX(t, 0.0f);
                     m->animSet = LerpPackedColor(m->animSet, m->anim, Ease(Lerp(0.0f, 1.0f, t)));
@@ -1206,7 +1206,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                     m->animSet = want;
                 }
                 m->anim = want;
-                m->start = CalculateTimeDelta();
+                m->start = GetElapsedSeconds();
             }
         }
     }
@@ -1226,7 +1226,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         if (index == 0) {
             fn_802AB9E0(gCarUITotalTime);
             for (int i = 0; i < gCarUIViewCount; i++) {
-                if (lbl_80498E28[i]->shine) {
+                if (gCarUIScreens[i]->shine) {
                     Vec off;
                     off.x = 0.0f;
                     off.y = 0.0f;
@@ -1241,7 +1241,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                         }
                         off = p.shadow;
                     }
-                    EmitUIStuntSpin(&lbl_80498E28[i]->model->frame, &off, 1.0f, 2.5f, 1.0f);
+                    EmitUIStuntSpin(&gCarUIScreens[i]->model->frame, &off, 1.0f, 2.5f, 1.0f);
                 }
             }
             fn_802AB9E4();
@@ -1376,7 +1376,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     SetRenderCamera(&f);
     if (model->loaded) {
         if (shine) {
-            fn_802ABFF8(a, color);
+            SetStuntFog(a, color);
         }
         model->Draw();
         if (shine) {
@@ -1453,7 +1453,7 @@ void CarUIScreen::Draw(void) {
     } else {
         InitializeCarSlotView(&p, bg, model);
     }
-    SetupCameraProjection(1.0f, 2250.0f, fn_802C9744());
+    SetupCameraProjection(1.0f, 2250.0f, GetCameraFovAngle());
     SetRenderCamera(&cam);
     SetCarUiLight();
     SetRenderLightScale(1.0f);
@@ -1506,12 +1506,12 @@ void CarUIScreen::Draw(void) {
         st.alpha = SetFogEnabled(1);
         st.color = SetFogColor(0xFF000000);
         GetFogRange(&st.a, &st.b, &st.c);
-        SetBackgroundColor(1.0f, 1.01f, 1.0f);
+        StoreAndSetFogRange(1.0f, 1.01f, 1.0f);
     } else {
         memset(&st, 0, 0x14);
     }
     if (shine && !tint) {
-        fn_802ABFF8(refl, reflColor);
+        SetStuntFog(refl, reflColor);
     }
     if (model->loaded) {
         model->Draw();
@@ -1521,7 +1521,7 @@ void CarUIScreen::Draw(void) {
     }
     if (tint) {
         SetFogColor(st.color);
-        SetBackgroundColor(st.a, st.b, st.c);
+        StoreAndSetFogRange(st.a, st.b, st.c);
         SetFogEnabled(st.alpha);
     }
     if (bg != -1) {

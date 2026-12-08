@@ -25,7 +25,7 @@
 extern "C" {
 double sqrt(double x);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-void fn_801796EC(int type, const void* data, int size);  // post event
+void AppendPhysEvent(int type, const void* data, int size);  // post event
 void ResetGroundHint(s16* h);
 int SnapToGroundWithHint(s16* h, const f32* pos);
 void StoreBallData(void* l, int car, int a);  // register listener
@@ -392,7 +392,7 @@ void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
             } ev;
             ev.pos = mtx.pos;
             ev.vel = vel;
-            fn_801796EC(8, &ev, sizeof(ev));
+            AppendPhysEvent(8, &ev, sizeof(ev));
             fn_8017D404(5.0f, 17500.0f, &mtx.pos, static_cast<RigidBody*>(contact), car);
             if (sndRoll) {
                 sndRoll->Stop();

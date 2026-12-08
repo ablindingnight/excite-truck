@@ -31,7 +31,7 @@ void SpuResetRemoteVolumes(void);
 void ResetSystem(int mode);
 void WPADControlMotor(s32 chan, u32 cmd);
 void* GetGxRenderMode(void);  // render mode
-void fn_802D3360(void);
+void ResetGxState(void);
 void fn_802CFCA0(void);
 void fn_802D02F8(u32 color, int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);
@@ -308,7 +308,7 @@ void Setup2DRenderState(void) {
     if (gHomeMenuShowing) {
         HBMDraw();
     }
-    fn_802D3360();
+    ResetGxState();
 }
 
 void RequestHomeMenu(void) {

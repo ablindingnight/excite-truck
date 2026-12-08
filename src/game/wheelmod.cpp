@@ -185,7 +185,7 @@ WheelMod* CreateWheelMod(const char* cls, s32 car, s32 index) {
     return new ("wheel") WheelMod(cls, car, index);
 }
 
-void fn_801EFFF8(WheelMod* w) { delete w; }
+void DeleteWheelMod(WheelMod* w) { delete w; }
 
 void UnloadWheelMod(WheelMod* w) { w->~WheelMod(); }
 

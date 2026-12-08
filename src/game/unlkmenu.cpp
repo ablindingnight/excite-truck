@@ -15,7 +15,7 @@ char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
-void fn_80236900(void);
+void SetUiAnimeForward(void);
 void DebugPrint(const char* fmt, ...);  // debug print
 s32 GetMilliseconds(void);                   // milliseconds
 int fn_80019888(void);                   // reputation rating
@@ -126,7 +126,7 @@ static MenuItem lbl_80498878;
 u32 lbl_8055F230 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" int fn_8024497C(int) {
-    fn_80236900();
+    SetUiAnimeForward();
     return 1;
 }
 

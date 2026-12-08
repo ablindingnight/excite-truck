@@ -147,7 +147,7 @@ int GetTerChunkInWindow(int center, int range, int dir, int k) {
     return (dir * (k - range) + (gTerrainChunkCount * 100 + center)) % gTerrainChunkCount;
 }
 
-ValVec3* fn_802023C8(void) { return &gTerChunkPrefetchPos; }
+ValVec3* GetTerChunkPrefetchPos(void) { return &gTerChunkPrefetchPos; }
 
 void InitTerrainChunks(void) {
     gSingleViewTerChunkRange = 7;
@@ -290,7 +290,7 @@ void UpdateTerrainChunkStreaming(void) {
     if (gTerrainChunkCount > 0) {
         gTerChunkPrefetch = -1;
         if (gTerChunkPrefetchRequested) {
-            ValVec3 p = *fn_802023C8();
+            ValVec3 p = *GetTerChunkPrefetchPos();
             int center = FindNearestTerChunk(&p);
             gTerChunkPrefetch = center;
             int range = GetTerChunkRange();
@@ -314,7 +314,7 @@ void fn_802029FC(void) {
     }
 }
 
-void fn_80202AD4(const ValVec3* pos) {
+void RequestTerChunkPrefetch(const ValVec3* pos) {
     gTerChunkPrefetchPos.x = pos->x;
     gTerChunkPrefetchPos.y = pos->y;
     gTerChunkPrefetchPos.z = pos->z;

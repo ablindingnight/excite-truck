@@ -30,7 +30,7 @@ void SetGxFogColor(int r, int g, int b);
 void SetGxAmbientColor(int r, int g, int b);
 void SetAmbientColor(int r, int g, int b);
 void fn_802C7758(void);
-void fn_802C7734(int a);
+void UseLightSetForFrame(int a);
 void ResetTextureCacheStats(void);
 void fn_802CFCA0(void);
 void HandleFrameSync(void);
@@ -102,7 +102,7 @@ f32 gCameraFovAngle;  // fov
 f32 gCameraTanHalfFov;  // tan(fov / 2)
 f32 gCameraSinHalfFov;  // sin(fov / 2)
 f32 gEffectiveFov;  // effective fov
-f32 lbl_8055FC50;
+f32 gCameraTanHalfFovY;
 f32 lbl_8055FC54;
 f32 lbl_8055FC58;
 s32 gViewportX;  // viewport
@@ -154,7 +154,7 @@ void EndTexturedDraw(void);
 void Begin2DUntexturedDraw(void);
 void End2DDraw(void);
 void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
-void fn_802C99D8(void);
+void ApplyRenderLightScale(void);
 int IsSphereOnScreen(const VecP* p, f32 r);
 }
 
@@ -355,7 +355,7 @@ void BeginTexturedDraw(int a) {
 }
 
 void BeginTexturedDrawWithMatrix(int a, int b) {
-    fn_802C7734(b);
+    UseLightSetForFrame(b);
     BeginTexturedDraw(a);
 }
 
@@ -546,7 +546,7 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
         return 0;
     }
     f32 y = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&gRenderCamera.basis.y));
-    lim = z * lbl_8055FC50;
+    lim = z * gCameraTanHalfFovY;
     m = MaxF(0.0f, lim);
     if (y > m + r * lbl_8055FC58) {
         return 0;
@@ -557,9 +557,9 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
     return 1;
 }
 
-int fn_802C9638(const VecP* p, u8* visible, f32 r) { return TestPointVisibility(p, visible, NULL, r); }
+int TestSphereVisibility(const VecP* p, u8* visible, f32 r) { return TestPointVisibility(p, visible, NULL, r); }
 
-int IsSphereOnScreen(const VecP* p, f32 r) { return fn_802C9638(p, NULL, r); }
+int IsSphereOnScreen(const VecP* p, f32 r) { return TestSphereVisibility(p, NULL, r); }
 
 void PushCameraDepthScale(f32 scale) {
     f32 near = gCameraNear;
@@ -588,7 +588,7 @@ extern "C" {
 
 f32 GetEffectiveFov(void) { return gEffectiveFov; }
 
-f32 fn_802C9744(void) { return gCameraFovAngle; }
+f32 GetCameraFovAngle(void) { return gCameraFovAngle; }
 
 void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     u8 is2D = gIgnoreScreenScale;
@@ -612,8 +612,8 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     gProjectionScale = t;
     f32 a = sin(1.5707964f - fov / 2);
     lbl_8055FC54 = 1.0f / a;
-    lbl_8055FC50 = gCameraTanHalfFov / gViewportAspect;
-    f32 v = atan(lbl_8055FC50);
+    gCameraTanHalfFovY = gCameraTanHalfFov / gViewportAspect;
+    f32 v = atan(gCameraTanHalfFovY);
     lbl_8055FC58 = 1.0f / (f32)sin(1.5707964f - 2.0f * v / 2.0f);
     f32 aspect = is2D ? 1.0f : gWidescreenScale / gLetterboxScale;
     SetGxProjection(gCameraNear, gCameraFar, fov, aspect);
@@ -652,18 +652,18 @@ u32 SetRenderLightColor(u32 color) {
     return old;
 }
 
-void fn_802C99D8(void) { SetDirectionScale(&gRenderLightDir, gRenderLightScale); }
+void ApplyRenderLightScale(void) { SetDirectionScale(&gRenderLightDir, gRenderLightScale); }
 
 f32 SetRenderLightScale(f32 v) {
     f32 old = gRenderLightScale;
     gRenderLightScale = v;
-    fn_802C99D8();
+    ApplyRenderLightScale();
     return old;
 }
 
 void SetRenderLightDirection(const RVec3* dir) {
     gRenderLightDir = *dir;
-    fn_802C99D8();
+    ApplyRenderLightScale();
 }
 
 RVec3* GetLightDirection(void) { return &gRenderLightDir; }

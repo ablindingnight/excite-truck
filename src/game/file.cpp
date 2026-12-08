@@ -114,7 +114,7 @@ FileSystem* GetFileSystemForPath(const char* path) {
     return gWritableFileSystem;
 }
 
-FileFinder* fn_802E339C(void) { return GetFileSystem(NULL)->Finder(); }
+FileFinder* GetDefaultFileFinder(void) { return GetFileSystem(NULL)->Finder(); }
 
 }  // extern "C"
 
@@ -258,7 +258,7 @@ void FilePrintf(int id, const char* fmt, ...) {
 }
 
 s32 FindFirstFile(void* a, void* b, void* c) {
-    FileFinder* f = fn_802E339C();
+    FileFinder* f = GetDefaultFileFinder();
     if (f) {
         return f->FindFirst(a, b, c);
     }
@@ -266,7 +266,7 @@ s32 FindFirstFile(void* a, void* b, void* c) {
 }
 
 s32 FileFindNext(void* a, void* b, void* c) {
-    FileFinder* f = fn_802E339C();
+    FileFinder* f = GetDefaultFileFinder();
     if (f) {
         return f->FindNext(a, b, c);
     }
@@ -275,7 +275,7 @@ s32 FileFindNext(void* a, void* b, void* c) {
 }
 
 void FileFindClose(void* a) {
-    FileFinder* f = fn_802E339C();
+    FileFinder* f = GetDefaultFileFinder();
     if (f) {
         f->FindClose(a);
     } else {

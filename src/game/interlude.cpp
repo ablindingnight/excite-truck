@@ -2,7 +2,7 @@
 // of timed events: camera moves, fades, sounds, car teleports, AI think orders, waits and text), plus the
 // in-game interlude editor (menus driven by the debug keyboard, an input line, an event list that can be
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
-// lbl_80437D88 is still addressed by offsets in places. Names are guesses apart from the strings.
+// gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/buildquery.h"
 #include "game/carbody.h"
@@ -298,7 +298,7 @@ extern s8 lbl_8055E819;
 extern s32 gInterludeFadeFrame;  // fade frame
 extern u8 lbl_8055E7E9;
 extern s32 gInterludeEventCount;    // events
-extern s32 lbl_8055E7F4;
+extern s32 gInterludeEventIndex;
 extern InterludeEvent* gInterludeActionList; // the event list
 extern u8 lbl_8055E7FC;
 extern s32 lbl_8055E800;
@@ -354,7 +354,7 @@ struct PlayerState {
     PlainValMatrix prev;  // offset 0x68: the pose blended from
     f32 prevFov;   // offset 0x98
 };
-PlayerState lbl_80437D88;
+PlayerState gInterludePlayer;
 Message gInterludeMessage;
 AIOrder gInterludeCarOrders[8];       // each car's standing order
 PlainValMatrix gInterludeLastCamPoses[4];       // each view's last camera pose
@@ -997,11 +997,11 @@ void ResetInterlude(void) {
     lbl_8055E800 = 0;
     lbl_8055E7FC = 1;
     lbl_8055E7E8 = 0;
-    lbl_8055E7F4 = 0;
+    gInterludeEventIndex = 0;
     lbl_8055E7E3 = 0;
     gInterludeTimeOffset = 0.0f;
-    memset(&lbl_80437D88, 0, sizeof(lbl_80437D88));
-    PlayerState* s = &lbl_80437D88;
+    memset(&gInterludePlayer, 0, sizeof(gInterludePlayer));
+    PlayerState* s = &gInterludePlayer;
     f32* m = &s->play.rot.x.x;
     m[0] = 1.0f;
     m[1] = 0.0f;
@@ -1131,7 +1131,7 @@ void SetPhysicsSpeedMode(int on);
 int GetWorldFadeAlpha(void);
 int CountLoadingTerChunks(void);
 void PhobPrint(const char* fmt, ...);
-s32 fn_80179318(void);
+s32 GetPhysMessageSerial(void);
 void fn_80176858(void);
 void fn_80129360(u32 sample, int a);
 void fn_8020C8F4(u32 sample);
@@ -1182,12 +1182,12 @@ void debug_event(void) {
         gInterludeTimeOffset = -gPhysicsTime;
     }
     pl = &place;
-    while (!blocked && lbl_8055E7F4 < gInterludeEventCount) {
-        InterludeEvent* e = &gInterludeActionList[lbl_8055E7F4];
+    while (!blocked && gInterludeEventIndex < gInterludeEventCount) {
+        InterludeEvent* e = &gInterludeActionList[gInterludeEventIndex];
         if (!(t >= e->time)) {
             break;
         }
-        lbl_8055E7F4++;
+        gInterludeEventIndex++;
         switch (e->type) {
         case 6: {
             WaitEvent* w = (WaitEvent*)e;
@@ -1223,7 +1223,7 @@ void debug_event(void) {
         }
         case 1: {
             CamEvent* c = (CamEvent*)e;
-            CamPlay* p = &lbl_80437D88.play;
+            CamPlay* p = &gInterludePlayer.play;
             p->start = c->time;
             p->end = c->end;
             p->origin.x = c->origin.x;
@@ -1248,9 +1248,9 @@ void debug_event(void) {
             blocked = 1;
             if (!lbl_8055E7E8) {
                 lbl_8055E7E8 = 1;
-                gInterludeFadeFrame = fn_80179318();
+                gInterludeFadeFrame = GetPhysMessageSerial();
                 fn_80176858();
-            } else if (gInterludeFadeFrame != fn_80179318()) {
+            } else if (gInterludeFadeFrame != GetPhysMessageSerial()) {
                 blocked = 0;
             }
             break;
@@ -1377,7 +1377,7 @@ void debug_event(void) {
         }
         if (blocked) {
             gInterludeTimeOffset -= t - e->time;
-            lbl_8055E7F4--;
+            gInterludeEventIndex--;
             return;
         }
     }
@@ -1594,11 +1594,11 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         lbl_8055E800++;
     }
     if (IsInterludePlaying() && !lbl_8055E80C) {
-        CurCamPose()->origin.x = lbl_80437D88.play.origin.x;
-        CurCamPose()->origin.y = lbl_80437D88.play.origin.y;
-        CurCamPose()->origin.z = lbl_80437D88.play.origin.z;
-        CurCamPose()->basis = lbl_80437D88.play.rot;
-        gCameraFov = lbl_80437D88.play.fov;
+        CurCamPose()->origin.x = gInterludePlayer.play.origin.x;
+        CurCamPose()->origin.y = gInterludePlayer.play.origin.y;
+        CurCamPose()->origin.z = gInterludePlayer.play.origin.z;
+        CurCamPose()->basis = gInterludePlayer.play.rot;
+        gCameraFov = gInterludePlayer.play.fov;
     }
     if (!IsInterludePlaying() || lbl_8055E80C) {
         return 0;
@@ -1611,46 +1611,46 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     }
     memset(v, 0, sizeof(CamView));
     int car = GetPlayerCarIndex(idx);
-    if (lbl_80437D88.play.target >= 0) {
-        car = lbl_80437D88.play.target;
+    if (gInterludePlayer.play.target >= 0) {
+        car = gInterludePlayer.play.target;
     }
     ICar* c = (ICar*)GetRaceCarRec(car);
     v->flags |= 5;
     f32 dt;
-    if (GetInterludeTime() > lbl_80437D88.play.end) {
-        dt = lbl_80437D88.play.end - lbl_80437D88.play.start;
+    if (GetInterludeTime() > gInterludePlayer.play.end) {
+        dt = gInterludePlayer.play.end - gInterludePlayer.play.start;
     } else {
-        dt = GetInterludeTime() - lbl_80437D88.play.start;
+        dt = GetInterludeTime() - gInterludePlayer.play.start;
     }
-    f32 len = lbl_80437D88.play.end - lbl_80437D88.play.start;
+    f32 len = gInterludePlayer.play.end - gInterludePlayer.play.start;
     if (len > 0.1f) {
         f32 q = dt / len;
         f32 e = Ease(q);
-        if (lbl_80437D88.play.accel) {
+        if (gInterludePlayer.play.accel) {
             dt = e * len;
         }
     }
-    v->origin.x = lbl_80437D88.play.origin.x;
-    v->origin.y = lbl_80437D88.play.origin.y;
-    v->origin.z = lbl_80437D88.play.origin.z;
-    v->basis = lbl_80437D88.play.rot;
+    v->origin.x = gInterludePlayer.play.origin.x;
+    v->origin.y = gInterludePlayer.play.origin.y;
+    v->origin.z = gInterludePlayer.play.origin.z;
+    v->basis = gInterludePlayer.play.rot;
     ValVec3 move;
-    move.x = lbl_80437D88.play.v.x * dt;
-    move.y = lbl_80437D88.play.v.y * dt;
-    move.z = lbl_80437D88.play.v.z * dt;
+    move.x = gInterludePlayer.play.v.x * dt;
+    move.y = gInterludePlayer.play.v.y * dt;
+    move.z = gInterludePlayer.play.v.z * dt;
     AddRotated(&v->origin, &move, &v->Mat());
     ValVec3 turn;
-    turn.x = lbl_80437D88.play.av.x * dt;
-    turn.y = lbl_80437D88.play.av.y * dt;
-    turn.z = lbl_80437D88.play.av.z * dt;
+    turn.x = gInterludePlayer.play.av.x * dt;
+    turn.y = gInterludePlayer.play.av.y * dt;
+    turn.z = gInterludePlayer.play.av.z * dt;
     Mat3 r;
     AxisAngleToRot(&r, turn);
     MulM(&v->Mat(), &r, &v->Mat());
-    if (lbl_80437D88.play.target >= 0) {
+    if (gInterludePlayer.play.target >= 0) {
         PlainValMatrix rel;
         rel = *v;
         ValMatrix f;
-        switch (lbl_80437D88.play.camType) {
+        switch (gInterludePlayer.play.camType) {
         case 0:
             f.basis.x.x = 1.0f;
             f.basis.x.y = 0.0f;
@@ -1672,10 +1672,10 @@ int ApplyInterludeCamera(CamView* v, int idx) {
             f = c->frame;
             break;
         default:
-            GamePanic("intrlude: unknown camtype %d", lbl_80437D88.play.camType);
+            GamePanic("intrlude: unknown camtype %d", gInterludePlayer.play.camType);
             break;
         }
-        if (lbl_80437D88.play.camType != 1) {
+        if (gInterludePlayer.play.camType != 1) {
             TransformPointByMtx(&v->origin, &rel.origin, &f);
             Mat3Mul(&v->Mat(), &rel.Mat(), &f.Mat());
         } else {
@@ -1687,19 +1687,19 @@ int ApplyInterludeCamera(CamView* v, int idx) {
             AddRotated(&v->origin, &rel.origin, &v->Mat());
         }
     }
-    if (!(FAbs(lbl_80437D88.play.interpTime) <= __float_epsilon[0]) && dt < lbl_80437D88.play.interpTime) {
-        f32 u = dt / lbl_80437D88.play.interpTime;
-        if (lbl_80437D88.play.interpType == 1) {
+    if (!(FAbs(gInterludePlayer.play.interpTime) <= __float_epsilon[0]) && dt < gInterludePlayer.play.interpTime) {
+        f32 u = dt / gInterludePlayer.play.interpTime;
+        if (gInterludePlayer.play.interpType == 1) {
             u = Ease(u);
         }
-        BlendInterludeCameras((PlainValMatrix*)v, (PlainValMatrix*)&lbl_80437D88.prev, (PlainValMatrix*)v, u);
-        lbl_80437D88.play.fov = lbl_80437D88.prevFov + u * (lbl_80437D88.play.fov - lbl_80437D88.prevFov);
+        BlendInterludeCameras((PlainValMatrix*)v, (PlainValMatrix*)&gInterludePlayer.prev, (PlainValMatrix*)v, u);
+        gInterludePlayer.play.fov = gInterludePlayer.prevFov + u * (gInterludePlayer.play.fov - gInterludePlayer.prevFov);
     } else {
-        lbl_80437D88.prev = *v;
-        f32 fovv = lbl_80437D88.play.fov;
-        lbl_80437D88.prevFov = fovv;
+        gInterludePlayer.prev = *v;
+        f32 fovv = gInterludePlayer.play.fov;
+        gInterludePlayer.prevFov = fovv;
     }
-    v->fov = lbl_80437D88.play.fov;
+    v->fov = gInterludePlayer.play.fov;
     gInterludeLastCamPoses[idx] = *v;
     gInterludeCarHeadings[idx] = c->heading;
     v->car = car;
@@ -1970,7 +1970,7 @@ void ToggleInterludeSoundImmediate(void) { gInterludeSoundImmediate = !gInterlud
 
 void ToggleInterludeSoundMusic(void) { gInterludeSoundMusic = !gInterludeSoundMusic; }
 
-void fn_801C77AC(void) { gInterludeSoundRandom = !gInterludeSoundRandom; }
+void ToggleInterludeSoundRandom(void) { gInterludeSoundRandom = !gInterludeSoundRandom; }
 
 void SetInterludeSample(void) {
     gInterludeSoundSample = atoi(gInterludeInputLine);
@@ -2017,13 +2017,13 @@ void SelectTeleportToPoint(void) {
     lbl_8055E848 = 0;
 }
 
-void fn_801C7964(void) { lbl_80438250 = gInterludeCursor; }
+void SaveInterludeCursor(void) { lbl_80438250 = gInterludeCursor; }
 
 void fn_801C7990(void) {
     gInterludeTeleportPoint = gInterludeCursor;
     lbl_8055E83B = 1;
     lbl_8043825C = gInterludeCursor;
-    gInterludePickCallback = fn_801C7964;
+    gInterludePickCallback = SaveInterludeCursor;
 }
 
 void fn_801C79E0(void) {
@@ -2395,7 +2395,7 @@ void BuildInterludeEditorMenus(void) {
     m->items = new ("mi") DebugMenuEntry[7];
     i = 0;
     SetItem(&m->items[i++], "Music", ToggleInterludeSoundMusic, 4, &gInterludeSoundMusic);
-    SetItem(&m->items[i++], "Random", fn_801C77AC, 4, &gInterludeSoundRandom);
+    SetItem(&m->items[i++], "Random", ToggleInterludeSoundRandom, 4, &gInterludeSoundRandom);
     SetItem(&m->items[i++], "Overlap", ToggleInterludeSoundOverlap, 4, &gInterludeSoundOverlap);
     SetItem(&m->items[i++], "Immediate", ToggleInterludeSoundImmediate, 4, &gInterludeSoundImmediate);
     SetItem(&m->items[i++], "Set Sample...", StartInterludeTextMessage, 31, 0);
@@ -2967,7 +2967,7 @@ void DrawInterludeEditor(void) {
     char buf[0x100];
     sprintf(buf, "T: %1.1f (%1.1f)", t, gInterludeTimeOffset);
     fn_80238A74(10, 25, buf, -1);
-    sprintf(buf, "E: %d/%d", lbl_8055E7F4, gInterludeEventCount);
+    sprintf(buf, "E: %d/%d", gInterludeEventIndex, gInterludeEventCount);
     fn_80238A74(110, 25, buf, -1);
     const PlainValMatrix* cam = (const PlainValMatrix*)&gFreeCamPose;
     sprintf(buf, "C: %5.1f, %5.1f, %5.1f", cam->origin.x, cam->origin.y, cam->origin.z);
@@ -3194,7 +3194,7 @@ u8 lbl_8055E7E8;
 u8 lbl_8055E7E9;
 s32 gInterludeFadeFrame;  // fade frame
 s32 gInterludeEventCount;    // events
-s32 lbl_8055E7F4;
+s32 gInterludeEventIndex;
 InterludeEvent* gInterludeActionList; // the event list
 u8 lbl_8055E7FC;
 s32 lbl_8055E800;

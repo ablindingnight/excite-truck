@@ -17,9 +17,9 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void HandleGxFifoOverflow(void);
 void ResetSystem(int reason);
 void UpdateMenuJoyPads(void);
-void fn_802E6264(void);
+void UpdateSpuVoices(void);
 void UpdateRemoteControllerStatus(void);
-int fn_802CF834(void);
+int HasCurrentFrameBuffer(void);
 void InitVideo(int mode);
 void ShutdownVideo(void);
 void SetScanlineEffect(int a);
@@ -131,10 +131,10 @@ void drIdle(void) {
             break;
         }
         UpdateMenuJoyPads();
-        fn_802E6264();
+        UpdateSpuVoices();
         UpdateRemoteControllerStatus();
         OSDisableInterrupts();
-        int idle = fn_802CF834() == 0;
+        int idle = HasCurrentFrameBuffer() == 0;
         OSEnableInterrupts();
         if (idle && !gDiscErrorGxActive) {
             gDiscErrorGxActive = 1;

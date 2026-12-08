@@ -269,7 +269,7 @@ void ResetArtTiming(void) {
     gArtTimingRunning = 1;
 }
 
-void fn_802AC49C(void) { gArtAnimCount = 0; }
+void ClearArtAnims(void) { gArtAnimCount = 0; }
 
 // A point built in place by a constructor (as XP in interlude): the default of a GetPointOr call. Name unproven.
 struct ArtXY : ValPoint {

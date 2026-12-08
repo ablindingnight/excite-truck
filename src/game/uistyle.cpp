@@ -142,7 +142,7 @@ struct StyleViewportStorage { StyleViewport* active;u32 unknownTail; };
 typedef char CheckStyleViewportStorage[sizeof(StyleViewportStorage)==8?1:-1];
 extern StyleViewportStorage gCurrentUnits;
 void GetUIPulseGlow(u8*,f32*,u32*,int);
-f32 CalculateTimeDelta(void);
+f32 GetElapsedSeconds(void);
 double fmod(double,double);
 double sin(double);
 void DrawImageFrame(u32,u32,f32,f32,f32);
@@ -524,7 +524,7 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
     int effect=alternate?(int)s->field3C_1:(int)s->field3C_0;
     u32 cycleColor=0xFFFFFFFF;
     if(effect==5||effect==6) {
-        f32 phase=(f32)fmod((double)(6.2831855f*CalculateTimeDelta()),3.0f * 3.1415927f);
+        f32 phase=(f32)fmod((double)(6.2831855f*GetElapsedSeconds()),3.0f * 3.1415927f);
         f32 t=1.0f;
         if(phase<3.1415927f) t=1.0f-(f32)sin((double)phase);
         if(alternate)cycleColor=BlendStyleARGB(s->colors0C[3],s->colors0C[1],t);
@@ -620,7 +620,7 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
                 break;
             }
             case 5:case 6: {
-                if(effect==5)SetInputMask(-1);
+                if(effect==5)SetOutlineColor(-1);
                 f32 scale=GetStyleTextScale(s);
                 DrawColoredText(line, s->resource08, px, py, cycleColor, flags, scale, textZ, 1.0f);
                 if(effect==5)SetDefaultOutlineColor();

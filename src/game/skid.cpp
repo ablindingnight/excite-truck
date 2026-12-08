@@ -96,7 +96,7 @@ double log2(double x);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 int InitSkidSpline(int n, int k, f32 w);
 void AddSkidRibbonSegment(const Vec* p, const Vec* a, const Vec* b, int on, f32 alpha);
-void fn_801E58FC(void);
+void EndTriStripMode(void);
 f32 GetWorldTime(void);
 f32 GetWorldFrameTime(void);
 f32 GetViewAspectScale(int view);
@@ -180,7 +180,7 @@ void DrawSkidMarks(void) {
                 BeginTexturedDrawWorld(t->tex);
                 if (InitSkidSpline(t->total, 4, 0.075f * GetViewAspectScale(-1))) {
                     DrawSkidType(i);
-                    fn_801E58FC();
+                    EndTriStripMode();
                 }
                 EndTexturedDraw();
             }

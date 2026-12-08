@@ -85,7 +85,7 @@ void DrawImageWithParams(void* img, int frame, f32 x, f32 y, f32 z, f32 width, f
     }
 }
 
-void fn_802C5334(void* img, int frame, f32 x, f32 y, f32 unusedZ,
+void DrawCroppedImage(void* img, int frame, f32 x, f32 y, f32 unusedZ,
                  f32 width, f32 height, f32 left, f32 top, f32 right, f32 bottom) {
     if (img) {
         DrawCroppedPicture(static_cast<gArtSet*>(img), frame, x, y, width, height,

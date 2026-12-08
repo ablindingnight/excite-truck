@@ -149,7 +149,7 @@ void ResetMassListCar(int i, MWMtx* m, f32 a);
 void GetMassListArrays(MWBody** bodies, MWWheels** wheels, MWContacts** contacts, void* d, int* n);
 void PostUpdateAllCars(void);
 void fn_801BF1B4(void);
-f32 fn_801DCF48(ValVec3* normal, f32 x, f32 z);  // terrain height
+f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z);  // terrain height
 void DebugPrint(const char* fmt, ...);
 }
 
@@ -201,7 +201,7 @@ void GetRandomRingFrame(MWMtx* m) {
     Rotate(&d, a);
     XZ(&m->pos, &d);
     Scale3(&m->pos, kMWRingRadius);
-    m->pos.y = 4.0f + fn_801DCF48(0, m->pos.x, m->pos.z);
+    m->pos.y = 4.0f + GetHeightfieldHeight(0, m->pos.x, m->pos.z);
     XZ(&m->x, &d);
     Perp(&d);
     XZ(&m->z, &d);
@@ -275,7 +275,7 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
         }
         V2C zz(axisZ.x, axisZ.z);
         acceleration.y = -2.5f * AddScaledF(zz.x * e.x, e.y, zz.y);
-        h = fn_801DCF48(&n, p.x, p.z);
+        h = GetHeightfieldHeight(&n, p.x, p.z);
         depth = p.y - h;
         depth = 0.0f > depth ? 0.0f : depth;
         if (depth > 1.5f) {
@@ -393,7 +393,7 @@ void SetupMinWorldCar(int i, const MWCar* car) {
         ResetMinWorldCar(i);
     } else {
         MWMtx m = gMinWorldSlots[i].mtx;
-        m.pos.y = 3.0f + fn_801DCF48(0, m.pos.x, m.pos.z);
+        m.pos.y = 3.0f + GetHeightfieldHeight(0, m.pos.x, m.pos.z);
         ResetMassListCar(i, &m, 30.0f);
     }
 }

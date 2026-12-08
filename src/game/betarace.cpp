@@ -545,11 +545,11 @@ public:
 
 extern "C" {
 int GetPhysicsSpeedMode(void);
-f32 fn_80176A2C(void);
+f32 GetSlowMotionScale(void);
 }
 
 static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == 2; }
-static inline f32 FrameDt(void) { return (SlowMotion() ? fn_80176A2C() : 1.0f) * 0.016683351f; }
+static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * 0.016683351f; }
 
 inline f32 Floor(f32 x) { return floor(x); }
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
@@ -918,7 +918,7 @@ int HasGreenFlagStarted(void);
 DeityCar* GetDeityCarByIndex(int id);
 DeityCar* GetDeityCar(int id);
 void TryShowPopup(int a, int b);
-void fn_801796EC(int type, void* data, int size);
+void AppendPhysEvent(int type, void* data, int size);
 f32 fn_801D48F4(void* obj);
 void TutorialEvent(int a, int id, int b);
 void fn_801D488C(void* obj, int a, int b, V3* pos);
@@ -1265,8 +1265,8 @@ inline void SetV2(V2& d, const V2& s) {
 
 extern "C" {
 f32 GetWorldTime(void);
-int fn_8026B0C0(int view);
-void SetInputMask(u32 color);
+int IsCameraRacerSlotActive(int view);
+void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
 f32 LerpFloat(f32 a, f32 b, f32 t);
@@ -1313,7 +1313,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
     static const StuntKind kinds[6] = {
         {0, "air", 0}, {2, "off", 0}, {3, "drift", 0}, {4, "tree", 0}, {14, "ring", 0}, {7, "360", 0},
     };
-    pal = fn_8026B0C0(view);
+    pal = IsCameraRacerSlotActive(view);
     {
         u8 done[6];
         for (int j = 0; j < sizeof(done); j++) {
@@ -1367,7 +1367,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
     cur = h->current;
     if (cur) {
         f32 now = GetWorldTime();
-        f32 age = (now - cur->GetStart()) * (GetPhysicsSpeedMode() == 2 ? fn_80176A2C() : 1.0f);
+        f32 age = (now - cur->GetStart()) * (GetPhysicsSpeedMode() == 2 ? GetSlowMotionScale() : 1.0f);
         f32 fadeIn = Remap(0.5f, 1.1f, 0.0f, 1.0f, age);
         f32 fadeOut = Remap(1.1f, 1.25f, 0.0f, 1.0f, age);
         s32 n = RoundToNearestInt(cur->Value());
@@ -1379,7 +1379,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
             if (n >= 5) {
                 f32 p = Remap(0.0f, 1.1f, 0.0f, 1.0f, age);
                 u32 c0 = PackRgba(0xFF, 0xC1, 0, 0);
-                SetInputMask(PackRgba(0xFF, 0xFF, 0xFF, 0xFF));
+                SetOutlineColor(PackRgba(0xFF, 0xFF, 0xFF, 0xFF));
                 if (p < 0.3f) {
                     TextElem* t;
                     p = Remap(0.0f, 0.3f, 0.0f, 1.0f, p);
@@ -1831,7 +1831,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
                         ev.vel[2] = rc->vel.z;
                         ev.heading = rc->hint[0];
                         ev.sfx = 0x97;
-                        fn_801796EC(10, &ev, sizeof(ev));
+                        AppendPhysEvent(10, &ev, sizeof(ev));
                     }
                     e->respawn = fn_801D48F4(e->objs[e->which]);
                     got = 1;
@@ -2059,10 +2059,10 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
         f32 y = d > 0.0f ? d : 0.0f;
         f32 x = GetTotalLaps();
     }
-    if (!out || fn_8026B0C0(view)) {
+    if (!out || IsCameraRacerSlotActive(view)) {
         DrawStunts(this, l, view);
     }
-    pal = fn_8026B0C0(view);
+    pal = IsCameraRacerSlotActive(view);
     if (pal) {
         DrawBoostGauge(view);
     }
@@ -3080,14 +3080,14 @@ u8 fn_801D48F8(void* seq);  /* PORT: the definition's width (x86 leaves the uppe
 #endif
 int fn_801D4904(void* seq);
 int fn_801D4900(void* seq);
-f32 CalculateFrameTime(void);
+f32 GetTimeToGreenFlag(void);
 int IsTutorialTaskActive(void);
 }  // extern "C"
 int fn_80009C84(void);
 extern "C" {
 void UpdatePickups(void);
 int IsCarFinished(int id);
-void fn_801688B4(int a);
+void EnablePickupGroups(int a);
 void fn_80167840(RaceCarRec* rc);
 s32 CountPlayerRingEffects(int id);
 int GetPlayerCarIndex(int view);
@@ -3214,7 +3214,7 @@ inline void BetaMaster::vf0C(void) {
         stars.a.data[i]->Update();
     }
     found = 0;
-    lead = CalculateFrameTime();
+    lead = GetTimeToGreenFlag();
     if (!b450 && lead < 8.0f) {
         b450 = 1;
         if (preraceSnd && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
@@ -3241,7 +3241,7 @@ inline void BetaMaster::vf0C(void) {
                 s32 n;
                 found = 1;
                 if (FindGradeForScore((s32)c->score) == 0 && coins.enabled) {
-                    fn_801688B4(1);
+                    EnablePickupGroups(1);
                     coins.cars[i].active = 1;
                 }
                 if (GetNumPlayers() == 1) {
@@ -4341,7 +4341,7 @@ static inline int TakeInv(Token* t, Body* b, int car) {
             ev.vel[2] = r2->vel.z;
             ev.heading = r2->hint[0];
             ev.sfx = 0x96;
-            fn_801796EC(10, &ev, sizeof(ev));
+            AppendPhysEvent(10, &ev, sizeof(ev));
         }
         t->active = 0;
         t->Hide();

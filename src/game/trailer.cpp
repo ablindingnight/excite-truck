@@ -26,7 +26,7 @@ struct Joint;
 Joint* CreateJoint(int model, const char* name, int flags);
 void GetJointPosition(struct RVec3* out, const Joint* j);  // joint position
 void FreeJoint(Joint* j);
-void fn_801796CC(u8 type, const void* data, u32 n);
+void AppendPhysMsg(u8 type, const void* data, u32 n);
 }
 
 class CarBody;
@@ -353,7 +353,7 @@ inline void Trailer::Update(void) {
         m.a8 = 2;
         m.from = a;
         m.to = b;
-        fn_801796CC(6, &m, 0x54);
+        AppendPhysMsg(6, &m, 0x54);
         fn_80189C64(this);
         fn_80189C64(car);
     }

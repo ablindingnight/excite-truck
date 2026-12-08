@@ -15,7 +15,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-void fn_80279464(void);
+void ResetTiresAndTweaks(void);
 void fn_80279488(void);
 }
 void LoadArcadeEves(void);
@@ -95,7 +95,7 @@ void FreeTracks(void) {
 
 void RaceInit(void) {
     LoadTracks();
-    fn_80279464();
+    ResetTiresAndTweaks();
     LoadArcadeEves();
 }
 

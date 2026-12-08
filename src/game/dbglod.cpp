@@ -50,7 +50,7 @@ bool lbl_8055EA8D;
 bool lbl_8055EA8E;
 bool gShowDebugLog;  // show log
 bool gDebugWireframe;  // wireframe
-DbgLog lbl_804874F0;
+DbgLog gDbgLog;
 
 extern "C" {
 
@@ -82,8 +82,8 @@ void DrawLodDebugInfo(void) {
     if (gShowDebugLog) {
         int y = 100;
         DrawUIRect(20, 100, 320, 112, 0x60000000);
-        for (int i = 0; i < lbl_804874F0.count; i++) {
-            fn_80238A74(20, y, lbl_804874F0.text, -1);
+        for (int i = 0; i < gDbgLog.count; i++) {
+            fn_80238A74(20, y, gDbgLog.text, -1);
             y -= 12;
         }
     }

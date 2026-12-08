@@ -73,7 +73,7 @@ struct ReaderList {
     ClassReader r[4];
 };
 
-s32 lbl_8055B1C8 = -20000;
+s32 gNextObjectHandle = -20000;
 static inline SkipList MakeSkipList() {
     const SkipList skip = {{"floater", "gfx", 0}};
     return skip;
@@ -421,7 +421,7 @@ void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 f32 GetGroundHeightNoHint(f32 x, f32 z);
 void fn_8029798C(const char* model, const PlainValMatrix* f, u32 mask, f32 extend, f32 cutoff);
 void fn_80297988(StaticObject* o);
-void fn_802981EC(const PlacedObj* o, f32 a);
+void SpawnBigRing(const PlacedObj* o, f32 a);
 void AddManualFabric(const char* table, const PlacedObj* o);
 Sound3D* Create3DSound(const char* name, int cls, const RVec3* vel, const PVec* pos);
 }
@@ -445,17 +445,17 @@ u8 lbl_8055EC3C;
 EWState lbl_8055EC40;
 u8 lbl_8055EC42;
 ClassFile* gClassFiles;
-StaticObject* lbl_8055EC48;
-StaticOb* lbl_8055EC4C;
+StaticObject* gStaticObjectList;
+StaticOb* gStaticObList;
 StaticOb* gStaticObjects;
 StaticOb** gSortedStaticObjects;
 s32 gStaticObjectCount;
 TrackAnimObj* gTrackAnimObjects;
 TrackAnimObj* lbl_8055EC60;
-s32 lbl_8055EC64;
+s32 gStreamedAnimCount;
 ValueNode* gAnimObjectProperties;
-EWSound* lbl_8055EC6C;
-ValueNode* lbl_8055EC70;
+EWSound* gEWSounds;
+ValueNode* gObstacleSoundProps;
 SolBuilder* gTrackSolBuilder;
 s32 lbl_8055EC78;
 u8 lbl_8055EC7C;
@@ -1071,7 +1071,7 @@ int CompareStaticObIds(const void* a, const void* b) { return (*(StaticOb**)a)->
 void CountAndSortStaticObjects(void) {
     int n;
     gStaticObjectCount = 0;
-    for (StaticOb* o = lbl_8055EC4C; o; o = o->next) {
+    for (StaticOb* o = gStaticObList; o; o = o->next) {
         if (o->id >= 0) {
             gStaticObjectCount++;
         }
@@ -1084,7 +1084,7 @@ void CountAndSortStaticObjects(void) {
     if (gStaticObjectCount >= 1) {
         gSortedStaticObjects = new ("StaticGOB tab") StaticOb*[gStaticObjectCount];
         n = 0;
-        for (StaticOb* o = lbl_8055EC4C; o; o = o->next) {
+        for (StaticOb* o = gStaticObList; o; o = o->next) {
             if (o->id >= 0) {
                 gSortedStaticObjects[n++] = o;
             }
@@ -1140,18 +1140,18 @@ void InitTrackObjects(RaceDesc* r) {
     LoadClassFile("%s.trk/obstacle.val", r);
     LoadClassFile("trackwob.val");
     LoadClassFile("treeclass.val");
-    lbl_8055EC4C = 0;
+    gStaticObList = 0;
     lbl_8055EC3C = 1;
     gStaticObjects = 0;
     gSortedStaticObjects = 0;
     gStaticObjectCount = 0;
     lbl_8055EC42 = AllPlayerVehiclesFlagged(r);
-    lbl_8055B1C8 = -20000;
+    gNextObjectHandle = -20000;
     gTrackSolBuilder = new ("SolBuilder") SolBuilder;
     lbl_8055EC78 = 10000;
-    lbl_8055EC64 = 0;
+    gStreamedAnimCount = 0;
     gAnimObjectProperties = FindObjectPropertiesNode("anim");
-    lbl_8055EC70 = FindObjectPropertiesNode(ObstacleSoundKey());
+    gObstacleSoundProps = FindObjectPropertiesNode(ObstacleSoundKey());
     fn_8020401C(r);
     RegisterEventHandler(UpdateStaticObjectVisibility, 0xC);
 }
@@ -1164,19 +1164,19 @@ void ClearSoundList(EWSound** list);
 void ShutdownTrackObjects(void) {
     EventUnInstallHandler(UpdateStaticObjectVisibility);
     fn_80204020();
-    lbl_8055EC70 = 0;
+    gObstacleSoundProps = 0;
     delete gTrackSolBuilder;
     gTrackSolBuilder = 0;
     if (gSortedStaticObjects) {
         delete[] gSortedStaticObjects;
     }
-    DeleteStaticObList(&lbl_8055EC4C);
+    DeleteStaticObList(&gStaticObList);
     DeleteStaticObList(&gStaticObjects);
     ClearAnimationObjectList(&gTrackAnimObjects);
     ClearAnimationObjectList(&lbl_8055EC60);
     FreeObjDescs(&gObjDescs);
     DeleteClassFileList(&gClassFiles);
-    ClearSoundList(&lbl_8055EC6C);
+    ClearSoundList(&gEWSounds);
 }
 
 void DeleteStaticObList(StaticOb** list) {
@@ -1222,7 +1222,7 @@ void ClearSoundList(EWSound** list) {
 void ResetTrackObjects(void) {
     StaticOb* o;
     TrackAnimObj* a;
-    for (o = lbl_8055EC4C; o; o = o->next) {
+    for (o = gStaticObList; o; o = o->next) {
         o->visible = 1;
     }
     for (o = gStaticObjects; o; o = o->next) {
@@ -1260,14 +1260,14 @@ void UpdateTrackAnimsAndSounds(void) {
             switch (state) {
             case 0:
                 if (!act) {
-                    lbl_8055EC64--;
+                    gStreamedAnimCount--;
                     a->state = 1;
                     StartAnim(a);
                 }
                 break;
             case 1:
-                if (act && lbl_8055EC64 < GetMaxStreamedAnims()) {
-                    lbl_8055EC64++;
+                if (act && gStreamedAnimCount < GetMaxStreamedAnims()) {
+                    gStreamedAnimCount++;
                     a->state = 0;
                     StartAnim(a);
                 }
@@ -1279,7 +1279,7 @@ void UpdateTrackAnimsAndSounds(void) {
             StartAnim(a);
         }
     }
-    for (s = lbl_8055EC6C; s; s = s->next) {
+    for (s = gEWSounds; s; s = s->next) {
         snd = s->snd;
         if (snd) {
             if (s->tag == lbl_8055EC40.view) {
@@ -1319,7 +1319,7 @@ void fn_801FA618(void) {
     int old = SwapCullMode(mode);
     StaticObject* s;
     BeginModelQueue();
-    for (s = lbl_8055EC48; s; s = s->next) {
+    for (s = gStaticObjectList; s; s = s->next) {
         if (s->noDraw && fn_801F7A0C()) {
             DrawModelMasked(s->model, &s->frame, -1, -15);
         }
@@ -1331,7 +1331,7 @@ void fn_801FA618(void) {
 
 void DrawStaticObList(void) {
     StaticOb* o;
-    for (o = lbl_8055EC4C; o; o = o->next) {
+    for (o = gStaticObList; o; o = o->next) {
         if (!o->hidden && o->visible && fn_801F7A0C()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
@@ -1347,7 +1347,7 @@ void fn_801FA738(void) {
     int old = SwapCullMode(mode);
     StaticOb* o;
     BeginModelQueue();
-    for (o = lbl_8055EC4C; o; o = o->next) {
+    for (o = gStaticObList; o; o = o->next) {
         if (o->hidden && o->visible && fn_801F7A0C()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
@@ -1400,7 +1400,7 @@ void LoadTrackObjectVolumes(void) {
         f->done(f);
     }
     fn_80204050();
-    for (o = lbl_8055EC4C; o; o = o->next) {
+    for (o = gStaticObList; o; o = o->next) {
         if (!o->vol) {
             GetGroundHeightAt(o->frame.origin.x, o->frame.origin.z, &o->frame.origin.y, 0);
         }
@@ -1511,7 +1511,7 @@ void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* vn) {
     }
 }
 
-s32 AllocObjectHandles(s32 n) { return lbl_8055B1C8 -= n; }
+s32 AllocObjectHandles(s32 n) { return gNextObjectHandle -= n; }
 }
 
 SoundDesc::~SoundDesc(void) {}
@@ -1611,8 +1611,8 @@ inline StaticObject::StaticObject(const char* name, const char* mdl, FacingFn fn
     }
     noDraw = vis;
     if (vis) {
-        next = lbl_8055EC48;
-        lbl_8055EC48 = this;
+        next = gStaticObjectList;
+        gStaticObjectList = this;
     } else {
         next = 0;
     }
@@ -1686,10 +1686,10 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
             if (flags & 0x80) {
                 PushObject(&gStaticObjects, so);
             } else {
-                PushObject(&lbl_8055EC4C, so);
+                PushObject(&gStaticObList, so);
             }
             if (flags & 2) {
-                fn_802981EC(o, phys.shape.f[0]);
+                SpawnBigRing(o, phys.shape.f[0]);
             }
             if (flags & 0x40) {
                 AddManualFabric(effect, o);
@@ -1712,10 +1712,10 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
         if (flags & 0x80) {
             PushObject(&gStaticObjects, so);
         } else {
-            PushObject(&lbl_8055EC4C, so);
+            PushObject(&gStaticObList, so);
         }
         if (flags & 2) {
-            fn_802981EC(o, phys.shape.f[0]);
+            SpawnBigRing(o, phys.shape.f[0]);
         }
         if (flags & 0x40) {
             AddManualFabric(effect, o);
@@ -1838,8 +1838,8 @@ inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.origin) {
     f32 vol;
     const char* name;
     ValueNode* node = o->node;
-    name = node->GetString(ObstacleSoundKey(), lbl_8055EC70->GetValue(ObstacleSoundKey()));
-    vol = node->GetFloat(ObstacleVolumeKey(), lbl_8055EC70->GetFloat(ObstacleVolumeKey()));
+    name = node->GetString(ObstacleSoundKey(), gObstacleSoundProps->GetValue(ObstacleSoundKey()));
+    vol = node->GetFloat(ObstacleVolumeKey(), gObstacleSoundProps->GetFloat(ObstacleVolumeKey()));
     snd = Create3DSound(name, 8, &lbl_80488898, &pos);
     if (snd) {
         snd->SetVolume(vol);
@@ -1852,14 +1852,14 @@ static inline const char* EventSoundTag(const char* tag = "EWSound") { return ta
 
 inline void SoundDesc::Create(const PlacedObj* o) {
     EWSound* s = new (EventSoundTag()) EWSound(o);
-    PushObject(&lbl_8055EC6C, s);
+    PushObject(&gEWSounds, s);
 }
 
 extern "C" {
 
 }
 
-inline void SoundDesc::Props(void* p, PlacedObj* o) { fn_80204014(p, o->node, lbl_8055EC70); }
+inline void SoundDesc::Props(void* p, PlacedObj* o) { fn_80204014(p, o->node, gObstacleSoundProps); }
 
 inline f32 ObjDesc::vf1C(void) { return 0.0f; }
 
@@ -1878,7 +1878,7 @@ static inline void Unlink(StaticObject** pp, StaticObject* o) {
     }
 }
 
-inline StaticObject::~StaticObject(void) { Unlink(&lbl_8055EC48, this); }
+inline StaticObject::~StaticObject(void) { Unlink(&gStaticObjectList, this); }
 
 inline void StaticObject::Draw(void) {
     if (!noDraw && fn_801F7A0C()) {

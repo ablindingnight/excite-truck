@@ -33,7 +33,7 @@ u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
 void DrawGartElemSolid(GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
-f32 fn_80176A2C(void);
+f32 GetSlowMotionScale(void);
 f32 GetWorldTime(void);
 f32 GetWidescreenScale(void);
 int IsTutorialDone(void);
@@ -257,7 +257,7 @@ int DrawBoostGauge(int view) {
     s = &m->cars[car];
     m->layout->Edit();
     fill = Clamp(s->pump, 0.0f, 1.0f);
-    dur = gCrashRecoveryWindow / fn_80176A2C();
+    dur = gCrashRecoveryWindow / GetSlowMotionScale();
     fade = dur / 7.0f;
     f32 now = GetWorldTime();
     left = Max(0.0f, dur - (now - s->time));
@@ -278,7 +278,7 @@ int DrawBoostGauge(int view) {
         }
         if (NearZero(left)) {
             f32 k;
-            f32 t = Fmod(4.0f * GetWorldTime() * fn_80176A2C(), 1.0f);
+            f32 t = Fmod(4.0f * GetWorldTime() * GetSlowMotionScale(), 1.0f);
             if (t < 0.5f) {
                 k = Remap(0.0f, 0.5f, 0.0f, 1.0f, t);
             } else {
@@ -305,7 +305,7 @@ int DrawBoostGauge(int view) {
         }
     }
     if (!NearZero(left) && s->boosted) {
-        f32 d = gCrashRecoveryWindow / fn_80176A2C();
+        f32 d = gCrashRecoveryWindow / GetSlowMotionScale();
         f32 k = SmoothStepSigned(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
         LayoutBoost(m->layout->Find("boost_out"), m->layout->Find("boost_text"), k);
     }

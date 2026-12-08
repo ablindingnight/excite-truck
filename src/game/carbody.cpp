@@ -196,9 +196,9 @@ struct HeatTune {
 
 extern "C" {
 void fn_8018C510(void);
-void fn_801AFC38(void);
+void ClearLooseWheels(void);
 void FreeMassList(void);
-void fn_801BF1B8(s32 car, u8 a);
+void SetMassListFlag(s32 car, u8 a);
 int IsCarFinished(s32 car);
 void DeletePSysObj(u8* p);
 void fn_801D21B4(CarMesh* p);
@@ -459,7 +459,7 @@ void InitCarBodyModule(void) {
 
 void ShutdownCarBodyModule(void) {
     fn_8018C510();
-    fn_801AFC38();
+    ClearLooseWheels();
     FreeMassList();
 }
 
@@ -982,7 +982,7 @@ void ResetCarBody(CarBody* p) {
     p->stallTime = 0.0f;
     p->f2650 = 0.0f;
     p->f26AC = 0;
-    fn_801BF1B8(p->index, 0);
+    SetMassListFlag(p->index, 0);
     p->f26B0 = -1;
     p->push.x = 0.0f;
     p->push.y = 0.0f;
@@ -1284,8 +1284,8 @@ int IsLoadingActive(void);
 
 extern "C" {
 void GetCarContactSet(s32 id, CbSolContact** c);
-void fn_801796CC(int kind, void* data, int size);
-void fn_801796EC(int kind, void* data, int size);
+void AppendPhysMsg(int kind, void* data, int size);
+void AppendPhysEvent(int kind, void* data, int size);
 int RandomInt(int a, int b);
 f32 GetRandomFloatInRange(int a, f32 lo, f32 hi);
 f32 GetGroundHeightKeepHint(s16* cell, f32 x, f32 z);
@@ -1296,7 +1296,7 @@ void TutorialEvent(int a, s32 id, int c);
 int fn_8018A100(CarBody* p);
 int IsCarInBoostArea(s32 id);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
-f32 fn_801DCF48(RVec3* n, f32 x, f32 z);
+f32 GetHeightfieldHeight(RVec3* n, f32 x, f32 z);
 void DebugPrint(const char* fmt, ...);
 extern s32 gPhysicsFrame;
 int GetBetaMeterTotal(s32 id);
@@ -1396,7 +1396,7 @@ void fn_80183E7C(CarBody* p) {
         ev.a = 1.0f;
         ev.b = p->engineRpm;
         ev.c = -1;
-        fn_801796CC(4, &ev, sizeof(ev));
+        AppendPhysMsg(4, &ev, sizeof(ev));
     }
     if (p->f2608 - p->throttleInput > 0.2f) {
         p->f2608 = 0.0f;
@@ -1407,7 +1407,7 @@ void fn_80183E7C(CarBody* p) {
             ev.a = 1.0f;
             ev.b = p->engineRpm;
             ev.c = -1;
-            fn_801796CC(4, &ev, sizeof(ev));
+            AppendPhysMsg(4, &ev, sizeof(ev));
         }
     }
     p->f2608 = Lerp(p->throttleInput, p->f2608, 0.99f);
@@ -1696,7 +1696,7 @@ void fn_80183E7C(CarBody* p) {
             (f32)__fabs(p->overheatTime) <= __float_epsilon[0] && NearZero(p->f2690)) {
             p->f2625 = 1;
             s32 id = p->index;
-            fn_801796EC(13, &id, 4);
+            AppendPhysEvent(13, &id, 4);
             ((CbFx*)p->f2584)->v28();
             AwardBetaCar(p->index, 6, 0.0f);
             TutorialEvent(1, p->index, 0);
@@ -1719,7 +1719,7 @@ void fn_80183E7C(CarBody* p) {
             ev.id = p->index;
             ev.lean = lean;
             ev.dive = nosedive;
-            fn_801796CC(15, &ev, sizeof(ev));
+            AppendPhysMsg(15, &ev, sizeof(ev));
         }
         // PROVISIONAL: actual glide-force scale declaration scope is unproven.
         f32 one;
@@ -1761,7 +1761,7 @@ void fn_80183E7C(CarBody* p) {
         int high = floor > Mph(15.0f);
         if (high) {
             RVec3 f;
-            if (p->mtx.pos.y - 0.915f < fn_801DCF48(&f, x, z) && p->vel.y < floor) {
+            if (p->mtx.pos.y - 0.915f < GetHeightfieldHeight(&f, x, z) && p->vel.y < floor) {
                 f32 push = 2.5f * 9.81f + (floor - p->vel.y);
                 f.y = push * p->mass / 0.016683351f;
                 f.x = 0.0f;
@@ -1788,7 +1788,7 @@ void fn_80183E7C(CarBody* p) {
     if (p->boostTime > __float_epsilon[0] && !p->f259D && p->airTime < 0.1f &&
         p->speed > Mph(10.0f)) {
         s32 id = p->index;
-        fn_801796CC(14, &id, 4);
+        AppendPhysMsg(14, &id, 4);
     }
     p->overheatTime = MaxF(0.0f, p->overheatTime - 0.016683351f);
     p->f2590 = MaxF(0.0f, p->f2590 - 0.016683351f);
@@ -1798,7 +1798,7 @@ void fn_80183E7C(CarBody* p) {
         p->turboTimeLeft = MaxF(p->turboTimeLeft - 0.016683351f, 0.0f);
         if (!GetBetaMeterTotal(p->index)) {
             s32 id = p->index;
-            fn_801796CC(16, &id, 4);
+            AppendPhysMsg(16, &id, 4);
         }
     }
     if (p->airborne > 0 && p->airTime > 0.75f && lbl_8055E4F4 && p->f1F0 == 0x50) {
@@ -1974,7 +1974,7 @@ void fn_80183E7C(CarBody* p) {
             CbSpinEvent ev;
             ev.id = p->index;
             ev.left = p->f2638 == 1;
-            fn_801796CC(17, &ev, sizeof(ev));
+            AppendPhysMsg(17, &ev, sizeof(ev));
         }
         if (lbl_8055A3B4 && p->type == 'PCAR' && p->airTime > 0.5f && p->speed > Mph(30.0f) &&
             !p->f2638) {
@@ -2085,7 +2085,7 @@ void fn_80183E7C(CarBody* p) {
     u32 stuck = p->stuckTime > 2.0f;
     if (stuck != p->f26AC) {
         p->f26AC = stuck;
-        fn_801BF1B8(p->index, stuck);
+        SetMassListFlag(p->index, stuck);
     }
     if (p->f26E0) {
         RVec3 a;
@@ -2982,7 +2982,7 @@ int fn_80189BDC(CarBody* p) {
 void fn_80189C64(CarBody* p) {
     if (p->f26AC) {
         p->f26AC = 0;
-        fn_801BF1B8(p->index, 0);
+        SetMassListFlag(p->index, 0);
     }
     p->stuckTime = 0.0f;
 }
@@ -3500,7 +3500,7 @@ void RestoreCarDamage(CarBody* p) {
 
 u32 GetCarGear(CarBody* p) { return gCarGears[p->index].gear; }
 
-u32 fn_8018B084(CarBody* p) { return gCarGears[p->index].count; }
+u32 GetCarGearCount(CarBody* p) { return gCarGears[p->index].count; }
 
 }  // extern "C"
 

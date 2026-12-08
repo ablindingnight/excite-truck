@@ -222,14 +222,14 @@ struct ObDesc {
 
 extern "C" {
 
-ObDesc* fn_801792F8(void);
+ObDesc* GetCurrentPhobMsg(void);
 void GamePanic(const char* fmt, ...);
 u8* CreateDynamicObstacle(void);
 
 // Creates the obstacle object for the current track's obstacle type.
 u8* CreateTrackObstacle(void) {
     u8* o;
-    switch (fn_801792F8()->type) {
+    switch (GetCurrentPhobMsg()->type) {
     case 12:
         return (u8*)new ("fencepst") FencePole;
     case 17:
@@ -738,7 +738,7 @@ struct ObHitMsg {
 
 extern "C" {
 void WakeObstacle(u8* p);
-void fn_801796CC(int kind, void* msg, int size);
+void AppendPhysMsg(int kind, void* msg, int size);
 }  // extern "C"
 
 // One frame of a sleeping/settled obstacle (rest pose at 0x1EC, rest timer at 0x21C).
@@ -801,7 +801,7 @@ void Obstacle::Update(void) {
         ToWorld(&m.pos, (RMtx*)&world, (ValVec3*)&hitOffset);
         m.obj = (u8*)this;
         m.flag = u234;
-        fn_801796CC(9, &m, sizeof(ObHitMsg));
+        AppendPhysMsg(9, &m, sizeof(ObHitMsg));
     }
     nImp = 0;
 }
@@ -1187,7 +1187,7 @@ struct FenceMsg {
     f32 pts[6][3];    // offset 0xC
 };
 
-void fn_801796CC(int kind, void* msg, int size);
+void AppendPhysMsg(int kind, void* msg, int size);
 
 // Samples the fence rope and sends each linked post pair its span of points.
 void SampleFenceRopePoints(void) {
@@ -1212,7 +1212,7 @@ void SampleFenceRopePoints(void) {
                     m.pts[k][1] = out[first + k][1];
                     m.pts[k][2] = out[first + k][2];
                 }
-                fn_801796CC(6, &m, 0x54);
+                AppendPhysMsg(6, &m, 0x54);
             }
         }
     }

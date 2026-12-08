@@ -249,6 +249,6 @@ void UpdateMusicTrackIndex(int song) {
     }
 }
 
-int fn_8020A69C(void) { return gCurrentSong; }
+int GetCurrentSong(void) { return gCurrentSong; }
 
 }  // extern "C"

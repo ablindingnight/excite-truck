@@ -11,7 +11,7 @@ int GetImageHeight(void* image);
 int IsPixelInBounds(void* image, int x, int y, int unused);
 void DrawImageFrame(void* image, int frame, float x, float y, float z);
 void DrawImageWithParams(void* image, int frame, float x, float y, float z, float width, float height);
-void fn_802C5334(void* image, int frame, float x, float y, float unusedZ,
+void DrawCroppedImage(void* image, int frame, float x, float y, float unusedZ,
                  float width, float height, float left, float top, float right, float bottom);
 }
 #endif

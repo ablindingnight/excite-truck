@@ -820,7 +820,7 @@ u32 lbl_8055E1B4 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_8042FB28;
 extern const u32 lbl_8055E1B8 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055E1BC;
-ZoneMaster* lbl_8055E1C0;
+ZoneMaster* gZoneMaster;
 extern const u32 lbl_8055E1C4 = ARGB(0xFF, 0x2A, 0x85, 0xF0);
 Tune gZoneTuning;
 
@@ -1064,7 +1064,7 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : t6C(0.8f), t74(0.8f), t7C(1.0f), t84(1
     tex[3] = LoadTextureByName("betatex2.tex", 0);
     tex[4] = LoadTextureByName("zonetex5.tex", 0);
     n = race->cars.count;
-    lbl_8055E1C0 = this;
+    gZoneMaster = this;
     nCars = n;
     cars = new ("ZoneMaster::tab") ZoneCar[n];
     nHumans = 0;
@@ -1429,7 +1429,7 @@ ZoneMaster::~ZoneMaster(void) {
     }
     delete[] cars;
     cars = 0;
-    lbl_8055E1C0 = 0;
+    gZoneMaster = 0;
 }
 
 extern "C" void fn_8013EB0C(ZoneMaster* zm, int car) {
@@ -2129,7 +2129,7 @@ int ZoneHud::Update(ZoneCar* c) {
 }
 
 extern "C" {
-f32 CalculateFrameTime(void);
+f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 int fn_80009C84(void);
 extern "C" {
@@ -2181,7 +2181,7 @@ inline void ZoneMaster::UpdateCars(void) {
     for (int i = 0; i < nCars; i++) {
         ZoneCar* c = GetCar(i);
         f32 now = fn_8013CB3C();
-        if (c->human && c->done != 1 && CalculateFrameTime() <= 0.0f) {
+        if (c->human && c->done != 1 && GetTimeToGreenFlag() <= 0.0f) {
             if (!Paused(now) && !c->gate && GetCarLap(i) > 0) {
                 c->gate = FirstGate(i);
                 c->SetWidth(GetRaceCarRec(i));
@@ -2315,7 +2315,7 @@ inline void ZoneMaster::UpdateCars(void) {
 }
 
 inline void ZoneMaster::vf0C(void) {
-    f32 t = CalculateFrameTime();
+    f32 t = GetTimeToGreenFlag();
     if (!b258 && t < 6.75f) {
         b258 = 1;
         if (prerace && !fn_80009C84()) {

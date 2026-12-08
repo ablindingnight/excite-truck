@@ -43,13 +43,13 @@ struct IdentField {
 };
 
 ModuleTag lbl_8055D458;
-s32 lbl_8055D460;
+s32 gIdentCallbackCount;
 s32 gIdentFieldCount;
 void* gIdentInfoPtr;
 IdentInfo* gIdentInfoData;
 u8 lbl_8055D470;
 u32 gIdentInfoSize = sizeof(IdentInfo);
-IdentCallback lbl_8034F628[10];
+IdentCallback gIdentCallbacks[10];
 IdentField gIdentFields[4];
 
 void IdentResetAll(void);
@@ -153,13 +153,13 @@ BOOL IdentIsSlotEmpty(int slot) {
 }
 
 void IdentRegisterCallback(IdentCallback cb) {
-    for (int i = 0; i < lbl_8055D460; i++) {
-        if (lbl_8034F628[i] == cb) {
+    for (int i = 0; i < gIdentCallbackCount; i++) {
+        if (gIdentCallbacks[i] == cb) {
             DebugPrint("tried to register callback at %p more than once!", cb);
             return;
         }
     }
-    lbl_8034F628[lbl_8055D460++] = cb;
+    gIdentCallbacks[gIdentCallbackCount++] = cb;
 }
 
 void IdentSetDefaultName(const char* name, int slot) {
@@ -214,7 +214,7 @@ void IdentNotify(int event) {
     IdentCallback* cb;
     int i;
 
-    for (i = 0, cb = lbl_8034F628; i < lbl_8055D460; cb++, i++) {
+    for (i = 0, cb = gIdentCallbacks; i < gIdentCallbackCount; cb++, i++) {
         (*cb)(gIdentInfoData->current, event);
     }
 }

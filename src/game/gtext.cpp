@@ -214,7 +214,7 @@ u32 gTextColor;          // the current text colour
 IngameText gIngameText;   // the in-game text font and count
 FixedArray<EscSeq, 48> gTextEscapeSequences;
 FixedArray<ArtItem, 16> gUiArtItems;
-u32 lbl_8055F060 = ARGB(0xFF, 0, 0, 0);  // the outline colour mask
+u32 gOutlineColor = ARGB(0xFF, 0, 0, 0);  // the outline colour
 u8 lbl_8055F064;
 FontTracker* gFontTrackerPtr;  // the loaded fonts
 TextItem* gIngameTextBuffer;     // the in-game text buffer
@@ -283,7 +283,7 @@ int ForgetFontEntry(GTextFont* f) {
 void fn_80231714(u32* color) {}
 
 u32 ApplyOutlineColor(u32 c) {
-    u32 m = lbl_8055F060;
+    u32 m = gOutlineColor;
     return ARGB(c >> 24, m >> 16, m >> 8, m);
 }
 
@@ -494,7 +494,7 @@ void fn_80232024(const char** s, u32* color) {
     }
 }
 
-DrawFn lbl_8055B9A8 = RenderTextWithFormatting;
+DrawFn gTextDrawFn = RenderTextWithFormatting;
 void DrawOutlinedText(const char* s, GTextFont* f, u32 color, int align, const UIXform* m, f32 x, f32 y, f32 scale, f32 z,
                  f32 xs, f32 spacing) {
     u32 c;
@@ -527,7 +527,7 @@ void DrawOutlinedText(const char* s, GTextFont* f, u32 color, int align, const U
         } else {
             BeginFontUi(ff, cc);
         }
-        lbl_8055B9A8(str, ff, px, py, z, lh, scale * GetTopUIContext()->scale, xs, spacing);
+        gTextDrawFn(str, ff, px, py, z, lh, scale * GetTopUIContext()->scale, xs, spacing);
         fn_80233EBC();
         if (outline) {
             ClearEscArtQueue();
@@ -664,9 +664,9 @@ void ReleaseGTextFont(GTextFont* f) {
     ForgetFontEntry(f);
 }
 
-void SetInputMask(u32 mask) { lbl_8055F060 = mask; }
+void SetOutlineColor(u32 mask) { gOutlineColor = mask; }
 
-void SetDefaultOutlineColor(void) { lbl_8055F060 = lbl_8055F04C; }
+void SetDefaultOutlineColor(void) { gOutlineColor = lbl_8055F04C; }
 
 static inline int EscWidth(const char* s, const int& i, f32& h, double& adv) {
     EscSeq* e;
@@ -732,7 +732,7 @@ int fn_80232B78(GTextFont* f) { return f->b5; }
 
 void SetTextTransform(XformFn fn) {
     gText3DTransform = fn;
-    lbl_8055B9A8 = (fn == NULL) ? RenderTextWithFormatting : DrawFormattedTextWithEscapes;
+    gTextDrawFn = (fn == NULL) ? RenderTextWithFormatting : DrawFormattedTextWithEscapes;
 }
 
 void DrawColoredText(const char* text, GTextFont* f, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs) {

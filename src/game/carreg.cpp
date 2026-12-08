@@ -9,17 +9,17 @@
 // RegUser: game/carreg.h.
 // RegTable: game/carreg.h.
 ModuleTag lbl_8055F640;
-RegTable lbl_804A433C;
+RegTable gCarRegTable;
 
 extern "C" {
 
 RegEntry* FindRegEntryById(RegTable* table, s32 id);
 
-RegEntry* fn_8027ABF8(s32 id) { return FindRegEntryById(&lbl_804A433C, id); }
+RegEntry* FindCarRegEntry(s32 id) { return FindRegEntryById(&gCarRegTable, id); }
 
 s32 fn_8027AC08(RegUser* u, s32 key) { return u->map.Find(key); }
 
-int fn_8027AC50(RegUser* u) { return u->active != 0; }
+int IsRegUserActive(RegUser* u) { return u->active != 0; }
 
 s32 GetRegUserSlot(RegUser* u) {
     if (u->active == 0) {
@@ -29,7 +29,7 @@ s32 GetRegUserSlot(RegUser* u) {
     }
 }
 
-int fn_8027AC80(const RegUser* u) { return FindRegEntryById(&lbl_804A433C, u->regId) != 0; }
+int IsRegUserListed(const RegUser* u) { return FindRegEntryById(&gCarRegTable, u->regId) != 0; }
 
 RegEntry* FindRegEntryById(RegTable* table, s32 id) {
     for (int i = 0; i < table->count; i++) {

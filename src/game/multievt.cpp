@@ -81,7 +81,7 @@ struct UnlockList {
     s32 count;             // offset 0x4
 };
 
-extern UnlockList* lbl_8055F28C;
+extern UnlockList* gEventUnlockList;
 
 static inline int FindUnlock(EventInfo* ev, const UnlockList* list) {
     for (int i = 0; i < list->count; i++) {
@@ -102,12 +102,12 @@ ModuleTag lbl_8055F280;
 MenuItem lbl_80498998;
 char gCareerEventTextureName[0x24];
 u32 lbl_8055F288 = ARGB(0x7F, 0, 0, 0);
-UnlockList* lbl_8055F28C;
+UnlockList* gEventUnlockList;
 u8 lbl_8055F290;
 u8 lbl_8055F291;
 char* lbl_8055F294;
 u8 lbl_8055F298;
-s32 lbl_8055BF34 = -1;
+s32 gMultiEventMenuIndex = -1;
 
 extern "C" {
 
@@ -117,15 +117,15 @@ extern "C" {
 int CheckTrackUnlock(EventInfo* ev, const char* track) {
     u32 ok = ev->type == 0x180302;
     if (ok) {
-        ok = FindUnlock(ev, lbl_8055F28C) != -1;
+        ok = FindUnlock(ev, gEventUnlockList) != -1;
     }
     if (ok) {
-        ok = lbl_8055F28C->entries[FindUnlock(ev, lbl_8055F28C)].unlocked;
+        ok = gEventUnlockList->entries[FindUnlock(ev, gEventUnlockList)].unlocked;
     }
     return ok;
 }
 
-int fn_80249660(EventInfo* ev, const char* track) { return 1; }
+int AllowAnyTrack(EventInfo* ev, const char* track) { return 1; }
 
 }  // extern "C"
 
@@ -550,9 +550,9 @@ int UpdateMultiplayerEventMenu(s32* out) {
     return 0;
 }
 
-void fn_80249720(struct Window*) { lbl_8055BF34 = UIGetMenuIndex(); }
+void SaveMultiEventMenuIndex(struct Window*) { gMultiEventMenuIndex = UIGetMenuIndex(); }
 
-void fn_80249744(void) { UISetMenuIndex(lbl_8055BF34); }
+void RestoreMultiEventMenuIndex(void) { UISetMenuIndex(gMultiEventMenuIndex); }
 
 // The multiplayer event menu: location, course, event count and AI strength, with the course picture,
 // preview movie and stats. Starts from the remembered choices and remembers the new ones; returns 0 when
@@ -584,8 +584,8 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         return 0;
     }
     lbl_8055F290 = testing;
-    lbl_8055F28C = (UnlockList*)new ("sa") EvListBuf;
-    BuildPathEventList((EvListBuf*)lbl_8055F28C);
+    gEventUnlockList = (UnlockList*)new ("sa") EvListBuf;
+    BuildPathEventList((EvListBuf*)gEventUnlockList);
     lbl_8055F291 = 0;
     *track = -1;
     *eve = 5;
@@ -598,7 +598,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     for (int i = 0; i < GetNumEvents(); i++) {
         ev = GetEvent(i);
         name = GetTrack(ev->track)->name;
-        if ((testing ? CheckTrackUnlock : fn_80249660)(ev, name)) {
+        if ((testing ? CheckTrackUnlock : AllowAnyTrack)(ev, name)) {
             EvPair* d = pairs.p->Next();
             d->ev = ev;
             d->track = name;
@@ -607,7 +607,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     pairs.p->Trim();
     EvPicker events;
     LocPicker loc(&pairs.p, &events, *track, *eve);
-    CourseTex tex(lbl_8055F28C);
+    CourseTex tex(gEventUnlockList);
     tex.picker = &events;
     tex.id = -1;
     tex.name[0] = 0;
@@ -622,8 +622,8 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     statsText[0] = 0;
     lbl_8055F294 = statsText;
     MenuItem items[] = {
-        MenuItem(fn_80249744),
-        MenuItem(fn_80249720),
+        MenuItem(RestoreMultiEventMenuIndex),
+        MenuItem(SaveMultiEventMenuIndex),
         MenuItem("#track", 0x10, 0, (MenuArg)&loc, 0),
         MenuItem("#event_count", 0x10, 0, (MenuArg)&events, 0),
         MenuItem("#ai_strength", 0x10, 0, (MenuArg)&level, 0),
@@ -651,8 +651,8 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     SetOptionInt(0, gLastMpEventCountKey, *eve);
     SetOptionInt(0, gLastMpDifficultyKey, *diff);
     lbl_8055F294 = 0;
-    delete (EvListBuf*)lbl_8055F28C;
-    lbl_8055F28C = 0;
+    delete (EvListBuf*)gEventUnlockList;
+    gEventUnlockList = 0;
     if (r == -1) {
         return 0;
     }
@@ -701,9 +701,9 @@ inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
             ev = PairAtByte(*pairs, offset).ev;
             ents[count].track = ev->track;
             ents[count].eve = EveIndex(ev);
-            j = FindUnlock(ev, lbl_8055F28C);
+            j = FindUnlock(ev, gEventUnlockList);
             if (lbl_8055F290 && j >= 0) {
-                ents[count].name = lbl_8055F28C->entries[j].name;
+                ents[count].name = gEventUnlockList->entries[j].name;
             } else {
                 ents[count].name = EventFriendlyName((u8*)ev);
             }

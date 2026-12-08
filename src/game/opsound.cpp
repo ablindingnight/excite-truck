@@ -35,7 +35,7 @@ static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
 extern "C" {
 void StringListAdd(StringList* l, const char* s, int a);
 void UIHideGroup(int sound);
-void fn_80236900(void);
+void SetUiAnimeForward(void);
 void fn_80236914(int which, f32* out, f32 t);
 void OptionsDefault(int section);
 void GetOrSetOptionFloat(int section, const char* key, f32* v);
@@ -160,7 +160,7 @@ int InitializeSoundOptions(void) {
 }
 
 int fn_8023CB80(int) {
-    fn_80236900();
+    SetUiAnimeForward();
     return 1;
 }
 

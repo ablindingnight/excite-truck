@@ -93,8 +93,8 @@ void EndRecordingOnTick(void);
 void StartMovieRecording(const char* name);
 void SetCameraNextMode(int cam, int a, int b);
 void fn_8027888C(int unk);
-void fn_801E85CC(int unk);
-void fn_801E85BC(int unk);
+void QueueNextViewTarget(int unk);
+void QueuePrevViewTarget(int unk);
 void SetDebugCameraMode(int cam);
 int GetBlimpCamMode(void);
 void fn_801CEFD4(int unk);
@@ -105,8 +105,8 @@ int GetViewTargetCar(int player);
 void SetViewTargetCar(int index, int unk);
 ILayout* LoadOverlayLayout(const char* name);
 int GetMilliseconds(void);
-void fn_80179588(void);
-void fn_801795B0(void);
+void StartReplayAndPauseAwards(void);
+void EndReplayAndResumeAwards(void);
 int fn_801CB8FC(void);
 void fn_801E7E04(int a, int b);
 int IsPlaybackFinished(void);
@@ -174,7 +174,7 @@ u32 lbl_8055D368 = ARGB(0x7F, 0, 0, 0);
 struct ActionList {
     FixedArray<s32, 28> list;
 };
-ActionList lbl_8034F3D0;
+ActionList gReplayActionList;
 PromptTimes gReplayPromptTimes;
 
 u8 lbl_8055D36C;
@@ -183,7 +183,7 @@ s32 lbl_8055D370;
 ILayout* gReplayLayout;
 bool gReplayRequests[2];  // restart / replay requested
 u8 gReplayResultsUp;     // results menu up
-ReplayClock lbl_8055D380;
+ReplayClock gReplayClock;
 
 
 bool gReplayAdvancedOverlay = 1;  // advanced overlay
@@ -201,32 +201,32 @@ void BuildReplayActions(void) {
         {0xE, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B},
     };
 
-    lbl_8034F3D0.list.Clear();
+    gReplayActionList.list.Clear();
     if (GetNumPlayers() > 1) {
         for (s32 i = 0; i < sizeof(multi) / sizeof(multi[0]); i++) {
-            lbl_8034F3D0.list.Add(multi[i]);
+            gReplayActionList.list.Add(multi[i]);
         }
     }
     if (!lbl_8055D370) {
         for (s32 i = 0; i < sizeof(basic) / sizeof(basic[0]); i++) {
-            lbl_8034F3D0.list.Add(basic[i]);
+            gReplayActionList.list.Add(basic[i]);
         }
     } else {
         for (s32 i = 0; i < sizeof(advanced) / sizeof(advanced[0]); i++) {
-            lbl_8034F3D0.list.Add(advanced[i]);
+            gReplayActionList.list.Add(advanced[i]);
         }
     }
-    for (int j = 0; j < lbl_8034F3D0.list.count; j++) {
-        if (lbl_8034F3D0.list.data[j] == 1) {
+    for (int j = 0; j < gReplayActionList.list.count; j++) {
+        if (gReplayActionList.list.data[j] == 1) {
             for (s32 i = 0; i < sizeof(navigation.dir) / sizeof(navigation.dir[0]); i++) {
-                lbl_8034F3D0.list.Add(navigation.dir[i]);
+                gReplayActionList.list.Add(navigation.dir[i]);
             }
             break;
         }
     }
 }
 
-int fn_800085D8(s32 action) { return lbl_8034F3D0.list.Has(action); }
+int fn_800085D8(s32 action) { return gReplayActionList.list.Has(action); }
 
 void fn_80008618(u32 bit) {
     u32 flags = fn_8026E20C();
@@ -261,7 +261,7 @@ void DrawReplayPrompts(int camera) {
     char label[64];
 
     if (gReplayLayout) {
-        int now = lbl_8055D380.time;
+        int now = gReplayClock.time;
         int dt = now - gReplayPromptTimes.shown;
         if (dt < 600) {
             t = dt / 600.0f;
@@ -299,8 +299,8 @@ void DrawReplayPrompts(int camera) {
             n = 0;
             for (i = 0, it.prompt = gReplayPrompts; i < 7; i++, it.prompt++) {
                 it.action = it.prompt->action;
-                for (int j = 0; j < lbl_8034F3D0.list.count; j++) {
-                    if (it.action == lbl_8034F3D0.list.data[j]) {
+                for (int j = 0; j < gReplayActionList.list.count; j++) {
+                    if (it.action == gReplayActionList.list.data[j]) {
                         SafeSprintf(name, sizeof(name), "prompt%d", n);
                         SafeSprintf(label, sizeof(label), "label%d", n);
                         if (gReplayLayout) {
@@ -313,7 +313,7 @@ void DrawReplayPrompts(int camera) {
             }
         }
         if (IsPhysicsPaused()) {
-            if (lbl_8055D380.time % 1000 < 500) {
+            if (gReplayClock.time % 1000 < 500) {
                 DrawLayoutTextF(gReplayLayout, "title", "%s", s_pauseTitle.Get());
             }
         } else {
@@ -583,10 +583,10 @@ void RunDebugReplay(void) {
                 fn_80278894(1);
                 break;
             case 0x121:
-                fn_801E85CC(0);
+                QueueNextViewTarget(0);
                 break;
             case 0x122:
-                fn_801E85BC(0);
+                QueuePrevViewTarget(0);
                 break;
             case 0x170:
                 SetCameraNextMode(4, 0, 0);
@@ -618,7 +618,7 @@ void RunDebugReplay(void) {
 }
 
 static inline void TouchPrompts(void) {
-    int now = lbl_8055D380.time;
+    int now = gReplayClock.time;
     if (now - gReplayPromptTimes.touched >= 3000) {
         if (gReplayPromptTimes.SinceShown(now) >= 600) {
             gReplayPromptTimes.shown = now;
@@ -630,7 +630,7 @@ static inline void TouchPrompts(void) {
 }
 
 static inline int PromptsVisible(void) {
-    int now = lbl_8055D380.time;
+    int now = gReplayClock.time;
     int visible = 0;
     if (now - gReplayPromptTimes.touched < 3000 && now - gReplayPromptTimes.shown >= 600) {
         visible = 1;
@@ -663,13 +663,13 @@ void RunReplay(void) {
     gReplayScreenActive = 1;
     lbl_8055D36C = 0;
     gReplayAdvancedOverlay = 1;
-    lbl_8055D380.Start();
+    gReplayClock.Start();
     gReplayPromptTimes.shown = -600;
-    gReplayPromptTimes.touched = lbl_8055D380.time;
+    gReplayPromptTimes.touched = gReplayClock.time;
     gReplayPromptTimes.visible = 1;
     lbl_8055D370 = 0;
     SetPhysicsSpeedMode(1);
-    fn_80179588();
+    StartReplayAndPauseAwards();
     RestartPhysics();
     paused = 1;
     exiting = 0;
@@ -887,10 +887,10 @@ void RunReplay(void) {
         DrawLetterboxBars(0);
         int now = GetMilliseconds();
         if (!IsHomeButtonActive()) {
-            lbl_8055D380.time += now - lbl_8055D380.last;
+            gReplayClock.time += now - gReplayClock.last;
         }
-        lbl_8055D380.last = now;
-        int t = lbl_8055D380.time;
+        gReplayClock.last = now;
+        int t = gReplayClock.time;
         if (t - gReplayPromptTimes.shown >= 600) {
             int d = t - gReplayPromptTimes.touched;
             if (d > 3000 && d < 3600) {
@@ -916,7 +916,7 @@ void RunReplay(void) {
         FinishVideoFrame();
     }
     SetPrimaryOnlyFlag();
-    fn_801795B0();
+    EndReplayAndResumeAwards();
     SetViewTargetCar(player, 0);
     SetDebugCameraMode(savedCam);
     if (gReplayLayout) {

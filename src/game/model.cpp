@@ -135,7 +135,7 @@ void BeginTexturedDrawWithMatrix(s32 tex, const MFrame* m);
 void EndTexturedDraw(void);
 int IsOutsideScene(void);
 int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
-int fn_802C9638(const ValVec3* c, u8* clip, f32 r);
+int TestSphereVisibility(const ValVec3* c, u8* clip, f32 r);
 const ValVec3* GetLightDirection(void);
 s32 SwapCullMode(s32 v);
 s32 LoadTextureByName(const char* name, s32 key);
@@ -270,7 +270,7 @@ void SetupRenderNode(MElem* e, TexNode* t, void* mtx, u32 mat, u8 clip) {
     }
 }
 
-void fn_802C543C(void) { gSurfaceNodes.count = 0; }
+void ClearSurfaceNodes(void) { gSurfaceNodes.count = 0; }
 
 int CompareTextureNodes(const void* pa, const void* pb) {
     TexNode* b = *(TexNode**)pb;
@@ -378,7 +378,7 @@ void DrawModelElements(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
     slot = GetModelNodeSlot(i);
     info = slot->info;
     if (!gModelQueueing) {
-        fn_802C543C();
+        ClearSurfaceNodes();
     }
 
     inst = slot->inst;
@@ -386,7 +386,7 @@ void DrawModelElements(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
         el = &info->elems[e];
         if (gModelElementMask & (1 << el->bit)) {
             c = clip;
-            if (slot->spheres && !fn_802C9638(&slot->spheres[e].c, &c, slot->spheres[e].r)) {
+            if (slot->spheres && !TestSphereVisibility(&slot->spheres[e].c, &c, slot->spheres[e].r)) {
                 continue;
             }
             DrawElemSurfs(el, inst, mtx, mat, c, dist);
@@ -954,7 +954,7 @@ void DrawModelWithTexture(s32 i, const MFrame* f, s32 tex) {
 
 void fn_802C7730(const f32* p) { fn_802DABA4(p); }
 
-void fn_802C7734(const MFrame* f) { UseGxLightSet(AddLightSet(f)); }
+void UseLightSetForFrame(const MFrame* f) { UseGxLightSet(AddLightSet(f)); }
 
 void fn_802C7758(void) { UseGxLightSet(0); }
 
@@ -1010,7 +1010,7 @@ BoneCmd* fn_802C7A40(int start, const BVec* v, int n, int wstart, const u32* w, 
 
 void BeginModelQueue(void) {
     gModelQueueing = 1;
-    fn_802C543C();
+    ClearSurfaceNodes();
 }
 
 void DrawAllTexPriorities(void) {
@@ -1024,7 +1024,7 @@ void DrawModelPriority(int pri) {
     fn_802C7758();
     DrawTexPriorityBin(pri);
     if (pri == 9) {
-        fn_802C543C();
+        ClearSurfaceNodes();
     }
 }
 
@@ -1042,10 +1042,10 @@ void DrawModelShadowVolume(s32 i, const MFrame* f, u32 mask, f32 t) {
     c.x = c.x + d->x * k;
     c.y = c.y + d->y * k;
     c.z = c.z + d->z * k;
-    if (fn_802C9638(&c, &clip, k + slot->info->radius)) {
+    if (TestSphereVisibility(&c, &clip, k + slot->info->radius)) {
         SetShadowExtrusion(t);
         fn_802DB2BC(clip);
-        fn_802C7734(f);
+        UseLightSetForFrame(f);
         ModelInfo* m = GetModelInfo(i);
         for (int e = 0; e < m->nElems; e++) {
             if (mask & (1 << m->elems[e].bit)) {
@@ -1071,7 +1071,7 @@ void fn_802C7D54(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
         void* mtx = AddLightSet(f);
         ModelInfo* m = slot->info;
         if (!gModelQueueing) {
-            fn_802C543C();
+            ClearSurfaceNodes();
         }
         int inst = slot->inst;
         for (int e = 0; e < m->nElems; e++) {

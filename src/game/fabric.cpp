@@ -224,9 +224,9 @@ void FreeFabricManagers(void) {
     gNonUniformFabricMLO = 0;
 }
 
-void fn_801F4DC4(void) { gManualFabricManager->Update(); }
+void UpdateManualFabric(void) { gManualFabricManager->Update(); }
 
-void fn_801F4DCC(void) { gManualFabricManager->Draw(); }
+void DrawManualFabric(void) { gManualFabricManager->Draw(); }
 
 void AddManualFabric(const char* table, RMtx* m) {
     ValueNode* vn = FindTrackEffectNode(table);

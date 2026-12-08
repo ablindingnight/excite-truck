@@ -22,7 +22,7 @@ f32 fn_802091CC(void);
 int GetSoundMode(void);
 s32 GetMilliseconds(void);
 void SetSpuOutputMode(int mode);
-void fn_802E6264(void);
+void UpdateSpuVoices(void);
 void InitDtk(void);
 void fn_802E6B34(void);
 void fn_802E58B8(int a);
@@ -63,7 +63,7 @@ extern "C" {
 extern MixerCaps lbl_80489BD0;
 extern int lbl_8055EDF8;
 extern int lbl_8055EDFC;
-extern unsigned int lbl_8055EE00;
+extern unsigned int gVoiceDeltaTime;
 extern s32 gSoundSampleCount;
 extern int gVoiceSoundPoolUsers;
 extern Pool* gVoiceSoundPool;
@@ -105,8 +105,8 @@ public:
 };
 
 extern "C" {
-extern VoiceSoundMixer* lbl_8055EE04;
-extern f32 lbl_8055B590;
+extern VoiceSoundMixer* gVoiceSoundMixer;
+extern f32 gEffectsVolume;
 extern f32 lbl_8055B594;
 extern f32 lbl_8055B598;
 SoundSample* FindSoundSample(const char* name);
@@ -227,7 +227,7 @@ public:
         if (muted) {
             gain = 0.0f;
         } else {
-            gain = lbl_8055B598 * (unscaled ? v : v * lbl_8055B590);
+            gain = lbl_8055B598 * (unscaled ? v : v * gEffectsVolume);
         }
         if (handle1 != 0) {
             side = 1.0f + -pan;
@@ -299,7 +299,7 @@ public:
 };
 
 extern "C" {
-f32 lbl_8055B590 = 1.0f;
+f32 gEffectsVolume = 1.0f;
 f32 lbl_8055B594 = 1.0f;
 f32 lbl_8055B598 = 1.0f;
 
@@ -359,7 +359,7 @@ VoiceSoundMixer::VoiceSoundMixer(void) {
 
 int VoiceSoundMixer::Usable(void) {
     lbl_8055B598 = OptNoSound() ? 0.0f : 1.0f;
-    lbl_8055EE04 = this;
+    gVoiceSoundMixer = this;
     voices = new ("snd_table") VoiceSound*[0x200];
     memset(voices, 0, 0x200 * sizeof(VoiceSound*));
     InitDtk();
@@ -375,7 +375,7 @@ void VoiceSoundMixer::End(void) {
     }
     delete[] voices;
     voices = 0;
-    lbl_8055EE04 = 0;
+    gVoiceSoundMixer = 0;
 }
 
 // Stops every voice that is not already finished (state 3).
@@ -385,7 +385,7 @@ void VoiceSoundMixer::vf28(void) {
             voices[i]->Stop();
         }
     }
-    fn_802E6264();
+    UpdateSpuVoices();
 }
 
 void VoiceSound::Stop(void) {
@@ -433,12 +433,12 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
     int i;
     void* handle;
     f32 volume, x, v;
-    lbl_8055B590 = GetEffectsVolume();
+    gEffectsVolume = GetEffectsVolume();
     lbl_8055B594 = fn_802091CC();
     lbl_8055EDF8++;
     int now = GetMilliseconds();
-    lbl_8055EE00 = now - lastTime;
-    if (lbl_8055EE00 > 200U) lbl_8055EE00 = 200;
+    gVoiceDeltaTime = now - lastTime;
+    if (gVoiceDeltaTime > 200U) gVoiceDeltaTime = 200;
     lastTime = now;
     for (i = 0; i < 512; i++) {
         p = voices[i];
@@ -461,7 +461,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                 if (p->muted) {
                     volume = 0.0f;
                 } else {
-                    volume = lbl_8055B598 * (p->unscaled ? v : v * lbl_8055B590);
+                    volume = lbl_8055B598 * (p->unscaled ? v : v * gEffectsVolume);
                 }
                 if (p->handle1) {
                     x = 1.0f + -p->pan;
@@ -492,14 +492,14 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
             }
             if (p->state == 1) {
                 p->frames++;
-                if (!p->muted && !((f32)__fabs(p->pitch) <= __float_epsilon[0])) p->elapsed += lbl_8055EE00;
+                if (!p->muted && !((f32)__fabs(p->pitch) <= __float_epsilon[0])) p->elapsed += gVoiceDeltaTime;
                 if (!p->paused && p->elapsed > p->maxTime) p->Stop();
             } else {
                 p->elapsed = 0;
             }
         }
     }
-    fn_802E6264();
+    UpdateSpuVoices();
 }
 
 // Sets up a new voice: the left stream is the named file, the right stream the same name
@@ -580,7 +580,7 @@ VoiceSound::~VoiceSound(void) {
     if (stream1 != 0) ReleaseSpuSample(stream1);
     if (stream0 != 0) {
         ReleaseSpuSample(stream0);
-        lbl_8055EE04->FreeSlot(this, slot);
+        gVoiceSoundMixer->FreeSlot(this, slot);
     }
 }
 
@@ -599,8 +599,8 @@ MixerCaps lbl_80489BD0;        // Caps() result
 ModuleTag lbl_8055EDF0;
 int lbl_8055EDF8;
 int lbl_8055EDFC;
-unsigned int lbl_8055EE00;
-VoiceSoundMixer* lbl_8055EE04;
+unsigned int gVoiceDeltaTime;
+VoiceSoundMixer* gVoiceSoundMixer;
 s32 gSoundSampleCount;
 int gVoiceSoundPoolUsers;
 Pool* gVoiceSoundPool;

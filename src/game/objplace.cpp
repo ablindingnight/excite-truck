@@ -323,7 +323,7 @@ extern "C" {
 // Only its string survives in the game.
 void ObjDebug(void) { DebugPrint("gmat_set"); }
 
-s32 fn_802B1D38(const char* name) {
+s32 LoadObjPlaceTexture(const char* name) {
     bool ok = false;
     if (name && ResourceExists(name)) {
         ok = true;
@@ -521,7 +521,7 @@ inline ObjModel::ObjModel(ValueNode* source) {
             void* surf = QueryGroundSurface(info);
             bool ok = false;
             if (surf) {
-                this->tex = fn_802B110C(fn_802B1D38, tex);
+                this->tex = fn_802B110C(LoadObjPlaceTexture, tex);
                 if (this->tex == -2) {
                     GamePanic("gobject: Can't find texture %s", tex);
                 }

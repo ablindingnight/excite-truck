@@ -266,7 +266,7 @@ char lbl_8055BAB8[4] = "";  // shared empty menu-item names
 char lbl_8055BABC[4] = "";
 char lbl_8055BAC0[8] = "";
 #pragma explicit_zero_data reset
-s32 lbl_8055BAC8 = -1;
+s32 gOptionsMenuIndex = -1;
 u32 lbl_8055F108 = ARGB(0x7F, 0, 0, 0);
 EraseButton* gEraseButton;
 
@@ -424,16 +424,16 @@ public:
 };
 
 class SoundCaption;
-SoundCaption* lbl_8055F110;
+SoundCaption* gSoundCaption;
 
 // Plays the "sound on" cue on entry; Dolby when the audio mode allows it.
 class SoundCaption : public MenuState {
 public:
     SoundCaption(void) {
-        lbl_8055F110 = this;
+        gSoundCaption = this;
         dolby = IsCareerPathFullyUnlocked(1);
     }
-    virtual ~SoundCaption(void) { lbl_8055F110 = 0; }
+    virtual ~SoundCaption(void) { gSoundCaption = 0; }
     virtual void Enter(void) {
         if (dolby) {
             UIShowGroup(0x1D);
@@ -442,7 +442,7 @@ public:
         }
     }
     static int Dolby(int) {
-        if (lbl_8055F110 && lbl_8055F110->dolby) {
+        if (gSoundCaption && gSoundCaption->dolby) {
             return 1;
         }
         return 0;
@@ -476,16 +476,16 @@ int ConfirmEraseBody(int unused) {
     return r;
 }
 
-void fn_80239A94(struct Window*) { lbl_8055BAC8 = UIGetMenuIndex(); }
+void SaveOptionsMenuIndex(struct Window*) { gOptionsMenuIndex = UIGetMenuIndex(); }
 
-void fn_80239AB8(void) { UISetMenuIndex(lbl_8055BAC8); }
+void RestoreOptionsMenuIndex(void) { UISetMenuIndex(gOptionsMenuIndex); }
 
 void DrawOptionsScreen(void) {
     int done = 0;
     do {
         MenuItem items[] = {
-            MenuItem(fn_80239AB8),
-            MenuItem(fn_80239A94),
+            MenuItem(RestoreOptionsMenuIndex),
+            MenuItem(SaveOptionsMenuIndex),
             MenuItem(0x1B, -1),
             MenuItem("volume", 0, 0, 0, 0),
             MenuItem("screen", 0, 0, 8, 0),

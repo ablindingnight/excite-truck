@@ -163,14 +163,14 @@ s32 lbl_8055F824;
 EmitterDef gEmitterDefs[64];
 EmitterName gTrackEmitterNames[64];
 EmitterName gEmitterNames[256];
-TFixed<EmitterInst, 256> lbl_804B9B7C;
+TFixed<EmitterInst, 256> gEmitterInsts;
 
 extern "C" {
 
 void ProcessTrackEffects(void);
 void SortEmitterDefinitions(void);
 void LoadParticleEmitters(void);
-void fn_8029FDDC(void);
+void ClearEmitterInsts(void);
 void ReleaseEmitterDefSystems(void);
 void UpdateEmitterSystems(void);
 int HandleEmitterSpawnEvent(const void* e);
@@ -198,7 +198,7 @@ void CleanupParticleEffects(void) {
     gFullScreenTints = 0;
     EventUnInstallHandler(HandleEmitterFxEvent);
     EventUnInstallHandler(HandleEmitterSpawnEvent);
-    fn_8029FDDC();
+    ClearEmitterInsts();
     ReleaseEmitterDefSystems();
 }
 
@@ -216,9 +216,9 @@ void UpdateParticleEmitters(void) {
         }
         lbl_8055F824 = (lbl_8055F824 + 1) % 5;
     }
-    for (int i = 0; i < lbl_804B9B7C.n; i++) {
+    for (int i = 0; i < gEmitterInsts.n; i++) {
         // Move each emitter instance with its object and derive its velocity.
-        EmitterInst* in = &lbl_804B9B7C[i];
+        EmitterInst* in = &gEmitterInsts[i];
         EmitterObj* o = in->obj;
         if (o) {
             in->vel.x = o->pos.x - in->pos.x;
@@ -256,7 +256,7 @@ void DrawScreenTints(void) {
 }
 
 s32 FindParticleIdByName(const char* name) {
-    for (int i = 0; i < lbl_804B9B7C.n; i++) {
+    for (int i = 0; i < gEmitterInsts.n; i++) {
         if (strcasecmp(gEmitterNames[i].name, name) == 0) {
             return gEmitterNames[i].id;
         }
@@ -272,8 +272,8 @@ void AttachEffectEmitter(const char* name, EmitterObj* obj) {
     }
     SafeStrCopy(buf, name, 32);
     s32 fx = FindParticleIdByName(buf);
-    for (int i = 0; i < lbl_804B9B7C.n; i++) {
-        EmitterInst& e = lbl_804B9B7C[i];
+    for (int i = 0; i < gEmitterInsts.n; i++) {
+        EmitterInst& e = gEmitterInsts[i];
         if (e.fx == fx) {
             e.obj = obj;
         }
@@ -349,7 +349,7 @@ void ParseTrackEffectDefinition(ValueNode* node) {
 // Reads one placed "emitter".
 void ReadEmitterInstance(ValueNode* node) {
     s32 fx = gEmitterNameCount;
-    EmitterInst* in = lbl_804B9B7C.Add();
+    EmitterInst* in = gEmitterInsts.Add();
     for (int i = 0; i < gEmitterNameCount; i++) {
         if (strcmp(gEmitterNames[i].name, node->GetValue("name")) == 0) {
             fx = gEmitterNames[i].id;
@@ -379,7 +379,7 @@ void ReadEmitterInstance(ValueNode* node) {
 }
 
 void LoadParticleEmitters(void) {
-    lbl_804B9B7C.n = 0;
+    gEmitterInsts.n = 0;
     ValueTable* t = TryLoadValueTable("partemit.val");
     if (t) {
         int i = 0;
@@ -394,7 +394,7 @@ void LoadParticleEmitters(void) {
     }
 }
 
-void fn_8029FDDC(void) { lbl_804B9B7C.n = 0; }
+void ClearEmitterInsts(void) { gEmitterInsts.n = 0; }
 
 int CompareIntegers(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
@@ -546,8 +546,8 @@ int HandleEmitterSpawnEvent(const void* ev) {
 
 int HandleEmitterFxEvent(const void* ev) {
     const s32* e = (const s32*)ev;
-    for (int i = 0; i < lbl_804B9B7C.n; i++) {
-        EmitterInst* in = &lbl_804B9B7C.data[i];
+    for (int i = 0; i < gEmitterInsts.n; i++) {
+        EmitterInst* in = &gEmitterInsts.data[i];
         if (in->fx == *e) {
             FireEmitterInst(in);
         }

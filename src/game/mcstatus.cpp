@@ -201,7 +201,7 @@ void SetRenderCamera(PlainValMatrix* cam);
 void operator delete(void* p);
 
 extern "C" {
-void fn_80236900(void);
+void SetUiAnimeForward(void);
 void SetNandDialogHost(MemCardDialogMgr* dialog);  // sets the active memory card dialog
 }
 
@@ -215,7 +215,7 @@ int RunMemCardMenuCheck(u8* p) {
 }
 
 int CheckMemCardRetries(void) {
-    fn_80236900();
+    SetUiAnimeForward();
     MemCardDialogMgr* m = gMemCardDialogMgr;
     if (m->retries > 7) {
         return 1;

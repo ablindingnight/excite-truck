@@ -41,8 +41,8 @@ void SetMemAlignment(int align);
 int fn_802DAC64(void);
 void SetAlphaPassState(int pass);
 void fn_802D2614(void);
-void fn_802D2B0C(void);
-const V3* fn_802D2D04(void);  // light direction
+void ApplyGxTexState(void);
+const V3* GetGxLightDir(void);  // light direction
 void LCLoadData(void* dst, const void* src, u32 n);
 }
 
@@ -655,7 +655,7 @@ void DrawShadowVolumeSurf(Surf* s) {
     V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         V3 l;
-        const V3* dir = fn_802D2D04();
+        const V3* dir = GetGxLightDir();
         const Mat3* rot = &gGxModelMatrix.Mat();
         MulVecR(&l, dir, rot);
         o = out;
@@ -840,7 +840,7 @@ void ApplySurfVertexDesc(const Surf* s) {
     }
 }
 
-void fn_802D5FE4(Surf* s) {
+void DrawSurfByFormat(Surf* s) {
     ApplySurfVertexDesc(s);
     switch (s->fmt) {
     case 0xA:
@@ -920,7 +920,7 @@ void fn_802D5FE4(Surf* s) {
 
 void DrawSurfTwoPass(Surf* s) {
     SetAlphaPassState(0);
-    fn_802D5FE4(s);
+    DrawSurfByFormat(s);
     SetAlphaPassState(1);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
@@ -957,7 +957,7 @@ void SetSurfRenderState(Surf* s) {
         gGxTevColor2 = s->tex;
     }
     fn_802D2614();
-    fn_802D2B0C();
+    ApplyGxTexState();
 }
 
 Surf* CheckSurfaceMagic(Surf* s) {
@@ -1205,7 +1205,7 @@ void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict i
     gGxTexState.env = 0;
     gGxTexState.mode = 0;
     fn_802D2614();
-    fn_802D2B0C();
+    ApplyGxTexState();
     GXClearVtxDesc();
     GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
     GXSetVtxDesc((GXAttr)0xB, (GXAttrType)1);
@@ -1238,13 +1238,13 @@ void DrawSurfWithState(Surf* s) {
     if (gGxRenderFlags & 8) {
         DrawSurfTwoPass(s);
     } else {
-        fn_802D5FE4(s);
+        DrawSurfByFormat(s);
     }
 }
 
 void fn_802D6B54(Surf* s) { ApplySurfVertexDesc(CheckSurfaceMagic(s)); }
 
-void fn_802D6B78(Surf* s) { fn_802D5FE4(s); }
+void fn_802D6B78(Surf* s) { DrawSurfByFormat(s); }
 
 void fn_802D6B7C(Surf* s) { DrawSurfTwoPass(s); }
 

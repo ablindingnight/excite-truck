@@ -39,7 +39,7 @@ void UIShowGroup(int s);
 
 void operator delete(void* p);
 
-extern "C" f32 CalculateTimeDelta(void);  // seconds
+extern "C" f32 GetElapsedSeconds(void);  // seconds
 
 namespace {
 class EventNode;
@@ -332,12 +332,12 @@ public:
     UnlockAnim(void) { start = 0.0f; }
     virtual ~UnlockAnim(void) {}
     virtual void Enter(void) {
-        start = CalculateTimeDelta();
+        start = GetElapsedSeconds();
         done = 0;
         UIHideGroup(0x1D);
     }
     virtual void Update(void) {
-        f32 now = CalculateTimeDelta();
+        f32 now = GetElapsedSeconds();
         f32 t0 = start;
         if (now < t0 || now - t0 > 1.5f) {
             done = 1;
@@ -907,7 +907,7 @@ public:
 };
 
 extern "C" {
-f32 CalculateTimeDelta(void);
+f32 GetElapsedSeconds(void);
 void fn_80230F6C(u32* color);
 
 // Difficulty node: its tile and label; while selected a highlight frame grows and shrinks around it.
@@ -946,7 +946,7 @@ void LevelNode::Draw(void) {
         f32 fw = sBigW + (f32)w;
         f32 fh = sBigH + (f32)h;
         if (!f1E) {
-            f32 now = CalculateTimeDelta();
+            f32 now = GetElapsedSeconds();
             if (now - sStart > sPeriod) {
                 sStart = now;
             }

@@ -116,7 +116,7 @@ int IsPhysicsPaused(void);
 void fn_801B6650(CarBody* car);
 void ResetPlayerTires(s32 pad);
 void fn_801797A8(s32 pad, const char* fmt, ...);
-IDriver* fn_80191100(HybridDriver* p);
+IDriver* GetHybridPlayerDriver(HybridDriver* p);
 void fn_801B6660(void);
 int IsReplayActive(void);
 void fn_801B6658(void);
@@ -138,13 +138,13 @@ void* operator new[](unsigned long n, const char* tag);
 
 extern s32 gPhysicsFrame;
 
-HybridDriver* lbl_804349A0[4];
+HybridDriver* gHybridDrivers[4];
 u8* gReplayPacketBuffers[4];
 
 ModuleTag lbl_8055E508;
 u32 lbl_8055E510 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055E514 = ARGB(0xFF, 0xFF, 0, 0);
-s32 lbl_8055E518;
+s32 gHybridDriverCount;
 f32 lbl_8055E51C;
 u8 lbl_8055E520;
 u8 lbl_8055E521;
@@ -419,10 +419,10 @@ static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
 }  // extern "C"
 
 HybridDriver::HybridDriver(u32 a, u32 b) {
-    if (lbl_8055E518 == 0) {
+    if (gHybridDriverCount == 0) {
         AllocateReplayBuffers();
     }
-    lbl_804349A0[lbl_8055E518++] = this;
+    gHybridDrivers[gHybridDriverCount++] = this;
     f38 = 1;
     lbl_8055E520 = 0;
     lbl_8055E523 = 0;
@@ -562,7 +562,7 @@ HybridDriver::~HybridDriver(void) {
     ai = 0;
     delete player;
     player = 0;
-    if (--lbl_8055E518 == 0) {
+    if (--gHybridDriverCount == 0) {
         FreeReplayPktBuffers();
     }
 }
@@ -624,7 +624,7 @@ void Recorder::SetRumble(int a) {
 void HybridDriver::Connect(void) {
     SwitchActiveView(this, 0);
     fn_801B6650(body);
-    IDriver* cur = fn_80191100(this);
+    IDriver* cur = GetHybridPlayerDriver(this);
     if (cur != ai) {
         SwitchActiveView(this, ai);
     } else {
@@ -695,9 +695,9 @@ BOOL OptPaTest(void);
 
 extern "C" {
 u32 GetRecorderPacket(u8* p);
-int fn_80190D9C(f32 x, f32 lo, f32 hi);
+int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
-int fn_80190CD0(f32 x, f32 lo, f32 hi);
+int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 int IsReplayPlaying(void);
 void PausePhysics(void);
 void SetFrameCount(s32 frame);
@@ -722,11 +722,11 @@ void HybridDriver::v48(void) {
         if (frame >= rec->pos) {
             lbl_8055E524 = rec->pos = frame + 1;
         }
-        SetThrottle(rec, fn_80190D9C(rec->src->Throttle(speed), kNegThree, 3.0f));
+        SetThrottle(rec, QuantizeTo16Bits(rec->src->Throttle(speed), kNegThree, 3.0f));
         SetV14(rec, ConvertRangeToByte(rec->src->v14(), 0.0f, 1.0f));
         SetV10(rec, ConvertRangeToByte(rec->src->v10(), 0.0f, 1.0f));
-        SetV18(rec, fn_80190CD0(rec->src->v18(), 0.0f, 1.0f));
-        SetV1C(rec, fn_80190CD0(rec->src->v1C(), 0.0f, 1.0f));
+        SetV18(rec, QuantizeTo4Bits(rec->src->v18(), 0.0f, 1.0f));
+        SetV1C(rec, QuantizeTo4Bits(rec->src->v1C(), 0.0f, 1.0f));
         SetGear(rec, rec->src->Gear() + 1);
         SetV34(rec, rec->src->v34());
         SetV38(rec, rec->src->v38());
@@ -856,17 +856,17 @@ void Recorder::Stop(void) {
 void Recorder::Buttons(void) {
     ((VPx*)src)->v74(); }
 
-int fn_80190CD0(f32 x, f32 lo, f32 hi) { return ((int)(0.5f + LerpRange(lo, hi, 0.0f, 255.0f, x)) >> 4) & 0xF; }
+int QuantizeTo4Bits(f32 x, f32 lo, f32 hi) { return ((int)(0.5f + LerpRange(lo, hi, 0.0f, 255.0f, x)) >> 4) & 0xF; }
 
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 255.0f, x)); }
 
-int fn_80190D9C(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 65535.0f, x)); }
+int QuantizeTo16Bits(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 65535.0f, x)); }
 
 u32 GetRecorderPacket(u8* p) { return U32(p, 0x8); }
 
 void fn_80190E08(void) {
-    HybridDriver** a = lbl_804349A0;
-    for (int i = 0; i < lbl_8055E518; i++) {
+    HybridDriver** a = gHybridDrivers;
+    for (int i = 0; i < gHybridDriverCount; i++) {
         (*a)->v48();
         a++;
     }
@@ -894,7 +894,7 @@ void HybridDriver::vf30(void) {
     ai->vf30();
     player->vf30();
     SwitchActiveView(this, 0);
-    SwitchActiveView(this, fn_80191100(this));
+    SwitchActiveView(this, GetHybridPlayerDriver(this));
     fn_801B6658();
     f34 = 0;
     f30 = 0.0f;
@@ -943,7 +943,7 @@ void SwitchActiveView(HybridDriver* p, IDriver* next) {
     }
 }
 
-IDriver* fn_80191100(HybridDriver* p) { return p->player; }
+IDriver* GetHybridPlayerDriver(HybridDriver* p) { return p->player; }
 
 int HybridDriver::vf18(int x) {
     int a = player->vf18(x);
@@ -1232,7 +1232,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 f32* fn_8018AE5C(CarBody* car);
-int fn_8018B084(CarBody* car);
+int GetCarGearCount(CarBody* car);
 void SetCarSteering(CarBody* car, f32 v);
 void SetCarThrottle(CarBody* car, f32 v);
 void SetCarBrake(CarBody* car, f32 v);
@@ -1360,7 +1360,7 @@ void PlayerDriver::vf48(void) {
     } else {
         dir = kNegOne;
     }
-    input->SetDir(fn_8018B084(body));
+    input->SetDir(GetCarGearCount(body));
     gProxerPtr->SortCar(index);
     car = body;
     sp = AbsD(VDot(&car->vel, &car->mtx.rot.z));

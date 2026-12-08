@@ -13,7 +13,7 @@ void* memcpy(void* dst, const void* src, u32 n);
 void* memmove(void* dst, const void* src, u32 n);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_801E1D20(void);
+void ClearWeatherLoaded(void);
 void InvalidateWeatherSettings(void);
 void fn_80178DD0(void);
 s32 CreateMemBuffer(s32 size);
@@ -54,7 +54,7 @@ void fn_80179110(void);
 void CleanupRaceSession(void);
 void fn_801B235C(void);
 void fn_80179140(void);
-void fn_80179308(void);
+void BumpPhysMessageSerial(void);
 void fn_801AED68(void);
 void fn_801AED5C(void);
 int IsReplayActive(void);
@@ -116,12 +116,12 @@ s32 lbl_8055E3E8;
 u8 lbl_8055E3EC;
 s32 gPhysicsVolumeHandle;
 volatile s32 gPhysicsState;  // state
-s32 lbl_8055E3F8;
+s32 gPhysicsSeed;
 f32 lbl_8055E3FC;
 s32 gPhysicsListenerCount;
 
 volatile s32 gPhysicsSpeedMode = 1;
-f32 lbl_8055A2F4 = 3.0f;
+f32 gSlowMotionScale = 3.0f;
 
 RaceMode gPhysicsMode;
 RaceMode gNextPhysicsMode;
@@ -151,17 +151,17 @@ void FadeOutAndEndRace(void);
 void fn_80177138(void);
 void UpdateFadeState(void);
 int UpdateFadeAlpha(void);
-void fn_80177790(void);
-void fn_8017779C(void);
-void fn_801777C0(void);
+void InitPhysListeners(void);
+void StartPhysListeners(void);
+void EndPhysListeners(void);
 void PausePhysics(void);
 void ResumePhysics(void);
 s32 GetPhysicsSpeedMode(void);
-f32 fn_80176A2C(void);
+f32 GetSlowMotionScale(void);
 
 void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     lbl_8055E3BC = 1;
-    lbl_8055E3F8 = *seed;
+    gPhysicsSeed = *seed;
     (RaceOpts&)gPhysicsRaceOpts = *s;
     strcpy(lbl_804303F8, name);
     gPhysicsState = 0;
@@ -172,9 +172,9 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     lbl_8055E3E8 = 0;
     lbl_8055E3D8 = 1;
     gPhysicsSpeedMode = 1;
-    lbl_8055A2F4 = 3.0f;
+    gSlowMotionScale = 3.0f;
     SetFrameCount(0);
-    fn_801E1D20();
+    ClearWeatherLoaded();
     fn_80178DD0();
     gPhysicsMode.Clear();
     gNextPhysicsMode.Clear();
@@ -193,11 +193,11 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     fn_801AE5A8();
     InstallPgfxHandler();
     ResetAssocEntries();
-    fn_80177790();
+    InitPhysListeners();
 }
 
 void ShutdownPhysics(void) {
-    fn_801777C0();
+    EndPhysListeners();
     gPhysicsState = 0;
     fn_801D0BF4();
     UninstallEventHandler();
@@ -225,7 +225,7 @@ void FinishPhysicsInit(void) {
     gPhysicsState = 3;
     fn_80176DE0();
     gPhysicsVolumeHandle = AllocateVolumeHandle("physics");
-    fn_8017779C();
+    StartPhysListeners();
 }
 
 void EndPhysics(void) {
@@ -325,7 +325,7 @@ s32 fn_801769C4(void) { return lbl_8055E3E8; }
 
 EventDesc* GetPhysicsRaceOpts(void) { return &gPhysicsRaceOpts; }
 
-s32* GetPhysicsSeed(void) { return &lbl_8055E3F8; }
+s32* GetPhysicsSeed(void) { return &gPhysicsSeed; }
 
 void PausePhysics(void) { gPhysicsPauseRequest = 1; }
 
@@ -345,9 +345,9 @@ void SetPhysicsSpeedMode(s32 m) {
 
 s32 GetPhysicsSpeedMode(void) { return gPhysicsSpeedMode; }
 
-void fn_80176A24(f32 v) { lbl_8055A2F4 = v; }
+void SetSlowMotionScale(f32 v) { gSlowMotionScale = v; }
 
-f32 fn_80176A2C(void) { return lbl_8055A2F4; }
+f32 GetSlowMotionScale(void) { return gSlowMotionScale; }
 
 void SetFrameCount(s32 frame) {
     gPhysicsFrame = frame;
@@ -473,8 +473,8 @@ static inline void FadeIn(void) {
 
 void fn_80176DE0(void) { FadeIn(); }
 
-void fn_80176E4C(void) {
-    fn_80179308();
+void ResumePhysicsAndFadeIn(void) {
+    BumpPhysMessageSerial();
     ResumePhysics();
     FadeIn();
 }
@@ -535,7 +535,7 @@ void FadeOutAndEndRace(void) {
 }
 
 void fn_80177138(void) {
-    FadeOut(fn_80176E4C);
+    FadeOut(ResumePhysicsAndFadeIn);
     ResumePhysics();
 }
 
@@ -548,7 +548,7 @@ static inline void FadeStep(void) {
                 gPhysFader.alpha = MIN(a, 250);
             }
         } else if (!gPhysicsPaused) {
-            f32 speed = GetPhysicsSpeedMode() == 2 ? fn_80176A2C() : 1.0f;
+            f32 speed = GetPhysicsSpeedMode() == 2 ? GetSlowMotionScale() : 1.0f;
             int frames;
             int d;
             int a;
@@ -608,15 +608,15 @@ void SetPhysFaderOpaque(void) {
     gPhysFader.state = 3;
 }
 
-void fn_80177608(PhysListener* l) { l->Init(); }
+void InitPhysListener(PhysListener* l) { l->Init(); }
 
-void fn_80177618(PhysListener* l) { l->Start(); }
+void StartPhysListener(PhysListener* l) { l->Start(); }
 
-void fn_80177628(PhysListener* l) { l->Restart(); }
+void RestartPhysListener(PhysListener* l) { l->Restart(); }
 
 void PausePhysicsListener(PhysListener* l) { l->Pause(); }
 
-void fn_80177648(PhysListener* l) { l->End(); }
+void EndPhysListener(PhysListener* l) { l->End(); }
 
 void InvokePhysicsListeners(void (*fn)(PhysListener*)) {
     for (int i = 0; i < gPhysicsListenerCount; i++) {
@@ -648,15 +648,15 @@ void UnregisterPhysicsListener(PhysListener* l) {
     GamePanic("Physics: tried to unregister a state listener that was not registered!");
 }
 
-void fn_80177790(void) { InvokePhysicsListeners(fn_80177608); }
+void InitPhysListeners(void) { InvokePhysicsListeners(InitPhysListener); }
 
-void fn_8017779C(void) { InvokePhysicsListeners(fn_80177618); }
+void StartPhysListeners(void) { InvokePhysicsListeners(StartPhysListener); }
 
-void fn_801777A8(void) { InvokePhysicsListeners(fn_80177628); }
+void RestartPhysListeners(void) { InvokePhysicsListeners(RestartPhysListener); }
 
 void NotifyPhysicsPaused(void) { InvokePhysicsListeners(PausePhysicsListener); }
 
-void fn_801777C0(void) { InvokePhysicsListeners(fn_80177648); }
+void EndPhysListeners(void) { InvokePhysicsListeners(EndPhysListener); }
 
 void AddPhysicsListener(PhysListener* l) { RegisterPhysicsListener(l); }
 

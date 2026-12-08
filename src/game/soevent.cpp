@@ -18,7 +18,7 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
-void fn_801796CC(u8 type, const void* data, u32 n);
+void AppendPhysMsg(u8 type, const void* data, u32 n);
 void SetStaticCollEnabled(void* obj, int a);
 int GetRacerCount(void);  // racer count
 int mrModelLoad(const char* name, int a, int b);  // load a model
@@ -229,7 +229,7 @@ struct SoEvent {
 
 ModuleTag lbl_8055E928;
 s32 gSoEventCount;  // event count
-HeldEffect lbl_80438898[8];
+HeldEffect gHeldEffects[8];
 SoEvent gSoEvents[32];
 
 // Starts holding effect 'e' until 't' at world point 'p', kept in the car's frame.
@@ -260,7 +260,7 @@ void ReplayHeldEffects(void) {
     f32 now = gPhysicsTime;
     HitMsg m;
     for (int i = 0; i < n; i++) {
-        HeldEffect* h = &lbl_80438898[i];
+        HeldEffect* h = &gHeldEffects[i];
         if (h->active) {
             if (now > h->time) {
                 h->active = 0;
@@ -273,7 +273,7 @@ void ReplayHeldEffects(void) {
                 m.vel = car->vel;
                 m.surf = car->hint[0];
                 m.effect = h->effect;
-                fn_801796CC(10, &m, 0x20);
+                AppendPhysMsg(10, &m, 0x20);
             }
         }
     }
@@ -422,9 +422,9 @@ void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) 
             effect = id;
         }
         m.effect = effect;
-        fn_801796CC(10, &m, 0x20);
+        AppendPhysMsg(10, &m, 0x20);
         if (IsCar(car)) {
-            HeldEffect* held = &lbl_80438898[car->index];
+            HeldEffect* held = &gHeldEffects[car->index];
             f32 now = gPhysicsTime;
             const f32& duration = s->effects[i].dur;
             held->active = 1;

@@ -88,14 +88,14 @@ extern "C" void fn_8027953C(PlayerLook* look);
 DriverInfo gPlayerDrivers[MAX_PLAYERS];
 VehicleInfo gPlayerVehicles[MAX_PLAYERS];
 PlayerUnk8 lbl_80357C00[MAX_PLAYERS];
-PlayerLookSlot lbl_80357C20[MAX_PLAYERS];
+PlayerLookSlot gPlayerLooks[MAX_PLAYERS];
 
 ModuleTag lbl_8055D530;
 ValueTable* gDirtTable;
-ValueTable* lbl_8055D53C;
+ValueTable* gDriverTable;
 DriverInfo* gDriverInfoList;
 VehicleInfo* gVehicleInfoList;
-VehicleColor* lbl_8055D548;
+VehicleColor* gVehicleColors;
 s32 gDriverCount;
 s32 gVehicleCount;
 s32 gNumPlayers;
@@ -125,7 +125,7 @@ void DriverInit(void) {
     for (i = 0; i < MAX_PLAYERS; i++) {
         ResetPlayer(i);
     }
-    IdentRegisterField('Drvr', 1, (void**)&lbl_8055D548, sizeof(VehicleColor) * MAX_PLAYERS * MAX_VEHICLES,
+    IdentRegisterField('Drvr', 1, (void**)&gVehicleColors, sizeof(VehicleColor) * MAX_PLAYERS * MAX_VEHICLES,
                        ResetVehicleColors);
 }
 
@@ -140,9 +140,9 @@ void DriverShutdown(void) {
         FreeValueTable(gDirtTable);
         gDirtTable = NULL;
     }
-    if (lbl_8055D53C != NULL) {
-        FreeValueTable(lbl_8055D53C);
-        lbl_8055D53C = NULL;
+    if (gDriverTable != NULL) {
+        FreeValueTable(gDriverTable);
+        gDriverTable = NULL;
     }
 }
 
@@ -336,8 +336,8 @@ void GetPlayerLook(PlayerLook* out, s32 vehicle) {
             found = i;
         }
     }
-    if (found != -1 && lbl_80357C20[found].valid) {
-        *out = lbl_80357C20[found].look;
+    if (found != -1 && gPlayerLooks[found].valid) {
+        *out = gPlayerLooks[found].look;
     } else {
         fn_8027953C(out);
     }
@@ -347,7 +347,7 @@ VehicleColor* GetVehicleColor(VehicleInfo* v, int slot) {
     if (v->flags & VEHICLE_EXTREME) {
         v = FindVehicle(v->base);
     }
-    return &lbl_8055D548[v->index + slot * MAX_VEHICLES];
+    return &gVehicleColors[v->index + slot * MAX_VEHICLES];
 }
 
 // Stripped from ET; only its strings remain.
@@ -365,8 +365,8 @@ void LoadDriverLists(void) {
     if (gDirtTable != NULL) {
         LoadDriverList(gDirtTable);
     }
-    if (lbl_8055D53C != NULL) {
-        LoadDriverList(lbl_8055D53C);
+    if (gDriverTable != NULL) {
+        LoadDriverList(gDriverTable);
     }
     if (gVehicleCount == 0) {
         GamePanic("driver: No vehicles.");
@@ -573,7 +573,7 @@ void ResetPlayer(int slot) {
     SafeSprintf(gPlayerDrivers[slot].name, sizeof(gPlayerDrivers[slot].name), "Player-%d", slot + 1);
     gPlayerDrivers[slot].rank = 1000;
     lbl_80357C00[slot].valid = 0;
-    lbl_80357C20[slot].valid = 0;
+    gPlayerLooks[slot].valid = 0;
 }
 
 void PickVehicleColor(const VehicleInfo* v, int slot, VehicleColor* out) {
@@ -597,7 +597,7 @@ void PickVehicleColor(const VehicleInfo* v, int slot, VehicleColor* out) {
 void ResetVehicleColors(void) {
     int i;
 
-    memset(lbl_8055D548, 0, sizeof(VehicleColor) * MAX_PLAYERS * MAX_VEHICLES);
+    memset(gVehicleColors, 0, sizeof(VehicleColor) * MAX_PLAYERS * MAX_VEHICLES);
     for (i = 0; i < gVehicleCount; i++) {
         VehicleInfo* v = &gVehicleInfoList[i];
         int slot;

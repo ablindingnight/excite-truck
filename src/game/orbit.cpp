@@ -366,10 +366,10 @@ Role* AcquireOrbitRole(s32 id) {
     return r;
 }
 
-OrbitCar* fn_80166098(void) { return GetDeityCarByIndex(GetPlayerCarIndex(-1)); }
+OrbitCar* GetOrbitPlayerCar(void) { return GetDeityCarByIndex(GetPlayerCarIndex(-1)); }
 
 f32 CalculateLapDistance(void) {
-    OrbitCar* p = fn_80166098();
+    OrbitCar* p = GetOrbitPlayerCar();
     int lap = p->Progress()->laps - 1;
     f32 len = GetCenterLineLength();
     f32 v = lap * len + p->TrackPos()->travel;
@@ -379,7 +379,7 @@ f32 CalculateLapDistance(void) {
 int AreOrbitDistancesFrozen(void) { return gOrbitPlayerTotalLon > gOrbitConfigParams.freezeLon; }
 
 f32 GetOrbitDistanceToPlayer(OrbitCar* car) {
-    OrbitCar* p = fn_80166098();
+    OrbitCar* p = GetOrbitPlayerCar();
     f32 plon = p->TrackPos()->travel;
     f32 clon = car->TrackPos()->travel;
     f32 d;

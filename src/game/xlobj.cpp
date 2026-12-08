@@ -39,7 +39,7 @@ void ScaleVector2f(struct V2* r, const struct V2* a, f32 s);
 void NormalizeVector(struct V2* v);
 void fn_80144D64(Vec3* d, const Vec3* s);
 const Vec3* GetLightDirection(void);
-f32 fn_801DCF48(Vec3* n, f32 x, f32 z);  // ground height
+f32 GetHeightfieldHeight(Vec3* n, f32 x, f32 z);  // ground height
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {
@@ -332,9 +332,9 @@ struct Obj : Item {
     f32 mtx[2][4];  // offset 0x34
 };
 
-extern "C" s32 fn_802B8E50(const char* name);
+extern "C" s32 LoadXLObjTexture(const char* name);
 
-static inline s32 LoadTex(const char* name) { return *name ? fn_802B110C(fn_802B8E50, name) : -2; }
+static inline s32 LoadTex(const char* name) { return *name ? fn_802B110C(LoadXLObjTexture, name) : -2; }
 
 // FillA/FillB are (non-static) inlines defined before Grid: retail's weak strings come out in reverse creation
 // order, FillA ("size", "rot"), FillB ("size"), then Grid's ctor ("tmp"), each function its own "size" (G9).
@@ -385,7 +385,7 @@ inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
     Vec2 at;
     AddScaled(&at, pos, 0.5f, &along);
     Vec3Storage nrm;
-    if (fn_801DCF48(&nrm, at.x, at.y)) {
+    if (GetHeightfieldHeight(&nrm, at.x, at.y)) {
         Vec2 n2;
         n2.SetXZ(nrm);
         f32 k = Remap(-0.6f, -0.1f, 0.4f, 1.0f, Dot(&n2, &dir));
@@ -480,7 +480,7 @@ static inline TexEntry* FindTex(const char* name, int prio) {
 
 extern "C" {
 
-s32 fn_802B8E50(const char* name) {
+s32 LoadXLObjTexture(const char* name) {
     int ok = 0;
     if (name && ResourceExists(name)) {
         ok = 1;

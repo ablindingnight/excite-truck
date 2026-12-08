@@ -78,7 +78,7 @@ extern "C" void DebugPrint(const char* fmt, ...);  // warning print
 
 extern "C" {
 int ResourceExists(const char* name);
-f32 fn_801DCF48(int a, f32 x, f32 z);
+f32 GetHeightfieldHeight(int a, f32 x, f32 z);
 GroundFrame* GetViewCamera(s32 a);
 f32 GetGroundHeightNoHint(f32 x, f32 z);
 void DrawStaticObList(void);
@@ -229,7 +229,7 @@ void StoreGroundBufCount(GroundBuf* b);
 void AddGroundIndex(GroundBuf* b, u16 v);
 u16 AddGroundVertexAt(s16 x, s16 y);
 void InitGroundBuf(GroundBuf* b, u16 v);
-u16 fn_802B0070(const ValVec3* p);
+u16 AddGroundVertex(const ValVec3* p);
 void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y);
 void fn_802B0114(ValVec3* v);
 u32 fn_802B0118(const FanCell* c);
@@ -355,9 +355,9 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
         }
         ValVec3 mixed;
         LerpVec3(&mixed, &from, &here, alpha);
-        id = fn_802B0070(&mixed);
+        id = AddGroundVertex(&mixed);
     } else {
-        id = fn_802B0070(&here);
+        id = AddGroundVertex(&here);
     }
     InitGroundBuf(&buf, id);
 
@@ -400,7 +400,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 GroundCellToWorld(&b, 0, mx, my);
                 ValVec3 m;
                 LerpVec3(&m, &a, &b, alpha);
-                *em = fn_802B0070(&m);
+                *em = AddGroundVertex(&m);
             }
         }
         if (*last == 0xFFFF) {
@@ -683,7 +683,7 @@ static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, 
     if (half > 64) {
         c.x = n->x * gGroundCellSize;
         c.z = n->y * gGroundCellSize;
-        c.y = fn_801DCF48(0, c.x, c.z);
+        c.y = GetHeightfieldHeight(0, c.x, c.z);
         k = 2.1213f;
     } else {
         c.x = n->x * gGroundCellSize;
@@ -824,7 +824,7 @@ u16 AddGroundVertexAt(s16 x, s16 y) {
     ValVec3 p;
     p.x = x * gGroundCellSize;
     p.z = y * gGroundCellSize;
-    p.y = fn_801DCF48(0, p.x, p.z);
+    p.y = GetHeightfieldHeight(0, p.x, p.z);
     return AddGMatVertex(gGroundMaterial, &p);
 }
 
@@ -834,12 +834,12 @@ void InitGroundBuf(GroundBuf* b, u16 v) {
     b->Add(v);
 }
 
-u16 fn_802B0070(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
+u16 AddGroundVertex(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
 
 void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
     out->x = x * gGroundCellSize;
     out->z = y * gGroundCellSize;
-    out->y = fn_801DCF48(a, out->x, out->z);
+    out->y = GetHeightfieldHeight(a, out->x, out->z);
 }
 
 void fn_802B0114(ValVec3* v) {}
@@ -850,7 +850,7 @@ u32 fn_802B0124(const FanCell* c) { return (c->bits >> 23) & 1; }
 
 s16 GetGroundNodeHalfSize(const GroundNode* n) { return n->size / 2; }
 
-void fn_802B0144(void) { BuildVisibleGround(GetViewCamera(-1)); }
+void BuildGroundForCurrentView(void) { BuildVisibleGround(GetViewCamera(-1)); }
 
 void fn_802B016C(void) {
     BeginGroundDraw();

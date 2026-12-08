@@ -81,7 +81,7 @@ struct SolFlatten {
 s32 lbl_8055E6F0;
 SolEntry* gSolEntries;
 SolRect gSolObjectBounds;  // bounds of the object being added
-SolFlatten lbl_80435EC8;
+SolFlatten gSolFlatten;
 
 extern "C" {
 
@@ -193,35 +193,35 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x
 }
 
 void FlattenSolQuadTree(QuadTree* t, int depth, int i) {
-    if (i >= lbl_80435EC8.cellCount) {
-        lbl_80435EC8.cellCount = i + 1;
+    if (i >= gSolFlatten.cellCount) {
+        gSolFlatten.cellCount = i + 1;
     }
-    u16* c = &lbl_80435EC8.cells[i * 4];
-    c[0] = lbl_80435EC8.base;
-    c[1] = lbl_80435EC8.base + (u16)t->count;
+    u16* c = &gSolFlatten.cells[i * 4];
+    c[0] = gSolFlatten.base;
+    c[1] = gSolFlatten.base + (u16)t->count;
     c[3] = 0;
     if (t->children) {
-        c[2] = lbl_80435EC8.cellCount;
+        c[2] = gSolFlatten.cellCount;
     } else {
         c[2] = 0;
     }
     for (SolEntry* e = t->head; e; e = e->next) {
-        lbl_80435EC8.entries[lbl_80435EC8.entryCount++] = e->index;
+        gSolFlatten.entries[gSolFlatten.entryCount++] = e->index;
     }
-    lbl_80435EC8.base += t->count;
+    gSolFlatten.base += t->count;
     if (t->children) {
         int child = c[2];
-        lbl_80435EC8.cellCount += 4;
+        gSolFlatten.cellCount += 4;
         for (int j = 0; j < 4; j++) {
             FlattenSolQuadTree(&t->children[j], depth + 1, child++);
         }
     }
 }
 
-void fn_801B5AE4(void) {
+void ResetSolTables(void) {
     gSolCellCount = 0;
     gSolEntryCount = 0;
-    memset(&lbl_80435EC8, 0, sizeof(lbl_80435EC8));
+    memset(&gSolFlatten, 0, sizeof(gSolFlatten));
 }
 
 void InsertSolObjects(QuadTree* t, StaticCollObject** list, int n) {
@@ -263,7 +263,7 @@ int CountStaticCollObjects(StaticCollObject* p) {
 }
 
 SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
-    fn_801B5AE4();
+    ResetSolTables();
     LinkTouchingBoxEnds(*head);
     int n = CountStaticCollObjects(*head);
     StaticCollObject** list = new ("sobjtable") StaticCollObject*[n];
@@ -291,12 +291,12 @@ SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
         lbl_8055E6F0 = 0;
         gSolEntries = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
         InsertSolObjects(&root, t->phobs, t->count);
-        memset(&lbl_80435EC8, 0, sizeof(lbl_80435EC8));
-        lbl_80435EC8.base = 0;
-        lbl_80435EC8.cellsMade = gSolCellCount;
-        lbl_80435EC8.cells = t->cells;
-        lbl_80435EC8.entryMax = t->entryCount;
-        lbl_80435EC8.entries = t->entries;
+        memset(&gSolFlatten, 0, sizeof(gSolFlatten));
+        gSolFlatten.base = 0;
+        gSolFlatten.cellsMade = gSolCellCount;
+        gSolFlatten.cells = t->cells;
+        gSolFlatten.entryMax = t->entryCount;
+        gSolFlatten.entries = t->entries;
         FlattenSolQuadTree(&root, 0, 0);
         delete[] gSolEntries;
         gSolEntries = 0;

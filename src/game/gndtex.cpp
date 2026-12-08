@@ -32,7 +32,7 @@ void SetGroundLayerTexture(s32 tex, int stage);
 void* AllocDynData(u32 size);  // frame allocation
 void UseGxLightSet(int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);
-void fn_802D3360(void);
+void ResetGxState(void);
 void SetupTextureGeneration(void);
 void fn_802E0684(void);
 void ResetTevSwapModes(void);
@@ -131,9 +131,9 @@ u8 lbl_8055FEB8;
 u8 gGroundCpuLighting;  // cpu lighting
 u8 gGroundDepthPrepass;  // depth prepass
 u8 gGroundModelBatching;  // batched models
-u8* lbl_8055FEBC;  // lightmap texels
+u8* gLightmapTexels;  // lightmap texels
 u8 gWaterRippleOn;   // ripple on
-f32 lbl_8055D148 = 1.0f;
+f32 gGroundTexUvScale = 1.0f;
 #ifdef __MWERKS__
 GXTex* gGroundTextures[3];
 #else
@@ -221,8 +221,8 @@ void fn_802DB58C(void) {
 
 void LoadGroundTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
-    m[0][0] = lbl_8055D148;
-    m[1][2] = lbl_8055D148;
+    m[0][0] = gGroundTexUvScale;
+    m[1][2] = gGroundTexUvScale;
     GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x1E, (GXMtxType)1);
 }
 
@@ -402,7 +402,7 @@ void BeginGroundDraw(void) {
 }
 
 void EndGroundDraw(void) {
-    fn_802D3360();
+    ResetGxState();
     GXSetTevKAlphaSel((GXTevStageID)0, (GXTevKAlphaSel)0);
     lbl_8055FEB8 = 0;
 }
@@ -530,11 +530,11 @@ void SetCpuLightTexture(void) {
     if (GXGetTexObjWidth((const GXTexObj*)&t->obj) != 0x200) {
         GamePanic("I only cpu-light from 512x512 textures");
     }
-    lbl_8055FEBC = (u8*)GXGetTexObjData((const GXTexObj*)&t->obj) + 0x80000000;
+    gLightmapTexels = (u8*)GXGetTexObjData((const GXTexObj*)&t->obj) + 0x80000000;
 }
 
 u32 ReadGroundTexel(int x, int y) {
-    u16* p = (u16*)(lbl_8055FEBC + ((x / 4) + (y / 4) * 128) * 64 + ((x % 4) + (y % 4) * 4) * 16 / 8);
+    u16* p = (u16*)(gLightmapTexels + ((x / 4) + (y / 4) * 128) * 64 + ((x % 4) + (y % 4) * 4) * 16 / 8);
 #ifdef __MWERKS__
     return (p[0] << 16) | p[0x10];
 #else  // PORT: the texel bytes are A R, then G B 32 bytes later, in any byte order
@@ -697,7 +697,7 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
 static inline f32 Log2(f32 x) { return log2(x); }
 
 void fn_802DCFCC(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
-    lbl_8055D148 = uvScale;
+    gGroundTexUvScale = uvScale;
     BeginGroundTextureState();
     if (tex != -2) {
         SetGroundLayerTexture(tex, 1);

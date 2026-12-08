@@ -42,7 +42,7 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...);
 RaceCarRec* GetRaceCarRec(int player);
 void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
-void SetInputMask(u32 color);
+void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 CarInfo* GetCarInfo(int player);
 f32 GetWorldTime(void);
@@ -345,7 +345,7 @@ inline void OverheatOverlay::Update(int player, int unused) {
                 glowAlpha <<= 24;
                 u32 glowColor = LerpPackedColor(b->color, a->color, PulseFast());
                 glowColor &= 0xFFFFFFu;
-                SetInputMask(glowColor | glowAlpha);
+                SetOutlineColor(glowColor | glowAlpha);
                 DrawTextElementf(&item, "%s", GetLocalizedString("RaceOverlay:OVERHEAT"));
                 SetDefaultOutlineColor();
             }
@@ -502,7 +502,7 @@ inline void LapTitleOverlay::Update(int player, int unused) {
                 seg = 2;
             }
             t = LerpRange(keys[seg], keys[seg + 1], 0.0f, 1.0f, elapsed);
-            SetInputMask(0xFFFFFFFF);
+            SetOutlineColor(0xFFFFFFFF);
             ValidateAndFormatTextElement(left[seg], left[seg + 1], "%s", t, leftText);
             ValidateAndFormatTextElement(right[seg], right[seg + 1], "%s", t, rightText);
             SetDefaultOutlineColor();

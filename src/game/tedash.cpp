@@ -154,7 +154,7 @@ void FileClose(int* fd);
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);
 void FileFindClose(int h);
-f32 fn_801DCF48(V3* nrm, f32 x, f32 z);
+f32 GetHeightfieldHeight(V3* nrm, f32 x, f32 z);
 void LoadMaterialMaps(void);
 void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(s32 x, s32 z, s32 v);
@@ -211,7 +211,7 @@ u8 lbl_8055FA31;
 bool gTedashShowWorldMap;   // show world map
 s32 lbl_8055FA34;
 s32 gTedashMode;  // mode
-s32 lbl_8055FA3C;  // world
+s32 gTedashMaterialIndex;  // world
 s32 gTedashObjectLayer;  // object layer
 s32 gTedashSelection;  // selected object
 ILayout* gTedashLayout;
@@ -233,7 +233,7 @@ const char* GetResourceTypeName(int i) {
     return "<unk>";
 }
 
-World* GetTedashMaterial(void) { return GetUMat(lbl_8055FA3C); }
+World* GetTedashMaterial(void) { return GetUMat(gTedashMaterialIndex); }
 
 int GetTedashSelectedObject(ObjItem* out) {
     InlineVec<ObjItem, 16> list;
@@ -251,11 +251,11 @@ void CycleTedashObjectLayer(int d) {
     } while (gTedashObjectLayer >= fn_802B3F0C(GetTedashMaterial()->objs) && gTedashObjectLayer != 6);
 }
 
-void fn_802B5CAC(const char* name) { CycleTedashObjectLayer(1); }
+void TedashObjectsCommand(const char* name) { CycleTedashObjectLayer(1); }
 
-void fn_802B5CB4(int d) { lbl_8055FA3C += d; }
+void ChangeTedashMaterial(int d) { gTedashMaterialIndex += d; }
 
-void fn_802B5CC4(const char* name) { fn_802B5CB4(1); }
+void TedashCurMaterialCommand(const char* name) { ChangeTedashMaterial(1); }
 
 void ToggleClumpFlag(const char* name) {
     bool* clump;
@@ -341,7 +341,7 @@ void SaveWorldModelFile(const char* name) {
             V3 nrm;
             f32 fx = GridToWorld(x, 2.0f);
             f32 fz = GridToWorld(z, 2.0f);
-            f32 h = fn_801DCF48(&nrm, fx, fz);
+            f32 h = GetHeightfieldHeight(&nrm, fx, fz);
             f32 u = (f32)(x + 0x200) / 1024.0f;
             f32 v = (f32)(z + 0x200) / 1024.0f;
             FilePrintf(fd, "\tpt %.2f,%.2f,%.2f\r\n", fx, h, fz);
@@ -361,7 +361,7 @@ void SaveWorldModelFile(const char* name) {
 }
 
 void TedashGenerateWmap(const char* name) {
-    GetUMat(lbl_8055FA3C);
+    GetUMat(gTedashMaterialIndex);
     MemAllowWhenDisabled();
     MemForbidWhenDisabled();
 }
@@ -403,8 +403,8 @@ void RunTedashCommand(TextElem* e) {
 }
 
 static DashCmd gTedashCommands[11] = {
-    {"cur_material", 0, fn_802B5CC4},
-    {"objects", 0, fn_802B5CAC},
+    {"cur_material", 0, TedashCurMaterialCommand},
+    {"objects", 0, TedashObjectsCommand},
     {"object_clump", 0, ToggleClumpFlag},
     {"mode_button", 0, NextTedashMode},
     {"generate_wmap", 0, TedashGenerateWmap},
@@ -759,7 +759,7 @@ void DrawBrushCellLine(int x, int z, int v, u32 color, f32 h) {
     p.x = CellCentre(x, 2.0f);
     p.y = 0.0f;
     p.z = CellCentre(z, 2.0f);
-    p.y = 0.5f + fn_801DCF48(0, p.x, p.z);
+    p.y = 0.5f + GetHeightfieldHeight(0, p.x, p.z);
     V3 q = p;
     p.y += h;
     f32 w = lbl_80564C88 * (f32)(s16)GetBrushGridSpacing();
@@ -816,7 +816,7 @@ void PaintBrushCell(s16 x, s16 z, int v) {
     }
 }
 
-int fn_802B7694(const V3* hit) {
+int TryStartPaint(const V3* hit) {
     int r = 0;
     if (!gPaintCooldown.Waiting()) {
         gPaintCooldown.Reset();
@@ -833,7 +833,7 @@ void UpdateTerrainPainting(void) {
         if (PickTerrainAtScreen(&hit, 0, 0, GetCameraMatrix(), gTedashCursor.s.x, gTedashCursor.s.y)) {
             if ((gTedashCursor.s.flags & 1) && (gTedashCursor.s.op == 0 || was)) {
                 lbl_8055FA58 = 1;
-                if (fn_802B7694(&hit)) {
+                if (TryStartPaint(&hit)) {
                     gTedashDirtyRect[0] = 0x400;
                     gTedashDirtyRect[2] = 0x400;
                     gTedashDirtyRect[3] = -0x400;
@@ -1174,7 +1174,7 @@ void UnloadRaceAssets(void) {
 void UpdateTedash(void) {
     if (gTedashLayout) {
         HandleCursorInput();
-        SetCurrentGroundSet(GetUMat(lbl_8055FA3C));
+        SetCurrentGroundSet(GetUMat(gTedashMaterialIndex));
         if (gTedashMode != 1 && gTedashObjectLayer != 6) {
             SetSkagOwnerFilter(gTedashObjectLayer);
         }

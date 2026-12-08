@@ -19,7 +19,7 @@ void UISetMenuIndex(s32 a);
 
 void operator delete(void* p);
 
-s32 lbl_8055C390 = -1;
+s32 gRecordsMenuIndex = -1;
 
 ModuleTag lbl_8055F3A8;
 MenuItem lbl_80498EB8;
@@ -27,9 +27,9 @@ u32 lbl_8055F3B0 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 
-void fn_8025C028(struct Window*) { lbl_8055C390 = UIGetMenuIndex(); }
+void SaveRecordsMenuIndex(struct Window*) { gRecordsMenuIndex = UIGetMenuIndex(); }
 
-void fn_8025C04C(void) { UISetMenuIndex(lbl_8055C390); }
+void RestoreRecordsMenuIndex(void) { UISetMenuIndex(gRecordsMenuIndex); }
 
 void MenuDoAchievementsViewer(void);
 void InitializeStuntRecordsScreen(void);
@@ -38,8 +38,8 @@ void InitializeCarSelectionScreen(void);
 // Records menu: achievements, tricks or times until backed out.
 void HandleRecordsMenu(void) {
     MenuItem items[] = {
-        MenuItem(fn_8025C04C),
-        MenuItem(fn_8025C028),
+        MenuItem(RestoreRecordsMenuIndex),
+        MenuItem(SaveRecordsMenuIndex),
         MenuItem("achievements", 0, 0, 0, 0),
         MenuItem("tricks", 0, 0, 1, 0),
         MenuItem("times", 0, 0, 2, 0),

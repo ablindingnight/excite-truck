@@ -74,7 +74,7 @@ void InitializeInputConfig(void) {
     gMenuKeyMap.keys[8] = 0;
 }
 
-void fn_801294FC(int key, int chan) { QueueKey(key | (chan & 0xF) << 12); }
+void QueueJoyKey(int key, int chan) { QueueKey(key | (chan & 0xF) << 12); }
 
 void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
     int key = 0;
@@ -112,7 +112,7 @@ void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
         }
     }
     if (key) {
-        fn_801294FC(key, chan);
+        QueueJoyKey(key, chan);
     }
 }
 
@@ -149,7 +149,7 @@ void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
             if (b) {
                 p->changed = 1;
                 if (!p->prev[i]) {
-                    fn_801294FC(key, chan);
+                    QueueJoyKey(key, chan);
                 }
             }
             p->prev[i] = b;

@@ -117,7 +117,7 @@ void InitializeCarInfo(s32 index, int a, CarDef* d);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
 void fn_801EFC90(XraySusp* p, CarDrawView* c, void** wheels);
 void* CreateWheelMod(const char* cls, s32 index, int i);
-void fn_801EFFF8(void* w);
+void DeleteWheelMod(void* w);
 void PoseWheelFromState(void* w, CarDrawWheel* s, const VecMatrix* f, f32 scale);
 void DrawSpinningWheel(void* w, f32 spin, int mine);
 void UpdateWheelSpin(void* w, f32 spin);
@@ -138,7 +138,7 @@ void WaitForResourceSet(const char* name);
 int ResourceExists(const char* name);
 int SyncOptionBool(int a, const char* name, u8* flag);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
-void* fn_80179CB0(void);
+void* GetPhysMessagePhobs(void);
 ModelInfo* GetModelInfo(s32 model);
 void mrModelUnload(s32 model);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
@@ -177,7 +177,7 @@ extern const f32 WheelTurnAngle;
 extern const f32 lbl_8055EBBC = WheelTurnAngle;  // wheel turn scale
 extern const s32 lbl_8055EBC0 = ARGB(0xFF, 0xFF, 0xFF, 0);
 u8 lbl_8055EBC4;
-CarModel* lbl_8055EBC8;  // the player's own car
+CarModel* gPlayerCarModel;  // the player's own car
 
 u8 gAnimateCockpit = 1;      // draw the cockpit
 
@@ -355,7 +355,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
         SyncOptionBool(1, "draw_player_wheel", &drawWheel);
     }
     if (r->tag == 'PCAR' && GetWorldRaceOpts()->type == 0x180304) {
-        lbl_8055EBC8 = this;
+        gPlayerCarModel = this;
     }
 }
 
@@ -374,15 +374,15 @@ CarModel::~CarModel(void) {
     FreeJoint(shiftLight);
     FreeDriverModel(rider);
     for (i = 0; i < 4; i++) {
-        fn_801EFFF8(wheels[i]);
+        DeleteWheelMod(wheels[i]);
         wheels[i] = 0;
     }
     gCarModels[index] = 0;
     delete xraySusp;
     DecrementLayoutReference(res);
     res = 0;
-    if (lbl_8055EBC8 == this) {
-        lbl_8055EBC8 = 0;
+    if (gPlayerCarModel == this) {
+        gPlayerCarModel = 0;
     }
 }
 
@@ -415,7 +415,7 @@ f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(gCarLighting.al
 
 int fn_801ECC8C(CarModel* m) {
     int r = 0;
-    if (fn_801ECB60(m) || m == lbl_8055EBC8) {
+    if (fn_801ECB60(m) || m == gPlayerCarModel) {
         r = 1;
     }
     return r;
@@ -1029,7 +1029,7 @@ static void CarTexName(char* buf, const char* name, int i) {
 }
 
 void InitAllDashboardGauges(void) {
-    u8* data = (u8*)fn_80179CB0();
+    u8* data = (u8*)GetPhysMessagePhobs();
     CarModel* m;
     for (u32 i = 0; (m = CarAt(i)) != 0; i++) {
         InitializeDashboardGauges(m, data);

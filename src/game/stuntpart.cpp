@@ -47,7 +47,7 @@ s32 GetEfxCarCount(void);
 const StuntCar* GetEfxCar(s32 i);
 f32 EfxRandomFloat(f32 lo, f32 hi);
 void fn_8028DFFC(void);
-void fn_8028E024(void);
+void SortPartSystems(void);
 void SetParticleTimeStep(f32 t);
 void UpdateAllItems(void);
 void DrawParticleSystems(int a);
@@ -60,7 +60,7 @@ void EmitParticleTrail(void* e, const ValVec3* p, const ValVec3* v, f32 spin);
 static inline void EmitCopy(void* e, ValVec3 p, ValVec3 v) { EmitParticles(e, &p, &v); }
 static inline void EmitCopySpin(void* e, ValVec3 p, ValVec3 v, f32 spin) { EmitParticleTrail(e, &p, &v, spin); }
 u8 SetFogEnabled(u8 a);
-void SetBackgroundColor(f32 a, f32 b, f32 c);
+void StoreAndSetFogRange(f32 a, f32 b, f32 c);
 void GetFogRange(f32* a, f32* b, f32* c);
 void GetModelBox(s32 model, f32* box);
 void* GetCameraMatrix(void);
@@ -216,7 +216,7 @@ u32 lbl_8055F920 = ARGB(0xFF, 0xFF, 0, 0);
 StuntEmitters* gStuntEmittersPtr;
 StuntPart* gStuntParts;
 bool lbl_8055F92C;
-u8 lbl_8055F92D;
+u8 gSavedStuntFogEnabled;
 SavedFog gSavedStuntFog;
 
 s32 gStuntAirstreamTexture = -2;  // trail texture
@@ -637,16 +637,16 @@ void fn_802AB770(int idx) {
         z = -1000.0f * p->fogT - jump;
     }
     color = p->fogColor;
-    lbl_8055F92D = SetFogEnabled(1);
+    gSavedStuntFogEnabled = SetFogEnabled(1);
     gSavedStuntFog.color = SetFogColor(color);
     GetFogRange(&gSavedStuntFog.a, &gSavedStuntFog.b, &gSavedStuntFog.c);
-    SetBackgroundColor(z, 1000.0f + z, 1.0f);
+    StoreAndSetFogRange(z, 1000.0f + z, 1.0f);
 }
 
 void RestoreStuntFog(void) {
     SetFogColor(gSavedStuntFog.color);
-    SetBackgroundColor(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);
-    SetFogEnabled(lbl_8055F92D);
+    StoreAndSetFogRange(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);
+    SetFogEnabled(gSavedStuntFogEnabled);
 }
 
 void fn_802AB9E0(f32 t) { SetParticleTimeStep(t); }
@@ -656,7 +656,7 @@ void fn_802AB9E4(void) { UpdateAllItems(); }
 void InitUIStuntEmitters(void) {
     fn_8028DFFC();
     gStuntEmittersPtr = new ("uistuntpart") StuntEmitters;
-    fn_8028E024();
+    SortPartSystems();
 }
 
 void FreeUIStuntEmitters(void) {
@@ -715,17 +715,17 @@ void fn_802ABE58(f32* t, f32* out, u32* color, f32 dt) {
     *out = z;
 }
 
-void fn_802ABFF8(f32 z, u32 color) {
-    lbl_8055F92D = SetFogEnabled(1);
+void SetStuntFog(f32 z, u32 color) {
+    gSavedStuntFogEnabled = SetFogEnabled(1);
     gSavedStuntFog.color = SetFogColor(color);
     GetFogRange(&gSavedStuntFog.a, &gSavedStuntFog.b, &gSavedStuntFog.c);
-    SetBackgroundColor(z, 1000.0f + z, 1.0f);
+    StoreAndSetFogRange(z, 1000.0f + z, 1.0f);
 }
 
 void RestoreUIStuntFog(void) {
     SetFogColor(gSavedStuntFog.color);
-    SetBackgroundColor(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);
-    SetFogEnabled(lbl_8055F92D);
+    StoreAndSetFogRange(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);
+    SetFogEnabled(gSavedStuntFogEnabled);
 }
 
 }  // extern "C"

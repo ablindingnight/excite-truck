@@ -86,7 +86,7 @@ void LoadTrackSolution(void) { gTrackSolGroup = LoadSolFile("track.sol"); }
 
 void SetGameSolGroup(SolGroup* g) { gGameSolGroup = g; }
 
-void fn_801E21BC(void) {
+void StartTrackCollision(void) {
     gTrackCollisionActive = 1;
     SolGroup* g[2];
     g[0] = gTrackSolGroup;

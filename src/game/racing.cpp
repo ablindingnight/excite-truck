@@ -49,7 +49,7 @@ ILayout* LoadOverlayLayout(const char* name);
 }  // extern "C"
 void SetRacingCamera(long, int);
 extern "C" {
-int fn_8026B0C0(int player);
+int IsCameraRacerSlotActive(int player);
 GameUI* GetGameMode(void);
 void DrawBoostGauge(int player);
 void UpdateDashHelper(void);
@@ -508,7 +508,7 @@ void RacingOverlay::Update(void) {
         Enter();
     }
     view = gRaceInfo->view;
-    if (fn_8026B0C0(gRaceInfo->player)) {
+    if (IsCameraRacerSlotActive(gRaceInfo->player)) {
         if (GetGameMode()->vf58()) {
             DrawBoostGauge(gRaceInfo->player);
         }

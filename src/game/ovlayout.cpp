@@ -928,8 +928,8 @@ Layout::~Layout(void) {
 }
 
 
-MoveHandler lbl_8055E20C;
-ResizeHandler lbl_8055E210;
+MoveHandler gMoveHandler;
+ResizeHandler gResizeHandler;
 ScaleHandler lbl_8055E214;
 ChannelHandler<TextElem> lbl_8055E218;
 ChannelHandler<GartElem> lbl_8055E220;
@@ -946,17 +946,17 @@ void Layout::BuildEditRects(void) {
         r = ctx->rects->Add();
         r->Set(0);
         r->target = &arts->a.data[i];
-        r->handler = &lbl_8055E20C;
+        r->handler = &gMoveHandler;
         r = ctx->rects->Add();
         r->Set(1);
         r->target = &arts->a.data[i];
-        r->handler = &lbl_8055E210;
+        r->handler = &gResizeHandler;
     }
     for (int i = 0; i < texts->a.count; i++) {
         r = ctx->rects->Add();
         r->Set(0);
         r->target = &texts->a.data[i];
-        r->handler = &lbl_8055E20C;
+        r->handler = &gMoveHandler;
         r = ctx->rects->Add();
         r->Set(1);
         r->target = &texts->a.data[i];
@@ -970,11 +970,11 @@ void Layout::BuildEditRects(void) {
         r = ctx->rects->Add();
         r->Set(0);
         r->target = &garts->a.data[i];
-        r->handler = &lbl_8055E20C;
+        r->handler = &gMoveHandler;
         r = ctx->rects->Add();
         r->Set(1);
         r->target = &garts->a.data[i];
-        r->handler = &lbl_8055E210;
+        r->handler = &gResizeHandler;
         r = ctx->rects->Add();
         r->Set(2);
         r->target = &garts->a.data[i];

@@ -35,7 +35,7 @@ int UIGetMenuIndex(void);
 ModuleTag lbl_8055F360;
 static MenuItem lbl_80498E68;
 int gNextLessonSet;  // set holding the next lesson
-TutorialChoice lbl_8055F370;
+TutorialChoice gTutorialChoice;
 
 extern "C" {
 
@@ -54,7 +54,7 @@ int GetCurrentLessonSet(void) {
 }
 
 void RefreshTutorialMenu(void) {
-    UISetMenuIndex(lbl_8055F370.index);
+    UISetMenuIndex(gTutorialChoice.index);
     int passed = GetTutorialLevel();
     int count = CountTutorialEvents();
     int total = 0;
@@ -76,16 +76,16 @@ void RefreshTutorialMenu(void) {
 }
 
 int SaveTutorialMenuIndex(int* result) {
-    lbl_8055F370.index = UIGetMenuIndex();
+    gTutorialChoice.index = UIGetMenuIndex();
     return 0;
 }
 
 void HandleTutorialMenu(void) {
     gNextLessonSet = GetCurrentLessonSet();
     int slot = IdentGetCurrentSlot();
-    if (lbl_8055F370.slot != slot) {
-        lbl_8055F370.slot = slot;
-        lbl_8055F370.index = gNextLessonSet;
+    if (gTutorialChoice.slot != slot) {
+        gTutorialChoice.slot = slot;
+        gTutorialChoice.index = gNextLessonSet;
     }
     MenuItem items[] = {
         MenuItem(RefreshTutorialMenu),
@@ -107,7 +107,7 @@ void HandleTutorialMenu(void) {
         }
         int after = GetCurrentLessonSet();
         if (after != before) {
-            lbl_8055F370.index = after;
+            gTutorialChoice.index = after;
         }
     } while (result != -1);
 }

@@ -144,7 +144,7 @@ compiler dropped the code); they are now ordinary global functions that the link
 | ~LinearDroneTMH, ~HermiteDroneTMH (drone), ~XFaderTMH (trackmod), ~AnimDesc (trackobj) | src/game/drone.cpp, trackmod.cpp, trackobj.cpp | empty inline "teardown" call in an otherwise empty dtor body. The target keeps the dtor's own vtable store, which MWCC drops for a truly empty body but keeps once the body had any (later inlined-away) call; the original was probably a compiled-out debug call (same shape as smoke SmokeNop / panelvol DbgLine). Every dtor with that store in the game (actseq, opsound, roadsnd, stunts, tiresnd) has a real body | found 2026-10-28 |
 | ApplyFreeCamPose (cammgr) | src/game/cammgr.cpp | `m[row = 0][*rowp]` (permuter) makes the first store an unfoldable index, which yields the target's `stfsu` to the global matrix. Same store-update shape still open in cammgr fn_80267680 and mrender fn_802C83CC; struct copies and pointer-walking loops produce it naturally elsewhere (camfov fn_80270484), but loop/pointer forms are 5 rows off here | tagged 2026-10-28 |
 | UI API unit (7 tags left: dont_inline/scheduling pragmas; register pin removed 2026-10-31) | src/game/uiapi.cpp | imported raw from upstream; whole file needs a typed rewrite | upstream orangedude27/excite-truck |
-| Spu sound layer (3 tagged sites) | src/game/spu.c | 3 `msg` base pointers into the message pool (SpuBegin, GetSpuSample, fn_802E6264) standing in for pooled string literals. The pool also holds strings of linker-stripped functions, so literals can't reproduce its offsets until the unit owns its .data | upstream orangedude27/excite-truck; Claude 2026-10-24 (its scheduling/dont_inline pragmas were no-ops, removed 2026-10-27) |
+| Spu sound layer (3 tagged sites) | src/game/spu.c | 3 `msg` base pointers into the message pool (SpuBegin, GetSpuSample, UpdateSpuVoices) standing in for pooled string literals. The pool also holds strings of linker-stripped functions, so literals can't reproduce its offsets until the unit owns its .data | upstream orangedude27/excite-truck; Claude 2026-10-24 (its scheduling/dont_inline pragmas were no-ops, removed 2026-10-27) |
 | whole unit (8 tagged sites) | src/game/voicesnd.c | upstream pragmas/register/volatile; typed rewrite pending | upstream orangedude27/excite-truck |
 | whole unit (6 tagged sites) | src/game/carsnd.c | upstream pragmas/register/volatile; typed rewrite pending | upstream orangedude27/excite-truck |
 | whole unit (6 tagged sites) | src/game/unk_8020F3B4.c | upstream pragmas/register/volatile; typed rewrite pending | upstream orangedude27/excite-truck |
@@ -215,7 +215,7 @@ Collision sound's two linker-name lifecycle sites were removed on 2026-12-02. Th
 
 - volatile sweep (each removed in turn, every function compared): bonemgr size/used, cammgr id[12], physics state
   globals, sdmp3 ring fields, crushmaster/ringchal `state` all change code without it (needed / likely genuine
-  shared state). camproj's `const volatile` 61.5f: defining the constant after fn_801EA1FC matches the function
+  shared state). camproj's `const volatile` 61.5f: defining the constant after SetDefaultProjectionFov matches the function
   without volatile but reorders .sdata2 (61.5 must precede the DegToRad literal), so it stays.
 - eventpath FixedArray::RemoveAt `volatile s32&` replaced by a const `Count()` accessor (same code, 2026-10-27);
   sdmp3 Mp3ThreadMain's `volatile u8 decoded` was wrong (removing it improves the function) and is gone.

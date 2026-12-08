@@ -526,6 +526,6 @@ void PostUpdateAllCars(void) {
 
 void fn_801BF1B4(void) {}
 
-void fn_801BF1B8(int car, u8 on) { gMassListFlags[car] = on; }
+void SetMassListFlag(int car, u8 on) { gMassListFlags[car] = on; }
 
 }  // extern "C"

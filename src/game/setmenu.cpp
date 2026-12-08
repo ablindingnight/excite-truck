@@ -45,7 +45,7 @@ public:
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
-void fn_80236900(void);
+void SetUiAnimeForward(void);
 int AreRivalsEnabled(void);
 void UIHideGroup(int id);
 void UIMoveGroup(s32 group, s32 x, s32 y);
@@ -76,7 +76,7 @@ void HideRivalsOption(void) {
 }
 
 int fn_8023C2E4(int) {
-    fn_80236900();
+    SetUiAnimeForward();
     return 1;
 }
 

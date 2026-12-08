@@ -70,7 +70,7 @@ public:
 };
 
 
-extern "C" void fn_80221E7C(void*);
+extern "C" void MarkParentWidgetDirty(void*);
 extern "C" void* GetUIArrowImage(int, int);
 extern "C" void fn_8022E4BC(s32);
 extern "C" void FreeLytFile(s32);

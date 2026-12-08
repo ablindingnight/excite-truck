@@ -38,7 +38,7 @@ void ApplyBoneCmd(BoneCmd* c);
 void BeginOceanMaterial(s32 tex);
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n);
 void EndOceanMaterial(void);
-f32 fn_801DCF48(int a, f32 x, f32 z);  // ground height
+f32 GetHeightfieldHeight(int a, f32 x, f32 z);  // ground height
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 int strcasecmp(const char* a, const char* b);
 }
@@ -654,7 +654,7 @@ void DrawWorldMapAndOcean(GMat* g) {
             x = signX * nearRange;
             f32 signZ = (f32)((k & 2) ? -1 : 1);
             z = signZ * nearRange;
-            y = fn_801DCF48(0, x, z);
+            y = GetHeightfieldHeight(0, x, z);
             c->x = x;
             c->y = y;
             c->z = z;
@@ -664,7 +664,7 @@ void DrawWorldMapAndOcean(GMat* g) {
         for (k = 4; k < 8; k++, c++) {
             z = (f32)((k & 1) ? -1 : 1) * far;
             x = (f32)((k & 2) ? -1 : 1) * far;
-            y = fn_801DCF48(0, z, x);
+            y = GetHeightfieldHeight(0, z, x);
             c->x = z;
             c->y = y;
             c->z = x;

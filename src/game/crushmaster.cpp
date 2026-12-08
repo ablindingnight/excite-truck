@@ -963,9 +963,9 @@ extern "C" {
 int GetViewCar(int view);
 void RestoreCarDamage(RaceCarRec* car);
 void ResetGroundHint(s16* h);
-f32 fn_801DCF48(int a, f32 x, f32 z);  // ground height
+f32 GetHeightfieldHeight(int a, f32 x, f32 z);  // ground height
 void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
-f32 CalculateFrameTime(void);  // race time
+f32 GetTimeToGreenFlag(void);  // race time
 int IsTutorialTaskActive(void);
 int GetPhysPlayerCount(void);
 }  // extern "C"
@@ -999,13 +999,13 @@ inline void CrushMaster::Finish(f32 now) {
 inline void CrushMaster::vf0C(void) {
     f32 now = gPhysicsTime;
     int i;
-    if (!b2B8 && CalculateFrameTime() < 6.75f) {
+    if (!b2B8 && GetTimeToGreenFlag() < 6.75f) {
         b2B8 = 1;
         if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
             sPreRace->Play();
         }
     }
-    if (CalculateFrameTime() >= 0.0f) {
+    if (GetTimeToGreenFlag() >= 0.0f) {
         endTime = now + timeout;
     }
     for (i = 0; i < nCars; i++) {
@@ -1091,7 +1091,7 @@ static inline void SpotDst(ValVec3* dst, const ValVec3* p) {
     dst->x = np.x;
     dst->y = 0.0f;
     dst->z = np.y;
-    dst->y = fn_801DCF48(0, np.x, np.y);
+    dst->y = GetHeightfieldHeight(0, np.x, np.y);
 }
 
 static inline void NormV2(V2* d) {
@@ -1190,7 +1190,7 @@ inline void CrushMaster::vfB8(ZoneResults* r) {
 }
 
 inline void CrushMaster::vf44(void) {
-    if (CalculateFrameTime() < 0.0f && !IsLoadingActive()) {
+    if (GetTimeToGreenFlag() < 0.0f && !IsLoadingActive()) {
         int n = GetHumanPlayerCount();
         int i;
         for (i = 0; i < n; i++) {
@@ -1453,7 +1453,7 @@ inline int CrushMaster::vf3C(int view) {
 struct RVec3;
 extern "C" {
 DeityBlob* GetDeityCarByIndex(int car);
-u8 fn_801B3050(int car);
+u8 GetCarStartSlot(int car);
 void BreakOffDetachedParts(RaceCarRec* car);
 }
 
@@ -1530,7 +1530,7 @@ inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, int d, u32* flags
 static inline void PickSide(CrushTarget* t, int i) {
     f32 a0;
     f32 a1;
-    if (fn_801B3050(i) & 1) {
+    if (GetCarStartSlot(i) & 1) {
         a0 = -20.0f;
         a1 = 0.0f;
     } else {

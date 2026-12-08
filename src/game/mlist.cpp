@@ -141,7 +141,7 @@ struct RenderCtx {
 
 extern "C" {
 void SetScratchOwner(const char* name);
-void fn_801293D0(void);
+void ClearScratchOwner(void);
 void CopyCourseData(void* buf);
 void CopyTextureData(void* buf);
 const PlainValMatrix* GetCameraMatrix(void);
@@ -177,8 +177,8 @@ MList* gDrawnMList;   // list being drawn
 u8 lbl_8055FCDC;       // last cull result
 f32 gLastCullDistance;      // last cull distance
 
-f32 lbl_8055D0A0 = 0.1f;
-f32 lbl_8055D0A4 = 1000.0f;
+f32 gMListNearZ = 0.1f;
+f32 gMListFarZ = 1000.0f;
 
 template <class T>
 inline void Relocate(T*& p, u32 base);
@@ -362,7 +362,7 @@ void ReleaseMList(MList* m) {
 
 void AddMListObject(MList* m, MLObj* o) { m->objs[m->numObjs++] = o; }
 
-void fn_802CD33C(MList* m, int i, int on) {
+void SetMListPieceVisible(MList* m, int i, int on) {
     if (on) {
         m->c.p[i].flags &= ~0x40;
     } else {
@@ -444,9 +444,9 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     PlainValMatrix inv;
     Invert(&inv, &cam);
     f32 aspect;
-    GetProjectionParams(&gMListTanHalfFov, &lbl_8055D0A0, &lbl_8055D0A4, &aspect);
-    f32 zn = lbl_8055D0A0;
-    f32 zf = lbl_8055D0A4;
+    GetProjectionParams(&gMListTanHalfFov, &gMListNearZ, &gMListFarZ, &aspect);
+    f32 zn = gMListNearZ;
+    f32 zf = gMListFarZ;
     f32 s;  // declared before ar, filled after it; t stored first and divided from the read-back (FPR numbering, 2026-11-24)
     F4 p1;
     f32 t = gMListTanHalfFov;
@@ -491,10 +491,10 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
         m->objs[i]->Calc(m);
     }
     CopyCourseData(lbl_804C1480);
-    fn_801293D0();
+    ClearScratchOwner();
 }
 
-void fn_802CDAA8(void) { gDrawnMList = 0; }
+void ClearDrawnMList(void) { gDrawnMList = 0; }
 
 void UpdateMatrixSlot(MList* m, int i, const MMtx* mtx) {
     RenderCtx* ctx = gScratchBuffer;
@@ -582,7 +582,7 @@ void FlushRenderQueue(int pri) {
         }
     }
     fn_802DB2A0();
-    fn_801293D0();
+    ClearScratchOwner();
     for (o = r.first; o < r.end; o++) {
         m->objs[o]->Flush(m);
     }

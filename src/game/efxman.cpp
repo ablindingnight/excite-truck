@@ -290,7 +290,7 @@ void UpdateStuntParts(f32 dt);
 void fn_802AB6D0(void);
 void DrawAllStuntParts(void);
 void ResetArtTiming(void);
-void fn_802AC49C(void);
+void ClearArtAnims(void);
 void InitTrackEffectTables(void);
 void FreeTrackEffectTables(void);
 }
@@ -311,8 +311,8 @@ s32 gEfxCallbackCount;      // callback count
 EfxInfo* gEfxCarTable;
 u32 gEfxRandomSeed;      // random seed
 EfxGlobals gEfxCars;
-EfxEntry lbl_804B3160[8];
-EfxCallback lbl_804B31E0[16];
+EfxEntry gEfxEntries[8];
+EfxCallback gEfxCallbacks[16];
 
 extern "C" {
 
@@ -330,7 +330,7 @@ void InitEfxSystems(void* a) {
 }
 
 void ShutdownEfxSystems(void) {
-    fn_802AC49C();
+    ClearArtAnims();
     FreeShadowVolumes();
     fn_8029261C();
     InitParticleManager();
@@ -491,20 +491,20 @@ EfxCar* GetEfxCar(s32 i) { return &gEfxCars.cars[i]; }
 
 void RegisterEfxCallback(EfxCallback cb) {
     int n = gEfxCallbackCount;
-    lbl_804B31E0[n] = cb;
+    gEfxCallbacks[n] = cb;
     gEfxCallbackCount = n + 1;
 }
 
-u32 fn_80288870(void);
+u32 NextEfxRandom(void);
 
-u32 fn_80287B58(void) { return fn_80288870(); }
+u32 EfxRandom(void) { return NextEfxRandom(); }
 
-u32 EfxRandomMod(u32 n) { return fn_80287B58() % n; }
+u32 EfxRandomMod(u32 n) { return EfxRandom() % n; }
 
 int EfxRandomInt(int lo, int hi) { return lo + EfxRandomMod(hi - lo); }
 
 f32 EfxRandomFloat(f32 lo, f32 hi) {
-    u32 r = fn_80288870() & 0x1FFFF;
+    u32 r = NextEfxRandom() & 0x1FFFF;
     f32 d = hi - lo;
     return lo + d * (r / 131071.0f);
 }
@@ -719,24 +719,24 @@ void SortEfxCars(void) {
                 vis = 1;
             }
         }
-        EfxEntry* e = &lbl_804B3160[i];
+        EfxEntry* e = &gEfxEntries[i];
         e->car = c;
         e->index = i;
         e->dist = best;
         e->active = vis;
     }
-    qsort(lbl_804B3160, gEfxCars.count, sizeof(EfxEntry), CompareEfxEntries);
+    qsort(gEfxEntries, gEfxCars.count, sizeof(EfxEntry), CompareEfxEntries);
 }
 
 void RunEfxCallbacks(void) {
     for (int i = 0; i < gEfxCallbackCount; i++) {
-        lbl_804B31E0[i](lbl_804B3160, gEfxCars.count);
+        gEfxCallbacks[i](gEfxEntries, gEfxCars.count);
     }
 }
 
 void SetRandomSeed(u32 seed) { gEfxRandomSeed = seed; }
 
-u32 fn_80288870(void) {
+u32 NextEfxRandom(void) {
     gEfxRandomSeed = (gEfxRandomSeed * 0x12B9B0A1 + 0x1CCE8AC1) & 0x7FFFFFFF;
     return gEfxRandomSeed;
 }

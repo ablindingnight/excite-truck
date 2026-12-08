@@ -55,10 +55,10 @@ int GetViewCar(int view);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void DrawOutlinedTextF(s32 font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
 int AreRivalsEnabled(void);
-TagReg* fn_8027ABF8(s32 id);
-int fn_8027AC50(TagReg* r);
+TagReg* FindCarRegEntry(s32 id);
+int IsRegUserActive(TagReg* r);
 s32 GetRegUserSlot(TagReg* r);
-int fn_8027AC80(TagReg* r);
+int IsRegUserListed(TagReg* r);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 
@@ -176,12 +176,12 @@ void DrawCarPlaceTags(void) {
             s32 me;
             id = c->regId;
             me = GetCarInfo(GetViewCar(-1))->regId;
-            if (fn_8027AC50(fn_8027ABF8(me))) {
-                if (id == GetRegUserSlot(fn_8027ABF8(me))) {
+            if (IsRegUserActive(FindCarRegEntry(me))) {
+                if (id == GetRegUserSlot(FindCarRegEntry(me))) {
                     DrawCarGemIcon(car, 3, b);
                 }
-            } else if (fn_8027AC80(fn_8027ABF8(me))) {
-                if (id == fn_8027ABF8(me)->regId) {
+            } else if (IsRegUserListed(FindCarRegEntry(me))) {
+                if (id == FindCarRegEntry(me)->regId) {
                     DrawCarGemIcon(car, 2, b);
                 }
             }

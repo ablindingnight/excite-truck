@@ -50,7 +50,7 @@ int fn_802C9A68(void);
 int IsLetterbox(void);
 int IsWidescreen(void);
 s32 GetMilliseconds(void);  // milliseconds
-f32 CalculateTimeDelta(void);  // seconds
+f32 GetElapsedSeconds(void);  // seconds
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 extern s32 gLayoutWidth;  // layout width
@@ -376,7 +376,7 @@ void SetUIPulsePhase(f32 t, f32 period) {
     gUIPulsePhase = period - gUIPulsePhase;
 }
 
-f32 fn_80230DF4(f32 t, f32 period) {
+f32 GetUIPulseWave(f32 t, f32 period) {
     f32 m = fmod(t + gUIPulsePhase, period);
     if (m < 0.0f) {
         m += period;
@@ -394,14 +394,14 @@ f32 fn_80230E54(f32 now, f32 period) {
     if (t < 0.5f) {
         return t;
     }
-    return fn_80230DF4(now, period);
+    return GetUIPulseWave(now, period);
 }
 
 void UpdateUIPulse(int real) {
     if (real == 1) {
         SetUIPulsePhase(GetMilliseconds() / 1000.0f, 2.0f);
     } else {
-        SetUIPulsePhase(CalculateTimeDelta(), 2.0f);
+        SetUIPulsePhase(GetElapsedSeconds(), 2.0f);
     }
 }
 
@@ -412,7 +412,7 @@ f32 GetUIPulse(int real) {
     if (real == 1) {
         return fn_80230E54(GetMilliseconds() / 1000.0f, 2.0f);
     }
-    return fn_80230E54(CalculateTimeDelta(), 2.0f);
+    return fn_80230E54(GetElapsedSeconds(), 2.0f);
 }
 
 void fn_80230F6C(u32* color) { *color = 0xFFFFCA44; }

@@ -8,7 +8,7 @@ void UIHideGroup(int i);
 void UIShowGroup(int i);
 void UIMoveGroup(int i, int dx, int dy);
 f32 GetUIFrameTime(void);
-s32 fn_80221EA8(u8* item);  // the menu item index of a widget
+s32 GetControlGroup(u8* item);  // the menu item index of a widget
 }
 
 // Odd smoothstep: -1 below -1, 1 above 1.

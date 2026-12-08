@@ -126,8 +126,8 @@ struct Signal {
 
 static u8 lbl_80507600[0x40];
 static TagInfo gMp3TagInfo;
-static Res lbl_805076A0[3];
-static Drive lbl_805076B8;
+static Res gMp3Resources[3];
+static Drive gSdDrive;
 static DriveCache lbl_805076C4;
 static u8 lbl_805076D8[0x140];
 static u8 lbl_80507818[0x1000];
@@ -312,24 +312,24 @@ void InitializeDriveCache(void) {
     c->a = 4;
     c->b = 4;
     c->c = 1;
-    lbl_805076B8.cache = c;
+    gSdDrive.cache = c;
     if (VFInit(0x20000)) {
         GamePanic("FAInit fails");
     }
     if (VFSetMediaCallback(0, ReportSdCardInsertion, ReportSdCardRemoval)) {
         GamePanic("FARegistCB fails");
     }
-    if (VFAttachDrive(0, 0, 0, &lbl_805076B8)) {
+    if (VFAttachDrive(0, 0, 0, &gSdDrive)) {
         GamePanic("FAAttach fails");
     }
-    gSdInserted = (lbl_805076B8.flags >> 4) & 1;
+    gSdInserted = (gSdDrive.flags >> 4) & 1;
 }
 
 void HandleDriveRemovalErrors(void) {
-    if (VFUnmountDrive(lbl_805076B8.letter, 1)) {
+    if (VFUnmountDrive(gSdDrive.letter, 1)) {
         DebugPrint("FAUnmount fails");
     }
-    if (VFDetachDrive(lbl_805076B8.letter)) {
+    if (VFDetachDrive(gSdDrive.letter)) {
         GamePanic("FADetach fails");
     }
 }
@@ -466,8 +466,8 @@ Mp3Reader* LoadMp3Track(int idx, s32* size) {
     Mp3Reader* r = 0;
     if (idx <= -2) {
         k = -2 - idx;
-        if (k >= 0 && k < 3 && lbl_805076A0[k].data) {
-            r = CreateMemoryReader((u8*)lbl_805076A0[k].data, lbl_805076A0[k].size);
+        if (k >= 0 && k < 3 && gMp3Resources[k].data) {
+            r = CreateMemoryReader((u8*)gMp3Resources[k].data, gMp3Resources[k].size);
         }
         if (r) {
             strncpy(gMp3TagInfo.title, "", 0x1F);
@@ -1187,7 +1187,7 @@ void WaitForMp3TrackAbort(void) {
 }
 
 void LoadMp3Resource(int slot, const char* name) {
-    Res* res = &lbl_805076A0[slot];
+    Res* res = &gMp3Resources[slot];
     u32 ver = 0;
     u32 size = 0;
     void* p = ResourceGet(name, 'MMP3', &ver, &size, 0, 0);

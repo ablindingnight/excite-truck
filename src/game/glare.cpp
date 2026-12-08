@@ -18,7 +18,7 @@ GXRenderModeObj* GetGxRenderMode(void);
 void* AllocDynData(u32 size);  // frame allocation
 void SetupTextureStage0(void);
 void EndGlareTev(void);
-void fn_802D3360(void);
+void ResetGxState(void);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -241,7 +241,7 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     }
 }
 
-void fn_802DE774(void) { gGlareStreaks.count = 0; }
+void ClearGlareStreaks(void) { gGlareStreaks.count = 0; }
 
 void ConfigureGraphicsPipeline(void) {
     GXVtxDescList desc[4] = {{(GXAttr)9, (GXAttrType)2}, {(GXAttr)0xD, (GXAttrType)2}, {(GXAttr)0xB, (GXAttrType)2}, {(GXAttr)0xFF, (GXAttrType)0}};
@@ -267,7 +267,7 @@ void ConfigureGraphicsPipeline(void) {
 
 void EndGlare(void) {
     EndGlareTev();
-    fn_802D3360();
+    ResetGxState();
 }
 
 }  // extern "C"

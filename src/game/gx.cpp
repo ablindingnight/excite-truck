@@ -303,7 +303,7 @@ static const u16 lbl_8055FD08 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FD0A = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FD0C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 PointLight lbl_804CA088[7];
-GXLightObj lbl_804CA118[7];
+GXLightObj gGxLightObjs[7];
 PlainValMatrix lbl_804CA2D8;
 s64 gDrawSyncTime;   // draw sync time
 u8 lbl_8055FD18;
@@ -323,25 +323,25 @@ s32 gGxRetraceCount;   // retraces
 s32 gBlackFrameCount;   // black frames
 s32 gGxRetracesSinceFlip;   // retraces since flip
 u8 gScanlineEffect;    // scanline effect
-void* lbl_8055FD54;
+void* gGxAmbientMap;
 void* lbl_8055FD58;
 void* lbl_8055FD5C;
 u8 gGxDestinationAlpha;    // dst alpha
 GXRenderModeObj* gRenderMode;
 void* gGxFifoBuffer;  // fifo buffer
-GXFifoObj* lbl_8055FD6C;
+GXFifoObj* gGxFifo;
 u8 gGxModelViewDirty;    // camera dirty
 u32 gGxLastFlags;   // flags last applied
 u8 lbl_8055FD78;
 s32 lbl_8055FD7C;
 void (*gTevCleanup)(void);  // tev cleanup
-u8 lbl_8055FD84;
-u8 lbl_8055FD85;
+u8 gGxLightingDirty;
+u8 gGxAppliedLighting;
 u16 gGxBlendMode;   // blend
-u16 lbl_8055FD88;
+u16 gGxAppliedBlendMode;
 s32 gGxLightSet;   // light set
 u8 gScreenshotRunning;    // screenshot running
-u8 lbl_8055FD91;
+u8 gGxAppliedAlphaRef;
 s32 gDynDataUsed;   // dynamic data used
 s32 gDynDataMaxUsed;   // max dynamic data
 s32 lbl_8055FD9C;
@@ -651,7 +651,7 @@ void fn_802CF5D0(void) {}
 
 void ResetAlphaCompare(void) {
     gGxAlphaRef = 0;
-    lbl_8055FD91 = 0;
+    gGxAppliedAlphaRef = 0;
     GXSetAlphaCompare((GXCompare)4, (u8)0, (GXAlphaOp)1, (GXCompare)0, (u8)0);
 }
 
@@ -686,7 +686,7 @@ void InitializeGraphicsSystem(void) {
     InitializeTextureArray();
     fn_80127468();
     gGxFifoBuffer = new ("fifo_buf") u8[0x300000];
-    lbl_8055FD6C = GXInit((void*)gGxFifoBuffer, (u32)0x300000);
+    gGxFifo = GXInit((void*)gGxFifoBuffer, (u32)0x300000);
     InitVertexFormats();
     InitializeGraphicsContext();
     fn_80127468();
@@ -725,7 +725,7 @@ void InitializeGraphicsSystem(void) {
 
 inline GXLightSet::GXLightSet(void) {}
 
-int fn_802CF834(void) { return gExternalFrameBuffer.cur != 0; }
+int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 
 void SetAmbientColor(u8 r, u8 g, u8 b);
 void SetGxAmbientColor(u8 r, u8 g, u8 b);
@@ -817,9 +817,9 @@ void InitializeGraphicsContext(void) {
     cam.origin.z = 0.0f;
     SetGxCamera(&cam);
     UseGxLightSet(0);
-    lbl_8055FD85 = 1;
+    gGxAppliedLighting = 1;
     gGxLightingOn = 0;
-    lbl_8055FD84 = 1;
+    gGxLightingDirty = 1;
     SetGxRenderFlags(0x17);
     DirtyAllGxState();
     SetBlendMode(lbl_8055FD0A);
@@ -896,7 +896,7 @@ void SetupGraphicsFifo(void) {
     void* base = GXGetFifoBase((const GXFifoObj*)&fifo);
     u32 size = GXGetFifoSize((const GXFifoObj*)&fifo);
     GXAbortFrame();
-    lbl_8055FD6C = GXInit((void*)base, (u32)size);
+    gGxFifo = GXInit((void*)base, (u32)size);
     InitializeGraphicsContext();
     VIConfigure((const GXRenderModeObj*)gRenderMode);
 }
@@ -1077,7 +1077,7 @@ void SetGxCamera(const PlainValMatrix* cam) {
     gGxCameraSide.z *= inv;
 }
 
-void fn_802D050C(void* p) { lbl_8055FD54 = p; }
+void SetGxAmbientMap(void* p) { gGxAmbientMap = p; }
 
 s32 AddLightSet(const PlainValMatrix* view) {
     s32 n = gGxLightSetCount;
@@ -1402,7 +1402,7 @@ void UpdateRenderState(void) {
         }
         if (d & 0x80) {
             ApplyBlend();
-            lbl_8055FD88 = gGxBlendMode;
+            gGxAppliedBlendMode = gGxBlendMode;
             gGxTexState.dirty = 1;
         }
         if (d & 0x100) {
@@ -1410,13 +1410,13 @@ void UpdateRenderState(void) {
         }
         gGxLastFlags = gGxRenderFlags;
     }
-    if (gGxAlphaRef != lbl_8055FD91) {
+    if (gGxAlphaRef != gGxAppliedAlphaRef) {
         GXSetAlphaCompare((GXCompare)4, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
-        lbl_8055FD91 = gGxAlphaRef;
+        gGxAppliedAlphaRef = gGxAlphaRef;
     }
-    if (gGxBlendMode != lbl_8055FD88) {
+    if (gGxBlendMode != gGxAppliedBlendMode) {
         ApplyBlend();
-        lbl_8055FD88 = gGxBlendMode;
+        gGxAppliedBlendMode = gGxBlendMode;
         gGxTexState.dirty = 1;
     }
     if (lbl_8055FE58) {
@@ -1442,9 +1442,9 @@ void UpdateRenderState(void) {
         GXSetChanAmbColor((GXChannelID)0, (GXColor)gGxLight.color);
         GXSetChanAmbColor((GXChannelID)2, (GXColor)k);
     }
-    if (gGxLightingOn != lbl_8055FD85 || lbl_8055FD84) {
-        lbl_8055FD85 = gGxLightingOn;
-        lbl_8055FD84 = 0;
+    if (gGxLightingOn != gGxAppliedLighting || gGxLightingDirty) {
+        gGxAppliedLighting = gGxLightingOn;
+        gGxLightingDirty = 0;
         if (gGxTexState.mode == 0) {
             gGxTexState.dirty = 1;
         }
@@ -1536,7 +1536,7 @@ void SetupGxLights(void) {
     d.z *= inv;
     if (gGxPointLightCount > 0) {
         PointLight* p = lbl_804CA088;
-        GXLightObj* o = lbl_804CA118;
+        GXLightObj* o = gGxLightObjs;
         for (int i = 0; i < gGxPointLightCount; i++) {
             SetupLightWithDirection(o, &d, &p->pos, p->color, p->radius);
             p++;
@@ -1544,12 +1544,12 @@ void SetupGxLights(void) {
         }
         lbl_8055FDCC = gGxPointLightCount;
     } else {
-        SetupLightWithDirection(lbl_804CA118, &d, &gGxLight.dir, ScaleColor(gGxLight.amb, gGxLight.scale), 64.0f);
+        SetupLightWithDirection(gGxLightObjs, &d, &gGxLight.dir, ScaleColor(gGxLight.amb, gGxLight.scale), 64.0f);
         lbl_8055FDCC++;
     }
     u32 mask = 0;
     int i;
-    GXLightObj* o = lbl_804CA118;
+    GXLightObj* o = gGxLightObjs;
     for (i = 0; i < lbl_8055FDCC; i++) {
         u32 bit = 2 << i;
         GXLoadLightObjImm((const GXLightObj*)o, (GXLightID)bit);
@@ -1860,7 +1860,7 @@ void SetupChannelOne(void) {
 
 static inline bool TexChanged(void) { return memcmp(&gGxAppliedTexState, &gGxTexState, sizeof(TexState)) != 0; }
 
-void fn_802D2B0C(void) {
+void ApplyGxTexState(void) {
     if (!gShadowAlphaPass && TexChanged()) {
         if (gTevCleanup) {
             gTevCleanup();
@@ -1917,7 +1917,7 @@ void fn_802D2B0C(void) {
     UpdateModelViewMatrix();
 }
 
-V3* fn_802D2D04(void) { return &gGxLight.dir; }
+V3* GetGxLightDir(void) { return &gGxLight.dir; }
 
 GXRenderModeObj* GetGxRenderMode(void) { return gRenderMode; }
 
@@ -1982,23 +1982,23 @@ void SetDestinationAlpha(u8 a) {
     GXSetDstAlpha((GXBool)1, (u8)a);
 }
 
-void fn_802D307C(void) {
+void SetHalfIndTexMtx(void) {
     f32 m[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
     GXSetIndTexMtx((GXIndTexMtxID)1, m, (s8)1);
 }
 
 void fn_802D30DC(void* p) { lbl_8055FD5C = p; }
 
-void* fn_802D30E4(void) { return (u8*)lbl_8055FD54 + 0x24; }
+void* GetAmbientMapTexObj(void) { return (u8*)gGxAmbientMap + 0x24; }
 
-void* fn_802D30F0(void) { return (u8*)gBoundEnvMap + 0x24; }
+void* GetEnvMapTexObj(void) { return (u8*)gBoundEnvMap + 0x24; }
 
-void* fn_802D30FC(void) { return fn_802D30F0(); }
+void* fn_802D30FC(void) { return GetEnvMapTexObj(); }
 
-void* fn_802D3100(void) { return fn_802D30F0(); }
+void* fn_802D3100(void) { return GetEnvMapTexObj(); }
 
 void* fn_802D3104(void) {
-    fn_802D307C();
+    SetHalfIndTexMtx();
     return (u8*)lbl_8055FD5C + 0x24;
 }
 
@@ -2010,9 +2010,9 @@ void* fn_802D3134(void) { return fn_802D3104(); }
 
 void* fn_802D3138(void) { return (u8*)lbl_8055FD58 + 0x24; }
 
-void fn_802D3144(void) {
+void ApplyGxBlendMode(void) {
     ApplyBlend();
-    lbl_8055FD88 = gGxBlendMode;
+    gGxAppliedBlendMode = gGxBlendMode;
     gGxTexState.dirty = 1;
 }
 
@@ -2044,9 +2044,9 @@ void SetupRenderState(void) {
     GXSetTevOp((GXTevStageID)0, (GXTevMode)0);
 }
 
-void fn_802D3360(void) {
+void ResetGxState(void) {
     ResetAlphaCompare();
-    lbl_8055FD84 = 1;
+    gGxLightingDirty = 1;
     gGxTexState.dirty = 1;
     DirtyAllGxState();
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x3C, (GXBool)0, (u32)0x7D);
@@ -2245,7 +2245,7 @@ void DrawVisTestQuad(VisTest* t, f32 r, const V3* c, const V3* a, const V3* b, u
     DrawColVtxTriangles(v, 4, i, 6);
 }
 
-void fn_802D3D50(void) {
+void ClearGxFogRange(void) {
     gGxFog.range = 0;
     gGxFog.dirty = 1;
 }
@@ -2284,7 +2284,7 @@ void SetScanlineEffect(u8 on) {
 
 int IsTakingScreenshot(void) { return gScreenshotTile >= 0; }
 
-void fn_802D3ECC(u16 blend) { gGxBlendMode = blend; }
+void SetGxBlendMode(u16 blend) { gGxBlendMode = blend; }
 
 }  // extern "C"
 

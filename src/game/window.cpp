@@ -534,11 +534,11 @@ void MoveWindowMenuCursor(Window* win, int horizontal, int negative) {
 
 void MoveMenuHorizontal(Window* win) { MoveWindowMenuCursor(win, 1, 0); }
 
-void fn_802180BC(Window* win) { MoveWindowMenuCursor(win, 1, 1); }
+void MoveMenuHorizontalBack(Window* win) { MoveWindowMenuCursor(win, 1, 1); }
 
 void MoveMenuVertical(Window* win) { MoveWindowMenuCursor(win, 0, 0); }
 
-void fn_802180D4(Window* win) { MoveWindowMenuCursor(win, 0, 1); }
+void MoveMenuVerticalBack(Window* win) { MoveWindowMenuCursor(win, 0, 1); }
 
 void SetMenuIndex(Window* win, int i) {
     if (i < 0 || i >= win->menuCount) {

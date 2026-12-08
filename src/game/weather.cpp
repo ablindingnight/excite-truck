@@ -138,7 +138,7 @@ void UpdateWeatherLightning(void) {
     }
 }
 
-void fn_801E1D20(void) { gWeatherLoaded = 0; }
+void ClearWeatherLoaded(void) { gWeatherLoaded = 0; }
 
 void InvalidateWeatherSettings(void) { gWeatherLoaded = 0; }
 

@@ -467,7 +467,7 @@ void DestroyProxer(void) {
     gProxerPtr = 0;
 }
 
-void fn_80137904(void) { gProxer->Build(); }
+void BuildProxer(void) { gProxer->Build(); }
 
 }  // extern "C"
 

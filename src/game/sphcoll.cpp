@@ -206,7 +206,7 @@ void DrawPMeshWireframe(u8* p, u32 a);
 u8* LoadPMesh(const char* name);
 int RaycastPMesh(u8* m, const RVec3* org, const RVec3* dir, f32* t, RVec3* nrm);  // pmesh.cpp (PMesh*, PVec3: same layouts)
 void ReleaseResourceWithCallback(void* a, void* fn, int b);
-void fn_801796EC(int kind, void* msg, int size);
+void AppendPhysEvent(int kind, void* msg, int size);
 void fn_801D0650(u8* p);
 void fn_801D06C4(u8* p);
 int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u32 b, f32 r);
@@ -510,7 +510,7 @@ public:
 extern "C" {
 HitRules* GetGameMode(void);
 f32 fn_8018AE7C(u8* car);
-void fn_802C1A0C(PlayerCtx* c, int car);
+void DestroyTree(PlayerCtx* c, int car);
 }
 
 // Resolves one contact between volumes p and q at point x along normal n (pointing into p) with compression s:
@@ -715,7 +715,7 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
                 J.z *= sc;
                 PlayerCtx* ctx = (PlayerCtx*)VE(q)->v30();
                 int was = ctx->Get();
-                fn_802C1A0C(ctx, ((CarBody*)pb)->index);
+                DestroyTree(ctx, ((CarBody*)pb)->index);
                 int now = ctx->Get();
                 if (was && !now) {
                     ctx->Set(was);
@@ -847,7 +847,7 @@ int CollideSpheresAt(CollShape* p, const f32* cv, CollShape* q, const f32* dv, u
     return hit;
 }
 
-extern "C" int fn_801E9F08(u8* hint, const f32* at, RVec3* pos, RVec3* n, int* surf, f32 maxDist);
+extern "C" int ProjectPointToGround(u8* hint, const f32* at, RVec3* pos, RVec3* n, int* surf, f32 maxDist);
 
 // Sphere (centre c, radius r) on the ground: every track-mesh hit pushes via CollideSphereWithPoint; then the
 // ground contact gives a spring impulse, a clamped friction force (with d, the slip accumulator, nudged
@@ -874,7 +874,7 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
             CollideSphereWithPoint(p, c, h, 0x6E, 0, r);
         }
     }
-    if (fn_801E9F08((u8*)o->hint, c, &pt, &nrm, &surf, r)) {
+    if (ProjectPointToGround((u8*)o->hint, c, &pt, &nrm, &surf, r)) {
         f32 dx = c[0] - pt.x;
         f32 dy = c[1] - pt.y;
         f32 dz = c[2] - pt.z;
@@ -2327,7 +2327,7 @@ void BoxSphereShape::vf14(void) {
     at.x = this->f34.x;
     at.y = this->f34.y;
     at.z = this->f34.z;
-    if (fn_801E9F08((u8*)rb->hint, &at.x, &pos, &nrm, &surf, SphAdd(1.5f, this->radius))) {
+    if (ProjectPointToGround((u8*)rb->hint, &at.x, &pos, &nrm, &surf, SphAdd(1.5f, this->radius))) {
         if (surf == 7) {
             if (!this->b4C) {
                 rb->VelAt(&v, &pos);
@@ -3729,7 +3729,7 @@ void SetStaticCollEnabled(StaticCollObject* p, u32 v) {
         OnMsg m;
         m.id = p->f38;
         m.on = v;
-        fn_801796EC(0xC, &m, 8);
+        AppendPhysEvent(0xC, &m, 8);
         p->b40 = v;
     }
 }

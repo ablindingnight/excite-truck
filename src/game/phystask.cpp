@@ -64,7 +64,7 @@ void UpdateWeatherEffects(void);
 void ProcessLapCrossings(void);
 void fn_80265D88(void);
 void NotifyPhysicsPaused(void);
-void fn_801777A8(void);
+void RestartPhysListeners(void);
 void SetFrameCount(s32 frame);
 void fn_801279D0(void);
 void fn_80179D8C(void* p, s32 pos);
@@ -80,7 +80,7 @@ void DeleteMemStream(s32 s);
 int fn_80278820(void);
 int fn_802787FC(void);
 s32 GetPhysicsSpeedMode(void);
-f32 fn_80176A2C(void);
+f32 GetSlowMotionScale(void);
 int fn_80265D64(void);
 s64 __div2i(s64 a, s64 b);
 void SetCameraNextTarget(int car, int view);
@@ -123,7 +123,7 @@ void FinishTrackObjects(void);
 void LoadTrackSolution(void);
 void InitializeCornerPool(void);
 void CreateReplay(void);
-void fn_801E21BC(void);
+void StartTrackCollision(void);
 void AllocExternalImpulseTable(int n);
 void InitializeCameraManager(int nViews);  // camera manager start-up; retail passes the view count, the callee ignores it
 void* MemAllocType1(const char* tag, s32 size);
@@ -310,11 +310,11 @@ s32 gPhobCount;
 s32 gNextPhob;
 s32 lbl_8055E440;
 s32 gPhysViewCount;
-s32 lbl_8055E448;
+s32 gPhysMessageSerial;
 u8 gCarSetupsPending;
 StatePacket* gPhysMessage;
-PhobMsg* lbl_8055E454;
-s32 lbl_8055E458;
+PhobMsg* gCurrentPhobMsg;
+s32 gFramesSincePause;
 u8 lbl_8055E45C;
 u8 lbl_8055E45D;
 u8 lbl_8055E45E;
@@ -338,19 +338,19 @@ s32 lbl_8055A300 = -1;
 
 s32 gPlayerCarIndices[4];  // view -> car
 ViewMsg gPlayerButtonEvents[4];
-PhysStats lbl_804305C0;
+PhysStats gPhysStats;
 f32 gWorldMorphWeights[75];
 f32 gPrevWorldMorphWeights[76];
-RaceCarRec* lbl_80430830[8];
+RaceCarRec* gRaceCarRecs[8];
 PhysClock gPhysicsClock;
-MsgBuf lbl_80430870;
+MsgBuf gPhysMsgBuffer;
 struct MsgBuf2 {
     s32 len;          // offset 0x0
     u8 data[0x1000];  // offset 0x4
     s32 f1004;        // offset 0x1004
 };
 
-MsgBuf lbl_80431874;
+MsgBuf gPhysEventBuffer;
 MsgBuf2 lbl_80432878;
 HistEntry lbl_80433880[8];
 Phob* gActivePhobs[0x200];
@@ -489,7 +489,7 @@ void UpdatePhysicsTick(void) {
     int net;
     fn_80176A6C();
     ApplyPhysicsPauseRequest();
-    lbl_8055E458 = gPhysicsPaused ? 0 : lbl_8055E458 + 1;
+    gFramesSincePause = gPhysicsPaused ? 0 : gFramesSincePause + 1;
     UpdateDebugCamera(1);
     lbl_8055E45D = lbl_8055E45C;
     lbl_8055E45F = lbl_8055E45E;
@@ -500,7 +500,7 @@ void UpdatePhysicsTick(void) {
         gPhysicsPaused = 1;
     }
     const u8 paused = gPhysicsPaused;
-    lbl_80430870.len = 0;
+    gPhysMsgBuffer.len = 0;
     fn_80265D84();
     ProcessGreenFlagActivation();
     UpdateJumpCams();
@@ -635,7 +635,7 @@ PhobType* FindPhobType(u32 type) {
 Phob* CreatePhobOfType(PhobMsg* m, s32 pos) {
     Phob* p = 0;
     PhobType* t;
-    lbl_8055E454 = m;
+    gCurrentPhobMsg = m;
     t = FindPhobType(m->type);
     if (t) {
         if (t->create) {
@@ -652,7 +652,7 @@ Phob* CreatePhobOfType(PhobMsg* m, s32 pos) {
     } else {
         GamePanic("Can't find phobtype %s", FourCCToString(m->type));
     }
-    lbl_8055E454 = 0;
+    gCurrentPhobMsg = 0;
     return p;
 }
 
@@ -756,7 +756,7 @@ int HandlePhysicsTiming(PhysClock* c) {
         return 1;
     }
     if (GetPhysicsSpeedMode() == 2) {
-        f32 speed = fn_80176A2C();
+        f32 speed = GetSlowMotionScale();
         s64 now = GetMicroseconds();
         s32 d = (s32)(now - c->last);
         f32 tick;
@@ -860,7 +860,7 @@ extern "C" void vf4C__9CollShapeFv(void) {}
 
 void CollVolume::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {}  // empty; in every collision vtable
 
-PhysStats* GetPhysStats(void) { return &lbl_804305C0; }
+PhysStats* GetPhysStats(void) { return &gPhysStats; }
 
 IdealFollower* GetUtilCenterline(void) { return gUtilCenterLine; }
 
@@ -974,7 +974,7 @@ void InitializeRacePhysics(s32 stream) {
     gPhobArray = new ("phob_list") Phob*[0x200];
     LoadTrackSolution();
     for (i = 0; i < 8; i++) {
-        lbl_80430830[i] = 0;
+        gRaceCarRecs[i] = 0;
     }
     lbl_8055E45E = 0;
     lbl_8055E45F = 0;
@@ -982,8 +982,8 @@ void InitializeRacePhysics(s32 stream) {
     lbl_8055E45D = 0;
     gPhobCount = 0;
     lbl_80432878.len = 0;
-    lbl_80430870.len = 0;
-    lbl_80431874.len = 0;
+    gPhysMsgBuffer.len = 0;
+    gPhysEventBuffer.len = 0;
     s = CreateMemStream(stream);
     InitializeCornerPool();
     fn_80127464();
@@ -999,11 +999,11 @@ void InitializeRacePhysics(s32 stream) {
     fn_80127464();
     DeleteMemStream(s);
     CreateReplay();
-    fn_801E21BC();
+    StartTrackCollision();
     fn_80127464();
     AllocExternalImpulseTable(0x200);
     int n = gPhysPlayerCount;
-    lbl_8055E448 = 0;
+    gPhysMessageSerial = 0;
     gPhysViewCount = lbl_8055E440 = n > 1 ? n : 1;
     InitializeCameraManager(gPhysViewCount);
     gPhysMessage = (StatePacket*)MemAllocType1("PhysMessage", gPhysMessageSize + 0x2EE8);
@@ -1023,7 +1023,7 @@ void InitializeRacePhysics(s32 stream) {
 void fn_80179110(void) {
     fn_801B2C6C();
     fn_801B5354();
-    lbl_8055E448++;
+    gPhysMessageSerial++;
 }
 
 void fn_80179140(void) {
@@ -1084,20 +1084,20 @@ void CleanupRaceSession(void) {
 
 void fn_801792F4(void* g) { SetGameSolGroup(g); }
 
-PhobMsg* fn_801792F8(void) { return lbl_8055E454; }
+PhobMsg* GetCurrentPhobMsg(void) { return gCurrentPhobMsg; }
 
-s32 fn_80179300(void) { return lbl_8055E458; }
+s32 GetFramesSincePause(void) { return gFramesSincePause; }
 
-void fn_80179308(void) { lbl_8055E448++; }
+void BumpPhysMessageSerial(void) { gPhysMessageSerial++; }
 
-s32 fn_80179318(void) { return lbl_8055E448; }
+s32 GetPhysMessageSerial(void) { return gPhysMessageSerial; }
 
 void ResetRacePhysics(void) {
     int i;
     gNextPhob = 0;
     gPhysicsTickAlpha = 1.0f;
     gCarSetupsPending = 0;
-    lbl_8055E458 = 0;
+    gFramesSincePause = 0;
     ResetTrackSurfaceData();
     if (IsReplayActive()) {
         MakeRandomSeeds(lbl_8055E418);
@@ -1138,7 +1138,7 @@ void ResetRacePhysics(void) {
     if (!fn_80265D64()) {
         gPhysicsClock.Reset();
     }
-    lbl_8055E448++;
+    gPhysMessageSerial++;
     ActivateAiCars();
     ResetAwardsForRace();
     fn_801D481C();
@@ -1146,7 +1146,7 @@ void ResetRacePhysics(void) {
     ResetRaceMusic();
     ResetLightning();
     fn_801D0ED4();
-    fn_801777A8();
+    RestartPhysListeners();
 }
 
 void RunPhysicsTicks(void) {
@@ -1159,20 +1159,20 @@ void RunPhysicsTicks(void) {
     }
 }
 
-void fn_80179588(void) {
+void StartReplayAndPauseAwards(void) {
     StartReplayPlayback();
     fn_801AED5C();
     PauseAwardsIfEnabled();
 }
 
-void fn_801795B0(void) {
+void EndReplayAndResumeAwards(void) {
     EndReplayPlayback();
     ResumeAwards();
     fn_801AED68();
 }
 
 void RegisterRaceCar(RaceCarRec* r, int i) {
-    lbl_80430830[i] = r;
+    gRaceCarRecs[i] = r;
     if (r->f1F0 == 0x50) {
         gPlayerCarIndices[r->ident.b6C & 3] = i;
     }
@@ -1180,7 +1180,7 @@ void RegisterRaceCar(RaceCarRec* r, int i) {
 
 RaceCarRec* GetRaceCarRec(int i) {
     if (i < 8) {
-        return lbl_80430830[i];
+        return gRaceCarRecs[i];
     }
     return 0;
 }
@@ -1209,9 +1209,9 @@ void fn_801796BC(u8 v) { lbl_8055E45E = v; }
 
 int fn_801796C4(void) { return lbl_8055E45F; }
 
-void fn_801796CC(u8 type, const void* data, u32 n) { AppendMessageData(&lbl_80430870, type, data, n); }
+void AppendPhysMsg(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysMsgBuffer, type, data, n); }
 
-void fn_801796EC(u8 type, const void* data, u32 n) { AppendMessageData(&lbl_80431874, type, data, n); }
+void AppendPhysEvent(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysEventBuffer, type, data, n); }
 
 f32 GetPhysicsTimeDeviation(void) {
     const char* asserts[] = {"ConvertPTimeToPhysicsTime: bad approximation", "ConvertPhysicsTickToPTime: bad approximation",
@@ -1232,7 +1232,7 @@ StatePacket* PackPhysicsState(void) {
     StatePacket* p = gPhysMessage;
     u8* buf;
     int i;
-    p->serial = lbl_8055E448;
+    p->serial = gPhysMessageSerial;
     buf = p->phobs;
     p->nViews = lbl_8055E440;
     for (i = 0; i < 4; i++) {
@@ -1257,14 +1257,14 @@ StatePacket* PackPhysicsState(void) {
     InitializeRaceState(p);
     FillDamageInfo(p);
     fn_801B848C(p);
-    p->stats = lbl_804305C0;
+    p->stats = gPhysStats;
     SetPlayerLightning(p);
     for (i = 0; i < 75; i++) {
         p->forces[i] = gWorldMorphWeights[i];
     }
-    CopySizedBuffer(p->msgs, &lbl_80430870);
-    CopySizedBuffer(p->events, &lbl_80431874);
-    lbl_80431874.len = 0;
+    CopySizedBuffer(p->msgs, &gPhysMsgBuffer);
+    CopySizedBuffer(p->events, &gPhysEventBuffer);
+    gPhysEventBuffer.len = 0;
     return p;
 }
 
@@ -1299,6 +1299,6 @@ void vf28__10CollVolumeFPUc(Phob* v, u8* buf) {  // writes the draw state
     ((PhobPose*)o)->hint = v->hint[0];
 }
 
-u8* fn_80179CB0(void) { return gPhysMessage->phobs; }
+u8* GetPhysMessagePhobs(void) { return gPhysMessage->phobs; }
 
 }  // extern "C"

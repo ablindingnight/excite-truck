@@ -28,7 +28,7 @@ LineFollower* GetUtilCenterline(void);
 ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
 void LoadCameraFile(const char* path);
-void fn_80271624(int mode, u8* p);
+void UpdateTvCamera(int mode, u8* p);
 }
 
 void operator delete(void* p);
@@ -140,7 +140,7 @@ s32 gCamRegionSphereCount;  // region spheres loaded
 s32 gCamRegionCount;  // regions prepared
 u8 lbl_8055F558;
 static CamCycle gCamCycles[5];
-static TvCamera lbl_8049A2C8[200];
+static TvCamera gTvCameras[200];
 static RegionSphere gCamRegionSpheres[32];
 static CamRegion gCamRegions[32];
 extern "C" const f32 lbl_8055F560;
@@ -384,7 +384,7 @@ void LoadCameraFile(const char* path) {
         ValueNode* n;
         for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(n->GetName(), "cam")) {
-                if (lbl_8049A2C8[gTvCameraCount].Load(n)) {
+                if (gTvCameras[gTvCameraCount].Load(n)) {
                     gTvCameraCount++;
                 }
             } else if (!strcasecmp(n->GetName(), "region_sphere")) {
@@ -402,7 +402,7 @@ void LoadCameraFile(const char* path) {
         for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(n->GetName(), "cam")) {
                 if (gTvCameraCount < 200) {
-                    if (lbl_8049A2C8[gTvCameraCount].Load(n)) {
+                    if (gTvCameras[gTvCameraCount].Load(n)) {
                         gTvCameraCount++;
                     } else {
                         DebugPrint("physcam: failed to load tv camera (index %d)", i);
@@ -433,7 +433,7 @@ void ReloadCameraStats(void) {
 
 
 
-RVec3 fn_802715C4(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
+RVec3 GetTvCameraAngles(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
 
 f32 GetTvCameraFov(TvCamera* tv) {
     f32 x = MIN(lbl_8055F544, DegToRad(tv->fov));
@@ -488,7 +488,7 @@ static inline int PitMode(LineFollower* track) {
 static inline f32 TvLerp(f32 a, f32 b, f32 k) { return a + k * (b - a); }
 
 static inline void UpdateFixedTvCamera(u8* p, f32 fov, TvCamera* tv) {
-    RVec3 w = fn_802715C4(tv);
+    RVec3 w = GetTvCameraAngles(tv);
     UpdateCameraPose(p, &w.x, fov);
 }
 
@@ -512,11 +512,11 @@ static inline void TvLerp3(ValVec3* out, const ValVec3& a, const ValVec3& b, f32
 
 /* Helper name unproven: the type 12 camera, like UpdateFixedTvCamera (its w is this helper's local in retail). */
 static inline void UpdateAimedTvCamera(u8* p, f32 fov, TvCamera* tv) {
-    RVec3 w = fn_802715C4(tv);
+    RVec3 w = GetTvCameraAngles(tv);
     UpdateTracksideCamera(p, &w.x, (u8*)tv, fov);
 }
 
-void fn_80271624(int mode, u8* p) {
+void UpdateTvCamera(int mode, u8* p) {
     CamRec* r = (CamRec*)p;
     IdealFollower* track = ((DeityCar*)r->car->src)->Ideal();
     int group;
@@ -556,7 +556,7 @@ void fn_80271624(int mode, u8* p) {
             idx = -1;
         }
         if (idx >= 0) {
-            TvCamera* tv = &lbl_8049A2C8[r->w148];
+            TvCamera* tv = &gTvCameras[r->w148];
             if (tv->moves) {
                 CamRegion* r = &gCamRegions[idx];
                 if (lbl_8055F564) {
@@ -1263,7 +1263,7 @@ void AdvanceCameraCycle(u8* p) {
     lbl_8055F558 = 0;
 }
 
-void fn_80273490(int mode, u8* p) { fn_80271624(mode, p); }
+void fn_80273490(int mode, u8* p) { UpdateTvCamera(mode, p); }
 
 int CameraModeToCycleIndex(int x) {
     switch (x) {

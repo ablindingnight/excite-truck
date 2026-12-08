@@ -94,7 +94,7 @@ extern "C" {
 
 RaceCarRec* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
-CarTune* fn_801DDEAC(void) { return (CarTune*)&GetLocalRaceCar()->setupA; }  // the tuned setup (CbSetup)
+CarTune* GetLocalCarTune(void) { return (CarTune*)&GetLocalRaceCar()->setupA; }  // the tuned setup (CbSetup)
 
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) {
     Tweak* t = &gGarageTweaks[gGarageTweakCount++];
@@ -224,7 +224,7 @@ int HandleGarageInput(int key) {
             } else {
                 *t->value = MaxF(t->min, *t->value - t->step);
             }
-            SaveCarTune(fn_801DDEAC());
+            SaveCarTune(GetLocalCarTune());
             ApplyCarSetup(car);
         }
         break;

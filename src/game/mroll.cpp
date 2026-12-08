@@ -51,12 +51,12 @@ struct JoinSlot {
     u32 color;   // offset 0xC
 };
 
-extern JoinSlot lbl_80498828[2];
+extern JoinSlot gJoinSlots[2];
 extern s32 lbl_8055F1F4;
 
 ModuleTag lbl_8055F1E8;
 MenuItem lbl_80498810;
-JoinSlot lbl_80498828[2];
+JoinSlot gJoinSlots[2];
 u32 lbl_8055F1F0 = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055F1F4;
 s32 lbl_8055F1F8;
@@ -67,7 +67,7 @@ extern "C" {
 
 // Clears both join slots.
 void ClearJoinSlots(void) {
-    JoinSlot* j = lbl_80498828;
+    JoinSlot* j = gJoinSlots;
     j++->id = -1;
     j->id = -1;
 }
@@ -76,7 +76,7 @@ void ClearJoinSlots(void) {
 int CountActivePlayers(void) {
     int n = 0;
     for (int i = 0; i < 2; i++) {
-        if (lbl_80498828[i].id >= 0) {
+        if (gJoinSlots[i].id >= 0) {
             n++;
         }
     }
@@ -85,20 +85,20 @@ int CountActivePlayers(void) {
 
 // Car, colour and slot of the id-th joined player (slots with id < 0 are empty).
 void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
-    JoinSlot* s = lbl_80498828;
+    JoinSlot* s = gJoinSlots;
     int n = 0;
     int i;
     for (i = 0; i < 2; i++) {
         if (s->id >= 0) {
             if (n == id) {
                 if (car) {
-                    *car = lbl_80498828[i].car;
+                    *car = gJoinSlots[i].car;
                 }
                 if (color) {
-                    *color = lbl_80498828[i].color;
+                    *color = gJoinSlots[i].color;
                 }
                 if (slot) {
-                    *slot = lbl_80498828[i].id;
+                    *slot = gJoinSlots[i].id;
                 }
                 return;
             }
@@ -168,7 +168,7 @@ extern "C" const f32 lbl_8056376C;  // 250.0
 extern "C" const f32 lbl_80563770;  // -1.0
 extern "C" const f32 lbl_8056377C;  // 5.0
 extern "C" {
-f32 CalculateTimeDelta(void);
+f32 GetElapsedSeconds(void);
 void SuppressKeySound(void);
 void PlayUISound(int s);
 }
@@ -249,7 +249,7 @@ public:
 
     // Starts sliding the swatch strip towards the new colour.
     void Slide(void) {
-        s32 now = CalculateTimeDelta() * lbl_80563768;
+        s32 now = GetElapsedSeconds() * lbl_80563768;
         f32 t = Clamp01((f32)(now - time) / lbl_8056376C);
         f32 e = Ease(t);
         time = now;
@@ -587,7 +587,7 @@ struct RollPanel {
 struct RollPanels {
     RollPanel p1;  // offset 0x0
     RollPanel p2;  // offset 0x57C
-    RollPanels(u8 flag) : p1(&lbl_80498828[0], flag), p2(&lbl_80498828[1], flag) {}
+    RollPanels(u8 flag) : p1(&gJoinSlots[0], flag), p2(&gJoinSlots[1], flag) {}
 };
 
 extern "C" {
@@ -937,7 +937,7 @@ void ColorPick::Draw(void) {
         f32 h;
         h = this->h;
         f32 cell = w / lbl_80563780;
-        s32 now = CalculateTimeDelta() * lbl_80563768;
+        s32 now = GetElapsedSeconds() * lbl_80563768;
         f32 t = Clamp01((f32)(now - this->time) / lbl_8056376C);
         f32 e = Ease(t);
         f32 cur = this->pos + e * (this->target - this->pos);

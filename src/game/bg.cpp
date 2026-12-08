@@ -138,7 +138,7 @@ void CheckForUnfreedHooks(void) {
     }
 }
 
-void fn_80127F70(void) { UpdateBackgroundTasks(GetMilliseconds()); }
+void UpdateBackgroundTasksNow(void) { UpdateBackgroundTasks(GetMilliseconds()); }
 
 void UpdateBackgroundTasksIfDue(void) {
     s32 now = GetMilliseconds();

@@ -105,7 +105,7 @@ void mrModelUnload(int model);
 GameSound* CreateSound2D(const char* name, int flags);
 ILayout* LoadOverlayLayout(const char* name);
 const char* fn_80131268(const char* key);
-void SetInputMask(u32 color);
+void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 void ValidateAndFormatTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 int fn_80137C74(void);
@@ -149,7 +149,7 @@ void QueueDashHorizontalLine(f32 x, f32 y, f32 w);
 void QueueVerticalBevelLine(f32 x, f32 y, f32 h);
 void WrapAndAddTextRows(const char* text, int type);
 int CalculateTextWidthForSize(int size, const char* text);
-int fn_80010964(int size);
+int ScaleDashTextSize(int size);
 f32 GetTextScaleForSize(int size);
 char* FormatIntegerWithSuffix(s32 value, char* out);
 void DrawGoText(void);
@@ -660,7 +660,7 @@ void FreeDashText(void) {
 
 void LoadDashArrowModel(const char* name) { gHelpArrowModel = mrModelLoad(name, 0, 0); }
 
-void fn_8000F1B4(void) {
+void UnloadHelpArrow(void) {
     mrModelUnload(gHelpArrowModel);
     gHelpArrowModel = -1;
 }
@@ -792,7 +792,7 @@ void DrawGoText(void) {
             TextElem b = *out;
             a.color = (alpha << 24) | (a.color & 0xFFFFFF);
             b.color = a.color;
-            SetInputMask(-1);
+            SetOutlineColor(-1);
             ValidateAndFormatTextElement(&a, &b, "%s", phase, text);
             SetDefaultOutlineColor();
         }
@@ -851,7 +851,7 @@ void FreeDashHelper(void) {
     FreeDashUIElemsArt();
     FreeReplayButtonArt();
     FreeDashArtFonts();
-    fn_8000F1B4();
+    UnloadHelpArrow();
     FreeDashRowArt();
     ClearDashboardResources();
     FreeNiceBoxArt();
@@ -985,7 +985,7 @@ void ShowMessageText(const char* text, int) { WrapAndAddTextRows(text, 13); }
 
 void DrawTextWithBackground(int x, int y, const char* text) {
     f32 w = 14.0f + CalculateTextWidthForSize(16, text);
-    f32 h = 6.0f + fn_80010964(16);
+    f32 h = 6.0f + ScaleDashTextSize(16);
     f32 bx = (x - 320.0f) - w / 2;
     f32 by = (240.0f - y) + h / 2;
     QueueColoredRectangle(bx, by, w, h, 0x80000000);
@@ -1002,7 +1002,7 @@ f32 CalculateDashTextWidth(const char* text, f32 scale) {
 
 f32 GetDashTextHeight(f32 scale) { return 0.73333335f * (scale * GetGTextFontHeight(gDashTextFont)); }
 
-int fn_80010964(int size) { return size * GetGTextFontHeight(gDashTextFont) / gDashTextHeight; }
+int ScaleDashTextSize(int size) { return size * GetGTextFontHeight(gDashTextFont) / gDashTextHeight; }
 
 f32 GetTextScaleForSize(int size) { return (f32)size / (f32)gDashTextHeight; }
 

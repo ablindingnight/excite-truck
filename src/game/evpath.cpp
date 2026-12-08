@@ -58,7 +58,7 @@ void fn_80236914(int, f32*, f32);
 void SuppressKeySound(void);
 void DebugPrint(const char* fmt, ...);
 void ShowEventRecordsMenu(u8* p, s32 a);
-f32 CalculateTimeDelta(void);
+f32 GetElapsedSeconds(void);
 void UIHideGroup(int s);
 void UIShowGroup(int s);
 void LoadScreenAssets(void);
@@ -730,12 +730,12 @@ int SelectPrevCupOfSameState(int) {
     return 0;
 }
 
-int fn_802368EC(void);
+int IsUiAnimeForward(void);
 
 
 // Plays the "back to slot" animation, then the unlock animation for the newly opened event.
 void PlaySlotUnlockAnimation(void) {
-    if (gCupBars.Find((u8*)gSelectedCupBar) >= 0 && fn_802368EC()) {
+    if (gCupBars.Find((u8*)gSelectedCupBar) >= 0 && IsUiAnimeForward()) {
         char buf[0x1E];
         SafeSprintf(buf, 0x1E, "back_select_%d", EventSlot((u8*)gSelectedCupBar) + 1);
         StartSpecialUiAnime(buf);
@@ -1414,7 +1414,7 @@ int GetSpecialUiAnimeState(const char* name);
 inline void EvCupBar::Enter(void) {
     if (!still) {
         m.active = 1;
-        m.idx = fn_80221EA8((u8*)this);
+        m.idx = GetControlGroup((u8*)this);
     }
     if (cup) {
         m.vis = 0;
@@ -1466,7 +1466,7 @@ inline void EvCupBar::Enter(void) {
 
 extern "C" {
 
-void fn_80236958(const char* name);
+void StopSpecialUiAnime(const char* name);
 
 static inline f32 Clamp01F(f32 v) {
     f32 t = 1.0f < v ? 1.0f : v;
@@ -1548,7 +1548,7 @@ inline void EvCupBar::Update(void) {
             char buf[30];
             SafeSprintf(buf, 30, "unlock_%d", CupSlot(this) + 1);
             if (GetSpecialUiAnimeState(buf) == 2) {
-                fn_80236958(buf);
+                StopSpecialUiAnime(buf);
                 lbl_8055F694 = 0;
                 SelectEvent(gCupBars.Find(this));
             }
@@ -1670,7 +1670,7 @@ static inline void RefreshEvent(EvEventBar* b) {
 
 inline void EvEventBar::Enter(void) {
     m.active = 1;
-    m.idx = fn_80221EA8((u8*)this);
+    m.idx = GetControlGroup((u8*)this);
     if (contest) {
         m.vis = 0;
         m.jumpOn = 1;
@@ -1866,13 +1866,13 @@ inline void ScoreAccumulator::Enter(void) {
 
 
 inline void EventUnlockFx::Enter(void) {
-    start = CalculateTimeDelta();
+    start = GetElapsedSeconds();
     done = 0;
     UIHideGroup(0x1D);
 }
 
 inline void EventUnlockFx::Update(void) {
-    f32 t = CalculateTimeDelta();
+    f32 t = GetElapsedSeconds();
     if (t < start || t - start > 1.5f) {
         done = 1;
     }

@@ -143,7 +143,7 @@ void* memset(void* dst, int c, size_t n);
 
 void AddVec3(RVec3* out, const RVec3* a, const RVec3* b);
 void fn_801BFEB0(PanelVert* v);
-s16* fn_801BFEB4(CollVolume* v);
+s16* GetVolumeGroundHint(CollVolume* v);
 void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z);
 void SetCollVolumeMatrix(CollVolume* v, const RMtx* m);
 void TransformPositionByMatrix(RMtx* m, const RVec3* v);
@@ -153,7 +153,7 @@ CollShape* GetCollVolumeShape(CollVolume* v, int i);
 void ScaleVector(RVec3* out, const RVec3* v, f32 s);
 void SetCollVolumeOffset(CollVolume* v, const RVec3* off);
 s32 fn_801C0168(RigidBody* car);
-s32 fn_801C0170(RigidBody* car);
+s32 GetPanelCarModel(RigidBody* car);
 f32 fn_801C0178(void);
 void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b);
 void CalculatePanelMatrix(PanelVol* p, RMtx* out, const RVec3* pts);
@@ -267,7 +267,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     int i;
     p->lastUsed = fn_801C0178();
     p->owner = car;
-    p->model = fn_801C0170(car);
+    p->model = GetPanelCarModel(car);
     p->part = part;
     p->car = fn_801C0168(p->owner);
     SetCollVolumeOffset(p, off);
@@ -283,7 +283,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     SetCollVolumeMatrix(p, &m);
     SetVec3Xyz(&p->vel, 0.0f, 0.0f, 0.0f);
     SetVec3Xyz(&p->avel, 0.0f, 0.0f, 0.0f);
-    ResetGroundHint(fn_801BFEB4(p));
+    ResetGroundHint(GetVolumeGroundHint(p));
     PanelVert verts[4];
     PanelEdge edges[6] = {
         {0, 1, 0, 0}, {1, 3, 0, 0}, {3, 2, 0, 0}, {2, 0, 0, 0}, {0, 3, 0, 0}, {1, 2, 0, 0},
@@ -413,7 +413,7 @@ void AddVec3(RVec3* out, const RVec3* a, const RVec3* b) {
 
 void fn_801BFEB0(PanelVert* v) {}
 
-s16* fn_801BFEB4(CollVolume* v) { return v->hint; }
+s16* GetVolumeGroundHint(CollVolume* v) { return v->hint; }
 
 void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z) {
     v->x = x;
@@ -466,7 +466,7 @@ void SetCollVolumeOffset(CollVolume* v, const RVec3* off) {
 
 s32 fn_801C0168(RigidBody* car) { return ((CarBody*)car)->f5A4; }
 
-s32 fn_801C0170(RigidBody* car) { return ((CarBody*)car)->model; }
+s32 GetPanelCarModel(RigidBody* car) { return ((CarBody*)car)->model; }
 
 f32 fn_801C0178(void) { return gPhysicsTime; }
 

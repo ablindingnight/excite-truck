@@ -689,7 +689,7 @@ extern f32 __float_epsilon[];      // FLT_EPSILON
 int fn_80189BDC(u8* p);
 u8* GetRaceCarRec(s32 car);
 void fn_8018A174(u8* p);
-void fn_801796CC(int kind, void* msg, int size);
+void AppendPhysMsg(int kind, void* msg, int size);
 void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(CarBody* p, int i);
 void DebugPrint(const char* fmt, ...);
@@ -963,7 +963,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                         ToWorld(&msg.pos, (EVec*)&q->pos, (DFrame*)&((CarBody*)p)->mtx);
                         ((CarBody*)p)->VelAt((RVec3*)&msg.vel, (RVec3*)&msg.pos);
                         msg.car = *(s16*)&((CarBody*)p)->hint;
-                        fn_801796CC(7, &msg, sizeof(GlassMsg));
+                        AppendPhysMsg(7, &msg, sizeof(GlassMsg));
                     }
                     if (idx >= 8 && idx <= 11 && RandomInt(4, 10) < 5) {
                         DetachWheelFromCar((CarBody*)p, idx - 8);

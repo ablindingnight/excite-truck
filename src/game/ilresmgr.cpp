@@ -36,7 +36,7 @@ void MemFreeType1(Region* r);
 int RandomIntInRange(int seed, int lo, int hi);  // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 RaceCarRec* GetRaceCarRec(int id);
-f32 CalculateFrameTime(void);
+f32 GetTimeToGreenFlag(void);
 int GetRacerCount(void);
 DeityCar* GetDeityCar(int i);
 V2* FindClosestIdealPoint(V2* p, int a, IdealLineRes* line);  // closest point on a line
@@ -223,7 +223,7 @@ public:
                 c->next += 1.0f;
             }
         }
-        return CalculateFrameTime() > 0.0f ? cars[0].line : cars[car].line;
+        return GetTimeToGreenFlag() > 0.0f ? cars[0].line : cars[car].line;
     }
     virtual void Reset(void);
     inline void StoreSnappedLine(int car, IdealLineRes* line) {

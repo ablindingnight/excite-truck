@@ -25,7 +25,7 @@ void FreeValueTable(ValueTable* t);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 void UIUpdateAnimeContext(s32 id, void* obj);
 const char* GetLastLayoutName(void);
-f32 CalculateTimeDelta(void);
+f32 GetElapsedSeconds(void);
 void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);
 }
@@ -398,9 +398,9 @@ void SetUiAnimeReverse(void) { gCurrentUiAnimeState->reverse = 1; }
 
 void fn_802368E0(void) { lbl_8055F0C5 = 1; }
 
-int fn_802368EC(void) { return gCurrentUiAnimeState->reverse == 0; }
+int IsUiAnimeForward(void) { return gCurrentUiAnimeState->reverse == 0; }
 
-void fn_80236900(void) { gCurrentUiAnimeState->reverse = 0; }
+void SetUiAnimeForward(void) { gCurrentUiAnimeState->reverse = 0; }
 
 void fn_80236910(const char* name) { SetUiAnimFileName(name); }
 
@@ -412,7 +412,7 @@ void fn_80236950(void) { fn_80237A9C(); }
 
 void StartSpecialUiAnime(const char* name) { fn_80237DA0(name); }
 
-void fn_80236958(const char* name) { fn_80237E7C(name); }
+void StopSpecialUiAnime(const char* name) { fn_80237E7C(name); }
 
 int GetSpecialUiAnimeState(const char* name) { return fn_80237EFC(name); }
 
@@ -544,7 +544,7 @@ inline void UiSpecialList::Start(const char* name) {
     for (int i = 0; i < n; i++) {
         if (!strcasecmp(items[i].name, name)) {
             items[i].active = 1;
-            items[i].start = CalculateTimeDelta();
+            items[i].start = GetElapsedSeconds();
             StopOthers(i);
         }
     }
@@ -567,7 +567,7 @@ void fn_80237E7C(const char* name) { gCurrentUiAnimeState->special->Stop(name); 
 inline int UiSpecialList::State(const char* name) {
     int found = 0;
     int running = 0;
-    f32 now = CalculateTimeDelta();
+    f32 now = GetElapsedSeconds();
     for (int i = 0; i < n; i++) {
         if (!strcasecmp(items[i].name, name)) {
             UiSpecial* s = &items[i];
@@ -623,7 +623,7 @@ UiSpecialList::~UiSpecialList(void) {
 f32 UiSpecialList::Length(void) { return 0.0f; }
 
 void UiSpecialList::Apply(f32 t) {
-    f32 now = CalculateTimeDelta();
+    f32 now = GetElapsedSeconds();
     for (int i = 0; i < n; i++) {
         if (items[i].active) {
             f32 time = now - items[i].start;

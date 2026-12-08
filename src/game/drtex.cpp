@@ -348,7 +348,7 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
 // (retail recomputes it after the named row); a plain `x < w / 2` here is CSE'd with row (315/318).
 static inline int BytesAcross(int w) { return w / 2; }
 
-void fn_802D81C4(GXTexDesc* d, const char*) {
+void SwizzlePal4Texture(GXTexDesc* d, const char*) {
     s32 w = d->w;
     u8* tex;
     s32 h = d->h;
@@ -476,7 +476,7 @@ void SwizzlePalettedTexture(GXTexDesc* d, const char* name) {
     }
     u32 fmt = d->format;
     if (fmt == 0x40 || fmt == 0) {
-        fn_802D81C4(d, name);
+        SwizzlePal4Texture(d, name);
     } else if (fmt == 0x41 || fmt == 1) {
         SwizzlePal8Texture(d, name);
     }

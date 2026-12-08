@@ -90,7 +90,7 @@ struct BlendFlag {
 };
 
 ModuleTag lbl_8055F780;
-FlipBook* lbl_8055F788;
+FlipBook* gFlipBooks;
 
 extern "C" {
 
@@ -231,14 +231,14 @@ void FreeFlipBookFrames(FlipBook* b) {
 
 void AddFlipBookRef(FlipBook* b) {
     if (b->refs++ == 0) {
-        b->next = lbl_8055F788;
-        lbl_8055F788 = b;
+        b->next = gFlipBooks;
+        gFlipBooks = b;
     }
 }
 
 void ReleaseFlipBook(FlipBook* b) {
     if (--b->refs == 0) {
-        for (FlipBook** p = &lbl_8055F788; *p; p = &(*p)->next) {
+        for (FlipBook** p = &gFlipBooks; *p; p = &(*p)->next) {
             if (*p == b) {
                 *p = b->next;
                 break;
@@ -249,7 +249,7 @@ void ReleaseFlipBook(FlipBook* b) {
 }
 
 FlipBook* FindFlipBookByName(const char* name) {
-    for (FlipBook* b = lbl_8055F788; b; b = b->next) {
+    for (FlipBook* b = gFlipBooks; b; b = b->next) {
         if (strcasecmp(name, b->name) == 0) {
             return b;
         }

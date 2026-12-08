@@ -398,11 +398,11 @@ ModuleTag lbl_8055D330;
 extern const u32 lbl_8055D338 = ARGB(0xFF, 0xFF, 0, 0);
 extern const u32 lbl_8055D33C = ARGB(0x7F, 0, 0, 0);
 RetryFlags gResultsChoice;
-GameOverlay* lbl_8055D344;
+GameOverlay* gResultsOverlay;
 s32 gOverlayLastTime;
 f32 gOverlayFrameTime;
 
-FrameTimes lbl_8034EC78;
+FrameTimes gFrameTimes;
 RaceInfo gRaceInfoData;
 
 Overlays gOverlaySet;
@@ -457,12 +457,12 @@ void InitRaceInfo(void) {
 
 void fn_800054E0(void) {
     int i;
-    for (i = 0; i < sizeof(lbl_8034EC78.values) / sizeof(lbl_8034EC78.values[0]); i++) {
-        lbl_8034EC78.values[i] = 0.0f;
+    for (i = 0; i < sizeof(gFrameTimes.values) / sizeof(gFrameTimes.values[0]); i++) {
+        gFrameTimes.values[i] = 0.0f;
     }
-    lbl_8034EC78.unk200 = 0;
-    lbl_8034EC78.unk204 = GetMilliseconds();
-    lbl_8034EC78.unk208 = 0;
+    gFrameTimes.unk200 = 0;
+    gFrameTimes.unk204 = GetMilliseconds();
+    gFrameTimes.unk208 = 0;
 }
 
 int HasArenaOverlay(void) { return gOverlaySet.arena != 0; }
@@ -718,9 +718,9 @@ void CreateOverlays(void) {
     } else {
         gOverlaySet.postRace = 0;
     }
-    if (lbl_8055D344) {
-        lbl_8055D344->Attach();
-        gOverlaySet.results = lbl_8055D344;
+    if (gResultsOverlay) {
+        gResultsOverlay->Attach();
+        gOverlaySet.results = gResultsOverlay;
     } else {
         gOverlaySet.results = new ("ResultsOverlay") ResultsOverlay;
     }
@@ -1042,8 +1042,8 @@ void ShutdownRaceOverlays(void) {
         delete gOverlaySet.preRace;
         gOverlaySet.preRace = 0;
     }
-    if (lbl_8055D344) {
-        lbl_8055D344->Detach();
+    if (gResultsOverlay) {
+        gResultsOverlay->Detach();
     } else {
         delete gOverlaySet.results;
     }

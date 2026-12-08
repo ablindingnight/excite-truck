@@ -642,7 +642,7 @@ static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unpro
     return TileHeight(g, ix, iz, normal);
 }
 
-f32 fn_801DCF48(ValVec3* normal, f32 x, f32 z) {
+f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z) {
     return GroundHeightAt(normal, x, z);
 }
 

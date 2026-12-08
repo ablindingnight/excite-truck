@@ -15,7 +15,7 @@ void ClearGrafLists(void);
 void UpdateModelHandlers(void);
 void SetRenderClearColor(u32 color);
 void SetFogColor(u32 color);
-void SetBackgroundColor(f32 r, f32 g, f32 b);
+void StoreAndSetFogRange(f32 r, f32 g, f32 b);
 void fn_801FC904(void);
 void fn_801FC908(int a);
 void DrawSkyAndLightning(void);
@@ -27,7 +27,7 @@ struct ProjState {
 };
 
 extern const f32 kDefaultFovDegrees = 61.5f;  // default field of view (degrees)
-f32 lbl_8055AF68 = 61.5f;  // field of view (radians once set)
+f32 gProjectionFov = 61.5f;  // field of view (radians once set)
 
 inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 
@@ -38,9 +38,9 @@ ProjState gRaceCameraProjection;
 
 extern "C" {
 
-void fn_801EA1FC(void) {
+void SetDefaultProjectionFov(void) {
     const f32& degrees = kDefaultFovDegrees;
-    lbl_8055AF68 = DegToRad(degrees);
+    gProjectionFov = DegToRad(degrees);
 }
 
 void SetupViewProjectionWithFov(int cam, f32 fov) {
@@ -48,7 +48,7 @@ void SetupViewProjectionWithFov(int cam, f32 fov) {
         f32 nearPlane = GetViewNearPlane(cam);
         SetupCameraProjection(nearPlane, GetViewFarPlane(cam), fov);
     } else {
-        SetupCameraProjection(1.0f, 150.0f, lbl_8055AF68);
+        SetupCameraProjection(1.0f, 150.0f, gProjectionFov);
     }
 }
 
@@ -58,7 +58,7 @@ void fn_801EA28C(int cam, f32 fov) {
 }
 
 void ResetCameraProjection(void) {
-    fn_801EA1FC();
+    SetDefaultProjectionFov();
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(67.5f));
 }
 
@@ -88,7 +88,7 @@ void SetWorldClearColor(void) {
 void ResetSkyAndFog(void) {
     SetFogColor(0x00C9C9EB);
     SetRenderClearColor(0xFF000000);
-    SetBackgroundColor(0.0f, 100.0f, 0.0f);
+    StoreAndSetFogRange(0.0f, 100.0f, 0.0f);
     lbl_8055EB59 = 0;
 }
 

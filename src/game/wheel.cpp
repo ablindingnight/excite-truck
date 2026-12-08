@@ -67,7 +67,7 @@ void ResetLooseWheels(void) {
     gNextLooseWheel = 0;
 }
 
-void fn_801AFC38(void) { gLooseWheelCount = 0; }
+void ClearLooseWheels(void) { gLooseWheelCount = 0; }
 
 void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RVec3* av) {
     if (gLooseWheelCount >= 1) {

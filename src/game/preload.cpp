@@ -7,17 +7,17 @@ extern "C" void AllocTreeShadowList(int size);
 #include "game/preload.h"
 
 ModuleTag lbl_8055FB78;
-ListNode* lbl_8055FB80;
+ListNode* gPreloadList;
 u8 lbl_8055FB84;
 
 Preloader::Preloader(void) {
-    next = lbl_8055FB80;
-    lbl_8055FB80 = this;
+    next = gPreloadList;
+    gPreloadList = this;
 }
 
 Preloader::~Preloader(void) {
     ListNode* p;
-    ListNode** pp = &lbl_8055FB80;
+    ListNode** pp = &gPreloadList;
     for (; (p = *pp) != 0; pp = &p->next) {
         if (p == this) {
             *pp = p->next;
@@ -30,11 +30,11 @@ extern "C" {
 
 void LoadAllPreloaders(void) {
     int total = 0;
-    for (ListNode* p = lbl_8055FB80; p; p = p->next) {
+    for (ListNode* p = gPreloadList; p; p = p->next) {
         total += ((Preloader*)p)->Size();
     }
     AllocTreeShadowList(total);
-    for (ListNode* q = lbl_8055FB80; q; q = q->next) {
+    for (ListNode* q = gPreloadList; q; q = q->next) {
         ((Preloader*)q)->Load();
     }
     lbl_8055FB84 = 1;

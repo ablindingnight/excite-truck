@@ -382,11 +382,11 @@ public:
 };
 
 ModuleTag lbl_8055F7B8;
-RingFireMan* lbl_8055F7C0;
-RingSlots* lbl_8055F7C4;
+RingFireMan* gRingFireMan;
+RingSlots* gRingSlots;
 EngineFireMan* gEngineFireManager;
-BigRingMan* lbl_8055F7CC;
-GroundFire* lbl_8055F7D0;
+BigRingMan* gBigRingMan;
+GroundFire* gGroundFire;
 BoostFireMan* gBoostFireManager;
 BackfireMan* gBackfireManager;
 TorchFireMan* gTorchFireManager;
@@ -486,21 +486,21 @@ void ReleaseFireResources(void) {
         delete gBoostFireManager;
         gBoostFireManager = 0;
     }
-    if (lbl_8055F7D0) {
-        delete lbl_8055F7D0;
-        lbl_8055F7D0 = 0;
+    if (gGroundFire) {
+        delete gGroundFire;
+        gGroundFire = 0;
     }
-    if (lbl_8055F7CC) {
-        delete lbl_8055F7CC;
-        lbl_8055F7CC = 0;
+    if (gBigRingMan) {
+        delete gBigRingMan;
+        gBigRingMan = 0;
     }
-    if (lbl_8055F7C4) {
-        delete lbl_8055F7C4;
-        lbl_8055F7C4 = 0;
+    if (gRingSlots) {
+        delete gRingSlots;
+        gRingSlots = 0;
     }
-    if (lbl_8055F7C0) {
-        delete lbl_8055F7C0;
-        lbl_8055F7C0 = 0;
+    if (gRingFireMan) {
+        delete gRingFireMan;
+        gRingFireMan = 0;
     }
     delete gTorchFireManager;
     gTorchFireManager = 0;
@@ -514,17 +514,17 @@ void ResetAllEffects(void) {
     gEngineFireManager->Reset();
     gBackfireManager->Reset();
     gTorchFireManager->Reset();
-    if (lbl_8055F7C4) {
-        lbl_8055F7C4->Reset();
+    if (gRingSlots) {
+        gRingSlots->Reset();
     }
-    if (lbl_8055F7C0) {
-        lbl_8055F7C0->Reset();
+    if (gRingFireMan) {
+        gRingFireMan->Reset();
     }
-    if (lbl_8055F7CC) {
-        lbl_8055F7CC->Reset();
+    if (gBigRingMan) {
+        gBigRingMan->Reset();
     }
-    if (lbl_8055F7D0) {
-        lbl_8055F7D0->Reset();
+    if (gGroundFire) {
+        gGroundFire->Reset();
     }
     if (gBoostFireManager) {
         gBoostFireManager->Reset();
@@ -534,8 +534,8 @@ void ResetAllEffects(void) {
 void DrawFireEffects(int) {
     gEngineFireManager->Draw();
     gBackfireManager->Draw();
-    if (lbl_8055F7C4) {
-        lbl_8055F7C4->Draw();
+    if (gRingSlots) {
+        gRingSlots->Draw();
     }
 }
 
@@ -545,21 +545,21 @@ void UpdateFireEffects(void) {
     }
     gEngineFireManager->Update();
     gTorchFireManager->Update();
-    if (lbl_8055F7C4) {
-        lbl_8055F7C4->Update();
+    if (gRingSlots) {
+        gRingSlots->Update();
     }
-    if (lbl_8055F7C0) {
-        lbl_8055F7C0->Update();
+    if (gRingFireMan) {
+        gRingFireMan->Update();
     }
-    if (lbl_8055F7CC) {
-        lbl_8055F7CC->Update();
+    if (gBigRingMan) {
+        gBigRingMan->Update();
     }
-    if (lbl_8055F7D0) {
-        lbl_8055F7D0->Update();
+    if (gGroundFire) {
+        gGroundFire->Update();
     }
 }
 
-void fn_802981EC(const FireCar* m, f32 radius) { lbl_8055F7CC->Spawn(m, radius); }
+void SpawnBigRing(const FireCar* m, f32 radius) { gBigRingMan->Spawn(m, radius); }
 
 void SpawnFireAt(const Vec* p) {
     RVec3 v(0.0f, 1.0f, 0.0f);
@@ -601,20 +601,20 @@ int RingFireMan::Add(const Vec* p, const Vec* e1, const Vec* e2, s16 hint, f32 l
     r->life = life;
     r->active = 1;
     idx = r - rings;
-    lbl_8055F7C4->Add(idx, &r->p0, &r->e1, &r->e2, hint);
+    gRingSlots->Add(idx, &r->p0, &r->e1, &r->e2, hint);
     return idx;
 }
 
 void RingFireMan::Remove(int i) {
-    lbl_8055F7C4->Remove(i);
+    gRingSlots->Remove(i);
     rings[i].active = 0;
 }
 
 void RingFireMan::Move(int i, const Vec* p, const Vec* e1, const Vec* e2, s16 hint) {
     FireRing* r = &rings[i];
     if (Snap(r, p, e1, e2, &hint)) {
-        lbl_8055F7C4->Remove(i);
-        lbl_8055F7C4->Add(i, &r->p0, &r->e1, &r->e2, hint);
+        gRingSlots->Remove(i);
+        gRingSlots->Add(i, &r->p0, &r->e1, &r->e2, hint);
     }
 }
 
@@ -1063,7 +1063,7 @@ void GroundFire::Reset(void) {
 
 void GroundFire::Update(void) {
     if (ring != -1) {
-        if (lbl_8055F7C0->rings[ring].active) {
+        if (gRingFireMan->rings[ring].active) {
             const FireCar* c = GetEfxCar(car);
             if (Moved(c)) {
                 Refresh(c);
@@ -1078,8 +1078,8 @@ void GroundFire::Toggle(int idx, int on) {
     if (on && ring == -1) {
         Start(idx);
     } else if (!on && idx == car && ring != -1) {
-        if (lbl_8055F7C0->rings[ring].active) {
-            lbl_8055F7C0->Remove(ring);
+        if (gRingFireMan->rings[ring].active) {
+            gRingFireMan->Remove(ring);
         }
         ring = -1;
     }
@@ -1128,7 +1128,7 @@ void GroundFire::Start(int idx) {
     e2.y = 0.0f;
     e2.z = 0.0f;
     Corners(&p, &e1, &e2);
-    ring = lbl_8055F7C0->Add(&p, &e1, &e2, c->hint, 20.0f);
+    ring = gRingFireMan->Add(&p, &e1, &e2, c->hint, 20.0f);
 }
 
 void GroundFire::Refresh(const FireCar* c) {
@@ -1146,7 +1146,7 @@ void GroundFire::Refresh(const FireCar* c) {
     e2.z = 0.0f;
     m = *(const VecMatrix*)c;
     Corners(&p, &e1, &e2);
-    lbl_8055F7C0->Move(ring, &p, &e1, &e2, c->hint);
+    gRingFireMan->Move(ring, &p, &e1, &e2, c->hint);
 }
 
 BoostFireMan::BoostFireMan(void) {
@@ -1620,8 +1620,8 @@ void UpdateFireCarEffects(const FireCarEntry* e, int n) {
         car = e->car;
         gEngineFireManager->Set(idx, on && car->state == 11);
         gBackfireManager->Tick(idx, on);
-        if (lbl_8055F7D0) {
-            lbl_8055F7D0->Toggle(idx, on && car->state == 12);
+        if (gGroundFire) {
+            gGroundFire->Toggle(idx, on && car->state == 12);
         }
         if (gBoostFireManager) {
             gBoostFireManager->Update(idx, car, dt, e->dist);

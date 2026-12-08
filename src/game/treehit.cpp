@@ -18,7 +18,7 @@ void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (
 int SafeSprintf(char* buf, int n, const char* fmt, ...);  // snprintf
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                // random float
 s32 AllocObjectHandles(int n);
-void fn_801796EC(int type, const void* data, int size);   // post event
+void AppendPhysEvent(int type, const void* data, int size);   // post event
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -94,10 +94,10 @@ s32 gTreeCount;      // trees
 RMtx** gTreesById;   // trees by id
 s32 gNextTreeShake;      // next shake slot
 f32 gTreeShakeTime;      // time
-s32 lbl_8055CFA0 = -10000;  // handle base
+s32 gTreeHandleBase = -10000;  // handle base
 TreeClass gTreeClasses[16];
 Shake gTreeShakes[8];
-LastHit lbl_804C1050[8];
+LastHit gLastTreeHits[8];
 
 class IHitListener {
 public:
@@ -134,7 +134,7 @@ public:
     virtual void Added(void) {}
     virtual void Removed(void) {}
     virtual void Hit(TreeObj* o, int car) {
-        int id = o->Handle() - (u8*)lbl_8055CFA0;
+        int id = o->Handle() - (u8*)gTreeHandleBase;
         if (id >= 0 && id < gTreeCount) {
             TreeClass* c = FindTreeClassById(id);
             RMtx** slot = &gTreesById[id];
@@ -148,7 +148,7 @@ public:
                 }
                 if (!(t->pos.y < -2000.0f)) {
                     f32 wait = 8.0f;
-                    if (id != lbl_804C1050[car].id || gTreeShakeTime - lbl_804C1050[car].time > wait) {
+                    if (id != gLastTreeHits[car].id || gTreeShakeTime - gLastTreeHits[car].time > wait) {
                         if (c->wobble) {
                             Shake* s = GetNextTreeShake();
                             s->tree = t;
@@ -184,8 +184,8 @@ public:
                             }
                         }
                     }
-                    lbl_804C1050[car].id = id;
-                    lbl_804C1050[car].time = gTreeShakeTime;
+                    gLastTreeHits[car].id = id;
+                    gLastTreeHits[car].time = gTreeShakeTime;
                 }
             }
         }
@@ -210,7 +210,7 @@ public:
 
 }  // namespace
 
-TreeHit lbl_8055FB40;
+TreeHit gTreeHitListener;
 
 extern "C" {
 
@@ -246,11 +246,11 @@ void fn_802C1A08(void);
 void InitializeTreeHitSystem(void) {
     gTreeCount = 0;
     gTreeClassCount = 0;
-    lbl_8055CFA0 = AllocObjectHandles(8000);
+    gTreeHandleBase = AllocObjectHandles(8000);
     gTreeShakeTime = 0.0f;
     gTreesById = new ("treehittree") RMtx*[8000];
-    AddCarListener(&lbl_8055FB40);
-    AddRaceListener(&lbl_8055FB40);
+    AddCarListener(&gTreeHitListener);
+    AddRaceListener(&gTreeHitListener);
     for (int i = 0; i < 16; i++) {
         memset(&gTreeClasses[i], 0, sizeof(TreeClass));
         SafeStrCopy(gTreeClasses[i].name, "???INVALID???", sizeof(gTreeClasses[i].name));
@@ -264,8 +264,8 @@ void InitializeTreeHitSystem(void) {
 }
 
 void CleanUpTreeData(void) {
-    RemoveCarListener(&lbl_8055FB40);
-    RemoveRaceListener(&lbl_8055FB40);
+    RemoveCarListener(&gTreeHitListener);
+    RemoveRaceListener(&gTreeHitListener);
     for (int i = 0; i < gTreeClassCount; i++) {
         TreeClass* c = &gTreeClasses[i];
         if (c->drops) {
@@ -307,7 +307,7 @@ u8* RegisterTreeHit(RMtx* t, int cls) {
     } else {
         c->last = id;
     }
-    return (u8*)lbl_8055CFA0 + id;
+    return (u8*)gTreeHandleBase + id;
 }
 
 void InitializeTreeObstacles(void) {
@@ -379,7 +379,7 @@ void UpdateTreeShakeAnimations(f32 time) {
 
 void ResetTreeHits(void) {
     for (int i = 0; i < 8; i++) {
-        lbl_804C1050[i].time = -1000.0f;
+        gLastTreeHits[i].time = -1000.0f;
     }
     for (int i = 0; i < 8; i++) {
         EndTreeShake(&gTreeShakes[i]);
@@ -395,10 +395,10 @@ void ResetTreeHits(void) {
 void fn_802C1A08(void) {}
 
 static inline int ObjId(TreeObj* o) {
-    return o->Handle() - (u8*)lbl_8055CFA0;
+    return o->Handle() - (u8*)gTreeHandleBase;
 }
 
-void fn_802C1A0C(TreeObj* o, int car) {
+void DestroyTree(TreeObj* o, int car) {
     Shake* s = gTreeShakes;
     for (int i = 0; i < 8; i++, s++) {
         int id = ObjId(o);
@@ -420,7 +420,7 @@ void fn_802C1A0C(TreeObj* o, int car) {
                     ev.pos = tbl[id]->pos;
                     ev.pos.y += 1.0f;
                     ev.id = c->events[j];
-                    fn_801796EC(10, &ev, sizeof(ev));
+                    AppendPhysEvent(10, &ev, sizeof(ev));
                 }
             }
             tbl[id]->pos.y += -9000.0f;

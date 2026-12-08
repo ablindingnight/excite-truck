@@ -16,7 +16,7 @@ void WaitForAsyncResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void ReleaseResource(void* res);
 int GetLayerWeight(short x, short z, int layer);  // layer weight
-f32 fn_801DCF48(int a, f32 x, f32 z);         // terrain height
+f32 GetHeightfieldHeight(int a, f32 x, f32 z);         // terrain height
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -234,7 +234,7 @@ void FanInfoSetVisibilityMasks(void) {
             for (short x = s - 0x200; x < 0x200; x += s * 2) {
                 for (short z = s - 0x200; z < 0x200; z += s * 2) {
                     FanCell* c = GetFanCell(x, z, s);
-                    f32 h = fn_801DCF48(0, (f32)x * lbl_80564D50, (f32)z * lbl_80564D50) - -12.0f;
+                    f32 h = GetHeightfieldHeight(0, (f32)x * lbl_80564D50, (f32)z * lbl_80564D50) - -12.0f;
                     int ih = (int)((h < 0.0f) ? h - 0.5f : 0.5f + h);
                     c->bits = (c->bits & ~0x7FC000) | (ih << 14);
                     c->bits = (c->bits & ~0x3C00) | ((int)((f32)ceil(4.0f / 3.0f) - 1.0f) << 10);

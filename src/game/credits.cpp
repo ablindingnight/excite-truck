@@ -23,13 +23,13 @@ extern "C" {
 struct CreditItemFields : MenuItem {
     CreditItemFields(void);
 };
-extern f32 lbl_8055C454;
+extern f32 gCreditsHoldTime;
 
 // Unsized address view reproduces original absolute access to the known 4-byte object.
 extern f32 __float_epsilon[];
-extern CreditsFade* lbl_8055F444;
-extern void* lbl_8055F448;
-extern CreditsKeyEnabler* lbl_8055F44C;
+extern CreditsFade* gCreditsFade;
+extern void* gCreditBackground;
+extern CreditsKeyEnabler* gCreditsKeyEnabler;
 extern u8 lbl_8055F450;
 
 void fn_80236914(int, f32*, f32);
@@ -69,7 +69,7 @@ void Append(MenuState* value){MenuState** data=items;int index=count++;data[inde
     ~CreditStateListFields(void) {}
     MenuState* storage[50];
 };
-extern CreditStateListFields lbl_80498F78;
+extern CreditStateListFields gCreditStates;
 
 extern "C++" void operator delete(void* p);
 unsigned long strlen(const char*);
@@ -85,10 +85,10 @@ void FadeOutCredits(void);
 static ModuleTag creditsModuleTag;
 static const u32 creditsStatic7F = ARGB(0x7F, 0, 0, 0);
 MenuItem creditsStatic123;
-CreditStateListFields lbl_80498F78;
-CreditsFade* lbl_8055F444;
-void* lbl_8055F448;
-CreditsKeyEnabler* lbl_8055F44C;
+CreditStateListFields gCreditStates;
+CreditsFade* gCreditsFade;
+void* gCreditBackground;
+CreditsKeyEnabler* gCreditsKeyEnabler;
 u8 lbl_8055F450;
 
 
@@ -116,7 +116,7 @@ struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields&)
 // order, so they are declared here in the reverse of their .data order (lbl_803464F8 QuitHotkey, KeyEnabler,
 // ExtraDelay, FireText, background, lbl_803466D8 fade), followed by the zero-filled space of this unit's
 // weak IMenuState vtable copy.
-// The fade that times the whole credits run; one lives on ShowCredits's stack (lbl_8055F444 points at it).
+// The fade that times the whole credits run; one lives on ShowCredits's stack (gCreditsFade points at it).
 class CreditsFade : public MenuState {
 public:
     CreditsFade(void);
@@ -129,7 +129,7 @@ public:
     f32 result;  // offset 0x20: seconds since the fade finished
 };
 
-// The credits' background: fire and smoke glyph sprays (lbl_8055F448 points at it).
+// The credits' background: fire and smoke glyph sprays (gCreditBackground points at it).
 class CreditBackgroundFields : public MenuState {
 public:
     CreditBackgroundFields(void);
@@ -157,7 +157,7 @@ public:
 };
 typedef char CreditsFireTextSize[sizeof(CreditsFireText) == 0xBC ? 1 : -1];
 
-// "ExtraDelay" item: swaps the text-hold time lbl_8055C454 while its page is shown.
+// "ExtraDelay" item: swaps the text-hold time gCreditsHoldTime while its page is shown.
 class CreditsExtraDelay : public MenuState {
 public:
     CreditsExtraDelay(void);
@@ -170,7 +170,7 @@ public:
     f32 saved;  // offset 0x1C
 };
 
-// "KeyEnabler" item: keys are allowed once its timer runs out (lbl_8055F44C points at it).
+// "KeyEnabler" item: keys are allowed once its timer runs out (gCreditsKeyEnabler points at it).
 class CreditsKeyEnabler : public MenuState {
 public:
     CreditsKeyEnabler(void);
@@ -213,7 +213,7 @@ extern "C" {
 CreditBackgroundFields* fn_802646D0(CreditBackgroundFields* self);
 
 // Imported calls only; no reconstruction in the held AX/SPU range.
-int fn_8020A69C(void);
+int GetCurrentSong(void);
 void UpdateMusicTrackIndex(int);
 ValueTable* TryLoadValueTable(const char*);
 void FreeValueTable(ValueTable*);
@@ -342,13 +342,13 @@ void SpawnCreditsFire(f32 x,f32 y);
 const char* gCreditsMovie="credits.bik";
 extern const CreditTextDescFields gCreditsFire={"cred_fire.art",3.1415927f/3.0f,2.0f*3.1415927f/3.0f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.3f,0.5f,0.01f,1.5f,0.8f};
 CreditTextDescFields gCreditsSmoke={"cred_smoke.art",3.0f*3.1415927f/7.0f,4.0f*3.1415927f/7.0f,30.0f,40.0f,-50.0f,0.0f,-3.1415927f/6.0f,3.1415927f/6.0f,1024,0.4f,1.5f,0.3f,0.5f,1.0f};
-f32 lbl_8055C454=1.5f;
+f32 gCreditsHoldTime=1.5f;
 }
 
 // Definitions ordered by validated original identity, not pair position.
 extern "C" void ShowCredits(int before,u8 allowSkip,int after) {
     lbl_8055F450=allowSkip;
-    int previous=fn_8020A69C();UpdateMusicTrackIndex(1);
+    int previous=GetCurrentSong();UpdateMusicTrackIndex(1);
     if(before)FadeOutCredits();
     ValueTable* table=TryLoadValueTable("credits.val");
     if(table) {
@@ -382,17 +382,17 @@ extern "C" void ParseCreditItem(CreditItemFields* self,ValueNode* node) {
     } else if(!strcasecmp(type,"firetext")) {
         CreditsFireText* state=new("TextWoot") CreditsFireText;
         state->Set((void*)node->GetIntValue("style"),node->GetValue("text"),node->GetFloat("timer",(0.0f)));
-        lbl_80498F78.Append(state);
+        gCreditStates.Append(state);
         self->name=node->GetValue("name");fn_80264098(self,5);self->data=state;
     } else if(!strcasecmp(type,"extra_delay")) {
         CreditsExtraDelay* state=new("ExtraDelay") CreditsExtraDelay;
         state->Set(node->GetFloat("timer",(0.0f)));
-        lbl_80498F78.Append(state);
+        gCreditStates.Append(state);
         self->name=0;fn_80264098(self,5);self->data=state;
     } else if(!strcasecmp(type,"allow_keys")) {
         CreditsKeyEnabler* state=new("KeyEnabler") CreditsKeyEnabler;
         state->SetDuration(node->GetFloat("timer",(0.0f)));
-        lbl_80498F78.Append(state);
+        gCreditStates.Append(state);
         self->name=0;fn_80264098(self,5);self->data=state;
     } else GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'",type);
 }
@@ -418,28 +418,28 @@ extern "C" void fn_80264444(CreditItemFields* self) {
 
 extern "C" void AddCreditsQuitHotkey(CreditItemFields* self) {
     CreditsQuitHotkey* state=new("QuitHotkey") CreditsQuitHotkey;
-    lbl_80498F78.Append(state);
+    gCreditStates.Append(state);
     self->name=0;fn_80264098(self,5);self->data=state;
 }
 
-CreditsFade::CreditsFade(void) { lbl_8055F444 = this; }
+CreditsFade::CreditsFade(void) { gCreditsFade = this; }
 
-CreditsFade::~CreditsFade(void) { lbl_8055F444 = 0; }
+CreditsFade::~CreditsFade(void) { gCreditsFade = 0; }
 
-extern "C" void* fn_80264580(void) { return lbl_8055F444; }
+extern "C" void* fn_80264580(void) { return gCreditsFade; }
 
 extern "C" f32 fn_80264588(void) {
-    if (fn_802645C0()) return lbl_8055F444->result;
+    if (fn_802645C0()) return gCreditsFade->result;
     return (-1.0f);
 }
 
-extern "C" int fn_802645C0(void) { return (f32)__fabs((f64)lbl_8055F444->value) <= __float_epsilon[0]; }
+extern "C" int fn_802645C0(void) { return (f32)__fabs((f64)gCreditsFade->value) <= __float_epsilon[0]; }
 
-extern "C" void fn_802645EC(void) { lbl_8055F444->saved = lbl_8055C454; }
+extern "C" void fn_802645EC(void) { gCreditsFade->saved = gCreditsHoldTime; }
 
 void CreditsFade::Enter(void) {
     value = (0.5f);
-    saved = lbl_8055C454;
+    saved = gCreditsHoldTime;
     result = (0.0f);
 }
 
@@ -455,21 +455,21 @@ void CreditsFade::Update(void) {
     saved=(0.0f)>next?(0.0f):next;
 }
 
-CreditBackgroundFields::CreditBackgroundFields():fire(gCreditsFire),smoke(gCreditsSmoke){lbl_8055F448=this;}
+CreditBackgroundFields::CreditBackgroundFields():fire(gCreditsFire),smoke(gCreditsSmoke){gCreditBackground=this;}
 
 inline CreditFontGroupFields::~CreditFontGroupFields(){if(resource){gArtForget(resource);resource=0;}}
-CreditBackgroundFields::~CreditBackgroundFields(){lbl_8055F448=0;}
+CreditBackgroundFields::~CreditBackgroundFields(){gCreditBackground=0;}
 
-extern "C" void* fn_80264A54(void) { return lbl_8055F448; }
+extern "C" void* fn_80264A54(void) { return gCreditBackground; }
 
 extern "C" void SpawnCreditsFire(f32 x,f32 y) {
     if((f32)__fabs((f64)GetUIFrameTime())<=__float_epsilon[0])return;
     f32 screenX,screenY;
     CalculateScreenPosition(&screenX,&screenY,(int)x,(int)y);
     screenX+=x-(f32)(int)x;screenY-=y-(f32)(int)y;
-    CreditBackgroundFields* self=(CreditBackgroundFields*)lbl_8055F448;
+    CreditBackgroundFields* self=(CreditBackgroundFields*)gCreditBackground;
     ValPoint firePosition={screenX,screenY};self->fire.Spawn(firePosition);
-    self=(CreditBackgroundFields*)lbl_8055F448;
+    self=(CreditBackgroundFields*)gCreditBackground;
     ValPoint smokePosition={screenX,(5.0f)+screenY};self->smoke.Spawn(smokePosition);
 }
 
@@ -532,18 +532,18 @@ CreditsExtraDelay::CreditsExtraDelay(void) {
 void CreditsExtraDelay::Set(f32 v) { value = v; }
 
 void CreditsExtraDelay::Enter(void) {
-    saved = lbl_8055C454;
-    lbl_8055C454 = value;
+    saved = gCreditsHoldTime;
+    gCreditsHoldTime = value;
 }
 
-void CreditsExtraDelay::Exit(void) { lbl_8055C454 = saved; }
+void CreditsExtraDelay::Exit(void) { gCreditsHoldTime = saved; }
 
 CreditsKeyEnabler::CreditsKeyEnabler(void) {
-    lbl_8055F44C = this;
+    gCreditsKeyEnabler = this;
     duration = (0.0f);
 }
 
-CreditsKeyEnabler::~CreditsKeyEnabler(void) { lbl_8055F44C = 0; }
+CreditsKeyEnabler::~CreditsKeyEnabler(void) { gCreditsKeyEnabler = 0; }
 
 void CreditsKeyEnabler::SetDuration(f32 d) { duration = d; }
 
@@ -583,8 +583,8 @@ int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditIt
     fn_80236910("a_credits.val");
     int result=UIDoMappedDialog(&desc,-999,-999,1);
     if(items)operator delete[]((char*)items-16);
-    for(int i=0;i<lbl_80498F78.count;i++)delete lbl_80498F78.items[i];
-    lbl_80498F78.count=0;
+    for(int i=0;i<gCreditStates.count;i++)delete gCreditStates.items[i];
+    gCreditStates.count=0;
     return result!=-1;
 }
 
@@ -622,7 +622,7 @@ extern "C" void FadeOutCredits(void) {
     UIDoMappedDialog(&desc,-999,-999,1);
 }
 
-static inline bool CreditTimerDone(void){return lbl_8055F44C && lbl_8055F44C->done;}
+static inline bool CreditTimerDone(void){return gCreditsKeyEnabler && gCreditsKeyEnabler->done;}
 extern "C" int fn_80265B5C(void){return CreditTimerDone() || lbl_8055F450;}
 
 CreditsQuitHotkey::~CreditsQuitHotkey(void) {}

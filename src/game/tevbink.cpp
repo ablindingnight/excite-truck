@@ -17,16 +17,16 @@
 // GXColorS10: the SDK's.
 
 extern "C" {
-GXTexObj* fn_802D30E4(void);
-GXTexObj* fn_802D30F0(void);
+GXTexObj* GetAmbientMapTexObj(void);
+GXTexObj* GetEnvMapTexObj(void);
 GXTexObj* fn_802D30FC(void);
 GXTexObj* fn_802D3100(void);
 GXTexObj* fn_802D312C(void);
 GXTexObj* fn_802D3130(void);
 GXTexObj* fn_802D3134(void);
 GXTexObj* fn_802D3138(void);
-void fn_802D3144(void);
-void fn_802D3360(void);
+void ApplyGxBlendMode(void);
+void ResetGxState(void);
 void SetGxTevAlpha(f32 a);
 void Begin2DDraw(int a);
 void fn_802C8DB8(void* verts, int nverts, const u16* idx, int n);
@@ -128,7 +128,7 @@ void SetupTextureStage0(void) {
 
 void EndGlareTev(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    fn_802D3144();
+    ApplyGxBlendMode();
 }
 
 void SetupTextureAndTevStages(void) {
@@ -154,15 +154,15 @@ void SetupTextureAndTevStages(void) {
     GXSetNumTevStages(2);
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)0, (GXLogicOp)0);
     GXLoadTexObj(fn_802D312C(), (GXTexMapID)5);
-    GXLoadTexObj(fn_802D30E4(), (GXTexMapID)7);
-    GXLoadTexObj(fn_802D30F0(), (GXTexMapID)6);
+    GXLoadTexObj(GetAmbientMapTexObj(), (GXTexMapID)7);
+    GXLoadTexObj(GetEnvMapTexObj(), (GXTexMapID)6);
 }
 
 void fn_802DF1B4(void) {
     GXSetTevSwapModeTable((GXTevSwapSel)1, (GXTevColorChan)0, (GXTevColorChan)0, (GXTevColorChan)0, (GXTevColorChan)3);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    fn_802D3144();
+    ApplyGxBlendMode();
     GXSetNumIndStages(0);
     GXSetTevDirect((GXTevStageID)1);
 }
@@ -322,7 +322,7 @@ void SetupOceanTev(void) {
 void EndOceanTev(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    fn_802D3144();
+    ApplyGxBlendMode();
 }
 
 void fn_802DFD00(void) {
@@ -790,7 +790,7 @@ const GXColorS10 lbl_80565238 = {0, 0, 0, 0};
 
 void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     BinkMovie* m = fn_802E0BA4(r);
-    fn_802D3360();
+    ResetGxState();
     if (!m->bink) {
         return;
     }
@@ -827,7 +827,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GXSetTevKColor((GXTevKColorID)1, (GXColor)k);
     GXSetTevKColor((GXTevKColorID)2, (GXColor)k);
     GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
-    fn_802D3360();
+    ResetGxState();
     GetMilliseconds();
 }
 

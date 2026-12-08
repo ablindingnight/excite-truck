@@ -24,7 +24,7 @@ unsigned int gSpuAramBufferSize;
 int gSpuZeroAram;
 int gSpuOutputMode;
 struct SpuSample* gSpuSamples;
-struct SpuVoice* lbl_8055FF94;  // holds the voice table pointer
+struct SpuVoice* gSpuVoices;  // holds the voice table pointer
 int lbl_8055FF98;
 struct SpuSample** gSpuCache;
 int gSpuCacheCount;
@@ -32,15 +32,15 @@ volatile unsigned char lbl_8055FFA4;
 unsigned char lbl_8055FFA5;
 volatile unsigned char lbl_8055FFA6;
 volatile int lbl_8055FFA8;
-int lbl_8055FFAC;
+int gSpuRemotesUsedIndex;
 void* gSpuAramBuffer;
 volatile unsigned char lbl_8055FFB4;
 char lbl_8055FFB5;
 
 extern "C" {
 
-extern struct SpuVoice* lbl_8055FF94;  // holds the voice table pointer
-#define SPU_VOICES lbl_8055FF94
+extern struct SpuVoice* gSpuVoices;  // holds the voice table pointer
+#define SPU_VOICES gSpuVoices
 extern struct SpuSample *gSpuSamples;                                  // sample table (256 x 0xB0)
 
 // DSP ADPCM header, as written by the SDK's DSPADPCM tool.
@@ -781,9 +781,9 @@ float GetSpuSampleLength(void *arg0) {
     return 0.0f;
 }
 
-extern struct SpuVoice* lbl_8055FF94;
+extern struct SpuVoice* gSpuVoices;
 extern int OSDisableInterrupts(void);
-extern struct SpuVoice* lbl_8055FF94;
+extern struct SpuVoice* gSpuVoices;
 // Starts a voice for sample `s` on the first free voice (stopped, centered, full volume); returns it, or 0 when
 // all 32 are busy.
 SpuVoice *SpuAllocVoice(SpuSample *s) {
@@ -879,7 +879,7 @@ void SetSpuOutputMode(int mode) {
 }
 
 extern int gSpuAppliedOutputMode;  // output mode last applied
-extern int lbl_8055FFAC;
+extern int gSpuRemotesUsedIndex;
 extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
 extern int IsHomeButtonActive(void);
 extern void AXSetVoiceVe(void *vpb, AXPBVE *ve);
@@ -895,7 +895,7 @@ extern void AXSetVoiceRmtMix(void *vpb, AXPBRMTMIX *mix);
 // Per-frame voice update (from the AX callback): applies output-mode changes, stops and starts voices (setting up
 // their addresses for in-memory or streaming PCM16/ADPCM samples), and sets pitch, volume, pan and remote-speaker
 // mixes for playing voices; records which remotes were used over the last 10 frames.
-void fn_802E6264(void) {
+void UpdateSpuVoices(void) {
     int off;            // byte offset of voice i (and of history entry i)
     unsigned int used;  // remotes used this update
     int level;
@@ -1115,9 +1115,9 @@ void fn_802E6264(void) {
             }
         }
         OSRestoreInterrupts(level);
-        gSpuRemotesUsed[lbl_8055FFAC++] = used;
-        if (lbl_8055FFAC >= 10) {
-            lbl_8055FFAC = 0;
+        gSpuRemotesUsed[gSpuRemotesUsedIndex++] = used;
+        if (gSpuRemotesUsedIndex >= 10) {
+            gSpuRemotesUsedIndex = 0;
         }
         for (i = 0; i < 10; i++) {
             used |= gSpuRemotesUsed[i];

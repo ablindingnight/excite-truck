@@ -55,7 +55,7 @@ s32 UIGetMenuIndex(void);
 int AreFirstTwoControllersConnected(void);
 int MatchKeySequence(u16* keys);
 void fn_8020C918(int a);
-s32 fn_80221EA8(u8* p);
+s32 GetControlGroup(u8* p);
 int HasNunchuk(u8* p);
 f32 GetUIFrameTime(void);
 void PlayUISound(int s);
@@ -278,7 +278,7 @@ void ShowDemoControls(void) { ShowBootLogoLayout("democtl.lyt"); }
 
 void ShowNintendoLogo(void) { ShowBootLogoLayout("LogoNint.lyt"); }
 
-void fn_80246DF4(void) { ShowBootLogoLayout("LogoMnst.lyt"); }
+void ShowMonsterLogo(void) { ShowBootLogoLayout("LogoMnst.lyt"); }
 
 void ShowDolbyLogo(void) { ShowBootLogoLayout("LogoDlby.lyt"); }
 
@@ -464,7 +464,7 @@ void HandleKioskAttractLoop(void) {
             skip = 0;
         } else {
             ShowNintendoLogo();
-            fn_80246DF4();
+            ShowMonsterLogo();
             ShowDolbyLogo();
         }
         if (ShowKioskMenuScreen() == -234) {
@@ -727,11 +727,11 @@ int BlinkKioskGroup(void) {
 }
 
 s32 lbl_8055BEA8 = 4;
-s32 lbl_8055BEAC = -1;
+s32 gMainMenuIndex = -1;
 s32 lbl_8055BEB0 = -1;
 s32 lbl_8055BEB4 = -1;
-void fn_8024768C(void) {
-    UISetMenuIndex(lbl_8055BEAC);
+void SetUpMainMenu(void) {
+    UISetMenuIndex(gMainMenuIndex);
     for (int i = 1; i < gMainMenuModes[gMainMenuMode].count; i++) {
         UIDisableGroup(i);
     }
@@ -747,7 +747,7 @@ int UpdateMultiplayerOption(void) {
     return 0;
 }
 
-void fn_80247768(struct Window*) { lbl_8055BEAC = UIGetMenuIndex(); }
+void SaveMainMenuIndex(struct Window*) { gMainMenuIndex = UIGetMenuIndex(); }
 
 void fn_8024778C(void) {
     static s32 sLastMode = 6;
@@ -926,13 +926,13 @@ int CalculateMenuOptions(void) {
     list.Add(16, 0);
     int slot = IdentGetCurrentSlot();
     if (lbl_8055BEC0 < 0 || lbl_8055BEC0 != slot) {
-        lbl_8055BEAC = mode->a;
+        gMainMenuIndex = mode->a;
     }
     lbl_8055BEC0 = slot;
     MenuItem items[] = {
         MenuItem(0, 5, &list, 0, 0),
-        MenuItem(fn_8024768C),
-        MenuItem(fn_80247768),
+        MenuItem(SetUpMainMenu),
+        MenuItem(SaveMainMenuIndex),
         MenuItem(27, -1),
         MenuItem("new_game", 0, 0, 1, 0),
         MenuItem("load", 0, 0, 2, 0),

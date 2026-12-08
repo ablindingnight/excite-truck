@@ -197,7 +197,7 @@ void LoadModeEves(int mode);
 extern "C" CarChoiceList* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int AdvanceToNextUnlockedVehicle(int);
-extern "C" int fn_8025ECBC(int);
+extern "C" int SelectPreviousRecordsCup(int);
 extern "C" void HideUnavailableCarRows(void);
 extern "C" void PopulateCarSelectionRows(CarPickScreen* s);
 
@@ -273,7 +273,7 @@ void InitializeCarSelectionScreen(void) {
         MenuItem("car_icon_3", 5, screen.icons[2], 0, 0),
         MenuItem("car_icon_4", 5, screen.icons[3], 0, 0),
         MenuItem("car_icon_5", 5, screen.icons[4], 0, 0),
-        MenuItem(0x125, 0, fn_8025ECBC),
+        MenuItem(0x125, 0, SelectPreviousRecordsCup),
         MenuItem(0x127, 0, AdvanceToNextUnlockedVehicle),
         MenuItem(0x1B, -1),
         lbl_80498EE8,
@@ -416,7 +416,7 @@ static inline void HighlightBest(void) {
 }
 
 // "Previous car" on the records screen.
-int fn_8025ECBC(int) {
+int SelectPreviousRecordsCup(int) {
     if (gCarPickScreen->cur > 0) {
         gCarPickScreen->cur--;
         PopulateCarSelectionRows(gCarPickScreen);

@@ -154,7 +154,7 @@ void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 }
 
 extern "C" {
-f32 CalculateFrameTime(void);
+f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 int fn_80009C84(void);
 extern "C" {
@@ -1200,7 +1200,7 @@ inline void Arena::Tally(void) {
         }
         if (timer.Expired()) {
             b49 = 1;
-        } else if (CalculateFrameTime() <= 0.0f) {
+        } else if (GetTimeToGreenFlag() <= 0.0f) {
             timer.t -= 0.0166833512f;
         }
     }
@@ -2191,7 +2191,7 @@ inline void ArenaTimer::Draw(ILayout* l) const {
 }
 
 inline void RingChalMaster::vf0C(void) {
-    f32 rt = CalculateFrameTime();
+    f32 rt = GetTimeToGreenFlag();
     if (!bA8 && rt < 6.75f) {
         bA8 = 1;
         if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
