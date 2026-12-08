@@ -181,7 +181,7 @@ static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center);
 
 class LineSet : public LineSource {
 public:
-    // The loop being in an inline is what orders its registers (allocator rule, Codex round 12). Name reconstructed.
+    // Name reconstructed.
     void FreeLines(void) {
         for (int i = 0; i < lines.a.count; i++) {
             FreeIdealLineResources(&lines.a.data[i].line);
@@ -349,9 +349,8 @@ extern "C" {
 
 IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
     char buf[0x40];
-    IdealLineRes* r;
     BuildGhostCarResourcePath(buf, sizeof(buf), name, 0);
-    r = LoadIdealLineResource(buf);
+    IdealLineRes* r = LoadIdealLineResource(buf);
     if (!r) {
         fn_802E30C8("ilresmgr: Can't load racingline \"%s\", using ghostcar.res", buf);
         BuildGhostCarResourcePath(buf, sizeof(buf), name, 1);
@@ -440,10 +439,9 @@ extern "C" {
 void LoadRacingLines(void) {
     LineSource* center;
     LineSource* racing;
-    ValueNode* set;
     fn_8012E81C("ghostcar.res");
     center = new ("clp") CenterSource;
-    set = fn_8015621C()->FindChild("racingline_set");
+    ValueNode* set = fn_8015621C()->FindChild("racingline_set");
     if (set) {
         racing = new ("rlp") LineSet(set, center);
     } else {
@@ -455,13 +453,11 @@ void LoadRacingLines(void) {
 }  // extern "C"
 
 void LineSet::Reset(void) {
-    IdealLineRes* l;
     f32 now = lbl_8055E3C8;
-    int i;
     LineEntry e;
-    for (i = 0; i < ARRAY_COUNT(cars); i++) {
+    for (int i = 0; i < ARRAY_COUNT(cars); i++) {
         e = lines.a.data[i % lines.a.count];
-        l = e.line;
+        IdealLineRes* l = e.line;
         cars[i].next = now + fn_80129DC4(4, minT, maxT);
         cars[i].line = l;
     }
