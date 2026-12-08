@@ -1053,8 +1053,6 @@ void FormatIntegerBuffer(char* buf, s32 size, s32 value);
 #define EV ((ChalEvent*)ev)
 
 // Event node: its tile (pulsing while selected), name, grade and "score/target".
-#pragma push
-#pragma opt_propagation off  /* Proven 2026-11-17: Draw is exact with it and 4 rows off without (the named 0.5f below must stay a variable) */
 }  // extern "C"
 
 void EventNode::Draw(void) {
@@ -1090,7 +1088,7 @@ void EventNode::Draw(void) {
         f32 half = 0.5f;
         f32 hw = half * (f32)w;
         f32 hh = half * (f32)h;
-        u32 c = (tile & 0xFF0000) | (alpha << 24) | (tile & 0xFFFF);
+        u32 c = ARGB(alpha, tile >> 16, tile >> 8, tile);
         f32 nx = x - grow * hw;
         f32 ny = y + grow * hh;
         fn_802354A0(art, nx, ny, 0.0f, (1.0f + grow) * (f32)w, (1.0f + grow) * (f32)h, part, c);
@@ -1109,7 +1107,6 @@ void EventNode::Draw(void) {
 }
 
 extern "C" {
-#pragma pop
 
 }  // extern "C"
 
