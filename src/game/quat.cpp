@@ -45,7 +45,6 @@ ModuleTag lbl_8055E028;
 
 extern "C" void fn_8012F57C(Quat* out, const Quat* a, const Quat* b, f32 t) {
     f32 cosom = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;
-    f32 sinom;
     if (cosom < 0.0f) {
         cosom = -cosom;
         // The source quaternion is flipped in place although it comes in as const: retail loads it above the
@@ -53,7 +52,7 @@ extern "C" void fn_8012F57C(Quat* out, const Quat* a, const Quat* b, f32 t) {
         QuatScale((Quat*)a, a, -1.0f);
     }
     f64 ss = __fabs(1.0f - cosom * cosom);
-    sinom = sqrtf((f32)ss);
+    f32 sinom = sqrtf((f32)ss);
     if ((f32)__fabs(sinom) < __float_epsilon[0]) {
         QuatCopy(out, a);
     } else {
@@ -61,13 +60,12 @@ extern "C" void fn_8012F57C(Quat* out, const Quat* a, const Quat* b, f32 t) {
         f32 inv = 1.0f / sinom;
         f32 s0 = inv * sinf((1.0f - t) * omega);
         f32 s1 = inv * sinf(t * omega);
-        f32 len;
         Quat t0;
         Quat t1;
         QuatScale(&t0, a, s0);
         QuatScale(&t1, b, s1);
         QuatAdd(out, &t0, &t1);
-        len = out->w * out->w + out->z * out->z + out->y * out->y + out->x * out->x;
+        f32 len = out->w * out->w + out->z * out->z + out->y * out->y + out->x * out->x;
         if (!(fabsf(len) <= __float_epsilon[0])) {
             f32 s = 1.0f / sqrtf(len);
             out->x *= s;
