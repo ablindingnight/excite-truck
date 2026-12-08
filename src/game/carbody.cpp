@@ -1478,7 +1478,7 @@ static inline void EaseNormal(CarBody* p, f32 t, const RVec3& up) {
 /* Helper name unproven: world up crossed with a vector */
 static inline void UpCross(RVec3* out, const Vec* v) {
     RVec3 y(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct((const Vec*)&y, v, (Vec*)out);
+    PSVECCrossProduct(&y, v, out);
 }
 /* Helper name unproven: an upward impulse at the centre of mass */
 static inline void KickUp(CarBody* p, f32 k) {
@@ -1653,7 +1653,7 @@ void fn_80183E7C(CarBody* p) {
     b.x = p->wheels[1].plane.ground[0] - p->wheels[2].plane.ground[0];
     b.y = p->wheels[1].plane.ground[1] - p->wheels[2].plane.ground[1];
     b.z = p->wheels[1].plane.ground[2] - p->wheels[2].plane.ground[2];
-    PSVECCrossProduct((const Vec*)&a, (const Vec*)&b, (Vec*)&up);
+    PSVECCrossProduct(&a, &b, &up);
     EaseNormal(p, 0.05f, up);
     f32 len = PSVECMag((const Vec*)&p->f25A4);
     if (len > 0.01f) {
@@ -1708,7 +1708,7 @@ void fn_80183E7C(CarBody* p) {
         slope.x = ahead.x - behind.x;
         slope.y = ahead.y - behind.y;
         slope.z = ahead.z - behind.z;
-        inv = 1.0f / MaxF(0.01f, PSVECMag((const Vec*)&slope));
+        inv = 1.0f / MaxF(0.01f, PSVECMag(&slope));
         slope.x = slope.x * inv;
         slope.y = slope.y * inv;
         slope.z = slope.z * inv;
@@ -2187,7 +2187,7 @@ void fn_80183E7C(CarBody* p) {
                 fwd.y = 0.0f;
                 PlainRVec3 v = dir;
                 v.y = 0.0f;
-                int behind = PSVECDotProduct((const Vec*)&fwd, (const Vec*)&v) < 0.0f;
+                int behind = PSVECDotProduct(&fwd, &v) < 0.0f;
                 if (behind) {
                     p->f2640 = 1;
                 }
