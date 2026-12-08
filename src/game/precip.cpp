@@ -770,7 +770,7 @@ void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
 }
 
 void SnowSystem::Add(const PVec* p) {
-    *(PVec*)&pts[count] = *p;
+    pts[count].Set(*p);
     count++;
 }
 
@@ -933,7 +933,7 @@ void RainSystem::Move(const PVec* d) {
 }
 
 void RainSystem::Add(const PVec* p) {
-    *(PVec*)&pts[count] = *p;
+    pts[count].Set(*p);
     count++;
 }
 
