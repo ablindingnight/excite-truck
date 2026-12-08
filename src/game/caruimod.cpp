@@ -30,11 +30,6 @@ struct CarUIFrame {
     Vec pos;  // offset 0x24
 };
 
-// A vector as three array elements (copied with word moves).
-struct Vec3a {
-    f32 v[3];
-};
-
 // Mtx33: mtx33.h.
 
 #include "game/carsetup.h"
@@ -682,28 +677,10 @@ static inline void ReportNoIdleLoader(void) {
                 "ResourceLoader::Unload?");
 }
 
-/* Helper name unproven. */
-static inline void DestroyFirstLoader(void) {
-    ResourceLoader* l;
-    ResourceLoader** p;
-    int i;
-    for (i = 0; i < lbl_8055F33C; i++) {
-        if (lbl_80498E08[i]->IsIdle()) {
-            l = lbl_80498E08[i];
-            p = &lbl_80498E08[i];
-            RemoveIdleLoader(l, p, i);
-            return;
-        }
-    }
-    ReportNoIdleLoader();
-}
-
 static inline void DestroyLoader(void) {
     for (int i = 0; i < lbl_8055F33C; i++) {
         if (lbl_80498E08[i]->IsIdle()) {
-            ResourceLoader* l = lbl_80498E08[i];
-            ResourceLoader** p = &lbl_80498E08[i];
-            RemoveIdleLoader(l, p, i);
+            RemoveIdleLoader(lbl_80498E08[i], &lbl_80498E08[i], i);
             return;
         }
     }
@@ -794,10 +771,10 @@ static inline void MulM(Mtx33* out, const Mtx33* a, const Mtx33* b) {
 
 extern "C" {
 
-void GetFramePosition(Vec3a* out, s32 model, const char* name) {
+void GetFramePosition(Vec* out, s32 model, const char* name) {
     const CarUIFrame* f = 0;
     fn_801E2CCC(model, name, &f);
-    *out = *(const Vec3a*)&f->pos;
+    *(WV3*)out = *(const WV3*)&f->pos;
 }
 
 }
@@ -827,9 +804,9 @@ void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
         Vec r;
         Vec l;
         Vec c;
-        GetFramePosition((Vec3a*)&r, model, "front_r");
-        GetFramePosition((Vec3a*)&l, model, "front_l");
-        GetFramePosition((Vec3a*)&c, model, "rear_c");
+        GetFramePosition(&r, model, "front_r");
+        GetFramePosition(&l, model, "front_l");
+        GetFramePosition(&c, model, "rear_c");
         // PROVISIONAL: the original midpoint vector type and construction are unproven.
         ValV3 mid(Lerp(l.x, r.x, 0.5f), Lerp(l.y, r.y, 0.5f), Lerp(l.z, r.z, 0.5f));
         p->frame.b.v[2].x = mid.x - c.x;
@@ -1100,7 +1077,7 @@ CarUIScreen::~CarUIScreen(void) {
     Deactivate();
     delete model;
     gxForgetTexture(tex);
-    DestroyFirstLoader();
+    DestroyLoader();
     DestroyLoader();
 }
 
