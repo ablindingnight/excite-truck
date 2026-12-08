@@ -156,7 +156,6 @@ void fn_802E317C(const char* fmt, ...);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-static inline f32 GFloat(f32 x) { return x; }
 
 
 extern "C" {
@@ -203,7 +202,7 @@ s32 lbl_8055AFBC = -1;  // litening.mod
 
 ModuleTag lbl_8055EB88;
 u32 lbl_8055EB90 = ARGB(0xFF, 0xFF, 0, 0);
-extern const f32 lbl_8055EB94 = GFloat(0.7853982f);
+extern const f32 lbl_8055EB94 = DegToRad(45.0f);
 f32 lbl_8055EB98[2];   // display list fog/lod parameters
 GrafRes* lbl_8055EBA0;
 f32 lbl_8055EBA4;      // parallax scale
