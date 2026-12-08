@@ -461,9 +461,9 @@ s32 lbl_8055EC78;
 u8 lbl_8055EC7C;
 
 static inline void Lift(PlainValMatrix* f, f32 h) {
-    f->origin.x += f->basis[1].x * h;
-    f->origin.y += f->basis[1].y * h;
-    f->origin.z += f->basis[1].z * h;
+    f->origin.x += f->basis.y.x * h;
+    f->origin.y += f->basis.y.y * h;
+    f->origin.z += f->basis.y.z * h;
 }
 
 static inline int IsSkipType(ValueNode* vn) {
@@ -504,11 +504,11 @@ int fn_801F7A0C(void) { return 1; }
 // Make the basis right-handed.
 void FixRightHandedBasis(PlainValMatrix* f) {
     PVec c;
-    PSVECCrossProduct(&f->basis[0], &f->basis[1], &c);
-    if (PSVECDotProduct(&c, &f->basis[2]) < 0.0f) {
-        f->basis[0].x *= -1.0f;
-        f->basis[0].y *= -1.0f;
-        f->basis[0].z *= -1.0f;
+    PSVECCrossProduct(&f->basis.x, &f->basis.y, &c);
+    if (PSVECDotProduct(&c, &f->basis.z) < 0.0f) {
+        f->basis.x.x *= -1.0f;
+        f->basis.x.y *= -1.0f;
+        f->basis.x.z *= -1.0f;
     }
 }
 
@@ -528,9 +528,9 @@ void ReadOFrameTransform(PlainValMatrix* f, ValueNode* vn, const char* key) {
             SwapWordB((u8*)&w[i]);
         }
     } else {
-        f->basis[0].Set(vn->GetVec3("basis_x"));
-        f->basis[1].Set(vn->GetVec3("basis_y"));
-        f->basis[2].Set(vn->GetVec3("basis_z"));
+        f->basis.x.Set(vn->GetVec3("basis_x"));
+        f->basis.y.Set(vn->GetVec3("basis_y"));
+        f->basis.z.Set(vn->GetVec3("basis_z"));
         f->origin.Set(vn->GetVec3("origin"));
     }
     FixRightHandedBasis(f);
@@ -568,15 +568,15 @@ int InitializeFrameFromLocal(PlainValMatrix* f, ValueNode* vn, const PlainValMat
     if (lf) {
         ReadOFrameTransform(f, lf, "frame64");
     } else {
-        f->basis[0].x = 1.0f;
-        f->basis[0].y = 0.0f;
-        f->basis[0].z = 0.0f;
-        f->basis[1].x = 0.0f;
-        f->basis[1].y = 1.0f;
-        f->basis[1].z = 0.0f;
-        f->basis[2].x = 0.0f;
-        f->basis[2].y = 0.0f;
-        f->basis[2].z = 1.0f;
+        f->basis.x.x = 1.0f;
+        f->basis.x.y = 0.0f;
+        f->basis.x.z = 0.0f;
+        f->basis.y.x = 0.0f;
+        f->basis.y.y = 1.0f;
+        f->basis.y.z = 0.0f;
+        f->basis.z.x = 0.0f;
+        f->basis.z.y = 0.0f;
+        f->basis.z.z = 1.0f;
         f->origin.x = 0.0f;
         f->origin.y = 0.0f;
         f->origin.z = 0.0f;
@@ -1530,7 +1530,7 @@ void ObstacleObjDesc::Read(PlacedObj* o, ValueNode* vn) {
 void ObstacleObjDesc::Draw(const PlainValMatrix* f) const {
     int mode;
     if (flags & 1) {
-        mode = FacingMode(f, &f->basis[2]);
+        mode = FacingMode(f, &f->basis.z);
     } else {
         mode = -15;
     }
@@ -1564,16 +1564,16 @@ static inline FacingFn PickFacing(u32 fl) {
 
 static inline void RotVec(const PlainValMatrix* m, const PVec* v, PVec* out) {
     if (out == v) {
-        f32 x = Dot3(v->x, m->basis[0].x, v->y, m->basis[1].x, v->z, m->basis[2].x);
-        f32 y = Dot3(v->x, m->basis[0].y, v->y, m->basis[1].y, v->z, m->basis[2].y);
-        f32 z = Dot3(v->x, m->basis[0].z, v->y, m->basis[1].z, v->z, m->basis[2].z);
+        f32 x = Dot3(v->x, m->basis.x.x, v->y, m->basis.y.x, v->z, m->basis.z.x);
+        f32 y = Dot3(v->x, m->basis.x.y, v->y, m->basis.y.y, v->z, m->basis.z.y);
+        f32 z = Dot3(v->x, m->basis.x.z, v->y, m->basis.y.z, v->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(v->x, m->basis[0].x, v->y, m->basis[1].x, v->z, m->basis[2].x);
-        out->y = Dot3(v->x, m->basis[0].y, v->y, m->basis[1].y, v->z, m->basis[2].y);
-        out->z = Dot3(v->x, m->basis[0].z, v->y, m->basis[1].z, v->z, m->basis[2].z);
+        out->x = Dot3(v->x, m->basis.x.x, v->y, m->basis.y.x, v->z, m->basis.z.x);
+        out->y = Dot3(v->x, m->basis.x.y, v->y, m->basis.y.y, v->z, m->basis.z.y);
+        out->z = Dot3(v->x, m->basis.x.z, v->y, m->basis.y.z, v->z, m->basis.z.z);
     }
 }
 
@@ -1730,9 +1730,9 @@ extern "C" {
 
 static inline int FacingNone(const PlainValMatrix* f) { return -15; }
 
-static inline int FacingZ(const PlainValMatrix* f) { return FacingMode(f, &f->basis[2]); }
+static inline int FacingZ(const PlainValMatrix* f) { return FacingMode(f, &f->basis.z); }
 
-static inline int FacingX(const PlainValMatrix* f) { return FacingMode(f, &f->basis[0]); }
+static inline int FacingX(const PlainValMatrix* f) { return FacingMode(f, &f->basis.x); }
 
 extern "C" {
 

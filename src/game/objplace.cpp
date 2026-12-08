@@ -626,7 +626,7 @@ inline void ObjectPlacer::Draw(ObjXform* x) {
         ObjRot* r = this->rots;
         for (int k = 0; k < 16; k++, r++) {
             f32* d = r->m;
-            const f32* f = (const f32*)face.basis;
+            const f32* f = (const f32*)&face.basis;
             for (int j = 0; j < 3; j++, d += 3, f += 3) {
                 f32 s = r->scale;
                 d[0] = f[0] * s;

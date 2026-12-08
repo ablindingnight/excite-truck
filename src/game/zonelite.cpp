@@ -130,21 +130,21 @@ void SetZoneLine(const ZV2* pos, const ZV2* dir) {
     gZoneLineMatrix.origin.y *= 0.5f;
     gZoneLineMatrix.origin.z *= 0.5f;
     gZoneLineMatrix.origin.y = ZMax(gZoneLineStart.y, gZoneLineEnd.y);
-    gZoneLineMatrix.basis[0].x = gZoneLineEnd.x - gZoneLineStart.x;
-    gZoneLineMatrix.basis[0].y = gZoneLineEnd.y - gZoneLineStart.y;
-    gZoneLineMatrix.basis[0].z = gZoneLineEnd.z - gZoneLineStart.z;
-    gZoneLineMatrix.basis[0].y = 0.0f;
-    gZoneLineMatrix.basis[1].x = 0.0f;
-    gZoneLineMatrix.basis[1].y = 1.0f;
-    gZoneLineMatrix.basis[1].z = 0.0f;
-    PSVECCrossProduct((const Vec*)&gZoneLineMatrix.basis[0], (const Vec*)&gZoneLineMatrix.basis[1], (Vec*)&gZoneLineMatrix.basis[2]);
-    PSVECNormalize((const Vec*)&gZoneLineMatrix.basis[0], (Vec*)&gZoneLineMatrix.basis[0]);
-    PSVECNormalize((const Vec*)&gZoneLineMatrix.basis[2], (Vec*)&gZoneLineMatrix.basis[2]);
-    PSVECCrossProduct((const Vec*)&gZoneLineMatrix.basis[2], (const Vec*)&gZoneLineMatrix.basis[0], (Vec*)&gZoneLineMatrix.basis[1]);
+    gZoneLineMatrix.basis.x.x = gZoneLineEnd.x - gZoneLineStart.x;
+    gZoneLineMatrix.basis.x.y = gZoneLineEnd.y - gZoneLineStart.y;
+    gZoneLineMatrix.basis.x.z = gZoneLineEnd.z - gZoneLineStart.z;
+    gZoneLineMatrix.basis.x.y = 0.0f;
+    gZoneLineMatrix.basis.y.x = 0.0f;
+    gZoneLineMatrix.basis.y.y = 1.0f;
+    gZoneLineMatrix.basis.y.z = 0.0f;
+    PSVECCrossProduct((const Vec*)&gZoneLineMatrix.basis.x, (const Vec*)&gZoneLineMatrix.basis.y, (Vec*)&gZoneLineMatrix.basis.z);
+    PSVECNormalize((const Vec*)&gZoneLineMatrix.basis.x, (Vec*)&gZoneLineMatrix.basis.x);
+    PSVECNormalize((const Vec*)&gZoneLineMatrix.basis.z, (Vec*)&gZoneLineMatrix.basis.z);
+    PSVECCrossProduct((const Vec*)&gZoneLineMatrix.basis.z, (const Vec*)&gZoneLineMatrix.basis.x, (Vec*)&gZoneLineMatrix.basis.y);
     if (GetWorldRaceOpts()->flags & 2) {
-        gZoneLineMatrix.basis[0].x *= -1.0f;
-        gZoneLineMatrix.basis[0].y *= -1.0f;
-        gZoneLineMatrix.basis[0].z *= -1.0f;
+        gZoneLineMatrix.basis.x.x *= -1.0f;
+        gZoneLineMatrix.basis.x.y *= -1.0f;
+        gZoneLineMatrix.basis.x.z *= -1.0f;
     }
 }
 

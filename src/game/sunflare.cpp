@@ -203,7 +203,7 @@ void DrawLensFlares(FlareSet* fs) {
     PlainValMatrix* c = GetCameraMatrix();
     RVec3 pivot;
     RVec3 dir;
-    TAddS(&pivot, &c->origin, &c->basis[2], fs->pivotDepth);
+    TAddS(&pivot, &c->origin, &c->basis.z, fs->pivotDepth);
     dir.x = pivot.x - fs->sunPos.x;
     dir.y = pivot.y - fs->sunPos.y;
     dir.z = pivot.z - fs->sunPos.z;

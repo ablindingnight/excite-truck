@@ -109,15 +109,15 @@ static inline void ToMatrix(PlainValMatrix* m, const Quat& q) {
     f32 wz = q.w * z2;
     f32 xy = q.x * y2;
     f32 xz = q.x * z2;
-    m->basis[0].x = 1.0f - (yy + zz);
-    m->basis[1].y = 1.0f - (xx + zz);
-    m->basis[1].x = xy - wz;
-    m->basis[2].x = xz + wy;
-    m->basis[0].y = xy + wz;
-    m->basis[2].y = yz - wx;
-    m->basis[0].z = xz - wy;
-    m->basis[1].z = yz + wx;
-    m->basis[2].z = 1.0f - (xx + yy);
+    m->basis.x.x = 1.0f - (yy + zz);
+    m->basis.y.y = 1.0f - (xx + zz);
+    m->basis.y.x = xy - wz;
+    m->basis.z.x = xz + wy;
+    m->basis.x.y = xy + wz;
+    m->basis.z.y = yz - wx;
+    m->basis.x.z = xz - wy;
+    m->basis.y.z = yz + wx;
+    m->basis.z.z = 1.0f - (xx + yy);
 }
 
 extern "C" {

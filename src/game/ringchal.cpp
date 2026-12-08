@@ -1728,7 +1728,7 @@ inline int RingChalMaster::vfB0(int car, Respawn* r, int c) {
         if (s->teles && s->teles->count > 0 && s->teles->data[s->f10].b30) {
             ObjTeleport* t = s->Next();
             PlaceCarAtTeleport(r, t);
-            ScaleV(&r->vel, &t->mtx.basis[2], Mph(60.0f));
+            ScaleV(&r->vel, &t->mtx.basis.z, Mph(60.0f));
             r->place.origin.y += Ft(25.0f);
             return 1;
         }
@@ -1767,7 +1767,7 @@ static inline void ReadTeleportGeometry(ObjSet* s, RaceCarRec* c, bool& outside,
             f32 radius = t->radius;
             f32 distance = (f32)wide;
             outside = distance > radius;
-            behind = PSVECDotProduct((const Vec*)&t->mtx.basis[2], (const Vec*)((const ValVec3*)&c->mtx.rot.z)) < 0.0f;
+            behind = PSVECDotProduct((const Vec*)&t->mtx.basis.z, (const Vec*)((const ValVec3*)&c->mtx.rot.z)) < 0.0f;
 }
 
 static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
@@ -1942,7 +1942,7 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
             PlaceCarOnGround(out, &mid, &dir);
             {
                 f32 s = (4.0f / 9.0f) * sp->GetFloat("speed", 0.0f);
-                ScaleV(&out->vel, &out->place.basis[2], s);
+                ScaleV(&out->vel, &out->place.basis.z, s);
             }
             return 1;
         }

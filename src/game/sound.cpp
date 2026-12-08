@@ -322,9 +322,9 @@ void Sound3D::PreUpdate(Listener* l, int n) {
             ValMatrix* m = p->mtx;
             ValVec3 d;
             Sub(&d, *pos, m->origin);
-            f32 nx = Dot3(d.x, m->basis[0].x, d.y, m->basis[0].y, d.z, m->basis[0].z);
-            f32 ny = Dot3(d.x, m->basis[1].x, d.y, m->basis[1].y, d.z, m->basis[1].z);
-            f32 nz = Dot3(d.x, m->basis[2].x, d.y, m->basis[2].y, d.z, m->basis[2].z);
+            f32 nx = Dot3(d.x, m->basis.x.x, d.y, m->basis.x.y, d.z, m->basis.x.z);
+            f32 ny = Dot3(d.x, m->basis.y.x, d.y, m->basis.y.y, d.z, m->basis.y.z);
+            f32 nz = Dot3(d.x, m->basis.z.x, d.y, m->basis.z.y, d.z, m->basis.z.z);
             d.x = nx;
             d.y = ny;
             d.z = nz;
@@ -366,7 +366,7 @@ void Sound3D::Update(Listener* l, int n) {
                     f32 dist = PSVECMag((const Vec*)&d);
                     if (dist > 0.1f) {
                         f32 w = 1.0f / dist;
-                        const ValVec3* right = &l->mtx->basis[0];
+                        const ValVec3* right = &l->mtx->basis.x;
                         d.x *= w;
                         d.y *= w;
                         d.z *= w;
@@ -376,7 +376,7 @@ void Sound3D::Update(Listener* l, int n) {
                             p *= dist / 1.5f;
                         }
                         pan += p * w;
-                        f32 q = PSVECDotProduct((const Vec*)&d, (const Vec*)&l->mtx->basis[2]);
+                        f32 q = PSVECDotProduct((const Vec*)&d, (const Vec*)&l->mtx->basis.z);
                         if (dist < 1.5f) {
                             q = 1.0f + (dist / 1.5f) * (q - 1.0f);
                         }

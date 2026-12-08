@@ -491,14 +491,14 @@ void DrawStuntSparks(void* cam, const StuntPart* p, const StuntCar* car) {
                 f32 sz = p->sizeZ * (f32)sin(ang) / 2.0f;
                 Vec v[2];
                 for (int i = 0; i < 2; i++) {
-                    v[i].x = m.origin.x + m.basis[0].x * cx;
-                    v[i].y = m.origin.y + m.basis[0].y * cx;
-                    v[i].z = m.origin.z + m.basis[0].z * cx;
-                    v[i].x = v[i].x + m.basis[2].x * sz;
-                    v[i].y = v[i].y + m.basis[2].y * sz;
-                    v[i].z = v[i].z + m.basis[2].z * sz;
+                    v[i].x = m.origin.x + m.basis.x.x * cx;
+                    v[i].y = m.origin.y + m.basis.x.y * cx;
+                    v[i].z = m.origin.z + m.basis.x.z * cx;
+                    v[i].x = v[i].x + m.basis.z.x * sz;
+                    v[i].y = v[i].y + m.basis.z.y * sz;
+                    v[i].z = v[i].z + m.basis.z.z * sz;
                     f32 h = i ? p->sizeY / 2.0f - 0.4f : 0.4f + p->sizeY / 2.0f;
-                    TAddS(&v[i], &v[i], (const Vec*)&m.basis[1], h);
+                    TAddS(&v[i], &v[i], (const Vec*)&m.basis.y, h);
                     u32 color = Round(255.0f * p->sparkAmt) << 24 | 0xFFFFFF;
                     AddStripDrawVertex(v[i].x, v[i].y, v[i].z, i ? 1.0f : 0.0f, 1.0f - fj / 4.0f, color, 1);
                 }
@@ -668,8 +668,8 @@ void FreeUIStuntEmitters(void) {
 
 /* Helper name unproven. */
 static inline RVec3 MtxEllipsePoint(const PlainValMatrix* m, f32 ang, f32 rx, f32 rz) {
-    ValVec3 x = m->basis[0];
-    ValVec3 z = m->basis[2];
+    ValVec3 x = m->basis.x;
+    ValVec3 z = m->basis.z;
     RVec3 pos = *(const RVec3*)&m->origin;
     TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
     TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
@@ -679,7 +679,7 @@ static inline RVec3 MtxEllipsePoint(const PlainValMatrix* m, f32 ang, f32 rx, f3
 void EmitUIStuntSpin(const PlainValMatrix* m, const ValVec3* vel, f32 a, f32 b, f32 c) {
     f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
     RVec3 pos = MtxEllipsePoint(m, ang, a, b);
-    TAddS(&pos, &pos, &m->basis[1], EfxRandomFloat(0.0f, 2.0f * c));
+    TAddS(&pos, &pos, &m->basis.y, EfxRandomFloat(0.0f, 2.0f * c));
     EmitCopySpin(gStuntEmittersPtr->e0, pos, *vel, 1.0f);
 }
 

@@ -126,9 +126,9 @@ public:
                 SwapWordB((u8*)&w[i]);
             }
         } else {
-            m.basis[0] = GetVec3("basis_x");
-            m.basis[1] = GetVec3("basis_y");
-            m.basis[2] = GetVec3("basis_z");
+            m.basis.x = GetVec3("basis_x");
+            m.basis.y = GetVec3("basis_y");
+            m.basis.z = GetVec3("basis_z");
             m.origin = GetVec3("origin");
         }
         return m;

@@ -107,20 +107,20 @@ static inline int Near(f32 x) { return AbsF(x) <= __float_epsilon[0]; }
 static inline int SamePose(const CamPose* a, const CamPose* b) {
     int same = Near(PSVECSquareDistance((const Vec*)&a->origin, (const Vec*)&b->origin));
     if (same) {
-        same = Near(PSVECSquareDistance(&a->basis[0], &b->basis[0]));
+        same = Near(PSVECSquareDistance(&a->basis.x, &b->basis.x));
     }
     if (same) {
-        same = Near(PSVECSquareDistance(&a->basis[1], &b->basis[1]));
+        same = Near(PSVECSquareDistance(&a->basis.y, &b->basis.y));
     }
     if (same) {
-        same = Near(PSVECSquareDistance(&a->basis[2], &b->basis[2]));
+        same = Near(PSVECSquareDistance(&a->basis.z, &b->basis.z));
     }
     return same;
 }
 
 // The rotation of a pose as a quaternion (x, y, z, w).
 static inline void PoseToQuat(const CamPose* p, f32* q) {
-    const f32(*m)[3] = (const f32(*)[3])&p->basis[0].x;
+    const f32(*m)[3] = (const f32(*)[3])&p->basis.x.x;
     f32 tr = m[0][0] + m[1][1] + m[2][2];
     if (tr > 0.0f) {
         f32 s = sqrt(1.0f + tr);
@@ -174,7 +174,7 @@ void StartNamedCamTransition(const CamPose* a, const CamPose* b, int slot, int k
 
 // The rotation of a unit quaternion (x, y, z, w).
 static inline void QuatToPose(CamPose* p, const f32* q) {
-    f32(*m)[3] = (f32(*)[3])&p->basis[0].x;
+    f32(*m)[3] = (f32(*)[3])&p->basis.x.x;
     f32 x2 = q[0] + q[0];
     f32 y2 = q[1] + q[1];
     f32 z2 = q[2] + q[2];
@@ -348,16 +348,16 @@ static inline f32 SinF(f32 x) { return sin(x); }
 
 static inline void MulVec(CamVec3* out, const CamVec3* in, const CamPose* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->basis[0].x, in->y, m->basis[1].x, in->z, m->basis[2].x);
-        f32 y = Dot3(in->x, m->basis[0].y, in->y, m->basis[1].y, in->z, m->basis[2].y);
-        f32 z = Dot3(in->x, m->basis[0].z, in->y, m->basis[1].z, in->z, m->basis[2].z);
+        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->basis[0].x, in->y, m->basis[1].x, in->z, m->basis[2].x);
-        out->y = Dot3(in->x, m->basis[0].y, in->y, m->basis[1].y, in->z, m->basis[2].y);
-        out->z = Dot3(in->x, m->basis[0].z, in->y, m->basis[1].z, in->z, m->basis[2].z);
+        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
     }
 }
 
@@ -440,36 +440,36 @@ void StartReturnToCarCam(int slot) {
         CamRec (&records)[4] = gReturnCamRecords;
         records[slot].nextMode = 4;
         f32 d = fn_802704E0(4, 0.0f);
-        const f32& forwardX = records[slot].carFrame.basis[2].x;
-        const f32& forwardY = records[slot].carFrame.basis[2].y;
-        const f32& forwardZ = records[slot].carFrame.basis[2].z;
+        const f32& forwardX = records[slot].carFrame.basis.z.x;
+        const f32& forwardY = records[slot].carFrame.basis.z.y;
+        const f32& forwardZ = records[slot].carFrame.basis.z.z;
         look.origin.x = records[slot].carFrame.origin.x + forwardX * d;
         look.origin.y = records[slot].carFrame.origin.y + forwardY * d;
         look.origin.z = records[slot].carFrame.origin.z + forwardZ * d;
-        look.basis[2].x = forwardX;
-        look.basis[2].y = forwardY;
-        look.basis[2].z = forwardZ;
-        look.basis[1].x = 0.0f;
-        look.basis[1].y = 1.0f;
-        look.basis[1].z = 0.0f;
-        PSVECCrossProduct(&look.basis[1], &look.basis[2], &look.basis[0]);
-        PSVECNormalize(&look.basis[0], &look.basis[0]);
-        PSVECCrossProduct(&look.basis[2], &look.basis[0], &look.basis[1]);
-        PSVECNormalize(&look.basis[1], &look.basis[1]);
+        look.basis.z.x = forwardX;
+        look.basis.z.y = forwardY;
+        look.basis.z.z = forwardZ;
+        look.basis.y.x = 0.0f;
+        look.basis.y.y = 1.0f;
+        look.basis.y.z = 0.0f;
+        PSVECCrossProduct(&look.basis.y, &look.basis.z, &look.basis.x);
+        PSVECNormalize(&look.basis.x, &look.basis.x);
+        PSVECCrossProduct(&look.basis.z, &look.basis.x, &look.basis.y);
+        PSVECNormalize(&look.basis.y, &look.basis.y);
     }
     car = gReturnCamRecords[slot].carFrame;
-    car.basis[1].x = 0.0f;
-    car.basis[1].y = 1.0f;
-    car.basis[1].z = 0.0f;
-    if (1.0f - car.basis[2].y < 0.15f) {
-        car.basis[2].x = 0.0f;
-        car.basis[2].y = 0.0f;
-        car.basis[2].z = 1.0f;
+    car.basis.y.x = 0.0f;
+    car.basis.y.y = 1.0f;
+    car.basis.y.z = 0.0f;
+    if (1.0f - car.basis.z.y < 0.15f) {
+        car.basis.z.x = 0.0f;
+        car.basis.z.y = 0.0f;
+        car.basis.z.z = 1.0f;
     }
-    PSVECCrossProduct(&car.basis[1], &car.basis[2], &car.basis[0]);
-    PSVECNormalize(&car.basis[0], &car.basis[0]);
-    PSVECCrossProduct(&car.basis[0], &car.basis[1], &car.basis[2]);
-    PSVECNormalize(&car.basis[2], &car.basis[2]);
+    PSVECCrossProduct(&car.basis.y, &car.basis.z, &car.basis.x);
+    PSVECNormalize(&car.basis.x, &car.basis.x);
+    PSVECCrossProduct(&car.basis.x, &car.basis.y, &car.basis.z);
+    PSVECNormalize(&car.basis.z, &car.basis.z);
     ResetGroundHint(&rec->h1EC);
     // The offset is copied whole at its declaration (retail moves all seven words, the fov float included; an
     // assignment to an earlier declaration moves the fov with lfs/stfs). The axis is stored after the position.
@@ -523,15 +523,15 @@ extern "C" char* strcpy(char* d, const char* s);
 
 // Identity pose at the origin with the default fov.
 static inline void ResetCam(NamedCam* c) {
-    c->pose.basis[0].x = 1.0f;
-    c->pose.basis[0].y = 0.0f;
-    c->pose.basis[0].z = 0.0f;
-    c->pose.basis[1].x = 0.0f;
-    c->pose.basis[1].y = 1.0f;
-    c->pose.basis[1].z = 0.0f;
-    c->pose.basis[2].x = 0.0f;
-    c->pose.basis[2].y = 0.0f;
-    c->pose.basis[2].z = 1.0f;
+    c->pose.basis.x.x = 1.0f;
+    c->pose.basis.x.y = 0.0f;
+    c->pose.basis.x.z = 0.0f;
+    c->pose.basis.y.x = 0.0f;
+    c->pose.basis.y.y = 1.0f;
+    c->pose.basis.y.z = 0.0f;
+    c->pose.basis.z.x = 0.0f;
+    c->pose.basis.z.y = 0.0f;
+    c->pose.basis.z.z = 1.0f;
     c->pose.origin.x = 0.0f;
     c->pose.origin.y = 0.0f;
     c->pose.origin.z = 0.0f;
@@ -610,19 +610,19 @@ static inline void BlendNamedCam(
     frame.origin.x = c->carFrame.origin.x;
     frame.origin.y = c->carFrame.origin.y;
     frame.origin.z = c->carFrame.origin.z;
-    const struct { f32 value; } yawState = { Atan2F(c->carFrame.basis[2].x, c->carFrame.basis[2].z) };
+    const struct { f32 value; } yawState = { Atan2F(c->carFrame.basis.z.x, c->carFrame.basis.z.z) };
     Mat3* rot = &frame.Mat();
     f32 cy = CosF(yawState.value);
     f32 sy = SinF(yawState.value);
-    frame.basis[0].x = cy;
-    frame.basis[0].y = 0.0f;
-    frame.basis[0].z = -sy;
-    frame.basis[1].x = 0.0f;
-    frame.basis[1].y = 1.0f;
-    frame.basis[1].z = 0.0f;
-    frame.basis[2].x = sy;
-    frame.basis[2].y = 0.0f;
-    frame.basis[2].z = cy;
+    frame.basis.x.x = cy;
+    frame.basis.x.y = 0.0f;
+    frame.basis.x.z = -sy;
+    frame.basis.y.x = 0.0f;
+    frame.basis.y.y = 1.0f;
+    frame.basis.y.z = 0.0f;
+    frame.basis.z.x = sy;
+    frame.basis.z.y = 0.0f;
+    frame.basis.z.z = cy;
     swing.x = 0.0f;
     swing.y = e * DegToRad(150.0f);
     swing.z = 0.0f;
@@ -683,15 +683,15 @@ static void NamedCamWrite(const NamedCam* c) {
     DebugPrint("\tlocation_x\t%1.3f\r\n", c->pose.origin.x);
     DebugPrint("\tlocation_y\t%1.3f\r\n", c->pose.origin.y);
     DebugPrint("\tlocation_z\t%1.3f\r\n", c->pose.origin.z);
-    DebugPrint("\tbasis_x_x\t%1.3f\r\n", c->pose.basis[0].x);
-    DebugPrint("\tbasis_x_y\t%1.3f\r\n", c->pose.basis[0].y);
-    DebugPrint("\tbasis_x_z\t%1.3f\r\n", c->pose.basis[0].z);
-    DebugPrint("\tbasis_y_x\t%1.3f\r\n", c->pose.basis[1].x);
-    DebugPrint("\tbasis_y_y\t%1.3f\r\n", c->pose.basis[1].y);
-    DebugPrint("\tbasis_y_z\t%1.3f\r\n", c->pose.basis[1].z);
-    DebugPrint("\tbasis_z_x\t%1.3f\r\n", c->pose.basis[2].x);
-    DebugPrint("\tbasis_z_y\t%1.3f\r\n", c->pose.basis[2].y);
-    DebugPrint("\tbasis_z_z\t%1.3f\r\n", c->pose.basis[2].z);
+    DebugPrint("\tbasis_x_x\t%1.3f\r\n", c->pose.basis.x.x);
+    DebugPrint("\tbasis_x_y\t%1.3f\r\n", c->pose.basis.x.y);
+    DebugPrint("\tbasis_x_z\t%1.3f\r\n", c->pose.basis.x.z);
+    DebugPrint("\tbasis_y_x\t%1.3f\r\n", c->pose.basis.y.x);
+    DebugPrint("\tbasis_y_y\t%1.3f\r\n", c->pose.basis.y.y);
+    DebugPrint("\tbasis_y_z\t%1.3f\r\n", c->pose.basis.y.z);
+    DebugPrint("\tbasis_z_x\t%1.3f\r\n", c->pose.basis.z.x);
+    DebugPrint("\tbasis_z_y\t%1.3f\r\n", c->pose.basis.z.y);
+    DebugPrint("\tbasis_z_z\t%1.3f\r\n", c->pose.basis.z.z);
     DebugPrint("\tfov\t%1.3f\r\n", c->fov);
 }
 
@@ -699,15 +699,15 @@ void LoadCameraPose(NamedCam* c, CamReader* r, int n) {
     c->pose.origin.x = r->GetFloat("location_x");
     c->pose.origin.y = r->GetFloat("location_y");
     c->pose.origin.z = r->GetFloat("location_z");
-    c->pose.basis[0].x = r->GetFloat("basis_x_x");
-    c->pose.basis[0].y = r->GetFloat("basis_x_y");
-    c->pose.basis[0].z = r->GetFloat("basis_x_z");
-    c->pose.basis[1].x = r->GetFloat("basis_y_x");
-    c->pose.basis[1].y = r->GetFloat("basis_y_y");
-    c->pose.basis[1].z = r->GetFloat("basis_y_z");
-    c->pose.basis[2].x = r->GetFloat("basis_z_x");
-    c->pose.basis[2].y = r->GetFloat("basis_z_y");
-    c->pose.basis[2].z = r->GetFloat("basis_z_z");
+    c->pose.basis.x.x = r->GetFloat("basis_x_x");
+    c->pose.basis.x.y = r->GetFloat("basis_x_y");
+    c->pose.basis.x.z = r->GetFloat("basis_x_z");
+    c->pose.basis.y.x = r->GetFloat("basis_y_x");
+    c->pose.basis.y.y = r->GetFloat("basis_y_y");
+    c->pose.basis.y.z = r->GetFloat("basis_y_z");
+    c->pose.basis.z.x = r->GetFloat("basis_z_x");
+    c->pose.basis.z.y = r->GetFloat("basis_z_y");
+    c->pose.basis.z.z = r->GetFloat("basis_z_z");
     c->fov = r->GetFloat("fov");
     strncpy(c->name, r->GetString("name", ""), 0x10);
     c->valid = 1;

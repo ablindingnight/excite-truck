@@ -308,7 +308,7 @@ static inline void MtxToQuatAxis(f32 (*m)[3], MVec4* q) {
 
 static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
     const f32(*m)[3] = (const f32(*)[3])r;
-    f32 tr = r->basis[0].x + r->basis[1].y + r->basis[2].z;
+    f32 tr = r->basis.x.x + r->basis.y.y + r->basis.z.z;
     if (tr > MassListZero()) {
         f32 s = sqrt(1.0f + tr);
         q->w = 0.5f * s;
@@ -334,7 +334,7 @@ void UpdateCarPhysics(int car, const ValMatrix* mtx, const ValVec3* vel, const V
 static inline f32 Dot3Rev(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
 static inline void MulVec(ValVec3* out, const ValVec3* in, const ValMatrix* m) {
-    const f32* r = &m->basis[0].x;
+    const f32* r = &m->basis.x.x;
     if (out == in) {
         f32 x = Dot3Rev(in->x, r[0], in->y, r[3], in->z, r[6]);
         f32 y = Dot3Rev(in->x, r[1], in->y, r[4], in->z, r[7]);
@@ -360,15 +360,15 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 a) {
     s->pos = MassVec(mtx->origin.x, mtx->origin.y, mtx->origin.z);
     MtxToQuat(mtx, &q);
     s->quat = MVec4(-q.x, -q.y, -q.z, q.w);
-    s->rot[0] = mtx->basis[0];
-    s->rot[1] = mtx->basis[1];
-    s->rot[2] = mtx->basis[2];
+    s->rot[0] = mtx->basis.x;
+    s->rot[1] = mtx->basis.y;
+    s->rot[2] = mtx->basis.z;
     s->vA0 = MassVec(MassListZero(), MassListZero(), MassListZero());
     s->v90 = MassVec(MassListZero(), MassListZero(), MassListZero());
     ValVec3 v;
-    v.x = mtx->basis[2].x * a;
-    v.y = mtx->basis[2].y * a;
-    v.z = mtx->basis[2].z * a;
+    v.x = mtx->basis.z.x * a;
+    v.y = mtx->basis.z.y * a;
+    v.z = mtx->basis.z.z * a;
     s->vel = v;
     s->v60 = MassVec(MassListZero(), MassListZero(), MassListZero());
     MLVec4 k(x->row[7]);

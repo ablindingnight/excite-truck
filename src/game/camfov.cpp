@@ -46,11 +46,11 @@ void SetupCameraLookAt(const CVec3& pos, const CVec3& target, u8* cam, const RVe
     if (AbsF(d.x) < 0.01f && AbsF(d.z) < 0.01f) {
         return;
     }
-    cr->pose.basis[2].x = d.x;
-    cr->pose.basis[2].y = d.y;
-    cr->pose.basis[2].z = d.z;
-    PSVECCrossProduct(&up, &cr->pose.basis[2], &cr->pose.basis[0]);
-    PSVECCrossProduct(&cr->pose.basis[2], &cr->pose.basis[0], &cr->pose.basis[1]);
+    cr->pose.basis.z.x = d.x;
+    cr->pose.basis.z.y = d.y;
+    cr->pose.basis.z.z = d.z;
+    PSVECCrossProduct(&up, &cr->pose.basis.z, &cr->pose.basis.x);
+    PSVECCrossProduct(&cr->pose.basis.z, &cr->pose.basis.x, &cr->pose.basis.y);
     Orthonormalize(&((CamRec*)cam)->pose);
 }
 

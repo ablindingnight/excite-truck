@@ -46,9 +46,9 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
         f32 v = (i & 2) ? 1.0f : 0.0f;
         f32 a = size * ((2.0f * u - 1.0f) * sign[flags & 1]);
         ValVec3 p;
-        MadV3(&p, &pos, &right->basis[0], a);
+        MadV3(&p, &pos, &right->basis.x, a);
         f32 b = size * ((1.0f + -2.0f * v) * sign[flags & 2]);
-        AddScaledV3(&p, &up->basis[1], b);
+        AddScaledV3(&p, &up->basis.y, b);
         if (AddStripVertex(p.x, p.y, p.z, u, v, color, i >= 2)) {
             break;
         }

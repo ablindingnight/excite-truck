@@ -88,15 +88,15 @@ VisibleList gVisibleTerChunks;          // drawn chunk models
 ValVec3 lbl_80488964;              // prefetch position
 
 static inline void Identity(ValMatrix* m) {
-    m->basis[0].x = 1.0f;
-    m->basis[0].y = 0.0f;
-    m->basis[0].z = 0.0f;
-    m->basis[1].x = 0.0f;
-    m->basis[1].y = 1.0f;
-    m->basis[1].z = 0.0f;
-    m->basis[2].x = 0.0f;
-    m->basis[2].y = 0.0f;
-    m->basis[2].z = 1.0f;
+    m->basis.x.x = 1.0f;
+    m->basis.x.y = 0.0f;
+    m->basis.x.z = 0.0f;
+    m->basis.y.x = 0.0f;
+    m->basis.y.y = 1.0f;
+    m->basis.y.z = 0.0f;
+    m->basis.z.x = 0.0f;
+    m->basis.z.y = 0.0f;
+    m->basis.z.z = 1.0f;
     m->origin.x = 0.0f;
     m->origin.y = 0.0f;
     m->origin.z = 0.0f;
@@ -232,9 +232,9 @@ void DrawTerrainFarModels(void) {
 
 // Helper name/API boundary unproven: alias-safe transpose rotation, following carmodel MulVecT.
 static inline void RotateChunkVector(ValVec3* out, const ValVec3* in, const PlainValMatrix* cam) {
-    f32 x = Dot3(in->x, cam->basis[0].x, in->y, cam->basis[0].y, in->z, cam->basis[0].z);
-    f32 y = Dot3(in->x, cam->basis[1].x, in->y, cam->basis[1].y, in->z, cam->basis[1].z);
-    f32 z = Dot3(in->x, cam->basis[2].x, in->y, cam->basis[2].y, in->z, cam->basis[2].z);
+    f32 x = Dot3(in->x, cam->basis.x.x, in->y, cam->basis.x.y, in->z, cam->basis.x.z);
+    f32 y = Dot3(in->x, cam->basis.y.x, in->y, cam->basis.y.y, in->z, cam->basis.y.z);
+    f32 z = Dot3(in->x, cam->basis.z.x, in->y, cam->basis.z.y, in->z, cam->basis.z.z);
     out->x = x;
     out->y = y;
     out->z = z;

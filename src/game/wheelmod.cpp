@@ -133,15 +133,15 @@ struct WheelMod {
 };
 
 static inline void Identity(ValMatrix* m) {
-    m->basis[0].x = 1.0f;
-    m->basis[0].y = 0.0f;
-    m->basis[0].z = 0.0f;
-    m->basis[1].x = 0.0f;
-    m->basis[1].y = 1.0f;
-    m->basis[1].z = 0.0f;
-    m->basis[2].x = 0.0f;
-    m->basis[2].y = 0.0f;
-    m->basis[2].z = 1.0f;
+    m->basis.x.x = 1.0f;
+    m->basis.x.y = 0.0f;
+    m->basis.x.z = 0.0f;
+    m->basis.y.x = 0.0f;
+    m->basis.y.y = 1.0f;
+    m->basis.y.z = 0.0f;
+    m->basis.z.x = 0.0f;
+    m->basis.z.y = 0.0f;
+    m->basis.z.z = 1.0f;
     m->origin.x = 0.0f;
     m->origin.y = 0.0f;
     m->origin.z = 0.0f;
@@ -465,11 +465,11 @@ void PoseWheelFromState(WheelMod* w, const CarDrawWheel* s, const ValMatrix* m, 
     pos.y += GetTireRadius(w);
     w->spin = s->spin;
     int left = w->index == 0 || w->index == 2;
-    MulVec(&w->mtx.origin, &pos, m->basis);
+    MulVec(&w->mtx.origin, &pos, &m->basis.x);
     w->mtx.origin.x += m->origin.x;
     w->mtx.origin.y += m->origin.y;
     w->mtx.origin.z += m->origin.z;
-    *(Mat3*)w->mtx.basis = *(const Mat3*)m->basis;
+    *(Mat3*)&w->mtx.basis = *(const Mat3*)&m->basis;
     Mat3 r;
     Mat3FromEuler(&r, RVec3(0.0f, 0.0f, s->v18));
     Mat3Mul((Mat3*)&w->mtx, &r, (Mat3*)&w->mtx);
@@ -477,15 +477,15 @@ void PoseWheelFromState(WheelMod* w, const CarDrawWheel* s, const ValMatrix* m, 
     Mat3FromEuler(&r2, RVec3(0.0f, s->steer + (left ? 0.0f : 3.1415927f), 0.0f));
     Mat3Mul((Mat3*)&w->mtx, &r2, (Mat3*)&w->mtx);
     if (!((f32)__fabs(scale - 1.0f) <= __float_epsilon[0])) {
-        w->mtx.basis[0].x *= scale;
-        w->mtx.basis[0].y *= scale;
-        w->mtx.basis[0].z *= scale;
-        w->mtx.basis[1].x *= scale;
-        w->mtx.basis[1].y *= scale;
-        w->mtx.basis[1].z *= scale;
-        w->mtx.basis[2].x *= scale;
-        w->mtx.basis[2].y *= scale;
-        w->mtx.basis[2].z *= scale;
+        w->mtx.basis.x.x *= scale;
+        w->mtx.basis.x.y *= scale;
+        w->mtx.basis.x.z *= scale;
+        w->mtx.basis.y.x *= scale;
+        w->mtx.basis.y.y *= scale;
+        w->mtx.basis.y.z *= scale;
+        w->mtx.basis.z.x *= scale;
+        w->mtx.basis.z.y *= scale;
+        w->mtx.basis.z.z *= scale;
     }
 }
 
@@ -567,9 +567,9 @@ void RotateWheelForSpin(WheelMod* w, int lod, f32 spin) {
         Mat3Mul((Mat3*)&m, &r, (Mat3*)&m);
     }
     f32 k = w->cls->scale;
-    m.basis[0].x *= k;
-    m.basis[0].y *= k;
-    m.basis[0].z *= k;
+    m.basis.x.x *= k;
+    m.basis.x.y *= k;
+    m.basis.x.z *= k;
     int model;
     if (fast) {
         model = l->fast[w->side];

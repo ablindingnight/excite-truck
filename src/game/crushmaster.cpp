@@ -1145,14 +1145,14 @@ inline void CrushMaster::vfA8(int car, int b) {
                 r.place.origin.x = rec->mtx.pos.x;
                 r.place.origin.y = rec->mtx.pos.y;
                 r.place.origin.z = rec->mtx.pos.z;
-                r.place.basis[1].x = 0.0f;
-                r.place.basis[1].y = 1.0f;
-                r.place.basis[1].z = 0.0f;
-                r.place.basis[2].x = v.x;
-                r.place.basis[2].y = 0.0f;
-                r.place.basis[2].z = v.z;
-                PSVECNormalize((const Vec*)&r.place.basis[2], (Vec*)&r.place.basis[2]);
-                r.place.basis[0].Set(r.place.basis[2].z, 0.0f, -r.place.basis[2].x);
+                r.place.basis.y.x = 0.0f;
+                r.place.basis.y.y = 1.0f;
+                r.place.basis.y.z = 0.0f;
+                r.place.basis.z.x = v.x;
+                r.place.basis.z.y = 0.0f;
+                r.place.basis.z.z = v.z;
+                PSVECNormalize((const Vec*)&r.place.basis.z, (Vec*)&r.place.basis.z);
+                r.place.basis.x.Set(r.place.basis.z.z, 0.0f, -r.place.basis.z.x);
                 r.vel = v;
             } else {
                 to.x = dst.x;
@@ -1162,7 +1162,7 @@ inline void CrushMaster::vfA8(int car, int b) {
                 NormV2(&d);
                 PlaceCarOnGround(&r, &to, &d);
                 r.place.origin.y += 3.0f;
-                TScale(&r.vel, &r.place.basis[2], Mph(20.0f));
+                TScale(&r.vel, &r.place.basis.z, Mph(20.0f));
             }
         } else if (rec->mtx.rot.y.y < 0.2f) {
             fwd.x = rec->mtx.rot.z.x;

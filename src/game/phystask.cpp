@@ -438,15 +438,15 @@ void NormalizeNextPhob(void) {
         PVec3 z;
         PVec3 y;
         PVec3 x;
-        x.Set(p->mtx.basis[0].x, p->mtx.basis[0].y, p->mtx.basis[0].z);
-        z.Set(p->mtx.basis[2].x, p->mtx.basis[2].y, p->mtx.basis[2].z);
+        x.Set(p->mtx.basis.x.x, p->mtx.basis.x.y, p->mtx.basis.x.z);
+        z.Set(p->mtx.basis.z.x, p->mtx.basis.z.y, p->mtx.basis.z.z);
         PSVECCrossProduct((const Vec*)&z, (const Vec*)&x, (Vec*)&y);
         PSVECNormalize((const Vec*)&x, (Vec*)&x);
         PSVECNormalize((const Vec*)&y, (Vec*)&y);
         PSVECCrossProduct((const Vec*)&x, (const Vec*)&y, (Vec*)&z);
-        p->mtx.basis[0] = x;
-        p->mtx.basis[1] = y;
-        p->mtx.basis[2] = z;
+        p->mtx.basis.x = x;
+        p->mtx.basis.y = y;
+        p->mtx.basis.z = z;
     }
     gNextPhob++;
 }

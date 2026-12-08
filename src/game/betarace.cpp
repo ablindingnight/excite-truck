@@ -3177,15 +3177,15 @@ static inline void SpinStar(Pickup* t) {  /* Helper name unproven */
     PlainValMatrix* r = (PlainValMatrix*)t->hB8;
     c = cos(ang);
     s = sin(ang);
-    r->basis[0].x = c;
-    r->basis[0].y = 0.0f;
-    r->basis[0].z = -s;
-    r->basis[1].x = 0.0f;
-    r->basis[1].y = 1.0f;
-    r->basis[1].z = 0.0f;
-    r->basis[2].x = s;
-    r->basis[2].y = 0.0f;
-    r->basis[2].z = c;
+    r->basis.x.x = c;
+    r->basis.x.y = 0.0f;
+    r->basis.x.z = -s;
+    r->basis.y.x = 0.0f;
+    r->basis.y.y = 1.0f;
+    r->basis.y.z = 0.0f;
+    r->basis.z.x = s;
+    r->basis.z.y = 0.0f;
+    r->basis.z.z = c;
 }
 
 inline void Pickup::Update(void) {  /* Helper name unproven */

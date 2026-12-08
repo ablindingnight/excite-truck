@@ -1977,23 +1977,23 @@ void ZoneMaster::DrawRing(const Gate* g, int c) const {
         ZoneVec3 mid = g->Center();
         m.origin = mid;
     }
-    m.basis[0].x = g->a.x - g->b.x;
-    m.basis[0].y = g->a.y - g->b.y;
-    m.basis[0].z = g->a.z - g->b.z;
-    PSVECNormalize(&m.basis[0], &m.basis[0]);
-    m.basis[1].Set(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct(&m.basis[0], &m.basis[1], &m.basis[2]);
+    m.basis.x.x = g->a.x - g->b.x;
+    m.basis.x.y = g->a.y - g->b.y;
+    m.basis.x.z = g->a.z - g->b.z;
+    PSVECNormalize(&m.basis.x, &m.basis.x);
+    m.basis.y.Set(0.0f, 1.0f, 0.0f);
+    PSVECCrossProduct(&m.basis.x, &m.basis.y, &m.basis.z);
     f32 size = 20.0f;
     s = PSVECDistance(&g->a, &g->b) / size;
-    m.basis[0].x *= s;
-    m.basis[0].y *= s;
-    m.basis[0].z *= s;
-    m.basis[1].x *= s;
-    m.basis[1].y *= s;
-    m.basis[1].z *= s;
-    m.basis[2].x *= s;
-    m.basis[2].y *= s;
-    m.basis[2].z *= s;
+    m.basis.x.x *= s;
+    m.basis.x.y *= s;
+    m.basis.x.z *= s;
+    m.basis.y.x *= s;
+    m.basis.y.y *= s;
+    m.basis.y.z *= s;
+    m.basis.z.x *= s;
+    m.basis.z.y *= s;
+    m.basis.z.z *= s;
     m.origin.y = g->ringY;
     DrawModelMasked(ringModel, &m, -1, c);
 }
@@ -2458,7 +2458,7 @@ inline int ZoneMaster::vfA0(Respawn* r, int idx, int c) {
     it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
     path = it.line;
     fn_801B8048(r, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
-    ScaleV((ZoneVec3*)&r->vel, (const ZoneVec3*)&r->place.basis[2], Mph(10.0f));
+    ScaleV((ZoneVec3*)&r->vel, (const ZoneVec3*)&r->place.basis.z, Mph(10.0f));
     r->mode = 1;
     return 1;
 }

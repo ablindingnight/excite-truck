@@ -158,9 +158,9 @@ void DrawSplitScreenMessages(void) {
     saved = *GetCameraMatrix();
     PlainValMatrix m;
     GetScreenCameraFrame(&m);
-    m.basis[1].x *= -1.0f;
-    m.basis[1].y *= -1.0f;
-    m.basis[1].z *= -1.0f;
+    m.basis.y.x *= -1.0f;
+    m.basis.y.y *= -1.0f;
+    m.basis.y.z *= -1.0f;
     SetRenderCamera(&m);
     static LocString finish("SplitScreen:FINISH");
     static LocString start("SplitScreen:START");

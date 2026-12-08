@@ -125,20 +125,12 @@ struct ShowEvent {
     char text[0x200];   // offset 0x10C
 };
 
-// A rotation as three rows. Retail copies the camera rotation as three runs of three words, and MWCC copies a struct
-// one top-level member at a time (FACTS 2026-11-17 03:10), so the copied type has three row members. Name unproven.
-struct MatRows {
-    ValVec3 x;
-    ValVec3 y;
-    ValVec3 z;
-};
-
 struct CamEvent {
     f32 time;
     s32 order;
     s32 type;
     ValVec3 origin;  // offset 0xC
-    Mat3 rot;      // offset 0x18
+    MatRows rot;     // offset 0x18
     ValVec3 v;       // offset 0x3C: per second, in the start frame
     ValVec3 av;      // offset 0x48: per second (axis * angle)
     f32 fov;       // offset 0x54
@@ -156,7 +148,7 @@ struct CamPlay {
     f32 start;       // offset 0x0
     f32 end;         // offset 0x4
     ValVec3 origin;    // offset 0x8
-    Mat3 rot;        // offset 0x14
+    MatRows rot;       // offset 0x14
     ValVec3 v;         // offset 0x38
     ValVec3 av;        // offset 0x44
     f32 fov;         // offset 0x50
@@ -864,7 +856,7 @@ void LoadInterlude(const char* name) {
             c->origin.z = o.z;
             // Bound here, not in a helper: retail keeps this result right below o's on the stack.
             const ValVec3& dir = n->GetVec3("dir");
-            AxisAngleRows(&c->rot, dir);
+            AxisAngleRows((Mat3*)&c->rot, dir);
             c->v = n->GetVec3Or("v", XV3(0.0f, 0.0f, 0.0f));
             c->av = n->GetVec3Or("av", XV3(0.0f, 0.0f, 0.0f));
             c->end = TruncateToHundredths(c->time + n->GetFloat("duration", 9999.0f));
@@ -1009,7 +1001,7 @@ void ResetInterlude(void) {
     gInterludeTimeOffset = 0.0f;
     memset(&lbl_80437D88, 0, sizeof(lbl_80437D88));
     PlayerState* s = &lbl_80437D88;
-    f32* m = &s->play.rot.m[0][0];
+    f32* m = &s->play.rot.x.x;
     m[0] = 1.0f;
     m[1] = 0.0f;
     m[2] = 0.0f;
@@ -1020,7 +1012,7 @@ void ResetInterlude(void) {
     m[7] = 0.0f;
     m[8] = 1.0f;
     s->play.fov = 1.5707964f;
-    m = &s->prev.basis[0].x;
+    m = &s->prev.basis.x.x;
     m[0] = 1.0f;
     m[1] = 0.0f;
     m[2] = 0.0f;
@@ -1055,15 +1047,15 @@ void ResetInterlude(void) {
 // one): the constructor interlude's local had, as a helper so crushmaster's plain CarPlace stays constructor-free.
 static inline void ResetPlace(CarPlace* p) { /* Helper name unproven */
     p->hint = -1;
-    p->place.basis[0].x = 1.0f;
-    p->place.basis[0].y = 0.0f;
-    p->place.basis[0].z = 0.0f;
-    p->place.basis[1].x = 0.0f;
-    p->place.basis[1].y = 1.0f;
-    p->place.basis[1].z = 0.0f;
-    p->place.basis[2].x = 0.0f;
-    p->place.basis[2].y = 0.0f;
-    p->place.basis[2].z = 1.0f;
+    p->place.basis.x.x = 1.0f;
+    p->place.basis.x.y = 0.0f;
+    p->place.basis.x.z = 0.0f;
+    p->place.basis.y.x = 0.0f;
+    p->place.basis.y.y = 1.0f;
+    p->place.basis.y.z = 0.0f;
+    p->place.basis.z.x = 0.0f;
+    p->place.basis.z.y = 0.0f;
+    p->place.basis.z.z = 1.0f;
     p->place.origin.x = 0.0f;
     p->place.origin.y = 0.0f;
     p->place.origin.z = 0.0f;
@@ -1155,18 +1147,6 @@ static inline f32 InterludeYaw(f32 x, f32 z) { return (f32)atan2(x, z); }
 
 // The interlude player, once per frame: runs every event whose time has come, in order. A wait (cars to
 // cross a point) or a fade still running holds the queue and pauses the clock.
-/* Helper type/name unproven: one complete existing rotation row, with no extra storage. */
-struct CameraRotationRow {
-    ValVec3 value;
-};
-
-/* Helper name unproven: copy the three actual camera rotation row records. */
-static inline void CopyCameraEventRotation(CamPlay* p, const CamEvent* c) {
-    for (int row = 0; row < 3; row++) {
-        ((CameraRotationRow*)&p->rot)[row] = ((const CameraRotationRow*)&c->rot)[row];
-    }
-}
-
 void debug_event(void) {
     if (lbl_8055E7E1) {
         PausePhysics();
@@ -1248,7 +1228,7 @@ void debug_event(void) {
             p->origin.x = c->origin.x;
             p->origin.y = c->origin.y;
             p->origin.z = c->origin.z;
-            CopyCameraEventRotation(p, c);
+            p->rot = c->rot;
             p->v.x = c->v.x;
             p->v.y = c->v.y;
             p->v.z = c->v.z;
@@ -1339,15 +1319,15 @@ void debug_event(void) {
                         Mat3FromEuler(&r, RVec3(0.0f, tp->yaw, 0.0f));
                         Mat3Mul(&f.Mat(), &r, &f.Mat());
                         f32 ox = off.x;
-                        f.origin.x += f.basis[0].x * ox;
-                        f.origin.y += f.basis[0].y * ox;
-                        f.origin.z += f.basis[0].z * ox;
-                        f.origin.x += Mul(f.basis[2].x, off.y);
-                        f.origin.y += f.basis[2].y * off.y;
-                        f.origin.z += f.basis[2].z * off.y;
+                        f.origin.x += f.basis.x.x * ox;
+                        f.origin.y += f.basis.x.y * ox;
+                        f.origin.z += f.basis.x.z * ox;
+                        f.origin.x += Mul(f.basis.z.x, off.y);
+                        f.origin.y += f.basis.z.y * off.y;
+                        f.origin.z += f.basis.z.z * off.y;
                         // Retail reads the two entries again for atan2: a const view is not merged with the reads above.
                         const ValMatrix& cf = f;
-                        f32 yaw = InterludeYaw(cf.basis[2].x, cf.basis[2].z);
+                        f32 yaw = InterludeYaw(cf.basis.z.x, cf.basis.z.z);
                         V2 pt = XZ(f.origin);
                         PlaceCarWithYaw(pl, &pt, yaw);
                     }
@@ -1358,9 +1338,9 @@ void debug_event(void) {
                     break;
                 }
                 f32 spd = tp->speed;
-                place.vel.x = place.place.basis[2].x * spd;
-                place.vel.y = place.place.basis[2].y * spd;
-                place.vel.z = place.place.basis[2].z * spd;
+                place.vel.x = place.place.basis.z.x * spd;
+                place.vel.y = place.place.basis.z.y * spd;
+                place.vel.z = place.place.basis.z.z * spd;
                 ((CarBody*)car)->SetState((const BodyState*)&place);
                 if (CarTypeIsReal(car->player, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
                     ResetTrailer(i);
@@ -1616,7 +1596,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         CurCamPose()->origin.x = lbl_80437D88.play.origin.x;
         CurCamPose()->origin.y = lbl_80437D88.play.origin.y;
         CurCamPose()->origin.z = lbl_80437D88.play.origin.z;
-        CurCamPose()->Mat() = lbl_80437D88.play.rot;
+        CurCamPose()->basis = lbl_80437D88.play.rot;
         gCameraFov = lbl_80437D88.play.fov;
     }
     if (!IsInterludePlaying() || lbl_8055E80C) {
@@ -1652,7 +1632,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     v->origin.x = lbl_80437D88.play.origin.x;
     v->origin.y = lbl_80437D88.play.origin.y;
     v->origin.z = lbl_80437D88.play.origin.z;
-    *(MatRows*)&v->Mat() = *(const MatRows*)&lbl_80437D88.play.rot;
+    v->basis = lbl_80437D88.play.rot;
     ValVec3 move;
     move.x = lbl_80437D88.play.v.x * dt;
     move.y = lbl_80437D88.play.v.y * dt;
@@ -1671,15 +1651,15 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         ValMatrix f;
         switch (lbl_80437D88.play.camType) {
         case 0:
-            f.basis[0].x = 1.0f;
-            f.basis[0].y = 0.0f;
-            f.basis[0].z = 0.0f;
-            f.basis[1].x = 0.0f;
-            f.basis[1].y = 1.0f;
-            f.basis[1].z = 0.0f;
-            f.basis[2].x = 0.0f;
-            f.basis[2].y = 0.0f;
-            f.basis[2].z = 1.0f;
+            f.basis.x.x = 1.0f;
+            f.basis.x.y = 0.0f;
+            f.basis.x.z = 0.0f;
+            f.basis.y.x = 0.0f;
+            f.basis.y.y = 1.0f;
+            f.basis.y.z = 0.0f;
+            f.basis.z.x = 0.0f;
+            f.basis.z.y = 0.0f;
+            f.basis.z.z = 1.0f;
             f.origin.x = 0.0f;
             f.origin.y = 0.0f;
             f.origin.z = 0.0f;
@@ -1818,7 +1798,7 @@ static inline void InitCameraEvent(CamEvent* e, PlainValMatrix* cur) {
     e->origin.x = cur->origin.x;
     e->origin.y = cur->origin.y;
     e->origin.z = cur->origin.z;
-    *(MatRows*)&e->rot = *(const MatRows*)cur->basis;
+    e->rot = cur->basis;
     e->end = e->time + lbl_8055E830;
     e->accel = 1;
     if (lbl_8055E830 > 0.01f) {
@@ -2747,7 +2727,7 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(c->fov));
         FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", c->origin.x, c->origin.y, c->origin.z);
         ValVec3 dir;
-        RotToAxisAngle(&c->rot, &dir);
+        RotToAxisAngle((const Mat3*)&c->rot, &dir);
         FilePrintf(fd, "\t\tdir\t%.2f, %.2f, %.2f\r\n", dir.x, dir.y, dir.z);
         FilePrintf(fd, "\t\tv\t%.2f, %.2f, %.2f\r\n", c->v.x, c->v.y, c->v.z);
         FilePrintf(fd, "\t\tav\t%.2f, %.2f, %.2f\r\n", c->av.x, c->av.y, c->av.z);

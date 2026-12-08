@@ -386,43 +386,36 @@ static inline void MulVecT(ValVec3* out, const ValVec3* in, const Mtx33* m) {
 }
 
 static inline void SetIdentity(PlainValMatrix* m) {
-    m->basis[0].x = 1.0f;
-    m->basis[0].y = 0.0f;
-    m->basis[0].z = 0.0f;
-    m->basis[1].x = 0.0f;
-    m->basis[1].y = 1.0f;
-    m->basis[1].z = 0.0f;
-    m->basis[2].x = 0.0f;
-    m->basis[2].y = 0.0f;
-    m->basis[2].z = 1.0f;
+    m->basis.x.x = 1.0f;
+    m->basis.x.y = 0.0f;
+    m->basis.x.z = 0.0f;
+    m->basis.y.x = 0.0f;
+    m->basis.y.y = 1.0f;
+    m->basis.y.z = 0.0f;
+    m->basis.z.x = 0.0f;
+    m->basis.z.y = 0.0f;
+    m->basis.z.z = 1.0f;
     m->origin.x = 0.0f;
     m->origin.y = 0.0f;
     m->origin.z = 0.0f;
 }
 
 // opt_lifetimes off comes from the unit-wide flag in configure.py (per-file flag rule, FACTS 2026-11-16)
-// gx.cpp's Invert (rows copied as 12-byte array blocks, transpose, rotated and negated origin). Here each swap has
-// its own temporary (one shared t serialises the swaps), declared xz, yz, xy (numbering, 2026-11-24). Retail
-// copies each camera row as lfd + lwz only when the source local is a PlainValMatrix (basis[] array member); an
-// Mtx33-field view of the same bytes gives word copies (2026-11-24). The two copies should share one header.
-struct MRow3 {
-    f32 v[3];
-};
+// gx.cpp's Invert, except that each swap has its own temporary (one shared t serialises the swaps), declared xz, yz, xy
+// (numbering, 2026-11-24).
 static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
-    for (int i = 0; i < 3; i++) {
-        *(MRow3*)&out->basis[i] = *(const MRow3*)&m->basis[i];
-    }
+    out->basis = m->basis;
     f32 xz, yz, xy;
-    xy = out->basis[0].y;
-    out->basis[0].y = out->basis[1].x;
-    out->basis[1].x = xy;
-    xz = out->basis[0].z;
-    out->basis[0].z = out->basis[2].x;
-    out->basis[2].x = xz;
-    yz = out->basis[1].z;
-    out->basis[1].z = out->basis[2].y;
-    out->basis[2].y = yz;
-    MulVecT(&out->origin, &m->origin, (const Mtx33*)m->basis);
+    xy = out->basis.x.y;
+    out->basis.x.y = out->basis.y.x;
+    out->basis.y.x = xy;
+    xz = out->basis.x.z;
+    out->basis.x.z = out->basis.z.x;
+    out->basis.z.x = xz;
+    yz = out->basis.y.z;
+    out->basis.y.z = out->basis.z.y;
+    out->basis.z.y = yz;
+    MulVecT(&out->origin, &m->origin, (const Mtx33*)&m->basis);
     out->origin.x *= -1.0f;
     out->origin.y *= -1.0f;
     out->origin.z *= -1.0f;
@@ -467,7 +460,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     F4 p2(0.0f, 0.0f, zf * (1.0f - c));
     F4 p3(0.0f, 0.0f, 1.0f / ar);
     MVec4 eye;
-    fn_802CCBC0((const Mtx33*)inv.basis, p1, p2, p3);
+    fn_802CCBC0((const Mtx33*)&inv.basis, p1, p2, p3);
     u8* vis = ctx->vis;
     int k = 0;
     vis[k++] = 0x81;

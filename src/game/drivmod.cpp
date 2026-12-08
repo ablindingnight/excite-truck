@@ -128,16 +128,16 @@ void* operator new(size_t size, const char* name);
 // out = in * m (row vector), safe when out aliases in.
 static inline void MulVec(ValVec3* out, const ValVec3* in, const PlainValMatrix* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->basis[0].x, in->y, m->basis[1].x, in->z, m->basis[2].x);
-        f32 y = Dot3(in->x, m->basis[0].y, in->y, m->basis[1].y, in->z, m->basis[2].y);
-        f32 z = Dot3(in->x, m->basis[0].z, in->y, m->basis[1].z, in->z, m->basis[2].z);
+        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->basis[0].x, in->y, m->basis[1].x, in->z, m->basis[2].x);
-        out->y = Dot3(in->x, m->basis[0].y, in->y, m->basis[1].y, in->z, m->basis[2].y);
-        out->z = Dot3(in->x, m->basis[0].z, in->y, m->basis[1].z, in->z, m->basis[2].z);
+        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
     }
 }
 
@@ -204,8 +204,8 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
         GamePanic("drivmod: can't get butt helper from %s", name);
     }
     d->butt = ((PlainValMatrix*)butt)->origin;
-    f32 by = ((PlainValMatrix*)butt)->basis[1].y;
-    f32 bz = ((PlainValMatrix*)butt)->basis[1].z;
+    f32 by = ((PlainValMatrix*)butt)->basis.y.y;
+    f32 bz = ((PlainValMatrix*)butt)->basis.y.z;
     d->yaw = atan2(bz, by);
     d->butt.x -= bones[0].m.origin.x;
     d->butt.y -= bones[0].m.origin.y;
@@ -243,15 +243,15 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     rfoot = m2;
     MidPoint(&pelvis, &lhip, &rhip);
     pelvis.y -= In(50.0f);
-    d->body.basis[0].x = 1.0f;
-    d->body.basis[0].y = 0.0f;
-    d->body.basis[0].z = 0.0f;
-    d->body.basis[1].x = 0.0f;
-    d->body.basis[1].y = 1.0f;
-    d->body.basis[1].z = 0.0f;
-    d->body.basis[2].x = 0.0f;
-    d->body.basis[2].y = 0.0f;
-    d->body.basis[2].z = 1.0f;
+    d->body.basis.x.x = 1.0f;
+    d->body.basis.x.y = 0.0f;
+    d->body.basis.x.z = 0.0f;
+    d->body.basis.y.x = 0.0f;
+    d->body.basis.y.y = 1.0f;
+    d->body.basis.y.z = 0.0f;
+    d->body.basis.z.x = 0.0f;
+    d->body.basis.z.y = 0.0f;
+    d->body.basis.z.z = 1.0f;
     d->body.origin.x = 0.0f;
     d->body.origin.y = 0.0f;
     d->body.origin.z = 0.0f;
@@ -327,15 +327,15 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
     d->butt.y = rs.y - bones[4].m.origin.y;
     d->butt.z = rs.z - bones[4].m.origin.z;
     d->butt.y += In(3.0f);
-    d->body.basis[0].x = 1.0f;
-    d->body.basis[0].y = 0.0f;
-    d->body.basis[0].z = 0.0f;
-    d->body.basis[1].x = 0.0f;
-    d->body.basis[1].y = 1.0f;
-    d->body.basis[1].z = 0.0f;
-    d->body.basis[2].x = 0.0f;
-    d->body.basis[2].y = 0.0f;
-    d->body.basis[2].z = 1.0f;
+    d->body.basis.x.x = 1.0f;
+    d->body.basis.x.y = 0.0f;
+    d->body.basis.x.z = 0.0f;
+    d->body.basis.y.x = 0.0f;
+    d->body.basis.y.y = 1.0f;
+    d->body.basis.y.z = 0.0f;
+    d->body.basis.z.x = 0.0f;
+    d->body.basis.z.y = 0.0f;
+    d->body.basis.z.z = 1.0f;
     d->body.origin.x = 0.0f;
     d->body.origin.y = 0.0f;
     d->body.origin.z = 0.0f;
@@ -686,7 +686,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     // Named references: retail keeps both matrix addresses in saved registers through MulM's Dot calls.
     const PlainValMatrix& body = d->body;
     PlainValMatrix& rest = d->rest;
-    MulM(&rest.basis[0].x, &body.basis[0].x, &rot.rx.x);
+    MulM(&rest.basis.x.x, &body.basis.x.x, &rot.rx.x);
     d->rest.origin = d->body.origin;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
     StepPSysAndGetPoints((PSys*)d->sys, (RVec3*)pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
@@ -702,7 +702,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     DBone* bone = bones;
     for (int k = 0; k < n; bone++, pp++, k++) {
         if (k) {
-            MulM(&pp->rot.rx.x, &bone->m.basis[0].x, &rot.rx.x);
+            MulM(&pp->rot.rx.x, &bone->m.basis.x.x, &rot.rx.x);
             MulVec(&pp->pos, &bone->m.origin, (PlainValMatrix*)&rot);
         } else {
             *pp = *(BonePose*)bone;

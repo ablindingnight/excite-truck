@@ -92,16 +92,16 @@ int GetCarPlayerIndex(u8* car) {
 
 static inline void MulVec(const PlainValMatrix& m, const V3& src, V3* dst) {
     if (dst == &src) {
-        f32 x = Dot3(src.x, m.basis[0].x, src.y, m.basis[0].y, src.z, m.basis[0].z);
-        f32 y = Dot3(src.x, m.basis[1].x, src.y, m.basis[1].y, src.z, m.basis[1].z);
-        f32 z = Dot3(src.x, m.basis[2].x, src.y, m.basis[2].y, src.z, m.basis[2].z);
+        f32 x = Dot3(src.x, m.basis.x.x, src.y, m.basis.x.y, src.z, m.basis.x.z);
+        f32 y = Dot3(src.x, m.basis.y.x, src.y, m.basis.y.y, src.z, m.basis.y.z);
+        f32 z = Dot3(src.x, m.basis.z.x, src.y, m.basis.z.y, src.z, m.basis.z.z);
         dst->x = x;
         dst->y = y;
         dst->z = z;
     } else {
-        dst->x = Dot3(src.x, m.basis[0].x, src.y, m.basis[0].y, src.z, m.basis[0].z);
-        dst->y = Dot3(src.x, m.basis[1].x, src.y, m.basis[1].y, src.z, m.basis[1].z);
-        dst->z = Dot3(src.x, m.basis[2].x, src.y, m.basis[2].y, src.z, m.basis[2].z);
+        dst->x = Dot3(src.x, m.basis.x.x, src.y, m.basis.x.y, src.z, m.basis.x.z);
+        dst->y = Dot3(src.x, m.basis.y.x, src.y, m.basis.y.y, src.z, m.basis.y.z);
+        dst->z = Dot3(src.x, m.basis.z.x, src.y, m.basis.z.y, src.z, m.basis.z.z);
     }
 }
 
@@ -131,28 +131,28 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
     corner.x = origin.x + size.x;
     corner.y = origin.y + size.y;
     cam = GetViewCamera(GetCarPlayerIndex(GetRaceCarRec(self)));
-    if (FAbs(cam->basis[2].x) <= __float_epsilon[0] && FAbs(cam->basis[2].z) <= __float_epsilon[0]) {
+    if (FAbs(cam->basis.z.x) <= __float_epsilon[0] && FAbs(cam->basis.z.z) <= __float_epsilon[0]) {
         return;
     }
-    h.x = cam->basis[2].x;
-    h.y = cam->basis[2].z;
+    h.x = cam->basis.z.x;
+    h.y = cam->basis.z.z;
     len = 1.0f / (f32)sqrt(h.x * h.x + h.y * h.y);
     h.x *= len;
     h.y *= len;
-    m.basis[2].y = 0.0f;
-    m.basis[0].y = 0.0f;
-    m.basis[2].x = h.x;
-    m.basis[2].z = h.y;
+    m.basis.z.y = 0.0f;
+    m.basis.x.y = 0.0f;
+    m.basis.z.x = h.x;
+    m.basis.z.z = h.y;
     {
         f32 t = h.x;
         h.x = h.y;
         h.y = -t;
     }
-    m.basis[0].x = h.x;
-    m.basis[0].z = h.y;
-    m.basis[1].x = 0.0f;
-    m.basis[1].y = 1.0f;
-    m.basis[1].z = 0.0f;
+    m.basis.x.x = h.x;
+    m.basis.x.z = h.y;
+    m.basis.y.x = 0.0f;
+    m.basis.y.y = 1.0f;
+    m.basis.y.z = 0.0f;
     m.origin = cam->origin;
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(0x20)) {

@@ -31,21 +31,21 @@ static inline void Orthonormalize(CamPose* p) {
     CsVec x;
     CsVec y;
     CsVec z;
-    x.Set(p->basis[0].x, p->basis[0].y, p->basis[0].z);
-    z.Set(p->basis[2].x, p->basis[2].y, p->basis[2].z);
+    x.Set(p->basis.x.x, p->basis.x.y, p->basis.x.z);
+    z.Set(p->basis.z.x, p->basis.z.y, p->basis.z.z);
     PSVECCrossProduct(&z, &x, &y);
     PSVECNormalize(&x, &x);
     PSVECNormalize(&y, &y);
     PSVECCrossProduct(&x, &y, &z);
-    p->basis[0].x = x.x;
-    p->basis[0].y = x.y;
-    p->basis[0].z = x.z;
-    p->basis[1].x = y.x;
-    p->basis[1].y = y.y;
-    p->basis[1].z = y.z;
-    p->basis[2].x = z.x;
-    p->basis[2].y = z.y;
-    p->basis[2].z = z.z;
+    p->basis.x.x = x.x;
+    p->basis.x.y = x.y;
+    p->basis.x.z = x.z;
+    p->basis.y.x = y.x;
+    p->basis.y.y = y.y;
+    p->basis.y.z = y.z;
+    p->basis.z.x = z.x;
+    p->basis.z.y = z.y;
+    p->basis.z.z = z.z;
 }
 
 #endif

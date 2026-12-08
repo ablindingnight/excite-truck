@@ -45,16 +45,16 @@ void fn_80273B4C(u8* p) {
 
 static inline void MulVec(CVec3* out, const CVec3* in, const PlainValMatrix* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->basis[0].x, in->y, m->basis[1].x, in->z, m->basis[2].x);
-        f32 y = Dot3(in->x, m->basis[0].y, in->y, m->basis[1].y, in->z, m->basis[2].y);
-        f32 z = Dot3(in->x, m->basis[0].z, in->y, m->basis[1].z, in->z, m->basis[2].z);
+        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->basis[0].x, in->y, m->basis[1].x, in->z, m->basis[2].x);
-        out->y = Dot3(in->x, m->basis[0].y, in->y, m->basis[1].y, in->z, m->basis[2].y);
-        out->z = Dot3(in->x, m->basis[0].z, in->y, m->basis[1].z, in->z, m->basis[2].z);
+        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
     }
 }
 
@@ -106,18 +106,18 @@ void CalculateCameraPoseFromCar(u8* p) {
     int flags = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
     if (!GetGroundAtXZ(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.origin.x, c->carFrame.origin.z)) {
-        n.x = c->carFrame.basis[1].x;
-        n.y = c->carFrame.basis[1].y;
-        n.z = c->carFrame.basis[1].z;
+        n.x = c->carFrame.basis.y.x;
+        n.y = c->carFrame.basis.y.y;
+        n.z = c->carFrame.basis.y.z;
     } else {
-        f32 t = (PSVECDotProduct(&n, &c->carFrame.basis[1]) - cosLimit) / (1.0f - cosLimit);
+        f32 t = (PSVECDotProduct(&n, &c->carFrame.basis.y) - cosLimit) / (1.0f - cosLimit);
         f32 s = 0.0f > t ? 0.0f : t;
         n.x = n.x * s;
         n.y = n.y * s;
         n.z = n.z * s;
-        n.x = n.x + c->carFrame.basis[1].x * (1.0f - s);
-        n.y = n.y + c->carFrame.basis[1].y * (1.0f - s);
-        n.z = n.z + c->carFrame.basis[1].z * (1.0f - s);
+        n.x = n.x + c->carFrame.basis.y.x * (1.0f - s);
+        n.y = n.y + c->carFrame.basis.y.y * (1.0f - s);
+        n.z = n.z + c->carFrame.basis.y.z * (1.0f - s);
     }
     f32 k = c->b138 ? 0.0f : 0.95f;
     c->v28.x = c->v28.x * k;
@@ -126,23 +126,23 @@ void CalculateCameraPoseFromCar(u8* p) {
     c->v28.x = c->v28.x + n.x * (1.0f - k);
     c->v28.y = c->v28.y + n.y * (1.0f - k);
     c->v28.z = c->v28.z + n.z * (1.0f - k);
-    ScV(&c->pose.basis[1].x, &c->v28.x, 0.5f);
-    AddSV(&c->pose.basis[1].x, &c->carFrame.basis[1].x, 0.5f);
-    PSVECCrossProduct(&c->pose.basis[1], &c->pose.basis[2], &c->pose.basis[0]);
-    PSVECCrossProduct(&c->pose.basis[0], &c->pose.basis[1], &c->pose.basis[2]);
+    ScV(&c->pose.basis.y.x, &c->v28.x, 0.5f);
+    AddSV(&c->pose.basis.y.x, &c->carFrame.basis.y.x, 0.5f);
+    PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
+    PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
     Orthonormalize(&((CamRec*)p)->pose);
     if (!c->b138) {
         ScV(&c->v34.x, &c->v34.x, 0.96f);
         bounce.Set(fn_8018AE3C(c->car), fn_8018AE44(c->car), fn_8018AE4C(c->car));
         CsAddScaled(&c->v34.x, &c->v34.x, &bounce.x, 1.0f - 0.96f);
         f32 f = 5.0f * (-0.005f * fn_8018AE4C(c->car));
-        c->pose.origin.x = c->pose.origin.x + c->carFrame.basis[2].x * f;
-        c->pose.origin.y = c->pose.origin.y + c->carFrame.basis[2].y * f;
-        c->pose.origin.z = c->pose.origin.z + c->carFrame.basis[2].z * f;
+        c->pose.origin.x = c->pose.origin.x + c->carFrame.basis.z.x * f;
+        c->pose.origin.y = c->pose.origin.y + c->carFrame.basis.z.y * f;
+        c->pose.origin.z = c->pose.origin.z + c->carFrame.basis.z.z * f;
         f32 g = 2.0f * (5.0f * (-0.005f * (fn_8018AE44(c->car) - 0.9f * c->v34.y)));
-        c->pose.origin.x = c->pose.origin.x + c->carFrame.basis[1].x * g;
-        c->pose.origin.y = c->pose.origin.y + c->carFrame.basis[1].y * g;
-        c->pose.origin.z = c->pose.origin.z + c->carFrame.basis[1].z * g;
+        c->pose.origin.x = c->pose.origin.x + c->carFrame.basis.y.x * g;
+        c->pose.origin.y = c->pose.origin.y + c->carFrame.basis.y.y * g;
+        c->pose.origin.z = c->pose.origin.z + c->carFrame.basis.y.z * g;
     }
     fn_80273B4C(p);
     euler.x = c->car->f5C0;
@@ -212,15 +212,15 @@ void UpdateOverheadCamera(u8* unused, u8* p) {
     CamRec* cr = (CamRec*)p;
     f32 zero = 0.0f;
     f32 one = 1.0f;
-    cr->pose.basis[0].y = zero;
-    cr->pose.basis[0].x = one;
-    cr->pose.basis[0].z = zero;
-    cr->pose.basis[1].x = zero;
-    cr->pose.basis[1].y = one;
-    cr->pose.basis[1].z = zero;
-    cr->pose.basis[2].x = zero;
-    cr->pose.basis[2].y = zero;
-    cr->pose.basis[2].z = one;
+    cr->pose.basis.x.y = zero;
+    cr->pose.basis.x.x = one;
+    cr->pose.basis.x.z = zero;
+    cr->pose.basis.y.x = zero;
+    cr->pose.basis.y.y = one;
+    cr->pose.basis.y.z = zero;
+    cr->pose.basis.z.x = zero;
+    cr->pose.basis.z.y = zero;
+    cr->pose.basis.z.z = one;
     cr->pose.origin.x = zero;
     cr->pose.origin.y = zero;
     cr->pose.origin.z = zero;
@@ -255,29 +255,29 @@ void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff) {
     f32 dx = cr->v4C.x - cr->pose.origin.x;
     f32 dy = cr->v4C.y - cr->pose.origin.y;
     f32 dz = cr->v4C.z - cr->pose.origin.z;
-    cr->pose.basis[2].x = dx;
-    cr->pose.basis[2].y = dy;
-    cr->pose.basis[2].z = dz;
+    cr->pose.basis.z.x = dx;
+    cr->pose.basis.z.y = dy;
+    cr->pose.basis.z.z = dz;
     f64 absX = __fabs(dx);
     f32 absXFloat = (f32)absX;
     if (absXFloat <= __float_epsilon[0]) {
         f64 absZ = __fabs(dz);
         f32 absZFloat = (f32)absZ;
         if (absZFloat <= __float_epsilon[0]) {
-            cr->pose.basis[2].x = cr->carFrame.basis[2].x;
-            cr->pose.basis[2].z = cr->carFrame.basis[2].z;
+            cr->pose.basis.z.x = cr->carFrame.basis.z.x;
+            cr->pose.basis.z.z = cr->carFrame.basis.z.z;
         }
     }
     CsVec up(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct(&up, &cr->pose.basis[2], &cr->pose.basis[0]);
-    PSVECCrossProduct(&cr->pose.basis[2], &cr->pose.basis[0], &cr->pose.basis[1]);
+    PSVECCrossProduct(&up, &cr->pose.basis.z, &cr->pose.basis.x);
+    PSVECCrossProduct(&cr->pose.basis.z, &cr->pose.basis.x, &cr->pose.basis.y);
     Orthonormalize(&((CamRec*)p)->pose);
     f32 d = PSVECDistance(&cr->pose.origin, &cr->v4C);
     if (dist > 0.0f) {
         f32 k = (1.0f - stiff) * (d - dist);
-        cr->pose.origin.x = cr->pose.origin.x + cr->pose.basis[2].x * k;
-        cr->pose.origin.y = cr->pose.origin.y + cr->pose.basis[2].y * k;
-        cr->pose.origin.z = cr->pose.origin.z + cr->pose.basis[2].z * k;
+        cr->pose.origin.x = cr->pose.origin.x + cr->pose.basis.z.x * k;
+        cr->pose.origin.y = cr->pose.origin.y + cr->pose.basis.z.y * k;
+        cr->pose.origin.z = cr->pose.origin.z + cr->pose.basis.z.z * k;
     }
     d = PSVECDistance(&cr->pose.origin, &cr->v4C);
     f32 lo = DegToRad(18.75f);
@@ -326,18 +326,18 @@ void AdjustCameraForGround(u8* p, const CVec3* move) {
     int flags = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
     if (!GetGroundAtXZ(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.origin.x, c->carFrame.origin.z)) {
-        n.x = c->carFrame.basis[1].x;
-        n.y = c->carFrame.basis[1].y;
-        n.z = c->carFrame.basis[1].z;
+        n.x = c->carFrame.basis.y.x;
+        n.y = c->carFrame.basis.y.y;
+        n.z = c->carFrame.basis.y.z;
     } else {
-        f32 t = (PSVECDotProduct(&n, &c->carFrame.basis[1]) - cosLimit) / (1.0f - cosLimit);
+        f32 t = (PSVECDotProduct(&n, &c->carFrame.basis.y) - cosLimit) / (1.0f - cosLimit);
         f32 s = 0.0f > t ? 0.0f : t;
         n.x = n.x * s;
         n.y = n.y * s;
         n.z = n.z * s;
-        n.x = n.x + c->carFrame.basis[1].x * (1.0f - s);
-        n.y = n.y + c->carFrame.basis[1].y * (1.0f - s);
-        n.z = n.z + c->carFrame.basis[1].z * (1.0f - s);
+        n.x = n.x + c->carFrame.basis.y.x * (1.0f - s);
+        n.y = n.y + c->carFrame.basis.y.y * (1.0f - s);
+        n.z = n.z + c->carFrame.basis.y.z * (1.0f - s);
     }
     f32 k = c->b138 ? 0.0f : 0.9f;
     c->v28.x = c->v28.x * k;
@@ -346,10 +346,10 @@ void AdjustCameraForGround(u8* p, const CVec3* move) {
     c->v28.x = c->v28.x + n.x * (1.0f - k);
     c->v28.y = c->v28.y + n.y * (1.0f - k);
     c->v28.z = c->v28.z + n.z * (1.0f - k);
-    ScV(&c->pose.basis[1].x, &c->v28.x, 0.5f);
-    AddSV(&c->pose.basis[1].x, &c->carFrame.basis[1].x, 0.5f);
-    PSVECCrossProduct(&c->pose.basis[1], &c->pose.basis[2], &c->pose.basis[0]);
-    PSVECCrossProduct(&c->pose.basis[0], &c->pose.basis[1], &c->pose.basis[2]);
+    ScV(&c->pose.basis.y.x, &c->v28.x, 0.5f);
+    AddSV(&c->pose.basis.y.x, &c->carFrame.basis.y.x, 0.5f);
+    PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
+    PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
     Orthonormalize(&((CamRec*)p)->pose);
 }
 
@@ -462,11 +462,11 @@ void AdjustCameraPosition(u8* p, f32 k, f32 dist) {
     d[0] = cr->carFrame.origin.x - cr->pose.origin.x;
     d[1] = cr->carFrame.origin.y - cr->pose.origin.y;
     d[2] = cr->carFrame.origin.z - cr->pose.origin.z;
-    f32 e = PSVECDotProduct(&cr->pose.basis[2], (const Vec*)d) - dist;
+    f32 e = PSVECDotProduct(&cr->pose.basis.z, (const Vec*)d) - dist;
     f32 t = e * k;
-    cr->pose.origin.x += cr->pose.basis[2].x * t;
-    cr->pose.origin.y += cr->pose.basis[2].y * t;
-    cr->pose.origin.z += cr->pose.basis[2].z * t;
+    cr->pose.origin.x += cr->pose.basis.z.x * t;
+    cr->pose.origin.y += cr->pose.basis.z.y * t;
+    cr->pose.origin.z += cr->pose.basis.z.z * t;
 }
 
 // A fixed camera placement: offset from the car frame, rotation vector in degrees, field of view.
@@ -575,14 +575,14 @@ void CalculateCameraPoseFromCarFrame(u8* p) {
     f.origin.x = cr->carFrame.origin.x;
     f.origin.y = cr->carFrame.origin.y;
     f.origin.z = cr->carFrame.origin.z;
-    f.basis[2].x = cr->carFrame.basis[2].x;
-    f.basis[2].y = cr->carFrame.basis[2].y;
-    f.basis[2].z = cr->carFrame.basis[2].z;
-    f.basis[1].x = 0.0f;
-    f.basis[1].y = 1.0f;
-    f.basis[1].z = 0.0f;
-    PSVECCrossProduct(&f.basis[1], &f.basis[2], &f.basis[0]);
-    PSVECCrossProduct(&f.basis[2], &f.basis[0], &f.basis[1]);
+    f.basis.z.x = cr->carFrame.basis.z.x;
+    f.basis.z.y = cr->carFrame.basis.z.y;
+    f.basis.z.z = cr->carFrame.basis.z.z;
+    f.basis.y.x = 0.0f;
+    f.basis.y.y = 1.0f;
+    f.basis.y.z = 0.0f;
+    PSVECCrossProduct(&f.basis.y, &f.basis.z, &f.basis.x);
+    PSVECCrossProduct(&f.basis.z, &f.basis.x, &f.basis.y);
     g.pos.Set(c.off.x, c.off.y, c.off.z);
     RotFromVec(&g.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &g.pos, (u8*)&f);

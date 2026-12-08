@@ -167,9 +167,9 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
     PlaceCarAlongLine(r, f, 0, side, row, 0.0f);
     if (r->mode == 1) {
         f32 v = GetAiPitSpeed();
-        r->vel.x = r->place.basis[2].x * v;
-        r->vel.y = r->place.basis[2].y * v;
-        r->vel.z = r->place.basis[2].z * v;
+        r->vel.x = r->place.basis.z.x * v;
+        r->vel.y = r->place.basis.z.y * v;
+        r->vel.z = r->place.basis.z.z * v;
     } else {
         r->vel.x = 0.0f;
         r->vel.y = 0.0f;
@@ -192,15 +192,15 @@ void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* d) {
     PSVECNormalize((const Vec*)&rt, (Vec*)&rt);
     PSVECNormalize((const Vec*)&u, (Vec*)&u);
     PSVECNormalize((const Vec*)&f, (Vec*)&f);
-    m->basis[0].x = rt.x;
-    m->basis[0].y = rt.y;
-    m->basis[0].z = rt.z;
-    m->basis[1].x = u.x;
-    m->basis[1].y = u.y;
-    m->basis[1].z = u.z;
-    m->basis[2].x = f.x;
-    m->basis[2].y = f.y;
-    m->basis[2].z = f.z;
+    m->basis.x.x = rt.x;
+    m->basis.x.y = rt.y;
+    m->basis.x.z = rt.z;
+    m->basis.y.x = u.x;
+    m->basis.y.y = u.y;
+    m->basis.y.z = u.z;
+    m->basis.z.x = f.x;
+    m->basis.z.y = f.y;
+    m->basis.z.z = f.z;
 }
 
 }
@@ -261,7 +261,7 @@ void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir) {
         GetGroundAt(&r->hint, &m.origin, &up, &info);
     }
     BuildOrthonormalBasis(&m, &up, dir);
-    TAddS(&m.origin, &m.origin, &m.basis[1], 0.6286f);
+    TAddS(&m.origin, &m.origin, &m.basis.y, 0.6286f);
     r->place = m;
     r->unk3C = 0;
     r->vel.x = 0.0f;
@@ -292,8 +292,8 @@ void PlaceCarAtTeleport(CarPlace* r, const ObjTeleport* t) {
     V2 dir;
     pos.x = t->mtx.origin.x;
     pos.y = t->mtx.origin.z;
-    dir.x = t->mtx.basis[2].x;
-    dir.y = t->mtx.basis[2].z;
+    dir.x = t->mtx.basis.z.x;
+    dir.y = t->mtx.basis.z.z;
     f32 inv = 1.0f / MaxF(0.01f, (f32)sqrt(dir.x * dir.x + dir.y * dir.y));
     dir.x *= inv;
     dir.y *= inv;

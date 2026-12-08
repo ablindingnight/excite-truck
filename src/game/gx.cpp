@@ -40,11 +40,6 @@
 
 // GXRenderModeObj: the SDK's.
 
-// One matrix row as a block (retail copies Invert's rows as three 12-byte blocks: lfd+lwz each).
-struct Row3 {
-    f32 v[3];
-};
-
 // RMtx: common.h's PlainValMatrix.
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -810,15 +805,15 @@ void InitializeGraphicsContext(void) {
     SetGxViewport(0, 0, gScreenWidth, gScreenHeight);
     SetGxProjection(0.5f, 1000.0f, 1.5707964f, 1.0f);
     PlainValMatrix cam;
-    cam.basis[0].x = 1.0f;
-    cam.basis[0].y = 0.0f;
-    cam.basis[0].z = 0.0f;
-    cam.basis[1].x = 0.0f;
-    cam.basis[1].y = 1.0f;
-    cam.basis[1].z = 0.0f;
-    cam.basis[2].x = 0.0f;
-    cam.basis[2].y = 0.0f;
-    cam.basis[2].z = 1.0f;
+    cam.basis.x.x = 1.0f;
+    cam.basis.x.y = 0.0f;
+    cam.basis.x.z = 0.0f;
+    cam.basis.y.x = 0.0f;
+    cam.basis.y.y = 1.0f;
+    cam.basis.y.z = 0.0f;
+    cam.basis.z.x = 0.0f;
+    cam.basis.z.y = 0.0f;
+    cam.basis.z.z = 1.0f;
     cam.origin.x = 0.0f;
     cam.origin.y = 0.0f;
     cam.origin.z = 0.0f;
@@ -1074,7 +1069,7 @@ void SetGxCamera(const PlainValMatrix* cam) {
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    PSVECCrossProduct((const Vec*)&up, (const Vec*)&cam->basis[2], (Vec*)&gGxCameraSide);
+    PSVECCrossProduct((const Vec*)&up, (const Vec*)&cam->basis.z, (Vec*)&gGxCameraSide);
     f32 mag = PSVECMag((const Vec*)&gGxCameraSide);
     mag = mag > 0.05f ? mag : 0.05f;
     f32 inv = 1.0f / mag;
@@ -1114,15 +1109,15 @@ void UseGxLightSet(u32 set) {
         gGxLight.dirty = 1;
     } else {
         PlainValMatrix m;
-        m.basis[0].x = 1.0f;
-        m.basis[0].y = 0.0f;
-        m.basis[0].z = 0.0f;
-        m.basis[1].x = 0.0f;
-        m.basis[1].y = 1.0f;
-        m.basis[1].z = 0.0f;
-        m.basis[2].x = 0.0f;
-        m.basis[2].y = 0.0f;
-        m.basis[2].z = 1.0f;
+        m.basis.x.x = 1.0f;
+        m.basis.x.y = 0.0f;
+        m.basis.x.z = 0.0f;
+        m.basis.y.x = 0.0f;
+        m.basis.y.y = 1.0f;
+        m.basis.y.z = 0.0f;
+        m.basis.z.x = 0.0f;
+        m.basis.z.y = 0.0f;
+        m.basis.z.z = 1.0f;
         m.origin.x = 0.0f;
         m.origin.y = 0.0f;
         m.origin.z = 0.0f;
@@ -1333,15 +1328,15 @@ void CopyDisplayToFrameBuffer(void) {
 }
 
 void ConvertMatrixToOpenGLFormat(f32 out[3][4], const PlainValMatrix* m) {
-    out[0][0] = m->basis[0].x;
-    out[1][0] = m->basis[0].y;
-    out[2][0] = -m->basis[0].z;
-    out[0][1] = m->basis[1].x;
-    out[1][1] = m->basis[1].y;
-    out[2][1] = -m->basis[1].z;
-    out[0][2] = m->basis[2].x;
-    out[1][2] = m->basis[2].y;
-    out[2][2] = -m->basis[2].z;
+    out[0][0] = m->basis.x.x;
+    out[1][0] = m->basis.x.y;
+    out[2][0] = -m->basis.x.z;
+    out[0][1] = m->basis.y.x;
+    out[1][1] = m->basis.y.y;
+    out[2][1] = -m->basis.y.z;
+    out[0][2] = m->basis.z.x;
+    out[1][2] = m->basis.z.y;
+    out[2][2] = -m->basis.z.z;
     out[0][3] = m->origin.x;
     out[1][3] = m->origin.y;
     out[2][3] = -m->origin.z;
@@ -1590,9 +1585,9 @@ void SetupGxLights(void) {
 
 void LoadVerticalTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
-    m[0][0] = 0.5f * -gGxModelMatrix.basis[0].y;
-    m[0][1] = 0.5f * -gGxModelMatrix.basis[1].y;
-    m[0][2] = 0.5f * -gGxModelMatrix.basis[2].y;
+    m[0][0] = 0.5f * -gGxModelMatrix.basis.x.y;
+    m[0][1] = 0.5f * -gGxModelMatrix.basis.y.y;
+    m[0][2] = 0.5f * -gGxModelMatrix.basis.z.y;
     GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x21, (GXMtxType)1);
 }
 
@@ -1628,18 +1623,16 @@ static inline void MulVecT(V3* out, const V3* in, const Mat3* const& m) {
 }
 
 static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
-    for (int i = 0; i < 3; i++) {
-        *(Row3*)&out->basis[i] = *(const Row3*)&m->basis[i];
-    }
-    f32 t = out->basis[0].y;
-    out->basis[0].y = out->basis[1].x;
-    out->basis[1].x = t;
-    t = out->basis[0].z;
-    out->basis[0].z = out->basis[2].x;
-    out->basis[2].x = t;
-    t = out->basis[1].z;
-    out->basis[1].z = out->basis[2].y;
-    out->basis[2].y = t;
+    out->basis = m->basis;
+    f32 t = out->basis.x.y;
+    out->basis.x.y = out->basis.y.x;
+    out->basis.y.x = t;
+    t = out->basis.x.z;
+    out->basis.x.z = out->basis.z.x;
+    out->basis.z.x = t;
+    t = out->basis.y.z;
+    out->basis.y.z = out->basis.z.y;
+    out->basis.z.y = t;
     MulVecT(&out->origin, &m->origin, &m->Mat());
     out->origin.x *= -1.0f;
     out->origin.y *= -1.0f;
@@ -1730,15 +1723,15 @@ void SetupOverlayRenderState(void) {
     UpdateViewportSettings();
     PlainValMatrix id;
     PlainValMatrix* const identity = &id;
-    identity->basis[0].x = 1.0f;
-    identity->basis[0].y = 0.0f;
-    identity->basis[0].z = 0.0f;
-    identity->basis[1].x = 0.0f;
-    identity->basis[1].y = 1.0f;
-    identity->basis[1].z = 0.0f;
-    identity->basis[2].x = 0.0f;
-    identity->basis[2].y = 0.0f;
-    identity->basis[2].z = 1.0f;
+    identity->basis.x.x = 1.0f;
+    identity->basis.x.y = 0.0f;
+    identity->basis.x.z = 0.0f;
+    identity->basis.y.x = 0.0f;
+    identity->basis.y.y = 1.0f;
+    identity->basis.y.z = 0.0f;
+    identity->basis.z.x = 0.0f;
+    identity->basis.z.y = 0.0f;
+    identity->basis.z.z = 1.0f;
     identity->origin.x = 0.0f;
     identity->origin.y = 0.0f;
     identity->origin.z = 0.0f;
@@ -1955,15 +1948,15 @@ void InvertCameraMatrix(void) {
     PlainValMatrix* out = &lbl_804CA2D8;
     out->Mat() = m->Mat();
     f32 xy, yz, xz;
-    xy = out->basis[0].y;
-    out->basis[0].y = out->basis[1].x;
-    out->basis[1].x = xy;
-    xz = out->basis[0].z;
-    out->basis[0].z = out->basis[2].x;
-    out->basis[2].x = xz;
-    yz = out->basis[1].z;
-    out->basis[1].z = out->basis[2].y;
-    out->basis[2].y = yz;
+    xy = out->basis.x.y;
+    out->basis.x.y = out->basis.y.x;
+    out->basis.y.x = xy;
+    xz = out->basis.x.z;
+    out->basis.x.z = out->basis.z.x;
+    out->basis.z.x = xz;
+    yz = out->basis.y.z;
+    out->basis.y.z = out->basis.z.y;
+    out->basis.z.y = yz;
     MulVecT(&out->origin, &m->origin, &m->Mat());
     out->origin.x *= -1.0f;
     out->origin.y *= -1.0f;
@@ -2094,15 +2087,15 @@ void fn_802D3360(void) {
 void Setup2DProjection(void) {
     PlainValMatrix id;
     PlainValMatrix* const identity = &id;
-    identity->basis[0].x = 1.0f;
-    identity->basis[0].y = 0.0f;
-    identity->basis[0].z = 0.0f;
-    identity->basis[1].x = 0.0f;
-    identity->basis[1].y = 1.0f;
-    identity->basis[1].z = 0.0f;
-    identity->basis[2].x = 0.0f;
-    identity->basis[2].y = 0.0f;
-    identity->basis[2].z = 1.0f;
+    identity->basis.x.x = 1.0f;
+    identity->basis.x.y = 0.0f;
+    identity->basis.x.z = 0.0f;
+    identity->basis.y.x = 0.0f;
+    identity->basis.y.y = 1.0f;
+    identity->basis.y.z = 0.0f;
+    identity->basis.z.x = 0.0f;
+    identity->basis.z.y = 0.0f;
+    identity->basis.z.z = 1.0f;
     identity->origin.x = 0.0f;
     identity->origin.y = 0.0f;
     identity->origin.z = 0.0f;

@@ -63,17 +63,17 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const Plain
     s16 localHint[2];
     int halfW = gScreenWidth / 2;
     f32 depth = halfW / lbl_8055FC88;
-    dir.x = cam->basis[2].x * depth;
-    dir.y = cam->basis[2].y * depth;
-    dir.z = cam->basis[2].z * depth;
+    dir.x = cam->basis.z.x * depth;
+    dir.y = cam->basis.z.y * depth;
+    dir.z = cam->basis.z.z * depth;
     f32 dx = sx - halfW;
-    dir.x += cam->basis[0].x * dx;
-    dir.y += cam->basis[0].y * dx;
-    dir.z += cam->basis[0].z * dx;
+    dir.x += cam->basis.x.x * dx;
+    dir.y += cam->basis.x.y * dx;
+    dir.z += cam->basis.x.z * dx;
     f32 dy = -(f32)(sy - gScreenHeight / 2);
-    dir.x += cam->basis[1].x * dy;
-    dir.y += cam->basis[1].y * dy;
-    dir.z += cam->basis[1].z * dy;
+    dir.x += cam->basis.y.x * dy;
+    dir.y += cam->basis.y.y * dy;
+    dir.z += cam->basis.y.z * dy;
     PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
     if (hint == NULL) {
         hint = localHint;

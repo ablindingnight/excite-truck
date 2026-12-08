@@ -183,7 +183,7 @@ int fn_8026A698(u8* p, int i) {
         s->active = 1;
         s->frame = *(const PlainValMatrix*)&((CamRec*)p)->lastPose;
         s->fov = ((CamRec*)p)->f194;
-        s->yaw = atan2f(s->frame.basis[2].x, s->frame.basis[2].z);
+        s->yaw = atan2f(s->frame.basis.z.x, s->frame.basis.z.z);
         f32 turn = DegToRad(135.0f);
         // p + 0xC0 = CamRec::carFrame (typed, together with the MulVec read above, it grows the frame by 16)
         turn = PSVECDotProduct(&((CamRec*)p)->car->vel, (const Vec*)((f32*)(p + 0xC0))) > 0.0f ? turn : -turn;
@@ -216,7 +216,7 @@ int fn_8026A698(u8* p, int i) {
     s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
         ValVec3 at = *(const ValVec3*)&((CamRec*)p)->carFrame.origin;
-        TAddSTo(&at, (const ValVec3*)&((CamRec*)p)->carFrame.basis[1].x, 0.7f);
+        TAddSTo(&at, (const ValVec3*)&((CamRec*)p)->carFrame.basis.y.x, 0.7f);
         ValVec3 d;
         d.x = at.x - s->pos.x;
         d.y = at.y - s->pos.y;
@@ -226,15 +226,15 @@ int fn_8026A698(u8* p, int i) {
     }
     PlainValMatrix f;
     f.origin = s->pos;
-    f.basis[0].x = 1.0f;
-    f.basis[0].y = 0.0f;
-    f.basis[0].z = 0.0f;
-    f.basis[1].x = 0.0f;
-    f.basis[1].y = 1.0f;
-    f.basis[1].z = 0.0f;
-    f.basis[2].x = 0.0f;
-    f.basis[2].y = 0.0f;
-    f.basis[2].z = 1.0f;
+    f.basis.x.x = 1.0f;
+    f.basis.x.y = 0.0f;
+    f.basis.x.z = 0.0f;
+    f.basis.y.x = 0.0f;
+    f.basis.y.y = 1.0f;
+    f.basis.y.z = 0.0f;
+    f.basis.z.x = 0.0f;
+    f.basis.z.y = 0.0f;
+    f.basis.z.z = 1.0f;
     MatRef fr = {&f.Mat()};
     Turn(fr.m, 0.0f, s->yaw + s->t * s->spin, 0.0f);
     Turn(fr.m, DegToRad(15.0f), 0.0f, 0.0f);

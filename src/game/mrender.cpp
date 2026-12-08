@@ -254,13 +254,13 @@ void SetupCameraOrientation(PlainValMatrix* cam, const VecP* eye, const VecP* ta
     up.y = 1.0f;
     up.z = 0.0f;
     cam->origin = *eye;
-    cam->basis[2].x = target->x - eye->x;
-    cam->basis[2].y = target->y - eye->y;
-    cam->basis[2].z = target->z - eye->z;
-    PSVECNormalize((const Vec*)&cam->basis[2], (Vec*)&cam->basis[2]);
-    PSVECCrossProduct((const Vec*)&up, (const Vec*)&cam->basis[2], (Vec*)&cam->basis[0]);
-    PSVECNormalize((const Vec*)&cam->basis[0], (Vec*)&cam->basis[0]);
-    PSVECCrossProduct((const Vec*)&cam->basis[2], (const Vec*)&cam->basis[0], (Vec*)&cam->basis[1]);
+    cam->basis.z.x = target->x - eye->x;
+    cam->basis.z.y = target->y - eye->y;
+    cam->basis.z.z = target->z - eye->z;
+    PSVECNormalize((const Vec*)&cam->basis.z, (Vec*)&cam->basis.z);
+    PSVECCrossProduct((const Vec*)&up, (const Vec*)&cam->basis.z, (Vec*)&cam->basis.x);
+    PSVECNormalize((const Vec*)&cam->basis.x, (Vec*)&cam->basis.x);
+    PSVECCrossProduct((const Vec*)&cam->basis.z, (const Vec*)&cam->basis.x, (Vec*)&cam->basis.y);
 }
 
 void SetRenderCamera(const PlainValMatrix* cam) {
@@ -317,15 +317,15 @@ extern "C" {
 void GetScreenCameraFrame(PlainValMatrix* m) {
     f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
     d *= 1.0f / gWidescreenScale;
-    m->basis[0].x = 1.0f;
-    m->basis[0].y = 0.0f;
-    m->basis[0].z = 0.0f;
-    m->basis[1].x = 0.0f;
-    m->basis[1].y = -1.0f;
-    m->basis[1].z = 0.0f;
-    m->basis[2].x = 0.0f;
-    m->basis[2].y = 0.0f;
-    m->basis[2].z = 1.0f;
+    m->basis.x.x = 1.0f;
+    m->basis.x.y = 0.0f;
+    m->basis.x.z = 0.0f;
+    m->basis.y.x = 0.0f;
+    m->basis.y.y = -1.0f;
+    m->basis.y.z = 0.0f;
+    m->basis.z.x = 0.0f;
+    m->basis.z.y = 0.0f;
+    m->basis.z.z = 1.0f;
     m->origin.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
@@ -335,15 +335,15 @@ void fn_802C89E8(PlainValMatrix* m) {
         d *= 1.0f / gWidescreenScale;
     }
     f32 sq = gIgnoreScreenScale ? 1.0f : 1.0f / gWidescreenScale;
-    m->basis[0].x = sq;
-    m->basis[0].y = 0.0f;
-    m->basis[0].z = 0.0f;
-    m->basis[1].x = 0.0f;
-    m->basis[1].y = -1.0f;
-    m->basis[1].z = 0.0f;
-    m->basis[2].x = 0.0f;
-    m->basis[2].y = 0.0f;
-    m->basis[2].z = 1.0f;
+    m->basis.x.x = sq;
+    m->basis.x.y = 0.0f;
+    m->basis.x.z = 0.0f;
+    m->basis.y.x = 0.0f;
+    m->basis.y.y = -1.0f;
+    m->basis.y.z = 0.0f;
+    m->basis.z.x = 0.0f;
+    m->basis.z.y = 0.0f;
+    m->basis.z.z = 1.0f;
     m->origin.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
@@ -532,20 +532,20 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
     d.x = p->x - c->origin.x;
     d.y = p->y - c->origin.y;
     d.z = p->z - c->origin.z;
-    f32 z = PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis[2]);
+    f32 z = PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis.z);
     if (z < gCameraNear - r || z > gCameraFar + r) {
         return 0;
     }
     if (z - r > gCameraFar - 0.15f * gCameraFar) {
         return 0;
     }
-    f32 x = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis[0]));
+    f32 x = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis.x));
     f32 lim = z * gCameraTanHalfFov;
     f32 m = MaxF(0.0f, lim);
     if (x > m + r * lbl_8055FC54) {
         return 0;
     }
-    f32 y = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&gRenderCamera.basis[1]));
+    f32 y = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&gRenderCamera.basis.y));
     lim = z * lbl_8055FC50;
     m = MaxF(0.0f, lim);
     if (y > m + r * lbl_8055FC58) {

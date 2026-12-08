@@ -376,15 +376,15 @@ static inline void UpdateRings(int set) {
                 ValMatrix m;
                 SetDrawAlpha(a);
                 m = r->frame;
-                m.basis[0].x *= a;
-                m.basis[0].y *= a;
-                m.basis[0].z *= a;
-                m.basis[1].x *= a;
-                m.basis[1].y *= a;
-                m.basis[1].z *= a;
-                m.basis[2].x *= a;
-                m.basis[2].y *= a;
-                m.basis[2].z *= a;
+                m.basis.x.x *= a;
+                m.basis.x.y *= a;
+                m.basis.x.z *= a;
+                m.basis.y.x *= a;
+                m.basis.y.y *= a;
+                m.basis.y.z *= a;
+                m.basis.z.x *= a;
+                m.basis.z.y *= a;
+                m.basis.z.z *= a;
                 if (r->passed) {
                     DrawModelMasked(r->type->model, &m, -1, 4);
                     if (now - r->passTime > 0.5f && r->active) {
@@ -434,7 +434,7 @@ int CountRingsPassedByPlayer(const char* name, int player) {
                 d.x = r->frame.origin.x - rec->mtx.pos.x;
                 d.y = r->frame.origin.y - rec->mtx.pos.y;
                 d.z = r->frame.origin.z - rec->mtx.pos.z;
-                if (PSVECDotProduct((const Vec*)&d, (const Vec*)&r->frame.basis[2]) < 0.0f) {
+                if (PSVECDotProduct((const Vec*)&d, (const Vec*)&r->frame.basis.z) < 0.0f) {
                     n++;
                 }
             }

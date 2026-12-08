@@ -376,9 +376,9 @@ void ReflectWaterCamera(void* cam, f32 fov) {
 
 void EnvBase::Mirror(PlainValMatrix* out, const PlainValMatrix* in, const PVec& up) {
     *out = *in;
-    out->basis[0].y *= -1.0f;
-    out->basis[1].y *= -1.0f;
-    out->basis[2].y *= -1.0f;
+    out->basis.x.y *= -1.0f;
+    out->basis.y.y *= -1.0f;
+    out->basis.z.y *= -1.0f;
     out->origin.y *= -1.0f;
     out->origin.y = out->origin.y + 2.0f * waterHeight;
 }
@@ -411,15 +411,15 @@ static inline void LoadTex(s32* out, const char* name) { /* Helper name unproven
 }
 
 static inline void Identity(PlainValMatrix* f) {
-    f->basis[0].x = 1.0f;
-    f->basis[0].y = 0.0f;
-    f->basis[0].z = 0.0f;
-    f->basis[1].x = 0.0f;
-    f->basis[1].y = 1.0f;
-    f->basis[1].z = 0.0f;
-    f->basis[2].x = 0.0f;
-    f->basis[2].y = 0.0f;
-    f->basis[2].z = 1.0f;
+    f->basis.x.x = 1.0f;
+    f->basis.x.y = 0.0f;
+    f->basis.x.z = 0.0f;
+    f->basis.y.x = 0.0f;
+    f->basis.y.y = 1.0f;
+    f->basis.y.z = 0.0f;
+    f->basis.z.x = 0.0f;
+    f->basis.z.y = 0.0f;
+    f->basis.z.z = 1.0f;
 }
 
 
@@ -433,36 +433,36 @@ inline Skybox::Skybox(const char* sunTex) {
         frames[i].origin.y = 0.0f;
         frames[i].origin.z = 0.0f;
     }
-    frames[1].basis[2].x = 0.0f;
-    frames[1].basis[2].y = 0.0f;
-    frames[1].basis[2].z = -1.0f;
-    frames[1].basis[0].x = -1.0f;
-    frames[1].basis[0].y = 0.0f;
-    frames[1].basis[0].z = 0.0f;
-    frames[2].basis[0].x = 0.0f;
-    frames[2].basis[0].y = 0.0f;
-    frames[2].basis[0].z = -1.0f;
-    frames[2].basis[2].x = 1.0f;
-    frames[2].basis[2].y = 0.0f;
-    frames[2].basis[2].z = 0.0f;
-    frames[3].basis[0].x = 0.0f;
-    frames[3].basis[0].y = 0.0f;
-    frames[3].basis[0].z = 1.0f;
-    frames[3].basis[2].x = -1.0f;
-    frames[3].basis[2].y = 0.0f;
-    frames[3].basis[2].z = 0.0f;
-    frames[4].basis[1].x = 0.0f;
-    frames[4].basis[1].y = 0.0f;
-    frames[4].basis[1].z = -1.0f;
-    frames[4].basis[2].x = 0.0f;
-    frames[4].basis[2].y = 1.0f;
-    frames[4].basis[2].z = 0.0f;
-    frames[5].basis[1].x = 0.0f;
-    frames[5].basis[1].y = 0.0f;
-    frames[5].basis[1].z = 1.0f;
-    frames[5].basis[2].x = 0.0f;
-    frames[5].basis[2].y = -1.0f;
-    frames[5].basis[2].z = 0.0f;
+    frames[1].basis.z.x = 0.0f;
+    frames[1].basis.z.y = 0.0f;
+    frames[1].basis.z.z = -1.0f;
+    frames[1].basis.x.x = -1.0f;
+    frames[1].basis.x.y = 0.0f;
+    frames[1].basis.x.z = 0.0f;
+    frames[2].basis.x.x = 0.0f;
+    frames[2].basis.x.y = 0.0f;
+    frames[2].basis.x.z = -1.0f;
+    frames[2].basis.z.x = 1.0f;
+    frames[2].basis.z.y = 0.0f;
+    frames[2].basis.z.z = 0.0f;
+    frames[3].basis.x.x = 0.0f;
+    frames[3].basis.x.y = 0.0f;
+    frames[3].basis.x.z = 1.0f;
+    frames[3].basis.z.x = -1.0f;
+    frames[3].basis.z.y = 0.0f;
+    frames[3].basis.z.z = 0.0f;
+    frames[4].basis.y.x = 0.0f;
+    frames[4].basis.y.y = 0.0f;
+    frames[4].basis.y.z = -1.0f;
+    frames[4].basis.z.x = 0.0f;
+    frames[4].basis.z.y = 1.0f;
+    frames[4].basis.z.z = 0.0f;
+    frames[5].basis.y.x = 0.0f;
+    frames[5].basis.y.y = 0.0f;
+    frames[5].basis.y.z = 1.0f;
+    frames[5].basis.z.x = 0.0f;
+    frames[5].basis.z.y = -1.0f;
+    frames[5].basis.z.z = 0.0f;
     quad[0].pos.x = -1.0f;
     quad[0].pos.y = 1.0f;
     quad[0].pos.z = 1.0f;
@@ -628,15 +628,15 @@ void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) 
     PlainValMatrix m;
     mp = (Mat3*)&m;
     m.origin = view->origin;
-    m.basis[0].x = 1.0f;
-    m.basis[0].y = 0.0f;
-    m.basis[0].z = 0.0f;
-    m.basis[1].x = 0.0f;
-    m.basis[1].y = 1.0f;
-    m.basis[1].z = 0.0f;
-    m.basis[2].x = 0.0f;
-    m.basis[2].y = 0.0f;
-    m.basis[2].z = 1.0f;
+    m.basis.x.x = 1.0f;
+    m.basis.x.y = 0.0f;
+    m.basis.x.z = 0.0f;
+    m.basis.y.x = 0.0f;
+    m.basis.y.y = 1.0f;
+    m.basis.y.z = 0.0f;
+    m.basis.z.x = 0.0f;
+    m.basis.z.y = 0.0f;
+    m.basis.z.z = 1.0f;
     Mat3 r30;
     Mat3FromEuler(&r30, RVec3(-DegToRad(30.0f), 0.0f, 0.0f));
     Mat3Mul(mp, &r30, mp);
@@ -777,7 +777,7 @@ void WaterSystem::Draw(void) {
     f32 dz;
     GetProjectionParams(&sx, &nearZ, &farZ, &dz);
     f32 nd = nearZ;
-    f32 tilt = h * cam.basis[2].y;
+    f32 tilt = h * cam.basis.z.y;
     f32 far = 0.95f * farZ;
     sx = sx * (f32)sqrt(1.5625);
     WVert* verts = fn_802DD42C(0x6000);
@@ -788,10 +788,10 @@ void WaterSystem::Draw(void) {
     f32 vh = GetViewportWidth();
     k = 640.0f / (vh * env->Scale());
     PVec fwd;
-    if (FAbs(cam.basis[2].y) < 0.99f) {
-        fwd = cam.basis[2];
+    if (FAbs(cam.basis.z.y) < 0.99f) {
+        fwd = cam.basis.z;
     } else {
-        fwd = cam.basis[1];
+        fwd = cam.basis.y;
     }
     fwd.y = 0.0f;
     f32 inv = 1.0f / MaxF(0.01f, PSVECMag((const Vec*)&fwd));
@@ -817,9 +817,9 @@ void WaterSystem::Draw(void) {
         lc.x = p.x - cam.origin.x;
         lc.y = p.y - cam.origin.y;
         lc.z = p.z - cam.origin.z;
-        f32 x = Dot3(lc.x, cam.basis[0].x, lc.y, cam.basis[0].y, lc.z, cam.basis[0].z);
-        f32 y = Dot3(lc.x, cam.basis[1].x, lc.y, cam.basis[1].y, lc.z, cam.basis[1].z);
-        f32 z = WaterDot3(lc.x, cam.basis[2].x, lc.y, cam.basis[2].y, lc.z, cam.basis[2].z);
+        f32 x = Dot3(lc.x, cam.basis.x.x, lc.y, cam.basis.x.y, lc.z, cam.basis.x.z);
+        f32 y = Dot3(lc.x, cam.basis.y.x, lc.y, cam.basis.y.y, lc.z, cam.basis.y.z);
+        f32 z = WaterDot3(lc.x, cam.basis.z.x, lc.y, cam.basis.z.y, lc.z, cam.basis.z.z);
         lc.x = x;
         lc.y = y;
         lc.z = z;
@@ -873,11 +873,11 @@ void WaterSystem::Draw(void) {
     GetProjectionParams(&dummy, &nz, &dummy, &dummy);
     nz += 0.001f;
     PVec c;
-    AddScaledK(&c, &cam2.origin, &cam2.basis[2], nz);
-    f32 sc = (gWaterHeight - c.y) / MaxF(0.001f, cam2.basis[1].y);
+    AddScaledK(&c, &cam2.origin, &cam2.basis.z, nz);
+    f32 sc = (gWaterHeight - c.y) / MaxF(0.001f, cam2.basis.y.y);
     PVec q;
-    AddScaledK(&q, &c, &cam2.basis[1], sc);
-    PVec ax = cam2.basis[2];
+    AddScaledK(&q, &c, &cam2.basis.y, sc);
+    PVec ax = cam2.basis.z;
     ax.y = 0.0f;
     PVec fw;
     CrossUpL(&fw, &ax);
@@ -889,9 +889,9 @@ void WaterSystem::Draw(void) {
     WVert sv[4];
     for (int i = 0; i < 4; i++) {
         sv[i].pos = *((i & 1) ? &e1 : &e0);
-        sv[i].pos.x += cam2.basis[1].x * ((i & 2) ? -10.0f : 0.0f);
-        sv[i].pos.y += cam2.basis[1].y * ((i & 2) ? -10.0f : 0.0f);
-        sv[i].pos.z += cam2.basis[1].z * ((i & 2) ? -10.0f : 0.0f);
+        sv[i].pos.x += cam2.basis.y.x * ((i & 2) ? -10.0f : 0.0f);
+        sv[i].pos.y += cam2.basis.y.y * ((i & 2) ? -10.0f : 0.0f);
+        sv[i].pos.z += cam2.basis.y.z * ((i & 2) ? -10.0f : 0.0f);
         sv[i].v = 0.0f;
         sv[i].u = 0.0f;
         sv[i].color = shimWaterColor;

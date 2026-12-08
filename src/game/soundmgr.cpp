@@ -52,9 +52,9 @@ ValMatrix lbl_804891F8;
 ValVec3 lbl_80489228;
 
 // Identity pose (retail-proven cast, user 2026-11-16: genuine, spelling unproven). Retail keeps one resolved base register for
-// all twelve stores; a plain m->basis[0].x store takes a split @ha/@l address for offset 0. Aids audit 2026-11-16:
+// all twelve stores; a plain m->basis.x.x store takes a split @ha/@l address for offset 0. Aids audit 2026-11-16:
 // the base must come through a pointer CAST: eleven cast-free spellings (direct members, m->basis decay,
-// &m->basis[0], row setter inline, accessor returning basis, reference parameter, Mat3::SetScale through Mat())
+// &m->basis.x, row setter inline, accessor returning basis, reference parameter, Mat3::SetScale through Mat())
 // all score 96.24, every cast spelling ((ValVec3*)m rows, (f32*)m, a same-type (ValMatrix*)m, Mat() bound to a
 // reference) is exact. So retail's source had a cast here; which one is unknown. This spelling reuses the
 // documented ValMatrix::Mat() view instead of a cast of its own.

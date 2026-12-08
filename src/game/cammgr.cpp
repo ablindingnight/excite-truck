@@ -541,16 +541,16 @@ void SetViewClipPlanes(CamView* p) {
 
 static inline void KMulVec(ValVec3* out, const ValVec3* in, const PlainValMatrix* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->basis[0].x, in->y, m->basis[1].x, in->z, m->basis[2].x);
-        f32 y = Dot3(in->x, m->basis[0].y, in->y, m->basis[1].y, in->z, m->basis[2].y);
-        f32 z = Dot3(in->x, m->basis[0].z, in->y, m->basis[1].z, in->z, m->basis[2].z);
+        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->basis[0].x, in->y, m->basis[1].x, in->z, m->basis[2].x);
-        out->y = Dot3(in->x, m->basis[0].y, in->y, m->basis[1].y, in->z, m->basis[2].y);
-        out->z = Dot3(in->x, m->basis[0].z, in->y, m->basis[1].z, in->z, m->basis[2].z);
+        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
     }
 }
 
@@ -619,15 +619,15 @@ void InitializeCameraManager(int /* nViews */) {
         c->v34.y = 0.0f;
         c->v34.z = 0.0f;
         c->b138 = 1;
-        c->pose.basis[0].x = 1.0f;
-        c->pose.basis[0].y = 0.0f;
-        c->pose.basis[0].z = 0.0f;
-        c->pose.basis[1].x = 0.0f;
-        c->pose.basis[1].y = 1.0f;
-        c->pose.basis[1].z = 0.0f;
-        c->pose.basis[2].x = 0.0f;
-        c->pose.basis[2].y = 0.0f;
-        c->pose.basis[2].z = 1.0f;
+        c->pose.basis.x.x = 1.0f;
+        c->pose.basis.x.y = 0.0f;
+        c->pose.basis.x.z = 0.0f;
+        c->pose.basis.y.x = 0.0f;
+        c->pose.basis.y.y = 1.0f;
+        c->pose.basis.y.z = 0.0f;
+        c->pose.basis.z.x = 0.0f;
+        c->pose.basis.z.y = 0.0f;
+        c->pose.basis.z.z = 1.0f;
         c->pose.origin.x = 0.0f;
         c->pose.origin.y = 0.0f;
         c->pose.origin.z = 0.0f;
@@ -638,27 +638,27 @@ void InitializeCameraManager(int /* nViews */) {
         c->carVel.x = 0.0f;
         c->carVel.y = 0.0f;
         c->carVel.z = 0.0f;
-        c->poseF0.basis[0].x = 1.0f;
-        c->poseF0.basis[0].y = 0.0f;
-        c->poseF0.basis[0].z = 0.0f;
-        c->poseF0.basis[1].x = 0.0f;
-        c->poseF0.basis[1].y = 1.0f;
-        c->poseF0.basis[1].z = 0.0f;
-        c->poseF0.basis[2].x = 0.0f;
-        c->poseF0.basis[2].y = 0.0f;
-        c->poseF0.basis[2].z = 1.0f;
+        c->poseF0.basis.x.x = 1.0f;
+        c->poseF0.basis.x.y = 0.0f;
+        c->poseF0.basis.x.z = 0.0f;
+        c->poseF0.basis.y.x = 0.0f;
+        c->poseF0.basis.y.y = 1.0f;
+        c->poseF0.basis.y.z = 0.0f;
+        c->poseF0.basis.z.x = 0.0f;
+        c->poseF0.basis.z.y = 0.0f;
+        c->poseF0.basis.z.z = 1.0f;
         c->poseF0.origin.x = 0.0f;
         c->poseF0.origin.y = 0.0f;
         c->poseF0.origin.z = 0.0f;
-        c->carFrame.basis[0].x = 1.0f;
-        c->carFrame.basis[0].y = 0.0f;
-        c->carFrame.basis[0].z = 0.0f;
-        c->carFrame.basis[1].x = 0.0f;
-        c->carFrame.basis[1].y = 1.0f;
-        c->carFrame.basis[1].z = 0.0f;
-        c->carFrame.basis[2].x = 0.0f;
-        c->carFrame.basis[2].y = 0.0f;
-        c->carFrame.basis[2].z = 1.0f;
+        c->carFrame.basis.x.x = 1.0f;
+        c->carFrame.basis.x.y = 0.0f;
+        c->carFrame.basis.x.z = 0.0f;
+        c->carFrame.basis.y.x = 0.0f;
+        c->carFrame.basis.y.y = 1.0f;
+        c->carFrame.basis.y.z = 0.0f;
+        c->carFrame.basis.z.x = 0.0f;
+        c->carFrame.basis.z.y = 0.0f;
+        c->carFrame.basis.z.z = 1.0f;
         c->carFrame.origin.x = 0.0f;
         c->carFrame.origin.y = 0.0f;
         c->carFrame.origin.z = 0.0f;
@@ -666,15 +666,15 @@ void InitializeCameraManager(int /* nViews */) {
         c->lastCar = 0;
         c->w4 = 10;
         c->w1C = 10;
-        c->saved.basis[0].x = 1.0f;
-        c->saved.basis[0].y = 0.0f;
-        c->saved.basis[0].z = 0.0f;
-        c->saved.basis[1].x = 0.0f;
-        c->saved.basis[1].y = 1.0f;
-        c->saved.basis[1].z = 0.0f;
-        c->saved.basis[2].x = 0.0f;
-        c->saved.basis[2].y = 0.0f;
-        c->saved.basis[2].z = 1.0f;
+        c->saved.basis.x.x = 1.0f;
+        c->saved.basis.x.y = 0.0f;
+        c->saved.basis.x.z = 0.0f;
+        c->saved.basis.y.x = 0.0f;
+        c->saved.basis.y.y = 1.0f;
+        c->saved.basis.y.z = 0.0f;
+        c->saved.basis.z.x = 0.0f;
+        c->saved.basis.z.y = 0.0f;
+        c->saved.basis.z.z = 1.0f;
         c->saved.origin.x = 0.0f;
         c->saved.origin.y = 0.0f;
         c->saved.origin.z = 0.0f;
@@ -733,30 +733,30 @@ void InitializeCameraStructures(void) {
         c->w150 = -1;
         if (!fn_801796B4()) {
             CamPose id;
-            id.basis[0].x = 1.0f;
-            id.basis[0].y = 0.0f;
-            id.basis[0].z = 0.0f;
-            id.basis[1].x = 0.0f;
-            id.basis[1].y = 1.0f;
-            id.basis[1].z = 0.0f;
-            id.basis[2].x = 0.0f;
-            id.basis[2].y = 0.0f;
-            id.basis[2].z = 1.0f;
+            id.basis.x.x = 1.0f;
+            id.basis.x.y = 0.0f;
+            id.basis.x.z = 0.0f;
+            id.basis.y.x = 0.0f;
+            id.basis.y.y = 1.0f;
+            id.basis.y.z = 0.0f;
+            id.basis.z.x = 0.0f;
+            id.basis.z.y = 0.0f;
+            id.basis.z.z = 1.0f;
             id.origin.x = 0.0f;
             id.origin.y = 0.0f;
             id.origin.z = 0.0f;
             GetCurrentNamedCamPose((u8*)&c->saved, (u8*)&c->f1D4);
         }
         ResetGroundHint((u8*)&c->h1EC);
-        c->prev.pose.basis[0].x = 1.0f;
-        c->prev.pose.basis[0].y = 0.0f;
-        c->prev.pose.basis[0].z = 0.0f;
-        c->prev.pose.basis[1].x = 0.0f;
-        c->prev.pose.basis[1].y = 1.0f;
-        c->prev.pose.basis[1].z = 0.0f;
-        c->prev.pose.basis[2].x = 0.0f;
-        c->prev.pose.basis[2].y = 0.0f;
-        c->prev.pose.basis[2].z = 1.0f;
+        c->prev.pose.basis.x.x = 1.0f;
+        c->prev.pose.basis.x.y = 0.0f;
+        c->prev.pose.basis.x.z = 0.0f;
+        c->prev.pose.basis.y.x = 0.0f;
+        c->prev.pose.basis.y.y = 1.0f;
+        c->prev.pose.basis.y.z = 0.0f;
+        c->prev.pose.basis.z.x = 0.0f;
+        c->prev.pose.basis.z.y = 0.0f;
+        c->prev.pose.basis.z.z = 1.0f;
         c->prev.pose.origin.x = 0.0f;
         c->prev.pose.origin.y = 0.0f;
         c->prev.pose.origin.z = 0.0f;
@@ -837,7 +837,7 @@ static inline f32 CameraRumble(CamRec* c) {
         bool chase = (m >= 0 && m < 10) || m == 0xE;
         if (chase) {
             r = fn_801B8950(c->target);
-            f32 k = InvLerp(0.97f, 0.87f, (f32)__fabs(PSVECDotProduct(&c->pose.basis[2], &c->carFrame.basis[2])));
+            f32 k = InvLerp(0.97f, 0.87f, (f32)__fabs(PSVECDotProduct(&c->pose.basis.z, &c->carFrame.basis.z)));
             k = (1.0f < k) ? 1.0f : k;
             k = (k > 0.0f) ? k : 0.0f;
             return r * Lerp(1.0f, 0.5f, k);
@@ -981,9 +981,9 @@ void HandleCrashCameraEffect(CamRec* c) {
     f32 dist = PSVECDistance(&car.origin, &cam.origin);
     CamPose f;
     f = cam;
-    f.origin.x += f.basis[2].x * dist;
-    f.origin.y += f.basis[2].y * dist;
-    f.origin.z += f.basis[2].z * dist;
+    f.origin.x += f.basis.z.x * dist;
+    f.origin.y += f.basis.z.y * dist;
+    f.origin.z += f.basis.z.z * dist;
     f32 euler[3];
     euler[0] = 0.0f;
     euler[1] = ang;
@@ -992,9 +992,9 @@ void HandleCrashCameraEffect(CamRec* c) {
     ApplyEulerAngles(&rot, euler);
     Mat3Mul(&f.Mat(), &f.Mat(), &rot);
     f32 back = -dist;
-    f.origin.x += f.basis[2].x * back;
-    f.origin.y += f.basis[2].y * back;
-    f.origin.z += f.basis[2].z * back;
+    f.origin.x += f.basis.z.x * back;
+    f.origin.y += f.basis.z.y * back;
+    f.origin.z += f.basis.z.z * back;
     c->pose = f;
 }
 
@@ -1112,12 +1112,12 @@ void UpdateIdealLineCamera(CamRec* c) {
             hit = 0;
             GetGroundAt(&lbl_8055F4A8, &v, &n, &hit);
             r = &fr[j];
-            SetM3(&r->basis[2].x, f.dir.x, 0.0f, f.dir.y);
-            PSVECNormalize(&r->basis[2], &r->basis[2]);
-            PSVECCrossProduct(&n, &r->basis[2], &r->basis[0]);
-            PSVECNormalize(&r->basis[0], &r->basis[0]);
-            PSVECCrossProduct(&r->basis[2], &r->basis[0], &r->basis[1]);
-            PSVECNormalize(&r->basis[1], &r->basis[1]);
+            SetM3(&r->basis.z.x, f.dir.x, 0.0f, f.dir.y);
+            PSVECNormalize(&r->basis.z, &r->basis.z);
+            PSVECCrossProduct(&n, &r->basis.z, &r->basis.x);
+            PSVECNormalize(&r->basis.x, &r->basis.x);
+            PSVECCrossProduct(&r->basis.z, &r->basis.x, &r->basis.y);
+            PSVECNormalize(&r->basis.y, &r->basis.y);
             r->origin = v;
         }
         RVec3 in = m[i][0];
@@ -1144,7 +1144,7 @@ void UpdateIdealLineCamera(CamRec* c) {
         }
         for (k = 0; k < 2; k++) {
             f32* d = &o->up.x;
-            const f32* v = &fr[k].basis[1].x;
+            const f32* v = &fr[k].basis.y.x;
             for (int n = 0; n < 3; n++) {
                 *d++ += *v++ * half;
             }
@@ -1231,13 +1231,13 @@ void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 angle
     sn = (f32)sin(angle);
     d.x = d.x * c - d.y * sn;
     d.y = px * sn + d.y * c;
-    rec->basis[1].x = 0.0f;
-    rec->basis[1].y = 1.0f;
-    rec->basis[1].z = 0.0f;
-    rec->basis[2].x = d.x;
-    rec->basis[2].y = 0.0f;
-    rec->basis[2].z = d.y;
-    PSVECCrossProduct(&rec->basis[1], &rec->basis[2], &rec->basis[0]);
+    rec->basis.y.x = 0.0f;
+    rec->basis.y.y = 1.0f;
+    rec->basis.y.z = 0.0f;
+    rec->basis.z.x = d.x;
+    rec->basis.z.y = 0.0f;
+    rec->basis.z.z = d.y;
+    PSVECCrossProduct(&rec->basis.y, &rec->basis.z, &rec->basis.x);
 }
 
 void fn_80268D94(void) {

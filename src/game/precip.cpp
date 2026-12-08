@@ -224,16 +224,16 @@ DropSource lbl_804BCFB8[8];
 // The vector in the frame's axes (multiply by the transpose).
 static inline void MulT(const PlainValMatrix* m, const ValVec3* v, ValVec3* out) {
     if (out == v) {
-        f32 x = Dot3(v->x, m->basis[0].x, v->y, m->basis[0].y, v->z, m->basis[0].z);
-        f32 y = Dot3(v->x, m->basis[1].x, v->y, m->basis[1].y, v->z, m->basis[1].z);
-        f32 z = Dot3(v->x, m->basis[2].x, v->y, m->basis[2].y, v->z, m->basis[2].z);
+        f32 x = Dot3(v->x, m->basis.x.x, v->y, m->basis.x.y, v->z, m->basis.x.z);
+        f32 y = Dot3(v->x, m->basis.y.x, v->y, m->basis.y.y, v->z, m->basis.y.z);
+        f32 z = Dot3(v->x, m->basis.z.x, v->y, m->basis.z.y, v->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(v->x, m->basis[0].x, v->y, m->basis[0].y, v->z, m->basis[0].z);
-        out->y = Dot3(v->x, m->basis[1].x, v->y, m->basis[1].y, v->z, m->basis[1].z);
-        out->z = Dot3(v->x, m->basis[2].x, v->y, m->basis[2].y, v->z, m->basis[2].z);
+        out->x = Dot3(v->x, m->basis.x.x, v->y, m->basis.x.y, v->z, m->basis.x.z);
+        out->y = Dot3(v->x, m->basis.y.x, v->y, m->basis.y.y, v->z, m->basis.y.z);
+        out->z = Dot3(v->x, m->basis.z.x, v->y, m->basis.z.y, v->z, m->basis.z.z);
     }
 }
 
@@ -251,16 +251,16 @@ static inline void MulTSelf(const void* basis, ValVec3* v) {
 // The vector out of the frame's axes.
 static inline void Mul(const PlainValMatrix* m, const ValVec3* v, ValVec3* out) {
     if (out == v) {
-        f32 x = Dot3(v->x, m->basis[0].x, v->y, m->basis[1].x, v->z, m->basis[2].x);
-        f32 y = Dot3(v->x, m->basis[0].y, v->y, m->basis[1].y, v->z, m->basis[2].y);
-        f32 z = Dot3(v->x, m->basis[0].z, v->y, m->basis[1].z, v->z, m->basis[2].z);
+        f32 x = Dot3(v->x, m->basis.x.x, v->y, m->basis.y.x, v->z, m->basis.z.x);
+        f32 y = Dot3(v->x, m->basis.x.y, v->y, m->basis.y.y, v->z, m->basis.z.y);
+        f32 z = Dot3(v->x, m->basis.x.z, v->y, m->basis.y.z, v->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(v->x, m->basis[0].x, v->y, m->basis[1].x, v->z, m->basis[2].x);
-        out->y = Dot3(v->x, m->basis[0].y, v->y, m->basis[1].y, v->z, m->basis[2].y);
-        out->z = Dot3(v->x, m->basis[0].z, v->y, m->basis[1].z, v->z, m->basis[2].z);
+        out->x = Dot3(v->x, m->basis.x.x, v->y, m->basis.y.x, v->z, m->basis.z.x);
+        out->y = Dot3(v->x, m->basis.x.y, v->y, m->basis.y.y, v->z, m->basis.z.y);
+        out->z = Dot3(v->x, m->basis.x.z, v->y, m->basis.y.z, v->z, m->basis.z.z);
     }
 }
 
@@ -398,15 +398,15 @@ void ProcessScreenEffects(void) {
         f32 ang = s->ang;
         f32 c = cos(ang);
         f32 sn = sin(ang);
-        m.basis[0].x = c;
-        m.basis[0].y = 0.0f;
-        m.basis[0].z = -sn;
-        m.basis[1].x = 0.0f;
-        m.basis[1].y = 1.0f;
-        m.basis[1].z = 0.0f;
-        m.basis[2].x = sn;
-        m.basis[2].y = 0.0f;
-        m.basis[2].z = c;
+        m.basis.x.x = c;
+        m.basis.x.y = 0.0f;
+        m.basis.x.z = -sn;
+        m.basis.y.x = 0.0f;
+        m.basis.y.y = 1.0f;
+        m.basis.y.z = 0.0f;
+        m.basis.z.x = sn;
+        m.basis.z.y = 0.0f;
+        m.basis.z.z = c;
         SetDrawAlpha(MinF(1.0f, 2.0f * s->lightning));
         DrawWholeModel(lbl_8055F898, &m);
         ResetTevAlpha();
@@ -658,17 +658,17 @@ void SnowSystem::Update(void) {
         d.x = lastPos.x - cam.origin.x;
         d.y = lastPos.y - cam.origin.y;
         d.z = lastPos.z - cam.origin.z;
-        MulTSelf(cam.basis, &d);
+        MulTSelf(&cam.basis, &d);
         TAddSTo(&vel, &d, 0.2f);
-        PSVECCrossProduct((const Vec*)&cam.basis[2], (const Vec*)&lastDir, (Vec*)&c);
-        Move(PSVECDotProduct((const Vec*)&cam.basis[1], (const Vec*)&c), &cam, (const PVec*)&d);
+        PSVECCrossProduct((const Vec*)&cam.basis.z, (const Vec*)&lastDir, (Vec*)&c);
+        Move(PSVECDotProduct((const Vec*)&cam.basis.y, (const Vec*)&c), &cam, (const PVec*)&d);
         Spawn();
         Drift();
     } else {
         Fill();
     }
     lastPos = cam.origin;
-    lastDir = cam.basis[2];
+    lastDir = cam.basis.z;
 }
 
 static inline int GridYLimit(s32 height, int edge) {
@@ -858,7 +858,7 @@ void RainSystem::Update(void) {
         d.x = lastPos.x - cam->origin.x;
         d.y = lastPos.y - cam->origin.y;
         d.z = lastPos.z - cam->origin.z;
-        MulTSelf(cam->basis, &d);
+        MulTSelf(&cam->basis, &d);
         TAddS(&vel, &dir, &d, -1.5f);
         f32 inv = 1.0f / (f32)sqrt(PSVECDotProduct((const Vec*)&vel, (const Vec*)&vel));
         vel.x = vel.x * (0.25f * inv);

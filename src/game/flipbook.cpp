@@ -116,13 +116,13 @@ void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2,
     f32 uv[8];
     const PlainValMatrix* m = GetCameraMatrix();
     FlipVert v[4];
-    d.x = m->basis[0].x * -size;
-    d.y = m->basis[0].y * -size;
-    d.z = m->basis[0].z * -size;
-    FlipDirectionAddScaled(&d, &m->basis[1], size);
+    d.x = m->basis.x.x * -size;
+    d.y = m->basis.x.y * -size;
+    d.z = m->basis.x.z * -size;
+    FlipDirectionAddScaled(&d, &m->basis.y, size);
     FlipCornerAdd(&v[0].pos, p, &d);
     FlipCornerMad(&v[2].pos, p, &d, -1.0f);
-    FlipDirectionAddScaled(&d, &m->basis[0], 2.0f * size);
+    FlipDirectionAddScaled(&d, &m->basis.x, 2.0f * size);
     FlipCornerAdd(&v[1].pos, p, &d);
     FlipCornerMad(&v[3].pos, p, &d, -1.0f);
     uv[0] = u1;

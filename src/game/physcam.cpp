@@ -679,7 +679,7 @@ void fn_80271624(int mode, u8* p) {
             }
             lbl_8055F54C = tv->type;
             if (tv->flags & 1) {
-                CalculateEasedPosition((u8*)&r->w178, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis[2].x, (f32*)&r->v4C);
+                CalculateEasedPosition((u8*)&r->w178, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis.z.x, (f32*)&r->v4C);
             }
             if (tv->flags & 4) {
                 UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);
@@ -689,7 +689,7 @@ void fn_80271624(int mode, u8* p) {
                 d[0] = r->carFrame.origin.x - r->pose.origin.x;
                 d[1] = r->carFrame.origin.y - r->pose.origin.y;
                 d[2] = r->carFrame.origin.z - r->pose.origin.z;
-                f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.basis[2]);
+                f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.basis.z);
                 focus = lbl_8055C598 < 0.0f ? focus : lbl_8055C598;
                 r->f1A0 = focus > 5.0f ? focus : 5.0f;
             }
@@ -698,15 +698,15 @@ void fn_80271624(int mode, u8* p) {
             top.origin.x = 0.0f;
             top.origin.y = 1000.0f;
             top.origin.z = 0.0f;
-            top.basis[0].x = 1.0f;
-            top.basis[0].y = 0.0f;
-            top.basis[0].z = 0.0f;
-            top.basis[1].x = 0.0f;
-            top.basis[1].y = 0.0f;
-            top.basis[1].z = 1.0f;
-            top.basis[2].x = 0.0f;
-            top.basis[2].y = -1.0f;
-            top.basis[2].z = 0.0f;
+            top.basis.x.x = 1.0f;
+            top.basis.x.y = 0.0f;
+            top.basis.x.z = 0.0f;
+            top.basis.y.x = 0.0f;
+            top.basis.y.y = 0.0f;
+            top.basis.y.z = 1.0f;
+            top.basis.z.x = 0.0f;
+            top.basis.z.y = -1.0f;
+            top.basis.z.z = 0.0f;
             TransformPointByMtx((u8*)&r->pose.origin, (f32*)&top.origin, (u8*)&r->carFrame);
             Mat3Mul((Mat3*)&r->pose, &top.Mat(), (Mat3*)&r->carFrame);
             *(CamPose*)gFreeCamPose = r->pose;

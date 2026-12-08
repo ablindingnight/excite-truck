@@ -664,12 +664,12 @@ static inline f32 Wave(f32 a) {
 extern "C" void fn_8028F608(V3* a, V3* b, f32 angle, const PlainValMatrix* m) {
     f32 s = Wave(angle);
     f32 c = Wave(1.5707964f + angle);
-    a->x = c * m->basis[0].x + s * m->basis[1].x;
-    a->y = c * m->basis[0].y + s * m->basis[1].y;
-    a->z = c * m->basis[0].z + s * m->basis[1].z;
-    b->x = c * m->basis[1].x - s * m->basis[0].x;
-    b->y = c * m->basis[1].y - s * m->basis[0].y;
-    b->z = c * m->basis[1].z - s * m->basis[0].z;
+    a->x = c * m->basis.x.x + s * m->basis.y.x;
+    a->y = c * m->basis.x.y + s * m->basis.y.y;
+    a->z = c * m->basis.x.z + s * m->basis.y.z;
+    b->x = c * m->basis.y.x - s * m->basis.x.x;
+    b->y = c * m->basis.y.y - s * m->basis.x.y;
+    b->z = c * m->basis.y.z - s * m->basis.x.z;
 }
 
 PartSys::PartSys(const PartParams* p, const char* tex) {
@@ -891,12 +891,12 @@ void PartSys::DrawSprites(Particle* p, int n) {
     t0 = gParticleTime;
     V3 d1;
     V3 d2;
-    d1.x = cam->basis[1].x - cam->basis[0].x;
-    d1.y = cam->basis[1].y - cam->basis[0].y;
-    d1.z = cam->basis[1].z - cam->basis[0].z;
-    d2.x = cam->basis[1].x + cam->basis[0].x;
-    d2.y = cam->basis[1].y + cam->basis[0].y;
-    d2.z = cam->basis[1].z + cam->basis[0].z;
+    d1.x = cam->basis.y.x - cam->basis.x.x;
+    d1.y = cam->basis.y.y - cam->basis.x.y;
+    d1.z = cam->basis.y.z - cam->basis.x.z;
+    d2.x = cam->basis.y.x + cam->basis.x.x;
+    d2.y = cam->basis.y.y + cam->basis.x.y;
+    d2.z = cam->basis.y.z + cam->basis.x.z;
     QuadBatch batch;
     for (i = 0; i < n; p++, i++) {
         f32 t;
@@ -944,12 +944,12 @@ void PartSys::DrawAnimated(Particle* p, int n) {
     f32 t0 = gParticleTime;
     V3 d1;
     V3 d2;
-    d1.x = cam->basis[1].x - cam->basis[0].x;
-    d1.y = cam->basis[1].y - cam->basis[0].y;
-    d1.z = cam->basis[1].z - cam->basis[0].z;
-    d2.x = cam->basis[1].x + cam->basis[0].x;
-    d2.y = cam->basis[1].y + cam->basis[0].y;
-    d2.z = cam->basis[1].z + cam->basis[0].z;
+    d1.x = cam->basis.y.x - cam->basis.x.x;
+    d1.y = cam->basis.y.y - cam->basis.x.y;
+    d1.z = cam->basis.y.z - cam->basis.x.z;
+    d2.x = cam->basis.y.x + cam->basis.x.x;
+    d2.y = cam->basis.y.y + cam->basis.x.y;
+    d2.z = cam->basis.y.z + cam->basis.x.z;
     QuadBatch batch;
     for (int i = 0; i < n; p++, i++) {
         f32 age = t0 - p->birth;

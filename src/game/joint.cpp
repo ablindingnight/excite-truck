@@ -65,15 +65,15 @@ ModuleTag lbl_8055EA48;
 JointPool* gJointPoolPtr;  // joint pool
 
 static inline void Identity(ValMatrix* m) {
-    m->basis[0].x = 1.0f;
-    m->basis[0].y = 0.0f;
-    m->basis[0].z = 0.0f;
-    m->basis[1].x = 0.0f;
-    m->basis[1].y = 1.0f;
-    m->basis[1].z = 0.0f;
-    m->basis[2].x = 0.0f;
-    m->basis[2].y = 0.0f;
-    m->basis[2].z = 1.0f;
+    m->basis.x.x = 1.0f;
+    m->basis.x.y = 0.0f;
+    m->basis.x.z = 0.0f;
+    m->basis.y.x = 0.0f;
+    m->basis.y.y = 1.0f;
+    m->basis.y.z = 0.0f;
+    m->basis.z.x = 0.0f;
+    m->basis.z.y = 0.0f;
+    m->basis.z.z = 1.0f;
     m->origin.x = 0.0f;
     m->origin.y = 0.0f;
     m->origin.z = 0.0f;
@@ -262,7 +262,7 @@ void SetJointRotation(Joint* j, const Mat3* r) {
     j->local.origin.x = 0.0f;
     j->local.origin.y = 0.0f;
     j->local.origin.z = 0.0f;
-    *(Mat3*)j->local.basis = *r;
+    j->local.Mat() = *r;
 }
 
 ValVec3* GetJointBaseOrigin(Joint* j) { return &j->base.origin; }

@@ -373,15 +373,15 @@ static inline void MtxToQuat(const Mtx33* f, Quat* q) {
 }
 
 static inline void SetIdentity(PlainValMatrix* f) {
-    f->basis[0].x = 1.0f;
-    f->basis[0].y = 0.0f;
-    f->basis[0].z = 0.0f;
-    f->basis[1].x = 0.0f;
-    f->basis[1].y = 1.0f;
-    f->basis[1].z = 0.0f;
-    f->basis[2].x = 0.0f;
-    f->basis[2].y = 0.0f;
-    f->basis[2].z = 1.0f;
+    f->basis.x.x = 1.0f;
+    f->basis.x.y = 0.0f;
+    f->basis.x.z = 0.0f;
+    f->basis.y.x = 0.0f;
+    f->basis.y.y = 1.0f;
+    f->basis.y.z = 0.0f;
+    f->basis.z.x = 0.0f;
+    f->basis.z.y = 0.0f;
+    f->basis.z.z = 1.0f;
     f->origin.x = 0.0f;
     f->origin.y = 0.0f;
     f->origin.z = 0.0f;
@@ -487,18 +487,18 @@ void LinearDrone::Advance(f32 dt) {
         f32 u = inv * PSVECDistance(&frame.origin, p0);
         PVec up;
         up.Set(Lerp(((const LinearKey*)p0)->up.x, ((const LinearKey*)p1)->up.x, u), Lerp(((const LinearKey*)p0)->up.y, ((const LinearKey*)p1)->up.y, u), Lerp(((const LinearKey*)p0)->up.z, ((const LinearKey*)p1)->up.z, u));
-        frame.basis[0] = up;
+        frame.basis.x = up;
         PVec dir;
         dir.Set(Lerp(d.x, d2.x, u), Lerp(d.y, d2.y, u), Lerp(d.z, d2.z, u));
-        frame.basis[2] = dir;
-        PSVECNormalize(&frame.basis[2], &frame.basis[2]);
+        frame.basis.z = dir;
+        PSVECNormalize(&frame.basis.z, &frame.basis.z);
     } else {
-        frame.basis[0] = ((const LinearKey*)p0)->up;
-        frame.basis[2].x = d.x * inv;
-        frame.basis[2].y = d.y * inv;
-        frame.basis[2].z = d.z * inv;
+        frame.basis.x = ((const LinearKey*)p0)->up;
+        frame.basis.z.x = d.x * inv;
+        frame.basis.z.y = d.y * inv;
+        frame.basis.z.z = d.z * inv;
     }
-    PSVECCrossProduct(&frame.basis[2], &frame.basis[0], &frame.basis[1]);
+    PSVECCrossProduct(&frame.basis.z, &frame.basis.x, &frame.basis.y);
 }
 
 HermiteDrone::~HermiteDrone(void) {}
@@ -554,15 +554,15 @@ static inline void QuatToFrame(PlainValMatrix* f, const Quat* q) {
     f32 wz = q->w * z2;
     f32 xy = q->x * y2;
     f32 xz = q->x * z2;
-    f->basis[0].x = 1.0f - (yy + zz);
-    f->basis[1].y = 1.0f - (xx + zz);
-    f->basis[1].x = xy - wz;
-    f->basis[2].x = xz + wy;
-    f->basis[0].y = xy + wz;
-    f->basis[2].y = yz - wx;
-    f->basis[0].z = xz - wy;
-    f->basis[1].z = yz + wx;
-    f->basis[2].z = 1.0f - (xx + yy);
+    f->basis.x.x = 1.0f - (yy + zz);
+    f->basis.y.y = 1.0f - (xx + zz);
+    f->basis.y.x = xy - wz;
+    f->basis.z.x = xz + wy;
+    f->basis.x.y = xy + wz;
+    f->basis.z.y = yz - wx;
+    f->basis.x.z = xz - wy;
+    f->basis.y.z = yz + wx;
+    f->basis.z.z = 1.0f - (xx + yy);
 }
 
 void HermiteDrone::Start(const HermiteEntry* e) {
