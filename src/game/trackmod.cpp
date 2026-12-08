@@ -885,12 +885,9 @@ inline void RotatorTMH::Add(void* scene, const TObj* o, s32 id) {
     l->Check();
     r = &l->rots[l->count];
     r->id = rid;
-    f32 z = o->pos[2];
-    f32 y = o->pos[1];
-    f32 x = o->pos[0];
-    r->pos.values[0] = x;
-    r->pos.values[1] = y;
-    r->pos.values[2] = z;
+    r->pos.values[0] = o->pos[0];
+    r->pos.values[1] = o->pos[1];
+    r->pos.values[2] = o->pos[2];
     r->rot = &o->rot;
     r->speed = speed;
     l->count++;
