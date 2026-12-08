@@ -15,6 +15,7 @@ const f32 lbl_80564D78[1] = {2.0f};
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/camframe34.h"
+#include "game/viewport.h"
 
 
 void* operator new(size_t size, const char* tag);
@@ -41,22 +42,6 @@ struct WVert {
 // A 2x4 texture matrix.
 struct TexMtx {
     f32 m[2][4];
-};
-
-struct Viewport {
-    s32 x, y, w, h;
-};
-// Viewport's constructor and destructor (mrender.cpp), called by their mangled names: declaring them in the class
-// and scoping vp as an object moves RenderBody's stack slots (frame 0x150 -> 0x140), so the calls stay explicit.
-extern "C" void __ct__8ViewportFiiii(Viewport* v, int x, int y, int w, int h);
-extern "C" void __dt__8ViewportFv(Viewport* v, int del);
-
-struct Perspective {
-    Perspective(f32 near, f32 far, f32 fov);
-    ~Perspective(void);
-    f32 near;  // offset 0x0
-    f32 far;   // offset 0x4
-    f32 fov;   // offset 0x8
 };
 
 extern "C" {
@@ -146,6 +131,7 @@ struct Skybox {
             gxForgetTexture(sun);
         }
     }
+    void RenderSides(void);
     s32 faces[6];      // offset 0x0
     s32 sun;           // offset 0x18
     PlainValMatrix frames[6];   // offset 0x1C
@@ -162,7 +148,7 @@ public:
     virtual s32 Target(void) = 0;
     virtual int IsValid(void) = 0;
     virtual f32 Scale(void) = 0;
-    virtual void Mirror(PlainValMatrix* out, const PlainValMatrix* in, const PVec* up);
+    virtual void Mirror(PlainValMatrix* out, const PlainValMatrix* in, const PVec& up);
 };
 
 class WaterBase {
@@ -176,7 +162,6 @@ public:
 class WaterEnvMap : public EnvBase {
 public:
     void RenderFaces(f32 h, PlainValMatrix& m);
-    void RenderBody(void* cam, f32 fov);
 public:
     WaterEnvMap(void);
     virtual ~WaterEnvMap(void);
@@ -411,7 +396,7 @@ void fn_802BF598(void* cam, f32 fov) {
 }
 }
 
-void EnvBase::Mirror(PlainValMatrix* out, const PlainValMatrix* in, const PVec* up) {
+void EnvBase::Mirror(PlainValMatrix* out, const PlainValMatrix* in, const PVec& up) {
     *out = *in;
     out->basis[0].y *= -1.0f;
     out->basis[1].y *= -1.0f;
@@ -596,41 +581,37 @@ inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
     fn_802BFE48(k, &m, 1.0f);
 }
 
-inline void WaterEnvMap::RenderBody(void* cam, f32 fov) {
-    scale = (fn_801E85A4() == 2) ? 1.5f : 1.0f;
-    int i;
-    Skybox* s = sky;
-    if (!s->drawn) {
-        for (i = 0; i < 6; i++) {
-            fn_802CB274(s->faces[i]);
-            fn_802C9294(s->faces[i], 0);
+/* Helper name and boundary unproven: draws the six sky faces into their textures, once. */
+inline void Skybox::RenderSides(void) {
+    if (!drawn) {
+        for (int i = 0; i < 6; i++) {
+            fn_802CB274(faces[i]);
+            fn_802C9294(faces[i], 0);
             Perspective p(1.0f, 2000.0f, 1.5707964f);
-            Viewport vp;
-            __ct__8ViewportFiiii(&vp, 0, 0, 0x100, 0x100);
+            Viewport vp(0, 0, 0x100, 0x100);
             PlainValMatrix save;
             fn_802C8B08(&save);
-            fn_802C8638(&s->frames[i]);
+            fn_802C8638(&frames[i]);
             fn_802C88BC(3);
             fn_802C10C8();
             fn_802C9294(-2, 0);
             fn_802C8638(&save);
-            __dt__8ViewportFv(&vp, -1);
         }
-        s->drawn = 1;
+        drawn = 1;
     }
+}
+
+void WaterEnvMap::Render(void* cam, f32 fov) {
+    scale = (fn_801E85A4() == 2) ? 1.5f : 1.0f;
+    sky->RenderSides();
     fn_802CB274(target);
     fn_802C9294(target, 1);
-    PVec up;
-    PlainValMatrix save;
     PlainValMatrix m;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    Mirror(&m, (const PlainValMatrix*)cam, &up);
+    PlainValMatrix save;
+    Mirror(&m, (const PlainValMatrix*)cam, ValV3(0.0f, 1.0f, 0.0f));
     f32 h = 2.0f * (f32)atan(scale * (f32)tan(0.5f * fov));
-    Viewport vp;
     Perspective p(1.0f, 3000.0f, h);
-    __ct__8ViewportFiiii(&vp, 0, 0, 0x100, 0x100);
+    Viewport vp(0, 0, 0x100, 0x100);
     fn_802C8B08(&save);
     fn_802C8638(&m);
     fn_802C88BC(2);
@@ -646,10 +627,7 @@ inline void WaterEnvMap::RenderBody(void* cam, f32 fov) {
     }
     fn_802C9294(-2, 0);
     fn_802C8638(&save);
-    __dt__8ViewportFv(&vp, -1);
 }
-
-void WaterEnvMap::Render(void* cam, f32 fov) { RenderBody(cam, fov); }
 
 extern "C" {
 
