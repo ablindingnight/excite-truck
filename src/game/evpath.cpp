@@ -363,14 +363,13 @@ static inline const char* BarTop(int d) {
     return names[d];
 }
 
+enum CareerLevel { CAREER_EXCITE, CAREER_SUPER, CAREER_MIRROR };  /* Names unproven */
+
 // "Career difficulty N unlocked" box; the layout depends on the new difficulty.
-// NOTE (form unproven, verdict: legitimate source): keep the real index across text calls; original propagation setting unproven.
-#pragma push
-#pragma opt_propagation off
 void fn_8027EEE4(int level) {
     char buf[100];
     fn_801345D8(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCKED", level);
-    int index = level - 1;
+    CareerLevel index = (CareerLevel)(level - 1);
     MenuItem items[] = {
         MenuItem(0, 5, &lbl_804B3018, 0, 0),
         MenuItem("title", fn_80131234("EventPath:CONGRATULATIONS")),
@@ -388,7 +387,6 @@ void fn_8027EEE4(int level) {
     lbl_8055F685 = 0;
     fn_802146BC(&desc, -999, -999, 1);
 }
-#pragma pop
 
 
 }  // extern "C"
