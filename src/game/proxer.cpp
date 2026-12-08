@@ -263,7 +263,7 @@ void Proxer::Process(void) {
     for (k = 0; k < n; k++) {
         CarRec* a = Rec(pairs[k].a);
         CarRec* b = Rec(pairs[k].b);
-        Pair* p = PairAt(k);
+        Pair* p = &pairs[k];
         f32 dy;
         u8 close;
         p->dvel.x = b->vel.x - a->vel.x;

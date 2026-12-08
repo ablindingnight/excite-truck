@@ -49,8 +49,6 @@ typedef int (Proxer::*PairCmp)(Pair* a, Pair* b);
 
 class Proxer {
 public:
-    /* Helper name unproven */
-    Pair* PairAt(int index) { return &pairs[index]; }
     Proxer(s32 n);
     ~Proxer(void);
     void Build(void);
