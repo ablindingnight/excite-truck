@@ -408,12 +408,12 @@ extern f32 lbl_8055C4DC;  // rotation shake
 
 // Trackside camera rumble: find the car about to pass the camera (just ahead of it along the track and
 // nearest in space) and shake the camera's position and orientation by its speed and closeness.
-void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, u8* car) {
+void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, CarBody* car) {
     if (paused) {
         return;
     }
     const f32* rp;
-    IdealFollower* trk = ((DeityCar*)((CarBody*)car)->src)->Ideal();  // CarBody::src (0x270): the car's DeityCar
+    IdealFollower* trk = ((DeityCar*)car->src)->Ideal();  // CarBody::src (0x270): the car's DeityCar
     CamXZ xz(pose->pos.v[0], pose->pos.v[2]);
     CamTrackPos at;
     fn_80136594(&at, trk, &xz);
@@ -472,7 +472,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
         return;
     }
     const f32* rp;
-    IdealFollower* trk = ((DeityCar*)((CarBody*)c->car)->src)->Ideal();
+    IdealFollower* trk = ((DeityCar*)c->car->src)->Ideal();
     CamXZ xz(c->pose.pos.v[0], c->pose.pos.v[2]);
     CamTrackPos at;
     fn_80136594(&at, trk, &xz);
@@ -809,7 +809,7 @@ void fn_8020655C(const ListenerRef& l, int i);
 int fn_801C5B68(CamView* view, int idx);
 void fn_8026B768(int target, int idx);
 int fn_8026B734(int target, f32* out);
-u8* fn_8017960C(int car);
+CarBody* fn_8017960C(int car);
 int fn_801769F8(void);
 f32 fn_801B8950(int car);
 double tan(double x);
@@ -885,7 +885,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     if (c->car) {
         UpdateCameraMode(c, &own, idx);
         flags = fn_80267EE0(c->mode);
-        if (U8(c->car, 0x260C)) {
+        if (c->car->f260C) {
             flags |= 0x20;
         }
     } else {
@@ -916,7 +916,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     if (own) {
         view->carId = c->h1EC;
     } else {
-        view->carId = ((CarBody*)c->car)->hint[0];
+        view->carId = c->car->hint[0];
     }
     if (!fn_801769F8()) {
         for (int i = 0; i < 8; i++) {
@@ -1358,12 +1358,12 @@ static inline f32 RumbleForSpeed(f32 speed) {
 // between 4 and 25, or a new car), smooths the rumble, dispatches on the type and finally arms the hit
 // shake from the car's impact speed. Sets *own for types that fill the sound pose themselves.
 void UpdateCameraMode(CamRec* c, u8* own, int idx) {
-    u8* car = c->car;
-    const ValVec3* off = (const ValVec3*)(car + 0x30);
-    c->carFrame = *(CamPose*)(car + 0x3C);
-    c->carVel.v[0] = F32(car, 0x118);
-    c->carVel.v[1] = F32(car, 0x11C);
-    c->carVel.v[2] = F32(car, 0x120);
+    CarBody* car = c->car;
+    const ValVec3* off = (const ValVec3*)&car->offset;
+    c->carFrame = *(CamPose*)&car->mtx;
+    c->carVel.v[0] = car->vel.x;
+    c->carVel.v[1] = car->vel.y;
+    c->carVel.v[2] = car->vel.z;
     c->vel.v[0] = c->carVel.v[0];
     c->vel.v[1] = c->carVel.v[1];
     c->vel.v[2] = c->carVel.v[2];
@@ -1388,7 +1388,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     c->eye.v[1] = c->carFrame.pos.v[1];
     c->eye.v[2] = c->carFrame.pos.v[2];
     if (!fn_801769F8()) {
-        f32 r = RumbleForSpeed(F32(c->car, 0x25D4));
+        f32 r = RumbleForSpeed(c->car->speed);
         if (!c->b138 && !c->b139) {
             c->f13C = c->f13C + 0.05f * (r - c->f13C);
         } else {
@@ -1524,7 +1524,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         k = (1.0f < k) ? 1.0f : k;
         k = (k > 0.0f) ? k : 0.0f;
         w = LerpT(k, 0.0f, 1.0f);
-        f32 s = PSVECMag((const Vec*)((const f32*)(c->car + 0x26B4)));
+        f32 s = PSVECMag((const Vec*)&c->car->push);
         s *= scale;
         f32 value = 0.25f;
         s = (value < s) ? 0.25f : s;
@@ -1611,13 +1611,13 @@ int fn_8026A38C(void) { return lbl_8055F488; }
 
 
 // Starts a camera transition for the camera following `car`.
-void StartCameraTransition(u8* car) {
+void StartCameraTransition(CarBody* car) {
     for (int i = 0; i < 4; i++) {
         CamRec* c = (CamRec*)fn_80267EE4(i);
         if (c->car == car) {
             c->b139 = 1;
             c->b138 = 1;
-            c->f13C = RumbleForSpeed(F32(c->car, 0x25D4));
+            c->f13C = RumbleForSpeed(c->car->speed);
             c->f154 = 0.0f;
             c->f158 = 0.0f;
             c->prev.pose = c->pose;

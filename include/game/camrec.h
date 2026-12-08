@@ -3,6 +3,8 @@
 
 #include "game/common.h"
 
+class CarBody;
+
 // The per-player camera record kept by cammgr (four of them) and copied by namedcam.
 
 // A camera pose: rotation then position.
@@ -86,8 +88,8 @@ struct CamRec {
     u8 b138;            // offset 0x138
     u8 b139;            // offset 0x139
     f32 f13C;           // offset 0x13C
-    u8* car;            // offset 0x140
-    u8* lastCar;        // offset 0x144
+    CarBody* car;       // offset 0x140
+    CarBody* lastCar;   // offset 0x144
     s32 w148;           // offset 0x148
     s32 w14C;           // offset 0x14C (-1 = none)
     s32 w150;           // offset 0x150 (-1 = none)

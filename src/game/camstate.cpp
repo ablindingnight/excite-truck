@@ -28,10 +28,10 @@ extern "C" {
 
 void fn_80273B4C(u8* p) {
     CamRec* cr = (CamRec*)p;
-    u8* car = cr->car;
+    CarBody* car = cr->car;
     if (car) {
         f32 euler[3];
-        f32 side = ((CarBody*)car)->f260C ? -1.0f : 1.0f;
+        f32 side = car->f260C ? -1.0f : 1.0f;
         f32 zero = 0.0f;
         f32 ang = Mul(zero, 0.7853982f);
         euler[0] = zero;
@@ -64,9 +64,9 @@ int fn_801EA098(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z
 
 double cos(double x);
 
-f32 fn_8018AE3C(u8* car);
-f32 fn_8018AE44(u8* car);
-f32 fn_8018AE4C(u8* car);
+f32 fn_8018AE3C(CarBody* car);
+f32 fn_8018AE44(CarBody* car);
+f32 fn_8018AE4C(CarBody* car);
 
 // Chase camera: follows the car's camera mount (the second one when the car is flipped), levels the
 // up vector like AdjustCameraForGround, and adds the car's bounce unless snapping.
@@ -100,14 +100,14 @@ void CalculateCameraPoseFromCar(u8* p) {
         c->v34.v[2] = 0.0f;
     }
     c->pose = c->carFrame;
-    u8* car = c->car;
-    MulVec(&w, car[0x260C] ? (const CVec3*)(car + 0x5D0) : (const CVec3*)(car + 0x5C4), (const PlainValMatrix*)&c->pose);
+    CarBody* car = c->car;
+    MulVec(&w, car->f260C ? (const CVec3*)&car->f5D0 : (const CVec3*)&car->f5C4, (const PlainValMatrix*)&c->pose);
     c->pose.pos.v[0] = c->pose.pos.v[0] + w.x;
     c->pose.pos.v[1] = c->pose.pos.v[1] + w.y;
     c->pose.pos.v[2] = c->pose.pos.v[2] + w.z;
     int flags = 0;
     static f32 cosLimit = (f32)cos(0.5235987901687622);
-    if (!fn_801EA098(((CarBody*)c->car)->hint, &pos.x, &n.x, &flags, c->carFrame.pos.v[0], c->carFrame.pos.v[2])) {
+    if (!fn_801EA098(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.pos.v[0], c->carFrame.pos.v[2])) {
         n.x = c->carFrame.rot.m[3];
         n.y = c->carFrame.rot.m[4];
         n.z = c->carFrame.rot.m[5];
@@ -147,12 +147,12 @@ void CalculateCameraPoseFromCar(u8* p) {
         c->pose.pos.v[2] = c->pose.pos.v[2] + c->carFrame.rot.m[5] * g;
     }
     fn_80273B4C(p);
-    euler[0] = ((CarBody*)c->car)->f5C0;
+    euler[0] = c->car->f5C0;
     euler[1] = 0.0f;
     euler[2] = 0.0f;
     Mat3FromEuler(&rot, (const Vec3*)euler);
     Mat3Mul((Mat3*)&c->pose, &rot, (Mat3*)(const PlainValMatrix*)&c->pose);
-    if (c->car[0x260C]) {
+    if (c->car->f260C) {
         flipEuler[0] = 0.0f;
         flipEuler[1] = 3.1415927f;
         flipEuler[2] = 0.0f;
@@ -168,15 +168,15 @@ void UpdateCameraFrameFromCar(u8* p);
 // flag 0x260C on the car takes UpdateCameraFrameFromCar instead.
 void UpdateCameraFrame(u8* p) {
     CamRec* cr = (CamRec*)p;
-    u8* car = cr->car;
-    if (((CarBody*)car)->f260C) {
+    CarBody* car = cr->car;
+    if (car->f260C) {
         UpdateCameraFrameFromCar(p);
         return;
     }
     CVec3 v;
     CVec3 w;
     cr->pose = cr->carFrame;
-    f32 h = ((CarBody*)car)->wheels[1].local[2] - 1.397f;
+    f32 h = car->wheels[1].local[2] - 1.397f;
     v.Set(0.0f, 0.8f, -0.1f + h);
     MulVec(&w, &v, (PlainValMatrix*)&cr->pose);
     cr->pose.pos.v[0] = cr->pose.pos.v[0] + w.x;
@@ -331,7 +331,7 @@ void AdjustCameraForGround(u8* p, const CVec3* move) {
     c->pose.pos.v[2] = c->pose.pos.v[2] + w.z;
     int flags = 0;
     static f32 cosLimit = (f32)cos(0.5235987901687622);
-    if (!fn_801EA098(((CarBody*)c->car)->hint, &pos.x, &n.x, &flags, c->carFrame.pos.v[0], c->carFrame.pos.v[2])) {
+    if (!fn_801EA098(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.pos.v[0], c->carFrame.pos.v[2])) {
         n.x = c->carFrame.rot.m[3];
         n.y = c->carFrame.rot.m[4];
         n.z = c->carFrame.rot.m[5];
@@ -512,7 +512,7 @@ void fn_80275410(u8* p) {
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
-    const CVec3 point = *(CVec3*)(cr->car + 0x2450);
+    const CVec3 point = *(CVec3*)cr->car->wheels[1].local;
     cr->pose = cr->carFrame;
     AddInto(f.pos, point, RVec3(0.8f, 0.65f, -1.75f));
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
@@ -528,7 +528,7 @@ void fn_802756A4(u8* p) {
     const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
-    const CVec3 point = *(CVec3*)(cr->car + 0x2538);
+    const CVec3 point = *(CVec3*)cr->car->wheels[3].local;
     cr->pose = cr->carFrame;
     AddInto(f.pos, point, RVec3(0.85f, 0.9f, 2.0f));
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));

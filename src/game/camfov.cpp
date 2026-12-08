@@ -3,6 +3,7 @@
 // field offsets; the large routines and the initialiser are still stubs. Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/carbody.h"
 #include "game/mathutil.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -12,11 +13,6 @@
 #include "game/plainvec.h"
 #include <string.h>
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
 int fn_80178CA4(void);
@@ -51,8 +47,8 @@ void SetupCameraLookAt(const f32* pos, const f32* target, u8* cam, const f32* up
     cr->pose.rot.m[6] = d.x;
     cr->pose.rot.m[7] = d.y;
     cr->pose.rot.m[8] = d.z;
-    PSVECCrossProduct((const Vec*)up, (const Vec*)((f32*)&cr->pose.rot.m[6]), (Vec*)((f32*)&cr->pose));
-    PSVECCrossProduct((const Vec*)((f32*)&cr->pose.rot.m[6]), (const Vec*)((f32*)&cr->pose), (Vec*)((f32*)&cr->pose.rot.m[3]));
+    PSVECCrossProduct((const Vec*)up, (const Vec*)((f32*)&cr->pose.rot.m[6]), (Vec*)&cr->pose);
+    PSVECCrossProduct((const Vec*)((f32*)&cr->pose.rot.m[6]), (const Vec*)&cr->pose, (Vec*)((f32*)&cr->pose.rot.m[3]));
     Orthonormalize(&((CamRec*)cam)->pose);
 }
 
@@ -135,7 +131,7 @@ extern f32 lbl_8055F52C;
 extern f32 lbl_8055F530;  // boost fov
 extern f32 lbl_8055F534;  // normal fov
 
-static inline int Boosting(u8* car) { return F32(car, 0x258C) > 0.001f; }
+static inline int Boosting(CarBody* car) { return car->f258C > 0.001f; }
 // MulF: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
 // first operand; retail has the variable first at these sites).
 // AddScaled / Scaled: o = a + d * s and o = a * s; retail loads the scale once for the three components.
@@ -159,17 +155,17 @@ f32 CalculateCameraFieldOfView(const u8* p) {
     f32 r = fn_8026EAEC(!Boosting(cr->car) ? lbl_8055F534 : lbl_8055F530);
     f32 lo = lbl_8055F528;
     fov = fn_8026EAEC(LerpT(cr->f13C, lo, lbl_8055F52C));
-    u8* car = cr->car;
+    CarBody* car = cr->car;
     int boost = 0;
-    int on = Boosting(car) || car[0x259C];
-    if (on && Above(F32(car, 0x25E0), 0.5f)) {
+    int on = Boosting(car) || car->f259C;
+    if (on && Above(car->f25E0, 0.5f)) {
         boost = 1;
     }
     if (cr->w4 != cr->mode) {
         r = boost ? r : fov;
-    } else if (fn_801769F8() || IsLoadingActive() || S32(cr->car, 0x2620) < 1) {
+    } else if (fn_801769F8() || IsLoadingActive() || cr->car->airborne < 1) {
         r = cr->f194;
-    } else if (boost && *(s32*)(fn_801B2ED0(S32(cr->car, 0x1EC))->v10() + 0x24) != 1) {
+    } else if (boost && *(s32*)(fn_801B2ED0(cr->car->index)->v10() + 0x24) != 1) {
         r = cr->f194 + 0.05f * (r - cr->f194);
     } else {
         r = cr->f194 + 0.02f * (fov - cr->f194);
@@ -277,7 +273,7 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
     f32 avg;
     f32 v;
     f32 h;
-    u8* car;
+    CarBody* car;
     bool onGround;
     const s16* hint;
     f32 lift;
@@ -291,9 +287,9 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
     car = cr->car;
     r = &lbl_8049A218[*cam];
     if (!fn_801769F8()) {
-        hint = (const s16*)(car + 0x6C);
-        onGround = S32(car, 0x2620) > 0;
-        const CVec3 c = *(CVec3*)(car + 0x60);
+        hint = car->hint;
+        onGround = car->airborne > 0;
+        const CVec3 c = *(CVec3*)&car->mtx.pos;
         avg = GroundAvg(hint, c.x, c.y, c.z);
         if (onGround) {
             r->v[0] = avg - c.y;
@@ -305,7 +301,7 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
         rv = r->v[2];
         t = Unit01(rv, 0.0f, 1.0f);
         EaseGroundHeight(t, onGround, h, r);
-        zoom = fn_8026A520(S32(car, 0x1EC)) > 0.0f;
+        zoom = fn_8026A520(car->index) > 0.0f;
         if (zoom) {
             v = 0.04170838f + r->v[3];
             r->v[3] = v < 1.0f ? v : 1.0f;
@@ -369,7 +365,7 @@ struct ChaseCam {
     u8 hold;            // offset 0x139
     u8 pad13A[0x2];
     f32 speedFrac;      // offset 0x13C
-    u8* car;            // offset 0x140
+    CarBody* car;       // offset 0x140
     u8 pad144[0x48];
     f32 bump;           // offset 0x18C
     f32 time;           // offset 0x190
@@ -393,17 +389,17 @@ static inline f32 BackOffset(int mode, int wide) {
 // Places a follow camera (mode, previous mode): resets the trailing frame on a mode change or in the air,
 // blends the target height and the eye distance between the two modes, side-steps the eye when the car
 // moves sideways, keeps it above the ground and aims it.
-static inline f32 CarHeight(u8* car) { return F32(car, 0x5B8); }  /* Helper name unproven */
-static inline f32 CarScale(u8* car) { return F32(car, 0x5E4); }  /* Helper name unproven */
+static inline f32 CarHeight(CarBody* car) { return car->f5B8; }  /* Helper name unproven */
+static inline f32 CarScale(CarBody* car) { return car->f5E4; }  /* Helper name unproven */
 void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     ChaseCam* c = (ChaseCam*)p;
     int wide = fn_80178CA4() > 1;
     f32 off = BackOffset(mode, wide);
     int seven = mode == 7;
-    f32 carDistance = F32(c->car, 0x5B4);
+    f32 carDistance = c->car->f5B4;
     f32 dist = carDistance + off;
-    f32 lift = F32(c->car, 0x5B8);
-    int air = F32(c->car, 0x2688) > 0.0f;
+    f32 lift = c->car->f5B8;
+    int air = c->car->f2688 > 0.0f;
     if (c->reset || air) {
         c->blend = 0.0f;
         if (!IsCameraModeValid(prev) && mode != 23) {
@@ -489,7 +485,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
         break;
     }
     f32 y;
-    f32 scale = F32(c->car, 0x5E4);
+    f32 scale = c->car->f5E4;
     f32 pa = CalculateCameraPitchOffset(mode, c->pitchT);
     f32 pb = CalculateCameraPitchOffset(c->lastMode, c->pitchT);
     f32 pitch = LerpT(ease, pb, pa);
@@ -499,7 +495,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     c->view.pos.v[2] = tgt.z + c->view.axes.fwd.z * back;
     c->tf = c->view;
     c->view.pos.v[1] = c->view.pos.v[1] - 0.1f;
-    if (seven || U8(c->car, 0x260C)) {
+    if (seven || c->car->f260C) {
         Scaled(c->view.pos.v, c->pos.v, 2.0f);
         c->view.pos.v[0] = c->view.pos.v[0] - c->tf.pos.v[0];
         c->view.pos.v[1] = c->view.pos.v[1] - c->tf.pos.v[1];
@@ -528,7 +524,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     }
     c->time = lbl_8055E3C8;
     y = c->view.pos.v[1];
-    if (!fn_801EA03C((const s16*)(c->car + 0x6C), c->view.pos.v)) {
+    if (!fn_801EA03C(c->car->hint, c->view.pos.v)) {
         c->view.pos.v[1] = y;
         c->bump = 9.150001f - 0.97f * (9.150001f - c->bump);
     } else {
@@ -557,7 +553,7 @@ f32 fn_8026FCE0(f32 t, f32 a) {
     return (1.0f - a) * t + a * sq;
 }
 
-s32 fn_8018B06C(u8* car);
+s32 fn_8018B06C(CarBody* car);
 void fn_802E30C8(const char* fmt, ...);
 
 // The physics camera (mode 4 on a split screen or the TV output): trails the car like the chase camera
@@ -586,7 +582,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
             k = 1.0f - 0.35f * k;
             break;
         }
-        f32 radius = F32(c->car, 0x5B4);
+        f32 radius = c->car->f5B4;
         f32 dist = 7.0f + radius * k;
         f32 lift = CarHeight(c->car) + 2.7f;
         c->fov = CalculateViewAngleScale(p, &dist);
@@ -605,7 +601,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
             dir = along > 0.0f ? 1.0f : -1.0f;
         }
         f32 on = fn_8018B06C(c->car) < 0 ? -1.0f : 1.0f;
-        if (U8(c->car, 0x260C)) {
+        if (c->car->f260C) {
             on *= -1.0f;
         }
         c->lastOn = c->lastOn + 0.1f * (on - c->lastOn);
@@ -689,7 +685,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         f32 viewZ = c->pos.v[2] + fw.v[2] * out;
         c->view.pos.v[2] = viewZ;
         eye = c->view.pos;
-        if (fn_801EA03C((const s16*)(c->car + 0x6C), eye.v)) {
+        if (fn_801EA03C(c->car->hint, eye.v)) {
             f32 g = 0.5f + eye.v[1];
             eye.v[1] = c->view.pos.v[1] > g ? c->view.pos.v[1] : g;
         } else {
@@ -740,19 +736,19 @@ void UpdateChaseCameraView(u8* p) {
     PVec3A eye;
     CVec3 r;
     int wide = fn_80178CA4() > 1;
-    f32 dist = AddScaledF(wide ? 8.0f : 4.0f, 1.0f - Mul(0.35f, c->speedFrac), F32(c->car, 0x5B4));
+    f32 dist = AddScaledF(wide ? 8.0f : 4.0f, 1.0f - Mul(0.35f, c->speedFrac), c->car->f5B4);
     lift = CarHeight(c->car) + 2.1f;
     if (c->mode != 9) {
         c->tf.pos = c->pos;
         c->tf.axes = c->axes;
         AddScaled(c->tf.pos.v, c->tf.pos.v, &c->axes.fwd.x, -10.0f);
     }
-    on = U8(c->car, 0x260C) ? 1.0f : 0.0f;
+    on = c->car->f260C ? 1.0f : 0.0f;
     c->fov = CalculateViewAngleScale(p, &dist);
     target = c->pos;
-    target.v[1] += Mul(wide ? 2.5f : 2.0f, F32(c->car, 0x5E4));
+    target.v[1] += Mul(wide ? 2.5f : 2.0f, c->car->f5E4);
     if ((f32)__fabs(on - c->lastOn) <= __float_epsilon[0]) {
-        f32 altitude = F32(c->car, 0x25D8);
+        f32 altitude = c->car->f25D8;
         int below = altitude < -0.1f;
         int moving = !((f32)__fabs(on) <= __float_epsilon[0]);
         d.x = target.v[0] - c->tf.pos.v[0];
@@ -798,18 +794,18 @@ void UpdateChaseCameraView(u8* p) {
         c->tf.axes.fwd.y *= -1.0f;
         c->tf.axes.fwd.z *= -1.0f;
     }
-    f32 back = Mul(-13.0f, F32(c->car, 0x5E4));
+    f32 back = Mul(-13.0f, c->car->f5E4);
     c->tf.pos.v[0] = target.v[0] + c->tf.axes.fwd.x * back;
     c->tf.pos.v[1] = target.v[1] + c->tf.axes.fwd.y * back;
     c->tf.pos.v[2] = target.v[2] + c->tf.axes.fwd.z * back;
-    f32 out = Mul(-dist, F32(c->car, 0x5E4));
+    f32 out = Mul(-dist, c->car->f5E4);
     c->view.pos.v[0] = c->pos.v[0] + c->tf.axes.fwd.x * out;
     c->view.pos.v[1] = c->pos.v[1] + c->tf.axes.fwd.y * out;
     c->view.pos.v[2] = c->pos.v[2] + c->tf.axes.fwd.z * out;
-    c->view.pos.v[1] = c->view.pos.v[1] + lift * F32(c->car, 0x5E4);
+    c->view.pos.v[1] = c->view.pos.v[1] + lift * c->car->f5E4;
     eye = c->view.pos;
-    if (fn_801EA03C((const s16*)(c->car + 0x6C), eye.v)) {
-        f32 g = Mul(0.5f + eye.v[1], F32(c->car, 0x5E4));
+    if (fn_801EA03C(c->car->hint, eye.v)) {
+        f32 g = Mul(0.5f + eye.v[1], c->car->f5E4);
         eye.v[1] = c->view.pos.v[1] > g ? c->view.pos.v[1] : g;
     } else {
         eye.v[0] = c->view.pos.v[0];

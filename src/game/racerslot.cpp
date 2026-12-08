@@ -129,10 +129,10 @@ struct MatRef { Mat3* m; };  // name unproven
 
 int fn_8026A698(u8* p, int i) {
     f32* r;
-    u8* car = ((CamRec*)p)->car;
+    CarBody* car = ((CamRec*)p)->car;
     CameraRacerSlot* s = &lbl_80499E60[i];
     int ok = 1;
-    if (((CarBody*)car)->type == 'PCAR') {
+    if (car->type == 'PCAR') {
         u8* ctl = PTR(car, 0x270C);
         if (((Ctl*)ctl)->Flags() & 0x20) {
             ok = 0;
@@ -148,9 +148,9 @@ int fn_8026A698(u8* p, int i) {
     }
     int n = fn_80178CA4();
     bool multi = n > 1;
-    u8* c = ((CamRec*)p)->car;
+    CarBody* c = ((CamRec*)p)->car;
     int done = 0;
-    if (!((f32)__fabs(((CarBody*)c)->f2690) <= __float_epsilon[0]) && fn_801B8570(((CarBody*)c)->index)) {
+    if (!((f32)__fabs(c->f2690) <= __float_epsilon[0]) && fn_801B8570(c->index)) {
         done = 1;
     }
     if (!done) {
@@ -203,7 +203,7 @@ int fn_8026A698(u8* p, int i) {
         s->yaw = atan2f(s->frame.basis[2].x, s->frame.basis[2].z);
         f32 turn = 2.3561945f;
         // p + 0xC0 = CamRec::carFrame (typed, together with the MulVec read above, it grows the frame by 16)
-        turn = PSVECDotProduct((const Vec*)&((CarBody*)((CamRec*)p)->car)->vel, (const Vec*)((f32*)(p + 0xC0))) > 0.0f ? turn : -turn;
+        turn = PSVECDotProduct((const Vec*)&((CamRec*)p)->car->vel, (const Vec*)((f32*)(p + 0xC0))) > 0.0f ? turn : -turn;
         s->spin = turn;
         if (MinF(room[0], room[1]) < 10.0f) {
             if (room[0] > room[1]) {
@@ -257,7 +257,7 @@ int fn_8026A698(u8* p, int i) {
     Turn(fr.m, 0.2617994f, 0.0f, 0.0f);
     Push(f, 0.0f, 0.0f, -6.0f);
     ValVec3 g = f.origin;
-    if (fn_801EA03C((u8*)((CarBody*)((CamRec*)p)->car)->hint, &g)) {
+    if (fn_801EA03C((u8*)((CamRec*)p)->car->hint, &g)) {
         g.y += 1.0f;
         f32 up = MaxF(0.0f, g.y - f.origin.y);
         f.origin.y += up;

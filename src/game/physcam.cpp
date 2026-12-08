@@ -3,6 +3,7 @@
 // checks and the angle/range helpers. Written against raw field offsets; the large routines and the
 // static-array initialiser are still stubs. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/carbody.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/camrect.h"
@@ -306,7 +307,7 @@ s32 fn_801363A0(u8* track, u8* cur);
 // find_best_region: the camera record (index into lbl_8049EDC8) whose region suits `car` best for
 // camera group `type` (-1 = any); regions that do not apply still win over nothing if their camera
 // is enabled.
-int find_best_region(u8* car, int type) {
+int find_best_region(CarBody* car, int type) {
     f32 best = -1.0f;
     f32 altBest = best;
     CamRegion* r;
@@ -315,10 +316,10 @@ int find_best_region(u8* car, int type) {
     int bestIdx = -1;
     int altIdx = -1;
     if (lbl_8055F564) {
-        u8* track = (u8*)((DeityCar*)PTR(car, 0x270))->Ideal();
+        u8* track = (u8*)((DeityCar*)car->src)->Ideal();
         f32* heading = &lbl_8055F568;
         if (fn_801B526C()) {
-            const ILPos& pos = fn_80136414(track, S32(car, 0x2678));
+            const ILPos& pos = fn_80136414(track, car->f2678);
             *heading = pos.seg->dist + pos.seg->len * pos.t;
         } else {
             const ILPos& pos = fn_80136414(track, fn_801363A0(track, track + 4));
@@ -328,7 +329,7 @@ int find_best_region(u8* car, int type) {
     r = lbl_8049F9D8;
     for (int i = 0; i < lbl_8055F554; i++) {
         f32 w = 0.0f;
-        if (r->CamRegion::Weight(car, &w, type)) {
+        if (r->CamRegion::Weight((u8*)car, &w, type)) {
             if (!found || best < w) {
                 best = w;
                 bestIdx = i;
@@ -480,7 +481,7 @@ void fn_80265EC4(u8* shake, u32 t, int a);
 void fn_80266070(u8* shake, f32* a, f32* b, f32* c);
 void fn_80266170(u8* funky, u32 t, int a, int fresh, f32 fov);
 void CalculateEasedPosition(u8* funky, f32* a, f32* b, f32* c, f32* d);
-void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, u8* car);
+void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
 void UpdateTracksideCamera(u8* p, f32* w, u8* tv, f32 fov);
 void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff);
 void AdjustCameraForGround(u8* p, f32* move);
@@ -540,7 +541,7 @@ static inline void UpdateAimedTvCamera(u8* p, f32 fov, TvCamera* tv) {
 
 void fn_80271624(int mode, u8* p) {
     CamRec* r = (CamRec*)p;
-    u8* track = (u8*)((DeityCar*)PTR(r->car, 0x270))->Ideal();
+    u8* track = (u8*)((DeityCar*)r->car->src)->Ideal();
     int group;
     switch (PitMode(track)) {
     case 1:

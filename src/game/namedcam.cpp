@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/carbody.h"
 #include "game/axisrow.h"
 #include "game/camblend.h"
 #include <revolution/MTX/vec.h>
@@ -16,11 +17,6 @@
 
 
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 // A named camera setup ("namedcam" entries in the camera file).
 struct NamedCam {
@@ -326,7 +322,7 @@ struct RMtx;  // game/rmtx.h: loading's tips camera frame
 void GetTipsCamera(RMtx* out, f32* fov);
 
 extern "C" {
-u8* fn_8017960C(int car);
+CarBody* fn_8017960C(int car);
 void fn_8026A51C(CamRec* c, u8* own, int idx);
 int fn_801B89F8(void);
 f32 fn_801EA0E8(f32 x, f32 z);  // ground height
@@ -420,7 +416,7 @@ static inline void BuildCameraOffset(CamPose& rel, CamVec3& axis, CamRec* src,
     rel.pos.v[0] = px;
     rel.pos.v[1] = py;
     rel.pos.v[2] = pz;
-    f32 scale = F32(src->car, 0x5E4);
+    f32 scale = src->car->f5E4;
     rel.pos.v[0] *= scale;
     rel.pos.v[1] *= scale;
     rel.pos.v[2] *= scale;
@@ -440,7 +436,7 @@ void fn_80276DC8(int slot) {
     CamRec* rec = &lbl_804A0C60[slot];
     lbl_804A15C0[slot] = 0.0f;
     look = rec->pose;
-    if (!IsCameraModeAllowed(rec->nextMode) || !S32(src->car, 0x24)) {
+    if (!IsCameraModeAllowed(rec->nextMode) || !src->car->nAdded) {
         // PROVISIONAL: the array and field-reference ownership is inferred
         // from retail's held base and multiply operands; original spelling unknown.
         CamRec (&records)[4] = lbl_804A0C60;
@@ -648,9 +644,9 @@ static inline void BlendNamedCam(
     frame.pos.v[0] += offset.v[0];
     frame.pos.v[1] += offset.v[1];
     frame.pos.v[2] += offset.v[2];
-    CamVec3* vel = (CamVec3*)(c->car + 0x118);
+    CamVec3* vel = (CamVec3*)&c->car->vel;
     f32 pitch = vel->v[1] / MaxFRev(PSVECMag((const Vec*)vel), 1.0f);
-    if (S32(c->car, 0x2620) == 0 && vel->v[1] < 0.0f) {
+    if (c->car->airborne == 0 && vel->v[1] < 0.0f) {
         f32 k = MaxFRev(0.0f, MinFRev(Unlerp(-(c->carFrame.pos.v[1] - fn_801EA0E8(c->carFrame.pos.v[0], c->carFrame.pos.v[2])) / vel->v[1], pitch, 0.0f), 1.0f));
         pitch = Lerp(1.25f, 0.25f, k);
     }
