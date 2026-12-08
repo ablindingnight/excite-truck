@@ -74,7 +74,6 @@ static inline int ColorByte2(f32 f) {  /* Helper name unproven */
     return v < 255 ? v : 255;
 }
 
-static inline u32 MakeColor(u8 r, u8 g, u8 b) { return ARGB(0xFF, r, g, b); }
 
 static const QuadIdx lbl_802FA9B0 = {{0, 1, 2, 1, 2, 3}};
 
@@ -396,7 +395,7 @@ void fn_80295CC4(LightSet* s, s32 model, const char* name, ValVec3 color, int un
         if (CheckEffectKeyExists(model, name)) {
             n = FindEffectNode(model, name);
             const ValVec3& v = n->GetVec3Or("color", def);
-            c = MakeColor(ColorByte(255.0f * v.x), ColorByte(255.0f * v.y), ColorByte(255.0f * v.z));
+            c = ARGB(0xFF, ColorByte(255.0f * v.x), ColorByte(255.0f * v.y), ColorByte(255.0f * v.z));
             r = n->GetFloat("rad", rad);
             w = n->GetFloat("width", -1.0f);
             h = n->GetFloat("height", -1.0f);
@@ -406,7 +405,7 @@ void fn_80295CC4(LightSet* s, s32 model, const char* name, ValVec3 color, int un
             }
             type = n->GetInt("light_type", 0);
         } else {
-            c = MakeColor(ColorByte2(255.0f * def.x), ColorByte(255.0f * def.y), ColorByte(255.0f * def.z));
+            c = ARGB(0xFF, ColorByte2(255.0f * def.x), ColorByte(255.0f * def.y), ColorByte(255.0f * def.z));
             h = rad;
             type = 0;
         }
