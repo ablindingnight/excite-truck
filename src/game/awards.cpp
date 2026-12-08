@@ -1053,9 +1053,8 @@ int StatHandler::PushReal(f32 v) {
 
 static inline void UpdateRank(AwardsMgr* m) {
     if (m->rank < 0 && m->hasTime) {
-        s32 s = m->score;
-        if (s >= 0) {
-            m->rank = StatsGetHighScoreRank(IdentGetCurrentSlot(), m->event, m->difficulty, s, m->time);
+        if (m->score >= 0) {
+            m->rank = StatsGetHighScoreRank(IdentGetCurrentSlot(), m->event, m->difficulty, m->score, m->time);
         }
     }
 }
@@ -1136,15 +1135,26 @@ void fn_801CD730(s32* score, s32* grade) {
     }
 }
 
+/* Helper name unproven */
+static inline void PushRaceTime(AwardsMgr* m, f32 t) {
+    if (m->time < 0.0f) {
+        u32 type = 0x20507;
+        int i = FindHandlerIndex(m, 0x20507);
+        if (i < 0) {
+            fn_802E317C("Awards: can't find stat info for type %d!", type);
+        }
+        m->handlers.data[i]->PushReal(t);
+        m->time = t;
+        m->hasTime = 1;
+        UpdateRank(m);
+    } else {
+        fn_802E317C("Awards: race time was pushed to me twice: first %.2f, then %.2f!", m->time, t);
+    }
+}
+
 #pragma push
-#pragma opt_propagation off  /* Pragma PROVEN: EXACT with it, 94 rows without. It keeps the named constant
-   `base` (0x20000) a variable: retail holds it in r30 and adds 0x507 at the search call (FACTS 2026-11-17 14:05). */
+#pragma opt_propagation off  // exact with it, 94 rows without: retail keeps the stat type in a register for the message
 void fn_801CD7BC(int car, int valid, f32 t) {
-    u32 base;
-    u32 type;
-    int i;
-    int off;
-    s32 s;
     if (fn_801CE898()) {
         return;
     }
@@ -1161,38 +1171,7 @@ void fn_801CD7BC(int car, int valid, f32 t) {
     if (!valid) {
         return;
     }
-    if (m->time < 0.0f) {
-        base = 0x20000;
-        type = base + 0x507;
-        i = 0;
-        off = 0;
-        while (i < m->handlers.n) {
-            switch (fn_801CB900(*(StatHandler**)((u8*)m->handlers.data + off), base + 0x507)) {
-            case 0:
-                off += 4;
-                i++;
-                break;
-            default:
-                goto found;
-            }
-        }
-        i = -1;
-    found:
-        if (i < 0) {
-            fn_802E317C("Awards: can't find stat info for type %d!", type);
-        }
-        m->handlers.data[i]->PushReal(t);
-        m->time = t;
-        m->hasTime = 1;
-        if (m->rank < 0 && m->hasTime) {
-            s = m->score;
-            if (s >= 0) {
-                m->rank = StatsGetHighScoreRank(IdentGetCurrentSlot(), m->event, m->difficulty, s, m->time);
-            }
-        }
-    } else {
-        fn_802E317C("Awards: race time was pushed to me twice: first %.2f, then %.2f!", m->time, t);
-    }
+    PushRaceTime(m, t);
 }
 #pragma pop
 
