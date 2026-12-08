@@ -380,8 +380,6 @@ void fn_80231ADC(void) { lbl_8049846C.count = 0; }
 
 static inline const char* EName(const EscSeq* e) { return e->name; }
 
-static inline f32 AddTextOffset(f32 position, f32 offset) { return position + offset; }
-
 static inline int EscDraw(const char* s, f32 x, f32 y, f32 z, f32 h, u32 color, f32* adv) {
     if (*s == '\\') {
         ArtItem* it;
@@ -402,40 +400,7 @@ static inline int EscDraw(const char* s, f32 x, f32 y, f32 z, f32 h, u32 color, 
                 }
                 it->x = x;
                 const f32 dy = 0.5f * (it->h - h);
-                it->y = AddTextOffset(y + h, dy);
-                it->z = z;
-                it->color = color;
-                if (adv) {
-                    *adv = it->w + post;
-                }
-                return strlen(e->name) + 1;
-            }
-        }
-    }
-    return 0;
-}
-
-/* Helper name unproven */
-static inline int EscDrawT(const char* s, f32 x, f32 y, f32 z, f32 h, u32 color, f32* adv) {
-    if (*s == '\\') {
-        ArtItem* it;
-        for (int i = 0; i < lbl_80497F14.count; i++) {
-            EscSeq* e = &lbl_80497F14.data[i];
-            if (strncasecmp(s + 1, EName(e), strlen(lbl_80497F14.data[i].name)) == 0) {
-                it = &lbl_8049846C.data[lbl_8049846C.count++];
-                f32 post = 0.0f;
-                it->esc = i;
-                if (e->art) {
-                    f32 k = h / GetArtHeight(e->art, e->artIdx);
-                    it->h = h * e->scale;
-                    it->w = (k * e->scale) * fn_80235EF0(e->art, e->artIdx);
-                    post = e->scale * (e->postspace * k);
-                } else {
-                    it->w = h * e->scale;
-                    it->h = h * e->scale;
-                }
-                it->x = x;
-                it->y = y + 0.5f * (it->h - h);
+                it->y = y + dy;
                 it->z = z;
                 it->color = color;
                 if (adv) {
@@ -511,7 +476,7 @@ void RenderTextWithFormatting(const char* s, GTextFont* f, f32 x, f32 y, f32 z, 
     strlen(p);
     while (*p) {
         f32 adv = h;
-        int skip = EscDraw(p, x, y, z, h, lbl_8055F050, &adv);
+        int skip = EscDraw(p, x, y + h, z, h, lbl_8055F050, &adv);
         if (skip > 0) {
             p += skip;
             x += adv;
@@ -1215,7 +1180,7 @@ void RenderTextWithOutline(void) {
                 j = 0;
                 while (lbl_8055F06C[i].text[j]) {
                     f32 adv = h;
-                    int skip = EscDrawT(lbl_8055F06C[i].text + j, x, y1, 0.0f, h, *state.cp, &adv);
+                    int skip = EscDraw(lbl_8055F06C[i].text + j, x, y1, 0.0f, h, *state.cp, &adv);
                     if (skip > 0) {
                         j += skip;
                         x += adv;
