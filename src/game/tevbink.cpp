@@ -12,8 +12,6 @@
 #include "game/strcopy.h"
 #include "game/strcat.h"
 
-// GXTexObj: the SDK's.
-
 // GXColor: the SDK's.
 
 // GXColorS10: the SDK's.
@@ -69,11 +67,11 @@ void operator delete[](void* p);
 extern "C" {
 
 void SetupTextureGeneration(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, (u32)33, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, (u32)36, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)0, (u32)39, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)3, (GXTexGenType)1, (GXTexGenSrc)0, (u32)30, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)4);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 33, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, 36, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)0, 39, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)3, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
+    GXSetNumTexGens(4);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)3, (GXTexMapID)1, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)2, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)2, (GXTexCoordID)0, (GXTexMapID)3, (GXChannelID)255);
@@ -104,7 +102,7 @@ void SetupTextureGeneration(void) {
     GXSetTevColorOp((GXTevStageID)4, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)4, (GXTevAlphaArg)4, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)4, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)5);
+    GXSetNumTevStages(5);
 }
 
 void fn_802DEE1C(void) {
@@ -116,15 +114,15 @@ void fn_802DEE1C(void) {
 }
 
 void SetupTextureStage0(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)1);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)8, (GXTevColorArg)15, (GXTevColorArg)15, (GXTevColorArg)15);
     GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)5, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)1);
+    GXSetNumTevStages(1);
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)0);
 }
 
@@ -134,11 +132,11 @@ void fn_802DEF70(void) {
 }
 
 void SetupTextureAndTevStages(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)0, (GXTexGenSrc)1, (u32)42, (GXBool)1, (u32)76);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)1, (u32)33, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)0, (GXTexGenSrc)1, 42, (GXBool)1, 76);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)1, 33, (GXBool)0, 125);
+    GXSetNumTexGens(2);
     GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)0, (GXTexMapID)5);
-    GXSetNumIndStages((u8)1);
+    GXSetNumIndStages(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)1, (GXTexMapID)7, (GXChannelID)4);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)255, (GXTexMapID)6, (GXChannelID)255);
     GXSetTevSwapModeTable((GXTevSwapSel)1, (GXTevColorChan)2, (GXTevColorChan)2, (GXTevColorChan)2, (GXTevColorChan)0);
@@ -153,11 +151,11 @@ void SetupTextureAndTevStages(void) {
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevIndirect((GXTevStageID)1, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)0, (GXIndTexMtxID)1, (GXIndTexWrap)6, (GXIndTexWrap)6, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-    GXSetNumTevStages((u8)2);
+    GXSetNumTevStages(2);
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)0, (GXLogicOp)0);
-    GXLoadTexObj((const GXTexObj*)(fn_802D312C()), (GXTexMapID)5);
-    GXLoadTexObj((const GXTexObj*)(fn_802D30E4()), (GXTexMapID)7);
-    GXLoadTexObj((const GXTexObj*)(fn_802D30F0()), (GXTexMapID)6);
+    GXLoadTexObj(fn_802D312C(), (GXTexMapID)5);
+    GXLoadTexObj(fn_802D30E4(), (GXTexMapID)7);
+    GXLoadTexObj(fn_802D30F0(), (GXTexMapID)6);
 }
 
 void fn_802DF1B4(void) {
@@ -165,20 +163,20 @@ void fn_802DF1B4(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     fn_802D3144();
-    GXSetNumIndStages((u8)0);
+    GXSetNumIndStages(0);
     GXSetTevDirect((GXTevStageID)1);
 }
 
 void ConfigureTextureStage0(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)1, (u32)42, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)1);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)1, 42, (GXBool)0, 125);
+    GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)15, (GXTevColorArg)10, (GXTevColorArg)8, (GXTevColorArg)15);
     GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)1, (GXTevScale)1, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)1);
+    GXSetNumTevStages(1);
 }
 
 void fn_802DF2F0(void) {
@@ -186,8 +184,8 @@ void fn_802DF2F0(void) {
 }
 
 void fn_802DF300(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, (u32)45, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)1);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 45, (GXBool)0, 125);
+    GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)255, (GXTexMapID)255, (GXChannelID)4);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)7, (GXChannelID)255);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -200,8 +198,8 @@ void fn_802DF300(void) {
     GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)2);
-    GXLoadTexObj((const GXTexObj*)(fn_802D3138()), (GXTexMapID)7);
+    GXSetNumTevStages(2);
+    GXLoadTexObj(fn_802D3138(), (GXTexMapID)7);
 }
 
 void fn_802DF46C(void) {
@@ -210,11 +208,11 @@ void fn_802DF46C(void) {
 }
 
 void ConfigureTextureAndTevStages(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)0, (GXTexGenSrc)1, (u32)42, (GXBool)1, (u32)76);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)0, (GXTexGenSrc)1, 42, (GXBool)1, 76);
+    GXSetNumTexGens(2);
     GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)1, (GXTexMapID)5);
-    GXSetNumIndStages((u8)1);
+    GXSetNumIndStages(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)255, (GXTexMapID)6, (GXChannelID)255);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -228,24 +226,24 @@ void ConfigureTextureAndTevStages(void) {
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevIndirect((GXTevStageID)1, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)0, (GXIndTexMtxID)1, (GXIndTexWrap)6, (GXIndTexWrap)6, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-    GXSetNumTevStages((u8)2);
-    GXLoadTexObj((const GXTexObj*)(fn_802D3130()), (GXTexMapID)5);
-    GXLoadTexObj((const GXTexObj*)(fn_802D3100()), (GXTexMapID)6);
+    GXSetNumTevStages(2);
+    GXLoadTexObj(fn_802D3130(), (GXTexMapID)5);
+    GXLoadTexObj(fn_802D3100(), (GXTexMapID)6);
 }
 
 void fn_802DF684(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    GXSetNumIndStages((u8)0);
+    GXSetNumIndStages(0);
     GXSetTevDirect((GXTevStageID)1);
 }
 
 void ConfigureRenderPipeline(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)0, (GXTexGenSrc)1, (u32)42, (GXBool)1, (u32)76);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)0, (GXTexGenSrc)1, 42, (GXBool)1, 76);
+    GXSetNumTexGens(2);
     GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)1, (GXTexMapID)5);
-    GXSetNumIndStages((u8)1);
+    GXSetNumIndStages(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)255, (GXTexMapID)6, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)2, (GXTexCoordID)0, (GXTexMapID)1, (GXChannelID)255);
@@ -265,22 +263,22 @@ void ConfigureRenderPipeline(void) {
     GXSetTevColorOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)2, (GXTevAlphaArg)4, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)3);
-    GXLoadTexObj((const GXTexObj*)(fn_802D3134()), (GXTexMapID)5);
-    GXLoadTexObj((const GXTexObj*)(fn_802D30FC()), (GXTexMapID)6);
+    GXSetNumTevStages(3);
+    GXLoadTexObj(fn_802D3134(), (GXTexMapID)5);
+    GXLoadTexObj(fn_802D30FC(), (GXTexMapID)6);
 }
 
 void fn_802DF938(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)2, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    GXSetNumIndStages((u8)0);
+    GXSetNumIndStages(0);
     GXSetTevDirect((GXTevStageID)1);
 }
 
 void fn_802DF994(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)1);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)255, (GXTexMapID)255, (GXChannelID)5);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -293,7 +291,7 @@ void fn_802DF994(void) {
     GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)2);
+    GXSetNumTevStages(2);
 }
 
 void SetupTevSwapModes(void) {
@@ -302,9 +300,9 @@ void SetupTevSwapModes(void) {
 }
 
 void fn_802DFB30(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, (u32)30, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, (u32)30, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
+    GXSetNumTexGens(2);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)1, (GXTexMapID)1, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)255);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -317,7 +315,7 @@ void fn_802DFB30(void) {
     GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)2);
+    GXSetNumTevStages(2);
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)0);
 }
 
@@ -328,9 +326,9 @@ void fn_802DFCC0(void) {
 }
 
 void fn_802DFD00(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, (u32)30, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetNumTexGens(2);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)1, (GXTexMapID)1, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)255);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -344,13 +342,13 @@ void fn_802DFD00(void) {
     GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)2);
+    GXSetNumTevStages(2);
 }
 
 void fn_802DFE88(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, (u32)30, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetNumTexGens(2);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)1, (GXTexMapID)1, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)2, (GXTexCoordID)1, (GXTexMapID)2, (GXChannelID)255);
@@ -370,13 +368,13 @@ void fn_802DFE88(void) {
     GXSetTevKAlphaSel((GXTevStageID)2, (GXTevKAlphaSel)29);
     GXSetTevAlphaIn((GXTevStageID)2, (GXTevAlphaArg)7, (GXTevAlphaArg)4, (GXTevAlphaArg)6, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)3);
+    GXSetNumTevStages(3);
 }
 
 void fn_802E009C(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)5, (u32)60, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)5, 60, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetNumTexGens(2);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)1, (GXTexMapID)1, (GXChannelID)4);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)255);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -389,13 +387,13 @@ void fn_802E009C(void) {
     GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)2);
+    GXSetNumTevStages(2);
 }
 
 void fn_802E0218(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)5, (u32)60, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)5, 60, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetNumTexGens(2);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)1, (GXTexMapID)1, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)2, (GXTexCoordID)1, (GXTexMapID)2, (GXChannelID)4);
@@ -414,12 +412,12 @@ void fn_802E0218(void) {
     GXSetTevColorOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)2, (GXTevAlphaArg)7, (GXTevAlphaArg)4, (GXTevAlphaArg)5, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)3);
+    GXSetNumTevStages(3);
 }
 
 void SetupTextureStage(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)1);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)1, (GXChannelID)255);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevKColorSel((GXTevStageID)0, (GXTevKColorSel)13);
@@ -428,12 +426,12 @@ void SetupTextureStage(void) {
     GXSetTevKAlphaSel((GXTevStageID)0, (GXTevKAlphaSel)29);
     GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)7, (GXTevAlphaArg)4, (GXTevAlphaArg)6, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)1);
+    GXSetNumTevStages(1);
 }
 
 void fn_802E050C(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)1);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)1, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)2, (GXChannelID)255);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -448,14 +446,14 @@ void fn_802E050C(void) {
     GXSetTevKAlphaSel((GXTevStageID)1, (GXTevKAlphaSel)29);
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)4, (GXTevAlphaArg)6, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)2);
+    GXSetNumTevStages(2);
 }
 
 void fn_802E0684(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, (u32)33, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, (u32)30, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)0, (u32)39, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)3);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 33, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)0, 39, (GXBool)0, 125);
+    GXSetNumTexGens(3);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)1, (GXTexMapID)1, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)3, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)2, (GXTexCoordID)0, (GXTexMapID)4, (GXChannelID)255);
@@ -487,14 +485,14 @@ void fn_802E0684(void) {
     GXSetTevColorOp((GXTevStageID)4, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)4, (GXTevAlphaArg)7, (GXTevAlphaArg)4, (GXTevAlphaArg)1, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)4, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)5);
+    GXSetNumTevStages(5);
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)0);
 }
 
 void fn_802E09EC(void) {
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)60, (GXBool)0, (u32)125);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)1, (u32)42, (GXBool)0, (u32)125);
-    GXSetNumTexGens((u8)2);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
+    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)1, 42, (GXBool)0, 125);
+    GXSetNumTexGens(2);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)1, (GXTexMapID)2, (GXChannelID)255);
     GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -507,7 +505,7 @@ void fn_802E09EC(void) {
     GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetNumTevStages((u8)2);
+    GXSetNumTevStages(2);
 }
 
 void fn_802E0B68(void) {
@@ -632,16 +630,12 @@ void* AllocateMemory(u32 size) { return lbl_8055FEE8->Alloc(size); }
 void FreeHeapBlock(void* p) {
     SimpleHeap* h = lbl_8055FEE8;
     HeapBlock* b = (HeapBlock*)((u8*)p - (h->align + 1));
-    HeapBlock** l;
     int merged;
     HeapBlock** m;
     int adj;
     HeapBlock* c;
     HeapBlock* a;
-    u32 al;
-    HeapBlock** dst;
-    HeapBlock** used;
-    for (used = &h->used; *used; used = &(*used)->next) {
+    for (HeapBlock** used = &h->used; *used; used = &(*used)->next) {
         if (*used == b) {
             *used = b->next;
             break;
@@ -650,18 +644,18 @@ void FreeHeapBlock(void* p) {
     HeapBlock** seed = &h->free;
     b->next = *seed;
     *seed = b;
-    l = seed;
+    HeapBlock** l = seed;
     do {
         merged = 0;
         for (m = &h->free; (c = *m) != 0; m = &c->next) {
             a = *l;
-            al = h->align;
+            u32 al = h->align;
             adj = 1;
             if ((u8*)a + al + 1 + a->size != (u8*)c && (u8*)c + al + 1 + c->size != (u8*)a) {
                 adj = 0;
             }
             if (adj) {
-                dst = l;
+                HeapBlock** dst = l;
                 if ((u8*)c + al + 1 + c->size == (u8*)a) {
                     dst = m;
                     m = l;
@@ -739,7 +733,6 @@ void fn_802E1058(void) {
 }
 
 /* Bounded copy and append (n = buffer size), the same pair as carmodel's. */
-
 
 BinkMovie* fn_802E11A4(const char* name, u8 loop) {
     BinkMovie* r = fn_802E0BA8();
@@ -823,7 +816,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     f32 sy = h / (f32)b[1];
     GXSetZMode((GXBool)0, (GXCompare)7, (GXBool)0);
     GXSetColorUpdate((GXBool)1);
-    GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+    GXSetAlphaCompare((GXCompare)7, 0, (GXAlphaOp)1, (GXCompare)0, 0);
     fn_802E1DA4(m->tex, m->bink[0], m->bink[1], x, y, sx, sy, 1.0f);
     fn_802D007C(1.0f);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
