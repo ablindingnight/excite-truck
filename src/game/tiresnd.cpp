@@ -85,8 +85,8 @@ TireSound::~TireSound(void) {
 void TireSound::Update(void) {
     CarBody* c = (CarBody*)car;
     f32 sum = 0.0f;
-    CbWheel* w = c->wheels;
-    for (int i = 0; i < 4; i++, w++) {
+    for (int i = 0; i < 4; i++) {
+        CbWheel* w = &c->wheels[i];
         f32 s = w->comp - 0.8f;
         if (w->sound == 0 && s > 0.0f) {
             if (0.25f < s) {
