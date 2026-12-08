@@ -44,29 +44,31 @@ struct MLVec4 {
     f32 x, y, z, w;
 };
 
-// An MVec4 built by out-of-line constructors (retail calls them on PostUpdateCar's temporaries; MVec4's own
-// constructors are inline). Name unproven.
+// A 3-vector in a 4-float slot (w unset). Retail has its copy function besides an identical one for MVec4. Name unproven.
 struct MassVec : MVec4 {
-    MassVec(f32 x, f32 y, f32 z);
-    MassVec(f32 x, f32 y, f32 z, f32 w);
+    MassVec(void) {}
+    MassVec(f32 x_, f32 y_, f32 z_) {
+        x = x_;
+        y = y_;
+        z = z_;
+    }
+    MassVec& operator=(const ValVec3& v) {
+        *this = MassVec(v.x, v.y, v.z);
+        return *this;
+    }
 };
 
 struct MassSet {
     MassSet(void);
-    MVec4 pos;      // offset 0x0
-    MVec4 rot[3];   // offset 0x10 (rows)
+    MassVec pos;    // offset 0x0
+    MassVec rot[3]; // offset 0x10 (rows)
     MVec4 quat;     // offset 0x40
-    MVec4 vel;      // offset 0x50
-    MVec4 v60;      // offset 0x60
+    MassVec vel;    // offset 0x50
+    MassVec v60;    // offset 0x60
     MVec4 mass;     // offset 0x70 (inertia x, y, z, mass)
     MVec4 invMass;  // offset 0x80 (reciprocals)
-    MVec4 v90;      // offset 0x90
-    MVec4 vA0;      // offset 0xA0
-};
-
-struct ContactPt {
-    ValVec3 p;
-    f32 w;
+    MassVec v90;    // offset 0x90
+    MassVec vA0;    // offset 0xA0
 };
 
 struct ContactSet {
@@ -75,9 +77,12 @@ struct ContactSet {
     MVec4 v10;            // offset 0x10
     MVec4 v20;            // offset 0x20
     MVec4 v30;            // offset 0x30
-    ContactPt pts[13];    // offset 0x40
-    ContactPt nrm[4];     // offset 0x110, per-wheel contact plane normal
-    ContactPt ref[4];     // offset 0x150, per-wheel contact plane anchor
+    MassVec wheel[4];     // offset 0x40, wheel points
+    MVec4 v80;            // offset 0x80
+    MVec4 v90[4];         // offset 0x90
+    MassVec vD0[4];       // offset 0xD0
+    MVec4 nrm[4];         // offset 0x110, per-wheel contact plane normal
+    MassVec ref[4];       // offset 0x150, per-wheel contact plane anchor
     MVec4 v190;           // offset 0x190
     MVec4 v1A0;           // offset 0x1A0
     u8 pad1B0[0x40];
@@ -123,10 +128,6 @@ void* memcpy(void* dst, const void* src, size_t n);
 void fn_802E30C8(const char* fmt, ...);  // debug print
 void fn_801BA088(void* t, s16 a, s16 b, s16 c);
 s32 lbl_8055A920 = -1;
-MVec4* CopyVector4(MVec4* out, const MVec4& in);
-MVec4* fn_801BF164(MVec4* out, const MVec4& in);
-void fn_801BF198(ValVec3* out, const ValVec3* in);
-void fn_801BF0C4(ValVec3* p, ValVec3* n, void* h, s32* surface);
 }
 
 void* operator new[](size_t size, const char* name);
@@ -190,15 +191,15 @@ void fn_801BD808(void) {
     memset(x, 0, sizeof(CrossSet));
     memset(e, 0, sizeof(CxEntry));
     fn_801E9DC4(e);
-    m->pos = MVec4(MassListZero(), 2.0f, MassListZero());
-    m->vel = MVec4(MassListZero(), MassListZero(), MassListZero());
-    m->v60 = MVec4(MassListZero(), MassListZero(), 0.0001f);
-    m->vA0 = MVec4(MassListZero(), MassListZero(), MassListZero());
+    m->pos = MassVec(MassListZero(), 2.0f, MassListZero());
+    m->vel = MassVec(MassListZero(), MassListZero(), MassListZero());
+    m->v60 = MassVec(MassListZero(), MassListZero(), 0.0001f);
+    m->vA0 = MassVec(MassListZero(), MassListZero(), MassListZero());
     f32 angle = MassListZero();
     m->quat = MVec4(MassListZero(), MassListZero(), sin(0.5f * angle), cos(0.5f * angle));
-    m->rot[0] = MVec4(MassListOne(), MassListZero(), MassListZero());
-    m->rot[1] = MVec4(MassListZero(), MassListOne(), MassListZero());
-    m->rot[2] = MVec4(MassListZero(), MassListZero(), MassListOne());
+    m->rot[0] = MassVec(MassListOne(), MassListZero(), MassListZero());
+    m->rot[1] = MassVec(MassListZero(), MassListOne(), MassListZero());
+    m->rot[2] = MassVec(MassListZero(), MassListZero(), MassListOne());
     c->v190 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
     c->v1A0 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
     c->v30 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
@@ -304,14 +305,11 @@ static inline void MtxToQuatAxis(f32 (*m)[3], MVec4* q) {
     v[k] = (m[i][k] + m[k][i]) * s;
 }
 
-// Helper name and original arithmetic boundary unproven; the existing sum.
-static inline f32 MassListAdd(f32 a, f32 b) { return a + b; }
-
 static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
     const f32(*m)[3] = (const f32(*)[3])r;
     f32 tr = r->basis[0].x + r->basis[1].y + r->basis[2].z;
     if (tr > MassListZero()) {
-        f32 s = sqrt(MassListAdd(MassListOne(), tr));
+        f32 s = sqrt(1.0f + tr);
         q->w = 0.5f * s;
         s = 0.5f / s;
         q->x = (m[1][2] - m[2][1]) * s;
@@ -325,11 +323,11 @@ static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
 void UpdateCarPhysics(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel) {
     MassSet* s = &lbl_8055E794[car];
     MVec4 q;
-    s->pos = MVec4(mtx->origin.x, mtx->origin.y, mtx->origin.z);
+    s->pos = MassVec(mtx->origin.x, mtx->origin.y, mtx->origin.z);
     MtxToQuat(mtx, &q);
     s->quat = MVec4(-q.x, -q.y, -q.z, q.w);
-    s->vel = MVec4(vel->x, vel->y, vel->z);
-    s->v60 = MVec4(avel->x, avel->y, avel->z);
+    s->vel = MassVec(vel->x, vel->y, vel->z);
+    s->v60 = MassVec(avel->x, avel->y, avel->z);
 }
 
 static inline f32 Dot3Rev(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
@@ -352,39 +350,26 @@ static inline void MulVec(ValVec3* out, const ValVec3* in, const ValMatrix* m) {
 
 // Resets a car's body to rest at a matrix: position and orientation from it, velocity a along its z axis,
 // contact points moved into place.
-}
-template <class O, class V> static inline void TScale(O* o, const V* v, f32 k) { o->x = Mul(v->x, k); o->y = Mul(v->y, k); o->z = Mul(v->z, k); }  /* Helper name unproven */
-/* Helper name unproven */
-template <class T>
-static inline T& AtR(T* p, int i) {
-    return p[i];
-}
-extern "C" {
-
-/* Helper name unproven: a 4-vector from a 3-vector. Retail builds these five temporaries (three rotation rows, the
-   velocity, each wheel point) at the bottom of the frame in call order = the local of one inline helper, while
-   the MVec4(...) written in the function sit above them in statement order. */
-template <class D> static inline void SetFromV3(D& d, const ValVec3& v) { d = MVec4(v.x, v.y, v.z); }
 void fn_801BE400(int car, const ValMatrix* mtx, f32 a) {
     MassSet* s = &lbl_8055E794[car];
     ContactSet* c = &lbl_8055E798[car];
     CxEntry* e = &lbl_8055E7A4[car];
     CrossSet* x = &lbl_8055E79C[car];
     MVec4 q;
-    s->pos = MVec4(mtx->origin.x, mtx->origin.y, mtx->origin.z);
+    s->pos = MassVec(mtx->origin.x, mtx->origin.y, mtx->origin.z);
     MtxToQuat(mtx, &q);
     s->quat = MVec4(-q.x, -q.y, -q.z, q.w);
-    SetFromV3(AtR(s->rot, 0), mtx->basis[0]);
-    SetFromV3(s->rot[1], mtx->basis[1]);
-    SetFromV3(s->rot[2], mtx->basis[2]);
-    s->vA0 = MVec4(MassListZero(), MassListZero(), MassListZero());
-    s->v90 = MVec4(MassListZero(), MassListZero(), MassListZero());
+    s->rot[0] = mtx->basis[0];
+    s->rot[1] = mtx->basis[1];
+    s->rot[2] = mtx->basis[2];
+    s->vA0 = MassVec(MassListZero(), MassListZero(), MassListZero());
+    s->v90 = MassVec(MassListZero(), MassListZero(), MassListZero());
     ValVec3 v;
     v.x = mtx->basis[2].x * a;
     v.y = mtx->basis[2].y * a;
     v.z = mtx->basis[2].z * a;
-    SetFromV3(s->vel, v);
-    s->v60 = MVec4(MassListZero(), MassListZero(), MassListZero());
+    s->vel = v;
+    s->v60 = MassVec(MassListZero(), MassListZero(), MassListZero());
     MLVec4 k(x->row[7]);
     f32 ix = a;
     f32 iy = a;
@@ -398,17 +383,14 @@ void fn_801BE400(int car, const ValMatrix* mtx, f32 a) {
     iz /= k.z;
     iw /= k.w;
     c->v30 = MVec4(ix, iy, iz, iw);
-    *(MVec4*)&c->pts[4] = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
+    c->v80 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
     c->v190 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
     c->v1A0 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
     for (int i = 0; i < 4; i++) {
-        // The record as 16-byte rows, walked per wheel (retail keeps one pointer c + 16*i): row 4 = pts[i],
-        // 9 = pts[5 + i], 13 = pts[9 + i], 17 = nrm[i], 21 = ref[i].
-        MVec4* q = (MVec4*)c + i;
-        q[17] = MVec4(MassListZero(), MassListOne(), MassListZero(), -100.0f);
-        q[21] = MVec4(MassListZero(), -100.0f, MassListZero());
-        q[13] = MVec4(MassListZero(), MassListZero(), MassListZero());
-        q[9] = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
+        c->nrm[i] = MVec4(MassListZero(), MassListOne(), MassListZero(), -100.0f);
+        c->ref[i] = MassVec(MassListZero(), -100.0f, MassListZero());
+        c->vD0[i] = MassVec(MassListZero(), MassListZero(), MassListZero());
+        c->v90[i] = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
         ValVec3 in;
         in.Set(x->row[i].x, x->row[i].y, x->row[i].z);
         ValVec3 out;
@@ -416,7 +398,7 @@ void fn_801BE400(int car, const ValMatrix* mtx, f32 a) {
         out.x += mtx->origin.x;
         out.y += mtx->origin.y;
         out.z += mtx->origin.z;
-        SetFromV3(q[4], out);
+        c->wheel[i] = out;
     }
     memset(e, 0, sizeof(CxEntry));
     fn_801E9DC4(e);
@@ -424,7 +406,7 @@ void fn_801BE400(int car, const ValMatrix* mtx, f32 a) {
 }
 
 void fn_801BEAEC(int car, int i, ValVec3* out) {
-    const ValVec3* p = &lbl_8055E798[car].pts[i].p;
+    const ValVec3* p = &lbl_8055E798[car].wheel[i];
     out->Set(p->x, p->y, p->z);
 }
 
@@ -443,9 +425,11 @@ extern "C" {
 
 void fn_801BEB44(int car, int i, const RVec3* pt, const RVec3* n) {
     ContactSet* cs = &lbl_8055E798[car];
-    RVec3 p(cs->pts[i].p.x, cs->pts[i].p.y, cs->pts[i].p.z);
-    RVec3 ref(((MVec4*)&cs->ref[i])->x, ((MVec4*)&cs->ref[i])->y, ((MVec4*)&cs->ref[i])->z);
-    RVec3 nrm(cs->nrm[i].p.x, cs->nrm[i].p.y, cs->nrm[i].p.z);
+    RVec3 p(cs->wheel[i].x, cs->wheel[i].y, cs->wheel[i].z);
+    const MassVec& anchor = cs->ref[i];
+    RVec3 ref(anchor.x, anchor.y, anchor.z);
+    const ValVec3& normal = cs->nrm[i];
+    RVec3 nrm(normal.x, normal.y, normal.z);
     RVec3 d;
     d.x = p.x - ref.x;
     d.y = p.y - ref.y;
@@ -467,14 +451,8 @@ void fn_801BEB44(int car, int i, const RVec3* pt, const RVec3* n) {
     PSVECNormalize((const Vec*)&nrm, (Vec*)&nrm);
     RVec3 r(LerpT(k, pt->x, ref.x), LerpT(k, pt->y, ref.y), LerpT(k, pt->z, ref.z));
     ref = r;
-    {
-        MVec4 t(ref.x, ref.y, ref.z);
-        cs->ref[i].p.x = t.x;
-        cs->ref[i].p.y = t.y;
-        cs->ref[i].p.z = t.z;
-        cs->ref[i].w = t.w;
-    }
-    *(MVec4*)&cs->nrm[i] = MVec4(nrm.x, nrm.y, nrm.z);
+    cs->ref[i] = MassVec(ref.x, ref.y, ref.z);
+    cs->nrm[i] = MVec4(nrm.x, nrm.y, nrm.z);
 }
 
 void fn_801BEDA8(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n) {
@@ -484,6 +462,17 @@ void fn_801BEDA8(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32*
     *cx = lbl_8055E7A4;
     *n = lbl_8055E78C;
 }
+
+static inline void fn_801BF0C4(ValVec3* p, ValVec3* n, void* h, s32* surface) {
+    if (!fn_801E9E78(h, p, n, surface)) {
+        n->x = 0.0f;
+        n->y = 1.0f;
+        n->z = 0.0f;
+        p->y = -100.0f;
+    }
+}
+
+static inline void fn_801BF198(ValVec3* out, const ValVec3* in) { out->Set(in->x, in->y, in->z); }
 
 // Car post-update for one car: runs the contact solver on a scratch copy of its tables, keeps the
 // result unless the car is frozen, resets it if its mass position went out of range and refreshes the
@@ -505,27 +494,26 @@ static inline void PostUpdateCar(int car) {
     ContactSet* cs = &lbl_8055E798[car];
     MassSet* m = &lbl_8055E794[car];
     Vec3Storage p;
-    fn_801BF198(&p, (ValVec3*)&m->pos);
+    fn_801BF198(&p, &m->pos);
     if (!fn_801BD628(&p)) {
         fn_802E30C8("CarPostUpdate: illegal mass position (%f %f %f)", p.x, p.y, p.z);
-        fn_801BF164(&m->pos, MassVec(MassListZero(), 100.0f, MassListZero()));
-        CopyVector4(&m->quat, MassVec(MassListZero(), MassListZero(), MassListZero(), MassListOne()));
-        fn_801BF164(&m->vel, *fn_801BF164(&m->v60, MassVec(MassListZero(), MassListZero(), MassListZero())));
-        CopyVector4(&cs->v0, *CopyVector4(&cs->v10, *CopyVector4(&cs->v20, *CopyVector4(&cs->v30,
-            MassVec(MassListZero(), MassListZero(), MassListZero(), MassListZero())))));
-        fn_801BF198(&p, (ValVec3*)&m->pos);
+        m->pos = MassVec(0.0f, 100.0f, 0.0f);
+        m->quat = MVec4(0.0f, 0.0f, 0.0f, 1.0f);
+        m->vel = m->v60 = MassVec(0.0f, 0.0f, 0.0f);
+        cs->v0 = cs->v10 = cs->v20 = cs->v30 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+        fn_801BF198(&p, &m->pos);
     }
     Vec3Storage up;
-    fn_801BF198(&up, (ValVec3*)&m->rot[2]);
+    fn_801BF198(&up, &m->rot[2]);
     for (i = 0; i < 4; i++) {
         Vec3Storage pt;
-        fn_801BF198(&pt, &cs->pts[i].p);
+        fn_801BF198(&pt, &cs->wheel[i]);
         surface = 0xFF;
-        VPos n(MassListZero(), MassListOne(), MassListZero());
+        VPos n(0.0f, 1.0f, 0.0f);
         fn_801BF0C4(&pt, (ValVec3*)&n, cx, &surface);
         cx->surface[i] = surface;
-        CopyVector4((MVec4*)&cs->nrm[i], MassVec(n.x, n.y, n.z, pt.y));
-        fn_801BF164((MVec4*)&cs->ref[i], MassVec(pt.x, pt.y, pt.z));
+        cs->nrm[i] = MVec4(n.x, n.y, n.z, pt.y);
+        cs->ref[i] = MassVec(pt.x, pt.y, pt.z);
     }
 }
 
@@ -534,46 +522,6 @@ void fn_801BEDD4(void) {
         PostUpdateCar(car);
     }
 }
-
-void fn_801BF0C4(ValVec3* p, ValVec3* n, void* h, s32* surface) {
-    if (!fn_801E9E78(h, p, n, surface)) {
-        n->x = MassListZero();
-        n->y = MassListOne();
-        n->z = MassListZero();
-        p->y = -100.0f;
-    }
-}
-
-MVec4* CopyVector4(MVec4* out, const MVec4& in) {
-    out->x = in.x;
-    out->y = in.y;
-    out->z = in.z;
-    out->w = in.w;
-    return out;
-}
-
-MassVec::MassVec(f32 x, f32 y, f32 z, f32 w) {
-    this->x = x;
-    this->y = y;
-    this->z = z;
-    this->w = w;
-}
-
-MVec4* fn_801BF164(MVec4* out, const MVec4& in) {
-    out->x = in.x;
-    out->y = in.y;
-    out->z = in.z;
-    out->w = in.w;
-    return out;
-}
-
-MassVec::MassVec(f32 x, f32 y, f32 z) {
-    this->x = x;
-    this->y = y;
-    this->z = z;
-}
-
-void fn_801BF198(ValVec3* out, const ValVec3* in) { out->Set(in->x, in->y, in->z); }
 
 void fn_801BF1B4(void) {}
 
