@@ -10,6 +10,7 @@ double sin(double x);
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 #include "game/quat.h"
+#include "game/mathutil.h"
 
 static inline void QuatCopy(Quat* d, const Quat* s) {
     f32 x = s->x;
@@ -51,8 +52,7 @@ extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
         // stack saves, which needs the const, and negates with the scale inline.
         QuatScale((Quat*)a, a, -1.0f);
     }
-    f64 ss = __fabs(1.0f - cosom * cosom);
-    f32 sinom = sqrtf((f32)ss);
+    f32 sinom = sqrtf(AbsD(1.0f - cosom * cosom));
     if ((f32)__fabs(sinom) < __float_epsilon[0]) {
         QuatCopy(out, a);
     } else {
