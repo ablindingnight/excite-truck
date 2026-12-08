@@ -7,7 +7,6 @@
 #include "game/mathutil.h"
 #include "game/haschild.h"
 
-
 ModuleTag lbl_8055F660;
 UnkStatic123s lbl_804B2FC0;
 static CareerSave lbl_804B2FD8[4];
@@ -65,33 +64,25 @@ int fn_8027DE68(int i);
 
 VehicleList* FilterAvailableCars(u32 flags) {
     int limit;
-    VehicleInfo* v;
     int unlocked;
-    Unlockable* u;
     int showAll;
     int all;
     int n;
     int i;
-    VehicleList* list;
-    int j;
-    int lockedOut;
-    Unlockable* w;
-    int maxPoints;
-    bool checkSpecial;
     all = flags & 1;
     showAll = (flags >> 1) & 1;
-    lockedOut = (flags >> 2) & 1;
+    int lockedOut = (flags >> 2) & 1;
     if (IsUnlockAll()) {
         all = 1;
     }
-    maxPoints = GetMaxExcitePoints();
+    int maxPoints = GetMaxExcitePoints();
     limit = 0;
     if (!all && !fn_8027DE68(0)) {
         limit = 1;
     }
     n = 0;
     for (i = 0; i < GetUnlockableCount(); i++) {
-        u = GetUnlockable(i);
+        Unlockable* u = GetUnlockable(i);
         if (limit && u->points > maxPoints) {
             continue;
         }
@@ -105,15 +96,15 @@ VehicleList* FilterAvailableCars(u32 flags) {
     if (IsCareerComplete()) {
         n++;
     }
-    list = fn_8025007C(n);
-    checkSpecial = !showAll;
-    for (j = 0; j < GetUnlockableCount(); j++) {
-        w = GetUnlockable(j);
+    VehicleList* list = fn_8025007C(n);
+    bool checkSpecial = !showAll;
+    for (int j = 0; j < GetUnlockableCount(); j++) {
+        Unlockable* w = GetUnlockable(j);
         if (limit && w->points > maxPoints) {
             continue;
         }
         if (w && !strcasecmp(w->type, "CAR") && CountVehiclesNamed(w->name) > 0) {
-            v = FindVehicleNamed(w->name, 0);
+            VehicleInfo* v = FindVehicleNamed(w->name, 0);
             unlocked = 1;
             if (!all && !IsCarUnlocked(w->name)) {
                 unlocked = 0;
@@ -237,11 +228,7 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
         for (int i = 0; i < path->Count(); i++) {
             IBracket* b = path->Get(i);
             int unl = b->Unlocked();
-            int p = prevDone;
-            prevDone = 0;
-            if (p && unl) {
-                prevDone = 1;
-            }
+            prevDone = prevDone && unl;
             for (int k = 0; k < b->Count(); k++) {
                 IContest* c = b->Get(k);
                 if (sel == c->EventId()) {
@@ -315,13 +302,11 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
                 int nowPaths = fn_8027BAB8(path);
                 int nowPrev = 1;
                 for (int i = 0; i < path->Count(); i++) {
-                    int p = nowPrev;
-                    nowPrev = p && path->Get(i)->Unlocked();
+                    nowPrev = nowPrev && path->Get(i)->Unlocked();
                 }
                 int nowCareer = IsCareerComplete();
-                int d = newBest - oldBest;
-                res.delta = d;
-                res.improved = d > 0;
+                res.delta = newBest - oldBest;
+                res.improved = res.delta > 0;
                 res.event = sel;
                 res.newly[0] = !wasUnlocked && nowUnlocked;
                 res.newly[1] = !wasOpen && nowOpen;
