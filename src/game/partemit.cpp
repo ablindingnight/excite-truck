@@ -308,16 +308,6 @@ void ParseParticleSystemParams(ChunkRef* c, ValueNode* node) {
 }
 
 // Reads one "trkeffect_<name>" emitter definition.
-// A white default built by a constructor: the temporary is created in statement order (unlike a named local or
-// the local of an inline). Name unproven.
-struct WhiteVec3 : ValVec3 {
-    WhiteVec3(void) {
-        x = 1.0f;
-        y = 1.0f;
-        z = 1.0f;
-    }
-};
-
 static inline u32 PackEmitterColor(const ValVec3& color) {
     return ARGB(0xFF, 255.0f * color.x, 255.0f * color.y, 255.0f * color.z);
 }
@@ -347,7 +337,7 @@ void ParseTrackEffectDefinition(ValueNode* node) {
     d->vScale = node->GetPointOr("v_scale", zero2);
     d->radius = node->GetFloat("radius", 0.001f);
     d->fogDensity = node->GetFloat("fog_density", 0.0f);
-    ValVec3 fog = ValVec3(node->GetVec3Or("fog_color", WhiteVec3()));
+    ValVec3 fog = ValVec3(node->GetVec3Or("fog_color", ValV3(1.0f, 1.0f, 1.0f)));
     d->fogColor = PackEmitterColor(fog);
     d->repeat = node->GetInt("repeat", 1);
     *(ValVec3*)&d->dpos = node->GetVec3Or("dpos", zero3);
