@@ -1,6 +1,7 @@
 // Track B1 partial draft. Offsets are observed fields, not asserted class names.
 #include "game/common.h"
 #include "game/gart.h"
+#include "game/menu.h"
 #include "game/menustate.h"
 #include "game/mathutil.h"
 void* operator new(unsigned long size, const char* tag);
@@ -18,21 +19,9 @@ class CreditsKeyEnabler;
 
 
 extern "C" {
-// Reconstructed typed input view; original type and helper boundaries are unknown.
-struct CreditTokenInputObservedNew {
-    const void* value;
-    inline CreditTokenInputObservedNew(const void* v) { value=v; }
-};
-typedef char CreditTokenInputSize4[sizeof(CreditTokenInputObservedNew)==4?1:-1];
-struct CreditItemFields {
-    inline const void* InitializeTokenInputHeaderObservedNew(CreditTokenInputObservedNew name,int k) {
-        kind=k;
-        return name.value;
-    }
-CreditItemFields(void);
-    CreditItemFields(const void* n,int k,void* c,int m,int e) {kind=k;token=n;callback=c;mode=m;extra=e;}
-    CreditItemFields(const CreditItemFields& other) {token=other.token;kind=other.kind;callback=other.callback;mode=other.mode;extra=other.extra;}
-    const void* token; int kind; void* callback; int mode; int extra;
+// A menu item built one field at a time (the default one ends a list).
+struct CreditItemFields : MenuItem {
+    CreditItemFields(void);
 };
 extern f32 lbl_8055C454;
 
@@ -88,17 +77,14 @@ void fn_80264484(CreditItemFields* self);
 }
 extern "C" {
 
-struct CreditMenuDescFields {const char* layout;CreditItemFields* items;void* poll;int argC,arg10;};
-extern UnkStatic123s creditsStatic123;
-#define lbl_80498F58 (*(const CreditItemFields*)&creditsStatic123)
-int fn_802146BC(CreditMenuDescFields*,int,int,int);
+extern MenuItem creditsStatic123;
 void fn_80265940(void);
 void fn_80265A74(void);
 
 // The actual startup stores identify a 20-byte sentinel, rather than 24.
 static ModuleTag creditsModuleTag;
 static UnkStatic7F creditsStatic7F;
-UnkStatic123s creditsStatic123;
+MenuItem creditsStatic123;
 CreditStateListFields lbl_80498F78;
 CreditsFade* lbl_8055F444;
 void* lbl_8055F448;
@@ -384,62 +370,57 @@ extern "C" void fn_80263F30(int before,u8 allowSkip,int after) {
     UpdateMusicTrackIndex(previous);
 }
 
-extern "C" void fn_80264098(CreditItemFields* self, int kind) { self->kind = kind; }
+extern "C" void fn_80264098(CreditItemFields* self, int kind) { self->type = kind; }
 
-CreditItemFields::CreditItemFields(void) {
-    token=InitializeTokenInputHeaderObservedNew(CreditTokenInputObservedNew(""),123);
-    callback=0;
-    mode=0;
-    extra=0;
-}
+CreditItemFields::CreditItemFields(void) : MenuItem("", 123, 0, 0, 0) {}
 
 extern "C" void fn_802640C4(CreditItemFields* self,ValueNode* node) {
     const char* type=node->GetValue("type");
     if(!strcasecmp(type,"string")) {
-        self->token=node->GetValue("name");
+        self->name=node->GetValue("name");
         fn_80264098(self,3);
-        self->callback=(void*)node->GetValue("text");self->mode=0;
+        self->data=(void*)node->GetValue("text");self->arg0=0;
     } else if(!strcasecmp(type,"firetext")) {
         CreditsFireText* state=new("TextWoot") CreditsFireText;
         state->Set((void*)node->GetIntValue("style"),node->GetValue("text"),node->GetFloat("timer",(0.0f)));
         lbl_80498F78.Append(state);
-        self->token=node->GetValue("name");fn_80264098(self,5);self->callback=state;
+        self->name=node->GetValue("name");fn_80264098(self,5);self->data=state;
     } else if(!strcasecmp(type,"extra_delay")) {
         CreditsExtraDelay* state=new("ExtraDelay") CreditsExtraDelay;
         state->Set(node->GetFloat("timer",(0.0f)));
         lbl_80498F78.Append(state);
-        self->token=0;fn_80264098(self,5);self->callback=state;
+        self->name=0;fn_80264098(self,5);self->data=state;
     } else if(!strcasecmp(type,"allow_keys")) {
         CreditsKeyEnabler* state=new("KeyEnabler") CreditsKeyEnabler;
         state->SetDuration(node->GetFloat("timer",(0.0f)));
         lbl_80498F78.Append(state);
-        self->token=0;fn_80264098(self,5);self->callback=state;
+        self->name=0;fn_80264098(self,5);self->data=state;
     } else fn_802E317C("ValTable_UIDialogMapping: can't handle item type '%s'",type);
 }
 
 extern "C" void fn_802643B8(CreditItemFields* self) {
-    self->token = "";
+    self->name = "";
     fn_80264098(self, 8);
-    self->callback = (void*)fn_80236914;
-    self->mode = 2;
+    self->data = (void*)fn_80236914;
+    self->arg0 = 2;
 }
 
 extern "C" void fn_80264404(CreditItemFields* self) {
-    self->token = 0;
+    self->name = 0;
     fn_80264098(self, 5);
-    self->callback = fn_80264A54();
+    self->data = fn_80264A54();
 }
 
 extern "C" void fn_80264444(CreditItemFields* self) {
-    self->token = 0;
+    self->name = 0;
     fn_80264098(self, 5);
-    self->callback = fn_80264580();
+    self->data = fn_80264580();
 }
 
 extern "C" void fn_80264484(CreditItemFields* self) {
     CreditsQuitHotkey* state=new("QuitHotkey") CreditsQuitHotkey;
     lbl_80498F78.Append(state);
-    self->token=0;fn_80264098(self,5);self->callback=state;
+    self->name=0;fn_80264098(self,5);self->data=state;
 }
 
 CreditsFade::CreditsFade(void) { lbl_8055F444 = this; }
@@ -597,7 +578,7 @@ int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditIt
     fn_80264404(&items[index++]);
     fn_80264444(&items[index++]);
     fn_80264484(&items[index]);
-    CreditMenuDescFields desc={0,0,0,0,0};
+    MenuDesc desc={0,0,0,0,0};
     desc.layout=node->GetValue("layout");
     desc.items=items;
     fn_80236910("a_credits.val");
@@ -616,12 +597,12 @@ extern "C" void fn_80265904(int which, f32* out, f32 t) {
 }
 
 extern "C" void fn_80265940(void) {
-    CreditItemFields items[]={
-      CreditItemFields(lbl_8055BAC0,8,(void*)fn_802658FC,0,0),
-      CreditItemFields(lbl_8055BAB8,8,(void*)fn_80265904,2,0),
-      lbl_80498F58
+    MenuItem items[]={
+      MenuItem(lbl_8055BAC0,8,(void*)fn_802658FC,0,0),
+      MenuItem(lbl_8055BAB8,8,(void*)fn_80265904,2,0),
+      creditsStatic123
     };
-    CreditMenuDescFields desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
+    MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
     fn_802146BC(&desc,-999,-999,1);
 }
 
@@ -633,12 +614,12 @@ extern "C" void fn_80265A34(int which, f32* out, f32 t) {
 }
 
 extern "C" void fn_80265A74(void) {
-    CreditItemFields items[]={
-      CreditItemFields(lbl_8055BAC0,8,(void*)fn_80265A28,0,0),
-      CreditItemFields(lbl_8055BAB8,8,(void*)fn_80265A34,2,0),
-      lbl_80498F58
+    MenuItem items[]={
+      MenuItem(lbl_8055BAC0,8,(void*)fn_80265A28,0,0),
+      MenuItem(lbl_8055BAB8,8,(void*)fn_80265A34,2,0),
+      creditsStatic123
     };
-    CreditMenuDescFields desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
+    MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
     fn_802146BC(&desc,-999,-999,1);
 }
 
