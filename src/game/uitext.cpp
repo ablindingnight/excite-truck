@@ -45,10 +45,9 @@ void fn_8023875C(int x, int y, const char* text, u32 color, int flags) {
 }
 
 void LoadUiFont(void) {
-    u32 i;
     lbl_8055F0D9 = 1;
     const char* names[2] = {"uifnt.gtx", "uifnt_o.gtx"};
-    for (i = 0; i < 2; i++) {
+    for (u32 i = 0; i < 2; i++) {
         if (fn_8012C33C(names[i])) {
             lbl_8055F0D4 = fn_80232578(names[i]);
             break;
