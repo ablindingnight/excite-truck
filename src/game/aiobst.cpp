@@ -156,11 +156,7 @@ static inline int IsTube(TrackObj* o) { return o->id < 1000 && o->tag == 'TUBE';
 static inline f32 AbsF(f32 v) { return (f32)__fabs(v); }
 
 int fn_8015ECC0(TrackObj* o) {
-    int r = 0;
-    if (IsTube(o) && AbsF(o->mtx->basis[2].y) > 0.9f) {
-        r = 1;
-    }
-    return r;
+    return IsTube(o) && AbsF(o->mtx->basis[2].y) > 0.9f;
 }
 
 int fn_8015ED18(ValueNode* n) { return strcasecmp(n->GetName(), "circle") == 0; }
@@ -170,9 +166,8 @@ int fn_8015ED54(ValueNode* n) { return strcasecmp(n->GetName(), "eraser") == 0; 
 int fn_8015ED90(ValueNode* list) {
     int count = 0;
     if (list) {
-        int i;
         ValueNode* n;
-        for (i = 0; (n = list->GetChildAt(i)) != 0; i++) {
+        for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
             if (fn_8015ED18(n)) {
                 count++;
             }
@@ -187,12 +182,11 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
         for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
             if (fn_8015ED18(n)) {
                 Obst* o = lbl_8055E29C->Add();
-                const char* type;
                 ValPoint p = n->GetPoint("p");
                 o->pos.v.x = p.x;
                 o->pos.v.y = p.y;
                 fn_8015EC50(o, trk);
-                type = n->GetString("type", "");
+                const char* type = n->GetString("type", "");
                 if (strcmp(type, "left_arrow") == 0) {
                     o->type = 1;
                     o->rad = 0.0f;
@@ -218,16 +212,14 @@ struct EraserPoint {
 void fn_8015EF84(ValueNode* list) {
     int erased = 0;
     if (list) {
-        int i;
         ValueNode* n;
-        for (i = 0; (n = list->GetChildAt(i)) != 0; i++) {
+        for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
             if (fn_8015ED54(n)) {
                 erased++;
                 EraserPoint point(n, "p");
                 f32 r2 = n->GetFloat("rad");
-                s32 j;
-                r2 = r2 * r2;
-                j = 0;
+                r2 *= r2;
+                s32 j = 0;
                 while (j < lbl_8055E29C->Size()) {
                     Obst* o = lbl_8055E29C->At(j);
                     Vec2 d(point.center.x - o->pos.v.x, point.center.y - o->pos.v.y);
@@ -247,12 +239,10 @@ void fn_8015EF84(ValueNode* list) {
 
 int fn_8015F148(SolGroup** groups, int n) {
     int count = 0;
-    int i;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         SolGroup* g = groups[i];
         if (g) {
-            int j;
-            for (j = 0; j < g->count; j++) {
+            for (int j = 0; j < g->count; j++) {
                 if (fn_8015ECC0((TrackObj*)g->items[j]->shape)) {
                     count++;
                 }
@@ -289,12 +279,10 @@ void fn_8015F1E4(Obst* o, const TrackObj* t) {
 }
 
 void fn_8015F320(SolGroup** groups, int n, IdealFollower* trk) {
-    int i;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         SolGroup* g = groups[i];
         if (g) {
-            int j;
-            for (j = 0; j < g->count; j++) {
+            for (int j = 0; j < g->count; j++) {
                 TrackObj* t = (TrackObj*)g->items[j]->shape;
                 if (fn_8015ECC0(t)) {
                     Obst* o = lbl_8055E29C->Add();
@@ -310,14 +298,11 @@ int fn_8015F3EC(const void* a, const void* b) { return ((const Obst*)a)->seg - (
 
 void fn_8015F3FC(IdealFollower* trk) {
     if (lbl_8055E29C->Size() > 0) {
-        int nseg;
-        int j;
-        int s;
         fn_80265DCC(lbl_8055E29C->a.data, lbl_8055E29C->a.count, sizeof(Obst), fn_8015F3EC);
-        nseg = trk->line->Count();
+        int nseg = trk->line->Count();
         lbl_8055E2A0 = new ("ai-obsindex") DynArray<Obst*>(nseg);
-        j = 0;
-        for (s = 0; s < nseg; s++) {
+        int j = 0;
+        for (int s = 0; s < nseg; s++) {
             while (j < lbl_8055E29C->Size() - 1 && lbl_8055E29C->a.data[j].seg < s) {
                 j++;
             }
@@ -352,10 +337,8 @@ void fn_8015F558(void) {
 void fn_8015F670(SolGroup** groups, int n) {
     IdealFollower* trk = fn_80178C9C();
     ValueTable* vt = fn_80131810("aiobst.val");
-    ValueNode* objs;
-    int total;
-    objs = vt ? vt->FindChild("objects") : 0;
-    total = fn_8015F148(groups, n);
+    ValueNode* objs = vt ? vt->FindChild("objects") : 0;
+    int total = fn_8015F148(groups, n);
     total += fn_8015ED90(objs);
     if (total > 0) {
         lbl_8055E29C = new ("ai-obstable") DynArray<Obst>(total);
@@ -402,15 +385,14 @@ extern "C" {
 static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
 
 int fn_8015F848(ObstBin* bins, f32 range) {
-    f32 d;
     int i;
     int last = -1;
     for (i = 0; i < 64; i++) {
-        d = bins[i].dist;
+        f32 d = bins[i].dist;
         if (d < range) {
             if (last > 0) {
                 f32 half = range / 2.0f;
-                if ((f32)__fabs(bins[last].dist - d) < half && lbl_8055E2A4 * (f32)(i - last) < kGap) {
+                if (AbsF(bins[last].dist - d) < half && lbl_8055E2A4 * (f32)(i - last) < kGap) {
                     ObstBin* a = &bins[last];
                     ObstBin* b = &bins[i];
                     for (; last <= i; last++) {
@@ -436,9 +418,8 @@ static inline f32 WinMin(ObstBin* bins, f32 x) {  /* Helper name unproven */
 }
 
 f32 fn_8015F92C(ObstBin* bins, f32 x) {
-    int i;
     x = WinMin(bins, x);
-    for (i = 0; i < 64; i++) {
+    for (int i = 0; i < 64; i++) {
         bins[i].dist = bins[i].dist + 1.5f * (bins[i].dist - x);
     }
     return x;
@@ -447,8 +428,7 @@ f32 fn_8015F92C(ObstBin* bins, f32 x) {
 int fn_8015FA44(ObstBin* bins, int i, f32 range) {
     int r = -1;
     if (bins[i].type != 1) {
-        int j;
-        for (j = i + 1; j < 64; j++) {
+        for (int j = i + 1; j < 64; j++) {
             if (bins[j].dist > range) {
                 r = j;
                 break;
@@ -467,8 +447,7 @@ int fn_8015FA44(ObstBin* bins, int i, f32 range) {
 int fn_8015FAB8(ObstBin* bins, int i, f32 range) {
     int r = -1;
     if (bins[i].type != 2) {
-        int j;
-        for (j = i - 1; j >= 0; j--) {
+        for (int j = i - 1; j >= 0; j--) {
             if (bins[j].dist > range) {
                 r = j;
                 break;
@@ -725,7 +704,6 @@ extern "C" {
 // Picks a gap for the car to steer into; returns whether it had to.
 int fn_8015FBCC(RaceCarRec* rc, void* steer, u8 side, int flatten) {
     int found = 0;
-    // PROVISIONAL: original ownership of this actual velocity input workspace is unproven.
     const Vec3* vel;
     if (lbl_8055E2A0) {
         IdealFollower* trk = GetTrack(rc);
@@ -735,7 +713,4 @@ int fn_8015FBCC(RaceCarRec* rc, void* steer, u8 side, int flatten) {
     return found;
 }
 
-
-
 }  // extern "C"
-
