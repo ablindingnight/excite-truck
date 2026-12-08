@@ -278,8 +278,8 @@ static inline void TurnEuler(DMat3* m, const EVec* e) {
 // Swings the hinged parts (hood, decklid, ...). A hanging part (2) is driven by the torque of the
 // wind and car motion about its hinge, damped and limited, and may snap shut and reattach; a bouncing
 // part (4) swings freely between its stops. Both rebuild the part frame on the car each tick.
-void UpdateHingedParts(u8* p) {
-    CbJoint* s = ((CarBody*)p)->joints;
+void UpdateHingedParts(CarBody* p) {
+    CbJoint* s = p->joints;
     const DamagePart* d = lbl_80332840;
     for (int i = 0; i < 17; i++, s++, d++) {
         if (s->on && s->state == 2) {
@@ -293,19 +293,19 @@ void UpdateHingedParts(u8* p) {
             hinge.y += f.pos.y;
             hinge.z += f.pos.z;
             EVec at;
-            MulVec(&at, &s->on->pos, (DMat3*)(p + 0x3C));
-            at.x += ((CarBody*)p)->mtx.pos.x;
-            at.y += ((CarBody*)p)->mtx.pos.y;
-            at.z += ((CarBody*)p)->mtx.pos.z;
+            MulVec(&at, &s->on->pos, (DMat3*)&p->mtx.rot);
+            at.x += p->mtx.pos.x;
+            at.y += p->mtx.pos.y;
+            at.z += p->mtx.pos.z;
             EVec h;
-            MulVec(&h, &hinge, (DMat3*)(p + 0x3C));
-            h.x += ((CarBody*)p)->mtx.pos.x;
-            h.y += ((CarBody*)p)->mtx.pos.y;
-            h.z += ((CarBody*)p)->mtx.pos.z;
+            MulVec(&h, &hinge, (DMat3*)&p->mtx.rot);
+            h.x += p->mtx.pos.x;
+            h.y += p->mtx.pos.y;
+            h.z += p->mtx.pos.z;
             EVec v1;
-            ((RigidBody*)p)->VelAt((RVec3*)&v1, (RVec3*)&h);
+            p->VelAt((RVec3*)&v1, (RVec3*)&h);
             EVec v2;
-            ((RigidBody*)p)->VelAt2((RVec3*)&v2, (RVec3*)&at);
+            p->VelAt2((RVec3*)&v2, (RVec3*)&at);
             EVec arm;
             arm.x = h.x - at.x;
             arm.y = h.y - at.y;
@@ -320,7 +320,7 @@ void UpdateHingedParts(u8* p) {
             EVec ax;
             MulVec(&ax, &d->axis, &s->on->rot);
             EVec axw;
-            MulVec(&axw, &ax, (DMat3*)(p + 0x3C));
+            MulVec(&axw, &ax, (DMat3*)&p->mtx.rot);
             f32 t = -PSVECDotProduct(&torque, &axw);
             t = ClampF(t, -5.0f, 5.0f);
             f32 w = s->spin + t;
@@ -342,7 +342,7 @@ void UpdateHingedParts(u8* p) {
             s->angle = MaxF(s->angle, -0.044999998f);
             EulerFrame m;
             m.pos = s->on->pos;
-            EVec* hub = (EVec*)(p + 0xD94) + s->hub;
+            EVec* hub = p->ease + s->hub;
             m.pos.x += hub->x;
             m.pos.y += hub->y;
             m.pos.z += hub->z;
@@ -352,7 +352,7 @@ void UpdateHingedParts(u8* p) {
             MulVec(&er, &e, &s->on->rot);
             m.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
-            ComposeFrameTransform(&s->cur, (DFrame*)(p + 0x70), (DFrame*)&m);
+            ComposeFrameTransform(&s->cur, (DFrame*)&p->world, (DFrame*)&m);
             if (!s->valid) {
                 s->valid = 1;
                 s->prev = s->cur;
@@ -366,7 +366,7 @@ void UpdateHingedParts(u8* p) {
             }
             EulerFrame m;
             m.pos = s->on->pos;
-            EVec* hub = (EVec*)(p + 0xD94) + s->hub;
+            EVec* hub = p->ease + s->hub;
             m.pos.x += hub->x;
             m.pos.y += hub->y;
             m.pos.z += hub->z;
@@ -377,12 +377,12 @@ void UpdateHingedParts(u8* p) {
             m.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
-                DFrame cf = *(DFrame*)(p + 0x70);
+                DFrame cf = *(DFrame*)&p->world;
                 DmgScale3(&cf.rot.m[0], -1.0f);
                 ComposeFrameTransform(&s->cur, &cf, (DFrame*)&m);
                 DmgScale3(&s->cur.rot.m[0], -1.0f);
             } else {
-                ComposeFrameTransform(&s->cur, (DFrame*)(p + 0x70), (DFrame*)&m);
+                ComposeFrameTransform(&s->cur, (DFrame*)&p->world, (DFrame*)&m);
             }
             if (!s->valid) {
                 s->valid = 1;
@@ -437,19 +437,19 @@ static inline void EaseV(EVec* e, const EVec* g, f32 a, f32 b) {
 
 /* Helper name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
    interpolated to the tick. */
-static inline void ListDamageParts(u8* p, u8* m) {
+static inline void ListDamageParts(CarBody* p, CarDrawState* m) {
     int i;
-    CbJoint* s = (CbJoint*)&((CarBody*)p)->joints;
+    CbJoint* s = p->joints;
     DamagePart* tp = lbl_80332840;
     f32 t = gPhysicsTickAlpha;
-    ((CarDrawState*)m)->nPoints = 0;
+    m->nPoints = 0;
     for (i = 0; i < 17; i++) {
         if (s->on && s->state != 0 && s->state != 1) {
             if (s->state == 3) {
-                ((CarDrawState*)m)->f29C &= ~(1 << tp->bit);
+                m->f29C &= ~(1 << tp->bit);
             }
             if (s->state == 2 || s->state == 4) {
-                DmgDraw* d = (DmgDraw*)(m + 0xA7C) + ((CarDrawState*)m)->nPoints++;
+                DmgDraw* d = (DmgDraw*)m->points + m->nPoints++;
                 f32 step = AbsD(t - 1.0f);
                 if (step <= __float_epsilon[0]) {
                     d->frame = s->cur;
@@ -471,7 +471,7 @@ static inline void ListDamageParts(u8* p, u8* m) {
     }
 }
 
-void UpdateCarDamageModel(u8* p, u8* m) {
+void UpdateCarDamageModel(CarBody* p, CarDrawState* m) {
     DmgCarView* car = (DmgCarView*)p;
     DmgPose* mdl = (DmgPose*)m;
     EVec* e = car->ease;
@@ -479,13 +479,13 @@ void UpdateCarDamageModel(u8* p, u8* m) {
         EaseV(&car->ease[i], &car->goal[i], 0.8f, 1.0f - 0.8f);
         SetE(&mdl->pt[i], e + i);
     }
-    if (((CarBody*)p)->f26E0) {
-        f32 twist = 0.2f * ((CarBody*)p)->f26E4.x;
-        f32 roll = 0.1f * ((CarBody*)p)->f26E4.z;
-        f32 lean = MaxF(((CarBody*)p)->f26E4.y, -0.25f);
+    if (p->f26E0) {
+        f32 twist = 0.2f * p->f26E4.x;
+        f32 roll = 0.1f * p->f26E4.z;
+        f32 lean = MaxF(p->f26E4.y, -0.25f);
         f32 leanScale = 0.5f * lean;
         for (int i = 1; i < car->nPoints; i++) {
-            const LayoutBone* pt = &((CarBody*)p)->layout->bones[i];
+            const LayoutBone* pt = &p->layout->bones[i];
             EVec v;
             v.x = 0.0f;
             v.y = 0.0f;
@@ -501,7 +501,7 @@ void UpdateCarDamageModel(u8* p, u8* m) {
             mdl->pt[i] = v;
         }
     }
-    ((u32&)((CarDrawState*)m)->f29C) |= ((u32&)((CarBody*)p)->f1E40);
+    ((u32&)m->f29C) |= ((u32&)p->f1E40);
     ListDamageParts(p, m);
 }
 
@@ -1084,24 +1084,24 @@ static inline f32 UnpackDent(u32 b, f32 span, f32 lo, f32 hi) {
 extern "C" {
 
 // Restores the damage state saved by SaveDamageState.
-void RestoreDamageState(u8* p, const u8* q) {
-    f32 h = ((CarState*)q)->time;
-    ((CarBody*)p)->f2690 = h;
-    ((CarBody*)p)->f2694 = h;
-    ((CarBody*)p)->f2698 = ((CarState*)q)->duration;
-    ((CarBody*)p)->a268C = ((CarState*)q)->x298;
+void RestoreDamageState(CarBody* p, const CarState* q) {
+    f32 h = q->time;
+    p->f2690 = h;
+    p->f2694 = h;
+    p->f2698 = q->duration;
+    p->a268C = q->x298;
     const f32 dentSpan = In(40.0f);
-    for (int i = 0; i < ((CarBody*)p)->f5F8; i++) {
-        ((CarBody*)p)->goal[i].x = UnpackDent(((CarState*)q)->col.c[i][0], dentSpan, 0.0f, 255.0f);
-        ((CarBody*)p)->goal[i].y = UnpackDent(((CarState*)q)->col.c[i][1], dentSpan, 0.0f, 255.0f);
-        ((CarBody*)p)->goal[i].z = UnpackDent(((CarState*)q)->col.c[i][2], dentSpan, 0.0f, 255.0f);
-        ((CarBody*)p)->ease[i] = ((CarBody*)p)->goal[i];
+    for (int i = 0; i < p->f5F8; i++) {
+        p->goal[i].x = UnpackDent(q->col.c[i][0], dentSpan, 0.0f, 255.0f);
+        p->goal[i].y = UnpackDent(q->col.c[i][1], dentSpan, 0.0f, 255.0f);
+        p->goal[i].z = UnpackDent(q->col.c[i][2], dentSpan, 0.0f, 255.0f);
+        p->ease[i] = p->goal[i];
     }
     for (int i = 0; i < 17; i++) {
-        ((CarBody*)p)->joints[i].state = ((CarState*)q)->flags.f[i];
-        ((CarBody*)p)->joints[i].valid = 0;
+        p->joints[i].state = q->flags.f[i];
+        p->joints[i].valid = 0;
     }
-    ((CarBody*)p)->f1E3C = ((CarState*)q)->x29C;
+    p->f1E3C = q->x29C;
 }
 
 }  // extern "C"
@@ -1109,33 +1109,33 @@ void RestoreDamageState(u8* p, const u8* q) {
 extern "C" {
 
 // Saves the damage state (dents packed to bytes, part states) into a snapshot.
-void SaveDamageState(u8* p, u8* q) {
-    ((CarState*)q)->time = ((CarBody*)p)->f2690;
-    ((CarState*)q)->duration = ((CarBody*)p)->f2698;
-    ((CarState*)q)->x298 = ((CarBody*)p)->a268C;
-    for (int i = 0; i < ((CarBody*)p)->f5F8; i++) {
-        ((CarState*)q)->col.c[i][0] = PackDent(((CarBody*)p)->goal[i].x);
-        ((CarState*)q)->col.c[i][1] = PackDent(((CarBody*)p)->goal[i].y);
-        ((CarState*)q)->col.c[i][2] = PackDent(((CarBody*)p)->goal[i].z);
+void SaveDamageState(CarBody* p, CarState* q) {
+    q->time = p->f2690;
+    q->duration = p->f2698;
+    q->x298 = p->a268C;
+    for (int i = 0; i < p->f5F8; i++) {
+        q->col.c[i][0] = PackDent(p->goal[i].x);
+        q->col.c[i][1] = PackDent(p->goal[i].y);
+        q->col.c[i][2] = PackDent(p->goal[i].z);
     }
     for (int i = 0; i < 17; i++) {
-        ((CarState*)q)->flags.f[i] = ((CarBody*)p)->joints[i].state;
+        q->flags.f[i] = p->joints[i].state;
     }
-    ((CarState*)q)->x29C = ((CarBody*)p)->f1E3C;
+    q->x29C = p->f1E3C;
 }
 
-void fn_8018F6F8(u8* p) {
+void fn_8018F6F8(CarBody* p) {
     DamagePart* t = lbl_80332840;
-    u8* w = p + 0x152C;
+    CbJoint* w = p->joints;
     for (int i = 0; i < 17; i++) {
-        if (((CbJoint*)w)->on && !((CbJoint*)w)->state && (u32)(t->kind - 14) <= 2) {
-            ((CbJoint*)w)->state = 4;
-            ((CbJoint*)w)->valid = 0;
-            ((CbJoint*)w)->angle = 0.0f;
-            ((CbJoint*)w)->spin = ((CbJoint*)w)->limit / 0.75f;
+        if (w->on && !w->state && (u32)(t->kind - 14) <= 2) {
+            w->state = 4;
+            w->valid = 0;
+            w->angle = 0.0f;
+            w->spin = w->limit / 0.75f;
         }
         t++;
-        w += 0x80;
+        w++;
     }
 }
 
@@ -1224,13 +1224,13 @@ struct PartState {
 
 
 // Breaks off every part that is detached (or flagged to break) at its bone box centre.
-void BreakOffDetachedParts(u8* p) {
-    PartState* w = (PartState*)((CarBody*)p)->joints;
+void BreakOffDetachedParts(CarBody* p) {
+    PartState* w = (PartState*)p->joints;
     DamagePart* t = lbl_80332840;
     for (int i = 0; i < 17; i++) {
         if ((w->attached && w->hp > 0 && !w->state) || w->state == 2) {
             s32 bone = t->bit;
-            ValVec3* lo = &((CarBody*)p)->layout->bounds[bone].min;
+            ValVec3* lo = &p->layout->bounds[bone].min;
             ValVec3* hi = lo + 1;
             ValVec3 c;
             c.x = lo->x + (lo + 1)->x;
@@ -1239,7 +1239,7 @@ void BreakOffDetachedParts(u8* p) {
             c.x *= -0.5f;
             c.y *= -0.5f;
             c.z *= -0.5f;
-            ShedPanel(p, 1 << bone, &c, lo, lo + 1, t->x34, (u8*)&t->x38);
+            ShedPanel((u8*)p, 1 << bone, &c, lo, lo + 1, t->x34, (u8*)&t->x38);
             w->state = 3;
             w->flag78 = 0;
         }
