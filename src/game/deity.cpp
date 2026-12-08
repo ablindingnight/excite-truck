@@ -107,7 +107,6 @@ public:
     virtual DAI* GetAI(void);  // 0xE8
 };
 
-#define DS(c) ((DState*)((u8*)(c)))
 
 struct Crossing {
     s32 car;
@@ -276,8 +275,8 @@ static inline void CountCrossing(DeityCar* c, IdealPoint* from, IdealPoint* to) 
     if (backward != 0) {
         for (IdealPoint* p = to->next, *e = from->next; p != e; p = p->next) {
             if (p->ilpos == 0) {
-                s32 l = *(s32*)((u8*)c + 0x14) - 1;
-                *(s32*)((u8*)c + 0x14) = l > 0 ? l : 0;
+                s32 l = c->state.lap - 1;
+                c->state.lap = l > 0 ? l : 0;
                 break;
             }
         }
@@ -304,14 +303,14 @@ void fn_801B08FC(DeityCar* c, TeleportInfo* t) {
         c->Release();
     }
     c->stuck = 0;
-    *(u32*)((u8*)c + 0x4) &= ~4;
+    c->state.flags &= ~4;
 }
 
 }  // extern "C"
 
 void DeityCar::Release(void) {
-    *(u8*)((u8*)this + 0x2C) = 0;
-    *(f32*)((u8*)this + 0x30) = -1.0f;
+    state.hold = 0;
+    state.holdTime = -1.0f;
 }
 
 DCar* DeityCar::Car(void) { return car; }
@@ -385,7 +384,7 @@ void fn_801B0C78(int i) {
 
 LineFollower* DeityCar::Line(void) { return line; }
 
-DState* DeityCar::State(void) { return (DState*)((u8*)this + 0x4); }
+DState* DeityCar::State(void) { return &state; }
 
 extern "C" {
 
@@ -523,14 +522,14 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
 
 }  // extern "C"
 
-DState* DeityCar::State2(void) { return (DState*)((u8*)this + 0x4); }
+DState* DeityCar::State2(void) { return &state; }
 
 extern "C" {
 
 void fn_801B1318(void) {
     qsort(lbl_80435C30, lbl_8055E678, 4, SortByLapTimeAndRank);
     for (int i = 0; i < lbl_8055E678; i++) {
-        DS((u8*)&lbl_8055E684[lbl_80435C30[i]] + 0x4)->place = i + 1;
+        lbl_8055E684[lbl_80435C30[i]].state.place = i + 1;
     }
 }
 
@@ -577,8 +576,8 @@ void UpdateStuckTimer(DeityCar* c) {
 }  // extern "C"
 
 void DeityCar::Hold(int who) {
-    *(u8*)((u8*)this + 0x2C) = 1;
-    *(f32*)((u8*)this + 0x30) = lbl_8055E3C8;
+    state.hold = 1;
+    state.holdTime = lbl_8055E3C8;
     if (lbl_8055E690) {
         fn_801CB6B4(index, who, 2);
     }
@@ -588,38 +587,38 @@ extern "C" {
 
 void UpdateCarFinishTime(DeityCar* c, f32 t) {
     if (!c->locked && !c->finished) {
-        s32 lap = *(s32*)((u8*)c + 0x14);
+        s32 lap = c->state.lap;
         if (lap == c->finishLap) {
             if (lap > 0) {
                 f32 dt = t - c->finishTime;
-                f32 best = *(f32*)((u8*)c + 0x1C);
-                *(f32*)((u8*)c + 0x20) = dt;
+                f32 best = c->state.best;
+                c->state.last = dt;
                 if (best > 0.1f) {
-                    *(f32*)((u8*)c + 0x1C) = best < dt ? best : dt;
+                    c->state.best = best < dt ? best : dt;
                 } else {
-                    *(f32*)((u8*)c + 0x1C) = dt;
+                    c->state.best = dt;
                 }
                 c->finishTime = t;
                 c->car->Lap();
                 fn_8000D7F8(c->index, dt);
             }
-            s32 l = *(s32*)((u8*)c + 0x14) + 1;
-            *(s32*)((u8*)c + 0x14) = l;
+            s32 l = c->state.lap + 1;
+            c->state.lap = l;
             if (l > lbl_8055E694) {
                 lbl_8055E694 = l;
                 if (l == lbl_8055E680 + 1) {
                     lbl_8055E698 = 1;
                 }
             }
-            s32 nl = *(s32*)((u8*)c + 0x14);
+            s32 nl = c->state.lap;
             c->finishLap = nl;
             if (nl == lbl_8055E680 + 1) {
                 fn_802E30C8("deity: car %d finishes at %1.2f on lap %d", c->index, t, nl);
                 c->finished = 1;
-                *(s32*)((u8*)c + 0x28) = 3;
+                c->state.mode = 3;
                 fn_8018B0D0(c->car, 3);
-                fn_801B83A0()->Finished(c->car, *(s32*)((u8*)c + 0x8));
-                fn_801CB55C(c->index, *(s32*)((u8*)c + 0x8));
+                fn_801B83A0()->Finished(c->car, c->state.place);
+                fn_801CB55C(c->index, c->state.place);
                 fn_801CB360(c->index);
                 if (c->car->type == 'PCAR') {
                     if (++lbl_8055E69C == lbl_8055E67C) {
@@ -631,7 +630,7 @@ void UpdateCarFinishTime(DeityCar* c, f32 t) {
                 }
             }
         } else {
-            *(s32*)((u8*)c + 0x14) = lap + 1;
+            c->state.lap = lap + 1;
         }
     }
 }
@@ -640,7 +639,7 @@ void InitializeDeityCar(DeityCar* c, int index, DCar* car) {
     c->index = index;
     c->car = car;
     c->start = index;
-    *(s32*)((u8*)c + 0x8) = index + 1;
+    c->state.place = index + 1;
     PathSet* ps = fn_80156A40();
     c->follower = new ("Deity:center_line") IdealFollower(1, (CenterLine*)ps->CenterFor(index));
     c->line = new ("Deity:racing_line") LineFollower;
@@ -733,7 +732,7 @@ f32 CalculateRankDifference(int a, int b);
 // runs the finish check and, with several players, scales the catch-up boost by how far the leader is ahead.
 void DeityCar::Update(void) {
     f32 now = lbl_8055E3C8;
-    *(f32*)((u8*)this + 0x18) = now - finishTime;
+    state.f18 = now - finishTime;
     DCar* k = car;
     f32 q[3];
     f32 a = k->ahead;
@@ -782,8 +781,8 @@ void DeityCar::Update(void) {
         SetRank(lbl_8055E688);
     }
     if (r == 1) {
-        s32 l = *(s32*)((u8*)this + 0x14) - 1;
-        *(s32*)((u8*)this + 0x14) = l > 0 ? l : 0;
+        s32 l = state.lap - 1;
+        state.lap = l > 0 ? l : 0;
     }
     if (fn_801B83A0()->mDC()) {
         UpdateStuckTimer(this);
@@ -857,7 +856,7 @@ DeityCar::DeityCar(void) {
     racing.seg = 0;
     racing.mode = 10000;
     racing.t = 0.0f;
-    memset(state, 0, sizeof(state));
+    memset(&state, 0, sizeof(state));
     car = 0;
     finishTime = 0.0f;
     index = -1;
@@ -936,7 +935,7 @@ void ProcessGreenFlagActivation(void) {
         fn_802E30C8("deity: green flag!");
         lbl_8055E6A8 = 0;
         for (int i = 0; i < lbl_8055E678; i++) {
-            *(s32*)((u8*)&lbl_8055E684[i] + 0x28) = lbl_8055E6A8;
+            lbl_8055E684[i].state.mode = lbl_8055E6A8;
         }
         if (lbl_8055E691) {
             fn_801B84F8();
@@ -1006,7 +1005,7 @@ static inline void SetQual(DeityCar* c) { /* Helper name unproven */
     if (!NearZero(q)) {
         v = q;
     }
-    DS((u8*)c + 0x4)->qual = v;
+    c->state.qual = v;
 }
 void InitializeDeityTestMode(void) {
     DeityCar* c;
@@ -1066,7 +1065,7 @@ void fn_801B2910(void) {
     }
     for (s32 gridIndex = 0; gridIndex < lbl_8055E678; gridIndex++) {
         u32 slot;
-        lbl_80435C30[SetGridOrderSlot(DS((u8*)&lbl_8055E684[gridIndex] + 0x4)->place, slot)] = gridIndex;
+        lbl_80435C30[SetGridOrderSlot(lbl_8055E684[gridIndex].state.place, slot)] = gridIndex;
     }
     if (lbl_8055E68C) {
         lbl_8055E68C->v24();
@@ -1080,7 +1079,7 @@ void fn_801B2910(void) {
     DCar* lastLeft = 0;
     for (int i = 0; i < lbl_8055E678; i++) {
         DeityCar* c = &lbl_8055E684[lbl_80435C30[i]];
-        DState* st = DS((u8*)c + 0x4);
+        DState* st = &c->state;
         if ((i & 1) || solo) {
             st->grid.ahead = lastRight;
             st->grid.lane = right;
@@ -1097,8 +1096,8 @@ void fn_801B2910(void) {
 }  // extern "C"
 
 void DeityCar::Reset(void) {
-    memset(state, 0, sizeof(state));
-    *(s32*)((u8*)this + 0x8) = start + 1;
+    memset(&state, 0, sizeof(state));
+    state.place = start + 1;
     finishLap = 0;
     finishTime = 0.0f;
     rank = 0;
@@ -1108,7 +1107,7 @@ void DeityCar::Reset(void) {
     stuck = 0;
     fn_8018B0D0(car, 0);
     fn_801CB360(index);
-    *(s32*)((u8*)this + 0x28) = 1;
+    state.mode = 1;
 }
 
 extern "C" {
@@ -1144,7 +1143,7 @@ int InitializeDeitySnapshot(DeitySnap* s) {
     s->anyRacing = lbl_8055E69C < lbl_8055E67C;
     for (int i = 0; i < lbl_8055E678; i++) {
         DeitySnapCar* c = &s->car[i];
-        c->place = *(s32*)((u8*)&lbl_8055E684[i] + 0x8);
+        c->place = lbl_8055E684[i].state.place;
         c->a8 = 0;
         c->b10 = 0;
     }
@@ -1213,7 +1212,7 @@ int fn_801B2F2C(int i) { return lbl_8055E684[i].finished; }
 
 int fn_801B2F40(int place) { return lbl_80435C30[place]; }
 
-u32 fn_801B2F54(int i) { return *(u32*)((u8*)lbl_8055E684[i].State() + 0x10); }
+u32 fn_801B2F54(int i) { return lbl_8055E684[i].State()->lap; }
 
 
 /* Helper name unproven */
@@ -1225,7 +1224,7 @@ f32 CalculateRankDifference(int a, int b) {
     DeityCar* cb = &lbl_8055E684[b];
     DeityCar* hi;
     DeityCar* lo;
-    if (*(s32*)((u8*)ca + 0x8) - 1 < *(s32*)((u8*)cb + 0x8) - 1) {
+    if (ca->state.place - 1 < cb->state.place - 1) {
         hi = ca;
         lo = cb;
     } else {
@@ -1233,7 +1232,7 @@ f32 CalculateRankDifference(int a, int b) {
         lo = ca;
     }
     const bool penalty = (u32)hi->rank < (u32)lo->rank;
-    const s32& delta = LapDiff(*(s32*)((u8*)hi + 0x14), *(s32*)((u8*)lo + 0x14));
+    const s32& delta = LapDiff(hi->state.lap, lo->state.lap);
     s32 d = delta - penalty;
     if (d != 0) {
         return 500.0f * (f32)d;
@@ -1302,7 +1301,7 @@ void fn_801B30E0(int i) {
 void UpdateQualifyInfo(int i, s32 start, f32 qual) {
     fn_802E317C("+DeityStuffQualifyInfo(%d, %d, %f)", i, start, qual);
     lbl_8055E684[i].start = start;
-    *(f32*)((u8*)&lbl_8055E684[i] + 0x24) = qual;
+    lbl_8055E684[i].state.qual = qual;
 }
 
 int fn_801B327C(int) { return 0; }
@@ -1311,7 +1310,7 @@ void fn_801B3284(void) {}
 
 }  // extern "C"
 
-int DeityCar::Held(void) { return *(u8*)((u8*)this + 0x2C); }
+int DeityCar::Held(void) { return state.hold; }
 
 int DeityCar::v14(void) { return 1; }
 

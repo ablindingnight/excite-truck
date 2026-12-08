@@ -117,7 +117,7 @@ public:
             rank = r;
         }
     }
-    u8 state[0x38];        // offset 0x4
+    DState state;          // offset 0x4
     LineFollower* line;    // offset 0x3C
     ILPos ideal;           // offset 0x40
     ILPos racing;          // offset 0x4C
