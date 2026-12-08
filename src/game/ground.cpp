@@ -54,11 +54,8 @@ void fn_801E9DD4(const char*, const char*) {}
 void fn_801E9DD8(void) {}
 
 f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z) {
-    V3 p;
+    ValV3 p(x, 0.0f, z);
     V3 out;
-    p.x = x;
-    p.y = 0.0f;
-    p.z = z;
     if (ProjectToGround(hint, &p, &out, 0, 0)) {
         return out.y;
     }
@@ -103,11 +100,8 @@ int fn_801E9F08(s16* hint, const V3* at, V3* outPos, V3* outNormal, int flags, f
 
 f32 GetGroundHeightKeepHint(const s16* hint, f32 x, f32 z) {
     s16 h = *hint;
-    V3 p;
+    ValV3 p(x, 0.0f, z);
     V3 out;
-    p.x = x;
-    p.y = 0.0f;
-    p.z = z;
     if (ProjectToGround(&h, &p, &out, 0, 0)) {
         return out.y;
     }
@@ -129,11 +123,8 @@ int GetGroundAtXZ(const s16* hint, V3* pos, V3* normal, int flags, f32 x, f32 z)
 }
 
 f32 GetGroundHeightNoHint(f32 x, f32 z) {
-    V3 p;
+    ValV3 p(x, 0.0f, z);
     V3 out;
-    p.x = x;
-    p.y = 0.0f;
-    p.z = z;
     if (ProjectToGround(0, &p, &out, 0, 0)) {
         return out.y;
     }
