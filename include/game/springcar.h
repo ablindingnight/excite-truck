@@ -93,7 +93,7 @@ public:
     void HitWall(WallObj* w);
     void ClearWalls(void) {
         int i;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < sizeof(walls) / sizeof(walls[0]); i++) {
             walls[i].owner = 0;
         }
     }
