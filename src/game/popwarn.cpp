@@ -221,6 +221,7 @@ void fn_80246CAC(f32 v) { fn_8020A5F8(v * lbl_8055F264); }
 
 
 // Timed menu widget (vtable lbl_803436C0): closes the menu after dur ms.
+namespace {
 class MenuTimer : public MenuState {
     static const f32 FadeMilliseconds;
 public:
@@ -242,6 +243,7 @@ public:
     s32 mode;   // offset 0x24
     s32 fade;   // offset 0x28: kinds that also fade the screen
 };
+}
 
 /* Class name unproven */
 // The wrist strap notice: leaves by itself after 15 s, or on any key after 1.5 s.
@@ -1205,8 +1207,6 @@ void MenuTimer::Draw(void) {
     fn_802C942C((c << 24) | 0xFFFFFF);
 }
 
-/* Helper name unproven; the default argument times the "mdemo" string after the first vtable wave (Codex trace) */
-static inline void ReportEnding(int kind, const char* message = "mdemo: unhandled ending type %d") { fn_802E317C(message, kind); }
 inline void MenuTimer::Update(void) {
     if (dur == 0 && kind == 1) {
         return;
@@ -1233,7 +1233,7 @@ inline void MenuTimer::Update(void) {
             Finish(-2);
             break;
         default:
-            ReportEnding(kind);
+            fn_802E317C("mdemo: unhandled ending type %d", kind);
             break;
         }
         if ((fade & kind) && fn_8020A640()) {
