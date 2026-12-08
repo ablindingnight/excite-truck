@@ -464,9 +464,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V18A0;
         Vec4f V1890;
         Vec4f V1880;
-        Mul2To(V18F0.y, V1BB0.y, temp_f4_7);
         V1B90.w = temp_f31;
         V18F0.x = Mul(V1BB0.x, temp_f4_7);
+        V18F0.y = V1BB0.y * temp_f4_7;
         V18F0.z = V1BB0.z * temp_f4_7;
         V18F0.w = V1BB0.w * temp_f4_7;
         V1BB0.x = V18F0.x;
