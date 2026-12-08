@@ -605,8 +605,7 @@ static inline f32 TileHeight(GroundHeader* g, int ix, int iz, ValVec3* normal) {
         hz -= h;
         f32 sx = (lx & 1 ? -1.0f : 1.0f) / g->scaleX;
         f32 sz = (lz & 1 ? -1.0f : 1.0f) / g->scaleZ;
-        f64 ny = __fabs(sx * sz);
-        normal->Set(-hx * sx, (f32)ny, -hz * sz);
+        normal->Set(-hx * sx, AbsD(sx * sz), -hz * sz);
         PSVECNormalize((const Vec*)normal, (Vec*)normal);
         return h;
     }
