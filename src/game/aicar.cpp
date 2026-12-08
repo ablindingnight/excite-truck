@@ -2312,11 +2312,9 @@ void fn_80198488(u8* d);
 
 // Keeps the car between its neighbours: the left/right side hits (0x74/0x9C) narrow the allowed lateral band
 // [0xC4, 0xC8]; when the band closes the two cars negotiate who yields, then the car is pulled toward the band.
-#pragma push
-#pragma opt_lifetimes off  /* Pragma unproven: helps but not exact (PRAGSCAN_2026-11-15) */
 // PROVISIONAL-AICAR-NEIGHBOR-BAND-OWNERS: real interpolation input snapshot.
 // Existing V2/V2C layouts retained; original helper/input/scope ownership unproven.
-// Inherited opt_lifetimes-off and dead blend-test debt retained, not validated here.
+// Inherited dead blend-test debt retained, not validated here.
 // Retail's frame (96) holds two endpoint copies besides tgt/r/c: a caller V2 above tgt with only x stored (sp40)
 // and an inline V2 below r with only y stored (sp12). Both are written here; how the original produced them is
 // unproven (helper boundary and names PROVISIONAL).
@@ -2376,18 +2374,18 @@ void fn_8019743C(u8* d, u8* out) {
             if (leftHit && U8(d, 0x9C)) {
                 int rcar = S32(d, 0xB8);
                 lcar = S32(d, 0x90);
-                which = ((fn_80193110(d, lcar) & 0xFF) << 1) | (fn_80193110(d, rcar) & 0xFF);
-                if (!(which == 0 || which == 3)) {
-                    which = (which >> 1) & 1;
+                int yields = ((fn_80193110(d, lcar) & 0xFF) << 1) | (fn_80193110(d, rcar) & 0xFF);
+                if (yields != 0 && yields != 3) {
+                    which = (yields >> 1) & 1;
                     side = which ? d + 0xA0 : d + 0x78;
                     int car = S32(side, 0x18);
                     blocked = fn_8019309C(d, car, fn_801930DC(d, car)) == 0;
                 } else {
                     int v;
-                    if ((which & 2) && (v = fn_801930DC(d, S32(d, 0x90))) != 0) {
+                    if ((yields & 2) && (v = fn_801930DC(d, S32(d, 0x90))) != 0) {
                         which = 1;
                         v = 1;
-                    } else if ((which & 1) && (v = fn_801930DC(d, S32(d, 0xB8))) != 0) {
+                    } else if ((yields & 1) && (v = fn_801930DC(d, S32(d, 0xB8))) != 0) {
                         which = 0;
                         v = 1;
                     } else {
@@ -2478,7 +2476,6 @@ void fn_8019743C(u8* d, u8* out) {
         F32(d, 0xE0) *= 0.99f * 0.99f;
     }
 }
-#pragma pop
 
 void fn_80197AB8(u8* d, s32 id, f32 a, f32 b, f32 c);
 
