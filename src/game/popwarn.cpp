@@ -325,6 +325,21 @@ struct CupText {
     f32 f10;     // offset 0x10
 };
 
+extern "C" {
+
+f32 fn_80235EF0(u8* art, int part);
+void DrawArtPictureAtPosition(u8* art, int part, f32 x, f32 y, f32 z);
+void fn_802354A0(u8* set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
+#ifdef __MWERKS__
+void DrawTextFormatted(CupText* st, f32 x, f32 y, const char* fmt, ...);
+#else
+// PORT: gtext's definition takes (st, fmt, x, y, ...): reorder for the x86 stack (PPC floats ride in FPRs).
+void DrawTextFormatted(CupText* st, const char* fmt, f32 x, f32 y, ...);
+#define DrawTextFormatted(st, x, y, fmt, ...) (DrawTextFormatted)(st, fmt, x, y, ##__VA_ARGS__)
+#endif
+
+}  // extern "C"
+
 // The E3 track picker: cup tiles, track images and their names.
 class CupSelect : public MenuState {
 public:
@@ -346,7 +361,21 @@ public:
         fn_802C519C(tracks);
         delete text;
     }
-    virtual void Draw(void);
+    // Two cup tiles side by side, the selected one lit; the row slides toward the selection.
+    virtual void Draw(void) {
+        for (int i = 0; i < count; i++) {
+            f32 off = 300.0f * ((f32)i - pos) - 100.0f;
+            bool cur = i == sel;
+            u8* art = cur ? tileSel : tile;
+            DrawArtPictureAtPosition(art, 0, 200.0f + off - fn_80235EF0(art, 0), 100.0f, 0.0f);
+            fn_802354A0(tracks, 30.0f + off, 70.0f, 0.0f, 140.0f, 140.0f, i, cur ? 0xFFFFFF00 : 0xC0202020);
+            CupText* tx = text;
+            tx->color = cur ? 0xFFFFFF00 : 0xC0202020;
+            DrawTextFormatted(text, 100.0f + off - 20.0f, -86.0f, i == 0 ? "FIJI" : "MEXICO");
+        }
+        f32 p = pos;
+        pos = p + 0.05f * ((f32)sel - p);
+    }
     virtual int Key(int key);
 
     u8* tileSel;     // offset 0x18
@@ -356,11 +385,6 @@ public:
     s32 sel;         // offset 0x28
     f32 pos;         // offset 0x2C: eases toward sel
     CupText* text;   // offset 0x30
-
-private:
-    // Helper names unproven.
-    static inline const char* MexicoName() { return "MEXICO"; }
-    static inline const char* FijiName() { return "FIJI"; }
 };
 
 extern "C" {
@@ -1277,37 +1301,6 @@ inline int StrapScreen::Key(int key) {
         fn_802168BC(-2);
     }
     return 1;
-}
-
-extern "C" {
-
-f32 fn_80235EF0(u8* art, int part);
-void DrawArtPictureAtPosition(u8* art, int part, f32 x, f32 y, f32 z);
-void fn_802354A0(u8* set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
-#ifdef __MWERKS__
-void DrawTextFormatted(CupText* st, f32 x, f32 y, const char* fmt, ...);
-#else
-// PORT: gtext's definition takes (st, fmt, x, y, ...): reorder for the x86 stack (PPC floats ride in FPRs).
-void DrawTextFormatted(CupText* st, const char* fmt, f32 x, f32 y, ...);
-#define DrawTextFormatted(st, x, y, fmt, ...) (DrawTextFormatted)(st, fmt, x, y, ##__VA_ARGS__)
-#endif
-
-}  // extern "C"
-
-// Two cup tiles side by side, the selected one lit; the row slides toward the selection.
-inline void CupSelect::Draw(void) {
-    for (int i = 0; i < count; i++) {
-        f32 off = 300.0f * ((f32)i - pos) - 100.0f;
-        bool cur = i == sel;
-        u8* art = cur ? tileSel : tile;
-        DrawArtPictureAtPosition(art, 0, 200.0f + off - fn_80235EF0(art, 0), 100.0f, 0.0f);
-        fn_802354A0(tracks, 30.0f + off, 70.0f, 0.0f, 140.0f, 140.0f, i, cur ? 0xFFFFFF00 : 0xC0202020);
-        CupText* tx = text;
-        tx->color = cur ? 0xFFFFFF00 : 0xC0202020;
-        DrawTextFormatted(text, 100.0f + off - 20.0f, -86.0f, i == 0 ? FijiName() : MexicoName());
-    }
-    f32 p = pos;
-    pos = p + 0.05f * ((f32)sel - p);
 }
 
 inline int CupSelect::Key(int key) {
