@@ -650,7 +650,7 @@ void fn_80271624(int mode, u8* p) {
             }
             switch (tv->type) {
             case 1:
-                UpdateCameraOrientation(p, PcMul(0.017453292f, tv->fov), -1.0f, -1.0f, 0.0f);
+                UpdateCameraOrientation(p, DegToRad(tv->fov), -1.0f, -1.0f, 0.0f);
                 break;
             case 5: {
                 f32 move[3];
