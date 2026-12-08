@@ -7,6 +7,7 @@
 #include "game/buildquery.h"
 #include "game/mtx33.h"
 #include "game/rvec.h"
+#include "game/mvec4.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include <revolution/MTX/vec.h>
@@ -1165,41 +1166,15 @@ void fn_8018F6F8(u8* p) {
 
 }  // extern "C"
 
-// The solver's 4-vector record and the game-side vector built from it (carbody CbVec4, minworld MWV4).
-/* Helper names unproven (CDSolVec, RVec3, CDF, CDVec4, Set, Sol) */
-struct CDSolVec {
-    CDSolVec(void) {}
-    f32 x, y, z, w;
-};
-
-static inline CDSolVec CDSolVec4(f32 x, f32 y, f32 z, f32 w) {
-    CDSolVec v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
-// CDV3: rvec.h's RVec3.
-struct CDF {
-    CDF(f32 a) { v = a; }
-    f32 v;
-};
-
+// The game-side vector built from a solver vector (masslist MLVec4, minworld MWV4). Name unproven.
 struct CDVec4 {
-    CDVec4(CDSolVec s, f32& scratchZ) {
-        CDF f(s.w);
-        scratchZ = s.z;
-        Set(RVec3(s.x, s.y, scratchZ), f);
-    }
-    void Set(const RVec3& p, CDF w_) {
+    CDVec4(MVec4 s) { Set(RVec3(s.x, s.y, s.z), s.W()); }
+    void Set(const RVec3& p, FloatVal w_) {
         x = p.x;
         y = p.y;
         z = p.z;
-        w = w_.v;
+        w = w_;
     }
-    CDSolVec Sol(void) const { return CDSolVec4(x, y, z, w); }
     f32& operator[](int i) { return (&x)[i]; }
     f32 x, y, z, w;
 };
@@ -1235,19 +1210,18 @@ void DetachWheelFromCar(u8* p, int i) {
     if (w->flags & 8) {
         DebugPrint("cardmg: wheel %d is already missing from car %d", i, ((CarBody*)p)->index);
     }
-    CDSolVec* x;  // the car's solver rows (masslist.cpp's CrossSet)
+    MVec4* x;  // the car's solver rows (masslist.cpp's CrossSet)
     WLaunch m;
     GetMassListCx(((CarBody*)p)->index, (u8**)&x);
-    f32 s;
-    CDVec4 c(x[7], s);
+    CDVec4 c(x[7]);
     c[i] *= 0.15f;
-    x[7] = c.Sol();
+    x[7] = MVec4(c.x, c.y, c.z, c.w);
     m.rot = *(WFrame*)&((CarBody*)p)->mtx;
     m.pos = *(WVec3*)w->contact;
     TAddS(&m.pos, &m.pos, &m.rot.row1, 0.3f);
     WVec3 vel;
     ((RigidBody*)p)->VelAt((RVec3*)&vel, (RVec3*)&m.pos);
-    s = w->load;
+    f32 s = w->load;
     if ((f32)__fabs(s) < 5.0f) {
         s = s < 0.0f ? -5.0f : 5.0f;
     }
