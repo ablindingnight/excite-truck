@@ -141,26 +141,15 @@ void RigidBody::ResetState(void) {
     }
 }
 
-// Helper name unproven. Convert one actual moment of inertia with three f32-rounded products.
-static inline void RigidInertiaSI(f32& out, f32 value) {
-    out = 0.305f * (0.305f * (0.4545f * value));
-}
-
-// Helper name unproven. Actual converted mass used by both stored and inverse properties.
-static inline void RigidMassKilograms(f32& out, f32 value) {
-    out = 0.4545f * value;
-}
-
 void RigidBody::SetMass(f32 m, f32 ix, f32 iy, f32 iz) {
     f32 siZ;
     f32 siY;
     f32 siX;
-    f32 kilogramMass;
-    RigidMassKilograms(kilogramMass, m);
+    f32 kilogramMass = 0.4545f * m;
     mass = kilogramMass;
-    RigidInertiaSI(siX, ix);
-    RigidInertiaSI(siY, iy);
-    RigidInertiaSI(siZ, iz);
+    siX = 0.305f * (0.305f * (0.4545f * ix));
+    siY = 0.305f * (0.305f * (0.4545f * iy));
+    siZ = 0.305f * (0.305f * (0.4545f * iz));
     inertia.Set(siX, siY, siZ);
     // Build the inverse diagonal from the SI moments.
     invI.x.Set(1.0f, 0.0f, 0.0f);
