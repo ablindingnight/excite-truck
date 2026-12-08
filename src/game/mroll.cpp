@@ -505,7 +505,7 @@ public:
                     g->sel->SetActive(0);
                     break;
                 default:
-                    fn_802E317C(RollStrings::InvalidState(), g->state, i);
+                    fn_802E317C("JoinLeaveWidget: invalid state %d found on focus group #%d", g->state, i);
                     break;
                 }
                 g->prev = g->state;
@@ -942,12 +942,6 @@ void ColorPick::Draw(void) {
         f32 e = Ease(t);
         f32 cur = this->pos + e * (this->target - this->pos);
         f32 start = x + w * lbl_80563784 - cell * lbl_80563784 - cell * cur;
-        // The swatch colour and its frame.
-        struct Swatch {  /* Helper name unproven */
-            u32 tint;
-            u32 frame;
-            Swatch() : tint(0), frame(0) {}
-        } sw;
         int i;
         for (i = 0; i < this->vehicle->num_colors; i++) {
             f32 sx = start + (f32)i * cell;
@@ -958,21 +952,22 @@ void ColorPick::Draw(void) {
                 }
                 f32 a = Clamp01((d - lbl_80563758) / (w * lbl_80563784 - lbl_80563758));
                 u8 alpha = (s32)(lbl_80563790 * (lbl_80563788 + a * lbl_8056378C));
-                sw.tint = (this->vehicle->colors[i] & 0xFFFFFF) | (alpha << 24);
-                sw.frame = (alpha << 24) | 0xFFFFFF;
+                u32 tints[2];  // the swatch colour and its frame
+                tints[0] = (this->vehicle->colors[i] & 0xFFFFFF) | (alpha << 24);
+                tints[1] = (alpha << 24) | 0xFFFFFF;
                 if (sx > x && sx + cell < x + w) {
-                    fn_802354A0(this->art, sx, y, lbl_80563758, cell, h, 3, sw.tint);
-                    fn_802354A0(this->art, sx, y, lbl_80563758, cell, h, 6, sw.frame);
+                    fn_802354A0(this->art, sx, y, lbl_80563758, cell, h, 3, tints[0]);
+                    fn_802354A0(this->art, sx, y, lbl_80563758, cell, h, 6, tints[1]);
                 } else if (sx > x) {
                     f32 vis = cell - (sx + cell - (x + w));
                     f32 u = vis / cell;
-                    fn_80235758(this->art, 3, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, sw.tint);
-                    fn_80235758(this->art, 6, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, sw.frame);
+                    fn_80235758(this->art, 3, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, tints[0]);
+                    fn_80235758(this->art, 6, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, tints[1]);
                 } else {
                     f32 vis = cell - (x - sx);
                     f32 u = (cell - vis) / cell;
-                    fn_80235758(this->art, 3, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, sw.tint);
-                    fn_80235758(this->art, 6, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, sw.frame);
+                    fn_80235758(this->art, 3, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, tints[0]);
+                    fn_80235758(this->art, 6, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, tints[1]);
                 }
             }
         }
