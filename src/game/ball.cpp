@@ -16,6 +16,7 @@
 #include "game/rigid.h"
 #include "game/shapes.h"
 #include "game/carbody.h"
+#include "game/makeilpos.h"
 #include "game/mathutil.h"
 #include "game/tscale.h"
 #include "game/phobnode.h"
@@ -255,13 +256,11 @@ public:
     RVec3 launch;       // offset 0x224
 };
 
-static inline u32 MakeStartupWord(u32 value) { return value; }
-
 ModuleTag lbl_8055E498;
-extern const u32 lbl_8055E4A0 = MakeStartupWord(0xFFFF0000);
-extern const u32 lbl_8055E4A4 = MakeStartupWord(0xFFFF0000);
+extern const u32 lbl_8055E4A0 = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055E4A4 = MakeILPos(0xFFFF, 0);
 static UnkStatic123 lbl_804348C0;
-extern const u32 lbl_8055E4A8 = MakeStartupWord(0x7F000000);
+extern const u32 lbl_8055E4A8 = MakeILPos(0x7F00, 0);
 
 extern "C" f32 fn_8017D378(void) { return lbl_8055E3C8; }
 
