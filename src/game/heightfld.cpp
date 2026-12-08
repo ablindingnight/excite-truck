@@ -493,9 +493,9 @@ GroundHeader* GenerateHeightField(void) {
             f32 a = 15.0f;
             w = lbl_80446F08.w;
             for (int n = w / 2; n > 16; n /= 2) {
-                h.v = h.v + a * (1.0f + (f32)sin(6.2831855f * ((f32)(z * 2) / n)));
-                h.v = h.v + a * (1.0f + (f32)cos(6.2831855f * ((f32)(x * 2) / n)));
-                a = a * (0.6f * k);
+                h.v += a * (1.0f + (f32)sin(6.2831855f * ((f32)(z * 2) / n)));
+                h.v += a * (1.0f + (f32)cos(6.2831855f * ((f32)(x * 2) / n)));
+                a *= 0.6f * k;
             }
             lbl_80446F08.data[w * x + z] = h.v;
         }
@@ -549,10 +549,7 @@ int fn_801DCE14(u16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s3
         if (mat) {
             *mat = m;
         }
-        f32 inZ = in->z;
-        out->y = h;
-        out->x = in->x;
-        out->z = inZ;
+        out->Set(in->x, h, in->z);
         return 1;
     }
     return 0;
@@ -662,36 +659,29 @@ void fn_801DD3BC(f32* out, int fixed, f32 x, f32 z) {
     Deform* d = &lbl_80446F18[lbl_8055E9A8[0]++];
     d->out = out;
     f32 base = fn_801DCF0C(x, z);
-    f32 h0;
     f32 saved[75];
     for (int i = 0; i < 75; i++) {
         saved[i] = lbl_804424B0[i];
         lbl_804424B0[i] = 0.0f;
     }
-    h0 = fn_801DCF0C(x, z);
+    f32 h0 = fn_801DCF0C(x, z);
     if (!fixed) {
         base = h0;
     }
     int n = 0;
     d->base = h0 + (*out - base);
-    d->terms[0].weight = 0;
-    d->terms[0].k = 0.0f;
-    d->terms[1].weight = 0;
-    d->terms[1].k = 0.0f;
-    d->terms[2].weight = 0;
-    d->terms[2].k = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        d->terms[i].weight = 0;
+        d->terms[i].k = 0.0f;
+    }
     for (int i = 0; i < 75; i++) {
-        int k;
-        f32 dh;
-        f32 m;
-        int j;
         lbl_804424B0[i] = 1.0f;
-        dh = fn_801DCF0C(x, z) - h0;
+        f32 dh = fn_801DCF0C(x, z) - h0;
         if (!(FAbs(dh) <= __float_epsilon[0])) {
             if (n >= 3) {
-                k = -1;
-                m = 0.0f;
-                for (j = 0; j < 3; j++) {
+                int k = -1;
+                f32 m = 0.0f;
+                for (int j = 0; j < 3; j++) {
                     if (k < 0 || (f32)DAbs(d->terms[j].k) < (f32)DAbs(m)) {
                         k = j;
                         m = d->terms[j].k;
@@ -703,8 +693,8 @@ void fn_801DD3BC(f32* out, int fixed, f32 x, f32 z) {
                 }
             } else if (n < 3) {
                 d->terms[n].weight = i;
+                d->terms[n].k = dh;
                 n++;
-                d->terms[n - 1].k = dh;
             }
         }
         lbl_804424B0[i] = 0.0f;
@@ -764,13 +754,12 @@ int fn_801DDA84(void* q, f32 x, f32 z, s32* out, f32 thr, int max) {
     int tx = ix / 32;
     int tz = iz / 32;
     int lx = ix - tx * 32;
-    int n;
     int lz = iz - tz * 32;
     GTile* t = TileAt(g, tx, tz);
     if (!t) {
         return 0;
     }
-    n = 0;
+    int n = 0;
     s32 li = t->layer;
     if (li >= 0) {
         GLayer* l = &lbl_8055E990->layers[li];
@@ -788,41 +777,29 @@ int fn_801DDA84(void* q, f32 x, f32 z, s32* out, f32 thr, int max) {
 }
 
 f32 fn_801DDC8C(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unused here; retail r3)
-    f32 h;
-    f32 fz;
-    GroundHeader* g;
-    g = lbl_8055E990;
+    GroundHeader* g = lbl_8055E990;
     if (!g->tiled) {
         return 0.0f;
     }
-    f32 fx;
-    int iz;
-    int tx;
-    int lz;
-    int ix;
-    fx = g->scaleX * (x + g->offX);
-    int lx;
-    fz = (z + g->offZ) * g->scaleZ;
-    ix = Round(fx);
-    iz = Round(fz);
-    int tz;
+    f32 fx = g->scaleX * (x + g->offX);
+    f32 fz = g->scaleZ * (z + g->offZ);
+    int ix = Round(fx);
+    int iz = Round(fz);
     if (ix < 0 || iz < 0) {
         return 0.0f;
     }
-    tx = ix / 32;
-    GTile* t;
-    tz = iz / 32;
-    lx = ix - tx * 32;
-    lz = iz - 32 * tz;
-    t = TileAt(g, tx, tz);
+    int tx = ix / 32;
+    int tz = iz / 32;
+    int lx = ix - tx * 32;
+    int lz = iz - tz * 32;
+    GTile* t = TileAt(g, tx, tz);
     if (!t) {
         return 0.0f;
     }
-    h = 0.0f;
+    f32 h = 0.0f;
     s32 li = t->layer;
     if (li >= 0) {
-        GLayer* l;
-        l = &lbl_8055E990->layers[li];
+        GLayer* l = &lbl_8055E990->layers[li];
         for (;;) {
             f32 v = l->base + l->scale * l->h[lx][lz];
             h += v * lbl_804425DC[l->weight];
