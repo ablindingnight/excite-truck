@@ -48,10 +48,7 @@ static inline void AddTri(int n) {
 
 static inline int AlphaByte(const f32& a) {
     int v = (int)(255.0f * a);
-    v = v > 0 ? v : 0;
-    int c = 0xFF;
-    c = v < 0xFF ? v : c;
-    return c;
+    return MinI(MaxI(v, 0), 0xFF);
 }
 
 extern "C" {
