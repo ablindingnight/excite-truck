@@ -60,17 +60,7 @@ const char* AchievementsGetLevelModel(int cat, int level);
 
 extern "C" int fn_801345D8(char* buf, int n, const char* fmt, ...);
 
-// Copies at most n characters, always terminating.
-static inline void CopyName(const char* src, int n, char* dst) {
-    char* d = dst;
-    int left = n;
-    while ((*d++ = *src++) != 0) {
-        if (--left <= 0) {
-            d[-1] = 0;
-            break;
-        }
-    }
-}
+#include "game/strcopy.h"
 
 // Shows one trophy: its model name and its level caption.
 static inline void SetTrophy(u8* self, s32 cat, s32 level) {
@@ -78,7 +68,7 @@ static inline void SetTrophy(u8* self, s32 cat, s32 level) {
     S32(m, 0x4C) = level;
     const char* name = AchievementsGetLevelModel(cat, level);
     if (name) {
-        CopyName(name, 50, (char*)(m + 0x4));
+        SafeStrCopy((char*)(m + 0x4), name, 50);
     } else {
         U8(m, 0x4) = 0;
     }
@@ -413,7 +403,7 @@ int DrawAchievementTrophyView(u8* p) {
     view.levelNum = level;
     const char* model = AchievementsGetLevelModel(cat, level);
     if (model) {
-        CopyName(model, 50, view.model);
+        SafeStrCopy(view.model, model, 50);
     } else {
         view.model[0] = 0;
     }
@@ -467,7 +457,7 @@ static inline void TrophyViewShow(AchievementTrophyModel* v, u8* row) {
     v->levelNum = lvl;
     const char* model = AchievementsGetLevelModel(cat, lvl);
     if (model) {
-        CopyName(model, 50, v->model);
+        SafeStrCopy(v->model, model, 50);
     } else {
         v->model[0] = 0;
     }
@@ -710,7 +700,7 @@ static inline void CatName(const char* s, int n, char* d) {
         d++;
     }
     if (n > 0) {
-        CopyName(s, n, d);
+        SafeStrCopy(d, s, n);
     }
 }
 
@@ -729,7 +719,7 @@ inline void AchievementTrophyModel::Load(const char* name) {
     }
     if (*name && strlen(name)) {
         char buf[64];
-        CopyName("*uiaction.res/", 64, buf);
+        SafeStrCopy(buf, "*uiaction.res/", 64);
         CatName(name, 64, buf);
         if (strrchr(buf, '.')) {
             char* dot = strrchr(buf, '.');
