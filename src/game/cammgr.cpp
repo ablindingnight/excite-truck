@@ -14,7 +14,6 @@
 #include "game/centerline.h"
 #include "game/math_types.h"
 
-struct CameraConstant { f32 value; };
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
@@ -22,13 +21,6 @@ struct CameraConstant { f32 value; };
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
-extern "C" const f32 lbl_80563C44;
-extern "C" const f32 lbl_80563C48;
-extern "C" const f32 lbl_80563C4C;
-extern "C" const f32 lbl_80563C50;
-extern "C" const f32 lbl_80563C6C;
-extern "C" const f32 lbl_80563C98;
-extern "C" const f32 lbl_80563C9C;
 
 class VD {
 public:
@@ -108,22 +100,6 @@ extern f32 lbl_80499980[];
 extern u8 lbl_8055F488;
 extern f32 lbl_8055F484;
 
-// The first camera literal occupies an initialized slot in the retail constant pool.
-#ifdef __MWERKS__
-#pragma push
-#pragma explicit_zero_data on
-#endif
-extern "C" const CameraConstant lbl_80563C20 = {0.0f};
-#ifdef __MWERKS__
-#pragma pop
-#endif
-
-extern "C" const CameraConstant lbl_80563C24 = {0.017453292f};
-extern "C" const CameraConstant lbl_80563C28 = {-1.0f};
-extern "C" const CameraConstant lbl_80563C2C = {1.0f};
-extern "C" const CameraConstant lbl_80563C30 = {-2.0f};
-extern "C" const CameraConstant lbl_80563C34 = {3.0f};
-
 extern "C" {
 
 u8* fn_80265DD8(u8* p) {
@@ -132,7 +108,7 @@ u8* fn_80265DD8(u8* p) {
 }
 
 void fn_80265E08(u8* p) {
-    f32 z = lbl_80563C20.value;
+    f32 z = 0.0f;
     U32(p, 0x0) = 0;
     F32(p, 0x14) = z;
     F32(p, 0x10) = z;
@@ -144,8 +120,8 @@ void fn_80265E08(u8* p) {
 void fn_80265E2C(void) {
     ShakeEntry* e = lbl_804999A0;
     for (int i = 0; i < 100; i++) {
-        e->x = lbl_80563C24.value * fn_80129DC4(6, -lbl_8055C4E0, lbl_8055C4E0);
-        e->y = lbl_80563C24.value * fn_80129DC4(6, -lbl_8055C4E4, lbl_8055C4E4);
+        e->x = 0.017453292f * fn_80129DC4(6, -lbl_8055C4E0, lbl_8055C4E0);
+        e->y = 0.017453292f * fn_80129DC4(6, -lbl_8055C4E4, lbl_8055C4E4);
         e->n = fn_80129D90(6, lbl_8055C4E8, lbl_8055C4EC);
         e++;
     }
@@ -163,19 +139,19 @@ struct CamShake {
 };
 
 static inline f32 ShakeEase(f32 x) {
-    if (x < lbl_80563C28.value) {
-        return lbl_80563C28.value;
+    if (x < -1.0f) {
+        return -1.0f;
     }
-    if (x > lbl_80563C2C.value) {
-        return lbl_80563C2C.value;
+    if (x > 1.0f) {
+        return 1.0f;
     }
-    if (x > lbl_80563C20.value) {
-        const f32 cubic = lbl_80563C30.value * x;
-        const f32 quadratic = lbl_80563C34.value * x;
+    if (x > 0.0f) {
+        const f32 cubic = -2.0f * x;
+        const f32 quadratic = 3.0f * x;
         return cubic * x * x + quadratic * x;
     }
-    const f32 cubic = lbl_80563C30.value * x;
-    const f32 quadratic = lbl_80563C34.value * x;
+    const f32 cubic = -2.0f * x;
+    const f32 quadratic = 3.0f * x;
     return cubic * x * x - quadratic * x;
 }
 
@@ -223,7 +199,7 @@ void fn_80266150(u8* p) {
     U32(p, 0x4) = 0;
     U32(p, 0x0) = 0;
     F32(p, 0x8) = lbl_8055C4C0;
-    F32(p, 0xC) = lbl_80563C2C.value;
+    F32(p, 0xC) = 1.0f;
 }
 
 extern f32 lbl_8055C4BC;  // funky fov scale
@@ -231,8 +207,8 @@ extern s32 lbl_8055C4B4;  // funky fov ease start time
 extern s32 lbl_8055C4B8;  // funky fov ease end time
 
 static inline f32 ClampF(f32 x) {
-    x = lbl_80563C2C.value < x ? lbl_80563C2C.value : x;
-    return x > lbl_80563C20.value ? x : lbl_80563C20.value;
+    x = 1.0f < x ? 1.0f : x;
+    return x > 0.0f ? x : 0.0f;
 }
 
 // "funky_fov": on a camera cut, aim the view angle at a scaled (capped) fov, then ease toward it.
@@ -243,8 +219,6 @@ struct FunkyFov {
     f32 t;       // offset 0xC
 };
 
-// Helper name unproven: the clamped value arrives as a parameter, so it stays the left operand of the multiply.
-static inline f32 FovRemap(f32 t) { return lbl_80563C20.value + t * lbl_80563C2C.value; }
 void fn_80266170(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     if (fresh) {
         f->last = now;
@@ -261,11 +235,11 @@ void fn_80266170(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     f32 a = f->acc;
     e = lbl_8055C4B8;
     f32 st = lbl_8055C4B4;
-    f32 hi = lbl_80563C2C.value;
+    f32 hi = 1.0f;
     f32 x = (a - st) / (e - st);
     x = hi < x ? hi : x;
-    x = x > lbl_80563C20.value ? x : lbl_80563C20.value;
-    f->t = ShakeEase(FovRemap(x));
+    x = x > 0.0f ? x : 0.0f;
+    f->t = ShakeEase(LerpT(x, 0.0f, 1.0f));
 }
 
 extern f32 lbl_8055C4C4;
@@ -274,7 +248,7 @@ extern f32 lbl_8055C4C4;
 void CalculateEasedPosition(u8* p, f32* out, const f32* from, const f32* dir, const f32* to) {
     f32 d = PSVECDistance((const Vec*)from, (const Vec*)to) - lbl_8055C4C4;
     f32 k = F32(p, 0xC);
-    f32 t = lbl_80563C20.value + k * (d - lbl_80563C20.value);
+    f32 t = LerpT(k, 0.0f, d);
     f32 x = from[0] + dir[0] * t;
     f32 y = from[1] + dir[1] * t;
     f32 z = from[2] + dir[2] * t;
@@ -333,19 +307,11 @@ extern "C" {
 int fn_8026B0C0(int view);
 double sin(double x);
 double cos(double x);
-extern const f32 lbl_80563C40;  // smallest rotation
-extern const f32 lbl_80563CA0;  // smallest shake
-extern const f32 lbl_80563CA4;  // 2 pi
-extern const f32 lbl_80563CA8;
-extern const f32 lbl_80563CAC;  // base frequency
-extern const f32 lbl_80563CB0;  // jitter range
-extern const f32 lbl_80563CB4;
-extern const f32 lbl_80563CB8;  // wave weight
 
 // Rotation from the rotation vector w (axis * angle), Rodrigues' formula; identity for a tiny angle.
 static inline void ShakeRot(ShakeMat* r, const RVec3& w) {
     f32 a = PSVECMag((const Vec*)&w.x);
-    if (a > lbl_80563C40) {
+    if (a > 0.0001f) {
         f32 c;
         f32 zz;
         f32 yy;
@@ -358,7 +324,7 @@ static inline void ShakeRot(ShakeMat* r, const RVec3& w) {
         f32 y;
         f32 x;
         f32 z;
-        inv = lbl_80563C2C.value / a;
+        inv = 1.0f / a;
         x = inv * w.x;
         y = inv * w.y;
         z = inv * w.z;
@@ -367,7 +333,7 @@ static inline void ShakeRot(ShakeMat* r, const RVec3& w) {
         xx = x * x;
         yy = y * y;
         zz = z * z;
-        k = lbl_80563C2C.value - c;
+        k = 1.0f - c;
         r->m[0][0] = c + k * xx;
         r->m[0][1] = y * (k * x) + s * z;
         r->m[0][2] = z * (k * x) - s * y;
@@ -380,15 +346,15 @@ static inline void ShakeRot(ShakeMat* r, const RVec3& w) {
         r->m[2][1] = z * (k * y) - s * x;
         r->m[2][2] = zDiag;
     } else {
-        r->m[0][0] = lbl_80563C2C.value;
-        r->m[0][1] = lbl_80563C20.value;
-        r->m[0][2] = lbl_80563C20.value;
-        r->m[1][0] = lbl_80563C20.value;
-        r->m[1][1] = lbl_80563C2C.value;
-        r->m[1][2] = lbl_80563C20.value;
-        r->m[2][0] = lbl_80563C20.value;
-        r->m[2][1] = lbl_80563C20.value;
-        r->m[2][2] = lbl_80563C2C.value;
+        r->m[0][0] = 1.0f;
+        r->m[0][1] = 0.0f;
+        r->m[0][2] = 0.0f;
+        r->m[1][0] = 0.0f;
+        r->m[1][1] = 1.0f;
+        r->m[1][2] = 0.0f;
+        r->m[2][0] = 0.0f;
+        r->m[2][1] = 0.0f;
+        r->m[2][2] = 1.0f;
     }
 }
 
@@ -462,7 +428,7 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, u8*
         CamTrackPos rat;
         fn_80136594(&rat, trk, &rxz);
         f32 d = (rat.seg->dist + rat.seg->len * rat.t) - camDist;
-        if (d < lbl_80563C20.value) {
+        if (d < 0.0f) {
             u32 lap = trk->il.seg ? trk->il.seg->type : 3;
             d += trk->line->len[lap];
         }
@@ -476,9 +442,9 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, u8*
     }
     if (near) {
         f32 a = InvLerp(lbl_8055C4D0, lbl_8055C4D4, F32(near, 0x25CC));
-        f32 ka = FovRemap(ClampF(a));
-        f32 b = (best - lbl_8055F49C) / (lbl_80563C20.value - lbl_8055F49C);
-        f32 k = ka * FovRemap(ClampF(b));
+        f32 ka = LerpT(ClampF(a), 0.0f, 1.0f);
+        f32 b = Unlerp(best, lbl_8055F49C, 0.0f);
+        f32 k = ka * LerpT(ClampF(b), 0.0f, 1.0f);
         f32 move = lbl_8055C4D8 * k;
         f32 turn = lbl_8055C4DC * k;
         if (lbl_8055F498) {
@@ -521,7 +487,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
         CamTrackPos rat;
         fn_80136594(&rat, trk, &rxz);
         f32 d = (rat.seg->dist + rat.seg->len * rat.t) - camDist;
-        if (d < lbl_80563C20.value) {
+        if (d < 0.0f) {
             u32 lap = trk->il.seg ? trk->il.seg->type : 3;
             d += trk->line->len[lap];
         }
@@ -535,9 +501,9 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     }
     if (near) {
         f32 a = InvLerp(lbl_8055C4D0, lbl_8055C4D4, F32(near, 0x25CC));
-        f32 ka = FovRemap(ClampF(a));
-        f32 b = (best - lbl_8055F49C) / (lbl_80563C20.value - lbl_8055F49C);
-        f32 k = ka * FovRemap(ClampF(b));
+        f32 ka = LerpT(ClampF(a), 0.0f, 1.0f);
+        f32 b = Unlerp(best, lbl_8055F49C, 0.0f);
+        f32 k = ka * LerpT(ClampF(b), 0.0f, 1.0f);
         f32 move = lbl_8055C4D8 * k;
         f32 turn = lbl_8055C4DC * k;
         if (lbl_8055F498) {
@@ -569,12 +535,12 @@ void fn_802670A0(CamView* p, int idx) {
 }
 
 void fn_80267130(CamView* p) {
-    f32 t = (p->fov - lbl_80563C44) / lbl_80563C48;
-    f32 c = (lbl_80563C2C.value < t) ? lbl_80563C2C.value : t;
-    c = (c > lbl_80563C20.value) ? c : lbl_80563C20.value;
-    f32 k = lbl_80563C4C;
-    p->nearZ = lbl_80563C34.value + c * k;
-    p->farZ = lbl_8055F484 * (fn_80178CA4() == 1 ? lbl_80563C2C.value : lbl_80563C50);
+    f32 t = (p->fov - 0.3926991f) / 0.7853981f;
+    f32 c = (1.0f < t) ? 1.0f : t;
+    c = (c > 0.0f) ? c : 0.0f;
+    f32 k = -2.5f;
+    p->nearZ = 3.0f + c * k;
+    p->farZ = lbl_8055F484 * (fn_80178CA4() == 1 ? 1.0f : 0.8f);
 }
 
 // KFrame: common.h's PlainValMatrix.
@@ -605,7 +571,7 @@ void AdjustCameraNearPlane(CamView* p) {
     f32 s = nearZ * p->tanHalf;
     f32 hx = s / lbl_8055D020;
     f32 hy = ((f32)p->h * s) / (f32)p->w;
-    f32 lift = lbl_80563C20.value;
+    f32 lift = 0.0f;
     for (int i = 0; i < 4; i++) {
         f32 cx = (i & 1) ? hx : -hx;
         f32 cy = (i & 2) ? hy : -hy;
@@ -636,7 +602,6 @@ u32 AllocateVolumeHandle(const char* name);  // mixer volume handle
 VD* fn_80207848(const char* file, int flags);  // load a sound
 void RegisterEventHandler(void* handler, int type);
 int fn_8026A554(s32* p);
-extern const f32 lbl_80563C54;  // default view angle
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
 /// volume handle and the cheer sound, then resets. phob's start-up passes the view count (the clamp result is built
@@ -647,79 +612,79 @@ void InitializeCameraManager(int /* nViews */) {
     for (int i = 0; i < 4;) {
         memset(c, 0, 0x228);
         c->w0 = i++;
-        c->f8 = lbl_80563C20.value;
-        c->fC = lbl_80563C20.value;
+        c->f8 = 0.0f;
+        c->fC = 0.0f;
         c->nextTarget = 0;
         c->target = 0;
         c->nextMode = 10;
         c->mode = 10;
-        c->v28.v[0] = lbl_80563C20.value;
-        c->v28.v[1] = lbl_80563C2C.value;
-        c->v28.v[2] = lbl_80563C20.value;
-        c->v34.v[0] = lbl_80563C20.value;
-        c->v34.v[1] = lbl_80563C20.value;
-        c->v34.v[2] = lbl_80563C20.value;
+        c->v28.v[0] = 0.0f;
+        c->v28.v[1] = 1.0f;
+        c->v28.v[2] = 0.0f;
+        c->v34.v[0] = 0.0f;
+        c->v34.v[1] = 0.0f;
+        c->v34.v[2] = 0.0f;
         c->b138 = 1;
-        c->pose.rot.m[0] = lbl_80563C2C.value;
-        c->pose.rot.m[1] = lbl_80563C20.value;
-        c->pose.rot.m[2] = lbl_80563C20.value;
-        c->pose.rot.m[3] = lbl_80563C20.value;
-        c->pose.rot.m[4] = lbl_80563C2C.value;
-        c->pose.rot.m[5] = lbl_80563C20.value;
-        c->pose.rot.m[6] = lbl_80563C20.value;
-        c->pose.rot.m[7] = lbl_80563C20.value;
-        c->pose.rot.m[8] = lbl_80563C2C.value;
-        c->pose.pos.v[0] = lbl_80563C20.value;
-        c->pose.pos.v[1] = lbl_80563C20.value;
-        c->pose.pos.v[2] = lbl_80563C20.value;
+        c->pose.rot.m[0] = 1.0f;
+        c->pose.rot.m[1] = 0.0f;
+        c->pose.rot.m[2] = 0.0f;
+        c->pose.rot.m[3] = 0.0f;
+        c->pose.rot.m[4] = 1.0f;
+        c->pose.rot.m[5] = 0.0f;
+        c->pose.rot.m[6] = 0.0f;
+        c->pose.rot.m[7] = 0.0f;
+        c->pose.rot.m[8] = 1.0f;
+        c->pose.pos.v[0] = 0.0f;
+        c->pose.pos.v[1] = 0.0f;
+        c->pose.pos.v[2] = 0.0f;
         c->lastPose = c->pose;
-        c->vel.v[0] = lbl_80563C20.value;
-        c->vel.v[1] = lbl_80563C20.value;
-        c->vel.v[2] = lbl_80563C20.value;
-        c->carVel.v[0] = lbl_80563C20.value;
-        c->carVel.v[1] = lbl_80563C20.value;
-        c->carVel.v[2] = lbl_80563C20.value;
-        c->poseF0.rot.m[0] = lbl_80563C2C.value;
-        c->poseF0.rot.m[1] = lbl_80563C20.value;
-        c->poseF0.rot.m[2] = lbl_80563C20.value;
-        c->poseF0.rot.m[3] = lbl_80563C20.value;
-        c->poseF0.rot.m[4] = lbl_80563C2C.value;
-        c->poseF0.rot.m[5] = lbl_80563C20.value;
-        c->poseF0.rot.m[6] = lbl_80563C20.value;
-        c->poseF0.rot.m[7] = lbl_80563C20.value;
-        c->poseF0.rot.m[8] = lbl_80563C2C.value;
-        c->poseF0.pos.v[0] = lbl_80563C20.value;
-        c->poseF0.pos.v[1] = lbl_80563C20.value;
-        c->poseF0.pos.v[2] = lbl_80563C20.value;
-        c->carFrame.rot.m[0] = lbl_80563C2C.value;
-        c->carFrame.rot.m[1] = lbl_80563C20.value;
-        c->carFrame.rot.m[2] = lbl_80563C20.value;
-        c->carFrame.rot.m[3] = lbl_80563C20.value;
-        c->carFrame.rot.m[4] = lbl_80563C2C.value;
-        c->carFrame.rot.m[5] = lbl_80563C20.value;
-        c->carFrame.rot.m[6] = lbl_80563C20.value;
-        c->carFrame.rot.m[7] = lbl_80563C20.value;
-        c->carFrame.rot.m[8] = lbl_80563C2C.value;
-        c->carFrame.pos.v[0] = lbl_80563C20.value;
-        c->carFrame.pos.v[1] = lbl_80563C20.value;
-        c->carFrame.pos.v[2] = lbl_80563C20.value;
+        c->vel.v[0] = 0.0f;
+        c->vel.v[1] = 0.0f;
+        c->vel.v[2] = 0.0f;
+        c->carVel.v[0] = 0.0f;
+        c->carVel.v[1] = 0.0f;
+        c->carVel.v[2] = 0.0f;
+        c->poseF0.rot.m[0] = 1.0f;
+        c->poseF0.rot.m[1] = 0.0f;
+        c->poseF0.rot.m[2] = 0.0f;
+        c->poseF0.rot.m[3] = 0.0f;
+        c->poseF0.rot.m[4] = 1.0f;
+        c->poseF0.rot.m[5] = 0.0f;
+        c->poseF0.rot.m[6] = 0.0f;
+        c->poseF0.rot.m[7] = 0.0f;
+        c->poseF0.rot.m[8] = 1.0f;
+        c->poseF0.pos.v[0] = 0.0f;
+        c->poseF0.pos.v[1] = 0.0f;
+        c->poseF0.pos.v[2] = 0.0f;
+        c->carFrame.rot.m[0] = 1.0f;
+        c->carFrame.rot.m[1] = 0.0f;
+        c->carFrame.rot.m[2] = 0.0f;
+        c->carFrame.rot.m[3] = 0.0f;
+        c->carFrame.rot.m[4] = 1.0f;
+        c->carFrame.rot.m[5] = 0.0f;
+        c->carFrame.rot.m[6] = 0.0f;
+        c->carFrame.rot.m[7] = 0.0f;
+        c->carFrame.rot.m[8] = 1.0f;
+        c->carFrame.pos.v[0] = 0.0f;
+        c->carFrame.pos.v[1] = 0.0f;
+        c->carFrame.pos.v[2] = 0.0f;
         c->car = 0;
         c->lastCar = 0;
         c->w4 = 10;
         c->w1C = 10;
-        c->saved.rot.m[0] = lbl_80563C2C.value;
-        c->saved.rot.m[1] = lbl_80563C20.value;
-        c->saved.rot.m[2] = lbl_80563C20.value;
-        c->saved.rot.m[3] = lbl_80563C20.value;
-        c->saved.rot.m[4] = lbl_80563C2C.value;
-        c->saved.rot.m[5] = lbl_80563C20.value;
-        c->saved.rot.m[6] = lbl_80563C20.value;
-        c->saved.rot.m[7] = lbl_80563C20.value;
-        c->saved.rot.m[8] = lbl_80563C2C.value;
-        c->saved.pos.v[0] = lbl_80563C20.value;
-        c->saved.pos.v[1] = lbl_80563C20.value;
-        c->saved.pos.v[2] = lbl_80563C20.value;
-        c->f1D4 = lbl_80563C54;
+        c->saved.rot.m[0] = 1.0f;
+        c->saved.rot.m[1] = 0.0f;
+        c->saved.rot.m[2] = 0.0f;
+        c->saved.rot.m[3] = 0.0f;
+        c->saved.rot.m[4] = 1.0f;
+        c->saved.rot.m[5] = 0.0f;
+        c->saved.rot.m[6] = 0.0f;
+        c->saved.rot.m[7] = 0.0f;
+        c->saved.rot.m[8] = 1.0f;
+        c->saved.pos.v[0] = 0.0f;
+        c->saved.pos.v[1] = 0.0f;
+        c->saved.pos.v[2] = 0.0f;
+        c->f1D4 = 1.1780972f;
         c++;
     }
     fn_80276B8C();
@@ -741,11 +706,6 @@ void SetVolumeClamped(u32 handle, f32 vol);
 void fn_80270484(void);
 void fn_80268B94(s32 v);
 extern f32 lbl_8055F48C;
-extern const f32 lbl_80563C54;  // default view angle
-extern const f32 lbl_80563C58;
-extern const f32 lbl_80563C5C;
-extern const f32 lbl_80563C60;
-extern const f32 lbl_80563C64;
 
 // Resets the four players' camera records, the shake table, the split-screen rects and the shake levels.
 #pragma push
@@ -754,71 +714,71 @@ void InitializeCameraStructures(void) {
     fn_802733C8();
     CamRec* c = lbl_80499080;
     for (int i = 0; i < 4; i++) {
-        c->f8 = lbl_80563C20.value;
-        c->fC = lbl_80563C20.value;
+        c->f8 = 0.0f;
+        c->fC = 0.0f;
         c->lastCar = 0;
         c->lastFrame = -1;
         c->b138 = 1;
         c->b139 = 1;
-        c->f13C = lbl_80563C20.value;
-        c->eye.v[0] = lbl_80563C20.value;
-        c->eye.v[1] = lbl_80563C20.value;
-        c->eye.v[2] = lbl_80563C20.value;
-        c->v28.v[0] = lbl_80563C20.value;
-        c->v28.v[1] = lbl_80563C2C.value;
-        c->v28.v[2] = lbl_80563C20.value;
+        c->f13C = 0.0f;
+        c->eye.v[0] = 0.0f;
+        c->eye.v[1] = 0.0f;
+        c->eye.v[2] = 0.0f;
+        c->v28.v[0] = 0.0f;
+        c->v28.v[1] = 1.0f;
+        c->v28.v[2] = 0.0f;
         c->w148 = 0;
-        c->f194 = lbl_80563C54;
+        c->f194 = 1.1780972f;
         fn_80265E08((u8*)&c->w160);
         fn_80266150((u8*)&c->w178);
-        c->f158 = lbl_80563C58;
+        c->f158 = -100.0f;
         c->f15C = i;
-        c->f198 = lbl_80563C20.value;
-        c->f19C = lbl_80563C20.value;
+        c->f198 = 0.0f;
+        c->f19C = 0.0f;
         c->w14C = -1;
         c->w150 = -1;
         if (!fn_801796B4()) {
             CamPose id;
-            id.rot.m[0] = lbl_80563C2C.value;
-            id.rot.m[1] = lbl_80563C20.value;
-            id.rot.m[2] = lbl_80563C20.value;
-            id.rot.m[3] = lbl_80563C20.value;
-            id.rot.m[4] = lbl_80563C2C.value;
-            id.rot.m[5] = lbl_80563C20.value;
-            id.rot.m[6] = lbl_80563C20.value;
-            id.rot.m[7] = lbl_80563C20.value;
-            id.rot.m[8] = lbl_80563C2C.value;
-            id.pos.v[0] = lbl_80563C20.value;
-            id.pos.v[1] = lbl_80563C20.value;
-            id.pos.v[2] = lbl_80563C20.value;
+            id.rot.m[0] = 1.0f;
+            id.rot.m[1] = 0.0f;
+            id.rot.m[2] = 0.0f;
+            id.rot.m[3] = 0.0f;
+            id.rot.m[4] = 1.0f;
+            id.rot.m[5] = 0.0f;
+            id.rot.m[6] = 0.0f;
+            id.rot.m[7] = 0.0f;
+            id.rot.m[8] = 1.0f;
+            id.pos.v[0] = 0.0f;
+            id.pos.v[1] = 0.0f;
+            id.pos.v[2] = 0.0f;
             fn_80276BE4((u8*)&c->saved, (u8*)&c->f1D4);
         }
         fn_801E9DC4((u8*)&c->h1EC);
-        c->prev.pose.rot.m[0] = lbl_80563C2C.value;
-        c->prev.pose.rot.m[1] = lbl_80563C20.value;
-        c->prev.pose.rot.m[2] = lbl_80563C20.value;
-        c->prev.pose.rot.m[3] = lbl_80563C20.value;
-        c->prev.pose.rot.m[4] = lbl_80563C2C.value;
-        c->prev.pose.rot.m[5] = lbl_80563C20.value;
-        c->prev.pose.rot.m[6] = lbl_80563C20.value;
-        c->prev.pose.rot.m[7] = lbl_80563C20.value;
-        c->prev.pose.rot.m[8] = lbl_80563C2C.value;
-        c->prev.pose.pos.v[0] = lbl_80563C20.value;
-        c->prev.pose.pos.v[1] = lbl_80563C20.value;
-        c->prev.pose.pos.v[2] = lbl_80563C20.value;
-        c->prev.fov = lbl_80563C5C;
-        c->prev.start = lbl_80563C60;
+        c->prev.pose.rot.m[0] = 1.0f;
+        c->prev.pose.rot.m[1] = 0.0f;
+        c->prev.pose.rot.m[2] = 0.0f;
+        c->prev.pose.rot.m[3] = 0.0f;
+        c->prev.pose.rot.m[4] = 1.0f;
+        c->prev.pose.rot.m[5] = 0.0f;
+        c->prev.pose.rot.m[6] = 0.0f;
+        c->prev.pose.rot.m[7] = 0.0f;
+        c->prev.pose.rot.m[8] = 1.0f;
+        c->prev.pose.pos.v[0] = 0.0f;
+        c->prev.pose.pos.v[1] = 0.0f;
+        c->prev.pose.pos.v[2] = 0.0f;
+        c->prev.fov = 1.5707964f;
+        c->prev.start = -1000.0f;
         c++;
     }
     lbl_8055F488 = 0;
-    lbl_8055F48C = lbl_80563C64;
-    SetVolumeClamped(lbl_8055F494, lbl_80563C2C.value);
+    lbl_8055F48C = -999.0f;
+    SetVolumeClamped(lbl_8055F494, 1.0f);
     fn_80265E2C();
     fn_80268B94(0);
     fn_80270484();
     f32* q = lbl_80499980;
     for (int i = 0; i < 8; i++) {
-        *q++ = lbl_80563C20.value;
+        *q++ = 0.0f;
     }
 }
 #pragma pop
@@ -859,11 +819,6 @@ void UpdateChaseCameraShake(CamRec* c, int idx);
 extern s32 lbl_8055E3C4;  // frame counter
 extern f32 lbl_8055E460;  // tick alpha
 extern u8 lbl_8055F480;
-extern const f32 lbl_80563C68;  // default fov
-extern const f32 lbl_80563C70;
-extern const f32 lbl_80563C74;
-extern const f32 lbl_80563C78;
-extern const f32 lbl_80563C7C;  // shake decay per frame
 
 // Per-frame camera update for player idx: run the current camera type, blend from last frame's pose by the
 // tick alpha, and fill the view (pose, fov, rumble, flags). The shake levels decay unless paused.
@@ -876,7 +831,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
         return;
     }
     CamRec* c = (CamRec*)fn_80267EE4(idx);
-    c->f1A0 = lbl_80563C28.value;
+    c->f1A0 = -1.0f;
     fn_8026B768(c->target, idx);
     if (lbl_8055E3C4 != c->lastFrame) {
         c->lastPose = c->pose;
@@ -889,7 +844,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     lbl_8055F480 = 0;
     c->target = c->nextTarget;
     c->mode = c->nextMode;
-    c->fov = lbl_80563C68;
+    c->fov = 1.701696f;
     c->car = fn_8017960C(c->target);
     f32 pos[3];
     pos[0] = c->pose.pos.v[0];
@@ -925,7 +880,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
         *(CamPose*)view = c->pose;
     }
     view->fov = c->fov;
-    view->tanHalf = tan(lbl_80563C6C * c->fov);
+    view->tanHalf = tan(0.5f * c->fov);
     f32 rumble;
     f32 r;
     if (!fn_801769F8()) {
@@ -940,15 +895,15 @@ void UpdateCameraTracking(CamView* view, int idx) {
             }
             if (chase) {
                 r = fn_801B8950(c->target);
-                f32 k = ((f32)__fabs(PSVECDotProduct((const Vec*)&c->pose.rot.m[6], (const Vec*)&c->carFrame.rot.m[6])) - lbl_80563C70) / lbl_80563C74;
-                k = (lbl_80563C2C.value < k) ? lbl_80563C2C.value : k;
-                k = (k > lbl_80563C20.value) ? k : lbl_80563C20.value;
-                rumble = r * (lbl_80563C2C.value + k * lbl_80563C78);
+                f32 k = ((f32)__fabs(PSVECDotProduct((const Vec*)&c->pose.rot.m[6], (const Vec*)&c->carFrame.rot.m[6])) - 0.97f) / -0.100000024f;
+                k = (1.0f < k) ? 1.0f : k;
+                k = (k > 0.0f) ? k : 0.0f;
+                rumble = r * LerpT(k, 1.0f, 0.5f);
                 goto done;
             }
         }
     }
-    rumble = lbl_80563C20.value;
+    rumble = 0.0f;
 done:
     view->rumble = rumble;
     view->f54 = c->f1A0;
@@ -967,8 +922,8 @@ done:
     }
     if (!fn_801769F8()) {
         for (int i = 0; i < 8; i++) {
-            f32 v = lbl_80499980[i] - lbl_80563C7C;
-            lbl_80499980[i] = (lbl_80563C20.value > v) ? lbl_80563C20.value : v;
+            f32 v = lbl_80499980[i] - 0.016683351f;
+            lbl_80499980[i] = (0.0f > v) ? 0.0f : v;
         }
     }
     fn_80267130(view);
@@ -980,7 +935,7 @@ void fn_80267E40(u32 id, f32 strength) {
     f32 now = lbl_8055E3C8;
     for (int i = 0; i < 4; i++) {
         CamRec* c = (CamRec*)fn_80267EE4(i);
-        if ((u32)c->car == id && strength > c->f154 * (lbl_80563C2C.value - (now - c->f158) / lbl_80563C6C)) {
+        if ((u32)c->car == id && strength > c->f154 * (1.0f - (now - c->f158) / 0.5f)) {
             c->f158 = now;
             c->f154 = strength;
             return;
@@ -998,20 +953,16 @@ extern "C" {
 u32 fn_802E2C20(void);
 void fn_801769EC(void);
 void ApplyEulerAngles(CamMat3* out, const f32* euler);
-extern const f32 lbl_80563C64;  // "no crash" time
-extern const f32 lbl_80563C80;  // ms to s
-extern const f32 lbl_80563C84;  // fade back in after
-extern const f32 lbl_80563C88;  // 360
 extern f32 lbl_8055F48C;        // crash start time
 
 // Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
 // other way) and swing the camera once round a pivot ahead of it; then restore the volume and resume.
 void HandleCrashCameraEffect(u8* p) {
-    f32 t = lbl_80563C80 * (f32)(s32)fn_802E2C20() - lbl_8055F48C;
-    if (t > lbl_80563C34.value) {
+    f32 t = 0.001f * (f32)(s32)fn_802E2C20() - lbl_8055F48C;
+    if (t > 3.0f) {
         lbl_8055F488 = 0;
-        lbl_8055F48C = lbl_80563C64;
-        SetVolumeClamped(lbl_8055F494, lbl_80563C2C.value);
+        lbl_8055F48C = -999.0f;
+        SetVolumeClamped(lbl_8055F494, 1.0f);
         if (!fn_8000D75C()) {
             fn_801769EC();
         }
@@ -1019,24 +970,24 @@ void HandleCrashCameraEffect(u8* p) {
     }
     f32 vol;
     f32 ang;
-    f32 u = t / lbl_80563C34.value;
-    vol = lbl_80563C20.value;
-    if (t < lbl_80563C6C) {
-        f32 fadeIn = t / lbl_80563C6C;
-        vol = lbl_80563C2C.value + fadeIn * lbl_80563C28.value;
-    } else if (t > lbl_80563C84) {
-        f32 fadeOut = (t - lbl_80563C84) / lbl_80563C6C;
-        vol += fadeOut * lbl_80563C2C.value;
+    f32 u = t / 3.0f;
+    vol = 0.0f;
+    if (t < 0.5f) {
+        f32 fadeIn = t / 0.5f;
+        vol = LerpT(fadeIn, 1.0f, 0.0f);
+    } else if (t > 2.5f) {
+        f32 fadeOut = (t - 2.5f) / 0.5f;
+        vol = LerpT(fadeOut, 0.0f, 1.0f);
     }
     SetVolumeClamped(lbl_8055F494, vol);
     u8* cheer = (u8*)lbl_8055F490;
-    f32 cv = lbl_80563C2C.value - vol;
+    f32 cv = 1.0f - vol;
     if (cv != F32(cheer, 0x8)) {
         U8(cheer, 0x4D) = 1;
         F32(cheer, 0x8) = cv;
     }
     f32 ease = ShakeEase(u);
-    ang = lbl_80563C24.value * (lbl_80563C20.value + ease * lbl_80563C88);
+    ang = DegToRad(LerpT(ease, 0.0f, 360.0f));
     CamPose cam;
     CamPose car;
     cam = *(CamPose*)(p + 0x58);
@@ -1048,9 +999,9 @@ void HandleCrashCameraEffect(u8* p) {
     f.pos.v[1] += f.rot.m[7] * dist;
     f.pos.v[2] += f.rot.m[8] * dist;
     f32 euler[3];
-    euler[0] = lbl_80563C20.value;
+    euler[0] = 0.0f;
     euler[1] = ang;
-    euler[2] = lbl_80563C20.value;
+    euler[2] = 0.0f;
     CamMat3 rot;
     ApplyEulerAngles(&rot, euler);
     Mat3Mul((Mat3*)&f.rot, (Mat3*)&f.rot, (Mat3*)&rot);
@@ -1066,10 +1017,10 @@ void fn_802682B0(u8* p) {
         // An int counter against the unsigned array size: IRO leaves the loop, the backend unrolls it and keeps the
         // stores in source order (FACTS BACKEND-UNROLL-KEEPS-WHOLE-OBJECT-ALIAS), as retail.
         for (int i = 0; i < sizeof(lbl_80499050.m) / sizeof(lbl_80499050.m[0]); i++) {
-            lbl_80499050.m[i][0] = lbl_80563C2C.value;
-            lbl_80499050.m[i][1] = lbl_80563C20.value;
-            lbl_80499050.m[i][2] = lbl_80563C20.value;
-            lbl_80499050.m[i][3] = lbl_80563C20.value;
+            lbl_80499050.m[i][0] = 1.0f;
+            lbl_80499050.m[i][1] = 0.0f;
+            lbl_80499050.m[i][2] = 0.0f;
+            lbl_80499050.m[i][3] = 0.0f;
         }
     }
     fn_801BFD34(p + 0x7C, &lbl_80499050.m[2][1], p + 0xC0);
@@ -1173,8 +1124,8 @@ void fn_80268358(CamRec* c) {
     MountView out[2];
     f32 zero;
     f32 t;
-    f32 half = lbl_80563C6C;
-    zero = lbl_80563C20.value;
+    f32 half = 0.5f;
+    zero = 0.0f;
     int wo = 0;
     for (int i = 0; i < 2; i++, wo += sizeof(out[0])) {
         int j;
@@ -1205,13 +1156,13 @@ void fn_80268358(CamRec* c) {
             ValVec3 v;
             CamXZ xz(x, z);
             v.x = xz.x;
-            v.y = lbl_80563C20.value;
+            v.y = 0.0f;
             v.z = xz.z;
             ValVec3 n;
             hit = 0;
             fn_801E9E78(&lbl_8055F4A8, &v, &n, &hit);
             r = &fr[j];
-            SetM3(&r->basis[2].x, f.dir.x, lbl_80563C20.value, f.dir.y);
+            SetM3(&r->basis[2].x, f.dir.x, 0.0f, f.dir.y);
             PSVECNormalize((const Vec*)&r->basis[2].x, (Vec*)&r->basis[2].x);
             PSVECCrossProduct((const Vec*)&n.x, (const Vec*)&r->basis[2].x, (Vec*)&r->basis[0].x);
             PSVECNormalize((const Vec*)&r->basis[0].x, (Vec*)&r->basis[0].x);
@@ -1282,9 +1233,6 @@ double sqrt(double x);
 double sin(double x);
 double cos(double x);
 void fn_801EA140(f32* pos);  // drop onto the ground
-extern const f32 lbl_80563C8C;
-extern const f32 lbl_80563C90;
-extern const f32 lbl_80563C94;  // height above the ground
 
 struct CamPt {
     f32 x, y;
@@ -1311,45 +1259,45 @@ void BuildFixedCameraFrame(u8* rec, const IdealPoint* seg, f32 t, f32 angle) {
     pos.y = LerpT(t, seg->pos.y, next->pos.y);
     d.x = LerpT(t, seg->dir.x, next->dir.x);
     d.y = LerpT(t, seg->dir.y, next->dir.y);
-    inv = lbl_80563C2C.value / (f32)sqrt(Dot4_hm(d.x, d.y, d.x, d.y));
+    inv = 1.0f / (f32)sqrt(Dot4_hm(d.x, d.y, d.x, d.y));
     f32 px;
     f32 c;
     f32 off;
     ScalePerpendicular(&d, inv);
-    off = lbl_80563C8C * seg->width - lbl_80563C90;
+    off = 0.3f * seg->width - 0.305f;
     pt.x = pos.x + d.x * off;
     pt.y = pos.y + d.y * off;
-    F32(rec, 0x28) = lbl_80563C20.value;
+    F32(rec, 0x28) = 0.0f;
     F32(rec, 0x24) = pt.x;
     F32(rec, 0x2C) = pt.y;
     fn_801EA140((f32*)(rec + 0x24));
     px = d.x;
-    F32(rec, 0x28) = F32(rec, 0x28) + lbl_80563C94;
+    F32(rec, 0x28) += 2.0f;
     c = (f32)cos(angle);
     sn = (f32)sin(angle);
     d.x = d.x * c - d.y * sn;
     d.y = px * sn + d.y * c;
-    F32(rec, 0xC) = lbl_80563C20.value;
-    F32(rec, 0x10) = lbl_80563C2C.value;
-    F32(rec, 0x14) = lbl_80563C20.value;
+    F32(rec, 0xC) = 0.0f;
+    F32(rec, 0x10) = 1.0f;
+    F32(rec, 0x14) = 0.0f;
     F32(rec, 0x18) = d.x;
-    F32(rec, 0x1C) = lbl_80563C20.value;
+    F32(rec, 0x1C) = 0.0f;
     F32(rec, 0x20) = d.y;
     PSVECCrossProduct((const Vec*)((f32*)(0xC + rec)), (const Vec*)((f32*)(0x18 + rec)), (Vec*)((f32*)rec));
 }
 
 void fn_80268D94(void) {
     IdealFollower f(0, 0);
-    BuildFixedCameraFrame((u8*)&lbl_80499920, f.line->points, lbl_80563C20.value, lbl_80563C98);
+    BuildFixedCameraFrame((u8*)&lbl_80499920, f.line->points, 0.0f, 2.088f);
 }
 
 void UpdateIdealFollower(void) {
     IdealFollower f(0, 0);
-    ILPos pos = fn_80136468(&f, fn_80134E34(lbl_80563C28.value));
+    ILPos pos = fn_80136468(&f, fn_80134E34(-1.0f));
     if (!pos.seg) {
         pos.seg = f.line->points;
     }
-    BuildFixedCameraFrame((u8*)&lbl_80499950, pos.seg, pos.t, lbl_80563C9C);
+    BuildFixedCameraFrame((u8*)&lbl_80499950, pos.seg, pos.t, 4.176f);
 }
 
 
@@ -1357,14 +1305,14 @@ void UpdateIdealFollower(void) {
 // PROVISIONAL: shared per-axis sine/jitter workspace ownership and lifetime are inferred.
 static inline f32 ShakeAxisOwned(f32& sample, f32 amp, f32 phase, f32 twoPi) {
     sample = (f32)sin(phase * twoPi);
-    f32 r = fn_80129DC4(0, lbl_80563CB0, lbl_80563CB4);
-    return amp * (r + sample * lbl_80563CB8);
+    f32 r = fn_80129DC4(0, -0.05235988f, 0.05235988f);
+    return amp * (r + Mul(sample, 0.12217305f));
 }
 
 static inline f32 ShakeAxis(f32 amp, f32 phase, f32 twoPi) {
     f32 s = (f32)sin(phase * twoPi);
-    f32 r = fn_80129DC4(0, lbl_80563CB0, lbl_80563CB4);
-    return amp * (r + s * lbl_80563CB8);
+    f32 r = fn_80129DC4(0, -0.05235988f, 0.05235988f);
+    return amp * (r + Mul(s, 0.12217305f));
 }
 
 // Hit shake for chase cameras: for half a second after a bump the camera wobbles about all three axes
@@ -1379,13 +1327,13 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
         }
         if (chase) {
             t = lbl_8055E3C8 - c->f158;
-            if (t < lbl_80563C6C) {
-                amp = c->f154 * ShakeEase((lbl_80563C6C - t) / lbl_80563C6C);
-                if (amp > lbl_80563CA0) {
+            if (t < 0.5f) {
+                amp = c->f154 * ShakeEase((0.5f - t) / 0.5f);
+                if (amp > 0.05f) {
                     f32 sample;
-                    twoPi = lbl_80563CA4;
-                    RVec3 w(ShakeAxisOwned(sample, amp, lbl_80563CAC * t, twoPi), ShakeAxis(amp, lbl_80563C50 * (lbl_80563CAC * t), twoPi),
-                               ShakeAxisOwned(sample, amp, lbl_80563CA8 * (lbl_80563CAC * t), twoPi));
+                    twoPi = 9.0f;
+                    RVec3 w(ShakeAxisOwned(sample, amp, 6.2831855f * t, twoPi), ShakeAxis(amp, 0.8f * (6.2831855f * t), twoPi),
+                               ShakeAxisOwned(sample, amp, 1.2f * (6.2831855f * t), twoPi));
                     ShakeMat rot;
                     ShakeRot(&rot, w);
                     ShakeMul((ShakeMat*)&c->pose.rot, (ShakeMat*)&c->pose.rot, &rot);
@@ -1420,25 +1368,11 @@ int fn_80268BA4(int mode);
 void fn_802682B0(u8* p);
 void fn_80268358(CamRec* c);
 extern f32 lbl_8055C4B0;
-extern const f32 lbl_80563CBC;  // rumble per speed
-extern const f32 lbl_80563CC0;
-extern const f32 lbl_80563CC4;
-extern const f32 lbl_80563CC8;
-extern const f32 lbl_80563CCC;
-extern const f32 lbl_80563CD0;
-extern const f32 lbl_80563CD4;
-extern const f32 lbl_80563CD8;
-extern const f32 lbl_80563CDC;
-extern const f32 lbl_80563CE0;
-extern const f32 lbl_80563CE4;
-extern const f32 lbl_80563CE8;
-extern const f32 lbl_80563CEC;
-extern const f32 lbl_80563CF0;  // smallest bump
 
 // Camera rumble target for a car speed: rumble per speed, capped at 1.
 static inline f32 RumbleForSpeed(f32 speed) {
-    f32 r = lbl_80563CBC * speed;
-    return (lbl_80563C2C.value < r) ? lbl_80563C2C.value : r;
+    f32 r = 0.030000001f * speed;
+    return (1.0f < r) ? 1.0f : r;
 }
 
 // Runs camera type c->mode for one frame: follows the car's frame, flags cuts (a mode change other than
@@ -1477,7 +1411,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     if (!fn_801769F8()) {
         f32 r = RumbleForSpeed(F32(c->car, 0x25D4));
         if (!c->b138 && !c->b139) {
-            c->f13C = c->f13C + lbl_80563CA0 * (r - c->f13C);
+            c->f13C = c->f13C + 0.05f * (r - c->f13C);
         } else {
             c->f13C = r;
         }
@@ -1528,7 +1462,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         case 0x15:
         {
             fn_80275FC0(c);
-            f32 zero = lbl_80563C20.value;
+            f32 zero = 0.0f;
             c->vel.v[0] = zero;
             c->vel.v[1] = zero;
             c->vel.v[2] = zero;
@@ -1572,13 +1506,14 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             c->pose = lbl_80499950;
             break;
         case 0x1A:
-            fn_80275B9C(c, lbl_80563CC0, lbl_80563CC4, lbl_80563CC8);
+            fn_80275B9C(c, 8.0f, 1.6f, 0.9f);
             break;
         case 0x1E:
         {
-            f32 speed = lbl_80563CCC + lbl_80563C20.value * lbl_80563CD0;
-            f32 height = lbl_80563CD4 + lbl_80563C20.value * lbl_80563CD8;
-            f32 radius = lbl_80563CDC + lbl_80563C20.value * lbl_80563CE0;
+            f32 t = 0.0f;
+            f32 speed = AddScaledF(4.0f, -3.0f, t);
+            f32 height = AddScaledF(300.0f, -295.0f, t);
+            f32 radius = AddScaledF(20.0f, -15.0f, t);
             fn_80275B9C(c, radius, height, speed);
             break;
         }
@@ -1586,7 +1521,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             fn_802704D4(7, c);
             break;
         case 0x1C:
-            fn_80275B9C(c, lbl_80563CA4, lbl_80563CE4, lbl_80563CC8);
+            fn_80275B9C(c, 9.0f, 2.6f, 0.9f);
             break;
         case 0x1D:
             fn_802704D4(7, c);
@@ -1605,26 +1540,26 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     if (fn_80268BA4(c->mode) && !c->b138 && !c->b139) {
         f32 w;
         f32 now = lbl_8055E3C8;
-        f32 scale = lbl_80563CE8 * lbl_8055C4B0;
-        f32 k = (c->prev.start - now) / ((now - lbl_80563CEC) - now);
-        k = (lbl_80563C2C.value < k) ? lbl_80563C2C.value : k;
-        k = (k > lbl_80563C20.value) ? k : lbl_80563C20.value;
-        w = lbl_80563C20.value + k * lbl_80563C2C.value;
+        f32 scale = 0.0014f * lbl_8055C4B0;
+        f32 k = (c->prev.start - now) / ((now - 0.25f) - now);
+        k = (1.0f < k) ? 1.0f : k;
+        k = (k > 0.0f) ? k : 0.0f;
+        w = LerpT(k, 0.0f, 1.0f);
         f32 s = PSVECMag((const Vec*)((const f32*)(c->car + 0x26B4)));
         s *= scale;
-        f32 value = lbl_80563CEC;
-        s = (value < s) ? lbl_80563CEC : s;
+        f32 value = 0.25f;
+        s = (value < s) ? 0.25f : s;
         f32 bump = w * s;
         f32 curF158 = c->f158;
-        f32 e = ShakeEase((lbl_80563C6C - (now - curF158)) / lbl_80563C6C);
+        f32 e = ShakeEase((0.5f - (now - curF158)) / 0.5f);
         f32 currentShake = c->f154 * e;
-        if (bump > lbl_80563CF0 && bump > currentShake) {
+        if (bump > 0.04f && bump > currentShake) {
             c->f158 = now;
             c->f154 = bump;
         }
     } else {
-        c->f158 = lbl_80563C20.value;
-        c->f154 = lbl_80563C20.value;
+        c->f158 = 0.0f;
+        c->f154 = 0.0f;
     }
 }
 
@@ -1695,7 +1630,6 @@ u32 fn_8026A368(int i) { return ((CamRec*)fn_80267EE4(i))->mode; }
 
 int fn_8026A38C(void) { return lbl_8055F488; }
 
-extern const f32 lbl_80563CBC;
 
 // Starts a camera transition for the camera following `car`.
 void StartCameraTransition(u8* car) {
@@ -1705,8 +1639,8 @@ void StartCameraTransition(u8* car) {
             c->b139 = 1;
             c->b138 = 1;
             c->f13C = RumbleForSpeed(F32(c->car, 0x25D4));
-            c->f154 = lbl_80563C20.value;
-            c->f158 = lbl_80563C20.value;
+            c->f154 = 0.0f;
+            c->f158 = 0.0f;
             c->prev.pose = c->pose;
             c->prev.fov = c->fov;
             c->prev.start = lbl_8055E3C8;
@@ -1730,7 +1664,7 @@ f32 fn_8026A520(int i) {
     if (i >= 0 && (u32)i < 8) {
         return lbl_80499980[i];
     }
-    return lbl_80563C20.value;
+    return 0.0f;
 }
 
 void fn_8026A54C(f32 v) { lbl_8055F484 = v; }
@@ -1738,7 +1672,7 @@ void fn_8026A54C(f32 v) { lbl_8055F484 = v; }
 int fn_8026A554(s32* p) {
     s32 i = *p;
     if (i >= 0 && (u32)i < 8) {
-        lbl_80499980[i] = lbl_80563C6C;
+        lbl_80499980[i] = 0.5f;
     }
     return 4;
 }
@@ -1750,52 +1684,7 @@ int fn_8026A554(s32* p) {
 
 inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
-// .sdata2 constants owned by this unit (0x80563C20-0x80563D08), in address order.
-extern const float lbl_80563C40 = 0.0001f;
-extern const float lbl_80563C44 = 0.3926991f;
-extern const float lbl_80563C48 = 0.7853981f;
-extern const float lbl_80563C4C = -2.5f;
-extern const float lbl_80563C50 = 0.8f;
-extern const float lbl_80563C54 = 1.1780972f;
-extern const float lbl_80563C58 = -100.0f;
-extern const float lbl_80563C5C = 1.5707964f;
-extern const float lbl_80563C60 = -1000.0f;
-extern const float lbl_80563C64 = -999.0f;
-extern const float lbl_80563C68 = 1.701696f;
-extern const float lbl_80563C6C = 0.5f;
-extern const float lbl_80563C70 = 0.97f;
-extern const float lbl_80563C74 = -0.100000024f;
-extern const float lbl_80563C78 = -0.5f;
-extern const float lbl_80563C7C = 0.016683351f;
-extern const float lbl_80563C80 = 0.001f;
-extern const float lbl_80563C84 = 2.5f;
-extern const float lbl_80563C88 = 360.0f;
-extern const float lbl_80563C8C = 0.3f;
-extern const float lbl_80563C90 = 0.305f;
-extern const float lbl_80563C94 = 2.0f;
-extern const float lbl_80563C98 = 2.088f;
-extern const float lbl_80563C9C = 4.176f;
-extern const float lbl_80563CA0 = 0.05f;
-extern const float lbl_80563CA4 = 9.0f;
-extern const float lbl_80563CA8 = 1.2f;
-extern const float lbl_80563CAC = 6.2831855f;
-extern const float lbl_80563CB0 = -0.05235988f;
-extern const float lbl_80563CB4 = 0.05235988f;
-extern const float lbl_80563CB8 = 0.12217305f;
-extern const float lbl_80563CBC = 0.030000001f;
-extern const float lbl_80563CC0 = 8.0f;
-extern const float lbl_80563CC4 = 1.6f;
-extern const float lbl_80563CC8 = 0.9f;
-extern const float lbl_80563CCC = 4.0f;
-extern const float lbl_80563CD0 = -3.0f;
-extern const float lbl_80563CD4 = 300.0f;
-extern const float lbl_80563CD8 = -295.0f;
-extern const float lbl_80563CDC = 20.0f;
-extern const float lbl_80563CE0 = -15.0f;
-extern const float lbl_80563CE4 = 2.6f;
-extern const float lbl_80563CE8 = 0.0014f;
-extern const float lbl_80563CEC = 0.25f;
-extern const float lbl_80563CF0 = 0.04f;
+// .sdata2 constants the start-up code reads (0x80563CF4-0x80563D08).
 extern const float lbl_80563CF4 = 1.4398966f;
 extern const float lbl_80563CF8 = 900.0f;
 extern const float lbl_80563CFC = 0.7417649f;
