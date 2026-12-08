@@ -367,7 +367,7 @@ public:
     virtual void Load(void);       // 0xC: spawns them
     virtual ~Arena(void);          // 0x10
     void Init(void);
-    void Setup(void);
+    void Setup(ValueNode* cfg);
     int CountFiles(ValueNode* cfg);
     int CountRingSets(void);
     void Step(PlayerData* pd);
@@ -711,18 +711,9 @@ template <> ObjSet* RArray<ObjSet>::Add(void);
 template <> int RArray<ObjSet>::Count(void);
 template <> ObjSet* RArray<ObjSet>::At(int i);
 
-// Reads the time limit, loads every object file, counts the ring sets and builds the per-set stats.
-/* Helper name unproven: Arena::Init is this one inline body. Retail numbers its locals as an expanded inline's
-   objects (declared at first use), with the new-expression's pointer temporary between cfg and t; as Init's own
-   locals they are numbered ahead of every temporary (8 rows, FACTS 2026-11-17 13:20). */
-inline void Arena::Setup(void) {
-    ValueNode* cfg = fn_8000AC38()->vals;
+// Loads every object file, counts the ring sets and builds the per-set stats. Name unproven.
+inline void Arena::Setup(ValueNode* cfg) {
     char name[0x1E];
-    if (cfg->Has("time_limit")) {
-        timer.Set(cfg->GetFloat("time_limit"));
-    } else {
-        timer.Set(120.0f);
-    }
     fn_801345D8(name, 0x1E, "object_file_0");
     sets = new ("rc_object_sets") RArray<ObjSet>(CountFiles(cfg), "rc_object_files");
     while (cfg->Has(name)) {
@@ -752,7 +743,16 @@ inline void Arena::Setup(void) {
     }
 }
 
-void Arena::Init(void) { Setup(); }
+// Reads the time limit, then sets up the rings.
+void Arena::Init(void) {
+    ValueNode* cfg = fn_8000AC38()->vals;
+    if (cfg->Has("time_limit")) {
+        timer.Set(cfg->GetFloat("time_limit"));
+    } else {
+        timer.Set(120.0f);
+    }
+    Setup(cfg);
+}
 template <> inline void RArray<SetStat>::Push(const SetStat& v) { this->data[this->count++] = v; }
 template <> inline RArray<SetStat>::RArray(int n, const char* tag) : ArrayRef<SetStat>(new (tag) SetStat[n], n) { buf = this->data; }
 
