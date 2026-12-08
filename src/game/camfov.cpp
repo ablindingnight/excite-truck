@@ -457,12 +457,12 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     }
     if (!IsPhysicsPaused()) {
         if (still || PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->view.axes.fwd.x) >= 0.0f) {
-            f32 k = -0.15015016f * PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->view.axes.right.x);
+            f32 k = -9.0f * 0.016683351f * PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->view.axes.right.x);
             c->view.pos.x = c->view.pos.x + c->view.axes.right.x * k;
             c->view.pos.y = c->view.pos.y + c->view.axes.right.y * k;
             c->view.pos.z = c->view.pos.z + c->view.axes.right.z * k;
         } else {
-            f32 k = -0.15015016f *
+            f32 k = -9.0f * 0.016683351f *
                     (PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->view.axes.right.x) > 0.0f ? 1.0f : -1.0f);
             c->view.pos.x = c->view.pos.x + c->view.axes.right.x * k;
             c->view.pos.y = c->view.pos.y + c->view.axes.right.y * k;
