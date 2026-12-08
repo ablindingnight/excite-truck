@@ -8,12 +8,8 @@
 #include "game/byteswap.h"
 #include "game/mathutil.h"
 #include "game/round.h"
-// World units per height-field cell. A named constant with external linkage, separate from pooled literals: retail keeps
-// it as the FIRST .sdata2 entry, separate from the pooled 2.0f literal of the spline helpers (name unproven).
-extern const f32 lbl_80562B60;
-// Cell-size query (name/API unproven), defined against the extern declaration.
-static inline f32 HeightCellSize() { return lbl_80562B60; }
-const f32 lbl_80562B60 = 2.0f;
+// World units per height-field cell: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
+const f32 lbl_80562B60 = 2;
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -480,7 +476,7 @@ GroundHeader* GenerateHeightField(void) {
     memset(g, 0, sizeof(GroundHeader));
     int z;
     f32 size = 1024.0f;
-    size *= HeightCellSize();
+    size *= lbl_80562B60;
     g->offZ = g->offX = size / 2.0f;
     g->scaleX = g->scaleZ = lbl_80446F08.w / size;
     lbl_80446F08.data = new ("heightfield") f32[lbl_80446F08.w * lbl_80446F08.h];
