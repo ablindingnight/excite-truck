@@ -4,7 +4,6 @@
 #include "game/common.h"
 #include "game/joy.h"
 
-// JoyStatus: game/joy.h.
 struct JoyPad {
     u32 lastTime;       // offset 0x0
     s32 repeat;         // offset 0x4
@@ -46,9 +45,8 @@ s32 lbl_8055DFD4;     // owning pad (-1: any)
 extern "C" {
 
 void fn_80129400(void) {
-    int i;
     UpdateRemoteControllerStatus();
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         fn_802E8364(&lbl_80422180[i].status, i);
     }
 }
@@ -135,7 +133,6 @@ void fn_8012960C(JoyPad* p) {
 
 void fn_80129690(JoyPad* p, int chan, KeyMap* m) {
     int active = 0;
-    s32 idx;
     u16 key;
     if (!m->ownerOnly || lbl_8055DFD4 == -1 || lbl_8055DFD4 == chan) {
         active = 1;
@@ -146,7 +143,7 @@ void fn_80129690(JoyPad* p, int chan, KeyMap* m) {
     }
     const s32* mapping = lbl_804223C0;
     for (int i = 0; i < 14; ++mapping, ++i) {
-        idx = *mapping;
+        s32 idx = *mapping;
         if (idx >= 0 && (key = m->keys[i]) != 0 && active) {
             const u8 b = p->status.buttons[idx];
             if (b) {
@@ -189,8 +186,7 @@ void fn_80129864(void) {
 
 int CountActiveControllers(void) {
     int n = 0;
-    int i;
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (GetControllerConnectionStatus(i)) {
             n++;
         }
@@ -215,15 +211,13 @@ void SetInputChannel(s32 chan) { lbl_8055DFD4 = chan; }
 s32 fn_80129AF4(void) { return lbl_8055DFD4; }
 
 void fn_80129AFC(void) {
-    int i;
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         fn_80129690(&lbl_80422180[i], i, &lbl_804223A0);
     }
 }
 
 void ProcessPlayerInput(void) {
-    int i;
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         fn_80129690(&lbl_80422180[i], i, &lbl_80422380);
     }
 }
