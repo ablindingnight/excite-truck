@@ -86,14 +86,11 @@ f32 lbl_8055A46C = 12.5f;
 #define kSix 6.0f
 #define k65535 65535.0f
 
-#define CMIN(a, b) ((a) < (b) ? (a) : (b))
 #define CMAX(a, b) ((a) > (b) ? (a) : (b))
 
 // A raw pad value mapped from [inLo, inHi] onto [outLo, outHi], clamped (helper name unproven).
 static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
-    f32 t = CMIN(1.0f, ((f32)v - inLo) / (inHi - inLo));
-    t = CMAX(t, 0.0f);
-    return outLo + t * (outHi - outLo);
+    return LerpRange(inLo, inHi, outLo, outHi, (f32)v);
 }
 template <class O> static inline void PcScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
 template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32* d, f32 k) { o->x = a[0] + d[0] * k; o->y = a[1] + d[1] * k; o->z = a[2] + d[2] * k; }
