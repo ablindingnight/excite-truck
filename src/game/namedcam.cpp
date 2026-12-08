@@ -82,16 +82,8 @@ s32 gNamedCamCount;
 
 extern "C" {
 
-// Mode set as a bit mask over modes 4..23 (the original tests a mask, not a switch).
-#define CAM_MODE_BIT(m) (1 << ((m) - 4))
-
 int IsCameraModeAllowed(int mode) {
-    int r = 0;
-    u32 i = mode - 4;
-    if (i <= 19 && ((1 << i) & (CAM_MODE_BIT(4) | CAM_MODE_BIT(5) | CAM_MODE_BIT(6) | CAM_MODE_BIT(9) | CAM_MODE_BIT(23)))) {
-        r = 1;
-    }
-    return r;
+    return mode == 4 || mode == 5 || mode == 6 || mode == 9 || mode == 23;
 }
 
 extern "C" void fn_8026A49C(int slot, int type, CamPose* pose, f32* fov);
@@ -338,7 +330,6 @@ double sin(double x);
 
 f32 gNamedCamPitch[4];  // smoothed pitch per slot
 
-static inline f32 MaxFRev(f32 a, f32 b) { return b > a ? b : a; }
 static inline f32 Atan2F(f32 y, f32 x) { return atan2(y, x); }
 static inline f32 CosF(f32 x) { return cos(x); }
 static inline f32 SinF(f32 x) { return sin(x); }
@@ -608,10 +599,10 @@ static inline void BlendNamedCam(
     frame.origin.x = c->carFrame.origin.x;
     frame.origin.y = c->carFrame.origin.y;
     frame.origin.z = c->carFrame.origin.z;
-    const struct { f32 value; } yawState = { Atan2F(c->carFrame.basis.z.x, c->carFrame.basis.z.z) };
+    f32 yaw = Atan2F(c->carFrame.basis.z.x, c->carFrame.basis.z.z);
     Mat3* rot = &frame.Mat();
-    f32 cy = CosF(yawState.value);
-    f32 sy = SinF(yawState.value);
+    f32 cy = CosF(yaw);
+    f32 sy = SinF(yaw);
     frame.basis.x.x = cy;
     frame.basis.x.y = 0.0f;
     frame.basis.x.z = -sy;
@@ -639,9 +630,9 @@ static inline void BlendNamedCam(
     frame.origin.y += offset.y;
     frame.origin.z += offset.z;
     CamVec3* vel = (CamVec3*)&c->car->vel;
-    f32 pitch = vel->y / MaxFRev(PSVECMag(vel), 1.0f);
+    f32 pitch = vel->y / MaxF(1.0f, PSVECMag(vel));
     if (c->car->airborne == 0 && vel->y < 0.0f) {
-        f32 k = MaxFRev(0.0f, MinF(1.0f, InvLerp(pitch, 0.0f, -(c->carFrame.origin.y - GetGroundHeightNoHint(c->carFrame.origin.x, c->carFrame.origin.z)) / vel->y)));
+        f32 k = MaxF(MinF(1.0f, InvLerp(pitch, 0.0f, -(c->carFrame.origin.y - GetGroundHeightNoHint(c->carFrame.origin.x, c->carFrame.origin.z)) / vel->y)), 0.0f);
         pitch = Lerp(1.25f, 0.25f, k);
     }
     f32 s = gNamedCamPitch[slot];
