@@ -116,14 +116,6 @@ int fn_802450D4(void);
 int fn_80245080(u8* p);
 }
 
-// The status screen's menu (copied by MemCardDialogMgr::ShowMsg). Retail's .rodata and .data put it, and its
-// layout name, ahead of everything else in the unit.
-/* Helper name unproven */
-static inline MenuDesc MakeStatusMenu(void) {
-    MenuDesc d = {"mc_status.lyt", 0, (int (*)(int*))fn_802450D4, 0, 0};
-    return d;
-}
-
 // A constructor retained by the compiler but stripped by the linker. It emits the pure dialog vtable.
 /* Helper name unproven */
 MemCardDialogMgr* CreateMemoryCardDialog(void) { return new MemCardDialogMgr; }
@@ -458,6 +450,37 @@ static inline const char* DialogOption3(void) { return "#option_3"; }
 /* Helper name unproven */
 static inline const char* DialogOption4(void) { return "#option_4"; }
 
+extern const MenuDesc lbl_802FA350;  // "mc_dialog.lyt"
+extern UnkStatic123s lbl_80498890;  // menu end tag (menusel.cpp)
+
+extern "C" {
+void fn_80216CA8(void);
+int fn_802450D4(void);
+}
+
+// Shows a memory card message with its progress bar (on the plain background without the layout).
+/* Helper name unproven */
+static inline const char* DialogProgressName(void) { return "progress"; }
+
+inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
+    if (!layout) {
+        bg.ShowMsg(m);
+        return;
+    }
+    MemBar bar(m->frac);
+    MenuItem items[] = {
+        MenuItem(DialogTitle(), m->title, CaptionContext(strlen(m->title))),
+        MenuItem(DialogMessage(), m->text, CaptionContext(strlen(m->text))),
+        MenuItem(DialogProgressName(), 5, &bar, 0, 0),
+        MenuItem(lbl_80498890),
+    };
+    retries = 0;
+    MenuDesc desc = {"mc_status.lyt", 0, (int (*)(int*))fn_802450D4, 0, 0};
+    desc.items = items;
+    fn_80216CA8();
+    fn_802146BC(&desc, -999, -999, 1);
+}
+
 // cfg is a pointer to const (retail loads through it float above the stores to this->cfg and the choice copies).
 inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
     if (!layout) {
@@ -520,37 +543,6 @@ inline void fn_80246210(void) {
 }
 
 }  // extern "C"
-
-extern const MenuDesc lbl_802FA350;  // "mc_dialog.lyt"
-extern UnkStatic123s lbl_80498890;  // menu end tag (menusel.cpp)
-
-extern "C" {
-void fn_80216CA8(void);
-int fn_802450D4(void);
-}
-
-// Shows a memory card message with its progress bar (on the plain background without the layout).
-/* Helper name unproven */
-static inline const char* DialogProgressName(void) { return "progress"; }
-
-inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
-    if (!layout) {
-        bg.ShowMsg(m);
-        return;
-    }
-    MemBar bar(m->frac);
-    MenuItem items[] = {
-        MenuItem(DialogTitle(), m->title, CaptionContext(strlen(m->title))),
-        MenuItem(DialogMessage(), m->text, CaptionContext(strlen(m->text))),
-        MenuItem(DialogProgressName(), 5, &bar, 0, 0),
-        MenuItem(lbl_80498890),
-    };
-    retries = 0;
-    MenuDesc desc = MakeStatusMenu();
-    desc.items = items;
-    fn_80216CA8();
-    fn_802146BC(&desc, -999, -999, 1);
-}
 
 inline void McChoiceState::Enter(void) { fn_80214CB4(accept == 0); }
 
