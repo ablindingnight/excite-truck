@@ -54,8 +54,13 @@ public:
 
 
 static inline f32 Snap(f32 v, f32 s) { return s * (f32)(int)(0.5f + v / s); }
-static inline int NearEq(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
-static inline bool NearEq2(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
+static inline int NearEq(f32 a, f32 b) {
+    f32 d = __fabs(a - b);
+    if (d <= __float_epsilon[0]) {
+        return 1;
+    }
+    return 0;
+}
 static inline int MaxIRev(int a, int b) { return (b > a) ? b : a; }
 static inline int ClampI(int v, int lo, int hi) { return MaxIRev(lo, MinIRev(hi, v)); }
 
@@ -300,25 +305,19 @@ void FloatValue::Dec(void) {
     *value = (min > v) ? min : v;
 }
 
-#pragma push
-#pragma global_optimizer off
 int FloatValue::CanInc(void) {
     if (NearEq(max, *value)) {
         return 0;
     }
     return 1;
 }
-#pragma pop
 
-#pragma push
-#pragma global_optimizer off
 int FloatValue::CanDec(void) {
     if (NearEq(min, *value)) {
         return 0;
     }
     return 1;
 }
-#pragma pop
 
 void IntValue::GetPtr(void** p, int* size) {
     *p = value;
