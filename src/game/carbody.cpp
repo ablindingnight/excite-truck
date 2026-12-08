@@ -24,9 +24,6 @@
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
 static inline f32 CbAdd(f32 a, f32 b) { return a + b; }
 static inline f32 CbSub(const f32& a, const f32& b) { f32 r = a - b; return r; }  // name unproven
-/* Helper name unproven */
-// PROVISIONAL: spring first-component/stiffness input ownership is unproven.
-template <class O, class V> static inline void CbSpring3(O* o, f32 firstX, const V* x, f32 ks, const V* v, f32 kd) { f32 ax = firstX * ks; f32 ay = x->y * ks; f32 az = x->z * ks; o->x = ax + v->x * kd; o->y = ay + v->y * kd; o->z = az + v->z * kd; }
 static inline void CbScaleTo(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
@@ -1533,21 +1530,13 @@ static inline f32 BodyMass(CarBody* cb) { return cb->mass; }
 static inline f32 RollGain(CarBody* cb, f32 a) { f32 m = BodyMass(cb); f32 b = Clamp01((cb->speed - 4.4444447f) / 8.888888f); f32 gain = LerpT(b, 0.0f, 1.0f); return gain * (m * 100.0f * 9.81f * 0.305f * a); }
 // PROVISIONAL: sound-decision wrapper type and ownership are unproven.
 struct LoudState { int value; };
-// PROVISIONAL: stunt-decision wrapper type and aggregate ownership are unproven.
-struct StuntDecision { int value; };
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
 static inline f32 PhysicsTime() { return lbl_8055E3C8; }
 
-// PROVISIONAL: body-speed query name and by-value return ownership are unproven.
-static inline f32 BodySpeed(CarBody* cb) { return cb->speed; }
 // PROVISIONAL: body-roll query name and by-value return ownership are unproven.
 static inline f32 BodyRollInput(CarBody* cb) { return cb->f2604; }
 // PROVISIONAL: caller pitch and returned desired-nose ownership are unproven.
 static inline f32 DesiredNose(f32 pitch, f32 nose) { return 0.25f * pitch - nose; }
-// PROVISIONAL: by-value mutable product-input ownership and helper name are unproven.
-static inline f32 ScaledValue(f32 value, f32 factor) { value *= factor; return value; }
-// PROVISIONAL: glide-speed reference update ownership and helper name are unproven.
-static inline void ApplyGlideDrag(f32& speed, f32 drag) { speed -= drag; }
 void fn_80183E7C(u8* p) {
     CarBody* cb = (CarBody*)p;
     CbSolContact* sol;
@@ -1622,10 +1611,11 @@ void fn_80183E7C(u8* p) {
     }
     if (still && (U32(p, 0x10) != 'PCAR' || cb->src->v14())) {
         if (cb->airborne <= 2 && cb->mtx.rot.y.y < 0.35f) {
-            if (cb->airborne == 0 || !(AbsNarrow(cb->f2614) <= __float_epsilon[0]) || cb->mtx.rot.y.y < 0.0f) {
+            if (cb->airborne == 0 || !(FAbs(cb->f2614) <= __float_epsilon[0]) || cb->mtx.rot.y.y < 0.0f) {
                 f32 t = CbAdd(cb->f2614, 0.016683351f);
                 cb->f2614 = t;
-                if (BodySpeed(cb) < 8.0f) {
+                f32 speed = cb->speed;
+                if (speed < 8.0f) {
                     cb->f2614 = CbAdd(t, 0.025025027f);
                 }
             } else {
@@ -1637,7 +1627,7 @@ void fn_80183E7C(u8* p) {
         if (!(cb->f2614 < 3.0f)) {
             if (cb->mtx.rot.y.y > 0.5f) {
                 cb->f2614 = 0.0f;
-            } else if (!(AbsNarrow(cb->mtx.rot.z.y) > 0.5f)) {
+            } else if (!(FAbs(cb->mtx.rot.z.y) > 0.5f)) {
                 f32 side = -cb->mtx.rot.x.y;
                 if ((f32)__fabs(-cb->mtx.rot.x.y) < 0.01f) {
                     side = 0.1f;
@@ -1720,11 +1710,8 @@ void fn_80183E7C(u8* p) {
     u32 ramp;
     ramp = (fn_801769CC()->type >> 20) & 1;
     jump = (fn_801769CC()->type >> 21) & 1;
-    StuntDecision stuntState = { 0 };
-    if (ramp || jump) {
-        stuntState.value = 1;
-    }
-    if (stuntState.value && cb->airborne && cb->f2618 > 0.35f) {
+    bool stunt = ramp || jump;
+    if (stunt && cb->airborne && cb->f2618 > 0.35f) {
         f32 sink = -PSVECDotProduct((const Vec*)(p + 0x25A4), (const Vec*)(p + 0x118));
         f32 lim = LerpT(Clamp01((cb->f2618 - 2.9f) / 0.099999905f), landingTune.v[5], landingTune.v[4]);
         if (jump) {
@@ -1852,7 +1839,7 @@ void fn_80183E7C(u8* p) {
         }
         f32 nose = PSVECDotProduct((const Vec*)&fl, (const Vec*)(p + 0x48));
         f32 wantP = DesiredNose(pitch, nose);
-        f32 wantR = -roll - cb->mtx.rot.x.y * (1.0f - AbsNarrow(cb->mtx.rot.z.y));
+        f32 wantR = -roll - cb->mtx.rot.x.y * (1.0f - FAbs(cb->mtx.rot.z.y));
         f32 wp = PSVECDotProduct((const Vec*)(p + 0x124), (const Vec*)(p + 0x3C));
         f32 wr = PSVECDotProduct((const Vec*)(p + 0x124), (const Vec*)(p + 0x54));
         f32 gainP = cb->f2680 ? 1.0f : 0.25f;
@@ -1931,7 +1918,7 @@ void fn_80183E7C(u8* p) {
         } else {
             target = LerpT(Ramp(lean, 0.0f, 0.35f), cb->f261C, MinF(1.1f * cb->f261C, top));
         }
-        ApplyGlideDrag(target, 8.888889f * cb->f25E4);
+        target -= 8.888889f * cb->f25E4;
         f32 want = target;
         HVec dir = *(HVec*)(p + 0x118);
         dir.y = 0.0f;
@@ -2058,7 +2045,7 @@ void fn_80183E7C(u8* p) {
         f32 lf = LerpT(df, 0.0f, 1.0f);
         f32 tf = RampW(cb->f25C4, 0.0f, 0.3f);
         f32 mass8 = cb->mass;
-        RVec3 ff(0.0f, ScaledValue(lf * (ScaledValue(LerpT(tf, 0.2f, 1.0f), 0.5f * grow)), mass8) / 0.016683351f, 0.0f);
+        RVec3 ff(0.0f, Mul(lf * Mul(LerpT(tf, 0.2f, 1.0f), 0.5f * grow), mass8) / 0.016683351f, 0.0f);
         ((RigidBody*)p)->AddForceAt((const RVec3*)&ff, (const RVec3*)&front);
         RVec3 back;
         CbAddScaled(&back, &cb->mtx.pos, &cb->mtx.rot.z, -2.0f);
@@ -2066,7 +2053,7 @@ void fn_80183E7C(u8* p) {
         f32 lb = LerpT(db, 0.0f, 1.0f);
         f32 tb = Clamp01((cb->f25C4 - 0.2f) / 0.6f);
         f32 mass9 = cb->mass;
-        RVec3 fb(0.0f, ScaledValue(lb * (ScaledValue(LerpT(tb, 0.1f, 1.0f), 0.3f * grow)), mass9) / 0.016683351f, 0.0f);
+        RVec3 fb(0.0f, Mul(lb * Mul(LerpT(tb, 0.1f, 1.0f), 0.3f * grow), mass9) / 0.016683351f, 0.0f);
         ((RigidBody*)p)->AddForceAt((const RVec3*)&fb, (const RVec3*)&back);
     } else {
         cb->f25C4 = 0.0f;
@@ -2281,7 +2268,8 @@ void fn_80183E7C(u8* p) {
     }
     cb->f26D0 = fn_801DCEC0(*((CollVolume*)p)->hint, cb->mtx.pos.x, cb->mtx.pos.z);
     cb->f26CC = LerpT(0.1f, cb->f26CC, cb->f26D0);
-    if (BodySpeed(cb) < 0.5f && cb->f25F4 < 0.1f && cb->f25E4 > 0.9f) {
+    f32 speed = cb->speed;
+    if (speed < 0.5f && cb->f25F4 < 0.1f && cb->f25E4 > 0.9f) {
         cb->f26A8 += 0.016683351f;
     } else {
         cb->f26A8 = 0.0f;
@@ -2293,9 +2281,8 @@ void fn_80183E7C(u8* p) {
     }
     if (cb->f26E0) {
         RVec3 a;
-        f32 firstX = cb->f26E4;
-        f32 stiffness = -30.0f;
-        CbSpring3(&a, firstX, (RVec3*)&cb->f26E4, stiffness, (RVec3*)&cb->f26F0, -3.0f);
+        CbScaleTo((f32*)&a, &cb->f26E4, -30.0f);
+        CbAddScaled(&a, &a, (RVec3*)&cb->f26F0, -3.0f);
         if (cb->airborne > 0) {
             f32 s = cb->f2604;
             cb->f26FC = cb->f2600;
@@ -2342,9 +2329,6 @@ static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
 
 /* Helper name unproven: one solver vector from three floats. */
 static inline void SolSet(CbSolVec* d, f32 x, f32 y, f32 z) { *d = CbSolVec4(x, y, z); }
-
-/* Helper name unproven: a lane read back through CbF's plain base by value (retail's float store + word copy). */
-static inline f32 LaneOf(CbFPlain p) { return p.v; }
 
 /* Helper name unproven: the car's right axis (two-statement body: its result gets a late IRO temp, like retail). */
 static inline const Vec* RightOf(u8* car) { CarBody* cb = (CarBody*)car; return (const Vec*)&cb->mtx; }
@@ -2632,7 +2616,7 @@ void fn_80186DE8(void) {
             w->plane.nFwd = pl[1];
             bool gr = nrm[1] > 0.01f;
             w->grounded = gr;
-            f32 comp = LaneOf(MakeF(c->pts[5 + j].w));
+            f32 comp = MakeF(c->pts[5 + j].w).v;
             if (comp > 20000.0f) {
                 RVec3 zero(0.0f, 0.0f, 0.0f);
                 SolSet(&c->pts[5 + j], zero.x, zero.y, zero.z);
