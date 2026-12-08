@@ -1,5 +1,6 @@
 // Collision sounds and their replay messages (0x801B32C8-0x801B45E0).
 #include "game/rvec.h"
+#include "game/mathutil.h"
 
 // The rigid body (rigid.cpp), declared as far as the contact velocity needs.
 class RigidBody {public:void VelAt(RVec3* out,const RVec3* at);};
@@ -122,7 +123,6 @@ inline void ScaleVInto(const RVec3& p,float f,RVec3& result){result.x=p.x*f;resu
 
 
 inline bool CollisionAbove(float value,float threshold){return value>threshold;}
-inline float CollisionMin(float limit,float value){if(limit<value)return limit;return value;}
 int IsCarAgainstWorld(const Contact* self,int kind){int result=0;int kinds[2];kinds[0]=self->kind;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
 
 Body* GetCarBodyFromContact(Contact* self) {
@@ -192,7 +192,7 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
  if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);fn_801B3084(firstCar,other,&position,&vectorA);}
  RVec3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
  if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),250000.0f)){
-  float magnitude=PSVECMag(&magnitudeVector);float capped=CollisionMin(35000.0f,magnitude);
+  float magnitude=PSVECMag(&magnitudeVector);float capped=MinF(35000.0f,magnitude);
   float amplitude=0.3f+0.7f*(capped/35000.0f);
   SoundMessage message(1234,position,amplitude);fn_801B5360(1,&message,0x14);
   PlayCollisionSound(gCollisionSoundManagerPtr,&position,first,second,kind,amplitude);
@@ -241,7 +241,7 @@ void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,Contac
  if(channel->Status()!=3)channel->Stop();
  if(channel->Start(name)){
   entry->key1=(u32)first;entry->key2=(u32)second;entry->time=gPhysicsTime;
-  float gain=CollisionMin(1.0f,amplitude*choice->gain);
+  float gain=MinF(1.0f,amplitude*choice->gain);
   RVec3 zero;zero.x=0.0f;zero.y=0.0f;zero.z=0.0f;
   entry->d=zero.x;entry->e=zero.y;entry->f=zero.z;
   entry->a=position->x;entry->b=position->y;entry->c=position->z;
