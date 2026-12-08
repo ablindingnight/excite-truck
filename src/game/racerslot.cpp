@@ -19,10 +19,6 @@
 extern const f32 lbl_80563D08;
 const f32 lbl_80563D08 = 3.0f;
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern s32 lbl_8055E3C4;  // frame counter
