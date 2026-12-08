@@ -977,12 +977,6 @@ extern f32 __float_epsilon[];  // epsilon
 
 // Works out this region's heading windows on `line`: where the sphere's circle crosses the line
 // (two crossings = one window, four = two), falling back to the nearest line point +- radius.
-/* Helper name unproven: reads the second longitude range of a region line. */
-static inline void PrepareLong2(u8* line, const f32* lo) {
-    fn_8027264C("start_long_2", line, lo[2]);
-    fn_8027264C("end_long_2", line, lo[3]);
-}
-
 // Actual ring-head query: reads the required line and points fields.
 // Name/original source API unproven; no identity-only pointer wrapper.
 static inline IdealPoint* RegionRingHead(LineFollower* follower) {
@@ -1110,7 +1104,8 @@ void CamRegion::Prepare(u8* line) {
     fn_8027264C("start_long", line, longitudes[0]);
     fn_8027264C("end_long", line, longitudes[1]);
     if (dual) {
-        PrepareLong2(line, &longitudes[0]);
+        fn_8027264C("start_long_2", line, longitudes[2]);
+        fn_8027264C("end_long_2", line, longitudes[3]);
     }
 }
 extern "C" {
