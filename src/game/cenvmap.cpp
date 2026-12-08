@@ -45,7 +45,7 @@ double sqrt(double x);
 int fn_8012C33C(const char* name);
 int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
 f32 fn_801DCF48(int a, f32 x, f32 z);                          // terrain height
-void fn_802BE07C(const ValVec3* pos, void (*cb)(s32, ValVec3*, int, int, f32, f32));
+void fn_802BE07C(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
 void fn_802C8638(const EFrame* cam);
 void fn_802C86E8(u32 color);
 void fn_802C87B4(int x, int y, int w, int h);
@@ -316,7 +316,6 @@ void DrawEnvironmentRings(EFrame* m) {
 }
 
 // Object silhouettes: a camera-facing w x h quad over each of the n points.
-#pragma opt_strength_reduction off  /* Proven by the pragma gate (aids audit 2026-11-16): fn_802036E4 exact with it, 92.61 without */
 // Helper name unproven: ENV_PROJECT as an inline that reads the frame as twelve floats (the target addresses the
 // global frame through one register, with no folded offset-0 load).
 static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {
@@ -345,11 +344,9 @@ static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32
     sx = 73.98844f * d.x / (1.0f + d.y);
     sy = 73.98844f * d.z / (1.0f + d.y);
 }
-#pragma push
-#pragma opt_loop_invariants off  /* Proven by the pragma gate (aids audit 2026-11-16): fn_802036E4 exact with it, 99.95 without */
 static inline f32 SideLen(f32 x, f32 y) { return sqrt(x * x + y * y); }
 
-void fn_802036E4(s32 tex, ValVec3* pts, int stride, int n, f32 w, f32 h) {
+void fn_802036E4(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
     if (tex != lbl_8055ED1C) {
         lbl_8055ED1C = tex;
         fn_802C8D74();
@@ -357,6 +354,7 @@ void fn_802036E4(s32 tex, ValVec3* pts, int stride, int n, f32 w, f32 h) {
         fn_802D3ECC(lbl_8055ECF0);
     }
     if (fn_802C8DBC(n * 8)) {
+        const EFrame* m = &lbl_80488B88;
         int k;
         int hi;
         int lo;
@@ -391,7 +389,7 @@ void fn_802036E4(s32 tex, ValVec3* pts, int stride, int n, f32 w, f32 h) {
                         q.y += h;
                     }
                     ValVec3 e;
-                    EnvProject(&lbl_80488B88, q, e, sx, sy);
+                    EnvProject(m, q, e, sx, sy);
                     f32 u = hi ? 1.0f : 0.0f;
                     f32 v = lo ? 1.0f : 0.0f;
                     fn_802C8E00(sx, 0.0f, sy, u, v, 0xFF404040, k >= 2);
@@ -401,8 +399,6 @@ void fn_802036E4(s32 tex, ValVec3* pts, int stride, int n, f32 w, f32 h) {
         fn_802C8E48();
     }
 }
-#pragma pop
-#pragma opt_strength_reduction reset
 
 void fn_802039CC(const EFrame* cam, const EFrame* m) {
     lbl_8055ED1C = -1;
