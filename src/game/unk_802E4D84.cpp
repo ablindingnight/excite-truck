@@ -243,7 +243,6 @@ SpuSampleRes *fn_802E4DC8(char *name) {
     unsigned char swapped;
     SpuSampleRes *res;
     unsigned short *p;
-    int i;
 
     res = (SpuSampleRes *)fn_8012C370(name, 'SFX0', &version, 0, &first, &swapped);
     if (res != 0) {
@@ -263,7 +262,7 @@ SpuSampleRes *fn_802E4DC8(char *name) {
             res->data = (unsigned char *)res + (unsigned int)res->data;
             if (res->bits == 16 && res->format != 1) {
                 p = (unsigned short *)res->data;
-                for (i = 0; i < (int)res->size / 2; i++) {
+                for (int i = 0; i < (int)res->size / 2; i++) {
                     SwapHalf(p);
                     p++;
                 }
@@ -306,33 +305,28 @@ void SpuTestMessages(void *req, void *pending, unsigned int addr) {
 // Spu alarm: for every voice playing a streaming sample, refills the half of its buffer that playback has just
 // left (with silence while muted) and flushes it for the DSP.
 void fn_802E4F98(void) {
-    unsigned int pos;
-    int muted;
     int level;
     int i;
     SpuVoice *v;
     SpuSample *s;
-    unsigned int half;
-    unsigned int mid;
     SpuAdpcmLoop loop;
 
     if (lbl_8055FFA5 && !lbl_8055FFA6) {
         level = OSEnableInterrupts();
-        muted = fn_802D9BF0();
+        int muted = fn_802D9BF0();
         lbl_8055FFB4 = 1;
-        i = 0;
-        for (; i < 0x20; i++) {
-            v = (SpuVoice*)((char*)SPU_VOICE_TABLE + i * (int)sizeof(SPU_VOICE_TABLE[0]));
+        for (i = 0; i < 0x20; i++) {
+            v = &SPU_VOICE_TABLE[i];
             s = v->sample;
             if (v->active && s != 0 && s->locked == 1 && !v->start) {
-                pos = *(unsigned int *)((char *)v->vpb + 0x1BC);  // CLEANUP: AXVPB current address
+                unsigned int pos = *(unsigned int *)((char *)v->vpb + 0x1BC);  // CLEANUP: AXVPB current address
                 if (s->adpcm) {
                     pos >>= 1;
                 } else {
                     pos <<= 1;
                 }
-                half = s->size >> 1;
-                mid = s->addr + half;
+                unsigned int half = s->size >> 1;
+                unsigned int mid = s->addr + half;
                 if (pos < v->lastPos) {
                     if (!muted) {
                         s->fill(s->data + half, half, s->fillArg);
@@ -447,8 +441,7 @@ int fn_802E540C(int arg0) {
 void fn_802E6248(int arg0, float arg1);
 
 void fn_802E5438(void) {
-    int i;
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         fn_802E6248(i, fn_802E9A2C());
     }
 }
@@ -540,7 +533,6 @@ extern void fn_80128658(void *);
 // referenced, frees the tables and quits AX.
 void fn_802E56F0(void) {
     int i;
-    int j;
     OSCancelAlarm(lbl_804FC690);
     lbl_8055FFA5 = 0;
     fn_802E6B34();
@@ -551,7 +543,7 @@ void fn_802E56F0(void) {
         AXFreeVoice(SPU_VOICE_TABLE[i].vpb);
         SPU_VOICE_TABLE[i].vpb = 0;
     }
-    for (j = 0; j < 0x100; j++) {
+    for (int j = 0; j < 0x100; j++) {
         if (SPU_SAMPLES[j].refs > 0) {
             fn_802E317C("Spu: sample %s still in use", SPU_SAMPLES[j].name);
         }
@@ -632,12 +624,11 @@ void fn_802E59BC(char *name) {
 
 // Releases every cached sample and unloads the sound packages.
 void fn_802E5A54(void) {
-    int i;
-    for (i = 0; i < lbl_8055FFA0; i++) {
+    for (int i = 0; i < lbl_8055FFA0; i++) {
         fn_802E5D5C(lbl_8055FF9C[i]);
     }
     lbl_8055FFA0 = 0;
-    for (i = 0; i < lbl_8055FF78; i++) {
+    for (int i = 0; i < lbl_8055FF78; i++) {
         fn_8012BF24(lbl_804FC558[i]);
     }
     lbl_8055FF78 = 0;
@@ -658,9 +649,6 @@ SpuSample *fn_802E5AE8(char *name) {
     SpuSampleRes *res;
     SpuSample *s;
     float length;
-    float rate;
-    unsigned int addr;
-    unsigned int size;
     unsigned short magic;
 
     sp_.slash = strrchr(name, '/');
@@ -690,16 +678,16 @@ SpuSample *fn_802E5AE8(char *name) {
     if ((magic = res->magic = 0xCFFE) != 0xCFFE) {
         fn_802E317C("spu: %s is not a GameCube ADPCM format file (%x != %x)", name, magic, 0xCFFE);
     }
-    size = res->size;
+    unsigned int size = res->size;
     length = (float)(size >> 1) / 22050.0f;
     size = (size + 0x3F) & ~0x3F;
     if (res->format == 1) {
         length *= 3.488817f;
     }
-    rate = (float)res->rate / 22050.0f;
+    float rate = (float)res->rate / 22050.0f;
     s = &SPU_SAMPLES[free];
     memset(s, 0, sizeof(SpuSample));
-    addr = (unsigned int)res->data;
+    unsigned int addr = (unsigned int)res->data;
     if (addr & 0x1F) {
         fn_802E317C("spu: %s is misaligned (%p)!", base, addr);
     }
@@ -746,10 +734,9 @@ void fn_802E5D5C(void *arg0) {
 // Creates a streaming sample: a zeroed `size`-byte buffer in a free slot that `fill(arg)` keeps topped up.
 SpuSample *fn_802E5DD8(char *name, unsigned int size, int format, int (*fill)(void *, int, int), int arg) {
     int free = -1;
-    int i;
     SpuSample *s;
 
-    for (i = 0; i < 0x100; i++) {
+    for (int i = 0; i < 0x100; i++) {
         if (SPU_SAMPLES[i].refs == 0) {
             free = i;
             break;
@@ -802,8 +789,7 @@ extern unsigned char* lbl_8055FF94;
 // Starts a voice for sample `s` on the first free voice (stopped, centered, full volume); returns it, or 0 when
 // all 32 are busy.
 SpuVoice *fn_802E6058(SpuSample *s) {
-    int i;
-    for (i = 0; i < 0x20; i++) {
+    for (int i = 0; i < 0x20; i++) {
         SpuVoice *v = &SPU_VOICE_TABLE[i % 0x20];
         if (!v->active) {
             OSDisableInterrupts();
@@ -919,8 +905,6 @@ void fn_802E6264(void) {
     SpuVoice *v;
     int wasPlaying;
     SpuSample *s;
-    int starting;
-    unsigned int remotes;
     unsigned int start;
     unsigned int loop;
     unsigned int end;
@@ -950,7 +934,7 @@ void fn_802E6264(void) {
         for (i = 0, off = 0; i < 0x20; i++, off += sizeof(SpuVoice)) {
             v = (SpuVoice *)(SPU_VOICES + off);
             wasPlaying = v->wasPlaying;
-            starting = v->start;
+            int starting = v->start;
             v->wasPlaying = v->play;
             if ((wasPlaying && !v->play) || (starting && !v->startAck)) {
                 AXPBVE ve;
@@ -1085,14 +1069,9 @@ void fn_802E6264(void) {
                     AXPBVE ve;
                     AXPBMIX mix;
                     AXPBRMTMIX rmt;
-                    float vol;
-                    float left;
-                    float right;
-                    float front;
-                    float back;
                     AXSetVoiceSrcRatio(v->vpb, muted ? 0.0f : v->sample->rate * ((22050.0f / 32000.0f) * v->pitch));
                     memset(&ve, 0, sizeof(ve));
-                    vol = v->volume;
+                    float vol = v->volume;
                     if (1.0f < vol) {
                         vol = 1.0f;
                     }
@@ -1103,20 +1082,20 @@ void fn_802E6264(void) {
                     }
                     AXSetVoiceVe(v->vpb, &ve);
                     memset(&mix, 0, sizeof(mix));
-                    left = 1.0f - v->pan;
+                    float left = 1.0f - v->pan;
                     left = left < 1.0f ? left : 1.0f;
-                    right = 1.0f + v->pan;
+                    float right = 1.0f + v->pan;
                     right = right < 1.0f ? right : 1.0f;
-                    front = 1.0f + v->depth;
+                    float front = 1.0f + v->depth;
                     front = front < 1.0f ? front : 1.0f;
-                    back = 1.0f - v->depth;
+                    float back = 1.0f - v->depth;
                     back = back < 1.0f ? back : 1.0f;
                     mix.vL = 32767.0f * (left * front);
                     mix.vR = 32767.0f * (right * front);
                     mix.vS = 32767.0f * (left * back);
                     mix.vAuxCL = 32767.0f * (right * back);
                     AXSetVoiceMix(v->vpb, &mix);
-                    remotes = v->remotes;
+                    unsigned int remotes = v->remotes;
                     used |= remotes;
                     if (remotes) {
                         AXSetVoiceRmtOn(v->vpb, 1);
@@ -1198,4 +1177,3 @@ float lbl_804FC680[4];
 char lbl_804FC690[0x30];
 unsigned char lbl_804FC6C0[0x140];
 unsigned char lbl_804FC800[0xB0];
-
