@@ -109,15 +109,6 @@ struct SphGroupDel {
 };
 
 // A bounding plane: unit normal plus distance.
-struct PolyPlane {
-    W3 n;   // offset 0x0
-    f32 d;  // offset 0xC
-};
-
-struct PolyVol {
-    u8 pad0[0x3C];         // offset 0x0
-    PolyPlane planes[8];   // offset 0x3C
-};
 
 
 struct Pose12s {
@@ -270,13 +261,6 @@ extern "C" {
 
 }  // extern "C"
 
-// A rounded edge of a polyhedron volume ("curve": a cylinder around an axis).
-struct PolyCurve {
-    RVec3 center;  // offset 0x0
-    RVec3 axis;    // offset 0xC
-    f32 radius;    // offset 0x18
-};
-
 // One penetrated face or edge: push direction and depth.
 struct PolyPush {
     RVec3 n;  // offset 0x0
@@ -336,7 +320,7 @@ int fn_80198F64(const f32* c, u32 world, f32* hit, f32* depth, f32* n, const f32
     count = 0;
     PolyPush push[9];
 
-    pl = ((PolyVol*)o)->planes;
+    pl = ((PolyShape*)o)->planes;
     for (int i = 0; i < ((PolyShape*)o)->n; pl++, i++) {
         f64 mag = __fabs(PSVECDotProduct((const Vec*)&lv, (const Vec*)&pl->n));
         a = (f32)mag;
@@ -349,7 +333,7 @@ int fn_80198F64(const f32* c, u32 world, f32* hit, f32* depth, f32* n, const f32
             q->d = d;
         }
     }
-    cv = (PolyCurve*)(o + 0xC0);
+    cv = ((PolyShape*)o)->curves;
     for (int i = 0; i < ((PolyShape*)o)->fDC; cv++, i++) {
         RVec3 dd;
         dd.x = lc.x - cv->center.x;
@@ -475,7 +459,7 @@ void fn_801BEB44(int car, int wheel, const RVec3* at, const PVec3A* n);  // whee
 
 static inline int IsCarObj(const u8* o) {
     if (o) {
-        switch (S32(o, 0x10)) {
+        switch (((const CollVolume*)o)->type) {
         case 'ACAR':
         case 'CAR ':
         case 'NCAR':
@@ -1566,7 +1550,7 @@ static inline void FlatRadius(u8* s, const f32* cp) {
         d[0] *= inv;
         d[1] *= inv;
         d[2] *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct((const Vec*)d, (const Vec*)(((u8*&)((FlatSphereShape*)s)->frame) + 0xC)));
+        f32 k = (f32)__fabs(PSVECDotProduct((const Vec*)d, (const Vec*)&((FlatSphereShape*)s)->frame->rot.y));
         r = ((FlatSphereShape*)s)->across + k * (((FlatSphereShape*)s)->along - ((FlatSphereShape*)s)->across);
     } else {
         f32 hi = ((FlatSphereShape*)s)->along;
@@ -2346,12 +2330,6 @@ void AttachedSphereShape::vf24(const RVec3* v, const RVec3* at, int kind, void* 
 void AttachedSphereShape::vf14(void) {
     u8* p = (u8*)this; ((SphereShape*)p)->SphereShape::vf14(); }
 
-static inline void InitVolume(u8* s, u32 id, u32 owner) {
-    U32(s, 0xC) = id;
-    U32(s, 0x4) = owner;
-}
-
-
 // Box volume (half sizes hx, hy, hz): a sphere bounding the largest half size, then the box fields.
 static inline f32 BoxBound(f32 hx, f32 hy, f32 hz) {  /* Helper name unproven */
     f32 big = hy > hz ? hy : hz;
@@ -2656,8 +2634,8 @@ void fn_801A0444(u8* p, u8* q) {
 // Squared distance between the frame centres of p and q.
 static inline f32 CentreDist2(u8* p, u8* q) {
     RVec3 d;
-    RMtx* fq = (RMtx*)PTR(q, 0xC);
-    RMtx* fp = (RMtx*)((u8*&)((SphereGroup*)p)->frame);
+    RMtx* fq = ((SphereGroup*)q)->frame;
+    RMtx* fp = ((SphereGroup*)p)->frame;
     d.x = fp->pos.x - fq->pos.x;
     d.y = fp->pos.y - fq->pos.y;
     d.z = fp->pos.z - fq->pos.z;
@@ -2668,7 +2646,7 @@ static inline f32 CentreDist2(u8* p, u8* q) {
 static inline void FromBoxCentre(RVec3* d, u8* p, u8* q) {
     RVec3 c;
     fn_801A1F44(&c, q);
-    RMtx* fp = (RMtx*)((u8*&)((SphereGroup*)p)->frame);
+    RMtx* fp = ((SphereGroup*)p)->frame;
     d->x = fp->pos.x - c.x;
     d->y = fp->pos.y - c.y;
     d->z = fp->pos.z - c.z;
@@ -2678,19 +2656,19 @@ static inline void FromBoxCentre(RVec3* d, u8* p, u8* q) {
 // in box space, then the owning car's wheels clamped onto the box), spheres, tubes, rings, ragdolls, polygon
 // volumes and polygon meshes (each member, then the car's wheels against the volume or mesh).
 
-static inline f32 GroupBodyMass(const u8* body) { return F32(body, 0xD4); }
+static inline f32 GroupBodyMass(const u8* body) { return ((const RigidBody*)body)->mass; }
 static inline void HitGroup(u8* p, u8* q) {
     u8* pb;
-    u8* qb = PTR(q, 0x4);
+    u8* qb = (u8*)((SphereGroup*)q)->owner;
     if (qb && (pb = ((u8*&)((SphereGroup*)p)->owner)) != 0 && GroupBodyMass(pb) < GroupBodyMass(qb)) {
         ((VGroup*)q)->v10(p);
         return;
     }
     f32 dd = CentreDist2(p, q);
-    f32 r = ((SphereGroup*)p)->f178 + F32(q, 0x178);
+    f32 r = ((SphereGroup*)p)->f178 + ((SphereGroup*)q)->f178;
     if (dd < r * r) {
         fn_801A0160(q);
-        for (int i = 0; i < S32(q, 0x174); i++) {
+        for (int i = 0; i < ((SphereGroup*)q)->count; i++) {
             fn_8019BD54((u8*)((SphGroup*)q)->vols[i], ((SphereGroup*)p)->child, 0, 0);
         }
     }
@@ -3340,7 +3318,7 @@ struct RVec3C : RVec3 {
     }
 };
 
-static inline f32 BoxRad(u8* o) { return F32(o, 0x30); }
+static inline f32 BoxRad(u8* o) { return ((BoxShape*)o)->radius; }
 
 
 void RagdollShape::vf10(u8* o) {
@@ -3350,9 +3328,9 @@ void RagdollShape::vf10(u8* o) {
             f32 x;
             f32 y;
             f32 z;
-            z = F32(shape, 0x2C);
-            y = F32(shape, 0x28);
-            x = F32(shape, 0x24);
+            z = ((BoxShape*)shape)->half.z;
+            y = ((BoxShape*)shape)->half.y;
+            x = ((BoxShape*)shape)->half.x;
             return RVec3C(x, y, z);
         }
     };
@@ -3510,8 +3488,8 @@ PolyShape::PolyShape(const RMtx* a, const PolyPlane* planes, s32 n, const RVec3*
     ((u32&)this->fDC) = 0;
     this->n = n;
     for (int i = 0; i < this->n; i++) {
-        ((PolyVol*)p)->planes[i].n = planes[i].n;
-        ((PolyVol*)p)->planes[i].d = planes[i].d;
+        this->planes[i].n = planes[i].n;
+        this->planes[i].d = planes[i].d;
     }
     this->lo.x = lo->x;
     this->lo.y = lo->y;
@@ -3528,7 +3506,7 @@ void fn_80131818(ValueTable* table);        // release it
 // "curve" (center, axis, radius) entries.
 PolyShape::PolyShape(const RMtx* id, const char* name, f32 s0, f32 s1) : CollShape(id, 0, 'POLY', s0, s1) {
     u8* p = (u8*)this;
-    u8* pl;
+    PolyPlane* pl;
     ValueNode* n;
     ValueTable* t;
     ValueNode* ext;
@@ -3541,15 +3519,15 @@ PolyShape::PolyShape(const RMtx* id, const char* name, f32 s0, f32 s1) : CollSha
     *(ValVec3*)&((PolyShape*)p)->hi = ext->GetVec3("max");
     for (i = 0; (n = (ValueNode*)t->GetChild(i)) != 0; i++) {
         if (strcmp(n->GetName(), "plane") == 0) {
-            pl = p + ((PolyShape*)p)->n++ * 0x10;
-            *(ValVec3*)(pl + 0x3C) = n->GetVec3("n");
-            F32(pl, 0x48) = n->GetFloat("k");
+            pl = &this->planes[this->n++];
+            *(ValVec3*)&pl->n = n->GetVec3("n");
+            pl->d = n->GetFloat("k");
         } else if (strcmp(n->GetName(), "curve") == 0) {
-            u8* c;
-            c = p + ((PolyShape*)p)->fDC++ * 0x1C;
-            *(ValVec3*)(c + 0xC0) = n->GetVec3("center");
-            *(ValVec3*)(c + 0xCC) = n->GetVec3("axis");
-            F32(c, 0xD8) = n->GetFloat("radius");
+            PolyCurve* c;
+            c = &this->curves[this->fDC++];
+            *(ValVec3*)&c->center = n->GetVec3("center");
+            *(ValVec3*)&c->axis = n->GetVec3("axis");
+            c->radius = n->GetFloat("radius");
         }
     }
     fn_80131818(t);
@@ -3676,7 +3654,7 @@ void PolyShape::vf4C(void) {
     PVec3A o;
     RVec3 v;
     RVec3 w;
-    const f32* d = (const f32*)(p + 0x3C);
+    const f32* d = (const f32*)this->planes;
     u32 color = lbl_8055E598.value;
     o = *(PVec3A*)&this->frame->pos;
     for (int i = 0; i < this->n; d += 4, i++) {
@@ -3705,8 +3683,8 @@ MeshShape::MeshShape(const RMtx* id, const char* name, CollVolume* owner) : Coll
     u8* p = (u8*)this;
     MeshRes* m = (MeshRes*)fn_801CFEAC(name);
     this->mesh = (u8*)m;
-    RVec3* mn = (RVec3*)(p + 0x28);
-    RVec3* mx = (RVec3*)(p + 0x34);
+    RVec3* mn = &this->min;
+    RVec3* mx = &this->max;
     *mx = m->verts[0];
     *mn = *mx;
     for (int i = 1; i < ((MeshRes*)this->mesh)->count; i++) {
@@ -3769,14 +3747,14 @@ int MeshShape::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
 }
 
 void MeshShape::vf38(RVec3* a, RVec3* b) const {
-    *a = *(const RVec3*)(((const u8*)this) + 0x28);
-    *b = *(const RVec3*)(((const u8*)this) + 0x34);
+    *a = this->min;
+    *b = this->max;
 }
 
 f32 MeshShape::Radius(void) {
     u8* p = (u8*)this;
-    f32 a = PSVECDotProduct((const Vec*)(p + 0x34), (const Vec*)(p + 0x34));
-    f32 b = PSVECDotProduct((const Vec*)(p + 0x28), (const Vec*)(p + 0x28));
+    f32 a = PSVECDotProduct((const Vec*)&this->max, (const Vec*)&this->max);
+    f32 b = PSVECDotProduct((const Vec*)&this->min, (const Vec*)&this->min);
     return (f32)sqrt(b > a ? b : a);
 }
 
@@ -3904,7 +3882,7 @@ void fn_801A48E4(u8* p) {
     s32 type = ((CollShape*)o)->type;
     if (type == 'SPHR') {
         fn_801EA1E0(((SphereShape*)o)->f34, ((SphereShape*)o)->f3C, &((SphereShape*)o)->f38, 0);
-        fn_801EA1E0(F32(p, 0x28), F32(p, 0x30), (f32*)(p + 0x2C), 0);
+        fn_801EA1E0(((StaticCollObject*)p)->pose.pos.x, ((StaticCollObject*)p)->pose.pos.z, &((StaticCollObject*)p)->pose.pos.y, 0);
     }
     if (type == 'TUBE') {
         f32 dir = F32(p, 0x20) > 0.0f ? -1.0f : 1.0f;
@@ -3945,7 +3923,7 @@ StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMat
     ((u32&)vol) = (u32)c;
     f34 = b;
     shape = s;
-    *(Pose12s*)(p + 0x4) = *(const Pose12s*)f;
+    *(Pose12s*)&this->pose = *(const Pose12s*)f;
     ((VMesh*)s)->v2C(p);
     fn_801A48E4(p);
 }
@@ -3957,7 +3935,7 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
     if (swap) {
         SwapWordB((u8*)&this->f34);
         SwapWordB((u8*)&this->f38);
-        f32* w = (f32*)(o + 0x4);
+        f32* w = &this->pose.rot.x.x;
         for (int i = 0; i < 12; i++) {
             SwapWordB((u8*)&w[i]);
         }
@@ -4041,7 +4019,7 @@ u32 StaticCollObject::vf08(void) {
     return ((u32&)this->vol); }
 
 u8* StaticCollObject::vf10(void) {
-    u8* p = (u8*)this; return p + 0x28; }
+    return (u8*)&this->pose.pos; }
 
 u8 StaticCollObject::vf14(void) {
     return this->b40; }

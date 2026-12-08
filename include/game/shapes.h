@@ -5,6 +5,7 @@
 #include "game/rvec.h"
 #include "game/rmtx.h"
 #include "game/collshape.h"
+#include "game/w3.h"
 
 // The collision shape classes (sphcoll.cpp defines their members and emits their vtables). One declaration for
 // every unit that builds or uses them (port ODR work, 2026-11-16). Constructors other units inline are declared
@@ -304,7 +305,18 @@ public:
     f32 ring;   // offset 0x28
 };
 
-struct PolyPlane;  // a plane: normal + distance (sphcoll)
+// A bounding plane: unit normal plus distance.
+struct PolyPlane {
+    W3 n;   // offset 0x0
+    f32 d;  // offset 0xC
+};
+
+// A rounded edge of a polyhedron volume ("curve": a cylinder around an axis).
+struct PolyCurve {
+    RVec3 center;  // offset 0x0
+    RVec3 axis;    // offset 0xC
+    f32 radius;    // offset 0x18
+};
 
 // A convex polygon volume ('POLY', 0xE0 bytes; vtable 0x80333778; built by fn_801A3190 / the named-table constructor at 0x801A324C). Class name
 // unproven.
@@ -319,10 +331,10 @@ public:
     virtual ~PolyShape(void);
     PlainRVec3 lo;   // offset 0x24: bounds
     PlainRVec3 hi;   // offset 0x30
-    u8 pad3C[0xBC - 0x3C];
+    PolyPlane planes[8];  // offset 0x3C
     s32 n;           // offset 0xBC: planes
-    u8 padC0[0xDC - 0xC0];
-    s32 fDC;         // offset 0xDC
+    PolyCurve curves[1];  // offset 0xC0
+    s32 fDC;         // offset 0xDC: curves
 };
 
 // A mesh volume ('PMSH'; vtable 0x80333728; built from a named mesh by obstacles, or from file data); owns its mesh
@@ -338,7 +350,8 @@ public:
     virtual f32 Radius(void);
     virtual void vf4C(void);
     u8* mesh;  // offset 0x24: its mesh (built in place at 0x40 from file data)
-    u8 pad28[0x40 - 0x28];
+    RVec3 min;  // offset 0x28: the mesh's bounds
+    RVec3 max;  // offset 0x34
 };
 
 // A static world object with a collision volume (vtable 0x803336F8; built by the constructor at 0x801A4A8C, or from file data):
@@ -358,7 +371,7 @@ public:
     virtual u32 vf24(void);
     virtual void vf28(u32 v);
     virtual ~StaticCollObject(void);
-    u8 pad4[0x34 - 0x4];
+    RMtx pose;               // offset 0x4
     u32 f34;                 // offset 0x34
     u32 f38;                 // offset 0x38
     CollShape* shape;        // offset 0x3C

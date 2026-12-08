@@ -1404,7 +1404,7 @@ void fn_801FA9AC(void) {
             for (int j = 0; j < f->count; j++) {
                 StaticCollObject* e = f->ents[j];
                 if ((s32)e->f38 == s->id) {
-                    s->vol = (OFrame*)e->pad4;
+                    s->vol = (OFrame*)&e->pose;
                     break;
                 }
             }
