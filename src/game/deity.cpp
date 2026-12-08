@@ -670,6 +670,12 @@ void fn_801B18B8(DeityCar* c, int reset, IdealPoint* start) {
     car = c->car;
     dir.x = car->fwd[0];
     dir.y = car->fwd[2];
+#ifndef __MWERKS__
+    // PORT: a follower that was never positioned has a null segment, which Start would read (a fault on the PC).
+    if (!start && !c->follower->il.seg && c->follower->line) {
+        start = c->follower->line->points;
+    }
+#endif
     c->follower->Start(&pos, &dir, reset, start);
     c->line->SetPosition(&pos, &dir, 0);
 }
@@ -687,6 +693,17 @@ void fn_801B196C(DeityCar* c) {
     p.x = q[0];
     p.y = q[2];
     c->line->Attach((CenterLine*)fn_80156A40()->LineFor(c->index), &p, 0);
+#ifndef __MWERKS__
+    // PORT: Attach leaves the follower unpositioned when the line did not change; the first reset then reads a null
+    // segment. Before the grid placement the car's position can be uninitialised: start at the line's first point.
+    if (!c->line->il.seg) {
+        CenterLine* rl = (CenterLine*)fn_80156A40()->LineFor(c->index);
+        c->line->SetPosition(&p, 0, (k->pos[0] == k->pos[0] && __fabs(k->pos[0]) < 1e6f) ? 0 : (rl ? rl->points : 0));
+        if (!c->line->il.seg && rl) {
+            c->line->SetPosition(&p, 0, rl->points);
+        }
+    }
+#endif
     LineFollower* l = c->line;
     c->racing.seg = l->il.seg;
     c->racing.t = l->il.t;

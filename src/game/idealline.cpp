@@ -202,6 +202,11 @@ extern const f32 kIdealLaneMargin = 15.0f * 0.305f;
 // Pragma unproven: required for this scalar scratch ownership to preserve retail registers.
 #pragma opt_lifetimes off
 int LineFollower::Step(V2* p) {
+#ifndef __MWERKS__
+    if (!il.seg) {  // PORT: no line near the car, nothing to step along (the Wii reads address 0 and survives)
+        return 0;
+    }
+#endif
     if (!fn_801355B8(this, p, &il.seg, &il.t)) {
         int r;
         IdealPoint* s = il.seg;

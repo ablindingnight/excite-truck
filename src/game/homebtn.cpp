@@ -114,8 +114,15 @@ void* LoadHomeButtonFile(const char* name) {
     }
     u32 size = GetFileSize(fd);
     fn_801282EC(0x20);
+#ifdef __MWERKS__
     u8* buf = new ("homeFile") u8[size];
     ReadFileBuffer(fd, buf, size);
+#else
+    // PORT: home.csv (UTF-16) has no terminator and the HOME menu walks it to a zero character: end it in the buffer.
+    u8* buf = new ("homeFile") u8[size + 2];
+    ReadFileBuffer(fd, buf, size);
+    buf[size] = buf[size + 1] = 0;
+#endif
     fn_802E3734(&fd);
     return buf;
 }
