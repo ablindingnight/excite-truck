@@ -288,14 +288,7 @@ s32 GetTreeTexture(const TModel* m) {
 }
 
 f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
-    f32 x;
-    f32 z = v->z;
-    f32 xx;
-    f32 zz;
-    x = v->x;
-    xx = x * x;
-    zz = z * z;
-    return k * (f32)sqrt(xx + zz);
+    return k * (f32)sqrt(Sq(v->x) + Sq(v->z));
 }
 
 }  // extern "C"
