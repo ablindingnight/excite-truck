@@ -278,7 +278,7 @@ void ShutdownWpadControllers(void) {
 
 namespace {
 
-extern const f32 kMinAxis;
+const f32 kMinAxis = -1;
 
 }  // namespace
 
@@ -289,12 +289,6 @@ static inline f32 Clamp1(f32 x) {
     return r;
 }
 
-namespace {
-
-// Keep the axis floor in its retail small-data slot.
-const f32 kMinAxis = -1.0f;
-
-}  // namespace
 
 void UpdateJoystickInput(Remote* r, const KStatus* k) {
     u32 hold = k->hold;
