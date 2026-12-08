@@ -180,7 +180,7 @@ void UpdateRumbleMotor(s32 chanArg, s32 a) {
         cmd = 0;
         r->pwm = 0;
     }
-    WPADControlMotor((s32)chan, (u32)cmd);
+    WPADControlMotor(chan, cmd);
 }
 
 void* AllocateWpadMemory(u32 size) {
@@ -244,13 +244,13 @@ void fn_802E7C14(s32 chan, s32 result) {
 void fn_802E7C40(void) { lbl_80560008 = fn_802E9A24(); }
 
 void InitializeWiiControllers(void) {
-    WPADRegisterAllocator((WPADAllocFunc)AllocateWpadMemory, (WPADFreeFunc)fn_802E7A70);
+    WPADRegisterAllocator(AllocateWpadMemory, fn_802E7A70);
     PADInit();
     KPADInit();
     while (WPADGetStatus() != 3) {
     }
     for (int i = 0; i < 4; i++) {
-        lbl_80507268[i] = WPADSetConnectCallback((s32)i, (WPADConnectCallback)fn_802E7B6C);
+        lbl_80507268[i] = WPADSetConnectCallback(i, fn_802E7B6C);
     }
     fn_802E2E0C(HandleWPADShutdown, "Joy");
     fn_802E7C40();
@@ -258,19 +258,18 @@ void InitializeWiiControllers(void) {
 }
 
 void ShutdownWpadControllers(void) {
-    int i;
-    for (i = 0; i < 4; i++) {
-        WPADSetConnectCallback((s32)i, (WPADConnectCallback)(lbl_80507268[i]));
+    for (int i = 0; i < 4; i++) {
+        WPADSetConnectCallback(i, lbl_80507268[i]);
     }
-    for (i = 0; i < 4; i++) {
-        WPADDisconnect((s32)i);
+    for (int i = 0; i < 4; i++) {
+        WPADDisconnect(i);
     }
     __WPADShutdown();
     fn_802E30C8("rjoy: waiting for WPAD to shut down");
     while (WPADGetStatus() == 4) {
     }
     fn_802E30C8("rjoy: WPAD has shut itself down");
-    for (i = 0; i < lbl_8056000C; i++) {
+    for (int i = 0; i < lbl_8056000C; i++) {
         fn_80128658(lbl_80507258[i]);
     }
     lbl_8056000C = 0;
@@ -288,7 +287,6 @@ static inline f32 Clamp1(f32 x) {
     r = r > kMinAxis ? r : kMinAxis;
     return r;
 }
-
 
 void UpdateJoystickInput(Remote* r, const KStatus* k) {
     u32 hold = k->hold;
@@ -347,9 +345,9 @@ void UpdateRemoteControllerStatus(void) {
         lbl_80560009 = paused;
         for (int i = 0; i < 4; i++) {
             if (paused) {
-                KPADEnableDPD((s32)i);
+                KPADEnableDPD(i);
             } else {
-                KPADDisableDPD((s32)i);
+                KPADDisableDPD(i);
             }
         }
     }
@@ -358,8 +356,10 @@ void UpdateRemoteControllerStatus(void) {
     s8* last;
     Remote* q;
     int chan;
-    for (chan = 0, r = lbl_80505978, type = lbl_80507278, last = lbl_8055D230; chan < 4;
-         chan++, r++, type++, last++) {
+    for (chan = 0; chan < 4; chan++) {
+        r = &lbl_80505978[chan];
+        type = &lbl_80507278[chan];
+        last = &lbl_8055D230[chan];
         memset(r->kpad, 0, sizeof(r->kpad));
         int busy = 0;
         q = lbl_80505978;
@@ -371,7 +371,7 @@ void UpdateRemoteControllerStatus(void) {
         if (!busy && now - r->lastInfo > 10000) {
             r->lastInfo = now;
             r->infoBusy = 1;
-            s32 res = WPADGetInfoAsync((s32)chan, &r->info, (WPADCallback)fn_802E7C14);
+            s32 res = WPADGetInfoAsync(chan, &r->info, fn_802E7C14);
             if (res != 0) {
                 r->infoBusy = 0;
                 if (res == -1) {
@@ -379,8 +379,8 @@ void UpdateRemoteControllerStatus(void) {
                 }
             }
         }
-        s32 probe = WPADProbe((s32)chan, (s32*)type);
-        if (KPADRead((s32)chan, (KPADStatus*)r->kpad, (s32)1) >= 1 && probe == 0 && r->present) {
+        s32 probe = WPADProbe(chan, type);
+        if (KPADRead(chan, (KPADStatus*)r->kpad, 1) >= 1 && probe == 0 && r->present) {
             int err = r->kpad[0].err;
             if (err != *last) {
                 fn_802E30C8("rjoy: #%d: %s -> %s", chan, GetControllerErrorString(*last), GetControllerErrorString(err));
