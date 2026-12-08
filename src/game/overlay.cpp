@@ -271,12 +271,14 @@ struct OverlayMenuRow {
 
 class ResultsOverlay : public GameOverlay {
 public:
+    // Which page is up: the times, the second page (fn_801CB844), the menu. Names are guesses.
+    enum Page { kPageNone, kPageTimes, kPageSecond, kPageMenu };
     ResultsOverlay(void);
     virtual ~ResultsOverlay(void);
     virtual void Enter(void);
     virtual void Reset(void) {
         lbl_8055D340.active = 0;
-        shown = 0;
+        shown = kPageNone;
     }
     virtual void Update(void);
     virtual int IsFullScreen(void);
@@ -284,7 +286,7 @@ public:
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 
-    void SetState(int s) {
+    void SetState(Page s) {
         if (s != shown) {
             shown = s;
             start = GetTime();
@@ -295,8 +297,8 @@ public:
     void DrawMenu(void);
     void DrawTimes(void);
 
-    s32 state;       // offset 0x4
-    s32 shown;       // offset 0x8
+    Page state;      // offset 0x4, the page wanted
+    Page shown;      // offset 0x8, the page showing
     s32 start;       // offset 0xC
     s32 selection;   // offset 0x10
     gArtSet* art;         // offset 0x14
@@ -788,8 +790,6 @@ int ArenaOverlay::HandleKey(int player, u32 type, int key) {
     return 0;
 }
 
-#pragma push
-#pragma opt_common_subs off
 void ResultsOverlay::Update(void) {
     if (shown != state) {
         shown = state;
@@ -797,20 +797,19 @@ void ResultsOverlay::Update(void) {
     }
     FlushDashDrawing();
     switch (state) {
-    case 3:
+    case kPageMenu:
         DrawMenu();
         break;
-    case 2:
+    case kPageSecond:
         fn_801CB844();
         break;
-    case 1:
+    case kPageTimes:
         if (!fn_801B8874()) {
             DrawTimes();
         }
         break;
     }
 }
-#pragma pop
 
 void ResultsOverlay::MoveSelection(int dir) {
     selection += dir;
@@ -828,7 +827,7 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
     if (type == 1000) {
         u16 k = key;
         switch (state) {
-        case 3:
+        case kPageMenu:
             if (k == 'X') {
                 fn_800060E0(selection == 2, selection == 1);
                 PlayDashSounds();
@@ -844,15 +843,15 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
                 PlayNextSound();
             }
             break;
-        case 2:
+        case kPageSecond:
             if (k == 'X' && fn_801CB880()) {
-                state = 3;
+                state = kPageMenu;
                 handled = 1;
             }
             break;
-        case 1:
+        case kPageTimes:
             if (k == 'X') {
-                state = 2;
+                state = kPageSecond;
                 handled = 1;
             }
             break;
@@ -1149,7 +1148,7 @@ void fn_800073D8(int selection) {
     ResultsOverlay* results;
     fn_80005C20();
     results = (ResultsOverlay*)gOverlaySet.results;
-    results->SetState(3);
+    results->SetState(ResultsOverlay::kPageMenu);
     switch (selection) {
     case 0:
         results->selection = 0;
@@ -1237,13 +1236,13 @@ inline void ResultsOverlay::Enter(void) {
     Reset();
     id = fn_801E87A8()->type;
     if (lbl_8055D350->numPlayers > 1) {
-        state = 3;
+        state = kPageMenu;
     } else if (id == 0x180302 || id == 0x180303 || id == 0x180304 || id == 0x180201) {
-        state = 2;
+        state = kPageSecond;
     } else {
-        state = 1;
+        state = kPageTimes;
     }
-    shown = 0;
+    shown = kPageNone;
     selection = 0;
     if (!fn_801CB8FC()) {
         selection = 1;
