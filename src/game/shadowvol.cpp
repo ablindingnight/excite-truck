@@ -52,7 +52,6 @@ public:
 
 
 namespace {
-extern const f32 kFadeUpper;
 extern const f32 kFadeLower;
 extern const f32 kFadeRange;
 }
@@ -145,7 +144,7 @@ void UpdateShadowAlpha(void) {
     f32 one;
     ValVec3 camPos = fn_802C86DC()->pos;
     zero = kFadeLower;
-    one = kFadeUpper;
+    one = 1.0f;
     range = kFadeRange;
     for (int i = 0; i < lbl_8055F7AC; i++) {
         StaticShadow* s = &lbl_8055F7A8[i];
@@ -185,7 +184,6 @@ void fn_80297C3C(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 ra
 
 // The pool defines the upper bound before the lower bound.
 namespace {
-const f32 kFadeUpper = 1.0f;
 const f32 kFadeLower = 0.0f;
 const f32 kFadeRange = 5.0f;
 }
