@@ -6,6 +6,7 @@
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/strcat.h"
+#include "game/uicontext.h"
 
 
 extern "C" {
@@ -17,20 +18,12 @@ char* strrchr(const char* s, int c);
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-struct UiPose {
-    f32 m[9];       // offset 0x0
-    f32 x, y, z;    // offset 0x24
-};
-
 extern "C" {
 ValueTable* fn_80131810(const char* name);
 void fn_80131818(ValueTable* t);
 int fn_801345D8(char* buf, int n, const char* fmt, ...);
 void fn_80214C54(s32 id, void* obj);
 const char* fn_80215264(void);
-void* CreateUIContext(const UiPose* p, f32 alpha);
-void DeleteUIContext(void* obj);
-void* fn_8022EE9C(void);
 f32 CalculateTimeDelta(void);
 void fn_802E30C8(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
@@ -293,19 +286,19 @@ static inline void IdentityRot(f32* m) {
     r[2].z = 1.0f;
 }
 
-static inline void* MakeObj(ValPoint p, f32 s, f32 a) {
-    UiPose pose;
-    pose.y = p.y;
-    pose.x = p.x;
-    pose.z = 0.0f;
-    IdentityRot(pose.m);
-    void* o = CreateUIContext(&pose, a);
-    *(f32*)((u8*)o + 0x38) = s;
+static inline UIContext* MakeObj(ValPoint p, f32 s, f32 a) {
+    UIXform pose;
+    pose.translation.v[1] = p.y;
+    pose.translation.v[0] = p.x;
+    pose.translation.v[2] = 0.0f;
+    IdentityRot(&pose.basis.m[0][0]);
+    UIContext* o = CreateUIContext(&pose, a);
+    o->scale = s;
     return o;
 }
 
-static inline void* EvalTrack(UiAnimTrack* tr, f32 time) {
-    void* obj;
+static inline UIContext* EvalTrack(UiAnimTrack* tr, f32 time) {
+    UIContext* obj;
     if (tr->n > 0) {
         int k = -1;
         for (int j = 0; j < tr->n; j++) {
@@ -333,7 +326,7 @@ static inline void* EvalTrack(UiAnimTrack* tr, f32 time) {
 }
 
 inline void UiAnimTrack::Apply(f32 time) {
-    void* obj = EvalTrack(this, time);
+    UIContext* obj = EvalTrack(this, time);
     fn_80214C54(id, obj);
     DeleteUIContext(obj);
 }
