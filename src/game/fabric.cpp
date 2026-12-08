@@ -973,12 +973,9 @@ void fn_801F75A4(TObj* o, u8* data, void* scene, s32 id) {
 
 static inline void SwapKeys(u8* p, int n) {
     for (int i = 0; i < n; i++, p += 0x18) {
-        SwapWord(p);
-        SwapWord(p + 4);
-        SwapWord(p + 8);
-        SwapWord(p + 12);
-        SwapWord(p + 16);
-        SwapWord(p + 20);
+        for (int j = 0; j < 6; j++) {
+            SwapWord(p + j * 4);
+        }
     }
 }
 
