@@ -50,7 +50,6 @@ public:
     f32 radius;      // offset 0x3C
 };
 
-static inline f32 MakeF32(f32 v) { return v; }
 
 namespace {
 extern const f32 kFadeUpper;
@@ -58,7 +57,7 @@ extern const f32 kFadeLower;
 extern const f32 kFadeRange;
 }
 ModuleTag lbl_8055F798;
-extern const f32 lbl_8055F7A0 = MakeF32(0.78539819f);
+extern const f32 lbl_8055F7A0 = DegToRad(45.0f);
 int lbl_8055F7A4;            // caster count
 StaticShadow* lbl_8055F7A8;  // static shadows
 int lbl_8055F7AC;            // static shadow count
