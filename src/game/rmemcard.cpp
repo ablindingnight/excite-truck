@@ -661,21 +661,13 @@ char kCloseComplete[16] = "NANDCloseAsync";
 char kWrote[28] = "rmemcard: Wrote %db to %s";
 char kWriteComplete[15] = "NANDWriteAsync";
 char kCloseStart[15] = "NANDCloseAsync";
-#pragma force_active on
 char kCloseRepeat[15] = "NANDCloseAsync";
-#pragma force_active reset
 char kOpenComplete[14] = "NANDOpenAsync";
 char kWriteStart[15] = "NANDWriteAsync";
-#pragma force_active on
 char kWriteRepeat[20] = "NANDWriteAsync";
-#pragma force_active reset
 __attribute__((aligned(4))) char kCreateComplete[16] = "NANDCreateAsync";
 char kOpenStart[16] = "NANDOpenAsync";
-#pragma force_active on
 char kOpenRepeat[16] = "NANDOpenAsync";
-#pragma force_active reset
 char kCreateStart[16] = "NANDCreateAsync";
-#pragma force_active on
 char kCreateRepeat[16] = "NANDCreateAsync";
-#pragma force_active reset
 }
