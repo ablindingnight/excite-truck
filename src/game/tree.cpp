@@ -213,6 +213,7 @@ extern "C" void SetXLItemOn(void* p, u8 on);
 extern "C" TreeVol* AddSolObj(CollShape* s, const RMtx* m, u8* hit);
 
 #include "game/preload.h"
+#include "game/tscale.h"
 
 class TreePreloader : public Preloader {
 public:
@@ -339,10 +340,7 @@ void TransformTreeMatrix(RMtx* src, RMtx* dst, RVec3* normal, const TRot* r, con
     src->pos.y -= ScaledHorizontalLength(&up, t->baseRad);
     RVec3 c;
     MulVec(&c, src, &t->cyl.center);
-    f32 curScale = r->scale;
-    c.x *= curScale;
-    c.y *= r->scale;
-    c.z *= r->scale;
+    TScale(&c, &c, r->scale);
     dst->pos.x = src->pos.x + c.x;
     dst->pos.y = src->pos.y + c.y;
     dst->pos.z = src->pos.z + c.z;
