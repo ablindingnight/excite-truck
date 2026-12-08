@@ -165,7 +165,50 @@ extern "C" {
 void NotifyAllRacers(s32 type, int car, int rank);
 }
 
+// Excitebots keeps these rank operations in one class with its own vtable (Score, the two sums and Dump among them).
+// Method names unproven.
+namespace {
 struct RankTable : FixedList<struct Rank, 10> {
+    void Score(int r, f32 p) {
+        a.data[r].count++;
+        if (!NearZero(p)) {
+            a.data[r].scored++;
+            if (NearZero(p - a.data[r].pts)) {
+                a.data[r].natural++;
+            }
+        }
+        a.data[r].total += p;
+    }
+    int NumScored(void) const {
+        int n = 0;
+        for (int i = 0; i < a.count; i++) {
+            n += a.data[i].scored;
+        }
+        return n;
+    }
+    f32 TotalPoints(void) const {
+        f32 total = 0.0f;
+        for (int i = 0; i < a.count; i++) {
+            total += a.data[i].total;
+        }
+        return total;
+    }
+    void Dump(void) {
+        DebugPrint("   Rank         Count   Unscored   Natural   Score");
+        DebugPrint("--------------------------------------------------");
+        f32 total = 0.0f;
+        int count = 0;
+        int scored = 0;
+        for (int i = 0; i < a.count; i++) {
+            struct Rank* r = At(i);
+            DebugPrint("%d: %-12.12s %3d     %4d       %3d       %10.0f", i, r->adj, r->count, r->count - r->scored,
+                        r->natural, r->total);
+            total += r->total;
+            count += r->count;
+            scored += r->scored;
+        }
+        DebugPrint("Total count: %d (%d unscored) (%.0f points)", count, count - scored, total);
+    }
     void Clear(void) {
         int i;
         for (i = 0; i < a.count; i++) {
@@ -194,6 +237,7 @@ struct RankTable : FixedList<struct Rank, 10> {
         return 0;
     }
 };
+}  // namespace
 
 // A stunt kind with its rank table, its HUD pop-up and its share of the score.
 struct CountSound;
@@ -287,71 +331,22 @@ public:
                 evt->SetReady(1);
             }
         }
-        {
-            f32 p = *pts;
-            int r = Rank();
-            ranks.a.data[r].count++;
-            if (!NearZero(p)) {
-                ranks.a.data[r].scored++;
-                if (NearZero(p - ranks.a.data[r].pts)) {
-                    ranks.a.data[r].natural++;
-                }
-            }
-            ranks.a.data[r].total += p;
-            NotifyAllRacers(Type(), car, Rank());
-        }
+        ranks.Score(Rank(), *pts);
+        NotifyAllRacers(Type(), car, Rank());
     }
     void Dump(void) {
-        int i;
-        int scored;
-        f32 total;
-        int count;
-        struct Rank* r;
-        int offset;
-
         DebugPrint("\r\n%s:", Label());
-        DebugPrint("   Rank         Count   Unscored   Natural   Score");
-        DebugPrint("--------------------------------------------------");
-        total = 0.0f;
-        count = 0;
-        scored = 0;
-        i = 0;
-        offset = 0;
-        for (; i < ranks.a.count; offset += sizeof(struct Rank), ++i) {
-            r = (struct Rank*)((u8*)ranks.a.data + offset);
-            DebugPrint("%d: %-12.12s %3d     %4d       %3d       %10.0f", i, r->adj, r->count, r->count - r->scored,
-                        r->natural, r->total);
-            total += r->total;
-            count += r->count;
-            scored += r->scored;
-        }
-        DebugPrint("Total count: %d (%d unscored) (%.0f points)", count, count - scored, total);
+        ranks.Dump();
     }
     virtual void Fill(StuntFactory* l) const {
-        int n = 0;
-        struct {
-            int i;
-        } rank;
-        StuntDisplay* line;
-        for (rank.i = 0; rank.i < ranks.a.count; rank.i++) {
-            n += ranks.a.data[rank.i].scored;
-        }
-        line = l->Alloc();
+        int n = ranks.NumScored();
+        StuntDisplay* line = l->Alloc();
         if (line) {
-            f32 total;
             char buf[0x10];
-            s32 pts;
             line->Text0("%s", StatsLabel());
             line->Text1("%d", n);
             line->SetType(Type());
-            struct {
-                int i;
-            } points;
-            total = 0.0f;
-            for (points.i = 0; points.i < ranks.a.count; points.i++) {
-                total += ranks.a.data[points.i].total;
-            }
-            pts = total;
+            s32 pts = ranks.TotalPoints();
             line->Text2("%s", FormatNumberWithCommas(buf, sizeof(buf), pts));
             line->SetPoints(pts);
             line->SetValue(Progress());
