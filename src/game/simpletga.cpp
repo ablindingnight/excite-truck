@@ -37,11 +37,7 @@ ModuleTag lbl_8055F9D8;
 extern "C" {
 
 int fn_802B4FB0(u32 bpp) {
-    int ok = 0;
-    if (bpp == 32 || bpp == 24) {
-        ok = 1;
-    }
-    return ok;
+    return bpp == 32 || bpp == 24;
 }
 
 int fn_802B4FD0(const char* name, s32* width, s32* height) {
@@ -60,11 +56,7 @@ int fn_802B4FD0(const char* name, s32* width, s32* height) {
 }
 
 int fn_802B5070(const TGAHeader* hdr, s32 count) {
-    int ok = 0;
-    if (hdr->imageType == 2 && fn_802B4FB0(hdr->bpp) && count == hdr->width * hdr->height) {
-        ok = 1;
-    }
-    return ok;
+    return hdr->imageType == 2 && fn_802B4FB0(hdr->bpp) && count == hdr->width * hdr->height;
 }
 
 int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
@@ -76,9 +68,8 @@ int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
             if (hdr.bpp == 32) {
                 ok = fn_802E39D0(fd, pixels, count * 4);
             } else {
-                int i;
                 ok = 1;
-                for (i = 0; ok && i < count; pixels++, i++) {
+                for (int i = 0; ok && i < count; pixels++, i++) {
                     u32 px;
                     if (fn_802E39D0(fd, &px, 3)) {
                         *pixels = px;
@@ -120,13 +111,12 @@ void fn_802B52B4(SimpleTGA* img) {
 int save_simple_tga(const char* name, const SimpleTGA* img) {
     int ok = 0;
     TGAHeader hdr;
-    s32 fd;
     memset(&hdr, 0, sizeof(hdr));
     hdr.imageType = 2;
     hdr.width = img->width;
     hdr.height = img->height;
     hdr.bpp = 32;
-    fd = CreateFileFromName(name);
+    s32 fd = CreateFileFromName(name);
     if (fd != -1) {
         WriteFileData(fd, &hdr, sizeof(hdr));
         WriteFileData(fd, img->pixels, img->width * 4 * img->height);
