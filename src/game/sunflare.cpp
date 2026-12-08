@@ -172,9 +172,7 @@ void DrawFlareSprite(const Sprite* s, int sun) {
     RVec3 u;
     RVec3 v;
     p.z = 0.0f;
-    f32 delta = p.x - 0.5f * gScreenWidth;
-    f64 distance = fabs(delta);
-    f32 x = distance;
+    f32 x = AbsD(p.x - 0.5f * gScreenWidth);
     f32 fade = LerpRange(0.2f * gScreenWidth, 0.5f * gScreenWidth, 1.0f, 0.25f, x);
     int alpha = fade * (s->color >> 24);
     if (alpha > 0) {
