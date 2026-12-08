@@ -155,11 +155,6 @@ extern "C" {
 // Builds the driver model on skeleton skel: finds the wheel/hand helpers, poses the model and turns its hips,
 // knees and feet (relative to the seat) into a 7-point ragdoll pinned to the bike.
 // Helper names unproven: vector operations written as inlines, as the target evaluates them.
-static inline void CopyD(ValVec3* o, const ValVec3* v) {
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
 // Midpoint of two points, halves added lane by lane (name unproven).
 static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
     for (int j = 0; j < 3; j++) {
@@ -210,7 +205,7 @@ DriverModel* fn_801FFB74(const char* name, u8* skel, u8* opt) {
     if (!fn_801E2CCC(skel, "butt", &butt)) {
         fn_802E317C("drivmod: can't get butt helper from %s", name);
     }
-    CopyD(&d->butt, &((PlainValMatrix*)butt)->origin);
+    d->butt = ((PlainValMatrix*)butt)->origin;
     f32 by = ((PlainValMatrix*)butt)->basis[1].y;
     f32 bz = ((PlainValMatrix*)butt)->basis[1].z;
     d->yaw = atan2(bz, by);
@@ -605,13 +600,6 @@ static inline f32 DriverOriginX(f32 offset, f32 origin) {
 // the ragdoll step, then the posed skeleton (legs aimed by the ragdoll, hands slid along the arms, upper body
 // bent by speed and pitch) drawn at the car.
 
-struct DriverRowPose {
-    DriverRow r0;
-    DriverRow r1;
-    DriverRow r2;
-    ValVec3 o;
-};
-
 // Moves m's origin by p taken through m's rotation (name unproven).
 static inline void OffsetOrigin(PlainValMatrix* m, const ValVec3* p) {
     ValVec3 off;
@@ -629,7 +617,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     PlainValMatrix m;
     BRot rot;
     PlainValMatrix m2;
-    DriverRowPose rm;
+    BonePose rm;
     BRot tilt;
     BRot turn;
     BVec v;
@@ -741,12 +729,10 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     CopyBoneSet(d->skel, bones, &n);
     // Retail builds this pose and never reads it (its user was stripped): the compiler splits it into one home
     // per member (IRO_ScalarizeClassDataMembers), the six dead stores in 240 extra frame bytes. The loop reads rot.
-    rm.r0 = *(const DriverRow*)&rot.rx;
-    rm.r1 = *(const DriverRow*)&rot.ry;
-    rm.r2 = *(const DriverRow*)&rot.rz;
-    rm.o.x = 0.0f;
-    rm.o.y = 0.0f;
-    rm.o.z = 0.0f;
+    rm.rot = rot;
+    rm.pos.v[0] = 0.0f;
+    rm.pos.v[1] = 0.0f;
+    rm.pos.v[2] = 0.0f;
     BonePose* pp = pose;
     DBone* bone = bones;
     for (int k = 0; k < n; bone++, pp++, k++) {
