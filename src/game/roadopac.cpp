@@ -33,10 +33,7 @@ OpacImage* lbl_8055FB54;
 extern "C" {
 
 s32 fn_802C2074(const char* name) {
-    int ok = 0;
-    if (name && fn_8012C33C(name)) {
-        ok = 1;
-    }
+    int ok = name && fn_8012C33C(name);
     if (ok) {
         return fn_802CAC28(name, 0);
     }
