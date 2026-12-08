@@ -11,6 +11,7 @@
 #include "game/v2.h"
 #include "game/raceopts.h"
 #include "game/plainvec.h"
+#include "game/tscale.h"
 #include "game/mathutil.h"
 // Lane offset of the grid columns: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 lbl_805625B8 = 5;
@@ -120,9 +121,9 @@ struct CrossQueue {
 
 struct TeleportInfo {
     u8 pad0[0x18];
-    f32 dir[3];    // offset 0x18
-    f32 pos[3];    // offset 0x24
-    f32 vel[3];    // offset 0x30
+    ValVec3 dir;   // offset 0x18
+    ValVec3 pos;   // offset 0x24
+    ValVec3 vel;   // offset 0x30
     s32 a3C;       // offset 0x3C
     s16 a40;       // offset 0x40
 };
@@ -213,11 +214,6 @@ int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
     return 0;
 }
 
-static inline void ScaleF3(f32* out, const f32* in, f32 s) {
-    out[0] = in[0] * s;
-    out[1] = in[1] * s;
-    out[2] = in[2] * s;
-}
 void fn_801B07B4(TeleportInfo* t, const ILPos* at) {
     ILPos p = *at;
     while (IsTeleportSpotBlocked(&p.seg->pos, &p.seg->dir)) {
@@ -225,17 +221,17 @@ void fn_801B07B4(TeleportInfo* t, const ILPos* at) {
     }
     fn_801B8040(t, &p, 0.0f);
     t->a3C = 0;
-    ScaleF3(t->vel, t->dir, 26.666666f);
-    WV3 v = *(const WV3*)t->pos;
-    if (gBridgeTeleportBounds && IsPointInBoundSet(gBridgeTeleportBounds, v.v[0], v.v[2])) {
-        v.v[1] += 200.0f;
+    TScale(&t->vel, &t->dir, 26.666666f);
+    ValVec3 v = t->pos;
+    if (gBridgeTeleportBounds && IsPointInBoundSet(gBridgeTeleportBounds, v.x, v.z)) {
+        v.y += 200.0f;
         f32 h;
-        if (GetGroundHeightAndNormal(v.v, &h, 0, 0, 0)) {
-            t->pos[1] = 0.6286f + h;
+        if (GetGroundHeightAndNormal(&v.x, &h, 0, 0, 0)) {
+            t->pos.y = 0.6286f + h;
         }
     }
-    t->pos[1] += 7.625f;
-    t->vel[1] = -4.905f;
+    t->pos.y += 7.625f;
+    t->vel.y = -4.905f;
 }
 
 u32 GetForwardTrackDistance(u32 a, u32 b, u32 n) {
