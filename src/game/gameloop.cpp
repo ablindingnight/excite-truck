@@ -7,6 +7,7 @@
 #include "game/racesetup.h"
 #include "game/carinfo.h"
 #include "game/joy.h"
+#include "game/makeilpos.h"
 
 static const f32 DemoNear[] = {1.0f};
 static const f32 DemoFar[] = {1000.0f};
@@ -290,12 +291,10 @@ static void DrawPressTwo(void) {
 }
 
 // Six-word static built by an inline constructor (first word stored first).
-static inline u32 MakeStartupWord(u32 value) { return value; }
-
 ModuleTag lbl_8055D3C0;
-extern const u32 lbl_8055D3C8 = MakeStartupWord(0xFFFF0000);
+extern const u32 lbl_8055D3C8 = MakeILPos(0xFFFF, 0);
 static UnkStatic123 lbl_8034F5A0;
-extern const u32 lbl_8055D3CC = MakeStartupWord(0x7F000000);
+extern const u32 lbl_8055D3CC = MakeILPos(0x7F00, 0);
 
 ViewCam lbl_8034F5B8[4];
 s32 lbl_8034F5D8[8];  // allowed racing cameras
