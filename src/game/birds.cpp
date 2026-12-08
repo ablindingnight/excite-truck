@@ -243,15 +243,7 @@ static inline Flock* FlockAt(int i) {
     return lbl_804BD6C4.data[i];
 }
 
-// Helper names unproven: alias-safe vector copy and sum, like MulM below.
-static inline void CopyPosition(RVec3* out, const RVec3& p) {
-    f32 x = p.x;
-    f32 y = p.y;
-    f32 z = p.z;
-    out->x = x;
-    out->y = y;
-    out->z = z;
-}
+// Helper name unproven: alias-safe vector sum, like MulM below.
 static inline void AddPosition(RVec3* out, const RVec3& p, const RVec3& off) {
     f32 x = p.x + off.x;
     f32 y = p.y + off.y;
@@ -273,7 +265,7 @@ void fn_802A86A4(void) {
         BoidDesc d;
         f = FlockAt(i);
         memset(&d, 0, 0);
-        CopyPosition(&pos, f->pt);
+        pos = f->pt;
         d.turn = f->flockTurn;
         d.radius = f->flockRad;
         d.speedMax = f->flockSpeed;
