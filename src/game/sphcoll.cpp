@@ -320,8 +320,7 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
 
     pl = ((PolyShape*)o)->planes;
     for (int i = 0; i < ((PolyShape*)o)->n; pl++, i++) {
-        f64 mag = __fabs(PSVECDotProduct(&lv, (const Vec*)&pl->n));
-        a = (f32)mag;
+        a = AbsD(PSVECDotProduct(&lv, (const Vec*)&pl->n));
         f32 distance = PSVECDotProduct(&lc, (const Vec*)&pl->n) - pl->d;
         d = distance + a;
         if (d >= 0.001f) {
