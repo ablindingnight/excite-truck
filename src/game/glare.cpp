@@ -41,8 +41,8 @@ struct BlurTex {
             h = fh;
         }
         data = new ("gc_texture") u8[h * (w * 2)];
-        GXInitTexObj((GXTexObj*)&obj, (void*)data, (u16)w, (u16)h, (GXTexFmt)4, (GXTexWrapMode)0, (GXTexWrapMode)0, (GXBool)0);
-        GXInitTexObjFilter((GXTexObj*)&obj, (GXTexFilter)1, (GXTexFilter)1);
+        GXInitTexObj(&obj, data, w, h, (GXTexFmt)4, (GXTexWrapMode)0, (GXTexWrapMode)0, (GXBool)0);
+        GXInitTexObjFilter(&obj, (GXTexFilter)1, (GXTexFilter)1);
         valid = 0;
     }
     GXTexObj obj;  // offset 0x0
@@ -190,8 +190,7 @@ void fn_802DD754(void) {
 // with the texture inset by (du, dv).
 enum GlareVertexForm {
     GlareVertexDirect,
-    GlareVertexNamedX,
-    GlareVertexNamedVEnd
+    GlareVertexNamedX
 };
 
 // The named values place the vertex calculations at the same compiler block boundaries as retail.
@@ -208,13 +207,7 @@ static inline void WriteGlareVtx(GVtx* v, Streak* s, f32 fx, f32 fy, u32 color, 
     f32 u1 = s->u1 - du;
     f32 u0 = s->u0 + du;
     v->u = LerpT(fx, u0, u1);
-    f32 v1;
-    if (Form == GlareVertexNamedVEnd) {
-        const f32 vEnd = s->v1;
-        v1 = vEnd - dv;
-    } else {
-        v1 = s->v1 - dv;
-    }
+    f32 v1 = s->v1 - dv;
     f32 v0 = s->v0 + dv;
     v->v = LerpT(fy, v0, v1);
     v->color = color;
