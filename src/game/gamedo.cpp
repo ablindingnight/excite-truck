@@ -100,8 +100,7 @@ void fn_8000BF20(RaceSetup* rs, GameListener* listener);
 void fn_8000C0E8(RaceSetup* rs);
 
 static inline int Abs(int v) {
-    int m = v >> 31;
-    return (m ^ v) - m;
+    return v < 0 ? -v : v;
 }
 
 ModuleTag lbl_8055F130;
