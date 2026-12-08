@@ -82,10 +82,9 @@ int fn_801E4BA8(Font* f) { return fn_801E4B00(f) + fn_801E4B48(f); }
 void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const char* fmt, ...) {
     char buf[0x1000];
     va_list args;
-    int w;
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
-    w = fn_801E4A6C(f, buf);
+    int w = fn_801E4A6C(f, buf);
     if (flags & 2) {
         x -= w;
     } else if (flags & 4) {
@@ -99,8 +98,7 @@ void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const c
         y -= fn_801E4B48(f);
     }
     if (f) {
-        const u8* p;
-        for (p = (const u8*)buf; *p;) {
+        for (const u8* p = (const u8*)buf; *p;) {
             int g = f->glyph[*p];
             if (g >= 0) {
                 DrawStampFrame(f->tex, x + f->xOffset[*p], y, g, color);
