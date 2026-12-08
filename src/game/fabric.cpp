@@ -521,9 +521,7 @@ void InitFabric(Fabric* f, const Quad* q, const char* tex, int style, u32 flags)
     vmin = MinF(q->c[0].v, MinF(q->c[1].v, MinF(q->c[2].v, q->c[3].v)));
     vmax = MaxF(q->c[0].v, MaxF(q->c[1].v, MaxF(q->c[2].v, q->c[3].v)));
     f->tex = LoadTextureByName(tex, 0);
-    f64 dv = __fabs(vmax - vmin);
-    f64 du = __fabs(umax - umin);
-    span = MaxF((f32)du, (f32)dv);
+    span = MaxF(AbsD(umax - umin), AbsD(vmax - vmin));
     f->lod = log2(span / MaxF(w, h));
     AllocFabricVerts(f, q);
     BuildFabricSticks(f);
