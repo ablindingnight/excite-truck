@@ -1,18 +1,13 @@
 // Collision sounds and their replay messages (0x801B32C8-0x801B45E0).
-typedef unsigned char u8;
-typedef unsigned int u32;
-class ModuleTag;void RegisterModuleTag(ModuleTag*);
-// The rigid body (rigid.cpp), declared as far as the contact velocity needs.
-struct RVec3;
-class RigidBody {public:void VelAt(RVec3* out,const RVec3* at);};
-class ModuleTag {public:ModuleTag(){RegisterModuleTag(this);}u8 flag;ModuleTag* next;};
+#include "game/rvec.h"
 
-typedef unsigned long size_t;
+// The rigid body (rigid.cpp), declared as far as the contact velocity needs.
+class RigidBody {public:void VelAt(RVec3* out,const RVec3* at);};
+
 void* operator new(size_t, const char*);
 struct OwnedSound { virtual ~OwnedSound(); };
 struct Channel {virtual ~Channel();virtual void Slot0c();virtual void Slot10();virtual int Start(const char*);virtual void Slot18();virtual void Slot1c();virtual void Stop();virtual int Status();};
 struct SoundHandle: OwnedSound {u32 unknown4;float gain;Channel* channel;char pad[0x39];u8 playing,paused,stopped,unknown4c,dirty;};
-struct Vec3 {float x,y,z;Vec3(float a,float b,float c):x(a),y(b),z(c){}};
 struct Body { char pad[0x10]; u32 tag; char pad14[0x6c-0x14]; short material; char pad6e[0x1ec-0x6e]; int id; };
 struct Contact { void* vtable; Body* body; char pad[0x18]; int kind; };
 struct Message { u32 words[14]; };
@@ -97,16 +92,15 @@ void ClearCollisionEntries(CollisionSoundManager*);
 Node* FindNodeByKey(CollisionSoundManager*,Node*,u32);
 
 
-struct V3 {float x,y,z;};
-struct CollisionMessage {V3 velocity,position,vectorA,vectorB;int car,kind;CollisionMessage(){}CollisionMessage(const CollisionMessage& other):velocity(other.velocity),position(other.position),vectorA(other.vectorA),vectorB(other.vectorB),car(other.car),kind(other.kind){}};
-struct SurfaceMessage {V3 velocity,position;short material,padding;int car;};
-struct EffectMessage {V3 position,velocity,vector;float impact;int car,kind;};
+struct CollisionMessage {RVec3 velocity,position,vectorA,vectorB;int car,kind;CollisionMessage(){}CollisionMessage(const CollisionMessage& other):velocity(other.velocity),position(other.position),vectorA(other.vectorA),vectorB(other.vectorB),car(other.car),kind(other.kind){}};
+struct SurfaceMessage {RVec3 velocity,position;short material,padding;int car;};
+struct EffectMessage {RVec3 position,velocity,vector;float impact;int car,kind;};
 struct SoundMessage {
     int type;
-    V3 position;
+    RVec3 position;
     float amplitude;
 
-    SoundMessage(int code, V3 p, float gain) : position(p), amplitude(gain) {
+    SoundMessage(int code, RVec3 p, float gain) : position(p), amplitude(gain) {
         type = code;
     }
 };
@@ -114,17 +108,17 @@ typedef char CollisionMessageSize[(sizeof(CollisionMessage)==0x38)?1:-1];
 typedef char SurfaceMessageSize[(sizeof(SurfaceMessage)==0x20)?1:-1];
 typedef char EffectMessageSize[(sizeof(EffectMessage)==0x30)?1:-1];
 typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
-float PSVECDotProduct(const V3*,const V3*);
-float PSVECMag(const V3*);
+float PSVECDotProduct(const RVec3*,const RVec3*);
+float PSVECMag(const RVec3*);
 void fn_801B5360(int,const void*,int);
-void HandleCarContact(Body*,Body*,const V3*,const V3*);
-void fn_801B3084(Body*,Body*,const V3*,const V3*);
+void HandleCarContact(Body*,Body*,const RVec3*,const RVec3*);
+void fn_801B3084(Body*,Body*,const RVec3*,const RVec3*);
 int IsCollisionSoundRecent(CollisionSoundManager*,u32,u32);
-void PlayCollisionSound(CollisionSoundManager*,const Vec3*,Contact*,Contact*,int,float);
+void PlayCollisionSound(CollisionSoundManager*,const RVec3*,Contact*,Contact*,int,float);
 int CompareNodeKeys(const Node*,const Node*);
 Node* BuildCollisionSoundSubtree(CollisionSoundManager*,Node*,int);
 void* NextCollisionSound(CollisionSoundManager*,u32);
-inline void ScaleVInto(const V3& p,float f,V3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
+inline void ScaleVInto(const RVec3& p,float f,RVec3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
 
 
 inline bool CollisionAbove(float value,float threshold){return value>threshold;}
@@ -147,15 +141,12 @@ void InitializeCollisionSoundManager(){CollisionSoundManager* p=new (lbl_80335D3
 
 void fn_801B34A4(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(lbl_80435C50,0,0x20);}
 
-// Preserve the by-value position copy in the sound packet construction.
-#pragma push
-#pragma opt_propagation off
-void ProcessCollisionResponse(Contact* first,Contact* second,const V3& position,const V3& inputA,const V3& inputB,int kind){
- V3 vectorA=inputA;V3 vectorB=inputB;
+void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& position,const RVec3& inputA,const RVec3& inputB,int kind){
+ RVec3 vectorA=inputA;RVec3 vectorB=inputB;
  if(!first->body){Contact* temp=first;first=second;second=temp;ScaleVInto(vectorA,-1.0f,vectorA);ScaleVInto(vectorB,-1.0f,vectorB);if(second)kind=second->kind;}
- V3 firstVelocity,relative,secondVelocity;
- ((RigidBody*)first->body)->VelAt((RVec3*)&firstVelocity,(const RVec3*)&position);
- if(second&&second->body)((RigidBody*)second->body)->VelAt((RVec3*)&secondVelocity,(const RVec3*)&position);
+ RVec3 firstVelocity,relative,secondVelocity;
+ ((RigidBody*)first->body)->VelAt(&firstVelocity,&position);
+ if(second&&second->body)((RigidBody*)second->body)->VelAt(&secondVelocity,&position);
  else{secondVelocity.x=0.0f;secondVelocity.y=0.0f;secondVelocity.z=0.0f;}
  relative.x=firstVelocity.x-secondVelocity.x;relative.y=firstVelocity.y-secondVelocity.y;relative.z=firstVelocity.z-secondVelocity.z;
  float impact=PSVECDotProduct(&vectorB,&vectorA);
@@ -199,15 +190,14 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const V3& position,
   EffectMessage effect;effect.position=position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;fn_801796CC(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=gPhysicsFrame;
  }
  if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);fn_801B3084(firstCar,other,&position,&vectorA);}
- V3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
+ RVec3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
  if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),250000.0f)){
   float magnitude=PSVECMag(&magnitudeVector);float capped=CollisionMin(35000.0f,magnitude);
   float amplitude=0.3f+0.7f*(capped/35000.0f);
   SoundMessage message(1234,position,amplitude);fn_801B5360(1,&message,0x14);
-  PlayCollisionSound(gCollisionSoundManagerPtr,(const Vec3*)&position,first,second,kind,amplitude);
+  PlayCollisionSound(gCollisionSoundManagerPtr,&position,first,second,kind,amplitude);
  }
 }
-#pragma pop
 
 void fn_801B3B24(u8*, void*, void*){}
 
@@ -242,7 +232,7 @@ int IsCollisionSoundRecent(CollisionSoundManager* self,u32 first,u32 second){
 
 inline u32 PairKey(int first,int second){if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
-void PlayCollisionSound(CollisionSoundManager* self,const Vec3* position,Contact* first,Contact* second,int secondKind,float amplitude){
+void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,Contact* first,Contact* second,int secondKind,float amplitude){
  u32 key=PairKey(first->kind,secondKind);
  SoundTuple* choice=(SoundTuple*)NextCollisionSound(self,key);
  Entry* entry=&self->entries[self->next].value;
@@ -252,7 +242,7 @@ void PlayCollisionSound(CollisionSoundManager* self,const Vec3* position,Contact
  if(channel->Start(name)){
   entry->key1=(u32)first;entry->key2=(u32)second;entry->time=gPhysicsTime;
   float gain=CollisionMin(1.0f,amplitude*choice->gain);
-  V3 zero;zero.x=0.0f;zero.y=0.0f;zero.z=0.0f;
+  RVec3 zero;zero.x=0.0f;zero.y=0.0f;zero.z=0.0f;
   entry->d=zero.x;entry->e=zero.y;entry->f=zero.z;
   entry->a=position->x;entry->b=position->y;entry->c=position->z;
   SoundHandle* sound=(SoundHandle*)entry->sound;
