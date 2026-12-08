@@ -1434,56 +1434,55 @@ int fn_8023695C(const char* name);
 }  // extern "C"
 
 inline void EvCupBar::Enter(void) {
-    EvCupBar* p = this;
-    if (!p->still) {
-        p->m.active = 1;
-        p->m.idx = fn_80221EA8((u8*)p);
+    if (!still) {
+        m.active = 1;
+        m.idx = fn_80221EA8((u8*)this);
     }
-    if (p->cup) {
-        p->m.vis = 0;
-        p->m.jumpOn = 1;
+    if (cup) {
+        m.vis = 0;
+        m.jumpOn = 1;
         s32 y;
-        s32 x = p->x;
-        y = p->y;
-        p->m.jumpX = x;
-        p->m.jumpY = y;
-        p->f6C = x;
-        p->timer = 0.0f;
-        if (p->cup) {
-            if (p->cup->AllDone() && !p->perfect) {
+        s32 x = this->x;
+        y = this->y;
+        m.jumpX = x;
+        m.jumpY = y;
+        f6C = x;
+        timer = 0.0f;
+        if (cup) {
+            if (cup->AllDone() && !perfect) {
                 fn_80236954("cup_perfected");
                 add_anim_to_wait_for("cup_perfected");
             }
             int show = 0;
-            p->style = (u8*)p == (u8*)lbl_8055F688 ? 6 : 7;
-            if (p->cup->Open()) {
-                if (!p->cup->AllDone() || fn_8023695C("cup_perfected")) {
+            style = (u8*)this == (u8*)lbl_8055F688 ? 6 : 7;
+            if (cup->Open()) {
+                if (!cup->AllDone() || fn_8023695C("cup_perfected")) {
                     show = 1;
                 }
             }
-            p->showStars = show;
+            showStars = show;
             if (show) {
                 int i;
                 int done;
-                int n = p->cup->Count();
+                int n = cup->Count();
                 done = 0;
                 for (i = 0; i < n; i++) {
-                    if (p->cup->Get(i)->Unlocked()) {
+                    if (cup->Get(i)->Unlocked()) {
                         done++;
                     }
                 }
-                fn_801345D8((char*)(u8*)&p->progress, 10, "%d/%d", done, n);
+                fn_801345D8((char*)(u8*)&progress, 10, "%d/%d", done, n);
             } else {
-                p->progress[0] = 0;
+                progress[0] = 0;
             }
         }
-        const char* title = fn_8027ED70()->GetFile(p->cup->Id());
+        const char* title = fn_8027ED70()->GetFile(cup->Id());
         if (title) {
-            CopyName(50, (char*)(u8*)&p->title, title);
+            CopyName(50, (char*)(u8*)&this->title, title);
         }
-        p->frame = fn_8027ED70()->GetFrame(p->cup->Id());
+        frame = fn_8027ED70()->GetFrame(cup->Id());
     } else {
-        p->m.vis = 1;
+        m.vis = 1;
     }
 }
 
@@ -1538,52 +1537,50 @@ static inline void RefreshCup(EvCupBar* b) {
 }  // extern "C"
 
 inline void EvCupBar::Update(void) {
-    EvCupBar* p = this;
-    EvCupBar* b = (EvCupBar*)p;
-    if (!b->still) {
-        b->LogoMover::Update();
+    if (!still) {
+        LogoMover::Update();
     }
-    if (b->cup) {
-        RefreshCup(b);
-        if (b->cup->Open()) {
-            fn_80214AF0(CupSlot(b) + 11);
+    if (cup) {
+        RefreshCup(this);
+        if (cup->Open()) {
+            fn_80214AF0(CupSlot(this) + 11);
         } else {
-            fn_80214A9C(CupSlot(b) + 11);
+            fn_80214A9C(CupSlot(this) + 11);
         }
-        if (b->perfect) {
-            fn_80214AF0(CupSlot(b) + 21);
+        if (perfect) {
+            fn_80214AF0(CupSlot(this) + 21);
         } else {
-            fn_80214A9C(CupSlot(b) + 21);
+            fn_80214A9C(CupSlot(this) + 21);
         }
-        b->perfect = b->cup->AllDone();
+        perfect = cup->AllDone();
         f32 step = fn_80214D48() / 0.5f;
-        for (int i = 0; i < b->cup->Count(); i++) {
-            f32* f = &b->fill[i];
-            *f = Clamp01F(*f + (b->cup->Get(i)->Unlocked() ? step : -step));
+        for (int i = 0; i < cup->Count(); i++) {
+            f32* f = &fill[i];
+            *f = Clamp01F(*f + (cup->Get(i)->Unlocked() ? step : -step));
         }
         f32 fade = fn_80214D48() / 0.1f;
-        if ((u8*)b == (u8*)lbl_8055F688) {
-            f32 t = b->timer + fade;
-            b->timer = 1.0f < t ? 1.0f : t;
+        if ((u8*)this == (u8*)lbl_8055F688) {
+            f32 t = timer + fade;
+            timer = 1.0f < t ? 1.0f : t;
         } else {
-            f32 t = b->timer - fade;
-            b->timer = 0.0f > t ? 0.0f : t;
+            f32 t = timer - fade;
+            timer = 0.0f > t ? 0.0f : t;
         }
-        if ((u8*)b == (u8*)lbl_8055F694) {
+        if ((u8*)this == (u8*)lbl_8055F694) {
             char buf[30];
-            fn_801345D8(buf, 30, "unlock_%d", CupSlot(b) + 1);
+            fn_801345D8(buf, 30, "unlock_%d", CupSlot(this) + 1);
             if (fn_8023695C(buf) == 2) {
                 fn_80236958(buf);
                 lbl_8055F694 = 0;
-                SelectEvent(lbl_804B3048.Find(b));
+                SelectEvent(lbl_804B3048.Find(this));
             }
         }
     } else {
-        fn_80214A9C(CupSlot(b) + 11);
-        fn_80214A9C(CupSlot(b) + 21);
-        fn_80214A9C(CupSlot(b) + 1);
+        fn_80214A9C(CupSlot(this) + 11);
+        fn_80214A9C(CupSlot(this) + 21);
+        fn_80214A9C(CupSlot(this) + 1);
     }
-    if (CupSlot(b) == 0) {
+    if (CupSlot(this) == 0) {
         EvCupBar* cur = (EvCupBar*)lbl_8055F688;
         if (cur && Selectable(cur)) {
             fn_80214AF0(0x1F);
@@ -1694,25 +1691,23 @@ static inline void RefreshEvent(EvEventBar* b) {
 }  // extern "C"
 
 inline void EvEventBar::Enter(void) {
-    EvEventBar* p = this;
-    EvEventBar* b = (EvEventBar*)p;
-    b->m.active = 1;
-    b->m.idx = fn_80221EA8((u8*)b);
-    if (b->contest) {
-        b->m.vis = 0;
-        b->m.jumpOn = 1;
+    m.active = 1;
+    m.idx = fn_80221EA8((u8*)this);
+    if (contest) {
+        m.vis = 0;
+        m.jumpOn = 1;
         s32 y;
-        s32 x = b->x;
-        y = b->y;
-        b->m.jumpX = x;
-        b->m.jumpY = y;
-        b->baseX = x;
-        b->slide = 0.0f;
-        b->passed = b->contest->Unlocked();
-        b->perfected = b->contest->Done();
-        RefreshEvent(b);
+        s32 x = this->x;
+        y = this->y;
+        m.jumpX = x;
+        m.jumpY = y;
+        baseX = x;
+        slide = 0.0f;
+        passed = contest->Unlocked();
+        perfected = contest->Done();
+        RefreshEvent(this);
     } else {
-        b->m.vis = 1;
+        m.vis = 1;
     }
 }
 
@@ -1722,37 +1717,35 @@ extern "C" {
 }  // extern "C"
 
 inline void EvEventBar::Update(void) {
-    EvEventBar* p = this;
-    EvEventBar* b = (EvEventBar*)p;
-    b->LogoMover::Update();
-    if (b->contest) {
-        RefreshEvent(b);
-        int was = (int)(-27.0f * b->slide);
+    LogoMover::Update();
+    if (contest) {
+        RefreshEvent(this);
+        int was = (int)(-27.0f * slide);
         f32 d = fn_80214D48() / 0.1f;
-        b->slide = Clamp01F(b->slide + ((u8*)b == (u8*)lbl_8055F698 ? d : -d));
-        int dx = (int)(-27.0f * b->slide);
-        s32 y = b->y;
-        s32 baseX = b->baseX;
-        b->m.jumpX = baseX + dx;
-        b->m.jumpY = y;
-        b->m.jumpOn = 1;
-        fn_80214BE4(lbl_804B30D8.Find(b) + 11, dx - was, 0);
-        fn_80214BE4(lbl_804B30D8.Find(b) + 21, dx - was, 0);
-        if (b->passed) {
-            fn_80214AF0(lbl_804B30D8.Find(b) + 11);
+        slide = Clamp01F(slide + ((u8*)this == (u8*)lbl_8055F698 ? d : -d));
+        int dx = (int)(-27.0f * slide);
+        s32 y = this->y;
+        s32 baseX = this->baseX;
+        m.jumpX = baseX + dx;
+        m.jumpY = y;
+        m.jumpOn = 1;
+        fn_80214BE4(lbl_804B30D8.Find(this) + 11, dx - was, 0);
+        fn_80214BE4(lbl_804B30D8.Find(this) + 21, dx - was, 0);
+        if (passed) {
+            fn_80214AF0(lbl_804B30D8.Find(this) + 11);
         } else {
-            fn_80214A9C(lbl_804B30D8.Find(b) + 11);
+            fn_80214A9C(lbl_804B30D8.Find(this) + 11);
         }
-        if (b->perfected) {
-            fn_80214AF0(lbl_804B30D8.Find(b) + 21);
+        if (perfected) {
+            fn_80214AF0(lbl_804B30D8.Find(this) + 21);
         } else {
-            fn_80214A9C(lbl_804B30D8.Find(b) + 21);
+            fn_80214A9C(lbl_804B30D8.Find(this) + 21);
         }
-        b->passed = b->contest->Unlocked();
-        b->perfected = b->contest->Done();
+        passed = contest->Unlocked();
+        perfected = contest->Done();
     } else {
-        fn_80214A9C(lbl_804B30D8.Find(b) + 11);
-        fn_80214A9C(lbl_804B30D8.Find(b) + 21);
+        fn_80214A9C(lbl_804B30D8.Find(this) + 11);
+        fn_80214A9C(lbl_804B30D8.Find(this) + 21);
     }
 }
 
