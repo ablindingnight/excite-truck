@@ -33,7 +33,6 @@ int IsPlayerDriver(long id, int player);
 void LoadTimerBegin(const char* name, int a, int b, f32 total);
 void LoadTimerProgress(void);
 
-// Six-word static built by an inline constructor (first word stored first).
 ModuleTag lbl_8055D3A0;
 static inline u32 InitialFFFFWord() { return 0xFFFF0000u; }
 extern const u32 lbl_8055D3A8 = InitialFFFFWord();
@@ -49,33 +48,28 @@ u8 lbl_8055D3B4;               // resource track used
 u8 lbl_8055D3B5;               // weather track used
 EventInfo* lbl_8055D3B8;
 
-
 void fn_80009DC8(RaceSetup* rs) {
-    s32 vehicle;
     CarDef* s;
-    int p;
     CarDef tmp;
     int i;
-    DriverInfo* d;
     RaceCars* list = &rs->cars;
     int n = list->count;
-    VehicleInfo* v;
 
     for (i = 0, s = list->defs; i < n; s++, i++) {
-        d = FindDriver(s->driver);
-        v = FindVehicle(s->vehicle);
+        DriverInfo* d = FindDriver(s->driver);
+        VehicleInfo* v = FindVehicle(s->vehicle);
         s->flags = 0;
         s->unk74 = v->groups;
         s->unk64.v = 0.0f;
-        SafeStrCopy(s->vehicleName, v->chassis, 32);
+        SafeStrCopy(s->vehicleName, v->chassis, sizeof(s->vehicleName));
         s->type = 'Q';
-        for (p = 0; p < fn_80137C74(); p++) {
+        for (int p = 0; p < fn_80137C74(); p++) {
             if (IsPlayerDriver(s->driver, p)) {
                 s->type = 'P';
                 s->flags = (s->flags & ~3) | (p & 3);
             }
         }
-        SafeStrCopy(s->driverName, d->name, 64);
+        SafeStrCopy(s->driverName, d->name, sizeof(s->driverName));
     }
     if (rs->opts.type & 0x1000) {
         for (i = list->count / 2; i < list->count; i++) {
@@ -92,7 +86,7 @@ void fn_80009DC8(RaceSetup* rs) {
         tmp.unk74 = 0;
         for (int i = 0; i < n; i++) {
             CarDef* trailer = &list->defs[list->count++];
-            vehicle = FindVehicleByFlags(1, i)->id;
+            s32 vehicle = FindVehicleByFlags(1, i)->id;
             *trailer = tmp;
             trailer->vehicle = vehicle;
             SafeStrCopy(trailer->vehicleName, FindVehicle(vehicle)->chassis, 32);
@@ -102,13 +96,11 @@ void fn_80009DC8(RaceSetup* rs) {
 
 void fn_8000A644(RaceSetup* rs, DAVMap* __restrict map) {
     CarDef* s;
-    RaceCars* list;
-    int i;
-    list = &rs->cars;
+    RaceCars* list = &rs->cars;
     s = list->defs;
 
     rs->cars.count = map->num_vehicles;
-    for (i = 0; i < list->count; i++, s++) {
+    for (int i = 0; i < list->count; i++, s++) {
         s->driver = map->drivers[i];
         s->vehicle = map->vehicles[i];
     }
@@ -167,13 +159,10 @@ void fn_8000A868(void) {
 }
 
 void fn_8000A8C4(RaceSetup* rs) {
-    const char* res;
-    const char* weather;
-
     fn_802E3D00();
     fn_801345D8(lbl_8034F4E0, sizeof(lbl_8034F4E0), "%s.trk", rs->track);
     lbl_8055D3B8 = GetEvent(rs->opts.event);
-    res = lbl_8055D3B8->node->GetString("resource", NULL);
+    const char* res = lbl_8055D3B8->node->GetString("resource", NULL);
     if (res) {
         lbl_8055D3B4 = 1;
         fn_801345D8(lbl_8034F520, sizeof(lbl_8034F520), "%s_%s.trk", rs->track, res);
@@ -181,8 +170,9 @@ void fn_8000A8C4(RaceSetup* rs) {
         lbl_8055D3B4 = 0;
         fn_801345D8(lbl_8034F520, sizeof(lbl_8034F520), "%s.trk", rs->track);
     }
-    weather = lbl_8055D3B8->node->GetValue("weather");
-    if ((lbl_8055D3B5 = strcasecmp(weather, "none") != 0)) {
+    const char* weather = lbl_8055D3B8->node->GetValue("weather");
+    lbl_8055D3B5 = strcasecmp(weather, "none") != 0;
+    if (lbl_8055D3B5) {
         fn_801345D8(lbl_8034F560, sizeof(lbl_8034F560), "%s_%s.trk", rs->track, weather);
     } else {
         lbl_8034F560[0] = 0;
@@ -223,8 +213,7 @@ void fn_8000AADC(RaceSetup* rs) { fn_8000A7A8(); }
 void fn_8000AAE0(RaceSetup* rs) { fn_8000A808(); }
 
 void fn_8000AAE4(RaceSetup* rs) {
-    int i;
-    for (i = 0; i < rs->cars.count; i++) {
+    for (int i = 0; i < rs->cars.count; i++) {
         fn_8000AABC(rs->cars.defs[i].vehicleName);
     }
 }
@@ -232,11 +221,10 @@ void fn_8000AAE4(RaceSetup* rs) {
 void fn_8000AB44(RaceSetup* rs) { fn_8000A6D8(); }
 
 void fn_8000AB48(RaceSetup* rs, DAVMap* map) {
-    int i;
     fn_8000A8C4(rs);
     fn_8000AADC(rs);
     fn_8000A644(rs, map);
-    for (i = 0; i < rs->cars.count; i++) {
+    for (int i = 0; i < rs->cars.count; i++) {
         fn_8000AA9C(rs->cars.defs[i].vehicleName);
     }
     fn_8012DDA8("overlays.res");
