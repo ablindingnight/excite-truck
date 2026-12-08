@@ -533,11 +533,8 @@ extern "C" {
 
 /* Helper name unproven. */
 static inline void ApplyAcceleration(PSys* s, const RVec3* a) {
-    RVec3* acc;
-    int i;
-    for (i = 0; i < s->nPart; i++) {
-        acc = &s->acc[i];
-        AddTo(acc, a);
+    for (int i = 0; i < s->nPart; i++) {
+        AddTo(&s->acc[i], a);
     }
 }
 
