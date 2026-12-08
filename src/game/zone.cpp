@@ -1375,8 +1375,7 @@ Gate& Gate::operator=(const Gate& o) {
     return *this;
 }
 
-static inline f32 Len2D(f32 x, f32 y) { return sqrt(x * x + y * y); }
-extern "C" f32 fn_8013E300(const V2* v) { return Len2D(v->x, v->y); }
+extern "C" f32 fn_8013E300(const V2* v) { return sqrt(Len2(v->x, v->y)); }
 
 Gate::Gate(void) {}
 
@@ -1658,13 +1657,10 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
         f32 y = pie->pos.y;
         int n = a * 360.0f;
         if (n > 0) {
-            const f32 degree = 0.017453292f;
-            const f32 startAngle = 1.5707964f;
-            DrawOverlayArc(x, y, r, 0.0f, 0xFF00FF00, n, startAngle, degree, tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
-            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, startAngle, DegToRad(4.0f), tex[4], 0.0f, 0.0f, 1.0f,
+            DrawOverlayArc(x, y, r, 0.0f, 0xFF00FF00, n, DegToRad(90.0f), DegToRad(1.0f), tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
+            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, DegToRad(90.0f), DegToRad(4.0f), tex[4], 0.0f, 0.0f, 1.0f,
                         1.0f);
-            f32 angularSpan = degree * n;
-            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, startAngle + angularSpan, DegToRad(4.0f), tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
+            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, DegToRad(90.0f) + DegToRad(n), DegToRad(4.0f), tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
         }
         mainLyt->FindArt("score_star_art");
         {
@@ -1766,9 +1762,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
     }
     if (c->timeLeft < gZoneTuning.lowTimeWarnT) {
         f32 f = 1.0f - c->timeLeft / gZoneTuning.lowTimeWarnT;
-        const f32 alpha = f * 255.0f;
-        const f32 remaining = 1.0f - f;
-        DrawOverlayArc(320.0f, 160.0f, 50.0f, 0.0f, ((int)alpha << 24) | 0xFFFFFF, lbl_80561568 * remaining,
+        DrawOverlayArc(320.0f, 160.0f, 50.0f, 0.0f, ((int)(255.0f * f) << 24) | 0xFFFFFF, lbl_80561568 * (1.0f - f),
                     1.5707964f, 6.2831855f / 100.0f, tex[2], 0.0f, 0.0f, 1.0f, 1.0f);
     }
 }
