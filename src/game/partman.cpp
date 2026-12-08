@@ -256,23 +256,20 @@ void fn_8028E1D0(void) {
     }
 }
 
-/* Helper name unproven: bind texture t unless it is already current. Replaces a one-field local struct (aids audit 2,
-   2026-11-16): the inline parameter is numbered as an inline object like the struct field was (code identical); a
-   plain local t misses 20-30 rows. */
-static inline void SwitchTex(s32& cur, s32 t) {
-    if (t != cur) {
-        fn_802C8D74();
-        fn_802C8BD0(t);
-        cur = t;
-    }
-}
+static inline s32 TexOf(const PartSys* p) { return p->tex; } // name unproven
+
 void fn_8028E240(int) {
     if (lbl_8055F740) {
         f32 old = fn_802C9A4C(0.0f);
         s32 tex = lbl_8055F740->tex;
         fn_802C8BD0(tex);
         for (int i = 0; i < lbl_804B34B0.count; i++) {
-            SwitchTex(tex, lbl_804B34B0.items[i]->tex);
+            s32 t = TexOf(lbl_804B34B0.items[i]);
+            if (t != tex) {
+                fn_802C8D74();
+                fn_802C8BD0(t);
+                tex = t;
+            }
             lbl_804B34B0.items[i]->Draw();
         }
         fn_802C8D74();
@@ -541,16 +538,6 @@ static inline void AppendTexturePeers(SysList* l, int k, PartSys** m, int& nMid,
     }
 }
 
-// Helper name/existence unproven: insert the seed and return the next scan index.
-static inline int BeginTextureGroup(PartSys** mid, int& nMid, PartSys* seed, int index) {
-    int next = index + 1;
-    mid[nMid] = seed;
-    nMid++;
-    return next;
-}
-
-static inline s32 TexOf(const PartSys* p) { return p->tex; } // name unproven
-
 void fn_8028F114(SysList* l, s32 first, s32 last) {
     s32 t;
     PartSys** o;
@@ -588,8 +575,9 @@ void fn_8028F114(SysList* l, s32 first, s32 last) {
             bool found = ContainsTexture(out + nFirst, nMid, t);
             if (!found) {
                 PartSys* peer;
-                int k = BeginTextureGroup(out + nFirst, nMid, s, j);
-                for (; k < l->count; ++k) {
+                out[nFirst + nMid] = s;
+                nMid++;
+                for (int k = j + 1; k < l->count; ++k) {
                     peer = l->items[k];
                     if (peer->tex == t) {
                         (out + nFirst)[nMid] = peer;
