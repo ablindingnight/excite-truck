@@ -34,8 +34,7 @@ void* LoadCarMesh(const char* name) {
         fn_802E317C("car mesh version mismatch: %d != %d", version, 0);
     }
     if (swap) {
-        int i;
-        for (i = 0; i < 8; i++) {
+        for (int i = 0; i < 8; i++) {
             ((MeshPart*)mesh)[i].Swap();
         }
         FixMeshHeaders(mesh, mesh);
