@@ -241,14 +241,11 @@ int fn_801AE790(RaceEntry* e) { return e->driver.x70 & 3; }
 RaceResult* fn_801AF8D0(int i);
 
 void CheckAndApplyBonus(int mode) {
-    int ok = 0;
-    if (mode == 2 && lbl_80435780.n > 10) {
-        ok = 1;
-    }
+    int ok = mode == 2 && lbl_80435780.n > 10;
     if (ok) {
-        RaceEntry* e = lbl_80435780.e;
         int best = 0;
-        for (int i = 0; i < lbl_80435780.n; e++, i++) {
+        for (int i = 0; i < lbl_80435780.n; i++) {
+            RaceEntry* e = &lbl_80435780.e[i];
             if (e->type == 0x50 && fn_801AE790(e) == 0) {
                 RaceResult* r = fn_801AF8D0(i);
                 if (r) {
@@ -334,17 +331,9 @@ int CompareRaceResults(const void* pa, const void* pb) {
             }
             return a->score - b->score;
         }
-        int r = -1;
-        if (a->flags & 8) {
-            r = 1;
-        }
-        return r;
+        return a->flags & 8 ? 1 : -1;
     }
-    int r = -1;
-    if (!a) {
-        r = 1;
-    }
-    return r;
+    return !a ? 1 : -1;
 }
 
 f32 fn_801AF9EC(int i, f32* b);
@@ -413,7 +402,6 @@ void fn_801AEF28(const RecordSetup* s) {
     lbl_8055E624 = new ("RaceResultTable") RaceResultTable;
     lbl_8055E628 = CreateRecordManager((RecordSetup*)s);
     lbl_80435780.n = 0;
-    s32* order = sRaceOrder;
     for (i = 0; i < s->n; i++) {
         s32 type = s->e[i].type;
         if (!CarTypeIsReal(type, (void*)s->car)) {
@@ -421,9 +409,8 @@ void fn_801AEF28(const RecordSetup* s) {
         }
         lbl_80435780.e[i].type = s->e[i].type;
         lbl_80435780.e[i].driver = s->e[i].driver;
-        s32 nv = lbl_80435780.n;
-        order[i] = i;
-        lbl_80435780.n = nv + 1;
+        sRaceOrder[i] = i;
+        lbl_80435780.n++;
         if (fn_801AE600(type)) {
             lbl_8055E620->CreateLapTable(i);
         }
@@ -436,7 +423,7 @@ void fn_801AEF28(const RecordSetup* s) {
     lbl_8055E630 = 1000.0f;
     lbl_8055E62C = -1;
     for (int i = 0; i < 4; i++) {
-        memset(sRaceScratch[i], 0, 0x10);
+        memset(sRaceScratch[i], 0, sizeof(sRaceScratch[i]));
     }
 }
 
@@ -479,8 +466,7 @@ void fn_801AF6FC(void) {
         lbl_8055E628->Results(lbl_8055E624->r, lbl_8055E624->n);
     }
     if (mode == 1) {
-        int i;
-        for (i = 0; i < lbl_80435780.n; i++) {
+        for (int i = 0; i < lbl_80435780.n; i++) {
             lbl_80435740[i].a = fn_801AE9E0(i, &lbl_80435740[i].b);
         }
     }
@@ -533,25 +519,24 @@ struct Standings {
 
 void fn_801AF92C(Standings* s) {
     if (fn_801B8728(s) == 0 && InitializeDeitySnapshot(s) == 0) {
-    StandingRow* row;
-    int n = lbl_80435780.n;
-    s->n = n;
-    s->x4 = 0;
-    s->xC = 0;
-    s->xD = 1;
-    row = s->rows;
-    for (int i = 0; i < n; row++, i++) {
-        RaceResult* r = fn_801AF8D0(i);
-        if (r) {
-            row->place = r->place;
-            row->x8 = 0;
-            row->x10 = 0;
-        } else {
-            row->place = -1;
-            row->x8 = 0;
-            row->x10 = 0;
+        int n = lbl_80435780.n;
+        s->n = n;
+        s->x4 = 0;
+        s->xC = 0;
+        s->xD = 1;
+        for (int i = 0; i < n; i++) {
+            StandingRow* row = &s->rows[i];
+            RaceResult* r = fn_801AF8D0(i);
+            if (r) {
+                row->place = r->place;
+                row->x8 = 0;
+                row->x10 = 0;
+            } else {
+                row->place = -1;
+                row->x8 = 0;
+                row->x10 = 0;
+            }
         }
-    }
     }
 }
 
