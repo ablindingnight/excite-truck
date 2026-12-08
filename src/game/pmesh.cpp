@@ -275,10 +275,10 @@ static inline void SwapHalfS(void* p, u8& t) { u8* b = (u8*)p; t = b[0]; b[0] = 
 static inline void SwapWordS(void*, u8&) {}
 static inline void SwapHalfS(void*, u8&) {}
 #endif
-/* Helper name unproven: the vector as a three-word loop with an unsigned bound (unrolled by the backend). */
+/* Helper name unproven: swaps the vector word by word. */
 static inline void SwapVec(PVec3* v, u8& sc) {
     f32* f = &v->x;
-    for (int j = 0; j < 3u; j++) {
+    for (int j = 0; j < sizeof(PVec3) / sizeof(f32); j++) {
         SwapWordS(&f[j], sc);
     }
 }
