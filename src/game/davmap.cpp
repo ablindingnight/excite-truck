@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/davmap.h"
 #include "game/gamedb.h"
 
@@ -22,9 +23,6 @@ int atoi(const char* s);
 #define MAX_RACERS 8
 #define MAX_LIST 50
 
-
-extern "C" {
-}
 
 int GetNumPlayers(void);
 DriverInfo* GetPlayerDriver(int slot);
@@ -116,10 +114,9 @@ void SetDriverColorFromVehicle(s32 driver, s32 vehicle) {
 
 void AddPlayers(DAVMap* map) {
     int n = GetNumPlayers();
-    int i;
 
     map->num_drivers = map->num_vehicles = 0;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         DriverInfo* d = GetPlayerDriver(i);
         s32 driver = d->id;
         s32 vehicle = GetVehicle(d->vehicle)->id;
@@ -133,9 +130,7 @@ void AddPlayers(DAVMap* map) {
 }
 
 BOOL ListContains(s32 id, s32* list, int n) {
-    int i;
-
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         if (id == list[i]) {
             return 1;
         }
@@ -152,9 +147,7 @@ BOOL MapHasDriver(s32 id, DAVMap* map) {
 }
 
 void CollectDrivers(IdList* list, DAVMap* map) {
-    int i;
-
-    for (i = 0; i < GetNumDrivers(); i++) {
+    for (int i = 0; i < GetNumDrivers(); i++) {
         s32 id = GetDriver(i)->id;
         if (!MapHasDriver(id, map)) {
             list->Add(id);
@@ -164,18 +157,14 @@ void CollectDrivers(IdList* list, DAVMap* map) {
 }
 
 void ShuffleIds(IdList* list) {
-    int i;
-
-    for (i = 0; i < list->count; i++) {
+    for (int i = 0; i < list->count; i++) {
         int j = fn_80129D18(1, list->count);
         Swap(list->data[i], list->data[j]);
     }
 }
 
 void CollectVehicles(IdList* list, DAVMap* map) {
-    int i;
-
-    for (i = 0; i < GetNumVehicles(); i++) {
+    for (int i = 0; i < GetNumVehicles(); i++) {
         VehicleInfo* v = GetVehicle(i);
         s32 id = v->id;
         s32 base = v->base;
@@ -193,12 +182,11 @@ void CollectVehicles(IdList* list, DAVMap* map) {
 
 void CollectColors(ColorList* list, DAVMap* map) {
     VehicleInfo* v = GetVehicle(0);
-    int i;
 
-    for (i = 0; i < v->num_colors; i++) {
+    for (int i = 0; i < v->num_colors; i++) {
         *list->Alloc() = v->colors[i];
     }
-    for (i = 0; i < map->num_drivers; i++) {
+    for (int i = 0; i < map->num_drivers; i++) {
         u32 c = FindDriver(map->drivers[i])->color;
         int k = list->Find(c);
         if (k != -1) {
@@ -209,9 +197,7 @@ void CollectColors(ColorList* list, DAVMap* map) {
 }
 
 void ShuffleColors(ColorList* list) {
-    int i;
-
-    for (i = 0; i < list->count; i++) {
+    for (int i = 0; i < list->count; i++) {
         int j = fn_80129D18(1, list->count);
         Swap(list->data[i], list->data[j]);
     }
@@ -220,7 +206,6 @@ void ShuffleColors(ColorList* list) {
 void BuildAIMap(DAVMap* map, int n, DAVMap* players) {
     map->num_drivers = map->num_vehicles = 0;
     if (n > 0) {
-        int i;
         IdList drivers;
         CollectDrivers(&drivers, players);
         IdList vehicles;
@@ -233,7 +218,7 @@ void BuildAIMap(DAVMap* map, int n, DAVMap* players) {
             n = 0;
         }
 #endif
-        for (i = 0; i < n; i++) {
+        for (int i = 0; i < n; i++) {
             s32 driver = drivers.data[i % drivers.count];
             s32 vehicle = vehicles.data[i % vehicles.count];
             u32 color = colors.data[i % colors.count];
@@ -255,16 +240,15 @@ BOOL IsSinglePlayer(void) {
 int GetNumRacers(s32 track) {
     if (lbl_8055D560 != 0) {
         int n = GetNumPlayers();
-        return n > lbl_8055D560 ? n : lbl_8055D560;
+        return MAX(n, lbl_8055D560);
     }
     if (!IsSinglePlayer()) {
         return GetNumPlayers();
     } else {
         int best = 0;
         TrackInfo* t = GetTrack(track);
-        int i;
 
-        for (i = 0; i < t->events; i++) {
+        for (int i = 0; i < t->events; i++) {
             EventInfo* e = FindTrackEvent(track, i);
             if (e->drivers > best) {
                 best = e->drivers;
@@ -278,10 +262,8 @@ void ApplyForceChassis(DAVMap* map, s32 track) {
     const char* chassis = GetTrack(track)->node->GetString("force_chassis", lbl_80357DC0);
 
     if (chassis != NULL && *chassis != '\0') {
-        int i;
-
         fn_802E30C8("davmap: using force_chassis \"%s\"", chassis);
-        for (i = 0; i < map->num_vehicles; i++) {
+        for (int i = 0; i < map->num_vehicles; i++) {
             map->vehicles[i] = FindVehicleNamed(chassis, 0)->id;
         }
     }
@@ -291,18 +273,13 @@ void ApplyVehicleMap(DAVMap* map, s32 track) {
     ValueNode* vm = GetTrack(track)->node->FindChild("vehicle_map");
 
     if (vm != NULL) {
-        const char* def;
-        const char* player;
-        int i;
-
         fn_802E30C8("davmap: eve contains explicit vehicle map");
-        def = vm->GetString("default_vehicle", NULL);
-        player = vm->GetString("player_vehicle", NULL);
-        for (i = 0; i < map->num_vehicles; i++) {
+        const char* def = vm->GetString("default_vehicle", NULL);
+        const char* player = vm->GetString("player_vehicle", NULL);
+        for (int i = 0; i < map->num_vehicles; i++) {
             BOOL is_player = 0;
-            int j;
 
-            for (j = 0; j < GetNumPlayers(); j++) {
+            for (int j = 0; j < GetNumPlayers(); j++) {
                 if (map->drivers[i] == GetPlayerDriver(j)->id) {
                     is_player = 1;
                     break;
@@ -314,10 +291,9 @@ void ApplyVehicleMap(DAVMap* map, s32 track) {
                 }
             } else {
                 char key[0x20];
-                const char* name;
 
                 fn_801345D8(key, sizeof(key), "car%d", i + 1);
-                name = vm->GetString(key, def);
+                const char* name = vm->GetString(key, def);
                 if (strcasecmp(name, "*") != 0) {
                     map->vehicles[i] = FindVehicleNamed(name, 0)->id;
                 }
@@ -328,24 +304,20 @@ void ApplyVehicleMap(DAVMap* map, s32 track) {
 
 // Stripped from ET; only its strings remain.
 void DumpDAVMap(DAVMap* map) {
-    int i;
-
     fn_802E30C8("davmap: map has %d drivers and %d vehicles", map->num_drivers, map->num_vehicles);
-    for (i = 0; i < map->num_drivers; i++) {
+    for (int i = 0; i < map->num_drivers; i++) {
         fn_802E30C8("\tdriver %d) %d (%s)", i, map->drivers[i], FindDriver(map->drivers[i])->name);
     }
-    for (i = 0; i < map->num_vehicles; i++) {
+    for (int i = 0; i < map->num_vehicles; i++) {
         fn_802E30C8("\tvehicle %d) %d (%s)", i, map->vehicles[i], FindVehicle(map->vehicles[i])->chassis);
     }
 }
 
 void DAVMap::Append(DAVMap* other) {
-    int i;
-
-    for (i = 0; i < other->num_drivers; i++) {
+    for (int i = 0; i < other->num_drivers; i++) {
         drivers[num_drivers++] = other->drivers[i];
     }
-    for (i = 0; i < other->num_vehicles; i++) {
+    for (int i = 0; i < other->num_vehicles; i++) {
         vehicles[num_vehicles++] = other->vehicles[i];
     }
 }
@@ -353,11 +325,10 @@ void DAVMap::Append(DAVMap* other) {
 void BuildDAVMap(DAVMap* out, s32 track) {
     DAVMap players;
     DAVMap ai;
-    int n;
 
     LoadCarClassFile();
     AddPlayers(&players);
-    n = GetNumRacers(track) - players.num_drivers;
+    int n = GetNumRacers(track) - players.num_drivers;
     BuildAIMap(&ai, n < 0 ? 0 : n, &players);
     memset(out, 0, sizeof(DAVMap));
     out->Append(&ai);
@@ -370,27 +341,23 @@ void BuildDAVMap(DAVMap* out, s32 track) {
 int GetNumRacersForEve(EventInfo* eve) {
     if (lbl_8055D560 != 0) {
         int n = GetNumPlayers();
-        return n > lbl_8055D560 ? n : lbl_8055D560;
+        return MAX(n, lbl_8055D560);
     }
-    {
-        int result;
-
-        if (IsSinglePlayer()) {
-            int n = GetNumPlayers();
-            result = n > eve->drivers ? n : eve->drivers;
-        } else {
-            result = GetNumPlayers();
-        }
-        return result;
+    int result;
+    if (IsSinglePlayer()) {
+        int n = GetNumPlayers();
+        result = MAX(n, eve->drivers);
+    } else {
+        result = GetNumPlayers();
     }
+    return result;
 }
 
 void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src) {
     int n = GetNumRacersForEve(GetEvent(event));
-    s32 i;
 
     memset(out, 0, sizeof(DAVMap));
-    for (i = 0; i < n; i++) {
+    for (s32 i = 0; i < n; i++) {
         out->drivers[i] = src->drivers[src->num_drivers - 1 - i];
         out->num_drivers++;
         out->vehicles[i] = src->vehicles[src->num_vehicles - 1 - i];
@@ -402,21 +369,8 @@ void SetForcedRacers(const char* arg) {
     lbl_8055D560 = atoi(arg);
 }
 
-#define COPY_STRING(dst_, src_, size_)                  \
-    {                                                   \
-        const char* src = (src_);                       \
-        int n = (size_);                                \
-        char* dst = (dst_);                             \
-        while ((*dst++ = *src++) != '\0') {             \
-            if (--n <= 0) {                             \
-                dst[-1] = '\0';                         \
-                break;                                  \
-            }                                           \
-        }                                               \
-    }
-
 void SetForceChassis(const char* arg) {
-    COPY_STRING(lbl_80357DC0, arg, sizeof(lbl_80357DC0));
+    SafeStrCopy(lbl_80357DC0, arg, sizeof(lbl_80357DC0));
 }
 
 void SetDefaultColors(const char* arg) {
