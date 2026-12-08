@@ -227,18 +227,12 @@ extern "C" {
 void RenderTrackMapTexture(TrackMap* map);
 
 void InitTrackMapCircle(void) {
-    f32 step;
-    f32 z;
-    f32 a;
-    a = 0.0f;
-    int i;
-    z = a;
-    step = 6.2831855f / 20.0f;
-    for (i = 0; i < 20; i++) {
+    f32 a = 0.0f;
+    for (int i = 0; i < 20; i++) {
         gTrackMapCircle[i].x = cos(a);
         gTrackMapCircle[i].y = sin(a);
-        a += step;
-        gTrackMapCircle[i].z = z;
+        gTrackMapCircle[i].z = 0.0f;
+        a += 6.2831855f / 20.0f;
     }
     gTrackMapCircle[20].x = 0.0f;
     gTrackMapCircle[20].y = 0.0f;
