@@ -920,14 +920,6 @@ void fn_802C70AC(s32 i, const MFrame* f, u32 mat, u32 mask) {
 }
 
 void fn_802C729C(s32 i, f32 range) {
-    // Walk over the surfaces of one element.
-    struct SurfIter {  /* Helper name unproven */
-        MElem* el;
-        void* mtx;
-        int j;
-        MSurfList* sl;
-        SurfIter() : el(0), mtx(0), j(0), sl(0) {}
-    } it;
     ModelInfo* m;
     MSphere* sp;
     int e;
@@ -943,17 +935,7 @@ void fn_802C729C(s32 i, f32 range) {
                                 (range + sp[e].r) * (range + sp[e].r))) {
                         continue;
                     }
-                    it.mtx = (void*)lbl_804C13C0.mtx;
-                    it.el = &m->elems[e];
-                    it.sl = it.el->list;
-                    for (it.j = 0; it.j < it.sl->n; it.j++) {
-                        MSurf* s = it.sl->surfs[it.j];
-                        if (IsQueued(s->type)) {
-                            TexNode* t = s->tex[0];
-                            SetupRenderNode(it.el, t, it.mtx, 0xFFFFFFFF, 0);
-                            fn_802CC550(t->tex, radius, fn_802C57B0(it.el->prim)->size);
-                        }
-                    }
+                    DrawElemSurfs(&m->elems[e], 0, (void*)lbl_804C13C0.mtx, 0xFFFFFFFF, 0, radius);
                 }
             }
         }
