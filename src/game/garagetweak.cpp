@@ -159,8 +159,8 @@ void UpdateTweakDisplay(void) {
     int t = fn_802E2C20() - lbl_8055E9CC;
     if (t >= 5000) {
         int a = (t - 5000) * 0xC0 / 1000;
-        a = a > 0 ? a : 0;
-        a = a < 0xC0 ? a : 0xC0;
+        a = MAX(a, 0);
+        a = MIN(a, 0xC0);
         TextElem* elems[3] = {&name, &name2, &value};
         for (int k = 0; k < 3; k++) {
             elems[k]->color -= a << 24;
@@ -197,7 +197,6 @@ void UpdateTweakDisplay(void) {
     }
     fn_80011A2C();
 }
-
 
 int HandleGarageInput(int key) {
     fn_801DDF0C();
