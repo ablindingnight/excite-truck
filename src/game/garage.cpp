@@ -1139,7 +1139,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
 
 
 void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
-    s32 v = S32(((u8*)entries) + i * 0x14, 0x10);
+    s32 v = entries[i].value;
     fn_802354A0(art, x, y, 0.0f, w, h, 0, -1);
     fn_80216CB4();
     fn_802354A0(art, x, y, 0.0f, w, h, 3, v);
@@ -1202,7 +1202,7 @@ void CarSlotList::Update(void) {
     SlotAnim* e;
     int i;
     u8* c;
-    fC0 = U8(((u8*)ui), 0xDC) == 0;
+    fC0 = ui->tint == 0;
     for (i = 0; i < count; i++) {
         c = ((u8*)entries) + i * 0x14;
         on = 0;
