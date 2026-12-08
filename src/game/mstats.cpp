@@ -32,17 +32,9 @@ extern "C" int IsCareerModeActive(void);  // career mode active
 // name with an int style (PC: the members).
 #ifdef __MWERKS__
 extern "C" {
-const char* Get__7UITableFiiPi(UITable*, int, int, int*);
 void Set__7UITableFiiPCcc(UITable*, int, int, const char*, int);
 }
 #endif
-static inline const char* GetCell(UITable* t, int row, int col, int* flag) {
-#ifdef __MWERKS__
-    return Get__7UITableFiiPi(t, row, col, flag);
-#else
-    return t->Get(row, col, flag);
-#endif
-}
 static inline void SetCell(UITable* t, int row, int col, const char* text, int style) {
 #ifdef __MWERKS__
     Set__7UITableFiiPCcc(t, row, col, text, style);
@@ -142,7 +134,7 @@ void RecordsState::Enter(void) {
             env = GetTrackEnviron(track->name);
             listed = 0;
             for (i = 0; !listed && i < tracks.used; i++) {
-                if (strcasecmp(env, GetCell(&tracks, i, 1, 0)) == 0) {
+                if (strcasecmp(env, tracks.Get(i, 1, 0)) == 0) {
                     listed = 1;
                 }
             }
@@ -154,7 +146,7 @@ void RecordsState::Enter(void) {
         }
     }
     trackSel = 0;
-    SetCell(&tracks, trackSel, 0, GetCell(&tracks, trackSel, 0, 0), 1);
+    SetCell(&tracks, trackSel, 0, tracks.Get(trackSel, 0, 0), 1);
     tracksDirty = 1;
 }
 
@@ -173,7 +165,7 @@ void RecordsState::Update(void) {
     const char* env;
     int i;
     if (tracksDirty) {
-        env = GetCell(&tracks, trackSel, 1, 0);
+        env = tracks.Get(trackSel, 1, 0);
         events.Clear();
         for (i = 0; i < GetNumEvents(); i++) {
             ev = GetEvent(i);
@@ -193,9 +185,9 @@ void RecordsState::Update(void) {
         }
         eventsDirty = 0;
     }
-    SetCell(&tracks, trackSel, 0, GetCell(&tracks, trackSel, 0, 0), focus == 0 ? 1 : 2);
+    SetCell(&tracks, trackSel, 0, tracks.Get(trackSel, 0, 0), focus == 0 ? 1 : 2);
     if (events.used > 0) {
-        SetCell(&events, eventSel, 0, GetCell(&events, eventSel, 0, 0), focus == 1 ? 1 : 2);
+        SetCell(&events, eventSel, 0, events.Get(eventSel, 0, 0), focus == 1 ? 1 : 2);
     }
 }
 
@@ -218,12 +210,12 @@ int RecordsState::Key(int k) {
     case 0x128:
         switch (focus) {
         case 0:
-            SetCell(&tracks, trackSel, 0, GetCell(&tracks, trackSel, 0, 0), 0);
+            SetCell(&tracks, trackSel, 0, tracks.Get(trackSel, 0, 0), 0);
             Wrap(&trackSel, key == 0x128 ? 1 : -1, Rows(&tracks));
             tracksDirty = 1;
             break;
         case 1:
-            SetCell(&events, eventSel, 0, GetCell(&events, eventSel, 0, 0), 0);
+            SetCell(&events, eventSel, 0, events.Get(eventSel, 0, 0), 0);
             Wrap(&eventSel, key == 0x128 ? 1 : -1, Rows(&events));
             eventsDirty = 1;
             break;
