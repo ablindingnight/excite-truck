@@ -275,8 +275,6 @@ struct AICarLink {
 // Helpers unproven (names and existence): the forms that keep retail's unfolded identities, single constant loads
 // and operand order where a plain literal does not.
 static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
-static inline f32 AiSpan(f32 lo, f32 hi) { return hi - lo; }
-static inline f32 AiAdd(f32 a, f32 b) { return a + b; }
 static inline void AiScale(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 
 static inline f32 Clamp01(f32 x) {
@@ -890,11 +888,6 @@ void fn_801942F0(u8* d, int on) {
     }
 }
 
-/* Helper name unproven: dt < 1.5f as a by-value test; the boundary is needed (in place: fn_80194324 98.17 -> 96.18) */
-static inline int ShortStep(f32 dt) {
-    return dt < 1.5f;
-}
-
 // PROVISIONAL: named negative coordinate owns the real unary result; original scope unproven.
 static inline f32 Cross2(f32 ax, f32 ay, f32 bx, f32 by) { f32 negativeX=-ax; return ay*bx + negativeX*by; }
 
@@ -928,7 +921,8 @@ void fn_80194324(u8* d) {
         if (ok) {
             f32 dt = F32(d, 0x26C) - F32(d, 0x1D0);
             f32 v;
-            if (ShortStep(dt)) {
+            int blend = dt < 1.5f;
+            if (blend) {
                 f32 fraction = dt / 1.5f;
                 v = RecoveryCrossBlend(F32(d, 0x178), F32(d, 0x17C), F32(d, 0x1B0), F32(d, 0x180), F32(d, 0x184), F32(d, 0x1B4), -CurrentRecoveryDirectionX(*(const LineFollower*)(d + 0x19C)), F32(d, 0x1B8), fraction);
             } else {
@@ -1392,7 +1386,8 @@ static inline void ChaseLineTargets(u8* d, u8* out) {
             if (forward > 0.0f) {
                 F32(out, 0x0) = F32(car, 0x60);
                 F32(out, 0x4) = F32(car, 0x68);
-                F32(out, 0x8) = AiAdd(22.222223f, F32(car, 0x25CC));
+                f32 v = F32(car, 0x25CC);
+                F32(out, 0x8) = 22.222223f + v;
             } else {
                 f32 v = F32(car, 0x25CC) - 4.4444447f;
                 F32(out, 0x8) = v > 4.4444447f ? v : 4.4444447f;
