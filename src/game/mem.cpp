@@ -57,7 +57,6 @@ class LightStack : public Allocator {
 public:
     u8* Top(void);
     s32 Used(void) const { return used; }
-public:
     virtual void Init(void* base, u32 size);
     virtual void Shutdown(void);
     virtual void* Alloc(s32 size, const char* name, int type);
@@ -287,8 +286,7 @@ void fn_801286A0(void* p, u32 amount) {
     b->request -= amount;
     lbl_8041E140.used -= amount;
     int off = fn_801281F4(b->request, 4);
-    u32 magic = STACK_COOKIE;
-    *(u32*)((u8*)p + off) = magic;
+    *(u32*)((u8*)p + off) = STACK_COOKIE;
 }
 
 void fn_80128710(void* p) {}
@@ -332,10 +330,9 @@ void StackHeap::Shutdown(void) {
 StackBlock* StackHeap::FindFree(u32 size) { return 0; }
 
 void* StackHeap::Alloc(s32 size, const char* name, int type) {
-    StackBlock* b;
     s32 orig = size;
     size = AlignUp(size, 64);
-    b = FindFree(size);
+    StackBlock* b = FindFree(size);
     if (b) {
         sprintf(b->name, "?%s (%d)", name, size);
         b->inUse = 1;
@@ -364,7 +361,7 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
             *q = FILL_BYTE;
         }
     }
-    used = size + used + 64;
+    used += size + 64;
     if (used < this->size) {
         u32* c = (u32*)&b->data[AlignUp(b->request, 4)];
         *c = STACK_COOKIE;
@@ -385,14 +382,13 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
 
 void StackHeap::Free(void* p, int type) {
     StackBlock* b = (StackBlock*)p - 1;
-    u8* q;
     if (b->cookie != STACK_COOKIE) {
         fn_802E317C("MemFree: bad cookie at %x", b);
     }
     if (*(u32*)((u8*)p + AlignUp(((StackBlock*)p - 1)->request, 4)) != STACK_COOKIE) {
         fn_802E317C("MemFree: overrun: footer cookie corruption in %s", b->name);
     }
-    for (q = (u8*)p + b->request; q < (u8*)p + AlignUp(b->request, 4); q++) {
+    for (u8* q = (u8*)p + b->request; q < (u8*)p + AlignUp(b->request, 4); q++) {
         if (*q != FILL_BYTE) {
             fn_802E317C("MemFree: overrun: footer cookie corruption (%x:@EOB+%d) in %s (%2.2x != %2.2x)", q,
                         q - ((u8*)p + b->request), b->name, *q, FILL_BYTE);
@@ -425,20 +421,16 @@ void StackHeap::Free(void* p, int type) {
 
 void StackHeap::Dump(int flags) {
     if (flags & 1) {
-        s32 wasted;
-        s32 count;
-        s32 off;
         fn_802E30C8("==================== Alloc Dump =======================");
-        off = 0;
-        wasted = 0;
-        count = 0;
+        s32 off = 0;
+        s32 wasted = 0;
+        s32 count = 0;
         while (off < used) {
             StackBlock* b = (StackBlock*)(base + off);
-            bool internal;
             if (b->cookie != STACK_COOKIE) {
                 fn_802E317C("MemDump fails %x", b);
             }
-            internal = strcmp(b->name, "internal") == 0;
+            bool internal = strcmp(b->name, "internal") == 0;
             fn_802E30C8("%s%-16.16s  %10d bytes  %10x", b->inUse && !internal ? "" : "!", b->name, b->size, b);
             if (!b->inUse) {
                 wasted += b->size + 64;
@@ -459,8 +451,7 @@ void StackHeap::Dump(int flags) {
 }
 
 void StackHeap::Verify(void) {
-    s32 off;
-    for (off = 0; off < used;) {
+    for (s32 off = 0; off < used;) {
         StackBlock* b = (StackBlock*)(base + off);
         if (b->cookie != STACK_COOKIE) {
             fn_802E317C("MemVerifyAll fails %x", b);
@@ -504,22 +495,19 @@ void LightStack::Align(s32 align) {
     *(u32*)(b + old) = 0x06630216;
 }
 
-void LightStack::Shutdown(void) { fn_802E30C8("LightStackAllocator: Max alloc %dK/%dK", peak / 1024, (s32)size / 1024); }
+void LightStack::Shutdown(void) { fn_802E30C8("LightStackAllocator: Max alloc %dK/%dK", peak / 1024, size / 1024); }
 
 void* LightStack::Alloc(s32 s, const char* name, int type) {
     u32 total;
     s32 aligned = AlignUp(s, 16);
     total = aligned + 0x20;
-    u8* data;
     if (total + used > size) {
         fn_802E317C("LightStackAlloc: Out of room for %s:%dK", name, aligned / 1024);
     }
-    {
-        u8* blk = base + used;
-        *(u32*)blk = 0xAAAA5555;
-        ((s32*)blk)[1] = type;
-        data = blk + 0x10;
-    }
+    u8* blk = base + used;
+    *(u32*)blk = 0xAAAA5555;
+    ((s32*)blk)[1] = type;
+    u8* data = blk + 0x10;
     {
         u8* end = base + used;
         u32* foot = (u32*)(end + aligned);
@@ -561,6 +549,6 @@ void* LightStack::Avail(u32 s) {
     return 0;
 }
 
-void LightStack::Dump(int flags) { fn_802E30C8("Lite Allocator, using %dK/%dK", used / 1024, (s32)size / 1024); }
+void LightStack::Dump(int flags) { fn_802E30C8("Lite Allocator, using %dK/%dK", used / 1024, size / 1024); }
 
 const char* LightStack::GetName(void* p) { return "<unknown>"; }
