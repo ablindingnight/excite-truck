@@ -861,7 +861,7 @@ void fn_80182DF4(CarBody* p, u8* desc) {
         AddBodySphere(p, &rel, RVec3(xFront, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
     }
     center.Set(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
-    u8* box = (u8*)new ("car_box") OrientedBoxShape((const RMtx*)&p->mtx, &center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
+    u8* box = (u8*)new ("car_box") OrientedBoxShape((const RMtx*)&p->mtx, center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
                           0.5f * (maxZ - minZ));
     fn_801A0444(p->f268, box);
     p->AddShape((CollShape*)p->f268);

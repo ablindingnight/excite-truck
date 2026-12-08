@@ -3245,11 +3245,11 @@ void BoxShape::vf4C(void) {
     ScaleAndDrawDebugFrame((u8*)&x, cx, cy, cz, 0x50000000);
 }
 
-OrientedBoxShape::OrientedBoxShape(const RMtx* a, const RVec3* c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz)
+OrientedBoxShape::OrientedBoxShape(const RMtx* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz)
     : BoxShape(b, a, s0, s1, hx - 0.2f, hy - 0.2f, hz - 0.2f) {
-    this->centre.x = c->x;
-    this->centre.y = c->y;
-    this->centre.z = c->z;
+    this->centre.x = c.x;
+    this->centre.y = c.y;
+    this->centre.z = c.z;
 }
 
 // Takes the frame's rotation (0x44), then the world centre (0x68) = frame * local centre (0x38).

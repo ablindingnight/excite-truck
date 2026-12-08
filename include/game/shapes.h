@@ -263,7 +263,7 @@ public:
 // by fn_801A2354). Adds slot vf54 (that rotation). Class name unproven.
 class OrientedBoxShape : public BoxShape {
 public:
-    OrientedBoxShape(const RMtx* frame, const RVec3* c, CollVolume* owner, f32 k, f32 skin, f32 hx, f32 hy, f32 hz);
+    OrientedBoxShape(const RMtx* frame, const RVec3& c, CollVolume* owner, f32 k, f32 skin, f32 hx, f32 hy, f32 hz);
     virtual void vf0C(void);
     virtual u8* vf54(void);
     virtual ~OrientedBoxShape(void);

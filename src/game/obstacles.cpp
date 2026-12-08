@@ -311,9 +311,6 @@ extern f32 __float_epsilon[];      // FLT_EPSILON
 
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 struct PolyPlane;
-/* Helper name unproven */
-static inline const RVec3* VecAddr(const RVec3& v) { return &v; }  // OrientedBoxShape takes its centre by pointer
-
 extern "C" {
 void fn_801A0258(CollShape* grp, const RVec3& c, const RVec3& scale, f32 r, f32 k, f32 skin, f32 m, f32 im);
 void fn_801A0444(CollShape* grp, CollShape* box);
@@ -454,7 +451,7 @@ void Obstacle::Init(BodyDesc* d) {
         corners = 0;
         break;
     case 12: {
-        shape = new ("obstacle-wall:box") OrientedBoxShape(&mtx, VecAddr(RVec3(0.0f, 0.5f * q->b, 0.0f)), this, 50000.0f, 0.2f,
+        shape = new ("obstacle-wall:box") OrientedBoxShape(&mtx, RVec3(0.0f, 0.5f * q->b, 0.0f), this, 50000.0f, 0.2f,
                                                           q->a, 0.5f * q->b, q->a);
         kind = 110;
         corners = 0;
@@ -487,7 +484,7 @@ void Obstacle::Init(BodyDesc* d) {
         const f32 secondCenterXY = 0.0f;
         fn_801A0258(shape, RVec3(secondCenterXY, secondCenterXY, q->c / 2.0f - r),
                     RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, secondCenterXY);
-        CollShape* box = (CollShape*)new ("horse-box") OrientedBoxShape(&mtx, &origin, this, k, skin, 0.3f, 0.3f, 0.3f);
+        CollShape* box = (CollShape*)new ("horse-box") OrientedBoxShape(&mtx, origin, this, k, skin, 0.3f, 0.3f, 0.3f);
         fn_801A0444(shape, box);
         corners = 0;
         break;
@@ -594,7 +591,7 @@ void Obstacle::Init(BodyDesc* d) {
         RVec3 c(origin.x, 0.305f + q->c, q->f - 0.305f);
         CollShape* ball = new ("barrier-sphere") SphereShape(this, ObFrameOf((u8*)this), k, skin, 0.305f, c);
         AddShape(ball);
-        CollShape* s = (CollShape*)new ("barrier-wall") OrientedBoxShape(&mtx, VecAddr(RVec3(hx - q->a, hy - q->c, q->f - 0.305f)),
+        CollShape* s = (CollShape*)new ("barrier-wall") OrientedBoxShape(&mtx, RVec3(hx - q->a, hy - q->c, q->f - 0.305f),
                                                                         this, k, skin, hx, hy, 0.61f);
         shape = s;
         AddCornerV((u8*)this, RVec3(q->a, q->c - 0.0254f, q->e), spring);
