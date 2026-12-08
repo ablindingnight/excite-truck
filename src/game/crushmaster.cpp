@@ -1434,7 +1434,7 @@ inline int CrushMaster::vf3C(int view) {
     }
     if (!IsTutorialTaskActive()) {
         if (t < end0) {
-            f32 k = Lerp(0.0f, 1.0f, Clamp01((t - in0) / (full0 - in0)));
+            f32 k = LerpRange(in0, full0, 0.0f, 1.0f, t);
             TextElem* body = layout.p->Find("star_body_0");
             TextElem* denom = layout.p->Find("star_body_1");
             UpdateScoreOverlays(GetViewCar(view), 0);
@@ -1454,7 +1454,7 @@ inline int CrushMaster::vf3C(int view) {
             TextElem* body;
             TextElem* timer;
             DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
-            k = Lerp(0.0f, 1.0f, Clamp01((t - in1) / (full1 - in1)));
+            k = LerpRange(in1, full1, 0.0f, 1.0f, t);
             body = layout.p->Find("time_body_0");
             timer = layout.p->Find("timer");
             if (h0 && h1 && body && timer) {

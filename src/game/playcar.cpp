@@ -858,11 +858,11 @@ void Recorder::Stop(void) {
 void Recorder::Buttons(void) {
     ((VPx*)src)->v74(); }
 
-int fn_80190CD0(f32 x, f32 lo, f32 hi) { return ((int)(0.5f + Lerp(0.0f, 255.0f, Clamp01((x - lo) / (hi - lo)))) >> 4) & 0xF; }
+int fn_80190CD0(f32 x, f32 lo, f32 hi) { return ((int)(0.5f + LerpRange(lo, hi, 0.0f, 255.0f, x)) >> 4) & 0xF; }
 
-int ConvertRangeToByte(f32 x, f32 lo, f32 hi) { return (int)(0.5f + Lerp(0.0f, 255.0f, Clamp01((x - lo) / (hi - lo)))); }
+int ConvertRangeToByte(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 255.0f, x)); }
 
-int fn_80190D9C(f32 x, f32 lo, f32 hi) { return (int)(0.5f + Lerp(0.0f, 65535.0f, Clamp01((x - lo) / (hi - lo)))); }
+int fn_80190D9C(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 65535.0f, x)); }
 
 u32 GetRecorderPacket(u8* p) { return U32(p, 0x8); }
 

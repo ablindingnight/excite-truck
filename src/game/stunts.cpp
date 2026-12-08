@@ -552,7 +552,7 @@ public:
                 v = last;
                 hi = ((AirTracker*)this)->MaxThresh();
                 f32 lo = ((AirTracker*)this)->MinThresh();
-                *out = Lerp(0.0f, 1.0f, Clamp01((v - lo) / (hi - lo)));
+                *out = LerpRange(lo, hi, 0.0f, 1.0f, v);
             }
             return 1;
         }

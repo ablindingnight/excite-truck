@@ -342,7 +342,7 @@ inline void OverheatOverlay::Update(int player, int unused) {
             a = layout->Find("overheat_text");
             b = layout->Find("overheat_text_end");
             if (a && b) {
-                InterpolateTextElement(&item, a, b, Lerp(0.0f, 1.0f, Clamp01(InvLerp(1.0f, 1.4f, gPhysicsTime - s->start))));
+                InterpolateTextElement(&item, a, b, LerpRange(1.0f, 1.4f, 0.0f, 1.0f, gPhysicsTime - s->start));
                 item.color = LerpPackedColor(a->color, b->color, PulseFast());
                 item.color &= 0xFFFFFFu;
                 item.color |= static_cast<u32>(alpha) << 24;
@@ -424,9 +424,9 @@ inline void GradeOverlay::Update(int player, int score) {
                     if (popping) {
                         name = GetGradeDisplayName(grade);
                         if (popTimer.Progress() > 0.5f) {
-                            item.scale *= Lerp(1.0f, 1.7f, Clamp01(InvLerp(1.0f, 0.5f, popTimer.Progress())));
+                            item.scale *= LerpRange(1.0f, 0.5f, 1.0f, 1.7f, popTimer.Progress());
                         } else {
-                            item.scale *= Lerp(1.7f, 1.0f, Clamp01(InvLerp(0.5f, 0.0f, popTimer.Progress())));
+                            item.scale *= LerpRange(0.5f, 0.0f, 1.7f, 1.0f, popTimer.Progress());
                         }
                     } else {
                         item.scale *= scale;
@@ -513,7 +513,7 @@ inline void LapTitleOverlay::Update(int player, int unused) {
             } else if (elapsed < keys[3]) {
                 seg = 2;
             }
-            t = Lerp(0.0f, 1.0f, Clamp01(InvLerp(keys[seg], keys[seg + 1], elapsed)));
+            t = LerpRange(keys[seg], keys[seg + 1], 0.0f, 1.0f, elapsed);
             SetInputMask(0xFFFFFFFF);
             ValidateAndFormatTextElement(left[seg], left[seg + 1], "%s", t, leftText);
             ValidateAndFormatTextElement(right[seg], right[seg + 1], "%s", t, rightText);

@@ -350,7 +350,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     if (d2 > half * half && dot > (f32)cos(0.05235988f)) {
         steer = 0.0f;
     }
-    steer = lbl_8055F8D4 * (Lerp(0.0f, steer, Clamp01(InvLerp(Sq(b->desc.radius / 3.0f), Sq(b->desc.radius), d2))) * (DegToRad(b->desc.turn)));
+    steer = lbl_8055F8D4 * (LerpRange(Sq(b->desc.radius / 3.0f), Sq(b->desc.radius), 0.0f, steer, d2) * (DegToRad(b->desc.turn)));
     f32 c = cos(steer);
     f32 s = sin(steer);
     f32 m[9];

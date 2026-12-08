@@ -781,7 +781,7 @@ void DrawGoText(void) {
         if (lbl_80558A98 != 0) {
             gDashCountdownHighSound->Play();
         }
-        phase = Lerp(0.0f, 1.0f, Clamp01(InvLerp(0.5f, 1.5f, -t)));
+        phase = LerpRange(0.5f, 1.5f, 0.0f, 1.0f, -t);
         f32 left = 1.5f - -t;
         if (left < 0.7f) {
             f32 fade = left / 0.7f;

@@ -3928,7 +3928,7 @@ inline int BetaMaster::vf3C(int view) {
     }
     if (!IsTutorialTaskActive()) {
     if (t < end0) {
-        f32 k = Lerp(0.0f, 1.0f, Clamp01((t - in0) / (full0 - in0)));
+        f32 k = LerpRange(in0, full0, 0.0f, 1.0f, t);
         TextElem* body = Overlay()->Find("star_body_0");
         TextElem* denom = Overlay()->Find("score_denominator");
         UpdateScoreOverlays(GetViewCar(view), 0);
@@ -3950,7 +3950,7 @@ inline int BetaMaster::vf3C(int view) {
         TextElem* limit;
         DrawLayoutArtByName(Overlay(), "time_limit_art", "excite_artset", art);
         DrawLayoutArtByName(Overlay(), "stop_watch_art", "stop_watch_artset", 0);
-        k = Lerp(0.0f, 1.0f, Clamp01((t - in1) / (full1 - in1)));
+        k = LerpRange(in1, full1, 0.0f, 1.0f, t);
         body = Overlay()->Find("time_body_0");
         limit = Overlay()->Find("time_limit");
         if (h0 && h1 && body && limit) {
@@ -3962,7 +3962,7 @@ inline int BetaMaster::vf3C(int view) {
         }
     }
     if (t < end2) {
-        f32 k = Lerp(0.0f, 1.0f, Clamp01((t - in2) / (full2 - in2)));
+        f32 k = LerpRange(in2, full2, 0.0f, 1.0f, t);
         TextElem* body = GetLapBody(view);
         TextElem* unit = GetLapBody1(view);
         if (h1 && h1 && body && unit) {

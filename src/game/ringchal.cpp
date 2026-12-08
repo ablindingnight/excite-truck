@@ -1527,7 +1527,7 @@ inline int RingChalMaster::vf3C(int view) {
     }
     if (!IsTutorialTaskActive()) {
         if (t < end0) {
-            f32 k = Lerp(0.0f, 1.0f, Clamp01((t - in0) / (full0 - in0)));
+            f32 k = LerpRange(in0, full0, 0.0f, 1.0f, t);
             TextElem* body = layout->Find("star_body_0");
             TextElem* denom = layout->Find("star_body_1");
             UpdateScoreOverlays(GetViewCar(view), 0);
@@ -1547,7 +1547,7 @@ inline int RingChalMaster::vf3C(int view) {
             f32 k;
             TextElem* timer;
             DrawLayoutArtByName(layout, "stop_watch_art", "stop_watch_artset", 0);
-            k = Lerp(0.0f, 1.0f, Clamp01((t - in1) / (full1 - in1)));
+            k = LerpRange(in1, full1, 0.0f, 1.0f, t);
             TextElem* body = layout->Find("time_body_0");
             timer = layout->Find("timer");
             if (h0 && h1 && body && timer) {

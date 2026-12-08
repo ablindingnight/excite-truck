@@ -795,8 +795,7 @@ void DeityCar::Update(void) {
                 }
             }
         }
-        f32 t = MaxF(MinF(1.0f, (lead - 2.0f) / 8.0f), 0.0f);
-        Car()->boost = Lerp(0.0f, 1.0f, t);
+        Car()->boost = LerpRange(2.0f, 10.0f, 0.0f, 1.0f, lead);
     }
 }
 

@@ -1759,7 +1759,7 @@ void fn_80183E7C(CarBody* p) {
         f32 wr = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.z);
         f32 gainP = p->f2680 ? 1.0f : 0.25f;
         f32 gainR = p->f2680 ? 1.0f : 0.25f;
-        f32 lead = 5.0f * Lerp(0.0f, 0.5f, Clamp01(InvLerp(0.15f, 0.5f, p->f2618)));
+        f32 lead = 5.0f * LerpRange(0.15f, 0.5f, 0.0f, 0.5f, p->f2618);
         if (!p->f2680) {
             lead = 0.0f;
         }
@@ -2430,7 +2430,7 @@ void StepCarBodies(void) {
                 f32 hi = 0.6f * boost;
                 f32 lo = 2.4f * boost;
                 f32 t = InvLerp(26.666666f, 62.22222f, car->speed);
-                f32 boostScale = Lerp(lo, hi, Clamp01(t));
+                f32 boostScale = LerpClamped(lo, hi, t);
                 f32 mass = car->mass;
                 k = boostScale * (car->f25E0 * mass);
                 AddScaled(force, &car->mtx.rot.z, k);
@@ -2664,7 +2664,7 @@ void StepCarBodies(void) {
                 boosting = 0;
             }
             if (!boosting) {
-                throttle = Lerp(out, throttle, Clamp01(1.0f + car->f258C));
+                throttle = LerpClamped(out, throttle, 1.0f + car->f258C);
             } else {
                 throttle = out;
             }
