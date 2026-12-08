@@ -42,11 +42,10 @@ s32 lbl_8055EB7C;
 extern "C" {
 
 void InitializeCarManager(void) {
-    int i;
     lbl_8055EB7C = 1;
-    lbl_8055EB78 = (CarMgr*)operator new(sizeof(CarMgr), "CarMgr::info");
+    lbl_8055EB78 = new ("CarMgr::info") CarMgr;
     memset(lbl_8055EB78, 0, sizeof(CarMgr));
-    for (i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {
         lbl_8055EB78->order[i] = i;
     }
 }
@@ -67,10 +66,8 @@ void InitializeCarInfo(int idx, CarDrawState* draw, const CarSetup* setup) {
     if (idx >= lbl_8055EB78->count) {
         lbl_8055EB78->count = idx + 1;
     }
-    if (CarTypeIsReal(setup->type, 0)) {
-        if (idx >= lbl_8055EB78->humans) {
-            lbl_8055EB78->humans = idx + 1;
-        }
+    if (CarTypeIsReal(setup->type, 0) && idx >= lbl_8055EB78->humans) {
+        lbl_8055EB78->humans = idx + 1;
     }
 }
 
@@ -83,9 +80,8 @@ CarInfo* fn_801EA9B0(int i) { return &lbl_8055EB78->cars[lbl_8055EB78->order[i]]
 CarInfo* GetCarInfoByIndex(int i) { return &lbl_8055EB78->cars[i]; }
 
 void fn_801EA9DC(int idx, const CarParams* p) {
-    int pos;
     lbl_8055EB78->cars[idx].params = *p;
-    pos = p->pos - 1;
+    int pos = p->pos - 1;
     if (pos < 0) {
         pos = lbl_8055EB78->count - 1;
     }
