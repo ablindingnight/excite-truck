@@ -327,7 +327,6 @@ void ResetTransformMatrix(UIXform* m) {
     m->translation.v[2] = -365.0f;
 }
 
-static inline u32 RGBA(int a, int r, int g, int b) { return (a << 24) | (r << 16) | (g << 8) | b; }
 
 u32 fn_80230B9C(u32 color) {
     u8 a = 0;
@@ -336,7 +335,7 @@ u32 fn_80230B9C(u32 color) {
     u8 b = 0;
     ExtractColorComponents(color, &a, &r, &g, &b);
     f32 k = GetTopUIContext()->alpha;
-    return RGBA((int)(a * k), r, g, b);
+    return ARGB((int)(a * k), r, g, b);
 }
 
 void CalculateScreenPosition(f32* x, f32* y, int lx, int ly) {
