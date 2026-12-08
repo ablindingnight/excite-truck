@@ -6,6 +6,8 @@
 #include "game/centerline.h"
 #include "game/v2.h"
 #include "game/byteswap.h"
+#include "game/ease.h"
+#include "game/mathutil.h"
 
 extern "C" {
 double sqrt(double x);
@@ -106,11 +108,10 @@ void fn_80137F74(u32* v) {
 /* Record name unproven */
 struct IrRec { u16 a; u16 b; u32 c; };
 void ProcessResourceData(ResExt* e) {
-    int i;
     SwapWord(&e->data[0]);
     SwapWord(&e->data[1]);
     SwapWord(&e->data[2]);
-    for (i = 0; i < (s32)e->data[0]; i++) {
+    for (int i = 0; i < (s32)e->data[0]; i++) {
         IrRec* r = &((IrRec*)&e->data[3])[i];
         SwapHalf(&r->a);
         SwapHalf(&r->b);
@@ -173,21 +174,11 @@ void fn_801381B4(IdealLineRes* res) {
     int t;
     bool found;
     IdealPoint* p;
-    ResExt* e;
     SwapWord(&res->hdr.resSize);
     SwapWord(&res->hdr.segSize);
-    // len[0..2] in one loop with one byte temp: the unrolled copies share t, which keeps the three swaps in order
-    // (the shape the retail scheduler shows; this replaced an unproven opt_lifetimes off pragma, 2026-11-24).
-#if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)  // PORT: native data needs no swap (byteswap.h)
     for (int j = 0; j < 3; j++) {
-        u8 t = ((u8*)&res->len[j])[0];
-        ((u8*)&res->len[j])[0] = ((u8*)&res->len[j])[3];
-        ((u8*)&res->len[j])[3] = t;
-        t = ((u8*)&res->len[j])[1];
-        ((u8*)&res->len[j])[1] = ((u8*)&res->len[j])[2];
-        ((u8*)&res->len[j])[2] = t;
+        SwapWordV(&res->len[j]);
     }
-#endif
     SwapWord(&res->len[3]);
     SwapWord(&res->total);
     SwapWord(&res->nrelocs);
@@ -220,7 +211,7 @@ void fn_801381B4(IdealLineRes* res) {
             p = p->next;
         }
     }
-    for (e = res->ext; e; e = e->next) {
+    for (ResExt* e = res->ext; e; e = e->next) {
         ProcessResourceExtension(e);
     }
 }
@@ -249,8 +240,6 @@ IdealPoint* fn_8013846C(IdealPoint* start) {
     return best;
 }
 
-static inline s32 MaxI(s32 a, s32 b) { return b > a ? b : a; }
-
 void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
     IdealFollower f(1, (CenterLine*)ref);
     IdealPoint* p;
@@ -269,7 +258,7 @@ void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
     p = lo;
     mx = 0;
     do {
-        p->ilpos = MaxI(p->ilpos, mx);
+        p->ilpos = MaxI(mx, p->ilpos);
         mx = p->ilpos;
         p = p->next;
     } while (p != lo);
@@ -278,16 +267,12 @@ void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
 void fn_80138958(IdealLineRes* res, f32* v);
 
 void fn_80138594(IdealLineRes* res) {
-    ResExt* e;
-    for (e = res->ext; e; e = e->next) {
+    for (ResExt* e = res->ext; e; e = e->next) {
         if (e->type == 1) {
             fn_80138958(res, (f32*)e->data);
         }
     }
 }
-
-static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
-static inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
 
 f32 NormalizeAngleDifference(f32 a, f32 lap, f32 b, f32 radius) {
     f32 d = a - b;
@@ -296,16 +281,7 @@ f32 NormalizeAngleDifference(f32 a, f32 lap, f32 b, f32 radius) {
         d -= lap * (d > 0.0f ? 1.0f : -1.0f);
     }
     x = MaxF(MinF(1.0f, 1.0f - (f32)__fabs(d) / radius), 0.0f);
-    if (x < -1.0f) {
-        return -1.0f;
-    }
-    if (x > 1.0f) {
-        return 1.0f;
-    }
-    if (x > 0.0f) {
-        return x * (-2.0f * x * x) + 3.0f * x * x;
-    }
-    return x * (-2.0f * x * x) - 3.0f * x * x;
+    return Ease(x);
 }
 
 static inline V2 MakeV2( f32 x,f32 y) {
@@ -351,7 +327,7 @@ int fn_801386D0(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
                 V2 m = MakeV2(qx + 0.5f * (px - qx), y);
                 V2 n = m;
                 Perp(&n);
-                p->height += (w * step);
+                p->height += w * step;
                 p->pos.x += n.x * (w * step);
                 p->pos.y += n.y * (w * step);
             }
@@ -363,15 +339,13 @@ int fn_801386D0(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
         q = end;
         do {
             IdealPoint* nx = q->next;
-            f32 len;
-            f32 inv;
             q->dir.x = nx->pos.x - q->pos.x;
             q->dir.y = nx->pos.y - q->pos.y;
-            len = sqrt(q->dir.x * q->dir.x + q->dir.y * q->dir.y);
+            f32 len = sqrt(q->dir.x * q->dir.x + q->dir.y * q->dir.y);
             if (0.01f > len) {
                 len = 0.01f;
             }
-            inv = 1.0f / len;
+            f32 inv = 1.0f / len;
             q->dir.x *= inv;
             q->dir.y *= inv;
             q->dist = acc;
@@ -389,9 +363,7 @@ int fn_801386D0(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
 
 int fn_801388F4(IdealPoint* p) {
     V2 d = p->dir;
-    f32 x = d.x;
-    d.x = d.y;
-    d.y = -x;
+    Perp(&d);
     return Dot4(d.x, d.y, p->next->dir.x, p->next->dir.y) < 0.0f ? TRUE_ : FALSE_;
 }
 
@@ -400,8 +372,6 @@ void fn_80138958(IdealLineRes* res, f32* v) { fn_801386D0(res, v[0], v[1], v[2])
 IdealLineRes* LoadIdealLineResource(const char* name) {
     u32 version;
     s32 size;
-    u32 seg;
-    u32 res;
     bool swap;
     bool first;
     IdealLineRes* r = (IdealLineRes*)fn_8012C370(name, 'ILIN', &version, &size, &first, &swap);
@@ -409,8 +379,8 @@ IdealLineRes* LoadIdealLineResource(const char* name) {
         int ok = 0;
         if (size) {
             if (version == 30) {
-                seg = r->hdr.segSize;
-                res = r->hdr.resSize;
+                u32 seg = r->hdr.segSize;
+                u32 res = r->hdr.resSize;
                 if (swap) {
                     SwapWord(&seg);
                     SwapWord(&res);
