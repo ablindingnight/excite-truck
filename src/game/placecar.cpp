@@ -13,12 +13,8 @@
 #include "game/respawn.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
-// Lane offset of the grid columns (5.0f). A named constant defined before any code: retail keeps it as the FIRST
-// .sdata2 entry and negates it at run time, so its value is not folded where it is used. A one-field const struct
-// gives exactly that (type and name unproven; a plain `const f32` defined here folds -x into a second literal).
-#include "game/gridtune.h"
-extern const GridTune lbl_80562700;
-const GridTune lbl_80562700 = {5.0f};
+// Lane offset of the grid columns: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
+const f32 lbl_80562700 = 5;
 
 extern "C" {
 double sqrt(double x);
@@ -151,9 +147,9 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
     }
     f32 side;
     if (car & 1) {
-        side = lbl_80562700.laneOffset;
+        side = lbl_80562700;
     } else {
-        side = -lbl_80562700.laneOffset;
+        side = -lbl_80562700;
     }
     row = -fn_801B79AC() / 2.0f - (f32)(car / 2) * row;
     f32 back = 100.0f;
@@ -209,14 +205,8 @@ void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* d) {
 
 }
 extern "C" {
-/* Name unproven: the 10.0f of fn_801B7F4C is retail's @335, created BEFORE the literals of fn_801B7C8C, so it is a
-   named constant defined here (emitted at its definition point); the one-field struct keeps the use from folding
-   into a second pooled 10.0f. Replaces a dead static function that blocked linking (extra .text). */
-struct SlotConst {
-    f32 v;
-};
-extern const SlotConst lbl_80562720;
-const SlotConst lbl_80562720 = {10.0f};
+// Name unproven. A whole number, so MWCC keeps it apart from the pooled literals.
+const f32 lbl_80562720 = 10;
 
 /* Helper name unproven */
 static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) { o->x = a->x + v->x * k; o->y = a->y + v->y * k; }
@@ -284,7 +274,7 @@ void fn_801B7F4C(Respawn* r, int slot, int mode) {
     if (fn_80178C9C()->line->start) {
         IdealPoint* st = fn_80178C9C()->line->start;
         f32 base = 200.0f + st->dist;
-        fn_801B8054(r, fn_80178C9C(), 0.0f, (lbl_80562720.v + base) + (f32)slot * spacing);
+        fn_801B8054(r, fn_80178C9C(), 0.0f, (lbl_80562720 + base) + (f32)slot * spacing);
     } else {
         fn_801B78EC(r, fn_80178C9C(), 0, 0.0f, (f32)slot * spacing, 0.0f);
     }
