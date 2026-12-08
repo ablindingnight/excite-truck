@@ -23,7 +23,7 @@ struct MMtx {
     f32 m[12];
 };
 
-#include "game/mmtx33.h"
+#include "game/mtx33.h"
 #include "game/mathutil.h"
 
 
@@ -225,7 +225,7 @@ static inline u8 Cull(const MLSphere* sp) {
 
 extern "C" {
 
-void fn_802CCBC0(const MMtx33* r, F4 a, F4 b, F4 c) {}
+void fn_802CCBC0(const Mtx33* r, F4 a, F4 b, F4 c) {}
 
 u8 CheckBoxFrustumCull(const MLBox* e, MVec4 eye, f32 a, f32 b) {
     MVec4 w;
@@ -369,7 +369,7 @@ void fn_802CD33C(MList* m, int i, int on) {
     }
 }
 
-static inline void MulVecT(ValVec3* out, const ValVec3* in, const MMtx33* m) {
+static inline void MulVecT(ValVec3* out, const ValVec3* in, const Mtx33* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->xx, in->y, m->xy, in->z, m->xz);
         f32 y = Dot3(in->x, m->yx, in->y, m->yy, in->z, m->yz);
@@ -403,7 +403,7 @@ static inline void SetIdentity(PlainValMatrix* m) {
 // gx.cpp's Invert (rows copied as 12-byte array blocks, transpose, rotated and negated origin). Here each swap has
 // its own temporary (one shared t serialises the swaps), declared xz, yz, xy (numbering, 2026-11-24). Retail
 // copies each camera row as lfd + lwz only when the source local is a PlainValMatrix (basis[] array member); an
-// MMtx33-field view of the same bytes gives word copies (2026-11-24). The two copies should share one header.
+// Mtx33-field view of the same bytes gives word copies (2026-11-24). The two copies should share one header.
 struct MRow3 {
     f32 v[3];
 };
@@ -421,7 +421,7 @@ static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
     yz = out->basis[1].z;
     out->basis[1].z = out->basis[2].y;
     out->basis[2].y = yz;
-    MulVecT(&out->origin, &m->origin, (const MMtx33*)m->basis);
+    MulVecT(&out->origin, &m->origin, (const Mtx33*)m->basis);
     out->origin.x *= -1.0f;
     out->origin.y *= -1.0f;
     out->origin.z *= -1.0f;
@@ -466,7 +466,7 @@ void fn_802CD37C(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     F4 p2(0.0f, 0.0f, zf * (1.0f - c));
     F4 p3(0.0f, 0.0f, 1.0f / ar);
     MVec4 eye;
-    fn_802CCBC0((const MMtx33*)inv.basis, p1, p2, p3);
+    fn_802CCBC0((const Mtx33*)inv.basis, p1, p2, p3);
     u8* vis = ctx->vis;
     int k = 0;
     vis[k++] = 0x81;

@@ -13,11 +13,7 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 // TVec: rvec.h's RVec3.
-struct TMtx33 {
-    f32 xx, xy, xz;
-    f32 yx, yy, yz;
-    f32 zx, zy, zz;
-};
+#include "game/mtx33.h"
 
 // TPos: valvec3.h's ValVec3.
 struct TWheel {
@@ -33,7 +29,7 @@ struct TWheel {
 };
 
 struct TBody {
-    TMtx33 m;  // offset 0x0
+    Mtx33 m;  // offset 0x0
     RVec3 pos;  // offset 0x24
     u8 pad30[0x34 - 0x30];
     RVec3 vel;  // offset 0x34
@@ -192,7 +188,7 @@ static inline void Wrap(f32& v, f32 step) {
 }
 
 
-static inline void MulVec(RVec3* out, const RVec3* in, const TMtx33* m) {
+static inline void MulVec(RVec3* out, const RVec3* in, const Mtx33* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
         f32 y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
@@ -208,7 +204,7 @@ static inline void MulVec(RVec3* out, const RVec3* in, const TMtx33* m) {
 }
 
 // out = a * b
-static inline void MulMtx(TMtx33* out, const TMtx33* a, const TMtx33* b) {
+static inline void MulMtx(Mtx33* out, const Mtx33* a, const Mtx33* b) {
     if (out == a || out == b) {
         f32 xx = Dot(b->xx, a->xx, b->yx, a->xy, b->zx, a->xz);
         f32 yx = Dot(b->xx, a->yx, b->yx, a->yy, b->zx, a->yz);

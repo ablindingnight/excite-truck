@@ -61,7 +61,7 @@ public:
 
 typedef Vec3Storage BVec;
 
-#include "game/bmtx33.h"
+#include "game/mtx33.h"
 
 // Extra words carried by a command (0x8 + 4 * count).
 struct BoneWords {
@@ -129,7 +129,7 @@ BoneMgr* lbl_8055FE5C;
 BoneCmd* lbl_8055FE60;
 CamFrame34 lbl_804DAC48[22];
 BVec lbl_804DB068[81];
-BMtx33 lbl_804DB434;
+Mtx33 lbl_804DB434;
 u32 lbl_804DB458[4];
 
 extern "C" {

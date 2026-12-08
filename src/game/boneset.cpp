@@ -9,10 +9,10 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 
-#include "game/bmtx33.h"
+#include "game/mtx33.h"
 
 struct BFrame {
-    BMtx33 r;  // offset 0x0
+    Mtx33 r;  // offset 0x0
     BVec t;    // offset 0x24
 };
 
@@ -44,7 +44,7 @@ extern "C" {
 ModelChunks* fn_802C6C34(s32 model);
 s32 fn_802C7A38(int a, const BFrame* m, s32 n);
 void fn_801BFD34(BVec* out, const BVec* v, const BFrame* m);
-void fn_801C7254(BMtx33* m);
+void fn_801C7254(Mtx33* m);
 void fn_801BFE7C(BVec* out, const BVec* a, const BVec* b);
 void fn_801C0E60(BVec* out, const BVec* a, const BVec* b);
 }
@@ -52,7 +52,7 @@ void fn_801C0E60(BVec* out, const BVec* a, const BVec* b);
 f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // a*b + c*d + e*f (weak, 0x80144514)
 
 // d = a * b
-static inline void MtxMul(BMtx33& d, const BMtx33& a, const BMtx33& b) {
+static inline void MtxMul(Mtx33& d, const Mtx33& a, const Mtx33& b) {
     if (&d == &a || &d == &b) {
         f32 t00 = Dot(b.xx, a.xx, b.yx, a.xy, b.zx, a.xz);
         f32 t10 = Dot(b.xx, a.yx, b.yx, a.yy, b.zx, a.yz);
@@ -86,7 +86,7 @@ static inline void MtxMul(BMtx33& d, const BMtx33& a, const BMtx33& b) {
 }
 
 
-static inline void MulVec(BVec* out, const BVec* in, const BMtx33* m) {
+static inline void MulVec(BVec* out, const BVec* in, const Mtx33* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
         f32 y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
@@ -101,7 +101,7 @@ static inline void MulVec(BVec* out, const BVec* in, const BMtx33* m) {
     }
 }
 
-static inline void QuatToMtx(BMtx33* m, const BQuat* q) {
+static inline void QuatToMtx(Mtx33* m, const BQuat* q) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -127,7 +127,7 @@ static inline void QuatToMtx(BMtx33* m, const BQuat* q) {
 
 // PROVISIONAL: word-copy helper name and spelling. Retail copies these nine words
 // before the transpose; ordinary float assignment permits a different copy/transpose fold.
-static inline void CopyMatrixWords(BMtx33* d, const BMtx33* s) {
+static inline void CopyMatrixWords(Mtx33* d, const Mtx33* s) {
 #if defined(__MWERKS__)
     struct MatrixWords { u32 w[9]; };
     *(MatrixWords*)d = *(const MatrixWords*)s;
@@ -136,7 +136,7 @@ static inline void CopyMatrixWords(BMtx33* d, const BMtx33* s) {
 #endif
 }
 
-static inline void Transpose(BMtx33* m) {
+static inline void Transpose(Mtx33* m) {
     f32 t;
     t = m->xy;
     m->xy = m->yx;
@@ -183,17 +183,17 @@ void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
 s32 ComputeBoneTransforms(const BoneSet* set, const BQuat* pose, int n, BFrame* root) {
     BFrame world[32];
     BFrame skin[32];
-    BMtx33* rotation;
-    BMtx33* inverse;
-    BMtx33* product;
+    Mtx33* rotation;
+    Mtx33* inverse;
+    Mtx33* product;
     const Bone* bone;
     const BQuat* q;
     BFrame* wa;
     BFrame local;
     BFrame parent;
-    BMtx33 rot;
+    Mtx33 rot;
     BFrame t;
-    BMtx33 m;
+    Mtx33 m;
     BFrame a;
     int i = 0;
     if (n > 0) {
@@ -262,7 +262,7 @@ s32 UpdateBoneTransforms(const BoneSet* set, const BFrame* world, int n, BFrame*
         s32 d = b->dest;
         if (d >= 0) {
             BFrame w = *p;
-            BMtx33 l = b->rest.r;
+            Mtx33 l = b->rest.r;
             fn_801C7254(&l);
             BFrame* s = &skin[d];
             Mat3Mul((Mat3*)s, (const Mat3*)&w, (const Mat3*)&l);

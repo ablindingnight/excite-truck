@@ -4,8 +4,8 @@
 #include "types.h"
 #include <math.h>
 
-// A 3x3 rotation matrix, rows xx..xz, yx..yz, zx..zz. One declaration for modeinl (which defines SetEuler), boats,
-// caruimod and cardmg (port ODR work, 2026-11-16; joint's row view became math_types.h's Mat3). Name unproven.
+// A 3x3 rotation matrix, rows xx..xz, yx..yz, zx..zz. One declaration for every unit that names
+// the elements (math_types.h's Mat3 is the indexed view). Name unproven.
 struct Mtx33 {
     void SetRotX(f32 a) {
         f32 c = cos(a);
@@ -57,6 +57,22 @@ struct Mtx33 {
         return m;
     }
     void SetEuler(f32 y, f32 x, f32 z);
+    // Through row pointers, as bonemgr's code stores them (field stores schedule differently).
+    void Identity(void) {
+        struct Row {
+            f32 x, y, z;
+        };
+        Row* r = (Row*)this;
+        r[0].x = 1.0f;
+        r[0].y = 0.0f;
+        r[0].z = 0.0f;
+        r[1].x = 0.0f;
+        r[1].y = 1.0f;
+        r[1].z = 0.0f;
+        r[2].x = 0.0f;
+        r[2].y = 0.0f;
+        r[2].z = 1.0f;
+    }
     f32 xx, xy, xz;
     f32 yx, yy, yz;
     f32 zx, zy, zz;

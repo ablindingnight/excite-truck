@@ -27,7 +27,7 @@ void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 #include "game/oframe.h"
 #include "game/mathutil.h"
 
-#include "game/bmtx33.h"
+#include "game/mtx33.h"
 
 // A track object instance handed to its handler.
 #include "game/tobj.h"
@@ -287,7 +287,7 @@ template <> LinearPools* LinearPools::sInst = 0;
 template <> HermitePools* HermitePools::sInst = 0;
 
 // d = a * b
-static inline void MtxMul(BMtx33* d, const BMtx33* const& a, const BMtx33* b) {
+static inline void MtxMul(Mtx33* d, const Mtx33* const& a, const Mtx33* b) {
     if (d == a || d == b) {
         f32 t00 = Dot(b->xx, a->xx, b->yx, a->xy, b->zx, a->xz);
         f32 t10 = Dot(b->xx, a->yx, b->yx, a->yy, b->zx, a->yz);
@@ -321,7 +321,7 @@ static inline void MtxMul(BMtx33* d, const BMtx33* const& a, const BMtx33* b) {
 }
 
 // The rotation of a unit quaternion.
-static inline void QuatToMtx(BMtx33* m, const Quat* q) {
+static inline void QuatToMtx(Mtx33* m, const Quat* q) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -347,7 +347,7 @@ static inline void QuatToMtx(BMtx33* m, const Quat* q) {
 
 
 
-static inline void MtxToQuat(const BMtx33* f, Quat* q) {
+static inline void MtxToQuat(const Mtx33* f, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])f;
     f32 tr = m[0][0] + m[1][1] + m[2][2];
     if (tr > 0.0f) {
@@ -772,8 +772,8 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         v1 = nextPath->Ping(next)->v;
         next = seg + 1;
         if (next >= d->count && next < d->count * 2) {
-            BMtx33 m;
-            BMtx33 r;
+            Mtx33 m;
+            Mtx33 r;
             WriteQuaternionMatrix((f32*)&m, &q1);
             WriteYRotation((f32*)&r, 3.1415927f);
             MtxMul(&m, &r, &m);

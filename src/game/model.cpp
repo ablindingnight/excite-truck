@@ -22,12 +22,12 @@ struct MSphere {
     f32 r;    // offset 0xC
 };
 
-#include "game/mmtx33.h"
+#include "game/mtx33.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 
 struct MFrame {
-    MMtx33 r;  // offset 0x0
+    Mtx33 r;  // offset 0x0
     ValVec3 t;   // offset 0x24
 };
 
@@ -226,7 +226,7 @@ static inline int IsQueued(u32 type) {
 }
 
 
-static inline void MulVec(ValVec3* out, const ValVec3* in, const MMtx33* m) {
+static inline void MulVec(ValVec3* out, const ValVec3* in, const Mtx33* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
         f32 y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
