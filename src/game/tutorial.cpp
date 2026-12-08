@@ -1720,11 +1720,6 @@ static inline void ReadBound(ValueNode* n, int k, TVec2* w) {
 }
 
 // Helper names unproven.
-// Coordinate byte-read name/API/ownership PROVISIONAL; addresses stay within the real pts array.
-static inline const f32& QueryReadStridedCoordinate(const void* coordinateBase, int byteOffset) {
-    return *(const f32*)((const u8*)coordinateBase + byteOffset);
-}
-
 // Complete coordinate midpoint name/API/ownership PROVISIONAL; both endpoint pairs consumed.
 static inline TVec2 QueryCoordinateMidpoint(f32 ax, f32 bx, f32 az, f32 bz) {
     TVec2 m;
@@ -1774,8 +1769,6 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             TVec2 pos;
             TVec2 dir;
             int k;
-            int nextByteOffset; // PROVISIONAL actual adjacent endpoint stride.
-            int selectedByteOffset; // PROVISIONAL actual shared selected-vertex stride.
             int best;
             f32 spd;
             pos.x = 0.0f;
@@ -1789,13 +1782,8 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             best = QueryLongestSide(pts);
             {
                 f32 inv;
-                nextByteOffset = ((best + 1) % 3) * sizeof(TVec2);
-                selectedByteOffset = best * sizeof(TVec2);
-                pos = QueryCoordinateMidpoint(
-                    QueryReadStridedCoordinate(&pts[0].x, selectedByteOffset),
-                    QueryReadStridedCoordinate(&pts[0].x, nextByteOffset),
-                    QueryReadStridedCoordinate(&pts[0].y, selectedByteOffset),
-                    QueryReadStridedCoordinate(&pts[0].y, nextByteOffset));
+                int next = (best + 1) % 3;
+                pos = QueryCoordinateMidpoint(pts[best].x, pts[next].x, pts[best].y, pts[next].y);
                 dir.x = pts[(best + 2) % 3].x - pos.x;
                 dir.y = pts[(best + 2) % 3].y - pos.y;
                 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
