@@ -115,10 +115,20 @@ public:
     }
     virtual s32 Size(void) { return size; }
     virtual void* Disk(void) { return disk; }
-    /* Helper name unproven */
-    void ReadSectors(s32 n, s32 aligned, s32& got, s32 retry) {
+    virtual s32 Read(void* dst, s32 len) {
+        if (len == 0) {
+            return 0;
+        }
+        s32 aligned = pos & ~3;
+        s32 skip = pos - aligned;
+        s32 n = (len + skip + 0x1F) & ~0x1F;
+        if (n > 0x20000) {
+            n = 0x20000;
+        }
+        s32 got;
+        int sync = 0;
         for (;;) {
-            if (retry) {
+            if (sync) {
                 got = DVDReadPrio(&info, lbl_804DBAA0, n, aligned, 2);
             } else {
                 got = DVDReadAsyncPrio(&info, lbl_804DBAA0, n, aligned, (DVDAsyncCallback)NULL, 2);
@@ -143,24 +153,6 @@ public:
             VIFlush();
             VIWaitForRetrace();
         }
-    }
-    virtual s32 Read(void* dst, s32 len) {
-        if (len == 0) {
-            return 0;
-        }
-        s32 aligned;
-        s32 skip;
-        s32 n;
-        s32 got;
-        s32 retry;
-        aligned = pos & ~3;
-        skip = pos - aligned;
-        n = (len + skip + 0x1F) & ~0x1F;
-        if (n > 0x20000) {
-            n = 0x20000;
-        }
-        retry = 0;
-        ReadSectors(n, aligned, got, retry);
         s32 cnt = got - skip;
         if (cnt > len) {
             cnt = len;
