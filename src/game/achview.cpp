@@ -62,23 +62,6 @@ extern "C" int fn_801345D8(char* buf, int n, const char* fmt, ...);
 
 #include "game/strcopy.h"
 
-// Shows one trophy: its model name and its level caption.
-static inline void SetTrophy(u8* self, s32 cat, s32 level) {
-    u8* m = PTR(self, 0x18);
-    S32(m, 0x4C) = level;
-    const char* name = AchievementsGetLevelModel(cat, level);
-    if (name) {
-        SafeStrCopy((char*)(m + 0x4), name, 50);
-    } else {
-        U8(m, 0x4) = 0;
-    }
-    if (level > 0) {
-        fn_801345D8((char*)(m + 0x36), 0x14, "Level %d", level);
-    } else {
-        U8(m, 0x36) = 0;
-    }
-}
-
 struct Words9 {
     u32 w[9];
 };
@@ -246,9 +229,26 @@ public:
     u8* env;           // offset 0xA8
 };
 
+// Shows one trophy: its model name and its level caption.
+static inline void SetTrophy(AchievementTrophyModel* m, s32 cat, s32 level) {
+    m->levelNum = level;
+    const char* name = AchievementsGetLevelModel(cat, level);
+    if (name) {
+        SafeStrCopy(m->model, name, 50);
+    } else {
+        m->model[0] = 0;
+    }
+    if (level > 0) {
+        fn_801345D8(m->level, 0x14, "Level %d", level);
+    } else {
+        m->level[0] = 0;
+    }
+}
+
 /* Helper name unproven */
+class AchView;
 struct TrophyRow {
-    explicit TrophyRow(const u8* row) : category(S32(row, 0x18)), level(S32(row, 0xC8)) {}
+    explicit TrophyRow(const AchView* row);
 
     s32 category;
     s32 level;
@@ -358,21 +358,23 @@ public:
     f32 tally;           // offset 0xCC
 };
 
+inline TrophyRow::TrophyRow(const AchView* row) : category(row->q.category), level(row->level) {}
+
 // The two-sided trophy's menu widget: a view and the row it shows.
 class TrophyFace : public MenuState {
 public:
-    TrophyFace(AchievementTrophyModel* v, u8* row) {
+    TrophyFace(AchievementTrophyModel* v, AchView* row) {
         view = v;
         owner = row;
-        category = S32(row, 0x18);
-        level = S32(row, 0xC8);
+        category = row->q.category;
+        level = row->level;
     }
     virtual ~TrophyFace(void) {}
     virtual void Enter(void);
     virtual void Update(void);
 
     AchievementTrophyModel* view;  // offset 0x18
-    u8* owner;         // offset 0x1C
+    AchView* owner;    // offset 0x1C
     s32 category;      // offset 0x20
     s32 level;         // offset 0x24
 };
@@ -396,7 +398,7 @@ int DrawAchievementTrophyView(u8* p) {
     if (fn_8025921C()) {
         ctl = new ("trophycontroller") TrophyController(&view, av->q.category, 5);
     } else {
-        ctl = new ("trophycontroller") TrophyController(&view, TrophyRow(p));
+        ctl = new ("trophycontroller") TrophyController(&view, TrophyRow((AchView*)p));
     }
     s32 level = av->level;
     s32 cat = av->q.category;
@@ -451,9 +453,9 @@ void fn_80259740(int x, f32* out, f32 v) {
 
 // Shows the row's current trophy model and level on a view.
 /* Helper name unproven */
-static inline void TrophyViewShow(AchievementTrophyModel* v, u8* row) {
-    s32 lvl = S32(row, 0xC8);
-    s32 cat = S32(row, 0x18);
+static inline void TrophyViewShow(AchievementTrophyModel* v, AchView* row) {
+    s32 lvl = row->level;
+    s32 cat = row->q.category;
     v->levelNum = lvl;
     const char* model = AchievementsGetLevelModel(cat, lvl);
     if (model) {
@@ -489,10 +491,10 @@ int RenderAchievementViewer(u8* p) {
     front.shown = false;
     AchievementTrophyModel back;
     back.shown = !av->counting;
-    TrophyFace frontFace(&front, p);
-    TrophyFace backFace(&back, p);
-    TrophyViewShow(&front, p);
-    TrophyViewShow(&back, p);
+    TrophyFace frontFace(&front, (AchView*)p);
+    TrophyFace backFace(&back, (AchView*)p);
+    TrophyViewShow(&front, (AchView*)p);
+    TrophyViewShow(&back, (AchView*)p);
     char toNext[0x20];
     fn_801345D8(toNext, 0x20, "%d %s", av->q.best - av->q.value, fn_80131234("Achievements:UP") + 1);
     s32 iconColor[7];
@@ -531,9 +533,9 @@ int RenderAchievementViewer(u8* p) {
         MenuItem(0, 5, &frontFace, 0, 0),
         MenuItem(0, 5, &backFace, 0, 0),
         MenuItem("trophy", 0x13, &front, 0, 0),
-        MenuItem("trophy", (const char*)(frontFace.owner + 0x60), NoCaption()),
+        MenuItem("trophy", (const char*)&frontFace.owner->modelName, NoCaption()),
         MenuItem("back_trophy", 0x13, &back, 0, 0),
-        MenuItem("back_trophy", (const char*)(backFace.owner + 0x60), NoCaption()),
+        MenuItem("back_trophy", (const char*)&backFace.owner->modelName, NoCaption()),
         MenuItem("achievement_icon", lbl_80344EA0[av->index].name, NoCaption()),
         MenuItem("achievement_title", AchievementsGetCategoryName(av->q.category), NoCaption()),
         MenuItem("achievement_value", (const char*)&av->valueText, NoCaption()),
@@ -964,7 +966,7 @@ inline u8* fn_8025B134(u8* p) { return p; }
 inline void TrophyController::Enter(void) {
     s32 lvl = level;
     shownLevel = lvl;
-    SetTrophy((u8*)this, category, lvl);
+    SetTrophy(view, category, lvl);
     fn_801345D8(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
 }
 
@@ -998,7 +1000,7 @@ static inline void StepLevel(u8* p, int d) {
     tc->shownLevel = old + d;
     tc->shownLevel = MinI(MaxI(tc->shownLevel, 1), tc->level);
     if (old != tc->shownLevel) {
-        SetTrophy(p, tc->category, tc->shownLevel);
+        SetTrophy(tc->view, tc->category, tc->shownLevel);
         fn_801345D8((char*)&tc->text, 0x50, "%s", AchievementsGetLevelModel(tc->category, tc->shownLevel));
     } else {
         fn_80216D28();
@@ -1153,16 +1155,16 @@ inline int AchView::Key(int key) {
 
 inline void TrophyFace::Enter(void) {
     s32 lvl = level;
-    SetTrophy((u8*)this, category, lvl);
+    SetTrophy(view, category, lvl);
 }
 
 inline void TrophyFace::Update(void) {
-    u8* o = owner;
-    if (U8(o, 0xC5) && !U8(o, 0x58)) {
-        s32 lvl = S32(o, 0xC8);
+    AchView* o = owner;
+    if (o->levelUp && !o->started) {
+        s32 lvl = o->level;
         level = lvl;
-        s32 cat = category = S32(o, 0x18);
-        SetTrophy((u8*)this, cat, lvl);
+        s32 cat = category = o->q.category;
+        SetTrophy(view, cat, lvl);
         view->shown = 1;
     }
 }
