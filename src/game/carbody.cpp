@@ -877,7 +877,7 @@ public:
     virtual void v30(void);
 };
 
-// The sound set at 0x2584 (unk_8020DE74.cpp), declared as far as its deletion needs: its destructor is inline, so the
+// The sound set at 0x2584 (carsnd.cpp), declared as far as its deletion needs: its destructor is inline, so the
 // virtual delete in ~CarBody emits the weak copy right after it, as in retail.
 class CarSoundBase {
 public:

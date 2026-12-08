@@ -1,7 +1,7 @@
 #include <revolution/AX/AXPB.h>
 
 // Code 0x802E4D84-0x802E6B48, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_802E4D84_.c), where its functions match exactly. Unit name is provisional.
+// CC0; file src/auto/text_802E4D84_.c), where its functions match exactly.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 // This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is

@@ -6,7 +6,7 @@
 
 struct BodyDesc;
 
-// A static physics object: a collision volume with no rigid body (collvol.cpp; phob.cpp constructs one). Names
+// A static physics object: a collision volume with no rigid body (collvol.cpp; phystask.cpp constructs one). Names
 // are guesses.
 class PhobStatic : public CollVolume {
 public:

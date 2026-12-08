@@ -1,6 +1,6 @@
 #ifndef GAME_SOUND_H
 #define GAME_SOUND_H
-// A device sound: one voice a Mixer creates (mixer.cpp's NullSound, unk_8020A6AC's VoiceSound). sound.cpp's game
+// A device sound: one voice a Mixer creates (mixer.cpp's NullSound, voicesnd's VoiceSound). sound.cpp's game
 // sounds drive one through this interface. One declaration for every unit (port ODR work, 2026-11-16). The vfXX
 // names are unproven; vf14 rebinds the voice to another sample (VoiceSound's "voicesnd: Can't rebind to %s"), the
 // base returns 0 (collisionsound.cpp's fn_801B3FD0). mixer.cpp and collisionsound.cpp still declare their own

@@ -1,5 +1,5 @@
 // Code 0x8026B844-0x8026E224, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8026B840_.c), where its functions match exactly. Unit name is provisional.
+// CC0; file src/auto/text_8026B840_.c), where its functions match exactly.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 // Compiled as C++ (2026-10-31): the original copies the pad struct member by member, which MWCC does only in C++.

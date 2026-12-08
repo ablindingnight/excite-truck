@@ -12,7 +12,7 @@ types for known facts. The project chose to keep them (2026-12-07), because the 
 | `804B3CC0` | 0x200 | partman.cpp | `u8 lbl_804B3CC0[0x200]` | In sunflare.cpp it changes the DOL | Its type, name and use |
 
 The same commit (d315e04ef4) settled two others on firmer evidence: world.cpp's copy of the empty `CollShapeBase`
-table (12 bytes at `80339DFC`), and phob.cpp's `text[5]` (four characters plus the terminator its `%s` callers need).
+table (12 bytes at `80339DFC`), and phystask.cpp's `text[5]` (four characters plus the terminator its `%s` callers need).
 
 ## Why unused data is still there
 

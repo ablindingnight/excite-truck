@@ -2574,7 +2574,7 @@ game/physics.cpp:
 	.sbss       start:0x8055E3B0 end:0x8055E404
 	.sdata2     start:0x80561B18 end:0x80561B48
 
-game/phob.cpp:
+game/phystask.cpp:
 	.text       start:0x80177814 end:0x80179D08
 	.ctors      start:0x802ED204 end:0x802ED208
 	.data       start:0x803318F8 end:0x80331BF1
@@ -3371,7 +3371,7 @@ game/musicplr.cpp:
 	.sbss       start:0x8055EDC8 end:0x8055EDEC
 	.sdata2     start:0x80563290 end:0x805632B0
 
-game/unk_8020A6AC.cpp:
+game/voicesnd.cpp:
 	.text       start:0x8020A6AC end:0x8020BCE4
 	.ctors      start:0x802ED390 end:0x802ED394
 	.data       start:0x8033C338 end:0x8033C530
@@ -3405,7 +3405,7 @@ game/roadsnd.cpp:
 	.sbss       start:0x8055EE60 end:0x8055EE68
 	.sdata2     start:0x80563300 end:0x80563318
 
-game/unk_8020CF68.cpp:
+game/voldash.cpp:
 	.text       start:0x8020CF68 end:0x8020DE74
 	.ctors      start:0x802ED3A0 end:0x802ED3A4
 	.rodata     start:0x802F9E58 end:0x802F9E64
@@ -3415,7 +3415,7 @@ game/unk_8020CF68.cpp:
 	.sbss       start:0x8055EE68 end:0x8055EEA4
 	.sdata2     start:0x80563318 end:0x80563368
 
-game/unk_8020DE74.cpp:
+game/carsnd.cpp:
 	.text       start:0x8020DE74 end:0x8020F3B4
 	.ctors      start:0x802ED3A4 end:0x802ED3A8
 	.data       start:0x8033C7A0 end:0x8033C940
@@ -3941,7 +3941,7 @@ game/jumpcam.cpp:
 	.sbss       start:0x8055F4B8 end:0x8055F4D4
 	.sdata2     start:0x80563D68 end:0x80563D78
 
-game/unk_8026B844.cpp:
+game/blimpcam.cpp:
 	.text       start:0x8026B844 end:0x8026E22C
 	.ctors      start:0x802ED490 end:0x802ED494
 	.rodata     start:0x802FA768 end:0x802FA788
@@ -4699,7 +4699,7 @@ game/vmem.cpp:
 	.sdata      start:0x8055D1C8 end:0x8055D1D0
 	.sbss       start:0x8055FF68 end:0x8055FF70
 
-game/unk_802E4D84.cpp:
+game/spu.cpp:
 	.text       start:0x802E4D84 end:0x802E6B50
 	.ctors      start:0x802ED604 end:0x802ED608
 	.data       start:0x8034D210 end:0x8034D678

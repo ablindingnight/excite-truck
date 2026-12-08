@@ -123,7 +123,7 @@ int GetPhysicsFlags(void);
 int IsKeyWaiting(void);
 u32 HandleScreenshotInput(void);
 #ifdef __MWERKS__
-int fn_8020DE1C(void);  // defined char in unk_8020CF68.cpp; MWCC callees extend r3, retail callers read it whole
+int fn_8020DE1C(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
 char fn_8020DE1C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif

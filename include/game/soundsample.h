@@ -1,6 +1,6 @@
 #ifndef GAME_SOUNDSAMPLE_H
 #define GAME_SOUNDSAMPLE_H
-// SoundSample: one declaration for the units that each carried an identical copy (sounddash, unk_8020A6AC). Port ODR work,
+// SoundSample: one declaration for the units that each carried an identical copy (sounddash, voicesnd). Port ODR work,
 // 2026-11-16 (samesize.py). Names unproven.
 #include "game/common.h"
 

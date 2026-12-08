@@ -7,7 +7,7 @@ struct PhobMsg;
 struct RPacket;
 struct PhobCar;
 
-// A physics object (phob.cpp): pose matrices plus the virtual interface the physics loop drives. ringchal's
+// A physics object (phystask.cpp): pose matrices plus the virtual interface the physics loop drives. ringchal's
 // teleport check takes one (retail CheckTeleport__...ObjSetFP4Phob) and reads its position, mtx.origin. Slot and
 // field names are unproven unless noted.
 class Phob {

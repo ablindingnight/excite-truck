@@ -1,5 +1,5 @@
 // Code 0x8020DE74-0x8020F3AC, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8020DE74_.c), where its functions match exactly. Unit name is provisional.
+// CC0; file src/auto/text_8020DE74_.c), where its functions match exactly.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "types.h"

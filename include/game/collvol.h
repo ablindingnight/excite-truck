@@ -6,7 +6,7 @@
 
 // The collision volume (vtable 0x80331C70, emitted by collvol.cpp): a physics object's set of collision shapes
 // with its frame, world frame and last frame's world frame. One declaration for every unit (port ODR work,
-// 2026-11-16). collvol.cpp defines most members; phob.cpp defines vf14, vf28, Notify and vf3C/vf40/vf44 (retail
+// 2026-11-16). collvol.cpp defines most members; phystask.cpp defines vf14, vf28, Notify and vf3C/vf40/vf44 (retail
 // addresses 0x80177980-0x80179AF4 sit in phob's range). Slot names stay vfNN where no string names them.
 
 class CollShape;

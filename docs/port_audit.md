@@ -26,7 +26,7 @@ pattern matches, so treat them as a guide.
 
 - `src/game/unk_80116BD4.c`: 156
 - `src/game/deity.cpp`: 37
-- `src/game/unk_8020DE74.cpp`: 16
+- `src/game/carsnd.cpp`: 16
 - `src/game/carbody.cpp`: 9
 - `src/game/uiapi.cpp`: 9
 - `src/game/unk_80262F8C.c`: 6
@@ -51,10 +51,10 @@ pattern matches, so treat them as a guide.
 - `src/game/sdmp3.cpp`: 10
 - `src/game/gx.cpp`: 8
 - `src/game/physcam.cpp`: 7
-- `src/game/unk_8020CF68.c`: 7
+- `src/game/voldash.c`: 7
 - `src/game/unk_8020F3B4.c`: 7
 - `src/game/homebtn.cpp`: 6
-- `src/game/unk_802E4D84.cpp`: 6
+- `src/game/spu.cpp`: 6
 - `src/game/cammgr.cpp`: 5
 - `src/game/carbody.cpp`: 5
 - `src/game/obstacles.cpp`: 5
