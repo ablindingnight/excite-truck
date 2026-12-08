@@ -951,11 +951,11 @@ static inline void AddStripTriangles(int count) {
     lbl_8055FA6C += triangles;
 }
 
-/* Helper name unproven: draws every item strip of one texture entry. */
-static inline Item* DrawEntryStrips(Item* it, TexEntry* te, void* verts, int nverts) {
+/* Helper name unproven: draws every strip of a list of items. */
+static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
     u16*st;
     int j;
-    for (it = te->head; it; it = it->next) {
+    for (; it; it = it->next) {
         if (!it->head) {
             continue;
         }
@@ -972,14 +972,12 @@ static inline Item* DrawEntryStrips(Item* it, TexEntry* te, void* verts, int nve
         } while (c);
         it->Clear();
     }
-    return it;
 }
 
 void fn_802BB0FC(void* verts, int nverts) {
     u16 **d;
     Chunk<u16*> *c;
     Item* head;
-    Item* it;
     int i;
     TexEntry* te;
     u16* st;
@@ -1029,7 +1027,7 @@ void fn_802BB0FC(void* verts, int nverts) {
                 fn_802CADD0(te->tex, 1);
                 fn_802CADD0(fn_802C21B8(), 2);
                 LoadRoadTexMtx();
-                it = DrawEntryStrips(it, te, verts, nverts);
+                DrawEntryStrips(te->head, verts, nverts);
                 fn_802CADD0(-1, 1);
                 fn_802CADD0(-1, 2);
                 fn_802DC27C();
@@ -1099,7 +1097,7 @@ void DrawTransparentObjects(void* verts, int nverts) {
                 fn_802CADD0(te->tex, 1);
                 fn_802CADD0(fn_802C21B8(), 2);
                 LoadRoadTexMtx();
-                it = DrawEntryStrips(it, te, verts, nverts);
+                DrawEntryStrips(te->head, verts, nverts);
                 fn_802CADD0(-1, 1);
                 fn_802CADD0(-1, 2);
                 fn_802DC27C();
