@@ -24,8 +24,7 @@ extern "C" {
 void ResetLightPreset(int i);
 
 void fn_80279370(void) {
-    int i;
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         ResetLightPreset(i);
     }
 }
@@ -34,9 +33,8 @@ void fn_802793AC(void) {}
 
 void ResetLightPreset(int i) {
     LightPresetSet* s = &lbl_804A16E8[i];
-    int k;
     s->on = 0;
-    for (k = 0; k < 4; k++) {
+    for (int k = 0; k < 4; k++) {
         s->preset[k].v[0] = s->preset[k].v[1] = s->preset[k].v[2] = 287.55554f;
         s->preset[k].w[0] = s->preset[k].w[1] = s->preset[k].w[2] = 1.0f;
         s->preset[k].c = 25.0f;
