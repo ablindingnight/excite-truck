@@ -141,8 +141,6 @@ void fn_801B78EC(CarPlace* r, LineFollower* f, int byIlpos, f32 side, f32 dist, 
 f32 fn_801B79AC(void) { return fn_80137C54(-1)->carLen; }
 
 
-#pragma push
-#pragma opt_lifetimes off
 void fn_801B79D4(Respawn* r, int car, int mode) {
     LineFollower* f = fn_801B2ED0(car)->Line();
     f32 row = fn_80139048();
@@ -168,8 +166,8 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
         }
         p = p->next;
     } while (p != first);
-    back = best->dist - back;
-    row = (fn_801769CC()->flags & 1) ? row : back + row;
+    f32 start = best->dist - back;
+    row = (fn_801769CC()->flags & 1) ? row : start + row;
     fn_801B78EC(r, f, 0, side, row, 0.0f);
     if (r->mode == 1) {
         f32 v = fn_80134C1C();
@@ -182,7 +180,6 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
         r->vel.z = 0.0f;
     }
 }
-#pragma pop
 
 void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* d) {
     V3 u;
