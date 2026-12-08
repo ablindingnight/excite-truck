@@ -249,9 +249,8 @@ void HandleHomeButtonActivation(void) {
     }
     fn_802E2C20();
     if (lbl_805600E8) {
-        HBMController* c = lbl_80558898;
-        for (int i = 0; i < 4; i++, c++) {
-            c->kpad = fn_802E8668(i);
+        for (int i = 0; i < 4; i++) {
+            lbl_80558898[i].kpad = fn_802E8668(i);
         }
         if (HBMCalc(lbl_80558898) >= 0) {
             UpdateWpadSettings();
@@ -284,21 +283,21 @@ void Setup2DRenderState(void) {
         return;
     }
     GXClearVtxDesc();
-    GXSetVtxAttrFmt((GXVtxFmt)4, (GXAttr)9, (GXCompCnt)0, (GXCompType)4, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)4, (GXAttr)11, (GXCompCnt)0, (GXCompType)1, (u8)0);
+    GXSetVtxAttrFmt((GXVtxFmt)4, (GXAttr)9, (GXCompCnt)0, (GXCompType)4, 0);
+    GXSetVtxAttrFmt((GXVtxFmt)4, (GXAttr)11, (GXCompCnt)0, (GXCompType)1, 0);
     GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
     GXSetVtxDesc((GXAttr)11, (GXAttrType)1);
     RenderMode* rm = (RenderMode*)fn_802D2D14();
     GXSetViewport(0.0f, 0.0f, rm->fbWidth, rm->efbHeight, 0.0f, 1.0f);
-    GXSetScissor((u32)0, (u32)0, (u32)rm->fbWidth, (u32)rm->efbHeight);
-    GXSetNumChans((u8)1);
-    GXSetNumTexGens((u8)0);
-    GXSetNumTevStages((u8)1);
+    GXSetScissor(0, 0, rm->fbWidth, rm->efbHeight);
+    GXSetNumChans(1);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0xFF, (GXTexMapID)0xFF, (GXChannelID)4);
     GXSetTevOp((GXTevStageID)0, (GXTevMode)4);
     GXSetBlendMode((GXBlendMode)0, (GXBlendFactor)0, (GXBlendFactor)0, (GXLogicOp)0);
     GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
-    GXSetCurrentMtx((u32)3);
+    GXSetCurrentMtx(3);
     f32 m[4][4];
     if (fn_802EC4BC()) {
         C_MTXOrtho(m, 228.0f, -228.0f, -416.0f, 416.0f, 0.0f, 500.0f);
@@ -313,10 +312,9 @@ void Setup2DRenderState(void) {
 }
 
 void fn_802ECBF8(void) {
-    if (lbl_805600E8) {
-        return;
+    if (!lbl_805600E8) {
+        lbl_805600EA = 1;
     }
-    lbl_805600EA = 1;
 }
 
 int fn_802ECC10(void) { return lbl_805600E8; }
