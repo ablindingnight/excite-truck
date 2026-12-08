@@ -390,14 +390,13 @@ void fn_80216CA8(void);
 void fn_80259740(int x, f32* out, f32 v);
 
 // The trophy viewer for one achievement row: its model, level and the five level thresholds.
-int DrawAchievementTrophyView(u8* p) {
-    AchView* av = (AchView*)p;
+int DrawAchievementTrophyView(AchView* av) {
     AchievementTrophyModel view;
     TrophyController* ctl;
     if (fn_8025921C()) {
         ctl = new ("trophycontroller") TrophyController(&view, av->q.category, 5);
     } else {
-        ctl = new ("trophycontroller") TrophyController(&view, TrophyRow((AchView*)p));
+        ctl = new ("trophycontroller") TrophyController(&view, TrophyRow(av));
     }
     s32 level = av->level;
     s32 cat = av->q.category;
@@ -482,18 +481,17 @@ const char* GetLocalizedString(const char* key);
 
 // The achievement viewer for one row (with the level-up "new" effect while tallying): the trophy front and
 // back, the progress towards the next level and every category's level bar.
-int RenderAchievementViewer(u8* p) {
-    AchView* av = (AchView*)p;
+int RenderAchievementViewer(AchView* av) {
     s32 cat;
     lbl_8055F3A0 = 0;
     AchievementTrophyModel front;
     front.shown = false;
     AchievementTrophyModel back;
     back.shown = !av->counting;
-    TrophyFace frontFace(&front, (AchView*)p);
-    TrophyFace backFace(&back, (AchView*)p);
-    TrophyViewShow(&front, (AchView*)p);
-    TrophyViewShow(&back, (AchView*)p);
+    TrophyFace frontFace(&front, av);
+    TrophyFace backFace(&back, av);
+    TrophyViewShow(&front, av);
+    TrophyViewShow(&back, av);
     char toNext[0x20];
     SafeSprintf(toNext, 0x20, "%d %s", av->q.best - av->q.value, GetLocalizedString("Achievements:UP") + 1);
     s32 iconColor[7];
@@ -528,7 +526,7 @@ int RenderAchievementViewer(u8* p) {
     }
     MenuItem items[] = {
         MenuItem(fn_80259740),
-        MenuItem("achievement_custom", 5, p, 0, 0),
+        MenuItem("achievement_custom", 5, av, 0, 0),
         MenuItem(0, 5, &frontFace, 0, 0),
         MenuItem(0, 5, &backFace, 0, 0),
         MenuItem("trophy", 0x13, &front, 0, 0),
@@ -606,8 +604,8 @@ int RenderAchievementViewer(u8* p) {
 extern "C" {
 void LoadAchievementSounds(void);
 void DeleteAchievementView(void);
-int RenderAchievementViewer(u8* p);
-int DrawAchievementTrophyView(u8* p);
+int RenderAchievementViewer(AchView* av);
+int DrawAchievementTrophyView(AchView* av);
 void GamePanic(const char* fmt, ...);
 
 // Tally run: every category that changed since the last visit counts up in turn.
@@ -628,7 +626,7 @@ void TallyRunAchievements(void) {
             v.counting = 1;
             if (v.q.best != v.q.value) {
                 gAchievementViewObjects->PlaySound("achieve_enter");
-                RenderAchievementViewer((u8*)&v);
+                RenderAchievementViewer(&v);
             }
         }
     }
@@ -647,7 +645,7 @@ void MenuDoAchievementsViewer(void) {
     while (run) {
         AchView v(i, gAchievementCategories[i].category, 0.0f);
         v.counting = 0;
-        int r = RenderAchievementViewer((u8*)&v);
+        int r = RenderAchievementViewer(&v);
         switch (r) {
         case 1:
             i = (i + 6) % 7;
@@ -656,7 +654,7 @@ void MenuDoAchievementsViewer(void) {
             i = (i + 1) % 7;
             break;
         case 3:
-            while (DrawAchievementTrophyView((u8*)&v) != -1) {
+            while (DrawAchievementTrophyView(&v) != -1) {
             }
             break;
         case -1:
