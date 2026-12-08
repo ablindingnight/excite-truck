@@ -228,7 +228,6 @@ static inline void StrCopyN(char* dst, const char* src, int len) {
     }
 }
 
-#define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
 
 /* Helper name unproven */
 static inline f32 UnlerpClamped(f32 a, f32 b, f32 x) {
