@@ -88,14 +88,6 @@ static inline void MulVecT(RVec3* out, const RVec3* in, const RMtx* m) {
 
 #include "game/w3.h"
 
-
-class VGroup {
-public:
-    virtual ~VGroup(void);  // 0x08 (a CollShape: slot 0 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(u8* a);
-};
-
 extern "C" void fn_801A4A10(u8* p, const RVec3* c, void* f, const RVec3* b);
 
 // A rotation plus a translation.
@@ -111,21 +103,6 @@ struct SphGroupDel {
 };
 
 // A bounding plane: unit normal plus distance.
-
-
-class VMesh {
-public:
-    virtual ~VMesh(void);  // 0x08 (a CollShape: slot 0 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(u8* vol);
-};
 
 extern "C" {
 void FindSphereMeshContacts(u8* mesh, const RVec3* c, RVec3* hits, int* n, u32 mask, f32 r);
@@ -2147,16 +2124,16 @@ void SphereShape::vf10(u8* o) {
         CollideSphereWithBox((SphereShape*)p, (BoxShape*)o, 0, 0);
         break;
     case 'GRUP':
-        ((VGroup*)o)->v10(p);
+        ((CollShape*)o)->vf10(p);
         break;
     case 'RING':
         CollideSphereRing((SphereShape*)p, (RingVol*)o);
         break;
     case 'POLY':
-        ((VGroup*)o)->v10(p);
+        ((CollShape*)o)->vf10(p);
         break;
     case 'PMSH':
-        ((VGroup*)o)->v10(p);
+        ((CollShape*)o)->vf10(p);
         break;
     default:
         GamePanic("Unsupported collision type: Sphere-%x", ((CollShape*)o)->type);
@@ -2213,7 +2190,7 @@ void FlatSphereShape::vf10(u8* o) {
         break;
     case 'GRUP':
     case 'POLY':
-        ((VGroup*)o)->v10(p);
+        ((CollShape*)o)->vf10(p);
         break;
     case 'RING':
         CollideFlatSphereRing((FlatSphereShape*)p, (RingVol*)o);
@@ -2601,7 +2578,7 @@ static inline void HitGroup(SphereGroup* p, SphereGroup* q) {
     u8* pb;
     u8* qb = (u8*)q->owner;
     if (qb && (pb = ((u8*&)p->owner)) != 0 && GroupBodyMass(pb) < GroupBodyMass(qb)) {
-        ((VGroup*)q)->v10((u8*)p);
+        ((CollShape*)q)->vf10((u8*)p);
         return;
     }
     f32 dd = CentreDist2(p, q);
@@ -2715,13 +2692,13 @@ void SphereGroup::vf10(u8* q) {
             CollideSphereRing((SphereShape*)((SphGroup*)p)->vols[i], (RingVol*)q);
         }
     } else if (type == 'RAGD') {
-        ((VGroup*)q)->v10(p);
+        ((CollShape*)q)->vf10(p);
     } else if (type == 'POLY') {
         int id;
         u8* car;
         UpdateSphereGroup((SphereGroup*)p);
         for (int i = 0; i < this->count; i++) {
-            ((VGroup*)q)->v10((u8*)((SphGroup*)p)->vols[i]);
+            ((CollShape*)q)->vf10((u8*)((SphGroup*)p)->vols[i]);
         }
         car = ((u8*&)this->owner);
         if (IsCarObj(car)) {
@@ -2743,7 +2720,7 @@ void SphereGroup::vf10(u8* q) {
         u8* car;
         UpdateSphereGroup((SphereGroup*)p);
         for (int i = 0; i < this->count; i++) {
-            ((VGroup*)q)->v10((u8*)((SphGroup*)p)->vols[i]);
+            ((CollShape*)q)->vf10((u8*)((SphGroup*)p)->vols[i]);
         }
         car = ((u8*&)this->owner);
         if (IsCarObj(car)) {
@@ -3081,7 +3058,7 @@ void BoxShape::vf10(u8* obj) {
         fn_8019EA7C((TubeShape*)obj, (BoxShape*)a);
         break;
     case 'GRUP':
-        ((VGroup*)obj)->v10(a);
+        ((CollShape*)obj)->vf10(a);
         break;
     }
 }
@@ -3595,7 +3572,7 @@ MeshShape::~MeshShape(void) {
 
 void MeshShape::vf10(u8* o) {
     if (((CollShape*)o)->type == 'GRUP') {
-        ((VGroup*)o)->v10((u8*)this);
+        ((CollShape*)o)->vf10((u8*)this);
     } else if (((CollShape*)o)->type == 'SPHR') {
         PlainRVec3 hits[64];  // plain storage: an array of the constructor type changes the registers
         int n = 64;
@@ -3765,7 +3742,7 @@ void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 // Refreshes the attached volume and drops it (and the anchor) onto the ground.
 void DropAttachedVolumeToGround(StaticCollObject* p) {
     p->b40 = 1;
-    ((VMesh*)p->shape)->v0C();
+    p->shape->vf0C();
     u8* o = (u8*)p->shape;
     s32 type = ((CollShape*)o)->type;
     if (type == 'SPHR') {
@@ -3812,7 +3789,7 @@ StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMat
     f34 = b;
     shape = s;
     pose = *(const RMtx*)f;
-    ((VMesh*)s)->v2C(p);
+    s->vf2C(p);
     DropAttachedVolumeToGround((StaticCollObject*)p);
 }
 
