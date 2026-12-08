@@ -1098,7 +1098,7 @@ public:
     }
 
     int Restart(const char* name);
-    void Open(const char* name, char* path, int sector, int& ok);
+    int Open(const char* name, char* path);
     int StartLoad(const char* name);
     void Reset(void);
     static void CopyHeader(ResSetHeader* d, const ResSetHeader* s);
@@ -1204,7 +1204,10 @@ int AsyncResourceSet::Restart(const char* name) {
 }
 
 /* Helper name unproven: opens the file's sector into the buffer and starts the set. */
-inline void AsyncResourceSet::Open(const char* name, char* path, int sector, int& ok) {
+inline int AsyncResourceSet::Open(const char* name, char* path) {
+    int ok = 0;
+    s32 size;
+    int sector = FindResourceSector(path, &size);
     if (sector != -1) {
         fileSize = bufSize;
         if (fileSize <= bufSize) {
@@ -1217,6 +1220,7 @@ inline void AsyncResourceSet::Open(const char* name, char* path, int sector, int
             }
         }
     }
+    return ok;
 }
 
 int AsyncResourceSet::StartLoad(const char* name) {
@@ -1224,13 +1228,11 @@ int AsyncResourceSet::StartLoad(const char* name) {
     int ok = 0;
     do {
         char* path;
-        s32 size;
         path = fn_8012B314(name, path0, tries);
         if (!path) {
             break;
         }
-        ok = 0;
-        Open(name, path, FindResourceSector(path, &size), ok);
+        ok = Open(name, path);
         tries++;
     } while (!ok);
     return ok;
