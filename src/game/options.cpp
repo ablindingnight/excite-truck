@@ -234,10 +234,8 @@ int CompareOptionItems(const void* a, const void* b) {
     const OptItem* x = (const OptItem*)a;
     const OptItem* y = (const OptItem*)b;
     int d = x->section - y->section;
-    switch (d) {
-    case 0:
-        d = strncasecmp(x->name, y->name, 19);
-        break;
+    if (!d) {
+        return strncasecmp(x->name, y->name, 19);
     }
     return d;
 }
