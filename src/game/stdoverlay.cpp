@@ -210,8 +210,6 @@ void InitOverlays(void) {
 }
 
 void ShutdownOverlays(void) {
-    int i;
-
     delete lbl_8055D604;
     lbl_8055D604 = NULL;
     delete lbl_8055D5FC;
@@ -222,16 +220,14 @@ void ShutdownOverlays(void) {
     lbl_8055D5F4 = NULL;
     delete lbl_8055D5F8;
     lbl_8055D5F8 = NULL;
-    for (i = 0; i < 6; i++) {
+    for (int i = 0; i < 6; i++) {
         delete lbl_80358680[i];
         lbl_80358680[i] = NULL;
     }
 }
 
 void ResetOverlays(void) {
-    u32 i;
-
-    for (i = 0; i < sizeof(lbl_80358680) / sizeof(lbl_80358680[0]); i++) {
+    for (u32 i = 0; i < sizeof(lbl_80358680) / sizeof(lbl_80358680[0]); i++) {
         lbl_80358680[i]->Reset();
     }
 }
