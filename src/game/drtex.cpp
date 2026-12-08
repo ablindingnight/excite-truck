@@ -469,13 +469,6 @@ static inline void Fix(u8** p, TexImage* img) {
     }
 }
 
-/* Helper name unproven: turns one texture image's offsets into pointers. */
-static inline void FixTexImage(TexImage* img) {
-    for (int i = 0; i < 3; i++) {
-        Fix((u8**)img + i, img);
-    }
-}
-
 // opt_propagation off (scoped): with it the unrolled 3-pointer loop leaves no copy behind (retail's image pointer is
 // r7 above name r4, byte temporary r5 and the loop pointer r6); without it the last iteration keeps an addi. Pragma
 // unproven: no plain-code spelling found (G4 2026-11-17, ATTEMPTS).
@@ -483,7 +476,9 @@ static inline void FixTexImage(TexImage* img) {
 #pragma opt_propagation off
 void fn_802D8DCC(GXTexDesc* d, const char* name) {
     TexImage* img = d->data;
-    FixTexImage(img);
+    for (int i = 0; i < 3; i++) {
+        Fix((u8**)img + i, img);
+    }
     u32 fmt = d->format;
     if (fmt == 0x40 || fmt == 0) {
         fn_802D81C4(d, name);
