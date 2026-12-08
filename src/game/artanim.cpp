@@ -706,7 +706,7 @@ void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
                     al = al > 0 ? al : 0;
                     al = al < 255 ? al : 255;
                     fn_8023389C(e->handle, 0.0f, 0.0f, 0.0f,
-                                (al << 24) | (c & 0xFF0000) | (c & 0xFF00) | (c & 0xFF),
+                                ARGB(al, c >> 16, c >> 8, c),
                                 e->text.justify, m, "%s", es * (ps * (scale.x * e->text.scale)), 1.0f,
                                 e->text.text);
                 }
