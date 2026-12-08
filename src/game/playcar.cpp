@@ -1547,7 +1547,6 @@ void PlayerDriver::vf48(void) {
         const f32* v;
         f32 buzz;
         f32 str;
-        f32 sr;
         f32 airt;
         c5 = body;
         fmod(gPhysicsTime, 1.0);
@@ -1556,11 +1555,7 @@ void PlayerDriver::vf48(void) {
         f32 turn;
         c5 = body;
         str = 1.0f;
-        sr = c5->speed / Mph(10.0f);
-        if (str < sr) {
-            sr = str;
-        }
-        str *= MaxF(sr, 0.0f);
+        str *= MaxF(MinF(1.0f, c5->speed / Mph(10.0f)), 0.0f);
         PcScaleTo(&w, &c5->avel.x, -0.05f);
         /* The spin vector's length reuses mag (the wobble sum above is finished): a second lifetime of a reused
            variable is numbered above every named local, which is where retail colours it (f24, obtained before
