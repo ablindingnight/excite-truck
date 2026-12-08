@@ -369,7 +369,7 @@ public:
 // Course texture page: a DynoTex of the event pictures plus the chosen course.
 class CourseTex : public DynoTex, public InitializedMenuState {
 public:
-    CourseTex(UnlockList* unlocks);
+    CourseTex(const UnlockList* unlocks);
     virtual ~CourseTex(void) {}
     virtual void Enter(void) { Pick(); }
     virtual void Update(void) { Pick(); }
@@ -483,7 +483,7 @@ inline void CourseTex::Pick(void) {
 }
 
 // Out of class, after MoviePath: retail's weak strings (reverse parse order) put this ctor's after "m2v".
-inline CourseTex::CourseTex(UnlockList* unlocks) : DynoTex(unlocks->count, 0) {
+inline CourseTex::CourseTex(const UnlockList* unlocks) : DynoTex(unlocks->count, 0) {
     for (int i = 0; i < unlocks->count; i++) {
         char buf[0x21];
         const char* name = ((VN*)GetEvent(unlocks->entries[i].id)->node)->v14("name");
@@ -587,8 +587,6 @@ static inline MenuItem StatsTitleItem(char (&text)[0x100]) {
     return MenuItem(context, "#title", text);
 }
 
-#pragma push
-#pragma opt_common_subs off  /* Required for strict match: own ablation89 loses the retained input. */
 int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
     if (testing && !fn_802411D4()) {
         return 0;
@@ -668,7 +666,6 @@ int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
     }
     return 1;
 }
-#pragma pop
 
 }  // extern "C"
 
