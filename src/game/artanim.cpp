@@ -597,17 +597,6 @@ static inline void MulVec(f32* out, const f32* in, f32 m[4][3]) {
 // Draws every path's element at time t: the two keys around t are blended along the key's curve (position, scale
 // and alpha linearly, rotation by slerp) into a matrix, under the optional parent transform.
 // PROVISIONAL-ARTANIM-READONLY-ANIMATION: shallow descriptor query; mutable child keys retained.
-// PROVISIONAL-ARTANIM-APPEARANCE-QUERY: complete XYZ+alpha; original API/boundary unproven.
-static inline f32 QueryArtKeyAppearance(ValVec3& scale, const ArtKey* k0,
-                                      const ArtKey* k1, f32 u) {
-    f32 alpha = Lerp(k0->alpha, k1->alpha, u);
-    // PROVISIONAL complete real scale vector operation, all outputs consumed.
-    scale.Set(Lerp(k0->scale[0], k1->scale[0], u),
-              Lerp(k0->scale[1], k1->scale[1], u),
-              Lerp(k0->scale[2], k1->scale[2], u));
-    return alpha;
-}
-
 // PROVISIONAL-ARTANIM-ROTATION-OWNER: complete exact donor body; original API/boundary unproven.
 static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
     f32 x2 = q->x + q->x;
@@ -674,7 +663,10 @@ void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
                 m[3][0] = pos.x * ps;
                 m[3][1] = pos.y * ps;
                 m[3][2] = pos.z * ps;
-                f32 alpha = QueryArtKeyAppearance(scale, k0, k1, u);
+                f32 alpha = Lerp(k0->alpha, k1->alpha, u);
+                scale.Set(Lerp(k0->scale[0], k1->scale[0], u),
+                          Lerp(k0->scale[1], k1->scale[1], u),
+                          Lerp(k0->scale[2], k1->scale[2], u));
                 AnimElem* e = &a->elems[p->elem];
                 f32 es = 1.0f;
                 if (e->xform) {
