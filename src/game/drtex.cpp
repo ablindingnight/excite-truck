@@ -380,14 +380,10 @@ void fn_802D81C4(GXTexDesc* d, const char*) {
     delete[] tmp;
 }
 
-// Helper name unproven: 8-texel tiles across a row. Used in place, its return is an inline object that IRO hoists;
-// a named `int tw` is numbered below the loop's strength-reduction values and takes the wrong register.
-static inline int TilesAcross(int w) { return w / 8; }
-
 void SwizzlePal8Texture(GXTexDesc* d, const char*) {
     TexImage* img = d->data;
-    s32 w = d->w;
-    s32 h = d->h;
+    int w = d->w;
+    int h = d->h;
     u8* tex = img->tex;
     u32* pal = img->pal;
     for (int i = 0; i < 256; i++) {
@@ -400,7 +396,7 @@ void SwizzlePal8Texture(GXTexDesc* d, const char*) {
     const u8* src = tmp;
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {
-            tex[((y / 4) * TilesAcross(w) + x / 8) * 32 + (y % 4) * 8 + x % 8] = src[y * w + x];
+            tex[((y / 4) * (w / 8) + x / 8) * 32 + (y % 4) * 8 + x % 8] = src[y * w + x];
         }
     }
     delete[] tmp;
