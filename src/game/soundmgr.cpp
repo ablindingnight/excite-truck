@@ -205,14 +205,13 @@ void SoundManager::Allocate(void) {
     int want[9];
     int got[9];
     int done;
-    int k;
     memset(want, 0, sizeof(want));
     if (avail > 0) {
         for (int c = 0; c < 9; c++) {
             want[c] = 0;
             if (!primaryOnly || c == 0) {
                 int n = classes[c].count;
-                for (k = 0; k < n; k++) {
+                for (int k = 0; k < n; k++) {
                     if (classes[c].first[k]->active) {
                         want[c]++;
                     }
@@ -225,7 +224,7 @@ void SoundManager::Allocate(void) {
         done = 1;
         for (int c = 0; avail > 0 && c < 9; c++) {
             if (want[c]) {
-                int lim = (lbl_802F9DC8[q].cls[c] < avail) ? lbl_802F9DC8[q].cls[c] : avail;
+                int lim = MIN(lbl_802F9DC8[q].cls[c], avail);
                 if (want[c] > lim) {
                     avail -= lim;
                     done = 0;
@@ -242,7 +241,7 @@ void SoundManager::Allocate(void) {
     for (int c = 0; c < 9; c++) {
         SoundList* l = &classes[c];
         int n = l->count;
-        for (k = 0; k < n; k++) {
+        for (int k = 0; k < n; k++) {
             GameSound* s = l->first[k];
             if (s->active) {
                 if (got[c] == 0) {
@@ -275,7 +274,7 @@ static int Louder(GameSound* a, GameSound* b) {
     f32 pb = ((Sound3D*)b)->gain;
     f32 pa = ((Sound3D*)a)->gain;
     int gt = pa > pb;
-    if (a->cls == b->cls && (u32)(a->cls - 3) <= 1) {
+    if (a->cls == b->cls && (a->cls == 3 || a->cls == 4)) {
         int p = fn_8026A344(0);
         int bp = p == b->player;
         return p == a->player || (!bp && gt);
@@ -403,5 +402,3 @@ Sound* SoundManager::Create2(void* desc, int cls) { return Create(desc, cls); }
 Sound* SoundManager::Create3(void* desc, int cls) { return Create(desc, cls); }
 
 void SoundManager::ReleaseSound(Sound* s) { s->vf0C(); }
-
-// NonMatching: The constructor schedules its float stores differently.
