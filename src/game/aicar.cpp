@@ -169,10 +169,6 @@ f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
 int fn_80129D18(int seed, int n);           // random int
 void fn_8023E52C(void* a);
 u8* fn_8017960C(s32 id);
-// LineFollower's constructor and destructor (idealline.cpp) for the driver's two line followers at 0x168 and
-// 0x19C. The constructor is called by its mangled name (the driver here is a byte buffer, not a class with
-// LineFollower members; placement new would add a null test retail lacks); the destructor is called as a member.
-void __ct__12LineFollowerFv(void* p);
 void fn_80134CD4(s32 car, void* out);
 f32* fn_80137C54(int a);
 int fn_801769B8(void);
