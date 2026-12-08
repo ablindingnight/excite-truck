@@ -60,38 +60,37 @@ SurfaceInfo* fn_801D04A8(int surface);
 static char RoadSoundTag[] = "roadsnd";
 static char RoadSoundType[] = "sound";
 
-// The constructor and its string helpers (inline; MWCC emits their strings in reverse definition order, so they are defined last-string-first).
-inline const char* RoadSound::MissingVoiceFormat() { return "roadsnd: can't find %s"; }
-inline const char* RoadSound::SurfaceKey() { return "surftype"; }
-inline const char* RoadSound::Path() { return "roadsnd.val"; }
-
-inline RoadSound::RoadSound(char* car) {
+// Adds the voice one "sound" node of roadsnd.val describes. Name unproven.
+inline void RoadSound::AddSound(ValueNode* node) {
     RoadSoundEntry* e;
     const char* name;
-    char* c;
+    char* c = car;
+    e = &entries[count++];
+    name = node->GetValue("sound");
+    e->voice = Create3DSound(name, 4, c + 0x118, c + 0x60);
+    if (e->voice == NULL && ((CarBody*)c)->index == 0) {
+        fn_802E30C8("roadsnd: can't find %s", name);
+    }
+    e->surface = node->GetIntValue("surftype");
+    e->speed1 = 0.44444445f * node->GetFloat("speed1");
+    e->speed2 = 0.44444445f * node->GetFloat("speed2");
+    e->speed3 = 0.44444445f * node->GetFloat("speed3");
+    e->vol2 = node->GetFloat("vol2");
+    e->vol3 = node->GetFloat("vol3");
+    e->pitch1 = node->GetFloat("pitch1");
+    e->pitch3 = node->GetFloat("pitch3");
+}
+
+inline RoadSound::RoadSound(char* car) {
     ValueTable* table;
     ValueNode* node;
     int i;
     this->car = car;
     count = 0;
-    table = fn_80131808(Path());
+    table = fn_80131808("roadsnd.val");
     for (i = 0; (node = table->GetChild(i)) != NULL; i++) {
         if (strcmp(node->GetName(), RoadSoundType) == 0) {
-            c = this->car;
-            e = &entries[count++];
-            name = node->GetValue("sound");
-            e->voice = Create3DSound(name, 4, c + 0x118, c + 0x60);
-            if (e->voice == NULL && ((CarBody*)c)->index == 0) {
-                fn_802E30C8(MissingVoiceFormat(), name);
-            }
-            e->surface = node->GetIntValue(SurfaceKey());
-            e->speed1 = 0.44444445f * node->GetFloat("speed1");
-            e->speed2 = 0.44444445f * node->GetFloat("speed2");
-            e->speed3 = 0.44444445f * node->GetFloat("speed3");
-            e->vol2 = node->GetFloat("vol2");
-            e->vol3 = node->GetFloat("vol3");
-            e->pitch1 = node->GetFloat("pitch1");
-            e->pitch3 = node->GetFloat("pitch3");
+            AddSound(node);
         }
     }
     fn_80131818(table);
