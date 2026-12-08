@@ -4,6 +4,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/gamedb.h"
 
 extern "C" {
@@ -421,7 +422,7 @@ u32 ParseColor(const char* s) {
         int g;
         int b;
         if (sscanf(s, "%d, %d, %d", &r, &g, &b) == 3) {
-            color = 0xFF000000 | ((u32)(u8)r << 16) | ((u32)(u8)g << 8) | (u32)(u8)b;
+            color = ARGB(0xFF, r, g, b);
         }
     }
     return color;
