@@ -309,7 +309,7 @@ f32 lbl_8055EB14;  // frame time
 f32 lbl_8055EB18;  // last world time
 s32 lbl_8055EB1C;  // frame number
 u8 lbl_8055EB20;
-void (*lbl_8055EB24)(void);
+void (*gWorldCallback)(void);
 f32 lbl_8055EB28;
 s32 gViewCount;  // views
 s32 lbl_8055EB30;  // players
@@ -320,14 +320,14 @@ AnimObj** gWorldAnimObjects;
 
 s32 lbl_80487CE0[4];
 s32 lbl_80487CF0[4];
-ViewState lbl_80487D00[4];
+ViewState gViewCameras[4];
 RaceSetup lbl_80487DE0;
-f32 lbl_804881D8[4];  // wind direction and strength
+f32 gWind[4];  // wind direction and strength
 char gCreateCarTimerLabel[0x40];
 
 s32 lbl_8055AF08 = 4;
 s32 gDrawnViewIndex = -1;  // the view being drawn
-s32 lbl_8055AF10 = -1;
+s32 gRaceWallModel = -1;
 
 extern "C" {
 
@@ -547,7 +547,7 @@ f32 GetWorldFrameTime(void) { return lbl_8055EB14; }
 
 s32 fn_801E7E2C(void) { return -1; }
 
-WorldState* fn_801E7E34(void) { return gWorld; }
+WorldState* GetWorld(void) { return gWorld; }
 
 RaceProgress* GetRaceProgress(void) { return &gWorld->progress; }
 
@@ -561,7 +561,7 @@ struct WorldViewCopyCursor {
 static inline void SaveNextWorldView(WorldViewCopyCursor& cursor) {
     u8* current = (u8*)gWorld;
     current = (current + offsetof(WorldState, views) + offsetof(WView, cam)) + cursor.sourceOffset;
-    if (fn_801E87A8()->flags & 2) {
+    if (GetWorldRaceOpts()->flags & 2) {
         ((WCam*)current)->rot.right.x *= -1.0f;
         ((WCam*)current)->rot.right.y *= -1.0f;
         ((WCam*)current)->rot.right.z *= -1.0f;
@@ -592,7 +592,7 @@ void UpdateWorld(void) {
     i = 0;
     WorldViewCopyCursor copy;
     copy.sourceOffset = 0;
-    copy.saved = lbl_80487D00;
+    copy.saved = gViewCameras;
     for (; i < gViewCount; ++i) {
         SaveNextWorldView(copy);
     }
@@ -642,7 +642,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
     lbl_8055EB1C++;
     ApplyWeatherFog();
     RenderSwlMap();
-    UpdateEnvMaps(lbl_80487D00, (u8*)&GetPlayer(GetViewCar(0))->frame.origin, gViewCount == 1);
+    UpdateEnvMaps(gViewCameras, (u8*)&GetPlayer(GetViewCar(0))->frame.origin, gViewCount == 1);
     fn_8001A1F0();
     fn_801EA394();
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
@@ -696,7 +696,7 @@ void fn_801E83D4(void) {
 void DrawWorldView(void) {
     fn_801E837C();
     if (!fn_801B89F8() || gDrawnViewIndex == 0) {
-        ViewState* s = &lbl_80487D00[gDrawnViewIndex];
+        ViewState* s = &gViewCameras[gDrawnViewIndex];
         s32 x = 0;
         s32 y = 0;
         s32 w = gScreenWidth;
@@ -812,7 +812,7 @@ ViewState* GetViewCamera(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    return &lbl_80487D00[view];
+    return &gViewCameras[view];
 }
 
 f32 GetViewFov(int view) {
@@ -827,13 +827,13 @@ int DidViewCut(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    s = &lbl_80487D00[view];
+    s = &gViewCameras[view];
     return (s->flags & 0x10) || ((s->flags ^ s->prev) & 0x20);
 }
 
 RaceSetup* GetWorldRaceSetup(void) { return &lbl_80487DE0; }
 
-RaceOpts* fn_801E87A8(void) { return &lbl_80487DE0.opts; }
+RaceOpts* GetWorldRaceOpts(void) { return &lbl_80487DE0.opts; }
 
 void AddWorldObject(WObj* o) { gWorldObjects[gWorldObjectCount++] = o; }
 
@@ -842,9 +842,9 @@ void RegisterAnimObj(AnimObj* o) {
     gWorldAnimObjects[lbl_8055EB38++] = o;
 }
 
-void SetWorldCallback(void (*f)(void)) { lbl_8055EB24 = f; }
+void SetWorldCallback(void (*f)(void)) { gWorldCallback = f; }
 
-void ClearWorldCallback(void) { lbl_8055EB24 = 0; }
+void ClearWorldCallback(void) { gWorldCallback = 0; }
 
 void fn_801E882C(void) { lbl_8055EB08 = 1; }
 
@@ -903,14 +903,14 @@ u32 fn_801E8954(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    return lbl_80487D00[view].flags & 1;
+    return gViewCameras[view].flags & 1;
 }
 
 u32 fn_801E897C(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    return (lbl_80487D00[view].flags >> 1) & 1;
+    return (gViewCameras[view].flags >> 1) & 1;
 }
 
 u32 fn_801E89A4(int view) {
@@ -932,53 +932,53 @@ s32 fn_801E89EC(void) { return lbl_8055AF08; }
 void fn_801E89F4(s32 v) { lbl_8055AF08 = v; }
 
 void InitRandomWind(void) {
-    lbl_804881D8[0] = GetRandomFloatInRange(0, -1.0f, 1.0f);
-    lbl_804881D8[1] = GetRandomFloatInRange(0, -0.33f, 0.33f);
-    lbl_804881D8[2] = GetRandomFloatInRange(0, -1.0f, 1.0f);
-    PSVECNormalize((const Vec*)((ValVec3*)lbl_804881D8), (Vec*)((ValVec3*)lbl_804881D8));
-    lbl_804881D8[3] = GetRandomFloatInRange(0, 0.0f, 3.0f);
+    gWind[0] = GetRandomFloatInRange(0, -1.0f, 1.0f);
+    gWind[1] = GetRandomFloatInRange(0, -0.33f, 0.33f);
+    gWind[2] = GetRandomFloatInRange(0, -1.0f, 1.0f);
+    PSVECNormalize((const Vec*)((ValVec3*)gWind), (Vec*)((ValVec3*)gWind));
+    gWind[3] = GetRandomFloatInRange(0, 0.0f, 3.0f);
 }
 
 static inline f32 Sign(f32 x) { return x > 0.0f ? 1.0f : -1.0f; }
 
 void UpdateWind(void) {
-    lbl_804881D8[0] += GetRandomFloatInRange(0, -0.05f, 0.05f);
-    lbl_804881D8[1] += GetRandomFloatInRange(0, -0.05f, 0.05f);
-    lbl_804881D8[2] += GetRandomFloatInRange(0, -0.05f, 0.05f);
-    if (lbl_804881D8[1] > 0.33f) {
-        f32 e = (lbl_804881D8[1] - 0.33f) / 2.0f;
-        lbl_804881D8[0] += e * Sign(lbl_804881D8[0]);
-        lbl_804881D8[1] = 0.33f;
-        lbl_804881D8[2] += e * Sign(lbl_804881D8[2]);
-    } else if (lbl_804881D8[1] < -0.33f) {
-        f32 e = (-0.33f - lbl_804881D8[1]) / 2.0f;
-        lbl_804881D8[0] += e * Sign(lbl_804881D8[0]);
-        lbl_804881D8[1] = -0.33f;
-        lbl_804881D8[2] += e * Sign(lbl_804881D8[2]);
+    gWind[0] += GetRandomFloatInRange(0, -0.05f, 0.05f);
+    gWind[1] += GetRandomFloatInRange(0, -0.05f, 0.05f);
+    gWind[2] += GetRandomFloatInRange(0, -0.05f, 0.05f);
+    if (gWind[1] > 0.33f) {
+        f32 e = (gWind[1] - 0.33f) / 2.0f;
+        gWind[0] += e * Sign(gWind[0]);
+        gWind[1] = 0.33f;
+        gWind[2] += e * Sign(gWind[2]);
+    } else if (gWind[1] < -0.33f) {
+        f32 e = (-0.33f - gWind[1]) / 2.0f;
+        gWind[0] += e * Sign(gWind[0]);
+        gWind[1] = -0.33f;
+        gWind[2] += e * Sign(gWind[2]);
     }
-    PSVECNormalize((const Vec*)((ValVec3*)lbl_804881D8), (Vec*)((ValVec3*)lbl_804881D8));
-    lbl_804881D8[3] = MaxF(MinF(3.0f, lbl_804881D8[3] + GetRandomFloatInRange(0, -0.2f, 0.2f)), 0.0f);
+    PSVECNormalize((const Vec*)((ValVec3*)gWind), (Vec*)((ValVec3*)gWind));
+    gWind[3] = MaxF(MinF(3.0f, gWind[3] + GetRandomFloatInRange(0, -0.2f, 0.2f)), 0.0f);
 }
 
 void GetWindVelocity(ValVec3* out) {
-    f32 k = lbl_804881D8[3];
-    out->x = lbl_804881D8[0] * k;
-    out->y = lbl_804881D8[1] * k;
-    out->z = lbl_804881D8[2] * k;
+    f32 k = gWind[3];
+    out->x = gWind[0] * k;
+    out->y = gWind[1] * k;
+    out->z = gWind[2] * k;
 }
 
 void GetWind(ValVec3* dir, f32* strength) {
-    dir->x = lbl_804881D8[0];
-    dir->y = lbl_804881D8[1];
-    dir->z = lbl_804881D8[2];
-    *strength = lbl_804881D8[3];
+    dir->x = gWind[0];
+    dir->y = gWind[1];
+    dir->z = gWind[2];
+    *strength = gWind[3];
 }
 
 void ResetWorldState(void) {
     fn_80297984();
     ResetSmoke();
-    if (lbl_8055EB24) {
-        lbl_8055EB24();
+    if (gWorldCallback) {
+        gWorldCallback();
     }
     ResetCarEffects();
     ResetTrackObjects();
@@ -1115,7 +1115,7 @@ void fn_801E9564(RaceSetup* s) {
 }
 
 void fn_801E95DC(void) {
-    if (lbl_8055AF10 != -1) {
+    if (gRaceWallModel != -1) {
         f32 m[4][3];
         f32 a;
         f32 b;
@@ -1136,12 +1136,12 @@ void fn_801E95DC(void) {
         m[3][1] = GetPlayer(GetViewCar(gDrawnViewIndex))->frame.origin.y;
         b -= m[3][1] / fn_80203FE0();
         {
-            u32 f = fn_801E87A8()->flags;
+            u32 f = GetWorldRaceOpts()->flags;
             int mode = 2;
             if (f & 2) {
                 mode = 1;
             }
-            fn_802C7D54(lbl_8055AF10, m, mode, a, b, 50.0f);
+            fn_802C7D54(gRaceWallModel, m, mode, a, b, 50.0f);
         }
     }
 }
@@ -1242,7 +1242,7 @@ void LoadRaceWalls(RaceSetup* s) {
     }
     file = ev->node->GetString("wall_model", 0);
     if (file) {
-        lbl_8055AF10 = mrModelLoad(file, 0, 0);
+        gRaceWallModel = mrModelLoad(file, 0, 0);
     }
 }
 
@@ -1256,9 +1256,9 @@ static void FsBlendReport(const char* s, int a, int r, int g, int b, int n) {
 }
 
 void fn_801E9BE4(void) {
-    if (lbl_8055AF10 != -1) {
-        mrModelUnload(lbl_8055AF10);
+    if (gRaceWallModel != -1) {
+        mrModelUnload(gRaceWallModel);
     }
-    lbl_8055AF10 = -1;
+    gRaceWallModel = -1;
 }
 }

@@ -216,11 +216,11 @@ public:
 
 ModuleTag lbl_8055D5A8;
 UnkStatic7F lbl_8055D5B0;
-Vec3Storage lbl_803582C0[21];
-MapMarker lbl_803583C8[16];
+Vec3Storage gTrackMapCircle[21];
+MapMarker gTrackMapMarkers[16];
 TrackMap lbl_80358508[4];
 SFMarker* gStartFinishMarker;
-s32 lbl_8055D5B8;
+s32 gTrackMapRefCount;
 
 extern "C" {
 
@@ -235,14 +235,14 @@ void InitTrackMapCircle(void) {
     z = a;
     step = 6.2831855f / 20.0f;
     for (i = 0; i < 20; i++) {
-        lbl_803582C0[i].x = cos(a);
-        lbl_803582C0[i].y = sin(a);
+        gTrackMapCircle[i].x = cos(a);
+        gTrackMapCircle[i].y = sin(a);
         a += step;
-        lbl_803582C0[i].z = z;
+        gTrackMapCircle[i].z = z;
     }
-    lbl_803582C0[20].x = 0.0f;
-    lbl_803582C0[20].y = 0.0f;
-    lbl_803582C0[20].z = 0.0f;
+    gTrackMapCircle[20].x = 0.0f;
+    gTrackMapCircle[20].y = 0.0f;
+    gTrackMapCircle[20].z = 0.0f;
 }
 
 // Stripped from ET; only its constants remain.
@@ -258,11 +258,11 @@ TrackMap* CreateTrackMap(int player) {
     ValueNode* node;
 
     InitTrackMapCircle();
-    if (lbl_8055D5B8 == 0) {
+    if (gTrackMapRefCount == 0) {
         gStartFinishMarker = new ("sfmarker") SFMarker;
-        lbl_8055D5B8++;
+        gTrackMapRefCount++;
     } else {
-        lbl_8055D5B8++;
+        gTrackMapRefCount++;
     }
     name = "trackmap.val";
     if (ResourceExists(name)) {
@@ -308,12 +308,12 @@ TrackMap* CreateTrackMap(int player) {
 
 void FreeTrackMap(TrackMap* map) {
     int i;
-    if (--lbl_8055D5B8 == 0) {
+    if (--gTrackMapRefCount == 0) {
         delete gStartFinishMarker;
         gStartFinishMarker = 0;
     }
-    for (i = 0; i < sizeof(lbl_803583C8) / sizeof(lbl_803583C8[0]); i++) {
-        lbl_803583C8[i].Reset();
+    for (i = 0; i < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); i++) {
+        gTrackMapMarkers[i].Reset();
     }
     if (map) {
         if (map->frontTex != -2) {
@@ -434,15 +434,15 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
 
 // Name unproven: render the actual placed-marker operation.
 static inline void DrawPlacedMarkers(Basis* basis, f32 x, f32 y, f32 w, f32 h, f32 radius, s32& j) {
-    for (j = 0; j < sizeof(lbl_803583C8) / sizeof(lbl_803583C8[0]); j++) {
+    for (j = 0; j < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); j++) {
         Vec2 c;
         c.x = x + w / 2.0f;
         c.y = y - h / 2.0f;
-        if (lbl_803583C8[j].active) {
+        if (gTrackMapMarkers[j].active) {
             Vec3 rel;
             f32 size;
-            f32 my = lbl_803583C8[j].pos.y;
-            f32 mx = lbl_803583C8[j].pos.x;
+            f32 my = gTrackMapMarkers[j].pos.y;
+            f32 mx = gTrackMapMarkers[j].pos.x;
             rel.y = my - basis->pos.y;
             rel.x = mx - basis->pos.x;
             rel.z = 0.0f;
@@ -460,9 +460,9 @@ static inline void DrawPlacedMarkers(Basis* basis, f32 x, f32 y, f32 w, f32 h, f
                 rel.y *= w / 2.0f;
                 rel.z *= w / 2.0f;
             }
-            size = GetPictureWidth(lbl_803583C8[j].art, lbl_803583C8[j].part);
+            size = GetPictureWidth(gTrackMapMarkers[j].art, gTrackMapMarkers[j].part);
             f32 halfSize = size / 2.0f;
-            DrawArtPictureRect(lbl_803583C8[j].art, c.x + rel.x - halfSize, size * 0.5f + (c.y + rel.y), 0.0f, size, size, lbl_803583C8[j].part, -1);
+            DrawArtPictureRect(gTrackMapMarkers[j].art, c.x + rel.x - halfSize, size * 0.5f + (c.y + rel.y), 0.0f, size, size, gTrackMapMarkers[j].part, -1);
         }
     }
 }
@@ -585,7 +585,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     basis.up.z = 1.0f;
     Vec3* right = &basis.right;
     PSVECCrossProduct((const Vec*)&basis.fwd, (const Vec*)&basis.up, (Vec*)right);
-    if (fn_801E87A8()->flags & 2) {
+    if (GetWorldRaceOpts()->flags & 2) {
         basis.right.x *= -1.0f;
         basis.right.y *= -1.0f;
         basis.right.z *= -1.0f;
@@ -593,7 +593,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     color = ApplyTopUIAlpha(-1);
     f32 zero = 0.0f;
     for (i = 0; i < 21; i++) {
-        Vec3 c = lbl_803582C0[i];
+        Vec3 c = gTrackMapCircle[i];
         Vec3 v;
         v.x = c.x * (0.5f * radius);
         v.y = c.y * (0.5f * radius);
@@ -707,14 +707,14 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
 int AddTrackMapIcon(const Vec2* pos, gArtSet* art, int part) {
     int i;
     for (i = 0; i < 16; i++) {
-        if (lbl_803583C8[i].Set(pos, art, part)) {
+        if (gTrackMapMarkers[i].Set(pos, art, part)) {
             return i;
         }
     }
     return -1;
 }
 
-void fn_8001B450(int index) { lbl_803583C8[index].Reset(); }
+void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 
 
 // Point and heading on the path, t of the way from node n to the next (name unproven; retail has the same

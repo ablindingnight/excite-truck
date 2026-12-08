@@ -127,7 +127,7 @@ ModuleTag lbl_8055FE50;
 u8 lbl_8055FE58;
 BoneMgr* gBoneManager;
 BoneCmd* lbl_8055FE60;
-CamFrame34 lbl_804DAC48[22];
+CamFrame34 gBoneMatrices[22];
 BVec gBoneVectors[81];
 Mtx33 lbl_804DB434;
 u32 lbl_804DB458[4];
@@ -142,7 +142,7 @@ void CopyBoneVectors(int start, const BVec* src, int n) {
 
 void CopyBoneMatrices(int start, const CamFrame34* src, int n) {
     for (int i = 0; i < n; i++) {
-        lbl_804DAC48[start + i] = src[i];
+        gBoneMatrices[start + i] = src[i];
     }
 }
 
@@ -156,7 +156,7 @@ void CopyBoneWords(int start, const u32* src, int n) {
 void InitializeBoneManager(void) {
     gBoneManager = new ("bonemgr") BoneMgr((BoneCopy)CopyBoneVectors, (BoneCopy)CopyBoneMatrices, (BoneCopy)CopyBoneWords);
     for (int i = 0; i < 22; i++) {
-        lbl_804DAC48[i].Identity();
+        gBoneMatrices[i].Identity();
     }
     lbl_804DB434.Identity();
 }

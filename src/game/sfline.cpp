@@ -65,7 +65,7 @@ static inline void SFCorner(V2* q, V2* o, V2* a, V2* b, f32 s, f32 t) {
 }
 
 ModuleTag lbl_8055F838;
-DrawList* lbl_8055F840;
+DrawList* gSFLineDrawList;
 s32 gSFLineSquareTexture;
 f32 lbl_8055F848;
 V2 lbl_8055F850;  // line centre
@@ -90,7 +90,7 @@ void DrawSFLineSquare(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alph
             SnapToGroundWithHint(h, &p);
             f32 u = (i & 1) ? 1.0f : 0.0f;
             f32 v = (i & 2) ? 1.0f : 0.0f;
-            fn_802CA09C(lbl_8055F840, ARGB(al, c, c, c), i > 1, p.x, p.y, p.z, u, v);
+            fn_802CA09C(gSFLineDrawList, ARGB(al, c, c, c), i > 1, p.x, p.y, p.z, u, v);
         }
     }
 }
@@ -166,7 +166,7 @@ void InitSFLine(void) {
         f32 sz = 1.5f;
         n = (int)(len / sz) | 1;
         f32 width = sz * n;
-        lbl_8055F840 = CreateRenderFlare(n * 12 / 2);
+        gSFLineDrawList = CreateRenderFlare(n * 12 / 2);
         lbl_8055F848 = log2(1.0f / 3.0f);
         GetStartLine(&lbl_8055F850, &lbl_8055F858);
         lbl_8055F860 = lbl_8055F858;
@@ -197,7 +197,7 @@ void InitSFLine(void) {
             }
         }
     } else {
-        lbl_8055F840 = 0;
+        gSFLineDrawList = 0;
         gSFLineSquareTexture = -2;
     }
 }
@@ -207,17 +207,17 @@ void FreeSFLine(void) {
         gxForgetTexture(gSFLineSquareTexture);
         gSFLineSquareTexture = -2;
     }
-    if (lbl_8055F840) {
-        DeleteFlare(lbl_8055F840);
-        lbl_8055F840 = 0;
+    if (gSFLineDrawList) {
+        DeleteFlare(gSFLineDrawList);
+        gSFLineDrawList = 0;
     }
     UnloadLapModels();
 }
 
 void DrawSFLine(void) {
-    if (lbl_8055F840) {
+    if (gSFLineDrawList) {
         BeginTexturedDrawWorld(gSFLineSquareTexture);
-        fn_802CA0A0(lbl_8055F840);
+        fn_802CA0A0(gSFLineDrawList);
         EndTexturedDraw();
     }
 }

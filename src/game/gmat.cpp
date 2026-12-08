@@ -260,7 +260,7 @@ s32 gGmatTriangleCount;  // gmat triangles
 s32 gWorldMapTriangleCount;  // world map triangles
 GAllocator* gGmatAllocator;
 extern bool lbl_8055FA59;  // draw debug
-InlineVec<GMat*, 32> lbl_804BE104;
+InlineVec<GMat*, 32> gGroundMaterials;
 static ValVec3 lbl_804BE190[8];  // ocean corners
 const f32 kWorldScale = 2;
 
@@ -326,10 +326,10 @@ inline GMat::~GMat(void) {
 
 void FreeGroundMaterials(void) {
     FreeGmatAllocator();
-    for (int i = 0; i < lbl_804BE104.count; i++) {
-        delete lbl_804BE104.data[i];
+    for (int i = 0; i < gGroundMaterials.count; i++) {
+        delete gGroundMaterials.data[i];
     }
-    lbl_804BE104.count = 0;
+    gGroundMaterials.count = 0;
 }
 
 inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) {
@@ -407,11 +407,11 @@ inline GMat::GMat(ValueNode* node, ValueNode* tune) {
 }
 
 void CreateGMaterial(ValueNode* node, ValueNode* tune) {
-    if (!lbl_804BE104.Fits(1)) {
+    if (!gGroundMaterials.Fits(1)) {
         return;
     }
     GMat* g = new ("umat-gmaterial") GMat(node, tune);
-    *lbl_804BE104.Next() = g;
+    *gGroundMaterials.Next() = g;
 }
 
 // Only their strings survive in the game.
@@ -431,8 +431,8 @@ extern "C" {
 
 GMat* FindGMatByName(const char* name) {
     GMat* g = 0;
-    for (int i = 0; i < lbl_804BE104.count; i++) {
-        GMat* m = lbl_804BE104.data[i];
+    for (int i = 0; i < gGroundMaterials.count; i++) {
+        GMat* m = gGroundMaterials.data[i];
         if (strcasecmp(name, m->name) == 0) {
             g = m;
             break;

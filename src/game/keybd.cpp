@@ -31,7 +31,7 @@ u16 lbl_8055FF60;      // previous key
 s32 gScreenshotNumber;      // screenshot number
 s32 lbl_8055D1C0[2] = {-1, 0};  // device channel
 KeyState lbl_804FC3B0;
-u16 lbl_804FC418[0x20];  // key history
+u16 gKeyHistory[0x20];  // key history
 u8 lbl_804FC458[0x100];  // keys held
 
 extern "C" {
@@ -87,15 +87,15 @@ void ClearInputBuffer(void) { memset(gKeyQueue, 0, sizeof(gKeyQueue)); }
 
 int fn_802E47F8(int) { return 0; }
 
-void fn_802E4800(u16 key) {
+void QueueKey(u16 key) {
     if (IsHomeButtonActive()) {
         return;
     }
     lbl_8055FF5C = GetMilliseconds();
     for (int i = 0; i < 0x1F; i++) {
-        lbl_804FC418[i] = lbl_804FC418[i + 1];
+        gKeyHistory[i] = gKeyHistory[i + 1];
     }
-    lbl_804FC418[0x1F] = key & 0xFFF;
+    gKeyHistory[0x1F] = key & 0xFFF;
     for (int i = 0; i < 4; i++) {
         if (gKeyQueue[i] == 0) {
             gKeyQueue[i] = key;
@@ -115,7 +115,7 @@ int MatchKeySequence(const u16* seq) {
         n++;
         p++;
     }
-    p = &lbl_804FC418[0x20 - n];
+    p = &gKeyHistory[0x20 - n];
     for (int i = 0; i < n; i++, seq++, p++) {
         u16 c = *seq;
         if (*p != c && c != 0xFFFF) {

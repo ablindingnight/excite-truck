@@ -130,7 +130,7 @@ struct MixerList {
 
 f32 gMixerEffectsVolume = 1.0f;  // effects volume setting
 f32 lbl_8055B4D4 = 1.0f;  // effective effects volume
-s32 lbl_8055B4D8 = 1;     // sound mode
+s32 gSoundMode = 1;     // sound mode
 int gMixerOptionCallback = -1;    // settings callback handle
 s32 gMixerSoundQuality;         // quality
 MixerList gMixerListData;
@@ -185,13 +185,13 @@ void InitializeAudioMixer(int create) {
     switch (GetConsoleSoundMode()) {
     default:
     case 1:
-        lbl_8055B4D8 = 1;
+        gSoundMode = 1;
         break;
     case 2:
-        lbl_8055B4D8 = 2;
+        gSoundMode = 2;
         break;
     case 0:
-        lbl_8055B4D8 = 0;
+        gSoundMode = 0;
         break;
     }
     gMixerVolumeHandles.count = 0;
@@ -311,7 +311,7 @@ void MixerSetSoundMode(int) { DebugPrint("mixer: MixerSetSoundMode is a NOOP"); 
 // Dead-stripped in the game (sound mode name).
 const char* MixerSoundModeName(void) { return "Surround"; }
 
-s32 GetMasterVolume(void) { return lbl_8055B4D8; }
+s32 GetSoundMode(void) { return gSoundMode; }
 
 VolumeHandle* AllocateVolumeHandle(void* owner) {
     VolumeHandle* h = NULL;

@@ -22,7 +22,7 @@ struct StrmFile {
     char name[0x80];  // offset 0x10
 };
 
-static StrmFile lbl_804FC978[256];
+static StrmFile gStreamFiles[256];
 ModuleTag lbl_8055FFD0;
 s32 gStrmEntryCount;  // count
 s32 gStrmSectorCount;  // sectors used
@@ -35,7 +35,7 @@ int BytesToSectors(int bytes) { return (bytes + 0x7FF) / 0x800; }
 
 int FindSectorIndex(s32 sector) {
     for (int i = 0; i < gStrmEntryCount; i++) {
-        if (sector >= lbl_804FC978[i].start && sector < lbl_804FC978[i].end) {
+        if (sector >= gStreamFiles[i].start && sector < gStreamFiles[i].end) {
             return i;
         }
     }
@@ -55,14 +55,14 @@ void StrmEnd(void) {
 
 int LoadStreamFile(const char* name) {
     for (int i = 0; i < gStrmEntryCount; i++) {
-        if (strcasecmp(name, lbl_804FC978[i].name) == 0) {
+        if (strcasecmp(name, gStreamFiles[i].name) == 0) {
             return i;
         }
     }
     s32 f = LoadFileWithName(name);
     if (f != -1) {
         int k = gStrmEntryCount++;
-        StrmFile* e = &lbl_804FC978[k];
+        StrmFile* e = &gStreamFiles[k];
         SafeStrCopy(e->name, name, 0x80);
         s32 size = GetFileSize(f);
         s32 n = BytesToSectors(size);
@@ -77,7 +77,7 @@ int LoadStreamFile(const char* name) {
 }
 
 void GetStreamFileOffsetAndSize(int idx, s32* start, s32* size) {
-    StrmFile* e = &lbl_804FC978[idx];
+    StrmFile* e = &gStreamFiles[idx];
     *start = e->start;
     *size = e->size;
 }
@@ -87,7 +87,7 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
     if (idx < 0) {
         return -1;
     }
-    StrmFile* e = &lbl_804FC978[idx];
+    StrmFile* e = &gStreamFiles[idx];
     s32 f = LoadFileWithName(e->name);
     if (f == -1) {
         return -1;

@@ -54,7 +54,7 @@ extern bool lbl_8055F3E9;
 extern u8 lbl_8055F3EC;
 extern u8 lbl_8055F3EA;
 extern u8 lbl_8055F3EB;
-extern u8* lbl_8055F420;
+extern u8* gChallengeScreen;
 
 // Per-difficulty values (10, 6, 8), indexed by fn_802625D4.
 int lbl_80345B40[3] = {10, 6, 8};
@@ -84,7 +84,7 @@ class EventNode;
 class LevelNode;
 }  // namespace
 
-// The challenge map screen (lbl_8055F420).
+// The challenge map screen (gChallengeScreen).
 struct PathScreen {
     s32 event;           // offset 0x0: selected event node
     s32 level;           // offset 0x4: selected difficulty
@@ -97,7 +97,7 @@ struct PathScreen {
     LevelNode** levels;  // offset 0x3C
 };
 
-#define SCREEN ((PathScreen*)lbl_8055F420)
+#define SCREEN ((PathScreen*)gChallengeScreen)
 
 extern "C" {
 
@@ -306,7 +306,7 @@ public:
     virtual void* GetEvent(int i);     // 0x1C
 };
 
-// The challenge path (lbl_8055F3E4): up to three difficulties.
+// The challenge path (gChallengePath): up to three difficulties.
 class ChalPath {
 public:
     virtual ~ChalPath(void);
@@ -351,14 +351,14 @@ struct NodeVec3 {
 // The whole screen as it sits on MenuDoChallengeMode's stack (PathScreen is its head).
 struct PathScreenBuf {
     PathScreenBuf(int a) {
-        lbl_8055F420 = (u8*)this;
+        gChallengeScreen = (u8*)this;
         arg = a;
         level = 0;
         event = 0;
         sound = 0;
     }
     ~PathScreenBuf(void) {
-        lbl_8055F420 = 0;
+        gChallengeScreen = 0;
         Free();
     }
     // Deletes the sound and the nodes.
@@ -419,7 +419,7 @@ void AchievementsClearSession(void);
 
 void* operator new(size_t size, const char* tag);
 
-#define SCREEN_BUF ((PathScreenBuf*)lbl_8055F420)
+#define SCREEN_BUF ((PathScreenBuf*)gChallengeScreen)
 
 extern "C" {
 ChalPath* GetChallengePath(int a);
@@ -430,7 +430,7 @@ void RunEventStart(CareerRun* r);
 int fn_802E8D84(void);
 void SaveMemCard(void);
 extern u8 lbl_8055F3E8;
-extern ChalPath* lbl_8055F3E4;
+extern ChalPath* gChallengePath;
 }
 
 static inline int MinIGe(int a, int b) { return a >= b ? b : a; }
@@ -490,17 +490,17 @@ static inline void BuildMap(PathScreenBuf* s) {
     int j;
     int i;
     s->numEvents = 0;
-    s->numLevels = lbl_8055F3E4->NumLevels();
+    s->numLevels = gChallengePath->NumLevels();
     memset(s->evObjs, 0, sizeof(s->evObjs));
     memset(s->lvObjs, 0, sizeof(s->lvObjs));
     s->events.count = 0;
     s->levels.count = 0;
-    for (i = 0; i < MinIGe(lbl_8055F3E4->NumLevels(), 3); i++) {
-        s->lvObjs[i] = lbl_8055F3E4->GetLevel(i);
-        s->levels.Push(new ("pathcontrol") LevelNode(lbl_8055F3E4->GetLevel(i), i));
+    for (i = 0; i < MinIGe(gChallengePath->NumLevels(), 3); i++) {
+        s->lvObjs[i] = gChallengePath->GetLevel(i);
+        s->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
         for (j = 0; j < MinIGe(s->lvObjs[i]->NumEvents(), 6); j++) {
             s->evObjs[s->numEvents] = s->lvObjs[i]->GetEvent(j);
-            s->events.Push(new ("eventcontrol") EventNode(lbl_8055F3E4->GetLevel(i)->GetEvent(j)));
+            s->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
             s->numEvents++;
         }
     }
@@ -556,17 +556,17 @@ static inline void InitMapNodes(u8* p) {  // name unproven (InitializeChallengeM
     int i;
     int j;
     ((PathScreenBuf*)p)->numEvents = 0;
-    ((PathScreenBuf*)p)->numLevels = lbl_8055F3E4->NumLevels();
+    ((PathScreenBuf*)p)->numLevels = gChallengePath->NumLevels();
     memset(((PathScreenBuf*)p)->evObjs, 0, sizeof(((PathScreenBuf*)p)->evObjs));
     memset(((PathScreenBuf*)p)->lvObjs, 0, sizeof(((PathScreenBuf*)p)->lvObjs));
     ((PathScreenBuf*)p)->events.count = 0;
     ((PathScreenBuf*)p)->levels.count = 0;
-    for (i = 0; i < MinIGe(lbl_8055F3E4->NumLevels(), 3); i++) {
-        ((PathScreenBuf*)p)->lvObjs[i] = lbl_8055F3E4->GetLevel(i);
-        ((PathScreenBuf*)p)->levels.Push(new ("pathcontrol") LevelNode(lbl_8055F3E4->GetLevel(i), i));
+    for (i = 0; i < MinIGe(gChallengePath->NumLevels(), 3); i++) {
+        ((PathScreenBuf*)p)->lvObjs[i] = gChallengePath->GetLevel(i);
+        ((PathScreenBuf*)p)->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
         for (j = 0; j < MinIGe(((PathScreenBuf*)p)->lvObjs[i]->NumEvents(), 6); j++) {
             ((PathScreenBuf*)p)->evObjs[((PathScreenBuf*)p)->numEvents] = ((PathScreenBuf*)p)->lvObjs[i]->GetEvent(j);
-            ((PathScreenBuf*)p)->events.Push(new ("eventcontrol") EventNode(lbl_8055F3E4->GetLevel(i)->GetEvent(j)));
+            ((PathScreenBuf*)p)->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
             ((PathScreenBuf*)p)->numEvents++;
         }
     }
@@ -579,7 +579,7 @@ static inline void InitMapNodes(u8* p) {  // name unproven (InitializeChallengeM
     RedrawNodes();
 }
 
-// Name unproven. The u8* formal (lbl_8055F420's own type) is proven by the JP/PAL copy of RunChallengeEvent (exact with it):
+// Name unproven. The u8* formal (gChallengeScreen's own type) is proven by the JP/PAL copy of RunChallengeEvent (exact with it):
 // the screen pointer is then a CSE temp, not an inline object (FACTS INLINE-FORMAL-OF-THE-GLOBAL'S-EXACT-TYPE-IS-REBORN-BY-CSE).
 static inline void FreeScreen(u8* p) { ((PathScreenBuf*)p)->Free(); }
 
@@ -600,7 +600,7 @@ void RunChallengeEvent(void) {
         int special = !(v->flags & 2);
         int hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
         bool wasComplete = SCREEN_BUF->AllComplete();
-        FreeScreen(lbl_8055F420);
+        FreeScreen(gChallengeScreen);
         SetPlayer(0, driver, vehicle, color);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
         SetPlayerController(GetLastKeyChannel(), 0);
@@ -619,8 +619,8 @@ void RunChallengeEvent(void) {
         RunEventStart(&run);
         ClearPlayer(0);
         AchievementsClearSession();
-        lbl_8055F3E4 = GetChallengePath(arg);
-        InitMapNodes(lbl_8055F420);
+        gChallengePath = GetChallengePath(arg);
+        InitMapNodes(gChallengeScreen);
         bool nowComplete = SCREEN_BUF->AllComplete();
         if (fn_802E8D84()) {
             SaveMemCard();
@@ -687,7 +687,7 @@ public:
 void MenuDoChallengeMode(int arg) {
     PathItem items[19];
     EveModeScope eves(0x130);
-    lbl_8055F3E4 = GetChallengePath(arg);
+    gChallengePath = GetChallengePath(arg);
     {
     PathScreenBuf scr(arg);
     s32 diff;
@@ -780,8 +780,8 @@ int fn_802610C8(void) {
     if (lbl_8055F3EB) {
         lbl_8055F3EA = 1;
         UIHideGroup(0x1E);
-        s32 a = ((VPage*)((PathScreenBuf*)lbl_8055F420)->evObjs[SCREEN->event])->v24();
-        ShowEventRecordsMenu(((VPage*)((PathScreenBuf*)lbl_8055F420)->evObjs[SCREEN->event])->v20(), a);
+        s32 a = ((VPage*)((PathScreenBuf*)gChallengeScreen)->evObjs[SCREEN->event])->v24();
+        ShowEventRecordsMenu(((VPage*)((PathScreenBuf*)gChallengeScreen)->evObjs[SCREEN->event])->v20(), a);
         UIShowGroup(0x1E);
         UpdateUIPulse(0);
         lbl_8055F3EA = 0;
@@ -939,7 +939,7 @@ public:
 ModuleTag lbl_8055F3D8;
 UnkStatic123s lbl_80498F00;
 UnkStatic7F lbl_8055F3E0;
-ChalPath* lbl_8055F3E4;  // the challenge path
+ChalPath* gChallengePath;  // the challenge path
 u8 lbl_8055F3E8;
 bool lbl_8055F3E9;
 u8 lbl_8055F3EA;
@@ -979,17 +979,17 @@ void InitializeChallengeMode(PathScreenBuf* s) {
     int i;
     int j;
     s->numEvents = 0;
-    s->numLevels = lbl_8055F3E4->NumLevels();
+    s->numLevels = gChallengePath->NumLevels();
     memset(s->evObjs, 0, sizeof(s->evObjs));
     memset(s->lvObjs, 0, sizeof(s->lvObjs));
     s->events.count = 0;
     s->levels.count = 0;
-    for (i = 0; i < MinIGe(lbl_8055F3E4->NumLevels(), 3); i++) {
-        s->lvObjs[i] = lbl_8055F3E4->GetLevel(i);
-        s->levels.Push(new ("pathcontrol") LevelNode(lbl_8055F3E4->GetLevel(i), i));
+    for (i = 0; i < MinIGe(gChallengePath->NumLevels(), 3); i++) {
+        s->lvObjs[i] = gChallengePath->GetLevel(i);
+        s->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
         for (j = 0; j < MinIGe(s->lvObjs[i]->NumEvents(), 6); j++) {
             s->evObjs[s->numEvents] = s->lvObjs[i]->GetEvent(j);
-            s->events.Push(new ("eventcontrol") EventNode(lbl_8055F3E4->GetLevel(i)->GetEvent(j)));
+            s->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
             s->numEvents++;
         }
     }
@@ -1210,7 +1210,7 @@ void LevelNode::Draw(void) {
 }
 
 // Defined below the functions that own the six static sizes: retail's .sbss has those between the flags and this.
-u8* lbl_8055F420;  // the challenge map screen
+u8* gChallengeScreen;  // the challenge map screen
 
 
 

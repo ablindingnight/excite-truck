@@ -85,7 +85,7 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void gxForgetTexture(u8* tex);
 
-extern s32 lbl_8055F2E8;
+extern s32 gCarIconsRefCount;
 
 // Index of the car icon for chassis `name`, or -1.
 static inline int FindIcon(CarIconTable* icons, const char* name) {
@@ -173,7 +173,7 @@ struct RecordTextWriter {
 
 void ShowEventRecordsMenu(int event, int difficulty) {
     CarIconTable::Acquire();
-    CarIconTable* set = lbl_8055F2E4;
+    CarIconTable* set = gCarIcons;
     RecordTextWriter text;
     ScoreRow rows[5];
     RecordIcon icons[5];
@@ -268,9 +268,9 @@ void ShowEventRecordsMenu(int event, int difficulty) {
     if (music) {
         UIShowGroup(0x1F);
     }
-    if (--lbl_8055F2E8 == 0) {
-        delete lbl_8055F2E4;
-        lbl_8055F2E4 = 0;
+    if (--gCarIconsRefCount == 0) {
+        delete gCarIcons;
+        gCarIcons = 0;
     }
 }
 

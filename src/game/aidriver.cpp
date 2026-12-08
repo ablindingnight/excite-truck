@@ -140,7 +140,7 @@ IDriver* CreateNullDriver(void);
 IDriver* fn_801350C0(void);
 
 void FindEventAINode(void) {
-    RaceOpts* ev = fn_801E87A8();
+    RaceOpts* ev = GetWorldRaceOpts();
     EventInfo* info = GetEvent(ev->event);
     gEventAiNode = info->node->FindChild("ai");
 }
@@ -171,7 +171,7 @@ void InitializeRaceGrid(AIRace* race) {
     DebugPrint("ai: pit_speed = %1.1f mph", gAiPitSpeed / 0.44444445f);
     gAiRttGreenFlagLon = GetAiTunable("rtt_greenflag_lon", GetCenterLineLength() / 2);
     CreateProxer(lbl_8055E0B0);
-    fn_80139044((int*)fn_801E87A8());
+    fn_80139044((int*)GetWorldRaceOpts());
     CalculateCatchupValues(lbl_8055E0B0);
     InitializeOrbitParameters(lbl_8055E0B0, grid, race->extra);
     for (i = 0; i < grid->count; i++) {
@@ -371,7 +371,7 @@ IDriver* GetArenaDriverByType(u32 type) {
 IDriver* GameMode::vfEC(void) { return 0; }
 
 void* CreateAICar(void) {
-    EventDesc* desc = fn_801769CC();
+    EventDesc* desc = GetPhysicsRaceOpts();
     IDriver* d;
     bool park = false;
     if (fn_801792F8()[0xD8] & 4) {

@@ -26,8 +26,8 @@ const f32 lbl_80564EB0 = 2;
 ModuleTag lbl_8055FB60;
 static inline u32 DefaultMapFlags(void) { return 0xFFFF0000u; }
 const u32 lbl_8055FB68 = DefaultMapFlags();
-s32 lbl_8055FB6C;  // render target
-s32 lbl_8055FB70;  // loaded texture
+s32 gSwlMapTarget;  // render target
+s32 gSwlMapTexture;  // loaded texture
 // Computed at startup: MWCC does not fold a whole-number f32 constant.
 const f32 lbl_8055FB74 = 1024.0f * lbl_80564EB0;
 
@@ -43,15 +43,15 @@ void LoadSwlMapTexture(void) {
     } else {
         tex = -2;
     }
-    lbl_8055FB70 = tex;
-    lbl_8055FB6C = tex == -2 ? CreateRenderTargetTexture(0x200, 0x200, 0, 1) : -2;
+    gSwlMapTexture = tex;
+    gSwlMapTarget = tex == -2 ? CreateRenderTargetTexture(0x200, 0x200, 0, 1) : -2;
 }
 
 void RenderSwlMap(void) {
     ValMatrix cam;
-    if (lbl_8055FB70 == -2) {
-        fn_802CB274(lbl_8055FB6C);
-        fn_802C9294(lbl_8055FB6C, 0);
+    if (gSwlMapTexture == -2) {
+        fn_802CB274(gSwlMapTarget);
+        fn_802C9294(gSwlMapTarget, 0);
         cam.origin.x = 0.0f;
         cam.origin.y = 512.0f * (lbl_8055FB74 * MapTexelSize[0]) / 2;
         cam.origin.z = 0.0f;
@@ -77,21 +77,21 @@ void RenderSwlMap(void) {
 }
 
 void FreeSwlMap(void) {
-    if (lbl_8055FB6C != -2) {
-        DestroyTextureEntry(lbl_8055FB6C);
-        lbl_8055FB6C = -2;
+    if (gSwlMapTarget != -2) {
+        DestroyTextureEntry(gSwlMapTarget);
+        gSwlMapTarget = -2;
     }
-    if (lbl_8055FB70 != -2) {
-        gxForgetTexture(lbl_8055FB70);
-        lbl_8055FB70 = -2;
+    if (gSwlMapTexture != -2) {
+        gxForgetTexture(gSwlMapTexture);
+        gSwlMapTexture = -2;
     }
 }
 
 s32 GetSwlMapTexture(void) {
-    if (lbl_8055FB70 != -2) {
-        return lbl_8055FB70;
+    if (gSwlMapTexture != -2) {
+        return gSwlMapTexture;
     }
-    return lbl_8055FB6C;
+    return gSwlMapTarget;
 }
 
 }  // extern "C"

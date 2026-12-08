@@ -154,7 +154,7 @@ ModuleTag lbl_8055E358;
 UnkStaticFFFF lbl_8055E360;
 u8 radiusScoreMode;  // radius_score_mode
 
-MechaSimpleArray<RingType> lbl_804302F0;
+MechaSimpleArray<RingType> gRingTypes;
 MechaSimpleArray<Ring> gRings;
 MechaSimpleArray<RingSet> gRingSets;
 
@@ -195,8 +195,8 @@ inline int RingType::Fits(const Ring* r) { return radius == r->radius; }
 
 inline int Ring::FindType(void) {
     int k;
-    for (k = 0; k < lbl_804302F0.count; k++) {
-        if (lbl_804302F0.data[k].Fits(this)) {
+    for (k = 0; k < gRingTypes.count; k++) {
+        if (gRingTypes.data[k].Fits(this)) {
             return k;
         }
     }
@@ -211,7 +211,7 @@ inline void Ring::Load(ValueNode* c) {
             frame = c->GetMatrix("frame64");
             idx = FindType();
             if (idx >= 0) {
-                type = &lbl_804302F0.data[idx];
+                type = &gRingTypes.data[idx];
                 active = 0;
                 fadeTime = -100.0f;
                 valid = 1;
@@ -480,16 +480,16 @@ int CountRingsNamed(const char* name) {
 void InitializeRadiusScoreRings(void) {
     int i;
     radiusScoreMode = GetRaceEventInfo()->node->GetBool("radius_score_mode", 0);
-    lbl_804302F0.Reserve(5);
-    for (i = 1; lbl_804302F0.count + 1 <= lbl_804302F0.cap && i < 100; i++) {
-        RingType* t = lbl_804302F0.Add();
+    gRingTypes.Reserve(5);
+    for (i = 1; gRingTypes.count + 1 <= gRingTypes.cap && i < 100; i++) {
+        RingType* t = gRingTypes.Add();
         if (t->loaded) {
             mrModelUnload(t->model);
             t->loaded = 0;
         }
         t->Make(i);
         if (!t->loaded) {
-            lbl_804302F0.Remove(lbl_804302F0.Count() - 1);
+            gRingTypes.Remove(gRingTypes.Count() - 1);
         }
     }
 }
@@ -532,10 +532,10 @@ void FreeRingResources(void) {
 
 void UnloadRingData(void) {
     int i;
-    for (i = 0; i < lbl_804302F0.count; i++) {
-        lbl_804302F0.data[i].Unload();
+    for (i = 0; i < gRingTypes.count; i++) {
+        gRingTypes.data[i].Unload();
     }
-    lbl_804302F0.Free();
+    gRingTypes.Free();
 }
 
 }  // extern "C"

@@ -83,19 +83,19 @@ extern s32 lbl_8055C4E8;
 extern s32 lbl_8055C4EC;
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
-extern ShakeEntry lbl_804999A0[];
+extern ShakeEntry gCamShakeTable[];
 extern GameSound* gCameraCheerSound;
 extern u32 gCrashVolumeHandle;
 extern s32 lbl_8055F4A0;
 extern s32 lbl_8055F4A4;
 extern u8 lbl_8055F4A8[8];
-extern CamRec lbl_80499080[4];
+extern CamRec gCameraRecords[4];
 extern s32 lbl_80499E50[];
 extern f32 lbl_80499980[];
 extern u8 lbl_8055F488;
 extern f32 lbl_8055F484;
 
-// Camera shake: walks the random shake table (lbl_804999A0), easing between consecutive entries.
+// Camera shake: walks the random shake table (gCamShakeTable), easing between consecutive entries.
 struct CamShake {
     s32 idx;   // offset 0x0, current table entry
     s32 acc;   // offset 0x4, time into it
@@ -128,7 +128,7 @@ void fn_80265E08(CamShake* s) {
 }
 
 void InitializeShakeEntries(void) {
-    ShakeEntry* e = lbl_804999A0;
+    ShakeEntry* e = gCamShakeTable;
     for (int i = 0; i < 100; i++) {
         e->x = 0.017453292f * GetRandomFloatInRange(6, -lbl_8055C4E0, lbl_8055C4E0);
         e->y = 0.017453292f * GetRandomFloatInRange(6, -lbl_8055C4E4, lbl_8055C4E4);
@@ -163,13 +163,13 @@ void UpdateCamShake(CamShake* s, s32 now, int paused) {
     }
     s->acc += now - s->last;
     s->last = now;
-    while (s->acc > lbl_804999A0[s->idx].n) {
-        s->acc -= lbl_804999A0[s->idx].n;
+    while (s->acc > gCamShakeTable[s->idx].n) {
+        s->acc -= gCamShakeTable[s->idx].n;
         s->idx = (s->idx + 1) % 100;
     }
-    s->t = ShakeEase((f32)s->acc / (f32)lbl_804999A0[s->idx].n);
-    ShakeEntry* a = &lbl_804999A0[s->idx];
-    ShakeEntry* b = &lbl_804999A0[(s->idx + 1) % 100];
+    s->t = ShakeEase((f32)s->acc / (f32)gCamShakeTable[s->idx].n);
+    ShakeEntry* a = &gCamShakeTable[s->idx];
+    ShakeEntry* b = &gCamShakeTable[(s->idx + 1) % 100];
     s->x = a->x + s->t * (b->x - a->x);
     s->y = a->y + s->t * (b->y - a->y);
 }
@@ -584,7 +584,7 @@ void AdjustCameraNearPlane(CamView* p) {
     }
 }
 
-void fn_801769CC(void);
+void GetPhysicsRaceOpts(void);
 void fn_80276B8C(void);
 void fn_80268D94(void);
 void UpdateIdealFollower(void);
@@ -601,8 +601,8 @@ int fn_8026A554(s32* p);
 /// volume handle and the cheer sound, then resets. phob's start-up passes the view count (the clamp result is built
 // in r3 there); nothing here reads it.
 void InitializeCameraManager(int /* nViews */) {
-    fn_801769CC();
-    CamRec* c = lbl_80499080;
+    GetPhysicsRaceOpts();
+    CamRec* c = gCameraRecords;
     for (int i = 0; i < 4;) {
         memset(c, 0, 0x228);
         c->w0 = i++;
@@ -706,7 +706,7 @@ extern f32 lbl_8055F48C;
 #pragma opt_lifetimes off
 void InitializeCameraStructures(void) {
     fn_802733C8();
-    CamRec* c = lbl_80499080;
+    CamRec* c = gCameraRecords;
     for (int i = 0; i < 4; i++) {
         c->f8 = 0.0f;
         c->fC = 0.0f;
@@ -936,7 +936,7 @@ void SetCameraShake(u32 id, f32 strength) {
 
 int fn_80267EE0(int mode) { return fn_802734F0(mode); }
 
-CamRec* GetCameraRecord(int i) { return &lbl_80499080[i]; }
+CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 
 }  // extern "C"
 int IsEscapeMenuActive(void);
@@ -1039,11 +1039,11 @@ GameSound* gCameraCheerSound;
 u32 gCrashVolumeHandle;
 u8 lbl_8055F498;
 Mtx34 gFreeCamPose;
-CamRec lbl_80499080[4];
+CamRec gCameraRecords[4];
 CamPose lbl_80499920;
 CamPose lbl_80499950;
 f32 lbl_80499980[8];
-ShakeEntry lbl_804999A0[100];
+ShakeEntry gCamShakeTable[100];
 s32 lbl_80499E50[4];
 f32 lbl_8055F49C = Sq(30.0f);
 s32 lbl_8055F4A0;
@@ -1526,7 +1526,7 @@ void DebugPrint(const char* fmt, ...);
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
 // returns the pose and fov, leaving the live camera alone.
 void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
-    CamRec c = lbl_80499080[idx];
+    CamRec c = gCameraRecords[idx];
     c.w4 = 0x15;
     c.mode = type;
     c.b138 = 1;
@@ -1573,7 +1573,7 @@ void fn_8026A2B0(int i) { lbl_80499E50[i] = 1; }
 int fn_8026A2C8(void) { return GetHumanPlayerCount(); }
 
 void fn_8026A2CC(const CamPose* s, int i, f32 v) {
-    CamRec* e = &lbl_80499080[i];
+    CamRec* e = &gCameraRecords[i];
     e->saved = *s;
     e->f1D4 = v;
 }
@@ -1606,7 +1606,7 @@ void StartCameraTransition(CarBody* car) {
 void fn_8026A49C(int idx, int type, CamPose* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
 
 void GetCameraPoseAndFov(int i, CamPose* out, f32* fov) {
-    CamRec* e = &lbl_80499080[i];
+    CamRec* e = &gCameraRecords[i];
     *out = e->pose;
     *fov = e->fov;
 }

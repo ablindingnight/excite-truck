@@ -73,7 +73,7 @@ public:
 ModuleTag lbl_8055E768;
 UnkStaticFFFF lbl_8055E770;
 s32 lbl_8055E774;          // trailers
-Trailer* lbl_80436D28[8];  // by slot
+Trailer* gTrailers[8];  // by slot
 
 
 static inline void MulVec(RVec3* out, const RVec3* in, const PlainRVec3* m) {
@@ -93,7 +93,7 @@ static inline void MulVec(RVec3* out, const RVec3* in, const PlainRVec3* m) {
 
 inline Trailer::Trailer(void) {
     slot = lbl_8055E774++;
-    lbl_80436D28[slot] = this;
+    gTrailers[slot] = this;
     car = GetRaceCarRec(slot);
     detached = 0;
 }
@@ -171,7 +171,7 @@ RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
 Trailer* CreateTrailer(void) { return new ("trlr_car") Trailer; }
 
 void ResetTrailer(int slot) {
-    Trailer* t = lbl_80436D28[slot];
+    Trailer* t = gTrailers[slot];
     fn_80189C64(t);
     t->Reglue();
     fn_8018A08C(t);
@@ -218,11 +218,11 @@ void FillTrailerDamageEntries(TrailerEntries* r) {
     TrailerDamageOut* out;
     int i;
     int j;
-    if (fn_801769CC()->type & 0x400) {
+    if (GetPhysicsRaceOpts()->type & 0x400) {
         e = r->entries;
         for (i = 0; i < r->count; e++, i++) {
             if (e->trailer >= 0 && e->trailer < lbl_8055E774) {
-                t = lbl_80436D28[e->trailer];
+                t = gTrailers[e->trailer];
             } else {
                 t = 0;
             }
@@ -248,12 +248,12 @@ void FillTrailerDamageEntries(TrailerEntries* r) {
 }  // extern "C"
 
 Trailer::~Trailer(void) {
-    lbl_80436D28[slot] = 0;
+    gTrailers[slot] = 0;
     lbl_8055E774--;
 }
 
 void Trailer::Init(BodyDesc* desc) {
-    low = (fn_801769CC()->type >> 12) & 1;
+    low = (GetPhysicsRaceOpts()->type >> 12) & 1;
     CarBody::Init(desc);
     hitchLocal = GetTrailerJointPosition(model, "hitch", RVec3(0.0f, 0.0f, 3.0f));
     f32 b[6];

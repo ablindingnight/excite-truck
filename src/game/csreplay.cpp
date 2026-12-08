@@ -10,20 +10,20 @@ void fn_801AED5C(void);
 
 u8 lbl_8055AB50 = 1;
 ModuleTag lbl_8055E898;
-u8 lbl_8055E8A0;
+u8 gReplayPlaying;
 u8 lbl_8055E8A1;
 
 extern "C" {
 
 void fn_801CEFAC(void) {
     lbl_8055AB50 = 1;
-    lbl_8055E8A0 = 0;
+    gReplayPlaying = 0;
     lbl_8055E8A1 = 1;
 }
 
 void fn_801CEFC4(void) {
     lbl_8055AB50 = 0;
-    lbl_8055E8A0 = 0;
+    gReplayPlaying = 0;
 }
 
 void fn_801CEFD4(u8 on) {
@@ -37,16 +37,16 @@ void fn_801CEFD4(u8 on) {
 
 void StartReplayPlayback(void) {
     DebugPrint("CSReplayStartReplayPlayback");
-    lbl_8055E8A0 = 1;
+    gReplayPlaying = 1;
 }
 
 void EndReplayPlayback(void) {
     DebugPrint("CSReplayEndReplayPlayback");
-    lbl_8055E8A0 = 0;
+    gReplayPlaying = 0;
 }
 
 int IsReplayActive(void) { return lbl_8055AB50 != 0; }
 
-int IsReplayPlaying(void) { return lbl_8055E8A0 != 0; }
+int IsReplayPlaying(void) { return gReplayPlaying != 0; }
 
 }  // extern "C"

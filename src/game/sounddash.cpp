@@ -25,8 +25,8 @@ static inline int Half(int x) { return x / 2; }
 
 ModuleTag lbl_8055EE18;
 UnkStatic7F lbl_8055EE20;
-s32 lbl_8055EE24;  // page
-s32 lbl_8055EE28;  // selection
+s32 gSoundDashPage;  // page
+s32 gSoundDashSelection;  // selection
 
 extern "C" {
 
@@ -51,25 +51,25 @@ void SaveSoundSampleData(void) {
 int HandleSoundControlInput(int key) {
     switch (key) {
     case 'm':
-        lbl_8055EE24 = !lbl_8055EE24;
+        gSoundDashPage = !gSoundDashPage;
         return 1;
     case 0x128:
-        if (!lbl_8055EE24) {
+        if (!gSoundDashPage) {
             int last = GetSoundSampleCount() - 1;
-            lbl_8055EE28 = last < lbl_8055EE28 + 1 ? last : lbl_8055EE28 + 1;
+            gSoundDashSelection = last < gSoundDashSelection + 1 ? last : gSoundDashSelection + 1;
             return 1;
         }
         break;
     case 0x126:
-        if (!lbl_8055EE24) {
-            int n = lbl_8055EE28 - 1;
-            lbl_8055EE28 = n < 0 ? 0 : n;
+        if (!gSoundDashPage) {
+            int n = gSoundDashSelection - 1;
+            gSoundDashSelection = n < 0 ? 0 : n;
             return 1;
         }
         break;
     case 0x125:
-        if (!lbl_8055EE24) {
-            int sel = lbl_8055EE28;
+        if (!gSoundDashPage) {
+            int sel = gSoundDashSelection;
             if (sel < GetSoundSampleCount()) {
                 SoundSample* s = GetSoundSample(sel);
                 f32 v = s->volume - 0.01f;
@@ -79,8 +79,8 @@ int HandleSoundControlInput(int key) {
         }
         break;
     case 0x127:
-        if (!lbl_8055EE24) {
-            int sel = lbl_8055EE28;
+        if (!gSoundDashPage) {
+            int sel = gSoundDashSelection;
             if (sel < GetSoundSampleCount()) {
                 SoundSample* s = GetSoundSample(sel);
                 f32 v = 0.01f + s->volume;
@@ -90,7 +90,7 @@ int HandleSoundControlInput(int key) {
         }
         break;
     case 'S':
-        if (!lbl_8055EE24) {
+        if (!gSoundDashPage) {
             DebugPrint("writing sounds.txt...");
             SaveSoundSampleData();
             return 1;
@@ -107,7 +107,7 @@ void DrawSoundDashMenu(void) {
     BeginUIText();
     fn_80238A74(12, 12, "SOUND DASH", 0xFF2D2DC8);
     int i;
-    if (lbl_8055EE24 == 1) {
+    if (gSoundDashPage == 1) {
         DrawUIRect(7, 7, 350, 448, 0x8C000000);
         for (i = 0; i < 32; i++) {
             char buf[0x110];
@@ -120,7 +120,7 @@ void DrawSoundDashMenu(void) {
                 fn_80238A74(col ? 290 : 20, row * 14 + 26, buf, 0xFFFFFF00);
             }
         }
-    } else if (lbl_8055EE24 == 0) {
+    } else if (gSoundDashPage == 0) {
         int k;
         DrawUIRect(7, 7, 300, 448, 0x8C000000);
         i = GetSoundSampleCount() * 2;
@@ -137,7 +137,7 @@ void DrawSoundDashMenu(void) {
                 sprintf(buf, "%1.2f", s->volume);
             }
             color = 0xFFFFFF00;
-            if (row == lbl_8055EE28) {
+            if (row == gSoundDashSelection) {
                 color = 0xFF2D2DC8;
             }
             fn_80238A74(col ? 240 : 20, row * 14 + 26, buf, color);

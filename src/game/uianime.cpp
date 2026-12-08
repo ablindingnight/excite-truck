@@ -244,7 +244,7 @@ char gUiAnimFileName[100];  // anim file for the next push
 UiAnimList* gPendingPresentAnims;     // pending present anims
 UiAnimList* gPendingUnpresentAnims;     // pending unpresent anims
 UiSpecialList* gPendingSpecialAnims;  // pending special anims
-AnimState* lbl_8055F0BC;    // stack bottom
+AnimState* gFirstUiAnimeState;    // stack bottom
 AnimState* gCurrentUiAnimeState;    // current state
 u8 lbl_8055F0C4;            // started
 u8 lbl_8055F0C5;
@@ -342,7 +342,7 @@ void InitUiAnime(void) {
     if (lbl_8055F0C4) {
         GamePanic("uiAnime: system started twice");
     }
-    lbl_8055F0BC = 0;
+    gFirstUiAnimeState = 0;
     gCurrentUiAnimeState = 0;
     lbl_8055F0C4 = 1;
 }
@@ -350,8 +350,8 @@ void InitUiAnime(void) {
 void fn_80236774(void) { lbl_8055F0C4 = 0; }
 
 void PushUiAnimeState(void) {
-    if (!lbl_8055F0BC) {
-        gCurrentUiAnimeState = lbl_8055F0BC = CreateAnimSetState();
+    if (!gFirstUiAnimeState) {
+        gCurrentUiAnimeState = gFirstUiAnimeState = CreateAnimSetState();
     } else {
         gCurrentUiAnimeState->next = CreateAnimSetState();
         gCurrentUiAnimeState = gCurrentUiAnimeState->next;
@@ -372,12 +372,12 @@ void PushUiAnimeState(void) {
 
 void PopAnimState(void) {
     AnimState* cur = gCurrentUiAnimeState;
-    if (lbl_8055F0BC == cur) {
+    if (gFirstUiAnimeState == cur) {
         FreeAnimationState(cur);
-        lbl_8055F0BC = 0;
+        gFirstUiAnimeState = 0;
         gCurrentUiAnimeState = 0;
     } else {
-        AnimState* p = lbl_8055F0BC;
+        AnimState* p = gFirstUiAnimeState;
         while (p->next != cur) {
             p = p->next;
         }

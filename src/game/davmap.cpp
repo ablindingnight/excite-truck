@@ -85,7 +85,7 @@ void ShuffleIds(IdList* list);
 void ShuffleColors(ColorList* list);
 
 ModuleTag lbl_8055D558;
-s32 lbl_8055D560;           // forced racer count
+s32 gForcedRacers;           // forced racer count
 u8 gUseDefaultColors;            // -default_colors
 char gForceChassis[0x40];    // forced chassis
 
@@ -238,9 +238,9 @@ BOOL IsSinglePlayer(void) {
 }
 
 int GetNumRacers(s32 track) {
-    if (lbl_8055D560 != 0) {
+    if (gForcedRacers != 0) {
         int n = GetNumPlayers();
-        return MAX(n, lbl_8055D560);
+        return MAX(n, gForcedRacers);
     }
     if (!IsSinglePlayer()) {
         return GetNumPlayers();
@@ -339,9 +339,9 @@ void BuildDAVMap(DAVMap* out, s32 track) {
 }
 
 int GetNumRacersForEve(EventInfo* eve) {
-    if (lbl_8055D560 != 0) {
+    if (gForcedRacers != 0) {
         int n = GetNumPlayers();
-        return MAX(n, lbl_8055D560);
+        return MAX(n, gForcedRacers);
     }
     int result;
     if (IsSinglePlayer()) {
@@ -366,7 +366,7 @@ void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src) {
 }
 
 void SetForcedRacers(const char* arg) {
-    lbl_8055D560 = atoi(arg);
+    gForcedRacers = atoi(arg);
 }
 
 void SetForceChassis(const char* arg) {

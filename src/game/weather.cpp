@@ -60,8 +60,8 @@ static inline int ColorByte(const f32& f) {
 }
 
 ModuleTag lbl_8055EA18;
-u8 lbl_8055EA20;  // loaded
-u8 lbl_8055EA21;  // force a strike
+u8 gWeatherLoaded;  // loaded
+u8 gForceLightning;  // force a strike
 u8 gLightningEnabled;  // lightning enabled
 WeatherState gWeatherStateData;
 WeatherDef gWeatherSettings;
@@ -100,16 +100,16 @@ void InitializeWeatherSettings(void) {
             gWeatherSettings.hasFog = 1;
         }
     }
-    lbl_8055EA20 = 1;
+    gWeatherLoaded = 1;
 }
 
 
 void UpdateWeatherLightning(void) {
     WeatherState* w = &gWeatherStateData;
     f32 now = gPhysicsTime;
-    if (!RandomInt(4, 300) || lbl_8055EA21) {
-        if (w->lightning == 1 || lbl_8055EA21) {
-            if (RandomInt(4, 10) < 6 || lbl_8055EA21) {
+    if (!RandomInt(4, 300) || gForceLightning) {
+        if (w->lightning == 1 || gForceLightning) {
+            if (RandomInt(4, 10) < 6 || gForceLightning) {
                 w->lightning = 2;
                 w->angle = GetRandomFloatInRange(4, 0.0f, 6.2831855f);
             } else {
@@ -121,7 +121,7 @@ void UpdateWeatherLightning(void) {
             w->target = GetRandomFloatInRange(4, w->flash, 1.0f);
         }
     }
-    lbl_8055EA21 = 0;
+    gForceLightning = 0;
     if (w->lightning != 1) {
         if (FAbs(w->flash - w->target) < 0.001f) {
             if (!NearZero(w->target)) {
@@ -138,9 +138,9 @@ void UpdateWeatherLightning(void) {
     }
 }
 
-void fn_801E1D20(void) { lbl_8055EA20 = 0; }
+void fn_801E1D20(void) { gWeatherLoaded = 0; }
 
-void InvalidateWeatherSettings(void) { lbl_8055EA20 = 0; }
+void InvalidateWeatherSettings(void) { gWeatherLoaded = 0; }
 
 WeatherDef* GetWeatherDef(void);
 
@@ -202,12 +202,12 @@ void SetPlayerLightning(WeatherRace* r) {
 }
 
 WeatherDef* GetWeatherDef(void) {
-    if (!lbl_8055EA20) {
+    if (!gWeatherLoaded) {
         InitializeWeatherSettings();
     }
     return &gWeatherSettings;
 }
 
-void fn_801E1F78(void) { lbl_8055EA21 = 1; }
+void ForceLightning(void) { gForceLightning = 1; }
 
 }  // extern "C"

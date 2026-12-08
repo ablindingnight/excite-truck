@@ -264,7 +264,7 @@ extern "C" int RandomInt(int a, int b);
 extern "C" int GetPhysViewCount(void);
 extern "C" int fn_801796C4(void);
 extern "C" float GetGroundHeightKeepHint(short *cell, float x, float z);
-extern "C" void fn_8020C910(float);
+extern "C" void SetRaceMusicFadeTarget(float);
 extern "C" long fn_802104B8(void);
 extern "C" long fn_802104FC(void);
 extern "C" int HasWater(void);
@@ -441,9 +441,9 @@ void CarSound::Update() {
         if (boost) {
             float boostWeight = HudClamp01((speed - lbl_805633B0) / lbl_805633B4);
             float boostScale = lbl_805633B8;
-            fn_8020C910(lbl_80563368 + boostWeight * boostScale);
+            SetRaceMusicFadeTarget(lbl_80563368 + boostWeight * boostScale);
         } else if (speed < lbl_80563394) {
-            fn_8020C910(lbl_80563368);
+            SetRaceMusicFadeTarget(lbl_80563368);
         }
     }
 

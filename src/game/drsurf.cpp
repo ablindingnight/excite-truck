@@ -154,18 +154,18 @@ struct FatMesh {
 
 extern Mat3 gGxPositionMatrix[1];
 extern PlainValMatrix gGxModelMatrix;
-extern PlainValMatrix lbl_804C56C0;
-extern V3 lbl_804C56F0;
-extern TexState lbl_804C5700;
+extern PlainValMatrix gGxCamera;
+extern V3 gGxCameraSide;
+extern TexState gGxTexState;
 extern BVec gBoneVectors[81];
-extern PlainValMatrix lbl_804DAC48[22];
+extern PlainValMatrix gBoneMatrices[22];
 extern u8 lbl_8055FD19;
 extern u32 gGxRenderFlags;
 extern u32 gGxDirtyBits;
 extern u8 lbl_8055FD25;
 extern u32 lbl_8055FD28;
 
-static f32 lbl_804CA308[0x4C];       // morph weights
+static f32 gGxMorphWeights[0x4C];       // morph weights
 static DLEntry lbl_804CA438[0x80];   // vertex format display lists
 static DeformQueue lbl_804CAC38;     // two-bone
 static DeformQueue lbl_804CEC3C;     // bone delta
@@ -345,9 +345,9 @@ void DrawDirectionalSurf(Surf* s) {
             V3* o = out;
             for (; n > 0; n--) {
                 f32 w = v->w;
-                o->x = v->x + lbl_804C56F0.x * w;
-                o->y = v->y + lbl_804C56F0.y * w;
-                o->z = v->z + lbl_804C56F0.z * w;
+                o->x = v->x + gGxCameraSide.x * w;
+                o->y = v->y + gGxCameraSide.y * w;
+                o->z = v->z + gGxCameraSide.z * w;
                 v++;
                 o++;
             }
@@ -363,8 +363,8 @@ void DrawDirectionalSurf(Surf* s) {
 static inline f32 DecodeMorphDelta(s16 raw) { return (1.0f / 255) * raw; }
 
 static inline void ApplyMorph(V3* o, const V3& p, const MorphVtx* v) { /* Helper name unproven */
-    f32 wa = lbl_804CA308[v->ia];
-    f32 wb = lbl_804CA308[v->ib];
+    f32 wa = gGxMorphWeights[v->ia];
+    f32 wb = gGxMorphWeights[v->ib];
     V3 a;
     a.Set(DecodeMorphDelta(v->a[0]), DecodeMorphDelta(v->a[1]), DecodeMorphDelta(v->a[2]));
     V3 b;
@@ -405,7 +405,7 @@ static inline f32 MorphHeight(const f32& y, f32 a, f32 u, f32 b, f32 w) {
 
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
-    PSVECDistance(&lbl_804C56C0.origin, (const Vec*)v);
+    PSVECDistance(&gGxCamera.origin, (const Vec*)v);
     int n = s->nverts;
     gYMorphVertexCount += n;
     V3* out = (V3*)AllocDynData(n * 0xC);
@@ -420,8 +420,8 @@ void DrawYMorphSurf(Surf* s) {
                 f32 wa;
                 f32 z;
                 f32 a;
-                wa = lbl_804CA308[m->ia];
-                wb = lbl_804CA308[m->ib];
+                wa = gGxMorphWeights[m->ia];
+                wb = gGxMorphWeights[m->ib];
                 a = (1.0f / 255) * m->da;
                 b = (1.0f / 255) * m->db;
                 m++;
@@ -450,8 +450,8 @@ void DrawYMorphSurf(Surf* s) {
 /* Helper name unproven */
 
 static inline void ApplySkinMorph(V3* o, const V3& p, const SkinMorphVtx* v) {
-    f32 wa = lbl_804CA308[v->ia];
-    f32 wb = lbl_804CA308[v->ib];
+    f32 wa = gGxMorphWeights[v->ia];
+    f32 wb = gGxMorphWeights[v->ib];
     V3 a;
     a.Set(DecodeMorphDelta(v->a[0]), DecodeMorphDelta(v->a[1]), DecodeMorphDelta(v->a[2]));
     V3 b;
@@ -502,8 +502,8 @@ void DrawSkinMorphSurf(Surf* s) {
 }
 
 static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) { /* Helper name unproven */
-    f32 wa = lbl_804CA308[v->ia];
-    f32 wb = lbl_804CA308[v->ib];
+    f32 wa = gGxMorphWeights[v->ia];
+    f32 wb = gGxMorphWeights[v->ib];
     f32 a = DecodeMorphDelta(v->da);
     f32 b = DecodeMorphDelta(v->db);
     o->x = p.x;
@@ -561,13 +561,13 @@ void DrawDirYMorphSurf(Surf* s) {
                 f32 b;
                 V3 p;
                 w = v->w;
-                p.x = v->x + lbl_804C56F0.x * w;
-                p.y = v->y + lbl_804C56F0.y * w;
-                p.z = v->z + lbl_804C56F0.z * w;
+                p.x = v->x + gGxCameraSide.x * w;
+                p.y = v->y + gGxCameraSide.y * w;
+                p.z = v->z + gGxCameraSide.z * w;
                 const int ia = v->ia;
-                wa = lbl_804CA308[ia];
+                wa = gGxMorphWeights[ia];
                 const int ib = v->ib;
-                wb = lbl_804CA308[ib];
+                wb = gGxMorphWeights[ib];
                 a = (1.0f / 255) * v->da;
                 b = (1.0f / 255) * v->db;
                 o->x = p.x;
@@ -602,8 +602,8 @@ void DrawMatrixSkinnedSurf(Surf* s) {
             f32 w0;
             V3 b, a;
             const PlainValMatrix* mb;
-            ma = &lbl_804DAC48[v->b0 >> 2];
-            mb = &lbl_804DAC48[v->b1 >> 2];
+            ma = &gBoneMatrices[v->b0 >> 2];
+            mb = &gBoneMatrices[v->b1 >> 2];
             w0 = v->w0 * (1.0f / 255);
             w1 = v->w1 * (1.0f / 255);
             MulVec(&a, v, &ma->Mat(), position);
@@ -727,7 +727,7 @@ static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
     suv = (f32*)s->uv;
     V3 d;
     const f32* g = (const f32*)gBoneVectors;
-    const f32* a = (const f32*)&lbl_804C56C0;
+    const f32* a = (const f32*)&gGxCamera;
     const f32* m = (const f32*)&gGxModelMatrix;
     V2C off(g[3], g[4]);
     f32 k = g[5];
@@ -932,26 +932,26 @@ void fn_802D6170(Surf* s) {
 
 void SetSurfRenderState(Surf* s) {
     lbl_8055FD25 = (s->flags >> 3) & 1;
-    lbl_804C5700.env = (s->flags >> 4) & 1;
-    lbl_804C5700.mode = 6;
+    gGxTexState.env = (s->flags >> 4) & 1;
+    gGxTexState.mode = 6;
     switch (s->fmt) {
     case 0x10:
-        lbl_804C5700.mode = 2;
+        gGxTexState.mode = 2;
         break;
     case 0x12:
-        lbl_804C5700.mode = 1;
+        gGxTexState.mode = 1;
         break;
     default:
         if (s->flags & 1) {
-            lbl_804C5700.mode = 3;
+            gGxTexState.mode = 3;
         } else if (s->flags & 2) {
             if (lbl_8055FDFC) {
-                lbl_804C5700.mode = 5;
+                gGxTexState.mode = 5;
             } else {
-                lbl_804C5700.mode = 4;
+                gGxTexState.mode = 4;
             }
         } else {
-            lbl_804C5700.mode = 0;
+            gGxTexState.mode = 0;
         }
         break;
     }
@@ -1207,8 +1207,8 @@ struct ColVtx {
 
 void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict idx, int n) {
     lbl_8055FD25 = 0;
-    lbl_804C5700.env = 0;
-    lbl_804C5700.mode = 0;
+    gGxTexState.env = 0;
+    gGxTexState.mode = 0;
     fn_802D2614();
     fn_802D2B0C();
     GXClearVtxDesc();
@@ -1273,7 +1273,7 @@ void fn_802D6C48(void*) {}
 
 void SetShadowExtrusion(f32 x) { lbl_8055FDE0 = x; }
 
-void SetMorphWeight(int i, f32 w) { lbl_804CA308[i] = w; }
+void SetMorphWeight(int i, f32 w) { gGxMorphWeights[i] = w; }
 
 void ResetVertexFormatState(void) {
     lbl_8055FDE8 = 0;
@@ -1464,7 +1464,7 @@ void ProcessDeformQueues(void) {
             pout = (f32*)LC_BUF(buf) + 0x540;
             V3* o = (V3*)pout;
             for (int i = 0; i < pc; i++) {
-                V3 d = lbl_804C56F0;
+                V3 d = gGxCameraSide;
                 // Same body as DrawDirYMorphSurf's (EXACT) unqueued dir-y-morph loop; wa must be declared before a.
                 f32 wa;
                 f32 a;
@@ -1477,9 +1477,9 @@ void ProcessDeformQueues(void) {
                 p.y = v->y + d.y * w;
                 p.z = v->z + d.z * w;
                 const int ia = v->ia;
-                wa = lbl_804CA308[ia];
+                wa = gGxMorphWeights[ia];
                 const int ib = v->ib;
-                wb = lbl_804CA308[ib];
+                wb = gGxMorphWeights[ib];
                 a = (1.0f / 255) * v->da;
                 b = (1.0f / 255) * v->db;
                 o->x = p.x;

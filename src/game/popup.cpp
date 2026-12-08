@@ -73,7 +73,7 @@ int GetViewCount(void);
 void PausePhysics(void);
 void ResumePhysics(void);
 int IsPhysicsPaused(void);
-void fn_80011278(u32 color, f32 x, f32 y, f32 w, f32 h);
+void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void PlayDashSounds(void);
@@ -98,7 +98,7 @@ s32 gPopupVolumeHandle;          // music volume handle
 Sound2D* gLevelUpSound;     // levelup.sfx
 s32 lbl_8055E9F4;          // next instruction sound
 Sound2D* gTutorialInstructionSounds[4];  // tut_instr.sfx
-s64 lbl_8055ADF0 = -1;     // when the current popup came up
+s64 gPopupStartTime = -1;     // when the current popup came up
 
 static inline void* Prefs(void) { return (u8*)IdentGetCurrentSlot() + 0xC; }
 
@@ -152,7 +152,7 @@ void StartPopup(int id, int sound) {
         }
         gCurrentPopup = id;
         gPopupsSeen |= 1 << id;
-        lbl_8055ADF0 = GetMicroseconds();
+        gPopupStartTime = GetMicroseconds();
         if (gLevelUpSound && sound) {
             f32 vol = 1.0f;
             GetOrSetOptionFloat(4, "effects_volume", &vol);
@@ -169,7 +169,7 @@ void DismissPopup(void) {
     }
     gCurrentPopup = 0;
     gPopupsSeen |= 1;
-    lbl_8055ADF0 = GetMicroseconds();
+    gPopupStartTime = GetMicroseconds();
 }
 
 int LookupEffectNameIndex(const char* name) {
@@ -218,7 +218,7 @@ void LoadPopupDefinitions(void) {
     }
     lbl_8055E9F4 = 0;
     gCurrentPopup = 0;
-    lbl_8055ADF0 = -1;
+    gPopupStartTime = -1;
     for (u32 k = 0; k < 9; k++) {
         LoadPopupLayouts(k);
     }
@@ -267,10 +267,10 @@ void fn_801DEFE0(void) {
     if (gCurrentPopup) {
         PausePhysics();
         SetVolumeClamped(gPopupVolumeHandle, 0.0f);
-    } else if (lbl_8055ADF0 >= 0) {
+    } else if (gPopupStartTime >= 0) {
         ResumePhysics();
         SetVolumeClamped(gPopupVolumeHandle, 1.0f);
-        lbl_8055ADF0 = -1;
+        gPopupStartTime = -1;
     }
 }
 
@@ -293,7 +293,7 @@ int HandlePopupDisplay(void) {
             if (d->draw) {
                 d->draw(d->arg, d->text);
             } else {
-                fn_80011278(-1, -170.0f, 70.0f, 340.0f, 190.0f);
+                DrawNiceBox(-1, -170.0f, 70.0f, 340.0f, 190.0f);
                 DrawFormattedText(1.0f, -1, 0xC, 0.0f, 50.0f, 300.0f, "%s", gPopupDefs[gCurrentPopup].text);
                 DrawFormattedString(-1, 0xC, "Press A to continue", 1.0f, 0.0f, -200.0f);
                 DrawBuiltinPopup(gCurrentPopup);

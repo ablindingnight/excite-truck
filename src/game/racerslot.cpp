@@ -31,7 +31,7 @@ void fn_80176A24(f32 t);
 int GetPhysViewCount(void);
 int IsCarRacing(int car);
 int fn_8026A38C(void);
-int fn_801784AC(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int flags);
+int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int flags);
 int SnapToGroundKeepHint(u8* ground, ValVec3* p);
 }
 
@@ -124,7 +124,7 @@ int fn_8026A698(u8* p, int i) {
             ok = 0;
         }
     }
-    if (IsReplayPlaying() || ((CamRec*)p)->mode == 0x11 || ((CamRec*)p)->mode == 0x15 || (fn_801769CC()->type & 0x4000) || ok) {
+    if (IsReplayPlaying() || ((CamRec*)p)->mode == 0x11 || ((CamRec*)p)->mode == 0x15 || (GetPhysicsRaceOpts()->type & 0x4000) || ok) {
         if (s->active) {
             SetPhysicsSpeedMode(1);
         }
@@ -177,7 +177,7 @@ int fn_8026A698(u8* p, int i) {
             MulVec(*(const Mat3*)&((CamRec*)p)->carFrame, side, &dir);
             TAddSTo(&from, &dir, -0.5f);
             TAddS(&to, &from, &dir, 5.0f);
-            if (fn_801784AC(&from, &to, &hit, &nrm, &a, &b, 0)) {
+            if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
                 *r = fn_8026A63C(&hit.x, &from.x, &dir.x);
             }
             r++;

@@ -134,7 +134,7 @@ static u8 lbl_80507818[0x1000];
 static Mp3Track gMp3ScannedTracks[100];  // scanned on the thread
 static Mp3Track gMp3Tracks[100];  // the main thread's copy
 static u8 gMp3ThreadStack[0x4000] __attribute__((aligned(32)));  // thread stack
-static u8 lbl_805584A0[0x18];    // OSMutex
+static u8 gMp3Mutex[0x18];    // OSMutex
 static u8 gMp3Thread[0x328];   // OSThread
 static u8 gMp3Id3Tag[0x80];    // ID3v1 tag
 
@@ -160,7 +160,7 @@ volatile s32 gMp3ReadPositions[2];  // read positions
 volatile s32 gMp3WritePosition;  // write position
 s32 lbl_805600BC;       // bytes buffered
 volatile s32 gMp3Underruns[2];  // underruns
-u8 lbl_805600C8;        // abort requested
+u8 gMp3AbortRequested;        // abort requested
 volatile u8 lbl_805600C9;  // fading out; shared by MP3 thread and HandleAudioSync
 s32 lbl_805600CC;       // fade start
 volatile u8 gMp3Enabled;  // enabled
@@ -368,7 +368,7 @@ void HandleAudioSync(void) {
         }
         channelDrift = 0;
     }
-    if (OSTryLockMutex((OSMutex*)lbl_805584A0)) {
+    if (OSTryLockMutex((OSMutex*)gMp3Mutex)) {
         if (lbl_80560070.Poll()) {
             gMp3TrackCount = lbl_8056007C;
             for (int i = 0; i < gMp3TrackCount; i++) {
@@ -379,7 +379,7 @@ void HandleAudioSync(void) {
                 DebugPrint("%d: \"%s\"", i, gMp3Tracks[i].name);
             }
         }
-        OSUnlockMutex((OSMutex*)lbl_805584A0);
+        OSUnlockMutex((OSMutex*)gMp3Mutex);
     }
     if ((lbl_805600D1 || lbl_8055D264 != lbl_8055D260) && (lbl_805600BC >= 0x23FE0 || !lbl_805600D1)) {
         DebugPrint("mp3: starting at W%d (R%d, R%d)", gMp3WritePosition, gMp3ReadPositions[0], gMp3ReadPositions[1]);
@@ -712,7 +712,7 @@ void* Mp3ThreadMain(void* arg) {
         } else {
             OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
         }
-        OSLockMutex((OSMutex*)lbl_805584A0);
+        OSLockMutex((OSMutex*)gMp3Mutex);
         if (lbl_80560068.Poll()) {
             if (gMp3Decoder) {
                 MP3_Delete(gMp3Decoder);
@@ -743,7 +743,7 @@ void* Mp3ThreadMain(void* arg) {
             }
             gRequestedMp3Track = -1;
         }
-        if (lbl_805600C8) {
+        if (gMp3AbortRequested) {
             if (!lbl_805600C9) {
                 lbl_805600CC = GetMilliseconds();
                 lbl_805600C9 = 1;
@@ -753,7 +753,7 @@ void* Mp3ThreadMain(void* arg) {
             }
             DebugPrint("mp3: aborting current track");
             if (!r) {
-                lbl_805600C8 = 0;
+                gMp3AbortRequested = 0;
                 DebugPrint("mp3: completed aborting current track (trivial)");
             }
         }
@@ -977,12 +977,12 @@ rateWaitTest:
                 }
                 memset(&gMp3TagInfo, 0, sizeof(gMp3TagInfo));
             }
-            if (lbl_805600C8 && !r && !gMp3Decoder) {
+            if (gMp3AbortRequested && !r && !gMp3Decoder) {
                 DebugPrint("mp3: completed aborting current track");
-                lbl_805600C8 = 0;
+                gMp3AbortRequested = 0;
             }
         }
-        OSUnlockMutex((OSMutex*)lbl_805584A0);
+        OSUnlockMutex((OSMutex*)gMp3Mutex);
     }
     if (r) {
         DeleteMp3Reader(r);
@@ -1112,7 +1112,7 @@ void InitializeMp3Audio(void) {
         PlaySpuVoiceLooped(gMp3Voices[i]);
     }
     gMp3Enabled = 0;
-    OSInitMutex((OSMutex*)lbl_805584A0);
+    OSInitMutex((OSMutex*)gMp3Mutex);
     InitializeDriveCache();
     InitSdFileSystem();
     lbl_80560062 = 1;
@@ -1156,7 +1156,7 @@ s32 GetRequestedMp3Track(void) { return gRequestedMp3Track; }
 
 void ClearMp3TrackRequest(void) { gRequestedMp3Track = -1; }
 
-void fn_802EC138(void) {
+void EnableMp3(void) {
     if (!gMp3Enabled) {
         lbl_805600D1 = 1;
     }
@@ -1175,17 +1175,17 @@ void fn_802EC158(void) {
 void SetMp3Volume(f32 vol) {
     gMp3Volume = vol;
     if (gMp3Enabled) {
-        fn_802EC138();
+        EnableMp3();
     }
 }
 
-void RequestMp3Abort(void) { lbl_805600C8 = 1; }
+void RequestMp3Abort(void) { gMp3AbortRequested = 1; }
 
 void WaitForMp3TrackAbort(void) {
     RequestMp3Abort();
     DebugPrint("mp3: blocking until track aborted");
     int start = GetMilliseconds();
-    while (lbl_805600C8) {
+    while (gMp3AbortRequested) {
         if (GetMilliseconds() - start > 3000) {
             DebugPrint("mp3: timed out!");
             break;

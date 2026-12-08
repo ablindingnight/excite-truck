@@ -163,7 +163,7 @@ void fn_802DB2B0(s32 n);
 void GamePanic(const char* fmt, ...);
 }
 
-extern RenderCtx* lbl_8055DFC4;
+extern RenderCtx* gScratchBuffer;
 
 u8 lbl_804C1480[0x4000];   // profile buffer
 f32 lbl_804C5480[100];     // on-screen size per visibility slot
@@ -436,7 +436,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     PlainValMatrix ident;
     lbl_8055FCD8 = m;
     SetIdentity(&ident);
-    RenderCtx* ctx = lbl_8055DFC4;
+    RenderCtx* ctx = gScratchBuffer;
     void* id = AddLightSet(&ident);
     ctx->mtx[0] = id;
     for (int i = 0; i < n; i++) {
@@ -504,13 +504,13 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
 void fn_802CDAA8(void) { lbl_8055FCD8 = 0; }
 
 void UpdateMatrixSlot(MList* m, int i, const MMtx* mtx) {
-    RenderCtx* ctx = lbl_8055DFC4;
+    RenderCtx* ctx = gScratchBuffer;
     ctx->mtx[i] = AddLightSet(mtx);
 }
 
 void HideMListPiece(MList* m, int i) {
     int k = m->b.n + m->a.n + i + 1;
-    lbl_8055DFC4->vis[k] = 0;
+    gScratchBuffer->vis[k] = 0;
 }
 
 int IsVisibleAtIndex(MList* m, int i) {
@@ -518,7 +518,7 @@ int IsVisibleAtIndex(MList* m, int i) {
         return 0;
     }
     int k = m->b.n + m->a.n + i + 1;
-    return lbl_8055DFC4->vis[k] != 0;
+    return gScratchBuffer->vis[k] != 0;
 }
 
 void FlushRenderQueue(int pri) {
@@ -543,7 +543,7 @@ void FlushRenderQueue(int pri) {
     MLArray<MLBatch> ea = m->e;
     PlainValMatrix ident;
     SetIdentity(&ident);
-    ctx = lbl_8055DFC4;
+    ctx = gScratchBuffer;
     id = AddLightSet(&ident);
     UseGxLightSet(id);
     ctx->mtx[0] = id;

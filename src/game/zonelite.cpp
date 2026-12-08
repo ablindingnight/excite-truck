@@ -66,16 +66,16 @@ ZV2 lbl_8055F900;  // line normal
 ZV2 lbl_8055F908;  // line direction
 s32 gZoneLightTexture = -2;  // light texture
 
-static ValVec3 lbl_804BD6F8;
-static ValVec3 lbl_804BD704;
+static ValVec3 gZoneLineStart;
+static ValVec3 gZoneLineEnd;
 static LapModel gLapModels[4] = {
     LapModel("start.mod"),
     LapModel("lap2.mod"),
     LapModel("lap3.mod"),
     LapModel("finish.mod"),
 };
-static PlainValMatrix lbl_804BD760;
-static LapState lbl_804BD790[2];
+static PlainValMatrix gZoneLineMatrix;
+static LapState gLapDisplays[2];
 
 static inline void Perp(ZV2* v) {
     f32 t = v->x;
@@ -95,7 +95,7 @@ void GetBannerGroundPoint(ValVec3* out, const ZV2* p) {
 }
 
 bool fn_802A9048(void) {
-    u32 f = fn_801E87A8()->type;
+    u32 f = GetWorldRaceOpts()->type;
     bool r = false;
     if ((f & 0x100) && f != 0x180303 && f != 0x180304) {
         r = true;
@@ -124,34 +124,34 @@ void SetZoneLine(const ZV2* pos, const ZV2* dir) {
     b.y = pos->y + n.y * half;
     ValVec3 va;
     GetBannerGroundPoint(&va, &a);
-    lbl_804BD6F8 = va;
+    gZoneLineStart = va;
     ValVec3 vb;
     GetBannerGroundPoint(&vb, &b);
-    lbl_804BD704 = vb;
-    lbl_804BD760.origin = vb;
-    f32 yBase = lbl_804BD6F8.y;
-    lbl_804BD760.origin.x = lbl_804BD6F8.x + lbl_804BD760.origin.x;
-    lbl_804BD760.origin.y = yBase + lbl_804BD760.origin.y;
-    lbl_804BD760.origin.z = lbl_804BD6F8.z + lbl_804BD760.origin.z;
-    lbl_804BD760.origin.x *= 0.5f;
-    lbl_804BD760.origin.y *= 0.5f;
-    lbl_804BD760.origin.z *= 0.5f;
-    lbl_804BD760.origin.y = ZMax(lbl_804BD6F8.y, vb.y);
-    lbl_804BD760.basis[0].x = lbl_804BD704.x - lbl_804BD6F8.x;
-    lbl_804BD760.basis[0].y = lbl_804BD704.y - lbl_804BD6F8.y;
-    lbl_804BD760.basis[0].z = lbl_804BD704.z - lbl_804BD6F8.z;
-    lbl_804BD760.basis[0].y = 0.0f;
-    lbl_804BD760.basis[1].x = 0.0f;
-    lbl_804BD760.basis[1].y = 1.0f;
-    lbl_804BD760.basis[1].z = 0.0f;
-    PSVECCrossProduct((const Vec*)&lbl_804BD760.basis[0], (const Vec*)&lbl_804BD760.basis[1], (Vec*)&lbl_804BD760.basis[2]);
-    PSVECNormalize((const Vec*)&lbl_804BD760.basis[0], (Vec*)&lbl_804BD760.basis[0]);
-    PSVECNormalize((const Vec*)&lbl_804BD760.basis[2], (Vec*)&lbl_804BD760.basis[2]);
-    PSVECCrossProduct((const Vec*)&lbl_804BD760.basis[2], (const Vec*)&lbl_804BD760.basis[0], (Vec*)&lbl_804BD760.basis[1]);
-    if (fn_801E87A8()->flags & 2) {
-        lbl_804BD760.basis[0].x *= -1.0f;
-        lbl_804BD760.basis[0].y *= -1.0f;
-        lbl_804BD760.basis[0].z *= -1.0f;
+    gZoneLineEnd = vb;
+    gZoneLineMatrix.origin = vb;
+    f32 yBase = gZoneLineStart.y;
+    gZoneLineMatrix.origin.x = gZoneLineStart.x + gZoneLineMatrix.origin.x;
+    gZoneLineMatrix.origin.y = yBase + gZoneLineMatrix.origin.y;
+    gZoneLineMatrix.origin.z = gZoneLineStart.z + gZoneLineMatrix.origin.z;
+    gZoneLineMatrix.origin.x *= 0.5f;
+    gZoneLineMatrix.origin.y *= 0.5f;
+    gZoneLineMatrix.origin.z *= 0.5f;
+    gZoneLineMatrix.origin.y = ZMax(gZoneLineStart.y, vb.y);
+    gZoneLineMatrix.basis[0].x = gZoneLineEnd.x - gZoneLineStart.x;
+    gZoneLineMatrix.basis[0].y = gZoneLineEnd.y - gZoneLineStart.y;
+    gZoneLineMatrix.basis[0].z = gZoneLineEnd.z - gZoneLineStart.z;
+    gZoneLineMatrix.basis[0].y = 0.0f;
+    gZoneLineMatrix.basis[1].x = 0.0f;
+    gZoneLineMatrix.basis[1].y = 1.0f;
+    gZoneLineMatrix.basis[1].z = 0.0f;
+    PSVECCrossProduct((const Vec*)&gZoneLineMatrix.basis[0], (const Vec*)&gZoneLineMatrix.basis[1], (Vec*)&gZoneLineMatrix.basis[2]);
+    PSVECNormalize((const Vec*)&gZoneLineMatrix.basis[0], (Vec*)&gZoneLineMatrix.basis[0]);
+    PSVECNormalize((const Vec*)&gZoneLineMatrix.basis[2], (Vec*)&gZoneLineMatrix.basis[2]);
+    PSVECCrossProduct((const Vec*)&gZoneLineMatrix.basis[2], (const Vec*)&gZoneLineMatrix.basis[0], (Vec*)&gZoneLineMatrix.basis[1]);
+    if (GetWorldRaceOpts()->flags & 2) {
+        gZoneLineMatrix.basis[0].x *= -1.0f;
+        gZoneLineMatrix.basis[0].y *= -1.0f;
+        gZoneLineMatrix.basis[0].z *= -1.0f;
     }
 }
 
@@ -189,12 +189,12 @@ void UnloadLapModels(void) {
 
 /* Helper name unproven */
 static inline LapState* LapAt(int view) {
-    return &lbl_804BD790[view];
+    return &gLapDisplays[view];
 }
 
 /* Helper name unproven */
 static inline s32 LapShown(int view) {
-    return lbl_804BD790[view].shown;
+    return gLapDisplays[view].shown;
 }
 
 void UpdateLapDisplay(void) {
@@ -209,10 +209,10 @@ void UpdateLapDisplay(void) {
     s32 lap = GetCarInfo(car)->lap;
     s = LapAt(view);
     if (car != s->car || lap < s->lap) {
-        lbl_804BD790[view].hold = 0.0f;
+        gLapDisplays[view].hold = 0.0f;
         s->car = car;
-        lbl_804BD790[view].shown = lap;
-        lbl_804BD790[view].lap = lap;
+        gLapDisplays[view].shown = lap;
+        gLapDisplays[view].lap = lap;
     } else if (lap != s->lap) {
         s->shown = s->lap;
         s->lap = lap;
@@ -230,13 +230,13 @@ void UpdateLapDisplay(void) {
         which = shown;
     }
     if (which >= 0 && gLapModels[which].model != -1) {
-        DrawWholeModel(gLapModels[which].model, &lbl_804BD760);
+        DrawWholeModel(gLapModels[which].model, &gZoneLineMatrix);
     }
 }
 
 void ResetLapStates(void) {
     // A counted-down loop over both views (the compiler unrolls it; the stores stay in source order).
-    LapState* s = lbl_804BD790;
+    LapState* s = gLapDisplays;
     int n = 2;
     while (n--) {
         s->lap = -1;

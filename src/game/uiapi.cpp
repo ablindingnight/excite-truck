@@ -102,7 +102,7 @@ extern "C" void* fn_8021165C(int dir, int set) {
 extern "C" gArtSet* gBlinkerLeftArt;
 extern "C" gArtSet* gBlinkerRightArt;
 // The lite-mode blinker art (0 = left, else right).
-gArtSet* fn_80211660(s32 arg0) {
+gArtSet* GetBlinkerArt(s32 arg0) {
     return arg0 == 0 ? gBlinkerLeftArt : gBlinkerRightArt;
 }
 
@@ -611,7 +611,7 @@ public:
 
 // Handler state a "Custom" widget reports its rectangle to: x, y, w, h, with the widget in unk14.
 // Its Unk24 fills that rectangle on the canvas in the custom-widget colour.
-extern "C" const u32 lbl_8055FBDC;
+extern "C" const u32 gColorGray;
 extern "C" void FillCanvasRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 a);
 class UICustomHandler : public MenuState {
 public:
@@ -619,7 +619,7 @@ public:
     virtual ~UICustomHandler(void) {}
     virtual void Unk24(gxCanvas* canvas) {
         SetCurrentCanvas(canvas);
-        FillCanvasRect(x, y, x + w, y + h, lbl_8055FBDC);
+        FillCanvasRect(x, y, x + w, y + h, gColorGray);
     }
 };
 

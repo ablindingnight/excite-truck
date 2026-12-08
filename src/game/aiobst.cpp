@@ -94,7 +94,7 @@ struct TrackObj {
 extern "C" {
 IdealFollower* GetUtilCenterline(void);
 ILPos fn_80136594(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
-int fn_80179650(void);
+int GetPhysPlayerCount(void);
 int GetPlayerCarIndex(int view);
 RaceCarRec* GetRaceCarRec(int id);
 void TransformPoint2DToWorld(Vec2* out, const Vec2* local, Frame* f);
@@ -619,7 +619,7 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
                 o = gAiObstacles->At(0);
             }
         }
-        for (i = 0; i < fn_80179650(); i++) {
+        for (i = 0; i < GetPhysPlayerCount(); i++) {
             const Vec3& p = (const Vec3&)GetRaceCarRec(GetPlayerCarIndex(i))->Mtx()->pos;
             Vec2 xz;
             xz.SetXZ(p);

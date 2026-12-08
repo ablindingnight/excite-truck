@@ -129,7 +129,7 @@ void fn_802029FC(void);
 f32 EfxRandomFloat(f32 lo, f32 hi);  // random range
 s32 LoadParticleSystem(const char* name);
 void ProcessPartSystemRelease(s32 sys);
-void fn_8028E584(s32 sys, const RVec3* pos, const RVec3* vel);
+void EmitParticles(s32 sys, const RVec3* pos, const RVec3* vel);
 void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* c);
@@ -156,12 +156,12 @@ static inline void ScaleAdd(RVec3* v, f32 k, const RVec3* a) {
 
 ModuleTag lbl_8055F810;
 s32 gEmitterNameCount;  // effect names
-s32 lbl_8055F81C;  // emitter definitions
+s32 gEmitterDefCount;  // emitter definitions
 u32* gFullScreenTints; // per-view fog overlay colour
 s32 lbl_8055F824;
 
-EmitterDef lbl_804B5070[64];
-EmitterName lbl_804B6E70[64];
+EmitterDef gEmitterDefs[64];
+EmitterName gTrackEmitterNames[64];
 EmitterName gEmitterNames[256];
 TFixed<EmitterInst, 256> lbl_804B9B7C;
 
@@ -179,10 +179,10 @@ void FireEmitterInst(EmitterInst* in);
 s32 FindParticleIdFromName(const char* name);
 
 void InitializeParticleEffects(void) {
-    lbl_8055F81C = 0;
+    gEmitterDefCount = 0;
     gEmitterNameCount = 0;
     memset(gEmitterNames, 0, sizeof(gEmitterNames));
-    memset(lbl_804B6E70, 0, sizeof(lbl_804B6E70));
+    memset(gTrackEmitterNames, 0, sizeof(gTrackEmitterNames));
     ProcessTrackEffects();
     SortEmitterDefinitions();
     LoadParticleEmitters();
@@ -317,15 +317,15 @@ void ParseTrackEffectDefinition(ValueNode* node) {
     ValPoint zero2;
     zero2.x = 0.0f;
     zero2.y = 0.0f;
-    EmitterDef* d = &lbl_804B5070[lbl_8055F81C];
+    EmitterDef* d = &gEmitterDefs[gEmitterDefCount];
     d->id = node->GetIntValue("id");
     const char* name = node->GetName();
     name += strlen("trkeffect");
     if (*name == '_') {
         name++;
     }
-    lbl_804B6E70[lbl_8055F81C].id = d->id;
-    SafeStrCopy(lbl_804B6E70[lbl_8055F81C].name, name, 32);
+    gTrackEmitterNames[gEmitterDefCount].id = d->id;
+    SafeStrCopy(gTrackEmitterNames[gEmitterDefCount].name, name, 32);
     d->speedScale = node->GetFloat("speed_scale", 0.0f);
     d->spewK = node->GetFloat("spew_k", 0.0f);
     d->spewM = node->GetFloat("spew_m", 0.0f);
@@ -343,7 +343,7 @@ void ParseTrackEffectDefinition(ValueNode* node) {
     *(ValVec3*)&d->dpos = node->GetVec3Or("dpos", zero3);
     LoadParticleRef(&d->part, node->FindChild("particle"));
     ParseParticleSystemParams(&d->chunk, node->FindChild("chunk"));
-    lbl_8055F81C++;
+    gEmitterDefCount++;
 }
 
 // Reads one placed "emitter".
@@ -398,19 +398,19 @@ void fn_8029FDDC(void) { lbl_804B9B7C.n = 0; }
 
 int CompareIntegers(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
-void SortEmitterDefinitions(void) { qsort(lbl_804B5070, lbl_8055F81C, sizeof(EmitterDef), CompareIntegers); }
+void SortEmitterDefinitions(void) { qsort(gEmitterDefs, gEmitterDefCount, sizeof(EmitterDef), CompareIntegers); }
 
 EmitterDef* GetEmitterDefinition(s32 id) {
     if (id <= 0) {
         return 0;
     }
-    return (EmitterDef*)fn_800241DC(&id, lbl_804B5070, lbl_8055F81C, sizeof(EmitterDef), CompareIntegers);
+    return (EmitterDef*)fn_800241DC(&id, gEmitterDefs, gEmitterDefCount, sizeof(EmitterDef), CompareIntegers);
 }
 
 s32 FindParticleIdFromName(const char* name) {
-    for (int i = 0; i < lbl_8055F81C; i++) {
-        if (strcasecmp(lbl_804B6E70[i].name, name) == 0) {
-            return lbl_804B6E70[i].id;
+    for (int i = 0; i < gEmitterDefCount; i++) {
+        if (strcasecmp(gTrackEmitterNames[i].name, name) == 0) {
+            return gTrackEmitterNames[i].id;
         }
     }
     return -1;
@@ -429,8 +429,8 @@ void ProcessTrackEffects(void) {
 }
 
 void ReleaseEmitterDefSystems(void) {
-    EmitterDef* d = lbl_804B5070;
-    for (int i = 0; i < lbl_8055F81C; d++, i++) {
+    EmitterDef* d = gEmitterDefs;
+    for (int i = 0; i < gEmitterDefCount; d++, i++) {
         if (d->part.sys) {
             ProcessPartSystemRelease(d->part.sys);
         }
@@ -441,8 +441,8 @@ void ReleaseEmitterDefSystems(void) {
 }
 
 void UpdateEmitterSystems(void) {
-    EmitterDef* d = lbl_804B5070;
-    for (int i = 0; i < lbl_8055F81C; d++, i++) {
+    EmitterDef* d = gEmitterDefs;
+    for (int i = 0; i < gEmitterDefCount; d++, i++) {
         if (d->chunk.sys) {
             d->chunk.sys->Update();
         }
@@ -485,7 +485,7 @@ void SpawnParticleEffects(const EmitterDef* d, const Spawn* s) {
         if (d->part.rotating) {
             EmitParticleTrail(d->part.sys, &pos, &vel, 5.0f);
         } else {
-            fn_8028E584(d->part.sys, &pos, &vel);
+            EmitParticles(d->part.sys, &pos, &vel);
         }
     }
 }

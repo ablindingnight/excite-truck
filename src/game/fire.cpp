@@ -74,7 +74,7 @@ extern "C" {
 void TransformPointByMtx(Vec* out, const ValVec3* v, const void* m);
 f32 GetWorldTime(void);
 f32 GetWorldFrameTime(void);
-FireOpts* fn_801E87A8(void);
+FireOpts* GetWorldRaceOpts(void);
 void fn_801E9DD4(const char* a, const char* b);
 void fn_801E9DD8(void);
 int SnapToGroundWithHint(s16* h, Vec* pos);
@@ -96,7 +96,7 @@ void SpawnLargeFireSmoke(const Vec* p, const Vec* v);
 void SpawnSmallFireSmoke(const Vec* p, const Vec* v);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
-void fn_8028E584(void* e, const Vec* p, const Vec* v);
+void EmitParticles(void* e, const Vec* p, const Vec* v);
 void GetModelBox(s32 model, f32* box);
 const VecMatrix* GetCameraMatrix(void);
 void BeginTexturedDrawWorld(s32 tex);
@@ -468,7 +468,7 @@ void InitializeFireSystems(void) {
     gBackfireManager = new ("BackfireMan") BackfireMan;
     gTorchFireManager = new ("TorchFireMan") TorchFireMan;
     gBoostFireManager = new ("BoostFireMan") BoostFireMan;
-    if (fn_801E87A8()->mode == 0x180201) {
+    if (GetWorldRaceOpts()->mode == 0x180201) {
         InitializeTorchFire();
     } else {
         gTorchFireParticles = 0;
@@ -565,7 +565,7 @@ void SpawnFireAt(const Vec* p) {
     v.x = 0.0f;
     v.y = 1.0f;
     v.z = 0.0f;
-    fn_8028E584(gTorchFireParticles, p, &v);
+    EmitParticles(gTorchFireParticles, p, &v);
     SpawnLargeFireSmoke(p, &v);
 }
 
@@ -679,7 +679,7 @@ void RingFireMan::Tick(FireRing* r, f32 dt) {
     TAddS(&p, &r->p0, &r->e1, a);
     TAddS(&p, &p, &r->e2, b);
     p.y += 0.125f;
-    fn_8028E584(emitter, &p, &v);
+    EmitParticles(emitter, &p, &v);
     SpawnLargeFireSmoke(&p, &v);
 }
 
@@ -781,7 +781,7 @@ void EngineFireMan::Emit(EngineEntry* e) {
     p.x = p.x + GetRandomFloatInRange(0, -e->spread.x, e->spread.x);
     p.y = p.y + GetRandomFloatInRange(0, -e->spread.y, e->spread.y);
     p.z = p.z + GetRandomFloatInRange(0, -e->spread.z, e->spread.z);
-    fn_8028E584(emitter, &p, &c->vel);
+    EmitParticles(emitter, &p, &c->vel);
 }
 
 /* Helper unproven: retail creates 0.1f and 0.05f BEFORE the literals of fn_802991BC, although their first users in
@@ -1042,7 +1042,7 @@ void BigRingMan::Tick(BigRing* r, f32 now) {
             f32 f = GetRandomFloatInRange(0, 0.0f, 1.0f);
             Vec p;
             MixVec(&p, &r->pts[i], &r->pts[(i + 1) % r->count], f);
-            fn_8028E584(r->emitter, &p, &v);
+            EmitParticles(r->emitter, &p, &v);
             SpawnSmallFireSmoke(&p, &v);
         }
         r->t += -0.75f;
@@ -1239,7 +1239,7 @@ void BoostFireMan::Update(int i, const FireCar* car, f32 dt, f32 dist) {
                 for (u32 j = 0; j < 2; j++) {
                     Vec p;
                     AddV(&p, &e->pts[j], &off);
-                    fn_8028E584(emitter, &p, vel);
+                    EmitParticles(emitter, &p, vel);
                 }
             }
         }
@@ -1553,7 +1553,7 @@ void TorchFireMan::Update(void) {
     for (int i = 0; i < count; t++, i++) {
         if (t->on) {
             SpawnSmallFireSmoke((const Vec*)&t->pos, &v);
-            fn_8028E584(emitter, (const Vec*)&t->pos, &v);
+            EmitParticles(emitter, (const Vec*)&t->pos, &v);
         }
     }
 }

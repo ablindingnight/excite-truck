@@ -90,11 +90,11 @@ void LoadLanguageFile(int lang);
 ModuleTag lbl_8055E038;
 static UnkStatic123s s_unk;
 UnkStatic7F lbl_8055E040;
-u32 lbl_8055E044;  // localization version
+u32 gLocaleVersion;  // localization version
 u8 lbl_8055E048;    // initialised
 s32 gLanguageIndex;   // language index
 static CurUnits s_cur;
-CurUnits& lbl_8055E050 = s_cur;
+CurUnits& gCurrentUnits = s_cur;
 static LangState s_lang;
 
 const LangInfo gLanguages[] = {
@@ -255,10 +255,10 @@ void ResetLanguageData(void) {
 }
 
 void ReplacePeriodsWithSeparator(char* s) {
-    if (lbl_8055E050.sep != '.') {
+    if (gCurrentUnits.sep != '.') {
         char* p;
         while ((p = strchr(s, '.')) != 0) {
-            *p = lbl_8055E050.sep;
+            *p = gCurrentUnits.sep;
         }
     }
 }
@@ -334,7 +334,7 @@ char* FormatIntegerWithCommas(char* buf, s32 size, s32 value) {
     return p;
 }
 
-void FormatDistanceValue(char* buf, s32 size, int mode, f32 value) { FormatUnitValueWithSuffix(buf, size, &lbl_8055E050.sys.s_dist, mode, value); }
+void FormatDistanceValue(char* buf, s32 size, int mode, f32 value) { FormatUnitValueWithSuffix(buf, size, &gCurrentUnits.sys.s_dist, mode, value); }
 
 char* FormatIntegerBuffer(char* buf, s32 size, s32 value) { return FormatIntegerWithCommas(buf, size, value); }
 
@@ -393,7 +393,7 @@ void FormatTime(char* buf, s32 size, int fields, f32 secs) {
         started = 1;
     }
     if (fields >= 3) {
-        SafeSprintf(sep, sizeof(sep), "%c", lbl_8055E050.sep);
+        SafeSprintf(sep, sizeof(sep), "%c", gCurrentUnits.sep);
         if (started) {
             SafeSprintf(tBuf, sizeof(tBuf), "%s%0*d", sep, 1, tenths);
         } else {
@@ -501,19 +501,19 @@ char* LocaleUnXlator(char* dst, const char* src) {
 LocString::LocString(const char* k) {
     key = k;
     text = 0;
-    version = ~lbl_8055E044;
+    version = ~gLocaleVersion;
 }
 
 extern "C" {
 
-void BumpLocaleVersion(void) { lbl_8055E044++; }
+void BumpLocaleVersion(void) { gLocaleVersion++; }
 
 void ResolveLocString(LocString* s) {
     s->text = LookupLocalizedString(s->key);
     if (!s->text) {
         s->text = s->key;
     } else {
-        s->version = lbl_8055E044;
+        s->version = gLocaleVersion;
     }
 }
 

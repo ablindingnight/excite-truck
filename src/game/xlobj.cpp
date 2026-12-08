@@ -464,18 +464,18 @@ Arr<Obj>* gRoadObjects;
 Arr<Shadow>* gTreeShadowList;
 Arr<Item*>* lbl_8055FA80;
 s32 lbl_8055FA84;
-InlineVec<TexEntry*, 16> lbl_804BFFF4;
+InlineVec<TexEntry*, 16> gXLTexEntries;
 InlineVec<XScale, 4> lbl_804C004C;
-TexEntry* lbl_804C0088[4];
+TexEntry* gRacingLineTexEntries[4];
 
 static inline TexEntry* FindTex(const char* name, int prio) {
-    for (int i = 0; i < lbl_804BFFF4.Size(); i++) {
-        TexEntry* e = lbl_804BFFF4.data[i];
+    for (int i = 0; i < gXLTexEntries.Size(); i++) {
+        TexEntry* e = gXLTexEntries.data[i];
         if (strcasecmp(e->name, name) == 0) {
             return e;
         }
     }
-    TexEntry** d = lbl_804BFFF4.data + lbl_804BFFF4.count++;
+    TexEntry** d = gXLTexEntries.data + gXLTexEntries.count++;
     return *d = new ("xlte") TexEntry(name, prio);
 }
 
@@ -502,13 +502,13 @@ FanCell* GetFanChildCell(s16 x, s16 y, int size, int corner) {
 }
 
 TexEntry* GetRacingLineTexEntry(int slot, const XScale* sc) {
-    if (!lbl_804C0088[slot]) {
+    if (!gRacingLineTexEntries[slot]) {
         const char* name = "";
         TexEntry* e = new ("xlte") TexEntry(name, sc->prio);
-        lbl_804C0088[slot] = e;
-        lbl_804BFFF4.Next() = e;
+        gRacingLineTexEntries[slot] = e;
+        gXLTexEntries.Next() = e;
     }
-    return lbl_804C0088[slot];
+    return gRacingLineTexEntries[slot];
 }
 
 /* Helper unproven: retail creates the int-to-float bias constant BEFORE the literals of AddRoadScale, so a function with
@@ -591,11 +591,11 @@ void FillFanCellItems(s16 size) {
     int k = 0x400 / d;
     int cnt = k * k;
     Grid g(size, cnt);
-    for (int i = 0; i < lbl_804BFFF4.count; i++) {
+    for (int i = 0; i < gXLTexEntries.count; i++) {
         TexEntry* te;
         Obj* o;
         Item* it;
-        te = lbl_804BFFF4.data[i];
+        te = gXLTexEntries.data[i];
         switch (te->head->Type()) {
         case 0:
         case 1:
@@ -703,7 +703,7 @@ int CompareTexEntryPrio(const void* a, const void* b) { return (*(TexEntry**)a)-
 void InitXLObjects(void) {
     RecordStatValue("xlobj-tris", &gXlObjTriangleCount);
     RecordStatValue("xlobj-fans", &gXlObjFanCount);
-    memset(lbl_804C0088, 0, sizeof(lbl_804C0088));
+    memset(gRacingLineTexEntries, 0, sizeof(gRacingLineTexEntries));
     gXlObjFanAllocator = new ("XLOFanAlloc") BufPool<u16*>(0x500);
     gTreeShadowList = 0;
     gRoadObjects = 0;
@@ -725,13 +725,13 @@ void ShutdownXLObjects(void) {
     TexEntry* e;
     SafeDelete(gTreeShadowList);
     SafeDelete(gRoadObjects);
-    for (int i = 0; i < lbl_804BFFF4.count; i++) {
-        FreeTexEntry(lbl_804BFFF4.data[i]);
+    for (int i = 0; i < gXLTexEntries.count; i++) {
+        FreeTexEntry(gXLTexEntries.data[i]);
     }
-    lbl_804BFFF4.count = 0;
+    gXLTexEntries.count = 0;
     lbl_804C004C.count = 0;
     SafeDelete(lbl_8055FA80);
-    memset(lbl_804C0088, 0, sizeof(lbl_804C0088));
+    memset(gRacingLineTexEntries, 0, sizeof(gRacingLineTexEntries));
     SafeDelete(gXlObjFanAllocator);
 }
 
@@ -913,7 +913,7 @@ void XLEndAddObjects(void) {
         FillFanCellItems(sz);
     }
     lbl_8055FA80->Shrink();
-    SortArray(lbl_804BFFF4.data, lbl_804BFFF4.count, 4, CompareTexEntryPrio);
+    SortArray(gXLTexEntries.data, gXLTexEntries.count, 4, CompareTexEntryPrio);
 }
 
 void SetXLItemOn(Item* it, u8 on) { it->on = on; }
@@ -921,8 +921,8 @@ void SetXLItemOn(Item* it, u8 on) { it->on = on; }
 void ResetXLStrips(void) {
     gXlObjTriangleCount = 0;
     gXlObjFanCount = 0;
-    for (int i = 0; i < lbl_804BFFF4.count; i++) {
-        for (Item* it = lbl_804BFFF4.data[i]->head; it; it = it->next) {
+    for (int i = 0; i < gXLTexEntries.count; i++) {
+        for (Item* it = gXLTexEntries.data[i]->head; it; it = it->next) {
         }
     }
     gXlObjFanAllocator->arr.count = 0;
@@ -980,8 +980,8 @@ void DrawPrio999Decals(void* verts, int nverts) {
     TexEntry* te;
     u16* st;
     int j;
-    for (i = 0; i < lbl_804BFFF4.count; i++) {
-        te = lbl_804BFFF4.data[i];
+    for (i = 0; i < gXLTexEntries.count; i++) {
+        te = gXLTexEntries.data[i];
         if (te->prio != 999) {
             continue;
         }
@@ -1050,8 +1050,8 @@ void DrawTransparentObjects(void* verts, int nverts) {
     u16 **d;
     Item* it;
     TexEntry* te;
-    for (i = 0; i < lbl_804BFFF4.count; i++) {
-        te = lbl_804BFFF4.data[i];
+    for (i = 0; i < gXLTexEntries.count; i++) {
+        te = gXLTexEntries.data[i];
         if (te->prio == 999) {
             continue;
         }
@@ -1112,7 +1112,7 @@ void DrawTransparentObjects(void* verts, int nverts) {
 }
 
 void SetDecalTextureName(const char* name, int slot) {
-    TexEntry* te = lbl_804C0088[slot];
+    TexEntry* te = gRacingLineTexEntries[slot];
     if (te && strcasecmp(te->name, name) != 0) {
         if (te->tex != -2) {
             gxForgetTexture(te->tex);

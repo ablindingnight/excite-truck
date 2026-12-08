@@ -25,7 +25,7 @@ void* memset(void* p, int c, size_t n);
 void UpdateRemoteControllerStatus(void);
 void GetRemoteStatus(JoyStatus* status, int chan);
 int GetControllerConnectionStatus(int chan);
-void fn_802E4800(int key);
+void QueueKey(int key);
 u32 GetMilliseconds(void);
 void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
@@ -35,31 +35,31 @@ void RemoveBackgroundFunction(void (*fn)(void));
 }
 
 ModuleTag lbl_8055DFC8;
-JoyPad lbl_80422180[4];
-KeyMap lbl_80422380;  // game keys
+JoyPad gJoyPads[4];
+KeyMap gGameKeyMap;  // game keys
 KeyMap gMenuKeyMap;  // menu keys
-s32 lbl_804223C0[14];  // key slot -> button index
+s32 gJoyButtonMap[14];  // key slot -> button index
 u8 lbl_8055DFD0;      // stick arrows enabled
-s32 lbl_8055DFD4;     // owning pad (-1: any)
+s32 gInputChannel;     // owning pad (-1: any)
 
 extern "C" {
 
 void JoyUpdate(void) {
     UpdateRemoteControllerStatus();
     for (int i = 0; i < 4; i++) {
-        GetRemoteStatus(&lbl_80422180[i].status, i);
+        GetRemoteStatus(&gJoyPads[i].status, i);
     }
 }
 
 void InitializeInputConfig(void) {
-    lbl_80422380.enabled = 1;
+    gGameKeyMap.enabled = 1;
     gMenuKeyMap.enabled = 1;
-    lbl_80422380.ownerOnly = 0;
-    lbl_80422380.keys[1] = 'X';
-    lbl_80422380.keys[0] = 'T';
-    lbl_80422380.keys[4] = 0x1B;
-    lbl_80422380.keys[2] = 'C';
-    lbl_80422380.keys[3] = 'S';
+    gGameKeyMap.ownerOnly = 0;
+    gGameKeyMap.keys[1] = 'X';
+    gGameKeyMap.keys[0] = 'T';
+    gGameKeyMap.keys[4] = 0x1B;
+    gGameKeyMap.keys[2] = 'C';
+    gGameKeyMap.keys[3] = 'S';
     gMenuKeyMap.ownerOnly = 1;
     gMenuKeyMap.stickDirs = 0;
     gMenuKeyMap.keys[1] = 0xD;
@@ -74,7 +74,7 @@ void InitializeInputConfig(void) {
     gMenuKeyMap.keys[8] = 0;
 }
 
-void fn_801294FC(int key, int chan) { fn_802E4800(key | (chan & 0xF) << 12); }
+void fn_801294FC(int key, int chan) { QueueKey(key | (chan & 0xF) << 12); }
 
 void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
     int key = 0;
@@ -134,14 +134,14 @@ void UpdateJoyRepeat(JoyPad* p) {
 void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
     int active = 0;
     u16 key;
-    if (!m->ownerOnly || lbl_8055DFD4 == -1 || lbl_8055DFD4 == chan) {
+    if (!m->ownerOnly || gInputChannel == -1 || gInputChannel == chan) {
         active = 1;
     }
     p->changed = 0;
     if (active) {
         ProcessJoyPadInput(p, chan, m);
     }
-    const s32* mapping = lbl_804223C0;
+    const s32* mapping = gJoyButtonMap;
     for (int i = 0; i < 14; ++mapping, ++i) {
         s32 idx = *mapping;
         if (idx >= 0 && (key = m->keys[i]) != 0 && active) {
@@ -163,18 +163,18 @@ void JoyInit(void) {
     RegisterBackgroundTask(JoyUpdate, "JoyUpdate");
     InitializeInputConfig();
     lbl_8055DFD0 = 1;
-    memset(lbl_804223C0, -1, sizeof(lbl_804223C0));
-    fn_802E830C(lbl_804223C0);
+    memset(gJoyButtonMap, -1, sizeof(gJoyButtonMap));
+    fn_802E830C(gJoyButtonMap);
 }
 
-s32* fn_801297F4(void) { return lbl_804223C0; }
+s32* GetJoyButtonMap(void) { return gJoyButtonMap; }
 
 int ReadJoyStatus(JoyStatus* out, int chan);
 
 int GetButtonState(int chan, int button) {
     JoyStatus s;
-    if (ReadJoyStatus(&s, chan) && lbl_804223C0[button] >= 0) {
-        return s.buttons[lbl_804223C0[button]];
+    if (ReadJoyStatus(&s, chan) && gJoyButtonMap[button] >= 0) {
+        return s.buttons[gJoyButtonMap[button]];
     }
     return 0;
 }
@@ -197,7 +197,7 @@ int CountActiveControllers(void) {
 int ReadJoyStatus(JoyStatus* out, int chan) {
     int ok = GetControllerConnectionStatus(chan);
     if (ok) {
-        *out = lbl_80422180[chan].status;
+        *out = gJoyPads[chan].status;
     } else {
         memset(out, 0, sizeof(JoyStatus));
     }
@@ -206,19 +206,19 @@ int ReadJoyStatus(JoyStatus* out, int chan) {
 
 int fn_80129AE8(JoyStatus* out, int chan) { return ReadJoyStatus(out, chan); }
 
-void SetInputChannel(s32 chan) { lbl_8055DFD4 = chan; }
+void SetInputChannel(s32 chan) { gInputChannel = chan; }
 
-s32 fn_80129AF4(void) { return lbl_8055DFD4; }
+s32 GetInputChannel(void) { return gInputChannel; }
 
 void UpdateMenuJoyPads(void) {
     for (int i = 0; i < 4; i++) {
-        UpdateJoyPad(&lbl_80422180[i], i, &gMenuKeyMap);
+        UpdateJoyPad(&gJoyPads[i], i, &gMenuKeyMap);
     }
 }
 
 void ProcessPlayerInput(void) {
     for (int i = 0; i < 4; i++) {
-        UpdateJoyPad(&lbl_80422180[i], i, &lbl_80422380);
+        UpdateJoyPad(&gJoyPads[i], i, &gGameKeyMap);
     }
 }
 

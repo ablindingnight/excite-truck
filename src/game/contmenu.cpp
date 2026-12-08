@@ -75,8 +75,8 @@ extern char lbl_8055B860[8];
 ModuleTag lbl_8055F428;
 static MenuItem lbl_80498F40;
 UnkStatic7F lbl_8055F430;
-int lbl_8055F434;      // the selected row
-int lbl_8055C440 = 4;  // the last row
+int gControllerRow;      // the selected row
+int gLastControllerRow = 4;  // the last row
 
 // The "decide" row: confirms the menu.
 class DecideItem : public MenuState {
@@ -85,7 +85,7 @@ public:
     virtual ~DecideItem(void) {}
     virtual void Exit(void) {}
     virtual void Update(void) {
-        if (lbl_8055F434 == lbl_8055C440) {
+        if (gControllerRow == gLastControllerRow) {
             selected = 1;
         } else {
             selected = 0;
@@ -130,7 +130,7 @@ public:
         return 0;
     }
     virtual void Update(void) {
-        if (lbl_8055F434 == index) {
+        if (gControllerRow == index) {
             selected = 1;
             focused = 1;
         } else {
@@ -277,22 +277,22 @@ public:
 extern "C" {
 
 int PreviousControlPage(void) {
-    if (--lbl_8055F434 < 0) {
-        lbl_8055F434 = 0;
+    if (--gControllerRow < 0) {
+        gControllerRow = 0;
     }
     UpdateUIPulse(0);
     return 0;
 }
 
 int SelectNextControllerRow(void) {
-    if (++lbl_8055F434 > lbl_8055C440) {
-        lbl_8055F434 = lbl_8055C440;
+    if (++gControllerRow > gLastControllerRow) {
+        gControllerRow = gLastControllerRow;
     }
     UpdateUIPulse(0);
     return 0;
 }
 
-int fn_80263104(void) { return lbl_8055F434 == lbl_8055C440; }
+int IsLastControllerRow(void) { return gControllerRow == gLastControllerRow; }
 
 void MenuDoControlUnified(void) {
     RumbleItem rumble[2];
@@ -310,7 +310,7 @@ void MenuDoControlUnified(void) {
         MenuItem("decide", 5, &decide, 0, 0),
         MenuItem(lbl_8055B860, 6, (void*)PreviousControlPage, 0, 0x126),
         MenuItem(lbl_8055B860, 6, (void*)SelectNextControllerRow, 0, 0x128),
-        MenuItem(lbl_8055B860, 6, (void*)fn_80263104, -2, 13),
+        MenuItem(lbl_8055B860, 6, (void*)IsLastControllerRow, -2, 13),
         MenuItem(lbl_8055B860, 6, NULL, -1, 27),
         lbl_80498F40,
     };
@@ -328,7 +328,7 @@ void MenuDoControlUnified(void) {
             StopRumble(i);
         }
     case -1:
-        lbl_8055F434 = 0;
+        gControllerRow = 0;
         break;
     default:
         GamePanic("MenuDoControlUnified: invalid return value from dialog!");

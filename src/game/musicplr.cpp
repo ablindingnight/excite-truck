@@ -89,9 +89,9 @@ int gMusicOptionCallback = -1;          // settings callback handle
 u8 lbl_8055EDD0;                // active
 u8 lbl_8055EDD4[2];             // song loaded
 f32 gMenuMusicVolume;               // volume
-u8 lbl_8055EDDC;                // playing
-int lbl_8055EDE0;               // current song
-volatile int lbl_8055EDE4;      // requested song
+u8 gMusicPlaying;                // playing
+int gCurrentSong;               // current song
+volatile int gRequestedSong;      // requested song
 s32 lbl_8055EDE8;               // time of the request
 MusicTrack gMusicPlayerTracks[2];
 
@@ -99,7 +99,7 @@ extern "C" {
 
 f32 GetMenuMusicVolume(void);
 void SetMusicPlayerVolume(f32 v);
-void fn_8020A634(void);
+void StopMusicTrack(void);
 
 void SetMusicVolume(void) {
     f32 v = GetMenuMusicVolume();
@@ -132,9 +132,9 @@ void UpdateMusicFadeAndLoad(void) {
     if (lbl_8055EDD0) {
         f32 fade = 1.0f;
         s32 dt = GetMilliseconds() - lbl_8055EDE8;
-        if (lbl_8055EDE0 != lbl_8055EDE4) {
-            if (dt >= 400 || dt < 0 || lbl_8055EDE0 == -1) {
-                lbl_8055EDE0 = lbl_8055EDE4;
+        if (gCurrentSong != gRequestedSong) {
+            if (dt >= 400 || dt < 0 || gCurrentSong == -1) {
+                gCurrentSong = gRequestedSong;
             } else {
                 f32 t = FadeRamp(dt, 0.0f, 0.7f);
                 fade = Lerp(1.0f, 0.0f, MaxF(t, 0.0f));
@@ -162,7 +162,7 @@ void UpdateMusicFadeAndLoad(void) {
                     v->SetVolume(gMenuMusicVolume * fade);
                     v->SetUnk64(0.0f);
                     v->SetUnk68(0.0f);
-                    if (i == lbl_8055EDE0 && lbl_8055EDDC) {
+                    if (i == gCurrentSong && gMusicPlaying) {
                         v->Play();
                     } else {
                         v->Stop();
@@ -177,7 +177,7 @@ void InitializeMusicBuffer(void) {
     for (int i = 0; i < 2; i++) {
         gMusicPlayerTracks[i].buf = new ("mus_buf") u8[0x70];
     }
-    lbl_8055EDDC = 0;
+    gMusicPlaying = 0;
     gMenuMusicVolume = 0.7f;
     SetOptionFloatValue(4, "music_volume", 0.7f);
     gMusicOptionCallback = RegisterOptionCallback("Music", SetMusicVolume);
@@ -185,7 +185,7 @@ void InitializeMusicBuffer(void) {
 }
 
 void ShutdownMusicPlayer(void) {
-    fn_8020A634();
+    StopMusicTrack();
     RemoveOptionCallback(gMusicOptionCallback, SetMusicVolume);
     gMusicOptionCallback = -1;
     for (int i = 0; i < 2; i++) {
@@ -196,9 +196,9 @@ void ShutdownMusicPlayer(void) {
 
 void InitializeMusicPlayer(void) {
     DebugPrint("music: begin UI!");
-    lbl_8055EDE0 = 0;
+    gCurrentSong = 0;
     lbl_8055EDD0 = 1;
-    lbl_8055EDE4 = 0;
+    gRequestedSong = 0;
     lbl_8055EDE8 = 0;
     for (int i = 0; i < 2; i++) {
         char buf[0x40];
@@ -234,21 +234,21 @@ void SetMusicPlayerVolume(f32 v) { gMenuMusicVolume = v; }
 
 void PlayMusicTrack(void) {
     DebugPrint("music: play!");
-    lbl_8055EDDC = 1;
+    gMusicPlaying = 1;
 }
 
-void fn_8020A634(void) { lbl_8055EDDC = 0; }
+void StopMusicTrack(void) { gMusicPlaying = 0; }
 
-int fn_8020A640(void) { return lbl_8055EDDC; }
+int IsMusicTrackPlaying(void) { return gMusicPlaying; }
 
 void UpdateMusicTrackIndex(int song) {
-    if (song != lbl_8055EDE4) {
+    if (song != gRequestedSong) {
         DebugPrint("music: setting song idx to %d", song);
-        lbl_8055EDE4 = song;
+        gRequestedSong = song;
         lbl_8055EDE8 = GetMilliseconds();
     }
 }
 
-int fn_8020A69C(void) { return lbl_8055EDE0; }
+int fn_8020A69C(void) { return gCurrentSong; }
 
 }  // extern "C"

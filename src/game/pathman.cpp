@@ -104,13 +104,13 @@ public:
 
 class PathMan;
 }
-extern PathMan* lbl_8055E984;
+extern PathMan* gPathMan;
 namespace {
 
 class PathMan : public Updatable, public ConsoleCmd {
 public:
     PathMan(void) {
-        lbl_8055E984 = this;
+        gPathMan = this;
         count = 0;
     }
     virtual ~PathMan(void);
@@ -128,7 +128,7 @@ public:
 
 ModuleTag lbl_8055E978;
 u8 lbl_8055E980;  // warned about uninitialized memory
-PathMan* lbl_8055E984;
+PathMan* gPathMan;
 
 extern "C" {
 
@@ -136,7 +136,7 @@ void InitializePathManager(void) { new ("pathman") PathMan(); }
 
 void RegisterPathClient(void* obj, const char* name, const char* file) {
     int i;
-    PathMan* m = lbl_8055E984;
+    PathMan* m = gPathMan;
     PathClient* c = &m->clients[m->count++];
     SafeStrCopy(c->name, name, 0x10);
     c->obj = obj;
@@ -194,7 +194,7 @@ static inline int FindMatchingClients(PathMan* m, PathClient** found, const char
 }
 
 PathMover* CreatePathGroup(const char* object, const char* path) {
-    PathMan* m = lbl_8055E984;
+    PathMan* m = gPathMan;
     PathClient* found[0x200];
     const int n = FindMatchingClients(m, found, object, path);
     PathGroup* g = 0;
@@ -256,7 +256,7 @@ inline void PathGroup::Reset(void) {
 }
 
 inline PathMan::~PathMan(void) {
-    lbl_8055E984 = 0;
+    gPathMan = 0;
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
         delete c->follower;

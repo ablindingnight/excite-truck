@@ -169,7 +169,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern u8 lbl_8055E614;
 
 CarModel* gCarModels[8];
-CarTint lbl_80488668;
+CarTint gCarLighting;
 
 ModuleTag lbl_8055EBA8;
 extern const u32 lbl_8055EBB0 = MakeILPos(0xFFFF, 0);
@@ -207,13 +207,13 @@ static inline CarModel* CarAt(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 extern "C" {
 
 void fn_801EC1D4(void) {
-    lbl_80488668.c0 = 0x00555766;
-    lbl_80488668.c1 = 0x00FFF5D9;
+    gCarLighting.c0 = 0x00555766;
+    gCarLighting.c1 = 0x00FFF5D9;
 }
 
-CarTint* GetCarLighting(void) { return &lbl_80488668; }
+CarTint* GetCarLighting(void) { return &gCarLighting; }
 
-u32* fn_801EC204(void) { return &lbl_80488668.c1; }
+u32* fn_801EC204(void) { return &gCarLighting.c1; }
 
 static inline f32 Atan2F(f32 y, f32 x) { return (f32)atan2(y, x); }
 
@@ -356,7 +356,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     if (r->tag == 'PCAR') {
         SyncOptionBool(1, "draw_player_wheel", &drawWheel);
     }
-    if (r->tag == 'PCAR' && fn_801E87A8()->type == 0x180304) {
+    if (r->tag == 'PCAR' && GetWorldRaceOpts()->type == 0x180304) {
         lbl_8055EBC8 = this;
     }
 }
@@ -413,7 +413,7 @@ void UpdateCarLodBasedOnDistance(CarModel* m) {
     }
 }
 
-f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(lbl_80488668.alpha * m->car->alpha); }
+f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(gCarLighting.alpha * m->car->alpha); }
 
 int fn_801ECC8C(CarModel* m) {
     int r = 0;
@@ -450,9 +450,9 @@ void DrawCarModels(CarModel* m, u32 pass) {
             n++;
         }
     }
-    lbl_80488668.alpha = SetRenderLightScale(1.0f);
-    u32 c0 = SetRenderAmbientColor(lbl_80488668.c0);
-    u32 c1 = SetRenderLightColor(lbl_80488668.c1);
+    gCarLighting.alpha = SetRenderLightScale(1.0f);
+    u32 c0 = SetRenderAmbientColor(gCarLighting.c0);
+    u32 c1 = SetRenderLightColor(gCarLighting.c1);
     for (int i = 0; i < n; i++) {
         CarModel* c = list[i];
         u32 t = fn_801ECC8C(c);
@@ -502,7 +502,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
             RestoreStuntFog();
         }
     }
-    SetRenderLightScale(lbl_80488668.alpha);
+    SetRenderLightScale(gCarLighting.alpha);
     SetRenderLightColor(c1);
     SetRenderAmbientColor(c0);
 }
@@ -527,7 +527,7 @@ void fn_801ECFE0(CarModel* m) {
     }
     ApplyCarLightScale(m);
     BoneSurf* bs;
-    int mirror = (fn_801E87A8()->flags >> 1) & 1;
+    int mirror = (GetWorldRaceOpts()->flags >> 1) & 1;
     for (int i = 0; i < m->numBoneSurfs; i++) {
         bs = &m->boneSurfs[i];
         u32 mask = m->car->groupMask & bs->mask;
@@ -634,9 +634,9 @@ extern "C" void DrawDashboardOverlay(CarModel* m);
 
 void CarModel::PostDraw(void) {
     if (index == GetViewCar(-1) && fn_801E89C8(-1)) {
-        lbl_80488668.alpha = SetRenderLightScale(car->alpha);
+        gCarLighting.alpha = SetRenderLightScale(car->alpha);
         DrawDashboardOverlay(this);
-        SetRenderLightScale(lbl_80488668.alpha);
+        SetRenderLightScale(gCarLighting.alpha);
     }
 }
 

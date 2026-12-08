@@ -48,7 +48,7 @@ const char* GetOrdinalSuffix(s32 value);                          // ordinal suf
 void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
 void FormatIntegerBuffer(char* buf, s32 size, s32 value);             // format a score
 void FormatOutOfBoundsScore(char* buf, s32 size, s32 value);
-int fn_80179650(void);
+int GetPhysPlayerCount(void);
 int FindGradeForScore(s32 score);  // grade for a score
 }
 
@@ -146,7 +146,7 @@ struct RaceResults {
     ResultEntry e[8];  // offset 0x8
 };
 
-extern s32 lbl_8055E4D0;  // cars in the race
+extern s32 gCarBodyCount;  // cars in the race
 
 // Race event listeners BetaMaster registers itself with.
 
@@ -546,11 +546,11 @@ public:
 // Stunt events queued on a car's HUD, an intrusive list of them and an iterator.
 
 extern "C" {
-int fn_80176A1C(void);
+int GetPhysicsSpeedMode(void);
 f32 fn_80176A2C(void);
 }
 
-static inline int SlowMotion(void) { return fn_80176A1C() == 2; }
+static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == 2; }
 static inline f32 FrameDt(void) { return (SlowMotion() ? fn_80176A2C() : 1.0f) * 0.016683351f; }
 
 inline f32 Floor(f32 x) { return floor(x); }
@@ -915,7 +915,7 @@ class Body;
 
 extern "C" {
 CoinFrame CollectPickups(int player);
-int GetFrameCounter(void);
+int HasGreenFlagStarted(void);
 DeityCar* GetDeityCarByIndex(int id);
 DeityCar* GetDeityCar(int id);
 void TryShowPopup(int a, int b);
@@ -1079,7 +1079,7 @@ struct RaceTimer {
 };
 
 static inline void InitTimer(RaceTimer* t) {
-    t->limit = GetEvent(fn_801769CC()->event)->node->GetFloat("time_limit", 300.0f);
+    t->limit = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("time_limit", 300.0f);
     t->limit0 = t->limit;
     t->finishTimeout = GetDifficultyFloat("finish_timeout");
     t->tick = CreateSound2D("clocktick.sfx", 1);
@@ -1368,7 +1368,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
     cur = h->current;
     if (cur) {
         f32 now = GetWorldTime();
-        f32 age = (now - cur->GetStart()) * (fn_80176A1C() == 2 ? fn_80176A2C() : 1.0f);
+        f32 age = (now - cur->GetStart()) * (GetPhysicsSpeedMode() == 2 ? fn_80176A2C() : 1.0f);
         f32 fadeIn = Remap(0.5f, 1.1f, 0.0f, 1.0f, age);
         f32 fadeOut = Remap(1.1f, 1.25f, 0.0f, 1.0f, age);
         s32 n = RoundToNearestInt(cur->Value());
@@ -1508,7 +1508,7 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
         SafeSprintf(place.s, 0x14, "%d", p);
         suffix.Set(GetOrdinalSuffix(p));
     }
-    if (fn_80179650() == 1) {
+    if (GetPhysPlayerCount() == 1) {
         char buf[0x32];
         SafeSprintf(buf, sizeof(buf), "ResultsOverlay:FINISH_BONUS_%d", r->place);
         title.Set(GetLocalizedString(buf));
@@ -1610,7 +1610,7 @@ void CarResult::Finish(const BetaCar* c) {
 void CarResult::Compute(const BetaCar* c) {
     f32 left;
     score = dnf ? 0 : Round(c->score);
-    if (fn_80179650() > 1) {
+    if (GetPhysPlayerCount() > 1) {
         f32 t = SinceFinish(c);
         s32 b = table.index == 0 ? table.multiBase + (s32)(table.multiRate * t) : 0;
         if (b != bonus && c->hud && c->hud->bonusSnd) {
@@ -1766,7 +1766,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         }
     }
     rc = GetRaceCarRec(id);
-    if (GetFrameCounter() && !master->vf20(id)) {
+    if (HasGreenFlagStarted() && !master->vf20(id)) {
         shown = score;
         result.Compute(this);
         return;
@@ -2052,7 +2052,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
     s32 pts = Round(shown);
     int grade = FindGradeForScore(pts);
     int pal;
-    if (!IsTutorialTaskActive() && lbl_8055E4D0 > 1 && pts > shownInt && grade <= GetPassingGrade() && grade >= 0) {
+    if (!IsTutorialTaskActive() && gCarBodyCount > 1 && pts > shownInt && grade <= GetPassingGrade() && grade >= 0) {
         TextElem* t = l->Find("high_score_title");
         if (t) {
             f32 phase = 6.2831855f * countUp / 0.5f;
@@ -2079,7 +2079,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
     if (pal) {
         DrawBoostGauge(view);
     }
-    if (!pal || fn_80179650() > 1) {
+    if (!pal || GetPhysPlayerCount() > 1) {
         if (master->timer.b10 && master->timer.Finishing()) {
             TextElem* t;
             DrawTextElemDefault(l->Find("finish_timer_title"));
@@ -2351,7 +2351,7 @@ void fn_80167834(void);
 void InitRings(void);
 }
 
-BetaMaster* lbl_8055E268;
+BetaMaster* gBetaMaster;
 extern ILayout* gBetaLayout;
 extern ILayout* gBetaLayout2Player;
 extern ILayout* gBetaMultiLayout;
@@ -2360,7 +2360,7 @@ extern ILayout* gBetaResultsLayout2Player;
 extern s32 gBetaDigitFont;
 
 static inline void InitBeta(BetaMaster* m) {
-    lbl_8055E268 = m;
+    gBetaMaster = m;
     gBetaLayout = LoadOverlayLayout("betalyt.val");
     gBetaLayout2Player = LoadOverlayLayout("betalyt_2.val");
     gBetaMultiLayout = LoadOverlayLayout(IsWidescreen() ? "beta_multi_fs_ws.val" : "beta_multi_fs.val");
@@ -2414,7 +2414,7 @@ static inline void AwardCar(BetaCar* c, int id, int kind, f32 v) {
 extern "C" {
 
 void AwardBetaCar(int id, int kind, f32 v) {
-    BetaMaster* m = lbl_8055E268;
+    BetaMaster* m = gBetaMaster;
     if (m) {
         BetaCar* c = &m->cars[id];
         if (c) {
@@ -2425,7 +2425,7 @@ void AwardBetaCar(int id, int kind, f32 v) {
 }
 
 s32 fn_8014E708(int id) {
-    BetaMaster* m = lbl_8055E268;
+    BetaMaster* m = gBetaMaster;
     if (m) {
         return m->cars[id].meterObj->Total();
     }
@@ -2433,7 +2433,7 @@ s32 fn_8014E708(int id) {
 }
 
 void AddBetaRacePuddle(const f32* pos, f32 r) {
-    BetaMaster* m = lbl_8055E268;
+    BetaMaster* m = gBetaMaster;
     if (m) {
         m->puddles.Push(new ("puddle") Puddle(pos, r, 0));
     }
@@ -2551,7 +2551,7 @@ inline BetaMaster::~BetaMaster(void) {
     RemoveRaceListener(this);
     RemoveCarListener(this);
     RemovePhysicsListener(this);
-    lbl_8055E268 = 0;
+    gBetaMaster = 0;
     fn_80167838();
     ShutdownRings();
 }
@@ -2596,7 +2596,7 @@ inline void BetaMaster::vfF8(void) {
 }
 
 inline void FinishAnimation::Setup(void) {
-    bool multi = fn_80179650() > 1;
+    bool multi = GetPhysPlayerCount() > 1;
     int ws = IsWidescreen();
     int i;
     AnimBinding table[40] = {
@@ -2711,7 +2711,7 @@ inline void BetaMaster::LoadLevel(void) {
             DebugPrint("betarace: score_factor = %1.2f", scoreFactor);
         }
     }
-    ValueTable* triggerFile = TryLoadValueTable(GetEvent(fn_801769CC()->event)->node->GetString("trigger_file", "triggers.val"));
+    ValueTable* triggerFile = TryLoadValueTable(GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("trigger_file", "triggers.val"));
     if (triggerFile) {
         ValueNode* n;
         for (int triggerIndex = 0; (n = triggerFile->GetChild(triggerIndex)) != 0; triggerIndex++) {
@@ -2727,7 +2727,7 @@ inline void BetaMaster::LoadLevel(void) {
         loaded = 0;
     }
     if (!loaded) {
-        ValueNode* ev = GetEvent(fn_801769CC()->event)->node;
+        ValueNode* ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
         ValueNode* n;
         for (int fallbackIndex = 0; (n = ev->GetChildAt(fallbackIndex)) != 0; fallbackIndex++) {
             if (n->Has("bound0")) {
@@ -2848,7 +2848,7 @@ s32 GetUtilCenterline(void);
 void GetModelBox(s32 model, f32* box);
 TrackSample fn_80136594(s32 track, const f32* xz);  // idealline: returns the ILPos by value
 double acos(double x);
-s32 fn_801FB1F4(int a);
+s32 AllocObjectHandles(int a);
 s32 AddSolObj(BoxShape* v, const f32* m, s32 h);
 }
 
@@ -3054,7 +3054,7 @@ inline Pickup::Pickup(ValueNode* n) {
         // PROVISIONAL existing owner/frame overload with actual null/zero base fields; original overload unproven.
         vol = new ("spinvol") BoxShape(0, 0, 0.0f, 0.0f, hx, hy, hx);
         vol->SetSurface(1000);
-        hC0 = fn_801FB1F4(1);
+        hC0 = AllocObjectHandles(1);
         hB8 = AddSolObj(vol, m, hC0);
         BoxShape* shape = vol;
         shape->half.x = hx;
@@ -3113,7 +3113,7 @@ double floor(double x);
 double cos(double x);
 }
 
-extern s32 lbl_8055E4D0;  // cars in the race
+extern s32 gCarBodyCount;  // cars in the race
 extern f32 lbl_80559EC8;  // spin trigger wobble speed
 
 static inline void Rest(Token* b, const f32* m) {
@@ -3160,7 +3160,7 @@ static inline void UpdateBump(Token* b) {
         m[6] = s;
         m[7] = 0.0f;
         m[8] = c;
-        if (fn_801E87A8()->flags & 2) {
+        if (GetWorldRaceOpts()->flags & 2) {
             m[0] = -m[0];
             m[1] = -m[1];
             m[2] = -m[2];
@@ -3236,7 +3236,7 @@ inline void BetaMaster::vf0C(void) {
     lead = CalculateFrameTime();
     if (!b450 && lead < 8.0f) {
         b450 = 1;
-        if (preraceSnd && !IsTutorialTaskActive() && fn_80179650() == 1 && !fn_80009C84()) {
+        if (preraceSnd && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
             preraceSnd->Play();
         }
     }
@@ -3247,7 +3247,7 @@ inline void BetaMaster::vf0C(void) {
     if (coins.enabled) {
         UpdatePickups();
     }
-    for (int i = 0; i < lbl_8055E4D0; i++) {
+    for (int i = 0; i < gCarBodyCount; i++) {
         BetaCar* c = &cars[i];
         c->Update((PickupList*)&stars.a, (PuddleList*)&puddles.a);
         if (!IsCarFinished(i)) {
@@ -3273,12 +3273,12 @@ inline void BetaMaster::vf0C(void) {
             }
         } else if (GetRaceCarRec(i)->f1F0 == 0x50) {
             int j;
-            for (j = 0; j < fn_80179650(); j++) {
+            for (j = 0; j < GetPhysPlayerCount(); j++) {
                 if (i == GetPlayerCarIndex(j)) {
                     if (!c->result.dnf) {
                         c->Results(&anims[j]);
                     }
-                    if (anims[j].state == 2 && fn_80179650() > 1) {
+                    if (anims[j].state == 2 && GetPhysPlayerCount() > 1) {
                         if (timer.Extend()) {
                             c->result.SetFinish(timer.now);
                         } else {
@@ -3342,7 +3342,7 @@ inline int BetaMaster::vf54(int p) {
     if (IsTutorialTaskActive()) {
         return 0x5608;
     }
-    f = fn_80179650() > 1 ? 0x160B : 0x564B;
+    f = GetPhysPlayerCount() > 1 ? 0x160B : 0x564B;
     f &= ~0x40;
     return f;
 }
@@ -3716,7 +3716,7 @@ inline void DrawSpin(const VPos& pos, const Xform* src) {
     f32 rotationScale = 1.0f;
     ScaleRot(&b.r, rotationScale);
     ScaleRot(&a.r, rotationScale);
-    if (fn_801E87A8()->flags & 2) {
+    if (GetWorldRaceOpts()->flags & 2) {
         a.r.m[0][0] = -a.r.m[0][0];
         a.r.m[0][1] = -a.r.m[0][1];
         a.r.m[0][2] = -a.r.m[0][2];
@@ -3776,7 +3776,7 @@ inline int BetaMaster::vf58(void) { return 0; }
 
 inline int BetaMaster::vf68(void) const {
     int i;
-    fn_80179650();
+    GetPhysPlayerCount();
     for (i = 0; i < GetViewCount(); i++) {
         if (!cars[GetViewTargetCar(i)].result.dnf && anims[i].state != 2) {
             return 0;
@@ -3791,7 +3791,7 @@ inline int BetaMaster::vf5C(int view) const {
     // The slot is const in retail (the ring and zone masters only match as const methods), but this override
     // updates the cars and the finish animations, so it works through a non-const view of itself.
     BetaMaster* self = (BetaMaster*)this;
-    int n = fn_80179650();
+    int n = GetPhysPlayerCount();
     BetaCar* mine = &self->cars[GetViewTargetCar(view)];
     if (!mine->result.dnf) {
         BetaCar* c = &self->cars[GetViewCar(view)];
@@ -3956,7 +3956,7 @@ inline void BetaMaster::vfB8(ZoneResults* r) {
     GameMode::FillResults(r);
     DebugPrint("BetaRace: FillResults");
     c = cars;
-    for (i = 0; i < lbl_8055E4D0; i++) {
+    for (i = 0; i < gCarBodyCount; i++) {
         s32 t = c->result.total;
         res->e[i].score = t;
         DebugPrint("  car %d scored %d", i, t);
@@ -3984,7 +3984,7 @@ inline int BetaMaster::vf24(void) const {
         it++;
     }
     r = 0;
-    if (!any && GetFrameCounter()) {
+    if (!any && HasGreenFlagStarted()) {
         r = 1;
     }
     return r;
@@ -4067,8 +4067,8 @@ inline void BetaCar::Reset(void) {
     f5C = 0.0f;
     f60 = 0.0f;
     {
-        EventDesc* d = fn_801769CC();
-        EventDesc* e = fn_801769CC();
+        EventDesc* d = GetPhysicsRaceOpts();
+        EventDesc* e = GetPhysicsRaceOpts();
         HighScore* hs = StatsGetHighScore(IdentGetCurrentSlot(), e->event, d->difficulty, 0);
         if (hs) {
             shownInt = hs->score;
@@ -4152,7 +4152,7 @@ inline void BetaMaster::a2(void) {
     StopSound(timer.timeout);
     timer.b1C = 0;
     timer.limit = timer.limit0;
-    skipAt = GetEvent(fn_801769CC()->event)->node->GetFloat("early_finish_t", kBetaNegativeOne);
+    skipAt = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("early_finish_t", kBetaNegativeOne);
     for (i = 0; i < ARRAY_COUNT(anims); i++) {
         anims[i].Reset();
     }
@@ -4230,7 +4230,7 @@ inline void BetaMaster::InitCar(int i) {
         cars[i].tex[0] = LoadTextureByName("zonetex.tex", 0);
         cars[i].tex[1] = LoadTextureByName("zonetex4.tex", 0);
         {
-            const char* trackName = GetTrack(GetEvent(fn_801769CC()->event)->track)->name;
+            const char* trackName = GetTrack(GetEvent(GetPhysicsRaceOpts()->event)->track)->name;
             const char* star = "betatex2.tex";
             const char* set = 0;
             struct IconLookupBuffers {
@@ -4268,7 +4268,7 @@ inline void BetaMaster::InitCar(int i) {
 
 inline void BetaMaster::a1(void) {
     int i = 0;
-    nCars = lbl_8055E4D0;
+    nCars = gCarBodyCount;
     for (; i < nCars; i++) {
         InitCar(i);
     }
@@ -4281,15 +4281,15 @@ inline void BetaMaster::a1(void) {
         GetGroundHeightAt(t->pos[0], t->pos[2], &t->pos[1], 1);
     }
     {
-        EventDesc* d = fn_801769CC();
-        f32 lim = CalculateTimeLimit(fn_801769CC()->event, d->difficulty);
-        if (fn_801769CC()->flags & 1) {
+        EventDesc* d = GetPhysicsRaceOpts();
+        f32 lim = CalculateTimeLimit(GetPhysicsRaceOpts()->event, d->difficulty);
+        if (GetPhysicsRaceOpts()->flags & 1) {
             lim = 3600.0f;
         }
         timer.limit = lim;
         timer.limit0 = timer.limit;
     }
-    if (fn_80179650() > 1) {
+    if (GetPhysPlayerCount() > 1) {
         timer.finishTimeout = 30.99f;
     }
 }

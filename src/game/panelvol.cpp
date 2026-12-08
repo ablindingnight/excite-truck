@@ -100,8 +100,8 @@ struct Vec3C {
 
 ModuleTag lbl_8055E7B0;
 UnkStaticFFFF lbl_8055E7B8;
-s32 lbl_8055E7BC;  // bodies in the pool
-PanelVol* lbl_80437D48[16];
+s32 gPanelVolCount;  // bodies in the pool
+PanelVol* gPanelVols[16];
 
 extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
@@ -245,7 +245,7 @@ static inline void Orthonormalize(Mat3* m) {
 inline PanelVol::PanelVol(void) {
     owner = 0;
     model = -1;
-    lbl_80437D48[lbl_8055E7BC++] = this;
+    gPanelVols[gPanelVolCount++] = this;
     strip = CreatePSysObj(4, 6, 2);
 }
 
@@ -339,19 +339,19 @@ int ShedPanel(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const
     }
     PanelVol* p = 0;
     int i;
-    for (i = 0; i < lbl_8055E7BC; i++) {
-        if (lbl_80437D48[i]->owner == 0) {
-            p = lbl_80437D48[i];
+    for (i = 0; i < gPanelVolCount; i++) {
+        if (gPanelVols[i]->owner == 0) {
+            p = gPanelVols[i];
             break;
         }
     }
     if (!p) {
-        p = lbl_80437D48[0];
+        p = gPanelVols[0];
         f32 best = p->lastUsed;
-        for (i = 0; i < lbl_8055E7BC; i++) {
-            if (lbl_80437D48[i]->lastUsed <= best) {
-                best = lbl_80437D48[i]->lastUsed;
-                p = lbl_80437D48[i];
+        for (i = 0; i < gPanelVolCount; i++) {
+            if (gPanelVols[i]->lastUsed <= best) {
+                best = gPanelVols[i]->lastUsed;
+                p = gPanelVols[i];
             }
         }
     }
@@ -482,7 +482,7 @@ f32 fn_801C0178(void) { return gPhysicsTime; }
 }  // extern "C"
 
 PanelVol::~PanelVol(void) {
-    lbl_8055E7BC--;
+    gPanelVolCount--;
     DeletePSysObj(strip);
 }
 

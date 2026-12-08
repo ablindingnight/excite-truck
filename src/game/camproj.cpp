@@ -34,7 +34,7 @@ inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 ModuleTag lbl_8055EB50;
 u8 lbl_8055EB58;
 u8 lbl_8055EB59;
-ProjState lbl_8055EB60;
+ProjState gRaceCameraProjection;
 
 extern "C" {
 
@@ -65,10 +65,10 @@ void ResetCameraProjection(void) {
 void fn_801EA318(void) {}
 
 void InitRaceCameraProjection(int* event) {
-    lbl_8055EB60.farPlane = 2250.0f;
-    SetCameraFarPlane(lbl_8055EB60.farPlane);
-    lbl_8055EB60.large = GetEventSizeClass(*event) == 2;
-    SetupCameraProjection(1.0f, lbl_8055EB60.farPlane, DegToRad(37.5f));
+    gRaceCameraProjection.farPlane = 2250.0f;
+    SetCameraFarPlane(gRaceCameraProjection.farPlane);
+    gRaceCameraProjection.large = GetEventSizeClass(*event) == 2;
+    SetupCameraProjection(1.0f, gRaceCameraProjection.farPlane, DegToRad(37.5f));
     lbl_8055EB58 = 0;
     lbl_8055EB59 = 1;
 }
@@ -78,7 +78,7 @@ void fn_801EA38C(void) { fn_801EBC2C(); }
 void fn_801EA390(void) { ClearGrafLists(); }
 
 void fn_801EA394(void) {
-    if (lbl_8055EB60.large) {
+    if (gRaceCameraProjection.large) {
         SetRenderClearColor(0xFF000000);
     } else {
         SetRenderClearColor(0xFFC9C9EA);

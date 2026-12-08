@@ -89,7 +89,7 @@ const VecMatrix* fn_80288060(SmokeModel* model, int i);
 SmokeModel* GetEffectInfo(s32 i);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
-void fn_8028E584(void* e, const Vec* p, const Vec* v);
+void EmitParticles(void* e, const Vec* p, const Vec* v);
 void* memset(void* dst, int c, size_t n);
 }
 
@@ -227,9 +227,9 @@ void fn_80288A20(void) {
     }
 }
 
-void SpawnLargeFireSmoke(const Vec* p, const Vec* v) { fn_8028E584(gMiscSmokeManager->large, p, v); }
+void SpawnLargeFireSmoke(const Vec* p, const Vec* v) { EmitParticles(gMiscSmokeManager->large, p, v); }
 
-void SpawnSmallFireSmoke(const Vec* p, const Vec* v) { fn_8028E584(gMiscSmokeManager->small, p, v); }
+void SpawnSmallFireSmoke(const Vec* p, const Vec* v) { EmitParticles(gMiscSmokeManager->small, p, v); }
 
 void fn_80288A70(const void*, const Vec*, f32) {}
 
@@ -271,7 +271,7 @@ void EngineSmokeMan::Update(int i, int state) {
         p.x = p.x + c->pos.x;
         p.y = p.y + c->pos.y;
         p.z = p.z + c->pos.z;
-        fn_8028E584(light, &p, &c->vel);
+        EmitParticles(light, &p, &c->vel);
     } else if (state == 6 || state == 7) {
         const SmokeCar* c = GetEfxCar(i);
         Vec p;
@@ -279,7 +279,7 @@ void EngineSmokeMan::Update(int i, int state) {
         p.x = p.x + c->pos.x;
         p.y = p.y + c->pos.y;
         p.z = p.z + c->pos.z;
-        fn_8028E584(heavy, &p, &c->vel);
+        EmitParticles(heavy, &p, &c->vel);
     } else if (state == 10 || state == 11) {
         const SmokeCar* c = GetEfxCar(i);
         Vec p;
@@ -287,7 +287,7 @@ void EngineSmokeMan::Update(int i, int state) {
         p.x = p.x + c->pos.x;
         p.y = p.y + c->pos.y;
         p.z = p.z + c->pos.z;
-        fn_8028E584(fire, &p, &c->vel);
+        EmitParticles(fire, &p, &c->vel);
     }
 }
 
@@ -496,7 +496,7 @@ void ExhaustSmokeMan::Emit(void* e, int car, int part) {
     p.z = p.z + c->pos.z;
     MulVec(&d, &pt->basis[1], c->axes);
     TAddS(&d, &c->vel, &d, 1.75f);
-    fn_8028E584(e, &p, &d);
+    EmitParticles(e, &p, &d);
 }
 
 MiscSmokeMan::MiscSmokeMan(void) {
@@ -664,5 +664,5 @@ void RadiatorSmokeMan::Emit(int i) {
     d.x = d.x + c->vel.x;
     d.y = d.y + c->vel.y;
     d.z = d.z + c->vel.z;
-    fn_8028E584(emitter, &p, &d);
+    EmitParticles(emitter, &p, &d);
 }

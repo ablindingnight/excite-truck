@@ -108,7 +108,7 @@ void Mixer::vf38(void) {}
 
 extern "C" {
 
-void fn_80206550(s32 n) { gSoundManagerPtr->SetListenerCount(n); }
+void SetSoundListenerCount(s32 n) { gSoundManagerPtr->SetListenerCount(n); }
 
 void SetSoundListener(const Listener& l, int i) { gSoundManagerPtr->SetListener(l, i); }
 

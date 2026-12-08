@@ -179,7 +179,7 @@ void fn_801D09A8(u8* p, s32 id);
 void operator delete(void* p);
 void* operator new(unsigned long n, const char* tag);
 
-FencePole* lbl_80435628[64];
+FencePole* gFencePoles[64];
 
 // Cars, player cars, AI cars and network cars all carry a car tag.
 static inline int IsCar(u8* o) {
@@ -192,7 +192,7 @@ ModuleTag lbl_8055E5D8;
 UnkStaticFFFF lbl_8055E5E0;
 Obstacle* lbl_8055E5E4;
 s32 lbl_8055E5E8;
-s32 lbl_8055E5EC;
+s32 gFencePoleCount;
 s32 lbl_8055E5F0;
 
 // A body rotation (3x3) and position, copied separately from a placement record.
@@ -975,16 +975,16 @@ u8* CreateDynamicObstacle(void) { return (u8*)new ("DynamicObstacle") DynamicObs
 }  // extern "C"
 
 FencePole::FencePole(void) {
-    if (!lbl_8055E5EC) {
+    if (!gFencePoleCount) {
         lbl_8055E5F0 = 0;
     }
-    index = lbl_8055E5EC++;
-    lbl_80435628[index] = this;
+    index = gFencePoleCount++;
+    gFencePoles[index] = this;
     ropeIndex = -1;
 }
 
 FencePole::~FencePole(void) {
-    if (--lbl_8055E5EC == 0 && lbl_8055E5F0) {
+    if (--gFencePoleCount == 0 && lbl_8055E5F0) {
         DeletePSysObj((u8*)lbl_8055E5F0);
         lbl_8055E5F0 = 0;
     }
@@ -1001,7 +1001,7 @@ void FencePole::Init(BodyDesc* d) {
     this->prev = 0;
     if (idx > 0) {
         int last = idx - 1;
-        FencePole* prev = lbl_80435628[last];
+        FencePole* prev = gFencePoles[last];
         if (PSVECSquareDistance((const Vec*)&prev->mtx.pos, (const Vec*)&mtx.pos) < 16.0f) {
             this->prev = prev;
             DebugPrint("fencepole: binding to %p", prev);
@@ -1012,7 +1012,7 @@ void FencePole::Init(BodyDesc* d) {
 extern "C" {
 
 void CreateObstacleParticles(void) {
-    s32 n = lbl_8055E5EC;
+    s32 n = gFencePoleCount;
     if (n > 0) {
         s32 t = n * 5;
         lbl_8055E5F0 = CreatePSysObj(t, t - 1, n);
@@ -1053,15 +1053,15 @@ void InitPSys(s32 sys, int nv, FenceVert* v, int ne, FenceEdge* e, int np, Fence
 
 void FencePole::Reset(void) {
     Obstacle::Reset();
-    if (index == lbl_8055E5EC - 1 && lbl_8055E5F0) {
+    if (index == gFencePoleCount - 1 && lbl_8055E5F0) {
         FenceVert verts[320];
         FenceEdge edges[320];
         FencePin pins[64];
         int nv = 0;
         int ne = 0;
         int np = 0;
-        for (int i = 0; i < lbl_8055E5EC; i++) {
-            FencePole* o = lbl_80435628[i];
+        for (int i = 0; i < gFencePoleCount; i++) {
+            FencePole* o = gFencePoles[i];
             ValVec3 a;
             ToWorld(&a, &o->restPose, (ValVec3*)o->anchor);
             if (o->prev) {
@@ -1201,10 +1201,10 @@ void SampleFenceRopePoints(void) {
         FenceMsg m;
         s32 n = 0x13C;
         StepPSysAndGetPoints((PSys*)lbl_8055E5F0, (RVec3*)out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
-        for (int i = 0; i < lbl_8055E5EC; i++) {
+        for (int i = 0; i < gFencePoleCount; i++) {
             FencePole* next;
             FencePole* post;
-            post = lbl_80435628[i];
+            post = gFencePoles[i];
             next = post->prev;
             if (next) {
                 int first = next->ropeIndex;

@@ -68,5 +68,5 @@ struct WorldState {
 };
 
 
-extern "C" WorldState* fn_801E7E34(void);
+extern "C" WorldState* GetWorld(void);
 #endif

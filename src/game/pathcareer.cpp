@@ -9,10 +9,10 @@
 
 ModuleTag lbl_8055F660;
 UnkStatic123s lbl_804B2FC0;
-static CareerSave lbl_804B2FD8[4];
+static CareerSave gCareerSaves[4];
 UnkStatic7F lbl_8055F668;
 u8 lbl_8055F66C;  // running
-s32 lbl_8055C790 = -1;
+s32 gCareerPassingGrade = -1;
 
 extern "C" {
 
@@ -22,7 +22,7 @@ void ClearSlotData(int slot) {
         break;
     case 0:
     case 2:
-        memset(lbl_804B2FD8, 0, sizeof(lbl_804B2FD8));
+        memset(gCareerSaves, 0, sizeof(gCareerSaves));
         break;
     }
 }
@@ -31,13 +31,13 @@ void ClearCareerSlot(int slot, int ok) {
     switch (ok) {
     case 0:
         DebugPrint("PathCareer: Identity called to say that %d was cleared", slot);
-        memset(&lbl_804B2FD8[slot], 0, sizeof(CareerSave));
+        memset(&gCareerSaves[slot], 0, sizeof(CareerSave));
         break;
     }
 }
 
 void CalculateCareerPoints(void) {
-    CareerSave* s = &lbl_804B2FD8[IdentGetCurrentSlot()];
+    CareerSave* s = &gCareerSaves[IdentGetCurrentSlot()];
     s->points = 0;
     for (int i = 0; i < 3; i++) {
         s32 total, max;
@@ -56,7 +56,7 @@ void CalculateCareerPoints(void) {
 }
 
 void RegisterCareerCallbacks(void) {
-    AddMemCardChunk('PCRR', 1, lbl_804B2FD8, sizeof(lbl_804B2FD8), ClearSlotData);
+    AddMemCardChunk('PCRR', 1, gCareerSaves, sizeof(gCareerSaves), ClearSlotData);
     IdentRegisterCallback(ClearCareerSlot);
 }
 
@@ -162,11 +162,11 @@ void fn_8027DE6C(void) {
     CalculateCareerPoints();
 }
 
-s32 GetCareerSlotPoints(int slot) { return lbl_804B2FD8[slot].points; }
+s32 GetCareerSlotPoints(int slot) { return gCareerSaves[slot].points; }
 
 s32 GetCurrentSlotPoints(void) { return GetCareerSlotPoints(IdentGetCurrentSlot()); }
 
-s32 GetCourseId(void) { return lbl_8055C790; }
+s32 GetCareerPassingGrade(void) { return gCareerPassingGrade; }
 
 void fn_8027DED8(int, struct Damage*) {}
 
@@ -255,14 +255,14 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
         int lim = fn_8027DE68(0) == 0;
         AchSetScoreLimiter(lim);
         if (path->Get(bi)->Unlocked()) {
-            lbl_8055C790 = 0;
+            gCareerPassingGrade = 0;
         } else {
-            lbl_8055C790 = path->Get(bi)->Get(ci)->Passing();
+            gCareerPassingGrade = path->Get(bi)->Get(ci)->Passing();
         }
         u8 out[0xB0];
         memset(out, 0, sizeof(out));
         fn_8027E024(out, sel, which);
-        lbl_8055C790 = -1;
+        gCareerPassingGrade = -1;
         ClearPlayer(0);
         AchSetScoreLimiter(0);
         path = getPath(which);

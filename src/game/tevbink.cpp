@@ -610,7 +610,7 @@ struct BinkMovie {
 };
 
 ModuleTag lbl_8055FEE0;
-SimpleHeap* lbl_8055FEE8;
+SimpleHeap* gBinkHeap;
 u8* gBinkMemory;
 
 extern "C" {
@@ -625,10 +625,10 @@ BinkMovie* CreateBinkMovie(void) {
 
 void DeleteBinkMovie(BinkMovie* m) { operator delete(fn_802E0BA4(m)); }
 
-void* AllocateMemory(u32 size) { return lbl_8055FEE8->Alloc(size); }
+void* AllocateMemory(u32 size) { return gBinkHeap->Alloc(size); }
 
 void FreeHeapBlock(void* p) {
-    SimpleHeap* h = lbl_8055FEE8;
+    SimpleHeap* h = gBinkHeap;
     HeapBlock* b = (HeapBlock*)((u8*)p - (h->align + 1));
     int merged;
     HeapBlock** m;
@@ -722,12 +722,12 @@ void InitializeBinkAudioMemory(void) {
         h->free = b;
         h->active = 1;
     }
-    lbl_8055FEE8 = h;
+    gBinkHeap = h;
 }
 
 void fn_802E1058(void) {
-    delete lbl_8055FEE8;
-    lbl_8055FEE8 = 0;
+    delete gBinkHeap;
+    gBinkHeap = 0;
     delete[] gBinkMemory;
     gBinkMemory = 0;
 }

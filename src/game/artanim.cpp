@@ -176,11 +176,11 @@ extern f32 gPhysicsTime;  // race clock
 
 ModuleTag lbl_8055F930;
 UnkStatic7F lbl_8055F938;
-s32 lbl_8055F93C;  // cached animation count
+s32 gArtAnimCount;  // cached animation count
 s32 gArtTimingSelection;  // debug selection
-u32 lbl_8055F944;  // debug start time
+u32 gArtTimingStart;  // debug start time
 u32 lbl_8055F948;  // debug pause offset
-bool lbl_8055F94C;  // debug clock running
+bool gArtTimingRunning;  // debug clock running
 ArtAnim* gArtAnims[64];
 
 extern "C" {
@@ -262,14 +262,14 @@ f32 GetArtNodeTime(ArtNode* n, ArtNode* named, const f32* base) {
 f32 fn_802AC454(ArtNode* n, ArtNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
 
 void ResetArtTiming(void) {
-    lbl_8055F93C = 0;
-    lbl_8055F944 = GetMilliseconds();
+    gArtAnimCount = 0;
+    gArtTimingStart = GetMilliseconds();
     lbl_8055F948 = 0;
     gArtTimingSelection = 0;
-    lbl_8055F94C = 1;
+    gArtTimingRunning = 1;
 }
 
-void fn_802AC49C(void) { lbl_8055F93C = 0; }
+void fn_802AC49C(void) { gArtAnimCount = 0; }
 
 // A point built in place by a constructor (as XP in interlude): the default of a GetPointOr call. Name unproven.
 struct ArtXY : ValPoint {
@@ -518,7 +518,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
     }
     ReadArtNodeFloat((ArtNode*)named, "__anim_end__", &a->length);
     FreeValueTable(t);
-    gArtAnims[lbl_8055F93C++] = a;
+    gArtAnims[gArtAnimCount++] = a;
     return a;
 }
 
@@ -532,7 +532,7 @@ void ReleaseArtAnim(ArtAnim* a) {
     if (--a->refs > 0) {
         return;
     }
-    lbl_8055F93C--;
+    gArtAnimCount--;
     int i;
     for (i = 0; i < a->nElems; i++) {
         AnimElem* e = &a->elems[i];
@@ -719,21 +719,21 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
 
 void DrawArtAnimViewer(void) {
     u32 now = GetMilliseconds();
-    if (lbl_8055F94C) {
-        lbl_8055F944 = now - lbl_8055F948;
+    if (gArtTimingRunning) {
+        gArtTimingStart = now - lbl_8055F948;
     }
-    f32 t = 0.001f * (s32)(now - lbl_8055F944);
+    f32 t = 0.001f * (s32)(now - gArtTimingStart);
     BeginUIText();
     DrawUIRect(0, 0, 300, 50, 0xC0000000);
     int valid = 0;
-    if (gArtTimingSelection >= 0 && gArtTimingSelection < lbl_8055F93C) {
+    if (gArtTimingSelection >= 0 && gArtTimingSelection < gArtAnimCount) {
         valid = 1;
     }
     DrawUITextF(10, 10, 0xC0FFFFFF, "ANIM: %d      %s", gArtTimingSelection,
                 valid ? gArtAnims[gArtTimingSelection]->name : "");
     DrawUITextF(10, 30, 0xC0FFFFFF, "t: %1.1f", t);
     fn_802389E4();
-    if (gArtTimingSelection >= 0 && gArtTimingSelection < lbl_8055F93C) {
+    if (gArtTimingSelection >= 0 && gArtTimingSelection < gArtAnimCount) {
         DrawArtAnim(gArtAnims[gArtTimingSelection], t, 0);
     }
 }
@@ -746,18 +746,18 @@ int HandleArtTimingKey(int key) {
         return 1;
     }
     case ']': {
-        int last = lbl_8055F93C - 1;
+        int last = gArtAnimCount - 1;
         gArtTimingSelection = MIN(last, gArtTimingSelection + 1);
         return 1;
     }
     case '"':
-        lbl_8055F944 = GetMilliseconds();
+        gArtTimingStart = GetMilliseconds();
         lbl_8055F948 = 0;
         return 1;
     case '\'':
-        lbl_8055F94C = !lbl_8055F94C;
-        if (lbl_8055F94C) {
-            lbl_8055F948 = GetMilliseconds() - lbl_8055F944;
+        gArtTimingRunning = !gArtTimingRunning;
+        if (gArtTimingRunning) {
+            lbl_8055F948 = GetMilliseconds() - gArtTimingStart;
         }
         return 1;
     }

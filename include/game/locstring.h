@@ -1,7 +1,7 @@
 #ifndef GAME_LOCSTRING_H
 #define GAME_LOCSTRING_H
 // A localised string looked up by key and cached (locale.cpp): Get() re-fetches the text after a language
-// change (lbl_8055E044 counts them). One declaration for every unit (port ODR work, 2026-11-16).
+// change (gLocaleVersion counts them). One declaration for every unit (port ODR work, 2026-11-16).
 #include "game/common.h"
 
 class LocString {
@@ -16,20 +16,20 @@ public:
     u32 version;       // offset 0x8: the localisation version the text was fetched for
 };
 
-extern u32 lbl_8055E044;  // localisation version (locale.cpp)
+extern u32 gLocaleVersion;  // localisation version (locale.cpp)
 extern "C" void ResolveLocString(LocString* s);  // fetches the text again
 
 inline void LocString::Refresh(void) { ResolveLocString(this); }
 
 inline const char* LocString::Get(void) {
-    if (version != lbl_8055E044) {
+    if (version != gLocaleVersion) {
         ResolveLocString(this);
     }
     return text;
 }
 
 inline void LocString::Update(void) {
-    if (version != lbl_8055E044) {
+    if (version != gLocaleVersion) {
         ResolveLocString(this);
     }
 }

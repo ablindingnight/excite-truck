@@ -95,10 +95,10 @@ void GamePanic(const char* fmt, ...);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 f32 gHeightMorphWeights[75];          // layer weights
-f32 lbl_804425DC[75];          // layer weights for the second query
-u16 lbl_80442708[96][96];      // tile index (0xFFFF: none)
+f32 gHeightMorphSpeeds[75];          // layer weights for the second query
+u16 gHeightTileMap[96][96];      // tile index (0xFFFF: none)
 FakeField gFakeHeightfield;
-Deform lbl_80446F18[0x2000];
+Deform gHeightDeforms[0x2000];
 
 ModuleTag lbl_8055E988;
 GroundHeader* gTrackGround;
@@ -107,7 +107,7 @@ s32 lbl_8055E998;
 s32 gGroundTileOriginX;              // tile origin x
 s32 gGroundTileOriginZ;              // tile origin z
 u8 lbl_8055E9A4;               // loaded
-s32 lbl_8055E9A8[2];           // deform count
+s32 gHeightDeformCount[2];           // deform count
 
 static inline GTile* TileAt(GroundHeader* g, int tx, int tz) {
     int ix = tx - gGroundTileOriginX;
@@ -118,7 +118,7 @@ static inline GTile* TileAt(GroundHeader* g, int tx, int tz) {
     if (ix >= 96 || iz >= 96) {
         return 0;
     }
-    u16 i = lbl_80442708[ix][iz];
+    u16 i = gHeightTileMap[ix][iz];
     if (i == 0xFFFF) {
         return 0;
     }
@@ -375,7 +375,7 @@ void FixupGround(GroundHeader* g) {
     g->layers = (GLayer*)((u8*)g + (u32)g->layers);
     g->items = (GItem*)((u8*)g + (u32)g->items);
     g->runs = (u8*)g + (u32)g->runs;
-    memset(lbl_80442708, -1, sizeof(lbl_80442708));
+    memset(gHeightTileMap, -1, sizeof(gHeightTileMap));
     gGroundTileOriginZ = 0;
     gGroundTileOriginX = 0;
     int minZ = 0;
@@ -414,7 +414,7 @@ void FixupGround(GroundHeader* g) {
         if (t->x < gGroundTileOriginX || t->z < gGroundTileOriginZ || t->x - gGroundTileOriginX >= 96 || t->z - gGroundTileOriginZ >= 96) {
             GamePanic("ground: out of range tile %d, %d (%d x %d)", t->x - gGroundTileOriginX, t->z - gGroundTileOriginZ, 96, 96);
         }
-        lbl_80442708[t->x - gGroundTileOriginX][t->z - gGroundTileOriginZ] = i;
+        gHeightTileMap[t->x - gGroundTileOriginX][t->z - gGroundTileOriginZ] = i;
     }
     for (i = 0; i < g->numLayers; i++) {
         GLayer* l = &g->layers[i];
@@ -556,13 +556,13 @@ f32 fn_801DCEC0(s16, f32, f32) { return 1.0f; }  // carbody passes (hint id, x, 
 
 void SetHeightMorphWeight(int i, f32 w) { gHeightMorphWeights[i] = w; }
 
-void fn_801DCEDC(int i, f32 w) { lbl_804425DC[i] = w; }
+void SetHeightMorphSpeed(int i, f32 w) { gHeightMorphSpeeds[i] = w; }
 
 void fn_801DCEF0(int) {}
 
-void ResetHeightDeforms(void) { lbl_8055E9A8[0] = 0; }
+void ResetHeightDeforms(void) { gHeightDeformCount[0] = 0; }
 
-void fn_801DCF00(void) { lbl_8055E9A8[0] = 0; }
+void fn_801DCF00(void) { gHeightDeformCount[0] = 0; }
 
 f32 GetTerrainHeightOrDefault(f32 x, f32 z) {
     f32 h = -1000.0f;
@@ -653,7 +653,7 @@ f32 fn_801DCF48(ValVec3* normal, f32 x, f32 z) {
 static inline f64 DAbs(f64 x) { return __fabs(x); }  // name unproven
 
 void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
-    Deform* d = &lbl_80446F18[lbl_8055E9A8[0]++];
+    Deform* d = &gHeightDeforms[gHeightDeformCount[0]++];
     d->out = out;
     f32 base = GetTerrainHeightOrDefault(x, z);
     f32 saved[75];
@@ -707,13 +707,13 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
         }
     }
     if (!any) {
-        lbl_8055E9A8[0]--;
+        gHeightDeformCount[0]--;
     }
 }
 
 void fn_801DD808(void) {
-    Deform* d = lbl_80446F18;
-    for (int i = 0; i < lbl_8055E9A8[0]; i++, d++) {
+    Deform* d = gHeightDeforms;
+    for (int i = 0; i < gHeightDeformCount[0]; i++, d++) {
         f32 v = d->base;
         for (int j = 0; j < 3; j++) {
             v += d->terms[j].k * gHeightMorphWeights[d->terms[j].weight];
@@ -799,7 +799,7 @@ f32 fn_801DDC8C(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unu
         GLayer* l = &gTrackGround->layers[li];
         for (;;) {
             f32 v = l->base + l->scale * l->h[lx][lz];
-            h += v * lbl_804425DC[l->weight];
+            h += v * gHeightMorphSpeeds[l->weight];
             if (l->next < 0) {
                 break;
             }

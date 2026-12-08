@@ -59,7 +59,7 @@ int IsWidescreen(void);
 void StartGxBlink(int x, int y, int w, int h);
 void fn_802ECC18(int a);
 void ShowKioskLoadScreen(int track, int eve, int difficulty);
-void fn_8020A634(void);
+void StopMusicTrack(void);
 void UnloadAllSlotPaths(void);
 void UIEnd(void);
 void fn_800126B4(RaceSetup* rs, DAVMap* dav, int a, int b);
@@ -128,7 +128,7 @@ void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
     fn_802ECC18(0);
     ShowKioskLoadScreen(track, eve, difficulty);
     fn_8023B77C();
-    fn_8020A634();
+    StopMusicTrack();
     UnloadAllSlotPaths();
     UIEnd();
     SetRaceTrackFromEvent(rs, track, eve);

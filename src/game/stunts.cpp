@@ -45,7 +45,7 @@ void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
 // below), as (NearZero)(x) so the macro does not expand: an inline NearZero function expands at every call
 // (asmcmp: 11 functions change).
 extern "C++" int NearZero(f32 x);
-int fn_80179650(void);
+int GetPhysPlayerCount(void);
 int IsReplayPlaying(void);
 int IsCarFinished(int id);
 int IsCarRacing(int id);
@@ -125,7 +125,7 @@ const char* gStuntFinalStatsLabels[15] = {
 ModuleTag lbl_8055E280;
 UnkStatic7F lbl_8055E288;
 f32 lbl_8042FD08[8];  // per-car score scale
-static FixedList<StuntWatcher*, 8> lbl_8042FD34;
+static FixedList<StuntWatcher*, 8> gStuntWatchers;
 
 
 // One car's stunt meter (betarace's Meter): the tracker array below and every tracker implement it.
@@ -514,7 +514,7 @@ public:
     AirTracker(StuntFactory* h, int c, struct CountSound* cs);
     virtual f32 Points(int rank) const {
         f32 p = Tracker::Points(rank);
-        if (fn_801769CC()->type & 0x200000) {
+        if (GetPhysicsRaceOpts()->type & 0x200000) {
             if (b271) {
                 return p * (b270 ? 2.0f : 1.0f);
             }
@@ -627,7 +627,7 @@ inline void TimedTracker::StopTimed(const RaceCarRec* rc, int achievement) {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
-    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
         AchievementsAdd(achievement, n);
     }
 }
@@ -1011,7 +1011,7 @@ inline void CloseCallTracker::Stop(const RaceCarRec* rc) {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
-    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
         AchievementsAdd(4, n);
     }
 }
@@ -1228,7 +1228,7 @@ public:
             int last = ranks.a.count - 1;
             n = ranks.a.data[last].scored;
         }
-        if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
+        if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
             AchievementsAdd(7, n);
         }
     }
@@ -1662,7 +1662,7 @@ inline void RingTracker::Stop(const RaceCarRec* rc) {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
-    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
         AchievementsAdd(6, n);
     }
 }
@@ -2004,23 +2004,23 @@ extern "C" {
 
 void NotifyAllRacers(s32 type, int car, int rank) {
     int i;
-    for (i = 0; i < lbl_8042FD34.a.count; i++) {
-        lbl_8042FD34.a.data[i]->Notify(type, car, rank);
+    for (i = 0; i < gStuntWatchers.a.count; i++) {
+        gStuntWatchers.a.data[i]->Notify(type, car, rank);
     }
 }
 
 void AddStuntWatcher(StuntWatcher* w) {
-    StuntWatcher** d = lbl_8042FD34.a.data;
-    int n = lbl_8042FD34.a.count++;
+    StuntWatcher** d = gStuntWatchers.a.data;
+    int n = gStuntWatchers.a.count++;
     d[n] = w;
 }
 
 void RemoveStuntWatcher(StuntWatcher* w) {
-    int k = lbl_8042FD34.Find(w);
+    int k = gStuntWatchers.Find(w);
     if (k == -1) {
         return;
     }
-    lbl_8042FD34.Remove(k);
+    gStuntWatchers.Remove(k);
 }
 
 int FindStuntTypeByName(const char* name) {

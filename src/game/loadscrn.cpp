@@ -19,7 +19,7 @@ struct LoadView {
 extern "C" {
 f32 GetMenuMusicVolume(void);
 void SetMusicPlayerVolume(f32 volume);
-void fn_8020A634(void);
+void StopMusicTrack(void);
 void WaitForResourceSet(const char* name);
 s32 GetMilliseconds(void);
 int IsHomeButtonActive(void);
@@ -96,7 +96,7 @@ void LoadScreenState::Enter(void) {
 
 void LoadScreenState::Exit(void) {
     LoadingStop3();
-    fn_8020A634();
+    StopMusicTrack();
     SetMusicPlayerVolume(volume);
 }
 

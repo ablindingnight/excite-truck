@@ -161,7 +161,7 @@ inline void TechDemoMaster::a1(void) {
     int start;
     ActZone* zone;
     f32* p;
-    ValueNode* vals = GetEvent(fn_801769CC()->event)->node;
+    ValueNode* vals = GetEvent(GetPhysicsRaceOpts()->event)->node;
     int i;
     ValueNode* n;
     for (i = 0; (n = vals->GetChildAt(i)) != 0; i++) {

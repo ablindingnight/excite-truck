@@ -31,7 +31,7 @@ void GamePanic(const char* fmt, ...);
 ModuleTag lbl_8055EAA0;
 s32 gTriStripVertexCount;  // vertices
 s32 gTriStripIndexCount;  // indices
-s32 lbl_8055EAB0;  // mode
+s32 gTriStripMode;  // mode
 
 TVtx gTriStripVertices[60];
 u16 gTriStripIndices[174];
@@ -71,7 +71,7 @@ void FlushTriStrip(void) {
 int BeginTriStrip(int) {
     gTriStripVertexCount = 0;
     gTriStripIndexCount = 0;
-    lbl_8055EAB0 = 1;
+    gTriStripMode = 1;
     return 1;
 }
 
@@ -93,7 +93,7 @@ int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
 
 void EndTriStrip(void) {
     FlushTriStrip();
-    lbl_8055EAB0 = 0;
+    gTriStripMode = 0;
 }
 
 int BeginPrecipStrip(int unused, const ValVec3* dir, f32 width, u8 alpha) {
@@ -105,7 +105,7 @@ int BeginPrecipStrip(int unused, const ValVec3* dir, f32 width, u8 alpha) {
     }
     lbl_80487C78.dir = *dir;
     lbl_80487C78.half = 0.5f * width;
-    lbl_8055EAB0 = 2;
+    gTriStripMode = 2;
     return 1;
 }
 
@@ -143,7 +143,7 @@ void fn_801E5174(f32 x, f32 y, f32 z) {
 
 void EndTriStripSprites(void) {
     FlushTriStrip();
-    lbl_8055EAB0 = 0;
+    gTriStripMode = 0;
 }
 
 int InitSkidSpline(int max, int subdiv, f32 scale) {
@@ -154,7 +154,7 @@ int InitSkidSpline(int max, int subdiv, f32 scale) {
     s->count = 0;
     s->subdiv = subdiv + 1;
     s->scale = scale;
-    lbl_8055EAB0 = 3;
+    gTriStripMode = 3;
     return 1;
 }
 
@@ -247,7 +247,7 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
 
 void fn_801E58FC(void) {
     FlushTriStrip();
-    lbl_8055EAB0 = 0;
+    gTriStripMode = 0;
 }
 
 }  // extern "C"

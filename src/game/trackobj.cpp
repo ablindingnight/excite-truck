@@ -451,17 +451,17 @@ static inline u32 InitialSegment() { return 0x7F000000; }
 static const u32 lbl_8055EC30 = InitialSegment();
 static const f32 lbl_8055EC34 = QuarterPi();
 RVec3 lbl_80488898(0.0f, 0.0f, 0.0f);
-ObjDesc* lbl_8055EC38;
+ObjDesc* gObjDescs;
 u8 lbl_8055EC3C;
 EWState lbl_8055EC40;
 u8 lbl_8055EC42;
-ClassFile* lbl_8055EC44;
+ClassFile* gClassFiles;
 StaticObject* lbl_8055EC48;
 StaticOb* lbl_8055EC4C;
-StaticOb* lbl_8055EC50;
+StaticOb* gStaticObjects;
 StaticOb** gSortedStaticObjects;
 s32 gStaticObjectCount;
-TrackAnimObj* lbl_8055EC5C;
+TrackAnimObj* gTrackAnimObjects;
 TrackAnimObj* lbl_8055EC60;
 s32 lbl_8055EC64;
 ValueNode* gAnimObjectProperties;
@@ -919,7 +919,7 @@ void AddObjDesc(ObjDesc** list, ObjDesc* d);
 
 ObjDesc* RegisterObjDesc(ValueNode* vn) {
     ObjDesc* d = ParseObjectDescription(vn, 0, 1);
-    AddObjDesc(&lbl_8055EC38, d);
+    AddObjDesc(&gObjDescs, d);
     return d;
 }
 
@@ -939,8 +939,8 @@ void LoadClassFile(const char* fmt, ...) {
     vsprintf(buf, fmt, ap);
     ClassFile* e = new ("class_file") ClassFile(buf);
     if (e->table) {
-        e->next = lbl_8055EC44;
-        lbl_8055EC44 = e;
+        e->next = gClassFiles;
+        gClassFiles = e;
     } else {
         delete e;
     }
@@ -948,7 +948,7 @@ void LoadClassFile(const char* fmt, ...) {
 
 ValueNode* FindNamedValueNode(int (*pred)(ValueNode*), const char* name) {
     ValueNode* n = 0;
-    ClassFile* e = lbl_8055EC44;
+    ClassFile* e = gClassFiles;
     while (!n && e) {
         int i = 0;
         while ((n = e->table->GetChild(i)) != 0) {
@@ -971,7 +971,7 @@ ValueNode* FindObjectPropertiesNode(const char* name) { return FindNamedValueNod
 
 ObjDesc* FindOrCreateObjDesc(const char* name) {
     ObjDesc* d;
-    for (d = lbl_8055EC38; d; d = d->next) {
+    for (d = gObjDescs; d; d = d->next) {
         if (strcasecmp(name, d->name) == 0) {
             break;
         }
@@ -1087,7 +1087,7 @@ void CountAndSortStaticObjects(void) {
             gStaticObjectCount++;
         }
     }
-    for (StaticOb* o = lbl_8055EC50; o; o = o->next) {
+    for (StaticOb* o = gStaticObjects; o; o = o->next) {
         if (o->id >= 0) {
             gStaticObjectCount++;
         }
@@ -1100,7 +1100,7 @@ void CountAndSortStaticObjects(void) {
                 gSortedStaticObjects[n++] = o;
             }
         }
-        for (StaticOb* o = lbl_8055EC50; o; o = o->next) {
+        for (StaticOb* o = gStaticObjects; o; o = o->next) {
             if (o->id >= 0) {
                 gSortedStaticObjects[n++] = o;
             }
@@ -1146,14 +1146,14 @@ int AllPlayerVehiclesFlagged(RaceDesc* r) {
 }
 
 void InitTrackObjects(RaceDesc* r) {
-    lbl_8055EC38 = 0;
+    gObjDescs = 0;
     LoadClassFile("race.res/obstacle.val");
     LoadClassFile("%s.trk/obstacle.val", r);
     LoadClassFile("trackwob.val");
     LoadClassFile("treeclass.val");
     lbl_8055EC4C = 0;
     lbl_8055EC3C = 1;
-    lbl_8055EC50 = 0;
+    gStaticObjects = 0;
     gSortedStaticObjects = 0;
     gStaticObjectCount = 0;
     lbl_8055EC42 = AllPlayerVehiclesFlagged(r);
@@ -1182,11 +1182,11 @@ void ShutdownTrackObjects(void) {
         delete[] gSortedStaticObjects;
     }
     DeleteStaticObList(&lbl_8055EC4C);
-    DeleteStaticObList(&lbl_8055EC50);
-    ClearAnimationObjectList(&lbl_8055EC5C);
+    DeleteStaticObList(&gStaticObjects);
+    ClearAnimationObjectList(&gTrackAnimObjects);
     ClearAnimationObjectList(&lbl_8055EC60);
-    FreeObjDescs(&lbl_8055EC38);
-    DeleteClassFileList(&lbl_8055EC44);
+    FreeObjDescs(&gObjDescs);
+    DeleteClassFileList(&gClassFiles);
     ClearSoundList(&lbl_8055EC6C);
 }
 
@@ -1236,10 +1236,10 @@ void ResetTrackObjects(void) {
     for (o = lbl_8055EC4C; o; o = o->next) {
         o->visible = 1;
     }
-    for (o = lbl_8055EC50; o; o = o->next) {
+    for (o = gStaticObjects; o; o = o->next) {
         o->visible = 1;
     }
-    for (a = lbl_8055EC5C; a; a = a->next) {
+    for (a = gTrackAnimObjects; a; a = a->next) {
         if (a->count > 0) {
             StartAnim(a);
         }
@@ -1259,7 +1259,7 @@ void UpdateTrackAnimsAndSounds(void) {
     f32 dt = GetWorldFrameTime();
     TrackAnimObj* a;
     EWSound* s;
-    for (a = lbl_8055EC5C; a; a = a->next) {
+    for (a = gTrackAnimObjects; a; a = a->next) {
         int near = PSVECSquareDistance(&GetViewCamera(0)->origin, &a->frame.origin) < a->liveRad2;
         int act;
         int state = a->state;
@@ -1309,12 +1309,12 @@ void UpdateTrackAnimsAndSounds(void) {
 void fn_801FA550(void) {
     StaticOb* o;
     TrackAnimObj* a;
-    for (o = lbl_8055EC50; o; o = o->next) {
+    for (o = gStaticObjects; o; o = o->next) {
         if (!o->hidden && o->visible && fn_801F7A0C()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
     }
-    for (a = lbl_8055EC5C; a; a = a->next) {
+    for (a = gTrackAnimObjects; a; a = a->next) {
         if (fn_801F7A0C() && a->tag == lbl_8055EC40.view) {
             DrawAnimInst(a->anim, a);
         }
@@ -1322,7 +1322,7 @@ void fn_801FA550(void) {
 }
 
 void fn_801FA618(void) {
-    u32 flags = fn_801E87A8()->flags;
+    u32 flags = GetWorldRaceOpts()->flags;
     int mode = 2;
     if (flags & 2) {
         mode = 1;
@@ -1350,7 +1350,7 @@ void DrawStaticObList(void) {
 }
 
 void fn_801FA738(void) {
-    u32 flags = fn_801E87A8()->flags;
+    u32 flags = GetWorldRaceOpts()->flags;
     int mode = 2;
     if (flags & 2) {
         mode = 1;
@@ -1416,7 +1416,7 @@ void LoadTrackObjectVolumes(void) {
             GetGroundHeightAt(o->frame.origin.x, o->frame.origin.z, &o->frame.origin.y, 0);
         }
     }
-    for (o = lbl_8055EC50; o; o = o->next) {
+    for (o = gStaticObjects; o; o = o->next) {
         if (!o->vol) {
             GetGroundHeightAt(o->frame.origin.x, o->frame.origin.z, &o->frame.origin.y, 0);
         }
@@ -1522,7 +1522,7 @@ void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* vn) {
     }
 }
 
-s32 fn_801FB1F4(s32 n) { return lbl_8055B1C8 -= n; }
+s32 AllocObjectHandles(s32 n) { return lbl_8055B1C8 -= n; }
 }
 
 SoundDesc::~SoundDesc(void) {}
@@ -1695,7 +1695,7 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
             sx = MakeVolume(this, o, id);
             StaticOb* so = CreateWallGob(this, &o->frame, sx, id);
             if (flags & 0x80) {
-                PushObject(&lbl_8055EC50, so);
+                PushObject(&gStaticObjects, so);
             } else {
                 PushObject(&lbl_8055EC4C, so);
             }
@@ -1721,7 +1721,7 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
         sol = o->node ? o->node->GetInt(SolidIdKey(), -1) : -1;
         StaticOb* so = CreateWallGob(this, &o->frame, 0, sol);
         if (flags & 0x80) {
-            PushObject(&lbl_8055EC50, so);
+            PushObject(&gStaticObjects, so);
         } else {
             PushObject(&lbl_8055EC4C, so);
         }
@@ -1834,7 +1834,7 @@ inline void AnimDesc::Create(const PlacedObj* o) {
     if (a) {
         AnimSetup(a, this, o->node);
     }
-    PushObject(&lbl_8055EC5C, a);
+    PushObject(&gTrackAnimObjects, a);
 }
 
 extern "C" {

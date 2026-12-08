@@ -175,7 +175,7 @@ struct ActionList {
     FixedArray<s32, 28> list;
 };
 ActionList lbl_8034F3D0;
-PromptTimes lbl_8034F44C;
+PromptTimes gReplayPromptTimes;
 
 u8 lbl_8055D36C;
 u8 gReplayScreenActive;  // replay running
@@ -233,7 +233,7 @@ void fn_80008618(u32 bit) {
     fn_8026E204(flags & bit ? flags & ~bit : flags | bit);
 }
 
-int fn_8000865C(void) { return (fn_801E87A8()->flags >> 1) & 1; }
+int fn_8000865C(void) { return (GetWorldRaceOpts()->flags >> 1) & 1; }
 
 
 ActionPrompt gReplayPrompts[7] = {
@@ -262,14 +262,14 @@ void DrawReplayPrompts(int camera) {
 
     if (gReplayLayout) {
         int now = lbl_8055D380.time;
-        int dt = now - lbl_8034F44C.shown;
+        int dt = now - gReplayPromptTimes.shown;
         if (dt < 600) {
             t = dt / 600.0f;
             t = Clamp01(t);
         } else {
             t = 1.0f;
         }
-        if (now - lbl_8034F44C.touched < 3000) {
+        if (now - gReplayPromptTimes.touched < 3000) {
             t = 1.0f - t;
         }
         x = 400.0f * t;
@@ -619,20 +619,20 @@ void RunDebugReplay(void) {
 
 static inline void TouchPrompts(void) {
     int now = lbl_8055D380.time;
-    if (now - lbl_8034F44C.touched >= 3000) {
-        if (lbl_8034F44C.SinceShown(now) >= 600) {
-            lbl_8034F44C.shown = now;
+    if (now - gReplayPromptTimes.touched >= 3000) {
+        if (gReplayPromptTimes.SinceShown(now) >= 600) {
+            gReplayPromptTimes.shown = now;
         } else {
-            lbl_8034F44C.shown = 2 * now - lbl_8034F44C.shown - 600;
+            gReplayPromptTimes.shown = 2 * now - gReplayPromptTimes.shown - 600;
         }
     }
-    lbl_8034F44C.touched = now;
+    gReplayPromptTimes.touched = now;
 }
 
 static inline int PromptsVisible(void) {
     int now = lbl_8055D380.time;
     int visible = 0;
-    if (now - lbl_8034F44C.touched < 3000 && now - lbl_8034F44C.shown >= 600) {
+    if (now - gReplayPromptTimes.touched < 3000 && now - gReplayPromptTimes.shown >= 600) {
         visible = 1;
     }
     return visible;
@@ -664,9 +664,9 @@ void RunReplay(void) {
     lbl_8055D36C = 0;
     lbl_805589B0 = 1;
     lbl_8055D380.Start();
-    lbl_8034F44C.shown = -600;
-    lbl_8034F44C.touched = lbl_8055D380.time;
-    lbl_8034F44C.visible = 1;
+    gReplayPromptTimes.shown = -600;
+    gReplayPromptTimes.touched = lbl_8055D380.time;
+    gReplayPromptTimes.visible = 1;
     lbl_8055D370 = 0;
     SetPhysicsSpeedMode(1);
     fn_80179588();
@@ -891,10 +891,10 @@ void RunReplay(void) {
         }
         lbl_8055D380.last = now;
         int t = lbl_8055D380.time;
-        if (t - lbl_8034F44C.shown >= 600) {
-            int d = t - lbl_8034F44C.touched;
+        if (t - gReplayPromptTimes.shown >= 600) {
+            int d = t - gReplayPromptTimes.touched;
             if (d > 3000 && d < 3600) {
-                lbl_8034F44C.shown = t;
+                gReplayPromptTimes.shown = t;
             }
         }
         if (!IsScriptMovieRunning()) {

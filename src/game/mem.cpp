@@ -121,13 +121,13 @@ public:
 }  // namespace
 
 ModuleTag lbl_8055DF78;
-StackHeap lbl_8041E140;  // MEM1
-StackHeap lbl_8041E160;  // MEM2
+StackHeap gMem1Heap;  // MEM1
+StackHeap gMem2Heap;  // MEM2
 u8 gMemEnabled;   // enabled
-u8 lbl_8055DF81;   // next alloc from MEM2
+u8 gNextAllocFromMem2;   // next alloc from MEM2
 const char* lbl_8055DF84;  // default new name
 u8 gMemPanicIfDisabled;   // warn when disabled
-s32 lbl_8055DF8C;  // next alloc alignment
+s32 gNextAllocAlign;  // next alloc alignment
 s32 lbl_8055DF90;
 void* lbl_8055DF94;
 void* lbl_8055DF98;
@@ -155,13 +155,13 @@ int InitializeMemorySystem(u32) {
     u32 size1;
     fn_80128208("MemBegin");
     lbl_8055DF90 = 1;
-    lbl_8055DF8C = 0;
+    gNextAllocAlign = 0;
     base1 = 0;
     size1 = 0;
     GetMemoryArena(0, &base0, &size0);
     GetMemoryArena(1, &base1, &size1);
-    lbl_8041E140.Init(base0, size0);
-    lbl_8041E160.Init(base1, size1);
+    gMem1Heap.Init(base0, size0);
+    gMem2Heap.Init(base1, size1);
     lbl_8055DF94 = base0;
     return 1;
 }
@@ -169,8 +169,8 @@ int InitializeMemorySystem(u32) {
 void fn_80128710(void* p);
 
 void ShutdownMemorySystems(void) {
-    lbl_8041E140.Shutdown();
-    lbl_8041E160.Shutdown();
+    gMem1Heap.Shutdown();
+    gMem2Heap.Shutdown();
     fn_80128710(lbl_8055DF94);
     lbl_8055DF94 = 0;
     lbl_8055DF90 = 0;
@@ -181,16 +181,16 @@ void MemVerifyAll(void) { fn_80128208("MemVerify"); }
 
 void fn_801282E8(void) {}
 
-void SetMemAlignment(s32 align) { lbl_8055DF8C = align; }
+void SetMemAlignment(s32 align) { gNextAllocAlign = align; }
 
-void UseMem2ForNextAlloc(void) { lbl_8055DF81 = lbl_8041E160.size > 0; }
+void UseMem2ForNextAlloc(void) { gNextAllocFromMem2 = gMem2Heap.size > 0; }
 
 s32 GetHeapUsedBytes(int arena) {
     if (arena == 0) {
-        return lbl_8041E140.used;
+        return gMem1Heap.used;
     }
     if (arena == 1) {
-        return lbl_8041E160.used;
+        return gMem2Heap.used;
     }
     return 0;
 }
@@ -201,20 +201,20 @@ void* MemAllocTyped(const char* name, s32 size, int type) {
     if (!gMemEnabled && gMemPanicIfDisabled) {
         GamePanic("MemAlloc(%s): Subsystem is disabled.", name);
     }
-    if (lbl_8055DF8C) {
-        if (!lbl_8055DF81) {
-            lbl_8041E140.Align(lbl_8055DF8C);
+    if (gNextAllocAlign) {
+        if (!gNextAllocFromMem2) {
+            gMem1Heap.Align(gNextAllocAlign);
         } else {
-            lbl_8041E160.Align(lbl_8055DF8C);
+            gMem2Heap.Align(gNextAllocAlign);
         }
-        lbl_8055DF8C = 0;
+        gNextAllocAlign = 0;
     }
-    if (lbl_8055DF81) {
-        p = lbl_8041E160.Alloc(size, name, type);
+    if (gNextAllocFromMem2) {
+        p = gMem2Heap.Alloc(size, name, type);
     } else {
-        p = lbl_8041E140.Alloc(size, name, type);
+        p = gMem1Heap.Alloc(size, name, type);
     }
-    lbl_8055DF81 = 0;
+    gNextAllocFromMem2 = 0;
     return p;
 }
 
@@ -246,10 +246,10 @@ void MemFree(void* p, int type) {
     if (!gMemEnabled && gMemPanicIfDisabled) {
         GamePanic("MemFree: Subsystem is disabled.");
     }
-    if (lbl_8041E140.Contains(p)) {
-        lbl_8041E140.Free(p, type);
+    if (gMem1Heap.Contains(p)) {
+        gMem1Heap.Free(p, type);
     } else {
-        lbl_8041E160.Free(p, type);
+        gMem2Heap.Free(p, type);
     }
 }
 
@@ -284,7 +284,7 @@ void ShrinkStackBlock(void* p, u32 amount) {
     amount &= ~63;
     b->size -= amount;
     b->request -= amount;
-    lbl_8041E140.used -= amount;
+    gMem1Heap.used -= amount;
     int off = MemAlignUp(b->request, 4);
     *(u32*)((u8*)p + off) = STACK_COOKIE;
 }

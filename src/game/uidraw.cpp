@@ -62,7 +62,7 @@ UnkStatic7F lbl_8055F020;
 static UnkStatic123 lbl_80497EF0;
 s32 lbl_8055F024;
 UIContext* lbl_8055F028;  // the root UI context
-f32 lbl_8055F02C;         // pulse phase offset
+f32 gUIPulsePhase;         // pulse phase offset
 f32 lbl_8055F030;         // pulse start time
 u8 lbl_8055B998 = 1;      // pulsing enabled
 
@@ -368,15 +368,15 @@ void fn_80230DA0(void) {}
 
 void SetUIPulsePhase(f32 t, f32 period) {
     lbl_8055F030 = t;
-    lbl_8055F02C = fmod(t, period);
-    if (lbl_8055F02C < 0.0f) {
-        lbl_8055F02C += period;
+    gUIPulsePhase = fmod(t, period);
+    if (gUIPulsePhase < 0.0f) {
+        gUIPulsePhase += period;
     }
-    lbl_8055F02C = period - lbl_8055F02C;
+    gUIPulsePhase = period - gUIPulsePhase;
 }
 
 f32 fn_80230DF4(f32 t, f32 period) {
-    f32 m = fmod(t + lbl_8055F02C, period);
+    f32 m = fmod(t + gUIPulsePhase, period);
     if (m < 0.0f) {
         m += period;
     }

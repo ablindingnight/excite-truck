@@ -148,7 +148,7 @@ int EfxRandomInt(int lo, int hi);
 f32 EfxRandomFloat(f32 lo, f32 hi);
 void* CreateParticleSystem(void* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
-void fn_8028E584(void* e, const Vec* p, const Vec* v);
+void EmitParticles(void* e, const Vec* p, const Vec* v);
 void EmitParticleTrail(void* e, const Vec* p, const Vec* v, f32 spin);
 ValueNode* FindTrackEffectNode(const char* name);
 int HasWater(void);
@@ -220,7 +220,7 @@ static inline int InRange(f32 v, f32 lo, f32 hi) {
 ModuleTag lbl_8055F7E8;
 s32 lbl_8055CAA8 = -1;      // flat water model
 WaterPool* gWaterPools[8];
-WaterShallow* lbl_804B5030[16];
+WaterShallow* gWaterShallows[16];
 s32 gWaterPoolCount;           // pool count
 s32 gShallowWaterCount;           // shallow count
 void* gSplashParticles;         // splash emitter
@@ -315,8 +315,8 @@ void DrawWaterPools(void) {
         DrawWaterPool(best);
     }
     for (int k = 0; k < gShallowWaterCount; k++) {
-        if (IsWaterShallowVisible(lbl_804B5030[k])) {
-            DrawWaterShallow(lbl_804B5030[k]);
+        if (IsWaterShallowVisible(gWaterShallows[k])) {
+            DrawWaterShallow(gWaterShallows[k]);
         }
     }
 }
@@ -347,7 +347,7 @@ extern "C" void fn_8029C450(const WaterCarEntry* e, int n) {
                 fn_8029D7D0(gWaterPools[j], e);
             }
             for (int j = 0; j < gShallowWaterCount; j++) {
-                SplashCarInShallow(lbl_804B5030[j], e);
+                SplashCarInShallow(gWaterShallows[j], e);
             }
             if (HasWater()) {
                 fn_8029CD48(e->car);
@@ -455,7 +455,7 @@ extern "C" void LoadShallowWater(void) {
             g.right = n->GetPoint("right");
             g.up = n->GetPoint("up");
             WaterShallow* s = new ("water shallow") WaterShallow(&g, tex);
-            lbl_804B5030[gShallowWaterCount] = s;
+            gWaterShallows[gShallowWaterCount] = s;
             gShallowWaterCount++;
         }
         FreeValueTable(t);
@@ -464,7 +464,7 @@ extern "C" void LoadShallowWater(void) {
 
 extern "C" void FreeShallowWater(void) {
     for (int i = 0; i < gShallowWaterCount; i++) {
-        delete lbl_804B5030[i];
+        delete gWaterShallows[i];
     }
     gShallowWaterCount = 0;
 }
@@ -891,7 +891,7 @@ void fn_8029E130(WaterPool* p, const Vec* at, const Vec* vel, f32 r) {
         SetVec(&pos, base.x + dir.x * EfxRandomFloat(-0.5f, 0.5f), base.y, base.z + dir.y * EfxRandomFloat(-0.5f, 0.5f));
         SetVec(&w, v.x + dir.x * (4.0f * EfxRandomFloat(-a, a)), (3.0f < (0.1f * speed) ? 3.0f : (0.1f * speed)) + 2.0f * EfxRandomFloat(0.0f, a),
                v.y + dir.y * (4.0f * EfxRandomFloat(-a, a)));
-        fn_8028E584(gSplashParticles, &pos, &w);
+        EmitParticles(gSplashParticles, &pos, &w);
     }
 }
 

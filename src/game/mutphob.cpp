@@ -101,8 +101,8 @@ public:
 };
 
 ModuleTag lbl_8055E938;
-s32 lbl_8055E940;  // chunks in the pool
-MutPhob* lbl_804421D8[64];
+s32 gMutPhobCount;  // chunks in the pool
+MutPhob* gMutPhobs[64];
 
 extern "C" {
 
@@ -113,7 +113,7 @@ void InitializePhobShape(MutPhob* p, const PhobConfig* c);
 void SwingMutPhobUpright(MutPhob* p, f32 now);
 int ParseMutPhobType(const char* name);
 
-void fn_801D32D0(void) { lbl_8055E940 = 0; }
+void fn_801D32D0(void) { gMutPhobCount = 0; }
 
 void fn_801D32DC(void) {}
 
@@ -181,12 +181,12 @@ void LoadPhobConfigByName(PhobConfig* c, const char* name) {
 MutPhob* GetFreeOrOldestMutPhob(void) {
     MutPhob* oldest = 0;
     f32 t = 0.0f;
-    for (int i = 0; i < lbl_8055E940; i++) {
-        if (!lbl_804421D8[i]->vf44()) {
-            return lbl_804421D8[i];
+    for (int i = 0; i < gMutPhobCount; i++) {
+        if (!gMutPhobs[i]->vf44()) {
+            return gMutPhobs[i];
         }
-        if (!oldest || lbl_804421D8[i]->time < t) {
-            oldest = lbl_804421D8[i];
+        if (!oldest || gMutPhobs[i]->time < t) {
+            oldest = gMutPhobs[i];
             t = oldest->time;
         }
     }
@@ -231,8 +231,8 @@ void MutPhob::Init(BodyDesc* d) {
     new (shape) SphereShape(this, &mtx, 1.0f, 1.0f, 1.0f, RVec3(0.0f, 0.0f, 0.0f));
     AddShape(shape);
     b1E8 = 1;
-    lbl_804421D8[lbl_8055E940] = this;
-    lbl_8055E940++;
+    gMutPhobs[gMutPhobCount] = this;
+    gMutPhobCount++;
 }
 
 void MutPhob::Reset(void) {

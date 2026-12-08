@@ -74,7 +74,7 @@ GameMode* CreateCrushMaster(const RaceSetup* s);
 ModuleTag lbl_8055E738;
 UnkStaticFFFF lbl_8055E740;
 GameMode* gCurrentArenaMaster;     // current master
-u8 lbl_8055E748;            // race started
+u8 gGreenFlagStarted;            // race started
 u32 lbl_8055E74C;           // event type
 f32 lbl_8055E750;           // time since the master finished
 f32 damageFactor = 1.0f;    // damage factor
@@ -107,7 +107,7 @@ void InitializeArenaMaster(const RaceSetup* s) {
         gCurrentArenaMaster = new ("null_amaster") NullArenaMaster;
     }
     damageFactor = GetEvent(s->opts.event)->node->GetFloat("damage_factor", 1.0f);
-    lbl_8055E748 = 0;
+    gGreenFlagStarted = 0;
     InitTutorial();
     lbl_8055E750 = 0.0f;
 }
@@ -127,7 +127,7 @@ GameMode* GetGameMode(void) { return gCurrentArenaMaster; }
 
 void ResetMasterState(void) {
     gCurrentArenaMaster->vf10();
-    lbl_8055E748 = 0;
+    gGreenFlagStarted = 0;
     for (int i = 0; i < 8; i++) {
         lbl_80436D08[i] = 0.0f;
     }
@@ -162,11 +162,11 @@ int fn_801B84D8(int p) { return gCurrentArenaMaster->vf54(p); }
 int GameMode::vf54(int p) { return 0; }
 
 void StartGreenFlag(void) {
-    lbl_8055E748 = 1;
+    gGreenFlagStarted = 1;
     gCurrentArenaMaster->vf18();
 }
 
-int GetFrameCounter(void) { return lbl_8055E748; }
+int HasGreenFlagStarted(void) { return gGreenFlagStarted; }
 
 int fn_801B851C(int car) {
     if (IsTutorialDone(car)) {
@@ -271,14 +271,14 @@ int fn_801B89F8(void) { return lbl_8055E750 > 4.0f; }
 int GameMode::Collide(int a, int b) { return fn_801CB6B4(a, b, 2); }
 
 int GameMode::Started1C(int car) {
-    if (lbl_8055E748) {
+    if (gGreenFlagStarted) {
         return vf1C(car);
     }
     return 0;
 }
 
 int GameMode::Started20(int car) {
-    if (lbl_8055E748) {
+    if (gGreenFlagStarted) {
         return vf20(car);
     }
     return 0;

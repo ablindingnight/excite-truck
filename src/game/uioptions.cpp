@@ -66,7 +66,7 @@ void SetMusicPlayerVolume(f32 v);
 void SetDisplayType(s32 mode);
 void MixerSetSoundMode(s32 mode);
 s32 GetDisplayType(void);
-s32 GetMasterVolume(void);
+s32 GetSoundMode(void);
 void GetOrSetOptionFloat(int section, const char* key, f32* v);
 void SetOptionFloatValue(int section, const char* key, f32 v);
 void SyncOptionInt(int section, const char* key, s32* v);
@@ -279,7 +279,7 @@ char lbl_8055BAC0[8] = "";
 #pragma explicit_zero_data reset
 s32 lbl_8055BAC8 = -1;
 UnkStatic7F lbl_8055F108;
-EraseButton* lbl_8055F10C;
+EraseButton* gEraseButton;
 
 // The music/sound/icon caption widgets share this base.
 class OptCaption : public MenuState {
@@ -297,7 +297,7 @@ public:
 class SfxCaption : public OptCaption {
 public:
     virtual void Update(void) {
-        if (!lbl_8055F10C->Armed()) {
+        if (!gEraseButton->Armed()) {
             switch (UIGetMenuIndex()) {
             case 1:
                 sel = 1;
@@ -320,7 +320,7 @@ public:
 class MusicCaption : public OptCaption {
 public:
     virtual void Update(void) {
-        if (!lbl_8055F10C->Armed()) {
+        if (!gEraseButton->Armed()) {
             switch (UIGetMenuIndex()) {
             case 0:
                 sel = 1;
@@ -353,7 +353,7 @@ public:
         }
     }
     virtual void Update(void) {
-        if (!lbl_8055F10C->Armed()) {
+        if (!gEraseButton->Armed()) {
             switch (UIGetMenuIndex()) {
             case 3:
                 sel = 1;
@@ -592,7 +592,7 @@ int UpdateOptionsScreen(int* result) {
     UpdateAudioSettings(&sCur, 0);
     sCur.aspectOld = sCur.aspect;
     sCur.audioOld = sCur.audio;
-    if (lbl_8055F10C->Armed()) {
+    if (gEraseButton->Armed()) {
         UIShowGroup(0x1E);
     } else {
         UIHideGroup(0x1E);
@@ -610,7 +610,7 @@ extern "C" void ShowOptionsMenu(void) {
     sCur.aspectOld = sCur.aspect = GetDisplayType();
     {
         VideoList aspect(&sCur.aspect, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"), 0);
-        sCur.audioOld = sCur.audio = GetMasterVolume();
+        sCur.audioOld = sCur.audio = GetSoundMode();
         {
             ChoiceList audio(&sCur.audio, GetLocalizedString("Audio:MONO"), GetLocalizedString("Audio:STEREO"),
                              GetLocalizedString("Audio:DOLBY_PRO_LOGIC_II"), 0);
@@ -624,7 +624,7 @@ extern "C" void ShowOptionsMenu(void) {
                 GetOrSetOptionFloat(4, "effects_volume", &sCur.sfx);
                 {
                     EraseButton erase;
-                    lbl_8055F10C = &erase;
+                    gEraseButton = &erase;
                     sCur.icon = 0;
                     SyncOptionInt(IdentGetCurrentSlot() + 0xC, "icon_set", &sCur.icon);
                     {
@@ -670,7 +670,7 @@ extern "C" void ShowOptionsMenu(void) {
                                     MemCardSystemSave();
                                 }
                                 run = 0;
-                                lbl_8055F10C = 0;
+                                gEraseButton = 0;
                                 break;
                             case 6:
                                 UnloadAllSlotPaths();

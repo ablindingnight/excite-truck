@@ -175,7 +175,7 @@ struct SkagGrid {
 }  // namespace
 
 ModuleTag lbl_8055F9C0;
-s32 lbl_8055F9C8;                 // only grids built for this owner (-1: any)
+s32 gSkagOwnerFilter;                 // only grids built for this owner (-1: any)
 u16 lbl_8055F9CC;                 // next point id
 SkagVec<SkagBag*>* gSkagBagTable;  // root bags
 SkagGrid* gSkagGrids[128];      // by radius
@@ -273,7 +273,7 @@ ValueNode* FindSkagbagWithRadOne(ValueNode* root) {
 SkagGrid* GetSkagGrid(int rad, int owner) {
     if (rad >= 0 && (u32)rad < 128) {
         SkagGrid* g = gSkagGrids[rad];
-        if (g && (lbl_8055F9C8 == -1 || owner == lbl_8055F9C8)) {
+        if (g && (gSkagOwnerFilter == -1 || owner == gSkagOwnerFilter)) {
             return g;
         }
     }
@@ -316,7 +316,7 @@ void LoadSkagBags(void) {
         }
     }
     FreeValueTable(t);
-    lbl_8055F9C8 = -1;
+    gSkagOwnerFilter = -1;
 }
 
 SkagBag* GetRandomSkagBag(const SkagVec<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
@@ -377,9 +377,9 @@ void FreeSkagBags(void) {
     SafeDelete(gSkagBagTable);
 }
 
-void ClearSkagOwnerFilter(void) { lbl_8055F9C8 = -1; }
+void ClearSkagOwnerFilter(void) { gSkagOwnerFilter = -1; }
 
-void fn_802B4E3C(s32 owner) { lbl_8055F9C8 = owner; }
+void SetSkagOwnerFilter(s32 owner) { gSkagOwnerFilter = owner; }
 
 static inline void ResolveBag(SkagBag* bag, void* ctx) {
     for (int i = 0; i < bag->count; i++) {

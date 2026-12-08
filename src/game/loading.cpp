@@ -95,9 +95,9 @@ int GetWorldFadeAlpha(void);
 int GetLastKeyChannel(void);
 int IsWidescreen(void);
 #ifdef __MWERKS__
-int fn_8020DE1C(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
+int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-char fn_8020DE1C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void ResetTransformMatrix(DrawContext* ctx);
 void DrawLoadingScreenElements(DrawContext* ctx);
@@ -105,7 +105,7 @@ void FinishUIFrame(void);
 void FormatIntWithPrefix(char* buf, int size, s32 value);
 void FormatTime(char* buf, int size, int digits, f32 time);
 const char* GetDifficultyString(const char* fmt, s32 difficulty, s32 event);
-int GetCourseId(void);
+int GetCareerPassingGrade(void);
 f32 CalculateTimeLimit(s32 event, s32 difficulty);
 int RandomInt(int lo, int hi);
 }
@@ -149,19 +149,19 @@ const char* lbl_80558D8C = "---";
 
 ModuleTag lbl_8055D620;
 UnkStatic7F lbl_8055D628;
-TipCam lbl_8035B758[MAX_TIP_CAMS];
-RaceGoals lbl_8035BAD8;
-s32 lbl_8055D62C;  // 1 while loading, 2 when done
-s32 lbl_8055D630;  // tip cameras
-s32 lbl_8055D634;  // current tip camera
+TipCam gTipCams[MAX_TIP_CAMS];
+RaceGoals gLoadingRaceGoals;
+s32 gLoadingState;  // 1 while loading, 2 when done
+s32 gTipCamCount;  // tip cameras
+s32 gCurrentTipCam;  // current tip camera
 u32 lbl_8055D638;  // tip camera start time
-u32 lbl_8055D63C;  // loading start time
+u32 gLoadingStartTime;  // loading start time
 u32 lbl_8055D640;  // skip time
 bool gLoadingActive;  // active
-bool lbl_8055D645;  // skipping
+bool gLoadingSkipping;  // skipping
 u8 gLoadingTutorial;    // tutorial
 bool lbl_8055D647;  // show tip
-bool lbl_8055D648;  // fading out
+bool gLoadingFadingOut;  // fading out
 void* gLoadingFont;  // uifnt_o.gtx
 void* gLoadingDigitFont;  // digiface.gtx
 gArtSet* gLoadingBackArt;  // loadback.img
@@ -185,7 +185,7 @@ void LoadingInit(void) {
 }
 
 void LoadingShutdown(void) {
-    lbl_8055D62C = 0;
+    gLoadingState = 0;
     gxForgetTexture(gLoadingBarBackBottomTexture);
     gLoadingBarBackBottomTexture = NO_TEXTURE;
     gxForgetTexture(gLoadingBarBackTopTexture);
@@ -205,21 +205,21 @@ void LoadingShutdown(void) {
 }
 
 void LoadingSkip(void) {
-    lbl_8055D645 = 1;
+    gLoadingSkipping = 1;
     lbl_8055D640 = GetMilliseconds();
     RestartPhysics();
 }
 
 void LoadingResetTimers(void) {
-    lbl_8055D638 = lbl_8055D63C = GetMilliseconds();
+    lbl_8055D638 = gLoadingStartTime = GetMilliseconds();
     lbl_8055D640 = 0;
     gLoadingActive = 1;
-    lbl_8055D645 = 0;
+    gLoadingSkipping = 0;
 }
 
 void LoadingStop(void) {
     gLoadingActive = 0;
-    lbl_8055D645 = 0;
+    gLoadingSkipping = 0;
 }
 
 void DrawLoadingText(u32 color) {
@@ -269,7 +269,7 @@ void LoadingExit(void) {
 }
 
 int GetLoadingFade(void) {
-    s32 t = ((s32)(GetMilliseconds() - lbl_8055D63C) - 300) * 256 / 1000;
+    s32 t = ((s32)(GetMilliseconds() - gLoadingStartTime) - 300) * 256 / 1000;
 
     t = MAX(t, 0);
     return 255 - MIN(t, 255);
@@ -282,8 +282,8 @@ void LoadTipsSequence(void) {
     int i;
 
     LoadingResetTimers();
-    lbl_8055D630 = 0;
-    lbl_8055D634 = 0;
+    gTipCamCount = 0;
+    gCurrentTipCam = 0;
     table = TryLoadValueTable("camera3.val");
     if (table != NULL) {
         if (table->HasChild("tips_sequence")) {
@@ -293,7 +293,7 @@ void LoadTipsSequence(void) {
                 if (strcmp(node->GetName(), "camera") == 0) {
                     const char* cam1 = node->GetValue("start_camera");
                     const char* cam2 = node->GetValue("end_camera");
-                    TipCam* tc = &lbl_8035B758[lbl_8055D630++];
+                    TipCam* tc = &gTipCams[gTipCamCount++];
 
                     if (!GetNamedCameraPose(cam1, &tc->start, &tc->start_fov)) {
                         GamePanic("tips: can't find camera1 %s", cam1);
@@ -310,11 +310,11 @@ void LoadTipsSequence(void) {
         }
         FreeValueTable(table);
     }
-    lbl_8055D648 = 0;
+    gLoadingFadingOut = 0;
     gLoadingActive = !(OptCarImage() || OptCarIcon() || OptDirectToTrack());
     if (gLoadingTutorial) {
         gLoadingActive = 0;
-        lbl_8055D648 = 1;
+        gLoadingFadingOut = 1;
     }
 }
 
@@ -371,7 +371,7 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
     cam.rot.z.y = 0.0f;
     cam.rot.z.z = dir[1];
     PSVECCrossProduct((const Vec*)&cam.rot.y, (const Vec*)&cam.rot.z, right);
-    t = GetMilliseconds() - lbl_8055D63C;
+    t = GetMilliseconds() - gLoadingStartTime;
     f32 phase = (t % 50000) / 50000.0f;
     f32 angle = 6.2831855f * phase;
     k = 5.0f + 20.0f * (1.0f + -(f32)cos(angle));
@@ -380,12 +380,12 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
     cam.pos.z += cam.rot.z.z * k;
     cam.pos.y = 10.0f + GetGroundHeightNoHint(cam.pos.x, cam.pos.z);
     fov = 1.5707964f;
-    if (lbl_8055D630 > 0) {
-        TipCam* tc = &lbl_8035B758[lbl_8055D634];
+    if (gTipCamCount > 0) {
+        TipCam* tc = &gTipCams[gCurrentTipCam];
         f32 s = 0.001f * (s32)(GetMilliseconds() - lbl_8055D638);
 
         if (s > tc->duration) {
-            lbl_8055D634 = (lbl_8055D634 + 1) % lbl_8055D630;
+            gCurrentTipCam = (gCurrentTipCam + 1) % gTipCamCount;
             lbl_8055D638 = GetMilliseconds();
         }
         s = LinStep(s, 0.0f, tc->duration, 0.0f, 1.0f);
@@ -401,12 +401,12 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
 }
 
 void LoadingUpdate(void) {
-    if (gLoadingActive && !lbl_8055D645) {
+    if (gLoadingActive && !gLoadingSkipping) {
         GetMilliseconds();
     }
-    if (gLoadingActive && lbl_8055D645) {
+    if (gLoadingActive && gLoadingSkipping) {
         if (GetWorldFadeAlpha() > 0xF0 || (s32)(GetMilliseconds() - lbl_8055D640) > 1200) {
-            lbl_8055D645 = 0;
+            gLoadingSkipping = 0;
             gLoadingActive = 0;
         }
     }
@@ -539,12 +539,12 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 break;
             case 9:
                 label = GetLocalizedString("Loading:LAPS");
-                FormatIntWithPrefix(value, sizeof(value), lbl_8035BAD8.laps);
+                FormatIntWithPrefix(value, sizeof(value), gLoadingRaceGoals.laps);
                 break;
             case 10:
                 if (GetNumPlayers() == 1) {
                     label = GetLocalizedString("Loading:STARS");
-                    FormatIntWithPrefix(value, sizeof(value), lbl_8035BAD8.stars);
+                    FormatIntWithPrefix(value, sizeof(value), gLoadingRaceGoals.stars);
                 } else {
                     value[0] = '\0';
                     label = "";
@@ -553,7 +553,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
             case 8:
                 if (GetNumPlayers() == 1) {
                     label = GetLocalizedString("Loading:TIME_LIMIT");
-                    FormatTime(value, sizeof(value), 2, lbl_8035BAD8.time_limit);
+                    FormatTime(value, sizeof(value), 2, gLoadingRaceGoals.time_limit);
                 } else {
                     value[0] = '\0';
                     label = "";
@@ -608,7 +608,7 @@ int LoadingDraw(void) {
         t = GetWorldFadeAlpha() / 255.0f;
     }
     DrawLoadingScreen(0xFF, t);
-    if (!fn_8020DE1C()) {
+    if (!IsVolumeDashOpen()) {
         static LocString s_continue("ResultsOverlay:PRESS_TO_CONTINUE");
         static LocString s_options("ResultsOverlay:PRESS_FOR_OPTIONS");
 
@@ -620,7 +620,7 @@ int LoadingDraw(void) {
 
 int LoadingHandleKey(int key) {
     if (gLoadingActive) {
-        if (!lbl_8055D645 && !GetWorldFadeAlpha() && !GetLastKeyChannel()) {
+        if (!gLoadingSkipping && !GetWorldFadeAlpha() && !GetLastKeyChannel()) {
             switch (key) {
             case 0x58:
                 LoadingSkip();
@@ -645,7 +645,7 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
     int tries;
     int tip;
 
-    lbl_8055D62C = 1;
+    gLoadingState = 1;
     LoadingResetTimers();
     gLoadingTitle = GetTrackFriendlyName(GetTrackEnviron(GetTrack(info->track)->name));
     gLoadingSubtitle = info->node->GetString("friendly_name", GetEventDisplayName(info->id));
@@ -660,19 +660,19 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
     lbl_8055D647 = type != 0x180302;
     ev = GetEvent(gLoadingEvent);
     GetTrack(ev->track);
-    lbl_8035BAD8.laps = ev->laps;
+    gLoadingRaceGoals.laps = ev->laps;
     {
         ValueNode* table = ev->node->FindChild(GetDifficultyString("grade_table", gLoadingDifficulty, gLoadingEvent));
         if (table != NULL) {
             Grades grades(table);
-            int grade = GetCourseId();
+            int grade = GetCareerPassingGrade();
             if (grade == -1) {
                 grade = grades.passing;
             }
-            lbl_8035BAD8.stars = grades.GetThreshold(grade);
+            gLoadingRaceGoals.stars = grades.GetThreshold(grade);
         }
     }
-    lbl_8035BAD8.time_limit = CalculateTimeLimit(gLoadingEvent, difficulty);
+    gLoadingRaceGoals.time_limit = CalculateTimeLimit(gLoadingEvent, difficulty);
     for (count = 0;; count++) {
         GetTipKey(count, type, s_key, sizeof(s_key));
         if (!fn_80131264(s_key)) {
@@ -704,7 +704,7 @@ void DrawLoadingFull(void) {
 }
 
 void LoadingFinish(void) {
-    lbl_8055D62C = 2;
+    gLoadingState = 2;
 }
 
 void LoadingNop(void) {}
@@ -714,7 +714,7 @@ void DrawLoadingTextOnly(void) {
 }
 
 BOOL IsLoadingActive(void) {
-    return gLoadingActive && !lbl_8055D645;
+    return gLoadingActive && !gLoadingSkipping;
 }
 
 BOOL IsLoading(void) {
@@ -729,12 +729,12 @@ BOOL IsLoadingFading(void) {
 }
 
 BOOL LoadingFrame(void) {
-    if (lbl_8055D62C != 0) {
+    if (gLoadingState != 0) {
         DrawContext ctx;
 
         ResetTransformMatrix(&ctx);
         DrawLoadingScreenElements(&ctx);
-        switch (lbl_8055D62C) {
+        switch (gLoadingState) {
         case 2:
             DrawLoadingTextOnly();
             break;
@@ -749,16 +749,16 @@ BOOL LoadingFrame(void) {
 }
 
 BOOL IsLoadingDone(void) {
-    if (lbl_8055D648) {
+    if (gLoadingFadingOut) {
         return 0;
     }
-    return !(gLoadingActive && !lbl_8055D645);
+    return !(gLoadingActive && !gLoadingSkipping);
 }
 
 
 void LoadingFadeOut(void) {
-    if (lbl_8055D648) {
-        s32 dt = GetMilliseconds() - lbl_8055D63C;
+    if (gLoadingFadingOut) {
+        s32 dt = GetMilliseconds() - gLoadingStartTime;
 
         if (dt < 1500) {
             f32 s = MIN(1.0f, (dt - 500.0f) / 1000.0f);
@@ -774,7 +774,7 @@ void LoadingFadeOut(void) {
                 DrawLoadingScreen(alpha, 0.0f);
             }
         } else {
-            lbl_8055D648 = 0;
+            gLoadingFadingOut = 0;
         }
     }
 }

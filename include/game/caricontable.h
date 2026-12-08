@@ -47,8 +47,8 @@ struct CarIcon {
 };
 
 class CarIconTable;
-extern CarIconTable* lbl_8055F2E4;  // the shared table
-extern s32 lbl_8055F2E8;            // its reference count
+extern CarIconTable* gCarIcons;  // the shared table
+extern s32 gCarIconsRefCount;            // its reference count
 
 struct CarIconTable {
     ~CarIconTable(void) {
@@ -74,7 +74,7 @@ private:
 class IconPool {
 public:
     IconPool(void) {
-        if (lbl_8055F2E8 == 0) {
+        if (gCarIconsRefCount == 0) {
             CarIconTable* table = new ("cimgr") CarIconTable;
             if (table) {
                 ValueTable* t = LoadValueTable("caricons.val");
@@ -101,15 +101,15 @@ public:
                 }
                 FreeValueTable(t);
             }
-            lbl_8055F2E4 = table;
+            gCarIcons = table;
         }
-        lbl_8055F2E8++;
+        gCarIconsRefCount++;
     }
 };
 
 inline CarIconTable* CarIconTable::Acquire(void) {
     IconPool pool;
-    return lbl_8055F2E4;
+    return gCarIcons;
 }
 
 #endif

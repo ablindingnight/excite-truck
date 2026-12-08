@@ -24,7 +24,7 @@ void FilePrintf(void* file, const char* fmt, ...);  // file printf
 const char* LocaleUnXlator(char* buf, const char* s);   // quote for saving
 int IsWidescreen(void);  // widescreen
 int IsLetterbox(void);
-s32 fn_802C9C38(void);  // screen height
+s32 GetViewportHeight(void);  // screen height
 s32 GetViewportWidth(void);  // screen width
 #ifdef __MWERKS__
 void DrawFormattedString(f32 scale, f32 x, f32 y, u32 color, int flags, const char* fmt, ...);
@@ -103,8 +103,8 @@ ModuleTag lbl_8055E1F0;
 UnkStaticFFFF lbl_8055E1F8;
 static UnkStatic123s lbl_8042FBA0;
 UnkStatic7F lbl_8055E1FC;
-f32 lbl_8055E200;  // x offset
-f32 lbl_8055E204;  // y offset
+f32 gOverlayOffsetX;  // x offset
+f32 gOverlayOffsetY;  // y offset
 u8 lbl_8055E208;   // element positions are centred
 
 static inline void StrCopyN(char* d, int n, const char* s) {
@@ -207,7 +207,7 @@ f32 OverlayToScreenX(f32 x, int just) {
             break;
         }
     }
-    x += lbl_8055E200;
+    x += gOverlayOffsetX;
     return x;
 }
 
@@ -222,7 +222,7 @@ f32 ScaleOverlayWidth(f32 v, u32 flags) {
     return v;
 }
 
-f32 OverlayToScreenY(f32 y) { return 240.0f - y + lbl_8055E204; }
+f32 OverlayToScreenY(f32 y) { return 240.0f - y + gOverlayOffsetY; }
 
 f32 LayoutXToScreen(f32 x) { return x + 320.0f; }
 
@@ -354,7 +354,7 @@ f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
 ValPoint ScreenToLayoutPoint(const IPoint* p) {
     ValPoint r;
     f32 x = RemapRange(0.0f, GetViewportWidth(), 0.0f, 640.0f, p->x);
-    f32 top = fn_802C9C38() / 2 - 0.75f * GetViewportWidth() / 2.0f;
+    f32 top = GetViewportHeight() / 2 - 0.75f * GetViewportWidth() / 2.0f;
     f32 y = RemapRange(top, top + 0.75f * GetViewportWidth(), 0.0f, 480.0f, p->y);
     r.x = x;
     r.y = y;
@@ -415,7 +415,7 @@ void EndStripDraw(void);
 void EndTexturedDraw(void);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
-void fn_80011278(u32 color, f32 x, f32 y, f32 w, f32 h);
+void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step, f32 u0, f32 v0,
                  f32 u1, f32 v1);
 }
@@ -619,7 +619,7 @@ struct EditContext {
 
 extern "C" void fn_80146BD4(char* d, const char* s, int n, int pad);
 
-extern FixedList<Layout*, 40> lbl_8042FBC0;
+extern FixedList<Layout*, 40> gEditorLayouts;
 
 extern "C" void AddEditorLayout(Layout* l);
 extern "C" void RemoveLayoutFromContainer(Layout* l);
@@ -875,17 +875,17 @@ static inline void LoadLayout(Layout* l) {
 extern "C" {
 
 void AddEditorLayout(Layout* l) {
-    if (lbl_8042FBC0.CanAdd()) {
-        lbl_8042FBC0.Push(l);
+    if (gEditorLayouts.CanAdd()) {
+        gEditorLayouts.Push(l);
     } else {
         DebugPrint("OVEdit: too many layouts!");
     }
 }
 
 void RemoveLayoutFromContainer(Layout* l) {
-    int i = lbl_8042FBC0.IndexOf(l);
+    int i = gEditorLayouts.IndexOf(l);
     if (i >= 0) {
-        lbl_8042FBC0.RemoveAt(i);
+        gEditorLayouts.RemoveAt(i);
     }
 }
 
@@ -934,7 +934,7 @@ ResizeHandler lbl_8055E210;
 ScaleHandler lbl_8055E214;
 ChannelHandler<TextElem> lbl_8055E218;
 ChannelHandler<GartElem> lbl_8055E220;
-FixedList<Layout*, 40> lbl_8042FBC0;
+FixedList<Layout*, 40> gEditorLayouts;
 
 void Layout::BuildEditRects(void) {
     EditRect* r;
@@ -1382,7 +1382,7 @@ void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, 
 
 void fn_80147FF0(const GartElem* e, u32 color) {
     f32 w = ScaleOverlayWidth(e->w, e->elemJust);
-    fn_80011278(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h);
+    DrawNiceBox(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h);
 }
 
 void DrawOverlayBox(const GartElem* e, u32 color, gArtSet* art) {
@@ -1408,15 +1408,15 @@ void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
 #include "game/layoutoffset.h"
 
 LayoutOffset::LayoutOffset(f32 dx, f32 dy) {
-    ox = lbl_8055E200;
-    oy = lbl_8055E204;
-    lbl_8055E200 = lbl_8055E200 + dx;
-    lbl_8055E204 = lbl_8055E204 + dy;
+    ox = gOverlayOffsetX;
+    oy = gOverlayOffsetY;
+    gOverlayOffsetX = gOverlayOffsetX + dx;
+    gOverlayOffsetY = gOverlayOffsetY + dy;
 }
 
 LayoutOffset::~LayoutOffset(void) {
-    lbl_8055E200 = ox;
-    lbl_8055E204 = oy;
+    gOverlayOffsetX = ox;
+    gOverlayOffsetY = oy;
 }
 
 extern "C" void fn_80148218(void) {}

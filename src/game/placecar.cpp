@@ -59,7 +59,7 @@ ModuleTag lbl_8055E730;
 extern "C" {
 
 int GetCarStartMode(int mode) {
-    EventDesc* d = fn_801769CC();
+    EventDesc* d = GetPhysicsRaceOpts();
     int r = 1;
     if (d->type & 0x100) {
         int a = GetPhysicsMode();
@@ -163,7 +163,7 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
         p = p->next;
     } while (p != first);
     f32 start = best->dist - back;
-    row = (fn_801769CC()->flags & 1) ? row : start + row;
+    row = (GetPhysicsRaceOpts()->flags & 1) ? row : start + row;
     PlaceCarAlongLine(r, f, 0, side, row, 0.0f);
     if (r->mode == 1) {
         f32 v = GetAiPitSpeed();

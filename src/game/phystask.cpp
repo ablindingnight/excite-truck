@@ -29,7 +29,7 @@ s64 GetMicroseconds(void);
 void BusyWaitMilliseconds(int ms);
 void StopRumble(int i);
 void SetHeightMorphWeight(int i, f32 v);
-void fn_801DCEDC(int i, f32 v);
+void SetHeightMorphSpeed(int i, f32 v);
 int IsReplayPlaying(void);
 int IsPlaybackFinished(void);
 int fn_801B526C(void);
@@ -79,7 +79,7 @@ void ResetMemStreamPosition(s32 s);
 void DeleteMemStream(s32 s);
 int fn_80278820(void);
 int fn_802787FC(void);
-s32 fn_80176A1C(void);
+s32 GetPhysicsSpeedMode(void);
 f32 fn_80176A2C(void);
 int fn_80265D64(void);
 s64 __div2i(s64 a, s64 b);
@@ -167,7 +167,7 @@ void UninstallCollisionSoundHandlers(void);
 void FreePhobList(void);
 void FreePhysReplay(void);
 void fn_801CEFC4(void);
-void fn_80206550(int a);
+void SetSoundListenerCount(int a);
 void fn_801D0E70(void);
 void DeleteAllUpdatables(void);
 void fn_801E21B4(void*);  // Group* (physcol.cpp)
@@ -216,9 +216,9 @@ void* operator new[](size_t size, const char* tag);
 extern s32 gPhysicsPauseRequest;
 extern s32 gPhysicsFrame;  // frame
 extern f32 gPhysicsTime;  // time
-extern s32 lbl_8055E3CC;
+extern s32 gPhysMessageSize;
 extern u8 gPhysicsPaused;
-extern s32 lbl_8055E488;
+extern s32 gExternalImpulseCount;
 extern u32 lbl_8055D430;
 extern s32 gCarElemCount;
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -304,12 +304,12 @@ IdealFollower* gUtilCenterLine;
 s32 lbl_8055E418[2];
 s32 lbl_8055E420[2];
 s32 lbl_8055E428[2];
-s32 lbl_8055E430;  // car count
+s32 gPhysPlayerCount;  // car count
 Phob** gPhobArray;
 s32 gPhobCount;
-s32 lbl_8055E43C;
+s32 gNextPhob;
 s32 lbl_8055E440;
-s32 lbl_8055E444;
+s32 gPhysViewCount;
 s32 lbl_8055E448;
 u8 lbl_8055E44C;
 StatePacket* gPhysMessage;
@@ -332,17 +332,17 @@ void MakeRandomSeeds(s32* out) {
 }
 }
 
-s32 lbl_8055E468;
+s32 gActivePhobCount;
 
 s32 lbl_8055A300 = -1;
 
-s32 lbl_80430590[4];  // view -> car
-ViewMsg lbl_804305A0[4];
+s32 gPlayerCarIndices[4];  // view -> car
+ViewMsg gPlayerButtonEvents[4];
 PhysStats lbl_804305C0;
-f32 lbl_804305D4[75];
-f32 lbl_80430700[76];
+f32 gWorldMorphWeights[75];
+f32 gPrevWorldMorphWeights[76];
 RaceCarRec* lbl_80430830[8];
-PhysClock lbl_80430850;
+PhysClock gPhysicsClock;
 MsgBuf lbl_80430870;
 struct MsgBuf2 {
     s32 len;          // offset 0x0
@@ -353,7 +353,7 @@ struct MsgBuf2 {
 MsgBuf lbl_80431874;
 MsgBuf2 lbl_80432878;
 HistEntry lbl_80433880[8];
-Phob* lbl_804340C0[0x200];
+Phob* gActivePhobs[0x200];
 
 static inline void Swap(char& a, char& b) {
     char t = a;
@@ -367,11 +367,11 @@ extern "C" {
 
 void CollectActivePhobs(void) {
     int i;
-    lbl_8055E468 = 0;
+    gActivePhobCount = 0;
     for (i = 0; i < gPhobCount; i++) {
         Phob* p = gPhobArray[i];
         if (p->vf44() && p->vf40()) {
-            lbl_804340C0[lbl_8055E468++] = p;
+            gActivePhobs[gActivePhobCount++] = p;
         }
     }
 }
@@ -383,10 +383,10 @@ int CollVolume::vf44(void) { return 1; }
 void ResetTrackSurfaceData(void) {
     int i;
     for (i = 0; i < 75; i++) {
-        lbl_80430700[i] = 0.0f;
-        lbl_804305D4[i] = 0.0f;
+        gPrevWorldMorphWeights[i] = 0.0f;
+        gWorldMorphWeights[i] = 0.0f;
         SetHeightMorphWeight(i, 0.0f);
-        fn_801DCEDC(i, 0.0f);
+        SetHeightMorphSpeed(i, 0.0f);
     }
 }
 
@@ -430,10 +430,10 @@ void ExpireOldestHistEntry(int force) {
 
 void NormalizeNextPhob(void) {
     Phob* p;
-    if (lbl_8055E43C >= gPhobCount) {
-        lbl_8055E43C = 0;
+    if (gNextPhob >= gPhobCount) {
+        gNextPhob = 0;
     }
-    p = gPhobArray[lbl_8055E43C];
+    p = gPhobArray[gNextPhob];
     if (p && p->vf40()) {
         PVec3 z;
         PVec3 y;
@@ -448,7 +448,7 @@ void NormalizeNextPhob(void) {
         p->mtx.basis[1] = y;
         p->mtx.basis[2] = z;
     }
-    lbl_8055E43C++;
+    gNextPhob++;
 }
 
 void UpdateRaceLogic(void) {
@@ -457,15 +457,15 @@ void UpdateRaceLogic(void) {
         fn_801AD5F0();
         StepCarBodies();
         fn_801D0F38();
-        for (i = 0; i < lbl_8055E468; i++) {
-            lbl_804340C0[i]->Update();
+        for (i = 0; i < gActivePhobCount; i++) {
+            gActivePhobs[i]->Update();
         }
         fn_801B535C(gPhobArray, gPhobCount);
     } else {
         ProcessReplayData(gPhobArray, gPhobCount);
     }
-    for (i = 0; i < lbl_8055E468; i++) {
-        lbl_804340C0[i]->vf20();
+    for (i = 0; i < gActivePhobCount; i++) {
+        gActivePhobs[i]->vf20();
     }
 }
 
@@ -514,8 +514,8 @@ void UpdatePhysicsTick(void) {
     net = fn_801B526C();
     if (net || !paused) {
         for (int i = 0; i < 75; i++) {
-            fn_801DCEDC(i, 59.94f * (lbl_804305D4[i] - lbl_80430700[i]));
-            lbl_80430700[i] = lbl_804305D4[i];
+            SetHeightMorphSpeed(i, 59.94f * (gWorldMorphWeights[i] - gPrevWorldMorphWeights[i]));
+            gPrevWorldMorphWeights[i] = gWorldMorphWeights[i];
         }
         s32 k = lbl_8055A300;
         if (k >= 0 && k < 75) {
@@ -543,7 +543,7 @@ void UpdatePhysicsTick(void) {
         fn_8017FF4C(0.016683351f);
         CollectActivePhobs();
         if (!net) {
-            fn_801E22D0(lbl_804340C0, lbl_8055E468);
+            fn_801E22D0(gActivePhobs, gActivePhobCount);
         }
         UpdateRaceLogic();
         for (int i = 0; i < gPhobCount; i++) {
@@ -552,7 +552,7 @@ void UpdatePhysicsTick(void) {
                 c->f1E4 = 0;
             }
         }
-        lbl_8055E488 = 0;
+        gExternalImpulseCount = 0;
         UpdateWeatherEffects();
     } else {
         fn_8017FF4C(0.016683351f);
@@ -656,8 +656,8 @@ Phob* CreatePhobOfType(PhobMsg* m, s32 pos) {
     return p;
 }
 
-int fn_801784AC(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, s32 g) {
-    return PhysCollideCheckRay(a, b, hit, n, tri, x, lbl_804340C0, lbl_8055E468, g);
+int CheckRayActivePhobs(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, s32 g) {
+    return PhysCollideCheckRay(a, b, hit, n, tri, x, gActivePhobs, gActivePhobCount, g);
 }
 
 static inline void Set3(f32* v, f32 x, f32 y, f32 z) {
@@ -673,7 +673,7 @@ int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, 
     s32 tri;
     s32 tmp;
     Set3(below, pos[0], pos[1] - 1000.0f, pos[2]);
-    if (fn_801784AC(pos, below, hit, n, &tri, &tmp, x)) {
+    if (CheckRayActivePhobs(pos, below, hit, n, &tri, &tmp, x)) {
         *outY = hit[1];
         if (outN) {
             outN[0] = n[0];
@@ -755,7 +755,7 @@ int HandlePhysicsTiming(PhysClock* c) {
     if (fn_802787FC()) {
         return 1;
     }
-    if (fn_80176A1C() == 2) {
+    if (GetPhysicsSpeedMode() == 2) {
         f32 speed = fn_80176A2C();
         s64 now = GetMicroseconds();
         s32 d = (s32)(now - c->last);
@@ -786,7 +786,7 @@ int HandlePhysicsTiming(PhysClock* c) {
         }
     }
     n = 1;
-    mode = fn_80176A1C();
+    mode = GetPhysicsSpeedMode();
     fixed = 1;
     if (!gPhysicsPaused && mode == 1) {
         fixed = 0;
@@ -864,7 +864,7 @@ PhysStats* GetPhysStats(void) { return &lbl_804305C0; }
 
 IdealFollower* GetUtilCenterline(void) { return gUtilCenterLine; }
 
-s32 GetPhysViewCount(void) { return lbl_8055E444; }
+s32 GetPhysViewCount(void) { return gPhysViewCount; }
 
 void SwapCarControllers(int a, int b) {
     s32 ma;
@@ -877,7 +877,7 @@ void SwapCarControllers(int a, int b) {
     RaceCarRec* rb;
     s32 ka;
     s32 kb;
-    slot = lbl_80430590;
+    slot = gPlayerCarIndices;
     for (i = 0; i < 4; i++, slot++) {
         if (a == *slot) {
             *slot = b;
@@ -908,7 +908,7 @@ void SwapCarControllers(int a, int b) {
 }
 
 void SetWorldMorphWeight(int i, f32 v) {
-    lbl_804305D4[i] = v;
+    gWorldMorphWeights[i] = v;
     SetHeightMorphWeight(i, v);
 }
 
@@ -939,11 +939,11 @@ void InitializeRacePhysics(s32 stream) {
     memset(lbl_80433880, 0, sizeof(lbl_80433880));
     Seeds();
     for (i = 0; i < 4; i++) {
-        lbl_80430590[i] = -1;
-        memset(&lbl_804305A0[i], 0, sizeof(ViewMsg));
+        gPlayerCarIndices[i] = -1;
+        memset(&gPlayerButtonEvents[i], 0, sizeof(ViewMsg));
     }
-    lbl_8055E430 = fn_80137C74();
-    lbl_8055E43C = 0;
+    gPhysPlayerCount = fn_80137C74();
+    gNextPhob = 0;
     fn_80127464();
     ResetPhysReplay();
     InitPhobList();
@@ -955,7 +955,7 @@ void InitializeRacePhysics(s32 stream) {
     InitializeDamageInfo();
     InitCarBodyModule();
     LoadGarageValues();
-    InitializeRaceSettings(fn_801769CC());
+    InitializeRaceSettings(GetPhysicsRaceOpts());
     fn_80127464();
     ClearInterludeState();
     LoadGoalLineSound();
@@ -1002,16 +1002,16 @@ void InitializeRacePhysics(s32 stream) {
     fn_801E21BC();
     fn_80127464();
     AllocExternalImpulseTable(0x200);
-    int n = lbl_8055E430;
+    int n = gPhysPlayerCount;
     lbl_8055E448 = 0;
-    lbl_8055E444 = lbl_8055E440 = n > 1 ? n : 1;
-    InitializeCameraManager(lbl_8055E444);
-    gPhysMessage = (StatePacket*)MemAllocType1("PhysMessage", lbl_8055E3CC + 0x2EE8);
+    gPhysViewCount = lbl_8055E440 = n > 1 ? n : 1;
+    InitializeCameraManager(gPhysViewCount);
+    gPhysMessage = (StatePacket*)MemAllocType1("PhysMessage", gPhysMessageSize + 0x2EE8);
     fn_801AD5EC();
     fn_80127464();
     StoreCenterLineLength();
     InitInterlude();
-    lbl_80430850.Reset();
+    gPhysicsClock.Reset();
     InitializeWeatherSounds();
     fn_801D47F4();
     SetEventHandler(9, (s32 (*)(void*))fn_80178C4C);
@@ -1076,7 +1076,7 @@ void CleanupRaceSession(void) {
     delete gUtilCenterLine;
     gUtilCenterLine = 0;
     fn_801CEFC4();
-    fn_80206550(1);
+    SetSoundListenerCount(1);
     fn_801D0E70();
     gCarElemCount = 0;
     DeleteAllUpdatables();
@@ -1094,7 +1094,7 @@ s32 fn_80179318(void) { return lbl_8055E448; }
 
 void ResetRacePhysics(void) {
     int i;
-    lbl_8055E43C = 0;
+    gNextPhob = 0;
     gPhysicsTickAlpha = 1.0f;
     lbl_8055E44C = 0;
     lbl_8055E458 = 0;
@@ -1123,12 +1123,12 @@ void ResetRacePhysics(void) {
     ResetDeityRace();
     InitializeCameraStructures();
     if (!IsReplayPlaying()) {
-        for (i = 0; i < lbl_8055E430; i++) {
-            SetCameraNextTarget(lbl_80430590[i], i);
+        for (i = 0; i < gPhysPlayerCount; i++) {
+            SetCameraNextTarget(gPlayerCarIndices[i], i);
         }
     }
     for (i = 0; i < 4; i++) {
-        memset(&lbl_804305A0[i], 0, sizeof(ViewMsg));
+        memset(&gPlayerButtonEvents[i], 0, sizeof(ViewMsg));
     }
     for (i = 0; i < 8; i++) {
         lbl_80433880[i].name[0] = 0;
@@ -1136,7 +1136,7 @@ void ResetRacePhysics(void) {
     fn_80265D60();
     InitializeDamageSlots();
     if (!fn_80265D64()) {
-        lbl_80430850.Reset();
+        gPhysicsClock.Reset();
     }
     lbl_8055E448++;
     ActivateAiCars();
@@ -1153,7 +1153,7 @@ void RunPhysicsTicks(void) {
     int n;
     int i;
     fn_802E4C18(1);
-    n = HandlePhysicsTiming(&lbl_80430850);
+    n = HandlePhysicsTiming(&gPhysicsClock);
     for (i = 0; i < n; i++) {
         UpdatePhysicsTick();
     }
@@ -1174,7 +1174,7 @@ void fn_801795B0(void) {
 void RegisterRaceCar(RaceCarRec* r, int i) {
     lbl_80430830[i] = r;
     if (r->f1F0 == 0x50) {
-        lbl_80430590[r->ident.b6C & 3] = i;
+        gPlayerCarIndices[r->ident.b6C & 3] = i;
     }
 }
 
@@ -1189,10 +1189,10 @@ s32 GetPlayerCarIndex(int i) {
     if (i < 0) {
         i = 0;
     }
-    return lbl_80430590[i];
+    return gPlayerCarIndices[i];
 }
 
-s32 fn_80179650(void) { return lbl_8055E430; }
+s32 GetPhysPlayerCount(void) { return gPhysPlayerCount; }
 
 s32 GetMessageSizeOfType(u32 type) {
     PhobType* t = FindPhobType(type);
@@ -1216,7 +1216,7 @@ void fn_801796EC(u8 type, const void* data, u32 n) { AppendMessageData(&lbl_8043
 f32 GetPhysicsTimeDeviation(void) {
     const char* asserts[] = {"ConvertPTimeToPhysicsTime: bad approximation", "ConvertPhysicsTickToPTime: bad approximation",
                              "ConvertPTimeToPhysicsTick: bad approximation"};
-    return 0.016683351f * (f32)GetPhysicsTickDeviation(&lbl_80430850);
+    return 0.016683351f * (f32)GetPhysicsTickDeviation(&gPhysicsClock);
 }
 
 void PhobPrint(const char* fmt, ...) {}
@@ -1224,8 +1224,8 @@ void PhobPrint(const char* fmt, ...) {}
 void fn_801797A8(const char* fmt, ...) {}
 
 void PostPlayerButtonEvent(int i, u32 hi, u32 lo) {
-    lbl_804305A0[i].id = (hi << 16) | (u16)lo;
-    lbl_804305A0[i].count++;
+    gPlayerButtonEvents[i].id = (hi << 16) | (u16)lo;
+    gPlayerButtonEvents[i].count++;
 }
 
 StatePacket* PackPhysicsState(void) {
@@ -1236,19 +1236,19 @@ StatePacket* PackPhysicsState(void) {
     buf = p->phobs;
     p->nViews = lbl_8055E440;
     for (i = 0; i < 4; i++) {
-        p->views[i] = lbl_80430590[i];
+        p->views[i] = gPlayerCarIndices[i];
     }
     if (!IsReplayActive() || fn_801781C0(GetCameraMode(0)) || fn_801B526C()) {
         p->nViews = 1;
     }
-    lbl_8055E444 = p->nViews;
+    gPhysViewCount = p->nViews;
     for (i = 0; i < lbl_8055E440; i++) {
         CarStateOut* c = &p->cars[i];
         UpdateCameraTracking(c, i);
-        c->id = lbl_804305A0[i].id;
-        c->count = lbl_804305A0[i].count;
+        c->id = gPlayerButtonEvents[i].id;
+        c->count = gPlayerButtonEvents[i].count;
     }
-    fn_80206550(lbl_8055E444);
+    SetSoundListenerCount(gPhysViewCount);
     f32 now = gPhysicsTime;
     p->time = 0.016683351f * (gPhysicsTickAlpha - 1.0f) + now;
     for (i = 0; i < gPhobCount; i++) {
@@ -1260,7 +1260,7 @@ StatePacket* PackPhysicsState(void) {
     p->stats = lbl_804305C0;
     SetPlayerLightning(p);
     for (i = 0; i < 75; i++) {
-        p->forces[i] = lbl_804305D4[i];
+        p->forces[i] = gWorldMorphWeights[i];
     }
     CopySizedBuffer(p->msgs, &lbl_80430870);
     CopySizedBuffer(p->events, &lbl_80431874);

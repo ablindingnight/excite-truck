@@ -170,7 +170,7 @@ int CheckEffectKeyExists(ValueNode* vn, const char* key);
 ValueNode* FindEffectNode(ValueNode* vn, const char* key);
 int EfxRandomMod(int n);
 f32 EfxRandomFloat(f32 lo, f32 hi);
-void fn_8028E584(s32 sys, const PVec* pos, const ValVec3* vel);
+void EmitParticles(s32 sys, const PVec* pos, const ValVec3* vel);
 ValueTable* GetTrackEffectTable(int i);
 const PlainValMatrix* GetViewCamera(int view);
 int DidViewCut(int view);
@@ -374,7 +374,7 @@ void DrawWeatherEffects(void) {
     } else if (gSnowSystemPtr) {
         gSnowSystemPtr->Draw();
     }
-    f32 f = fn_801E7E34()->views[0].flash;
+    f32 f = GetWorld()->views[0].flash;
     if (!((f32)__fabs(f) <= __float_epsilon[0])) {
         int a = Alpha(0.5f * (255.0f * f));
         fn_802C90F0(gPrecipWhiteTexture);
@@ -385,7 +385,7 @@ void DrawWeatherEffects(void) {
 
 
 void ProcessScreenEffects(void) {
-    WView* s = &fn_801E7E34()->views[GetCurrentViewIndex()];
+    WView* s = &GetWorld()->views[GetCurrentViewIndex()];
     if (!(FAbs(s->flash) <= __float_epsilon[0])) {
         int a = Alpha(255.0f * s->flash);
         fn_802C90F0(gPrecipWhiteTexture);
@@ -548,7 +548,7 @@ void ProcessRainCollision(const DropHit* hits, int n) {
                     p.x = p.x + o->frame.origin.x;
                     p.y = p.y + o->frame.origin.y;
                     p.z = p.z + o->frame.origin.z;
-                    fn_8028E584(gRainDropletParticles, (const PVec*)&p, &vel);
+                    EmitParticles(gRainDropletParticles, (const PVec*)&p, &vel);
                 }
             }
         }

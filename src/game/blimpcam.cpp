@@ -268,8 +268,8 @@ BlimpCam gBlimpCamState;
 // The applied frame and the keyboard camera's motion: three separate objects (with the blimp camera the unit's
 // functions reference three or more, so they share one base register as in the original).
 CamFrame lbl_8049A1C0;
-CamVec lbl_8049A1F0;  // velocity
-CamVec lbl_8049A1FC;  // spin
+CamVec gFreeCamVelocity;  // velocity
+CamVec gFreeCamSpin;  // spin
 
 double sqrt(double x);
 void DebugPrint(const char* fmt, ...);
@@ -286,7 +286,7 @@ extern f32 lbl_8055F510;        // its pitch
 extern u32 lbl_8055F514;        // the pad camera's last update time (ms)
 int IsTakingScreenshot(void);
 int GetPlayerController(int player);
-s32* fn_801297F4(void);
+s32* GetJoyButtonMap(void);
 int ReadKeyState(FreePad* out);
 void QuatSlerp(CamQuat* out, CamQuat* a, CamQuat* b, f32 t);
 f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
@@ -482,7 +482,7 @@ void UpdateDebugCamera(int player) {
         return;
     }
     if (ReadJoyStatus(&pad, player ? GetPlayerController(0) : 0)) {
-        s32 b = fn_801297F4()[10];
+        s32 b = GetJoyButtonMap()[10];
         if (b >= 0) {
             u8 down = pad.keys[b];
             if (down && !lbl_8055F500) {
@@ -515,17 +515,17 @@ void UpdateDebugCamera(int player) {
         spin.y = 0.0f;
         spin.z = 0.0f;
         if (!lbl_8055F501) {
-            CamSet(&lbl_8049A1F0, 0.0f, 0.0f, 0.0f);
+            CamSet(&gFreeCamVelocity, 0.0f, 0.0f, 0.0f);
             lbl_8055F501 = 1;
         }
         if (!lbl_8055F502) {
-            CamSet(&lbl_8049A1FC, 0.0f, 0.0f, 0.0f);
+            CamSet(&gFreeCamSpin, 0.0f, 0.0f, 0.0f);
             lbl_8055F502 = 1;
         }
         dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F504) / 1000.0f, 1.0f / 30.0f);
         lbl_8055F504 = GetMilliseconds();
-        CamScl(&lbl_8049A1F0, 0.7f);
-        CamScl(&lbl_8049A1FC, 0.7f);
+        CamScl(&gFreeCamVelocity, 0.7f);
+        CamScl(&gFreeCamSpin, 0.7f);
         shift = IsKeyDown(0xFD);
         ctrl = IsKeyDown(0xFE) || IsKeyDown(0x3A);
         {
@@ -585,14 +585,14 @@ void UpdateDebugCamera(int player) {
             gCameraFov = MaxF(MinF(hi, gCameraFov), lo);
         }
         if (!CamIsZero(&spin)) {
-            CamCopy(&lbl_8049A1FC, &spin);
+            CamCopy(&gFreeCamSpin, &spin);
         }
         if (!CamIsZero(&move)) {
-            CamCopy(&lbl_8049A1F0, &move);
+            CamCopy(&gFreeCamVelocity, &move);
         }
         const CamRot* rot = &gFreeCamPose.rot;
-        CamAddRotated(gFreeCamPose.pos, lbl_8049A1F0, rot);
-        Mat3FromEuler((Mat3*)&m, *(const Vec3*)&lbl_8049A1FC);
+        CamAddRotated(gFreeCamPose.pos, gFreeCamVelocity, rot);
+        Mat3FromEuler((Mat3*)&m, *(const Vec3*)&gFreeCamSpin);
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&m, (const Mat3*)&gFreeCamPose.rot);
     } else if (pad.w44[3] & 0x10) {
         // Orbit: the left stick turns about the vertical and tilts, the d-pad moves.

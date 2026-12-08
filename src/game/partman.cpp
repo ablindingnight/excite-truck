@@ -159,14 +159,14 @@ ModuleTag lbl_8055F730;
 f32 gParticleTime;  // particle clock
 u8 allow_particle_add;   // between pre- and post-update
 u8 lbl_8055F73D;
-PartSys* lbl_8055F740;  // first system in draw order
+PartSys* gFirstPartSys;  // first system in draw order
 u8 lbl_8055F744;     // needs sorting
 s32 lbl_8055F748;
 u8 lbl_8055F74C;  // warned about adds outside the update
 
 SysList gPartSysList;    // every system, in draw order
 SysList lbl_804B35B4;    // systems made from explicit params
-TypeTable lbl_804B36B8;  // systems shared by table name
+TypeTable gPartTypes;  // systems shared by table name
 // A buffer whose user was stripped (type unproven); the linker keeps it because this unit addresses its .bss from
 // the section start.
 u8 lbl_804B3CC0[0x200];
@@ -191,8 +191,8 @@ void LoadParticleParams(PartParams* p, ValueNode* vn);
 void ResetParticleGlobals(void) {
     ClearPartSysList(&gPartSysList);
     ClearPartSysList(&lbl_804B35B4);
-    ResetTypeTableCount(&lbl_804B36B8);
-    lbl_8055F740 = 0;
+    ResetTypeTableCount(&gPartTypes);
+    gFirstPartSys = 0;
     lbl_8055F744 = 1;
     lbl_8055F748 = 0;
 }
@@ -200,7 +200,7 @@ void ResetParticleGlobals(void) {
 void SortParticleSystems(void) {
     if (gPartSysList.count > 0) {
         SortPartSysByPriority(&gPartSysList);
-        lbl_8055F740 = gPartSysList.items[0];
+        gFirstPartSys = gPartSysList.items[0];
     }
     lbl_8055F744 = 0;
 }
@@ -213,7 +213,7 @@ void fn_8028DFFC(void) {
 void fn_8028E024(void) {
     if (gPartSysList.count > 0) {
         SortPartSysByPriority(&gPartSysList);
-        lbl_8055F740 = gPartSysList.items[0];
+        gFirstPartSys = gPartSysList.items[0];
     }
     lbl_8055F744 = 0;
 }
@@ -232,7 +232,7 @@ void UpdateAllItems(void) {
 
 void InitParticleManager(void) {
     fn_8028F5A4();
-    fn_8028EE28(&lbl_804B36B8);
+    fn_8028EE28(&gPartTypes);
     fn_8028ED80(&lbl_804B35B4);
     fn_8028ED80(&gPartSysList);
 }
@@ -259,9 +259,9 @@ void UpdateParticleSystems(void) {
 static inline s32 TexOf(const PartSys* p) { return p->tex; } // name unproven
 
 void DrawParticleSystems(int) {
-    if (lbl_8055F740) {
+    if (gFirstPartSys) {
         f32 old = fn_802C9A4C(0.0f);
-        s32 tex = lbl_8055F740->tex;
+        s32 tex = gFirstPartSys->tex;
         BeginTexturedDrawWorld(tex);
         for (int i = 0; i < gPartSysList.count; i++) {
             s32 t = TexOf(gPartSysList.items[i]);
@@ -296,8 +296,8 @@ void DestroyParticleSystem(PartSys* s) {
 
 PartSys* LoadParticleSystem(const char* name) {
     s32 idx = -1;
-    if (FindPartTypeByName(&lbl_804B36B8, name, &idx)) {
-        TypeEntry* e = &lbl_804B36B8.e[idx];
+    if (FindPartTypeByName(&gPartTypes, name, &idx)) {
+        TypeEntry* e = &gPartTypes.e[idx];
         e->refs++;
         return e->sys;
     }
@@ -308,20 +308,20 @@ PartSys* LoadParticleSystem(const char* name) {
     }
     LoadParticleParams(&p, vn);
     PartSys* s = new ("partman") PartSys(&p, vn->GetValue("texture"));
-    lbl_804B36B8.Add(s, name);
+    gPartTypes.Add(s, name);
     AddToPartSysList(&gPartSysList, s);
     fn_8028F5A0(name, s);
     return s;
 }
 
 void ProcessPartSystemRelease(PartSys* s) {
-    if (lbl_804B36B8.Release(s)) {
+    if (gPartTypes.Release(s)) {
         RemoveParticleSystem(&gPartSysList, s);
         delete s;
     }
 }
 
-void fn_8028E584(PartSys* s, const V3* pos, const V3* dir) { EmitParticleEffect(s, pos, dir, 1.0f); }
+void EmitParticles(PartSys* s, const V3* pos, const V3* dir) { EmitParticleEffect(s, pos, dir, 1.0f); }
 
 void EmitDustTrail(PartSys* s, const V3* pos, const V3* dir, f32 size) { fn_8028FAE4(s, pos, dir, size); }
 

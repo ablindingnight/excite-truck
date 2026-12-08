@@ -59,7 +59,7 @@ f32 GetRandomFloatInRange(int n, f32 lo, f32 hi);  // random float
 // JoyStatus: game/joy.h.
 extern "C" {
 int ReadJoyStatus(JoyStatus* out, int chan);
-s32* fn_801297F4(void);  // button mapping
+s32* GetJoyButtonMap(void);  // button mapping
 }
 
 struct BoundSet;
@@ -504,7 +504,7 @@ static inline void Rotate(V2* v, f32 a) {
 int IsTurboButtonPressed(int chan) {
     JoyStatus s;
     int r = 0;
-    if (ReadJoyStatus(&s, chan) && s.buttons[fn_801297F4()[12]]) {
+    if (ReadJoyStatus(&s, chan) && s.buttons[GetJoyButtonMap()[12]]) {
         r = 1;
     }
     return r;
@@ -974,7 +974,7 @@ f32 fn_801DCF48(int a, f32 x, f32 z);  // ground height
 void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 f32 CalculateFrameTime(void);  // race time
 int IsTutorialTaskActive(void);
-int fn_80179650(void);
+int GetPhysPlayerCount(void);
 }  // extern "C"
 int fn_80009C84(void);
 extern "C" {
@@ -1008,7 +1008,7 @@ inline void CrushMaster::vf0C(void) {
     int i;
     if (!b2B8 && CalculateFrameTime() < 6.75f) {
         b2B8 = 1;
-        if (sPreRace && !IsTutorialTaskActive() && fn_80179650() == 1 && !fn_80009C84()) {
+        if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
             sPreRace->Play();
         }
     }

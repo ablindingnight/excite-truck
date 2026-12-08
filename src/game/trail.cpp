@@ -148,7 +148,7 @@ void RegisterEfxCallback(RacerHook h);
 f32 EfxRandomFloat(f32 lo, f32 hi);  // random range
 s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
 void DestroyParticleSystem(s32 sys);
-void fn_8028E584(s32 sys, const RVec3* pos, const RVec3* vel);
+void EmitParticles(s32 sys, const RVec3* pos, const RVec3* vel);
 void EmitDustTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 ValueNode* FindTrackEffectNode(const char* name);  // track effect table lookup
@@ -773,13 +773,13 @@ void DustTrail::Impact(const TrailEvent* e) {
             MadV3(&v1.x, &v.x, &m.x.x, h);
             MadV3(&v2.x, &v.x, &m.x.x, - h);
             MadV3(&q.x, &c.x, &m.x.x, 0.15f);
-            fn_8028E584(event, &q, &v1);
+            EmitParticles(event, &q, &v1);
             MadV3(&q.x, &c.x, &m.x.x, 0.5f);
-            fn_8028E584(event, &q, &v1);
+            EmitParticles(event, &q, &v1);
             MadV3(&q.x, &c.x, &m.x.x, -0.15f);
-            fn_8028E584(event, &q, &v2);
+            EmitParticles(event, &q, &v2);
             MadV3(&q.x, &c.x, &m.x.x, - 0.5f);
-            fn_8028E584(event, &q, &v2);
+            EmitParticles(event, &q, &v2);
             MulBasis(&m, pr, &m);
         }
         st[e->who].lastHit = now;
@@ -788,7 +788,7 @@ void DustTrail::Impact(const TrailEvent* e) {
 
 void DustTrail::Touch(const TrailEvent* e) {
     if (Full(st[e->who].touch)) {
-        fn_8028E584(event, (RVec3*)&e->pos, &e->vel);
+        EmitParticles(event, (RVec3*)&e->pos, &e->vel);
     }
     Wrap(st[e->who].touch, 0.1f);
 }

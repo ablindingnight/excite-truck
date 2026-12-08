@@ -80,8 +80,8 @@ struct ImpRec {
 };
 
 ModuleTag lbl_8055E480;
-s32 lbl_8055E488;
-s32 lbl_8055E48C;
+s32 gExternalImpulseCount;
+s32 gMaxExternalImpulses;
 ImpRec* gExternalImpulses;
 
 RigidBody::RigidBody(void) {
@@ -204,8 +204,8 @@ void RigidBody::AddImpulse(f32 w, const RVec3& v, const RVec3& at) {
 }
 
 static inline ImpRec* AllocImp(void) {
-    if (lbl_8055E488 < lbl_8055E48C) {
-        return &gExternalImpulses[lbl_8055E488++];
+    if (gExternalImpulseCount < gMaxExternalImpulses) {
+        return &gExternalImpulses[gExternalImpulseCount++];
     }
     return 0;
 }
@@ -592,15 +592,15 @@ s32 RigidBody::vf34(RPacket* p) {
 void RigidBody::OnHit(const RVec3* f, const RVec3* at, int kind, void* c) { AddForceAt(*f, *at); }
 
 extern "C" void AllocExternalImpulseTable(int n) {
-    lbl_8055E48C = n;
-    lbl_8055E488 = 0;
+    gMaxExternalImpulses = n;
+    gExternalImpulseCount = 0;
     gExternalImpulses = new ("ext_imp_tab") ImpRec[n];
 }
 
 ImpRec::ImpRec(void) {}
 
 extern "C" void FreeExternalImpulseTable(void) {
-    lbl_8055E488 = 0;
-    lbl_8055E48C = 0;
+    gExternalImpulseCount = 0;
+    gMaxExternalImpulses = 0;
     delete[] gExternalImpulses;
 }

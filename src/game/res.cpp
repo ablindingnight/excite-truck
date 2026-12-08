@@ -111,7 +111,7 @@ class ResourceSet;
 
 ModuleTag lbl_8055DFF0;
 u8 lbl_8055DFF8;           // initialised
-u8 lbl_8055DFF9;           // a read failed
+u8 gResourceReadFailed;           // a read failed
 class TocLib* gTocLibrary;
 ResourceSet* gLoadedResourceSets;  // loaded sets
 const char* lbl_80559984 = "\\";
@@ -399,7 +399,7 @@ int ValidateResourceSetHeader(ResSetHeader* h, const char* name, u32 fileSize) {
 }
 
 void NoteResourceReadError(void) {
-    lbl_8055DFF9 = 1;
+    gResourceReadFailed = 1;
     BusyWaitMilliseconds(50);
 }
 
@@ -832,16 +832,16 @@ ResourceSet* get_resource_set(const char* name, ResourceSet** list) {
     if (!set) {
         int tries;
         for (tries = 0; tries < 10; tries++) {
-            lbl_8055DFF9 = 0;
+            gResourceReadFailed = 0;
             set = LoadResourceSetByName(name);
             if (set) {
                 set->next = *list;
                 *list = set;
-            } else if (lbl_8055DFF9) {
+            } else if (gResourceReadFailed) {
                 DebugPrint("get_resource_set(%s): BAD READ, retrying", name);
                 fn_80127464();
             }
-            if (!lbl_8055DFF9 || set) {
+            if (!gResourceReadFailed || set) {
                 break;
             }
         }
@@ -893,9 +893,9 @@ void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first,
     void* data;
     int tries;
     for (tries = 0; tries < 10; tries++) {
-        lbl_8055DFF9 = 0;
+        gResourceReadFailed = 0;
         data = LoadResourceData(name, type, info, size, first, got);
-        if (!lbl_8055DFF9 || data) {
+        if (!gResourceReadFailed || data) {
             break;
         }
         DebugPrint("ResourceGet(%s): BAD READ, retrying", name);

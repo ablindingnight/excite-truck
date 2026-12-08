@@ -88,7 +88,7 @@ void RemoveFileExtension(char* s) {
     }
 }
 
-ValueNode* GetLineEventNode(void) { return GetEvent(fn_801E87A8()->event)->node; }
+ValueNode* GetLineEventNode(void) { return GetEvent(GetWorldRaceOpts()->event)->node; }
 
 char* BuildTrackFilename(char* buf, int size) {
     const char* base = GetLineEventNode()->GetString("line_basename", "");

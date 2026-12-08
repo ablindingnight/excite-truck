@@ -106,7 +106,7 @@ void ParseJumpPointData(ValueNode* n) {
 void LoadJumpCameraData(void) {
     char name[24];
     gJumpCamPointCount = 0;
-    const char* file = GetEvent(fn_801769CC()->event)->node->GetString("jump_file", 0);
+    const char* file = GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("jump_file", 0);
     if (file) {
         strncpy(name, file, 11);
         char* dot = strchr(name, '.');

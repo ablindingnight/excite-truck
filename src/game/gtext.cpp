@@ -216,10 +216,10 @@ static const u16 lbl_8055F042 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055F044 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 UnkStatic7F lbl_8055F048;
 UnkStaticFF00 lbl_8055F04C;
-u32 lbl_8055F050;          // the current text colour
+u32 gTextColor;          // the current text colour
 IngameText gIngameText;   // the in-game text font and count
 FixedArray<EscSeq, 48> gTextEscapeSequences;
-FixedArray<ArtItem, 16> lbl_8049846C;
+FixedArray<ArtItem, 16> gUiArtItems;
 UnkStaticFF00 lbl_8055F060;  // the outline colour mask
 u8 lbl_8055F064;
 FontTracker* gFontTrackerPtr;  // the loaded fonts
@@ -325,11 +325,11 @@ extern "C" {
 
 /* Helper name unproven */
 static inline ArtItem* ItemAt(int i) {
-    return &lbl_8049846C.data[i];
+    return &gUiArtItems.data[i];
 }
 
 void DrawUiArtItems(const UIXform* m) {
-    for (int i = 0; i < lbl_8049846C.count; i++) {
+    for (int i = 0; i < gUiArtItems.count; i++) {
         ArtItem* it = ItemAt(i);
         EscSeq* e = &gTextEscapeSequences.data[it->esc];
         u32 color = e->takeColor ? it->color : ApplyTopUIAlpha((it->color & 0xFF000000) | 0xFFFFFF);
@@ -373,10 +373,10 @@ void DrawUiArtItems(const UIXform* m) {
             EndTexturedDraw();
         }
     }
-    lbl_8049846C.count = 0;
+    gUiArtItems.count = 0;
 }
 
-void ClearEscArtQueue(void) { lbl_8049846C.count = 0; }
+void ClearEscArtQueue(void) { gUiArtItems.count = 0; }
 
 static inline const char* EName(const EscSeq* e) { return e->name; }
 
@@ -386,7 +386,7 @@ static inline int EscDraw(const char* s, f32 x, f32 y, f32 z, f32 h, u32 color, 
         for (int i = 0; i < gTextEscapeSequences.count; i++) {
             EscSeq* e = &gTextEscapeSequences.data[i];
             if (strncasecmp(s + 1, EName(e), strlen(gTextEscapeSequences.data[i].name)) == 0) {
-                it = &lbl_8049846C.data[lbl_8049846C.count++];
+                it = &gUiArtItems.data[gUiArtItems.count++];
                 f32 post = 0.0f;
                 it->esc = i;
                 if (e->art) {
@@ -476,7 +476,7 @@ void RenderTextWithFormatting(const char* s, GTextFont* f, f32 x, f32 y, f32 z, 
     strlen(p);
     while (*p) {
         f32 adv = h;
-        int skip = EscDraw(p, x, y + h, z, h, lbl_8055F050, &adv);
+        int skip = EscDraw(p, x, y + h, z, h, gTextColor, &adv);
         if (skip > 0) {
             p += skip;
             x += adv;
@@ -967,7 +967,7 @@ void DrawOutlinedTextF(GTextFont* f, u32 color, int align, const char* fmt, f32 
 
 void DrawGlyphCharacter(GTextFont* f, u16 c, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     if (c != ' ') {
-        u32 color = lbl_8055F050;
+        u32 color = gTextColor;
         UIVert v[4];
         SetUIVertex(&v[0], color, x0, y0, z, f->glyphs[c].u0, f->glyphs[c].v0);
         SetUIVertex(&v[1], color, x1, y0, z, f->glyphs[c].u1, f->glyphs[c].v0);
@@ -1000,17 +1000,17 @@ void CalculateTextAlignmentOffset(const char* s, GTextFont* f, f32* x, f32* y, i
 
 void BeginFontUi(GTextFont* f, u32 color) {
     UIContext* ctx = GetTopUIContext();
-    lbl_8055F050 = ApplyTopUIAlpha(color);
+    gTextColor = ApplyTopUIAlpha(color);
     BeginTexturedDrawWithMatrix(f->tex, ctx);
 }
 
 void BindGTextFont(GTextFont* f, const UIXform* m, u32 color) {
-    lbl_8055F050 = ApplyTopUIAlpha(color);
+    gTextColor = ApplyTopUIAlpha(color);
     BeginTexturedDrawWithMatrix(f->tex, m);
 }
 
 void BeginFontWorld(GTextFont* f, u32 color) {
-    lbl_8055F050 = ApplyTopUIAlpha(color);
+    gTextColor = ApplyTopUIAlpha(color);
     Begin2DDraw(f->tex);
 }
 
@@ -1018,7 +1018,7 @@ void fn_80233EBC(void) { EndTexturedDraw(); }
 
 void DrawGlyphQuad(GTextFont* f, int c, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
     if (c != ' ') {
-        u32 color = lbl_8055F050;
+        u32 color = gTextColor;
         UIVert v[4];
         SetUIVertex(&v[0], color, x0, y0, z0, f->glyphs[c].u0, f->glyphs[c].v1);
         SetUIVertex(&v[1], color, x1, y0, z0, f->glyphs[c].u0, f->glyphs[c].v0);

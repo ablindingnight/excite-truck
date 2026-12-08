@@ -214,7 +214,7 @@ ModuleTag lbl_8055FF30;
 u8 lbl_8055FF38[8];   // the FileDisk
 void* lbl_8055FF40;   // no node
 u8 lbl_804DBAA0[0x20000];  // read buffer
-FileNode lbl_804FBAA0[0x10];
+FileNode gFileNodes[0x10];
 
 void* FileDisk::operator new(size_t size, const char* tag) { return lbl_8055FF38; }
 
@@ -222,9 +222,9 @@ void FileDisk::operator delete(void* p) {}
 
 void* FileCD::operator new(size_t size, const char* tag) {
     for (int i = 0; i < 0x10; i++) {
-        if (!lbl_804FBAA0[i].used) {
-            lbl_804FBAA0[i].used = 1;
-            return lbl_804FBAA0[i].data;
+        if (!gFileNodes[i].used) {
+            gFileNodes[i].used = 1;
+            return gFileNodes[i].data;
         }
     }
     GamePanic("filecd: out of nodes (%s)", tag);
@@ -233,8 +233,8 @@ void* FileCD::operator new(size_t size, const char* tag) {
 
 void FileCD::operator delete(void* p) {
     for (int i = 0; i < 0x10; i++) {
-        if (p == lbl_804FBAA0[i].data) {
-            lbl_804FBAA0[i].used = 0;
+        if (p == gFileNodes[i].data) {
+            gFileNodes[i].used = 0;
             return;
         }
     }

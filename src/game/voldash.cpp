@@ -18,7 +18,7 @@ extern "C" {
 
 extern int gVolumeDashHandle, gVolumeDashSelection, gVolumeDashLayout;
 extern void *lbl_8055EE7C, *lbl_8055EE80;
-extern char lbl_8055EE94;
+extern char gVolumeDashOpen;
 extern float lbl_8055EE84, lbl_8055EE88, gVolumeDashMusicVolume, gVolumeDashEffectsVolume, lbl_8055EE98, lbl_8055EE9C;
 extern float __float_epsilon[];
 extern int GetMilliseconds(void);
@@ -47,7 +47,7 @@ extern void SetMusicPlayerVolume(float);
 extern void SetMenuMusicVolume(float);
 extern void SetEffectsVolume(float);
 extern void SetOptionFloatValue(int, char *, float);
-extern void fn_800121F0(void);
+extern void UpdateDashSoundVolume(void);
 extern void MoveVolumeDashSelection(int);
 extern int gVolumeDashSelection;
 extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume, lbl_8055EE98, lbl_8055EE9C;
@@ -89,7 +89,7 @@ void SaveVolumeDashVolumes(void) {
     SetEffectsVolume(gVolumeDashEffectsVolume);
     SetOptionFloatValue(4, "music_volume", gVolumeDashMusicVolume);
     SetOptionFloatValue(4, "effects_volume", gVolumeDashEffectsVolume);
-    fn_800121F0();
+    UpdateDashSoundVolume();
 }
 
 void MoveVolumeDashSelection(int arg0) {
@@ -121,7 +121,7 @@ void FreeVolumeDash(void) {
     lbl_8055EE80 = 0;
 }
 void OpenVolumeDash(void) {
-    lbl_8055EE94 = 1;
+    gVolumeDashOpen = 1;
     float value = GetEffectsVolume();
     gVolumeDashEffectsVolume = value;
     lbl_8055EE88 = value;
@@ -138,8 +138,8 @@ void OpenVolumeDash(void) {
     UpdateUIPulse(1);
 }
 
-void fn_8020D29C(void) {
-    lbl_8055EE94 = 0;
+void CloseVolumeDash(void) {
+    gVolumeDashOpen = 0;
     SetVolumeClamped(gVolumeDashHandle, 1.0f);
     ClearSoundPrimaryOnly();
     ResumePhysics();
@@ -344,7 +344,7 @@ void DrawVolumeDash(void) {
 void fn_8020DABC(void) {
     SetMenuMusicVolume(gVolumeDashMusicVolume);
     SetEffectsVolume(gVolumeDashEffectsVolume);
-    fn_800121F0();
+    UpdateDashSoundVolume();
     if (gVolumeDashSelection == 2 && fn_8020CF68() == 0)
         MoveVolumeDashSelection(-1);
 }
@@ -442,9 +442,9 @@ void SetVolumeDashCallbacks(void *arg0, void *arg1) {
     lbl_8055EE80 = arg1;
 }
 
-extern char lbl_8055EE94;
-char fn_8020DE1C(void) {
-    return lbl_8055EE94;
+extern char gVolumeDashOpen;
+char IsVolumeDashOpen(void) {
+    return gVolumeDashOpen;
 }
 
 // The module's statics, the same trio as achview and others: tag, list terminator, marker.
@@ -461,7 +461,7 @@ float lbl_8055EE84;
 float lbl_8055EE88;
 float gVolumeDashMusicVolume;
 float gVolumeDashEffectsVolume;
-char lbl_8055EE94;
+char gVolumeDashOpen;
 float lbl_8055EE98;
 float lbl_8055EE9C;
 int gVolumeDashLayout;

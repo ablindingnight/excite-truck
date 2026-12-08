@@ -57,12 +57,12 @@ extern const f32 kFadeRange;
 }
 ModuleTag lbl_8055F798;
 extern const f32 lbl_8055F7A0 = DegToRad(45.0f);
-int lbl_8055F7A4;            // caster count
+int gShadowCasterCount;            // caster count
 StaticShadow* gStaticShadows;  // static shadows
 int gStaticShadowCount;            // static shadow count
 u32 lbl_8055F7B0;            // shadow colour
 u8 gShadowVolumesFailed;             // failure reported
-ShadowCaster* lbl_804B4F10[64];
+ShadowCaster* gShadowCasters[64];
 
 extern "C" {
 
@@ -82,12 +82,12 @@ void InitShadowVolumes(void*) {
 
 void fn_802978E4(void) {
     UnloadModelInstances();
-    lbl_8055F7A4 = 0;
+    gShadowCasterCount = 0;
 }
 
 void DrawShadowVolumePass(int) {
     if (fn_802C9C8C(lbl_8055F7B0)) {
-        fn_802C7ADC((fn_801E87A8()->flags >> 1) & 1);
+        fn_802C7ADC((GetWorldRaceOpts()->flags >> 1) & 1);
         UpdateShadowAlpha();
         DrawShadowVolumes();
         CopyScreenTexture();
@@ -109,18 +109,18 @@ void fn_8029798C(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 ra
 
 void SetShadowColor(u32 color) { lbl_8055F7B0 = color; }
 
-void ClearShadowVolumes(void) { lbl_8055F7A4 = 0; }
+void ClearShadowVolumes(void) { gShadowCasterCount = 0; }
 
 void DrawShadowVolumes(void) {
-    for (int i = 0; i < lbl_8055F7A4; i++) {
-        lbl_804B4F10[i]->Draw();
+    for (int i = 0; i < gShadowCasterCount; i++) {
+        gShadowCasters[i]->Draw();
     }
 }
 
 void AddShadowCaster(ShadowCaster* c) {
-    if (lbl_8055F7A4 < 64) {
-        lbl_804B4F10[lbl_8055F7A4] = c;
-        lbl_8055F7A4++;
+    if (gShadowCasterCount < 64) {
+        gShadowCasters[gShadowCasterCount] = c;
+        gShadowCasterCount++;
     }
 }
 

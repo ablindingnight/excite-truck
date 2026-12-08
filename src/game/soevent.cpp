@@ -228,9 +228,9 @@ struct SoEvent {
 };
 
 ModuleTag lbl_8055E928;
-s32 lbl_8055E930;  // event count
+s32 gSoEventCount;  // event count
 HeldEffect lbl_80438898[8];
-SoEvent lbl_80438958[32];
+SoEvent gSoEvents[32];
 
 // Starts holding effect 'e' until 't' at world point 'p', kept in the car's frame.
 extern CarBody* gCarBodies[];
@@ -245,7 +245,7 @@ void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id);
 void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel, f32 mass);
 
 void LoadTrackObjectResources(void) {
-    lbl_8055E930 = 0;
+    gSoEventCount = 0;
     ProcessSoEventEntries("race.res/sobj.val");
     ProcessSoEventEntries("trk_sobj.val");
     ProcessSoEventEntries("trackwob.val");
@@ -370,11 +370,11 @@ void ParseSpawnConfig(SoSpawn* s, ValueNodeV* t) {
 }
 
 void ProcessEventElement(ValueNodeV* t) {
-    SoEvent* e = &lbl_80438958[lbl_8055E930];
+    SoEvent* e = &gSoEvents[gSoEventCount];
     e->id = t->GetIntValue("id");
     ParseEffectParameters(&e->effect, t->FindChild("effect"));
     ParseSpawnConfig(&e->spawn, t->FindChild("spawn"));
-    lbl_8055E930++;
+    gSoEventCount++;
 }
 
 void ProcessSoEventEntries(const char* file) {
@@ -391,22 +391,22 @@ void ProcessSoEventEntries(const char* file) {
 }
 
 void UnloadSpawnedModels(void) {
-    for (int i = 0; i < lbl_8055E930; i++) {
-        if (lbl_80438958[i].spawn.model != -1) {
-            mrModelUnload(lbl_80438958[i].spawn.model);
+    for (int i = 0; i < gSoEventCount; i++) {
+        if (gSoEvents[i].spawn.model != -1) {
+            mrModelUnload(gSoEvents[i].spawn.model);
         }
     }
 }
 
 int CompareSoEventIds(const void* a, const void* b) { return ((const SoEvent*)a)->id - ((const SoEvent*)b)->id; }
 
-void SortEventList(void) { qsort(lbl_80438958, lbl_8055E930, sizeof(SoEvent), CompareSoEventIds); }
+void SortEventList(void) { qsort(gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds); }
 
 SoEvent* CreateEventInstance(int id) {
     if (id <= 0) {
         return 0;
     }
-    return (SoEvent*)fn_800241DC(&id, lbl_80438958, lbl_8055E930, sizeof(SoEvent), CompareSoEventIds);
+    return (SoEvent*)fn_800241DC(&id, gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds);
 }
 
 // Plays the event's hit effects; the ones with a duration are held on the car.

@@ -12,7 +12,7 @@
 #include "game/fonttext.h"
 #include "game/uidraw.h"
 typedef Vec3 RotationVec;typedef Mat3 RotationMatrix;
-void* fn_80211660(long i);  // uiapi.cpp
+void* GetBlinkerArt(long i);  // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
 static inline void SetMat3Row(Mat3* m,int row,float x,float y,float z){m->m[row][0]=x;m->m[row][1]=y;m->m[row][2]=z;}
@@ -284,7 +284,7 @@ void UpdateChoiceWidgetText(WidgetFragment* self);
 extern "C" {
 void* fn_8021165C(int,int);
 
-extern const u32 lbl_8055FBC0;
+extern const u32 gColorBlack;
 void FillCanvasRect(int,int,int,int,int);
 }
 
@@ -341,7 +341,7 @@ void UpdateListSelection(WidgetFragment* self);
 
 
 extern "C" {
-extern const u32 lbl_8055FBDC;
+extern const u32 gColorGray;
 
 }
 
@@ -385,7 +385,7 @@ static inline u32 ObservedArrowColor(const float* stamp){float now=CalculateTime
 extern "C" {
 
 struct DragViewportPrefix {char base[0x244];ObservedListViewport* state;void* first;void* second;bool dragging;char gap251[3];int direction,grabX,grabY;};
-extern const u32 lbl_8055FBE0,lbl_8055FBFC;void fn_80228E80(ObservedClipPrefix*,void*,int,int,int,int);void fn_80228DC4(ObservedClipPrefix*,void*,int,int,int,int);
+extern const u32 gColorDarkGray,gColorWhite;void fn_80228E80(ObservedClipPrefix*,void*,int,int,int,int);void fn_80228DC4(ObservedClipPrefix*,void*,int,int,int,int);
 void DebugPrint(const char*,...);
 
 extern "C" {}
@@ -501,7 +501,7 @@ extern UnkStatic123s lbl_80490920;
 
 struct ProviderDrawMetrics {char unknown[0x70];float margin;};
 extern "C" {
-extern ProviderDrawMetrics* lbl_8055E050;extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
+extern ProviderDrawMetrics* gCurrentUnits;extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
 int GetStyleMargin(int,int,int);float fn_8022AAA8(int,const char*);int fn_8022AA84(int);
 }
 static inline float ObservedAbsDecision(float value){return (float)__fabs(value);}
@@ -638,7 +638,7 @@ struct DelegatePaintDispatch {virtual ~DelegatePaintDispatch();virtual void Pain
 struct DelegatePaintPrefix {char base[0x244];DelegatePaintDispatch* child;int first,second,third;};
 struct ResourceDescriptorPrefix {int zero,token,x,y,kind,width,height;float point;char text[0x64];int extra84,extra88,extra8c,extra90,extra94,extra98,extra9c,extraa0,extraa4;};
 extern "C" {
-extern KeyDetect lbl_80490934;
+extern KeyDetect gKeyDetect;
 void InitializeJoyStatus(int);int FindValidInputBinding(Binding*);void ClearInputBuffer();void DebugPrint(const char*,...);
 int UpdateKeyDetect(int* result);
 void fn_80227C9C(gArtSet* self,float x,float y,float width,float height);
@@ -995,7 +995,7 @@ extern "C" {
 
 
 
-extern "C" {extern const u32 lbl_8055FBE0,lbl_8055FBFC;
+extern "C" {extern const u32 gColorDarkGray,gColorWhite;
 
 }
 
@@ -1182,7 +1182,7 @@ void ArtWidget::Slot28(void) {ImageFillPaintNew* fields=(ImageFillPaintNew*)((Wi
         case 9:
             borderImage = static_cast<gArtSet*>(fields->image);
             if (borderImage != 0) {
-                borderWidth = ((ImageFillGlobalNew*)lbl_8055E050)->padding + (float) ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
+                borderWidth = ((ImageFillGlobalNew*)gCurrentUnits)->padding + (float) ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
                 borderX = x - (borderWidth / 2.0f);
                 x = borderX;
                 borderHeight = (float) (fields->bottom - fields->top);
@@ -1535,7 +1535,7 @@ void Multi::Slot24(void* context) {
  SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ChoiceWidgetPrefix* fields=(ChoiceWidgetPrefix*)((WidgetFragment*)this);
  if(fields->focus&&fields->token==*fields->focus){
   int x=((WidgetFragment*)this)->left,y=((WidgetFragment*)this)->top;int width=((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
-  FillCanvasRect(x,y,x+width,((WidgetFragment*)this)->bottom,lbl_8055FBC0);
+  FillCanvasRect(x,y,x+width,((WidgetFragment*)this)->bottom,gColorBlack);
  }
  UILabel::Slot24(context);
 }
@@ -1589,14 +1589,14 @@ void MutableMulti::Slot28(void) {
  if(fields->provider->Modal())selected=fields->provider->Selected();
  else{selected=0;if(fields->focus&&fields->token==*fields->focus)selected=1;}
  float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,((WidgetFragment*)this)->left,((WidgetFragment*)this)->top);
- float available=(float)((WidgetDispatch*)((WidgetFragment*)this))->Slot78()+lbl_8055E050->margin;
+ float available=(float)((WidgetDispatch*)((WidgetFragment*)this))->Slot78()+gCurrentUnits->margin;
 // Reconstructed unused int-to-float conversion work observed in the original.
 // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
  float unusedHeight=(float)(((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top);
  UILabel::Slot28();
  int previousFrame;if(selected){float now=CalculateTimeDelta();if((0.3f)+fields->previousTime>=now)previousFrame=2;else previousFrame=1;}else previousFrame=0;
  int nextFrame;if(selected){float now=CalculateTimeDelta();if((0.3f)+fields->nextTime>=now)nextFrame=2;else nextFrame=1;}else nextFrame=0;
- gArtSet* previousArrow=static_cast<gArtSet*>(fn_80211660(0));gArtSet* nextArrow=static_cast<gArtSet*>(fn_80211660(1));
+ gArtSet* previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));gArtSet* nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
  float previousOffset=ObservedArrowOffset(&fields->previousTime),nextOffset=ObservedArrowOffset(&fields->nextTime);
  float baseX=x+(float)GetStyleMargin(fields->fontResource,0,3);
  fn_8022AAA8(fields->fontResource,fields->provider->Text());
@@ -1708,7 +1708,7 @@ void ListBox::Slot7C(void) {
 }
 void ListBox::Slot24(void* context) {
  int drawY;int drawX;int color,index;RowListPrefix* fields=(RowListPrefix*)((WidgetFragment*)this);int start=0;if(fields->view)start=fields->view->start;
- UIWidget::Slot24(context);SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));int flags=0;color=lbl_8055FBDC;
+ UIWidget::Slot24(context);SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));int flags=0;color=gColorGray;
  for(int row=0;row<fields->rows&&(index=row+start,fields->list->Get(index,&flags)!=0);++row){
   int x,y;bool selected=*fields->selected==index;
   if(selected){x=((WidgetFragment*)this)->left;y=((WidgetFragment*)this)->top;int width=x+((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
@@ -1754,7 +1754,7 @@ DropdownList::DropdownList(int x, int y, int w, int h, StringList* list, int* se
     height = h;
 }
 
-void DropdownList::Slot24(void* context) {DropdownRowPrefix* f=(DropdownRowPrefix*)((WidgetFragment*)this);if(f->list.active){((WidgetDispatch*)((WidgetFragment*)this))->Slot1c(((WidgetFragment*)this)->left,((WidgetFragment*)this)->bottom+3);int height=((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top;int width=((WidgetDispatch*)((WidgetFragment*)this))->Slot78();SetWidgetSize(((WidgetFragment*)this),f->width,f->height);ListBox::Slot24(context);SetWidgetSize(((WidgetFragment*)this),width,height);((WidgetDispatch*)((WidgetFragment*)this))->Slot1c(((WidgetFragment*)this)->left,((WidgetFragment*)this)->top*2-3-((WidgetFragment*)this)->bottom);}SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::Slot24(context);int y,x;x=((WidgetFragment*)this)->left;y=((WidgetFragment*)this)->top;int width=((WidgetDispatch*)((WidgetFragment*)this))->Slot78();FillCanvasRect(x,y,x+width,((WidgetFragment*)this)->bottom,lbl_8055FBDC);const char* label=f->list.list->Get(*f->list.selected,0);char buffer[80];sprintf(buffer,"%-*s `",f->list.columns,label?label:"");DrawCanvasText(((WidgetFragment*)this)->left+1,((WidgetFragment*)this)->top+1,buffer,lbl_8055FBC0);}
+void DropdownList::Slot24(void* context) {DropdownRowPrefix* f=(DropdownRowPrefix*)((WidgetFragment*)this);if(f->list.active){((WidgetDispatch*)((WidgetFragment*)this))->Slot1c(((WidgetFragment*)this)->left,((WidgetFragment*)this)->bottom+3);int height=((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top;int width=((WidgetDispatch*)((WidgetFragment*)this))->Slot78();SetWidgetSize(((WidgetFragment*)this),f->width,f->height);ListBox::Slot24(context);SetWidgetSize(((WidgetFragment*)this),width,height);((WidgetDispatch*)((WidgetFragment*)this))->Slot1c(((WidgetFragment*)this)->left,((WidgetFragment*)this)->top*2-3-((WidgetFragment*)this)->bottom);}SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::Slot24(context);int y,x;x=((WidgetFragment*)this)->left;y=((WidgetFragment*)this)->top;int width=((WidgetDispatch*)((WidgetFragment*)this))->Slot78();FillCanvasRect(x,y,x+width,((WidgetFragment*)this)->bottom,gColorGray);const char* label=f->list.list->Get(*f->list.selected,0);char buffer[80];sprintf(buffer,"%-*s `",f->list.columns,label?label:"");DrawCanvasText(((WidgetFragment*)this)->left+1,((WidgetFragment*)this)->top+1,buffer,gColorBlack);}
 Input::Input(int x,int y,int width,int height,char* buffer,int capacity,int stride,int font,bool clear) : UIWidget(x,y,x+width,y+height+3,0) {WidgetFragment* self=(WidgetFragment*)this;
  if(clear)buffer[0]=0;TextEntryPrefix* fields=(TextEntryPrefix*)self;
  fields->buffer=buffer;fields->font=font;fields->capacity=capacity<0?-capacity:capacity;fields->stride=stride;
@@ -1843,7 +1843,7 @@ int Input::Slot64(int key) {
 }
 CDetect::CDetect(int x,int y,int parameter,Binding* value,int height) : UILabel(x,y,0,height,0,0), parameter(parameter) {WidgetFragment* self=(WidgetFragment*)this;BindingFieldPrefix* f=(BindingFieldPrefix*)self;f->value=value;GetBindingText(f->buffer,24,value);AddWidgetNotify(self,0,value,16);UpdateWidgetBounds(self);}
 void CDetect::Slot74(int, void*) {GetBindingText(((BindingFieldPrefix*)((WidgetFragment*)this))->buffer,24,((BindingFieldPrefix*)((WidgetFragment*)this))->value);WidgetMarkDirty(((WidgetFragment*)this));}
-int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&lbl_80490934;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearInputBuffer();*result=-2;return 1;}return 0;}
+int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearInputBuffer();*result=-2;return 1;}return 0;}
 #include "game/captionctx.h"
 struct WidgetMenuEntry {
  const char* name;int type;const void* data;int arg0,arg1;
@@ -1861,8 +1861,8 @@ void CDetect::Slot40(int, int) {
   WidgetKeyboardFields *f = (WidgetKeyboardFields *) ((WidgetFragment*)this);
   ResetInputBindState();
 
-  strcpy(lbl_80490934.label, f->text);
-  KeyDetect *file = &lbl_80490934;
+  strcpy(gKeyDetect.label, f->text);
+  KeyDetect *file = &gKeyDetect;
   file->binding = f->binding;
   WidgetMenuEntry items[] = {
     WidgetMenuEntry(sKeyDetectTitle,"Set Control",128),
@@ -1937,8 +1937,8 @@ void SimpleSlider::Slot28(void) {int previousFrame;
  if(f->focus&&*f->focus==f->token)previousFrame=1;
  fn_802C5334(f->image,previousFrame,coordinates[1]+0.5f*(width-(float)GetImageWidth(f->image)),coordinates[0]+(imageHeight-height)/2.0f,(0.0f),filledWidth,imageHeight,(0.0f),(0.0f),fraction,(1.0f));
  
-previousArrow=static_cast<gArtSet*>(fn_80211660(0));
- nextArrow=static_cast<gArtSet*>(fn_80211660(1));
+previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));
+ nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
  {bool previousSelected;
  {int* focus=f->focus;
  previousSelected=false;
@@ -2060,11 +2060,11 @@ bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (start + f->stat
  int tw = GetImageWidth(image);
  fn_80228E80((ObservedClipPrefix *) context, f->second, left + ((imageExtent - tw) / 2), top, bottom - top, 0);
  }
-else { FillCanvasRect(left, top, right, bottom, lbl_8055FBDC);
- const u32 dark = lbl_8055FBE0;
+else { FillCanvasRect(left, top, right, bottom, gColorGray);
+ const u32 dark = gColorDarkGray;
  FillCanvasRect(left, bottom - 1, right, bottom, dark);
  FillCanvasRect(right - 1, top, right, bottom, dark);
- const u32 light = lbl_8055FBFC;
+ const u32 light = gColorWhite;
  FillCanvasRect(left, top, right, top + 1, light);
  FillCanvasRect(left, top, left + 1, bottom, light);
  } } }
@@ -2088,11 +2088,11 @@ else { int left;
  int th = GetImageHeight(image);
  fn_80228DC4((ObservedClipPrefix *) context, f->second, left, top + ((imageExtent - th) / 2), right - left, 0);
  }
-else { FillCanvasRect(left, top, right, bottom, lbl_8055FBDC);
- const u32 dark = lbl_8055FBE0;
+else { FillCanvasRect(left, top, right, bottom, gColorGray);
+ const u32 dark = gColorDarkGray;
  FillCanvasRect(left, bottom - 1, right, bottom, dark);
  FillCanvasRect(right - 1, top, right, bottom, dark);
- const u32 light = lbl_8055FBFC;
+ const u32 light = gColorWhite;
  FillCanvasRect(left, top, right, top + 1, light);
  FillCanvasRect(left, top, left + 1, bottom, light);
  } } } 
@@ -2135,11 +2135,11 @@ void ScrollBar::Slot28(void) {
         }
         else {
           DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
-          FillCanvasRect(left, top, right, bottom, lbl_8055FBDC);
-          const u32 dark = lbl_8055FBE0;
+          FillCanvasRect(left, top, right, bottom, gColorGray);
+          const u32 dark = gColorDarkGray;
           FillCanvasRect(left, bottom - 1, right, bottom, dark);
           FillCanvasRect(right - 1, top, right, bottom, dark);
-          const u32 light = lbl_8055FBFC;
+          const u32 light = gColorWhite;
           FillCanvasRect(left, top, right, top + 1, light);
           FillCanvasRect(left, top, left + 1, bottom, light);
         }
@@ -2173,11 +2173,11 @@ void ScrollBar::Slot28(void) {
         }
         else {
           DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
-          FillCanvasRect(left, top, right, bottom, lbl_8055FBDC);
-          const u32 dark = lbl_8055FBE0;
+          FillCanvasRect(left, top, right, bottom, gColorGray);
+          const u32 dark = gColorDarkGray;
           FillCanvasRect(left, bottom - 1, right, bottom, dark);
           FillCanvasRect(right - 1, top, right, bottom, dark);
-          const u32 light = lbl_8055FBFC;
+          const u32 light = gColorWhite;
           FillCanvasRect(left, top, right, top + 1, light);
           FillCanvasRect(left, top, left + 1, bottom, light);
         }
@@ -2215,15 +2215,15 @@ void MenuGrid::Slot24(void* context) {
     for (int col = 0; col < ((MenuTablePrefix*)f->rows)->count; col++) {
         MenuRowPrefix* row = &((MenuTablePrefix*)f->rows)->rows[col];
         MenuEntryCountPrefix* list = (MenuEntryCountPrefix*)row->handle;
-        DrawCanvasText(x + 2, y + 2, row->rest, lbl_8055FBC0);
+        DrawCanvasText(x + 2, y + 2, row->rest, gColorBlack);
         if (col == f->row) {
             int h = (list->count + 1) * 10;
-            FillCanvasRect(x, y + 10, x + 50, h + y, lbl_8055FBFC);
+            FillCanvasRect(x, y + 10, x + 50, h + y, gColorWhite);
             for (int i = 0; i < list->count; i++) {
                 if (i == f->column) {
-                    FillCanvasRect(x + 1, y + 11 + i * 10, x + 49, y + 9 + (i + 1) * 10, lbl_8055FBC0);
+                    FillCanvasRect(x + 1, y + 11 + i * 10, x + 49, y + 9 + (i + 1) * 10, gColorBlack);
                 }
-                int c = i == f->column ? lbl_8055FBF8 : lbl_8055FBC0;
+                int c = i == f->column ? lbl_8055FBF8 : gColorBlack;
                 DrawCanvasText(x + 2, y + 12 + i * 10, (const char*)fn_8022D97C(list, i), c);
             }
         }
@@ -3148,5 +3148,5 @@ typedef char ResourceTextObservedAllocation[sizeof(ResourceTextPrefix)==0x2a0?1:
 ModuleTag lbl_8055EFB0;
 UnkStatic123s lbl_80490920;
 UnkStatic7F lbl_8055EFB8;
-KeyDetect lbl_80490934;
+KeyDetect gKeyDetect;
 unsigned char lbl_8055EFBC;

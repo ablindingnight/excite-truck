@@ -109,7 +109,7 @@ void* operator new[](unsigned long n, const char* tag);
 ModuleTag lbl_8055F2D8;
 static UnkStatic123 lbl_80498C30;
 UnkStatic7F lbl_8055F2E0;
-extern s32 lbl_8055F2E8;
+extern s32 gCarIconsRefCount;
 static GarageFlags lbl_80498C48;
 static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
 extern u8* lbl_8055F2EC;
@@ -133,8 +133,8 @@ static inline int FindIcon(CarIconTable* pool, const char* name) {
     return -1;
 }
 
-CarIconTable* lbl_8055F2E4;
-s32 lbl_8055F2E8;
+CarIconTable* gCarIcons;
+s32 gCarIconsRefCount;
 u8* lbl_8055F2EC;
 
 static inline void FreeIconPool(CarIconTable* pool) {
@@ -148,7 +148,7 @@ static inline void FreeIconPool(CarIconTable* pool) {
         operator delete(pool);
     }
 }
-extern s32 lbl_8055F2E8;
+extern s32 gCarIconsRefCount;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
@@ -307,9 +307,9 @@ public:
     CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui);
     virtual ~CarSlotList(void) {
         delete[] entries;
-        if (--lbl_8055F2E8 == 0) {
-            FreeIconPool(lbl_8055F2E4);
-            lbl_8055F2E4 = 0;
+        if (--gCarIconsRefCount == 0) {
+            FreeIconPool(gCarIcons);
+            gCarIcons = 0;
         }
     }
     virtual void Update(void);

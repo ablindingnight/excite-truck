@@ -175,13 +175,13 @@ public:
 ModuleTag lbl_8055E618;
 CarLapTable* gCarLapTable;
 RaceResultTable* gRaceResults;
-RecordMgr* lbl_8055E628;
-s32 lbl_8055E62C;  // total laps
+RecordMgr* gRecordManager;
+s32 gRecordTotalLaps;  // total laps
 f32 lbl_8055E630;  // time scale
 u8 lbl_8055E634;
 u8 lbl_8055E635;
-Lap2 lbl_80435740[8];
-RaceEntries lbl_80435780;
+Lap2 gRaceBestLaps[8];
+RaceEntries gRaceEntries;
 // Sorted entry indices; separate owner inferred from actual pooled address operation.
 static s32 sRaceOrder[8];
 // Four 16-byte race scratch slots; name/ownership provisional from reset use.
@@ -209,7 +209,7 @@ void CalculateRaceBonuses(void* p) {
     int i;
     l.best = -1;
     l.n = 0;
-    for (i = 0; i < lbl_80435780.n; i++) {
+    for (i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
         if (fn_801AE620(r) && r->points >= l.best) {
             if (r->points > l.best) {
@@ -219,7 +219,7 @@ void CalculateRaceBonuses(void* p) {
             l.best = r->points;
         }
     }
-    for (i = 0; i < lbl_80435780.n; i++) {
+    for (i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
         if (fn_801AE620(r)) {
             r->x10 = fn_801AE610(p, r->place);
@@ -241,11 +241,11 @@ int GetEntryPlayerIndex(RaceEntry* e) { return e->driver.x70 & 3; }
 RaceResult* GetFinishedRaceResult(int i);
 
 void CheckAndApplyBonus(int mode) {
-    int ok = mode == 2 && lbl_80435780.n > 10;
+    int ok = mode == 2 && gRaceEntries.n > 10;
     if (ok) {
         int best = 0;
-        for (int i = 0; i < lbl_80435780.n; i++) {
-            RaceEntry* e = &lbl_80435780.e[i];
+        for (int i = 0; i < gRaceEntries.n; i++) {
+            RaceEntry* e = &gRaceEntries.e[i];
             if (e->type == 0x50 && GetEntryPlayerIndex(e) == 0) {
                 RaceResult* r = GetFinishedRaceResult(i);
                 if (r) {
@@ -254,7 +254,7 @@ void CheckAndApplyBonus(int mode) {
             }
         }
         if (best >= 1) {
-            lbl_8055E628->Bonus(best);
+            gRecordManager->Bonus(best);
         }
     }
 }
@@ -274,7 +274,7 @@ static f32 NoTime(void) { return 86400.0f; }
 void CalculateRaceRate(RaceResult* r) {
     if (r->laps > 0 && r->time > 1.0f) {
         r->rate = lbl_8055E630 * r->laps / r->time;
-        r->rate *= (f32)r->laps / lbl_8055E62C;
+        r->rate *= (f32)r->laps / gRecordTotalLaps;
     } else {
         r->rate = -1.0f;
     }
@@ -353,13 +353,13 @@ int CompareBestLapOrder(const void* pa, const void* pb) {
 }
 
 void DistributeLeftoverPoints(void) {
-    int left = lbl_8055E62C;
-    for (int i = 0; i < lbl_80435780.n; i++) {
+    int left = gRecordTotalLaps;
+    for (int i = 0; i < gRaceEntries.n; i++) {
         left -= gRaceResults->r[i].points;
     }
     int share = left / 3;
     int rest = left % 3;
-    for (int i = 0; i < lbl_80435780.n; i++) {
+    for (int i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
         s16 place = r->place;
         if (place < 4) {
@@ -390,7 +390,7 @@ void ResetRecordManagers(void) {
         gRaceResults->Reset();
         gCarLapTable->Reset();
     }
-    lbl_8055E62C = GetTotalLaps();
+    gRecordTotalLaps = GetTotalLaps();
 }
 
 RecordMgr* CreateRecordManager(RecordSetup* s);
@@ -400,28 +400,28 @@ void BeginRaceResults(const RecordSetup* s) {
     lbl_8055E635 = 1;
     gCarLapTable = new ("CarLapTable") CarLapTable;
     gRaceResults = new ("RaceResultTable") RaceResultTable;
-    lbl_8055E628 = CreateRecordManager((RecordSetup*)s);
-    lbl_80435780.n = 0;
+    gRecordManager = CreateRecordManager((RecordSetup*)s);
+    gRaceEntries.n = 0;
     for (i = 0; i < s->n; i++) {
         s32 type = s->e[i].type;
         if (!CarTypeIsReal(type, (void*)s->car)) {
             break;
         }
-        lbl_80435780.e[i].type = s->e[i].type;
-        lbl_80435780.e[i].driver = s->e[i].driver;
+        gRaceEntries.e[i].type = s->e[i].type;
+        gRaceEntries.e[i].driver = s->e[i].driver;
         sRaceOrder[i] = i;
-        lbl_80435780.n++;
+        gRaceEntries.n++;
         if (IsHumanDriverType(type)) {
             gCarLapTable->CreateLapTable(i);
         }
     }
-    for (int i = 0; i < lbl_80435780.Count(); i++) {
-        lbl_80435740[i].a = -1.0f;
-        lbl_80435740[i].b = 1.0f;
+    for (int i = 0; i < gRaceEntries.Count(); i++) {
+        gRaceBestLaps[i].a = -1.0f;
+        gRaceBestLaps[i].b = 1.0f;
     }
     lbl_8055E634 = 0;
     lbl_8055E630 = 1000.0f;
-    lbl_8055E62C = -1;
+    gRecordTotalLaps = -1;
     for (int i = 0; i < 4; i++) {
         memset(sRaceScratch[i], 0, sizeof(sRaceScratch[i]));
     }
@@ -431,8 +431,8 @@ void DeleteRecordManager(RecordMgr* m);
 
 void EndRaceResults(void) {
     lbl_8055E635 = 0;
-    DeleteRecordManager(lbl_8055E628);
-    lbl_8055E628 = 0;
+    DeleteRecordManager(gRecordManager);
+    gRecordManager = 0;
     delete gCarLapTable;
     gCarLapTable = 0;
     delete gRaceResults;
@@ -440,7 +440,7 @@ void EndRaceResults(void) {
 }
 
 void fn_801AF65C(void) {
-    for (int i = 0; i < lbl_80435780.n; i++) {
+    for (int i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
         if (fn_801AE620(r) && *GetCarInfo(i)) {
             r->flags |= 2;
@@ -459,29 +459,29 @@ void FinalizeRaceResults(void) {
     for (i = 0; i < gCarLapTable->n; i++) {
         LapResultTable* t = gCarLapTable->t[i];
         if (t) {
-            lbl_8055E628->Laps(t->laps, t->n);
+            gRecordManager->Laps(t->laps, t->n);
         }
     }
     if (!notRace) {
-        lbl_8055E628->Results(gRaceResults->r, gRaceResults->n);
+        gRecordManager->Results(gRaceResults->r, gRaceResults->n);
     }
     if (mode == 1) {
-        for (int i = 0; i < lbl_80435780.n; i++) {
-            lbl_80435740[i].a = GetRaceBestLap(i, &lbl_80435740[i].b);
+        for (int i = 0; i < gRaceEntries.n; i++) {
+            gRaceBestLaps[i].a = GetRaceBestLap(i, &gRaceBestLaps[i].b);
         }
     }
-    qsort(sRaceOrder, lbl_80435780.n, 4, (mode == 1) ? CompareBestLapOrder : CompareRaceResults);
-    for (int i = 0; i < lbl_80435780.n; i++) {
+    qsort(sRaceOrder, gRaceEntries.n, 4, (mode == 1) ? CompareBestLapOrder : CompareRaceResults);
+    for (int i = 0; i < gRaceEntries.n; i++) {
         gRaceResults->r[sRaceOrder[i]].place = i + 1;
     }
     DistributeLeftoverPoints();
     CalculateRaceBonuses(GetLeagueIndex());
     if (!notRace) {
-        lbl_8055E628->Final(gRaceResults->r, gRaceResults->n);
+        gRecordManager->Final(gRaceResults->r, gRaceResults->n);
     }
     CheckAndApplyBonus(mode);
     if (mode == 1) {
-        for (int i = 0; i < lbl_80435780.n; i++) {
+        for (int i = 0; i < gRaceEntries.n; i++) {
             int idx = sRaceOrder[i];
             UpdateQualifyInfo(idx, i, fn_801AF9EC(idx, 0));
         }
@@ -519,7 +519,7 @@ struct Standings {
 
 void FillRaceStandings(Standings* s) {
     if (fn_801B8728(s) == 0 && InitializeDeitySnapshot(s) == 0) {
-        int n = lbl_80435780.n;
+        int n = gRaceEntries.n;
         s->n = n;
         s->x4 = 0;
         s->xC = 0;
@@ -542,9 +542,9 @@ void FillRaceStandings(Standings* s) {
 
 f32 fn_801AF9EC(int i, f32* b) {
     if (b) {
-        *b = lbl_80435740[i].b;
+        *b = gRaceBestLaps[i].b;
     }
-    return lbl_80435740[i].a;
+    return gRaceBestLaps[i].a;
 }
 
 RecordMgr* CreateRecordManager(RecordSetup* s) { return new ("RecordMgr") RecordMgr(-1); }

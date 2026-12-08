@@ -105,7 +105,7 @@ void RestartPhysics(void);
 int fn_80265D6C(void);
 void fn_80265D54(int unk);
 void fn_80265D50(void);
-void fn_801CB3F8(void);
+void DisableHumanAwards(void);
 void fn_80210950(int (*fn)(int), int unk);
 int FindDriverIndex(int pad);
 int HandlePopupInput(int key);
@@ -123,9 +123,9 @@ int GetPhysicsFlags(void);
 int IsKeyWaiting(void);
 u32 HandleScreenshotInput(void);
 #ifdef __MWERKS__
-int fn_8020DE1C(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
+int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-char fn_8020DE1C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void StartPhysicsMode(int a, int b);
 int GetMilliseconds(void);
@@ -205,7 +205,7 @@ void DrawVolumeDash(void);
 int HandleVolumeDashKey(int key);
 void fn_8020DABC(void);
 void OpenVolumeDash(void);
-void fn_8020D29C(void);
+void CloseVolumeDash(void);
 void fn_80204A50(void);
 void UpdateTweakDisplay(void);
 int HandleGarageInput(int key);
@@ -275,7 +275,7 @@ GameModeEntry gGameModeTable[25] = {
     {MasterModuleInit, MasterModuleKey, fn_801B89B4, fn_801B898C, fn_801B89A0},
     {DrawArtAnimViewer, HandleArtTimingKey, NULL, NULL, NULL},
     {fn_80265D94, NULL, NULL, NULL, NULL},
-    {DrawVolumeDash, HandleVolumeDashKey, fn_8020DABC, OpenVolumeDash, fn_8020D29C},
+    {DrawVolumeDash, HandleVolumeDashKey, fn_8020DABC, OpenVolumeDash, CloseVolumeDash},
     {fn_8000ACB0, fn_8000ACDC, NULL, fn_80204A50, NULL},
     {UpdateTweakDisplay, HandleGarageInput, NULL, ResetTweakFadeTimer, fn_801DE150},
     {UpdateGameModeDisplay, HandleDebugDashInput, UpdateTedash, EnterTedash, LeaveTedash},
@@ -555,7 +555,7 @@ int fn_8000B42C(int choice) {
             } else {
                 DebugPrint("gameloop: ignoring mp client 'restart' request");
             }
-            fn_801CB3F8();
+            DisableHumanAwards();
             AchievementsClearRace();
             break;
         case 3:
@@ -727,7 +727,7 @@ void fn_8000B950(void) {
         key = IsHomeButtonActive() ? 0 : key;
         if ((u16)key) {
             if ((GetPhysicsFlags() & 0x4000) && ((u16)key == 'X' || (u16)key == '\r') && !IsEscapeMenuActive() &&
-                !fn_8020DE1C() && !GetWorldFadeAlpha()) {
+                !IsVolumeDashOpen() && !GetWorldFadeAlpha()) {
                 StartPhysicsMode(2, 0);
             } else {
                 fn_8000B64C((u16)key, GetLastKeyChannel());

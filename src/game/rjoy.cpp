@@ -96,12 +96,12 @@ struct Remote {
 ModuleTag lbl_80560000;
 u8 lbl_80560008;   // motor allowed
 u8 lbl_80560009 = 0;  // last pause state
-s32 lbl_8056000C;  // allocations
+s32 gWpadAllocCount;  // allocations
 s32 lbl_80560010;  // last poll
 s32 lbl_80560014;  // polls
 Remote gRemoteControllers[4];
-void* lbl_80507258[4];
-WPADConnectCallback lbl_80507268[4];
+void* gWpadAllocs[4];
+WPADConnectCallback gOldWpadConnectCallbacks[4];
 s32 lbl_80507278[4];
 
 
@@ -187,18 +187,18 @@ void* AllocateWpadMemory(u32 size) {
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();
     void* p = MemAllocType1("wpad", size);
-    lbl_80507258[lbl_8056000C++] = p;
+    gWpadAllocs[gWpadAllocCount++] = p;
     return p;
 }
 
 int FreeWpadMemory(void* p) {
     int k = -1;
-    for (int i = 0; i < lbl_8056000C; i++) {
-        if (lbl_80507258[i] == p) {
+    for (int i = 0; i < gWpadAllocCount; i++) {
+        if (gWpadAllocs[i] == p) {
             k = i;
         }
     }
-    lbl_80507258[k] = lbl_80507258[--lbl_8056000C];
+    gWpadAllocs[k] = gWpadAllocs[--gWpadAllocCount];
     MemFreeType1(p);
     return 1;
 }
@@ -223,8 +223,8 @@ void HandleWpadConnect(s32 chan, s32 result) {
     if (chan < 0 || chan >= 4) {
         return;
     }
-    if (lbl_80507268[chan]) {
-        lbl_80507268[chan](chan, result);
+    if (gOldWpadConnectCallbacks[chan]) {
+        gOldWpadConnectCallbacks[chan](chan, result);
     }
     Remote* r = &gRemoteControllers[chan];
     if (result == -1) {
@@ -250,7 +250,7 @@ void InitializeWiiControllers(void) {
     while (WPADGetStatus() != 3) {
     }
     for (int i = 0; i < 4; i++) {
-        lbl_80507268[i] = WPADSetConnectCallback(i, HandleWpadConnect);
+        gOldWpadConnectCallbacks[i] = WPADSetConnectCallback(i, HandleWpadConnect);
     }
     RegisterResetCallback(HandleWPADShutdown, "Joy");
     fn_802E7C40();
@@ -259,7 +259,7 @@ void InitializeWiiControllers(void) {
 
 void ShutdownWpadControllers(void) {
     for (int i = 0; i < 4; i++) {
-        WPADSetConnectCallback(i, lbl_80507268[i]);
+        WPADSetConnectCallback(i, gOldWpadConnectCallbacks[i]);
     }
     for (int i = 0; i < 4; i++) {
         WPADDisconnect(i);
@@ -269,10 +269,10 @@ void ShutdownWpadControllers(void) {
     while (WPADGetStatus() == 4) {
     }
     DebugPrint("rjoy: WPAD has shut itself down");
-    for (int i = 0; i < lbl_8056000C; i++) {
-        MemFreeType1(lbl_80507258[i]);
+    for (int i = 0; i < gWpadAllocCount; i++) {
+        MemFreeType1(gWpadAllocs[i]);
     }
-    lbl_8056000C = 0;
+    gWpadAllocCount = 0;
 }
 
 namespace {

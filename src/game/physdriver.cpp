@@ -19,7 +19,7 @@ void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
 void fn_802E85AC(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
 int IsPhysicsPaused(void);
-int fn_8027AA48(void);
+int AreRivalsEnabled(void);
 int fn_801B526C(void);
 int IsInterludePlaying(void);
 int fn_801A8EE4(void* b);  // button held
@@ -801,7 +801,7 @@ inline PhysDriver::PhysDriver(int i) {
     car = i;
     ch = GetPlayerController(i);
     rumble = 0;
-    if (fn_8027AA48()) {
+    if (AreRivalsEnabled()) {
         f348 = 0x10;
     } else {
         f348 = i + 0xC;

@@ -53,11 +53,11 @@ void UpdateAllItems(void);
 void DrawParticleSystems(int a);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
-void fn_8028E584(void* e, const ValVec3* p, const ValVec3* v);
+void EmitParticles(void* e, const ValVec3* p, const ValVec3* v);
 void EmitParticleTrail(void* e, const ValVec3* p, const ValVec3* v, f32 spin);
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
 // by-value aggregates); partman takes const pointers.
-static inline void EmitCopy(void* e, ValVec3 p, ValVec3 v) { fn_8028E584(e, &p, &v); }
+static inline void EmitCopy(void* e, ValVec3 p, ValVec3 v) { EmitParticles(e, &p, &v); }
 static inline void EmitCopySpin(void* e, ValVec3 p, ValVec3 v, f32 spin) { EmitParticleTrail(e, &p, &v, spin); }
 u8 SetFogEnabled(u8 a);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
@@ -526,7 +526,7 @@ void InitializeStuntEffects(void) {
     RegisterEventHandler(HandleStuntPowerEvent, 15);
     RegisterEventHandler(StuntReentryHandler, 16);
     RegisterEventHandler(HandleStuntSparkEvent, 17);
-    lbl_8055F92C = fn_801E87A8()->type == 0x180304;
+    lbl_8055F92C = GetWorldRaceOpts()->type == 0x180304;
 }
 
 }  // extern "C"

@@ -106,7 +106,7 @@ struct ReplayEvents {
     EventHandler handlers[16];  // offset 0x208
 };
 
-ReplayEvents lbl_80435C70;
+ReplayEvents gReplayEvents;
 ModuleTag lbl_8055E6C8;
 u8 lbl_8055E6D0;
 s32 lbl_8055E6D4;
@@ -364,7 +364,7 @@ void ProcessReplayData(ReplayObj** list, int n) {
                 if (*a >= 16) {
                     break;
                 }
-                EventHandler h = lbl_80435C70.handlers[*a];
+                EventHandler h = gReplayEvents.handlers[*a];
                 if (!h) {
                     break;
                 }
@@ -382,9 +382,9 @@ void ProcessReplayData(ReplayObj** list, int n) {
 int fn_801B526C(void) { return lbl_8055E6D0; }
 
 void ResetPhysReplay(void) {
-    memset(lbl_80435C70.handlers, 0, sizeof(lbl_80435C70.handlers));
-    lbl_80435C70.unk200 = 0;
-    lbl_80435C70.unk204 = 0;
+    memset(gReplayEvents.handlers, 0, sizeof(gReplayEvents.handlers));
+    gReplayEvents.unk200 = 0;
+    gReplayEvents.unk204 = 0;
     gPhysicsReplay = 0;
     lbl_8055E6D0 = 0;
     lbl_8055E6D4 = 3;
@@ -414,12 +414,12 @@ void fn_801B535C(void* list, int n) {}
 
 void fn_801B5360(int, const void*, int) {}
 
-void SetEventHandler(int type, EventHandler h) { lbl_80435C70.handlers[type] = h; }
+void SetEventHandler(int type, EventHandler h) { gReplayEvents.handlers[type] = h; }
 
 void PhysReplayUninstallEventHandler(EventHandler h) {
     for (int i = 0; i < 16; i++) {
-        if (lbl_80435C70.handlers[i] == h) {
-            lbl_80435C70.handlers[i] = 0;
+        if (gReplayEvents.handlers[i] == h) {
+            gReplayEvents.handlers[i] = 0;
             return;
         }
     }

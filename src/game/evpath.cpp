@@ -97,18 +97,18 @@ PtrInt gSelectedCupBar;
 PtrInt lbl_8055F68C;
 PtrInt lbl_8055F690;
 PtrInt lbl_8055F694;
-u32 lbl_8055F698;
+u32 gSelectedEventBar;
 s32 lbl_8055F69C;
 u8 lbl_8055F6A0;  // first showing of the cup screen: advance to the next cup
 static EventUnlockFx lbl_804B3018;            // unlock flash widget
-static FixedArray<u32, 5> lbl_804B3048;       // events of the current path
+static FixedArray<u32, 5> gCupBars;       // events of the current path
 // Index of a cup bar in the current path's list (the bar is held as an s32 handle).
-static inline int BarIndex(const PtrInt& bar) { return lbl_804B3048.Find((u8*)bar); }
+static inline int BarIndex(const PtrInt& bar) { return gCupBars.Find((u8*)bar); }
 static char gEvPathCupHelp[100];                // the selected cup's help text
-static FixedArray<u8*, 5> lbl_804B30D8;       // the event browser's events
-static char sBrowseTitle[32];                 // lbl_804B30D8 + 0x20
-static char sBrowseDesc[32];                  // lbl_804B30D8 + 0x40
-static char sBrowseBest[20];                  // lbl_804B30D8 + 0x60
+static FixedArray<u8*, 5> gEventBars;       // the event browser's events
+static char sBrowseTitle[32];                 // gEventBars + 0x20
+static char sBrowseDesc[32];                  // gEventBars + 0x40
+static char sBrowseBest[20];                  // gEventBars + 0x60
 
 // Career path interfaces (slots used here; see pathcareer.cpp).
 class IContest {
@@ -158,7 +158,7 @@ public:
 namespace {
 
 // A cup on the event path screen (vtable __vt__EvCupBar, 0xD0 bytes): eases into place, shows the
-// cup's icon, its progress and a star per event. Every live marker is listed in lbl_804B3048.
+// cup's icon, its progress and a star per event. Every live marker is listed in gCupBars.
 class EvCupBar : public LogoMover {
 public:
     EvCupBar(void) : LogoMover(0.25f) {
@@ -166,7 +166,7 @@ public:
         still = 0;
         style = 0;
         progress[0] = 0;
-        lbl_804B3048.AppendSlot() = (u32)this;
+        gCupBars.AppendSlot() = (u32)this;
         title[0] = 0;
         frame = 0;
     }
@@ -174,7 +174,7 @@ public:
         if ((UPtrInt)gSelectedCupBar == (UPtrInt)this) {
             gSelectedCupBar = 0;
         }
-        lbl_804B3048.Remove(this);
+        gCupBars.Remove(this);
     }
     virtual void Enter(void);
     virtual void Update(void);
@@ -208,7 +208,7 @@ public:
 
 // An event of the bracket screen (vtable __vt__Q220@unnamed@evpath_cpp@10EvEventBar): eases into place and slides out while it is the
 // current one; shows "best/pass" and the best grade and plays the passed / perfected / grade-up
-// animations when they change. Every live bar is listed in lbl_804B30D8.
+// animations when they change. Every live bar is listed in gEventBars.
 class EvEventBar : public LogoMover {
 public:
     EvEventBar(void);
@@ -236,13 +236,13 @@ public:
 
 // (The cup screen reads a bracket's slot 0x2C, Gated, as its done state; Text 0x30 is the help text.)
 // Menu slot of an event: the bonus slot (5) or its place in the registry.
-static inline int EventSlot(u8* e) { return ((EvCupBar*)e)->still ? 5 : lbl_804B3048.Find(e); }
+static inline int EventSlot(u8* e) { return ((EvCupBar*)e)->still ? 5 : gCupBars.Find(e); }
 
 // Makes event i current (none when out of range) and copies its caption.
 static inline void SelectEvent(int i) {
     gEvPathCupHelp[0] = 0;
-    if (i >= 0 && i < lbl_804B3048.count) {
-        u8* e = (u8*)lbl_804B3048.data[i];
+    if (i >= 0 && i < gCupBars.count) {
+        u8* e = (u8*)gCupBars.data[i];
         gSelectedCupBar = (PtrInt)e;
         if (e && ((EvCupBar*)e)->Cup()) {
             SafeStrCopy(gEvPathCupHelp, ((EvCupBar*)e)->cup->Text(), 100);
@@ -567,10 +567,10 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
     }
     int picked = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
     if (picked) {
-        *sel = lbl_804B3048.IndexOf(gSelectedCupBar);
+        *sel = gCupBars.IndexOf(gSelectedCupBar);
     }
     gSelectedCupBar = 0;
-    lbl_804B3048.count = 0;
+    gCupBars.count = 0;
     lbl_8055F68C = 0;
     lbl_8055F690 = 0;
     gEvPathCupHelp[0] = 0;
@@ -596,10 +596,10 @@ void PlayUISound(int s);
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
 int ValidateEventSlotSelection(void) {
-    int i = lbl_804B3048.Find((u8*)gSelectedCupBar);
+    int i = gCupBars.Find((u8*)gSelectedCupBar);
     if (i >= 0) {
         int ok;
-        u8* e = (u8*)lbl_804B3048.data[i];
+        u8* e = (u8*)gCupBars.data[i];
         ok = 0;
         if (((EvCupBar*)e)->Cup() && (IsUnlockAll() || ((EvCupBar*)e)->cup->Open())) {
             ok = 1;
@@ -631,8 +631,8 @@ int AdvanceToNextUnlockedEvent(void) {
     if (cur && ((EvCupBar*)cur)->Cup() && ((EvCupBar*)cur)->cup->Gated()) {
         lbl_8055F690 = gSelectedCupBar;
         if (!lbl_8055F68C) {
-            for (int i = 0; i < lbl_804B3048.count; i++) {
-                EvCupBar* e = (EvCupBar*)lbl_804B3048.data[i];
+            for (int i = 0; i < gCupBars.count; i++) {
+                EvCupBar* e = (EvCupBar*)gCupBars.data[i];
                 if (e->cup && !e->cup->Gated()) {
                     lbl_8055F68C = (PtrInt)e;
                     break;
@@ -642,8 +642,8 @@ int AdvanceToNextUnlockedEvent(void) {
         if (lbl_8055F68C) {
             int i = BarIndex(lbl_8055F68C);
             gEvPathCupHelp[0] = 0;
-            if (i >= 0 && i < lbl_804B3048.count) {
-                u8* e = (u8*)lbl_804B3048.data[i];
+            if (i >= 0 && i < gCupBars.count) {
+                u8* e = (u8*)gCupBars.data[i];
                 gSelectedCupBar = (PtrInt)e;
                 if (e && ((EvCupBar*)e)->Cup()) {
                     SafeStrCopy(gEvPathCupHelp, ((EvCupBar*)e)->cup->Text(), 100);
@@ -668,8 +668,8 @@ int FindNextUnlockedEvent(void) {
     if (cur && ((EvCupBar*)cur)->Cup() && !((EvCupBar*)cur)->cup->Gated()) {
         lbl_8055F68C = gSelectedCupBar;
         if (!lbl_8055F690) {
-            for (int i = 0; i < lbl_804B3048.count; i++) {
-                EvCupBar* e = (EvCupBar*)lbl_804B3048.data[i];
+            for (int i = 0; i < gCupBars.count; i++) {
+                EvCupBar* e = (EvCupBar*)gCupBars.data[i];
                 if (e->cup && e->cup->Gated()) {
                     lbl_8055F690 = (PtrInt)e;
                     break;
@@ -687,18 +687,18 @@ int FindNextUnlockedEvent(void) {
 int SelectNextCupOfSameState(void) {
     if (gSelectedCupBar) {
         int i = BarIndex(gSelectedCupBar);
-        u8* cur = (u8*)lbl_804B3048.data[i];
+        u8* cur = (u8*)gCupBars.data[i];
         if (((EvCupBar*)cur)->Cup()) {
             u32 done = ((EvCupBar*)cur)->cup->Gated();
             int k;
-            for (k = i + 1; k < lbl_804B3048.count; k++) {
-                u8* e = (u8*)lbl_804B3048.data[k];
+            for (k = i + 1; k < gCupBars.count; k++) {
+                u8* e = (u8*)gCupBars.data[k];
                 IBracket* c = ((EvCupBar*)e)->Cup();
                 if (c && c->Gated() == done) {
                     break;
                 }
             }
-            if (k < lbl_804B3048.count) {
+            if (k < gCupBars.count) {
                 SelectEvent(k);
             }
         }
@@ -712,12 +712,12 @@ int SelectNextCupOfSameState(void) {
 int SelectPrevCupOfSameState(void) {
     if (gSelectedCupBar) {
         int i = BarIndex(gSelectedCupBar);
-        u8* cur = (u8*)lbl_804B3048.data[i];
+        u8* cur = (u8*)gCupBars.data[i];
         if (((EvCupBar*)cur)->Cup()) {
             u32 done = ((EvCupBar*)cur)->cup->Gated();
             int k;
             for (k = i - 1; k >= 0; k--) {
-                u8* e = (u8*)lbl_804B3048.data[k];
+                u8* e = (u8*)gCupBars.data[k];
                 IBracket* c = ((EvCupBar*)e)->Cup();
                 if (c && c->Gated() == done) {
                     break;
@@ -738,7 +738,7 @@ int fn_802368EC(void);
 
 // Plays the "back to slot" animation, then the unlock animation for the newly opened event.
 void PlaySlotUnlockAnimation(void) {
-    if (lbl_804B3048.Find((u8*)gSelectedCupBar) >= 0 && fn_802368EC()) {
+    if (gCupBars.Find((u8*)gSelectedCupBar) >= 0 && fn_802368EC()) {
         char buf[0x1E];
         SafeSprintf(buf, 0x1E, "back_select_%d", EventSlot((u8*)gSelectedCupBar) + 1);
         StartSpecialUiAnime(buf);
@@ -773,14 +773,14 @@ extern "C" void FormatTime(char* buf, s32 size, int fields, f32 secs);  // forma
 // description and best time.
 static inline void SelectBar(int i, bool select = true) {
     if (select) {
-        if (i >= 0 && i < lbl_804B30D8.Count() && ((EvEventBar*)lbl_804B30D8.data[i])->contest) {
-            lbl_8055F698 = (u32)lbl_804B30D8.data[i];
+        if (i >= 0 && i < gEventBars.Count() && ((EvEventBar*)gEventBars.data[i])->contest) {
+            gSelectedEventBar = (u32)gEventBars.data[i];
         } else {
-            lbl_8055F698 = 0;
+            gSelectedEventBar = 0;
         }
     }
     u8* e;
-    if (i >= 0 && i < lbl_804B30D8.Count() && ((EvEventBar*)(e = (u8*)lbl_804B30D8.data[i]))->contest) {
+    if (i >= 0 && i < gEventBars.Count() && ((EvEventBar*)(e = (u8*)gEventBars.data[i]))->contest) {
         if (e) {
             SafeStrCopy(sBrowseTitle, ((EvEventBar*)e)->contest->TrackName(), 32);
             SafeStrCopy(sBrowseDesc, ((EvEventBar*)e)->contest->FriendlyName(), 32);
@@ -809,15 +809,15 @@ static inline void SelectBar(int i, bool select = true) {
 // previous selection with it. Retail evidence: its inlined copy in ScoreAccumulator::Update numbers the bar pointer
 // above the difficulty/event results, which SelectBar's other three exact callers do not allow.
 static inline void ReselectBar(int i) {
-    if (i >= 0 && i < lbl_804B30D8.Count() && ((EvEventBar*)lbl_804B30D8.data[i])->contest) {
-        lbl_8055F698 = (u32)lbl_804B30D8.data[i];
+    if (i >= 0 && i < gEventBars.Count() && ((EvEventBar*)gEventBars.data[i])->contest) {
+        gSelectedEventBar = (u32)gEventBars.data[i];
     } else {
-        lbl_8055F698 = 0;
+        gSelectedEventBar = 0;
     }
     int difficulty;
     s32 event;
     u8* e;
-    if (i >= 0 && i < lbl_804B30D8.Count() && ((EvEventBar*)(e = (u8*)lbl_804B30D8.data[i]))->contest) {
+    if (i >= 0 && i < gEventBars.Count() && ((EvEventBar*)(e = (u8*)gEventBars.data[i]))->contest) {
         if (e) {
             SafeStrCopy(sBrowseTitle, ((EvEventBar*)e)->contest->TrackName(), 32);
             SafeStrCopy(sBrowseDesc, ((EvEventBar*)e)->contest->FriendlyName(), 32);
@@ -970,7 +970,7 @@ inline void EvEventBar::Reset(void) {
         if (g >= 0 && g < 5) {
             SafeStrCopy(grade, GetGradeDisplayName(g), 10);
         }
-        current = (u8*)this == (u8*)lbl_8055F698;
+        current = (u8*)this == (u8*)gSelectedEventBar;
     } else {
         text[0] = 0;
         grade[0] = 0;
@@ -982,15 +982,15 @@ inline void EvEventBar::Reset(void) {
 
 inline EvEventBar::EvEventBar(void) : LogoMover(0.2f, 1) {
     contest = 0;
-    lbl_804B30D8.AppendSlot() = (u8*)this;
+    gEventBars.AppendSlot() = (u8*)this;
     Reset();
 }
 
 inline EvEventBar::~EvEventBar(void) {
-    if ((u32)lbl_8055F698 == (u32)this) {
-        lbl_8055F698 = 0;
+    if ((u32)gSelectedEventBar == (u32)this) {
+        gSelectedEventBar = 0;
     }
-    lbl_804B30D8.Remove(this);
+    gEventBars.Remove(this);
 }
 
 // The bracket as the event screen shows it (vtable __vt__Q220@unnamed@evpath_cpp@11BracketView): event `index` is replaced by the score
@@ -1191,9 +1191,9 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         SelectBar(cur);
     }
     int picked = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
-    *event = lbl_804B30D8.IndexOf(lbl_8055F698);
-    lbl_8055F698 = 0;
-    lbl_804B30D8.count = 0;
+    *event = gEventBars.IndexOf(gSelectedEventBar);
+    gSelectedEventBar = 0;
+    gEventBars.count = 0;
     sBrowseTitle[0] = 0;
     sBrowseDesc[0] = 0;
     sBrowseBest[0] = 0;
@@ -1202,9 +1202,9 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
 }
 
 int ConfirmEventBar(void) {
-    if (lbl_8055F684 && lbl_8055F698) {
-        s32 a = ((EvEventBar*)lbl_8055F698)->contest->Difficulty();
-        ShowEventRecordsMenu((u8*)((EvEventBar*)lbl_8055F698)->contest->EventId(), a);
+    if (lbl_8055F684 && gSelectedEventBar) {
+        s32 a = ((EvEventBar*)gSelectedEventBar)->contest->Difficulty();
+        ShowEventRecordsMenu((u8*)((EvEventBar*)gSelectedEventBar)->contest->EventId(), a);
     } else {
         SuppressKeySound();
     }
@@ -1212,7 +1212,7 @@ int ConfirmEventBar(void) {
 }
 
 int fn_80283A50(void) {
-    if (lbl_804B30D8.Find((u8*)lbl_8055F698) >= 0) {
+    if (gEventBars.Find((u8*)gSelectedEventBar) >= 0) {
         return 1;
     }
     SuppressKeySound();
@@ -1220,8 +1220,8 @@ int fn_80283A50(void) {
 }
 
 int CheckContestEvent(void) {
-    int i = lbl_804B30D8.Find((u8*)lbl_8055F698);
-    if (i >= 0 && ((EvEventBar*)lbl_804B30D8.data[i])->contest) {
+    int i = gEventBars.Find((u8*)gSelectedEventBar);
+    if (i >= 0 && ((EvEventBar*)gEventBars.data[i])->contest) {
         return 1;
     }
     SuppressKeySound();
@@ -1235,14 +1235,14 @@ extern "C" {
 
 // Selects the next event that has an unlock condition and shows its title, description and best time.
 int SelectNextEventBar(void) {
-    int cur = lbl_804B30D8.Find((u8*)lbl_8055F698);
+    int cur = gEventBars.Find((u8*)gSelectedEventBar);
     if (cur >= 0) {
         s32 i = cur;
         do {
-            if (++i >= lbl_804B30D8.Count()) {
+            if (++i >= gEventBars.Count()) {
                 i = 0;
             }
-        } while (!((EvEventBar*)lbl_804B30D8.At(i))->contest && i != cur);
+        } while (!((EvEventBar*)gEventBars.At(i))->contest && i != cur);
         SelectBar(i);
     } else {
         SuppressKeySound();
@@ -1252,14 +1252,14 @@ int SelectNextEventBar(void) {
 
 // Selects the previous event that has an unlock condition and shows its title, description and best time.
 int SelectPreviousUnlockedEvent(void) {
-    int cur = lbl_804B30D8.Find((u8*)lbl_8055F698);
+    int cur = gEventBars.Find((u8*)gSelectedEventBar);
     if (cur >= 0) {
         s32 i = cur;
         do {
             if (--i < 0) {
-                i += lbl_804B30D8.Count();
+                i += gEventBars.Count();
             }
-        } while (!((EvEventBar*)lbl_804B30D8.At(i))->contest && i != cur);
+        } while (!((EvEventBar*)gEventBars.At(i))->contest && i != cur);
         SelectBar(i);
     } else {
         SuppressKeySound();
@@ -1477,7 +1477,7 @@ static inline f32 Clamp01F(f32 v) {
 }
 
 // Menu slot of a cup marker: the bonus slot (5) or its place in the registry.
-static inline int CupSlot(EvCupBar* b) { return b->still ? 5 : lbl_804B3048.Find(b); }
+static inline int CupSlot(EvCupBar* b) { return b->still ? 5 : gCupBars.Find(b); }
 
 // Can the event be picked: it has a bracket that is open (or everything is unlocked).
 static inline int Selectable(EvCupBar* e) { return e->Cup() && (IsUnlockAll() || e->cup->Open()); }
@@ -1553,7 +1553,7 @@ inline void EvCupBar::Update(void) {
             if (GetSpecialUiAnimeState(buf) == 2) {
                 fn_80236958(buf);
                 lbl_8055F694 = 0;
-                SelectEvent(lbl_804B3048.Find(this));
+                SelectEvent(gCupBars.Find(this));
             }
         }
     } else {
@@ -1618,7 +1618,7 @@ extern "C" {
 // Plays the bar's animation `<anim><slot>` and waits for it.
 static inline void PlayBarAnim(EvEventBar* b, const char* anim) {
     char buf[100];
-    SafeSprintf(buf, 100, "%s%d", anim, lbl_804B30D8.Find(b) + 1);
+    SafeSprintf(buf, 100, "%s%d", anim, gEventBars.Find(b) + 1);
     StartSpecialUiAnime(buf);
     add_anim_to_wait_for(buf);
 }
@@ -1658,7 +1658,7 @@ static inline void RefreshEvent(EvEventBar* b) {
             }
             SafeStrCopy(b->grade, name, 10);
         }
-        b->current = (u8*)b == (u8*)lbl_8055F698;
+        b->current = (u8*)b == (u8*)gSelectedEventBar;
     } else {
         b->text[0] = 0;
         b->grade[0] = 0;
@@ -1703,30 +1703,30 @@ inline void EvEventBar::Update(void) {
         RefreshEvent(this);
         int was = (int)(-27.0f * slide);
         f32 d = GetUIFrameTime() / 0.1f;
-        slide = Clamp01F(slide + ((u8*)this == (u8*)lbl_8055F698 ? d : -d));
+        slide = Clamp01F(slide + ((u8*)this == (u8*)gSelectedEventBar ? d : -d));
         int dx = (int)(-27.0f * slide);
         s32 y = this->y;
         s32 baseX = this->baseX;
         m.jumpX = baseX + dx;
         m.jumpY = y;
         m.jumpOn = 1;
-        UIMoveGroup(lbl_804B30D8.Find(this) + 11, dx - was, 0);
-        UIMoveGroup(lbl_804B30D8.Find(this) + 21, dx - was, 0);
+        UIMoveGroup(gEventBars.Find(this) + 11, dx - was, 0);
+        UIMoveGroup(gEventBars.Find(this) + 21, dx - was, 0);
         if (passed) {
-            UIShowGroup(lbl_804B30D8.Find(this) + 11);
+            UIShowGroup(gEventBars.Find(this) + 11);
         } else {
-            UIHideGroup(lbl_804B30D8.Find(this) + 11);
+            UIHideGroup(gEventBars.Find(this) + 11);
         }
         if (perfected) {
-            UIShowGroup(lbl_804B30D8.Find(this) + 21);
+            UIShowGroup(gEventBars.Find(this) + 21);
         } else {
-            UIHideGroup(lbl_804B30D8.Find(this) + 21);
+            UIHideGroup(gEventBars.Find(this) + 21);
         }
         passed = contest->Unlocked();
         perfected = contest->Done();
     } else {
-        UIHideGroup(lbl_804B30D8.Find(this) + 11);
-        UIHideGroup(lbl_804B30D8.Find(this) + 21);
+        UIHideGroup(gEventBars.Find(this) + 11);
+        UIHideGroup(gEventBars.Find(this) + 21);
     }
 }
 

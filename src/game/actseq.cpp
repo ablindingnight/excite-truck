@@ -212,7 +212,7 @@ void InitializeRumbleSound(void) {
         gRumbleSound.snd->radius = 100.0f;
     }
     LoadActionSequences("actseq.val");
-    ValueNode* t = ((EventInfo*)GetEvent(fn_801769CC()->event))->node;
+    ValueNode* t = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node;
     if (t->Has("action_sequence_file")) {
         LoadActionSequences(t->GetValue("action_sequence_file"));
     }
@@ -867,7 +867,7 @@ public:
 extern "C" {
 PathMover* CreatePathGroup(const char* object, const char* path);
 int GetPlayerCarIndex(int i);  // car of a local player
-int fn_80179650(void);   // local player count
+int GetPhysPlayerCount(void);   // local player count
 GameMode* GetGameMode(void);
 }
 
@@ -914,7 +914,7 @@ public:
                 int car;
                 int i;
                 int inside;
-                for (i = 0; i < fn_80179650(); i++) {
+                for (i = 0; i < GetPhysPlayerCount(); i++) {
                     car = GetPlayerCarIndex(i);
                     inside = IsCarInBound(GetRaceCarRec(car), killBound);
                     if (inside) {
@@ -1157,7 +1157,7 @@ extern "C" {
 int GetSurfaceTypeId(const char* name);  // surface type by name
 void AddCarListener(ISurfaceListener* l);
 void RemoveCarListener(ISurfaceListener* l);
-void fn_801E1F78(void);  // lightning flash
+void ForceLightning(void);  // lightning flash
 }
 
 struct SurfEntry {
@@ -1367,7 +1367,7 @@ public:
     virtual void OnUpdate(f32 t) {
         int n = Round(t / interval);
         if (n != last) {
-            fn_801E1F78();
+            ForceLightning();
             last = n;
         }
     }

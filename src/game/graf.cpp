@@ -207,7 +207,7 @@ f32 lbl_8055EB98[2];   // display list fog/lod parameters
 GrafRes* gGrafResource;
 f32 gParallaxScale;      // parallax scale
 
-GModelHandler* lbl_804885E8[24];
+GModelHandler* gModelHandlers[24];
 
 class GrafReleaser : public GrafVisitor {
 public:
@@ -262,7 +262,7 @@ GModelHandler* fn_801EB0E8(void) { return 0; }
 
 int ValidateDisplayType(int type) { return type >= 0 && type < 24; }
 
-GModelHandler* GetModelHandler(GModel* m) { return lbl_804885E8[m->type]; }
+GModelHandler* GetModelHandler(GModel* m) { return gModelHandlers[m->type]; }
 
 void fn_801EB128(void) {
     lbl_8055EB98[0] = 1.0f;
@@ -418,19 +418,19 @@ void ReleaseGrafModels(GNode* root) {
 
 void CreateGrafModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
-        fn_801EB96C(&lbl_804885E8[i], gTrackModifierFactories[i].create);
+        fn_801EB96C(&gModelHandlers[i], gTrackModifierFactories[i].create);
     }
 }
 
 void DeleteGrafModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
-        DestroyGModelHandler(&lbl_804885E8[i]);
+        DestroyGModelHandler(&gModelHandlers[i]);
     }
 }
 
 void StartAllSprites(void) {
     for (u32 i = 0; i < 24; i++) {
-        lbl_804885E8[i]->Start();
+        gModelHandlers[i]->Start();
     }
 }
 
@@ -534,7 +534,7 @@ void ClearGrafLists(void) {
 void fn_801EBCAC(void) {
     if (gGrafResource) {
         for (u32 i = 0; i < 24; i++) {
-            lbl_804885E8[i]->Update();
+            gModelHandlers[i]->Update();
         }
     }
 }
@@ -603,7 +603,7 @@ void fn_801EBEF4(f32 v) { lbl_8055EB98[0] = v * v; }
 
 void DrawSkyAndLightning(void) {
     if (gGrafResource) {
-        lbl_804885E8[3]->Draw(0);
+        gModelHandlers[3]->Draw(0);
         if (gSkyModel != -1) {
             PlainValMatrix cam;
             GetRenderCamera(&cam);
@@ -622,8 +622,8 @@ void DrawSkyAndLightning(void) {
             cam.basis[2].z = 1.0f;
             DrawWholeModel(gSkyModel, &cam);
         }
-        lbl_804885E8[6]->Draw(0);
-        WView* o = &fn_801E7E34()->views[GetCurrentViewIndex()];
+        gModelHandlers[6]->Draw(0);
+        WView* o = &GetWorld()->views[GetCurrentViewIndex()];
         if (!(FAbs(o->lightning) <= __float_epsilon[0])) {
             int a = (int)(255.0f * o->lightning);
             a = a > 0 ? a : 0;

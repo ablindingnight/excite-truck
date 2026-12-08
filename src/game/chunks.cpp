@@ -200,7 +200,7 @@ const char* lbl_8055C964 = "chunk";
 
 
 ModuleTag lbl_8055F760;
-Spin lbl_804B4030[6];
+Spin gChunkSpins[6];
 Bucket gChunkSystems;
 
 static inline f32 Rand(f32 lo, f32 hi) { return GetRandomFloatInRange(0, lo, hi); }
@@ -212,7 +212,7 @@ void ClearFrameBuffer(void) { gChunkSystems.Clear(); }
 static inline f64 Rest(f32 x, f32 used) { return sqrt(1.0f - x * x - used); }
 
 void InitChunkSpins(void) {
-    Spin* s = lbl_804B4030;
+    Spin* s = gChunkSpins;
     for (int i = 0; i < 6; i++, s++) {
         f32 x = Rand(-1.0f, 1.0f);
         f32 r = Rest(x, 0.0f);
@@ -248,7 +248,7 @@ static inline void SetRow(RVec3& v, f32 x, f32 y, f32 z) {
 
 void UpdateSpinRotations(void) {
     f32 t = GetWorldTime();
-    Spin* s = lbl_804B4030;
+    Spin* s = gChunkSpins;
     for (int i = 0; i < 6; i++, s++) {
         PVec v;
         // NOTE (form unproven, verdict: legitimate source): the declaration order z, x, sn, y gives retail's saved float registers; the source form is
@@ -466,7 +466,7 @@ void CarChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int color) {
     Chunk* c = &chunks[count];
     int s = RandomInt(0, 6);
     c->pos = *pos;
-    c->rot = lbl_804B4030[s].rot;
+    c->rot = gChunkSpins[s].rot;
     c->vel = *vel;
     c->age = 0.0f;
     c->slot = slot;
@@ -575,7 +575,7 @@ void CarChunks::Step(void) {
         }
         out->pos = p;
         int fly = state == 2 || state == 3;
-        const RMat33* rot = fly ? &lbl_804B4030[spin].rot : &in->rot;
+        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &in->rot;
         out->rot = *rot;
         out->vel = v;
         out->age = nage;
@@ -627,7 +627,7 @@ void TerrainChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
     Chunk* c = &chunks[count];
     int s = RandomInt(0, 6);
     c->pos = *pos;
-    c->rot = lbl_804B4030[s].rot;
+    c->rot = gChunkSpins[s].rot;
     c->vel = *vel;
     c->age = 0.0f;
     c->slot = slot;
@@ -721,7 +721,7 @@ void TerrainChunks::Step(void) {
         }
         out->pos = p;
         int fly = state == 2 || state == 3;
-        const RMat33* rot = fly ? &lbl_804B4030[spin].rot : &in->rot;
+        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &in->rot;
         out->rot = *rot;
         out->vel = v;
         out->age = nage;
@@ -770,7 +770,7 @@ void WoodChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
     WoodChunk* c = &chunks[count];
     int s = RandomInt(0, 6);
     c->pos = *pos;
-    c->rot = lbl_804B4030[s].rot;
+    c->rot = gChunkSpins[s].rot;
     c->vel = *vel;
     c->age = 0.0f;
     c->model = EfxRandomMod(numModels);
@@ -819,7 +819,7 @@ void WoodChunks::Step(void) {
         out->pos.x = in->pos.x + v.x * dt;
         out->pos.y = in->pos.y + v.y * dt;
         out->pos.z = in->pos.z + v.z * dt;
-        out->rot = lbl_804B4030[in->spin].rot;
+        out->rot = gChunkSpins[in->spin].rot;
         out->vel = v;
         out->age = in->age + dt;
         out->model = in->model;

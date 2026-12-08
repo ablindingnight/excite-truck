@@ -76,17 +76,17 @@ struct TexBind {
 extern u32 gGxRenderFlags;  // render flags
 extern u8 gGxAlphaRef;
 extern u32 lbl_8055FD2C;  // frame
-extern u32 lbl_8055FD30;
-extern TexBind lbl_804C5700;
+extern u32 gGxFrame;
+extern TexBind gGxTexState;
 
 ModuleTag lbl_8055FE08;
 static const u16 lbl_8055FE10 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FE12 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FE14 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-GXTex* lbl_8055FE18;  // bound base texture
+GXTex* gBoundBaseTex;  // bound base texture
 GXTex* gBoundEnvMap;  // bound envmap
-GXTex* lbl_8055FE20;  // bound lightmap
-GXTex* lbl_8055FE24;  // render target
+GXTex* gBoundLightmapTex;  // bound lightmap
+GXTex* gRenderTargetTex;  // render target
 GXTex* gGxTextureList;  // texture table
 
 
@@ -446,10 +446,10 @@ GXTex* InitializeTextureWithAlpha(const GXTexDesc* d, const char* name) {
 }
 
 void InitializeTextureArray(void) {
-    lbl_8055FE24 = 0;
-    lbl_8055FE20 = 0;
+    gRenderTargetTex = 0;
+    gBoundLightmapTex = 0;
     gBoundEnvMap = 0;
-    lbl_8055FE18 = 0;
+    gBoundBaseTex = 0;
     gGxTextureList = (GXTex*)new ("texture_list") u8[450 * sizeof(GXTex)];
     for (int i = 0; i < 450; i++) {
         memset(&gGxTextureList[i], 0, sizeof(GXTex));
@@ -540,14 +540,14 @@ void ReleaseTextureResources(GXTex* t) {
         delete[] t->lut2;
     }
     ReleaseTexture(t);
-    if (lbl_8055FE18 == t) {
-        lbl_8055FE18 = 0;
+    if (gBoundBaseTex == t) {
+        gBoundBaseTex = 0;
     }
     if (gBoundEnvMap == t) {
         gBoundEnvMap = 0;
     }
-    if (lbl_8055FE20 == t) {
-        lbl_8055FE20 = 0;
+    if (gBoundLightmapTex == t) {
+        gBoundLightmapTex = 0;
     }
 }
 
@@ -566,7 +566,7 @@ void fn_802D915C(GXTex* t) { ReleaseTexture(t); }
 
 void LoadTextureObject(GXTex* t, int) {
     ResetVertexFormatState();
-    lbl_8055FE18 = t;
+    gBoundBaseTex = t;
     SetGxRenderFlags(t->flags | (gGxRenderFlags & ~0x14E));
     SetBlendMode(t->zhint);
     gGxAlphaRef = t->alphaRef;
@@ -580,9 +580,9 @@ void LoadTextureObject(GXTex* t, int) {
         }
         GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)1);
     }
-    t->lastFrame = lbl_8055FD30;
+    t->lastFrame = gGxFrame;
     t->uses++;
-    lbl_804C5700.base2 = t->hasAlpha;
+    gGxTexState.base2 = t->hasAlpha;
 }
 
 void LoadEnvironmentMapTexture(GXTex* t) {
@@ -594,13 +594,13 @@ void LoadEnvironmentMapTexture(GXTex* t) {
     if (t->hasAlpha) {
         GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)4);
     }
-    lbl_804C5700.env2 = t->hasAlpha;
+    gGxTexState.env2 = t->hasAlpha;
 }
 
 void fn_802D92B0(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }
 
 void ValidateLightmapTexture(GXTex* t) {
-    lbl_8055FE20 = t;
+    gBoundLightmapTex = t;
     if (t->hasAlpha) {
         GamePanic("dr: lightmap with alpha channel disallowed (%s)", t);
     }
@@ -629,12 +629,12 @@ f32 fn_802D93E0(void) { return 0.0f; }
 
 void fn_802D93E8(GXTex* t) {
     fn_802D2614();
-    lbl_8055FE24 = t;
+    gRenderTargetTex = t;
 }
 
 void CopyTextureToBuffer(void) {
     fn_802D2614();
-    GXTexObj* o = &lbl_8055FE24->obj;
+    GXTexObj* o = &gRenderTargetTex->obj;
     int w = GXGetTexObjWidth((const GXTexObj*)o);
     int h = GXGetTexObjHeight((const GXTexObj*)o);
     GXSetTexCopySrc((u16)0, (u16)0, (u16)w, (u16)h);
@@ -642,11 +642,11 @@ void CopyTextureToBuffer(void) {
     GXSetZMode((GXBool)1, (GXCompare)7, (GXBool)1);
     GXSetColorUpdate((GXBool)1);
     GXCopyTex((void*)(GXGetTexObjData((const GXTexObj*)o)), (GXBool)1);
-    lbl_8055FE24 = 0;
+    gRenderTargetTex = 0;
     DirtyAllGxState();
 }
 
-GXTex* GetBoundBaseTexture(void) { return lbl_8055FE18; }
+GXTex* GetBoundBaseTexture(void) { return gBoundBaseTex; }
 
 static inline u32 BlendPixel(const u32* pa, const u32* pb, u32 ka, u32 kb) { /* name unproven */
     u32 cb;

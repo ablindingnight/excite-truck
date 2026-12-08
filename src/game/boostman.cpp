@@ -245,7 +245,7 @@ static inline void SetVtx(BoostVtx* v, const V2* p) {
 extern "C" {
 
 void CreateBoostManager(void) {
-    if (fn_801769CC()->type & 0x200000) {
+    if (GetPhysicsRaceOpts()->type & 0x200000) {
         gBoostManager = new ("BoostMan") BoostMan();
     }
 }
@@ -335,7 +335,7 @@ void LoadBoosterAreas(BoostMan* m) {
     ValueTable* t;
     int i;
     ValueNode* n;
-    const char* name = ((EventInfo*)GetEvent(fn_801769CC()->event))->node->GetString("booster_file", "boosters.val");
+    const char* name = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node->GetString("booster_file", "boosters.val");
     t = TryLoadValueTable(name);
     if (t) {
         for (i = 0; (n = t->GetChild(i)) != 0; i++) {

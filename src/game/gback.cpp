@@ -74,7 +74,7 @@ public:
 static GBackStatic20 lbl_80497E28;
 UnkStatic7F lbl_8055F010;
 BackNode* gBackgroundTrackerList;     // the backgrounds
-Background lbl_80497E3C;    // the state of the last freed background
+Background gSavedBackground;    // the state of the last freed background
 
 extern "C" {
 
@@ -86,7 +86,7 @@ void InitializeBackgroundSystem(void) {
     if (gBackgroundTrackerList) {
         GamePanic("gBack system started twice.  Next time just call gBackBegin once.");
     }
-    strcpy(lbl_80497E3C.name, "");
+    strcpy(gSavedBackground.name, "");
 }
 
 void DeallocateBackgrounds(void) {
@@ -135,31 +135,31 @@ void InitializeBackgroundTracker(Background* bg) {
 
 // Remembers bg's state.
 void SaveBackgroundState(Background* bg) {
-    lbl_80497E3C.mtx = bg->mtx;
-    lbl_80497E3C.tex = -1;
-    lbl_80497E3C.color = bg->color;
-    lbl_80497E3C.tint = bg->tint;
-    strcpy(lbl_80497E3C.name, bg->name);
-    lbl_80497E3C.dist = bg->dist;
-    lbl_80497E3C.texScale = bg->texScale;
-    lbl_80497E3C.width = bg->width;
-    lbl_80497E3C.height = bg->height;
-    lbl_80497E3C.spin = bg->spin;
-    *(f32*)lbl_80497E3C.pad90 = *(f32*)bg->pad90;
-    lbl_80497E3C.vx = bg->vx;
-    lbl_80497E3C.vy = bg->vy;
-    lbl_80497E3C.spins = bg->spins;
-    lbl_80497E3C.drifts = bg->drifts;
-    lbl_80497E3C.driftLimit = bg->driftLimit;
-    lbl_80497E3C.spinJitter = bg->spinJitter;
-    lbl_80497E3C.spinMax = bg->spinMax;
-    lbl_80497E3C.driftJitter = bg->driftJitter;
-    lbl_80497E3C.driftMax = bg->driftMax;
+    gSavedBackground.mtx = bg->mtx;
+    gSavedBackground.tex = -1;
+    gSavedBackground.color = bg->color;
+    gSavedBackground.tint = bg->tint;
+    strcpy(gSavedBackground.name, bg->name);
+    gSavedBackground.dist = bg->dist;
+    gSavedBackground.texScale = bg->texScale;
+    gSavedBackground.width = bg->width;
+    gSavedBackground.height = bg->height;
+    gSavedBackground.spin = bg->spin;
+    *(f32*)gSavedBackground.pad90 = *(f32*)bg->pad90;
+    gSavedBackground.vx = bg->vx;
+    gSavedBackground.vy = bg->vy;
+    gSavedBackground.spins = bg->spins;
+    gSavedBackground.drifts = bg->drifts;
+    gSavedBackground.driftLimit = bg->driftLimit;
+    gSavedBackground.spinJitter = bg->spinJitter;
+    gSavedBackground.spinMax = bg->spinMax;
+    gSavedBackground.driftJitter = bg->driftJitter;
+    gSavedBackground.driftMax = bg->driftMax;
 }
 
 // Restores the remembered state into bg.
 void RestoreBackgroundState(Background* bg) {
-    const Background* c = &lbl_80497E3C;
+    const Background* c = &gSavedBackground;
     bg->mtx = c->mtx;
     bg->color = c->color;
     bg->tint = c->tint;
@@ -195,7 +195,7 @@ Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s3
         bg->texScale = 0;
     }
     strcpy(bg->name, tex);
-    if (strcmp(tex, lbl_80497E3C.name)) {
+    if (strcmp(tex, gSavedBackground.name)) {
         InitializeBackgroundMatrix(bg);
         bg->drifts = drifts;
         bg->spins = spins;

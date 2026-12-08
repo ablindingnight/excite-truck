@@ -12,7 +12,7 @@
 // RegEntry: game/carreg.h.
 // RegTable: game/carreg.h.
 // Stripped from the shipped game: its delete[] makes the compiler emit RegTable's weak dtor right here, at the
-// start of the unit (0x8027AA08), before fn_8027AA48.
+// start of the unit (0x8027AA08), before AreRivalsEnabled.
 void fn_RegTableUser(RegTable* t) { delete[] t; }  /* Helper name unproven */
 
 extern "C" {
@@ -37,16 +37,16 @@ RegTable lbl_804A278C;
 RegTable lbl_804A27CC;
 u8 lbl_804A2800[0x16E0];
 RivalRace lbl_804A3EE0;
-u8 lbl_8055F634;   // rivals enabled
+u8 gRivalsEnabled;   // rivals enabled
 s32 lbl_8055F638;  // rating threshold
 u8 lbl_8055F63C;
 
 extern "C" {
 
-int fn_8027AA48(void) { return lbl_8055F634; }
+int AreRivalsEnabled(void) { return gRivalsEnabled; }
 
 void AssignRivalCars(void) {
-    if (lbl_8055F634) {
+    if (gRivalsEnabled) {
         for (int i = 0; i < lbl_804A3EE0.setup.cars.count; i++) {
             RegUser* u = fn_8027ABF8(lbl_804A3EE0.setup.cars.defs[i].driver);
             s32 best = -1;

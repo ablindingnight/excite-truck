@@ -23,7 +23,7 @@ void UpdateContinueOverlay(void);
 extern "C" {
 void* LoadOverlayLayout(const char* name);  // layout
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
-int fn_80160AB4(void);
+int GetNeededGrade(void);
 int IsTutorialTaskActive(void);
 void* CreateSound2D(const char* name, int a);
 int GetHumanPlayerCount(void);
@@ -328,7 +328,7 @@ extern "C" {
 
 void CreateStatsModule(void);
 void ResetStatsModule(void);
-void fn_801CCAEC(int car);
+void DisableCarAwards(int car);
 void EnableCarAwards(int car);
 void PauseGame(void);
 void ResumeStatsModule(void);
@@ -347,7 +347,7 @@ void ClearAwardDisplayObjects(void);
 int fn_801CE874(int car);
 int IsMultiplayer(void);
 int HasEarnedRequiredGrade(void);
-void fn_801CB3F8(void);
+void DisableHumanAwards(void);
 void UpdateRecordAnimation(Results* r, StatsModule* m);
 void SetupRecordAnimation(Results* r);
 
@@ -357,7 +357,7 @@ void InitAwards(void) {
     }
     lbl_8055E880 = 1;
     CreateStatsModule();
-    fn_801CB3F8();
+    DisableHumanAwards();
 }
 
 void ResetAwardsForRace(void) {
@@ -365,14 +365,14 @@ void ResetAwardsForRace(void) {
         return;
     }
     ResetStatsModule();
-    fn_801CB3F8();
+    DisableHumanAwards();
 }
 
 void fn_801CB360(int car) {
     if (Disabled()) {
         return;
     }
-    fn_801CCAEC(car);
+    DisableCarAwards(car);
 }
 
 void fn_801CB3AC(int car) {
@@ -382,13 +382,13 @@ void fn_801CB3AC(int car) {
     EnableCarAwards(car);
 }
 
-void fn_801CB3F8(void) {
+void DisableHumanAwards(void) {
     if (Disabled()) {
         return;
     }
     int n = GetHumanPlayerCount();
     for (int i = 0; i < n; i++) {
-        fn_801CCAEC(i);
+        DisableCarAwards(i);
     }
 }
 
@@ -779,7 +779,7 @@ inline StatsModule::StatsModule(void) {
     layout = (ILayout*)LoadOverlayLayout("awards_lyt.val");
     recLayout = (ILayout*)LoadOverlayLayout("awards_pr.val");
     paused = 0;
-    EventDesc* s = fn_801769CC();
+    EventDesc* s = GetPhysicsRaceOpts();
     event = s->event;
     difficulty = s->difficulty;
     for (int i = 0; i < sizeof(off) / sizeof(off[0]); i++) {
@@ -865,7 +865,7 @@ void ResetStatsModule(void) {
     ResetAwards(m);
 }
 
-void fn_801CCAEC(int car) {
+void DisableCarAwards(int car) {
     StatsModule* m = gStatsModule;
     int s = CarSlot(car);
     if (s >= 0) {
@@ -1408,8 +1408,8 @@ int HasEarnedRequiredGrade(void) {
     if (IsMultiplayer()) {
         return 1;
     }
-    int need = fn_80160AB4();
-    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), fn_801769CC()->event, fn_801769CC()->difficulty, 0);
+    int need = GetNeededGrade();
+    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), GetPhysicsRaceOpts()->event, GetPhysicsRaceOpts()->difficulty, 0);
     if (h && h->grade >= 0 && h->grade <= need) {
         return 1;
     }

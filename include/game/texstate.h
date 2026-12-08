@@ -3,7 +3,7 @@
 
 #include "game/common.h"
 
-// The cached texture/TEV state (lbl_804C5700, defined in gx.cpp; drsurf also sets it). Field names are guesses.
+// The cached texture/TEV state (gGxTexState, defined in gx.cpp; drsurf also sets it). Field names are guesses.
 struct TexState {
     u8 dirty;   // offset 0x0
     s32 mode;   // offset 0x4

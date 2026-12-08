@@ -76,7 +76,7 @@ struct GXf {
 
 extern BVec gBoneVectors[81];
 extern u8 gGxAlphaRef;
-extern u32 lbl_8055FD30;
+extern u32 gGxFrame;
 extern "C" GXTex* GetBoundBaseTexture(void);
 
 #include "game/vecbase.h"
@@ -123,7 +123,7 @@ static const u16 lbl_8055FE9C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u8 lbl_8055FE9E;   // tev setup dirty
 s32 lbl_8055FEA0;  // last tev alpha
 s32 lbl_8055FEA4;  // bound layers
-void* lbl_8055FEA8;  // bound vertex array
+void* gBoundGroundVerts;  // bound vertex array
 s32 lbl_8055FEAC;
 u8 lbl_8055FEB0;      // two-pass models
 Surf* lbl_8055FEB4;  // last model
@@ -135,20 +135,20 @@ u8* lbl_8055FEBC;  // lightmap texels
 u8 lbl_8055FEC0;   // ripple on
 f32 lbl_8055D148 = 1.0f;
 #ifdef __MWERKS__
-GXTex* lbl_804DB468[3];
+GXTex* gGroundTextures[3];
 #else
 // PORT: SetGroundTextureSlot(i, tex) is called with i up to 5. Retail's 3-entry table at 0x804DB468 is followed by the
 // 12-byte local at 0x804DB474, which takes stages 3-5; on the host the next object was overwritten. Give the
 // array the six slots retail effectively has.
-GXTex* lbl_804DB468[6];
+GXTex* gGroundTextures[6];
 #endif
-Batch lbl_804DB480;
+Batch gGroundModelBatch;
 
 extern "C" {
 
 void SetupTextureAlphaTest(void) {
     lbl_8055FEB0 = 0;
-    GXTex* t = lbl_804DB468[0];
+    GXTex* t = gGroundTextures[0];
     gGxAlphaRef = t->alphaRef;
     GXSetAlphaCompare((GXCompare)4, (u8)t->alphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
 }
@@ -156,16 +156,16 @@ void SetupTextureAlphaTest(void) {
 void GetGroundLayerTextures(GXTex** out, int mode) {
     switch (mode) {
     case 0:
-        out[0] = lbl_804DB468[0];
+        out[0] = gGroundTextures[0];
         break;
     case 2:
-        out[0] = lbl_804DB468[0];
-        out[1] = lbl_804DB468[1];
+        out[0] = gGroundTextures[0];
+        out[1] = gGroundTextures[1];
         break;
     case 1:
-        out[0] = lbl_804DB468[0];
-        out[1] = lbl_804DB468[1];
-        out[2] = lbl_804DB468[2];
+        out[0] = gGroundTextures[0];
+        out[1] = gGroundTextures[1];
+        out[2] = gGroundTextures[2];
         break;
     }
 }
@@ -314,26 +314,26 @@ void SetupTextureMatrices(int prepass) {
     GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)7, (u8)0);
     LoadGroundTexMatrices();
     if (prepass == 0) {
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[0]->obj, (GXTexMapID)0);
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[1]->obj, (GXTexMapID)1);
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[2]->obj, (GXTexMapID)2);
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[2]->obj2, (GXTexMapID)3);
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[3]->obj, (GXTexMapID)4);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj, (GXTexMapID)1);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj, (GXTexMapID)2);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj2, (GXTexMapID)3);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[3]->obj, (GXTexMapID)4);
         SetupTextureGeneration();
     } else {
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[0]->obj, (GXTexMapID)0);
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[1]->obj, (GXTexMapID)1);
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[1]->obj2, (GXTexMapID)2);
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[2]->obj, (GXTexMapID)3);
-        GXLoadTexObj((const GXTexObj*)&lbl_804DB468[2]->obj2, (GXTexMapID)4);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj, (GXTexMapID)1);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj2, (GXTexMapID)2);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj, (GXTexMapID)3);
+        GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj2, (GXTexMapID)4);
         fn_802E0684();
         GXSetZMode((GXBool)0, (GXCompare)7, (GXBool)0);
     }
 }
 
 void SetupVertexAttributes(void* verts, int n) {
-    if (lbl_8055FEA8 != verts) {
-        lbl_8055FEA8 = verts;
+    if (gBoundGroundVerts != verts) {
+        gBoundGroundVerts = verts;
         lbl_8055FEAC = n;
         GXClearVtxDesc();
         GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
@@ -344,8 +344,8 @@ void SetupVertexAttributes(void* verts, int n) {
 }
 
 void fn_802DBC70(void* verts, int n) {
-    if (lbl_8055FEA8 != verts) {
-        lbl_8055FEA8 = verts;
+    if (gBoundGroundVerts != verts) {
+        gBoundGroundVerts = verts;
         lbl_8055FEAC = n;
         GXClearVtxDesc();
         GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
@@ -356,8 +356,8 @@ void fn_802DBC70(void* verts, int n) {
 }
 
 void fn_802DBCFC(void* verts, int n) {
-    if (lbl_8055FEA8 != verts) {
-        lbl_8055FEA8 = verts;
+    if (gBoundGroundVerts != verts) {
+        gBoundGroundVerts = verts;
         lbl_8055FEAC = n;
         GXClearVtxDesc();
         GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
@@ -368,26 +368,26 @@ void fn_802DBCFC(void* verts, int n) {
 }
 
 void BeginGroundTextureState(void) {
-    lbl_8055FEA8 = 0;
+    gBoundGroundVerts = 0;
     lbl_8055FEAC = 0;
     lbl_8055FE9E = 1;
     lbl_8055FEA0 = -1;
-    lbl_804DB468[0] = GetBoundBaseTexture();
+    gGroundTextures[0] = GetBoundBaseTexture();
     lbl_8055FEA4 = 1;
 }
 
 void ClearGroundVertexArray(void) {
-    lbl_8055FEA8 = 0;
+    gBoundGroundVerts = 0;
     lbl_8055FEAC = 0;
 }
 
 void SetGroundTextureSlot(int i, GXTex* t) {
     if (t) {
-        t->lastFrame = lbl_8055FD30;
+        t->lastFrame = gGxFrame;
         t->uses++;
     }
-    lbl_804DB468[i] = t;
-    for (lbl_8055FEA4 = 0; lbl_8055FEA4 < 3 && lbl_804DB468[lbl_8055FEA4]; lbl_8055FEA4++) {
+    gGroundTextures[i] = t;
+    for (lbl_8055FEA4 = 0; lbl_8055FEA4 < 3 && gGroundTextures[lbl_8055FEA4]; lbl_8055FEA4++) {
     }
     lbl_8055FE9E = 1;
 }
@@ -484,8 +484,8 @@ void BeginOceanMaterial(s32 tex) {
     BeginGroundTextureState();
     fn_802DB58C();
     SetGroundLayerTexture(tex, 1);
-    GXLoadTexObj((const GXTexObj*)&lbl_804DB468[0]->obj, (GXTexMapID)0);
-    GXLoadTexObj((const GXTexObj*)&lbl_804DB468[1]->obj, (GXTexMapID)1);
+    GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
+    GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj, (GXTexMapID)1);
     GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)7, (u8)0);
     SetupOceanTev();
 }
@@ -523,7 +523,7 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
 Surf* fn_802DC628(Surf* m) { return m; }
 
 void SetCpuLightTexture(void) {
-    GXTex* t = lbl_804DB468[0];
+    GXTex* t = gGroundTextures[0];
     if (GXGetTexObjFmt((const GXTexObj*)&t->obj) != 6) {
         GamePanic("I only cpu-light from 8888 textures");
     }
@@ -548,11 +548,11 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
     lbl_8055FEB4 = 0;
     SetGroundLayerTexture(tex, 1);
     InvertCameraMatrix();
-    const GXTex* t = lbl_804DB468[1];
+    const GXTex* t = gGroundTextures[1];
     u8 hasAlpha = t->hasAlpha;
     lbl_8055FEBB = fn_802DC628(model)->fmt == 0x1D ? 1 : 0;
-    lbl_8055FEB9 = GXGetTexObjWidth((const GXTexObj*)&lbl_804DB468[0]->obj) == 0x200 ? 1 : 0;
-    GXLoadTexObj((const GXTexObj*)&lbl_804DB468[0]->obj, (GXTexMapID)0);
+    lbl_8055FEB9 = GXGetTexObjWidth((const GXTexObj*)&gGroundTextures[0]->obj) == 0x200 ? 1 : 0;
+    GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
     GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)1);
     if (hasAlpha) {
         GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)2);
@@ -581,9 +581,9 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
     }
     GXSetAlphaCompare((GXCompare)4, (u8)t->alphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
     gGxAlphaRef = t->alphaRef;
-    lbl_804DB480.list.count = 0;
-    lbl_804DB480.model = 0;
-    lbl_804DB480.pending = 1;
+    gGroundModelBatch.list.count = 0;
+    gGroundModelBatch.model = 0;
+    gGroundModelBatch.pending = 1;
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)5);
 }
 
@@ -595,14 +595,14 @@ static inline void FlushBatch(void) {
     u32* colors = (u32*)AllocDynData(0x28);
     BatchUV* uvs = (BatchUV*)AllocDynData(0x50);
     if (colors && uvs) {
-        if (lbl_804DB480.pending) {
-            fn_802D6B54(lbl_804DB480.model);
+        if (gGroundModelBatch.pending) {
+            fn_802D6B54(gGroundModelBatch.model);
         }
-        Surf* m = fn_802DC628(lbl_804DB480.model);
-        int n = lbl_804DB480.list.count;
+        Surf* m = fn_802DC628(gGroundModelBatch.model);
+        int n = gGroundModelBatch.list.count;
         int i;
         for (i = 0; i < n; i++) {
-            Inst* e = &lbl_804DB480.list.data[i];
+            Inst* e = &gGroundModelBatch.list.data[i];
             u8 a = 255.0f * e->alpha;
             colors[i] = 0xFFFFFF00 | (u8)MinI(MaxI(a, 0), 0xFF);
             uvs[i].u = 0.5f + e->xf.m[9] / 2048.0f;
@@ -616,21 +616,21 @@ static inline void FlushBatch(void) {
                 GXLoadPosMtxImm((const f32 (*)[4])(zero), (u32)(i * 3));
             }
         }
-        if (lbl_804DB480.pending) {
+        if (gGroundModelBatch.pending) {
             GXSetArray((GXAttr)9, (const void*)m->verts, (u8)0xC);
             GXSetArray((GXAttr)0xD, (const void*)m->uv, (u8)4);
         }
         GXSetArray((GXAttr)0xB, (const void*)colors, (u8)4);
         GXSetArray((GXAttr)0xE, (const void*)uvs, (u8)8);
         GXCallDisplayList((void*)m->dl, (u32)m->dlSize);
-        lbl_804DB480.pending = 0;
+        gGroundModelBatch.pending = 0;
     }
-    lbl_804DB480.list.count = 0;
-    lbl_804DB480.model = 0;
+    gGroundModelBatch.list.count = 0;
+    gGroundModelBatch.model = 0;
 }
 
 void EndGroundModelBatch(void) {
-    if (lbl_804DB480.list.count > 0) {
+    if (gGroundModelBatch.list.count > 0) {
         FlushBatch();
     }
     SetGroundLayerTexture(-1, 1);
@@ -639,11 +639,11 @@ void EndGroundModelBatch(void) {
 
 void fn_802DCAE4(Surf* model, const GXf* xf, f32 alpha) {
     if (lbl_8055FEBB) {
-        lbl_804DB480.model = model;
-        Inst* e = &lbl_804DB480.list.data[lbl_804DB480.list.count++];
+        gGroundModelBatch.model = model;
+        Inst* e = &gGroundModelBatch.list.data[gGroundModelBatch.list.count++];
         e->xf = *xf;
         e->alpha = alpha;
-        if (lbl_804DB480.list.count + 1 > lbl_804DB480.list.cap) {
+        if (gGroundModelBatch.list.count + 1 > gGroundModelBatch.list.cap) {
             FlushBatch();
         }
         return;

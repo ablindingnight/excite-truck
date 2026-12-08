@@ -161,7 +161,7 @@ extern "C" void fn_80236958(const char* name);
 extern "C" f32 GetUIFrameTime(void);
 extern "C" void SetWidgetWindowResult(int);
 extern u8 lbl_8055F67C;     // demo: show every category one step ahead
-extern f32 lbl_8055F398;     // trophy spin angle
+extern f32 gTrophyAngle;     // trophy spin angle
 extern f32 lbl_80498EAC[3];  // smoothed view direction
 
 // Fixed-capacity name buffer (original class name unknown).
@@ -618,7 +618,7 @@ void TallyRunAchievements(void) {
     lbl_80498EAC[0] = 0.0f;
     lbl_80498EAC[1] = -1.0f;
     lbl_80498EAC[2] = 0.0f;
-    lbl_8055F398 = 0.31415927f;
+    gTrophyAngle = 0.31415927f;
     int i = 0;
     /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail scheduled the statements up to
        `i = 0` apart from the loop setup, which puts its `li r26,0` ahead of the table address. Exact with the
@@ -643,7 +643,7 @@ void MenuDoAchievementsViewer(void) {
     lbl_80498EAC[0] = 0.0f;
     lbl_80498EAC[1] = -1.0f;
     lbl_80498EAC[2] = 0.0f;
-    lbl_8055F398 = 0.31415927f;
+    gTrophyAngle = 0.31415927f;
     int i = 0;
     int run = 1;
     while (run) {
@@ -752,7 +752,7 @@ struct ViewPad {
 f32 Max(f32 a, f32 b);
 f32 Remap(f32 lo, f32 hi, f32 a, f32 b, f32 x);
 
-extern f32 lbl_8055F398;     // trophy spin angle
+extern f32 gTrophyAngle;     // trophy spin angle
 extern f32 lbl_80498EAC[3];  // smoothed view direction
 
 extern "C" {
@@ -790,7 +790,7 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
     if (ReadJoyStatus(&pad, 0)) {
         f32 plus = (pad.hold & 2) ? 1.0f : 0.0f;
         f32 minus = (pad.hold & 8) ? -1.0f : 0.0f;
-        lbl_8055F398 += dt * (3.1415927f * (minus + plus));
+        gTrophyAngle += dt * (3.1415927f * (minus + plus));
         Vec3Storage v;
         if (pad.flags & 0x20) {
             CopyVec3(&v.x, pad.dir);
@@ -823,7 +823,7 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         CalculateVectorCrossProduct(rot, &rot[3], &rot[6]);
     }
     Mat3 spin;
-    Mat3RotY(&spin, lbl_8055F398);
+    Mat3RotY(&spin, gTrophyAngle);
     Mat3Mul((Mat3*)rot, &spin, (Mat3*)rot);
     Mat3Mul((Mat3*)rot, (Mat3*)rot, GetCameraMatrix());
 }
@@ -859,7 +859,7 @@ ModuleTag lbl_8055F388;
 UnkStatic123s lbl_80498E98;
 UnkStatic7F lbl_8055F390;
 UIObjects* gAchievementViewObjects;
-f32 lbl_8055F398;
+f32 gTrophyAngle;
 extern const f32 lbl_8055F39C = DegToRad(15.0f);  // trophy view field of view
 bool lbl_8055F3A0;
 f32 lbl_8055F3A4;

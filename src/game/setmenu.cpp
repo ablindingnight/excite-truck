@@ -46,7 +46,7 @@ extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
 void fn_80236900(void);
-int fn_8027AA48(void);
+int AreRivalsEnabled(void);
 void UIHideGroup(int id);
 void UIMoveGroup(s32 group, s32 x, s32 y);
 int UIGetMenuIndex(void);
@@ -54,7 +54,7 @@ const char* GetLocalizedString(const char* key);  // localize
 void DebugPrint(const char* fmt, ...);    // debug print
 int GetDisplayType(void);                     // widescreen mode
 void SetDisplayType(int mode);
-int GetMasterVolume(void);                     // sound mode
+int GetSoundMode(void);                     // sound mode
 void MixerSetSoundMode(int mode);
 extern char lbl_8055BAC0[8];
 extern char lbl_8055BAB8[4];
@@ -73,7 +73,7 @@ int lbl_8055F154;  // screen adjust
 extern "C" {
 
 void fn_8023C2B4(void) {
-    if (!fn_8027AA48()) {
+    if (!AreRivalsEnabled()) {
         UIHideGroup(0x1F);
     }
 }
@@ -133,7 +133,7 @@ void CreateAdjustMenu(void) {
 void SetupDisplayAudioMenu(const char* layout) {
     gAppliedDisplayType = gMenuDisplayType = GetDisplayType();
     StringMulti display(&gMenuDisplayType, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"), NULL);
-    gAppliedSoundMode = gMenuSoundMode = GetMasterVolume();
+    gAppliedSoundMode = gMenuSoundMode = GetSoundMode();
     StringMulti audio(&gMenuSoundMode, GetLocalizedString("Audio:MONO"), GetLocalizedString("Audio:STEREO"),
                       GetLocalizedString("Audio:DOLBY_PRO_LOGIC_II"), NULL);
     MenuItem items[] = {

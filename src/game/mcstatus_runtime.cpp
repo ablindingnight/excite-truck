@@ -4,7 +4,7 @@
 #include "game/joy.h"
 
 extern "C" {
-s32 fn_80129AF4(void);
+s32 GetInputChannel(void);
 int ReadJoyStatus(JoyStatus* info, int ch);
 void ShowOkDialog(const char* title, const char* msg);
 }
@@ -15,7 +15,7 @@ UnkStatic123s lbl_804988D8;
 extern "C" void ShowWirelessWarning(void) {
     JoyStatus all;
     JoyStatus one;
-    int ch = fn_80129AF4();
+    int ch = GetInputChannel();
     int warn = 0;
     if (ch == -1) {
         for (int i = 0; i < 4; i++) {

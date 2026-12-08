@@ -498,7 +498,7 @@ void UpdatePickupSpinFrames(void) {
 void ResetPickups(void);
 
 void InitPickups(void) {
-    ValueNode* vals = GetEvent(fn_801769CC()->event)->node;
+    ValueNode* vals = GetEvent(GetPhysicsRaceOpts()->event)->node;
     CoinStripPickupMaker strip;
     CoinBoxPickupMaker box;
     SinglesPickupMaker singles;

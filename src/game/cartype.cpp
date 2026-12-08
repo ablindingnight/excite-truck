@@ -36,7 +36,7 @@ int CarTypeIsReal(int type, RaceOpts* car) {
         return 0;
     case 'S':
         if (!car) {
-            car = fn_801E87A8();
+            car = GetWorldRaceOpts();
         }
         return car->flags & 1;
     default:

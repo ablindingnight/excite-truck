@@ -181,7 +181,7 @@ ItemPool<TexNode> gTextureNodes;     // texture nodes
 ItemPool<Remap> gTextureRemaps;       // texture remaps
 LightSrc lbl_804C13C0;
 
-u8 lbl_8055FC20;   // queueing (draw later)
+u8 gModelQueueing;   // queueing (draw later)
 u8 lbl_8055FC21;   // texture nodes changed
 
 u32 gModelElementMask = 0xFFFFFFFF;  // element mask
@@ -377,7 +377,7 @@ void DrawModelElements(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
 
     slot = GetModelNodeSlot(i);
     info = slot->info;
-    if (!lbl_8055FC20) {
+    if (!gModelQueueing) {
         fn_802C543C();
     }
 
@@ -392,7 +392,7 @@ void DrawModelElements(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
             DrawElemSurfs(el, inst, mtx, mat, c, dist);
         }
     }
-    if (!lbl_8055FC20) {
+    if (!gModelQueueing) {
         DrawTexPriorityBin(-1);
     }
 }
@@ -935,7 +935,7 @@ void DrawModelWithTexture(s32 i, const MFrame* f, s32 tex) {
     f32 dist;
     f32 r = slot->info->radius;
     if (TestPointVisibility(&c, &clip, &dist, r)) {
-        if (lbl_8055FC20) {
+        if (gModelQueueing) {
             TexNode* t = FindTexNodeByTex(tex);
             void* mtx = AddLightSet(f);
             for (int e = 0; e < m->nElems; e++) {
@@ -1009,7 +1009,7 @@ BoneCmd* fn_802C7A3C(f32 a, f32 b, f32 c) { return fn_802DA918(a, b, c); }
 BoneCmd* fn_802C7A40(int start, const BVec* v, int n, int wstart, const u32* w, int wn) { return NewBoneVectorCmdWithWords(start, v, n, wstart, w, wn); }
 
 void BeginModelQueue(void) {
-    lbl_8055FC20 = 1;
+    gModelQueueing = 1;
     fn_802C543C();
 }
 
@@ -1017,7 +1017,7 @@ void DrawAllTexPriorities(void) {
     for (int i = 0; i < 9; i++) {
         DrawTexPriorityBin(i);
     }
-    lbl_8055FC20 = 0;
+    gModelQueueing = 0;
 }
 
 void DrawModelPriority(int pri) {
@@ -1070,7 +1070,7 @@ void fn_802C7D54(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
     if (TestPointVisibility(&c, &clip, &dist, r)) {
         void* mtx = AddLightSet(f);
         ModelInfo* m = slot->info;
-        if (!lbl_8055FC20) {
+        if (!gModelQueueing) {
             fn_802C543C();
         }
         int inst = slot->inst;
@@ -1093,7 +1093,7 @@ void fn_802C7D54(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
                 }
             }
         }
-        if (!lbl_8055FC20) {
+        if (!gModelQueueing) {
             DrawTexPriorityBin(-1);
         }
     }

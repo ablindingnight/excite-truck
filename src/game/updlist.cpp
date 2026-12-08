@@ -4,7 +4,7 @@
 
 #include "game/updatable.h"
 
-static Updatable* lbl_80438818[16];
+static Updatable* gUpdateList[16];
 ModuleTag lbl_8055E8E0;
 s32 gUpdateListCount;
 
@@ -14,7 +14,7 @@ void ClearUpdateList(void) { gUpdateListCount = 0; }
 
 void DeleteAllUpdatables(void) {
     for (int i = gUpdateListCount - 1; i >= 0; i--) {
-        delete lbl_80438818[i];
+        delete gUpdateList[i];
     }
     gUpdateListCount = 0;
 }
@@ -27,31 +27,31 @@ Updatable::~Updatable(void) { DecrementUpdatableCount(); }
 
 extern "C" {
 
-void RegisterUpdatable(Updatable* u) { lbl_80438818[gUpdateListCount++] = u; }
+void RegisterUpdatable(Updatable* u) { gUpdateList[gUpdateListCount++] = u; }
 
 void DecrementUpdatableCount(void) { gUpdateListCount--; }
 
 void fn_801D0E0C(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
-        lbl_80438818[i]->vf0C();
+        gUpdateList[i]->vf0C();
     }
 }
 
 void fn_801D0E70(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
-        lbl_80438818[i]->vf18();
+        gUpdateList[i]->vf18();
     }
 }
 
 void fn_801D0ED4(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
-        lbl_80438818[i]->vf10();
+        gUpdateList[i]->vf10();
     }
 }
 
 void fn_801D0F38(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
-        lbl_80438818[i]->vf14();
+        gUpdateList[i]->vf14();
     }
 }
 

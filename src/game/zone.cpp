@@ -51,7 +51,7 @@ int mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(int model);
 s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-int fn_80176A1C(void);
+int GetPhysicsSpeedMode(void);
 void ResetGroundHint(s16* h);
 void* CreateTriggerMaster(void);
 }
@@ -629,7 +629,7 @@ struct Wrap {
 };
 
 
-extern "C" int GetFrameCounter(void);  // amaster.cpp: nonzero while the race is running
+extern "C" int HasGreenFlagStarted(void);  // amaster.cpp: nonzero while the race is running
 
 extern "C" Gate* FindGateBefore(ZoneLevel* l, f32 x);
 extern "C" u32 GetZoneLevelColor(u32 i);
@@ -830,7 +830,7 @@ Tune gZoneTuning;
 
 extern "C" {
 
-int fn_8013CB10(int p) { return fn_80176A1C() == 2; }
+int fn_8013CB10(int p) { return GetPhysicsSpeedMode() == 2; }
 
 f32 fn_8013CB3C(void) { return gPhysicsTime; }
 
@@ -1079,11 +1079,11 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : t6C(0.8f), t74(0.8f), t7C(1.0f), t84(1
         }
     }
     triggers = 0;
-    if (((EventInfo*)GetEvent(fn_801769CC()->event))->node->GetBool("use_triggers", 1)) {
+    if (((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node->GetBool("use_triggers", 1)) {
         triggers = (Deletable*)CreateTriggerMaster();
     }
     {
-        file = ((EventInfo*)GetEvent(fn_801769CC()->event))->node->GetString("zonefile", "zones");
+        file = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node->GetString("zonefile", "zones");
         SafeSprintf(buf, sizeof(buf), "*%s/%s.va0", GetTrackResourceFileName(), file);
     }
     t = TryLoadValueTable(buf);

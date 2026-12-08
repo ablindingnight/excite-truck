@@ -184,7 +184,7 @@ void FadeOutAndEndRaceIfIdle(void);
 void PlaceCarOnGround(TCar* car, TVec2* pos, TVec2* dir);
 }
 const char* GetEventDisplayName(int id);
-extern s32 lbl_8055E4D0;  // car count
+extern s32 gCarBodyCount;  // car count
 
 extern TCar* gCarBodies[];  // race cars
 extern f32 gPhysicsTime;      // race clock
@@ -766,7 +766,7 @@ int GetTutorialLevelInEvent(void) { return gTutorialLevel - lbl_8055A0C0; }
 
 void CreateTutorialChallenges(void) {
     int i;
-    EventInfo* e = GetEvent(fn_801769CC()->event);
+    EventInfo* e = GetEvent(GetPhysicsRaceOpts()->event);
     ValueNode* n;
     gCurrentTutorialTask = 0;
     gTutorialChallenges.Push(new ("ChalList") ChalList);
@@ -1005,7 +1005,7 @@ static inline int HasNode(ValueNode* n, const char* name) { return n->FindChild(
 extern "C" {
 
 CSubTaskMgr* CreateChallengeSubTaskMgr(void) {
-    ValueNode* v = GetEvent(fn_801769CC()->event)->node;
+    ValueNode* v = GetEvent(GetPhysicsRaceOpts()->event)->node;
     if (HasNode(v, "challenge")) {
         return new ("chalsubtaskmgr") ChalSubTaskMgr;
     }
@@ -1468,7 +1468,7 @@ inline int FreestyleChallenge::DrawResults(int a) {
 }
 
 inline int ChalList::Key(int k) {
-    if (fn_801E7E34()->menuState == 0) {
+    if (GetWorld()->menuState == 0) {
         if (!exit) {
             switch (k) {
             case 0x126: {
@@ -1550,7 +1550,7 @@ inline void ChalList::Update(void) {
         TryShowPopup(8, 1);
         told = 1;
     }
-    for (i = 0; i < lbl_8055E4D0; i++) {
+    for (i = 0; i < gCarBodyCount; i++) {
         TCar* car = gCarBodies[i];
         RMtx m;
         SetCarBrake(car, 1.0f);
@@ -1648,7 +1648,7 @@ inline int ChalList::Draw(int a) {
             UpdateUIPulse(1);
         }
         DrawBars();
-        e = GetEvent(fn_801769CC()->event);
+        e = GetEvent(GetPhysicsRaceOpts()->event);
         DrawTextElemDefault(gChallengeListLayout->Find("mode_title"));
         DrawLayoutTextF(gChallengeListLayout, "list_title", "%s", e->node->GetString("friendly_name", GetEventDisplayName(e->id)));
         DrawTextElemDefault(gChallengeListLayout->Find("continue"));

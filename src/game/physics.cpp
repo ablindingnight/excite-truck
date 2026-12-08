@@ -105,7 +105,7 @@ u8 gPhysicsPaused;
 s32 gPhysicsPauseRequest;
 s32 gPhysicsFrame;  // frame
 f32 gPhysicsTime;  // time
-s32 lbl_8055E3CC;
+s32 gPhysMessageSize;
 f32 lbl_8055E3D0;
 u8 lbl_8055E3D4;
 s32 lbl_8055E3D8;
@@ -118,20 +118,20 @@ s32 gPhysicsVolumeHandle;
 volatile s32 gPhysicsState;  // state
 s32 lbl_8055E3F8;
 f32 lbl_8055E3FC;
-s32 lbl_8055E400;
+s32 gPhysicsListenerCount;
 
-volatile s32 lbl_8055A2F0 = 1;
+volatile s32 gPhysicsSpeedMode = 1;
 f32 lbl_8055A2F4 = 3.0f;
 
 RaceMode gPhysicsMode;
 RaceMode gNextPhysicsMode;
-EventDesc lbl_804303E0;
+EventDesc gPhysicsRaceOpts;
 char lbl_804303F8[0x20];
-PendingCall lbl_80430418;
+PendingCall gPendingControllerSwap;
 LocString gDnfText("High_Scores:DNF");
 u8 lbl_80430454[0x104];  // unreferenced bytes after the DNF string (symbols.txt had them inside gDnfText)
 Fader gPhysFader;
-PhysListener* lbl_80430570[8];
+PhysListener* gPhysicsListeners[8];
 
 extern f32 lbl_8055A3A0;
 extern f32 gPhysicsTickAlpha;
@@ -156,13 +156,13 @@ void fn_8017779C(void);
 void fn_801777C0(void);
 void PausePhysics(void);
 void ResumePhysics(void);
-s32 fn_80176A1C(void);
+s32 GetPhysicsSpeedMode(void);
 f32 fn_80176A2C(void);
 
 void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     lbl_8055E3BC = 1;
     lbl_8055E3F8 = *seed;
-    (RaceOpts&)lbl_804303E0 = *s;
+    (RaceOpts&)gPhysicsRaceOpts = *s;
     strcpy(lbl_804303F8, name);
     gPhysicsState = 0;
     gPhysicsPaused = 1;
@@ -171,7 +171,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     lbl_8055E3EC = 0;
     lbl_8055E3E8 = 0;
     lbl_8055E3D8 = 1;
-    lbl_8055A2F0 = 1;
+    gPhysicsSpeedMode = 1;
     lbl_8055A2F4 = 3.0f;
     SetFrameCount(0);
     fn_801E1D20();
@@ -185,7 +185,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     }
     lbl_8055E3E4 = 1;
     lbl_8055A3A0 = 1.0f;
-    lbl_8055E3CC = 0;
+    gPhysMessageSize = 0;
     gPhysicsInitBuffer = CreateMemBuffer(0x10000);
     gPhysicsInitStream = CreateMemStream(gPhysicsInitBuffer);
     ResetMemStreamPosition(gPhysicsInitStream);
@@ -310,11 +310,11 @@ void FadeOutAndEndRaceIfIdle(void) {
 }
 
 void PhysicsAddMessage(s32* data, s32* pos) {
-    s32 p = lbl_8055E3CC;
+    s32 p = gPhysMessageSize;
     *pos = p;
     WriteValueToStream(gPhysicsInitStream, p);
     MemStreamWrite(gPhysicsInitStream, data, data[1]);
-    lbl_8055E3CC += GetMessageSizeOfType(data[0]);
+    gPhysMessageSize += GetMessageSizeOfType(data[0]);
 }
 
 s32 GetPhysicsFlags(void) { return gPhysicsMode.flags; }
@@ -323,7 +323,7 @@ s32 GetPhysicsMode(void) { return gPhysicsMode.mode; }
 
 s32 fn_801769C4(void) { return lbl_8055E3E8; }
 
-EventDesc* fn_801769CC(void) { return &lbl_804303E0; }
+EventDesc* GetPhysicsRaceOpts(void) { return &gPhysicsRaceOpts; }
 
 s32* GetPhysicsSeed(void) { return &lbl_8055E3F8; }
 
@@ -337,13 +337,13 @@ void ResumePhysics(void) {
 int IsPhysicsPaused(void) { return gPhysicsPaused; }
 
 void SetPhysicsSpeedMode(s32 m) {
-    lbl_8055A2F0 = m;
-    if (lbl_8055A2F0 == 1) {
+    gPhysicsSpeedMode = m;
+    if (gPhysicsSpeedMode == 1) {
         gPhysicsTickAlpha = 1.0f;
     }
 }
 
-s32 fn_80176A1C(void) { return lbl_8055A2F0; }
+s32 GetPhysicsSpeedMode(void) { return gPhysicsSpeedMode; }
 
 void fn_80176A24(f32 v) { lbl_8055A2F4 = v; }
 
@@ -364,7 +364,7 @@ StatePacket* PhysicsGetStatePacked(void) {
     s64 now = start;
     for (;;) {
         fn_80176610();
-        if (fn_80176A1C() == 2 || gPhysicsPaused || frame != gPhysicsFrame || IsTakingScreenshot()) {
+        if (GetPhysicsSpeedMode() == 2 || gPhysicsPaused || frame != gPhysicsFrame || IsTakingScreenshot()) {
             break;
         }
         BusyWaitMilliseconds(0);
@@ -415,9 +415,9 @@ void fn_80176C4C(void) {
 
 void UpdatePhysicsState(void) {
     fn_802E4C14(1);
-    if (lbl_80430418.set) {
-        SwapCarControllers(lbl_80430418.a, lbl_80430418.b);
-        lbl_80430418.set = 0;
+    if (gPendingControllerSwap.set) {
+        SwapCarControllers(gPendingControllerSwap.a, gPendingControllerSwap.b);
+        gPendingControllerSwap.set = 0;
     }
     switch (gPhysicsState) {
     case 1:
@@ -548,7 +548,7 @@ static inline void FadeStep(void) {
                 gPhysFader.alpha = MIN(a, 250);
             }
         } else if (!gPhysicsPaused) {
-            f32 speed = fn_80176A1C() == 2 ? fn_80176A2C() : 1.0f;
+            f32 speed = GetPhysicsSpeedMode() == 2 ? fn_80176A2C() : 1.0f;
             int frames;
             int d;
             int a;
@@ -619,29 +619,29 @@ void PausePhysicsListener(PhysListener* l) { l->Pause(); }
 void fn_80177648(PhysListener* l) { l->End(); }
 
 void InvokePhysicsListeners(void (*fn)(PhysListener*)) {
-    for (int i = 0; i < lbl_8055E400; i++) {
-        fn(lbl_80430570[i]);
+    for (int i = 0; i < gPhysicsListenerCount; i++) {
+        fn(gPhysicsListeners[i]);
     }
 }
 
 void RegisterPhysicsListener(PhysListener* l) {
-    int n = lbl_8055E400;
+    int n = gPhysicsListenerCount;
     for (int i = 0; i < n; i++) {
-        if (l == lbl_80430570[i]) {
+        if (l == gPhysicsListeners[i]) {
             GamePanic("Physics: tried to register a state listener that was already registered!");
             return;
         }
     }
-    lbl_80430570[n] = l;
-    lbl_8055E400++;
+    gPhysicsListeners[n] = l;
+    gPhysicsListenerCount++;
 }
 
 void UnregisterPhysicsListener(PhysListener* l) {
-    int n = lbl_8055E400;
+    int n = gPhysicsListenerCount;
     for (int i = 0; i < n; i++) {
-        if (l == lbl_80430570[i]) {
-            lbl_8055E400--;
-            memmove(&lbl_80430570[i], &lbl_80430570[i] + 1, (lbl_8055E400 - i) * sizeof(lbl_80430570[0]));
+        if (l == gPhysicsListeners[i]) {
+            gPhysicsListenerCount--;
+            memmove(&gPhysicsListeners[i], &gPhysicsListeners[i] + 1, (gPhysicsListenerCount - i) * sizeof(gPhysicsListeners[0]));
             return;
         }
     }

@@ -80,7 +80,7 @@ void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
 WVert* fn_802DD42C(int size);
 int GetViewportX(void);
 int GetViewportY(void);
-int fn_802C9C38(void);
+int GetViewportHeight(void);
 int GetViewportWidth(void);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void TransformWorldToScreen(const PVec* p, PVec* out);
@@ -800,7 +800,7 @@ void WaterSystem::Draw(void) {
     f32 k;
     f32 vx = WaterCoordinate(GetViewportX());
     f32 vy = WaterCoordinate(GetViewportY());
-    f32 vw = fn_802C9C38();
+    f32 vw = GetViewportHeight();
     f32 vh = GetViewportWidth();
     k = 640.0f / (vh * env->Scale());
     PVec fwd;

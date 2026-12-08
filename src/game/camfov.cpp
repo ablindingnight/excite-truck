@@ -555,7 +555,7 @@ void DebugPrint(const char* fmt, ...);
 
 void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
     ChaseCam* c = (ChaseCam*)p;
-    int tv = (fn_801769CC()->type >> 17) & 1;
+    int tv = (GetPhysicsRaceOpts()->type >> 17) & 1;
     if ((GetPhysViewCount() <= 4 && !tv) || mode != 4) {
         UpdateChaseCameraMode(mode, prev, p);
     } else {

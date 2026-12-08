@@ -136,7 +136,7 @@ void ExtractTweakersFromLayer(InlineVec<ObjItem, 16>* list, u8** clump, void* ob
 s32 fn_802B3F0C(void* objs);
 void UpdateSetPlacer(void* objs);
 void ResolveSkagGrids(void* objs);
-void fn_802B4E3C(s32 layer);
+void SetSkagOwnerFilter(s32 layer);
 s32 GetWaterLayer(void);
 int HasSwlmap(void);
 void SetCurrentGroundSet(void*);  // GroundSet*
@@ -212,14 +212,14 @@ s32 lbl_8055FA34;
 s32 gTedashMode;  // mode
 s32 lbl_8055FA3C;  // world
 s32 gTedashObjectLayer;  // object layer
-s32 lbl_8055FA44;  // selected object
+s32 gTedashSelection;  // selected object
 ILayout* gTedashLayout;
 s16 gTedashDirtyRect[4];  // dirty rect
 u8 lbl_8055FA58;
 bool lbl_8055FA59;
 
 InlineVec<Brush, 16> gTedashBrushes;
-InlineVec<Stat, 32> lbl_804BFA70;
+InlineVec<Stat, 32> gTedashStats;
 Cursor gTedashCursor;
 
 extern "C" {
@@ -237,9 +237,9 @@ World* GetTedashMaterial(void) { return GetUMat(lbl_8055FA3C); }
 int GetTedashSelectedObject(ObjItem* out) {
     InlineVec<ObjItem, 16> list;
     ExtractTweakersFromLayer(&list, 0, GetTedashMaterial()->objs, gTedashObjectLayer);
-    int ok = lbl_8055FA44 >= 0 && lbl_8055FA44 < list.count;
+    int ok = gTedashSelection >= 0 && gTedashSelection < list.count;
     if (ok) {
-        *out = list.data[lbl_8055FA44];
+        *out = list.data[gTedashSelection];
     }
     return ok;
 }
@@ -304,7 +304,7 @@ void LoadBrushTexture(const char* s) {
 
 int IsBrushItemName(const char* s) { return ParsePrefixedInteger("brush", s) != -1; }
 
-void SelectTedashObject(const char* s) { lbl_8055FA44 = ParseObjectIndex(s); }
+void SelectTedashObject(const char* s) { gTedashSelection = ParseObjectIndex(s); }
 
 void NextTedashMode(const char* s) {
     lbl_8055FA18.last = -100.0f;
@@ -522,8 +522,8 @@ void UpdateStatsDisplay(void) {
     TextElem* num = gTedashLayout->Find("stats_colnumber");
     TextElem* name = gTedashLayout->Find("stats_colname");
     f32 row = (gTedashLayout->FindBox("stats_col"))->h;
-    for (int i = 0; i < lbl_804BFA70.count; i++) {
-        s = &lbl_804BFA70.At(i);
+    for (int i = 0; i < gTedashStats.count; i++) {
+        s = &gTedashStats.At(i);
         if (s->peak < *s->value) {
             s->peak = *s->value;
         }
@@ -1167,7 +1167,7 @@ void UnloadRaceAssets(void) {
         mrModelUnload(lbl_8055FA34);
         lbl_8055FA34 = -1;
     }
-    lbl_804BFA70.count = 0;
+    gTedashStats.count = 0;
 }
 
 void UpdateTedash(void) {
@@ -1175,7 +1175,7 @@ void UpdateTedash(void) {
         HandleCursorInput();
         SetCurrentGroundSet(GetUMat(lbl_8055FA3C));
         if (gTedashMode != 1 && gTedashObjectLayer != 6) {
-            fn_802B4E3C(gTedashObjectLayer);
+            SetSkagOwnerFilter(gTedashObjectLayer);
         }
     }
 }
@@ -1233,7 +1233,7 @@ int HandleDebugDashInput(u32 key) {
             }
             gTedashCursor.s.op = 8;
             gTedashCursor.hover[0] = 0;
-            lbl_8055FA44 = -1;
+            gTedashSelection = -1;
             gTedashCursor.clicked[0] = 0;
             break;
         case 5:
@@ -1269,7 +1269,7 @@ void RecordStatValue(const char* name, u32* value) {
     SafeStrCopy(s.name, name, 0x20);
     s.value = value;
     s.peak = 0;
-    lbl_804BFA70.data[lbl_804BFA70.count++] = s;
+    gTedashStats.data[gTedashStats.count++] = s;
 }
 
 void EnterTedash(void) {

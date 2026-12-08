@@ -19,7 +19,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);    // random float
-int fn_8027AA48(void);
+int AreRivalsEnabled(void);
 void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug tweak
 f32 GetAiTunable(const char* key, f32 def);
 s32 fn_80135108(void);
@@ -167,7 +167,7 @@ void CalculateSkillTableValues(V2* out, RaceOpts* s) {
         out->y = 1.5f;
         DebugPrint("skill: !! !! no skill for this contest !! !!");
     }
-    if (!fn_8027AA48()) {
+    if (!AreRivalsEnabled()) {
         out->x += GetSkillTableValue(ev->node, "srd", "Contest Table", s);
         out->y += GetSkillTableValue(ev->node, "sfd", "Contest Table", s);
     }
@@ -183,7 +183,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     DriverBonus bonus[50];
     SkillSlot slots[8];
     V2 sk;
-    RaceOpts* s = fn_801E87A8();
+    RaceOpts* s = GetWorldRaceOpts();
     s32 n = fn_80135108();
     int nd;
     int i;

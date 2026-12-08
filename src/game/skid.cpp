@@ -119,7 +119,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 ModuleTag lbl_8055F708;
 extern const f32 lbl_8055F710 = log2(2.2222223f);
-u8 lbl_8055F714;
+u8 gSkidMarksReady;
 SkidPt* gSkidPointPool;     // point pool
 SkidStrip* gSkidStripPool;  // strip pool
 SkidSlot* gSkidWheelSlots;   // per-wheel slots
@@ -144,26 +144,26 @@ void InitSkidMarks(void) {
     if (LoadTerrainSkidData()) {
         InitializeSkidBuffers();
         RegisterEfxCallback(UpdateSkidMarks);
-        lbl_8055F714 = 1;
+        gSkidMarksReady = 1;
     }
 }
 
 void ShutdownSkidMarks(void) {
-    if (lbl_8055F714) {
+    if (gSkidMarksReady) {
         FreeSkidBuffers();
         ForgetSkidTextures();
-        lbl_8055F714 = 0;
+        gSkidMarksReady = 0;
     }
 }
 
 void ResetSkidMarks(void) {
-    if (lbl_8055F714) {
+    if (gSkidMarksReady) {
         ResetSkidSlots();
     }
 }
 
 void fn_8028CF64(void) {
-    if (lbl_8055F714) {
+    if (gSkidMarksReady) {
         if (!((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0])) {
             CompactSkidStrips();
         }
@@ -171,7 +171,7 @@ void fn_8028CF64(void) {
 }
 
 void DrawSkidMarks(void) {
-    if (lbl_8055F714) {
+    if (gSkidMarksReady) {
         f32 old = fn_802C9A4C(lbl_8055F710);
         PushCameraDepthScale(1.1f);
         SkidType* t = gSkidTypes;

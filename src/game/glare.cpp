@@ -78,7 +78,7 @@ ModuleTag lbl_8055FEC8;
 s32 gBlurWidth;  // frame width
 s32 gBlurHeight;  // frame height
 BlurTex* gBlurTexture;
-Streaks lbl_804DB6A0;
+Streaks gGlareStreaks;
 
 extern "C" {
 
@@ -99,12 +99,12 @@ void ClearBlurTexture(void) {
 }
 
 void InitGlareStreaks(int n) {
-    lbl_804DB6A0.count = n;
+    gGlareStreaks.count = n;
     int i;
     Streak* s;
     int count;
-    s = lbl_804DB6A0.s;
-    for (i = 0; i < (count = lbl_804DB6A0.count); i++) {
+    s = gGlareStreaks.s;
+    for (i = 0; i < (count = gGlareStreaks.count); i++) {
         if (count < 3) {
             s->x0 = -1.0f;
             s->x1 = 1.0f;
@@ -143,7 +143,7 @@ void InitGlareStreaks(int n) {
     gBlurTexture->valid = 0;
 }
 
-void SetGlarePower(int i, f32 power) { lbl_804DB6A0.s[i].power = power; }
+void SetGlarePower(int i, f32 power) { gGlareStreaks.s[i].power = power; }
 
 void fn_802DD750(void) {}
 
@@ -152,8 +152,8 @@ void fn_802DEA6C(void);
 void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k);
 
 static inline int AnyGlare(void) {
-    for (int i = 0; i < lbl_804DB6A0.count; i++) {
-        if (lbl_804DB6A0.s[i].power > 0.01f) {
+    for (int i = 0; i < gGlareStreaks.count; i++) {
+        if (gGlareStreaks.s[i].power > 0.01f) {
             return 1;
         }
     }
@@ -173,8 +173,8 @@ void DrawGlare(void) {
             GXCopyTex(t->data, (GXBool)0);
             t->valid = 1;
             GXLoadTexObj(&gBlurTexture->obj, (GXTexMapID)0);
-            s = lbl_804DB6A0.s;
-            for (j = 0; j < lbl_804DB6A0.count; j++) {
+            s = gGlareStreaks.s;
+            for (j = 0; j < gGlareStreaks.count; j++) {
                 DrawLightStreakEffect(s, pass, 1 << pass, 0.5f);
                 s++;
             }
@@ -241,7 +241,7 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     }
 }
 
-void fn_802DE774(void) { lbl_804DB6A0.count = 0; }
+void fn_802DE774(void) { gGlareStreaks.count = 0; }
 
 void ConfigureGraphicsPipeline(void) {
     GXVtxDescList desc[4] = {{(GXAttr)9, (GXAttrType)2}, {(GXAttr)0xD, (GXAttrType)2}, {(GXAttr)0xB, (GXAttrType)2}, {(GXAttr)0xFF, (GXAttrType)0}};

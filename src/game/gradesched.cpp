@@ -9,7 +9,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 const char* GetDifficultyTuningString(const char* name);  // tuning string
-int GetCourseId(void);
+int GetCareerPassingGrade(void);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -27,7 +27,7 @@ const Schedule lbl_802F9490 = {{8000000, 5000000, 2000000, 1000000, 500000}};
 ModuleTag lbl_8055E2B0;
 UnkStaticFFFF lbl_8055E2B8;
 Grades* gGradeSchedule;
-Schedule lbl_8042FD60;
+Schedule gGradeScores;
 
 static inline int HasNode(ValueNode* n, const char* name) { return n->FindChild(name) != 0; }
 
@@ -36,13 +36,13 @@ extern "C" {
 void LoadGradeScheduleScores(ValueNode* t) {
     gGradeSchedule = new ("gradeschedule") Grades(t);
     for (int i = 0; i < 5; i++) {
-        lbl_8042FD60.score[i] = t->GetInt(GetGradeDisplayName(i), -1);
+        gGradeScores.score[i] = t->GetInt(GetGradeDisplayName(i), -1);
     }
 }
 
 void SetDefaultGradeScores(void) {
     for (int i = 0; i < 5; i++) {
-        lbl_8042FD60.score[i] = lbl_802F9490.score[i];
+        gGradeScores.score[i] = lbl_802F9490.score[i];
     }
 }
 
@@ -52,7 +52,7 @@ void ResetScoreTable(void) {
         gGradeSchedule = 0;
     }
     for (int i = 0; i < 5; i++) {
-        lbl_8042FD60.score[i] = -1;
+        gGradeScores.score[i] = -1;
     }
 }
 
@@ -63,7 +63,7 @@ void LoadGradeSchedule(void) {
     file = "grades.val";
     ok = 0;
     const char* key = "grades";
-    ValueNode* ev = GetEvent(fn_801769CC()->event)->node;
+    ValueNode* ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
     const char* name = GetDifficultyTuningString("grade_table");
     if (HasNode(ev, name)) {
         LoadGradeScheduleScores(ev->FindChild(name));
@@ -92,7 +92,7 @@ int GetGradeScoreThreshold(int grade) {
     if (gGradeSchedule) {
         return gGradeSchedule->GetThreshold(grade);
     }
-    return lbl_8042FD60.score[grade];
+    return gGradeScores.score[grade];
 }
 
 int FindGradeForScore(int score) {
@@ -100,7 +100,7 @@ int FindGradeForScore(int score) {
         return gGradeSchedule->Find(score);
     }
     for (int i = 0; i < 5; i++) {
-        if (lbl_8042FD60.score[i] >= 0 && score >= lbl_8042FD60.score[i]) {
+        if (gGradeScores.score[i] >= 0 && score >= gGradeScores.score[i]) {
             return i;
         }
     }
@@ -114,12 +114,12 @@ int GetPassingGrade(void) {
     return 2;
 }
 
-int fn_80160AB4(void);
+int GetNeededGrade(void);
 
-int GetCurrentGradeThreshold(void) { return GetGradeScoreThreshold(fn_80160AB4()); }
+int GetCurrentGradeThreshold(void) { return GetGradeScoreThreshold(GetNeededGrade()); }
 
-int fn_80160AB4(void) {
-    int g = GetCourseId();
+int GetNeededGrade(void) {
+    int g = GetCareerPassingGrade();
     return g != -1 ? g : GetPassingGrade();
 }
 

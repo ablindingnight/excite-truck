@@ -214,7 +214,7 @@ struct Track {
     TrackList* list;  // offset 0x2C
 };
 
-// physics.cpp's EventDesc (fn_801769CC), declared as far as this unit reads it
+// physics.cpp's EventDesc (GetPhysicsRaceOpts), declared as far as this unit reads it
 struct EventDesc {
     s32 event;  // offset 0x0
     u32 type;   // offset 0x4
@@ -269,7 +269,7 @@ int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs
 void fn_80176610(void);
 void StartPhysicsMode(int flags, int a);
 u32 GetPhysicsFlags(void);
-EventDesc* fn_801769CC(void);
+EventDesc* GetPhysicsRaceOpts(void);
 void PausePhysics(void);
 void ResumePhysics(void);
 Track* GetUtilCenterline(void);
@@ -295,11 +295,11 @@ extern f32 gCameraFov;
 extern IMtx gFreeCamPose;   // current camera
 
 extern UnkStatic7F lbl_8055E7DC;  // box colour
-extern bool lbl_8055E7E0;     // hidden
+extern bool gInterludeEditorHidden;     // hidden
 extern u8 lbl_8055E7E1;
 extern u8 gInterludeActive;     // active
 extern u8 lbl_8055E7E3;
-extern f32 lbl_8055E7E4;    // start offset
+extern f32 gInterludeTimeOffset;    // start offset
 extern u8 lbl_8055E7E8;
 extern s8 lbl_8055E818;
 extern s8 lbl_8055E819;
@@ -313,7 +313,7 @@ extern s32 lbl_8055E800;
 extern s32 gInterludeCarCount;    // cars
 extern s32 lbl_8055E808;
 extern bool lbl_8055E80C;
-extern u8 lbl_8055E80D;     // global event time on
+extern u8 gGlobalEventTimeOn;     // global event time on
 extern f32 gInterludeGlobalEventTime;    // global event time
 extern s32 lbl_8055E814;
 extern s32 gInterludeMenuIndex;    // current menu
@@ -323,8 +323,8 @@ extern s32 gSelectedInterludeEvent;    // selected event
 extern s32 lbl_8055E82C;    // first listed event
 extern f32 lbl_8055E830;  // editor camera transition time
 extern f32 lbl_8055E834;
-extern u8 lbl_8055E838;     // editing
-extern u8 lbl_8055E839;     // listing
+extern u8 gInterludeTextInputOn;     // editing
+extern u8 gInterludeEventListOpen;     // listing
 extern u8 lbl_8055E83A;
 extern u8 lbl_8055E83B;
 extern u8 lbl_8055E83C;
@@ -339,8 +339,8 @@ extern f32 lbl_8055E84C;
 extern s32 lbl_8055E850;
 extern s32 lbl_8055E854;
 extern f32 lbl_8055E858;
-extern f32 lbl_8055E85C;
-extern f32 lbl_8055E860;
+extern f32 gInterludeThinkX;
+extern f32 gInterludeThinkZ;
 extern s32 lbl_8055E864;
 extern void (*lbl_8055E868)(void);
 extern Menu* gInterludeMenus;
@@ -380,8 +380,8 @@ char gInterludeWaitExcept[0x100];      // wait: except
 ValVec3 gInterludeTeleportPoint;
 ValVec3 lbl_8043848C;
 ValVec3 lbl_80438498;
-char lbl_804384A8[0x100];      // think: who
-char lbl_804385A8[0x100];      // think: except
+char gInterludeThinkWho[0x100];      // think: who
+char gInterludeThinkExcept[0x100];      // think: except
 extern "C" u8 lbl_80337474[];         // debug key table
 
 static const char* const gInterludeEventTypeNames = "debug\0camera\0effect\0sound\0teleport\0think\0wait\0text\0\0\0\0";
@@ -619,7 +619,7 @@ void PlaceCarWithYaw(void* a, void* b, f32 ang) {
 
 f32 GetInterludeTime(void) {
     f32 t = gPhysicsTime;
-    return lbl_8055E7E4 + t;
+    return gInterludeTimeOffset + t;
 }
 
 int CompareInterludeEvents(const void* pa, const void* pb) {
@@ -649,7 +649,7 @@ void RemoveInterludeEvent(int i) {
 
 InterludeEvent* AddInterludeEvent(void) {
     InterludeEvent* e = &gInterludeActionList[gInterludeEventCount++];
-    if (lbl_8055E80D) {
+    if (gGlobalEventTimeOn) {
         e->time = gInterludeGlobalEventTime;
     } else {
         e->time = TruncateToHundredths(GetInterludeTime());
@@ -664,7 +664,7 @@ InterludeEvent* AddInterludeEvent(void) {
     return e;
 }
 
-ValueNodeV* GetInterludeEventNode(void) { return (ValueNodeV*)GetEvent(fn_801769CC()->event)->node; }
+ValueNodeV* GetInterludeEventNode(void) { return (ValueNodeV*)GetEvent(GetPhysicsRaceOpts()->event)->node; }
 
 // An enum key, or def when the node does not have it.
 static inline int GetEnumOr(ValueNode* n, const char* key, const char* names, int def) {
@@ -816,7 +816,7 @@ void LoadInterlude(const char* name) {
     ValueTable* vt = LoadValueTable(name);
     const char* table = lbl_8055E814 ? (const char*)lbl_8055E814
                         : GetInterludeEventNode()->Has("interlude_name") ? GetInterludeEventNode()->GetValue("interlude_name")
-                                                               : GetEventTypeName(fn_801769CC()->type);
+                                                               : GetEventTypeName(GetPhysicsRaceOpts()->type);
     if (!vt->HasChild(table)) {
         DebugPrint("interlude: can't find %s", table);
         table = "default";
@@ -978,7 +978,7 @@ void ClearInterludeState(void) {
     gInterludeEventCount = 0;
     gInterludeCarCount = 0;
     lbl_8055E808 = 0;
-    lbl_8055E7E4 = 0.0f;
+    gInterludeTimeOffset = 0.0f;
     gInterludeMessage.time = -999.0f;
     gInterludeMessage.title = 0;
     void InitInterludeMenus(void);
@@ -1007,7 +1007,7 @@ void ResetInterlude(void) {
     lbl_8055E7E8 = 0;
     lbl_8055E7F4 = 0;
     lbl_8055E7E3 = 0;
-    lbl_8055E7E4 = 0.0f;
+    gInterludeTimeOffset = 0.0f;
     memset(&lbl_80437D88, 0, sizeof(lbl_80437D88));
     PlayerState* s = &lbl_80437D88;
     f32* m = &s->play.rot.m[0][0];
@@ -1199,7 +1199,7 @@ void debug_event(void) {
         lbl_8055E7FC = 0;
     }
     if (lbl_8055E7FC) {
-        lbl_8055E7E4 = -gPhysicsTime;
+        gInterludeTimeOffset = -gPhysicsTime;
     }
     pl = &place;
     while (!blocked && lbl_8055E7F4 < gInterludeEventCount) {
@@ -1326,11 +1326,11 @@ void debug_event(void) {
                 case 2: {
                     // Retail copies the point as two words: a constructor-less copy (V2's copy constructor moves floats).
                     ValPoint off = *(const ValPoint*)&tp->pt;
-                    if (fn_801769CC()->type & 0x100) {
+                    if (GetPhysicsRaceOpts()->type & 0x100) {
                         Respawn pose = car->pose;
                         InitCarStart(&pose, i, car->player);
                         place = pose;
-                    } else if (fn_801769CC()->type & 0x100) {
+                    } else if (GetPhysicsRaceOpts()->type & 0x100) {
                         f32 spacing = 0.61f + (GetLeague(-1)->len + GetAiCarHalfLength());
                         fn_801B8048(pl, GetDeityCar(i)->Follower(), 0.0f, off.y + -spacing * (f32)k);
                     } else {
@@ -1365,7 +1365,7 @@ void debug_event(void) {
                 place.vel.y = place.place.basis[2].y * spd;
                 place.vel.z = place.place.basis[2].z * spd;
                 ((CarBody*)car)->SetState((const BodyState*)&place);
-                if (CarTypeIsReal(car->player, 0) && (fn_801769CC()->type & 0x1400)) {
+                if (CarTypeIsReal(car->player, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
                     ResetTrailer(i);
                 }
                 k++;
@@ -1398,7 +1398,7 @@ void debug_event(void) {
             break;
         }
         if (blocked) {
-            lbl_8055E7E4 -= t - e->time;
+            gInterludeTimeOffset -= t - e->time;
             lbl_8055E7F4--;
             return;
         }
@@ -1895,9 +1895,9 @@ void AddInterludeTextEvent(void) {
 
 void CancelInterludeMenu(void) { SetInterludeTextInput(0); }
 
-void OpenInterludeEventList(void) { lbl_8055E839 = 1; }
+void OpenInterludeEventList(void) { gInterludeEventListOpen = 1; }
 
-void fn_801C7388(void) { lbl_8055E839 = 0; }
+void CloseInterludeEventList(void) { gInterludeEventListOpen = 0; }
 
 void DeleteSelInterludeEvent(void) {
     if (gInterludeEventCount > 0) {
@@ -2216,8 +2216,8 @@ void SetInterludeThinkMoveToPoint(void) {
 
 void SetInterludeThinkFollow(void) {
     lbl_8055E854 = 3;
-    lbl_8055E860 = 5.0f;
-    lbl_8055E85C = 0.0f;
+    gInterludeThinkZ = 5.0f;
+    gInterludeThinkX = 0.0f;
     lbl_8055E83A = 1;
     lbl_8055E868 = AppendPickedCarIndex;
     SetInterludeTextInput(1);
@@ -2225,8 +2225,8 @@ void SetInterludeThinkFollow(void) {
 
 void SelectThinkFollowLine(void) {
     lbl_8055E854 = 4;
-    lbl_8055E860 = 5.0f;
-    lbl_8055E85C = 0.0f;
+    gInterludeThinkZ = 5.0f;
+    gInterludeThinkX = 0.0f;
     lbl_8055E83A = 1;
     lbl_8055E868 = AppendPickedCarIndex;
     SetInterludeTextInput(1);
@@ -2243,24 +2243,24 @@ void SetInterludeThinkUseLine(void) {
 }
 
 void SetThinkMovePoint(void) {
-    lbl_8055E85C = gInterludeCursor.x;
-    lbl_8055E860 = gInterludeCursor.z;
+    gInterludeThinkX = gInterludeCursor.x;
+    gInterludeThinkZ = gInterludeCursor.z;
     fn_801C78D8();
 }
 
 void fn_801C81B8(void) {
-    strcpy(lbl_804384A8, gInterludeInputLine);
+    strcpy(gInterludeThinkWho, gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
-    if (!lbl_804384A8[0]) {
-        strcpy(lbl_804384A8, "all");
+    if (!gInterludeThinkWho[0]) {
+        strcpy(gInterludeThinkWho, "all");
     }
 }
 
 void SetThinkExcept(void) {
-    strcpy(lbl_804385A8, gInterludeInputLine);
+    strcpy(gInterludeThinkExcept, gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
-    if (!lbl_804385A8[0]) {
-        strcpy(lbl_804385A8, "nobody");
+    if (!gInterludeThinkExcept[0]) {
+        strcpy(gInterludeThinkExcept, "nobody");
     }
     lbl_8055E83A = 0;
     lbl_8055E868 = fn_801C6CB0;
@@ -2268,8 +2268,8 @@ void SetThinkExcept(void) {
 }
 
 void CancelInterludeThink(void) {
-    strcpy(lbl_804384A8, "");
-    strcpy(lbl_804385A8, "");
+    strcpy(gInterludeThinkWho, "");
+    strcpy(gInterludeThinkExcept, "");
     lbl_8055E864 = 0;
     ResetInterludeEntry();
 }
@@ -2279,12 +2279,12 @@ void AddInterludeThinkEvent(void) {
     ThinkEvent* e = (ThinkEvent*)AddInterludeEvent();
     e->type = 5;
     e->kind = lbl_8055E854;
-    strcpy(e->who, lbl_804384A8);
-    strcpy(e->except, lbl_804385A8);
+    strcpy(e->who, gInterludeThinkWho);
+    strcpy(e->except, gInterludeThinkExcept);
     e->mask = ParseWhoList(e->who);
     e->mask &= ~ParseWhoList(e->except);
-    e->x = lbl_8055E85C;
-    e->z = lbl_8055E860;
+    e->x = gInterludeThinkX;
+    e->z = gInterludeThinkZ;
     e->speed = lbl_8055E858;
     e->param = lbl_8055E864;
     sprintf(gInterludeStatusLine, "Added AI Think at %.2f", e->time);
@@ -2317,13 +2317,13 @@ void ReloadInterlude(void) {
 }
 
 void DisableGlobalEventTime(void) {
-    lbl_8055E80D = 0;
+    gGlobalEventTimeOn = 0;
     sprintf(gInterludeStatusLine, "Global event time disabled");
 }
 
 void SetGlobalEventTime(void) {
     gInterludeGlobalEventTime = TruncateToHundredths(atof(gInterludeInputLine));
-    lbl_8055E80D = 1;
+    gGlobalEventTimeOn = 1;
     sprintf(gInterludeStatusLine, "All new events will be set at %.2f", gInterludeGlobalEventTime);
     CancelInterludeMenu();
 }
@@ -2574,7 +2574,7 @@ void BuildInterludeEditorMenus(void) {
     SetItem(&m->items[i++], "Change time", BeginInterludeTimeEdit, 29, 0);
     SetItem(&m->items[i++], "Insert/Del time", StartInterludeTextMessage, 30, 0);
     SetItem(&m->items[i++], "Delete", fn_801C6CB0, 28, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7388, 0, 0);
+    SetItem(&m->items[i++], "Cancel", CloseInterludeEventList, 0, 0);
     m = &gInterludeMenus[28];
     m->title = "REALLY DELETE?";
     m->count = 2;
@@ -2642,7 +2642,7 @@ void SetInterludeTextInput(int on) {
     } else {
         lbl_80337474[lbl_8055E824] = 0xFF;
     }
-    lbl_8055E838 = on;
+    gInterludeTextInputOn = on;
 }
 
 #pragma push
@@ -2721,7 +2721,7 @@ void InitInterludeMenus(void) {
             break;
         }
     }
-    lbl_8055E838 = 0;
+    gInterludeTextInputOn = 0;
 }
 
 void fn_801C98F0(void) { FreeInterludeMenus(); }
@@ -2855,7 +2855,7 @@ void SaveInterludeToFile(const char* name) {
         } else if (GetInterludeEventNode()->Has("interlude_name")) {
             table = GetInterludeEventNode()->GetValue("interlude_name");
         } else {
-            table = GetEventTypeName(fn_801769CC()->type);
+            table = GetEventTypeName(GetPhysicsRaceOpts()->type);
         }
         FilePrintf(fd, "table %s\r\n", table);
         FilePrintf(fd, "\tduration\t%.2f\r\n", gInterludeDuration);
@@ -2978,7 +2978,7 @@ void DrawInterludeEditor(void) {
     ValVec3 rot;
     RotToAxisAngle((const Mat3*)&gFreeCamPose, &rot);
     BeginUIText();
-    if (lbl_8055E7E0) {
+    if (gInterludeEditorHidden) {
         DrawUIRect(5, 5, 135, h + 15, lbl_8055E7DC.value);
         fn_80238A74(10, 10, "HIDDEN ('H')", -1);
         fn_802389E4();
@@ -2990,7 +2990,7 @@ void DrawInterludeEditor(void) {
     fn_80238A74(110, 10, IsInterludePlaying() ? "[ACTIVE]" : "[INACTIVE]", -1);
     f32 t = GetInterludeTime();
     char buf[0x100];
-    sprintf(buf, "T: %1.1f (%1.1f)", t, lbl_8055E7E4);
+    sprintf(buf, "T: %1.1f (%1.1f)", t, gInterludeTimeOffset);
     fn_80238A74(10, 25, buf, -1);
     sprintf(buf, "E: %d/%d", lbl_8055E7F4, gInterludeEventCount);
     fn_80238A74(110, 25, buf, -1);
@@ -3038,7 +3038,7 @@ void DrawInterludeEditor(void) {
         DrawInterludeText(400, y, line, gInterludeMenuItemIndex == i ? 0xFFFFFF00 : -1);
         y += lineH;
     }
-    if (lbl_8055E838) {
+    if (gInterludeTextInputOn) {
         DrawInterludeRect(200, 200, 400, h + 212, bg);
         sprintf(buf, "%s_", gInterludeInputLine);
         DrawInterludeText(206, 206, buf, -1);
@@ -3077,7 +3077,7 @@ void DrawInterludeEditor(void) {
         sprintf(buf, "%c - Hide", 'h');
         DrawInterludeText(270, yy, buf, -1);
     }
-    if (lbl_8055E839) {
+    if (gInterludeEventListOpen) {
         // PROVISIONAL: original shared doubled-line value/row ownership unproven.
         int rowStart = h * 2;
         int yy;
@@ -3159,17 +3159,17 @@ void InterludeSkipToEnd(void) {
         DebugPrint("InterludeSkipToEnd: interlude not active!");
         return;
     }
-    lbl_8055E7E4 = gInterludeDuration;
+    gInterludeTimeOffset = gInterludeDuration;
 }
 
 int fn_801CB114(int key) {
-    if (lbl_8055E838) {
+    if (gInterludeTextInputOn) {
         return HandleInterludeEditorKey(key);
     }
     if (key == 'h') {
-        lbl_8055E7E0 = !lbl_8055E7E0;
+        gInterludeEditorHidden = !gInterludeEditorHidden;
     }
-    if (lbl_8055E7E0) {
+    if (gInterludeEditorHidden) {
         return 0;
     }
     switch (key) {
@@ -3193,7 +3193,7 @@ int fn_801CB114(int key) {
         MoveInterludeMenuCursor(1);
         break;
     case '[':
-        if (lbl_8055E839) {
+        if (gInterludeEventListOpen) {
             if (gSelectedInterludeEvent > 0) {
                 gSelectedInterludeEvent--;
             }
@@ -3201,7 +3201,7 @@ int fn_801CB114(int key) {
         }
         break;
     case ']':
-        if (lbl_8055E839) {
+        if (gInterludeEventListOpen) {
             if (gSelectedInterludeEvent < gInterludeEventCount - 1) {
                 gSelectedInterludeEvent++;
             }
@@ -3220,11 +3220,11 @@ int fn_801CB114(int key) {
 ModuleTag lbl_8055E7D0;
 extern const u32 lbl_8055E7D8 = MakeILPos(0xFFFF, 0);
 UnkStatic7F lbl_8055E7DC;
-bool lbl_8055E7E0;     // hidden
+bool gInterludeEditorHidden;     // hidden
 u8 lbl_8055E7E1;
 u8 gInterludeActive;     // active
 u8 lbl_8055E7E3;
-f32 lbl_8055E7E4;    // start offset
+f32 gInterludeTimeOffset;    // start offset
 u8 lbl_8055E7E8;
 u8 lbl_8055E7E9;
 s32 lbl_8055E7EC;  // fade frame
@@ -3236,7 +3236,7 @@ s32 lbl_8055E800;
 s32 gInterludeCarCount;    // cars
 s32 lbl_8055E808;
 bool lbl_8055E80C;
-u8 lbl_8055E80D;     // global event time on
+u8 gGlobalEventTimeOn;     // global event time on
 f32 gInterludeGlobalEventTime;    // global event time
 s32 lbl_8055E814;
 s8 lbl_8055E818;
@@ -3248,8 +3248,8 @@ s32 gSelectedInterludeEvent;    // selected event
 s32 lbl_8055E82C;    // first listed event
 f32 lbl_8055E830;  // editor camera transition time
 f32 lbl_8055E834;
-u8 lbl_8055E838;     // editing
-u8 lbl_8055E839;     // listing
+u8 gInterludeTextInputOn;     // editing
+u8 gInterludeEventListOpen;     // listing
 u8 lbl_8055E83A;
 u8 lbl_8055E83B;
 u8 lbl_8055E83C;
@@ -3264,8 +3264,8 @@ f32 lbl_8055E84C;
 s32 lbl_8055E850;
 s32 lbl_8055E854;
 f32 lbl_8055E858;
-f32 lbl_8055E85C;
-f32 lbl_8055E860;
+f32 gInterludeThinkX;
+f32 gInterludeThinkZ;
 s32 lbl_8055E864;
 void (*lbl_8055E868)(void);
 Menu* gInterludeMenus;

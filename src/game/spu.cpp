@@ -16,7 +16,7 @@
 extern "C" {
 struct SpuSample;
 ModuleTag lbl_8055FF70;
-int lbl_8055FF78;
+int gSpuPackageCount;
 void* lbl_8055FF7C;
 void* gSpuAramBase;
 unsigned int gSpuAramBufferSize;
@@ -161,7 +161,7 @@ typedef struct SpuVoice {
 extern char lbl_8055FFB5;
 extern int gSpuOutputMode;  // output mode: 0/1 stereo, 2 surround
 extern void SpuHandleWpadConnect(int, int);
-extern float lbl_804FC680[];
+extern float gRemoteSpeakerVolumes[];
 extern void fn_802E7770(void);
 extern int CallFunctionPointer(void (*arg0)(void));
 extern void RegisterResetCallback(int (*arg0)(int), const char *name);
@@ -182,8 +182,8 @@ typedef struct SpuRemote {
     int unk28;
 } SpuRemote;
 #define SPU_REMOTES ((SpuRemote *)lbl_804FC800)
-extern char lbl_804FC558[][0x20];  // names of the loaded sound packages
-extern int lbl_8055FF78;
+extern char gSpuPackageNames[][0x20];  // names of the loaded sound packages
+extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
@@ -202,7 +202,7 @@ extern void *memcpy(void *, const void *, unsigned int);
 extern void DCFlushRange(void *, unsigned int);
 extern void DCInvalidateRange(void *, unsigned int);
 extern "C++" void operator delete[](void* p);
-extern char lbl_804FC690[];  // the Spu alarm
+extern char gSpuAlarm[];  // the Spu alarm
 extern void *gSpuAramBuffer;
 extern unsigned int gSpuAramBufferSize;  // ARAM buffer size
 extern void SetMemAlignment(int align);
@@ -511,9 +511,9 @@ void SpuBegin(void) {
     operator delete[](zero);
     AXRegisterCallback(RefillStreamingVoiceBuffers);
     InitDtk();
-    OSCreateAlarm(lbl_804FC690);
-    OSSetPeriodicAlarm(lbl_804FC690, OSGetTime(), OSNanosecondsToTicks(6666667), SendRemoteSpeakerAudio);
-    vol = lbl_804FC680;
+    OSCreateAlarm(gSpuAlarm);
+    OSSetPeriodicAlarm(gSpuAlarm, OSGetTime(), OSNanosecondsToTicks(6666667), SendRemoteSpeakerAudio);
+    vol = gRemoteSpeakerVolumes;
     for (i = 0; i < 4; i++) {
         *vol++ = 1.0f;
     }
@@ -533,7 +533,7 @@ extern void MemFreeType1(void *);
 // referenced, frees the tables and quits AX.
 void SpuShutdown(void) {
     int i;
-    OSCancelAlarm(lbl_804FC690);
+    OSCancelAlarm(gSpuAlarm);
     lbl_8055FFA5 = 0;
     fn_802E6B34();
     for (i = 0; i < 0x20; i++) {
@@ -587,8 +587,8 @@ void fn_802E589C(char *name) {
     LoadSpuSampleToCache(name);
 }
 
-extern char lbl_804FC558[][0x20];  // names of the loaded sound packages
-extern int lbl_8055FF78;
+extern char gSpuPackageNames[][0x20];  // names of the loaded sound packages
+extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
@@ -601,7 +601,7 @@ int SpuResourceFilter(void *arg0, int arg1) {
 }
 
 void fn_802E58B8(char *name) {
-    SafeStrCopy(lbl_804FC558[lbl_8055FF78++], name, 0x20);
+    SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
     ForEachResourceInSet((void (*)())fn_802E589C, 0, name);
 }
@@ -617,7 +617,7 @@ void SpuCacheSample(int arg0, int arg1) {
 }
 
 void LoadSpuPackage(char *name) {
-    SafeStrCopy(lbl_804FC558[lbl_8055FF78++], name, 0x20);
+    SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
     ForEachResourceInSet((void (*)())SpuResourceFilter, 0, name);
 }
@@ -628,10 +628,10 @@ void ReleaseSpuSamplesAndPackages(void) {
         ReleaseSpuSample(gSpuCache[i]);
     }
     gSpuCacheCount = 0;
-    for (int i = 0; i < lbl_8055FF78; i++) {
-        fn_8012BF24(lbl_804FC558[i]);
+    for (int i = 0; i < gSpuPackageCount; i++) {
+        fn_8012BF24(gSpuPackageNames[i]);
     }
-    lbl_8055FF78 = 0;
+    gSpuPackageCount = 0;
 }
 
 extern char *strrchr(const char *, int);
@@ -873,7 +873,7 @@ void SpuSetVoiceRemotes(void* arg0, int arg1) {
 }
 
 void SetRemoteSpeakerVolume(int arg0, float arg1) {
-    lbl_804FC680[arg0] = arg1;
+    gRemoteSpeakerVolumes[arg0] = arg1;
 }
 
 void SetSpuOutputMode(int mode) {
@@ -1104,10 +1104,10 @@ void fn_802E6264(void) {
                     }
                     memset(&rmt, 0, sizeof(rmt));
                     if (remotes & 1) {
-                        rmt.vAux0 = rmt.vMain0 = ConvertVolumeToSpeakerMix(lbl_804FC680[0] * v->volume);
+                        rmt.vAux0 = rmt.vMain0 = ConvertVolumeToSpeakerMix(gRemoteSpeakerVolumes[0] * v->volume);
                     }
                     if (remotes & 2) {
-                        rmt.vAux1 = rmt.vMain1 = ConvertVolumeToSpeakerMix(lbl_804FC680[1] * v->volume);
+                        rmt.vAux1 = rmt.vMain1 = ConvertVolumeToSpeakerMix(gRemoteSpeakerVolumes[1] * v->volume);
                     }
                     AXSetVoiceRmtMix(v->vpb, &rmt);
                 }
@@ -1171,9 +1171,9 @@ void fn_802E6B44(int arg0, int arg1) {
 }  // extern "C"
 
 // .bss owned by this unit (0x804FC558-0x804FC8B0), in address order.
-char lbl_804FC558[8][0x20];
+char gSpuPackageNames[8][0x20];
 unsigned int lbl_804FC658[10];
-float lbl_804FC680[4];
-char lbl_804FC690[0x30];
+float gRemoteSpeakerVolumes[4];
+char gSpuAlarm[0x30];
 unsigned char lbl_804FC6C0[0x140];
 unsigned char lbl_804FC800[0xB0];

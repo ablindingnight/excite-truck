@@ -16,13 +16,13 @@ extern s32 gPhysicsFrame;  // current tick
 
 ModuleTag lbl_8055E758;
 AlarmEvent* gAlarmEvents;
-s32 lbl_8055E764;
+s32 gAlarmEventCount;
 
 extern "C" {
 
 void InitializeAlarmEvents(void) {
     gAlarmEvents = new ("alarm_event") AlarmEvent[64];
-    lbl_8055E764 = 0;
+    gAlarmEventCount = 0;
 }
 
 void FreeAlarmEvents(void) {
@@ -30,18 +30,18 @@ void FreeAlarmEvents(void) {
     gAlarmEvents = 0;
 }
 
-void ClearAlarmEvents(void) { lbl_8055E764 = 0; }
+void ClearAlarmEvents(void) { gAlarmEventCount = 0; }
 
 void ProcessAlarmEvents(void) {
     s32 now = gPhysicsFrame;
-    while (lbl_8055E764 > 0) {
+    while (gAlarmEventCount > 0) {
         AlarmEvent* e = gAlarmEvents;
         if (now < e->time) {
             break;
         }
         e->fn(e->a, e->b, e->c);
-        lbl_8055E764--;
-        for (int i = 0; i < lbl_8055E764; i++) {
+        gAlarmEventCount--;
+        for (int i = 0; i < gAlarmEventCount; i++) {
             gAlarmEvents[i] = gAlarmEvents[i + 1];
         }
     }

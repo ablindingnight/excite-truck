@@ -90,7 +90,7 @@ struct ValFiles {
     s32 count;                          // offset 0x80
 };
 
-s32 lbl_80558AD8 = MODE_NONE;
+s32 gEveMode = MODE_NONE;
 
 ModeInfo gModeInfo[] = {
     {MODE_ARCADE, "arcade", "eves.val", 0, 1, 0},
@@ -111,7 +111,7 @@ s32 gMakeYourOwnTrackCount;          // make-your-own tracks
 s32 lbl_8055D51C;
 
 UnkStatic123s lbl_80351828;
-ValFiles lbl_8035183C;
+ValFiles gEveTables;
 Track gTrackTable[MAX_TRACKS];
 Event gEventTable[MAX_EVENTS];
 MyoTrack gMakeYourOwnTracks[MAX_TRACKS];
@@ -157,17 +157,17 @@ void LoadModeEves(int mode) {
 void UnloadEves(void) {
     int i;
 
-    lbl_80558AD8 = MODE_NONE;
-    for (i = 0; i < lbl_8035183C.count; i++) {
-        FreeValueTable(lbl_8035183C.tables[i]);
+    gEveMode = MODE_NONE;
+    for (i = 0; i < gEveTables.count; i++) {
+        FreeValueTable(gEveTables.tables[i]);
     }
-    lbl_8035183C.count = 0;
+    gEveTables.count = 0;
     lbl_8055D500 = 0;
     gVideotestVehicleMap = NULL;
 }
 
 int GetEveMode(void) {
-    return lbl_80558AD8;
+    return gEveMode;
 }
 
 int GetNumTracks(void) {
@@ -243,7 +243,7 @@ void LoadEves(int mode) {
     LoadCarClassFile();
     info = GetModeInfo(mode);
     gVideotestVehicleMap = NULL;
-    lbl_80558AD8 = info->mode;
+    gEveMode = info->mode;
     gEventCount = 0;
     lbl_8055D51C = 0;
     gTrackCount = 0;
@@ -278,7 +278,7 @@ BOOL IsEveAllowed(ValueNode* node) {
     if (OptDirectToTrack()) {
         return 1;
     }
-    ModeInfo* info = GetModeInfo(lbl_80558AD8);
+    ModeInfo* info = GetModeInfo(gEveMode);
     const char* name = info->name;
     BOOL allowed = info->default_allow;
     const char* modes = node->GetString("mode", NULL);
@@ -474,7 +474,7 @@ void LoadEveFile(const char* name) {
     if (name != NULL && ResourceExists(name)) {
         ValueTable* table = LoadValueTable(name);
 
-        lbl_8035183C.tables[lbl_8035183C.count++] = table;
+        gEveTables.tables[gEveTables.count++] = table;
         ParseEveTable(table, name);
     }
 }
@@ -504,10 +504,10 @@ int CompareSortKeys(const void* a, const void* b) {
 void SortEves(void) {
     int i;
 
-    if (lbl_80558AD8 == MODE_CHALLENGE) {
+    if (gEveMode == MODE_CHALLENGE) {
         qsort(gTrackTable, gTrackCount, sizeof(Track), CompareDisplayOrder);
         qsort(gMakeYourOwnTracks, gMakeYourOwnTrackCount, sizeof(MyoTrack), CompareDisplayOrder);
-    } else if (lbl_80558AD8 == MODE_CAREER) {
+    } else if (gEveMode == MODE_CAREER) {
         qsort(gTrackTable, gTrackCount, sizeof(Track), CompareSortKeys);
         qsort(gMakeYourOwnTracks, gMakeYourOwnTrackCount, sizeof(MyoTrack), CompareSortKeys);
     }

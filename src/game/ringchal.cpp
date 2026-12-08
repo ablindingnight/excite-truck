@@ -54,10 +54,10 @@ void ActivateRingSetByName(const char* name);  // activate ring set
 void FindAndDisableRingSet(const char* name);  // deactivate ring set
 void ResetRingSystem(void);
 void ShutdownRings(void);
-void fn_8001B450(s32 h);
+void ResetTrackMapMarker(s32 h);
 s32 SetXLItemOn(void* obj, int on);
 void StopGameSound(GameSound* s);
-s32 fn_80179650(void);
+s32 GetPhysPlayerCount(void);
 s32 LoadOverlayLayout(const char* name);
 void fn_802ADDD8(void* p, int a);
 }
@@ -133,7 +133,7 @@ void DrawWholeModel(s32 model, const ValMatrix* m);
 void SetDrawAlpha(f32 alpha);
 void ResetTevAlpha(void);
 void UpdateRingSet(void);
-int GetFrameCounter(void);
+int HasGreenFlagStarted(void);
 }  // extern "C"
 void UpdateContinueOverlay(void);
 extern "C" {
@@ -564,7 +564,7 @@ struct Race {
 ModuleTag lbl_8055E368;
 UnkStaticFFFF lbl_8055E370;
 static UnkStatic123s lbl_80430358;
-extern RingChalMaster* lbl_8055E378;
+extern RingChalMaster* gRingChalMaster;
 
 void RingResults::Update(int score, int rings, int bonus) {
     if (layout) {
@@ -649,11 +649,11 @@ void RingResults::Update(int score, int rings, int bonus) {
     }
 }
 
-RingChalMaster* lbl_8055E378;
+RingChalMaster* gRingChalMaster;
 
 inline RingChalMaster::RingChalMaster(Race* race) {
     int i;
-    lbl_8055E378 = this;
+    gRingChalMaster = this;
     players.Clear();
     for (i = 0; i < race->nCars; i++) {
         PlayerData* p = new ("playerdata") PlayerData(i);
@@ -1046,7 +1046,7 @@ static inline void LoadGemArt(Arena* ar) {
         char name[0x1E];
         if (ar->f24 != -1) {
             if (ar->f24 != -1) {
-                fn_8001B450(ar->f24);
+                ResetTrackMapMarker(ar->f24);
                 ar->f24 = -1;
             }
         }
@@ -1075,7 +1075,7 @@ static inline void LoadGemArt(Arena* ar) {
 }
 
 extern "C" void fn_8016D294(int a, int b, int set) {
-    RingChalMaster* m = lbl_8055E378;
+    RingChalMaster* m = gRingChalMaster;
     if (!m || b != 0) {
         return;
     }
@@ -1104,7 +1104,7 @@ inline RingChalMaster::~RingChalMaster(void) {
     for (i = 0; i < players.count; i++) {
         delete players.data[i];
     }
-    lbl_8055E378 = 0;
+    gRingChalMaster = 0;
     ShutdownRings();
 }
 
@@ -1408,7 +1408,7 @@ inline void Arena::ActivateObjSet(void) {
 
 inline void Arena::ClearGems(void) {
     if (f24 != -1) {
-        fn_8001B450(f24);
+        ResetTrackMapMarker(f24);
         f24 = -1;
     }
 }
@@ -1444,7 +1444,7 @@ inline int RingChalMaster::vf20(int car) const { return b9C; }
 inline void RingChalMaster::vfB8(ZoneResults* r) {
     int i;
     r->nCars = players.count;
-    r->nHumans = fn_80179650();
+    r->nHumans = GetPhysPlayerCount();
     r->done = 1;
     r->bE = 0;
     for (i = 0; i < players.count; i++) {
@@ -1658,7 +1658,7 @@ inline int RingChalMaster::vf54(int p) { return 0x1408; }
 
 
 inline int RingChalMaster::vf24(void) const {
-    return GetFrameCounter() && arena.b49 && !b9C;
+    return HasGreenFlagStarted() && arena.b49 && !b9C;
 }
 
 inline int RingChalMaster::vf68(void) const {
@@ -2200,7 +2200,7 @@ inline void RingChalMaster::vf0C(void) {
     f32 rt = CalculateFrameTime();
     if (!bA8 && rt < 6.75f) {
         bA8 = 1;
-        if (sPreRace && !IsTutorialTaskActive() && fn_80179650() == 1 && !fn_80009C84()) {
+        if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
             GameSound* pre = sPreRace;
             pre->start = 1;
             pre->loop = 0;

@@ -101,7 +101,7 @@ f32 EfxRandomFloat(f32 lo, f32 hi);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
-void fn_8028E584(void* e, const void* p, const void* v);
+void EmitParticles(void* e, const void* p, const void* v);
 Chunks* fn_802929D8(int type, const char* base, int inst, const char* remap);
 SparkNode* FindTrackEffectNode(const char* name);
 void BeginTexturedDrawWorld(s32 tex);
@@ -256,7 +256,7 @@ Chunks* gDebrisChunks;      // debris
 FXSequence* gExplosionSequencePtr;  // explosion sequence
 void* gPaintSplatParticles;        // paint splat emitter
 TerChunk lbl_804B3238[8];
-ExplosionSet lbl_804B32B8;
+ExplosionSet gExplosions;
 
 extern "C" {
 
@@ -277,7 +277,7 @@ void InitializeSparkEffects(void) {
     gGlassShards = new ("glass shards") ShardSys(0x60);
     gDebrisChunks = fn_802929D8(1, "debris", 0, 0);
     gExplosionSequencePtr = FXSequence::Load("expseq.val");
-    lbl_804B32B8.count = 0;
+    gExplosions.count = 0;
     LoadTerrainChunkData();
     CreatePaintSplashEffect();
     RegisterEventHandler(HandleSparkEvent, 0);
@@ -350,20 +350,20 @@ void DrawAllSystems(void) {
 }
 
 void AddExplosionSequence(const Vec* pos, FXSequence* seq, f32 scale) {
-    if (seq && (u32)lbl_804B32B8.count < 16) {
-        lbl_804B32B8.ex[lbl_804B32B8.count].t = GetWorldTime();
-        *(ValVec3*)&lbl_804B32B8.ex[lbl_804B32B8.count].pos = *(const ValVec3*)pos;
-        lbl_804B32B8.ex[lbl_804B32B8.count].seq = seq;
-        lbl_804B32B8.count++;
+    if (seq && (u32)gExplosions.count < 16) {
+        gExplosions.ex[gExplosions.count].t = GetWorldTime();
+        *(ValVec3*)&gExplosions.ex[gExplosions.count].pos = *(const ValVec3*)pos;
+        gExplosions.ex[gExplosions.count].seq = seq;
+        gExplosions.count++;
     }
 }
 
 void UpdateExplosions(void) {
     f32 now = GetWorldTime();
-    for (int i = 0; i < lbl_804B32B8.count;) {
-        Explosion* e = &lbl_804B32B8.ex[i];
+    for (int i = 0; i < gExplosions.count;) {
+        Explosion* e = &gExplosions.ex[i];
         if (!e->seq->Play(now - e->t, (const ValVec3*)&e->pos)) {
-            *e = lbl_804B32B8.ex[--lbl_804B32B8.count];
+            *e = gExplosions.ex[--gExplosions.count];
         } else {
             i++;
         }
@@ -615,7 +615,7 @@ int HandleGlassShardEvent(const void* evp) {
 int HandlePaintSplatEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     for (int i = 0; i < 20; i++) {
-        fn_8028E584(gPaintSplatParticles, &ev->vel, &ev->pos);
+        EmitParticles(gPaintSplatParticles, &ev->vel, &ev->pos);
     }
     return 0x18;
 }

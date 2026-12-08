@@ -40,7 +40,7 @@ static inline f32 Round(f32 f) { return f < 0.0f ? f - 0.5f : 0.5f + f; }
 ModuleTag lbl_8055E168;
 s32 lbl_8055E170;  // compared car rank
 s32 lbl_8055E174;  // frame counter
-CatchupState lbl_8042F8A8;
+CatchupState gCatchupState;
 Catchup gCatchupSettings;
 
 extern "C" {
@@ -74,7 +74,7 @@ int GetCatchupDistance(f32* dist);
 
 void UpdateCatchupValue(void) {
     f32 dist;
-    lbl_8042F8A8.active = 0;
+    gCatchupState.active = 0;
     int leader = GetPlayerCarIndex(0);
     if (leader >= 0) {
         DState* found;
@@ -92,16 +92,16 @@ void UpdateCatchupValue(void) {
         }
         if (found && GetDeityCar(leader)->State()->place > found->place) {
             f32 d = CalculateRankDifference(leader, id);
-            lbl_8042F8A8.dist = d;
-            lbl_8042F8A8.car = id;
-            lbl_8042F8A8.active = lbl_8042F8A8.dist < 1000.0f;
+            gCatchupState.dist = d;
+            gCatchupState.car = id;
+            gCatchupState.active = gCatchupState.dist < 1000.0f;
         }
     }
     if (GetCatchupDistance(&dist)) {
         f32 t = (dist - gCatchupSettings.begin) / ((gCatchupSettings.begin + gCatchupSettings.effect) - gCatchupSettings.begin);
-        lbl_8042F8A8.speed = LerpClamped(1.0f, gCatchupSettings.speed, t);
+        gCatchupState.speed = LerpClamped(1.0f, gCatchupSettings.speed, t);
     } else {
-        lbl_8042F8A8.speed = 1.0f;
+        gCatchupState.speed = 1.0f;
     }
 }
 
@@ -109,9 +109,9 @@ void CalculateCatchupValues(s32 n) {
     Catchup tbl[3];
     s32 lvl;
     f32 frac;
-    lbl_8042F8A8.active = 0;
+    gCatchupState.active = 0;
     LoadCatchupValues(tbl, n);
-    ParseAIStrength(&lvl, &frac, fn_801E87A8()->level);
+    ParseAIStrength(&lvl, &frac, GetWorldRaceOpts()->level);
     // The four settings are blended as an array of floats: a counted-down loop the compiler unrolls.
     const f32* lo = (const f32*)&tbl[lvl];
     f32 t = frac;
@@ -129,9 +129,9 @@ void CalculateCatchupValues(s32 n) {
 }
 
 void ResetCatchupState(void) {
-    lbl_8042F8A8.speed = 1.0f;
+    gCatchupState.speed = 1.0f;
     lbl_8055E174 = 0;
-    lbl_8042F8A8.active = 0;
+    gCatchupState.active = 0;
 }
 
 void TickCatchup(void) {
@@ -141,8 +141,8 @@ void TickCatchup(void) {
 }
 
 int GetCatchupDistance(f32* dist) {
-    *dist = lbl_8042F8A8.dist;
-    return lbl_8042F8A8.active;
+    *dist = gCatchupState.dist;
+    return gCatchupState.active;
 }
 
 }  // extern "C"

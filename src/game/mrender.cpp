@@ -110,7 +110,7 @@ s32 gViewportY;
 s32 gViewportWidth;
 s32 gViewportHeight;
 f32 lbl_8055FC6C;  // viewport aspect
-s32 lbl_8055FC70;  // draw state
+s32 gRenderDrawState;  // draw state
 u8 gIgnoreScreenScale;   // 2D
 bool lbl_8055FC75;
 u32 lbl_8055FC78;  // fog colour
@@ -129,10 +129,10 @@ Pool* gDrawListWrapperPool;
 u32 gRenderClearColor = 0xFF7F7F7F;  // clear colour
 f32 lbl_8055D01C = 1.0f;        // light
 f32 gWidescreenScale = 1.0f;        // horizontal squeeze
-f32 lbl_8055D024 = 1.0f;        // vertical squeeze
+f32 gLetterboxScale = 1.0f;        // vertical squeeze
 s32 gRenderOptionCallback = -1;          // prefs callback
 PlainValMatrix lbl_804C13E0;  // saved camera
-PlainValMatrix lbl_804C1410;  // camera
+PlainValMatrix gRenderCamera;  // camera
 RVec3 lbl_804C1440(0.0f, -1.0f, 0.0f);  // light direction
 // The saved near/far planes and the current field of view.
 struct FovState {
@@ -172,7 +172,7 @@ void SetDisplayType(int type) {
     }
     gWidescreenDisplay = 0;
     gWidescreenScale = 1.0f;
-    lbl_8055D024 = 1.0f;
+    gLetterboxScale = 1.0f;
     gLetterbox = 0;
     switch (type) {
     case 0:
@@ -187,7 +187,7 @@ void SetDisplayType(int type) {
         DebugPrint("mr: letterbox mode");
         gLetterbox = 1;
         gWidescreenScale = 0.75f;
-        lbl_8055D024 = 0.75f;
+        gLetterboxScale = 0.75f;
         break;
     }
 }
@@ -196,7 +196,7 @@ s32 GetDisplayType(void) { return gDisplayType; }
 
 void InitializeRenderMatrix(void) {
     int n = 10;
-    VecP* b = (VecP*)&lbl_804C1410;
+    VecP* b = (VecP*)&gRenderCamera;
     b[0].x = 1.0f;
     b[0].y = 0.0f;
     b[0].z = 0.0f;
@@ -217,7 +217,7 @@ void InitializeRenderMatrix(void) {
     InitializeModelBuffers();
     lbl_8055FC34 = 0;
     SetupCameraProjection(1.0f, 100.0f, DegToRad(75.0f));
-    lbl_8055FC70 = 0;
+    gRenderDrawState = 0;
     fn_802CFFAC(0xC9, 0xC9, 0xEB);
     fn_802C7758();
     SetDisplayType(0);
@@ -237,7 +237,7 @@ void ShutdownRenderState(void) {
 }
 
 void BeginRenderFrame(void) {
-    lbl_8055FC70 = 1;
+    gRenderDrawState = 1;
     ResetTextureCacheStats();
     fn_802CFCA0();
 }
@@ -245,7 +245,7 @@ void BeginRenderFrame(void) {
 void FinishRenderFrame(void) {
     HandleFrameSync();
     UpdateTextureCache();
-    lbl_8055FC70 = 0;
+    gRenderDrawState = 0;
 }
 
 void SetupCameraOrientation(PlainValMatrix* cam, const VecP* eye, const VecP* target) {
@@ -264,11 +264,11 @@ void SetupCameraOrientation(PlainValMatrix* cam, const VecP* eye, const VecP* ta
 }
 
 void SetRenderCamera(const PlainValMatrix* cam) {
-    lbl_804C1410 = *cam;
-    SetGxCamera(&lbl_804C1410);
+    gRenderCamera = *cam;
+    SetGxCamera(&gRenderCamera);
 }
 
-PlainValMatrix* GetCameraMatrix(void) { return &lbl_804C1410; }
+PlainValMatrix* GetCameraMatrix(void) { return &gRenderCamera; }
 
 void SetRenderClearColor(u32 color) { gRenderClearColor = color; }
 
@@ -289,8 +289,8 @@ extern "C" {
 void SetRenderViewport(int x, int y, int w, int h) {
     if (!gIgnoreScreenScale && gLetterbox) {
         int mid = gScreenHeight / 2;
-        int ny = mid + (int)(0.5f + lbl_8055D024 * (y - mid));
-        h = (int)(0.5f + h * lbl_8055D024);
+        int ny = mid + (int)(0.5f + gLetterboxScale * (y - mid));
+        h = (int)(0.5f + h * gLetterboxScale);
         y = ny;
     }
     gViewportWidth = w;
@@ -306,9 +306,9 @@ void ClearRenderScreen(int a) { fn_802D02F8(gRenderClearColor, a & 1); }
 
 void fn_802C88CC(u32 color) { fn_802D02F8(color, 1); }
 
-f32 GetDistanceToCamera(const VecP* p) { return PSVECDistance((const Vec*)&lbl_804C1410.origin, (const Vec*)p); }
+f32 GetDistanceToCamera(const VecP* p) { return PSVECDistance((const Vec*)&gRenderCamera.origin, (const Vec*)p); }
 
-f32 GetSquaredDistanceToCamera(const VecP* p) { return PSVECSquareDistance((const Vec*)&lbl_804C1410.origin, (const Vec*)p); }
+f32 GetSquaredDistanceToCamera(const VecP* p) { return PSVECSquareDistance((const Vec*)&gRenderCamera.origin, (const Vec*)p); }
 
 }  // extern "C"
 
@@ -347,11 +347,11 @@ void fn_802C89E8(PlainValMatrix* m) {
     m->origin.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
-void GetRenderCamera(PlainValMatrix* out) { *out = lbl_804C1410; }
+void GetRenderCamera(PlainValMatrix* out) { *out = gRenderCamera; }
 
 void BeginTexturedDraw(int a) {
     BindTexture(a);
-    lbl_8055FC70 = 2;
+    gRenderDrawState = 2;
 }
 
 void BeginTexturedDrawWithMatrix(int a, int b) {
@@ -366,7 +366,7 @@ void BeginTexturedDrawWorld(int a) {
 
 void Begin2DDraw(int a) {
     PlainValMatrix m;
-    lbl_804C13E0 = lbl_804C1410;
+    lbl_804C13E0 = gRenderCamera;
     lbl_8055FC35 = 1;
     fn_802C89E8(&m);
     SetRenderCamera(&m);
@@ -375,7 +375,7 @@ void Begin2DDraw(int a) {
 
 void Begin2DDrawUnscaled(int a) {
     PlainValMatrix m;
-    lbl_804C13E0 = lbl_804C1410;
+    lbl_804C13E0 = gRenderCamera;
     lbl_8055FC35 = 1;
     GetScreenCameraFrame(&m);
     SetRenderCamera(&m);
@@ -383,7 +383,7 @@ void Begin2DDrawUnscaled(int a) {
 }
 
 void EndTexturedDraw(void) {
-    lbl_8055FC70 = 1;
+    gRenderDrawState = 1;
     if (lbl_8055FC35) {
         SetRenderCamera(&lbl_804C13E0);
     }
@@ -395,7 +395,7 @@ void fn_802C8DB8(void* v, int nv, u16* idx, int ni) { DrawColVtxTriangles((ColVt
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {
         lbl_8055FC8F = 1;
-        lbl_8055FC70 = 6;
+        gRenderDrawState = 6;
         return 1;
     }
     return 0;
@@ -415,13 +415,13 @@ void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip)
 
 void EndStripDraw(void) {
     EndTriStrip();
-    lbl_8055FC70 = 2;
+    gRenderDrawState = 2;
 }
 
 // World point to screen: camera space first (the camera read as twelve floats: three axes, then the position),
 // then the viewport mapping.
 void TransformWorldToScreen(const VecP* p, VecP* out) {
-    const f32* m = (const f32*)&lbl_804C1410;
+    const f32* m = (const f32*)&gRenderCamera;
     f32 z;
     f32 y;
     f32 x = p->x - m[9];
@@ -462,15 +462,15 @@ int IsScreenPointVisible(const VecP* p, f32 r) {
     return in;
 }
 
-int IsOutsideScene(void) { return lbl_8055FC70 == 0; }
+int IsOutsideScene(void) { return gRenderDrawState == 0; }
 
 void fn_802C90F0(int a) {
     Begin2DDraw(a);
-    lbl_8055FC70 = 3;
+    gRenderDrawState = 3;
 }
 
 void fn_802C9118(void) {
-    lbl_8055FC70 = 2;
+    gRenderDrawState = 2;
     EndTexturedDraw();
 }
 
@@ -527,7 +527,7 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
     if (visible) {
         *visible = 1;
     }
-    PlainValMatrix* c = &lbl_804C1410;
+    PlainValMatrix* c = &gRenderCamera;
     VecP d;
     d.x = p->x - c->origin.x;
     d.y = p->y - c->origin.y;
@@ -545,7 +545,7 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
     if (x > m + r * lbl_8055FC54) {
         return 0;
     }
-    f32 y = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&lbl_804C1410.basis[1]));
+    f32 y = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&gRenderCamera.basis[1]));
     lim = z * lbl_8055FC50;
     m = MaxF(0.0f, lim);
     if (y > m + r * lbl_8055FC58) {
@@ -615,7 +615,7 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     lbl_8055FC50 = gCameraTanHalfFov / lbl_8055FC6C;
     f32 v = atan(lbl_8055FC50);
     lbl_8055FC58 = 1.0f / (f32)sin(1.5707964f - 2.0f * v / 2.0f);
-    f32 aspect = is2D ? 1.0f : gWidescreenScale / lbl_8055D024;
+    f32 aspect = is2D ? 1.0f : gWidescreenScale / gLetterboxScale;
     SetGxProjection(gCameraNear, gCameraFar, fov, aspect);
     CalculateFieldOfViewScale(gViewportWidth, gCameraTanHalfFov);
 }
@@ -695,7 +695,7 @@ void fn_802C9A70(int bars) {
         }
     }
     if (gLetterbox) {
-        int bar = (gScreenHeight - (int)(0.5f + gScreenHeight * lbl_8055D024)) / 2;
+        int bar = (gScreenHeight - (int)(0.5f + gScreenHeight * gLetterboxScale)) / 2;
         if (bar > 1) {
             Begin2DUntexturedDraw();
             DrawFilledRect(0, 0, gScreenWidth, bar, 0xFF000000);
@@ -718,7 +718,7 @@ struct ImageRef {
 
 u8* GetImageRefName(ImageRef* r) { return *r->img->data + 4; }
 
-s32 fn_802C9C38(void) { return gViewportHeight; }
+s32 GetViewportHeight(void) { return gViewportHeight; }
 
 s32 GetViewportY(void) { return gViewportY; }
 
@@ -737,7 +737,7 @@ int fn_802C9C8C(int a) {
     ClearBoundTexture();
     if (SetupTransparentRendering(1)) {
         lbl_8055FC84 = a;
-        lbl_8055FC70 = 4;
+        gRenderDrawState = 4;
         return 1;
     }
     return 0;
@@ -746,7 +746,7 @@ int fn_802C9C8C(int a) {
 void CopyScreenTexture(void) {
     CopyTextureAndSetupRenderState(lbl_8055FC84);
     SetupRenderState();
-    lbl_8055FC70 = 1;
+    gRenderDrawState = 1;
 }
 
 }  // extern "C"

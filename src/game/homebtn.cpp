@@ -98,7 +98,7 @@ static u8 gHomeButtonKernelIdle;     // modal
 static u8 lbl_805600EC;     // ready
 static u8 lbl_805600ED;     // in modal loop
 static HBMDataInfo gHomeButtonData;
-static HBMController lbl_80558898[4];
+static HBMController gHomeButtonControllers[4];
 static void* gHomeButtonCallbacks[8];  // callbacks
 
 extern "C" {
@@ -177,9 +177,9 @@ void InitializeHomeButtonMenu(void) {
     lbl_805600EA = 0;
     InitFastCast();
     for (int i = 0; i < 4; i++) {
-        lbl_80558898[i].x = 0.0f;
-        lbl_80558898[i].y = 0.0f;
-        lbl_80558898[i].devType = 0;
+        gHomeButtonControllers[i].x = 0.0f;
+        gHomeButtonControllers[i].y = 0.0f;
+        gHomeButtonControllers[i].devType = 0;
     }
     SetMemAlignment(0x20);
     gHomeButtonData.mem = new ("homemem") u8[0x80000];
@@ -250,9 +250,9 @@ void HandleHomeButtonActivation(void) {
     GetMilliseconds();
     if (gHomeMenuShowing) {
         for (int i = 0; i < 4; i++) {
-            lbl_80558898[i].kpad = GetRemoteKpadStatus(i);
+            gHomeButtonControllers[i].kpad = GetRemoteKpadStatus(i);
         }
-        if (HBMCalc(lbl_80558898) >= 0) {
+        if (HBMCalc(gHomeButtonControllers) >= 0) {
             UpdateWpadSettings();
             fn_802E7C40();
             SpuResetRemoteVolumes();

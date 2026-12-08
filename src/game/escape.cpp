@@ -69,8 +69,8 @@ u8 gEscapeMenuActive;                   // menu still active when left
 bool gEscapeConfirming;                 // confirm dialog up
 bool gEscapeConfirmYes;                 // confirm "yes" selected
 bool gMissingControllerShown;                 // missing controller popup up
-int (*lbl_8055D408)(int item);     // item callback
-void (*lbl_8055D40C)(void);        // background draw callback
+int (*gEscapeMenuCallback)(int item);     // item callback
+void (*gEscapeMenuDrawCallback)(void);        // background draw callback
 void* gEscapeVolumeHandle;
 ILayout* gEscapeLayout;
 Sound2D* gPauseOnSound;
@@ -110,7 +110,7 @@ static int fn_8000C848(int key) {
         if (gEscapeConfirmYes) {
             if (fn_8000C840(gEscapeMenuItem)) {
                 gEscapeMenuActive = 0;
-                if (!lbl_8055D408(gEscapeMenuItem)) {
+                if (!gEscapeMenuCallback(gEscapeMenuItem)) {
                     gEscapeMenuActive = 1;
                 }
             }
@@ -213,8 +213,8 @@ void InitEscapeMenu(void) {
     gEscapeConfirming = 0;
     gMissingControllerShown = 0;
     gEscapeMenuItem = 0;
-    lbl_8055D408 = 0;
-    lbl_8055D40C = 0;
+    gEscapeMenuCallback = 0;
+    gEscapeMenuDrawCallback = 0;
     gEscapeVolumeHandle = AllocateVolumeHandle("escape-menu");
     SetVolumeClamped(gEscapeVolumeHandle, 1.0f);
     gEscapeLayout = LoadOverlayLayout("esclyt.val");
@@ -243,12 +243,12 @@ void FreeEscapeMenu(void) {
 }
 
 void OpenEscapeMenu(int (*callback)(int), void (*draw)(void), int item) {
-    lbl_8055D408 = callback;
+    gEscapeMenuCallback = callback;
     gEscapeMenuActive = 1;
     gEscapeConfirming = 0;
     gEscapeConfirmYes = 0;
     gMissingControllerShown = 0;
-    lbl_8055D40C = draw;
+    gEscapeMenuDrawCallback = draw;
     gEscapeMenuItem = item;
     gMissingController = FindMissingController();
 }
@@ -308,8 +308,8 @@ void DrawEscapeMenu(void) {
         DrawEscapeConfirm();
         return;
     }
-    if (lbl_8055D40C) {
-        lbl_8055D40C();
+    if (gEscapeMenuDrawCallback) {
+        gEscapeMenuDrawCallback();
     }
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
@@ -371,7 +371,7 @@ int HandleEscapeMenuKey(int key) {
     switch (key) {
     case 0x1B:
         gEscapeMenuActive = 0;
-        if (!lbl_8055D408(0)) {
+        if (!gEscapeMenuCallback(0)) {
             gEscapeMenuActive = 1;
         }
         break;
@@ -400,7 +400,7 @@ int HandleEscapeMenuKey(int key) {
         }
         if (fn_8000C840(gEscapeMenuItem)) {
             gEscapeMenuActive = 0;
-            if (!lbl_8055D408(gEscapeMenuItem)) {
+            if (!gEscapeMenuCallback(gEscapeMenuItem)) {
                 gEscapeMenuActive = 1;
             }
         }

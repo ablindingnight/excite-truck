@@ -9,7 +9,7 @@ size_t strlen(const char* s);
 
 ModuleTag lbl_8055E030;
 char lbl_8032AFE0[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.";
-u8 lbl_80422F40[256];
+u8 gBase64DecodeTable[256];
 
 extern "C" {
 
@@ -17,12 +17,12 @@ u8 DecodeBase64Char(char c) {
     static u8 init = 1;
     if (init) {
         init = 0;
-        memset(lbl_80422F40, 0xFF, sizeof(lbl_80422F40));
+        memset(gBase64DecodeTable, 0xFF, sizeof(gBase64DecodeTable));
         for (int i = 0; i < 64; i++) {
-            lbl_80422F40[lbl_8032AFE0[i]] = i;
+            gBase64DecodeTable[lbl_8032AFE0[i]] = i;
         }
     }
-    return lbl_80422F40[c];
+    return gBase64DecodeTable[c];
 }
 
 u32 DecodeBase64Quad(const char* s) {

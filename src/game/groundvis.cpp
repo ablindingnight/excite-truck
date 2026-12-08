@@ -187,8 +187,8 @@ struct GroundView {
     f32 zfar;         // offset 0x44
 };
 
-static f32 lbl_804BE090[8];      // LOD switch distances
-static GroundView lbl_804BE0B0;
+static f32 gGroundLodDistances[8];      // LOD switch distances
+static GroundView gGroundView;
 
 extern "C" {
 
@@ -282,19 +282,19 @@ static inline int NodeVisible(const Vec* c, f32 radius, f32 k, f32* dist) {
     f32 padH = 40.0f;
     f32 padV = 18.0f;
     Vec d;
-    d.x = c->x - lbl_804BE0B0.cam.pos.x;
-    d.y = c->y - lbl_804BE0B0.cam.pos.y;
-    d.z = c->z - lbl_804BE0B0.cam.pos.z;
-    f32 depth = PSVECDotProduct(&d, &lbl_804BE0B0.cam.axes[2]);
+    d.x = c->x - gGroundView.cam.pos.x;
+    d.y = c->y - gGroundView.cam.pos.y;
+    d.z = c->z - gGroundView.cam.pos.z;
+    f32 depth = PSVECDotProduct(&d, &gGroundView.cam.axes[2]);
     f32 r = radius * k;
-    if (depth + r < lbl_804BE0B0.znear || depth - r > lbl_804BE0B0.zfar) {
+    if (depth + r < gGroundView.znear || depth - r > gGroundView.zfar) {
         return 0;
     }
-    f32 ax = AbsD(PSVECDotProduct(&d, &lbl_804BE0B0.cam.axes[0]));
-    if (InCone(ax, depth, lbl_804BE0B0.tanV, lbl_804BE0B0.secV, padV, radius, k)) {
-        f32 ay = AbsD(PSVECDotProduct(&d, &lbl_804BE0B0.cam.axes[1]));
-        if (InCone(ay, depth, lbl_804BE0B0.tanH, lbl_804BE0B0.secH, padH, radius, k)) {
-            *dist = GetHorizontalDistance(c, &lbl_804BE0B0.cam.pos);
+    f32 ax = AbsD(PSVECDotProduct(&d, &gGroundView.cam.axes[0]));
+    if (InCone(ax, depth, gGroundView.tanV, gGroundView.secV, padV, radius, k)) {
+        f32 ay = AbsD(PSVECDotProduct(&d, &gGroundView.cam.axes[1]));
+        if (InCone(ay, depth, gGroundView.tanH, gGroundView.secH, padH, radius, k)) {
+            *dist = GetHorizontalDistance(c, &gGroundView.cam.pos);
             return 1;
         }
     }
@@ -569,7 +569,7 @@ void InitGroundVis(void) {
     dist[7] = 256.0f * gGroundCellSize;
     f32 sum = dist[0];
     int scale = 2;
-    f32* out = &lbl_804BE090[1];
+    f32* out = &gGroundLodDistances[1];
     f32* next = &dist[1];
     for (int i = 0; i < 7; i++) {
         f32 size = *next;
@@ -708,23 +708,23 @@ void BuildVisibleGround(const GroundFrame* cam) {
     ApplyActiveGroundSet();
     ResetGMatGeometry(gGroundMaterial);
     fn_802B2D24(lbl_8055F978);
-    lbl_804BE0B0.cam = *cam;
-    SetGroundCameraQuadrant(&lbl_804BE0B0.cam);
+    gGroundView.cam = *cam;
+    SetGroundCameraQuadrant(&gGroundView.cam);
 
-    f32 above = -10.0f + lbl_804BE0B0.cam.pos.y - GetGroundHeightNoHint(lbl_804BE0B0.cam.pos.x, lbl_804BE0B0.cam.pos.z);
+    f32 above = -10.0f + gGroundView.cam.pos.y - GetGroundHeightNoHint(gGroundView.cam.pos.x, gGroundView.cam.pos.z);
     lbl_8055F98C = fn_80203FF0() + (MaxF(0.0f, above));
 
     f32 aspect = fn_802C8FEC();
     f32 fov = fn_802C973C();
     f32 hfov = 2.0f * (f32)atan((f32)tan(fov / 2.0f) / aspect);
-    lbl_804BE0B0.tanV = tan(fov / 2.0f);
+    gGroundView.tanV = tan(fov / 2.0f);
     f32 cosV = (f32)sin(1.5707964f - fov / 2.0f);
-    lbl_804BE0B0.secV = 1.0f / cosV;
-    lbl_804BE0B0.tanH = tan(hfov / 2.0f);
+    gGroundView.secV = 1.0f / cosV;
+    gGroundView.tanH = tan(hfov / 2.0f);
     f32 cosH = (f32)sin(1.5707964f - hfov / 2.0f);
-    lbl_804BE0B0.secH = 1.0f / cosH;
+    gGroundView.secH = 1.0f / cosH;
     f32 tmp;
-    GetProjectionParams(&tmp, &lbl_804BE0B0.znear, &lbl_804BE0B0.zfar, &tmp);
+    GetProjectionParams(&tmp, &gGroundView.znear, &gGroundView.zfar, &tmp);
 
     u16* root = gGroundWeightTable + lbl_804BDFF0[MaskLevel(0x400)];
     memset(root, -1, (0x400 + 1) * 8);
@@ -771,9 +771,9 @@ void BuildVisibleGround(const GroundFrame* cam) {
                 e = 0.0f;
             }
             int lvl = MaskLevel(n->size);
-            draw = e >= lbl_804BE090[lvl - 1];
+            draw = e >= gGroundLodDistances[lvl - 1];
             if (!draw) {
-                f32 f = InvLerp(lbl_804BE090[lvl - 1], lbl_804BE090[lvl - 2], e);
+                f32 f = InvLerp(gGroundLodDistances[lvl - 1], gGroundLodDistances[lvl - 2], e);
                 if (1.0f < f) {
                     f = 1.0f;
                 }
@@ -869,7 +869,7 @@ void fn_802B016C(void) {
 
 void DrawGround(void) {
     BeginGroundDraw();
-    RaceOpts* v = fn_801E87A8();
+    RaceOpts* v = GetWorldRaceOpts();
     int mode = 1;
     if ((v->flags >> 1) & 1) {
         mode = 2;

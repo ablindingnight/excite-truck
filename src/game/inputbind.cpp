@@ -288,7 +288,7 @@ BindEntry gBindEntries[0x7A] = {
 ModuleTag lbl_8055E5C0;
 u8 lbl_8055E5C8;          // keyboard disabled
 BindEntry* lbl_8055E5CC;  // the bindable controls
-s32 lbl_8055E5D0;         // how many
+s32 gBindEntryCount;         // how many
 s8 lbl_8055E5D4;          // key codes filled in
 
 static JoyStatus gCurrentPads[4];  // current pads
@@ -420,7 +420,7 @@ void InitializeInputBindings(void) {
         lbl_8055E5D4 = 1;
     }
     lbl_8055E5CC = gBindEntries;
-    lbl_8055E5D0 = 0x7A;
+    gBindEntryCount = 0x7A;
 }
 
 void InitializeJoyStatus(int reset) {
@@ -472,7 +472,7 @@ void ResetInputBindState(void) {
 
 int FindValidInputBinding(Binding* out) {
     InitializeInputBindings();
-    for (int i = 0; i < lbl_8055E5D0; i++) {
+    for (int i = 0; i < gBindEntryCount; i++) {
         if (!lbl_8055E5CC[i].used) {
             Binding b;
             b.pad = 0;
@@ -783,7 +783,7 @@ void GetBindingName(char* out, int len, Binding* b) {
 
 void BindInputToDevice(Binding* b, const char* name) {
     InitializeInputBindings();
-    for (int i = 0; i < lbl_8055E5D0; i++) {
+    for (int i = 0; i < gBindEntryCount; i++) {
         if (!strcasecmp(lbl_8055E5CC[i].name, name)) {
             CopyBindingEntry(b, &lbl_8055E5CC[i]);
             return;
@@ -818,7 +818,7 @@ void CopyBindingEntry(Binding* b, BindEntry* e) {
 
 BindEntry* FindMatchingBindingEntry(Binding* b) {
     InitializeInputBindings();
-    int n = lbl_8055E5D0;
+    int n = gBindEntryCount;
     for (int i = 0; i < n; i++) {
         BindEntry* e = &lbl_8055E5CC[i];
         if (b->type == e->type) {

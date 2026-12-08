@@ -212,7 +212,7 @@ void FreeTerChunks(void) {
 }
 
 void DrawTerrainFarModels(void) {
-    RaceOpts* f = fn_801E87A8();
+    RaceOpts* f = GetWorldRaceOpts();
     int mode = 2;
     if ((f->flags >> 1) & 1) {
         mode = 1;

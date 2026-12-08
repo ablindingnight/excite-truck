@@ -275,7 +275,7 @@ static const u16 lbl_8055FCAA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FCAC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 TexListEntry* gTextureList;
 s32 lbl_8055FCB4;     // null texture
-s32 lbl_8055FCB8;     // bound texture
+s32 gBoundTexture;     // bound texture
 TexCache* gTextureCache;
 extern "C" f32 lbl_8055FCC0;
 
@@ -316,7 +316,7 @@ void InitializeTextureList(void) {
     for (int i = 0; i < 512; i++) {
         memset(&gTextureList[i], 0, sizeof(TexListEntry));
     }
-    lbl_8055FCB8 = -2;
+    gBoundTexture = -2;
     lbl_8055FCB4 = LoadTextureByName(gNullTextureName, 0);
     if (lbl_8055FCB4 == -1) {
         GamePanic("texture: could not load %s!!", gNullTextureName);
@@ -572,7 +572,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     t->res = res;
     t->kind = kind;
     t->gx = CreateSceneTexture(res, name, 0, 0, kind);
-    lbl_8055FCB8 = -2;
+    gBoundTexture = -2;
     return slot;
 }
 
@@ -613,13 +613,13 @@ void DropTextureRef(s32 id) {
     }
 }
 
-void ClearBoundTexture(void) { lbl_8055FCB8 = -2; }
+void ClearBoundTexture(void) { gBoundTexture = -2; }
 
 void BindTexture(s32 id) {
-    if (id == lbl_8055FCB8) {
+    if (id == gBoundTexture) {
         return;
     }
-    lbl_8055FCB8 = id;
+    gBoundTexture = id;
     if (id == -1) {
         BindTexture(lbl_8055FCB4);
         return;
@@ -803,7 +803,7 @@ void fn_802CB3F4(void* gx) { ReleaseTextureResources(gx); }
 
 void fn_802CB3F8(const char* name, const char* what) {}
 
-u8 lbl_8055D07D = 1;    // mip0 streaming on
+u8 gTextureCacheEnabled = 1;    // mip0 streaming on
 
 s32 GetTextureMaxDimension(s32 id) {
     TTHeader* h = gTextureList[id].res;
@@ -1210,7 +1210,7 @@ void NoteTextureDrawSize(s32 id, f32 dist, f32 scale) {
         return;
     }
     TexListEntry* t = &gTextureList[id];
-    if (!lbl_8055D07D) {
+    if (!gTextureCacheEnabled) {
         return;
     }
     if (!t->mip0Bytes) {
@@ -1245,9 +1245,9 @@ void ResetTextureCacheStats(void) {
 
 f32 lbl_8055FCC0;     // size scale
 
-void SetTextureCacheEnabled(u8 on) { lbl_8055D07D = on; }
+void SetTextureCacheEnabled(u8 on) { gTextureCacheEnabled = on; }
 
-int IsTextureCacheEnabled(void) { return lbl_8055D07D; }
+int IsTextureCacheEnabled(void) { return gTextureCacheEnabled; }
 
 int HasFreeMipLoads(void) {
     TexCache* c = gTextureCache;
@@ -1321,7 +1321,7 @@ void UpdateTextureCache(void) {
     for (int i = 0; i < 512; i++) {
         RankVisibleTexture(i);
     }
-    if (!lbl_8055D07D) {
+    if (!gTextureCacheEnabled) {
         TexCache* c = gTextureCache;
         HeapBlock** cursor;
         int ok;
@@ -1332,7 +1332,7 @@ void UpdateTextureCache(void) {
     StartBestMipLoad(c);
     ProcessTextureDiscards(c, c->frame);
     c->frame++;
-    lbl_8055FCB8 = -2;
+    gBoundTexture = -2;
 }
 
 }  // extern "C"

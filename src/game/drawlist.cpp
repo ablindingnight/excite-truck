@@ -13,28 +13,28 @@ inline Updatable::~Updatable(void) { DecrementUpdatableCount(); }
 
 class Drawable;
 
-static Drawable* lbl_80438858[16];
+static Drawable* gDrawList[16];
 ModuleTag lbl_8055E8F0;
 s32 gCarElemCount;
-s32 lbl_8055E8FC;
+s32 gDrawListCount;
 
 #include "game/drawable.h"
 
-Drawable::Drawable(void) { lbl_80438858[lbl_8055E8FC++] = this; }
+Drawable::Drawable(void) { gDrawList[gDrawListCount++] = this; }
 
-Drawable::~Drawable(void) { lbl_80438858[--lbl_8055E8FC] = 0; }
+Drawable::~Drawable(void) { gDrawList[--gDrawListCount] = 0; }
 
 extern "C" {
 
 void fn_801D108C(s32 a) {
-    for (int i = 0; i < lbl_8055E8FC; i++) {
-        lbl_80438858[i]->vf1C(a);
+    for (int i = 0; i < gDrawListCount; i++) {
+        gDrawList[i]->vf1C(a);
     }
 }
 
 void fn_801D1100(s32 a) {
-    for (int i = lbl_8055E8FC - 1; i >= 0; i--) {
-        lbl_80438858[i]->vf20(a);
+    for (int i = gDrawListCount - 1; i >= 0; i--) {
+        gDrawList[i]->vf20(a);
     }
 }
 

@@ -71,14 +71,14 @@ static const QuadIdx lbl_802FA9B0 = {{0, 1, 2, 1, 2, 3}};
 s32 gCarLightsTexture = -1;  // flare texture
 s32 gCarGlowTexture = -1;  // glow texture
 ModuleTag lbl_8055F768;
-LightSet lbl_804B42F0[8];
+LightSet gCarLightSets[8];
 
 extern "C" {
 
 void AddCarEfxLight(LightSet* s, s32 model, const char* name, ValVec3 color, int unused, Vec off, f32 rad);
 
 void InitializeCarLights(void) {
-    LightSet* s = lbl_804B42F0;
+    LightSet* s = gCarLightSets;
     int i;
     for (i = 0; i < GetEfxCarCount(); s++, i++) {
         s->count = 0;
@@ -87,7 +87,7 @@ void InitializeCarLights(void) {
     gCarGlowTexture = LoadTextureByName("glowz.tex", 0);
     if (GetWeatherDef()->night || GetWeatherDef()->precip == 1) {
         s32 model;
-        LightSet* lightSet = lbl_804B42F0;
+        LightSet* lightSet = gCarLightSets;
         for (i = 0; i < GetEfxCarCount(); lightSet++, i++) {
             ValVec3 white;
             SetVec((Vec*)&white, 1.0f, 1.0f, 1.0f);
@@ -272,7 +272,7 @@ void DrawCarLights(void) {
     int i;
     BeginTexturedDrawWorld(gCarLightsTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
-        s = &lbl_804B42F0[i];
+        s = &gCarLightSets[i];
         car = GetEfxCar(i);
         if (GetSquaredDistanceToCamera(&car->pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
             continue;
@@ -320,7 +320,7 @@ void DrawCarLights(void) {
     EndTexturedDraw();
     BeginTexturedDrawWorld(gCarGlowTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
-        s = &lbl_804B42F0[i];
+        s = &gCarLightSets[i];
         LightCar* car = GetEfxCar(i);
         if (GetSquaredDistanceToCamera(&car->pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
             continue;

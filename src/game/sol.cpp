@@ -80,7 +80,7 @@ struct SolFlatten {
 
 s32 lbl_8055E6F0;
 SolEntry* gSolEntries;
-SolRect lbl_80435EB8;  // bounds of the object being added
+SolRect gSolObjectBounds;  // bounds of the object being added
 SolFlatten lbl_80435EC8;
 
 extern "C" {
@@ -152,8 +152,8 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x
     u8 hit[4] = {0, 0, 0, 0};
     int last = -1;
     for (int i = 0; i < 4; i++) {
-        if (lbl_80435EB8.x0 < rects[i].x1 && lbl_80435EB8.x1 > rects[i].x0 && lbl_80435EB8.z0 < rects[i].z1 &&
-            lbl_80435EB8.z1 > rects[i].z0) {
+        if (gSolObjectBounds.x0 < rects[i].x1 && gSolObjectBounds.x1 > rects[i].x0 && gSolObjectBounds.z0 < rects[i].z1 &&
+            gSolObjectBounds.z1 > rects[i].z0) {
             hit[i] = 1;
             last = i;
             n++;
@@ -229,10 +229,10 @@ void InsertSolObjects(QuadTree* t, StaticCollObject** list, int n) {
         RVec3 min;
         RVec3 max;
         list[i]->shape->vf38(&min, &max);
-        lbl_80435EB8.x0 = min.x - 4.0f;
-        lbl_80435EB8.z0 = min.z - 4.0f;
-        lbl_80435EB8.x1 = max.x + 4.0f;
-        lbl_80435EB8.z1 = max.z + 4.0f;
+        gSolObjectBounds.x0 = min.x - 4.0f;
+        gSolObjectBounds.z0 = min.z - 4.0f;
+        gSolObjectBounds.x1 = max.x + 4.0f;
+        gSolObjectBounds.z1 = max.z + 4.0f;
         add_object(list[i], i, t, 0, -4000000.0f, -4000000.0f, 4000000.0f, 4000000.0f);
     }
 }

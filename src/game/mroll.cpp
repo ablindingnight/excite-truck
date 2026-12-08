@@ -913,7 +913,7 @@ int ColorPick::Key(int key) {
 }
 
 }  // extern "C"
-gArtSet* fn_80211660(long i);  // uiapi.cpp: the lite-mode blinker art
+gArtSet* GetBlinkerArt(long i);  // uiapi.cpp: the lite-mode blinker art
 extern "C" {
 void DrawStyledLabel(int font, f32 x, f32 y, f32 z, f32 w, f32 h, f32 scale, const char* text, int a, int b);
 extern const f32 lbl_80563780;  // 3.5 swatches across
@@ -973,14 +973,14 @@ void ColorPick::Draw(void) {
         }
         if (this->vf0C()) {
             if (this->color > 0) {
-                gArtSet* art = fn_80211660(0);
+                gArtSet* art = GetBlinkerArt(0);
                 f32 ah = GetArtHeight(art, 1);
                 f32 ay = y - HalfF(h - ah);
                 f32 gap = lbl_80563794 + this->leftFlash;
                 DrawArtPictureAtPosition(art, 1, x - GetPictureWidth(art, 1) - gap, ay, lbl_80563758);
             }
             if (this->color < this->vehicle->num_colors - 1) {
-                gArtSet* art = fn_80211660(1);
+                gArtSet* art = GetBlinkerArt(1);
                 f32 ay = y - HalfF(h - GetArtHeight(art, 1));
                 DrawArtPictureAtPosition(art, 1, lbl_80563794 + this->rightFlash + (x + w), ay,
                             lbl_80563758);

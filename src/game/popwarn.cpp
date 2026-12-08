@@ -45,7 +45,7 @@ void ReleaseImage(u8* p);
 void ReleaseGTextFont(u8* p);
 void fn_80127464(void);
 void BusyWaitMilliseconds(int ms);
-void fn_8020A634(void);
+void StopMusicTrack(void);
 int fn_8027B9EC(int i);
 int fn_8027B8C0(int a);
 int fn_8027B94C(int i);
@@ -62,7 +62,7 @@ int IsWidescreen(void);
 void SetWidgetWindowResult(int a);
 void UIMoveGroup(int i, int dx, int dy);
 void FillScreen(u32 color);
-int fn_8020A640(void);
+int IsMusicTrackPlaying(void);
 void fn_802ECEC0(void);
 void fn_802ECEC4(void);
 void DisplayThankYouScreen(void);
@@ -427,7 +427,7 @@ void FadeOutMenuMusic(void) {
         fn_80127464();
         BusyWaitMilliseconds(16);
     }
-    fn_8020A634();
+    StopMusicTrack();
     SetMenuMusicScale(1.0f);
 }
 
@@ -497,7 +497,7 @@ void HandleKioskAttractLoop(void) {
         }
     }
     fn_8020C91C(song);
-    fn_8020A634();
+    StopMusicTrack();
     GameDoEve(track, 0);
     DisplayThankYouScreen();
     fn_8020C91C(-1);
@@ -662,7 +662,7 @@ void MenuDoDemo(void) {
 
 }  // extern "C"
 
-s32 lbl_8055F26C;
+s32 gMainMenuMode;
 u8 lbl_8055F270;
 u8 lbl_8055F271;
 s32 lbl_8055F274;
@@ -736,7 +736,7 @@ s32 lbl_8055BEB0 = -1;
 s32 lbl_8055BEB4 = -1;
 void fn_8024768C(void) {
     UISetMenuIndex(lbl_8055BEAC);
-    for (int i = 1; i < gMainMenuModes[lbl_8055F26C].count; i++) {
+    for (int i = 1; i < gMainMenuModes[gMainMenuMode].count; i++) {
         UIDisableGroup(i);
     }
     UIHideGroup(0x14);
@@ -744,7 +744,7 @@ void fn_8024768C(void) {
 
 int fn_802476FC(void) {
     int ok = 0;
-    if (AreFirstTwoControllersConnected() && lbl_8055F26C > 0) {
+    if (AreFirstTwoControllersConnected() && gMainMenuMode > 0) {
         ok = 1;
     }
     (ok ? UIEnableGroup : UIDisableGroup)(4);
@@ -755,9 +755,9 @@ void fn_80247768(void) { lbl_8055BEAC = UIGetMenuIndex(); }
 
 void fn_8024778C(void) {
     static s32 sLastMode = 6;
-    if (sLastMode != lbl_8055F26C) {
-        sLastMode = lbl_8055F26C;
-        switch (lbl_8055F26C) {
+    if (sLastMode != gMainMenuMode) {
+        sLastMode = gMainMenuMode;
+        switch (gMainMenuMode) {
         case 2:
             lbl_8055BEB0 = 1;
             break;
@@ -770,7 +770,7 @@ void fn_8024778C(void) {
         }
     }
     UISetMenuIndex(lbl_8055BEB0);
-    switch (lbl_8055F26C) {
+    switch (gMainMenuMode) {
     case 1:
         UIDisableGroup(2);
         UIHideGroup(3);
@@ -898,15 +898,15 @@ int fn_8027DE68(int a);
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go
 // through their difficulty popups). Returns the chosen entry.
 int CalculateMenuOptions(void) {
-    lbl_8055F26C = 0;
+    gMainMenuMode = 0;
     int n = CountMandatoryChallenges();
     bool ok = GetTutorialLevel() > n;
     if (ok) {
-        lbl_8055F26C = 1;
+        gMainMenuMode = 1;
         if (fn_8027DE68(0)) {
-            lbl_8055F26C = 2;
+            gMainMenuMode = 2;
             if (fn_8027DE68(1)) {
-                lbl_8055F26C = 3;
+                gMainMenuMode = 3;
             }
         }
     }
@@ -915,14 +915,14 @@ int CalculateMenuOptions(void) {
         lbl_8055BEA8 = 5;
     }
     if (IsUnlockAll()) {
-        lbl_8055F26C = 3;
+        gMainMenuMode = 3;
         lbl_8055BEA8 = 5;
     }
-    const ModeEntry* mode = &gMainMenuModes[lbl_8055F26C];
+    const ModeEntry* mode = &gMainMenuModes[gMainMenuMode];
     ModeList list;
     int x = fn_8027DE68(2);
-    list.Add(11, !x && lbl_8055F26C >= 2);
-    list.Add(12, !x && lbl_8055F26C >= 3);
+    list.Add(11, !x && gMainMenuMode >= 2);
+    list.Add(12, !x && gMainMenuMode >= 3);
     list.Add(13, x);
     int y = fn_8027B9EC(1);
     list.Add(14, !y && lbl_8055BEA8 >= 5);
@@ -1102,11 +1102,11 @@ int CheckKioskKeys(void) {
 
 
 extern "C" {
-int fn_8020A640(void);
+int IsMusicTrackPlaying(void);
 void PlayMusicTrack(void);
 
 int ShowKioskMenuScreen(void) {
-    if (!fn_8020A640()) {
+    if (!IsMusicTrackPlaying()) {
         PlayMusicTrack();
     }
     MenuTimer t(30000, 1);
@@ -1212,7 +1212,7 @@ inline void MenuTimer::Update(void) {
         return;
     }
     int now = GetMilliseconds();
-    if ((fade & kind) && fn_8020A640()) {
+    if ((fade & kind) && IsMusicTrackPlaying()) {
         int t = now - start;
         if (t > dur - 400) {
             f32 f = (f32)(dur - t) / FadeMilliseconds;
@@ -1236,8 +1236,8 @@ inline void MenuTimer::Update(void) {
             GamePanic("mdemo: unhandled ending type %d", kind);
             break;
         }
-        if ((fade & kind) && fn_8020A640()) {
-            fn_8020A634();
+        if ((fade & kind) && IsMusicTrackPlaying()) {
+            StopMusicTrack();
             SetMenuMusicScale(1.0f);
         }
     }

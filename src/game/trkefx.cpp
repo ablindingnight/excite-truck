@@ -14,7 +14,7 @@ struct TableList : ArrayRef<ValueTable*> {
 };
 
 ModuleTag lbl_8055F950;
-u8 lbl_8055F958;  // tables loaded
+u8 gTrackEffectsLoaded;  // tables loaded
 u8 lbl_8055F959;
 TableList gTrackEffectTables;
 
@@ -31,11 +31,11 @@ void LoadEffectFiles(void) {
     RegisterValueTable("trkefx.val");
     RegisterValueTable("sh_trkefx.val");
     RegisterValueTable("race.res/efx.val");
-    lbl_8055F958 = 1;
+    gTrackEffectsLoaded = 1;
 }
 
 void InitTrackEffectTables(void) {
-    lbl_8055F958 = 0;
+    gTrackEffectsLoaded = 0;
     lbl_8055F959 = 1;
     gTrackEffectTables.count = 0;
 }
@@ -45,12 +45,12 @@ void FreeTrackEffectTables(void) {
         FreeValueTable(gTrackEffectTables.data[i]);
     }
     gTrackEffectTables.count = 0;
-    lbl_8055F958 = 0;
+    gTrackEffectsLoaded = 0;
     lbl_8055F959 = 0;
 }
 
 ValueNode* FindTrackEffectNode(const char* name) {
-    if (!lbl_8055F958) {
+    if (!gTrackEffectsLoaded) {
         LoadEffectFiles();
     }
     for (int i = 0; i < gTrackEffectTables.count; i++) {
@@ -62,7 +62,7 @@ ValueNode* FindTrackEffectNode(const char* name) {
 }
 
 ValueTable* GetTrackEffectTable(int index) {
-    if (!lbl_8055F958) {
+    if (!gTrackEffectsLoaded) {
         LoadEffectFiles();
     }
     if (index >= 0 && index < gTrackEffectTables.count) {

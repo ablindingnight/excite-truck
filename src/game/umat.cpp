@@ -68,8 +68,8 @@ struct UMatList : ArrayRef<UMat> {
 
 ModuleTag lbl_8055F9E0;
 ValueNode* gUMatGlobalParams;  // global_parameters
-UMatTableList lbl_804BE454;
-UMatList lbl_804BE4AC;
+UMatTableList gUMatTables;
+UMatList gUMats;
 
 extern "C" {
 
@@ -100,7 +100,7 @@ void LoadMaterialTable(const char* name) {
     ValueTable* t = fn_802B561C(TryLoadValueTable, name);
     if (t) {
         ValueNode* n;
-        *lbl_804BE454.Next() = t;
+        *gUMatTables.Next() = t;
         for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (IsIncludeDirective(n)) {
                 LoadMaterialTable(n->GetValue("name"));
@@ -152,8 +152,8 @@ void FreeUMats(void) {
         struct {
             UMat* material;
         } item;
-        for (i = 0; i < lbl_804BE4AC.count; i++) {
-            item.material = &lbl_804BE4AC.data[i];
+        for (i = 0; i < gUMats.count; i++) {
+            item.material = &gUMats.data[i];
             UMat& material = *item.material;
             for (int k = 0; k < 4; k++) {
                 ForgetRoadTexture(&material.road[k].tex);
@@ -163,27 +163,27 @@ void FreeUMats(void) {
             }
         }
     }
-    for (int i = 0; i < lbl_804BE454.count; i++) {
-        FreeValueTable(lbl_804BE454.data[i]);
+    for (int i = 0; i < gUMatTables.count; i++) {
+        FreeValueTable(gUMatTables.data[i]);
     }
-    lbl_804BE454.count = 0;
-    lbl_804BE4AC.count = 0;
+    gUMatTables.count = 0;
+    gUMats.count = 0;
     gUMatGlobalParams = 0;
 }
 
 void LoadUMats(void) {
-    for (int i = 0; i < lbl_804BE454.count; i++) {
-        ValueTable* t = lbl_804BE454.data[i];
+    for (int i = 0; i < gUMatTables.count; i++) {
+        ValueTable* t = gUMatTables.data[i];
         ValueNode* n;
         for (int j = 0; (n = t->GetChild(j)) != 0; j++) {
             if (IsUnifiedMaterialSet(n)) {
-                InitUMatFromNode(lbl_804BE4AC.Next(), n);
+                InitUMatFromNode(gUMats.Next(), n);
             }
         }
     }
 }
 
-UMat* GetUMat(u32 i) { return &lbl_804BE4AC.data[i % lbl_804BE4AC.count]; }
+UMat* GetUMat(u32 i) { return &gUMats.data[i % gUMats.count]; }
 
 ValueNode* GetUMatGlobalParams(void) { return gUMatGlobalParams; }
 

@@ -89,17 +89,17 @@ void GamePanic(const char* fmt, ...);
 #define AMIN(a, b) ((a) < (b) ? (a) : (b))
 
 ModuleTag lbl_8055EAC0;
-u8 lbl_8055EAC8[8];  // buffer in use
+u8 gAnimStreamBufferUsed[8];  // buffer in use
 s32 lbl_8055EAD0;    // load error throttle
-void* lbl_80487CC0[8];
+void* gAnimStreamBuffers[8];
 
 extern "C" {
 
 void* AllocAnimStreamBuffer(void) {
     for (int i = 0; i < 8; i++) {
-        if (!lbl_8055EAC8[i]) {
-            lbl_8055EAC8[i] = 1;
-            return lbl_80487CC0[i];
+        if (!gAnimStreamBufferUsed[i]) {
+            gAnimStreamBufferUsed[i] = 1;
+            return gAnimStreamBuffers[i];
         }
     }
     return 0;
@@ -107,8 +107,8 @@ void* AllocAnimStreamBuffer(void) {
 
 void release_buffer(void* b) {
     for (int i = 0; i < 8; i++) {
-        if (lbl_80487CC0[i] == b) {
-            lbl_8055EAC8[i] = 0;
+        if (gAnimStreamBuffers[i] == b) {
+            gAnimStreamBufferUsed[i] = 0;
             return;
         }
     }
@@ -117,14 +117,14 @@ void release_buffer(void* b) {
 
 void AllocAnimStreamBuffers(void) {
     for (int i = 0; i < 8; i++) {
-        lbl_80487CC0[i] = CreateResourceStreamBuf(0x4000);
-        lbl_8055EAC8[i] = 0;
+        gAnimStreamBuffers[i] = CreateResourceStreamBuf(0x4000);
+        gAnimStreamBufferUsed[i] = 0;
     }
 }
 
 void fn_801E69EC(void) {
     for (int i = 0; i < 8; i++) {
-        FreeResourceStreamBuf(lbl_80487CC0[i]);
+        FreeResourceStreamBuf(gAnimStreamBuffers[i]);
     }
 }
 

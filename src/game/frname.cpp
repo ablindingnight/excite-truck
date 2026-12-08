@@ -54,8 +54,8 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" void gxForgetTexture(u8* tex);
 
 struct CarIconTable;
-extern s32 lbl_8055F2E8;
-extern s32 lbl_8055F2E8;
+extern s32 gCarIconsRefCount;
+extern s32 gCarIconsRefCount;
 
 #include "game/arraybase.h"
 
@@ -110,7 +110,7 @@ void InitializeStuntRecordsScreen(void) {
     RecordLine lines[7];
     CarIconTable::Acquire();
     for (int i = 0; i < sizeof(lines) / sizeof(lines[0]); i++) {
-        lines[i].widget.icons = lbl_8055F2E4;
+        lines[i].widget.icons = gCarIcons;
     }
     FriendlyNames hider;
     FindBestRecordLine(&lines[0], 0x40901);
@@ -158,9 +158,9 @@ void InitializeStuntRecordsScreen(void) {
     };
     MenuDesc desc = {"tricks.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);
-    if (--lbl_8055F2E8 == 0) {
-        delete lbl_8055F2E4;
-        lbl_8055F2E4 = 0;
+    if (--gCarIconsRefCount == 0) {
+        delete gCarIcons;
+        gCarIcons = 0;
     }
     if (mode != 0x130) {
         UnloadEves();

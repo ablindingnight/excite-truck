@@ -196,7 +196,7 @@ AIDriver* gAiDrivers[8];  // AI drivers by car
 struct DriverList {
     ListedDriver* items[8];
     s32 count;
-} lbl_804349E0;
+} gAiDriverList;
 
 f32 lbl_8055A488 = 100000.0f;
 f32 lbl_8055A48C = -100000.0f;
@@ -238,7 +238,7 @@ static inline f32 Clamp01(f32 x) {
 #include "game/idriver.h"
 
 /* Class name unproven */
-// A driver that keeps itself in lbl_804349E0: its out-of-line destructor (retail fn_80198DD0) unregisters it, which
+// A driver that keeps itself in gAiDriverList: its out-of-line destructor (retail fn_80198DD0) unregisters it, which
 // is what makes this unit emit its table (retail lbl_80333390). Init/Start/Stop stay pure (null slots).
 class ListedDriver : public IDriver {
 public:
@@ -815,7 +815,7 @@ void AIDriver::Init(void* carp, void* q) {
         lbl_8055A488 = GetLeague(-1)[0];
         lbl_8055A48C = GetLeague(-1)[1];
         lbl_8055E580 = 1;
-        lbl_8055E540 = fn_801769CC()->type != 0x180304;
+        lbl_8055E540 = GetPhysicsRaceOpts()->type != 0x180304;
         lbl_8055E554 = ideal->line->len[0];
         gAiMoveoutTimerFactor = GetAiTunable((void*)"moveout_timer_f", 1.0f);
         gAiYellowMoveoutFactor = GetAiTunable((void*)"yellow_moveout_f", 1.0f);
@@ -1254,7 +1254,7 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
 extern "C" {
 DeityBlob* GetDeityCarByIndex(int car);
 f32 GetAiPitSpeed(void);
-f32 fn_801B3064(void);
+f32 GetGreenFlagTime(void);
 f32 GetAiCarHalfLength(void);
 f32 PSVECDistance(const void* a, const void* b);
 class LineFollower;
@@ -1288,7 +1288,7 @@ void fn_80194C4C(AIDriver* d, AITarget* out, f32 t) {
     f32 speed = GetAiPitSpeed();
     if (GetPhysicsFlags() & 0x400) {
         f32 now = gPhysicsTime;
-        f32 k = Clamp01(InvLerp(0.0f, 7.0f, now - fn_801B3064()));
+        f32 k = Clamp01(InvLerp(0.0f, 7.0f, now - GetGreenFlagTime()));
         speed = Lerp(0.0f, speed, k);
     }
     if (g->grid.ahead == 0) {
@@ -1692,7 +1692,7 @@ void PickAiSideOffset(AIDriver* d, f32 v) {
     if (!(d->wander.next < d->now.time) && v == 0.0f) {
         return;
     }
-    bool on = fn_801769CC()->type != 0x180201;
+    bool on = GetPhysicsRaceOpts()->type != 0x180201;
     if (on) {
         int one = d->mode == 1;
         f32* tbl;
@@ -2067,8 +2067,8 @@ void UpdateAiDrivers(void) {
     for (k = 0; k < full.count; k++) {
         fn_801967FC(full.cars[k]);
     }
-    for (k = 0; k < lbl_804349E0.count; k++) {
-        lbl_804349E0.items[k]->v48();
+    for (k = 0; k < gAiDriverList.count; k++) {
+        gAiDriverList.items[k]->v48();
     }
 }
 
@@ -2893,7 +2893,7 @@ void UpdateAiCarControls(AIDriver* d) {
     CarBody* car = d->body;
     CalculateThrottleBrakeSplit(&throttle, &brake, &sign, d->drive.target.speed, PSVECDotProduct(&car->mtx.rot.z, &car->vel), d->drive.target.k);
     f32 grip = 0.0f;
-    if (d->mode == 1 && fn_801B3064() < d->now.time) {
+    if (d->mode == 1 && GetGreenFlagTime() < d->now.time) {
         brake = 0.0f;
         CarBody* c = d->body;
         f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
@@ -2986,7 +2986,7 @@ void UpdateAiCarControls(AIDriver* d) {
             d->body->f25A0 = 0.0f;
         }
         f32 wait = 4.0f;
-        int on = ((s32)fn_801769CC()->type >> 19) & 1;
+        int on = ((s32)GetPhysicsRaceOpts()->type >> 19) & 1;
         int late = 0;
         if (d->now.time > d->times.overheat && d->body->f1F0 != 0x50) {
             late = 1;
@@ -3055,9 +3055,9 @@ void UpdateAiCarControls(AIDriver* d) {
 }
 
 static inline void RemoveFromList(ListedDriver* d) {
-    for (int i = 0; i < lbl_804349E0.count; i++) {
-        if (lbl_804349E0.items[i] == d) {
-            lbl_804349E0.items[i] = lbl_804349E0.items[--lbl_804349E0.count];
+    for (int i = 0; i < gAiDriverList.count; i++) {
+        if (gAiDriverList.items[i] == d) {
+            gAiDriverList.items[i] = gAiDriverList.items[--gAiDriverList.count];
             break;
         }
     }

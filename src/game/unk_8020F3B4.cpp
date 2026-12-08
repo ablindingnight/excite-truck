@@ -54,7 +54,7 @@ extern Unk_804902C4 gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern long gTrackMusicGoalLineSound;
 extern long gTrackMusicLayout;
-extern long fn_801769CC();
+extern long GetPhysicsRaceOpts();
 extern void SetMp3Volume(float vol);
 extern long GetMp3TrackCount(void);
 extern void WaitForMp3TrackAbort();
@@ -294,7 +294,7 @@ public:
 };
 
 extern "C" void SelectEventTrackMusic(void) {
-    EventInfo *object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
+    EventInfo *object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
     const char *name = object->GetString("name", "invalid_contest");
     long idx = fn_8020FC6C(name);
     if (idx >= 0 && idx < gTrackMusicSongs.m_count) {
@@ -411,20 +411,20 @@ extern "C" void fn_802100AC(void) {
     EventInfo *ev;
     ClearMp3TrackRequest();
     if (gTrackMusicSelection == -2) {
-        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
+        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
         fn_8020FDE4(0, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicDefaultAll) {
             SetAllTrackMusic(0, IdentGetCurrentSlot());
         }
     } else if (gTrackMusicSelection == -1) {
-        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
+        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
         fn_8020FDE4(1, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicRandomAll) {
             SetAllTrackMusic(1, IdentGetCurrentSlot());
         }
     } else {
         long idx = gTrackMusicSelection + gTrackMusicPage * 10;
-        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
+        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
         fn_8020FDE4(2, ((char **)gTrackMusicSongs.m_entries)[idx], ev->GetString("name", "invalid_contest"));
         gTrackMusicIndex = idx;
     }
@@ -619,7 +619,7 @@ extern long IsLoadingActive__Fv(void);
 extern long GetMilliseconds(void);
 extern long GetRequestedMp3Track(void);
 extern void RequestMp3Track(long);
-extern void fn_802EC138(void);
+extern void EnableMp3(void);
 extern void fn_802EC158(void);
 extern long lbl_8055EECC;
 
@@ -681,8 +681,8 @@ extern "C" void fn_80210688(unsigned char arg0) {
     }
     if (GetRequestedMp3Track() == -1 && !inWindow) {
         RequestMp3Track(gTrackMusicIndex);
-        fn_802EC138();
-        object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
+        EnableMp3();
+        object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
         if (*(long *)fn_8020FAF0(object->GetString("name", "invalid_contest")) == 1 &&
             gTrackMusicSongCount > 0) {
             gTrackMusicIndex = NextRandomSong();
@@ -693,7 +693,7 @@ extern "C" void fn_80210688(unsigned char arg0) {
         if (arg0) {
             fn_802EC158();
         } else {
-            fn_802EC138();
+            EnableMp3();
         }
     }
     lbl_8055B660 = arg0;
@@ -953,7 +953,7 @@ extern long fn_80265D64(void);
 extern void PausePhysics(void);
 extern void SetPrimaryOnlyFlag(void);
 extern void SetVolumeClamped(long, float);
-extern long fn_801769CC(void);
+extern long GetPhysicsRaceOpts(void);
 extern void *GetEvent__Fi(long);
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
@@ -970,7 +970,7 @@ extern "C" void fn_802112AC(void) {
         gTrackMusicSelection = -2;
         if (gTrackMusicSongCount > 0) {
             SelectEventTrackMusic();
-            object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
+            object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
             mode = *(long *)fn_8020FAF0(object->GetString("name", "invalid_contest"));
             if (mode == 1) {
                 gTrackMusicSelection = -1;
@@ -1017,7 +1017,7 @@ extern "C" void fn_802113D8(void) {
     lbl_8055B65C = gTrackMusicIndex;
     gTrackMusicDefaultAll = zero;
     gTrackMusicRandomAll = zero;
-    object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
+    object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
     mode = *(long *)fn_8020FAF0(object->GetString("name", "invalid_contest"));
     if (mode == 1) {
         gTrackMusicSelection = -1;

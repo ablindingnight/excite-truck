@@ -78,7 +78,7 @@ s32 gGarageTweakSelection;      // selected row (-1: restore defaults)
 ILayout* gGarageLayout;  // garage.val
 s32 gGarageTweakCount;      // tweak count
 RaceCarRec* lbl_8055E9C8;  // car the list was built for
-s32 lbl_8055E9CC;      // time of the last input
+s32 gTweakInputTime;      // time of the last input
 Tweak gGarageTweaks[32];
 
 class Collector : public TweakVisitor {
@@ -131,7 +131,7 @@ void LoadGarageValues(void) {
     lbl_8055E9C8 = 0;
     gGarageTweakCount = 0;
     gGarageLayout = LoadOverlayLayout("garage.val");
-    lbl_8055E9CC = GetMilliseconds();
+    gTweakInputTime = GetMilliseconds();
 }
 
 void FreeGarageTweak(void) {
@@ -139,7 +139,7 @@ void FreeGarageTweak(void) {
     gGarageLayout = 0;
 }
 
-void ResetTweakFadeTimer(void) { lbl_8055E9CC = GetMilliseconds(); }
+void ResetTweakFadeTimer(void) { gTweakInputTime = GetMilliseconds(); }
 
 void fn_801DE150(void) {}
 
@@ -156,7 +156,7 @@ void UpdateTweakDisplay(void) {
     step.x = name2.pos.x - name.pos.x;
     step.y = name2.pos.y - name.pos.y;
     TextElem value = *gGarageLayout->Find("value");
-    int t = GetMilliseconds() - lbl_8055E9CC;
+    int t = GetMilliseconds() - gTweakInputTime;
     if (t >= 5000) {
         int a = (t - 5000) * 0xC0 / 1000;
         a = MAX(a, 0);
@@ -240,7 +240,7 @@ int HandleGarageInput(int key) {
         break;
     }
     if (handled) {
-        lbl_8055E9CC = GetMilliseconds();
+        gTweakInputTime = GetMilliseconds();
     }
     return 0;
 }

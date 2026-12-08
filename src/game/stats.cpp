@@ -32,7 +32,7 @@ struct Units {
     f32 speed_scale;  // offset 0x10
 };
 
-extern "C" Units* lbl_8055E050;
+extern "C" Units* gCurrentUnits;
 
 VehicleInfo* GetPlayerVehicle(int slot);
 VehicleColor* GetVehicleColor(VehicleInfo* v, int slot);
@@ -671,7 +671,7 @@ BOOL GetDefaultStat(u32 type, const char* name, u32* out) {
             f32 v = node->GetFloat(info->key);
             switch (type & STF_UNIT_MASK) {
             case 0x800:
-                v = v / lbl_8055E050->speed_scale;
+                v = v / gCurrentUnits->speed_scale;
                 break;
             }
             *out = *(u32*)&v;

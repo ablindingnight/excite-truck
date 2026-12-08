@@ -36,7 +36,7 @@ struct DefaultFanCellData {
     DefaultGroundData ground;
 };
 typedef char AssertDefaultCellSize[sizeof(DefaultFanCellData) == sizeof(FanCell) ? 1 : -1];
-DefaultFanCellData lbl_804C07E4;        // cell outside the map (a FanCell)
+DefaultFanCellData gDefaultFanCell;        // cell outside the map (a FanCell)
 
 static inline void SetMaterial(FanCell* c, u32 mask, int best) {
     c->bits = (((c->bits & ~0x3F) | mask) & ~0x1C0) | ((best << 6) & 0x1C0);
@@ -138,20 +138,20 @@ void fn_802BE7F4(void) {}
 
 void InitFanGround(void) {
     InitFanInfo();
-    lbl_804C07E4.items = (Item**)&lbl_8055FAC8;
-    lbl_804C07E4.head = 0;
-    lbl_804C07E4.ground.bits = 0x200;
+    gDefaultFanCell.items = (Item**)&lbl_8055FAC8;
+    gDefaultFanCell.head = 0;
+    gDefaultFanCell.ground.bits = 0x200;
     // Materials present: bit 2; dominant material: 2.
-    lbl_804C07E4.ground.bits =
-        (((lbl_804C07E4.ground.bits & ~0x3F) | 4) & ~0x1C0) | ((2 << 6) & 0x1C0);
-    lbl_804C07E4.ground.bits |= 0x800000;
+    gDefaultFanCell.ground.bits =
+        (((gDefaultFanCell.ground.bits & ~0x3F) | 4) & ~0x1C0) | ((2 << 6) & 0x1C0);
+    gDefaultFanCell.ground.bits |= 0x800000;
 }
 
 void fn_802BE840(void) { FreeFanGrids(); }
 
 FanCell* GetFanCell(short x, short z, int size) {
     if (x < -0x200 || x >= 0x200 || z < -0x200 || z >= 0x200) {
-        return (FanCell*)&lbl_804C07E4;
+        return (FanCell*)&gDefaultFanCell;
     }
     return &gFanInfoGrids[size][GetFanCellIndex(x, z, size)];
 }

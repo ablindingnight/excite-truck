@@ -31,7 +31,7 @@ extern f32 lbl_8055FC88;
 
 ModuleTag lbl_8055F0C8;
 UnkStatic7F lbl_8055F0D0;
-s32 lbl_8055F0D4;  // font
+s32 gUiFont;  // font
 u8 lbl_8055F0D8;
 u8 lbl_8055F0D9;
 
@@ -41,7 +41,7 @@ void DrawUIOverlayText(int x, int y, const char* text, u32 color, int flags) {
     if (HasTextBuffer() && strlen(text) + 1 < 64) {
         QueueText(text, color, flags, 0, x - gScreenWidth / 2, gScreenHeight / 2 - y, 0.4f);
     } else {
-        DrawColoredText(text, lbl_8055F0D4, x - gScreenWidth / 2, gScreenHeight / 2 - y, color, flags, 0.4f, 0.0f, 1.0f);
+        DrawColoredText(text, gUiFont, x - gScreenWidth / 2, gScreenHeight / 2 - y, color, flags, 0.4f, 0.0f, 1.0f);
     }
 }
 
@@ -50,7 +50,7 @@ void LoadUiFont(void) {
     const char* names[2] = {"uifnt.gtx", "uifnt_o.gtx"};
     for (u32 i = 0; i < 2; i++) {
         if (ResourceExists(names[i])) {
-            lbl_8055F0D4 = gTextGetFont(names[i]);
+            gUiFont = gTextGetFont(names[i]);
             break;
         }
     }
@@ -58,10 +58,10 @@ void LoadUiFont(void) {
 
 void FreeUIText(void) {
     lbl_8055F0D9 = 0;
-    if (lbl_8055F0D4) {
-        ReleaseGTextFont(lbl_8055F0D4);
+    if (gUiFont) {
+        ReleaseGTextFont(gUiFont);
     }
-    lbl_8055F0D4 = 0;
+    gUiFont = 0;
 }
 
 void BeginUIText(void) {
@@ -82,7 +82,7 @@ void fn_802389E4(void) {
     fn_802344C4(0);
 }
 
-int GetUITextHeight(void) { return 0.4f * GetGTextFontHeight(lbl_8055F0D4); }
+int GetUITextHeight(void) { return 0.4f * GetGTextFontHeight(gUiFont); }
 
 void fn_80238A74(int x, int y, const char* text, u32 color) { DrawUIOverlayText(x, y - 3, text, color, 9); }
 

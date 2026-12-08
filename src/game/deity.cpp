@@ -137,7 +137,7 @@ void* gBadTeleportBounds;  // bad-teleport regions
 void* gBridgeTeleportBounds;  // bridge-teleport regions
 u8 lbl_8055E674;
 s32 gDeityCarCount;    // cars
-s32 lbl_8055E67C;    // player cars
+s32 gDeityPlayerCount;    // player cars
 s32 gTotalLaps;    // laps
 DeityCar* gDeityProxyList;
 s32 lbl_8055E688;    // centre-line points
@@ -145,11 +145,11 @@ DAI* lbl_8055E68C;
 u8 lbl_8055E690;
 u8 lbl_8055E691;
 u8 gUnlimitedLaps;
-s32 lbl_8055E694;    // leader lap
+s32 gLeaderLap;    // leader lap
 u8 lbl_8055E698;
 s32 lbl_8055E69C;    // player cars finished
-u8 lbl_8055E6A0;     // countdown set
-f32 lbl_8055E6A4;    // green flag time
+u8 gGreenFlagTimeSet;     // countdown set
+f32 gGreenFlagTime;    // green flag time
 s32 lbl_8055E6A8;
 f32 lbl_8055E6AC;
 CrossQueue gCrossingQueue;
@@ -292,7 +292,7 @@ void TeleportDeityCar(DeityCar* c, TeleportInfo* t) {
     fn_8018A08C(c->Car());
     IdealPoint* to = c->Ideal()->il.seg;
     CountCrossing(c, from, to);
-    if (!(fn_801769CC()->type & 0x4000)) {
+    if (!(GetPhysicsRaceOpts()->type & 0x4000)) {
         RestoreCarDamage(c->Car());
         c->Release();
     }
@@ -598,8 +598,8 @@ void UpdateCarFinishTime(DeityCar* c, f32 t) {
             }
             s32 l = c->state.lap + 1;
             c->state.lap = l;
-            if (l > lbl_8055E694) {
-                lbl_8055E694 = l;
+            if (l > gLeaderLap) {
+                gLeaderLap = l;
                 if (l == gTotalLaps + 1) {
                     lbl_8055E698 = 1;
                 }
@@ -615,7 +615,7 @@ void UpdateCarFinishTime(DeityCar* c, f32 t) {
                 fn_801CB55C(c->index, c->state.place);
                 fn_801CB360(c->index);
                 if (c->car->type == 'PCAR') {
-                    if (++lbl_8055E69C == lbl_8055E67C) {
+                    if (++lbl_8055E69C == gDeityPlayerCount) {
                         DebugPrint("deity: locking current finish order");
                         for (int i = 0; i < gDeityCarCount; i++) {
                             gDeityProxyList[i].locked = 1;
@@ -640,7 +640,7 @@ void InitializeDeityCar(DeityCar* c, int index, DCar* car) {
     c->line->link = c->follower;
     c->line->SetLine((CenterLine*)ps->LineFor(index));
     if (car->type == 'PCAR') {
-        lbl_8055E67C++;
+        gDeityPlayerCount++;
     }
 }
 
@@ -781,7 +781,7 @@ void DeityCar::Update(void) {
     if (GetGameMode()->mDC()) {
         UpdateStuckTimer(this);
     }
-    if (lbl_8055E67C > 1 && Car()->type == 'PCAR') {
+    if (gDeityPlayerCount > 1 && Car()->type == 'PCAR') {
         f32 lead = 0.0f;
         for (int i = 0; i < gDeityCarCount; i++) {
             DeityCar* o = &gDeityProxyList[i];
@@ -825,9 +825,9 @@ void InitializeRaceSettings(EventDesc* r) {
     lbl_8055E691 = (f >> 9) & 1;
     s32 n = *GetPhysicsSeed();
     gDeityCarCount = n;
-    lbl_8055E67C = 0;
+    gDeityPlayerCount = 0;
     gDeityProxyList = new ("proxy_list") DeityCar[n];
-    gTotalLaps = GetEventLaps(fn_801769CC());
+    gTotalLaps = GetEventLaps(GetPhysicsRaceOpts());
     lbl_8055E68C = GetGameMode()->GetAI();
     if (!lbl_8055E68C) {
         lbl_8055E68C = CreateSubTaskManager(0);
@@ -888,9 +888,9 @@ void StoreCenterLineLength(void) {
     lbl_8055E688 = t->line->total;
 }
 
-void fn_801B234C(f32 t) {
-    lbl_8055E6A4 = t;
-    lbl_8055E6A0 = 1;
+void SetGreenFlagTime(f32 t) {
+    gGreenFlagTime = t;
+    gGreenFlagTimeSet = 1;
 }
 
 void fn_801B235C(void) { fn_801E89F4(3); }
@@ -909,10 +909,10 @@ void ProcessGreenFlagActivation(void) {
     }
     int r = fn_801E89EC();
     f32 now = gPhysicsTime;
-    if (!lbl_8055E6A0) {
+    if (!gGreenFlagTimeSet) {
         return;
     }
-    if (!(now >= lbl_8055E6A4)) {
+    if (!(now >= gGreenFlagTime)) {
         return;
     }
     if (!r) {
@@ -1005,7 +1005,7 @@ void InitializeDeityTestMode(void) {
     static u8 warned;
     s32 order[8];
     lbl_8055E6A8 = 1;
-    if ((fn_801769CC()->flags & 1) || OptDirectToTrack()) {
+    if ((GetPhysicsRaceOpts()->flags & 1) || OptDirectToTrack()) {
         if (!warned) {
             warned = 1;
             DebugPrint("%s", "deity: using 'test mode' quick intro duration");
@@ -1017,10 +1017,10 @@ void InitializeDeityTestMode(void) {
         lbl_8055E6AC = now + fn_801B88BC();
     }
     lbl_8055E698 = 0;
-    lbl_8055E694 = 0;
-    lbl_8055E6A4 = 0.0f;
+    gLeaderLap = 0;
+    gGreenFlagTime = 0.0f;
     lbl_8055E69C = 0;
-    lbl_8055E6A0 = 0;
+    gGreenFlagTimeSet = 0;
     memset(gCarsByPlace, -1, sizeof(gCarsByPlace));
     GetRacingLines()->Reset();
     for (int i = 0; i < gDeityCarCount; i++) {
@@ -1038,7 +1038,7 @@ void InitializeDeityTestMode(void) {
     }
 }
 
-void fn_801B234C(f32 t);
+void SetGreenFlagTime(f32 t);
 
 // Puts the cars on the grid: reset, place order from the start positions, then two columns (one if racing
 // alone), each car following the one ahead in its column.
@@ -1050,7 +1050,7 @@ static inline const u32& SetGridOrderSlot(s32 place, u32& index) {
 }
 
 void ResetDeityRace(void) {
-    lbl_8055E6A0 = 0;
+    gGreenFlagTimeSet = 0;
     fn_801E89F4(0);
     gCrossingQueue.n = 0;
     for (int i = 0; i < gDeityCarCount; i++) {
@@ -1064,7 +1064,7 @@ void ResetDeityRace(void) {
         lbl_8055E68C->v24();
     }
     f32 now = gPhysicsTime;
-    fn_801B234C(2.0f * 0.016683351f + now);
+    SetGreenFlagTime(2.0f * 0.016683351f + now);
     bool solo = gDeityCarCount == 1;
     f32 left = solo ? 0.0f : -lbl_805625B8;
     f32 right = solo ? 0.0f : lbl_805625B8;
@@ -1130,10 +1130,10 @@ struct DeitySnap {
 int InitializeDeitySnapshot(DeitySnap* s) {
     memset(s, 0, sizeof(DeitySnap));
     s->cars = gDeityCarCount;
-    s->players = lbl_8055E67C;
+    s->players = gDeityPlayerCount;
     s->bC = 0;
     s->leaderDone = lbl_8055E698;
-    s->anyRacing = lbl_8055E69C < lbl_8055E67C;
+    s->anyRacing = lbl_8055E69C < gDeityPlayerCount;
     for (int i = 0; i < gDeityCarCount; i++) {
         DeitySnapCar* c = &s->car[i];
         c->place = gDeityProxyList[i].state.place;
@@ -1169,16 +1169,16 @@ void InitializeRaceState(DeityStatus* s) {
     }
     s->a574 = m;
     s->a578 = m;
-    s->green = lbl_8055E6A4;
+    s->green = gGreenFlagTime;
     s->left = CalculateFrameTime();
     s->laps = gTotalLaps;
     for (int i = 0; i < gDeityCarCount; i++) {
         s->cars[i] = *gDeityProxyList[i].State();
     }
     if (!fn_801E89EC()) {
-        if (lbl_8055E6A0) {
+        if (gGreenFlagTimeSet) {
             f32 now = gPhysicsTime;
-            s->countdown = (int)(lbl_8055E6A4 - now) + 1;
+            s->countdown = (int)(gGreenFlagTime - now) + 1;
         } else {
             s->countdown = -1;
         }
@@ -1236,14 +1236,14 @@ f32 CalculateRankDifference(int a, int b) {
 
 s32 fn_801B3050(int i) { return gDeityProxyList[i].start; }
 
-f32 fn_801B3064(void) { return lbl_8055E6A4; }
+f32 GetGreenFlagTime(void) { return gGreenFlagTime; }
 
 f32 CalculateFrameTime(void) {
     f32 t = gPhysicsTime;
     return lbl_8055E6AC - t;
 }
 
-s32 GetLeaderLap(void) { return lbl_8055E694; }
+s32 GetLeaderLap(void) { return gLeaderLap; }
 
 void fn_801B3084(DCar* a, DCar* b, int c, int d) {
     if (lbl_8055E68C) {

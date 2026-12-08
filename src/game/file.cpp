@@ -65,7 +65,7 @@ struct FileEntry {
 };
 
 ModuleTag lbl_8055FF10;
-FileSystem* lbl_8055FF18;  // disc
+FileSystem* gDiscFileSystem;  // disc
 FileSystem* lbl_8055FF1C;  // writable
 FileSystem* lbl_8055FF20;  // nand
 FileSystem* lbl_8055FF24;  // sd
@@ -103,7 +103,7 @@ FileSystem* GetFileSystem(const char* path) {
     if (fs) {
         return fs;
     }
-    return lbl_8055FF18;
+    return gDiscFileSystem;
 }
 
 FileSystem* fn_802E336C(const char* path) {
@@ -136,15 +136,15 @@ void ReportOpenFiles(void);
 
 void FileInit(void) {
     memset(gOpenFiles.e, 0, sizeof(gOpenFiles.e));
-    if (!lbl_8055FF18) {
-        lbl_8055FF18 = CreateFileDisk();
+    if (!gDiscFileSystem) {
+        gDiscFileSystem = CreateFileDisk();
     }
 }
 
 void FileShutdown(void) {
     ReportOpenFiles();
-    delete lbl_8055FF18;
-    lbl_8055FF18 = NULL;
+    delete gDiscFileSystem;
+    gDiscFileSystem = NULL;
     if (lbl_8055FF1C) {
         delete lbl_8055FF1C;
         lbl_8055FF1C = NULL;

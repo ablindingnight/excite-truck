@@ -141,7 +141,7 @@ s32 gCamRegionCount;  // regions prepared
 u8 lbl_8055F558;
 static CamCycle lbl_8049A258[5];
 static TvCamera lbl_8049A2C8[200];
-static RegionSphere lbl_8049EDC8[32];
+static RegionSphere gCamRegionSpheres[32];
 static CamRegion gCamRegions[32];
 extern "C" const f32 lbl_8055F560;
 extern "C" u8 lbl_8055F564;
@@ -154,7 +154,7 @@ extern "C" {
 
 void CamRegionPrint(const char* fmt, ...) {}
 
-u32 GetCurrentEventType(void) { return fn_801E87A8()->type; }
+u32 GetCurrentEventType(void) { return GetWorldRaceOpts()->type; }
 
 void ResetCamRegions(void) {
     for (int i = 0; i < 32; i++) {
@@ -172,7 +172,7 @@ void PrepareCameraRegions(LineFollower* line, u32 flags) {
         u8 check = (flags >> 8) & 1;
         lbl_8055F564 = check;
         CamRegionPrint("Preparing regions (%d)", gCamRegionSphereCount);
-        cam = lbl_8049EDC8;
+        cam = gCamRegionSpheres;
         for (int i = 0; i < gCamRegionSphereCount; i++) {
             CamRegionPrint("  Region %d:", i);
             CamRegionPrint("  ...is ok for event type");
@@ -186,7 +186,7 @@ void PrepareCameraRegions(LineFollower* line, u32 flags) {
         }
         if (!gCamRegionCount) {
             CamRegionPrint("Found no regions!  Using only region 0");
-            gCamRegions[0].cam = lbl_8049EDC8;
+            gCamRegions[0].cam = gCamRegionSpheres;
             if (check) {
                 gCamRegions[0].Prepare((u8*)line);
             }
@@ -303,7 +303,7 @@ int fn_801B526C(void);
 ILPos fn_80136414(const LineFollower* f, u32 x);  // idealline: returns the ILPos by value
 u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
 
-// find_best_region: the camera record (index into lbl_8049EDC8) whose region suits `car` best for
+// find_best_region: the camera record (index into gCamRegionSpheres) whose region suits `car` best for
 // camera group `type` (-1 = any); regions that do not apply still win over nothing if their camera
 // is enabled.
 int find_best_region(CarBody* car, int type) {
@@ -363,7 +363,7 @@ int find_best_region(CarBody* car, int type) {
         }
         return -1;
     }
-    return (u32)((u8*)gCamRegions[bestIdx].cam - (u8*)lbl_8049EDC8) / sizeof(RegionSphere);
+    return (u32)((u8*)gCamRegions[bestIdx].cam - (u8*)gCamRegionSpheres) / sizeof(RegionSphere);
 }
 
 int ResourceExists(const char* name);  // file exists
@@ -388,7 +388,7 @@ void LoadCameraFile(const char* path) {
                     lbl_8055F548++;
                 }
             } else if (!strcasecmp(n->GetName(), "region_sphere")) {
-                if (lbl_8049EDC8[gCamRegionSphereCount].Load(n)) {
+                if (gCamRegionSpheres[gCamRegionSphereCount].Load(n)) {
                     gCamRegionSphereCount++;
                 }
             } else if (!ReadNamedCameraBlock(n)) {
@@ -558,7 +558,7 @@ void fn_80271624(int mode, u8* p) {
                 r->w14C = idx;
                 if (idx != r->w150) {
                     r->w150 = idx;
-                    RegionSphere* rs = &lbl_8049EDC8[idx];
+                    RegionSphere* rs = &gCamRegionSpheres[idx];
                     fresh = 1;
                     r->w148 = rs->cameras[RandomIntInRange(6, 0, rs->cameraCount)];
                 }

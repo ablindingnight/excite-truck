@@ -1,6 +1,6 @@
 #ifndef GAME_RACEOPTS_H
 #define GAME_RACEOPTS_H
-// The current race's options: the 0x14-byte tail of world.cpp's RaceSetup (at 0x3E4), which fn_801E87A8 returns.
+// The current race's options: the 0x14-byte tail of world.cpp's RaceSetup (at 0x3E4), which GetWorldRaceOpts returns.
 // One declaration for every unit (port ODR work, 2026-11-16); the units used to view it as EventCfg, RaceOpts,
 // Strength, ViewOpts, ViewInfo, ViewFlags, StuntOpts, FireOpts, CarDesc or a bare int/u32 array. Names unproven.
 #include "game/common.h"
@@ -13,14 +13,14 @@ struct RaceOpts {
     u32 flags;       // offset 0x10: 2 = high resolution ground
 };
 
-extern "C" RaceOpts* fn_801E87A8(void);
+extern "C" RaceOpts* GetWorldRaceOpts(void);
 
-// The started race's options physics keeps (physics.cpp lbl_804303E0, fn_801769CC): BeginPhysicsInit copies the
+// The started race's options physics keeps (physics.cpp gPhysicsRaceOpts, GetPhysicsRaceOpts): BeginPhysicsInit copies the
 // RaceOpts in, then 4 more bytes. Units used to view it as LocalCarDesc, RaceInfo, TFlags or a raw u8*/int*.
 struct EventDesc : RaceOpts {
     u8 pad14[0x18 - 0x14];
 };
 
-extern "C" EventDesc* fn_801769CC(void);
+extern "C" EventDesc* GetPhysicsRaceOpts(void);
 
 #endif

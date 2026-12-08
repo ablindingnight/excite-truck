@@ -116,8 +116,8 @@ static UnkStatic123 lbl_804908B0;
 static inline u32 Initial7FWord() { return 0x7F000000u; }
 extern const u32 lbl_8055EF6C = Initial7FWord();
 static Window* gOpenWindows[16];
-u8 lbl_8055EF70;   // the active window reported a result
-s32 lbl_8055EF74;  // that result
+u8 gWidgetWindowHasResult;   // the active window reported a result
+s32 gWidgetWindowResult;  // that result
 s32 lbl_8055EF78;  // run depth
 Window* lbl_8055EF7C;
 s32 gPointerX;  // pointer x
@@ -125,7 +125,7 @@ s32 gPointerY;  // pointer y
 Window* gActiveWindow;  // the active window
 void (*lbl_8055EF8C)(void);
 void (*lbl_8055EF90)(void);
-f32 lbl_8055EF94;  // fade
+f32 gWidgetWindowFade;  // fade
 u8 lbl_8055EF98;
 u8 lbl_8055EF99;
 
@@ -286,7 +286,7 @@ void RunWidgetWindowFrame(void) {
         UpdateWindowWidgets(gActiveWindow);
     }
     if (depth == lbl_8055EF78) {
-        if (!lbl_8055EF70) {
+        if (!gWidgetWindowHasResult) {
             ProcessWidgetWindowUpdate();
         }
         HandleMemcardAsyncError();
@@ -348,8 +348,8 @@ void DeleteUnmanagedWindow(Window* w) {
 }
 
 void SetWidgetWindowResult(s32 result) {
-    lbl_8055EF74 = result;
-    lbl_8055EF70 = 1;
+    gWidgetWindowResult = result;
+    gWidgetWindowHasResult = 1;
 }
 
 void HideWidgetGroup(Window* w, int g, f32 t) { HideWindowGroup(w, g, t); }
@@ -398,9 +398,9 @@ s32 InitializeWindowFade(Window* w) {
     OpenWindowWidgets(w);
     CallWindowFade(w, 0, &fade, 0.0f);
     fn_801282E8();
-    lbl_8055EF70 = 0;
+    gWidgetWindowHasResult = 0;
     if (prev) {
-        lbl_8055EF74 = 0;
+        gWidgetWindowResult = 0;
     }
     UpdateWindowPointer(gActiveWindow, gPointerX, gPointerY);
     UpdateUIFrameTime();
@@ -408,8 +408,8 @@ s32 InitializeWindowFade(Window* w) {
     rate = 1.0f / MaxF(fade.in, 0.01f);
     t = (f32)__fabs(fade.in) <= __float_epsilon[0] ? 1.0f : 0.0f;
     started = 0;
-    lbl_8055EF94 = t;
-    while (!lbl_8055EF70) {
+    gWidgetWindowFade = t;
+    while (!gWidgetWindowHasResult) {
         UpdateGlobalTime();
         if (gActiveWindow) {
             if (gActiveWindow->update) {
@@ -432,14 +432,14 @@ s32 InitializeWindowFade(Window* w) {
         }
         RunWidgetWindowFrame();
         t += rate * GetUIFrameTime();
-        lbl_8055EF94 = MinF(t, 1.0f);
+        gWidgetWindowFade = MinF(t, 1.0f);
         if (fn_8012742C()) {
-            lbl_8055EF74 = -1;
+            gWidgetWindowResult = -1;
             break;
         }
     }
     fn_8012742C();
-    if (lbl_8055EF74 == -1) {
+    if (gWidgetWindowResult == -1) {
         fn_80236900();
     } else {
         SetUiAnimeReverse();
@@ -450,7 +450,7 @@ s32 InitializeWindowFade(Window* w) {
     if ((f32)__fabs(fade.out) <= __float_epsilon[0]) {
         tOut = 0.0f;
     }
-    lbl_8055EF94 = tOut;
+    gWidgetWindowFade = tOut;
     if (!lbl_8055EF99) {
         PlayUISound(4);
     } else {
@@ -459,9 +459,9 @@ s32 InitializeWindowFade(Window* w) {
     zero = 0.0f;
     for (;;) {
         tOut = MaxF(zero, tOut);
-        lbl_8055EF94 = tOut;
+        gWidgetWindowFade = tOut;
         if (fn_8012742C()) {
-            lbl_8055EF74 = -1;
+            gWidgetWindowResult = -1;
             break;
         }
         if (fade.out > zero) {
@@ -479,7 +479,7 @@ s32 InitializeWindowFade(Window* w) {
         UpdateUIFrameTime();
     }
     fn_80216194();
-    lbl_8055EF70 = 0;
+    gWidgetWindowHasResult = 0;
     CloseWindowWidgets(w);
     gActiveWindow = prev;
     if (prev) {
@@ -492,10 +492,10 @@ s32 InitializeWindowFade(Window* w) {
     if (!w->noSound) {
         fn_80236600();
     }
-    return lbl_8055EF74;
+    return gWidgetWindowResult;
 }
 
 void fn_80216CA8(void) { lbl_8055EF99 = 1; }
 
-f32 GetWidgetWindowFade(void) { return lbl_8055EF94; }
+f32 GetWidgetWindowFade(void) { return gWidgetWindowFade; }
 }

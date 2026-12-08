@@ -16,8 +16,8 @@ int GetStampHeight(s32 tex);
 void DrawCanvasText(int x, int y, const char* s, u32 color);  // debug text
 }
 
-extern const u32 lbl_8055FBC0;  // debug text shadow color
-extern const u32 lbl_8055FBFC;  // debug text color
+extern const u32 gColorBlack;  // debug text shadow color
+extern const u32 gColorWhite;  // debug text color
 
 struct Font {
     ~Font(void) { FreeStamp(tex); }
@@ -106,8 +106,8 @@ void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const c
             x += f->advance[*p++];
         }
     } else {
-        DrawCanvasText(x + 1, y + 1, buf, lbl_8055FBC0);
-        DrawCanvasText(x, y, buf, lbl_8055FBFC);
+        DrawCanvasText(x + 1, y + 1, buf, gColorBlack);
+        DrawCanvasText(x, y, buf, gColorWhite);
     }
 }
 

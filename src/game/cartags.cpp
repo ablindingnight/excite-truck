@@ -53,7 +53,7 @@ int IsReplayPlaying(void);
 int GetViewCar(int view);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void DrawOutlinedTextF(s32 font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
-int fn_8027AA48(void);
+int AreRivalsEnabled(void);
 TagReg* fn_8027ABF8(s32 id);
 int fn_8027AC50(TagReg* r);
 s32 fn_8027AC64(TagReg* r);
@@ -86,7 +86,7 @@ void fn_802A7C64(void) {}
 void DrawCarPlaceTags(void);
 
 void fn_802A7C68(void) {
-    if (!IsInterludePlaying() && fn_801E87A8()->type != 0x180304) {
+    if (!IsInterludePlaying() && GetWorldRaceOpts()->type != 0x180304) {
         DrawCarPlaceTags();
     }
 }
@@ -180,7 +180,7 @@ void DrawCarPlaceTags(void) {
                             FormatIntegerWithSuffix(c->place, buf));
             }
         }
-        if (fn_8027AA48()) {
+        if (AreRivalsEnabled()) {
             f32 b = Ramp(d, farDist, 3.0f * farDist, 1.0f, 0.0f);
             s32 id;
             s32 me;

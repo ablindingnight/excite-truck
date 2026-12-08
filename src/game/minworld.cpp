@@ -163,7 +163,7 @@ MWSpeed lbl_8055F300;  // target speed
 u8 lbl_8055F308;
 f32 lbl_8055F30C;  // step accumulator
 u8 lbl_8055F310;   // timeout reported
-MWSlot lbl_80498D00[2];
+MWSlot gMinWorldSlots[2];
 
 static inline void Rotate(MWVec2* v, f32 a) {
     f32 x = v->x;
@@ -315,9 +315,9 @@ void CreateMinWorldCar(void) {
         fn_801BDA70(&c);
         ApplyCarSetupToPhysics(i, &c);
     }
-    memset(&lbl_80498D00[i], 0, sizeof(MWSlot));
+    memset(&gMinWorldSlots[i], 0, sizeof(MWSlot));
     ResetMinWorldCar(i);
-    lbl_80498D00[i].valid = 1;
+    gMinWorldSlots[i].valid = 1;
 }
 
 void ReleaseMinWorld(void) {
@@ -343,7 +343,7 @@ void UpdateMinWorldSlots(void) {
     }
     PostUpdateAllCars();
     for (i = 0; i < n; i++) {
-        s = &lbl_80498D00[i];
+        s = &gMinWorldSlots[i];
         b = &bodies[i];
         w = &wheels[i];
         c = contacts[i].w;
@@ -384,15 +384,15 @@ void UpdateMinWorld(f32 dt) {
     }
 }
 
-void GetMinWorldSlot(int i, MWSlot* out) { *out = lbl_80498D00[i]; }
+void GetMinWorldSlot(int i, MWSlot* out) { *out = gMinWorldSlots[i]; }
 
 void SetupMinWorldCar(int i, const MWCar* car) {
-    lbl_80498D00[i].f34 = car->f12C;
+    gMinWorldSlots[i].f34 = car->f12C;
     ApplyCarSetupToPhysics(i, car);
-    if (!lbl_80498D00[i].valid) {
+    if (!gMinWorldSlots[i].valid) {
         ResetMinWorldCar(i);
     } else {
-        MWMtx m = lbl_80498D00[i].mtx;
+        MWMtx m = gMinWorldSlots[i].mtx;
         m.pos.y = 3.0f + fn_801DCF48(0, m.pos.x, m.pos.z);
         ResetMassListCar(i, &m, 30.0f);
     }

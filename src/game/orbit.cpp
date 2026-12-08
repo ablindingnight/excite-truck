@@ -181,11 +181,11 @@ f32 lbl_8055E324;  // race length
 u8 lbl_8055E328;   // debug prints
 bool lbl_8055E329;
 u8 lbl_8055E32A;   // enabled
-u8 lbl_8055E32B;   // turtle
+u8 gOrbitTurtle;   // turtle
 DynArray<OrbitCarState>* gOrbitCarStates;
 
 OrbitConfig gOrbitConfigParams;
-FixedArr<Role, 8> lbl_8042FEB0;
+FixedArr<Role, 8> gOrbitRoles;
 
 struct OrbitCarState {
     OrbitCarState(void);
@@ -286,7 +286,7 @@ static inline void ReadRoles(ValueNode* table) {
     ValueNode* n;
     for (i = 0; (n = table->GetChildAt(i)) != 0; i++) {
         if (strcmp(n->GetName(), "role") == 0) {
-            Role* r = &lbl_8042FEB0.data[lbl_8042FEB0.count++];
+            Role* r = &gOrbitRoles.data[gOrbitRoles.count++];
             f32 cycle = n->GetFloat("cycle_t");
             f32 max = n->GetFloat("max_lon");
             r->min = n->GetFloat("min_lon");
@@ -299,7 +299,7 @@ static inline void ReadRoles(ValueNode* table) {
 }
 
 void LoadOrbitRoles(ValueNode* table) {
-    lbl_8042FEB0.count = 0;
+    gOrbitRoles.count = 0;
     ReadRoles(table);
 }
 
@@ -362,9 +362,9 @@ void LoadOrbitTable(void) {
 
 Role* AcquireOrbitRole(s32 id) {
     Role* r = 0;
-    for (int i = 0; i < lbl_8042FEB0.count; i++) {
-        if (lbl_8042FEB0.data[i].owner == -1) {
-            r = &lbl_8042FEB0.data[i];
+    for (int i = 0; i < gOrbitRoles.count; i++) {
+        if (gOrbitRoles.data[i].owner == -1) {
+            r = &gOrbitRoles.data[i];
             r->owner = id;
             break;
         }
@@ -432,7 +432,7 @@ void* lbl_8055E330;  // boost bounds
 void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race) {
     lbl_8055E324 = GetOrbitRaceLength(race);
     LoadOrbitTable();
-    gOrbitConfigParams.maxSf = GetEvent(fn_801769CC()->event)->node->GetFloat("orbit_max_sf", gOrbitConfigParams.maxSf);
+    gOrbitConfigParams.maxSf = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("orbit_max_sf", gOrbitConfigParams.maxSf);
     DebugPrint("orbit: %.2f->%.2f on %.2f->%.2f", gOrbitConfigParams.minSf, gOrbitConfigParams.maxSf, gOrbitConfigParams.maxLon,
                 gOrbitConfigParams.minLon);
     gOrbitCarStates = new ("orbit-ci") DynArray<OrbitCarState>(n);
@@ -441,7 +441,7 @@ void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race)
         gOrbitCarStates->Add()->Set(i, cars[i].type == 'P');
     }
     lbl_8055E32A = race->type != 0x180304;
-    lbl_8055E32B = 0;
+    gOrbitTurtle = 0;
     lbl_8055E330 = 0;
 }
 
@@ -457,7 +457,7 @@ OrbitCarState::OrbitCarState(void) : sf(gOrbitConfigParams.setSpeed), lane(0.4f)
 
 extern "C" {
 
-int IsOrbitActive(void) { return lbl_8055E32A && !lbl_8055E32B; }
+int IsOrbitActive(void) { return lbl_8055E32A && !gOrbitTurtle; }
 
 void FreeOrbit(void) {
     if (lbl_8055E330) {
@@ -470,18 +470,18 @@ void FreeOrbit(void) {
 
 /* Helper name unproven: the i-th role. */
 static inline Role* RoleAt(int i) {
-    return &lbl_8042FEB0.data[i];
+    return &gOrbitRoles.data[i];
 }
 
 void ResetOrbit(void) {
-    lbl_8055E32B = 0;
+    gOrbitTurtle = 0;
     gOrbitTime = 0.0f;
     gOrbitPlayerTotalLon = 0.0f;
     gOrbitSpeedFactor = 0.0f;
     for (int j = 0; j < gOrbitCarStates->Count(); j++) {
         gOrbitCarStates->At(j)->Reset();
     }
-    for (int k = 0; k < lbl_8042FEB0.count; k++) {
+    for (int k = 0; k < gOrbitRoles.count; k++) {
         Role* r = RoleAt(k);
         r->owner = -1;
         r->start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * r->half);
@@ -698,12 +698,12 @@ int GetOrbitLowGravity(int i) {
 }
 
 void CheckTurtleEnabled(f32 left) {
-    if (!lbl_8055E32B && left < gOrbitConfigParams.turtleTime) {
+    if (!gOrbitTurtle && left < gOrbitConfigParams.turtleTime) {
         f32 need = (lbl_8055E324 - CalculateLapDistance()) / gOrbitConfigParams.turtleSpeed;
         if (need > left) {
             DebugPrint("orbit: TURTLE ENABLED: Player cannot possibly finish");
             DebugPrint("orbit: %.2f remains, Player won't finish before %.2f", left, need);
-            lbl_8055E32B = 1;
+            gOrbitTurtle = 1;
         }
     }
 }

@@ -54,24 +54,24 @@ struct WheelPose {
 extern "C" CarBody* GetRaceCarRec(int car);
 
 ModuleTag lbl_8055E648;
-s32 lbl_8055E650;  // wheels in the pool
-s32 lbl_8055E654;  // next wheel to throw
-Wheel* lbl_80435BA8[16];
+s32 gLooseWheelCount;  // wheels in the pool
+s32 gNextLooseWheel;  // next wheel to throw
+Wheel* gLooseWheels[16];
 
 extern "C" void fn_801B04B0(Wheel* w, const RMtx* m, const RVec3* v, const RVec3* av, const s16* hint);
 
 extern "C" {
 
 void fn_801AFC28(void) {
-    lbl_8055E650 = 0;
-    lbl_8055E654 = 0;
+    gLooseWheelCount = 0;
+    gNextLooseWheel = 0;
 }
 
-void fn_801AFC38(void) { lbl_8055E650 = 0; }
+void fn_801AFC38(void) { gLooseWheelCount = 0; }
 
 void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RVec3* av) {
-    if (lbl_8055E650 >= 1) {
-        Wheel* w = lbl_80435BA8[lbl_8055E654];
+    if (gLooseWheelCount >= 1) {
+        Wheel* w = gLooseWheels[gNextLooseWheel];
         CarBody* c = GetRaceCarRec(car);
         fn_801B04B0(w, m, v, av, &c->hint[0]);
         f32 now = gPhysicsTime;
@@ -82,8 +82,8 @@ void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RV
         SphereShape* s = (SphereShape*)w->Shape();
         f32 radiusv = c->wheels[index].v3C;
         s->radius = radiusv;
-        if (++lbl_8055E654 >= lbl_8055E650) {
-            lbl_8055E654 = 0;
+        if (++gNextLooseWheel >= gLooseWheelCount) {
+            gNextLooseWheel = 0;
         }
     }
 }
@@ -114,7 +114,7 @@ void Wheel::Init(BodyDesc* bd) {
     AddShape(s);
     b1E8 = 1;
     time = 0.0f;
-    lbl_80435BA8[lbl_8055E650++] = this;
+    gLooseWheels[gLooseWheelCount++] = this;
 }
 
 
@@ -171,7 +171,7 @@ void Wheel::Reset(void) {
         s->vf28();  // slot 0x28 (wakes the shape)
         ((SphereShape*)s)->radius = 1.0f;
     }
-    lbl_8055E654 = 0;
+    gNextLooseWheel = 0;
     SetActive(0);
 }
 

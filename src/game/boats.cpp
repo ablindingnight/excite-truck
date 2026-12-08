@@ -32,13 +32,13 @@ struct BoatList : ArrayRef<Boat> {
 extern f32 gPhysicsTime;  // race clock
 
 ModuleTag lbl_8055FB58;
-BoatList lbl_804C109C;
+BoatList gBoats;
 
 extern "C" {
 
 void LoadBoatData(void) {
     ValueTable* t;
-    lbl_804C109C.count = 0;
+    gBoats.count = 0;
     t = TryLoadValueTable("_boat.val");
     if (t) {
         ValueNode* boats = t->FindChild("boats");
@@ -48,7 +48,7 @@ void LoadBoatData(void) {
         SafeSprintf(name, sizeof(name), "boat%d", i++);
         node = boats->FindChild(name);
         while (node) {
-            Boat* b = lbl_804C109C.Next();
+            Boat* b = gBoats.Next();
             b->model = mrModelLoad(node->GetValue("model"), 0, 0);
             b->pos = node->GetVec3("pt");
             b->phase = GetRandomFloatInRange(0, 0.0f, 10.0f);
@@ -61,15 +61,15 @@ void LoadBoatData(void) {
 
 void UnloadBoatModels(void) {
     int i;
-    for (i = 0; i < lbl_804C109C.count; i++) {
-        mrModelUnload(lbl_804C109C.data[i].model);
+    for (i = 0; i < gBoats.count; i++) {
+        mrModelUnload(gBoats.data[i].model);
     }
-    lbl_804C109C.count = 0;
+    gBoats.count = 0;
 }
 
 void UpdateBoatTransforms(void) {
-    for (int i = 0; i < lbl_804C109C.count; i++) {
-        Boat b = lbl_804C109C.data[i];
+    for (int i = 0; i < gBoats.count; i++) {
+        Boat b = gBoats.data[i];
         ValMatrix m;
         Mtx33 rot;
         ValVec3 ang;

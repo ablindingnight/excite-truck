@@ -554,7 +554,7 @@ static inline RVec3 PredictPos(const RigidBody* b, f32 k) {
 }
 
 void Ball::PickDrop(f32* xz, s16* h) {
-    if (fn_801769CC()->type & 0x10000) {
+    if (GetPhysicsRaceOpts()->type & 0x10000) {
         RigidBody* b = (RigidBody*)GetRaceCarRec(car);
         RVec3 p = PredictPos(b, 2.0f);
         f32 c = 10.0f;

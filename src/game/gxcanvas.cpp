@@ -58,22 +58,22 @@ ModuleTag lbl_8055FBB0;
 static const u16 lbl_8055FBB8 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FBBA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FBBC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-extern const u32 lbl_8055FBC0 = gxColor(0, 0, 0);
+extern const u32 gColorBlack = gxColor(0, 0, 0);
 extern const u32 lbl_8055FBC4 = gxColor(0, 0, 0xFF);
 extern const u32 lbl_8055FBC8 = gxColor(0, 0x7F, 0);
 extern const u32 lbl_8055FBCC = gxColor(0, 0x7F, 0x7F);
 extern const u32 lbl_8055FBD0 = gxColor(0x7F, 0, 0);
 extern const u32 lbl_8055FBD4 = gxColor(0x7F, 0, 0x7F);
 extern const u32 lbl_8055FBD8 = gxColor(0x7F, 0x7F, 0);
-extern const u32 lbl_8055FBDC = gxColor(0x7F, 0x7F, 0x7F);
-extern const u32 lbl_8055FBE0 = gxColor(0x40, 0x40, 0x40);
+extern const u32 gColorGray = gxColor(0x7F, 0x7F, 0x7F);
+extern const u32 gColorDarkGray = gxColor(0x40, 0x40, 0x40);
 extern const u32 lbl_8055FBE4 = gxColor(0, 0, 0xFF);
 extern const u32 lbl_8055FBE8 = gxColor(0, 0xFF, 0);
 extern const u32 lbl_8055FBEC = gxColor(0, 0xFF, 0xFF);
 extern const u32 lbl_8055FBF0 = gxColor(0xFF, 0, 0);
 extern const u32 lbl_8055FBF4 = gxColor(0xFF, 0, 0xFF);
 extern const u32 lbl_8055FBF8 = gxColor(0xFF, 0xFF, 0);
-extern const u32 lbl_8055FBFC = gxColor(0xFF, 0xFF, 0xFF);
+extern const u32 gColorWhite = gxColor(0xFF, 0xFF, 0xFF);
 gxCanvas* gCurrentCanvas;
 
 // Default canvas format (vidsetup writes it). 8-aligned type: retail .sdata keeps the "canvas" literal at +8,

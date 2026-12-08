@@ -650,7 +650,7 @@ u8 lbl_8055F330;   // track scene mode
 f32 lbl_8055F334;  // frame time
 f32 lbl_8055F338;  // total time
 s32 gResourceLoaderCount;  // loader count
-s32 lbl_8055F340;  // view count
+s32 gCarUIViewCount;  // view count
 u8 lbl_8055F344;
 u8 lbl_8055F345;
 u8 lbl_8055F346;
@@ -1102,7 +1102,7 @@ void CarUIScreen::Unk10(void) {}
 void CarUIScreen::Unk24(void) {}
 
 void CarUIScreen::Activate(void) {
-    if (lbl_8055F340 == 0) {
+    if (gCarUIViewCount == 0) {
         LoadResourceFiles(mode);
     }
     if (lbl_8055F330) {
@@ -1115,8 +1115,8 @@ void CarUIScreen::Activate(void) {
             bg = mrModelLoad("cc_back.mod", 0, 0);
         }
     }
-    index = lbl_8055F340;
-    lbl_8055F340++;
+    index = gCarUIViewCount;
+    gCarUIViewCount++;
     lbl_80498E28[index] = this;
     pitch = 0.197f;
     yaw = 2.452f;
@@ -1142,7 +1142,7 @@ void CarUIScreen::Deactivate(void) {
     loading[0] = 0;
     loadName[0] = 0;
     carName[0] = 0;
-    if (--lbl_8055F340 == 0) {
+    if (--gCarUIViewCount == 0) {
         fn_8025567C();
     }
 }
@@ -1226,7 +1226,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         sqrt(2.0);
         if (index == 0) {
             fn_802AB9E0(lbl_8055F338);
-            for (int i = 0; i < lbl_8055F340; i++) {
+            for (int i = 0; i < gCarUIViewCount; i++) {
                 if (lbl_80498E28[i]->shine) {
                     Vec off;
                     off.x = 0.0f;

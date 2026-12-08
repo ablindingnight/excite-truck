@@ -44,13 +44,13 @@ struct IdentField {
 
 ModuleTag lbl_8055D458;
 s32 lbl_8055D460;
-s32 lbl_8055D464;
+s32 gIdentFieldCount;
 void* gIdentInfoPtr;
 IdentInfo* gIdentInfoData;
 u8 lbl_8055D470;
 u32 gIdentInfoSize = sizeof(IdentInfo);
 IdentCallback lbl_8034F628[10];
-IdentField lbl_8034F650[4];
+IdentField gIdentFields[4];
 
 void IdentResetAll(void);
 void IdentSelectSlot(int slot);
@@ -59,14 +59,14 @@ void IdentNotify(int event);
 void IdentSaveEvent(int event);
 
 void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clear) {
-    IdentField* f = &lbl_8034F650[lbl_8055D464];
+    IdentField* f = &gIdentFields[gIdentFieldCount];
 
     f->unk0 = a;
     f->unk4 = b;
     f->ptr = ptr;
     f->size = size;
     f->clear = clear;
-    lbl_8055D464++;
+    gIdentFieldCount++;
     f->offset = gIdentInfoSize;
     gIdentInfoSize += size * NUM_SLOTS;
 }
@@ -95,7 +95,7 @@ void IdentSelectSlot(int slot) {
 
     IdentNotify(2);
     gIdentInfoData->current = slot;
-    for (i = 0, f = lbl_8034F650; i < lbl_8055D464; i++, f++) {
+    for (i = 0, f = gIdentFields; i < gIdentFieldCount; i++, f++) {
         *f->ptr = (u8*)gIdentInfoPtr + f->offset + f->size * gIdentInfoData->current;
     }
     IdentNotify(3);
@@ -123,7 +123,7 @@ void IdentClearSlot(void) {
 
     gIdentInfoData->slots[gIdentInfoData->current].state = 0;
     IdentNotify(0);
-    for (i = 0, f = lbl_8034F650; i < lbl_8055D464; f++, i++) {
+    for (i = 0, f = gIdentFields; i < gIdentFieldCount; f++, i++) {
         memset(*f->ptr, 0, f->size);
         if (f->clear != NULL) {
             f->clear();

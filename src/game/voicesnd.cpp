@@ -19,7 +19,7 @@ char* strchr(const char* s, int c);
 void* memset(void* dst, int c, size_t n);
 f32 GetEffectsVolume(void);
 f32 fn_802091CC(void);
-int GetMasterVolume(void);
+int GetSoundMode(void);
 s32 GetMilliseconds(void);
 void SetSpuOutputMode(int mode);
 void fn_802E6264(void);
@@ -64,7 +64,7 @@ extern MixerCaps lbl_80489BD0;
 extern int lbl_8055EDF8;
 extern int lbl_8055EDFC;
 extern unsigned int lbl_8055EE00;
-extern s32 lbl_8055EE08;
+extern s32 gSoundSampleCount;
 extern int gVoiceSoundPoolUsers;
 extern Pool* gVoiceSoundPool;
 extern f32 __float_epsilon[];
@@ -310,7 +310,7 @@ SoundSample lbl_8033C338 = {{0}, 1.0f};
 SoundSample* FindSoundSample(const char* name) {
     SoundSample* entry = gSoundSamples;
     int i;
-    for (i = 0; i < lbl_8055EE08; i++) {
+    for (i = 0; i < gSoundSampleCount; i++) {
         if (strcasecmp(name, entry->name) == 0) {
             return entry;
         }
@@ -326,7 +326,7 @@ void CreateVoiceSoundMixer(void) {
 }
 
 s32 GetSoundSampleCount(void) {
-    return lbl_8055EE08;
+    return gSoundSampleCount;
 }
 
 SoundSample* GetSoundSample(int i) { return &gSoundSamples[i]; }
@@ -407,7 +407,7 @@ void VoiceSoundMixer::vf2C(int arg1) {
         int index;
         for (index = 0; (item = list->GetChild(index)) != 0; index++) {
             if (strcmp(item->GetName(), "samples") == 0) {
-                SoundSample* entry = &gSoundSamples[lbl_8055EE08++];
+                SoundSample* entry = &gSoundSamples[gSoundSampleCount++];
                 SafeStrCopy(entry->name, item->GetValue("name"), sizeof(entry->name));
                 entry->volume = item->GetFloat("volume", 1.0f);
             }
@@ -424,7 +424,7 @@ void VoiceSoundMixer::vf30(int a, int b) { SpuCacheSample(a, b); }
 void VoiceSoundMixer::vf34(void* a) { LoadSpuPackage(a); }
 
 void VoiceSoundMixer::vf38(void) {
-    lbl_8055EE08 = 0;
+    gSoundSampleCount = 0;
     ReleaseSpuSamplesAndPackages();
 }
 
@@ -444,7 +444,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
         p = voices[i];
         if (p) {
             int mode = 1;
-            switch (GetMasterVolume()) {
+            switch (GetSoundMode()) {
             case 0:
                 mode = 0;
                 break;
@@ -601,7 +601,7 @@ int lbl_8055EDF8;
 int lbl_8055EDFC;
 unsigned int lbl_8055EE00;
 VoiceSoundMixer* lbl_8055EE04;
-s32 lbl_8055EE08;
+s32 gSoundSampleCount;
 int gVoiceSoundPoolUsers;
 Pool* gVoiceSoundPool;
 UnkStatic7F lbl_8055EE14;

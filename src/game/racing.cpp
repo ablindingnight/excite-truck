@@ -62,7 +62,7 @@ extern "C" {
 }  // extern "C"
 void UpdateOverheatOverlay(int);
 extern "C" {
-int fn_8027AA48(void);
+int AreRivalsEnabled(void);
 void AddDashboardTextRow(const char* text, int a, int b, int c, int flags, f32 scale);
 void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
@@ -95,7 +95,7 @@ extern u8 lbl_8055E520;
 
 int GetNumPlayers(void);
 
-extern RaceInfo* lbl_8055D350;
+extern RaceInfo* gRaceInfo;
 extern const f32 lbl_80562068;
 
 #include "game/gameoverlay.h"
@@ -232,9 +232,9 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
         box.color = -1;
     }
     fade = Ease(fade);
-    box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + fn_80011EB0(lbl_8055D350->player), fade);
+    box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + fn_80011EB0(gRaceInfo->player), fade);
     row = 0;
-    if (lbl_8055D350->active) {
+    if (gRaceInfo->active) {
         if (showLaps) {
             TextElem* it = layout->Find("laps_to_go_title");
             if (it) {
@@ -250,7 +250,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
                 item = *it;
                 item.pos.x = box.pos.x + box.w;
                 item.pos.y = box.pos.y + box.h * row;
-                PrintInt(&item, lbl_8055D350->info->laps - lbl_8055D350->stats->lap + 1);
+                PrintInt(&item, gRaceInfo->info->laps - gRaceInfo->stats->lap + 1);
             }
         } else {
             TextElem* it = layout->Find("laps_to_go_last_lap");
@@ -351,18 +351,18 @@ RacingOverlay::~RacingOverlay(void) {
 
 void RacingOverlay::Draw(void) {
     if (unk8) {
-        if (lbl_8055D350->time - lbl_8055D350->info->start < lbl_80562068 - 0.25f) {
+        if (gRaceInfo->time - gRaceInfo->info->start < lbl_80562068 - 0.25f) {
             SetRacingCamera(0x17, -1);
         }
     } else {
-        f32 t = lbl_8055D350->info->time;
+        f32 t = gRaceInfo->info->time;
         int show = 0;
         int ok;
         int draw;
         if ((t > 0.25f && t < 10.0f) || t > 99.0f) {
             show = 1;
         }
-        ok = !(lbl_8055D350->truck->raceFlags & 0x20);
+        ok = !(gRaceInfo->truck->raceFlags & 0x20);
         draw = 0;
         if (show && ok) {
             draw = 1;
@@ -373,15 +373,15 @@ void RacingOverlay::Draw(void) {
     }
 }
 
-void RacingOverlay::Enter(void) { speed = lbl_8055D350->truck->speedXZ; }
+void RacingOverlay::Enter(void) { speed = gRaceInfo->truck->speedXZ; }
 
 void RacingOverlay::UpdateSpeed(void) {
     f32 k;
-    unkC = lbl_8055D350->truck->f34;
-    k = 0.44444445f * ((f32)fabs(speed - lbl_8055D350->truck->speedXZ) / 10.0f);
+    unkC = gRaceInfo->truck->f34;
+    k = 0.44444445f * ((f32)fabs(speed - gRaceInfo->truck->speedXZ) / 10.0f);
     k = MinF(1.0f, k);
     k = MaxF(k, 0.05f);
-    speed = Lerp(speed, lbl_8055D350->truck->speedXZ, k);
+    speed = Lerp(speed, gRaceInfo->truck->speedXZ, k);
 }
 
 void RacingOverlay::DrawLapInfo(void) {
@@ -395,37 +395,37 @@ void RacingOverlay::DrawLapInfo(void) {
 
     label1[0] = 0;
     label2[0] = 0;
-    ri = lbl_8055D350;
+    ri = gRaceInfo;
     if (ri->mode != 1) {
         strcpy(title, "Lap  Info");
-        if (lbl_8055D350->stats->best > 0.1f) {
+        if (gRaceInfo->stats->best > 0.1f) {
             strcpy(label1, "Best:");
-            time1 = lbl_8055D350->stats->best;
+            time1 = gRaceInfo->stats->best;
         }
     }
-    if (lbl_8055D350->stats->last > 0.1f &&
-        (lbl_8055D350->mode != 1 || lbl_8055D350->info->laps > 1)) {
+    if (gRaceInfo->stats->last > 0.1f &&
+        (gRaceInfo->mode != 1 || gRaceInfo->info->laps > 1)) {
         strcpy(label2, "LAST:");
-        time2 = lbl_8055D350->stats->last;
+        time2 = gRaceInfo->stats->last;
     }
-    if (lbl_8055D350->stats->state == 3) {
-        if (lbl_8055D350->mode != 1) {
+    if (gRaceInfo->stats->state == 3) {
+        if (gRaceInfo->mode != 1) {
             strcpy(title, "RACE  OVER");
         } else {
             strcpy(title, "LAP  INFO");
             strcpy(label1, "QUALIFY  TIME:");
-            time1 = lbl_8055D350->stats->best;
+            time1 = gRaceInfo->stats->best;
         }
-    } else if (lbl_8055D350->mode == 1) {
+    } else if (gRaceInfo->mode == 1) {
         strcpy(title, "QUALIFY");
-    } else if (lbl_8055D350->stats->lap == lbl_8055D350->info->laps ||
-               lbl_8055D350->info->leaderLap >= lbl_8055D350->info->laps) {
+    } else if (gRaceInfo->stats->lap == gRaceInfo->info->laps ||
+               gRaceInfo->info->leaderLap >= gRaceInfo->info->laps) {
         strcpy(title, "LAST  LAP");
         showLaps = 0;
     }
     if (IsTimedLap()) {
-        time1 = lbl_8055D350->stats->state == 3 ? lbl_8055D350->stats->last
-                                                : lbl_8055D350->stats->lapTime;
+        time1 = gRaceInfo->stats->state == 3 ? gRaceInfo->stats->last
+                                                : gRaceInfo->stats->lapTime;
         strcpy(label1, "TIMED  LAP:");
     }
     DrawTimerBox(fade, title, showLaps, label1, time1, label2, time2);
@@ -433,27 +433,27 @@ void RacingOverlay::DrawLapInfo(void) {
 
 void RacingOverlay::DrawTimedLap(void) {
     DrawTimerBox(fade, "LAP  INFO", 0, "TIMED  LAP",
-                 lbl_8055D350->stats->state == 3 ? lbl_8055D350->stats->last
-                                                 : lbl_8055D350->stats->lapTime,
+                 gRaceInfo->stats->state == 3 ? gRaceInfo->stats->last
+                                                 : gRaceInfo->stats->lapTime,
                  "", 0.0f);
 }
 
 int RacingOverlay::IsTimedLap(void) { return 0; }
 
 static inline int IsQualifying(void) {
-    return lbl_8055D350->mode == 1 && lbl_8055D350->stats->lap > 0;
+    return gRaceInfo->mode == 1 && gRaceInfo->stats->lap > 0;
 }
 
 static inline int IsLapDone(void) {
-    return lbl_8055D350->stats->last > 1.0f || lbl_8055D350->stats->lap == lbl_8055D350->info->laps;
+    return gRaceInfo->stats->last > 1.0f || gRaceInfo->stats->lap == gRaceInfo->info->laps;
 }
 
 static inline int HasLap(int q) { return IsLapDone() || q; }
 
-static inline int JustFinished(int q) { return HasLap(q) && lbl_8055D350->stats->lapTime < 5.0f; }
+static inline int JustFinished(int q) { return HasLap(q) && gRaceInfo->stats->lapTime < 5.0f; }
 
 int RacingOverlay::ShowLapInfo(void) {
-    RaceInfo* race = lbl_8055D350;
+    RaceInfo* race = gRaceInfo;
     int q = IsQualifying();
     return JustFinished(q) || race->stats->lap > race->info->laps;
 }
@@ -506,62 +506,62 @@ void RacingOverlay::UpdateLapInfo(void) {
 
 void RacingOverlay::Update(void) {
     int i;
-    if (!lbl_8055D350->flags) {
+    if (!gRaceInfo->flags) {
         return;
     }
-    if (lbl_8055D350->view != view) {
+    if (gRaceInfo->view != view) {
         Enter();
     }
-    view = lbl_8055D350->view;
-    if (fn_8026B0C0(lbl_8055D350->player)) {
+    view = gRaceInfo->view;
+    if (fn_8026B0C0(gRaceInfo->player)) {
         if (GetGameMode()->vf58()) {
-            DrawBoostGauge(lbl_8055D350->player);
+            DrawBoostGauge(gRaceInfo->player);
         }
         return;
     }
-    if (lbl_8055D350->player == 0) {
+    if (gRaceInfo->player == 0) {
         UpdateDashHelper();
     }
     {
-        RaceInfo* ri = lbl_8055D350;
+        RaceInfo* ri = gRaceInfo;
         int hidden = 0;
         if (ri->view == GetViewCar(ri->player) && fn_801E89C8(ri->player)) {
             hidden = 1;
         }
-        fn_801E87A8();
-        if (!hidden && (lbl_8055D350->flags & 8)) {
+        GetWorldRaceOpts();
+        if (!hidden && (gRaceInfo->flags & 8)) {
             if (!IsEscapeMenuActive()) {
                 UpdateSpeed();
             }
-            if (lbl_8055D350->event->type & 0x80000) {
+            if (gRaceInfo->event->type & 0x80000) {
                 DrawHeat();
-                UpdateOverheatOverlay(lbl_8055D350->view);
+                UpdateOverheatOverlay(gRaceInfo->view);
             }
         }
     }
-    if (lbl_8055D350->flags & 2) {
-        DrawLayoutTextF(layout, "place_numerator", "%d", lbl_8055D350->stats->pos);
-        DrawLayoutTextF(layout, "place_suffix", "%s", GetOrdinalSuffix(lbl_8055D350->stats->pos));
+    if (gRaceInfo->flags & 2) {
+        DrawLayoutTextF(layout, "place_numerator", "%d", gRaceInfo->stats->pos);
+        DrawLayoutTextF(layout, "place_suffix", "%s", GetOrdinalSuffix(gRaceInfo->stats->pos));
     }
-    if (lbl_8055D350->flags & 1) {
-        int total = lbl_8055D350->info->laps;
-        int lap = lbl_8055D350->stats->lap > 1 ? lbl_8055D350->stats->lap : 1;
+    if (gRaceInfo->flags & 1) {
+        int total = gRaceInfo->info->laps;
+        int lap = gRaceInfo->stats->lap > 1 ? gRaceInfo->stats->lap : 1;
         DrawLapCounter(layout, lap < total ? lap : total, total, 1);
     }
-    if (lbl_8055D350->flags & 0x10) {
-        CarDrawState* t = lbl_8055D350->truck;
+    if (gRaceInfo->flags & 0x10) {
+        CarDrawState* t = gRaceInfo->truck;
         const char* text = "DAMAGE";
         int r = 100.0f * (1.0f - t->damage[0]);
         int g = 100.0f * (1.0f - t->damage[1]);
         int b = 100.0f * (1.0f - t->damage[2]);
-        if (fn_8027AA48()) {
+        if (AreRivalsEnabled()) {
             AddDashboardTextRow(text, r, g, b, 7, 1.0f);
         } else {
             AddDashboardRow(text, r, g, 6, 1.0f);
         }
     }
-    if (lbl_8055D350->flags & 0x20) {
-        WView* hits = &fn_801E7E34()->views[lbl_8055D350->player];
+    if (gRaceInfo->flags & 0x20) {
+        WView* hits = &GetWorld()->views[gRaceInfo->player];
         WorldHitInfo* hit = hits->hits;
         int j;
         for (j = 0; j < 4; j++, hit++) {
@@ -574,25 +574,25 @@ void RacingOverlay::Update(void) {
             }
         }
     }
-    if ((lbl_8055D350->flags & 0x40) && lbl_8055D350->numViews < 3) {
+    if ((gRaceInfo->flags & 0x40) && gRaceInfo->numViews < 3) {
         UpdateLapInfo();
     }
     {
         int warned = 0;
-        if ((lbl_8055D350->flags & 0x600) && DrawWarnings()) {
+        if ((gRaceInfo->flags & 0x600) && DrawWarnings()) {
             warned = 1;
         }
         if (fn_801E89EC() == 1 && !warned) {
             DrawTryAgain();
         }
     }
-    if ((lbl_8055D350->flags & 0x2000) && lbl_8055D350->numViews == 1) {
+    if ((gRaceInfo->flags & 0x2000) && gRaceInfo->numViews == 1) {
         DrawStandings();
     }
-    if ((lbl_8055D350->flags & 0x4000) && fn_80144F2C()) {
+    if ((gRaceInfo->flags & 0x4000) && fn_80144F2C()) {
         DrawScore();
     }
-    if (lbl_8055D350->flags & 0x1000) {
+    if (gRaceInfo->flags & 0x1000) {
         if (map) {
             GartElem* box = layout->FindBox("track_map");
             if (box) {
@@ -601,7 +601,7 @@ void RacingOverlay::Update(void) {
                 LayoutToScreenPos(&x, &y, box->pos.x, box->pos.y, box->elemJust);
                 DrawTrackMap(map, x, y, box->w, box->h);
             }
-        } else if (lbl_8055D350->player == 0) {
+        } else if (gRaceInfo->player == 0) {
             DrawProgress();
         }
     }
@@ -610,11 +610,11 @@ void RacingOverlay::Update(void) {
 
 int RacingOverlay::DrawWarnings(void) {
     int wrong;
-    if ((lbl_8055D350->flags & 0x400) && (lbl_8055D350->truck->raceFlags & 0x10)) {
+    if ((gRaceInfo->flags & 0x400) && (gRaceInfo->truck->raceFlags & 0x10)) {
         DrawTextElemDefault(layout->Find("reset"));
     }
     wrong = 0;
-    if ((lbl_8055D350->stats->flags & 4) && (lbl_8055D350->flags & 0x200)) {
+    if ((gRaceInfo->stats->flags & 4) && (gRaceInfo->flags & 0x200)) {
         wrong = 1;
     }
     if (wrong) {
@@ -641,7 +641,7 @@ void RacingOverlay::DrawProgress(void) {
     f32 total;
     int i;
 
-    if (lbl_8055D350->numViews == 1) {
+    if (gRaceInfo->numViews == 1) {
         y = 210.0f;
     } else {
         y = GetScreenBottom();
@@ -663,7 +663,7 @@ void RacingOverlay::DrawProgress(void) {
 
 void RacingOverlay::DrawStandings(void) {
     int n = GetHumanPlayerCount();
-    int place = lbl_8055D350->stats->pos;
+    int place = gRaceInfo->stats->pos;
     int before = 2;
     int after = 2;
     int i;
@@ -680,14 +680,14 @@ void RacingOverlay::DrawStandings(void) {
     i = place - before;
     after = after < 0 ? 0 : after;
     y = 85.0f;
-    for (i = i < 1 ? 1 : i; i < lbl_8055D350->stats->pos; i++) {
+    for (i = i < 1 ? 1 : i; i < gRaceInfo->stats->pos; i++) {
         DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.name);
         y -= 20.0f;
     }
-    DrawFormattedString(-0x100, 9, "%d. %s", 1.0f, -280.0f, y, lbl_8055D350->stats->pos,
-                lbl_8055D350->racer->setup.name);
+    DrawFormattedString(-0x100, 9, "%d. %s", 1.0f, -280.0f, y, gRaceInfo->stats->pos,
+                gRaceInfo->racer->setup.name);
     y -= 20.0f;
-    for (i = lbl_8055D350->stats->pos + 1; i <= lbl_8055D350->stats->pos + after && i <= GetHumanPlayerCount();
+    for (i = gRaceInfo->stats->pos + 1; i <= gRaceInfo->stats->pos + after && i <= GetHumanPlayerCount();
          i++) {
         DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.name);
         y -= 20.0f;
@@ -697,10 +697,10 @@ void RacingOverlay::DrawStandings(void) {
 void RacingOverlay::DrawScore(void) {
     u8 a;
     u8 b;
-    int score0 = fn_80144F34(lbl_8055D350->view, 0, &a);
-    int score1 = fn_80144F34(lbl_8055D350->view, 1, &b);
-    f32 x = GetPlayerViewRight(lbl_8055D350->player) - 60.0f;
-    f32 y = GetPlayerViewTop(lbl_8055D350->player) - 314.0f;
+    int score0 = fn_80144F34(gRaceInfo->view, 0, &a);
+    int score1 = fn_80144F34(gRaceInfo->view, 1, &b);
+    f32 x = GetPlayerViewRight(gRaceInfo->player) - 60.0f;
+    f32 y = GetPlayerViewTop(gRaceInfo->player) - 314.0f;
     DrawArtPictureRect(uiArt, x, y, 0.0f, 60.0f, 45.0f, 3, -1);
     DrawFormattedString(-0x100, 10, "%d", 0.94f, x - 10.0f, y, score0);
     DrawFormattedString(-0x100, 10, "%d", 0.94f, x - 10.0f, y - 22.5f, score1);
@@ -847,8 +847,8 @@ void RacingOverlay::DrawHeat(void) {
     f32 heat;
     f32 start = DegToRad(225.0f);
     f32 end = DegToRad(45.0f);
-    heat = lbl_8055D350->truck->heat;
-    int on = (f32)fmod(lbl_8055D350->time, 1.0) > 0.5f;
+    heat = gRaceInfo->truck->heat;
+    int on = (f32)fmod(gRaceInfo->time, 1.0) > 0.5f;
     int blink = 0;
     GartElem* box;
     TextElem* label;
@@ -859,7 +859,7 @@ void RacingOverlay::DrawHeat(void) {
     DrawLayoutArt(layout, "temp_icon", zoneArt, 3);
     box = layout->FindBox("temp_pie");
     if (box) {
-        if (blink || lbl_8055D350->truck->overheat > 0.0f) {
+        if (blink || gRaceInfo->truck->overheat > 0.0f) {
             DrawOverlayArc(box->pos.x, box->pos.y, box->w, box->h, box->color, Round(80.0f * heat), start,
                         (end - start) / 80.0f, zoneTex, 0.5f, 0.0f, 1.0859375f, 0.5859375f);
         } else {
@@ -888,7 +888,7 @@ void RacingOverlay::DrawHeat(void) {
 }
 
 int RacingOverlay::DrawTryAgain(void) {
-    int on = (f32)fmod(lbl_8055D350->time, 1.0) > 0.5f;
+    int on = (f32)fmod(gRaceInfo->time, 1.0) > 0.5f;
     if (on && lbl_8055E520) {
         GetPlayerViewCenterX(0);
         WrapAndAddTextRows("Please try again", 12);

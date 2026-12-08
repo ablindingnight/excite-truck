@@ -213,7 +213,7 @@ void InitializeCarDamage(u8* p, u8* desc) {
         ((CarBody*)p)->f5F4 = (f32)__fabs(((CarBody*)p)->f314);
     }
     if (((CarBody*)p)->f1F0 == 0x50) {
-        ValueNode* t = ((EventInfo*)GetEvent(fn_801769CC()->event))->node;
+        ValueNode* t = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node;
         ((CarBody*)p)->f5F4 = ((CarBody*)p)->f5F4 * t->GetFloat("player_damage_tweak", 1.0f);
     }
     ((CarBody*)p)->f5F4 *= 0.5f;
@@ -330,7 +330,7 @@ void UpdateHingedParts(u8* p) {
                 s->angle = 1.0f;
                 s->spin = MinF(s->spin, 0.0f);
             } else if (s->angle < 0.044999998f) {
-                if ((fn_801769CC()->type & 0x4000) && s->spin < 0.0f && RandomInt(4, 10) < 1) {
+                if ((GetPhysicsRaceOpts()->type & 0x4000) && s->spin < 0.0f && RandomInt(4, 10) < 1) {
                     s->angle = 0.0f;
                     s->spin = 0.0f;
                     s->state = 0;
@@ -376,7 +376,7 @@ void UpdateHingedParts(u8* p) {
             MulVec(&er, &e, &s->on->rot);
             m.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
-            if (fn_801769CC()->flags & 2) {
+            if (GetPhysicsRaceOpts()->flags & 2) {
                 DFrame cf = *(DFrame*)(p + 0x70);
                 DmgScale3(&cf.rot.m[0], -1.0f);
                 ComposeFrameTransform(&s->cur, &cf, (DFrame*)&m);
@@ -850,7 +850,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     }
     da = *at;
     f32 mag = PSVECMag((const Vec*)di.v);
-    if (!(fn_801769CC()->type & 0x4000) && ((CarBody*)p)->f2690 < 0.001f) {
+    if (!(GetPhysicsRaceOpts()->type & 0x4000) && ((CarBody*)p)->f2690 < 0.001f) {
         if (mag < 1500.0f) {
             return;
         }
@@ -884,7 +884,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                 return;
             }
         }
-        if (fn_801769CC()->type == 0x180304 && ((CarBody*)p)->f1F0 == 0x50 && other >= 0) {
+        if (GetPhysicsRaceOpts()->type == 0x180304 && ((CarBody*)p)->f1F0 == 0x50 && other >= 0) {
             return;
         }
         ResetRaceCarState(p);
@@ -1012,7 +1012,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         }
     }
     f32 was = ((CarBody*)p)->f2690;
-    if (fn_801769CC()->type & 0x4000) {
+    if (GetPhysicsRaceOpts()->type & 0x4000) {
         int hit = 0;
         s32 st = ((CarBody*)p)->a268C;
         if (st == 0) {

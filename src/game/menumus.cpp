@@ -48,7 +48,7 @@ struct MusicTrack {
 ModuleTag lbl_8055EE30;
 Sound2D* gGoalLineSound;  // goal line sting
 s32 lbl_8055EE3C;       // race end time
-u8 lbl_8055EE40;        // paused
+u8 gRaceMusicPaused;        // paused
 u8 lbl_8055EE41;        // track song loaded
 u8 lbl_8055EE42;        // pre-race song loaded
 u8 lbl_8055EE43;        // post-race song loaded
@@ -56,8 +56,8 @@ u8 lbl_8055EE44;        // race over
 u8 lbl_8055EE45;        // loading seen
 u8 lbl_8055EE46;
 f32 lbl_8055EE48;  // music volume
-f32 lbl_8055EE4C;  // fade
-f32 lbl_8055EE50;  // fade target
+f32 gRaceMusicFade;  // fade
+f32 gRaceMusicFadeTarget;  // fade target
 f32 lbl_8055EE54;  // post-race duck
 u8 lbl_8055EE58;   // muted
 MusicTrack gRaceMusicTracks[3];
@@ -68,9 +68,9 @@ const char* lbl_8055B5D4 = "mus_postrace.sng";
 extern "C" {
 
 void UpdateMusicVolume(void) {
-    f32 v = lbl_8055EE48 * lbl_8055EE4C;
+    f32 v = lbl_8055EE48 * gRaceMusicFade;
     if (lbl_8055EE58) {
-        if (lbl_8055EE40) {
+        if (gRaceMusicPaused) {
             v = 0.2f * v;
         }
         fn_80210510(v);
@@ -90,7 +90,7 @@ void UpdateMusicVolume(void) {
         for (int i = 0; i < 3; i++) {
             for (int part = 0; part < 1; part++) {
                 if (gRaceMusicTracks[i].snd[part]) {
-                    gRaceMusicTracks[i].snd[part]->SetVolume(lbl_8055EE40 ? 0.2f * music : music);
+                    gRaceMusicTracks[i].snd[part]->SetVolume(gRaceMusicPaused ? 0.2f * music : music);
                 }
             }
         }
@@ -114,10 +114,10 @@ struct HeapGuard {
 };
 
 void LoadMusicTracks(void) {
-    lbl_8055EE40 = 0;
+    gRaceMusicPaused = 0;
     lbl_8055EE48 = GetMenuMusicVolume();
-    lbl_8055EE4C = 1.0f;
-    lbl_8055EE50 = 1.0f;
+    gRaceMusicFade = 1.0f;
+    gRaceMusicFadeTarget = 1.0f;
     lbl_8055EE54 = 1.0f;
     for (int i = 0; i < 3; i++) {
         MusicTrack* t = &gRaceMusicTracks[i];
@@ -188,11 +188,11 @@ void StopMusicAndCleanup(void) {
 
 void fn_8020C54C(void) {
     fn_80210444();
-    lbl_8055EE4C = 1.0f;
-    lbl_8055EE50 = 1.0f;
+    gRaceMusicFade = 1.0f;
+    gRaceMusicFadeTarget = 1.0f;
     lbl_8055EE54 = 1.0f;
     lbl_8055EE48 = GetMenuMusicVolume();
-    lbl_8055EE40 = 0;
+    gRaceMusicPaused = 0;
     lbl_8055EE44 = 0;
     lbl_8055EE3C = 0;
     lbl_8055EE45 = 0;
@@ -204,7 +204,7 @@ void UpdateMusicState(void) {
         LoadMusicTracks();
     }
     lbl_8055EE58 = fn_802104B8();
-    lbl_8055EE40 = IsEscapeMenuActive();
+    gRaceMusicPaused = IsEscapeMenuActive();
     MusicTrack* t;
     int pre;
     int loading = 0;
@@ -253,8 +253,8 @@ void UpdateMusicState(void) {
             lbl_8055EE54 = Lerp(1.0f, 0.0f, k);
         }
     }
-    f32 d = MaxF(MinF(0.2f, lbl_8055EE50 - lbl_8055EE4C), -0.2f);
-    lbl_8055EE4C = MaxF(MinF(1.0f, lbl_8055EE4C + d), 0.0f);
+    f32 d = MaxF(MinF(0.2f, gRaceMusicFadeTarget - gRaceMusicFade), -0.2f);
+    gRaceMusicFade = MaxF(MinF(1.0f, gRaceMusicFade + d), 0.0f);
     UpdateMusicVolume();
     t = gRaceMusicTracks;
     for (int i = 0; i < 3; i++, t++) {
@@ -289,14 +289,14 @@ void fn_8020C8F8(void) {}
 
 void fn_8020C8FC(void) {}
 
-void SetPauseState(u8 paused) { lbl_8055EE40 = paused; }
+void SetPauseState(u8 paused) { gRaceMusicPaused = paused; }
 
 void SetMenuMusicVolume(f32 volume) {
     lbl_8055EE48 = volume;
     UpdateMusicVolume();
 }
 
-void fn_8020C910(f32 target) { lbl_8055EE50 = target; }
+void SetRaceMusicFadeTarget(f32 target) { gRaceMusicFadeTarget = target; }
 
 void fn_8020C918(int) {}
 

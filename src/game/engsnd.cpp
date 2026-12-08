@@ -85,7 +85,7 @@ extern "C" void UpdateEngineSoundFade(void);
 const char* gDefaultEngineSoundName = "Mus68.val";  // default engine sound file
 f32 lbl_8055B4FC = 0.63f;               // engine volume
 ModuleTag lbl_8055EDB0;
-f32 lbl_8055EDB8;  // engine fade
+f32 gEngineSoundFade;  // engine fade
 s32 lbl_8055EDBC;  // engine sounds
 static UnkStatic123 lbl_804892A8;
 
@@ -157,7 +157,7 @@ public:
 /* Helper name unproven */
 inline void EngineSound::Register(void) {
     if (lbl_8055EDBC == 0) {
-        lbl_8055EDB8 = 0.0f;
+        gEngineSoundFade = 0.0f;
         RegisterBackgroundTask(UpdateEngineSoundFade, "engsnd");
     }
     lbl_8055EDBC++;
@@ -178,9 +178,9 @@ void UpdateEngineSoundFade(void) {
         quiet = 1;
     }
     if (quiet) {
-        lbl_8055EDB8 = MaxF(0.0f, lbl_8055EDB8 - 1.0f / 59.94f);
+        gEngineSoundFade = MaxF(0.0f, gEngineSoundFade - 1.0f / 59.94f);
     } else {
-        lbl_8055EDB8 = MinF(lbl_8055B4FC, lbl_8055EDB8 + 1.0f / 59.94f);
+        gEngineSoundFade = MinF(lbl_8055B4FC, gEngineSoundFade + 1.0f / 59.94f);
     }
 }
 
@@ -218,7 +218,7 @@ inline void EngineSound::UpdateSample(f32 r, EngineSample* e, f32 t, f32 vol) {
     }
     f32 sb = Smooth(b);
     f32 gb = sb * e->throttle.gain;
-    const struct { f32 value; } masterGain = {lbl_8055EDB8 * ga};
+    const struct { f32 value; } masterGain = {gEngineSoundFade * ga};
     f32 level = masterGain.value * gb;
     e->snd->PlayLoop();
     f32 pitch = r * e->invRpm;

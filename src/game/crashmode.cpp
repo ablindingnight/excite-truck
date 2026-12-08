@@ -37,7 +37,7 @@ f32 fn_80176A2C(void);
 f32 GetWorldTime(void);
 f32 GetWidescreenScale(void);
 int IsTutorialDone(void);
-int fn_80179650(void);
+int GetPhysPlayerCount(void);
 int IsCarRacing(int car);
 int IsPhysicsPaused(void);
 int GetViewCount(void);
@@ -46,7 +46,7 @@ GameUI* GetGameMode(void);
 void RegisterUpdatable(class Updatable* u);  // register
 void DecrementUpdatableCount(class Updatable* u);  // unregister
 extern RaceCarRec* gCarBodies[8];
-extern s32 lbl_8055E4D0;  // number of cars
+extern s32 gCarBodyCount;  // number of cars
 extern f32 gPhysicsTime;  // race time
 extern s32 gScreenWidth;  // screen width
 extern f32 __float_epsilon[];
@@ -86,7 +86,7 @@ inline Updatable::~Updatable(void) { DecrementUpdatableCount(this); }
 namespace {
 class CrashMode;
 }
-extern CrashMode* lbl_8055EA04;
+extern CrashMode* gCrashMode;
 extern f32 lbl_8055AE30;
 extern f32 lbl_8055AE34;
 extern f32 lbl_8055AE38;
@@ -125,7 +125,7 @@ public:
     void PumpStep(CrashState* s, RaceCarRec* rc, f32 since, f32 window, f32 now, int& done);
 public:
     CrashMode(void) {
-        lbl_8055EA04 = this;
+        gCrashMode = this;
         layout = LoadOverlayLayout("crashlyt.val");
         boostTex = LoadTextureByName("boost1.tex", 0);
         zoneTex = LoadTextureByName("zonetex.tex", 0);
@@ -179,7 +179,7 @@ public:
 
 ModuleTag lbl_8055E9F8;
 UnkStatic7F lbl_8055EA00;
-CrashMode* lbl_8055EA04;
+CrashMode* gCrashMode;
 f32 lbl_8055AE30 = 2.0f;
 f32 lbl_8055AE34 = 1.0f;
 f32 lbl_8055AE38 = 100.0f;
@@ -193,7 +193,7 @@ static inline f32 Max2(f32 a, f32 b) {
     }
     return r;
 }
-static inline int IsTutorialCrash(void) { return fn_801769CC()->type == 0x180201; }
+static inline int IsTutorialCrash(void) { return GetPhysicsRaceOpts()->type == 0x180201; }
 
 inline RaceCarRec* Car(int i);
 inline void DrawArt(ArtElem* e, s32 tex);
@@ -246,7 +246,7 @@ int DrawBoostGauge(int view) {
     f32 left;
     f32 fade;
     f32 fill;
-    m = lbl_8055EA04;
+    m = gCrashMode;
     car = GetViewCar(view);
     if (NearZero(Car(car)->F2690())) {
         return 0;
@@ -310,7 +310,7 @@ int DrawBoostGauge(int view) {
         f32 k = SmoothStepSigned(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
         LayoutBoost(m->layout->Find("boost_out"), m->layout->Find("boost_text"), k);
     }
-    fn_801769CC();
+    GetPhysicsRaceOpts();
     return 1;
 }
 
@@ -336,7 +336,7 @@ inline RaceCarRec* Car(int i) { return gCarBodies[i]; }
 extern "C" {
 
 void CalculateCrashDamage(int car) {
-    CrashState* s = &lbl_8055EA04->cars[car];
+    CrashState* s = &gCrashMode->cars[car];
     RaceCarRec* rc = gCarBodies[car];
     s->pump = 0.15f;
     s->elapsed = 0.0f;
@@ -353,9 +353,9 @@ void HandleWhiteoutEffect(void) {
     GartElem* e;
     f32 left;
     CrashMode* m;
-    m = lbl_8055EA04;
+    m = gCrashMode;
     car = GetViewCar(0);
-    if (fn_80179650() == 1 && IsCarRacing(car) && !IsPhysicsPaused() && !IsTutorialDone()) {
+    if (GetPhysPlayerCount() == 1 && IsCarRacing(car) && !IsPhysicsPaused() && !IsTutorialDone()) {
         dur = lbl_8055AE40 / 3.0f;
         f32 x = 0.1f + (dur - (GetWorldTime() - m->cars[car].time));
         left = 0.0f;
@@ -388,7 +388,7 @@ CrashMode::~CrashMode(void) {
     gxForgetTexture(tapTex);
     gxForgetTexture(zoneTex);
     gxForgetTexture(boostTex);
-    lbl_8055EA04 = 0;
+    gCrashMode = 0;
     delete layout;
 }
 
@@ -397,7 +397,7 @@ void CrashMode::vf0C(void) {}
 void CrashMode::vf18(void) {}
 
 void CrashMode::vf10(void) {
-    for (int i = 0; i < lbl_8055E4D0; i++) {
+    for (int i = 0; i < gCarBodyCount; i++) {
         CrashState* s = &cars[i];
         s->boosted = 0;
         s->time = -100.0f;
@@ -412,7 +412,7 @@ void CrashMode::vf10(void) {
 /* Helper name unproven: pump boost while shaking inside the window; returns done. */
 inline void CrashMode::PumpStep(CrashState* s, RaceCarRec* rc, f32 since, f32 window, f32 now, int& done) {
     if (s->time < 0.0f && !s->boosted) {
-        if (rc->f260E && since < window && fn_80179650() == 1) {
+        if (rc->f260E && since < window && GetPhysPlayerCount() == 1) {
             s->pump += 0.1f;
             if (pumpSnd[pumpIdx] && rc->f1F0 == 0x50 && !fn_80009C84()) {
                 pumpSnd[pumpIdx]->Play();
@@ -453,10 +453,10 @@ void CrashMode::vf14(void) {
     RaceCarRec* rc;
     int done;
     CrashState* s;
-    if (fn_801769CC()->type & 0x4000) {
+    if (GetPhysicsRaceOpts()->type & 0x4000) {
         return;
     }
-    for (i = 0; i < lbl_8055E4D0; i++) {
+    for (i = 0; i < gCarBodyCount; i++) {
         rc = Car(i);
         s = &cars[i];
         if ((f32)__fabs(rc->f2690) <= __float_epsilon[0]) {

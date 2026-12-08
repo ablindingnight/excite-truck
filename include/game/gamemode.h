@@ -13,7 +13,7 @@ struct RaceCarRec;
 class IDriver;
 struct Damage;
 struct ZoneResults;
-extern "C" int GetFrameCounter(void);
+extern "C" int HasGreenFlagStarted(void);
 
 class GameUI {
 public:
@@ -132,7 +132,7 @@ public:
     virtual int vfD0(void) { return 0; }
     virtual int vfD4(int car) {
         int r = 0;
-        if (GetFrameCounter() && !vf20(car)) {
+        if (HasGreenFlagStarted() && !vf20(car)) {
             r = 1;
         }
         return r;

@@ -140,7 +140,7 @@ int GetDifficultyLevelIndex(const char* name) { return FindDifficultyLevelIndex(
 void InitializeDifficulty(void) {
     lbl_8055ED58 = 1;
     gCurrentDifficulty = NULL;
-    RaceOpts* f = fn_801E87A8();
+    RaceOpts* f = GetWorldRaceOpts();
     gCurrentDifficulty = new ("difficulty") Difficulty(f->difficulty, f->event);
 }
 

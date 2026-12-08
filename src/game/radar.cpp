@@ -26,7 +26,7 @@ int IsCarRacing(int i);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
-extern s32 lbl_8055E4D0;    // car count
+extern s32 gCarBodyCount;    // car count
 
 extern "C" void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
 
@@ -160,7 +160,7 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
     m.origin = cam->origin;
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(0x20)) {
-        for (i = lbl_8055E4D0 - 1; i >= 0; i--) {
+        for (i = gCarBodyCount - 1; i >= 0; i--) {
             car = (CarBody*)GetRaceCarRec(i);
             if (!IsCarRacing(i)) {
                 continue;

@@ -86,7 +86,7 @@ extern "C" void fn_8027953C(PlayerLook* look);
     }
 
 DriverInfo gPlayerDrivers[MAX_PLAYERS];
-VehicleInfo lbl_80357960[MAX_PLAYERS];
+VehicleInfo gPlayerVehicles[MAX_PLAYERS];
 PlayerUnk8 lbl_80357C00[MAX_PLAYERS];
 PlayerLookSlot lbl_80357C20[MAX_PLAYERS];
 
@@ -98,7 +98,7 @@ VehicleInfo* gVehicleInfoList;
 VehicleColor* lbl_8055D548;
 s32 gDriverCount;
 s32 gVehicleCount;
-s32 lbl_8055D554;
+s32 gNumPlayers;
 
 void LoadDriverLists(void);
 void ResetPlayer(int slot);
@@ -121,7 +121,7 @@ void DriverInit(void) {
     gDriverInfoList = new ("DriverInfoList") DriverInfo[MAX_DRIVERS];
     gVehicleInfoList = new ("VehicleInfoList") VehicleInfo[MAX_VEHICLES];
     LoadDriverLists();
-    lbl_8055D554 = 0;
+    gNumPlayers = 0;
     for (i = 0; i < MAX_PLAYERS; i++) {
         ResetPlayer(i);
     }
@@ -153,7 +153,7 @@ DriverInfo* GetDriver(int i) {
 DriverInfo* FindDriver(s32 id) {
     int i;
 
-    for (i = 0; i < lbl_8055D554; i++) {
+    for (i = 0; i < gNumPlayers; i++) {
         if (id == gPlayerDrivers[i].id) {
             return &gPlayerDrivers[i];
         }
@@ -174,15 +174,15 @@ VehicleInfo* GetVehicle(int i) {
     if (i < gVehicleCount) {
         return &gVehicleInfoList[i];
     }
-    return &lbl_80357960[i - gVehicleCount];
+    return &gPlayerVehicles[i - gVehicleCount];
 }
 
 VehicleInfo* FindVehicle(s32 id) {
     int i;
 
-    for (i = 0; i < lbl_8055D554; i++) {
-        if (id == lbl_80357960[i].id) {
-            return &lbl_80357960[i];
+    for (i = 0; i < gNumPlayers; i++) {
+        if (id == gPlayerVehicles[i].id) {
+            return &gPlayerVehicles[i];
         }
     }
     for (i = 0; i < gVehicleCount; i++) {
@@ -261,15 +261,15 @@ VehicleInfo* GetPlayerVehicle(int slot) {
 }
 
 int GetNumPlayers(void) {
-    return lbl_8055D554;
+    return gNumPlayers;
 }
 
 void SetNumPlayers(int n) {
-    lbl_8055D554 = n;
+    gNumPlayers = n;
 }
 
 int IsPlayerDriver(s32 id, int slot) {
-    if (slot < lbl_8055D554 && id == gPlayerDrivers[slot].id) {
+    if (slot < gNumPlayers && id == gPlayerDrivers[slot].id) {
         return 1;
     }
     return 0;
@@ -282,13 +282,13 @@ void SetPlayerDriver(s32 id, int slot) {
     p->id = id;
     p->vehicle = src->vehicle;
     p->color = src->color;
-    lbl_80357960[slot].id = PLAYER_ID;
+    gPlayerVehicles[slot].id = PLAYER_ID;
 }
 
 void SetDriverColor(s32 id, u32 color) {
     int i;
 
-    for (i = 0; i < lbl_8055D554; i++) {
+    for (i = 0; i < gNumPlayers; i++) {
         if (id == gPlayerDrivers[i].id) {
             gPlayerDrivers[i].color = color;
         }
@@ -316,7 +316,7 @@ void SetPlayer(int slot, s32 id, s32 vehicle, u32 color) {
     gPlayerDrivers[slot].id = id;
     gPlayerDrivers[slot].vehicle = FindVehicle(vehicle)->index;
     gPlayerDrivers[slot].color = color;
-    lbl_80357960[slot].id = PLAYER_ID;
+    gPlayerVehicles[slot].id = PLAYER_ID;
 }
 
 void SetPlayerName(const char* name, int slot) {
@@ -331,7 +331,7 @@ void GetPlayerLook(PlayerLook* out, s32 vehicle) {
     int found = -1;
     int i;
 
-    for (i = 0; i < lbl_8055D554 && found == -1; i++) {
+    for (i = 0; i < gNumPlayers && found == -1; i++) {
         if (vehicle == GetVehicle(GetPlayerDriver(i)->vehicle)->id) {
             found = i;
         }

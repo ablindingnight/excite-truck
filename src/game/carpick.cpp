@@ -112,12 +112,12 @@ struct CarPickScreen {
     CarIconWidget* icons[6];  // offset 0x300
 };
 
-CarPickScreen* lbl_8055F3D4;
+CarPickScreen* gCarPickScreen;
 
 static inline int AnyShown(int i) {
     for (int j = 0; j < 3; j++) {
-        if (i < lbl_8055F3D4->lists[j]->Count()) {
-            CarChoice* c = lbl_8055F3D4->lists[j]->Get(i);
+        if (i < gCarPickScreen->lists[j]->Count()) {
+            CarChoice* c = gCarPickScreen->lists[j]->Get(i);
             if (c->Unlocked() || !c->Hidden()) {
                 return 1;
             }
@@ -128,8 +128,8 @@ static inline int AnyShown(int i) {
 
 static inline int AnyUnlocked(int i) {
     for (int j = 0; j < 3; j++) {
-        if (i < lbl_8055F3D4->lists[j]->Count()) {
-            if (lbl_8055F3D4->lists[j]->Get(i)->Unlocked()) {
+        if (i < gCarPickScreen->lists[j]->Count()) {
+            if (gCarPickScreen->lists[j]->Get(i)->Unlocked()) {
                 return 1;
             }
         }
@@ -170,7 +170,7 @@ extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 
-extern s32 lbl_8055F2E8;
+extern s32 gCarIconsRefCount;
 
 
 
@@ -227,7 +227,7 @@ void InitializeCarSelectionScreen(void) {
         LoadModeEves(0x130);
     }
     CarPickScreen screen;
-    lbl_8055F3D4 = &screen;
+    gCarPickScreen = &screen;
     FillLists(&screen);
     screen.set = LoadCarIconTable();
     for (int k = 0; k < 6; k++) {
@@ -286,11 +286,11 @@ void InitializeCarSelectionScreen(void) {
         UnloadEves();
         LoadModeEves(mode);
     }
-    lbl_8055F3D4 = 0;
+    gCarPickScreen = 0;
     FreeIcons(&screen);
-    if (--lbl_8055F2E8 == 0) {
-        delete lbl_8055F2E4;
-        lbl_8055F2E4 = 0;
+    if (--gCarIconsRefCount == 0) {
+        delete gCarIcons;
+        gCarIcons = 0;
     }
 }
 
@@ -391,7 +391,7 @@ static inline void ShowBestRows(CarPickScreen* s) {
 }
 
 void fn_8025F274(u8* p) {
-    for (int i = 0; i < lbl_8055F3D4->all->Count(); i++) {
+    for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {
             UIHideGroup(i + 0x10);
         }
@@ -399,13 +399,13 @@ void fn_8025F274(u8* p) {
             UIHideGroup(i + 0x1A);
         }
     }
-    CarPickScreen* s = lbl_8055F3D4;
+    CarPickScreen* s = gCarPickScreen;
     ShowBestRows(s);
 }
 
 // Highlights each cup row's best difficulty.
 static inline void HighlightBest(void) {
-    CarPickScreen* t = lbl_8055F3D4;
+    CarPickScreen* t = gCarPickScreen;
     for (int k = 0; k < 5; k++) {
         for (int j = 0; j < 3; j++) {
             if (j == t->rows[k].best) {
@@ -419,9 +419,9 @@ static inline void HighlightBest(void) {
 
 // "Previous car" on the records screen.
 int fn_8025ECBC(int* key) {
-    if (lbl_8055F3D4->cur > 0) {
-        lbl_8055F3D4->cur--;
-        PopulateCarSelectionRows(lbl_8055F3D4);
+    if (gCarPickScreen->cur > 0) {
+        gCarPickScreen->cur--;
+        PopulateCarSelectionRows(gCarPickScreen);
         HighlightBest();
     }
     return 0;
@@ -429,9 +429,9 @@ int fn_8025ECBC(int* key) {
 
 // "Next car" on the records screen: moves to the next car any list has unlocked.
 int AdvanceToNextUnlockedVehicle(int* key) {
-    if (AnyUnlocked(lbl_8055F3D4->cur + 1)) {
-        lbl_8055F3D4->cur++;
-        PopulateCarSelectionRows(lbl_8055F3D4);
+    if (AnyUnlocked(gCarPickScreen->cur + 1)) {
+        gCarPickScreen->cur++;
+        PopulateCarSelectionRows(gCarPickScreen);
         HighlightBest();
     }
     return 0;

@@ -367,7 +367,7 @@ u32 CreateParkDriver(void);
 SpringCar* BuildLocalPlayerCar(void) {
     u8* drv;
     u8* hyb;
-    RaceOpts* prof = fn_801769CC();
+    RaceOpts* prof = GetPhysicsRaceOpts();
     u32 ctl = GetGameMode()->PlayerController();
     lbl_8055E522 = (prof->type >> 8) & 1;
     if (prof->type == 0x180304) {
@@ -1359,7 +1359,7 @@ void PlayerDriver::vf48(void) {
     f32 ga;
     f32 engaged = input->v64() ? 1.0f : 0.0f;
     f32 sum;
-    if (!((fn_801769CC()->flags & 2))) {
+    if (!((GetPhysicsRaceOpts()->flags & 2))) {
         dir = 1.0f;
     } else {
         dir = kNegOne;
@@ -1380,7 +1380,7 @@ void PlayerDriver::vf48(void) {
         SetCarThrottle(body, 0.0f);
     }
     body->f260E = input->v30();
-    if (fn_801769CC()->type & 0x20000) {
+    if (GetPhysicsRaceOpts()->type & 0x20000) {
         air = 1.0f;
     } else {
         air = 0.5f;

@@ -42,7 +42,7 @@ int gTuneDashItemCount;            // item count
 int gTuneDashSelection;            // selected item
 ILayout* gTuneDashLayout;       // layout
 s32 lbl_8055ED48;            // time of the last input
-TuneItem lbl_80488BD0[0x40];
+TuneItem gTuneDashItems[0x40];
 
 extern "C" {
 
@@ -105,7 +105,7 @@ int UpdateTuneDashboard(void) {
                 TextElem name = *n1;
                 TextElem value = *v1;
                 end = first + rows;
-                it = &lbl_80488BD0[first];
+                it = &gTuneDashItems[first];
                 for (int i = first; i < end && i < gTuneDashItemCount; it++, i++) {
                     if (i == gTuneDashSelection) {
                         name.color = value.color = selected;
@@ -159,7 +159,7 @@ int HandleTuneInput(u32 key) {
         case 0x125:
         case 0x127:
             if (gTuneDashSelection >= 0 && gTuneDashSelection < gTuneDashItemCount) {
-                TuneItem* it = &lbl_80488BD0[gTuneDashSelection];
+                TuneItem* it = &gTuneDashItems[gTuneDashSelection];
                 switch (it->type) {
                 case 1:
                     if (key == 0x127) {
@@ -185,7 +185,7 @@ int HandleTuneInput(u32 key) {
 
 void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step) {
     if (gTuneDashItemCount < 0x40) {
-        TuneItem* it = &lbl_80488BD0[gTuneDashItemCount++];
+        TuneItem* it = &gTuneDashItems[gTuneDashItemCount++];
         it->name = name;
         it->type = 1;
         it->value = value;
@@ -197,7 +197,7 @@ void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step) {
 
 void AddTuneSwitch(const char* name, u8* value) {
     if (gTuneDashItemCount < 0x40) {
-        TuneItem* it = &lbl_80488BD0[gTuneDashItemCount++];
+        TuneItem* it = &gTuneDashItems[gTuneDashItemCount++];
         it->name = name;
         it->type = 0;
         it->value = value;

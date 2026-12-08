@@ -88,9 +88,9 @@ struct PathEventList {
 };
 
 ModuleTag lbl_8055F648;
-SlotPaths lbl_804A4380[4];
+SlotPaths gSlotPaths[4];
 u8 lbl_8055F650;
-Oracle* lbl_8055F654;
+Oracle* gEventPathOracle;
 s32 lbl_8055F658;
 
 static inline bool StrEq(const char* a, const char* b);
@@ -292,7 +292,7 @@ void SetupCareerChallenge(Path* p, int slot, int difficulty);
 void InitializeCareerEvents(void) {
     int mode = EnterCareerEves();
     for (int s = 0; s < 4; s++) {
-        SlotPaths* sp = &lbl_804A4380[s];
+        SlotPaths* sp = &gSlotPaths[s];
         for (u32 i = 0; i < 3; i++) {
             LoadCareerEventPath(&sp->career[i], s, i);
         }
@@ -309,7 +309,7 @@ void UnloadAllSlotPaths(void) {
         return;
     }
     for (u32 s = 0; s < 4; s++) {
-        SlotPaths* sp = &lbl_804A4380[s];
+        SlotPaths* sp = &gSlotPaths[s];
         for (u32 i = 0; i < 3; i++) {
             UnloadPath(&sp->career[i]);
         }
@@ -320,9 +320,9 @@ void UnloadAllSlotPaths(void) {
     lbl_8055F650 = 0;
 }
 
-Path* GetCareerPath(int i) { return &lbl_804A4380[IdentGetCurrentSlot()].career[i]; }
+Path* GetCareerPath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].career[i]; }
 
-Path* GetChallengePath(int i) { return &lbl_804A4380[IdentGetCurrentSlot()].chal[i]; }
+Path* GetChallengePath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].chal[i]; }
 
 int fn_8027B8C0(int i) { return fn_8027BA24(GetCareerPath(i)); }
 
@@ -537,8 +537,8 @@ Oracle::~Oracle(void) {
 extern "C" {
 
 void AcquireEventPathOracle(s32 difficulty) {
-    if (!lbl_8055F654) {
-        lbl_8055F654 = new ("EventPathOracle") Oracle(difficulty);
+    if (!gEventPathOracle) {
+        gEventPathOracle = new ("EventPathOracle") Oracle(difficulty);
         lbl_8055F658 = 1;
     } else {
         lbl_8055F658++;
@@ -547,15 +547,15 @@ void AcquireEventPathOracle(s32 difficulty) {
 
 void ReleaseEventPathOracle(void) {
     if (--lbl_8055F658 == 0) {
-        delete lbl_8055F654;
-        lbl_8055F654 = 0;
+        delete gEventPathOracle;
+        gEventPathOracle = 0;
     }
 }
 
 int CheckGradeRequirement(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     if (h) {
-        const char* table = GetDifficultyString("grade_table", lbl_8055F654->difficulty, -1);
+        const char* table = GetDifficultyString("grade_table", gEventPathOracle->difficulty, -1);
         Grades g(GetEvent(r->event)->node->FindChild(table));
         return h->grade <= g.passing;
     }
@@ -575,7 +575,7 @@ int ValidateEventGoal(BracketRef* b) {
     ValueNode* c;
     for (int i = 0; (c = b->node->GetChildAt(i)) != 0; i++) {
         if (!strcasecmp(c->GetName(), "event_goal")) {
-            if (!CheckGradeRequirement(GetContestByString(lbl_8055F654, c->GetValue("contest_name")))) {
+            if (!CheckGradeRequirement(GetContestByString(gEventPathOracle, c->GetValue("contest_name")))) {
                 return 0;
             }
         }
@@ -585,11 +585,11 @@ int ValidateEventGoal(BracketRef* b) {
 
 int IsCareerBracketUnlocked(const BracketRef* b) {
     const char* name = b->name;
-    int i = fn_8027C1C8(lbl_8055F654, name);
+    int i = fn_8027C1C8(gEventPathOracle, name);
     if (i == 0) {
         return 1;
     }
-    return ValidateEventGoal(FindBracketRefByName(lbl_8055F654, GetBracketRefByIndex(lbl_8055F654, i - 1)->name));
+    return ValidateEventGoal(FindBracketRefByName(gEventPathOracle, GetBracketRefByIndex(gEventPathOracle, i - 1)->name));
 }
 
 int fn_8027C8B0(ContestRef* r) { return 1; }
@@ -646,7 +646,7 @@ int AreBracketContestsPassed(BracketRef* b) {
     ValueNode* c;
     for (int i = 0; (c = b->node->GetChildAt(i)) != 0; i++) {
         if (!strcasecmp(c->GetName(), "event_goal")) {
-            if (!CheckContestPassStatus(GetContestByString(lbl_8055F654, c->GetValue("contest_name")))) {
+            if (!CheckContestPassStatus(GetContestByString(gEventPathOracle, c->GetValue("contest_name")))) {
                 return 0;
             }
         }
@@ -695,7 +695,7 @@ void SetupCareerChallenge(Path* p, int slot, int difficulty) {
 }
 
 int fn_8027CE4C(const char* name) {
-    ContestRef* r = GetContestByString(lbl_8055F654, name);
+    ContestRef* r = GetContestByString(gEventPathOracle, name);
     switch (r->type) {
     case 0:
         return fn_8027C8B0(r);
@@ -708,7 +708,7 @@ int fn_8027CE4C(const char* name) {
 }
 
 int IsContestPassed(const char* name) {
-    ContestRef* r = GetContestByString(lbl_8055F654, name);
+    ContestRef* r = GetContestByString(gEventPathOracle, name);
     switch (r->type) {
     case 0:
         return CheckGradeRequirement(r);
@@ -721,7 +721,7 @@ int IsContestPassed(const char* name) {
 }
 
 int HasContestTopGrade(const char* name) {
-    ContestRef* r = GetContestByString(lbl_8055F654, name);
+    ContestRef* r = GetContestByString(gEventPathOracle, name);
     switch (r->type) {
     case 0:
         return CheckIfEventDone(r);
@@ -734,8 +734,8 @@ int HasContestTopGrade(const char* name) {
 }
 
 s32 GetEventTopGrade(const char* name) {
-    ContestRef* r = GetContestByString(lbl_8055F654, name);
-    const char* table = GetDifficultyString("grade_table", lbl_8055F654->difficulty, -1);
+    ContestRef* r = GetContestByString(gEventPathOracle, name);
+    const char* table = GetDifficultyString("grade_table", gEventPathOracle->difficulty, -1);
     Grades g(GetEvent(r->event)->node->FindChild(table));
     for (int i = 0; i < 5; i++) {
         int t = g.GetThreshold(i);
@@ -747,7 +747,7 @@ s32 GetEventTopGrade(const char* name) {
 }
 
 int IsBracketUnlocked(const char* name) {
-    BracketRef* b = FindBracketRefByName(lbl_8055F654, name);
+    BracketRef* b = FindBracketRefByName(gEventPathOracle, name);
     switch (b->type) {
     case 0:
         return IsCareerBracketUnlocked(b);
@@ -760,7 +760,7 @@ int IsBracketUnlocked(const char* name) {
 }
 
 int IsBracketPassed(const char* name) {
-    BracketRef* b = FindBracketRefByName(lbl_8055F654, name);
+    BracketRef* b = FindBracketRefByName(gEventPathOracle, name);
     switch (b->type) {
     case 0:
         return ValidateEventGoal(b);
@@ -773,7 +773,7 @@ int IsBracketPassed(const char* name) {
 }
 
 void GetBracketPathText(const char* name, char* out, int n) {
-    BracketRef* b = FindBracketRefByName(lbl_8055F654, name);
+    BracketRef* b = FindBracketRefByName(gEventPathOracle, name);
     switch (b->type) {
     case 0:
         GetCareerPathString(b, out, n);
@@ -787,7 +787,7 @@ void GetBracketPathText(const char* name, char* out, int n) {
     }
 }
 
-s32 GetOracleDifficulty(void) { return lbl_8055F654->difficulty; }
+s32 GetOracleDifficulty(void) { return gEventPathOracle->difficulty; }
 
 }  // extern "C"
 

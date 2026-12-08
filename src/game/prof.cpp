@@ -58,10 +58,10 @@ void RemoveBackgroundFunction(void (*fn)(void));
 }
 
 ModuleTag lbl_8055DF10;
-ProfSlot lbl_8041D790[16];
+ProfSlot gProfSlots[16];
 // Two separate arrays (with the slots that makes three objects, so the reset function shares one base register).
-ProfCallback lbl_8041DC10[4];
-ProfWatch lbl_8041DC20[16];
+ProfCallback gProfCallbacks[4];
+ProfWatch gProfWatches[16];
 FixedArray<s32, 16> lbl_8041DEE0;
 struct ProfTraceBuffer {
     ProfTrace entries[3];
@@ -86,7 +86,7 @@ void ProfUpdate(void);
 void ActivateProfTraces(void) {
     s32* p;
     for (int i = 0; (p = lbl_8041DEE0.GetFromEnd(i)) != 0; i++) {
-        lbl_8041D790[*p].active = 1;
+        gProfSlots[*p].active = 1;
     }
 }
 
@@ -104,8 +104,8 @@ void ProfBegin(const char* name) { DebugPrint("prof: out of profs for %s", name)
 void ProfRestartTrace(void) { DebugPrint("prof: restarting trace system!"); }
 
 int InitializeProfileData(void) {
-    memset(lbl_8041D790, 0, sizeof(lbl_8041D790));
-    memset(lbl_8041DC10, 0, sizeof(lbl_8041DC10));
+    memset(gProfSlots, 0, sizeof(gProfSlots));
+    memset(gProfCallbacks, 0, sizeof(gProfCallbacks));
     ProfUpdate();
     RegisterBackgroundTask(ProfUpdate, "ProfUpdate");
     lbl_8055DF18 = 0;
@@ -136,7 +136,7 @@ const char* ProfGetName(int index) { return index < 0 ? "Not Profiled" : 0; }
 
 void ResetProfileSlots(void) {
     for (int i = 0; i < 16; i++) {
-        ProfSlot* s = &lbl_8041D790[i];
+        ProfSlot* s = &gProfSlots[i];
         s->used = 0;
         s->counters[9] = 0;
         s->counters[8] = 0;
@@ -156,15 +156,15 @@ void ResetProfileSlots(void) {
     lbl_8055DF28 = 0;
     lbl_8055DF3C = 0;
     lbl_8055DF38 = 0;
-    for (int i = 0; i < sizeof(lbl_8041DC20) / sizeof(lbl_8041DC20[0]); i++) {
-        if (lbl_8041DC20[i].active) {
-            *lbl_8041DC20[i].target = 0;
+    for (int i = 0; i < sizeof(gProfWatches) / sizeof(gProfWatches[0]); i++) {
+        if (gProfWatches[i].active) {
+            *gProfWatches[i].target = 0;
         }
     }
     lbl_8055DF40 = GetMilliseconds();
     for (int i = 0; i < 4; i++) {
-        if (lbl_8041DC10[i]) {
-            lbl_8041DC10[i](0);
+        if (gProfCallbacks[i]) {
+            gProfCallbacks[i](0);
         }
     }
 }

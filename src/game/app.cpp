@@ -91,7 +91,7 @@ void ShowSettingsCorruptDialog(void);
 void fn_802789AC(void);
 void ClearInputBuffer(void);
 
-void fn_8020A634(void);
+void StopMusicTrack(void);
 void UIEnd(void);
 void fn_8020CA34(void);
 void fn_802789B0(void);
@@ -242,7 +242,7 @@ void AppInit(void) {
 }
 
 void AppShutdown(void) {
-    fn_8020A634();
+    StopMusicTrack();
     fn_802E9880(NULL);
     fn_802E9884(NULL);
     fn_802E9878(NULL);

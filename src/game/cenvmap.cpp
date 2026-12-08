@@ -96,7 +96,7 @@ u8 lbl_8055ED18;
 s32 lbl_8055ED1C;  // current object texture
 
 TFixed<EnvTex, 64> gEnvTextures;
-EFrame lbl_80488B88;
+EFrame gEnvMapFrame;
 
 
 // Horizontal part of v, scaled.
@@ -353,7 +353,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
         fn_802D3ECC(lbl_8055ECF0);
     }
     if (BeginStripDraw(n * 8)) {
-        const EFrame* m = &lbl_80488B88;
+        const EFrame* m = &gEnvMapFrame;
         int k;
         int hi;
         int lo;
@@ -361,9 +361,9 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
             ValVec3* p = (ValVec3*)((u8*)pts + i * stride);
             ValVec3 q;
             ValVec3 d;
-            d.x = p->x - (&lbl_80488B88)->pos.x;
-            d.y = p->y - (&lbl_80488B88)->pos.y;
-            d.z = p->z - (&lbl_80488B88)->pos.z;
+            d.x = p->x - (&gEnvMapFrame)->pos.x;
+            d.y = p->y - (&gEnvMapFrame)->pos.y;
+            d.z = p->z - (&gEnvMapFrame)->pos.z;
             EVec2 side;
             side.x = d.z;
             side.y = -d.x;
@@ -402,7 +402,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
 void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
     lbl_8055ED1C = -1;
     BeginTexturedDrawWorld(-1);
-    lbl_80488B88 = *m;
+    gEnvMapFrame = *m;
     fn_802BE07C(&cam->pos, DrawEnvMapTreeBatch);
     EndTexturedDraw();
 }
