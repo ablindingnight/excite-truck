@@ -99,8 +99,7 @@ char* fn_8013A708(char* buf, int lvl, const char* key) {
 
 int CheckHasKey(ValueNode* t, const char* key) {
     char buf[32];
-    int i;
-    for (i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) {
         if (t->Has(fn_8013A708(buf, i, key))) {
             return 1;
         }
@@ -110,8 +109,7 @@ int CheckHasKey(ValueNode* t, const char* key) {
 
 void fn_8013A7E8(ValueNode* t, const char* key, const char* table) {
     char buf[32];
-    int i;
-    for (i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) {
         CheckTableElementExists(t, fn_8013A708(buf, i, key), table);
     }
 }
@@ -186,21 +184,18 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     V2 sk;
     RaceOpts* s = fn_801E87A8();
     s32 n = fn_80135108();
-    int num;
     int nd;
     int i;
-    f32 span;
     fn_801E879C();
     if (!ovr) {
         CalculateSkillTableValues(&sk, s);
     } else {
         fn_802E30C8("skill: override %.2f/%.2f", ovr->y, ovr->x);
-        sk.x = ovr->x;
-        sk.y = ovr->y;
+        sk = *ovr;
     }
     lbl_8042F858.rtt = GetRaceTrackSpeedFactor(s);
     lbl_8042F858.base = sk.y;
-    num = GetNumDrivers();
+    int num = GetNumDrivers();
     for (nd = 0; nd < num; nd++) {
         DriverInfo* d = GetDriver(nd);
         bonus[nd].id = d->id;
@@ -219,7 +214,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
         }
     }
     qsort(slots, n, sizeof(SkillSlot), CompareSkillSlots);
-    span = 1.0f;
+    f32 span = 1.0f;
     if ((f32)(n - 1) > span) {
         span = (f32)(n - 1);
     }
@@ -238,16 +233,14 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     for (i = 0; i < n; i++) {
         SkillSlot* e = &slots[i];
         DriverInfo* d = 0;
-        int idx;
-        int hasStart;
         for (int j = 0; j < nd; j++) {
             s32 id = bonus[j].id;
             if (id == e->driver) {
                 d = GetDriver(j);
             }
         }
-        idx = e->idx;
-        hasStart = d->node->Has("override_start_skill");
+        int idx = e->idx;
+        int hasStart = d->node->Has("override_start_skill");
         if (hasStart) {
             lbl_8042F858.entries[idx].start = sk.y * d->node->GetFloat("override_start_skill");
         }
@@ -282,8 +275,7 @@ void fn_8013B490_cmd(const char* arg) {
 
 void SetDroneSpeedSettings(AIGrid* g, void*) {
     s32 cars[8];
-    int i;
-    for (i = 0; i < g->count; i++) {
+    for (int i = 0; i < g->count; i++) {
         cars[i] = g->cars[i].driver;
     }
     InitializeSkillOverrides(0, cars);
