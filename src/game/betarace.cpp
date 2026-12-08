@@ -3327,9 +3327,6 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
     }
 }
 
-/* Helper name unproven */
-static inline f32 FloorSeconds(f32 left) { return (f32)floor(left); }
-
 inline void BetaMaster::vf0C(void) {
     int found;
     f32 lead;
@@ -3388,7 +3385,7 @@ inline void BetaMaster::vf0C(void) {
                         } else {
                             f32 left = timer.limit - timer.now;
                             left = 0.0f > left ? 0.0f : left;
-                            c->result.SetFinish(timer.Limit() - (FloorSeconds(left) - 0.1f));
+                            c->result.SetFinish(timer.Limit() - (Floor(left) - 0.1f));
                         }
                     }
                 }
