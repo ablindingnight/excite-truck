@@ -20,7 +20,6 @@ void fn_80279488(void);
 void LoadArcadeEves(void);
 void UnloadEves(void);
 
-
 struct EventType {
     u32 id;
     const char* name;
@@ -67,14 +66,11 @@ int CompareTracks(const void* a, const void* b) {
 }
 
 void LoadTracks(void) {
-    int i;
-    ValueNode* track;
-
     lbl_8034EF38.table = fn_80131808("tracks.val");
     lbl_8034EF38.count = 0;
-    i = 0;
+    int i = 0;
     for (;;) {
-        track = lbl_8034EF38.table->GetChild(i++);
+        ValueNode* track = lbl_8034EF38.table->GetChild(i++);
         if (track == NULL) {
             break;
         }
@@ -109,9 +105,7 @@ void RaceShutdown(void) {
 }
 
 const char* GetEventTypeName(u32 type) {
-    EventType* e;
-
-    for (e = lbl_802FB70C; e->id != 0; e++) {
+    for (EventType* e = lbl_802FB70C; e->id != 0; e++) {
         if (e->id == type) {
             return e->name;
         }
@@ -121,9 +115,7 @@ const char* GetEventTypeName(u32 type) {
 }
 
 const char* GetEventTypeDisplayName(u32 type) {
-    EventType* e;
-
-    for (e = lbl_802FB70C; e->id != 0; e++) {
+    for (EventType* e = lbl_802FB70C; e->id != 0; e++) {
         if (e->id == type) {
             return e->display_name;
         }
@@ -134,9 +126,8 @@ const char* GetEventTypeDisplayName(u32 type) {
 
 u32 FindEventType(const char* name) {
     u32 id;
-    EventType* e;
 
-    for (e = lbl_802FB70C; (id = e->id) != 0; e++) {
+    for (EventType* e = lbl_802FB70C; (id = e->id) != 0; e++) {
         if (strcmp(e->name, name) == 0) {
             return id;
         }
@@ -164,9 +155,7 @@ int GetTrackCount(void) {
 const char* GetTrackName(int idx);
 
 int FindTrack(const char* name) {
-    int i;
-
-    for (i = 0; i < GetTrackCount(); i++) {
+    for (int i = 0; i < GetTrackCount(); i++) {
         if (strcasecmp(name, GetTrackName(i)) == 0) {
             return i;
         }
@@ -206,10 +195,8 @@ extern "C" void fn_8000822C(Unk_8000822C* obj) {
 }
 
 extern "C" void fn_8000824C(Unk_8000822C* obj, s32 id) {
-    EventInfo* src;
-
     fn_8000822C(obj);
-    src = GetEvent(id);
+    EventInfo* src = GetEvent(id);
     obj->id = src->id;
     obj->unk4 = src->type;
 }
