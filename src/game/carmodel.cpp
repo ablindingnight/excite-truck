@@ -167,8 +167,6 @@ void fn_802E317C(const char* fmt, ...);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern u8 lbl_8055E614;
 
-static inline s32 Mask(s32 v) { return v; }
-
 CarModel* lbl_80488648[8];
 CarTint lbl_80488668;
 
@@ -178,7 +176,7 @@ extern const f32 lbl_8055EBB4 = DegToRad(45.0f);
 extern const u32 lbl_8055EBB8 = MakeILPos(0x7F00, 0);
 extern const f32 WheelTurnAngle;
 extern const f32 lbl_8055EBBC = WheelTurnAngle;  // wheel turn scale
-extern const s32 lbl_8055EBC0 = Mask(-0x100);
+extern const s32 lbl_8055EBC0 = ARGB(0xFF, 0xFF, 0xFF, 0);
 u8 lbl_8055EBC4;
 CarModel* lbl_8055EBC8;  // the player's own car
 
