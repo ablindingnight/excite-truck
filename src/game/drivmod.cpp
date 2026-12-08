@@ -371,15 +371,15 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
     return d;
 }
 
-void FreeDriverModel(u8* p) {
+void FreeDriverModel(DriverModel* p) {
     if (p) {
-        FreeJoint(((DriverModel*)p)->wheel);
-        FreeJoint(((DriverModel*)p)->lhand);
-        FreeJoint(((DriverModel*)p)->rhand);
-        FreeJoint(((DriverModel*)p)->hand);
-        DeletePSysObj(((DriverModel*)p)->sys);
-        fn_801E598C(((DriverModel*)p)->skel);
-        mrModelUnload((u8*)((DriverModel*)p)->model);
+        FreeJoint(p->wheel);
+        FreeJoint(p->lhand);
+        FreeJoint(p->rhand);
+        FreeJoint(p->hand);
+        DeletePSysObj(p->sys);
+        fn_801E598C(p->skel);
+        mrModelUnload((u8*)p->model);
         operator delete(p);
     }
 }
@@ -606,7 +606,7 @@ static inline void OffsetOrigin(PlainValMatrix* m, const ValVec3* p) {
     m->origin.y = m->origin.y + off.y;
     m->origin.z = m->origin.z + off.z;
 }
-void DrawDriverModel(DriverModel* d, const u8* car, int show) {
+void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     BonePose pose[32];
     DBone bones[32];
     BVec pts[32];
@@ -627,7 +627,7 @@ void DrawDriverModel(DriverModel* d, const u8* car, int show) {
     f32 oldy = d->fCC;
     d->fC8 = 0.0f;
     d->fCC = 0.0f;
-    switch ((s32)((CarDrawState*)car)->f48) {
+    switch ((s32)car->f48) {
     case -1:
         d->fC8 = 1.0f;
         d->fCC = -1.0f;
@@ -664,25 +664,25 @@ void DrawDriverModel(DriverModel* d, const u8* car, int show) {
     f32 ny = d->fCC;
     d->fCC = 0.5f * ny + 0.5f * oldy;
     if ((f32)AbsD(d->fCC) < 0.1f || ny * oldy > 0.0f) {
-        if (((CarDrawState*)car)->f48 == 0) {
+        if (car->f48 == 0) {
             d->fC8 = 0.9f * oldx;
         }
     } else {
         d->fC8 = oldx;
     }
     f32 lock = DegToRad(60.0f);  // pi/3; a local, so the negation stays at run time (retail pools +pi/3 only)
-    SetJointRotationZ(d->wheel, -lock * ((CarDrawState*)car)->f3C);
+    SetJointRotationZ(d->wheel, -lock * car->f3C);
     DrawJointModel(d->wheel, &m);
     cnt = 32;
     d->body = m;
     OffsetOrigin(&d->body, &d->butt);
-    f32 roll = -((CarDrawState*)car)->f238;
+    f32 roll = -car->f238;
     f32 lim = DegToRad(10.0f);
     if (lim < roll) {
         roll = lim;
     }
     roll = MaxF(roll, -lim);
-    RotFromVec(rot, RVec3(((CarDrawState*)car)->f240 + d->yaw, 0.0f, roll));
+    RotFromVec(rot, RVec3(car->f240 + d->yaw, 0.0f, roll));
     // Named references: retail keeps both matrix addresses in saved registers through MulM's Dot calls.
     const PlainValMatrix& body = d->body;
     PlainValMatrix& rest = d->rest;
@@ -714,11 +714,11 @@ void DrawDriverModel(DriverModel* d, const u8* car, int show) {
         f32 zv = pp->pos.z;
         pp->pos.z = zv + d->butt.z;
     }
-    f32 z = 2.5f * -((CarDrawState*)car)->f238;
-    z += ((CarDrawState*)car)->f3C * DegToRad(-10.0f);
-    f32 y = ((CarDrawState*)car)->f3C * DegToRad(15.0f);
-    f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * ((CarDrawState*)car)->f23C), -DegToRad(15.0f));
-    Mat3FromEuler((Mat3*)&tilt, RVec3(1.5f * ((CarDrawState*)car)->f240 - lean, y, z));
+    f32 z = 2.5f * -car->f238;
+    z += car->f3C * DegToRad(-10.0f);
+    f32 y = car->f3C * DegToRad(15.0f);
+    f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * car->f23C), -DegToRad(15.0f));
+    Mat3FromEuler((Mat3*)&tilt, RVec3(1.5f * car->f240 - lean, y, z));
     Mat3Mul((Mat3*)&pose[3].rot, (Mat3*)&tilt, (Mat3*)&pose[3].rot);
     links = lbl_802F9D00;
     ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, (BonePose*)&m);
