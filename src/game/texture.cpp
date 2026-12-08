@@ -366,8 +366,7 @@ char* StripExtensionAndAddTm0(char* dst, int n, const char* name) {
     return dst;
 }
 
-char lbl_8055D050[] = "mip-0";
-const char* gMip0Name = lbl_8055D050;
+const char* gMip0Name = "mip-0";
 
 s32 LoadTextureSpan(const char* name) {
     char buf[32];
