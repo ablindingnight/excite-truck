@@ -75,26 +75,21 @@ V2 lbl_8055F860;  // across the track
 extern "C" {
 
 void fn_802A0D60(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alpha, int white) {
-    int i;
-    int al;
-    u32 c;
     if (white && !((f32)__fabs(alpha) <= __float_epsilon[0])) {
-        al = Round(255.0f * alpha);
-        al = al > 0 ? al : 0;
-        al = al < 255 ? al : 255;
-        c = (u8)-white;
-        for (i = 0; i < 4; i++) {
+        int al = Round(255.0f * alpha);
+        al = MAX(al, 0);
+        al = MIN(al, 255);
+        u32 c = (u8)-white;
+        for (int i = 0; i < 4; i++) {
             V2 q;
             ValVec3 p;
-            f32 u;
-            f32 v;
             SFCorner(&q, o, a, b, size * ((i & 1) == 0), size * ((i & 2) == 0));
             p.x = q.x;
             p.y = 0.0f;
             p.z = q.y;
             fn_801E9E30(h, &p);
-            u = (i & 1) ? 1.0f : 0.0f;
-            v = (i & 2) ? 1.0f : 0.0f;
+            f32 u = (i & 1) ? 1.0f : 0.0f;
+            f32 v = (i & 2) ? 1.0f : 0.0f;
             fn_802CA09C(lbl_8055F840, ARGB(al, c, c, c), i > 1, p.x, p.y, p.z, u, v);
         }
     }
@@ -139,23 +134,17 @@ IdealPoint* fn_802A1040(IdealPoint* first, IdealPoint* n, SFPath* path) {
 }
 
 void fn_802A1120(V2* pos, V2* dir) {
-    SFPath* path;
-    SFPath* line;
-    IdealPoint* n;
-    f32 t;
-    path = fn_80156A40()->GetPath(0);
-    {
-        IdealPoint* f = path->nodes;
-        dir->x = f->dir.x;
-        dir->y = f->dir.y;
-    }
+    SFPath* path = fn_80156A40()->GetPath(0);
+    IdealPoint* f = path->nodes;
+    dir->x = f->dir.x;
+    dir->y = f->dir.y;
     LineFollower it;
-    line = fn_80156A40()->GetLine(0);
+    SFPath* line = fn_80156A40()->GetLine(0);
     it.SetLine((CenterLine*)line);
     ILPos h;
     it.Locate((V2*)path->nodes, 0, &h, 0);
-    n = fn_802A1040(path->nodes, h.seg, line);
-    for (t = 0.0f; t < 1.0f; t += 0.025f) {
+    IdealPoint* n = fn_802A1040(path->nodes, h.seg, line);
+    for (f32 t = 0.0f; t < 1.0f; t += 0.025f) {
         pos->x = n->pos.x + t * (n->next->pos.x - n->pos.x);
         pos->y = n->pos.y + t * (n->next->pos.y - n->pos.y);
         if (ProjectVectorOntoDirection(&path->nodes->dir, pos, &path->nodes->pos) >= 0.0f) {
@@ -168,45 +157,38 @@ void fn_802A1290(void) {
     fn_802A92CC();
     if (fn_802A0FBC()) {
         int n;
-        int i;
-        int j;
         f32 negative;
         f32 zero;
         f32 range;
-        f32 inner;
-        f32 one;
-        f32 width;
         s16 h;
-        f32 t;
         lbl_8055F844 = fn_802CAC28("sfsquare.tex", 0);
         f32 len = 45.0f;
         f32 sz = 1.5f;
         n = (int)(len / sz) | 1;
-        width = sz * n;
+        f32 width = sz * n;
         lbl_8055F840 = fn_802CA04C(n * 12 / 2);
         lbl_8055F848 = log2(0.33333334f);
         fn_802A1120(&lbl_8055F850, &lbl_8055F858);
         lbl_8055F860 = lbl_8055F858;
-        t = lbl_8055F860.x;
+        f32 t = lbl_8055F860.x;
         lbl_8055F860.x = lbl_8055F860.y;
         lbl_8055F860.y = -t;
         fn_801E9DC4(&h);
         f32 halfScale = 0.5f;
-        inner = 0.5f * (0.75f * width);
-        for (i = 0; i < n; i++) {
+        f32 inner = 0.5f * (0.75f * width);
+        for (int i = 0; i < n; i++) {
             range = (width * halfScale) - inner;
-            one = 1.0f;
+            f32 one = 1.0f;
             zero = 0.0f;
             negative = -1.0f;
-            for (j = 0; j < 3; j++) {
+            for (int j = 0; j < 3; j++) {
                 V2 q;
                 V2 d;
-                f32 a;
                 SFCorner(&q, &lbl_8055F850, &lbl_8055F858, &lbl_8055F860, 1.5f * j, 1.5f * i - (width * halfScale));
                 f32 dy = q.y - lbl_8055F850.y;
                 d.x = q.x - lbl_8055F850.x;
                 d.y = dy;
-                a = ((f32)sqrt(d.x * d.x + d.y * d.y) - inner) / range;
+                f32 a = ((f32)sqrt(d.x * d.x + d.y * d.y) - inner) / range;
                 if (one < a) {
                     a = one;
                 }
