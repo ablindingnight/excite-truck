@@ -122,7 +122,6 @@ static inline void StrCopy(char* d, const char* s, int n) {
 namespace {
 class CrashMode : public Updatable {
 public:
-    void PumpStep(CrashState* s, RaceCarRec* rc, f32 since, f32 window, f32 now, int& done);
 public:
     CrashMode(void) {
         gCrashMode = this;
@@ -409,44 +408,6 @@ void CrashMode::vf10(void) {
     }
 }
 
-/* Helper name unproven: pump boost while shaking inside the window; returns done. */
-inline void CrashMode::PumpStep(CrashState* s, RaceCarRec* rc, f32 since, f32 window, f32 now, int& done) {
-    if (s->time < 0.0f && !s->boosted) {
-        if (rc->f260E && since < window && GetPhysPlayerCount() == 1) {
-            s->pump += 0.1f;
-            if (pumpSnd[pumpIdx] && rc->f1F0 == 0x50 && !fn_80009C84()) {
-                pumpSnd[pumpIdx]->Play();
-                pumpIdx = (pumpIdx + 1) % 3;
-            }
-        }
-        if (s->pump >= 0.9f) {
-            s->pump = 1.0f;
-            s->boosted = 1;
-            s->time = now;
-            if (boostSnd && rc->f1F0 == 0x50 && !fn_80009C84()) {
-                boostSnd->Play();
-            }
-        } else if (since >= window) {
-            s->time = now;
-            if (failSnd && rc->f1F0 == 0x50 && !fn_80009C84()) {
-                failSnd->Play();
-            }
-        } else {
-            s->pump = MaxF(s->pump - 0.016683351f / 6.0f, 0.15f);
-        }
-    } else {
-        if (!s->boosted) {
-            s->pump = MaxF(s->pump - 0.016683351f / 1.5f, 0.0f);
-        }
-        if (now - s->time > lbl_8055AE40 / 3.0f) {
-            done = 1;
-            if (s->boosted) {
-                rc->f258C = 4.5f;
-                rc->f259D = 0;
-            }
-        }
-    }
-}
 
 void CrashMode::vf14(void) {
     int i;
@@ -488,7 +449,41 @@ void CrashMode::vf14(void) {
             window *= 1.5f;
         }
         done = 0;
-        PumpStep(s, rc, since, window, now, done);
+        if (s->time < 0.0f && !s->boosted) {
+            if (rc->f260E && since < window && GetPhysPlayerCount() == 1) {
+                s->pump += 0.1f;
+                if (pumpSnd[pumpIdx] && rc->f1F0 == 0x50 && !fn_80009C84()) {
+                    pumpSnd[pumpIdx]->Play();
+                    pumpIdx = (pumpIdx + 1) % 3;
+                }
+            }
+            if (s->pump >= 0.9f) {
+                s->pump = 1.0f;
+                s->boosted = 1;
+                s->time = now;
+                if (boostSnd && rc->f1F0 == 0x50 && !fn_80009C84()) {
+                    boostSnd->Play();
+                }
+            } else if (since >= window) {
+                s->time = now;
+                if (failSnd && rc->f1F0 == 0x50 && !fn_80009C84()) {
+                    failSnd->Play();
+                }
+            } else {
+                s->pump = MaxF(s->pump - 0.016683351f / 6.0f, 0.15f);
+            }
+        } else {
+            if (!s->boosted) {
+                s->pump = MaxF(s->pump - 0.016683351f / 1.5f, 0.0f);
+            }
+            if (now - s->time > lbl_8055AE40 / 3.0f) {
+                done = 1;
+                if (s->boosted) {
+                    rc->f258C = 4.5f;
+                    rc->f259D = 0;
+                }
+            }
+        }
         if (done) {
             GetGameMode()->vfA8(i, rc->f26A4);
         }
