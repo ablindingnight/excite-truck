@@ -193,6 +193,9 @@ extern "C" void fn_802067C8(GameSound* s, Listener* l, int n) {
 
 void GameSound::PreUpdate(Listener* l, int n) {}
 
+/* Helper name unproven */
+static inline int SoundMuted(void) { return (lbl_8055D430 & 1) && (lbl_8055D430 & 0x200); }
+
 extern "C" void fn_80206824(GameSound* s, Listener* l, int n) {
     int state = s->dev->State();
     s->playing = 1;
@@ -208,20 +211,16 @@ extern "C" void fn_80206824(GameSound* s, Listener* l, int n) {
         }
         break;
     case 3:
-        if (s->start) {
-            int muted = (lbl_8055D430 & 1) && (lbl_8055D430 & 0x200);
-            if (!muted || s->cls == 0) {
-                s->start = 0;
-                if (s->loop) {
-                    s->dev->Start();
-                } else {
-                    s->dev->Play();
-                }
-                goto paused;
+        if (s->start && (!SoundMuted() || s->cls == 0)) {
+            s->start = 0;
+            if (s->loop) {
+                s->dev->Start();
+            } else {
+                s->dev->Play();
             }
+        } else {
+            s->playing = 0;
         }
-        s->playing = 0;
-    paused:
         if (s->paused) {
             s->dev->Pause();
         }
