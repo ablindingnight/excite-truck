@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/gamedb.h"
 
 void FlagsInit(void);
@@ -123,8 +124,6 @@ void PlayMusicTrack(void);
 void GameDoEve(int eve, int track);
 }
 
-extern "C" {
-}
 int GetNumTracks(void);
 
 extern u32 lbl_8055D430;
@@ -154,11 +153,10 @@ void PlayAttractMovie(void) {
         "compsiz.pss", "derbbasz.pss", "derbstsz.pss", "flagsiz.pss", "soccsiz.pss",
     };
     GameTime t;
-    int idx;
 
     fn_802E2CFC(&t);
     fn_80129C80(6, (t.c << 8) & (t.d ^ t.b * 3600), (t.d << 8) & (t.c * 60 ^ t.a * 43200));
-    idx = fn_80129D18(6, 10);
+    int idx = fn_80129D18(6, 10);
     if (fn_80278A1C("logos.pss")) {
         fn_80278A1C(movies[idx]);
     }
@@ -177,17 +175,13 @@ const char* lbl_802FAFA0[] = {
 };
 
 void LoadResidentRes(void) {
-    const char** p;
-
-    for (p = lbl_802FAFA0; *p != NULL; p++) {
+    for (const char** p = lbl_802FAFA0; *p != NULL; p++) {
         fn_8012DDA8(ResolveResName(*p));
     }
 }
 
 void FreeResidentRes(void) {
-    const char** p;
-
-    for (p = lbl_802FAFA0; *p != NULL; p++) {
+    for (const char** p = lbl_802FAFA0; *p != NULL; p++) {
         fn_8012E498(ResolveResName(*p));
     }
 }
@@ -303,6 +297,9 @@ int ParseCommandLine(const char* args) {
     return 1;
 }
 
+void PlayEves(void);
+void DirectToTrackDefault(void);
+
 void AppMain(void) {
     fn_80265D48();
     fn_80129BD4();
@@ -313,10 +310,8 @@ void AppMain(void) {
     } else if (OptModelTest()) {
         RunModelTextureViewer();
     } else if (OptPaTest()) {
-        void PlayEves(void);
         PlayEves();
     } else if (OptDirectToTrack()) {
-        void DirectToTrackDefault(void);
         DirectToTrackDefault();
     } else {
         fn_8023B6B0();
@@ -328,27 +323,14 @@ void AppMain(void) {
 
 // Name of the contest/eve/track to jump straight into ("$name"/"@name" picks a contest).
 void SetDirectToTrackName(const char* name) {
-    int n = 0x20;
-    char* dst = lbl_8034EC58;
-
-    while ((*dst++ = *name++) != '\0') {
-        if (--n <= 0) {
-            dst[-1] = '\0';
-            return;
-        }
-    }
+    SafeStrCopy(lbl_8034EC58, name, sizeof(lbl_8034EC58));
 }
 
 int FindContest(int* out_track, int* out_eve, const char* name) {
-    TrackInfo* track;
-    int found;
-    int track_idx;
-    int eve_idx;
-
-    found = 0;
-    for (track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
-        track = GetTrack(track_idx);
-        for (eve_idx = 0; eve_idx < track->events; eve_idx++) {
+    int found = 0;
+    for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
+        TrackInfo* track = GetTrack(track_idx);
+        for (int eve_idx = 0; eve_idx < track->events; eve_idx++) {
             if (strcasecmp(FindTrackEvent(track_idx, eve_idx)->node->GetString("name", ""), name) == 0) {
                 *out_track = track_idx;
                 found = 1;
@@ -371,11 +353,8 @@ const char* ValueNode::GetString(const char* key, const char* def) {
 }
 
 int FindTrack(int* out_track, int* out_eve, const char* name) {
-    int found;
-    int track_idx;
-
-    found = 0;
-    for (track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
+    int found = 0;
+    for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
         if (strcasecmp(name, GetTrack(track_idx)->name) == 0) {
             *out_track = track_idx;
             found = 1;
@@ -387,11 +366,8 @@ int FindTrack(int* out_track, int* out_eve, const char* name) {
 }
 
 int FindEve(int* out_track, int* out_eve, const char* name) {
-    int found;
-    int track_idx;
-
-    found = 0;
-    for (track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
+    int found = 0;
+    for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
         if (strcasecmp(GetTrack(track_idx)->title, name) == 0) {
             *out_track = track_idx;
             found = 1;
@@ -450,9 +426,8 @@ void DirectToTrackDefault(void) {
 
 void PlayEves(void) {
     char name[0x40];
-    int i;
 
-    for (i = 0;; i++) {
+    for (int i = 0;; i++) {
         sprintf(name, "PA_Eve%d", i);
         if (!DirectToTrack(name)) {
             break;
