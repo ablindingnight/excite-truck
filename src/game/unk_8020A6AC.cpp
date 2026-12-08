@@ -7,6 +7,7 @@
 #include "game/sound.h"
 #include "game/pool.h"
 #include "game/mathutil.h"
+#include "game/strcat.h"
 #include "game/strcopy.h"
 
 extern "C" {
@@ -230,13 +231,11 @@ public:
         }
         if (handle1 != 0) {
             side = 1.0f + -pan;
-            side = 1.0f < side ? 1.0f : side;
-            side = side > 0.0f ? side : 0.0f;
+            side = MaxF(MinFRev(side, 1.0f), 0.0f);
             fn_802E61E4(handle0, gain * side);
-            fn_802E61EC(handle0, (-1.0f));
+            fn_802E61EC(handle0, -1.0f);
             side = 1.0f + pan;
-            side = 1.0f < side ? 1.0f : side;
-            side = side > 0.0f ? side : 0.0f;
+            side = MaxF(MinFRev(side, 1.0f), 0.0f);
             fn_802E61E4(handle1, gain * side);
             fn_802E61EC(handle1, 1.0f);
         } else {
@@ -507,9 +506,6 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
 // with its extension replaced by ".2.sfx".
 inline VoiceSound::VoiceSound(const char* name, int slot, u8 unscaled) {
     char buf[0x40];
-    char* dest;
-    int left;
-    const char* src;
     char* ext;
 
     length = 0.0f;
@@ -527,38 +523,14 @@ inline VoiceSound::VoiceSound(const char* name, int slot, u8 unscaled) {
     if (stream0 == 0) {
         return;
     }
-    left = 0x40;
-    src = name;
-    dest = buf;
-    while ((*dest++ = *src++) != 0) {
-        if (--left <= 0) {
-            dest[-1] = 0;
-            break;
-        }
-    }
+    SafeStrCopy(buf, name, sizeof(buf));
     ext = strchr(buf, '.');
     if (ext != 0) {
         if (strcasecmp(ext, ".sfx") != 0) {
             fn_802E317C("voicesnd: sound %s doesn't end in sfx!", name);
         }
         *ext = 0;
-        {
-            char* d = buf;
-            int n = 0x40;
-            while (*d != 0) {
-                n--;
-                d++;
-            }
-            if (n > 0) {
-                const char* s = ".2.sfx";
-                while ((*d++ = *s++) != 0) {
-                    if (--n <= 0) {
-                        d[-1] = 0;
-                        break;
-                    }
-                }
-            }
-        }
+        StrNCat(buf, ".2.sfx", sizeof(buf));
     } else {
         fn_802E317C("voicesnd: sound %s has no extension!", name);
     }
