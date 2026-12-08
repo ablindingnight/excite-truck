@@ -342,16 +342,7 @@ void InitializeTreeObstacles(void) {
             c->drops = new ("tc_obst") TreeObj*[c->maxDrops];
             memset(c->drops, 0, c->maxDrops * 4);
             name = c->cfg->GetValue("name");
-            {
-                int k = 0x20;
-                char* p = c->name;
-                while ((*p++ = *name++) != 0) {
-                    if (--k <= 0) {
-                        p[-1] = 0;
-                        break;
-                    }
-                }
-            }
+            SafeStrCopy(c->name, name, 0x20);
             for (j = 0; j < n; j++) {
                 RMtx m;
                 m.rot.x.x = 1.0f;
