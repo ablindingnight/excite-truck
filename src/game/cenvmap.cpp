@@ -271,7 +271,32 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
     EndTexturedDraw();
 }
 
-#define ENV_PROJECT(m, w, d, sx, sy)                                      d.x = (w).x - (m)->pos.x;                                             d.y = (w).y - (m)->pos.y;                                             d.z = (w).z - (m)->pos.z;                                             {                                                                         f32 x = Dot3(d.x, (m)->x.x, d.y, (m)->x.y, d.z, (m)->x.z);             f32 y = Dot3(d.x, (m)->y.x, d.y, (m)->y.y, d.z, (m)->y.z);             f32 z = Dot3(d.x, (m)->z.x, d.y, (m)->z.y, d.z, (m)->z.z);             d.x = x;                                                              d.y = y;                                                              d.z = z;                                                          }                                                                     {                                                                         f32 len = PSVECMag((const Vec*)&d);                                               if (0.01f > len) {                                                        len = 0.01f;                                                      }                                                                     f32 s = 1.0f / len;                                                   d.x *= s;                                                             d.y *= s;                                                             d.z *= s;                                                         }                                                                     sx = 73.98844f * d.x / (1.0f + d.y);                                  sy = 73.98844f * d.z / (1.0f + d.y);
+/* Helper name unproven */
+static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {
+    d.x = w.x - m->pos.x;
+    d.y = w.y - m->pos.y;
+    d.z = w.z - m->pos.z;
+    {
+        f32 x = Dot3(d.x, m->x.x, d.y, m->x.y, d.z, m->x.z);
+        f32 y = Dot3(d.x, m->y.x, d.y, m->y.y, d.z, m->y.z);
+        f32 z = Dot3(d.x, m->z.x, d.y, m->z.y, d.z, m->z.z);
+        d.x = x;
+        d.y = y;
+        d.z = z;
+    }
+    {
+        f32 len = PSVECMag((const Vec*)&d);
+        if (0.01f > len) {
+            len = 0.01f;
+        }
+        f32 s = 1.0f / len;
+        d.x *= s;
+        d.y *= s;
+        d.z *= s;
+    }
+    sx = (256.0f / 3.46f) * d.x / (1.0f + d.y);
+    sy = (256.0f / 3.46f) * d.z / (1.0f + d.y);
+}
 
 // Terrain silhouette rings around the camera.
 
@@ -299,13 +324,13 @@ void DrawEnvironmentRings(EFrame* m) {
             w.Set(p.x, fn_801DCF48(0, p.x, z), z);
             {
                 ValVec3 d;
-                ENV_PROJECT(m, w, d, sx, sy);
+                EnvProject(m, w, d, sx, sy);
             }
             AddStripDrawVertex(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
             w.y = -200.0f;
             {
                 ValVec3 d;
-                ENV_PROJECT(m, w, d, sx, sy);
+                EnvProject(m, w, d, sx, sy);
             }
             AddStripDrawVertex(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
         }
@@ -315,34 +340,6 @@ void DrawEnvironmentRings(EFrame* m) {
 }
 
 // Object silhouettes: a camera-facing w x h quad over each of the n points.
-// Helper name unproven: ENV_PROJECT as an inline that reads the frame as twelve floats (the target addresses the
-// global frame through one register, with no folded offset-0 load).
-static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {
-    const f32* f = (const f32*)m;
-    d.x = w.x - f[9];
-    d.y = w.y - f[10];
-    d.z = w.z - f[11];
-    {
-    f32 x = Dot3(d.x, f[0], d.y, f[1], d.z, f[2]);
-    f32 y = Dot3(d.x, f[3], d.y, f[4], d.z, f[5]);
-    f32 z = Dot3(d.x, f[6], d.y, f[7], d.z, f[8]);
-    d.x = x;
-    d.y = y;
-    d.z = z;
-    }
-    {
-    f32 len = PSVECMag((const Vec*)&d);
-    if (0.01f > len) {
-    len = 0.01f;
-    }
-    f32 s = 1.0f / len;
-    d.x *= s;
-    d.y *= s;
-    d.z *= s;
-    }
-    sx = (256.0f / 3.46f) * d.x / (1.0f + d.y);
-    sy = (256.0f / 3.46f) * d.z / (1.0f + d.y);
-}
 static inline f32 SideLen(f32 x, f32 y) { return sqrt(x * x + y * y); }
 
 void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
