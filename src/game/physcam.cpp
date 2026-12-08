@@ -433,16 +433,7 @@ void ReloadCameraStats(void) {
 
 
 
-static inline void VecToRad(f32* o, const f32* v) {
-    f32 z = v[2];
-    f32 y = v[1];
-    f32 x = v[0];
-    o[2] = DegToRad(z);
-    o[0] = DegToRad(x);
-    o[1] = DegToRad(y);
-}
-
-void fn_802715C4(f32* out, TvCamera* tv) { VecToRad(out, tv->ex); }
+RVec3 fn_802715C4(TvCamera* tv) { return RVec3(DegToRad(tv->ex[0]), DegToRad(tv->ex[1]), DegToRad(tv->ex[2])); }
 
 f32 GetTvCameraFov(TvCamera* tv) {
     f32 x = MIN(lbl_8055F544, DegToRad(tv->fov));
@@ -497,9 +488,8 @@ static inline int PitMode(LineFollower* track) {
 static inline f32 TvLerp(f32 a, f32 b, f32 k) { return a + k * (b - a); }
 
 static inline void UpdateFixedTvCamera(u8* p, f32 fov, TvCamera* tv) {
-    f32 w[3];
-    fn_802715C4(w, tv);
-    UpdateCameraPose(p, w, fov);
+    RVec3 w = fn_802715C4(tv);
+    UpdateCameraPose(p, &w.x, fov);
 }
 
 // A vector built by its constructor. Retail keeps the blended position and aim each in a stack vector of the helper
@@ -522,9 +512,8 @@ static inline void TvLerp3(f32* out, const f32* a, const f32* b, f32 e) {
 
 /* Helper name unproven: the type 12 camera, like UpdateFixedTvCamera (its w is this helper's local in retail). */
 static inline void UpdateAimedTvCamera(u8* p, f32 fov, TvCamera* tv) {
-    f32 w[3];
-    fn_802715C4(w, tv);
-    UpdateTracksideCamera(p, w, (u8*)tv, fov);
+    RVec3 w = fn_802715C4(tv);
+    UpdateTracksideCamera(p, &w.x, (u8*)tv, fov);
 }
 
 void fn_80271624(int mode, u8* p) {

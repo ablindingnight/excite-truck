@@ -3,6 +3,7 @@
 // to the current lap of the viewed car, with a short hold after each lap change. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/rvec.h"
 #include "game/raceprog.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -87,11 +88,8 @@ extern "C" {
 
 void ResetLapStates(void);
 
-void GetBannerGroundPoint(ValVec3* out, const ZV2* p) {
-    f32 z = p->y;
-    out->y = GetGroundHeightNoHint(p->x, z);
-    out->x = p->x;
-    out->z = z;
+RVec3 GetBannerGroundPoint(const ZV2& p) {
+    return RVec3(p.x, GetGroundHeightNoHint(p.x, p.y), p.y);
 }
 
 bool fn_802A9048(void) {
@@ -122,13 +120,8 @@ void SetZoneLine(const ZV2* pos, const ZV2* dir) {
     a.y = pos->y + n.y * -half;
     b.x = pos->x + n.x * half;
     b.y = pos->y + n.y * half;
-    ValVec3 va;
-    GetBannerGroundPoint(&va, &a);
-    gZoneLineStart = va;
-    ValVec3 vb;
-    GetBannerGroundPoint(&vb, &b);
-    gZoneLineEnd = vb;
-    gZoneLineMatrix.origin = vb;
+    gZoneLineStart = GetBannerGroundPoint(a);
+    gZoneLineMatrix.origin = gZoneLineEnd = GetBannerGroundPoint(b);
     f32 yBase = gZoneLineStart.y;
     gZoneLineMatrix.origin.x = gZoneLineStart.x + gZoneLineMatrix.origin.x;
     gZoneLineMatrix.origin.y = yBase + gZoneLineMatrix.origin.y;
@@ -136,7 +129,7 @@ void SetZoneLine(const ZV2* pos, const ZV2* dir) {
     gZoneLineMatrix.origin.x *= 0.5f;
     gZoneLineMatrix.origin.y *= 0.5f;
     gZoneLineMatrix.origin.z *= 0.5f;
-    gZoneLineMatrix.origin.y = ZMax(gZoneLineStart.y, vb.y);
+    gZoneLineMatrix.origin.y = ZMax(gZoneLineStart.y, gZoneLineEnd.y);
     gZoneLineMatrix.basis[0].x = gZoneLineEnd.x - gZoneLineStart.x;
     gZoneLineMatrix.basis[0].y = gZoneLineEnd.y - gZoneLineStart.y;
     gZoneLineMatrix.basis[0].z = gZoneLineEnd.z - gZoneLineStart.z;

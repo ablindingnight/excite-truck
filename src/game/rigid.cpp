@@ -338,9 +338,7 @@ void RigidBody::Update(void) {
     RVec3 dr;
 
     g.Set(0.0f, 9.81f * -mass, 0.0f);
-    force.x += g.x;
-    force.y += g.y;
-    force.z += g.z;
+    force += g;
     for (c = contacts; c; c = c->next) {
         c->Hit(this);
     }

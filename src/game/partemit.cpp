@@ -470,18 +470,8 @@ void SpawnParticleEffects(const EmitterDef* d, const Spawn* s) {
     SpawnParams p;
     CalculateSpawnParameters(&p, d, s);
     for (int i = 0; i < p.count; i++) {
-        RVec3 pos;
-        RVec3 vel;
-        f32 z = p.pos.z + Rand(p.pt.x);
-        f32 y = p.pos.y + Rand(p.pt.y);
-        pos.x = p.pos.x + Rand(p.pt.x);
-        pos.y = y;
-        pos.z = z;
-        z = p.vel.z + Rand(p.v.x);
-        y = p.vel.y + Rand(p.v.y);
-        vel.x = p.vel.x + Rand(p.v.x);
-        vel.y = y;
-        vel.z = z;
+        RVec3 pos(p.pos.x + Rand(p.pt.x), p.pos.y + Rand(p.pt.y), p.pos.z + Rand(p.pt.x));
+        RVec3 vel(p.vel.x + Rand(p.v.x), p.vel.y + Rand(p.v.y), p.vel.z + Rand(p.v.x));
         if (d->part.rotating) {
             EmitParticleTrail(d->part.sys, &pos, &vel, 5.0f);
         } else {
@@ -495,18 +485,8 @@ void SpawnParticleChunks(const EmitterDef* d, const Spawn* s) {
     CalculateSpawnParameters(&p, d, s);
     p.vel.y += d->chunk.upwards;
     for (int i = 0; i < p.count; i++) {
-        RVec3 pos;
-        RVec3 vel;
-        f32 z = p.pos.z + Rand(p.pt.x);
-        f32 y = p.pos.y + Rand(p.pt.y);
-        pos.x = p.pos.x + Rand(p.pt.x);
-        pos.y = y;
-        pos.z = z;
-        z = p.vel.z + Rand(p.v.x);
-        y = p.vel.y + Rand(p.v.y);
-        vel.x = p.vel.x + Rand(p.v.x);
-        vel.y = y;
-        vel.z = z;
+        RVec3 pos(p.pos.x + Rand(p.pt.x), p.pos.y + Rand(p.pt.y), p.pos.z + Rand(p.pt.x));
+        RVec3 vel(p.vel.x + Rand(p.v.x), p.vel.y + Rand(p.v.y), p.vel.z + Rand(p.v.x));
         d->chunk.sys->Spawn(&pos, &vel, s->slot, -1);
     }
 }

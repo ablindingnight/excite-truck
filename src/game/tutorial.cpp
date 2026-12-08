@@ -1713,12 +1713,8 @@ static inline void ReadBound(ValueNode* n, int k, TVec2* w) {
 }
 
 // Helper names unproven.
-// Complete coordinate midpoint name/API/ownership PROVISIONAL; both endpoint pairs consumed.
-static inline TVec2 QueryCoordinateMidpoint(f32 ax, f32 bx, f32 az, f32 bz) {
-    TVec2 m;
-    m.y = az + 0.5f * (bz - az);
-    m.x = ax + 0.5f * (bx - ax);
-    return m;
+static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
+    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
 }
 
 // name unproven
@@ -1776,7 +1772,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             {
                 f32 inv;
                 int next = (best + 1) % 3;
-                pos = QueryCoordinateMidpoint(pts[best].x, pts[next].x, pts[best].y, pts[next].y);
+                pos = LerpV2(pts[best], pts[next], 0.5f);
                 dir.x = pts[(best + 2) % 3].x - pos.x;
                 dir.y = pts[(best + 2) % 3].y - pos.y;
                 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);

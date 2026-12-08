@@ -1030,7 +1030,6 @@ void Mist::Reset(void) {
 }
 
 void Mist::Update(void) {
-    f32 z;
     f32 d2 = PSVECSquareDistance((const Vec*)(&GetViewCamera(0)->origin), (const Vec*)&center);
     f32 a;
     if (d2 > rad * rad) {
@@ -1059,11 +1058,7 @@ void Mist::Update(void) {
             } else {
                 f32 r = EfxRandomFloat(-0.75f, 0.75f);
                 f32 s = 1.0f - r * r;
-                z = center.z + side.y * r + back.y * s;
-                f32 y = center.y + EfxRandomFloat(0.0f, hit);
-                p->x = center.x + side.x * r + back.x * s;
-                p->y = y;
-                p->z = z;
+                p->Set(center.x + side.x * r + back.x * s, center.y + EfxRandomFloat(0.0f, hit), center.z + side.y * r + back.y * s);
             }
         }
         a = 0.0f;

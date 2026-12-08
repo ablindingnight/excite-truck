@@ -2368,10 +2368,8 @@ inline void ZoneMaster::vf10(void) {
             }
             {
                 ZoneVec3 mid = g->Center();
-                V2 q;
                 tr = GetUtilCenterline();
-                q.y = mid.z;
-                q.x = mid.x;
+                V2C q(mid.x, mid.z);
                 g->t = fn_80136594(tr, &q).Dist();
             }
         }

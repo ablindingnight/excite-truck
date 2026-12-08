@@ -416,18 +416,10 @@ V2 FindRingPosition(const char* name, int radius) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
         if (strcasecmp(gRingSets.data[i].name, name) == 0 && radius == gRings.data[i].radius) {
-            V2 p;
-            p.y = gRings.data[i].frame.origin.z;
-            p.x = gRings.data[i].frame.origin.x;
-            return p;
+            return V2C(gRings.data[i].frame.origin.x, gRings.data[i].frame.origin.z);
         }
     }
-    {
-        V2 p;
-        p.x = 0.0f;
-        p.y = 0.0f;
-        return p;
-    }
+    return V2C(0.0f, 0.0f);
 }
 
 int CountRingsPassedByPlayer(const char* name, int player) {

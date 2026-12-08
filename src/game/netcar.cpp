@@ -117,28 +117,8 @@ f32 FramesToSeconds(s32 a, s32 b) { return 0.016683351f * (f32)(a - b); }
 
 f32 fn_801A63C4(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / 0.016683351f; }
 
-void InterpolatePosition(RVec3* out, const RVec3* a, const RVec3* b, const RVec3* t) {
-    f32 startX;
-    f32 endX;
-    f32 xWeight;
-    f32 startY;
-    f32 endY;
-    f32 yWeight;
-    f32 startZ;
-    f32 endZ;
-    f32 zWeight;
-    endZ = b->z;
-    startZ = a->z;
-    endY = b->y;
-    startY = a->y;
-    zWeight = t->z;
-    endX = b->x;
-    startX = a->x;
-    yWeight = t->y;
-    xWeight = t->x;
-    out->z = Lerp(startZ, endZ, zWeight);
-    out->y = Lerp(startY, endY, yWeight);
-    out->x = Lerp(startX, endX, xWeight);
+RVec3 InterpolatePosition(const RVec3& a, const RVec3& b, const RVec3& t) {
+    return RVec3(Lerp(a.x, b.x, t.x), Lerp(a.y, b.y, t.y), Lerp(a.z, b.z, t.z));
 }
 }
 
@@ -277,8 +257,6 @@ void NetCar::Extrapolate(Blend* b) {
     f32 s = fn_801A63C4(now, ptab[0].frame);
     RVec3 p;
     RVec3 d;
-    RVec3 r;
-    RVec3 r2;
     p.x = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[0], v[0].x, acc.x, s);
     p.y = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[1], v[0].y, acc.y, s);
     p.z = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[2], v[0].z, acc.z, s);
@@ -320,11 +298,9 @@ void NetCar::Extrapolate(Blend* b) {
         EvaluateWeightedTerm(zWeighted0, z0, tn, t0, 0.0, t1);
         d.z = zWeighted0 + (zWeighted2 + zWeighted1);
     }
-    InterpolatePosition(&r, &mtx.pos, &p, &b->at);
-    mtx.pos = r;
+    mtx.pos = InterpolatePosition(mtx.pos, p, b->at);
     Transform__10CollVolumeFv(this);
-    InterpolatePosition(&r2, &vel, &d, &b->at);
-    vel = r2;
+    vel = InterpolatePosition(vel, d, b->at);
 }
 
 static inline void QuatToMtx(RMtx* m, const TQuat* q) {

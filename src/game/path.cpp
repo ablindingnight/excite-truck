@@ -3,6 +3,7 @@
 // evaluates the pose, velocity and angular velocity between two keys. Names are guesses apart from
 // the messages.
 #include "game/common.h"
+#include "game/rvec.h"
 #include "game/recpath.h"
 #include "game/plainvec.h"
 #include "game/byteswap.h"
@@ -227,11 +228,7 @@ static inline void SubV3(void* o_, const void* a_, const void* b_) {
     o[2] = a[2] - b[2];
 }
 static inline void LerpPos(PlainValMatrix* m, const PathKey* a, const PathKey* b, f32 f) {
-    V3 pos;
-    pos.Set(Lerp(a->pos.x,b->pos.x,f), Lerp(a->pos.y,b->pos.y,f), Lerp(a->pos.z,b->pos.z,f));
-    m->origin.z=pos.z;
-    m->origin.y=pos.y;
-    m->origin.x=pos.x;
+    m->origin = RVec3(Lerp(a->pos.x, b->pos.x, f), Lerp(a->pos.y, b->pos.y, f), Lerp(a->pos.z, b->pos.z, f));
 }
 static inline void ScaleQ(Quat* o, const Quat* a, f32 k) {
     o->x = a->x * k;

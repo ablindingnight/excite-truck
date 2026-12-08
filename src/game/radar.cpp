@@ -127,10 +127,7 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
     V2 h;
     V2 d;
     V2 screen;
-    V2 size;
-    f32 sizeY = bg->h;
-    size.x = bg->w;
-    size.y = sizeY;
+    V2C size(bg->w, bg->h);
     corner.x = origin.x + size.x;
     corner.y = origin.y + size.y;
     cam = GetViewCamera(GetCarPlayerIndex(GetRaceCarRec(self)));

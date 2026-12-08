@@ -4,22 +4,15 @@
 #include "game/weather.h"
 #include "game/tadds.h"
 #include "game/mathutil.h"
+#include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
-
-struct SunVecP : ValVec3 {
-    void Set(f32 x_, f32 y_, f32 z_) {
-        x = x_;
-        z = z_;
-        y = y_;
-    }
-};
 
 // Camera: common.h's PlainValMatrix.
 // WeatherDef: game/weather.h.
 // A camera-facing sprite; pos holds its projected screen position.
 struct Sprite {
-    SunVecP pos;    // offset 0x0
+    RVec3 pos;    // offset 0x0
     s32 tex;     // offset 0xC
     void* obj;   // offset 0x10
     u8 visible;  // offset 0x14
@@ -37,8 +30,8 @@ struct FlareSet {
     f32 pivotDepth;   // offset 0x124
     f32 rodLength;    // offset 0x128
     f32 maxRadius;    // offset 0x12C
-    SunVecP sunPos;      // offset 0x130
-    SunVecP screen;      // offset 0x13C
+    RVec3 sunPos;      // offset 0x130
+    RVec3 screen;      // offset 0x13C
     u8 visible;       // offset 0x148
 };
 
@@ -53,17 +46,17 @@ int SetFogEnabled(int on);
 PlainValMatrix* GetCameraMatrix(void);
 void Begin2DDraw(int a);
 void EndTexturedDraw(void);
-void TransformWorldToScreen(const SunVecP* p, SunVecP* out);
-int IsScreenPointVisible(const SunVecP* p, f32 r);
+void TransformWorldToScreen(const RVec3* p, RVec3* out);
+int IsScreenPointVisible(const RVec3* p, f32 r);
 void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
 void* GetGxTexture(s32 tex);
 s32 LoadTextureByName(const char* name, s32 key);
 void gxForgetTexture(s32 id);
 void* AllocateVisibilityTest(void* tex, f32 scale);
 void FreeVisTest(void* obj);
-int UpdateVisTest(void* obj, const SunVecP* p);
+int UpdateVisTest(void* obj, const RVec3* p);
 void fn_802D3BB0(void* obj);
-void DrawVisTestQuad(void* obj, f32 radius, const SunVecP* p, const SunVecP* u, const SunVecP* v, u32 color);
+void DrawVisTestQuad(void* obj, f32 radius, const RVec3* p, const RVec3* u, const RVec3* v, u32 color);
 extern s32 gScreenWidth;  // screen width
 }
 
@@ -145,7 +138,7 @@ void FreeSunSprite(void) {
     s->obj = NULL;
 }
 
-void UpdateSunVisibility(const SunVecP* p, f32 depth) {
+void UpdateSunVisibility(const RVec3* p, f32 depth) {
     TransformWorldToScreen(p, &gSunSprite.pos);
     gSunSprite.pos.z = depth;
     u8 vis = 0;
@@ -155,7 +148,7 @@ void UpdateSunVisibility(const SunVecP* p, f32 depth) {
     gSunSprite.visible = vis;
 }
 
-void UpdateSunFlareVisibility(FlareSet* fs, const SunVecP* p, f32 depth) {
+void UpdateSunFlareVisibility(FlareSet* fs, const RVec3* p, f32 depth) {
     fs->sunPos = *p;
     TransformWorldToScreen(p, &fs->screen);
     fs->screen.z = depth;
@@ -175,9 +168,9 @@ void UpdateSunFlareVisibility(FlareSet* fs, const SunVecP* p, f32 depth) {
 }
 
 void DrawFlareSprite(const Sprite* s, int sun) {
-    SunVecP p = s->pos;
-    SunVecP u;
-    SunVecP v;
+    RVec3 p = s->pos;
+    RVec3 u;
+    RVec3 v;
     p.z = 0.0f;
     f32 delta = p.x - 0.5f * gScreenWidth;
     f64 distance = fabs(delta);
@@ -210,25 +203,22 @@ void DrawFlareSprite(const Sprite* s, int sun) {
 
 void DrawLensFlares(FlareSet* fs) {
     PlainValMatrix* c = GetCameraMatrix();
-    SunVecP pivot;
-    SunVecP dir;
+    RVec3 pivot;
+    RVec3 dir;
     TAddS(&pivot, &c->origin, &c->basis[2], fs->pivotDepth);
     dir.x = pivot.x - fs->sunPos.x;
     dir.y = pivot.y - fs->sunPos.y;
     dir.z = pivot.z - fs->sunPos.z;
     PSVECNormalize(&dir, &dir);
     f32 back = -(fs->rodLength - fs->pivotDepth);
-    SunVecP start;
-    SunVecP end;
+    RVec3 start;
+    RVec3 end;
     start.x = pivot.x + dir.x * back;
     start.y = pivot.y + dir.y * back;
     start.z = pivot.z + dir.z * back;
     end.x = start.x + dir.x * fs->rodLength;
     end.y = start.y + dir.y * fs->rodLength;
     end.z = start.z + dir.z * fs->rodLength;
-    f32 startX;
-    f32 startY;
-    f32 startZ;
     f32 slideK = fs->screen.x / gScreenWidth;
     f32 step = 1.0f / fs->count;
     SunFlare* f = fs->flares;
@@ -236,29 +226,7 @@ void DrawLensFlares(FlareSet* fs) {
         f32 t = i * step + f->slide * slideK;
         t = (1.0f < t) ? 1.0f : t;
         t = (t > 0.0f) ? t : 0.0f;
-        SunVecP p;
-        f32 endX;
-        f32 endY;
-        f32 endZ;
-        f32 deltaX;
-        f32 deltaY;
-        f32 deltaZ;
-
-        startZ = start.z;
-        endY = end.y;
-        startY = start.y;
-        endZ = end.z;
-        endX = end.x;
-        startX = start.x;
-
-        deltaZ = endZ - startZ;
-        deltaY = endY - startY;
-        deltaX = endX - startX;
-
-        f32 projectedZ = startZ + t * deltaZ;
-        f32 projectedY = startY + t * deltaY;
-        f32 projectedX = startX + t * deltaX;
-        p.Set(projectedX, projectedY, projectedZ);
+        RVec3 p(Lerp(start.x, end.x, t), Lerp(start.y, end.y, t), Lerp(start.z, end.z, t));
         TransformWorldToScreen(&p, &f->pos);
         if (f->visible && IsScreenPointVisible(&f->pos, 0.0f)) {
             Begin2DDraw(f->tex);
@@ -333,11 +301,11 @@ void DrawSunAndFlares(void) {
     }
 }
 
-void SetSunFlareDirection(const SunVecP* dir) {
+void SetSunFlareDirection(const RVec3* dir) {
     if (gSunFlareEnabled) {
         f32 dist = GetSkyParallaxScale();
         PlainValMatrix* c = GetCameraMatrix();
-        SunVecP p;
+        RVec3 p;
         p.x = c->origin.x + dir->x * dist;
         p.y = c->origin.y + dir->y * dist;
         p.z = c->origin.z + dir->z * dist;

@@ -2,6 +2,7 @@
 #include "game/common.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/rvec.h"
 #include "game/menucustomview.h"
 #include "game/uiwidget.h"
 #include "game/stringlist.h"
@@ -460,8 +461,6 @@ struct ModelFitBoundsNew {
 };
 extern "C" {ModelFitMatrixNew* GetCameraMatrix();void GetModelBox(int,ModelFitBoundsNew*);void GetProjectionParams(float*,float*,float*,float*);double sqrt(double);double atan(double);
 }
-// Rotation angles as a vector built from its three components.
-struct RotationVec3New : RotationVec {RotationVec3New(float ax,float ay,float az){x=ax;y=ay;z=az;}};
 // Linear interpolation between two bounds (bounds by const reference).
 static inline float ModelFitCenterLerpNew(const float& minimum,const float& maximum,float fraction)
 {
@@ -831,9 +830,8 @@ public:
     angle += speed * delta;
     matrix = *GetCameraMatrix();
     RotationVec center;
-    RotationVec3New rotation((0.0f),angle,(0.0f));
     RotationMatrix tmp;
-    Mat3FromEuler(&tmp, rotation);
+    Mat3FromEuler(&tmp, RVec3(0.0f, angle, 0.0f));
     Mat3Mul(&matrix.basis, &tmp, &matrix.basis);
     ModelFitBoundsNew bounds;
     GetModelBox(resource, &bounds);
