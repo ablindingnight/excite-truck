@@ -54,7 +54,7 @@ extern u8 lbl_804DBAA0[0x20000];  // read buffer
 
 class FileCD;
 static inline void ReportDVDStartup(const char* message = "filecd: started DVD services") {
-    OSReport((const char*)message);
+    OSReport(message);
 }
 
 class FileDisk : public FileSystem {
@@ -100,7 +100,7 @@ public:
         size = 0;
         char path[0x100];
         strcpy(path, this->name);
-        open = DVDOpen((const char*)path, (DVDFileInfo*)&info) != 0;
+        open = DVDOpen(path, &info) != 0;
         if (open) {
             size = info.size;
         }
@@ -119,12 +119,12 @@ public:
     void ReadSectors(s32 n, s32 aligned, s32& got, s32 retry) {
         for (;;) {
             if (retry) {
-                got = DVDReadPrio((DVDFileInfo*)&info, (void*)lbl_804DBAA0, (s32)n, (s32)aligned, (s32)2);
+                got = DVDReadPrio(&info, lbl_804DBAA0, n, aligned, 2);
             } else {
-                got = DVDReadAsyncPrio((DVDFileInfo*)&info, (void*)lbl_804DBAA0, (s32)n, (s32)aligned, (DVDAsyncCallback)NULL, (s32)2);
+                got = DVDReadAsyncPrio(&info, lbl_804DBAA0, n, aligned, (DVDAsyncCallback)NULL, 2);
                 if (got > 0) {
                     for (;;) {
-                        if (DVDGetCommandBlockStatus((const DVDCommandBlock*)&info.block) == 0) {
+                        if (DVDGetCommandBlockStatus(&info.block) == 0) {
                             break;
                         }
                         fn_80127464();
@@ -139,7 +139,7 @@ public:
             if (st == 0) {
                 break;
             }
-            OSReport((const char*)("filecd: DVD status = %d\n"), st);
+            OSReport(("filecd: DVD status = %d\n"), st);
             VIFlush();
             VIWaitForRetrace();
         }
@@ -153,7 +153,6 @@ public:
         s32 n;
         s32 got;
         s32 retry;
-        s32 cnt;
         aligned = pos & ~3;
         skip = pos - aligned;
         n = (len + skip + 0x1F) & ~0x1F;
@@ -162,7 +161,7 @@ public:
         }
         retry = 0;
         ReadSectors(n, aligned, got, retry);
-        cnt = got - skip;
+        s32 cnt = got - skip;
         if (cnt > len) {
             cnt = len;
         }
@@ -175,9 +174,9 @@ public:
             return 0;
         }
         return -1;
-        }
+    }
     virtual int ReadAsync(void* dst, s32 len) {
-        if (DVDReadAsyncPrio((DVDFileInfo*)&info, (void*)dst, (s32)len, (s32)pos, (DVDAsyncCallback)NULL, (s32)2) <= 0) {
+        if (DVDReadAsyncPrio(&info, dst, len, pos, (DVDAsyncCallback)NULL, 2) <= 0) {
             fn_802E317C("filecd: DVDRead fails!");
         }
         pos += len;
