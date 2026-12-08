@@ -232,10 +232,23 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
     tmp.z = lbl_805627A8;
     tmp.w = lbl_805627A8;
     SCALE_ROW2(t[i9], ident.x + lbl_805627B0);
-    SCALE_ROW2(t[i10], ident.x + lbl_805627B0);
+    MVec4* rowA10 = &t[i10];
+    {  // SCALE_ROW2 of row a + 10, stored through its row pointer
+        Vec4f k_;
+        k_.x = ident.x + lbl_805627B0;
+        Vec4f v_(t[i10]);
+        Vec4f a_(v_);
+        Vec4f r_;
+        r_.x = a_.x * k_.x;
+        r_.y = a_.y * k_.x;
+        r_.z = a_.z * k_.x;
+        Vec4f o_(r_);
+        rowA10->x = o_.x;
+        rowA10->y = o_.y;
+        rowA10->z = o_.z;
+    }
     sp1F80 = 0xC;
     MVec4* rowA9 = &t[i9];
-    MVec4* rowA10 = &t[i10];
     {
     for (;;) {
         // the zero is read from ident.y every pass; MWCC hoists it (store-forwarded: the frsp f31 the target keeps
@@ -1214,7 +1227,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0D90.y = V0DC0.y + V0DA0.y;
             Add2To(V0D90.z, V0DC0.z, V0DA0.z);
             Vec4f V0D80(V0D90);
-            VLOAD(V0D70, t[a + 6]);
+            int j6 = a + 6; VLOAD(V0D70, t[j6]);
             Vec4f V0D60(V0D70);
             VSUB(V0D50, V0D80, V1C10);
             CROSS_BEGIN(V0D60, V0D50);
