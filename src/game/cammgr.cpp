@@ -832,6 +832,26 @@ static inline void LerpPose(CamPose* out, const CamPose* a, const CamPose* b, f3
     }
 }
 
+/* Helper name unproven */
+static inline f32 CameraRumble(CamRec* c) {
+    f32 r;
+    if (!fn_801769F8()) {
+        if (fn_8026B734(c->target, &r)) {
+            return r;
+        }
+        int m = c->mode;
+        bool chase = (m >= 0 && m < 10) || m == 0xE;
+        if (chase) {
+            r = fn_801B8950(c->target);
+            f32 k = ((f32)__fabs(PSVECDotProduct((const Vec*)&c->pose.rot.m[6], (const Vec*)&c->carFrame.rot.m[6])) - 0.97f) / -0.100000024f;
+            k = (1.0f < k) ? 1.0f : k;
+            k = (k > 0.0f) ? k : 0.0f;
+            return r * LerpT(k, 1.0f, 0.5f);
+        }
+    }
+    return 0.0f;
+}
+
 // Per-frame camera update for player idx: run the current camera type, blend from last frame's pose by the
 // tick alpha, and fill the view (pose, fov, rumble, flags). The shake levels decay unless paused.
 void UpdateCameraTracking(CamView* view, int idx) {
@@ -883,31 +903,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     }
     view->fov = c->fov;
     view->tanHalf = tan(0.5f * c->fov);
-    f32 rumble;
-    f32 r;
-    if (!fn_801769F8()) {
-        if (fn_8026B734(c->target, &r)) {
-            rumble = r;
-            goto done;
-        } else {
-            bool chase = false;
-            int m = c->mode;
-            if ((m >= 0 && m < 10) || m == 0xE) {
-                chase = true;
-            }
-            if (chase) {
-                r = fn_801B8950(c->target);
-                f32 k = ((f32)__fabs(PSVECDotProduct((const Vec*)&c->pose.rot.m[6], (const Vec*)&c->carFrame.rot.m[6])) - 0.97f) / -0.100000024f;
-                k = (1.0f < k) ? 1.0f : k;
-                k = (k > 0.0f) ? k : 0.0f;
-                rumble = r * LerpT(k, 1.0f, 0.5f);
-                goto done;
-            }
-        }
-    }
-    rumble = 0.0f;
-done:
-    view->rumble = rumble;
+    view->rumble = CameraRumble(c);
     view->f54 = c->f1A0;
     if (c->b138) {
         flags |= 0x10;
