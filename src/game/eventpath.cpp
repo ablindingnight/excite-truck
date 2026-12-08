@@ -108,14 +108,7 @@ static inline bool HasChild(ValueNode* n, const char* name) { return n->FindChil
 
 static inline bool StrEq(const char* a, const char* b) { return strcasecmp(a, b) == 0; }
 
-static inline void StrCopyN(char* d, const char* s, int n) {
-    while ((*d++ = *s++) != '\0') {
-        if (--n <= 0) {
-            d[-1] = '\0';
-            break;
-        }
-    }
-}
+#include "game/strcopy.h"
 
 static inline int EnterCareerEves(void) {
     int mode = GetEveMode();
@@ -596,15 +589,15 @@ int fn_8027C8B0(ContestRef* r) { return 1; }
 
 void GetCareerPathString(BracketRef* b, char* out, int n) {
     if (ValidateEventGoal(b)) {
-        StrCopyN(out, GetLocalizedString("EventPath:COMPLETED"), n);
+        SafeStrCopy(out, GetLocalizedString("EventPath:COMPLETED"), n);
         out[0] = '\0';
     } else if (IsCareerBracketUnlocked(b)) {
-        StrCopyN(out, GetLocalizedString("EventPath:CAREER_UNLOCKED_PATH"), n);
+        SafeStrCopy(out, GetLocalizedString("EventPath:CAREER_UNLOCKED_PATH"), n);
         out[0] = '\0';
     } else {
         char buf[100];
         SafeSprintf(buf, 100, "EventPath:CAREER_LOCKED_PATH_%s", b->node->GetValue("identifier"));
-        StrCopyN(out, GetLocalizedString(buf), n);
+        SafeStrCopy(out, GetLocalizedString(buf), n);
     }
 }
 
@@ -636,9 +629,9 @@ void ContestDescribe(ContestRef* r, char* out, int n) {
     if (CheckContestPassStatus(r)) {
         char buf[100];
         SafeSprintf(buf, 100, "EventPath:GOAL_GRADE_%s", r->node->GetValue("passing_grade"));
-        StrCopyN(out, GetLocalizedString(buf), n);
+        SafeStrCopy(out, GetLocalizedString(buf), n);
     } else {
-        StrCopyN(out, GetLocalizedString("EventPath:LOCKED_CHALLENGE"), n);
+        SafeStrCopy(out, GetLocalizedString("EventPath:LOCKED_CHALLENGE"), n);
     }
 }
 
@@ -658,9 +651,9 @@ int fn_8027CBF0(BracketRef* b) { return 1; }
 
 void GetEventPathCompletionString(BracketRef* b, char* out, int n) {
     if (AreBracketContestsPassed(b)) {
-        StrCopyN(out, GetLocalizedString("EventPath:COMPLETED"), n);
+        SafeStrCopy(out, GetLocalizedString("EventPath:COMPLETED"), n);
     } else {
-        StrCopyN(out, GetLocalizedString("EventPath:CHALLENGE_UNLOCKED_PATH"), n);
+        SafeStrCopy(out, GetLocalizedString("EventPath:CHALLENGE_UNLOCKED_PATH"), n);
     }
 }
 
