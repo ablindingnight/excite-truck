@@ -3,6 +3,7 @@
 // writing them as option strings and finding the control the player is pressing. Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/binding.h"
 #include "game/locstring.h"
 #include "game/joy.h"
@@ -14,8 +15,6 @@ int strcasecmp(const char* a, const char* b);
 void* memset(void* p, int c, u32 n);
 }
 
-// JoyInfo: game/joy.h.
-// JoyStatus: game/joy.h.
 struct Mouse {
     f32 x;  // offset 0x0
     f32 y;  // offset 0x4
@@ -354,9 +353,6 @@ static LocString lbl_80435604("ControlStrings:KeyLEFT");
 static LocString lbl_80435610("ControlStrings:KeyRIGHT");
 static LocString lbl_8043561C("ControlStrings:Unknown\0");
 
-static inline f32 MaxZero(f32 v) { return 0.0f > v ? 0.0f : v; }
-
-
 extern "C" {
 
 void InitializeInputBindings(void);
@@ -373,8 +369,7 @@ BindEntry* FindMatchingBindingEntry(Binding* b);
 
 const NamePair* FindInputBindingByName(const char* name) {
     const NamePair* p = lbl_802F9588;
-    int i;
-    for (i = 0; i < 21; i++, p++) {
+    for (int i = 0; i < 21; i++, p++) {
         if (!strcasecmp(p->name, name)) {
             return p;
         }
@@ -434,21 +429,18 @@ void InitializeJoyStatus(int reset) {
     s32 buttons;
     if (reset) {
         JoyStatus* p = lbl_80435050;
-        int i;
-        for (i = 0; i < 4; i++, p++) {
+        for (int i = 0; i < 4; i++, p++) {
             memset(p, 0, sizeof(*p));
             fn_80129AE8(p, i);
         }
     }
     fn_80127A84(&x, &y, &buttons);
-    {
-        s32 w = lbl_8055CFF0 / 2;
-        lbl_80435370.x = (f32)(x - w) / (f32)w;
-        lbl_80435370.y = (f32)(y - (lbl_8055CFF4 / 2)) / (f32)(lbl_8055CFF4 / 2);
-        lbl_80435370.b0 = buttons & 1;
-        lbl_80435370.b1 = (buttons >> 1) & 1;
-        lbl_80435370.b2 = (buttons >> 2) & 1;
-    }
+    s32 w = lbl_8055CFF0 / 2;
+    lbl_80435370.x = (f32)(x - w) / (f32)w;
+    lbl_80435370.y = (f32)(y - (lbl_8055CFF4 / 2)) / (f32)(lbl_8055CFF4 / 2);
+    lbl_80435370.b0 = buttons & 1;
+    lbl_80435370.b1 = (buttons >> 1) & 1;
+    lbl_80435370.b2 = (buttons >> 2) & 1;
 }
 
 void SaveInputBinding(Binding* b, const char* key, int section) {
@@ -465,7 +457,6 @@ void fn_801A7A08(Binding* b, const char* key, int section) {
 }
 
 void fn_801A7A5C(void) {
-    int i;
     lbl_80435370.x = 0.0f;
     lbl_80435370.y = 0.0f;
     lbl_80435370.b2 = 0;
@@ -473,16 +464,15 @@ void fn_801A7A5C(void) {
     lbl_80435370.b0 = 0;
     InitializeJoyStatus(1);
     InitializeJoyStatus(1);
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         lbl_804351E0[i] = lbl_80435050[i];
     }
     lbl_8043537C = lbl_80435370;
 }
 
 int FindValidInputBinding(Binding* out) {
-    int i;
     InitializeInputBindings();
-    for (i = 0; i < lbl_8055E5D0; i++) {
+    for (int i = 0; i < lbl_8055E5D0; i++) {
         if (!lbl_8055E5CC[i].used) {
             Binding b;
             b.pad = 0;
@@ -533,46 +523,45 @@ void GetBindingText(char* out, int len, Binding* b) {
 void fn_801A7F8C(void) { lbl_8055E5C8 = 0; }
 
 f32 GetJoystickAxisValue(const Binding* b) {
-    JoyStatus* p;
     if (!ControlExists(b)) {
         return 0.0f;
     }
-    p = &lbl_80435050[b->pad];
+    JoyStatus* p = &lbl_80435050[b->pad];
     switch (b->type) {
     case 2:
         switch (b->code) {
         case 0:
-            return MaxZero(-p->x);
+            return MaxF(0.0f, -p->x);
         case 1:
-            return MaxZero(p->x);
+            return MaxF(0.0f, p->x);
         case 2:
-            return MaxZero(-p->y);
+            return MaxF(0.0f, -p->y);
         case 3:
-            return MaxZero(p->y);
+            return MaxF(0.0f, p->y);
         case 4:
-            return MaxZero(-p->ax3);
+            return MaxF(0.0f, -p->ax3);
         case 5:
-            return MaxZero(p->ax3);
+            return MaxF(0.0f, p->ax3);
         case 6:
-            return MaxZero(-p->ax2);
+            return MaxF(0.0f, -p->ax2);
         case 7:
-            return MaxZero(p->ax2);
+            return MaxF(0.0f, p->ax2);
         case 8:
-            return MaxZero(-p->ax4);
+            return MaxF(0.0f, -p->ax4);
         case 9:
-            return MaxZero(p->ax4);
+            return MaxF(0.0f, p->ax4);
         case 10:
-            return MaxZero(-p->ax5);
+            return MaxF(0.0f, -p->ax5);
         case 11:
-            return MaxZero(p->ax5);
+            return MaxF(0.0f, p->ax5);
         case 12:
-            return MaxZero(-p->ax6);
+            return MaxF(0.0f, -p->ax6);
         case 13:
-            return MaxZero(p->ax6);
+            return MaxF(0.0f, p->ax6);
         case 14:
-            return MaxZero(-p->ax7);
+            return MaxF(0.0f, -p->ax7);
         case 15:
-            return MaxZero(p->ax7);
+            return MaxF(0.0f, p->ax7);
         case 16:
             return 0.5f * (1.0f - p->x);
         case 17:
@@ -617,13 +606,13 @@ f32 GetJoystickAxisValue(const Binding* b) {
     case 5:
         switch (b->code) {
         case 0:
-            return MaxZero(-lbl_80435370.x);
+            return MaxF(0.0f, -lbl_80435370.x);
         case 1:
-            return MaxZero(lbl_80435370.x);
+            return MaxF(0.0f, lbl_80435370.x);
         case 2:
-            return MaxZero(-lbl_80435370.y);
+            return MaxF(0.0f, -lbl_80435370.y);
         case 3:
-            return MaxZero(lbl_80435370.y);
+            return MaxF(0.0f, lbl_80435370.y);
         case 4:
             return 0.5f * (1.0f - lbl_80435370.x);
         case 6:
@@ -710,8 +699,7 @@ int fn_801A8E68(Binding* b) {
 }
 
 int fn_801A8EE4(Binding* b) {
-    s32 t = b->type;
-    return t == 1 || t == 3 || t == 4 || t == 6;
+    return b->type == 1 || b->type == 3 || b->type == 4 || b->type == 6;
 }
 
 int ControlExists(const Binding* b) {
@@ -725,46 +713,46 @@ int ControlExists(const Binding* b) {
     }
     if (type == 2) {
         switch (b->code) {
-    case 0:
-    case 1:
-    case 16:
-    case 24:
-        return (info.hold >> 0) & 1;
-    case 2:
-    case 3:
-    case 17:
-    case 25:
-        return (info.hold >> 1) & 1;
-    case 4:
-    case 5:
-    case 18:
-    case 26:
-        return (info.hold >> 3) & 1;
-    case 6:
-    case 7:
-    case 19:
-    case 27:
-        return (info.hold >> 2) & 1;
-    case 8:
-    case 9:
-    case 20:
-    case 28:
-        return (info.hold >> 4) & 1;
-    case 10:
-    case 11:
-    case 21:
-    case 29:
-        return (info.hold >> 5) & 1;
-    case 12:
-    case 13:
-    case 22:
-    case 30:
-        return (info.hold >> 6) & 1;
-    case 14:
-    case 15:
-    case 23:
-    case 31:
-        return (info.hold >> 7) & 1;
+        case 0:
+        case 1:
+        case 16:
+        case 24:
+            return (info.hold >> 0) & 1;
+        case 2:
+        case 3:
+        case 17:
+        case 25:
+            return (info.hold >> 1) & 1;
+        case 4:
+        case 5:
+        case 18:
+        case 26:
+            return (info.hold >> 3) & 1;
+        case 6:
+        case 7:
+        case 19:
+        case 27:
+            return (info.hold >> 2) & 1;
+        case 8:
+        case 9:
+        case 20:
+        case 28:
+            return (info.hold >> 4) & 1;
+        case 10:
+        case 11:
+        case 21:
+        case 29:
+            return (info.hold >> 5) & 1;
+        case 12:
+        case 13:
+        case 22:
+        case 30:
+            return (info.hold >> 6) & 1;
+        case 14:
+        case 15:
+        case 23:
+        case 31:
+            return (info.hold >> 7) & 1;
         default:
             fn_802E317C("ControlExists: unhandled axis %d", b->code);
             return 0;
@@ -794,9 +782,8 @@ void fn_801A90A4(char* out, int len, Binding* b) {
 }
 
 void BindInputToDevice(Binding* b, const char* name) {
-    int i;
     InitializeInputBindings();
-    for (i = 0; i < lbl_8055E5D0; i++) {
+    for (int i = 0; i < lbl_8055E5D0; i++) {
         if (!strcasecmp(lbl_8055E5CC[i].name, name)) {
             CopyBindingEntry(b, &lbl_8055E5CC[i]);
             return;
@@ -830,13 +817,10 @@ void CopyBindingEntry(Binding* b, BindEntry* e) {
 }
 
 BindEntry* FindMatchingBindingEntry(Binding* b) {
-    BindEntry* e;
-    int i;
-    int n;
     InitializeInputBindings();
-    n = lbl_8055E5D0;
-    for (i = 0; i < n; i++) {
-        e = &lbl_8055E5CC[i];
+    int n = lbl_8055E5D0;
+    for (int i = 0; i < n; i++) {
+        BindEntry* e = &lbl_8055E5CC[i];
         if (b->type == e->type) {
             switch (b->type) {
             case 2:
