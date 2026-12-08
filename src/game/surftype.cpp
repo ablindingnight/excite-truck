@@ -29,19 +29,16 @@ u8 lbl_8055E8C0;  // loaded
 extern "C" {
 
 void LoadSurfaceTypes(void) {
-    SurfType* s;
     ValueTable* def;
     ValueTable* trk;
-    int i;
     lbl_8055E8C0 = 1;
     def = fn_80131808("surftype.val");
     trk = fn_80131810("trksurf.val");
-    s = lbl_80338098;
-    for (i = 0; i < 8; i++, s++) {
+    for (int i = 0; i < 8; i++) {
+        SurfType* s = &lbl_80338098[i];
         char key[64];
-        ValueNode* n;
         sprintf(key, "surface_%d", i);
-        n = 0;
+        ValueNode* n = 0;
         if (trk && trk->HasChild(key)) {
             n = trk->FindChild(key);
         } else if (def->HasChild(key)) {
@@ -77,8 +74,7 @@ s32 GetSurfaceTypeId(const char* name) {
         {"wood", 108},    {"wall", 110},     {"hay", 111},    {"powerup", 1000},       {"magic_concrete", 114},
         {"tree", 115},    {"tree_fragile", 116}, {"spring", 1002},
     };
-    u32 i;
-    for (i = 0; i < 13; i++) {
+    for (u32 i = 0; i < 13; i++) {
         if (!strcasecmp(name, names[i].name)) {
             return names[i].id;
         }
