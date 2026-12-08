@@ -139,11 +139,6 @@ static inline MenuItem MakeRatingLabel(const UnlockList& list) {
 }
 
 /* Helper name unproven */
-static inline MenuItem MakeListPanel(MenuState& list, int kind = 5) {
-    return MenuItem("unlockable_list", kind, &list, 0, 0);
-}
-
-/* Helper name unproven */
 static inline MenuItem MakeUnlockOption(void) {
     int on = 2;
     return MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, on, 0);
@@ -155,7 +150,7 @@ extern "C" void fn_802449A0(void) {
     MenuItem items[] = {
         MenuItem("downarrow", 2, &arrows, 0, 0),
         MakeRatingLabel(list),
-        MakeListPanel(list),
+        MenuItem("unlockable_list", 5, &list, 0, 0),
         MenuItem(lbl_8055B860, 6, (void*)fn_8024497C, -1, 27),
         MakeUnlockOption(),
         MenuItem(lbl_80498878),
