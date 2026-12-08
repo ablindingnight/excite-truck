@@ -198,7 +198,8 @@ in creation order, the reverse of the number colouring uses.
   splits a float local in two: the first value keeps the name and the result becomes a new `@` object.
   `x *= k` / `x += e` keeps one named object for both values. Integer locals did not split in either spelling.
 - **A non-const named local pins a constant.** A float constant retail loads early and keeps live across a branch
-  is a plain `f32 hi = 0.26f;`. `const` locals, `static const`, and inline formals all fold to the use.
+  is a plain `f32 hi = 0.26f;`. `const` locals, `static const`, and inline formals all fold to the use
+  (except a `const` float with an integer initialiser, 3.2).
 
 ### 1.7 Variables that split
 
@@ -428,6 +429,9 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
     `x = (x >> 8) << 8` becomes `x &= ~0xFF` and is folded into its use;
   - an `unsigned` index local used twice is not merged with an equal `int` expression in the next unrolled copy;
   - an enum-typed local (1.9);
+  - any other change of type: a pointer cast from another struct type keeps its register (`netcar`), and a struct
+    passed by value as another struct type keeps its copy (`collisionsound`);
+  - `int` against `long`: `k / 2` and `(s32)k / 2` (`s32` is `long`) are computed twice (`sounddash`);
   - a self-assignment (1.7);
   - the address taken through a reference while IRO first scans the function (see 3.3);
   - a cast type in an address: `*(char*)(p + (u32)b)` is not CSE'd with `*(char*)(p + (int)b)`.
@@ -450,6 +454,11 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
   with the same member read through the non-const pointer, so it is loaded twice. Retail re-reading a field with
   nothing in between: one read goes through a const getter (or an inline accessor and the other is direct), not
   `volatile`.
+- **A `const` float with an integer initialiser is not folded** (18 units). `const f32 k = 2;` (also `= 2u`,
+  `= 1 + 1`) stays an object in `.sdata2`, written where it is defined, and is loaded at each use; a global built from it is set
+  in `__sinit`. `= 2.0f`, `= 2.0`, `= (f32)2` and `= 4 / 2.0f` all fold. Whole numbers only, and a literal in an
+  expression (`2 * x`) still folds. Signature: the unit's first `.sdata2` entry is a whole number with an equal pooled
+  literal later, or retail multiplies by a constant the compiler could have folded.
 - **`const f32&` parameters stop folding** of a named constant; by value it folds (and divisions become
   multiplies).
 
@@ -475,6 +484,11 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 - **Address-taken variables are stale.** Binding a variable to a reference inside an inline
   (`const int& b = bar;`) leaves it address-taken when IRO computes call kills, so `bar*4` is not invariant and is
   re-read each iteration, while the variable is still register-allocated afterwards.
+- **A named invariant address leaves a second loop test** (about 18 loops, e.g. `treehit`, `carbody` fn_8018A750). If the body of a
+  plain `for` names an unchanging member address at a nonzero offset (`RVec3& pos = m.pos;`), it is hoisted with its own
+  "does the loop run" test; the address then folds back into the loads, and only the test is left. Retail:
+  `cmpwi n,0; ble` ahead of the loop's own entry jump. An address at offset 0, of a whole local, or depending on the counter has
+  no effect.
 - **Strings follow hoisting.** A string literal hoisted out of a loop is created at the preheader it is hoisted
   to (4.2).
 
@@ -688,6 +702,9 @@ matters is the *kind* of each operand:
 - **Pragma state.** In-class inline method bodies take the `#pragma` state in force at the class's *closing
   brace*; `inline_depth` and `inline_max_size` for deferred functions take the state at the end of the file.
   `dont_inline` is read at the definition.
+- **A base class's inline destructor** that derived destructors expand comes out right after the first function that
+  constructs a derived object (`obstacles`, `sphcoll`, `widgets`). One that sits mid-unit with no such constructor ahead of it had
+  a constructor there that the linker stripped.
 - **A preceding function's shape can leak** (observation, one witness). A function exact when compiled alone but not in its unit can depend on
   the preceding function's source form.
 - **Members of class templates compile at the end of the unit** (`drone`, confirmed with small test files).
@@ -775,7 +792,7 @@ matters is the *kind* of each operand:
 ### 5.1 The nested-inline budget
 
 - **Rule.** Each inline function has a size estimate in syntax-tree units that includes every inline it calls,
-  recursively. When an inline F is expanded, the calls *inside* F are expanded only if F's estimate is at most 512
+  recursively (virtual ones too, observed on `stunts`). When an inline F is expanded, the calls *inside* F are expanded only if F's estimate is at most 512
   (the default `inline_max_size`). Over 512, F's own body is still expanded but **nothing F calls is**. It is
   all-or-nothing per F.
 - **Direct callees always expand** whatever their size, at any depth, with any `-inline` setting (only `-O4,s`
