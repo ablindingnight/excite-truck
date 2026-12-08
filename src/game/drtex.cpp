@@ -758,7 +758,12 @@ u32 ReadTexturePixel(GXTex* t, int x, int y) {
         u8* blk = data + (x / 4 + (y / 4) * (w / 4)) * 64;
         int off = ((y % 4) * 4 + x % 4) * 16 / 8;
         u16* p = (u16*)(blk + off);
+#ifdef __MWERKS__
         return p[0] << 16 | p[16];
+#else  // PORT: the texel bytes are A R, then G B 32 bytes later, in any byte order
+        const u8* b = (const u8*)p;
+        return (u32)b[0] << 24 | b[1] << 16 | b[0x20] << 8 | b[0x21];
+#endif
     }
     return 0;
 }

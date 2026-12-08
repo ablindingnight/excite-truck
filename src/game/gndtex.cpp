@@ -535,7 +535,12 @@ void fn_802DC62C(void) {
 
 u32 fn_802DC6AC(int x, int y) {
     u16* p = (u16*)(lbl_8055FEBC + ((x / 4) + (y / 4) * 128) * 64 + ((x % 4) + (y % 4) * 4) * 16 / 8);
+#ifdef __MWERKS__
     return (p[0] << 16) | p[0x10];
+#else  // PORT: the texel bytes are A R, then G B 32 bytes later, in any byte order
+    const u8* b = (const u8*)p;
+    return (u32)b[0] << 24 | b[1] << 16 | b[0x20] << 8 | b[0x21];
+#endif
 }
 
 void fn_802DC71C(Surf* model, s32 tex) {
