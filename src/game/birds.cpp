@@ -88,6 +88,7 @@ namespace {
 struct Flock {
     Flock(ValueNode* n);
     ~Flock(void);
+    void Draw(void);
     void SetXZ(const ValPoint& r) {
         ValPoint p = r;
         pt.x = p.x;
@@ -377,36 +378,36 @@ void fn_802A8A4C(Boid* b, const RVec3* target) {
     b->pos.z += b->vel.z * dt;
 }
 
-void fn_802A8DE8(void) {
-    Flock* f;
-    int j;
-    int off;
+}
+inline void Flock::Draw(void) {
     Boid* b;
-    int boff;
-    int i;
-    for (i = 0, off = 0; i < lbl_804BD6C4.n; off += sizeof(Flock*), i++) {
-        f = *(Flock**)((u8*)lbl_804BD6C4.data + off);
-        for (j = 0, boff = 0; j < f->birds.n; boff += sizeof(f->birds.data[0]), j++) {
-            b = (Boid*)((u8*)f->birds.data + boff);
-            BirdFrame m;
-            m.pos.x = b->pos.x;
-            m.pos.y = b->pos.y;
-            m.pos.z = b->pos.z;
-            m.fwd.x = b->vel.x;
-            m.fwd.y = b->vel.y;
-            m.fwd.z = b->vel.z;
-            if ((f32)__fabs(PSVECDotProduct((const Vec*)&m.fwd, (const Vec*)&m.fwd)) <= __float_epsilon[0]) {
-                m.fwd.x = 0.0f;
-                m.fwd.y = 0.0f;
-                m.fwd.z = 1.0f;
-            }
-            PSVECNormalize((const Vec*)&m.fwd, (Vec*)&m.fwd);
-            m.up.x = 0.0f;
-            m.up.y = 1.0f;
-            m.up.z = 0.0f;
-            PSVECCrossProduct((const Vec*)&m.up, (const Vec*)&m.fwd, (Vec*)&m.side);
-            fn_802C744C(f->models.data[j % f->models.n], &m);
+    for (int j = 0; j < birds.n; j++) {
+        b = &birds.data[j];
+        BirdFrame m;
+        m.pos.x = b->pos.x;
+        m.pos.y = b->pos.y;
+        m.pos.z = b->pos.z;
+        m.fwd.x = b->vel.x;
+        m.fwd.y = b->vel.y;
+        m.fwd.z = b->vel.z;
+        if ((f32)__fabs(PSVECDotProduct((const Vec*)&m.fwd, (const Vec*)&m.fwd)) <= __float_epsilon[0]) {
+            m.fwd.x = 0.0f;
+            m.fwd.y = 0.0f;
+            m.fwd.z = 1.0f;
         }
+        PSVECNormalize((const Vec*)&m.fwd, (Vec*)&m.fwd);
+        m.up.x = 0.0f;
+        m.up.y = 1.0f;
+        m.up.z = 0.0f;
+        PSVECCrossProduct((const Vec*)&m.up, (const Vec*)&m.fwd, (Vec*)&m.side);
+        fn_802C744C(models.data[j % models.n], &m);
+    }
+}
+
+extern "C" {
+void fn_802A8DE8(void) {
+    for (int i = 0; i < lbl_804BD6C4.n; i++) {
+        lbl_804BD6C4.data[i]->Draw();
     }
 }
 
