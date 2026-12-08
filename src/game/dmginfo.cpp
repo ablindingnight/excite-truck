@@ -96,11 +96,9 @@ void fn_801CECB4(void) {
 }
 
 void InitializeDamageSlots(void) {
-    int i;
-    int j;
-    for (i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {
         DmgCar* c = &lbl_8055E890[i];
-        for (j = 0; j < 4; j++) {
+        for (int j = 0; j < 4; j++) {
             c->slots[j].id = -1;
             c->slots[j].amount = 0.0f;
             c->slots[j].age = 0.0f;
@@ -109,14 +107,10 @@ void InitializeDamageSlots(void) {
 }
 
 void fn_801CEDDC(void) {
-    int i;
-    int j;
-    DmgCar* c;
-    DmgInfoSlot* s;
-    for (i = 0; i < 8; i++) {
-        c = &lbl_8055E890[i];
-        for (j = 0; j < 4; j++) {
-            s = &c->slots[j];
+    for (int i = 0; i < 8; i++) {
+        DmgCar* c = &lbl_8055E890[i];
+        for (int j = 0; j < 4; j++) {
+            DmgInfoSlot* s = &c->slots[j];
             if (s->id >= 0) {
                 s->age += 0.016683351f;
                 if (s->age > 1.5f) {
@@ -134,16 +128,13 @@ void fn_801CEDDC(void) {
 }
 
 void fn_801CEEC8(DmgRace* r) {
-    DmgPlayer* p;
     DmgInfoSlot* s;
     DmgOut* o;
-    int i;
-    int j;
-    for (i = 0; i < r->numPlayers; i++) {
-        p = &r->players[i];
+    for (int i = 0; i < r->numPlayers; i++) {
+        DmgPlayer* p = &r->players[i];
         o = p->out;
         s = lbl_8055E890[p->car].slots;
-        for (j = 0; j < 4; j++, s++, o++) {
+        for (int j = 0; j < 4; j++, s++, o++) {
             o->id = s->id;
             o->age = s->age;
             o->amount = s->amount;
