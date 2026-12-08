@@ -503,7 +503,6 @@ static inline int Dim(u32 c) {
     return v > 0xFF ? 0xFF : v;
 }
 
-static inline u32 DimColor(u8 r, u8 g, u8 b) { return ARGB(0xFF, r, g, b); }
 
 static inline CarModel* CarAt(u32 i) { return i < 8 ? lbl_80488648[i] : 0; }
 
@@ -511,7 +510,7 @@ void CarChunks::InitColors(void) {
     u32 i;
     for (i = 0; CarAt(i) != 0; i++) {
         const struct { u32 value; } full = {(u32)CarAt(i)->color};
-        colors[i].dim = DimColor(Dim(full.value >> 16), Dim(full.value >> 8), Dim(full.value));
+        colors[i].dim = ARGB(0xFF, Dim(full.value >> 16), Dim(full.value >> 8), Dim(full.value));
         colors[i].full = full.value;
     }
 }
