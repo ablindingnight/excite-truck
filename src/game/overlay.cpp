@@ -218,10 +218,9 @@ public:
     virtual void Enter(void);
     virtual void Reset(void) {
         done = 0;
-        times[0] = kOverlayNoTime.value;
-        times[1] = kOverlayNoTime.value;
-        times[2] = kOverlayNoTime.value;
-        times[3] = kOverlayNoTime.value;
+        for (int i = 0; i < 4; i++) {
+            times[i] = kOverlayNoTime.value;
+        }
         endTime = kOverlayNoTime.value;
     }
     virtual void Draw(void);
