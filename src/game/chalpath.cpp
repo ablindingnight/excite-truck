@@ -1058,7 +1058,7 @@ void fn_80230F78(u8* alpha, f32* grow, u32* color, int a);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
 void FormatIntegerBuffer(char* buf, s32 size, s32 value);
 
-#define EV ((ChalEvent*)p->ev)
+#define EV ((ChalEvent*)ev)
 
 // Event node: its tile (pulsing while selected), name, grade and "score/target".
 #pragma push
@@ -1066,8 +1066,7 @@ void FormatIntegerBuffer(char* buf, s32 size, s32 value);
 }  // extern "C"
 
 void EventNode::Draw(void) {
-    EventNode* p = this;
-    static f32 sTextY = -(f32)p->h / 2.0f;
+    static f32 sTextY = -(f32)h / 2.0f;
     char line[30];
     char target[30];
     int part;
@@ -1078,35 +1077,35 @@ void EventNode::Draw(void) {
     f32 grow;
     u8 alpha;
     u32 gradeColor;
-    CalculateScreenPosition(&x, &y, p->x, p->y);
+    CalculateScreenPosition(&x, &y, this->x, this->y);
     color = 0xFFFFFFFF;
     part = 0;
     gradeColor = 0xFFFFFFFF;
     tile = 0xFFFFFFFF;
-    if (p->sel) {
+    if (sel) {
         color = 0xFFFFFFFF;
         part = 1;
         gradeColor = 0xFFFFFFFF;
         tile = 0xFFFFFFFF;
-    } else if (p->open) {
+    } else if (open) {
         color = 0xFFFFFFFF;
         gradeColor = 0xFFFFFFFF;
         tile = 0xFFFFFFFF;
     }
-    fn_802354A0(p->art, x, y, 0.0f, (f32)p->w, (f32)p->h, part, tile);
-    if (p->sel && !lbl_8055F3EA) {
+    fn_802354A0(art, x, y, 0.0f, (f32)w, (f32)h, part, tile);
+    if (sel && !lbl_8055F3EA) {
         fn_80230F78(&alpha, &grow, &color, 0);
         f32 half = 0.5f;
-        f32 hw = half * (f32)p->w;
-        f32 hh = half * (f32)p->h;
+        f32 hw = half * (f32)w;
+        f32 hh = half * (f32)h;
         u32 c = (tile & 0xFF0000) | (alpha << 24) | (tile & 0xFFFF);
         f32 nx = x - grow * hw;
         f32 ny = y + grow * hh;
-        fn_802354A0(p->art, nx, ny, 0.0f, (1.0f + grow) * (f32)p->w, (1.0f + grow) * (f32)p->h, part, c);
+        fn_802354A0(art, nx, ny, 0.0f, (1.0f + grow) * (f32)w, (1.0f + grow) * (f32)h, part, c);
     }
-    DrawColoredText(EV->Name(), p->font, 15.0f + x, y + sTextY, color, 0x11, 0.65f, 0.0f, 1.0f);
+    DrawColoredText(EV->Name(), font, 15.0f + x, y + sTextY, color, 0x11, 0.65f, 0.0f, 1.0f);
     const char* grade = EV->Grade() != -1 ? GetGradeDisplayName(EV->Grade()) : "-";
-    DrawColoredText(grade, p->font, 205.0f + x, y + sTextY, gradeColor, 0x14, 0.65f, 0.0f, 1.0f);
+    DrawColoredText(grade, font, 205.0f + x, y + sTextY, gradeColor, 0x14, 0.65f, 0.0f, 1.0f);
     FormatIntegerBuffer(target, 30, EV->Target());
     if (EV->Score() <= 0) {
         fn_801345D8(line, 30, "0/%s", target + 1);
@@ -1114,7 +1113,7 @@ void EventNode::Draw(void) {
         FormatIntegerBuffer(line, 30, EV->Score());
         fn_801345D8(line, 30, "%s/%s", line, target + 1);
     }
-    DrawColoredText(line, p->font, 350.0f + x, y + sTextY, color, 0x12, 0.65f, 0.0f, 1.0f);
+    DrawColoredText(line, font, 350.0f + x, y + sTextY, color, 0x12, 0.65f, 0.0f, 1.0f);
 }
 
 extern "C" {
@@ -1156,39 +1155,38 @@ void fn_80230F6C(u32* color);
 }  // extern "C"
 
 void LevelNode::Draw(void) {
-    LevelNode* p = this;
     f32 x;
     f32 y;
     u32 color;
     int part;
     u32 tile;
-    CalculateScreenPosition(&x, &y, p->x, p->y);
+    CalculateScreenPosition(&x, &y, this->x, this->y);
     tile = 0xFFFFFFFF;
-    part = lbl_80345B40[p->index] + 1;
+    part = lbl_80345B40[index] + 1;
     color = 0xFFFFFFFF;
-    if (p->sel) {
-        part = lbl_80345B40[p->index];
+    if (sel) {
+        part = lbl_80345B40[index];
         color = 0xFFFFFFFF;
         tile = 0xFFFFFFFF;
-    } else if (p->open) {
+    } else if (open) {
         tile = 0xFFFFFFFF;
     }
     static f32 sPeriod = kGrow + kShrink;
-    static f32 sSmallW = kSmall * (f32)p->w;
-    static f32 sSmallH = kSmall * (f32)p->h;
-    static f32 sBigW = kBig * (f32)p->w;
-    static f32 sBigH = kBig * (f32)p->h;
-    if (p->f1E && lbl_8055F3E9) {
-        fn_80214AF0(p->index + 10);
+    static f32 sSmallW = kSmall * (f32)w;
+    static f32 sSmallH = kSmall * (f32)h;
+    static f32 sBigW = kBig * (f32)w;
+    static f32 sBigH = kBig * (f32)h;
+    if (f1E && lbl_8055F3E9) {
+        fn_80214AF0(index + 10);
     } else {
-        fn_80214A9C(p->index + 10);
+        fn_80214A9C(index + 10);
     }
-    if (p->sel) {
+    if (sel) {
         f32 fx = x - sBigW / 2.0f;
         f32 fy = y + sBigH / 2.0f;
-        f32 fw = sBigW + (f32)p->w;
-        f32 fh = sBigH + (f32)p->h;
-        if (!p->f1E) {
+        f32 fw = sBigW + (f32)w;
+        f32 fh = sBigH + (f32)h;
+        if (!f1E) {
             f32 now = CalculateTimeDelta();
             if (now - sStart > sPeriod) {
                 sStart = now;
@@ -1201,8 +1199,8 @@ void LevelNode::Draw(void) {
                 f32 s = Lerp(0.0f, 1.0f, t);
                 fx = Lerp(x - sSmallW / 2.0f, x - sBigW / 2.0f, Ease(s));
                 fy = Lerp(y + sSmallH / 2.0f, y + sBigH / 2.0f, Ease(s));
-                fw = Lerp(sSmallW + (f32)p->w, sBigW + (f32)p->w, Ease(s));
-                fh = Lerp(sSmallH + (f32)p->h, sBigH + (f32)p->h, Ease(s));
+                fw = Lerp(sSmallW + (f32)w, sBigW + (f32)w, Ease(s));
+                fh = Lerp(sSmallH + (f32)h, sBigH + (f32)h, Ease(s));
             } else {
                 t = InvLerp(kGrow, kGrow + kShrink, t);
                 t = MIN(1.0f, t);
@@ -1210,17 +1208,17 @@ void LevelNode::Draw(void) {
                 f32 s = Lerp(0.0f, 1.0f, t);
                 fx = Lerp(x - sBigW / 2.0f, x - sSmallW / 2.0f, Ease(s));
                 fy = Lerp(y + sBigH / 2.0f, y + sSmallH / 2.0f, Ease(s));
-                fw = Lerp(sBigW + (f32)p->w, sSmallW + (f32)p->w, Ease(s));
-                fh = Lerp(sBigH + (f32)p->h, sSmallH + (f32)p->h, Ease(s));
+                fw = Lerp(sBigW + (f32)w, sSmallW + (f32)w, Ease(s));
+                fh = Lerp(sBigH + (f32)h, sSmallH + (f32)h, Ease(s));
             }
             fn_80230F6C(&color);
         } else {
             color = 0xFFFFCA44;
         }
-        fn_802354A0(p->art, fx, fy, 0.0f, fw, fh, 0x12, tile);
+        fn_802354A0(art, fx, fy, 0.0f, fw, fh, 0x12, tile);
     }
-    fn_802354A0(p->art, x, y, 0.0f, (f32)p->w, (f32)p->h, part, tile);
-    DrawColoredText(((NodeText*)p->lv)->GetText(), p->font, 22.0f + x, -16.0f + y, color, 0x11, 0.6f, 0.0f,
+    fn_802354A0(art, x, y, 0.0f, (f32)w, (f32)h, part, tile);
+    DrawColoredText(((NodeText*)lv)->GetText(), font, 22.0f + x, -16.0f + y, color, 0x11, 0.6f, 0.0f,
                 1.0f);
 }
 
