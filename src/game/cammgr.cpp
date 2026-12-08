@@ -1077,8 +1077,7 @@ static inline void SetM3(f32* o, f32 x, f32 y, f32 z) {
 
 
 void UpdateIdealLineCamera(CamRec* c) {
-    RVec3 mv[4] = {RVec3(lbl_803467E8[lbl_8055F4A0].off[0], lbl_803467E8[lbl_8055F4A0].off[1], lbl_803467E8[lbl_8055F4A0].off[2]), RVec3(lbl_803467E8[lbl_8055F4A0].look[0], lbl_803467E8[lbl_8055F4A0].look[1], lbl_803467E8[lbl_8055F4A0].look[2]), RVec3(lbl_803467E8[lbl_8055F4A4].off[0], lbl_803467E8[lbl_8055F4A4].off[1], lbl_803467E8[lbl_8055F4A4].off[2]), RVec3(lbl_803467E8[lbl_8055F4A4].look[0], lbl_803467E8[lbl_8055F4A4].look[1], lbl_803467E8[lbl_8055F4A4].look[2])};
-    f32 (*m)[6] = (f32(*)[6])mv;
+    RVec3 m[2][2] = {RVec3(lbl_803467E8[lbl_8055F4A0].off[0], lbl_803467E8[lbl_8055F4A0].off[1], lbl_803467E8[lbl_8055F4A0].off[2]), RVec3(lbl_803467E8[lbl_8055F4A0].look[0], lbl_803467E8[lbl_8055F4A0].look[1], lbl_803467E8[lbl_8055F4A0].look[2]), RVec3(lbl_803467E8[lbl_8055F4A4].off[0], lbl_803467E8[lbl_8055F4A4].off[1], lbl_803467E8[lbl_8055F4A4].off[2]), RVec3(lbl_803467E8[lbl_8055F4A4].look[0], lbl_803467E8[lbl_8055F4A4].look[1], lbl_803467E8[lbl_8055F4A4].look[2])};
     MountView out[2];
     f32 zero;
     f32 t;
@@ -1121,7 +1120,7 @@ void UpdateIdealLineCamera(CamRec* c) {
             PSVECNormalize(&r->basis[1], &r->basis[1]);
             r->origin = v;
         }
-        ValVec3 in = *(ValVec3*)&m[i][0];
+        RVec3 in = m[i][0];
         for (int k = 0; k < 2; k++) {
             ValVec3 res;
             KMulVec(&res, &in, &fr[k]);
@@ -1132,7 +1131,7 @@ void UpdateIdealLineCamera(CamRec* c) {
             o->a.y += res.y * half;
             o->a.z += res.z * half;
         }
-        ValVec3 in2 = *(ValVec3*)&m[i][3];
+        RVec3 in2 = m[i][1];
         for (k = 0; k < 2; k++) {
             ValVec3 res2;
             KMulVec(&res2, &in2, &fr[k]);
