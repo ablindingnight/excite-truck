@@ -186,7 +186,7 @@ void UpdateFlyCam(void) {
     {
         f32 rate = 100.0f;
         f32 side = 0.0f;
-        f32 vert = side;
+        f32 vert = 0.0f;
         if (IsKeyDown(0x1E)) {
             vert = 1.0f;
         } else if (IsKeyDown(0x2C)) {
@@ -624,9 +624,8 @@ void UpdateDebugCamera(int player) {
         lo = DegToRad(15.0f);
         hi = DegToRad(140.0f);
         if (pad.keys[4]) {
-            f32 dir;
             speed = 0.0f;
-            dir = speed;
+            f32 dir = 0.0f;
             if (pad.w40 & 1) {
                 dir = -1.0f;
             }
