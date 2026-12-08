@@ -484,15 +484,8 @@ void fn_80177EE4(void) {
     }
 }
 
-/* Helper name unproven. A one-byte flag read through a const by-value formal: the read is wrapped in a
-   conversion, so it is loaded into a code-generation temporary and the local that receives it is only a copy
-   (retail numbers saved and paused among the temporaries, in statement order: FACTS 2026-11-17, push90-C, "const read = temporary"). */
-static inline u8 FlagValue(const u8 f) { return f; }
-
 void fn_80177F40(void) {
-    u8 saved;
     int busy;
-    u8 paused;
     int net;
     fn_80176A6C();
     fn_80177A54();
@@ -501,12 +494,12 @@ void fn_80177F40(void) {
     lbl_8055E45D = lbl_8055E45C;
     lbl_8055E45F = lbl_8055E45E;
     fn_80177AE4(0);
-    saved = FlagValue(lbl_8055E3BD);
+    const u8 saved = lbl_8055E3BD;
     busy = fn_802D3EBC();
     if (busy) {
         lbl_8055E3BD = 1;
     }
-    paused = FlagValue(lbl_8055E3BD);
+    const u8 paused = lbl_8055E3BD;
     lbl_80430870.len = 0;
     fn_80265D84();
     ProcessGreenFlagActivation();
