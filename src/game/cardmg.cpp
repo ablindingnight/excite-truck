@@ -534,8 +534,8 @@ static inline f32 DentClamp(f32 v, f32 lo, f32 hi) {
 // Dents point i of the body by `push`: moves its spring goal (pushing out only along the point's outward
 // direction is cancelled), clamps it to the point's box, then passes the push on to linked points (not back to
 // `from`), up to three links deep.
-void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
-    DentPoint* pt = (DentPoint*)((u8*&)((CarBody*)p)->layout) + i;
+void DentBodyPoint(CarBody* p, int i, const DentVec* push, int from, int depth) {
+    DentPoint* pt = (DentPoint*)p->layout + i;
     f32 k = 10.0f * ((0.305f / Lbf(10000.0f)) * pt->soft);
     f32 mag = PSVECMag(push);
     DentVec d;
@@ -543,7 +543,7 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
     d.y = push->y * k;
     d.z = push->z * k;
     d.y = d.y < 0.0f ? d.y : 0.0f;
-    DentVec* g = ((CarBody*)p)->goal + pt->goal;
+    DentVec* g = p->goal + pt->goal;
     g->AddScaled(d, 2.0f);
     if (PSVECDotProduct(g, &pt->pos) > 0.0f) {
         DentVec n = pt->pos;
@@ -558,20 +558,20 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
     g->z = DentClamp(g->z, pt->lo.z, pt->hi.z);
     if (depth <= 2) {
         int other;
-        DentVec* gi = (DentVec*)(p + 0x5FC) + i;
+        DentVec* gi = p->goal + i;
         DentVec at;
         at.x = pt->pos.x + gi->x;
         at.y = pt->pos.y + gi->y;
         at.z = pt->pos.z + gi->z;
-        for (int n = 0; n < ((CarBody*)p)->layout->numLinks; n++) {
-            DentLink* l = (DentLink*)((CarBody*)p)->layout->links + n;
+        for (int n = 0; n < p->layout->numLinks; n++) {
+            DentLink* l = (DentLink*)p->layout->links + n;
             other = l->a;
             if ((other == i && l->b != from) || (l->b == i && other != from)) {
                 if (other == i) {
                     other = l->b;
                 }
-                DentPoint* o = (DentPoint*)((CarBody*)p)->layout + other;
-                DentVec* go = (DentVec*)(p + 0x5FC) + other;
+                DentPoint* o = (DentPoint*)p->layout + other;
+                DentVec* go = p->goal + other;
                 DentVec op;
                 f32 positionY = o->pos.y + go->y;
                 f32 goalX = go->x;
@@ -635,26 +635,26 @@ void TutorialEvent(int a, u8* car, int b);
 void CalculateCrashDamage(u8* car);
 extern f32 gPhysicsTime;
 
-void ResetRaceCarState(u8* p) {
+void ResetRaceCarState(CarBody* p) {
     static_cast<GameUI*>(GetGameMode())->vfA4((RaceCarRec*)p);  // reset the car, through the mode interface (retail emits no GameMode inline here)
-    TutorialEvent(0, ((u8*&)((CarBody*)p)->index), 0);
-    CalculateCrashDamage(((u8*&)((CarBody*)p)->index));
+    TutorialEvent(0, ((u8*&)p->index), 0);
+    CalculateCrashDamage(((u8*&)p->index));
     f32 zero = 0.0f;
     f32 k = 0.5f;
-    ((CarBody*)p)->boostTime = zero;
-    ((CarBody*)p)->f2690 = k;
-    ((CarBody*)p)->turboTimeLeft = zero;
-    ((CarBody*)p)->f26A0 = gPhysicsTime;
-    ((CarBody*)p)->f26A4 = ((CarBody*)p)->src->State()->place;
-    ((CarBody*)p)->overheatTime = 0.0f;
-    ((CarBody*)p)->engineHeat = 0.0f;
-    ((CarBody*)p)->f259D = 0;
-    ((CarBody*)p)->usingBoost = 0;
-    ((CarBody*)p)->f2638 = 0;
-    ((CarBody*)p)->f2644 = 0;
-    ((CarBody*)p)->f2630 = 0.0f;
-    ((CarBody*)p)->f262C = 0.0f;
-    ((CarBody*)p)->f2628 = 0.0f;
+    p->boostTime = zero;
+    p->f2690 = k;
+    p->turboTimeLeft = zero;
+    p->f26A0 = gPhysicsTime;
+    p->f26A4 = p->src->State()->place;
+    p->overheatTime = 0.0f;
+    p->engineHeat = 0.0f;
+    p->f259D = 0;
+    p->usingBoost = 0;
+    p->f2638 = 0;
+    p->f2644 = 0;
+    p->f2630 = 0.0f;
+    p->f262C = 0.0f;
+    p->f2628 = 0.0f;
 }
 
 // DVec: valvec3.h's ValVec3.
@@ -691,7 +691,7 @@ u8* GetRaceCarRec(s32 car);
 void fn_8018A174(u8* p);
 void fn_801796CC(int kind, void* msg, int size);
 void NotifyCarsCollided(s32 car, s32 by);
-void DetachWheelFromCar(u8* p, int i);
+void DetachWheelFromCar(CarBody* p, int i);
 void DebugPrint(const char* fmt, ...);
 
 static inline int Boosting(const u8* car) { return ((const CarBody*)car)->turboTimeLeft > __float_epsilon[0]; }
@@ -801,7 +801,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     }
     if (NearZero(((CarBody*)p)->f2690)) {
         if ((((CarBody*)p)->mtx.rot.y.y < 0.0f && kind != 0x6D) || kind == 0x3E7) {
-            ResetRaceCarState(p);
+            ResetRaceCarState((CarBody*)p);
         }
     }
     if (kind == 0x73) {
@@ -864,7 +864,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         if (GetPhysicsRaceOpts()->type == 0x180304 && ((CarBody*)p)->f1F0 == 0x50 && other >= 0) {
             return;
         }
-        ResetRaceCarState(p);
+        ResetRaceCarState((CarBody*)p);
     }
     /* dead local kept like retail's stores; name/form unproven */
     bp.x = 0.0f;
@@ -888,7 +888,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     }
     if (best) {
         g0 = *(AVec*)(((CarBody*)p)->goal + best->goal);
-        DentBodyPoint(p, best->goal, (DentVec*)&di, -1, 0);
+        DentBodyPoint((CarBody*)p, best->goal, (DentVec*)&di, -1, 0);
         DmgScaleTo(&nd, di.v, -1.0f);
         PSVECNormalize(&nd, &nd);
         DentVec* gb = (DentVec*)(p + 0x5FC) + best->goal;
@@ -967,7 +967,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                         fn_801796CC(7, &msg, sizeof(GlassMsg));
                     }
                     if (idx >= 8 && idx <= 11 && RandomInt(4, 10) < 5) {
-                        DetachWheelFromCar(p, idx - 8);
+                        DetachWheelFromCar((CarBody*)p, idx - 8);
                     }
                     if (idx == 12) {
                         if (RandomInt(4, 10) < 5) {
@@ -1037,7 +1037,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                     if (RandomInt(4, 4) == 0) {
                         int corner = HitCorner(&da);
                         if (!(((CarBody*)p)->wheels[corner].flags & 8)) {
-                            DetachWheelFromCar(p, corner);
+                            DetachWheelFromCar((CarBody*)p, corner);
                         }
                     }
                     DebugPrint("car %d: impaired", ((CarBody*)p)->index);
@@ -1175,22 +1175,22 @@ void SpawnLooseWheel(s32 car, int wheel, WLaunch* m, WVec3* vel, WVec3* imp);
 
 // Knocks wheel i off the car: dims its channel in the car's cross-link colour, then launches it from
 // the hub with the car's velocity plus its own spin.
-void DetachWheelFromCar(u8* p, int i) {
-    CbWheel* w = &((CarBody*)p)->wheels[i];
+void DetachWheelFromCar(CarBody* p, int i) {
+    CbWheel* w = &p->wheels[i];
     if (w->flags & 8) {
-        DebugPrint("cardmg: wheel %d is already missing from car %d", i, ((CarBody*)p)->index);
+        DebugPrint("cardmg: wheel %d is already missing from car %d", i, p->index);
     }
     MVec4* x;  // the car's solver rows (masslist.cpp's CrossSet)
     WLaunch m;
-    GetMassListCx(((CarBody*)p)->index, (u8**)&x);
+    GetMassListCx(p->index, (u8**)&x);
     CDVec4 c(x[7]);
     c[i] *= 0.15f;
     x[7] = MVec4(c.x, c.y, c.z, c.w);
-    m.rot = *(WFrame*)&((CarBody*)p)->mtx;
+    m.rot = *(WFrame*)&p->mtx;
     m.pos = *(WVec3*)w->contact;
     TAddS(&m.pos, &m.pos, &m.rot.row1, 0.3f);
     WVec3 vel;
-    ((CarBody*)p)->VelAt((RVec3*)&vel, (RVec3*)&m.pos);
+    p->VelAt((RVec3*)&vel, (RVec3*)&m.pos);
     f32 s = w->load;
     if ((f32)__fabs(s) < 5.0f) {
         s = s < 0.0f ? -5.0f : 5.0f;
@@ -1200,10 +1200,10 @@ void DetachWheelFromCar(u8* p, int i) {
     imp.x = m.rot.row0.x * spin;
     imp.y = m.rot.row0.y * spin;
     imp.z = m.rot.row0.z * spin;
-    imp.x += ((CarBody*)p)->avel.x;
-    imp.y += ((CarBody*)p)->avel.y;
-    imp.z += ((CarBody*)p)->avel.z;
-    SpawnLooseWheel(((CarBody*)p)->index, i, &m, &vel, &imp);
+    imp.x += p->avel.x;
+    imp.y += p->avel.y;
+    imp.z += p->avel.z;
+    SpawnLooseWheel(p->index, i, &m, &vel, &imp);
     w->flags |= 8;
 }
 
