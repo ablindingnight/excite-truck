@@ -277,8 +277,6 @@ static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
     return Vec2(LerpT(f, a.x, b.x), LerpT(f, a.y, b.y));
 }
 
-// A row of the pose's 3x3 rotation.
-// UiRow: valvec3.h's ValVec3.
 /* Helper name unproven: identity rotation written through its rows. Retail keeps the pose address in a saved
    register outside the track loop, which only happens when the matrix is filled through a row-typed pointer
    (same fact as betarace IdentityRows). */
@@ -386,13 +384,12 @@ void fn_80236780(void) {
 
 void fn_80236848(void) {
     AnimState* cur = lbl_8055F0C0;
-    AnimState* p;
     if (lbl_8055F0BC == cur) {
         FreeAnimationState(cur);
         lbl_8055F0BC = 0;
         lbl_8055F0C0 = 0;
     } else {
-        p = lbl_8055F0BC;
+        AnimState* p = lbl_8055F0BC;
         while (p->next != cur) {
             p = p->next;
         }
@@ -619,8 +616,7 @@ UiAnimList::~UiAnimList(void) {
 f32 UiAnimList::Length(void) { return len; }
 
 void UiAnimList::Apply(f32 t) {
-    t = 1.0f < t ? 1.0f : t;
-    t = t > 0.0f ? t : 0.0f;
+    t = MaxF(MinFRev(t, 1.0f), 0.0f);
     f32 time = len * t;
     for (int i = 0; i < n; i++) {
         tracks[i].Apply(time);
@@ -644,9 +640,7 @@ void UiSpecialList::Apply(f32 t) {
         s = &items[i];
         if (s->active) {
             f32 time = now - s->start;
-            void* obj = EvalTrack(&s->track, time);
-            fn_80214C54(s->track.id, obj);
-            DeleteUIContext(obj);
+            s->track.Apply(time);
             s = &items[i];
             if (s->autoEnd && time > LastTime(&s->track)) {
                 s->active = 0;
