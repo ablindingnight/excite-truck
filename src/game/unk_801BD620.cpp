@@ -4,7 +4,7 @@
 // suspension/tyre pass (rows b/c, per-wheel parameters in rotating Vec4 lanes), then the force/torque accumulators
 // are rescaled. Written by KC (main loop) and Claude/TC (contact loop) from the target, stage 22 of
 // handoff/TC_to_KC_fn_801BA088_stage22_2026-11-03.md: every value the loop body stores is checked symbolically
-// against the target (tools/preserved/ba088_semcheck2.py). NonMatching: 97.99% (2026-12-02), 3430/3430 instrs; register colours/order remain.
+// against the target (tools/preserved/ba088_semcheck2.py). Exact and linked 2026-12-07 (3430/3430 instructions).
 // CLEANUP: slot-named locals (Vxxxx = the target's stack slot) and m2c temporaries; give them real names (and real
 // row types) before the PC port.
 
