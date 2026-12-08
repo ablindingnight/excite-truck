@@ -294,12 +294,12 @@ void FloatValue::GetPtr(void** p, int* size) {
 }
 
 void FloatValue::Inc(void) {
-    f32 v = step * (f32)(int)(0.5f + (*value + step) / step);
+    f32 v = Snap(*value + step, step);
     *value = (max < v) ? max : v;
 }
 
 void FloatValue::Dec(void) {
-    f32 v = step * (f32)(int)(0.5f + (*value - step) / step);
+    f32 v = Snap(*value - step, step);
     *value = (min > v) ? min : v;
 }
 
