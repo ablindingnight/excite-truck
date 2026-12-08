@@ -1146,23 +1146,9 @@ void SaveDamageState(u8* p, u8* q) {
         ((CarState*)q)->col.c[i][1] = PackDent(((CarBody*)p)->goal[i].y);
         ((CarState*)q)->col.c[i][2] = PackDent(((CarBody*)p)->goal[i].z);
     }
-    ((CarState*)q)->flags.f[0] = ((CarBody*)p)->joints[0].state;
-    ((CarState*)q)->flags.f[1] = ((CarBody*)p)->joints[1].state;
-    ((CarState*)q)->flags.f[2] = ((CarBody*)p)->joints[2].state;
-    ((CarState*)q)->flags.f[3] = ((CarBody*)p)->joints[3].state;
-    ((CarState*)q)->flags.f[4] = ((CarBody*)p)->joints[4].state;
-    ((CarState*)q)->flags.f[5] = ((CarBody*)p)->joints[5].state;
-    ((CarState*)q)->flags.f[6] = ((CarBody*)p)->joints[6].state;
-    ((CarState*)q)->flags.f[7] = ((CarBody*)p)->joints[7].state;
-    ((CarState*)q)->flags.f[8] = ((CarBody*)p)->joints[8].state;
-    ((CarState*)q)->flags.f[9] = ((CarBody*)p)->joints[9].state;
-    ((CarState*)q)->flags.f[10] = ((CarBody*)p)->joints[10].state;
-    ((CarState*)q)->flags.f[11] = ((CarBody*)p)->joints[11].state;
-    ((CarState*)q)->flags.f[12] = ((CarBody*)p)->joints[12].state;
-    ((CarState*)q)->flags.f[13] = ((CarBody*)p)->joints[13].state;
-    ((CarState*)q)->flags.f[14] = ((CarBody*)p)->joints[14].state;
-    ((CarState*)q)->flags.f[15] = ((CarBody*)p)->joints[15].state;
-    ((CarState*)q)->flags.f[16] = ((CarBody*)p)->joints[16].state;
+    for (int i = 0; i < 17; i++) {
+        ((CarState*)q)->flags.f[i] = ((CarBody*)p)->joints[i].state;
+    }
     ((CarState*)q)->x29C = ((CarBody*)p)->f1E3C;
 }
 
