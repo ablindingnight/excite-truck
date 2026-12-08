@@ -376,10 +376,11 @@ int CountPlayerRingEffects(int player) {
 }
 
 /* Helper name unproven: updates the rings of one set, last first. */
-static inline void UpdateRings(int k, RingSet* s) {
+static inline void UpdateRings(int set) {
+    Ring* r;
     f32 now;
-    Ring*r;
-    k = s->count;
+    RingSet* s = &lbl_80430340.data[set];
+    int k = s->count;
     while (k-- > 0) {
         r = &lbl_80430318.data[s->first + k];
         if (r->valid) {
@@ -415,11 +416,9 @@ static inline void UpdateRings(int k, RingSet* s) {
 }
 
 void UpdateRingSet(void) {
-    RingSet* s;
-    int k;
     int i;
     for (i = 0; i < lbl_80430340.count; i++) {
-        UpdateRings(k, &lbl_80430340.data[i]);
+        UpdateRings(i);
     }
 }
 
