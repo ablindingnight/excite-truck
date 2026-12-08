@@ -136,8 +136,6 @@ static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec&
     lbl_80499050.pos.z += move.z;
 }
 
-// Helper name unproven: 1 + t * k; as an inline its constant read is numbered above the clamp it follows (retail f2/f3).
-static inline f32 CamBlend(f32 t, f32 k) { return 1.0f + t * k; }
 // The constants this unit reads are its own literals (its .sdata2 is created in retail order by the forms below).
 // Helpers unproven (names and existence): each is the form that reproduces retail where a plain literal does not.
 // CamUnit: v mapped from lo..hi to 0..1; retail creates 1.0 before lo and 1/(hi-lo).
@@ -145,7 +143,7 @@ static inline f32 CamUnit(f32 v, f32 lo, f32 hi) { return MaxF(MinF(1.0f, (v - l
 // CamMulF: a product whose constant arrives as an inline parameter. A literal written in the multiply is always
 // emitted as the first operand; retail has the variable first at these sites.
 // CamSpeed: retail keeps the multiply by a scale of 1.0 (a literal 1.0f * x is folded away).
-static inline f32 CamSpeed(f32 t, f32 scale) { return scale * (100.0f * CamBlend(t, 5.0f)); }
+static inline f32 CamSpeed(f32 t, f32 scale) { return scale * (100.0f * Lerp(1.0f, 6.0f, t)); }
 void fn_8026B8A0(void) {
     FreePad pad;
     Mat3 yawM;
@@ -209,7 +207,7 @@ void fn_8026B8A0(void) {
         f32 t = MaxF(MinF(1.0f, (h - 20.0f) / 480.0f), 0.0f);
         f32 px = 0.0f;
         f32 py = 0.0f;
-        f32 pan = 50.0f * CamBlend(t, 19.0f);
+        f32 pan = 50.0f * Lerp(1.0f, 20.0f, t);
         if (mx < 0x50) {
             px = -1.0f + (f32)mx / 80.0f;
         } else if (mx > lbl_8055CFF0 - 0x50) {
@@ -687,7 +685,7 @@ void fn_8026C014(int player) {
         lo = 0.2617994f;
         hi = 2.443461f;
         t = CamUnit(pad.y3, -1.0f, 1.0f);
-        t = CamBlend(t, 5.0f);
+        t = Lerp(1.0f, 6.0f, t);
         boost = 1.0f;
         if (pad.keys[6]) {
             boost = 4.0f;
