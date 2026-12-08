@@ -45,7 +45,7 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 char* strncpy(char* d, const char* s, u32 n);
 void* memcpy(void* d, const void* s, u32 n);
-void fn_8026A4A0(int i, f32* pose, f32* fov);
+void GetCameraPoseAndFov(int i, f32* pose, f32* fov);
 }
 
 // A timed camera transition slot (0x50).
@@ -74,7 +74,7 @@ static NamedCam lbl_8049FEE0[48];
 static CamRec lbl_804A0C60[4];
 static CamFrame34 lbl_804A1500[4];
 
-extern f32 lbl_8055E3C8;
+extern f32 gPhysicsTime;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 NamedCam* lbl_8055F598;
 NamedCam* lbl_8055F59C;
@@ -95,9 +95,9 @@ int IsCameraModeAllowed(int mode) {
 }
 
 extern "C" void fn_8026A49C(int slot, int type, CamPose* pose, f32* fov);
-extern "C" void fn_8012F57C(f32* out, const f32* a, const f32* b, f32 t);  // slerp
-extern "C" void fn_802E30C8(const char* fmt, ...);  // debug print
-extern "C" f32 fn_80277704(int i);
+extern "C" void QuatSlerp(f32* out, const f32* a, const f32* b, f32 t);  // slerp
+extern "C" void DebugPrint(const char* fmt, ...);  // debug print
+extern "C" f32 GetCamTransitionProgress(int i);
 extern "C" double sqrt(double x);
 
 static inline f32 AbsF(f32 x) { double a = __fabs(x); return a; }
@@ -152,12 +152,12 @@ static inline void PoseToQuat(const CamPose* p, f32* q) {
 }
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
-void fn_80276098(const CamPose* a, const CamPose* b, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
+void StartNamedCamTransition(const CamPose* a, const CamPose* b, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
     if (AbsF(fovA - fovB) <= __float_epsilon[0] && SamePose(a, b)) {
         return;
     }
     lbl_8049FD58[slot].dur = dur;
-    lbl_8049FD58[slot].start = lbl_8055E3C8;
+    lbl_8049FD58[slot].start = gPhysicsTime;
     PoseToQuat(a, lbl_8049FD58[slot].q0);
     lbl_8049FD58[slot].p0.v[0] = a->pos.v[0];
     lbl_8049FD58[slot].p0.v[1] = a->pos.v[1];
@@ -205,7 +205,7 @@ static inline void QuatToPose(CamPose* p, const f32* q) {
 const char* lbl_8055C638 = "rddefault";
 
 void InterpolateCameraPose(CamPose* out, f32* fov, int slot) {
-    f32 t = fn_80277704(slot);
+    f32 t = GetCamTransitionProgress(slot);
     int kind = lbl_8049FD58[slot].kind;
     if (kind != 0x22) {
         CamPose p;
@@ -219,7 +219,7 @@ void InterpolateCameraPose(CamPose* out, f32* fov, int slot) {
     }
     if (t >= 1.0f || t < 0.0f) {
         if (t < 0.0f) {
-            fn_802E30C8("physcam: Clock looped during camera transition!!!");
+            DebugPrint("physcam: Clock looped during camera transition!!!");
         }
         QuatToPose(out, lbl_8049FD58[slot].q1);
         out->pos.v[0] = lbl_8049FD58[slot].p1.v[0];
@@ -231,7 +231,7 @@ void InterpolateCameraPose(CamPose* out, f32* fov, int slot) {
     }
     f32 e = Ease(t);
     f32 q[4];
-    fn_8012F57C(q, lbl_8049FD58[slot].q0, lbl_8049FD58[slot].q1, e);
+    QuatSlerp(q, lbl_8049FD58[slot].q0, lbl_8049FD58[slot].q1, e);
     const CamShot* s = &lbl_8049FD58[slot];
     QuatToPose(out, q);
     // PROVISIONAL: the original vector type/copy boundary is unproven. This
@@ -281,7 +281,7 @@ void fn_80276B8C(void) {
     }
 }
 
-void fn_80276BE4(CamPose* out, f32* fov) {
+void GetCurrentNamedCamPose(CamPose* out, f32* fov) {
     if (lbl_8049FD58[0].active) {
         InterpolateCameraPose(&lbl_8049FE98.pose, &lbl_8049FE98.fov, 0);
     }
@@ -290,26 +290,26 @@ void fn_80276BE4(CamPose* out, f32* fov) {
     *fov = lbl_8049FE98.fov;
 }
 
-void fn_80276CB0(const char* name, int blend) {
+void SetNamedCamera(const char* name, int blend) {
     NamedCam* c = FindNamedCamera(name);
     if (!c) {
         c = lbl_8055F598;
     }
     if (blend) {
-        fn_80276098(&lbl_8049FE98.pose, &c->pose, 0, 0x22, lbl_8049FE98.fov, c->fov, 1.0f);
+        StartNamedCamTransition(&lbl_8049FE98.pose, &c->pose, 0, 0x22, lbl_8049FE98.fov, c->fov, 1.0f);
     } else {
         memcpy(&lbl_8049FE98, c, 0x48);
         lbl_8049FD58[0].active = 0;
     }
 }
 
-void fn_80276D3C(const char* name, int mode) {
+void ActivateNamedCamera(const char* name, int mode) {
     NamedCam* c = FindNamedCamera(name);
     if (mode == 1) {
         f32 pose[12];
         f32 fov;
-        fn_8026A4A0(0, pose, &fov);
-        fn_80276098((CamPose*)pose, &c->pose, 0, 0x22, fov, c->fov, 2.0f);
+        GetCameraPoseAndFov(0, pose, &fov);
+        StartNamedCamTransition((CamPose*)pose, &c->pose, 0, 0x22, fov, c->fov, 2.0f);
     } else {
         memcpy(&lbl_8049FE98, c, 0x48);
         lbl_8049FD58[0].active = 0;
@@ -322,17 +322,17 @@ struct RMtx;  // game/rmtx.h: loading's tips camera frame
 void GetTipsCamera(RMtx* out, f32* fov);
 
 extern "C" {
-CarBody* fn_8017960C(int car);
+CarBody* GetRaceCarRec(int car);
 void fn_8026A51C(CamRec* c, u8* own, int idx);
 int fn_801B89F8(void);
-f32 fn_801EA0E8(f32 x, f32 z);  // ground height
-int fn_80178CA4(void);
+f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
+int GetPhysViewCount(void);
 u8* fn_802678E4(int slot);
 f32 fn_802704E0(int mode, f32 t);
-void fn_801E9DC4(s16* h);
-void fn_801C7254(Mat3* m);  // transpose
-void fn_801BFD34(CamVec3* out, const CamVec3* v, const CamPose* m);
-void fn_80144CD0(CamVec3* out, const CamVec3* p, const CamPose* m);
+void ResetGroundHint(s16* h);
+void TransposeMat3(Mat3* m);  // transpose
+void TransformPointByMtx(CamVec3* out, const CamVec3* v, const CamPose* m);
+void InverseTransformPoint(CamVec3* out, const CamVec3* p, const CamPose* m);
 void CalculateCameraMatrix(CamPose* out, const CamVec3* eye, const CamVec3* target, const CamVec3* up);
 double atan2(double y, double x);
 double atan(double x);
@@ -425,7 +425,7 @@ static inline void BuildCameraOffset(CamPose& rel, CamVec3& axis, CamRec* src,
     axis.v[2] = rz;
 }
 
-void fn_80276DC8(int slot) {
+void StartReturnToCarCam(int slot) {
     CamPose look;
     CamPose car;
     CamPose rel;
@@ -472,7 +472,7 @@ void fn_80276DC8(int slot) {
     PSVECNormalize((const Vec*)&car.rot.m[0], (Vec*)&car.rot.m[0]);
     PSVECCrossProduct((const Vec*)&car.rot.m[0], (const Vec*)&car.rot.m[3], (Vec*)&car.rot.m[6]);
     PSVECNormalize((const Vec*)&car.rot.m[6], (Vec*)&car.rot.m[6]);
-    fn_801E9DC4(&rec->h1EC);
+    ResetGroundHint(&rec->h1EC);
     // The offset is copied whole at its declaration (retail moves all seven words, the fov float included; an
     // assignment to an earlier declaration moves the fov with lfs/stfs). The axis is stored after the position.
     // The offset worker takes the angles by value; retail reads each input before the conversion factor.
@@ -483,19 +483,19 @@ void fn_80276DC8(int slot) {
     AxisAngle(&rel.rot, &axis);
     RMtx* frame = &lbl_804A1500[slot];
     CamVec3* framePos = (CamVec3*)&frame->pos;
-    fn_801BFD34(framePos, &rel.pos, &car);
+    TransformPointByMtx(framePos, &rel.pos, &car);
     Mat3Mul((Mat3*)&frame->rot, (Mat3*)&rel.rot, (Mat3*)&car.rot);
     inv = look.rot;
-    fn_801C7254((Mat3*)&inv);
+    TransposeMat3((Mat3*)&inv);
     Mat3Mul((Mat3*)frame, (Mat3*)frame, (Mat3*)&inv);
-    fn_80144CD0(framePos, framePos, &look);
-    fn_80276098(&src->pose, &rel, slot, 0x22, src->fov, DegToRad(o.fov), 2.0f);
+    InverseTransformPoint(framePos, framePos, &look);
+    StartNamedCamTransition(&src->pose, &rel, slot, 0x22, src->fov, DegToRad(o.fov), 2.0f);
 }
 
 
-f32 fn_80277704(int i) {
+f32 GetCamTransitionProgress(int i) {
     if (lbl_8049FD58[i].active) {
-        return (lbl_8055E3C8 - lbl_8049FD58[i].start) / lbl_8049FD58[i].dur;
+        return (gPhysicsTime - lbl_8049FD58[i].start) / lbl_8049FD58[i].dur;
     }
     return -1.0f;
 }
@@ -507,7 +507,7 @@ void fn_80277740(void) {
 }
 
 // Handles one camera-file block; returns whether the tag was recognised.
-int fn_80277754(CamReader* r) {
+int ReadNamedCameraBlock(CamReader* r) {
     if (!strcasecmp(r->Tag(), "raceday")) {
         ReadNamedCamera(r, lbl_8055C638);
     } else if (!strcasecmp(r->Tag(), "house")) {
@@ -542,7 +542,7 @@ static inline void ResetCam(NamedCam* c) {
 }
 
 // Makes sure the default and "house" cameras exist.
-void fn_80277828(void) {
+void InitDefaultNamedCams(void) {
     NamedCam* c;
     ResetCam(&lbl_8049FE98);
     lbl_8049FE98.valid = 1;
@@ -603,14 +603,14 @@ static inline void BlendNamedCam(
     u8 own;
     lbl_804A0C60[slot].target = lbl_804A0C60[slot].nextTarget;
     lbl_804A0C60[slot].mode = lbl_804A0C60[slot].nextMode;
-    lbl_804A0C60[slot].car = fn_8017960C(lbl_804A0C60[slot].target);
+    lbl_804A0C60[slot].car = GetRaceCarRec(lbl_804A0C60[slot].target);
     own = 0;
     fn_8026A51C(&lbl_804A0C60[slot], &own, slot);
     if (fn_801B89F8()) {
         GetTipsCamera((RMtx*)&c->pose, &c->fov);
         return;
     }
-    f32 e = Ease(Clamp01(fn_80277704(slot)));
+    f32 e = Ease(Clamp01(GetCamTransitionProgress(slot)));
     frame.pos.v[0] = c->carFrame.pos.v[0];
     frame.pos.v[1] = c->carFrame.pos.v[1];
     frame.pos.v[2] = c->carFrame.pos.v[2];
@@ -647,14 +647,14 @@ static inline void BlendNamedCam(
     CamVec3* vel = (CamVec3*)&c->car->vel;
     f32 pitch = vel->v[1] / MaxFRev(PSVECMag((const Vec*)vel), 1.0f);
     if (c->car->airborne == 0 && vel->v[1] < 0.0f) {
-        f32 k = MaxFRev(0.0f, MinFRev(Unlerp(-(c->carFrame.pos.v[1] - fn_801EA0E8(c->carFrame.pos.v[0], c->carFrame.pos.v[2])) / vel->v[1], pitch, 0.0f), 1.0f));
+        f32 k = MaxFRev(0.0f, MinFRev(Unlerp(-(c->carFrame.pos.v[1] - GetGroundHeightNoHint(c->carFrame.pos.v[0], c->carFrame.pos.v[2])) / vel->v[1], pitch, 0.0f), 1.0f));
         pitch = Lerp(1.25f, 0.25f, k);
     }
     f32 s = lbl_804A15C0[slot];
     s = Lerp(s, pitch, 0.1f);
     lbl_804A15C0[slot] = s;
     frame.pos.v[1] += 0.65f * (8.0f * s);
-    frame.pos.v[1] = MaxF(frame.pos.v[1], fn_801EA0E8(frame.pos.v[0], frame.pos.v[2]) + 4.0f);
+    frame.pos.v[1] = MaxF(frame.pos.v[1], GetGroundHeightNoHint(frame.pos.v[0], frame.pos.v[2]) + 4.0f);
     up.v[0] = 0.0f;
     up.v[1] = 1.0f;
     up.v[2] = 0.0f;
@@ -662,7 +662,7 @@ static inline void BlendNamedCam(
     tf = 1.0471976f;
     InterpolateCameraMatrix((RMtx*)&blend, (const RMtx*)&lbl_804A0C60[slot].pose, (const RMtx*)&frame, e);
     f32 fov = Lerp(lbl_804A0C60[slot].fov, tf, e);
-    if (fn_80178CA4() == 2) {
+    if (GetPhysViewCount() == 2) {
         fov = 2.0f * (f32)atan(Lerp(1.0f, 0.65f, e) * (f32)tan(fov / 2.0f));
     }
     c->pose = blend;
@@ -686,21 +686,21 @@ void CalculateNamedCameraBlend(CamRec* c, int slot) {
 
 /* Helper name unproven: the camera-table writer is unused, so MWCC drops it but keeps its strings. */
 static void NamedCamWrite(const NamedCam* c) {
-    fn_802E30C8("table namedcam\r\n");
-    fn_802E30C8("\tname\t%s\r\n", c->name);
-    fn_802E30C8("\tlocation_x\t%1.3f\r\n", c->pose.pos.v[0]);
-    fn_802E30C8("\tlocation_y\t%1.3f\r\n", c->pose.pos.v[1]);
-    fn_802E30C8("\tlocation_z\t%1.3f\r\n", c->pose.pos.v[2]);
-    fn_802E30C8("\tbasis_x_x\t%1.3f\r\n", c->pose.rot.m[0]);
-    fn_802E30C8("\tbasis_x_y\t%1.3f\r\n", c->pose.rot.m[1]);
-    fn_802E30C8("\tbasis_x_z\t%1.3f\r\n", c->pose.rot.m[2]);
-    fn_802E30C8("\tbasis_y_x\t%1.3f\r\n", c->pose.rot.m[3]);
-    fn_802E30C8("\tbasis_y_y\t%1.3f\r\n", c->pose.rot.m[4]);
-    fn_802E30C8("\tbasis_y_z\t%1.3f\r\n", c->pose.rot.m[5]);
-    fn_802E30C8("\tbasis_z_x\t%1.3f\r\n", c->pose.rot.m[6]);
-    fn_802E30C8("\tbasis_z_y\t%1.3f\r\n", c->pose.rot.m[7]);
-    fn_802E30C8("\tbasis_z_z\t%1.3f\r\n", c->pose.rot.m[8]);
-    fn_802E30C8("\tfov\t%1.3f\r\n", c->fov);
+    DebugPrint("table namedcam\r\n");
+    DebugPrint("\tname\t%s\r\n", c->name);
+    DebugPrint("\tlocation_x\t%1.3f\r\n", c->pose.pos.v[0]);
+    DebugPrint("\tlocation_y\t%1.3f\r\n", c->pose.pos.v[1]);
+    DebugPrint("\tlocation_z\t%1.3f\r\n", c->pose.pos.v[2]);
+    DebugPrint("\tbasis_x_x\t%1.3f\r\n", c->pose.rot.m[0]);
+    DebugPrint("\tbasis_x_y\t%1.3f\r\n", c->pose.rot.m[1]);
+    DebugPrint("\tbasis_x_z\t%1.3f\r\n", c->pose.rot.m[2]);
+    DebugPrint("\tbasis_y_x\t%1.3f\r\n", c->pose.rot.m[3]);
+    DebugPrint("\tbasis_y_y\t%1.3f\r\n", c->pose.rot.m[4]);
+    DebugPrint("\tbasis_y_z\t%1.3f\r\n", c->pose.rot.m[5]);
+    DebugPrint("\tbasis_z_x\t%1.3f\r\n", c->pose.rot.m[6]);
+    DebugPrint("\tbasis_z_y\t%1.3f\r\n", c->pose.rot.m[7]);
+    DebugPrint("\tbasis_z_z\t%1.3f\r\n", c->pose.rot.m[8]);
+    DebugPrint("\tfov\t%1.3f\r\n", c->fov);
 }
 
 void LoadCameraPose(NamedCam* c, CamReader* r, int n) {

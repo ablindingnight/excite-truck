@@ -12,11 +12,11 @@ u8* lbl_8055DFC4;
 
 extern "C" {
 
-void fn_801293B4(void) { lbl_8055DFC4 = lbl_8041E180; }
+void InitScratchBuffer(void) { lbl_8055DFC4 = lbl_8041E180; }
 
 void fn_801293C4(void) {}
 
-void fn_801293C8(s32 owner) { lbl_8055DFC0 = owner; }
+void SetScratchOwner(s32 owner) { lbl_8055DFC0 = owner; }
 
 void fn_801293D0(void) { lbl_8055DFC0 = 0; }
 

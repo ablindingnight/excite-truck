@@ -11,13 +11,13 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_8012C33C(const char* name);       // resource exists
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+int ResourceExists(const char* name);       // resource exists
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 void* LoadFlipBookResource(const char* resource, ValueNode* config);
 void fn_80296D28(void* book);
 void InterpolateFlipbookFrame(void* book, f32 t, const ValVec3* pos);
-f32 fn_802970C8(void* book);
+f32 GetFlipBookDuration(void* book);
 }
 
 // One kind of effect a sequence can place.
@@ -46,7 +46,7 @@ public:
     }
     virtual int IsValid(void) { return book != NULL; }
     virtual void Play(f32 t, const ValVec3* pos) { InterpolateFlipbookFrame(book, t, pos); }
-    virtual f32 GetLength(void) { return fn_802970C8(book); }
+    virtual f32 GetLength(void) { return GetFlipBookDuration(book); }
 
     void* book;  // offset 0x4
 };
@@ -72,12 +72,12 @@ public:
 
 #include "game/fxseq.h"
 
-extern "C" FXElem* fn_802971B0(ValueNode* node);
+extern "C" FXElem* CreateFlipBookElem(ValueNode* node);
 
 
 ModuleTag lbl_8055F790;
 
-extern "C" FXElem* fn_802971B0(ValueNode* node) {
+extern "C" FXElem* CreateFlipBookElem(ValueNode* node) {
     FXElem* elem = new ("FlipBookElem") FlipBookElem(node);
     if (elem && !elem->IsValid()) {
         delete elem;
@@ -86,16 +86,16 @@ extern "C" FXElem* fn_802971B0(ValueNode* node) {
     return elem;
 }
 
-static FXElemType lbl_8055CA38[] = {
-    {fn_802971B0, "FlipBookElem"},
+static FXElemType gFXElemTypes[] = {
+    {CreateFlipBookElem, "FlipBookElem"},
 };
 
 static FXElem* CreateElem(ValueNode* node) {
     int found = 0;
     FXElem* elem = NULL;
     const char* name = node->GetValue("name");
-    if (strcasecmp(lbl_8055CA38[0].name, name) == 0) {
-        elem = lbl_8055CA38[0].create(node);
+    if (strcasecmp(gFXElemTypes[0].name, name) == 0) {
+        elem = gFXElemTypes[0].create(node);
         found = 1;
     }
     if (!found) {
@@ -139,8 +139,8 @@ FXSequence* FXSequence::Load(const char* name) {
     int ok;
     int i;
     seq = NULL;
-    if (fn_8012C33C(name)) {
-        table = fn_80131808(name);
+    if (ResourceExists(name)) {
+        table = LoadValueTable(name);
         n = 0;
         total = 0;
         for (;;) {
@@ -176,7 +176,7 @@ FXSequence* FXSequence::Load(const char* name) {
                 seq = NULL;
             }
         }
-        fn_80131818(table);
+        FreeValueTable(table);
     }
     return seq;
 }

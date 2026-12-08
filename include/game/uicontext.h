@@ -23,7 +23,7 @@ void UpdateTopSlot(void);
 UIContext* GetTopUIContext(void);
 UIContext* CreateUIContext(const UIXform*,float);
 void DeleteUIContext(UIContext*);
-UIContext* fn_8022EE9C(void);
+UIContext* CreateIdentityUIContext(void);
 // Either input may alias out; the producer explicitly handles those cases.
 void InterpolateTransforms(UIContext*,const UIContext*,const UIContext*);
 }

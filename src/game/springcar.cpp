@@ -19,7 +19,7 @@ struct SaveRec {
     s32 ctl;  // offset 0x2C0
 };
 
-// The game mode (fn_801B83A0, GameMode family: destructor at 0x08).
+// The game mode (GetGameMode, GameMode family: destructor at 0x08).
 class Course {
 public:
     virtual ~Course(void);
@@ -75,15 +75,15 @@ struct BodyState;
 struct BodyDesc;
 
 extern "C" {
-Course* fn_801B83A0(void);
-int fn_801E9E30(s16* h, RVec3* pos);
+Course* GetGameMode(void);
+int SnapToGroundWithHint(s16* h, RVec3* pos);
 void fn_80265D38(CarBody* b, s32 i);
 void fn_80265D3C(CarBody* b);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 }
 
-extern s32 lbl_8055E3C4;    // frame counter
-extern f32 lbl_8055E3C8;    // race clock
+extern s32 gPhysicsFrame;    // frame counter
+extern f32 gPhysicsTime;    // race clock
 extern u8 lbl_8055A518;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -138,19 +138,19 @@ SpringCar::~SpringCar(void) {
 }
 
 void SpringCar::CheckLost(void) {
-    if (lost == 0 && ((lbl_8055E3C4 + index) & 0x1F)) {
+    if (lost == 0 && ((gPhysicsFrame + index) & 0x1F)) {
         return;
     }
     {
         RVec3 p = mtx.pos;
-        if (!fn_801E9E30(hint, &p)) {
+        if (!SnapToGroundWithHint(hint, &p)) {
             lost++;
         } else {
             lost = 0;
         }
     }
     if (lost > 10) {
-        fn_801B83A0()->Respawn(index);
+        GetGameMode()->Respawn(index);
         lost = 0;
     }
 }
@@ -340,7 +340,7 @@ void SpringCar::HitWall(WallObj* w) {
     if (found) {
         found->Set(w, this, &other->n);
     } else {
-        fn_802E30C8("%5.5d: springwall: Out of walls!", lbl_8055E3C4);
+        DebugPrint("%5.5d: springwall: Out of walls!", gPhysicsFrame);
     }
     {
         RVec3 z;
@@ -440,7 +440,7 @@ void Lift::Step(SpringCar* car, f32 rate) {
             if (r > 0.6f && car->vel.y > 0.0f && car->vel.y < 0.5f * car->speed) {
                 if (++count > 4) {
                     f32 m = 1.0f - r;
-                    f32 now = lbl_8055E3C8;
+                    f32 now = gPhysicsTime;
                     t = now;
                     m = 1.0f < m ? 1.0f : m;
                     m = m > 0.0f ? m : 0.0f;
@@ -459,7 +459,7 @@ void Lift::Step(SpringCar* car, f32 rate) {
         }
     } else {
         Apply(car);
-        if (car->airborne > 0 && lbl_8055E3C8 - t > 1.0f) {
+        if (car->airborne > 0 && gPhysicsTime - t > 1.0f) {
             Reset();
         }
     }

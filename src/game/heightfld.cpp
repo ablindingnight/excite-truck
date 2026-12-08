@@ -83,12 +83,12 @@ struct Deform {
 };
 
 extern "C" {
-void* fn_8012C370(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
+void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void fn_8012C4D8(void* res);
 void fn_8012E96C(const char* name);
 void LoadSurfaceTypes(void);
 void fn_801D049C(void);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
 }
 
@@ -97,21 +97,21 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 f32 lbl_804424B0[75];          // layer weights
 f32 lbl_804425DC[75];          // layer weights for the second query
 u16 lbl_80442708[96][96];      // tile index (0xFFFF: none)
-FakeField lbl_80446F08;
+FakeField gFakeHeightfield;
 Deform lbl_80446F18[0x2000];
 
 ModuleTag lbl_8055E988;
-GroundHeader* lbl_8055E990;
+GroundHeader* gTrackGround;
 void (*lbl_8055E994)(void*);   // releases the header
 s32 lbl_8055E998;
-s32 lbl_8055E99C;              // tile origin x
-s32 lbl_8055E9A0;              // tile origin z
+s32 gGroundTileOriginX;              // tile origin x
+s32 gGroundTileOriginZ;              // tile origin z
 u8 lbl_8055E9A4;               // loaded
 s32 lbl_8055E9A8[2];           // deform count
 
 static inline GTile* TileAt(GroundHeader* g, int tx, int tz) {
-    int ix = tx - lbl_8055E99C;
-    int iz = tz - lbl_8055E9A0;
+    int ix = tx - gGroundTileOriginX;
+    int iz = tz - gGroundTileOriginZ;
     if (ix < 0 || iz < 0) {
         return 0;
     }
@@ -125,7 +125,7 @@ static inline GTile* TileAt(GroundHeader* g, int tx, int tz) {
     return &g->tiles[i];
 }
 
-extern "C" int fn_801DB348(int x, int z, f32* out, s32* mat, u16* unused);
+extern "C" int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, u16* unused);
 
 // TileH: name unproven.
 static inline u16 TileH(const GTile* t, int lx, int lz) { return t->h[lx][lz]; }
@@ -134,9 +134,9 @@ static inline int Sample(int x, int z, f32* out, s32* mat, u16* unused) {
     if (x < 0 || z < 0) {
         return 0;
     }
-    GroundHeader* g = lbl_8055E990;
+    GroundHeader* g = gTrackGround;
     if (!g->tiled) {
-        return fn_801DB348(x, z, out, mat, unused);
+        return SampleFakeHeightfield(x, z, out, mat, unused);
     }
     int tx = x / 32;
     int tz = z / 32;
@@ -149,7 +149,7 @@ static inline int Sample(int x, int z, f32* out, s32* mat, u16* unused) {
     f32 h = t->base + t->scale * TileH(t, lx, lz);
     s32 li = t->layer;
     if (li >= 0) {
-        GroundHeader* gg = lbl_8055E990;
+        GroundHeader* gg = gTrackGround;
         for (GLayer* l = &gg->layers[li]; l; l = l->next >= 0 ? &gg->layers[l->next] : 0) {
             f32 v = l->scale * l->h[lx][lz];
             h += lbl_804424B0[l->weight] * (l->base + v);
@@ -222,13 +222,13 @@ static inline f32 SplineD(f32 p0, f32 p1, f32 p2, f32 p3, f32 t, f32* deriv) {
 
 extern "C" {
 
-int fn_801DB348(int x, int z, f32* out, s32* mat, u16* unused) {
+int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, u16* unused) {
     if (mat) {
         *mat = 0;
     }
-    x &= lbl_80446F08.w - 1;
-    z &= lbl_80446F08.h - 1;
-    *out = lbl_80446F08.data[z * lbl_80446F08.w + x];
+    x &= gFakeHeightfield.w - 1;
+    z &= gFakeHeightfield.h - 1;
+    *out = gFakeHeightfield.data[z * gFakeHeightfield.w + x];
     return 1;
 }
 
@@ -247,7 +247,7 @@ static inline f32 SplineP(const f32* p, int s, f32 t) {
     return p1 + (m1 * t + (c3 * t3 + c2 * t2));
 }
 
-f32 fn_801DB398(const f32 g[4][4], f32 fx, f32 fz) {
+f32 EvalHeightPatch(const f32 g[4][4], f32 fx, f32 fz) {
     f32 col[4];
     for (int i = 0; i < 4; i++) {
         col[i] = SplineP(&g[0][i], 4, fx);
@@ -309,7 +309,7 @@ static inline f32 ReadHeightGridPoint(const f32 g[4][4], int row, int column) {
     return ReadHeightSample(&g[row][column]);
 }
 
-f32 fn_801DB514(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
+f32 EvalSplineHeightNormal(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     f32 col[4];
     f32 dcol[4];
     for (int i = 0; i < 4; i++) {
@@ -326,7 +326,7 @@ f32 fn_801DB514(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     f32 n_z;
     ValVec3 n;
     f32 n_x = HeightNormalXZ(dcol, 1, fz, dz, n_z);
-    n.y = 1.0f / lbl_8055E990->scaleX;
+    n.y = 1.0f / gTrackGround->scaleX;
     n.z = n_z;
     n.x = n_x;
     PSVECNormalize((const Vec*)&n, (Vec*)&n);
@@ -334,7 +334,7 @@ f32 fn_801DB514(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     return h;
 }
 
-int fn_801DB74C(int x, int z, f32* out, s32* mat, u16* unused, ValVec3* normal, f32 fx, f32 fz) {
+int SampleHeightPatch(int x, int z, f32* out, s32* mat, u16* unused, ValVec3* normal, f32 fx, f32 fz) {
     f32 h0;
     if (!Sample(x, z, &h0, mat, unused) && !Sample(x + 1, z, &h0, mat, unused) && !Sample(x, z + 1, &h0, mat, unused) &&
         !Sample(x + 1, z + 1, &h0, mat, unused)) {
@@ -350,26 +350,26 @@ int fn_801DB74C(int x, int z, f32* out, s32* mat, u16* unused, ValVec3* normal, 
         }
     }
     if (normal) {
-        *out = fn_801DB514(g, normal, fx, fz);
+        *out = EvalSplineHeightNormal(g, normal, fx, fz);
     } else {
-        *out = fn_801DB398(g, fx, fz);
+        *out = EvalHeightPatch(g, fx, fz);
     }
     return 1;
 }
 
-int fn_801DC258(f32* out, s32* mat, u16* unused, ValVec3* normal, f32 x, f32 z) {
-    GroundHeader* g = lbl_8055E990;
+int QueryGroundAtWorldPos(f32* out, s32* mat, u16* unused, ValVec3* normal, f32 x, f32 z) {
+    GroundHeader* g = gTrackGround;
     f32 fx = g->scaleX * (x + g->offX);
     f32 ix;
     f32 fz = g->scaleZ * (z + g->offZ);
     ix = floor(fx);
     f32 iz = floor(fz);
-    return fn_801DB74C((int)ix, (int)iz, out, mat, unused, normal, fx - ix, fz - iz);
+    return SampleHeightPatch((int)ix, (int)iz, out, mat, unused, normal, fx - ix, fz - iz);
 }
 
 /* The target keeps the 32x32 height swaps as plain loops (no unrolled copies): opt_unroll_loops off
    makes the structure exact; only the row pointer / address registers differ in the two inner loops. */
-void fn_801DC32C(GroundHeader* g) {
+void FixupGround(GroundHeader* g) {
     u32* w = (u32*)g;
     for (int k = 0; k < sizeof(GroundHeader) / sizeof(u32); k++) {
         SwapWord(&w[k]);
@@ -379,8 +379,8 @@ void fn_801DC32C(GroundHeader* g) {
     g->items = (GItem*)((u8*)g + (u32)g->items);
     g->runs = (u8*)g + (u32)g->runs;
     memset(lbl_80442708, -1, sizeof(lbl_80442708));
-    lbl_8055E9A0 = 0;
-    lbl_8055E99C = 0;
+    gGroundTileOriginZ = 0;
+    gGroundTileOriginX = 0;
     int minZ = 0;
     int minX = 0;
     int maxX = 0;
@@ -402,22 +402,22 @@ void fn_801DC32C(GroundHeader* g) {
         }
         SwapWord(&t->layer);
         if (i == 0) {
-            lbl_8055E99C = minX = maxX = t->x;
-            lbl_8055E9A0 = minZ = maxZ = t->z;
+            gGroundTileOriginX = minX = maxX = t->x;
+            gGroundTileOriginZ = minZ = maxZ = t->z;
         } else {
-            minX = lbl_8055E99C = t->x < lbl_8055E99C ? t->x : lbl_8055E99C;
-            minZ = lbl_8055E9A0 = t->z < lbl_8055E9A0 ? t->z : lbl_8055E9A0;
+            minX = gGroundTileOriginX = t->x < gGroundTileOriginX ? t->x : gGroundTileOriginX;
+            minZ = gGroundTileOriginZ = t->z < gGroundTileOriginZ ? t->z : gGroundTileOriginZ;
             maxX = t->x > maxX ? t->x : maxX;
             maxZ = t->z > maxZ ? t->z : maxZ;
         }
     }
-    fn_802E30C8("ground: grid %d,%d - %d,%d (%d x %d)", minX, minZ, maxX, maxZ, maxX - minX, maxZ - minZ);
+    DebugPrint("ground: grid %d,%d - %d,%d (%d x %d)", minX, minZ, maxX, maxZ, maxX - minX, maxZ - minZ);
     for (i = 0; i < g->numTiles; i++) {
         GTile* t = &g->tiles[i];
-        if (t->x < lbl_8055E99C || t->z < lbl_8055E9A0 || t->x - lbl_8055E99C >= 96 || t->z - lbl_8055E9A0 >= 96) {
-            fn_802E317C("ground: out of range tile %d, %d (%d x %d)", t->x - lbl_8055E99C, t->z - lbl_8055E9A0, 96, 96);
+        if (t->x < gGroundTileOriginX || t->z < gGroundTileOriginZ || t->x - gGroundTileOriginX >= 96 || t->z - gGroundTileOriginZ >= 96) {
+            fn_802E317C("ground: out of range tile %d, %d (%d x %d)", t->x - gGroundTileOriginX, t->z - gGroundTileOriginZ, 96, 96);
         }
-        lbl_80442708[t->x - lbl_8055E99C][t->z - lbl_8055E9A0] = i;
+        lbl_80442708[t->x - gGroundTileOriginX][t->z - gGroundTileOriginZ] = i;
     }
     for (i = 0; i < g->numLayers; i++) {
         GLayer* l = &g->layers[i];
@@ -444,13 +444,13 @@ GroundHeader* LoadGroundHeader(void) {
     u8 swapped;
     const char* name = "track.gnd";
     fn_8012E96C(name);
-    GroundHeader* g = (GroundHeader*)fn_8012C370(name, 'Grnd', &ver, 0, 0, &swapped);
+    GroundHeader* g = (GroundHeader*)ResourceGet(name, 'Grnd', &ver, 0, 0, &swapped);
     if (g) {
         if (ver != 0) {
             fn_802E317C("ground: version mismatch on %s (%x != %x)", name, ver, 0);
         }
         if (swapped) {
-            fn_801DC32C(g);
+            FixupGround(g);
         }
     }
     return g;
@@ -462,8 +462,8 @@ void fn_801DCA5C(void* p) { fn_8012C4D8(p); }
 static inline f32 SqI(int a) { return (f32)a * (f32)a; }
 
 GroundHeader* GenerateHeightField(void) {
-    lbl_80446F08.h = 256;
-    lbl_80446F08.w = 256;
+    gFakeHeightfield.h = 256;
+    gFakeHeightfield.w = 256;
     int w;
     GroundHeader* g = (GroundHeader*)operator new(sizeof(GroundHeader), "fake-GroundHeader");
     memset(g, 0, sizeof(GroundHeader));
@@ -471,11 +471,11 @@ GroundHeader* GenerateHeightField(void) {
     f32 size = 1024.0f;
     size *= lbl_80562B60;
     g->offZ = g->offX = size / 2.0f;
-    g->scaleX = g->scaleZ = lbl_80446F08.w / size;
-    lbl_80446F08.data = new ("heightfield") f32[lbl_80446F08.w * lbl_80446F08.h];
-    for (z = 0; z < lbl_80446F08.w; z++) {
+    g->scaleX = g->scaleZ = gFakeHeightfield.w / size;
+    gFakeHeightfield.data = new ("heightfield") f32[gFakeHeightfield.w * gFakeHeightfield.h];
+    for (z = 0; z < gFakeHeightfield.w; z++) {
         int dz = z - 128;
-        for (int x = 0; x < lbl_80446F08.h; x++) {
+        for (int x = 0; x < gFakeHeightfield.h; x++) {
             int dx = x - 128;
             // Stand-in: the sum lives in some local struct's field (frsp on its first forwarded read); the real struct is unknown.
             struct { f32 v; } h;
@@ -491,13 +491,13 @@ GroundHeader* GenerateHeightField(void) {
             }
 
             f32 a = 15.0f;
-            w = lbl_80446F08.w;
+            w = gFakeHeightfield.w;
             for (int n = w / 2; n > 16; n /= 2) {
                 h.v += a * (1.0f + (f32)sin(6.2831855f * ((f32)(z * 2) / n)));
                 h.v += a * (1.0f + (f32)cos(6.2831855f * ((f32)(x * 2) / n)));
                 a *= 0.6f * k;
             }
-            lbl_80446F08.data[w * x + z] = h.v;
+            gFakeHeightfield.data[w * x + z] = h.v;
         }
     }
     return g;
@@ -508,11 +508,11 @@ void fn_801DCD24(void* p) { operator delete(p); }
 void load_ground(int fake) {
     lbl_8055E998 = 0;
     if (!fake) {
-        lbl_8055E990 = LoadGroundHeader();
-        fn_802E30C8("load_ground: %p", lbl_8055E990);
+        gTrackGround = LoadGroundHeader();
+        DebugPrint("load_ground: %p", gTrackGround);
         lbl_8055E994 = fn_801DCA5C;
     } else {
-        lbl_8055E990 = GenerateHeightField();
+        gTrackGround = GenerateHeightField();
         lbl_8055E994 = fn_801DCD24;
     }
     lbl_8055E9A4 = 1;
@@ -521,14 +521,14 @@ void load_ground(int fake) {
 
 void fn_801DCDA0(void) {}
 
-void fn_801DCDA4(void) {
-    if (lbl_80446F08.data) {
-        delete[] lbl_80446F08.data;
-        lbl_80446F08.data = 0;
+void FreeTrackHeightfield(void) {
+    if (gFakeHeightfield.data) {
+        delete[] gFakeHeightfield.data;
+        gFakeHeightfield.data = 0;
     }
-    lbl_8055E994(lbl_8055E990);
+    lbl_8055E994(gTrackGround);
     lbl_8055E994 = 0;
-    lbl_8055E990 = 0;
+    gTrackGround = 0;
     lbl_8055E9A4 = 0;
     fn_801D049C();
 }
@@ -537,7 +537,7 @@ void fn_801DCE0C(int fake) { load_ground(fake); }
 
 void fn_801DCE10(void) {}
 
-int fn_801DCE14(u16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s32* mat) {
+int ProjectToGround(u16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s32* mat) {
     if (flags) {
         *flags = 0;
     }
@@ -545,7 +545,7 @@ int fn_801DCE14(u16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s3
     s32 m = 0xFF;
     f32 x = in->x;
     f32 z = in->z;
-    if (fn_801DC258(&h, &m, flags, normal, x, z)) {
+    if (QueryGroundAtWorldPos(&h, &m, flags, normal, x, z)) {
         if (mat) {
             *mat = m;
         }
@@ -557,19 +557,19 @@ int fn_801DCE14(u16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s3
 
 f32 fn_801DCEC0(s16, f32, f32) { return 1.0f; }  // carbody passes (hint id, x, z); retail ignores them
 
-void fn_801DCEC8(int i, f32 w) { lbl_804424B0[i] = w; }
+void SetHeightMorphWeight(int i, f32 w) { lbl_804424B0[i] = w; }
 
 void fn_801DCEDC(int i, f32 w) { lbl_804425DC[i] = w; }
 
 void fn_801DCEF0(int) {}
 
-void fn_801DCEF4(void) { lbl_8055E9A8[0] = 0; }
+void ResetHeightDeforms(void) { lbl_8055E9A8[0] = 0; }
 
 void fn_801DCF00(void) { lbl_8055E9A8[0] = 0; }
 
-f32 fn_801DCF0C(f32 x, f32 z) {
+f32 GetTerrainHeightOrDefault(f32 x, f32 z) {
     f32 h = -1000.0f;
-    fn_801DC258(&h, 0, 0, 0, x, z);
+    QueryGroundAtWorldPos(&h, 0, 0, 0, x, z);
     return h;
 }
 
@@ -598,7 +598,7 @@ static inline f32 TileHeight(GroundHeader* g, int ix, int iz, ValVec3* normal) {
         f32 hx = t->base + t->scale * TileH(t, ox, lz);
         hz = t->base + t->scale * TileH(t, lx, oz);
         if (t->layer >= 0) {
-            GroundHeader* gg = lbl_8055E990;
+            GroundHeader* gg = gTrackGround;
             for (GLayer* l = &gg->layers[t->layer]; l; l = l->next >= 0 ? &gg->layers[l->next] : 0) {
                 f32 w = lbl_804424B0[l->weight];
                 h += w * (l->base + l->scale * l->h[lx][lz]);
@@ -617,7 +617,7 @@ static inline f32 TileHeight(GroundHeader* g, int ix, int iz, ValVec3* normal) {
     }
     h = t->base + t->scale * TileH(t, lx, lz);
     if (t->layer >= 0) {
-        GroundHeader* gg = lbl_8055E990;
+        GroundHeader* gg = gTrackGround;
         for (GLayer* l = &gg->layers[t->layer]; l; l = l->next >= 0 ? &gg->layers[l->next] : 0) {
             f32 v = l->scale * l->h[lx][lz];
             h += lbl_804424B0[l->weight] * (l->base + v);
@@ -627,11 +627,11 @@ static inline f32 TileHeight(GroundHeader* g, int ix, int iz, ValVec3* normal) {
 }
 
 static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unproven
-    GroundHeader* g = lbl_8055E990;
+    GroundHeader* g = gTrackGround;
     f32 h;
     if (!g->tiled) {
         h = 0.0f;
-        if (!fn_801DC258(&h, 0, 0, normal, x, z)) {
+        if (!QueryGroundAtWorldPos(&h, 0, 0, normal, x, z)) {
             h = 0.0f;
             if (normal) {
                 normal->x = 0.0f;
@@ -655,16 +655,16 @@ f32 fn_801DCF48(ValVec3* normal, f32 x, f32 z) {
 
 static inline f64 DAbs(f64 x) { return __fabs(x); }  // name unproven
 
-void fn_801DD3BC(f32* out, int fixed, f32 x, f32 z) {
+void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     Deform* d = &lbl_80446F18[lbl_8055E9A8[0]++];
     d->out = out;
-    f32 base = fn_801DCF0C(x, z);
+    f32 base = GetTerrainHeightOrDefault(x, z);
     f32 saved[75];
     for (int i = 0; i < 75; i++) {
         saved[i] = lbl_804424B0[i];
         lbl_804424B0[i] = 0.0f;
     }
-    f32 h0 = fn_801DCF0C(x, z);
+    f32 h0 = GetTerrainHeightOrDefault(x, z);
     if (!fixed) {
         base = h0;
     }
@@ -676,7 +676,7 @@ void fn_801DD3BC(f32* out, int fixed, f32 x, f32 z) {
     }
     for (int i = 0; i < 75; i++) {
         lbl_804424B0[i] = 1.0f;
-        f32 dh = fn_801DCF0C(x, z) - h0;
+        f32 dh = GetTerrainHeightOrDefault(x, z) - h0;
         if (!(FAbs(dh) <= __float_epsilon[0])) {
             if (n >= 3) {
                 int k = -1;
@@ -725,22 +725,22 @@ void fn_801DD808(void) {
     }
 }
 
-f32 fn_801DD88C(f32 x, f32 z) {
+f32 GetUndeformedGroundHeight(f32 x, f32 z) {
     f32 saved[75];
     int i;
     for (i = 0; i < 75; i++) {
         saved[i] = lbl_804424B0[i];
         lbl_804424B0[i] = 0.0f;
     }
-    f32 h = fn_801DCF0C(x, z);
+    f32 h = GetTerrainHeightOrDefault(x, z);
     for (i = 0; i < 75; i++) {
         lbl_804424B0[i] = saved[i];
     }
     return h;
 }
 
-int fn_801DDA84(void* q, f32 x, f32 z, s32* out, f32 thr, int max) {
-    GroundHeader* g = lbl_8055E990;
+int FindGroundLayersAt(void* q, f32 x, f32 z, s32* out, f32 thr, int max) {
+    GroundHeader* g = gTrackGround;
     if (!g->tiled) {
         return 0;
     }
@@ -762,7 +762,7 @@ int fn_801DDA84(void* q, f32 x, f32 z, s32* out, f32 thr, int max) {
     int n = 0;
     s32 li = t->layer;
     if (li >= 0) {
-        GLayer* l = &lbl_8055E990->layers[li];
+        GLayer* l = &gTrackGround->layers[li];
         for (;;) {
             if ((f32)__fabs(l->base + l->scale * l->h[lx][lz]) > thr && n < max) {
                 out[n++] = l->weight;
@@ -770,14 +770,14 @@ int fn_801DDA84(void* q, f32 x, f32 z, s32* out, f32 thr, int max) {
             if (l->next < 0) {
                 break;
             }
-            l = &lbl_8055E990->layers[l->next];
+            l = &gTrackGround->layers[l->next];
         }
     }
     return n;
 }
 
 f32 fn_801DDC8C(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unused here; retail r3)
-    GroundHeader* g = lbl_8055E990;
+    GroundHeader* g = gTrackGround;
     if (!g->tiled) {
         return 0.0f;
     }
@@ -799,14 +799,14 @@ f32 fn_801DDC8C(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unu
     f32 h = 0.0f;
     s32 li = t->layer;
     if (li >= 0) {
-        GLayer* l = &lbl_8055E990->layers[li];
+        GLayer* l = &gTrackGround->layers[li];
         for (;;) {
             f32 v = l->base + l->scale * l->h[lx][lz];
             h += v * lbl_804425DC[l->weight];
             if (l->next < 0) {
                 break;
             }
-            l = &lbl_8055E990->layers[l->next];
+            l = &gTrackGround->layers[l->next];
         }
     }
     return h;

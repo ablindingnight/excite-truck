@@ -10,19 +10,19 @@
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-void fn_80230E90(int unk);
+void UpdateUIPulse(int unk);
 void PlayNextSound(void);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void fn_802C8638(PlainValMatrix* cam);
+void SetRenderCamera(PlainValMatrix* cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
-void fn_800109E4(u32 color, f32 x, f32 y, f32 w, f32 h);
-const char* fn_80131234(const char* key);
-void fn_801473F8(ILayout* layout, const char* name, const char* fmt, ...);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);
-void fn_80230F78(u8* alpha, f32* scale, u32* color, int unk);
-void fn_80147940(ILayout* layout, GartElem* item, const char* set, int index);
-void fn_80147230(TextElem* item, const char* fmt, ...);
-void fn_801476C4(TextElem* item);
+void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
+const char* GetLocalizedString(const char* key);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
+int SafeSprintf(char* buf, int size, const char* fmt, ...);
+void GetUIPulseGlow(u8* alpha, f32* scale, u32* color, int unk);
+void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* item);
 void fn_80011A2C(void);
 void fn_802C9904(void);
 }  // extern "C"
@@ -31,21 +31,21 @@ extern "C" {
 int fn_80137CFC(int player);
 int GetControllerConnectionStatus(int pad);
 int fn_80137C74(void);
-void fn_80148070(GartElem* item, u32 color, gArtSet* set);
-void fn_80148134(f32* ox, f32* oy, f32 x, f32 y, u32 unk);
+void DrawOverlayBox(GartElem* item, u32 color, gArtSet* set);
+void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, u32 unk);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void* AllocateVolumeHandle(const char* name);
 void SetVolumeClamped(void* p, f32 value);
-ILayout* fn_80145E70(const char* name);
-Sound2D* fn_80207848(const char* name, int flags);
+ILayout* LoadOverlayLayout(const char* name);
+Sound2D* CreateSound2D(const char* name, int flags);
 void ClearAudioHandle(void** p);
-f32 fn_80209028(void);
+f32 GetEffectsVolume(void);
 int fn_80265D64(void);
-void fn_801769E0(void);
+void PausePhysics(void);
 void SetPrimaryOnlyFlag(void);
-void fn_80206454(void);
-void fn_802E30C8(const char* fmt, ...);
-void fn_801769EC(void);
+void ClearSoundPrimaryOnly(void);
+void DebugPrint(const char* fmt, ...);
+void ResumePhysics(void);
 int fn_80161C38(void);
 }
 int OptE3Demo(void);
@@ -65,17 +65,17 @@ static inline u32 DefaultPauseLimit() { return 0x7F000000u; }
 extern const u32 lbl_8055D3FC = DefaultPauseLimit();
 
 s32 lbl_8055D400;                  // selected item
-u8 lbl_8055D404;                   // menu still active when left
-bool lbl_8055D405;                 // confirm dialog up
-bool lbl_8055D406;                 // confirm "yes" selected
-bool lbl_8055D407;                 // missing controller popup up
+u8 gEscapeMenuActive;                   // menu still active when left
+bool gEscapeConfirming;                 // confirm dialog up
+bool gEscapeConfirmYes;                 // confirm "yes" selected
+bool gMissingControllerShown;                 // missing controller popup up
 int (*lbl_8055D408)(int item);     // item callback
 void (*lbl_8055D40C)(void);        // background draw callback
-void* lbl_8055D410;
-ILayout* lbl_8055D414;
-Sound2D* lbl_8055D418;
-Sound2D* lbl_8055D41C;
-s32 lbl_8055D420;  // missing controller index
+void* gEscapeVolumeHandle;
+ILayout* gEscapeLayout;
+Sound2D* gPauseOnSound;
+Sound2D* gPauseOffSound;
+s32 gMissingController;  // missing controller index
 
 static int fn_8000C7CC(void) { return OptE3Demo() == 0; }
 
@@ -91,31 +91,31 @@ static int fn_8000C840(int item) { return 1; }
 static int fn_8000C848(int key) {
     switch (key) {
     case 0x126:
-        if (!lbl_8055D406) {
-            lbl_8055D406 = 1;
-            fn_80230E90(1);
+        if (!gEscapeConfirmYes) {
+            gEscapeConfirmYes = 1;
+            UpdateUIPulse(1);
         }
         break;
     case 0x128:
-        if (lbl_8055D406) {
-            lbl_8055D406 = 0;
-            fn_80230E90(1);
+        if (gEscapeConfirmYes) {
+            gEscapeConfirmYes = 0;
+            UpdateUIPulse(1);
         }
         break;
     case 0x1B:
     case 'S':
-        lbl_8055D406 = 0;
+        gEscapeConfirmYes = 0;
     case 'X':
     case '\r':
-        if (lbl_8055D406) {
+        if (gEscapeConfirmYes) {
             if (fn_8000C840(lbl_8055D400)) {
-                lbl_8055D404 = 0;
+                gEscapeMenuActive = 0;
                 if (!lbl_8055D408(lbl_8055D400)) {
-                    lbl_8055D404 = 1;
+                    gEscapeMenuActive = 1;
                 }
             }
         } else {
-            lbl_8055D405 = 0;
+            gEscapeConfirming = 0;
         }
         break;
     default:
@@ -125,7 +125,7 @@ static int fn_8000C848(int key) {
     return 1;
 }
 
-static void fn_8000C964(void) {
+static void DrawEscapeConfirm(void) {
     const char** text;
     int i;
     PlainValMatrix cam;
@@ -134,32 +134,32 @@ static void fn_8000C964(void) {
     TextElem item;
 
     ResetTransformMatrix(&cam);
-    fn_802C8638(&cam);
+    SetRenderCamera(&cam);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
-    fn_800109E4(0x7F000000, -428.0f, 241.0f, 855.0f, 482.0f);
-    if (lbl_8055D414) {
+    DrawDashSolidRect(0x7F000000, -428.0f, 241.0f, 855.0f, 482.0f);
+    if (gEscapeLayout) {
         const char* choices[2] = {"Generic:YES", "Generic:NO"};
-        fn_801473F8(lbl_8055D414, "confirm_title", "%s", fn_80131234(lbl_802FC098[lbl_8055D400]));
-        fn_801473F8(lbl_8055D414, "confirm_msg", "%s", fn_80131234("Pause:CONFIRM"));
+        DrawLayoutTextF(gEscapeLayout, "confirm_title", "%s", GetLocalizedString(lbl_802FC098[lbl_8055D400]));
+        DrawLayoutTextF(gEscapeLayout, "confirm_msg", "%s", GetLocalizedString("Pause:CONFIRM"));
         for (i = 0, text = choices; i < 2; i++, text++) {
-            fn_801345D8(name, sizeof(name), "item%d_button", i + 1);
-            fn_801345D8(label, sizeof(label), "item%d", i + 1);
-            item = *lbl_8055D414->Find(label);
+            SafeSprintf(name, sizeof(name), "item%d_button", i + 1);
+            SafeSprintf(label, sizeof(label), "item%d", i + 1);
+            item = *gEscapeLayout->Find(label);
             int selected = 0;
             u8 alpha = 0xFF;
             f32 pulse = 0.0f;
-            if ((i == 0 && lbl_8055D406) || (i == 1 && !lbl_8055D406)) {
+            if ((i == 0 && gEscapeConfirmYes) || (i == 1 && !gEscapeConfirmYes)) {
                 selected = 1;
             }
             if (selected) {
-                fn_80230F78(&alpha, &pulse, &item.color, 1);
+                GetUIPulseGlow(&alpha, &pulse, &item.color, 1);
             }
-            GartElem* art = lbl_8055D414->FindBox(name);
+            GartElem* art = gEscapeLayout->FindBox(name);
             if (art) {
                 if (!fn_8000C840(i)) {
                     art->color = (art->color & 0xFFFFFF) | 0x80000000;
                 }
-                fn_80147940(lbl_8055D414, art, "menu_artset", selected ? 1 : 2);
+                DrawLayoutArtPart(gEscapeLayout, art, "menu_artset", selected ? 1 : 2);
                 if (selected) {
                     GartElem button = *art;
                     button.pos.x -= 0.5f * button.w * pulse;
@@ -167,19 +167,19 @@ static void fn_8000C964(void) {
                     button.w *= 1.0f + pulse;
                     button.h *= 1.0f + pulse;
                     button.color = ARGB(alpha, button.color >> 16, button.color >> 8, button.color);
-                    fn_80147940(lbl_8055D414, &button, "menu_artset", 1);
+                    DrawLayoutArtPart(gEscapeLayout, &button, "menu_artset", 1);
                 }
             }
-            fn_80147230(&item, "%s", fn_80131234(*text));
+            DrawTextElementf(&item, "%s", GetLocalizedString(*text));
         }
-        fn_801476C4(lbl_8055D414->Find("cancel_prompt"));
-        fn_801476C4(lbl_8055D414->Find("ok_prompt"));
+        DrawTextElemDefault(gEscapeLayout->Find("cancel_prompt"));
+        DrawTextElemDefault(gEscapeLayout->Find("ok_prompt"));
     }
     fn_80011A2C();
     fn_802C9904();
 }
 
-static int fn_8000CCB8(void) {
+static int FindMissingController(void) {
     for (int i = 0; i < fn_80137C74(); i++) {
         if (fn_800075A0(i) && !GetControllerConnectionStatus(fn_80137CFC(i))) {
             return i;
@@ -188,115 +188,115 @@ static int fn_8000CCB8(void) {
     return -1;
 }
 
-static void fn_8000CD24(void) {
+static void DrawMissingControllerPopup(void) {
     f32 x;
     f32 y;
-    if (lbl_8055D414) {
-        GartElem* box = lbl_8055D414->FindBox("popup_box");
+    if (gEscapeLayout) {
+        GartElem* box = gEscapeLayout->FindBox("popup_box");
         if (box) {
-            fn_80148070(box, 0x96FFFFFF, lbl_8055D414->FindSet("popup_box_art"));
+            DrawOverlayBox(box, 0x96FFFFFF, gEscapeLayout->FindSet("popup_box_art"));
         }
-        fn_801476C4(lbl_8055D414->Find("missing_ctrl_title"));
-        TextElem* msg = lbl_8055D414->Find("missing_ctrl_msg");
+        DrawTextElemDefault(gEscapeLayout->Find("missing_ctrl_title"));
+        TextElem* msg = gEscapeLayout->Find("missing_ctrl_msg");
         if (msg) {
             const char* names[2] = {"Pause:MISSING_CTRL_0", "Pause:MISSING_CTRL_1"};
-            fn_80148134(&x, &y, msg->pos.x, msg->pos.y, msg->elemJust);
+            LayoutToScreenPos(&x, &y, msg->pos.x, msg->pos.y, msg->elemJust);
             DrawFormattedText(msg->scale, msg->color, msg->just, x, y, box->w - 34.0f, "%s",
-                        fn_80131234(names[lbl_8055D420]));
+                        GetLocalizedString(names[gMissingController]));
             fn_80011A2C();
         }
     }
 }
 
-void fn_8000CE60(void) {
-    lbl_8055D404 = 0;
-    lbl_8055D405 = 0;
-    lbl_8055D407 = 0;
+void InitEscapeMenu(void) {
+    gEscapeMenuActive = 0;
+    gEscapeConfirming = 0;
+    gMissingControllerShown = 0;
     lbl_8055D400 = 0;
     lbl_8055D408 = 0;
     lbl_8055D40C = 0;
-    lbl_8055D410 = AllocateVolumeHandle("escape-menu");
-    SetVolumeClamped(lbl_8055D410, 1.0f);
-    lbl_8055D414 = fn_80145E70("esclyt.val");
-    lbl_8055D418 = fn_80207848("pauseon.sfx", 0);
-    lbl_8055D41C = fn_80207848("pauseoff.sfx", 0);
-    lbl_8055D420 = -1;
+    gEscapeVolumeHandle = AllocateVolumeHandle("escape-menu");
+    SetVolumeClamped(gEscapeVolumeHandle, 1.0f);
+    gEscapeLayout = LoadOverlayLayout("esclyt.val");
+    gPauseOnSound = CreateSound2D("pauseon.sfx", 0);
+    gPauseOffSound = CreateSound2D("pauseoff.sfx", 0);
+    gMissingController = -1;
 }
 
-void fn_8000CEF0(void) {
-    if (lbl_8055D418) {
-        delete lbl_8055D418;
-        lbl_8055D418 = 0;
+void FreeEscapeMenu(void) {
+    if (gPauseOnSound) {
+        delete gPauseOnSound;
+        gPauseOnSound = 0;
     }
-    if (lbl_8055D41C) {
-        delete lbl_8055D41C;
-        lbl_8055D41C = 0;
+    if (gPauseOffSound) {
+        delete gPauseOffSound;
+        gPauseOffSound = 0;
     }
-    if (lbl_8055D414) {
-        delete lbl_8055D414;
-        lbl_8055D414 = 0;
+    if (gEscapeLayout) {
+        delete gEscapeLayout;
+        gEscapeLayout = 0;
     }
-    ClearAudioHandle(&lbl_8055D410);
-    lbl_8055D404 = 0;
-    lbl_8055D405 = 0;
-    lbl_8055D407 = 0;
+    ClearAudioHandle(&gEscapeVolumeHandle);
+    gEscapeMenuActive = 0;
+    gEscapeConfirming = 0;
+    gMissingControllerShown = 0;
 }
 
 void fn_8000D000(int (*callback)(int), void (*draw)(void), int item) {
     lbl_8055D408 = callback;
-    lbl_8055D404 = 1;
-    lbl_8055D405 = 0;
-    lbl_8055D406 = 0;
-    lbl_8055D407 = 0;
+    gEscapeMenuActive = 1;
+    gEscapeConfirming = 0;
+    gEscapeConfirmYes = 0;
+    gMissingControllerShown = 0;
     lbl_8055D40C = draw;
     lbl_8055D400 = item;
-    lbl_8055D420 = fn_8000CCB8();
+    gMissingController = FindMissingController();
 }
 
 void fn_8000D048(int (*callback)(int), void (*draw)(void), int item) {
     fn_8000D000(callback, draw, item);
-    lbl_8055D407 = 1;
+    gMissingControllerShown = 1;
 }
 
 void fn_8000D070(void) {
-    if (lbl_8055D418) {
-        lbl_8055D418->SetVolume(fn_80209028());
-        lbl_8055D418->Play();
+    if (gPauseOnSound) {
+        gPauseOnSound->SetVolume(GetEffectsVolume());
+        gPauseOnSound->Play();
     }
     if (!fn_80265D64()) {
-        fn_801769E0();
+        PausePhysics();
     }
     SetPrimaryOnlyFlag();
     lbl_8055D400 = 0;
-    SetVolumeClamped(lbl_8055D410, 0.0f);
-    fn_80230E90(1);
+    SetVolumeClamped(gEscapeVolumeHandle, 0.0f);
+    UpdateUIPulse(1);
 }
 
-void fn_8000D100(void) {
-    if (lbl_8055D41C) {
-        lbl_8055D41C->SetVolume(fn_80209028());
-        lbl_8055D41C->Play();
+void LeaveEscapeMenu(void) {
+    if (gPauseOffSound) {
+        gPauseOffSound->SetVolume(GetEffectsVolume());
+        gPauseOffSound->Play();
     }
-    SetVolumeClamped(lbl_8055D410, 1.0f);
-    fn_80206454();
-    if (lbl_8055D404) {
-        fn_802E30C8("escape: leave with still active!");
-        lbl_8055D404 = 0;
+    SetVolumeClamped(gEscapeVolumeHandle, 1.0f);
+    ClearSoundPrimaryOnly();
+    if (gEscapeMenuActive) {
+        DebugPrint("escape: leave with still active!");
+        gEscapeMenuActive = 0;
     } else {
-        fn_801769EC();
+        ResumePhysics();
     }
 }
 
 void fn_8000D19C(void) {
-    if (lbl_8055D407) {
-        lbl_8055D420 = fn_8000CCB8();
-        if (lbl_8055D420 == -1) {
-            lbl_8055D407 = 0;
+    if (gMissingControllerShown) {
+        gMissingController = FindMissingController();
+        if (gMissingController == -1) {
+            gMissingControllerShown = 0;
         }
     }
 }
 
-void fn_8000D1DC(void) {
+void DrawEscapeMenu(void) {
     PlainValMatrix cam;
     const char** text;
     char name[32];
@@ -304,43 +304,43 @@ void fn_8000D1DC(void) {
     char label[32];
     TextElem item;
 
-    if (lbl_8055D405) {
-        fn_8000C964();
+    if (gEscapeConfirming) {
+        DrawEscapeConfirm();
         return;
     }
     if (lbl_8055D40C) {
         lbl_8055D40C();
     }
     ResetTransformMatrix(&cam);
-    fn_802C8638(&cam);
+    SetRenderCamera(&cam);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
-    fn_800109E4(0x7F000000, -428.0f, 241.0f, 855.0f, 482.0f);
-    if (lbl_8055D407) {
-        fn_8000CD24();
+    DrawDashSolidRect(0x7F000000, -428.0f, 241.0f, 855.0f, 482.0f);
+    if (gMissingControllerShown) {
+        DrawMissingControllerPopup();
         return;
     }
-    if (lbl_8055D414) {
-        fn_801473F8(lbl_8055D414, "title", "%s", fn_80131234("Pause:TITLE"));
+    if (gEscapeLayout) {
+        DrawLayoutTextF(gEscapeLayout, "title", "%s", GetLocalizedString("Pause:TITLE"));
         for (i = 0, text = lbl_802FC098; i < 4; i++, text++) {
             if (fn_8000C7F4(i)) {
-                fn_801345D8(name, sizeof(name), "item%d_button", i);
-                fn_801345D8(label, sizeof(label), "item%d", i);
+                SafeSprintf(name, sizeof(name), "item%d_button", i);
+                SafeSprintf(label, sizeof(label), "item%d", i);
                 bool selected = i == lbl_8055D400;
-                item = *lbl_8055D414->Find(label);
+                item = *gEscapeLayout->Find(label);
                 u8 alpha = 0xFF;
                 f32 pulse = 0.0f;
                 if (selected) {
-                    fn_80230F78(&alpha, &pulse, &item.color, 1);
+                    GetUIPulseGlow(&alpha, &pulse, &item.color, 1);
                 }
                 if (!fn_8000C840(i)) {
                     item.color = (item.color & 0xFFFFFF) | 0x80000000;
                 }
-                GartElem* art = lbl_8055D414->FindBox(name);
+                GartElem* art = gEscapeLayout->FindBox(name);
                 if (art) {
                     if (!fn_8000C840(i)) {
                         art->color = (art->color & 0xFFFFFF) | 0x80000000;
                     }
-                    fn_80147940(lbl_8055D414, art, "menu_artset", selected ? 1 : 2);
+                    DrawLayoutArtPart(gEscapeLayout, art, "menu_artset", selected ? 1 : 2);
                     if (selected) {
                         GartElem button = *art;
                         button.pos.x -= 0.5f * button.w * pulse;
@@ -348,31 +348,31 @@ void fn_8000D1DC(void) {
                         button.w *= 1.0f + pulse;
                         button.h *= 1.0f + pulse;
                         button.color = ARGB(alpha, button.color >> 16, button.color >> 8, button.color);
-                        fn_80147940(lbl_8055D414, &button, "menu_artset", 1);
+                        DrawLayoutArtPart(gEscapeLayout, &button, "menu_artset", 1);
                     }
                 }
-                fn_80147230(&item, "%s", fn_80131234(*text));
+                DrawTextElementf(&item, "%s", GetLocalizedString(*text));
             }
         }
-        fn_801476C4(lbl_8055D414->Find("cancel_prompt"));
-        fn_801476C4(lbl_8055D414->Find("ok_prompt"));
+        DrawTextElemDefault(gEscapeLayout->Find("cancel_prompt"));
+        DrawTextElemDefault(gEscapeLayout->Find("ok_prompt"));
     }
     fn_80011A2C();
     fn_802C9904();
 }
 
-int fn_8000D540(int key) {
-    if (lbl_8055D405) {
+int HandleEscapeMenuKey(int key) {
+    if (gEscapeConfirming) {
         return fn_8000C848(key);
     }
-    if (lbl_8055D407) {
+    if (gMissingControllerShown) {
         return 0;
     }
     switch (key) {
     case 0x1B:
-        lbl_8055D404 = 0;
+        gEscapeMenuActive = 0;
         if (!lbl_8055D408(0)) {
-            lbl_8055D404 = 1;
+            gEscapeMenuActive = 1;
         }
         break;
     case 0x126:
@@ -380,28 +380,28 @@ int fn_8000D540(int key) {
         while (!fn_8000C7F4(lbl_8055D400) || !fn_8000C840(lbl_8055D400)) {
             lbl_8055D400 = (lbl_8055D400 + 3) % 4;
         }
-        fn_80230E90(1);
+        UpdateUIPulse(1);
         break;
     case 0x128:
         lbl_8055D400 = (lbl_8055D400 + 1) % 4;
         while (!fn_8000C7F4(lbl_8055D400) || !fn_8000C840(lbl_8055D400)) {
             lbl_8055D400 = (lbl_8055D400 + 1) % 4;
         }
-        fn_80230E90(1);
+        UpdateUIPulse(1);
         break;
     case 'S':
         lbl_8055D400 = 0;
     case 'X':
     case '\r':
         if (lbl_8055D400 == 3 && !fn_80161C38()) {
-            lbl_8055D405 = 1;
-            lbl_8055D406 = 0;
+            gEscapeConfirming = 1;
+            gEscapeConfirmYes = 0;
             break;
         }
         if (fn_8000C840(lbl_8055D400)) {
-            lbl_8055D404 = 0;
+            gEscapeMenuActive = 0;
             if (!lbl_8055D408(lbl_8055D400)) {
-                lbl_8055D404 = 1;
+                gEscapeMenuActive = 1;
             }
         }
         break;
@@ -412,11 +412,11 @@ int fn_8000D540(int key) {
     return 1;
 }
 
-int fn_8000D75C(void) { return lbl_8055D404; }
+int IsEscapeMenuActive(void) { return gEscapeMenuActive; }
 
 int fn_8000D764(void) {
-    if (lbl_8055D404) {
+    if (gEscapeMenuActive) {
         return -1;
     }
-    return fn_8000CCB8();
+    return FindMissingController();
 }

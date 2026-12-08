@@ -98,22 +98,22 @@ struct BoneArg {
 };
 
 extern "C" {
-Joint* fn_801E3004(s32 model, const char* name, s32 a);
-int fn_801E320C(s32 model, const char* name);
-void fn_801E323C(Joint* bone);
-void fn_801E34E4(Joint* bone, const VecMatrix* f);
-void fn_801E353C(Joint* bone, f32 angle);
+Joint* CreateJoint(s32 model, const char* name, s32 a);
+int ModelHasJoint(s32 model, const char* name);
+void FreeJoint(Joint* bone);
+void DrawJointModel(Joint* bone, const VecMatrix* f);
+void SetJointRotationZ(Joint* bone, f32 angle);
 s32 fn_801E7E2C(void);
-s32 fn_801E866C(s32 a);
+s32 GetViewCar(s32 a);
 f32 fn_801E8738(s32 a);
-f32 fn_801E88F0(s32 a);
+f32 GetViewAspectScale(s32 a);
 int fn_801E8954(s32 a);
 int fn_801E897C(s32 a);
 int fn_801E89A4(s32 a);
 int fn_801E89C8(s32 a);
-int fn_801E9E78(void* a, Vec* p, Vec* n, s32* c);
+int GetGroundAt(void* a, Vec* p, Vec* n, s32* c);
 void InitializeCarInfo(s32 index, int a, CarDef* d);
-void fn_801EAB10(int idx, CarDrawState* draw);  // carinfo.cpp
+void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
 void* InitializeXraySuspension(void* p, const char* name);
 void fn_801EF428(void* p, int del);
 void fn_801EFC90(void* p, CarDrawView* c, void** wheels);
@@ -121,46 +121,46 @@ void* CreateWheelMod(const char* cls, s32 index, int i);
 void fn_801EFFF8(void* w);
 void PoseWheelFromState(void* w, CarDrawWheel* s, const VecMatrix* f, f32 scale);
 void fn_801F131C(void* w, f32 spin, int mine);
-void fn_801F1378(void* w, f32 spin);
-void fn_801F13F4(void* w, f32 a, f32 b);
+void UpdateWheelSpin(void* w, f32 spin);
+void DrawWheelShadowLod(void* w, f32 a, f32 b);
 f32 GetTireRadius(void* w);
-void* fn_802002D4(const char* name, s32 model, s32 inst);
-void fn_8020095C(void* p);
+void* CreateDriverModel(const char* name, s32 model, s32 inst);
+void FreeDriverModel(void* p);
 void fn_80201018(void* p, CarDrawView* c, int a);
 void* fn_802792E4(const char* name);
 void DecrementLayoutReference(void* p);
 void fn_80297988(CarModel* m);
 void fn_802AB770(s32 index);
-void fn_802AB994(void);
-ValueTable* fn_80131808(const char* name);
+void RestoreStuntFog(void);
+ValueTable* LoadValueTable(const char* name);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-void fn_8012E81C(const char* name);
-int fn_8012C33C(const char* name);
-int fn_801333E8(int a, const char* name, u8* flag);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
+void FreeValueTable(ValueTable* t);
+void WaitForResourceSet(const char* name);
+int ResourceExists(const char* name);
+int SyncOptionBool(int a, const char* name, u8* flag);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
 void* fn_80179CB0(void);
 ModelInfo* fn_802C6C34(s32 model);
 void mrModelUnload(s32 model);
-s32 fn_802C6FC0(const char* name, s32 inst, const char* prefix);
-void fn_802C70AC(s32 model, const VecMatrix* f, s32 mat, u32 mask);
-void fn_802C7AE0(s32 model, const VecMatrix* f, u32 mask, f32 t);
-u32 fn_802C7830(const char* s);
+s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
+void DrawModelMasked(s32 model, const VecMatrix* f, s32 mat, u32 mask);
+void DrawModelShadowVolume(s32 model, const VecMatrix* f, u32 mask, f32 t);
+u32 ParseHexMask(const char* s);
 s32 fn_802C7A34(int a, void* p, s32 n);
 s32 fn_802C7A40(int a, void* p, s32 n, int b, BoneArg* c, int d);
-const VecMatrix* fn_802C86DC(void);
+const VecMatrix* GetCameraMatrix(void);
 void fn_802C88BC(int a);
-f32 fn_802C88D4(const Vec* p);
-f32 fn_802C88E8(const Vec* p);
-void fn_802C8B98(s32 tex, const VecMatrix* f);
+f32 GetDistanceToCamera(const Vec* p);
+f32 GetSquaredDistanceToCamera(const Vec* p);
+void BeginTexturedDrawWithMatrix(s32 tex, const VecMatrix* f);
 void fn_802C8D74(void);
 void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
-u32 fn_802C9950(u32 c);
+u32 SetRenderAmbientColor(u32 c);
 u32 fn_802C9994(u32 c);
-f32 fn_802C99E8(f32 a);
-const Vec* fn_802C9A40(void);
-void fn_802DAC54(void);
+f32 SetRenderLightScale(f32 a);
+const Vec* GetLightDirection(void);
+void MarkBoneMgrDirty(void);
 void fn_802E317C(const char* fmt, ...);
 }
 
@@ -210,7 +210,7 @@ void fn_801EC1D4(void) {
     lbl_80488668.c1 = 0x00FFF5D9;
 }
 
-CarTint* fn_801EC1F8(void) { return &lbl_80488668; }
+CarTint* GetCarLighting(void) { return &lbl_80488668; }
 
 u32* fn_801EC204(void) { return &lbl_80488668.c1; }
 
@@ -227,11 +227,11 @@ void ParseGaugeDefinition(Gauge* g, ValueNode* n, s32 model, const char* name, f
     if (sscanf(n->GetValue(name), "%f, %f", &cx, &cy) != 2) {
         fn_802E317C("%s: bad format", name);
     }
-    g->bone = fn_801E3004(model, name, -1);
+    g->bone = CreateJoint(model, name, -1);
     g->count = 0;
     for (; g->count < 8; g->count++) {
         char key[32];
-        fn_801345D8(key, 32, "%s%d", name, g->count + 1);
+        SafeSprintf(key, 32, "%s%d", name, g->count + 1);
         if (!n->Has(key)) {
             break;
         }
@@ -257,13 +257,13 @@ void ParseGaugeDefinition(Gauge* g, ValueNode* n, s32 model, const char* name, f
 
 Gauge::~Gauge(void) {
     if (bone) {
-        fn_801E323C(bone);
+        FreeJoint(bone);
     }
 }
 
 extern "C" {
 
-void fn_801EC4A8(Gauge* g, const VecMatrix* f) {
+void DrawGauge(Gauge* g, const VecMatrix* f) {
     if (g->bone) {
         f32 lo = g->min;
         f32 hi = g->max;
@@ -278,8 +278,8 @@ void fn_801EC4A8(Gauge* g, const VecMatrix* f) {
         }
         GaugePair* a = &g->pairs[i];
         GaugePair* b = &g->pairs[i + 1];
-        fn_801E353C(g->bone, -(a->angle + (b->angle - a->angle) * ((v - a->val) / (b->val - a->val))));
-        fn_801E34E4(g->bone, f);
+        SetJointRotationZ(g->bone, -(a->angle + (b->angle - a->angle) * ((v - a->val) / (b->val - a->val))));
+        DrawJointModel(g->bone, f);
     }
 }
 
@@ -316,10 +316,10 @@ void CalculateSliderPosition(NeedleSlider* s, f32* y, f32* z) {
 
 extern "C" {
 void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const char* dir);
-void fn_801EE974(CarModel* m, Racer* r);
+void CreateCarWheels(CarModel* m, Racer* r);
 void LoadXrayModelData(CarModel* m, Racer* r, const char* name, const char* dir);
 void UnloadXrayModel(CarModel* m);
-void fn_801ECCE0(CarModel* m, u32 pass);
+void DrawCarModels(CarModel* m, u32 pass);
 }
 
 CarModel::CarModel(Racer* r, const CarDef* d) {
@@ -331,7 +331,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     char buf[64];
     SafeStrCopy(buf, d->vehicleName, 64);
     StrNCat(buf, ".car", 64);
-    fn_8012E81C(buf);
+    WaitForResourceSet(buf);
     res = (CarRes*)fn_802792E4(d->vehicleName);
     InitializeCarInfo(r->index, 0, (CarDef*)d);
     models = drawModels;
@@ -340,9 +340,9 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     s32 driver = d->driver;
     s32 inst = driver >= 0 ? r->index : 0;
     char dir[64];
-    fn_801345D8(dir, 64, "%s.car", d->vehicleName);
+    SafeSprintf(dir, 64, "%s.car", d->vehicleName);
     LoadCarModelDetails(this, d->vehicleName, d->vehicle, inst, dir);
-    fn_801EE974(this, r);
+    CreateCarWheels(this, r);
     LoadXrayModelData(this, r, d->vehicleName, dir);
     s32 drv = d->driver;
     lbl_80488648[index] = this;
@@ -353,7 +353,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     Bind((const char*)&r->tag);
     drawWheel = 1;
     if (r->tag == 'PCAR') {
-        fn_801333E8(1, "draw_player_wheel", &drawWheel);
+        SyncOptionBool(1, "draw_player_wheel", &drawWheel);
     }
     if (r->tag == 'PCAR' && fn_801E87A8()->type == 0x180304) {
         lbl_8055EBC8 = this;
@@ -371,9 +371,9 @@ CarModel::~CarModel(void) {
         mrModelUnload(shadows[i].model);
     }
     mrModelUnload(chassis);
-    fn_801E323C(wheelBone);
-    fn_801E323C(shiftLight);
-    fn_8020095C(rider);
+    FreeJoint(wheelBone);
+    FreeJoint(shiftLight);
+    FreeDriverModel(rider);
     for (i = 0; i < 4; i++) {
         fn_801EFFF8(wheels[i]);
         wheels[i] = 0;
@@ -392,8 +392,8 @@ extern "C" {
 int fn_801ECB60(CarModel* m) { return m->car->x2D4 > __float_epsilon[0]; }
 
 void UpdateCarLodBasedOnDistance(CarModel* m) {
-    f32 d = fn_802C88D4(&m->frame.origin);
-    d *= fn_801E88F0(-1);
+    f32 d = GetDistanceToCamera(&m->frame.origin);
+    d *= GetViewAspectScale(-1);
     m->curLod = *m->lodCount - 1;
     for (int i = 0; i < *m->lodCount; i++) {
         if (d < m->lods[i].dist) {
@@ -407,12 +407,12 @@ void UpdateCarLodBasedOnDistance(CarModel* m) {
     if (m->curLod >= *m->lodCount) {
         m->curLod = *m->lodCount - 1;
     }
-    if (m->index == fn_801E866C(-1)) {
+    if (m->index == GetViewCar(-1)) {
         m->curLod = m->curLod > 1 ? 1 : m->curLod;
     }
 }
 
-f32 fn_801ECC70(CarModel* m) { return fn_802C99E8(lbl_80488668.alpha * m->car->alpha); }
+f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(lbl_80488668.alpha * m->car->alpha); }
 
 int fn_801ECC8C(CarModel* m) {
     int r = 0;
@@ -422,13 +422,13 @@ int fn_801ECC8C(CarModel* m) {
     return r;
 }
 
-void fn_801ECF58(CarModel* m);
+void DrawCarRider(CarModel* m);
 void fn_801ECFE0(CarModel* m);
-void fn_801ED2D0(CarModel* m);
+void DrawCarWheels(CarModel* m);
 void fn_801ED354(CarModel* m);
-void fn_801ED46C(CarModel* m);
+void DrawCarXrayMesh(CarModel* m);
 
-void fn_801ECCE0(CarModel* m, u32 pass) {
+void DrawCarModels(CarModel* m, u32 pass) {
     if (m->index != 0) {
         return;
     }
@@ -438,7 +438,7 @@ void fn_801ECCE0(CarModel* m, u32 pass) {
             UpdateCarLodBasedOnDistance(*p);
         }
     }
-    CarModel* mine = CarAt(fn_801E866C(-1));
+    CarModel* mine = CarAt(GetViewCar(-1));
     CarModel* list[8];
     int n = 0;
     p = lbl_80488648;
@@ -449,8 +449,8 @@ void fn_801ECCE0(CarModel* m, u32 pass) {
             n++;
         }
     }
-    lbl_80488668.alpha = fn_802C99E8(1.0f);
-    u32 c0 = fn_802C9950(lbl_80488668.c0);
+    lbl_80488668.alpha = SetRenderLightScale(1.0f);
+    u32 c0 = SetRenderAmbientColor(lbl_80488668.c0);
     u32 c1 = fn_802C9994(lbl_80488668.c1);
     for (int i = 0; i < n; i++) {
         CarModel* c = list[i];
@@ -459,9 +459,9 @@ void fn_801ECCE0(CarModel* m, u32 pass) {
             if (t) {
                 fn_802AB770(c->index);
             }
-            fn_801ECF58(c);
+            DrawCarRider(c);
             if (t) {
-                fn_802AB994();
+                RestoreStuntFog();
             }
         }
     }
@@ -474,7 +474,7 @@ void fn_801ECCE0(CarModel* m, u32 pass) {
             }
             fn_801ECFE0(c);
             if (t) {
-                fn_802AB994();
+                RestoreStuntFog();
             }
         }
     }
@@ -485,9 +485,9 @@ void fn_801ECCE0(CarModel* m, u32 pass) {
             if (t) {
                 fn_802AB770(c->index);
             }
-            fn_801ED2D0(c);
+            DrawCarWheels(c);
             if (t) {
-                fn_802AB994();
+                RestoreStuntFog();
             }
         }
     }
@@ -498,21 +498,21 @@ void fn_801ECCE0(CarModel* m, u32 pass) {
         }
         fn_801ED354(mine);
         if (t) {
-            fn_802AB994();
+            RestoreStuntFog();
         }
     }
-    fn_802C99E8(lbl_80488668.alpha);
+    SetRenderLightScale(lbl_80488668.alpha);
     fn_802C9994(c1);
-    fn_802C9950(c0);
+    SetRenderAmbientColor(c0);
 }
 
-void fn_801ECF58(CarModel* m) {
+void DrawCarRider(CarModel* m) {
     if (m->rider) {
         int hide = 0;
         if (m->lods[m->curLod].rider && !(m->car->flags2C0 & 0x100)) {
             hide = 1;
         }
-        fn_801ECC70(m);
+        ApplyCarLightScale(m);
         fn_80201018(m->rider, m->car, hide);
     }
 }
@@ -524,7 +524,7 @@ void fn_801ECFE0(CarModel* m) {
     if (m->car->x22C < 0.01f) {
         return;
     }
-    fn_801ECC70(m);
+    ApplyCarLightScale(m);
     BoneSurf* bs;
     int mirror = (fn_801E87A8()->flags >> 1) & 1;
     for (int i = 0; i < m->numBoneSurfs; i++) {
@@ -534,7 +534,7 @@ void fn_801ECFE0(CarModel* m) {
         arg.a = m->color;
         arg.b = lbl_8055EBC0;
         if (Abs(m->car->x28C) <= __float_epsilon[0]) {
-            fn_802DAC54();
+            MarkBoneMgrDirty();
         }
         s32 h = fn_802C7A40(1, &m->car->bones[bs->first + 1], bs->last - bs->first, 1, &arg, 2);
         for (int j = 0; j < m->car->numBoneFrames; j++) {
@@ -545,9 +545,9 @@ void fn_801ECFE0(CarModel* m) {
                     f.basis[0].x *= -1.0f;
                     f.basis[0].y *= -1.0f;
                     f.basis[0].z *= -1.0f;
-                    fn_802C70AC(m->models[m->curLod], &f, h, bf->mask);
+                    DrawModelMasked(m->models[m->curLod], &f, h, bf->mask);
                 } else {
-                    fn_802C70AC(m->models[m->curLod], &bf->frame, h, bf->mask);
+                    DrawModelMasked(m->models[m->curLod], &bf->frame, h, bf->mask);
                 }
                 mask &= ~bf->mask;
             }
@@ -559,18 +559,18 @@ void fn_801ECFE0(CarModel* m) {
                 f.basis[0].x *= -1.0f;
                 f.basis[0].y *= -1.0f;
                 f.basis[0].z *= -1.0f;
-                fn_802C70AC(m->models[m->curLod], &f, h, mask);
+                DrawModelMasked(m->models[m->curLod], &f, h, mask);
             } else {
-                fn_802C70AC(m->models[m->curLod], &m->scaled, h, mask);
+                DrawModelMasked(m->models[m->curLod], &m->scaled, h, mask);
             }
         }
     }
-    fn_801ED46C(m);
+    DrawCarXrayMesh(m);
 }
 
-void fn_801ED2D0(CarModel* m) {
-    fn_801ECC70(m);
-    int mine = fn_801E866C(-1) == m->index;
+void DrawCarWheels(CarModel* m) {
+    ApplyCarLightScale(m);
+    int mine = GetViewCar(-1) == m->index;
     for (int i = 0; i < 4; i++) {
         fn_801F131C(m->wheels[i], m->car->wheels[i].spin, mine);
     }
@@ -580,7 +580,7 @@ void fn_801EDD68(CarModel* m);
 
 void fn_801ED354(CarModel* m) {
     if (fn_801E8954(-1)) {
-        fn_801ECF58(m);
+        DrawCarRider(m);
         fn_801ECFE0(m);
         if (m->lods[m->curLod].noMirror) {
             for (int i = 0; i < 4; i++) {
@@ -588,19 +588,19 @@ void fn_801ED354(CarModel* m) {
             }
         }
     } else if (fn_801E897C(-1) || lbl_8055EBC4) {
-        fn_801ECC70(m);
+        ApplyCarLightScale(m);
         for (int i = 0; i < 4; i++) {
-            fn_801F1378(m->wheels[i], m->car->wheels[i].spin);
+            UpdateWheelSpin(m->wheels[i], m->car->wheels[i].spin);
         }
         fn_801EDD68(m);
     }
 }
 
-void fn_801ED46C(CarModel* m) {
+void DrawCarXrayMesh(CarModel* m) {
     if (m->xray != -1 && m->curLod <= 2) {
         CarDrawView* c = m->car;
         Vec v;
-        MulVecT(&v, &fn_802C86DC()->basis[0], c->frame.basis);
+        MulVecT(&v, &GetCameraMatrix()->basis[0], c->frame.basis);
         Vec* e = &m->car->effect[m->facingPos];
         e->x = v.x;
         e->y = v.y;
@@ -612,9 +612,9 @@ void fn_801ED46C(CarModel* m) {
         e->z = v.z * neg;
         s32 h = fn_802C7A34(1, &m->car->effect[1], m->xrayBones);
         if (m->curLod <= 1 && !(m->car->flags6E & 0x20)) {
-            fn_802C70AC(m->xray, &m->scaled, h, m->suspGroup);
+            DrawModelMasked(m->xray, &m->scaled, h, m->suspGroup);
         } else {
-            fn_802C70AC(m->xray, &m->frame, h, m->xrayMask);
+            DrawModelMasked(m->xray, &m->frame, h, m->xrayMask);
         }
     }
 }
@@ -622,20 +622,20 @@ void fn_801ED46C(CarModel* m) {
 }  // extern "C"
 
 void CarModel::Draw(void) {
-    fn_801ECCE0(this, 1);
+    DrawCarModels(this, 1);
 }
 
 void CarModel::vf24(void) {
-    fn_801ECCE0(this, 0);
+    DrawCarModels(this, 0);
 }
 
 extern "C" void DrawDashboardOverlay(CarModel* m);
 
 void CarModel::PostDraw(void) {
-    if (index == fn_801E866C(-1) && fn_801E89C8(-1)) {
-        lbl_80488668.alpha = fn_802C99E8(car->alpha);
+    if (index == GetViewCar(-1) && fn_801E89C8(-1)) {
+        lbl_80488668.alpha = SetRenderLightScale(car->alpha);
         DrawDashboardOverlay(this);
-        fn_802C99E8(lbl_80488668.alpha);
+        SetRenderLightScale(lbl_80488668.alpha);
     }
 }
 
@@ -698,12 +698,12 @@ void DrawDashboardOverlay(CarModel* m) {
         u16 idx[6] = {0, 3, 1, 1, 3, 2};
         f = m->frame;
         OffsetDashboardFrame(f);
-        fn_802C8B98(tex, &f);
+        BeginTexturedDrawWithMatrix(tex, &f);
         fn_802C8DB8(v, 4, idx, 6);
         fn_802C8D74();
     }
     if (!lbl_8055AFC8) {
-        fn_802C70AC(m->chassis, &m->frame, 0, 5);
+        DrawModelMasked(m->chassis, &m->frame, 0, 5);
     } else {
         Vec k;
         Vec b[23];
@@ -732,22 +732,22 @@ void DrawDashboardOverlay(CarModel* m) {
         b[21] = b[21];  // the target loads and rewrites both
         b[22] = b[22];
         CalculateSliderPosition(&m->speedoSlider, &b[4].x, &b[5].x);
-        fn_802C70AC(m->chassis, &m->frame, fn_802C7A34(1, &b[1], 22), 0xFFFFFFFF);
-        fn_802C70AC(m->models[1], &m->frame, 0, m->car->groupMask & 0xFFFDFF9F);
+        DrawModelMasked(m->chassis, &m->frame, fn_802C7A34(1, &b[1], 22), 0xFFFFFFFF);
+        DrawModelMasked(m->models[1], &m->frame, 0, m->car->groupMask & 0xFFFDFF9F);
     }
-    fn_801EC4A8(&m->speedometer, &m->frame);
-    fn_801EC4A8(&m->tachometer, &m->frame);
-    fn_801EC4A8(&m->oilPressure, &m->frame);
-    fn_801EC4A8(&m->oilTemp, &m->frame);
-    fn_801EC4A8(&m->waterTemp, &m->frame);
-    fn_801EC4A8(&m->fuel, &m->frame);
-    fn_801EC4A8(&m->volts, &m->frame);
+    DrawGauge(&m->speedometer, &m->frame);
+    DrawGauge(&m->tachometer, &m->frame);
+    DrawGauge(&m->oilPressure, &m->frame);
+    DrawGauge(&m->oilTemp, &m->frame);
+    DrawGauge(&m->waterTemp, &m->frame);
+    DrawGauge(&m->fuel, &m->frame);
+    DrawGauge(&m->volts, &m->frame);
     if (m->car->flags6E & 2) {
-        fn_801E34E4(m->shiftLight, &m->frame);
+        DrawJointModel(m->shiftLight, &m->frame);
     }
     if (m->drawWheel) {
-        fn_801E353C(m->wheelBone, -lbl_8055EBBC * m->car->wheelTurn);
-        fn_801E34E4(m->wheelBone, &m->frame);
+        SetJointRotationZ(m->wheelBone, -lbl_8055EBBC * m->car->wheelTurn);
+        DrawJointModel(m->wheelBone, &m->frame);
     }
 }
 
@@ -788,15 +788,15 @@ struct ShadowQuery {
 };
 
 void CarModel::vf1C(void) {
-    f32 r = fn_801E88F0(-1);
+    f32 r = GetViewAspectScale(-1);
     f32 s = r * r;
-    f32 scale = fn_802C88E8(&frame.origin);
+    f32 scale = GetSquaredDistanceToCamera(&frame.origin);
     s = scale * s;
     int i = numShadows - 1;
     while (i >= 0 && s < shadows[i].dist * shadows[i].dist) {
         i--;
     }
-    if (i < 0 || (index == fn_801E866C(-1) && !fn_801E89A4(-1))) {
+    if (i < 0 || (index == GetViewCar(-1) && !fn_801E89A4(-1))) {
         return;
     }
     Vec p = frame.origin;
@@ -809,35 +809,35 @@ void CarModel::vf1C(void) {
     q.hit = 0;
     f32 k;
     f32 h;
-    if (fn_801E9E78(&q, &p, &up, &q.hit)) {
-        f32 d = -PSVECDotProduct(&up, fn_802C9A40());
+    if (GetGroundAt(&q, &p, &up, &q.hit)) {
+        f32 d = -PSVECDotProduct(&up, GetLightDirection());
         h = frame.origin.y - p.y;
         k = 1.0f / (0.1f > d ? 0.1f : d);
     } else {
         h = 0.0f;
         k = 1.5f;
     }
-    fn_802C7AE0(shadows[i].model, &scaled, 0xFFFFFFFF, k * (h + shadowRadius));
+    DrawModelShadowVolume(shadows[i].model, &scaled, 0xFFFFFFFF, k * (h + shadowRadius));
     for (int j = 0; j < 4; j++) {
-        fn_801F13F4(wheels[j], s, h * k);
+        DrawWheelShadowLod(wheels[j], s, h * k);
     }
 }
 
 extern "C" {
 
-s32 fn_801EE0C8(CarModel* m) { return m->lodModels[1]; }
+s32 GetCarSecondLodModel(CarModel* m) { return m->lodModels[1]; }
 
-f32 fn_801EE0D0(CarModel* m, int i) { return GetTireRadius(m->wheels[i]); }
+f32 GetWheelTireRadius(CarModel* m, int i) { return GetTireRadius(m->wheels[i]); }
 
 void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const char* dir) {
     char path[256];
-    fn_801345D8(path, 256, "%s.car/lod.val", name);
-    ValueTable* t = fn_80131808(path);
+    SafeSprintf(path, 256, "%s.car/lod.val", name);
+    ValueTable* t = LoadValueTable(path);
     ValueNode* n;
     int k = 4;
     do {
         char key[64];
-        fn_801345D8(key, 64, "detail%d", k + 1);
+        SafeSprintf(key, 64, "detail%d", k + 1);
         n = t->FindChild(key);
         k--;
     } while (!n && k >= 0);
@@ -853,14 +853,14 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     }
     m->numLods = 0;
     char tex[256];
-    fn_801345D8(tex, 256, "%s1.tex", name);
+    SafeSprintf(tex, 256, "%s1.tex", name);
     use->GetString("base_tex", tex);
     use->GetString("base_texa", 0);
     char mdl[64];
-    fn_801345D8(mdl, 64, "%s/%s", dir, use->GetValue("model"));
+    SafeSprintf(mdl, 64, "%s/%s", dir, use->GetValue("model"));
     for (;;) {
         char key[64];
-        fn_801345D8(key, 64, "lod%d", m->numLods);
+        SafeSprintf(key, 64, "lod%d", m->numLods);
         if (!use->Has(key)) {
             break;
         }
@@ -884,13 +884,13 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         int i;
         for (i = 0; i < 16; i++) {
             char key[16];
-            fn_801345D8(key, 16, "lod%d", i);
+            SafeSprintf(key, 16, "lod%d", i);
             char p[64];
-            fn_801345D8(p, 64, "%s.car/%s%d.mod", name, sm, i + 1);
-            if (!sh->Has(key) || !fn_8012C33C(p)) {
+            SafeSprintf(p, 64, "%s.car/%s%d.mod", name, sm, i + 1);
+            if (!sh->Has(key) || !ResourceExists(p)) {
                 break;
             }
-            m->shadows[i].model = fn_802C6FC0(p, 0, dir);
+            m->shadows[i].model = mrModelLoad(p, 0, dir);
             m->shadows[i].dist = sh->GetFloat(key);
         }
         m->numShadows = i;
@@ -904,25 +904,25 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     } else {
         m->numShadows = 0;
     }
-    fn_80131818(t);
+    FreeValueTable(t);
     char cm[32];
-    fn_801345D8(cm, 32, "%sc.mod", mdl);
-    if (!fn_8012C33C(cm)) {
-        fn_801345D8(cm, 32, "%s0.mod", mdl);
+    SafeSprintf(cm, 32, "%sc.mod", mdl);
+    if (!ResourceExists(cm)) {
+        SafeSprintf(cm, 32, "%s0.mod", mdl);
     }
     for (int i = 0; i < m->numLods; i++) {
         char p[64];
-        fn_801345D8(p, 64, "%s%d.mod", mdl, i);
-        m->lodModels[i] = fn_802C6FC0(p, inst, dir);
+        SafeSprintf(p, 64, "%s%d.mod", mdl, i);
+        m->lodModels[i] = mrModelLoad(p, inst, dir);
         m->drawModels[i] = m->lodModels[i];
-        m->lods[i].rider = fn_801E320C(m->lodModels[i], "neck") || fn_801E320C(m->lodModels[i], "butt");
-        m->lods[i].wheels = fn_801E320C(m->lodModels[i], "wheel");
+        m->lods[i].rider = ModelHasJoint(m->lodModels[i], "neck") || ModelHasJoint(m->lodModels[i], "butt");
+        m->lods[i].wheels = ModelHasJoint(m->lodModels[i], "wheel");
     }
     s32 m1 = m->lodModels[1];
-    m->chassis = fn_802C6FC0(cm, inst, dir);
-    m->wheelBone = fn_801E3004(m->chassis, "wheel", -1);
-    m->shiftLight = fn_801E3004(m->chassis, "shift_light", -1);
-    m->rider = fn_802002D4(name, m1, inst);
+    m->chassis = mrModelLoad(cm, inst, dir);
+    m->wheelBone = CreateJoint(m->chassis, "wheel", -1);
+    m->shiftLight = CreateJoint(m->chassis, "shift_light", -1);
+    m->rider = CreateDriverModel(name, m1, inst);
     const char* xm = use->GetString("xray_model", "xray.mod");
     void* o = new ("xray_model") u32;
     if (o) {
@@ -930,18 +930,18 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     }
     m->tire = o;
     char bp[256];
-    fn_801345D8(bp, 256, "%s.car/bone.mvl", name);
-    if (!fn_8012C33C(bp)) {
-        fn_801345D8(bp, 256, "%s.car/bone.val", name);
+    SafeSprintf(bp, 256, "%s.car/bone.mvl", name);
+    if (!ResourceExists(bp)) {
+        SafeSprintf(bp, 256, "%s.car/bone.val", name);
     }
     m->numBoneSurfs = 0;
     BoneSurf* bs;
-    ValueTable* bt = fn_80131808(bp);
+    ValueTable* bt = LoadValueTable(bp);
     bs = m->boneSurfs;
     u32 all = 0;
     for (int i = 0;; i++) {
         char key[256];
-        fn_801345D8(key, 256, "bonesurf_%d", i + 1);
+        SafeSprintf(key, 256, "bonesurf_%d", i + 1);
         if (!bt->HasChild(key)) {
             break;
         }
@@ -949,7 +949,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         m->numBoneSurfs = i + 1;
         bs->first = b->GetIntValue("first_bone");
         bs->last = b->GetIntValue("last_bone");
-        bs->mask = fn_802C7830(b->GetValue("group_mask"));
+        bs->mask = ParseHexMask(b->GetValue("group_mask"));
         all |= bs->mask;
         bs++;
     }
@@ -960,10 +960,10 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         m->boneSurfs[0].first = 0;
         m->boneSurfs[0].last = m->res->numBones;
     }
-    fn_80131818(bt);
+    FreeValueTable(bt);
 }
 
-void fn_801EE974(CarModel* m, Racer* r) {
+void CreateCarWheels(CarModel* m, Racer* r) {
     for (int i = 0; i < 4; i++) {
         int front = i == 0 || i == 1;
         const char* cls;
@@ -979,24 +979,24 @@ void fn_801EE974(CarModel* m, Racer* r) {
 
 void LoadXrayModelData(CarModel* m, Racer* r, const char* name, const char* dir) {
     char p[256];
-    fn_801345D8(p, 256, "%s.car/efxmesh.val", name);
+    SafeSprintf(p, 256, "%s.car/efxmesh.val", name);
     ValueTable* t = fn_80131810(p);
     if (t && t->HasChild("boneset")) {
         ValueNode* b = t->FindChild("boneset");
         char mp[256];
-        fn_801345D8(mp, 256, "%s.car/%s", name, b->GetValue("model_name"));
-        m->xray = fn_802C6FC0(mp, 0, dir);
+        SafeSprintf(mp, 256, "%s.car/%s", name, b->GetValue("model_name"));
+        m->xray = mrModelLoad(mp, 0, dir);
         m->facingPos = b->GetIntValue("facing_pos");
         m->facingNeg = b->GetIntValue("facing_neg");
         m->xrayBones = b->GetIntValue("num_bones");
         if (b->Has("group_mask")) {
-            m->suspGroup = fn_802C7830(b->GetValue("group_mask"));
+            m->suspGroup = ParseHexMask(b->GetValue("group_mask"));
         } else {
             m->suspGroup = 0xFFFFFFFF;
         }
         m->xrayMask = 1 << b->GetIntValue("suspension_group");
-        fn_801345D8(r->xrayMesh, 32, "%s.car/%s", name, b->GetValue("mesh_name"));
-        fn_80131818(t);
+        SafeSprintf(r->xrayMesh, 32, "%s.car/%s", name, b->GetValue("mesh_name"));
+        FreeValueTable(t);
     } else {
         m->xray = -1;
         m->xrayBones = 0;
@@ -1011,13 +1011,13 @@ void UnloadXrayModel(CarModel* m) {
     }
 }
 
-f32 lbl_8055B088 = 12.3f;  // battery volts
+f32 gVoltGaugeValue = 12.3f;  // battery volts
 
 void InitializeDashboardGauges(CarModel* m, u8* data) {
     m->car = (CarDrawView*)(data + m->offset);
-    fn_801EAB10(m->index, (CarDrawState*)m->car);  // CarDrawView = carbody.h CarDrawState
+    SetCarDrawState(m->index, (CarDrawState*)m->car);  // CarDrawView = carbody.h CarDrawState
     ValueNode* ch = m->res->values->FindChild("Chassis");
-    ParseGaugeDefinition(&m->volts, ch, m->chassis, "volt_gauge", 1.0f, 0.0f, &lbl_8055B088);
+    ParseGaugeDefinition(&m->volts, ch, m->chassis, "volt_gauge", 1.0f, 0.0f, &gVoltGaugeValue);
     ParseGaugeDefinition(&m->speedometer, ch, m->chassis, "speedometer", 0.44444445f, 0.0f, &m->car->speed);
     SetupNeedleSliderFromNodes(&m->speedoSlider, ch, "speedo_slider", &m->car->speed, 0.44444445f, 0.0f);
     ParseGaugeDefinition(&m->tachometer, ch, m->chassis, "tachometer", 1.0f, 0.0f, &m->car->rpm);
@@ -1029,8 +1029,8 @@ void InitializeDashboardGauges(CarModel* m, u8* data) {
 
 /* Helper name unproven: unused, so MWCC drops it but keeps its strings in .data */
 static void CarTexName(char* buf, const char* name, int i) {
-    fn_801345D8(buf, 64, "white.tex");
-    fn_801345D8(buf, 64, "%s%2.2d.tga", name, i);
+    SafeSprintf(buf, 64, "white.tex");
+    SafeSprintf(buf, 64, "%s%2.2d.tga", name, i);
 }
 
 void fn_801EEE38(void) {

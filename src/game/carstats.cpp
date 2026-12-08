@@ -7,9 +7,9 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -20,9 +20,9 @@ void* operator new[](size_t size, const char* tag);
 
 ModuleTag lbl_8055D568;
 u8 lbl_8055D570;
-ValueTable* lbl_8055D574;
-CarStats* lbl_8055D578;
-s32 lbl_8055D57C;
+ValueTable* gCarStatsTable;
+CarStats* gCarStatsArray;
+s32 gCarStatsCount;
 
 void CarStatsInit(void) {
     int i;
@@ -30,29 +30,29 @@ void CarStatsInit(void) {
     CarStats* cs;
 
     lbl_8055D570 = 1;
-    lbl_8055D574 = fn_80131808("car_stats.val");
-    lbl_8055D57C = 0;
-    for (i = 0; (entry = lbl_8055D574->GetChild(i)) != NULL; i++) {
+    gCarStatsTable = LoadValueTable("car_stats.val");
+    gCarStatsCount = 0;
+    for (i = 0; (entry = gCarStatsTable->GetChild(i)) != NULL; i++) {
         if (strcasecmp(entry->GetName(), "carstats") == 0 && entry->Has("chassis")) {
-            lbl_8055D57C++;
+            gCarStatsCount++;
         }
     }
 
-    lbl_8055D578 = new ("car_stats") CarStats[lbl_8055D57C];
+    gCarStatsArray = new ("car_stats") CarStats[gCarStatsCount];
     int n = 0;
-    for (i = 0; (entry = lbl_8055D574->GetChild(i)) != NULL; i++) {
+    for (i = 0; (entry = gCarStatsTable->GetChild(i)) != NULL; i++) {
         if (strcasecmp(entry->GetName(), "carstats") == 0 && entry->Has("chassis")) {
             u32 k;
 
-            cs = &lbl_8055D578[n++];
+            cs = &gCarStatsArray[n++];
             memset(cs, 0, sizeof(CarStats));
             cs->chassis = entry->GetValue("chassis");
             for (k = 0;; k++) {
                 char name_key[0x14];
                 char value_key[0x14];
 
-                fn_801345D8(name_key, sizeof(name_key), "stat_name_%d", k + 1);
-                fn_801345D8(value_key, sizeof(value_key), "stat_value_%d", k + 1);
+                SafeSprintf(name_key, sizeof(name_key), "stat_name_%d", k + 1);
+                SafeSprintf(value_key, sizeof(value_key), "stat_value_%d", k + 1);
                 if (!entry->Has(name_key) || !entry->Has(value_key)) {
                     break;
                 }
@@ -70,9 +70,9 @@ void CarStatsInit(void) {
 }
 
 CarStats* CarStatsLookup(const char* chassis) {
-    for (int i = 0; i < lbl_8055D57C; i++) {
-        if (strcasecmp(lbl_8055D578[i].chassis, chassis) == 0) {
-            return &lbl_8055D578[i];
+    for (int i = 0; i < gCarStatsCount; i++) {
+        if (strcasecmp(gCarStatsArray[i].chassis, chassis) == 0) {
+            return &gCarStatsArray[i];
         }
     }
     fn_802E317C("CarStatsLookup: no such car as %s, AFAIK", chassis);
@@ -81,8 +81,8 @@ CarStats* CarStatsLookup(const char* chassis) {
 
 void CarStatsShutdown(void) {
     lbl_8055D570 = 0;
-    delete[] lbl_8055D578;
-    lbl_8055D578 = NULL;
-    lbl_8055D57C = 0;
-    fn_80131818(lbl_8055D574);
+    delete[] gCarStatsArray;
+    gCarStatsArray = NULL;
+    gCarStatsCount = 0;
+    FreeValueTable(gCarStatsTable);
 }

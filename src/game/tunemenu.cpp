@@ -34,7 +34,7 @@ extern char lbl_8055B860[8];
 ModuleTag lbl_8055F358;
 static UnkStatic123 lbl_80498E50;
 
-extern "C" void fn_80257C10(const char* chassis) {
+extern "C" void ShowCarTuneMenu(const char* chassis) {
     TuneScales* t = FindOrAddTweakMultiplier(chassis);
     int steps = 30;
     f32 lo = 0.25f;
@@ -63,7 +63,7 @@ extern "C" void fn_80257C10(const char* chassis) {
         MenuItem(lbl_80498E50),
     };
     MenuDesc desc = {"$garage.lyt", items, NULL, 0, 0};
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 // NonMatching: the item stores are scheduled and register-allocated differently (the target keeps

@@ -6,19 +6,19 @@ int GetEventSizeClass(int type);
 
 extern "C" {
 f32 fn_801E8738(int cam);
-f32 fn_801E8874(int cam);
+f32 GetViewNearPlane(int cam);
 f32 fn_801E8894(int cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
-void fn_8026A54C(f32 farPlane);
+void SetCameraFarPlane(f32 farPlane);
 void fn_801EBC2C(void);
-void fn_801EBC70(void);
+void ClearGrafLists(void);
 void fn_801EBCAC(void);
-void fn_802C86E8(u32 color);
+void SetRenderClearColor(u32 color);
 void SetFogColor(u32 color);
 void SetBackgroundColor(f32 r, f32 g, f32 b);
 void fn_801FC904(void);
 void fn_801FC908(int a);
-void fn_801EBF00(void);
+void DrawSkyAndLightning(void);
 }
 
 struct ProjState {
@@ -45,7 +45,7 @@ void fn_801EA1FC(void) {
 
 void fn_801EA210(int cam, f32 fov) {
     if (!lbl_8055EB58) {
-        f32 nearPlane = fn_801E8874(cam);
+        f32 nearPlane = GetViewNearPlane(cam);
         SetupCameraProjection(nearPlane, fn_801E8894(cam), fov);
     } else {
         SetupCameraProjection(1.0f, 150.0f, lbl_8055AF68);
@@ -53,20 +53,20 @@ void fn_801EA210(int cam, f32 fov) {
 }
 
 void fn_801EA28C(int cam, f32 fov) {
-    f32 nearPlane = fn_801E8874(cam);
+    f32 nearPlane = GetViewNearPlane(cam);
     SetupCameraProjection(nearPlane, fn_801E8894(cam), fov);
 }
 
-void fn_801EA2E8(void) {
+void ResetCameraProjection(void) {
     fn_801EA1FC();
     SetupCameraProjection(1.0f, 1000.0f, 1.1780972f);
 }
 
 void fn_801EA318(void) {}
 
-void fn_801EA31C(int* event) {
+void InitRaceCameraProjection(int* event) {
     lbl_8055EB60.farPlane = 2250.0f;
-    fn_8026A54C(lbl_8055EB60.farPlane);
+    SetCameraFarPlane(lbl_8055EB60.farPlane);
     lbl_8055EB60.large = GetEventSizeClass(*event) == 2;
     SetupCameraProjection(1.0f, lbl_8055EB60.farPlane, 0.65449846f);
     lbl_8055EB58 = 0;
@@ -75,19 +75,19 @@ void fn_801EA31C(int* event) {
 
 void fn_801EA38C(void) { fn_801EBC2C(); }
 
-void fn_801EA390(void) { fn_801EBC70(); }
+void fn_801EA390(void) { ClearGrafLists(); }
 
 void fn_801EA394(void) {
     if (lbl_8055EB60.large) {
-        fn_802C86E8(0xFF000000);
+        SetRenderClearColor(0xFF000000);
     } else {
-        fn_802C86E8(0xFFC9C9EA);
+        SetRenderClearColor(0xFFC9C9EA);
     }
 }
 
-void fn_801EA3B8(void) {
+void ResetSkyAndFog(void) {
     SetFogColor(0x00C9C9EB);
-    fn_802C86E8(0xFF000000);
+    SetRenderClearColor(0xFF000000);
     SetBackgroundColor(0.0f, 100.0f, 0.0f);
     lbl_8055EB59 = 0;
 }
@@ -99,7 +99,7 @@ void fn_801EA404(int unused, int arg) {
     fn_801EA210(-1, fov);
     fn_801FC904();
     fn_801EA28C(-1, fov);
-    fn_801EBF00();
+    DrawSkyAndLightning();
     fn_801EA210(-1, fov);
     fn_801FC908(arg);
 }

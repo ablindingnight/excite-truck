@@ -30,34 +30,34 @@ double sin(double x);
 double fmod(double x, double y);
 char* strcpy(char* dst, const char* src);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_801476C4(TextElem* item);
-void fn_801473F8(ILayout* layout, const char* name, const char* fmt, ...);
-void fn_80147230(TextElem* item, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* item);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void FormatIntWithPrefix(char* buf, int size, s32 value);
 void fn_80130978(char* buf, int size, f32 value);
 const char* GetOrdinalSuffix(s32 place);
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);
-f32 fn_801E7E24(void);
-int fn_802C9A58(void);
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
+f32 GetWorldFrameTime(void);
+int IsWidescreen(void);
 f32 fn_80011EB0(int player);
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-void fn_801333E8(int type, const char* name, u8* out);
-TrackMap* fn_80019C68(int player);
-void fn_8001A04C(TrackMap* map);
-void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
-ILayout* fn_80145E70(const char* name);
+void SyncOptionBool(int type, const char* name, u8* out);
+TrackMap* CreateTrackMap(int player);
+void FreeTrackMap(TrackMap* map);
+void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
+ILayout* LoadOverlayLayout(const char* name);
 }  // extern "C"
 void fn_8000C630(long, int);
 extern "C" {
 int fn_8026B0C0(int player);
-GameUI* fn_801B83A0(void);
+GameUI* GetGameMode(void);
 void DrawBoostGauge(int player);
 void UpdateDashHelper(void);
-int fn_801E866C(int player);
+int GetViewCar(int player);
 int fn_801E89C8(int player);
 }  // extern "C"
-int fn_8000D75C(void);
+int IsEscapeMenuActive(void);
 extern "C" {
 }  // extern "C"
 void UpdateOverheatOverlay(int);
@@ -69,26 +69,26 @@ void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 int fn_801E89EC(void);
 int fn_80144F2C(void);
 int fn_80144F34(int view, int team, u8* out);
-void fn_80148134(f32* ox, f32* oy, f32 x, f32 y, s32 unk);
+void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 unk);
 void fn_801D490C(void);
-f32 fn_80011E60(void);
+f32 GetScreenBottom(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
-f32 fn_8013672C(void);
+f32 GetCenterLineLength(void);
 CarInfo* GetCarInfo(int index);
 int GetHumanPlayerCount(void);
-CarInfo* fn_801EA9B0(int index);
+CarInfo* GetCarInfoByOrder(int index);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
-f32 fn_80011DEC(int player);
-f32 fn_80011DC0(int player);
-void fn_802C8BD0(s32 tex);
-void fn_801E4F20(int n);
-void fn_801E4F3C(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
-void fn_801E4FF4(void);
+f32 GetPlayerViewRight(int player);
+f32 GetPlayerViewTop(int player);
+void BeginTexturedDrawWorld(s32 tex);
+void BeginTriStrip(int n);
+void AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
+void EndTriStrip(void);
 void fn_802C8D74(void);
-void fn_801478E0(ILayout* layout, const char* name, gArtSet* art, int frame);
-void fn_80147F30(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
+void DrawLayoutArt(ILayout* layout, const char* name, gArtSet* art, int frame);
+void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);
-f32 fn_80011E04(int unk);
+f32 GetPlayerViewCenterX(int unk);
 void WrapAndAddTextRows(const char* text, int flags);
 extern u8 lbl_8055E520;
 }
@@ -132,32 +132,32 @@ extern const HudColors lbl_803577A0 = {
     },
 };
 
-RacingOverlay* lbl_803577E0[4];
+RacingOverlay* gRacingOverlays[4];
 
 
 void DrawLapCounter(ILayout* layout, int lap, int total, int showTotal) {
     char num[20];
     char den[20];
 
-    fn_801476C4(layout->Find("lap_title"));
-    fn_801476C4(layout->Find("lap_fwd_slash"));
+    DrawTextElemDefault(layout->Find("lap_title"));
+    DrawTextElemDefault(layout->Find("lap_fwd_slash"));
     FormatIntWithPrefix(num, sizeof(num), lap);
-    fn_801473F8(layout, "lap_numerator", num);
+    DrawLayoutTextF(layout, "lap_numerator", num);
     if (showTotal) {
         FormatIntWithPrefix(den, sizeof(den), total);
-        fn_801473F8(layout, "lap_denominator", den);
+        DrawLayoutTextF(layout, "lap_denominator", den);
     }
 }
 
 void FadeIn(f32* v) {
-    if (fn_801E7E24() > 0.0f) {
-        *v = MinF(*v + fn_801E7E24() / 0.35f, 1.0f);
+    if (GetWorldFrameTime() > 0.0f) {
+        *v = MinF(*v + GetWorldFrameTime() / 0.35f, 1.0f);
     }
 }
 
 void FadeOut(f32* v) {
-    if (fn_801E7E24() > 0.0f) {
-        *v = MaxF(*v - fn_801E7E24() / 0.35f, 0.0f);
+    if (GetWorldFrameTime() > 0.0f) {
+        *v = MaxF(*v - GetWorldFrameTime() / 0.35f, 0.0f);
     }
 }
 
@@ -181,36 +181,36 @@ f32 Ease(f32 t) {
 // Stripped from ET; only its strings remain.
 TextElem* GetDash(int player, int i) {
     char name[32];
-    fn_801345D8(name, sizeof(name), "preferred_dash%d", i);
-    return lbl_803577E0[player]->layout->Find(name);
+    SafeSprintf(name, sizeof(name), "preferred_dash%d", i);
+    return gRacingOverlays[player]->layout->Find(name);
 }
 
 TextElem* GetLapBody(int player) {
-    return lbl_803577E0[player]->layout->Find("lap_body_0");
+    return gRacingOverlays[player]->layout->Find("lap_body_0");
 }
 
 TextElem* GetLapBody1(int player) {
-    if (fn_802C9A58()) {
-        return lbl_803577E0[player]->layout->Find("lap_body_1_ws");
+    if (IsWidescreen()) {
+        return gRacingOverlays[player]->layout->Find("lap_body_1_ws");
     } else {
-        return lbl_803577E0[player]->layout->Find("lap_denominator");
+        return gRacingOverlays[player]->layout->Find("lap_denominator");
     }
 }
 
 void DrawPlayerLapCounter(int player, int lap, int total) {
-    DrawLapCounter(lbl_803577E0[player]->layout, lap < 1 ? 1 : lap, total, 0);
+    DrawLapCounter(gRacingOverlays[player]->layout, lap < 1 ? 1 : lap, total, 0);
 }
 
 static inline void PrintInt(TextElem* item, s32 value) {
     char buf[20];
     FormatIntWithPrefix(buf, sizeof(buf), value);
-    fn_80147230(item, buf);
+    DrawTextElementf(item, buf);
 }
 
 static inline void PrintTime(TextElem* item, f32 value) {
     char buf[20];
     fn_80130978(buf, sizeof(buf), value);
-    fn_80147230(item, buf);
+    DrawTextElementf(item, buf);
 }
 
 void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, const char* label1,
@@ -242,7 +242,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
                 item = *it;
                 item.pos.x = box.pos.x;
                 item.pos.y = box.pos.y + box.h * row;
-                fn_801476C4(&item);
+                DrawTextElemDefault(&item);
             }
             it = layout->Find("laps_to_go");
             if (it) {
@@ -259,7 +259,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
                 item = *it;
                 item.pos.x = box.pos.x;
                 item.pos.y = box.pos.y + box.h * row;
-                fn_801476C4(&item);
+                DrawTextElemDefault(&item);
             }
         }
         row = 1;
@@ -271,7 +271,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
             item = *it;
             item.pos.x = box.pos.x;
             item.pos.y = box.pos.y + box.h * row;
-            fn_801476C4(&item);
+            DrawTextElemDefault(&item);
         }
         it = layout->Find("best_lap");
         if (it) {
@@ -290,7 +290,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
             item = *it;
             item.pos.x = box.pos.x;
             item.pos.y = box.pos.y + box.h * row;
-            fn_801476C4(&item);
+            DrawTextElemDefault(&item);
         }
         it = layout->Find("timer_box_3");
         if (it) {
@@ -304,21 +304,21 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
 }
 
 RacingOverlay::RacingOverlay(int player) {
-    lbl_803577E0[player] = this;
+    gRacingOverlays[player] = this;
     unk8 = 0;
-    raceInfoArt = fn_8023512C("race_info.art");
-    arrowsArt = fn_8023512C("arrows.art");
-    uiArt = fn_8023512C("uielems.art");
-    zoneArt = fn_8023512C("zonetex3.art");
+    raceInfoArt = gArtGet("race_info.art");
+    arrowsArt = gArtGet("arrows.art");
+    uiArt = gArtGet("uielems.art");
+    zoneArt = gArtGet("zonetex3.art");
     zoneTex = fn_802CAC28("zonetex3.tex", 0);
     this->player = player;
     units = 0;
-    fn_801333E8(5, "units", &units);
-    map = fn_80019C68(player);
+    SyncOptionBool(5, "units", &units);
+    map = CreateTrackMap(player);
     if (GetNumPlayers() == 1) {
-        layout = fn_80145E70("raceovr.val");
+        layout = LoadOverlayLayout("raceovr.val");
     } else {
-        layout = fn_80145E70("raceovr_2.val");
+        layout = LoadOverlayLayout("raceovr_2.val");
     }
     Reset();
 }
@@ -333,19 +333,19 @@ void RacingOverlay::Reset(void) {
 }
 
 RacingOverlay::~RacingOverlay(void) {
-    lbl_803577E0[player] = 0;
+    gRacingOverlays[player] = 0;
     delete layout;
-    fn_8001A04C(map);
+    FreeTrackMap(map);
     map = 0;
     gxForgetTexture(zoneTex);
     zoneTex = -2;
-    fn_80235380(zoneArt);
+    gArtForget(zoneArt);
     zoneArt = 0;
-    fn_80235380(uiArt);
+    gArtForget(uiArt);
     uiArt = 0;
-    fn_80235380(raceInfoArt);
+    gArtForget(raceInfoArt);
     raceInfoArt = 0;
-    fn_80235380(arrowsArt);
+    gArtForget(arrowsArt);
     arrowsArt = 0;
 }
 
@@ -514,7 +514,7 @@ void RacingOverlay::Update(void) {
     }
     view = lbl_8055D350->view;
     if (fn_8026B0C0(lbl_8055D350->player)) {
-        if (fn_801B83A0()->vf58()) {
+        if (GetGameMode()->vf58()) {
             DrawBoostGauge(lbl_8055D350->player);
         }
         return;
@@ -525,12 +525,12 @@ void RacingOverlay::Update(void) {
     {
         RaceInfo* ri = lbl_8055D350;
         int hidden = 0;
-        if (ri->view == fn_801E866C(ri->player) && fn_801E89C8(ri->player)) {
+        if (ri->view == GetViewCar(ri->player) && fn_801E89C8(ri->player)) {
             hidden = 1;
         }
         fn_801E87A8();
         if (!hidden && (lbl_8055D350->flags & 8)) {
-            if (!fn_8000D75C()) {
+            if (!IsEscapeMenuActive()) {
                 UpdateSpeed();
             }
             if (lbl_8055D350->event->type & 0x80000) {
@@ -540,8 +540,8 @@ void RacingOverlay::Update(void) {
         }
     }
     if (lbl_8055D350->flags & 2) {
-        fn_801473F8(layout, "place_numerator", "%d", lbl_8055D350->stats->pos);
-        fn_801473F8(layout, "place_suffix", "%s", GetOrdinalSuffix(lbl_8055D350->stats->pos));
+        DrawLayoutTextF(layout, "place_numerator", "%d", lbl_8055D350->stats->pos);
+        DrawLayoutTextF(layout, "place_suffix", "%s", GetOrdinalSuffix(lbl_8055D350->stats->pos));
     }
     if (lbl_8055D350->flags & 1) {
         int total = lbl_8055D350->info->laps;
@@ -598,8 +598,8 @@ void RacingOverlay::Update(void) {
             if (box) {
                 f32 x;
                 f32 y;
-                fn_80148134(&x, &y, box->pos.x, box->pos.y, box->elemJust);
-                fn_8001A1F4(map, x, y, box->w, box->h);
+                LayoutToScreenPos(&x, &y, box->pos.x, box->pos.y, box->elemJust);
+                DrawTrackMap(map, x, y, box->w, box->h);
             }
         } else if (lbl_8055D350->player == 0) {
             DrawProgress();
@@ -611,21 +611,21 @@ void RacingOverlay::Update(void) {
 int RacingOverlay::DrawWarnings(void) {
     int wrong;
     if ((lbl_8055D350->flags & 0x400) && (lbl_8055D350->truck->raceFlags & 0x10)) {
-        fn_801476C4(layout->Find("reset"));
+        DrawTextElemDefault(layout->Find("reset"));
     }
     wrong = 0;
     if ((lbl_8055D350->stats->flags & 4) && (lbl_8055D350->flags & 0x200)) {
         wrong = 1;
     }
     if (wrong) {
-        fn_801476C4(layout->Find("wrong_way"));
+        DrawTextElemDefault(layout->Find("wrong_way"));
     }
     return wrong;
 }
 
 void RacingOverlay::DrawMarker(f32 t, int index, f32 x, f32 y, f32 w, f32 h) {
     int valid = index >= 0;
-    f32 aw = fn_80235EF0(arrowsArt, 0);
+    f32 aw = GetPictureWidth(arrowsArt, 0);
     f32 ah = GetArtHeight(arrowsArt, 0);
     f32 bottom = y - h;
     f32 px = Lerp(x - aw / 2, x + w - aw / 2, t);
@@ -644,12 +644,12 @@ void RacingOverlay::DrawProgress(void) {
     if (lbl_8055D350->numViews == 1) {
         y = 210.0f;
     } else {
-        y = fn_80011E60();
+        y = GetScreenBottom();
     }
     n = 0;
     QueueColoredRectangle(-165.0f, y, 330.0f, 5.0f, 0xC80000C8);
-    lapLen = fn_8013672C();
-    total = lapLen * fn_801E7E3C()->laps;
+    lapLen = GetCenterLineLength();
+    total = lapLen * GetRaceProgress()->laps;
     for (i = 0; i < GetHumanPlayerCount(); i++) {
         CarDrawState* truck = GetCarInfo(i)->draw;
         f32 t = 0.0f;
@@ -681,7 +681,7 @@ void RacingOverlay::DrawStandings(void) {
     after = after < 0 ? 0 : after;
     y = 85.0f;
     for (i = i < 1 ? 1 : i; i < lbl_8055D350->stats->pos; i++) {
-        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, fn_801EA9B0(i - 1)->setup.name);
+        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.name);
         y -= 20.0f;
     }
     DrawFormattedString(-0x100, 9, "%d. %s", 1.0f, -280.0f, y, lbl_8055D350->stats->pos,
@@ -689,7 +689,7 @@ void RacingOverlay::DrawStandings(void) {
     y -= 20.0f;
     for (i = lbl_8055D350->stats->pos + 1; i <= lbl_8055D350->stats->pos + after && i <= GetHumanPlayerCount();
          i++) {
-        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, fn_801EA9B0(i - 1)->setup.name);
+        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.name);
         y -= 20.0f;
     }
 }
@@ -699,9 +699,9 @@ void RacingOverlay::DrawScore(void) {
     u8 b;
     int score0 = fn_80144F34(lbl_8055D350->view, 0, &a);
     int score1 = fn_80144F34(lbl_8055D350->view, 1, &b);
-    f32 x = fn_80011DEC(lbl_8055D350->player) - 60.0f;
-    f32 y = fn_80011DC0(lbl_8055D350->player) - 314.0f;
-    fn_802354A0(uiArt, x, y, 0.0f, 60.0f, 45.0f, 3, -1);
+    f32 x = GetPlayerViewRight(lbl_8055D350->player) - 60.0f;
+    f32 y = GetPlayerViewTop(lbl_8055D350->player) - 314.0f;
+    DrawArtPictureRect(uiArt, x, y, 0.0f, 60.0f, 45.0f, 3, -1);
     DrawFormattedString(-0x100, 10, "%d", 0.94f, x - 10.0f, y, score0);
     DrawFormattedString(-0x100, 10, "%d", 0.94f, x - 10.0f, y - 22.5f, score1);
 }
@@ -747,15 +747,15 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
         pts[i].y += frame.translation.y;
         pts[i].z += frame.translation.z;
     }
-    fn_802C8BD0(zoneTex);
-    fn_801E4F20(4);
+    BeginTexturedDrawWorld(zoneTex);
+    BeginTriStrip(4);
     for (i = 0; i < 4; i++) {
         int back = i > 1;
         f32 u = (i % 2) ? 0.91015625f : 1.0f;
         f32 v = i < 2 ? 0.609375f : 1.0f;
-        fn_801E4F3C(pts[i].x, pts[i].y, pts[i].z, u, v, -1, back);
+        AddStripVertex(pts[i].x, pts[i].y, pts[i].z, u, v, -1, back);
     }
-    fn_801E4FF4();
+    EndTriStrip();
     fn_802C8D74();
 }
 
@@ -863,24 +863,24 @@ void RacingOverlay::DrawHeat(void) {
     if (heat > 0.66f && on) {
         blink = 1;
     }
-    fn_801478E0(layout, "temp_icon", zoneArt, 3);
+    DrawLayoutArt(layout, "temp_icon", zoneArt, 3);
     box = layout->FindBox("temp_pie");
     if (box) {
         if (blink || lbl_8055D350->truck->overheat > 0.0f) {
-            fn_80147F30(box->pos.x, box->pos.y, box->w, box->h, box->color, Round(80.0f * heat), start,
+            DrawOverlayArc(box->pos.x, box->pos.y, box->w, box->h, box->color, Round(80.0f * heat), start,
                         (end - start) / 80.0f, zoneTex, 0.5f, 0.0f, 1.0859375f, 0.5859375f);
         } else {
-            fn_80147F30(box->pos.x, box->pos.y, box->w, box->h, box->color, Round(80.0f * heat), start,
+            DrawOverlayArc(box->pos.x, box->pos.y, box->w, box->h, box->color, Round(80.0f * heat), start,
                         (end - start) / 80.0f, zoneTex, 0.0f, 0.0f, 0.5859375f, 0.5859375f);
         }
     }
-    fn_801478E0(layout, "temp_gauge", zoneArt, 0);
+    DrawLayoutArt(layout, "temp_gauge", zoneArt, 0);
     box = layout->FindBox("temp_needle");
     if (box) {
         f32 y;
         f32 x;
         f32 angle = start + heat * (end - start);
-        fn_80148134(&x, &y, box->pos.x, box->pos.y, box->elemJust);
+        LayoutToScreenPos(&x, &y, box->pos.x, box->pos.y, box->elemJust);
         DrawNeedle(x, y, box->w, box->h, angle);
     }
     label = layout->Find("temp_gauge_label");
@@ -890,14 +890,14 @@ void RacingOverlay::DrawHeat(void) {
         if (blink) {
             item.color = 0x80FFFF00;
         }
-        fn_801476C4(&item);
+        DrawTextElemDefault(&item);
     }
 }
 
 int RacingOverlay::DrawTryAgain(void) {
     int on = (f32)fmod(lbl_8055D350->time, 1.0) > 0.5f;
     if (on && lbl_8055E520) {
-        fn_80011E04(0);
+        GetPlayerViewCenterX(0);
         WrapAndAddTextRows("Please try again", 12);
         return 1;
     }

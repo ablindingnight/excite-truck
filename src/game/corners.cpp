@@ -11,13 +11,13 @@
 #include "game/mathutil.h"
 
 extern "C" {
-int fn_801E9EC4(s16* hint, RVec3* hit, RVec3* n, u32* flags, f32 x, f32 z);  // ground contact under a point
-f32 fn_8019DF88(const RVec3* pos, const RVec3* vel, const RMat33* invI, const RVec3* at, const RVec3* n, f32 mass, f32 e);  // contact impulse
-void fn_802E30C8(const char* fmt, ...);
+int QueryGroundAt(s16* hint, RVec3* hit, RVec3* n, u32* flags, f32 x, f32 z);  // ground contact under a point
+f32 CalculateContactImpulse(const RVec3* pos, const RVec3* vel, const RMat33* invI, const RVec3* at, const RVec3* n, f32 mass, f32 e);  // contact impulse
+void DebugPrint(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern s32 lbl_8055E3C4;    // frame counter
+extern s32 gPhysicsFrame;    // frame counter
 
 
 static inline void MulVec(RVec3* out, const RVec3* in, const RMat33* m) {
@@ -77,7 +77,7 @@ void* operator new(size_t size, const char* name);
 
 ModuleTag lbl_8055E5F8;
 UnkStaticFFFF lbl_8055E600;
-CornerPool* lbl_8055E604;
+CornerPool* gCornerAllocator;
 
 void Corner::Hit(RigidBody* b) {
     const RVec3& c = pos;
@@ -100,7 +100,7 @@ void Corner::Hit(RigidBody* b) {
     p.z = p.z + b->mtx.pos.z;
     f32 depth = 0.0f;
     flags = 0;
-    int found = fn_801E9EC4(b->hint, &hit, &n, &flags, p.x, p.z);
+    int found = QueryGroundAt(b->hint, &hit, &n, &flags, p.x, p.z);
     if (found) {
         d.x = hit.x - p.x;
         d.y = hit.y - p.y;
@@ -162,7 +162,7 @@ void Corner::Hit(RigidBody* b) {
         imp.y = imp.y + fr.y;
         imp.z = imp.z + fr.z;
         b->OnHit(&imp, &p, flags, 0);
-        f32 j = fn_8019DF88(&b->mtx.pos, &v, &b->worldInvI, &p, &n, b->mass, 0.0f);
+        f32 j = CalculateContactImpulse(&b->mtx.pos, &v, &b->worldInvI, &p, &n, b->mass, 0.0f);
         if (j > 0.0f) {
             ji.x = n.x * j;
             ji.y = n.y * j;
@@ -171,7 +171,7 @@ void Corner::Hit(RigidBody* b) {
             f32 w = 0.001f > depth ? 0.001f : depth;
             b->Push(by, 0, &ji, &p, flags, 0, 0, w);
             if (b->type == 'PCAR') {
-                fn_802E30C8("%08x: hit corner %f,%f,%f", lbl_8055E3C4, p.x, p.y, p.z);
+                DebugPrint("%08x: hit corner %f,%f,%f", gPhysicsFrame, p.x, p.y, p.z);
             }
         }
     } else {
@@ -192,7 +192,7 @@ void Corner::Stop(void) {
 extern "C" {
 
 Corner* AllocateCornerFromPool(void) {
-    CornerPool* pool = lbl_8055E604;
+    CornerPool* pool = gCornerAllocator;
     if (!pool->head || pool->head->count == 64) {
         CornerBlock* b = new (pool->name) CornerBlock;
         b->next = pool->head;
@@ -202,15 +202,15 @@ Corner* AllocateCornerFromPool(void) {
     return &b->corners[b->count++];
 }
 
-void InitializeCornerPool(void) { lbl_8055E604 = new ("corner-alloc") CornerPool("corners"); }
+void InitializeCornerPool(void) { gCornerAllocator = new ("corner-alloc") CornerPool("corners"); }
 
-void fn_801AE50C(void) {
-    CornerPool* pool = lbl_8055E604;
+void DestroyCornerPool(void) {
+    CornerPool* pool = gCornerAllocator;
     if (pool) {
         pool->FreeAll();
         delete pool;
     }
-    lbl_8055E604 = 0;
+    gCornerAllocator = 0;
 }
 
 }  // extern "C"

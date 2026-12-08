@@ -23,15 +23,15 @@
 extern "C" {
 void* radmalloc(u32 size);  // allocate
 void radfree(void* p);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal
 int DVDCancelAll(void);
 void __WPADShutdown(void);
 s32 WPADGetStatus(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
-int fn_802D9BF0(void);
-int fn_802D9C04(void);
+int IsDiscErrorActive(void);
+int IsResetRequested(void);
 
 }
 
@@ -145,27 +145,27 @@ extern const f32 lbl_802FAE60[2][4];
 }
 
 ModuleTag lbl_8055FEF0;
-s64 lbl_8055FEF8;  // clock start
+s64 gStartTime;  // clock start
 s32 lbl_8055FF00;  // reset callbacks
 static f32 lbl_804DB740[2][4];
 static f32 lbl_804DB760[2][4];
-static KStack lbl_804DB780;
+static KStack gStackCheckState;
 static int (*lbl_804DB790[16])(int, int);
-static const char* lbl_804DB7D0[16];
+static const char* gResetCallbackNames[16];
 
 extern "C" {
 
-void fn_802E1728(Video* v) {
+void FreeVideoMemory(Video* v) {
     if (v->mem) {
         radfree(v->mem);
         v->mem = 0;
     }
 }
 
-u32 fn_802E176C(u32 x) { return 1 << (32 - __cntlzw(x)); }
+u32 NextPowerOfTwo(u32 x) { return 1 << (32 - __cntlzw(x)); }
 
 // A colour ramp: column k holds (k - 128, row - 128) in its two channels.
-void fn_802E1780(u8* dst, u32 w, u32 pitch) {
+void FillVideoRampRows(u8* dst, u32 w, u32 pitch) {
     u8* p;
     const u32 columns = w >> 3;
     int a;
@@ -198,7 +198,7 @@ static inline void CopyTile(u32* d, const u8* s, u32 off, u32 pitch) {
 }
 
 // Swizzles linear rows into 4-row tiles of 8 bytes.
-void fn_802E1804(u8* dst, const u8* src, int w, u32 h, int bpp) {
+void SwizzleRowsToTiles(u8* dst, const u8* src, int w, u32 h, int bpp) {
     u32 k;
     u32 y;
     u32 pitch;
@@ -218,41 +218,41 @@ void fn_802E1804(u8* dst, const u8* src, int w, u32 h, int bpp) {
     }
 }
 
-int fn_802E18D4(u32 w, u32 h, int fmt, int wrap, GXTexObj* obj, void* image) {
+int InitVideoTexObj(u32 w, u32 h, int fmt, int wrap, GXTexObj* obj, void* image) {
     GXInitTexObj((GXTexObj*)obj, (void*)image, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)wrap, (GXTexWrapMode)wrap, (GXBool)0);
     GXInitTexObjLOD((GXTexObj*)obj, (GXTexFilter)0, (GXTexFilter)0, 0.0f, 0.0f, 0.0f, (GXBool)0, (GXBool)0, (GXAnisotropy)0);
     return 1;
 }
 
-u32 fn_802E1954(u32 n) { return (n + 0x7F) & ~0x7F; }
+u32 AlignUpTo128(u32 n) { return (n + 0x7F) & ~0x7F; }
 
-u32 fn_802E1960(u32 w) {
+u32 GetVideoTileCount(u32 w) {
     u32 n = ((w >> 3) + 3) & ~3;
     if (n & (n - 1)) {
-        return fn_802E176C(n);
+        return NextPowerOfTwo(n);
     }
     return n;
 }
 
-u32 fn_802E1980(u8* buf, GXTexObj* obj, u32* outW, u32* outH, u32 w) {
+u32 BuildVideoRampTexture(u8* buf, GXTexObj* obj, u32* outW, u32* outH, u32 w) {
     u8 tmp[0x800];
-    u32 n = fn_802E1960(w);
+    u32 n = GetVideoTileCount(w);
     *outW = n;
     *outH = 4;
-    u32 size = fn_802E1954(n << 3);
-    fn_802E1780(tmp, w, n);
-    fn_802E1804(buf, tmp, n, 4, 2);
+    u32 size = AlignUpTo128(n << 3);
+    FillVideoRampRows(tmp, w, n);
+    SwizzleRowsToTiles(buf, tmp, n, 4, 2);
     DCFlushRange((const void*)buf, (u32)size);
-    fn_802E18D4(n, 4, 3, 1, obj, buf);
+    InitVideoTexObj(n, 4, 3, 1, obj, buf);
     return size;
 }
 
-void fn_802E1A38(Video* v, u8* buf) {
-    u32 size = fn_802E1980(buf, &v->ramp1, &v->rampW[0], &v->rampW[1], v->info.width);
-    fn_802E1980(buf + size, &v->ramp2, &v->rampW2[0], &v->rampW2[1], v->info.cwidth);
+void BuildVideoRampTextures(Video* v, u8* buf) {
+    u32 size = BuildVideoRampTexture(buf, &v->ramp1, &v->rampW[0], &v->rampW[1], v->info.width);
+    BuildVideoRampTexture(buf + size, &v->ramp2, &v->rampW2[0], &v->rampW2[1], v->info.cwidth);
 }
 
-void fn_802E1A9C(VidInfo* i, u32* offU, u32* offV, u32* offA, u32* frame, u32* ramps, u32* lumaW, u32* chromaW) {
+void CalculateVideoBufferOffsets(VidInfo* i, u32* offU, u32* offV, u32* offA, u32* frame, u32* ramps, u32* lumaW, u32* chromaW) {
     u32 wy;
     if (i->frames[0].y.on) {
         wy = i->width;
@@ -273,11 +273,11 @@ void fn_802E1A9C(VidInfo* i, u32* offU, u32* offV, u32* offA, u32* frame, u32* r
     }
     u32 h = i->height;
     u32 ch = i->cheight;
-    u32 sy = fn_802E1954(wy * h);
-    u32 sa = fn_802E1954(wa * h);
-    u32 sc = fn_802E1954(wc * ch);
-    u32 r2 = fn_802E1954(fn_802E1960(i->cwidth) << 3);
-    u32 r1 = fn_802E1954(fn_802E1960(i->width) << 3);
+    u32 sy = AlignUpTo128(wy * h);
+    u32 sa = AlignUpTo128(wa * h);
+    u32 sc = AlignUpTo128(wc * ch);
+    u32 r2 = AlignUpTo128(GetVideoTileCount(i->cwidth) << 3);
+    u32 r1 = AlignUpTo128(GetVideoTileCount(i->width) << 3);
     *ramps = r1 + r2;
     u32 ya = sy + sa;
     *offA = sy;
@@ -288,9 +288,9 @@ void fn_802E1A9C(VidInfo* i, u32* offU, u32* offV, u32* offA, u32* frame, u32* r
     *chromaW = wc;
 }
 
-int fn_802E1BB4(Video* v) {
+int AllocateVideoFrames(Video* v) {
     u32 offU, offV, offA, frame, ramps, lumaW, chromaW;
-    fn_802E1A9C(&v->info, &offU, &offV, &offA, &frame, &ramps, &lumaW, &chromaW);
+    CalculateVideoBufferOffsets(&v->info, &offU, &offV, &offA, &frame, &ramps, &lumaW, &chromaW);
     void* mem = radmalloc(ramps + frame * v->info.count + 0x7F);
     if (mem) {
         v->mem = mem;
@@ -299,43 +299,43 @@ int fn_802E1BB4(Video* v) {
             if (v->info.frames[k].y.on) {
                 v->info.frames[k].y.buf = p;
                 v->info.frames[k].y.width = lumaW;
-                if (!fn_802E18D4(lumaW, v->info.height, 1, 0, &v->tex[k].y, p)) {
+                if (!InitVideoTexObj(lumaW, v->info.height, 1, 0, &v->tex[k].y, p)) {
                     goto fail;
                 }
             }
             if (v->info.frames[k].u.on) {
                 v->info.frames[k].u.buf = p + offU;
                 v->info.frames[k].u.width = chromaW;
-                if (!fn_802E18D4(chromaW, v->info.cheight, 1, 0, &v->tex[k].u, p + offU)) {
+                if (!InitVideoTexObj(chromaW, v->info.cheight, 1, 0, &v->tex[k].u, p + offU)) {
                     goto fail;
                 }
             }
             if (v->info.frames[k].v.on) {
                 v->info.frames[k].v.buf = p + offV;
                 v->info.frames[k].v.width = chromaW;
-                if (!fn_802E18D4(chromaW, v->info.cheight, 1, 0, &v->tex[k].v, p + offV)) {
+                if (!InitVideoTexObj(chromaW, v->info.cheight, 1, 0, &v->tex[k].v, p + offV)) {
                     goto fail;
                 }
             }
             if (v->info.frames[k].a.on) {
                 v->info.frames[k].a.buf = p + offA;
                 v->info.frames[k].a.width = lumaW;
-                if (!fn_802E18D4(lumaW, v->info.height, 1, 0, &v->tex[k].a, p + offA)) {
+                if (!InitVideoTexObj(lumaW, v->info.height, 1, 0, &v->tex[k].a, p + offA)) {
                     goto fail;
                 }
             }
             p += frame;
         }
         v->frameSize = frame;
-        fn_802E1A38(v, p);
+        BuildVideoRampTextures(v, p);
         return 1;
     }
 fail:
-    fn_802E1728(v);
+    FreeVideoMemory(v);
     return 0;
 }
 
-void fn_802E1DA4(Video* v, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha) {
+void DrawVideoFrame(Video* v, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha) {
     int hasAlpha;
     int a;
     if (alpha >= 0.99f) {
@@ -483,9 +483,9 @@ void fn_802E1DA4(Video* v, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha
     GXTexCoord2f32(0.0f, 1.0f);
 }
 
-void fn_802E27A0(Video* v) { DCStoreRange((const void*)(v->info.frames[v->info.cur].y.buf), (u32)v->frameSize); }
+void FlushVideoLumaPlane(Video* v) { DCStoreRange((const void*)(v->info.frames[v->info.cur].y.buf), (u32)v->frameSize); }
 
-void fn_802E27B8(Video* v) {
+void ClearNextVideoBusy(Video* v) {
     int next = v->info.cur + 1;
     if (next >= v->info.count) {
         next = 0;
@@ -497,38 +497,38 @@ void fn_802E27B8(Video* v) {
 
 // Only its strings survive in the game.
 void KernelErrorHandler(u16 err) {
-    fn_802E30C8("error_handler(%x)", err);
+    DebugPrint("error_handler(%x)", err);
 }
 
 void stack_check(void) {
     u32 here;
 #ifdef __MWERKS__
-    lbl_804DB780.size = 0x7400;
+    gStackCheckState.size = 0x7400;
 #else
-    lbl_804DB780.size = 0x40000;  // PORT: host (x86) frames are larger than the Wii's; give the overrun check 256K
+    gStackCheckState.size = 0x40000;  // PORT: host (x86) frames are larger than the Wii's; give the overrun check 256K
 #endif
-    lbl_804DB780.top = &here;
-    fn_802E30C8("stack_check: hoping stack size %dK from 0x%p", lbl_804DB780.size / 1024, &here);
-    int n = lbl_804DB780.size / 4;
+    gStackCheckState.top = &here;
+    DebugPrint("stack_check: hoping stack size %dK from 0x%p", gStackCheckState.size / 1024, &here);
+    int n = gStackCheckState.size / 4;
     for (int i = 0; i < n; i++) {
-        lbl_804DB780.top[-i] = 0x53FFEEDD;
+        gStackCheckState.top[-i] = 0x53FFEEDD;
     }
-    lbl_804DB780.bottom = &lbl_804DB780.top[-(n - 1)];
+    gStackCheckState.bottom = &gStackCheckState.top[-(n - 1)];
 }
 
-void fn_802E29AC(void) {
-    u32* top = lbl_804DB780.top;
-    int size = lbl_804DB780.size;
+void LogStackUsage(void) {
+    u32* top = gStackCheckState.top;
+    int size = gStackCheckState.size;
     for (int i = size / 4 - 1; i >= 0; i--) {
         if (top[-i] != 0x53FFEEDD) {
-            fn_802E30C8("stack usage: %d/%dK\n", (i * 4) / 1024, size / 1024);
+            DebugPrint("stack usage: %d/%dK\n", (i * 4) / 1024, size / 1024);
             return;
         }
     }
 }
 
-void fn_802E2A1C(void) {
-    if (lbl_804DB780.bottom && *lbl_804DB780.bottom != 0x53FFEEDD) {
+void CheckStackOverrun(void) {
+    if (gStackCheckState.bottom && *gStackCheckState.bottom != 0x53FFEEDD) {
         fn_802E317C("STACK OVERRUN!");
     }
 }
@@ -538,29 +538,29 @@ void fn_802E2A54(void) {}
 void fn_802E2A58(void) {}
 
 void fn_802E77A8(void);
-void fn_802E3498(void);
-void fn_801293B4(void);
+void FileInit(void);
+void InitScratchBuffer(void);
 void LogBuildInfo(void);
 void InitializeMemorySystem(u32 size);
 void InitializeSystemConfig(void);
-void fn_802E7318(void);
-void fn_802E46B0(void);
+void InitStreamFile(void);
+void KeyboardInit(void);
 void fn_80127C8C(void);
 void InitializeMemoryCard(void);
 void InitializeProfileData(void);
-void fn_80129790(void);
-void fn_802E5478(void);
-void fn_802E7578(void);
+void JoyInit(void);
+void SpuBegin(void);
+void InitStreamBanks(void);
 void InitializeMp3Audio(void);
 void InitializeGraphicsSystem(void);
 void InitializeHomeButtonMenu(void);
-void fn_802E2CFC(KDate* d);
+void GetCurrentDate(KDate* d);
 void CleanupHomeButtonResources(void);
 void CleanupGraphicsAndDisplay(void);
-void fn_802EC038(void);
-void fn_802E759C(void);
-void fn_802E56F0(void);
-void fn_80129864(void);
+void Mp3Shutdown(void);
+void FreeStreamBankManager(void);
+void SpuShutdown(void);
+void JoyShutdown(void);
 void PrintProfileTraceList(void);
 void EndMemoryCardOperation(void);
 void CheckForUnfreedHooks(void);
@@ -568,51 +568,51 @@ void fn_802E46E4(void);
 void StrmEnd(void);
 void fn_802E99A8(void);
 void ShutdownMemorySystems(void);
-void fn_802E3090(void);
+void CloseLogFile(void);
 void fn_801293C4(void);
-void fn_802E34DC(void);
+void FileShutdown(void);
 void fn_802E77AC(void);
 
-int fn_802E2A5C(void) {
+int KernelInit(void) {
     OSInit();
     VIInit();
     LCEnable();
     fn_802E77A8();
-    fn_802E3498();
-    fn_801293B4();
+    FileInit();
+    InitScratchBuffer();
     LogBuildInfo();
     fn_802E2A54();
     InitializeMemorySystem(0x2000000);
     InitializeSystemConfig();
-    fn_802E7318();
-    fn_802E46B0();
+    InitStreamFile();
+    KeyboardInit();
     fn_80127C8C();
     InitializeMemoryCard();
     InitializeProfileData();
-    fn_80129790();
-    fn_802E5478();
-    fn_802E7578();
+    JoyInit();
+    SpuBegin();
+    InitStreamBanks();
     InitializeMp3Audio();
     InitializeGraphicsSystem();
     InitializeHomeButtonMenu();
     KDate d;
-    fn_802E2CFC(&d);
-    fn_802E30C8("date: %d/%d/%d (%d)", d.month, d.day, d.year, d.wday);
-    fn_802E30C8("time: %d:%02d:%02d", d.hour, d.min, d.sec);
+    GetCurrentDate(&d);
+    DebugPrint("date: %d/%d/%d (%d)", d.month, d.day, d.year, d.wday);
+    DebugPrint("time: %d:%02d:%02d", d.hour, d.min, d.sec);
     stack_check();
-    RegisterBackgroundTask(fn_802E2A1C, "check_stack");
+    RegisterBackgroundTask(CheckStackOverrun, "check_stack");
     return 1;
 }
 
-void fn_802E2B34(void) {
-    RemoveBackgroundFunction(fn_802E2A1C);
-    fn_802E29AC();
+void ShutdownSystems(void) {
+    RemoveBackgroundFunction(CheckStackOverrun);
+    LogStackUsage();
     CleanupHomeButtonResources();
     CleanupGraphicsAndDisplay();
-    fn_802EC038();
-    fn_802E759C();
-    fn_802E56F0();
-    fn_80129864();
+    Mp3Shutdown();
+    FreeStreamBankManager();
+    SpuShutdown();
+    JoyShutdown();
     PrintProfileTraceList();
     EndMemoryCardOperation();
     CheckForUnfreedHooks();
@@ -621,17 +621,17 @@ void fn_802E2B34(void) {
     fn_802E99A8();
     ShutdownMemorySystems();
     fn_802E2A58();
-    fn_802E3090();
+    CloseLogFile();
     fn_801293C4();
-    fn_802E34DC();
+    FileShutdown();
     fn_802E77AC();
 }
 
 int main(void) {
     char cmd[0x100] = {0};
-    if (ParseCommandLine(cmd) && fn_802E2A5C()) {
+    if (ParseCommandLine(cmd) && KernelInit()) {
         AppMain();
-        fn_802E2B34();
+        ShutdownSystems();
     }
     OSPanic("kernel.cpp", 210, "END");
     return 0;
@@ -639,20 +639,20 @@ int main(void) {
 
 #define OS_BUS_CLOCK (*(u32*)0x800000F8)
 
-s32 fn_802E2C20(void) {
+s32 GetMilliseconds(void) {
     s64 t = OSGetTime();
-    if (!lbl_8055FEF8) {
-        lbl_8055FEF8 = t;
+    if (!gStartTime) {
+        gStartTime = t;
     }
-    return (t - lbl_8055FEF8) / ((OS_BUS_CLOCK / 4) / 1000);
+    return (t - gStartTime) / ((OS_BUS_CLOCK / 4) / 1000);
 }
 
-s64 fn_802E2C9C(void) {
+s64 GetMicroseconds(void) {
     s64 t = OSGetTime();
-    return ((t - lbl_8055FEF8) * 8) / ((OS_BUS_CLOCK / 4) / 125000);
+    return ((t - gStartTime) * 8) / ((OS_BUS_CLOCK / 4) / 125000);
 }
 
-void fn_802E2CFC(KDate* d) {
+void GetCurrentDate(KDate* d) {
     KCalendar c;
     OSTicksToCalendarTime((s64)(OSGetTime()), (OSCalendarTime*)&c);
     d->sec = c.sec;
@@ -665,61 +665,61 @@ void fn_802E2CFC(KDate* d) {
     d->msec = c.msec;
 }
 
-void fn_802E2D74(int ms) {
+void BusyWaitMilliseconds(int ms) {
     s64 wait = (s64)ms * 1000;
-    s64 start = fn_802E2C9C();
+    s64 start = GetMicroseconds();
     s64 now;
     do {
-        now = fn_802E2C9C();
+        now = GetMicroseconds();
     } while (now - start < wait && now >= start);
 }
 
-void fn_802E2E0C(int (*cb)(int, int), const char* name) {
+void RegisterResetCallback(int (*cb)(int, int), const char* name) {
     int i = lbl_8055FF00++;
     lbl_804DB790[i] = cb;
-    lbl_804DB7D0[i] = name;
+    gResetCallbackNames[i] = name;
 }
 
-void fn_802E2E38(int mode) {
-    fn_802E30C8("resetting system...");
+void ResetSystem(int mode) {
+    DebugPrint("resetting system...");
     for (int i = 0; i < lbl_8055FF00; i++) {
         if (lbl_804DB790[i](0, mode) == 1) {
-            fn_802E30C8(" reset cancelled by %s", lbl_804DB7D0[i]);
+            DebugPrint(" reset cancelled by %s", gResetCallbackNames[i]);
             return;
         }
     }
-    fn_802E30C8("kernel: reset is okay");
+    DebugPrint("kernel: reset is okay");
     for (int i = lbl_8055FF00 - 1; i >= 0; i--) {
         lbl_804DB790[i](1, mode);
     }
-    fn_802E30C8("kernel: cancelling DVD...");
+    DebugPrint("kernel: cancelling DVD...");
     if (DVDCancelAll()) {
-        fn_802E30C8("DVDCancelAll fails");
+        DebugPrint("DVDCancelAll fails");
     }
-    fn_802E30C8("doing reset %d", mode);
+    DebugPrint("doing reset %d", mode);
     if (mode == 0) {
-        if (!fn_802D9BF0() || fn_802D9C04()) {
-            fn_802E30C8("kernel: doing restart");
+        if (!IsDiscErrorActive() || IsResetRequested()) {
+            DebugPrint("kernel: doing restart");
             OSRestart((u32)0);
         } else {
-            fn_802E30C8("kernel: restart during disk error (go to menu)");
+            DebugPrint("kernel: restart during disk error (go to menu)");
             OSReturnToMenu();
         }
     } else if (mode == 2) {
-        fn_802E30C8("kernel: doing power down");
+        DebugPrint("kernel: doing power down");
         __WPADShutdown();
-        fn_802E30C8("kernel: waiting for WPAD to shut down");
+        DebugPrint("kernel: waiting for WPAD to shut down");
         while (WPADGetStatus() == 4) {
         }
-        fn_802E30C8("kernel: WPAD has shut down");
+        DebugPrint("kernel: WPAD has shut down");
         OSShutdownSystem();
     } else {
-        fn_802E30C8("kernel: doing return to menu");
+        DebugPrint("kernel: doing return to menu");
         OSReturnToMenu();
     }
 }
 
-void fn_802E300C(int code) { fn_802E317C("PlatExitProcess(%d)", code); }
+void PlatExitProcess(int code) { fn_802E317C("PlatExitProcess(%d)", code); }
 
 }  // extern "C"
 

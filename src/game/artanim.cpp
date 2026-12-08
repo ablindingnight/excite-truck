@@ -1,7 +1,7 @@
 // Art animations (0x802AC0E8-0x802AE2E0): keyframed UI art animations loaded from .val files
 // (elements with paths of timed keys), the loaded-animation cache, the per-screen player list
 // and a debug viewer. Names are guesses apart from the allocation tags, value keys and messages.
-// The element player (fn_802AD4C4) is still a placeholder; the loader defines the element/key layouts.
+// The element player (DrawArtAnim) is still a placeholder; the loader defines the element/key layouts.
 #include "game/common.h"
 #include "game/plainvec.h"
 #include "game/quat.h"
@@ -135,8 +135,8 @@ struct ArtList : public ArtListBase {
 #include "game/round.h"
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern "C" ValueTable* fn_80131808(const char* name);
-extern "C" void fn_80131818(ValueTable* t);
+extern "C" ValueTable* LoadValueTable(const char* name);
+extern "C" void FreeValueTable(ValueTable* t);
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
@@ -144,48 +144,48 @@ double sqrt(double x);
 double sin(double x);
 double cos(double x);
 s32 fn_802C2C00(s32 mode);
-void fn_8012F57C(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
-void fn_802C9900(f32 alpha);
+void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
+void SetDrawAlpha(f32 alpha);
 void fn_802C9904(void);
 void fn_802C744C(s32 model, f32 m[4][3]);
-void fn_802C70AC(s32 model, f32 m[4][3], s32 a, u32 mask);
+void DrawModelMasked(s32 model, f32 m[4][3], s32 a, u32 mask);
 // PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
-void fn_8023389C(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32 m[4][3], const char* fmt, f32 scale,
+void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32 m[4][3], const char* fmt, f32 scale,
                  f32 xs, ...);
-s32 fn_802C6FC0(const char* name, int a, int b);
-s32 fn_80232578(const char* name);
+s32 mrModelLoad(const char* name, int a, int b);
+s32 gTextGetFont(const char* name);
 void fn_802E317C(const char* fmt, ...);
 int sscanf(const char* s, const char* fmt, ...);
 char* strstr(const char* s, const char* sub);
 int strcmp(const char* a, const char* b);
 double atof(const char* s);
-void fn_802328D4(s32 h);
-void fn_8023895C(void);
+void ReleaseGTextFont(s32 h);
+void BeginUIText(void);
 void fn_802389E4(void);
-void fn_80238A80(int x, int y, u32 color, const char* fmt, ...);
+void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
 void fn_80238B44(int x, int y, int w, int h, u32 color);
 void mrModelUnload(s32 model);
-u32 fn_802E2C20(void);
-void fn_802E30C8(const char* fmt, ...);
+u32 GetMilliseconds(void);
+void DebugPrint(const char* fmt, ...);
 }
 
 
-extern f32 lbl_8055E3C8;  // race clock
+extern f32 gPhysicsTime;  // race clock
 
 // Copies at most n - 1 characters and always terminates.
 
 ModuleTag lbl_8055F930;
 UnkStatic7F lbl_8055F938;
 s32 lbl_8055F93C;  // cached animation count
-s32 lbl_8055F940;  // debug selection
+s32 gArtTimingSelection;  // debug selection
 u32 lbl_8055F944;  // debug start time
 u32 lbl_8055F948;  // debug pause offset
 bool lbl_8055F94C;  // debug clock running
-ArtAnim* lbl_804BD7C0[64];
+ArtAnim* gArtAnims[64];
 
 extern "C" {
 
-ArtMap* fn_802AC0E8(ArtMap* tab, const char* name, int id) {
+ArtMap* FindArtMapEntry(ArtMap* tab, const char* name, int id) {
     if (!tab) {
         return 0;
     }
@@ -197,7 +197,7 @@ ArtMap* fn_802AC0E8(ArtMap* tab, const char* name, int id) {
     return 0;
 }
 
-int fn_802AC174(const char* s) {
+int ParseHexColor(const char* s) {
     int v = 0;
     if (sscanf(s, "#%x", &v) == 1) {
         return v;
@@ -205,7 +205,7 @@ int fn_802AC174(const char* s) {
     return -1;
 }
 
-u32 fn_802AC1BC(const char* s) {
+u32 ParseJustifyFlags(const char* s) {
     u32 flags = 0;
     int hasH = 0;
     int hasV = 0;
@@ -230,7 +230,7 @@ u32 fn_802AC1BC(const char* s) {
     return flags;
 }
 
-int fn_802AC2B4(ArtNode* n, const char* key, f32* out) {
+int ReadArtNodeFloat(ArtNode* n, const char* key, f32* out) {
     if (n && n->Has(key)) {
         if (out) {
             *out = n->GetFloat(key);
@@ -240,7 +240,7 @@ int fn_802AC2B4(ArtNode* n, const char* key, f32* out) {
     return 0;
 }
 
-f32 fn_802AC344(ArtNode* n, ArtNode* named, const f32* base) {
+f32 GetArtNodeTime(ArtNode* n, ArtNode* named, const f32* base) {
     f32 b = base ? *base : 0.0f;
     if (n->Has("t")) {
         const char* s = n->GetValue("t");
@@ -259,13 +259,13 @@ f32 fn_802AC344(ArtNode* n, ArtNode* named, const f32* base) {
     return b;
 }
 
-f32 fn_802AC454(ArtNode* n, ArtNode* named, const f32* base) { return fn_802AC344(n, named, base); }
+f32 fn_802AC454(ArtNode* n, ArtNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
 
-void fn_802AC458(void) {
+void ResetArtTiming(void) {
     lbl_8055F93C = 0;
-    lbl_8055F944 = fn_802E2C20();
+    lbl_8055F944 = GetMilliseconds();
     lbl_8055F948 = 0;
-    lbl_8055F940 = 0;
+    gArtTimingSelection = 0;
     lbl_8055F94C = 1;
 }
 
@@ -314,7 +314,7 @@ static inline s32 GetEnumOr(ValueNode* n, const char* key, const char* names, s3
     return n->Has(key) ? n->GetEnum(key, names) : def;
 }
 
-ArtAnim* fn_802AC4A8(const char* name, ArtMap* map) {
+ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
     ValueNode* elems[64];
     ValueNode* paths[64];
     ValueNode* frames[128];
@@ -323,7 +323,7 @@ ArtAnim* fn_802AC4A8(const char* name, ArtMap* map) {
     memset(a, 0, sizeof(ArtAnim));
     a->refs = 1;
     SafeStrCopy(a->name, name, 0x18);
-    ValueTable* t = fn_80131808(name);
+    ValueTable* t = LoadValueTable(name);
     ValueNode* named = t->HasChild("named_times") ? t->FindChild("named_times") : 0;
     ValueNode* en;
     int nPaths;
@@ -350,11 +350,11 @@ ArtAnim* fn_802AC4A8(const char* name, ArtMap* map) {
         if (!strcmp(type, "model")) {
             e->type = 2;
             const char* model = en->GetValue("model");
-            ArtMap* m = fn_802AC0E8(map, model, 4);
+            ArtMap* m = FindArtMapEntry(map, model, 4);
             if (m) {
                 model = (const char*)m->value;
             }
-            e->handle = fn_802C6FC0(model, 0, 0);
+            e->handle = mrModelLoad(model, 0, 0);
             e->model.scale = en->GetFloat("scale", 1.0f);
             const ValVec3& off = en->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
             e->model.off[0] = off.x;
@@ -369,42 +369,42 @@ ArtAnim* fn_802AC4A8(const char* name, ArtMap* map) {
             e->model.mapped = 0;
             const char* gm = en->GetString("group_mapping", 0);
             if (gm) {
-                if ((m = fn_802AC0E8(map, gm, 3)) != 0) {
+                if ((m = FindArtMapEntry(map, gm, 3)) != 0) {
                     e->dst = (s32*)m->value;
                 }
-                if ((m = fn_802AC0E8(map, gm, 5)) != 0) {
+                if ((m = FindArtMapEntry(map, gm, 5)) != 0) {
                     e->xform = (ArtXform*)m->value;
                 }
-                if ((m = fn_802AC0E8(map, gm, 2)) != 0) {
+                if ((m = FindArtMapEntry(map, gm, 2)) != 0) {
                     e->model.mapped = (s32*)m->value;
                 } else {
-                    fn_802E30C8("artanim: unmapped integer %s", gm);
+                    DebugPrint("artanim: unmapped integer %s", gm);
                 }
             }
         } else if (!strcmp(type, "text")) {
             e->type = 1;
             if (strcmp("overlay.gtx", en->GetValue("font"))) {
-                e->handle = fn_80232578(en->GetValue("font"));
+                e->handle = gTextGetFont(en->GetValue("font"));
                 e->text.scale = en->GetFloat("scale", 1.0f);
             } else {
-                e->handle = fn_80232578("uifnt_o.gtx");
+                e->handle = gTextGetFont("uifnt_o.gtx");
                 e->text.scale = 0.73333335f * en->GetFloat("scale", 1.0f);
             }
-            e->text.color = fn_802AC174(en->GetString("color", ""));
-            e->text.justify = fn_802AC1BC(en->GetString("justify", "center_middle"));
+            e->text.color = ParseHexColor(en->GetString("color", ""));
+            e->text.justify = ParseJustifyFlags(en->GetString("justify", "center_middle"));
             e->text.text = en->GetValue("text");
             if (e->text.text[0] == '#') {
                 ArtMap* m;
-                if ((m = fn_802AC0E8(map, e->text.text + 1, 3)) != 0) {
+                if ((m = FindArtMapEntry(map, e->text.text + 1, 3)) != 0) {
                     e->dst = (s32*)m->value;
                 }
-                if ((m = fn_802AC0E8(map, e->text.text + 1, 5)) != 0) {
+                if ((m = FindArtMapEntry(map, e->text.text + 1, 5)) != 0) {
                     e->xform = (ArtXform*)m->value;
                 }
-                if ((m = fn_802AC0E8(map, e->text.text + 1, 1)) != 0) {
+                if ((m = FindArtMapEntry(map, e->text.text + 1, 1)) != 0) {
                     e->text.text = (const char*)m->value;
                 } else {
-                    fn_802E30C8("artanim: unmapped string %s", e->text.text + 1);
+                    DebugPrint("artanim: unmapped string %s", e->text.text + 1);
                 }
             }
         } else {
@@ -420,7 +420,7 @@ ArtAnim* fn_802AC4A8(const char* name, ArtMap* map) {
         int k;
         p->elem = pn->GetIntValue("elem_idx");
         const ValPoint pxy = CopyValPoint(pn->GetPointOr("xy", ValPoint(ArtXY(0.0f, 0.0f))));
-        f32 t0 = fn_802AC344((ArtNode*)pn, (ArtNode*)named, 0);
+        f32 t0 = GetArtNodeTime((ArtNode*)pn, (ArtNode*)named, 0);
         nFrames = 0;
         ValueNode* c;
         for (int j = 0; (c = pn->GetChildAt(j)) != 0; j++) {
@@ -516,9 +516,9 @@ ArtAnim* fn_802AC4A8(const char* name, ArtMap* map) {
         f32 lengthv = a->length;
         a->length = lengthv > last ? lengthv : last;
     }
-    fn_802AC2B4((ArtNode*)named, "__anim_end__", &a->length);
-    fn_80131818(t);
-    lbl_804BD7C0[lbl_8055F93C++] = a;
+    ReadArtNodeFloat((ArtNode*)named, "__anim_end__", &a->length);
+    FreeValueTable(t);
+    gArtAnims[lbl_8055F93C++] = a;
     return a;
 }
 
@@ -528,7 +528,7 @@ ArtKey::ArtKey(void) {}
 
 extern "C" {
 
-void fn_802AD30C(ArtAnim* a) {
+void ReleaseArtAnim(ArtAnim* a) {
     if (--a->refs > 0) {
         return;
     }
@@ -537,7 +537,7 @@ void fn_802AD30C(ArtAnim* a) {
     for (i = 0; i < a->nElems; i++) {
         AnimElem* e = &a->elems[i];
         if (e->type == 1) {
-            fn_802328D4(e->handle);
+            ReleaseGTextFont(e->handle);
         } else if (e->type == 2) {
             mrModelUnload(e->handle);
         }
@@ -554,7 +554,7 @@ void fn_802AD30C(ArtAnim* a) {
     delete a;
 }
 
-void fn_802AD414(ArtAnim* a, f32 t) {
+void UpdateArtAnimSignals(ArtAnim* a, f32 t) {
     int i;
     s32* dst;
     ArtPath* p;
@@ -622,7 +622,7 @@ static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
     dst[8] = 1.0f - (xx + yy);
 }
 
-void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
+void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
     f32 m[4][3];
     Quat q;
     ValVec3 pos;
@@ -646,7 +646,7 @@ void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
                 } else if (k0->curve == 3) {
                     u = 1.0f - (1.0f - u) * (1.0f - u);
                 }
-                fn_8012F57C(&q, &k0->q, &k1->q, u);
+                QuatSlerp(&q, &k0->q, &k1->q, u);
                 // Existing complete Vec3 interpolation installation, as exact Path LerpPos.
                 pos.Set(Lerp(k0->pos[0], k1->pos[0], u),
                         Lerp(k0->pos[1], k1->pos[1], u),
@@ -691,12 +691,12 @@ void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
                     m[2][0] = m[2][0] * sz;
                     m[2][1] = m[2][1] * sz;
                     m[2][2] = m[2][2] * sz;
-                    fn_802C9900(alpha);
+                    SetDrawAlpha(alpha);
                     s32 group = e->model.mapped ? *e->model.mapped : e->model.group;
                     if (group < 0) {
                         fn_802C744C(e->handle, m);
                     } else {
-                        fn_802C70AC(e->handle, m, -1, 1 << group);
+                        DrawModelMasked(e->handle, m, -1, 1 << group);
                     }
                     fn_802C9904();
                 } else if (e->type == 1) {
@@ -705,7 +705,7 @@ void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
                     int al = Round(av);
                     al = al > 0 ? al : 0;
                     al = al < 255 ? al : 255;
-                    fn_8023389C(e->handle, 0.0f, 0.0f, 0.0f,
+                    PrintfGTextXform(e->handle, 0.0f, 0.0f, 0.0f,
                                 ARGB(al, c >> 16, c >> 8, c),
                                 e->text.justify, m, "%s", es * (ps * (scale.x * e->text.scale)), 1.0f,
                                 e->text.text);
@@ -717,47 +717,47 @@ void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
     fn_802C2C00(save);
 }
 
-void fn_802ADBB4(void) {
-    u32 now = fn_802E2C20();
+void DrawArtAnimViewer(void) {
+    u32 now = GetMilliseconds();
     if (lbl_8055F94C) {
         lbl_8055F944 = now - lbl_8055F948;
     }
     f32 t = 0.001f * (s32)(now - lbl_8055F944);
-    fn_8023895C();
+    BeginUIText();
     fn_80238B44(0, 0, 300, 50, 0xC0000000);
     int valid = 0;
-    if (lbl_8055F940 >= 0 && lbl_8055F940 < lbl_8055F93C) {
+    if (gArtTimingSelection >= 0 && gArtTimingSelection < lbl_8055F93C) {
         valid = 1;
     }
-    fn_80238A80(10, 10, 0xC0FFFFFF, "ANIM: %d      %s", lbl_8055F940,
-                valid ? lbl_804BD7C0[lbl_8055F940]->name : "");
-    fn_80238A80(10, 30, 0xC0FFFFFF, "t: %1.1f", t);
+    DrawUITextF(10, 10, 0xC0FFFFFF, "ANIM: %d      %s", gArtTimingSelection,
+                valid ? gArtAnims[gArtTimingSelection]->name : "");
+    DrawUITextF(10, 30, 0xC0FFFFFF, "t: %1.1f", t);
     fn_802389E4();
-    if (lbl_8055F940 >= 0 && lbl_8055F940 < lbl_8055F93C) {
-        fn_802AD4C4(lbl_804BD7C0[lbl_8055F940], t, 0);
+    if (gArtTimingSelection >= 0 && gArtTimingSelection < lbl_8055F93C) {
+        DrawArtAnim(gArtAnims[gArtTimingSelection], t, 0);
     }
 }
 
-int fn_802ADCF8(int key) {
+int HandleArtTimingKey(int key) {
     switch (key) {
     case '[': {
-        int i = lbl_8055F940 - 1;
-        lbl_8055F940 = i < -1 ? -1 : i;
+        int i = gArtTimingSelection - 1;
+        gArtTimingSelection = i < -1 ? -1 : i;
         return 1;
     }
     case ']': {
         int last = lbl_8055F93C - 1;
-        lbl_8055F940 = MIN(last, lbl_8055F940 + 1);
+        gArtTimingSelection = MIN(last, gArtTimingSelection + 1);
         return 1;
     }
     case '"':
-        lbl_8055F944 = fn_802E2C20();
+        lbl_8055F944 = GetMilliseconds();
         lbl_8055F948 = 0;
         return 1;
     case '\'':
         lbl_8055F94C = !lbl_8055F94C;
         if (lbl_8055F94C) {
-            lbl_8055F948 = fn_802E2C20() - lbl_8055F944;
+            lbl_8055F948 = GetMilliseconds() - lbl_8055F944;
         }
         return 1;
     }
@@ -768,7 +768,7 @@ int fn_802ADCF8(int key) {
 
 ArtPlayer::ArtPlayer(int n) {
     list = new ("anim_list") ArtList(n);
-    t = lbl_8055E3C8;
+    t = gPhysicsTime;
 }
 
 // Releases the animations, last entry first, and empties the list. It has to be an inline with the count read
@@ -776,7 +776,7 @@ ArtPlayer::ArtPlayer(int n) {
 // (helper and accessor names unproven).
 inline void ArtPlayer::FreeAnims(void) {
     for (int i = list->Count(); i-- > 0;) {
-        fn_802AD30C(list->At(i)->anim);
+        ReleaseArtAnim(list->At(i)->anim);
     }
     list->count = 0;
 }
@@ -791,7 +791,7 @@ ArtPlayer::~ArtPlayer(void) {
 }
 
 int ArtPlayer::Add(const char* name, int map) {
-    ArtAnim* anim = fn_802AC4A8(name, (ArtMap*)map);
+    ArtAnim* anim = LoadArtAnim(name, (ArtMap*)map);
     if (anim) {
         int k;
         char* d;
@@ -818,7 +818,7 @@ void ArtPlayer::Start(int i) {
     if (!item->active) {
         item->active = 1;
         item->paused = 0;
-        item->t0 = lbl_8055E3C8;
+        item->t0 = gPhysicsTime;
     }
 }
 
@@ -826,7 +826,7 @@ void ArtPlayer::Pause(int i) {
     ArtAnimEntry* item = &list->items[i];
     if (!item->paused) {
         if (!item->active) {
-            fn_802E30C8("ArtAnimManager: PauseAnim(%d) called, but %d is not running!", i, i);
+            DebugPrint("ArtAnimManager: PauseAnim(%d) called, but %d is not running!", i, i);
             item->active = 1;
             item->t0 = t;
         }
@@ -857,7 +857,7 @@ void ArtPlayer::Rewind(void) {
 }
 
 void ArtPlayer::Update(void) {
-    t = lbl_8055E3C8;
+    t = gPhysicsTime;
     for (int i = 0; i < list->count; i++) {
         ArtAnimEntry* item = &list->items[i];
         if (item->paused) {
@@ -865,7 +865,7 @@ void ArtPlayer::Update(void) {
             item->tp = t;
         }
         if (item->active) {
-            fn_802AD414(item->anim, t - item->t0);
+            UpdateArtAnimSignals(item->anim, t - item->t0);
         }
     }
 }
@@ -874,7 +874,7 @@ void ArtPlayer::Draw(ArtXform* xf) {
     for (int i = 0; i < list->count; i++) {
         ArtAnimEntry* item = &list->items[i];
         if (item->active) {
-            fn_802AD4C4(item->anim, t - item->t0, xf);
+            DrawArtAnim(item->anim, t - item->t0, xf);
         }
     }
 }

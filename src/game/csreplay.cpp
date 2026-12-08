@@ -3,7 +3,7 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_801AED68(void);
 void fn_801AED5C(void);
 }
@@ -36,17 +36,17 @@ void fn_801CEFD4(u8 on) {
 }
 
 void StartReplayPlayback(void) {
-    fn_802E30C8("CSReplayStartReplayPlayback");
+    DebugPrint("CSReplayStartReplayPlayback");
     lbl_8055E8A0 = 1;
 }
 
 void EndReplayPlayback(void) {
-    fn_802E30C8("CSReplayEndReplayPlayback");
+    DebugPrint("CSReplayEndReplayPlayback");
     lbl_8055E8A0 = 0;
 }
 
 int IsReplayActive(void) { return lbl_8055AB50 != 0; }
 
-int fn_801CF064(void) { return lbl_8055E8A0 != 0; }
+int IsReplayPlaying(void) { return lbl_8055E8A0 != 0; }
 
 }  // extern "C"

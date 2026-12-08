@@ -19,30 +19,30 @@ char* strchr(const char* s, int c);
 int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_802E3AD0(void* file, const char* fmt, ...);  // file printf
-const char* fn_8013126C(char* buf, const char* s);   // quote for saving
-int fn_802C9A58(void);  // widescreen
-int fn_802C9A60(void);
+void DebugPrint(const char* fmt, ...);  // debug print
+void FilePrintf(void* file, const char* fmt, ...);  // file printf
+const char* LocaleUnXlator(char* buf, const char* s);   // quote for saving
+int IsWidescreen(void);  // widescreen
+int IsLetterbox(void);
 s32 fn_802C9C38(void);  // screen height
-s32 fn_802C9C48(void);  // screen width
+s32 GetViewportWidth(void);  // screen width
 #ifdef __MWERKS__
 void DrawFormattedString(f32 scale, f32 x, f32 y, u32 color, int flags, const char* fmt, ...);
-void fn_800104B0(f32 scale, f32 x, f32 y, u32 color, int flags, const char* fmt, ...);
+void DrawFormattedColoredText(f32 scale, f32 x, f32 y, u32 color, int flags, const char* fmt, ...);
 void DrawFormattedTextElement(f32 scale, f32 x, f32 y, u32 color, int flags, const char* fmt, ...);
 #else
 // PORT: dashhelper's definitions take (color, flags, fmt, scale, x, y, ...); on the PPC the floats travel in FPRs
 // whatever their position, on x86 every argument is a stack slot. Same calls, reordered for the definition.
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
-void fn_800104B0(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
+void DrawFormattedColoredText(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void DrawFormattedTextElement(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 #define DrawFormattedString(s, x, y, c, f, fmt, ...) (DrawFormattedString)(c, f, fmt, s, x, y, ##__VA_ARGS__)
-#define fn_800104B0(s, x, y, c, f, fmt, ...) (fn_800104B0)(c, f, fmt, s, x, y, ##__VA_ARGS__)
+#define DrawFormattedColoredText(s, x, y, c, f, fmt, ...) (DrawFormattedColoredText)(c, f, fmt, s, x, y, ##__VA_ARGS__)
 #define DrawFormattedTextElement(s, x, y, c, f, fmt, ...) (DrawFormattedTextElement)(c, f, fmt, s, x, y, ##__VA_ARGS__)
 #endif
 }
 
-extern f32 lbl_8055D020;  // widescreen x stretch
+extern f32 gWidescreenScale;  // widescreen x stretch
 
 struct FlagName {
     const char* name;
@@ -54,8 +54,8 @@ struct ArtElem;
 struct GartElem;
 struct GartSet;
 extern "C" {
-void fn_801455B8(TextElem* e, ValueNode* n);
-void fn_80145670(GartSet* s, ValueNode* n);
+void ParseTextElem(TextElem* e, ValueNode* n);
+void ParseGartSet(GartSet* s, ValueNode* n);
 }
 
 // Gart set (0xC): a named art resource.
@@ -67,10 +67,10 @@ struct GartSet {
     }
     ~GartSet(void) {
         if (handle) {
-            fn_80235380(handle);
+            gArtForget(handle);
         }
     }
-    void Read(ValueNode* n) { fn_80145670(this, n); }
+    void Read(ValueNode* n) { ParseGartSet(this, n); }
     const char* name;      // offset 0x0
     const char* resource;  // offset 0x4
     gArtSet* handle;            // offset 0x8
@@ -95,7 +95,7 @@ struct Rect {
     f32 h;  // offset 0xC
 };
 
-FlagName lbl_8032CED8[] = {
+FlagName gJustNames[] = {
     {"left", 0x1},   {"right", 0x2},    {"center", 0x4}, {"top", 0x8},
     {"middle", 0x10}, {"baseline", 0x20}, {"bottom", 0x40}, {0, 0},
 };
@@ -133,7 +133,7 @@ static inline void StrCat(char* d, int n, const char* s) {
 
 extern "C" {
 
-u32 fn_80144F40(const char* s, const FlagName* tbl) {
+u32 ParseFlagNames(const char* s, const FlagName* tbl) {
     const FlagName* p = tbl;
     u32 r = 0;
     for (; p->name; p++) {
@@ -186,7 +186,7 @@ extern const f32 kLayoutWideOffset;
 
 f32 fn_801451DC(f32 x, int just) {
     x -= 320.0f;
-    if (fn_802C9A58() || fn_802C9A60()) {
+    if (IsWidescreen() || IsLetterbox()) {
         if (just == 0) {
             if (x < kLayoutLeftLimit) {
                 just = 2;
@@ -215,20 +215,20 @@ extern const f32 kLayoutLeftLimit = -180.0f;
 extern const f32 kLayoutWideOffset = 106.0f;
 
 
-f32 fn_801452A0(f32 v, u32 flags) {
+f32 ScaleOverlayWidth(f32 v, u32 flags) {
     if (flags & 0x20) {
-        v /= lbl_8055D020;
+        v /= gWidescreenScale;
     }
     return v;
 }
 
 f32 fn_801452B4(f32 y) { return 240.0f - y + lbl_8055E204; }
 
-f32 fn_801452C8(f32 x) { return x + 320.0f; }
+f32 LayoutXToScreen(f32 x) { return x + 320.0f; }
 
-f32 fn_801452D4(f32 y) { return 240.0f - y; }
+f32 LayoutYToScreen(f32 y) { return 240.0f - y; }
 
-f32 fn_801452E0(ValueNode* n, const char* key) {
+f32 ParseFraction(ValueNode* n, const char* key) {
     const char* s = n->GetValue(key);
     if (strchr(s, '/')) {
         f64 d = atof(strchr(s, '/') + 1);
@@ -242,8 +242,8 @@ void ParseElementPosition(ElemBase* e, ValueNode* n) {
     e->pos.x = n->GetFloat("x");
     e->pos.y = n->GetFloat("y");
     if (lbl_8055E208) {
-        e->pos.x = fn_801452C8(e->pos.x);
-        e->pos.y = fn_801452D4(e->pos.y);
+        e->pos.x = LayoutXToScreen(e->pos.x);
+        e->pos.y = LayoutYToScreen(e->pos.y);
     }
     e->elemJust = n->GetInt("elem_just", 0);
 }
@@ -252,10 +252,10 @@ void LoadArtElementDimensions(ArtElem* e, ValueNode* n) {
     ParseElementPosition((ElemBase*)e, n);
     e->w = n->GetFloat("wid");
     e->h = n->GetFloat("hit");
-    e->u0 = fn_801452E0(n, "u0");
-    e->u1 = fn_801452E0(n, "u1");
-    e->v0 = fn_801452E0(n, "v0");
-    e->v1 = fn_801452E0(n, "v1");
+    e->u0 = ParseFraction(n, "u0");
+    e->u1 = ParseFraction(n, "u1");
+    e->v0 = ParseFraction(n, "v0");
+    e->v1 = ParseFraction(n, "v1");
 }
 
 u32 ParseColorHexValue(ValueNode* n, const char* key) {
@@ -266,33 +266,33 @@ u32 ParseColorHexValue(ValueNode* n, const char* key) {
     return c;
 }
 
-void fn_80145538(GartElem* e, ValueNode* n) {
+void ParseGartElem(GartElem* e, ValueNode* n) {
     ParseElementPosition((ElemBase*)e, n);
     e->w = n->GetFloat("wid");
     e->h = n->GetFloat("hit");
     e->color = ParseColorHexValue(n, "color");
 }
 
-void fn_801455B8(TextElem* e, ValueNode* n) {
+void ParseTextElem(TextElem* e, ValueNode* n) {
     ParseElementPosition((ElemBase*)e, n);
-    e->just = fn_80144F40(n->GetValue("just"), lbl_8032CED8);
+    e->just = ParseFlagNames(n->GetValue("just"), gJustNames);
     e->scale = n->GetFloat("scale");
     e->color = ParseColorHexValue(n, "color");
     e->defText = n->GetString("default_text", "XXX BADTEXT XXX");
 }
 
-void fn_80145670(GartSet* s, ValueNode* n) {
+void ParseGartSet(GartSet* s, ValueNode* n) {
     s->name = n->GetValue("name");
     s->resource = n->GetValue("resource_name");
-    s->handle = fn_8023512C(s->resource);
+    s->handle = gArtGet(s->resource);
 }
 
 // One row of the tabular text layout: element i of the list (name unproven).
 static inline void WriteElemLine(ElemList<TextElem>* l, int i, char* q, char* just, void* f) {
     TextElem* e = &l->data[i];
-    const char* dt = fn_8013126C(q, e->defText);
-    const char* js = FormatFlagNames(just, 0x40, e->just, lbl_8032CED8);
-    fn_802E3AD0(f, "\t%5.1f %5.1f %d #%8.8X %4.2f %16.16s %s \"%s\"\r\n", e->pos.x, e->pos.y, e->elemJust, e->color,
+    const char* dt = LocaleUnXlator(q, e->defText);
+    const char* js = FormatFlagNames(just, 0x40, e->just, gJustNames);
+    FilePrintf(f, "\t%5.1f %5.1f %d #%8.8X %4.2f %16.16s %s \"%s\"\r\n", e->pos.x, e->pos.y, e->elemJust, e->color,
                 e->scale, js, e->name, dt);
 }
 
@@ -303,59 +303,59 @@ void WriteTabularTextLayout(ElemList<TextElem>* l, void* f) {
     TextElem* e;
     char just[0x40];
     int i;
-    fn_802E3AD0(f, "tabular text\r\n");
-    fn_802E3AD0(f, "\tx y elem_just color scale just name default_text\r\n");
+    FilePrintf(f, "tabular text\r\n");
+    FilePrintf(f, "\tx y elem_just color scale just name default_text\r\n");
     for (i = 0; i < l->count; i++) {
         WriteElemLine(l, i, q, just, f);
     }
-    fn_802E3AD0(f, LayoutFileEnd());
+    FilePrintf(f, LayoutFileEnd());
 }
 
 void WriteArtElementTable(ElemList<ArtElem>* l, void* f) {
     int i;
-    fn_802E3AD0(f, "tabular art\r\n");
-    fn_802E3AD0(f, "\tx y wid hit u0 v0 u1 v1 elem_just name\r\n");
+    FilePrintf(f, "tabular art\r\n");
+    FilePrintf(f, "\tx y wid hit u0 v0 u1 v1 elem_just name\r\n");
     for (i = 0; i < l->count; i++) {
         ArtElem* e = &l->data[i];
-        fn_802E3AD0(f, "\t%5.1f %5.1f %5.1f %5.1f %f %f %f %f %d %s\r\n", e->pos.x, e->pos.y, e->w, e->h, e->u0, e->v0,
+        FilePrintf(f, "\t%5.1f %5.1f %5.1f %5.1f %f %f %f %f %d %s\r\n", e->pos.x, e->pos.y, e->w, e->h, e->u0, e->v0,
                     e->u1, e->v1, e->elemJust, e->name);
     }
-    fn_802E3AD0(f, LayoutFileEnd());
+    FilePrintf(f, LayoutFileEnd());
 }
 
 void WriteGartTable(ElemList<GartElem>* l, void* f) {
     int i;
-    fn_802E3AD0(f, "tabular gart\r\n");
-    fn_802E3AD0(f, "\tx y wid hit color elem_just name\r\n");
+    FilePrintf(f, "tabular gart\r\n");
+    FilePrintf(f, "\tx y wid hit color elem_just name\r\n");
     for (i = 0; i < l->count; i++) {
         GartElem* e = &l->data[i];
-        fn_802E3AD0(f, "\t%5.1f %5.1f %5.1f %5.1f #%8.8X %d %s\r\n", e->pos.x, e->pos.y, e->w, e->h, e->color,
+        FilePrintf(f, "\t%5.1f %5.1f %5.1f %5.1f #%8.8X %d %s\r\n", e->pos.x, e->pos.y, e->w, e->h, e->color,
                     e->elemJust, e->name);
     }
-    fn_802E3AD0(f, LayoutFileEnd());
+    FilePrintf(f, LayoutFileEnd());
 }
 
 void WriteGartSetTable(ElemList<GartSet>* l, void* f) {
     int i;
-    fn_802E3AD0(f, "tabular gart_set\r\n");
-    fn_802E3AD0(f, "\tresource_name name\r\n");
+    FilePrintf(f, "tabular gart_set\r\n");
+    FilePrintf(f, "\tresource_name name\r\n");
     for (i = 0; i < l->count; i++) {
         GartSet* s = &l->data[i];
-        fn_802E3AD0(f, "\t%s %s\r\n", s->resource, s->name);
+        FilePrintf(f, "\t%s %s\r\n", s->resource, s->name);
     }
-    fn_802E3AD0(f, LayoutFileEnd());
+    FilePrintf(f, LayoutFileEnd());
 }
 
-f32 fn_80145A08(f32 a, f32 b, f32 c, f32 d, f32 x) {
+f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
     f32 t = (x - a) / (b - a);
     return c + t * (d - c);
 }
 
-ValPoint fn_80145A24(const IPoint* p) {
+ValPoint ScreenToLayoutPoint(const IPoint* p) {
     ValPoint r;
-    f32 x = fn_80145A08(0.0f, fn_802C9C48(), 0.0f, 640.0f, p->x);
-    f32 top = fn_802C9C38() / 2 - 0.75f * fn_802C9C48() / 2.0f;
-    f32 y = fn_80145A08(top, top + 0.75f * fn_802C9C48(), 0.0f, 480.0f, p->y);
+    f32 x = RemapRange(0.0f, GetViewportWidth(), 0.0f, 640.0f, p->x);
+    f32 top = fn_802C9C38() / 2 - 0.75f * GetViewportWidth() / 2.0f;
+    f32 y = RemapRange(top, top + 0.75f * GetViewportWidth(), 0.0f, 480.0f, p->y);
     r.x = x;
     r.y = y;
     return r;
@@ -376,7 +376,7 @@ void DrawTextElement(const TextElem* e, const char* text) {
 
 void fn_80145C08(const TextElem* e, const char* text) {
     f32 y = fn_801452B4(e->pos.y);
-    fn_800104B0(e->scale, fn_801451DC(e->pos.x, e->elemJust), y, e->color, e->just, text);
+    DrawFormattedColoredText(e->scale, fn_801451DC(e->pos.x, e->elemJust), y, e->color, e->just, text);
 }
 
 
@@ -387,36 +387,36 @@ void fn_80145C7C(const TextElem* e, const char* text) {
     DrawFormattedTextElement(e->scale, fn_801451DC(e->pos.x, e->elemJust), y, e->color, e->just, LayoutTextFormat(), text);
 }
 
-void fn_80145CF4(const GartElem* e, gArtSet* art, int part) {
+void DrawGartElemPart(const GartElem* e, gArtSet* art, int part) {
     f32 y;
     f32 w;
-    w = fn_801452A0(e->w, e->elemJust);
+    w = ScaleOverlayWidth(e->w, e->elemJust);
     y = fn_801452B4(e->pos.y);
-    fn_802354A0(art, fn_801451DC(e->pos.x, e->elemJust), y, 0.0f, w, e->h, part, e->color);
+    DrawArtPictureRect(art, fn_801451DC(e->pos.x, e->elemJust), y, 0.0f, w, e->h, part, e->color);
 }
 
 }  // extern "C"
 
 extern "C" {
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
+void FreeValueTable(ValueTable* t);
 char* strrchr(const char* s, int c);
 char* strcpy(char* d, const char* s);
 size_t strlen(const char* s);
 int vsprintf(char* buf, const char* fmt, va_list args);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 CreateFileFromName(const char* name);        // open file for writing
-void fn_802E3734(s32* f);                // close file
-int fn_80127A50(void* ev);               // next mouse event
-void fn_802C8BD0(s32 tex);
-int fn_802C8DBC(int n);
+void FileClose(s32* f);                // close file
+int PollQueuedEvent(void* ev);               // next mouse event
+void BeginTexturedDrawWorld(s32 tex);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void fn_802C8E48(void);
 void fn_802C8D74(void);
-f32 fn_800108C8(const char* text, f32 scale);
+f32 CalculateDashTextWidth(const char* text, f32 scale);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 void fn_80011278(u32 color, f32 x, f32 y, f32 w, f32 h);
-void fn_80011630(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step, f32 u0, f32 v0,
+void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step, f32 u0, f32 v0,
                  f32 u1, f32 v1);
 }
 
@@ -621,9 +621,9 @@ extern "C" void fn_80146BD4(char* d, const char* s, int n, int pad);
 
 extern FixedList<Layout*, 40> lbl_8042FBC0;
 
-extern "C" void fn_80145D8C(Layout* l);
+extern "C" void AddEditorLayout(Layout* l);
 extern "C" void RemoveLayoutFromContainer(Layout* l);
-extern "C" Layout* fn_80146490(Layout* l);
+extern "C" Layout* CheckOverlayLayout(Layout* l);
 
 template <typename T>
 DynArray<T>* LoadElems(ValueTable* t, const char* name) {
@@ -687,7 +687,7 @@ public:
         if (table) {
             LoadLayout(this);
         }
-        fn_80145D8C(this);
+        AddEditorLayout(this);
     }
     virtual ~Layout(void);
     virtual TextElem* Find(const char* name) { return FindIn(name, texts); }
@@ -707,13 +707,13 @@ public:
         }
         f = CreateFileFromName(base);
         if (f != -1) {
-            fn_802E3AD0((void*)f, "table info\r\n\tversion\t%d\r\nend\r\n", 1);
+            FilePrintf((void*)f, "table info\r\n\tversion\t%d\r\nend\r\n", 1);
             WriteArtElementTable((ElemList<ArtElem>*)arts, (void*)f);
             WriteTabularTextLayout((ElemList<TextElem>*)texts, (void*)f);
             WriteGartTable((ElemList<GartElem>*)garts, (void*)f);
             WriteGartSetTable((ElemList<GartSet>*)sets, (void*)f);
-            fn_802E3AD0((void*)f, LayoutFileEnd());
-            fn_802E3734(&f);
+            FilePrintf((void*)f, LayoutFileEnd());
+            FileClose(&f);
         }
     }
     static void DrawInfo(const BoxElem* e) {
@@ -807,9 +807,9 @@ public:
         if (editing) {
             {
                 MouseEvent ev;
-                while (fn_80127A50(&ev)) {
+                while (PollQueuedEvent(&ev)) {
                     c = ctx;
-                    ValPoint t = fn_80145A24((IPoint*)&ev);
+                    ValPoint t = ScreenToLayoutPoint((IPoint*)&ev);
                     V2 d;
                     ValPoint p = t;
                     if (c->active) {
@@ -874,11 +874,11 @@ static inline void LoadLayout(Layout* l) {
 
 extern "C" {
 
-void fn_80145D8C(Layout* l) {
+void AddEditorLayout(Layout* l) {
     if (lbl_8042FBC0.CanAdd()) {
         lbl_8042FBC0.Push(l);
     } else {
-        fn_802E30C8("OVEdit: too many layouts!");
+        DebugPrint("OVEdit: too many layouts!");
     }
 }
 
@@ -889,14 +889,14 @@ void RemoveLayoutFromContainer(Layout* l) {
     }
 }
 
-Layout* fn_80145E70(const char* name) { return fn_80146490(new ("OverlayLayout") Layout(name)); }
+Layout* LoadOverlayLayout(const char* name) { return CheckOverlayLayout(new ("OverlayLayout") Layout(name)); }
 
 }  // extern "C"
 
 
 extern "C" {
 
-Layout* fn_80146490(Layout* l) {
+Layout* CheckOverlayLayout(Layout* l) {
     if (l && !l->table) {
         delete l;
         l = 0;
@@ -917,7 +917,7 @@ void SafeDelete(T*& p) {
 Layout::~Layout(void) {
     RemoveLayoutFromContainer(this);
     if (table) {
-        fn_80131818(table);
+        FreeValueTable(table);
         table = 0;
     }
     SafeDelete(ctx);
@@ -1145,16 +1145,16 @@ inline OverlayCmd::OverlayCmd(ILayout* l, ValueNode* n) {
     ReadCmds(this, n);
 }
 
-extern "C" OverlayCmd* fn_80146C2C(ILayout* l, ValueNode* n) { return new ("OverlayLayoutCmd") OverlayCmd(l, n); }
+extern "C" OverlayCmd* CreateOverlayLayoutCmd(ILayout* l, ValueNode* n) { return new ("OverlayLayoutCmd") OverlayCmd(l, n); }
 
 extern "C" {
 
 // Stripped by the linker; only its warning string survives in .data.
 void fn_ovlayout_DrawTexturedRect(void) { fn_802E317C("warning: OVDrawTexturedRect is not widescreen-safe"); }
 
-void fn_801470B0(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f32 u0, f32 v0, f32 u1, f32 v1) {
-    fn_802C8BD0(tex);
-    if (fn_802C8DBC(4)) {
+void DrawOverlayQuad(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f32 u0, f32 v0, f32 u1, f32 v1) {
+    BeginTexturedDrawWorld(tex);
+    if (BeginStripDraw(4)) {
         fn_802C8E00(fn_801451DC(x, just), fn_801452B4(y), 0.0f, u0, v0, color, 0);
         fn_802C8E00(fn_801451DC(x + w, just), fn_801452B4(y), 0.0f, u1, v0, color, 0);
         fn_802C8E00(fn_801451DC(x, just), fn_801452B4(y + h), 0.0f, u0, v1, color, 1);
@@ -1169,12 +1169,12 @@ f32 fn_80147204(const TextElem* e, const char* text) {
         if ((u8)*text == 1) {
             text++;
         }
-        return fn_800108C8(text, e->scale);
+        return CalculateDashTextWidth(text, e->scale);
     }
     return 0.0f;
 }
 
-void fn_80147230(TextElem* e, const char* fmt, ...) {
+void DrawTextElementf(TextElem* e, const char* fmt, ...) {
     if (e) {
         va_list args;
         char buf[0x200];
@@ -1202,7 +1202,7 @@ void FormatTextElementWithValidation(TextElem* e, const char* fmt, ...) {
     }
 }
 
-void fn_801473F8(ILayout* l, const char* name, const char* fmt, ...) {
+void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...) {
     TextElem* e = l->Find(name);
     if (e) {
         va_list args;
@@ -1246,7 +1246,7 @@ void fn_801475D0(ILayout* l, const char* name, const char* fmt, ...) {
     }
 }
 
-void fn_801476C4(TextElem* e) {
+void DrawTextElemDefault(TextElem* e) {
     if (e) {
         DrawTextElement(e, e->defText);
     }
@@ -1254,37 +1254,37 @@ void fn_801476C4(TextElem* e) {
 
 void fn_801476D8(const ArtElem* e, u32 color, s32 tex) {
     if (e) {
-        fn_802C8BD0(tex);
-        if (fn_802C8DBC(4)) {
+        BeginTexturedDrawWorld(tex);
+        if (BeginStripDraw(4)) {
             fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust), fn_801452B4(e->pos.y), 0.0f, e->u0, e->v0, color, 0);
-            fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust) + fn_801452A0(e->w, e->elemJust), fn_801452B4(e->pos.y), 0.0f, e->u1, e->v0, color, 0);
+            fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust) + ScaleOverlayWidth(e->w, e->elemJust), fn_801452B4(e->pos.y), 0.0f, e->u1, e->v0, color, 0);
             fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust), fn_801452B4(e->pos.y + e->h), 0.0f, e->u0, e->v1, color, 1);
-            fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust) + fn_801452A0(e->w, e->elemJust), fn_801452B4(e->pos.y + e->h), 0.0f, e->u1, e->v1, color, 1);
+            fn_802C8E00(fn_801451DC(e->pos.x, e->elemJust) + ScaleOverlayWidth(e->w, e->elemJust), fn_801452B4(e->pos.y + e->h), 0.0f, e->u1, e->v1, color, 1);
             fn_802C8E48();
         }
         fn_802C8D74();
     }
 }
 
-void fn_8014784C(ILayout* l, const char* box, const char* set, int part) {
+void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part) {
     GartElem* b = l->FindBox(box);
     gArtSet* art = l->FindSet(set);
     if (b && art) {
-        fn_80145CF4(b, art, part);
+        DrawGartElemPart(b, art, part);
     }
 }
 
-void fn_801478E0(ILayout* l, const char* box, gArtSet* art, int part) {
+void DrawLayoutArt(ILayout* l, const char* box, gArtSet* art, int part) {
     GartElem* b = l->FindBox(box);
     if (b && art) {
-        fn_80145CF4(b, art, part);
+        DrawGartElemPart(b, art, part);
     }
 }
 
-void fn_80147940(ILayout* l, GartElem* b, const char* set, int part) {
+void DrawLayoutArtPart(ILayout* l, GartElem* b, const char* set, int part) {
     gArtSet* art = l->FindSet(set);
     if (b && art) {
-        fn_80145CF4(b, art, part);
+        DrawGartElemPart(b, art, part);
     }
 }
 
@@ -1300,7 +1300,7 @@ static inline V2 LayLerpV2(const V2& a, const V2& b, f32 t) { /* Helper name unp
 
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
 void InterpolateArtElement(ArtElem* out, const ArtElem* a, const ArtElem* b, f32 t);
-u32 fn_80147C50(u32 a, u32 b, f32 t);
+u32 LerpPackedColor(u32 a, u32 b, f32 t);
 
 void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
     va_list args;
@@ -1313,7 +1313,7 @@ void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char
         fn_802E317C("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
     InterpolateTextElement(&e, a, b, t);
-    fn_80147230(&e, LayoutTextFormat(), buf);
+    DrawTextElementf(&e, LayoutTextFormat(), buf);
 }
 
 void ValidateAndFormatTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
@@ -1330,13 +1330,13 @@ void ValidateAndFormatTextElement(const TextElem* a, const TextElem* b, const ch
     FormatTextElementWithValidation(&e, LayoutTextFormat(), buf);
 }
 
-void fn_80147BD0(const ArtElem* a, const ArtElem* b, u32 c0, u32 c1, s32 tex, f32 t) {
+void DrawLerpedArtElem(const ArtElem* a, const ArtElem* b, u32 c0, u32 c1, s32 tex, f32 t) {
     ArtElem e;
     InterpolateArtElement(&e, a, b, t);
-    fn_801476D8(&e, fn_80147C50(c0, c1, t), tex);
+    fn_801476D8(&e, LerpPackedColor(c0, c1, t), tex);
 }
 
-u32 fn_80147C50(u32 a, u32 b, f32 t) {
+u32 LerpPackedColor(u32 a, u32 b, f32 t) {
     u8 c0 = InterpolateAndClampValue(a & 0xFF, b & 0xFF, t);
     u8 c1 = InterpolateAndClampValue((a >> 8) & 0xFF, (b >> 8) & 0xFF, t);
     u8 c2 = InterpolateAndClampValue((a >> 16) & 0xFF, (b >> 16) & 0xFF, t);
@@ -1351,7 +1351,7 @@ void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b,
     *out = *a;
     out->pos = p;
     out->scale = s;
-    out->color = fn_80147C50(a->color, b->color, t);
+    out->color = LerpPackedColor(a->color, b->color, t);
 }
 
 void InterpolateArtElement(ArtElem* out, const ArtElem* a, const ArtElem* b, f32 t) {
@@ -1375,26 +1375,26 @@ void ScaleArtElemAroundCenter(ArtElem* e, f32 s) {
     e->pos.y = cy - e->h / 2.0f;
 }
 
-void fn_80147F30(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
+void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1) {
-    fn_80011630(color, segs, tex, fn_801451DC(x, 0), fn_801452B4(y), w, h, start, step, u0, v0, u1, v1);
+    DrawArcSegment(color, segs, tex, fn_801451DC(x, 0), fn_801452B4(y), w, h, start, step, u0, v0, u1, v1);
 }
 
 void fn_80147FF0(const GartElem* e, u32 color) {
-    f32 w = fn_801452A0(e->w, e->elemJust);
+    f32 w = ScaleOverlayWidth(e->w, e->elemJust);
     fn_80011278(color, fn_801451DC(e->pos.x, e->elemJust), fn_801452B4(e->pos.y), w, e->h);
 }
 
-void fn_80148070(const GartElem* e, u32 color, gArtSet* art) {
-    f32 w = fn_801452A0(e->w, e->elemJust);
+void DrawOverlayBox(const GartElem* e, u32 color, gArtSet* art) {
+    f32 w = ScaleOverlayWidth(e->w, e->elemJust);
     DrawLoadingScreenBackground(color, fn_801451DC(e->pos.x, e->elemJust), fn_801452B4(e->pos.y), w, e->h, art);
 }
 
-void fn_80148100(const GartElem* e) {
-    fn_801470B0(e->pos.x, e->pos.y, e->w, e->h, e->color, -1, e->elemJust, 0.0f, 0.0f, 0.0f, 0.0f);
+void DrawGartElemSolid(const GartElem* e) {
+    DrawOverlayQuad(e->pos.x, e->pos.y, e->w, e->h, e->color, -1, e->elemJust, 0.0f, 0.0f, 0.0f, 0.0f);
 }
 
-void fn_80148134(f32* ox, f32* oy, f32 x, f32 y, int just) {
+void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
     if (ox) {
         *ox = fn_801451DC(x, just);
     }
@@ -1444,16 +1444,16 @@ inline void OverlayCmd::Draw(void) {
         gArtSet* art = layout->FindSet(c->art);
         GartElem* b = layout->FindBox(c->elem);
         if (b && art) {
-            fn_80148070(b, c->color, art);
+            DrawOverlayBox(b, c->color, art);
         }
     }
     for (i = 0; i < garts->a.count; i++) {
         GartCmd* c = &garts->a.data[i];
-        fn_8014784C(layout, c->elem, c->art, c->idx);
+        DrawLayoutArtByName(layout, c->elem, c->art, c->idx);
     }
     for (i = 0; i < texts->a.count; i++) {
         TextCmd* c = &texts->a.data[i];
-        fn_801473F8(layout, c->elem, LayoutTextFormat(), c->text);
+        DrawLayoutTextF(layout, c->elem, LayoutTextFormat(), c->text);
     }
 }
 

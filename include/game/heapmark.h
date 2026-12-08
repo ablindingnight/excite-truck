@@ -5,7 +5,7 @@
 #include "game/common.h"
 
 // Self-contained for the PC build (port ODR check, 2026-11-17).
-extern "C" int fn_80128314(int heap);  // heap use
+extern "C" int GetHeapUsedBytes(int heap);  // heap use
 extern "C" int fn_80265D58(void);
 
 // Heap use at the start of an event, for leak checks.
@@ -13,8 +13,8 @@ class HeapMark {
 public:
     HeapMark(const char* name) {
         this->name = name;
-        heap0 = fn_80128314(0);
-        heap1 = fn_80128314(1);
+        heap0 = GetHeapUsedBytes(0);
+        heap1 = GetHeapUsedBytes(1);
         other = fn_80265D58();
     }
     ~HeapMark(void) {}

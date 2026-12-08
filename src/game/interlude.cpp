@@ -237,7 +237,7 @@ char* strcpy(char* dst, const char* src);
 char* strncpy(char* dst, const char* src, size_t n);
 size_t strlen(const char* s);
 int strcmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
 double atan2(double y, double x);
 int sprintf(char* dst, const char* fmt, ...);
@@ -247,56 +247,56 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 double cos(double x);
 double sin(double x);
 double acos(double x);
-void* fn_801E8718(int view);
-void fn_802C8638(void* cam);
+void* GetViewCamera(int view);
+void SetRenderCamera(void* cam);
 void fn_801EA478(int cam);
-void fn_801E9DC4(s16* hint);
+void ResetGroundHint(s16* hint);
 f32 fn_801E9DDC(s16* hint, f32 x, f32 z);
 void DrawDebugSphere(const ValVec3* p, f32 size, u32 color);
 double cos(double x);
-int fn_8012C33C(const char* name);
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
-void fn_80144CD0(ValVec3* out, const ValVec3* p, const f32* m);
-void fn_8000FC8C(const char* s);
+int ResourceExists(const char* name);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
+void InverseTransformPoint(ValVec3* out, const ValVec3* p, const f32* m);
+void DrawCenteredTextWithBackground(const char* s);
 void DrawCenteredText(const char* s);
-void fn_80128678(void);
-void fn_80128684(void);
+void MemForbidWhenDisabled(void);
+void MemAllowWhenDisabled(void);
 void fn_8012BEF0(const char* name);
 void fn_8012BF24(const char* name);
-int fn_8013181C(const char* txt, const char* val, const char* qrs);
+int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
 void fn_80176610(void);
-void fn_80176780(int flags, int a);
-u32 fn_801769A8(void);
+void StartPhysicsMode(int flags, int a);
+u32 GetPhysicsFlags(void);
 EventDesc* fn_801769CC(void);
-void fn_801769E0(void);
-void fn_801769EC(void);
-Track* fn_80178C9C(void);
-u8* fn_8017960C(int car);
-int fn_80179630(int a);
-void fn_801B7C8C(void* a, void* b, const f32* dir);
+void PausePhysics(void);
+void ResumePhysics(void);
+Track* GetUtilCenterline(void);
+u8* GetRaceCarRec(int car);
+int GetPlayerCarIndex(int a);
+void PlaceCarOnGround(void* a, void* b, const f32* dir);
 void fn_801B8054(CarPlace* p, Track* t, f32 a, f32 h);
 void fn_8020C8F8(void);
 void fn_8020C8FC(void);
-void fn_8023895C(void);
+void BeginUIText(void);
 void fn_802389E4(void);
-int fn_80238A20(void);
+int GetUITextHeight(void);
 void fn_80238A74(int x, int y, const char* s, int color);
 void fn_80238B44(int x0, int y0, int x1, int y1, u32 color);  // filled box
-int fn_802E367C(const char* name);
-void fn_802E3734(int* fd);
-void fn_802E3AD0(int fd, const char* fmt, ...);
+int FileCreate(const char* name);
+void FileClose(int* fd);
+void FilePrintf(int fd, const char* fmt, ...);
 }
 
-extern f32 lbl_8055E3C8;    // time
+extern f32 gPhysicsTime;    // time
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern f32 lbl_8055F47C;
+extern f32 gCameraFov;
 extern IMtx lbl_80499050;   // current camera
 
 extern UnkStatic7F lbl_8055E7DC;  // box colour
 extern bool lbl_8055E7E0;     // hidden
 extern u8 lbl_8055E7E1;
-extern u8 lbl_8055E7E2;     // active
+extern u8 gInterludeActive;     // active
 extern u8 lbl_8055E7E3;
 extern f32 lbl_8055E7E4;    // start offset
 extern u8 lbl_8055E7E8;
@@ -304,19 +304,19 @@ extern s8 lbl_8055E818;
 extern s8 lbl_8055E819;
 extern s32 lbl_8055E7EC;  // fade frame
 extern u8 lbl_8055E7E9;
-extern s32 lbl_8055E7F0;    // events
+extern s32 gInterludeEventCount;    // events
 extern s32 lbl_8055E7F4;
-extern InterludeEvent* lbl_8055E7F8; // the event list
+extern InterludeEvent* gInterludeActionList; // the event list
 extern u8 lbl_8055E7FC;
 extern s32 lbl_8055E800;
-extern s32 lbl_8055E804;    // cars
+extern s32 gInterludeCarCount;    // cars
 extern s32 lbl_8055E808;
 extern bool lbl_8055E80C;
 extern u8 lbl_8055E80D;     // global event time on
-extern f32 lbl_8055E810;    // global event time
+extern f32 gInterludeGlobalEventTime;    // global event time
 extern s32 lbl_8055E814;
-extern s32 lbl_8055E81C;    // current menu
-extern s32 lbl_8055E820;    // current item
+extern s32 gInterludeMenuIndex;    // current menu
+extern s32 gInterludeMenuItemIndex;    // current item
 extern s32 lbl_8055E824;    // editor key slot
 extern s32 lbl_8055E828;    // selected event
 extern s32 lbl_8055E82C;    // first listed event
@@ -328,11 +328,11 @@ extern u8 lbl_8055E83A;
 extern u8 lbl_8055E83B;
 extern u8 lbl_8055E83C;
 extern u8 lbl_8055E83D;
-extern bool lbl_8055E83E;
-extern bool lbl_8055E83F;
-extern bool lbl_8055E840;
-extern bool lbl_8055E841;
-extern s32 lbl_8055E844;
+extern bool gInterludeSoundOverlap;
+extern bool gInterludeSoundImmediate;
+extern bool gInterludeSoundMusic;
+extern bool gInterludeSoundRandom;
+extern s32 gInterludeSoundSample;
 extern s32 lbl_8055E848;
 extern f32 lbl_8055E84C;
 extern s32 lbl_8055E850;
@@ -342,7 +342,7 @@ extern f32 lbl_8055E85C;
 extern f32 lbl_8055E860;
 extern s32 lbl_8055E864;
 extern void (*lbl_8055E868)(void);
-extern Menu* lbl_8055E86C;
+extern Menu* gInterludeMenus;
 extern s32 lbl_8055E870;
 
 // One car's standing AI order, set by think events: 0 = none, 1 = follow the line, 2 = drive to a point,
@@ -366,30 +366,30 @@ Message lbl_80437E24;
 AIOrder lbl_80437E30[8];       // each car's standing order
 PlainValMatrix lbl_80437ED0[4];       // each view's last camera pose
 ValVec3 lbl_80437F90[4];         // each view's car heading
-char lbl_80437FC0[0x130];      // status line
-char lbl_804380F0[0x100];      // input line
+char gInterludeStatusLine[0x130];      // status line
+char gInterludeInputLine[0x100];      // input line
 IMtx lbl_804381F0;
 IMtx lbl_80438220;
 ValVec3 lbl_80438250;
 ValVec3 lbl_8043825C;
-ValVec3 lbl_80438268;            // cursor
+ValVec3 gInterludeCursor;            // cursor
 ValVec3 lbl_80438274;
-char lbl_80438280[0x100];      // wait: who
-char lbl_80438380[0x100];      // wait: except
-ValVec3 lbl_80438480;
+char gInterludeWaitWho[0x100];      // wait: who
+char gInterludeWaitExcept[0x100];      // wait: except
+ValVec3 gInterludeTeleportPoint;
 ValVec3 lbl_8043848C;
 ValVec3 lbl_80438498;
 char lbl_804384A8[0x100];      // think: who
 char lbl_804385A8[0x100];      // think: except
 extern "C" u8 lbl_80337474[];         // debug key table
 
-static const char* const lbl_80562950 = "debug\0camera\0effect\0sound\0teleport\0think\0wait\0text\0\0\0\0";
-static const char* const lbl_80562954 = "world_pt\0entry\0start";
-static const char* const lbl_80562958 = "park\0line\0target\0follow\0line_follow\0donut";
-static const char* const lbl_8056295C = "cross_pt";
-static const char* const lbl_80562960 = "speech\0music";
-static const char* const lbl_80562964 = "world\0start\0car\0\0\0\0";
-static const char* const lbl_80562968 = "linear\0hermite\0\0\0\0";
+static const char* const gInterludeEventTypeNames = "debug\0camera\0effect\0sound\0teleport\0think\0wait\0text\0\0\0\0";
+static const char* const gInterludeWhereNames = "world_pt\0entry\0start";
+static const char* const gInterludeHowNames = "park\0line\0target\0follow\0line_follow\0donut";
+static const char* const gInterludeWhatNames = "cross_pt";
+static const char* const gInterludeSoundTypeNames = "speech\0music";
+static const char* const gInterludeCameraTypeNames = "world\0start\0car\0\0\0\0";
+static const char* const gInterludeInterpTypeNames = "linear\0hermite\0\0\0\0";
 
 // IFrame: common.h's PlainValMatrix.
 struct IQuat {
@@ -397,7 +397,7 @@ struct IQuat {
 };
 
 extern "C" double sqrt(double x);
-extern "C" void fn_8012F57C(IQuat* out, IQuat* a, IQuat* b, f32 t);  // slerp
+extern "C" void QuatSlerp(IQuat* out, IQuat* a, IQuat* b, f32 t);  // slerp
 
 static inline void RotToQuat(const Mat3* r, IQuat* q) {
     const f32(*m)[3] = (const f32(*)[3])r;
@@ -415,7 +415,7 @@ static inline void RotToQuat(const Mat3* r, IQuat* q) {
         q->z = (m[0][1] - m[1][0]) * s;
     } else {
         // The largest diagonal entry picks the axis. Retail reads m[0][0] and m[1][1] again here, which MWCC does
-        // only through a pointer that is not const (interlude fn_801C6E40 EXACT, 2026-11-17); one helper with m
+        // only through a pointer that is not const (interlude AddInterludeCameraEvent EXACT, 2026-11-17); one helper with m
         // declared before v/i/j/k, not a nested one.
         f32 (*a)[3] = (f32(*)[3])r;
         v = &q->x;
@@ -467,19 +467,19 @@ static inline void QuatToFrame(PlainValMatrix* f, const IQuat* q) {
 
 extern "C" {
 
-int fn_801C3B7C(const void* a, const void* b);
-f32 fn_801C3450(f32 t);
-u32 fn_801C3524(const char* who);
-void fn_801C3D88(const char* name);
-void fn_801C7254(Mat3* m);
-void fn_801C855C(void);
-void fn_801C957C(int on);
-void fn_801C9920(const InterludeEvent* e, int fd);
-const char* fn_801C98F4(const char* s, int n);
+int CompareInterludeEvents(const void* a, const void* b);
+f32 TruncateToHundredths(f32 t);
+u32 ParseWhoName(const char* who);
+void LoadInterlude(const char* name);
+void TransposeMat3(Mat3* m);
+void BuildInterludeEditorMenus(void);
+void SetInterludeTextInput(int on);
+void WriteInterludeEvent(const InterludeEvent* e, int fd);
+const char* GetNthPackedString(const char* s, int n);
 void fn_801C94B8(int x, int y, const char* s, int color);
-void fn_801CA1C4(const InterludeEvent* e, int x, int y, int h);
+void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h);
 
-f32 fn_801C2F58(int n, f32 x) {
+f32 PowInt(int n, f32 x) {
     f32 r = 1.0f;
     for (int i = 0; i < n; i++) {
         r *= x;
@@ -490,36 +490,36 @@ f32 fn_801C2F58(int n, f32 x) {
 // Blends two camera frames: orientation through quaternion slerp, position linearly.
 
 
-void fn_801C2FF4(PlainValMatrix* out, const PlainValMatrix* a, const PlainValMatrix* b, f32 t) {
+void BlendInterludeCameras(PlainValMatrix* out, const PlainValMatrix* a, const PlainValMatrix* b, f32 t) {
     IQuat qa;
     IQuat qb;
     IQuat q;
     ValVec3 pos;
     FrameToQuat(a, &qa);
     FrameToQuat(b, &qb);
-    fn_8012F57C(&q, &qa, &qb, t);
+    QuatSlerp(&q, &qa, &qb, t);
     QuatToFrame(out, &q);
     pos.Set(Lerp(a->origin.x, b->origin.x, t), Lerp(a->origin.y, b->origin.y, t), Lerp(a->origin.z, b->origin.z, t));
     out->origin = pos;
 }
 
 // Rounds to hundredths.
-f32 fn_801C3450(f32 t) {
-    f32 d = fn_801C2F58(2, 10.0f);
-    return (f32)(int)(t * fn_801C2F58(2, 10.0f)) / d;
+f32 TruncateToHundredths(f32 t) {
+    f32 d = PowInt(2, 10.0f);
+    return (f32)(int)(t * PowInt(2, 10.0f)) / d;
 }
 
-int fn_801C34CC(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
+int FloatsNearlyEqual(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
 
-f32 fn_801C34F4(f32 x) { return 180.0f * x / 3.1415927f; }
+f32 RadiansToDegrees(f32 x) { return 180.0f * x / 3.1415927f; }
 
 int fn_801C3508(u32 mask, int i) { return (mask & (1 << i)) != 0; }
 
-f32 lbl_8055A958 = 30.0f;  // interlude duration
+f32 gInterludeDuration = 30.0f;  // interlude duration
 
 // A "who" name to a car mask: nobody, all, last, first, player, the eve leader, even or odd lineup
 // slots, or a lineup index (counted from the end when negative).
-u32 fn_801C3524(const char* who) {
+u32 ParseWhoName(const char* who) {
     if (strcmp(who, "nobody") == 0) {
         return 0;
     }
@@ -527,27 +527,27 @@ u32 fn_801C3524(const char* who) {
         return 0xFFFFFFFF;
     }
     if (strcmp(who, "last") == 0) {
-        return 1 << (lbl_8055E804 - 1);
+        return 1 << (gInterludeCarCount - 1);
     }
     if (strcmp(who, "0") == 0 || strcmp(who, "first") == 0) {
         return 1;
     }
     if (strcmp(who, "player") == 0) {
-        return 1 << fn_80179630(0);
+        return 1 << GetPlayerCarIndex(0);
     }
     if (strcmp(who, "eve_leader") == 0) {
         return 1 << lbl_8055E808;
     }
     if (strcmp(who, "even") == 0) {
         u32 mask = 0;
-        for (int i = 0; i < lbl_8055E804; i += 2) {
+        for (int i = 0; i < gInterludeCarCount; i += 2) {
             mask |= 1 << i;
         }
         return mask;
     }
     if (strcmp(who, "odd") == 0) {
         u32 mask = 0;
-        for (int i = 1; i < lbl_8055E804; i += 2) {
+        for (int i = 1; i < gInterludeCarCount; i += 2) {
             mask |= 1 << i;
         }
         return mask;
@@ -557,13 +557,13 @@ u32 fn_801C3524(const char* who) {
         return 1 << n;
     }
     if (n < 0) {
-        return 1 << (lbl_8055E804 - n);
+        return 1 << (gInterludeCarCount - n);
     }
-    fn_802E30C8("interlude: bad who %s", who);
+    DebugPrint("interlude: bad who %s", who);
     return 0;
 }
 
-u32 fn_801C3954(const char* list) {
+u32 ParseWhoList(const char* list) {
     char buf[256];
     strcpy(buf, list);
     char* start = buf;
@@ -578,7 +578,7 @@ u32 fn_801C3954(const char* list) {
             done = 1;
         }
         *p = '\0';
-        mask |= fn_801C3524(start);
+        mask |= ParseWhoName(start);
         if (done) {
             break;
         }
@@ -587,8 +587,8 @@ u32 fn_801C3954(const char* list) {
     return mask;
 }
 
-int fn_801C3A00(u32 mask) {
-    for (int i = 0; i < lbl_8055E804; i++) {
+int GetSingleCarFromMask(u32 mask) {
+    for (int i = 0; i < gInterludeCarCount; i++) {
         if (mask == (1 << i)) {
             return i;
         }
@@ -597,7 +597,7 @@ int fn_801C3A00(u32 mask) {
 }
 
 void fn_801C3A3C(CarPlace* p, f32 h, f32 yaw) {
-    Track* t = fn_80178C9C();
+    Track* t = GetUtilCenterline();
     TrackNode* n;
     for (n = t->list->first; n && n->skip; n = n->next) {
     }
@@ -612,20 +612,20 @@ void fn_801C3A3C(CarPlace* p, f32 h, f32 yaw) {
     Mat3Mul(&p->place.Mat(), &r, &p->place.Mat());
 }
 
-void fn_801C3AF8(void* a, void* b, f32 ang) {
+void PlaceCarWithYaw(void* a, void* b, f32 ang) {
     f32 dir[2];
     f32 c = cos(ang);
     dir[0] = sin(ang);
     dir[1] = c;
-    fn_801B7C8C(a, b, dir);
+    PlaceCarOnGround(a, b, dir);
 }
 
-f32 fn_801C3B6C(void) {
-    f32 t = lbl_8055E3C8;
+f32 GetInterludeTime(void) {
+    f32 t = gPhysicsTime;
     return lbl_8055E7E4 + t;
 }
 
-int fn_801C3B7C(const void* pa, const void* pb) {
+int CompareInterludeEvents(const void* pa, const void* pb) {
     const InterludeEvent* a = (const InterludeEvent*)pa;
     const InterludeEvent* b = (const InterludeEvent*)pb;
     if (b->time < -1.0f) {
@@ -634,7 +634,7 @@ int fn_801C3B7C(const void* pa, const void* pb) {
     if (a->time < -1.0f) {
         return 1;
     }
-    if (fn_801C34CC(a->time, b->time)) {
+    if (FloatsNearlyEqual(a->time, b->time)) {
         return a->order - b->order;
     }
     if (a->time < b->time) {
@@ -643,31 +643,31 @@ int fn_801C3B7C(const void* pa, const void* pb) {
     return 1;
 }
 
-void fn_801C3C14(int i) {
-    memset(&lbl_8055E7F8[i], 0, sizeof(InterludeEvent));
-    lbl_8055E7F8[i].time = -999.0f;
-    qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
-    lbl_8055E7F0--;
+void RemoveInterludeEvent(int i) {
+    memset(&gInterludeActionList[i], 0, sizeof(InterludeEvent));
+    gInterludeActionList[i].time = -999.0f;
+    qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
+    gInterludeEventCount--;
 }
 
-InterludeEvent* fn_801C3C80(void) {
-    InterludeEvent* e = &lbl_8055E7F8[lbl_8055E7F0++];
+InterludeEvent* AddInterludeEvent(void) {
+    InterludeEvent* e = &gInterludeActionList[gInterludeEventCount++];
     if (lbl_8055E80D) {
-        e->time = lbl_8055E810;
+        e->time = gInterludeGlobalEventTime;
     } else {
-        e->time = fn_801C3450(fn_801C3B6C());
+        e->time = TruncateToHundredths(GetInterludeTime());
     }
     int order = 0;
-    for (int i = 0; i < lbl_8055E7F0 - 1; i++) {
-        if (fn_801C34CC(e->time, lbl_8055E7F8[i].time) && lbl_8055E7F8[i].order > order) {
-            order = lbl_8055E7F8[i].order;
+    for (int i = 0; i < gInterludeEventCount - 1; i++) {
+        if (FloatsNearlyEqual(e->time, gInterludeActionList[i].time) && gInterludeActionList[i].order > order) {
+            order = gInterludeActionList[i].order;
         }
     }
     e->order = order + 1;
     return e;
 }
 
-ValueNodeV* fn_801C3D5C(void) { return (ValueNodeV*)GetEvent(fn_801769CC()->event)->node; }
+ValueNodeV* GetInterludeEventNode(void) { return (ValueNodeV*)GetEvent(fn_801769CC()->event)->node; }
 
 // An enum key, or def when the node does not have it.
 static inline int GetEnumOr(ValueNode* n, const char* key, const char* names, int def) {
@@ -751,7 +751,7 @@ static inline void SetRow3(f32* row, f32 x, f32 y, f32 z) {
 }
 
 // The rotation of angle |v| about v, written row by row: the form that is exact for the event loader. The
-// camera turn in fn_801C5B68 still uses AxisAngleToRot above (this body gives it fewer differing rows, 234 -> 178,
+// camera turn in ApplyInterludeCamera still uses AxisAngleToRot above (this body gives it fewer differing rows, 234 -> 178,
 // but a lower objdiff score); the two are one function in the original.
 static inline void AxisAngleRows(Mat3* m, const ValVec3& v) {
     f32 ang = PSVECMag((const Vec*)&v);
@@ -803,35 +803,35 @@ struct XV3 : ValVec3 {
     }
 };
 
-void fn_801C3D88(const char* name) {
-    memset(lbl_8055E7F8, 0, 64 * sizeof(InterludeEvent));
+void LoadInterlude(const char* name) {
+    memset(gInterludeActionList, 0, 64 * sizeof(InterludeEvent));
     for (int i = 0; i < 64; i++) {
-        lbl_8055E7F8[i].time = -999.0f;
+        gInterludeActionList[i].time = -999.0f;
     }
     f32 last = 0.0f;
     lbl_8055E808 = 0;
-    lbl_8055E7F0 = 0;
-    if (!fn_8012C33C(name)) {
-        fn_802E30C8("interlude: can't find %s", name);
+    gInterludeEventCount = 0;
+    if (!ResourceExists(name)) {
+        DebugPrint("interlude: can't find %s", name);
         fn_802E317C("Interlude: Couldn't find interlude file %s!!!", name);
         return;
     }
-    ValueTable* vt = fn_80131808(name);
+    ValueTable* vt = LoadValueTable(name);
     const char* table = lbl_8055E814 ? (const char*)lbl_8055E814
-                        : fn_801C3D5C()->Has("interlude_name") ? fn_801C3D5C()->GetValue("interlude_name")
+                        : GetInterludeEventNode()->Has("interlude_name") ? GetInterludeEventNode()->GetValue("interlude_name")
                                                                : GetEventTypeName(fn_801769CC()->type);
     if (!vt->HasChild(table)) {
-        fn_802E30C8("interlude: can't find %s", table);
+        DebugPrint("interlude: can't find %s", table);
         table = "default";
     }
     if (!vt->HasChild(table)) {
-        fn_802E30C8("interlude: can't find %s", table);
-        fn_80131818(vt);
+        DebugPrint("interlude: can't find %s", table);
+        FreeValueTable(vt);
         fn_802E317C("Interlude: Couldn't find interlude %s in val file %s!!!", table, name);
         return;
     }
     ValueNode* root = vt->FindChild(table);
-    lbl_8055A958 = root->GetFloat("duration");
+    gInterludeDuration = root->GetFloat("duration");
     int order = 0;
     for (int i = 0;; i++) {
         ValueNode* n = root->GetChildAt(i);
@@ -841,15 +841,15 @@ void fn_801C3D88(const char* name) {
         if (strcmp(n->GetName(), "action") != 0) {
             continue;
         }
-        if (lbl_8055E7F0 >= 64) {
+        if (gInterludeEventCount >= 64) {
             fn_802E317C("intrlude: too many events!");
         }
-        InterludeEvent* e = &lbl_8055E7F8[lbl_8055E7F0++];
-        int type = n->GetEnum("type", lbl_80562950);
+        InterludeEvent* e = &gInterludeActionList[gInterludeEventCount++];
+        int type = n->GetEnum("type", gInterludeEventTypeNames);
         e->type = type;
-        e->time = fn_801C3450(n->GetFloat("t", last));
-        e->time = fn_801C3450(e->time + n->GetFloat("dt", 0.0f));
-        if (!fn_801C34CC(e->time, last)) {
+        e->time = TruncateToHundredths(n->GetFloat("t", last));
+        e->time = TruncateToHundredths(e->time + n->GetFloat("dt", 0.0f));
+        if (!FloatsNearlyEqual(e->time, last)) {
             order = 0;
         }
         order = e->order = n->GetInt("order", order + 1);
@@ -871,11 +871,11 @@ void fn_801C3D88(const char* name) {
             AxisAngleRows(&c->rot, dir);
             c->v = n->GetVec3Or("v", XV3(0.0f, 0.0f, 0.0f));
             c->av = n->GetVec3Or("av", XV3(0.0f, 0.0f, 0.0f));
-            c->end = fn_801C3450(c->time + n->GetFloat("duration", 9999.0f));
+            c->end = TruncateToHundredths(c->time + n->GetFloat("duration", 9999.0f));
             c->accel = n->GetBool("accel", 1);
-            c->target = fn_801C3A00(fn_801C3954(n->GetString("who", "nobody")));
-            c->camType = GetEnumOr(n, "camera_type", lbl_80562964, 0);
-            c->interpType = GetEnumOr(n, "interp_type", lbl_80562968, 1);
+            c->target = GetSingleCarFromMask(ParseWhoList(n->GetString("who", "nobody")));
+            c->camType = GetEnumOr(n, "camera_type", gInterludeCameraTypeNames, 0);
+            c->interpType = GetEnumOr(n, "interp_type", gInterludeInterpTypeNames, 1);
             c->interpTime = n->GetFloat("interp_time", 0.0f);
             break;
         }
@@ -884,7 +884,7 @@ void fn_801C3D88(const char* name) {
         case 3: {
             SoundEvent* s = (SoundEvent*)e;
             s->sample = n->GetInt("sample", -1);
-            s->soundType = GetEnumOr(n, "sound_type", lbl_80562960, 0);
+            s->soundType = GetEnumOr(n, "sound_type", gInterludeSoundTypeNames, 0);
             s->overlap = n->GetBool("overlap", 1);
             s->imm = n->GetBool("immediate", 0);
             break;
@@ -893,10 +893,10 @@ void fn_801C3D88(const char* name) {
             TeleportEvent* t = (TeleportEvent*)e;
             t->speed = n->GetFloat("speed", 0.0f);
             strcpy(t->who, n->GetString("who", "all"));
-            t->mask = fn_801C3954(t->who);
+            t->mask = ParseWhoList(t->who);
             strcpy(t->except, n->GetString("except", "nobody"));
-            t->mask &= ~fn_801C3954(t->except);
-            t->where = n->GetEnum("where", lbl_80562954);
+            t->mask &= ~ParseWhoList(t->except);
+            t->where = n->GetEnum("where", gInterludeWhereNames);
             switch (t->where) {
             case 1:
                 t->pt.x = n->GetFloat("offset", 0.0f);
@@ -925,10 +925,10 @@ void fn_801C3D88(const char* name) {
         case 5: {
             ThinkEvent* t = (ThinkEvent*)e;
             strcpy(t->who, n->GetString("who", "all"));
-            t->mask = fn_801C3954(t->who);
+            t->mask = ParseWhoList(t->who);
             strcpy(t->except, n->GetString("except", "nobody"));
-            t->mask &= ~fn_801C3954(t->except);
-            t->kind = n->GetEnum("how", lbl_80562958);
+            t->mask &= ~ParseWhoList(t->except);
+            t->kind = n->GetEnum("how", gInterludeHowNames);
             t->speed = n->GetFloat("speed", 0.0f);
             t->x = n->GetFloat("lat", 0.0f);
             t->z = n->GetFloat("lon", 0.0f);
@@ -942,11 +942,11 @@ void fn_801C3D88(const char* name) {
         }
         case 6: {
             WaitEvent* w = (WaitEvent*)e;
-            w->kind = n->GetEnum("what", lbl_8056295C);
+            w->kind = n->GetEnum("what", gInterludeWhatNames);
             strcpy(w->who, n->GetString("who", "all"));
-            w->mask = fn_801C3954(w->who);
+            w->mask = ParseWhoList(w->who);
             strcpy(w->except, n->GetString("except", "nobody"));
-            w->mask &= ~fn_801C3954(w->except);
+            w->mask &= ~ParseWhoList(w->except);
             switch (w->kind) {
             case 0: {
                 w->pt = n->GetVec3("pt");  // a plain temporary (retail: below the bound results)
@@ -969,42 +969,42 @@ void fn_801C3D88(const char* name) {
             break;
         }
     }
-    fn_802E30C8("intrlude: %d events", lbl_8055E7F0);
-    fn_80131818(vt);
+    DebugPrint("intrlude: %d events", gInterludeEventCount);
+    FreeValueTable(vt);
 }
 
-void fn_801C4AD0(void) {
+void ClearInterludeState(void) {
     lbl_8055E7E9 = 0;
     lbl_8055E7E8 = 0;
-    lbl_8055E7E2 = 0;
+    gInterludeActive = 0;
     lbl_8055E7E3 = 0;
-    lbl_8055E7F0 = 0;
-    lbl_8055E804 = 0;
+    gInterludeEventCount = 0;
+    gInterludeCarCount = 0;
     lbl_8055E808 = 0;
     lbl_8055E7E4 = 0.0f;
     lbl_80437E24.time = -999.0f;
     lbl_80437E24.title = 0;
-    void fn_801C9834(void);
-    fn_801C9834();
+    void InitInterludeMenus(void);
+    InitInterludeMenus();
 }
 
-void fn_801C4B10(void) {
-    for (lbl_8055E804 = 0; fn_8017960C(lbl_8055E804); lbl_8055E804++) {
+void InitInterlude(void) {
+    for (gInterludeCarCount = 0; GetRaceCarRec(gInterludeCarCount); gInterludeCarCount++) {
     }
-    lbl_8055E7F8 = new ("action_list") InterludeEvent[64];
-    fn_801C3D88("intrlude.val");
+    gInterludeActionList = new ("action_list") InterludeEvent[64];
+    LoadInterlude("intrlude.val");
 }
 
-void fn_801C4B74(void) {
+void FreeInterludeActionList(void) {
     void fn_801C98F0(void);
     fn_801C98F0();
-    if (lbl_8055E7F8) {
-        delete[] lbl_8055E7F8;
-        lbl_8055E7F8 = 0;
+    if (gInterludeActionList) {
+        delete[] gInterludeActionList;
+        gInterludeActionList = 0;
     }
 }
 
-void fn_801C4BAC(void) {
+void ResetInterlude(void) {
     lbl_8055E800 = 0;
     lbl_8055E7FC = 1;
     lbl_8055E7E8 = 0;
@@ -1040,17 +1040,17 @@ void fn_801C4BAC(void) {
     s->prevFov = 1.5707964f;
     lbl_80437E24.time = -999.0f;
     lbl_80437E24.title = 0;
-    if (lbl_8055E7F0 == 0) {
-        lbl_8055E7E2 = 0;
+    if (gInterludeEventCount == 0) {
+        gInterludeActive = 0;
     } else {
         if (lbl_8055E7E9) {
             fn_8020C8FC();
             fn_8020C8F8();
             lbl_8055E7E9 = 0;
         }
-        if ((lbl_8055E7E2 = (fn_801769A8() >> 14) & 1) != 0) {
+        if ((gInterludeActive = (GetPhysicsFlags() >> 14) & 1) != 0) {
             memset(lbl_80437E30, 0, 0xA0);
-            fn_8017960C(fn_80179630(0));
+            GetRaceCarRec(GetPlayerCarIndex(0));
         }
     }
 }
@@ -1125,7 +1125,7 @@ void fn_8018ADBC(ICar* car, f32 v);  // brake
 void fn_8018ADC4(ICar* car, f32 v);
 void fn_8018ADCC(ICar* car, f32 v);
 void fn_8018ADEC(ICar* car);
-void fn_80135B9C(LineFollower* f, f32 d, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
+void SampleIdealLineAhead(LineFollower* f, f32 d, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
 f32 fn_80139030(IMotion* m);
 }
 
@@ -1138,20 +1138,20 @@ struct RaceLen {
 };
 
 extern "C" {
-void fn_80176A00(int on);
-int fn_801E8838(void);
-int fn_80202B00(void);
+void SetPhysicsSpeedMode(int on);
+int GetWorldFadeAlpha(void);
+int CountLoadingTerChunks(void);
 void fn_80179758(const char* fmt, ...);
 s32 fn_80179318(void);
 void fn_80176858(void);
 void fn_80129360(u32 sample, int a);
 void fn_8020C8F4(u32 sample);
 int CarTypeIsReal(s32 player, int a);
-void fn_801B8100(Respawn* pose, int car, s32 player);
-f32 fn_80139048(void);
-RaceLen* fn_80137C54(int i);
+void InitCarStart(Respawn* pose, int car, s32 player);
+f32 GetAiCarHalfLength(void);
+RaceLen* GetLeague(int i);
 void fn_801B8048(CarPlace* p, LineFollower* line, f32 lat, f32 along);
-void fn_801B8E28(int car);
+void ResetTrailer(int car);
 }
 
 // Name unproven.
@@ -1173,40 +1173,40 @@ static inline void CopyCameraEventRotation(CamPlay* p, const CamEvent* c) {
 
 void debug_event(void) {
     if (lbl_8055E7E1) {
-        fn_801769E0();
+        PausePhysics();
         lbl_8055E7E1 = 0;
     }
-    if (!lbl_8055E7E2) {
+    if (!gInterludeActive) {
         lbl_8055E7E3 = 0;
         return;
     }
-    f32 t = fn_801C3B6C();
-    if (t > lbl_8055A958) {
+    f32 t = GetInterludeTime();
+    if (t > gInterludeDuration) {
         if (!lbl_8055E7E3) {
             lbl_8055E7E3 = 1;
-            fn_802E30C8("====== INTERLUDE: DONE at %1.1f! =======", t);
-            fn_80176780(0x8102, 0);
+            DebugPrint("====== INTERLUDE: DONE at %1.1f! =======", t);
+            StartPhysicsMode(0x8102, 0);
         }
         return;
     }
     lbl_8055E7E3 = 0;
-    fn_80176A00(1);
+    SetPhysicsSpeedMode(1);
     if (lbl_8055E7E8) {
-        lbl_8055E7E8 = fn_801E8838() != 0;
+        lbl_8055E7E8 = GetWorldFadeAlpha() != 0;
     }
     CarPlace place;
     CarPlace* pl;
     int blocked = 0;
-    if (lbl_8055E7FC && lbl_8055E800 > 4 && !fn_80202B00()) {
-        fn_802E30C8("interlude: reset completed");
+    if (lbl_8055E7FC && lbl_8055E800 > 4 && !CountLoadingTerChunks()) {
+        DebugPrint("interlude: reset completed");
         lbl_8055E7FC = 0;
     }
     if (lbl_8055E7FC) {
-        lbl_8055E7E4 = -lbl_8055E3C8;
+        lbl_8055E7E4 = -gPhysicsTime;
     }
     pl = &place;
-    while (!blocked && lbl_8055E7F4 < lbl_8055E7F0) {
-        InterludeEvent* e = &lbl_8055E7F8[lbl_8055E7F4];
+    while (!blocked && lbl_8055E7F4 < gInterludeEventCount) {
+        InterludeEvent* e = &gInterludeActionList[lbl_8055E7F4];
         if (!(t >= e->time)) {
             break;
         }
@@ -1217,9 +1217,9 @@ void debug_event(void) {
             switch (w->kind) {
             case 0:
                 blocked = 1;
-                for (int i = 0; i < lbl_8055E804; i++) {
+                for (int i = 0; i < gInterludeCarCount; i++) {
                     if (fn_801C3508(w->mask, i)) {
-                        ICar* car = (ICar*)fn_8017960C(i);
+                        ICar* car = (ICar*)GetRaceCarRec(i);
                         if (car) {
                             ValVec3 d;
                             d.x = car->frame.origin.x - w->pt.x;
@@ -1240,7 +1240,7 @@ void debug_event(void) {
         }
         case 0: {
             DebugEvent* d = (DebugEvent*)e;
-            fn_802E30C8("debug_event: %s", d->msg);
+            DebugPrint("debug_event: %s", d->msg);
             fn_80179758("%s", d->msg);
             break;
         }
@@ -1284,7 +1284,7 @@ void debug_event(void) {
                 fn_80129360(snd->sample, 0);
                 break;
             case 1:
-                fn_802E30C8("interlude: song %u (I:%d, O:%d)", snd->sample, snd->imm, snd->overlap);
+                DebugPrint("interlude: song %u (I:%d, O:%d)", snd->sample, snd->imm, snd->overlap);
                 if (snd->imm) {
                     fn_8020C8FC();
                 }
@@ -1306,11 +1306,11 @@ void debug_event(void) {
             TeleportEvent* tp = (TeleportEvent*)e;
             int k = 0;
             int i;
-            for (i = 0; i < lbl_8055E804; i++) {
-                if (!fn_801C3508(tp->mask, i) || !CarTypeIsReal(((ICar*)fn_8017960C(i))->player, 0)) {
+            for (i = 0; i < gInterludeCarCount; i++) {
+                if (!fn_801C3508(tp->mask, i) || !CarTypeIsReal(((ICar*)GetRaceCarRec(i))->player, 0)) {
                     continue;
                 }
-                ICar* car = (ICar*)fn_8017960C(i);
+                ICar* car = (ICar*)GetRaceCarRec(i);
                 if (!car) {
                     break;
                 }
@@ -1323,7 +1323,7 @@ void debug_event(void) {
                     V2 pt;
                     pt.x = tp->pt.x + tp->offset.x * (f32)k;
                     pt.y = tp->pt.y + tp->offset.y * (f32)k;
-                    fn_801C3AF8(pl, &pt, tp->yaw);
+                    PlaceCarWithYaw(pl, &pt, tp->yaw);
                     break;
                 }
                 case 2: {
@@ -1331,10 +1331,10 @@ void debug_event(void) {
                     ValPoint off = *(const ValPoint*)&tp->pt;
                     if (fn_801769CC()->type & 0x100) {
                         Respawn pose = car->pose;
-                        fn_801B8100(&pose, i, car->player);
+                        InitCarStart(&pose, i, car->player);
                         place = pose;
                     } else if (fn_801769CC()->type & 0x100) {
-                        f32 spacing = 0.61f + (fn_80137C54(-1)->len + fn_80139048());
+                        f32 spacing = 0.61f + (GetLeague(-1)->len + GetAiCarHalfLength());
                         fn_801B8048(pl, fn_801B2ED0(i)->Follower(), 0.0f, off.y + -spacing * (f32)k);
                     } else {
                         ValMatrix f;
@@ -1357,7 +1357,7 @@ void debug_event(void) {
                         V2 pt;
                         pt.y = f.origin.z;
                         pt.x = f.origin.x;
-                        fn_801C3AF8(pl, &pt, yaw);
+                        PlaceCarWithYaw(pl, &pt, yaw);
                     }
                     break;
                 }
@@ -1371,7 +1371,7 @@ void debug_event(void) {
                 place.vel.z = place.place.basis[2].z * spd;
                 ((CarBody*)car)->SetState((const BodyState*)&place);
                 if (CarTypeIsReal(car->player, 0) && (fn_801769CC()->type & 0x1400)) {
-                    fn_801B8E28(i);
+                    ResetTrailer(i);
                 }
                 k++;
             }
@@ -1380,7 +1380,7 @@ void debug_event(void) {
         case 5: {
             ThinkEvent* th = (ThinkEvent*)e;
             AIOrder* o = lbl_80437E30;
-            for (int i = 0; i < lbl_8055E804; o++, i++) {
+            for (int i = 0; i < gInterludeCarCount; o++, i++) {
                 if (fn_801C3508(th->mask, i)) {
                     o->kind = th->kind;
                     o->param = th->param;
@@ -1395,11 +1395,11 @@ void debug_event(void) {
             TextEvent* tx = (TextEvent*)e;
             lbl_80437E24.title = tx->text;
             lbl_80437E24.text = tx->title;
-            lbl_80437E24.time = lbl_8055E3C8;
+            lbl_80437E24.time = gPhysicsTime;
             break;
         }
         default:
-            fn_802E30C8("interlude: unhandled event type %d", e->type);
+            DebugPrint("interlude: unhandled event type %d", e->type);
             break;
         }
         if (blocked) {
@@ -1411,12 +1411,12 @@ void debug_event(void) {
 }
 
 // Drives the AI cars by their standing orders while an interlude runs.
-void fn_801C56AC(void) {
+void UpdateInterludeAiOrders(void) {
     f32 orderSpeed;
-    if (lbl_8055E7E2) {
+    if (gInterludeActive) {
         AIOrder* o = lbl_80437E30;
         for (int i = 0; i < 8; i++, o++) {
-            ICar* car = (ICar*)fn_8017960C(i);
+            ICar* car = (ICar*)GetRaceCarRec(i);
             if (!car) {
                 return;
             }
@@ -1436,7 +1436,7 @@ void fn_801C56AC(void) {
                 if (o->param > 1) {
                     ahead = o->param;
                 }
-                ICar* lead = (ICar*)fn_8017960C((i + lbl_8055E804 - ahead) % lbl_8055E804);
+                ICar* lead = (ICar*)GetRaceCarRec((i + gInterludeCarCount - ahead) % gInterludeCarCount);
                 if (o->kind == 2) {
                     tgt.x = o->x;
                     tgt.y = o->z;
@@ -1446,7 +1446,7 @@ void fn_801C56AC(void) {
                         d = 5.0f;
                     }
                     V2 dir;
-                    fn_80135B9C(line, d, &tgt, &dir, 0, 0);
+                    SampleIdealLineAhead(line, d, &tgt, &dir, 0, 0);
                     f32 k = o->x;
                     tgt.x += dir.x * k;
                     tgt.y += dir.y * k;
@@ -1516,7 +1516,7 @@ void fn_801C56AC(void) {
     }
 }
 
-int fn_801C5B60(void) { return lbl_8055E7E2; }
+int IsInterludePlaying(void) { return gInterludeActive; }
 
 // A camera view handed to the camera manager (0xE0 bytes).
 struct CamView : PlainValMatrix {  // rot at 0x0, pos at 0x24
@@ -1544,7 +1544,7 @@ struct CamListen {
 
 extern "C++" f32 Dot(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C" {
-void fn_801BFD34(ValVec3* out, const ValVec3* p, const ValMatrix* m);
+void TransformPointByMtx(ValVec3* out, const ValVec3* p, const ValMatrix* m);
 void fn_8020655C(CamListen* l, int a);
 }
 
@@ -1612,22 +1612,22 @@ static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     acc->y += d.y;
     acc->z += d.z;
 }
-// The current camera (lbl_80499050) seen as a pose. No local pointer is kept for it in fn_801C5B68: retail forms
+// The current camera (lbl_80499050) seen as a pose. No local pointer is kept for it in ApplyInterludeCamera: retail forms
 // the address after the source table's, as a temporary.
 static inline PlainValMatrix* CurCamPose(void) { return (PlainValMatrix*)&lbl_80499050; }
 
-int fn_801C5B68(CamView* v, int idx) {
+int ApplyInterludeCamera(CamView* v, int idx) {
     if (idx == 0) {
         lbl_8055E800++;
     }
-    if (fn_801C5B60() && !lbl_8055E80C) {
+    if (IsInterludePlaying() && !lbl_8055E80C) {
         CurCamPose()->origin.x = lbl_80437D88.play.origin.x;
         CurCamPose()->origin.y = lbl_80437D88.play.origin.y;
         CurCamPose()->origin.z = lbl_80437D88.play.origin.z;
         CurCamPose()->Mat() = lbl_80437D88.play.rot;
-        lbl_8055F47C = lbl_80437D88.play.fov;
+        gCameraFov = lbl_80437D88.play.fov;
     }
-    if (!fn_801C5B60() || lbl_8055E80C) {
+    if (!IsInterludePlaying() || lbl_8055E80C) {
         return 0;
     }
     if (!lbl_8055E818) {
@@ -1637,17 +1637,17 @@ int fn_801C5B68(CamView* v, int idx) {
         lbl_8055E819 = 1;
     }
     memset(v, 0, sizeof(CamView));
-    int car = fn_80179630(idx);
+    int car = GetPlayerCarIndex(idx);
     if (lbl_80437D88.play.target >= 0) {
         car = lbl_80437D88.play.target;
     }
-    ICar* c = (ICar*)fn_8017960C(car);
+    ICar* c = (ICar*)GetRaceCarRec(car);
     v->flags |= 5;
     f32 dt;
-    if (fn_801C3B6C() > lbl_80437D88.play.end) {
+    if (GetInterludeTime() > lbl_80437D88.play.end) {
         dt = lbl_80437D88.play.end - lbl_80437D88.play.start;
     } else {
-        dt = fn_801C3B6C() - lbl_80437D88.play.start;
+        dt = GetInterludeTime() - lbl_80437D88.play.start;
     }
     f32 len = lbl_80437D88.play.end - lbl_80437D88.play.start;
     if (len > 0.1f) {
@@ -1703,7 +1703,7 @@ int fn_801C5B68(CamView* v, int idx) {
             break;
         }
         if (lbl_80437D88.play.camType != 1) {
-            fn_801BFD34(&v->origin, &rel.origin, &f);
+            TransformPointByMtx(&v->origin, &rel.origin, &f);
             Mat3Mul(&v->Mat(), &rel.Mat(), &f.Mat());
         } else {
             v->origin = f.origin;
@@ -1719,7 +1719,7 @@ int fn_801C5B68(CamView* v, int idx) {
         if (lbl_80437D88.play.interpType == 1) {
             u = Ease(u);
         }
-        fn_801C2FF4((PlainValMatrix*)v, (PlainValMatrix*)&lbl_80437D88.prev, (PlainValMatrix*)v, u);
+        BlendInterludeCameras((PlainValMatrix*)v, (PlainValMatrix*)&lbl_80437D88.prev, (PlainValMatrix*)v, u);
         lbl_80437D88.play.fov = lbl_80437D88.prevFov + u * (lbl_80437D88.play.fov - lbl_80437D88.prevFov);
     } else {
         lbl_80437D88.prev = *v;
@@ -1741,9 +1741,9 @@ int fn_801C5B68(CamView* v, int idx) {
     return 1;
 }
 
-void fn_801C6AD0(int* alpha) {
-    if (lbl_8055E7E2) {
-        f32 t = fn_801C3B6C();
+void ApplyInterludeFade(int* alpha) {
+    if (gInterludeActive) {
+        f32 t = GetInterludeTime();
         if (t < 1.0f) {
             f32 v = 255.0f * (1.0f - t);
             int a = *alpha;
@@ -1756,17 +1756,17 @@ void fn_801C6AD0(int* alpha) {
     }
 }
 
-void fn_801C6B70(void) {
+void UpdateInterludeMessage(void) {
     Message* msg = &lbl_80437E24;
     if (msg->time >= 0.0f) {
-        if (lbl_8055E3C8 < msg->time || lbl_8055E3C8 - msg->time > 10.0f) {
+        if (gPhysicsTime < msg->time || gPhysicsTime - msg->time > 10.0f) {
             lbl_80437E24.time = -999.0f;
             lbl_80437E24.title = 0;
             lbl_80437E24.text = 0;
         } else {
             const char* s = msg->text;
             if (strlen(s)) {
-                fn_8000FC8C(s);
+                DrawCenteredTextWithBackground(s);
             }
             s = lbl_80437E24.title;
             if (strlen(s)) {
@@ -1776,10 +1776,10 @@ void fn_801C6B70(void) {
     }
 }
 
-int fn_801C6C28(const ValVec3* p) {
+int FindCarNearPoint(const ValVec3* p) {
     int found = -1;
-    for (int i = 0; i < lbl_8055E804; i++) {
-        if (PSVECSquareDistance((const Vec*)(fn_8017960C(i) + 0x60), (const Vec*)p) < 2.25f) {
+    for (int i = 0; i < gInterludeCarCount; i++) {
+        if (PSVECSquareDistance((const Vec*)(GetRaceCarRec(i) + 0x60), (const Vec*)p) < 2.25f) {
             found = i;
             break;
         }
@@ -1789,18 +1789,18 @@ int fn_801C6C28(const ValVec3* p) {
 
 void fn_801C6CB0(void) {}
 
-void fn_801C6CB4(void) { fn_801C957C(1); }
+void fn_801C6CB4(void) { SetInterludeTextInput(1); }
 
-void fn_801C6CBC(void) { sprintf(lbl_804380F0, "%s %d", lbl_804380F0, fn_801C6C28(&lbl_80438268)); }
+void AppendPickedCarIndex(void) { sprintf(gInterludeInputLine, "%s %d", gInterludeInputLine, FindCarNearPoint(&gInterludeCursor)); }
 
-void fn_801C6D00(void) {
+void SetInterludeCameraHere(void) {
     lbl_804381F0 = lbl_80499050;
-    lbl_8055E834 = lbl_8055F47C;
+    lbl_8055E834 = gCameraFov;
 }
 
-void fn_801C6D94(void) {
+void SetInterludeDestination(void) {
     lbl_80438220 = lbl_80499050;
-    fn_801C957C(1);
+    SetInterludeTextInput(1);
 }
 
 // A rotation as axis * angle.
@@ -1833,9 +1833,9 @@ static inline void InitCameraEvent(CamEvent* e, PlainValMatrix* cur) {
         Mat3 inv;
         PlainValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
         inv = cur->Mat();
-        fn_801C7254(&inv);
+        TransposeMat3(&inv);
         Mat3Mul(&rel.Mat(), &((PlainValMatrix*)&lbl_80438220)->Mat(), &inv);
-        fn_80144CD0(&rel.origin, &((PlainValMatrix*)&lbl_80438220)->origin, (const f32*)cur);
+        InverseTransformPoint(&rel.origin, &((PlainValMatrix*)&lbl_80438220)->origin, (const f32*)cur);
         RotToAxisAngle(&rel.Mat(), &e->av);
         f32 inv1 = 1.0f / lbl_8055E830;
         e->av.x *= inv1;
@@ -1857,17 +1857,17 @@ static inline void InitCameraEvent(CamEvent* e, PlainValMatrix* cur) {
 
 // Add camera: a move from the current editor camera to the destination one over the transition time,
 // stored as linear and angular velocities in the current camera's frame.
-void fn_801C6E40(void) {
-    lbl_8055E830 = atof(lbl_804380F0);
-    CamEvent* e = (CamEvent*)fn_801C3C80();
+void AddInterludeCameraEvent(void) {
+    lbl_8055E830 = atof(gInterludeInputLine);
+    CamEvent* e = (CamEvent*)AddInterludeEvent();
     e->type = 1;
     InitCameraEvent(e, (PlainValMatrix*)&lbl_804381F0);
-    sprintf(lbl_80437FC0, "Camera added at %.2f seconds", e->time);
-    qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
-    fn_801C957C(0);
+    sprintf(gInterludeStatusLine, "Camera added at %.2f seconds", e->time);
+    qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
+    SetInterludeTextInput(0);
 }
 
-void fn_801C7254(Mat3* m) {
+void TransposeMat3(Mat3* m) {
     f32 s;
     s = m->m[0][1];
     m->m[0][1] = m->m[1][0];
@@ -1880,72 +1880,72 @@ void fn_801C7254(Mat3* m) {
     m->m[2][1] = s;
 }
 
-void fn_801C7288(void) { fn_801C957C(0); }
+void CancelInterludeEditorMenu(void) { SetInterludeTextInput(0); }
 
-void fn_801C7290(void) {
-    InterludeEvent* e = fn_801C3C80();
+void AddInterludeFadeEvent(void) {
+    InterludeEvent* e = AddInterludeEvent();
     e->type = 2;
-    sprintf(lbl_80437FC0, "Fadeout added at %.2f seconds", e->time);
-    qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
+    sprintf(gInterludeStatusLine, "Fadeout added at %.2f seconds", e->time);
+    qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
-void fn_801C72F0(void) {
-    TextEvent* e = (TextEvent*)fn_801C3C80();
+void AddInterludeTextEvent(void) {
+    TextEvent* e = (TextEvent*)AddInterludeEvent();
     e->type = 7;
-    strncpy(e->text, lbl_804380F0, 0x1FF);
-    sprintf(lbl_80437FC0, "Text message added at %.2f seconds", e->time);
-    qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
-    fn_801C957C(0);
+    strncpy(e->text, gInterludeInputLine, 0x1FF);
+    sprintf(gInterludeStatusLine, "Text message added at %.2f seconds", e->time);
+    qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
+    SetInterludeTextInput(0);
 }
 
-void fn_801C7374(void) { fn_801C957C(0); }
+void CancelInterludeMenu(void) { SetInterludeTextInput(0); }
 
-void fn_801C737C(void) { lbl_8055E839 = 1; }
+void OpenInterludeEventList(void) { lbl_8055E839 = 1; }
 
 void fn_801C7388(void) { lbl_8055E839 = 0; }
 
-void fn_801C7394(void) {
-    if (lbl_8055E7F0 > 0) {
-        fn_801C3C14(lbl_8055E828);
-        if (lbl_8055E828 > lbl_8055E7F0 - 1) {
-            lbl_8055E828 = lbl_8055E7F0 - 1;
+void DeleteSelInterludeEvent(void) {
+    if (gInterludeEventCount > 0) {
+        RemoveInterludeEvent(lbl_8055E828);
+        if (lbl_8055E828 > gInterludeEventCount - 1) {
+            lbl_8055E828 = gInterludeEventCount - 1;
         }
     }
 }
 
-void fn_801C73DC(void) {
+void MoveInterludeEventUp(void) {
     s32 sel = lbl_8055E828;
     int other = sel - 1;
-    int n = lbl_8055E7F0;
+    int n = gInterludeEventCount;
     if (n != 0 && other >= 0 && other < n) {
-        if (fn_801C34CC(lbl_8055E7F8[sel].time, lbl_8055E7F8[other].time)) {
-            InterludeEvent* b = &lbl_8055E7F8[other];
-            int t = lbl_8055E7F8[sel].order;
-            lbl_8055E7F8[sel].order = b->order;
+        if (FloatsNearlyEqual(gInterludeActionList[sel].time, gInterludeActionList[other].time)) {
+            InterludeEvent* b = &gInterludeActionList[other];
+            int t = gInterludeActionList[sel].order;
+            gInterludeActionList[sel].order = b->order;
             b->order = t;
-            qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
+            qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
         }
     }
 }
 
-void fn_801C7480(void) {
+void MoveInterludeEventDown(void) {
     s32 sel = lbl_8055E828;
     int other = sel + 1;
-    int n = lbl_8055E7F0;
+    int n = gInterludeEventCount;
     if (n != 0 && other >= 0 && other < n) {
-        if (fn_801C34CC(lbl_8055E7F8[sel].time, lbl_8055E7F8[other].time)) {
-            InterludeEvent* b = &lbl_8055E7F8[other];
-            int t = lbl_8055E7F8[sel].order;
-            lbl_8055E7F8[sel].order = b->order;
+        if (FloatsNearlyEqual(gInterludeActionList[sel].time, gInterludeActionList[other].time)) {
+            InterludeEvent* b = &gInterludeActionList[other];
+            int t = gInterludeActionList[sel].order;
+            gInterludeActionList[sel].order = b->order;
             b->order = t;
-            qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
+            qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
         }
     }
 }
 
-void fn_801C7524(void) {
-    fn_801C957C(1);
-    sprintf(lbl_804380F0, "%.2f", lbl_8055E7F8[lbl_8055E828].time);
+void BeginInterludeTimeEdit(void) {
+    SetInterludeTextInput(1);
+    sprintf(gInterludeInputLine, "%.2f", gInterludeActionList[lbl_8055E828].time);
 }
 
 /* Helper name unproven */
@@ -1953,156 +1953,156 @@ static inline CamEvent* AsCameraEvent(InterludeEvent* events, int index) {
     return (CamEvent*)&events[index];
 }
 
-void fn_801C756C(void) {
-    if (lbl_8055E7F0 > 0) {
-        f32 t = atof(lbl_804380F0);
+void SetInterludeEventTime(void) {
+    if (gInterludeEventCount > 0) {
+        f32 t = atof(gInterludeInputLine);
         int order = 0;
-        for (int i = 0; i < lbl_8055E7F0; i++) {
-            if (fn_801C34CC(lbl_8055E7F8[i].time, t) && lbl_8055E7F8[i].order > order) {
-                order = lbl_8055E7F8[i].order;
+        for (int i = 0; i < gInterludeEventCount; i++) {
+            if (FloatsNearlyEqual(gInterludeActionList[i].time, t) && gInterludeActionList[i].order > order) {
+                order = gInterludeActionList[i].order;
             }
         }
-        InterludeEvent* events = lbl_8055E7F8;
+        InterludeEvent* events = gInterludeActionList;
         const int index = lbl_8055E828;
         CamEvent* e = AsCameraEvent(events, index);
         if (e->type == 1) {
             e->end = t + (e->end - events[index].time);
         }
-        lbl_8055E7F8[lbl_8055E828].time = fn_801C3450(t);
-        lbl_8055E7F8[lbl_8055E828].order = order + 1;
-        qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
+        gInterludeActionList[lbl_8055E828].time = TruncateToHundredths(t);
+        gInterludeActionList[lbl_8055E828].order = order + 1;
+        qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
     }
-    fn_801C957C(0);
+    SetInterludeTextInput(0);
 }
 
-void fn_801C7698(void) {
-    if (lbl_8055E7F0 > 0) {
-        f32 d = atof(lbl_804380F0);
+void ShiftInterludeEventTimes(void) {
+    if (gInterludeEventCount > 0) {
+        f32 d = atof(gInterludeInputLine);
         int i = lbl_8055E828;
-        if (d + lbl_8055E7F8[i].time < 0.0f) {
-            sprintf(lbl_80437FC0, "Invalid time change!!!");
+        if (d + gInterludeActionList[i].time < 0.0f) {
+            sprintf(gInterludeStatusLine, "Invalid time change!!!");
         } else {
-            for (; i < lbl_8055E7F0; i++) {
-                lbl_8055E7F8[i].time = fn_801C3450(d + lbl_8055E7F8[i].time);
+            for (; i < gInterludeEventCount; i++) {
+                gInterludeActionList[i].time = TruncateToHundredths(d + gInterludeActionList[i].time);
             }
-            qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
+            qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
         }
     }
-    fn_801C957C(0);
+    SetInterludeTextInput(0);
 }
 
-void fn_801C7770(void) { lbl_8055E83E = !lbl_8055E83E; }
+void ToggleInterludeSoundOverlap(void) { gInterludeSoundOverlap = !gInterludeSoundOverlap; }
 
-void fn_801C7784(void) { lbl_8055E83F = !lbl_8055E83F; }
+void ToggleInterludeSoundImmediate(void) { gInterludeSoundImmediate = !gInterludeSoundImmediate; }
 
-void fn_801C7798(void) { lbl_8055E840 = !lbl_8055E840; }
+void ToggleInterludeSoundMusic(void) { gInterludeSoundMusic = !gInterludeSoundMusic; }
 
-void fn_801C77AC(void) { lbl_8055E841 = !lbl_8055E841; }
+void fn_801C77AC(void) { gInterludeSoundRandom = !gInterludeSoundRandom; }
 
-void fn_801C77C0(void) {
-    lbl_8055E844 = atoi(lbl_804380F0);
-    lbl_8055E841 = 0;
-    fn_801C957C(0);
+void SetInterludeSample(void) {
+    gInterludeSoundSample = atoi(gInterludeInputLine);
+    gInterludeSoundRandom = 0;
+    SetInterludeTextInput(0);
 }
 
-void fn_801C77FC(void) {
+void AddInterludeSoundEvent(void) {
     char buf[16];
-    SoundEvent* e = (SoundEvent*)fn_801C3C80();
+    SoundEvent* e = (SoundEvent*)AddInterludeEvent();
     e->type = 3;
-    e->imm = lbl_8055E83F;
-    e->overlap = lbl_8055E83E;
-    e->soundType = lbl_8055E840 != 0;
-    if (lbl_8055E841) {
+    e->imm = gInterludeSoundImmediate;
+    e->overlap = gInterludeSoundOverlap;
+    e->soundType = gInterludeSoundMusic != 0;
+    if (gInterludeSoundRandom) {
         e->sample = -1;
     } else {
-        e->sample = lbl_8055E844;
+        e->sample = gInterludeSoundSample;
     }
-    if (lbl_8055E841) {
+    if (gInterludeSoundRandom) {
         strcpy(buf, "RANDOM");
     } else {
-        sprintf(buf, "%u", lbl_8055E844);
+        sprintf(buf, "%u", gInterludeSoundSample);
     }
-    sprintf(lbl_80437FC0, "Sound sample %s added at %.2f seconds", buf, e->time);
-    qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
+    sprintf(gInterludeStatusLine, "Sound sample %s added at %.2f seconds", buf, e->time);
+    qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
 void fn_801C78D8(void) {
     lbl_8055E83C = 1;
-    fn_801C957C(1);
+    SetInterludeTextInput(1);
     lbl_8055E83A = 1;
-    lbl_8055E868 = fn_801C6CBC;
+    lbl_8055E868 = AppendPickedCarIndex;
 }
 
-void fn_801C791C(void) {
+void SelectTeleportToStart(void) {
     fn_801C78D8();
     lbl_8055E848 = 2;
 }
 
-void fn_801C7944(void) {
+void SelectTeleportToPoint(void) {
     lbl_8055E83A = 1;
     lbl_8055E868 = fn_801C6CB0;
     lbl_8055E848 = 0;
 }
 
-void fn_801C7964(void) { lbl_80438250 = lbl_80438268; }
+void fn_801C7964(void) { lbl_80438250 = gInterludeCursor; }
 
 void fn_801C7990(void) {
-    lbl_80438480 = lbl_80438268;
+    gInterludeTeleportPoint = gInterludeCursor;
     lbl_8055E83B = 1;
-    lbl_8043825C = lbl_80438268;
+    lbl_8043825C = gInterludeCursor;
     lbl_8055E868 = fn_801C7964;
 }
 
 void fn_801C79E0(void) {
-    lbl_8043848C = lbl_80438268;
+    lbl_8043848C = gInterludeCursor;
     lbl_8055E83B = 0;
     lbl_8055E868 = fn_801C6CB0;
     lbl_8055E83D = 1;
 }
 
 void fn_801C7A28(void) {
-    lbl_80438498 = lbl_80438268;
+    lbl_80438498 = gInterludeCursor;
     lbl_8055E83A = 0;
     lbl_8055E868 = fn_801C6CB0;
     lbl_8055E83D = 0;
     fn_801C78D8();
 }
 
-void fn_801C7A6C(void) {
-    f32 z = atof(lbl_804380F0);
+void SetTeleportOffset(void) {
+    f32 z = atof(gInterludeInputLine);
     lbl_80438498.x = 0.0f;
     lbl_80438498.y = 0.0f;
     lbl_80438498.z = z;
-    strcpy(lbl_804380F0, "");
+    strcpy(gInterludeInputLine, "");
 }
 
-void fn_801C7AC4(void) {
-    strcpy(lbl_80438280, lbl_804380F0);
-    strcpy(lbl_804380F0, "");
-    if (!lbl_80438280[0]) {
-        strcpy(lbl_80438280, "nobody");
+void SetTeleportWho(void) {
+    strcpy(gInterludeWaitWho, gInterludeInputLine);
+    strcpy(gInterludeInputLine, "");
+    if (!gInterludeWaitWho[0]) {
+        strcpy(gInterludeWaitWho, "nobody");
     }
 }
 
 void fn_801C7B28(void) {
-    strcpy(lbl_80438380, lbl_804380F0);
-    strcpy(lbl_804380F0, "");
-    if (!lbl_80438380[0]) {
-        strcpy(lbl_80438380, "nobody");
+    strcpy(gInterludeWaitExcept, gInterludeInputLine);
+    strcpy(gInterludeInputLine, "");
+    if (!gInterludeWaitExcept[0]) {
+        strcpy(gInterludeWaitExcept, "nobody");
     }
     lbl_8055E868 = fn_801C6CB0;
     lbl_8055E83A = 0;
 }
 
-void fn_801C7BA0(void) {
+void ResetInterludeEntry(void) {
     lbl_8055E83D = 0;
     lbl_8055E83C = 0;
     lbl_8055E83B = 0;
     lbl_8055E83A = 0;
     lbl_8055E868 = fn_801C6CB0;
-    strcpy(lbl_80438280, "");
-    strcpy(lbl_80438380, "");
-    fn_801C957C(0);
+    strcpy(gInterludeWaitWho, "");
+    strcpy(gInterludeWaitExcept, "");
+    SetInterludeTextInput(0);
 }
 
 // The signed angle from a to b (both normalised first unless already unit length).
@@ -2133,16 +2133,16 @@ static inline f32 Angle(const V2& b, const V2& a) {
 }
 
 // Add teleport: who/except, where (0 = world point facing a direction, 2 = starting positions) and speed.
-void fn_801C7C04(void) {
-    lbl_8055E84C = 0.44444445f * (f32)atof(lbl_804380F0);
-    fn_801C957C(0);
-    TeleportEvent* e = (TeleportEvent*)fn_801C3C80();
+void AddInterludeTeleportEvent(void) {
+    lbl_8055E84C = 0.44444445f * (f32)atof(gInterludeInputLine);
+    SetInterludeTextInput(0);
+    TeleportEvent* e = (TeleportEvent*)AddInterludeEvent();
     e->type = 4;
     e->where = lbl_8055E848;
-    strcpy(e->who, lbl_80438280);
-    strcpy(e->except, lbl_80438380);
-    e->mask = fn_801C3954(e->who);
-    e->mask &= ~fn_801C3954(e->except);
+    strcpy(e->who, gInterludeWaitWho);
+    strcpy(e->except, gInterludeWaitExcept);
+    e->mask = ParseWhoList(e->who);
+    e->mask &= ~ParseWhoList(e->except);
     e->speed = lbl_8055E84C;
     switch (e->where) {
     case 2:
@@ -2151,10 +2151,10 @@ void fn_801C7C04(void) {
         break;
     case 0:
     {
-        e->pt = XZ(lbl_80438480);
+        e->pt = XZ(gInterludeTeleportPoint);
         e->offset = XZ(lbl_80438498);
         e->offset -= e->pt;
-        V2 dir = XZ(lbl_8043848C) - XZ(lbl_80438480);
+        V2 dir = XZ(lbl_8043848C) - XZ(gInterludeTeleportPoint);
         e->yaw = Angle(V2(0.0f, 1.0f), dir);
         break;
     }
@@ -2163,107 +2163,107 @@ void fn_801C7C04(void) {
         fn_802E317C("Interlude Editor: I'm not set up to handle where type %d", e->where);
         break;
     }
-    sprintf(lbl_80437FC0, "Added teleport to (%.2f, %.2f) at %.2f", lbl_80438480.x, lbl_80438480.z, e->time);
-    fn_801C7BA0();
-    qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
+    sprintf(gInterludeStatusLine, "Added teleport to (%.2f, %.2f) at %.2f", gInterludeTeleportPoint.x, gInterludeTeleportPoint.z, e->time);
+    ResetInterludeEntry();
+    qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
-void fn_801C7EF4(void) {
+void SelectWaitCrossPoint(void) {
     lbl_8055E850 = 0;
     fn_801C78D8();
 }
 
 void fn_801C7F00(void) {
-    strcpy(lbl_80438280, lbl_804380F0);
-    strcpy(lbl_804380F0, "");
-    if (!lbl_80438280[0]) {
-        strcpy(lbl_80438280, "all");
+    strcpy(gInterludeWaitWho, gInterludeInputLine);
+    strcpy(gInterludeInputLine, "");
+    if (!gInterludeWaitWho[0]) {
+        strcpy(gInterludeWaitWho, "all");
     }
 }
 
-void fn_801C7F64(void) {
-    strcpy(lbl_80438380, lbl_804380F0);
-    strcpy(lbl_804380F0, "");
-    if (!lbl_80438380[0]) {
-        strcpy(lbl_80438380, "nobody");
+void SetWaitExcept(void) {
+    strcpy(gInterludeWaitExcept, gInterludeInputLine);
+    strcpy(gInterludeInputLine, "");
+    if (!gInterludeWaitExcept[0]) {
+        strcpy(gInterludeWaitExcept, "nobody");
     }
-    fn_801C957C(0);
+    SetInterludeTextInput(0);
     lbl_8055E868 = fn_801C6CB0;
     lbl_8055E83A = 1;
 }
 
-void fn_801C7FE4(void) {
+void AddInterludeWaitEvent(void) {
     lbl_8055E83A = 0;
-    WaitEvent* e = (WaitEvent*)fn_801C3C80();
+    WaitEvent* e = (WaitEvent*)AddInterludeEvent();
     e->type = 6;
     e->kind = lbl_8055E850;
-    strcpy(e->who, lbl_80438280);
-    strcpy(e->except, lbl_80438380);
-    e->mask = fn_801C3954(e->who);
-    e->mask &= ~fn_801C3954(e->except);
-    e->pt.x = lbl_80438268.x;
-    e->pt.y = lbl_80438268.y;
-    e->pt.z = lbl_80438268.z;
-    sprintf(lbl_80437FC0, "Added wait at %.2f", e->time);
-    qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
+    strcpy(e->who, gInterludeWaitWho);
+    strcpy(e->except, gInterludeWaitExcept);
+    e->mask = ParseWhoList(e->who);
+    e->mask &= ~ParseWhoList(e->except);
+    e->pt.x = gInterludeCursor.x;
+    e->pt.y = gInterludeCursor.y;
+    e->pt.z = gInterludeCursor.z;
+    sprintf(gInterludeStatusLine, "Added wait at %.2f", e->time);
+    qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
-void fn_801C80BC(void) {
+void SelectThinkPark(void) {
     lbl_8055E854 = 0;
     fn_801C78D8();
 }
 
-void fn_801C80C8(void) {
+void SetInterludeThinkMoveToPoint(void) {
     lbl_8055E83A = 1;
     lbl_8055E868 = fn_801C6CB0;
     lbl_8055E854 = 2;
 }
 
-void fn_801C80E8(void) {
+void SetInterludeThinkFollow(void) {
     lbl_8055E854 = 3;
     lbl_8055E860 = 5.0f;
     lbl_8055E85C = 0.0f;
     lbl_8055E83A = 1;
-    lbl_8055E868 = fn_801C6CBC;
-    fn_801C957C(1);
+    lbl_8055E868 = AppendPickedCarIndex;
+    SetInterludeTextInput(1);
 }
 
-void fn_801C811C(void) {
+void SelectThinkFollowLine(void) {
     lbl_8055E854 = 4;
     lbl_8055E860 = 5.0f;
     lbl_8055E85C = 0.0f;
     lbl_8055E83A = 1;
-    lbl_8055E868 = fn_801C6CBC;
-    fn_801C957C(1);
+    lbl_8055E868 = AppendPickedCarIndex;
+    SetInterludeTextInput(1);
 }
 
 void fn_801C8150(void) {
-    lbl_8055E864 = atoi(lbl_804380F0);
-    strcpy(lbl_804380F0, "");
+    lbl_8055E864 = atoi(gInterludeInputLine);
+    strcpy(gInterludeInputLine, "");
 }
 
-void fn_801C8190(void) {
+void SetInterludeThinkUseLine(void) {
     lbl_8055E854 = 1;
     fn_801C78D8();
 }
 
-void fn_801C819C(void) {
-    lbl_8055E85C = lbl_80438268.x;
-    lbl_8055E860 = lbl_80438268.z;
+void SetThinkMovePoint(void) {
+    lbl_8055E85C = gInterludeCursor.x;
+    lbl_8055E860 = gInterludeCursor.z;
     fn_801C78D8();
 }
 
 void fn_801C81B8(void) {
-    strcpy(lbl_804384A8, lbl_804380F0);
-    strcpy(lbl_804380F0, "");
+    strcpy(lbl_804384A8, gInterludeInputLine);
+    strcpy(gInterludeInputLine, "");
     if (!lbl_804384A8[0]) {
         strcpy(lbl_804384A8, "all");
     }
 }
 
-void fn_801C821C(void) {
-    strcpy(lbl_804385A8, lbl_804380F0);
-    strcpy(lbl_804380F0, "");
+void SetThinkExcept(void) {
+    strcpy(lbl_804385A8, gInterludeInputLine);
+    strcpy(gInterludeInputLine, "");
     if (!lbl_804385A8[0]) {
         strcpy(lbl_804385A8, "nobody");
     }
@@ -2272,65 +2272,65 @@ void fn_801C821C(void) {
     lbl_8055E83C = 0;
 }
 
-void fn_801C8298(void) {
+void CancelInterludeThink(void) {
     strcpy(lbl_804384A8, "");
     strcpy(lbl_804385A8, "");
     lbl_8055E864 = 0;
-    fn_801C7BA0();
+    ResetInterludeEntry();
 }
 
-void fn_801C82E0(void) {
-    lbl_8055E858 = 0.44444445f * (f32)atof(lbl_804380F0);
-    ThinkEvent* e = (ThinkEvent*)fn_801C3C80();
+void AddInterludeThinkEvent(void) {
+    lbl_8055E858 = 0.44444445f * (f32)atof(gInterludeInputLine);
+    ThinkEvent* e = (ThinkEvent*)AddInterludeEvent();
     e->type = 5;
     e->kind = lbl_8055E854;
     strcpy(e->who, lbl_804384A8);
     strcpy(e->except, lbl_804385A8);
-    e->mask = fn_801C3954(e->who);
-    e->mask &= ~fn_801C3954(e->except);
+    e->mask = ParseWhoList(e->who);
+    e->mask &= ~ParseWhoList(e->except);
     e->x = lbl_8055E85C;
     e->z = lbl_8055E860;
     e->speed = lbl_8055E858;
     e->param = lbl_8055E864;
-    sprintf(lbl_80437FC0, "Added AI Think at %.2f", e->time);
-    qsort(lbl_8055E7F8, lbl_8055E7F0, sizeof(InterludeEvent), fn_801C3B7C);
-    fn_801C8298();
+    sprintf(gInterludeStatusLine, "Added AI Think at %.2f", e->time);
+    qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
+    CancelInterludeThink();
 }
 
-void fn_801C83D0(void) {
-    f32 d = atof(lbl_804380F0);
-    lbl_8055A958 = d;
-    sprintf(lbl_80437FC0, "Set interlude duration to %.2f", d);
-    fn_801C957C(0);
+void SetInterludeDuration(void) {
+    f32 d = atof(gInterludeInputLine);
+    gInterludeDuration = d;
+    sprintf(gInterludeStatusLine, "Set interlude duration to %.2f", d);
+    SetInterludeTextInput(0);
 }
 
-void fn_801C8420(void) {
+void ReloadInterlude(void) {
     char path[256];
     const char* qrs = "qintrlud.qrs";
     const char* val = "qintrlud.val";
-    if (fn_8013181C("intrlude.txt", val, qrs)) {
+    if (ValueFileLoadHumanReadable("intrlude.txt", val, qrs)) {
         sprintf(path, "%s/%s", qrs, val);
-        fn_80128684();
+        MemAllowWhenDisabled();
         fn_8012BEF0(qrs);
-        fn_801C3D88(path);
+        LoadInterlude(path);
         fn_8012BF24(qrs);
-        fn_80128678();
-        sprintf(lbl_80437FC0, "Interlude Reloaded!!");
+        MemForbidWhenDisabled();
+        sprintf(gInterludeStatusLine, "Interlude Reloaded!!");
     } else {
-        sprintf(lbl_80437FC0, "Error trying to reload!!!");
+        sprintf(gInterludeStatusLine, "Error trying to reload!!!");
     }
 }
 
-void fn_801C84E0(void) {
+void DisableGlobalEventTime(void) {
     lbl_8055E80D = 0;
-    sprintf(lbl_80437FC0, "Global event time disabled");
+    sprintf(gInterludeStatusLine, "Global event time disabled");
 }
 
-void fn_801C8500(void) {
-    lbl_8055E810 = fn_801C3450(atof(lbl_804380F0));
+void SetGlobalEventTime(void) {
+    gInterludeGlobalEventTime = TruncateToHundredths(atof(gInterludeInputLine));
     lbl_8055E80D = 1;
-    sprintf(lbl_80437FC0, "All new events will be set at %.2f", lbl_8055E810);
-    fn_801C7374();
+    sprintf(gInterludeStatusLine, "All new events will be set at %.2f", gInterludeGlobalEventTime);
+    CancelInterludeMenu();
 }
 
 static inline void SetItem(DebugMenuEntry* it, const char* label, void (*fn)(void), s32 next, bool* check) {
@@ -2341,268 +2341,268 @@ static inline void SetItem(DebugMenuEntry* it, const char* label, void (*fn)(voi
 }
 
 // Builds the editor menus (33 of them; item "next" = menu to open, 0x22 = back).
-void fn_801C855C(void) {
+void BuildInterludeEditorMenus(void) {
     Menu* m;
     int i;  // the running item index (MWCC: its `i = 0` is the fresh zero each menu's first item uses)
-    lbl_8055E86C = new ("menu") Menu[33];
-    memset(lbl_8055E86C, 0, 528);
-    m = &lbl_8055E86C[0];
+    gInterludeMenus = new ("menu") Menu[33];
+    memset(gInterludeMenus, 0, 528);
+    m = &gInterludeMenus[0];
     m->title = "INTERLUDE EDITOR";
     m->count = 11;
     m->items = new ("mi") DebugMenuEntry[11];
     i = 0;
     SetItem(&m->items[i++], "Add text message...", fn_801C6CB4, 1, 0);
-    SetItem(&m->items[i++], "Set camera here...", fn_801C6D00, 2, 0);
+    SetItem(&m->items[i++], "Set camera here...", SetInterludeCameraHere, 2, 0);
     SetItem(&m->items[i++], "Add effect...", fn_801C6CB0, 3, 0);
     SetItem(&m->items[i++], "Add sound...", fn_801C6CB0, 4, 0);
     SetItem(&m->items[i++], "Teleport cars...", fn_801C6CB0, 5, 0);
     SetItem(&m->items[i++], "Set AI thinking...", fn_801C6CB0, 6, 0);
     SetItem(&m->items[i++], "Wait until...", fn_801C6CB0, 7, 0);
-    SetItem(&m->items[i++], "List events...", fn_801C737C, 11, 0);
+    SetItem(&m->items[i++], "List events...", OpenInterludeEventList, 11, 0);
     SetItem(&m->items[i++], "Set duration", fn_801C6CB4, 12, 0);
     SetItem(&m->items[i++], "Reload Interlude", fn_801C6CB0, 8, 0);
     SetItem(&m->items[i++], "Global event time...", fn_801C6CB0, 9, 0);
-    m = &lbl_8055E86C[9];
+    m = &gInterludeMenus[9];
     m->title = "GLOBAL EVENT TIME";
     m->count = 3;
     m->items = new ("mi") DebugMenuEntry[3];
     i = 0;
     SetItem(&m->items[i++], "Set", fn_801C6CB4, 10, 0);
-    SetItem(&m->items[i++], "Turn Off", fn_801C84E0, 0, 0);
+    SetItem(&m->items[i++], "Turn Off", DisableGlobalEventTime, 0, 0);
     SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
-    m = &lbl_8055E86C[10];
+    m = &gInterludeMenus[10];
     m->title = "SET GLOBAL TIME";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Set", fn_801C8500, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7374, 0, 0);
-    m = &lbl_8055E86C[8];
+    SetItem(&m->items[i++], "Set", SetGlobalEventTime, 0, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeMenu, 0, 0);
+    m = &gInterludeMenus[8];
     m->title = "REALLY RELOAD?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "No", fn_801C6CB0, 0, 0);
-    SetItem(&m->items[i++], "Yes, Reload", fn_801C8420, 0, 0);
-    m = &lbl_8055E86C[12];
+    SetItem(&m->items[i++], "Yes, Reload", ReloadInterlude, 0, 0);
+    m = &gInterludeMenus[12];
     m->title = "SET DURATION";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Set Duration", fn_801C83D0, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7374, 0, 0);
-    m = &lbl_8055E86C[1];
+    SetItem(&m->items[i++], "Set Duration", SetInterludeDuration, 0, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeMenu, 0, 0);
+    m = &gInterludeMenus[1];
     m->title = "ENTER MSG TO DISPLAY";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Set Message", fn_801C72F0, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7374, 0, 0);
-    m = &lbl_8055E86C[3];
+    SetItem(&m->items[i++], "Set Message", AddInterludeTextEvent, 0, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeMenu, 0, 0);
+    m = &gInterludeMenus[3];
     m->title = "EFFECTS";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Add Fadeout", fn_801C7290, 0, 0);
+    SetItem(&m->items[i++], "Add Fadeout", AddInterludeFadeEvent, 0, 0);
     SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
-    m = &lbl_8055E86C[2];
+    m = &gInterludeMenus[2];
     m->title = "MOVE CAM TO DEST";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Ok-I'm at the destination", fn_801C6D94, 32, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7288, 0, 0);
-    m = &lbl_8055E86C[32];
+    SetItem(&m->items[i++], "Ok-I'm at the destination", SetInterludeDestination, 32, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeEditorMenu, 0, 0);
+    m = &gInterludeMenus[32];
     m->title = "TRANSITION TIME? (SECS)";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Set Camera", fn_801C6E40, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7288, 0, 0);
-    m = &lbl_8055E86C[4];
+    SetItem(&m->items[i++], "Set Camera", AddInterludeCameraEvent, 0, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeEditorMenu, 0, 0);
+    m = &gInterludeMenus[4];
     m->title = "TYPE OF SOUND";
     m->count = 7;
     m->items = new ("mi") DebugMenuEntry[7];
     i = 0;
-    SetItem(&m->items[i++], "Music", fn_801C7798, 4, &lbl_8055E840);
-    SetItem(&m->items[i++], "Random", fn_801C77AC, 4, &lbl_8055E841);
-    SetItem(&m->items[i++], "Overlap", fn_801C7770, 4, &lbl_8055E83E);
-    SetItem(&m->items[i++], "Immediate", fn_801C7784, 4, &lbl_8055E83F);
+    SetItem(&m->items[i++], "Music", ToggleInterludeSoundMusic, 4, &gInterludeSoundMusic);
+    SetItem(&m->items[i++], "Random", fn_801C77AC, 4, &gInterludeSoundRandom);
+    SetItem(&m->items[i++], "Overlap", ToggleInterludeSoundOverlap, 4, &gInterludeSoundOverlap);
+    SetItem(&m->items[i++], "Immediate", ToggleInterludeSoundImmediate, 4, &gInterludeSoundImmediate);
     SetItem(&m->items[i++], "Set Sample...", fn_801C6CB4, 31, 0);
-    SetItem(&m->items[i++], "Set Sound", fn_801C77FC, 0, 0);
+    SetItem(&m->items[i++], "Set Sound", AddInterludeSoundEvent, 0, 0);
     SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
-    m = &lbl_8055E86C[31];
+    m = &gInterludeMenus[31];
     m->title = "SET SAMPLE ID";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Set Sample", fn_801C77C0, 4, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7374, 4, 0);
-    m = &lbl_8055E86C[5];
+    SetItem(&m->items[i++], "Set Sample", SetInterludeSample, 4, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeMenu, 4, 0);
+    m = &gInterludeMenus[5];
     m->title = "TELEPORT TYPE";
     m->count = 3;
     m->items = new ("mi") DebugMenuEntry[3];
     i = 0;
-    SetItem(&m->items[i++], "Starting positions", fn_801C791C, 13, 0);
-    SetItem(&m->items[i++], "World point", fn_801C7944, 16, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[13];
+    SetItem(&m->items[i++], "Starting positions", SelectTeleportToStart, 13, 0);
+    SetItem(&m->items[i++], "World point", SelectTeleportToPoint, 16, 0);
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[13];
     m->title = "OFFSET";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C7A6C, 14, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[14];
+    SetItem(&m->items[i++], "Continue", SetTeleportOffset, 14, 0);
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[14];
     m->title = "TELEPORT WHO?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C7AC4, 15, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[15];
+    SetItem(&m->items[i++], "Continue", SetTeleportWho, 15, 0);
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[15];
     m->title = "EXCEPT WHO?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Continue", fn_801C7B28, 19, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[16];
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[16];
     m->title = "TELEPORT WHERE?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Continue", fn_801C7990, 17, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[17];
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[17];
     m->title = "FACING WHERE?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Continue", fn_801C79E0, 18, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[18];
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[18];
     m->title = "WHERE IS 2ND CAR?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Continue", fn_801C7A28, 14, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[19];
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[19];
     m->title = "CAR SPEED?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C7C04, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[6];
+    SetItem(&m->items[i++], "Continue", AddInterludeTeleportEvent, 0, 0);
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[6];
     m->title = "DO WHAT?";
     m->count = 6;
     m->items = new ("mi") DebugMenuEntry[6];
     i = 0;
-    SetItem(&m->items[i++], "Move to point", fn_801C80C8, 23, 0);
-    SetItem(&m->items[i++], "Park", fn_801C80BC, 24, 0);
-    SetItem(&m->items[i++], "Use Line", fn_801C8190, 24, 0);
-    SetItem(&m->items[i++], "Follow", fn_801C80E8, 27, 0);
-    SetItem(&m->items[i++], "Follow with Line", fn_801C811C, 27, 0);
+    SetItem(&m->items[i++], "Move to point", SetInterludeThinkMoveToPoint, 23, 0);
+    SetItem(&m->items[i++], "Park", SelectThinkPark, 24, 0);
+    SetItem(&m->items[i++], "Use Line", SetInterludeThinkUseLine, 24, 0);
+    SetItem(&m->items[i++], "Follow", SetInterludeThinkFollow, 27, 0);
+    SetItem(&m->items[i++], "Follow with Line", SelectThinkFollowLine, 27, 0);
     SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
-    m = &lbl_8055E86C[23];
+    m = &gInterludeMenus[23];
     m->title = "TO WHERE?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C819C, 24, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C8298, 0, 0);
-    m = &lbl_8055E86C[27];
+    SetItem(&m->items[i++], "Continue", SetThinkMovePoint, 24, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeThink, 0, 0);
+    m = &gInterludeMenus[27];
     m->title = "FOLLOW WHO?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Continue", fn_801C8150, 24, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C8298, 0, 0);
-    m = &lbl_8055E86C[24];
+    SetItem(&m->items[i++], "Cancel", CancelInterludeThink, 0, 0);
+    m = &gInterludeMenus[24];
     m->title = "WHO?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Continue", fn_801C81B8, 25, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C8298, 0, 0);
-    m = &lbl_8055E86C[25];
+    SetItem(&m->items[i++], "Cancel", CancelInterludeThink, 0, 0);
+    m = &gInterludeMenus[25];
     m->title = "EXCEPT?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C821C, 26, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C8298, 0, 0);
-    m = &lbl_8055E86C[26];
+    SetItem(&m->items[i++], "Continue", SetThinkExcept, 26, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeThink, 0, 0);
+    m = &gInterludeMenus[26];
     m->title = "SPEED";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C82E0, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C8298, 0, 0);
-    m = &lbl_8055E86C[7];
+    SetItem(&m->items[i++], "Continue", AddInterludeThinkEvent, 0, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeThink, 0, 0);
+    m = &gInterludeMenus[7];
     m->title = "WAIT TYPE";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Cross Point", fn_801C7EF4, 20, 0);
+    SetItem(&m->items[i++], "Cross Point", SelectWaitCrossPoint, 20, 0);
     SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
-    m = &lbl_8055E86C[20];
+    m = &gInterludeMenus[20];
     m->title = "WAIT FOR WHOM?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Continue", fn_801C7F00, 21, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[21];
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[21];
     m->title = "EXCEPT FOR WHOM?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C7F64, 22, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[22];
+    SetItem(&m->items[i++], "Continue", SetWaitExcept, 22, 0);
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[22];
     m->title = "WHAT POINT?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Set wait point", fn_801C7FE4, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7BA0, 0, 0);
-    m = &lbl_8055E86C[11];
+    SetItem(&m->items[i++], "Set wait point", AddInterludeWaitEvent, 0, 0);
+    SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    m = &gInterludeMenus[11];
     m->title = "EVENT LIST";
     m->count = 6;
     m->items = new ("mi") DebugMenuEntry[6];
     i = 0;
-    SetItem(&m->items[i++], "Move up", fn_801C73DC, 11, 0);
-    SetItem(&m->items[i++], "Move down", fn_801C7480, 11, 0);
-    SetItem(&m->items[i++], "Change time", fn_801C7524, 29, 0);
+    SetItem(&m->items[i++], "Move up", MoveInterludeEventUp, 11, 0);
+    SetItem(&m->items[i++], "Move down", MoveInterludeEventDown, 11, 0);
+    SetItem(&m->items[i++], "Change time", BeginInterludeTimeEdit, 29, 0);
     SetItem(&m->items[i++], "Insert/Del time", fn_801C6CB4, 30, 0);
     SetItem(&m->items[i++], "Delete", fn_801C6CB0, 28, 0);
     SetItem(&m->items[i++], "Cancel", fn_801C7388, 0, 0);
-    m = &lbl_8055E86C[28];
+    m = &gInterludeMenus[28];
     m->title = "REALLY DELETE?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 11, 0);
-    SetItem(&m->items[i++], "Delete", fn_801C7394, 11, 0);
-    m = &lbl_8055E86C[29];
+    SetItem(&m->items[i++], "Delete", DeleteSelInterludeEvent, 11, 0);
+    m = &gInterludeMenus[29];
     m->title = "SET TIME";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Set time", fn_801C756C, 11, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7374, 11, 0);
-    m = &lbl_8055E86C[30];
+    SetItem(&m->items[i++], "Set time", SetInterludeEventTime, 11, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeMenu, 11, 0);
+    m = &gInterludeMenus[30];
     m->title = "SET TIME";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Add time", fn_801C7698, 11, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C7374, 11, 0);
-    lbl_8055E81C = 0;
-    lbl_8055E820 = 0;
+    SetItem(&m->items[i++], "Add time", ShiftInterludeEventTimes, 11, 0);
+    SetItem(&m->items[i++], "Cancel", CancelInterludeMenu, 11, 0);
+    gInterludeMenuIndex = 0;
+    gInterludeMenuItemIndex = 0;
 }
 
 // DUMP_DATA lbl_80337474 u8 count=55
@@ -2610,39 +2610,39 @@ u8 lbl_80337474[] = {
 #include "dumpdata/lbl_80337474.inc"
 };
 
-void fn_801C9444(void) {
+void FreeInterludeMenus(void) {
     for (int i = 0; i < 0x21; i++) {
-        delete[] lbl_8055E86C[i].items;
-        lbl_8055E86C[i].items = 0;
+        delete[] gInterludeMenus[i].items;
+        gInterludeMenus[i].items = 0;
     }
-    delete[] lbl_8055E86C;
-    lbl_8055E86C = 0;
+    delete[] gInterludeMenus;
+    gInterludeMenus = 0;
 }
 
 void fn_801C94B8(int x, int y, const char* s, int color) { fn_80238A74(x, y, s, color); }
 
 void fn_801C94BC(int x0, int y0, int x1, int y1, u32 color) { fn_80238B44(x0, y0, x1, y1, color); }
 
-void fn_801C94C0(int x, int y) {
-    fn_8023895C();
-    fn_801C94B8(x, y, lbl_80437FC0, -1);
+void DrawInterludeMessage(int x, int y) {
+    BeginUIText();
+    fn_801C94B8(x, y, gInterludeStatusLine, -1);
     fn_802389E4();
 }
 
-void fn_801C9514(void) {
+void StepInterludeTenthSecond(void) {
     f32 end;
-    f32 t0 = lbl_8055E3C8;
-    fn_801769EC();
+    f32 t0 = gPhysicsTime;
+    ResumePhysics();
     end = 0.1f + t0;
-    while (lbl_8055E3C8 < end && lbl_8055E3C8 >= t0) {
+    while (gPhysicsTime < end && gPhysicsTime >= t0) {
         fn_80176610();
     }
-    fn_801769E0();
+    PausePhysics();
 }
 
-void fn_801C957C(int on) {
+void SetInterludeTextInput(int on) {
     if (on) {
-        strcpy(lbl_804380F0, "");
+        strcpy(gInterludeInputLine, "");
         lbl_80337474[lbl_8055E824] = 0x1E;
     } else {
         lbl_80337474[lbl_8055E824] = 0xFF;
@@ -2652,63 +2652,63 @@ void fn_801C957C(int on) {
 
 #pragma push
 #pragma opt_dead_assignments off
-void fn_801C95EC(void) {
-    strcpy(lbl_80437FC0, "");
-    lbl_8055E86C[lbl_8055E81C].items[lbl_8055E820].fn();
-    int m = lbl_8055E81C;
-    const Menu& menu = lbl_8055E86C[m];
-    const int i = lbl_8055E820;
+void RunInterludeMenuItem(void) {
+    strcpy(gInterludeStatusLine, "");
+    gInterludeMenus[gInterludeMenuIndex].items[gInterludeMenuItemIndex].fn();
+    int m = gInterludeMenuIndex;
+    const Menu& menu = gInterludeMenus[m];
+    const int i = gInterludeMenuItemIndex;
     const unsigned offset = static_cast<unsigned>(i) * sizeof(DebugMenuEntry);
     const int n = reinterpret_cast<const DebugMenuEntry*>(reinterpret_cast<const u8*>(menu.items) + offset)->next;
     if (n == 0x22) {
-        lbl_8055E81C = lbl_8055E870;
+        gInterludeMenuIndex = lbl_8055E870;
     } else {
         lbl_8055E870 = m;
-        lbl_8055E81C = n;
+        gInterludeMenuIndex = n;
         if (m != n) {
-            lbl_8055E820 = 0;
+            gInterludeMenuItemIndex = 0;
         }
     }
 }
 #pragma pop
 
-void fn_801C968C(int d) {
-    int i = lbl_8055E820 + d;
-    lbl_8055E820 = i;
+void MoveInterludeMenuCursor(int d) {
+    int i = gInterludeMenuItemIndex + d;
+    gInterludeMenuItemIndex = i;
     if (i < 0) {
-        lbl_8055E820 = lbl_8055E86C[lbl_8055E81C].count - 1;
-    } else if (i >= lbl_8055E86C[lbl_8055E81C].count) {
-        lbl_8055E820 = 0;
+        gInterludeMenuItemIndex = gInterludeMenus[gInterludeMenuIndex].count - 1;
+    } else if (i >= gInterludeMenus[gInterludeMenuIndex].count) {
+        gInterludeMenuItemIndex = 0;
     }
 }
 
-void fn_801C96E4(void) { lbl_8055E82C = lbl_8055E828 / 10; }
+void UpdateInterludeListPage(void) { lbl_8055E82C = lbl_8055E828 / 10; }
 
-int fn_801C9708(int key) {
+int HandleInterludeEditorKey(int key) {
     switch (key) {
     case 0xD:
-        fn_801C95EC();
+        RunInterludeMenuItem();
         break;
     case 0x126:
-        fn_801C968C(-1);
+        MoveInterludeMenuCursor(-1);
         break;
     case 0x128:
-        fn_801C968C(1);
+        MoveInterludeMenuCursor(1);
         break;
     case 0x8:
     case 0x12E:
-        if (strlen(lbl_804380F0)) {
-            lbl_804380F0[strlen(lbl_804380F0) - 1] = 0;
+        if (strlen(gInterludeInputLine)) {
+            gInterludeInputLine[strlen(gInterludeInputLine) - 1] = 0;
         }
         break;
     default:
         if ((key >= 'A' && key <= 'z') || (key >= '0' && key <= '9') || key == ':' || key == '.' ||
             key == ' ' || key == '-') {
-            size_t n = strlen(lbl_804380F0);
+            size_t n = strlen(gInterludeInputLine);
             if (n < 0xFF) {
-                lbl_804380F0[n] = key;
+                gInterludeInputLine[n] = key;
                 int end = n + 1;
-                lbl_804380F0[end] = 0;
+                gInterludeInputLine[end] = 0;
             }
         }
         break;
@@ -2718,8 +2718,8 @@ int fn_801C9708(int key) {
 
 void fn_801C9830(void) {}
 
-void fn_801C9834(void) {
-    fn_801C855C();
+void InitInterludeMenus(void) {
+    BuildInterludeEditorMenus();
     for (int i = 0; i < 55; i++) {
         if (lbl_80337474[i] == 0xFF) {
             lbl_8055E824 = i;
@@ -2729,9 +2729,9 @@ void fn_801C9834(void) {
     lbl_8055E838 = 0;
 }
 
-void fn_801C98F0(void) { fn_801C9444(); }
+void fn_801C98F0(void) { FreeInterludeMenus(); }
 
-const char* fn_801C98F4(const char* s, int n) {
+const char* GetNthPackedString(const char* s, int n) {
     for (int i = 0; i < n; i++) {
         while (*s) {
             s++;
@@ -2742,63 +2742,63 @@ const char* fn_801C98F4(const char* s, int n) {
 }
 
 // Writes one event as an "action" table of the interlude .val file.
-void fn_801C9920(const InterludeEvent* e, int fd) {
-    fn_802E3AD0(fd, "\ttable action\r\n");
-    fn_802E3AD0(fd, "\t\tt\t%.2f\r\n", e->time);
+void WriteInterludeEvent(const InterludeEvent* e, int fd) {
+    FilePrintf(fd, "\ttable action\r\n");
+    FilePrintf(fd, "\t\tt\t%.2f\r\n", e->time);
     switch (e->type) {
     case 0: {
         const DebugEvent* d = (const DebugEvent*)e;
-        fn_802E3AD0(fd, "\t\ttype\tdebug\r\n");
-        fn_802E3AD0(fd, "\t\tmsg\t%s\r\n", d->msg);
+        FilePrintf(fd, "\t\ttype\tdebug\r\n");
+        FilePrintf(fd, "\t\tmsg\t%s\r\n", d->msg);
         break;
     }
     case 1: {
         const CamEvent* c = (const CamEvent*)e;
-        fn_802E3AD0(fd, "\t\ttype\tcamera\r\n");
-        fn_802E3AD0(fd, "\t\tfov\t%.2f\r\n", fn_801C34F4(c->fov));
-        fn_802E3AD0(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", c->origin.x, c->origin.y, c->origin.z);
+        FilePrintf(fd, "\t\ttype\tcamera\r\n");
+        FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(c->fov));
+        FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", c->origin.x, c->origin.y, c->origin.z);
         ValVec3 dir;
         RotToAxisAngle(&c->rot, &dir);
-        fn_802E3AD0(fd, "\t\tdir\t%.2f, %.2f, %.2f\r\n", dir.x, dir.y, dir.z);
-        fn_802E3AD0(fd, "\t\tv\t%.2f, %.2f, %.2f\r\n", c->v.x, c->v.y, c->v.z);
-        fn_802E3AD0(fd, "\t\tav\t%.2f, %.2f, %.2f\r\n", c->av.x, c->av.y, c->av.z);
-        fn_802E3AD0(fd, "\t\tduration\t%.2f\r\n", c->end - c->time);
-        fn_802E3AD0(fd, "\t\taccel\t%s\r\n", c->accel ? "yes" : "no");
+        FilePrintf(fd, "\t\tdir\t%.2f, %.2f, %.2f\r\n", dir.x, dir.y, dir.z);
+        FilePrintf(fd, "\t\tv\t%.2f, %.2f, %.2f\r\n", c->v.x, c->v.y, c->v.z);
+        FilePrintf(fd, "\t\tav\t%.2f, %.2f, %.2f\r\n", c->av.x, c->av.y, c->av.z);
+        FilePrintf(fd, "\t\tduration\t%.2f\r\n", c->end - c->time);
+        FilePrintf(fd, "\t\taccel\t%s\r\n", c->accel ? "yes" : "no");
         break;
     }
     case 2:
-        fn_802E3AD0(fd, "\t\ttype\teffect\r\n");
+        FilePrintf(fd, "\t\ttype\teffect\r\n");
         break;
     case 3: {
         const SoundEvent* s = (const SoundEvent*)e;
-        fn_802E3AD0(fd, "\t\ttype\tsound\r\n");
-        fn_802E3AD0(fd, "\t\tsound_type\t%s\r\n", fn_801C98F4(lbl_80562960, s->soundType));
-        fn_802E3AD0(fd, "\t\toverlap\t%s\r\n", s->overlap ? "yes" : "no");
-        fn_802E3AD0(fd, "\t\timmediate\t%s\r\n", s->imm ? "yes" : "no");
-        fn_802E3AD0(fd, "\t\tsample\t%u\r\n", s->sample);
+        FilePrintf(fd, "\t\ttype\tsound\r\n");
+        FilePrintf(fd, "\t\tsound_type\t%s\r\n", GetNthPackedString(gInterludeSoundTypeNames, s->soundType));
+        FilePrintf(fd, "\t\toverlap\t%s\r\n", s->overlap ? "yes" : "no");
+        FilePrintf(fd, "\t\timmediate\t%s\r\n", s->imm ? "yes" : "no");
+        FilePrintf(fd, "\t\tsample\t%u\r\n", s->sample);
         break;
     }
     case 4: {
         const TeleportEvent* t = (const TeleportEvent*)e;
-        fn_802E3AD0(fd, "\t\ttype\tteleport\r\n");
-        fn_802E3AD0(fd, "\t\tspeed\t%.2f\r\n", t->speed);
-        fn_802E3AD0(fd, "\t\twho\t%s\r\n", t->who);
-        fn_802E3AD0(fd, "\t\texcept\t%s\r\n", t->except);
-        fn_802E3AD0(fd, "\t\twhere\t%s\r\n", fn_801C98F4(lbl_80562954, t->where));
+        FilePrintf(fd, "\t\ttype\tteleport\r\n");
+        FilePrintf(fd, "\t\tspeed\t%.2f\r\n", t->speed);
+        FilePrintf(fd, "\t\twho\t%s\r\n", t->who);
+        FilePrintf(fd, "\t\texcept\t%s\r\n", t->except);
+        FilePrintf(fd, "\t\twhere\t%s\r\n", GetNthPackedString(gInterludeWhereNames, t->where));
         switch (t->where) {
         case 1:
-            fn_802E3AD0(fd, "\t\toffset\t%.2f\r\n", t->pt.x);
-            fn_802E3AD0(fd, "\t\tspacing\t%.2f\r\n", t->pt.y);
-            fn_802E3AD0(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
+            FilePrintf(fd, "\t\toffset\t%.2f\r\n", t->pt.x);
+            FilePrintf(fd, "\t\tspacing\t%.2f\r\n", t->pt.y);
+            FilePrintf(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
             break;
         case 0:
-            fn_802E3AD0(fd, "\t\tpt\t%.2f, %.2f\r\n", t->pt.x, t->pt.y);
-            fn_802E3AD0(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
-            fn_802E3AD0(fd, "\t\toffset\t%.2f, %.2f\r\n", t->offset.x, t->offset.y);
+            FilePrintf(fd, "\t\tpt\t%.2f, %.2f\r\n", t->pt.x, t->pt.y);
+            FilePrintf(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
+            FilePrintf(fd, "\t\toffset\t%.2f, %.2f\r\n", t->offset.x, t->offset.y);
             break;
         case 2:
-            fn_802E3AD0(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
-            fn_802E3AD0(fd, "\t\toffset\t%.2f, %.2f\r\n", t->pt.x, t->pt.y);
+            FilePrintf(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
+            FilePrintf(fd, "\t\toffset\t%.2f, %.2f\r\n", t->pt.x, t->pt.y);
             break;
         default:
             fn_802E317C("interlude: unhandled teleport where type %d in export", t->where);
@@ -2808,28 +2808,28 @@ void fn_801C9920(const InterludeEvent* e, int fd) {
     }
     case 5: {
         const ThinkEvent* t = (const ThinkEvent*)e;
-        fn_802E3AD0(fd, "\t\ttype\tthink\r\n");
-        fn_802E3AD0(fd, "\t\twho\t%s\r\n", t->who);
-        fn_802E3AD0(fd, "\t\texcept\t%s\r\n", t->except);
-        fn_802E3AD0(fd, "\t\thow\t%s\r\n", fn_801C98F4(lbl_80562958, t->kind));
-        fn_802E3AD0(fd, "\t\tspeed\t%.2f\r\n", t->speed);
-        fn_802E3AD0(fd, "\t\tlat\t%.2f\r\n", t->x);
-        fn_802E3AD0(fd, "\t\tlon\t%.2f\r\n", t->z);
-        fn_802E3AD0(fd, "\t\tparam\t%d\r\n", t->param);
+        FilePrintf(fd, "\t\ttype\tthink\r\n");
+        FilePrintf(fd, "\t\twho\t%s\r\n", t->who);
+        FilePrintf(fd, "\t\texcept\t%s\r\n", t->except);
+        FilePrintf(fd, "\t\thow\t%s\r\n", GetNthPackedString(gInterludeHowNames, t->kind));
+        FilePrintf(fd, "\t\tspeed\t%.2f\r\n", t->speed);
+        FilePrintf(fd, "\t\tlat\t%.2f\r\n", t->x);
+        FilePrintf(fd, "\t\tlon\t%.2f\r\n", t->z);
+        FilePrintf(fd, "\t\tparam\t%d\r\n", t->param);
         if (t->kind == 2) {
-            fn_802E3AD0(fd, "\t\tpt\t%.2f, %.2f\r\n", t->x, t->z);
+            FilePrintf(fd, "\t\tpt\t%.2f, %.2f\r\n", t->x, t->z);
         }
         break;
     }
     case 6: {
         const WaitEvent* w = (const WaitEvent*)e;
-        fn_802E3AD0(fd, "\t\ttype\twait\r\n");
-        fn_802E3AD0(fd, "\t\twhat\t%s\r\n", fn_801C98F4(lbl_8056295C, w->kind));
-        fn_802E3AD0(fd, "\t\twho\t%s\r\n", w->who);
-        fn_802E3AD0(fd, "\t\texcept\t%s\r\n", w->except);
+        FilePrintf(fd, "\t\ttype\twait\r\n");
+        FilePrintf(fd, "\t\twhat\t%s\r\n", GetNthPackedString(gInterludeWhatNames, w->kind));
+        FilePrintf(fd, "\t\twho\t%s\r\n", w->who);
+        FilePrintf(fd, "\t\texcept\t%s\r\n", w->except);
         switch (w->kind) {
         case 0:
-            fn_802E3AD0(fd, "\t\tpt\t%.2f, %.2f, %.2f\r\n", w->pt.x, w->pt.y, w->pt.z);
+            FilePrintf(fd, "\t\tpt\t%.2f, %.2f, %.2f\r\n", w->pt.x, w->pt.y, w->pt.z);
             break;
         default:
             fn_802E317C("interlude: unhandled wait type %d in export", w->kind);
@@ -2839,45 +2839,45 @@ void fn_801C9920(const InterludeEvent* e, int fd) {
     }
     case 7: {
         const TextEvent* t = (const TextEvent*)e;
-        fn_802E3AD0(fd, "\t\ttype\ttext\r\n");
-        fn_802E3AD0(fd, "\t\tmsg\t%s\r\n", t->text);
-        fn_802E3AD0(fd, "\t\ttitle\t%s\r\n", t->title);
+        FilePrintf(fd, "\t\ttype\ttext\r\n");
+        FilePrintf(fd, "\t\tmsg\t%s\r\n", t->text);
+        FilePrintf(fd, "\t\ttitle\t%s\r\n", t->title);
         break;
     }
     default:
         fn_802E317C("interlude: unhandled event type %d in export", e->type);
         break;
     }
-    fn_802E3AD0(fd, "\tend\r\n");
+    FilePrintf(fd, "\tend\r\n");
 }
 
-void fn_801CA070(const char* name) {
-    int fd = fn_802E367C(name);
+void SaveInterludeToFile(const char* name) {
+    int fd = FileCreate(name);
     if (fd != -1) {
         const char* table;
         if (lbl_8055E814) {
             table = (const char*)lbl_8055E814;  // name override
-        } else if (fn_801C3D5C()->Has("interlude_name")) {
-            table = fn_801C3D5C()->GetValue("interlude_name");
+        } else if (GetInterludeEventNode()->Has("interlude_name")) {
+            table = GetInterludeEventNode()->GetValue("interlude_name");
         } else {
             table = GetEventTypeName(fn_801769CC()->type);
         }
-        fn_802E3AD0(fd, "table %s\r\n", table);
-        fn_802E3AD0(fd, "\tduration\t%.2f\r\n", lbl_8055A958);
-        for (int i = 0; i < lbl_8055E7F0; i++) {
-            fn_801C9920(&lbl_8055E7F8[i], fd);
+        FilePrintf(fd, "table %s\r\n", table);
+        FilePrintf(fd, "\tduration\t%.2f\r\n", gInterludeDuration);
+        for (int i = 0; i < gInterludeEventCount; i++) {
+            WriteInterludeEvent(&gInterludeActionList[i], fd);
         }
-        fn_802E3AD0(fd, "end\r\nend\r\n");
-        fn_802E3734(&fd);
-        sprintf(lbl_80437FC0, "Saved interlude to %s", name);
+        FilePrintf(fd, "end\r\nend\r\n");
+        FileClose(&fd);
+        sprintf(gInterludeStatusLine, "Saved interlude to %s", name);
     } else {
-        sprintf(lbl_80437FC0, "Error: couldn't save interlude to %s!", name);
+        sprintf(gInterludeStatusLine, "Error: couldn't save interlude to %s!", name);
     }
 }
 
-void fn_801CA1C4(const InterludeEvent* e, int x, int y, int h) {
+void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
     char buf[256];
-    if (lbl_8055E7F0 == 0 || lbl_8055E828 >= lbl_8055E7F0) {
+    if (gInterludeEventCount == 0 || lbl_8055E828 >= gInterludeEventCount) {
         return;
     }
     switch (e->type) {
@@ -2892,12 +2892,12 @@ void fn_801CA1C4(const InterludeEvent* e, int x, int y, int h) {
         fn_801C94B8(x, y, buf, -1);
         break;
     case 3:
-        sprintf(buf, "Sound type: %s", fn_801C98F4(lbl_80562960, ((const SoundEvent*)e)->soundType));
+        sprintf(buf, "Sound type: %s", GetNthPackedString(gInterludeSoundTypeNames, ((const SoundEvent*)e)->soundType));
         fn_801C94B8(x, y, buf, -1);
         break;
     case 4: {
         const TeleportEvent* t = (const TeleportEvent*)e;
-        sprintf(buf, "Teleport type: %s", fn_801C98F4(lbl_80562954, t->where));
+        sprintf(buf, "Teleport type: %s", GetNthPackedString(gInterludeWhereNames, t->where));
         fn_801C94B8(x, y, buf, -1);
         y += h;
         sprintf(buf, "Who: %s", t->who);
@@ -2912,7 +2912,7 @@ void fn_801CA1C4(const InterludeEvent* e, int x, int y, int h) {
     }
     case 5: {
         const ThinkEvent* t = (const ThinkEvent*)e;
-        sprintf(buf, "Think type: %s", fn_801C98F4(lbl_80562958, t->kind));
+        sprintf(buf, "Think type: %s", GetNthPackedString(gInterludeHowNames, t->kind));
         fn_801C94B8(x, y, buf, -1);
         y += h;
         sprintf(buf, "Who: %s", t->who);
@@ -2927,7 +2927,7 @@ void fn_801CA1C4(const InterludeEvent* e, int x, int y, int h) {
     }
     case 6: {
         const WaitEvent* w = (const WaitEvent*)e;
-        sprintf(buf, "Wait type: %s", fn_801C98F4(lbl_8056295C, w->kind));
+        sprintf(buf, "Wait type: %s", GetNthPackedString(gInterludeWhatNames, w->kind));
         fn_801C94B8(x, y, buf, -1);
         y += h;
         sprintf(buf, "Who: %s", w->who);
@@ -2956,17 +2956,17 @@ void fn_801CA1C4(const InterludeEvent* e, int x, int y, int h) {
     }
 }
 
-void fn_801CA5A8(void) {
+void DrawInterludeEventInfo(void) {
     char buf[256];
-    if (lbl_8055E7F0 != 0) {
-        int h = fn_80238A20();
-        InterludeEvent* e = &lbl_8055E7F8[lbl_8055E828];
-        sprintf(buf, "type: %s", fn_801C98F4(lbl_80562950, e->type));
+    if (gInterludeEventCount != 0) {
+        int h = GetUITextHeight();
+        InterludeEvent* e = &gInterludeActionList[lbl_8055E828];
+        sprintf(buf, "type: %s", GetNthPackedString(gInterludeEventTypeNames, e->type));
         fn_801C94B8(400, 180, buf, -1);
         int y = 180 + h;
         sprintf(buf, "t: %.2f", e->time);
         fn_801C94B8(400, y, buf, -1);
-        fn_801CA1C4(&lbl_8055E7F8[lbl_8055E828], 400, y + h, h);
+        DrawInterludeEventDetails(&gInterludeActionList[lbl_8055E828], 400, y + h, h);
     }
 }
 
@@ -2976,13 +2976,13 @@ void fn_801CA5A8(void) {
 // PROVISIONAL: helper name/signature and the by-value row/step boundary are inferred
 // from matching output; the original source ownership remains unproven.
 static inline void DrawNextMarker(int y,int step) {y += step;fn_801C94B8(10,y-10,"  v",-1);}
-void fn_801CA67C(void) {
-    int h = fn_80238A20();
+void DrawInterludeEditor(void) {
+    int h = GetUITextHeight();
     int bottom = (434 / h) * h;
     int lineH = h + 6;
     ValVec3 rot;
     RotToAxisAngle((const Mat3*)&lbl_80499050, &rot);
-    fn_8023895C();
+    BeginUIText();
     if (lbl_8055E7E0) {
         fn_80238B44(5, 5, 135, h + 15, lbl_8055E7DC.value);
         fn_80238A74(10, 10, "HIDDEN ('H')", -1);
@@ -2992,27 +2992,27 @@ void fn_801CA67C(void) {
     u32 bg = lbl_8055E7DC.value;
     fn_80238B44(5, 5, 265, 110, bg);
     fn_80238A74(10, 10, "INTERLUDE", 0xFFFFFF00);
-    fn_80238A74(110, 10, fn_801C5B60() ? "[ACTIVE]" : "[INACTIVE]", -1);
-    f32 t = fn_801C3B6C();
+    fn_80238A74(110, 10, IsInterludePlaying() ? "[ACTIVE]" : "[INACTIVE]", -1);
+    f32 t = GetInterludeTime();
     char buf[0x100];
     sprintf(buf, "T: %1.1f (%1.1f)", t, lbl_8055E7E4);
     fn_80238A74(10, 25, buf, -1);
-    sprintf(buf, "E: %d/%d", lbl_8055E7F4, lbl_8055E7F0);
+    sprintf(buf, "E: %d/%d", lbl_8055E7F4, gInterludeEventCount);
     fn_80238A74(110, 25, buf, -1);
     const PlainValMatrix* cam = (const PlainValMatrix*)&lbl_80499050;
     sprintf(buf, "C: %5.1f, %5.1f, %5.1f", cam->origin.x, cam->origin.y, cam->origin.z);
     fn_80238A74(10, 50, buf, -1);
     sprintf(buf, "R: %5.2f, %5.2f, %5.2f", rot.x, rot.y, rot.z);
     fn_80238A74(10, 65, buf, 0xFFC0C0C0);
-    sprintf(buf, "F: %3.0f", lbl_8055F47C / 0.017453292f);
+    sprintf(buf, "F: %3.0f", gCameraFov / 0.017453292f);
     fn_80238A74(200, 65, buf, 0xFFFFFF00);
-    if (lbl_8055E7F0) {
+    if (gInterludeEventCount) {
         fn_80238B44(10, 90, 260, 105, 0x40000000);
-        f32 dur = lbl_8055A958 > 0.01f ? lbl_8055A958 : 0.01f;
+        f32 dur = gInterludeDuration > 0.01f ? gInterludeDuration : 0.01f;
         f32 scale = 250.0f / dur;
-        for (int i = 0; i < lbl_8055E7F0; i++) {
-            InterludeEvent* ev = lbl_8055E7F8;
-            int color = fn_801C34CC(ev[i].time, ev[lbl_8055E828].time) ? -1 : 0xFF000000;
+        for (int i = 0; i < gInterludeEventCount; i++) {
+            InterludeEvent* ev = gInterludeActionList;
+            int color = FloatsNearlyEqual(ev[i].time, ev[lbl_8055E828].time) ? -1 : 0xFF000000;
             f32 timev = ev[i].time;
             int x = (int)(0.5f + timev * scale) + 10;
             x = x <= 260 ? x : 260;
@@ -3025,7 +3025,7 @@ void fn_801CA67C(void) {
     // PROVISIONAL: original panel-coordinate enum/local declaration unproven.
     enum MenuPanelTop { kMenuPanelTop = 8 };
     MenuPanelTop panelTop = kMenuPanelTop;
-    Menu* m = &lbl_8055E86C[lbl_8055E81C];
+    Menu* m = &gInterludeMenus[gInterludeMenuIndex];
     // PROVISIONAL: original panel-bottom geometry spelling/ownership unproven.
     // Bottom is the top plus all menu rows and the two-pixel bottom margin.
     fn_801C94BC(398, panelTop, 600, panelTop + lineH * (m->count + 1) + 2, bg);
@@ -3040,12 +3040,12 @@ void fn_801CA67C(void) {
         } else {
             strcpy(line, it->label);
         }
-        fn_801C94B8(400, y, line, lbl_8055E820 == i ? 0xFFFFFF00 : -1);
+        fn_801C94B8(400, y, line, gInterludeMenuItemIndex == i ? 0xFFFFFF00 : -1);
         y += lineH;
     }
     if (lbl_8055E838) {
         fn_801C94BC(200, 200, 400, h + 212, bg);
-        sprintf(buf, "%s_", lbl_804380F0);
+        sprintf(buf, "%s_", gInterludeInputLine);
         fn_801C94B8(206, 206, buf, -1);
         if (lbl_8055E83C) {
             fn_801C94B8(270, 5, "VALID ENTRIES", -1);
@@ -3095,27 +3095,27 @@ void fn_801CA67C(void) {
            load). 99.28 -> 99.45 with the query. What the original tested here is unknown. */
         BuildKind build = BuildMode();
         if (build == kBuildRetail) {
-            for (int i = 0; i < 10 && first + i < lbl_8055E7F0; i++) {
+            for (int i = 0; i < 10 && first + i < gInterludeEventCount; i++) {
                 int k = first + i;
-                sprintf(buf, "%5.2f   %4d   %s", lbl_8055E7F8[k].time, lbl_8055E7F8[k].order, fn_801C98F4(lbl_80562950, lbl_8055E7F8[k].type));
+                sprintf(buf, "%5.2f   %4d   %s", gInterludeActionList[k].time, gInterludeActionList[k].order, GetNthPackedString(gInterludeEventTypeNames, gInterludeActionList[k].type));
                 fn_801C94B8(10, yy, buf, k == lbl_8055E828 ? 0xFFFFFF00 : -1);
                 yy += h;
             }
         }
-        if (first < lbl_8055E7F0 - 10) {
+        if (first < gInterludeEventCount - 10) {
             fn_801C94B8(10, yy, "  v", -1);
             DrawNextMarker(yy,h);
         }
-        fn_801CA5A8();
+        DrawInterludeEventInfo();
     }
     fn_802389E4();
     if (lbl_8055E83A) {
         fn_801C9830();
     }
-    if (lbl_8055E7F0 > 0 && lbl_8055E828 < lbl_8055E7F0) {
-        fn_802C8638(fn_801E8718(0));
+    if (gInterludeEventCount > 0 && lbl_8055E828 < gInterludeEventCount) {
+        SetRenderCamera(GetViewCamera(0));
         fn_801EA478(0);
-        InterludeEvent ev = lbl_8055E7F8[lbl_8055E828];
+        InterludeEvent ev = gInterludeActionList[lbl_8055E828];
         switch (ev.type) {
         case 6:
             DrawDebugSphere(&((WaitEvent*)&ev)->pt, 2.0f, 0xFFFFFF00);
@@ -3124,7 +3124,7 @@ void fn_801CA67C(void) {
             TeleportEvent* tp = (TeleportEvent*)&ev;
             if (tp->where == 0) {
                 s16 hint;
-                fn_801E9DC4(&hint);
+                ResetGroundHint(&hint);
                 ValVec3 p;
                 f32 z = tp->pt.y;
                 f32 x = tp->pt.x;
@@ -3140,7 +3140,7 @@ void fn_801CA67C(void) {
             ThinkEvent* th = (ThinkEvent*)&ev;
             if (th->kind == 2) {
                 s16 hint;
-                fn_801E9DC4(&hint);
+                ResetGroundHint(&hint);
                 ValVec3 p;
                 f32 z = th->z;
                 f32 x = th->x;
@@ -3154,22 +3154,22 @@ void fn_801CA67C(void) {
         }
         }
     }
-    fn_801C94C0(10, bottom);
+    DrawInterludeMessage(10, bottom);
 }
 
 // Dead-stripped from the game: only its message is left in the string pool (after the overlay's).
 // The body is reconstructed from the message.
 void InterludeSkipToEnd(void) {
-    if (!lbl_8055E7E2) {
-        fn_802E30C8("InterludeSkipToEnd: interlude not active!");
+    if (!gInterludeActive) {
+        DebugPrint("InterludeSkipToEnd: interlude not active!");
         return;
     }
-    lbl_8055E7E4 = lbl_8055A958;
+    lbl_8055E7E4 = gInterludeDuration;
 }
 
 int fn_801CB114(int key) {
     if (lbl_8055E838) {
-        return fn_801C9708(key);
+        return HandleInterludeEditorKey(key);
     }
     if (key == 'h') {
         lbl_8055E7E0 = !lbl_8055E7E0;
@@ -3182,39 +3182,39 @@ int fn_801CB114(int key) {
         lbl_8055E80C = !lbl_8055E80C;
         break;
     case 'r':
-        fn_80176780(0x4200, 0);
+        StartPhysicsMode(0x4200, 0);
         lbl_8055E7E1 = 1;
         break;
     case 'l':
-        fn_801CA070("intrlude.txt");
+        SaveInterludeToFile("intrlude.txt");
         break;
     case 'i':
-        fn_801C9514();
+        StepInterludeTenthSecond();
         break;
     case 0x126:
-        fn_801C968C(-1);
+        MoveInterludeMenuCursor(-1);
         break;
     case 0x128:
-        fn_801C968C(1);
+        MoveInterludeMenuCursor(1);
         break;
     case '[':
         if (lbl_8055E839) {
             if (lbl_8055E828 > 0) {
                 lbl_8055E828--;
             }
-            fn_801C96E4();
+            UpdateInterludeListPage();
         }
         break;
     case ']':
         if (lbl_8055E839) {
-            if (lbl_8055E828 < lbl_8055E7F0 - 1) {
+            if (lbl_8055E828 < gInterludeEventCount - 1) {
                 lbl_8055E828++;
             }
-            fn_801C96E4();
+            UpdateInterludeListPage();
         }
         break;
     case 0xD:
-        fn_801C95EC();
+        RunInterludeMenuItem();
         break;
     }
     return 0;
@@ -3227,27 +3227,27 @@ extern const u32 lbl_8055E7D8 = MakeILPos(0xFFFF, 0);
 UnkStatic7F lbl_8055E7DC;
 bool lbl_8055E7E0;     // hidden
 u8 lbl_8055E7E1;
-u8 lbl_8055E7E2;     // active
+u8 gInterludeActive;     // active
 u8 lbl_8055E7E3;
 f32 lbl_8055E7E4;    // start offset
 u8 lbl_8055E7E8;
 u8 lbl_8055E7E9;
 s32 lbl_8055E7EC;  // fade frame
-s32 lbl_8055E7F0;    // events
+s32 gInterludeEventCount;    // events
 s32 lbl_8055E7F4;
-InterludeEvent* lbl_8055E7F8; // the event list
+InterludeEvent* gInterludeActionList; // the event list
 u8 lbl_8055E7FC;
 s32 lbl_8055E800;
-s32 lbl_8055E804;    // cars
+s32 gInterludeCarCount;    // cars
 s32 lbl_8055E808;
 bool lbl_8055E80C;
 u8 lbl_8055E80D;     // global event time on
-f32 lbl_8055E810;    // global event time
+f32 gInterludeGlobalEventTime;    // global event time
 s32 lbl_8055E814;
 s8 lbl_8055E818;
 s8 lbl_8055E819;
-s32 lbl_8055E81C;    // current menu
-s32 lbl_8055E820;    // current item
+s32 gInterludeMenuIndex;    // current menu
+s32 gInterludeMenuItemIndex;    // current item
 s32 lbl_8055E824;    // editor key slot
 s32 lbl_8055E828;    // selected event
 s32 lbl_8055E82C;    // first listed event
@@ -3259,11 +3259,11 @@ u8 lbl_8055E83A;
 u8 lbl_8055E83B;
 u8 lbl_8055E83C;
 u8 lbl_8055E83D;
-bool lbl_8055E83E;
-bool lbl_8055E83F;
-bool lbl_8055E840;
-bool lbl_8055E841;
-s32 lbl_8055E844;
+bool gInterludeSoundOverlap;
+bool gInterludeSoundImmediate;
+bool gInterludeSoundMusic;
+bool gInterludeSoundRandom;
+s32 gInterludeSoundSample;
 s32 lbl_8055E848;
 f32 lbl_8055E84C;
 s32 lbl_8055E850;
@@ -3273,5 +3273,5 @@ f32 lbl_8055E85C;
 f32 lbl_8055E860;
 s32 lbl_8055E864;
 void (*lbl_8055E868)(void);
-Menu* lbl_8055E86C;
+Menu* gInterludeMenus;
 s32 lbl_8055E870;

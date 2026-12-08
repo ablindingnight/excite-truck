@@ -27,11 +27,11 @@ struct GearSrc {
 };
 
 extern RaceCarRec* lbl_804348E8[8];
-extern s32 lbl_8055E8F8;  // number of cars
+extern s32 gCarElemCount;  // number of cars
 
 #include "game/carelem.h"
 
-extern CarElem* lbl_8055E908;
+extern CarElem* gCarElems;
 
 #include "game/cargear.h"
 
@@ -49,16 +49,16 @@ public:
 };
 
 ModuleTag lbl_8055E910;
-CarGear* lbl_8055E918;
+CarGear* gCarGears;
 
-extern "C" void fn_801D14EC(void) { new ("carelmgr") CarGearMgr; }
+extern "C" void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }
 
 void CarGear::Update(int car) { Fetch(car); }
 
 
 void CarGear::Fetch(int car) {
     RaceCarRec* c = lbl_804348E8[car];
-    CarElem* e = &lbl_8055E908[car];
+    CarElem* e = &gCarElems[car];
     f28 = ((GearSrc*)&c->setupA)->wheel;
     f24 = 0.10471976f * Lerp(c->wheels[0].v3C, c->wheels[3].v3C, ((GearSrc*)&c->setupA)->f2C) / f28;
     GearSrc* src = (GearSrc*)&c->setupA;  // the tuned setup (CbSetup)
@@ -189,26 +189,26 @@ void CarGear::Compute(int car) {
 CarGearMgr::~CarGearMgr(void) {}
 
 void CarGearMgr::vf18(void) {
-    delete[] lbl_8055E918;
-    lbl_8055E918 = 0;
+    delete[] gCarGears;
+    gCarGears = 0;
 }
 
 void CarGearMgr::vf20(s32 a) {}
 
 void CarGearMgr::vf14(void) {
     int i;
-    for (i = 0; i < lbl_8055E8F8; i++) {
-        lbl_8055E918[i].Compute(i);
+    for (i = 0; i < gCarElemCount; i++) {
+        gCarGears[i].Compute(i);
     }
 }
 
 void CarGearMgr::vf10(void) {
     int i;
-    for (i = 0; i < lbl_8055E8F8; i++) {
-        lbl_8055E918[i].Clear(i);
+    for (i = 0; i < gCarElemCount; i++) {
+        gCarGears[i].Clear(i);
     }
 }
 
-void CarGearMgr::vf1C(s32 car) { lbl_8055E918[car].Update(car); }
+void CarGearMgr::vf1C(s32 car) { gCarGears[car].Update(car); }
 
-void CarGearMgr::vf0C(void) { lbl_8055E918 = new ("carelem") CarGear[lbl_8055E8F8]; }
+void CarGearMgr::vf0C(void) { gCarGears = new ("carelem") CarGear[gCarElemCount]; }

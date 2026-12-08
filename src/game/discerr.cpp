@@ -13,16 +13,16 @@
 extern "C" {
 typedef void (*VIRetraceCallback)(u32 count);
 typedef void (*OSStateCallback)(void);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_802D3DAC(void);
-void fn_802E2E38(int reason);
+void DebugPrint(const char* fmt, ...);  // debug print
+void HandleGxFifoOverflow(void);
+void ResetSystem(int reason);
 void fn_80129AFC(void);
 void fn_802E6264(void);
 void UpdateRemoteControllerStatus(void);
 int fn_802CF834(void);
-void fn_802C2AA8(int mode);
-void fn_802C2B18(void);
-void fn_802D3E9C(int a);
+void InitVideo(int mode);
+void ShutdownVideo(void);
+void SetScanlineEffect(int a);
 void DisplayMessageCentered(const char* msg);  // shows a message on the ROM-font screen
 extern u8 lbl_8055FFB4;
 }
@@ -40,9 +40,9 @@ static const char* lbl_8034C80C[] = {
 };
 
 ModuleTag lbl_8055FE30;
-u8 lbl_8055FE38;   // reset pending
+u8 gResetRequested;   // reset pending
 volatile u8 lbl_8055FE39;   // reset allowed later
-int lbl_8055FE3C;  // disc state
+int gDiscState;  // disc state
 u8 lbl_8055FE40;   // reset button held
 u8 lbl_8055FE41;   // power button pressed
 int lbl_8055FE44;  // last reported state
@@ -57,42 +57,42 @@ void ReportPowerButtonPress(void) {
 }
 
 void HandleDVDStatus(u32 count) {
-    int wasReset = lbl_8055FE3C == 1;
+    int wasReset = gDiscState == 1;
     switch (DVDGetDriveStatus()) {
     case 0:
-        lbl_8055FE3C = 0;
+        gDiscState = 0;
         break;
     case -1:
-        lbl_8055FE3C = 2;
+        gDiscState = 2;
         break;
     case 5:
-        lbl_8055FE3C = 4;
+        gDiscState = 4;
         break;
     case 6:
-        lbl_8055FE3C = 5;
+        gDiscState = 5;
         break;
     case 4:
-        lbl_8055FE3C = 3;
+        gDiscState = 3;
         break;
     case 11:
-        lbl_8055FE3C = 6;
+        gDiscState = 6;
         break;
     }
     if (OSGetResetButtonState()) {
         lbl_8055FE40 = 1;
     } else if (lbl_8055FE40) {
         lbl_8055FE40 = 0;
-        lbl_8055FE3C = 1;
+        gDiscState = 1;
     }
-    if (wasReset && lbl_8055FE3C != 2) {
-        lbl_8055FE3C = 1;
+    if (wasReset && gDiscState != 2) {
+        gDiscState = 1;
     }
-    if (lbl_8055FE3C != lbl_8055FE44) {
-        lbl_8055FE44 = lbl_8055FE3C;
-        OSReport((const char*)("DVDError: %d\n"), lbl_8055FE3C);
+    if (gDiscState != lbl_8055FE44) {
+        lbl_8055FE44 = gDiscState;
+        OSReport((const char*)("DVDError: %d\n"), gDiscState);
     }
     if (GXGetOverflowCount()) {
-        fn_802D3DAC();
+        HandleGxFifoOverflow();
     }
 }
 
@@ -100,33 +100,33 @@ void HandleResetSequence(void) {
     if (lbl_8055FFB4) {
         return;
     }
-    if (lbl_8055FE38) {
-        fn_802E2E38(0);
-        lbl_8055FE38 = 0;
+    if (gResetRequested) {
+        ResetSystem(0);
+        gResetRequested = 0;
     }
     if (lbl_8055FE41) {
-        fn_802E2E38(2);
+        ResetSystem(2);
     }
-    if (lbl_8055FE3C != 1) {
+    if (gDiscState != 1) {
         lbl_8055FE4C = 0;
     }
     for (;;) {
-        int state = lbl_8055FE3C;
+        int state = gDiscState;
         if (state == 0) {
             break;
         }
         if (lbl_8055FE41) {
-            fn_802E2E38(2);
+            ResetSystem(2);
         }
         if (state == 1) {
             int immediate = (lbl_8055FE39 == 0) ? 1 : 0;
             lbl_8055FE4C++;
             if (immediate) {
-                fn_802E30C8("dr: immediate reset");
-                fn_802E2E38(0);
+                DebugPrint("dr: immediate reset");
+                ResetSystem(0);
             } else {
-                fn_802E30C8("dr: reset requested");
-                lbl_8055FE38 = 1;
+                DebugPrint("dr: reset requested");
+                gResetRequested = 1;
             }
             break;
         }
@@ -138,25 +138,25 @@ void HandleResetSequence(void) {
         OSEnableInterrupts();
         if (idle && !lbl_8055FE48) {
             lbl_8055FE48 = 1;
-            fn_802E30C8("dr: BEGINNING PRIVATE GX");
-            fn_802C2AA8(2);
+            DebugPrint("dr: BEGINNING PRIVATE GX");
+            InitVideo(2);
         }
-        fn_802D3E9C(0);
+        SetScanlineEffect(0);
         DisplayMessageCentered(lbl_8034C80C[state]);
         OSEnableInterrupts();
     }
     OSDisableInterrupts();
-    if (lbl_8055FE48 && lbl_8055FE3C == 0) {
-        fn_802E30C8("dr: ENDING PRIVATE GX");
+    if (lbl_8055FE48 && gDiscState == 0) {
+        DebugPrint("dr: ENDING PRIVATE GX");
         lbl_8055FE48 = 0;
-        fn_802C2B18();
+        ShutdownVideo();
     }
     OSEnableInterrupts();
 }
 
-int fn_802D9BF0(void) { return lbl_8055FE3C != 0; }
+int IsDiscErrorActive(void) { return gDiscState != 0; }
 
-int fn_802D9C04(void) { return lbl_8055FE3C == 1; }
+int IsResetRequested(void) { return gDiscState == 1; }
 
 void SetupSystemCallbacks(void) {
     VISetPostRetraceCallback((VIRetraceCallback)HandleDVDStatus);
@@ -168,7 +168,7 @@ static void QueueReset(void) {  /* Helper name unproven */
     OSReport((const char*)("drQueueReset!"));
 }
 
-void fn_802D9C4C(void) {
+void ClearPostRetraceCallback(void) {
     VISetPostRetraceCallback((VIRetraceCallback)NULL);
 }
 

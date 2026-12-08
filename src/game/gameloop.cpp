@@ -13,7 +13,7 @@ const f32 DemoNear = 1;
 const f32 DemoFar = 1000;
 static const f32 DemoFov[] = {1.4398966f};
 
-// One entry of the game-mode function table lbl_802FBC90 (draw, key, update, enter, leave). Was "GameMode", the name of
+// One entry of the game-mode function table gGameModeTable (draw, key, update, enter, leave). Was "GameMode", the name of
 // the real GameMode class (gamemode.h) - port ODR. /* Helper name unproven */
 struct GameModeEntry {
     void (*draw)(void);         // offset 0x0
@@ -42,66 +42,66 @@ struct Vec3 {
 };
 
 extern "C" {
-extern f32 lbl_8055D0B4;  // last DMA draw time
-void fn_802E30C8(const char* fmt, ...);  // debug print
+extern f32 gDMADrawTime;  // last DMA draw time
+void DebugPrint(const char* fmt, ...);  // debug print
 int UpdateTuneDashboard(void);
 int HandleTuneInput(u32);
-int fn_802E4A10(void);
+int GetLastKeyChannel(void);
 void fn_80129374(int i, int x);
 int fn_80204024(void);
 void fn_801E7C1C(RaceSetup* rs);
-void fn_801E8818(void (*fn)(void), const char* name);
-void fn_801E8820(void (*fn)(void));
-void fn_8012E81C(const char* name);
+void SetWorldCallback(void (*fn)(void), const char* name);
+void ClearWorldCallback(void (*fn)(void));
+void WaitForResourceSet(const char* name);
 void LoadUiFont(void);
 void fn_801CB808(void);
-void fn_801617BC(void);
+void LoadTutorialAssets(void);
 void LoadCarTexture(void);
-void fn_8020D178(void);
-void fn_802108C8(void);
+void InitSoundMenu(void);
+void InitTrackMusicDash(void);
 void LoadTedashValues(void);
-void fn_801769EC(void);
-void fn_801769E0(void);
-void fn_801332D0(int slot, const char* name, s32* value);
-void fn_80133348(int slot, const char* name, s32 value);
+void ResumePhysics(void);
+void PausePhysics(void);
+void SyncOptionInt(int slot, const char* name, s32* value);
+void SetOptionInt(int slot, const char* name, s32 value);
 void fn_80265D74(void);
-void fn_80128678(void);
-void fn_80128684(void);
-void fn_80206454(void);
+void MemForbidWhenDisabled(void);
+void MemAllowWhenDisabled(void);
+void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
-void fn_80127930(void);
+void ResetProf(void);
 void fn_80127954(void);
-void fn_802D3E9C(int unk);
+void SetScanlineEffect(int unk);
 void fn_80265D78(void);
 void UnloadRaceAssets(void);
-void fn_80210904(void);
-void fn_8020D1C8(void);
-void fn_80206228(void);
-void fn_801618B4(void);
-void fn_801CB8C0(void);
-void fn_80238920(void);
+void FreeTrackMusicDash(void);
+void FreeSoundMenu(void);
+void ForgetSplitScreenCarTexture(void);
+void UnloadTutorialAssets(void);
+void ClearAwardDisplay(void);
+void FreeUIText(void);
 void fn_801E7DEC(RaceSetup* rs);
 void ResetPhysicsSystem(int unk);
-void fn_801AF6FC(void);
-void fn_801AF92C(RaceStandings* res);
+void FinalizeRaceResults(void);
+void FillRaceStandings(RaceStandings* res);
 CarInfo* GetCarInfo(int index);
 int fn_80231504(int unk);
 void HandlePopupDisplay(void);
-void fn_802C8530(void);
-int fn_801DF060(void);
-void fn_801E81B8(int a, void (*draw)(void));
+void BeginRenderFrame(void);
+int IsPopupActive(void);
+void DrawWorld(int a, void (*draw)(void));
 void HandleWhiteoutEffect(void);
 void fn_802C9A70(int unk);
-int fn_801E8838(void);
-void fn_802C942C(u32 color);
+int GetWorldFadeAlpha(void);
+void FillScreen(u32 color);
 void fn_802C855C(void);
 int fn_801E85A4(void);
 void fn_802D08C4(int unk);
-void fn_802C2B48(void);
-void fn_8020DE10(int (*fn)(int, int), void (*draw)(void));
+void FinishVideoFrame(void);
+void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
 int fn_8016212C(int);
 int fn_80265D64(void);
-void fn_80176734(void);
+void RestartPhysics(void);
 int fn_80265D6C(void);
 void fn_80265D54(int unk);
 void fn_80265D50(void);
@@ -109,30 +109,30 @@ void fn_801CB3F8(void);
 void fn_80210950(int (*fn)(int), int unk);
 int FindDriverIndex(int pad);
 int HandlePopupInput(int key);
-int fn_801769F8(void);
-int fn_801E86F8(int player);
+int IsPhysicsPaused(void);
+int GetViewTargetCar(int player);
 void fn_801E86E8(int index, int player);
 int fn_801E868C(int player, s32* type, s32* arg);
 int fn_801E7DF0(int player);
 void fn_801E7E04(int player, int unk);
-int fn_802ECC10(void);
-int fn_80161C70(void);
+int IsHomeButtonActive(void);
+int TutorialAllowsPause(void);
 void SetInputChannel(int unk);
 void ProcessPlayerInput(void);
-int fn_801769A8(void);
-int fn_802E47B8(void);
+int GetPhysicsFlags(void);
+int IsKeyWaiting(void);
 u32 HandleScreenshotInput(void);
 #ifdef __MWERKS__
 int fn_8020DE1C(void);  // defined char in unk_8020CF68.cpp; MWCC callees extend r3, retail callers read it whole
 #else
 char fn_8020DE1C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void fn_80176780(int a, int b);
-int fn_802E2C20(void);
+void StartPhysicsMode(int a, int b);
+int GetMilliseconds(void);
 int ReadJoyStatus(JoyStatus* pad, int index);
-int fn_801E85AC(void);
+int GetWorldNumPlayers(void);
 void SetCameraNextMode(int cam, int player, int unk);
-void fn_801E7E48(void);
+void UpdateWorld(void);
 void UpdatePhysicsDeltaTime(void);
 int fn_801E89EC(void);
 #ifdef __MWERKS__
@@ -143,7 +143,7 @@ char fn_8012742C(void);  /* PORT: the definition's width (x86 leaves the upper b
 void fn_8017691C(void);
 void fn_801CB4DC(void);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void fn_802C8638(PlainValMatrix* cam);
+void SetRenderCamera(PlainValMatrix* cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void fn_80011A2C(void);
@@ -157,11 +157,11 @@ int fn_800075A0(int player);
 int fn_80007554(int player, u32 type, int key);
 void fn_80006D9C(void);
 void fn_80006E54(void);
-void fn_8000CE60(void);
-void fn_8000CEF0(void);
+void InitEscapeMenu(void);
+void FreeEscapeMenu(void);
 void fn_8000D000(int (*callback)(int), void (*draw)(void), int item);
 void fn_8000D048(int (*callback)(int), void (*draw)(void), int item);
-int fn_8000D75C(void);
+int IsEscapeMenuActive(void);
 int fn_8000D764(void);
 int fn_800074C4(void);
 int fn_8000749C(void);
@@ -191,38 +191,38 @@ int fn_8020400C(int key);
 void fn_80204004(void);
 void fn_80203FFC(void);
 void fn_80204000(void);
-void fn_801CA67C(void);
+void DrawInterludeEditor(void);
 int fn_801CB114(int key);
-void fn_801B8978(void);
-int fn_801B89C8(int key);
+void MasterModuleInit(void);
+int MasterModuleKey(int key);
 void fn_801B89B4(void);
 void fn_801B898C(void);
 void fn_801B89A0(void);
-void fn_802ADBB4(void);
-int fn_802ADCF8(int key);
+void DrawArtAnimViewer(void);
+int HandleArtTimingKey(int key);
 void fn_80265D94(void);
-void fn_8020D2D4(void);
-int fn_8020DB0C(int key);
+void DrawSoundMenu(void);
+int HandleSoundMenuKey(int key);
 void fn_8020DABC(void);
-void fn_8020D224(void);
+void OpenSoundMenu(void);
 void fn_8020D29C(void);
 void fn_80204A50(void);
 void UpdateTweakDisplay(void);
 int HandleGarageInput(int key);
-void fn_801DE12C(void);
+void ResetTweakFadeTimer(void);
 void fn_801DE150(void);
 void UpdateGameModeDisplay(void);
 int HandleDebugDashInput(int key);
-void fn_802B87F4(void);
-void fn_802B8C88(void);
-void fn_802B8C98(void);
+void UpdateTedash(void);
+void EnterTedash(void);
+void LeaveTedash(void);
 void fn_80148218(void);
 int fn_8014821C(int key);
 void fn_80148224(void);
 void fn_80148228(void);
 void fn_8014822C(void);
-void fn_8021095C(void);
-int fn_802111E4(int key);
+void DrawTrackMusicMenu(void);
+int HandleTrackMusicKey(int key);
 void fn_802112AC(void);
 void fn_802113D8(void);
 void fn_802114C4(void);
@@ -232,10 +232,10 @@ void fn_80007238(void);
 int fn_800074EC(int key);
 void fn_80007498(void);
 void fn_8000D070(void);
-void fn_8000D100(void);
+void LeaveEscapeMenu(void);
 void fn_8000D19C(void);
-void fn_8000D1DC(void);
-int fn_8000D540(int key);
+void DrawEscapeMenu(void);
+int HandleEscapeMenuKey(int key);
 int IsLoadingDone(void);
 int IsLoadingActive(void);
 void LoadingUpdate(void);
@@ -254,11 +254,11 @@ void fn_8000ACB0(void);
 int fn_8000ACDC(int key);
 void fn_8000AD20(void);
 int fn_8000AD24(int key);
-void fn_8000C5CC(void);
+void DrawDemoText(void);
 
-GameModeEntry lbl_802FBC90[25] = {
+GameModeEntry gGameModeTable[25] = {
     {fn_80007238, fn_800074EC, NULL, NULL, NULL},
-    {fn_8000D1DC, fn_8000D540, fn_8000D19C, fn_8000D070, fn_8000D100},
+    {DrawEscapeMenu, HandleEscapeMenuKey, fn_8000D19C, fn_8000D070, LeaveEscapeMenu},
     {fn_8013A1F4, fn_8013A1F8, NULL, NULL, NULL},
     {fn_801AE5A4, fn_801AE59C, NULL, NULL, NULL},
     {DrawLodDebugInfo, HandleDebugInput, NULL, NULL, NULL},
@@ -269,25 +269,25 @@ GameModeEntry lbl_802FBC90[25] = {
     {fn_8018BF5C, fn_8018BF54, NULL, NULL, NULL},
     {DrawSoundDashMenu, HandleSoundControlInput, NULL, NULL, NULL},
     {fn_80296070, fn_80296068, NULL, NULL, NULL},
-    {fn_8000C5CC, NULL, NULL, NULL, NULL},
+    {DrawDemoText, NULL, NULL, NULL, NULL},
     {fn_80204008, fn_8020400C, fn_80204004, fn_80203FFC, fn_80204000},
-    {fn_801CA67C, fn_801CB114, NULL, NULL, NULL},
-    {fn_801B8978, fn_801B89C8, fn_801B89B4, fn_801B898C, fn_801B89A0},
-    {fn_802ADBB4, fn_802ADCF8, NULL, NULL, NULL},
+    {DrawInterludeEditor, fn_801CB114, NULL, NULL, NULL},
+    {MasterModuleInit, MasterModuleKey, fn_801B89B4, fn_801B898C, fn_801B89A0},
+    {DrawArtAnimViewer, HandleArtTimingKey, NULL, NULL, NULL},
     {fn_80265D94, NULL, NULL, NULL, NULL},
-    {fn_8020D2D4, fn_8020DB0C, fn_8020DABC, fn_8020D224, fn_8020D29C},
+    {DrawSoundMenu, HandleSoundMenuKey, fn_8020DABC, OpenSoundMenu, fn_8020D29C},
     {fn_8000ACB0, fn_8000ACDC, NULL, fn_80204A50, NULL},
-    {UpdateTweakDisplay, HandleGarageInput, NULL, fn_801DE12C, fn_801DE150},
-    {UpdateGameModeDisplay, HandleDebugDashInput, fn_802B87F4, fn_802B8C88, fn_802B8C98},
+    {UpdateTweakDisplay, HandleGarageInput, NULL, ResetTweakFadeTimer, fn_801DE150},
+    {UpdateGameModeDisplay, HandleDebugDashInput, UpdateTedash, EnterTedash, LeaveTedash},
     {fn_80148218, fn_8014821C, fn_80148224, fn_80148228, fn_8014822C},
     {fn_8000AC98, fn_8000AC9C, fn_8000ACA4, fn_8000ACA8, fn_8000ACAC},
-    {fn_8021095C, fn_802111E4, fn_802112AC, fn_802113D8, fn_802114C4},
+    {DrawTrackMusicMenu, HandleTrackMusicKey, fn_802112AC, fn_802113D8, fn_802114C4},
 };
 
 // Not referenced in the final game; kept for their strings.
 static void DrawPressTwo(void) {
-    fn_802E30C8("gameloop: press 2 to start!");
-    fn_8012E81C("press2.tex");
+    DebugPrint("gameloop: press 2 to start!");
+    WaitForResourceSet("press2.tex");
 }
 
 // Six-word static built by an inline constructor (first word stored first).
@@ -296,19 +296,19 @@ extern const u32 lbl_8055D3C8 = MakeILPos(0xFFFF, 0);
 static UnkStatic123 lbl_8034F5A0;
 extern const u32 lbl_8055D3CC = MakeILPos(0x7F00, 0);
 
-ViewCam lbl_8034F5B8[4];
-s32 lbl_8034F5D8[8];  // allowed racing cameras
+ViewCam gRacingCams[4];
+s32 racing_camera_tab[8];  // allowed racing cameras
 Vec3 lbl_8034F5F8;
 Vec3 lbl_8034F604;
 
-GameModeEntry* lbl_8055D3D0;  // current mode
-u8 lbl_8055D3D4;         // race running
+GameModeEntry* gCurrentGameMode;  // current mode
+u8 gRaceRunning;         // race running
 u8 lbl_8055D3D5;
-s32 lbl_8055D3D8;        // last input time
-s32 lbl_8055D3DC;        // last mode
-s32 lbl_8055D3E0;        // camera count
+s32 gLastInputTime;        // last input time
+s32 gGameModeIndex;        // last mode
+s32 gRacingCameraCount;        // camera count
 s32 lbl_8055D3E4;        // mode owner pad
-s32 lbl_8055D3E8;        // consecutive races
+s32 gConsecutiveRaces;        // consecutive races
 u8 lbl_8055D3EC;
 u8 lbl_8055D3ED;
 
@@ -340,7 +340,7 @@ void fn_8000AD20(void) {}
 int fn_8000AD24(int key) { return 0; }
 
 int fn_8000AD2C(void) {
-    switch (lbl_8055D3D0 - lbl_802FBC90) {
+    switch (gCurrentGameMode - gGameModeTable) {
     case 0:
     case 1:
     case 0x12:
@@ -350,7 +350,7 @@ int fn_8000AD2C(void) {
 }
 
 int fn_8000AD84(void) {
-    switch (lbl_8055D3D0 - lbl_802FBC90) {
+    switch (gCurrentGameMode - gGameModeTable) {
     case 1:
     case 0x12:
     case 0x18:
@@ -361,15 +361,15 @@ int fn_8000AD84(void) {
 
 void fn_8000ADE0(int mode) {
     if (mode != 1 && mode != 0x12 && mode != 0x18) {
-        lbl_8055D3DC = mode;
+        gGameModeIndex = mode;
     }
-    if (lbl_8055D3D0 && lbl_8055D3D0->leave) {
-        lbl_8055D3D0->leave();
+    if (gCurrentGameMode && gCurrentGameMode->leave) {
+        gCurrentGameMode->leave();
     }
-    if ((lbl_8055D3D0 = &lbl_802FBC90[mode]) && lbl_8055D3D0->enter) {
-        lbl_8055D3D0->enter();
+    if ((gCurrentGameMode = &gGameModeTable[mode]) && gCurrentGameMode->enter) {
+        gCurrentGameMode->enter();
     }
-    lbl_8055D3E4 = fn_802E4A10();
+    lbl_8055D3E4 = GetLastKeyChannel();
 }
 
 void fn_8000AE78(int x) {
@@ -380,9 +380,9 @@ void fn_8000AE78(int x) {
 
 void fn_8000AEC4(void) { fn_800070DC(); }
 
-int fn_8000AEC8(s32 cam) {
-    for (int i = 0; i < lbl_8055D3E0; i++) {
-        if (cam == lbl_8034F5D8[i]) {
+int IsRacingCamera(s32 cam) {
+    for (int i = 0; i < gRacingCameraCount; i++) {
+        if (cam == racing_camera_tab[i]) {
             return 1;
         }
     }
@@ -390,8 +390,8 @@ int fn_8000AEC8(s32 cam) {
 }
 
 void fn_8000AF04(u32 flags) {
-    lbl_8034F5D8[0] = 4;
-    lbl_8055D3E0 = 1;
+    racing_camera_tab[0] = 4;
+    gRacingCameraCount = 1;
 }
 
 enum { MODE_RACE = 0, MODE_INTRO = 0xD };
@@ -400,69 +400,69 @@ void gameloop_begin(RaceSetup* rs) {
     ViewCam* c;
     int i;
 
-    lbl_8055D3D8 = 0;
-    lbl_8055D3E8 = 0;
+    gLastInputTime = 0;
+    gConsecutiveRaces = 0;
     int intro = fn_80204024();
-    lbl_8055D3DC = 0;
+    gGameModeIndex = 0;
     fn_801E7C1C(rs);
-    fn_801E8818(fn_8000AEC4, "gameloop");
-    fn_8012E81C("overlays.res");
+    SetWorldCallback(fn_8000AEC4, "gameloop");
+    WaitForResourceSet("overlays.res");
     ((void (*)(void))fn_8000AB44)();  // retail passes no argument (r3 is left over)
     LoadUiFont();
     fn_801CB808();
-    fn_801617BC();
+    LoadTutorialAssets();
     LoadCarTexture();
     fn_80006D9C();
-    fn_8000CE60();
-    fn_8020D178();
-    fn_802108C8();
+    InitEscapeMenu();
+    InitSoundMenu();
+    InitTrackMusicDash();
     LoadTedashValues();
-    fn_801769EC();
+    ResumePhysics();
     fn_8000AF04(rs->opts.type);
     for (i = 0; i < 4; i++) {
-        c = &lbl_8034F5B8[i];
+        c = &gRacingCams[i];
         memset(c, 0, sizeof(*c));
-        s32 cam = lbl_8034F5D8[0];
-        fn_801332D0(i + 12, "last_race_cam", &cam);
+        s32 cam = racing_camera_tab[0];
+        SyncOptionInt(i + 12, "last_race_cam", &cam);
         if (cam >= 0x22 || cam < 0) {
-            fn_802E30C8("gameloop_begin: Viewport %d has out-of-range racing cam %d, resetting to racing_camera_tab[0]",
+            DebugPrint("gameloop_begin: Viewport %d has out-of-range racing cam %d, resetting to racing_camera_tab[0]",
                         i, cam);
-            cam = lbl_8034F5D8[0];
-        } else if (!fn_8000AEC8(cam)) {
-            cam = lbl_8034F5D8[0];
+            cam = racing_camera_tab[0];
+        } else if (!IsRacingCamera(cam)) {
+            cam = racing_camera_tab[0];
         }
         c->cam = cam;
         c->next = 0x22;
     }
     lbl_8055D3D5 = 0;
-    lbl_8055D3D4 = 1;
-    lbl_8055D3D0 = NULL;
+    gRaceRunning = 1;
+    gCurrentGameMode = NULL;
     fn_8000ADE0(intro ? MODE_INTRO : MODE_RACE);
     fn_80265D74();
-    fn_80128678();
-    fn_80206454();
-    fn_80127930();
-    fn_802D3E9C(0);
+    MemForbidWhenDisabled();
+    ClearSoundPrimaryOnly();
+    ResetProf();
+    SetScanlineEffect(0);
 }
 
 void fn_8000B09C(RaceSetup* rs) {
     int i;
     fn_80127954();
-    fn_80128684();
+    MemAllowWhenDisabled();
     fn_80265D78();
     for (i = 0; i < 4; i++) {
-        fn_80133348(i + 12, "last_race_cam", lbl_8034F5B8[i].cam);
+        SetOptionInt(i + 12, "last_race_cam", gRacingCams[i].cam);
     }
     UnloadRaceAssets();
-    fn_80210904();
-    fn_8020D1C8();
-    fn_8000CEF0();
+    FreeTrackMusicDash();
+    FreeSoundMenu();
+    FreeEscapeMenu();
     fn_80006E54();
-    fn_80206228();
-    fn_801618B4();
-    fn_801CB8C0();
-    fn_80238920();
-    fn_801E8820(fn_8000AEC4);
+    ForgetSplitScreenCarTexture();
+    UnloadTutorialAssets();
+    ClearAwardDisplay();
+    FreeUIText();
+    ClearWorldCallback(fn_8000AEC4);
     fn_801E7DEC(rs);
 }
 
@@ -470,15 +470,15 @@ void gameloop_postrace(RaceStandings* res) {
     RaceResultEntry* e;
     int i;
     ResetPhysicsSystem(1);
-    fn_801AF6FC();
+    FinalizeRaceResults();
     if (res) {
-        fn_801AF92C(res);
+        FillRaceStandings(res);
         res->aborted = lbl_8055D3D5;
         if (!lbl_8055D3D5) {
-            lbl_8055D3E8++;
+            gConsecutiveRaces++;
         }
-        res->races = lbl_8055D3E8;
-        fn_802E30C8("gameloop_postrace: Player ran %i consecutive races.", lbl_8055D3E8);
+        res->races = gConsecutiveRaces;
+        DebugPrint("gameloop_postrace: Player ran %i consecutive races.", gConsecutiveRaces);
         for (i = 0, e = (RaceResultEntry*)res; i < res->count; i++, e++) {
             e->value = GetCarInfo(i)->setup.driver;
         }
@@ -489,13 +489,13 @@ void gameloop_postrace(RaceStandings* res) {
 static const char* InterludeKey(void) { return "interlude_disabled"; }
 
 void fn_8000B210(void) {
-    if (lbl_8055D3D0->draw) {
+    if (gCurrentGameMode->draw) {
         if (fn_8000AD2C()) {
             int saved = fn_80231504(0);
-            lbl_8055D3D0->draw();
+            gCurrentGameMode->draw();
             fn_80231504(saved);
         } else {
-            lbl_8055D3D0->draw();
+            gCurrentGameMode->draw();
         }
     }
 }
@@ -506,17 +506,17 @@ void fn_8000B288(void) {
 }
 
 void fn_8000B2AC(void) {
-    fn_802C8530();
-    fn_801E81B8(1, fn_801DF060() ? fn_8000B288 : fn_8000B210);
+    BeginRenderFrame();
+    DrawWorld(1, IsPopupActive() ? fn_8000B288 : fn_8000B210);
     HandleWhiteoutEffect();
     fn_802C9A70(0);
-    if (fn_801E8838() && IsLoadingDone()) {
-        fn_802C942C(fn_801E8838() << 24);
+    if (GetWorldFadeAlpha() && IsLoadingDone()) {
+        FillScreen(GetWorldFadeAlpha() << 24);
     }
     fn_802C855C();
     fn_801E85A4();
     fn_802D08C4(0);
-    fn_802C2B48();
+    FinishVideoFrame();
     fn_802D08C4(1);
 }
 
@@ -528,8 +528,8 @@ int ValueNode::GetBool(const char* key, int def) {
 }
 
 void fn_8000B3B4(void) {
-    if (lbl_802FBC90[lbl_8055D3DC].draw) {
-        lbl_802FBC90[lbl_8055D3DC].draw();
+    if (gGameModeTable[gGameModeIndex].draw) {
+        gGameModeTable[gGameModeIndex].draw();
     }
 }
 
@@ -538,7 +538,7 @@ int fn_8000B5A8(int choice, int key);
 void fn_8000B3DC(u8 replay) {
     lbl_8055D3EC = replay;
     fn_8000ADE0(0x12);
-    fn_8020DE10(fn_8000B5A8, lbl_8055D3EC ? fn_8000B3B4 : NULL);
+    SetVolumeDashCallbacks(fn_8000B5A8, lbl_8055D3EC ? fn_8000B3B4 : NULL);
 }
 
 int fn_8000B42C(int choice) {
@@ -549,21 +549,21 @@ int fn_8000B42C(int choice) {
             break;
         case 1:
             if (!fn_80265D64()) {
-                fn_80176734();
+                RestartPhysics();
             } else if (fn_80265D6C()) {
                 fn_80265D54(2);
             } else {
-                fn_802E30C8("gameloop: ignoring mp client 'restart' request");
+                DebugPrint("gameloop: ignoring mp client 'restart' request");
             }
             fn_801CB3F8();
             AchievementsClearRace();
             break;
         case 3:
             if (!fn_80265D64()) {
-                lbl_8055D3D4 = 0;
+                gRaceRunning = 0;
                 lbl_8055D3D5 = 1;
             } else if (fn_80265D6C()) {
-                lbl_8055D3D4 = 0;
+                gRaceRunning = 0;
             } else {
                 fn_80265D50();
             }
@@ -575,14 +575,14 @@ int fn_8000B42C(int choice) {
         }
     }
     if (resume) {
-        fn_8000ADE0(lbl_8055D3DC);
+        fn_8000ADE0(gGameModeIndex);
     }
     return 1;
 }
 
 int fn_8000B53C(int choice) {
     fn_8000ADE0(0x12);
-    fn_8020DE10(fn_8000B5A8, lbl_8055D3EC ? fn_8000B3B4 : NULL);
+    SetVolumeDashCallbacks(fn_8000B5A8, lbl_8055D3EC ? fn_8000B3B4 : NULL);
     if (choice == 1) {
         return 1;
     }
@@ -599,7 +599,7 @@ int fn_8000B5A8(int choice, int key) {
         fn_8000ADE0(1);
         fn_8000D000(fn_8000B42C, fn_8000B3B4, 2);
     } else {
-        fn_8000ADE0(lbl_8055D3DC);
+        fn_8000ADE0(gGameModeIndex);
     }
     return choice == 5;
 }
@@ -618,7 +618,7 @@ void fn_8000B64C(int key, int pad) {
     if (fn_8000AD84() && pad != lbl_8055D3E4) {
         return;
     }
-    if (lbl_8055D3D0->handleKey && lbl_8055D3D0->handleKey(key)) {
+    if (gCurrentGameMode->handleKey && gCurrentGameMode->handleKey(key)) {
         return;
     }
     switch (key) {
@@ -629,35 +629,35 @@ void fn_8000B64C(int key, int pad) {
     case 0x122:
         break;
     case 0x1B:
-        if (!fn_8000D75C() && !fn_801E8838() && fn_800075A0(player)) {
+        if (!IsEscapeMenuActive() && !GetWorldFadeAlpha() && fn_800075A0(player)) {
             fn_8000D000(fn_8000B42C, fn_8000B3B4, 0);
             fn_8000ADE0(1);
         }
         break;
     case 'P':
     case 'p':
-        if (!fn_80265D64() && !fn_8000D75C()) {
-            if (fn_801769F8()) {
-                fn_801769EC();
-                fn_80206454();
+        if (!fn_80265D64() && !IsEscapeMenuActive()) {
+            if (IsPhysicsPaused()) {
+                ResumePhysics();
+                ClearSoundPrimaryOnly();
             } else {
-                fn_801769E0();
+                PausePhysics();
                 SetPrimaryOnlyFlag();
             }
         }
         break;
     case 0x124:
-        if (fn_801E86F8(player) != -1) {
-            fn_801E86E8(fn_801E86F8(player), player);
+        if (GetViewTargetCar(player) != -1) {
+            fn_801E86E8(GetViewTargetCar(player), player);
         }
         break;
     case '\\':
-        if (!fn_801769F8()) {
-            fn_802E30C8("physics must be paused to start dma test.");
+        if (!IsPhysicsPaused()) {
+            DebugPrint("physics must be paused to start dma test.");
         }
         break;
     default:
-        fn_8000BF10(key, &lbl_8034F5B8[0].cam);
+        fn_8000BF10(key, &gRacingCams[0].cam);
         break;
     }
 }
@@ -667,13 +667,13 @@ void fn_8000B838(void) {
     int i;
     s32 type;
     for (i = 0; i < fn_801E85A4(); i++) {
-        c = &lbl_8034F5B8[i];
+        c = &gRacingCams[i];
         type = 0;
         s32 arg = 0;
         if (fn_801E868C(i, &type, &arg)) {
             switch (type) {
             case 3:
-                if (GetCarInfo(fn_801E86F8(i))->params.state != 3) {
+                if (GetCarInfo(GetViewTargetCar(i))->params.state != 3) {
                     if (fn_801E7DF0(i)) {
                         fn_801E7E04(i, 0);
                     } else {
@@ -682,7 +682,7 @@ void fn_8000B838(void) {
                 }
                 break;
             case 0:
-                if (GetCarInfo(fn_801E86F8(i))->params.state != 3) {
+                if (GetCarInfo(GetViewTargetCar(i))->params.state != 3) {
                     fn_8000BD9C(i, 0, &c->cam);
                 }
                 break;
@@ -695,21 +695,21 @@ void fn_8000B838(void) {
 }
 
 void fn_8000B950(void) {
-    u32 q = fn_802ECC10();
+    u32 q = IsHomeButtonActive();
     if (q != lbl_8055D3ED) {
         lbl_8055D3ED = q;
-        if (!fn_8000D75C() && !fn_801DF060() && lbl_8055D3D0 == lbl_802FBC90) {
+        if (!IsEscapeMenuActive() && !IsPopupActive() && gCurrentGameMode == gGameModeTable) {
             if (!q) {
-                fn_801769EC();
-                fn_80206454();
+                ResumePhysics();
+                ClearSoundPrimaryOnly();
             } else {
-                fn_801769E0();
+                PausePhysics();
                 SetPrimaryOnlyFlag();
             }
         }
     }
-    if (!fn_802ECC10() && !fn_801DF060() && !IsLoadingActive() && fn_80161C70() && !fn_801E8838() &&
-        lbl_8055D3D0 == lbl_802FBC90) {
+    if (!IsHomeButtonActive() && !IsPopupActive() && !IsLoadingActive() && TutorialAllowsPause() && !GetWorldFadeAlpha() &&
+        gCurrentGameMode == gGameModeTable) {
         int m = fn_8000D764();
         if (m != -1) {
             fn_8000D048(fn_8000B42C, fn_8000B3B4, 0);
@@ -719,27 +719,27 @@ void fn_8000B950(void) {
     }
     SetInputChannel(-1);
     ProcessPlayerInput();
-    if (!(fn_801769A8() & 0x4000)) {
+    if (!(GetPhysicsFlags() & 0x4000)) {
         fn_8000B838();
     }
-    if (fn_802E47B8()) {
+    if (IsKeyWaiting()) {
         u32 key = HandleScreenshotInput();
-        key = fn_802ECC10() ? 0 : key;
+        key = IsHomeButtonActive() ? 0 : key;
         if ((u16)key) {
-            if ((fn_801769A8() & 0x4000) && ((u16)key == 'X' || (u16)key == '\r') && !fn_8000D75C() &&
-                !fn_8020DE1C() && !fn_801E8838()) {
-                fn_80176780(2, 0);
+            if ((GetPhysicsFlags() & 0x4000) && ((u16)key == 'X' || (u16)key == '\r') && !IsEscapeMenuActive() &&
+                !fn_8020DE1C() && !GetWorldFadeAlpha()) {
+                StartPhysicsMode(2, 0);
             } else {
-                fn_8000B64C((u16)key, fn_802E4A10());
+                fn_8000B64C((u16)key, GetLastKeyChannel());
             }
         }
     }
 }
 
-int fn_8000BB08(void) {
+int IsPlayerSnoozing(void) {
     JoyStatus pad;
     if (OptE3Demo()) {
-        int now = fn_802E2C20();
+        int now = GetMilliseconds();
         int active = 0;
         for (int i = 0; i < 4; i++) {
             if (ReadJoyStatus(&pad, i)) {
@@ -750,12 +750,12 @@ int fn_8000BB08(void) {
                 }
             }
         }
-        if (!active && lbl_8055D3D8) {
-            if (lbl_8055D3D8 && now > lbl_8055D3D8 && now - lbl_8055D3D8 > 60000) {
+        if (!active && gLastInputTime) {
+            if (gLastInputTime && now > gLastInputTime && now - gLastInputTime > 60000) {
                 return 1;
             }
         } else {
-            lbl_8055D3D8 = now;
+            gLastInputTime = now;
         }
         return 0;
     }
@@ -766,8 +766,8 @@ int fn_8000BB08(void) {
 void game_loop(void) {
     ViewCam* c;
     int i;
-    for (i = 0; i < fn_801E85AC(); i++) {
-        c = &lbl_8034F5B8[i];
+    for (i = 0; i < GetWorldNumPlayers(); i++) {
+        c = &gRacingCams[i];
         if (c->next == 0x22) {
             SetCameraNextMode(c->cam, i, 0);
         } else {
@@ -776,21 +776,21 @@ void game_loop(void) {
         }
     }
     LoadingUpdate();
-    fn_801E7E48();
+    UpdateWorld();
     UpdatePhysicsDeltaTime();
-    fn_8000AE78(!fn_8000D75C());
-    if (lbl_8055D3D0->update) {
-        lbl_8055D3D0->update();
+    fn_8000AE78(!IsEscapeMenuActive());
+    if (gCurrentGameMode->update) {
+        gCurrentGameMode->update();
     }
     fn_8000B950();
     if (fn_801E89EC() == 3) {
-        fn_802E30C8("game_loop: The Race is over");
-        lbl_8055D3D4 = 0;
+        DebugPrint("game_loop: The Race is over");
+        gRaceRunning = 0;
     } else if (fn_8012742C()) {
-        lbl_8055D3D4 = 0;
+        gRaceRunning = 0;
     }
-    if (fn_8000BB08()) {
-        fn_802E30C8("gameloop: player has been snoozing; aborting race");
+    if (IsPlayerSnoozing()) {
+        DebugPrint("gameloop: player has been snoozing; aborting race");
         fn_8017691C();
     }
 }
@@ -811,17 +811,17 @@ int fn_8000BD9C(int player, int key, s32* cam) {
     int found;
     switch (key) {
     case 0:
-        n = lbl_8055D3E0;
+        n = gRacingCameraCount;
         found = 0;
         for (int i = 0; i < n; i++) {
-            if (*cam == lbl_8034F5D8[i]) {
-                *cam = lbl_8034F5D8[(i + 1) % n];
+            if (*cam == racing_camera_tab[i]) {
+                *cam = racing_camera_tab[(i + 1) % n];
                 found = 1;
                 break;
             }
         }
         if (!found) {
-            *cam = lbl_8034F5D8[0];
+            *cam = racing_camera_tab[0];
         }
         break;
     case 0x170:
@@ -862,33 +862,33 @@ void fn_8000BF20(RaceSetup* rs, GameListener* listener) {
     RaceStandings result;
 
     gameloop_begin(rs);
-    fn_80176780(0x1200, 0);
+    StartPhysicsMode(0x1200, 0);
     if (listener) {
         listener->Begin();
     }
     do {
         do {
-            fn_80206454();
-            lbl_8055D3D4 = 1;
+            ClearSoundPrimaryOnly();
+            gRaceRunning = 1;
             if (!intro) {
                 OptDirectToTrack();
             }
-            fn_80176780(0x10002, 0);
+            StartPhysicsMode(0x10002, 0);
             int maxFrames = OptProfile() ? 500 : 0;
             int frames = 0;
             fn_8000BD64();
-            while (lbl_8055D3D4) {
+            while (gRaceRunning) {
                 game_loop();
-                if (lbl_8055D3D4) {
+                if (gRaceRunning) {
                     fn_8000B2AC();
                 }
                 frames++;
                 if (maxFrames && frames >= maxFrames) {
-                    lbl_8055D3D4 = 0;
+                    gRaceRunning = 0;
                 }
             }
             fn_8000BD98(frames);
-            fn_802E30C8("gameloop: last frames' DMADrawTime: %1.2f", lbl_8055D0B4);
+            DebugPrint("gameloop: last frames' DMADrawTime: %1.2f", gDMADrawTime);
             gameloop_postrace(&result);
             if (listener) {
                 listener->End(&result);
@@ -901,13 +901,13 @@ void fn_8000BF20(RaceSetup* rs, GameListener* listener) {
             }
         } while (fn_800074C4());
         if (fn_8000749C()) {
-            fn_80128684();
+            MemAllowWhenDisabled();
             do {
                 fn_80009C80();
             } while (fn_80009CB8());
-            fn_80128678();
+            MemForbidWhenDisabled();
         }
-        fn_80176780(0x1200, 0);
+        StartPhysicsMode(0x1200, 0);
     } while (fn_80009C8C());
     if (listener) {
         listener->Finish();
@@ -929,10 +929,10 @@ void fn_8000C0E8(RaceSetup* rs) {
     fn_8000BF20((RaceSetup*)&copy, NULL);
 }
 
-void fn_8000C5CC(void) {
+void DrawDemoText(void) {
     PlainValMatrix cam;
     ResetTransformMatrix(&cam);
-    fn_802C8638(&cam);
+    SetRenderCamera(&cam);
     SetupCameraProjection(DemoNear, DemoFar, DemoFov[0]);
     DrawColoredTextWithShadow(0xFFFFFF00, 9, "DEMO", DemoNear, -270.0f, -180.0f);
     fn_80011A2C();
@@ -945,13 +945,13 @@ void fn_8000C630(s32 cam, int player) {
             fn_8000C630(cam, i);
         }
     } else {
-        ViewCam* c = &lbl_8034F5B8[player];
+        ViewCam* c = &gRacingCams[player];
         c->next = cam;
     }
 }
 
 const char* fn_8000C69C(void) {
-    switch (lbl_8055D3DC) {
+    switch (gGameModeIndex) {
     case 0:
         return "Off";
     case 0x13:
@@ -963,31 +963,31 @@ const char* fn_8000C69C(void) {
 }
 
 void fn_8000C6E4(void) {
-    switch (lbl_8055D3DC) {
+    switch (gGameModeIndex) {
     case 0:
-        lbl_8055D3DC = 0x14;
+        gGameModeIndex = 0x14;
         break;
     case 0x14:
-        lbl_8055D3DC = 0x13;
+        gGameModeIndex = 0x13;
         break;
     case 0x13:
     default:
-        lbl_8055D3DC = 0;
+        gGameModeIndex = 0;
         break;
     }
 }
 
 void fn_8000C730(void) {
-    switch (lbl_8055D3DC) {
+    switch (gGameModeIndex) {
     case 0:
-        lbl_8055D3DC = 0x13;
+        gGameModeIndex = 0x13;
         break;
     case 0x13:
-        lbl_8055D3DC = 0x14;
+        gGameModeIndex = 0x14;
         break;
     case 0x14:
     default:
-        lbl_8055D3DC = 0;
+        gGameModeIndex = 0;
         break;
     }
 }

@@ -12,13 +12,13 @@ void* operator new(size_t size, const char* tag);
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 struct GTextFont;
-GTextFont* fn_80232578(const char* name);  // load font
-void fn_802328D4(GTextFont* font);
+GTextFont* gTextGetFont(const char* name);  // load font
+void ReleaseGTextFont(GTextFont* font);
 int fn_80232B70(GTextFont* font);  // font height
-f32 fn_80209028(void);      // effects volume
+f32 GetEffectsVolume(void);      // effects volume
 }
 
-extern "C" Sound2D* fn_80207848(const char* name, int flags);
+extern "C" Sound2D* CreateSound2D(const char* name, int flags);
 
 template <typename T, int N>
 struct FixedArr : ArrayRef<T> {
@@ -36,10 +36,10 @@ struct TextStyle {
         flags = 9;
         scale = 1.0f;
         alpha = 1.0f;
-        font = fn_80232578(file);
+        font = gTextGetFont(file);
     }
     ~TextStyle(void) {
-        fn_802328D4(font);
+        ReleaseGTextFont(font);
         font = 0;
     }
     GTextFont* font;  // offset 0x0
@@ -123,11 +123,11 @@ ModuleTag lbl_8055F378;
 static UnkStatic123 lbl_80498E80;
 UnkStatic7F lbl_8055F380;
 
-extern "C" UIObjectsImpl* fn_80258354(void) { return new ("UIObjects_impl") UIObjectsImpl; }
+extern "C" UIObjectsImpl* CreateUIObjects(void) { return new ("UIObjects_impl") UIObjectsImpl; }
 
 UIObjectsImpl::~UIObjectsImpl(void) {
     for (int i = 0; i < images.count; i++) {
-        fn_80235380(images.data[i].img);
+        gArtForget(images.data[i].img);
     }
     images.count = 0;
     for (int i = 0; i < fonts.count; i++) {
@@ -144,7 +144,7 @@ void UIObjectsImpl::AddImage(const char* name, const char* file, int frame) {
     UIImageDef* e = &images.data[images.count++];
     SafeStrCopy(e->name, name, sizeof(e->name));
     SafeStrCopy(e->file, file, sizeof(e->file));
-    e->img = fn_8023512C(file);
+    e->img = gArtGet(file);
     e->frame = frame;
 }
 
@@ -157,7 +157,7 @@ void UIObjectsImpl::AddFont(const char* name, const char* file) {
 void UIObjectsImpl::AddSound(const char* name, const char* file, u8 loop) {
     UISound* e = &sounds.data[sounds.count++];
     SafeStrCopy(e->name, name, sizeof(e->name));
-    e->snd = fn_80207848(file, 0);
+    e->snd = CreateSound2D(file, 0);
     e->volume = 1.0f;
     e->loop = loop;
 }
@@ -166,7 +166,7 @@ void UIObjectsImpl::DrawImage(const char* name, u32 flags, int a, f32 x, f32 y) 
     int i = FindImage(name);
     if (i >= 0) {
         UIImageDef* e = Image(i);
-        f32 w = fn_80235EF0(e->img, e->frame);
+        f32 w = GetPictureWidth(e->img, e->frame);
         f32 h = GetArtHeight(e->img, e->frame);
         if (flags & 2) {
             x -= w;
@@ -180,11 +180,11 @@ void UIObjectsImpl::DrawImage(const char* name, u32 flags, int a, f32 x, f32 y) 
         }
 #ifdef __MWERKS__
         // Retail: this unit's prototype put idx (frame) after the floats; on PowerPC it reaches
-        // fn_802354A0(s, x, y, z, w, h, idx, color) unchanged (separate int/float registers).
-        ((void (*)(gArtSet*, f32, f32, f32, f32, f32, int, int))fn_802354A0)(e->img, x, y, 0.0f, w, h, e->frame, a);
+        // DrawArtPictureRect(s, x, y, z, w, h, idx, color) unchanged (separate int/float registers).
+        ((void (*)(gArtSet*, f32, f32, f32, f32, f32, int, int))DrawArtPictureRect)(e->img, x, y, 0.0f, w, h, e->frame, a);
 #else
         /* PORT: MWCC path keeps retail's argument order (registers), see the comment above */
-        fn_802354A0(e->img, x, y, 0.0f, w, h, e->frame, a);
+        DrawArtPictureRect(e->img, x, y, 0.0f, w, h, e->frame, a);
 #endif
     }
 }
@@ -193,7 +193,7 @@ void UIObjectsImpl::DrawImageScaled(const char* name, u32 flags, int a, f32 x, f
     int i = FindImage(name);
     if (i >= 0) {
         UIImageDef* e = Image(i);
-        f32 w = scale * fn_80235EF0(e->img, e->frame);
+        f32 w = scale * GetPictureWidth(e->img, e->frame);
         f32 h = scale * GetArtHeight(e->img, e->frame);
         if (flags & 2) {
             x -= w;
@@ -207,11 +207,11 @@ void UIObjectsImpl::DrawImageScaled(const char* name, u32 flags, int a, f32 x, f
         }
 #ifdef __MWERKS__
         // Retail: this unit's prototype put idx (frame) after the floats; on PowerPC it reaches
-        // fn_802354A0(s, x, y, z, w, h, idx, color) unchanged (separate int/float registers).
-        ((void (*)(gArtSet*, f32, f32, f32, f32, f32, int, int))fn_802354A0)(e->img, x, y, 0.0f, w, h, e->frame, a);
+        // DrawArtPictureRect(s, x, y, z, w, h, idx, color) unchanged (separate int/float registers).
+        ((void (*)(gArtSet*, f32, f32, f32, f32, f32, int, int))DrawArtPictureRect)(e->img, x, y, 0.0f, w, h, e->frame, a);
 #else
         /* PORT: MWCC path keeps retail's argument order (registers), see the comment above */
-        fn_802354A0(e->img, x, y, 0.0f, w, h, e->frame, a);
+        DrawArtPictureRect(e->img, x, y, 0.0f, w, h, e->frame, a);
 #endif
     }
 }
@@ -220,7 +220,7 @@ f32 UIObjectsImpl::GetWidth(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
         UIImageDef* e = Image(i);
-        return fn_80235EF0(e->img, e->frame);
+        return GetPictureWidth(e->img, e->frame);
     }
     return 0.0f;
 }
@@ -277,7 +277,7 @@ void UIObjectsImpl::PlaySound(const char* name) {
     if (i >= 0) {
         UISound* e = Sound(i);
         if (e->snd) {
-            e->snd->SetVolume(e->volume * fn_80209028());
+            e->snd->SetVolume(e->volume * GetEffectsVolume());
             if (e->loop) {
                 e->snd->PlayLoop();
             } else {

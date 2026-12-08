@@ -27,36 +27,36 @@ GXTexObj* fn_802D3134(void);
 GXTexObj* fn_802D3138(void);
 void fn_802D3144(void);
 void fn_802D3360(void);
-void fn_802D007C(f32 a);
-void fn_802C8C04(int a);
+void SetGxTevAlpha(f32 a);
+void Begin2DDraw(int a);
 void fn_802C8DB8(void* verts, int nverts, const u16* idx, int n);
 void fn_802C8D74(void);
 void fn_802E317C(const char* fmt, ...);  // fatal
-void fn_802E30C8(const char* fmt, ...);  // warning print
-int fn_802E2C20(void);                   // milliseconds
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);  // warning print
+int GetMilliseconds(void);                   // milliseconds
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
 char* strrchr(const char* s, int c);
-void fn_801282EC(int align);
-void fn_801282F4(void);
+void SetMemAlignment(int align);
+void UseMem2ForNextAlloc(void);
 int LoadFileWithName(const char* path);  // open
 void ReadFileBuffer(int fd, void* buf, u32 n);
-void fn_802E3734(int* fd);
+void FileClose(int* fd);
 void* BinkOpen(const char* name, u32 flags);  // BinkOpen
 void BinkGetFrameBuffersInfo(void* bink, void* info);
 void BinkRegisterFrameBuffers(void* bink, void* info);
 void BinkClose(void* bink);  // BinkClose
 void BinkDoFrame(void* bink);  // BinkDoFrame
 void BinkNextFrame(void* bink);  // BinkNextFrame
-int fn_802ECC10(void);
+int IsHomeButtonActive(void);
 void fn_80119214(void* (*alloc)(u32), void (*free)(void*));
 void BinkSetSoundSystem(void* fn, void* arg);
 struct StreamAllocator;
 void* BinkOpenAX(StreamAllocator *allocator);
-void fn_802E1728(void* tex);
-int fn_802E1BB4(void* tex);
-void fn_802E27B8(void* tex);
-void fn_802E27A0(void* tex);
-void fn_802E1DA4(void* tex, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 a);
+void FreeVideoMemory(void* tex);
+int AllocateVideoFrames(void* tex);
+void ClearNextVideoBusy(void* tex);
+void FlushVideoLumaPlane(void* tex);
+void DrawVideoFrame(void* tex, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 a);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -105,7 +105,7 @@ void SetupTextureGeneration(void) {
     GXSetNumTevStages(5);
 }
 
-void fn_802DEE1C(void) {
+void ResetTevSwapModes(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)2, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -126,7 +126,7 @@ void SetupTextureStage0(void) {
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)0);
 }
 
-void fn_802DEF70(void) {
+void EndGlareTev(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     fn_802D3144();
 }
@@ -231,7 +231,7 @@ void ConfigureTextureAndTevStages(void) {
     GXLoadTexObj(fn_802D3100(), (GXTexMapID)6);
 }
 
-void fn_802DF684(void) {
+void ResetTevSwapAndIndirect(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetNumIndStages(0);
@@ -299,7 +299,7 @@ void SetupTevSwapModes(void) {
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
 }
 
-void fn_802DFB30(void) {
+void SetupOceanTev(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
     GXSetNumTexGens(2);
@@ -319,7 +319,7 @@ void fn_802DFB30(void) {
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)0);
 }
 
-void fn_802DFCC0(void) {
+void EndOceanTev(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     fn_802D3144();
@@ -576,21 +576,21 @@ struct SimpleHeap {
         return res;
     }
     void Dump(const char* who) {
-        fn_802E30C8("SimpleHeap dump: %s", who);
-        fn_802E30C8("Allocated:");
+        DebugPrint("SimpleHeap dump: %s", who);
+        DebugPrint("Allocated:");
         u32 total = 0;
         for (HeapBlock* b = used; b; b = b->next) {
-            fn_802E30C8("	user ptr %8.8p: %d", b + 1, b->size);
+            DebugPrint("	user ptr %8.8p: %d", b + 1, b->size);
             total += b->size;
         }
-        fn_802E30C8("	%dK total", total >> 10);
+        DebugPrint("	%dK total", total >> 10);
         u32 nfree = 0;
-        fn_802E30C8("Free:");
+        DebugPrint("Free:");
         for (HeapBlock* b = free; b; b = b->next) {
-            fn_802E30C8("	user ptr %8.8p: %d", b + 1, b->size);
+            DebugPrint("	user ptr %8.8p: %d", b + 1, b->size);
             nfree += b->size;
         }
-        fn_802E30C8("	%dK total", nfree >> 10);
+        DebugPrint("	%dK total", nfree >> 10);
     }
     u8 active;        // offset 0x0
     u32 align;        // offset 0x4
@@ -611,19 +611,19 @@ struct BinkMovie {
 
 ModuleTag lbl_8055FEE0;
 SimpleHeap* lbl_8055FEE8;
-u8* lbl_8055FEEC;
+u8* gBinkMemory;
 
 extern "C" {
 
 BinkMovie* fn_802E0BA4(BinkMovie* m) { return m; }
 
-BinkMovie* fn_802E0BA8(void) {
+BinkMovie* CreateBinkMovie(void) {
     BinkMovie* m = (BinkMovie*)operator new(0x228, "BinkMovie");
     m->magic = 0x10011001;
     return m;
 }
 
-void fn_802E0BE0(BinkMovie* m) { operator delete(fn_802E0BA4(m)); }
+void DeleteBinkMovie(BinkMovie* m) { operator delete(fn_802E0BA4(m)); }
 
 void* AllocateMemory(u32 size) { return lbl_8055FEE8->Alloc(size); }
 
@@ -672,7 +672,7 @@ void FreeHeapBlock(void* p) {
 
 void CloseBinkMovie(BinkMovie* m) {
     if (m->bink) {
-        fn_802E1728(m->tex);
+        FreeVideoMemory(m->tex);
         BinkClose(m->bink);
         m->bink = 0;
     }
@@ -684,20 +684,20 @@ void LoadBinkMovie(BinkMovie* m) {
     if (fd != -1) {
         u8 hdr[0x20];
         ReadFileBuffer(fd, hdr, 0x20);
-        fn_802E3734(&fd);
+        FileClose(&fd);
     }
     m->bink = (u32*)BinkOpen(m->name, 0x100400);
     if (m->bink) {
-        fn_802E30C8("bink: opened %s", m->name);
+        DebugPrint("bink: opened %s", m->name);
         BinkGetFrameBuffersInfo(m->bink, m->info);
         BinkGetFrameBuffersInfo(m->bink, m->info);
-        if (!fn_802E1BB4(m->tex)) {
+        if (!AllocateVideoFrames(m->tex)) {
             fn_802E317C("bmovie: can't create bink texture set");
         }
         BinkRegisterFrameBuffers(m->bink, m->info);
-        m->time = fn_802E2C20();
+        m->time = GetMilliseconds();
     } else {
-        fn_802E30C8("bink: can't open %s", m->name);
+        DebugPrint("bink: can't open %s", m->name);
     }
 }
 
@@ -706,12 +706,12 @@ void* lbl_8055D150[2] = {(void*)AllocateMemory, (void*)FreeHeapBlock};
 void InitializeBinkAudioMemory(void) {
     fn_80119214(AllocateMemory, FreeHeapBlock);
     BinkSetSoundSystem((void*)BinkOpenAX, lbl_8055D150);
-    fn_801282EC(0x80);
-    fn_801282F4();
-    lbl_8055FEEC = new ("bmemory") u8[0x600000];
+    SetMemAlignment(0x80);
+    UseMem2ForNextAlloc();
+    gBinkMemory = new ("bmemory") u8[0x600000];
     SimpleHeap* h = (SimpleHeap*)operator new(0x10, "bheap");
     if (h) {
-        u8* mem = lbl_8055FEEC;
+        u8* mem = gBinkMemory;
         h->used = 0;
         h->align = 0x1F;
         HeapBlock* b = (HeapBlock*)mem;
@@ -728,18 +728,18 @@ void InitializeBinkAudioMemory(void) {
 void fn_802E1058(void) {
     delete lbl_8055FEE8;
     lbl_8055FEE8 = 0;
-    delete[] lbl_8055FEEC;
-    lbl_8055FEEC = 0;
+    delete[] gBinkMemory;
+    gBinkMemory = 0;
 }
 
 /* Bounded copy and append (n = buffer size), the same pair as carmodel's. */
 
-BinkMovie* fn_802E11A4(const char* name, u8 loop) {
-    BinkMovie* r = fn_802E0BA8();
+BinkMovie* OpenBinkMovie(const char* name, u8 loop) {
+    BinkMovie* r = CreateBinkMovie();
     BinkMovie* m = fn_802E0BA4(r);
     m->bink = 0;
     m->loop = loop;
-    fn_801345D8(m->name, 0x40, "video/%s", name);
+    SafeSprintf(m->name, 0x40, "video/%s", name);
     char* dot = strrchr(m->name, '.');
     if (dot) {
         *dot = 0;
@@ -750,35 +750,35 @@ BinkMovie* fn_802E11A4(const char* name, u8 loop) {
 }
 
 void UnloadBinkMovie(BinkMovie* m) {
-    fn_802E30C8("drMovieUnload");
+    DebugPrint("drMovieUnload");
     CloseBinkMovie(fn_802E0BA4(m));
-    fn_802E0BE0(m);
+    DeleteBinkMovie(m);
 }
 
 void UpdateBinkMovie(BinkMovie* r) {
     BinkMovie* m = fn_802E0BA4(r);
     if (m->bink && m->bink[7]) {
-        fn_802E30C8("bmovie: movie has error");
+        DebugPrint("bmovie: movie has error");
         CloseBinkMovie(m);
     }
     if (!m->bink) {
         LoadBinkMovie(m);
     }
     if (m->bink) {
-        fn_802E27B8(m->tex);
+        ClearNextVideoBusy(m->tex);
         BinkDoFrame(m->bink);
-        int now = fn_802E2C20();
+        int now = GetMilliseconds();
         if (now - m->time > 0x96) {
-            fn_802E30C8("bmovie: resyncing timer");
+            DebugPrint("bmovie: resyncing timer");
             m->time = now - 0x20;
         }
         if (now - m->time > 0x1E) {
-            if (!fn_802ECC10()) {
+            if (!IsHomeButtonActive()) {
                 BinkNextFrame(m->bink);
             }
             m->time += 0x20;
         }
-        fn_802E27A0(m->tex);
+        FlushVideoLumaPlane(m->tex);
     }
 }
 
@@ -796,7 +796,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     if (!m->bink) {
         return;
     }
-    fn_802C8C04(-1);
+    Begin2DDraw(-1);
     MVtx v[4];
     for (int i = 0; i < 4; i++) {
         v[i].x = i & 1 ? 60.0f : 0.0f;
@@ -817,8 +817,8 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GXSetZMode((GXBool)0, (GXCompare)7, (GXBool)0);
     GXSetColorUpdate((GXBool)1);
     GXSetAlphaCompare((GXCompare)7, 0, (GXAlphaOp)1, (GXCompare)0, 0);
-    fn_802E1DA4(m->tex, m->bink[0], m->bink[1], x, y, sx, sy, 1.0f);
-    fn_802D007C(1.0f);
+    DrawVideoFrame(m->tex, m->bink[0], m->bink[1], x, y, sx, sy, 1.0f);
+    SetGxTevAlpha(1.0f);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)2, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -830,7 +830,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GXSetTevKColor((GXTevKColorID)2, (GXColor)k);
     GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
     fn_802D3360();
-    fn_802E2C20();
+    GetMilliseconds();
 }
 
 int fn_802E1718(s32) { return 0; }

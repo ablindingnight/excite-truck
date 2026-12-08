@@ -13,8 +13,8 @@
 
 
 extern "C" {
-s32 fn_80214D04(void);
-void fn_80214CB4(s32 a);
+s32 UIGetMenuIndex(void);
+void UISetMenuIndex(s32 a);
 }
 
 void operator delete(void* p);
@@ -27,9 +27,9 @@ UnkStatic7F lbl_8055F3B0;
 
 extern "C" {
 
-void fn_8025C028(void) { lbl_8055C390 = fn_80214D04(); }
+void fn_8025C028(void) { lbl_8055C390 = UIGetMenuIndex(); }
 
-void fn_8025C04C(void) { fn_80214CB4(lbl_8055C390); }
+void fn_8025C04C(void) { UISetMenuIndex(lbl_8055C390); }
 
 void MenuDoAchievementsViewer(void);
 void InitializeStuntRecordsScreen(void);
@@ -53,7 +53,7 @@ void HandleRecordsMenu(void) {
     desc.items = items;
     int run = 1;
     while (run) {
-        switch (fn_802146BC(&desc, -999, -999, 1)) {
+        switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
         case 0:
             MenuDoAchievementsViewer();
             break;
@@ -78,8 +78,8 @@ void HandleRecordsMenu(void) {
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
-extern "C" ValueTable* fn_80131808(const char* name);
-extern "C" void fn_80131818(ValueTable* t);
+extern "C" ValueTable* LoadValueTable(const char* name);
+extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* fn_802CAC28(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strcasecmp(const char* a, const char* b);
@@ -124,16 +124,16 @@ HighScore* StatsGetHighScore(int slot, long event, long difficulty, int rank);
 VehicleChoice StatsUnpackChoice(u32 packed);
 const char* GetGradeDisplayName(int grade);
 const char* GetTrackFriendlyName(const char* name);
-extern "C" const char* fn_80131234(const char* key);
+extern "C" const char* GetLocalizedString(const char* key);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 
 extern "C" {
 void FormatIntegerBuffer(char* buf, s32 size, s32 value);
-void fn_80130980(char* buf, s32 size, int fields, f32 secs);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
-s32 fn_802168E4(void);
-void fn_80214A9C(s32 s);
-void fn_80214AF0(s32 s);
+void FormatTime(char* buf, s32 size, int fields, f32 secs);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
+s32 GetActiveWidgetWindow(void);
+void UIHideGroup(s32 s);
+void UIShowGroup(s32 s);
 
 /* Helper name unproven: read the existing saved choice without copying it. */
 static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& c) {
@@ -171,7 +171,7 @@ struct RecordTextWriter {
     }
 };
 
-void fn_8025C204(int event, int difficulty) {
+void ShowEventRecordsMenu(int event, int difficulty) {
     CarIconTable::Acquire();
     CarIconTable* set = lbl_8055F2E4;
     RecordTextWriter text;
@@ -209,7 +209,7 @@ void fn_8025C204(int event, int difficulty) {
             VehicleChoice c = StatsUnpackChoice(hs->choice);
             ConfigureRecordChoice(&icons[i], c);
         }
-        fn_80130980(rows[i].time, 20, 3, time);
+        FormatTime(rows[i].time, 20, 3, time);
     }
     EventInfo* e = GetEvent(event);
     const char* track;
@@ -219,18 +219,18 @@ void fn_8025C204(int event, int difficulty) {
         track = GetTrackFriendlyName(GetTrack(e->track)->name);
     }
     char location[1000];
-    fn_801345D8(location, 1000, "%s - %s", track, e->node->GetValue("friendly_name") + 1);
+    SafeSprintf(location, 1000, "%s - %s", track, e->node->GetValue("friendly_name") + 1);
     bool extra = GetEvent(event)->type != 0x180302;
-    const char* head = fn_80131234("Records:TIME");
+    const char* head = GetLocalizedString("Records:TIME");
     if (extra) {
-        head = fn_80131234("Records:EXTRA_TIME");
+        head = GetLocalizedString("Records:EXTRA_TIME");
     }
     char best[20];
     RealStatistic stat(IdentGetCurrentSlot(), 0x20507, event, difficulty);
     if (stat.HasValue()) {
-        fn_80130980(best, 20, 3, stat.GetValue());
+        FormatTime(best, 20, 3, stat.GetValue());
     } else {
-        SafeStrCopy(best, fn_80131234("EventPath:NO_BEST_TIME"), 20);
+        SafeStrCopy(best, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
     }
     MenuItem items[] = {
         MenuItem("location", location, NoCaption()),
@@ -260,13 +260,13 @@ void fn_8025C204(int event, int difficulty) {
         MenuItem(lbl_80498EB8),
     };
     MenuDesc desc = {"ep_records.lyt", items, NULL, 0, 0};
-    s32 music = fn_802168E4();
+    s32 music = GetActiveWidgetWindow();
     if (music) {
-        fn_80214A9C(0x1F);
+        UIHideGroup(0x1F);
     }
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
     if (music) {
-        fn_80214AF0(0x1F);
+        UIShowGroup(0x1F);
     }
     if (--lbl_8055F2E8 == 0) {
         delete lbl_8055F2E4;
@@ -312,7 +312,7 @@ void RecordIcon::Draw(void) {
     fw = (f32)w;
     fh = (f32)h;
     f32 shadowY = 3.0f + sy;
-    fn_802354A0(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
+    DrawArtPictureRect(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
     e = &icons->icons[icon];
     y = sy;
     x = sx;

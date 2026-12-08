@@ -125,7 +125,7 @@ public:
 
 ModuleTag lbl_8055FE50;
 u8 lbl_8055FE58;
-BoneMgr* lbl_8055FE5C;
+BoneMgr* gBoneManager;
 BoneCmd* lbl_8055FE60;
 CamFrame34 lbl_804DAC48[22];
 BVec lbl_804DB068[81];
@@ -134,19 +134,19 @@ u32 lbl_804DB458[4];
 
 extern "C" {
 
-void fn_802D9C5C(int start, const BVec* src, int n) {
+void CopyBoneVectors(int start, const BVec* src, int n) {
     for (int i = 0; i < n; i++) {
         lbl_804DB068[start + i] = src[i];
     }
 }
 
-void fn_802D9DE4(int start, const CamFrame34* src, int n) {
+void CopyBoneMatrices(int start, const CamFrame34* src, int n) {
     for (int i = 0; i < n; i++) {
         lbl_804DAC48[start + i] = src[i];
     }
 }
 
-void fn_802DA1F4(int start, const u32* src, int n) {
+void CopyBoneWords(int start, const u32* src, int n) {
     for (int i = 0; i < n; i++) {
         lbl_804DB458[start + i] = src[i];
     }
@@ -154,20 +154,20 @@ void fn_802DA1F4(int start, const u32* src, int n) {
 }
 
 void InitializeBoneManager(void) {
-    lbl_8055FE5C = new ("bonemgr") BoneMgr((BoneCopy)fn_802D9C5C, (BoneCopy)fn_802D9DE4, (BoneCopy)fn_802DA1F4);
+    gBoneManager = new ("bonemgr") BoneMgr((BoneCopy)CopyBoneVectors, (BoneCopy)CopyBoneMatrices, (BoneCopy)CopyBoneWords);
     for (int i = 0; i < 22; i++) {
         lbl_804DAC48[i].Identity();
     }
     lbl_804DB434.Identity();
 }
 
-void fn_802DA4C4(void) {
-    delete lbl_8055FE5C;
-    lbl_8055FE5C = 0;
+void FreeBoneMgr(void) {
+    delete gBoneManager;
+    gBoneManager = 0;
 }
 
-void fn_802DA52C(void) {
-    BoneMgr* m = lbl_8055FE5C;
+void ResetBoneMgr(void) {
+    BoneMgr* m = gBoneManager;
     m->alloc.used = 0;
     m->rest = (BoneCmd*)-1;
     m->flag = 1;
@@ -184,19 +184,19 @@ static inline BoneWords* NewWords(BoneMgr* m, int start, const u32* w, int n) {
     return words;
 }
 
-BoneCmd* fn_802DA550(int start, const BVec* v, int n, int wstart, const u32* w, int wn) {
-    BoneMgr* m = lbl_8055FE5C;
+BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn) {
+    BoneMgr* m = gBoneManager;
     BoneWords* words = NewWords(m, wstart, w, wn);
     return m->NewCmd(start, v, n, sizeof(BVec), 0, words);
 }
 
-BoneCmd* fn_802DA704(int start, const BVec* v, int n) {
-    BoneMgr* m = lbl_8055FE5C;
+BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n) {
+    BoneMgr* m = gBoneManager;
     return m->NewCmd(start, v, n, sizeof(BVec), 0, 0);
 }
 
 BoneCmd* CreateCameraBoneCommand(int start, const CamFrame34* v, int n) {
-    BoneMgr* m = lbl_8055FE5C;
+    BoneMgr* m = gBoneManager;
     return m->NewCmd(start, v, n, sizeof(CamFrame34), 1, 0);
 }
 
@@ -205,7 +205,7 @@ BoneCmd* fn_802DA918(f32 a, f32 b, f32 c) {
     v[0] = a;
     v[1] = b;
     v[2] = 1.0f / (c * c);
-    BoneMgr* m = lbl_8055FE5C;
+    BoneMgr* m = gBoneManager;
     return m->NewCmd(1, v, 1, sizeof(v), 0, 0);
 }
 
@@ -222,9 +222,9 @@ static inline BoneCmd* CmdOrRest(BoneCmd* c, BoneMgr* m) {
     return c;
 }
 
-void fn_802DAA18(BoneCmd* c) {
+void ApplyBoneCmd(BoneCmd* c) {
     lbl_8055FE60 = c;
-    BoneMgr* m = lbl_8055FE5C;
+    BoneMgr* m = gBoneManager;
     c = CmdOrRest(c, m);
     if (c->mtx == 0) {
         m->copyVec(c->start, c->Data(), c->count);
@@ -250,11 +250,11 @@ void fn_802DABA4(const f32* p) {
     ScaleV3(&v[3], &p[0], -10.0f);
     ScaleV3(&v[6], &p[3], 10.0f);
     ScaleV3(&v[9], &p[3], -10.0f);
-    fn_802DAA18(fn_802DA704(0x4C, (const BVec*)v, 4));
+    ApplyBoneCmd(NewBoneVectorCmd(0x4C, (const BVec*)v, 4));
 }
 
-void fn_802DAC54(void) { lbl_8055FE5C->dirty = 1; }
+void MarkBoneMgrDirty(void) { gBoneManager->dirty = 1; }
 
-int fn_802DAC64(void) { return lbl_8055FE5C->flag; }
+int fn_802DAC64(void) { return gBoneManager->flag; }
 
 }  // extern "C"

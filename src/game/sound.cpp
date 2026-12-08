@@ -11,10 +11,10 @@
 
 extern "C" {
 char* strncpy(char* dst, const char* src, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 extern u32 lbl_8055D430;  // debug flags
 void InitializeMusicBuffer(void);   // music init
-void fn_8020A400(void);   // music shutdown
+void ShutdownMusicPlayer(void);   // music shutdown
 }
 
 void* operator new(size_t size, const char* tag);
@@ -27,8 +27,8 @@ class GameSound;
 extern "C" {
 void InitializeAudioMixer(int create);
 Mixer* GetMixerByIndex(int i);
-s32 fn_80208D70(void);
-void fn_80208D80(int destroy);
+s32 GetCurrentMixerIndex(void);
+void ShutdownMixer(int destroy);
 }
 
 
@@ -45,44 +45,44 @@ public:
 };
 
 ModuleTag lbl_8055ED78;
-SoundManager* lbl_8055ED80;  // sound manager
+SoundManager* gSoundManagerPtr;  // sound manager
 u8 lbl_8055ED84;             // no sound devices
 s32 lbl_8055ED88;            // players
 s32 lbl_804891E8[4];         // player ids
-s32 lbl_8055ED8C;            // live 3D sounds
-Pool* lbl_8055ED90;          // 3D sound pool
-s32 lbl_8055ED94;            // failed grabs
+s32 gSound3DPoolUsers;            // live 3D sounds
+Pool* gSound3DPool;          // 3D sound pool
+s32 gSoundGrabFailures;            // failed grabs
 
 extern "C" {
 
 int InitializeSoundManager(void) {
     InitializeAudioMixer(lbl_8055ED84 == 0);
-    fn_802E30C8("using sound mixer %s", GetMixerByIndex(fn_80208D70())->Name());
-    lbl_8055ED80 = new ("SoundManager") SoundManager(GetMixerByIndex(fn_80208D70()));
-    if (lbl_8055ED80) {
-        if (lbl_8055ED80->enabled) {
+    DebugPrint("using sound mixer %s", GetMixerByIndex(GetCurrentMixerIndex())->Name());
+    gSoundManagerPtr = new ("SoundManager") SoundManager(GetMixerByIndex(GetCurrentMixerIndex()));
+    if (gSoundManagerPtr) {
+        if (gSoundManagerPtr->enabled) {
             InitializeMusicBuffer();
             return 1;
         }
-        delete lbl_8055ED80;
-        lbl_8055ED80 = NULL;
+        delete gSoundManagerPtr;
+        gSoundManagerPtr = NULL;
     }
-    fn_80208D80(lbl_8055ED84 == 0);
+    ShutdownMixer(lbl_8055ED84 == 0);
     return 0;
 }
 
-void fn_802063D8(void) {
-    fn_8020A400();
-    delete lbl_8055ED80;
-    lbl_8055ED80 = NULL;
-    fn_80208D80(lbl_8055ED84 == 0);
+void ShutdownSound(void) {
+    ShutdownMusicPlayer();
+    delete gSoundManagerPtr;
+    gSoundManagerPtr = NULL;
+    ShutdownMixer(lbl_8055ED84 == 0);
 }
 
-int fn_80206430(void) { return lbl_8055ED80 != NULL; }
+int IsSoundActive(void) { return gSoundManagerPtr != NULL; }
 
-void SetPrimaryOnlyFlag(void) { lbl_8055ED80->primaryOnly = 1; }
+void SetPrimaryOnlyFlag(void) { gSoundManagerPtr->primaryOnly = 1; }
 
-void fn_80206454(void) { lbl_8055ED80->primaryOnly = 0; }
+void ClearSoundPrimaryOnly(void) { gSoundManagerPtr->primaryOnly = 0; }
 
 void fn_80206464(s32 n) { lbl_8055ED88 = n; }
 
@@ -92,25 +92,25 @@ void fn_8020646C(int i, s32 id) { lbl_804891E8[i] = id; }
 
 void Mixer::vf3C(void) {}
 
-extern "C" void fn_80206484(int a) { GetMixerByIndex(fn_80208D70())->vf2C(a); }
+extern "C" void fn_80206484(int a) { GetMixerByIndex(GetCurrentMixerIndex())->vf2C(a); }
 
 void Mixer::vf2C(int a) {}
 
 void Mixer::vf30(int a, int b) {}
 
-extern "C" void fn_802064D0(int a) { GetMixerByIndex(fn_80208D70())->vf34((void*)a); }
+extern "C" void fn_802064D0(int a) { GetMixerByIndex(GetCurrentMixerIndex())->vf34((void*)a); }
 
 void Mixer::vf34(void* a) {}
 
-extern "C" void fn_80206518(void) { GetMixerByIndex(fn_80208D70())->vf38(); }
+extern "C" void fn_80206518(void) { GetMixerByIndex(GetCurrentMixerIndex())->vf38(); }
 
 void Mixer::vf38(void) {}
 
 extern "C" {
 
-void fn_80206550(s32 n) { lbl_8055ED80->SetListenerCount(n); }
+void fn_80206550(s32 n) { gSoundManagerPtr->SetListenerCount(n); }
 
-void fn_8020655C(const Listener& l, int i) { lbl_8055ED80->SetListener(l, i); }
+void fn_8020655C(const Listener& l, int i) { gSoundManagerPtr->SetListener(l, i); }
 
 const char* GetSoundClassName(int cls) {
     const char* names[10] = {
@@ -159,8 +159,8 @@ GameSound::GameSound(const char* name, int cls) {
 
 GameSound::~GameSound(void) {
     if (dev) {
-        lbl_8055ED80->Remove(this);
-        lbl_8055ED80->ReleaseSound(dev);
+        gSoundManagerPtr->Remove(this);
+        gSoundManagerPtr->ReleaseSound(dev);
         dev = NULL;
     }
 }
@@ -284,21 +284,21 @@ void GameSound::Update(Listener* l, int n) {
 void Sound::vf50(u32 mask) {}
 
 void* Sound3D::operator new(size_t size, const char* tag) {
-    if (lbl_8055ED8C == 0) {
-        lbl_8055ED90 = new ("Sound3D::pool") Pool("Sound3D::pool", 0xC0, 0x78);
+    if (gSound3DPoolUsers == 0) {
+        gSound3DPool = new ("Sound3D::pool") Pool("Sound3D::pool", 0xC0, 0x78);
     }
-    void* p = lbl_8055ED90->Alloc();
+    void* p = gSound3DPool->Alloc();
     if (p) {
-        lbl_8055ED8C++;
+        gSound3DPoolUsers++;
     }
     return p;
 }
 
 void Sound3D::operator delete(void* p) {
-    lbl_8055ED90->Free(p);
-    if (--lbl_8055ED8C == 0) {
-        delete lbl_8055ED90;
-        lbl_8055ED90 = NULL;
+    gSound3DPool->Free(p);
+    if (--gSound3DPoolUsers == 0) {
+        delete gSound3DPool;
+        gSound3DPool = NULL;
     }
 }
 
@@ -411,9 +411,9 @@ Sound3D::Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos) : GameSo
     audible = 1;
     this->vel = vel;
     this->pos = pos;
-    dev = lbl_8055ED80->Create3((void*)name, cls);
+    dev = gSoundManagerPtr->Create3((void*)name, cls);
     if (dev) {
-        lbl_8055ED80->Add3(this);
+        gSoundManagerPtr->Add3(this);
     }
     length = dev ? dev->vf60() : 0.0f;
 }
@@ -425,9 +425,9 @@ Sound2D::Sound2D(const char* name, int cls) : GameSound(name, cls) {
     panDirty = 1;
     depth = 1.0f;
     depthDirty = 1;
-    dev = lbl_8055ED80->Create2((void*)name, cls);
+    dev = gSoundManagerPtr->Create2((void*)name, cls);
     if (dev) {
-        lbl_8055ED80->Add2(this);
+        gSoundManagerPtr->Add2(this);
     }
     length = dev ? dev->vf60() : 0.0f;
 }
@@ -479,7 +479,7 @@ Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos) {
     return s;
 }
 
-Sound2D* fn_80207848(const char* name, int cls) {
+Sound2D* CreateSound2D(const char* name, int cls) {
     Sound2D* s = new ("Sound") Sound2D(name, cls);
     if (s && !s->dev) {
         delete s;
@@ -493,7 +493,7 @@ Sound2D* fn_80207848(const char* name, int cls) {
 
 extern "C" {
 
-Sound2D* fn_802078CC(const char* name, int cls, void* mem, int) {
+Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int) {
     Sound2D* s = new (mem) Sound2D(name, cls);
     if (s->dev) {
         return s;
@@ -503,7 +503,7 @@ Sound2D* fn_802078CC(const char* name, int cls, void* mem, int) {
 
 void DestroyGameSound(GameSound* s) { s->~GameSound(); }
 
-void LogSoundGrabFailure(const char* name) { fn_802E30C8("sound: %08d: grab failed (%s)", ++lbl_8055ED94, name); }
+void LogSoundGrabFailure(const char* name) { DebugPrint("sound: %08d: grab failed (%s)", ++gSoundGrabFailures, name); }
 
 }  // extern "C"
 

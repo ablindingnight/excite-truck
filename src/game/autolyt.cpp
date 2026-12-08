@@ -12,8 +12,8 @@ void* memset(void* dst, int c, size_t n);
 char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-const char* fn_80131234(const char* key);  // localize
-void* fn_8012C370(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
+const char* GetLocalizedString(const char* key);  // localize
+void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void fn_8012C4D8(void* res);
 }
 
@@ -65,7 +65,7 @@ LytFile* LoadLayoutFile(const char* name) {
     u32 version;
     u32 size;
     u8 swapped;
-    LytFile* f = (LytFile*)fn_8012C370(name, 'LAYT', &version, &size, 0, &swapped);
+    LytFile* f = (LytFile*)ResourceGet(name, 'LAYT', &version, &size, 0, &swapped);
     if (f) {
         if (version != 5) {
             fn_802E317C("Wrong layout version in %s: %x != %x", name, version, 5);
@@ -99,7 +99,7 @@ LytFile* LoadLayoutFile(const char* name) {
                     break;
                 }
                 if (e->text[0] == '|') {
-                    SafeStrCopy(e->text, fn_80131234(e->text + 1), sizeof(e->text));
+                    SafeStrCopy(e->text, GetLocalizedString(e->text + 1), sizeof(e->text));
                 }
                 e++;
             }

@@ -260,15 +260,15 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 
 extern "C" {
 void fn_802C744C(void* model, const OFrame* f);
-void fn_802C7040(void* model);
-f32 fn_802C99E8(f32 v);
+void mrModelDraw(void* model);
+f32 SetRenderLightScale(f32 v);
 void fn_802E317C(const char* fmt, ...);
-f32 fn_801E7E24(void);
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);
-int fn_80129D18(int seed, int range);
-ValueNode* fn_802AE414(const char* name);
-void fn_802CD320(void* scene, TrackInst* inst);
-void fn_8012F57C(Quat* out, Quat* a, Quat* b, f32 t);
+f32 GetWorldFrameTime(void);
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
+int RandomInt(int seed, int range);
+ValueNode* FindTrackEffectNode(const char* name);
+void AddMListObject(void* scene, TrackInst* inst);
+void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);
 }
 
 f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // a*b + c*d + e*f: modeinl's weak copy (0x80144514)
@@ -402,13 +402,13 @@ static inline void SwapKeys(u8* p, int n) {
     }
 }
 
-extern "C" TrackMod* fn_801FC914(void) { return new ("LinearPathTMH") LinearPathTMH; }
+extern "C" TrackMod* CreateLinearPathTMH(void) { return new ("LinearPathTMH") LinearPathTMH; }
 
-extern "C" TrackMod* fn_801FC94C(void) { return new ("LinearDroneTMH") LinearDroneTMH; }
+extern "C" TrackMod* CreateLinearDroneTMH(void) { return new ("LinearDroneTMH") LinearDroneTMH; }
 
-extern "C" TrackMod* fn_801FC994(void) { return new ("HermitePathTMH") HermitePathTMH; }
+extern "C" TrackMod* CreateHermitePathTMH(void) { return new ("HermitePathTMH") HermitePathTMH; }
 
-extern "C" TrackMod* fn_801FC9CC(void) { return new ("HermiteDroneTMH") HermiteDroneTMH; }
+extern "C" TrackMod* CreateHermiteDroneTMH(void) { return new ("HermiteDroneTMH") HermiteDroneTMH; }
 
 LinearDrone::~LinearDrone(void) {}
 
@@ -540,9 +540,9 @@ void HermiteDrone::Update(f32 dt) {
 
 void HermiteDrone::Draw(void) {
     if (entry) {
-        f32 old = fn_802C99E8(v);
+        f32 old = SetRenderLightScale(v);
         fn_802C744C(model, &frame);
-        fn_802C99E8(old);
+        SetRenderLightScale(old);
     }
 }
 
@@ -641,7 +641,7 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
 
 void HermiteDrone::Turn(f32 u) {
     Quat q;
-    fn_8012F57C(&q, &q0, &q1, u);
+    QuatSlerp(&q, &q0, &q1, u);
     QuatToFrame(&frame, &q);
 }
 
@@ -844,13 +844,13 @@ void LinearPathTMH::Init(TObj* o) {
     f32 lo = d->intervalMin;
     f32 hi = d->intervalMax;
     paths[count].data = d;
-    paths[count].timer = fn_80129DC4(0, lo, hi);
+    paths[count].timer = GetRandomFloatInRange(0, lo, hi);
     count++;
 }
 
 
 void LinearPathTMH::Unk1C(void) {
-    f32 dt = fn_801E7E24();
+    f32 dt = GetWorldFrameTime();
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
     }
@@ -858,14 +858,14 @@ void LinearPathTMH::Unk1C(void) {
     for (int i = 0; i < count; s++, i++) {
         if ((s->timer = s->timer - dt) <= 0.0f) {
             LinearPools::Take((LinearPathData*)s->data);
-            s->timer = fn_80129DC4(0, s->data->intervalMin, s->data->intervalMax);
+            s->timer = GetRandomFloatInRange(0, s->data->intervalMin, s->data->intervalMax);
         }
     }
 }
 
 void LinearPathTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
-        fn_802C7040(list->model);
+        mrModelDraw(list->model);
     }
 }
 
@@ -878,7 +878,7 @@ void HermitePathTMH::Swap(TObj* o) {
     SwapWord((u8*)&d->count);
 }
 
-extern "C" void fn_801FE88C(HermitePathTMH* t, HermiteEntry* e);
+extern "C" void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e);
 
 void HermitePathTMH::Init(TObj* o) {
     HermitePathData* d = (HermitePathData*)o->Data();
@@ -887,7 +887,7 @@ void HermitePathTMH::Init(TObj* o) {
     }
     HermiteEntry* e = &paths[count];
     e->data = d;
-    fn_801FE88C(this, e);
+    ReadHermitePathEntry(this, e);
     count++;
 }
 
@@ -905,19 +905,19 @@ void HermitePathTMH::Unk1C(void) {
     HermiteEntry* e = paths;
     for (int i = 0; i < count; e++, i++) {
         if (e->start == 1) {
-            if ((e->timer = e->timer - fn_801E7E24()) < 0.0f) {
+            if ((e->timer = e->timer - GetWorldFrameTime()) < 0.0f) {
                 HermitePools::Take(e);
-                e->timer = fn_80129DC4(0, e->intervalMin, e->intervalMax);
+                e->timer = GetRandomFloatInRange(0, e->intervalMin, e->intervalMax);
             }
         }
     }
 }
 
 extern "C" {
-void fn_801FE88C(HermitePathTMH* t, HermiteEntry* e) {
+void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
     const char* starts = "init\0interval";
     const char* finishes = "loop\0reverse\0restock";
-    ValueNode* vn = fn_802AE414(e->data->name);
+    ValueNode* vn = FindTrackEffectNode(e->data->name);
     if (!vn) {
         fn_802E317C("path: hermite paths must have an entry in some trkefx file");
     }
@@ -965,7 +965,7 @@ template <class D, class E, int N> void Pools<D, E, N>::Take(E* data) {
         fn_802E317C("path: could not find pool %s", data->name);
     }
     if (p->unusedCount > 0) {
-        int r = fn_80129D18(0, p->unusedCount);
+        int r = RandomInt(0, p->unusedCount);
         D* d = p->unused[r];
         for (r++; r < p->unusedCount; r++) {
             p->unused[r - 1] = p->unused[r];
@@ -980,7 +980,7 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Add(void* scene, const TObj
     P* d = (P*)o->Data();
     if (!man) {
         man = new ("DroneManager") MAN;
-        fn_802CD320(scene, man);
+        AddMListObject(scene, man);
     }
     man->AddDrone(const_cast<TObj*>(o), d);
 }
@@ -997,7 +997,7 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Init(TObj* o) {}
 
 template <class MAN, class P> void DroneTMH<MAN, P>::Swap(TObj* o) {}
 
-// MATCHING-AID (unproven form): the scene owns the manager (fn_802CD320 registers it), so the handler never deletes
+// MATCHING-AID (unproven form): the scene owns the manager (AddMListObject registers it), so the handler never deletes
 // it; the compiled-out delete is what keeps this destructor's own vptr store and makes MWCC parse the manager's
 // inline destructor early (FACTS COMPILED-OUT-DELETE-REFERENCES-THE-DTOR). Retail shape, spelling unproven.
 static const bool kHandlerOwnsManager = false;
@@ -1009,7 +1009,7 @@ template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {
 }
 
 template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(void* ctx) {
-    f32 dt = fn_801E7E24();
+    f32 dt = GetWorldFrameTime();
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
     }

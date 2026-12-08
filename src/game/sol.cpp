@@ -10,8 +10,8 @@
 extern "C" {
 void* memset(void* p, int c, u32 n);
 void fn_802E317C(const char* fmt, ...);               // fatal: print, then exit() -> PPCHalt (never returns)
-void* fn_801284E8(const char* tag, s32 size);          // MemAlloc
-void fn_80128658(void* p);                             // MemFree
+void* MemAllocType1(const char* tag, s32 size);          // MemAlloc
+void MemFreeType1(void* p);                             // MemFree
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -79,7 +79,7 @@ struct SolFlatten {
 };
 
 s32 lbl_8055E6F0;
-SolEntry* lbl_8055E6F4;
+SolEntry* gSolEntries;
 SolRect lbl_80435EB8;  // bounds of the object being added
 SolFlatten lbl_80435EC8;
 
@@ -93,7 +93,7 @@ int fn_801B53E4(CollShape* o) {
     return r;
 }
 
-void fn_801B5410(CollShape* o, RVec3* a, RVec3* b) {
+void GetBoxEndsOnGround(CollShape* o, RVec3* a, RVec3* b) {
     const RMtx* m = (const RMtx*)o->frame;
     f32 h = ((BoxShape*)o)->half.z;
     a->x = m->pos.x + m->rot.z.x * h;
@@ -107,21 +107,21 @@ void fn_801B5410(CollShape* o, RVec3* a, RVec3* b) {
     a->y = 0.0f;
 }
 
-CollShape* fn_801B54A8(StaticCollObject* p) { return p->shape; }
+CollShape* GetStaticCollShape(StaticCollObject* p) { return p->shape; }
 
-void fn_801B54B0(StaticCollObject* list) {
+void LinkTouchingBoxEnds(StaticCollObject* list) {
     for (StaticCollObject* p = list; p; p = p->next) {
         if (fn_801B53E4(p->shape)) {
-            CollShape* s = fn_801B54A8(p);
+            CollShape* s = GetStaticCollShape(p);
             RVec3 a0;
             RVec3 b0;
-            fn_801B5410(p->shape, &a0, &b0);
+            GetBoxEndsOnGround(p->shape, &a0, &b0);
             for (StaticCollObject* q = list; q; q = q->next) {
                 if (fn_801B53E4(q->shape)) {
-                    CollShape* t = fn_801B54A8(q);
+                    CollShape* t = GetStaticCollShape(q);
                     RVec3 a1;
                     RVec3 b1;
-                    fn_801B5410(q->shape, &a1, &b1);
+                    GetBoxEndsOnGround(q->shape, &a1, &b1);
                     if (PSVECSquareDistance((const Vec*)&a0, (const Vec*)&a1) < 0.1f * 0.1f) {
                         ((BoxShape*)s)->a34 |= 1;
                         ((BoxShape*)t)->a34 |= 1;
@@ -171,7 +171,7 @@ void InsertObjectIntoQuadTree(StaticCollObject* phob, s32 index, QuadTree* t, in
         f32 dx = x1 - x0;
         f32 dz = z1 - z0;
         if ((dx > dz ? dx : dz) < 50.0f) {
-            SolEntry* e = &lbl_8055E6F4[lbl_8055E6F0++];
+            SolEntry* e = &gSolEntries[lbl_8055E6F0++];
             e->phob = phob;
             e->index = index;
             e->next = t->head;
@@ -192,7 +192,7 @@ void InsertObjectIntoQuadTree(StaticCollObject* phob, s32 index, QuadTree* t, in
     }
 }
 
-void fn_801B59A4(QuadTree* t, int depth, int i) {
+void FlattenSolQuadTree(QuadTree* t, int depth, int i) {
     if (i >= lbl_80435EC8.cellCount) {
         lbl_80435EC8.cellCount = i + 1;
     }
@@ -213,7 +213,7 @@ void fn_801B59A4(QuadTree* t, int depth, int i) {
         int child = c[2];
         lbl_80435EC8.cellCount += 4;
         for (int j = 0; j < 4; j++) {
-            fn_801B59A4(&t->children[j], depth + 1, child++);
+            FlattenSolQuadTree(&t->children[j], depth + 1, child++);
         }
     }
 }
@@ -224,7 +224,7 @@ void fn_801B5AE4(void) {
     memset(&lbl_80435EC8, 0, sizeof(lbl_80435EC8));
 }
 
-void fn_801B5B04(QuadTree* t, StaticCollObject** list, int n) {
+void InsertSolObjects(QuadTree* t, StaticCollObject** list, int n) {
     for (int i = 0; i < n; i++) {
         RVec3 min;
         RVec3 max;
@@ -237,23 +237,23 @@ void fn_801B5B04(QuadTree* t, StaticCollObject** list, int n) {
     }
 }
 
-void fn_801B5BDC(StaticCollObject** out, int n, StaticCollObject* p) {
+void CopyStaticCollObjectList(StaticCollObject** out, int n, StaticCollObject* p) {
     for (; n > 0; n--) {
         *out++ = p;
         p = p->next;
     }
 }
 
-void fn_801B5C58(SolTable* t) {
+void FreeSolTable(SolTable* t) {
     for (int i = 0; i < t->count; i++) {
         fn_801A49FC(t->phobs[i]);
         delete t->phobs[i]->shape;
         delete t->phobs[i];
     }
-    fn_80128658(t);
+    MemFreeType1(t);
 }
 
-int fn_801B5D10(StaticCollObject* p) {
+int CountStaticCollObjects(StaticCollObject* p) {
     int n = 0;
     while (p) {
         p = p->next;
@@ -264,42 +264,42 @@ int fn_801B5D10(StaticCollObject* p) {
 
 SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
     fn_801B5AE4();
-    fn_801B54B0(*head);
-    int n = fn_801B5D10(*head);
+    LinkTouchingBoxEnds(*head);
+    int n = CountStaticCollObjects(*head);
     StaticCollObject** list = new ("sobjtable") StaticCollObject*[n];
-    fn_801B5BDC(list, n, *head);
+    CopyStaticCollObjectList(list, n, *head);
     {
         QuadTree root;
         lbl_8055E6F0 = 0;
-        lbl_8055E6F4 = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
-        fn_801B5B04(&root, list, n);
+        gSolEntries = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
+        InsertSolObjects(&root, list, n);
         delete[] list;
-        delete[] lbl_8055E6F4;
-        lbl_8055E6F4 = 0;
+        delete[] gSolEntries;
+        gSolEntries = 0;
     }
-    SolTable* t = (SolTable*)fn_801284E8("SOL", n * sizeof(StaticCollObject*) + lbl_8055E6EC * sizeof(u16) +
+    SolTable* t = (SolTable*)MemAllocType1("SOL", n * sizeof(StaticCollObject*) + lbl_8055E6EC * sizeof(u16) +
                                                     lbl_8055E6E8 * 4 * sizeof(u16) + sizeof(SolTable));
     t->count = n;
     t->entryCount = lbl_8055E6EC;
     t->phobs = (StaticCollObject**)(t + 1);
     t->entries = (u16*)(t->phobs + n);
     t->cells = t->entries + t->entryCount;
-    t->free = fn_801B5C58;
-    fn_801B5BDC(t->phobs, n, *head);
+    t->free = FreeSolTable;
+    CopyStaticCollObjectList(t->phobs, n, *head);
     {
         QuadTree root;
         lbl_8055E6F0 = 0;
-        lbl_8055E6F4 = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
-        fn_801B5B04(&root, t->phobs, t->count);
+        gSolEntries = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
+        InsertSolObjects(&root, t->phobs, t->count);
         memset(&lbl_80435EC8, 0, sizeof(lbl_80435EC8));
         lbl_80435EC8.base = 0;
         lbl_80435EC8.cellsMade = lbl_8055E6E8;
         lbl_80435EC8.cells = t->cells;
         lbl_80435EC8.entryMax = t->entryCount;
         lbl_80435EC8.entries = t->entries;
-        fn_801B59A4(&root, 0, 0);
-        delete[] lbl_8055E6F4;
-        lbl_8055E6F4 = 0;
+        FlattenSolQuadTree(&root, 0, 0);
+        delete[] gSolEntries;
+        gSolEntries = 0;
         *head = 0;
     }
     return t;

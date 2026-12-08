@@ -34,7 +34,7 @@ void DrawDebugSphere(const ValVec3* p, f32 size, s32 color);
 void DrawCameraFacingTriangle(const ValVec3* p, f32 size, s32 color);
 void DrawAxisIndicator(const ValVec3* p, f32 a, f32 b);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
-int fn_802C8FF4(ValVec3* p, f32 margin);
+int IsScreenPointVisible(ValVec3* p, f32 margin);
 void DrawTextWithBackground(int x, int y, const char* text);
 void fn_802E317C(const char* fmt, ...);
 void RegisterEventHandler(int (*handler)(const PGfxEvent*), int kind);
@@ -54,7 +54,7 @@ int pgfx_handler(const PGfxEvent* ev) {
     case 3: {
         ValVec3 p;
         TransformWorldToScreen(&ev->pos, &p);
-        if (fn_802C8FF4(&p, 0.0f)) {
+        if (IsScreenPointVisible(&p, 0.0f)) {
             DrawTextWithBackground(p.x, p.y, ev->text);
         }
         return strlen(ev->text) + 0x11;
@@ -71,7 +71,7 @@ int pgfx_handler(const PGfxEvent* ev) {
     }
 }
 
-void fn_801B6604(void) { RegisterEventHandler(pgfx_handler, 3); }
+void InstallPgfxHandler(void) { RegisterEventHandler(pgfx_handler, 3); }
 
 void UninstallEventHandler(void) { EventUnInstallHandler(pgfx_handler); }
 

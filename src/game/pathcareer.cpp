@@ -30,7 +30,7 @@ void ClearSlotData(int slot) {
 void ClearCareerSlot(int slot, int ok) {
     switch (ok) {
     case 0:
-        fn_802E30C8("PathCareer: Identity called to say that %d was cleared", slot);
+        DebugPrint("PathCareer: Identity called to say that %d was cleared", slot);
         memset(&lbl_804B2FD8[slot], 0, sizeof(CareerSave));
         break;
     }
@@ -56,7 +56,7 @@ void CalculateCareerPoints(void) {
 }
 
 void RegisterCareerCallbacks(void) {
-    fn_802E6BD8('PCRR', 1, lbl_804B2FD8, sizeof(lbl_804B2FD8), ClearSlotData);
+    AddMemCardChunk('PCRR', 1, lbl_804B2FD8, sizeof(lbl_804B2FD8), ClearSlotData);
     IdentRegisterCallback(ClearCareerSlot);
 }
 
@@ -96,7 +96,7 @@ VehicleList* FilterAvailableCars(u32 flags) {
     if (IsCareerComplete()) {
         n++;
     }
-    VehicleList* list = fn_8025007C(n);
+    VehicleList* list = CreateChassisList(n);
     bool checkSpecial = !showAll;
     for (int j = 0; j < GetUnlockableCount(); j++) {
         Unlockable* w = GetUnlockable(j);
@@ -140,7 +140,7 @@ void fn_8027DDCC(int which) {
         }
         LoadModeEves(0x130);
     }
-    ProcessCareerRaceResults(fn_8027B834, which);
+    ProcessCareerRaceResults(GetCareerPath, which);
     lbl_8055F66C = 0;
     int cur = GetEveMode();
     if (mode != cur) {
@@ -156,15 +156,15 @@ void fn_8027DDCC(int which) {
 int fn_8027DE68(int i) { return fn_8027B94C(i); }
 
 void fn_8027DE6C(void) {
-    fn_8027B77C();
-    fn_8027BF38();
+    UnloadAllSlotPaths();
+    AddSneakerHighScores();
     InitializeCareerEvents();
     CalculateCareerPoints();
 }
 
-s32 fn_8027DE98(int slot) { return lbl_804B2FD8[slot].points; }
+s32 GetCareerSlotPoints(int slot) { return lbl_804B2FD8[slot].points; }
 
-s32 GetCurrentSlotPoints(void) { return fn_8027DE98(IdentGetCurrentSlot()); }
+s32 GetCurrentSlotPoints(void) { return GetCareerSlotPoints(IdentGetCurrentSlot()); }
 
 s32 GetCourseId(void) { return lbl_8055C790; }
 
@@ -182,10 +182,10 @@ int LoadTrackVehicleMap(s32* vehicle, s32* x, int track, int which) {
     if (!def) {
         list = FilterAvailableCars(0);
     } else {
-        list = fn_8025007C(1);
+        list = CreateChassisList(1);
         list->Add(def, 1, 0);
     }
-    int r = fn_8024DAE0(vehicle, x, 0, list, which);
+    int r = SelectVehicleAndColor(vehicle, x, 0, list, which);
     delete list;
     return r;
 }
@@ -201,7 +201,7 @@ void fn_8027E024(void* out, int event, int which) {
     }
     run.which = which;
     run.out = out;
-    fn_8023BF4C(&run);
+    RunEventStart(&run);
 }
 
 void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
@@ -251,7 +251,7 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
         fn_802840F8();
         SetPlayer(0, driver, vehicle, x);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
-        fn_80137C84(fn_802E4A10(), 0);
+        fn_80137C84(GetLastKeyChannel(), 0);
         int lim = fn_8027DE68(0) == 0;
         AchSetScoreLimiter(lim);
         if (path->Get(bi)->Unlocked()) {
@@ -279,7 +279,7 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
             q.profile = 0;
             q.total = 0;
             AchievementsQuery(&q);
-            VehicleList* list = fn_8025007C(2);
+            VehicleList* list = CreateChassisList(2);
             if (!hadSpecial && hasSpecial) {
                 list->Add(GetSpecialChassis(v->chassis), 1, 0);
                 const char* why = ShowUnlockReason(v->chassis);

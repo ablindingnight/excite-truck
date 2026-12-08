@@ -11,18 +11,18 @@
 
 extern "C" {
 void fn_802E317C(const char* fmt, ...);  // fatal
-void fn_802E30C8(const char* fmt, ...);  // warning print
+void DebugPrint(const char* fmt, ...);  // warning print
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
 double fmod(double x, double y);
-ValueNode* fn_802AE414(const char* name);
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
-f32 fn_80287BC8(f32 lo, f32 hi);            // random float
-int fn_80287B5C(int n);                     // random int
-f32 fn_801E7E18(void);                      // game time
+ValueNode* FindTrackEffectNode(const char* name);
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
+f32 EfxRandomFloat(f32 lo, f32 hi);            // random float
+int EfxRandomMod(int n);                     // random int
+f32 GetWorldTime(void);                      // game time
 s32 fn_802CAC28(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
 f32 fn_802C9A4C(f32 x);
 void fn_802C8DB8(void* verts, int nverts, const u16* idx, int n);
@@ -37,7 +37,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 typedef ValVec3 V3;
 
 // Camera: common.h's PlainValMatrix.
-extern "C" PlainValMatrix* fn_802C86DC(void);
+extern "C" PlainValMatrix* GetCameraMatrix(void);
 
 struct Particle {
     Particle(void);
@@ -157,7 +157,7 @@ typedef void (PartSys::*DrawFn)(Particle*, int);
 
 ModuleTag lbl_8055F730;
 f32 lbl_8055F738;  // particle clock
-u8 lbl_8055F73C;   // between pre- and post-update
+u8 allow_particle_add;   // between pre- and post-update
 u8 lbl_8055F73D;
 PartSys* lbl_8055F740;  // first system in draw order
 u8 lbl_8055F744;     // needs sorting
@@ -173,14 +173,14 @@ u8 lbl_804B3CC0[0x200];
 
 extern "C" {
 
-void fn_8028ED74(SysList* l);
+void ClearPartSysList(SysList* l);
 void fn_8028ED80(SysList* l);
-void fn_8028ED8C(SysList* l, PartSys* s);
+void AddToPartSysList(SysList* l, PartSys* s);
 int RemoveParticleSystem(SysList* l, PartSys* s);
 void ResetTypeTableCount(TypeTable* t);
 void fn_8028EE28(TypeTable* t);
-int fn_8028EE34(TypeTable* t, const char* name, s32* idx);
-void fn_8028F2EC(SysList* l);
+int FindPartTypeByName(TypeTable* t, const char* name, s32* idx);
+void SortPartSysByPriority(SysList* l);
 void fn_8028F5A0(const void* owner, PartSys* s);
 void fn_8028F5A4(void);
 void fn_8028FAE4(PartSys* s, const V3* pos, const V3* dir, f32 size);
@@ -188,49 +188,49 @@ void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale);
 void fn_8028FC40(PartSys* s, const V3* pos, const V3* dir, f32 angVel);
 void LoadParticleParams(PartParams* p, ValueNode* vn);
 
-void fn_8028DF58(void) {
-    fn_8028ED74(&lbl_804B34B0);
-    fn_8028ED74(&lbl_804B35B4);
+void ResetParticleGlobals(void) {
+    ClearPartSysList(&lbl_804B34B0);
+    ClearPartSysList(&lbl_804B35B4);
     ResetTypeTableCount(&lbl_804B36B8);
     lbl_8055F740 = 0;
     lbl_8055F744 = 1;
     lbl_8055F748 = 0;
 }
 
-void fn_8028DFB0(void) {
+void SortParticleSystems(void) {
     if (lbl_804B34B0.count > 0) {
-        fn_8028F2EC(&lbl_804B34B0);
+        SortPartSysByPriority(&lbl_804B34B0);
         lbl_8055F740 = lbl_804B34B0.items[0];
     }
     lbl_8055F744 = 0;
 }
 
 void fn_8028DFFC(void) {
-    fn_8028DF58();
+    ResetParticleGlobals();
     lbl_8055F73D = 1;
 }
 
 void fn_8028E024(void) {
     if (lbl_804B34B0.count > 0) {
-        fn_8028F2EC(&lbl_804B34B0);
+        SortPartSysByPriority(&lbl_804B34B0);
         lbl_8055F740 = lbl_804B34B0.items[0];
     }
     lbl_8055F744 = 0;
 }
 
-void fn_8028E070(f32 t) {
+void SetParticleTimeStep(f32 t) {
     lbl_8055F738 = t;
-    lbl_8055F73C = 1;
+    allow_particle_add = 1;
 }
 
 void UpdateAllItems(void) {
-    lbl_8055F73C = 0;
+    allow_particle_add = 0;
     for (int i = 0; i < lbl_804B34B0.count; i++) {
         lbl_804B34B0.items[i]->Update(lbl_8055F738);
     }
 }
 
-void fn_8028E0F0(void) {
+void InitParticleManager(void) {
     fn_8028F5A4();
     fn_8028EE28(&lbl_804B36B8);
     fn_8028ED80(&lbl_804B35B4);
@@ -245,12 +245,12 @@ void ResetAllItems(void) {
 }
 
 void fn_8028E1A4(void) {
-    lbl_8055F738 = fn_801E7E18();
-    lbl_8055F73C = 1;
+    lbl_8055F738 = GetWorldTime();
+    allow_particle_add = 1;
 }
 
-void fn_8028E1D0(void) {
-    lbl_8055F73C = 0;
+void UpdateParticleSystems(void) {
+    allow_particle_add = 0;
     for (int i = 0; i < lbl_804B34B0.count; i++) {
         lbl_804B34B0.items[i]->Update(lbl_8055F738);
     }
@@ -258,16 +258,16 @@ void fn_8028E1D0(void) {
 
 static inline s32 TexOf(const PartSys* p) { return p->tex; } // name unproven
 
-void fn_8028E240(int) {
+void DrawParticleSystems(int) {
     if (lbl_8055F740) {
         f32 old = fn_802C9A4C(0.0f);
         s32 tex = lbl_8055F740->tex;
-        fn_802C8BD0(tex);
+        BeginTexturedDrawWorld(tex);
         for (int i = 0; i < lbl_804B34B0.count; i++) {
             s32 t = TexOf(lbl_804B34B0.items[i]);
             if (t != tex) {
                 fn_802C8D74();
-                fn_802C8BD0(t);
+                BeginTexturedDrawWorld(t);
                 tex = t;
             }
             lbl_804B34B0.items[i]->Draw();
@@ -277,17 +277,17 @@ void fn_8028E240(int) {
     }
 }
 
-static const char* lbl_80348CF8[3] = {"Simple", "Animated", "Rotating"};
+static const char* gParticleTypeNames[3] = {"Simple", "Animated", "Rotating"};
 
 PartSys* CreateParticleSystem(const PartParams* p, const void* owner, const char* tex) {
     PartSys* s = new ("partman") PartSys(p, tex);
-    fn_8028ED8C(&lbl_804B35B4, s);
-    fn_8028ED8C(&lbl_804B34B0, s);
+    AddToPartSysList(&lbl_804B35B4, s);
+    AddToPartSysList(&lbl_804B34B0, s);
     fn_8028F5A0(owner, s);
     return s;
 }
 
-void fn_8028E398(PartSys* s) {
+void DestroyParticleSystem(PartSys* s) {
     if (RemoveParticleSystem(&lbl_804B35B4, s)) {
         RemoveParticleSystem(&lbl_804B34B0, s);
         delete s;
@@ -296,20 +296,20 @@ void fn_8028E398(PartSys* s) {
 
 PartSys* LoadParticleSystem(const char* name) {
     s32 idx = -1;
-    if (fn_8028EE34(&lbl_804B36B8, name, &idx)) {
+    if (FindPartTypeByName(&lbl_804B36B8, name, &idx)) {
         TypeEntry* e = &lbl_804B36B8.e[idx];
         e->refs++;
         return e->sys;
     }
     PartParams p;
-    ValueNode* vn = fn_802AE414(name);
+    ValueNode* vn = FindTrackEffectNode(name);
     if (!vn) {
         fn_802E317C("particle: could not find table %s", name);
     }
     LoadParticleParams(&p, vn);
     PartSys* s = new ("partman") PartSys(&p, vn->GetValue("texture"));
     lbl_804B36B8.Add(s, name);
-    fn_8028ED8C(&lbl_804B34B0, s);
+    AddToPartSysList(&lbl_804B34B0, s);
     fn_8028F5A0(name, s);
     return s;
 }
@@ -330,7 +330,7 @@ void EmitParticleTrail(PartSys* s, const V3* pos, const V3* dir, f32 angVel) { f
 
 int FindParticleTypeIndex(const char* name) {
     for (int i = 0; i < 3; i++) {
-        if (strcasecmp(name, lbl_80348CF8[i]) == 0) {
+        if (strcasecmp(name, gParticleTypeNames[i]) == 0) {
             return i;
         }
     }
@@ -414,11 +414,11 @@ void LoadParticleParams(PartParams* p, ValueNode* vn) {
     p->randomFrame = vn->GetBool("Random_initial_frame", 0);
 }
 
-void fn_8028ED74(SysList* l) { l->count = 0; }
+void ClearPartSysList(SysList* l) { l->count = 0; }
 
 void fn_8028ED80(SysList* l) { l->count = 0; }
 
-void fn_8028ED8C(SysList* l, PartSys* s) {
+void AddToPartSysList(SysList* l, PartSys* s) {
     l->items[l->count] = s;
     l->count++;
 }
@@ -438,7 +438,7 @@ void ResetTypeTableCount(TypeTable* t) { t->count = 0; }
 
 void fn_8028EE28(TypeTable* t) { t->count = 0; }
 
-int fn_8028EE34(TypeTable* t, const char* name, s32* idx) {
+int FindPartTypeByName(TypeTable* t, const char* name, s32* idx) {
     for (int i = 0; i < t->count; i++) {
         if (strncasecmp(name, t->e[i].name, 15) == 0) {
             *idx = i;
@@ -470,21 +470,21 @@ int TypeTable::Release(PartSys* s) {
 
 // The type table dump (dead in the shipped build; only its strings remain).
 static void DumpTypeTable(const char* name, const TypeTable* t) {
-    fn_802E30C8("%s: %d systems", name, t->count);
+    DebugPrint("%s: %d systems", name, t->count);
     for (int i = 0; i < t->count; i++) {
-        fn_802E30C8("\t%2d: %d, %d", i, t->e[i].refs, t->e[i].sys);
+        DebugPrint("\t%2d: %d, %d", i, t->e[i].refs, t->e[i].sys);
     }
 }
 
 extern "C" {
 
-void fn_8028EFC4(SysList* buckets, SysList* l) {
+void BucketPartSystems(SysList* buckets, SysList* l) {
     for (int i = 0; i < l->count; i++) {
-        fn_8028ED8C(&buckets[l->items[i]->priority - 1], l->items[i]);
+        AddToPartSysList(&buckets[l->items[i]->priority - 1], l->items[i]);
     }
 }
 
-s32 fn_8028F040(SysList* a, SysList* b, s32 tex) {
+s32 FindSharedParticleTexture(SysList* a, SysList* b, s32 tex) {
     int n;
     int found;
     int j;
@@ -511,10 +511,10 @@ s32 fn_8028F040(SysList* a, SysList* b, s32 tex) {
     return -2;
 }
 
-s32 fn_8028F0C0(SysList* buckets, int i, s32 tex) {
+s32 FindNextBucketTexture(SysList* buckets, int i, s32 tex) {
     for (int k = i + 1; k < 9; k++) {
         if (buckets[k].count > 0) {
-            return fn_8028F040(&buckets[i], &buckets[k], tex);
+            return FindSharedParticleTexture(&buckets[i], &buckets[k], tex);
         }
     }
     return -2;
@@ -538,7 +538,7 @@ static inline void AppendTexturePeers(SysList* l, int k, PartSys** m, int& nMid,
     }
 }
 
-void fn_8028F114(SysList* l, s32 first, s32 last) {
+void SortPartSysByTexture(SysList* l, s32 first, s32 last) {
     s32 t;
     PartSys** o;
     PartSys* p;
@@ -590,15 +590,15 @@ void fn_8028F114(SysList* l, s32 first, s32 last) {
     memcpy(l->items, out, l->count * sizeof(PartSys*));
 }
 
-void fn_8028F2EC(SysList* all) {
+void SortPartSysByPriority(SysList* all) {
     SysList buckets[9];
-    fn_8028EFC4(buckets, all);
+    BucketPartSystems(buckets, all);
     SysList* b = buckets;
     s32 prev = -2;
     int off = 0;
     for (int i = 0; i < 9; i++) {
-        s32 next = fn_8028F0C0(buckets, i, prev);
-        fn_8028F114(b, prev, next);
+        s32 next = FindNextBucketTexture(buckets, i, prev);
+        SortPartSysByTexture(b, prev, next);
         memcpy(&all->items[off], b->items, b->count * sizeof(PartSys*));
         off += b->count;
         prev = next;
@@ -606,14 +606,14 @@ void fn_8028F2EC(SysList* all) {
     }
 }
 
-void fn_8028F444(V3* out, const V3* dir, const V3* spread, const V3* scale, f32 kick, f32 k) {
-    out->x = dir->x * scale->x + k * fn_80129DC4(0, -spread->x, spread->x);
-    out->y = dir->y * scale->y + k * fn_80129DC4(0, -spread->y, spread->y);
-    out->z = dir->z * scale->z + k * fn_80129DC4(0, -spread->z, spread->z);
+void CalcParticleVelocity(V3* out, const V3* dir, const V3* spread, const V3* scale, f32 kick, f32 k) {
+    out->x = dir->x * scale->x + k * GetRandomFloatInRange(0, -spread->x, spread->x);
+    out->y = dir->y * scale->y + k * GetRandomFloatInRange(0, -spread->y, spread->y);
+    out->z = dir->z * scale->z + k * GetRandomFloatInRange(0, -spread->z, spread->z);
     out->y += k * kick;
 }
 
-int fn_8028F534(int n) {
+int PowerOf4Sqrt(int n) {
     for (int i = 0; i < 4; i++) {
         if (n == 1 << (i * 2)) {
             return 1 << i;
@@ -754,7 +754,7 @@ extern "C" {
 void fn_8028FAE4(PartSys* s, const V3* pos, const V3* dir, f32 size) {
     if (s->CanEmit()) {
         V3 v;
-        fn_8028F444(&v, dir, &s->spread, &s->velScale, s->upKick, 1.0f);
+        CalcParticleVelocity(&v, dir, &s->spread, &s->velScale, s->upKick, 1.0f);
         s->Add(pos, &v, 0.0f, size);
     }
 }
@@ -762,7 +762,7 @@ void fn_8028FAE4(PartSys* s, const V3* pos, const V3* dir, f32 size) {
 void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale) {
     if (s->CanEmit()) {
         V3 v;
-        fn_8028F444(&v, dir, &s->spread, &s->velScale, s->upKick, scale);
+        CalcParticleVelocity(&v, dir, &s->spread, &s->velScale, s->upKick, scale);
         s->Add(pos, &v, 0.0f, 1.0f);
     }
 }
@@ -770,8 +770,8 @@ void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale) {
 void fn_8028FC40(PartSys* s, const V3* pos, const V3* dir, f32 angVel) {
     if (s->CanEmit()) {
         V3 v;
-        fn_8028F444(&v, dir, &s->spread, &s->velScale, s->upKick, 1.0f);
-        s->Add(pos, &v, angVel + fn_80287BC8(-s->angSpread, s->angSpread), 1.0f);
+        CalcParticleVelocity(&v, dir, &s->spread, &s->velScale, s->upKick, 1.0f);
+        s->Add(pos, &v, angVel + EfxRandomFloat(-s->angSpread, s->angSpread), 1.0f);
     }
 }
 
@@ -787,7 +787,7 @@ void PartSys::SetParams(const PartParams* p) {
     invLife = 1.0f / p->maxLife;
     switch (p->type) {
     case 1:
-        grid = fn_8028F534(frames);
+        grid = PowerOf4Sqrt(frames);
         cell = 1.0f / (f32)grid;
         break;
     }
@@ -798,14 +798,14 @@ void PartSys::SetParams(const PartParams* p) {
 // The particle count check on reload (dead in the shipped build; only its string remains).
 static void CheckMaxParticles(s32 have, s32 want) {
     if (have != want) {
-        fn_802E30C8("particle: max_particles mismatch!  ignoring...");
+        DebugPrint("particle: max_particles mismatch!  ignoring...");
     }
 }
 
 void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
-    if (!lbl_8055F73C && !lbl_8055F74C) {
+    if (!allow_particle_add && !lbl_8055F74C) {
         lbl_8055F74C = 1;
-        fn_802E30C8("%s", "particle: added particle outside of ParticlePreUpdate() and ParticlePostUpdate()");
+        DebugPrint("%s", "particle: added particle outside of ParticlePreUpdate() and ParticlePostUpdate()");
     }
     Particle p;
     p.pos = *pos;
@@ -814,13 +814,13 @@ void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
     p.size = size;
     switch (type) {
     case 0:
-        p.rot = randomRot ? fn_80287B5C(4) : 0;
+        p.rot = randomRot ? EfxRandomMod(4) : 0;
         break;
     case 1:
-        p.frame = randomFrame ? fn_80287B5C(frames) : 0;
+        p.frame = randomFrame ? EfxRandomMod(frames) : 0;
         break;
     case 2:
-        p.spin = randomRot ? fn_80287B5C(0xFF) : 0;
+        p.spin = randomRot ? EfxRandomMod(0xFF) : 0;
         p.angVel = angVel;
         break;
     default:
@@ -844,7 +844,7 @@ void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
 // is 0x20 bytes short (chalpath-link lane, 2026-12-02; dossier unitlink_partman_2026-12-01).
 TweakBase* CreateEditInterface(int editMode) {
     if (!editMode) {
-        fn_802E30C8("particle: tried to create editing interface in non-edit mode");
+        DebugPrint("particle: tried to create editing interface in non-edit mode");
         return 0;
     }
     return new ("partman") PartTweak;
@@ -888,7 +888,7 @@ void PartSys::DrawSprites(Particle* p, int n) {
     f32 age;
     PlainValMatrix m;
     f32 size;
-    cam = fn_802C86DC();
+    cam = GetCameraMatrix();
     int i;
     t0 = lbl_8055F738;
     V3 d1;
@@ -911,7 +911,7 @@ void PartSys::DrawSprites(Particle* p, int n) {
         Integrate(&pos, p, age);
         f32 fade;
         u8 b;
-        m = *fn_802C86DC();
+        m = *GetCameraMatrix();
         V3 d;
         u32 color;
         d.x = m.origin.x - pos.x;
@@ -942,7 +942,7 @@ void PartSys::DrawSprites(Particle* p, int n) {
 }
 
 void PartSys::DrawAnimated(Particle* p, int n) {
-    PlainValMatrix* cam = fn_802C86DC();
+    PlainValMatrix* cam = GetCameraMatrix();
     f32 t0 = lbl_8055F738;
     V3 d1;
     V3 d2;
@@ -960,7 +960,7 @@ void PartSys::DrawAnimated(Particle* p, int n) {
         int frame = (p->frame + (int)(t * ((f32)frames * animRamp))) % frames;
         V3 pos;
         Integrate(&pos, p, age);
-        PlainValMatrix m = *fn_802C86DC();
+        PlainValMatrix m = *GetCameraMatrix();
         V3 d;
         d.x = m.origin.x - pos.x;
         d.y = m.origin.y - pos.y;
@@ -1003,7 +1003,7 @@ static inline f32 ParticleLightFraction(f32 y, const f32& originY, f32 inv, f32 
 
 void PartSys::DrawRotating(Particle* p, int n) {
     f32 size;
-    PlainValMatrix* cam = fn_802C86DC();
+    PlainValMatrix* cam = GetCameraMatrix();
     f32 now = lbl_8055F738;
     f32 shade = 0.5f * shading;
     QuadBatch batch;
@@ -1022,7 +1022,7 @@ void PartSys::DrawRotating(Particle* p, int n) {
         V3 a;
         V3 b;
         fn_8028F608(&a, &b, ang, cam);
-        PlainValMatrix m = *fn_802C86DC();
+        PlainValMatrix m = *GetCameraMatrix();
         V3 d;
         d.x = m.origin.x - pos.x;
         d.y = m.origin.y - pos.y;

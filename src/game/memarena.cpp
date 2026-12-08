@@ -9,7 +9,7 @@ void fn_802E317C(const char* fmt, ...);  // panic
 
 ModuleTag lbl_8055FF28;
 
-extern "C" void fn_802E3DF8(int id, u32* start, u32* size) {
+extern "C" void GetMemoryArena(int id, u32* start, u32* size) {
     u32 hi = 0;
     u32 lo = 0;
     if (id == 0) {

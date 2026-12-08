@@ -14,20 +14,20 @@ extern "C" {
 int strncmp(const char* a, const char* b, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* table);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
+void FreeValueTable(ValueTable* table);
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 void fn_801796CC(u8 type, const void* data, u32 n);
-void fn_801A4868(void* obj, int a);
-int fn_801B2F24(void);  // racer count
-int fn_802C6FC0(const char* name, int a, int b);  // load a model
+void SetStaticCollEnabled(void* obj, int a);
+int GetRacerCount(void);  // racer count
+int mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(int model);
-int fn_802C7830(const char* name);  // chunk mask
+int ParseHexMask(const char* name);  // chunk mask
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
-extern f32 lbl_8055E3C8;      // race time
+extern f32 gPhysicsTime;      // race time
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 struct SoVec {
@@ -138,8 +138,8 @@ public:
 
 extern "C" {
 void LoadPhobConfig(PhobConfig* c, ValueNodeV* t);
-void fn_801D3610(PhobConfig* c, const char* name);
-SpawnPhob* fn_801D32E0(int model, int chunk, const SoXform* xf, const SoVec* offset, const PhobConfig* c, SObj* obj);
+void LoadPhobConfigByName(PhobConfig* c, const char* name);
+SpawnPhob* SpawnMutPhob(int model, int chunk, const SoXform* xf, const SoVec* offset, const PhobConfig* c, SObj* obj);
 }
 
 struct HitMsg {
@@ -256,8 +256,8 @@ void fn_801D2210(void) { UnloadSpawnedModels(); }
 
 // Replays the held effects at their points on each car.
 void ReplayHeldEffects(void) {
-    int n = fn_801B2F24();
-    f32 now = lbl_8055E3C8;
+    int n = GetRacerCount();
+    f32 now = gPhysicsTime;
     HitMsg m;
     for (int i = 0; i < n; i++) {
         HeldEffect* h = &lbl_80438898[i];
@@ -280,7 +280,7 @@ void ReplayHeldEffects(void) {
 }
 
 // A car hit scripted object 'obj' at 'pos'.
-void fn_801D2414(SObj* obj, const SoVec* pos, CarBody* car) {
+void HandleCarHitSObj(SObj* obj, const SoVec* pos, CarBody* car) {
     if (IsCar(car)) {
         SoEvent* e = CreateEventInstance(obj->id);
         if (e) {
@@ -290,7 +290,7 @@ void fn_801D2414(SObj* obj, const SoVec* pos, CarBody* car) {
             }
             if (e->spawn.enabled && speed > e->spawn.minSpeed) {
                 SpawnEventChunks(&e->spawn, obj, pos, (SoVec*)&car->vel, car->mass);
-                fn_801A4868(obj, 0);
+                SetStaticCollEnabled(obj, 0);
             }
         } else if (obj->id > 0) {
             fn_802E317C("soevent: no such event class (%d)", obj->id);
@@ -313,7 +313,7 @@ void ParseEffectParameters(SoEffects* s, ValueNodeV* t) {
         s->effects[s->count = 0].id = -1;
         for (s->count++; s->count < 4; s->count++) {
             char key[0x20];
-            fn_801345D8(key, 0x20, "effect%d", s->count);
+            SafeSprintf(key, 0x20, "effect%d", s->count);
             ValueNodeV* e = t->FindChild(key);
             if (!e) {
                 break;
@@ -327,15 +327,15 @@ void ParseEffectParameters(SoEffects* s, ValueNodeV* t) {
 void ParseSpawnConfig(SoSpawn* s, ValueNodeV* t) {
     if (SetTriggerMinSpeed(s, t)) {
         if (t->Has("phob_config")) {
-            fn_801D3610(&s->config, t->GetValue("phob_config"));
+            LoadPhobConfigByName(&s->config, t->GetValue("phob_config"));
         } else {
             LoadPhobConfig(&s->config, t);
         }
         s->config.effect = t->GetInt("effect_id", -1);
-        s->model = fn_802C6FC0(t->GetValue("model"), 0, 0);
+        s->model = mrModelLoad(t->GetValue("model"), 0, 0);
         for (s->count = 0; s->count < 12; s->count++) {
             char key[0x20];
-            fn_801345D8(key, 0x20, "chunk%d", s->count + 1);
+            SafeSprintf(key, 0x20, "chunk%d", s->count + 1);
             if (!t->FindChild(key)) {
                 break;
             }
@@ -344,7 +344,7 @@ void ParseSpawnConfig(SoSpawn* s, ValueNodeV* t) {
             k->offset = c->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
             k->throwVel = c->GetVec3Or("throw", ValV3(0.0f, 0.0f, 0.0f));
             if (c->Has("mask")) {
-                k->mask = fn_802C7830(c->GetValue("mask"));
+                k->mask = ParseHexMask(c->GetValue("mask"));
             } else {
                 k->mask = -1;
             }
@@ -386,7 +386,7 @@ void ProcessSoEventEntries(const char* file) {
                 ProcessEventElement(t);
             }
         }
-        fn_80131818((ValueTable*)table);
+        FreeValueTable((ValueTable*)table);
     }
 }
 
@@ -424,7 +424,7 @@ void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) 
         fn_801796CC(10, &m, 0x20);
         if (IsCar(car)) {
             HeldEffect* held = &lbl_80438898[car->index];
-            f32 now = lbl_8055E3C8;
+            f32 now = gPhysicsTime;
             const f32& duration = s->effects[i].dur;
             held->active = 1;
             held->effect = m.effect;
@@ -453,7 +453,7 @@ void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel,
         xf.pos.z += origin.z;
         const PhobConfig* cfg = c->ownConfig ? &c->config : &s->config;
         int surf = c->ownConfig ? c->config.surf : s->config.surf;
-        SpawnPhob* p = fn_801D32E0(s->model, c->mask, &xf, &at, cfg, obj);
+        SpawnPhob* p = SpawnMutPhob(s->model, c->mask, &xf, &at, cfg, obj);
         SoVec f;
         Scale(&f, &v, c->forceScale);
         ValVec3 hit = *(const ValVec3*)pos;
@@ -463,10 +463,10 @@ void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel,
         f.y = c->throwVel.y * pm;
         f.z = c->throwVel.z * pm;
         p->Push(&f, &xf.pos, surf, 0);
-        f.Set(fn_80129DC4(4, 0.0f, 1.0f), fn_80129DC4(4, 0.0f, 1.0f), fn_80129DC4(4, 0.0f, 1.0f));
+        f.Set(GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f));
         if (!((f32)__fabs(PSVECDotProduct((const Vec*)&f, (const Vec*)&f)) <= __float_epsilon[0])) {
             PSVECNormalize((const Vec*)&f, (Vec*)&f);
-            f32 r = fn_80129DC4(4, 0.0f, c->randScale);
+            f32 r = GetRandomFloatInRange(4, 0.0f, c->randScale);
             f.x *= r;
             f.y *= r;
             f.z *= r;

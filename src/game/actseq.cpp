@@ -22,11 +22,11 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* table);
-u8* fn_8017960C(int car);
-int fn_801B2F24(void);  // racer count
+void FreeValueTable(ValueTable* table);
+u8* GetRaceCarRec(int car);
+int GetRacerCount(void);  // racer count
 }
 
 
@@ -134,7 +134,7 @@ public:
     virtual void Stop(void) = 0;                   // 0x34
 };
 
-extern "C" ActionSequenceEvent* fn_801D7334(ValueNode* t);  // event factory
+extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* t);  // event factory
 
 class ActionSequence {
 public:
@@ -183,14 +183,14 @@ struct ASText {
     char title[0x40];  // offset 0x48
 };
 
-extern f32 lbl_8055E3C8;  // race time
+extern f32 gPhysicsTime;  // race time
 
 ModuleTag lbl_8055E948;
 static UnkStatic123 lbl_804422D8;
 UnkStatic7F lbl_8055E950;
-Rumble lbl_804422F0;
+Rumble gRumbleSound;
 ASText lbl_80442310;
-FixedArr<ActionSequence*, 64> lbl_804423A4;
+FixedArr<ActionSequence*, 64> gActionSequences;
 u8 lbl_8055E954;  // started
 
 extern "C" {
@@ -201,15 +201,15 @@ void StopAllActiveObjects(void);
 void ClearActionSequences(void);
 void ResetAllObjects(void);
 ActionSequence* FindActionSequenceByName(const char* name);
-void fn_801D597C(ActionSequence* s, int forward);
-int fn_801D5A68(ActionSequence* s);
+void StartActionSequence(ActionSequence* s, int forward);
+int HasActionSequenceRumble(ActionSequence* s);
 void UpdateCameraTargetPosition(ActionSequence* s, const ActVec* pos);
 
 void InitializeRumbleSound(void) {
     lbl_8055E954 = 1;
-    lbl_804422F0.snd = Create3DSound("rumble.sfx", 5, &lbl_804422F0.vel, &lbl_804422F0.pos);
-    if (lbl_804422F0.snd) {
-        lbl_804422F0.snd->radius = 100.0f;
+    gRumbleSound.snd = Create3DSound("rumble.sfx", 5, &gRumbleSound.vel, &gRumbleSound.pos);
+    if (gRumbleSound.snd) {
+        gRumbleSound.snd->radius = 100.0f;
     }
     LoadActionSequences("actseq.val");
     ValueNode* t = ((EventInfo*)GetEvent(fn_801769CC()->event))->node;
@@ -226,24 +226,24 @@ void fn_801D47F8(void) {
 }
 
 void fn_801D481C(void) {
-    lbl_804422F0.pos.x = 0.0f;
-    lbl_804422F0.pos.y = 0.0f;
-    lbl_804422F0.pos.z = 0.0f;
-    lbl_804422F0.time = 0.0f;
+    gRumbleSound.pos.x = 0.0f;
+    gRumbleSound.pos.y = 0.0f;
+    gRumbleSound.pos.z = 0.0f;
+    gRumbleSound.time = 0.0f;
     StopAllActiveObjects();
 }
 
 void ResetSoundSystem(void) {
     lbl_8055E954 = 0;
-    delete lbl_804422F0.snd;
+    delete gRumbleSound.snd;
     ClearActionSequences();
 }
 
 ActionSequence* LoadActionSequence(const char* name) { return FindActionSequenceByName(name); }
 
 void fn_801D488C(ActionSequence* s, int a, int rumble, const ActVec* pos) {
-    fn_801D597C(s, a);
-    if (rumble && fn_801D5A68(s)) {
+    StartActionSequence(s, a);
+    if (rumble && HasActionSequenceRumble(s)) {
         UpdateCameraTargetPosition(s, pos);
     }
 }
@@ -253,7 +253,7 @@ void fn_801D488C(ActionSequence* s, int a, int rumble, const ActVec* pos) {
 extern "C" {
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 f32 GetActionSequenceResetTime(ActionSequence* s);
-u8 fn_801D592C(ActionSequence* s);
+u8 GetActSeqTriggerResets(ActionSequence* s);
 int fn_801D5A14(ActionSequence* s);
 int fn_801D5A1C(ActionSequence* s);
 int fn_801D5A24(ActionSequence* s);
@@ -261,7 +261,7 @@ int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n);
 
 f32 fn_801D48F4(ActionSequence* s) { return GetActionSequenceResetTime(s); }
 
-u8 fn_801D48F8(ActionSequence* s) { return fn_801D592C(s); }
+u8 fn_801D48F8(ActionSequence* s) { return GetActSeqTriggerResets(s); }
 
 int fn_801D48FC(ActionSequence* s) { return fn_801D5A14(s); }
 
@@ -282,7 +282,7 @@ inline void DrawLine(u32 color, f32 y, const char* s) { DrawFormattedString(colo
 extern "C" void fn_801D490C(void) {
     f32 dur = lbl_80442310.duration;
     f32 start = lbl_80442310.start;
-    f32 now = lbl_8055E3C8;
+    f32 now = gPhysicsTime;
     if (now < start + dur) {
         f32 a = 1.0f;
         if (dur > 0.5f) {
@@ -332,19 +332,19 @@ ActionSequence::~ActionSequence(void) {
 
 int ActionSequence::Load(ValueNode* t) {
     if (!t->Has("name")) {
-        fn_802E30C8("ActionSequence: required value \"name\" is not present in the table");
+        DebugPrint("ActionSequence: required value \"name\" is not present in the table");
         return 0;
     }
     SafeStrCopy(name, t->GetValue("name"), 0x14);
     ValueNode* c;
     for (int i = 0; (c = t->GetChildAt(i)) != 0; i++) {
         if (strcasecmp(c->GetName(), "event") == 0) {
-            ActionSequenceEvent* e = fn_801D7334(c);
+            ActionSequenceEvent* e = CreateActionSequenceEvent(c);
             if (e) {
                 events.Push(e);
             }
         } else {
-            fn_802E30C8("ActionSequence::Load: sequence \"%s\" has unknown sub-table \"%s\"", name, c->GetName());
+            DebugPrint("ActionSequence::Load: sequence \"%s\" has unknown sub-table \"%s\"", name, c->GetName());
         }
     }
     autoReset = t->GetBool("auto_reset", 0);
@@ -405,8 +405,8 @@ void ActionSequence::Update(void) {
         }
     } else {
         int lap = -1;
-        for (int i = 0; i < fn_801B2F24(); i++) {
-            if (*(s32*)(fn_8017960C(i) + 0x1F0) == 0x50) {
+        for (int i = 0; i < GetRacerCount(); i++) {
+            if (*(s32*)(GetRaceCarRec(i) + 0x1F0) == 0x50) {
                 int l = GetDeityCarByIndex(i)->State()->lap;
                 if (l > lap) {
                     lap = l;
@@ -462,19 +462,19 @@ void ActionSequence::Start(int fwd) {
 extern "C" {
 
 void UpdateCameraTargetPosition(ActionSequence* s, const ActVec* pos) {
-    lbl_804422F0.pos = *pos;
-    lbl_804422F0.time += 3.0f;
+    gRumbleSound.pos = *pos;
+    gRumbleSound.time += 3.0f;
 }
 
 void UpdateEngineSound(void) {
-    Sound3D* s = lbl_804422F0.snd;
+    Sound3D* s = gRumbleSound.snd;
     if (!s) {
         return;
     }
-    if (lbl_804422F0.time > 0.0f) {
-        lbl_804422F0.time -= 0.016683351f;
-        lbl_804422F0.snd->SetVolume(MinFRev(lbl_804422F0.time, 1.0f));
-        lbl_804422F0.snd->PlayLoop();
+    if (gRumbleSound.time > 0.0f) {
+        gRumbleSound.time -= 0.016683351f;
+        gRumbleSound.snd->SetVolume(MinFRev(gRumbleSound.time, 1.0f));
+        gRumbleSound.snd->PlayLoop();
     } else {
         s->Stop();
     }
@@ -483,7 +483,7 @@ void UpdateEngineSound(void) {
 void LoadActionSequences(const char* file) {
     ValueTable* t = fn_80131810(file);
     if (!t) {
-        fn_802E30C8("ActionSequence: can't load value file %s", file);
+        DebugPrint("ActionSequence: can't load value file %s", file);
         return;
     }
     ValueNode* n;
@@ -491,46 +491,46 @@ void LoadActionSequences(const char* file) {
         if (strcasecmp(n->GetName(), "action_sequence") == 0) {
             ActionSequence* s = new ("ActionSequence") ActionSequence;
             if (s->Load(n)) {
-                lbl_804423A4.Push(s);
+                gActionSequences.Push(s);
             } else {
                 delete s;
             }
         }
     }
-    fn_80131818(t);
+    FreeValueTable(t);
 }
 
 void UpdateAllObjects(void) {
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        lbl_804423A4.data[i]->Update();
+    for (int i = 0; i < gActionSequences.count; i++) {
+        gActionSequences.data[i]->Update();
     }
 }
 
 void StopAllActiveObjects(void) {
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        lbl_804423A4.data[i]->Stop();
+    for (int i = 0; i < gActionSequences.count; i++) {
+        gActionSequences.data[i]->Stop();
     }
 }
 
 void ClearActionSequences(void) {
-    int i = lbl_804423A4.count;
+    int i = gActionSequences.count;
     while (i-- > 0) {
-        ActionSequence* s = lbl_804423A4.data[i];
+        ActionSequence* s = gActionSequences.data[i];
         s->Unload();
-        lbl_804423A4.RemoveAt(i);
+        gActionSequences.RemoveAt(i);
         delete s;
     }
 }
 
 void ResetAllObjects(void) {
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        lbl_804423A4.data[i]->Reset();
+    for (int i = 0; i < gActionSequences.count; i++) {
+        gActionSequences.data[i]->Reset();
     }
 }
 
 ActionSequence* FindActionSequenceByName(const char* name) {
-    ActionSequence** p = lbl_804423A4.data;
-    int n = lbl_804423A4.count;
+    ActionSequence** p = gActionSequences.data;
+    int n = gActionSequences.count;
     for (int i = 0; i < n; p++, i++) {
         ActionSequence* s = *p;
         if (strcmp(s->name, name) == 0) {
@@ -545,32 +545,32 @@ f32 GetActionSequenceResetTime(ActionSequence* s) {
     if (!s) {
         return 10.0f;
     }
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        if (lbl_804423A4.data[i] == s) {
+    for (int i = 0; i < gActionSequences.count; i++) {
+        if (gActionSequences.data[i] == s) {
             return s->resetTime;
         }
     }
     return 10.0f;
 }
 
-u8 fn_801D592C(ActionSequence* s) {
+u8 GetActSeqTriggerResets(ActionSequence* s) {
     if (!s) {
         return 0;
     }
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        if (lbl_804423A4.data[i] == s) {
+    for (int i = 0; i < gActionSequences.count; i++) {
+        if (gActionSequences.data[i] == s) {
             return s->triggerResets;
         }
     }
     return 0;
 }
 
-void fn_801D597C(ActionSequence* s, int forward) {
+void StartActionSequence(ActionSequence* s, int forward) {
     if (!s) {
         return;
     }
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        if (lbl_804423A4.data[i] == s) {
+    for (int i = 0; i < gActionSequences.count; i++) {
+        if (gActionSequences.data[i] == s) {
             if (forward) {
                 fn_801D50A8(s);
             } else {
@@ -582,8 +582,8 @@ void fn_801D597C(ActionSequence* s, int forward) {
 }
 
 int CheckActionSequenceState(ActionSequence* s, int state) {
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        if (lbl_804423A4.data[i] == s) {
+    for (int i = 0; i < gActionSequences.count; i++) {
+        if (gActionSequences.data[i] == s) {
             return state == s->state;
         }
     }
@@ -597,17 +597,17 @@ int fn_801D5A1C(ActionSequence* s) { return CheckActionSequenceState(s, 1); }
 int fn_801D5A24(ActionSequence* s) { return CheckActionSequenceState(s, 4); }
 
 int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n) {
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        if (lbl_804423A4.data[i] == s) {
+    for (int i = 0; i < gActionSequences.count; i++) {
+        if (gActionSequences.data[i] == s) {
             return s->Handles(ids, n);
         }
     }
     return 0;
 }
 
-int fn_801D5A68(ActionSequence* s) {
-    for (int i = 0; i < lbl_804423A4.count; i++) {
-        if (lbl_804423A4.data[i] == s) {
+int HasActionSequenceRumble(ActionSequence* s) {
+    for (int i = 0; i < gActionSequences.count; i++) {
+        if (gActionSequences.data[i] == s) {
             return s->hasRumble;
         }
     }
@@ -617,12 +617,12 @@ int fn_801D5A68(ActionSequence* s) {
 }  // extern "C"
 
 extern "C" {
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void fn_801796CC(u8 type, const void* data, u32 n);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 }
 
-extern s32 lbl_8055E3C4;  // frame counter
+extern s32 gPhysicsFrame;  // frame counter
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
@@ -632,7 +632,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 void AddRaceListener(IPickupListener* l);
-void fn_801D0824(IPickupListener* l);
+void RemoveRaceListener(IPickupListener* l);
 }
 
 // A collision message: where, how fast, the surface and the effect to play.
@@ -705,11 +705,11 @@ inline void Obstacle_ASE::Added(Body* b) {
 }  // namespace
 
 extern "C" {
-void fn_80128658(void* p);  // MemFree
+void MemFreeType1(void* p);  // MemFree
 void* ParseBoundPoints(ValueNode* t);  // load a bound volume
-int fn_80139B5C(u8* car, void* bound);  // car inside bound
-void fn_80267E40(u8* car, f32 amount);  // shake the camera
-void fn_801E9DC4(s16* h);
+int IsCarInBound(u8* car, void* bound);  // car inside bound
+void SetCameraShake(u8* car, f32 amount);  // shake the camera
+void ResetGroundHint(s16* h);
 }
 
 extern "C" {
@@ -717,14 +717,14 @@ int ActivateRingSetByName(const char* name);  // switch a ring set on
 void FindAndDisableRingSet(const char* name);  // switch a ring set off
 }
 
-extern "C" Sound3D* fn_80207848(const char* name, int flags);  // 2D sound
+extern "C" Sound3D* CreateSound2D(const char* name, int flags);  // 2D sound
 
 extern "C" {
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* FindMorphGroupByName(const char* name);     // find morph group
-void fn_801D9AB8(void* group, f32 t);    // set morph group position
+void SetMorphGroupPosition(void* group, f32 t);    // set morph group position
 int CheckRegionExists(void* group, int index);  // morph group contains index
-void fn_80178DBC(int index, f32 t);      // set world morph position
+void SetWorldMorphWeight(int index, f32 t);      // set world morph position
 }
 
 static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
@@ -755,21 +755,21 @@ public:
             const char* n = t->GetValue("mgroup_name");
             group = FindMorphGroupByName(n);
             if (!group) {
-                fn_802E30C8("WorldMorphActionSequenceEvent: MorphGroup \"%s\" does not exist!", n);
+                DebugPrint("WorldMorphActionSequenceEvent: MorphGroup \"%s\" does not exist!", n);
                 return 0;
             }
         } else {
             if (!t->Has("morph_index")) {
-                fn_802E30C8("WorldMorphActionSequenceEvent: value morph_index was not found in the source table!");
+                DebugPrint("WorldMorphActionSequenceEvent: value morph_index was not found in the source table!");
                 return 0;
             }
             index = t->GetIntValue("morph_index");
             if (index < 0) {
-                fn_802E30C8("WorldMorphActionSequenceEvent: morph index should be non-negative, is %d", index);
+                DebugPrint("WorldMorphActionSequenceEvent: morph index should be non-negative, is %d", index);
                 return 0;
             }
             if (index >= 75) {
-                fn_802E30C8("WorldMorphActionSequenceEvent: morph index %d exceeds the maximum of %d", index, 75);
+                DebugPrint("WorldMorphActionSequenceEvent: morph index %d exceeds the maximum of %d", index, 75);
                 return 0;
             }
         }
@@ -789,7 +789,7 @@ public:
     virtual int State(void) { return state; }
     virtual int Begin(int dir) {
         if (state == 1) {
-            startFrame = lbl_8055E3C4;
+            startFrame = gPhysicsFrame;
             switch (dir) {
             case 0:
                 from = pos1;
@@ -814,7 +814,7 @@ public:
     }
     virtual void Update(void) {
         if (state == 2) {
-            int t = lbl_8055E3C4 - startFrame - delay;
+            int t = gPhysicsFrame - startFrame - delay;
             if (t >= 0) {
                 SetInterpolatedMorph(t, from, to);
             }
@@ -839,9 +839,9 @@ public:
 
     void Set(f32 t) {
         if (group) {
-            fn_801D9AB8(group, t);
+            SetMorphGroupPosition(group, t);
         } else {
-            fn_80178DBC(index, t);
+            SetWorldMorphWeight(index, t);
         }
     }
 
@@ -865,10 +865,10 @@ public:
 #include "game/round.h"
 
 extern "C" {
-PathMover* fn_801DA8C8(const char* object, const char* path);
-int fn_80179630(int i);  // car of a local player
+PathMover* CreatePathGroup(const char* object, const char* path);
+int GetPlayerCarIndex(int i);  // car of a local player
 int fn_80179650(void);   // local player count
-GameMode* fn_801B83A0(void);
+GameMode* GetGameMode(void);
 }
 
 namespace {
@@ -883,12 +883,12 @@ public:
             delete mover;
         }
         if (killBound) {
-            fn_80128658(killBound);
+            MemFreeType1(killBound);
         }
     }
     virtual int Load(ValueNode* t) {
         if (!t->Has("path")) {
-            fn_802E30C8("PhysPathActionSequenceEvent: no \"path\" was found in the table!");
+            DebugPrint("PhysPathActionSequenceEvent: no \"path\" was found in the table!");
             return 0;
         }
         SafeStrCopy(path, t->GetValue("path"), 0x14);
@@ -899,14 +899,14 @@ public:
         dir = 0;
         mover = 0;
         state = 1;
-        fn_802E30C8("PhysPathActionSequenceEvent: initialized with object \"%s\", path \"%s\"", object, path);
+        DebugPrint("PhysPathActionSequenceEvent: initialized with object \"%s\", path \"%s\"", object, path);
         return 1;
     }
     virtual const char* Name(void) { return "PhysPath_ASE"; }
     virtual int State(void) { return state; }
     virtual int Begin(int d) {
         if (state == 1) {
-            startFrame = lbl_8055E3C4;
+            startFrame = gPhysicsFrame;
             dir = d;
             state = 2;
             if (killBound) {
@@ -915,13 +915,13 @@ public:
                 int i;
                 int inside;
                 for (i = 0; i < fn_80179650(); i++) {
-                    car = fn_80179630(i);
-                    inside = fn_80139B5C(fn_8017960C(car), killBound);
+                    car = GetPlayerCarIndex(i);
+                    inside = IsCarInBound(GetRaceCarRec(car), killBound);
                     if (inside) {
                         cp = GetDeityCarByIndex(car)->State()->place;
-                        fn_801B83A0()->vfA8(car, cp);  // respawn the car at checkpoint cp
+                        GetGameMode()->vfA8(car, cp);  // respawn the car at checkpoint cp
                     }
-                    fn_802E30C8("Car %d was %s the kill bound.", car, inside ? "inside" : "outside");
+                    DebugPrint("Car %d was %s the kill bound.", car, inside ? "inside" : "outside");
                 }
             }
             return 1;
@@ -930,11 +930,11 @@ public:
     }
     virtual void Reset(void) {
         if (state) {
-            mover = fn_801DA8C8(object, path);
+            mover = CreatePathGroup(object, path);
         }
     }
     virtual void Update(void) {
-        int elapsed = lbl_8055E3C4 - (startFrame + delay);
+        int elapsed = gPhysicsFrame - (startFrame + delay);
         if (state == 2 && elapsed >= 0) {
             if (mover) {
                 mover->Start(dir == 0 ? 1.0f : -1.0f);
@@ -1048,14 +1048,14 @@ public:
     virtual int State(void) { return state; }
     virtual int Begin(int reverse) {
         if (state == 1) {
-            startFrame = lbl_8055E3C4;
+            startFrame = gPhysicsFrame;
             state = 2;
             return 1;
         }
         return 0;
     }
     virtual void Update(void) {
-        int elapsed = lbl_8055E3C4 - (startFrame + delay);
+        int elapsed = gPhysicsFrame - (startFrame + delay);
         if (state == 2 && elapsed > 0) {
             s32 m = effect;
             fn_801796CC(11, &m, 4);
@@ -1155,7 +1155,7 @@ public:
 
 extern "C" {
 int GetSurfaceTypeId(const char* name);  // surface type by name
-void fn_801D0590(ISurfaceListener* l);
+void AddCarListener(ISurfaceListener* l);
 void RemoveCarListener(ISurfaceListener* l);
 void fn_801E1F78(void);  // lightning flash
 }
@@ -1184,7 +1184,7 @@ public:
         length = t->GetFloat("length");
         groupId = t->GetIntValue("group_id");
         surftype = GetSurfaceTypeId(t->GetValue("surftype"));
-        fn_801D0590(this);
+        AddCarListener(this);
         state = 1;
         start = 0.0f;
         return 1;
@@ -1196,12 +1196,12 @@ public:
     virtual int Begin(int reverse) {
         state = 2;
         phase = 0;
-        start = lbl_8055E3C8;
+        start = gPhysicsTime;
         return 0;
     }
     virtual void Update(void) {
         if (state == 2) {
-            f32 now = lbl_8055E3C8;
+            f32 now = gPhysicsTime;
             if (!phase) {
                 if (now - start > delay) {
                     for (int i = 0; i < entries.count; i++) {
@@ -1313,7 +1313,7 @@ public:
     virtual int Begin(int reverse) {
         if (state == 1) {
             state = 2;
-            start = lbl_8055E3C8;
+            start = gPhysicsTime;
             OnStart();
             return 1;
         }
@@ -1322,7 +1322,7 @@ public:
     virtual void Update(void) {
         if (state == 2) {
             f32 d = delay;
-            f32 t = lbl_8055E3C8 - start;
+            f32 t = gPhysicsTime - start;
             if (t < d) {
                 OnWait();
             } else if (t < d + length) {
@@ -1390,7 +1390,7 @@ public:
     virtual int Load(ValueNode* t) {
         SafeStrCopy(seq, t->GetString("actseq", ""), 0x14);
         if (!seq[0]) {
-            fn_802E30C8("TriggerActionSequenceEvent: no actseq value found");
+            DebugPrint("TriggerActionSequenceEvent: no actseq value found");
             return 0;
         }
         delay = t->GetFloat("delay", 0.0f);
@@ -1403,16 +1403,16 @@ public:
     virtual int Begin(int reverse) {
         if (state == 1) {
             state = 2;
-            start = lbl_8055E3C8;
+            start = gPhysicsTime;
             return 1;
         }
         return 0;
     }
     virtual void Update(void) {
-        if (state == 2 && lbl_8055E3C8 - start >= delay) {
+        if (state == 2 && gPhysicsTime - start >= delay) {
             ActionSequence* s = LoadActionSequence(seq);
             if (!s) {
-                fn_802E30C8("TriggerActionSequenceEvent: no action sequence found with name %s", seq);
+                DebugPrint("TriggerActionSequenceEvent: no action sequence found with name %s", seq);
             } else {
                 ActVec zero(0.0f, 0.0f, 0.0f);
                 fn_801D488C(s, 1, 0, &zero);
@@ -1440,7 +1440,7 @@ Obstacle_ASE::Obstacle_ASE(void) : state(0) {}
 Obstacle_ASE::~Obstacle_ASE(void) {
     if (state) {
         state = 0;
-        fn_801D0824(this);
+        RemoveRaceListener(this);
         groupId = -1;
     }
 }
@@ -1453,11 +1453,11 @@ int Obstacle_ASE::Load(ValueNode* t) {
     if (groupId >= 0) {
         for (i = 0; i < 4; i++) {
             char key[0x14];
-            fn_801345D8(key, 0x14, "effect_id_%d", i);
+            SafeSprintf(key, 0x14, "effect_id_%d", i);
             if (t->Has(key)) {
                 e = &effects.data[effects.count++];
                 e->id = t->GetIntValue(key);
-                fn_801345D8(key, 0x14, "effect_min_v_%d", i);
+                SafeSprintf(key, 0x14, "effect_min_v_%d", i);
                 f32 v = t->GetFloat(key, 0.0f);
                 e->minV2 = v * v;
             }
@@ -1472,7 +1472,7 @@ int Obstacle_ASE::Load(ValueNode* t) {
         state = 1;
         ok = 1;
     } else {
-        fn_802E30C8("ObstacleActionSequenceEvent: required value \"group_id\" was negative or not present");
+        DebugPrint("ObstacleActionSequenceEvent: required value \"group_id\" was negative or not present");
     }
     return ok;
 }
@@ -1481,8 +1481,8 @@ int Obstacle_ASE::Load(ValueNode* t) {
 int Obstacle_ASE::Begin(int reverse) {
     if (state == 1) {
         for (int i = 0; i < bodies.count; i++) {
-            f32 ts = fn_80129DC4(4, 0.0f, 1.0f);
-            f32 td = fn_80129DC4(4, 0.0f, 1.0f);
+            f32 ts = GetRandomFloatInRange(4, 0.0f, 1.0f);
+            f32 td = GetRandomFloatInRange(4, 0.0f, 1.0f);
             ActVec dir;
             dir.Set(Lerp(dir1.x, dir2.x, td), Lerp(dir1.y, dir2.y, td), Lerp(dir1.z, dir2.z, td));
             f32 speed = Lerp(speed1, speed2, ts);
@@ -1500,7 +1500,7 @@ int Obstacle_ASE::Begin(int reverse) {
         }
         if (resetTimeout > 0) {
             state = 2;
-            startFrame = lbl_8055E3C4;
+            startFrame = gPhysicsFrame;
         } else {
             state = 3;
         }
@@ -1510,7 +1510,7 @@ int Obstacle_ASE::Begin(int reverse) {
 }
 
 void Obstacle_ASE::Update(void) {
-    if (state == 2 && lbl_8055E3C4 - startFrame >= resetTimeout) {
+    if (state == 2 && gPhysicsFrame - startFrame >= resetTimeout) {
         for (int i = 0; i < bodies.count; i++) {
             bodies.data[i]->Respawn();
         }
@@ -1543,29 +1543,29 @@ CameraShake_ASE::CameraShake_ASE(void) : state(0) { bound = 0; }
 CameraShake_ASE::~CameraShake_ASE(void) {
     state = 0;
     if (bound) {
-        fn_80128658(bound);
+        MemFreeType1(bound);
     }
 }
 
 int CameraShake_ASE::Load(ValueNode* t) {
     if (!t->Has("length")) {
-        fn_802E30C8("CameraShakeActionSequenceEvent: required value \"length\" is missing");
+        DebugPrint("CameraShakeActionSequenceEvent: required value \"length\" is missing");
         return 0;
     }
     f32 len = t->GetFloat("length");
     if (len < 0.0f) {
-        fn_802E30C8("CameraShakeActionSequenceEvent: value \"length\" should be non-negative, is %f", len);
+        DebugPrint("CameraShakeActionSequenceEvent: value \"length\" should be non-negative, is %f", len);
         return 0;
     }
     length = (int)(59.94f * len);
     delay = (int)(59.94f * t->GetFloat("delay", 0.0f));
     if (!t->Has("amount")) {
-        fn_802E30C8("CameraShakeActionSequenceEvent: required value \"amount\" is missing");
+        DebugPrint("CameraShakeActionSequenceEvent: required value \"amount\" is missing");
         return 0;
     }
     amount = t->GetFloat("amount", 0.5f);
     if (amount < 0.0f) {
-        fn_802E30C8("CameraShakeActionSequenceEvent: value \"amount\" should be non-negative, is %f", amount);
+        DebugPrint("CameraShakeActionSequenceEvent: value \"amount\" should be non-negative, is %f", amount);
         return 0;
     }
     bound = 0;
@@ -1584,7 +1584,7 @@ int CameraShake_ASE::State(void) { return state; }
 
 int CameraShake_ASE::Begin(int reverse) {
     if (state == 1) {
-        startFrame = lbl_8055E3C4;
+        startFrame = gPhysicsFrame;
         state = 2;
         return 1;
     }
@@ -1593,15 +1593,15 @@ int CameraShake_ASE::Begin(int reverse) {
 
 void CameraShake_ASE::Update(void) {
     if (state == 2) {
-        if (lbl_8055E3C4 - startFrame >= delay) {
+        if (gPhysicsFrame - startFrame >= delay) {
             u8* car;
-            for (int i = 0; (car = fn_8017960C(i)) != 0; i++) {
-                if (!bound || fn_80139B5C(car, bound)) {
-                    fn_80267E40(car, amount);
+            for (int i = 0; (car = GetRaceCarRec(i)) != 0; i++) {
+                if (!bound || IsCarInBound(car, bound)) {
+                    SetCameraShake(car, amount);
                 }
             }
         }
-        if (lbl_8055E3C4 - startFrame >= delay + length) {
+        if (gPhysicsFrame - startFrame >= delay + length) {
             state = 3;
         }
     }
@@ -1637,7 +1637,7 @@ int TrackEffect_ASE::State(void) { return state; }
 
 int TrackEffect_ASE::Begin(int reverse) {
     if (state == 1) {
-        startFrame = lbl_8055E3C4;
+        startFrame = gPhysicsFrame;
         state = 2;
         return 1;
     }
@@ -1645,12 +1645,12 @@ int TrackEffect_ASE::Begin(int reverse) {
 }
 
 void TrackEffect_ASE::Update(void) {
-    int elapsed = lbl_8055E3C4 - (startFrame + delay);
+    int elapsed = gPhysicsFrame - (startFrame + delay);
     if (state == 2 && elapsed > 0) {
         HitMsg m;
         m.pos = loc;
         m.vel = v;
-        fn_801E9DC4(&m.surf);
+        ResetGroundHint(&m.surf);
         m.effect = effectId;
         fn_801796CC(10, &m, 0x20);
         if (elapsed >= length) {
@@ -1682,7 +1682,7 @@ int SoundEffect_ASE::Load(ValueNode* t) {
     forceMaxVol = t->GetBool("force_max_vol", 1);
     const char* name = t->GetString("sfx_name", 0);
     if (!name) {
-        fn_802E30C8("SoundEffect_ASE: missing required field \"sfx_name\"!");
+        DebugPrint("SoundEffect_ASE: missing required field \"sfx_name\"!");
         return 0;
     }
     v = (t)->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));
@@ -1693,10 +1693,10 @@ int SoundEffect_ASE::Load(ValueNode* t) {
             s->radius = t->GetFloat("near_distance", 50.0f);
         }
     } else {
-        snd = fn_80207848(name, 1);
+        snd = CreateSound2D(name, 1);
     }
     if (!snd) {
-        fn_802E30C8("SoundEffect_ASE: couldn't find sfx file %s", name);
+        DebugPrint("SoundEffect_ASE: couldn't find sfx file %s", name);
         return 0;
     }
     state = 1;
@@ -1716,7 +1716,7 @@ int SoundEffect_ASE::State(void) { return state; }
 
 int SoundEffect_ASE::Begin(int reverse) {
     if (state == 1) {
-        startFrame = lbl_8055E3C4;
+        startFrame = gPhysicsFrame;
         state = 2;
         return 1;
     }
@@ -1724,7 +1724,7 @@ int SoundEffect_ASE::Begin(int reverse) {
 }
 
 void SoundEffect_ASE::Update(void) {
-    int elapsed = lbl_8055E3C4 - (startFrame + delay);
+    int elapsed = gPhysicsFrame - (startFrame + delay);
     if (state == 2 && elapsed > 0) {
         if (forceMaxVol) {
             snd->SetVolume(1.0f);
@@ -1771,7 +1771,7 @@ int Text_ASE::State(void) { return state; }
 int Text_ASE::Begin(int reverse) {
     if (state == 1) {
         lbl_80442310.duration = length;
-        const f32 start = lbl_8055E3C8;
+        const f32 start = gPhysicsTime;
         lbl_80442310.start = start;
         SafeStrCopy(lbl_80442310.title, title, 0x40);
         SafeStrCopy(lbl_80442310.text, text, 0x40);
@@ -1804,7 +1804,7 @@ RingMaster_ASE::~RingMaster_ASE(void) { state = 0; }
 
 int RingMaster_ASE::Load(ValueNode* t) {
     if (!t->Has("name")) {
-        fn_802E30C8("RingMasterActionSequenceEvent: required value \"name\" is missing");
+        DebugPrint("RingMasterActionSequenceEvent: required value \"name\" is missing");
         return 0;
     }
     SafeStrCopy(name, t->GetValue("name"), 0x1E);
@@ -1813,7 +1813,7 @@ int RingMaster_ASE::Load(ValueNode* t) {
     state = 1;
     start = 0.0f;
     active = 0;
-    snd = fn_80207848("ringon.sfx", 1);
+    snd = CreateSound2D("ringon.sfx", 1);
     return 1;
 }
 
@@ -1831,7 +1831,7 @@ int RingMaster_ASE::State(void) { return state; }
 int RingMaster_ASE::Begin(int reverse) {
     if (state == 1) {
         state = 2;
-        start = lbl_8055E3C8;
+        start = gPhysicsTime;
         return 1;
     }
     return 0;
@@ -1843,7 +1843,7 @@ void RingMaster_ASE::Update(void) {
             Activate();
             state = 3;
         } else {
-            f32 now = lbl_8055E3C8;
+            f32 now = gPhysicsTime;
             f32 on = start + delay;
             if (length + on < now) {
                 FindAndDisableRingSet(name);
@@ -1864,7 +1864,7 @@ void RingMaster_ASE::Stop(void) {
     active = 0;
 }
 
-extern "C" ActionSequenceEvent* fn_801D7334(ValueNode* t) {
+extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* t) {
     const char* type = t->GetValue("type");
     ActionSequenceEvent* e = 0;
     if (strcasecmp(type, "obstacle") == 0) {
@@ -1904,18 +1904,18 @@ extern "C" ActionSequenceEvent* fn_801D7334(ValueNode* t) {
 // Debug console command (stripped from the game): restarts every sequence, or starts one by name.
 extern "C" void ActionSequenceCommand(const char* name) {
     if (!name) {
-        fn_802E30C8("actseqs resetting");
+        DebugPrint("actseqs resetting");
         ResetAllObjects();
         return;
     }
     ActionSequence* s = FindActionSequenceByName(name);
     if (!s) {
-        fn_802E30C8("actseq is unknown; known sequences listed below");
-        for (int i = 0; i < lbl_804423A4.count; i++) {
-            fn_802E30C8(lbl_804423A4.data[i]->name);  // no "%s": retail .sdata has no third "%s" (this function is stripped)
+        DebugPrint("actseq is unknown; known sequences listed below");
+        for (int i = 0; i < gActionSequences.count; i++) {
+            DebugPrint(gActionSequences.data[i]->name);  // no "%s": retail .sdata has no third "%s" (this function is stripped)
         }
     } else {
-        fn_802E30C8("starting actseq %s", name);
-        fn_801D597C(s, 1);
+        DebugPrint("starting actseq %s", name);
+        StartActionSequence(s, 1);
     }
 }

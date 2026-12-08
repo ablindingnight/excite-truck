@@ -18,36 +18,36 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 double fmod(double x, double y);
-ValueTable* fn_80131808(const char* name);  // load value file
-void fn_80131818(ValueTable* t);
-const char* fn_80131234(const char* key);  // localize
-ILayout* fn_80145E70(const char* name);    // load layout
+ValueTable* LoadValueTable(const char* name);  // load value file
+void FreeValueTable(ValueTable* t);
+const char* GetLocalizedString(const char* key);  // localize
+ILayout* LoadOverlayLayout(const char* name);    // load layout
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-Sound2D* fn_80207848(const char* name, int flags);
+Sound2D* CreateSound2D(const char* name, int flags);
 void fn_801476D8(const ArtElem* a, u32 color, s32 tex);
-u32 fn_80144C68(u8 r, u8 g, u8 b, u8 a);
-f32 fn_80144BD8(f32 x);  // ease in/out
-u32 fn_80147C50(u32 a, u32 b, f32 t);
+u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
+f32 SmoothStepSigned(f32 x);  // ease in/out
+u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
-void fn_80148100(GartElem* e);
+void DrawGartElemSolid(GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
 f32 fn_80176A2C(void);
-f32 fn_801E7E18(void);
+f32 GetWorldTime(void);
 f32 fn_802C9A50(void);
-int fn_80161BB8(void);
+int IsTutorialDone(void);
 int fn_80179650(void);
-int fn_801B8570(int car);
-int fn_801769F8(void);
+int IsCarRacing(int car);
+int IsPhysicsPaused(void);
 int fn_801E85A4(void);
-int fn_801E866C(int view);
-GameUI* fn_801B83A0(void);
-void fn_801D0DDC(class Updatable* u);  // register
-void fn_801D0DFC(class Updatable* u);  // unregister
+int GetViewCar(int view);
+GameUI* GetGameMode(void);
+void RegisterUpdatable(class Updatable* u);  // register
+void DecrementUpdatableCount(class Updatable* u);  // unregister
 extern RaceCarRec* lbl_804348E8[8];
 extern s32 lbl_8055E4D0;  // number of cars
-extern f32 lbl_8055E3C8;  // race time
-extern s32 lbl_8055CFF0;  // screen width
+extern f32 gPhysicsTime;  // race time
+extern s32 gScreenWidth;  // screen width
 extern f32 __float_epsilon[];
 }
 
@@ -69,7 +69,7 @@ void* operator new(size_t size, const char* tag);
 // game/updatable.h's Updatable as retail's crashmode saw it: the pure destructor gives retail's zero slot in its Updatable table.
 class Updatable {
 public:
-    Updatable(void) { fn_801D0DDC(this); }
+    Updatable(void) { RegisterUpdatable(this); }
     virtual ~Updatable(void) = 0;  // pure (retail vtable slot is 0) but defined below
     virtual void vf0C(void) = 0;
     virtual void vf10(void) = 0;
@@ -80,7 +80,7 @@ public:
 #include "game/updatable.h"
 #endif
 
-inline Updatable::~Updatable(void) { fn_801D0DFC(this); }
+inline Updatable::~Updatable(void) { DecrementUpdatableCount(this); }
 
 namespace {
 class CrashMode;
@@ -125,19 +125,19 @@ public:
 public:
     CrashMode(void) {
         lbl_8055EA04 = this;
-        layout = fn_80145E70("crashlyt.val");
+        layout = LoadOverlayLayout("crashlyt.val");
         boostTex = fn_802CAC28("boost1.tex", 0);
         zoneTex = fn_802CAC28("zonetex.tex", 0);
         tapTex = fn_802CAC28("tapbut.tex", 0);
         betaTex = fn_802CAC28("betatex2.tex", 0);
-        boostSnd = fn_80207848("crashbst.sfx", 1);
+        boostSnd = CreateSound2D("crashbst.sfx", 1);
         for (int i = 0; i < 3; i++) {
-            pumpSnd[i] = fn_80207848("crashpump.sfx", 1);
+            pumpSnd[i] = CreateSound2D("crashpump.sfx", 1);
         }
         pumpIdx = 0;
-        failSnd = fn_80207848("crashfail.sfx", 1);
+        failSnd = CreateSound2D("crashfail.sfx", 1);
         count = 0;
-        ValueTable* t = fn_80131808("crash.val");
+        ValueTable* t = LoadValueTable("crash.val");
         if (t) {
             ValueNode* n = t->FindChild("crash_scores");
             ValueNode* c;
@@ -152,7 +152,7 @@ public:
                     s->score = score;
                 }
             }
-            fn_80131818(t);
+            FreeValueTable(t);
         }
     }
     virtual ~CrashMode(void);
@@ -223,7 +223,7 @@ static inline void DrawFill(CrashMode* m, ArtElem* fl, ArtElem* fr, f32 fill) {
 // them as the inline's parameters (aids audit 2, 2026-11-17: replaces a parameter assigned before it was read).
 static inline void LayoutBoost(TextElem* out, TextElem* text, f32 k) {
     if (text && out) {
-        FormatAndLayoutTextElement(text, out, fn_80131234("Crash:BOOST"), k);
+        FormatAndLayoutTextElement(text, out, GetLocalizedString("Crash:BOOST"), k);
     }
 }
 
@@ -246,7 +246,7 @@ int DrawBoostGauge(int view) {
     f32 fade;
     f32 fill;
     m = lbl_8055EA04;
-    car = fn_801E866C(view);
+    car = GetViewCar(view);
     if (NearZero(Car(car)->F2690())) {
         return 0;
     }
@@ -259,12 +259,12 @@ int DrawBoostGauge(int view) {
     fill = Clamp(s->pump, 0.0f, 1.0f);
     dur = lbl_8055AE40 / fn_80176A2C();
     fade = dur / 7.0f;
-    f32 now = fn_801E7E18();
+    f32 now = GetWorldTime();
     left = Max(0.0f, dur - (now - s->time));
     if (left > dur - fade || !s->boosted) {
-        u32 c0 = fn_80144C68(0xFF, 0x1E, 0x64, 0xF0);
-        u32 c1 = fn_80144C68(0xFF, 0xF0, 0x32, 0);
-        fn_80147C50(c0, c1, fill);
+        u32 c0 = PackRgba(0xFF, 0x1E, 0x64, 0xF0);
+        u32 c1 = PackRgba(0xFF, 0xF0, 0x32, 0);
+        LerpPackedColor(c0, c1, fill);
         DrawArt(m->layout, "bar_left", -1, m->boostTex);
         DrawArt(m->layout, "bar_right", -1, m->boostTex);
         fl = m->layout->FindArt("bar_fill_left");
@@ -272,19 +272,19 @@ int DrawBoostGauge(int view) {
         if (fl && fr) {
             DrawFill(m, fl, fr, fill);
         }
-        fn_80144C68(255.0f * fill, 0xFF, 0xFF, 0xFF);
+        PackRgba(255.0f * fill, 0xFF, 0xFF, 0xFF);
         if (!s->boosted) {
             DrawText(m->layout, "boost_text");
         }
         if (NearZero(left)) {
             f32 k;
-            f32 t = Fmod(4.0f * fn_801E7E18() * fn_80176A2C(), 1.0f);
+            f32 t = Fmod(4.0f * GetWorldTime() * fn_80176A2C(), 1.0f);
             if (t < 0.5f) {
                 k = Remap(0.0f, 0.5f, 0.0f, 1.0f, t);
             } else {
                 k = Remap(0.5f, 1.0f, 1.0f, 0.0f, t);
             }
-            u32 col = fn_80144C68(255.0f * k, 0xFF, 0xFF, 0xFF);
+            u32 col = PackRgba(255.0f * k, 0xFF, 0xFF, 0xFF);
             DrawArt(m->layout, "impact_left", col, m->tapTex);
             DrawArt(m->layout, "impact_right", col, m->tapTex);
             if (t > 0.25f && t < 0.75f) {
@@ -292,7 +292,7 @@ int DrawBoostGauge(int view) {
             } else {
                 DrawArt(m->layout, "button_up", m->tapTex);
             }
-            k = fn_80144BD8(k);
+            k = SmoothStepSigned(k);
             up = m->layout->FindArt("arrow_up");
             dn = m->layout->FindArt("arrow_dn");
             if (up && dn) {
@@ -306,7 +306,7 @@ int DrawBoostGauge(int view) {
     }
     if (!NearZero(left) && s->boosted) {
         f32 d = lbl_8055AE40 / fn_80176A2C();
-        f32 k = fn_80144BD8(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
+        f32 k = SmoothStepSigned(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
         LayoutBoost(m->layout->Find("boost_out"), m->layout->Find("boost_text"), k);
     }
     fn_801769CC();
@@ -353,18 +353,18 @@ void HandleWhiteoutEffect(void) {
     f32 left;
     CrashMode* m;
     m = lbl_8055EA04;
-    car = fn_801E866C(0);
-    if (fn_80179650() == 1 && fn_801B8570(car) && !fn_801769F8() && !fn_80161BB8()) {
+    car = GetViewCar(0);
+    if (fn_80179650() == 1 && IsCarRacing(car) && !IsPhysicsPaused() && !IsTutorialDone()) {
         dur = lbl_8055AE40 / 3.0f;
-        f32 x = 0.1f + (dur - (fn_801E7E18() - m->cars[car].time));
+        f32 x = 0.1f + (dur - (GetWorldTime() - m->cars[car].time));
         left = 0.0f;
         left = (left > x) ? left : x;
         if (!((f32)__fabs(left) <= __float_epsilon[0])) {
             e = m->layout->FindBox("whiteout");
             f32 t = MaxF(MinFRev((left - dur / 2.0f) / (0.1f - dur / 2.0f), 1.0f), 0.0f);
             e->color = ((int)Lerp(0.0f, 255.0f, t) << 24) | 0xFFFFFF;
-            e->w = (f32)lbl_8055CFF0 / fn_802C9A50();
-            fn_80148100(e);
+            e->w = (f32)gScreenWidth / fn_802C9A50();
+            DrawGartElemSolid(e);
         }
     }
 }
@@ -480,7 +480,7 @@ void CrashMode::vf14(void) {
             }
         }
         f32 speed = rc->speed;
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         f32 since = now - rc->f26A0;
         f32 window = 1.5f;
         if (speed > 3.5555556f || PSVECDotProduct((const Vec*)((V3*)&rc->avel), (const Vec*)((V3*)&rc->avel)) > 0.2f * 0.2f) {
@@ -489,7 +489,7 @@ void CrashMode::vf14(void) {
         done = 0;
         PumpStep(s, rc, since, window, now, done);
         if (done) {
-            fn_801B83A0()->vfA8(i, rc->f26A4);
+            GetGameMode()->vfA8(i, rc->f26A4);
         }
     }
 }

@@ -11,23 +11,23 @@
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 double fmod(double x, double y);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_8012C33C(const char* name);       // resource exists
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
-s32 fn_802C6FC0(const char* name, int a, int b);
+void DebugPrint(const char* fmt, ...);  // debug print
+int ResourceExists(const char* name);       // resource exists
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 inst);
-void fn_802C7040(s32 inst);
-void fn_802C7A44(void);
-void fn_802C7A50(void);
-void fn_802C7458(s32 inst, int a);
-void fn_802C70AC(s32 inst, const ValMatrix* m, s32 color, int flags);
+void mrModelDraw(s32 inst);
+void BeginModelQueue(void);
+void DrawAllTexPriorities(void);
+void DrawModelWithMask(s32 inst, int a);
+void DrawModelMasked(s32 inst, const ValMatrix* m, s32 color, int flags);
 s32 fn_802C7A3C(f32 a, f32 b, f32 c);
-int fn_802C9C58(int mode);
+int SwapCullMode(int mode);
 int fn_801E85A4(void);
-int fn_801E85B4(void);
-int fn_801E86F8(int a);
-f32 fn_801E7E18(void);
+int GetCurrentViewIndex(void);
+int GetViewTargetCar(int a);
+f32 GetWorldTime(void);
 void fn_801DCEF0(int a);
 }
 
@@ -35,14 +35,14 @@ struct ModelPool;
 struct ModelSlot;
 
 extern "C" {
-ModelPool* fn_802CE3A4(s32 count, s32 max, s32 slotSize);
-void fn_802CE49C(ModelPool* p);
+ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize);
+void DeleteModelPool(ModelPool* p);
 void fn_802CE4F4(ModelPool* p);
-ModelSlot* fn_802CE630(ModelPool* p, const char* name, s32 arg);
-void fn_802CE6C0(ModelSlot* s);
-s32 fn_802CE728(ModelSlot* s);
-void fn_802CE744(ModelSlot* s, int a);
-int fn_802CE850(ModelSlot* s);
+ModelSlot* AcquireModelSlot(ModelPool* p, const char* name, s32 arg);
+void ReleaseModelSlot(ModelSlot* s);
+s32 GetModelSlotInstance(ModelSlot* s);
+void RequestModelSlot(ModelSlot* s, int a);
+int GetModelSlotState(ModelSlot* s);
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -50,7 +50,7 @@ void* operator new[](size_t size, const char* tag);
 // Camera: common.h's PlainValMatrix.
 // CarInfo: game/carinfo.h.
 extern "C" {
-PlainValMatrix* fn_802C86DC(void);
+PlainValMatrix* GetCameraMatrix(void);
 CarInfo* GetCarInfo(int i);
 }
 
@@ -76,11 +76,11 @@ static inline u32 Initial7FWord() { return 0x7F000000u; }
 extern const u32 lbl_8055ECBC = Initial7FWord();
 int lbl_8055B410 = 7;              // chunk window
 int lbl_8055B414 = -1;             // forced chunk
-int lbl_8055ECC0;                  // chunk count
-TerrainChunk* lbl_8055ECC4;        // chunks
-ModelPool* lbl_8055ECC8;           // chunk models
-s32 lbl_8055ECCC;                  // far model
-s32 lbl_8055ECD0;                  // two-sided far model
+int gTerrainChunkCount;                  // chunk count
+TerrainChunk* gTerrainChunks;        // chunks
+ModelPool* gTerrainChunkModels;           // chunk models
+s32 gFarModel;                  // far model
+s32 gFarModel2;                  // two-sided far model
 int lbl_8055ECD4;                  // chunk window in replays
 u8 lbl_8055ECD8;                   // terrain disabled
 int lbl_8055ECDC;                  // prefetch chunk
@@ -107,12 +107,12 @@ static inline void Identity(ValMatrix* m) {
 
 extern "C" {
 
-int fn_80202218(void) { return fn_801E85A4() == 1 ? lbl_8055ECD4 : lbl_8055B410; }
+int GetTerChunkRange(void) { return fn_801E85A4() == 1 ? lbl_8055ECD4 : lbl_8055B410; }
 
-s32 fn_80202248(const char* name) {
+s32 CreateFarModelInstance(const char* name) {
     s32 inst = -1;
-    if (fn_8012C33C(name)) {
-        inst = fn_802C6FC0(name, 0, 0);
+    if (ResourceExists(name)) {
+        inst = mrModelLoad(name, 0, 0);
     }
     return inst;
 }
@@ -124,11 +124,11 @@ void fn_802022A0(s32* inst) {
     }
 }
 
-int fn_802022E4(const ValVec3* pos) {
+int FindNearestTerChunk(const ValVec3* pos) {
     f32 best = 1e8f;
     int nearest = 0;
-    for (int i = 0; i < lbl_8055ECC0; i++) {
-        f32 d = PSVECSquareDistance((const Vec*)pos, (const Vec*)&lbl_8055ECC4[i].pos);
+    for (int i = 0; i < gTerrainChunkCount; i++) {
+        f32 d = PSVECSquareDistance((const Vec*)pos, (const Vec*)&gTerrainChunks[i].pos);
         if (d < best) {
             best = d;
             nearest = i;
@@ -138,28 +138,28 @@ int fn_802022E4(const ValVec3* pos) {
 }
 
 // The k-th chunk of the window of +-range chunks around center, walking in dir; -1 past the end.
-int fn_80202378(int center, int range, int dir, int k) {
-    if (k >= lbl_8055ECC0) {
+int GetTerChunkInWindow(int center, int range, int dir, int k) {
+    if (k >= gTerrainChunkCount) {
         return -1;
     }
     if (k >= range * 2 + 1) {
         return -1;
     }
-    return (dir * (k - range) + (lbl_8055ECC0 * 100 + center)) % lbl_8055ECC0;
+    return (dir * (k - range) + (gTerrainChunkCount * 100 + center)) % gTerrainChunkCount;
 }
 
 ValVec3* fn_802023C8(void) { return &lbl_80488964; }
 
-void fn_802023D4(void) {
+void InitTerrainChunks(void) {
     lbl_8055ECD4 = 7;
-    ValueTable* table = fn_80131808("terchunk.val");
+    ValueTable* table = LoadValueTable("terchunk.val");
     ValueNode* list = table->FindChild("chunklist");
-    lbl_8055ECC0 = list->GetIntValue("count");
-    if (lbl_8055ECC0 > 0) {
-        lbl_8055ECC4 = new ("terchunk") TerrainChunk[lbl_8055ECC0];
-        lbl_8055ECC8 = fn_802CE3A4(lbl_8055ECC0, 0x20, 0x20000);
-        for (int i = 0; i < lbl_8055ECC0; i++) {
-            TerrainChunk* c = &lbl_8055ECC4[i];
+    gTerrainChunkCount = list->GetIntValue("count");
+    if (gTerrainChunkCount > 0) {
+        gTerrainChunks = new ("terchunk") TerrainChunk[gTerrainChunkCount];
+        gTerrainChunkModels = CreateModelPool(gTerrainChunkCount, 0x20, 0x20000);
+        for (int i = 0; i < gTerrainChunkCount; i++) {
+            TerrainChunk* c = &gTerrainChunks[i];
             char key[0x20];
             sprintf(key, "chunk%d", i);
             const ValVec3& v = list->GetVec3(key);
@@ -168,20 +168,20 @@ void fn_802023D4(void) {
             c->pos.z = v.z;
             char name[0x20];
             sprintf(name, "trk%d.mo0", i);
-            c->slot = fn_802CE630(lbl_8055ECC8, name, 0);
+            c->slot = AcquireModelSlot(gTerrainChunkModels, name, 0);
         }
     } else {
-        lbl_8055ECC4 = NULL;
-        lbl_8055ECC8 = NULL;
+        gTerrainChunks = NULL;
+        gTerrainChunkModels = NULL;
     }
-    fn_80131818(table);
-    lbl_8055ECCC = fn_80202248("farmodel.mod");
-    if (lbl_8055ECCC != -1) {
-        fn_802E30C8("terchunk: has farmodel");
+    FreeValueTable(table);
+    gFarModel = CreateFarModelInstance("farmodel.mod");
+    if (gFarModel != -1) {
+        DebugPrint("terchunk: has farmodel");
     }
-    lbl_8055ECD0 = fn_80202248("farmodel_2.mod");
-    if (lbl_8055ECD0 != -1) {
-        fn_802E30C8("terchunk: has two-sided farmodel");
+    gFarModel2 = CreateFarModelInstance("farmodel_2.mod");
+    if (gFarModel2 != -1) {
+        DebugPrint("terchunk: has two-sided farmodel");
     }
     lbl_8055B414 = -1;
     lbl_80488964.x = 0.0f;
@@ -195,41 +195,41 @@ void fn_802023D4(void) {
     lbl_804888E0.count = 0;
 }
 
-void fn_802025D8(void) {
-    fn_802022A0(&lbl_8055ECD0);
-    fn_802022A0(&lbl_8055ECCC);
-    for (int i = 0; i < lbl_8055ECC0; i++) {
-        fn_802CE6C0(lbl_8055ECC4[i].slot);
+void FreeTerChunks(void) {
+    fn_802022A0(&gFarModel2);
+    fn_802022A0(&gFarModel);
+    for (int i = 0; i < gTerrainChunkCount; i++) {
+        ReleaseModelSlot(gTerrainChunks[i].slot);
     }
-    if (lbl_8055ECC0 > 0) {
-        fn_802CE49C(lbl_8055ECC8);
-        lbl_8055ECC8 = NULL;
-        delete[] lbl_8055ECC4;
-        lbl_8055ECC4 = NULL;
+    if (gTerrainChunkCount > 0) {
+        DeleteModelPool(gTerrainChunkModels);
+        gTerrainChunkModels = NULL;
+        delete[] gTerrainChunks;
+        gTerrainChunks = NULL;
     }
-    lbl_8055ECC0 = 0;
+    gTerrainChunkCount = 0;
     lbl_804888E0.count = 0;
 }
 
-void fn_8020268C(void) {
+void DrawTerrainFarModels(void) {
     RaceOpts* f = fn_801E87A8();
     int mode = 2;
     if ((f->flags >> 1) & 1) {
         mode = 1;
     }
-    mode = fn_802C9C58(mode);
-    if (lbl_8055ECCC != -1) {
-        fn_802C7A44();
-        fn_802C7040(lbl_8055ECCC);
-        fn_802C7A50();
+    mode = SwapCullMode(mode);
+    if (gFarModel != -1) {
+        BeginModelQueue();
+        mrModelDraw(gFarModel);
+        DrawAllTexPriorities();
     }
-    fn_802C9C58(0);
-    if (lbl_8055ECD0 != -1) {
-        fn_802C7A44();
-        fn_802C7040(lbl_8055ECD0);
-        fn_802C7A50();
+    SwapCullMode(0);
+    if (gFarModel2 != -1) {
+        BeginModelQueue();
+        mrModelDraw(gFarModel2);
+        DrawAllTexPriorities();
     }
-    fn_802C9C58(mode);
+    SwapCullMode(mode);
 }
 
 // Helper name/API boundary unproven: alias-safe transpose rotation, following carmodel MulVecT.
@@ -241,23 +241,23 @@ static inline void RotateChunkVector(ValVec3* out, const ValVec3* in, const Plai
     out->y = y;
     out->z = z;
 }
-void fn_80202718(void) {
+void DrawTerChunks(void) {
     lbl_804888E0.count = 0;
     if (lbl_8055ECD8) {
-        int lap = GetCarInfo(fn_801E86F8(-1))->draw->hint;
+        int lap = GetCarInfo(GetViewTargetCar(-1))->draw->hint;
         if (lap >= 0) {
             fn_801DCEF0(lap);
         }
         return;
     }
-    if (lbl_8055ECC0 == 0) {
-        fn_8020268C();
+    if (gTerrainChunkCount == 0) {
+        DrawTerrainFarModels();
         return;
     }
-    PlainValMatrix* cam = fn_802C86DC();
-    int center = fn_802022E4(&cam->origin);
-    lbl_804888D0[fn_801E85B4()] = center;
-    TerrainChunk* next = &lbl_8055ECC4[(center + 1) % lbl_8055ECC0];
+    PlainValMatrix* cam = GetCameraMatrix();
+    int center = FindNearestTerChunk(&cam->origin);
+    lbl_804888D0[GetCurrentViewIndex()] = center;
+    TerrainChunk* next = &gTerrainChunks[(center + 1) % gTerrainChunkCount];
     ValVec3 v;
     v.x = next->pos.x - cam->origin.x;
     v.y = next->pos.y - cam->origin.y;
@@ -267,51 +267,51 @@ void fn_80202718(void) {
     if (v.z < 0.0f) {
         dir = -1;
     }
-    int range = fn_80202218();
+    int range = GetTerChunkRange();
     if (lbl_8055B414 >= 0) {
         range = 0;
         center = lbl_8055B414;
     }
     int idx;
-    for (int k = 0; (idx = fn_80202378(center, range, dir, k)) >= 0; k++) {
-        TerrainChunk* c = &lbl_8055ECC4[idx];
-        fn_802CE744(c->slot, 0);
-        s32 inst = fn_802CE728(c->slot);
+    for (int k = 0; (idx = GetTerChunkInWindow(center, range, dir, k)) >= 0; k++) {
+        TerrainChunk* c = &gTerrainChunks[idx];
+        RequestModelSlot(c->slot, 0);
+        s32 inst = GetModelSlotInstance(c->slot);
         if (inst != -1) {
-            fn_802C7458(inst, -13);
+            DrawModelWithMask(inst, -13);
             if (lbl_804888E0.count < 0x20) {
                 lbl_804888E0.insts[lbl_804888E0.count++] = inst;
             }
         }
     }
-    fn_8020268C();
+    DrawTerrainFarModels();
 }
 
-void fn_80202924(void) {
-    if (lbl_8055ECC0 > 0) {
+void UpdateTerrainChunkStreaming(void) {
+    if (gTerrainChunkCount > 0) {
         lbl_8055ECDC = -1;
         if (lbl_8055ECE0) {
             ValVec3 p = *fn_802023C8();
-            int center = fn_802022E4(&p);
+            int center = FindNearestTerChunk(&p);
             lbl_8055ECDC = center;
-            int range = fn_80202218();
+            int range = GetTerChunkRange();
             int idx;
-            for (int k = 0; (idx = fn_80202378(center, range, 1, k)) >= 0; k++) {
-                fn_802CE744(lbl_8055ECC4[idx].slot, 0);
+            for (int k = 0; (idx = GetTerChunkInWindow(center, range, 1, k)) >= 0; k++) {
+                RequestModelSlot(gTerrainChunks[idx].slot, 0);
             }
         }
         lbl_8055ECE0 = 0;
-        fn_802CE4F4(lbl_8055ECC8);
+        fn_802CE4F4(gTerrainChunkModels);
     }
 }
 
 void fn_802029FC(void) {
-    f32 frac = (f32)fmod(fn_801E7E18(), 1.0);
+    f32 frac = (f32)fmod(GetWorldTime(), 1.0);
     s32 color = fn_802C7A3C(1.0f - frac, 0.0f, 50.0f);
     ValMatrix m;
     Identity(&m);
     for (int i = 0; i < (int)lbl_804888E0.count; i++) {
-        fn_802C70AC(lbl_804888E0.insts[i], &m, color, 8);
+        DrawModelMasked(lbl_804888E0.insts[i], &m, color, 8);
     }
 }
 
@@ -322,11 +322,11 @@ void fn_80202AD4(const ValVec3* pos) {
     lbl_8055ECE0 = 1;
 }
 
-int fn_80202B00(void) {
-    if (lbl_8055ECC0 > 0) {
+int CountLoadingTerChunks(void) {
+    if (gTerrainChunkCount > 0) {
         int n = 0;
-        for (int i = 0; i < lbl_8055ECC0; i++) {
-            if (fn_802CE850(lbl_8055ECC4[i].slot) == 1) {
+        for (int i = 0; i < gTerrainChunkCount; i++) {
+            if (GetModelSlotState(gTerrainChunks[i].slot) == 1) {
                 n++;
             }
         }

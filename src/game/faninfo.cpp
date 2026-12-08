@@ -13,9 +13,9 @@ void* memset(void* dst, int c, size_t n);
 double ceil(double x);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void fn_8012E96C(const char* name);
-void* fn_8012C370(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
+void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void fn_8012C4D8(void* res);
-int fn_802BBD38(short x, short z, int layer);  // layer weight
+int GetLayerWeight(short x, short z, int layer);  // layer weight
 f32 fn_801DCF48(int a, f32 x, f32 z);         // terrain height
 }
 
@@ -25,7 +25,7 @@ ModuleTag lbl_8055FAC0;
 u32 lbl_8055FAC8;
 
 u8 lbl_8055FACC;            // loaded from faninfo.fnf
-FanCell* lbl_804C06E0[0x41];  // grids by cell size
+FanCell* gFanInfoGrids[0x41];  // grids by cell size
 // PROVISIONAL: ground-data and outside-cell types and names are unproven.
 struct DefaultGroundData {
     u32 bits;
@@ -43,8 +43,8 @@ static inline void SetMaterial(FanCell* c, u32 mask, int best) {
 }
 
 extern "C" {
-void fn_802BE780(FanCell** grid);
-int fn_802BE7C4(int x, int z, int size);
+void FreeFanCellGrid(FanCell** grid);
+int GetFanCellIndex(int x, int z, int size);
 }
 
 
@@ -56,7 +56,7 @@ void FanCell::Clear(void) {
 
 extern "C" {
 
-int fn_802BE378(short size) {
+int GetFanGridCellCount(short size) {
     int n = 0x400 / (size * 2);
     return n * n;
 }
@@ -68,7 +68,7 @@ void LoadFanInfoFile(void) {
     u32 version;
     u32 size;
     u8 swapped;
-    u32* data = (u32*)fn_8012C370(name, 'FINF', &version, &size, 0, &swapped);
+    u32* data = (u32*)ResourceGet(name, 'FINF', &version, &size, 0, &swapped);
     if (data) {
         if (version == 2) {
             u32* rec = data;
@@ -93,7 +93,7 @@ void LoadFanInfoFile(void) {
                 int n = rec[1];
                 rec += 2;
                 for (int i = 0; i < n; i++) {
-                    FanCell* c = &lbl_804C06E0[grid][i];
+                    FanCell* c = &gFanInfoGrids[grid][i];
                     c->bits = (c->bits & 0xFF800200) | (*rec++ & 0x7FFDFF);
                 }
             }
@@ -105,39 +105,39 @@ void LoadFanInfoFile(void) {
     }
 }
 
-void fn_802BE694(void) {
+void InitFanInfo(void) {
     for (u32 s = 4; s < 0x41; s *= 2) {
-        int n = fn_802BE378(s);
-        lbl_804C06E0[s] = (FanCell*)new ("FanInfo[]") u8[n * sizeof(FanCell)];
+        int n = GetFanGridCellCount(s);
+        gFanInfoGrids[s] = (FanCell*)new ("FanInfo[]") u8[n * sizeof(FanCell)];
         for (int i = 0; i < n; i++) {
-            lbl_804C06E0[s][i].Clear();
+            gFanInfoGrids[s][i].Clear();
         }
     }
     LoadFanInfoFile();
 }
 
-void fn_802BE72C(void) {
+void FreeFanGrids(void) {
     for (u32 s = 4; s < 0x41; s *= 2) {
-        fn_802BE780(&lbl_804C06E0[s]);
+        FreeFanCellGrid(&gFanInfoGrids[s]);
     }
 }
 
-void fn_802BE780(FanCell** grid) {
+void FreeFanCellGrid(FanCell** grid) {
     if (*grid) {
         delete[] (u8*)*grid;
         *grid = NULL;
     }
 }
 
-int fn_802BE7C4(int x, int z, int size) {
+int GetFanCellIndex(int x, int z, int size) {
     int row = (z - size + 0x200) / (size * 2);
     return (x - size + 0x200) / (size * 2) + row * (0x400 / (size * 2));
 }
 
 void fn_802BE7F4(void) {}
 
-void fn_802BE7F8(void) {
-    fn_802BE694();
+void InitFanGround(void) {
+    InitFanInfo();
     lbl_804C07E4.items = (Item**)&lbl_8055FAC8;
     lbl_804C07E4.head = 0;
     lbl_804C07E4.ground.bits = 0x200;
@@ -147,13 +147,13 @@ void fn_802BE7F8(void) {
     lbl_804C07E4.ground.bits |= 0x800000;
 }
 
-void fn_802BE840(void) { fn_802BE72C(); }
+void fn_802BE840(void) { FreeFanGrids(); }
 
-FanCell* fn_802BE844(short x, short z, int size) {
+FanCell* GetFanCell(short x, short z, int size) {
     if (x < -0x200 || x >= 0x200 || z < -0x200 || z >= 0x200) {
         return (FanCell*)&lbl_804C07E4;
     }
-    return &lbl_804C06E0[size][fn_802BE7C4(x, z, size)];
+    return &gFanInfoGrids[size][GetFanCellIndex(x, z, size)];
 }
 
 #pragma push
@@ -175,7 +175,7 @@ static inline void AccumulateChildMaterial(short x, short z, int parentSize, int
     int childSize = parentSize / 2;
     short px = x + ((corner & 1) ? childSize : -childSize);
     short pz = z + ((corner & 2) ? childSize : -childSize);
-    FanCell* cell = fn_802BE844(px, pz, childSize);
+    FanCell* cell = GetFanCell(px, pz, childSize);
     presence |= cell->bits & 0x3F;
     counts[(cell->bits >> 6) & 7]++;
 }
@@ -183,11 +183,11 @@ static inline void AccumulateChildMaterial(short x, short z, int parentSize, int
 // PROVISIONAL: query a real material layer, then apply its weighted vote.
 static inline void SampleMaterialLayer(short px, short pz, int layer,
                                       int (&counts)[6], u32& presence) {
-    int weight = fn_802BBD38(px, pz, layer);
+    int weight = GetLayerWeight(px, pz, layer);
     AccumulateMaterialVote(counts[layer], layer, weight, presence);
 }
 
-void fn_802BE8B4(short x, short z, int size) {
+void ComputeFanCellMaterial(short x, short z, int size) {
     u32 mask;
     mask = 0;
     int counts[6];
@@ -211,29 +211,29 @@ void fn_802BE8B4(short x, short z, int size) {
             best = i;
         }
     }
-    SetMaterial(fn_802BE844(x, z, size), mask, best);
+    SetMaterial(GetFanCell(x, z, size), mask, best);
 }
 #pragma pop
 
-void fn_802BEAB0(void) {
+void FillDefaultFanCells(void) {
     if (!lbl_8055FACC) {
         for (short s = 4; s <= 0x40; s *= 2) {
             for (short x = s - 0x200; x < 0x200; x += s * 2) {
                 for (short z = s - 0x200; z < 0x200; z += s * 2) {
-                    fn_802BE844(x, z, s);
-                    SetMaterial(fn_802BE844(x, z, s), 2, 1);
+                    GetFanCell(x, z, s);
+                    SetMaterial(GetFanCell(x, z, s), 2, 1);
                 }
             }
         }
     }
 }
 
-void fn_802BEB70(void) {
+void FanInfoSetVisibilityMasks(void) {
     if (!lbl_8055FACC) {
         for (short s = 4; s <= 0x40; s *= 2) {
             for (short x = s - 0x200; x < 0x200; x += s * 2) {
                 for (short z = s - 0x200; z < 0x200; z += s * 2) {
-                    FanCell* c = fn_802BE844(x, z, s);
+                    FanCell* c = GetFanCell(x, z, s);
                     f32 h = fn_801DCF48(0, (f32)x * lbl_80564D50, (f32)z * lbl_80564D50) - -12.0f;
                     int ih = (int)((h < 0.0f) ? h - 0.5f : 0.5f + h);
                     c->bits = (c->bits & ~0x7FC000) | (ih << 14);

@@ -20,7 +20,7 @@ trying to reproduce.
   to an exact match. Many were also confirmed by running the GC 3.0a5 compiler itself under a debugger to dump
   its intermediate state: virtual register numbers, the interference graph, each colouring round, and both
   scheduling passes.
-- **Witnesses:** function names such as `fn_801E53A8` are from this game and are given only so a rule can be
+- **Witnesses:** function names such as `AddSkidRibbonSegment` are from this game and are given only so a rule can be
   traced back to a case. You do not need them to use the rule.
 - **Corrections:** some rules were revised after more measurement. Only the corrected form is given here;
   the [corrections](#corrections-to-earlier-readings) section lists what changed, in case you saw the old
@@ -484,7 +484,7 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
 - **Address-taken variables are stale.** Binding a variable to a reference inside an inline
   (`const int& b = bar;`) leaves it address-taken when IRO computes call kills, so `bar*4` is not invariant and is
   re-read each iteration, while the variable is still register-allocated afterwards.
-- **A named invariant address leaves a second loop test** (about 18 loops, e.g. `treehit`, `carbody` fn_8018A750). If the body of a
+- **A named invariant address leaves a second loop test** (about 18 loops, e.g. `treehit`, `carbody` BuildSpringSystem). If the body of a
   plain `for` names an unchanging member address at a nonzero offset (`RVec3& pos = m.pos;`), it is hoisted with its own
   "does the loop run" test; the address then folds back into the loads, and only the test is left. Retail:
   `cmpwi n,0; ble` ahead of the loop's own entry jump. An address at offset 0, of a whole local, or depending on the counter has
@@ -594,7 +594,7 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
   fold in IRO; `const` enum locals, file constants, macros, enum parameters of inlines given a constant, and
   `if (EnumQuery() == kA)` without a local fold in the front end. `!=`, `!k` and `switch (k)` behave the same (a
   switch keeps its skeleton). Signature: one or two instructions sit earlier than any order of a single block allows.
-- **Deleted after colouring, yet it held a register** (observation, one witness: `carbody` fn_8018185C). A read and
+- **Deleted after colouring, yet it held a register** (observation, one witness: `carbody` BuildEngineTorqueCurve). A read and
   write-back of the same field in one block (`m = m / 1.0f;`, `m = 1.0f * m;`, `m = m;`, `Set(Get())`) is removed
   by the peephole pass that runs *after* register colouring: the store-back and then its now-dead load disappear.
   While the interference graph was built the loaded value was live from the load to the store, so it took a

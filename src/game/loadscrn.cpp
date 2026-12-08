@@ -17,13 +17,13 @@ struct LoadView {
 };
 
 extern "C" {
-f32 fn_8020A5F0(void);
+f32 GetMenuMusicVolume(void);
 void fn_8020A5F8(f32 volume);
 void fn_8020A634(void);
-void fn_8012E81C(const char* name);
-s32 fn_802E2C20(void);
-int fn_802ECC10(void);
-void fn_802C942C(u32 color);
+void WaitForResourceSet(const char* name);
+s32 GetMilliseconds(void);
+int IsHomeButtonActive(void);
+void FillScreen(u32 color);
 void ResetTransformMatrix(LoadView* v);
 void DrawLoadingScreenElements(LoadView* v);
 void fn_80230B38(void);
@@ -39,7 +39,7 @@ public:
         this->difficulty = difficulty;
         start = 0;
         duration = 1000;
-        volume = fn_8020A5F0();
+        volume = GetMenuMusicVolume();
     }
     virtual ~LoadScreenState(void) {}
     virtual void Enter(void);
@@ -56,20 +56,20 @@ public:
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
-extern "C" int fn_802146BC(MenuDesc* desc, int x, int y, int a);
+extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 
 ModuleTag lbl_8055F218;
 static MenuItem lbl_80498860;
 UnkStatic7F lbl_8055F220;
 
-extern "C" void fn_802445FC(int track, int eve, int difficulty) {
+extern "C" void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     LoadScreenState state(FindTrackEvent(track, eve), difficulty);
     MenuItem items[] = {
         MenuItem(NULL, 5, &state, 0, 0),
         lbl_80498860,
     };
     MenuDesc desc = {"loadksk_gc.lyt", items, NULL, 0, 0};
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 extern "C" void fn_80244738(void) {
@@ -77,7 +77,7 @@ extern "C" void fn_80244738(void) {
     LoadView view;
     ResetTransformMatrix(&view);
     DrawLoadingScreenElements(&view);
-    fn_802C942C(0xFF000000);
+    FillScreen(0xFF000000);
     DrawLoadingTextOnly();
     fn_80230B38();
     LoadingNop();
@@ -85,13 +85,13 @@ extern "C" void fn_80244738(void) {
 
 // Puts "race.res" after the vtable in the string pool, as in the original.
 struct LoadResources {
-    static void Unload(void) { fn_8012E81C("race.res"); }
+    static void Unload(void) { WaitForResourceSet("race.res"); }
 };
 
 void LoadScreenState::Enter(void) {
     LoadResources::Unload();
     LoadingBegin(event, difficulty);
-    start = fn_802E2C20();
+    start = GetMilliseconds();
 }
 
 void LoadScreenState::Exit(void) {
@@ -101,20 +101,20 @@ void LoadScreenState::Exit(void) {
 }
 
 void LoadScreenState::Update(void) {
-    s32 elapsed = fn_802E2C20() - start;
+    s32 elapsed = GetMilliseconds() - start;
     f32 f = 1.0f - (f32)elapsed / (f32)duration;
     fn_8020A5F8(volume * ((0.0f > f) ? 0.0f : f));
-    if (elapsed > duration && !fn_802ECC10()) {
+    if (elapsed > duration && !IsHomeButtonActive()) {
         Finish(0);
     }
 }
 
 void LoadScreenState::Draw(void) {
     DrawLoadingFull();
-    int a = 255 - ((fn_802E2C20() - start) * 255) / (duration - 50);
+    int a = 255 - ((GetMilliseconds() - start) * 255) / (duration - 50);
     u8 alpha = (a > 0) ? a : 0;
     if (alpha) {
-        fn_802C942C(alpha << 24);
+        FillScreen(alpha << 24);
     }
 }
 

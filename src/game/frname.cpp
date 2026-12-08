@@ -10,7 +10,7 @@
 
 
 extern "C" {
-void fn_80214A9C(s32 s);
+void UIHideGroup(s32 s);
 }
 
 void operator delete(void* p);
@@ -47,8 +47,8 @@ struct RecordLine {
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
-extern "C" ValueTable* fn_80131808(const char* name);
-extern "C" void fn_80131818(ValueTable* t);
+extern "C" ValueTable* LoadValueTable(const char* name);
+extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* fn_802CAC28(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" void gxForgetTexture(u8* tex);
@@ -157,7 +157,7 @@ void InitializeStuntRecordsScreen(void) {
         MenuItem(lbl_80498ED0),
     };
     MenuDesc desc = {"tricks.lyt", items, NULL, 0, 0};
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
     if (--lbl_8055F2E8 == 0) {
         delete lbl_8055F2E4;
         lbl_8055F2E4 = 0;
@@ -202,7 +202,7 @@ const char* StatsGetLabel(u32 type);
 const char* GetTrackFriendlyName(const char* name);
 
 extern "C" {
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 
 
@@ -259,7 +259,7 @@ void FindBestRecordLine(RecordLine* r, u32 type) {
             r->track = GetTrackFriendlyName(GetTrack(e->track)->name);
         }
         r->name = e->node->GetValue("friendly_name");
-        fn_801345D8(r->text, 1000, "%s - %s", r->track, r->name + 1);
+        SafeSprintf(r->text, 1000, "%s - %s", r->track, r->name + 1);
         StatChoice c = s.GetChoice();
         int color = c.color;
         r->widget.valid = c.flag;
@@ -309,7 +309,7 @@ void RecordIcon::Draw(void) {
     fw = (f32)w;
     fh = (f32)h;
     f32 shadowY = 3.0f + sy;
-    fn_802354A0(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
+    DrawArtPictureRect(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
     e = &icons->icons[icon];
     y = sy;
     x = sx;
@@ -324,7 +324,7 @@ void RecordIcon::Draw(void) {
 
 void FriendlyNames::Enter(void) {
     for (int i = 0; i < names.count; i++) {
-        fn_80214A9C(names.data[i]);
+        UIHideGroup(names.data[i]);
     }
 }
 

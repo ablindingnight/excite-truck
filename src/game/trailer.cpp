@@ -17,22 +17,22 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
-const char* fn_802C7A10(int model);      // model name
-void fn_802C77F0(int model, f32* bounds);
-int fn_801E320C(int model, const char* name);  // has joint
+void DebugPrint(const char* fmt, ...);  // debug print
+const char* GetModelName(int model);      // model name
+void GetModelBox(int model, f32* bounds);
+int ModelHasJoint(int model, const char* name);  // has joint
 struct Joint;
-Joint* fn_801E3004(int model, const char* name, int flags);
+Joint* CreateJoint(int model, const char* name, int flags);
 void fn_801E3488(struct RVec3* out, const Joint* j);  // joint position
-void fn_801E323C(Joint* j);
+void FreeJoint(Joint* j);
 void fn_801796CC(u8 type, const void* data, u32 n);
 }
 
 class CarBody;
 
 extern "C" {
-void fn_801AD148(Hitch* h, const RVec3* at, CarBody* car, f32 k, f32 len);
-void fn_801AD28C(Hitch* h, const RVec3* at, CarBody* car, const RVec3* carAt, f32 k, f32 len);
+void AttachHitchToBody(Hitch* h, const RVec3* at, CarBody* car, f32 k, f32 len);
+void AttachHitch(Hitch* h, const RVec3* at, CarBody* car, const RVec3* carAt, f32 k, f32 len);
 void ApplyJointSpringDamping(Hitch* h);
 }
 
@@ -47,7 +47,7 @@ void fn_801836E0(CarBody* b, int del);     // CarBody dtor
 void fn_80189C64(CarBody* b);
 void fn_8018A08C(CarBody* b);
 void fn_8018ADA4(CarBody* b, f32 steer);
-CarBody* fn_8017960C(int index);
+CarBody* GetRaceCarRec(int index);
 }
 
 class Trailer : public CarBody {
@@ -93,7 +93,7 @@ static inline void MulVec(RVec3* out, const RVec3* in, const PlainRVec3* m) {
 inline Trailer::Trailer(void) {
     slot = lbl_8055E774++;
     lbl_80436D28[slot] = this;
-    car = fn_8017960C(slot);
+    car = GetRaceCarRec(slot);
     detached = 0;
 }
 
@@ -140,13 +140,13 @@ inline void Trailer::Reglue(void) {
         at.x = hitchLocal.x + offset.x;
         at.y = hitchLocal.y + offset.y;
         at.z = hitchLocal.z + offset.z;
-        fn_801AD148(&hitch, &at, car, 175196.86f, 0.305f * 10.0f);  // 10 feet
+        AttachHitchToBody(&hitch, &at, car, 175196.86f, 0.305f * 10.0f);  // 10 feet
     } else {
         RVec3 at;
         at.x = hitchLocal.x + offset.x;
         at.y = hitchLocal.y + offset.y;
         at.z = hitchLocal.z + offset.z;
-        fn_801AD28C(&hitch, &at, car, &hitchCar, 175196.86f, 10.0f);
+        AttachHitch(&hitch, &at, car, &hitchCar, 175196.86f, 10.0f);
     }
 }
 
@@ -155,21 +155,21 @@ extern "C" {
 // PROVISIONAL: aggregate-result spelling; its hidden result pointer preserves the retail ABI.
 RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
     RVec3 out = def;
-    if (fn_801E320C(model, name)) {
-        Joint* j = fn_801E3004(model, name, -1);
+    if (ModelHasJoint(model, name)) {
+        Joint* j = CreateJoint(model, name, -1);
         if (j) {
             fn_801E3488(&out, j);
-            fn_801E323C(j);
+            FreeJoint(j);
         }
     } else {
-        fn_802E30C8("trailer: can't find \"%s\" in %s", name, fn_802C7A10(model));
+        DebugPrint("trailer: can't find \"%s\" in %s", name, GetModelName(model));
     }
     return out;
 }
 
 Trailer* CreateTrailer(void) { return new ("trlr_car") Trailer; }
 
-void fn_801B8E28(int slot) {
+void ResetTrailer(int slot) {
     Trailer* t = lbl_80436D28[slot];
     fn_80189C64(t);
     t->Reglue();
@@ -210,7 +210,7 @@ struct TrailerEntries {
 };
 
 // The packet's four damage records are one array, as in the exact dmginfo caller.
-void fn_801B916C(TrailerEntries* r) {
+void FillTrailerDamageEntries(TrailerEntries* r) {
     Trailer* t;
     s32 id;
     TrailerEntry* e;
@@ -256,12 +256,12 @@ void Trailer::Init(BodyDesc* desc) {
     CarBody::Init(desc);
     hitchLocal = GetTrailerJointPosition(model, "hitch", RVec3(0.0f, 0.0f, 3.0f));
     f32 b[6];
-    fn_802C77F0(model, b);
+    GetModelBox(model, b);
     if (low) {
         hitchLocal = RVec3(0.0f, 0.0f, b[5] - 0.2032f);
     }
     f32 cb[6];
-    fn_802C77F0(car->model, cb);
+    GetModelBox(car->model, cb);
     RVec3 cd = low ? RVec3(0.0f, 0.0f, cb[4] - 0.1524f) : RVec3(0.0f, 0.4318f, cb[4] - 0.2032f);
     hitchCar = GetTrailerJointPosition(car->model, "hitch", cd);
     hitchCar.y += 0.127f;
@@ -330,7 +330,7 @@ inline void Trailer::Update(void) {
         }
         if (slack > 5.0f && car->speed > 2.2222223f) {
             slack = 0.0f;
-            fn_802E30C8("trailer: regluing to car...");
+            DebugPrint("trailer: regluing to car...");
             Reglue();
         }
     }

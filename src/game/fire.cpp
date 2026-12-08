@@ -75,41 +75,41 @@ struct FireVec : ValVec3 {
 #include "game/vecmul.h"
 
 extern "C" {
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-void fn_801BFD34(Vec* out, const ValVec3* v, const void* m);
-f32 fn_801E7E18(void);
-f32 fn_801E7E24(void);
+void TransformPointByMtx(Vec* out, const ValVec3* v, const void* m);
+f32 GetWorldTime(void);
+f32 GetWorldFrameTime(void);
 FireOpts* fn_801E87A8(void);
 void fn_801E9DD4(const char* a, const char* b);
 void fn_801E9DD8(void);
-int fn_801E9E30(s16* h, Vec* pos);
-s32 fn_801EE0C8(void* model);
+int SnapToGroundWithHint(s16* h, Vec* pos);
+s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
-s32 fn_80287B14(void);
-const FireCar* fn_80287B24(s32 i);
-void fn_80287B38(void (*cb)(const FireCarEntry* e, int n));
-int fn_80287B5C(int n);
-f32 fn_80287BC8(f32 lo, f32 hi);
+s32 GetEfxCarCount(void);
+const FireCar* GetEfxCar(s32 i);
+void RegisterEfxCallback(void (*cb)(const FireCarEntry* e, int n));
+int EfxRandomMod(int n);
+f32 EfxRandomFloat(f32 lo, f32 hi);
 int CheckEffectKeyExists(FireModel* model, const char* name);
 ValueNode* FindEffectNode(FireModel* model, const char* name);
 ValVec3 GetEffectNodeVector(FireModel* model, const char* node, const char* key);
 ValVec3 GetNodeVector3(FireModel* model, const char* node, const char* key, ValVec3 def);
 const PlainValMatrix* fn_80288060(FireModel* model, int i);
 FireModel* GetEffectInfo(s32 i);
-void fn_80288A40(const Vec* p, const Vec* v);
-void fn_80288A58(const Vec* p, const Vec* v);
+void SpawnLargeFireSmoke(const Vec* p, const Vec* v);
+void SpawnSmallFireSmoke(const Vec* p, const Vec* v);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
-void fn_8028E398(void* e);
+void DestroyParticleSystem(void* e);
 void fn_8028E584(void* e, const Vec* p, const Vec* v);
-void fn_802C77F0(s32 model, f32* box);
-const VecMatrix* fn_802C86DC(void);
-void fn_802C8BD0(s32 tex);
+void GetModelBox(s32 model, f32* box);
+const VecMatrix* GetCameraMatrix(void);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-int fn_802C8DBC(int n);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void fn_802C8E48(void);
 f32 fn_802C9A4C(f32 lod);
@@ -391,33 +391,33 @@ public:
 ModuleTag lbl_8055F7B8;
 RingFireMan* lbl_8055F7C0;
 RingSlots* lbl_8055F7C4;
-EngineFireMan* lbl_8055F7C8;
+EngineFireMan* gEngineFireManager;
 BigRingMan* lbl_8055F7CC;
 GroundFire* lbl_8055F7D0;
-BoostFireMan* lbl_8055F7D4;
-BackfireMan* lbl_8055F7D8;
-TorchFireMan* lbl_8055F7DC;
-void* lbl_8055F7E0;  // torch emitter
+BoostFireMan* gBoostFireManager;
+BackfireMan* gBackfireManager;
+TorchFireMan* gTorchFireManager;
+void* gTorchFireParticles;  // torch emitter
 
 const char* lbl_8055CA70 = "Andrew";
 const char* lbl_8055CA7C = "fire";
-const char* lbl_8055CA80 = "firefull.tex";
-const char* lbl_8055CA84 = "bfface.tex";
-const char* lbl_8055CA88 = "bfedge.tex";
+const char* gFireTextureName = "firefull.tex";
+const char* gBigFireFaceTexture = "bfface.tex";
+const char* gBigFireEdgeTexture = "bfedge.tex";
 // Unused in ET: only its texture name survives in .data.
 static const char* FireBaseTex(void) { return "firebase.tex"; }  /* Helper name unproven */
-const char* lbl_8055CA8C = "fireboost.tex";
+const char* gBoostFireTextureName = "fireboost.tex";
 
 static const int lbl_802FA9F0[8] = {0, 7, 3, 2, 5, 4, 6, 1};
 
 extern "C" {
 int HandleBackfireEvent(const void* ev);
 int HandleEventSetT(const void* ev);
-int fn_8029C054(const void* ev);
-void fn_8029C084(const FireCarEntry* e, int n);
+int HandleBoostFireEvent(const void* ev);
+void UpdateFireCarEffects(const FireCarEntry* e, int n);
 int HandleFireEvent(const void* ev);
 
-int fn_80297D5C(s32* out, int n) {
+int GetExactSquareRoot(s32* out, int n) {
     for (int i = 1; i < 16; i++) {
         if (n == i * i) {
             *out = i;
@@ -427,7 +427,7 @@ int fn_80297D5C(s32* out, int n) {
     return 0;
 }
 
-int fn_80297D90(s32* out, int n) {
+int GetExactLog2(s32* out, int n) {
     for (int i = 0; i < 10; i++) {
         if (1 << i == n) {
             *out = i;
@@ -466,32 +466,32 @@ void InitializeFireParticles(PartParams* e) {
 void InitializeTorchFire(void) {
     PartParams e;
     InitializeFireParticles(&e);
-    lbl_8055F7E0 = CreateParticleSystem(&e, "torch fire", lbl_8055CA80);
+    gTorchFireParticles = CreateParticleSystem(&e, "torch fire", gFireTextureName);
 }
 
 void fn_80297ED4(void) {}
 
 void InitializeFireSystems(void) {
-    lbl_8055F7C8 = new ("EngineFireMan") EngineFireMan;
-    lbl_8055F7D8 = new ("BackfireMan") BackfireMan;
-    lbl_8055F7DC = new ("TorchFireMan") TorchFireMan;
-    lbl_8055F7D4 = new ("BoostFireMan") BoostFireMan;
+    gEngineFireManager = new ("EngineFireMan") EngineFireMan;
+    gBackfireManager = new ("BackfireMan") BackfireMan;
+    gTorchFireManager = new ("TorchFireMan") TorchFireMan;
+    gBoostFireManager = new ("BoostFireMan") BoostFireMan;
     if (fn_801E87A8()->mode == 0x180201) {
         InitializeTorchFire();
     } else {
-        lbl_8055F7E0 = 0;
+        gTorchFireParticles = 0;
     }
-    fn_80287B38(fn_8029C084);
+    RegisterEfxCallback(UpdateFireCarEffects);
 }
 
 void ReleaseFireResources(void) {
-    if (lbl_8055F7E0) {
-        fn_8028E398(lbl_8055F7E0);
-        lbl_8055F7E0 = 0;
+    if (gTorchFireParticles) {
+        DestroyParticleSystem(gTorchFireParticles);
+        gTorchFireParticles = 0;
     }
-    if (lbl_8055F7D4) {
-        delete lbl_8055F7D4;
-        lbl_8055F7D4 = 0;
+    if (gBoostFireManager) {
+        delete gBoostFireManager;
+        gBoostFireManager = 0;
     }
     if (lbl_8055F7D0) {
         delete lbl_8055F7D0;
@@ -509,18 +509,18 @@ void ReleaseFireResources(void) {
         delete lbl_8055F7C0;
         lbl_8055F7C0 = 0;
     }
-    delete lbl_8055F7DC;
-    lbl_8055F7DC = 0;
-    delete lbl_8055F7D8;
-    lbl_8055F7D8 = 0;
-    delete lbl_8055F7C8;
-    lbl_8055F7C8 = 0;
+    delete gTorchFireManager;
+    gTorchFireManager = 0;
+    delete gBackfireManager;
+    gBackfireManager = 0;
+    delete gEngineFireManager;
+    gEngineFireManager = 0;
 }
 
 void ResetAllEffects(void) {
-    lbl_8055F7C8->Reset();
-    lbl_8055F7D8->Reset();
-    lbl_8055F7DC->Reset();
+    gEngineFireManager->Reset();
+    gBackfireManager->Reset();
+    gTorchFireManager->Reset();
     if (lbl_8055F7C4) {
         lbl_8055F7C4->Reset();
     }
@@ -533,25 +533,25 @@ void ResetAllEffects(void) {
     if (lbl_8055F7D0) {
         lbl_8055F7D0->Reset();
     }
-    if (lbl_8055F7D4) {
-        lbl_8055F7D4->Reset();
+    if (gBoostFireManager) {
+        gBoostFireManager->Reset();
     }
 }
 
 void DrawFireEffects(int) {
-    lbl_8055F7C8->Draw();
-    lbl_8055F7D8->Draw();
+    gEngineFireManager->Draw();
+    gBackfireManager->Draw();
     if (lbl_8055F7C4) {
         lbl_8055F7C4->Draw();
     }
 }
 
-void fn_80298160(void) {
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+void UpdateFireEffects(void) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
-    lbl_8055F7C8->Update();
-    lbl_8055F7DC->Update();
+    gEngineFireManager->Update();
+    gTorchFireManager->Update();
     if (lbl_8055F7C4) {
         lbl_8055F7C4->Update();
     }
@@ -568,24 +568,24 @@ void fn_80298160(void) {
 
 void fn_802981EC(const FireCar* m, f32 radius) { lbl_8055F7CC->Spawn(m, radius); }
 
-void fn_802981F8(const Vec* p) {
+void SpawnFireAt(const Vec* p) {
     Vec v;
     v.x = 0.0f;
     v.y = 1.0f;
     v.z = 0.0f;
-    fn_8028E584(lbl_8055F7E0, p, &v);
-    fn_80288A40(p, &v);
+    fn_8028E584(gTorchFireParticles, p, &v);
+    SpawnLargeFireSmoke(p, &v);
 }
 
 // Ground fire manager setup; dead-stripped from the game but its name remains.
 void fn_ground_dead(RingFireMan* m) {
     PartParams e;
-    m->emitter = CreateParticleSystem(&e, "ground fire", lbl_8055CA80);
+    m->emitter = CreateParticleSystem(&e, "ground fire", gFireTextureName);
 }
 
 }  // extern "C"
 
-RingFireMan::~RingFireMan(void) { fn_8028E398(emitter); }
+RingFireMan::~RingFireMan(void) { DestroyParticleSystem(emitter); }
 
 void RingFireMan::Reset(void) {
     for (int i = 0; i < 4; i++) {
@@ -594,7 +594,7 @@ void RingFireMan::Reset(void) {
 }
 
 void RingFireMan::Update(void) {
-    f32 dt = fn_801E7E24();
+    f32 dt = GetWorldFrameTime();
     for (int i = 0; i < 4; i++) {
         if (rings[i].active) {
             Tick(&rings[i], dt);
@@ -641,7 +641,7 @@ int RingFireMan::Snap(FireRing* r, const Vec* pos, const Vec* d1, const Vec* d2,
     b.y = p.y + d2->y;
     b.z = p.z + d2->z;
     fn_801E9DD4(lbl_8055CA70, lbl_8055CA7C);
-    if (!fn_801E9E30(hint, (Vec*)&p) || !fn_801E9E30(hint, &a) || !fn_801E9E30(hint, &b)) {
+    if (!SnapToGroundWithHint(hint, (Vec*)&p) || !SnapToGroundWithHint(hint, &a) || !SnapToGroundWithHint(hint, &b)) {
         fn_801E9DD8();
         return 0;
     }
@@ -676,9 +676,9 @@ void RingFireMan::Tick(FireRing* r, f32 dt) {
         return;
     }
     r->life = r->life - dt;
-    f32 a = fn_80129DC4(0, -1.0f, 1.0f);
+    f32 a = GetRandomFloatInRange(0, -1.0f, 1.0f);
     f32 s = sqrt(1.0f - a * a);
-    f32 b = fn_80129DC4(0, -s, s);
+    f32 b = GetRandomFloatInRange(0, -s, s);
     Vec v;
     Vec p;
     v.x = 0.0f;
@@ -688,7 +688,7 @@ void RingFireMan::Tick(FireRing* r, f32 dt) {
     TAddS(&p, &p, &r->e2, b);
     p.y += 0.125f;
     fn_8028E584(emitter, &p, &v);
-    fn_80288A40(&p, &v);
+    SpawnLargeFireSmoke(&p, &v);
 }
 
 FireRing* RingFireMan::FindFree(void) {
@@ -703,7 +703,7 @@ FireRing* RingFireMan::FindFree(void) {
 extern "C" void fn_802991BC(EngineFireMan* m);
 
 EngineFireMan::EngineFireMan(void) {
-    int n = fn_80287B14();
+    int n = GetEfxCarCount();
     cars = new ("EngineFireMan tab") EngineEntry[n];
     for (int i = 0; i < n; i++) {
         FireModel* model = GetEffectInfo(i);
@@ -728,19 +728,19 @@ EngineFireMan::~EngineFireMan(void) {
         seq->Free();
         seq = 0;
     }
-    fn_8028E398(emitter);
+    DestroyParticleSystem(emitter);
     delete[] cars;
     cars = 0;
 }
 
 void EngineFireMan::Reset(void) {
-    for (int i = 0; i < fn_80287B14(); i++) {
+    for (int i = 0; i < GetEfxCarCount(); i++) {
         cars[i].on = 0;
     }
 }
 
 void EngineFireMan::Update(void) {
-    for (int i = 0; i < fn_80287B14(); i++) {
+    for (int i = 0; i < GetEfxCarCount(); i++) {
         if (cars[i].on) {
             Emit(&cars[i]);
         }
@@ -748,11 +748,11 @@ void EngineFireMan::Update(void) {
 }
 
 void EngineFireMan::Draw(void) {
-    f32 now = fn_801E7E18();
+    f32 now = GetWorldTime();
     Vec p;
-    for (int i = 0; i < fn_80287B14(); i++) {
+    for (int i = 0; i < GetEfxCarCount(); i++) {
         if (cars[i].t > 0.0f) {
-            const FireCar* c = fn_80287B24(i);
+            const FireCar* c = GetEfxCar(i);
             MulVec(&p, (const Vec*)&cars[i].pos, c->axes);
             p.x = p.x + c->pos.x;
             p.y = p.y + c->pos.y;
@@ -767,8 +767,8 @@ void EngineFireMan::Draw(void) {
 void EngineFireMan::Set(int i, u8 on) {
     if (on != cars[i].on) {
         if (on) {
-            cars[i].t = fn_801E7E18();
-            const FireCar* c = fn_80287B24(i);
+            cars[i].t = GetWorldTime();
+            const FireCar* c = GetEfxCar(i);
             Vec p;
             MulVec(&p, (const Vec*)&cars[i].pos, c->axes);
             p.x = p.x + c->pos.x;
@@ -780,15 +780,15 @@ void EngineFireMan::Set(int i, u8 on) {
 }
 
 void EngineFireMan::Emit(EngineEntry* e) {
-    const FireCar* c = fn_80287B24(e - cars);
+    const FireCar* c = GetEfxCar(e - cars);
     Vec p;
     MulVec(&p, (const Vec*)&e->pos, c->axes);
     p.x = p.x + c->pos.x;
     p.y = p.y + c->pos.y;
     p.z = p.z + c->pos.z;
-    p.x = p.x + fn_80129DC4(0, -e->spread.x, e->spread.x);
-    p.y = p.y + fn_80129DC4(0, -e->spread.y, e->spread.y);
-    p.z = p.z + fn_80129DC4(0, -e->spread.z, e->spread.z);
+    p.x = p.x + GetRandomFloatInRange(0, -e->spread.x, e->spread.x);
+    p.y = p.y + GetRandomFloatInRange(0, -e->spread.y, e->spread.y);
+    p.z = p.z + GetRandomFloatInRange(0, -e->spread.z, e->spread.z);
     fn_8028E584(emitter, &p, &c->vel);
 }
 
@@ -826,7 +826,7 @@ extern "C" void fn_802991BC(EngineFireMan* m) {
     e.frames = 0x40;
     e.randomFrame = 1;
     e.unk89 = 1;
-    m->emitter = CreateParticleSystem(&e, "engine fire", lbl_8055CA80);
+    m->emitter = CreateParticleSystem(&e, "engine fire", gFireTextureName);
 }
 
 RingSlots::~RingSlots(void) {
@@ -843,7 +843,7 @@ void RingSlots::Add(int id, const Vec* p, const Vec* e1, const Vec* e2, s16 hint
         RingSlot* s = &slots[idx];
         s->id = id;
         s->state = 1;
-        s->time = fn_801E7E18();
+        s->time = GetWorldTime();
         s->alpha = 0.0f;
         Vec c[4];
         c[0].x = p->x + e1->x;
@@ -857,7 +857,7 @@ void RingSlots::Add(int id, const Vec* p, const Vec* e1, const Vec* e2, s16 hint
         TAddS(&c[3], &c[2], e1, -2.0f);
         fn_801E9DD4(lbl_8055CA70, lbl_8055CA7C);
         for (int i = 0; i < 4; i++) {
-            fn_801E9E30(&hint, &c[i]);
+            SnapToGroundWithHint(&hint, &c[i]);
             c[i].y += 0.03f;
             s->pts[i] = c[i];
         }
@@ -869,7 +869,7 @@ void RingSlots::Remove(int id) {
     RingSlot* s = Find(id);
     s->id = -1;
     s->state = 2;
-    s->time = fn_801E7E18();
+    s->time = GetWorldTime();
 }
 
 void RingSlots::Reset(void) {
@@ -881,7 +881,7 @@ void RingSlots::Reset(void) {
 }
 
 void RingSlots::Update(void) {
-    f32 dt = fn_801E7E24();
+    f32 dt = GetWorldFrameTime();
     for (int i = 0; i < 4; i++) {
         RingSlot* s = &slots[i];
         if (s->state == 1) {
@@ -896,8 +896,8 @@ void RingSlots::Update(void) {
 }
 
 void RingSlots::Draw(void) {
-    fn_802C8BD0(tex);
-    if (fn_802C8DBC(20)) {
+    BeginTexturedDrawWorld(tex);
+    if (BeginStripDraw(20)) {
         for (int i = 0; i < 4; i++) {
             if (slots[i].state) {
                 DrawSlot(i);
@@ -959,7 +959,7 @@ BigRingMan::~BigRingMan(void) {
 void BigRingMan::Reset(void) {}
 
 void BigRingMan::Update(void) {
-    f32 now = fn_801E7E18();
+    f32 now = GetWorldTime();
     for (int i = 0; i < count; i++) {
         Tick(&rings[i], now);
     }
@@ -999,7 +999,7 @@ void BigRingMan::Make(BigRing* r, const FireCar* m, f32 radius) {
     e.randomFrame = 1;
     e.priority = 2;
     e.unk89 = 1;
-    r->emitter = CreateParticleSystem(&e, "ring fire", lbl_8055CA80);
+    r->emitter = CreateParticleSystem(&e, "ring fire", gFireTextureName);
     int n = MIN((int)(4.0f * radius), 12);
     n = MAX(n, 1);
     Mat3* rp = &rot;
@@ -1032,7 +1032,7 @@ void BigRingMan::Make(BigRing* r, const FireCar* m, f32 radius) {
 }
 
 void BigRingMan::Free(BigRing* r) {
-    fn_8028E398(r->emitter);
+    DestroyParticleSystem(r->emitter);
     r->emitter = 0;
 }
 
@@ -1047,11 +1047,11 @@ void BigRingMan::Tick(BigRing* r, f32 now) {
         v.y = 0.0f;
         v.z = 0.0f;
         for (int i = 0; i < r->count; i++) {
-            f32 f = fn_80129DC4(0, 0.0f, 1.0f);
+            f32 f = GetRandomFloatInRange(0, 0.0f, 1.0f);
             Vec p;
             MixVec(&p, &r->pts[i], &r->pts[(i + 1) % r->count], f);
             fn_8028E584(r->emitter, &p, &v);
-            fn_80288A58(&p, &v);
+            SpawnSmallFireSmoke(&p, &v);
         }
         r->t += -0.75f;
     } else {
@@ -1080,7 +1080,7 @@ void GroundFire::Reset(void) {
 void GroundFire::Update(void) {
     if (ring != -1) {
         if (lbl_8055F7C0->rings[ring].active) {
-            const FireCar* c = fn_80287B24(car);
+            const FireCar* c = GetEfxCar(car);
             if (Moved(c)) {
                 Refresh(c);
             }
@@ -1126,8 +1126,8 @@ void GroundFire::Corners(Vec* p, Vec* e1, Vec* e2) {
 
 void GroundFire::Start(int idx) {
     f32 box[6];
-    const FireCar* c = fn_80287B24(idx);
-    fn_802C77F0(fn_801EE0C8((u32)idx < 8 ? lbl_80488648[idx] : 0), box);
+    const FireCar* c = GetEfxCar(idx);
+    GetModelBox(GetCarSecondLodModel((u32)idx < 8 ? lbl_80488648[idx] : 0), box);
     m = *(const VecMatrix*)c;
     *(FireVec*)&off = FireVec(box[0], box[2], box[4]);
     car = idx;
@@ -1192,15 +1192,15 @@ BoostFireMan::BoostFireMan(void) {
     e.frames = 0x40;
     e.randomFrame = 1;
     e.unk89 = 1;
-    emitter = CreateParticleSystem(&e, "boost fire", lbl_8055CA8C);
-    RegisterEventHandler(fn_8029C054, 14);
+    emitter = CreateParticleSystem(&e, "boost fire", gBoostFireTextureName);
+    RegisterEventHandler(HandleBoostFireEvent, 14);
     RegisterEventHandler(HandleEventSetT, 13);
 }
 
 BoostFireMan::~BoostFireMan(void) {
     EventUnInstallHandler(HandleEventSetT);
-    EventUnInstallHandler(fn_8029C054);
-    fn_8028E398(emitter);
+    EventUnInstallHandler(HandleBoostFireEvent);
+    DestroyParticleSystem(emitter);
 }
 
 void BoostFireMan::SetT(int i) { entries[i].t = 1.0f; }
@@ -1278,7 +1278,7 @@ void BoostFireMan::Calc(int i, const FireCar* car) {
 
 ExhaustTorchMan::ExhaustTorchMan(void) {
     Load();
-    int n = fn_80287B14();
+    int n = GetEfxCarCount();
     for (int i = 0; i < n; i++) {
         FireModel* model = GetEffectInfo(i);
         sizes[i] = 1.0f;
@@ -1302,20 +1302,20 @@ void ExhaustTorchMan::Reset(void) {
 void ExhaustTorchMan::Draw(void) {
     if (count >= 1) {
         int total = 0;
-        for (int i = 0; i < fn_80287B14(); i++) {
+        for (int i = 0; i < GetEfxCarCount(); i++) {
             if (entries[i].on) {
                 total += GetEffectInfo(i)->nParts;
             }
         }
         f32 old = fn_802C9A4C(-grid / 0.325f);
-        fn_802C8BD0(edgeTex);
-        if (fn_802C8DBC(total * 4)) {
+        BeginTexturedDrawWorld(edgeTex);
+        if (BeginStripDraw(total * 4)) {
             DrawEdges();
             fn_802C8E48();
         }
         fn_802C8D74();
-        fn_802C8BD0(faceTex);
-        if (fn_802C8DBC(total * 8)) {
+        BeginTexturedDrawWorld(faceTex);
+        if (BeginStripDraw(total * 8)) {
             DrawFaces();
             fn_802C8E48();
         }
@@ -1328,11 +1328,11 @@ void ExhaustTorchMan::Set(int i, const PlainValMatrix* part) {
     const FireCar* c;
     TorchEntry* e = &entries[i];
     if (part) {
-        c = fn_80287B24(i);
-        fn_801BFD34(&e->pos, &part->origin, c);
+        c = GetEfxCar(i);
+        TransformPointByMtx(&e->pos, &part->origin, c);
         Mat3Mul((Mat3*)e->rot, &part->Mat(), (const Mat3*)c);
-        e->len = 0.1625f * sizes[i] * (1.0f + fn_80287BC8(-0.35f, 0.35f));
-        e->frame = fn_80287B5C(16);
+        e->len = 0.1625f * sizes[i] * (1.0f + EfxRandomFloat(-0.35f, 0.35f));
+        e->frame = EfxRandomMod(16);
         if (!e->on) {
             e->on = 1;
             count++;
@@ -1351,9 +1351,9 @@ void ExhaustTorchMan::CellUV(int idx, f32* u0, f32* u1, f32* v0, f32* v1) {
 }
 
 void ExhaustTorchMan::Load(void) {
-    faceTex = fn_802CAC28(lbl_8055CA84, 0);
-    edgeTex = fn_802CAC28(lbl_8055CA88, 0);
-    if (!fn_80297D5C(&grid, 16) || !fn_80297D90(&shift, grid)) {
+    faceTex = fn_802CAC28(gBigFireFaceTexture, 0);
+    edgeTex = fn_802CAC28(gBigFireEdgeTexture, 0);
+    if (!GetExactSquareRoot(&grid, 16) || !GetExactLog2(&shift, grid)) {
         fn_802E317C("fire: numerical error with backfire textures");
     }
     unk1F4 = 16 - (shift << 1);
@@ -1408,16 +1408,16 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* m, int frame, f32 len) {
 /* Helper name unproven: o = a + v * k; the boundary is needed (in place: DrawEdges 100 -> 96.58, DrawFaces -> 99.57) */
 /* Helper name unproven */
 inline void ExhaustTorchMan::TransformTorchPart(int i, const PlainValMatrix* part) {
-    const FireCar* c = fn_80287B24(i);
-    fn_801BFD34(&entries[i].pos, &part->origin, c);
+    const FireCar* c = GetEfxCar(i);
+    TransformPointByMtx(&entries[i].pos, &part->origin, c);
     Mat3Mul((Mat3*)entries[i].rot, &part->Mat(), (const Mat3*)c);
 }
 
 void ExhaustTorchMan::DrawEdges(void) {
-    const Vec* right = fn_802C86DC()->basis;
-    const Vec* up = &fn_802C86DC()->basis[1];
+    const Vec* right = GetCameraMatrix()->basis;
+    const Vec* up = &GetCameraMatrix()->basis[1];
     int i;
-    for (i = 0; i < fn_80287B14(); ++i) {
+    for (i = 0; i < GetEfxCarCount(); ++i) {
         const TorchEntry* entry = &entries[i];
         if (entry->on) {
             FireModel* model = GetEffectInfo(i);
@@ -1436,7 +1436,7 @@ void ExhaustTorchMan::DrawEdges(void) {
 void ExhaustTorchMan::DrawFaces(void) {
     int i;
     TorchEntry* entry;
-    for (i = 0, entry = entries; i < fn_80287B14(); ++entry, ++i) {
+    for (i = 0, entry = entries; i < GetEfxCarCount(); ++entry, ++i) {
         if (entry->on) {
             FireModel* model = GetEffectInfo(i);
             int n = model->nParts;
@@ -1464,7 +1464,7 @@ BackfireMan::~BackfireMan(void) {
 }
 
 void BackfireMan::Reset(void) {
-    for (int i = 0; i < fn_80287B14(); i++) {
+    for (int i = 0; i < GetEfxCarCount(); i++) {
         if (GetEffectInfo(i)->nParts > 0) {
             entries[i].state = 1;
         } else {
@@ -1483,7 +1483,7 @@ inline void BackfireMan::Fire(const BackfireEvt* ev) {
     if (ev->Car() < 0) {
         return;
     }
-    int cnt = fn_80287B14();
+    int cnt = GetEfxCarCount();
     int car = ev->car;
     if (car >= cnt) {
         return;
@@ -1504,13 +1504,13 @@ inline void BackfireMan::Fire(const BackfireEvt* ev) {
     if (ev->mode < 0) {
         e->state = 2;
         e->a = ev->x;
-        e->b = fn_80287BC8(0.5f, 1.0f);
-        e->c = fn_80287B5C(n);
+        e->b = EfxRandomFloat(0.5f, 1.0f);
+        e->c = EfxRandomMod(n);
         e->d = fn_80288060(model, lbl_802FA9F0[e->c] % n);
     } else {
         e->state = 0x12;
         e->a = ev->x;
-        e->b = fn_80287BC8(0.05f, 0.1f);
+        e->b = EfxRandomFloat(0.05f, 0.1f);
         e->c = 0;
         e->d = fn_80288060(model, ev->mode % n);
     }
@@ -1530,12 +1530,12 @@ void BackfireMan::Tick(int i, int on) {
     } else if (e->state == 3) {
         e->state = 1;
     } else if ((e->state & 0xF) == 2) {
-        e->b = e->b - fn_801E7E24();
+        e->b = e->b - GetWorldFrameTime();
         if (e->b < 0.0f) {
             e->state = 1;
             e->b = 0.0f;
             e->d = 0;
-        } else if (!(e->state & 0x10) && fn_80287B5C(40) == 0) {
+        } else if (!(e->state & 0x10) && EfxRandomMod(40) == 0) {
             FireModel* model = GetEffectInfo(i);
             int n = model->nParts;
             e->c = (e->c + 1) % 8;
@@ -1552,7 +1552,7 @@ TorchFireMan::TorchFireMan(void) {
 
 TorchFireMan::~TorchFireMan(void) {
     EventUnInstallHandler(HandleFireEvent);
-    fn_8028E398(emitter);
+    DestroyParticleSystem(emitter);
 }
 
 void TorchFireMan::Reset(void) { count = 0; }
@@ -1565,7 +1565,7 @@ void TorchFireMan::Update(void) {
     TorchFire* t = entries;
     for (int i = 0; i < count; t++, i++) {
         if (t->on) {
-            fn_80288A58((const Vec*)&t->pos, &v);
+            SpawnSmallFireSmoke((const Vec*)&t->pos, &v);
             fn_8028E584(emitter, (const Vec*)&t->pos, &v);
         }
     }
@@ -1607,28 +1607,28 @@ void TorchFireMan::InitEmitter(void) {
     e.randomFrame = 1;
     e.priority = 2;
     e.unk89 = 1;
-    emitter = CreateParticleSystem(&e, "torch fire", lbl_8055CA80);
+    emitter = CreateParticleSystem(&e, "torch fire", gFireTextureName);
 }
 
 extern "C" {
 
 int HandleBackfireEvent(const void* ev) {
-    lbl_8055F7D8->Event((const BackfireEvt*)ev);
+    gBackfireManager->Event((const BackfireEvt*)ev);
     return 0x10;
 }
 
 int HandleEventSetT(const void* ev) {
-    lbl_8055F7D4->SetT(*(const int*)ev);
+    gBoostFireManager->SetT(*(const int*)ev);
     return 4;
 }
 
-int fn_8029C054(const void* ev) {
-    lbl_8055F7D4->SetActive(*(const int*)ev);
+int HandleBoostFireEvent(const void* ev) {
+    gBoostFireManager->SetActive(*(const int*)ev);
     return 4;
 }
 
-void fn_8029C084(const FireCarEntry* e, int n) {
-    f32 dt = fn_801E7E24();
+void UpdateFireCarEffects(const FireCarEntry* e, int n) {
+    f32 dt = GetWorldFrameTime();
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
     }
@@ -1639,19 +1639,19 @@ void fn_8029C084(const FireCarEntry* e, int n) {
         on = e->active;
         idx = e->index;
         car = e->car;
-        lbl_8055F7C8->Set(idx, on && car->state == 11);
-        lbl_8055F7D8->Tick(idx, on);
+        gEngineFireManager->Set(idx, on && car->state == 11);
+        gBackfireManager->Tick(idx, on);
         if (lbl_8055F7D0) {
             lbl_8055F7D0->Toggle(idx, on && car->state == 12);
         }
-        if (lbl_8055F7D4) {
-            lbl_8055F7D4->Update(idx, car, dt, e->dist);
+        if (gBoostFireManager) {
+            gBoostFireManager->Update(idx, car, dt, e->dist);
         }
     }
 }
 
 int HandleFireEvent(const void* ev) {
-    lbl_8055F7DC->Add((const TorchFire*)ev);
+    gTorchFireManager->Add((const TorchFire*)ev);
     return 0x14;
 }
 

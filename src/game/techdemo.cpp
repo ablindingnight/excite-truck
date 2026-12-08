@@ -10,14 +10,14 @@
 
 extern "C" {
 int strcmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_80128658(void* p);              // MemFree
+void DebugPrint(const char* fmt, ...);  // debug print
+void MemFreeType1(void* p);              // MemFree
 s32 LoadActionSequence(const char* name);      // sequence by name
 void fn_801D488C(s32 seq, int a, int b, const f32* pos);
-int fn_801B2F24(void);                  // car count
+int GetRacerCount(void);                  // car count
 int fn_801B2F54(int car);               // lap
-void fn_801E9DC4(s16* h);
-void fn_801E9E30(s16* h, f32* pos);
+void ResetGroundHint(s16* h);
+void SnapToGroundWithHint(s16* h, f32* pos);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -28,8 +28,8 @@ struct RaceCarRec;
 
 extern "C" {
 Bound* ParseBoundPoints(ValueNode* n);
-int fn_80139B5C(RaceCarRec* car, Bound* b);  // inside bound
-RaceCarRec* fn_8017960C(int id);
+int IsCarInBound(RaceCarRec* car, Bound* b);  // inside bound
+RaceCarRec* GetRaceCarRec(int id);
 }
 
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
@@ -64,7 +64,7 @@ struct ActZone {
     void Load(ValueNode* n);
     void Check(int c);
     void Free(void) {
-        fn_80128658(bound);
+        MemFreeType1(bound);
         bound = 0;
     }
     ZoneVec3 pt[2];    // offset 0x0
@@ -94,7 +94,7 @@ UnkStaticFFFF lbl_8055E388;
 
 inline TechDemoMaster::TechDemoMaster(void) { fn_801777CC(this); }
 
-extern "C" TriggerMaster* fn_80171698(void) { return new ("TriggerMaster") TechDemoMaster; }
+extern "C" TriggerMaster* CreateTriggerMaster(void) { return new ("TriggerMaster") TechDemoMaster; }
 
 inline TechDemoMaster::~TechDemoMaster(void) {
     int i;
@@ -117,7 +117,7 @@ inline void TechDemoMaster::Draw(void) {
 inline void TechDemoMaster::a4(void) {}
 
 inline void ActZone::Check(int c) {
-    if (!done && fn_801B2F54(c) >= lap && fn_80139B5C(fn_8017960C(c), bound)) {
+    if (!done && fn_801B2F54(c) >= lap && IsCarInBound(GetRaceCarRec(c), bound)) {
         f32 m[3];
         m[0] = pt[0].x + pt[1].x;
         m[1] = pt[0].y + pt[1].y;
@@ -131,7 +131,7 @@ inline void ActZone::Check(int c) {
 }
 
 inline void TechDemoMaster::a3(void) {
-    int n = fn_801B2F24();
+    int n = GetRacerCount();
     int c;
     for (c = 0; c < n; c++) {
         int i;
@@ -189,19 +189,19 @@ inline void TechDemoMaster::a1(void) {
                     start = edge;
                 }
             }
-            fn_801E9DC4(h);
+            ResetGroundHint(h);
             p = &zone->pt[0].x;
             for (k = 0; k < 2; k++) {
                 BoundPt* q = &zone->bound->pts[(start + k) % 3];
                 p[0] = q->x;
                 p[1] = 0.0f;
                 p[2] = q->y;
-                fn_801E9E30(h, p);
+                SnapToGroundWithHint(h, p);
                 p += 3;
             }
         }
     }
-    fn_802E30C8("TechDemoMaster: Loaded %d actzones", zones.count);
+    DebugPrint("TechDemoMaster: Loaded %d actzones", zones.count);
 }
 
 inline void ActZone::Load(ValueNode* n) {

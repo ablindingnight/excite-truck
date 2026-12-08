@@ -92,13 +92,13 @@ struct GarageFlags {
 
 extern "C" {
 void fn_8024739C(u8* p);
-u32 fn_802E4A10(void);
+u32 GetLastKeyChannel(void);
 int GetButtonState(u32 ch, int feature);
-void fn_80216D28(void);
-void fn_80214D50(int s);
+void SuppressKeySound(void);
+void PlayUISound(int s);
 void gxForgetTexture(u8* p);
-f32 fn_80216CB4(void);  // menu fade-in (0..1)
-void fn_80214A9C(int s);
+f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
+void UIHideGroup(int s);
 }
 
 void operator delete(void* p);
@@ -111,12 +111,12 @@ static UnkStatic123 lbl_80498C30;
 UnkStatic7F lbl_8055F2E0;
 extern s32 lbl_8055F2E8;
 static GarageFlags lbl_80498C48;
-static char lbl_80498C90[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
+static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
 extern u8* lbl_8055F2EC;
 
 
-extern "C" ValueTable* fn_80131808(const char* name);
-extern "C" void fn_80131818(ValueTable* t);
+extern "C" ValueTable* LoadValueTable(const char* name);
+extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* fn_802CAC28(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strcasecmp(const char* a, const char* b);
@@ -217,7 +217,7 @@ extern char lbl_8055C0C0[];  // "%d/%d"
 
 
 extern "C" {
-int fn_80129D18(int seed, int n);
+int RandomInt(int seed, int n);
 void FormatIntWithPrefix(char* buf, s32 size, s32 value);
 }
 
@@ -236,8 +236,8 @@ static inline u32 GetSelColor(u8* p) {
     return GetVehicleColor(v, 0)[1];
 }
 
-extern "C" int fn_801345D8(char* buf, int n, const char* fmt, ...);
-extern "C" const char* fn_80131234(const char* key);
+extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
+extern "C" const char* GetLocalizedString(const char* key);
 
 static inline int NearZero(f32 x) { return (f32)__fabs(x) <= __float_epsilon[0]; }
 
@@ -252,24 +252,24 @@ void fn_8024DADC(u8* p) { fn_8024739C(p); }
 
 extern "C" {
 void LoadCarClassFile(void);
-void fn_8013C8B8(void);
-void fn_80257C10(const char* chassis);
-int fn_80128314(int heap);
+void FreeCarClassFile(void);
+void ShowCarTuneMenu(const char* chassis);
+int GetHeapUsedBytes(int heap);
 int fn_80265D58(void);
 void ShowSelectionColor(u8* p);
-s32 fn_8024EB94(u8* p);
-u8* fn_8024EB9C(u8* p, int i);
+s32 GetCarSlotCount(u8* p);
+u8* GetCarSlotEntry(u8* p, int i);
 void SetCarSlotSelection(u8* p, s32 v, int set);
 u32 fn_8024EBE4(u8* p);
 int fn_8024EC3C(void);
 int PickRandomGarageCar(void);
-u8* fn_8025007C(int n);
-int fn_8024DAE0(s32* vehicle, u32* color, int slot, GarageList* screen, int bar);
+u8* CreateChassisList(int n);
+int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar);
 }
 int IdentGetCurrentSlot(void);
 void CarStatsInit(void);
 void CarStatsShutdown(void);
-extern u8 lbl_8055FC8C;            // widescreen
+extern u8 gWidescreenDisplay;            // widescreen
 extern const char lbl_8055B860[8];  // ""
 
 #include "game/heapmark.h"
@@ -285,7 +285,7 @@ public:
     SlotStrip(int n);
     virtual ~SlotStrip(void) {
         delete[] slots;
-        fn_80235380(art);
+        gArtForget(art);
         gxForgetTexture(tex);
     }
     virtual void Update(void);
@@ -375,7 +375,7 @@ inline const char* BarArt(int bar) {  // name unproven
 
 static inline GarageList* MakeColorList(CarPick& cars) {  // name unproven
     VehicleInfo* v = FindVehicleNamed(cars.Chassis(), 0);
-    GarageList* colors = (GarageList*)fn_8025007C(v->num_colors);
+    GarageList* colors = (GarageList*)CreateChassisList(v->num_colors);
     for (int i = 0; i < v->num_colors; i++) {
         colors->Add(cars.Chassis(), 1, 0);
     }
@@ -385,8 +385,8 @@ static inline GarageList* MakeColorList(CarPick& cars) {  // name unproven
 // name unproven
 struct SlotIter {
     u8* list;
-    int Count(void) { return fn_8024EB94(list); }
-    u8* At(int i) { return fn_8024EB9C(list, i); }
+    int Count(void) { return GetCarSlotCount(list); }
+    u8* At(int i) { return GetCarSlotEntry(list, i); }
 };
 
 inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out)
@@ -405,7 +405,7 @@ inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* p
 }
 
 
-int fn_8024DAE0(s32* vehicle, u32* color, int slot, GarageList* screen, int bar) {
+int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar) {
     int cur = IdentGetCurrentSlot();
     if (lbl_80498C48.unk0 != cur) {
         lbl_80498C48.unk0 = cur;
@@ -419,7 +419,7 @@ int fn_8024DAE0(s32* vehicle, u32* color, int slot, GarageList* screen, int bar)
     int r = -1;
     {
         CarUIScreen ui(0);
-        ui.channel = fn_802E4A10();
+        ui.channel = GetLastKeyChannel();
         StatPanel panel;
         panel.Clear();
         s32* sel = lbl_80498C48.alt ? &lbl_80498C48.pairs[slot].d : &lbl_80498C48.pairs[slot].b;
@@ -441,7 +441,7 @@ int fn_8024DAE0(s32* vehicle, u32* color, int slot, GarageList* screen, int bar)
                     MenuItem("#stat_custom_4", 5, &panel.bars[3], 0, 0),
                     MenuItem("#stat_text_5", panel.text[4], (int)NoCaption()),
                     MenuItem("#stat_art_5", 2, &panel.stats.stats[4].value, 0, 0),
-                    MenuItem("#unlock_pts", lbl_80498C90, (int)NoCaption()),
+                    MenuItem("#unlock_pts", gGarageUnlockPointsText, (int)NoCaption()),
                     MenuItem("#locker", 2, (u8*)&cars + 0xC0, 0, 0),
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
                     MenuItem("#races_run", (char*)(u8*)&cars + 0x3C, 0),
@@ -452,10 +452,10 @@ int fn_8024DAE0(s32* vehicle, u32* color, int slot, GarageList* screen, int bar)
                     MenuItem(lbl_8055B860, 6, (const void*)fn_8024EC3C, -2, 0xD),
                     MenuItem(lbl_80498C30),
                 };
-                const char* lyt = lbl_8055FC8C ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
+                const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
                 MenuDesc desc = {lyt, items, (int (*)(int*))fn_8024DAD8, 0, 0};
                 HeapMark mark("choosevehicle1");
-                r = fn_802146BC(&desc, -999, -999, 1);
+                r = UIDoMappedDialog(&desc, -999, -999, 1);
             }
             if (lbl_80498C48.alt || r == -2) {
                 HeapMark mark("choosevehicle2");
@@ -478,7 +478,7 @@ int fn_8024DAE0(s32* vehicle, u32* color, int slot, GarageList* screen, int bar)
                     MenuItem(lbl_80498C30),
                 };
                 MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))fn_8024DADC, 0, 0};
-                int r2 = fn_802146BC(&desc, -999, -999, 1);
+                int r2 = UIDoMappedDialog(&desc, -999, -999, 1);
                 if (r2 == -2 && lbl_80498C48.alt) {
                     r = r2;
                 } else if (r2 == -1 && !lbl_80498C48.alt) {
@@ -488,11 +488,11 @@ int fn_8024DAE0(s32* vehicle, u32* color, int slot, GarageList* screen, int bar)
             if (r != 3) {
                 break;
             }
-            fn_80257C10(cars.Chassis());
+            ShowCarTuneMenu(cars.Chassis());
         }
     }
     CarStatsShutdown();
-    fn_8013C8B8();
+    FreeCarClassFile();
     s32* pv = lbl_80498C48.alt ? &lbl_80498C48.pairs[slot].c : &lbl_80498C48.pairs[slot].a;
     *vehicle = *pv;
     return r != -1;
@@ -523,8 +523,8 @@ static inline void DisplaySelectedColor(u8* p, VehicleInfo* v) {
     ColorPick* cp = (ColorPick*)p;
     *cp->out = ((u32*)((u8*)v + 0x64))[cp->sel];
     ShowCarColor(p);
-    fn_801345D8(cp->colorText, 0x100, RollStrings::ColorKey(), cp->sel + 1);
-    const char* str = fn_80131234(cp->colorText);
+    SafeSprintf(cp->colorText, 0x100, RollStrings::ColorKey(), cp->sel + 1);
+    const char* str = GetLocalizedString(cp->colorText);
     SafeStrCopy(cp->colorText, str, 0x100);
 }
 
@@ -545,12 +545,12 @@ extern "C" {
 
 void ShowSelectionColor(u8* p) { ShowSelColor(p); }
 
-s32 fn_8024EB94(u8* p) {
+s32 GetCarSlotCount(u8* p) {
     CarSlotList* cp = (CarSlotList*)p;
     return cp->count;
 }
 
-u8* fn_8024EB9C(u8* p, int i) {
+u8* GetCarSlotEntry(u8* p, int i) {
     CarSlotList* cp = (CarSlotList*)p;
     return (u8*)&cp->entries[i];
 }
@@ -567,14 +567,14 @@ u32 fn_8024EBE4(u8* p) { return GetSelColor(p); }
 
 int fn_8024EC3C(void) {
     int ok = 0;
-    if (GetButtonState(fn_802E4A10(), 5) && GetButtonState(fn_802E4A10(), 6)) {
+    if (GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6)) {
         ok = 1;
     }
     if (ok || ((CarSlotList*)lbl_8055F2EC)->list->Unlocked(((CarSlotList*)lbl_8055F2EC)->sel)) {
         return 1;
     }
-    fn_80216D28();
-    fn_80214D50(1);
+    SuppressKeySound();
+    PlayUISound(1);
     return 0;
 }
 
@@ -594,7 +594,7 @@ static inline void ShowCar(u8* g, s32 sel) {
     VehicleInfo* v = FindVehicleNamed(name, 0);
     SafeStrCopy(((CarSlotList*)g)->chassis, v->chassis, 0x20);
     if (((CarSlotList*)g)->list->IsExtreme(sel)) {
-        fn_801345D8(((CarSlotList*)g)->name, 0x40, "\\extreme_star %s", v->display_name + 1);
+        SafeSprintf(((CarSlotList*)g)->name, 0x40, "\\extreme_star %s", v->display_name + 1);
     } else {
         SafeStrCopy(((CarSlotList*)g)->name, v->display_name, 0x40);
     }
@@ -610,8 +610,8 @@ static inline void ShowCar(u8* g, s32 sel) {
         races = -1;
     }
     if (!((CarSlotList*)g)->list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
-        fn_801345D8((char*)(g + 0x3C), 0x10, "%d/%d", AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis), races);
-        fn_801345D8((char*)(g + 0x50), 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)(g + 0x60)), aaas);
+        SafeSprintf((char*)(g + 0x3C), 0x10, "%d/%d", AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis), races);
+        SafeSprintf((char*)(g + 0x50), 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)(g + 0x60)), aaas);
     } else {
         FormatIntWithPrefix((char*)(g + 0x3C), 0x10, AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis));
         FormatIntWithPrefix((char*)(g + 0x50), 0x10, AchievementsGetModelStat(1, (char*)(g + 0x60)));
@@ -621,7 +621,7 @@ static inline void ShowCar(u8* g, s32 sel) {
 
 // Picks a random car for the garage and shows it.
 int PickRandomGarageCar(void) {
-    s32 sel = fn_80129D18(1, ((CarSlotList*)lbl_8055F2EC)->count - 1);
+    s32 sel = RandomInt(1, ((CarSlotList*)lbl_8055F2EC)->count - 1);
     u8* g = lbl_8055F2EC;
     ((CarSlotList*)g)->sel = sel;
     ShowCar(g, SelectedCar(g));
@@ -637,7 +637,7 @@ inline SlotStrip::SlotStrip(int n) {
         s->shown = 0;
         s->t = 0.0f;
     }
-    art = fn_8023512C("caricona.art");
+    art = gArtGet("caricona.art");
     tex = fn_802CAC28("cariconb.tex", 0);
     sel = 0;
 }
@@ -655,7 +655,7 @@ CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* pane
     this->ui = ui;
     this->name[0] = 0;
     entries = new ("c_list") CarEntry[count];
-    ValueTable* t = fn_80131808("caricons.val");
+    ValueTable* t = LoadValueTable("caricons.val");
     s32 sel = 0;
     for (int i = 0; i < count; i++) {
         CarEntry* e = &entries[i];
@@ -691,7 +691,7 @@ CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* pane
         s->t = 0.0f;
         e->value = 0;
     }
-    fn_80131818(t);
+    FreeValueTable(t);
     this->sel = sel;
     pos = sel;
     ShowCar(p, sel);
@@ -721,14 +721,14 @@ public:
     virtual void SetVolume(const char* name, f32 v);  // 0x40
 };
 
-extern "C" UIObjects* fn_80258354(void);
+extern "C" UIObjects* CreateUIObjects(void);
 
 // The car unlock screen's state (vtable __vt__12UnlockScreen): walks `list`, revealing each unlocked car with the
 // trophy cue.
 extern "C" {
 void fn_80236954(const char* event);
-void fn_80214AF0(int s);
-f32 fn_80214D48(void);
+void UIShowGroup(int s);
+f32 GetUIFrameTime(void);
 }
 
 static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
@@ -747,7 +747,7 @@ public:
         name[0] = 0;
         message[0] = 0;
         title[0] = 0;
-        objects = fn_80258354();
+        objects = CreateUIObjects();
         if (objects) {
             objects->AddSound("trophy_snd", "a_trophy1.sfx", 0);
             objects->SetVolume("trophy_snd", 1.0f);
@@ -781,7 +781,7 @@ public:
                         ui->SetAnim(v->colors[v->default_color]);
                     }
                 }
-                const char* text = fn_80131234((const char*)message);
+                const char* text = GetLocalizedString((const char*)message);
                 if (text != message) {
                     SafeStrCopy(message, text, 0x80);
                 }
@@ -798,15 +798,15 @@ public:
             }
         }
         panel->SetCar(model);
-        f32 t = wait - fn_80214D48();
+        f32 t = wait - GetUIFrameTime();
         wait = 0.0f > t ? 0.0f : t;
         if (AbsF(wait) <= __float_epsilon[0]) {
-            fn_80214AF0(0x1F);
+            UIShowGroup(0x1F);
         }
-        t = hold - fn_80214D48();
+        t = hold - GetUIFrameTime();
         hold = 0.0f > t ? 0.0f : t;
         if (AbsF(hold) <= __float_epsilon[0]) {
-            fn_80214AF0(0x1F);
+            UIShowGroup(0x1F);
         }
     }
     virtual int Key(int key);
@@ -834,7 +834,7 @@ void DisplayCarUnlockScreen(GarageList* list, u32* color) {
     LoadCarClassFile();
     CarStatsInit();
     CarUIScreen ui(1);
-    ui.channel = fn_802E4A10();
+    ui.channel = GetLastKeyChannel();
     StatPanel panel;
     panel.Clear();
     UnlockScreen screen(list, &ui, &panel, color);
@@ -862,10 +862,10 @@ void DisplayCarUnlockScreen(GarageList* list, u32* color) {
     desc.items = items;
     for (int i = 0; i < list->Count(); i++) {
         screen.index = i;
-        fn_802146BC(&desc, -999, -999, 1);
+        UIDoMappedDialog(&desc, -999, -999, 1);
     }
     CarStatsShutdown();
-    fn_8013C8B8();
+    FreeCarClassFile();
 }
 
 namespace {
@@ -927,16 +927,16 @@ public:
     LocString title;              // offset 0x14
 };
 
-u8* fn_8025007C(int n) { return (u8*)new ("ChassisList") ChassisList(n); }
+u8* CreateChassisList(int n) { return (u8*)new ("ChassisList") ChassisList(n); }
 
-f32 fn_80214D48(void);
+f32 GetUIFrameTime(void);
 
 static inline void UpdateSlotAnims(u8* p) {
     SlotStrip* cp = (SlotStrip*)p;
     int i;
     SlotAnim* e;
     f32 dt;
-    dt = fn_80214D48();
+    dt = GetUIFrameTime();
     cp->pos = cp->pos + 0.2f * ((f32)cp->sel - cp->pos);
     for (i = 0; i < cp->count; i++) {
         e = &((SlotAnim*)((u8*)cp->slots))[i];
@@ -961,7 +961,7 @@ static inline void UpdateSlotAnims(u8* p) {
 
 void SlotStrip::Update(void) {
     SlotAnim* e;
-    f32 dt = fn_80214D48();
+    f32 dt = GetUIFrameTime();
     int i;
     SlotAnim* slot;
     pos = pos + 0.2f * ((f32)sel - pos);
@@ -1004,8 +1004,8 @@ int CarPick::Key(int key) {
             this->sel = n;
             ShowCar(p, n);
         } else {
-            fn_80216D28();
-            fn_80214D50(1);
+            SuppressKeySound();
+            PlayUISound(1);
         }
         return 1;
     case 0x127: {
@@ -1014,8 +1014,8 @@ int CarPick::Key(int key) {
             this->sel = n;
             ShowCar(p, n);
         } else {
-            fn_80216D28();
-            fn_80214D50(1);
+            SuppressKeySound();
+            PlayUISound(1);
         }
         return 1;
     }
@@ -1031,11 +1031,11 @@ int CarPick::Key(int key) {
                 paint[8] = on;
                 ShowCar(p, SelectedCar(p));
             } else {
-                fn_80216D28();
+                SuppressKeySound();
             }
         } else {
-            fn_80216D28();
-            fn_80214D50(1);
+            SuppressKeySound();
+            PlayUISound(1);
         }
         return 1;
     }
@@ -1098,8 +1098,8 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
     int locked = list->Unlocked(i) == 0;
     int extreme = !locked && list->IsExtreme(i) ? 1 : 0;
     u32 frame = locked ? 0xFF808080 : -1;
-    fn_802354A0(art, x, y, 0.0f, w, h, shown && extreme, frame);
-    f32 fade = fn_80216CB4();
+    DrawArtPictureRect(art, x, y, 0.0f, w, h, shown && extreme, frame);
+    f32 fade = GetWidgetWindowFade();
     if (extreme) {
         for (int k = 0; k < 2; k++) {
             int part = 5;
@@ -1107,7 +1107,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
                 part = 4;
             }
             s = 0.5f + UnlerpClamp01(0.0f, 1.0f, alpha) / 2.0f;
-            pw = fn_80235EF0(art, part);
+            pw = GetPictureWidth(art, part);
             pw *= s;
             f32 s2 = 0.5f + UnlerpClamp01(0.0f, 1.0f, alpha) / 2.0f;
             f32 ph = GetArtHeight(art, part);
@@ -1115,7 +1115,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
             int a = RoundF(255.0f * fade);
             a = a > 0x13F ? 0x13F : a;
             u32 c = (a << 24) | 0xFFFFFF;
-            fn_802354A0(art, (x + 0.5f * w) - 0.5f * pw, k == 0 ? y + ph : y - h, 0.0f, pw, ph, part, c);
+            DrawArtPictureRect(art, (x + 0.5f * w) - 0.5f * pw, k == 0 ? y + ph : y - h, 0.0f, pw, ph, part, c);
         }
     }
     int k = shown > 0 ? shown : 0;
@@ -1133,10 +1133,10 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
 
 void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
     s32 v = entries[i].value;
-    fn_802354A0(art, x, y, 0.0f, w, h, 0, -1);
-    fn_80216CB4();
-    fn_802354A0(art, x, y, 0.0f, w, h, 3, v);
-    fn_802354A0(art, x, y, 0.0f, w, h, 6, -1);
+    DrawArtPictureRect(art, x, y, 0.0f, w, h, 0, -1);
+    GetWidgetWindowFade();
+    DrawArtPictureRect(art, x, y, 0.0f, w, h, 3, v);
+    DrawArtPictureRect(art, x, y, 0.0f, w, h, 6, -1);
 }
 
 extern "C" {
@@ -1166,8 +1166,8 @@ int ColorPick::Key(int key) {
             SaveColor(p, c);
             ShowChangedColor(p);
         } else {
-            fn_80216D28();
-            fn_80214D50(1);
+            SuppressKeySound();
+            PlayUISound(1);
         }
         return 1;
     case 0x127:
@@ -1176,8 +1176,8 @@ int ColorPick::Key(int key) {
             SaveColor(p, c);
             ShowChangedColor(p);
         } else {
-            fn_80216D28();
-            fn_80214D50(1);
+            SuppressKeySound();
+            PlayUISound(1);
         }
         return 1;
     }
@@ -1186,7 +1186,7 @@ int ColorPick::Key(int key) {
 
 extern "C" {
 
-void fn_80214AF0(int s);
+void UIShowGroup(int s);
 
 }  // extern "C"
 
@@ -1211,16 +1211,16 @@ void CarSlotList::Update(void) {
     }
     UpdateSlotAnims((u8*)this);
     if (list->Unlocked(sel) == 0) {
-        fn_80214A9C(2);
+        UIHideGroup(2);
     } else {
-        fn_80214AF0(2);
+        UIShowGroup(2);
     }
 }
 
 
 
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
 
 extern "C" {
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, u8* tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
@@ -1230,10 +1230,10 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, u8* tex, f32 u0, f32 v0, f32 u
 }  // extern "C"
 
 void SlotStrip::Draw(void) {
-    f32 top = lbl_8055CFF4 / 2 - 24.0f;
-    f32 w = 1.7777778f * lbl_8055CFF0 / 1.3333334f;
+    f32 top = gScreenHeight / 2 - 24.0f;
+    f32 w = 1.7777778f * gScreenWidth / 1.3333334f;
     DrawTexturedQuad(-0.5f * w, 225.0f, w, 66.0f, tex, 0.0f, 0.0f, 10.0f, 1.0f, -1);
-    f32 fade = fn_80216CB4();
+    f32 fade = GetWidgetWindowFade();
     for (int i = 0; i < count; i++) {
         SlotAnim* e = &slots[i];
         f32 s = 1.0f - (f32)__fabs(e->t);
@@ -1249,7 +1249,7 @@ void SlotStrip::Draw(void) {
         f32 alpha = 1.0f - d;
         DrawSlot(i, e->shown, x, y + 5.0f * s, 82.5f, h + 10.0f * s, alpha);
     }
-    fn_802354A0(art, -41.25f, 5.0f + top, 0.0f, 82.5f, 58.0f, 2, -1);
+    DrawArtPictureRect(art, -41.25f, 5.0f + top, 0.0f, 82.5f, 58.0f, 2, -1);
 }
 
 // Enter/Update/Key are inline: retail emits them at the end of .text with the other vtable-only methods, in
@@ -1263,7 +1263,7 @@ inline void UnlockScreen::Enter(void) {
     title[0] = 0;
     wait = 0.0f;
     hold = 20.0f;
-    fn_80214A9C(0x1F);
+    UIHideGroup(0x1F);
     revealed = 0;
 }
 

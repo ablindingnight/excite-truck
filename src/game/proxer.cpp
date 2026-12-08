@@ -14,10 +14,10 @@
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-void* fn_801284E8(const char* tag, s32 size);  // MemAlloc
-void fn_80128658(void* p);                     // MemFree
-f32 fn_8013672C(void);                         // center line length
-u8* fn_8017960C(int i);
+void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void MemFreeType1(void* p);                     // MemFree
+f32 GetCenterLineLength(void);                         // center line length
+u8* GetRaceCarRec(int i);
 void* fn_802C6C34(int id);
 }
 
@@ -35,7 +35,7 @@ struct TuneParams {
     f32 gap;  // offset 0x4
 };
 
-extern "C" TuneParams* fn_80137C54(int i);
+extern "C" TuneParams* GetLeague(int i);
 
 struct IdealPointP {
     u8 pad0[0x14];
@@ -78,7 +78,7 @@ inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
 
 
 ModuleTag lbl_8055E0C8;
-Proxer* lbl_8055E0D0;
+Proxer* gProxerPtr;
 Proxer* lbl_8055E0D4;
 
 Proxer::Proxer(s32 n) {
@@ -87,24 +87,24 @@ Proxer::Proxer(s32 n) {
     pairs = new ("proxer delta") Pair[n * (n - 1) / 2 > 1 ? n * (n - 1) / 2 : 1];
     stride = (n * 3) * sizeof(Pair*) + 0x18;
     size = n * stride;
-    recs = (u8*)fn_801284E8("proxer tab", size);
+    recs = (u8*)MemAllocType1("proxer tab", size);
     if (recs && pairs) {
         memset(recs, 0, size);
         Build();
     }
-    lapLen = fn_8013672C();
+    lapLen = GetCenterLineLength();
 }
 
 Proxer::~Proxer(void) {
     if (recs) {
-        fn_80128658(recs);
+        MemFreeType1(recs);
         recs = 0;
     }
     if (pairs) {
         delete[] pairs;
         pairs = 0;
     }
-    lbl_8055E0D0 = 0;
+    gProxerPtr = 0;
 }
 
 void Proxer::Build(void) {
@@ -217,9 +217,9 @@ void Proxer::UpdateAll(void) {
 
 extern "C" {
 
-bool fn_8013705C(f32 a, f32 b) { return a * b >= 0.0f; }
+bool HasSameSign(f32 a, f32 b) { return a * b >= 0.0f; }
 
-bool fn_80137078(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
+bool WillBeAhead(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
     V3 pa;
     V3 pb;
     V3 d;
@@ -235,14 +235,14 @@ bool fn_80137078(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
     return PSVECDotProduct((const Vec*)&d, (const Vec*)&b->vel) > 0.0f;
 }
 
-int fn_80137140(int i, int j) {
-    CarBody* ca = (CarBody*)fn_8017960C(i);
-    CarBody* cb = (CarBody*)fn_8017960C(j);
+int DoCarsOverlap(int i, int j) {
+    CarBody* ca = (CarBody*)GetRaceCarRec(i);
+    CarBody* cb = (CarBody*)GetRaceCarRec(j);
     const ModelInfo* ma = (const ModelInfo*)fn_802C6C34(ca->model);
     const ModelInfo* mb = (const ModelInfo*)fn_802C6C34(cb->model);
     int r = 0;
-    if (fn_80137078((ProxBody*)&ca->mtx, (ProxBody*)&cb->mtx, ma->box[5], mb->box[4]) &&
-        fn_80137078((ProxBody*)&cb->mtx, (ProxBody*)&ca->mtx, mb->box[5], ma->box[4])) {
+    if (WillBeAhead((ProxBody*)&ca->mtx, (ProxBody*)&cb->mtx, ma->box[5], mb->box[4]) &&
+        WillBeAhead((ProxBody*)&cb->mtx, (ProxBody*)&ca->mtx, mb->box[5], ma->box[4])) {
         r = 1;
     }
     return r;
@@ -255,10 +255,10 @@ int fn_80137140(int i, int j) {
 static inline f32 PxAbs(f32 v) { return (f32)AbsD(v); }
 void Proxer::Process(void) {
     f32 d;
-    f32 gap = fn_80137C54(-1)->gap;
+    f32 gap = GetLeague(-1)->gap;
     int k;
     int n;
-    fn_80137C54(-1);
+    GetLeague(-1);
     n = count * (count - 1) / 2;
     for (k = 0; k < n; k++) {
         CarRec* a = Rec(pairs[k].a);
@@ -280,7 +280,7 @@ void Proxer::Process(void) {
         pairs[k].dpos.y = dy;
         close = 0;
         f32 two = 2.0f;
-        if (PxAbs(dy) < gap * two && fn_80137140(pairs[k].a, pairs[k].b)) {
+        if (PxAbs(dy) < gap * two && DoCarsOverlap(pairs[k].a, pairs[k].b)) {
             close = 1;
         }
         pairs[k].close = close;
@@ -289,7 +289,7 @@ void Proxer::Process(void) {
             Pair* q = &pairs[k];
             if (!pairs[k].close) {
                 f32 reach = 5.0f * gap;
-                if (fn_8013705C(a->vel.y, b->vel.y)) {
+                if (HasSameSign(a->vel.y, b->vel.y)) {
                     f32 sgn = a->vel.y > 0.0f ? 1.0f : -1.0f;
                     if (sgn * q->dpos.y > 0.0f) {
                         f32 rel;
@@ -329,7 +329,7 @@ void Proxer::Process(void) {
                             q->bFlag = 0;
                         }
                     }
-                } else if (!fn_8013705C(q->dvel.y, q->dpos.y)) {
+                } else if (!HasSameSign(q->dvel.y, q->dpos.y)) {
                     q->time = (PxAbs(q->dpos.y) - gap) / PxAbs(q->dvel.y);
                     q->bFlag = 1;
                     q->aFlag = 1;
@@ -427,16 +427,16 @@ static inline void CopyV(V2* o, const V2& v) {
     o->y = y;
 }
 
-void fn_80137788(Pair* p, int car, V2* out) {
-    if ((car == p->b) ^ lbl_8055E0D0->Rec(car)->flipped) {
+void GetPairRelativePos(Pair* p, int car, V2* out) {
+    if ((car == p->b) ^ gProxerPtr->Rec(car)->flipped) {
         ScaleV(out, p->dpos, -1.0f);
     } else {
         CopyV(out, p->dpos);
     }
 }
 
-void fn_801377EC(Pair* p, int car, V2* out) {
-    if ((car == p->b) ^ lbl_8055E0D0->Rec(car)->flipped) {
+void GetProxerPairVelocity(Pair* p, int car, V2* out) {
+    if ((car == p->b) ^ gProxerPtr->Rec(car)->flipped) {
         ScaleV(out, p->dvel, -1.0f);
     } else {
         CopyV(out, p->dvel);
@@ -453,17 +453,17 @@ struct ProxQuery {
 };
 
 
-f32 fn_80137850(ProxQuery* q) {
-    CarRec* r = lbl_8055E0D0->Rec(q->car);
+f32 GetPredictedLineX(ProxQuery* q) {
+    CarRec* r = gProxerPtr->Rec(q->car);
     return r->pos.x + Mul(r->vel.x, q->when->t);
 }
 
-void CreateProxer(s32 n) { lbl_8055E0D0 = lbl_8055E0D4 = new ("Proxer") Proxer(n); }
+void CreateProxer(s32 n) { gProxerPtr = lbl_8055E0D4 = new ("Proxer") Proxer(n); }
 
-void fn_801378D0(void) {
+void DestroyProxer(void) {
     delete lbl_8055E0D4;
     lbl_8055E0D4 = 0;
-    lbl_8055E0D0 = 0;
+    gProxerPtr = 0;
 }
 
 void fn_80137904(void) { lbl_8055E0D4->Build(); }

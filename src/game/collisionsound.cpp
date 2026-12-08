@@ -71,7 +71,7 @@ extern "C" {
 extern const SoundInfo lbl_802F9630[13];
 extern const KeyInfo lbl_802F96CC[43];
 extern char lbl_80335D50[],lbl_80335D74[];
-extern float lbl_8055E3C8;extern int lbl_8055E3C4;
+extern float gPhysicsTime;extern int gPhysicsFrame;
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern "C++" void operator delete[](void* p);
 extern "C++" void operator delete(void* p);
@@ -79,7 +79,7 @@ void __destroy_arr(void*,void*,int,int);
 void* Create3DSound(const char*,int,void*,void*);
 void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
 extern char lbl_80335D3C[],lbl_80335D80[];extern int lbl_80435C50[8];
-extern CollisionSoundManager* lbl_8055E6C0;
+extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 void* memset(void*,int,size_t);
 void fn_801796CC(int,const Message*,int);
@@ -91,7 +91,7 @@ extern ModuleTag lbl_8055E6B8;
 
 void fn_801B3DBC(CollisionSoundManager*);
 void InitializeSoundPools(CollisionSoundManager*);
-void fn_801B4204(CollisionSoundManager*);
+void BuildCollisionSoundTree(CollisionSoundManager*);
 void InitializeCollisionSounds(CollisionSoundManager*);
 void ClearCollisionEntries(CollisionSoundManager*);
 Node* FindNodeByKey(CollisionSoundManager*,Node*,u32);
@@ -117,19 +117,19 @@ typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
 float PSVECDotProduct(const V3*,const V3*);
 float PSVECMag(const V3*);
 void fn_801B5360(int,const void*,int);
-void fn_801B85E0(Body*,Body*,const V3*,const V3*);
+void HandleCarContact(Body*,Body*,const V3*,const V3*);
 void fn_801B3084(Body*,Body*,const V3*,const V3*);
-int fn_801B3DC0(CollisionSoundManager*,u32,u32);
+int IsCollisionSoundRecent(CollisionSoundManager*,u32,u32);
 void PlayCollisionSound(CollisionSoundManager*,const Vec3*,Contact*,Contact*,int,float);
 int CompareNodeKeys(const Node*,const Node*);
-Node* fn_801B447C(CollisionSoundManager*,Node*,int);
-void* fn_801B4570(CollisionSoundManager*,u32);
+Node* BuildCollisionSoundSubtree(CollisionSoundManager*,Node*,int);
+void* NextCollisionSound(CollisionSoundManager*,u32);
 inline void ScaleVInto(const V3& p,float f,V3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
 
 
 inline bool CollisionAbove(float value,float threshold){return value>threshold;}
 inline float CollisionMin(float limit,float value){if(limit<value)return limit;return value;}
-int fn_801B32C8(const Contact* self,int kind){int result=0;int kinds[2];kinds[0]=self->kind;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
+int IsCarAgainstWorld(const Contact* self,int kind){int result=0;int kinds[2];kinds[0]=self->kind;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
 
 Body* GetCarBodyFromContact(Contact* self) {
  Body* p=self->body;
@@ -141,11 +141,11 @@ Body* GetCarBodyFromContact(Contact* self) {
 
 int fn_801B3390(){return 0x14;}
 
-int fn_801B3398(const Message* input){Message message=*input;fn_801796CC(1,&message,0x38);return 0x38;}
+int SendCollisionMessage(const Message* input){Message message=*input;fn_801796CC(1,&message,0x38);return 0x38;}
 
-void fn_801B3448(){CollisionSoundManager* p=new (lbl_80335D3C) CollisionSoundManager;lbl_8055E6C0=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)fn_801B3398);}
+void InitializeCollisionSoundManager(){CollisionSoundManager* p=new (lbl_80335D3C) CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)SendCollisionMessage);}
 
-void fn_801B34A4(){fn_801B3DBC(lbl_8055E6C0);memset(lbl_80435C50,0,0x20);}
+void fn_801B34A4(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(lbl_80435C50,0,0x20);}
 
 // Preserve the by-value position copy in the sound packet construction.
 #pragma push
@@ -192,31 +192,31 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const V3* position,
   CollisionMessage queued=message;fn_801B5360(15,&queued,0x38);
   if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->id;fn_801796CC(1,(const Message*)&message,0x38);CollisionMessage queuedOther=message;fn_801B5360(15,&queuedOther,0x38);}
  }
- if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&fn_801B32C8(first,kind)){
+ if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&IsCarAgainstWorld(first,kind)){
   SurfaceMessage surface;surface.position=*position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;fn_801796CC(0,(const Message*)&surface,0x20);
  }
- if(firstCar&&kind<8&&lbl_80435C50[firstCar->id]<lbl_8055E3C4){
-  EffectMessage effect;effect.position=*position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;fn_801796CC(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=lbl_8055E3C4;
+ if(firstCar&&kind<8&&lbl_80435C50[firstCar->id]<gPhysicsFrame){
+  EffectMessage effect;effect.position=*position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;fn_801796CC(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=gPhysicsFrame;
  }
- if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);fn_801B85E0(firstCar,other,position,&vectorA);fn_801B3084(firstCar,other,position,&vectorA);}
+ if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,position,&vectorA);fn_801B3084(firstCar,other,position,&vectorA);}
  V3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
- if(!fn_801B3DC0(lbl_8055E6C0,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),250000.0f)){
+ if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),250000.0f)){
   float magnitude=PSVECMag(&magnitudeVector);float capped=CollisionMin(35000.0f,magnitude);
   float amplitude=0.3f+0.7f*(capped/35000.0f);
   SoundMessage message(1234,*position,amplitude);fn_801B5360(1,&message,0x14);
-  PlayCollisionSound(lbl_8055E6C0,(const Vec3*)position,first,second,kind,amplitude);
+  PlayCollisionSound(gCollisionSoundManagerPtr,(const Vec3*)position,first,second,kind,amplitude);
  }
 }
 #pragma pop
 
 void fn_801B3B24(u8*, void*, void*){}
 
-void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)fn_801B3390);PhysReplayUninstallEventHandler((void*)fn_801B3398);delete lbl_8055E6C0;lbl_8055E6C0=0;}
+void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)fn_801B3390);PhysReplayUninstallEventHandler((void*)SendCollisionMessage);delete gCollisionSoundManagerPtr;gCollisionSoundManagerPtr=0;}
 
 inline Entry::Entry(void){a=0.0f;b=0.0f;c=0.0f;d=0.0f;e=0.0f;f=0.0f;sound=0;}
 inline Entry::~Entry(void){if(sound){delete (OwnedSound*)sound;sound=0;}}
 
-CollisionSoundManager::CollisionSoundManager(void){InitializeSoundPools(this);fn_801B4204(this);InitializeCollisionSounds(this);}
+CollisionSoundManager::CollisionSoundManager(void){InitializeSoundPools(this);BuildCollisionSoundTree(this);InitializeCollisionSounds(this);}
 
 
 
@@ -227,13 +227,13 @@ CollisionSoundManager::~CollisionSoundManager(void){for(int i=0;i<6;i++)operator
 
 void fn_801B3DBC(CollisionSoundManager* self){ClearCollisionEntries(self);}
 
-int fn_801B3DC0(CollisionSoundManager* self,u32 first,u32 second){
+int IsCollisionSoundRecent(CollisionSoundManager* self,u32 first,u32 second){
  CollisionSoundSlot* entry=self->entries;
  int found=0;
  int i=0;
  while(found==0&&i<16){
   found=0;
-  if(entry->value.key1==first&&entry->value.key2==second&&entry->value.time>lbl_8055E3C8-0.5f)found=1;
+  if(entry->value.key1==first&&entry->value.key2==second&&entry->value.time>gPhysicsTime-0.5f)found=1;
   entry++;
   i++;
  }
@@ -244,13 +244,13 @@ inline u32 PairKey(int first,int second){if(first<0||second<0)return (u32)-1;u32
 
 void PlayCollisionSound(CollisionSoundManager* self,const Vec3* position,Contact* first,Contact* second,int secondKind,float amplitude){
  u32 key=PairKey(first->kind,secondKind);
- SoundTuple* choice=(SoundTuple*)fn_801B4570(self,key);
+ SoundTuple* choice=(SoundTuple*)NextCollisionSound(self,key);
  Entry* entry=&self->entries[self->next].value;
  const char* name=choice->name;
  Channel* channel=((SoundHandle*)entry->sound)->channel;
  if(channel->Status()!=3)channel->Stop();
  if(channel->Start(name)){
-  entry->key1=(u32)first;entry->key2=(u32)second;entry->time=lbl_8055E3C8;
+  entry->key1=(u32)first;entry->key2=(u32)second;entry->time=gPhysicsTime;
   float gain=CollisionMin(1.0f,amplitude*choice->gain);
   V3 zero;zero.x=0.0f;zero.y=0.0f;zero.z=0.0f;
   entry->d=zero.x;entry->e=zero.y;entry->f=zero.z;
@@ -280,7 +280,7 @@ void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int a
 
 inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int first=row->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
-void fn_801B4204(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(lbl_802F96CC+i);self->nodes[i].pool=self->pools+lbl_802F96CC[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=fn_801B447C(self,self->nodes,43);}
+void BuildCollisionSoundTree(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(lbl_802F96CC+i);self->nodes[i].pool=self->pools+lbl_802F96CC[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=BuildCollisionSoundSubtree(self,self->nodes,43);}
 
 void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=lbl_802F9630[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,5,&entry->d,&entry->a);entry->key1=0;entry->key2=0;entry->time=-5.0f;}self->next=0;}
 
@@ -288,11 +288,11 @@ void ClearCollisionEntries(CollisionSoundManager* self){for(int i=0;i<16;i++){se
 
 int CompareNodeKeys(const Node* a,const Node* b){if(a->key<b->key)return -1;if(a->key>b->key)return 1;fn_802E317C(lbl_80335D80);return 0;}
 
-Node* fn_801B447C(CollisionSoundManager* self,Node* nodes,int count){if(count==1)return nodes;int middle=count/2;if(middle>0)nodes[middle].left=fn_801B447C(self,nodes,middle);int remaining=count-middle-1;if(remaining>0)nodes[middle].right=fn_801B447C(self,nodes+middle+1,remaining);return nodes+middle;}
+Node* BuildCollisionSoundSubtree(CollisionSoundManager* self,Node* nodes,int count){if(count==1)return nodes;int middle=count/2;if(middle>0)nodes[middle].left=BuildCollisionSoundSubtree(self,nodes,middle);int remaining=count-middle-1;if(remaining>0)nodes[middle].right=BuildCollisionSoundSubtree(self,nodes+middle+1,remaining);return nodes+middle;}
 
 Node* FindNodeByKey(CollisionSoundManager* self,Node* node,u32 key){if(key<node->key){if(node->left)return FindNodeByKey(self,node->left,key);return 0;}if(key>node->key){if(node->right)return FindNodeByKey(self,node->right,key);return 0;}return node;}
 
-void* fn_801B4570(CollisionSoundManager* self,u32 key){SndPool* pool=(SndPool*)self;Node* node=FindNodeByKey(self,self->root,key);if(node)pool=node->pool;SoundTuple* result=(SoundTuple*)pool->items+pool->index;pool->index=(pool->index+1)%pool->count;return result;}
+void* NextCollisionSound(CollisionSoundManager* self,u32 key){SndPool* pool=(SndPool*)self;Node* node=FindNodeByKey(self,self->root,key);if(node)pool=node->pool;SoundTuple* result=(SoundTuple*)pool->items+pool->index;pool->index=(pool->index+1)%pool->count;return result;}
 
 }  // extern "C"
 
@@ -328,5 +328,5 @@ extern const KeyInfo lbl_802F96CC[43]={
 extern "C" {
 int lbl_80435C50[8];
 ModuleTag lbl_8055E6B8;
-CollisionSoundManager* lbl_8055E6C0;
+CollisionSoundManager* gCollisionSoundManagerPtr;
 }

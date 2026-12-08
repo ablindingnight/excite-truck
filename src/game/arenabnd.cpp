@@ -13,15 +13,15 @@ char* strcpy(char* d, const char* s);
 char* strncpy(char* d, const char* s, size_t n);
 char* strchr(const char* s, int c);
 char* strrchr(const char* s, int c);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void* fn_801284E8(const char* tag, s32 size);  // MemAlloc
-void fn_80128658(void* p);                     // MemFree
-void fn_801286A0(void* p, s32 shrink);         // MemShrink
+void DebugPrint(const char* fmt, ...);  // debug print
+void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void MemFreeType1(void* p);                     // MemFree
+void ShrinkStackBlock(void* p, s32 shrink);         // MemShrink
 ValueTable* fn_80131810(const char* name);     // load value file, quiet
-void fn_80131818(ValueTable* t);
+void FreeValueTable(ValueTable* t);
 }  // extern "C"
 
-const char* fn_8000AC2C(void);
+const char* GetTrackResourceFileName(void);
 
 const char* GetEventTypeName(u32 type);
 void* operator new(size_t size, const char* tag);
@@ -67,11 +67,11 @@ struct BoundSet {
     ~BoundSet(void) {
         int i;
         for (i = 0; i < bounds.a.count; i++) {
-            fn_80128658(bounds.a.data[i]);
+            MemFreeType1(bounds.a.data[i]);
         }
         bounds.a.count = 0;
         if (table) {
-            fn_80131818(table);
+            FreeValueTable(table);
         }
         table = 0;
     }
@@ -85,13 +85,13 @@ struct BoundSet {
 ModuleTag lbl_8055E130;
 ValueTable* lbl_8055E138;  // external bound table
 ValueNode* lbl_8055E13C;   // event values
-char lbl_8042F7C0[0x80];   // external table path
+char gExternalBoundTablePath[0x80];   // external table path
 
 static inline s32 BoundBytes(s32 n) { return n * sizeof(BoundPt) + 8; }
 
 // Shared with boostman.cpp: retail's weak NewBound__Fl uses this unit's "arenabnd" string object.
 inline Bound* NewBound(s32 n) {
-    Bound* b = (Bound*)fn_801284E8("arenabnd", n * sizeof(BoundPt) + 8);
+    Bound* b = (Bound*)MemAllocType1("arenabnd", n * sizeof(BoundPt) + 8);
     b->cap = n;
     b->n = n;
     return b;
@@ -115,10 +115,10 @@ int ValidateArenaBoundPoints(ValueNode* n) {
         v = n->GetString(buf, 0);
     } while (v && i < 10000);
     if (i > 0x400) {
-        fn_802E30C8("WARNING: ARENA_BOUND_MAX_POINTS is %d, table %s has %d points!", 0x400, n->GetName(), i);
+        DebugPrint("WARNING: ARENA_BOUND_MAX_POINTS is %d, table %s has %d points!", 0x400, n->GetName(), i);
     }
     if (v) {
-        fn_802E30C8("WARNING: More than 10000 points in bound table %s!!!! Are you insane?!?!?!", n->GetName());
+        DebugPrint("WARNING: More than 10000 points in bound table %s!!!! Are you insane?!?!?!", n->GetName());
     }
     return i;
 }
@@ -138,16 +138,16 @@ Bound* ParseBoundPoints(ValueNode* n) {
                 p++;
                 i++;
             } else {
-                fn_802E30C8("arenabnd: table \"%s\": bad scan on \"%s\"", n->GetName(), v);
+                DebugPrint("arenabnd: table \"%s\": bad scan on \"%s\"", n->GetName(), v);
                 break;
             }
         }
     } while (v);
     if (i < 3) {
-        fn_802E30C8("arenabnd: table \"%s\": emptying bound, only had %d verts", n->GetName(), b->n);
+        DebugPrint("arenabnd: table \"%s\": emptying bound, only had %d verts", n->GetName(), b->n);
         i = 0;
     }
-    fn_801286A0(b, BoundBytes(b->n) - BoundBytes(i));
+    ShrinkStackBlock(b, BoundBytes(b->n) - BoundBytes(i));
     b->cap = i;
     b->n = i;
     return b;
@@ -155,7 +155,7 @@ Bound* ParseBoundPoints(ValueNode* n) {
 
 int IsPointInBound(const Bound* b, f32 x, f32 y);
 
-int fn_80139B5C(u8* car, Bound* b) { return IsPointInBound(b, ((CarBody*)car)->mtx.pos.x, ((CarBody*)car)->mtx.pos.z); }
+int IsCarInBound(u8* car, Bound* b) { return IsPointInBound(b, ((CarBody*)car)->mtx.pos.x, ((CarBody*)car)->mtx.pos.z); }
 
 int IsPointInBound(const Bound* b, f32 x, f32 y) {
     const BoundPt* p = b->pts;
@@ -230,7 +230,7 @@ static inline int AnyBoundHit(BoundSet* s, f32 x, f32 y) {
     return 0;
 }
 
-int fn_80139EC4(BoundSet* s, f32 x, f32 y) {
+int IsPointInBoundSet(BoundSet* s, f32 x, f32 y) {
     int i;
     return AnyBoundHit(s, x, y);
 }
@@ -244,23 +244,23 @@ void LoadEventTable(EventInfo* ev) {
     if (full) {
         strncpy(path, name, sizeof(path));
     } else {
-        sprintf(path, "*%s/%s.va0", fn_8000AC2C(), name);
+        sprintf(path, "*%s/%s.va0", GetTrackResourceFileName(), name);
     }
     lbl_8055E138 = fn_80131810(path);
     if (!lbl_8055E138 && !full) {
         strcpy(strrchr(path, '.'), ".val");
         lbl_8055E138 = fn_80131810(path + 1);
     }
-    strcpy(lbl_8042F7C0, path);
+    strcpy(gExternalBoundTablePath, path);
     lbl_8055E13C = ev->node;
 }
 
 void fn_8013A074(void) {
     if (lbl_8055E138) {
-        fn_80131818(lbl_8055E138);
+        FreeValueTable(lbl_8055E138);
     }
     lbl_8055E13C = 0;
-    lbl_8042F7C0[0] = 0;
+    gExternalBoundTablePath[0] = 0;
 }
 
 }  // extern "C"
@@ -271,7 +271,7 @@ TableRef::TableRef(const char* what, const char* name) {
         if (lbl_8055E138->HasChild(name)) {
             node = lbl_8055E138->FindChild(name);
         } else {
-            fn_802E30C8("%s: no %s table in \"%s\"", what, name, lbl_8042F7C0);
+            DebugPrint("%s: no %s table in \"%s\"", what, name, gExternalBoundTablePath);
         }
     }
     if (!node) {

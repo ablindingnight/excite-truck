@@ -114,7 +114,7 @@ void fn_8018AE24(CarBody* car, int v);
 void SwitchActiveView(HybridDriver* p, IDriver* next);
 void fn_80191758(HybridDriver* p);
 int fn_801B526C(HybridDriver* p);
-int fn_801769F8(void);
+int IsPhysicsPaused(void);
 void fn_801B6650(CarBody* car);
 void ResetLightPreset(s32 pad);
 void fn_801797A8(s32 pad, const char* fmt, ...);
@@ -126,22 +126,22 @@ int fn_801B6668(void);
 void fn_801B6654(void);
 void fn_801B664C(void);
 s32 fn_801293A4(void);
-void fn_801331C4(u8* ctx, const char* name, u8* value);
-u8* fn_80178C90(void);
+void GetOrSetOptionFloat(u8* ctx, const char* name, u8* value);
+u8* GetPhysStats(void);
 s32 fn_801B2F54(s32 car);
 f32 fn_8018AE3C(CarBody* car);
 f32 fn_8018AE4C(CarBody* car);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 }
 
 void operator delete(void* p);
 void operator delete[](void* p);
 void* operator new[](unsigned long n, const char* tag);
 
-extern s32 lbl_8055E3C4;
+extern s32 gPhysicsFrame;
 
 HybridDriver* lbl_804349A0[4];
-u8* lbl_804349B0[4];
+u8* gReplayPacketBuffers[4];
 
 ModuleTag lbl_8055E508;
 UnkStaticFFFF lbl_8055E510;
@@ -357,7 +357,7 @@ static inline void SetMode(HybridDriver* p, int on) {
 
 
 extern "C" {
-PcGameMode* fn_801B83A0(void);
+PcGameMode* GetGameMode(void);
 u32 CreateAIDriver(void);
 u32 GetArenaDriverByType(u32);
 u32 CreateParkDriver(void);
@@ -367,7 +367,7 @@ SpringCar* BuildLocalPlayerCar(void) {
     u8* drv;
     u8* hyb;
     RaceOpts* prof = fn_801769CC();
-    u32 ctl = fn_801B83A0()->PlayerController();
+    u32 ctl = GetGameMode()->PlayerController();
     lbl_8055E522 = (prof->type >> 8) & 1;
     if (prof->type == 0x180304) {
         lbl_8055E522 = 0;
@@ -389,14 +389,14 @@ SpringCar* BuildLocalPlayerCar(void) {
 void AllocateReplayBuffers(void) {
     s32 n = fn_80137C74();
     for (int i = 0; i < n; i++) {
-        lbl_804349B0[i] = (u8*)operator new[](0x46500, "replaypkt");
+        gReplayPacketBuffers[i] = (u8*)operator new[](0x46500, "replaypkt");
     }
-    fn_802E30C8("playcar: allocating %dK for replay", (u32)(n * 0x8CA0) * 8 / 1024);
+    DebugPrint("playcar: allocating %dK for replay", (u32)(n * 0x8CA0) * 8 / 1024);
 }
 
-void fn_8018FCC4(void) {
+void FreeReplayPktBuffers(void) {
     s32 n = fn_80137C74();
-    u8** a = lbl_804349B0;
+    u8** a = gReplayPacketBuffers;
     for (int i = 0; i < n; i++) {
         delete[] * a;
         *a = 0;
@@ -404,9 +404,9 @@ void fn_8018FCC4(void) {
     }
 }
 
-int fn_8018FD38(void) {
+int IsPlaybackFinished(void) {
     int r = 0;
-    if (lbl_8055E3C4 + 1 >= lbl_8055E524 || fn_801B89E0()) {
+    if (gPhysicsFrame + 1 >= lbl_8055E524 || fn_801B89E0()) {
         r = 1;
     }
     return r;
@@ -449,7 +449,7 @@ extern "C" {
 extern u8 lbl_8055E528;
 int OptProfile(void);
 
-// Replay data source of a car (fn_8018108C); slots 0x5C-0x68 report its setup.
+// Replay data source of a car (GetOrCreatePhysDriver); slots 0x5C-0x68 report its setup.
 class ReplaySrc {
 public:
     virtual void v08(void);
@@ -480,7 +480,7 @@ public:
 };
 
 extern "C" {
-ReplaySrc* fn_8018108C(s32 id);
+ReplaySrc* GetOrCreatePhysDriver(s32 id);
 DeityBlob* GetDeityCarByIndex(s32 id);
 }
 
@@ -532,8 +532,8 @@ struct Recorder : public RecorderIface {
         id = n;
         fn_80137C74();
         cap = 36000;
-        buf = start = lbl_804349B0[n];
-        src = fn_8018108C(n);
+        buf = start = gReplayPacketBuffers[n];
+        src = GetOrCreatePhysDriver(n);
         pos = 0;
         lbl_8055E524 = 0;
         if (IsReplayActive()) {
@@ -565,7 +565,7 @@ HybridDriver::~HybridDriver(void) {
     delete player;
     player = 0;
     if (--lbl_8055E518 == 0) {
-        fn_8018FCC4();
+        FreeReplayPktBuffers();
     }
 }
 
@@ -602,7 +602,7 @@ void HybridDriver::SetCar(void* car_) {
 
 u32 HybridDriver::Flags(void) {
     if (!fn_801B526C(this)) {
-        if (rec && fn_801769F8()) {
+        if (rec && IsPhysicsPaused()) {
             ((VPx*)rec)->v78(0);
         }
         if (active) {
@@ -673,9 +673,9 @@ struct ReplayPkt {
     u8 v30 : 1;
 };
 
-extern "C" u32 fn_80190E00(u8* p);
+extern "C" u32 GetRecorderPacket(u8* p);
 
-static inline ReplayPkt* CurPkt(Recorder* r) { return (ReplayPkt*)fn_80190E00((u8*)r); }
+static inline ReplayPkt* CurPkt(Recorder* r) { return (ReplayPkt*)GetRecorderPacket((u8*)r); }
 static inline void SetThrottle(Recorder* r, int v) { CurPkt(r)->throttle = v; }
 static inline void SetV10(Recorder* r, int v) { CurPkt(r)->v10 = v; }
 static inline void SetV14(Recorder* r, int v) { CurPkt(r)->v14 = v; }
@@ -690,18 +690,18 @@ static inline void SetV30(Recorder* r, u8 v) { CurPkt(r)->v30 = v; }
 static inline void SetV44(Recorder* r, int v) { CurPkt(r)->v44 = v; }
 static inline void SetV48(Recorder* r, int v) { CurPkt(r)->v48 = v; }
 
-extern f32 lbl_8055E3C8;  // race time
+extern f32 gPhysicsTime;  // race time
 extern u8 lbl_8055E529;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 BOOL OptPaTest(void);
 
 extern "C" {
-u32 fn_80190E00(u8* p);
+u32 GetRecorderPacket(u8* p);
 int fn_80190D9C(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int fn_80190CD0(f32 x, f32 lo, f32 hi);
-int fn_801CF064(void);
-void fn_801769E0(void);
+int IsReplayPlaying(void);
+void PausePhysics(void);
 void SetFrameCount(s32 frame);
 int fn_801B851C(s32 car);
 int IsPlayerActive(s32 car);
@@ -712,10 +712,10 @@ void fn_801B86A4(s32 car);
 
 void HybridDriver::v48(void) {
     DState* info = deity->State();
-    f32 now = lbl_8055E3C8;
+    f32 now = gPhysicsTime;
     Recorder* rec = this->rec;
     f32 speed = ((RaceCarRec*)body)->Speed();
-    s32 frame = lbl_8055E3C4;
+    s32 frame = gPhysicsFrame;
     if (frame >= rec->cap) {
         frame = rec->cap - 1;
     }
@@ -738,16 +738,16 @@ void HybridDriver::v48(void) {
         SetV44(rec, ConvertRangeToByte(rec->src->v44(), kNegOne, 1.0f));
         SetV48(rec, ConvertRangeToByte(rec->src->v48(), kNegOne, 1.0f));
     }
-    if (fn_801CF064() && frame >= rec->pos - 1) {
-        fn_801769E0();
-        SetFrameCount(lbl_8055E3C4);
+    if (IsReplayPlaying() && frame >= rec->pos - 1) {
+        PausePhysics();
+        SetFrameCount(gPhysicsFrame);
     }
     ((VPx*)this->rec)->v74();
     if (body->airborne) {
         ((VPx*)this->rec)->v7C();
     }
     if (!lbl_8055E529) {
-        bool late = lbl_8055E3C8 - body->f26D8 < 0.4f;
+        bool late = gPhysicsTime - body->f26D8 < 0.4f;
         if (info->mode == 3 || lbl_8055E528 || OptPaTest() || late) {
             SwitchActiveView(this, ai);
         } else if (f25) {
@@ -781,7 +781,7 @@ void HybridDriver::v48(void) {
         f24 = 0;
     }
     bool off = false;
-    if (fn_801B83A0()->vE0(index, &off)) {
+    if (GetGameMode()->vE0(index, &off)) {
         if ((f34 = !off)) {
             f2C = CMAX(f2C, now);
         }
@@ -864,7 +864,7 @@ int ConvertRangeToByte(f32 x, f32 lo, f32 hi) { return (int)(0.5f + Lerp(0.0f, 2
 
 int fn_80190D9C(f32 x, f32 lo, f32 hi) { return (int)(0.5f + Lerp(0.0f, 65535.0f, Clamp01((x - lo) / (hi - lo)))); }
 
-u32 fn_80190E00(u8* p) { return U32(p, 0x8); }
+u32 GetRecorderPacket(u8* p) { return U32(p, 0x8); }
 
 void fn_80190E08(void) {
     HybridDriver** a = lbl_804349A0;
@@ -1013,7 +1013,7 @@ public:
 };
 
 extern u32 lbl_8055D430;
-int fn_801333E8(int section, const char* name, bool* v);
+int SyncOptionBool(int section, const char* name, bool* v);
 int fn_8018B06C(CarBody* body);
 
 static inline BOOL OptHardcore(void) { return (lbl_8055D430 & 1) && (lbl_8055D430 & 4); }
@@ -1025,9 +1025,9 @@ void PlayerDriver::Start(void) {
     body->f5F0 = 1.0f;
     bool shift = true;
     autoShift = shift;
-    fn_801333E8(input->ParamSection(), "auto_shifting", &autoShift);
+    SyncOptionBool(input->ParamSection(), "auto_shifting", &autoShift);
     autoClutch = true;
-    fn_801333E8(input->ParamSection(), "auto_clutch", &autoClutch);
+    SyncOptionBool(input->ParamSection(), "auto_clutch", &autoClutch);
     if (autoShift) {
         autoClutch = true;
     }
@@ -1042,9 +1042,9 @@ void PlayerDriver::Start(void) {
     bool stability = true;
     bool braking = true;
     bool hardcore = false;
-    fn_801333E8(input->ParamSection(), "arc_stability_help", &stability);
-    fn_801333E8(input->ParamSection(), "arcade_braking_help", &braking);
-    fn_801333E8(input->ParamSection(), "hardcore_mode", &hardcore);
+    SyncOptionBool(input->ParamSection(), "arc_stability_help", &stability);
+    SyncOptionBool(input->ParamSection(), "arcade_braking_help", &braking);
+    SyncOptionBool(input->ParamSection(), "hardcore_mode", &hardcore);
     if (OptHardcore()) {
         hardcore = true;
     }
@@ -1094,7 +1094,7 @@ void PlayerDriver::Init(void* car_, void* q) {
     jolt.z = 0.0f;
     memset(joltHist, 0, 0x10);
     joltScale = 1.0f;
-    fn_801331C4(((VPx*)input)->v70(), "ff_jolt", (u8*)&joltScale);
+    GetOrSetOptionFloat(((VPx*)input)->v70(), "ff_jolt", (u8*)&joltScale);
 }
 
 void Recorder::vf70(void) {
@@ -1226,11 +1226,11 @@ struct RumbleMsg {
     u8 pad;
 };
 
-extern Proxer* lbl_8055E0D0;
+extern Proxer* gProxerPtr;
 extern u8 lbl_8055E52A;
 extern u8 lbl_8055E52B;
 extern u8 lbl_8055E52C;
-extern f32 lbl_8055E3C8;  // race time
+extern f32 gPhysicsTime;  // race time
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
@@ -1364,7 +1364,7 @@ void PlayerDriver::vf48(void) {
         dir = kNegOne;
     }
     input->SetDir(fn_8018B084(body));
-    lbl_8055E0D0->SortCar(index);
+    gProxerPtr->SortCar(index);
     car = body;
     double speed = __fabs(VDot(&car->vel, &car->mtx.rot.z));
     sp = (f32)speed;
@@ -1384,7 +1384,7 @@ void PlayerDriver::vf48(void) {
     } else {
         air = 0.5f;
     }
-    if (lbl_8055E3C4 - f0C > 10 && (car = body)->f25F4 > 0.9f && fwd < 4.4444447f &&
+    if (gPhysicsFrame - f0C > 10 && (car = body)->f25F4 > 0.9f && fwd < 4.4444447f &&
         car->airborne >= 3 && !lbl_8055E52A) {
         f32 roll;
         f32 boost;
@@ -1518,7 +1518,7 @@ void PlayerDriver::vf48(void) {
     }
     sum = 0.0f;
     mag = 0.0f;
-    joltHist[lbl_8055E3C4 % 4] = (yaw + s * (0.4f * side)) * 0.1f;
+    joltHist[gPhysicsFrame % 4] = (yaw + s * (0.4f * side)) * 0.1f;
     for (i = 0; i < 4; i++) {
         f32 h;
         h = joltHist[i];
@@ -1541,7 +1541,7 @@ void PlayerDriver::vf48(void) {
     f40 = 0.8f * f40 + 0.0039600004f * rough;
     gb = f40 + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
     fn_8018AE54(body);
-    odd = (lbl_8055E3C4 >> 1) & 1;
+    odd = (gPhysicsFrame >> 1) & 1;
     if (!fn_801796B4() && IsReplayActive() && !fn_801796C4() &&
         NearZero(body->f2690)) {
         const f32* v;
@@ -1550,7 +1550,7 @@ void PlayerDriver::vf48(void) {
         f32 sr;
         f32 airt;
         c5 = body;
-        fmod(lbl_8055E3C8, 1.0);
+        fmod(gPhysicsTime, 1.0);
         buzz = (0.25f * ga + 0.25f * gb) * (odd ? kNegOne : 1.0f);
         input->v50(0.0f, fn_8018AE4C(c5) * 0.25f, wob + buzz);
         f32 turn;
@@ -1698,18 +1698,18 @@ u8 Recorder::vf64(void) {
     return cfg[1]; }
 
 void PlayerDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
-    f0C = lbl_8055E3C4; }
+    f0C = gPhysicsFrame; }
 
 void PlayerDriver::vf2C(void) {
-    U32(fn_80178C90(), 0x0) = 0;
+    U32(GetPhysStats(), 0x0) = 0;
     s32 v = fn_801B2F54(index);
-    S32(fn_80178C90(), 0x4) = v;
+    S32(GetPhysStats(), 0x4) = v;
     f32 a = body->f25CC;
-    F32(fn_80178C90(), 0x8) = a;
+    F32(GetPhysStats(), 0x8) = a;
     f32 b = fn_8018AE3C(body);
-    F32(fn_80178C90(), 0xC) = b;
+    F32(GetPhysStats(), 0xC) = b;
     f32 c = fn_8018AE4C(body);
-    F32(fn_80178C90(), 0x10) = c;
+    F32(GetPhysStats(), 0x10) = c;
 }
 
 u32 PlayerDriver::Flags(void) { return 0x20; }

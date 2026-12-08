@@ -11,12 +11,12 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
+void DebugPrint(const char* fmt, ...);  // debug print
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 s32 FindCarClassByChassis(const char* chassis);
 void LoadCarClassFile(void);
-void fn_8013C8B8(void);
-int fn_80129D18(int stream, int n);  // random
+void FreeCarClassFile(void);
+int RandomInt(int stream, int n);  // random
 int atoi(const char* s);
 }
 
@@ -86,14 +86,14 @@ void ShuffleColors(ColorList* list);
 
 ModuleTag lbl_8055D558;
 s32 lbl_8055D560;           // forced racer count
-u8 lbl_8055D564;            // -default_colors
-char lbl_80357DC0[0x40];    // forced chassis
+u8 gUseDefaultColors;            // -default_colors
+char gForceChassis[0x40];    // forced chassis
 
 void CheckVehicleClass(s32 vehicle) {
     const char* chassis = FindVehicle(vehicle)->chassis;
 
     if (FindCarClassByChassis(chassis) == 6) {
-        fn_802E30C8("DAVMap: WARNING! Player is driving the %s, an unclassified car!", chassis);
+        DebugPrint("DAVMap: WARNING! Player is driving the %s, an unclassified car!", chassis);
     }
 }
 
@@ -158,7 +158,7 @@ void CollectDrivers(IdList* list, DAVMap* map) {
 
 void ShuffleIds(IdList* list) {
     for (int i = 0; i < list->count; i++) {
-        int j = fn_80129D18(1, list->count);
+        int j = RandomInt(1, list->count);
         Swap(list->data[i], list->data[j]);
     }
 }
@@ -198,7 +198,7 @@ void CollectColors(ColorList* list, DAVMap* map) {
 
 void ShuffleColors(ColorList* list) {
     for (int i = 0; i < list->count; i++) {
-        int j = fn_80129D18(1, list->count);
+        int j = RandomInt(1, list->count);
         Swap(list->data[i], list->data[j]);
     }
 }
@@ -259,10 +259,10 @@ int GetNumRacers(s32 track) {
 }
 
 void ApplyForceChassis(DAVMap* map, s32 track) {
-    const char* chassis = GetTrack(track)->node->GetString("force_chassis", lbl_80357DC0);
+    const char* chassis = GetTrack(track)->node->GetString("force_chassis", gForceChassis);
 
     if (chassis != NULL && *chassis != '\0') {
-        fn_802E30C8("davmap: using force_chassis \"%s\"", chassis);
+        DebugPrint("davmap: using force_chassis \"%s\"", chassis);
         for (int i = 0; i < map->num_vehicles; i++) {
             map->vehicles[i] = FindVehicleNamed(chassis, 0)->id;
         }
@@ -273,7 +273,7 @@ void ApplyVehicleMap(DAVMap* map, s32 track) {
     ValueNode* vm = GetTrack(track)->node->FindChild("vehicle_map");
 
     if (vm != NULL) {
-        fn_802E30C8("davmap: eve contains explicit vehicle map");
+        DebugPrint("davmap: eve contains explicit vehicle map");
         const char* def = vm->GetString("default_vehicle", NULL);
         const char* player = vm->GetString("player_vehicle", NULL);
         for (int i = 0; i < map->num_vehicles; i++) {
@@ -292,7 +292,7 @@ void ApplyVehicleMap(DAVMap* map, s32 track) {
             } else {
                 char key[0x20];
 
-                fn_801345D8(key, sizeof(key), "car%d", i + 1);
+                SafeSprintf(key, sizeof(key), "car%d", i + 1);
                 const char* name = vm->GetString(key, def);
                 if (strcasecmp(name, "*") != 0) {
                     map->vehicles[i] = FindVehicleNamed(name, 0)->id;
@@ -304,12 +304,12 @@ void ApplyVehicleMap(DAVMap* map, s32 track) {
 
 // Stripped from ET; only its strings remain.
 void DumpDAVMap(DAVMap* map) {
-    fn_802E30C8("davmap: map has %d drivers and %d vehicles", map->num_drivers, map->num_vehicles);
+    DebugPrint("davmap: map has %d drivers and %d vehicles", map->num_drivers, map->num_vehicles);
     for (int i = 0; i < map->num_drivers; i++) {
-        fn_802E30C8("\tdriver %d) %d (%s)", i, map->drivers[i], FindDriver(map->drivers[i])->name);
+        DebugPrint("\tdriver %d) %d (%s)", i, map->drivers[i], FindDriver(map->drivers[i])->name);
     }
     for (int i = 0; i < map->num_vehicles; i++) {
-        fn_802E30C8("\tvehicle %d) %d (%s)", i, map->vehicles[i], FindVehicle(map->vehicles[i])->chassis);
+        DebugPrint("\tvehicle %d) %d (%s)", i, map->vehicles[i], FindVehicle(map->vehicles[i])->chassis);
     }
 }
 
@@ -335,7 +335,7 @@ void BuildDAVMap(DAVMap* out, s32 track) {
     out->Append(&players);
     ApplyForceChassis(out, track);
     ApplyVehicleMap(out, track);
-    fn_8013C8B8();
+    FreeCarClassFile();
 }
 
 int GetNumRacersForEve(EventInfo* eve) {
@@ -370,9 +370,9 @@ void SetForcedRacers(const char* arg) {
 }
 
 void SetForceChassis(const char* arg) {
-    SafeStrCopy(lbl_80357DC0, arg, sizeof(lbl_80357DC0));
+    SafeStrCopy(gForceChassis, arg, sizeof(gForceChassis));
 }
 
 void SetDefaultColors(const char* arg) {
-    lbl_8055D564 = 1;
+    gUseDefaultColors = 1;
 }

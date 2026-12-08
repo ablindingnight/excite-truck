@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // An extension block chained off an ideal-line resource (idealres.cpp byte-swaps them by type; aiskill reads a
-// float out of one, fn_80138B1C finds it). The payload is words or floats by type. Names are guesses.
+// float out of one, FindIdealLineExtType0 finds it). The payload is words or floats by type. Names are guesses.
 struct ResExt {
     u32 type;      // offset 0x0
     ResExt* next;  // offset 0x4

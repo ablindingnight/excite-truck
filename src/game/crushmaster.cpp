@@ -31,7 +31,7 @@ struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
 
 class GameSound;
-extern f32 lbl_8055E3C8;  // time
+extern f32 gPhysicsTime;  // time
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
@@ -40,18 +40,18 @@ double sqrt(double x);
 double cos(double x);
 double sin(double x);
 double fmod(double x, double y);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_801345D8(char* buf, int size, const char* fmt, ...);
+void SafeSprintf(char* buf, int size, const char* fmt, ...);
 void FormatIntegerBuffer(char* buf, int size, int value);         // number with separators
-void fn_80130980(char* buf, int size, int digits, f32 v);  // fixed-point number
+void FormatTime(char* buf, int size, int digits, f32 v);  // fixed-point number
 int FindGradeForScore(int score);                                // grade for a score
 void fn_802ADDD8(void* p, int a);
-s32 fn_80145E70(const char* name);
-s32 fn_80204CF0(void);
-s32 fn_80204EA0(const char* key);
+s32 LoadOverlayLayout(const char* name);
+s32 GetDifficultyLevel(void);
+s32 GetDifficultyTuningString(const char* key);
 int GetHumanPlayerCount(void);  // number of cars
-f32 fn_80129DC4(int n, f32 lo, f32 hi);  // random float
+f32 GetRandomFloatInRange(int n, f32 lo, f32 hi);  // random float
 }
 
 // JoyStatus: game/joy.h.
@@ -65,8 +65,8 @@ struct BoundSet;
 extern "C" {
 BoundSet* LoadBoundSet(const char* name);
 void DeleteBoundSet(BoundSet* s);
-int fn_80139EC4(BoundSet* s, f32 x, f32 y);
-int fn_802B04D4(const ValVec3* p);
+int IsPointInBoundSet(BoundSet* s, f32 x, f32 y);
+int IsOverWater(const ValVec3* p);
 s32 fn_802CAC28(const char* name, int a);  // load texture
 void gxForgetTexture(s32 tex);
 }
@@ -93,7 +93,7 @@ void* operator new(size_t size, const char* tag);
 ConfigRoot* fn_8000AC38(void);
 
 
-extern "C" GameSound* fn_80207848(const char* name, int a);
+extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 static inline void Play(GameSound* s) {
     if (s) {
@@ -129,11 +129,11 @@ static inline f32 Remap(f32 x, f32 x0, f32 x1, f32 y0, f32 y1) { return Lerp(y0,
 // Respawn, CarPlace: game/respawn.h.
 #include "game/zoneresults.h"
 
-extern "C" RaceCarRec* fn_8017960C(int id);
+extern "C" RaceCarRec* GetRaceCarRec(int id);
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-PlainValMatrix* fn_802C86DC(void);
+PlainValMatrix* GetCameraMatrix(void);
 void DetachWheelFromCar(RaceCarRec* car, int wheel);
 }
 
@@ -154,7 +154,7 @@ struct MarkVtx {
 };
 
 extern "C" {
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8DB8(MarkVtx* v, int nv, const u16* idx, int ni);
 void fn_802C8D74(void);
 }
@@ -484,9 +484,9 @@ extern const u32 lbl_8055E398 = MakeILPos(0xFFFF, 0);
 extern const u32 lbl_8055E39C = MakeILPos(0xFFFF, 0);
 static UnkStatic123s lbl_80430378;
 extern const u32 lbl_8055E3A0 = MakeILPos(0x7F00, 0);
-static CrushTuning lbl_8043038C;
-BoundSet* lbl_8055E3A4;
-s32 lbl_8055E3A8;
+static CrushTuning gCrushTuningValues;
+BoundSet* gCrushNoGoBounds;
+s32 gCrushWhiteTexture;
 
 extern "C" {
 
@@ -509,23 +509,23 @@ int IsTurboButtonPressed(int chan) {
     return r;
 }
 
-void fn_80171D94(int id) {
-    RaceCarRec* car = fn_8017960C(id);
+void DetachAllWheels(int id) {
+    RaceCarRec* car = GetRaceCarRec(id);
     int i;
     for (i = 0; i < 4; i++) {
         DetachWheelFromCar(car, i);
     }
 }
 
-int fn_80171DE4(const V2* p) {
+int IsInCrushForbiddenZone(const V2* p) {
     int r = 0;
-    if (lbl_8055E3A4 && fn_80139EC4(lbl_8055E3A4, p->x, p->y)) {
+    if (gCrushNoGoBounds && IsPointInBoundSet(gCrushNoGoBounds, p->x, p->y)) {
         r = 1;
     }
     return r;
 }
 
-int fn_80171E3C(const V2& p) {
+int IsCrushPositionClear(const V2& p) {
     ValVec3 v;
     f32 x;
     f32 z;
@@ -534,17 +534,17 @@ int fn_80171E3C(const V2& p) {
     v.x = x;
     v.y = 10.0f;
     v.z = z;
-    if (fn_802B04D4(&v)) {
+    if (IsOverWater(&v)) {
         return 0;
     }
-    if (lbl_8055E3A4 && fn_80139EC4(lbl_8055E3A4, p.x, p.y)) {
+    if (gCrushNoGoBounds && IsPointInBoundSet(gCrushNoGoBounds, p.x, p.y)) {
         return 0;
     }
     return 1;
 }
 
 // Whether the car is a player's ('PCAR') rather than the AI's.
-int IsPlayerCar(int id) { return (u32)fn_8017960C(id)->type == 'PCAR'; }
+int IsPlayerCar(int id) { return (u32)GetRaceCarRec(id)->type == 'PCAR'; }
 
 static inline V2 LerpV(const V2* a, const V2* b, f32 t) {
     V2 r;
@@ -562,29 +562,29 @@ static inline f32 DistV(const V2* a, const V2* b) {
     return sqrt(d.x * d.x + d.y * d.y);
 }
 
-int fn_80171EF8(const V2* a, const V2* b) {
+int IsCrushPathClear(const V2* a, const V2* b) {
     f32 len = DistV(a, b);
     f32 step = 3.0f / len;
     f32 t;
     for (t = step; t < 1.0f - step; t += step) {
-        if (!fn_80171E3C(LerpV(a, b, t))) {
+        if (!IsCrushPositionClear(LerpV(a, b, t))) {
             return 0;
         }
     }
     return 1;
 }
 
-V2 fn_80171FF0(const V2* c, int tries, f32 r0, f32 dr) {
+V2 FindClearCrushSpot(const V2* c, int tries, f32 r0, f32 dr) {
     V2 p;
     f32 r = r0;
     while (tries-- > 0) {
         V2 o;
         o.x = r;
         o.y = 0.0f;
-        Rotate(&o, fn_80129DC4(3, 0.0f, 6.2831855f));
+        Rotate(&o, GetRandomFloatInRange(3, 0.0f, 6.2831855f));
         p.x = c->x + o.x;
         p.y = c->y + o.y;
-        if (fn_80171E3C(p)) {
+        if (IsCrushPositionClear(p)) {
             break;
         }
         r += dr;
@@ -592,7 +592,7 @@ V2 fn_80171FF0(const V2* c, int tries, f32 r0, f32 dr) {
     return p;
 }
 
-u32 fn_801720E0(u32 c) { return ((c >> 1) & 0x7F7F7F) | (c & 0xFF000000); }
+u32 DarkenColor(u32 c) { return ((c >> 1) & 0x7F7F7F) | (c & 0xFF000000); }
 
 void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     ValVec3 up;
@@ -621,7 +621,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     TAddS(&v[2].pos, &up, &side, 1.0f);
     TAddS(&v[3].pos, &up, &fwd, -1.0f);
     TAddS(&v[4].pos, &up, &fwd, 1.0f);
-    dark = fn_801720E0(color);
+    dark = DarkenColor(color);
     for (i = 0; i < 5; i++) {
         v[i].color = color;
         v[i].u = 0.1f * i;
@@ -631,7 +631,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     v[0].color = dark;
     {
         u16 idx[6] = {0, 1, 2, 0, 4, 3};
-        fn_802C8BD0(lbl_8055E3A8);
+        BeginTexturedDrawWorld(gCrushWhiteTexture);
         fn_802C8DB8(v, 5, idx, 6);
         fn_802C8D74();
         i = 5;
@@ -640,7 +640,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
             p->color &= 0x3FFFFFFF;
             p++;
         }
-        fn_802C8BD0(-1);
+        BeginTexturedDrawWorld(-1);
         fn_802C8DB8(v, 5, idx, 6);
         fn_802C8D74();
     }
@@ -652,10 +652,10 @@ static inline f32 Parab(f32 t, f32 w) {
     return 1.0f - x * x / (w * w);
 }
 
-static inline ValVec3* CamPos(void) { return &fn_802C86DC()->origin; }
+static inline ValVec3* CamPos(void) { return &GetCameraMatrix()->origin; }
 
-void fn_8017248C(int id) {
-    RaceCarRec* car = fn_8017960C(id);
+void DrawCarArrowMarker(int id) {
+    RaceCarRec* car = GetRaceCarRec(id);
     f32 size = Remap(PSVECDistance((const Vec*)((ValVec3*)&car->mtx.pos), (const Vec*)(CamPos())), 200.0f, 700.0f, 14.0f, 28.0f);
     ValVec3 p;
     p.x = car->mtx.pos.x;
@@ -664,26 +664,26 @@ void fn_8017248C(int id) {
     {
         f32 lo = 4.0f;
         f32 h = 40.0f;
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         p.y += lo + h * Parab(fmod(3.742f * (2.0f * id) + now, 2.0), 1.0f);
     }
     DrawArrowMarker(&p, 0xFFFFFF00, size);
 }
 
 f32 CalculateSpeedInterpolation(f32 t) {
-    return Remap(t, lbl_8043038C.speedATime, lbl_8043038C.speedBTime, lbl_8043038C.speedA, lbl_8043038C.speedB);
+    return Remap(t, gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime, gCrushTuningValues.speedA, gCrushTuningValues.speedB);
 }
 
 int CalculateKillRating(int killer, int victim) {
-    RaceCarRec* a = fn_8017960C(killer);
-    RaceCarRec* b = fn_8017960C(victim);
+    RaceCarRec* a = GetRaceCarRec(killer);
+    RaceCarRec* b = GetRaceCarRec(victim);
     f32 d = PSVECDistance((const Vec*)((ValVec3*)&a->vel), (const Vec*)((ValVec3*)&b->vel));
     f32 sp = a->speed;
-    f32 f = lbl_8043038C.killDist * d + lbl_8043038C.killSpeed * sp;
+    f32 f = gCrushTuningValues.killDist * d + gCrushTuningValues.killSpeed * sp;
     int r = 0;
-    if (f >= lbl_8043038C.awesome) {
+    if (f >= gCrushTuningValues.awesome) {
         r = 2;
-    } else if (f >= lbl_8043038C.killOk) {
+    } else if (f >= gCrushTuningValues.killOk) {
         r = 1;
     }
     return r;
@@ -703,18 +703,18 @@ void CrushResults::Update(int score, int kills, int bonus) {
         shown = bonus;
         n = 0;
         if (bonus && start > 0.0f) {
-            f32 now = lbl_8055E3C8;
+            f32 now = gPhysicsTime;
             f32 t = InvLerpClamped(0.0f, 1.0f, now - start);
             n = Lerp(0.0f, 0.5f + bonus, t);
             shown = bonus - n;
         }
-        fn_801345D8(timeLeft, 0x14, "%d", n);
+        SafeSprintf(timeLeft, 0x14, "%d", n);
         if (noBonus) {
             SafeStrCopy(timeBonus, "", 0x14);
             SafeStrCopy(bonusTitle, "", 0x14);
         } else {
             static LocString s("ResultsOverlay:TIME_BONUS_CAPS");
-            fn_80130980(timeBonus, 0x14, 2, shown);
+            FormatTime(timeBonus, 0x14, 2, shown);
             SafeStrCopy(bonusTitle, s.Get(), 0x14);
         }
         FormatIntegerBuffer(finalScore, 0x14, score);
@@ -747,7 +747,7 @@ void CrushResults::Update(int score, int kills, int bonus) {
             break;
         case 1:
             if (fFC && start < 0.0f) {
-                start = lbl_8055E3C8;
+                start = gPhysicsTime;
             }
             if (fFC == 2 && !b20) {
                 b20 = 1;
@@ -781,53 +781,53 @@ void CrushResults::Update(int score, int kills, int bonus) {
 // Loads the crush assets: forbidden zones, zone and radar textures, the pre-race sound.
 static inline void CrushSetup(CrushMaster* m) {
     const char* nogo = "crush_nogo.val";
-    lbl_8055E3A4 = LoadBoundSet(nogo);
-    lbl_8055E3A8 = fn_802CAC28("white_zr.tex", 0);
+    gCrushNoGoBounds = LoadBoundSet(nogo);
+    gCrushWhiteTexture = fn_802CAC28("white_zr.tex", 0);
     m->radarTex = fn_802CAC28("ovradar.tex", 0);
-    if (lbl_8055E3A4) {
-        fn_802E30C8("crush: Loaded forbidden zones from %s", nogo);
+    if (gCrushNoGoBounds) {
+        DebugPrint("crush: Loaded forbidden zones from %s", nogo);
     }
-    m->sPreRace = fn_80207848("chal_prerace.sfx", 1);
+    m->sPreRace = CreateSound2D("chal_prerace.sfx", 1);
     m->b2B8 = 0;
 }
 
 inline CrushMaster::CrushMaster(void) : t174(0.0f), t17C(2.0f), t184(1.5f), t18C(1.5f) { CrushSetup(this); }
 
-extern "C" CrushMaster* fn_80172C28(void*) { return new ("crushmaster") CrushMaster; }
+extern "C" CrushMaster* CreateCrushMaster(void*) { return new ("crushmaster") CrushMaster; }
 
 inline CrushMaster::~CrushMaster(void) {
     if (sPreRace) {
         delete sPreRace;
     }
-    if (lbl_8055E3A4) {
-        DeleteBoundSet(lbl_8055E3A4);
-        lbl_8055E3A4 = 0;
+    if (gCrushNoGoBounds) {
+        DeleteBoundSet(gCrushNoGoBounds);
+        gCrushNoGoBounds = 0;
     }
-    gxForgetTexture(lbl_8055E3A8);
+    gxForgetTexture(gCrushWhiteTexture);
     gxForgetTexture(radarTex);
 }
 
 // Helper name unproven: a table of the config file by (hashed) name.
 static inline ValueNode* FindTable(const char* name) {
-    const char* key = (const char*)fn_80204EA0(name);
+    const char* key = (const char*)GetDifficultyTuningString(name);
     return fn_8000AC38()->vals->FindChild(key);
 }
 
 // Helper name unproven: reads the crush_table tuning values.
 inline void CrushMaster::LoadTuning(ValueNode* t) {
     timeout = t->GetFloat("timeout", 180.0f);
-    lbl_8043038C.speedA = 0.44444445f * t->GetFloat("ai_speed_a", 160.0f);
-    lbl_8043038C.speedB = 0.44444445f * t->GetFloat("ai_speed_b", 100.0f);
-    lbl_8043038C.speedATime = t->GetFloat("ai_speed_a_time", 60.0f);
-    lbl_8043038C.speedBTime = t->GetFloat("ai_speed_b_time", 120.0f);
-    lbl_8043038C.alwaysRadar = t->GetBool("always_show_radar", 0);
-    lbl_8043038C.infTurbo = t->GetBool("infinite_turbo", 0);
-    lbl_8043038C.pointsPerKill = t->GetInt("points_per_kill", 10);
-    lbl_8043038C.timeInSeconds = t->GetBool("show_time_in_seconds", 0);
-    lbl_8043038C.killOk = t->GetFloat("cr_kill_ok", 10.0f);
-    lbl_8043038C.awesome = t->GetFloat("cr_awesome", 30.0f);
-    lbl_8043038C.killDist = t->GetFloat("killfactor_dist", 1.0f);
-    lbl_8043038C.killSpeed = t->GetFloat("killfactor_speed", 0.2f);
+    gCrushTuningValues.speedA = 0.44444445f * t->GetFloat("ai_speed_a", 160.0f);
+    gCrushTuningValues.speedB = 0.44444445f * t->GetFloat("ai_speed_b", 100.0f);
+    gCrushTuningValues.speedATime = t->GetFloat("ai_speed_a_time", 60.0f);
+    gCrushTuningValues.speedBTime = t->GetFloat("ai_speed_b_time", 120.0f);
+    gCrushTuningValues.alwaysRadar = t->GetBool("always_show_radar", 0);
+    gCrushTuningValues.infTurbo = t->GetBool("infinite_turbo", 0);
+    gCrushTuningValues.pointsPerKill = t->GetInt("points_per_kill", 10);
+    gCrushTuningValues.timeInSeconds = t->GetBool("show_time_in_seconds", 0);
+    gCrushTuningValues.killOk = t->GetFloat("cr_kill_ok", 10.0f);
+    gCrushTuningValues.awesome = t->GetFloat("cr_awesome", 30.0f);
+    gCrushTuningValues.killDist = t->GetFloat("killfactor_dist", 1.0f);
+    gCrushTuningValues.killSpeed = t->GetFloat("killfactor_speed", 0.2f);
 }
 
 // Helper name unproven: results set-up. Load and Reset stay out of line here (an inlined body does not
@@ -840,7 +840,7 @@ inline void CrushResults::Init(void) {
 
 inline void CrushMaster::vfF8(void) {
     int i;
-    layout.p = (ILayout*)fn_80145E70("crushlyt.val");
+    layout.p = (ILayout*)LoadOverlayLayout("crushlyt.val");
     nCars = GetHumanPlayerCount();
     for (i = 0; i < nCars; i++) {
         cars[i].human = IsPlayerCar(i);
@@ -859,7 +859,7 @@ inline void CrushMaster::vfF8(void) {
             int k;
             for (k = 0;; k++) {
                 char name[0x20];
-                fn_801345D8(name, 0x20, "point%d", k);
+                SafeSprintf(name, 0x20, "point%d", k);
                 if (!sp->Has(name) || spawns.count + 1 > spawns.cap) {
                     break;
                 }
@@ -873,8 +873,8 @@ inline void CrushMaster::vfF8(void) {
         }
     }
     results.Init();
-    fn_802E30C8("crush: timeout %.0f (%.0f->%.0f at (%.0f->%.0f)", timeout, lbl_8043038C.speedA / 0.44444445f,
-                lbl_8043038C.speedB / 0.44444445f, lbl_8043038C.speedATime, lbl_8043038C.speedBTime);
+    DebugPrint("crush: timeout %.0f (%.0f->%.0f at (%.0f->%.0f)", timeout, gCrushTuningValues.speedA / 0.44444445f,
+                gCrushTuningValues.speedB / 0.44444445f, gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime);
 }
 
 inline void CrushResults::Reset(void) {
@@ -921,15 +921,15 @@ inline void CrushResults::Load(void) {
     SafeStrCopy(noBonusScore, "100", 0x14);
     SafeStrCopy(timeLeft, "50", 0x14);
     SafeStrCopy(finalScore, "150", 0x14);
-    fn_80130980(timeBonus, 0x14, 2, 75.0f);
-    fF0 = fn_80204CF0() + 1;
+    FormatTime(timeBonus, 0x14, 2, 75.0f);
+    fF0 = GetDifficultyLevel() + 1;
     fF4 = layout->Add("a_crush_finish.val", (int)(b));
-    sBonus = fn_80207848("pr_crushchal1.sfx", 1);
-    sNoBonus = fn_80207848("pr_crushchal1_nobonus.sfx", 1);
-    s1C = fn_80207848("pr_crushchal2.sfx", 1);
-    s24 = fn_80207848("pr_transition.sfx", 1);
-    s28 = fn_80207848("levelup.sfx", 1);
-    s2C = fn_80207848("timeout.sfx", 1);
+    sBonus = CreateSound2D("pr_crushchal1.sfx", 1);
+    sNoBonus = CreateSound2D("pr_crushchal1_nobonus.sfx", 1);
+    s1C = CreateSound2D("pr_crushchal2.sfx", 1);
+    s24 = CreateSound2D("pr_transition.sfx", 1);
+    s28 = CreateSound2D("levelup.sfx", 1);
+    s2C = CreateSound2D("timeout.sfx", 1);
 }
 
 template <class T> void FreeRef(T& r) {
@@ -954,19 +954,19 @@ void UpdateDashHelper(void);
 void FormatAndLayoutTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
 f32 fn_80147204(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
-s32 fn_80160A74(void);
+s32 GetPassingGrade(void);
 }  // extern "C"
 void UpdateContinueOverlay(void);
 extern "C" {
-void fn_80139318(ILayout* l, s32 tex, int car, f32 size);  // radar
-void fn_80147940(ILayout* l, Box* b, const char* art, int part);
-void fn_80147230(TextElem* e, const char* fmt, ...);
-void fn_801476C4(TextElem* e);
+void DrawRadar(ILayout* l, s32 tex, int car, f32 size);  // radar
+void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
+void DrawTextElementf(TextElem* e, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* e);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
 void fn_801475D0(ILayout* l, const char* name, const char* fmt, ...);
-void fn_8014784C(ILayout* l, const char* box, const char* set, int part);
+void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
 void fn_80130978(char* buf, int size, f32 v);
-f32 fn_801E7E18(void);
+f32 GetWorldTime(void);
 }  // extern "C"
 void UpdateScoreOverlays(int id, int score);
 extern "C" {
@@ -974,24 +974,24 @@ int vsprintf(char* buf, const char* fmt, va_list args);
 }
 
 extern "C" {
-int fn_801E866C(int view);
+int GetViewCar(int view);
 void fn_8018AF04(RaceCarRec* car);
-void fn_801E9DC4(s16* h);
+void ResetGroundHint(s16* h);
 f32 fn_801DCF48(int a, f32 x, f32 z);  // ground height
-void fn_801B7C8C(CarPlace* r, V2* pos, V2* dir);
+void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 f32 CalculateFrameTime(void);  // race time
 int fn_80161C38(void);
 int fn_80179650(void);
 }  // extern "C"
 int fn_80009C84(void);
 extern "C" {
-void fn_801CB5DC(int id, s32 total, s32 grade);
-void fn_801CB648(int id, int done, f32 t);
-int fn_80179630(int view);
-const char* fn_80131234(const char* key);  // localize
+void PushRaceScoreAndGrade(int id, s32 total, s32 grade);
+void RecordAwardRaceTime(int id, int done, f32 t);
+int GetPlayerCarIndex(int view);
+const char* GetLocalizedString(const char* key);  // localize
 }
 
-inline s32 CrushCar::Score(void) { return bonus + lbl_8043038C.pointsPerKill * (fC + f8); }
+inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (fC + f8); }
 
 inline void CrushMaster::Finish(f32 now) {
     int i;
@@ -1003,15 +1003,15 @@ inline void CrushMaster::Finish(f32 now) {
         }
         if (c->human) {
             s32 g = FindGradeForScore(c->Score());
-            fn_801CB5DC(i, c->Score(), g);
-            fn_801CB648(i, 1, c->bonus);
+            PushRaceScoreAndGrade(i, c->Score(), g);
+            RecordAwardRaceTime(i, 1, c->bonus);
         }
     }
     finishTime = now;
 }
 
 inline void CrushMaster::vf0C(void) {
-    f32 now = lbl_8055E3C8;
+    f32 now = gPhysicsTime;
     int i;
     if (!b2B8 && CalculateFrameTime() < 6.75f) {
         b2B8 = 1;
@@ -1023,11 +1023,11 @@ inline void CrushMaster::vf0C(void) {
         endTime = now + timeout;
     }
     for (i = 0; i < nCars; i++) {
-        if (cars[i].human && lbl_8043038C.infTurbo) {
-            fn_8017960C(i)->f25A0 = 0.0f;
+        if (cars[i].human && gCrushTuningValues.infTurbo) {
+            GetRaceCarRec(i)->f25A0 = 0.0f;
         }
         if (!cars[i].human && !cars[i].active) {
-            fn_8017960C(i)->f25A0 = 0.9f;
+            GetRaceCarRec(i)->f25A0 = 0.9f;
         }
     }
     if (!vf24()) {
@@ -1038,8 +1038,8 @@ inline void CrushMaster::vf0C(void) {
                 t174.Start();
             }
             b194 = 1;
-            SafeStrCopy(results.bB2, fn_80131234("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
-            SafeStrCopy(results.bC6, fn_80131234("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
+            SafeStrCopy(results.bB2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
+            SafeStrCopy(results.bC6, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
             SafeStrCopy(results.complete, "", 0x14);
         }
         {
@@ -1047,16 +1047,16 @@ inline void CrushMaster::vf0C(void) {
             left = 0.0f > left ? 0.0f : left;
             f32 mag = __fabs(left);
             if (mag <= __float_epsilon[0] && AliveAI() > 0) {
-                SafeStrCopy(results.complete, fn_80131234("ResultsOverlay:TIMED_OUT"), 0x14);
+                SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
                 SafeStrCopy(results.bB2, "", 0x14);
                 SafeStrCopy(results.bC6, "", 0x14);
                 Finish(now);
             }
         }
     } else if (!t17C.Running()) {
-        CrushCar* c = &cars[fn_80179630(0)];
+        CrushCar* c = &cars[GetPlayerCarIndex(0)];
         int kills = c->f8 + c->fC;
-        results.Update(c->Score(), lbl_8043038C.pointsPerKill * kills, c->bonus);
+        results.Update(c->Score(), gCrushTuningValues.pointsPerKill * kills, c->bonus);
     }
 }
 
@@ -1088,7 +1088,7 @@ inline int CrushMaster::vf20(int car) const {
     const CrushCar* c = &cars[car];
     int r = c->active;
     if (r) {
-        r = !NearZero(Max0(TimeLeft(lbl_8055E3C8)));
+        r = !NearZero(Max0(TimeLeft(gPhysicsTime)));
     }
     return r;
 }
@@ -1103,7 +1103,7 @@ static inline void SpotDst(ValVec3* dst, const ValVec3* p) {
     V2 c;
     c.x = p->x;
     c.y = p->z;
-    V2 np = (const V2&)fn_80171FF0(&c, 99, 15.0f, 5.0f);
+    V2 np = (const V2&)FindClearCrushSpot(&c, 99, 15.0f, 5.0f);
     dst->x = np.x;
     dst->y = 0.0f;
     dst->z = np.y;
@@ -1132,10 +1132,10 @@ inline void CrushMaster::vfA8(int car, int b) {
         V2 to;
         V2 d;
         V2 fwd;
-        rec = fn_8017960C(car);
+        rec = GetRaceCarRec(car);
         fn_8018AF04(rec);
         r.hint = -1;
-        fn_801E9DC4(&r.hint);
+        ResetGroundHint(&r.hint);
         r.unk3C = 0;
         pos = (ValVec3*)&rec->mtx.pos;
         r.place = *(ValMatrix*)&rec->mtx;
@@ -1144,12 +1144,12 @@ inline void CrushMaster::vfA8(int car, int b) {
         r.vel.z = 0.0f;
         at.x = rec->mtx.pos.x;
         at.y = rec->mtx.pos.z;
-        if (fn_802B04D4(pos) || !fn_80171E3C(at)) {
+        if (IsOverWater(pos) || !IsCrushPositionClear(at)) {
             {
                 SpotDst(&dst, pos);
             }
             jump = 0;
-            if (fn_802B04D4(pos) && !fn_80171DE4(&at)) {
+            if (IsOverWater(pos) && !IsInCrushForbiddenZone(&at)) {
                 jump = 1;
             }
             if (jump) {
@@ -1177,7 +1177,7 @@ inline void CrushMaster::vfA8(int car, int b) {
                 d.x = dst.x - at.x;
                 d.y = dst.z - at.y;
                 NormV2(&d);
-                fn_801B7C8C(&r, &to, &d);
+                PlaceCarOnGround(&r, &to, &d);
                 r.place.origin.y += 3.0f;
                 TScale(&r.vel, &r.place.basis[2], 8.888889f);
             }
@@ -1185,7 +1185,7 @@ inline void CrushMaster::vfA8(int car, int b) {
             fwd.x = rec->mtx.rot.z.x;
             fwd.y = rec->mtx.rot.z.z;
             NormV2(&fwd);
-            fn_801B7C8C(&r, &at, &fwd);
+            PlaceCarOnGround(&r, &at, &fwd);
         }
         rec->SetState((const BodyState*)&r);  // slot 0x54
     }
@@ -1210,8 +1210,8 @@ inline void CrushMaster::vf44(void) {
         int n = GetHumanPlayerCount();
         int i;
         for (i = 0; i < n; i++) {
-            if (i != fn_801E866C(-1) && vf20(i)) {
-                fn_8017248C(i);
+            if (i != GetViewCar(-1) && vf20(i)) {
+                DrawCarArrowMarker(i);
             }
         }
     }
@@ -1225,7 +1225,7 @@ inline int CrushMaster::vfA0(Respawn* out, int idx, int c) {
         d.x = p->x * k;
         d.y = p->y * k;
         NormV2(&d);
-        fn_801B7C8C(out, p, &d);
+        PlaceCarOnGround(out, p, &d);
         out->mode = 2;
         out->unk48 = 0;
         out->unk4C = 0;
@@ -1274,52 +1274,52 @@ inline void CrushMaster::DrawKills(int car) const {
         if (!killed) {
             b.color.all = 0x66FFFFFF;
         }
-        fn_80147940(layout.p, &b, "star_art", 0);
+        DrawLayoutArtPart(layout.p, &b, "star_art", 0);
         if (cc->f10[i]) {
             V2 save = b.pos;
             b.pos.x += 5.0f;
             b.pos.y += 4.0f;
-            fn_80147940(layout.p, &b, "star_art", 0);
+            DrawLayoutArtPart(layout.p, &b, "star_art", 0);
             b.pos = save;
         }
-        pts = killed ? lbl_8043038C.pointsPerKill * (cc->f10[i] + 1) : 0;
+        pts = killed ? gCrushTuningValues.pointsPerKill * (cc->f10[i] + 1) : 0;
         if (pts) {
             TextElem t = *col;
             f32 xv = b.pos.x;
             f32 yv = b.pos.y;
             t.pos.x = xv + b.w / 2.0f;
             t.pos.y = yv + b.h / 2.0f;
-            fn_80147230(&t, "%d", pts);
+            DrawTextElementf(&t, "%d", pts);
         }
     }
 }
 
 inline void CrushMaster::vf4C(int view) const {
-    int car = fn_801E866C(view);
+    int car = GetViewCar(view);
     int radar = 1;
-    if (!lbl_8043038C.alwaysRadar && !IsTurboButtonPressed(view)) {
+    if (!gCrushTuningValues.alwaysRadar && !IsTurboButtonPressed(view)) {
         radar = 0;
     }
     if (layout.p) {
         char buf[0x20];
         if (radar && vf20(car)) {
             f32 range = 140.0f;
-            fn_80139318(layout.p, radarTex, car, range);
+            DrawRadar(layout.p, radarTex, car, range);
         }
         DrawKills(car);
         {
-            if (lbl_8043038C.timeInSeconds) {
-                f32 left = endTime - fn_801E7E18();
+            if (gCrushTuningValues.timeInSeconds) {
+                f32 left = endTime - GetWorldTime();
                 left = 0.0f > left ? 0.0f : left;
-                fn_801345D8(buf, 0x20, "%.0f", left);
+                SafeSprintf(buf, 0x20, "%.0f", left);
             } else {
-                f32 left = endTime - fn_801E7E18();
+                f32 left = endTime - GetWorldTime();
                 left = 0.0f > left ? 0.0f : left;
                 fn_80130978(buf, 0x20, left);
             }
             if (AliveAI() > 0) {
                 fn_801475D0(layout.p, "timer", "%s", buf);
-                fn_8014784C(layout.p, "stop_watch_art", "stop_watch_artset", 0);
+                DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
             }
         }
         if (t184.Running()) {
@@ -1335,7 +1335,7 @@ inline void CrushMaster::vf4C(int view) const {
             UpdateTextElementFormat(layout.p, "player_wins_msg_0", "player_wins_msg", Ease(t174.Progress()), 0);
         }
     }
-    UpdateScoreOverlays(fn_801E866C(view), lbl_8043038C.pointsPerKill * (cars[car].fC + cars[car].f8));
+    UpdateScoreOverlays(GetViewCar(view), gCrushTuningValues.pointsPerKill * (cars[car].fC + cars[car].f8));
 }
 
 static inline void UpdateTextElementFormat(ILayout* l, const char* from, const char* to, f32 t, const char* fmt, ...) {
@@ -1356,9 +1356,9 @@ static inline void UpdateTextElementFormat(ILayout* l, const char* from, const c
         if (strlen(buf) >= 0x80) {
             fn_802E317C(" oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        fn_80147230(&e, "%s", buf);
+        DrawTextElementf(&e, "%s", buf);
     } else {
-        fn_801476C4(&e);
+        DrawTextElemDefault(&e);
     }
 }
 
@@ -1369,7 +1369,7 @@ inline f32 CrushMaster::vf38(void) { return 7.75f; }
 inline int CrushMaster::vf64(void) { return 1; }
 
 inline int CrushMaster::vf5C(int p) const {
-    fn_801E866C(p);
+    GetViewCar(p);
     if (t17C.Running()) {
         vf4C(p);
     } else {
@@ -1396,7 +1396,7 @@ inline int CrushMaster::vf8C(int p, int key) {
         }
         r = 1;
     } else if (results.Active()) {
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         if (results.state == 1 && !results.noBonus && results.start > 0.0f && now - results.start < 1.0f) {
             results.noBonus = 1;
             if (results.layout) {
@@ -1406,7 +1406,7 @@ inline int CrushMaster::vf8C(int p, int key) {
             Stop(results.sNoBonus);
             Stop(results.s28);
             Stop(results.s2C);
-            results.start = lbl_8055E3C8 - 1.0f;
+            results.start = gPhysicsTime - 1.0f;
             results.b8 = 0;
         }
         r = 1;
@@ -1420,7 +1420,7 @@ static inline void Blend(const TextElem* a, const TextElem* b, const char* text,
 static inline f32 Width(TextElem* e, const char* text) { return fn_80147204(e, text); }
 
 inline int CrushMaster::vf3C(int view) {
-    f32 t = fn_801E7E3C()->time;
+    f32 t = GetRaceProgress()->time;
     f32 end0 = 6.75f;
     f32 in0 = end0 - 0.8f;
     f32 full0 = in0 - 0.3f;
@@ -1437,11 +1437,11 @@ inline int CrushMaster::vf3C(int view) {
             f32 k = Lerp(0.0f, 1.0f, Clamp01((t - in0) / (full0 - in0)));
             TextElem* body = layout.p->Find("star_body_0");
             TextElem* denom = layout.p->Find("star_body_1");
-            UpdateScoreOverlays(fn_801E866C(view), 0);
+            UpdateScoreOverlays(GetViewCar(view), 0);
             if (h0 && h1 && body && denom) {
                 char buf[0x14];
-                Blend(h0, h1, fn_80131234("PreRaceOverlay:STARS_NEEDED"), Ease(k));
-                FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(fn_80160A74()));
+                Blend(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
+                FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 {
                     TextElem e = *body;
                     e.pos.x -= 0.5f * Width(&e, buf);
@@ -1453,15 +1453,15 @@ inline int CrushMaster::vf3C(int view) {
             f32 k;
             TextElem* body;
             TextElem* timer;
-            fn_8014784C(layout.p, "stop_watch_art", "stop_watch_artset", 0);
+            DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
             k = Lerp(0.0f, 1.0f, Clamp01((t - in1) / (full1 - in1)));
             body = layout.p->Find("time_body_0");
             timer = layout.p->Find("timer");
             if (h0 && h1 && body && timer) {
                 char buf[0x14];
-                Blend(h0, h1, fn_80131234("PreRaceOverlay:TIME_LIMIT"), Ease(k));
+                Blend(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
                 {
-                    f32 left = endTime - fn_801E7E18();
+                    f32 left = endTime - GetWorldTime();
                     left = 0.0f > left ? 0.0f : left;
                     fn_80130978(buf, sizeof(buf), left);
                 }
@@ -1493,7 +1493,7 @@ static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 a1, f32 a0)
     V2 tgt;
     int tries = 19;
     do {
-        RaceCarRec* rec = fn_8017960C(car);
+        RaceCarRec* rec = GetRaceCarRec(car);
         V2 pos;
         V2 dir;
         pos.x = rec->mtx.pos.x;
@@ -1508,12 +1508,12 @@ static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 a1, f32 a0)
                 dir.y *= k;
             }
         }
-        Rotate(&dir, fn_80129DC4(3, DegToRad(a0), DegToRad(a1)));
+        Rotate(&dir, GetRandomFloatInRange(3, DegToRad(a0), DegToRad(a1)));
         tgt.x = rec->mtx.pos.x;
         tgt.y = rec->mtx.pos.z;
         tgt.x += dir.x;
         tgt.y += dir.y;
-        if (fn_80171EF8(&pos, &tgt)) {
+        if (IsCrushPathClear(&pos, &tgt)) {
             break;
         }
         a0 -= 10.0f;
@@ -1528,7 +1528,7 @@ static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 a1, f32 a0)
     t->x = tgt.x;
     t->y = tgt.y;
     t->speed = speed;
-    t->until = dur + lbl_8055E3C8;
+    t->until = dur + gPhysicsTime;
 }
 
 inline int CrushSubTaskMgr::vf0C(V2* pos, f32* speed, int car, int d, u32* flags) {
@@ -1542,7 +1542,7 @@ inline int CrushSubTaskMgr::vf0C(V2* pos, f32* speed, int car, int d, u32* flags
 
 template <class O, class A, class D> static inline void CrushAhead(O* o, const A* a, const D* d, f32 k) { o->x = a->x + d->x * k; o->y = a->y + d->y * k; o->z = a->z + d->z * k; }  /* Helper name unproven */
 inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, int d, u32* flags) {
-    RaceCarRec* rec = fn_8017960C(car);
+    RaceCarRec* rec = GetRaceCarRec(car);
     ValVec3 p;
     CrushAhead(&p, &rec->mtx.pos, &rec->mtx.rot.z, 50.0f);
     pos->x = p.x;
@@ -1563,7 +1563,7 @@ static inline void PickSide(CrushTarget* t, int i) {
         a0 = 0.0f;
         a1 = 20.0f;
     }
-    PickTarget(t, i, CalculateSpeedInterpolation(lbl_8055E3C8), a1, a0);
+    PickTarget(t, i, CalculateSpeedInterpolation(gPhysicsTime), a1, a0);
 }
 
 inline void CrushSubTaskMgr::vf24(void) {
@@ -1589,18 +1589,18 @@ static inline void SetD(V2* o, f32 x, f32 y) {
 
 static inline void Retarget(CrushTarget* t, int i) {
     V2 here;
-    RaceCarRec* rec = fn_8017960C(i);
+    RaceCarRec* rec = GetRaceCarRec(i);
     here.x = rec->mtx.pos.x;
     here.y = rec->mtx.pos.z;
-    if (fn_80171E3C(here)) {
-        f32 now = lbl_8055E3C8;
+    if (IsCrushPositionClear(here)) {
+        f32 now = gPhysicsTime;
         PickTarget(t, i, CalculateSpeedInterpolation(now), 20.0f, -20.0f);
     } else {
-        V2 p = fn_80171FF0(&here, 10, 5.0f, 5.0f);
+        V2 p = FindClearCrushSpot(&here, 10, 5.0f, 5.0f);
         t->x = p.x;
         t->y = p.y;
         t->speed = 17.777779f;
-        t->until = 5.0f + lbl_8055E3C8;
+        t->until = 5.0f + gPhysicsTime;
     }
 }
 
@@ -1609,13 +1609,13 @@ inline void CrushSubTaskMgr::vf20(void) {
     for (i = 0; i < nCars; i++) {
         CrushTarget* t = &targets[i];
         if (master->vf20(i)) {
-            RaceCarRec* rec = fn_8017960C(i);
+            RaceCarRec* rec = GetRaceCarRec(i);
             V2 pos;
             V2 d;
             pos.x = rec->mtx.pos.x;
             pos.y = rec->mtx.pos.z;
             SetD(&d, pos.x - t->x, pos.y - t->y);
-            if (d.x * d.x + d.y * d.y < RadSq() || lbl_8055E3C8 > t->until) {
+            if (d.x * d.x + d.y * d.y < RadSq() || gPhysicsTime > t->until) {
                 Retarget(t, i);
             }
         }
@@ -1633,13 +1633,13 @@ static inline void Punt(int a, int victim) {
     RaceCarRec* ka;
     RaceCarRec* v;
     f32 len;
-    ka = fn_8017960C(a);
+    ka = GetRaceCarRec(a);
     f32 xv = ka->mtx.rot.z.x;
     f32 ahead = 50.0f;
     tgt.x = ka->mtx.pos.x + xv * ahead;
     tgt.y = ka->mtx.pos.y + ka->mtx.rot.z.y * ahead;
     tgt.z = ka->mtx.pos.z + ka->mtx.rot.z.z * ahead;
-    v = fn_8017960C(victim);
+    v = GetRaceCarRec(victim);
     imp.x = tgt.x - v->mtx.pos.x;
     imp.y = tgt.y - v->mtx.pos.y;
     imp.z = tgt.z - v->mtx.pos.z;
@@ -1688,8 +1688,8 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
                 f32 now;
                 m->t184.Clear();
                 GetDeityCarByIndex(victim)->Hold(a);
-                fn_80171D94(victim);
-                now = lbl_8055E3C8;
+                DetachAllWheels(victim);
+                now = gPhysicsTime;
                 m->cars[victim].active = 0;
                 m->cars[victim].f18 = now;
                 m->t17C.Start();

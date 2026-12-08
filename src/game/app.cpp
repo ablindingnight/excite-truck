@@ -40,21 +40,21 @@ void LoadTimerInit(void);
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 
-void fn_802E2CFC(void* time);
-void fn_80129C80(int id, u32 seed_hi, u32 seed_lo);
-int fn_80129D18(int id, int range);
+void GetCurrentDate(void* time);
+void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);
+int RandomInt(int id, int range);
 int fn_80278A1C(const char* movie);
 
-const char* fn_80130390(void);
-void fn_8012DDA8(const char* res);
-void fn_8012E498(const char* res);
-void fn_8012E81C(const char* res);
+const char* GetLanguageResName(void);
+void QueueResourceSet(const char* res);
+void ReleaseResourceSet(const char* res);
+void WaitForResourceSet(const char* res);
 
-void fn_802E2C20(void);
+void GetMilliseconds(void);
 void LoadOptionsFile(void);
-void fn_802C2AA8(int);
+void InitVideo(int);
 void fn_80127464(void);
 void InitializeSoundManager(void);
 void InitializeUIDrawingContext(void);
@@ -66,11 +66,11 @@ void InitializeLeagueData(void);
 void LoadDebugGeometry(void);
 void fn_80141454(void);
 void RegisterCareerCallbacks(void);
-void fn_8021031C(void);
+void RegisterTrackMusicSaveData(void);
 void fn_801AED54(void);
 void fn_802789A8(void);
 void fn_8020CA30(void);
-void fn_80211F44(void);
+void UIBegin(void);
 void fn_802E986C(void (*)(int));
 void fn_802E9870(void (*)(struct CardTask*));
 void fn_802E9874(void (*)(void));
@@ -79,32 +79,32 @@ void fn_802E987C(void (*)(void));
 void fn_802E9880(void (*)(void));
 void fn_802E9884(void (*)(void));
 void fn_802E9888(void (*)(void));
-void fn_8023E7A8(int status);
+void ShowMemCardStatus(int status);
 struct CardTask;
 void InitializeSaveMenu(CardTask* task);
-void fn_8023F0E8(void);
-void fn_8023F4B8(void);
-void fn_8023F694(void);
-void fn_8023EEF8(void);
-void fn_8023F2C4(void);
-void fn_8023ED30(void);
+void ShowFormatMemCardDialog(void);
+void ShowSaveToCardPrompt(void);
+void ShowOverwriteSaveDialog(void);
+void ShowOutOfRoomDialog(void);
+void ShowMemoryCardNotFoundDialog(void);
+void ShowSettingsCorruptDialog(void);
 void fn_802789AC(void);
 void ClearInputBuffer(void);
 
 void fn_8020A634(void);
-void fn_80211F4C(void);
+void UIEnd(void);
 void fn_8020CA34(void);
 void fn_802789B0(void);
 void HandleAppShutdown(void);
 void fn_80141458(void);
 void CleanupGraphicsResources(void);
-void fn_80137BE4(void);
-void fn_8023243C(void);
+void FreeLeagues(void);
+void FreeEscSequences(void);
 void ResetLanguageData(void);
 void fn_80245124(void);
 void CleanupUIResources(void);
-void fn_802063D8(void);
-void fn_802C2B18(void);
+void ShutdownSound(void);
+void ShutdownVideo(void);
 void CheckForLeakedCallbacks(void);
 void fn_8000D878(void);
 
@@ -113,13 +113,13 @@ void fn_80265D48(void);
 void fn_80129BD4(void);
 void fn_801E78A0(void);
 void RunModelTextureViewer(void);
-void fn_8023B6B0(void);
+void RunFrontEnd(void);
 void CleanUpResources(void);
 void fn_80265D4C(void);
 
 void fn_80127434(void);
-void fn_8023D7CC(void);
-void fn_8023D70C(void);
+void ResetAllControls(void);
+void InitDrivingOptions(void);
 void PlayMusicTrack(void);
 void GameDoEve(int eve, int track);
 }
@@ -144,7 +144,7 @@ int lbl_80558900 = 2;
 const char* lbl_8055890C = "winky";
 UnkStatic123 lbl_8034EC40;
 UnkStatic7F lbl_8055D32C;
-char lbl_8034EC58[0x20];
+char gDirectToTrackName[0x20];
 
 // Plays the logos, then one of the attract movies picked from the clock.
 void PlayAttractMovie(void) {
@@ -154,9 +154,9 @@ void PlayAttractMovie(void) {
     };
     GameTime t;
 
-    fn_802E2CFC(&t);
-    fn_80129C80(6, (t.c << 8) & (t.d ^ t.b * 3600), (t.d << 8) & (t.c * 60 ^ t.a * 43200));
-    int idx = fn_80129D18(6, 10);
+    GetCurrentDate(&t);
+    SeedRandomGenerator(6, (t.c << 8) & (t.d ^ t.b * 3600), (t.d << 8) & (t.c * 60 ^ t.a * 43200));
+    int idx = RandomInt(6, 10);
     if (fn_80278A1C("logos.pss")) {
         fn_80278A1C(movies[idx]);
     }
@@ -164,34 +164,34 @@ void PlayAttractMovie(void) {
 
 const char* ResolveResName(const char* name) {
     if (name == lbl_8055890C) {
-        return fn_80130390();
+        return GetLanguageResName();
     }
     return name;
 }
 
-const char* lbl_802FAFA0[] = {
+const char* gAppResources[] = {
     "genesis.res", lbl_8055890C, "common.res", "race.res", "uibig.res",
     "ghostcar.res", "hobbyset.res", "part.res", "mcbanner.res", NULL,
 };
 
 void LoadResidentRes(void) {
-    for (const char** p = lbl_802FAFA0; *p != NULL; p++) {
-        fn_8012DDA8(ResolveResName(*p));
+    for (const char** p = gAppResources; *p != NULL; p++) {
+        QueueResourceSet(ResolveResName(*p));
     }
 }
 
 void FreeResidentRes(void) {
-    for (const char** p = lbl_802FAFA0; *p != NULL; p++) {
-        fn_8012E498(ResolveResName(*p));
+    for (const char** p = gAppResources; *p != NULL; p++) {
+        ReleaseResourceSet(ResolveResName(*p));
     }
 }
 
 void AppInit(void) {
-    fn_802E2C20();
+    GetMilliseconds();
     LoadResidentRes();
-    fn_8012E81C("genesis.res");
+    WaitForResourceSet("genesis.res");
     LoadOptionsFile();
-    fn_802C2AA8(lbl_80558900);
+    InitVideo(lbl_80558900);
     fn_80127464();
     fn_80127464();
     InitializeSoundManager();
@@ -202,7 +202,7 @@ void AppInit(void) {
     LoadTimerInit();
     LoadTimerBegin("app_begin", 1, 1, 12538.0f);
     fn_80127464();
-    fn_8012E81C("common.res");
+    WaitForResourceSet("common.res");
     LoadEscapeSequenceData();
     InitializeLeagueData();
     DriverInit();
@@ -218,7 +218,7 @@ void AppInit(void) {
     FlagsInit();
     fn_80141454();
     RegisterCareerCallbacks();
-    fn_8021031C();
+    RegisterTrackMusicSaveData();
     fn_801AED54();
     RepInit();
     UnlocksInit();
@@ -226,15 +226,15 @@ void AppInit(void) {
     fn_8020CA30();
     fn_80127464();
     LoadingInitHook();
-    fn_80211F44();
-    fn_802E986C(fn_8023E7A8);
+    UIBegin();
+    fn_802E986C(ShowMemCardStatus);
     fn_802E9870(InitializeSaveMenu);
-    fn_802E9874(fn_8023F0E8);
-    fn_802E9878(fn_8023F4B8);
-    fn_802E987C(fn_8023F694);
-    fn_802E9884(fn_8023EEF8);
-    fn_802E9880(fn_8023F2C4);
-    fn_802E9888(fn_8023ED30);
+    fn_802E9874(ShowFormatMemCardDialog);
+    fn_802E9878(ShowSaveToCardPrompt);
+    fn_802E987C(ShowOverwriteSaveDialog);
+    fn_802E9884(ShowOutOfRoomDialog);
+    fn_802E9880(ShowMemoryCardNotFoundDialog);
+    fn_802E9888(ShowSettingsCorruptDialog);
     fn_802789AC();
     fn_80127464();
     ClearInputBuffer();
@@ -248,7 +248,7 @@ void AppShutdown(void) {
     fn_802E9878(NULL);
     fn_802E9874(NULL);
     fn_802E986C(NULL);
-    fn_80211F4C();
+    UIEnd();
     LoadingShutdownHook();
     fn_8020CA34();
     fn_802789B0();
@@ -263,14 +263,14 @@ void AppShutdown(void) {
     RaceShutdown();
     CleanupGraphicsResources();
     DriverShutdown();
-    fn_80137BE4();
-    fn_8023243C();
+    FreeLeagues();
+    FreeEscSequences();
     LoadTimerShutdown();
     ResetLanguageData();
     fn_80245124();
     CleanupUIResources();
-    fn_802063D8();
-    fn_802C2B18();
+    ShutdownSound();
+    ShutdownVideo();
     CheckForLeakedCallbacks();
     FreeResidentRes();
     fn_8000D878();
@@ -304,7 +304,7 @@ void AppMain(void) {
     fn_80265D48();
     fn_80129BD4();
     AppInit();
-    fn_802E30C8("AppMain is 0x%x", AppMain);
+    DebugPrint("AppMain is 0x%x", AppMain);
     if (OptGxTest()) {
         fn_801E78A0();
     } else if (OptModelTest()) {
@@ -314,7 +314,7 @@ void AppMain(void) {
     } else if (OptDirectToTrack()) {
         DirectToTrackDefault();
     } else {
-        fn_8023B6B0();
+        RunFrontEnd();
     }
     AppShutdown();
     CleanUpResources();
@@ -323,7 +323,7 @@ void AppMain(void) {
 
 // Name of the contest/eve/track to jump straight into ("$name"/"@name" picks a contest).
 void SetDirectToTrackName(const char* name) {
-    SafeStrCopy(lbl_8034EC58, name, sizeof(lbl_8034EC58));
+    SafeStrCopy(gDirectToTrackName, name, sizeof(gDirectToTrackName));
 }
 
 int FindContest(int* out_track, int* out_eve, const char* name) {
@@ -384,37 +384,37 @@ int DirectToTrack(const char* name) {
     int found;
 
     fn_80127434();
-    fn_8023D7CC();
-    fn_8023D70C();
+    ResetAllControls();
+    InitDrivingOptions();
     {
         FlagGuard guard;
         int eve = 0;
         int track = GetNumTracks();
 
-        if (lbl_8034EC58[0] == '$' || lbl_8034EC58[0] == '@') {
-            found = FindContest(&track, &eve, lbl_8034EC58 + 1);
+        if (gDirectToTrackName[0] == '$' || gDirectToTrackName[0] == '@') {
+            found = FindContest(&track, &eve, gDirectToTrackName + 1);
             if (!found) {
-                fn_802E30C8("direct_to_track: Can't find contest named \"%s\"", lbl_8034EC58 + 1);
+                DebugPrint("direct_to_track: Can't find contest named \"%s\"", gDirectToTrackName + 1);
             }
-        } else if (lbl_8034EC58[0] != '\0') {
-            found = FindTrack(&track, &eve, lbl_8034EC58);
+        } else if (gDirectToTrackName[0] != '\0') {
+            found = FindTrack(&track, &eve, gDirectToTrackName);
             if (!found) {
-                fn_802E30C8("direct_to_track: Can't find eve at track \"%s\"", lbl_8034EC58);
+                DebugPrint("direct_to_track: Can't find eve at track \"%s\"", gDirectToTrackName);
             }
         } else {
             found = FindEve(&track, &eve, name);
             if (!found) {
-                fn_802E30C8("direct_to_track: Can't find eve named \"%s\"", name);
+                DebugPrint("direct_to_track: Can't find eve named \"%s\"", name);
             }
         }
 
         if (found) {
             PlayMusicTrack();
             GameDoEve(track, eve);
-        } else if (lbl_8034EC58[0] != '\0') {
-            fn_802E30C8("no eves for \"%s\"", lbl_8034EC58);
+        } else if (gDirectToTrackName[0] != '\0') {
+            DebugPrint("no eves for \"%s\"", gDirectToTrackName);
         } else {
-            fn_802E30C8("no eves are called \"%s\"", name);
+            DebugPrint("no eves are called \"%s\"", name);
         }
     }
     return 0;

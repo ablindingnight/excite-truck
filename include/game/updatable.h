@@ -6,11 +6,11 @@
 #include "game/common.h"
 
 class Updatable;
-extern "C" void fn_801D0DDC(Updatable* u);  // register (updlist.cpp)
+extern "C" void RegisterUpdatable(Updatable* u);  // register (updlist.cpp)
 
 class Updatable {
 public:
-    Updatable(void) { fn_801D0DDC(this); }
+    Updatable(void) { RegisterUpdatable(this); }
     virtual ~Updatable(void);
     virtual void vf0C(void) = 0;
     virtual void vf10(void) = 0;

@@ -3,19 +3,19 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_801D0DDC(class Updatable* u);  // register
-void fn_801D0DFC(void);                // unregister
+void RegisterUpdatable(class Updatable* u);  // register
+void DecrementUpdatableCount(void);                // unregister
 }
 
 #include "game/updatable.h"
 
-inline Updatable::~Updatable(void) { fn_801D0DFC(); }
+inline Updatable::~Updatable(void) { DecrementUpdatableCount(); }
 
 class Drawable;
 
 static Drawable* lbl_80438858[16];
 ModuleTag lbl_8055E8F0;
-s32 lbl_8055E8F8;
+s32 gCarElemCount;
 s32 lbl_8055E8FC;
 
 #include "game/drawable.h"

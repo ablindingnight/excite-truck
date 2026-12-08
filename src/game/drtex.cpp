@@ -26,17 +26,17 @@ void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
 // GXCITexFmt: the SDK's.
 u32 __cvt_fp2unsigned(double v);
-void fn_801282EC(int align);
-void fn_801282F4(void);
-void* fn_801284E8(const char* tag, u32 size);
-void fn_80128658(void* p);
+void SetMemAlignment(int align);
+void UseMem2ForNextAlloc(void);
+void* MemAllocType1(const char* tag, u32 size);
+void MemFreeType1(void* p);
 void fn_802CFEEC(void);
 void fn_802CFF50(void);
 void fn_802CFF5C(u32 flags);
 void SetBlendMode(u32 zhint);
 void fn_802D2614(void);
-void fn_802D6C68(void);
-void fn_802E30C8(const char* fmt, ...);
+void ResetVertexFormatState(void);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
 }
 
@@ -87,7 +87,7 @@ GXTex* lbl_8055FE18;  // bound base texture
 GXTex* lbl_8055FE1C;  // bound envmap
 GXTex* lbl_8055FE20;  // bound lightmap
 GXTex* lbl_8055FE24;  // render target
-GXTex* lbl_8055FE28;  // texture table
+GXTex* gGxTextureList;  // texture table
 
 
 static inline u8 MipMapped(s32 n) { return n > 2; }
@@ -95,17 +95,17 @@ static inline u8 MipMapped(s32 n) { return n > 2; }
 extern "C" {
 
 void DumpTextureInfo(void) {
-    fn_802E30C8(" === DUMPING TEXTURES ===");
+    DebugPrint(" === DUMPING TEXTURES ===");
     for (int i = 0; i < 450; i++) {
-        GXTex* t = &lbl_8055FE28[i];
+        GXTex* t = &gGxTextureList[i];
         if (t->used) {
-            fn_802E30C8("%3d: %-32s (%d x %d)", i, t, GXGetTexObjWidth((const GXTexObj*)&t->obj), GXGetTexObjHeight((const GXTexObj*)&t->obj));
+            DebugPrint("%3d: %-32s (%d x %d)", i, t, GXGetTexObjWidth((const GXTexObj*)&t->obj), GXGetTexObjHeight((const GXTexObj*)&t->obj));
         }
     }
 }
 
 GXTex* AllocateTextureSlot(const char* name) {
-    GXTex* t = lbl_8055FE28;
+    GXTex* t = gGxTextureList;
     for (int i = 0; i < 450; i++, t++) {
         if (!t->used) {
             memset(t, 0, sizeof(GXTex));
@@ -121,7 +121,7 @@ GXTex* AllocateTextureSlot(const char* name) {
 void ReleaseTexture(GXTex* t) {
     t->used = 0;
     if (t->heap) {
-        fn_80128658(t->heap);
+        MemFreeType1(t->heap);
         t->heap = 0;
     }
 }
@@ -185,7 +185,7 @@ void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
 
 static inline u16 To565(const u8* c) { return (c[0] << 8 & 0xF800) | (c[1] << 3 & 0x7E0) | ((c[2] & 0xF8) >> 3); }
 
-void fn_802D78D4(u16* rgb, u16* alpha, const u32* pal, int n) {
+void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
     for (int i = 0; i < n; i++) {
         union {
             u32 word;
@@ -220,14 +220,14 @@ GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
     SafeStrCopy(t->name, name, 32);
     int n = ci4 ? 16 : 256;
     u32* pal = d->data->pal;
-    fn_801282EC(0x20);
+    SetMemAlignment(0x20);
     t->lut = new ("lut_data") u16[n];
-    fn_801282EC(0x20);
+    SetMemAlignment(0x20);
     t->lut2 = new ("alpha_lut_data") u16[n];
     t->hasAlpha = 1;
     t->srcPal = pal;
     t->lutSize = n * 2;
-    fn_802D78D4(t->lut, t->lut2, pal, n);
+    ConvertPaletteTo565Alpha(t->lut, t->lut2, pal, n);
     DCFlushRange((const void*)t->lut, (u32)t->lutSize);
     GXInitTlutObj((GXTlutObj*)&t->tlut, (void*)t->lut, (GXTlutFmt)1, (u16)n);
     t->lut2Size = n * 2;
@@ -266,9 +266,9 @@ GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     u32 size = GXGetTexBufferSize((u16)w, (u16)h, (u32)fmt, (GXBool)0, (u8)1);
     void* data;
     if (d->mode == 3) {
-        fn_801282F4();
-        fn_801282EC(0x80);
-        data = fn_801284E8("gc:rendertarget", size);
+        UseMem2ForNextAlloc();
+        SetMemAlignment(0x80);
+        data = MemAllocType1("gc:rendertarget", size);
         t->heap = data;
     } else {
         data = d->data->tex;
@@ -333,7 +333,7 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
     GXInitTexObj((GXTexObj*)&t->obj, (void*)data, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)1, (GXTexWrapMode)1, (GXBool)mip);
     s32 lods = d->lods;
     if (mip && strcasecmp(t->name, "gen_waterd.tex") == 0) {
-        fn_802E30C8("tex: hacking mips for %s", t);
+        DebugPrint("tex: hacking mips for %s", t);
         lods = 4;
     }
     if (mip) {
@@ -367,7 +367,7 @@ void fn_802D81C4(GXTexDesc* d, const char*) {
         SwapWordV(&pal[i]);
     }
     int row = w / 2;
-    fn_801282EC(0x20);
+    SetMemAlignment(0x20);
     u8* tmp = new ("tmp_tx8") u8[row * h];
     memcpy(tmp, tex, row * h);
     // Copied into GX 8x8 CI4 tiles. y and x are this function's locals (as inline locals they were coloured first).
@@ -384,7 +384,7 @@ void fn_802D81C4(GXTexDesc* d, const char*) {
 // a named `int tw` is numbered below the loop's strength-reduction values and takes the wrong register.
 static inline int TilesAcross(int w) { return w / 8; }
 
-void fn_802D86BC(GXTexDesc* d, const char*) {
+void SwizzlePal8Texture(GXTexDesc* d, const char*) {
     TexImage* img = d->data;
     s32 w = d->w;
     s32 h = d->h;
@@ -393,7 +393,7 @@ void fn_802D86BC(GXTexDesc* d, const char*) {
     for (int i = 0; i < 256; i++) {
         SwapWordV(&pal[i]);
     }
-    fn_801282EC(0x20);
+    SetMemAlignment(0x20);
     u8* tmp = new ("pal8_tmp") u8[w * h];
     memcpy(tmp, tex, w * h);
     // Rows read by index (retail re-derives src + y*w + x for the unrolled remainder; a walking pointer carries over).
@@ -450,15 +450,15 @@ void InitializeTextureArray(void) {
     lbl_8055FE20 = 0;
     lbl_8055FE1C = 0;
     lbl_8055FE18 = 0;
-    lbl_8055FE28 = (GXTex*)new ("texture_list") u8[450 * sizeof(GXTex)];
+    gGxTextureList = (GXTex*)new ("texture_list") u8[450 * sizeof(GXTex)];
     for (int i = 0; i < 450; i++) {
-        memset(&lbl_8055FE28[i], 0, sizeof(GXTex));
+        memset(&gGxTextureList[i], 0, sizeof(GXTex));
     }
 }
 
 void FreeTextureMemory(void) {
-    delete[] (u8*)lbl_8055FE28;
-    lbl_8055FE28 = 0;
+    delete[] (u8*)gGxTextureList;
+    gGxTextureList = 0;
 }
 
 static inline void Fix(u8** p, TexImage* img) {
@@ -473,7 +473,7 @@ static inline void Fix(u8** p, TexImage* img) {
 // unproven: no plain-code spelling found (G4 2026-11-17, ATTEMPTS).
 #pragma push
 #pragma opt_propagation off
-void fn_802D8DCC(GXTexDesc* d, const char* name) {
+void SwizzlePalettedTexture(GXTexDesc* d, const char* name) {
     TexImage* img = d->data;
     for (int i = 0; i < 3; i++) {
         Fix((u8**)img + i, img);
@@ -482,7 +482,7 @@ void fn_802D8DCC(GXTexDesc* d, const char* name) {
     if (fmt == 0x40 || fmt == 0) {
         fn_802D81C4(d, name);
     } else if (fmt == 0x41 || fmt == 1) {
-        fn_802D86BC(d, name);
+        SwizzlePal8Texture(d, name);
     }
 }
 #pragma pop
@@ -551,9 +551,9 @@ void ReleaseTextureResources(GXTex* t) {
     }
 }
 
-int fn_802D9068(void) {
+int HasFreeTextureSlot(void) {
     for (int i = 0; i < 450; i++) {
-        if (!lbl_8055FE28[i].used) {
+        if (!gGxTextureList[i].used) {
             return 1;
         }
     }
@@ -565,7 +565,7 @@ GXTex* LoadTextureHandle(void) { return AllocateTextureSlot("handle"); }
 void fn_802D915C(GXTex* t) { ReleaseTexture(t); }
 
 void LoadTextureObject(GXTex* t, int) {
-    fn_802D6C68();
+    ResetVertexFormatState();
     lbl_8055FE18 = t;
     fn_802CFF5C(t->flags | (lbl_8055FD1C & ~0x14E));
     SetBlendMode(t->zhint);
@@ -616,7 +616,7 @@ void FlushTextureData(GXTex* t) {
         DCFlushRange((const void*)t->data, (u32)t->dataSize);
     }
     if (t->lut && t->lutSize) {
-        fn_802D78D4(t->lut, t->lut2, t->srcPal, GXGetTlutObjNumEntries((const GXTlutObj*)&t->tlut));
+        ConvertPaletteTo565Alpha(t->lut, t->lut2, t->srcPal, GXGetTlutObjNumEntries((const GXTlutObj*)&t->tlut));
         DCFlushRange((const void*)t->lut, (u32)t->lutSize);
     }
     if (t->lut2) {
@@ -646,7 +646,7 @@ void CopyTextureToBuffer(void) {
     fn_802CFF50();
 }
 
-GXTex* fn_802D94DC(void) { return lbl_8055FE18; }
+GXTex* GetBoundBaseTexture(void) { return lbl_8055FE18; }
 
 static inline u32 BlendPixel(const u32* pa, const u32* pb, u32 ka, u32 kb) { /* name unproven */
     u32 cb;
@@ -702,7 +702,7 @@ static inline void BlendRun(u32* pd, u32* pa, u32* pb, int n, u32 kb) { /* name 
     }
 }
 
-void fn_802D94E4(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
+void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
     u32* pd;
     u32* pa;
     u32* pb;
@@ -718,7 +718,7 @@ void fn_802D94E4(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
     BlendRun(pd, pa, pb, n, __cvt_fp2unsigned(256.0f * t));
 }
 
-void fn_802D9628(GXTex* t, int x, int y, u32 color) {
+void SetTexturePixelI4(GXTex* t, int x, int y, u32 color) {
     int w;
     int fmt = GXGetTexObjFmt((const GXTexObj*)&t->obj);
     w = GXGetTexObjWidth((const GXTexObj*)&t->obj);

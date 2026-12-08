@@ -78,7 +78,7 @@ public:
 };
 
 extern "C" {
-int fn_802146BC(MenuDesc* desc, int x, int y, int a);
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
 extern char lbl_8055BAB8[4];
 extern char lbl_8055B860[8];
@@ -92,7 +92,7 @@ ModuleTag lbl_8055F348;
 static MenuItem lbl_80498E38;
 UnkStatic7F lbl_8055F350;
 
-extern "C" void fn_80257284(void) {
+extern "C" void ShowStatsMenu(void) {
     if (fn_80247624()) {
         UnloadEves();
         LoadCareerEves();
@@ -110,7 +110,7 @@ extern "C" void fn_80257284(void) {
         lbl_80498E38,
     };
     MenuDesc desc = {"mstats.lyt", items, NULL, 0, 0};
-    while (fn_802146BC(&desc, -999, -999, 1) != -1) {
+    while (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {
     }
     if (fn_80247624()) {
         UnloadEves();
@@ -261,6 +261,6 @@ void StatsTable::Show(s32 event) {
     Refresh();
 }
 
-// NonMatching: needs the MenuState base methods' symbols to link. Also, fn_80257284 keeps a second
+// NonMatching: needs the MenuState base methods' symbols to link. Also, ShowStatsMenu keeps a second
 // zero register (li r30, 0) for the profile item that no form tried reproduces, and Update gives
 // its highlight temp r30 instead of r29.

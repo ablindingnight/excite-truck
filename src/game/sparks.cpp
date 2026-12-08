@@ -82,34 +82,34 @@ public:
 
 extern "C" {
 double log2(double x);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-int fn_801E85B4(void);
-const VecMatrix* fn_801E8718(int view);
-int fn_801E8758(int view);
-f32 fn_801E7E18(void);
-f32 fn_801E7E24(void);
+int GetCurrentViewIndex(void);
+const VecMatrix* GetViewCamera(int view);
+int DidViewCut(int view);
+f32 GetWorldTime(void);
+f32 GetWorldFrameTime(void);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
-const SparkCar* fn_80287B24(s32 i);
-void fn_80287B38(void (*cb)(const SparkEntry* e, int n));
-int fn_80287B5C(int n);
-int fn_80287B94(int lo, int hi);
-f32 fn_80287BC8(f32 lo, f32 hi);
+const SparkCar* GetEfxCar(s32 i);
+void RegisterEfxCallback(void (*cb)(const SparkEntry* e, int n));
+int EfxRandomMod(int n);
+int EfxRandomInt(int lo, int hi);
+f32 EfxRandomFloat(f32 lo, f32 hi);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
-void fn_8028E398(void* e);
+void DestroyParticleSystem(void* e);
 void fn_8028E584(void* e, const void* p, const void* v);
 Chunks* fn_802929D8(int type, const char* base, int inst, const char* remap);
-SparkNode* fn_802AE414(const char* name);
-void fn_802C8BD0(s32 tex);
+SparkNode* FindTrackEffectNode(const char* name);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-int fn_802C8DBC(int n);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void fn_802C8E48(void);
-const Vec* fn_802C9A40(void);
+const Vec* GetLightDirection(void);
 f32 fn_802C9A4C(f32 lod);
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
@@ -249,71 +249,71 @@ struct TerChunk {
 };
 
 ModuleTag lbl_8055F6E8;
-SparkSys* lbl_8055F6F0;    // short sparks
-SparkSys* lbl_8055F6F4;    // long sparks
-ShardSys* lbl_8055F6F8;    // glass shards
-Chunks* lbl_8055F6FC;      // debris
-FXSequence* lbl_8055F700;  // explosion sequence
-void* lbl_8055F704;        // paint splat emitter
+SparkSys* gShortSparks;    // short sparks
+SparkSys* gLongSparks;    // long sparks
+ShardSys* gGlassShards;    // glass shards
+Chunks* gDebrisChunks;      // debris
+FXSequence* gExplosionSequencePtr;  // explosion sequence
+void* gPaintSplatParticles;        // paint splat emitter
 TerChunk lbl_804B3238[8];
 ExplosionSet lbl_804B32B8;
 
 extern "C" {
 
 void LoadTerrainChunkData(void);
-void fn_8028AD78(void);
+void FreeTerChunkSystems(void);
 void CreatePaintSplashEffect(void);
-void fn_8028B4CC(void);
+void FreePaintSplatEmitter(void);
 void UpdateExplosions(void);
-int fn_8028B93C(const void* ev);
+int HandleSparkEvent(const void* ev);
 int ProcessImpactEffects(const void* ev);
-int fn_8028BA44(const void* ev);
-int fn_8028BA9C(const void* ev);
-int fn_8028BB14(const void* ev);
+int HandleExplosionEvent(const void* ev);
+int HandleGlassShardEvent(const void* ev);
+int HandlePaintSplatEvent(const void* ev);
 
 void InitializeSparkEffects(void) {
-    lbl_8055F6F0 = new ("short sparks") SparkSys(0x80, 0.5f);
-    lbl_8055F6F4 = new ("long sparks") SparkSys(0x60, 1.0f);
-    lbl_8055F6F8 = new ("glass shards") ShardSys(0x60);
-    lbl_8055F6FC = fn_802929D8(1, "debris", 0, 0);
-    lbl_8055F700 = FXSequence::Load("expseq.val");
+    gShortSparks = new ("short sparks") SparkSys(0x80, 0.5f);
+    gLongSparks = new ("long sparks") SparkSys(0x60, 1.0f);
+    gGlassShards = new ("glass shards") ShardSys(0x60);
+    gDebrisChunks = fn_802929D8(1, "debris", 0, 0);
+    gExplosionSequencePtr = FXSequence::Load("expseq.val");
     lbl_804B32B8.count = 0;
     LoadTerrainChunkData();
     CreatePaintSplashEffect();
-    RegisterEventHandler(fn_8028B93C, 0);
+    RegisterEventHandler(HandleSparkEvent, 0);
     RegisterEventHandler(ProcessImpactEffects, 1);
-    RegisterEventHandler(fn_8028BA44, 2);
-    RegisterEventHandler(fn_8028BA9C, 7);
-    RegisterEventHandler(fn_8028BB14, 8);
+    RegisterEventHandler(HandleExplosionEvent, 2);
+    RegisterEventHandler(HandleGlassShardEvent, 7);
+    RegisterEventHandler(HandlePaintSplatEvent, 8);
 }
 
 void UninstallEventHandlersAndFreeMemory(void) {
-    EventUnInstallHandler(fn_8028BB14);
-    EventUnInstallHandler(fn_8028BA9C);
-    EventUnInstallHandler(fn_8028BA44);
+    EventUnInstallHandler(HandlePaintSplatEvent);
+    EventUnInstallHandler(HandleGlassShardEvent);
+    EventUnInstallHandler(HandleExplosionEvent);
     EventUnInstallHandler(ProcessImpactEffects);
-    EventUnInstallHandler(fn_8028B93C);
-    fn_8028B4CC();
-    fn_8028AD78();
-    if (lbl_8055F700) {
-        lbl_8055F700->Free();
+    EventUnInstallHandler(HandleSparkEvent);
+    FreePaintSplatEmitter();
+    FreeTerChunkSystems();
+    if (gExplosionSequencePtr) {
+        gExplosionSequencePtr->Free();
     }
-    lbl_8055F700 = 0;
-    delete lbl_8055F6FC;
-    lbl_8055F6FC = 0;
-    delete lbl_8055F6F8;
-    lbl_8055F6F8 = 0;
-    delete lbl_8055F6F0;
-    lbl_8055F6F0 = 0;
-    delete lbl_8055F6F4;
-    lbl_8055F6F4 = 0;
+    gExplosionSequencePtr = 0;
+    delete gDebrisChunks;
+    gDebrisChunks = 0;
+    delete gGlassShards;
+    gGlassShards = 0;
+    delete gShortSparks;
+    gShortSparks = 0;
+    delete gLongSparks;
+    gLongSparks = 0;
 }
 
 void ResetAllSystems(void) {
-    lbl_8055F6F0->Reset();
-    lbl_8055F6F4->Reset();
-    lbl_8055F6F8->Reset();
-    lbl_8055F6FC->Reset();
+    gShortSparks->Reset();
+    gLongSparks->Reset();
+    gGlassShards->Reset();
+    gDebrisChunks->Reset();
     for (int i = 0; i < 8; i++) {
         if (lbl_804B3238[i].sys) {
             lbl_804B3238[i].sys->Reset();
@@ -321,11 +321,11 @@ void ResetAllSystems(void) {
     }
 }
 
-void fn_8028A92C(void) {
-    lbl_8055F6F0->Update();
-    lbl_8055F6F4->Update();
-    lbl_8055F6F8->Step();
-    lbl_8055F6FC->Update();
+void UpdateSparkSystems(void) {
+    gShortSparks->Update();
+    gLongSparks->Update();
+    gGlassShards->Step();
+    gDebrisChunks->Update();
     for (int i = 0; i < 8; i++) {
         if (lbl_804B3238[i].sys) {
             lbl_804B3238[i].sys->Update();
@@ -334,14 +334,14 @@ void fn_8028A92C(void) {
 }
 
 void DrawSparkEffects(int) {
-    lbl_8055F6F0->Draw();
-    lbl_8055F6F4->Draw();
-    lbl_8055F6F8->Draw();
+    gShortSparks->Draw();
+    gLongSparks->Draw();
+    gGlassShards->Draw();
     UpdateExplosions();
 }
 
 void DrawAllSystems(void) {
-    lbl_8055F6FC->Draw();
+    gDebrisChunks->Draw();
     for (int i = 0; i < 8; i++) {
         if (lbl_804B3238[i].sys) {
             lbl_804B3238[i].sys->Draw();
@@ -349,9 +349,9 @@ void DrawAllSystems(void) {
     }
 }
 
-void fn_8028AA6C(const Vec* pos, FXSequence* seq, f32 scale) {
+void AddExplosionSequence(const Vec* pos, FXSequence* seq, f32 scale) {
     if (seq && (u32)lbl_804B32B8.count < 16) {
-        lbl_804B32B8.ex[lbl_804B32B8.count].t = fn_801E7E18();
+        lbl_804B32B8.ex[lbl_804B32B8.count].t = GetWorldTime();
         *(ValVec3*)&lbl_804B32B8.ex[lbl_804B32B8.count].pos = *(const ValVec3*)pos;
         lbl_804B32B8.ex[lbl_804B32B8.count].seq = seq;
         lbl_804B32B8.count++;
@@ -359,7 +359,7 @@ void fn_8028AA6C(const Vec* pos, FXSequence* seq, f32 scale) {
 }
 
 void UpdateExplosions(void) {
-    f32 now = fn_801E7E18();
+    f32 now = GetWorldTime();
     for (int i = 0; i < lbl_804B32B8.count;) {
         Explosion* e = &lbl_804B32B8.ex[i];
         if (!e->seq->Play(now - e->t, (const ValVec3*)&e->pos)) {
@@ -377,8 +377,8 @@ void LoadTerrainChunkData(void) {
     for (int i = 0; i < 8; i++) {
         TerChunk* tc = &lbl_804B3238[i];
         char buf[32];
-        fn_801345D8(buf, sizeof(buf), "terrain_%d", i);
-        SparkNode* node = fn_802AE414(buf);
+        SafeSprintf(buf, sizeof(buf), "terrain_%d", i);
+        SparkNode* node = FindTrackEffectNode(buf);
         if (node) {
             node = node->Find("chunk");
         }
@@ -396,10 +396,10 @@ void LoadTerrainChunkData(void) {
             tc->sys = 0;
         }
     }
-    fn_80287B38(GenerateSkidEffects);
+    RegisterEfxCallback(GenerateSkidEffects);
 }
 
-void fn_8028AD78(void) {
+void FreeTerChunkSystems(void) {
     for (int i = 0; i < 8; i++) {
         TerChunk* tc = &lbl_804B3238[i];
         if (tc->sys) {
@@ -411,7 +411,7 @@ void fn_8028AD78(void) {
 
 void GenerateSkidEffects(const SparkEntry* e, int n) {
     const SparkWheel* w;
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     f32 maxDist = 2500.0f;
@@ -429,13 +429,13 @@ void GenerateSkidEffects(const SparkEntry* e, int n) {
             if (!tc->sys || (w->flags & 8)) {
                 continue;
             }
-            int r = fn_80287B5C(100);
+            int r = EfxRandomMod(100);
             if (w->slip > tc->thresh && r < tc->skid) {
                 Vec p = w->v0C;
                 Vec d;
                 Vec v;
-                TScale(&d, &car->axes[1], fn_80287BC8(0.2f, 1.0f));
-                TAddS(&d, &d, &car->axes[2], fn_80287BC8(-0.2f, -1.0f));
+                TScale(&d, &car->axes[1], EfxRandomFloat(0.2f, 1.0f));
+                TAddS(&d, &d, &car->axes[2], EfxRandomFloat(-0.2f, -1.0f));
                 PSVECNormalize(&d, &d);
                 TScale(&d, &d, w->size);
                 p.x = p.x + d.x;
@@ -445,8 +445,8 @@ void GenerateSkidEffects(const SparkEntry* e, int n) {
                 v.y += 3.0f;
                 TAddS(&v, &v, &car->axes[0], w->pos.x > 0.0f ? 1.0f : -1.0f);
                 f32 s = 0.033333335f * w->speed;
-                v.x = v.x + fn_80287BC8(-s, s);
-                v.z = v.z + fn_80287BC8(-s, s);
+                v.x = v.x + EfxRandomFloat(-s, s);
+                v.z = v.z + EfxRandomFloat(-s, s);
                 tc->sys->Spawn(&p, &v, car->hint, i);
             } else if (w->speed > 25.0f && r < tc->rnd) {
                 Vec p;
@@ -459,13 +459,13 @@ void GenerateSkidEffects(const SparkEntry* e, int n) {
                 p.y = p.y + car->pos.y;
                 p.z = p.z + car->pos.z;
                 TScale(&v, &car->axes[2], -1.0f);
-                TAddS(&v, &v, &car->axes[1], fn_80287BC8(0.5f, 1.0f));
-                TScale(&v, &v, w->speed * fn_80287BC8(0.1f, 0.175f));
+                TAddS(&v, &v, &car->axes[1], EfxRandomFloat(0.5f, 1.0f));
+                TScale(&v, &v, w->speed * EfxRandomFloat(0.1f, 0.175f));
                 TAddS(&v, &v, &car->vel, 0.65f);
                 TAddS(&v, &v, &car->axes[0], w->pos.x > 0.0f ? 1.0f : -1.0f);
                 f32 s = 0.033333335f * w->speed;
-                v.x = v.x + fn_80287BC8(-s, s);
-                v.z = v.z + fn_80287BC8(-s, s);
+                v.x = v.x + EfxRandomFloat(-s, s);
+                v.z = v.z + EfxRandomFloat(-s, s);
                 tc->sys->Spawn(&p, &v, car->hint, i);
             }
         }
@@ -506,16 +506,16 @@ void CreatePaintSplashEffect(void) {
         e.greenConst = 1.0f;
         e.redConst = 1.0f;
         e.blueConst = 0.0f;
-        lbl_8055F704 = CreateParticleSystem(&e, "paint splat", tex);
+        gPaintSplatParticles = CreateParticleSystem(&e, "paint splat", tex);
     } else {
-        lbl_8055F704 = 0;
+        gPaintSplatParticles = 0;
     }
 }
 
-void fn_8028B4CC(void) {
-    if (lbl_8055F704) {
-        fn_8028E398(lbl_8055F704);
-        lbl_8055F704 = 0;
+void FreePaintSplatEmitter(void) {
+    if (gPaintSplatParticles) {
+        DestroyParticleSystem(gPaintSplatParticles);
+        gPaintSplatParticles = 0;
     }
 }
 
@@ -524,7 +524,7 @@ int ProcessImpactEffects(const void* evp) {
     const ImpactEv* ev = (const ImpactEv*)evp;
     f32 mag = PSVECMag(&ev->v18);
     int n = MinI(MaxI((int)(0.002f * mag), 0), 0x60);
-    s16 hint = fn_80287B24(ev->car)->hint;
+    s16 hint = GetEfxCar(ev->car)->hint;
     if (n > 0) {
         f32 k = 0.0003f * mag;
         f32 lift = MIN(7.0f, k);
@@ -536,16 +536,16 @@ int ProcessImpactEffects(const void* evp) {
         }
         for (int i = 0; i < n; i++) {
             Vec d;
-            TScale(&d, &ev->vel, fn_80287BC8(-0.25f, 1.0f));
-            d.x = d.x + fn_80287BC8(-spread, spread);
-            d.y = d.y + (lift + fn_80287BC8(-2.5f, 2.5f));
-            d.z = d.z + fn_80287BC8(-spread, spread);
+            TScale(&d, &ev->vel, EfxRandomFloat(-0.25f, 1.0f));
+            d.x = d.x + EfxRandomFloat(-spread, spread);
+            d.y = d.y + (lift + EfxRandomFloat(-2.5f, 2.5f));
+            d.z = d.z + EfxRandomFloat(-spread, spread);
             f32 dot = PSVECDotProduct(&ev->normal, &d);
-            f32 s = -dot + fn_80287BC8(-1.5f, 3.0f);
+            f32 s = -dot + EfxRandomFloat(-1.5f, 3.0f);
             s = MIN(cap, s);
             s = MAX(s, 0.0f);
             TAddS(&d, &d, &ev->normal, s);
-            lbl_8055F6FC->Spawn(&ev->pos, &d, hint, ev->car);
+            gDebrisChunks->Spawn(&ev->pos, &d, hint, ev->car);
         }
         int m = 1.5f * n;
         k = MIN(k, 8.0f);
@@ -554,8 +554,8 @@ int ProcessImpactEffects(const void* evp) {
         v.y = ev->vel.y / 4.0f;
         v.z = ev->vel.z / 4.0f;
         v.y += 0.25f * k;
-        lbl_8055F6F0->Emit(m, &ev->pos, &v, k);
-        lbl_8055F6F4->Emit(m, &ev->pos, &v, k);
+        gShortSparks->Emit(m, &ev->pos, &v, k);
+        gLongSparks->Emit(m, &ev->pos, &v, k);
     }
     int chunkCount;
     Chunks* sys;
@@ -565,10 +565,10 @@ int ProcessImpactEffects(const void* evp) {
         f32 zero = 0.0f;
         for (int i = 0; i < chunkCount; i++) {
             Vec d;
-            TScale(&d, &ev->vel, fn_80287BC8(-0.25f, 1.0f));
-            d.x = d.x + fn_80287BC8(-spread, spread);
-            d.y = d.y + fn_80287BC8(-2.5f, 2.5f);
-            d.z = d.z + fn_80287BC8(-spread, spread);
+            TScale(&d, &ev->vel, EfxRandomFloat(-0.25f, 1.0f));
+            d.x = d.x + EfxRandomFloat(-spread, spread);
+            d.y = d.y + EfxRandomFloat(-2.5f, 2.5f);
+            d.z = d.z + EfxRandomFloat(-spread, spread);
             f32 s = -PSVECDotProduct(&ev->normal, &d);
             s = MAX(zero, s);
             TAddS(&d, &d, &ev->normal, s);
@@ -578,44 +578,44 @@ int ProcessImpactEffects(const void* evp) {
     return 0x38;
 }
 
-int fn_8028B93C(const void* evp) {
+int HandleSparkEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     Vec v;
     Vec p;
     TScale(&v, &ev->vel, 0.5f);
     f32 s = 0.05f * PSVECMag(&ev->vel);
     for (int i = 0; i < 2; i++) {
-        SetVec(&p, ev->pos.x + fn_80287BC8(-0.15f, 0.15f), ev->pos.y + fn_80287BC8(-0.15f, 0.15f),
-               ev->pos.z + fn_80287BC8(-0.15f, 0.15f));
-        lbl_8055F6F0->Emit(1, &p, &v, s);
-        lbl_8055F6F4->Emit(1, &p, &v, s);
+        SetVec(&p, ev->pos.x + EfxRandomFloat(-0.15f, 0.15f), ev->pos.y + EfxRandomFloat(-0.15f, 0.15f),
+               ev->pos.z + EfxRandomFloat(-0.15f, 0.15f));
+        gShortSparks->Emit(1, &p, &v, s);
+        gLongSparks->Emit(1, &p, &v, s);
     }
     return 0x20;
 }
 
-int fn_8028BA44(const void* evp) {
+int HandleExplosionEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     Vec v;
     SetVec(&v, 0.0f, 0.0f, 0.0f);
     fn_80288A70(ev, &v, ev->pos.x);
     // NOTE (form unproven, verdict: legitimate source): single-use local; it sets the load order. The real form is unknown.
     f32 x = ev->pos.x;
-    fn_8028AA6C(&ev->vel, lbl_8055F700, x);
+    AddExplosionSequence(&ev->vel, gExplosionSequencePtr, x);
     return 0x14;
 }
 
-int fn_8028BA9C(const void* evp) {
+int HandleGlassShardEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     Vec v;
     TScale(&v, &ev->pos, 0.05f);
-    lbl_8055F6F8->Emit(fn_80287B94(0x18, 0x30), &ev->vel, &v, 6.0f);
+    gGlassShards->Emit(EfxRandomInt(0x18, 0x30), &ev->vel, &v, 6.0f);
     return 0x1C;
 }
 
-int fn_8028BB14(const void* evp) {
+int HandlePaintSplatEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     for (int i = 0; i < 20; i++) {
-        fn_8028E584(lbl_8055F704, &ev->vel, &ev->pos);
+        fn_8028E584(gPaintSplatParticles, &ev->vel, &ev->pos);
     }
     return 0x18;
 }
@@ -661,12 +661,12 @@ void SparkSys::Update(void) { Step(); }
 
 void SparkSys::Draw(void) {
     VecMatrix cam;
-    int view = fn_801E85B4();
-    cam = *fn_801E8718(view);
+    int view = GetCurrentViewIndex();
+    cam = *GetViewCamera(view);
     if (count > 0) {
         f32 old = fn_802C9A4C(lod);
-        fn_802C8BD0(tex);
-        if (!fn_801E8758(view)) {
+        BeginTexturedDrawWorld(tex);
+        if (!DidViewCut(view)) {
             DrawAll(&cam, &views[view]);
         } else {
             DrawAll(&cam, &cam);
@@ -678,7 +678,7 @@ void SparkSys::Draw(void) {
 }
 
 void SparkSys::Emit(int n, const Vec* pos, const Vec* vel, f32 spread) {
-    f32 now = fn_801E7E18();
+    f32 now = GetWorldTime();
     int room = max - count;
     int m = MAX(n, 0);
     int k = MIN(m, room);
@@ -687,16 +687,16 @@ void SparkSys::Emit(int n, const Vec* pos, const Vec* vel, f32 spread) {
         s->pos.x = pos->x;
         s->pos.y = pos->y;
         s->pos.z = pos->z;
-        SetVec(&s->vel, vel->x + fn_80287BC8(-spread, spread), vel->y + fn_80287BC8(-spread, spread),
-               vel->z + fn_80287BC8(-spread, spread));
+        SetVec(&s->vel, vel->x + EfxRandomFloat(-spread, spread), vel->y + EfxRandomFloat(-spread, spread),
+               vel->z + EfxRandomFloat(-spread, spread));
         s->t = now;
     }
     count += k;
 }
 
 void SparkSys::Step(void) {
-    f32 age = fn_801E7E18() - life;
-    f32 dt = fn_801E7E24();
+    f32 age = GetWorldTime() - life;
+    f32 dt = GetWorldFrameTime();
     f32 g = 9.81f * dt;
     f32 down = 0.2f * g;
     f32 drag = 1.0f - (0.5f * dt);
@@ -721,11 +721,11 @@ void SparkSys::Step(void) {
 }
 
 void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
-    if (!fn_802C8DBC(count * 4)) {
+    if (!BeginStripDraw(count * 4)) {
         return;
     }
-    f32 now = fn_801E7E18();
-    f32 dt = fn_801E7E24();
+    f32 now = GetWorldTime();
+    f32 dt = GetWorldFrameTime();
     Mat3 m = *(const Mat3*)prev;
     f32 t = m.m[0][1];
     m.m[0][1] = m.m[1][0];
@@ -797,8 +797,8 @@ ShardSys::~ShardSys(void) {
 void ShardSys::Reset(void) { count = 0; }
 
 void ShardSys::Step(void) {
-    f32 age = fn_801E7E18() - 2.0f;
-    f32 dt = fn_801E7E24();
+    f32 age = GetWorldTime() - 2.0f;
+    f32 dt = GetWorldFrameTime();
     f32 drag;
     f32 down = 0.75f * (9.81f * dt);
     Shard* out = pts;
@@ -843,10 +843,10 @@ void ShardSys::Draw(void) {
         return;
     }
     f32 old = fn_802C9A4C(lod);
-    fn_802C8BD0(tex);
-    if (fn_802C8DBC(count * 3)) {
-        Vec light = *fn_802C9A40();
-        f32 now = fn_801E7E18();
+    BeginTexturedDrawWorld(tex);
+    if (BeginStripDraw(count * 3)) {
+        Vec light = *GetLightDirection();
+        f32 now = GetWorldTime();
         for (int i = 0; i < count; i++) {
             Shard* s = &pts[i];
             Vec a;
@@ -907,7 +907,7 @@ void ShardSys::Draw(void) {
 }
 
 void ShardSys::Emit(int n, const Vec* pos, const Vec* vel, f32 spread) {
-    f32 now = fn_801E7E18();
+    f32 now = GetWorldTime();
     int room = max - count;
     int m = MAX(n, 0);
     int k = MIN(m, room);
@@ -916,10 +916,10 @@ void ShardSys::Emit(int n, const Vec* pos, const Vec* vel, f32 spread) {
         s->pos.x = pos->x;
         s->pos.y = pos->y;
         s->pos.z = pos->z;
-        SetVec(&s->vel, vel->x + fn_80287BC8(-spread, spread), vel->y + fn_80287BC8(-spread, spread),
-               vel->z + fn_80287BC8(-spread, spread));
-        SetVec(&s->axis, fn_80287BC8(-12.566371f, 12.566371f), fn_80287BC8(-12.566371f, 12.566371f),
-               fn_80287BC8(-12.566371f, 12.566371f));
+        SetVec(&s->vel, vel->x + EfxRandomFloat(-spread, spread), vel->y + EfxRandomFloat(-spread, spread),
+               vel->z + EfxRandomFloat(-spread, spread));
+        SetVec(&s->axis, EfxRandomFloat(-12.566371f, 12.566371f), EfxRandomFloat(-12.566371f, 12.566371f),
+               EfxRandomFloat(-12.566371f, 12.566371f));
         s->t = now;
     }
     count += k;

@@ -11,7 +11,7 @@ struct DrawVtx {
     f32 u, v;     // offset 0x10
 };
 
-extern "C" void fn_802D68C4(DrawVtx* verts, s32 nverts, u16* idx, s32 nidx);
+extern "C" void DrawColVtxTriangles(DrawVtx* verts, s32 nverts, u16* idx, s32 nidx);
 
 class GenericDrawList {
 public:
@@ -61,7 +61,7 @@ void GenericDrawList::Add(f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int stri
     }
 }
 
-void GenericDrawList::Draw(void) { fn_802D68C4(verts, count, idx, nidx); }
+void GenericDrawList::Draw(void) { DrawColVtxTriangles(verts, count, idx, nidx); }
 
 extern "C" {
 

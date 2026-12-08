@@ -16,7 +16,7 @@ int strncmp(const char* a, const char* b, size_t n);
 char* strcpy(char* dst, const char* src);
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void fn_80127464(void);  // idle while waiting
 }
@@ -241,7 +241,7 @@ void FileCD::operator delete(void* p) {
     fn_802E317C("FileDisk: can't find node 0x%p", p);
 }
 
-extern "C" FileDisk* fn_802E3F94(void) {
+extern "C" FileDisk* CreateFileDisk(void) {
     FileDisk* d = new ("fds") FileDisk;
     if (d->ok) {
         return d;
@@ -263,7 +263,7 @@ inline File* FileDisk::Open(const char* name) { return OpenCD(name); }
 
 // Default arguments let MWCC create the report strings when emitting their callers.
 static inline void ReportDVDCloseError(const char* path, const char* format = "filecd: error closing file %s") {
-    fn_802E30C8(format, path);
+    DebugPrint(format, path);
 }
 
 inline FileCD::~FileCD(void) {
@@ -273,7 +273,7 @@ inline FileCD::~FileCD(void) {
 }
 
 static inline void ReportUnsupportedCreate(const char* path, const char* format = "filecd: create not supported (%s)") {
-    fn_802E30C8(format, path);
+    DebugPrint(format, path);
 }
 
 inline File* FileDisk::Create(const char* name) {
@@ -282,7 +282,7 @@ inline File* FileDisk::Create(const char* name) {
 }
 
 static inline void ReportUnsupportedOpenWrite(const char* path, const char* format = "filecd: open writable not supported (%s)") {
-    fn_802E30C8(format, path);
+    DebugPrint(format, path);
 }
 
 inline File* FileDisk::OpenWrite(const char* name) {

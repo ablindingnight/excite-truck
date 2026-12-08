@@ -13,27 +13,27 @@ int strcasecmp(const char* a, const char* b);
 double cos(double x);
 double sin(double x);
 double fmod(double x, double y);
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal
-int fn_8012C33C(const char* name);       // file exists
+int ResourceExists(const char* name);       // file exists
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-void* fn_802C6B44(const char* name);  // load a model
-void fn_802C6C20(void* model);
+void* LoadModelInfo(const char* name);  // load a model
+void ReleaseModelInfo(void* model);
 const char* fn_802C9C24(void* info);  // texture name
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 void RecordStatValue(const char* name, s32* value);
-int fn_80129D90(int seed, int lo, int hi);    // random int
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
-f32 fn_801E7E18(void);                      // time
+int RandomIntInRange(int seed, int lo, int hi);    // random int
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
+f32 GetWorldTime(void);                      // time
 void CalculateBillboardFrame(PlainValMatrix* m);                  // camera facing matrix
-s32 fn_802C28C0(void);
-void fn_802C8BD0(s32 tex);
+s32 GetSwlMapTexture(void);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-void fn_802DC71C(void* info, s32 tex);
+void BeginGroundModelBatch(void* info, s32 tex);
 void fn_802DCAE4(void* info, const void* xf, f32 scale);
-void fn_802DC8B4(void);
+void EndGroundModelBatch(void);
 }
 
 void* operator new(size_t size, const char* name);
@@ -164,7 +164,7 @@ inline void SwapAt(T* a, u32 i, u32 j) {
 template <class T>
 void Shuffle(T* a, int n) {
     for (int i = 0; i < n - 1; i++) {
-        int j = fn_80129D90(0, i + 1, n);
+        int j = RandomIntInRange(0, i + 1, n);
         SwapAt(a, i, j);
     }
 }
@@ -202,7 +202,7 @@ struct ObjModel {
             tex = -2;
         }
         if (model) {
-            fn_802C6C20(model);
+            ReleaseModelInfo(model);
         }
     }
     void* model;  // offset 0x0
@@ -311,20 +311,20 @@ void* fn_802B2C34(void* (*f)(const char*), const char* a);
 }
 
 ModuleTag lbl_8055F9A8;
-s32 lbl_8055F9B0;  // triangles drawn
-s32 lbl_8055F9B4;  // objects drawn
+s32 gGroundObjectTriangleCount;  // triangles drawn
+s32 gGroundObjectsDrawn;  // objects drawn
 s32 lbl_8055F9B8;  // instances dropped
-ObjAllocator* lbl_8055F9BC;
-InlineVec<SetPlacer*, 16> lbl_804BE1FC;
+ObjAllocator* gObjLocAllocator;
+InlineVec<SetPlacer*, 16> gSetPlacers;
 
 extern "C" {
 
 // Only its string survives in the game.
-void ObjDebug(void) { fn_802E30C8("gmat_set"); }
+void ObjDebug(void) { DebugPrint("gmat_set"); }
 
 s32 fn_802B1D38(const char* name) {
     bool ok = false;
-    if (name && fn_8012C33C(name)) {
+    if (name && ResourceExists(name)) {
         ok = true;
     }
     if (ok) {
@@ -333,7 +333,7 @@ s32 fn_802B1D38(const char* name) {
     return -2;
 }
 
-s32 fn_802B1DA0(s32* m) {
+s32 GetModelDataTriCount(s32* m) {
     switch (m[0]) {
     case 'SIND':
         return m[8];
@@ -343,12 +343,12 @@ s32 fn_802B1DA0(s32* m) {
     return 1000;
 }
 
-bool fn_802B1DE8(ValueNode* n) { return strcasecmp("object", n->GetName()) == 0; }
+bool IsObjectValueNode(ValueNode* n) { return strcasecmp("object", n->GetName()) == 0; }
 
-void fn_802B1E28(void) {
-    RecordStatValue("gobjects", &lbl_8055F9B4);
-    RecordStatValue("gobject-tris", &lbl_8055F9B0);
-    lbl_8055F9BC = new ("objloc-allocator") ObjAllocator;
+void InitGroundObjects(void) {
+    RecordStatValue("gobjects", &gGroundObjectsDrawn);
+    RecordStatValue("gobject-tris", &gGroundObjectTriangleCount);
+    gObjLocAllocator = new ("objloc-allocator") ObjAllocator;
 }
 
 }  // extern "C"
@@ -370,18 +370,18 @@ ObjBlock::ObjBlock(void) {
 
 extern "C" {
 
-void fn_802B1FD4(void) {
-    SafeDelete(lbl_8055F9BC);
-    for (int i = 0; i < lbl_804BE1FC.count; i++) {
-        delete lbl_804BE1FC.data[i];
+void FreeObjectPlacerSets(void) {
+    SafeDelete(gObjLocAllocator);
+    for (int i = 0; i < gSetPlacers.count; i++) {
+        delete gSetPlacers.data[i];
     }
-    lbl_804BE1FC.count = 0;
+    gSetPlacers.count = 0;
 }
 
 inline NodeSetPlacer::NodeSetPlacer(ValueNode* node) {
     for (int i = 1;; i++) {
         char name[16];
-        fn_801345D8(name, 16, "mat%d", i);
+        SafeSprintf(name, 16, "mat%d", i);
         if (!HasChildNode(node, name)) {
             break;
         }
@@ -391,12 +391,12 @@ inline NodeSetPlacer::NodeSetPlacer(ValueNode* node) {
     this->name = node->GetValue("name");
 }
 
-void fn_802B224C(ValueNode* node) {
-    if (lbl_804BE1FC.count + 1 > lbl_804BE1FC.cap) {
+void AddSetPlacer(ValueNode* node) {
+    if (gSetPlacers.count + 1 > gSetPlacers.cap) {
         return;
     }
     SetPlacer* set = new ("umat-DLO-SetPlacer") NodeSetPlacer(node);
-    lbl_804BE1FC.Next() = set;
+    gSetPlacers.Next() = set;
 }
 
 }  // extern "C"
@@ -413,7 +413,7 @@ MatPlacer::MatPlacer(ValueNode* node, int i) {
     int k;
     ValueNode* c;
     for (k = 0; (c = node->GetChildAt(k)) != 0; k++) {
-        if (fn_802B1DE8(c)) {
+        if (IsObjectValueNode(c)) {
             ObjectPlacer* p = new ("ObjectPlacer") ObjectPlacer(c);
             placers.Push(p);
         }
@@ -424,7 +424,7 @@ MatPlacer::MatPlacer(ValueNode* node, int i) {
 
 // Spreads the weighted objects over the 128 slots, with gaps when the weights leave room.
 // A random index below n.
-static inline int RandomBelow(const s32& n) { return fn_80129D90(0, 0, n); }
+static inline int RandomBelow(const s32& n) { return RandomIntInRange(0, 0, n); }
 inline void MatPlacer::Rebuild(void) {
     int total = 0;
     for (int i = 0; i < placers.count; i++) {
@@ -490,15 +490,15 @@ static inline void InstallScaledPlacerRotation(ObjRot* r, f32 a) {
 // PROVISIONAL complete output-bank initialization with its live range owner.
 static inline void InitializePlacerRotationBank(ObjRot* out, ObjectPlacer* owner) {
     for (u32 k = 0; k < 16; k++, out++) {
-        out->scale = fn_80129DC4(0, owner->minScale, owner->maxScale);
-        InstallScaledPlacerRotation(out, fn_80129DC4(0, 0.0f, 6.2831855f));
+        out->scale = GetRandomFloatInRange(0, owner->minScale, owner->maxScale);
+        InstallScaledPlacerRotation(out, GetRandomFloatInRange(0, 0.0f, 6.2831855f));
     }
 }
 inline void ObjectPlacer::Spin(void) {
     ObjRot* r = rots;
     for (u32 k = 0; k < 16; k++, r++) {
-        r->scale = fn_80129DC4(0, minScale, maxScale);
-        InstallScaledPlacerRotation(r, fn_80129DC4(0, 0.0f, 6.2831855f));
+        r->scale = GetRandomFloatInRange(0, minScale, maxScale);
+        InstallScaledPlacerRotation(r, GetRandomFloatInRange(0, 0.0f, 6.2831855f));
     }
 }
 
@@ -514,7 +514,7 @@ inline ObjModel::ObjModel(ValueNode* source) {
     if (strcasecmp(file, "nul") == 0) {
         model = 0;
     } else {
-        model = fn_802B2C34(fn_802C6B44, file);
+        model = fn_802B2C34(LoadModelInfo, file);
         if (model) {
             void* info = ((void**)model)[1];
             const char* tex = fn_802C9C24(info);
@@ -571,9 +571,9 @@ extern "C" {
 
 SetPlacer* FindSetPlacerByName(const char* name) {
     SetPlacer* set = 0;
-    for (int i = 0; i < lbl_804BE1FC.count; i++) {
-        if (strcasecmp(name, lbl_804BE1FC.data[i]->name) == 0) {
-            set = lbl_804BE1FC.data[i];
+    for (int i = 0; i < gSetPlacers.count; i++) {
+        if (strcasecmp(name, gSetPlacers.data[i]->name) == 0) {
+            set = gSetPlacers.data[i];
             break;
         }
     }
@@ -585,7 +585,7 @@ static inline void ClearPlacerLists(SetPlacer* set) {
     int k;
     for (int i = 0; i < set->count; i++) {
         MatPlacer* m = set->data[i];
-        lbl_8055F9BC->blocks.count = 0;
+        gObjLocAllocator->blocks.count = 0;
         for (k = 0; k < m->placers.count; k++) {
             ObjectPlacer* p = m->placers.data[k];
             p->list.tail = 0;
@@ -599,10 +599,10 @@ void fn_802B2D24(SetPlacer* set) {
     lbl_8055F9B8 = 0;
 }
 
-void fn_802B2D94(SetPlacer* set) {
+void DrawSetPlacer(SetPlacer* set) {
     SetPlacer* s = set;
-    lbl_8055F9B4 = 0;
-    lbl_8055F9B0 = 0;
+    gGroundObjectsDrawn = 0;
+    gGroundObjectTriangleCount = 0;
     for (int i = 0; i < s->Count(); i++) {
         (*s->At(i))->Draw();
     }
@@ -635,15 +635,15 @@ inline void ObjectPlacer::Draw(ObjXform* x) {
             }
         }
     } else if (this->sway > 0.0f) {
-        f32 t = fn_801E7E18();
+        f32 t = GetWorldTime();
         ObjRot* r = this->rots;
         for (int k = 0; k < sizeof(this->rots) / sizeof(this->rots[0]); k++, r++) {
             r->m[3] = this->sway * (f32)sin((f32)fmod(3.1415927f * k / 5.0f + t, 6.2831855f));
             r->m[5] = this->sway * (f32)cos((f32)fmod(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
         }
     }
-    fn_802C8BD0(fn_802C28C0());
-    fn_802DC71C(this->model->info, this->model->tex);
+    BeginTexturedDrawWorld(GetSwlMapTexture());
+    BeginGroundModelBatch(this->model->info, this->model->tex);
     do {
         int n = b->count;
         for (int k = 0; k < n; k++) {
@@ -656,7 +656,7 @@ inline void ObjectPlacer::Draw(ObjXform* x) {
         }
         b = b->next;
     } while (b);
-    fn_802DC8B4();
+    EndGroundModelBatch();
     fn_802C8D74();
 }
 
@@ -694,11 +694,11 @@ void ExtractTweakersFromLayer(InlineVec<ObjTweak, 1>* out, u8** clumpy, InlineVe
     if (layer >= 0 && layer < set->count) {
         set->data[layer]->GetTweakers(out, clumpy);
     } else {
-        fn_802E30C8("GetTweakers(%d): This layer index is out of range (%d->%d)", layer, 0, set->count);
+        DebugPrint("GetTweakers(%d): This layer index is out of range (%d->%d)", layer, 0, set->count);
     }
 }
 
-void fn_802B32E0(SetPlacer* placer) {
+void UpdateSetPlacer(SetPlacer* placer) {
     SetPlacer* set = placer;
     for (int i = 0; i < set->Count(); i++) {
         (*set->At(i))->Update();
@@ -787,7 +787,7 @@ void MatPlacer::Update(void) {
 
 extern "C" {
 
-ObjList* fn_802B3DA4(InlineVec<MatPlacer*, 6>* set, u16 id, int layer) {
+ObjList* GetPlacedObjectList(InlineVec<MatPlacer*, 6>* set, u16 id, int layer) {
     ObjList* r = 0;
     if (layer >= 0 && layer < set->count) {
         ObjectPlacer* p = set->data[layer]->slots[id & 127];
@@ -802,8 +802,8 @@ ObjList* fn_802B3DA4(InlineVec<MatPlacer*, 6>* set, u16 id, int layer) {
     return r;
 }
 
-void fn_802B3E00(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
-    ObjAllocator* a = lbl_8055F9BC;
+void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
+    ObjAllocator* a = gObjLocAllocator;
     ObjLoc* l = 0;
     ObjBlock* tail = list->tail;
     if (!tail || !tail->CanAdd()) {

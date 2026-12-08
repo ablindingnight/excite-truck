@@ -169,27 +169,27 @@ struct TexRemap {
 };
 
 extern "C" {
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);
-int fn_80129D18(int seed, int range);
-f32 fn_801E7E18(void);
-f32 fn_801E7E24(void);
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
+int RandomInt(int seed, int range);
+f32 GetWorldTime(void);
+f32 GetWorldFrameTime(void);
 void fn_802E317C(const char* fmt, ...);
-ValueNode* fn_802AE414(const char* name);
-ModelInfo* fn_802C6B44(const char* model);
-void fn_802C6C20(ModelInfo* m);
+ValueNode* FindTrackEffectNode(const char* name);
+ModelInfo* LoadModelInfo(const char* model);
+void ReleaseModelInfo(ModelInfo* m);
 const char* fn_802C9C24(const u8* tex);
-void fn_802C7888(TexRemap* r, int n);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);
-int fn_8012C33C(const char* name);
-s32 fn_802C6FC0(const char* model, int a, int b);
+void AddModelRemaps(TexRemap* r, int n);
+int SafeSprintf(char* buf, int size, const char* fmt, ...);
+int ResourceExists(const char* name);
+s32 mrModelLoad(const char* model, int a, int b);
 void mrModelUnload(s32 model);
-u32 fn_802C9950(u32 color);
+u32 SetRenderAmbientColor(u32 color);
 u32 fn_802C9994(u32 color);
 void fn_802C744C(s32 model, const Chunk* c);
-int fn_80287B5C(int n);
+int EfxRandomMod(int n);
 void fn_801E9DD4(const char* a, const char* b);
 void fn_801E9DD8(void);
-int fn_801E9E78(s16* slot, PVec* hit, PVec* n, s32* id);
+int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
 }
 
 extern f32 __float_epsilon[];
@@ -201,17 +201,17 @@ const char* lbl_8055C964 = "chunk";
 
 ModuleTag lbl_8055F760;
 Spin lbl_804B4030[6];
-Bucket lbl_804B4168;
+Bucket gChunkSystems;
 
-static inline f32 Rand(f32 lo, f32 hi) { return fn_80129DC4(0, lo, hi); }
+static inline f32 Rand(f32 lo, f32 hi) { return GetRandomFloatInRange(0, lo, hi); }
 
 extern "C" {
 
-void ClearFrameBuffer(void) { lbl_804B4168.Clear(); }
+void ClearFrameBuffer(void) { gChunkSystems.Clear(); }
 
 static inline f64 Rest(f32 x, f32 used) { return sqrt(1.0f - x * x - used); }
 
-void fn_802924F4(void) {
+void InitChunkSpins(void) {
     Spin* s = lbl_804B4030;
     for (int i = 0; i < 6; i++, s++) {
         f32 x = Rand(-1.0f, 1.0f);
@@ -231,11 +231,11 @@ void fn_802924F4(void) {
 
 void fn_80292618(void) {}
 
-void fn_8029261C(void) { lbl_804B4168.Reset(); }
+void fn_8029261C(void) { gChunkSystems.Reset(); }
 
-void fn_80292628(void) {
-    for (int i = 0; i < lbl_804B4168.count; i++) {
-        lbl_804B4168.entries[i].sys->Reset();
+void ResetChunkSystems(void) {
+    for (int i = 0; i < gChunkSystems.count; i++) {
+        gChunkSystems.entries[i].sys->Reset();
     }
 }
 
@@ -247,7 +247,7 @@ static inline void SetRow(RVec3& v, f32 x, f32 y, f32 z) {
 }
 
 void UpdateSpinRotations(void) {
-    f32 t = fn_801E7E18();
+    f32 t = GetWorldTime();
     Spin* s = lbl_804B4030;
     for (int i = 0; i < 6; i++, s++) {
         PVec v;
@@ -287,14 +287,14 @@ void UpdateSpinRotations(void) {
             s->rot.z.z = 1.0f;
         }
     }
-    for (int j = 0; j < lbl_804B4168.count; j++) {
-        lbl_804B4168.entries[j].sys->Update();
+    for (int j = 0; j < gChunkSystems.count; j++) {
+        gChunkSystems.entries[j].sys->Update();
     }
 }
 
-void fn_80292864(void) {
-    for (int i = 0; i < lbl_804B4168.count; i++) {
-        lbl_804B4168.entries[i].sys->Draw();
+void DrawAllChunkSystems(void) {
+    for (int i = 0; i < gChunkSystems.count; i++) {
+        gChunkSystems.entries[i].sys->Draw();
     }
 }
 
@@ -318,13 +318,13 @@ Chunks* fn_802929D8(int type, const char* base, int inst, const char* remap) {
 
 int ParseChunkTypeName(const char* name);
 
-Chunks* fn_802929F8(const char* name) {
+Chunks* GetOrCreateChunkSystem(const char* name) {
     int idx = -1;
-    if (lbl_804B4168.Find(name, &idx)) {
-        lbl_804B4168.entries[idx].refs++;
-        return lbl_804B4168.entries[idx].sys;
+    if (gChunkSystems.Find(name, &idx)) {
+        gChunkSystems.entries[idx].refs++;
+        return gChunkSystems.entries[idx].sys;
     }
-    ValueNode* vn = fn_802AE414(name);
+    ValueNode* vn = FindTrackEffectNode(name);
     if (!vn) {
         fn_802E317C("chunk: could not find table %s", name);
     }
@@ -332,12 +332,12 @@ Chunks* fn_802929F8(const char* name) {
     const char* base = vn->GetValue("model_base");
     int inst = vn->GetInt("instance", 0);
     Chunks* sys = CreateChunkSystem(vn, type, base, inst, vn->GetString("remap_texture", 0));
-    lbl_804B4168.Add(sys, name);
+    gChunkSystems.Add(sys, name);
     return sys;
 }
 
-void fn_80292B48(Chunks* sys) {
-    if (lbl_804B4168.Release(sys)) {
+void ReleaseChunkSystem(Chunks* sys) {
+    if (gChunkSystems.Release(sys)) {
         delete sys;
     }
 }
@@ -347,7 +347,7 @@ static inline f32 AbsF(f32 v) {
     return a;
 }
 
-int fn_80292BA8(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
+int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
     PVec d;
     d.x = pos->x - hit->x;
     d.y = pos->y - hit->y;
@@ -369,16 +369,16 @@ int fn_80292BA8(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
 }
 
 void RemapModelTexture(const char* model, int id, const char* tex) {
-    ModelInfo* m = fn_802C6B44(model);
+    ModelInfo* m = LoadModelInfo(model);
     TexRemap r;
     memset(&r, 0, sizeof(r));
     SafeStrCopy(r.newName, tex, 16);
     r.id = id;
     for (int i = 0; i < m->nElems; i++) {
         SafeStrCopy(r.name, fn_802C9C24((u8*)m->elems + i * 0x10), 16);
-        fn_802C7888(&r, 1);
+        AddModelRemaps(&r, 1);
     }
-    fn_802C6C20(m);
+    ReleaseModelInfo(m);
 }
 
 int ParseChunkTypeName(const char* name) {
@@ -439,7 +439,7 @@ CarChunks::~CarChunks(void) { FreeModels(); }
 void CarChunks::Reset(void) { count = 0; }
 
 void CarChunks::Update(void) {
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     Step();
@@ -447,16 +447,16 @@ void CarChunks::Update(void) {
 
 void CarChunks::Draw(void) {
     Chunk* c;
-    u32 c0 = fn_802C9950(0);
+    u32 c0 = SetRenderAmbientColor(0);
     u32 c1 = fn_802C9994(0);
     c = chunks;
     for (int i = 0; i < count; c++, i++) {
-        fn_802C9950(colors[c->color].dim);
+        SetRenderAmbientColor(colors[c->color].dim);
         fn_802C9994(colors[c->color].full);
         fn_802C744C(models[c->model], c);
     }
     fn_802C9994(c1);
-    fn_802C9950(c0);
+    SetRenderAmbientColor(c0);
 }
 
 void CarChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int color) {
@@ -464,14 +464,14 @@ void CarChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int color) {
         return;
     }
     Chunk* c = &chunks[count];
-    int s = fn_80129D18(0, 6);
+    int s = RandomInt(0, 6);
     c->pos = *pos;
     c->rot = lbl_804B4030[s].rot;
     c->vel = *vel;
     c->age = 0.0f;
     c->slot = slot;
-    c->state = fn_80287B5C(3) ? CHUNK_BOUNCING : CHUNK_FALLING;
-    c->model = fn_80287B5C(numModels);
+    c->state = EfxRandomMod(3) ? CHUNK_BOUNCING : CHUNK_FALLING;
+    c->model = EfxRandomMod(numModels);
     c->spin = s;
     c->color = color;
     count++;
@@ -480,11 +480,11 @@ void CarChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int color) {
 void CarChunks::LoadModels(const char* base) {
     char name[32];
     for (numModels = 0; numModels < 8; numModels++) {
-        fn_801345D8(name, sizeof(name), "%s%d.mod", base, numModels + 1);
-        if (!fn_8012C33C(name)) {
+        SafeSprintf(name, sizeof(name), "%s%d.mod", base, numModels + 1);
+        if (!ResourceExists(name)) {
             break;
         }
-        models[numModels] = fn_802C6FC0(name, 0, 0);
+        models[numModels] = mrModelLoad(name, 0, 0);
     }
     for (int i = numModels; i < 8; i++) {
         models[i] = -1;
@@ -516,7 +516,7 @@ void CarChunks::InitColors(void) {
 }
 
 void CarChunks::Step(void) {
-    f32 dt = fn_801E7E24();
+    f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
     fn_801E9DD4(lbl_8055C958, lbl_8055C964);
     Chunk* in = chunks;
@@ -547,9 +547,9 @@ void CarChunks::Step(void) {
             nrm.y = 1.0f;
             nrm.z = 0.0f;
             s32 id = 0;
-            if (fn_801E9E78(&slot, &hit, &nrm, &id)) {
-                if (fn_80292BA8(&p, &v, &hit, &nrm)) {
-                    spin = fn_80287B5C(6);
+            if (GetGroundAt(&slot, &hit, &nrm, &id)) {
+                if (BounceChunkOffPlane(&p, &v, &hit, &nrm)) {
+                    spin = EfxRandomMod(6);
                     if (v.y < 0.2f) {
                         nage = 0.0f;
                         state = 1;
@@ -607,7 +607,7 @@ TerrainChunks::~TerrainChunks(void) { FreeModels(); }
 void TerrainChunks::Reset(void) { count = 0; }
 
 void TerrainChunks::Update(void) {
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     Step();
@@ -625,14 +625,14 @@ void TerrainChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
         return;
     }
     Chunk* c = &chunks[count];
-    int s = fn_80129D18(0, 6);
+    int s = RandomInt(0, 6);
     c->pos = *pos;
     c->rot = lbl_804B4030[s].rot;
     c->vel = *vel;
     c->age = 0.0f;
     c->slot = slot;
     c->state = 2;
-    c->model = fn_80129D18(0, numModels);
+    c->model = RandomInt(0, numModels);
     c->spin = s;
     count++;
 }
@@ -640,14 +640,14 @@ void TerrainChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
 void TerrainChunks::LoadModels(const char* base, int inst, const char* remap) {
     char name[32];
     for (numModels = 0; numModels < 8; numModels++) {
-        fn_801345D8(name, sizeof(name), "%s%d.mod", base, numModels + 1);
-        if (!fn_8012C33C(name)) {
+        SafeSprintf(name, sizeof(name), "%s%d.mod", base, numModels + 1);
+        if (!ResourceExists(name)) {
             break;
         }
         if (remap && remap[0]) {
             RemapModelTexture(name, inst, remap);
         }
-        models[numModels] = fn_802C6FC0(name, inst, 0);
+        models[numModels] = mrModelLoad(name, inst, 0);
     }
     for (int i = numModels; i < 8; i++) {
         models[i] = -1;
@@ -662,7 +662,7 @@ void TerrainChunks::FreeModels(void) {
 }
 
 void TerrainChunks::Step(void) {
-    f32 dt = fn_801E7E24();
+    f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
     fn_801E9DD4(lbl_8055C958, lbl_8055C964);
     Chunk* in = chunks;
@@ -693,9 +693,9 @@ void TerrainChunks::Step(void) {
             nrm.y = 1.0f;
             nrm.z = 0.0f;
             s32 id = 0;
-            if (fn_801E9E78(&slot, &hit, &nrm, &id)) {
-                if (fn_80292BA8(&p, &v, &hit, &nrm)) {
-                    spin = fn_80287B5C(6);
+            if (GetGroundAt(&slot, &hit, &nrm, &id)) {
+                if (BounceChunkOffPlane(&p, &v, &hit, &nrm)) {
+                    spin = EfxRandomMod(6);
                     if (v.y < 0.2f) {
                         nage = 0.0f;
                         state = 1;
@@ -750,7 +750,7 @@ WoodChunks::~WoodChunks(void) { FreeModels(); }
 void WoodChunks::Reset(void) { count = 0; }
 
 void WoodChunks::Update(void) {
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     Step();
@@ -768,12 +768,12 @@ void WoodChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
         return;
     }
     WoodChunk* c = &chunks[count];
-    int s = fn_80129D18(0, 6);
+    int s = RandomInt(0, 6);
     c->pos = *pos;
     c->rot = lbl_804B4030[s].rot;
     c->vel = *vel;
     c->age = 0.0f;
-    c->model = fn_80287B5C(numModels);
+    c->model = EfxRandomMod(numModels);
     c->spin = s;
     count++;
 }
@@ -781,14 +781,14 @@ void WoodChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
 void WoodChunks::LoadModels(const char* base, int inst, const char* remap) {
     char name[32];
     for (numModels = 0; numModels < 8; numModels++) {
-        fn_801345D8(name, sizeof(name), "%s%d.mod", base, numModels + 1);
-        if (!fn_8012C33C(name)) {
+        SafeSprintf(name, sizeof(name), "%s%d.mod", base, numModels + 1);
+        if (!ResourceExists(name)) {
             break;
         }
         if (remap && remap[0]) {
             RemapModelTexture(name, inst, remap);
         }
-        models[numModels] = fn_802C6FC0(name, inst, 0);
+        models[numModels] = mrModelLoad(name, inst, 0);
     }
     for (int i = numModels; i < 8; i++) {
         models[i] = -1;
@@ -803,7 +803,7 @@ void WoodChunks::FreeModels(void) {
 }
 
 void WoodChunks::Step(void) {
-    f32 dt = fn_801E7E24();
+    f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 1.5f * dt;
     WoodChunk* in = chunks;
     WoodChunk* out = chunks;

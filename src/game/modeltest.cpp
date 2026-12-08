@@ -5,21 +5,21 @@
 extern "C" {
 s32 fn_802CAC28(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-void fn_802E30C8(const char* fmt, ...);
-void fn_802C8530(void);
+void DebugPrint(const char* fmt, ...);
+void BeginRenderFrame(void);
 void fn_802C87B4(int x, int y, int w, int h);
-void fn_802C86E8(u32 color);
+void SetRenderClearColor(u32 color);
 void fn_802C88BC(int mode);
 void SetupCameraProjection(f32 near, f32 far, f32 fov);
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
 void fn_802C855C(void);
-void fn_802C2B48(void);
+void FinishVideoFrame(void);
 void fn_80129AFC(void);
-int fn_802E47B8(void);
+int IsKeyWaiting(void);
 int HandleScreenshotInput(void);
-extern s32 lbl_8055CFF0;
-extern s32 lbl_8055CFF4;
+extern s32 gScreenWidth;
+extern s32 gScreenHeight;
 }
 
 struct MTVec : ValVec3 {
@@ -58,7 +58,7 @@ struct MTMtx {
 };
 
 extern "C" {
-void fn_802C8638(MTMtx* m);
+void SetRenderCamera(MTMtx* m);
 void fn_802C8DB8(MTVtx* v, int nv, const u16* idx, int ni);
 }
 
@@ -82,17 +82,17 @@ extern "C" {
 // Each vertex starts as a copy of an earlier one (v[1] = v[0], v[2] = v[0], v[3] = v[2]: retail's lfd/stfd pair
 // + word moves of the position), then takes its own position and u/v; the MTVec temporaries stay on the stack.
 void RunModelTextureViewer(void) {
-    fn_802E30C8("ModelTest!");
+    DebugPrint("ModelTest!");
     s32 tex = fn_802CAC28("leather.tex", 0);
     for (u32 frame = 0;; frame++) {
         MTMtx view;
         MTMtx* vp = ViewAt(&view, 10.0f);
-        fn_802C8530();
-        fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
-        fn_802C86E8(0xFF7F7F7F);
+        BeginRenderFrame();
+        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+        SetRenderClearColor(0xFF7F7F7F);
         fn_802C88BC(3);
         SetupCameraProjection(0.2f, 1000.0f, 1.5707964f);
-        fn_802C8638(vp);
+        SetRenderCamera(vp);
         MTVtx v[4];
         v[0].u = 0.0f;
         v[0].v = 0.0f;
@@ -108,21 +108,21 @@ void RunModelTextureViewer(void) {
         v[3].pos = MTVec(1.0f, 1.0f, 0.0f);
         v[3].u = 1.0f;
         const u16 idx[6] = {0, 1, 2, 1, 3, 2};
-        fn_802C8BD0(tex);
+        BeginTexturedDrawWorld(tex);
         fn_802C8DB8(v, 4, idx, 6);
         fn_802C8D74();
         fn_802C855C();
-        fn_802C2B48();
+        FinishVideoFrame();
         if ((frame & 0x3F) == 0) {
-            fn_802E30C8("frame %08x", frame);
+            DebugPrint("frame %08x", frame);
         }
         fn_80129AFC();
-        if (fn_802E47B8() && (u16)HandleScreenshotInput() == 0x1B) {
+        if (IsKeyWaiting() && (u16)HandleScreenshotInput() == 0x1B) {
             break;
         }
     }
     gxForgetTexture(tex);
-    fn_802E30C8("-ModelTest");
+    DebugPrint("-ModelTest");
 }
 
 }  // extern "C"

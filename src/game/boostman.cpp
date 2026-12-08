@@ -17,11 +17,11 @@
 
 extern "C" {
 double sqrt(double x);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void* fn_801284E8(const char* tag, s32 size);  // MemAlloc
-void fn_80128658(void* p);                     // MemFree
+void DebugPrint(const char* fmt, ...);  // debug print
+void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void MemFreeType1(void* p);                     // MemFree
 ValueTable* fn_80131810(const char* name);     // load value file, quiet
-void fn_80131818(ValueTable* t);
+void FreeValueTable(ValueTable* t);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -58,7 +58,7 @@ struct BoostArea {
     }
     void Free(void) {
         if (bound) {
-            fn_80128658(bound);
+            MemFreeType1(bound);
             bound = 0;
             delete[] verts;
             verts = 0;
@@ -132,8 +132,8 @@ void fn_801777CC(IRaceListener* l);  // add race listener
 void fn_801777D0(IRaceListener* l);  // remove race listener
 s32 fn_802CAC28(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-void fn_802C8BD0(s32 tex);
-int fn_802C8DBC(int n);
+void BeginTexturedDrawWorld(s32 tex);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void fn_802C8E48(void);
 void fn_802C8D74(void);
@@ -146,12 +146,12 @@ f32 CalculateDistanceSquared(const V2* a, const V2* b);
 Bound* ParseBoundPoints(ValueNode* n);
 int IsPointInBound(Bound* b, f32 x, f32 y);
 V2 CalculateBoundCenter(Bound* b);
-f32 fn_801DD88C(f32 x, f32 z);  // ground height
-void fn_801EA1E0(f32 x, f32 z, f32* y, int a);
-u8* fn_8017960C(int car);
+f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
+void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
+u8* GetRaceCarRec(int car);
 int fn_801E85A4(void);       // player views
-int fn_801E85B4(void);       // current view
-int fn_801E866C(int view);  // car of a view
+int GetCurrentViewIndex(void);       // current view
+int GetViewCar(int view);  // car of a view
 void LoadBoosterAreas(BoostMan* m);
 void RenderBoostArea(BoostArea* a, u32 color);
 }
@@ -212,7 +212,7 @@ inline void BoostVtx::Emit(u32 c, int idx) {
 }
 
 ModuleTag lbl_8055EA08;
-BoostMan* lbl_8055EA10;
+BoostMan* gBoostManager;
 
 inline f32 Dist(const V2* a, const V2* b);
 inline int Max(int a, int b);
@@ -237,8 +237,8 @@ static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
 
 static inline void SetVtx(BoostVtx* v, const V2* p) {
     v->pos.From((const Vec2&)*p);
-    v->pos.y = fn_801DD88C(v->pos.x, v->pos.z);
-    fn_801EA1E0(v->pos.x, v->pos.z, &v->pos.y, 0);
+    v->pos.y = GetUndeformedGroundHeight(v->pos.x, v->pos.z);
+    GetGroundHeightAt(v->pos.x, v->pos.z, &v->pos.y, 0);
 }
 
 
@@ -246,7 +246,7 @@ extern "C" {
 
 void CreateBoostManager(void) {
     if (fn_801769CC()->type & 0x200000) {
-        lbl_8055EA10 = new ("BoostMan") BoostMan();
+        gBoostManager = new ("BoostMan") BoostMan();
     }
 }
 
@@ -320,10 +320,10 @@ static inline int AddArea(BoostMan* m, ValueNode* n) {  /* Helper name unproven 
         AddScaled(&a->bound->pts[3], &a->bound->pts[3], 2.0f, &dir);
         Vec2 c(CalculateBoundCenter(a->bound));
         a->center.From(c);
-        a->center.y = fn_801DD88C(a->center.x, a->center.z);
+        a->center.y = GetUndeformedGroundHeight(a->center.x, a->center.z);
         ok = 1;
     } else {
-        fn_802E30C8("BoostArea: table %s is not an ArenaBound with three points!", n->GetName());
+        DebugPrint("BoostArea: table %s is not an ArenaBound with three points!", n->GetName());
     }
     fn_80160B14(b);
     return ok;
@@ -343,7 +343,7 @@ void LoadBoosterAreas(BoostMan* m) {
                 m->areas.RemoveAt(m->areas.Size() - 1);
             }
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     }
 }
 
@@ -359,7 +359,7 @@ inline f32 Dist(const V2* a, const V2* b) {
 }
 
 inline Bound* NewBound(s32 n) {
-    Bound* b = (Bound*)fn_801284E8("arenabnd", n * sizeof(V2) + 8);
+    Bound* b = (Bound*)MemAllocType1("arenabnd", n * sizeof(V2) + 8);
     b->cap = n;
     b->n = n;
     return b;
@@ -418,19 +418,19 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
     return 0;
 }
 
-int fn_801E1048(int car) {
+int IsCarInBoostArea(int car) {
     BoostMan* m;
     int r;
-    m = lbl_8055EA10;
+    m = gBoostManager;
     r = m != 0;
     if (r) {
-        r = InArea(m, (CarBody*)fn_8017960C(car));
+        r = InArea(m, (CarBody*)GetRaceCarRec(car));
     }
     return r;
 }
 
 void SetPlayerBoostFlag(int car, u8 on) {
-    BoostMan* m = lbl_8055EA10;
+    BoostMan* m = gBoostManager;
     if (m) {
         int i;
         for (i = 0; i < 4; i++) {
@@ -454,18 +454,18 @@ static inline void DrawArrows(BoostMan* m, PlayerBoost* p) {
 }
 
 static inline void DrawView(BoostMan* m) {
-    int view = fn_801E85B4();
-    m->cars[view] = fn_801E866C(view);
-    fn_802C8BD0(m->lines);
+    int view = GetCurrentViewIndex();
+    m->cars[view] = GetViewCar(view);
+    BeginTexturedDrawWorld(m->lines);
     DrawLines(m, &m->players[view]);
     fn_802C8D74();
-    fn_802C8BD0(m->arrows);
+    BeginTexturedDrawWorld(m->arrows);
     DrawArrows(m, &m->players[view]);
     fn_802C8D74();
 }
 
-void fn_801E12A4(void) {
-    BoostMan* m = lbl_8055EA10;
+void DrawBoostAreas(void) {
+    BoostMan* m = gBoostManager;
     if (m) {
         DrawView(m);
     }
@@ -484,7 +484,7 @@ void RenderBoostArea(BoostArea* a, u32 color) {
     if (a->bound) {
         int x;
         int i;
-        fn_802C8DBC(a->ny * ((a->nx - 1) * 2));
+        BeginStripDraw(a->ny * ((a->nx - 1) * 2));
         for (i = 1; i < a->nx; i++) {
             int j;
             a->Vtx(i - 1, 0)->Emit(color, 0);
@@ -514,9 +514,9 @@ inline BoostArea* FixedArr<BoostArea, 100>::At(int i) {
 extern "C" {
 
 void ClearBoostManager(void) {
-    if (lbl_8055EA10) {
-        delete lbl_8055EA10;
-        lbl_8055EA10 = 0;
+    if (gBoostManager) {
+        delete gBoostManager;
+        gBoostManager = 0;
     }
 }
 
@@ -565,7 +565,7 @@ void BoostMan::a3(void) {
             players[i].car = car;
         }
         if (players[i].car != -1) {
-            u8* rec = fn_8017960C(players[i].car);
+            u8* rec = GetRaceCarRec(players[i].car);
             int b = Boosting(rec);
             f32 speed = ((CarBody*)rec)->f258C;
             if (b && speed > players[i].last) {

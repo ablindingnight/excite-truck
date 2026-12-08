@@ -16,13 +16,13 @@ char* strrchr(const char* s, int c);
 char* strstr(const char* s, const char* sub);
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 u32 fn_80132E7C(const void* p, s32 n);   // crc
 int LoadFileWithName(const char* path);       // open
 s32 GetFileSize(int fd);                 // file size
-void fn_802E3734(int* fd);               // close
-int fn_802E39D0(int fd, void* buf, s32 n);  // read, checked
+void FileClose(int* fd);               // close
+int FileReadExact(int fd, void* buf, s32 n);  // read, checked
 void FileSeekToPosition(int fd, s32 pos);       // seek
 void ReadFileBuffer(int fd, void* buf, s32 n);  // read
 int FindFirstFile(const char* pattern, char* name, s32 n);  // find first
@@ -35,14 +35,14 @@ int ReadStreamSector(s32 sector, void* buf, s32 size);  // start read
 int fn_802E7544(int h);                            // read done
 void HandleAsyncResourceCancel(int h);                           // finish read
 char* strlwr(char* s);
-void fn_801282F4(void);
-void fn_801282EC(s32 align);
-void* fn_801284F0(const char* name, u32 size);  // MemAlloc
-void fn_80128660(void* p);                      // MemFree
+void UseMem2ForNextAlloc(void);
+void SetMemAlignment(s32 align);
+void* MemAllocType2(const char* name, u32 size);  // MemAlloc
+void MemFreeType2(void* p);                      // MemFree
 void fn_80127464(void);
 void fn_8012748C(int code);
-u32 fn_802E2C20(void);       // time (ms)
-void fn_802E2D74(int ms);    // sleep
+u32 GetMilliseconds(void);       // time (ms)
+void BusyWaitMilliseconds(int ms);    // sleep
 }
 
 void* operator new(size_t size, const char* tag);
@@ -112,15 +112,15 @@ class ResourceSet;
 ModuleTag lbl_8055DFF0;
 u8 lbl_8055DFF8;           // initialised
 u8 lbl_8055DFF9;           // a read failed
-class TocLib* lbl_8055DFFC;
-ResourceSet* lbl_8055E000;  // loaded sets
+class TocLib* gTocLibrary;
+ResourceSet* gLoadedResourceSets;  // loaded sets
 const char* lbl_80559984 = "\\";
 
 extern "C" {
 void fn_8012A46C(void* p, const char* what);
-void fn_8012A7FC(void);
+void NoteResourceReadError(void);
 void FixResourceEntryHeader(ResEntry* e);
-void fn_8012A80C(ResSetHeader* h);
+void SwapResSetHeader(ResSetHeader* h);
 int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* e, u8* base);
 int ValidateResourceSet(ResourceSet* set, s32 size);
 int ValidateResourceToc(ResourceSet* set, u8* base, s32 size);
@@ -128,7 +128,7 @@ int fn_8012AC98(const char* name);
 void ValidateResourceSetReferences(ResourceSet* set);
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
-void* fn_8012C370(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
+void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 int fn_8012C4D8(void* p);
 void fn_8012D908(const char* name);
 }
@@ -166,25 +166,25 @@ public:
                 if (toc) {
                     if (th.createTime != toc->createTime) {
                         if (toc->count == th.count) {
-                            fn_802E30C8("res(%s): reloading TOC! ", name);
+                            DebugPrint("res(%s): reloading TOC! ", name);
                             toc->createTime = th.createTime;
                             toc->loadSize = th.loadSize;
                             ReadFileBuffer(fd, toc->entries, th.count * sizeof(ResEntry));
                         } else {
-                            fn_802E30C8("res(%s): Can't reload TOC, res_count mismatch! (new %d old %d)",
+                            DebugPrint("res(%s): Can't reload TOC, res_count mismatch! (new %d old %d)",
                                         name, th.count, toc->count);
                         }
                     }
                     fn_8012C4D8(toc);
                 } else {
-                    fn_802E30C8("reload: no eth for %s", name);
+                    DebugPrint("reload: no eth for %s", name);
                 }
             } else {
-                fn_802E30C8("reload: not a set, afaict %s", name);
+                DebugPrint("reload: not a set, afaict %s", name);
             }
-            fn_802E3734(&fd);
+            FileClose(&fd);
         } else {
-            fn_802E30C8("reload: failed even to open %s", name);
+            DebugPrint("reload: failed even to open %s", name);
         }
     }
     void Reload(void);
@@ -203,7 +203,7 @@ inline ResToc* GetToc(const char* name) {
     }
     StrNCat(buf, ".toc", 0x80);
     strlwr(buf);
-    toc = (ResToc*)fn_8012C370(buf, 'ETOC', &info, 0, 0, &swap);
+    toc = (ResToc*)ResourceGet(buf, 'ETOC', &info, 0, 0, &swap);
     if (toc && swap) {
         SwapWordB((u8*)&toc->version);
         SwapWordB((u8*)&toc->size);
@@ -277,7 +277,7 @@ public:
             fn_8012C4D8(toc);
         }
         if (mem) {
-            fn_80128660(mem);
+            MemFreeType2(mem);
         }
         loaded = 0;
     }
@@ -305,8 +305,8 @@ struct ResStrings {
 
 inline s32 AsyncResource::Start(void) const { return entry->offset + set->hdr.baseOffset; }
 
-s32 lbl_8055E004;  // AsyncResource count
-Pool* lbl_8055E008;
+s32 gAsyncResourcePoolUsers;  // AsyncResource count
+Pool* gAsyncResourcePool;
 
 extern "C" {
 
@@ -330,15 +330,15 @@ int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* e, u8* base) {
     ok = (e->crc - fn_80132E7C(e->data->body, e->size)) == 0;
     if (ok) {
         if (e->flags & 8) {
-            fn_802E30C8("*************************************");
-            fn_802E30C8("** DID YOU KNOW? Only non-resident **");
-            fn_802E30C8("**   resources may be extracted!   **");
-            fn_802E30C8("*************************************");
+            DebugPrint("*************************************");
+            DebugPrint("** DID YOU KNOW? Only non-resident **");
+            DebugPrint("**   resources may be extracted!   **");
+            DebugPrint("*************************************");
             fn_802E317C("%s[%d]/%s was already resident!", set, idx, e);
         }
         e->flags |= 8;
     } else {
-        fn_802E30C8("res: crc failure on %s[%d]/%s", set, idx, e);
+        DebugPrint("res: crc failure on %s[%d]/%s", set, idx, e);
     }
     return ok;
 }
@@ -347,21 +347,21 @@ int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* e, u8* base) {
 
 void* AsyncResource::operator new(size_t size, const char* name) {
     void* p;
-    if (lbl_8055E004 == 0) {
-        lbl_8055E008 = new ("AsyncResource::pool") Pool("AsyncResource::pool", 32, sizeof(AsyncResource));
+    if (gAsyncResourcePoolUsers == 0) {
+        gAsyncResourcePool = new ("AsyncResource::pool") Pool("AsyncResource::pool", 32, sizeof(AsyncResource));
     }
-    p = lbl_8055E008->Alloc();
+    p = gAsyncResourcePool->Alloc();
     if (p) {
-        lbl_8055E004++;
+        gAsyncResourcePoolUsers++;
     }
     return p;
 }
 
 void AsyncResource::operator delete(void* p) {
-    lbl_8055E008->Free(p);
-    if (--lbl_8055E004 == 0) {
-        delete lbl_8055E008;
-        lbl_8055E008 = 0;
+    gAsyncResourcePool->Free(p);
+    if (--gAsyncResourcePoolUsers == 0) {
+        delete gAsyncResourcePool;
+        gAsyncResourcePool = 0;
     }
 }
 
@@ -369,13 +369,13 @@ extern "C" {
 
 void CreateResourcePool(void) {
     void* p = AsyncResource::operator new(sizeof(AsyncResource), "baz");  // creates the pool first
-    lbl_8055E008->Free(p);
+    gAsyncResourcePool->Free(p);
 }
 
-void fn_8012A67C(void) {
-    lbl_8055E004 = 0;
-    delete lbl_8055E008;
-    lbl_8055E008 = 0;
+void FreeAsyncResourcePool(void) {
+    gAsyncResourcePoolUsers = 0;
+    delete gAsyncResourcePool;
+    gAsyncResourcePool = 0;
 }
 
 int ValidateResourceSetHeader(ResSetHeader* h, const char* name, u32 fileSize) {
@@ -385,25 +385,25 @@ int ValidateResourceSetHeader(ResSetHeader* h, const char* name, u32 fileSize) {
     if (magic != 'RST0') {
         char s[5];
         FourCC(s, 'RST0');
-        fn_802E30C8("res: bad set header on %s: bad cookie '0x%x' != '0x%x'", name, magic, s);
+        DebugPrint("res: bad set header on %s: bad cookie '0x%x' != '0x%x'", name, magic, s);
     } else if (h->version != 8) {
-        fn_802E30C8("res: bad set header on %s: bad version '%d' != '%d'", name, h->version, 8);
+        DebugPrint("res: bad set header on %s: bad version '%d' != '%d'", name, h->version, 8);
     } else if (h->headerSize != 0x34) {
-        fn_802E30C8("res: bad set header on %s: bad header size '%d' != '%d'", name, h->headerSize, 0x34);
+        DebugPrint("res: bad set header on %s: bad header size '%d' != '%d'", name, h->headerSize, 0x34);
     } else if (h->fileSize != fileSize && fileSize != 0) {
-        fn_802E30C8("res: bad set header on %s: bad file size '%d' != '%d'", name, h->fileSize, fileSize);
+        DebugPrint("res: bad set header on %s: bad file size '%d' != '%d'", name, h->fileSize, fileSize);
     } else {
         return 1;
     }
     return 0;
 }
 
-void fn_8012A7FC(void) {
+void NoteResourceReadError(void) {
     lbl_8055DFF9 = 1;
-    fn_802E2D74(50);
+    BusyWaitMilliseconds(50);
 }
 
-void fn_8012A80C(ResSetHeader* h) {
+void SwapResSetHeader(ResSetHeader* h) {
     SwapWord((u8*)&h->magic);
     SwapWord((u8*)&h->headerSize);
     SwapWord((u8*)&h->version);
@@ -435,24 +435,24 @@ int ValidateResourceSet(ResourceSet* set, s32 size) {
             }
         }
     } else {
-        fn_802E30C8("res: Bad TOC crc on %s", set);
+        DebugPrint("res: Bad TOC crc on %s", set);
     }
     return ok;
 }
 
 int LoadResourceHeader(int fd, ResSetHeader* h, const char* name, u32 fileSize) {
     int ok = 0;
-    if (fn_802E39D0(fd, h, sizeof(ResSetHeader))) {
-        fn_8012A80C(h);
+    if (FileReadExact(fd, h, sizeof(ResSetHeader))) {
+        SwapResSetHeader(h);
         ok = ValidateResourceSetHeader(h, name, fileSize);
     }
     return ok;
 }
 
-int fn_8012ABB0(const char* path, ResSetHeader* h) {
+int OpenResourceSetFile(const char* path, ResSetHeader* h) {
     int fd = LoadFileWithName(path);
     if (fd != -1 && !LoadResourceHeader(fd, h, path, GetFileSize(fd))) {
-        fn_802E3734(&fd);
+        FileClose(&fd);
         fd = -1;
     }
     return fd;
@@ -481,7 +481,7 @@ int ValidateResourceToc(ResourceSet* set, u8* base, s32 size) {
     ResEntry* entries;
     ResEntry* e;
     u32 i;
-    if (!lbl_8055DFFC) {
+    if (!gTocLibrary) {
         fn_802E317C("res(%s): TOC library unavailable, can't load.", set);
     }
     ResToc* const toc = GetToc(set->name);
@@ -514,16 +514,16 @@ int ValidateResourceToc(ResourceSet* set, u8* base, s32 size) {
 ResourceSet* LoadResourceSet(const char* path, const char* name) {
     ResSetHeader hdr;
     ResourceSet* set = 0;
-    int fd = fn_8012ABB0(path, &hdr);
+    int fd = OpenResourceSetFile(path, &hdr);
     if (fd != -1) {
         s32 size;
         void* mem;
         int ok;
         set = new ("res:ResourceSetNode") ResourceSet(name, path, &hdr, fn_8012AC98(path));
         size = hdr.loadSize;
-        fn_801282F4();
-        fn_801282EC(0x80);
-        mem = fn_801284F0(name, size);
+        UseMem2ForNextAlloc();
+        SetMemAlignment(0x80);
+        mem = MemAllocType2(name, size);
         FileSeekToPosition(fd, set->hdr.baseOffset);
         ReadFileBuffer(fd, mem, size);
         set->mem = mem;
@@ -535,7 +535,7 @@ ResourceSet* LoadResourceSet(const char* path, const char* name) {
             ok = ValidateResourceSet(set, size);
         }
         if (!ok) {
-            fn_8012A7FC();
+            NoteResourceReadError();
             if (set) {
                 if (set->loaded) {
                     set->Unload();
@@ -544,25 +544,25 @@ ResourceSet* LoadResourceSet(const char* path, const char* name) {
             }
             set = 0;
         }
-        fn_802E3734(&fd);
+        FileClose(&fd);
     }
     return set;
 }
 
 // Stripped from ET; only their strings remain.
 static void ResCacheSets(void) {
-    fn_802E30C8("tracks,tracks2,");
-    fn_802E30C8("car,car2,");
-    fn_802E30C8("uicar.res");
+    DebugPrint("tracks,tracks2,");
+    DebugPrint("car,car2,");
+    DebugPrint("uicar.res");
 }
 
 static void ResCacheReport(const char* name, s32 bytes, s32 ms, f32 kps) {
-    fn_802E30C8("rescache: %s: copied %d bytes in %d ms (%.1f K/s)", name, bytes, ms, kps);
+    DebugPrint("rescache: %s: copied %d bytes in %d ms (%.1f K/s)", name, bytes, ms, kps);
 }
 
 static char sTrackExtension[] = ".trk";
 
-char* fn_8012B2C4(char* buf, const char* name, int i) {
+char* FormatResourcePath(char* buf, const char* name, int i) {
     char* path = 0;
     if (i == 0) {
         sprintf(buf, "%s%s", lbl_80559984, name);
@@ -571,18 +571,18 @@ char* fn_8012B2C4(char* buf, const char* name, int i) {
     return path;
 }
 
-char* fn_8012B314(const char* name, char* buf, int i) { return fn_8012B2C4(buf, name, i); }
+char* fn_8012B314(const char* name, char* buf, int i) { return FormatResourcePath(buf, name, i); }
 
 void LoadAsyncResourceFile(const char* path) {}
 
 void fn_8012B328(ResourceSet* set) {}
 
-ResourceSet* fn_8012B32C(const char* name) {
+ResourceSet* LoadResourceSetByName(const char* name) {
     char buf[0x40];
     ResourceSet* set = 0;
     int i;
     char* path;
-    fn_802E30C8("res: loading %s", name);
+    DebugPrint("res: loading %s", name);
     for (i = 0;; i++) {
         path = fn_8012B314(name, buf, i);
         if (!path) {
@@ -637,11 +637,11 @@ ResourceSet* FindResourceEntry(const char* name, int* idx, int flags) {
     name = ParseStarPrefix(name, &star);
     ExtractResourcePath(setName, sizeof(setName), resName, sizeof(resName), name);
     if (star && !setName[0]) {
-        fn_802E30C8("res: *%s is a meaningless resource name.", name);
+        DebugPrint("res: *%s is a meaningless resource name.", name);
     }
     *idx = -1;
     found = 0;
-    for (set = lbl_8055E000; set; set = set->next) {
+    for (set = gLoadedResourceSets; set; set = set->next) {
         if (!setName[0] || !strcasecmp(set->name, setName)) {
             int i;
             for (i = 0; i < set->hdr.resCount; i++) {
@@ -674,11 +674,11 @@ int LoadResourceFile(ResourceSet* set, int idx) {
     if (!(e->flags & 8)) {
         s32 size = e->size + 0x80;
         u8* mem;
-        fn_801282F4();
-        fn_801282EC(0x80);
-        mem = (u8*)fn_801284F0(e->name, size);
+        UseMem2ForNextAlloc();
+        SetMemAlignment(0x80);
+        mem = (u8*)MemAllocType2(e->name, size);
         if (mem) {
-            u32 start = fn_802E2C20();
+            u32 start = GetMilliseconds();
             int fd = LoadFileWithName(set->path);
             if (fd != -1) {
                 ResData* d = (ResData*)(mem + 0x80 - offsetof(ResData, body));
@@ -691,15 +691,15 @@ int LoadResourceFile(ResourceSet* set, int idx) {
                     e->data = d;
                     e->mem = mem;
                     fn_8012A46C(d->body, "extracted res");
-                    fn_802E30C8("EXTRACTION: LOADED %s/%s %d msec", set, e, fn_802E2C20() - start);
+                    DebugPrint("EXTRACTION: LOADED %s/%s %d msec", set, e, GetMilliseconds() - start);
                 } else {
-                    fn_802E30C8("res: crc failure on extraction: %s", e);
-                    fn_8012A7FC();
+                    DebugPrint("res: crc failure on extraction: %s", e);
+                    NoteResourceReadError();
                 }
-                fn_802E3734(&fd);
+                FileClose(&fd);
             }
             if (!(e->flags & 8)) {
-                fn_80128660(mem);
+                MemFreeType2(mem);
             }
         }
     }
@@ -738,10 +738,10 @@ void* LoadResourceData(const char* name, u32 type, u32* info, s32* sizeOut, bool
                 char have[5];
                 FourCC(want, type);
                 FourCC(have, e->type);
-                fn_802E30C8("res: ResourceGet(\"%s\"): Expected type '%s', got type '%s'", name, want, have);
+                DebugPrint("res: ResourceGet(\"%s\"): Expected type '%s', got type '%s'", name, want, have);
             }
         } else {
-            fn_802E30C8("res: Can't make %s resident.", name);
+            DebugPrint("res: Can't make %s resident.", name);
         }
     }
     return data;
@@ -752,14 +752,14 @@ void ValidateResourceSetReferences(ResourceSet* set) {
     for (i = 0; i < set->hdr.resCount; i++) {
         ResEntry* e = &set->entries[i];
         if (e->refs > 0) {
-            fn_802E30C8("ResourceSetUnload(\"%s\"): \"%s\" still used by %d", set, e, e->refs);
+            DebugPrint("ResourceSetUnload(\"%s\"): \"%s\" still used by %d", set, e, e->refs);
         }
     }
     if (strstr(set->name, sTrackExtension) && strcasecmp(set->name, "uitrack.trk")) {
         for (i = 0; i < set->hdr.resCount; i++) {
             ResEntry* e = &set->entries[i];
             if ((e->flags & 0xA) == 8) {
-                fn_802E30C8("res: %s: never referenced %s", set, e);
+                DebugPrint("res: %s: never referenced %s", set, e);
             }
         }
     }
@@ -799,14 +799,14 @@ int DecrementResourceReference(void* data, void (*cb)(void*, void*), void* arg) 
     if (e->refs) {
         e->refs--;
     } else {
-        fn_802E30C8("Someone tried to forget \"%s\" too many times!", e);
+        DebugPrint("Someone tried to forget \"%s\" too many times!", e);
     }
     if (e->refs == 0) {
         if (cb) {
             cb(data, arg);
         }
         if (e->flags & 4) {
-            fn_80128660(e->mem);
+            MemFreeType2(e->mem);
             e->flags &= ~0xC;
             e->mem = 0;
             e->data = 0;
@@ -833,12 +833,12 @@ ResourceSet* LoadResourceSetWithRetry(const char* name, ResourceSet** list) {
         int tries;
         for (tries = 0; tries < 10; tries++) {
             lbl_8055DFF9 = 0;
-            set = fn_8012B32C(name);
+            set = LoadResourceSetByName(name);
             if (set) {
                 set->next = *list;
                 *list = set;
             } else if (lbl_8055DFF9) {
-                fn_802E30C8("get_resource_set(%s): BAD READ, retrying", name);
+                DebugPrint("get_resource_set(%s): BAD READ, retrying", name);
                 fn_80127464();
             }
             if (!lbl_8055DFF9 || set) {
@@ -846,7 +846,7 @@ ResourceSet* LoadResourceSetWithRetry(const char* name, ResourceSet** list) {
             }
         }
         if (!set) {
-            fn_802E30C8("Can't load resource set \"%s\"", name);
+            DebugPrint("Can't load resource set \"%s\"", name);
             fn_8012748C(2);
         }
     } else {
@@ -856,40 +856,40 @@ ResourceSet* LoadResourceSetWithRetry(const char* name, ResourceSet** list) {
 }
 
 void CreateResourcePool(void);
-void fn_8012DBD0(void);
+void CreateAsyncSetQueue(void);
 
 int InitializeTocLib(void) {
     CreateResourcePool();
     lbl_8055DFF8 = 1;
-    lbl_8055DFFC = new ("toclib") TocLib;
-    fn_8012DBD0();
+    gTocLibrary = new ("toclib") TocLib;
+    CreateAsyncSetQueue();
     return 1;
 }
 
-void fn_8012DDA8(const char* name);
-void fn_8012E81C(const char* name);
-void fn_8012E498(const char* name);
+void QueueResourceSet(const char* name);
+void WaitForResourceSet(const char* name);
+void ReleaseResourceSet(const char* name);
 
 void fn_8012BEF0(const char* name) {
-    fn_8012DDA8(name);
-    fn_8012E81C(name);
+    QueueResourceSet(name);
+    WaitForResourceSet(name);
 }
 
-void fn_8012BF24(const char* name) { fn_8012E498(name); }
+void fn_8012BF24(const char* name) { ReleaseResourceSet(name); }
 
 
 void fn_8012BF28(void) {
-    if (lbl_8055DFFC) {
-        lbl_8055DFFC->Reload();
+    if (gTocLibrary) {
+        gTocLibrary->Reload();
     }
 }
 
-int fn_8012C33C(const char* name) {
+int ResourceExists(const char* name) {
     int idx;
     return FindResourceEntry(name, &idx, 0) != 0;
 }
 
-void* fn_8012C370(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got) {
+void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got) {
     void* data;
     int tries;
     for (tries = 0; tries < 10; tries++) {
@@ -898,15 +898,15 @@ void* fn_8012C370(const char* name, u32 type, u32* info, s32* size, bool* first,
         if (!lbl_8055DFF9 || data) {
             break;
         }
-        fn_802E30C8("ResourceGet(%s): BAD READ, retrying", name);
+        DebugPrint("ResourceGet(%s): BAD READ, retrying", name);
         fn_80127464();
     }
     return data;
 }
 
-void fn_8012C41C(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* arg, const char* setName) {
+void ForEachResourceInSet(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* arg, const char* setName) {
     ResourceSet* set;
-    for (set = lbl_8055E000; set; set = set->next) {
+    for (set = gLoadedResourceSets; set; set = set->next) {
         if (!setName || !strcasecmp(set->name, setName)) {
             int i;
             for (i = 0; i < set->hdr.resCount; i++) {
@@ -923,18 +923,18 @@ int fn_8012C4D8(void* p) { return DecrementResourceReference(p, 0, 0); }
 
 int fn_8012C4E4(void* p, void (*cb)(void*, void*), void* arg) { return DecrementResourceReference(p, cb, arg); }
 
-void fn_8012DD00(void);
+void DeleteAsyncSetQueue(void);
 
 void ResourceEnd(void) {
     ResourceSet* s;
-    fn_8012DD00();
-    fn_8012A67C();
-    delete lbl_8055DFFC;
-    lbl_8055DFFC = 0;
+    DeleteAsyncSetQueue();
+    FreeAsyncResourcePool();
+    delete gTocLibrary;
+    gTocLibrary = 0;
     lbl_8055DFF8 = 0;
-    if ((s = lbl_8055E000) != 0) {
+    if ((s = gLoadedResourceSets) != 0) {
         for (; s; s = s->next) {
-            fn_802E30C8("res: set never unloaded: %s with %d refs", s, s->refs);
+            DebugPrint("res: set never unloaded: %s with %d refs", s, s->refs);
         }
         fn_802E317C("ResourceEnd: sets remain loaded.");
     }
@@ -964,7 +964,7 @@ AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info) {
             char have[5];
             FourCC(want, type);
             FourCC(have, e->type);
-            fn_802E30C8("ResourceGetStream: type mismatch (%s != %s)", want, have);
+            DebugPrint("ResourceGetStream: type mismatch (%s != %s)", want, have);
         }
     }
     return r;
@@ -984,7 +984,7 @@ void AsyncResource::Load(u8* dst, s32 n, s32 offs) {
         buf = dst + (pos & 0x7FF);
         size = n;
     } else {
-        fn_802E30C8("ResourceStreamLoad(%s): resource already resident", entry);
+        DebugPrint("ResourceStreamLoad(%s): resource already resident", entry);
         memcpy(dst, entry->data->body, entry->size);
         buf = dst;
         handle = -1;
@@ -1007,7 +1007,7 @@ u8* AsyncResource::Poll(s32* sizeOut) {
                 *sizeOut = e->size;
             }
         } else {
-            fn_802E30C8("AsyncResource: Bad crc on %s", e);
+            DebugPrint("AsyncResource: Bad crc on %s", e);
             Load(buf - ((entry->offset + set->hdr.baseOffset) & 0x7FF), size, 0);
         }
     }
@@ -1037,15 +1037,15 @@ public:
         state = 1;
         handle = -1;
         bufSize = (size + 0x7FF) & ~0x7FF;
-        fn_801282F4();
-        fn_801282EC(0x80);
-        buf = (u8*)fn_801284F0(name, bufSize);
+        UseMem2ForNextAlloc();
+        SetMemAlignment(0x80);
+        buf = (u8*)MemAllocType2(name, bufSize);
         fileSize = 0;
     }
     ~AsyncResourceSet(void) {
         Update();
         Reset();
-        fn_80128660(buf);
+        MemFreeType2(buf);
         state = 0;
     }
     static void* operator new(size_t size, const char* name);
@@ -1062,7 +1062,7 @@ public:
             break;
         case 3:
             ValidateResourceSetReferences(&set);
-            RemoveResourceSetFromList(&lbl_8055E000, &set);
+            RemoveResourceSetFromList(&gLoadedResourceSets, &set);
             set.Unload();
             break;
         }
@@ -1088,7 +1088,7 @@ public:
                         state = 2;
                         set.Init(name, path, 0, sector);
                         ok = 1;
-                        deadline = fn_802E2C20() + 500 + fileSize / 3000;
+                        deadline = GetMilliseconds() + 500 + fileSize / 3000;
                     }
                 }
             }
@@ -1119,30 +1119,30 @@ public:
     s32 bufSize;      // offset 0xCC
 };
 
-s32 lbl_8055E00C;  // AsyncResourceSet count
-Pool* lbl_8055E010;
+s32 gAsyncResourceSetPoolUsers;  // AsyncResourceSet count
+Pool* gAsyncResourceSetPool;
 
 void* AsyncResourceSet::operator new(size_t size, const char* name) {
     void* p;
-    if (lbl_8055E00C == 0) {
-        lbl_8055E010 = new ("AsyncResourceSet::pool") Pool("AsyncResourceSet::pool", 32, sizeof(AsyncResourceSet));
+    if (gAsyncResourceSetPoolUsers == 0) {
+        gAsyncResourceSetPool = new ("AsyncResourceSet::pool") Pool("AsyncResourceSet::pool", 32, sizeof(AsyncResourceSet));
     }
-    p = lbl_8055E010->Alloc();
+    p = gAsyncResourceSetPool->Alloc();
     if (p) {
-        lbl_8055E00C++;
+        gAsyncResourceSetPoolUsers++;
     }
     return p;
 }
 
 void AsyncResourceSet::operator delete(void* p) {
-    lbl_8055E010->Free(p);
-    if (--lbl_8055E00C == 0) {
-        delete lbl_8055E010;
-        lbl_8055E010 = 0;
+    gAsyncResourceSetPool->Free(p);
+    if (--gAsyncResourceSetPoolUsers == 0) {
+        delete gAsyncResourceSetPool;
+        gAsyncResourceSetPool = 0;
     }
 }
 
-extern "C" AsyncResourceSet* fn_8012CAA0(s32 size, const char* name) {
+extern "C" AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name) {
     return new ("arsb") AsyncResourceSet(size, name);
 }
 
@@ -1160,7 +1160,7 @@ int AsyncResourceSet::Restart(const char* name) {
         HandleAsyncResourceCancel(handle);
         handle = -1;
         CopyHeader(&set.hdr, (ResSetHeader*)buf);
-        fn_8012A80C(&set.hdr);
+        SwapResSetHeader(&set.hdr);
         set.mem = 0;
         if (set.hdr.baseOffset + set.hdr.loadSize > bufSize) {
             fn_802E317C(ResStrings::ResidencySizeError(), bufSize, set.hdr.loadSize);
@@ -1174,8 +1174,8 @@ int AsyncResourceSet::Restart(const char* name) {
         }
         if (ok) {
             fn_8012B328(&set);
-            set.next = lbl_8055E000;
-            lbl_8055E000 = &set;
+            set.next = gLoadedResourceSets;
+            gLoadedResourceSets = &set;
             state = 3;
         } else {
             Reset();
@@ -1194,7 +1194,7 @@ int AsyncResourceSet::Restart(const char* name) {
         break;
     case 3:
         ValidateResourceSetReferences(&set);
-        RemoveResourceSetFromList(&lbl_8055E000, &set);
+        RemoveResourceSetFromList(&gLoadedResourceSets, &set);
         set.Unload();
         break;
     }
@@ -1213,7 +1213,7 @@ inline void AsyncResourceSet::Open(const char* name, char* path, int sector, int
                 state = 2;
                 set.Init(name, path, 0, sector);
                 ok = 1;
-                deadline = fn_802E2C20() + 500 + fileSize / 3000;
+                deadline = GetMilliseconds() + 500 + fileSize / 3000;
             }
         }
     }
@@ -1260,7 +1260,7 @@ void AsyncResourceSet::Update(void) {
         HandleAsyncResourceCancel(handle);
         handle = -1;
         set.hdr = *(ResSetHeader*)buf;
-        fn_8012A80C(&set.hdr);
+        SwapResSetHeader(&set.hdr);
         set.mem = 0;
         if (set.hdr.baseOffset + set.hdr.loadSize > bufSize) {
             fn_802E317C(ResStrings::ResidencySizeError(), bufSize, set.hdr.loadSize);
@@ -1274,8 +1274,8 @@ void AsyncResourceSet::Update(void) {
         }
         if (ok) {
             fn_8012B328(&set);
-            set.next = lbl_8055E000;
-            lbl_8055E000 = &set;
+            set.next = gLoadedResourceSets;
+            gLoadedResourceSets = &set;
             state = 3;
         } else {
             Stop();
@@ -1297,7 +1297,7 @@ int AsyncResourceSet::Status(void) {
     return 0;
 }
 
-extern "C" void fn_8012D8A8(AsyncResourceSet* s) { delete s; }
+extern "C" void DeleteAsyncResourceSet(AsyncResourceSet* s) { delete s; }
 
 struct QueueNode {
     QueueNode* link;          // offset 0x0 (pool lists)
@@ -1394,7 +1394,7 @@ public:
                     case 1:
                         break;
                     case 2: {
-                        ResourceSet* set = FindResourceByName(lbl_8055E000, n->name);
+                        ResourceSet* set = FindResourceByName(gLoadedResourceSets, n->name);
                         set->refs = n->refs;
                         set->pending = 1;
                         pending.PopFront();
@@ -1423,7 +1423,7 @@ public:
             }
         }
         if (!found) {
-            fn_802E30C8("res: Queueing %s...", name);
+            DebugPrint("res: Queueing %s...", name);
             n = pool.Alloc();
             if (!n) {
                 Flush();
@@ -1463,20 +1463,20 @@ public:
         return found;
     }
     void ClearPending(const char* name) {  /* Helper name unproven */
-        ResourceSet* set = FindResourceByName(lbl_8055E000, name);
+        ResourceSet* set = FindResourceByName(gLoadedResourceSets, name);
         if (set) {
             set->pending = 0;
         } else {
-            fn_802E30C8("res: Someone was waiting for %s, but it just wasn't pending!", name);
+            DebugPrint("res: Someone was waiting for %s, but it just wasn't pending!", name);
         }
     }
 
     void ReportWait(QueueNode* n, s32 start) {  /* Helper name unproven */
-        fn_802E30C8("res: wait(%s) took %d msec", n->name, fn_802E2C20() - start);
+        DebugPrint("res: wait(%s) took %d msec", n->name, GetMilliseconds() - start);
     }
 
     void SayWaiting(QueueNode* n) {  /* Helper name unproven */
-        fn_802E30C8("res: waiting for %s...", n->name);
+        DebugPrint("res: waiting for %s...", n->name);
     }
     void CheckGet(const char* name) {
         QueueNode* found = FindPendingWith(pending.head, name);
@@ -1494,7 +1494,7 @@ public:
     u8 busy;                 // offset 0xA20
 };
 
-AsyncSetQueue* lbl_8055E014;
+AsyncSetQueue* gAsyncSetQueuePtr;
 
 // Whether a set's table of contents lists a resource.
 static inline int TocHas(ResToc* toc, const char* name) {
@@ -1510,33 +1510,33 @@ static inline int TocHas(ResToc* toc, const char* name) {
 }
 
 extern "C" void fn_8012D908(const char* name) {
-    AsyncSetQueue* q = lbl_8055E014;
+    AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
         q->CheckGet(name);
     }
 }
 
-extern "C" void fn_8012DBD0(void) {
-    if (lbl_8055DFFC) {
-        lbl_8055E014 = new ("AsyncSetQ") AsyncSetQueue;
+extern "C" void CreateAsyncSetQueue(void) {
+    if (gTocLibrary) {
+        gAsyncSetQueuePtr = new ("AsyncSetQ") AsyncSetQueue;
     }
 }
 
-extern "C" void fn_8012DD00(void) {
-    if (lbl_8055E014) {
-        delete lbl_8055E014;
-        lbl_8055E014 = 0;
+extern "C" void DeleteAsyncSetQueue(void) {
+    if (gAsyncSetQueuePtr) {
+        delete gAsyncSetQueuePtr;
+        gAsyncSetQueuePtr = 0;
     }
 }
 
-extern "C" void fn_8012DDA8(const char* name) {
+extern "C" void QueueResourceSet(const char* name) {
     AsyncSetQueue* q;
-    if (!FindResourceByName(lbl_8055E000, name) && (q = lbl_8055E014) != 0) {
+    if (!FindResourceByName(gLoadedResourceSets, name) && (q = gAsyncSetQueuePtr) != 0) {
         if (q->Add(name)) {
             return;
         }
     }
-    LoadResourceSetWithRetry(name, &lbl_8055E000);
+    LoadResourceSetWithRetry(name, &gLoadedResourceSets);
 }
 
 void AsyncSetQueue::Process(void) {
@@ -1555,7 +1555,7 @@ void AsyncSetQueue::Process(void) {
                 case 1:
                     break;
                 case 2: {
-                    ResourceSet* set = FindResourceByName(lbl_8055E000, n->name);
+                    ResourceSet* set = FindResourceByName(gLoadedResourceSets, n->name);
                     set->refs = n->refs;
                     set->pending = 1;
                     {
@@ -1586,7 +1586,7 @@ void NodeList::Append(QueueNode* n) {
 
 void QueueNode::Init(const char* n, s32 size) {
     SafeStrCopy(name, n, sizeof(name));
-    async = fn_8012CAA0(size, n);
+    async = CreateAsyncResourceSet(size, n);
     refs = 1;
 }
 
@@ -1606,7 +1606,7 @@ void AsyncSetQueue::Flush(void) {
     if (n) {
         while (n->async->Status() != 2) {
             fn_80127464();
-            fn_802E2D74(10);
+            BusyWaitMilliseconds(10);
         }
         Pump();
     }
@@ -1647,15 +1647,15 @@ QueueNode* NodePool::Alloc(void) {
 
 QueueNode* NodeList::First(void) { return head; }
 
-extern "C" void fn_8012E498(const char* name) {
-    fn_8012E81C(name);
-    ResourceSet* set = FindResourceByName(lbl_8055E000, name);
+extern "C" void ReleaseResourceSet(const char* name) {
+    WaitForResourceSet(name);
+    ResourceSet* set = FindResourceByName(gLoadedResourceSets, name);
     if (set && --set->refs == 0) {
-        AsyncSetQueue* q = lbl_8055E014;
+        AsyncSetQueue* q = gAsyncSetQueuePtr;
         if (q && q->Remove(name)) {
             return;
         }
-        UnloadResourceSet(&lbl_8055E000, set);
+        UnloadResourceSet(&gLoadedResourceSets, set);
     }
 }
 
@@ -1678,7 +1678,7 @@ void NodePool::Free(QueueNode* n) {
 
 void QueueNode::Free(void) {
     async->Finish();
-    fn_8012D8A8(async);
+    DeleteAsyncResourceSet(async);
     async = 0;
     name[0] = 0;
 }
@@ -1689,13 +1689,13 @@ void AsyncSetQueue::Wait(const char* name) {
     QueueNode* n;
     for (n = pending.head; n; n = n->next) {
         if (!strcasecmp(name, n->name)) {
-            s32 start = fn_802E2C20();
+            s32 start = GetMilliseconds();
             s32 next = start + 2000;
             while (n->async->Status() != 2) {
                 s32 now;
                 fn_80127464();
-                fn_802E2D74(10);
-                now = fn_802E2C20();
+                BusyWaitMilliseconds(10);
+                now = GetMilliseconds();
                 if (now > next) {
                     SayWaiting(n);
                     next = now + 2000;
@@ -1713,13 +1713,13 @@ inline void AsyncSetQueue::WaitFirst(const char* name) {
     QueueNode* n;
     for (n = pending.First(); n; n = n->next) {
         if (!strcasecmp(name, n->name)) {
-            s32 start = fn_802E2C20();
+            s32 start = GetMilliseconds();
             s32 next = start + 2000;
             while (n->async->Status() != 2) {
                 s32 now;
                 fn_80127464();
-                fn_802E2D74(10);
-                now = fn_802E2C20();
+                BusyWaitMilliseconds(10);
+                now = GetMilliseconds();
                 if (now > next) {
                     SayWaiting(n);
                     next = now + 2000;
@@ -1733,17 +1733,17 @@ inline void AsyncSetQueue::WaitFirst(const char* name) {
     ClearPending(name);
 }
 
-extern "C" void fn_8012E81C(const char* name) {
-    AsyncSetQueue* q = lbl_8055E014;
+extern "C" void WaitForResourceSet(const char* name) {
+    AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
         q->WaitFirst(name);
     }
 }
 
-extern "C" int fn_8012E938(const char* name) { return FindResourceByName(lbl_8055E000, name) != 0; }
+extern "C" int IsResourceSetLoaded(const char* name) { return FindResourceByName(gLoadedResourceSets, name) != 0; }
 
 extern "C" void fn_8012E96C(const char* name) {
-    AsyncSetQueue* q = lbl_8055E014;
+    AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
         int idx;
         ResourceSet* set = FindResourceEntry(name, &idx, 3);
@@ -1792,12 +1792,12 @@ struct StreamBuf {
 
 extern "C" void fn_8012EE80(StreamBuf* b);
 
-extern "C" StreamBuf* fn_8012EC90(s32 size) {
+extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
     StreamBuf* b = (StreamBuf*)operator new(sizeof(StreamBuf), "resbuf");
     u8* data;
     memset(b, 0, sizeof(StreamBuf));
     b->size = size;
-    fn_801282EC(0x80);
+    SetMemAlignment(0x80);
     data = new ("resbufb") u8[size * 2];
     b->slots[0].res = 0;
     b->slots[0].buf = data;
@@ -1810,7 +1810,7 @@ extern "C" StreamBuf* fn_8012EC90(s32 size) {
     return b;
 }
 
-extern "C" void fn_8012ED20(StreamBuf* b) {
+extern "C" void FreeResourceStreamBuf(StreamBuf* b) {
     StreamSlot* s = b->slots;
     int i;
     for (i = 0; i < 2; i++, s++) {

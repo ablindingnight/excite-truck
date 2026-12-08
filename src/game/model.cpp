@@ -124,67 +124,67 @@ struct ItemPool {
 };
 
 extern "C" {
-void* fn_8012C370(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
+void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void fn_8012C4E4(void* res, void (*cb)(void*, void*), void* user);
 const char* fn_8012C58C(void* res);
-int fn_8012C33C(const char* name);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
-const MFrame* fn_802C86DC(void);
-void fn_802C8B70(s32 tex);
-void fn_802C8B98(s32 tex, const MFrame* m);
+int ResourceExists(const char* name);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
+const MFrame* GetCameraMatrix(void);
+void BeginTexturedDraw(s32 tex);
+void BeginTexturedDrawWithMatrix(s32 tex, const MFrame* m);
 void fn_802C8D74(void);
-int fn_802C90E0(void);
+int IsOutsideScene(void);
 int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
 int fn_802C9638(const ValVec3* c, u8* clip, f32 r);
-const ValVec3* fn_802C9A40(void);
-s32 fn_802C9C58(s32 v);
+const ValVec3* GetLightDirection(void);
+s32 SwapCullMode(s32 v);
 s32 fn_802CAC28(const char* name, s32 key);
 s32 fn_802CAC44(const char* name, s32 kind);
 void gxForgetTexture(s32 id);
 const char* GetTextureName(s32 id);
 int fn_802CAF8C(s32 id);
 s32 GetTexturePriority(s32 id);
-s32 fn_802CAFF0(s32 id);
-void fn_802CC550(s32 id, f32 dist, f32 scale);
-void* fn_802D0514(const MFrame* m);
-void fn_802D0610(void* m);
-void fn_802D6B08(MPrim* p);
-void fn_802D6B80(MPrim* p, u32 base, const char* name);
+s32 GetTexturePriority2(s32 id);
+void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
+void* AddLightSet(const MFrame* m);
+void UseGxLightSet(void* m);
+void DrawSurfWithState(MPrim* p);
+void FixupSurf(MPrim* p, u32 base, const char* name);
 void fn_802D6C44(MPrim* p);
 void fn_802D6C48(MPrim* p);
-void fn_802D6C4C(f32 f);
+void SetShadowExtrusion(f32 f);
 void fn_802D754C(u8 on);
 struct BoneCmd;
 struct BVec;
 struct CamFrame34;
-BoneCmd* fn_802DA550(int start, const BVec* v, int n, int wstart, const u32* w, int wn);
-BoneCmd* fn_802DA704(int start, const BVec* v, int n);
+BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn);
+BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n);
 BoneCmd* CreateCameraBoneCommand(int start, const CamFrame34* v, int n);
 BoneCmd* fn_802DA918(f32 a, f32 b, f32 c);
-void fn_802DAA18(u32 mat);
+void ApplyBoneCmd(u32 mat);
 void fn_802DABA4(const f32* p);
 void fn_802DB2B4(void);
 void fn_802DB2B8(void);
 void fn_802DB2BC(u8 clip);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
 f32 PSVECSquareDistance(const ValVec3* a, const ValVec3* b);
 f32 PSVECDistance(const ValVec3* a, const ValVec3* b);
 }
 
 ModuleTag lbl_8055FC18;
-ItemPool<RNode> lbl_804C1338;
+ItemPool<RNode> gSurfaceNodes;
 Bin lbl_804C1348[9];
-ItemPool<TexNode*> lbl_804C1390;    // sorted texture nodes
-ItemPool<ModelNode> lbl_804C139C;   // model instances
-ItemPool<TexNode> lbl_804C13A8;     // texture nodes
-ItemPool<Remap> lbl_804C13B4;       // texture remaps
+ItemPool<TexNode*> gSortedTextureNodes;    // sorted texture nodes
+ItemPool<ModelNode> gModelNodes;   // model instances
+ItemPool<TexNode> gTextureNodes;     // texture nodes
+ItemPool<Remap> gTextureRemaps;       // texture remaps
 LightSrc lbl_804C13C0;
 
 u8 lbl_8055FC20;   // queueing (draw later)
 u8 lbl_8055FC21;   // texture nodes changed
 
-u32 lbl_8055D008 = 0xFFFFFFFF;  // element mask
+u32 gModelElementMask = 0xFFFFFFFF;  // element mask
 s32 lbl_8055D00C = 1;
 
 template <class T>
@@ -250,12 +250,12 @@ static inline void Transform(ValVec3* out, const ValVec3* in, const MFrame* m) {
 
 extern "C" {
 
-ModelNode* fn_802C5390(s32 i) { return &lbl_804C139C.data[i]; }
+ModelNode* GetModelNodeSlot(s32 i) { return &gModelNodes.data[i]; }
 
-ModelInfo* GetModelInfoByIndex(s32 i) { return lbl_804C139C.data[i].info; }
+ModelInfo* GetModelInfoByIndex(s32 i) { return gModelNodes.data[i].info; }
 
 void SetupRenderNode(MElem* e, TexNode* t, void* mtx, u32 mat, u8 clip) {
-    RNode* n = lbl_804C1338.Alloc();
+    RNode* n = gSurfaceNodes.Alloc();
     if (n) {
         n->prim = e->prim;
         n->clip = clip;
@@ -270,7 +270,7 @@ void SetupRenderNode(MElem* e, TexNode* t, void* mtx, u32 mat, u8 clip) {
     }
 }
 
-void fn_802C543C(void) { lbl_804C1338.count = 0; }
+void fn_802C543C(void) { gSurfaceNodes.count = 0; }
 
 int CompareTextureNodes(const void* pa, const void* pb) {
     TexNode* b = *(TexNode**)pb;
@@ -281,73 +281,73 @@ int CompareTextureNodes(const void* pa, const void* pb) {
     return strcasecmp(GetTextureName(a->tex), GetTextureName(b->tex));
 }
 
-Bin* fn_802C54B4(int pri) { return &lbl_804C1348[pri - 1]; }
+Bin* GetTexPriorityBin(int pri) { return &lbl_804C1348[pri - 1]; }
 
-int fn_802C54CC(s16 prio) { return (u8)(prio >> 8); }
+int GetTexPriorityBand(s16 prio) { return (u8)(prio >> 8); }
 
-void fn_802C54D4(void) {
+void BuildTexturePriorityBins(void) {
     if (lbl_8055FC21) {
         TexNode* t;
-        lbl_804C1390.count = 0;
-        for (int i = 0; i < lbl_804C13A8.count; i++) {
-            t = &lbl_804C13A8.data[i];
+        gSortedTextureNodes.count = 0;
+        for (int i = 0; i < gTextureNodes.count; i++) {
+            t = &gTextureNodes.data[i];
             if (t->refs) {
-                TexNode** p = lbl_804C1390.Alloc();
+                TexNode** p = gSortedTextureNodes.Alloc();
                 if (p) {
                     *p = t;
                 }
             }
         }
-        qsort(lbl_804C1390.data, lbl_804C1390.count, sizeof(TexNode*), CompareTextureNodes);
+        qsort(gSortedTextureNodes.data, gSortedTextureNodes.count, sizeof(TexNode*), CompareTextureNodes);
         int pri = 1;
-        Bin* b = fn_802C54B4(1);
-        b->first = lbl_804C1390.data;
-        for (int j = 0; j < lbl_804C1390.count; j++) {
-            TexNode* t = lbl_804C1390.data[j];
-            while (pri < fn_802C54CC(t->prio) && pri <= 9) {
-                b->count = &lbl_804C1390.data[j] - b->first;
-                b = fn_802C54B4(++pri);
-                b->first = &lbl_804C1390.data[j];
+        Bin* b = GetTexPriorityBin(1);
+        b->first = gSortedTextureNodes.data;
+        for (int j = 0; j < gSortedTextureNodes.count; j++) {
+            TexNode* t = gSortedTextureNodes.data[j];
+            while (pri < GetTexPriorityBand(t->prio) && pri <= 9) {
+                b->count = &gSortedTextureNodes.data[j] - b->first;
+                b = GetTexPriorityBin(++pri);
+                b->first = &gSortedTextureNodes.data[j];
             }
         }
-        b->count = &lbl_804C1390.data[lbl_804C1390.count] - b->first;
+        b->count = &gSortedTextureNodes.data[gSortedTextureNodes.count] - b->first;
         while (++pri <= 9) {
-            fn_802C54B4(pri)->count = 0;
+            GetTexPriorityBin(pri)->count = 0;
         }
         lbl_8055FC21 = 0;
     }
 }
 
-void fn_802C5690(TexNode* t) {
+void DrawTexNodeList(TexNode* t) {
     if (t->list) {
-        fn_802C8B70(t->tex);
+        BeginTexturedDraw(t->tex);
         for (RNode* n = t->list; n; n = n->next) {
-            fn_802D0610(n->mtx);
+            UseGxLightSet(n->mtx);
             if (n->mat != 0xFFFFFFFF) {
-                fn_802DAA18(n->mat);
+                ApplyBoneCmd(n->mat);
             }
             fn_802DB2BC(n->clip);
-            fn_802D6B08(n->prim);
+            DrawSurfWithState(n->prim);
         }
         fn_802C8D74();
         t->list = 0;
     }
 }
 
-void fn_802C5720(int pri) {
+void DrawTexPriorityBin(int pri) {
     s32 n;
     TexNode** first;
-    fn_802C54D4();
+    BuildTexturePriorityBins();
     if (pri > 0) {
-        Bin* b = fn_802C54B4(pri);
+        Bin* b = GetTexPriorityBin(pri);
         first = b->first;
         n = b->count;
     } else {
-        n = lbl_804C1390.count;
-        first = lbl_804C1390.data;
+        n = gSortedTextureNodes.count;
+        first = gSortedTextureNodes.data;
     }
     for (int i = 0; i < n; i++) {
-        fn_802C5690(*first);
+        DrawTexNodeList(*first);
         first++;
     }
     fn_802DB2BC(1);
@@ -362,12 +362,12 @@ static inline void DrawElemSurfs(MElem* el, int inst, void* mtx, u32 mat, u8 cl,
         if (IsQueued(sl->surfs[j]->type)) {
             TexNode* t = sl->surfs[j]->tex[inst];
             SetupRenderNode(el, t, mtx, mat, cl);
-            fn_802CC550(t->tex, dist, fn_802C57B0(el->prim)->size);
+            NoteTextureDrawSize(t->tex, dist, fn_802C57B0(el->prim)->size);
         }
     }
 }
 
-void fn_802C57B4(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
+void DrawModelElements(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
     ModelNode* slot;
     s32 inst;
     u8 c;
@@ -375,7 +375,7 @@ void fn_802C57B4(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
     int e;
     MElem* el;
 
-    slot = fn_802C5390(i);
+    slot = GetModelNodeSlot(i);
     info = slot->info;
     if (!lbl_8055FC20) {
         fn_802C543C();
@@ -384,7 +384,7 @@ void fn_802C57B4(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
     inst = slot->inst;
     for (e = 0; e < info->nElems; e++) {
         el = &info->elems[e];
-        if (lbl_8055D008 & (1 << el->bit)) {
+        if (gModelElementMask & (1 << el->bit)) {
             c = clip;
             if (slot->spheres && !fn_802C9638(&slot->spheres[e].c, &c, slot->spheres[e].r)) {
                 continue;
@@ -393,13 +393,13 @@ void fn_802C57B4(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
         }
     }
     if (!lbl_8055FC20) {
-        fn_802C5720(-1);
+        DrawTexPriorityBin(-1);
     }
 }
 
-void fn_802C595C(char* dst, int n, const char* name, s32 inst) {
-    for (int i = 0; i < lbl_804C13B4.count; i++) {
-        Remap* r = &lbl_804C13B4.data[i];
+void RemapInstanceTexName(char* dst, int n, const char* name, s32 inst) {
+    for (int i = 0; i < gTextureRemaps.count; i++) {
+        Remap* r = &gTextureRemaps.data[i];
         if (strcasecmp(name, r->from) == 0 && inst == r->inst) {
             SafeStrCopy(dst, r->to, n);
             return;
@@ -408,13 +408,13 @@ void fn_802C595C(char* dst, int n, const char* name, s32 inst) {
     SafeStrCopy(dst, name, n);
 }
 
-u16 fn_802C5A50(int a, int b) { return a << 8 | b; }
+u16 MakeTexturePriority(int a, int b) { return a << 8 | b; }
 
 TexNode* FindOrCreateTexNode(s32 tex, s32 key, u16 prio) {
     TexNode* empty = 0;
-    TexNode* t = lbl_804C13A8.data;
+    TexNode* t = gTextureNodes.data;
     TexNode* found = 0;
-    for (int i = 0; i < lbl_804C13A8.count; i++, t++) {
+    for (int i = 0; i < gTextureNodes.count; i++, t++) {
         if (t->refs != 0) {
             if (t->key == key && t->prio == prio && t->tex == tex) {
                 found = t;
@@ -426,7 +426,7 @@ TexNode* FindOrCreateTexNode(s32 tex, s32 key, u16 prio) {
     }
     if (!found) {
         if (!empty) {
-            empty = lbl_804C13A8.Alloc();
+            empty = gTextureNodes.Alloc();
             if (!empty) {
                 fn_802E317C("model: out of texnodes!");
             }
@@ -443,7 +443,7 @@ TexNode* FindOrCreateTexNode(s32 tex, s32 key, u16 prio) {
     return found;
 }
 
-void fn_802C5BA0(TexNode* t) {
+void ReleaseTexNode(TexNode* t) {
     gxForgetTexture(t->tex);
     if (--t->refs == 0) {
         lbl_8055FC21 = 1;
@@ -452,9 +452,9 @@ void fn_802C5BA0(TexNode* t) {
 
 static inline u32 Twice(u32 x) { return x * 2; }
 
-u16 fn_802C5BEC(u32 a, u32 b) { return fn_802C5A50(5, 100) + (u16)Twice(a) + (u16)b; }
+u16 fn_802C5BEC(u32 a, u32 b) { return MakeTexturePriority(5, 100) + (u16)Twice(a) + (u16)b; }
 
-void fn_802C5C40(MSurf* s, s32 inst, MSurf* base) {
+void SetZOnlyTexture(MSurf* s, s32 inst, MSurf* base) {
     u32 type = s->type;
     s32 tex = fn_802CAC28("zonly.tex", 0);
     s->tex[inst] = FindOrCreateTexNode(tex, type, base->tex[inst]->prio - 1);
@@ -463,10 +463,10 @@ void fn_802C5C40(MSurf* s, s32 inst, MSurf* base) {
 void LoadTextureWithPrefix(MSurf* s, s32 inst, int sorted, const char* prefix) {
     char name[0x100];
     char path[0x100];
-    fn_802C595C(name, 0x100, s->name, inst);
+    RemapInstanceTexName(name, 0x100, s->name, inst);
     if (prefix) {
-        fn_801345D8(path, 0x100, "%s/%s", prefix, name);
-        if (fn_8012C33C(path)) {
+        SafeSprintf(path, 0x100, "%s/%s", prefix, name);
+        if (ResourceExists(path)) {
             SafeStrCopy(name, path, 0x100);
         }
     }
@@ -476,22 +476,22 @@ void LoadTextureWithPrefix(MSurf* s, s32 inst, int sorted, const char* prefix) {
     if (sorted) {
         prio = fn_802C5BEC(type, fn_802CAF8C(tex));
     } else {
-        prio = fn_802C5A50(GetTexturePriority(tex), fn_802CAFF0(tex));
+        prio = MakeTexturePriority(GetTexturePriority(tex), GetTexturePriority2(tex));
     }
     s->tex[inst] = FindOrCreateTexNode(tex, type, prio);
 }
 
-void fn_802C5DF0(ModelInfo* info, void (*fn)(MPrim*)) {
+void ForEachModelPrim(ModelInfo* info, void (*fn)(MPrim*)) {
     for (int i = 0; i < info->nElems; i++) {
         fn(info->elems[i].prim);
     }
 }
 
-void fn_802C5E6C(void* res, void* info) { fn_802C5DF0((ModelInfo*)info, fn_802D6C44); }
+void fn_802C5E6C(void* res, void* info) { ForEachModelPrim((ModelInfo*)info, fn_802D6C44); }
 
 MExtra* FindExtraByTag(ModelInfo* info, u32 tag);
 
-MSphere* fn_802C5E7C(ModelInfo* info) {
+MSphere* GetModelSpheres(ModelInfo* info) {
     MExtra* x = FindExtraByTag(info, 'SPHL');
     if (x) {
         return (MSphere*)&x->n;
@@ -511,9 +511,9 @@ MExtra* FindExtraByTag(ModelInfo* info, u32 tag) {
     return found;
 }
 
-TexNode* fn_802C5EFC(s32 tex) {
-    TexNode* t = lbl_804C13A8.data;
-    for (int i = 0; i < lbl_804C13A8.count; i++, t++) {
+TexNode* FindTexNodeByTex(s32 tex) {
+    TexNode* t = gTextureNodes.data;
+    for (int i = 0; i < gTextureNodes.count; i++, t++) {
         if (t->refs && t->tex == tex) {
             return t;
         }
@@ -522,44 +522,44 @@ TexNode* fn_802C5EFC(s32 tex) {
 }
 
 void InitializeModelBuffers(void) {
-    lbl_804C139C.Init(640, "model:modelnode[]");
-    lbl_804C1338.Init(2048, "model:surfnode[]");
-    lbl_804C13A8.Init(1024, "model:texnode[]");
-    lbl_804C1390.Init(1024, "model:sort[]");
-    lbl_804C13B4.Init(128, "model:remap[]");
+    gModelNodes.Init(640, "model:modelnode[]");
+    gSurfaceNodes.Init(2048, "model:surfnode[]");
+    gTextureNodes.Init(1024, "model:texnode[]");
+    gSortedTextureNodes.Init(1024, "model:sort[]");
+    gTextureRemaps.Init(128, "model:remap[]");
     lbl_804C13C0.mtx = 0xFFFFFFFF;
     lbl_8055D00C = 1;
 }
 
-const char* fn_802C7A10(s32 i);
+const char* GetModelName(s32 i);
 
 void mrModelEnd(void) {
-    for (int i = 0; i < lbl_804C139C.count; i++) {
-        if (lbl_804C139C.data[i].refs > 0) {
-            fn_802E30C8("mrModelEnd: model %d not destroyed, will try to get name...", i);
-            fn_802E30C8("mrModelEnd: (unfreed model name is %s)", fn_802C7A10(i));
+    for (int i = 0; i < gModelNodes.count; i++) {
+        if (gModelNodes.data[i].refs > 0) {
+            DebugPrint("mrModelEnd: model %d not destroyed, will try to get name...", i);
+            DebugPrint("mrModelEnd: (unfreed model name is %s)", GetModelName(i));
         }
     }
-    delete[] lbl_804C13B4.data;
-    lbl_804C13B4.data = 0;
-    lbl_804C13B4.max = 0;
-    lbl_804C13B4.count = 0;
-    delete[] lbl_804C13A8.data;
-    lbl_804C13A8.count = 0;
-    lbl_804C13A8.data = 0;
-    lbl_804C13A8.max = 0;
-    delete[] lbl_804C1390.data;
-    lbl_804C1390.data = 0;
-    lbl_804C1390.max = 0;
-    lbl_804C1390.count = 0;
-    delete[] lbl_804C1338.data;
-    lbl_804C1338.data = 0;
-    lbl_804C1338.max = 0;
-    lbl_804C1338.count = 0;
-    delete[] lbl_804C139C.data;
-    lbl_804C139C.count = 0;
-    lbl_804C139C.data = 0;
-    lbl_804C139C.max = 0;
+    delete[] gTextureRemaps.data;
+    gTextureRemaps.data = 0;
+    gTextureRemaps.max = 0;
+    gTextureRemaps.count = 0;
+    delete[] gTextureNodes.data;
+    gTextureNodes.count = 0;
+    gTextureNodes.data = 0;
+    gTextureNodes.max = 0;
+    delete[] gSortedTextureNodes.data;
+    gSortedTextureNodes.data = 0;
+    gSortedTextureNodes.max = 0;
+    gSortedTextureNodes.count = 0;
+    delete[] gSurfaceNodes.data;
+    gSurfaceNodes.data = 0;
+    gSurfaceNodes.max = 0;
+    gSurfaceNodes.count = 0;
+    delete[] gModelNodes.data;
+    gModelNodes.count = 0;
+    gModelNodes.data = 0;
+    gModelNodes.max = 0;
 }
 
 /* Macro name unproven: one word byte-swapped through its own block temporary. */
@@ -660,7 +660,7 @@ void mrModelFixup(ModelInfo* m, const char* name) {
         SwapWordT(&e->list);
         SwapWordT(&e->prim);
         Relocate(e->prim, base);
-        fn_802D6B80(e->prim, base, name);
+        FixupSurf(e->prim, base, name);
         Relocate(e->list, base);
     }
     Relocate(m->extras, base);
@@ -713,12 +713,12 @@ void mrModelFixup(ModelInfo* m, const char* name) {
     }
 }
 
-ModelInfo* fn_802C6B44(const char* name) {
+ModelInfo* LoadModelInfo(const char* name) {
     u8 swapped;
     u8 first;
     u32 size;
     u32 ver;
-    ModelInfo* m = (ModelInfo*)fn_8012C370(name, 'MODL', &ver, &size, &first, &swapped);
+    ModelInfo* m = (ModelInfo*)ResourceGet(name, 'MODL', &ver, &size, &first, &swapped);
     if (m) {
         if (swapped) {
             if (ver != 12) {
@@ -728,7 +728,7 @@ ModelInfo* fn_802C6B44(const char* name) {
             mrModelFixup(m, name);
         }
         if (first) {
-            fn_802C5DF0(m, fn_802D6C48);
+            ForEachModelPrim(m, fn_802D6C48);
         }
         return m;
     }
@@ -739,20 +739,20 @@ ModelInfo* fn_802C6B44(const char* name) {
 // The model visibility toggle report (dead in the shipped build; only its strings remain).
 static void ReportModelToggle(const char* name, s32 i, int on) {
     if (on) {
-        fn_802E30C8("%s %d ok ON", name, i);
+        DebugPrint("%s %d ok ON", name, i);
     } else {
-        fn_802E30C8("%s %d ok OFF", name, i);
+        DebugPrint("%s %d ok OFF", name, i);
     }
 }
 
-void fn_802C6C20(ModelInfo* m) { fn_8012C4E4(m, fn_802C5E6C, m); }
+void ReleaseModelInfo(ModelInfo* m) { fn_8012C4E4(m, fn_802C5E6C, m); }
 
 void fn_802C6C30(void) {}
 
 ModelInfo* fn_802C6C34(s32 i) { return GetModelInfoByIndex(i); }
 
-void fn_802C6C38(s32 i) {
-    ModelNode* slot = fn_802C5390(i);
+void ReleaseModelNode(s32 i) {
+    ModelNode* slot = GetModelNodeSlot(i);
     if (--slot->refs <= 0) {
         for (int j = 0; j < slot->info->nLists; j++) {
             MSurfList* l = slot->info->lists[j];
@@ -760,7 +760,7 @@ void fn_802C6C38(s32 i) {
                 MSurf* s = l->surfs[k];
                 TexNode* t = s->tex[slot->inst];
                 s->tex[slot->inst] = 0;
-                fn_802C5BA0(t);
+                ReleaseTexNode(t);
             }
         }
         slot->info = 0;
@@ -770,15 +770,15 @@ void fn_802C6C38(s32 i) {
 
 void mrModelUnload(s32 i) {
     if (i == -1) {
-        fn_802E30C8("mrModelUnload: unloading MODEL_INVALID!!");
+        DebugPrint("mrModelUnload: unloading MODEL_INVALID!!");
         return;
     }
     ModelInfo* m = GetModelInfoByIndex(i);
-    fn_802C6C38(i);
-    fn_802C6C20(m);
+    ReleaseModelNode(i);
+    ReleaseModelInfo(m);
 }
 
-int fn_802C6D5C(ModelInfo* m) {
+int ModelHasTypedSurfs(ModelInfo* m) {
     for (int i = 0; i < m->nLists; i++) {
         MSurfList* l = m->lists[i];
         for (int j = 0; j < l->n; j++) {
@@ -790,11 +790,11 @@ int fn_802C6D5C(ModelInfo* m) {
     return 0;
 }
 
-s32 fn_802C6DC4(const char* name, ModelInfo* m, s32 inst, const char* prefix) {
+s32 GetOrCreateModelInstance(const char* name, ModelInfo* m, s32 inst, const char* prefix) {
     ModelNode* found = 0;
     ModelNode* empty = 0;
-    ModelNode* s = lbl_804C139C.data;
-    for (int i = 0; i < lbl_804C139C.count; i++, s++) {
+    ModelNode* s = gModelNodes.data;
+    for (int i = 0; i < gModelNodes.count; i++, s++) {
         if (s->refs > 0) {
             if (s->inst == inst && s->info == m) {
                 found = s;
@@ -806,7 +806,7 @@ s32 fn_802C6DC4(const char* name, ModelInfo* m, s32 inst, const char* prefix) {
     }
     if (!found) {
         if (!empty) {
-            empty = lbl_804C139C.Alloc();
+            empty = gModelNodes.Alloc();
             if (!empty) {
                 fn_802E317C("Can't build model! (Increase MAX_MODELS)");
             }
@@ -814,17 +814,17 @@ s32 fn_802C6DC4(const char* name, ModelInfo* m, s32 inst, const char* prefix) {
         empty->refs = 0;
         empty->info = m;
         empty->inst = inst;
-        empty->spheres = fn_802C5E7C(m);
+        empty->spheres = GetModelSpheres(m);
         if (inst >= m->maxInst) {
             fn_802E317C("model: tried to create instance %d, but max is %d: %s", inst, m->maxInst, name);
         }
-        int sorted = fn_802C6D5C(m);
+        int sorted = ModelHasTypedSurfs(m);
         for (int j = 0; j < m->nLists; j++) {
             MSurfList* l = m->lists[j];
             for (int k = 0; k < l->n; k++) {
                 MSurf* sf = l->surfs[k];
                 if (sf->type == 7) {
-                    fn_802C5C40(sf, empty->inst, l->surfs[0]);
+                    SetZOnlyTexture(sf, empty->inst, l->surfs[0]);
                 } else {
                     LoadTextureWithPrefix(sf, empty->inst, sorted, prefix);
                 }
@@ -833,18 +833,18 @@ s32 fn_802C6DC4(const char* name, ModelInfo* m, s32 inst, const char* prefix) {
         found = empty;
     }
     found->refs++;
-    return found - lbl_804C139C.data;
+    return found - gModelNodes.data;
 }
 
-void fn_802C6FA8(ModelInfo* m) { fn_802C5DF0(m, fn_802D6C48); }
+void BuildModelDisplayLists(ModelInfo* m) { ForEachModelPrim(m, fn_802D6C48); }
 
-void fn_802C6FB4(ModelInfo* m) { fn_802C5DF0(m, fn_802D6C44); }
+void fn_802C6FB4(ModelInfo* m) { ForEachModelPrim(m, fn_802D6C44); }
 
-s32 fn_802C6FC0(const char* name, s32 inst, const char* prefix) {
-    if (!fn_802C90E0()) {
-        fn_802E30C8("mrModelLoad(%s) in scene!", name);
+s32 mrModelLoad(const char* name, s32 inst, const char* prefix) {
+    if (!IsOutsideScene()) {
+        DebugPrint("mrModelLoad(%s) in scene!", name);
     }
-    return fn_802C6DC4(name, fn_802C6B44(name), inst, prefix);
+    return GetOrCreateModelInstance(name, LoadModelInfo(name), inst, prefix);
 }
 
 // The async model loader's checks (dead in the shipped build; only its strings remain).
@@ -857,33 +857,33 @@ static void AsyncModelChecks(const char* name, s32 have, s32 need, int created) 
     }
 }
 
-void fn_802C703C(s32 i) { fn_802C6C38(i); }
+void fn_802C703C(s32 i) { ReleaseModelNode(i); }
 
-void fn_802C7040(s32 i) {
+void mrModelDraw(s32 i) {
     if (i != -1) {
-        ModelInfo* m = fn_802C5390(i)->info;
+        ModelInfo* m = GetModelNodeSlot(i)->info;
         u8 clip;
         f32 dist;
         if (TestPointVisibility(&m->center, &clip, &dist, m->radius)) {
-            fn_802C57B4(i, 0, 0xFFFFFFFF, clip, dist);
+            DrawModelElements(i, 0, 0xFFFFFFFF, clip, dist);
         }
     }
 }
 
-void fn_802C70AC(s32 i, const MFrame* f, u32 mat, u32 mask) {
+void DrawModelMasked(s32 i, const MFrame* f, u32 mat, u32 mask) {
     if (i != -1) {
-        u32 old = lbl_8055D008;
-        lbl_8055D008 = mask;
-        ModelNode* slot = fn_802C5390(i);
+        u32 old = gModelElementMask;
+        gModelElementMask = mask;
+        ModelNode* slot = GetModelNodeSlot(i);
         ValVec3 c;
         Transform(&c, &slot->info->center, f);
         u8 clip;
         f32 dist;
         f32 r = slot->info->radius;
         if (TestPointVisibility(&c, &clip, &dist, r)) {
-            fn_802C57B4(i, fn_802D0514(f), mat, clip, dist);
+            DrawModelElements(i, AddLightSet(f), mat, clip, dist);
         }
-        lbl_8055D008 = old;
+        gModelElementMask = old;
     }
 }
 
@@ -896,7 +896,7 @@ void fn_802C729C(s32 i, f32 range) {
         m = GetModelInfoByIndex(i);
         if (m->nElems > 0) {
             radius = 1000.0f;
-            sp = fn_802C5E7C(m);
+            sp = GetModelSpheres(m);
             for (e = 0; e < m->nElems; e++) {
                 if (m->elems[e].bit == 2) {
                     if (sp && !(PSVECSquareDistance(&lbl_804C13C0.pos, &sp[e].c) <
@@ -910,24 +910,24 @@ void fn_802C729C(s32 i, f32 range) {
     }
 }
 
-void fn_802C744C(s32 i, const MFrame* f) { fn_802C70AC(i, f, 0xFFFFFFFF, 0xFFFFFFFF); }
+void fn_802C744C(s32 i, const MFrame* f) { DrawModelMasked(i, f, 0xFFFFFFFF, 0xFFFFFFFF); }
 
-void fn_802C7458(s32 i, u32 mask) {
+void DrawModelWithMask(s32 i, u32 mask) {
     if (i != -1) {
-        u32 old = lbl_8055D008;
-        lbl_8055D008 = mask;
-        ModelInfo* m = fn_802C5390(i)->info;
+        u32 old = gModelElementMask;
+        gModelElementMask = mask;
+        ModelInfo* m = GetModelNodeSlot(i)->info;
         u8 clip;
         f32 dist;
         if (TestPointVisibility(&m->center, &clip, &dist, m->radius)) {
-            fn_802C57B4(i, 0, 0xFFFFFFFF, clip, dist);
+            DrawModelElements(i, 0, 0xFFFFFFFF, clip, dist);
         }
-        lbl_8055D008 = old;
+        gModelElementMask = old;
     }
 }
 
-void fn_802C74D8(s32 i, const MFrame* f, s32 tex) {
-    ModelNode* slot = fn_802C5390(i);
+void DrawModelWithTexture(s32 i, const MFrame* f, s32 tex) {
+    ModelNode* slot = GetModelNodeSlot(i);
     ModelInfo* m = slot->Info();
     ValVec3 c;
     Transform(&c, &slot->info->center, f);
@@ -936,16 +936,16 @@ void fn_802C74D8(s32 i, const MFrame* f, s32 tex) {
     f32 r = slot->info->radius;
     if (TestPointVisibility(&c, &clip, &dist, r)) {
         if (lbl_8055FC20) {
-            TexNode* t = fn_802C5EFC(tex);
-            void* mtx = fn_802D0514(f);
+            TexNode* t = FindTexNodeByTex(tex);
+            void* mtx = AddLightSet(f);
             for (int e = 0; e < m->nElems; e++) {
                 SetupRenderNode(&m->elems[e], t, mtx, 0xFFFFFFFF, clip);
             }
         } else {
-            fn_802C8B98(tex, f);
+            BeginTexturedDrawWithMatrix(tex, f);
             fn_802DB2BC(clip);
             for (int e = 0; e < m->nElems; e++) {
-                fn_802D6B08(m->elems[e].prim);
+                DrawSurfWithState(m->elems[e].prim);
             }
             fn_802C8D74();
         }
@@ -954,12 +954,12 @@ void fn_802C74D8(s32 i, const MFrame* f, s32 tex) {
 
 void fn_802C7730(const f32* p) { fn_802DABA4(p); }
 
-void fn_802C7734(const MFrame* f) { fn_802D0610(fn_802D0514(f)); }
+void fn_802C7734(const MFrame* f) { UseGxLightSet(AddLightSet(f)); }
 
-void fn_802C7758(void) { fn_802D0610(0); }
+void fn_802C7758(void) { UseGxLightSet(0); }
 
-void fn_802C7760(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g) {
-    ModelNode* slot = fn_802C5390(i);
+void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g) {
+    ModelNode* slot = GetModelNodeSlot(i);
     *a = slot->info->box[0];
     *b = slot->info->box[1];
     *c = slot->info->box[2];
@@ -968,13 +968,13 @@ void fn_802C7760(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g) {
     *g = slot->info->box[5];
 }
 
-void fn_802C77F0(s32 i, f32* box) { fn_802C7760(i, box, box + 1, box + 2, box + 3, box + 4, box + 5); }
+void GetModelBox(s32 i, f32* box) { GetModelBounds(i, box, box + 1, box + 2, box + 3, box + 4, box + 5); }
 
-f32 fn_802C7808(s32 i) { return fn_802C5390(i)->info->radius; }
+f32 GetModelRadius(s32 i) { return GetModelNodeSlot(i)->info->radius; }
 
 static inline int IsDigit(int c) { return c >= '0' && c <= '9'; }
 
-u32 fn_802C7830(char* s) {
+u32 ParseHexMask(char* s) {
     u32 v = 0;
     while (*s) {
         char c = *s;
@@ -985,71 +985,71 @@ u32 fn_802C7830(char* s) {
     return v;
 }
 
-void fn_802C7888(const Remap* src, int n) {
+void AddModelRemaps(const Remap* src, int n) {
     for (int i = 0; i < n; i++) {
         if (src->out) {
             *src->out = -1;
         }
-        Remap* d = lbl_804C13B4.Alloc();
+        Remap* d = gTextureRemaps.Alloc();
         *d = *src;
         src++;
     }
 }
 
-void fn_802C7A00(void) { lbl_804C13B4.count = 0; }
+void fn_802C7A00(void) { gTextureRemaps.count = 0; }
 
-const char* fn_802C7A10(s32 i) { return fn_8012C58C(GetModelInfoByIndex(i)); }
+const char* GetModelName(s32 i) { return fn_8012C58C(GetModelInfoByIndex(i)); }
 
-BoneCmd* fn_802C7A34(int start, const BVec* v, int n) { return fn_802DA704(start, v, n); }
+BoneCmd* fn_802C7A34(int start, const BVec* v, int n) { return NewBoneVectorCmd(start, v, n); }
 
 BoneCmd* fn_802C7A38(int start, const CamFrame34* v, int n) { return CreateCameraBoneCommand(start, v, n); }
 
 BoneCmd* fn_802C7A3C(f32 a, f32 b, f32 c) { return fn_802DA918(a, b, c); }
 
-BoneCmd* fn_802C7A40(int start, const BVec* v, int n, int wstart, const u32* w, int wn) { return fn_802DA550(start, v, n, wstart, w, wn); }
+BoneCmd* fn_802C7A40(int start, const BVec* v, int n, int wstart, const u32* w, int wn) { return NewBoneVectorCmdWithWords(start, v, n, wstart, w, wn); }
 
-void fn_802C7A44(void) {
+void BeginModelQueue(void) {
     lbl_8055FC20 = 1;
     fn_802C543C();
 }
 
-void fn_802C7A50(void) {
+void DrawAllTexPriorities(void) {
     for (int i = 0; i < 9; i++) {
-        fn_802C5720(i);
+        DrawTexPriorityBin(i);
     }
     lbl_8055FC20 = 0;
 }
 
-void fn_802C7A94(int pri) {
+void DrawModelPriority(int pri) {
     fn_802C7758();
-    fn_802C5720(pri);
+    DrawTexPriorityBin(pri);
     if (pri == 9) {
         fn_802C543C();
     }
 }
 
-void fn_802C7AD4(void) { fn_802C7A94(9); }
+void fn_802C7AD4(void) { DrawModelPriority(9); }
 
 void fn_802C7ADC(u8 on) { fn_802D754C(on); }
 
-void fn_802C7AE0(s32 i, const MFrame* f, u32 mask, f32 t) {
-    ModelNode* slot = fn_802C5390(i);
+void DrawModelShadowVolume(s32 i, const MFrame* f, u32 mask, f32 t) {
+    ModelNode* slot = GetModelNodeSlot(i);
     u8 clip = 1;
     ValVec3 c;
     Transform(&c, &slot->info->center, f);
-    const ValVec3* d = fn_802C9A40();
+    const ValVec3* d = GetLightDirection();
     f32 k = 0.5f * t;
     c.x = c.x + d->x * k;
     c.y = c.y + d->y * k;
     c.z = c.z + d->z * k;
     if (fn_802C9638(&c, &clip, k + slot->info->radius)) {
-        fn_802D6C4C(t);
+        SetShadowExtrusion(t);
         fn_802DB2BC(clip);
         fn_802C7734(f);
         ModelInfo* m = fn_802C6C34(i);
         for (int e = 0; e < m->nElems; e++) {
             if (mask & (1 << m->elems[e].bit)) {
-                fn_802D6B08(m->elems[e].prim);
+                DrawSurfWithState(m->elems[e].prim);
             }
         }
     }
@@ -1058,17 +1058,17 @@ void fn_802C7AE0(s32 i, const MFrame* f, u32 mask, f32 t) {
 
 void fn_802C7D54(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
     u32 mat = (u32)fn_802C7A3C(a, b, range);
-    s32 saved = fn_802C9C58(v);
-    u32 old = lbl_8055D008;
-    lbl_8055D008 = 8;
-    ModelNode* slot = fn_802C5390(i);
+    s32 saved = SwapCullMode(v);
+    u32 old = gModelElementMask;
+    gModelElementMask = 8;
+    ModelNode* slot = GetModelNodeSlot(i);
     ValVec3 c;
     Transform(&c, &slot->info->center, f);
     u8 clip;
     f32 dist;
     f32 r = slot->info->radius;
     if (TestPointVisibility(&c, &clip, &dist, r)) {
-        void* mtx = fn_802D0514(f);
+        void* mtx = AddLightSet(f);
         ModelInfo* m = slot->info;
         if (!lbl_8055FC20) {
             fn_802C543C();
@@ -1076,7 +1076,7 @@ void fn_802C7D54(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
         int inst = slot->inst;
         for (int e = 0; e < m->nElems; e++) {
             MElem* el = &m->elems[e];
-            if (lbl_8055D008 & (1 << el->bit)) {
+            if (gModelElementMask & (1 << el->bit)) {
                 u8 cl = clip;
                 int near;
                 if (!slot->spheres) {
@@ -1085,7 +1085,7 @@ void fn_802C7D54(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
                     MSphere* sp = &slot->spheres[e];
                     ValVec3 w;
                     Transform(&w, &sp->c, f);
-                    const ValVec3* eye = &fn_802C86DC()->t;
+                    const ValVec3* eye = &GetCameraMatrix()->t;
                     near = PSVECDistance(&w, eye) - sp->r < range;
                 }
                 if (near) {
@@ -1094,11 +1094,11 @@ void fn_802C7D54(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
             }
         }
         if (!lbl_8055FC20) {
-            fn_802C5720(-1);
+            DrawTexPriorityBin(-1);
         }
     }
-    lbl_8055D008 = old;
-    fn_802C9C58(saved);
+    gModelElementMask = old;
+    SwapCullMode(saved);
 }
 
 void fn_802C8218(int on) {

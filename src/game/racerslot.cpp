@@ -21,18 +21,18 @@ const f32 lbl_80563D08 = 3;
 
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
-extern s32 lbl_8055E3C4;  // frame counter
+extern s32 gPhysicsFrame;  // frame counter
 extern f32 __float_epsilon[];
 
 extern "C" {
-int fn_801CF064(void);
-void fn_80176A00(int mode);
+int IsReplayPlaying(void);
+void SetPhysicsSpeedMode(int mode);
 void fn_80176A24(f32 t);
-int fn_80178CA4(void);
-int fn_801B8570(int car);
+int GetPhysViewCount(void);
+int IsCarRacing(int car);
 int fn_8026A38C(void);
 int fn_801784AC(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int flags);
-int fn_801EA03C(u8* ground, ValVec3* p);
+int SnapToGroundKeepHint(u8* ground, ValVec3* p);
 }
 
 
@@ -130,19 +130,19 @@ int fn_8026A698(u8* p, int i) {
             ok = 0;
         }
     }
-    if (fn_801CF064() || ((CamRec*)p)->mode == 0x11 || ((CamRec*)p)->mode == 0x15 || (fn_801769CC()->type & 0x4000) || ok) {
+    if (IsReplayPlaying() || ((CamRec*)p)->mode == 0x11 || ((CamRec*)p)->mode == 0x15 || (fn_801769CC()->type & 0x4000) || ok) {
         if (s->active) {
-            fn_80176A00(1);
+            SetPhysicsSpeedMode(1);
         }
         s->t = 0.0f;
         s->active = 0;
         return 0;
     }
-    int n = fn_80178CA4();
+    int n = GetPhysViewCount();
     bool multi = n > 1;
     CarBody* c = ((CamRec*)p)->car;
     int done = 0;
-    if (!((f32)__fabs(c->f2690) <= __float_epsilon[0]) && fn_801B8570(c->index)) {
+    if (!((f32)__fabs(c->f2690) <= __float_epsilon[0]) && IsCarRacing(c->index)) {
         done = 1;
     }
     if (!done) {
@@ -152,7 +152,7 @@ int fn_8026A698(u8* p, int i) {
             if (!multi) {
                 ((CamRec*)p)->b138 = 1;
             }
-            fn_80176A00(1);
+            SetPhysicsSpeedMode(1);
         }
         return 0;
     }
@@ -162,7 +162,7 @@ int fn_8026A698(u8* p, int i) {
     }
     if (fn_8026A38C()) {
         s->active = 0;
-        fn_80176A00(1);
+        SetPhysicsSpeedMode(1);
         return 0;
     }
     if (!s->active) {
@@ -218,12 +218,12 @@ int fn_8026A698(u8* p, int i) {
         s->vel.x = 0.0f;
         s->vel.y = 0.0f;
         s->vel.z = 0.0f;
-        s->frameNo = lbl_8055E3C4;
+        s->frameNo = gPhysicsFrame;
     } else {
         ((CamRec*)p)->b138 = 0;
     }
-    s->t += 0.016683351f * (f32)(lbl_8055E3C4 - s->frameNo);
-    if (lbl_8055E3C4 != s->frameNo) {
+    s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
+    if (gPhysicsFrame != s->frameNo) {
         ValVec3 at = *(const ValVec3*)&((CamRec*)p)->carFrame.pos;
         TAddSTo(&at, (const ValVec3*)&((CamRec*)p)->carFrame.rot.m[3], 0.7f);
         ValVec3 d;
@@ -249,14 +249,14 @@ int fn_8026A698(u8* p, int i) {
     Turn(fr.m, 0.2617994f, 0.0f, 0.0f);
     Push(f, 0.0f, 0.0f, -6.0f);
     ValVec3 g = f.origin;
-    if (fn_801EA03C((u8*)((CamRec*)p)->car->hint, &g)) {
+    if (SnapToGroundKeepHint((u8*)((CamRec*)p)->car->hint, &g)) {
         g.y += 1.0f;
         f32 up = MaxF(0.0f, g.y - f.origin.y);
         f.origin.y += up;
         Turn(&f.Mat(), (f32)atan(up / 6.0f), 0.0f, 0.0f);
     }
     fn_80176A24(lbl_80563D08);
-    fn_80176A00(2);
+    SetPhysicsSpeedMode(2);
     f32 k = MinF(1.0f, 3000.0f * (3.0f * s->t));
     f32 e;
     if (k < -1.0f) {
@@ -271,7 +271,7 @@ int fn_8026A698(u8* p, int i) {
     InterpolateCameraMatrix((RMtx*)&((CamRec*)p)->pose, (const RMtx*)&s->frame, (const RMtx*)&f, e);
     ((CamRec*)p)->fov = s->fov + e * (1.3089969f - s->fov);
     ((CamRec*)p)->mode = 5;
-    s->frameNo = lbl_8055E3C4;
+    s->frameNo = gPhysicsFrame;
     return 1;
 }
 

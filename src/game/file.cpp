@@ -54,7 +54,7 @@ public:
 };
 
 extern "C" {
-FileSystem* fn_802E3F94(void);  // disc file system
+FileSystem* CreateFileDisk(void);  // disc file system
 FileSystem* fn_802E98C8(void);  // SD file system
 }
 
@@ -74,7 +74,7 @@ struct FileTable {
     u8 pad[0x10];       // offset 0x280
 };
 
-FileTable lbl_804DB810;
+FileTable gOpenFiles;
 
 extern "C" {
 
@@ -88,7 +88,7 @@ int IsPathOnSdCard(const char* path) {
     return strncmp(path, prefix, strlen(prefix)) == 0;
 }
 
-FileSystem* fn_802E32C4(const char* path) {
+FileSystem* GetSpecialFileSystem(const char* path) {
     if (path && IsNandPath(path) && lbl_8055FF20) {
         return lbl_8055FF20;
     }
@@ -99,7 +99,7 @@ FileSystem* fn_802E32C4(const char* path) {
 }
 
 FileSystem* fn_802E333C(const char* path) {
-    FileSystem* fs = fn_802E32C4(path);
+    FileSystem* fs = GetSpecialFileSystem(path);
     if (fs) {
         return fs;
     }
@@ -107,7 +107,7 @@ FileSystem* fn_802E333C(const char* path) {
 }
 
 FileSystem* fn_802E336C(const char* path) {
-    FileSystem* fs = fn_802E32C4(path);
+    FileSystem* fs = GetSpecialFileSystem(path);
     if (fs) {
         return fs;
     }
@@ -126,23 +126,23 @@ FileEntry* ValidateFileEntry(int id, const char* file, int line) {
     if (id < 0 || id == -1 || id > 0x10) {
         fn_802E317C("file: bad file_id %d (%s, %d)", id, file, line);
     }
-    if (!lbl_804DB810.e[id].used) {
-        fn_802E317C("file: %d|%s not in use (%s, %d)", id, lbl_804DB810.e[id].name, file, line);
+    if (!gOpenFiles.e[id].used) {
+        fn_802E317C("file: %d|%s not in use (%s, %d)", id, gOpenFiles.e[id].name, file, line);
     }
-    return &lbl_804DB810.e[id];
+    return &gOpenFiles.e[id];
 }
 
-void fn_802E3550(void);
+void ReportOpenFiles(void);
 
-void fn_802E3498(void) {
-    memset(lbl_804DB810.e, 0, sizeof(lbl_804DB810.e));
+void FileInit(void) {
+    memset(gOpenFiles.e, 0, sizeof(gOpenFiles.e));
     if (!lbl_8055FF18) {
-        lbl_8055FF18 = fn_802E3F94();
+        lbl_8055FF18 = CreateFileDisk();
     }
 }
 
-void fn_802E34DC(void) {
-    fn_802E3550();
+void FileShutdown(void) {
+    ReportOpenFiles();
     delete lbl_8055FF18;
     lbl_8055FF18 = NULL;
     if (lbl_8055FF1C) {
@@ -151,20 +151,20 @@ void fn_802E34DC(void) {
     }
 }
 
-void fn_802E3550(void) {
+void ReportOpenFiles(void) {
     for (int i = 0; i < 0x10; i++) {
-        if (lbl_804DB810.e[i].used) {
-            fn_802E317C("file: %s still in use", lbl_804DB810.e[i].name);
+        if (gOpenFiles.e[i].used) {
+            fn_802E317C("file: %s still in use", gOpenFiles.e[i].name);
         }
     }
 }
 
-int fn_802E35C0(const char* name, File* f) {
+int AddFileEntry(const char* name, File* f) {
     for (int i = 0; i < 0x10; i++) {
-        if (!lbl_804DB810.e[i].used) {
-            lbl_804DB810.e[i].used = 1;
-            strncpy(lbl_804DB810.e[i].name, name, sizeof(lbl_804DB810.e[i].name));
-            lbl_804DB810.e[i].f = f;
+        if (!gOpenFiles.e[i].used) {
+            gOpenFiles.e[i].used = 1;
+            strncpy(gOpenFiles.e[i].name, name, sizeof(gOpenFiles.e[i].name));
+            gOpenFiles.e[i].f = f;
             return i;
         }
     }
@@ -172,10 +172,10 @@ int fn_802E35C0(const char* name, File* f) {
     return -1;
 }
 
-int fn_802E367C(const char* name) {
+int FileCreate(const char* name) {
     File* f = fn_802E333C(name)->Create(name);
     if (f) {
-        return fn_802E35C0(name, f);
+        return AddFileEntry(name, f);
     }
     return -1;
 }
@@ -183,12 +183,12 @@ int fn_802E367C(const char* name) {
 int LoadFileWithName(const char* name) {
     File* f = fn_802E333C(name)->Open(name);
     if (f) {
-        return fn_802E35C0(name, f);
+        return AddFileEntry(name, f);
     }
     return -1;
 }
 
-void fn_802E3734(int* id) {
+void FileClose(int* id) {
     FileEntry* e = ValidateFileEntry(*id, "file.cpp", 228);
     File* f = e->f;
     f->Disk()->Close(f);
@@ -199,18 +199,18 @@ void fn_802E3734(int* id) {
 
 s32 GetFileSize(int id) { return ValidateFileEntry(id, "file.cpp", 293)->f->Size(); }
 
-void fn_802E3898(int id, void* buf, s32* len);
+void FileReadBytes(int id, void* buf, s32* len);
 
 void ReadFileBuffer(int id, void* buf, s32 len) {
     FileEntry* e = ValidateFileEntry(id, "file.cpp", 304);
     s32 n = len;
-    fn_802E3898(id, buf, &n);
+    FileReadBytes(id, buf, &n);
     if (n != len) {
         fn_802E317C("file: can't read %d bytes from %s", len, e->name);
     }
 }
 
-void fn_802E3898(int id, void* buf, s32* len) {
+void FileReadBytes(int id, void* buf, s32* len) {
     FileEntry* e = ValidateFileEntry(id, "file.cpp", 322);
     s32 want = *len;
     s32 got = 0;
@@ -231,11 +231,11 @@ void fn_802E3898(int id, void* buf, s32* len) {
 
 int ReadFileAsync(int id, void* buf, s32 len) { return ValidateFileEntry(id, "file.cpp", 350)->f->ReadAsync(buf, len); }
 
-int fn_802E3990(int id) { return ValidateFileEntry(id, "file.cpp", 364)->f->IsDone(); }
+int IsFileReadDone(int id) { return ValidateFileEntry(id, "file.cpp", 364)->f->IsDone(); }
 
-int fn_802E39D0(int id, void* buf, s32 len) {
+int FileReadExact(int id, void* buf, s32 len) {
     s32 n = len;
-    fn_802E3898(id, buf, &n);
+    FileReadBytes(id, buf, &n);
     return n == len;
 }
 
@@ -245,7 +245,7 @@ int WriteFileData(int id, const void* buf, s32 len) {
     return ValidateFileEntry(id, "file.cpp", 451)->f->Write(buf, len) == len;
 }
 
-void fn_802E3AD0(int id, const char* fmt, ...) {
+void FilePrintf(int id, const char* fmt, ...) {
     char buf[0x400];
     va_list args;
     va_start(args, fmt);
@@ -290,7 +290,7 @@ int LoadFileFromSystem(const char* name) {
     if (fs) {
         File* f = fs->Open(name);
         if (f) {
-            return fn_802E35C0(name, f);
+            return AddFileEntry(name, f);
         }
     }
     return -1;
@@ -301,12 +301,12 @@ int CreateFileFromName(const char* name) {
     if (fs) {
         File* f = fs->Create(name);
         if (f) {
-            return fn_802E35C0(name, f);
+            return AddFileEntry(name, f);
         }
     }
     return -1;
 }
 
-void fn_802E3DCC(void) { lbl_8055FF24 = fn_802E98C8(); }
+void InitSdFileSystem(void) { lbl_8055FF24 = fn_802E98C8(); }
 
 }  // extern "C"

@@ -43,19 +43,19 @@ public:
 };
 
 extern "C" {
-int fn_802146BC(MenuDesc* desc, int x, int y, int a);
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
 void fn_80236900(void);
 int fn_8027AA48(void);
-void fn_80214A9C(int id);
-void fn_80214BE4(s32 group, s32 x, s32 y);
-int fn_80214D04(void);
-const char* fn_80131234(const char* key);  // localize
-void fn_802E30C8(const char* fmt, ...);    // debug print
-int fn_802C83C4(void);                     // widescreen mode
+void UIHideGroup(int id);
+void UIMoveGroup(s32 group, s32 x, s32 y);
+int UIGetMenuIndex(void);
+const char* GetLocalizedString(const char* key);  // localize
+void DebugPrint(const char* fmt, ...);    // debug print
+int GetDisplayType(void);                     // widescreen mode
 void SetDisplayType(int mode);
 int GetMasterVolume(void);                     // sound mode
-void fn_802090BC(int mode);
+void MixerSetSoundMode(int mode);
 extern char lbl_8055BAC0[8];
 extern char lbl_8055BAB8[4];
 extern char lbl_8055B860[8];
@@ -64,17 +64,17 @@ extern char lbl_8055B860[8];
 ModuleTag lbl_8055F138;
 static MenuItem lbl_80498788;
 UnkStatic7F lbl_8055F140;
-int lbl_8055F144;  // sound mode
-int lbl_8055F148;  // widescreen mode
-int lbl_8055F14C;  // sound mode applied
-int lbl_8055F150;  // widescreen mode applied
+int gMenuSoundMode;  // sound mode
+int gMenuDisplayType;  // widescreen mode
+int gAppliedSoundMode;  // sound mode applied
+int gAppliedDisplayType;  // widescreen mode applied
 int lbl_8055F154;  // screen adjust
 
 extern "C" {
 
 void fn_8023C2B4(void) {
     if (!fn_8027AA48()) {
-        fn_80214A9C(0x1F);
+        UIHideGroup(0x1F);
     }
 }
 
@@ -83,9 +83,9 @@ int fn_8023C2E4(void) {
     return 1;
 }
 
-int fn_8023C308(int* result) {
+int UpdateDisplayAudioMenu(int* result) {
     if (result) {
-        int left = fn_80214D04() == 2;
+        int left = UIGetMenuIndex() == 2;
         int adjust = lbl_8055F154;
         int v;
         if (left) {
@@ -98,17 +98,17 @@ int fn_8023C308(int* result) {
         int d = v - adjust;
         lbl_8055F154 += d;
         if (d) {
-            fn_80214BE4(7, 0, d);
+            UIMoveGroup(7, 0, d);
         }
     }
-    if (lbl_8055F148 != lbl_8055F150) {
-        lbl_8055F150 = lbl_8055F148;
-        fn_802E30C8("WSM: %d", lbl_8055F148);
-        SetDisplayType(lbl_8055F148);
+    if (gMenuDisplayType != gAppliedDisplayType) {
+        gAppliedDisplayType = gMenuDisplayType;
+        DebugPrint("WSM: %d", gMenuDisplayType);
+        SetDisplayType(gMenuDisplayType);
     }
-    if (lbl_8055F144 != lbl_8055F14C) {
-        lbl_8055F14C = lbl_8055F144;
-        fn_802090BC(lbl_8055F144);
+    if (gMenuSoundMode != gAppliedSoundMode) {
+        gAppliedSoundMode = gMenuSoundMode;
+        MixerSetSoundMode(gMenuSoundMode);
     }
     return 0;
 }
@@ -127,15 +127,15 @@ void CreateAdjustMenu(void) {
         lbl_80498788,
     };
     MenuDesc desc = {"s_adjust.lyt", items, NULL, 0, 0};
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 void SetupDisplayAudioMenu(const char* layout) {
-    lbl_8055F150 = lbl_8055F148 = fn_802C83C4();
-    StringMulti display(&lbl_8055F148, fn_80131234("Display:STANDARD"), fn_80131234("Display:WIDESCREEN"), NULL);
-    lbl_8055F14C = lbl_8055F144 = GetMasterVolume();
-    StringMulti audio(&lbl_8055F144, fn_80131234("Audio:MONO"), fn_80131234("Audio:STEREO"),
-                      fn_80131234("Audio:DOLBY_PRO_LOGIC_II"), NULL);
+    gAppliedDisplayType = gMenuDisplayType = GetDisplayType();
+    StringMulti display(&gMenuDisplayType, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"), NULL);
+    gAppliedSoundMode = gMenuSoundMode = GetMasterVolume();
+    StringMulti audio(&gMenuSoundMode, GetLocalizedString("Audio:MONO"), GetLocalizedString("Audio:STEREO"),
+                      GetLocalizedString("Audio:DOLBY_PRO_LOGIC_II"), NULL);
     MenuItem items[] = {
         MenuItem("display", 16, NULL, (MenuArg)&display, 0),
         MenuItem("audio", 16, NULL, (MenuArg)&audio, 0),
@@ -145,15 +145,15 @@ void SetupDisplayAudioMenu(const char* layout) {
         MenuItem(lbl_8055BAC0, 8, (void*)fn_8023C2B4, 0, 0),
         lbl_80498788,
     };
-    MenuDesc desc = {layout, items, fn_8023C308, 0, 0};
+    MenuDesc desc = {layout, items, UpdateDisplayAudioMenu, 0, 0};
     for (;;) {
         lbl_8055F154 = 0;
-        if (fn_802146BC(&desc, -999, -999, 1) != 3) {
+        if (UIDoMappedDialog(&desc, -999, -999, 1) != 3) {
             break;
         }
         CreateAdjustMenu();
     }
-    fn_8023C308(NULL);
+    UpdateDisplayAudioMenu(NULL);
 }
 
 void LoadAudioLayout(void) { SetupDisplayAudioMenu("audio.lyt"); }
@@ -162,6 +162,6 @@ void LoadDisplayLayout(void) { SetupDisplayAudioMenu("display.lyt"); }
 
 }  // extern "C"
 
-// NonMatching: fn_8023C308 keeps the step in a different register (2 diffs); MenuWidget's inline dtor is
+// NonMatching: UpdateDisplayAudioMenu keeps the step in a different register (2 diffs); MenuWidget's inline dtor is
 // emitted here as a weak copy that the target keeps in menu.cpp; the 0x48 zero bytes after the vtable
 // (also after other menu widgets' vtables) are not reproduced.

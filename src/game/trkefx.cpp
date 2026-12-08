@@ -5,7 +5,7 @@
 
 extern "C" {
 ValueTable* fn_80131810(const char* name);  // load value file, quiet
-void fn_80131818(ValueTable* t);
+void FreeValueTable(ValueTable* t);
 }
 
 struct TableList : ArrayRef<ValueTable*> {
@@ -16,14 +16,14 @@ struct TableList : ArrayRef<ValueTable*> {
 ModuleTag lbl_8055F950;
 u8 lbl_8055F958;  // tables loaded
 u8 lbl_8055F959;
-TableList lbl_804BD8CC;
+TableList gTrackEffectTables;
 
 extern "C" {
 
 void RegisterValueTable(const char* name) {
     ValueTable* t = fn_80131810(name);
     if (t) {
-        *lbl_804BD8CC.Next() = t;
+        *gTrackEffectTables.Next() = t;
     }
 }
 
@@ -34,39 +34,39 @@ void LoadEffectFiles(void) {
     lbl_8055F958 = 1;
 }
 
-void fn_802AE374(void) {
+void InitTrackEffectTables(void) {
     lbl_8055F958 = 0;
     lbl_8055F959 = 1;
-    lbl_804BD8CC.count = 0;
+    gTrackEffectTables.count = 0;
 }
 
-void fn_802AE394(void) {
-    for (int i = 0; i < lbl_804BD8CC.count; i++) {
-        fn_80131818(lbl_804BD8CC.data[i]);
+void FreeTrackEffectTables(void) {
+    for (int i = 0; i < gTrackEffectTables.count; i++) {
+        FreeValueTable(gTrackEffectTables.data[i]);
     }
-    lbl_804BD8CC.count = 0;
+    gTrackEffectTables.count = 0;
     lbl_8055F958 = 0;
     lbl_8055F959 = 0;
 }
 
-ValueNode* fn_802AE414(const char* name) {
+ValueNode* FindTrackEffectNode(const char* name) {
     if (!lbl_8055F958) {
         LoadEffectFiles();
     }
-    for (int i = 0; i < lbl_804BD8CC.count; i++) {
-        if (lbl_804BD8CC.data[i]->HasChild(name)) {
-            return lbl_804BD8CC.data[i]->FindChild(name);
+    for (int i = 0; i < gTrackEffectTables.count; i++) {
+        if (gTrackEffectTables.data[i]->HasChild(name)) {
+            return gTrackEffectTables.data[i]->FindChild(name);
         }
     }
     return 0;
 }
 
-ValueTable* fn_802AE4C8(int index) {
+ValueTable* GetTrackEffectTable(int index) {
     if (!lbl_8055F958) {
         LoadEffectFiles();
     }
-    if (index >= 0 && index < lbl_804BD8CC.count) {
-        return lbl_804BD8CC.data[index];
+    if (index >= 0 && index < gTrackEffectTables.count) {
+        return gTrackEffectTables.data[index];
     }
     return 0;
 }

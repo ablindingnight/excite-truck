@@ -1,10 +1,10 @@
 #ifndef GAME_CARELEM_H
 #define GAME_CARELEM_H
-// A car's engine curve (carelem.cpp; lbl_8055E908 holds one per car): carelem fills it from the tuned setup,
+// A car's engine curve (carelem.cpp; gCarElems holds one per car): carelem fills it from the tuned setup,
 // cargear reads the torque. Names unproven.
 #include "game/common.h"
 
-// The torque curve (carbody's fn_8018185C builds it): one parabola above the torque peak and one below it.
+// The torque curve (carbody's BuildEngineTorqueCurve builds it): one parabola above the torque peak and one below it.
 struct EngineCurve {
     f32 hiA;           // offset 0x0: above the peak, torque = a * x * x + b * x + c
     f32 hiB;           // offset 0x4

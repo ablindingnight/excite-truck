@@ -85,7 +85,7 @@ struct BodyDesc;
 extern "C" {
 void* memset(void* p, int c, u32 n);
 double sqrt(double x);
-void fn_8012F57C(TQuat* out, const TQuat* a, const TQuat* b, f32 t);  // slerp
+void QuatSlerp(TQuat* out, const TQuat* a, const TQuat* b, f32 t);  // slerp
 void fn_8018ADA4(CarBody* b, f32 v);
 void fn_8018ADB4(CarBody* b, f32 v);
 void fn_8018ADBC(CarBody* b, f32 v);
@@ -95,16 +95,16 @@ void fn_8018ADD4(CarBody* b, s32 v);
 Link* GetDeityCarByIndex(int car);
 void UpdateCarPhysics(int car, RMtx* m, RVec3* vel, RVec3* avel);
 int fn_801E89EC(void);
-void fn_801E9DC4(s16* h);
+void ResetGroundHint(s16* h);
 void fn_80265D40(CarBody* b, s32 i);
 void fn_80265D44(CarBody* b);
 Blend* fn_80265D98(void);
-s32 fn_802E2C20(void);  // milliseconds
+s32 GetMilliseconds(void);  // milliseconds
 void Transform__10CollVolumeFv(CarBody* b);
 }
 
-extern s32 lbl_8055E3C4;  // frame counter
-extern Proxer* lbl_8055E0D0;
+extern s32 gPhysicsFrame;  // frame counter
+extern Proxer* gProxerPtr;
 
 ModuleTag lbl_8055E5B8;
 
@@ -112,9 +112,9 @@ extern "C" {
 
 f32 CalculatePositionWithAcceleration(f32 p, f32 v, f32 a, f32 t) { return p + v * t + t * (0.5f * a * t); }
 
-f32 fn_801A6390(s32 a, s32 b) { return 0.016683351f * (f32)(a - b); }
+f32 FramesToSeconds(s32 a, s32 b) { return 0.016683351f * (f32)(a - b); }
 
-f32 fn_801A63C4(s32 a, s32 b) { return 0.0192f * fn_801A6390(a, b) / 0.016683351f; }
+f32 fn_801A63C4(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / 0.016683351f; }
 
 void InterpolatePosition(RVec3* out, const RVec3* a, const RVec3* b, const RVec3* t) {
     f32 startX;
@@ -152,7 +152,7 @@ void NetCar::Reset(void) {
 
 void NetCar::Clear(void) {
     lastLink = 4;
-    time = fn_802E2C20();
+    time = GetMilliseconds();
     dt = 1.0f;
     t = 1.0f;
     state = 0;
@@ -205,10 +205,10 @@ NetCar::~NetCar(void) {
 int NetCar::Lost(void) const {
     int r;
     if (state > 0) {
-        r = fn_801A6390(lbl_8055E3C4, ptab[0].frame) > 2.0f;
+        r = FramesToSeconds(gPhysicsFrame, ptab[0].frame) > 2.0f;
     } else {
         r = 0;
-        if (fn_801E89EC() == 1 && fn_802E2C20() - time > 2000) {
+        if (fn_801E89EC() == 1 && GetMilliseconds() - time > 2000) {
             r = 1;
         }
     }
@@ -224,7 +224,7 @@ void NetCar::Update(void) {
     s32 l = link;
     b1E9 = 0;
     if (l != lastLink) {
-        time = fn_802E2C20();
+        time = GetMilliseconds();
     }
     if (!Lost()) {
         if (waiting && linkObj->State()->busy == 0) {
@@ -257,7 +257,7 @@ void NetCar::Update(void) {
         fn_8018ADC4(this, 0.0f);
         fn_8018ADBC(this, ptab[0].steer);
         fn_8018ADB4(this, ptab[0].brake);
-        lbl_8055E0D0->SortCar(index);
+        gProxerPtr->SortCar(index);
         if ((l != 2 || lastLink != 0) && l != 0) {
             Predict();
         }
@@ -272,7 +272,7 @@ static inline void EvaluateWeightedTerm(double& result, f32 sample, double t, do
 }
 
 void NetCar::Extrapolate(Blend* b) {
-    s32 now = lbl_8055E3C4;
+    s32 now = gPhysicsFrame;
     f32 s = fn_801A63C4(now, ptab[0].frame);
     RVec3 p;
     RVec3 d;
@@ -365,7 +365,7 @@ void NetCar::Snap(void) {
     state->vel.y = 0.0f;
     state->vel.z = 0.0f;
     state->a3C = 0;
-    fn_801E9DC4(&s.hint);
+    ResetGroundHint(&s.hint);
     SetState(state);
     ptab[1] = ptab[2] = ptab[0];
     {
@@ -391,7 +391,7 @@ void NetCar::Snap(void) {
 extern "C" f32 fn_801A70EC(TQuat* out, const Packet* a, const Packet* b, s32 frame) {
     f32 d = fn_801A63C4(b->frame, a->frame);
     f32 k = fn_801A63C4(frame, a->frame) / d;
-    fn_8012F57C(out, (const TQuat*)&a->pose.rot, (const TQuat*)&b->pose.rot, k);
+    QuatSlerp(out, (const TQuat*)&a->pose.rot, (const TQuat*)&b->pose.rot, k);
     return k;
 }
 
@@ -420,7 +420,7 @@ static inline void NetMtxToQuatAxis(const f32 (*m)[3], TQuat* q) {
 }
 
 void NetCar::Rotate(Blend* b) {
-    s32 now = lbl_8055E3C4;
+    s32 now = gPhysicsFrame;
     TQuat q1;
     TQuat q2;
     TQuat q;
@@ -429,7 +429,7 @@ void NetCar::Rotate(Blend* b) {
     f32 k;
     fn_801A70EC(&q1, &ptab[1], &ptab[0], now);
     fn_801A70EC(&q2, &ptab[2], &ptab[1], now);
-    fn_8012F57C(&q, &q2, &q1, t);
+    QuatSlerp(&q, &q2, &q1, t);
     k = b->k;
     t += dt;
     f32(*m)[3] = (f32(*)[3])&mtx;
@@ -444,7 +444,7 @@ void NetCar::Rotate(Blend* b) {
     } else {
         NetMtxToQuatAxis(m, &cur);
     }
-    fn_8012F57C(&q, &cur, &q, k);
+    QuatSlerp(&q, &cur, &q, k);
     QuatToMtx(&mtx, &q);
 }
 

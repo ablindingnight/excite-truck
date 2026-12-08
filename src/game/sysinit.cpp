@@ -2,7 +2,7 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_80129C24(void);
+void ResetAllRandomGenerators(void);
 void InitializeTocLib(void);
 void ResourceEnd(void);
 void fn_80129C60(void);
@@ -13,7 +13,7 @@ ModuleTag lbl_8055DFD8;
 extern "C" {
 
 void fn_80129BD4(void) {
-    fn_80129C24();
+    ResetAllRandomGenerators();
     InitializeTocLib();
 }
 

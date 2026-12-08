@@ -19,7 +19,7 @@ double sqrt(double x);
 #include "game/camrec.h"
 
 extern "C" {
-void fn_8012F57C(Quat* out, Quat* a, Quat* b, f32 t);  // slerp
+void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);  // slerp
 }
 
 static inline f32 fabsf(f32 x) { return __fabs(x); }
@@ -96,7 +96,7 @@ void InterpolateCameraMatrix(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
     RVec3 pos;
     MtxToQuat(a, &qa);
     MtxToQuat(b, &qb);
-    fn_8012F57C(&q, &qa, &qb, t);
+    QuatSlerp(&q, &qa, &qb, t);
     QuatToMtx(out, &q);
     pos.Set(Lerp(a->pos.x, b->pos.x, t), Lerp(a->pos.y, b->pos.y, t), Lerp(a->pos.z, b->pos.z, t));
     out->pos = pos;

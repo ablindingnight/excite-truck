@@ -3,8 +3,8 @@
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-s32 fn_802E75E4(const char* name);
+void DebugPrint(const char* fmt, ...);  // debug print
+s32 LoadStreamBank(const char* name);
 void UnloadAudioBank(s32 bank);
 void fn_802E765C(s32 bank, s32 a, s32 b);
 #ifdef __MWERKS__
@@ -20,15 +20,15 @@ s32 lbl_8055DFA8;
 
 extern "C" {
 
-void fn_801292CC(const char* name) {
+void SpuQueueLoadBank(const char* name) {
     char buf[32];
-    fn_802E30C8("SpuQueueLoadBank!");
+    DebugPrint("SpuQueueLoadBank!");
     sprintf(buf, "%s.bnk", name);
-    lbl_8055DFA8 = fn_802E75E4(buf);
+    lbl_8055DFA8 = LoadStreamBank(buf);
 }
 
 void UnloadAudioBankQueue(void*) {
-    fn_802E30C8("SpuQueueUnloadBank!");
+    DebugPrint("SpuQueueUnloadBank!");
     UnloadAudioBank(lbl_8055DFA8);
     lbl_8055DFA8 = 0;
 }

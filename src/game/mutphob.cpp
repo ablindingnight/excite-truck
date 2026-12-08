@@ -24,16 +24,16 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 double sqrt(double x);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* table);
+void FreeValueTable(ValueTable* table);
 void fn_801796CC(u8 type, const void* data, u32 n);
-void fn_801A4868(void* obj, int a);
+void SetStaticCollEnabled(void* obj, int a);
 int GetSurfaceTypeId(const char* name);  // surface type by name
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 
-extern f32 lbl_8055E3C8;    // time
-extern f32 lbl_8055E460;    // tick alpha
+extern f32 gPhysicsTime;    // time
+extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 struct RPacket;
@@ -106,19 +106,19 @@ MutPhob* lbl_804421D8[64];
 
 extern "C" {
 
-MutPhob* fn_801D36E8(void);
+MutPhob* GetFreeOrOldestMutPhob(void);
 void PlaceChunkWithSettings(MutPhob* p, int model, int mask, const RMtx* xf, const RVec3* offset, const PhobConfig* c, void* src);
 void ResetPhysicsState(MutPhob* p);
 void InitializePhobShape(MutPhob* p, const PhobConfig* c);
-void fn_801D4598(MutPhob* p, f32 now);
-int fn_801D37C4(const char* name);
+void SwingMutPhobUpright(MutPhob* p, f32 now);
+int ParseMutPhobType(const char* name);
 
 void fn_801D32D0(void) { lbl_8055E940 = 0; }
 
 void fn_801D32DC(void) {}
 
-MutPhob* fn_801D32E0(int model, int mask, const RMtx* xf, const RVec3* offset, const PhobConfig* c, void* src) {
-    MutPhob* p = fn_801D36E8();
+MutPhob* SpawnMutPhob(int model, int mask, const RMtx* xf, const RVec3* offset, const PhobConfig* c, void* src) {
+    MutPhob* p = GetFreeOrOldestMutPhob();
     PlaceChunkWithSettings(p, model, mask, xf, offset, c, src);
     return p;
 }
@@ -138,7 +138,7 @@ void LoadPhobConfig(PhobConfig* c, ValueNode* t) {
     }
     c->groundTest = t->GetBool("ground_test", 1);
     c->effect = t->GetInt("effect_id", -1);
-    int kind = fn_801D37C4(t->GetValue("type"));
+    int kind = ParseMutPhobType(t->GetValue("type"));
     c->kind = kind;
     switch (kind) {
     case MP_SPHERE:
@@ -161,24 +161,24 @@ void LoadPhobConfig(PhobConfig* c, ValueNode* t) {
     }
 }
 
-void fn_801D3610(PhobConfig* c, const char* name) {
+void LoadPhobConfigByName(PhobConfig* c, const char* name) {
     const char* files[2] = {"trk_sobj.val", "race.res/sobj.val"};
     for (u32 i = 0; i < 2; i++) {
         ValueTable* t = (ValueTable*)fn_80131810(files[i]);
         if (t) {
             if (t->HasChild(name)) {
                 LoadPhobConfig(c, t->FindChild(name));
-                fn_80131818((ValueTable*)t);
+                FreeValueTable((ValueTable*)t);
                 return;
             }
-            fn_80131818((ValueTable*)t);
+            FreeValueTable((ValueTable*)t);
         }
     }
     fn_802E317C("mut_phob: could not find config '%s'", name);
 }
 
 // A free chunk, or else the oldest one (parked first).
-MutPhob* fn_801D36E8(void) {
+MutPhob* GetFreeOrOldestMutPhob(void) {
     MutPhob* oldest = 0;
     f32 t = 0.0f;
     for (int i = 0; i < lbl_8055E940; i++) {
@@ -203,7 +203,7 @@ struct MutKind {
     s32 kind;
 };
 
-extern "C" int fn_801D37C4(const char* name) {
+extern "C" int ParseMutPhobType(const char* name) {
     MutKind kinds[4] = {
         {"sphere", MP_SPHERE},
         {"tube", MP_TUBE},
@@ -259,10 +259,10 @@ void MutPhob::Reset(void) {
 }
 
 void MutPhob::Update(void) {
-    f32 now = lbl_8055E3C8;
+    f32 now = gPhysicsTime;
     if (kind == MP_HINGED) {
         RigidBody::Update();
-        fn_801D4598(this, now);
+        SwingMutPhobUpright(this, now);
     } else if (now < time + maxLife) {
         RigidBody::Update();
         vel.x *= 0.99983317f;
@@ -289,11 +289,11 @@ static inline void LerpMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
 
 void MutPhob::vf28(u8* buf) {
     MutPose* p = (MutPose*)(buf + a8);
-    if ((f32)__fabs(lbl_8055E460 - 1.0f) <= __float_epsilon[0]) {
+    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         p->mtx = world;
     } else {
         RMtx m;
-        LerpMtx(&m, &prev, &world, lbl_8055E460);
+        LerpMtx(&m, &prev, &world, gPhysicsTickAlpha);
         p->mtx = m;
     }
     p->hint = hint[0];
@@ -326,7 +326,7 @@ void PlaceChunkWithSettings(MutPhob* p, int model, int mask, const RMtx* xf, con
     p->model = model;
     p->mask = mask;
     p->home = *xf;
-    p->time = lbl_8055E3C8;
+    p->time = gPhysicsTime;
     p->src = src;
     p->car = 0;
     p->kind = c->kind;
@@ -343,7 +343,7 @@ void PlaceChunkWithSettings(MutPhob* p, int model, int mask, const RMtx* xf, con
 // Parks chunk 'p' below the world.
 void ResetPhysicsState(MutPhob* p) {
     if (p->kind == MP_HINGED && p->src) {
-        fn_801A4868(p->src, 1);
+        SetStaticCollEnabled(p->src, 1);
     }
     p->home.pos.z = 0.0f;
     p->vel.Set(0.0f, 0.0f, 0.0f);
@@ -407,7 +407,7 @@ void InitializePhobShape(MutPhob* p, const PhobConfig* c) {
 
 
 // A hinged chunk swings back upright; parked when it is and no car is near.
-void fn_801D4598(MutPhob* p, f32 now) {
+void SwingMutPhobUpright(MutPhob* p, f32 now) {
     f32 d = PSVECDotProduct((const Vec*)&p->mtx.rot.z, (const Vec*)&p->home.rot.z);
     if (now < p->time + p->maxLife || d < 0.99f ||
         (p->car && PSVECSquareDistance((const Vec*)&p->car->mtx.pos, (const Vec*)&p->home.pos) < (1.0f + p->shapeRadius) * (1.0f + p->shapeRadius))) {

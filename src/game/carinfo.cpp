@@ -36,67 +36,67 @@ static inline int IsDriven(int car, s32 type) {
 }
 
 ModuleTag lbl_8055EB70;
-CarMgr* lbl_8055EB78;
+CarMgr* gCarManager;
 s32 lbl_8055EB7C;
 
 extern "C" {
 
 void InitializeCarManager(void) {
     lbl_8055EB7C = 1;
-    lbl_8055EB78 = new ("CarMgr::info") CarMgr;
-    memset(lbl_8055EB78, 0, sizeof(CarMgr));
+    gCarManager = new ("CarMgr::info") CarMgr;
+    memset(gCarManager, 0, sizeof(CarMgr));
     for (int i = 0; i < 8; i++) {
-        lbl_8055EB78->order[i] = i;
+        gCarManager->order[i] = i;
     }
 }
 
-void fn_801EA56C(void) {
-    delete lbl_8055EB78;
-    lbl_8055EB78 = 0;
+void FreeCarInfo(void) {
+    delete gCarManager;
+    gCarManager = 0;
     lbl_8055EB7C = 0;
 }
 
 void InitializeCarInfo(int idx, CarDrawState* draw, const CarSetup* setup) {
-    CarInfo* c = &lbl_8055EB78->cars[idx];
+    CarInfo* c = &gCarManager->cars[idx];
     s32 type = setup->type;
     c->setup = *setup;
     c->active = IsDriven(idx, type);
     c->draw = draw;
     c->index = idx;
-    if (idx >= lbl_8055EB78->count) {
-        lbl_8055EB78->count = idx + 1;
+    if (idx >= gCarManager->count) {
+        gCarManager->count = idx + 1;
     }
-    if (CarTypeIsReal(setup->type, 0) && idx >= lbl_8055EB78->humans) {
-        lbl_8055EB78->humans = idx + 1;
+    if (CarTypeIsReal(setup->type, 0) && idx >= gCarManager->humans) {
+        gCarManager->humans = idx + 1;
     }
 }
 
-s32 GetHumanPlayerCount(void) { return lbl_8055EB78->humans; }
+s32 GetHumanPlayerCount(void) { return gCarManager->humans; }
 
-CarInfo* GetCarInfo(int i) { return &lbl_8055EB78->cars[i]; }
+CarInfo* GetCarInfo(int i) { return &gCarManager->cars[i]; }
 
-CarInfo* fn_801EA9B0(int i) { return &lbl_8055EB78->cars[lbl_8055EB78->order[i]]; }
+CarInfo* GetCarInfoByOrder(int i) { return &gCarManager->cars[gCarManager->order[i]]; }
 
-CarInfo* GetCarInfoByIndex(int i) { return &lbl_8055EB78->cars[i]; }
+CarInfo* GetCarInfoByIndex(int i) { return &gCarManager->cars[i]; }
 
-void fn_801EA9DC(int idx, const CarParams* p) {
-    lbl_8055EB78->cars[idx].params = *p;
+void SetCarParamsAndOrder(int idx, const CarParams* p) {
+    gCarManager->cars[idx].params = *p;
     int pos = p->pos - 1;
     if (pos < 0) {
-        pos = lbl_8055EB78->count - 1;
+        pos = gCarManager->count - 1;
     }
-    if (lbl_8055EB78->count - 1 < pos) {
-        pos = lbl_8055EB78->count - 1;
+    if (gCarManager->count - 1 < pos) {
+        pos = gCarManager->count - 1;
     }
-    lbl_8055EB78->order[pos] = idx;
+    gCarManager->order[pos] = idx;
 }
 
-void fn_801EAA94(int idx, s32 type) {
-    CarInfo* c = &lbl_8055EB78->cars[idx];
+void SetCarSetupType(int idx, s32 type) {
+    CarInfo* c = &gCarManager->cars[idx];
     c->setup.type = type;
     c->active = IsDriven(idx, type);
 }
 
-void fn_801EAB10(int idx, CarDrawState* draw) { lbl_8055EB78->cars[idx].draw = draw; }
+void SetCarDrawState(int idx, CarDrawState* draw) { gCarManager->cars[idx].draw = draw; }
 
 }  // extern "C"

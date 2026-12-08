@@ -10,10 +10,10 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 void fn_80279464(void);
 void fn_80279488(void);
 }
@@ -51,9 +51,9 @@ struct Unk_8000822C {
 
 ModuleTag lbl_8055D358;
 static UnkStatic123 lbl_8034EF20;
-TrackList lbl_8034EF38;
+TrackList gTrackListData;
 
-EventType lbl_802FB70C[] = {
+EventType gEventTypes[] = {
     {0x180201, "zone", "Zone"},
     {0x180302, "excite_beta_race", "Excite"},
     {0x180303, "freestyle", "Freestyle"},
@@ -66,30 +66,30 @@ int CompareTracks(const void* a, const void* b) {
 }
 
 void LoadTracks(void) {
-    lbl_8034EF38.table = fn_80131808("tracks.val");
-    lbl_8034EF38.count = 0;
+    gTrackListData.table = LoadValueTable("tracks.val");
+    gTrackListData.count = 0;
     int i = 0;
     for (;;) {
-        ValueNode* track = lbl_8034EF38.table->GetChild(i++);
+        ValueNode* track = gTrackListData.table->GetChild(i++);
         if (track == NULL) {
             break;
         }
         if (strcasecmp(track->GetName(), "track") == 0) {
-            lbl_8034EF38.entries[lbl_8034EF38.count].name = track->GetValue("name");
-            lbl_8034EF38.entries[lbl_8034EF38.count].friendly_name = track->GetString("friendly_name", "");
-            lbl_8034EF38.entries[lbl_8034EF38.count].environment = track->GetString("environ", "");
-            if (++lbl_8034EF38.count >= 40) {
+            gTrackListData.entries[gTrackListData.count].name = track->GetValue("name");
+            gTrackListData.entries[gTrackListData.count].friendly_name = track->GetString("friendly_name", "");
+            gTrackListData.entries[gTrackListData.count].environment = track->GetString("environ", "");
+            if (++gTrackListData.count >= 40) {
                 fn_802E317C("race: Too many tracks!");
                 break;
             }
         }
     }
-    qsort(lbl_8034EF38.entries, lbl_8034EF38.count, sizeof(TrackEntry), CompareTracks);
+    qsort(gTrackListData.entries, gTrackListData.count, sizeof(TrackEntry), CompareTracks);
 }
 
 void FreeTracks(void) {
-    fn_80131818(lbl_8034EF38.table);
-    lbl_8034EF38.table = NULL;
+    FreeValueTable(gTrackListData.table);
+    gTrackListData.table = NULL;
 }
 
 void RaceInit(void) {
@@ -105,7 +105,7 @@ void RaceShutdown(void) {
 }
 
 const char* GetEventTypeName(u32 type) {
-    for (EventType* e = lbl_802FB70C; e->id != 0; e++) {
+    for (EventType* e = gEventTypes; e->id != 0; e++) {
         if (e->id == type) {
             return e->name;
         }
@@ -115,7 +115,7 @@ const char* GetEventTypeName(u32 type) {
 }
 
 const char* GetEventTypeDisplayName(u32 type) {
-    for (EventType* e = lbl_802FB70C; e->id != 0; e++) {
+    for (EventType* e = gEventTypes; e->id != 0; e++) {
         if (e->id == type) {
             return e->display_name;
         }
@@ -127,12 +127,12 @@ const char* GetEventTypeDisplayName(u32 type) {
 u32 FindEventType(const char* name) {
     u32 id;
 
-    for (EventType* e = lbl_802FB70C; (id = e->id) != 0; e++) {
+    for (EventType* e = gEventTypes; (id = e->id) != 0; e++) {
         if (strcmp(e->name, name) == 0) {
             return id;
         }
     }
-    fn_802E30C8("race: No such event identifier: \"%s\"", name);
+    DebugPrint("race: No such event identifier: \"%s\"", name);
     return 0;
 }
 
@@ -149,7 +149,7 @@ const char* GetSkillName(int skill) {
 }
 
 int GetTrackCount(void) {
-    return lbl_8034EF38.count;
+    return gTrackListData.count;
 }
 
 const char* GetTrackName(int idx);
@@ -164,18 +164,18 @@ int FindTrack(const char* name) {
 }
 
 const char* GetTrackName(int idx) {
-    if (idx >= 0 && idx < (int)lbl_8034EF38.count) {
-        return lbl_8034EF38.entries[idx].name;
+    if (idx >= 0 && idx < (int)gTrackListData.count) {
+        return gTrackListData.entries[idx].name;
     }
     return "invalid";
 }
 
 const char* GetTrackFriendlyName(const char* name) {
-    return lbl_8034EF38.entries[FindTrack(name)].friendly_name;
+    return gTrackListData.entries[FindTrack(name)].friendly_name;
 }
 
 const char* GetTrackEnviron(const char* name) {
-    return lbl_8034EF38.entries[FindTrack(name)].environment;
+    return gTrackListData.entries[FindTrack(name)].environment;
 }
 
 extern "C" s32 fn_800081F0(Unk_8000822C* obj) {

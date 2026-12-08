@@ -57,33 +57,33 @@ public:
 class LocString;
 
 extern "C" {
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
 int strcmp(const char* a, const char* b);
 double cos(double x);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* table);
-const char* fn_80131234(const char* key);  // localize
+void FreeValueTable(ValueTable* table);
+const char* GetLocalizedString(const char* key);  // localize
 int fn_80131264(const char* key);          // localized key exists
-void fn_8012E81C(const char* name);
-void* fn_80232578(const char* name);  // load font
-void fn_802328D4(void* font);
+void WaitForResourceSet(const char* name);
+void* gTextGetFont(const char* name);  // load font
+void ReleaseGTextFont(void* font);
 s32 fn_802CAC28(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-u32 fn_802E2C20(void);  // milliseconds
-void fn_80176734(void);
+u32 GetMilliseconds(void);  // milliseconds
+void RestartPhysics(void);
 void DrawColoredText(const char* text, void* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 a, f32 b);
 f32 CalculateTextWidth(void* font, const char* text, f32 scale);
-void fn_80233010(const char* text, void* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
+void DrawWrappedText(const char* text, void* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
                  f32 scale, f32 a, f32 b);
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
-void fn_80148134(f32* out_x, f32* out_y, f32 x, f32 y, int mode);
+void LayoutToScreenPos(f32* out_x, f32* out_y, f32 x, f32 y, int mode);
 int GetNamedCameraPose(const char* name, RMtx* frame, f32* fov);
-void fn_802A1120(f32* center, f32* dir);
-f32 fn_801EA0E8(f32 x, f32 z);
+void GetStartLine(f32* center, f32* dir);
+f32 GetGroundHeightNoHint(f32 x, f32 z);
 void fn_8026A2CC(RMtx* cam, int unk, f32 fov);
 }  // extern "C"
 void fn_8000C630(long, int);
@@ -91,9 +91,9 @@ extern "C" {
 }  // extern "C"
 void fn_8000B3DC(unsigned char);
 extern "C" {
-int fn_801E8838(void);
-int fn_802E4A10(void);
-int fn_802C9A58(void);
+int GetWorldFadeAlpha(void);
+int GetLastKeyChannel(void);
+int IsWidescreen(void);
 #ifdef __MWERKS__
 int fn_8020DE1C(void);  // defined char in unk_8020CF68.cpp; MWCC callees extend r3, retail callers read it whole
 #else
@@ -103,11 +103,11 @@ void ResetTransformMatrix(DrawContext* ctx);
 void DrawLoadingScreenElements(DrawContext* ctx);
 void fn_80230B38(void);
 void FormatIntWithPrefix(char* buf, int size, s32 value);
-void fn_80130980(char* buf, int size, int digits, f32 time);
+void FormatTime(char* buf, int size, int digits, f32 time);
 const char* GetDifficultyString(const char* fmt, s32 difficulty, s32 event);
 int GetCourseId(void);
 f32 CalculateTimeLimit(s32 event, s32 difficulty);
-int fn_80129D18(int lo, int hi);
+int RandomInt(int lo, int hi);
 }
 const char* GetEventDisplayName(int event);
 
@@ -141,10 +141,10 @@ BOOL OptCarIcon(void);
     }
 
 
-s32 lbl_80558D78 = NO_TEXTURE;  // bar1_top.tex
-s32 lbl_80558D7C = NO_TEXTURE;  // bar1_bot.tex
-s32 lbl_80558D80 = NO_TEXTURE;  // bar1bktop.tex
-s32 lbl_80558D84 = NO_TEXTURE;  // bar1bkbot.tex
+s32 gLoadingBarTopTexture = NO_TEXTURE;  // bar1_top.tex
+s32 gLoadingBarBottomTexture = NO_TEXTURE;  // bar1_bot.tex
+s32 gLoadingBarBackTopTexture = NO_TEXTURE;  // bar1bktop.tex
+s32 gLoadingBarBackBottomTexture = NO_TEXTURE;  // bar1bkbot.tex
 const char* lbl_80558D8C = "---";
 
 ModuleTag lbl_8055D620;
@@ -159,59 +159,59 @@ u32 lbl_8055D63C;  // loading start time
 u32 lbl_8055D640;  // skip time
 bool lbl_8055D644;  // active
 bool lbl_8055D645;  // skipping
-u8 lbl_8055D646;    // tutorial
+u8 gLoadingTutorial;    // tutorial
 bool lbl_8055D647;  // show tip
 bool lbl_8055D648;  // fading out
-void* lbl_8055D64C;  // uifnt_o.gtx
-void* lbl_8055D650;  // digiface.gtx
-gArtSet* lbl_8055D654;  // loadback.img
-gArtSet* lbl_8055D658;  // tips_box.art
+void* gLoadingFont;  // uifnt_o.gtx
+void* gLoadingDigitFont;  // digiface.gtx
+gArtSet* gLoadingBackArt;  // loadback.img
+gArtSet* gLoadingTipsBoxArt;  // tips_box.art
 const char* lbl_8055D65C;  // tip text
-const char* lbl_8055D660;  // title
-const char* lbl_8055D664;  // subtitle
-s32 lbl_8055D668;  // event
-s32 lbl_8055D66C;  // difficulty
+const char* gLoadingTitle;  // title
+const char* gLoadingSubtitle;  // subtitle
+s32 gLoadingEvent;  // event
+s32 gLoadingDifficulty;  // difficulty
 
 void LoadingInit(void) {
-    fn_8012E81C("race.res");
-    lbl_8055D64C = fn_80232578("uifnt_o.gtx");
-    lbl_8055D650 = fn_80232578("digiface.gtx");
-    lbl_8055D654 = fn_8023512C("loadback.img");
-    lbl_8055D658 = fn_8023512C("tips_box.art");
-    lbl_80558D78 = fn_802CAC28("bar1_top.tex", 0);
-    lbl_80558D7C = fn_802CAC28("bar1_bot.tex", 0);
-    lbl_80558D80 = fn_802CAC28("bar1bktop.tex", 0);
-    lbl_80558D84 = fn_802CAC28("bar1bkbot.tex", 0);
+    WaitForResourceSet("race.res");
+    gLoadingFont = gTextGetFont("uifnt_o.gtx");
+    gLoadingDigitFont = gTextGetFont("digiface.gtx");
+    gLoadingBackArt = gArtGet("loadback.img");
+    gLoadingTipsBoxArt = gArtGet("tips_box.art");
+    gLoadingBarTopTexture = fn_802CAC28("bar1_top.tex", 0);
+    gLoadingBarBottomTexture = fn_802CAC28("bar1_bot.tex", 0);
+    gLoadingBarBackTopTexture = fn_802CAC28("bar1bktop.tex", 0);
+    gLoadingBarBackBottomTexture = fn_802CAC28("bar1bkbot.tex", 0);
 }
 
 void LoadingShutdown(void) {
     lbl_8055D62C = 0;
-    gxForgetTexture(lbl_80558D84);
-    lbl_80558D84 = NO_TEXTURE;
-    gxForgetTexture(lbl_80558D80);
-    lbl_80558D80 = NO_TEXTURE;
-    gxForgetTexture(lbl_80558D78);
-    lbl_80558D78 = NO_TEXTURE;
-    gxForgetTexture(lbl_80558D7C);
-    lbl_80558D7C = NO_TEXTURE;
-    fn_802328D4(lbl_8055D64C);
-    lbl_8055D64C = NULL;
-    fn_802328D4(lbl_8055D650);
-    lbl_8055D650 = NULL;
-    fn_80235380(lbl_8055D654);
-    lbl_8055D654 = NULL;
-    fn_80235380(lbl_8055D658);
-    lbl_8055D658 = NULL;
+    gxForgetTexture(gLoadingBarBackBottomTexture);
+    gLoadingBarBackBottomTexture = NO_TEXTURE;
+    gxForgetTexture(gLoadingBarBackTopTexture);
+    gLoadingBarBackTopTexture = NO_TEXTURE;
+    gxForgetTexture(gLoadingBarTopTexture);
+    gLoadingBarTopTexture = NO_TEXTURE;
+    gxForgetTexture(gLoadingBarBottomTexture);
+    gLoadingBarBottomTexture = NO_TEXTURE;
+    ReleaseGTextFont(gLoadingFont);
+    gLoadingFont = NULL;
+    ReleaseGTextFont(gLoadingDigitFont);
+    gLoadingDigitFont = NULL;
+    gArtForget(gLoadingBackArt);
+    gLoadingBackArt = NULL;
+    gArtForget(gLoadingTipsBoxArt);
+    gLoadingTipsBoxArt = NULL;
 }
 
 void LoadingSkip(void) {
     lbl_8055D645 = 1;
-    lbl_8055D640 = fn_802E2C20();
-    fn_80176734();
+    lbl_8055D640 = GetMilliseconds();
+    RestartPhysics();
 }
 
 void LoadingResetTimers(void) {
-    lbl_8055D638 = lbl_8055D63C = fn_802E2C20();
+    lbl_8055D638 = lbl_8055D63C = GetMilliseconds();
     lbl_8055D640 = 0;
     lbl_8055D644 = 1;
     lbl_8055D645 = 0;
@@ -225,22 +225,22 @@ void LoadingStop(void) {
 void DrawLoadingText(u32 color) {
     static LocString s_loading("Tips:LOADING");
 
-    DrawColoredText(s_loading.Get(), lbl_8055D64C, 230.0f, -194.0f, color, 0x12, 0.73333335f, 0.0f, 1.0f);
+    DrawColoredText(s_loading.Get(), gLoadingFont, 230.0f, -194.0f, color, 0x12, 0.73333335f, 0.0f, 1.0f);
 }
 
 void GetTipKey(int idx, s32 type, char* buf, u32 size) {
     switch (type) {
     case 0x180303:
-        fn_801345D8(buf, size, "TipsRing:T%d_DESC", idx + 1);
+        SafeSprintf(buf, size, "TipsRing:T%d_DESC", idx + 1);
         break;
     case 0x180201:
-        fn_801345D8(buf, size, "TipsZone:T%d_DESC", idx + 1);
+        SafeSprintf(buf, size, "TipsZone:T%d_DESC", idx + 1);
         break;
     case 0x180304:
-        fn_801345D8(buf, size, "TipsCrush:T%d_DESC", idx + 1);
+        SafeSprintf(buf, size, "TipsCrush:T%d_DESC", idx + 1);
         break;
     default:
-        fn_801345D8(buf, size, "Tips:T%d_DESC", idx + 1);
+        SafeSprintf(buf, size, "Tips:T%d_DESC", idx + 1);
         break;
     }
 }
@@ -269,7 +269,7 @@ void LoadingExit(void) {
 }
 
 int GetLoadingFade(void) {
-    s32 t = ((s32)(fn_802E2C20() - lbl_8055D63C) - 300) * 256 / 1000;
+    s32 t = ((s32)(GetMilliseconds() - lbl_8055D63C) - 300) * 256 / 1000;
 
     t = MAX(t, 0);
     return 255 - MIN(t, 255);
@@ -288,7 +288,7 @@ void LoadTipsSequence(void) {
     if (table != NULL) {
         if (table->HasChild("tips_sequence")) {
             seq = table->FindChild("tips_sequence");
-            fn_802E30C8("tips: got tips sequence");
+            DebugPrint("tips: got tips sequence");
             for (i = 0; (node = seq->GetChildAt(i)) != NULL; i++) {
                 if (strcmp(node->GetName(), "camera") == 0) {
                     const char* cam1 = node->GetValue("start_camera");
@@ -306,13 +306,13 @@ void LoadTipsSequence(void) {
                 }
             }
         } else {
-            fn_802E30C8("tips: camera3 does not contain tips sequence");
+            DebugPrint("tips: camera3 does not contain tips sequence");
         }
-        fn_80131818(table);
+        FreeValueTable(table);
     }
     lbl_8055D648 = 0;
     lbl_8055D644 = !(OptCarImage() || OptCarIcon() || OptDirectToTrack());
-    if (lbl_8055D646) {
+    if (gLoadingTutorial) {
         lbl_8055D644 = 0;
         lbl_8055D648 = 1;
     }
@@ -363,7 +363,7 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
     cam.pos.x = 0.0f;
     cam.pos.y = 0.0f;
     cam.pos.z = 0.0f;
-    fn_802A1120(center, dir);
+    GetStartLine(center, dir);
     cam.pos.x = center[0];
     cam.pos.y = 0.0f;
     cam.pos.z = center[1];
@@ -371,22 +371,22 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
     cam.rot.z.y = 0.0f;
     cam.rot.z.z = dir[1];
     PSVECCrossProduct((const Vec*)&cam.rot.y, (const Vec*)&cam.rot.z, right);
-    t = fn_802E2C20() - lbl_8055D63C;
+    t = GetMilliseconds() - lbl_8055D63C;
     f32 phase = (t % 50000) / 50000.0f;
     f32 angle = 6.2831855f * phase;
     k = 5.0f + 20.0f * (1.0f + -(f32)cos(angle));
     cam.pos.x += cam.rot.z.x * k;
     cam.pos.y += cam.rot.z.y * k;
     cam.pos.z += cam.rot.z.z * k;
-    cam.pos.y = 10.0f + fn_801EA0E8(cam.pos.x, cam.pos.z);
+    cam.pos.y = 10.0f + GetGroundHeightNoHint(cam.pos.x, cam.pos.z);
     fov = 1.5707964f;
     if (lbl_8055D630 > 0) {
         TipCam* tc = &lbl_8035B758[lbl_8055D634];
-        f32 s = 0.001f * (s32)(fn_802E2C20() - lbl_8055D638);
+        f32 s = 0.001f * (s32)(GetMilliseconds() - lbl_8055D638);
 
         if (s > tc->duration) {
             lbl_8055D634 = (lbl_8055D634 + 1) % lbl_8055D630;
-            lbl_8055D638 = fn_802E2C20();
+            lbl_8055D638 = GetMilliseconds();
         }
         s = LinStep(s, 0.0f, tc->duration, 0.0f, 1.0f);
         if (tc->hermite) {
@@ -402,10 +402,10 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
 
 void LoadingUpdate(void) {
     if (lbl_8055D644 && !lbl_8055D645) {
-        fn_802E2C20();
+        GetMilliseconds();
     }
     if (lbl_8055D644 && lbl_8055D645) {
-        if (fn_801E8838() > 0xF0 || (s32)(fn_802E2C20() - lbl_8055D640) > 1200) {
+        if (GetWorldFadeAlpha() > 0xF0 || (s32)(GetMilliseconds() - lbl_8055D640) > 1200) {
             lbl_8055D645 = 0;
             lbl_8055D644 = 0;
         }
@@ -421,15 +421,15 @@ void LoadingUpdate(void) {
 }
 
 void DrawLoadingBackground(int alpha) {
-    f32 width = (1.7777778f * lbl_8055CFF0) / 1.3333334f;
-    f32 height = lbl_8055CFF4;
+    f32 width = (1.7777778f * gScreenWidth) / 1.3333334f;
+    f32 height = gScreenHeight;
 
-    fn_802354A0(lbl_8055D654, -0.5f * width, 0.5f * height, 0.0f, width, height, 0, (alpha << 24) | 0xFFFFFF);
+    DrawArtPictureRect(gLoadingBackArt, -0.5f * width, 0.5f * height, 0.0f, width, height, 0, (alpha << 24) | 0xFFFFFF);
 }
 
 
 void GetRecordString(u32 kind, char* buf, int size) {
-    u32 value = StatsGetValue(IdentGetCurrentSlot(), kind, lbl_8055D668, lbl_8055D66C, -1);
+    u32 value = StatsGetValue(IdentGetCurrentSlot(), kind, gLoadingEvent, gLoadingDifficulty, -1);
 
     if (value != 0xFFFFFFFF) {
         StatsFormatValue(kind, value, buf, size);
@@ -439,11 +439,11 @@ void GetRecordString(u32 kind, char* buf, int size) {
 }
 
 static inline f32 ScreenLeft(void) {
-    return -0.5f * lbl_8055CFF0;
+    return -0.5f * gScreenWidth;
 }
 
 static inline f32 ScreenTop(void) {
-    return 0.5f * lbl_8055CFF4;
+    return 0.5f * gScreenHeight;
 }
 
 void DrawLoadingScreen(int alpha, f32 t) {
@@ -462,47 +462,47 @@ void DrawLoadingScreen(int alpha, f32 t) {
     f32 sub_y;
     BOOL show_goals;
 
-    offset = fn_802C9A58() ? -107.0f : 0.0f;
-    x0 = -0.5f * lbl_8055CFF0 + offset;
+    offset = IsWidescreen() ? -107.0f : 0.0f;
+    x0 = -0.5f * gScreenWidth + offset;
     x1 = 256.0f + x0;
-    y0 = 0.5f * lbl_8055CFF4;
+    y0 = 0.5f * gScreenHeight;
     y1 = y0 - 256.0f;
     y2 = y1 - 256.0f;
     color = (alpha << 24) | 0xFFFFFF;
     bar_colors[0] = 0xFF259327;
     bar_colors[1] = 0xFFB71B00;
     bar_colors[2] = 0xFF003FA8;
-    bar_color = bar_colors[lbl_8055D66C];
-    if (lbl_8055D646) {
+    bar_color = bar_colors[gLoadingDifficulty];
+    if (gLoadingTutorial) {
         bar_color = 0;
     }
-    DrawTexturedQuad(x0, y0, x1 - x0, y0 - y1, lbl_80558D80, 0.0f, 0.0f, 1.0f, 1.0f, bar_color);
-    DrawTexturedQuad(x0, y1, x1 - x0, y1 - y2, lbl_80558D84, 0.0f, 0.0f, 1.0f, 1.0f, bar_color);
-    DrawTexturedQuad(x0, y0, x1 - x0, y0 - y1, lbl_80558D78, 0.0f, 0.0f, 1.0f, 1.0f, color);
-    DrawTexturedQuad(x0, y1, x1 - x0, y1 - y2, lbl_80558D7C, 0.0f, 0.0f, 1.0f, 1.0f, color);
-    fn_80148134(&title_x, &title_y, 65.0f, 40.0f, 2);
-    fn_80148134(&sub_x, &sub_y, 65.0f, 84.0f, 2);
-    DrawColoredText(lbl_8055D660, lbl_8055D64C, title_x, title_y, color, 9, 1.1733334f, 0.0f, 1.0f);
-    DrawColoredText(lbl_8055D664, lbl_8055D64C, sub_x, sub_y, color, 9, 0.88000005f, 0.0f, 1.0f);
+    DrawTexturedQuad(x0, y0, x1 - x0, y0 - y1, gLoadingBarBackTopTexture, 0.0f, 0.0f, 1.0f, 1.0f, bar_color);
+    DrawTexturedQuad(x0, y1, x1 - x0, y1 - y2, gLoadingBarBackBottomTexture, 0.0f, 0.0f, 1.0f, 1.0f, bar_color);
+    DrawTexturedQuad(x0, y0, x1 - x0, y0 - y1, gLoadingBarTopTexture, 0.0f, 0.0f, 1.0f, 1.0f, color);
+    DrawTexturedQuad(x0, y1, x1 - x0, y1 - y2, gLoadingBarBottomTexture, 0.0f, 0.0f, 1.0f, 1.0f, color);
+    LayoutToScreenPos(&title_x, &title_y, 65.0f, 40.0f, 2);
+    LayoutToScreenPos(&sub_x, &sub_y, 65.0f, 84.0f, 2);
+    DrawColoredText(gLoadingTitle, gLoadingFont, title_x, title_y, color, 9, 1.1733334f, 0.0f, 1.0f);
+    DrawColoredText(gLoadingSubtitle, gLoadingFont, sub_x, sub_y, color, 9, 0.88000005f, 0.0f, 1.0f);
     show_goals = !lbl_8055D647;
-    if (!lbl_8055D646 && lbl_8055D647) {
+    if (!gLoadingTutorial && lbl_8055D647) {
         f32 eased = SCurve(t);
-        f32 panelSlide = lbl_8055CFF0 * (4.0f * eased);
+        f32 panelSlide = gScreenWidth * (4.0f * eased);
         f32 box_h = 140.0f;
         f32 box_y = 0.5f * box_h - 80.0f;
         f32 box_x = panelSlide - 225.0f;
-        DrawLoadingScreenBackground(((((alpha * 192) / 255) << 24) | 0xFFFFFF), box_x, box_y, 450.0f, box_h, lbl_8055D658);
+        DrawLoadingScreenBackground(((((alpha * 192) / 255) << 24) | 0xFFFFFF), box_x, box_y, 450.0f, box_h, gLoadingTipsBoxArt);
 
         static LocString s_title("Tips:TITLE");
-        CalculateTextWidth(lbl_8055D64C, s_title.Get(), 1.0f);
-        fn_80233010(lbl_8055D65C, lbl_8055D64C, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f, 0.51333332f,
+        CalculateTextWidth(gLoadingFont, s_title.Get(), 1.0f);
+        DrawWrappedText(lbl_8055D65C, gLoadingFont, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f, 0.51333332f,
                     0.0f, 1.0f);
     }
-    if (!lbl_8055D646 && show_goals && GetNumPlayers() == 1) {
+    if (!gLoadingTutorial && show_goals && GetNumPlayers() == 1) {
         f32 eased = SCurve(t);
         f32 panelLeft = 160.0f;
-        f32 panel_x = lbl_8055CFF0 * (eased * 4.0f) - panelLeft;
-        DrawLoadingScreenBackground((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, panelLeft, lbl_8055D658);
+        f32 panel_x = gScreenWidth * (eased * 4.0f) - panelLeft;
+        DrawLoadingScreenBackground((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, panelLeft, gLoadingTipsBoxArt);
 
         int rows[3] = {10, 8, 9};
         int* row = rows;
@@ -538,12 +538,12 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 label = "";
                 break;
             case 9:
-                label = fn_80131234("Loading:LAPS");
+                label = GetLocalizedString("Loading:LAPS");
                 FormatIntWithPrefix(value, sizeof(value), lbl_8035BAD8.laps);
                 break;
             case 10:
                 if (GetNumPlayers() == 1) {
-                    label = fn_80131234("Loading:STARS");
+                    label = GetLocalizedString("Loading:STARS");
                     FormatIntWithPrefix(value, sizeof(value), lbl_8035BAD8.stars);
                 } else {
                     value[0] = '\0';
@@ -552,40 +552,40 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 break;
             case 8:
                 if (GetNumPlayers() == 1) {
-                    label = fn_80131234("Loading:TIME_LIMIT");
-                    fn_80130980(value, sizeof(value), 2, lbl_8035BAD8.time_limit);
+                    label = GetLocalizedString("Loading:TIME_LIMIT");
+                    FormatTime(value, sizeof(value), 2, lbl_8035BAD8.time_limit);
                 } else {
                     value[0] = '\0';
                     label = "";
                 }
                 break;
             case 6: {
-                RecordEntry* rec = StatsGetHighScore(IdentGetCurrentSlot(), lbl_8055D668, lbl_8055D66C, 0);
+                RecordEntry* rec = StatsGetHighScore(IdentGetCurrentSlot(), gLoadingEvent, gLoadingDifficulty, 0);
                 if (rec != NULL && rec->grade >= 0) {
                     COPY_STRING(value, GetGradeDisplayName(rec->grade), sizeof(value));
                 } else {
                     COPY_STRING(value, lbl_80558D8C, sizeof(value));
                 }
-                label = fn_80131234("Records:LOAD_GRADE");
+                label = GetLocalizedString("Records:LOAD_GRADE");
                 break;
             }
             case 7: {
-                RecordEntry* rec = StatsGetHighScore(IdentGetCurrentSlot(), lbl_8055D668, lbl_8055D66C, 0);
+                RecordEntry* rec = StatsGetHighScore(IdentGetCurrentSlot(), gLoadingEvent, gLoadingDifficulty, 0);
                 if (rec != NULL && rec->score >= 0) {
                     FormatIntWithPrefix(value, sizeof(value), rec->score);
                 } else {
                     COPY_STRING(value, lbl_80558D8C, sizeof(value));
                 }
-                label = fn_80131234("Records:LOAD_SCORE");
+                label = GetLocalizedString("Records:LOAD_SCORE");
                 break;
             }
             }
             y = -5.0f - 36.0f * i;
-            DrawColoredText(label, lbl_8055D64C, 20.0f + panel_x, y, color, 0x11, 0.6673333f, 0.0f, 1.0f);
+            DrawColoredText(label, gLoadingFont, 20.0f + panel_x, y, color, 0x11, 0.6673333f, 0.0f, 1.0f);
             if (kind != 8) {
-                DrawColoredText(value, lbl_8055D64C, 320.0f + panel_x - 20.0f, y, color, 0x12, 0.6673333f, 0.0f, 1.0f);
+                DrawColoredText(value, gLoadingFont, 320.0f + panel_x - 20.0f, y, color, 0x12, 0.6673333f, 0.0f, 1.0f);
             } else {
-                DrawColoredText(value, lbl_8055D650, 5.0f + (320.0f + panel_x - 20.0f), 1.0f + y, color, 0x12, 0.9009f, 0.0f, 1.0f);
+                DrawColoredText(value, gLoadingDigitFont, 5.0f + (320.0f + panel_x - 20.0f), 1.0f + y, color, 0x12, 0.9009f, 0.0f, 1.0f);
             }
         }
     }
@@ -605,22 +605,22 @@ int LoadingDraw(void) {
     if (fade > 0) {
         t = 0.0f;
     } else {
-        t = fn_801E8838() / 255.0f;
+        t = GetWorldFadeAlpha() / 255.0f;
     }
     DrawLoadingScreen(0xFF, t);
     if (!fn_8020DE1C()) {
         static LocString s_continue("ResultsOverlay:PRESS_TO_CONTINUE");
         static LocString s_options("ResultsOverlay:PRESS_FOR_OPTIONS");
 
-        DrawColoredText(s_options.Get(), lbl_8055D64C, -107.0f, -190.0f, -1, 0x14, 0.73333335f, 0.0f, 1.0f);
-        DrawColoredText(s_continue.Get(), lbl_8055D64C, 107.0f, -190.0f, -1, 0x14, 0.73333335f, 0.0f, 1.0f);
+        DrawColoredText(s_options.Get(), gLoadingFont, -107.0f, -190.0f, -1, 0x14, 0.73333335f, 0.0f, 1.0f);
+        DrawColoredText(s_continue.Get(), gLoadingFont, 107.0f, -190.0f, -1, 0x14, 0.73333335f, 0.0f, 1.0f);
     }
     return 1;
 }
 
 int LoadingHandleKey(int key) {
     if (lbl_8055D644) {
-        if (!lbl_8055D645 && !fn_801E8838() && !fn_802E4A10()) {
+        if (!lbl_8055D645 && !GetWorldFadeAlpha() && !GetLastKeyChannel()) {
             switch (key) {
             case 0x58:
                 LoadingSkip();
@@ -647,22 +647,22 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
 
     lbl_8055D62C = 1;
     LoadingResetTimers();
-    lbl_8055D660 = GetTrackFriendlyName(GetTrackEnviron(GetTrack(info->track)->name));
-    lbl_8055D664 = info->node->GetString("friendly_name", GetEventDisplayName(info->id));
-    lbl_8055D646 = info->node->Has("tutorial");
-    if (lbl_8055D646) {
-        lbl_8055D660 = fn_80131234("TIPS:TutorialTitle");
+    gLoadingTitle = GetTrackFriendlyName(GetTrackEnviron(GetTrack(info->track)->name));
+    gLoadingSubtitle = info->node->GetString("friendly_name", GetEventDisplayName(info->id));
+    gLoadingTutorial = info->node->Has("tutorial");
+    if (gLoadingTutorial) {
+        gLoadingTitle = GetLocalizedString("TIPS:TutorialTitle");
     }
     type = info->type;
     s32 id = info->id;
-    lbl_8055D66C = difficulty;
-    lbl_8055D668 = id;
+    gLoadingDifficulty = difficulty;
+    gLoadingEvent = id;
     lbl_8055D647 = type != 0x180302;
-    ev = GetEvent(lbl_8055D668);
+    ev = GetEvent(gLoadingEvent);
     GetTrack(ev->track);
     lbl_8035BAD8.laps = ev->laps;
     {
-        ValueNode* table = ev->node->FindChild(GetDifficultyString("grade_table", lbl_8055D66C, lbl_8055D668));
+        ValueNode* table = ev->node->FindChild(GetDifficultyString("grade_table", gLoadingDifficulty, gLoadingEvent));
         if (table != NULL) {
             Grades grades(table);
             int grade = GetCourseId();
@@ -672,7 +672,7 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
             lbl_8035BAD8.stars = grades.GetThreshold(grade);
         }
     }
-    lbl_8035BAD8.time_limit = CalculateTimeLimit(lbl_8055D668, difficulty);
+    lbl_8035BAD8.time_limit = CalculateTimeLimit(gLoadingEvent, difficulty);
     for (count = 0;; count++) {
         GetTipKey(count, type, s_key, sizeof(s_key));
         if (!fn_80131264(s_key)) {
@@ -683,14 +683,14 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
         count = 1;
     }
     for (tries = 0; tries < 10; tries++) {
-        tip = fn_80129D18(1, count);
+        tip = RandomInt(1, count);
         if (tip != lbl_80558DA4) {
             break;
         }
     }
     lbl_80558DA4 = tip;
     GetTipKey(tip, type, s_key, sizeof(s_key));
-    lbl_8055D65C = fn_80131234(s_key);
+    lbl_8055D65C = GetLocalizedString(s_key);
 }
 
 void LoadingStop3(void) {
@@ -758,7 +758,7 @@ BOOL IsLoadingDone(void) {
 
 void LoadingFadeOut(void) {
     if (lbl_8055D648) {
-        s32 dt = fn_802E2C20() - lbl_8055D63C;
+        s32 dt = GetMilliseconds() - lbl_8055D63C;
 
         if (dt < 1500) {
             f32 s = MIN(1.0f, (dt - 500.0f) / 1000.0f);

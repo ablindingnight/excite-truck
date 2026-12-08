@@ -6,9 +6,9 @@ extern "C" {
 int sprintf(char* s, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 void fn_802E317C(const char* fmt, ...);     // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131808(const char* name);  // load value file
+ValueTable* LoadValueTable(const char* name);  // load value file
 ValueTable* fn_80131810(const char* name);  // load value file, quiet
-void fn_80131818(ValueTable* t);
+void FreeValueTable(ValueTable* t);
 }
 
 #include "game/surftype.h"
@@ -32,7 +32,7 @@ void LoadSurfaceTypes(void) {
     ValueTable* def;
     ValueTable* trk;
     lbl_8055E8C0 = 1;
-    def = fn_80131808("surftype.val");
+    def = LoadValueTable("surftype.val");
     trk = fn_80131810("trksurf.val");
     for (int i = 0; i < 8; i++) {
         SurfType* s = &lbl_80338098[i];
@@ -53,15 +53,15 @@ void LoadSurfaceTypes(void) {
             s->soundType = n->GetInt("sound_surftype", i);
         }
     }
-    fn_80131818(def);
+    FreeValueTable(def);
     if (trk) {
-        fn_80131818(trk);
+        FreeValueTable(trk);
     }
 }
 
 void fn_801D049C(void) { lbl_8055E8C0 = 0; }
 
-SurfType* fn_801D04A8(int i) {
+SurfType* GetSurfType(int i) {
     if (i < 0 || i >= 8) {
         i = 0;
     }

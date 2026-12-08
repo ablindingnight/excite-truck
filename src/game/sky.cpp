@@ -10,10 +10,10 @@ double sqrt(double x);
 double atan(double x);
 double sin(double x);
 double cos(double x);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_8012C33C(const char* name);
-void* fn_802C6B44(const char* name);
-s32 fn_802C6DC4(const char* name, void* model, int a, int b);
+void DebugPrint(const char* fmt, ...);  // debug print
+int ResourceExists(const char* name);
+void* LoadModelInfo(const char* name);
+s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
 void mrModelUnload(s32 inst);
 void fn_802C744C(s32 inst, const ValMatrix* m);
 void ProcessScreenEffects(void);
@@ -32,11 +32,11 @@ struct SkyCam {
 typedef void* (*ModelLoader)(const char* name);
 
 extern "C" {
-int fn_801E2CCC(s32 inst, const char* name, SkyObj** out);
-void fn_802C9A1C(ValVec3* dir);
-void fn_8029231C(ValVec3* dir);
+int FindJointMatrixByName(s32 inst, const char* name, SkyObj** out);
+void SetRenderLightDirection(ValVec3* dir);
+void SetSunFlareDirection(ValVec3* dir);
 void* fn_802B2C34(ModelLoader f, const char* name);
-SkyCam* fn_802C86DC(void);
+SkyCam* GetCameraMatrix(void);
 }
 
 
@@ -62,16 +62,16 @@ ModuleTag lbl_8055FB08;
 extern const f32 lbl_8055FB10 = DegToRadRev(45.0f);  // minimum sun elevation
 s32 lbl_8055FB14;                    // current sky instance
 s32 lbl_8055FB18;                    // loaded sky instance
-ValVec3 lbl_804C0800;                // sun position
+ValVec3 gSkySunPosition;                // sun position
 
 extern "C" {
 
 
-void fn_802C0D70(ValVec3* d) {
+void ClampSunElevation(ValVec3* d) {
     f32 h = sqrt(Sq(d->x) + Sq(d->z));
     f32 up = -d->y;
     if ((f32)atan(up / h) < lbl_8055FB10) {
-        fn_802E30C8("sky: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(up / h) / 3.1415927f,
+        DebugPrint("sky: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(up / h) / 3.1415927f,
                     180.0f * lbl_8055FB10 / 3.1415927f);
         d->x = d->x * ((f32)cos(lbl_8055FB10) / h);
         d->y = -(f32)sin(lbl_8055FB10);
@@ -79,36 +79,36 @@ void fn_802C0D70(ValVec3* d) {
     }
 }
 
-void fn_802C0E68(s32 inst) {
+void SetCurrentSky(s32 inst) {
     if (lbl_8055FB14 != inst) {
         SkyObj* sun;
         ValVec3 dir;
         lbl_8055FB14 = inst;
         sun = 0;
-        if (inst != -1 && fn_801E2CCC(inst, "sun", &sun)) {
-            lbl_804C0800.x = sun->pos.x;
-            lbl_804C0800.y = sun->pos.y;
-            lbl_804C0800.z = sun->pos.z;
+        if (inst != -1 && FindJointMatrixByName(inst, "sun", &sun)) {
+            gSkySunPosition.x = sun->pos.x;
+            gSkySunPosition.y = sun->pos.y;
+            gSkySunPosition.z = sun->pos.z;
         } else {
-            lbl_804C0800.x = 0.0f;
-            lbl_804C0800.y = 250.0f;
-            lbl_804C0800.z = -150.0f;
+            gSkySunPosition.x = 0.0f;
+            gSkySunPosition.y = 250.0f;
+            gSkySunPosition.z = -150.0f;
         }
-        TScale(&dir, &lbl_804C0800, -1.0f);
+        TScale(&dir, &gSkySunPosition, -1.0f);
         PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
-        fn_802C0D70(&dir);
-        fn_802C9A1C(&dir);
+        ClampSunElevation(&dir);
+        SetRenderLightDirection(&dir);
     }
 }
 
-void fn_802C0F4C(void) {
+void LoadSkyModel(void) {
     lbl_8055FB18 = -1;
-    if (fn_8012C33C("sky.mod")) {
+    if (ResourceExists("sky.mod")) {
         const char* name = "sky.mod";
-        void* model = fn_802B2C34(fn_802C6B44, name);
-        lbl_8055FB18 = model ? fn_802C6DC4(name, model, 0, 0) : -1;
+        void* model = fn_802B2C34(LoadModelInfo, name);
+        lbl_8055FB18 = model ? GetOrCreateModelInstance(name, model, 0, 0) : -1;
     }
-    fn_802C0E68(lbl_8055FB18);
+    SetCurrentSky(lbl_8055FB18);
 }
 
 void UnloadModelInstance(s32* inst) {
@@ -121,33 +121,33 @@ void UnloadModelInstance(s32* inst) {
 void fn_802C1018(void) { UnloadModelInstance(&lbl_8055FB18); }
 
 // Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
-void fn_802C1020(void) {
+void DrawSky(void) {
     if (lbl_8055FB14 != -1) {
         SkyMtx m;
-        SkyCam* cam = fn_802C86DC();
+        SkyCam* cam = GetCameraMatrix();
         m.origin.x = cam->pos.x;
         m.origin.y = cam->pos.y;
         m.origin.z = cam->pos.z;
         fn_802C744C(lbl_8055FB14, (ValMatrix*)&m);
     }
     ProcessScreenEffects();
-    fn_8029231C(&lbl_804C0800);
+    SetSunFlareDirection(&gSkySunPosition);
 }
 
-void fn_802C10B8(void) {
+void InitSky(void) {
     lbl_8055FB14 = -1;
-    fn_802C0F4C();
+    LoadSkyModel();
 }
 
 void fn_802C10C4(void) { fn_802C1018(); }
 
-void fn_802C10C8(void) { fn_802C1020(); }
+void fn_802C10C8(void) { DrawSky(); }
 
 void fn_802C10CC(s32 inst) {
     if (inst == -1) {
-        fn_802C0E68(lbl_8055FB18);
+        SetCurrentSky(lbl_8055FB18);
     } else {
-        fn_802C0E68(inst);
+        SetCurrentSky(inst);
     }
 }
 

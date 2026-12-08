@@ -12,7 +12,7 @@ typedef int MenuArg;
 typedef intptr_t MenuArg;
 #endif
 
-// Menu records handed to fn_802146BC: five words per item, ended by an item whose type is
+// Menu records handed to UIDoMappedDialog: five words per item, ended by an item whose type is
 // 0x7B (MenuItem(void); some units still spell theirs UnkStatic123).
 #include "game/captionctx.h"
 
@@ -97,6 +97,6 @@ struct MenuDesc {
     int unk10;           // offset 0x10
 };
 
-extern "C" int fn_802146BC(MenuDesc* desc, int x, int y, int modal);
+extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 
 #endif

@@ -45,7 +45,7 @@ MemBuffer* CreateMemBuffer(s32 size) { return new ("MemStream") MemBuffer(size);
 
 void DeleteMemoryBuffer(MemBuffer* b) { delete b; }
 
-MemStream* fn_8012F3CC(MemBuffer* b) { return new ("MemStreamPtr") MemStream(b); }
+MemStream* CreateMemStream(MemBuffer* b) { return new ("MemStreamPtr") MemStream(b); }
 
 void DeleteMemStream(MemStream* s) { delete s; }
 
@@ -60,17 +60,17 @@ void WriteValueToStream(MemStream* s, u32 v) {
     s->pos += sizeof(v);
 }
 
-void fn_8012F4AC(MemStream* s, const void* src, s32 n) {
+void MemStreamWrite(MemStream* s, const void* src, s32 n) {
     memcpy(s->buf->data + s->pos, src, n);
     s->pos += n;
 }
 
-void fn_8012F500(MemStream* s, u32* out) {
+void MemStreamReadU32(MemStream* s, u32* out) {
     memcpy(out, s->buf->data + s->pos, sizeof(*out));
     s->pos += sizeof(*out);
 }
 
-void fn_8012F550(MemStream* s, void** out, s32 n) {
+void MemStreamMap(MemStream* s, void** out, s32 n) {
     *out = s->buf->data + s->pos;
     s->pos += n;
 }

@@ -3,17 +3,17 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E712C(void);
 void fn_802E6CA4(int a);
 void MemCardSystemLoad(void);
-void fn_8023D7CC(void);
-void fn_8023D70C(void);
+void ResetAllControls(void);
+void InitDrivingOptions(void);
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
 void SetInputChannel(int a);
 void ClearInputBuffer(void);
-void fn_80127A24(void);
+void ResetEventQueue(void);
 void InitializeCareerEvents(void);
 #ifdef __MWERKS__
 int fn_8012742C(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
@@ -21,7 +21,7 @@ int fn_8012742C(void);  // defined char in unk_80127398.cpp; MWCC callees extend
 char fn_8012742C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void fn_80127434(void);
-void fn_8027B77C(void);
+void UnloadAllSlotPaths(void);
 void fn_802ECEC0(void);
 }
 
@@ -44,17 +44,17 @@ void LoadMemoryCardSystem(void) {
 
 void fn_8023B618(void) {
     LoadMemoryCardSystem();
-    fn_8023D7CC();
-    fn_8023D70C();
+    ResetAllControls();
+    InitDrivingOptions();
 }
 
 void HandleDemoMode(void) {
-    fn_802E30C8("mmain: demo mode!");
+    DebugPrint("mmain: demo mode!");
     MenuDoDemo();
 }
 
 void InitDemoMode(void) {
-    fn_802E30C8("mmain: e3 demo mode!");
+    DebugPrint("mmain: e3 demo mode!");
     UnloadEves();
     LoadDemoEves();
     HandleKioskAttractLoop();
@@ -62,10 +62,10 @@ void InitDemoMode(void) {
     LoadArcadeEves();
 }
 
-void fn_8023B6B0(void) {
+void RunFrontEnd(void) {
     SetInputChannel(0);
     ClearInputBuffer();
-    fn_80127A24();
+    ResetEventQueue();
     fn_8023B618();
     InitializeCareerEvents();
     if (fn_8012742C()) {
@@ -76,7 +76,7 @@ void fn_8023B6B0(void) {
     } else {
         HandleDemoMode();
     }
-    fn_8027B77C();
+    UnloadAllSlotPaths();
     fn_802ECEC0();
 }
 

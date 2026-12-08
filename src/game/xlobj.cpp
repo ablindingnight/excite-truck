@@ -24,27 +24,27 @@ double fmod(double x, double y);
 double cos(double x);
 double sin(double x);
 double ceil(double x);
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal
-void fn_802E30C8(const char* fmt, ...);  // warning print
-int fn_802E2C20(void);                   // milliseconds
-int fn_8012C33C(const char* name);       // file exists
+void DebugPrint(const char* fmt, ...);  // warning print
+int GetMilliseconds(void);                   // milliseconds
+int ResourceExists(const char* name);       // file exists
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-ValueNode* fn_802B59CC(void);
+ValueNode* GetUMatGlobalParams(void);
 void RecordStatValue(const char* name, s32* value);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
-FanCell* fn_802BE844(s16 x, s16 y, int size);
+FanCell* GetFanCell(s16 x, s16 y, int size);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
 void ScaleVector2f(struct V2* r, const struct V2* a, f32 s);
 void NormalizeVector(struct V2* v);
 void fn_80144D64(Vec3* d, const Vec3* s);
-const Vec3* fn_802C9A40(void);
+const Vec3* GetLightDirection(void);
 f32 fn_801DCF48(Vec3* n, f32 x, f32 z);  // ground height
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {
-void fn_801286A0(void* p, s32 shrink);         // MemShrink
+void ShrinkStackBlock(void* p, s32 shrink);         // MemShrink
 void fn_80265DCC(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 struct XSeg* FindExtensionByType(void* line, struct XSeg* prev);
 #ifdef __MWERKS__
@@ -61,17 +61,17 @@ static inline void fn_80136414(struct XSample* out, void* it, int idx) {
     __builtin_memcpy(out, &r, sizeof(r));
 }
 #endif
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-s32 fn_802C28C0(void);
-s32 fn_802C21B8(void);
-void fn_802CADD0(s32 tex, int stage);
-void fn_802D3D94(int i, const f32 m[2][4]);
+s32 GetSwlMapTexture(void);
+s32 GetRoadOpacityTexture(void);
+void SetGroundLayerTexture(s32 tex, int stage);
+void LoadTextureMatrix(int i, const f32 m[2][4]);
 void fn_802DC130(void);
 void fn_802DC134(void);
 void fn_802DC278(void);
 void fn_802DC27C(void);
-void fn_802DC138(void* verts, int nverts, const u16* idx, int n);
+void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n);
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n);
 }
 
@@ -158,7 +158,7 @@ struct Arr : VecBase<T> {
     ~Arr(void) { delete[] alloc; }
     void Shrink(void) {
         if (this->count < this->cap) {
-            fn_801286A0(alloc, (this->cap - this->count) * sizeof(T));
+            ShrinkStackBlock(alloc, (this->cap - this->count) * sizeof(T));
             this->cap = this->count;
         }
     }
@@ -184,7 +184,7 @@ void SafeDeleteArray(T*& p) {
 // The road texture matrix: world x/z (2048 units) to texture u/v around the centre.
 static inline void LoadRoadTexMtx(void) {
     f32 m[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 1.0f / 2048, 0.5f}};
-    fn_802D3D94(2, m);
+    LoadTextureMatrix(2, m);
 }
 
 namespace {
@@ -272,13 +272,13 @@ struct Item : Cell<u16*> {
         on = 1;
     }
     int Type(void);
-    // The kind word through a getter: its value is a late temporary, not a named local (fn_802B9108 registers).
+    // The kind word through a getter: its value is a late temporary, not a named local (FillFanCellItems registers).
     u32 Kind(void) { return type; }  // name unproven
     struct Shadow* AsShadow(void);
     struct Obj* AsObj(void);
     // Helper unproven: retail has "road_inhibits_skags" as a weak string after Grid's, so it lives in an in-class
     // inline member of a global class; Item is the likeliest owner.
-    int InhibitsSkags(void) { return fn_802B59CC()->GetBool("road_inhibits_skags", 1); }
+    int InhibitsSkags(void) { return GetUMatGlobalParams()->GetBool("road_inhibits_skags", 1); }
     u32 type;    // offset 0x8
     u8 on;       // offset 0xC
     Item* next;  // offset 0x10
@@ -340,8 +340,8 @@ static inline s32 LoadTex(const char* name) { return *name ? fn_802B110C(fn_802B
 // FillA/FillB are (non-static) inlines defined before Grid: retail's weak strings come out in reverse creation
 // order, FillA ("size", "rot"), FillB ("size"), then Grid's ctor ("tmp"), each function its own "size" (G9).
 extern "C" {
-void fn_802BA848(Shadow* s, const V2* c, const V2* b, const V2* a);
-void fn_802BAA50(V2* v);
+void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a);
+void RotateV2By90(V2* v);
 static inline const V2& PtV2(const ValPoint& p) { return *(const V2*)&p; }
 
 void RotateVector2D(V2* v, f32 a);
@@ -364,7 +364,7 @@ inline void FillA(Shadow* s, ValueNode* node, const ValMatrix* m) {
     RotateVector2D(&side, rot);
     AddScaled(&org, &org, -0.5f, &side);
     AddScaled(&org, &org, -0.5f, &along);
-    fn_802BA848(s, &side, &along, &org);
+    SetXLShadowFrame(s, &side, &along, &org);
     s->type = 0;
 }
 
@@ -375,13 +375,13 @@ inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
     Vec2 size;
     ScaleVector2f(&size, &PtV2(node->GetPoint("size")), scale);
     Vec3 sun;
-    fn_80144D64(&sun, fn_802C9A40());
+    fn_80144D64(&sun, GetLightDirection());
     Vec2 dir;
     dir.SetXZ(sun);
     NormalizeVector(&dir);
     ScaleVector2f(&along, &dir, size.y);
     ScaleVector2f(&side, &dir, size.x);
-    fn_802BAA50(&side);
+    RotateV2By90(&side);
     AddScaled(&org, pos, -0.5f, &side);
     Vec2 at;
     AddScaled(&at, pos, 0.5f, &along);
@@ -392,13 +392,13 @@ inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
         f32 k = Remap(-0.6f, -0.1f, 0.4f, 1.0f, Dot(&n2, &dir));
         ScaleVector2f(&along, &along, k);
     }
-    fn_802BA848(s, &side, &along, &org);
+    SetXLShadowFrame(s, &side, &along, &org);
     s->type = 1;
 }
 }  // extern "C"
 
 struct Grid {
-    // The cell count comes from the caller (its k/cnt are fn_802B9108 locals: numbering of the pool's this copy).
+    // The cell count comes from the caller (its k/cnt are FillFanCellItems locals: numbering of the pool's this copy).
     Grid(s16 s, int cnt) {
         size = s;
         n = cnt;
@@ -457,11 +457,11 @@ struct TexEntry {
 
 ModuleTag lbl_8055FA60;
 u32 lbl_8055FA68 = MakeILPos(0xFFFF, 0);
-s32 lbl_8055FA6C;  // triangles drawn
-s32 lbl_8055FA70;  // fans queued
-BufPool<u16*>* lbl_8055FA74;
-Arr<Obj>* lbl_8055FA78;
-Arr<Shadow>* lbl_8055FA7C;
+s32 gXlObjTriangleCount;  // triangles drawn
+s32 gXlObjFanCount;  // fans queued
+BufPool<u16*>* gXlObjFanAllocator;
+Arr<Obj>* gRoadObjects;
+Arr<Shadow>* gTreeShadowList;
 Arr<Item*>* lbl_8055FA80;
 s32 lbl_8055FA84;
 InlineVec<TexEntry*, 16> lbl_804BFFF4;
@@ -485,7 +485,7 @@ extern "C" {
 
 s32 fn_802B8E50(const char* name) {
     int ok = 0;
-    if (name && fn_8012C33C(name)) {
+    if (name && ResourceExists(name)) {
         ok = 1;
     }
     if (ok) {
@@ -494,14 +494,14 @@ s32 fn_802B8E50(const char* name) {
     return -2;
 }
 
-FanCell* fn_802B8EB8(s16 x, s16 y, int size, int corner) {
+FanCell* GetFanChildCell(s16 x, s16 y, int size, int corner) {
     int h = size / 2;
     s16 cx = corner & 1 ? x + h : x - h;
     s16 cy = corner & 2 ? y + h : y - h;
-    return fn_802BE844(cx, cy, h);
+    return GetFanCell(cx, cy, h);
 }
 
-TexEntry* fn_802B8EF0(int slot, const XScale* sc) {
+TexEntry* GetRacingLineTexEntry(int slot, const XScale* sc) {
     if (!lbl_804C0088[slot]) {
         const char* name = "";
         TexEntry* e = new ("xlte") TexEntry(name, sc->prio);
@@ -511,18 +511,18 @@ TexEntry* fn_802B8EF0(int slot, const XScale* sc) {
     return lbl_804C0088[slot];
 }
 
-/* Helper unproven: retail creates the int-to-float bias constant BEFORE the literals of fn_802B8FE0, so a function with
+/* Helper unproven: retail creates the int-to-float bias constant BEFORE the literals of AddRoadScale, so a function with
    an int-to-float conversion was compiled here; nothing calls it and the linker strips it (global, not static: an
    unreferenced static is compiled late and its constant lands after the others). */
 f32 ShadowCellSize(int n) { return (f32)n; }
 
-XScale* fn_802B8FE0(int i) {
+XScale* AddRoadScale(int i) {
     XScale* e = &lbl_804C004C.data[lbl_804C004C.count++];
     e->prio = 0;
     e->v = 0.04857316f;
-    ValueNode* root = fn_802B59CC();
+    ValueNode* root = GetUMatGlobalParams();
     char name[32];
-    fn_801345D8(name, 0x20, "road%d", i + 1);
+    SafeSprintf(name, 0x20, "road%d", i + 1);
     ValueNode* n = root->FindChild(name);
     if (!n) {
         n = root->FindChild("road");
@@ -558,7 +558,7 @@ static inline void BinShadows(Grid& g, TexEntry* te) {
     }
 }
 
-// One level above BinShadows: its locals are created after the coarse-grid pass's (fn_802B9108 registers).
+// One level above BinShadows: its locals are created after the coarse-grid pass's (FillFanCellItems registers).
 static inline void BinTex(Grid& g, TexEntry* te) { BinShadows(g, te); }  // name unproven
 
 /* Helper name unproven: the coarse-grid pass over the neighbour cells; the boundary is needed (in place -1.00) */
@@ -568,7 +568,7 @@ static inline void FillCoarseGrid(s16 sz, Grid& g) {
         for (y -= 0x200; y < 0x200; y += sz * 2) {
             InlineVec<Item*, 64> near;
             for (int k = 0; k < 4; k++) {
-                for (Item** pp = fn_802B8EB8(x, y, sz, k)->items; *pp; pp++) {
+                for (Item** pp = GetFanChildCell(x, y, sz, k)->items; *pp; pp++) {
                     u32 t = (*pp)->Kind();
                     if (t <= 1) {
                         if (near.Find(*pp) == -1 && near.CanAdd()) {
@@ -586,7 +586,7 @@ static inline void FillCoarseGrid(s16 sz, Grid& g) {
     }
 }
 
-void fn_802B9108(s16 size) {
+void FillFanCellItems(s16 size) {
     int d = size * 2;
     int k = 0x400 / d;
     int cnt = k * k;
@@ -619,7 +619,7 @@ void fn_802B9108(s16 size) {
     }
     for (int x = size - 0x200; x < 0x200; x += d) {
         for (int y = size - 0x200; y < 0x200; y += d) {
-            FanCell* cell = fn_802BE844(x, y, size);
+            FanCell* cell = GetFanCell(x, y, size);
             int start = lbl_8055FA80->Size();
             int dd;
             int s = g.size;
@@ -698,15 +698,15 @@ template <> inline Chunk<Item*>::~Chunk(void) {}
 template <> inline Chunk<Item*>::Chunk(void) {}
 template <> inline Cell<Item*>::Cell(void) { head = tail = 0; }
 
-int fn_802B9B50(const void* a, const void* b) { return (*(TexEntry**)a)->prio - (*(TexEntry**)b)->prio; }
+int CompareTexEntryPrio(const void* a, const void* b) { return (*(TexEntry**)a)->prio - (*(TexEntry**)b)->prio; }
 
-void fn_802B9B68(void) {
-    RecordStatValue("xlobj-tris", &lbl_8055FA6C);
-    RecordStatValue("xlobj-fans", &lbl_8055FA70);
+void InitXLObjects(void) {
+    RecordStatValue("xlobj-tris", &gXlObjTriangleCount);
+    RecordStatValue("xlobj-fans", &gXlObjFanCount);
     memset(lbl_804C0088, 0, sizeof(lbl_804C0088));
-    lbl_8055FA74 = new ("XLOFanAlloc") BufPool<u16*>(0x500);
-    lbl_8055FA7C = 0;
-    lbl_8055FA78 = 0;
+    gXlObjFanAllocator = new ("XLOFanAlloc") BufPool<u16*>(0x500);
+    gTreeShadowList = 0;
+    gRoadObjects = 0;
 }
 template <> inline Chunk<u16*>::~Chunk(void) {}
 template <> inline Chunk<u16*>::Chunk(void) {}
@@ -721,10 +721,10 @@ static inline void FreeTexEntry(TexEntry* e) {
     }
 }
 
-void fn_802B9D08(void) {
+void ShutdownXLObjects(void) {
     TexEntry* e;
-    SafeDelete(lbl_8055FA7C);
-    SafeDelete(lbl_8055FA78);
+    SafeDelete(gTreeShadowList);
+    SafeDelete(gRoadObjects);
     for (int i = 0; i < lbl_804BFFF4.count; i++) {
         FreeTexEntry(lbl_804BFFF4.data[i]);
     }
@@ -732,7 +732,7 @@ void fn_802B9D08(void) {
     lbl_804C004C.count = 0;
     SafeDelete(lbl_8055FA80);
     memset(lbl_804C0088, 0, sizeof(lbl_804C0088));
-    SafeDelete(lbl_8055FA74);
+    SafeDelete(gXlObjFanAllocator);
 }
 
 void fn_802BA004(void) { lbl_8055FA84 = 0; }
@@ -748,18 +748,18 @@ void AddRacingLine(void* line, int idx) {
     }
     LineFollower it;
     it.SetLine((CenterLine*)line);
-    XScale* sc = fn_802B8FE0(idx);
+    XScale* sc = AddRoadScale(idx);
     XSeg* s = FindExtensionByType(line, 0);
     if (s) {
         f32 w = s->width;
         sc->u = 1.0f / w;
         do {
-            TexEntry* te = fn_802B8EF0(idx, sc);
+            TexEntry* te = GetRacingLineTexEntry(idx, sc);
             if (te) {
                 pt = s->pts;
                 for (int k = 0; k < s->count; k++, pt++) {
                     fn_80136414(&smp, &it, pt->idx);
-                    o = &lbl_8055FA78->data[lbl_8055FA78->count++];
+                    o = &gRoadObjects->data[gRoadObjects->count++];
                     o->Init(pt->x, pt->y, sc);
                     smp.Pos(&o->pos);
                     smp.Dir(&o->dir);
@@ -778,7 +778,7 @@ void AddRacingLine(void* line, int idx) {
     }
 }
 
-void fn_802BA348(void) {
+void XLAddRacingLines(void) {
     ScopeTimer timer("XLAddRacingLines");
     InlineVec<void*, 4> lines;
     void* first = fn_80156A40()->Get(0);
@@ -806,18 +806,18 @@ void fn_802BA348(void) {
             } while (s);
         }
     }
-    lbl_8055FA78 = new ("roadobject[]") Arr<Obj>(total, "roadobject[]");
+    gRoadObjects = new ("roadobject[]") Arr<Obj>(total, "roadobject[]");
     for (int j = 0; j < lines.count; j++) {
         AddRacingLine(lines.data[j], j);
     }
 }
 
-void fn_802BA848(Shadow* s, const V2* c, const V2* b, const V2* a);
-void fn_802BAA50(V2* v);
+void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a);
+void RotateV2By90(V2* v);
 
 
-Shadow* fn_802BA580(ValueNode* node, const V2* pos, f32 scale) {
-    Shadow* s = &lbl_8055FA7C->data[lbl_8055FA7C->count++];
+Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
+    Shadow* s = &gTreeShadowList->data[gTreeShadowList->count++];
     FillB(s, node, pos, scale);
     const char* tex = node->GetValue("texture");
     TexEntry* te = FindTex(tex, 999);
@@ -861,12 +861,12 @@ static inline void SetShadowBounds(Shadow* s, const V2* c, const V2* b, const V2
     s->hi.y = MaxF(a->y, MaxF(a->y + c->y, MaxF(a->y + b->y, b->y + (a->y + c->y))));
 }
 
-void fn_802BA848(Shadow* s, const V2* c, const V2* b, const V2* a) {
+void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a) {
     SetShadowMatrix(s, c, b, a);
     SetShadowBounds(s, c, b, a);
 }
 
-void fn_802BAA50(V2* v) {
+void RotateV2By90(V2* v) {
     f32 x = v->x;
     v->x = v->y;
     v->y = -x;
@@ -877,7 +877,7 @@ f32 ConvertDegreesToRadians(f32 deg);
 
 
 Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* m) {
-    Shadow* s = &lbl_8055FA7C->data[lbl_8055FA7C->count++];
+    Shadow* s = &gTreeShadowList->data[gTreeShadowList->count++];
     FillA(s, node, m);
     const char* tex = node->GetValue("texture");
     TexEntry* te = FindTex(tex, node->GetInt("prio", 888));
@@ -899,9 +899,9 @@ void RotateVector2D(V2* v, f32 a) {
 
 f32 ConvertDegreesToRadians(f32 deg) { return 0.017453292f * deg; }
 
-void fn_802BAD9C(int n) { lbl_8055FA7C = new ("treeshdwlst") Arr<Shadow>(n, "treeshdwlst"); }
+void AllocTreeShadowList(int n) { gTreeShadowList = new ("treeshdwlst") Arr<Shadow>(n, "treeshdwlst"); }
 
-void fn_802BAE50(void) {
+void XLEndAddObjects(void) {
     ScopeTimer timer("XLEndAddObjects");
     int total = 0;
     for (s16 sz = 4; sz <= 0x40; sz *= 2) {
@@ -910,30 +910,30 @@ void fn_802BAE50(void) {
     }
     lbl_8055FA80 = new ("gpobject") Arr<Item*>(total);
     for (s16 sz = 4; sz <= 0x40; sz *= 2) {
-        fn_802B9108(sz);
+        FillFanCellItems(sz);
     }
     lbl_8055FA80->Shrink();
-    fn_80265DCC(lbl_804BFFF4.data, lbl_804BFFF4.count, 4, fn_802B9B50);
+    fn_80265DCC(lbl_804BFFF4.data, lbl_804BFFF4.count, 4, CompareTexEntryPrio);
 }
 
-void fn_802BAF98(Item* it, u8 on) { it->on = on; }
+void SetXLItemOn(Item* it, u8 on) { it->on = on; }
 
-void fn_802BAFA0(void) {
-    lbl_8055FA6C = 0;
-    lbl_8055FA70 = 0;
+void ResetXLStrips(void) {
+    gXlObjTriangleCount = 0;
+    gXlObjFanCount = 0;
     for (int i = 0; i < lbl_804BFFF4.count; i++) {
         for (Item* it = lbl_804BFFF4.data[i]->head; it; it = it->next) {
         }
     }
-    lbl_8055FA74->arr.count = 0;
+    gXlObjFanAllocator->arr.count = 0;
 }
 
-void fn_802BAFF8(FanCell* cell, u16** strip) {
+void AddStripToCellItems(FanCell* cell, u16** strip) {
     for (Item** pp = cell->items; *pp; pp++) {
-        u16** slot = (*pp)->Alloc(lbl_8055FA74);
+        u16** slot = (*pp)->Alloc(gXlObjFanAllocator);
         if (slot) {
             *slot = *strip;
-            lbl_8055FA70++;
+            gXlObjFanCount++;
         }
     }
 }
@@ -943,10 +943,10 @@ static inline int Tris(int n) { return n < 0 ? 0 : n; }
 // Add the clamped triangle count for a strip after drawing it.
 static inline void AddStripTriangles(int count) {
     const int triangles = Tris(count);
-    const int total = lbl_8055FA6C;
+    const int total = gXlObjTriangleCount;
     // The explicit assignment keeps the retail operand order in the following add.
-    lbl_8055FA6C = total;
-    lbl_8055FA6C += triangles;
+    gXlObjTriangleCount = total;
+    gXlObjTriangleCount += triangles;
 }
 
 /* Helper name unproven: draws every strip of a list of items. */
@@ -957,7 +957,7 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
         if (!it->head) {
             continue;
         }
-        fn_802D3D94(0, ((Obj*)it)->mtx);
+        LoadTextureMatrix(0, ((Obj*)it)->mtx);
         Chunk<u16*>* c = it->head;
         do {
             for (j = 0; j < c->count; j++) {
@@ -972,7 +972,7 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
     }
 }
 
-void fn_802BB0FC(void* verts, int nverts) {
+void DrawPrio999Decals(void* verts, int nverts) {
     u16 **d;
     Chunk<u16*> *c;
     Item* head;
@@ -993,7 +993,7 @@ void fn_802BB0FC(void* verts, int nverts) {
             switch (head->type) {
             case 0:
             case 1:
-                fn_802C8BD0(te->tex);
+                BeginTexturedDrawWorld(te->tex);
                 fn_802DC130();
                 for (Item* it = te->head; it; it = it->next) {
 
@@ -1001,13 +1001,13 @@ void fn_802BB0FC(void* verts, int nverts) {
                         continue;
                     }
                     if (it->on) {
-                        fn_802D3D94(0, ((Shadow*)it)->mtx);
+                        LoadTextureMatrix(0, ((Shadow*)it)->mtx);
                         c = it->head;
                         do {
                             for (j = 0; j < c->count; j++) {
                                 d = c->data;
                                 st = d[j];
-                                fn_802DC138(verts, nverts, st, st[0] + 1);
+                                DrawXLObjectFans(verts, nverts, st, st[0] + 1);
                                 AddStripTriangles(d[j][0] - 1);
                             }
                             c = c->next;
@@ -1020,14 +1020,14 @@ void fn_802BB0FC(void* verts, int nverts) {
                 break;
             case 2: {
 
-                fn_802C8BD0(fn_802C28C0());
+                BeginTexturedDrawWorld(GetSwlMapTexture());
                 fn_802DC278();
-                fn_802CADD0(te->tex, 1);
-                fn_802CADD0(fn_802C21B8(), 2);
+                SetGroundLayerTexture(te->tex, 1);
+                SetGroundLayerTexture(GetRoadOpacityTexture(), 2);
                 LoadRoadTexMtx();
                 DrawEntryStrips(te->head, verts, nverts);
-                fn_802CADD0(-1, 1);
-                fn_802CADD0(-1, 2);
+                SetGroundLayerTexture(-1, 1);
+                SetGroundLayerTexture(-1, 2);
                 fn_802DC27C();
                 fn_802C8D74();
                 break;
@@ -1064,20 +1064,20 @@ void DrawTransparentObjects(void* verts, int nverts) {
 
             case 0:
             case 1:
-                fn_802C8BD0(te->tex);
+                BeginTexturedDrawWorld(te->tex);
                 fn_802DC130();
                 for (it = te->head; it; it = it->next) {
                     if (!it->head) {
                         continue;
                     }
                     if (it->on) {
-                        fn_802D3D94(0, ((Shadow*)it)->mtx);
+                        LoadTextureMatrix(0, ((Shadow*)it)->mtx);
                         c = it->head;
                         do {
                             for (j = 0; j < c->count; j++) {
                                 d = c->data;
                                 st = d[j];
-                                fn_802DC138(verts, nverts, st, st[0] + 1);
+                                DrawXLObjectFans(verts, nverts, st, st[0] + 1);
                                 AddStripTriangles(d[j][0] - 1);
                             }
                             c = c->next;
@@ -1090,14 +1090,14 @@ void DrawTransparentObjects(void* verts, int nverts) {
                 break;
             case 2: {
 
-                fn_802C8BD0(fn_802C28C0());
+                BeginTexturedDrawWorld(GetSwlMapTexture());
                 fn_802DC278();
-                fn_802CADD0(te->tex, 1);
-                fn_802CADD0(fn_802C21B8(), 2);
+                SetGroundLayerTexture(te->tex, 1);
+                SetGroundLayerTexture(GetRoadOpacityTexture(), 2);
                 LoadRoadTexMtx();
                 DrawEntryStrips(te->head, verts, nverts);
-                fn_802CADD0(-1, 1);
-                fn_802CADD0(-1, 2);
+                SetGroundLayerTexture(-1, 1);
+                SetGroundLayerTexture(-1, 2);
                 fn_802DC27C();
                 fn_802C8D74();
                 break;
@@ -1111,7 +1111,7 @@ void DrawTransparentObjects(void* verts, int nverts) {
     }
 }
 
-void fn_802BB674(const char* name, int slot) {
+void SetDecalTextureName(const char* name, int slot) {
     TexEntry* te = lbl_804C0088[slot];
     if (te && strcasecmp(te->name, name) != 0) {
         if (te->tex != -2) {

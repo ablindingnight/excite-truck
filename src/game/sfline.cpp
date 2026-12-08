@@ -37,19 +37,19 @@ SFConfig* fn_8000AC38(void);
 extern "C" {
 int fn_80161C38(void);
 SFPathSet* fn_80156A40(void);
-int fn_801E9E30(s16* h, ValVec3* pos);
-void fn_801E9DC4(s16* h);
+int SnapToGroundWithHint(s16* h, ValVec3* pos);
+void ResetGroundHint(s16* h);
 double log2(double x);
 double sqrt(double x);
-DrawList* fn_802CA04C(int n);
+DrawList* CreateRenderFlare(int n);
 void DeleteFlare(DrawList* d);
 void fn_802CA09C(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);
 void fn_802CA0A0(DrawList* d);
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-void fn_802A92CC(void);
+void InitLapBanner(void);
 void UnloadLapModels(void);
 void UpdateLapDisplay(void);
 }
@@ -66,7 +66,7 @@ static inline void SFCorner(V2* q, V2* o, V2* a, V2* b, f32 s, f32 t) {
 
 ModuleTag lbl_8055F838;
 DrawList* lbl_8055F840;
-s32 lbl_8055F844;
+s32 gSFLineSquareTexture;
 f32 lbl_8055F848;
 V2 lbl_8055F850;  // line centre
 V2 lbl_8055F858;  // along the track
@@ -74,7 +74,7 @@ V2 lbl_8055F860;  // across the track
 
 extern "C" {
 
-void fn_802A0D60(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alpha, int white) {
+void DrawSFLineSquare(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alpha, int white) {
     if (white && !((f32)__fabs(alpha) <= __float_epsilon[0])) {
         int al = Round(255.0f * alpha);
         al = MAX(al, 0);
@@ -87,7 +87,7 @@ void fn_802A0D60(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alpha, in
             p.x = q.x;
             p.y = 0.0f;
             p.z = q.y;
-            fn_801E9E30(h, &p);
+            SnapToGroundWithHint(h, &p);
             f32 u = (i & 1) ? 1.0f : 0.0f;
             f32 v = (i & 2) ? 1.0f : 0.0f;
             fn_802CA09C(lbl_8055F840, ARGB(al, c, c, c), i > 1, p.x, p.y, p.z, u, v);
@@ -105,14 +105,14 @@ f32 ProjectVectorOntoDirection(const V2* dir, const V2* a, const V2* b) {
     return dx * d.x + dy * d.y;
 }
 
-int fn_802A0FBC(void) {
+int ShouldShowGroundSFLine(void) {
     SFConfig* c = fn_8000AC38();
     int show = c->vals->GetBool("show_ground_sfline", 1);
     u32 mode = c->mode;
     return show && mode != 0x180304 && (mode & 0x100) && !fn_80161C38();
 }
 
-IdealPoint* fn_802A1040(IdealPoint* first, IdealPoint* n, SFPath* path) {
+IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, SFPath* path) {
     int i = 0;
     do {
         f32 d0 = ProjectVectorOntoDirection(&first->dir, &n->pos, &first->pos);
@@ -133,7 +133,7 @@ IdealPoint* fn_802A1040(IdealPoint* first, IdealPoint* n, SFPath* path) {
     return n;
 }
 
-void fn_802A1120(V2* pos, V2* dir) {
+void GetStartLine(V2* pos, V2* dir) {
     SFPath* path = fn_80156A40()->GetPath(0);
     IdealPoint* f = path->nodes;
     dir->x = f->dir.x;
@@ -143,7 +143,7 @@ void fn_802A1120(V2* pos, V2* dir) {
     it.SetLine((CenterLine*)line);
     ILPos h;
     it.Locate((V2*)path->nodes, 0, &h, 0);
-    IdealPoint* n = fn_802A1040(path->nodes, h.seg, line);
+    IdealPoint* n = FindStartLineSegment(path->nodes, h.seg, line);
     for (f32 t = 0.0f; t < 1.0f; t += 0.025f) {
         pos->x = n->pos.x + t * (n->next->pos.x - n->pos.x);
         pos->y = n->pos.y + t * (n->next->pos.y - n->pos.y);
@@ -153,27 +153,27 @@ void fn_802A1120(V2* pos, V2* dir) {
     }
 }
 
-void fn_802A1290(void) {
-    fn_802A92CC();
-    if (fn_802A0FBC()) {
+void InitSFLine(void) {
+    InitLapBanner();
+    if (ShouldShowGroundSFLine()) {
         int n;
         f32 negative;
         f32 zero;
         f32 range;
         s16 h;
-        lbl_8055F844 = fn_802CAC28("sfsquare.tex", 0);
+        gSFLineSquareTexture = fn_802CAC28("sfsquare.tex", 0);
         f32 len = 45.0f;
         f32 sz = 1.5f;
         n = (int)(len / sz) | 1;
         f32 width = sz * n;
-        lbl_8055F840 = fn_802CA04C(n * 12 / 2);
+        lbl_8055F840 = CreateRenderFlare(n * 12 / 2);
         lbl_8055F848 = log2(0.33333334f);
-        fn_802A1120(&lbl_8055F850, &lbl_8055F858);
+        GetStartLine(&lbl_8055F850, &lbl_8055F858);
         lbl_8055F860 = lbl_8055F858;
         f32 t = lbl_8055F860.x;
         lbl_8055F860.x = lbl_8055F860.y;
         lbl_8055F860.y = -t;
-        fn_801E9DC4(&h);
+        ResetGroundHint(&h);
         f32 halfScale = 0.5f;
         f32 inner = 0.5f * (0.75f * width);
         for (int i = 0; i < n; i++) {
@@ -193,19 +193,19 @@ void fn_802A1290(void) {
                     a = one;
                 }
                 a = a > zero ? a : zero;
-                fn_802A0D60(&h, &q, &lbl_8055F858, &lbl_8055F860, 1.5f, one + Mul(a, negative), (i + j) & 1);
+                DrawSFLineSquare(&h, &q, &lbl_8055F858, &lbl_8055F860, 1.5f, one + Mul(a, negative), (i + j) & 1);
             }
         }
     } else {
         lbl_8055F840 = 0;
-        lbl_8055F844 = -2;
+        gSFLineSquareTexture = -2;
     }
 }
 
-void fn_802A14F8(void) {
-    if (lbl_8055F844 != -2) {
-        gxForgetTexture(lbl_8055F844);
-        lbl_8055F844 = -2;
+void FreeSFLine(void) {
+    if (gSFLineSquareTexture != -2) {
+        gxForgetTexture(gSFLineSquareTexture);
+        gSFLineSquareTexture = -2;
     }
     if (lbl_8055F840) {
         DeleteFlare(lbl_8055F840);
@@ -214,9 +214,9 @@ void fn_802A14F8(void) {
     UnloadLapModels();
 }
 
-void fn_802A1548(void) {
+void DrawSFLine(void) {
     if (lbl_8055F840) {
-        fn_802C8BD0(lbl_8055F844);
+        BeginTexturedDrawWorld(gSFLineSquareTexture);
         fn_802CA0A0(lbl_8055F840);
         fn_802C8D74();
     }

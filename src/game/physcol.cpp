@@ -25,21 +25,21 @@ struct RayQuery {
 };
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void FindCellNeighbors(PhobCell** out, int* n, const RVec3* pos);
-SolGroup* fn_801A4548(const char* name);
+SolGroup* LoadSolFile(const char* name);
 void fn_801A47FC(SolGroup* g);
-void fn_801A47C8(SolGroup* g);
-void fn_8015F670(SolGroup** groups, int n);
-int fn_801A4E88(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* surf);  // terrain
-extern s32 lbl_8055E3C4;  // frame counter
+void EnableAllStaticColl(SolGroup* g);
+void InitAiObstacles(SolGroup** groups, int n);
+int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* surf);  // terrain
+extern s32 gPhysicsFrame;  // frame counter
 }
 
 ModuleTag lbl_8055EA28;
 UnkStaticFFFF lbl_8055EA30;
 UnkStaticFFFF lbl_8055EA34;
 u8 lbl_8055EA38;      // collision active
-SolGroup* lbl_8055EA3C;  // track.sol
+SolGroup* gTrackSolGroup;  // track.sol
 SolGroup* lbl_8055EA40;  // game-supplied
 
 extern "C" {
@@ -51,7 +51,7 @@ static inline void CollideShapes2(CollVolume* a, CollShape* s) {
     }
 }
 
-void fn_801E1F8C(CollVolume* a, CollVolume* b) {
+void CollideVolumes(CollVolume* a, CollVolume* b) {
     CollShape* s;
     int j;
     int i;
@@ -82,26 +82,26 @@ void ProcessRayCollision(CollShape* s, RayQuery* q) {
     }
 }
 
-void LoadTrackSolution(void) { lbl_8055EA3C = fn_801A4548("track.sol"); }
+void LoadTrackSolution(void) { gTrackSolGroup = LoadSolFile("track.sol"); }
 
 void fn_801E21B4(SolGroup* g) { lbl_8055EA40 = g; }
 
 void fn_801E21BC(void) {
     lbl_8055EA38 = 1;
     SolGroup* g[2];
-    g[0] = lbl_8055EA3C;
+    g[0] = gTrackSolGroup;
     g[1] = lbl_8055EA40;
     for (u32 i = 0; i < 2; i++) {
         fn_801A47FC(g[i]);
     }
-    fn_8015F670(g, 2);
+    InitAiObstacles(g, 2);
 }
 
-void fn_801E222C(void) {
+void ReleaseSolGroups(void) {
     lbl_8055EA38 = 0;
-    if (lbl_8055EA3C) {
-        lbl_8055EA3C->release(lbl_8055EA3C);
-        lbl_8055EA3C = 0;
+    if (gTrackSolGroup) {
+        gTrackSolGroup->release(gTrackSolGroup);
+        gTrackSolGroup = 0;
     }
     if (lbl_8055EA40) {
         lbl_8055EA40->release(lbl_8055EA40);
@@ -110,11 +110,11 @@ void fn_801E222C(void) {
 }
 
 void fn_801E2294(void) {
-    if (lbl_8055EA3C) {
-        fn_801A47C8(lbl_8055EA3C);
+    if (gTrackSolGroup) {
+        EnableAllStaticColl(gTrackSolGroup);
     }
     if (lbl_8055EA40) {
-        fn_801A47C8(lbl_8055EA40);
+        EnableAllStaticColl(lbl_8055EA40);
     }
 }
 
@@ -183,12 +183,12 @@ void fn_801E22D0(CollVolume** list, int n) {
                 for (it.nd = (*it.w)->head; it.nd; it.nd = it.nd->next) {
                     it.p = it.nd->phob;
                     if (p < it.p || !it.p->vf44()) {
-                        fn_801E1F8C(p, it.p);
+                        CollideVolumes(p, it.p);
                     }
                 }
             }
-            if (lbl_8055EA3C) {
-                QuadCollide(lbl_8055EA3C, p, scale);
+            if (gTrackSolGroup) {
+                QuadCollide(gTrackSolGroup, p, scale);
             }
             if (lbl_8055EA40) {
                 QuadCollide(lbl_8055EA40, p, scale);
@@ -241,7 +241,7 @@ static inline void QuadRay(SolGroup* g, const RVec3* from, RayQuery* q, f32 scal
     }
 }
 
-int fn_801E2640(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf, CollVolume** outBody,
+int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf, CollVolume** outBody,
                 CollVolume** list, int n, RayFilter filter) {
     RVec3 d;
     d.x = to->x - from->x;
@@ -281,7 +281,7 @@ int fn_801E2640(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNor
             }
         }
         SolGroup* g[2];
-        g[0] = lbl_8055EA3C;
+        g[0] = gTrackSolGroup;
         g[1] = lbl_8055EA40;
         RayQuery q;
         q.from = *from;
@@ -297,7 +297,7 @@ int fn_801E2640(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNor
         }
         hit = q.hit;
     } else {
-        fn_802E30C8("physcollide: using slow PhysCollideCheckRay path %08x", lbl_8055E3C4);
+        DebugPrint("physcollide: using slow PhysCollideCheckRay path %08x", gPhysicsFrame);
         for (int i = 0; i < n; i++) {
             CollVolume* p = list[i];
             if (p && p->vf44()) {
@@ -315,7 +315,7 @@ int fn_801E2640(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNor
             }
         }
         SolGroup* g[2];
-        g[0] = lbl_8055EA3C;
+        g[0] = gTrackSolGroup;
         g[1] = lbl_8055EA40;
         for (u32 i = 0; i < 2; i++) {
             if (g[i]) {
@@ -333,7 +333,7 @@ int fn_801E2640(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNor
         }
     }
     s32 surf;
-    if (fn_801A4E88(from, &dir, &t, outNormal, &surf)) {
+    if (RaycastTrackMesh(from, &dir, &t, outNormal, &surf)) {
         *outSurf = surf;
         hit = 1;
         *outBody = 0;

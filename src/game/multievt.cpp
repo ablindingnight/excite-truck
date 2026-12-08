@@ -2,7 +2,7 @@
 // "multi_course.lyt"): choosing the location, course, event and difficulty for a multiplayer race,
 // remembering the last choices ("last_mp_event_count", ...), and the stats table beside the course list.
 // The pickers and pages are real classes (names unproven): their vtables, the inline members emitted after
-// fn_8024974C and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
+// ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 #include "game/common.h"
 #include "game/gamedb.h"
 #include "game/menu.h"
@@ -14,9 +14,9 @@
 
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 
-const char* lbl_8055BF10 = "last_mp_event_count";
-const char* lbl_8055BF14 = "last_mp_eve";
-const char* lbl_8055BF18 = "last_mp_difficulty";
+const char* gLastMpEventCountKey = "last_mp_event_count";
+const char* gLastMpEveKey = "last_mp_eve";
+const char* gLastMpDifficultyKey = "last_mp_difficulty";
 char lbl_8055BF1C[] = "Easy";
 char lbl_8055BF24[] = "Medium";
 char lbl_8055BF2C[] = "Hard";
@@ -50,22 +50,22 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 u32 strlen(const char* s);
 int strncmp(const char* a, const char* b, u32 n);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
-void fn_8023E52C(u32 a);
-s32 fn_80214D04(void);
-void fn_80214CB4(s32 a);
-int fn_802411D4(void);
-int fn_8024974C(s32* track, s32* eve, s32* diff, int testing);
-void fn_80214AF0(int s);
-void fn_80214A9C(int s);
-void fn_80214B44(int i);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
+void GetControllerConfigName(u32 a);
+s32 UIGetMenuIndex(void);
+void UISetMenuIndex(s32 a);
+int AreFirstTwoControllersConnected(void);
+int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
+void UIShowGroup(int s);
+void UIHideGroup(int s);
+void UIDisableGroup(int i);
 }
 
 void operator delete(void* p);
 
 // The difficulty names (Difficulty picker page and the replay movie path).
 extern const NameEntry lbl_802FA4B0[3] = {{0, lbl_8055BF1C}, {1, lbl_8055BF24}, {2, lbl_8055BF2C}};
-extern char lbl_804989AC[0x24];  // defined after lbl_80498998 (.bss order)
+extern char gCareerEventTextureName[0x24];  // defined after lbl_80498998 (.bss order)
 
 // Per-car multiplayer unlock flags.
 struct UnlockEntry {
@@ -100,7 +100,7 @@ extern char* lbl_8055F294;
 
 ModuleTag lbl_8055F280;
 UnkStatic123s lbl_80498998;
-char lbl_804989AC[0x24];
+char gCareerEventTextureName[0x24];
 UnkStatic7F lbl_8055F288;
 UnlockList* lbl_8055F28C;
 u8 lbl_8055F290;
@@ -460,7 +460,7 @@ inline const char* EventFriendlyName(u8* ev) {
     return ((EventInfo*)ev)->node->GetString("friendly_name", GetEventDisplayName(((EventInfo*)ev)->id));
 }
 
-inline void MoviePath(char* buf, const char* env) { fn_801345D8(buf, 0x20, "%s/race.%s", env, "m2v"); }
+inline void MoviePath(char* buf, const char* env) { SafeSprintf(buf, 0x20, "%s/race.%s", env, "m2v"); }
 
 inline void CourseTex::Pick(void) {
     EvPicker* c = picker;
@@ -487,7 +487,7 @@ inline CourseTex::CourseTex(const UnlockList* unlocks) : DynoTex(unlocks->count,
         if (!strncmp(name, prefix, strlen(prefix))) {
             name += strlen(prefix);
         }
-        fn_801345D8(buf, 0x21, "/%s.tex", name);
+        SafeSprintf(buf, 0x21, "/%s.tex", name);
         Add(unlocks->entries[i].id, buf);
     }
 }
@@ -501,12 +501,12 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void fn_801332D0(int slot, const char* name, s32* value);
-void fn_80133348(int slot, const char* name, s32 value);
-void fn_8027BCD0(EvListBuf* list);
-void fn_801286A0(void* p, s32 shrink);
+void SyncOptionInt(int slot, const char* name, s32* value);
+void SetOptionInt(int slot, const char* name, s32 value);
+void BuildPathEventList(EvListBuf* list);
+void ShrinkStackBlock(void* p, s32 shrink);
 void fn_80265DCC(void* base, int n, int size, int (*cmp)(u8*, u8*));
-int fn_802146BC(MenuDesc* desc, int x, int y, int modal);
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 void fn_802E317C(const char* fmt, ...);
 void fn_80236914(int which, f32* out, f32 t);
 int CompareStrings(const char** a, const char** b);
@@ -536,27 +536,27 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
 // Stripped from the shipped game; only its message survives in the unit's .data.
 // NOTE (legitimate source: invented name and body, linker-stripped in retail): reconstructed so the literal pool keeps the original offsets (see docs/matching_aids.md).
 void MultiEvtTestingCheck(void) {
-    if (!fn_802411D4()) {
+    if (!AreFirstTwoControllersConnected()) {
         fn_802E317C("Testing mode only allowed from Single Race path");
     }
 }
 
 extern "C" {
 
-int fn_80249668(s32* out) {
+int UpdateMultiplayerEventMenu(s32* out) {
     const char* names[3] = {"Select Location", "Select Event", "Select Difficulty"};
-    const char* src = names[fn_80214D04()];
+    const char* src = names[UIGetMenuIndex()];
     SafeStrCopy(lbl_8055F294, src, 0x100);
-    if (lbl_8055F290 && !fn_802411D4()) {
+    if (lbl_8055F290 && !AreFirstTwoControllersConnected()) {
         *out = -1;
         return 1;
     }
     return 0;
 }
 
-void fn_80249720(void) { lbl_8055BF34 = fn_80214D04(); }
+void fn_80249720(void) { lbl_8055BF34 = UIGetMenuIndex(); }
 
-void fn_80249744(void) { fn_80214CB4(lbl_8055BF34); }
+void fn_80249744(void) { UISetMenuIndex(lbl_8055BF34); }
 
 // The multiplayer event menu: location, course, event count and AI strength, with the course picture,
 // preview movie and stats. Starts from the remembered choices and remembers the new ones; returns 0 when
@@ -572,7 +572,7 @@ inline EvPairs::EvPairs(const char* tag) {
 
 inline void EvPairs::Trim() {
     if (count < cap) {
-        fn_801286A0(alloc, (cap - count) * sizeof(EvPair));
+        ShrinkStackBlock(alloc, (cap - count) * sizeof(EvPair));
         cap = count;
     }
 }
@@ -583,19 +583,19 @@ static inline MenuItem StatsTitleItem(char (&text)[0x100]) {
     return MenuItem(context, "#title", text);
 }
 
-int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
-    if (testing && !fn_802411D4()) {
+int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
+    if (testing && !AreFirstTwoControllersConnected()) {
         return 0;
     }
     lbl_8055F290 = testing;
     lbl_8055F28C = (UnlockList*)new ("sa") EvListBuf;
-    fn_8027BCD0((EvListBuf*)lbl_8055F28C);
+    BuildPathEventList((EvListBuf*)lbl_8055F28C);
     lbl_8055F291 = 0;
     *track = -1;
     *eve = 5;
     *diff = 0;
-    fn_801332D0(0, lbl_8055BF10, eve);
-    fn_801332D0(0, lbl_8055BF14, track);
+    SyncOptionInt(0, gLastMpEventCountKey, eve);
+    SyncOptionInt(0, gLastMpEveKey, track);
     EvPairsRef pairs;
     const char* name;
     EventInfo* ev;
@@ -616,7 +616,7 @@ int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
     tex.id = -1;
     tex.name[0] = 0;
     if (!testing) {
-        fn_801332D0(0, lbl_8055BF18, diff);
+        SyncOptionInt(0, gLastMpDifficultyKey, diff);
     } else {
         *diff = 0;
     }
@@ -646,14 +646,14 @@ int fn_8024974C(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem(lbl_80498998),
     };
     const char* lyt = testing ? "multi_evt.lyt" : "track1.lyt";
-    MenuDesc desc = {lyt, (MenuItem*)items, (int (*)(int*))fn_80249668, 0, 0};
-    int r = fn_802146BC(&desc, -999, -999, 3);
+    MenuDesc desc = {lyt, (MenuItem*)items, (int (*)(int*))UpdateMultiplayerEventMenu, 0, 0};
+    int r = UIDoMappedDialog(&desc, -999, -999, 3);
     *track = events.ents[events.cur].track;
     *eve = events.ents[events.cur].eve;
     *diff = lbl_802FA4B0[level.cur].id;
-    fn_80133348(0, lbl_8055BF14, *track);
-    fn_80133348(0, lbl_8055BF10, *eve);
-    fn_80133348(0, lbl_8055BF18, *diff);
+    SetOptionInt(0, gLastMpEveKey, *track);
+    SetOptionInt(0, gLastMpEventCountKey, *eve);
+    SetOptionInt(0, gLastMpDifficultyKey, *diff);
     lbl_8055F294 = 0;
     delete (EvListBuf*)lbl_8055F28C;
     lbl_8055F28C = 0;
@@ -720,7 +720,7 @@ extern "C" {
 
 int CompareStrings(const char** a, const char** b) { return strcasecmp(*a, *b); }
 
-int fn_8024A4C4(s32* track, s32* eve, s32* diff) { return fn_8024974C(track, eve, diff, 0); }
+int fn_8024A4C4(s32* track, s32* eve, s32* diff) { return ChooseMultiplayerEvent(track, eve, diff, 0); }
 
 }  // extern "C"
 
@@ -729,10 +729,10 @@ int GetNumTracks(void);
 
 
 extern "C" {
-void fn_801332D0(int slot, const char* name, s32* value);
-void fn_80133348(int slot, const char* name, s32 value);
-void fn_8027BCD0(EvListBuf* list);
-int fn_8024B070(s32* key, const u8* list);
+void SyncOptionInt(int slot, const char* name, s32* value);
+void SetOptionInt(int slot, const char* name, s32 value);
+void BuildPathEventList(EvListBuf* list);
+int ChooseMultiplayerCourse(s32* key, const u8* list);
 
 // Multiplayer event choice: starts from the remembered track/event, runs the pickers and remembers the
 // result. Returns 0 when backed out.
@@ -740,10 +740,10 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
     *track = -1;
     *eve = 0;
     *extra = 0;
-    fn_801332D0(0, lbl_8055BF14, track);
-    fn_801332D0(0, lbl_8055BF10, eve);
+    SyncOptionInt(0, gLastMpEveKey, track);
+    SyncOptionInt(0, gLastMpEventCountKey, eve);
     EvListBuf list;
-    fn_8027BCD0(&list);
+    BuildPathEventList(&list);
     s32 key = -1;
     if (*track >= 0 && *track < GetNumTracks()) {
         TrackInfo* t = GetTrack(*track);
@@ -754,7 +754,7 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
             }
         }
     }
-    if (fn_8024B070(&key, (u8*)&list)) {
+    if (ChooseMultiplayerCourse(&key, (u8*)&list)) {
         *track = GetEvent(key)->track;
         *eve = -1;
         int k = GetTrack(*track)->events;
@@ -764,15 +764,15 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
                 break;
             }
         }
-        fn_80133348(0, lbl_8055BF14, *track);
-        fn_80133348(0, lbl_8055BF10, *eve);
+        SetOptionInt(0, gLastMpEveKey, *track);
+        SetOptionInt(0, gLastMpEventCountKey, *eve);
         return 1;
     }
     return 0;
 }
 
 int fn_8024A6A4(s32* p) {
-    if (fn_802411D4() == 0) {
+    if (AreFirstTwoControllersConnected() == 0) {
         *p = -1;
         return 1;
     }
@@ -783,7 +783,7 @@ extern char lbl_8055B860[8];
 
 // Location menu: on a choice stores the location name in *sel and returns 1.
 int SelectLocationMenu(const char** sel, u8* list) {
-    if (!fn_802411D4()) {
+    if (!AreFirstTwoControllersConnected()) {
         return 0;
     }
     CountryScreen screen((EvList*)list);
@@ -824,7 +824,7 @@ int SelectLocationMenu(const char** sel, u8* list) {
     };
     MenuDesc desc = {"multi_country.lyt", 0, (int (*)(int*))fn_8024A6A4, 0, 0};
     desc.items = items;
-    int r = fn_802146BC(&desc, -999, -999, 1);
+    int r = UIDoMappedDialog(&desc, -999, -999, 1);
     if (r != -1) {
         *sel = screen.Name(r - 1);
         return 1;
@@ -836,7 +836,7 @@ extern char lbl_8055B860[8];
 
 // Course menu of location sel; on a choice stores the event in *key and returns 1.
 int DisplayCourseSelectionMenu(s32* key, const char* sel, u8* list) {
-    if (!fn_802411D4()) {
+    if (!AreFirstTwoControllersConnected()) {
         return 0;
     }
     CourseScreen screen(sel, (EvList*)list);
@@ -861,7 +861,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, u8* list) {
     };
     MenuDesc desc = {"multi_course.lyt", 0, (int (*)(int*))fn_8024A6A4, 0, 0};
     desc.items = items;
-    int r = fn_802146BC(&desc, -999, -999, 1);
+    int r = UIDoMappedDialog(&desc, -999, -999, 1);
     if (r != -1) {
         *key = r;
         return 1;
@@ -881,7 +881,7 @@ static inline int FindById(const EvList* list, const s32* key) {
     return -1;
 }
 
-int fn_8024B070(s32* key, const u8* list) {
+int ChooseMultiplayerCourse(s32* key, const u8* list) {
     int i = FindById((const EvList*)list, key);
     const char* sel = i >= 0 ? ((EvList*)list)->items[i].group : 0;
     if (fn_80215228()) {
@@ -903,8 +903,8 @@ const char* LoadCareerEventTexture(int ev) {
     if (!strncmp(name, prefix, strlen(prefix))) {
         name += strlen(prefix);
     }
-    fn_801345D8(lbl_804989AC, 0x21, "/%s.tex", name);
-    return lbl_804989AC;
+    SafeSprintf(gCareerEventTextureName, 0x21, "/%s.tex", name);
+    return gCareerEventTextureName;
 }
 
 int CompareEventStrings(const GroupEntry* a, const GroupEntry* b) {
@@ -918,7 +918,7 @@ int CompareEventStrings(const GroupEntry* a, const GroupEntry* b) {
     return strcasecmp(a->name, b->name);
 }
 
-const char* fn_80131234(const char* key);
+const char* GetLocalizedString(const char* key);
 
 }  // extern "C"
 
@@ -930,7 +930,7 @@ void CountryScreen::Refresh(void) {
     const char* group;
     int i;
     int k;
-    sel = fn_80214D04();
+    sel = UIGetMenuIndex();
     group = groups.data[sel].name;
     memset(slots, 0, 5 * sizeof(CourseSlot));
     for (k = 0; k < 5; k++) {
@@ -945,7 +945,7 @@ void CountryScreen::Refresh(void) {
                 SafeStrCopy(c->name2, e->name2, 50);
                 c->open = 1;
             } else {
-                const char* locked = fn_80131234("UIMulti:LOCKED_COURSE_NAME");
+                const char* locked = GetLocalizedString("UIMulti:LOCKED_COURSE_NAME");
                 SafeStrCopy(c->name2, locked, 50);
                 c->open = 0;
             }
@@ -1006,14 +1006,14 @@ char* CountryScreen::Cup(int i) { return slots[i].name; }
 s32* CountryScreen::Lock(int i) { return &slots[i].open; }
 
 void CountryScreen::Enter(void) {
-    fn_80214CB4(sel);
+    UISetMenuIndex(sel);
     for (int i = groups.count; i < groups.cap; i++) {
-        fn_80214A9C(i + 1);
+        UIHideGroup(i + 1);
     }
     if (!anyNew) {
-        fn_80214A9C(10);
+        UIHideGroup(10);
     } else {
-        fn_80214AF0(10);
+        UIShowGroup(10);
     }
     Refresh();
 }
@@ -1021,7 +1021,7 @@ void CountryScreen::Enter(void) {
 void CountryScreen::Update(void) { Refresh(); }
 
 void CourseScreen::Refresh(void) {
-    sel = fn_80214D04();
+    sel = UIGetMenuIndex();
     SafeStrCopy(name, events.data[sel]->name2, 50);
     id = events.data[sel]->id;
 }
@@ -1074,14 +1074,14 @@ DynoTex* CourseScreen::Tex(void) { return &tex; }
 s32* CourseScreen::IdPtr(void) { return &id; }
 
 void CourseScreen::Enter(void) {
-    fn_80214CB4(sel);
+    UISetMenuIndex(sel);
     for (int i = 0; i < events.cap; i++) {
         if (i < events.count) {
             if (!events.data[i]->unlocked) {
-                fn_80214B44(i + 1);
+                UIDisableGroup(i + 1);
             }
         } else {
-            fn_80214A9C(i + 1);
+            UIHideGroup(i + 1);
         }
     }
 }

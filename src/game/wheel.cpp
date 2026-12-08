@@ -17,13 +17,13 @@
 #include "game/mathutil.h"
 
 extern "C" {
-int fn_801E9E30(s16* h, const void* pos);  // still on the ground
+int SnapToGroundWithHint(s16* h, const void* pos);  // still on the ground
 }
 
 void* operator new(size_t size, const char* tag);
 
-extern f32 lbl_8055E3C8;    // time
-extern f32 lbl_8055E460;    // tick alpha
+extern f32 gPhysicsTime;    // time
+extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // GVec3: valvec3.h's ValVec3.
@@ -55,7 +55,7 @@ struct WheelPose {
     u8 live;    // offset 0x40
 };
 
-extern "C" CarBody* fn_8017960C(int car);
+extern "C" CarBody* GetRaceCarRec(int car);
 
 ModuleTag lbl_8055E648;
 s32 lbl_8055E650;  // wheels in the pool
@@ -73,12 +73,12 @@ void fn_801AFC28(void) {
 
 void fn_801AFC38(void) { lbl_8055E650 = 0; }
 
-void fn_801AFC44(int car, int index, const RMtx* m, const RVec3* v, const RVec3* av) {
+void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RVec3* av) {
     if (lbl_8055E650 >= 1) {
         Wheel* w = lbl_80435BA8[lbl_8055E654];
-        CarBody* c = fn_8017960C(car);
+        CarBody* c = GetRaceCarRec(car);
         fn_801B04B0(w, m, v, av, &c->hint[0]);
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         w->car = car;
         w->index = index;
         w->time = now;
@@ -138,11 +138,11 @@ static inline RVec3 LerpV(const RVec3& a, const RVec3& b, f32 t) {
 
 void Wheel::vf28(u8* buf) {
     WheelPose* p = (WheelPose*)(buf + a8);
-    if ((f32)__fabs(lbl_8055E460 - 1.0f) <= __float_epsilon[0]) {
+    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         p->mtx = world;
     } else {
         RMtx m;
-        LerpMtx(&m, &prev, &world, lbl_8055E460);
+        LerpMtx(&m, &prev, &world, gPhysicsTickAlpha);
         p->mtx = m;
     }
     p->hint = hint[0];
@@ -155,7 +155,7 @@ void Wheel::vf28(u8* buf) {
 
 void Wheel::vf20(void) {
     CollVolume::vf20();
-    f32 now = lbl_8055E3C8;
+    f32 now = gPhysicsTime;
     live = now > time && now < time + 40.0f;
     if (mtx.pos.y <= -499.5f) {
         live = 0;
@@ -209,7 +209,7 @@ void Wheel::Update(void) {
             RVec3 t2(0.0f, 100.0f * (PSVECDotProduct((const Vec*)&mtx.rot.x, (const Vec*)&vel) / spin), 0.0f);
             AddTorque(&t2);
             *(GMtx3*)&pos = *(const GMtx3*)&mtx.pos;
-            if (fn_801E9E30(hint, &pos)) {
+            if (SnapToGroundWithHint(hint, &pos)) {
                 park = 0;
             }
         }

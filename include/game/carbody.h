@@ -40,7 +40,7 @@ struct CbWheel {
     f32 v40;         // offset 0x40
     CbPlane plane;   // offset 0x44
     f32 normal[3];   // offset 0x58, contact plane normal
-    s32 groundH;     // offset 0x64, fn_802B03C0's result (an int)
+    s32 groundH;     // offset 0x64, GetGroundSurfaceType's result (an int)
     f32 comp;        // offset 0x68
     s8 sound;        // offset 0x6C
     u32 flags;       // offset 0x70
@@ -413,7 +413,7 @@ public:
     f32 f26FC;                   // offset 0x26FC
 };
 
-// The car body as the race sees it (fn_8017960C(id) returns it): the same object, with the accessors other units
+// The car body as the race sees it (GetRaceCarRec(id) returns it): the same object, with the accessors other units
 // call on it. A shared view so every unit uses one declaration; the mangled names keep RaceCarRec (no symbol churn).
 // The accessors are inline, defined in the unit retail keeps their weak copy in (Mtx: aiobst, F2690: betarace,
 // Rings: ringchal; Speed/Air: stunts). Names unproven.

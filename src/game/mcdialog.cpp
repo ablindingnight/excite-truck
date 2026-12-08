@@ -18,16 +18,16 @@ public:
 
 extern "C" {
 extern "C++" void* operator new(unsigned long size, const char* tag);
-MenuStrList* fn_8022D228(MenuStrList* l, int count, int len);
+MenuStrList* StringListInit(MenuStrList* l, int count, int len);
 void fn_8022D2BC(MenuStrList* l, int flags);
-void fn_8022D350(MenuStrList* l, const char* s, int a);
-void fn_80214A9C(int sound);
-void fn_80214AF0(int sound);
+void StringListAdd(MenuStrList* l, const char* s, int a);
+void UIHideGroup(int sound);
+void UIShowGroup(int sound);
 void fn_80236914(int which, f32* out, f32 t);
-s32 fn_802E2C20(void);  // milliseconds
+s32 GetMilliseconds(void);  // milliseconds
 int fn_802E8D84(void);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_80215214(const char* title, const char* msg, int a);
+void DebugPrint(const char* fmt, ...);  // debug print
+int ShowYesNoDialogWithPoll(const char* title, const char* msg, int a);
 extern char lbl_8055BAC0[8];
 extern char lbl_8055BABC[4];
 extern char lbl_8055BAB8[4];
@@ -52,12 +52,12 @@ const char* GetMemoryLayoutFile(void) { return "mem3line.lyt"; }
 
 void fn_8023F870(void);
 void fn_8023F874(void);
-int fn_8023F878(int* result);
-void fn_8023EC94(void);
-int fn_8023ECF8(int* result);
+int UpdateSavingDialog(int* result);
+void UpdateMemDialogLines(void);
+int IsMemCardMessageDone(int* result);
 int fn_8023F91C(int* result);
 int fn_8023F964(int* result);
-int fn_8023F9E8(void);
+int ConfirmDontEverSave(void);
 
 static inline MenuItem MakeSavingTitle(CardTask* task) {
     const struct { int length; } label = {(int)strlen(task->Title())};
@@ -65,7 +65,7 @@ static inline MenuItem MakeSavingTitle(CardTask* task) {
 }
 
 void InitializeSaveMenu(CardTask* task) {
-    s32 now = fn_802E2C20();
+    s32 now = GetMilliseconds();
     lbl_8055F1B0 = task;
     lbl_8055F1B4 = now + 1500;
     lbl_8055F1BC = 0;
@@ -73,10 +73,10 @@ void InitializeSaveMenu(CardTask* task) {
     struct { MenuStrList* list; } strings;
     strings.list = (MenuStrList*)operator new(0x14, "string_list");
     if (strings.list) {
-        strings.list = fn_8022D228(strings.list, 14, 32);
+        strings.list = StringListInit(strings.list, 14, 32);
     }
     for (int i = 0; i < 14; i++) {
-        fn_8022D350(strings.list, "SAVING", 0);
+        StringListAdd(strings.list, "SAVING", 0);
     }
     MenuItem items[] = {
         MenuItem(lbl_8055BAC0, 8, (void*)fn_8023F874, 0, 0),
@@ -86,8 +86,8 @@ void InitializeSaveMenu(CardTask* task) {
         MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
         MenuItem(lbl_804987E0),
     };
-    MenuDesc desc = {"msaving.lyt", items, fn_8023F878, 0, 0};
-    fn_802146BC(&desc, -999, -999, 1);
+    MenuDesc desc = {"msaving.lyt", items, UpdateSavingDialog, 0, 0};
+    UIDoMappedDialog(&desc, -999, -999, 1);
     fn_8022D2BC(strings.list, 1);
 }
 
@@ -116,7 +116,7 @@ static inline DlgItem DlgBlank(const char* n, const char* t, CaptionContext cont
 static inline MenuItem BlankItem(const char* n, const char* t, CaptionContext context) {
     return MenuItem(n, 3, t, *reinterpret_cast<const int*>(&context), 0);
 }
-void fn_8023E7A8(int status) {
+void ShowMemCardStatus(int status) {
     char title[32] = {0};
     char line1[128] = {0};
     char line2[128] = {0};
@@ -168,7 +168,7 @@ void fn_8023E7A8(int status) {
         strcpy(line3, "");
         break;
     default:
-        fn_802E30C8("mmemcard: Unknown status passed from memory card controller");
+        DebugPrint("mmemcard: Unknown status passed from memory card controller");
         strcpy(title, "Unknown error!");
         strcpy(line1, "An unknown error occured. Please");
         strcpy(line2, "insert another memory card");
@@ -209,10 +209,10 @@ void fn_8023E7A8(int status) {
         lbl_8055F1AC[0] = 1;
         break;
     }
-    lbl_8055F1C8 = fn_802E2C20() + 100;
+    lbl_8055F1C8 = GetMilliseconds() + 100;
     const char* blank = "";  // name unproven
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (void*)fn_8023EC94, 0, 0),
+        MenuItem(lbl_8055BAC0, 8, (void*)UpdateMemDialogLines, 0, 0),
         MenuItem("circle1", 2, &circle1, 0, 0),
         MenuItem("circle2", 2, &circle2, 0, 0),
         MenuItem("circle3", 2, &circle3, 0, 0),
@@ -226,7 +226,7 @@ void fn_8023E7A8(int status) {
         MenuItem("rbutton", 3, blank, 4, 0),
         MenuItem(lbl_804987E0),
     };
-    MenuDesc desc = {"mem3line.lyt", items, fn_8023ECF8, 0, 0};
+    MenuDesc desc = {"mem3line.lyt", items, IsMemCardMessageDone, 0, 0};
     int show;
     switch (status) {
     case 3:
@@ -237,24 +237,24 @@ void fn_8023E7A8(int status) {
         break;
     }
     if (show) {
-        fn_802146BC(&desc, -999, -999, 1);
+        UIDoMappedDialog(&desc, -999, -999, 1);
     }
 }
 
-void fn_8023EC94(void) {
+void UpdateMemDialogLines(void) {
     u8* lit = lbl_8055F1AC;
     for (int i = 0; i < 3; i++, lit++) {
         if (*lit) {
-            fn_80214AF0(i + 1);
+            UIShowGroup(i + 1);
         } else {
-            fn_80214A9C(i + 1);
+            UIHideGroup(i + 1);
         }
     }
 }
 
-int fn_8023ECF8(int* result) { return lbl_8055F1C8 < fn_802E2C20(); }
+int IsMemCardMessageDone(int* result) { return lbl_8055F1C8 < GetMilliseconds(); }
 
-void fn_8023ED30(void) {
+void ShowSettingsCorruptDialog(void) {
     const char* tTitle = "Settings are corrupt";  // name unproven
     const char* tLine1 = "Unable to load settings.";  // name unproven
     const char* tLine2 = "Press A to continue.";  // name unproven
@@ -279,10 +279,10 @@ void fn_8023ED30(void) {
     MenuDesc desc = {NULL, NULL, fn_8023F964, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-int fn_8023EEF8(void) {
+int ShowOutOfRoomDialog(void) {
     const char* outOfRoom = "Out of Room";  // name unproven
     const char* notEnough = "Your Xbox does not have enough";  // name unproven
     const char* freeBlocks = "free blocks to store settings.";  // name unproven
@@ -308,10 +308,10 @@ int fn_8023EEF8(void) {
     MenuDesc desc = {NULL, NULL, fn_8023F964, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
-    return fn_802146BC(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
-int fn_8023F0E8(void) {
+int ShowFormatMemCardDialog(void) {
     const char* tTitle = "Format";  // name unproven
     const char* tLine1 = "Format your memory card  ?";  // name unproven
     const char* b2 = "";  // name unproven
@@ -322,7 +322,7 @@ int fn_8023F0E8(void) {
     const char* tL = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
         DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem((const char*)lbl_8055B860, 6, (void*)ConfirmDontEverSave, -1, 27),
         DlgItem(CaptionContext(4), "title", tTitle),
         DlgItem(CaptionContext(4), "line1", tLine1),
         DlgItem(CaptionContext(4), "line2", b2),
@@ -336,10 +336,10 @@ int fn_8023F0E8(void) {
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = (MenuItem*)items;
-    return fn_802146BC(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
-int fn_8023F2C4(void) {
+int ShowMemoryCardNotFoundDialog(void) {
     const char* notFound = "Memory Card Not Found";  // name unproven
     const char* insertCard = "Please insert a memory card";  // name unproven
     const char* atLeast = "with at least 280KB of free space";  // name unproven
@@ -350,7 +350,7 @@ int fn_8023F2C4(void) {
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
         DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem((const char*)lbl_8055B860, 6, (void*)ConfirmDontEverSave, -1, 27),
         DlgItem(CaptionContext(4), "title", notFound),
         DI("line1", 3, insertCard, 4, 0),
         DlgItem(CaptionContext(4), "line2", atLeast),
@@ -364,10 +364,10 @@ int fn_8023F2C4(void) {
     MenuDesc desc = {NULL, NULL, fn_8023F91C, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = (MenuItem*)items;
-    return fn_802146BC(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
-int fn_8023F4B8(void) {
+int ShowSaveToCardPrompt(void) {
     const char* save = "Save Here?";  // name unproven
     const char* askSave = "Do you wish to save your game";  // name unproven
     const char* toCard = "to the memory card in";  // name unproven
@@ -378,7 +378,7 @@ int fn_8023F4B8(void) {
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
         DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem((const char*)lbl_8055B860, 6, (void*)ConfirmDontEverSave, -1, 27),
         DlgItem(CaptionContext(4), "title", save),
         DlgItem("line1", 3, askSave, 4, 0),
         DlgItem(CaptionContext(4), "line2", toCard),
@@ -392,10 +392,10 @@ int fn_8023F4B8(void) {
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = (MenuItem*)items;
-    return fn_802146BC(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
-int fn_8023F694(void) {
+int ShowOverwriteSaveDialog(void) {
     const char* overwrite = "Overwrite Old Game?";  // name unproven
     const char* savedGame = "There is a saved game on this memory";  // name unproven
     const char* willOverwrite = "card. Saving now will overwrite";  // name unproven
@@ -406,7 +406,7 @@ int fn_8023F694(void) {
     const char* dontSave = "DON'T SAVE";  // name unproven
     DlgItem items[] = {
         DlgItem((const char*)lbl_8055B860, 6, NULL, -2, 13),
-        DlgItem((const char*)lbl_8055B860, 6, (void*)fn_8023F9E8, -1, 27),
+        DlgItem((const char*)lbl_8055B860, 6, (void*)ConfirmDontEverSave, -1, 27),
         DlgItem(CaptionContext(4), "title", overwrite),
         DlgItem("line1", 3, savedGame, 4, 0),
         DlgItem(CaptionContext(4), "line2", willOverwrite),
@@ -420,18 +420,18 @@ int fn_8023F694(void) {
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = (MenuItem*)items;
-    return fn_802146BC(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
 void fn_8023F870(void) {}
 
 void fn_8023F874(void) {}
 
-int fn_8023F878(int* result) {
+int UpdateSavingDialog(int* result) {
     if (lbl_8055F1C0) {
         lbl_8055F1C0();
     }
-    s32 now = fn_802E2C20();
+    s32 now = GetMilliseconds();
     if (!lbl_8055F1BC) {
         if (now > lbl_8055F1B8) {
             if (lbl_8055F1B0->Done()) {
@@ -471,14 +471,14 @@ int fn_8023F964(int* result) {
 
 // Stripped from ET; only its strings remain.
 void McDialogStrippedImages(void) {
-    fn_802E30C8("*uibig.res/mc_check.img");
-    fn_802E30C8("*uibig.res/mc_notfound.img");
-    fn_802E30C8("*uibig.res/mc_full.img");
+    DebugPrint("*uibig.res/mc_check.img");
+    DebugPrint("*uibig.res/mc_notfound.img");
+    DebugPrint("*uibig.res/mc_full.img");
 }
 
-int fn_8023F9E8(void) { return fn_80215214("Don't Ever Save", "Are you sure?", 0); }
+int ConfirmDontEverSave(void) { return ShowYesNoDialogWithPoll("Don't Ever Save", "Are you sure?", 0); }
 
 // Stripped from ET; only its string remains.
-void McDialogStrippedImageError(void) { fn_802E30C8("mmemcard: image %s not found"); }
+void McDialogStrippedImageError(void) { DebugPrint("mmemcard: image %s not found"); }
 
 }  // extern "C"

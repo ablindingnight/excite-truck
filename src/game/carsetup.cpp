@@ -11,8 +11,8 @@ int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 int strcmp(const char* a, const char* b);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 }
 
 #define Lb(x) (0.4545f * (x))  // pounds to kilograms
@@ -64,9 +64,9 @@ ModuleTag lbl_8055F620;
 
 extern "C" {
 
-void fn_8027A888(TweakMul* m);
+void ResetTweakMultipliers(TweakMul* m);
 
-void fn_80279CE4(void) {
+void ClearCarTweaks(void) {
     for (int i = 0; i < 32; i++) {
         memset(&lbl_804A1968[i], 0, sizeof(Tweak));
     }
@@ -195,12 +195,12 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
 void LoadCarPhysicsValues(CarSetup* s, const char* name) {
     char path[0x100];
     sprintf(path, "%s.car/physics.val", name);
-    ValueTable* t = fn_80131808(path);
+    ValueTable* t = LoadValueTable(path);
     if (!t) {
         fn_802E317C("carsetup: can't get %s", path);
     }
     LoadCarChassisParams(s, t);
-    fn_80131818(t);
+    FreeValueTable(t);
 }
 
 TweakMul* FindOrAddTweakMultiplier(const char* name) {
@@ -214,7 +214,7 @@ TweakMul* FindOrAddTweakMultiplier(const char* name) {
         Tweak* t = &lbl_804A1968[i];
         if (!t->name[0]) {
             SafeStrCopy(t->name, name, sizeof(t->name));
-            fn_8027A888(&t->mul);
+            ResetTweakMultipliers(&t->mul);
             return &t->mul;
         }
     }
@@ -222,7 +222,7 @@ TweakMul* FindOrAddTweakMultiplier(const char* name) {
     return 0;
 }
 
-void fn_8027A888(TweakMul* m) {
+void ResetTweakMultipliers(TweakMul* m) {
     m->mass = 1.0f;
     m->inertia = 1.0f;
     m->engine = 1.0f;

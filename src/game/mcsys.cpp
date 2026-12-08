@@ -6,10 +6,10 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-u8* fn_801284E8(const char* tag, u32 size);
-void fn_80128658(void* p);
+u8* MemAllocType1(const char* tag, u32 size);
+void MemFreeType1(void* p);
 u32 fn_80132E7C(const void* data, s32 len);  // checksum
 int ReadMemoryCardFile(const char* name, void* buf, u32 size);  // read save file
 int SaveGameFile(const char* name, void* buf, u32 size);  // write save file
@@ -43,60 +43,60 @@ struct MemCardHeader {
 };
 
 ModuleTag lbl_8055FFB8;
-s32 lbl_8055FFC0;  // chunks
+s32 gMemCardChunkCount;  // chunks
 u8 lbl_8055FFC4;
 u8 lbl_8055FFC5;
 char lbl_8055FFC8[8];  // cookie as text
-const char* lbl_8055D200[2] = {"foo.bar", NULL};  // save file
-MemCardChunk lbl_804FC8B0[10];
+const char* gSaveFileName[2] = {"foo.bar", NULL};  // save file
+MemCardChunk gMemCardChunks[10];
 
 extern "C" {
 
-void fn_802E6B50(void) {
-    memset(lbl_804FC8B0, 0, sizeof(lbl_804FC8B0));
-    lbl_8055FFC0 = 0;
+void ResetMemCardChunks(void) {
+    memset(gMemCardChunks, 0, sizeof(gMemCardChunks));
+    gMemCardChunkCount = 0;
     lbl_8055FFC4 = 1;
     lbl_8055FFC5 = 0;
 }
 
 void fn_802E6B94(void) {}
 
-const char* fn_802E6B98(u32 cookie) {
+const char* MemCardCookieToString(u32 cookie) {
     lbl_8055FFC8[4] = 0;
     memcpy(lbl_8055FFC8, &cookie, 4);
     return lbl_8055FFC8;
 }
 
-void fn_802E6BD8(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int)) {
-    fn_802E30C8("chunk: %s (%x) %d bytes", fn_802E6B98(cookie), version, size);
-    for (int i = 0; i < lbl_8055FFC0; i++) {
-        if (cookie == lbl_804FC8B0[i].cookie) {
+void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int)) {
+    DebugPrint("chunk: %s (%x) %d bytes", MemCardCookieToString(cookie), version, size);
+    for (int i = 0; i < gMemCardChunkCount; i++) {
+        if (cookie == gMemCardChunks[i].cookie) {
             fn_802E317C("MemCardSystem: cookie %x already added", cookie);
         }
     }
-    MemCardChunk* c = &lbl_804FC8B0[lbl_8055FFC0];
+    MemCardChunk* c = &gMemCardChunks[gMemCardChunkCount];
     c->cookie = cookie;
     c->version = version;
     c->data = data;
     c->size = size;
-    lbl_8055FFC0++;
+    gMemCardChunkCount++;
     c->cb = cb;
 }
 
 void fn_802E6CA4(int) {}
 
-u32 fn_802E7130(void);
-int fn_802E721C(u32 cookie, u32 version, s32 size);
-int fn_802E6FBC(void);
+u32 GetMemCardFileSize(void);
+int FindMemCardChunk(u32 cookie, u32 version, s32 size);
+int MemCardSystemSave(void);
 
 int MemCardSystemLoad(void) {
     u32 total;
     int i;
     MemCardHeader* h;
     u8 loaded[10];
-    total = fn_802E7130();
+    total = GetMemCardFileSize();
     s32 dataSize = total - 0x20D0;
-    h = (MemCardHeader*)fn_801284E8("mcs_data", total);
+    h = (MemCardHeader*)MemAllocType1("mcs_data", total);
     memset(h, 0, 0x20D0);
     memset(h->data, 0, dataSize);
     for (i = 0; i < 10; i++) {
@@ -104,36 +104,36 @@ int MemCardSystemLoad(void) {
     }
     int ok = 0;
     int failed = 0;
-    if (!ReadMemoryCardFile(lbl_8055D200[0], h, total)) {
-        fn_802E30C8("MemCardSystemLoad fails");
+    if (!ReadMemoryCardFile(gSaveFileName[0], h, total)) {
+        DebugPrint("MemCardSystemLoad fails");
         failed = 1;
     } else if (h->dataSize != dataSize) {
-        fn_802E30C8("memcard: size mismatch %d vs %d", h->dataSize, dataSize);
+        DebugPrint("memcard: size mismatch %d vs %d", h->dataSize, dataSize);
     } else if (h->magic != 'MCSH' || h->version != 4 || h->headerSize != 0x20D0 ||
                (u32)h->dataSize != (u32)dataSize) {
-        fn_802E30C8("MemCardSystemLoad: bad/corrupt header");
-        fn_802E30C8("(%x, %x, %d, %d)", h->magic, h->version, h->headerSize, h->dataSize);
-        fn_802E30C8("data_size = %d", dataSize);
+        DebugPrint("MemCardSystemLoad: bad/corrupt header");
+        DebugPrint("(%x, %x, %d, %d)", h->magic, h->version, h->headerSize, h->dataSize);
+        DebugPrint("data_size = %d", dataSize);
     } else {
         u32 sum = fn_80132E7C(h->data, h->dataSize);
         if (sum != h->checksum) {
-            fn_802E30C8("Memcard: bad checksum (%x != %x)", sum, h->checksum);
+            DebugPrint("Memcard: bad checksum (%x != %x)", sum, h->checksum);
         } else {
             u8* p = h->data;
             ok = 1;
             for (i = 0; i < h->count; i++) {
                 ChunkHeader* c = &h->chunks[i];
-                if (fn_802E721C(c->cookie, c->version, c->size) < 0) {
+                if (FindMemCardChunk(c->cookie, c->version, c->size) < 0) {
                     ok = 0;
                 }
             }
             if (ok) {
                 for (int j = 0; j < h->count; j++) {
                     ChunkHeader* ch = &h->chunks[j];
-                    int idx = fn_802E721C(ch->cookie, ch->version, ch->size);
+                    int idx = FindMemCardChunk(ch->cookie, ch->version, ch->size);
                     if (idx >= 0) {
                         loaded[idx] = 1;
-                        MemCardChunk* m = &lbl_804FC8B0[idx];
+                        MemCardChunk* m = &gMemCardChunks[idx];
                         if (m->cb) {
                             m->cb(0);
                         }
@@ -149,47 +149,47 @@ int MemCardSystemLoad(void) {
             }
         }
     }
-    fn_80128658(h);
+    MemFreeType1(h);
     if (!ok) {
         int missing = 0;
-        for (i = 0; i < lbl_8055FFC0; i++) {
+        for (i = 0; i < gMemCardChunkCount; i++) {
             if (!loaded[i]) {
                 missing = 1;
             }
         }
         if (missing) {
-            for (i = 0; i < lbl_8055FFC0; i++) {
-                if (lbl_804FC8B0[i].cb) {
-                    lbl_804FC8B0[i].cb(2);
+            for (i = 0; i < gMemCardChunkCount; i++) {
+                if (gMemCardChunks[i].cb) {
+                    gMemCardChunks[i].cb(2);
                 }
             }
         }
         if (!failed) {
-            fn_802E30C8("Loading error...");
+            DebugPrint("Loading error...");
         } else {
-            fn_802E6FBC();
+            MemCardSystemSave();
         }
     }
     return 0;
 }
 
-int fn_802E6FBC(void) {
+int MemCardSystemSave(void) {
     MemCardChunk* m;
     ChunkHeader* ch;
     int i;
-    u32 total = fn_802E7130();
-    MemCardHeader* h = (MemCardHeader*)fn_801284E8("mcs_data", total);
+    u32 total = GetMemCardFileSize();
+    MemCardHeader* h = (MemCardHeader*)MemAllocType1("mcs_data", total);
     memset(h, 0, 0x20D0);
     h->magic = 'MCSH';
     h->version = 4;
     h->headerSize = 0x20D0;
     h->dataSize = total - 0x20D0;
-    h->count = lbl_8055FFC0;
+    h->count = gMemCardChunkCount;
     memset(h->data, 0, total - 0x20D0);
     u8* p = h->data;
-    m = lbl_804FC8B0;
+    m = gMemCardChunks;
     ch = h->chunks;
-    for (i = 0; i < lbl_8055FFC0; m++, ch++, i++) {
+    for (i = 0; i < gMemCardChunkCount; m++, ch++, i++) {
         ch->cookie = m->cookie;
         ch->version = m->version;
         ch->size = m->size;
@@ -203,30 +203,30 @@ int fn_802E6FBC(void) {
         p += m->size;
     }
     h->checksum = fn_80132E7C(h->data, h->dataSize);
-    fn_802E30C8("memcard: writing file (%d blocks, %d bytes)", (s32)(total + 0x1FFF) / 0x2000, total);
-    int r = SaveGameFile(lbl_8055D200[0], h, total);
-    fn_80128658(h);
+    DebugPrint("memcard: writing file (%d blocks, %d bytes)", (s32)(total + 0x1FFF) / 0x2000, total);
+    int r = SaveGameFile(gSaveFileName[0], h, total);
+    MemFreeType1(h);
     return r;
 }
 
-int fn_802E7128(void) { return fn_802E6FBC(); }
+int fn_802E7128(void) { return MemCardSystemSave(); }
 
 void fn_802E712C(void) {}
 
-u32 fn_802E7130(void) {
+u32 GetMemCardFileSize(void) {
     s32 total = 0x20D0;
-    for (int i = 0; i < lbl_8055FFC0; i++) {
-        total += lbl_804FC8B0[i].size;
+    for (int i = 0; i < gMemCardChunkCount; i++) {
+        total += gMemCardChunks[i].size;
     }
     return (total + 0x1FFF) & ~0x1FFF;
 }
 
-int fn_802E721C(u32 cookie, u32 version, s32 size) {
-    for (int i = 0; i < lbl_8055FFC0; i++) {
-        MemCardChunk* c = &lbl_804FC8B0[i];
+int FindMemCardChunk(u32 cookie, u32 version, s32 size) {
+    for (int i = 0; i < gMemCardChunkCount; i++) {
+        MemCardChunk* c = &gMemCardChunks[i];
         if (c->cookie == cookie) {
             if (c->version != version || c->size != size) {
-                fn_802E30C8("MemCardSystem: bad chunk format for %x", cookie);
+                DebugPrint("MemCardSystem: bad chunk format for %x", cookie);
                 return -1;
             }
             return i;

@@ -9,8 +9,8 @@ extern "C" {
 
 extern void fn_802ECC74(void);
 extern void fn_80127F70(void);
-extern void fn_80127F94(void);
-extern void fn_802E300C(s32);
+extern void UpdateBackgroundTasksIfDue(void);
+extern void PlatExitProcess(s32);
 typedef struct CallbackList {
     s32 count;
     void (*fns[4])(void);
@@ -27,7 +27,7 @@ static inline CallbackList *GetCallbackList(s32 id) {
 }
 
 // Calls every callback registered in list `arg0`.
-void fn_80127398(s32 arg0) {
+void RunCallbackList(s32 arg0) {
     CallbackList *list = GetCallbackList(arg0);
     if (list != 0) {
         for (s32 i = 0; i < list->count; i++) {
@@ -45,13 +45,13 @@ void fn_80127434(void) {
 }
 
 // No parameters: the home-button poll and the background tick both take none (homebtn.cpp, bg.cpp).
-void fn_80127440(void) {
+void UpdateSystem(void) {
     fn_802ECC74();
-    fn_80127F94();
+    UpdateBackgroundTasksIfDue();
 }
 
 void fn_80127464(void) {
-    fn_80127440();
+    UpdateSystem();
 }
 
 void fn_80127468(void) {
@@ -60,8 +60,8 @@ void fn_80127468(void) {
 }
 
 void fn_8012748C(s32 arg0) {
-    fn_80127398(arg0);
-    fn_802E300C(arg0);
+    RunCallbackList(arg0);
+    PlatExitProcess(arg0);
 }
 
 

@@ -49,7 +49,7 @@ f32 SpotterScale(f32 t) { return 2.0f * t; }
 
 f32 SpotterDefaultTime(void) { return 12.0f; }
 
-Phrase lbl_80435EE8[129] = {
+Phrase gSpotterPhrases[129] = {
     Phrase(1, "carlo.sfx carleft.sfx", "Car low", 3.0f),
     Phrase(2, "carhi.sfx carrt.sfx", "Car high", 3.0f),
     Phrase(3, "3wide.sfx", "*Three wide", 1.5f),

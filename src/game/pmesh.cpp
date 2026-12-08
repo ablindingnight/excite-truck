@@ -40,9 +40,9 @@ struct PMesh {
 };
 
 extern "C" {
-void* fn_8012C370(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
+void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void fn_8012C4D8(void* res);
-void fn_802C8B08(PFrame* cam);
+void GetRenderCamera(PFrame* cam);
 void DrawLineSegment(const PVec3* a, const PVec3* b, u32 color, f32 width);
 }
 
@@ -72,7 +72,7 @@ extern "C" {
 
 // Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
 // *count points to out and returns the number written in *count.
-void fn_801CF080(PMesh* mesh, const PVec3* pos, PVec3* out, int* count, const PFrame* xf, f32 radius) {
+void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* count, const PFrame* xf, f32 radius) {
     PVec3 lp;
     if (xf) {
         lp.x = pos->x - xf->pos.x;
@@ -201,7 +201,7 @@ void fn_801CF080(PMesh* mesh, const PVec3* pos, PVec3* out, int* count, const PF
 }
 
 // Squared distance of p from the line through o along dir (unit).
-f32 fn_801CF778(const PVec3* p, const PVec3* o, const PVec3* dir) {
+f32 GetSquaredDistanceToLine(const PVec3* p, const PVec3* o, const PVec3* dir) {
     PVec3 d;
     d.x = p->x - o->x;
     d.y = p->y - o->y;
@@ -218,13 +218,13 @@ static inline PVec3* TriNormal(PTri* tr) {
     return &tr->n;
 }
 
-int fn_801CF828(PMesh* mesh, const PVec3* org, const PVec3* dir, f32* t, PVec3* nrm) {
+int RaycastPMesh(PMesh* mesh, const PVec3* org, const PVec3* dir, f32* t, PVec3* nrm) {
     PVec3* n;
     int hit = 0;
     for (int i = 0; i < mesh->numCells; i++) {
         PCell* c = &mesh->cells[i];
         f32 r2 = c->radius * c->radius;
-        if (fn_801CF778(&c->center, org, dir) > r2) {
+        if (GetSquaredDistanceToLine(&c->center, org, dir) > r2) {
             continue;
         }
         for (int j = c->first; j < c->end; j++) {
@@ -356,7 +356,7 @@ static inline u8* TakeTableBytes(u8*& cursor, u32 bytes) {
 }
 /* Header words indexed as a u32 array (spelling unproven): no constant propagation is needed for the six
    addresses, so AddPropagation's third invocation never runs and the triangle sub-pointers survive to allocation. */
-void fn_801CFA48(PMesh* m) {
+void SwapPMesh(PMesh* m) {
     int i;
     for (i = 0; i < 6; i++) {
         SwapWordB((u8*)&((u32*)m)[i]);
@@ -370,12 +370,12 @@ void fn_801CFA48(PMesh* m) {
     SwapTris(m);
 }
 
-PMesh* fn_801CFEAC(const char* name) {
+PMesh* LoadPMesh(const char* name) {
     u32 ver = 1;
     u8 swapped = 0;
-    PMesh* m = (PMesh*)fn_8012C370(name, 'PMsh', &ver, 0, 0, &swapped);
+    PMesh* m = (PMesh*)ResourceGet(name, 'PMsh', &ver, 0, 0, &swapped);
     if (swapped) {
-        fn_801CFA48(m);
+        SwapPMesh(m);
     }
     return m;
 }
@@ -383,7 +383,7 @@ PMesh* fn_801CFEAC(const char* name) {
 void fn_801CFF14(PMesh* m) { fn_8012C4D8(m); }
 
 // Wireframe of the mesh's front faces.
-void fn_801CFF18(PMesh* m, const PFrame* xf) {
+void DrawPMeshWireframe(PMesh* m, const PFrame* xf) {
     PFrame f;
     if (xf) {
         f = *xf;
@@ -402,7 +402,7 @@ void fn_801CFF18(PMesh* m, const PFrame* xf) {
         f.pos.z = 0.0f;
     }
     PFrame cam;
-    fn_802C8B08(&cam);
+    GetRenderCamera(&cam);
     for (int i = 0; i < m->numTris; i++) {
         PTri* t = &m->tris[i];
         PVec3 v[3];

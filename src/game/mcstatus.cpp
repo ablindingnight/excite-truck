@@ -18,44 +18,44 @@ char* strcat(char* d, const char* s);
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
-u8 fn_8012C33C(const char* lyt);
-void fn_80214D50(int s);
-void fn_80214CB4(int a);
-void fn_80216D28(void);
-void fn_80230E90(int a);
-void fn_80214AF0(int s);
-void fn_80214B44(int i);
-void fn_80214A9C(int s);
-void fn_802C519C(u8* p);
-void fn_802328D4(u8* p);
+u8 ResourceExists(const char* lyt);
+void PlayUISound(int s);
+void UISetMenuIndex(int a);
+void SuppressKeySound(void);
+void UpdateUIPulse(int a);
+void UIShowGroup(int s);
+void UIDisableGroup(int i);
+void UIHideGroup(int s);
+void ReleaseImage(u8* p);
+void ReleaseGTextFont(u8* p);
 u8* gxGetImage(const char* name);
-void fn_802E30C8(const char* fmt, ...);
-u8* fn_80232578(const char* name);
-void fn_802C8530(void);
+void DebugPrint(const char* fmt, ...);
+u8* gTextGetFont(const char* name);
+void BeginRenderFrame(void);
 void fn_802C87B4(int a, int b, s32 w, s32 h);
 void fn_802C88BC(int a);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawImageWithParams(u8* img, int a, f32 x, f32 y, f32 z, f32 w, f32 h);
 void fn_802C92D0(void);
-void fn_802C92DC(int x0, int y0, int x1, int y1, u32 color);
+void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
 void fn_802C92D8(void);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
 f32 CalculateTextWidth(u8* font, const char* text, f32 scale);
 void fn_802335F0(const char* text, u8* font, f32 x, f32 y);
 void fn_802C9A70(int a);
 void fn_802C855C(void);
-void fn_802C2B48(void);
-extern s32 lbl_8055CFF0;
-extern s32 lbl_8055CFF4;
-extern s32 lbl_8055FB9C;  // screen width
-extern s32 lbl_8055FBA0;  // screen height
+void FinishVideoFrame(void);
+extern s32 gScreenWidth;
+extern s32 gScreenHeight;
+extern s32 gLayoutWidth;  // screen width
+extern s32 gLayoutHeight;  // screen height
 extern f32 __float_epsilon[];  // FLT_EPSILON
 void DrawImageFrame(u8* img, int a, f32 x, f32 y, f32 z);
 void PrintFormattedText(u8* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
-s32 fn_802E2C20(void);  // milliseconds
-void fn_802E2D74(int ms);
+s32 GetMilliseconds(void);  // milliseconds
+void BusyWaitMilliseconds(int ms);
 u16 HandleScreenshotInput(void);  // key
-int fn_802E47B8(void);
+int IsKeyWaiting(void);
 void fn_80129AFC(void);
 double sin(double x);
 }
@@ -79,7 +79,7 @@ public:
 };
 
 /* Helper name unproven */
-static inline gArtSet* LoadProgressBarArt(void) { return fn_8023512C("mem_bar.art"); }
+static inline gArtSet* LoadProgressBarArt(void) { return gArtGet("mem_bar.art"); }
 
 // The save progress bar ("mem_bar.art").
 class MemBar : public MenuState {
@@ -90,7 +90,7 @@ public:
     }
     virtual ~MemBar(void) {
         if (art) {
-            fn_80235380(art);
+            gArtForget(art);
         }
     }
     virtual void Draw(void);
@@ -105,15 +105,15 @@ public:
 // Camera: common.h's PlainValMatrix.
 extern "C" {
 void ResetTransformMatrix(PlainValMatrix* cam);
-void fn_802C8638(PlainValMatrix* cam);
+void SetRenderCamera(PlainValMatrix* cam);
 }
 
 
 void operator delete(void* p);
 
 extern "C" {
-int fn_802450D4(void);
-int fn_80245080(u8* p);
+int CheckMemCardRetries(void);
+int RunMemCardMenuCheck(u8* p);
 }
 
 // A constructor retained by the compiler but stripped by the linker. It emits the pure dialog vtable.
@@ -125,11 +125,11 @@ MemCardDialogMgr::~MemCardDialogMgr(void) { lbl_8055F244 = 0; }
 /* Helper name unproven */
 static inline void LoadDialogBackground(MemCardDialogBg* self) {
     if ((self->image = gxGetImage("*uibig.res/backsplt.img")) == 0) {
-        fn_802E30C8("MemCardDialogMgr couldn't get background image backgnd1.img");
+        DebugPrint("MemCardDialogMgr couldn't get background image backgnd1.img");
     }
     self->image2 = 0;
-    self->font2 = fn_80232578("uifnt.gtx");
-    self->font = fn_80232578("uifnt.gtx");
+    self->font2 = gTextGetFont("uifnt.gtx");
+    self->font = gTextGetFont("uifnt.gtx");
     self->fade = lbl_80563830;
 }
 
@@ -137,15 +137,15 @@ inline void MemCardDialogBg::Open(void) { LoadDialogBackground(this); }
 
 inline void MemCardDialogBg::Close(void) {
     if (image) {
-        fn_802C519C(image);
+        ReleaseImage(image);
     }
     image = 0;
     if (image2) {
-        fn_802C519C(image2);
+        ReleaseImage(image2);
     }
     image2 = 0;
-    fn_802328D4(font);
-    fn_802328D4(font2);
+    ReleaseGTextFont(font);
+    ReleaseGTextFont(font2);
     font = 0;
     font2 = 0;
 }
@@ -174,21 +174,21 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         const char* brk;
         PlainValMatrix cam;
         char text[0x200];
-        fn_802C8530();
-        fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
+        BeginRenderFrame();
+        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
         fn_802C88BC(2);
         ResetTransformMatrix(&cam);
-        fn_802C8638(&cam);
+        SetRenderCamera(&cam);
         SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
-        f32 w = lbl_8055FB9C + 1;
-        f32 h = lbl_8055FBA0 + 1;
-        f32 x0 = -1.0f * lbl_8055FB9C / 2.0f - 1.0f;
-        f32 y0 = 1.0f + lbl_8055FBA0 / 2.0f;
+        f32 w = gLayoutWidth + 1;
+        f32 h = gLayoutHeight + 1;
+        f32 x0 = -1.0f * gLayoutWidth / 2.0f - 1.0f;
+        f32 y0 = 1.0f + gLayoutHeight / 2.0f;
         if (bg->image) {
             DrawImageWithParams(bg->image, 0, x0, y0, lbl_80563830, w, h);
         } else {
             fn_802C92D0();
-            fn_802C92DC(0, 0, (int)w, (int)h, 0xFF000000);
+            DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
             fn_802C92D8();
         }
 
@@ -243,7 +243,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         }
         y = -70.0f;
         for (choiceIndex = 0; choiceIndex < cfg->count; choiceIndex++) {
-            f32 angle = 3.0f * (f32)fn_802E2C20() / 1000.0f;
+            f32 angle = 3.0f * (f32)GetMilliseconds() / 1000.0f;
             f32 pulse = 255.0f * (0.75f + 0.25f * (f32)sin(angle));
             DrawColoredText(cfg->entries[choiceIndex].title, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, lbl_80563830, 1.0f);
             u32 color;
@@ -261,24 +261,24 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         DrawAccept(bg, ax, ay);
         fn_802C9A70(1);
         fn_802C855C();
-        fn_802C2B48();
+        FinishVideoFrame();
         fn_80129AFC();
-        if (fn_802E47B8()) {
+        if (IsKeyWaiting()) {
             switch (HandleScreenshotInput()) {
             case 0x126:
                 if (sel > 0) {
-                    fn_80214D50(0);
+                    PlayUISound(0);
                     sel--;
                 }
                 break;
             case 0x128:
                 if (sel + 1 < cfg->count) {
-                    fn_80214D50(0);
+                    PlayUISound(0);
                     sel++;
                 }
                 break;
             case 0xD:
-                fn_80214D50(2);
+                PlayUISound(2);
                 return (int)cfg->entries[sel].text;
             }
         }
@@ -289,7 +289,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
                 return r;
             }
         }
-        fn_802E2D74(5);
+        BusyWaitMilliseconds(5);
     }
 }
 
@@ -319,24 +319,24 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
     char dots[0x40];
     PlainValMatrix cam;
     char text[0x200];
-    fn_802C8530();
-    fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
+    BeginRenderFrame();
+    fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
     fn_802C88BC(2);
     ResetTransformMatrix(&cam);
-    fn_802C8638(&cam);
+    SetRenderCamera(&cam);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
     f32 h;
     f32 x0;
     f32 y0;
-    w = lbl_8055FB9C + 1;
-    h = lbl_8055FBA0 + 1;
-    x0 = -1.0f * lbl_8055FB9C / 2.0f - 1.0f;
-    y0 = 1.0f + lbl_8055FBA0 / 2.0f;
+    w = gLayoutWidth + 1;
+    h = gLayoutHeight + 1;
+    x0 = -1.0f * gLayoutWidth / 2.0f - 1.0f;
+    y0 = 1.0f + gLayoutHeight / 2.0f;
     if (bg->image) {
         DrawImageWithParams(bg->image, 0, x0, y0, lbl_80563830, w, h);
     } else {
         fn_802C92D0();
-        fn_802C92DC(0, 0, (int)w, (int)h, 0xFF000000);
+        DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
         fn_802C92D8();
     }
     const char* msg = m->text;
@@ -394,7 +394,7 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
     DrawMessageProgress(bg, m, dots, n, frac);
     fn_802C9A70(1);
     fn_802C855C();
-    fn_802C2B48();
+    FinishVideoFrame();
 }
 
 // Draws the plain dialog and its progress dots.
@@ -409,7 +409,7 @@ inline void MemCardDialogBg::ShowMsg(const McMsg* m) {
 /* Helper name unproven */
 static inline void OpenDialog(MemCardDialogMgr* self) {
     self->open = 1;
-    self->layout = fn_8012C33C("mc_dialog.lyt");
+    self->layout = ResourceExists("mc_dialog.lyt");
     if (!self->layout) {
         self->bg.Open();
     }
@@ -423,13 +423,13 @@ inline void MemCardDialogMgr::Close(void) {
     if (!layout) {
         bg.Close();
     }
-    fn_80214D50(4);
+    PlayUISound(4);
 }
 
 extern UnkStatic123s lbl_80498890;
 extern "C" void fn_80216CA8(void);
 extern const char lbl_8055BAC0[8];  // ""
-extern "C" inline void fn_80246210(void);
+extern "C" inline void SetupMemCardMenuItems(void);
 
 // Runs a memory card choice dialog (up to four options) on the layout, or on the plain background.
 /* Helper name unproven */
@@ -455,7 +455,7 @@ extern UnkStatic123s lbl_80498890;  // menu end tag (menusel.cpp)
 
 extern "C" {
 void fn_80216CA8(void);
-int fn_802450D4(void);
+int CheckMemCardRetries(void);
 }
 
 // Shows a memory card message with its progress bar (on the plain background without the layout).
@@ -475,10 +475,10 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
         MenuItem(lbl_80498890),
     };
     retries = 0;
-    MenuDesc desc = {"mc_status.lyt", 0, (int (*)(int*))fn_802450D4, 0, 0};
+    MenuDesc desc = {"mc_status.lyt", 0, (int (*)(int*))CheckMemCardRetries, 0, 0};
     desc.items = items;
     fn_80216CA8();
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 // cfg is a pointer to const (retail loads through it float above the stores to this->cfg and the choice copies).
@@ -502,7 +502,7 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
     }
     MenuItem items[] = {
         MenuItem(FirstDialogItem(), 5, &state, 0, 0),
-        MenuItem(lbl_8055BAC0, 8, (const void*)fn_80246210, 0, 0),
+        MenuItem(lbl_8055BAC0, 8, (const void*)SetupMemCardMenuItems, 0, 0),
         MenuItem(DialogTitle(), cfg->title, CaptionContext(strlen(cfg->title))),
         MenuItem(DialogMessage(), cfg->text, CaptionContext(strlen(cfg->text))),
         MenuItem(DialogOption1(), 0, 0, (int)choices[0].text, 0),
@@ -515,36 +515,36 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
         MenuItem(DialogOption4(), choices[3].title),
         MenuItem(lbl_80498890),
     };
-    MenuDesc desc = {0, 0, (int (*)(int*))fn_80245080, 0, 0};
+    MenuDesc desc = {0, 0, (int (*)(int*))RunMemCardMenuCheck, 0, 0};
     desc.layout = cfg->layout ? cfg->layout : DefaultDialogLayout();
     desc.items = items;
     fn_80216CA8();
     if (cfg->layout) {
-        fn_80214D50(5);
+        PlayUISound(5);
     }
-    int result = fn_802146BC(&desc, -999, -999, 1);
+    int result = UIDoMappedDialog(&desc, -999, -999, 1);
     this->cfg = 0;
     return result;
 }
 
 extern "C" {
 
-inline void fn_80246210(void) {
+inline void SetupMemCardMenuItems(void) {
     lbl_8055F244->bgShown = 0;
     s32 n = lbl_8055F244->cfg->count;
     for (int i = 0; i < n; i++) {
-        fn_80214AF0(i);
+        UIShowGroup(i);
     }
     for (; n < 4; n++) {
-        fn_80214B44(n);
-        fn_80214A9C(n);
+        UIDisableGroup(n);
+        UIHideGroup(n);
     }
-    fn_80214CB4(lbl_8055F244->cfg->select);
+    UISetMenuIndex(lbl_8055F244->cfg->select);
 }
 
 }  // extern "C"
 
-inline void McChoiceState::Enter(void) { fn_80214CB4(accept == 0); }
+inline void McChoiceState::Enter(void) { UISetMenuIndex(accept == 0); }
 
 inline void McChoiceState::Unfocus(void) { alt = 0; }
 
@@ -552,34 +552,34 @@ inline int McChoiceState::Key(int key) {
     switch (key) {
     case 0x125:
         if (!alt) {
-            fn_80214CB4(0);
-            fn_80230E90(0);
+            UISetMenuIndex(0);
+            UpdateUIPulse(0);
         } else {
-            fn_80216D28();
+            SuppressKeySound();
         }
         break;
     case 0x127:
         if (!alt) {
-            fn_80214CB4(1);
-            fn_80230E90(0);
+            UISetMenuIndex(1);
+            UpdateUIPulse(0);
         } else {
-            fn_80216D28();
+            SuppressKeySound();
         }
         break;
     case 0x126:
         if (alt) {
-            fn_80214CB4(0);
-            fn_80230E90(0);
+            UISetMenuIndex(0);
+            UpdateUIPulse(0);
         } else {
-            fn_80216D28();
+            SuppressKeySound();
         }
         break;
     case 0x128:
         if (alt) {
-            fn_80214CB4(1);
-            fn_80230E90(0);
+            UISetMenuIndex(1);
+            UpdateUIPulse(0);
         } else {
-            fn_80216D28();
+            SuppressKeySound();
         }
         break;
     default:
@@ -601,8 +601,8 @@ inline void MemBar::Draw(void) {
     f32 fw = (f32)w;
     f32 fh = (f32)h;
     if (art) {
-        f32 lw = fn_80235EF0(art, 0);
-        f32 rw = fn_80235EF0(art, 2);
+        f32 lw = GetPictureWidth(art, 0);
+        f32 rw = GetPictureWidth(art, 2);
         f32 mid = fw - lw - rw;
         f32 total = rw + (lw + mid);
         f32 ah = GetArtHeight(art, 0);
@@ -610,18 +610,18 @@ inline void MemBar::Draw(void) {
         sy = (sy + 0.5f * fh) - 0.5f * ah;
         f32 fill = total * frac;
         if (fill < lw) {
-            fn_80235758(art, 3, sx, sy, fill, ah, lbl_80563830, lbl_80563830, fill / lw, 1.0f, -1);
+            DrawCroppedPicture(art, 3, sx, sy, fill, ah, lbl_80563830, lbl_80563830, fill / lw, 1.0f, -1);
         } else if (fill < lw + mid) {
             DrawArtPictureAtPosition(art, 3, sx, sy, lbl_80563830);
-            fn_80235758(art, 4, sx + lw, sy, fill - lw, ah, lbl_80563830, lbl_80563830, (fill - lw) / mid, 1.0f, -1);
+            DrawCroppedPicture(art, 4, sx + lw, sy, fill - lw, ah, lbl_80563830, lbl_80563830, (fill - lw) / mid, 1.0f, -1);
         } else {
             DrawArtPictureAtPosition(art, 3, sx, sy, lbl_80563830);
-            fn_802354A0(art, sx + lw, sy, lbl_80563830, mid, ah, 4, -1);
-            fn_80235758(art, 5, mid + (sx + lw), sy, (fill - lw) - mid, ah, lbl_80563830, lbl_80563830, ((fill - lw) - mid) / rw, 1.0f,
+            DrawArtPictureRect(art, sx + lw, sy, lbl_80563830, mid, ah, 4, -1);
+            DrawCroppedPicture(art, 5, mid + (sx + lw), sy, (fill - lw) - mid, ah, lbl_80563830, lbl_80563830, ((fill - lw) - mid) / rw, 1.0f,
                         -1);
         }
         DrawArtPictureAtPosition(art, 0, sx, sy, lbl_80563830);
-        fn_802354A0(art, sx + lw, sy, lbl_80563830, mid, ah, 1, -1);
+        DrawArtPictureRect(art, sx + lw, sy, lbl_80563830, mid, ah, 1, -1);
         DrawArtPictureAtPosition(art, 2, mid + (sx + lw), sy, lbl_80563830);
     } else {
         DrawColoredQuad(-1, sx, sy, sx + fw * frac, sy - fh, lbl_80563830);

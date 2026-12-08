@@ -7,9 +7,9 @@
 extern "C" {
 
 size_t strlen(const char* s);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_802354A0(gArtSet* img, f32 x, f32 y, f32 z, f32 width, f32 height, int frame, int color);
-void fn_80235758(gArtSet* img, int frame, f32 x, f32 y, f32 width, f32 height,
+void DebugPrint(const char* fmt, ...);  // debug print
+void DrawArtPictureRect(gArtSet* img, f32 x, f32 y, f32 z, f32 width, f32 height, int frame, int color);
+void DrawCroppedPicture(gArtSet* img, int frame, f32 x, f32 y, f32 width, f32 height,
                  f32 left, f32 top, f32 right, f32 bottom, int color);
 
 }  // extern "C"
@@ -23,36 +23,36 @@ extern "C" {
 void* gxGetImage(const char* name) {
     if (strlen(name) > 15) {
         if (!lbl_8055FC14) {
-            fn_802E30C8("image: gxGetImage(\"%s\"): Name is too long. Won't report again.", name);
+            DebugPrint("image: gxGetImage(\"%s\"): Name is too long. Won't report again.", name);
         }
         lbl_8055FC14 = 1;
         return 0;
     }
-    return fn_8023512C(name);
+    return gArtGet(name);
 }
 
-void fn_802C519C(void* img) {
+void ReleaseImage(void* img) {
     if (img) {
-        fn_80235380(static_cast<gArtSet*>(img));
+        gArtForget(static_cast<gArtSet*>(img));
     }
 }
 
-int fn_802C51AC(void* img) {
+int GetImagePictureCount(void* img) {
     if (img) {
         return CountArtSetPictures(static_cast<gArtSet*>(img));
     }
     return 1;
 }
 
-int fn_802C51C0(void* img) {
+int GetImageWidth(void* img) {
     if (img) {
-        f32 f = fn_80235EF0(static_cast<gArtSet*>(img), 0);
+        f32 f = GetPictureWidth(static_cast<gArtSet*>(img), 0);
         return f < 0.0f ? f - 0.5f : 0.5f + f;
     }
     return 1;
 }
 
-int fn_802C5220(void* img) {
+int GetImageHeight(void* img) {
     if (img) {
         f32 f = GetArtHeight(static_cast<gArtSet*>(img), 0);
         return f < 0.0f ? f - 0.5f : 0.5f + f;
@@ -64,7 +64,7 @@ int IsPixelInBounds(void* img, int x, int y, int) {
     int r;
     if (img) {
         r = 0;
-        if (x >= 0 && y >= 0 && x < fn_802C51C0(img) && y < fn_802C5220(img)) {
+        if (x >= 0 && y >= 0 && x < GetImageWidth(img) && y < GetImageHeight(img)) {
             r = 1;
         }
     } else {
@@ -81,14 +81,14 @@ void DrawImageFrame(void* img, int frame, f32 x, f32 y, f32 z) {
 
 void DrawImageWithParams(void* img, int frame, f32 x, f32 y, f32 z, f32 width, f32 height) {
     if (img) {
-        fn_802354A0(static_cast<gArtSet*>(img), x, y, z, width, height, frame, -1);
+        DrawArtPictureRect(static_cast<gArtSet*>(img), x, y, z, width, height, frame, -1);
     }
 }
 
 void fn_802C5334(void* img, int frame, f32 x, f32 y, f32 unusedZ,
                  f32 width, f32 height, f32 left, f32 top, f32 right, f32 bottom) {
     if (img) {
-        fn_80235758(static_cast<gArtSet*>(img), frame, x, y, width, height,
+        DrawCroppedPicture(static_cast<gArtSet*>(img), frame, x, y, width, height,
                      left, top, right, bottom, -1);
     }
 }

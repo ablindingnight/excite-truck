@@ -8,10 +8,10 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 char* strcpy(char* dst, const char* src);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_801282EC(int align);
-void* fn_801284E8(const char* tag, s32 size);  // MemAlloc
-void fn_80128658(void* p);                     // MemFree
+void DebugPrint(const char* fmt, ...);  // debug print
+void SetMemAlignment(int align);
+void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void MemFreeType1(void* p);                     // MemFree
 }
 
 #include "game/unkstatics16.h"
@@ -52,10 +52,10 @@ struct ScreenDesc {
 extern "C" {
 void* drCreateTexture(TexDesc* desc, const char* name);
 void ReleaseTextureResources(void* tex);
-u8* fn_802D2F78(int* width, int* height);
+u8* GetFramebuffer(int* width, int* height);
 void UpdateFrameBuffer(void);
 
-void fn_802C32B8(int x, int y, u32 color);
+void gxPoint(int x, int y, u32 color);
 void fn_802CED50(int x, int y, int w, int h);
 }
 
@@ -63,16 +63,16 @@ ModuleTag lbl_8055FE68;
 static const u16 lbl_8055FE70 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FE72 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FE74 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-void* lbl_8055FE78;  // font data
-void* lbl_8055FE7C;  // font sheet
-void* lbl_8055FE80;  // font texture
+void* gRomFontData;  // font data
+void* gRomFontSheet;  // font sheet
+void* gRomFontTexture;  // font texture
 
 static inline u8* ClearScreen(void) {
     int height;
     int width;
     width = 0;
     height = 0;
-    u8* pixels = fn_802D2F78(&width, &height);
+    u8* pixels = GetFramebuffer(&width, &height);
     int x;
     int y;
     u8* p;
@@ -109,23 +109,23 @@ static inline void Replace(char* s, char from, char to) {
 extern "C" {
 
 void InitializeRomFont(void) {
-    fn_801282EC(32);
-    lbl_8055FE78 = fn_801284E8("OSFontData", OSGetFontEncode() == 0 ? 0x20120 : 0x120F00);
-    int ok = OSInitFont((OSFontHeader*)lbl_8055FE78);
+    SetMemAlignment(32);
+    gRomFontData = MemAllocType1("OSFontData", OSGetFontEncode() == 0 ? 0x20120 : 0x120F00);
+    int ok = OSInitFont((OSFontHeader*)gRomFontData);
     if (OSGetFontEncode() == 0x120F00) {
-        fn_802E30C8("bootscrn: using SJIS font encoding");
+        DebugPrint("bootscrn: using SJIS font encoding");
     }
     if (!ok) {
-        fn_802E30C8("dr: can't init ROM font!");
-        fn_80128658(lbl_8055FE78);
-        lbl_8055FE78 = NULL;
+        DebugPrint("dr: can't init ROM font!");
+        MemFreeType1(gRomFontData);
+        gRomFontData = NULL;
         return;
     }
     u32 width = 0;
-    lbl_8055FE7C = NULL;
+    gRomFontSheet = NULL;
     u32 x = 0;
     u32 y = 0;
-    OSGetFontTexture("A", &lbl_8055FE7C, &x, &y, &width);
+    OSGetFontTexture("A", &gRomFontSheet, &x, &y, &width);
     TexDesc desc;
     memset(&desc, 0, sizeof(desc));
     desc.unk4 = 1;
@@ -136,17 +136,17 @@ void InitializeRomFont(void) {
     TexImage image;
     memset(&image, 0, sizeof(image));
     image.unk0 = 0;
-    image.data = lbl_8055FE7C;
+    image.data = gRomFontSheet;
     desc.image = &image;
-    lbl_8055FE80 = drCreateTexture(&desc, "rom_tex");
+    gRomFontTexture = drCreateTexture(&desc, "rom_tex");
 }
 
-void fn_802DAE18(void) {
-    if (lbl_8055FE78) {
-        ReleaseTextureResources(lbl_8055FE80);
-        lbl_8055FE80 = NULL;
-        fn_80128658(lbl_8055FE78);
-        lbl_8055FE78 = NULL;
+void FreeRomFont(void) {
+    if (gRomFontData) {
+        ReleaseTextureResources(gRomFontTexture);
+        gRomFontTexture = NULL;
+        MemFreeType1(gRomFontData);
+        gRomFontData = NULL;
     }
 }
 
@@ -202,7 +202,7 @@ void DrawWrappedString(int x, int y, const char* str) {
                 if (level) {
                     u16 c = level * 12 + 16;
                     u16 ia = (c << 8) | 0x80;
-                    fn_802C32B8(col + curX, py, (ia << 16) | ia);
+                    gxPoint(col + curX, py, (ia << 16) | ia);
                 }
             }
         }
@@ -222,20 +222,20 @@ void DisplayMessageCentered(const char* msg) {
 // The boot screen (date/time stamp, version check and the progressive/interlaced dialog): never called in this
 // build, so the compiler drops it but keeps its strings. Body reconstructed from the strings only.
 static void BootScreenUnused(const char* name, int a, int b, int t[6], int dtv, int pro) {  /* Helper name unproven */
-    fn_802E30C8("%s %d %d", name, a, b);
-    fn_802E30C8("%d:%d:%d", t[3], t[4], t[5]);
-    fn_802E30C8("%04d/%02d/%02d   %02d:%02d:%02d", t[0], t[1], t[2], t[3], t[4], t[5]);
-    fn_802E30C8("Do you want to use interlaced mode?");
-    fn_802E30C8("drDoBootScreen");
-    fn_802E30C8("version check...");
-    fn_802E30C8("VERSION CHECK");
-    fn_802E30C8(pro ? "Progressive" : "Interlaced");
-    fn_802E30C8("bootscrn: has DTV cable (old mode %s)...", dtv ? "Progressive" : "Interlaced");
-    fn_802E30C8("dr: interlaced dialog requested!");
-    fn_802E30C8("bootscrn: switching to progressive mode");
-    fn_802E30C8("Screen has been set to progressive mode");
-    fn_802E30C8("bootscrn: switching to interlaced mode");
-    fn_802E30C8("Screen has been set to interlaced mode");
+    DebugPrint("%s %d %d", name, a, b);
+    DebugPrint("%d:%d:%d", t[3], t[4], t[5]);
+    DebugPrint("%04d/%02d/%02d   %02d:%02d:%02d", t[0], t[1], t[2], t[3], t[4], t[5]);
+    DebugPrint("Do you want to use interlaced mode?");
+    DebugPrint("drDoBootScreen");
+    DebugPrint("version check...");
+    DebugPrint("VERSION CHECK");
+    DebugPrint(pro ? "Progressive" : "Interlaced");
+    DebugPrint("bootscrn: has DTV cable (old mode %s)...", dtv ? "Progressive" : "Interlaced");
+    DebugPrint("dr: interlaced dialog requested!");
+    DebugPrint("bootscrn: switching to progressive mode");
+    DebugPrint("Screen has been set to progressive mode");
+    DebugPrint("bootscrn: switching to interlaced mode");
+    DebugPrint("Screen has been set to interlaced mode");
 }
 
 void RenderLoadingScreen(void) {

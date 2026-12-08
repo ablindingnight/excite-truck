@@ -13,20 +13,20 @@ void* operator new(size_t size, const char* tag);
 struct Joint;
 
 extern "C" {
-int fn_802C6FC0(const char* name, int a, int b);  // load a model
+int mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(int model);                        // release a model
-void fn_802C7760(int model, f32* x0, f32* x1, f32* y0, f32* y1, f32* z0, f32* z1);  // bounds
+void GetModelBounds(int model, f32* x0, f32* x1, f32* y0, f32* y1, f32* z0, f32* z1);  // bounds
 void fn_802C744C(int model, const ValMatrix* m);
-void fn_802C70AC(int model, const ValMatrix* m, int a, int b);
+void DrawModelMasked(int model, const ValMatrix* m, int a, int b);
 int fn_802C7A34(int a, const ValVec3* v, int n);
-Joint* fn_801E3004(int model, const char* name, int flags);
-Joint* fn_801E31D8(Joint* parent, const char* name, int flags);
-void fn_801E323C(Joint* j);
+Joint* CreateJoint(int model, const char* name, int flags);
+Joint* CreateChildJoint(Joint* parent, const char* name, int flags);
+void FreeJoint(Joint* j);
 void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root);
-void fn_801E34E4(const Joint* j, const ValMatrix* root);
-int fn_801E3534(const Joint* j);
-void fn_801E353C(Joint* j, f32 angle);
-void fn_801E35D4(Joint* j, const Mat3* r);
+void DrawJointModel(const Joint* j, const ValMatrix* root);
+int GetJointInstance(const Joint* j);
+void SetJointRotationZ(Joint* j, f32 angle);
+void SetJointRotation(Joint* j, const Mat3* r);
 f32 GetTireRadius(void* w);
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
@@ -105,7 +105,7 @@ ModuleTag lbl_8055EBD8;
 extern "C" {
 
 // A model's height (0.1 when there is none).
-f32 fn_801EF190(int model) {
+f32 GetModelHeight(int model) {
     if (model == -1) {
         return 0.1f;
     }
@@ -115,7 +115,7 @@ f32 fn_801EF190(int model) {
     f32 x1;
     f32 y1 = 0.0f;
     f32 z1;
-    fn_802C7760(model, &x0, &x1, &y0, &y1, &z0, &z1);
+    GetModelBounds(model, &x0, &x1, &y0, &y1, &z0, &z1);
     return y1 - y0;
 }
 
@@ -128,44 +128,44 @@ extern "C" {
 XraySusp* InitializeXraySuspension(XraySusp* x, const char* model) {
     XrayContext*& ctx = x->ctx;
     ctx = new ("xray_context") XrayContext;
-    ctx->model = fn_802C6FC0(model, 0, 0);
+    ctx->model = mrModelLoad(model, 0, 0);
     ctx->sides[0].side = -1.0f;
-    ctx->sides[0].hub = fn_802C6FC0("spin_l.mod", 0, 0);
-    ctx->sides[1].hub = fn_802C6FC0("spin_r.mod", 0, 0);
-    ctx->sides[0].mountU = fn_801E3004(ctx->model, "mount_ul", -1);
-    ctx->sides[0].mountL = fn_801E3004(ctx->model, "mount_ll", -1);
-    ctx->sides[0].shaft = fn_801E31D8(ctx->sides[0].mountL, "shaft", -1);
-    ctx->sides[0].spring = fn_801E31D8(ctx->sides[0].mountL, "spring", -1);
-    ctx->sides[0].shock = fn_801E3004(ctx->model, "shock_ul", -1);
-    ctx->sides[0].springEnd = fn_801E3004(ctx->model, "springl", -1);
-    ctx->sides[0].springLen = fn_801EF190(fn_801E3534(ctx->sides[0].spring));
+    ctx->sides[0].hub = mrModelLoad("spin_l.mod", 0, 0);
+    ctx->sides[1].hub = mrModelLoad("spin_r.mod", 0, 0);
+    ctx->sides[0].mountU = CreateJoint(ctx->model, "mount_ul", -1);
+    ctx->sides[0].mountL = CreateJoint(ctx->model, "mount_ll", -1);
+    ctx->sides[0].shaft = CreateChildJoint(ctx->sides[0].mountL, "shaft", -1);
+    ctx->sides[0].spring = CreateChildJoint(ctx->sides[0].mountL, "spring", -1);
+    ctx->sides[0].shock = CreateJoint(ctx->model, "shock_ul", -1);
+    ctx->sides[0].springEnd = CreateJoint(ctx->model, "springl", -1);
+    ctx->sides[0].springLen = GetModelHeight(GetJointInstance(ctx->sides[0].spring));
     ctx->sides[1].side = 1.0f;
-    ctx->sides[1].mountU = fn_801E3004(ctx->model, "mount_ur", -1);
-    ctx->sides[1].mountL = fn_801E3004(ctx->model, "mount_lr", -1);
-    ctx->sides[1].shaft = fn_801E31D8(ctx->sides[1].mountL, "shaft", -1);
-    ctx->sides[1].spring = fn_801E31D8(ctx->sides[1].mountL, "spring", -1);
-    ctx->sides[1].shock = fn_801E3004(ctx->model, "shock_ur", -1);
-    ctx->sides[1].springEnd = fn_801E3004(ctx->model, "springr", -1);
-    ctx->sides[1].springLen = fn_801EF190(fn_801E3534(ctx->sides[1].spring));
+    ctx->sides[1].mountU = CreateJoint(ctx->model, "mount_ur", -1);
+    ctx->sides[1].mountL = CreateJoint(ctx->model, "mount_lr", -1);
+    ctx->sides[1].shaft = CreateChildJoint(ctx->sides[1].mountL, "shaft", -1);
+    ctx->sides[1].spring = CreateChildJoint(ctx->sides[1].mountL, "spring", -1);
+    ctx->sides[1].shock = CreateJoint(ctx->model, "shock_ur", -1);
+    ctx->sides[1].springEnd = CreateJoint(ctx->model, "springr", -1);
+    ctx->sides[1].springLen = GetModelHeight(GetJointInstance(ctx->sides[1].spring));
     return x;
 }
 
 XraySusp* fn_801EF428(XraySusp* x, int del) {
     if (x) {
         XrayContext*& ctx = x->ctx;
-    fn_801E323C(ctx->sides[0].mountU);
-    fn_801E323C(ctx->sides[0].mountL);
-    fn_801E323C(ctx->sides[0].shaft);
-    fn_801E323C(ctx->sides[0].spring);
-    fn_801E323C(ctx->sides[0].shock);
-    fn_801E323C(ctx->sides[0].springEnd);
+    FreeJoint(ctx->sides[0].mountU);
+    FreeJoint(ctx->sides[0].mountL);
+    FreeJoint(ctx->sides[0].shaft);
+    FreeJoint(ctx->sides[0].spring);
+    FreeJoint(ctx->sides[0].shock);
+    FreeJoint(ctx->sides[0].springEnd);
     mrModelUnload(ctx->sides[0].hub);
-    fn_801E323C(ctx->sides[1].mountU);
-    fn_801E323C(ctx->sides[1].mountL);
-    fn_801E323C(ctx->sides[1].shaft);
-    fn_801E323C(ctx->sides[1].spring);
-    fn_801E323C(ctx->sides[1].shock);
-    fn_801E323C(ctx->sides[1].springEnd);
+    FreeJoint(ctx->sides[1].mountU);
+    FreeJoint(ctx->sides[1].mountL);
+    FreeJoint(ctx->sides[1].shaft);
+    FreeJoint(ctx->sides[1].spring);
+    FreeJoint(ctx->sides[1].shock);
+    FreeJoint(ctx->sides[1].springEnd);
     mrModelUnload(ctx->sides[1].hub);
     mrModelUnload(ctx->model);
     delete ctx;
@@ -223,21 +223,21 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
     Sub(&d, &p, &q);
     PSVECNormalize((const Vec*)&d, (Vec*)&d);
     f32 a = Atan2F(PSVECDotProduct((const Vec*)&d, (const Vec*)&root->basis[1]), s->side * PSVECDotProduct((const Vec*)&d, (const Vec*)&root->basis[0]));
-    fn_801E353C(s->mountU, s->side * a - s->side * quarter);
+    SetJointRotationZ(s->mountU, s->side * a - s->side * quarter);
     TAddS(&p, &w.origin, &w.basis[1], -0.2f);
     GetJointWorldPosition(&q, s->mountL, root);
     Sub(&d, &p, &q);
     PSVECNormalize((const Vec*)&d, (Vec*)&d);
     a = (f32)atan2(PSVECDotProduct((const Vec*)&d, (const Vec*)&root->basis[1]), s->side * PSVECDotProduct((const Vec*)&d, (const Vec*)&root->basis[0]));
     f32 lower = s->side * a;
-    fn_801E353C(s->mountL, lower);
+    SetJointRotationZ(s->mountL, lower);
     GetJointWorldPosition(&q, s->shaft, root);
     GetJointWorldPosition(&p, s->shock, root);
     Sub(&d, &p, &q);
     PSVECNormalize((const Vec*)&d, (Vec*)&d);
     f32 shock = -s->side * (f32)atan2(s->side * PSVECDotProduct((const Vec*)&d, (const Vec*)&root->basis[0]), PSVECDotProduct((const Vec*)&d, (const Vec*)&root->basis[1]));
-    fn_801E353C(s->shaft, shock - lower);
-    fn_801E353C(s->shock, shock);
+    SetJointRotationZ(s->shaft, shock - lower);
+    SetJointRotationZ(s->shock, shock);
     GetJointWorldPosition(&q, s->spring, root);
     GetJointWorldPosition(&p, s->springEnd, root);
     Sub(&d, &p, &q);
@@ -267,12 +267,12 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
     Mat3* ps = &scale;
     Mat3* pm = &m;
     Mul(pm, ps, pr);
-    fn_801E35D4(s->spring, &m);
-    fn_801E34E4(s->mountU, root);
-    fn_801E34E4(s->mountL, root);
-    fn_801E34E4(s->shaft, root);
-    fn_801E34E4(s->spring, root);
-    fn_801E34E4(s->shock, root);
+    SetJointRotation(s->spring, &m);
+    DrawJointModel(s->mountU, root);
+    DrawJointModel(s->mountL, root);
+    DrawJointModel(s->shaft, root);
+    DrawJointModel(s->spring, root);
+    DrawJointModel(s->shock, root);
 }
 
 }  // extern "C"
@@ -303,7 +303,7 @@ extern "C" void fn_801EFC90(XraySusp* x, const ValMatrix* carMtx, void** __restr
     ends[1].x = -half;
     ends[1].y = 0.0f;
     ends[1].z = 0.0f;
-    fn_802C70AC(ctx->model, &m, fn_802C7A34(1, ends, 2), -1);
+    DrawModelMasked(ctx->model, &m, fn_802C7A34(1, ends, 2), -1);
     UpdateWheelSuspension(&ctx->sides[0], &left, &((XrayWheel*)wheels[0])->mtx);
     UpdateWheelSuspension(&ctx->sides[1], &right, &((XrayWheel*)wheels[1])->mtx);
 }

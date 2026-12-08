@@ -49,9 +49,9 @@ struct TNode {
 };
 
 extern "C" {
-TCam* fn_802C86DC(void);
+TCam* GetCameraMatrix(void);
 void fn_802C7730(TFrame* f);
-void fn_802C7040(void* model);
+void mrModelDraw(void* model);
 void* fn_802CAC28(const char* name, int a);
 void gxForgetTexture(void* tex);
 }
@@ -369,12 +369,12 @@ void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);
 
 extern "C" {
-void fn_801C0E60(TVec* out, const f32* a, const f32* b);
+void SubtractVec3(TVec* out, const f32* a, const f32* b);
 void CopyMatrix34(TMtx* m, TCam* c);
-u32 fn_80144C68(int r, int g, int b, int a);
+u32 PackRgba(int r, int g, int b, int a);
 void fn_80144DAC(f32* dst, const f32* src);
-void fn_801BFD34(void* vtx, const PlainRVec3& p, TMtx* m);
-void fn_802C8BD0(void* tex);
+void TransformPointByMtx(void* vtx, const PlainRVec3& p, TMtx* m);
+void BeginTexturedDrawWorld(void* tex);
 void fn_802C8DB8(void* vtx, int n, u16* idx, int ni);
 void fn_802C8D74(void);
 double atan2(double y, double x);
@@ -384,30 +384,30 @@ double sin(double x);
 double sqrt(double x);
 double fmod(double x, double y);
 f32 fn_801E8738(int view);
-void fn_802C70AC(void* model, void* mtx, s32 a, u32 mask);
+void DrawModelMasked(void* model, void* mtx, s32 a, u32 mask);
 void fn_802C9994(u32 color);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
-s32* fn_801E1F44(void);
-void fn_802923C4(u32 color);
-void fn_802C9A1C(TVec* dir);
-void fn_8029231C(f32* dir);
-void fn_802C9950(u32 color);
+s32* GetWeatherDef(void);
+void SetSunColor(u32 color);
+void SetRenderLightDirection(TVec* dir);
+void SetSunFlareDirection(f32* dir);
+void SetRenderAmbientColor(u32 color);
 void SetShadowColor(u32 color);
-void fn_802923EC(f32 v);
+void SetSunFlareIntensity(f32 v);
 void SetFogColor(u32 color);
-f32 fn_801E7E18(void);
+f32 GetWorldTime(void);
 void fn_802C744C(void* model, TMtx* m);
-void fn_802CD320(void* scene, TrackInst* inst);
+void AddMListObject(void* scene, TrackInst* inst);
 void fn_802CD33C(void* a, int b, int c);
-f32 fn_802C88D4(const void* p);
-void fn_802C9900(f32 a);
+f32 GetDistanceToCamera(const void* p);
+void SetDrawAlpha(f32 a);
 void fn_802C9904(void);
-void fn_802C77F0(void* model, f32* bounds);
-ValueNode* fn_802AE414(void* data);
+void GetModelBox(void* model, f32* bounds);
+ValueNode* FindTrackEffectNode(void* data);
 void UpdateMatrixSlot(void* ctx, s32 id, TMtx* m);
 int IsVisibleAtIndex(void* ctx, s32 id);
-void fn_802CDAFC(void* ctx, s32 id);
+void HideMListPiece(void* ctx, s32 id);
 void* fn_802C7A3C(f32 u, f32 v, f32 w);
 extern u16 lbl_802F9B20[6];
 }
@@ -433,7 +433,7 @@ void fn_801F3E60(void);
 
 // Billboard frame facing the camera, upright.
 void CalculateBillboardFrame(TFrame* f) {
-    TCam* cam = fn_802C86DC();
+    TCam* cam = GetCameraMatrix();
     f->y.x = 0.0f;
     f->y.y = 1.0f;
     f->y.z = 0.0f;
@@ -454,7 +454,7 @@ u8* fn_801F1CE8(TObj* o) { return (u8*)&o->d2C; }
 // Whether the data's normal faces away from the camera.
 int IsFaceFacingCamera(const PlainValMatrix* d) {
     PVec v;
-    TCam* cam = fn_802C86DC();
+    TCam* cam = GetCameraMatrix();
     f32 x = d->origin.x;
     f32 y = d->origin.y;
     f32 z = d->origin.z;
@@ -472,7 +472,7 @@ TrackMod* CreateAxisFacingTrackModifier(void) { return new ("AxisFacing") AxisFa
 
 TrackMod* CreateSkyTrackModifier(void) { return new ("Sky") SkyTMH; }
 
-TrackMod* fn_801F1EA8(void) { return new ("Sun") SunTMH; }
+TrackMod* CreateSunTMH(void) { return new ("Sun") SunTMH; }
 
 TrackMod* CreateAmbientColorModifier(void) { return new ("AmbientColor") AmbientColorTMH; }
 
@@ -521,7 +521,7 @@ GenericTMH::~GenericTMH(void) {}
 
 void GenericTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
-        fn_802C7040(list->model);
+        mrModelDraw(list->model);
     }
 }
 
@@ -531,7 +531,7 @@ void AxisFacingTMH::DrawTree(TNode* tree) {
     fn_802C7730(&f);
     if (tree) {
         fn_801F2570(tree->left);
-        fn_802C7040(tree->obj->model);
+        mrModelDraw(tree->obj->model);
         fn_801F2570(tree->right);
     }
 }
@@ -539,7 +539,7 @@ void AxisFacingTMH::DrawTree(TNode* tree) {
 extern "C" inline void fn_801F2570(TNode* n) {
     if (n) {
         fn_801F2570(n->left);
-        fn_802C7040(n->obj->model);
+        mrModelDraw(n->obj->model);
         fn_801F2570(n->right);
     }
 }
@@ -549,7 +549,7 @@ void AxisFacingTMH::Draw(TObj* list) {
     CalculateBillboardFrame(&f);
     fn_802C7730(&f);
     for (; list; list = list->next) {
-        fn_802C7040(list->model);
+        mrModelDraw(list->model);
     }
 }
 
@@ -558,7 +558,7 @@ void PointFacingTMH::Draw(TObj* list) {
     CalculateBillboardFrame(&f);
     fn_802C7730(&f);
     for (; list; list = list->next) {
-        fn_802C7040(list->model);
+        mrModelDraw(list->model);
     }
 }
 
@@ -571,7 +571,7 @@ static inline int FaceSeg(TObj* o, f32*& pos, TCam* cam) {
     TVec dir;
     int seg;
     pos = o->pos;
-    fn_801C0E60(&dir, pos, cam->pos);
+    SubtractVec3(&dir, pos, cam->pos);
     fn_801F3198(&dir);
     seg = (int)(32.0f * (-fn_801F3174(dir.x, dir.z) / 6.2831855f));
     if (seg < 0) {
@@ -583,7 +583,7 @@ static inline int FaceSeg(TObj* o, f32*& pos, TCam* cam) {
 // One facing sprite (inline member, name unproven). Its corner and base vectors are VPos temporaries passed by
 // reference; as the loop body of an inline, their slots ascend in construction order as in retail.
 inline void MultiFacingTMH::DrawFacing(TObj* o) {
-    TCam* cam = fn_802C86DC();
+    TCam* cam = GetCameraMatrix();
     TVtx base;
     TMtx m;
     TVtx v[4];
@@ -601,7 +601,7 @@ inline void MultiFacingTMH::DrawFacing(TObj* o) {
     CopyVector3Components(&base.pos.x, VPos(0.0f, 0.0f, 0.0f));
     base.u = u0;
     base.v = v0;
-    base.color = fn_80144C68(0xFF, 0xFF, 0xFF, 0xFF);
+    base.color = PackRgba(0xFF, 0xFF, 0xFF, 0xFF);
     fn_801F3124(&v[0], &base);
     fn_801F3124(&v[1], &base);
     fn_801F3124(&v[2], &base);
@@ -613,11 +613,11 @@ inline void MultiFacingTMH::DrawFacing(TObj* o) {
     v[2].v = v1;
     CopyMatrix34(&m, cam);
     fn_80144DAC(m.t, pos);
-    fn_801BFD34(&v[0], VPos(-0.5f, 1.0f, 0.0f), &m);
-    fn_801BFD34(&v[1], VPos(0.5f, 1.0f, 0.0f), &m);
-    fn_801BFD34(&v[2], VPos(-0.5f, -1.0f, 0.0f), &m);
-    fn_801BFD34(&v[3], VPos(0.5f, -1.0f, 0.0f), &m);
-    fn_802C8BD0(tex);
+    TransformPointByMtx(&v[0], VPos(-0.5f, 1.0f, 0.0f), &m);
+    TransformPointByMtx(&v[1], VPos(0.5f, 1.0f, 0.0f), &m);
+    TransformPointByMtx(&v[2], VPos(-0.5f, -1.0f, 0.0f), &m);
+    TransformPointByMtx(&v[3], VPos(0.5f, -1.0f, 0.0f), &m);
+    BeginTexturedDrawWorld(tex);
     fn_802C8DB8(v, 4, idx, 6);
     fn_802C8D74();
 }
@@ -660,7 +660,7 @@ void SkyTMH::Draw(TObj* list) {
     f32 d;
     visible = 0;
     if (obj && mode) {
-        cam = fn_802C86DC();
+        cam = GetCameraMatrix();
         u32 mask;
         mtx.t[0] = cam->pos[0];
         mtx.t[1] = cam->pos[1];
@@ -683,7 +683,7 @@ void SkyTMH::Draw(TObj* list) {
             visible = 32;
             mask = -1;
         }
-        fn_802C70AC(obj->model, &mtx, -1, mask);
+        DrawModelMasked(obj->model, &mtx, -1, mask);
     }
 }
 
@@ -711,30 +711,30 @@ inline void SunTMH::Apply(void) {
     f32 ny;
     f32 h;
     Default();
-    if (*fn_801E1F44() == 1) {
+    if (*GetWeatherDef() == 1) {
         color = 0x75889B;
         dir[0] = 0.0f;
         dir[1] = 100.0f;
         dir[2] = 30.0f;
     }
     fn_802C9994(color);
-    fn_802923C4(color);
+    SetSunColor(color);
     NegInto(&d, dir, -1.0f);
     PSVECNormalize((const Vec*)&d, (Vec*)&d);
     h = sqrt(Sq(d.x) + Sq(d.z));
     f32 yy = d.y;
     ny = -yy;
     if ((f32)atan(ny / h) < lbl_8055EC04) {
-        fn_802E30C8("trackmod: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(ny / h) / 3.1415927f,
+        DebugPrint("trackmod: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(ny / h) / 3.1415927f,
                     180.0f * lbl_8055EC04 / 3.1415927f);
         d.x *= (f32)cos(lbl_8055EC04) / h;
         d.y = -(f32)sin(lbl_8055EC04);
         d.z *= (f32)cos(lbl_8055EC04) / h;
     }
     ny = -d.y;
-    fn_802E30C8("suntmh: sun envmap coords are %.3f %.3f", 0.5f + 0.28901735f * -d.x / (1.0f + ny),
+    DebugPrint("suntmh: sun envmap coords are %.3f %.3f", 0.5f + 0.28901735f * -d.x / (1.0f + ny),
                 0.5f + 0.28901735f * -d.z / (1.0f + ny));
-    fn_802C9A1C((TVec*)&d);
+    SetRenderLightDirection((TVec*)&d);
 }
 
 /* Helper name unproven */
@@ -744,11 +744,11 @@ inline void SunTMH::Default(void) {
         dir[0] = 0.0f;
         dir[1] = 250.0f;
         dir[2] = -150.0f;
-        fn_802E30C8("trackmod: track has no sun, making one up.");
+        DebugPrint("trackmod: track has no sun, making one up.");
     }
 }
 
-inline void SunTMH::Draw(TObj* list) { fn_8029231C(dir); }
+inline void SunTMH::Draw(TObj* list) { SetSunFlareDirection(dir); }
 
 inline AmbientColorTMH::~AmbientColorTMH(void) {}
 
@@ -759,10 +759,10 @@ inline void AmbientColorTMH::Init(TObj* o) {
 }
 
 inline void AmbientColorTMH::Apply(void) {
-    if (*fn_801E1F44() == 1) {
-        fn_802C9950(0xFF646464);
+    if (*GetWeatherDef() == 1) {
+        SetRenderAmbientColor(0xFF646464);
     } else {
-        fn_802C9950(0xFF909090);
+        SetRenderAmbientColor(0xFF909090);
     }
 }
 
@@ -812,9 +812,9 @@ inline void SunIntensityTMH::Init(TObj* o) {
 
 inline void SunIntensityTMH::Apply(void) {
     if (set) {
-        fn_802923EC(value);
+        SetSunFlareIntensity(value);
     } else {
-        fn_802923EC(1.0f);
+        SetSunFlareIntensity(1.0f);
     }
 }
 
@@ -859,7 +859,7 @@ inline void RotatorTMH::Swap(TObj* o) {
 
 inline void RotatorTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
-        f32 a = list->d30 * fn_801E7E18();
+        f32 a = list->d30 * GetWorldTime();
         CamFrame34 m;
         Mat3RotY((Mat3*)&m.rot, a);
         Mat3Mul((Mat3*)&m.rot, (Mat3*)&m.rot, &list->rot);
@@ -877,7 +877,7 @@ inline void RotatorTMH::Add(void* scene, const TObj* o, s32 id) {
     if (!list) {
         RotList* nl = new ("mlro") RotList;
         list = nl;
-        fn_802CD320(scene, nl);
+        AddMListObject(scene, nl);
     }
     l = list;
     speed = o->d30;
@@ -937,10 +937,10 @@ inline void XFaderTMH::Draw(TObj* list) {
         s32 i = list->slot;
         if (i >= 0 && i < 48) {
             XFader* f = &faders[i];
-            f32 d = fn_802C88D4(f);
+            f32 d = GetDistanceToCamera(f);
             if (d > f->start) {
-                fn_802C9900(Clamp01(f->scale * (d - f->start)));
-                fn_802C7040(f->model);
+                SetDrawAlpha(Clamp01(f->scale * (d - f->start)));
+                mrModelDraw(f->model);
                 fn_802C9904();
             }
         }
@@ -961,7 +961,7 @@ inline void XFaderTMH::Add(void* scene, const TObj* __restrict o, s32 id) {
         fn_802E317C("trackmod: exceeded xfader limit!");
     }
     f = &l->fades[l->count];
-    fn_802C77F0(o->model, b);
+    GetModelBox(o->model, b);
     f->pos[0] = o->pos[0] + MidOf(b[0], b[1], 0.5f);
     f->pos[1] = o->pos[1] + MidOf(b[2], b[3], 0.5f);
     f->pos[2] = o->pos[2] + MidOf(b[4], b[5], 0.5f);
@@ -977,7 +977,7 @@ inline XFadeList* XFaderTMH::List(void* scene) {
     if (!list) {
         XFadeList* nl = new ("xfaderMLO") XFadeList;
         list = nl;
-        fn_802CD320(scene, nl);
+        AddMListObject(scene, nl);
     }
     return list;
 }
@@ -1019,7 +1019,7 @@ inline void ScrollingTMH::Add(void* scene, const TObj* o, s32 id) {
     if (!list) {
         ScrollList* nl = new ("ScrollingMLO") ScrollList;
         list = nl;
-        fn_802CD320(scene, nl);
+        AddMListObject(scene, nl);
     }
     l = list;
     s = &l->scrolls[l->count];
@@ -1027,7 +1027,7 @@ inline void ScrollingTMH::Add(void* scene, const TObj* o, s32 id) {
     s->id = id;
     s->u = 0.0f;
     s->v = 0.0f;
-    vn = fn_802AE414(data);
+    vn = FindTrackEffectNode(data);
     if (vn) {
         s->u = vn->GetReal("u_speed");
         s->v = vn->GetReal("v_speed");
@@ -1041,14 +1041,14 @@ inline void FacingTestTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
         void* model = list->model;
         if (IsFaceFacingCamera((const PlainValMatrix*)&list->d2C)) {
-            fn_802C7040(model);
+            mrModelDraw(model);
         }
     }
 }
 
 inline void FacingTestTMH::Add(void* scene, const TObj* o, s32 id) {
     u8* data = (u8*)&o->d2C;
-    fn_802CD320(scene, new ("mlfto") FacingTestInst(data, id));
+    AddMListObject(scene, new ("mlfto") FacingTestInst(data, id));
 }
 
 inline RotList::~RotList(void) { delete[] rots; }
@@ -1092,7 +1092,7 @@ inline void RotList::Update(void* ctx) {
         TMtx m;
         f32 c;
         f32 s;
-        f32 a = r->speed * fn_801E7E18();
+        f32 a = r->speed * GetWorldTime();
         c = cos(a);
         s = sin(a);
         m.r.m[0][0] = c;
@@ -1116,10 +1116,10 @@ inline void XFadeList::Update(void* ctx) {}
 
 inline void XFadeList::DrawFade(XFade** vis, int i) {
     XFade* f = vis[i];
-    f32 d = fn_802C88D4(f);
+    f32 d = GetDistanceToCamera(f);
     if (d > f->start) {
-        fn_802C9900(Clamp01(f->scale * (d - f->start)));
-        fn_802C7040(f->model);
+        SetDrawAlpha(Clamp01(f->scale * (d - f->start)));
+        mrModelDraw(f->model);
         fn_802C9904();
     }
 }
@@ -1147,7 +1147,7 @@ inline void ScrollList::Update(void* ctx) {}
 inline void ScrollList::Draw2(void* ctx) {
     f32 uv[2];
     f32 m[4][3];
-    f32 t = fn_801E7E18();
+    f32 t = GetWorldTime();
     f32 zero = 0.0f;
     f32 one = 1.0f;
     m[0][1] = zero;
@@ -1169,14 +1169,14 @@ inline void ScrollList::Draw2(void* ctx) {
             uv[1] = v * t;
             uv[0] = u * t;
             f32 fv = fmod(uv[1], 1.0);
-            fn_802C70AC(scrolls[i].model, (f32*)m, (s32)fn_802C7A3C(fmod(uv[0], 1.0), fv, 100000.0f), -1);
+            DrawModelMasked(scrolls[i].model, (f32*)m, (s32)fn_802C7A3C(fmod(uv[0], 1.0), fv, 100000.0f), -1);
         }
     }
 }
 
 inline void FacingTestInst::Update(void* ctx) {
     if (IsVisibleAtIndex(ctx, id) && !IsFaceFacingCamera((const PlainValMatrix*)data)) {
-        fn_802CDAFC(ctx, id);
+        HideMListPiece(ctx, id);
     }
 }
 

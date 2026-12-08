@@ -18,9 +18,9 @@ void* memset(void* dst, int c, u32 n);
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-void* fn_801B60F4(const void* pos, f32 r);                            // grid cell at
+void* GetPhobCell(const void* pos, f32 r);                            // grid cell at
 void RemovePhobFromCell(void* cell, void* body);                             // cell remove
-void fn_801B63E0(void* cell, void* body);                             // cell add
+void AddPhobNodeToCell(void* cell, void* body);                             // cell add
 double sin(double x);
 double cos(double x);
 }
@@ -81,7 +81,7 @@ struct ImpRec {
 ModuleTag lbl_8055E480;
 s32 lbl_8055E488;
 s32 lbl_8055E48C;
-ImpRec* lbl_8055E490;
+ImpRec* gExternalImpulses;
 
 RigidBody::RigidBody(void) {
     cell = 0;
@@ -204,7 +204,7 @@ void RigidBody::AddImpulse(f32 w, const RVec3* v, const RVec3* at) {
 
 static inline ImpRec* AllocImp(void) {
     if (lbl_8055E488 < lbl_8055E48C) {
-        return &lbl_8055E490[lbl_8055E488++];
+        return &gExternalImpulses[lbl_8055E488++];
     }
     return 0;
 }
@@ -546,14 +546,14 @@ void RigidBody::SetState(const RMtx* m, const RVec3* v, const RVec3* w) {
 }
 
 void RigidBody::UpdateCell(void) {
-    void* c = fn_801B60F4(&mtx.pos, radius);
+    void* c = GetPhobCell(&mtx.pos, radius);
     if (c != cell) {
         if (cell) {
             RemovePhobFromCell(cell, this);
         }
         cell = c;
         if (c) {
-            fn_801B63E0(c, this);
+            AddPhobNodeToCell(c, this);
         }
     }
 }
@@ -590,16 +590,16 @@ s32 RigidBody::vf34(RPacket* p) {
 
 void RigidBody::OnHit(const RVec3* f, const RVec3* at, int kind, void* c) { AddForceAt(f, at); }
 
-extern "C" void fn_8017D2CC(int n) {
+extern "C" void AllocExternalImpulseTable(int n) {
     lbl_8055E48C = n;
     lbl_8055E488 = 0;
-    lbl_8055E490 = new ("ext_imp_tab") ImpRec[n];
+    gExternalImpulses = new ("ext_imp_tab") ImpRec[n];
 }
 
 ImpRec::ImpRec(void) {}
 
-extern "C" void fn_8017D334(void) {
+extern "C" void FreeExternalImpulseTable(void) {
     lbl_8055E488 = 0;
     lbl_8055E48C = 0;
-    delete[] lbl_8055E490;
+    delete[] gExternalImpulses;
 }

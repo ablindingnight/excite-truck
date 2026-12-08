@@ -4,10 +4,10 @@
 #include "game/menustate.h"
 
 extern "C" {
-void fn_80214A9C(int i);
-void fn_80214AF0(int i);
-void fn_80214BE4(int i, int dx, int dy);
-f32 fn_80214D48(void);
+void UIHideGroup(int i);
+void UIShowGroup(int i);
+void UIMoveGroup(int i, int dx, int dy);
+f32 GetUIFrameTime(void);
 s32 fn_80221EA8(u8* item);  // the menu item index of a widget
 }
 

@@ -9,14 +9,14 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strcmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+void DebugPrint(const char* fmt, ...);  // debug print
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 int fn_801B89F8(void);   // race over
-int fn_80178CA4(void);   // local players
-int fn_8026A344(int i);  // local player's car
+int GetPhysViewCount(void);   // local players
+int GetCameraTarget(int i);  // local player's car
 int fn_80137C74(void);   // sound output mode
 }
 
@@ -25,7 +25,7 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 GameSound* Create3DSound(const char* name, int cls, void* vel, void* pos);
-Sound2D* fn_80207848(const char* name, int cls);
+Sound2D* CreateSound2D(const char* name, int cls);
 }
 
 
@@ -80,9 +80,9 @@ struct EngineSample {
     f32 level;       // offset 0x30
 };
 
-extern "C" void fn_80209904(void);
+extern "C" void UpdateEngineSoundFade(void);
 
-const char* lbl_8055B4F8 = "Mus68.val";  // default engine sound file
+const char* gDefaultEngineSoundName = "Mus68.val";  // default engine sound file
 f32 lbl_8055B4FC = 0.63f;               // engine volume
 ModuleTag lbl_8055EDB0;
 f32 lbl_8055EDB8;  // engine fade
@@ -97,8 +97,8 @@ public:
         ValueNode* child;
         this->car = car;
         count = 0;
-        ValueTable* table = fn_80131808(
-            car->setup->values->FindChild("EngineNormal")->GetString("engine_sound", lbl_8055B4F8));
+        ValueTable* table = LoadValueTable(
+            car->setup->values->FindChild("EngineNormal")->GetString("engine_sound", gDefaultEngineSoundName));
         ValueNode* global = table->FindChild("global");
         rpmFactor = global->GetFloat("rpm_factor", 1.0f);
         focusVolume = global->GetFloat("focus_volume");
@@ -111,7 +111,7 @@ public:
                 if (this->car->kind != 0x50) {
                     e->snd = Create3DSound(name, 3, this->car->vel, car->pos);
                 } else {
-                    Sound2D* s = fn_80207848(name, 2);
+                    Sound2D* s = CreateSound2D(name, 2);
                     if (s) {
                         if (fn_80137C74() == 2) {
                             if (!(this->car->flags & 3)) {
@@ -126,7 +126,7 @@ public:
                 }
                 e->level = 0.0f;
                 if (!e->snd) {
-                    fn_802E30C8("engsnd: skipping %s", name);
+                    DebugPrint("engsnd: skipping %s", name);
                     count--;
                 } else {
                     e->snd->player = car->player;
@@ -136,7 +136,7 @@ public:
                 }
             }
         }
-        fn_80131818(table);
+        FreeValueTable(table);
         rpm = 0.0f;
         fadeIn = 0.0f;
     }
@@ -158,7 +158,7 @@ public:
 inline void EngineSound::Register(void) {
     if (lbl_8055EDBC == 0) {
         lbl_8055EDB8 = 0.0f;
-        RegisterBackgroundTask(fn_80209904, "engsnd");
+        RegisterBackgroundTask(UpdateEngineSoundFade, "engsnd");
     }
     lbl_8055EDBC++;
 }
@@ -170,9 +170,9 @@ static inline f32 Smooth(f32 a) {
 
 extern "C" {
 
-EngineSound* fn_80209448(Car* car) { return new ("eng_snd") EngineSound(car); }
+EngineSound* CreateEngineSound(Car* car) { return new ("eng_snd") EngineSound(car); }
 
-void fn_80209904(void) {
+void UpdateEngineSoundFade(void) {
     int quiet = 0;
     if (IsLoadingActive() || fn_801B89F8()) {
         quiet = 1;
@@ -191,7 +191,7 @@ EngineSound::~EngineSound(void) {
         delete samples[i].snd;
     }
     if (--lbl_8055EDBC == 0) {
-        RemoveBackgroundFunction(fn_80209904);
+        RemoveBackgroundFunction(UpdateEngineSoundFade);
     }
 }
 
@@ -243,10 +243,10 @@ void EngineSound::Update(int muted) {
     r = rpm;
     t = car->throttle;
     int local = 0;
-    int n = fn_80178CA4();
+    int n = GetPhysViewCount();
     for (int i = 0; i < n; i++) {
         me = car->player;
-        int owner = fn_8026A344(i);
+        int owner = GetCameraTarget(i);
         if (owner == me) {
             local = 1;
             break;

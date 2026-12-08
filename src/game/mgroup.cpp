@@ -20,16 +20,16 @@ extern char kMorphRegion[];
 
 extern "C" {
 int strcmp(const char* a, const char* b);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* fn_80131810(const char* name);  // load value file, quiet
-void fn_80131818(ValueTable* table);
-s32 fn_802C6FC0(const char* name, int a, int b);
+void FreeValueTable(ValueTable* table);
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 inst);
-void fn_802C7040(s32 inst);
-void fn_802C9900(f32 alpha);
+void mrModelDraw(s32 inst);
+void SetDrawAlpha(f32 alpha);
 void fn_802C9904(void);
-void fn_80178DBC(int region, f32 t);
+void SetWorldMorphWeight(int region, f32 t);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -82,7 +82,7 @@ struct ModelRefs : ArrayRef<s32> {
     s32 storage[4];
 };
 
-extern "C" void fn_801D94DC(MorphRegion** head, ValueNode* node, const char* key, ValueTable* regions);
+extern "C" void AddMorphRegions(MorphRegion** head, ValueNode* node, const char* key, ValueTable* regions);
 extern "C" void ClearMorphRegions(MorphRegion** head);
 
 struct MorphGroup {
@@ -97,7 +97,7 @@ struct MorphGroup {
             }
         }
         regions = NULL;
-        fn_801D94DC(&regions, node, kMorphRegion, regionTable);
+        AddMorphRegions(&regions, node, kMorphRegion, regionTable);
         next = NULL;
         t = 0.0f;
     }
@@ -110,7 +110,7 @@ struct MorphGroup {
     MorphGroup* next;      // offset 0x54
 };
 
-extern "C" MorphGroup* fn_801D9260(int i);
+extern "C" MorphGroup* GetMorphGroup(int i);
 
 
 // Models blended by the states of up to two morph groups.
@@ -119,18 +119,18 @@ struct OmlList {
         char groupKey[0x20];
         char modelKey[0x20];
         for (int k = 0; k < groups.cap; k++) {
-            fn_801345D8(groupKey, sizeof(groupKey), kGroupIndexFmt, k);
+            SafeSprintf(groupKey, sizeof(groupKey), kGroupIndexFmt, k);
             int g = node->GetInt(groupKey, -1);
             if (g < 0) {
                 break;
             }
-            MorphGroup* gp = fn_801D9260(g);
+            MorphGroup* gp = GetMorphGroup(g);
             *groups.Next() = gp;
         }
         int n = MinI(1 << groups.count, models.cap);
         for (int k = 0; k < n; k++) {
-            fn_801345D8(modelKey, sizeof(modelKey), kModelNameFmt, k);
-            s32 m = fn_802C6FC0(node->GetValue(modelKey), 0, 0);
+            SafeSprintf(modelKey, sizeof(modelKey), kModelNameFmt, k);
+            s32 m = mrModelLoad(node->GetValue(modelKey), 0, 0);
             *models.Next() = m;
         }
         dirty = 0;
@@ -147,10 +147,10 @@ struct OmlList {
 };
 
 ModuleTag lbl_8055E958;
-s32 lbl_8055E960;            // wlmap model
-OmlList* lbl_8055E964;       // overlay model lists
+s32 gWeightMapModel;            // wlmap model
+OmlList* gOverlayModelLists;       // overlay model lists
 u8 lbl_8055E968;             // groups locked
-MorphGroup* lbl_8055E96C;    // morph groups
+MorphGroup* gMorphGroups;    // morph groups
 
 namespace {
 char kOverlay[] = "oml";
@@ -169,21 +169,21 @@ static char kUnlockedMessage[] = "mgroups are zeroed and unlocked.";
 extern "C" {
 
 // Splits scale over the 2^n combinations of n group weights.
-void fn_801D9120(f32* out, const f32* w, int n, f32 scale) {
+void SplitMorphWeights(f32* out, const f32* w, int n, f32 scale) {
     f32 last = w[n - 1];
     if (n == 1) {
         f32 rest = 1.0f - last;
         out[1] = scale * last;
         out[0] = scale * rest;
     } else {
-        fn_801D9120(out, w, n - 1, scale * (1.0f - last));
-        fn_801D9120(out + (1 << (n - 1)), w, n - 1, scale * last);
+        SplitMorphWeights(out, w, n - 1, scale * (1.0f - last));
+        SplitMorphWeights(out + (1 << (n - 1)), w, n - 1, scale * last);
     }
 }
 
 void LinkGroupsToLists(void) {
-    for (MorphGroup* g = lbl_8055E96C; g; g = g->next) {
-        for (OmlList* l = lbl_8055E964; l; l = l->next) {
+    for (MorphGroup* g = gMorphGroups; g; g = g->next) {
+        for (OmlList* l = gOverlayModelLists; l; l = l->next) {
             if (l->groups.Find(g) != -1) {
                 *g->lists.Next() = l;
             }
@@ -191,34 +191,34 @@ void LinkGroupsToLists(void) {
     }
 }
 
-MorphGroup* fn_801D9260(int i) {
+MorphGroup* GetMorphGroup(int i) {
     MorphGroup* g;
-    for (g = lbl_8055E96C; g && --i >= 0; g = g->next) {
+    for (g = gMorphGroups; g && --i >= 0; g = g->next) {
     }
     return g;
 }
 
 void CreateMorphGroupFromKey(MorphGroup** head, ValueNode* node, const char* key, ValueTable* regions);
-void fn_801D9654(OmlList** head, ValueNode* node, const char* key, int unused);
+void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused);
 
 void LoadMorphAndRegionData(void) {
-    lbl_8055E96C = NULL;
+    gMorphGroups = NULL;
     ValueTable* regions = fn_80131810("mregion.val");
     if (regions) {
         ValueTable* morph = fn_80131810("mmorph.val");
         if (morph) {
-            CreateMorphGroupFromKey(&lbl_8055E96C, morph->FindChild("morph_groups"), "morph_group", regions);
+            CreateMorphGroupFromKey(&gMorphGroups, morph->FindChild("morph_groups"), "morph_group", regions);
             ValueTable* wl = fn_80131810("wlmodels.val");
             if (wl) {
-                fn_801D9654(&lbl_8055E964, wl->FindChild("oml_lists"), kOverlay, 0);
+                LoadOmlLists(&gOverlayModelLists, wl->FindChild("oml_lists"), kOverlay, 0);
                 LinkGroupsToLists();
-                fn_80131818(wl);
+                FreeValueTable(wl);
             }
-            fn_80131818(morph);
+            FreeValueTable(morph);
         }
-        fn_80131818(regions);
+        FreeValueTable(regions);
     }
-    lbl_8055E960 = fn_802C6FC0("wlmap.mod", 0, 0);
+    gWeightMapModel = mrModelLoad("wlmap.mod", 0, 0);
     lbl_8055E968 = 0;
 }
 
@@ -233,7 +233,7 @@ void CreateMorphGroupFromKey(MorphGroup** head, ValueNode* node, const char* key
     }
 }
 
-void fn_801D94DC(MorphRegion** head, ValueNode* node, const char* key, ValueTable* regions) {
+void AddMorphRegions(MorphRegion** head, ValueNode* node, const char* key, ValueTable* regions) {
     ValueNode* child;
     for (int i = 0; (child = node->GetChildAt(i)) != NULL; i++) {
         if (strcmp(child->GetName(), key) == 0) {
@@ -244,7 +244,7 @@ void fn_801D94DC(MorphRegion** head, ValueNode* node, const char* key, ValueTabl
     }
 }
 
-void fn_801D9654(OmlList** head, ValueNode* node, const char* key, int unused) {
+void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused) {
     ValueNode* child;
     for (int i = 0; (child = node->GetChildAt(i)) != NULL; i++) {
         if (strcmp(child->GetName(), key) == 0) {
@@ -269,10 +269,10 @@ extern "C" {
 void DeleteMorphGroups(MorphGroup** head);
 void ClearOmlList(OmlList** head);
 
-void fn_801D9828(void) {
-    mrModelUnload(lbl_8055E960);
-    DeleteMorphGroups(&lbl_8055E96C);
-    ClearOmlList(&lbl_8055E964);
+void UnloadMorphGroups(void) {
+    mrModelUnload(gWeightMapModel);
+    DeleteMorphGroups(&gMorphGroups);
+    ClearOmlList(&gOverlayModelLists);
 }
 
 void DeleteMorphGroups(MorphGroup** head) {
@@ -305,17 +305,17 @@ void ClearOmlList(OmlList** head) {
     *head = NULL;
 }
 
-void fn_801D9AB8(MorphGroup* g, f32 t);
+void SetMorphGroupPosition(MorphGroup* g, f32 t);
 
-void fn_801D9A08(void) {
-    for (MorphGroup* g = lbl_8055E96C; g; g = g->next) {
-        fn_801D9AB8(g, 0.0f);
+void ResetAllMorphGroups(void) {
+    for (MorphGroup* g = gMorphGroups; g; g = g->next) {
+        SetMorphGroupPosition(g, 0.0f);
     }
     lbl_8055E968 = 0;
 }
 
 MorphGroup* FindMorphGroupByName(const char* name) {
-    for (MorphGroup* g = lbl_8055E96C; g; g = g->next) {
+    for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         if (strcmp(name, g->name) == 0) {
             return g;
         }
@@ -323,11 +323,11 @@ MorphGroup* FindMorphGroupByName(const char* name) {
     return NULL;
 }
 
-void fn_801D9AB8(MorphGroup* g, f32 t) {
+void SetMorphGroupPosition(MorphGroup* g, f32 t) {
     if (!lbl_8055E968) {
         g->t = t;
         for (MorphRegion* r = g->regions; r; r = r->next) {
-            fn_80178DBC(r->index, r->start + t * (r->stop - r->start));
+            SetWorldMorphWeight(r->index, r->start + t * (r->stop - r->start));
         }
     }
 }
@@ -341,28 +341,28 @@ int CheckRegionExists(MorphGroup* g, int region) {
     return 0;
 }
 
-void fn_801D9B58(void) {
-    fn_802C7040(lbl_8055E960);
-    for (MorphGroup* g = lbl_8055E96C; g; g = g->next) {
+void DrawMorphGroups(void) {
+    mrModelDraw(gWeightMapModel);
+    for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         if (g->t > 0.0f) {
             for (int i = 0; i < g->lists.count; i++) {
                 g->lists.data[i]->dirty = 1;
             }
         }
     }
-    for (OmlList* l = lbl_8055E964; l; l = l->next) {
+    for (OmlList* l = gOverlayModelLists; l; l = l->next) {
         if (l->dirty) {
             f32 w[2];
             f32 out[4];
             for (int i = 0; i < l->groups.count; i++) {
                 w[i] = l->groups.data[i]->t;
             }
-            fn_801D9120(out, w, l->groups.count, 1.0f);
-            fn_802C9900((0.003921569f > out[0]) ? 0.003921569f : out[0]);
-            fn_802C7040(l->models.data[0]);
+            SplitMorphWeights(out, w, l->groups.count, 1.0f);
+            SetDrawAlpha((0.003921569f > out[0]) ? 0.003921569f : out[0]);
+            mrModelDraw(l->models.data[0]);
             for (int i = 1; i < l->models.count; i++) {
-                fn_802C9900(out[i]);
-                fn_802C7040(l->models.data[i]);
+                SetDrawAlpha(out[i]);
+                mrModelDraw(l->models.data[i]);
             }
             l->dirty = 0;
         }

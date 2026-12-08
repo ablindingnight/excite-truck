@@ -15,15 +15,15 @@ char* strcpy(char* d, const char* s);
 char* strcat(char* d, const char* s);
 int sscanf(const char* s, const char* fmt, ...);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_80129D90(int seed, int lo, int hi);    // random int
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);    // random float
+int RandomIntInRange(int seed, int lo, int hi);    // random int
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);    // random float
 int fn_8027AA48(void);
-void fn_802049DC(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug tweak
-f32 fn_80134B58(const char* key, f32 def);
+void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug tweak
+f32 GetAiTunable(const char* key, f32 def);
 s32 fn_80135108(void);
-void fn_801E879C(void);
+void GetWorldRaceSetup(void);
 }
 
 int GetNumDrivers(void);
@@ -60,14 +60,14 @@ struct StrengthDef {
 #include "game/resext.h"
 
 extern "C" DeityCar* fn_801B2ED0(int i);
-extern "C" ResExt* fn_80138B1C(void* res);
+extern "C" ResExt* FindIdealLineExtType0(void* res);
 
 
 ModuleTag lbl_8055E158;
 u8 lbl_8055E160;  // active
 u8 lbl_8055E161;  // attract mode
-f32 lbl_80559C98 = 1.0f;  // drone speed
-SkillTable lbl_8042F858;
+f32 gDroneSpeed = 1.0f;  // drone speed
+SkillTable gSkillOverrides;
 
 extern "C" {
 
@@ -92,7 +92,7 @@ const char* GetDifficultyName(int i) {
     return names[i];
 }
 
-char* fn_8013A708(char* buf, int lvl, const char* key) {
+char* BuildDifficultyKey(char* buf, int lvl, const char* key) {
     strcpy(buf, GetDifficultyName(lvl));
     strcat(buf, key);
     return buf;
@@ -101,7 +101,7 @@ char* fn_8013A708(char* buf, int lvl, const char* key) {
 int CheckHasKey(ValueNode* t, const char* key) {
     char buf[32];
     for (int i = 0; i < 3; i++) {
-        if (t->Has(fn_8013A708(buf, i, key))) {
+        if (t->Has(BuildDifficultyKey(buf, i, key))) {
             return 1;
         }
     }
@@ -111,7 +111,7 @@ int CheckHasKey(ValueNode* t, const char* key) {
 void fn_8013A7E8(ValueNode* t, const char* key, const char* table) {
     char buf[32];
     for (int i = 0; i < 3; i++) {
-        CheckTableElementExists(t, fn_8013A708(buf, i, key), table);
+        CheckTableElementExists(t, BuildDifficultyKey(buf, i, key), table);
     }
 }
 
@@ -127,7 +127,7 @@ int ReadSpeedFactorRange(V2* out, ValueNode* t, const char* table) {
 f32 InterpolateFloatValue(ValueNode* t, const char* key, int lvl, f32 frac) {
     char lo[32];
     char hi[32];
-    return Lerp(t->GetFloat(fn_8013A708(lo, lvl, key)), t->GetFloat(fn_8013A708(hi, lvl + 1, key)), frac);
+    return Lerp(t->GetFloat(BuildDifficultyKey(lo, lvl, key)), t->GetFloat(BuildDifficultyKey(hi, lvl + 1, key)), frac);
 }
 
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
@@ -144,7 +144,7 @@ int GetSkillRangeValues(V2* out, ValueNode* t, RaceOpts* s, const char* table) {
     return r;
 }
 
-f32 fn_8013AA68(ValueNode* t, const char* key, const char* table, RaceOpts* s) {
+f32 GetSkillTableValue(ValueNode* t, const char* key, const char* table, RaceOpts* s) {
     f32 v = 0.0f;
     if (CheckHasKey(t, key)) {
         s32 lvl;
@@ -165,11 +165,11 @@ void CalculateSkillTableValues(V2* out, RaceOpts* s) {
         !GetSkillRangeValues(out, trk->node, s, "Eve Table")) {
         out->x = 0.05f;
         out->y = 1.5f;
-        fn_802E30C8("skill: !! !! no skill for this contest !! !!");
+        DebugPrint("skill: !! !! no skill for this contest !! !!");
     }
     if (!fn_8027AA48()) {
-        out->x += fn_8013AA68(ev->node, "srd", "Contest Table", s);
-        out->y += fn_8013AA68(ev->node, "sfd", "Contest Table", s);
+        out->x += GetSkillTableValue(ev->node, "srd", "Contest Table", s);
+        out->y += GetSkillTableValue(ev->node, "sfd", "Contest Table", s);
     }
 }
 
@@ -187,15 +187,15 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     s32 n = fn_80135108();
     int nd;
     int i;
-    fn_801E879C();
+    GetWorldRaceSetup();
     if (!ovr) {
         CalculateSkillTableValues(&sk, s);
     } else {
-        fn_802E30C8("skill: override %.2f/%.2f", ovr->y, ovr->x);
+        DebugPrint("skill: override %.2f/%.2f", ovr->y, ovr->x);
         sk = *ovr;
     }
-    lbl_8042F858.rtt = GetRaceTrackSpeedFactor(s);
-    lbl_8042F858.base = sk.y;
+    gSkillOverrides.rtt = GetRaceTrackSpeedFactor(s);
+    gSkillOverrides.base = sk.y;
     int num = GetNumDrivers();
     for (nd = 0; nd < num; nd++) {
         DriverInfo* d = GetDriver(nd);
@@ -206,7 +206,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
         SkillSlot* e = &slots[i];
         e->idx = i;
         e->driver = cars[i];
-        e->score = fn_80129D90(3, -2, 2);
+        e->score = RandomIntInRange(3, -2, 2);
         for (int j = 0; j < nd; j++) {
             if (e->driver == bonus[j].id) {
                 e->score += bonus[j].bonus;
@@ -221,15 +221,15 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     }
     for (i = 0; i < n; i++) {
         f32 t = (f32)i / span;
-        lbl_8042F858.entries[slots[i].idx].start = lbl_8042F858.base - t * sk.x;
+        gSkillOverrides.entries[slots[i].idx].start = gSkillOverrides.base - t * sk.x;
     }
     for (i = 0; i < n; i++) {
-        slots[i].score += fn_80129D90(3, -2, 2);
+        slots[i].score += RandomIntInRange(3, -2, 2);
     }
     qsort(slots, n, sizeof(SkillSlot), CompareSkillSlots);
     for (i = 0; i < n; i++) {
         f32 t = (f32)i / span;
-        lbl_8042F858.entries[slots[i].idx].race = lbl_8042F858.base - t * sk.x;
+        gSkillOverrides.entries[slots[i].idx].race = gSkillOverrides.base - t * sk.x;
     }
     for (i = 0; i < n; i++) {
         SkillSlot* e = &slots[i];
@@ -243,12 +243,12 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
         int idx = e->idx;
         int hasStart = d->node->Has("override_start_skill");
         if (hasStart) {
-            lbl_8042F858.entries[idx].start = sk.y * d->node->GetFloat("override_start_skill");
+            gSkillOverrides.entries[idx].start = sk.y * d->node->GetFloat("override_start_skill");
         }
         if (d->node->Has("override_skill")) {
-            lbl_8042F858.entries[idx].race = sk.y * d->node->GetFloat("override_skill");
+            gSkillOverrides.entries[idx].race = sk.y * d->node->GetFloat("override_skill");
             if (!hasStart) {
-                lbl_8042F858.entries[idx].start = lbl_8042F858.entries[idx].race;
+                gSkillOverrides.entries[idx].start = gSkillOverrides.entries[idx].race;
             }
         }
     }
@@ -262,12 +262,12 @@ void fn_8013B490_cmd(const char* arg) {
     f32 b;
     int on;
     if (sscanf(arg, "set %f %f", &a, &b) == 2) {
-        fn_802E30C8("skill: set to %.2f / %.2f", a, b);
+        DebugPrint("skill: set to %.2f / %.2f", a, b);
     } else if (sscanf(arg, "attract %d", &on) == 1) {
-        fn_802E30C8("skill: attract mode is %s", arg);
+        DebugPrint("skill: attract mode is %s", arg);
     } else {
-        fn_802E30C8("skill: expected \"skill set [speed_factor] [range]\"");
-        fn_802E30C8("OR \"skill attract 0|1\"");
+        DebugPrint("skill: expected \"skill set [speed_factor] [range]\"");
+        DebugPrint("OR \"skill attract 0|1\"");
     }
 }
 
@@ -280,18 +280,18 @@ void SetDroneSpeedSettings(AIGrid* g, void*) {
         cars[i] = g->cars[i].driver;
     }
     InitializeSkillOverrides(0, cars);
-    lbl_80559C98 = 1.0f;
-    fn_802049DC("Drone Speed", &lbl_80559C98, 0.2f, 1.4f, 0.05f);
+    gDroneSpeed = 1.0f;
+    AddTuneFloat("Drone Speed", &gDroneSpeed, 0.2f, 1.4f, 0.05f);
     lbl_8055E160 = 1;
     lbl_8055E161 = 0;
 }
 
 void fn_8013B56C(void) { lbl_8055E160 = 0; }
 
-SkillEntry* GetSkillEntry(int i) { return &lbl_8042F858.entries[i]; }
+SkillEntry* GetSkillEntry(int i) { return &gSkillOverrides.entries[i]; }
 
-f32 fn_8013B590(int car) {
-    ResExt* e = fn_80138B1C(fn_801B2ED0(car)->Line()->line);
+f32 GetCarRaceLineTime(int car) {
+    ResExt* e = FindIdealLineExtType0(fn_801B2ED0(car)->Line()->line);
     if (e) {
         return e->fdata[1];
     }
@@ -300,17 +300,17 @@ f32 fn_8013B590(int car) {
 
 f32 fn_8013B5DC(int car, int seed) {
     SkillEntry* e = GetSkillEntry(car);
-    f32 v = fn_8013B590(car) / e->race;
-    return v + v * fn_80129DC4(seed, -0.005f, 0.005f);
+    f32 v = GetCarRaceLineTime(car) / e->race;
+    return v + v * GetRandomFloatInRange(seed, -0.005f, 0.005f);
 }
 
-f32 fn_8013B650(int car) {
-    f32 bias = fn_80134B58("qualify_bias", 0.0f);
+f32 GetAiQualifyValue(int car) {
+    f32 bias = GetAiTunable("qualify_bias", 0.0f);
     f32 v = fn_8013B5DC(car, 3);
     return v + bias;
 }
 
-void fn_8013B6A4(int car, f32 v) { lbl_8042F858.entries[car].start = lbl_8042F858.entries[car].race = v; }
+void SetAISpeedFactor(int car, f32 v) { gSkillOverrides.entries[car].start = gSkillOverrides.entries[car].race = v; }
 
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
     static const StrengthDef defs[5] = {{0, 0.0f}, {0, 0.5f}, {0, 1.0f}, {1, 0.5f}, {1, 1.0f}};
@@ -330,7 +330,7 @@ f32 fn_8013B744(int car) {
     }
     {
         f32 r = GetSkillEntry(car)->race;
-        return r * lbl_80559C98;
+        return r * gDroneSpeed;
     }
 }
 

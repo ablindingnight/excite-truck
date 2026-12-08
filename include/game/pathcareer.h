@@ -7,11 +7,11 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);
-void fn_802E6BD8(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));
+void DebugPrint(const char* fmt, ...);
+void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));
 void fn_802840F4(void);
 void fn_802840F8(void);
-int fn_802E4A10(void);
+int GetLastKeyChannel(void);
 void fn_80137C84(int a, int b);
 void ShowUnlockedCarsBetweenPoints(s32 a, s32 b, void* list, s32* x);
 void TallyRunAchievements(void);
@@ -231,13 +231,13 @@ public:
 
 extern "C" {
 void fn_8027AF94(Contest* c);
-void fn_8027B288(Bracket* b);
-void fn_8027B60C(Path* p);
+void ClearBracket(Bracket* b);
+void UnloadPath(Path* p);
 }
 
-inline Path::~Path(void) { fn_8027B60C(this); }
+inline Path::~Path(void) { UnloadPath(this); }
 
-inline Bracket::~Bracket(void) { fn_8027B288(this); }
+inline Bracket::~Bracket(void) { ClearBracket(this); }
 
 inline Contest::~Contest(void) { fn_8027AF94(this); }
 
@@ -267,19 +267,19 @@ struct CareerRun {
 
 extern "C" {
 void fn_8027AF94(Contest* c);
-void fn_8027B288(Bracket* b);
-void fn_8027B60C(Path* p);
+void ClearBracket(Bracket* b);
+void UnloadPath(Path* p);
 void InitializeCareerEvents(void);
-void fn_8027B77C(void);
-Path* fn_8027B834(int i);
+void UnloadAllSlotPaths(void);
+Path* GetCareerPath(int i);
 int fn_8027B94C(int i);
 int fn_8027BAB8(IPath* p);
 void fn_8027BCC0(int difficulty, s32* total, s32* max);
 void fn_8027BCC8(int difficulty, s32* total, s32* max);
-void fn_8027BF38(void);
-VehicleList* fn_8025007C(int n);
-int fn_8024DAE0(s32* vehicle, s32* x, int a, VehicleList* list, int b);
-void fn_8023BF4C(CareerRun* r);
+void AddSneakerHighScores(void);
+VehicleList* CreateChassisList(int n);
+int SelectVehicleAndColor(s32* vehicle, s32* x, int a, VehicleList* list, int b);
+void RunEventStart(CareerRun* r);
 int BrowseCareerEvent(s32* sel, IPath* path, CareerResult* res);
 }
 

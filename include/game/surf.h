@@ -22,7 +22,7 @@ struct Surf {
     void* uv;      // offset 0x28
     u32 dlSize;    // offset 0x2C
     void* dl;      // offset 0x30
-    s32 nfacing;   // offset 0x34: facing entries (4 bytes each from 0x38; fn_802D6594 swaps them)
+    s32 nfacing;   // offset 0x34: facing entries (4 bytes each from 0x38; SwapSurfaceFacingData swaps them)
     f32 off0;      // offset 0x38
     f32 off1;      // offset 0x3C
 };

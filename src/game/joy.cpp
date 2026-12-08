@@ -23,10 +23,10 @@ struct KeyMap {
 extern "C" {
 void* memset(void* p, int c, size_t n);
 void UpdateRemoteControllerStatus(void);
-void fn_802E8364(JoyStatus* status, int chan);
+void GetRemoteStatus(JoyStatus* status, int chan);
 int GetControllerConnectionStatus(int chan);
 void fn_802E4800(int key);
-u32 fn_802E2C20(void);
+u32 GetMilliseconds(void);
 void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
 void fn_802E830C(s32* map);
@@ -44,10 +44,10 @@ s32 lbl_8055DFD4;     // owning pad (-1: any)
 
 extern "C" {
 
-void fn_80129400(void) {
+void JoyUpdate(void) {
     UpdateRemoteControllerStatus();
     for (int i = 0; i < 4; i++) {
-        fn_802E8364(&lbl_80422180[i].status, i);
+        GetRemoteStatus(&lbl_80422180[i].status, i);
     }
 }
 
@@ -116,8 +116,8 @@ void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
     }
 }
 
-void fn_8012960C(JoyPad* p) {
-    u32 now = fn_802E2C20();
+void UpdateJoyRepeat(JoyPad* p) {
+    u32 now = GetMilliseconds();
     if (p->changed) {
         s32 delay = p->repeat ? 125 : 250;
         if ((s32)(now - p->lastTime) > delay) {
@@ -131,7 +131,7 @@ void fn_8012960C(JoyPad* p) {
     }
 }
 
-void fn_80129690(JoyPad* p, int chan, KeyMap* m) {
+void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
     int active = 0;
     u16 key;
     if (!m->ownerOnly || lbl_8055DFD4 == -1 || lbl_8055DFD4 == chan) {
@@ -155,12 +155,12 @@ void fn_80129690(JoyPad* p, int chan, KeyMap* m) {
             p->prev[i] = b;
         }
     }
-    fn_8012960C(p);
+    UpdateJoyRepeat(p);
 }
 
-void fn_80129790(void) {
+void JoyInit(void) {
     InitializeWiiControllers();
-    RegisterBackgroundTask(fn_80129400, "JoyUpdate");
+    RegisterBackgroundTask(JoyUpdate, "JoyUpdate");
     InitializeInputConfig();
     lbl_8055DFD0 = 1;
     memset(lbl_804223C0, -1, sizeof(lbl_804223C0));
@@ -179,8 +179,8 @@ int GetButtonState(int chan, int button) {
     return 0;
 }
 
-void fn_80129864(void) {
-    RemoveBackgroundFunction(fn_80129400);
+void JoyShutdown(void) {
+    RemoveBackgroundFunction(JoyUpdate);
     ShutdownWpadControllers();
 }
 
@@ -212,13 +212,13 @@ s32 fn_80129AF4(void) { return lbl_8055DFD4; }
 
 void fn_80129AFC(void) {
     for (int i = 0; i < 4; i++) {
-        fn_80129690(&lbl_80422180[i], i, &lbl_804223A0);
+        UpdateJoyPad(&lbl_80422180[i], i, &lbl_804223A0);
     }
 }
 
 void ProcessPlayerInput(void) {
     for (int i = 0; i < 4; i++) {
-        fn_80129690(&lbl_80422180[i], i, &lbl_80422380);
+        UpdateJoyPad(&lbl_80422180[i], i, &lbl_80422380);
     }
 }
 

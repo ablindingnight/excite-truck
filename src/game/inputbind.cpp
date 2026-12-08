@@ -41,14 +41,14 @@ struct NamePair {
 
 extern "C" {
 u8 fn_802E47F8(int key);
-int fn_802E4A1C(int key);
+int IsKeyDown(int key);
 void fn_80127A84(s32* x, s32* y, s32* buttons);
 int fn_80129AE8(JoyStatus* out, int chan);
 void LoadOptionString(int section, const char* key, char* out, int len);
 void SetOptionString(int section, const char* key, const char* s);
 void fn_802E317C(const char* fmt, ...);
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
 }
 
 // This unit's data, in the target's order (names from the symbol map).
@@ -291,8 +291,8 @@ BindEntry* lbl_8055E5CC;  // the bindable controls
 s32 lbl_8055E5D0;         // how many
 s8 lbl_8055E5D4;          // key codes filled in
 
-static JoyStatus lbl_80435050[4];  // current pads
-static JoyStatus lbl_804351E0[4];  // last frame's
+static JoyStatus gCurrentPads[4];  // current pads
+static JoyStatus gPreviousPads[4];  // last frame's
 static Mouse lbl_80435370;  // current mouse
 static Mouse lbl_8043537C;  // last frame's
 
@@ -357,12 +357,12 @@ extern "C" {
 
 void InitializeInputBindings(void);
 f32 GetJoystickAxisValue(const Binding* b);
-f32 fn_801A85E8(const Binding* b);
-int fn_801A8A10(const Binding* b);
-int fn_801A8E38(const Binding* b);
+f32 GetPrevBindingAxis(const Binding* b);
+int WasBindingPressed(const Binding* b);
+int IsBindingPressed(const Binding* b);
 int fn_801A8EE4(Binding* b);
 int ControlExists(const Binding* b);
-void fn_801A90A4(char* out, int len, Binding* b);
+void GetBindingName(char* out, int len, Binding* b);
 void BindInputToDevice(Binding* b, const char* name);
 void CopyBindingEntry(Binding* b, BindEntry* e);
 BindEntry* FindMatchingBindingEntry(Binding* b);
@@ -428,16 +428,16 @@ void InitializeJoyStatus(int reset) {
     s32 y;
     s32 buttons;
     if (reset) {
-        JoyStatus* p = lbl_80435050;
+        JoyStatus* p = gCurrentPads;
         for (int i = 0; i < 4; i++, p++) {
             memset(p, 0, sizeof(*p));
             fn_80129AE8(p, i);
         }
     }
     fn_80127A84(&x, &y, &buttons);
-    s32 w = lbl_8055CFF0 / 2;
+    s32 w = gScreenWidth / 2;
     lbl_80435370.x = (f32)(x - w) / (f32)w;
-    lbl_80435370.y = (f32)(y - (lbl_8055CFF4 / 2)) / (f32)(lbl_8055CFF4 / 2);
+    lbl_80435370.y = (f32)(y - (gScreenHeight / 2)) / (f32)(gScreenHeight / 2);
     lbl_80435370.b0 = buttons & 1;
     lbl_80435370.b1 = (buttons >> 1) & 1;
     lbl_80435370.b2 = (buttons >> 2) & 1;
@@ -445,18 +445,18 @@ void InitializeJoyStatus(int reset) {
 
 void SaveInputBinding(Binding* b, const char* key, int section) {
     char buf[32] = {0};
-    fn_801A90A4(buf, sizeof(buf), b);
+    GetBindingName(buf, sizeof(buf), b);
     LoadOptionString(section, key, buf, sizeof(buf));
     BindInputToDevice(b, buf);
 }
 
-void fn_801A7A08(Binding* b, const char* key, int section) {
+void SaveBinding(Binding* b, const char* key, int section) {
     char buf[32];
-    fn_801A90A4(buf, sizeof(buf), b);
+    GetBindingName(buf, sizeof(buf), b);
     SetOptionString(section, key, buf);
 }
 
-void fn_801A7A5C(void) {
+void ResetInputBindState(void) {
     lbl_80435370.x = 0.0f;
     lbl_80435370.y = 0.0f;
     lbl_80435370.b2 = 0;
@@ -465,7 +465,7 @@ void fn_801A7A5C(void) {
     InitializeJoyStatus(1);
     InitializeJoyStatus(1);
     for (int i = 0; i < 4; i++) {
-        lbl_804351E0[i] = lbl_80435050[i];
+        gPreviousPads[i] = gCurrentPads[i];
     }
     lbl_8043537C = lbl_80435370;
 }
@@ -480,13 +480,13 @@ int FindValidInputBinding(Binding* out) {
             CopyBindingEntry(&b, &lbl_8055E5CC[i]);
             if (b.type != 5 && b.type != 6) {
                 if (fn_801A8EE4(&b)) {
-                    if (fn_801A8E38(&b) && !fn_801A8A10(&b)) {
+                    if (IsBindingPressed(&b) && !WasBindingPressed(&b)) {
                         *out = b;
                         return 1;
                     }
                 } else {
                     f32 v = GetJoystickAxisValue(&b);
-                    if ((f32)__fabs(fn_801A85E8(&b)) < 0.25 && v > 0.5f) {
+                    if ((f32)__fabs(GetPrevBindingAxis(&b)) < 0.25 && v > 0.5f) {
                         *out = b;
                         return 1;
                     }
@@ -502,7 +502,7 @@ void BindInputKey(const char* key, const char* name, int section) {
     b.pad = 0;
     b.latched = 0;
     BindInputToDevice(&b, name);
-    fn_801A7A08(&b, key, section);
+    SaveBinding(&b, key, section);
 }
 
 void GetBindingText(char* out, int len, Binding* b) {
@@ -526,7 +526,7 @@ f32 GetJoystickAxisValue(const Binding* b) {
     if (!ControlExists(b)) {
         return 0.0f;
     }
-    JoyStatus* p = &lbl_80435050[b->pad];
+    JoyStatus* p = &gCurrentPads[b->pad];
     switch (b->type) {
     case 2:
         switch (b->code) {
@@ -635,48 +635,48 @@ f32 GetJoystickAxisValue(const Binding* b) {
         break;
     case 1:
         if (!lbl_8055E5C8) {
-            return fn_802E4A1C(b->key) ? 1.0f : 0.0f;
+            return IsKeyDown(b->key) ? 1.0f : 0.0f;
         }
         break;
     }
     return 0.0f;
 }
 
-f32 fn_801A85E8(const Binding* b) {
+f32 GetPrevBindingAxis(const Binding* b) {
     if (b->type == 1) {
         return 0.0f;
     }
 
     int pad = b->pad;
-    JoyStatus saved = lbl_80435050[pad];
+    JoyStatus saved = gCurrentPads[pad];
     Mouse m = lbl_80435370;
-    lbl_80435050[pad] = lbl_804351E0[pad];
+    gCurrentPads[pad] = gPreviousPads[pad];
     lbl_80435370 = lbl_8043537C;
     f32 result = GetJoystickAxisValue(b);
-    lbl_80435050[pad] = saved;
+    gCurrentPads[pad] = saved;
     lbl_80435370 = m;
     return result;
 }
 
-int fn_801A8A10(const Binding* b) {
+int WasBindingPressed(const Binding* b) {
     if (b->type == 1) {
         return 0;
     }
 
     int pad = b->pad;
-    JoyStatus saved = lbl_80435050[pad];
+    JoyStatus saved = gCurrentPads[pad];
     Mouse m = lbl_80435370;
-    lbl_80435050[pad] = lbl_804351E0[pad];
+    gCurrentPads[pad] = gPreviousPads[pad];
     lbl_80435370 = lbl_8043537C;
-    int result = fn_801A8E38(b);
-    lbl_80435050[pad] = saved;
+    int result = IsBindingPressed(b);
+    gCurrentPads[pad] = saved;
     lbl_80435370 = m;
     return result;
 }
 
-int fn_801A8E38(const Binding* b) { return GetJoystickAxisValue(b) > 0.2f; }
+int IsBindingPressed(const Binding* b) { return GetJoystickAxisValue(b) > 0.2f; }
 
-int fn_801A8E68(Binding* b) {
+int IsBindingJustPressed(Binding* b) {
     switch (b->type) {
     case 1:
     case 2:
@@ -684,7 +684,7 @@ int fn_801A8E68(Binding* b) {
     case 4:
     case 5:
     case 6:
-        if (fn_801A8E38(b)) {
+        if (IsBindingPressed(b)) {
             if (!b->latched) {
                 b->latched = 1;
                 return 1;
@@ -704,7 +704,7 @@ int fn_801A8EE4(Binding* b) {
 
 int ControlExists(const Binding* b) {
     s32 type = b->type;
-    JoyInfo info = lbl_80435050[b->pad].info;
+    JoyInfo info = gCurrentPads[b->pad].info;
     if (type == 4) {
         return (info.hold >> 15) & 1;
     }
@@ -771,7 +771,7 @@ void fn_801A9050(Binding* b, int i) {
     BindInputToDevice(b, lbl_802F9588[i].name);
 }
 
-void fn_801A90A4(char* out, int len, Binding* b) {
+void GetBindingName(char* out, int len, Binding* b) {
     BindEntry* e = FindMatchingBindingEntry(b);
     if (e) {
         strncpy(out, e->name, len);

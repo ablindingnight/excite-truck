@@ -5,11 +5,11 @@
 #include <revolution/MTX/vec.h>
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_801E9DC4(s16* h);
-int fn_801E9E78(s16* h, ValVec3* pos, ValVec3* normal, void* info);
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
+void DebugPrint(const char* fmt, ...);  // debug print
+void ResetGroundHint(s16* h);
+int GetGroundAt(s16* h, ValVec3* pos, ValVec3* normal, void* info);
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
 extern f32 lbl_8055FC88;  // projection scale
 }
 
@@ -55,14 +55,14 @@ void fn_8020404C(void) {}
 void fn_80204050(void) {}
 
 // Finds the terrain under screen point (sx, sy); returns 0 when there is none.
-int fn_80204054(ValVec3* out, ValVec3* outNormal, s16* hint, const PlainValMatrix* cam, int sx, int sy) {
+int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const PlainValMatrix* cam, int sx, int sy) {
     ValVec3 dir;
     ValVec3 hit;
     ValVec3 normal;
     ValVec3 p;
     u32 info;
     s16 localHint[2];
-    int halfW = lbl_8055CFF0 / 2;
+    int halfW = gScreenWidth / 2;
     f32 depth = halfW / lbl_8055FC88;
     dir.x = cam->basis[2].x * depth;
     dir.y = cam->basis[2].y * depth;
@@ -71,7 +71,7 @@ int fn_80204054(ValVec3* out, ValVec3* outNormal, s16* hint, const PlainValMatri
     dir.x += cam->basis[0].x * dx;
     dir.y += cam->basis[0].y * dx;
     dir.z += cam->basis[0].z * dx;
-    f32 dy = -(f32)(sy - lbl_8055CFF4 / 2);
+    f32 dy = -(f32)(sy - gScreenHeight / 2);
     dir.x += cam->basis[1].x * dy;
     dir.y += cam->basis[1].y * dy;
     dir.z += cam->basis[1].z * dy;
@@ -89,8 +89,8 @@ int fn_80204054(ValVec3* out, ValVec3* outNormal, s16* hint, const PlainValMatri
         p.z = cam->origin.z + dir.z * dist;
         hit = p;
         int back = 0;
-        fn_801E9DC4(hint);
-        fail = !fn_801E9E78(hint, &hit, &normal, &info);
+        ResetGroundHint(hint);
+        fail = !GetGroundAt(hint, &hit, &normal, &info);
         if (!fail) {
             if (hit.y > p.y) {
                 back = 1;
@@ -112,7 +112,7 @@ int fn_80204054(ValVec3* out, ValVec3* outNormal, s16* hint, const PlainValMatri
         }
         if (dist > 1e7f) {
             fail = 1;
-            fn_802E30C8("TERRAIN SYSTEM IS LYING: no terrain is really at %.2f, %.2f", p.x, p.z);
+            DebugPrint("TERRAIN SYSTEM IS LYING: no terrain is really at %.2f, %.2f", p.x, p.z);
             break;
         }
     } while (step > 0.01f);

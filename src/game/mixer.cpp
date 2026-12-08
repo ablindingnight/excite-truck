@@ -9,17 +9,17 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strncmp(const char* a, const char* b, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-s32 fn_802E2C20(void);                   // milliseconds
-int fn_802E9A14(void);                   // sound mode
-void fn_801331C4(int owner, const char* key, f32* value);
+s32 GetMilliseconds(void);                   // milliseconds
+int GetConsoleSoundMode(void);                   // sound mode
+void GetOrSetOptionFloat(int owner, const char* key, f32* value);
 void SetOptionFloatValue(int owner, const char* key, f32 value);
-void fn_801332D0(int owner, const char* key, s32* value);
-void fn_80133348(int owner, const char* key, s32 value);
-int fn_8013365C(const char* name, void (*cb)(void));
-void fn_801336E0(int handle, void (*cb)(void));
-void fn_8020A72C(void);
+void SyncOptionInt(int owner, const char* key, s32* value);
+void SetOptionInt(int owner, const char* key, s32 value);
+int RegisterOptionCallback(const char* name, void (*cb)(void));
+void RemoveOptionCallback(int handle, void (*cb)(void));
+void CreateVoiceSoundMixer(void);
 }
 
 void IdentRegisterCallback(void (*cb)(int, int));
@@ -64,18 +64,18 @@ public:
     virtual ~NullSound(void) {}
     virtual int vf10(void) { return 1; }
     virtual void Play(void) {
-        start = fn_802E2C20();
+        start = GetMilliseconds();
         state = 1;
     }
     virtual void Start(void) {
-        start = fn_802E2C20();
+        start = GetMilliseconds();
         state = 1;
     }
     virtual void Stop(void) { state = 3; }
     virtual void Pause(void) { state = 2; }
     virtual void Resume(void) { state = 1; }
     virtual int State(void) {
-        if (start + 2000 < fn_802E2C20()) {
+        if (start + 2000 < GetMilliseconds()) {
             state = 3;
         }
         return state;
@@ -128,13 +128,13 @@ struct MixerList {
     s32 current;     // offset 0x1C
 };
 
-f32 lbl_8055B4D0 = 1.0f;  // effects volume setting
+f32 gMixerEffectsVolume = 1.0f;  // effects volume setting
 f32 lbl_8055B4D4 = 1.0f;  // effective effects volume
 s32 lbl_8055B4D8 = 1;     // sound mode
-int lbl_8055B4DC = -1;    // settings callback handle
-s32 lbl_8055EDA8;         // quality
-MixerList lbl_80489238;
-VolumeHandles lbl_80489258;
+int gMixerOptionCallback = -1;    // settings callback handle
+s32 gMixerSoundQuality;         // quality
+MixerList gMixerListData;
+VolumeHandles gMixerVolumeHandles;
 LocString lbl_8048929C("Sound:NoSound");
 
 extern "C" {
@@ -143,8 +143,8 @@ void SetEffectsVolume(f32 v);
 void SetSoundOption(s32 q);
 
 f32 ApplyVolumeModifiers(f32 v) {
-    VolumeHandle* h = lbl_80489258.h;
-    for (int i = 0; i < lbl_80489258.count; i++, h++) {
+    VolumeHandle* h = gMixerVolumeHandles.h;
+    for (int i = 0; i < gMixerVolumeHandles.count; i++, h++) {
         if (h->owner) {
             v *= h->volume;
         }
@@ -152,26 +152,26 @@ f32 ApplyVolumeModifiers(f32 v) {
     return v;
 }
 
-void fn_80208A50(void) { lbl_8055B4D4 = ApplyVolumeModifiers(lbl_8055B4D0); }
+void UpdateEffectsVolume(void) { lbl_8055B4D4 = ApplyVolumeModifiers(gMixerEffectsVolume); }
 
 void LoadAudioSettingsFromConfig(void) {
-    fn_801331C4(4, "effects_volume", &lbl_8055B4D0);
-    SetEffectsVolume(lbl_8055B4D0);
-    fn_801332D0(4, "quality", &lbl_8055EDA8);
-    SetSoundOption(lbl_8055EDA8);
+    GetOrSetOptionFloat(4, "effects_volume", &gMixerEffectsVolume);
+    SetEffectsVolume(gMixerEffectsVolume);
+    SyncOptionInt(4, "quality", &gMixerSoundQuality);
+    SetSoundOption(gMixerSoundQuality);
 }
 
 void UpdateSoundVolumes(int ident, int event) {
     f32 v = 1.0f;
     switch (event) {
     case 3:
-        fn_801331C4(ident + 0xC, "player_sfx_vol", &v);
+        GetOrSetOptionFloat(ident + 0xC, "player_sfx_vol", &v);
         SetOptionFloatValue(4, "effects_volume", v);
         SetEffectsVolume(v);
         break;
     case 1:
     case 2:
-        fn_801331C4(4, "effects_volume", &v);
+        GetOrSetOptionFloat(4, "effects_volume", &v);
         SetOptionFloatValue(ident + 0xC, "player_sfx_vol", v);
         break;
     case 0:
@@ -182,7 +182,7 @@ void UpdateSoundVolumes(int ident, int event) {
 }
 
 void InitializeAudioMixer(int create) {
-    switch (fn_802E9A14()) {
+    switch (GetConsoleSoundMode()) {
     default:
     case 1:
         lbl_8055B4D8 = 1;
@@ -194,72 +194,72 @@ void InitializeAudioMixer(int create) {
         lbl_8055B4D8 = 0;
         break;
     }
-    lbl_80489258.count = 0;
+    gMixerVolumeHandles.count = 0;
     if (create) {
-        memset(&lbl_80489238, 0, sizeof(lbl_80489238));
+        memset(&gMixerListData, 0, sizeof(gMixerListData));
         Mixer* m = new ("Null Mixer") NullMixer;
-        lbl_80489238.list[lbl_80489238.count] = m;
-        lbl_80489238.count++;
-        fn_8020A72C();
+        gMixerListData.list[gMixerListData.count] = m;
+        gMixerListData.count++;
+        CreateVoiceSoundMixer();
     }
-    fn_801332D0(4, "mixer", &lbl_80489238.current);
-    if (lbl_80489238.current < 0 || lbl_80489238.current >= lbl_80489238.count) {
-        lbl_80489238.current = 0;
+    SyncOptionInt(4, "mixer", &gMixerListData.current);
+    if (gMixerListData.current < 0 || gMixerListData.current >= gMixerListData.count) {
+        gMixerListData.current = 0;
     }
     SetOptionFloatValue(4, "effects_volume", 1.0f);
     LoadAudioSettingsFromConfig();
-    lbl_8055B4DC = fn_8013365C("Mixer", LoadAudioSettingsFromConfig);
+    gMixerOptionCallback = RegisterOptionCallback("Mixer", LoadAudioSettingsFromConfig);
     IdentRegisterCallback(UpdateSoundVolumes);
 }
 
-s32 fn_80208D3C(void) { return lbl_80489238.count; }
+s32 GetMixerCount(void) { return gMixerListData.count; }
 
-Mixer* GetMixerByIndex(int i) { return lbl_80489238.list[i]; }
+Mixer* GetMixerByIndex(int i) { return gMixerListData.list[i]; }
 
-void SetCurrentSoundOption(s32 i) { lbl_80489238.current = i; }
+void SetCurrentSoundOption(s32 i) { gMixerListData.current = i; }
 
-s32 fn_80208D70(void) { return lbl_80489238.current; }
+s32 GetCurrentMixerIndex(void) { return gMixerListData.current; }
 
-void fn_80208D80(int destroy) {
+void ShutdownMixer(int destroy) {
     Mixer** m;
     VolumeHandle* h;
     int i;
     int j;
-    h = lbl_80489258.h;
-    for (i = 0; i < lbl_80489258.count; h++, i++) {
+    h = gMixerVolumeHandles.h;
+    for (i = 0; i < gMixerVolumeHandles.count; h++, i++) {
         if (h->owner) {
             fn_802E317C("mixer: \"%s\" never destroyed their volume handle", h->owner);
         }
     }
     if (destroy) {
-        m = lbl_80489238.list;
-        for (j = 0; j < lbl_80489238.count; m++, j++) {
+        m = gMixerListData.list;
+        for (j = 0; j < gMixerListData.count; m++, j++) {
             delete *m;
         }
     }
-    fn_80133348(4, "mixer", lbl_80489238.current);
-    SetOptionFloatValue(4, "effects_volume", lbl_8055B4D0);
-    fn_80133348(4, "quality", lbl_8055EDA8);
-    fn_801336E0(lbl_8055B4DC, LoadAudioSettingsFromConfig);
+    SetOptionInt(4, "mixer", gMixerListData.current);
+    SetOptionFloatValue(4, "effects_volume", gMixerEffectsVolume);
+    SetOptionInt(4, "quality", gMixerSoundQuality);
+    RemoveOptionCallback(gMixerOptionCallback, LoadAudioSettingsFromConfig);
 }
 
 void ProcessSoundMixer(Mixer* m, int dontCare) {
     if (strncmp(m->Name(), "Dream 9407,", 11) == 0) {
-        fn_802E30C8("tossing bogus mixer: %s", m->Name());
+        DebugPrint("tossing bogus mixer: %s", m->Name());
         delete m;
-    } else if ((u32)lbl_80489238.count < 6) {
+    } else if ((u32)gMixerListData.count < 6) {
         int ok = dontCare == 0;
         if (dontCare == 1 && m->Usable()) {
             ok = 1;
             m->Shutdown();
         }
         if (ok) {
-            lbl_80489238.list[lbl_80489238.count++] = m;
+            gMixerListData.list[gMixerListData.count++] = m;
         } else {
             delete m;
         }
     } else {
-        fn_802E30C8("too many sound devices: %s", m->Name());
+        DebugPrint("too many sound devices: %s", m->Name());
         delete m;
     }
 }
@@ -287,26 +287,26 @@ const char* MixerQualityName(int q) {
     return "Sound:Quality:Incredible";
 }
 
-f32 fn_80209028(void) { return lbl_8055B4D4; }
+f32 GetEffectsVolume(void) { return lbl_8055B4D4; }
 
 void SetEffectsVolume(f32 v) {
     f32 t = MIN(1.0f, v);
-    lbl_8055B4D0 = MAX(t, 0.0f);
-    SetOptionFloatValue(4, "effects_volume", lbl_8055B4D0);
-    fn_80208A50();
+    gMixerEffectsVolume = MAX(t, 0.0f);
+    SetOptionFloatValue(4, "effects_volume", gMixerEffectsVolume);
+    UpdateEffectsVolume();
 }
 
 void SetSoundOption(s32 q) {
     if (q >= 0 && q <= 2) {
-        lbl_8055EDA8 = q;
+        gMixerSoundQuality = q;
     } else {
-        lbl_8055EDA8 = 0;
+        gMixerSoundQuality = 0;
     }
 }
 
-s32 GetSoundChannelCount(void) { return lbl_8055EDA8; }
+s32 GetSoundChannelCount(void) { return gMixerSoundQuality; }
 
-void fn_802090BC(int) { fn_802E30C8("mixer: MixerSetSoundMode is a NOOP"); }
+void MixerSetSoundMode(int) { DebugPrint("mixer: MixerSetSoundMode is a NOOP"); }
 
 // Dead-stripped in the game (sound mode name).
 const char* MixerSoundModeName(void) { return "Surround"; }
@@ -315,8 +315,8 @@ s32 GetMasterVolume(void) { return lbl_8055B4D8; }
 
 VolumeHandle* AllocateVolumeHandle(void* owner) {
     VolumeHandle* h = NULL;
-    if ((u32)lbl_80489258.count < 8) {
-        h = &lbl_80489258.h[lbl_80489258.count++];
+    if ((u32)gMixerVolumeHandles.count < 8) {
+        h = &gMixerVolumeHandles.h[gMixerVolumeHandles.count++];
         h->owner = owner;
         h->volume = 1.0f;
     }
@@ -326,13 +326,13 @@ VolumeHandle* AllocateVolumeHandle(void* owner) {
 void ClearAudioHandle(VolumeHandle** ph) {
     if (*ph) {
         (*ph)->owner = NULL;
-        while (lbl_80489258.count > 0) {
-            if (lbl_80489258.h[lbl_80489258.count - 1].owner) {
+        while (gMixerVolumeHandles.count > 0) {
+            if (gMixerVolumeHandles.h[gMixerVolumeHandles.count - 1].owner) {
                 break;
             }
-            lbl_80489258.count--;
+            gMixerVolumeHandles.count--;
         }
-        fn_80208A50();
+        UpdateEffectsVolume();
         *ph = NULL;
     }
 }
@@ -341,7 +341,7 @@ void SetVolumeClamped(VolumeHandle* h, f32 v) {
     if (h) {
         f32 t = MIN(1.0f, v);
         h->volume = MAX(t, 0.0f);
-        fn_80208A50();
+        UpdateEffectsVolume();
     }
 }
 

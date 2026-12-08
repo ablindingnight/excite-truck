@@ -11,13 +11,13 @@
 #include "game/mathutil.h"
 
 extern "C" {
-s32 fn_802E2C20(void);  // milliseconds
-ILayout* fn_80145E70(const char* name);
-void fn_801476C4(TextElem* e);
-void fn_80147230(TextElem* e, const char* fmt, ...);
-void fn_801473F8(ILayout* l, const char* name, const char* fmt, ...);
+s32 GetMilliseconds(void);  // milliseconds
+ILayout* LoadOverlayLayout(const char* name);
+void DrawTextElemDefault(TextElem* e);
+void DrawTextElementf(TextElem* e, const char* fmt, ...);
+void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void fn_802C8638(PlainValMatrix* cam);
+void SetRenderCamera(PlainValMatrix* cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 int ReadJoyStatus(JoyStatus* pad, int chan);
 void fn_80011A2C(void);
@@ -38,38 +38,38 @@ struct TuneItem {
 ModuleTag lbl_8055ED30;
 static UnkStatic123 lbl_80488BB8;
 UnkStatic7F lbl_8055ED38;
-int lbl_8055ED3C;            // item count
-int lbl_8055ED40;            // selected item
-ILayout* lbl_8055ED44;       // layout
+int gTuneDashItemCount;            // item count
+int gTuneDashSelection;            // selected item
+ILayout* gTuneDashLayout;       // layout
 s32 lbl_8055ED48;            // time of the last input
 TuneItem lbl_80488BD0[0x40];
 
 extern "C" {
 
-void fn_80204330(void) { lbl_8055ED48 = fn_802E2C20(); }
+void TouchTuneDash(void) { lbl_8055ED48 = GetMilliseconds(); }
 
-s32 fn_80204354(void) { return fn_802E2C20() - lbl_8055ED48; }
+s32 GetTuneDashIdleTime(void) { return GetMilliseconds() - lbl_8055ED48; }
 
-int fn_8020437C(void) { return fn_80204354() < 3500; }
+int IsTuneDashActive(void) { return GetTuneDashIdleTime() < 3500; }
 
-void fn_802043B0(u32* color) {
-    f32 ms = (f32)fn_80204354();
+void FadeTuneDashColor(u32* color) {
+    f32 ms = (f32)GetTuneDashIdleTime();
     f32 t = Clamp01((ms - 2500.0f) / 1000.0f);
     *color &= 0x00FFFFFF;
     *color |= (int)Lerp(255.0f, 0.0f, t) << 24;
 }
 
-void fn_80204460(void) {
-    lbl_8055ED3C = 0;
-    lbl_8055ED40 = 0;
+void InitTuneDash(void) {
+    gTuneDashItemCount = 0;
+    gTuneDashSelection = 0;
     lbl_8055ED48 = 0;
-    lbl_8055ED44 = fn_80145E70("tunedash.val");
+    gTuneDashLayout = LoadOverlayLayout("tunedash.val");
 }
 
-void fn_8020449C(void) {
-    lbl_8055ED3C = 0;
-    delete lbl_8055ED44;
-    lbl_8055ED44 = NULL;
+void FreeTuneDash(void) {
+    gTuneDashItemCount = 0;
+    delete gTuneDashLayout;
+    gTuneDashLayout = NULL;
 }
 
 int UpdateTuneDashboard(void) {
@@ -84,61 +84,61 @@ int UpdateTuneDashboard(void) {
     BoxElem* list;
     PlainValMatrix cam;
     ResetTransformMatrix(&cam);
-    fn_802C8638(&cam);
+    SetRenderCamera(&cam);
     SetupCameraProjection(1.0f, 1000.0f, 1.4396f);
-    lbl_8055ED44->Edit();
-    active = fn_8020437C();
+    gTuneDashLayout->Edit();
+    active = IsTuneDashActive();
     if (active) {
-        if (lbl_8055ED40 >= 0 && lbl_8055ED40 < lbl_8055ED3C) {
-            n1 = lbl_8055ED44->Find("name1");
-            n2 = lbl_8055ED44->Find("name2");
-            v1 = lbl_8055ED44->Find("value1");
-            list = lbl_8055ED44->FindBox("listbox");
+        if (gTuneDashSelection >= 0 && gTuneDashSelection < gTuneDashItemCount) {
+            n1 = gTuneDashLayout->Find("name1");
+            n2 = gTuneDashLayout->Find("name2");
+            v1 = gTuneDashLayout->Find("value1");
+            list = gTuneDashLayout->FindBox("listbox");
             if (n1 && n2 && v1 && list) {
                 normal = n1->color;
                 u32 selected = n2->color;
-                fn_802043B0(&normal);
-                fn_802043B0(&selected);
+                FadeTuneDashColor(&normal);
+                FadeTuneDashColor(&selected);
                 f32 rowH = n2->pos.y - n1->pos.y;
                 rows = (int)(list->h / rowH);
-                int first = lbl_8055ED40 - lbl_8055ED40 % rows;
+                int first = gTuneDashSelection - gTuneDashSelection % rows;
                 TextElem name = *n1;
                 TextElem value = *v1;
                 end = first + rows;
                 it = &lbl_80488BD0[first];
-                for (int i = first; i < end && i < lbl_8055ED3C; it++, i++) {
-                    if (i == lbl_8055ED40) {
+                for (int i = first; i < end && i < gTuneDashItemCount; it++, i++) {
+                    if (i == gTuneDashSelection) {
                         name.color = value.color = selected;
                     } else {
                         name.color = value.color = normal;
                     }
-                    fn_80147230(&name, "%s", it->name);
+                    DrawTextElementf(&name, "%s", it->name);
                     switch (it->type) {
                     case 1:
-                        fn_80147230(&value, "%1.2f", *(f32*)it->value);
+                        DrawTextElementf(&value, "%1.2f", *(f32*)it->value);
                         break;
                     case 0:
-                        fn_80147230(&value, "%s", *(u8*)it->value ? "on" : "off");
+                        DrawTextElementf(&value, "%s", *(u8*)it->value ? "on" : "off");
                         break;
                     }
                     name.pos.y += rowH;
                     value.pos.y += rowH;
                 }
                 if (first >= rows) {
-                    fn_801473F8(lbl_8055ED44, "up_arrow", "^");
+                    DrawLayoutTextF(gTuneDashLayout, "up_arrow", "^");
                 }
-                if (end < lbl_8055ED3C) {
-                    fn_801473F8(lbl_8055ED44, "down_arrow", "v");
+                if (end < gTuneDashItemCount) {
+                    DrawLayoutTextF(gTuneDashLayout, "down_arrow", "v");
                 }
             }
         } else {
-            fn_801473F8(lbl_8055ED44, "name1", "Nothing to edit");
+            DrawLayoutTextF(gTuneDashLayout, "name1", "Nothing to edit");
         }
     } else {
-        fn_801476C4(lbl_8055ED44->Find("inactivity_message"));
+        DrawTextElemDefault(gTuneDashLayout->Find("inactivity_message"));
         JoyStatus pad;
         if (ReadJoyStatus(&pad, 0) && pad.buttons[5]) {
-            fn_80204330();
+            TouchTuneDash();
         }
     }
     fn_80011A2C();
@@ -146,18 +146,18 @@ int UpdateTuneDashboard(void) {
 }
 
 int HandleTuneInput(u32 key) {
-    if (fn_8020437C()) {
+    if (IsTuneDashActive()) {
         switch (key) {
         case 0x126:
-            lbl_8055ED40 = MAX(0, lbl_8055ED40 - 1);
+            gTuneDashSelection = MAX(0, gTuneDashSelection - 1);
             break;
         case 0x128:
-            lbl_8055ED40 = MinIRev(lbl_8055ED40 + 1, lbl_8055ED3C - 1);
+            gTuneDashSelection = MinIRev(gTuneDashSelection + 1, gTuneDashItemCount - 1);
             break;
         case 0x125:
         case 0x127:
-            if (lbl_8055ED40 >= 0 && lbl_8055ED40 < lbl_8055ED3C) {
-                TuneItem* it = &lbl_80488BD0[lbl_8055ED40];
+            if (gTuneDashSelection >= 0 && gTuneDashSelection < gTuneDashItemCount) {
+                TuneItem* it = &lbl_80488BD0[gTuneDashSelection];
                 switch (it->type) {
                 case 1:
                     if (key == 0x127) {
@@ -175,15 +175,15 @@ int HandleTuneInput(u32 key) {
         default:
             return 0;
         }
-        fn_80204330();
+        TouchTuneDash();
         return 1;
     }
     return 0;
 }
 
-void fn_802049DC(const char* name, f32* value, f32 min, f32 max, f32 step) {
-    if (lbl_8055ED3C < 0x40) {
-        TuneItem* it = &lbl_80488BD0[lbl_8055ED3C++];
+void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step) {
+    if (gTuneDashItemCount < 0x40) {
+        TuneItem* it = &lbl_80488BD0[gTuneDashItemCount++];
         it->name = name;
         it->type = 1;
         it->value = value;
@@ -193,15 +193,15 @@ void fn_802049DC(const char* name, f32* value, f32 min, f32 max, f32 step) {
     }
 }
 
-void fn_80204A1C(const char* name, u8* value) {
-    if (lbl_8055ED3C < 0x40) {
-        TuneItem* it = &lbl_80488BD0[lbl_8055ED3C++];
+void AddTuneSwitch(const char* name, u8* value) {
+    if (gTuneDashItemCount < 0x40) {
+        TuneItem* it = &lbl_80488BD0[gTuneDashItemCount++];
         it->name = name;
         it->type = 0;
         it->value = value;
     }
 }
 
-void fn_80204A50(void) { fn_80204330(); }
+void fn_80204A50(void) { TouchTuneDash(); }
 
 }  // extern "C"

@@ -10,7 +10,7 @@
 
 
 extern "C" {
-void fn_80214A9C(s32 s);
+void UIHideGroup(s32 s);
 }
 
 void operator delete(void* p);
@@ -142,7 +142,7 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 void* memset(void* d, int c, unsigned long n);
 void fn_80130978(char* buf, int n, f32 t);
-void fn_80214AF0(s32 s);
+void UIShowGroup(s32 s);
 }
 extern f32 __float_max[];  // FLT_MAX (MSL)
 
@@ -165,8 +165,8 @@ static inline void AppendName(const char* s, int n, char* d) {
 
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
-extern "C" ValueTable* fn_80131808(const char* name);
-extern "C" void fn_80131818(ValueTable* t);
+extern "C" ValueTable* LoadValueTable(const char* name);
+extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* fn_802CAC28(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 
@@ -194,7 +194,7 @@ static inline int FindIcon(IconTable* icons, const char* name) {
 int GetEveMode(void);
 void UnloadEves(void);
 void LoadModeEves(int mode);
-extern "C" CarChoiceList* fn_8027B834(int i);
+extern "C" CarChoiceList* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int AdvanceToNextUnlockedVehicle(int* key);
 extern "C" int fn_8025ECBC(int* key);
@@ -209,7 +209,7 @@ extern "C" {
 /* Helper name unproven */
 static inline void FillLists(CarPickScreen* s) {
     for (int i = 0; i < 3; i++) {
-        s->lists[i] = fn_8027B834(i);
+        s->lists[i] = GetCareerPath(i);
     }
 }
 
@@ -281,7 +281,7 @@ void InitializeCarSelectionScreen(void) {
         MenuItem(lbl_80498EE8),
     };
     MenuDesc desc = {"times.lyt", items, NULL, 0, 0};
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
     if (mode != 0x130) {
         UnloadEves();
         LoadModeEves(mode);
@@ -296,7 +296,7 @@ void InitializeCarSelectionScreen(void) {
 
 }  // extern "C"
 
-CarIconWidget::~CarIconWidget(void) { fn_80235380(art); }
+CarIconWidget::~CarIconWidget(void) { gArtForget(art); }
 
 // Shows the car and colour a record was set with (an inline member: its `this` ranks above the loop walkers).
 inline void CarIconWidget::SetChoice(StatChoice c) {
@@ -309,7 +309,7 @@ inline void CarIconWidget::SetChoice(StatChoice c) {
 
 extern "C" {
 
-void fn_80214AF0(s32 s);
+void UIShowGroup(s32 s);
 
 // The four functions below are written callee first (refill, poll, previous car, next car) and generated
 // deferred: the compiler then emits them in reverse order, which is where the target has them (next car,
@@ -382,9 +382,9 @@ static inline void ShowBestRows(CarPickScreen* s) {
     for (int k = 0; k < 5; k++) {
         for (int j = 0; j < 3; j++) {
             if (j == s->rows[k].best) {
-                fn_80214AF0(k + 1 + j * 10);
+                UIShowGroup(k + 1 + j * 10);
             } else {
-                fn_80214A9C(k + 1 + j * 10);
+                UIHideGroup(k + 1 + j * 10);
             }
         }
     }
@@ -393,10 +393,10 @@ static inline void ShowBestRows(CarPickScreen* s) {
 void fn_8025F274(u8* p) {
     for (int i = 0; i < lbl_8055F3D4->all->Count(); i++) {
         if (!AnyShown(i)) {
-            fn_80214A9C(i + 0x10);
+            UIHideGroup(i + 0x10);
         }
         if (!AnyUnlocked(i)) {
-            fn_80214A9C(i + 0x1A);
+            UIHideGroup(i + 0x1A);
         }
     }
     CarPickScreen* s = lbl_8055F3D4;
@@ -409,9 +409,9 @@ static inline void HighlightBest(void) {
     for (int k = 0; k < 5; k++) {
         for (int j = 0; j < 3; j++) {
             if (j == t->rows[k].best) {
-                fn_80214AF0(k + 1 + j * 10);
+                UIShowGroup(k + 1 + j * 10);
             } else {
-                fn_80214A9C(k + 1 + j * 10);
+                UIHideGroup(k + 1 + j * 10);
             }
         }
     }
@@ -445,7 +445,7 @@ void CarIconWidget::SetTable(IconTable* t) { set = t; }
 CarIconWidget::CarIconWidget(void) {
     set = 0;
     visible = 0;
-    art = fn_8023512C("caricona.art");
+    art = gArtGet("caricona.art");
 }
 
 extern "C" {
@@ -508,7 +508,7 @@ void CarIconWidget::Draw(void) {
     fw = (f32)w;
     fh = (f32)h;
     f32 shadowY = 3.0f + sy;
-    fn_802354A0(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
+    DrawArtPictureRect(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
     e = &(*(IconEntry**)set)[index];
     y = sy;
     x = sx;

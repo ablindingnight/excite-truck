@@ -21,14 +21,14 @@ void* memset(void* dst, int c, size_t n);
 }  // extern "C"
 void UpdateContinueOverlay(void);
 extern "C" {
-void* fn_80145E70(const char* name);  // layout
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
+void* LoadOverlayLayout(const char* name);  // layout
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
 int fn_80160AB4(void);
 int fn_80161C38(void);
-void* fn_80207848(const char* name, int a);
+void* CreateSound2D(const char* name, int a);
 int GetHumanPlayerCount(void);
 void fn_802E317C(const char* fmt, ...);  // fatal
-const char* fn_80131234(const char* key);  // localize
+const char* GetLocalizedString(const char* key);  // localize
 void FormatIntegerBuffer(char* buf, s32 size, s32 value);  // format a score
 void fn_80130978(char* buf, int size, f32 v);      // format a time
 extern f32 __float_max[];  // FLT_MAX (MSL)
@@ -309,7 +309,7 @@ struct AwardsMgr {
 
 ModuleTag lbl_8055E878;
 u8 lbl_8055E880;
-AwardsMgr* lbl_8055E884;
+AwardsMgr* gAwardsManager;
 
 
 #define Disabled() (OptE3Demo() || fn_80161C38())
@@ -326,41 +326,41 @@ static inline u8 CarOff(AwardsMgr* m, int car) {
 
 extern "C" {
 
-void fn_801CC470(void);
+void CreateAwardsManager(void);
 void ResetAwardManager(void);
 void fn_801CCAEC(int car);
-void fn_801CCB48(int car);
+void EnableCarAwards(int car);
 void PauseGame(void);
-void fn_801CCBB4(void);
+void ResumeAwardsManager(void);
 void SubmitAwardScore(void);
-void fn_801CCCAC(void);
-void fn_801CCDAC(u32 type, int car, long v);
-void fn_801CD130(u32 type, int car, f32 v);
-void fn_801CD4CC(int car, long place);
+void FreeAwardsMgr(void);
+void PushAwardIntStat(u32 type, int car, long v);
+void PushStatReal(u32 type, int car, f32 v);
+void PushFinishPlace(int car, long place);
 void ProcessAwardSubmission(int car, long score, long grade);
-void fn_801CD7BC(int car, int valid, f32 t);
+void PushCarRaceTime(int car, int valid, f32 t);
 void UpdateLivePopupAnimation(int car);
 void fn_801CDDCC(void);
 void DrawAwardResults(void);
 int fn_801CE75C(void);
 void ClearAwardDisplayObjects(void);
 int fn_801CE874(int car);
-int fn_801CE898(void);
-int fn_801CE8CC(void);
+int IsMultiplayer(void);
+int HasEarnedRequiredGrade(void);
 void fn_801CB3F8(void);
 void UpdateRecordAnimation(Results* r, AwardsMgr* m);
 void SetupRecordAnimation(Results* r);
 
-void fn_801CB2D8(void) {
+void InitAwards(void) {
     if (Disabled()) {
         return;
     }
     lbl_8055E880 = 1;
-    fn_801CC470();
+    CreateAwardsManager();
     fn_801CB3F8();
 }
 
-void fn_801CB320(void) {
+void ResetAwardsForRace(void) {
     if (Disabled()) {
         return;
     }
@@ -379,7 +379,7 @@ void fn_801CB3AC(int car) {
     if (Disabled()) {
         return;
     }
-    fn_801CCB48(car);
+    EnableCarAwards(car);
 }
 
 void fn_801CB3F8(void) {
@@ -392,18 +392,18 @@ void fn_801CB3F8(void) {
     }
 }
 
-void fn_801CB464(void) {
+void PauseAwardsIfEnabled(void) {
     if (Disabled()) {
         return;
     }
     PauseGame();
 }
 
-void fn_801CB4A0(void) {
+void ResumeAwards(void) {
     if (Disabled()) {
         return;
     }
-    fn_801CCBB4();
+    ResumeAwardsManager();
 }
 
 void fn_801CB4DC(void) {
@@ -413,12 +413,12 @@ void fn_801CB4DC(void) {
     SubmitAwardScore();
 }
 
-void fn_801CB518(void) {
+void ShutdownAwards(void) {
     if (Disabled()) {
         return;
     }
     lbl_8055E880 = 0;
-    fn_801CCCAC();
+    FreeAwardsMgr();
 }
 
 void fn_801CB55C(int car, long place) {
@@ -426,23 +426,23 @@ void fn_801CB55C(int car, long place) {
         return;
     }
     if (fn_801CE874(car)) {
-        fn_801CCDAC(0x22205, car, place);
-        fn_801CD4CC(car, place);
+        PushAwardIntStat(0x22205, car, place);
+        PushFinishPlace(car, place);
     }
 }
 
-void fn_801CB5DC(int car, long score, long grade) {
+void PushRaceScoreAndGrade(int car, long score, long grade) {
     if (Disabled()) {
         return;
     }
     ProcessAwardSubmission(car, score, grade);
 }
 
-void fn_801CB648(int car, int valid, f32 t) {
+void RecordAwardRaceTime(int car, int valid, f32 t) {
     if (Disabled()) {
         return;
     }
-    fn_801CD7BC(car, valid, t);
+    PushCarRaceTime(car, valid, t);
 }
 
 void fn_801CB6B4(int, int, int) {
@@ -455,14 +455,14 @@ void fn_801CB6E4(u32 type, int car, long v) {
     if (Disabled()) {
         return;
     }
-    fn_801CCDAC(type, car, v);
+    PushAwardIntStat(type, car, v);
 }
 
-void fn_801CB750(u32 type, int car, f32 v) {
+void RecordAwardStat(u32 type, int car, f32 v) {
     if (Disabled()) {
         return;
     }
-    fn_801CD130(type, car, v);
+    PushStatReal(type, car, v);
 }
 
 void fn_801CB7BC(int car) {
@@ -493,16 +493,16 @@ int fn_801CB880(void) {
     return fn_801CE75C();
 }
 
-void fn_801CB8C0(void) {
+void ClearAwardDisplay(void) {
     if (Disabled()) {
         return;
     }
     ClearAwardDisplayObjects();
 }
 
-int fn_801CB8FC(void) { return fn_801CE8CC(); }
+int fn_801CB8FC(void) { return HasEarnedRequiredGrade(); }
 
-int fn_801CB900(StatHandler* h, int type) {
+int IsStatHandlerOfType(StatHandler* h, int type) {
     int r = 0;
     if (h && type == (int)h->stat->GetType()) {
         r = 1;
@@ -607,12 +607,12 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* d) {
 const char* StatsGetLabel(u32 type);
 
 extern "C" {
-f32 fn_801E7E24(void);
+f32 GetWorldFrameTime(void);
 int fn_8026B0C0(int player);
-int fn_80204CF0(void);
-void fn_80148070(GartElem* box, u32 color, gArtSet* art);
-void fn_80147230(TextElem* e, const char* fmt, ...);
-void fn_801476C4(TextElem* e);
+int GetDifficultyLevel(void);
+void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);
+void DrawTextElementf(TextElem* e, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* e);
 }
 
 // The live update element for the current difficulty.
@@ -622,7 +622,7 @@ static inline const char* LiveValueName(void) {
         "live_update_value_super",
         "live_update_value_mirror",
     };
-    int mode = fn_80204CF0();
+    int mode = GetDifficultyLevel();
     return names[mode];
 }
 
@@ -630,37 +630,37 @@ static inline const char* LiveValueName(void) {
 extern "C" {
 
 
-Cmd fn_801CE670(const char* name, Vec4* v);
+Cmd MakeVec4Cmd(const char* name, Vec4* v);
 const char* fn_801CE698(FixedStr<18>* s);
 const char* fn_801CE69C(FixedStr<64>* s);
 const char* fn_801CE6A0(FixedStr<100>* s);
 Cmd CreateCommandWithText(const char* name, const char* text);
 const char* fn_801CE6CC(FixedStr<20>* s);
-Cmd fn_801CE6D0(const char* name, s32* v);
+Cmd MakeIntCmd(const char* name, s32* v);
 extern const Cmd lbl_802FAA40;  // list terminator
 
 
 // Records animation update: fills the texts once, then plays the bar in, pauses it at the new place and
 // grows the record rows.
 void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
-    if (!r->anim || !lbl_8055E884) {
+    if (!r->anim || !gAwardsManager) {
         return;
     }
     RealStatistic rec(IdentGetCurrentSlot(), 0x20507, m->event, m->difficulty);
     int normal = GetEvent(m->event)->type == 0x180302;
-    const char* newTitle = normal ? fn_80131234("RecordsAnim:NEW_TIME_RECORD")
-                                  : fn_80131234("RecordsAnim:NEW_EXTRA_TIME_RECORD");
-    const char* title = normal ? fn_80131234("RecordsAnim:TIME_RECORD")
-                               : fn_80131234("RecordsAnim:EXTRA_TIME_RECORD");
+    const char* newTitle = normal ? GetLocalizedString("RecordsAnim:NEW_TIME_RECORD")
+                                  : GetLocalizedString("RecordsAnim:NEW_EXTRA_TIME_RECORD");
+    const char* title = normal ? GetLocalizedString("RecordsAnim:TIME_RECORD")
+                               : GetLocalizedString("RecordsAnim:EXTRA_TIME_RECORD");
     if (normal) {
-        r->timeHeading.Set(fn_80131234("RecordsAnim:TIME"));
+        r->timeHeading.Set(GetLocalizedString("RecordsAnim:TIME"));
     } else {
-        r->timeHeading.Set(fn_80131234("RecordsAnim:EXTRA_TIME"));
+        r->timeHeading.Set(GetLocalizedString("RecordsAnim:EXTRA_TIME"));
     }
-    if (lbl_8055E884->hasTime && rec.IsNewRecord(lbl_8055E884->time)) {
+    if (gAwardsManager->hasTime && rec.IsNewRecord(gAwardsManager->time)) {
         r->recordTitle.Set("");
         r->newRecordTitle.Set(newTitle);
-        fn_80130978(r->recordTime.s, 20, lbl_8055E884->time);
+        fn_80130978(r->recordTime.s, 20, gAwardsManager->time);
     } else {
         r->newRecordTitle.Set("");
         r->recordTitle.Set(title);
@@ -670,10 +670,10 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
             fn_80130978(r->recordTime.s, 20, -__float_max[0]);
         }
     }
-    FormatIntegerBuffer(r->score.s, 20, lbl_8055E884->score);
-    r->grade.Set(lbl_8055E884->grade != -1 ? GetGradeDisplayName(lbl_8055E884->grade) : "");
-    if (lbl_8055E884->hasTime) {
-        fn_80130978(r->time.s, 20, lbl_8055E884->time);
+    FormatIntegerBuffer(r->score.s, 20, gAwardsManager->score);
+    r->grade.Set(gAwardsManager->grade != -1 ? GetGradeDisplayName(gAwardsManager->grade) : "");
+    if (gAwardsManager->hasTime) {
+        fn_80130978(r->time.s, 20, gAwardsManager->time);
     } else {
         fn_80130978(r->time.s, 20, -__float_max[0]);
     }
@@ -692,7 +692,7 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
         }
     }
     r->name.Set(IdentGetSlotName(IdentGetCurrentSlot()));
-    int rank = lbl_8055E884->rank;
+    int rank = gAwardsManager->rank;
     int ranked = 0;
     if (rank >= 0 && rank < sizeof(r->rows) / sizeof(r->rows[0])) {
         ranked = 1;
@@ -710,7 +710,7 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
                 o->b4B = 1;
                 o->b49 = 1;
             }
-            if (lbl_8055E884->rank < 0 || r->n - 1 <= lbl_8055E884->rank) {
+            if (gAwardsManager->rank < 0 || r->n - 1 <= gAwardsManager->rank) {
                 r->anim->Pause(r->animId);
                 o = r->moveSfx;
                 if (o) {
@@ -771,13 +771,13 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
     r->anim->Update();
 }
 
-void fn_801CC594(AwardsMgr* m);
+void RevertAllStats(AwardsMgr* m);
 void fn_801CC768(LayoutObj* l, f32 speed);
 StatHandler** fn_801CC784(HandlerVec* v);
 
 inline AwardsMgr::AwardsMgr(void) {
-    layout = (ILayout*)fn_80145E70("awards_lyt.val");
-    recLayout = (ILayout*)fn_80145E70("awards_pr.val");
+    layout = (ILayout*)LoadOverlayLayout("awards_lyt.val");
+    recLayout = (ILayout*)LoadOverlayLayout("awards_pr.val");
     paused = 0;
     EventDesc* s = fn_801769CC();
     event = s->event;
@@ -790,16 +790,16 @@ inline AwardsMgr::AwardsMgr(void) {
         StatHandler* h = StatHandler_Create(StatsGetTypeFromIndex(i), d);
         *fn_801CC784(&handlers) = h;
     }
-    sfx = (LayoutObj*)fn_80207848("levelup.sfx", 1);
+    sfx = (LayoutObj*)CreateSound2D("levelup.sfx", 1);
     if (sfx) {
         fn_801CC768(sfx, 0.5f);
     }
-    art = fn_8023512C("awardsart.art");
-    fn_801CC594(this);
+    art = gArtGet("awardsart.art");
+    RevertAllStats(this);
 }
 
-void fn_801CC470(void) {
-    lbl_8055E884 = new ("StatsModule") AwardsMgr;
+void CreateAwardsManager(void) {
+    gAwardsManager = new ("StatsModule") AwardsMgr;
 }
 
 /* Helper name unproven */
@@ -827,7 +827,7 @@ static inline void ResetAwards(AwardsMgr* m) {
     }
 }
 
-void fn_801CC594(AwardsMgr* m) {
+void RevertAllStats(AwardsMgr* m) {
     if (!m->paused) {
         for (int i = 0; i < m->handlers.n; i++) {
             if (m->handlers.data[i]) {
@@ -861,29 +861,29 @@ HandlerVec::HandlerVec(void) {
 }
 
 void ResetAwardManager(void) {
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     ResetAwards(m);
 }
 
 void fn_801CCAEC(int car) {
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     int s = CarSlot(car);
     if (s >= 0) {
         m->off[s] = 1;
     }
 }
 
-void fn_801CCB48(int car) {
-    AwardsMgr* m = lbl_8055E884;
+void EnableCarAwards(int car) {
+    AwardsMgr* m = gAwardsManager;
     int s = CarSlot(car);
     if (s >= 0) {
         m->off[s] = 0;
     }
 }
 
-void PauseGame(void) { lbl_8055E884->paused = 1; }
+void PauseGame(void) { gAwardsManager->paused = 1; }
 
-void fn_801CCBB4(void) { lbl_8055E884->paused = 0; }
+void ResumeAwardsManager(void) { gAwardsManager->paused = 0; }
 
 static inline void CommitHandlers(AwardsMgr* m) {
     for (int i = 0; i < m->handlers.n; i++) {
@@ -895,7 +895,7 @@ static inline void CommitHandlers(AwardsMgr* m) {
 
 static inline void CommitAndRecordScore(AwardsMgr* m) {
     CommitHandlers(m);
-    if (!fn_801CE898() && m->score != 0) {
+    if (!IsMultiplayer() && m->score != 0) {
         for (int i = 0; i < GetHumanPlayerCount(); i++) {
             CarInfo* c = GetCarInfo(i);
             if (c->setup.type == 0x50) {
@@ -908,7 +908,7 @@ static inline void CommitAndRecordScore(AwardsMgr* m) {
 }
 
 void SubmitAwardScore(void) {
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     if (!m->paused) {
         CommitAndRecordScore(m);
     }
@@ -916,7 +916,7 @@ void SubmitAwardScore(void) {
 
 inline AwardsMgr::~AwardsMgr(void) {
     if (art) {
-        fn_80235380(art);
+        gArtForget(art);
     }
     art = 0;
     if (sfx) {
@@ -930,14 +930,14 @@ inline AwardsMgr::~AwardsMgr(void) {
     handlers.n = 0;
 }
 
-void fn_801CCCAC(void) {
-    delete lbl_8055E884;
-    lbl_8055E884 = 0;
+void FreeAwardsMgr(void) {
+    delete gAwardsManager;
+    gAwardsManager = 0;
 }
 
 static inline int FindHandlerIndex(AwardsMgr* m, u32 type) {
     for (int i = 0; i < m->handlers.n; i++) {
-        if (fn_801CB900(m->handlers.data[i], type)) {
+        if (IsStatHandlerOfType(m->handlers.data[i], type)) {
             return i;
         }
     }
@@ -1001,11 +1001,11 @@ static inline void ShowPopup(AwardsMgr* m, StatHandler* h) {
     }
 }
 
-void fn_801CCDAC(u32 type, int car, long v) {
-    if (fn_801CE898()) {
+void PushAwardIntStat(u32 type, int car, long v) {
+    if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     if (m->paused) {
         return;
     }
@@ -1027,11 +1027,11 @@ int StatHandler::PushInt(long v) {
 
 extern "C" {
 
-void fn_801CD130(u32 type, int car, f32 v) {
-    if (fn_801CE898()) {
+void PushStatReal(u32 type, int car, f32 v) {
+    if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     if (m->paused) {
         return;
     }
@@ -1061,11 +1061,11 @@ static inline void UpdateRank(AwardsMgr* m) {
 
 extern "C" {
 
-void fn_801CD4CC(int car, long place) {
-    if (fn_801CE898()) {
+void PushFinishPlace(int car, long place) {
+    if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     if (m->paused) {
         return;
     }
@@ -1086,10 +1086,10 @@ void fn_801CD4CC(int car, long place) {
 }
 
 void ProcessAwardSubmission(int car, long score, long grade) {
-    if (fn_801CE898()) {
+    if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     if (m->paused) {
         return;
     }
@@ -1117,8 +1117,8 @@ void ProcessAwardSubmission(int car, long score, long grade) {
     }
 }
 
-void fn_801CD730(s32* score, s32* grade) {
-    if (fn_801CE898()) {
+void GetAwardScoreAndGrade(s32* score, s32* grade) {
+    if (IsMultiplayer()) {
         if (score) {
             *score = 0;
         }
@@ -1127,10 +1127,10 @@ void fn_801CD730(s32* score, s32* grade) {
         }
     } else {
         if (score) {
-            *score = lbl_8055E884->score;
+            *score = gAwardsManager->score;
         }
         if (grade) {
-            *grade = lbl_8055E884->grade;
+            *grade = gAwardsManager->grade;
         }
     }
 }
@@ -1154,11 +1154,11 @@ static inline void PushRaceTime(AwardsMgr* m, f32 t) {
 
 #pragma push
 #pragma opt_propagation off  // exact with it, 94 rows without: retail keeps the stat type in a register for the message
-void fn_801CD7BC(int car, int valid, f32 t) {
-    if (fn_801CE898()) {
+void PushCarRaceTime(int car, int valid, f32 t) {
+    if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     if (m->paused) {
         return;
     }
@@ -1210,17 +1210,17 @@ static inline Popup* NextPopup(AwardsMgr* m, int car, f32 dt) {
 static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
 
 void UpdateLivePopupAnimation(int car) {
-    if (fn_801CE898()) {
+    if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     if (!m->layout) {
         return;
     }
     if (!m->q.head) {
         return;
     }
-    f32 dt = fn_801E7E24();
+    f32 dt = GetWorldFrameTime();
     Popup* p = NextPopup(m, car, dt);
     if (!p) {
         return;
@@ -1238,7 +1238,7 @@ void UpdateLivePopupAnimation(int car) {
         GartElem b;
         b = *box;
         b.pos.x += slide;
-        fn_80148070(&b, -1, m->art);
+        DrawOverlayBox(&b, -1, m->art);
     }
     TextElem* msg = m->layout->Find("live_update_message");
     TextElem* val = m->layout->Find(LiveValueName());
@@ -1251,29 +1251,29 @@ void UpdateLivePopupAnimation(int car) {
         e.pos.x += slide;
         StatHandler* h = p->h;
         h->stat->Format(num, sizeof(num));
-        fn_801345D8(label, sizeof(label), "%s", StatsGetLabel(h->stat->GetType()));
-        fn_801345D8(value, sizeof(value), "%s", num);
-        fn_80147230(&e, "%s", label);
+        SafeSprintf(label, sizeof(label), "%s", StatsGetLabel(h->stat->GetType()));
+        SafeSprintf(value, sizeof(value), "%s", num);
+        DrawTextElementf(&e, "%s", label);
         e = *val;
         e.pos.x += slide;
-        fn_80147230(&e, "%s", value);
+        DrawTextElementf(&e, "%s", value);
         e = *title;
         e.pos.x += slide;
-        fn_801476C4(&e);
+        DrawTextElemDefault(&e);
     }
 }
 
 void fn_801CDDCC(void) {
-    if (fn_801CE898()) {
+    if (IsMultiplayer()) {
         return;
     }
-    SetupRecordAnimation(&lbl_8055E884->results);
+    SetupRecordAnimation(&gAwardsManager->results);
 }
 
 // Binds the record texts and scales to a_records.val; returns the animation id.
 static inline int BindRecords(Results* r, int diff) {
     Cmd b[36] = {
-        fn_801CE6D0("player_score", &r->n),
+        MakeIntCmd("player_score", &r->n),
         CreateCommandWithText("record_score_1", fn_801CE6CC(&r->rows[0].score)),
         CreateCommandWithText("record_grade_1", fn_801CE6CC(&r->rows[0].grade)),
         CreateCommandWithText("record_time_1", fn_801CE6CC(&r->rows[0].time)),
@@ -1299,15 +1299,15 @@ static inline int BindRecords(Results* r, int diff) {
         CreateCommandWithText("new_time_record_title", fn_801CE6A0(&r->newRecordTitle)),
         CreateCommandWithText("time_heading", fn_801CE69C(&r->timeHeading)),
         CreateCommandWithText("player_name", fn_801CE698(&r->name)),
-        fn_801CE670("player_bar", &r->scales[0]),
-        fn_801CE670("player_score", &r->scales[1]),
-        fn_801CE670("player_grade", &r->scales[2]),
-        fn_801CE670("player_time", &r->scales[3]),
-        fn_801CE670("1", &r->scales[4]),
-        fn_801CE670("2", &r->scales[5]),
-        fn_801CE670("3", &r->scales[6]),
-        fn_801CE670("4", &r->scales[7]),
-        fn_801CE670("5", &r->scales[8]),
+        MakeVec4Cmd("player_bar", &r->scales[0]),
+        MakeVec4Cmd("player_score", &r->scales[1]),
+        MakeVec4Cmd("player_grade", &r->scales[2]),
+        MakeVec4Cmd("player_time", &r->scales[3]),
+        MakeVec4Cmd("1", &r->scales[4]),
+        MakeVec4Cmd("2", &r->scales[5]),
+        MakeVec4Cmd("3", &r->scales[6]),
+        MakeVec4Cmd("4", &r->scales[7]),
+        MakeVec4Cmd("5", &r->scales[8]),
         lbl_802FAA40,
     };
     return r->anim->Add("a_records.val", (int)b);
@@ -1316,15 +1316,15 @@ static inline int BindRecords(Results* r, int diff) {
 // Records animation setup: binds the layout, loads the sounds and resets.
 void SetupRecordAnimation(Results* r) {
     r->anim = new ("records_anim") ArtPlayer(16);
-    int diff = fn_80204CF0();
+    int diff = GetDifficultyLevel();
     r->animId = BindRecords(r, diff);
-    r->moveSfx = (LayoutObj*)fn_80207848("pr_recordmove.sfx", 1);
-    r->landSfx = (LayoutObj*)fn_80207848("pr_recordland.sfx", 1);
-    r->failSfx = (LayoutObj*)fn_80207848("pr_fail.sfx", 1);
+    r->moveSfx = (LayoutObj*)CreateSound2D("pr_recordmove.sfx", 1);
+    r->landSfx = (LayoutObj*)CreateSound2D("pr_recordland.sfx", 1);
+    r->failSfx = (LayoutObj*)CreateSound2D("pr_fail.sfx", 1);
     r->Reset();
 }
 
-Cmd fn_801CE670(const char* name, Vec4* v) {
+Cmd MakeVec4Cmd(const char* name, Vec4* v) {
     Cmd c;
     c.op = 5;
     c.name = name;
@@ -1348,7 +1348,7 @@ Cmd CreateCommandWithText(const char* name, const char* text) {
 
 const char* fn_801CE6CC(FixedStr<20>* s) { return s->s; }
 
-Cmd fn_801CE6D0(const char* name, s32* v) {
+Cmd MakeIntCmd(const char* name, s32* v) {
     Cmd c;
     c.op = 3;
     c.name = name;
@@ -1357,10 +1357,10 @@ Cmd fn_801CE6D0(const char* name, s32* v) {
 }
 
 void DrawAwardResults(void) {
-    if (fn_801CE898()) {
+    if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     UpdateRecordAnimation(&m->results, m);
     if (m->results.anim) {
         m->results.anim->Draw((ArtXform*)&m->results.nameScale);
@@ -1371,17 +1371,17 @@ void DrawAwardResults(void) {
 }
 
 int fn_801CE75C(void) {
-    if (fn_801CE898()) {
+    if (IsMultiplayer()) {
         return 1;
     }
-    return lbl_8055E884->results.state == 3;
+    return gAwardsManager->results.state == 3;
 }
 
 void ClearAwardDisplayObjects(void) {
-    if (fn_801CE898()) {
+    if (IsMultiplayer()) {
         return;
     }
-    AwardsMgr* m = lbl_8055E884;
+    AwardsMgr* m = gAwardsManager;
     if (m->results.anim) {
         delete m->results.anim;
         m->results.anim = 0;
@@ -1402,10 +1402,10 @@ void ClearAwardDisplayObjects(void) {
 
 int fn_801CE874(int car) { return GetCarInfo(car)->active; }
 
-int fn_801CE898(void) { return GetNumPlayers() > 1; }
+int IsMultiplayer(void) { return GetNumPlayers() > 1; }
 
-int fn_801CE8CC(void) {
-    if (fn_801CE898()) {
+int HasEarnedRequiredGrade(void) {
+    if (IsMultiplayer()) {
         return 1;
     }
     int need = fn_80160AB4();
@@ -1415,7 +1415,7 @@ int fn_801CE8CC(void) {
     }
     s32 grade = -1;
     s32 score = 0;
-    fn_801CD730(&score, &grade);
+    GetAwardScoreAndGrade(&score, &grade);
     if (grade >= 0 && grade <= need) {
         return 1;
     }

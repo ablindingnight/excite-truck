@@ -29,27 +29,27 @@ extern RaceCarRec* lbl_804348E8[];
 extern "C" {
 void* memset(void* d, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-void fn_802E30C8(const char* fmt, ...);                      // debug print
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+void DebugPrint(const char* fmt, ...);                      // debug print
 ValueTable* fn_80131810(const char* name);
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
-const char* fn_80131234(const char* key);  // localize
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
+const char* GetLocalizedString(const char* key);  // localize
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);
-f32 fn_80204CFC(const char* name);  // tuning value
+f32 GetDifficultyFloat(const char* name);  // tuning value
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score
 void fn_801CB6E4(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
-void fn_801CB750(u32 type, int car, f32 v);  // awards.cpp
+void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
 // The weak out-of-line copy of NearZero, which retail calls in some trackers while others expand it (the macro
 // below), as (NearZero)(x) so the macro does not expand: an inline NearZero function expands at every call
 // (asmcmp: 11 functions change).
 extern "C++" int NearZero(f32 x);
 int fn_80179650(void);
-int fn_801CF064(void);
-int fn_801B2F2C(int id);
-int fn_801B8570(int id);
-int fn_80161BB8(void);
-int fn_80161C4C(void);
+int IsReplayPlaying(void);
+int IsCarFinished(int id);
+int IsCarRacing(int id);
+int IsTutorialDone(void);
+int TutorialAllowsStunts(void);
 }
 
 void AchievementsAdd(int category, s32 value);
@@ -91,21 +91,21 @@ struct FixedList {
     T storage[N];
 };
 
-const char* lbl_8032E540[15] = {
+const char* gStuntNames[15] = {
     "air", "nice_landing", "offroad", "drift", "close_call", "turbo_close_call", "high_speed", "360",
     "roll", "car_throw", "jump_combo", "car_hit_car", "car_hit_car", "crash", "ring",
 };
 
 f32 lbl_8055A02C = 100.0f;  // close-call speed
 
-const char* lbl_8032E668[16] = {
+const char* gStuntLabels[16] = {
     "Stunt:AIR",       "Stunt:LANDING_BOOST", "Stunt:OFFROAD",   "Stunt:DRIFT",       "Stunt:TREE_RUN",
     "Stunt:TURBO_TREE_RUN", "Stunt:HISPEED",  "Stunt:360",       "Stunt:ROLL",        "Stunt:CAR_THROW",
     "Stunt:JUMP_COMBO", "Stunt:CAR_HIT_CAR",  "Stunt:CAR_WRECK", "Stunt:CRASH",       "Stunt:RING",
     0,
 };
 
-const char* lbl_8032E7F8[15] = {
+const char* gSuperStuntLabels[15] = {
     "Stunt:SUPER_AIR",        "Stunt:SUPER_LANDING_BOOST", "Stunt:SUPER_OFFROAD",
     "Stunt:SUPER_DRIFT",      "Stunt:SUPER_TREE_RUN",      "Stunt:SUPER_TURBO_TREE_RUN",
     "Stunt:SUPER_HISPEED",    "Stunt:SUPER_360",           "Stunt:SUPER_ROLL",
@@ -113,7 +113,7 @@ const char* lbl_8032E7F8[15] = {
     "Stunt:SUPER_CAR_WRECK",  "Stunt:SUPER_CRASH",         "Stunt:SUPER_RING",
 };
 
-const char* lbl_8032E9E0[15] = {
+const char* gStuntFinalStatsLabels[15] = {
     "Stunt:FINAL_STATS_AIR",        "Stunt:FINAL_STATS_LANDING_BOOST", "Stunt:FINAL_STATS_OFFROAD",
     "Stunt:FINAL_STATS_DRIFT",      "Stunt:FINAL_STATS_TREE_RUN",      "Stunt:FINAL_STATS_TURBO_TREE_RUN",
     "Stunt:FINAL_STATS_HISPEED",    "Stunt:FINAL_STATS_360",           "Stunt:FINAL_STATS_ROLL",
@@ -244,10 +244,10 @@ public:
         }
         return (f32)r + f;
     }
-    virtual const char* Label(void) const { return fn_80131234(lbl_8032E668[Type()]); }       // 0x64
-    virtual const char* SuperLabel(void) const { return fn_80131234(lbl_8032E7F8[Type()]); }  // 0x68
-    virtual const char* StatsLabel(void) const { return fn_80131234(lbl_8032E9E0[Type()]); }  // 0x6C
-    virtual const char* Name(void) const { return lbl_8032E540[Type()]; }                     // 0x70
+    virtual const char* Label(void) const { return GetLocalizedString(gStuntLabels[Type()]); }       // 0x64
+    virtual const char* SuperLabel(void) const { return GetLocalizedString(gSuperStuntLabels[Type()]); }  // 0x68
+    virtual const char* StatsLabel(void) const { return GetLocalizedString(gStuntFinalStatsLabels[Type()]); }  // 0x6C
+    virtual const char* Name(void) const { return gStuntNames[Type()]; }                     // 0x70
     virtual s32 MinThresh(void) const { return ranks.First(); }  // 0x74
     virtual s32 MaxThresh(void) const { return ranks.Last(); }  // 0x78
     virtual s32 Type(void) const = 0;  // 0x7C
@@ -273,7 +273,7 @@ public:
         }
     }
     virtual void Score(f32* pts) {  // 0x8C
-        *pts *= fn_80204CFC("score_scale");
+        *pts *= GetDifficultyFloat("score_scale");
         *pts *= lbl_8042FD08[car];
         if (evt && !NearZero(*pts)) {
             char buf[0x10];
@@ -309,9 +309,9 @@ public:
         struct Rank* r;
         int offset;
 
-        fn_802E30C8("\r\n%s:", Label());
-        fn_802E30C8("   Rank         Count   Unscored   Natural   Score");
-        fn_802E30C8("--------------------------------------------------");
+        DebugPrint("\r\n%s:", Label());
+        DebugPrint("   Rank         Count   Unscored   Natural   Score");
+        DebugPrint("--------------------------------------------------");
         total = 0.0f;
         count = 0;
         scored = 0;
@@ -319,13 +319,13 @@ public:
         offset = 0;
         for (; i < ranks.a.count; offset += sizeof(struct Rank), ++i) {
             r = (struct Rank*)((u8*)ranks.a.data + offset);
-            fn_802E30C8("%d: %-12.12s %3d     %4d       %3d       %10.0f", i, r->adj, r->count, r->count - r->scored,
+            DebugPrint("%d: %-12.12s %3d     %4d       %3d       %10.0f", i, r->adj, r->count, r->count - r->scored,
                         r->natural, r->total);
             total += r->total;
             count += r->count;
             scored += r->scored;
         }
-        fn_802E30C8("Total count: %d (%d unscored) (%.0f points)", count, count - scored, total);
+        DebugPrint("Total count: %d (%d unscored) (%.0f points)", count, count - scored, total);
     }
     virtual void Fill(StuntFactory* l) const {
         int n = 0;
@@ -410,7 +410,7 @@ public:
     void StopEffect(void) {
     if (f260 > minT) {
         if (effect) {
-            fn_801CB750(effect, car, f260);
+            RecordAwardStat(effect, car, f260);
         }
         f260 = 0.0f;
     }
@@ -509,7 +509,7 @@ public:
 // A stunt that is counted: close calls, car hits, rings... Each one extends a short window; the count is
 // scored when the window runs out.
 
-extern "C" int fn_80157278(int car);
+extern "C" int IsAiCar(int car);
 
 // Air time. Doubled when both wheels... (flags from the landing), zero in modes that need a boost.
 namespace {
@@ -576,7 +576,7 @@ public:
 void Unused2(f32** p);
 
 
-// The out-of-class tracker methods are inline: retail emits them with the in-class ones after fn_80158618, class by
+// The out-of-class tracker methods are inline: retail emits them with the in-class ones after FindStuntTypeByName, class by
 // class in member declaration order, and that order is also the order their constants enter .sdata2. The members
 // of each class are declared in retail's text order (new virtuals keep their vtable slots); AirTracker, ThrowTracker
 // and CarHitTracker have no destructor of their own (retail emits theirs first, as implicit ones).
@@ -631,7 +631,7 @@ inline void TimedTracker::StopTimed(const RaceCarRec* rc, int achievement) {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
-    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !fn_801CF064()) {
+    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
         AchievementsAdd(achievement, n);
     }
 }
@@ -747,7 +747,7 @@ struct CloseCallSlot {
     u8 done;      // offset 0x8
 };
 
-extern f32 lbl_8055E3C8;  // race clock
+extern f32 gPhysicsTime;  // race clock
 extern f32 lbl_8055A02C;  // close-call speed
 
 f32 Max(f32 a, f32 b);  // out-of-line max (0x801429D0)
@@ -890,7 +890,7 @@ namespace {
 class CloseCallTracker : public CountTracker {
 public:
     CloseCallTracker(StuntFactory* h, int c, struct CountSound* cs);
-    virtual const char* Label(void) const { return fn_80131234(lbl_8032E668[Type()]); }
+    virtual const char* Label(void) const { return GetLocalizedString(gStuntLabels[Type()]); }
     virtual s32 Type(void) const { return 4; }
     virtual ~CloseCallTracker(void) {
         if (snd) {
@@ -916,7 +916,7 @@ public:
     virtual void Land(const RaceCarRec* rc) {
         if (!turbo && (rc->f25BC > __float_epsilon[0]) != 0) {
             turbo = 1;
-            turboTime = lbl_8055E3C8;
+            turboTime = gPhysicsTime;
         }
     }
 
@@ -930,7 +930,7 @@ public:
 }  // namespace
 
 inline f32 CloseCallTracker::Rate(const RaceCarRec* rc) {
-    f32 now = lbl_8055E3C8;
+    f32 now = gPhysicsTime;
     f32 r;
     int full;
     int any;
@@ -1015,14 +1015,14 @@ inline void CloseCallTracker::Stop(const RaceCarRec* rc) {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
-    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !fn_801CF064()) {
+    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
         AchievementsAdd(4, n);
     }
 }
 
 inline void CloseCallTracker::Bump(const RaceCarRec* rc, int kind, void* other) {
     if (rc->speed > 0.44444445f * lbl_8055A02C && kind == 1003 && !turbo) {
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         int recent = 0;
         CloseCallSlot* oldest;
         for (int i = 0; i < 8; i++) {
@@ -1048,14 +1048,14 @@ inline void CloseCallTracker::Bump(const RaceCarRec* rc, int kind, void* other) 
 }
 
 extern "C" {
-RaceCarRec* fn_8017960C(int id);
+RaceCarRec* GetRaceCarRec(int id);
 void fn_80198EA0(int car);
 int fn_801D48FC(s32 handle);
 int fn_801D4908(s32 handle, f32* pos, int n);
-void fn_801E9DC4(void* q);
+void ResetGroundHint(void* q);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);
-int fn_801DDA84(void* q, f32 x, f32 z, f32* out, f32 eps, int n);
-f32 fn_801E7E24(void);
+int FindGroundLayersAt(void* q, f32 x, f32 z, f32* out, f32 eps, int n);
+f32 GetWorldFrameTime(void);
 }  // extern "C"
 int fn_80009C84(void);
 extern "C" {
@@ -1232,7 +1232,7 @@ public:
             int last = ranks.a.count - 1;
             n = ranks.a.data[last].scored;
         }
-        if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !fn_801CF064()) {
+        if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
             AchievementsAdd(7, n);
         }
     }
@@ -1254,7 +1254,7 @@ public:
     }
 
     int Wrecked(int i) {
-        RaceCarRec* o = fn_8017960C(i);
+        RaceCarRec* o = GetRaceCarRec(i);
         return o ? !NearZero(o->f2690) : 0;
     }
 
@@ -1498,7 +1498,7 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
     if (targets[i].state == 0) {
         hit = 0;
     } else {
-        RaceCarRec* o = fn_8017960C(targets[i].car);
+        RaceCarRec* o = GetRaceCarRec(targets[i].car);
         if (!o) {
             hit = 0;
         } else {
@@ -1525,13 +1525,13 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
                     u8 q[8];
                     f32 at[7];
                     targets[i].state = 2;
-                    fn_801E9DC4(q);
+                    ResetGroundHint(q);
                     {
                         f32 g = fn_801DDC8C(q, o->mtx.pos.x, o->mtx.pos.z);
                         if (g > 4.4444447f && o->vel.y - g > 0.44444445f) {
                             int n;
-                            fn_801E9DC4(q);
-                            n = fn_801DDA84(q, o->mtx.pos.x, o->mtx.pos.z, at, 1e-7f, 10);
+                            ResetGroundHint(q);
+                            n = FindGroundLayersAt(q, o->mtx.pos.x, o->mtx.pos.z, at, 1e-7f, 10);
                             if (fn_801D4908(h, at, n)) {
                                 targets[i].state = 4;
                                 targets[i].timer = 1.0f;
@@ -1608,7 +1608,7 @@ inline f32 SpinTracker::Rate(const RaceCarRec* rc) {
         Crash(rc);
     }
     if (rolls > 0 || rc->airborne > 0) {
-        f27C += fn_801E7E24();
+        f27C += GetWorldFrameTime();
         if (rolls > 0 || f27C > 0.75f) {
             if (spins > 0) {
                 fn_801CB6E4(0x48203, car, spins);
@@ -1666,7 +1666,7 @@ inline void RingTracker::Stop(const RaceCarRec* rc) {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
-    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !fn_801CF064()) {
+    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
         AchievementsAdd(6, n);
     }
 }
@@ -1708,7 +1708,7 @@ void* operator new(size_t size, const char* tag);
 // All of a car's trackers behind one Meter.
 // The tracker constructors, the CountSound one, Unused2 and the per-tracker setup are inlines. The TrackerArray
 // constructor, which uses them all, is over the 512-unit nested-inline budget (FACTS 2026-11-17 11:16), so inside
-// fn_801572A4 every one of them stays a call and their copies follow it in reverse first-use order. That is
+// CreateTrackerArray every one of them stays a call and their copies follow it in reverse first-use order. That is
 // the retail order to the function (Count, the setup, Name, At, Ring ... Drift, Push, Air, CountSound, Unused2,
 // the list and Meter constructors); defined after the factory as ordinary functions they needed
 // #pragma inline_depth(1) and still came out in another order. The setup is static: its strings are
@@ -1718,7 +1718,7 @@ inline void Unused2(f32** p) {}
 inline RingTracker::RingTracker(StuntFactory* h, int c) : CountTracker(h, c, 2.0f, 0) {
     int ok;
     car2 = c;
-    ok = !fn_80157278(c);
+    ok = !IsAiCar(c);
     if (ok) {
         snd = CreateSoundDash("ringhit.sfx", 1, c, 2);
     } else {
@@ -1768,7 +1768,7 @@ inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : Time
 inline AirTracker::AirTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 30.5f, 0x40901) { car2 = c; }
 
 inline CountSound::CountSound(const char* a, const char* b, int car) {
-    int ok = !fn_80157278(car);
+    int ok = !IsAiCar(car);
     s1 = 0;
     s0 = 0;
     if (ok) {
@@ -1789,7 +1789,7 @@ inline CountSound::CountSound(const char* a, const char* b, int car) {
 extern "C" {
 static inline void LoadStuntRankData(Tracker* t) {
     ValueTable* vt = fn_80131810("stunts.val");
-    ValueTable* def = fn_80131808("stuntdef.val");
+    ValueTable* def = LoadValueTable("stuntdef.val");
     ValueNode* node;
     const char* name;
     if (!vt) {
@@ -1823,13 +1823,13 @@ static inline void LoadStuntRankData(Tracker* t) {
             e->total = 0.0f;
             e->pts = pts;
             e->thresh = thresh;
-            fn_801345D8(e->adj, sizeof(e->adj), "%s ", adj);
+            SafeSprintf(e->adj, sizeof(e->adj), "%s ", adj);
         }
     }
     if (vt != def) {
-        fn_80131818(vt);
+        FreeValueTable(vt);
     }
-    fn_80131818(def);
+    FreeValueTable(def);
 }
 }
 
@@ -1878,7 +1878,7 @@ public:
     }
     virtual f32 Rate(const RaceCarRec* rc) {
         f32 sum = 0.0f;
-        if (active && !fn_801B2F2C(rc->index) && fn_801B8570(rc->index) && !fn_80161BB8() && fn_80161C4C()) {
+        if (active && !IsCarFinished(rc->index) && IsCarRacing(rc->index) && !IsTutorialDone() && TutorialAllowsStunts()) {
             int i;
             for (i = 0; i < list.a.count; i++) {
                 if (NearZero(rc->f2690) || list.a.data[i]->InAir()) {
@@ -1991,10 +1991,10 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 
-int fn_80157278(int car) { return (u32)lbl_804348E8[car]->type == 'ACAR'; }
+int IsAiCar(int car) { return (u32)lbl_804348E8[car]->type == 'ACAR'; }
 
 
-Meter* fn_801572A4(StuntFactory* hud, int car, f32* hispeed) {
+Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed) {
     lbl_8042FD08[car] = 1.0f;
     return new ("arraytracker") TrackerArray(hud, car, hispeed);
 }
@@ -2013,13 +2013,13 @@ void NotifyAllRacers(s32 type, int car, int rank) {
     }
 }
 
-void fn_80158558(StuntWatcher* w) {
+void AddStuntWatcher(StuntWatcher* w) {
     StuntWatcher** d = lbl_8042FD34.a.data;
     int n = lbl_8042FD34.a.count++;
     d[n] = w;
 }
 
-void fn_8015857C(StuntWatcher* w) {
+void RemoveStuntWatcher(StuntWatcher* w) {
     int k = lbl_8042FD34.Find(w);
     if (k == -1) {
         return;
@@ -2027,10 +2027,10 @@ void fn_8015857C(StuntWatcher* w) {
     lbl_8042FD34.Remove(k);
 }
 
-int fn_80158618(const char* name) {
+int FindStuntTypeByName(const char* name) {
     int i;
-    for (i = 0; i < ARRAY_COUNT(lbl_8032E540); i++) {
-        if (strcasecmp(lbl_8032E540[i], name) == 0) {
+    for (i = 0; i < ARRAY_COUNT(gStuntNames); i++) {
+        if (strcasecmp(gStuntNames[i], name) == 0) {
             return i;
         }
     }

@@ -32,18 +32,18 @@ struct DCam {
 extern "C" {
 s32 fn_802CAC28(const char* name, int a);
 void gxForgetTexture(s32 tex);
-s32 fn_802C6FC0(const char* name, int a, int b);
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 void fn_802C744C(s32 model, const DbgFrame* m);
-void fn_802C7760(s32 model, f32* x0, f32* y0, f32* z0, f32* x1, f32* y1, f32* z1);
-void fn_802C8BD0(s32 tex);
-int fn_802C8DBC(int prim);
+void GetModelBounds(s32 model, f32* x0, f32* y0, f32* z0, f32* x1, f32* y1, f32* z1);
+void BeginTexturedDrawWorld(s32 tex);
+int BeginStripDraw(int prim);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
 void fn_802C8E48(void);
 void fn_802C8D74(void);
 void fn_802C8DB8(DVtx* v, int nv, const u16* idx, int ni);
 void fn_802C9904(void);
-DCam* fn_802C86DC(void);
+DCam* GetCameraMatrix(void);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -84,9 +84,9 @@ static inline void AddScaled(DVtx* o, const ValVec3* a, const ValVec3* b, f32 k)
 
 ModuleTag lbl_8055EA58;
 u32 lbl_8055EA60 = ARGB(0xFF, 0xFF, 0, 0);
-s32 lbl_8055EA64;
+s32 gDebugSphereModel;
 f32 lbl_8055EA68;
-s32 lbl_8055EA6C;
+s32 gDebugWhiteTexture;
 
 extern "C" {
 
@@ -117,8 +117,8 @@ u32 fn_801E36F0(u32 c) { return ((c >> 1) & 0x7F7F7F) | (c & 0xFF000000); }
 // and the +z face.
 
 void DrawDebugFrameAxes(const DbgFrame* m, u32 c0, u32 c1) {
-    fn_802C8BD0(lbl_8055EA6C);
-    if (fn_802C8DBC(0x11)) {
+    BeginTexturedDrawWorld(gDebugWhiteTexture);
+    if (BeginStripDraw(0x11)) {
         ValVec3 pos;
         ValVec3 dir;
         pos.x = 0.0f;
@@ -159,15 +159,15 @@ void DrawDebugFrameAxes(const DbgFrame* m, u32 c0, u32 c1) {
 
 void LoadDebugGeometry(void) {
     f32 x0, y0, x1, y1, z0, z1;
-    lbl_8055EA6C = fn_802CAC28("white_zr.tex", 0);
-    lbl_8055EA64 = fn_802C6FC0("sphere.mod", 0, 0);
-    fn_802C7760(lbl_8055EA64, &x0, &y0, &z0, &x1, &y1, &z1);
+    gDebugWhiteTexture = fn_802CAC28("white_zr.tex", 0);
+    gDebugSphereModel = mrModelLoad("sphere.mod", 0, 0);
+    GetModelBounds(gDebugSphereModel, &x0, &y0, &z0, &x1, &y1, &z1);
     lbl_8055EA68 = (f32)__fabs(y1 - y0) / 2;
 }
 
 void CleanupGraphicsResources(void) {
-    gxForgetTexture(lbl_8055EA6C);
-    mrModelUnload(lbl_8055EA64);
+    gxForgetTexture(gDebugWhiteTexture);
+    mrModelUnload(gDebugSphereModel);
 }
 
 // Arrow head (a four-sided pyramid) at pos pointing along dir.
@@ -201,7 +201,7 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     }
     v[0].color = dark;
     u16 idx[6] = {0, 1, 2, 0, 4, 3};
-    fn_802C8BD0(lbl_8055EA6C);
+    BeginTexturedDrawWorld(gDebugWhiteTexture);
     fn_802C8DB8(v, 5, idx, 6);
     fn_802C8D74();
     fn_802C9904();
@@ -228,7 +228,7 @@ void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
     m.pos.x = pos->x;
     m.pos.y = pos->y;
     m.pos.z = pos->z;
-    fn_802C744C(lbl_8055EA64, &m);
+    fn_802C744C(gDebugSphereModel, &m);
 }
 
 // Box of the given width from a to b.
@@ -263,7 +263,7 @@ void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
     v[1] = t;
     v[2] = t;
     u16 idx[3] = {0, 1, 2};
-    DCam* cam = fn_802C86DC();
+    DCam* cam = GetCameraMatrix();
     v[0].pos.x = pos->x + cam->up.x * size;
     v[0].pos.y = pos->y + cam->up.y * size;
     v[0].pos.z = pos->z + cam->up.z * size;
@@ -279,7 +279,7 @@ void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
     v[2].pos.x += cam->right.x * (0.866f * -size);
     v[2].pos.y += cam->right.y * (0.866f * -size);
     v[2].pos.z += cam->right.z * (0.866f * -size);
-    fn_802C8BD0(lbl_8055EA6C);
+    BeginTexturedDrawWorld(gDebugWhiteTexture);
     fn_802C8DB8(v, 3, idx, 3);
     fn_802C8D74();
     fn_802C9904();

@@ -18,7 +18,7 @@ static inline void CsAddScaled(f32* o, const f32* a, const f32* d, f32 s) { o[0]
 
 
 extern "C" {
-void fn_80276BE4(u8* a, u8* b);
+void GetCurrentNamedCamPose(u8* a, u8* b);
 void fn_802704D4(int a, u8* p);
 }
 
@@ -60,7 +60,7 @@ static inline void MulVec(CVec3* out, const CVec3* in, const PlainValMatrix* m) 
     }
 }
 
-int fn_801EA098(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z);
+int GetGroundAtXZ(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z);
 
 double cos(double x);
 
@@ -107,7 +107,7 @@ void CalculateCameraPoseFromCar(u8* p) {
     c->pose.pos.v[2] = c->pose.pos.v[2] + w.z;
     int flags = 0;
     static f32 cosLimit = (f32)cos(0.5235987901687622);
-    if (!fn_801EA098(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.pos.v[0], c->carFrame.pos.v[2])) {
+    if (!GetGroundAtXZ(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.pos.v[0], c->carFrame.pos.v[2])) {
         n.x = c->carFrame.rot.m[3];
         n.y = c->carFrame.rot.m[4];
         n.z = c->carFrame.rot.m[5];
@@ -210,7 +210,7 @@ void UpdateCameraFrameFromCar(u8* p) {
     cr->pose.pos.v[2] = cr->pose.pos.v[2] + w.z;
 }
 
-void fn_80274660(u8* unused, u8* p) {
+void UpdateOverheadCamera(u8* unused, u8* p) {
     CamRec* cr = (CamRec*)p;
     f32 zero = 0.0f;
     f32 one = 1.0f;
@@ -331,7 +331,7 @@ void AdjustCameraForGround(u8* p, const CVec3* move) {
     c->pose.pos.v[2] = c->pose.pos.v[2] + w.z;
     int flags = 0;
     static f32 cosLimit = (f32)cos(0.5235987901687622);
-    if (!fn_801EA098(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.pos.v[0], c->carFrame.pos.v[2])) {
+    if (!GetGroundAtXZ(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.pos.v[0], c->carFrame.pos.v[2])) {
         n.x = c->carFrame.rot.m[3];
         n.y = c->carFrame.rot.m[4];
         n.z = c->carFrame.rot.m[5];
@@ -395,7 +395,7 @@ struct CamPreset {
     f32 fov;
 };
 
-void fn_801BFD34(u8* out, const RVec3* v, const u8* frame);
+void TransformPointByMtx(u8* out, const RVec3* v, const u8* frame);
 
 // A camera frame offset: rotation then translation (one 48-byte local; helper name unproven).
 struct CamRotOff {
@@ -499,7 +499,7 @@ void SetupFixedCameraPose(u8* p) {
     CamRotOff f;
     f.pos.Set(c.off.x, c.off.y, c.off.z);
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
-    fn_801BFD34((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
+    TransformPointByMtx((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul((Mat3*)&cr->pose, &f.rot, (Mat3*)&cr->carFrame);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
@@ -516,7 +516,7 @@ void fn_80275410(u8* p) {
     cr->pose = cr->carFrame;
     AddInto(f.pos, point, RVec3(0.8f, 0.65f, -1.75f));
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
-    fn_801BFD34((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
+    TransformPointByMtx((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul((Mat3*)&cr->pose, &f.rot, (Mat3*)&cr->carFrame);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
@@ -532,7 +532,7 @@ void fn_802756A4(u8* p) {
     cr->pose = cr->carFrame;
     AddInto(f.pos, point, RVec3(0.85f, 0.9f, 2.0f));
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
-    fn_801BFD34((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
+    TransformPointByMtx((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul((Mat3*)&cr->pose, &f.rot, (Mat3*)&cr->carFrame);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
@@ -545,7 +545,7 @@ void fn_80275938(u8* p) {
     CamRotOff f;
     f.pos.Set(c.off.x, c.off.y, c.off.z);
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
-    fn_801BFD34((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
+    TransformPointByMtx((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul((Mat3*)&cr->pose, &f.rot, (Mat3*)&cr->carFrame);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
@@ -554,16 +554,16 @@ void fn_80275938(u8* p) {
 double fmod(double x, double y);
 double sin(double x);
 double cos(double x);
-int fn_801E9E30(u8* ground, f32* pos);
-extern f32 lbl_8055E3C8;         // game time
+int SnapToGroundWithHint(u8* ground, f32* pos);
+extern f32 gPhysicsTime;         // game time
 f32 lbl_8055F588;         // last ground height
 
 
 // Orbits the camera around its target at `radius`, keeping it above the ground.
 
-void fn_80275B9C(u8* p, f32 radius, f32 height, f32 speed) {
+void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed) {
     CamRec* cr = (CamRec*)p;
-    cr->f15C = fmod(speed * lbl_8055E3C8, 6.2831854820251465);
+    cr->f15C = fmod(speed * gPhysicsTime, 6.2831854820251465);
     f32 s = radius * (f32)sin(cr->f15C);
     f32 c = radius * (f32)cos(cr->f15C);
     CsVec pos;
@@ -574,7 +574,7 @@ void fn_80275B9C(u8* p, f32 radius, f32 height, f32 speed) {
     pos.x = cr->carFrame.pos.v[0] + off.x;
     pos.y = cr->carFrame.pos.v[1] + off.y;
     pos.z = cr->carFrame.pos.v[2] + off.z;
-    if (!fn_801E9E30((u8*)&cr->h1EC, &pos.x)) {
+    if (!SnapToGroundWithHint((u8*)&cr->h1EC, &pos.x)) {
         pos.y = 2.0f + lbl_8055F588;
         CsVec t(Lerp(pos.x, cr->carFrame.pos.v[0], 0.5f), Lerp(pos.y, cr->carFrame.pos.v[1], 0.5f),
                 Lerp(pos.z, cr->carFrame.pos.v[2], 0.5f));
@@ -613,19 +613,19 @@ void CalculateCameraPoseFromCarFrame(u8* p) {
     PSVECCrossProduct((const Vec*)&f.basis[2].x, (const Vec*)&f.basis[0].x, (Vec*)&f.basis[1].x);
     g.pos.Set(c.off.x, c.off.y, c.off.z);
     RotFromVec(&g.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
-    fn_801BFD34((u8*)&cr->pose.pos, &g.pos, (u8*)&f);
+    TransformPointByMtx((u8*)&cr->pose.pos, &g.pos, (u8*)&f);
     Mat3Mul((Mat3*)&cr->pose, &g.rot, (Mat3*)&f);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
 }
 
-void fn_80275FC0(u8* p) {
+void RestoreSavedCameraPose(u8* p) {
     CamRec* cr = (CamRec*)p;
     cr->pose = cr->saved;
     cr->fov = cr->f1D4;
 }
 
-void fn_80276044(u8* p) { fn_80276BE4(p + 0x58, p + 0xBC); }
+void fn_80276044(u8* p) { GetCurrentNamedCamPose(p + 0x58, p + 0xBC); }
 
 void fn_80276054(u8* p) { fn_802704D4(4, p); }
 

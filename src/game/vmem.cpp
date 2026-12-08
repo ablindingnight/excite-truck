@@ -3,7 +3,7 @@
 #include "game/common.h"
 #include "game/strcopy.h"
 
-extern "C" void fn_802E30C8(const char* fmt, ...);  // debug print
+extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -13,7 +13,7 @@ public:
     VirtualMemory(int n) {
         size = n;
         buf = new ("vmem_buf") u8[n];
-        fn_802E30C8("VirtualMemory: %d K", n / 1024);
+        DebugPrint("VirtualMemory: %d K", n / 1024);
     }
     virtual ~VirtualMemory(void);
     virtual void* Get(int off);

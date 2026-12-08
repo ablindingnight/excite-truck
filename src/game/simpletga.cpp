@@ -3,14 +3,14 @@
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void* fn_801284E8(const char* tag, s32 size);  // MemAlloc
-void fn_80128658(void* p);                     // MemFree
+void DebugPrint(const char* fmt, ...);  // debug print
+void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void MemFreeType1(void* p);                     // MemFree
 s32 LoadFileFromSystem(const char* name);             // open for reading
 s32 CreateFileFromName(const char* name);             // create
-int fn_802E39D0(s32 fd, void* buf, s32 n);     // read, checked
+int FileReadExact(s32 fd, void* buf, s32 n);     // read, checked
 int WriteFileData(s32 fd, const void* buf, s32 n);  // write
-void fn_802E3734(s32* fd);                     // close
+void FileClose(s32* fd);                     // close
 }
 
 struct TGAHeader {
@@ -36,27 +36,27 @@ ModuleTag lbl_8055F9D8;
 
 extern "C" {
 
-int fn_802B4FB0(u32 bpp) {
+int IsTgaBppSupported(u32 bpp) {
     return bpp == 32 || bpp == 24;
 }
 
-int fn_802B4FD0(const char* name, s32* width, s32* height) {
+int GetTgaSize(const char* name, s32* width, s32* height) {
     int ok = 0;
     s32 fd = LoadFileFromSystem(name);
     if (fd != -1) {
         TGAHeader hdr;
-        if (fn_802E39D0(fd, &hdr, sizeof(hdr)) && hdr.imageType == 2 && fn_802B4FB0(hdr.bpp)) {
+        if (FileReadExact(fd, &hdr, sizeof(hdr)) && hdr.imageType == 2 && IsTgaBppSupported(hdr.bpp)) {
             ok = 1;
             *width = hdr.width;
             *height = hdr.height;
         }
-        fn_802E3734(&fd);
+        FileClose(&fd);
     }
     return ok;
 }
 
-int fn_802B5070(const TGAHeader* hdr, s32 count) {
-    return hdr->imageType == 2 && fn_802B4FB0(hdr->bpp) && count == hdr->width * hdr->height;
+int IsTgaHeaderValid(const TGAHeader* hdr, s32 count) {
+    return hdr->imageType == 2 && IsTgaBppSupported(hdr->bpp) && count == hdr->width * hdr->height;
 }
 
 int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
@@ -64,14 +64,14 @@ int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
     s32 fd = LoadFileFromSystem(name);
     if (fd != -1) {
         TGAHeader hdr;
-        if (fn_802E39D0(fd, &hdr, sizeof(hdr)) && fn_802B5070(&hdr, count)) {
+        if (FileReadExact(fd, &hdr, sizeof(hdr)) && IsTgaHeaderValid(&hdr, count)) {
             if (hdr.bpp == 32) {
-                ok = fn_802E39D0(fd, pixels, count * 4);
+                ok = FileReadExact(fd, pixels, count * 4);
             } else {
                 ok = 1;
                 for (int i = 0; ok && i < count; pixels++, i++) {
                     u32 px;
-                    if (fn_802E39D0(fd, &px, 3)) {
+                    if (FileReadExact(fd, &px, 3)) {
                         *pixels = px;
                     } else {
                         ok = 0;
@@ -79,13 +79,13 @@ int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
                 }
             }
         }
-        fn_802E3734(&fd);
+        FileClose(&fd);
     }
     return ok;
 }
 
 SimpleTGA* CreateSimpleTGAImage(s32 width, s32 height) {
-    SimpleTGA* img = (SimpleTGA*)fn_801284E8("SimpleTGA", width * height * 4 + sizeof(SimpleTGA));
+    SimpleTGA* img = (SimpleTGA*)MemAllocType1("SimpleTGA", width * height * 4 + sizeof(SimpleTGA));
     img->width = width;
     img->height = height;
     img->pixels = (u32*)(img + 1);
@@ -96,16 +96,16 @@ SimpleTGA* LoadTextureImage(const char* name) {
     SimpleTGA* img = 0;
     s32 width;
     s32 height;
-    if (fn_802B4FD0(name, &width, &height)) {
+    if (GetTgaSize(name, &width, &height)) {
         img = CreateSimpleTGAImage(width, height);
         LoadTgaImageData(name, img->pixels, img->width * img->height);
     }
     return img;
 }
 
-void fn_802B52B4(SimpleTGA* img) {
+void FreeSimpleTGA(SimpleTGA* img) {
     img->pixels = 0;
-    fn_80128658(img);
+    MemFreeType1(img);
 }
 
 int save_simple_tga(const char* name, const SimpleTGA* img) {
@@ -120,10 +120,10 @@ int save_simple_tga(const char* name, const SimpleTGA* img) {
     if (fd != -1) {
         WriteFileData(fd, &hdr, sizeof(hdr));
         WriteFileData(fd, img->pixels, img->width * 4 * img->height);
-        fn_802E3734(&fd);
+        FileClose(&fd);
         ok = 1;
     } else {
-        fn_802E30C8("save_simple_tga: Can't create \"%s\"", name);
+        DebugPrint("save_simple_tga: Can't create \"%s\"", name);
     }
     return ok;
 }

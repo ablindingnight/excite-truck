@@ -11,46 +11,46 @@
 #include "game/strcopy.h"
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal
 int strcasecmp(const char* a, const char* b);
 int strcmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
 void* memset(void* dst, int c, size_t n);
-f32 fn_80209028(void);
+f32 GetEffectsVolume(void);
 f32 fn_802091CC(void);
 int GetMasterVolume(void);
-s32 fn_802E2C20(void);
-void fn_802E625C(int mode);
+s32 GetMilliseconds(void);
+void SetSpuOutputMode(int mode);
 void fn_802E6264(void);
-void fn_802E6B04(void);
+void InitDtk(void);
 void fn_802E6B34(void);
 void fn_802E58B8(int a);
-void fn_802E5950(int a, int b);
-void fn_802E59BC(void* a);
-void fn_802E5A54(void);
+void SpuCacheSample(int a, int b);
+void LoadSpuPackage(void* a);
+void ReleaseSpuSamplesAndPackages(void);
 void fn_802E5824(void);
 void fn_802E5828(void);
-void* fn_802E5AE8(const char* name);
-void fn_802E5D5C(void* stream);
-f32 fn_802E6040(void* stream);
-void* fn_802E6058(void* stream);
+void* GetSpuSample(const char* name);
+void ReleaseSpuSample(void* stream);
+f32 GetSpuSampleLength(void* stream);
+void* SpuAllocVoice(void* stream);
 const char* fn_802E6ABC(void* stream);
 void LogSoundGrabFailure(const char*);
-void fn_802E6138(void* handle);
-void fn_802E61A8(void* handle);
-void fn_802E61BC(void* handle);
-void fn_802E61D8(void* handle);
-void fn_802E61E4(void* handle, f32 v);
-void fn_802E61EC(void* handle, f32 v);
-void fn_802E620C(void* handle, f32 v);
-void fn_802E622C(void* handle, f32 v);
+void FreeSpuVoice(void* handle);
+void PlaySpuVoice(void* handle);
+void PlaySpuVoiceLooped(void* handle);
+void SpuStopVoice(void* handle);
+void SetSpuVoiceVolume(void* handle, f32 v);
+void SetSpuVoicePan(void* handle, f32 v);
+void SetSpuVoiceDepth(void* handle, f32 v);
+void SetSpuVoicePitch(void* handle, f32 v);
 void fn_802E6234(void* handle, f32 v);
 void fn_802E6238(void* handle, f32 v);
 void fn_802E623C(void* handle, f32 v);
-void fn_802E6240(void* handle, int v);
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+void SpuSetVoiceRemotes(void* handle, int v);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 }
 
 int OptNoSound(void);
@@ -65,10 +65,10 @@ extern int lbl_8055EDF8;
 extern int lbl_8055EDFC;
 extern unsigned int lbl_8055EE00;
 extern s32 lbl_8055EE08;
-extern int lbl_8055EE0C;
-extern Pool* lbl_8055EE10;
+extern int gVoiceSoundPoolUsers;
+extern Pool* gVoiceSoundPool;
 extern f32 __float_epsilon[];
-extern SoundSample lbl_804892D0[64];
+extern SoundSample gSoundSamples[64];
 }
 
 class VoiceSound;
@@ -109,7 +109,7 @@ extern VoiceSoundMixer* lbl_8055EE04;
 extern f32 lbl_8055B590;
 extern f32 lbl_8055B594;
 extern f32 lbl_8055B598;
-SoundSample* fn_8020A6AC(const char* name);
+SoundSample* FindSoundSample(const char* name);
 }
 
 // A voice: a stream played through one sound handle, or two (left and right) for stereo samples.
@@ -131,14 +131,14 @@ public:
     }
     virtual int vf14(const char* name) {
         int result = 0;
-        void* created = fn_802E5AE8(name);
+        void* created = GetSpuSample(name);
         if (created != 0) {
-            fn_802E5D5C(stream0);
+            ReleaseSpuSample(stream0);
             stream0 = created;
-            sample = fn_8020A6AC(name);
+            sample = FindSoundSample(name);
             result = 1;
         } else {
-            fn_802E30C8("voicesnd: Can't rebind to %s", name);
+            DebugPrint("voicesnd: Can't rebind to %s", name);
         }
         return result;
     }
@@ -151,8 +151,8 @@ public:
             muted = 1;
             lbl_8055EDFC++;
             Release();
-            if (handle0 != 0) fn_802E61E4(handle0, 0.0f);
-            if (handle1 != 0) fn_802E61E4(handle1, 0.0f);
+            if (handle0 != 0) SetSpuVoiceVolume(handle0, 0.0f);
+            if (handle1 != 0) SetSpuVoiceVolume(handle1, 0.0f);
         }
     }
     // Unmutes a voice; a playing voice that lost its handles is reopened and restarted.
@@ -185,14 +185,14 @@ public:
     /* Helper name unproven */
     void Release(void) {
         if (handle0 != 0) {
-            fn_802E61D8(handle0);
-            if (handle1 != 0) fn_802E61D8(handle1);
+            SpuStopVoice(handle0);
+            if (handle1 != 0) SpuStopVoice(handle1);
             if (handle1 != 0) {
-                fn_802E6138(handle1);
+                FreeSpuVoice(handle1);
                 handle1 = 0;
             }
             if (handle0 != 0) {
-                fn_802E6138(handle0);
+                FreeSpuVoice(handle0);
                 handle0 = 0;
             }
         }
@@ -202,13 +202,13 @@ public:
     /* Helper name unproven */
     void Open(void) {
         if (stream0 != 0 && handle0 == 0) {
-            handle0 = fn_802E6058(stream0);
+            handle0 = SpuAllocVoice(stream0);
             if (handle0 == 0) {
                 LogSoundGrabFailure(fn_802E6ABC(stream0));
             } else if (stream1 != 0) {
-                handle1 = fn_802E6058(stream1);
+                handle1 = SpuAllocVoice(stream1);
                 if (handle1 == 0) {
-                    fn_802E6138(handle0);
+                    FreeSpuVoice(handle0);
                     handle0 = 0;
                 }
             }
@@ -232,33 +232,33 @@ public:
         if (handle1 != 0) {
             side = 1.0f + -pan;
             side = MaxF(MinFRev(side, 1.0f), 0.0f);
-            fn_802E61E4(handle0, gain * side);
-            fn_802E61EC(handle0, -1.0f);
+            SetSpuVoiceVolume(handle0, gain * side);
+            SetSpuVoicePan(handle0, -1.0f);
             side = 1.0f + pan;
             side = MaxF(MinFRev(side, 1.0f), 0.0f);
-            fn_802E61E4(handle1, gain * side);
-            fn_802E61EC(handle1, 1.0f);
+            SetSpuVoiceVolume(handle1, gain * side);
+            SetSpuVoicePan(handle1, 1.0f);
         } else {
-            fn_802E61E4(handle0, gain);
-            fn_802E61EC(handle0, pan);
+            SetSpuVoiceVolume(handle0, gain);
+            SetSpuVoicePan(handle0, pan);
         }
         for (i = 0; i < 2; i++) {
             void* handle = i == 0 ? handle0 : handle1;
             if (handle != 0) {
-                fn_802E620C(handle, param28);
+                SetSpuVoiceDepth(handle, param28);
                 fn_802E6234(handle, param2C);
                 fn_802E6238(handle, param30);
                 fn_802E623C(handle, param34);
-                fn_802E622C(handle, pitch);
-                fn_802E6240(handle, param38);
+                SetSpuVoicePitch(handle, pitch);
+                SpuSetVoiceRemotes(handle, param38);
             }
         }
         if (paused) {
-            fn_802E61BC(handle0);
-            if (handle1 != 0) fn_802E61BC(handle1);
+            PlaySpuVoiceLooped(handle0);
+            if (handle1 != 0) PlaySpuVoiceLooped(handle1);
         } else {
-            fn_802E61A8(handle0);
-            if (handle1 != 0) fn_802E61A8(handle1);
+            PlaySpuVoice(handle0);
+            if (handle1 != 0) PlaySpuVoice(handle1);
         }
     }
 
@@ -307,8 +307,8 @@ f32 lbl_8055B598 = 1.0f;
 SoundSample lbl_8033C338 = {{0}, 1.0f};
 
 // Looks a sample up by name in the loaded sample table; unknown names get the default entry.
-SoundSample* fn_8020A6AC(const char* name) {
-    SoundSample* entry = lbl_804892D0;
+SoundSample* FindSoundSample(const char* name) {
+    SoundSample* entry = gSoundSamples;
     int i;
     for (i = 0; i < lbl_8055EE08; i++) {
         if (strcasecmp(name, entry->name) == 0) {
@@ -321,35 +321,35 @@ SoundSample* fn_8020A6AC(const char* name) {
 
 void ProcessSoundMixer(Mixer* m, int dontCare);
 
-void fn_8020A72C(void) {
+void CreateVoiceSoundMixer(void) {
     ProcessSoundMixer(new ("Voicemixer") VoiceSoundMixer, 0);
 }
 
-s32 fn_8020A76C(void) {
+s32 GetSoundSampleCount(void) {
     return lbl_8055EE08;
 }
 
-SoundSample* fn_8020A774(int i) { return &lbl_804892D0[i]; }
+SoundSample* GetSoundSample(int i) { return &gSoundSamples[i]; }
 
 }  // extern "C"
 
 // Voices are 0x54-byte blocks from a shared pool, created on first use and deleted with its last block.
 void* VoiceSound::operator new(size_t size, const char* tag) {
-    if (lbl_8055EE0C == 0) {
-        lbl_8055EE10 = new ("VoiceSound::pool") Pool("VoiceSound::pool", 0x200, 0x54);
+    if (gVoiceSoundPoolUsers == 0) {
+        gVoiceSoundPool = new ("VoiceSound::pool") Pool("VoiceSound::pool", 0x200, 0x54);
     }
-    void* p = lbl_8055EE10->Alloc();
+    void* p = gVoiceSoundPool->Alloc();
     if (p) {
-        lbl_8055EE0C++;
+        gVoiceSoundPoolUsers++;
     }
     return p;
 }
 
 void VoiceSound::operator delete(void* p) {
-    lbl_8055EE10->Free(p);
-    if (--lbl_8055EE0C == 0) {
-        delete lbl_8055EE10;
-        lbl_8055EE10 = 0;
+    gVoiceSoundPool->Free(p);
+    if (--gVoiceSoundPoolUsers == 0) {
+        delete gVoiceSoundPool;
+        gVoiceSoundPool = 0;
     }
 }
 
@@ -362,7 +362,7 @@ int VoiceSoundMixer::Usable(void) {
     lbl_8055EE04 = this;
     voices = new ("snd_table") VoiceSound*[0x200];
     memset(voices, 0, 0x200 * sizeof(VoiceSound*));
-    fn_802E6B04();
+    InitDtk();
     return 1;
 }
 
@@ -401,31 +401,31 @@ int VoiceSound::State(void) {
 
 // Loads the "samples" table (name and volume of each voice sample) from the sound config.
 void VoiceSoundMixer::vf2C(int arg1) {
-    ValueTable* list = fn_80131808("sounds.val");
+    ValueTable* list = LoadValueTable("sounds.val");
     if (list != 0) {
         ValueNode* item;
         int index;
         for (index = 0; (item = list->GetChild(index)) != 0; index++) {
             if (strcmp(item->GetName(), "samples") == 0) {
-                SoundSample* entry = &lbl_804892D0[lbl_8055EE08++];
+                SoundSample* entry = &gSoundSamples[lbl_8055EE08++];
                 SafeStrCopy(entry->name, item->GetValue("name"), sizeof(entry->name));
                 entry->volume = item->GetFloat("volume", 1.0f);
             }
         }
-        fn_80131818(list);
+        FreeValueTable(list);
     } else {
         fn_802E317C("can't get sounds.val");
     }
     fn_802E58B8(arg1);
 }
 
-void VoiceSoundMixer::vf30(int a, int b) { fn_802E5950(a, b); }
+void VoiceSoundMixer::vf30(int a, int b) { SpuCacheSample(a, b); }
 
-void VoiceSoundMixer::vf34(void* a) { fn_802E59BC(a); }
+void VoiceSoundMixer::vf34(void* a) { LoadSpuPackage(a); }
 
 void VoiceSoundMixer::vf38(void) {
     lbl_8055EE08 = 0;
-    fn_802E5A54();
+    ReleaseSpuSamplesAndPackages();
 }
 
 void VoiceSoundMixer::SetListeners(void* listeners) {
@@ -433,10 +433,10 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
     int i;
     void* handle;
     f32 volume, x, v;
-    lbl_8055B590 = fn_80209028();
+    lbl_8055B590 = GetEffectsVolume();
     lbl_8055B594 = fn_802091CC();
     lbl_8055EDF8++;
-    int now = fn_802E2C20();
+    int now = GetMilliseconds();
     lbl_8055EE00 = now - lastTime;
     if (lbl_8055EE00 > 200U) lbl_8055EE00 = 200;
     lastTime = now;
@@ -454,7 +454,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                 mode = 2;
                 break;
             }
-            fn_802E625C(mode);
+            SetSpuOutputMode(mode);
             handle = p->handle0;
             if (handle) {
                 v = p->volume * p->sample->volume;
@@ -466,27 +466,27 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                 if (p->handle1) {
                     x = 1.0f + -p->pan;
                     x = MaxF(MinFRev(x, 1.0f), 0.0f);
-                    fn_802E61E4(handle, volume * x);
-                    fn_802E61EC(p->handle0, -1.0f);
+                    SetSpuVoiceVolume(handle, volume * x);
+                    SetSpuVoicePan(p->handle0, -1.0f);
                     x = 1.0f + p->pan;
                     x = MaxF(MinFRev(x, 1.0f), 0.0f);
-                    fn_802E61E4(p->handle1, volume * x);
-                    fn_802E61EC(p->handle1, 1.0f);
+                    SetSpuVoiceVolume(p->handle1, volume * x);
+                    SetSpuVoicePan(p->handle1, 1.0f);
                 } else {
-                    fn_802E61E4(handle, volume);
-                    fn_802E61EC(p->handle0, p->pan);
+                    SetSpuVoiceVolume(handle, volume);
+                    SetSpuVoicePan(p->handle0, p->pan);
                 }
                 for (int j = 0; j < 2; j++) {
                     void* h;
                     if (j == 0) h = p->handle0;
                     else h = p->handle1;
                     if (h) {
-                        fn_802E620C(h, p->param28);
+                        SetSpuVoiceDepth(h, p->param28);
                         fn_802E6234(h, p->param2C);
                         fn_802E6238(h, p->param30);
                         fn_802E623C(h, p->param34);
-                        fn_802E622C(h, p->pitch);
-                        fn_802E6240(h, p->param38);
+                        SetSpuVoicePitch(h, p->pitch);
+                        SpuSetVoiceRemotes(h, p->param38);
                     }
                 }
             }
@@ -519,7 +519,7 @@ inline VoiceSound::VoiceSound(const char* name, int slot, u8 unscaled) {
     paused = 0;
     muted = 0;
     this->unscaled = unscaled;
-    stream0 = fn_802E5AE8(name);
+    stream0 = GetSpuSample(name);
     if (stream0 == 0) {
         return;
     }
@@ -534,9 +534,9 @@ inline VoiceSound::VoiceSound(const char* name, int slot, u8 unscaled) {
     } else {
         fn_802E317C("voicesnd: sound %s has no extension!", name);
     }
-    stream1 = fn_802E5AE8(buf);
-    sample = fn_8020A6AC(name);
-    length = fn_802E6040(stream0);
+    stream1 = GetSpuSample(buf);
+    sample = FindSoundSample(name);
+    length = GetSpuSampleLength(stream0);
     maxTime = 1000.0f * (0.1f + 1.02f * length);
     pan = 0.0f;
     volume = 0.0f;
@@ -561,25 +561,25 @@ Sound* VoiceSoundMixer::CreateSound(const char* name, int mode, int unscaled) {
             return voice;
         }
     }
-    fn_802E30C8("Out of sounds!");
+    DebugPrint("Out of sounds!");
     return 0;
 }
 
 // Voice destructor: releases both sound handles and the two streams, and frees its mixer slot.
 VoiceSound::~VoiceSound(void) {
-    if (handle0 != 0) fn_802E61D8(handle0);
-    if (handle1 != 0) fn_802E61D8(handle1);
+    if (handle0 != 0) SpuStopVoice(handle0);
+    if (handle1 != 0) SpuStopVoice(handle1);
     if (handle1 != 0) {
-        fn_802E6138(handle1);
+        FreeSpuVoice(handle1);
         handle1 = 0;
     }
     if (handle0 != 0) {
-        fn_802E6138(handle0);
+        FreeSpuVoice(handle0);
         handle0 = 0;
     }
-    if (stream1 != 0) fn_802E5D5C(stream1);
+    if (stream1 != 0) ReleaseSpuSample(stream1);
     if (stream0 != 0) {
-        fn_802E5D5C(stream0);
+        ReleaseSpuSample(stream0);
         lbl_8055EE04->FreeSlot(this, slot);
     }
 }
@@ -591,7 +591,7 @@ void VoiceSoundMixer::FreeSlot(Sound* s, int slot) { voices[slot] = 0; }
 
 extern "C" {
 /* .bss owned by this unit (0x804892D0-0x80489BE0). */
-SoundSample lbl_804892D0[64];  // the sample table
+SoundSample gSoundSamples[64];  // the sample table
 MixerCaps lbl_80489BD0;        // Caps() result
 }
 
@@ -602,6 +602,6 @@ int lbl_8055EDFC;
 unsigned int lbl_8055EE00;
 VoiceSoundMixer* lbl_8055EE04;
 s32 lbl_8055EE08;
-int lbl_8055EE0C;
-Pool* lbl_8055EE10;
+int gVoiceSoundPoolUsers;
+Pool* gVoiceSoundPool;
 UnkStatic7F lbl_8055EE14;

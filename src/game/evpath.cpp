@@ -54,14 +54,14 @@ const char* GetEventTypeName(u32 type);
 
 extern "C" {
 void fn_80236914(int, f32*, f32);
-void fn_80216D28(void);
-void fn_802E30C8(const char* fmt, ...);
-void fn_8025C204(u8* p, s32 a);
+void SuppressKeySound(void);
+void DebugPrint(const char* fmt, ...);
+void ShowEventRecordsMenu(u8* p, s32 a);
 f32 CalculateTimeDelta(void);
-void fn_80214A9C(int s);
-void fn_80214AF0(int s);
+void UIHideGroup(int s);
+void UIShowGroup(int s);
 void LoadScreenAssets(void);
-UIObjects* fn_80258354(void);
+UIObjects* CreateUIObjects(void);
 void fn_80286A34(u8* p);
 void fn_80287238(u8* p);
 }
@@ -92,7 +92,7 @@ u8 lbl_8055F67C;
 UIObjects* lbl_8055F680;
 bool lbl_8055F684;
 u8 lbl_8055F685;
-PtrInt lbl_8055F688;
+PtrInt gSelectedCupBar;
 PtrInt lbl_8055F68C;
 PtrInt lbl_8055F690;
 PtrInt lbl_8055F694;
@@ -103,7 +103,7 @@ static EventUnlockFx lbl_804B3018;            // unlock flash widget
 static FixedArray<u32, 5> lbl_804B3048;       // events of the current path
 // Index of a cup bar in the current path's list (the bar is held as an s32 handle).
 static inline int BarIndex(const PtrInt& bar) { return lbl_804B3048.Find((u8*)bar); }
-static char lbl_804B3068[100];                // the selected cup's help text
+static char gEvPathCupHelp[100];                // the selected cup's help text
 static FixedArray<u8*, 5> lbl_804B30D8;       // the event browser's events
 static char sBrowseTitle[32];                 // lbl_804B30D8 + 0x20
 static char sBrowseDesc[32];                  // lbl_804B30D8 + 0x40
@@ -170,8 +170,8 @@ public:
         frame = 0;
     }
     virtual ~EvCupBar(void) {
-        if ((UPtrInt)lbl_8055F688 == (UPtrInt)this) {
-            lbl_8055F688 = 0;
+        if ((UPtrInt)gSelectedCupBar == (UPtrInt)this) {
+            gSelectedCupBar = 0;
         }
         lbl_804B3048.Remove(this);
     }
@@ -239,15 +239,15 @@ static inline int EventSlot(u8* e) { return ((EvCupBar*)e)->still ? 5 : lbl_804B
 
 // Makes event i current (none when out of range) and copies its caption.
 static inline void SelectEvent(int i) {
-    lbl_804B3068[0] = 0;
+    gEvPathCupHelp[0] = 0;
     if (i >= 0 && i < lbl_804B3048.count) {
         u8* e = (u8*)lbl_804B3048.data[i];
-        lbl_8055F688 = (PtrInt)e;
+        gSelectedCupBar = (PtrInt)e;
         if (e && ((EvCupBar*)e)->Cup()) {
-            SafeStrCopy(lbl_804B3068, ((EvCupBar*)e)->cup->Text(), 100);
+            SafeStrCopy(gEvPathCupHelp, ((EvCupBar*)e)->cup->Text(), 100);
         }
     } else {
-        lbl_8055F688 = 0;
+        gSelectedCupBar = 0;
     }
 }
 
@@ -255,7 +255,7 @@ extern "C" {
 
 // Loads the screen's images, fonts and sounds.
 void LoadScreenAssets(void) {
-    lbl_8055F680 = fn_80258354();
+    lbl_8055F680 = CreateUIObjects();
     lbl_8055F680->AddImage("meter_unlockable", "ep_ticker.art", 4);
     lbl_8055F680->AddImage("meter_minor", "ep_ticker.art", 3);
     lbl_8055F680->AddImage("meter_major", "ep_ticker.art", 1);
@@ -289,12 +289,12 @@ void LoadScreenAssets(void) {
     lbl_8055F680->AddSound("unlocked_career", "a_levelup.sfx", 0);
 }
 
-void fn_8027ED2C(void) {
+void FreeEvPathUIObjects(void) {
     delete lbl_8055F680;
     lbl_8055F680 = 0;
 }
 
-UIObjects* fn_8027ED70(void) { return lbl_8055F680; }
+UIObjects* GetUIObjects(void) { return lbl_8055F680; }
 
 }  // extern "C"
 
@@ -312,7 +312,7 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
     };
     MenuDesc desc = {"ep_unlock.lyt", 0, 0, 0, 0};
     desc.items = items;
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 void fn_8027EE74(int x, f32* out, f32 t) {
@@ -323,7 +323,7 @@ void fn_8027EE74(int x, f32* out, f32 t) {
 int CheckCareerUnlockSound(void) {
     if (!lbl_8055F685 && lbl_8055F684) {
         lbl_8055F685 = 1;
-        fn_8027ED70()->PlaySound("unlocked_career");
+        GetUIObjects()->PlaySound("unlocked_career");
     }
     return 0;
 }
@@ -332,8 +332,8 @@ int CheckCareerUnlockSound(void) {
 
 extern char lbl_8055BAB8[4];  // ""
 extern char lbl_8055BAC0[4];  // ""
-extern "C" const char* fn_80131234(const char* key);
-extern "C" int fn_801345D8(char* buf, int n, const char* fmt, ...);
+extern "C" const char* GetLocalizedString(const char* key);
+extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 
 extern "C" {
 
@@ -366,14 +366,14 @@ static inline const char* BarTop(int d) {
 enum CareerLevel { CAREER_EXCITE, CAREER_SUPER, CAREER_MIRROR };  /* Names unproven */
 
 // "Career difficulty N unlocked" box; the layout depends on the new difficulty.
-void fn_8027EEE4(int level) {
+void ShowCareerDifficultyUnlocked(int level) {
     char buf[100];
-    fn_801345D8(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCKED", level);
+    SafeSprintf(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCKED", level);
     CareerLevel index = (CareerLevel)(level - 1);
     MenuItem items[] = {
         MenuItem(0, 5, &lbl_804B3018, 0, 0),
-        MenuItem("title", fn_80131234("EventPath:CONGRATULATIONS")),
-        MenuItem("message", fn_80131234(buf)),
+        MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
+        MenuItem("message", GetLocalizedString(buf)),
         MenuItem(lbl_8055B860, 6, 0, -2, 13),
         MenuItem(lbl_8055BAB8, 8, (const void*)fn_8027EE74, 2, 0),
         MenuItem(lbl_804B2FF8),
@@ -385,7 +385,7 @@ void fn_8027EEE4(int level) {
     desc.items = items;
     lbl_8055F684 = 0;
     lbl_8055F685 = 0;
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 
@@ -401,33 +401,33 @@ extern "C" {
 // "Career difficulty N unlocked" message box.
 void ShowCareerDifficultyUnlockMessage(int difficulty) {
     char buf[100];
-    fn_801345D8(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCK_INSTRUCTIONS", difficulty);
+    SafeSprintf(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCK_INSTRUCTIONS", difficulty);
     MenuItem items[] = {
         MenuItem(0, 5, &lbl_804B3018, 0, 0),
-        MenuItem("title", fn_80131234("EventPath:CHALLENGE")),
-        MenuItem("message", fn_80131234(buf)),
+        MenuItem("title", GetLocalizedString("EventPath:CHALLENGE")),
+        MenuItem("message", GetLocalizedString(buf)),
         MenuItem(lbl_8055B860, 6, 0, -2, 13),
         MenuItem(lbl_804B2FF8),
     };
     MenuDesc desc = {"unlock_crr_chal.lyt", 0, 0, 0, 0};
     desc.items = items;
-    fn_8027ED70()->PlaySound("passed_career");
-    fn_802146BC(&desc, -999, -999, 1);
+    GetUIObjects()->PlaySound("passed_career");
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-s32 lbl_8055C7E0 = -1;  // the browsed event's id (trackmap), -1 for none
+s32 gEvPathTrackMapEvent = -1;  // the browsed event's id (trackmap), -1 for none
 
-int fn_802E499C(u16* keys);
+int MatchKeySequence(u16* keys);
 
 // Key sequences on the path screens (left/right twice; left, left, right, right). Unused.
 static inline int TapLeftRight(void) {
     u16 keys[5] = {0x125, 0x127, 0x125, 0x127, 0};
-    return fn_802E499C(keys);
+    return MatchKeySequence(keys);
 }
 
 static inline int TapLeftLeftRightRight(void) {
     u16 keys[5] = {0x125, 0x125, 0x127, 0x127, 0};
-    return fn_802E499C(keys);
+    return MatchKeySequence(keys);
 }
 
 void add_anim_to_wait_for(const char* name) {
@@ -440,25 +440,25 @@ void add_anim_to_wait_for(const char* name) {
         SafeStrCopy(anims->data[anims->count++].name, name, 30);
         return;
     }
-    fn_802E30C8("add_anim_to_wait_for: can't add, there are %d already!", anims->Count());
+    DebugPrint("add_anim_to_wait_for: can't add, there are %d already!", anims->Count());
 }
 
-s32 fn_802168E4(void);
+s32 GetActiveWidgetWindow(void);
 
 // "Cup completed" box: congratulations and the next cup (or what this one unlocked), with the cup's
 // marker easing in.
 void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     char msg[100];
     if (next) {
-        fn_801345D8(msg, 100, "EventPath:%s_COMPLETED", cup->Id());
+        SafeSprintf(msg, 100, "EventPath:%s_COMPLETED", cup->Id());
     } else if (cup && cup->AllDone()) {
-        fn_801345D8(msg, 100, "EventPath:%s_COMPLETED_NONEXT_PERFECTED", cup->Id());
+        SafeSprintf(msg, 100, "EventPath:%s_COMPLETED_NONEXT_PERFECTED", cup->Id());
     } else {
-        fn_801345D8(msg, 100, "EventPath:%s_COMPLETED_NONEXT_PASSED", cup->Id());
+        SafeSprintf(msg, 100, "EventPath:%s_COMPLETED_NONEXT_PASSED", cup->Id());
     }
-    s32 shown = fn_802168E4();
+    s32 shown = GetActiveWidgetWindow();
     if (shown) {
-        fn_80214A9C(0x1F);
+        UIHideGroup(0x1F);
     }
     EvCupBar bar;
     if (next) {
@@ -466,12 +466,12 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     }
     char unlock[100] = "nocup_unlock";
     if (next) {
-        fn_801345D8(unlock, 100, "%s_unlock", next->Id());
+        SafeSprintf(unlock, 100, "%s_unlock", next->Id());
     } else {
-        fn_801345D8(unlock, 100, "%s_unlock", cup->Id());
+        SafeSprintf(unlock, 100, "%s_unlock", cup->Id());
     }
-    const char* file = fn_8027ED70()->GetFile(unlock);
-    int frame = fn_8027ED70()->GetFrame(unlock);
+    const char* file = GetUIObjects()->GetFile(unlock);
+    int frame = GetUIObjects()->GetFrame(unlock);
     MenuItem items[] = {
         MenuItem(0, 5, &lbl_804B3018, 0, 0),
         MenuItem("bg_image", file),
@@ -480,17 +480,17 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
         MenuItem("cup_name", bar.cup ? bar.cup->Name() : ""),
         MenuItem("cup_icon", bar.title),
         MenuItem("cup_icon", 2, &bar.frame, 0, 0),
-        MenuItem("title", fn_80131234("EventPath:CONGRATULATIONS")),
-        MenuItem("message", fn_80131234(msg)),
+        MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
+        MenuItem("message", GetLocalizedString(msg)),
         MenuItem(lbl_8055B860, 6, 0, -2, 13),
         MenuItem(lbl_804B2FF8),
     };
     MenuDesc desc = {"ep_completecup.lyt", 0, 0, 0, 0};
     desc.items = items;
     lbl_8055F680->PlaySound("passed_cup");
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
     if (shown) {
-        fn_80214AF0(0x1F);
+        UIShowGroup(0x1F);
     }
 }
 
@@ -499,8 +499,8 @@ int fn_80280898(void);
 int ValidateEventSlotSelection(void);
 int AdvanceToNextUnlockedEvent(void);
 int FindNextUnlockedEvent(void);
-int fn_80280DC8(void);
-int fn_80280F7C(void);
+int SelectNextCupOfSameState(void);
+int SelectPrevCupOfSameState(void);
 void PlaySlotUnlockAnimation(void);
 
 // A path's cup screen: a marker per cup (at most five) with its name and progress, coloured and titled for
@@ -509,7 +509,7 @@ void PlaySlotUnlockAnimation(void);
    >100-pcode statement cut (CodeGen.c newstatement) before bars[1].title like retail (FACTS STATEMENT-BLOCK-CUT-100). */
 static inline int PathDifficultyValueOf(const int& v) { return v; }
 
-int fn_8027F958(s32* sel, EvPath* path) {
+int ShowCupSelectionScreen(s32* sel, EvPath* path) {
     int diff = PathDifficultyValueOf(path->Get(0)->Difficulty());
     EvCupBar bars[5];
     int count = path->Count();
@@ -519,7 +519,7 @@ int fn_8027F958(s32* sel, EvPath* path) {
     }
     MenuItem items[] = {
         MenuItem(lbl_8055BAC0, 8, (const void*)PlaySlotUnlockAnimation, 0, 0),
-        MenuItem("cup_help", lbl_804B3068),
+        MenuItem("cup_help", gEvPathCupHelp),
         MenuItem("path_1", 5, &bars[0], 0, 0),
         MenuItem("cup_bar_1", 2, &bars[0].style, 0, 0),
         MenuItem("cup_name_1", bars[0].cup ? bars[0].cup->Name() : ""),
@@ -542,9 +542,9 @@ int fn_8027F958(s32* sel, EvPath* path) {
         MenuItem("cup_events_passed_5", bars[4].progress),
         MenuItem("#bar4_top_color", BarTop(diff)),
         MenuItem("#bar4_bot_color", BarBottom(diff)),
-        MenuItem("#screen_title", fn_80131234(CupTitle(diff))),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_80280F7C, 0, 0x125),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_80280DC8, 0, 0x127),
+        MenuItem("#screen_title", GetLocalizedString(CupTitle(diff))),
+        MenuItem(lbl_8055B860, 6, (const void*)SelectPrevCupOfSameState, 0, 0x125),
+        MenuItem(lbl_8055B860, 6, (const void*)SelectNextCupOfSameState, 0, 0x127),
         MenuItem(lbl_8055B860, 6, (const void*)FindNextUnlockedEvent, 0, 0x128),
         MenuItem(lbl_8055B860, 6, (const void*)AdvanceToNextUnlockedEvent, 0, 0x126),
         MenuItem(lbl_8055B860, 6, (const void*)ValidateEventSlotSelection, -2, 13),
@@ -564,22 +564,22 @@ int fn_8027F958(s32* sel, EvPath* path) {
     } else {
         SelectEvent(*sel);
     }
-    int picked = fn_802146BC(&desc, -999, -999, 1) == -2;
+    int picked = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
     if (picked) {
-        *sel = lbl_804B3048.IndexOf(lbl_8055F688);
+        *sel = lbl_804B3048.IndexOf(gSelectedCupBar);
     }
-    lbl_8055F688 = 0;
+    gSelectedCupBar = 0;
     lbl_804B3048.count = 0;
     lbl_8055F68C = 0;
     lbl_8055F690 = 0;
-    lbl_804B3068[0] = 0;
+    gEvPathCupHelp[0] = 0;
     lbl_8055F694 = 0;
     return picked;
 }
 
 int fn_80280898(void) {
-    if (lbl_8055F688 == 0) {
-        fn_80216D28();
+    if (gSelectedCupBar == 0) {
+        SuppressKeySound();
         return 0;
     }
     return 1;
@@ -591,11 +591,11 @@ int IsUnlockAll(void);
 
 extern "C" {
 void fn_80236954(const char* name);
-void fn_80214D50(int s);
+void PlayUISound(int s);
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
 int ValidateEventSlotSelection(void) {
-    int i = lbl_804B3048.Find((u8*)lbl_8055F688);
+    int i = lbl_804B3048.Find((u8*)gSelectedCupBar);
     if (i >= 0) {
         int ok;
         u8* e = (u8*)lbl_804B3048.data[i];
@@ -604,17 +604,17 @@ int ValidateEventSlotSelection(void) {
             ok = 1;
         }
         if (ok) {
-            int idx = EventSlot((u8*)lbl_8055F688);
+            int idx = EventSlot((u8*)gSelectedCupBar);
             char buf[0x1E];
-            fn_801345D8(buf, 0x1E, "select_%d", idx + 1);
+            SafeSprintf(buf, 0x1E, "select_%d", idx + 1);
             fn_80236954(buf);
             return 1;
         }
-        fn_80216D28();
-        fn_80214D50(1);
+        SuppressKeySound();
+        PlayUISound(1);
         return 0;
     }
-    fn_80216D28();
+    SuppressKeySound();
     return 0;
 }
 
@@ -626,9 +626,9 @@ extern "C" {
 
 // When the current event is done, picks the first not-yet-done event as the next unlock.
 int AdvanceToNextUnlockedEvent(void) {
-    u8* cur = (u8*)lbl_8055F688;
+    u8* cur = (u8*)gSelectedCupBar;
     if (cur && ((EvCupBar*)cur)->Cup() && ((EvCupBar*)cur)->cup->Gated()) {
-        lbl_8055F690 = lbl_8055F688;
+        lbl_8055F690 = gSelectedCupBar;
         if (!lbl_8055F68C) {
             for (int i = 0; i < lbl_804B3048.count; i++) {
                 EvCupBar* e = (EvCupBar*)lbl_804B3048.data[i];
@@ -640,15 +640,15 @@ int AdvanceToNextUnlockedEvent(void) {
         }
         if (lbl_8055F68C) {
             int i = BarIndex(lbl_8055F68C);
-            lbl_804B3068[0] = 0;
+            gEvPathCupHelp[0] = 0;
             if (i >= 0 && i < lbl_804B3048.count) {
                 u8* e = (u8*)lbl_804B3048.data[i];
-                lbl_8055F688 = (PtrInt)e;
+                gSelectedCupBar = (PtrInt)e;
                 if (e && ((EvCupBar*)e)->Cup()) {
-                    SafeStrCopy(lbl_804B3068, ((EvCupBar*)e)->cup->Text(), 100);
+                    SafeStrCopy(gEvPathCupHelp, ((EvCupBar*)e)->cup->Text(), 100);
                 }
             } else {
-                lbl_8055F688 = 0;
+                gSelectedCupBar = 0;
             }
         }
     }
@@ -659,13 +659,13 @@ int AdvanceToNextUnlockedEvent(void) {
 
 
 extern "C" {
-void fn_80216D28(void);
+void SuppressKeySound(void);
 
 // While the current event is not done, picks the first done event as the one to show.
 int FindNextUnlockedEvent(void) {
-    u8* cur = (u8*)lbl_8055F688;
+    u8* cur = (u8*)gSelectedCupBar;
     if (cur && ((EvCupBar*)cur)->Cup() && !((EvCupBar*)cur)->cup->Gated()) {
-        lbl_8055F68C = lbl_8055F688;
+        lbl_8055F68C = gSelectedCupBar;
         if (!lbl_8055F690) {
             for (int i = 0; i < lbl_804B3048.count; i++) {
                 EvCupBar* e = (EvCupBar*)lbl_804B3048.data[i];
@@ -683,9 +683,9 @@ int FindNextUnlockedEvent(void) {
 }
 
 // Next event in the same state (done/not done) as the current one.
-int fn_80280DC8(void) {
-    if (lbl_8055F688) {
-        int i = BarIndex(lbl_8055F688);
+int SelectNextCupOfSameState(void) {
+    if (gSelectedCupBar) {
+        int i = BarIndex(gSelectedCupBar);
         u8* cur = (u8*)lbl_804B3048.data[i];
         if (((EvCupBar*)cur)->Cup()) {
             u32 done = ((EvCupBar*)cur)->cup->Gated();
@@ -702,15 +702,15 @@ int fn_80280DC8(void) {
             }
         }
     } else {
-        fn_80216D28();
+        SuppressKeySound();
     }
     return 0;
 }
 
 // Previous event in the same state as the current one.
-int fn_80280F7C(void) {
-    if (lbl_8055F688) {
-        int i = BarIndex(lbl_8055F688);
+int SelectPrevCupOfSameState(void) {
+    if (gSelectedCupBar) {
+        int i = BarIndex(gSelectedCupBar);
         u8* cur = (u8*)lbl_804B3048.data[i];
         if (((EvCupBar*)cur)->Cup()) {
             u32 done = ((EvCupBar*)cur)->cup->Gated();
@@ -727,7 +727,7 @@ int fn_80280F7C(void) {
             }
         }
     } else {
-        fn_80216D28();
+        SuppressKeySound();
     }
     return 0;
 }
@@ -737,16 +737,16 @@ int fn_802368EC(void);
 
 // Plays the "back to slot" animation, then the unlock animation for the newly opened event.
 void PlaySlotUnlockAnimation(void) {
-    if (lbl_804B3048.Find((u8*)lbl_8055F688) >= 0 && fn_802368EC()) {
+    if (lbl_804B3048.Find((u8*)gSelectedCupBar) >= 0 && fn_802368EC()) {
         char buf[0x1E];
-        fn_801345D8(buf, 0x1E, "back_select_%d", EventSlot((u8*)lbl_8055F688) + 1);
+        SafeSprintf(buf, 0x1E, "back_select_%d", EventSlot((u8*)gSelectedCupBar) + 1);
         fn_80236954(buf);
     }
     u8* next = (u8*)lbl_8055F694;
     if (next) {
-        lbl_8055F688 = 0;
+        gSelectedCupBar = 0;
         char buf[0x1E];
-        fn_801345D8(buf, 0x1E, "unlock_%d", EventSlot(next) + 1);
+        SafeSprintf(buf, 0x1E, "unlock_%d", EventSlot(next) + 1);
         fn_80236954(buf);
     }
 }
@@ -766,7 +766,7 @@ struct EvResult {
 
 int IdentGetCurrentSlot(void);
 
-extern "C" void fn_80130980(char* buf, s32 size, int fields, f32 secs);  // format a time
+extern "C" void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
 
 // Shows the details of event bar i. When select is true, it also makes that bar current.
 // description and best time.
@@ -787,20 +787,20 @@ static inline void SelectBar(int i, bool select = true) {
             s32 event = ((EvEventBar*)e)->contest->EventId();
             RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
             if (best.HasValue()) {
-                fn_80130980(sBrowseBest, 20, 3, best.GetValue());
+                FormatTime(sBrowseBest, 20, 3, best.GetValue());
             } else {
-                SafeStrCopy(sBrowseBest, fn_80131234("EventPath:NO_BEST_TIME"), 20);
+                SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
             }
-            lbl_8055C7E0 = ((EvEventBar*)e)->contest->EventId();
+            gEvPathTrackMapEvent = ((EvEventBar*)e)->contest->EventId();
         } else {
             sBrowseDesc[0] = 0;
             sBrowseTitle[0] = 0;
-            lbl_8055C7E0 = -1;
+            gEvPathTrackMapEvent = -1;
         }
     } else {
         sBrowseDesc[0] = 0;
         sBrowseTitle[0] = 0;
-        lbl_8055C7E0 = -1;
+        gEvPathTrackMapEvent = -1;
     }
 }
 
@@ -824,20 +824,20 @@ static inline void ReselectBar(int i) {
             event = ((EvEventBar*)e)->contest->EventId();
             RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
             if (best.HasValue()) {
-                fn_80130980(sBrowseBest, 20, 3, best.GetValue());
+                FormatTime(sBrowseBest, 20, 3, best.GetValue());
             } else {
-                SafeStrCopy(sBrowseBest, fn_80131234("EventPath:NO_BEST_TIME"), 20);
+                SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
             }
-            lbl_8055C7E0 = ((EvEventBar*)e)->contest->EventId();
+            gEvPathTrackMapEvent = ((EvEventBar*)e)->contest->EventId();
         } else {
             sBrowseDesc[0] = 0;
             sBrowseTitle[0] = 0;
-            lbl_8055C7E0 = -1;
+            gEvPathTrackMapEvent = -1;
         }
     } else {
         sBrowseDesc[0] = 0;
         sBrowseTitle[0] = 0;
-        lbl_8055C7E0 = -1;
+        gEvPathTrackMapEvent = -1;
     }
 }
 
@@ -1039,16 +1039,16 @@ public:
 // A set of named textures, one of which is drawn at a time (gart.cpp).
 #include "game/dynotex.h"
 
-extern "C" int fn_802054EC(const char* key, int level, int event);
+extern "C" int GetDifficultyBool(const char* key, int level, int event);
 
 
 void* operator new(unsigned long n, const char* tag);
 
 extern "C" {
-int fn_802839D0(void);
+int ConfirmEventBar(void);
 int fn_80283A50(void);
 int CheckContestEvent(void);
-int fn_80283B58(void);
+int SelectNextEventBar(void);
 int SelectPreviousUnlockedEvent(void);
 
 // The bracket's event screen: a bar per event (at most five) with best/pass and grade, the bracket's cup
@@ -1089,7 +1089,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
     EvEventBar bars[5];
     int count = br->Count();
     int n = count < 5 ? count : 5;
-    DynoTex maps(n, fn_802054EC("mirror_mode", br->Difficulty(), -1));
+    DynoTex maps(n, GetDifficultyBool("mirror_mode", br->Difficulty(), -1));
     int start = -1;
     int cur = *event;
     if (res->improved) {
@@ -1121,7 +1121,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         if (!strncmp(name, prefix, strlen(prefix))) {
             name += strlen(prefix);
         }
-        fn_801345D8(file, 33, "/%s.tex", name);
+        SafeSprintf(file, 33, "/%s.tex", name);
         maps.Add(c->EventId(), file);
     }
     BracketView view;
@@ -1140,7 +1140,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         MenuItem("#course_name", sBrowseDesc),
         MenuItem("#best_time", sBrowseBest),
         MenuItem("#trackmap", 0x12, &maps, 0, 0),
-        MenuItem("#trackmap", 2, &lbl_8055C7E0, 0, 0),
+        MenuItem("#trackmap", 2, &gEvPathTrackMapEvent, 0, 0),
         MenuItem("event_1", 5, &bars[0], 0, 0),
         MenuItem("event_bar_1", 2, &bars[0].current, 0, 0),
         MenuItem("event_name_1", bars[0].contest ? bars[0].contest->TrackName() : ""),
@@ -1173,12 +1173,12 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         MenuItem("event_grade_5", 2, &bars[4].unlocked, 0, 0),
         MenuItem("#bar4_top_color", BarTop(diff)),
         MenuItem("#bar4_bot_color", BarBottom(diff)),
-        MenuItem("#screen_title", fn_80131234(EventTitle(diff))),
+        MenuItem("#screen_title", GetLocalizedString(EventTitle(diff))),
         MenuItem(lbl_8055B860, 6, (const void*)SelectPreviousUnlockedEvent, 0, 0x126),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_80283B58, 0, 0x128),
+        MenuItem(lbl_8055B860, 6, (const void*)SelectNextEventBar, 0, 0x128),
         MenuItem(lbl_8055B860, 6, (const void*)CheckContestEvent, -2, 13),
         MenuItem(lbl_8055B860, 6, (const void*)fn_80283A50, -1, 0x1B),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_802839D0, 0, 0x121),
+        MenuItem(lbl_8055B860, 6, (const void*)ConfirmEventBar, 0, 0x121),
         MenuItem(lbl_8055BAB8, 8, (const void*)fn_8027EE74, 2, 0),
         MenuItem(lbl_804B2FF8),
     };
@@ -1189,23 +1189,23 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
     } else {
         SelectBar(cur);
     }
-    int picked = fn_802146BC(&desc, -999, -999, 1) == -2;
+    int picked = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
     *event = lbl_804B30D8.IndexOf(lbl_8055F698);
     lbl_8055F698 = 0;
     lbl_804B30D8.count = 0;
     sBrowseTitle[0] = 0;
     sBrowseDesc[0] = 0;
     sBrowseBest[0] = 0;
-    lbl_8055C7E0 = -1;
+    gEvPathTrackMapEvent = -1;
     return picked;
 }
 
-int fn_802839D0(void) {
+int ConfirmEventBar(void) {
     if (lbl_8055F684 && lbl_8055F698) {
         s32 a = ((EvEventBar*)lbl_8055F698)->contest->Difficulty();
-        fn_8025C204((u8*)((EvEventBar*)lbl_8055F698)->contest->EventId(), a);
+        ShowEventRecordsMenu((u8*)((EvEventBar*)lbl_8055F698)->contest->EventId(), a);
     } else {
-        fn_80216D28();
+        SuppressKeySound();
     }
     return 0;
 }
@@ -1214,7 +1214,7 @@ int fn_80283A50(void) {
     if (lbl_804B30D8.Find((u8*)lbl_8055F698) >= 0) {
         return 1;
     }
-    fn_80216D28();
+    SuppressKeySound();
     return 0;
 }
 
@@ -1223,7 +1223,7 @@ int CheckContestEvent(void) {
     if (i >= 0 && ((EvEventBar*)lbl_804B30D8.data[i])->contest) {
         return 1;
     }
-    fn_80216D28();
+    SuppressKeySound();
     return 0;
 }
 
@@ -1233,7 +1233,7 @@ int CheckContestEvent(void) {
 extern "C" {
 
 // Selects the next event that has an unlock condition and shows its title, description and best time.
-int fn_80283B58(void) {
+int SelectNextEventBar(void) {
     int cur = lbl_804B30D8.Find((u8*)lbl_8055F698);
     if (cur >= 0) {
         s32 i = cur;
@@ -1244,7 +1244,7 @@ int fn_80283B58(void) {
         } while (!((EvEventBar*)lbl_804B30D8.At(i))->contest && i != cur);
         SelectBar(i);
     } else {
-        fn_80216D28();
+        SuppressKeySound();
     }
     return 0;
 }
@@ -1261,14 +1261,14 @@ int SelectPreviousUnlockedEvent(void) {
         } while (!((EvEventBar*)lbl_804B30D8.At(i))->contest && i != cur);
         SelectBar(i);
     } else {
-        fn_80216D28();
+        SuppressKeySound();
     }
     return 0;
 }
 
 void fn_802840F4(u8* p) { LoadScreenAssets(); }
 
-void fn_802840F8(void) { fn_8027ED2C(); }
+void fn_802840F8(void) { FreeEvPathUIObjects(); }
 
 }  // extern "C"
 
@@ -1295,9 +1295,9 @@ const char* GetCareerCompletedChassis(void);
 const char* ShowCareerCompletedReason(void);
 
 extern "C" {
-VehicleList* fn_8025007C(int n);
-void fn_80263F30(int lastTier, int finalTier, int a);
-int fn_8027F958(s32* bracket, EvPath* path);
+VehicleList* CreateChassisList(int n);
+void ShowCredits(int lastTier, int finalTier, int a);
+int ShowCupSelectionScreen(s32* bracket, EvPath* path);
 int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path);
 void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg);
 
@@ -1343,7 +1343,7 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
     }
     int ok = 0;
     s32 prev = b;
-    for (int skip = !fresh; skip || fn_8027F958(&b, path); skip = 0) {
+    for (int skip = !fresh; skip || ShowCupSelectionScreen(&b, path); skip = 0) {
         IBracket* br = path->Get(b);
         if (b != prev) {
             e = 0;
@@ -1351,10 +1351,10 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
         prev = b;
         int go = ProcessEventPath(&e, br, &r, path);
         if (r.newly[5]) {
-            fn_8027EEE4(br->Difficulty() + 1);
+            ShowCareerDifficultyUnlocked(br->Difficulty() + 1);
         }
         if (r.newly[6]) {
-            VehicleList* list = fn_8025007C(1);
+            VehicleList* list = CreateChassisList(1);
             list->Add(GetCareerCompletedChassis(), 1, 0);
             list->SetReason(0, ShowCareerCompletedReason());
             ShowUnlockedCarsBetweenPoints(0, 0, (ExtraVehicles*)list, 0);
@@ -1362,7 +1362,7 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
         }
         if ((r.newly[4] && br->Difficulty() == 1) || (r.newly[5] && br->Difficulty() == 2)) {
             int last = !r.newly[6];
-            fn_80263F30(last, br->Difficulty() == 2, 1);
+            ShowCredits(last, br->Difficulty() == 2, 1);
         }
         if (r.newly[5]) {
             return 0;
@@ -1384,12 +1384,12 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-VehicleList* fn_8025007C(int n);
+VehicleList* CreateChassisList(int n);
 void DisplayCarUnlockScreen(VehicleList* list, u32 arg);
 
 // Shows the cars unlocked between two point totals (plus the event's extra vehicles).
 void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg) {
-    VehicleList* list = fn_8025007C(GetUnlockableCount() + (extra ? extra->Count() : 0));
+    VehicleList* list = CreateChassisList(GetUnlockableCount() + (extra ? extra->Count() : 0));
     if (extra) {
         for (int i = 0; i < extra->Count(); i++) {
             list->Add(extra->Name(i), 1, 0);
@@ -1434,7 +1434,7 @@ inline void EvCupBar::Enter(void) {
                 add_anim_to_wait_for("cup_perfected");
             }
             int show = 0;
-            style = (u8*)this == (u8*)lbl_8055F688 ? 6 : 7;
+            style = (u8*)this == (u8*)gSelectedCupBar ? 6 : 7;
             if (cup->Open()) {
                 if (!cup->AllDone() || fn_8023695C("cup_perfected")) {
                     show = 1;
@@ -1451,16 +1451,16 @@ inline void EvCupBar::Enter(void) {
                         done++;
                     }
                 }
-                fn_801345D8((char*)(u8*)&progress, 10, "%d/%d", done, n);
+                SafeSprintf((char*)(u8*)&progress, 10, "%d/%d", done, n);
             } else {
                 progress[0] = 0;
             }
         }
-        const char* title = fn_8027ED70()->GetFile(cup->Id());
+        const char* title = GetUIObjects()->GetFile(cup->Id());
         if (title) {
             SafeStrCopy((char*)(u8*)&this->title, title, 50);
         }
-        frame = fn_8027ED70()->GetFrame(cup->Id());
+        frame = GetUIObjects()->GetFrame(cup->Id());
     } else {
         m.vis = 1;
     }
@@ -1489,7 +1489,7 @@ static inline void RefreshCup(EvCupBar* b) {
             fn_80236954("cup_perfected");
             add_anim_to_wait_for("cup_perfected");
         }
-        b->style = (u8*)b == (u8*)lbl_8055F688 ? 6 : 7;
+        b->style = (u8*)b == (u8*)gSelectedCupBar ? 6 : 7;
         int show = b->cup->Open() && (!b->cup->AllDone() || fn_8023695C("cup_perfected"));
         b->showStars = show;
         if (show) {
@@ -1500,16 +1500,16 @@ static inline void RefreshCup(EvCupBar* b) {
                     done++;
                 }
             }
-            fn_801345D8(b->progress, 10, "%d/%d", done, n);
+            SafeSprintf(b->progress, 10, "%d/%d", done, n);
         } else {
             b->progress[0] = 0;
         }
     }
-    const char* title = fn_8027ED70()->GetFile(b->cup->Id());
+    const char* title = GetUIObjects()->GetFile(b->cup->Id());
     if (title) {
         SafeStrCopy(b->title, title, 50);
     }
-    b->frame = fn_8027ED70()->GetFrame(b->cup->Id());
+    b->frame = GetUIObjects()->GetFrame(b->cup->Id());
 }
 
 // The cup marker's frame: motion (unless still), caption, its menu items' visibility, the stars easing
@@ -1523,23 +1523,23 @@ inline void EvCupBar::Update(void) {
     if (cup) {
         RefreshCup(this);
         if (cup->Open()) {
-            fn_80214AF0(CupSlot(this) + 11);
+            UIShowGroup(CupSlot(this) + 11);
         } else {
-            fn_80214A9C(CupSlot(this) + 11);
+            UIHideGroup(CupSlot(this) + 11);
         }
         if (perfect) {
-            fn_80214AF0(CupSlot(this) + 21);
+            UIShowGroup(CupSlot(this) + 21);
         } else {
-            fn_80214A9C(CupSlot(this) + 21);
+            UIHideGroup(CupSlot(this) + 21);
         }
         perfect = cup->AllDone();
-        f32 step = fn_80214D48() / 0.5f;
+        f32 step = GetUIFrameTime() / 0.5f;
         for (int i = 0; i < cup->Count(); i++) {
             f32* f = &fill[i];
             *f = Clamp01F(*f + (cup->Get(i)->Unlocked() ? step : -step));
         }
-        f32 fade = fn_80214D48() / 0.1f;
-        if ((u8*)this == (u8*)lbl_8055F688) {
+        f32 fade = GetUIFrameTime() / 0.1f;
+        if ((u8*)this == (u8*)gSelectedCupBar) {
             f32 t = timer + fade;
             timer = 1.0f < t ? 1.0f : t;
         } else {
@@ -1548,7 +1548,7 @@ inline void EvCupBar::Update(void) {
         }
         if ((u8*)this == (u8*)lbl_8055F694) {
             char buf[30];
-            fn_801345D8(buf, 30, "unlock_%d", CupSlot(this) + 1);
+            SafeSprintf(buf, 30, "unlock_%d", CupSlot(this) + 1);
             if (fn_8023695C(buf) == 2) {
                 fn_80236958(buf);
                 lbl_8055F694 = 0;
@@ -1556,16 +1556,16 @@ inline void EvCupBar::Update(void) {
             }
         }
     } else {
-        fn_80214A9C(CupSlot(this) + 11);
-        fn_80214A9C(CupSlot(this) + 21);
-        fn_80214A9C(CupSlot(this) + 1);
+        UIHideGroup(CupSlot(this) + 11);
+        UIHideGroup(CupSlot(this) + 21);
+        UIHideGroup(CupSlot(this) + 1);
     }
     if (CupSlot(this) == 0) {
-        EvCupBar* cur = (EvCupBar*)lbl_8055F688;
+        EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
         if (cur && Selectable(cur)) {
-            fn_80214AF0(0x1F);
+            UIShowGroup(0x1F);
         } else {
-            fn_80214A9C(0x1F);
+            UIHideGroup(0x1F);
         }
     }
 }
@@ -1600,13 +1600,13 @@ inline void EvCupBar::Draw(void) {
         y = cy + radius * (f32)sin(a);
         if (cup->Get(i)->Unlocked()) {
             if (!((f32)__fabs(fill[i] - 1.0f) <= __float_epsilon[0])) {
-                fn_8027ED70()->DrawImage("star_small_empty", x, y, 20, -1);
-                fn_8027ED70()->DrawImageFade("star_small_full", x, y, 2.0f - fill[i], 20, -1);
+                GetUIObjects()->DrawImage("star_small_empty", x, y, 20, -1);
+                GetUIObjects()->DrawImageFade("star_small_full", x, y, 2.0f - fill[i], 20, -1);
             } else {
-                fn_8027ED70()->DrawImage("star_small_full", x, y, 20, -1);
+                GetUIObjects()->DrawImage("star_small_full", x, y, 20, -1);
             }
         } else {
-            fn_8027ED70()->DrawImage("star_small_empty", x, y, 20, -1);
+            GetUIObjects()->DrawImage("star_small_empty", x, y, 20, -1);
         }
     }
 }
@@ -1617,7 +1617,7 @@ extern "C" {
 // Plays the bar's animation `<anim><slot>` and waits for it.
 static inline void PlayBarAnim(EvEventBar* b, const char* anim) {
     char buf[100];
-    fn_801345D8(buf, 100, "%s%d", anim, lbl_804B30D8.Find(b) + 1);
+    SafeSprintf(buf, 100, "%s%d", anim, lbl_804B30D8.Find(b) + 1);
     fn_80236954(buf);
     add_anim_to_wait_for(buf);
 }
@@ -1631,11 +1631,11 @@ static inline void RefreshEvent(EvEventBar* b) {
         FormatIntegerBuffer(pass, 20, b->contest->PassScore());
         AppendName(pass + 1, 30, b->text);
         if (!b->passed && b->contest->Unlocked()) {
-            fn_8027ED70()->PlaySound("scoreup_passevent");
+            GetUIObjects()->PlaySound("scoreup_passevent");
             PlayBarAnim(b, "event_passed_");
         }
         if (!b->perfected && b->contest->Done()) {
-            fn_8027ED70()->PlaySound("scoreup_perfectevent");
+            GetUIObjects()->PlaySound("scoreup_perfectevent");
             PlayBarAnim(b, "event_perfected_");
         }
         if (b->contest->Unlocked()) {
@@ -1648,10 +1648,10 @@ static inline void RefreshEvent(EvEventBar* b) {
             const char* name = GetGradeDisplayName(grade);
             if (strcasecmp(name, b->grade) != 0) {
                 if (grade == 0) {
-                    fn_8027ED70()->PlaySound("scoreup_AAA");
+                    GetUIObjects()->PlaySound("scoreup_AAA");
                     PlayBarAnim(b, "gradeup_S_");
                 } else {
-                    fn_8027ED70()->PlaySound("scoreup_gradeup");
+                    GetUIObjects()->PlaySound("scoreup_gradeup");
                     PlayBarAnim(b, "gradeup_");
                 }
             }
@@ -1701,7 +1701,7 @@ inline void EvEventBar::Update(void) {
     if (contest) {
         RefreshEvent(this);
         int was = (int)(-27.0f * slide);
-        f32 d = fn_80214D48() / 0.1f;
+        f32 d = GetUIFrameTime() / 0.1f;
         slide = Clamp01F(slide + ((u8*)this == (u8*)lbl_8055F698 ? d : -d));
         int dx = (int)(-27.0f * slide);
         s32 y = this->y;
@@ -1709,23 +1709,23 @@ inline void EvEventBar::Update(void) {
         m.jumpX = baseX + dx;
         m.jumpY = y;
         m.jumpOn = 1;
-        fn_80214BE4(lbl_804B30D8.Find(this) + 11, dx - was, 0);
-        fn_80214BE4(lbl_804B30D8.Find(this) + 21, dx - was, 0);
+        UIMoveGroup(lbl_804B30D8.Find(this) + 11, dx - was, 0);
+        UIMoveGroup(lbl_804B30D8.Find(this) + 21, dx - was, 0);
         if (passed) {
-            fn_80214AF0(lbl_804B30D8.Find(this) + 11);
+            UIShowGroup(lbl_804B30D8.Find(this) + 11);
         } else {
-            fn_80214A9C(lbl_804B30D8.Find(this) + 11);
+            UIHideGroup(lbl_804B30D8.Find(this) + 11);
         }
         if (perfected) {
-            fn_80214AF0(lbl_804B30D8.Find(this) + 21);
+            UIShowGroup(lbl_804B30D8.Find(this) + 21);
         } else {
-            fn_80214A9C(lbl_804B30D8.Find(this) + 21);
+            UIHideGroup(lbl_804B30D8.Find(this) + 21);
         }
         passed = contest->Unlocked();
         perfected = contest->Done();
     } else {
-        fn_80214A9C(lbl_804B30D8.Find(this) + 11);
-        fn_80214A9C(lbl_804B30D8.Find(this) + 21);
+        UIHideGroup(lbl_804B30D8.Find(this) + 11);
+        UIHideGroup(lbl_804B30D8.Find(this) + 21);
     }
 }
 
@@ -1766,12 +1766,12 @@ static inline int AnimsBusy(ScoreAccumulator* a) {
             return 1;
         }
     }
-    f32 t = a->wait - fn_80214D48();
+    f32 t = a->wait - GetUIFrameTime();
     a->wait = 0.0f > t ? 0.0f : t;
     return a->wait > __float_epsilon[0];
 }
 
-void fn_802168BC(int a);
+void SetWidgetWindowResult(int a);
 void ShowEventUnlockedMessage(const char* title, const char* msg);
 
 // Score tally frame: counts up (stopping the tally sound at the target), waits for the queued animations,
@@ -1789,10 +1789,10 @@ static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
                 char title[20];
                 char msg[200];
                 if (!strcasecmp(u->type, "CAR")) {
-                    SafeStrCopy(title, fn_80131234("EventPath:UNLOCK_TITLE"), 20);
+                    SafeStrCopy(title, GetLocalizedString("EventPath:UNLOCK_TITLE"), 20);
                     SafeStrCopy(msg, u->name, 200);
                 } else if (!strcasecmp(u->type, "RANK")) {
-                    SafeStrCopy(title, fn_80131234("EventPath:RANK_UP_TITLE"), 20);
+                    SafeStrCopy(title, GetLocalizedString("EventPath:RANK_UP_TITLE"), 20);
                     SafeStrCopy(msg, u->name, 200);
                 }
                 ShowEventUnlockedMessage(title, msg);
@@ -1804,7 +1804,7 @@ static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
 // Once the animations are done, selects the event and shows what the result opened (name unproven).
 static inline void ShowResultsWhenIdle(ScoreAccumulator* a) {
     if (!a->shown && !AnimsBusy(a)) {
-        fn_80214AF0(0x1F);
+        UIShowGroup(0x1F);
         if (a->next >= 0) {
             SelectBar(a->next);
         } else {
@@ -1818,7 +1818,7 @@ static inline void ShowResultsWhenIdle(ScoreAccumulator* a) {
             ShowCareerDifficultyUnlockMessage(a->unlockLevel);
         }
         if (a->quit) {
-            fn_802168BC(-1);
+            SetWidgetWindowResult(-1);
         }
     }
 }
@@ -1832,13 +1832,13 @@ inline void ScoreAccumulator::Update(void) {
         s32 v = t->Value();
         if (v == t->to) {
             counted = 1;
-            fn_8027ED70()->StopSound("scoreup_tally");
+            GetUIObjects()->StopSound("scoreup_tally");
         }
     } else {
         ShowResultsWhenIdle(this);
     }
     if (lbl_8055F684) {
-        f32 dt = fn_80214D48();
+        f32 dt = GetUIFrameTime();
         t = tally;
         s32 lo = t->Value();
         if (lo < t->to) {
@@ -1856,8 +1856,8 @@ inline void ScoreAccumulator::Enter(void) {
         counted = 0;
         shown = 0;
         perfect = Unlocked();
-        fn_8027ED70()->PlaySound("scoreup_tally");
-        fn_80214A9C(0x1F);
+        GetUIObjects()->PlaySound("scoreup_tally");
+        UIHideGroup(0x1F);
         wait = 1.0f;
     } else {
         counted = 1;
@@ -1870,7 +1870,7 @@ inline void ScoreAccumulator::Enter(void) {
 inline void EventUnlockFx::Enter(void) {
     start = CalculateTimeDelta();
     done = 0;
-    fn_80214A9C(0x1D);
+    UIHideGroup(0x1D);
 }
 
 inline void EventUnlockFx::Update(void) {
@@ -1879,7 +1879,7 @@ inline void EventUnlockFx::Update(void) {
         done = 1;
     }
     if (done) {
-        fn_80214AF0(0x1D);
+        UIShowGroup(0x1D);
     }
 }
 

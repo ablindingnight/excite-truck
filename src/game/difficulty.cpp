@@ -9,10 +9,10 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 void fn_802E317C(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 }
 
 int GetNumEvents(void);
@@ -28,7 +28,7 @@ struct DiffLevel {
 
 extern "C" {
 const char* GetEventString(int event);
-const DiffLevel* fn_80204B18(int level);
+const DiffLevel* GetDiffLevel(int level);
 }
 
 
@@ -42,8 +42,8 @@ public:
         levelNode = NULL;
         eventNode = NULL;
         prefix = NULL;
-        table = fn_80131808("difficulty.val");
-        const DiffLevel* d = fn_80204B18(level);
+        table = LoadValueTable("difficulty.val");
+        const DiffLevel* d = GetDiffLevel(level);
         levelNode = table->FindChild(d->node);
         if (event >= 0 && event < GetNumEvents()) {
             ValueNode* ev = GetEvent(event)->node;
@@ -57,7 +57,7 @@ public:
         prefix = NULL;
         levelNode = NULL;
         eventNode = NULL;
-        fn_80131818(table);
+        FreeValueTable(table);
         table = NULL;
     }
     const char* Find(const char* key) {
@@ -73,7 +73,7 @@ public:
         const char* v = NULL;
         if (prefix) {
             char buf[100];
-            fn_801345D8(buf, sizeof(buf), "%s_%s", prefix, key);
+            SafeSprintf(buf, sizeof(buf), "%s_%s", prefix, key);
             v = Find(buf);
         }
         if (!v) {
@@ -96,7 +96,7 @@ public:
 
 ModuleTag lbl_8055ED50;
 u8 lbl_8055ED58;               // initialized
-Difficulty* lbl_8055ED5C;      // current difficulty
+Difficulty* gCurrentDifficulty;      // current difficulty
 
 
 extern "C" {
@@ -115,7 +115,7 @@ const char* GetEventString(int event) {
 
 }  // extern "C"
 
-const DiffLevel lbl_802F9D68[3] = {
+const DiffLevel gDifficultyLevels[3] = {
     {"easy", "Easy", "easy_difficulty"},
     {"medium", "Medium", "medium_difficulty"},
     {"hard", "Hard", "hard_difficulty"},
@@ -123,11 +123,11 @@ const DiffLevel lbl_802F9D68[3] = {
 
 extern "C" {
 
-const DiffLevel* fn_80204B18(int level) { return &lbl_802F9D68[level]; }
+const DiffLevel* GetDiffLevel(int level) { return &gDifficultyLevels[level]; }
 
 int FindDifficultyLevelIndex(const char* name) {
     for (u32 i = 0; i < 3; i++) {
-        if (strcasecmp(name, lbl_802F9D68[i].name) == 0) {
+        if (strcasecmp(name, gDifficultyLevels[i].name) == 0) {
             return i;
         }
     }
@@ -139,25 +139,25 @@ int fn_80204BB4(const char* name) { return FindDifficultyLevelIndex(name); }
 
 void InitializeDifficulty(void) {
     lbl_8055ED58 = 1;
-    lbl_8055ED5C = NULL;
+    gCurrentDifficulty = NULL;
     RaceOpts* f = fn_801E87A8();
-    lbl_8055ED5C = new ("difficulty") Difficulty(f->difficulty, f->event);
+    gCurrentDifficulty = new ("difficulty") Difficulty(f->difficulty, f->event);
 }
 
-int fn_80204CF0(void) { return lbl_8055ED5C->level; }
+int GetDifficultyLevel(void) { return gCurrentDifficulty->level; }
 
-f32 fn_80204CFC(const char* key) { return atof(lbl_8055ED5C->Get(key)); }
+f32 GetDifficultyFloat(const char* key) { return atof(gCurrentDifficulty->Get(key)); }
 
-const char* fn_80204EA0(const char* key) { return lbl_8055ED5C->Get(key); }
+const char* GetDifficultyTuningString(const char* key) { return gCurrentDifficulty->Get(key); }
 
 int ParseBooleanString(const char* key) {
-    const char* v = lbl_8055ED5C->Get(key);
+    const char* v = gCurrentDifficulty->Get(key);
     return strcasecmp(v, "yes") == 0 || strcasecmp(v, "true") == 0;
 }
 
-void fn_80205208(void) {
+void FreeDifficulty(void) {
     lbl_8055ED58 = 0;
-    delete lbl_8055ED5C;
+    delete gCurrentDifficulty;
 }
 
 const char* GetDifficultyString(const char* key, int level, int event) {
@@ -165,7 +165,7 @@ const char* GetDifficultyString(const char* key, int level, int event) {
     return d.Get(key);
 }
 
-int fn_802054EC(const char* key, int level, int event) {
+int GetDifficultyBool(const char* key, int level, int event) {
     Difficulty d(level, event);
     const char* v = d.Get(key);
     int b = 1;

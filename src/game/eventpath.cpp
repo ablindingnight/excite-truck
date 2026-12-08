@@ -11,14 +11,14 @@
 extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-ValueTable* fn_80131808(const char* name);
+ValueTable* LoadValueTable(const char* name);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-const char* fn_80131234(const char* key);  // localized text
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
+void FreeValueTable(ValueTable* t);
+const char* GetLocalizedString(const char* key);  // localized text
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
 int fn_80204BB4(const char* difficulty);
 const char* GetDifficultyString(const char* key, int difficulty, int event);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal
 }
 
@@ -142,14 +142,14 @@ static inline void LeaveEves(int mode) {
 
 extern "C" {
 
-s32 fn_8027D1F4(void);
-s32 fn_8027CFB4(const char* name);
-int fn_8027CEC4(const char* name);
+s32 GetOracleDifficulty(void);
+s32 GetEventTopGrade(const char* name);
+int IsContestPassed(const char* name);
 int fn_8027CE4C(const char* name);
-int fn_8027CF3C(const char* name);
-int fn_8027D0E0(const char* name);
-int fn_8027D068(const char* name);
-void fn_8027D158(const char* name, char* out, int n);
+int HasContestTopGrade(const char* name);
+int IsBracketPassed(const char* name);
+int IsBracketUnlocked(const char* name);
+void GetBracketPathText(const char* name, char* out, int n);
 int fn_8027BA24(IPath* p);
 int fn_8027BAB8(IPath* p);
 
@@ -158,13 +158,13 @@ int LoadContestEvent(Contest* c, ValueNode* n) {
     c->valid = 1;
     if (!strcasecmp(n->GetName(), "event_goal")) {
         const char* name = n->GetValue("contest_name");
-        c->difficulty = fn_8027D1F4();
+        c->difficulty = GetOracleDifficulty();
         int found = 0;
         for (int i = 0; i < GetNumEvents(); i++) {
             EventInfo* e = GetEvent(i);
             if (e->node->Has("name") && !strcasecmp(e->node->GetValue("name"), name)) {
                 if (found) {
-                    fn_802E30C8("EventPathEvent: found two contests named %s, using the first one", name);
+                    DebugPrint("EventPathEvent: found two contests named %s, using the first one", name);
                 } else {
                     found = 1;
                     s32 id = e->id;
@@ -173,7 +173,7 @@ int LoadContestEvent(Contest* c, ValueNode* n) {
                     if (HasChild(e->node, table)) {
                         c->grades.Load(e->node->FindChild(table));
                     } else {
-                        fn_802E30C8("contest table %s has no table called \"%s\"", name, table);
+                        DebugPrint("contest table %s has no table called \"%s\"", name, table);
                     }
                 }
             }
@@ -182,10 +182,10 @@ int LoadContestEvent(Contest* c, ValueNode* n) {
             fn_802E317C("EventPathEvent: there is no contest with \"name %s\"", name);
             return 0;
         }
-        c->bestGrade = fn_8027CFB4(name);
-        c->unlocked = fn_8027CEC4(name);
+        c->bestGrade = GetEventTopGrade(name);
+        c->unlocked = IsContestPassed(name);
         c->open = fn_8027CE4C(name);
-        c->done = fn_8027CF3C(name);
+        c->done = HasContestTopGrade(name);
         HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), c->event, c->difficulty, 0);
         if (h) {
             c->best = h->score;
@@ -213,14 +213,14 @@ int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
         int diff = 0;
         if (n->Has("minimum_difficulty")) {
             diff = fn_80204BB4(n->GetValue("minimum_difficulty"));
-            if (fn_8027D1F4() < diff) {
+            if (GetOracleDifficulty() < diff) {
                 b->valid = 0;
             }
         }
         if (b->valid) {
             b->name = n->GetValue("bracket_name");
             b->id = n->GetValue("identifier");
-            b->difficulty = fn_8027D1F4();
+            b->difficulty = GetOracleDifficulty();
             ValueNode* c;
             for (int i = 0; (c = n->GetChildAt(i)) != 0; i++) {
                 if (!LoadContestEvent(&b->contests.data[b->contests.n++], c)) {
@@ -228,13 +228,13 @@ int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
                 }
             }
             if (b->contests.n > 0) {
-                b->unlocked = fn_8027D0E0(b->name);
-                b->open = fn_8027D068(b->name);
+                b->unlocked = IsBracketPassed(b->name);
+                b->open = IsBracketUnlocked(b->name);
                 b->allDone = 1;
                 for (int j = 0; j < b->contests.n; j++) {
                     b->allDone &= b->contests.data[j].Done();
                 }
-                fn_8027D158(b->name, b->text, 100);
+                GetBracketPathText(b->name, b->text, 100);
                 b->gated = diff > 0;
             } else {
                 b->valid = 0;
@@ -248,7 +248,7 @@ int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
 
 int Contest::Done(void) { return done; }
 
-void fn_8027B288(Bracket* b) {
+void ClearBracket(Bracket* b) {
     for (int i = 0; i < b->contests.n; i++) {
         fn_8027AF94(&b->contests.data[i]);
     }
@@ -269,19 +269,19 @@ void LoadPathBrackets(Path* p, const char* file, u8 career) {
             }
         }
         if (p->brackets.n <= 0) {
-            fn_80131818(p->table);
+            FreeValueTable(p->table);
             p->table = 0;
         }
     }
 }
 
-void fn_8027B60C(Path* p) {
+void UnloadPath(Path* p) {
     if (p->table) {
         for (int i = 0; i < p->brackets.n; i++) {
-            fn_8027B288(&p->brackets.data[i]);
+            ClearBracket(&p->brackets.data[i]);
         }
         p->brackets.n = 0;
-        fn_80131818(p->table);
+        FreeValueTable(p->table);
         p->table = 0;
     }
 }
@@ -304,32 +304,32 @@ void InitializeCareerEvents(void) {
     LeaveEves(mode);
 }
 
-void fn_8027B77C(void) {
+void UnloadAllSlotPaths(void) {
     if (OptDirectToTrack() && !lbl_8055F650) {
         return;
     }
     for (u32 s = 0; s < 4; s++) {
         SlotPaths* sp = &lbl_804A4380[s];
         for (u32 i = 0; i < 3; i++) {
-            fn_8027B60C(&sp->career[i]);
+            UnloadPath(&sp->career[i]);
         }
         for (u32 i = 0; i < 2; i++) {
-            fn_8027B60C(&sp->chal[i]);
+            UnloadPath(&sp->chal[i]);
         }
     }
     lbl_8055F650 = 0;
 }
 
-Path* fn_8027B834(int i) { return &lbl_804A4380[IdentGetCurrentSlot()].career[i]; }
+Path* GetCareerPath(int i) { return &lbl_804A4380[IdentGetCurrentSlot()].career[i]; }
 
-Path* fn_8027B878(int i) { return &lbl_804A4380[IdentGetCurrentSlot()].chal[i]; }
+Path* GetChallengePath(int i) { return &lbl_804A4380[IdentGetCurrentSlot()].chal[i]; }
 
-int fn_8027B8C0(int i) { return fn_8027BA24(fn_8027B834(i)); }
+int fn_8027B8C0(int i) { return fn_8027BA24(GetCareerPath(i)); }
 
 int fn_8027B8E4(int i, int slot) {
     int cur = IdentGetCurrentSlot();
     IdentSelectSlot(slot);
-    int r = fn_8027BAB8(fn_8027B834(i));
+    int r = fn_8027BAB8(GetCareerPath(i));
     IdentSelectSlot(cur);
     return r;
 }
@@ -339,7 +339,7 @@ int fn_8027B94C(int i) { return fn_8027B8E4(i, IdentGetCurrentSlot()); }
 int fn_8027B984(int i, int slot) {
     int cur = IdentGetCurrentSlot();
     IdentSelectSlot(slot);
-    int r = fn_8027BAB8(fn_8027B878(i));
+    int r = fn_8027BAB8(GetChallengePath(i));
     IdentSelectSlot(cur);
     return r;
 }
@@ -367,7 +367,7 @@ int fn_8027BAB8(IPath* p) {
 void CalculateDifficultyScores(int difficulty, s32* total, s32* max, int clamp) {
     s32 sum = 0;
     s32 most = 0;
-    IPath* p = fn_8027B834(difficulty);
+    IPath* p = GetCareerPath(difficulty);
     for (int i = 0; i < p->Count(); i++) {
         IBracket* b = p->Get(i);
         for (int j = 0; j < b->Count(); j++) {
@@ -400,9 +400,9 @@ void fn_8027BCC0(int difficulty, s32* total, s32* max) { CalculateDifficultyScor
 
 void fn_8027BCC8(int difficulty, s32* total, s32* max) { CalculateDifficultyScores(difficulty, total, max, 1); }
 
-void fn_8027BCD0(PathEventList* list) {
+void BuildPathEventList(PathEventList* list) {
     for (int k = 0; k < 3; k++) {
-        IPath* p = fn_8027B834(k);
+        IPath* p = GetCareerPath(k);
         for (int i = 0; i < p->Count(); i++) {
             IBracket* b = p->Get(i);
             for (int j = 0; j < b->Count(); j++) {
@@ -434,7 +434,7 @@ void fn_8027BCD0(PathEventList* list) {
     }
 }
 
-void fn_8027BF38(void) {
+void AddSneakerHighScores(void) {
     int mode = EnterCareerEves();
     SetPlayerDriver(0, 0);
     for (int d = 0; d < 3; d++) {
@@ -459,7 +459,7 @@ void MatchContestNameToEventId(ContestRef* r, s32 type, const char* bracket, Val
     }
 }
 
-void fn_8027C0D0(BracketRef* r, s32 type, ValueNode* n) {
+void InitBracketRef(BracketRef* r, s32 type, ValueNode* n) {
     r->type = type;
     r->node = n;
     r->name = n->GetValue("bracket_name");
@@ -485,9 +485,9 @@ int fn_8027C1C8(Oracle* o, const char* name) {
     return FindBracketIdx(o, name);
 }
 
-BracketRef* fn_8027C258(Oracle* o, int i) { return &o->brackets.data[i]; }
+BracketRef* GetBracketRefByIndex(Oracle* o, int i) { return &o->brackets.data[i]; }
 
-BracketRef* fn_8027C26C(Oracle* o, const char* name) {
+BracketRef* FindBracketRefByName(Oracle* o, const char* name) {
     int i = fn_8027C1C8(o, name);
     if (i < 0) {
         return 0;
@@ -498,14 +498,14 @@ BracketRef* fn_8027C26C(Oracle* o, const char* name) {
 void LoadBracketEventGoals(Oracle* o, s32 type, const char* file) {
     BracketRef* br;
     ValueNode* b;
-    ValueTable* t = fn_80131808(file);
+    ValueTable* t = LoadValueTable(file);
     if (t) {
         ValueTable** slot = &o->tables.data[o->tables.n++];
         *slot = t;
         for (int i = 0; (b = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(b->GetName(), "bracket")) {
                 br = &o->brackets.data[o->brackets.n++];
-                fn_8027C0D0(br, type, b);
+                InitBracketRef(br, type, b);
                 ValueNode* c;
                 for (int j = 0; (c = b->GetChildAt(j)) != 0; j++) {
                     if (!strcasecmp(c->GetName(), "event_goal")) {
@@ -529,14 +529,14 @@ Oracle::~Oracle(void) {
     contests.n = 0;
     brackets.n = 0;
     for (int i = 0; i < tables.n; i++) {
-        fn_80131818(tables.data[i]);
+        FreeValueTable(tables.data[i]);
     }
     tables.n = 0;
 }
 
 extern "C" {
 
-void fn_8027C59C(s32 difficulty) {
+void AcquireEventPathOracle(s32 difficulty) {
     if (!lbl_8055F654) {
         lbl_8055F654 = new ("EventPathOracle") Oracle(difficulty);
         lbl_8055F658 = 1;
@@ -545,7 +545,7 @@ void fn_8027C59C(s32 difficulty) {
     }
 }
 
-void fn_8027C610(void) {
+void ReleaseEventPathOracle(void) {
     if (--lbl_8055F658 == 0) {
         delete lbl_8055F654;
         lbl_8055F654 = 0;
@@ -553,7 +553,7 @@ void fn_8027C610(void) {
 }
 
 int CheckGradeRequirement(ContestRef* r) {
-    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, fn_8027D1F4(), 0);
+    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     if (h) {
         const char* table = GetDifficultyString("grade_table", lbl_8055F654->difficulty, -1);
         Grades g(GetEvent(r->event)->node->FindChild(table));
@@ -563,7 +563,7 @@ int CheckGradeRequirement(ContestRef* r) {
 }
 
 int CheckIfEventDone(ContestRef* r) {
-    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, fn_8027D1F4(), 0);
+    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     int done = 0;
     if (h && h->grade == 0) {
         done = 1;
@@ -583,33 +583,33 @@ int ValidateEventGoal(BracketRef* b) {
     return 1;
 }
 
-int fn_8027C850(const BracketRef* b) {
+int IsCareerBracketUnlocked(const BracketRef* b) {
     const char* name = b->name;
     int i = fn_8027C1C8(lbl_8055F654, name);
     if (i == 0) {
         return 1;
     }
-    return ValidateEventGoal(fn_8027C26C(lbl_8055F654, fn_8027C258(lbl_8055F654, i - 1)->name));
+    return ValidateEventGoal(FindBracketRefByName(lbl_8055F654, GetBracketRefByIndex(lbl_8055F654, i - 1)->name));
 }
 
 int fn_8027C8B0(ContestRef* r) { return 1; }
 
 void GetCareerPathString(BracketRef* b, char* out, int n) {
     if (ValidateEventGoal(b)) {
-        StrCopyN(out, fn_80131234("EventPath:COMPLETED"), n);
+        StrCopyN(out, GetLocalizedString("EventPath:COMPLETED"), n);
         out[0] = '\0';
-    } else if (fn_8027C850(b)) {
-        StrCopyN(out, fn_80131234("EventPath:CAREER_UNLOCKED_PATH"), n);
+    } else if (IsCareerBracketUnlocked(b)) {
+        StrCopyN(out, GetLocalizedString("EventPath:CAREER_UNLOCKED_PATH"), n);
         out[0] = '\0';
     } else {
         char buf[100];
-        fn_801345D8(buf, 100, "EventPath:CAREER_LOCKED_PATH_%s", b->node->GetValue("identifier"));
-        StrCopyN(out, fn_80131234(buf), n);
+        SafeSprintf(buf, 100, "EventPath:CAREER_LOCKED_PATH_%s", b->node->GetValue("identifier"));
+        StrCopyN(out, GetLocalizedString(buf), n);
     }
 }
 
 int CheckContestPassStatus(ContestRef* r) {
-    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, fn_8027D1F4(), 0);
+    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     int passed = 0;
     if (h) {
         if (h->grade <= FindGrade(r->node->GetValue("passing_grade"))) {
@@ -620,7 +620,7 @@ int CheckContestPassStatus(ContestRef* r) {
 }
 
 int CheckEventCompleted(ContestRef* r) {
-    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, fn_8027D1F4(), 0);
+    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     int done = 0;
     if (h && h->grade == 0) {
         done = 1;
@@ -635,14 +635,14 @@ int fn_8027CB20(ContestRef* r) { return 1; }
 void ContestDescribe(ContestRef* r, char* out, int n) {
     if (CheckContestPassStatus(r)) {
         char buf[100];
-        fn_801345D8(buf, 100, "EventPath:GOAL_GRADE_%s", r->node->GetValue("passing_grade"));
-        StrCopyN(out, fn_80131234(buf), n);
+        SafeSprintf(buf, 100, "EventPath:GOAL_GRADE_%s", r->node->GetValue("passing_grade"));
+        StrCopyN(out, GetLocalizedString(buf), n);
     } else {
-        StrCopyN(out, fn_80131234("EventPath:LOCKED_CHALLENGE"), n);
+        StrCopyN(out, GetLocalizedString("EventPath:LOCKED_CHALLENGE"), n);
     }
 }
 
-int fn_8027CB28(BracketRef* b) {
+int AreBracketContestsPassed(BracketRef* b) {
     ValueNode* c;
     for (int i = 0; (c = b->node->GetChildAt(i)) != 0; i++) {
         if (!strcasecmp(c->GetName(), "event_goal")) {
@@ -657,10 +657,10 @@ int fn_8027CB28(BracketRef* b) {
 int fn_8027CBF0(BracketRef* b) { return 1; }
 
 void GetEventPathCompletionString(BracketRef* b, char* out, int n) {
-    if (fn_8027CB28(b)) {
-        StrCopyN(out, fn_80131234("EventPath:COMPLETED"), n);
+    if (AreBracketContestsPassed(b)) {
+        StrCopyN(out, GetLocalizedString("EventPath:COMPLETED"), n);
     } else {
-        StrCopyN(out, fn_80131234("EventPath:CHALLENGE_UNLOCKED_PATH"), n);
+        StrCopyN(out, GetLocalizedString("EventPath:CHALLENGE_UNLOCKED_PATH"), n);
     }
 }
 
@@ -670,12 +670,12 @@ void LoadCareerEventPath(Path* p, int slot, int difficulty) {
     if (cur != slot) {
         IdentSelectSlot(slot);
     }
-    fn_8027C59C(difficulty);
+    AcquireEventPathOracle(difficulty);
     LoadPathBrackets(p, "ep_career.val", 1);
     if (cur != slot) {
         IdentSelectSlot(cur);
     }
-    fn_8027C610();
+    ReleaseEventPathOracle();
     LeaveEves(mode);
 }
 
@@ -685,12 +685,12 @@ void SetupCareerChallenge(Path* p, int slot, int difficulty) {
     if (cur != slot) {
         IdentSelectSlot(slot);
     }
-    fn_8027C59C(difficulty);
+    AcquireEventPathOracle(difficulty);
     LoadPathBrackets(p, "ep_chal.val", 1);
     if (cur != slot) {
         IdentSelectSlot(cur);
     }
-    fn_8027C610();
+    ReleaseEventPathOracle();
     LeaveEves(mode);
 }
 
@@ -707,7 +707,7 @@ int fn_8027CE4C(const char* name) {
     }
 }
 
-int fn_8027CEC4(const char* name) {
+int IsContestPassed(const char* name) {
     ContestRef* r = GetContestByString(lbl_8055F654, name);
     switch (r->type) {
     case 0:
@@ -720,7 +720,7 @@ int fn_8027CEC4(const char* name) {
     }
 }
 
-int fn_8027CF3C(const char* name) {
+int HasContestTopGrade(const char* name) {
     ContestRef* r = GetContestByString(lbl_8055F654, name);
     switch (r->type) {
     case 0:
@@ -733,7 +733,7 @@ int fn_8027CF3C(const char* name) {
     }
 }
 
-s32 fn_8027CFB4(const char* name) {
+s32 GetEventTopGrade(const char* name) {
     ContestRef* r = GetContestByString(lbl_8055F654, name);
     const char* table = GetDifficultyString("grade_table", lbl_8055F654->difficulty, -1);
     Grades g(GetEvent(r->event)->node->FindChild(table));
@@ -746,11 +746,11 @@ s32 fn_8027CFB4(const char* name) {
     return 0;
 }
 
-int fn_8027D068(const char* name) {
-    BracketRef* b = fn_8027C26C(lbl_8055F654, name);
+int IsBracketUnlocked(const char* name) {
+    BracketRef* b = FindBracketRefByName(lbl_8055F654, name);
     switch (b->type) {
     case 0:
-        return fn_8027C850(b);
+        return IsCareerBracketUnlocked(b);
     case 1:
         return fn_8027CBF0(b);
     default:
@@ -759,21 +759,21 @@ int fn_8027D068(const char* name) {
     }
 }
 
-int fn_8027D0E0(const char* name) {
-    BracketRef* b = fn_8027C26C(lbl_8055F654, name);
+int IsBracketPassed(const char* name) {
+    BracketRef* b = FindBracketRefByName(lbl_8055F654, name);
     switch (b->type) {
     case 0:
         return ValidateEventGoal(b);
     case 1:
-        return fn_8027CB28(b);
+        return AreBracketContestsPassed(b);
     default:
         fn_802E317C("eventpath: bracket %s has unknown event-path type %d", name, b->type);
         return 1;
     }
 }
 
-void fn_8027D158(const char* name, char* out, int n) {
-    BracketRef* b = fn_8027C26C(lbl_8055F654, name);
+void GetBracketPathText(const char* name, char* out, int n) {
+    BracketRef* b = FindBracketRefByName(lbl_8055F654, name);
     switch (b->type) {
     case 0:
         GetCareerPathString(b, out, n);
@@ -787,7 +787,7 @@ void fn_8027D158(const char* name, char* out, int n) {
     }
 }
 
-s32 fn_8027D1F4(void) { return lbl_8055F654->difficulty; }
+s32 GetOracleDifficulty(void) { return lbl_8055F654->difficulty; }
 
 }  // extern "C"
 

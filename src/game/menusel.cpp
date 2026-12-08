@@ -5,7 +5,7 @@
 
 extern "C" {
 void fn_80236900(void);
-void fn_802E8D7C(MemCardDialogMgr* dialog);  // sets the active memory card dialog
+void SetNandDialogHost(MemCardDialogMgr* dialog);  // sets the active memory card dialog
 }
 
 ModuleTag lbl_8055F238;
@@ -16,12 +16,12 @@ static MemCardDialogMgr lbl_804988B0;
 
 extern "C" {
 
-int fn_80245080(u8* p) {
+int RunMemCardMenuCheck(u8* p) {
     int (*check)(u8* p) = lbl_8055F244->cfg->check;
     return check && check(p) == 1;
 }
 
-int fn_802450D4(void) {
+int CheckMemCardRetries(void) {
     fn_80236900();
     MemCardDialogMgr* m = lbl_8055F244;
     if (m->retries > 7) {
@@ -31,8 +31,8 @@ int fn_802450D4(void) {
     return 0;
 }
 
-void fn_80245118(void) { fn_802E8D7C(&lbl_804988B0); }
+void fn_80245118(void) { SetNandDialogHost(&lbl_804988B0); }
 
-void fn_80245124(void) { fn_802E8D7C(0); }
+void fn_80245124(void) { SetNandDialogHost(0); }
 
 }  // extern "C"

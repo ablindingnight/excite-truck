@@ -12,9 +12,9 @@ public:
     RecordIcon(void) {
         icons = 0;
         visible = 0;
-        art = fn_8023512C("caricona.art");
+        art = gArtGet("caricona.art");
     }
-    virtual ~RecordIcon(void) { fn_80235380(art); }
+    virtual ~RecordIcon(void) { gArtForget(art); }
     virtual void Draw(void);
 
     CarIconTable* icons;  // offset 0x18

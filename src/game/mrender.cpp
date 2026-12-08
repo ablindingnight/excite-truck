@@ -17,38 +17,38 @@ double tan(double x);
 double atan(double x);
 double sin(double x);
 double cos(double x);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 int fn_802E9A0C(void);                   // console widescreen setting
-int fn_80133010(void);                   // prefs loaded
-void fn_80133348(int owner, const char* key, s32 value);
-void fn_801332D0(int owner, const char* key, s32* value);
-int fn_8013365C(const char* name, void (*cb)(void));
-void fn_801336E0(int handle, void (*cb)(void));
+int AreOptionsLoaded(void);                   // prefs loaded
+void SetOptionInt(int owner, const char* key, s32 value);
+void SyncOptionInt(int owner, const char* key, s32* value);
+int RegisterOptionCallback(const char* name, void (*cb)(void));
+void RemoveOptionCallback(int handle, void (*cb)(void));
 void InitializeModelBuffers(void);
 void mrModelEnd(void);
 void fn_802CFFAC(int r, int g, int b);
-void fn_802D0160(int r, int g, int b);
+void SetGxAmbientColor(int r, int g, int b);
 void SetAmbientColor(int r, int g, int b);
 void fn_802C7758(void);
 void fn_802C7734(int a);
 void ResetTextureCacheStats(void);
 void fn_802CFCA0(void);
 void HandleFrameSync(void);
-void fn_802CC770(void);
-void fn_802D03F4(void* mtx);
-void fn_802D01E0(int x, int y, int w, int h);
+void UpdateTextureCache(void);
+void SetGxCamera(void* mtx);
+void SetGxViewport(int x, int y, int w, int h);
 void CalculateFieldOfViewScale(int w, f32 f);
 void fn_802D02F8(u32 color, int a);
-void fn_802CAD74(s32);
-void fn_802CAD68(void);
+void BindTexture(s32);
+void ClearBoundTexture(void);
 struct ColVtx;
-void fn_802D68C4(ColVtx* verts, int unused, u16* idx, int n);
-int fn_801E4F20(int prim);
-int fn_801E4F3C(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip);  // tristrip: adds a vertex
-void fn_801E4FF4(void);
-void fn_802CB29C(int a);
-void fn_802D0368(f32 a, f32 b, f32 fov, f32 aspect);
-void fn_802D007C(f32 a);
+void DrawColVtxTriangles(ColVtx* verts, int unused, u16* idx, int n);
+int BeginTriStrip(int prim);
+int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip);  // tristrip: adds a vertex
+void EndTriStrip(void);
+void SetRenderTexture(int a);
+void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
+void SetGxTevAlpha(f32 a);
 void SetDirectionScale(void* v, f32 a);
 f32 fn_802D93E0(void);
 int SetupTransparentRendering(int a);
@@ -64,8 +64,8 @@ void fn_801E7894(void* p);
 void* operator new(size_t size, const char* tag);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
 
 // MrVec: rvec.h's RVec3.
 // Camera: common.h's PlainValMatrix.
@@ -96,19 +96,19 @@ ModuleTag lbl_8055FC28;
 s32 lbl_8055FC30;  // depth mode
 u8 lbl_8055FC34;
 u8 lbl_8055FC35;  // camera saved
-f32 lbl_8055FC38;  // near
-f32 lbl_8055FC3C;  // far
-f32 lbl_8055FC40;  // fov
-f32 lbl_8055FC44;  // tan(fov / 2)
-f32 lbl_8055FC48;  // sin(fov / 2)
+f32 gCameraNear;  // near
+f32 gCameraFar;  // far
+f32 gCameraFovAngle;  // fov
+f32 gCameraTanHalfFov;  // tan(fov / 2)
+f32 gCameraSinHalfFov;  // sin(fov / 2)
 f32 lbl_8055FC4C;  // effective fov
 f32 lbl_8055FC50;
 f32 lbl_8055FC54;
 f32 lbl_8055FC58;
-s32 lbl_8055FC5C;  // viewport
-s32 lbl_8055FC60;
-s32 lbl_8055FC64;
-s32 lbl_8055FC68;
+s32 gViewportX;  // viewport
+s32 gViewportY;
+s32 gViewportWidth;
+s32 gViewportHeight;
 f32 lbl_8055FC6C;  // viewport aspect
 s32 lbl_8055FC70;  // draw state
 u8 lbl_8055FC74;   // 2D
@@ -118,19 +118,19 @@ u32 lbl_8055FC7C;
 u32 lbl_8055FC80;
 s32 lbl_8055FC84;
 f32 lbl_8055FC88;
-u8 lbl_8055FC8C;  // widescreen
-u8 lbl_8055FC8D;  // letterbox
+u8 gWidescreenDisplay;  // widescreen
+u8 gLetterbox;  // letterbox
 u8 lbl_8055FC8E;
 u8 lbl_8055FC8F;  // fullscreen fill open
-s32 lbl_8055FC90;  // display type
+s32 gDisplayType;  // display type
 u8 lbl_8055FC94;   // warned
-s32 lbl_8055FC98;  // flares alive
-Pool* lbl_8055FC9C;
+s32 gDrawListWrapperPoolUsers;  // flares alive
+Pool* gDrawListWrapperPool;
 u32 lbl_8055D018 = 0xFF7F7F7F;  // clear colour
 f32 lbl_8055D01C = 1.0f;        // light
-f32 lbl_8055D020 = 1.0f;        // horizontal squeeze
+f32 gWidescreenScale = 1.0f;        // horizontal squeeze
 f32 lbl_8055D024 = 1.0f;        // vertical squeeze
-s32 lbl_8055D028 = -1;          // prefs callback
+s32 gRenderOptionCallback = -1;          // prefs callback
 PlainValMatrix lbl_804C13E0;  // saved camera
 PlainValMatrix lbl_804C1410;  // camera
 RVec3 lbl_804C1440(0.0f, -1.0f, 0.0f);  // light direction
@@ -147,15 +147,15 @@ FovState lbl_804C144C;
 extern "C" {
 void fn_802C87B4(int x, int y, int w, int h);
 void SetupCameraProjection(f32 near, f32 far, f32 fov);
-s32 fn_802C9C58(s32 mode);
-void fn_802C8BD0(int a);
-void fn_802C8C04(int a);
+s32 SwapCullMode(s32 mode);
+void BeginTexturedDrawWorld(int a);
+void Begin2DDraw(int a);
 void fn_802C8D74(void);
 void fn_802C92D0(void);
 void fn_802C92D8(void);
-void fn_802C92DC(int x0, int y0, int x1, int y1, u32 color);
+void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
 void fn_802C99D8(void);
-int fn_802C9640(const VecP* p, f32 r);
+int IsSphereOnScreen(const VecP* p, f32 r);
 }
 
 extern "C" {
@@ -166,33 +166,33 @@ void SetDisplayType(int type) {
     if (OptWidescreen() || fn_802E9A0C() == 1) {
         type = 1;
     }
-    lbl_8055FC90 = type;
-    if (fn_80133010()) {
-        fn_80133348(1, "display_type", lbl_8055FC90);
+    gDisplayType = type;
+    if (AreOptionsLoaded()) {
+        SetOptionInt(1, "display_type", gDisplayType);
     }
-    lbl_8055FC8C = 0;
-    lbl_8055D020 = 1.0f;
+    gWidescreenDisplay = 0;
+    gWidescreenScale = 1.0f;
     lbl_8055D024 = 1.0f;
-    lbl_8055FC8D = 0;
+    gLetterbox = 0;
     switch (type) {
     case 0:
-        fn_802E30C8("mr: normal mode");
+        DebugPrint("mr: normal mode");
         break;
     case 1:
-        fn_802E30C8("mr: widescreen mode");
-        lbl_8055FC8C = 1;
-        lbl_8055D020 = 0.75f;
+        DebugPrint("mr: widescreen mode");
+        gWidescreenDisplay = 1;
+        gWidescreenScale = 0.75f;
         break;
     case 2:
-        fn_802E30C8("mr: letterbox mode");
-        lbl_8055FC8D = 1;
-        lbl_8055D020 = 0.75f;
+        DebugPrint("mr: letterbox mode");
+        gLetterbox = 1;
+        gWidescreenScale = 0.75f;
         lbl_8055D024 = 0.75f;
         break;
     }
 }
 
-s32 fn_802C83C4(void) { return lbl_8055FC90; }
+s32 GetDisplayType(void) { return gDisplayType; }
 
 void InitializeRenderMatrix(void) {
     int n = 10;
@@ -209,10 +209,10 @@ void InitializeRenderMatrix(void) {
     b[3].x = 0.0f;
     b[3].y = 0.0f;
     b[3].z = 0.0f;
-    lbl_8055FC5C = 0;
-    lbl_8055FC60 = 0;
-    lbl_8055FC64 = n;
-    lbl_8055FC68 = n;
+    gViewportX = 0;
+    gViewportY = 0;
+    gViewportWidth = n;
+    gViewportHeight = n;
     lbl_8055FC6C = (f32)n / (f32)n;
     InitializeModelBuffers();
     lbl_8055FC34 = 0;
@@ -221,22 +221,22 @@ void InitializeRenderMatrix(void) {
     fn_802CFFAC(0xC9, 0xC9, 0xEB);
     fn_802C7758();
     SetDisplayType(0);
-    fn_802C9C58(0);
-    if (fn_80133010()) {
-        fn_801332D0(1, "display_type", &lbl_8055FC90);
-        lbl_8055D028 = fn_8013365C("mr", fn_802C82C0);
+    SwapCullMode(0);
+    if (AreOptionsLoaded()) {
+        SyncOptionInt(1, "display_type", &gDisplayType);
+        gRenderOptionCallback = RegisterOptionCallback("mr", fn_802C82C0);
     }
 }
 
-void fn_802C84EC(void) {
-    if (fn_80133010()) {
-        fn_801336E0(lbl_8055D028, fn_802C82C0);
-        lbl_8055D028 = -1;
+void ShutdownRenderState(void) {
+    if (AreOptionsLoaded()) {
+        RemoveOptionCallback(gRenderOptionCallback, fn_802C82C0);
+        gRenderOptionCallback = -1;
     }
     mrModelEnd();
 }
 
-void fn_802C8530(void) {
+void BeginRenderFrame(void) {
     lbl_8055FC70 = 1;
     ResetTextureCacheStats();
     fn_802CFCA0();
@@ -244,7 +244,7 @@ void fn_802C8530(void) {
 
 void fn_802C855C(void) {
     HandleFrameSync();
-    fn_802CC770();
+    UpdateTextureCache();
     lbl_8055FC70 = 0;
 }
 
@@ -263,22 +263,22 @@ void SetupCameraOrientation(PlainValMatrix* cam, const VecP* eye, const VecP* ta
     PSVECCrossProduct((const Vec*)&cam->basis[2], (const Vec*)&cam->basis[0], (Vec*)&cam->basis[1]);
 }
 
-void fn_802C8638(const PlainValMatrix* cam) {
+void SetRenderCamera(const PlainValMatrix* cam) {
     lbl_804C1410 = *cam;
-    fn_802D03F4(&lbl_804C1410);
+    SetGxCamera(&lbl_804C1410);
 }
 
-PlainValMatrix* fn_802C86DC(void) { return &lbl_804C1410; }
+PlainValMatrix* GetCameraMatrix(void) { return &lbl_804C1410; }
 
-void fn_802C86E8(u32 color) { lbl_8055D018 = color; }
+void SetRenderClearColor(u32 color) { lbl_8055D018 = color; }
 
 }  // extern "C"
 
 Viewport::Viewport(int x, int y, int w, int h) {
-    this->x = lbl_8055FC5C;
-    this->y = lbl_8055FC60;
-    this->w = lbl_8055FC64;
-    this->h = lbl_8055FC68;
+    this->x = gViewportX;
+    this->y = gViewportY;
+    this->w = gViewportWidth;
+    this->h = gViewportHeight;
     fn_802C87B4(x, y, w, h);
 }
 
@@ -287,36 +287,36 @@ Viewport::~Viewport(void) { fn_802C87B4(x, y, w, h); }
 extern "C" {
 
 void fn_802C87B4(int x, int y, int w, int h) {
-    if (!lbl_8055FC74 && lbl_8055FC8D) {
-        int mid = lbl_8055CFF4 / 2;
+    if (!lbl_8055FC74 && gLetterbox) {
+        int mid = gScreenHeight / 2;
         int ny = mid + (int)(0.5f + lbl_8055D024 * (y - mid));
         h = (int)(0.5f + h * lbl_8055D024);
         y = ny;
     }
-    lbl_8055FC64 = w;
-    lbl_8055FC5C = x;
-    lbl_8055FC60 = y;
-    lbl_8055FC68 = h;
+    gViewportWidth = w;
+    gViewportX = x;
+    gViewportY = y;
+    gViewportHeight = h;
     lbl_8055FC6C = (f32)w / (f32)h;
-    fn_802D01E0(x, y, w, h);
-    CalculateFieldOfViewScale(w, lbl_8055FC44);
+    SetGxViewport(x, y, w, h);
+    CalculateFieldOfViewScale(w, gCameraTanHalfFov);
 }
 
 void fn_802C88BC(int a) { fn_802D02F8(lbl_8055D018, a & 1); }
 
 void fn_802C88CC(u32 color) { fn_802D02F8(color, 1); }
 
-f32 fn_802C88D4(const VecP* p) { return PSVECDistance((const Vec*)&lbl_804C1410.origin, (const Vec*)p); }
+f32 GetDistanceToCamera(const VecP* p) { return PSVECDistance((const Vec*)&lbl_804C1410.origin, (const Vec*)p); }
 
-f32 fn_802C88E8(const VecP* p) { return PSVECSquareDistance((const Vec*)&lbl_804C1410.origin, (const Vec*)p); }
+f32 GetSquaredDistanceToCamera(const VecP* p) { return PSVECSquareDistance((const Vec*)&lbl_804C1410.origin, (const Vec*)p); }
 
 }  // extern "C"
 
 extern "C" {
 
-void fn_802C88FC(PlainValMatrix* m) {
-    f32 d = 0.5f * lbl_8055FC64 / lbl_8055FC44;
-    d *= 1.0f / lbl_8055D020;
+void GetScreenCameraFrame(PlainValMatrix* m) {
+    f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
+    d *= 1.0f / gWidescreenScale;
     m->basis[0].x = 1.0f;
     m->basis[0].y = 0.0f;
     m->basis[0].z = 0.0f;
@@ -326,15 +326,15 @@ void fn_802C88FC(PlainValMatrix* m) {
     m->basis[2].x = 0.0f;
     m->basis[2].y = 0.0f;
     m->basis[2].z = 1.0f;
-    m->origin.Set(lbl_8055FC5C + 0.5f * lbl_8055FC64, lbl_8055FC60 + 0.5f * lbl_8055FC68, -d);
+    m->origin.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
 void fn_802C89E8(PlainValMatrix* m) {
-    f32 d = 0.5f * lbl_8055FC64 / lbl_8055FC44;
+    f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
     if (!lbl_8055FC74) {
-        d *= 1.0f / lbl_8055D020;
+        d *= 1.0f / gWidescreenScale;
     }
-    f32 sq = lbl_8055FC74 ? 1.0f : 1.0f / lbl_8055D020;
+    f32 sq = lbl_8055FC74 ? 1.0f : 1.0f / gWidescreenScale;
     m->basis[0].x = sq;
     m->basis[0].y = 0.0f;
     m->basis[0].z = 0.0f;
@@ -344,56 +344,56 @@ void fn_802C89E8(PlainValMatrix* m) {
     m->basis[2].x = 0.0f;
     m->basis[2].y = 0.0f;
     m->basis[2].z = 1.0f;
-    m->origin.Set(lbl_8055FC5C + 0.5f * lbl_8055FC64, lbl_8055FC60 + 0.5f * lbl_8055FC68, -d);
+    m->origin.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
-void fn_802C8B08(PlainValMatrix* out) { *out = lbl_804C1410; }
+void GetRenderCamera(PlainValMatrix* out) { *out = lbl_804C1410; }
 
-void fn_802C8B70(int a) {
-    fn_802CAD74(a);
+void BeginTexturedDraw(int a) {
+    BindTexture(a);
     lbl_8055FC70 = 2;
 }
 
-void fn_802C8B98(int a, int b) {
+void BeginTexturedDrawWithMatrix(int a, int b) {
     fn_802C7734(b);
-    fn_802C8B70(a);
+    BeginTexturedDraw(a);
 }
 
-void fn_802C8BD0(int a) {
+void BeginTexturedDrawWorld(int a) {
     fn_802C7758();
-    fn_802C8B70(a);
+    BeginTexturedDraw(a);
 }
 
-void fn_802C8C04(int a) {
+void Begin2DDraw(int a) {
     PlainValMatrix m;
     lbl_804C13E0 = lbl_804C1410;
     lbl_8055FC35 = 1;
     fn_802C89E8(&m);
-    fn_802C8638(&m);
-    fn_802C8BD0(a);
+    SetRenderCamera(&m);
+    BeginTexturedDrawWorld(a);
 }
 
-void fn_802C8CBC(int a) {
+void Begin2DDrawUnscaled(int a) {
     PlainValMatrix m;
     lbl_804C13E0 = lbl_804C1410;
     lbl_8055FC35 = 1;
-    fn_802C88FC(&m);
-    fn_802C8638(&m);
-    fn_802C8BD0(a);
+    GetScreenCameraFrame(&m);
+    SetRenderCamera(&m);
+    BeginTexturedDrawWorld(a);
 }
 
 void fn_802C8D74(void) {
     lbl_8055FC70 = 1;
     if (lbl_8055FC35) {
-        fn_802C8638(&lbl_804C13E0);
+        SetRenderCamera(&lbl_804C13E0);
     }
     lbl_8055FC35 = 0;
 }
 
-void fn_802C8DB8(void* v, int nv, u16* idx, int ni) { fn_802D68C4((ColVtx*)v, nv, idx, ni); }
+void fn_802C8DB8(void* v, int nv, u16* idx, int ni) { DrawColVtxTriangles((ColVtx*)v, nv, idx, ni); }
 
-int fn_802C8DBC(int prim) {
-    if (fn_801E4F20(prim)) {
+int BeginStripDraw(int prim) {
+    if (BeginTriStrip(prim)) {
         lbl_8055FC8F = 1;
         lbl_8055FC70 = 6;
         return 1;
@@ -407,14 +407,14 @@ extern "C" {
 
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
     u8 open = 0;
-    if (lbl_8055FC8F && !fn_801E4F3C(x, y, z, u, v, color, strip)) {
+    if (lbl_8055FC8F && !AddStripVertex(x, y, z, u, v, color, strip)) {
         open = 1;
     }
     lbl_8055FC8F = open;
 }
 
 void fn_802C8E48(void) {
-    fn_801E4FF4();
+    EndTriStrip();
     lbl_8055FC70 = 2;
 }
 
@@ -442,30 +442,30 @@ void TransformWorldToScreen(const VecP* p, VecP* out) {
     out->x = vx;
     out->y = vy;
     out->z = vz;
-    f32 depth = lbl_8055FC38 > out->z ? lbl_8055FC38 : out->z;
-    f32 k = 1.0f / (lbl_8055FC44 * depth);
+    f32 depth = gCameraNear > out->z ? gCameraNear : out->z;
+    f32 k = 1.0f / (gCameraTanHalfFov * depth);
     f32 sx = k * out->x;
     f32 sy = lbl_8055FC6C * (k * -out->y);
-    out->x = lbl_8055FC5C + 0.5f * lbl_8055FC64 * (1.0f + sx);
-    out->y = lbl_8055FC60 + 0.5f * lbl_8055FC68 * (1.0f + sy);
+    out->x = gViewportX + 0.5f * gViewportWidth * (1.0f + sx);
+    out->y = gViewportY + 0.5f * gViewportHeight * (1.0f + sy);
 }
 
 f32 fn_802C8FEC(void) { return lbl_8055FC6C; }
 
-int fn_802C8FF4(const VecP* p, f32 r) {
+int IsScreenPointVisible(const VecP* p, f32 r) {
     int in = 0;
-    if (p->z > lbl_8055FC38 + __float_epsilon[0] && p->z < lbl_8055FC3C - __float_epsilon[0] && p->x >= lbl_8055FC5C - r &&
-        p->x < r + (lbl_8055FC5C + lbl_8055FC64) && p->y >= lbl_8055FC60 - r &&
-        p->y < r + (lbl_8055FC60 + lbl_8055FC68)) {
+    if (p->z > gCameraNear + __float_epsilon[0] && p->z < gCameraFar - __float_epsilon[0] && p->x >= gViewportX - r &&
+        p->x < r + (gViewportX + gViewportWidth) && p->y >= gViewportY - r &&
+        p->y < r + (gViewportY + gViewportHeight)) {
         in = 1;
     }
     return in;
 }
 
-int fn_802C90E0(void) { return lbl_8055FC70 == 0; }
+int IsOutsideScene(void) { return lbl_8055FC70 == 0; }
 
 void fn_802C90F0(int a) {
-    fn_802C8C04(a);
+    Begin2DDraw(a);
     lbl_8055FC70 = 3;
 }
 
@@ -474,13 +474,13 @@ void fn_802C9118(void) {
     fn_802C8D74();
 }
 
-void fn_802C9124(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color) {
-    if (fn_801E4F20(4)) {
-        fn_801E4F3C(x1, y0, 0.0f, u1, v0, color, 0);
-        fn_801E4F3C(x0, y0, 0.0f, u0, v0, color, 0);
-        fn_801E4F3C(x1, y1, 0.0f, u1, v1, color, 1);
-        fn_801E4F3C(x0, y1, 0.0f, u0, v1, color, 1);
-        fn_801E4FF4();
+void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color) {
+    if (BeginTriStrip(4)) {
+        AddStripVertex(x1, y0, 0.0f, u1, v0, color, 0);
+        AddStripVertex(x0, y0, 0.0f, u0, v0, color, 0);
+        AddStripVertex(x1, y1, 0.0f, u1, v1, color, 1);
+        AddStripVertex(x0, y1, 0.0f, u0, v1, color, 1);
+        EndTriStrip();
     }
 }
 
@@ -492,26 +492,26 @@ void fn_802C9294(int a, int b) {
         lbl_8055FC74 = 0;
         lbl_8055FC75 = 0;
     }
-    fn_802CB29C(a);
+    SetRenderTexture(a);
 }
 
-void fn_802C92D0(void) { fn_802C8C04(-1); }
+void fn_802C92D0(void) { Begin2DDraw(-1); }
 
 void fn_802C92D8(void) { fn_802C8D74(); }
 
-void fn_802C92DC(int x0, int y0, int x1, int y1, u32 color) {
-    if (fn_801E4F20(4)) {
-        fn_801E4F3C(x1, y0, 0.0f, 0.0f, 0.0f, color, 0);
-        fn_801E4F3C(x0, y0, 0.0f, 0.0f, 0.0f, color, 0);
-        fn_801E4F3C(x1, y1, 0.0f, 0.0f, 0.0f, color, 1);
-        fn_801E4F3C(x0, y1, 0.0f, 0.0f, 0.0f, color, 1);
-        fn_801E4FF4();
+void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color) {
+    if (BeginTriStrip(4)) {
+        AddStripVertex(x1, y0, 0.0f, 0.0f, 0.0f, color, 0);
+        AddStripVertex(x0, y0, 0.0f, 0.0f, 0.0f, color, 0);
+        AddStripVertex(x1, y1, 0.0f, 0.0f, 0.0f, color, 1);
+        AddStripVertex(x0, y1, 0.0f, 0.0f, 0.0f, color, 1);
+        EndTriStrip();
     }
 }
 
-void fn_802C942C(u32 color) {
+void FillScreen(u32 color) {
     fn_802C92D0();
-    fn_802C92DC(0, 0, lbl_8055CFF0, lbl_8055CFF4, color);
+    DrawFilledRect(0, 0, gScreenWidth, gScreenHeight, color);
     fn_802C92D8();
 }
 
@@ -520,7 +520,7 @@ void HandleFullscreenUnsupported(u32) {
         return;
     }
     lbl_8055FC94 = 1;
-    fn_802E30C8("%s", "mrFullscreenAdd NOT SUPPORTED!  ANDREW_H IS LAME!");
+    DebugPrint("%s", "mrFullscreenAdd NOT SUPPORTED!  ANDREW_H IS LAME!");
 }
 
 int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
@@ -533,14 +533,14 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
     d.y = p->y - c->origin.y;
     d.z = p->z - c->origin.z;
     f32 z = PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis[2]);
-    if (z < lbl_8055FC38 - r || z > lbl_8055FC3C + r) {
+    if (z < gCameraNear - r || z > gCameraFar + r) {
         return 0;
     }
-    if (z - r > lbl_8055FC3C - 0.15f * lbl_8055FC3C) {
+    if (z - r > gCameraFar - 0.15f * gCameraFar) {
         return 0;
     }
     f32 x = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis[0]));
-    f32 lim = z * lbl_8055FC44;
+    f32 lim = z * gCameraTanHalfFov;
     f32 m = MaxF(0.0f, lim);
     if (x > m + r * lbl_8055FC54) {
         return 0;
@@ -559,15 +559,15 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
 
 int fn_802C9638(const VecP* p, u8* visible, f32 r) { return TestPointVisibility(p, visible, NULL, r); }
 
-int fn_802C9640(const VecP* p, f32 r) { return fn_802C9638(p, NULL, r); }
+int IsSphereOnScreen(const VecP* p, f32 r) { return fn_802C9638(p, NULL, r); }
 
-void fn_802C9648(f32 scale) {
-    f32 near = lbl_8055FC38;
-    f32 far = lbl_8055FC3C;
+void PushCameraDepthScale(f32 scale) {
+    f32 near = gCameraNear;
+    f32 far = gCameraFar;
     lbl_804C144C.near = near;
     lbl_804C144C.far = far;
-    lbl_8055FC38 = near * scale;
-    lbl_8055FC3C = far * scale;
+    gCameraNear = near * scale;
+    gCameraFar = far * scale;
     SetupCameraProjection(near * scale, far * scale, lbl_804C144C.fov);
 }
 
@@ -576,9 +576,9 @@ void fn_802C967C(void) { SetupCameraProjection(lbl_804C144C.near, lbl_804C144C.f
 }  // extern "C"
 
 Perspective::Perspective(f32 near, f32 far, f32 fov) {
-    this->near = lbl_8055FC38;
-    this->far = lbl_8055FC3C;
-    this->fov = lbl_8055FC40;
+    this->near = gCameraNear;
+    this->far = gCameraFar;
+    this->fov = gCameraFovAngle;
     SetupCameraProjection(near, far, fov);
 }
 
@@ -588,17 +588,17 @@ extern "C" {
 
 f32 fn_802C973C(void) { return lbl_8055FC4C; }
 
-f32 fn_802C9744(void) { return lbl_8055FC40; }
+f32 fn_802C9744(void) { return gCameraFovAngle; }
 
 void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     u8 is2D = lbl_8055FC74;
-    lbl_8055FC38 = near;
-    lbl_8055FC3C = far;
-    lbl_8055FC40 = fov;
+    gCameraNear = near;
+    gCameraFar = far;
+    gCameraFovAngle = fov;
     lbl_804C144C.fov = fov;
     if (!is2D || lbl_8055FC75) {
-        if (!((f32)__fabs(lbl_8055D020 - 1.0f) <= __float_epsilon[0])) {
-            f32 q = (f32)tan(0.5f * fov) / lbl_8055D020;
+        if (!((f32)__fabs(gWidescreenScale - 1.0f) <= __float_epsilon[0])) {
+            f32 q = (f32)tan(0.5f * fov) / gWidescreenScale;
             fov = 2.0f * (f32)atan(q);
         }
     }
@@ -607,29 +607,29 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     f32 half = 0.5f * fov;
     s = sin(half);
     f32 t = s / (f32)cos(half);
-    lbl_8055FC48 = s;
-    lbl_8055FC44 = t;
+    gCameraSinHalfFov = s;
+    gCameraTanHalfFov = t;
     lbl_8055FC88 = t;
     f32 a = sin(1.5707964f - fov / 2);
     lbl_8055FC54 = 1.0f / a;
-    lbl_8055FC50 = lbl_8055FC44 / lbl_8055FC6C;
+    lbl_8055FC50 = gCameraTanHalfFov / lbl_8055FC6C;
     f32 v = atan(lbl_8055FC50);
     lbl_8055FC58 = 1.0f / (f32)sin(1.5707964f - 2.0f * v / 2.0f);
-    f32 aspect = is2D ? 1.0f : lbl_8055D020 / lbl_8055D024;
-    fn_802D0368(lbl_8055FC38, lbl_8055FC3C, fov, aspect);
-    CalculateFieldOfViewScale(lbl_8055FC64, lbl_8055FC44);
+    f32 aspect = is2D ? 1.0f : gWidescreenScale / lbl_8055D024;
+    SetGxProjection(gCameraNear, gCameraFar, fov, aspect);
+    CalculateFieldOfViewScale(gViewportWidth, gCameraTanHalfFov);
 }
 
-void fn_802C98DC(f32* tanHalf, f32* near, f32* far, f32* sinHalf) {
-    *tanHalf = lbl_8055FC44;
-    *near = lbl_8055FC38;
-    *far = lbl_8055FC3C;
-    *sinHalf = lbl_8055FC48;
+void GetProjectionParams(f32* tanHalf, f32* near, f32* far, f32* sinHalf) {
+    *tanHalf = gCameraTanHalfFov;
+    *near = gCameraNear;
+    *far = gCameraFar;
+    *sinHalf = gCameraSinHalfFov;
 }
 
-void fn_802C9900(f32 a) { fn_802D007C(a); }
+void SetDrawAlpha(f32 a) { SetGxTevAlpha(a); }
 
-void fn_802C9904(void) { fn_802D007C(1.0f); }
+void fn_802C9904(void) { SetGxTevAlpha(1.0f); }
 
 u32 SetFogColor(u32 color) {
     u32 old = lbl_8055FC78;
@@ -638,10 +638,10 @@ u32 SetFogColor(u32 color) {
     return old;
 }
 
-u32 fn_802C9950(u32 color) {
+u32 SetRenderAmbientColor(u32 color) {
     u32 old = lbl_8055FC7C;
     lbl_8055FC7C = color;
-    fn_802D0160((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+    SetGxAmbientColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
     return old;
 }
 
@@ -654,52 +654,52 @@ u32 fn_802C9994(u32 color) {
 
 void fn_802C99D8(void) { SetDirectionScale(&lbl_804C1440, lbl_8055D01C); }
 
-f32 fn_802C99E8(f32 v) {
+f32 SetRenderLightScale(f32 v) {
     f32 old = lbl_8055D01C;
     lbl_8055D01C = v;
     fn_802C99D8();
     return old;
 }
 
-void fn_802C9A1C(const RVec3* dir) {
+void SetRenderLightDirection(const RVec3* dir) {
     lbl_804C1440 = *dir;
     fn_802C99D8();
 }
 
-RVec3* fn_802C9A40(void) { return &lbl_804C1440; }
+RVec3* GetLightDirection(void) { return &lbl_804C1440; }
 
 f32 fn_802C9A4C(f32) { return fn_802D93E0(); }
 
-f32 fn_802C9A50(void) { return lbl_8055D020; }
+f32 fn_802C9A50(void) { return gWidescreenScale; }
 
-int fn_802C9A58(void) { return lbl_8055FC8C; }
+int IsWidescreen(void) { return gWidescreenDisplay; }
 
-int fn_802C9A60(void) { return lbl_8055FC8D; }
+int IsLetterbox(void) { return gLetterbox; }
 
 int fn_802C9A68(void) { return lbl_8055FC8E; }
 
 void fn_802C9A70(int bars) {
     lbl_8055FC74 = 1;
-    if (lbl_8055FC8D) {
-        fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
+    if (gLetterbox) {
+        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
         fn_802C88BC(2);
-        SetupCameraProjection(lbl_8055FC38, lbl_8055FC3C, 1.5707964f);
+        SetupCameraProjection(gCameraNear, gCameraFar, 1.5707964f);
     }
-    if ((lbl_8055FC8C || lbl_8055FC8D) && bars) {
-        int side = (lbl_8055CFF0 - (int)(0.5f + lbl_8055CFF0 * lbl_8055D020)) / 2;
+    if ((gWidescreenDisplay || gLetterbox) && bars) {
+        int side = (gScreenWidth - (int)(0.5f + gScreenWidth * gWidescreenScale)) / 2;
         if (side > 1) {
             fn_802C92D0();
-            fn_802C92DC(0, 0, side, lbl_8055CFF4, 0xFF000000);
-            fn_802C92DC(lbl_8055CFF0 - side, 0, lbl_8055CFF0, lbl_8055CFF4, 0xFF000000);
+            DrawFilledRect(0, 0, side, gScreenHeight, 0xFF000000);
+            DrawFilledRect(gScreenWidth - side, 0, gScreenWidth, gScreenHeight, 0xFF000000);
             fn_802C92D8();
         }
     }
-    if (lbl_8055FC8D) {
-        int bar = (lbl_8055CFF4 - (int)(0.5f + lbl_8055CFF4 * lbl_8055D024)) / 2;
+    if (gLetterbox) {
+        int bar = (gScreenHeight - (int)(0.5f + gScreenHeight * lbl_8055D024)) / 2;
         if (bar > 1) {
             fn_802C92D0();
-            fn_802C92DC(0, 0, lbl_8055CFF0, bar, 0xFF000000);
-            fn_802C92DC(0, lbl_8055CFF4 - bar, lbl_8055CFF0, lbl_8055CFF4, 0xFF000000);
+            DrawFilledRect(0, 0, gScreenWidth, bar, 0xFF000000);
+            DrawFilledRect(0, gScreenHeight - bar, gScreenWidth, gScreenHeight, 0xFF000000);
             fn_802C92D8();
         }
     }
@@ -718,15 +718,15 @@ struct ImageRef {
 
 u8* fn_802C9C24(ImageRef* r) { return *r->img->data + 4; }
 
-s32 fn_802C9C38(void) { return lbl_8055FC68; }
+s32 fn_802C9C38(void) { return gViewportHeight; }
 
-s32 fn_802C9C40(void) { return lbl_8055FC60; }
+s32 GetViewportY(void) { return gViewportY; }
 
-s32 fn_802C9C48(void) { return lbl_8055FC64; }
+s32 GetViewportWidth(void) { return gViewportWidth; }
 
-s32 fn_802C9C50(void) { return lbl_8055FC5C; }
+s32 GetViewportX(void) { return gViewportX; }
 
-s32 fn_802C9C58(s32 mode) {
+s32 SwapCullMode(s32 mode) {
     s32 old = lbl_8055FC30;
     lbl_8055FC30 = mode;
     SetCullMode(mode);
@@ -734,7 +734,7 @@ s32 fn_802C9C58(s32 mode) {
 }
 
 int fn_802C9C8C(int a) {
-    fn_802CAD68();
+    ClearBoundTexture();
     if (SetupTransparentRendering(1)) {
         lbl_8055FC84 = a;
         lbl_8055FC70 = 4;
@@ -743,7 +743,7 @@ int fn_802C9C8C(int a) {
     return 0;
 }
 
-void fn_802C9CE0(void) {
+void CopyScreenTexture(void) {
     CopyTextureAndSetupRenderState(lbl_8055FC84);
     SetupRenderState();
     lbl_8055FC70 = 1;
@@ -752,21 +752,21 @@ void fn_802C9CE0(void) {
 }  // extern "C"
 
 void* Flare::operator new(size_t size, const char* tag) {
-    if (lbl_8055FC98 == 0) {
-        lbl_8055FC9C = new ("DrawListWrapper::pool") Pool("DrawListWrapper::pool", 0x10, 0x18);
+    if (gDrawListWrapperPoolUsers == 0) {
+        gDrawListWrapperPool = new ("DrawListWrapper::pool") Pool("DrawListWrapper::pool", 0x10, 0x18);
     }
-    void* p = lbl_8055FC9C->Alloc();
+    void* p = gDrawListWrapperPool->Alloc();
     if (p) {
-        lbl_8055FC98++;
+        gDrawListWrapperPoolUsers++;
     }
     return p;
 }
 
 void Flare::operator delete(void* p) {
-    lbl_8055FC9C->Free(p);
-    if (--lbl_8055FC98 == 0) {
-        delete lbl_8055FC9C;
-        lbl_8055FC9C = NULL;
+    gDrawListWrapperPool->Free(p);
+    if (--gDrawListWrapperPoolUsers == 0) {
+        delete gDrawListWrapperPool;
+        gDrawListWrapperPool = NULL;
     }
 }
 
@@ -811,14 +811,14 @@ void Flare::Draw(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
 }
 
 void Flare::Done(void) {
-    if (fn_802C9640(&pos, radius)) {
+    if (IsSphereOnScreen(&pos, radius)) {
         fn_801E7894(fx);
     }
 }
 
 extern "C" {
 
-Flare* fn_802CA04C(int id) { return new ("mrDrawList") Flare(id); }
+Flare* CreateRenderFlare(int id) { return new ("mrDrawList") Flare(id); }
 
 void DeleteFlare(Flare* f) { delete f; }
 

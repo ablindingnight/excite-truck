@@ -8,7 +8,7 @@
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -22,8 +22,8 @@ struct CarStateBlock {
 #define ROUND(x) ((x) < 0.0f ? (x) - 0.5f : (x) + 0.5f)
 
 ModuleTag lbl_8055F610;
-CarStateBlock* lbl_8055F618;
-s32 lbl_8055F61C;
+CarStateBlock* gCarStateBlocks;
+s32 gCarStateBlockCount;
 
 extern "C" {
 
@@ -39,47 +39,47 @@ void ResetCarStateStruct(CarState* s) {
     }
 }
 
-void fn_8027974C(void) {
-    for (int i = 0; i < lbl_8055F61C; i++) {
-        ResetCarStateStruct(&lbl_8055F618[i].state);
+void ResetAllCarStates(void) {
+    for (int i = 0; i < gCarStateBlockCount; i++) {
+        ResetCarStateStruct(&gCarStateBlocks[i].state);
     }
 }
 
 void InitializeCarStateBlocks(const s32* ids, int n) {
-    lbl_8055F61C = n;
-    lbl_8055F618 = new ("cs_block") CarStateBlock[n];
-    for (int i = 0; i < lbl_8055F61C; i++) {
-        CarStateBlock* b = &lbl_8055F618[i];
+    gCarStateBlockCount = n;
+    gCarStateBlocks = new ("cs_block") CarStateBlock[n];
+    for (int i = 0; i < gCarStateBlockCount; i++) {
+        CarStateBlock* b = &gCarStateBlocks[i];
         memset(b, 0, sizeof(CarStateBlock));
         b->id = ids[i];
     }
-    fn_8027974C();
+    ResetAllCarStates();
 }
 
-void fn_80279848(void) {
-    delete[] lbl_8055F618;
-    lbl_8055F618 = 0;
+void FreeCarStates(void) {
+    delete[] gCarStateBlocks;
+    gCarStateBlocks = 0;
 }
 
 CarStateBlock* FindVehicleBlockById(s32 id) {
-    for (int i = 0; i < lbl_8055F61C; i++) {
-        if (id == lbl_8055F618[i].id) {
-            return &lbl_8055F618[i];
+    for (int i = 0; i < gCarStateBlockCount; i++) {
+        if (id == gCarStateBlocks[i].id) {
+            return &gCarStateBlocks[i];
         }
     }
-    fn_802E30C8("carstate: can't find vehicle #%d", id);
+    DebugPrint("carstate: can't find vehicle #%d", id);
     return 0;
 }
 
-f32 fn_802798E8(CarStateBlock* b) { return b->state.time; }
+f32 GetCarStateTime(CarStateBlock* b) { return b->state.time; }
 
-u8 fn_802798F0(u32 from, u32 to, f32 t) {
+u8 LerpColorByte(u32 from, u32 to, f32 t) {
     int v = ROUND(Lerp(from, to, t));
     v = MAX(v, 0);
     return MIN(v, 255);
 }
 
-void fn_802799EC(CarStateBlock* b, f32 dt) {
+void FadeCarStateColors(CarStateBlock* b, f32 dt) {
     u8* c;
     CarState* s;
     int i;
@@ -91,10 +91,10 @@ void fn_802799EC(CarStateBlock* b, f32 dt) {
     s->time = left;
     s->x298 = 0;
     for (i = 0, c = s->col.c[0]; i < 164; i++, c += 4) {
-        c[0] = fn_802798F0(c[0], 0x80, t);
-        c[1] = fn_802798F0(c[1], 0x80, t);
-        c[2] = fn_802798F0(c[2], 0x80, t);
-        c[3] = fn_802798F0(c[3], 0, t);
+        c[0] = LerpColorByte(c[0], 0x80, t);
+        c[1] = LerpColorByte(c[1], 0x80, t);
+        c[2] = LerpColorByte(c[2], 0x80, t);
+        c[3] = LerpColorByte(c[3], 0, t);
     }
     for (i = 0; i < 18; i++) {
         s->flags.f[i] = 0;
@@ -110,7 +110,7 @@ void CopyCarStateBlock(const CarStateBlock* b, CarState* out) {
     out->flags = b->state.flags;
 }
 
-void fn_80279C00(CarStateBlock* b, const CarState* in) {
+void StoreCarState(CarStateBlock* b, const CarState* in) {
     b->state.col = in->col;
     b->state.time = in->time;
     b->state.duration = in->duration;

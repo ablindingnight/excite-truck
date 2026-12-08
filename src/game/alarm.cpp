@@ -12,37 +12,37 @@ struct AlarmEvent {
     s32 c;                            // offset 0x10
 };
 
-extern s32 lbl_8055E3C4;  // current tick
+extern s32 gPhysicsFrame;  // current tick
 
 ModuleTag lbl_8055E758;
-AlarmEvent* lbl_8055E760;
+AlarmEvent* gAlarmEvents;
 s32 lbl_8055E764;
 
 extern "C" {
 
 void InitializeAlarmEvents(void) {
-    lbl_8055E760 = new ("alarm_event") AlarmEvent[64];
+    gAlarmEvents = new ("alarm_event") AlarmEvent[64];
     lbl_8055E764 = 0;
 }
 
-void fn_801B8BBC(void) {
-    delete[] lbl_8055E760;
-    lbl_8055E760 = 0;
+void FreeAlarmEvents(void) {
+    delete[] gAlarmEvents;
+    gAlarmEvents = 0;
 }
 
-void fn_801B8BE8(void) { lbl_8055E764 = 0; }
+void ClearAlarmEvents(void) { lbl_8055E764 = 0; }
 
 void ProcessAlarmEvents(void) {
-    s32 now = lbl_8055E3C4;
+    s32 now = gPhysicsFrame;
     while (lbl_8055E764 > 0) {
-        AlarmEvent* e = lbl_8055E760;
+        AlarmEvent* e = gAlarmEvents;
         if (now < e->time) {
             break;
         }
         e->fn(e->a, e->b, e->c);
         lbl_8055E764--;
         for (int i = 0; i < lbl_8055E764; i++) {
-            lbl_8055E760[i] = lbl_8055E760[i + 1];
+            gAlarmEvents[i] = gAlarmEvents[i + 1];
         }
     }
 }

@@ -16,25 +16,25 @@ void fn_80127464(void);
 
 ModuleTag lbl_8055DF48;
 QueuedEvent lbl_8041DF58[16];
-s32 lbl_8055DF50;  // head
-s32 lbl_8055DF54;  // tail
+s32 gEventQueueHead;  // head
+s32 gEventQueueTail;  // tail
 s32 lbl_8055DF58;
 s32 lbl_8055DF5C;
 s32 lbl_8055DF60;
 
 extern "C" {
 
-int fn_80127AB8(QueuedEvent* out);
+int PopQueuedEvent(QueuedEvent* out);
 
-void fn_80127A24(void) {
+void ResetEventQueue(void) {
     fn_80127464();
-    lbl_8055DF54 = 0;
-    lbl_8055DF50 = 0;
+    gEventQueueTail = 0;
+    gEventQueueHead = 0;
 }
 
-int fn_80127A50(QueuedEvent* out) {
+int PollQueuedEvent(QueuedEvent* out) {
     fn_80127464();
-    return fn_80127AB8(out);
+    return PopQueuedEvent(out);
 }
 
 void fn_80127A84(s32* a, s32* b, s32* c) {
@@ -43,12 +43,12 @@ void fn_80127A84(s32* a, s32* b, s32* c) {
     *c = lbl_8055DF60;
 }
 
-int fn_80127AA0(void) { return lbl_8055DF50 == lbl_8055DF54; }
+int IsEventQueueEmpty(void) { return gEventQueueHead == gEventQueueTail; }
 
-int fn_80127AB8(QueuedEvent* out) {
-    if (!fn_80127AA0()) {
-        *out = lbl_8041DF58[lbl_8055DF50];
-        lbl_8055DF50 = (lbl_8055DF50 + 1) % 16;
+int PopQueuedEvent(QueuedEvent* out) {
+    if (!IsEventQueueEmpty()) {
+        *out = lbl_8041DF58[gEventQueueHead];
+        gEventQueueHead = (gEventQueueHead + 1) % 16;
         return 1;
     }
     return 0;

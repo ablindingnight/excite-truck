@@ -8,14 +8,14 @@
 
 extern "C" {
 double sqrt(double x);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 int fn_802C9C8C(u32 color);
-void fn_802C9CE0(void);
+void CopyScreenTexture(void);
 void fn_802C7ADC(int flag);
-void fn_802C7AE0(s32 inst, const ValMatrix* m, u32 color, f32 alpha);
-s32 fn_802C6FC0(void* model, int a, int b);
+void DrawModelShadowVolume(s32 inst, const ValMatrix* m, u32 color, f32 alpha);
+s32 mrModelLoad(void* model, int a, int b);
 void mrModelUnload(s32 inst);
-f32 fn_801E88F0(int car);
+f32 GetViewAspectScale(int car);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 }
 
@@ -27,7 +27,7 @@ struct ShadowCam {
 };
 
 extern "C" {
-ShadowCam* fn_802C86DC(void);
+ShadowCam* GetCameraMatrix(void);
 }
 
 class ShadowCaster {
@@ -58,24 +58,24 @@ extern const f32 kFadeRange;
 ModuleTag lbl_8055F798;
 extern const f32 lbl_8055F7A0 = DegToRad(45.0f);
 int lbl_8055F7A4;            // caster count
-StaticShadow* lbl_8055F7A8;  // static shadows
-int lbl_8055F7AC;            // static shadow count
+StaticShadow* gStaticShadows;  // static shadows
+int gStaticShadowCount;            // static shadow count
 u32 lbl_8055F7B0;            // shadow colour
-u8 lbl_8055F7B4;             // failure reported
+u8 gShadowVolumesFailed;             // failure reported
 ShadowCaster* lbl_804B4F10[64];
 
 extern "C" {
 
-void fn_80297998(void);
+void ClearShadowVolumes(void);
 void InitializeStaticShadows(void);
 void UnloadModelInstances(void);
 void UpdateShadowAlpha(void);
 void DrawShadowVolumes(void);
 void fn_80297A08(ShadowCaster* c);
-void fn_80297C3C(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
+void StoreStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
 
-void fn_802978B8(void*) {
-    fn_80297998();
+void InitShadowVolumes(void*) {
+    ClearShadowVolumes();
     InitializeStaticShadows();
     lbl_8055F7B0 = 0x50000000;
 }
@@ -85,15 +85,15 @@ void fn_802978E4(void) {
     lbl_8055F7A4 = 0;
 }
 
-void fn_8029790C(int) {
+void DrawShadowVolumePass(int) {
     if (fn_802C9C8C(lbl_8055F7B0)) {
         fn_802C7ADC((fn_801E87A8()->flags >> 1) & 1);
         UpdateShadowAlpha();
         DrawShadowVolumes();
-        fn_802C9CE0();
-    } else if (!lbl_8055F7B4) {
-        lbl_8055F7B4 = 1;
-        fn_802E30C8("%s", "shadow: shadow volumes failed!");
+        CopyScreenTexture();
+    } else if (!gShadowVolumesFailed) {
+        gShadowVolumesFailed = 1;
+        DebugPrint("%s", "shadow: shadow volumes failed!");
     }
 }
 
@@ -104,12 +104,12 @@ void fn_80297984(void) {}
 void fn_80297988(ShadowCaster* c) { fn_80297A08(c); }
 
 void fn_8029798C(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
-    fn_80297C3C(model, mtx, color, alpha, radius);
+    StoreStaticShadow(model, mtx, color, alpha, radius);
 }
 
 void SetShadowColor(u32 color) { lbl_8055F7B0 = color; }
 
-void fn_80297998(void) { lbl_8055F7A4 = 0; }
+void ClearShadowVolumes(void) { lbl_8055F7A4 = 0; }
 
 void DrawShadowVolumes(void) {
     for (int i = 0; i < lbl_8055F7A4; i++) {
@@ -125,30 +125,30 @@ void fn_80297A08(ShadowCaster* c) {
 }
 
 void InitializeStaticShadows(void) {
-    lbl_8055F7A8 = new ("static shadows") StaticShadow[128];
-    lbl_8055F7AC = 0;
+    gStaticShadows = new ("static shadows") StaticShadow[128];
+    gStaticShadowCount = 0;
 }
 
 void UnloadModelInstances(void) {
-    for (int i = 0; i < lbl_8055F7AC; i++) {
-        mrModelUnload(lbl_8055F7A8[i].inst);
+    for (int i = 0; i < gStaticShadowCount; i++) {
+        mrModelUnload(gStaticShadows[i].inst);
     }
-    delete[] lbl_8055F7A8;
-    lbl_8055F7A8 = NULL;
-    lbl_8055F7AC = 0;
+    delete[] gStaticShadows;
+    gStaticShadows = NULL;
+    gStaticShadowCount = 0;
 }
 
 void UpdateShadowAlpha(void) {
     f32 range;
     f32 zero;
     f32 one;
-    ValVec3 camPos = fn_802C86DC()->pos;
+    ValVec3 camPos = GetCameraMatrix()->pos;
     zero = kFadeLower;
     one = 1.0f;
     range = kFadeRange;
-    for (int i = 0; i < lbl_8055F7AC; i++) {
-        StaticShadow* s = &lbl_8055F7A8[i];
-        f32 scale = fn_801E88F0(-1);
+    for (int i = 0; i < gStaticShadowCount; i++) {
+        StaticShadow* s = &gStaticShadows[i];
+        f32 scale = GetViewAspectScale(-1);
         scale *= scale;
         f32 d2 = PSVECSquareDistance((const Vec*)&camPos, (const Vec*)&s->mtx.origin);
         d2 *= scale;
@@ -163,20 +163,20 @@ void UpdateShadowAlpha(void) {
             alpha = s->alpha;
         }
         if (!((f32)__fabs(alpha) <= __float_epsilon[0])) {
-            fn_802C7AE0(s->inst, &s->mtx, s->color, alpha);
+            DrawModelShadowVolume(s->inst, &s->mtx, s->color, alpha);
         }
     }
 }
 
-void fn_80297C3C(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
-    if (lbl_8055F7AC < 128) {
-        StaticShadow* s = &lbl_8055F7A8[lbl_8055F7AC];
-        s->inst = fn_802C6FC0(model, 0, 0);
+void StoreStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
+    if (gStaticShadowCount < 128) {
+        StaticShadow* s = &gStaticShadows[gStaticShadowCount];
+        s->inst = mrModelLoad(model, 0, 0);
         s->color = color;
         s->mtx = *mtx;
         s->alpha = alpha;
         s->radius = radius;
-        lbl_8055F7AC++;
+        gStaticShadowCount++;
     }
 }
 

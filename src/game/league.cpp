@@ -9,8 +9,8 @@ char* strcpy(char* d, const char* s);
 int strcasecmp(const char* a, const char* b);
 void* memset(void* p, int c, size_t n);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -24,8 +24,8 @@ void ClearPlayer(int player);
 
 ModuleTag lbl_8055E0D8;
 u8 lbl_8055E0E0;
-s32 lbl_80559C00 = -1;
-League* lbl_8042F788[4];
+s32 gCurrentLeagueIndex = -1;
+League* gLeagues[4];
 s32 lbl_8042F798[4];
 
 extern "C" {
@@ -46,18 +46,18 @@ const char* GetLeagueName(int i) {
     }
 }
 
-League* fn_801379CC(void) {
-    if (lbl_80559C00 == -1) {
+League* GetActiveLeague(void) {
+    if (gCurrentLeagueIndex == -1) {
         fn_802E317C("AIDriver: league not set!");
     }
-    return lbl_8042F788[lbl_80559C00];
+    return gLeagues[gCurrentLeagueIndex];
 }
 
 void LoadCarDimensions(void) {
     char buf[0x100];
-    League* l = fn_801379CC();
+    League* l = GetActiveLeague();
     sprintf(buf, "%s.val", l->name);
-    ValueTable* t = fn_80131808(buf);
+    ValueTable* t = LoadValueTable(buf);
     int i = 0;
     for (;;) {
         ValueNode* n = t->GetChild(i++);
@@ -69,46 +69,46 @@ void LoadCarDimensions(void) {
             l->carLen = n->GetFloat("car_len");
         }
     }
-    fn_80131818(t);
+    FreeValueTable(t);
 }
 
-void SetPlayerIndex(s32 i) { lbl_80559C00 = i; }
+void SetPlayerIndex(s32 i) { gCurrentLeagueIndex = i; }
 
-void fn_80137B14(void) { lbl_80559C00 = -1; }
+void ResetLeagueIndex(void) { gCurrentLeagueIndex = -1; }
 
 void InitializeLeagueData(void) {
     lbl_8055E0E0 = 1;
-    lbl_80559C00 = -1;
+    gCurrentLeagueIndex = -1;
     for (int i = 0; i < 4; i++) {
-        lbl_8042F788[i] = (League*)operator new(sizeof(League), "league");
-        memset(lbl_8042F788[i], 0, sizeof(League));
-        strcpy(lbl_8042F788[i]->name, GetLeagueName(i));
+        gLeagues[i] = (League*)operator new(sizeof(League), "league");
+        memset(gLeagues[i], 0, sizeof(League));
+        strcpy(gLeagues[i]->name, GetLeagueName(i));
         SetPlayerIndex(i);
-        fn_801379CC();
+        GetActiveLeague();
         for (int j = 0; j < 4; j++) {
             lbl_8042F798[j] = 4;
         }
         LoadCarDimensions();
-        fn_80137B14();
+        ResetLeagueIndex();
     }
     SetPlayerIndex(0);
 }
 
-void fn_80137BE4(void) {
+void FreeLeagues(void) {
     for (int i = 0; i < 4; i++) {
-        delete lbl_8042F788[i];
-        lbl_8042F788[i] = 0;
+        delete gLeagues[i];
+        gLeagues[i] = 0;
     }
     lbl_8055E0E0 = 0;
 }
 
-s32 fn_80137C4C(void) { return lbl_80559C00; }
+s32 GetLeagueIndex(void) { return gCurrentLeagueIndex; }
 
-League* fn_80137C54(s32 i) {
+League* GetLeague(s32 i) {
     if (i == -1) {
-        i = lbl_80559C00;
+        i = gCurrentLeagueIndex;
     }
-    return lbl_8042F788[i];
+    return gLeagues[i];
 }
 
 int fn_80137C74(void) { return GetNumPlayers(); }
@@ -133,7 +133,7 @@ int FindDriverIndex(int driver) {
 
 s32 fn_80137CFC(int player) { return lbl_8042F798[player]; }
 
-void fn_80137D10(void) {
+void ResetPlayerPads(void) {
     for (int i = 0; i < 4; i++) {
         fn_80137C84(i, i);
     }

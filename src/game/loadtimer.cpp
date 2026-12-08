@@ -5,13 +5,13 @@
 
 extern "C" {
 void fn_802C92D0(void);
-void fn_802C92DC(int x0, int y0, int x1, int y1, u32 color);
+void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
 void fn_802C92D8(void);
-u32 fn_802E2C20(void);  // tick count
+u32 GetMilliseconds(void);  // tick count
 }
 
-extern s32 lbl_8055FB9C;  // screen width
-extern s32 lbl_8055FBA0;  // screen height
+extern s32 gLayoutWidth;  // screen width
+extern s32 gLayoutHeight;  // screen height
 
 struct LoadTimer {
     u8 active;       // offset 0x0
@@ -31,7 +31,7 @@ LoadTimer lbl_80351790;
 void DrawFade(f32 alpha) {
     fn_802C92D0();
     int a = (int)(255.0f * alpha) > 0 ? (int)(255.0f * alpha) : 0;
-    fn_802C92DC(-20, -20, lbl_8055FB9C + 20, lbl_8055FBA0 + 20, (a < 255 ? a : 255) << 24);
+    DrawFilledRect(-20, -20, gLayoutWidth + 20, gLayoutHeight + 20, (a < 255 ? a : 255) << 24);
     fn_802C92D8();
 }
 
@@ -50,7 +50,7 @@ void LoadTimerBegin(const char* name, int, int, f32 duration) {
     lbl_80351790.name[sizeof(lbl_80351790.name) - 1] = '\0';
     lbl_80351790.duration = duration;
     lbl_80351790.progress = 0.0f;
-    lbl_80351790.start = fn_802E2C20();
+    lbl_80351790.start = GetMilliseconds();
     lbl_80351790.active = 1;
 }
 
@@ -60,7 +60,7 @@ void LoadTimerMark(const char* name, f32 step) {
     strncpy(lbl_80351790.name, name, sizeof(lbl_80351790.name) - 1);
     lbl_80351790.progress = progress;
     lbl_80351790.name[sizeof(lbl_80351790.name) - 1] = '\0';
-    lbl_80351790.elapsed = fn_802E2C20() - lbl_80351790.start;
+    lbl_80351790.elapsed = GetMilliseconds() - lbl_80351790.start;
 }
 
 void LoadTimerProgress(void) {

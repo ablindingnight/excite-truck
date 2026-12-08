@@ -14,12 +14,12 @@ char* strncpy(char* d, const char* s, u32 n);
 char* strstr(const char* s, const char* sub);
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
-int fn_8012C33C(const char* name);  // resource exists
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+int ResourceExists(const char* name);  // resource exists
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 s32 fn_802CAC28(const char* name, int a);  // texture handle
 void gxForgetTexture(s32 tex);
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8DB8(void* verts, int n, const u16* idx, int ni);
 void fn_802C8D74(void);
 }
@@ -44,7 +44,7 @@ void operator delete(void* p);
 void operator delete[](void* p);
 
 // Camera: common.h's PlainValMatrix.
-extern "C" const PlainValMatrix* fn_802C86DC(void);
+extern "C" const PlainValMatrix* GetCameraMatrix(void);
 
 struct FlipVert {
     V3 pos;     // offset 0x0
@@ -111,10 +111,10 @@ static inline void FlipCornerMad(ValVec3* o, const ValVec3* a, const ValVec3* b,
     o->z = a->z + b->z * s;
 }
 
-void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
+void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
     V3 d;
     f32 uv[8];
-    const PlainValMatrix* m = fn_802C86DC();
+    const PlainValMatrix* m = GetCameraMatrix();
     FlipVert v[4];
     d.x = m->basis[0].x * -size;
     d.y = m->basis[0].y * -size;
@@ -138,15 +138,15 @@ void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 
         v[i].u = uv[i * 2];
         v[i].v = uv[i * 2 + 1];
     }
-    fn_802C8BD0(tex);
+    BeginTexturedDrawWorld(tex);
     u16 idx[6] = {0, 1, 2, 2, 0, 3};
     fn_802C8DB8(v, 4, idx, 6);
     fn_802C8D74();
 }
 
-int fn_802962CC(ValueNode* n) { return strcasecmp(n->GetName(), "frame") == 0; }
+int IsFlipBookFrameNode(ValueNode* n) { return strcasecmp(n->GetName(), "frame") == 0; }
 
-int fn_80296308(ValueNode* n) { return strcasecmp(n->GetName(), "default") == 0; }
+int IsFlipBookDefaultNode(ValueNode* n) { return strcasecmp(n->GetName(), "default") == 0; }
 
 u32 ParseHexValueFromNode(ValueNode* n, const char* key, u32 def) {
     u32 v;
@@ -229,14 +229,14 @@ void FreeFlipBookFrames(FlipBook* b) {
     }
 }
 
-void fn_802968E8(FlipBook* b) {
+void AddFlipBookRef(FlipBook* b) {
     if (b->refs++ == 0) {
         b->next = lbl_8055F788;
         lbl_8055F788 = b;
     }
 }
 
-void fn_8029690C(FlipBook* b) {
+void ReleaseFlipBook(FlipBook* b) {
     if (--b->refs == 0) {
         for (FlipBook** p = &lbl_8055F788; *p; p = &(*p)->next) {
             if (*p == b) {
@@ -257,13 +257,13 @@ FlipBook* FindFlipBookByName(const char* name) {
     return 0;
 }
 
-int fn_802969B4(u8 a, u8 b, f32 t) { return (f32)a + t * ((f32)b - (f32)a); }
+int LerpByte(u8 a, u8 b, f32 t) { return (f32)a + t * ((f32)b - (f32)a); }
 
-u32 fn_80296A10(u32 c0, u32 c1, f32 t) {
-    int b = fn_802969B4(c0, c1, t);
-    int g = fn_802969B4(c0 >> 8, c1 >> 8, t);
-    int r = fn_802969B4(c0 >> 16, c1 >> 16, t);
-    int a = fn_802969B4(c0 >> 24, c1 >> 24, t);
+u32 LerpColorBytes(u32 c0, u32 c1, f32 t) {
+    int b = LerpByte(c0, c1, t);
+    int g = LerpByte(c0 >> 8, c1 >> 8, t);
+    int r = LerpByte(c0 >> 16, c1 >> 16, t);
+    int a = LerpByte(c0 >> 24, c1 >> 24, t);
     return ARGB(a, r, g, b);
 }
 
@@ -283,8 +283,8 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
     FlipBook* b = FindFlipBookByName(res);
     if (!b) {
         int ok = 0;
-        if (fn_8012C33C(res)) {
-            ValueTable* t = fn_80131808(res);
+        if (ResourceExists(res)) {
+            ValueTable* t = LoadValueTable(res);
             FlipFrame def;
             frames = 0;
             InitializeFlipFrame(&def);
@@ -294,11 +294,11 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
                 if (!n) {
                     break;
                 }
-                if (fn_802962CC(n)) {
+                if (IsFlipBookFrameNode(n)) {
                     frames++;
                     continue;
                 }
-                if (fn_80296308(n)) {
+                if (IsFlipBookDefaultNode(n)) {
                     ParseFlipFrameData(&def, n, &def);
                 }
                 other++;
@@ -323,7 +323,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
                     if (!n) {
                         break;
                     }
-                    if (fn_802962CC(n)) {
+                    if (IsFlipBookFrameNode(n)) {
                         if (!ParseFlipFrameData(&b->frames[i] - other, n, &def)) {
                             ok = 0;
                         }
@@ -332,7 +332,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
                     }
                 }
             }
-            fn_80131818(t);
+            FreeValueTable(t);
         }
         if (!ok) {
             FreeFlipBookFrames(b);
@@ -340,12 +340,12 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
         }
     }
     if (b) {
-        fn_802968E8(b);
+        AddFlipBookRef(b);
     }
     return b;
 }
 
-void fn_80296D28(FlipBook* b) { fn_8029690C(b); }
+void fn_80296D28(FlipBook* b) { ReleaseFlipBook(b); }
 
 
 
@@ -383,7 +383,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     f32 u2 = (flags & 1) ? Lerp(a->u2, n->u2, k) : a->u2;
     f32 v1 = (flags & 1) ? Lerp(a->v1, n->v1, k) : a->v1;
     f32 v2 = (flags & 1) ? Lerp(a->v2, n->v2, k) : a->v2;
-    u32 color = (flags & 2) ? fn_80296A10(a->color, n->color, k) : a->color;
+    u32 color = (flags & 2) ? LerpColorBytes(a->color, n->color, k) : a->color;
     f32 size = (flags & 8) ? Lerp(fr[0]->size, fr[1]->size, k) : fr[0]->size;
     const ValVec3* o = FrameOffset(flags, fr, k);
     ValVec3 d = *o;
@@ -394,19 +394,19 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     if (flags & 4) {
         u32 rgb;
         u32 alpha = color >> 24;
-        u8 a0 = fn_802969B4(alpha, 0, k);
+        u8 a0 = LerpByte(alpha, 0, k);
         rgb = color & 0xFFFFFF;
-        fn_802960A0(&p, (a0 << 24) | rgb, fr[0]->tex, size, u1, u2, v1, v2);
-        fn_802960A0(&p, ((alpha - a0) << 24) | rgb, fr[1]->tex, size, u1, u2, v1, v2);
+        DrawFlipbookQuad(&p, (a0 << 24) | rgb, fr[0]->tex, size, u1, u2, v1, v2);
+        DrawFlipbookQuad(&p, ((alpha - a0) << 24) | rgb, fr[1]->tex, size, u1, u2, v1, v2);
     } else {
-        fn_802960A0(&p, color, fr[0]->tex, size, u1, u2, v1, v2);
+        DrawFlipbookQuad(&p, color, fr[0]->tex, size, u1, u2, v1, v2);
     }
     return 1;
     }
     return 0;
 }
 
-f32 fn_802970C8(FlipBook* b) {
+f32 GetFlipBookDuration(FlipBook* b) {
     f32 total = 0.0f;
     for (int i = 0; i < b->count; i++) {
         total += b->frames[i].t;

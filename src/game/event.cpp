@@ -16,17 +16,17 @@ struct EventQueue {
     u8 data[1];   // offset 0x4
 };
 
-static EventHandler lbl_80488678[18][4];
+static EventHandler gEventHandlers[18][4];
 ModuleTag lbl_8055EBD0;
 
 extern "C" {
 
-void fn_801EEFC8(void) { memset(lbl_80488678, 0, sizeof(lbl_80488678)); }
+void ClearEventHandlers(void) { memset(gEventHandlers, 0, sizeof(gEventHandlers)); }
 
 void RegisterEventHandler(EventHandler h, u8 type) {
     for (int i = 0; i < 4; i++) {
-        if (lbl_80488678[type][i] == 0) {
-            lbl_80488678[type][i] = h;
+        if (gEventHandlers[type][i] == 0) {
+            gEventHandlers[type][i] = h;
             return;
         }
     }
@@ -37,8 +37,8 @@ void EventUnInstallHandler(EventHandler h) {
     int t;
     for (t = 0; t < 18; t++) {
         for (int i = 0; i < 4; i++) {
-            if (lbl_80488678[t][i] == h) {
-                lbl_80488678[t][i] = 0;
+            if (gEventHandlers[t][i] == h) {
+                gEventHandlers[t][i] = 0;
                 found = 1;
                 goto done;
             }
@@ -50,13 +50,13 @@ done:
     }
 }
 
-void fn_801EF0AC(EventQueue* q) {
+void DispatchEventQueue(EventQueue* q) {
     EventHandler* h;
     u8* p;
     int pos = 0;
     while (pos < q->size) {
         u8* ev = &q->data[pos];
-        h = lbl_80488678[(s8)ev[0]];
+        h = gEventHandlers[(s8)ev[0]];
         p = ev + 1;
         int len = -1;
         for (u32 i = 0; i < 4; i++, h++) {

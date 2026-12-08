@@ -24,10 +24,10 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-LineFollower* fn_80178C9C(void);
-ILPos fn_80136468(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
-void fn_80270EC4(LineFollower* line, u32 id);
-void fn_802712F8(const char* path);
+LineFollower* GetUtilCenterline(void);
+ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
+void TileCamRegionLongitudes(LineFollower* line, u32 id);
+void LoadCameraFile(const char* path);
 void fn_80271624(int mode, u8* p);
 }
 
@@ -48,10 +48,10 @@ struct CamView {
 };
 }  // namespace
 
-const char* lbl_80346B24[3] = {"TV Set 1", "TV Set 2", "TV Set 3"};
+const char* gTvCameraSetNames[3] = {"TV Set 1", "TV Set 2", "TV Set 3"};
 
-// Camera type names, indexed by type (see fn_80271FAC).
-const char* lbl_80346B54[19] = {
+// Camera type names, indexed by type (see GetCameraTypeIndex).
+const char* gCameraTypeNames[19] = {
     "FIXED", "PAN", "ZOOM", "CLOSEUP", "CHASE", "IN_CAR", "TWIRL", "WHEEL", "REV_WHEEL", "BUTT",
     "HELI", "MAX", "R_FIXED", "S_PAN", "S_ZOOM", "S_CLOSEUP", "HOOD", "FLYCAM", "REPORT_ME",
 };
@@ -137,61 +137,61 @@ f32 lbl_8055F540 = DegToRad(18.75f);
 f32 lbl_8055F544 = DegToRad(112.5f);
 s32 lbl_8055F548;  // TV camera count
 s32 lbl_8055F54C;  // last TV camera type
-s32 lbl_8055F550;  // region spheres loaded
-s32 lbl_8055F554;  // regions prepared
+s32 gCamRegionSphereCount;  // region spheres loaded
+s32 gCamRegionCount;  // regions prepared
 u8 lbl_8055F558;
 static CamCycle lbl_8049A258[5];
 static TvCamera lbl_8049A2C8[200];
 static RegionSphere lbl_8049EDC8[32];
-static CamRegion lbl_8049F9D8[32];
+static CamRegion gCamRegions[32];
 extern "C" const f32 lbl_8055F560;
 extern "C" u8 lbl_8055F564;
 extern "C" f32 lbl_8055F568;  // car heading
 
-extern "C" int fn_80273494(int x);
+extern "C" int CameraModeToCycleIndex(int x);
 
 
 extern "C" {
 
 void fn_80270B00(const char* fmt, ...) {}
 
-u32 fn_80270B50(void) { return fn_801E87A8()->type; }
+u32 GetCurrentEventType(void) { return fn_801E87A8()->type; }
 
-void fn_80270B74(void) {
+void ResetCamRegions(void) {
     for (int i = 0; i < 32; i++) {
-        lbl_8049F9D8[i].cam = 0;
+        gCamRegions[i].cam = 0;
     }
-    lbl_8055F554 = 0;
+    gCamRegionCount = 0;
 }
 
 
 // Collects the camera regions usable for this event; falls back to region 0.
-void fn_80270C04(LineFollower* line, u32 flags) {
-    fn_80270B74();
-    if (lbl_8055F550) {
+void PrepareCameraRegions(LineFollower* line, u32 flags) {
+    ResetCamRegions();
+    if (gCamRegionSphereCount) {
         RegionSphere* cam;
         u8 check = (flags >> 8) & 1;
         lbl_8055F564 = check;
-        fn_80270B00("Preparing regions (%d)", lbl_8055F550);
+        fn_80270B00("Preparing regions (%d)", gCamRegionSphereCount);
         cam = lbl_8049EDC8;
-        for (int i = 0; i < lbl_8055F550; i++) {
+        for (int i = 0; i < gCamRegionSphereCount; i++) {
             fn_80270B00("  Region %d:", i);
             fn_80270B00("  ...is ok for event type");
-            CamRegion* r = &lbl_8049F9D8[lbl_8055F554];
+            CamRegion* r = &gCamRegions[gCamRegionCount];
             r->cam = cam;
             if (check) {
                 r->CamRegion::Prepare((u8*)line);
             }
-            lbl_8055F554++;
+            gCamRegionCount++;
             cam++;
         }
-        if (!lbl_8055F554) {
+        if (!gCamRegionCount) {
             fn_80270B00("Found no regions!  Using only region 0");
-            lbl_8049F9D8[0].cam = lbl_8049EDC8;
+            gCamRegions[0].cam = lbl_8049EDC8;
             if (check) {
-                lbl_8049F9D8[0].Prepare((u8*)line);
+                gCamRegions[0].Prepare((u8*)line);
             }
-            lbl_8055F554 = 1;
+            gCamRegionCount = 1;
         }
     }
 }
@@ -214,7 +214,7 @@ struct AngleRef {
     u8 alt;     // offset 0x4
 };
 
-int fn_80270D4C(const void* a, const void* b) {
+int CompareAngleRefs(const void* a, const void* b) {
     f32* pb;
     f32* pa;
     if (((const AngleRef*)b)->alt) {
@@ -235,7 +235,7 @@ static inline f32* AngleHi(AngleRef* r) { return r->alt ? &r->track->longitudes[
 
 
 // Meets two adjacent windows halfway: a's end and b's start become their midpoint (mod wrap).
-void fn_80270DB0(AngleRef* a, AngleRef* b, f32 wrap) {
+void MeetAdjacentAngleWindows(AngleRef* a, AngleRef* b, f32 wrap) {
     f32 hi = *AngleHi(a);
     f32 lo = *AngleLo(b);
     if (hi < *AngleLo(a)) {
@@ -258,18 +258,18 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 
 // Collects the usable regions for `car`, then (when id bit 8 is set) makes each camera group's
 // heading windows tile the full circle: sorted by start, neighbours meet halfway.
-void fn_80270EC4(LineFollower* line, u32 id) {
+void TileCamRegionLongitudes(LineFollower* line, u32 id) {
     AngleRef refs[64];
-    fn_80270C04(line, id);
+    PrepareCameraRegions(line, id);
     if (id & 0x100) {
         for (int g = 0; g < 3; g++) {
             int n = 0;
             int i;
-            for (i = 0; i < lbl_8055F554; i++) {
-                if (g == fn_80270D1C(lbl_8049F9D8[i].cam->group)) {
-                    refs[n].track = &lbl_8049F9D8[i];
+            for (i = 0; i < gCamRegionCount; i++) {
+                if (g == fn_80270D1C(gCamRegions[i].cam->group)) {
+                    refs[n].track = &gCamRegions[i];
                     refs[n].alt = 0;
-                    if (lbl_8049F9D8[i].dual) {
+                    if (gCamRegions[i].dual) {
                         n++;
                         refs[n].track = refs[n - 1].track;
                         refs[n].alt = 1;
@@ -278,18 +278,18 @@ void fn_80270EC4(LineFollower* line, u32 id) {
                 }
             }
             if (n > 0) {
-                qsort(refs, n, sizeof(AngleRef), fn_80270D4C);
+                qsort(refs, n, sizeof(AngleRef), CompareAngleRefs);
                 f32 wrap = line->line->len[g];
                 for (i = 0; i < n - 1; i++) {
-                    fn_80270DB0(&refs[i], &refs[i + 1], wrap);
+                    MeetAdjacentAngleWindows(&refs[i], &refs[i + 1], wrap);
                 }
-                fn_80270DB0(&refs[n - 1], &refs[0], wrap);
+                MeetAdjacentAngleWindows(&refs[n - 1], &refs[0], wrap);
             }
         }
-        fn_80270B00("Region longitudes: (%d)", lbl_8055F554);
+        fn_80270B00("Region longitudes: (%d)", gCamRegionCount);
         int i;
-        CamRegion* r = lbl_8049F9D8;
-        for (i = 0; i < lbl_8055F554; i++) {
+        CamRegion* r = gCamRegions;
+        for (i = 0; i < gCamRegionCount; i++) {
             fn_80270B00("  %2d: %.3f  %.3f", i, r->longitudes[0], r->longitudes[1]);
             if (r->dual) {
                 fn_80270B00(" +%2d: %.3f  %.3f", i, r->longitudes[2], r->longitudes[3]);
@@ -299,10 +299,10 @@ void fn_80270EC4(LineFollower* line, u32 id) {
     }
 }
 
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 int fn_801B526C(void);
 ILPos fn_80136414(const LineFollower* f, u32 x);  // idealline: returns the ILPos by value
-u32 fn_801363A0(LineFollower* f, const ILPos* p);
+u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
 
 // find_best_region: the camera record (index into lbl_8049EDC8) whose region suits `car` best for
 // camera group `type` (-1 = any); regions that do not apply still win over nothing if their camera
@@ -322,12 +322,12 @@ int find_best_region(CarBody* car, int type) {
             ILPos pos = fn_80136414(track, car->f2678);
             *heading = pos.seg->dist + pos.seg->len * pos.t;
         } else {
-            ILPos pos = fn_80136414(track, fn_801363A0(track, &track->il));
+            ILPos pos = fn_80136414(track, GetAbsoluteIlpos(track, &track->il));
             *heading = pos.seg->dist + pos.seg->len * pos.t;
         }
     }
-    r = lbl_8049F9D8;
-    for (int i = 0; i < lbl_8055F554; i++) {
+    r = gCamRegions;
+    for (int i = 0; i < gCamRegionCount; i++) {
         f32 w = 0.0f;
         if (r->CamRegion::Weight((u8*)car, &w, type)) {
             if (!found || best < w) {
@@ -353,35 +353,35 @@ int find_best_region(CarBody* car, int type) {
             static bool warnedGroups;
             if (!warnedGroups) {
                 warnedGroups = true;
-                fn_802E30C8("%s", "find_best_region: didn't find any, trying all groups...");
+                DebugPrint("%s", "find_best_region: didn't find any, trying all groups...");
             }
             return find_best_region(car, -1);
         }
         static bool warnedAny;
         if (!warnedAny) {
             warnedAny = true;
-            fn_802E30C8("%s", "find_best_region: didn't find any with CG_ANY?!?");
+            DebugPrint("%s", "find_best_region: didn't find any with CG_ANY?!?");
         }
         return -1;
     }
-    return (u32)((u8*)lbl_8049F9D8[bestIdx].cam - (u8*)lbl_8049EDC8) / sizeof(RegionSphere);
+    return (u32)((u8*)gCamRegions[bestIdx].cam - (u8*)lbl_8049EDC8) / sizeof(RegionSphere);
 }
 
-int fn_8012C33C(const char* name);  // file exists
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
+int ResourceExists(const char* name);  // file exists
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
 void fn_80277740(void);
-int fn_80277754(ValueNode* t);  // named camera table (namedcam.cpp)
-void fn_80277828(void);
+int ReadNamedCameraBlock(ValueNode* t);  // named camera table (namedcam.cpp)
+void InitDefaultNamedCams(void);
 
 // Loads the camera file: TV cameras ("cam"), region spheres ("region_sphere") and named cameras.
 // Without it, falls back to the old camera2.val (TV cameras only).
-void fn_802712F8(const char* path) {
-    lbl_8055F550 = 0;
+void LoadCameraFile(const char* path) {
+    gCamRegionSphereCount = 0;
     lbl_8055F548 = 0;
     fn_80277740();
-    if (fn_8012C33C(path)) {
-        ValueTable* t = fn_80131808(path);
+    if (ResourceExists(path)) {
+        ValueTable* t = LoadValueTable(path);
         ValueNode* n;
         for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(n->GetName(), "cam")) {
@@ -389,16 +389,16 @@ void fn_802712F8(const char* path) {
                     lbl_8055F548++;
                 }
             } else if (!strcasecmp(n->GetName(), "region_sphere")) {
-                if (lbl_8049EDC8[lbl_8055F550].Load(n)) {
-                    lbl_8055F550++;
+                if (lbl_8049EDC8[gCamRegionSphereCount].Load(n)) {
+                    gCamRegionSphereCount++;
                 }
-            } else if (!fn_80277754(n)) {
-                fn_802E30C8("unrecognized table '%s' in camera file", n->GetName());
+            } else if (!ReadNamedCameraBlock(n)) {
+                DebugPrint("unrecognized table '%s' in camera file", n->GetName());
             }
         }
-        fn_80131818(t);
-    } else if (fn_8012C33C("camera2.val")) {
-        ValueTable* t = fn_80131808("camera2.val");
+        FreeValueTable(t);
+    } else if (ResourceExists("camera2.val")) {
+        ValueTable* t = LoadValueTable("camera2.val");
         ValueNode* n;
         for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(n->GetName(), "cam")) {
@@ -406,29 +406,29 @@ void fn_802712F8(const char* path) {
                     if (lbl_8049A2C8[lbl_8055F548].Load(n)) {
                         lbl_8055F548++;
                     } else {
-                        fn_802E30C8("physcam: failed to load tv camera (index %d)", i);
+                        DebugPrint("physcam: failed to load tv camera (index %d)", i);
                     }
                 } else {
                     static bool warnedTooMany;
                     if (!warnedTooMany) {
                         warnedTooMany = true;
-                        fn_802E30C8("%s", "physcam: too many TV cameras!");
+                        DebugPrint("%s", "physcam: too many TV cameras!");
                     }
                 }
             }
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     }
-    fn_80277828();
+    InitDefaultNamedCams();
 }
 
-void fn_8027156C(void) { fn_802712F8("camera3.val"); }
+void LoadCamera3Val(void) { LoadCameraFile("camera3.val"); }
 
-void fn_80271578(void) {
+void ReloadCameraStats(void) {
     u32 keep;
-    LineFollower* f = fn_80178C9C();
+    LineFollower* f = GetUtilCenterline();
     keep = f->il.mode;
-    fn_80270EC4(f, fn_80270B50());
+    TileCamRegionLongitudes(f, GetCurrentEventType());
     f->il.mode = keep;
 }
 
@@ -445,7 +445,7 @@ static inline void VecToRad(f32* o, const f32* v) {
 
 void fn_802715C4(f32* out, TvCamera* tv) { VecToRad(out, tv->ex); }
 
-f32 fn_802715F0(TvCamera* tv) {
+f32 GetTvCameraFov(TvCamera* tv) {
     f32 x = MIN(lbl_8055F544, DegToRad(tv->fov));
     return MAX(x, lbl_8055F540);
 }
@@ -457,17 +457,17 @@ f32 fn_802715F0(TvCamera* tv) {
 // CamFrame: common.h's PlainValMatrix.
 extern "C" {
 void fn_802704D4(int to, u8* cam);
-void fn_801BFD34(u8* out, const f32* v, const u8* frame);
+void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 extern u8 lbl_8055F480;
 extern f32 lbl_80499050[12];    // last camera frame
-int fn_80129D90(int seed, int lo, int hi);  // random int
-int fn_801769F8(void);
-u32 fn_802E2C20(void);
+int RandomIntInRange(int seed, int lo, int hi);  // random int
+int IsPhysicsPaused(void);
+u32 GetMilliseconds(void);
 void fn_802E317C(const char* fmt, ...);  // fatal
-void fn_801E9DC4(u8* h);
-int fn_801E9E30(u8* h, f32* pos);
+void ResetGroundHint(u8* h);
+int SnapToGroundWithHint(u8* h, f32* pos);
 f32 fn_801E9DDC(u8* h, f32 x, f32 z);
-void fn_80265EC4(u8* shake, u32 t, int a);
+void UpdateCamShake(u8* shake, u32 t, int a);
 void fn_80266070(u8* shake, f32* a, f32* b, f32* c);
 void fn_80266170(u8* funky, u32 t, int a, int fresh, f32 fov);
 void CalculateEasedPosition(u8* funky, f32* a, f32* b, f32* c, f32* d);
@@ -483,7 +483,7 @@ void SetupFixedCameraPose(u8* p);
 void fn_80275410(u8* p);
 void fn_802756A4(u8* p);
 void fn_80275938(u8* p);
-void fn_80275B9C(u8* p, f32 radius, f32 height, f32 speed);
+void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed);
 void CalculateCameraPoseFromCarFrame(u8* p);
 
 // The track's pit/route mode (3 = none).
@@ -543,13 +543,13 @@ void fn_80271624(int mode, u8* p) {
         static bool warnedPit;
         if (!warnedPit) {
             warnedPit = true;
-            fn_802E30C8("%s", "PhysCam warning: car pit mode is invalid");
+            DebugPrint("%s", "PhysCam warning: car pit mode is invalid");
         }
     case 0:
         group = lbl_8049A258[0].cur + 2;
         break;
     }
-    fn_80270B50();
+    GetCurrentEventType();
     if (lbl_8055F548 > 1) {
         int fresh = 0;
         int idx;
@@ -561,7 +561,7 @@ void fn_80271624(int mode, u8* p) {
                     r->w150 = idx;
                     RegionSphere* rs = &lbl_8049EDC8[idx];
                     fresh = 1;
-                    r->w148 = rs->cameras[fn_80129D90(6, 0, rs->cameraCount)];
+                    r->w148 = rs->cameras[RandomIntInRange(6, 0, rs->cameraCount)];
                 }
             }
         } else {
@@ -570,7 +570,7 @@ void fn_80271624(int mode, u8* p) {
         if (idx >= 0) {
             TvCamera* tv = &lbl_8049A2C8[r->w148];
             if (tv->moves) {
-                CamRegion* r = &lbl_8049F9D8[idx];
+                CamRegion* r = &gCamRegions[idx];
                 if (lbl_8055F564) {
                     f32 f = 0.0f;
                     f32 h = lbl_8055F568;
@@ -620,10 +620,10 @@ void fn_80271624(int mode, u8* p) {
             r->vel.v[1] = 0.0f;
             r->vel.v[2] = 0.0f;
             if (lbl_8055F54C != tv->type) {
-                fn_801E9DC4((u8*)&r->h1EC);
+                ResetGroundHint((u8*)&r->h1EC);
             }
             if (tv->flags & 2) {
-                fn_80265EC4((u8*)&r->w160, fn_802E2C20(), fn_801769F8());
+                UpdateCamShake((u8*)&r->w160, GetMilliseconds(), IsPhysicsPaused());
                 fn_80266070((u8*)&r->w160, (f32*)&r->v4C, (f32*)&r->carFrame.pos, (f32*)&r->carVel);
             } else {
                 r->v4C.v[0] = r->carFrame.pos.v[0];
@@ -631,7 +631,7 @@ void fn_80271624(int mode, u8* p) {
                 r->v4C.v[2] = r->carFrame.pos.v[2];
             }
             if (tv->flags & 1) {
-                fn_80266170((u8*)&r->w178, fn_802E2C20(), fn_801769F8(), fresh, r->fov);
+                fn_80266170((u8*)&r->w178, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
                 r->fov = r->f194 = TvLerp(r->w178.x, r->fov, r->w178.y);
             }
             switch (tv->type) {
@@ -657,11 +657,11 @@ void fn_80271624(int mode, u8* p) {
                 fn_80274EA8(p);
                 break;
             case 12: {
-                UpdateAimedTvCamera(p, fn_802715F0(tv), tv);
+                UpdateAimedTvCamera(p, GetTvCameraFov(tv), tv);
                 break;
             }
             case 0: {
-                UpdateFixedTvCamera(p, fn_802715F0(tv), tv);
+                UpdateFixedTvCamera(p, GetTvCameraFov(tv), tv);
                 break;
             }
             case 17:
@@ -680,7 +680,7 @@ void fn_80271624(int mode, u8* p) {
                 fn_80275938(p);
                 break;
             case 6:
-                fn_80275B9C(p, 6.0f, 1.9f, 1.0f);
+                OrbitCameraAroundCar(p, 6.0f, 1.9f, 1.0f);
                 break;
             case 10:
                 CalculateCameraPoseFromCarFrame(p);
@@ -694,7 +694,7 @@ void fn_80271624(int mode, u8* p) {
                 CalculateEasedPosition((u8*)&r->w178, (f32*)&r->pose.pos, (f32*)&r->pose.pos, (f32*)&r->pose.rot.m[6], (f32*)&r->v4C);
             }
             if (tv->flags & 4) {
-                UpdateCameraRumble((u8*)&r->link, fn_801769F8(), (f32*)&r->pose, (u8*)tv, r->car);
+                UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);
             }
             if (tv->flags & 8) {
                 f32 d[3];
@@ -719,15 +719,15 @@ void fn_80271624(int mode, u8* p) {
             top.rot.m[6] = 0.0f;
             top.rot.m[7] = -1.0f;
             top.rot.m[8] = 0.0f;
-            fn_801BFD34((u8*)&r->pose.pos, (f32*)&top.pos, (u8*)&r->carFrame);
+            TransformPointByMtx((u8*)&r->pose.pos, (f32*)&top.pos, (u8*)&r->carFrame);
             Mat3Mul((Mat3*)&r->pose, (Mat3*)&top.rot, (Mat3*)&r->carFrame);
             *(CamPose*)lbl_80499050 = r->pose;
         }
     } else {
         r->pose.pos.v[0] = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.pos.v[0] / 100.041f)) - 50.0f);
         r->pose.pos.v[2] = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.pos.v[2] / 100.041f)) - 50.0f);
-        fn_801E9DC4((u8*)&r->h1EC);
-        if (!fn_801E9E30((u8*)&r->h1EC, (f32*)&r->pose.pos)) {
+        ResetGroundHint((u8*)&r->h1EC);
+        if (!SnapToGroundWithHint((u8*)&r->h1EC, (f32*)&r->pose.pos)) {
             r->pose.pos.v[1] = fn_801E9DDC((u8*)&r->h1EC, r->carFrame.pos.v[0], r->carFrame.pos.v[2]);
         }
         r->pose.pos.v[1] += 1.5f;
@@ -742,9 +742,9 @@ extern const f32 lbl_8055F560 = PcSq(0.01f);
 u8 lbl_8055F564;
 f32 lbl_8055F568;  // car heading
 
-int fn_80271FAC(const char* name) {
+int GetCameraTypeIndex(const char* name) {
     for (int i = 0; i < 18; i++) {
-        if (i != 11 && !strcasecmp(name, lbl_80346B54[i])) {
+        if (i != 11 && !strcasecmp(name, gCameraTypeNames[i])) {
             return i;
         }
     }
@@ -849,8 +849,8 @@ void RegionSphere::Reset(void) {
 }
 extern "C" {
 
-void fn_802723B4(LineFollower* src, f32* out, f32 at) {
-    const ILPos& pos = fn_80136468(src, at);
+void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
+    const ILPos& pos = ConvertMetersToIdealLinePos(src, at);
     f32 t = pos.t;
     IdealPoint* q = pos.seg;
     f32 x = q->pos.x;
@@ -872,7 +872,7 @@ static inline double AbsD(double v) { return __fabs(v); }
 static inline f32 LerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
 static inline f32 Half(f32 v) { return v / 2.0f; }
 
-f32 fn_80272428(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
+f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
     TrackPt qa;
     TrackPt qb;
     TrackPt da;
@@ -889,7 +889,7 @@ f32 fn_80272428(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
             return a;
         }
     }
-    const ILPos& pa = fn_80136468(track, a);
+    const ILPos& pa = ConvertMetersToIdealLinePos(track, a);
     qa.x = LerpT(pa.t, pa.seg->pos.x, pa.seg->next->pos.x);
     qa.y = LerpT(pa.t, pa.seg->pos.y, pa.seg->next->pos.y);
     da.y = qa.y - c[1];
@@ -898,7 +898,7 @@ f32 fn_80272428(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
     if (ea < lbl_8055F560) {
         return a;
     }
-    const ILPos& pb = fn_80136468(track, b);
+    const ILPos& pb = ConvertMetersToIdealLinePos(track, b);
     qb.x = LerpT(pb.t, pb.seg->pos.x, pb.seg->next->pos.x);
     qb.y = LerpT(pb.t, pb.seg->pos.y, pb.seg->next->pos.y);
     db.y = qb.y - c[1];
@@ -917,26 +917,26 @@ f32 fn_80272428(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
         mid = Half(a + b);
     }
     if (ea < eb) {
-        return fn_80272428(track, c, a, mid, r2);
+        return FindTrackCircleIntersection(track, c, a, mid, r2);
     }
-    return fn_80272428(track, c, mid, b, r2);
+    return FindTrackCircleIntersection(track, c, mid, b, r2);
 }
 
-void fn_8027264C(const char* name, LineFollower* src, f32 x) {
+void LogCamLongitude(const char* name, LineFollower* src, f32 x) {
     f32 v[2];
-    fn_802723B4(src, v, x);
+    GetLinePointAt(src, v, x);
     fn_80270B00("  %s: %.3f  (%.3f, %.3f)", name, x, v[0], v[1]);
 }
 
-int fn_802726AC(f32 x, f32 a, f32 b) {
+int IsStrictlyBetween(f32 x, f32 a, f32 b) {
     if (a < b) {
         return a < x && x < b;
     }
     return a > x && x > b;
 }
 
-int fn_802726EC(f32 x, f32 a, f32 b) {
-    return x == a || x == b || fn_802726AC(x, a, b);
+int IsBetweenInclusive(f32 x, f32 a, f32 b) {
+    return x == a || x == b || IsStrictlyBetween(x, a, b);
 }
 
 }  // extern "C"
@@ -944,9 +944,9 @@ int fn_802726EC(f32 x, f32 a, f32 b) {
 
 extern "C" {
 double sqrt(double x);
-int fn_802726EC(f32 x, f32 a, f32 b);
-void fn_802723B4(LineFollower* src, f32* out, f32 at);
-void fn_8027264C(const char* name, LineFollower* src, f32 x);
+int IsBetweenInclusive(f32 x, f32 a, f32 b);
+void GetLinePointAt(LineFollower* src, f32* out, f32 at);
+void LogCamLongitude(const char* name, LineFollower* src, f32 x);
 void* memmove(void* d, const void* s, u32 n);
 extern f32 __float_epsilon[];  // epsilon
 }
@@ -1005,7 +1005,7 @@ void CamRegion::Prepare(u8* line) {
             sol[1] = (-b + q) / denominator;
         }
         for (int j = 0; j < n; j++) {
-            if (fn_802726EC(sol[j], 0.0f, 1.0f)) {
+            if (IsBetweenInclusive(sol[j], 0.0f, 1.0f)) {
                 f32 v = seg->dist + seg->len * sol[j];
                 if (k < 4) {
                     longitudes[k++] = v;
@@ -1038,8 +1038,8 @@ void CamRegion::Prepare(u8* line) {
         if (rad > wrap - mid) {
             hi -= wrap;
         }
-        longitudes[0] = fn_80272428((LineFollower*)line, &center.x, lo, mid, r2);
-        longitudes[1] = fn_80272428((LineFollower*)line, &center.x, mid, hi, r2);
+        longitudes[0] = FindTrackCircleIntersection((LineFollower*)line, &center.x, lo, mid, r2);
+        longitudes[1] = FindTrackCircleIntersection((LineFollower*)line, &center.x, mid, hi, r2);
         k = 2;
     } else if (k == 1) {
         longitudes[1] = longitudes[0];
@@ -1054,12 +1054,12 @@ void CamRegion::Prepare(u8* line) {
     } else {
         dual = 0;
     }
-    fn_802723B4((LineFollower*)line, &pt.x, 0.5f * (longitudes[0] + longitudes[1]));
+    GetLinePointAt((LineFollower*)line, &pt.x, 0.5f * (longitudes[0] + longitudes[1]));
     d1.y = pt.y - center.y;
     d1.x = pt.x - center.x;
     if (d1.x * d1.x + d1.y * d1.y > r2) {
         if (dual) {
-            fn_802723B4((LineFollower*)line, &pt.x, 0.5f * (longitudes[1] + longitudes[2]));
+            GetLinePointAt((LineFollower*)line, &pt.x, 0.5f * (longitudes[1] + longitudes[2]));
             d2.y = pt.y - center.y;
             d2.x = pt.x - center.x;
             if (d2.x * d2.x + d2.y * d2.y > r2) {
@@ -1077,16 +1077,16 @@ void CamRegion::Prepare(u8* line) {
         }
     }
     fn_80270B00("  finding line points for (%.3f, %.3f)", center.x, center.y);
-    fn_8027264C("start_long", (LineFollower*)line, longitudes[0]);
-    fn_8027264C("end_long", (LineFollower*)line, longitudes[1]);
+    LogCamLongitude("start_long", (LineFollower*)line, longitudes[0]);
+    LogCamLongitude("end_long", (LineFollower*)line, longitudes[1]);
     if (dual) {
-        fn_8027264C("start_long_2", (LineFollower*)line, longitudes[2]);
-        fn_8027264C("end_long_2", (LineFollower*)line, longitudes[3]);
+        LogCamLongitude("start_long_2", (LineFollower*)line, longitudes[2]);
+        LogCamLongitude("end_long_2", (LineFollower*)line, longitudes[3]);
     }
 }
 extern "C" {
 
-int fn_80272C24(f32 x, f32 a, f32 b, f32 m) {
+int IsInWrappedRange(f32 x, f32 a, f32 b, f32 m) {
     if (a == b) {
         return 1;
     }
@@ -1114,8 +1114,8 @@ int CamRegion::Weight(u8* car, f32* weight, int type) {
     int ok = 1;
     if (lbl_8055F564) {
         f32 wrap = ((DeityCar*)((CarBody*)car)->src)->Ideal()->line->len[0];
-        if (fn_80272C24(lbl_8055F568, longitudes[0], longitudes[1], wrap) ||
-            (dual && fn_80272C24(lbl_8055F568, longitudes[2], longitudes[3], wrap))) {
+        if (IsInWrappedRange(lbl_8055F568, longitudes[0], longitudes[1], wrap) ||
+            (dual && IsInWrappedRange(lbl_8055F568, longitudes[2], longitudes[3], wrap))) {
             *weight = 1.0f;
             return 1;
         }
@@ -1161,7 +1161,7 @@ int TvCamera::Load(ValueNode* t) {
         } else {
             fov = 0.75f * t->GetFloat("fov");
         }
-        type = fn_80271FAC(t->GetValue("type"));
+        type = GetCameraTypeIndex(t->GetValue("type"));
         ex[0] = t->GetFloat("ex_1", 0.0f);
         ex[1] = t->GetFloat("ex_2", 0.0f);
         ex[2] = t->GetFloat("ex_3", 1.0f);
@@ -1256,20 +1256,20 @@ void fn_80273354(void) {
     lbl_8049A258[3].count = 3;
     lbl_8049A258[4].first = 5;
     lbl_8049A258[4].count = 3;
-    fn_8027156C();
+    LoadCamera3Val();
 }
 
 void fn_802733C8(void) {
-    fn_80271578();
+    ReloadCameraStats();
     lbl_8055F54C = 0x12;
 }
 
 void fn_802733F0(void) {}
 
-void fn_802733F4(u8* p) {
+void AdvanceCameraCycle(u8* p) {
     CamRec* r = (CamRec*)p;
     if (!r->b138 && lbl_8055F558) {
-        int t = fn_80273494(r->mode);
+        int t = CameraModeToCycleIndex(r->mode);
         if (t != 6) {
             CamCycle* c = &lbl_8049A258[t];
             if (++c->cur >= c->count) {
@@ -1285,7 +1285,7 @@ void fn_802733F4(u8* p) {
 
 void fn_80273490(int mode, u8* p) { fn_80271624(mode, p); }
 
-int fn_80273494(int x) {
+int CameraModeToCycleIndex(int x) {
     switch (x) {
     case 0xB:
         return 0;
@@ -1306,7 +1306,7 @@ extern u8 lbl_8055F480;
 
 // HUD/feature flags for the camera used in `mode`.
 u32 fn_802734F0(int mode) {
-    int t = fn_80273494(mode);
+    int t = CameraModeToCycleIndex(mode);
     u32 f = 0;
     if (lbl_8055F480) {
         f |= 8;
@@ -1347,7 +1347,7 @@ void fn_802735F4(int a, u8 b) {
 
 double sin(double x);
 double cos(double x);
-void fn_801BFD34(u8* out, const f32* v, const u8* frame);
+void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 void CalculateCameraPoseFromCar(u8* p);
 void UpdateCameraFrame(u8* p);
 void CopyCameraData(int to, int from, u8* cam);
@@ -1425,7 +1425,7 @@ void camera_car(u8* p, int ci) {
         f.origin.z = v->off[2];
         Set3f(w, DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2]));
         CamRotFromVec(&f.Mat(), w);
-        fn_801BFD34((u8*)&r->pose.pos, (f32*)&f.origin, (u8*)&r->carFrame);
+        TransformPointByMtx((u8*)&r->pose.pos, (f32*)&f.origin, (u8*)&r->carFrame);
         Mat3Mul((Mat3*)&r->pose, &f.Mat(), (Mat3*)&r->carFrame);
         r->fov = DegToRad(v->fov);
         break;
@@ -1439,7 +1439,7 @@ void camera_car(u8* p, int ci) {
     case 4:
     case 5:
     case 7: {
-        int t = fn_80273494(r->w4);
+        int t = CameraModeToCycleIndex(r->w4);
         if (!(t == 6 || t == 0 || t == ci)) {
             CamCycle* o = &lbl_8049A258[t];
             CopyCameraData(v->type, lbl_80346BA0[o->first + o->cur].type, p);
@@ -1449,7 +1449,7 @@ void camera_car(u8* p, int ci) {
         break;
     }
     default:
-        fn_802E30C8("camera_car: unexpected camera type %d", v->type);
+        DebugPrint("camera_car: unexpected camera type %d", v->type);
         fn_802704D4(4, p);
         break;
     }

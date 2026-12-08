@@ -10,21 +10,21 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 double atan2(double y, double x);
-void fn_802E30C8(const char* fmt, ...);
-s32 fn_802E2C20(void);  // milliseconds
-int fn_802D9BF0(void);
-u8 fn_802E9A24(void);
-void fn_802E2E0C(int (*cb)(int, int), const char* name);
-int fn_802ECC10(void);
+void DebugPrint(const char* fmt, ...);
+s32 GetMilliseconds(void);  // milliseconds
+int IsDiscErrorActive(void);
+u8 IsRumbleEnabled(void);
+void RegisterResetCallback(int (*cb)(int, int), const char* name);
+int IsHomeButtonActive(void);
 void fn_802ECBF8(void);
-void fn_802E2E38(int a);
+void ResetSystem(int a);
 void HandleHomeButtonActivation(void);
 void fn_802E6B44(s32 chan, s32 result);
-void fn_801282EC(int a);
-void fn_801282F4(void);
-void* fn_801284E8(const char* tag, u32 size);
-void fn_80128658(void* p);
-void fn_80128684(void);
+void SetMemAlignment(int a);
+void UseMem2ForNextAlloc(void);
+void* MemAllocType1(const char* tag, u32 size);
+void MemFreeType1(void* p);
+void MemAllowWhenDisabled(void);
 
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);
 typedef void (*WPADInfoCallback)(s32 chan, s32 result);
@@ -99,7 +99,7 @@ u8 lbl_80560009 = 0;  // last pause state
 s32 lbl_8056000C;  // allocations
 s32 lbl_80560010;  // last poll
 s32 lbl_80560014;  // polls
-Remote lbl_80505978[4];
+Remote gRemoteControllers[4];
 void* lbl_80507258[4];
 WPADConnectCallback lbl_80507268[4];
 s32 lbl_80507278[4];
@@ -126,7 +126,7 @@ const char* GetControllerErrorString(s32 err) {
     }
 }
 
-f32 fn_802E7824(f32 x, f32 dead) {
+f32 ApplyDeadzoneAndClamp(f32 x, f32 dead) {
     f32 k = 1.0f / (1.0f - dead);
     if (x >= 0.0f) {
         f32 v = k * (x - dead);
@@ -146,16 +146,16 @@ f32 fn_802E7824(f32 x, f32 dead) {
 
 
 // Average of two sideways samples, blended toward a squared response curve (blend 0 in this build).
-f32 fn_802E78A4(f32 x) {
-    f32 v = 0.5f * (fn_802E7824(x - 0.05f, 0.1f) + fn_802E7824(0.05f + x, 0.1f));
+f32 CalculateSteerResponse(f32 x) {
+    f32 v = 0.5f * (ApplyDeadzoneAndClamp(x - 0.05f, 0.1f) + ApplyDeadzoneAndClamp(0.05f + x, 0.1f));
     return Lerp(v, (f32)__fabs(v) * v, 0.0f);
 }
 
 void UpdateRumbleMotor(s32 chanArg, s32 a) {
     const s32 chan = chanArg;
-    Remote* r = &lbl_80505978[chan];
-    s32 now = fn_802E2C20();
-    int off = fn_802D9BF0();
+    Remote* r = &gRemoteControllers[chan];
+    s32 now = GetMilliseconds();
+    int off = IsDiscErrorActive();
     if (r->rumble < 0x5000) {
         if (now - r->lastOff > 1000) {
             r->lastOn = now;
@@ -184,14 +184,14 @@ void UpdateRumbleMotor(s32 chanArg, s32 a) {
 }
 
 void* AllocateWpadMemory(u32 size) {
-    fn_801282EC(0x80);
-    fn_801282F4();
-    void* p = fn_801284E8("wpad", size);
+    SetMemAlignment(0x80);
+    UseMem2ForNextAlloc();
+    void* p = MemAllocType1("wpad", size);
     lbl_80507258[lbl_8056000C++] = p;
     return p;
 }
 
-int fn_802E7A70(void* p) {
+int FreeWpadMemory(void* p) {
     int k = -1;
     for (int i = 0; i < lbl_8056000C; i++) {
         if (lbl_80507258[i] == p) {
@@ -199,34 +199,34 @@ int fn_802E7A70(void* p) {
         }
     }
     lbl_80507258[k] = lbl_80507258[--lbl_8056000C];
-    fn_80128658(p);
+    MemFreeType1(p);
     return 1;
 }
 
 int HandleWPADShutdown(int phase, int mode) {
     if (phase == 1) {
-        fn_80128684();
+        MemAllowWhenDisabled();
         if (mode != 2) {
             __WPADReconnect();
         } else {
             __WPADShutdown();
         }
-        fn_802E30C8("rjoy: waiting for WPAD to shut down and reconnect");
+        DebugPrint("rjoy: waiting for WPAD to shut down and reconnect");
         while (WPADGetStatus() == 4) {
         }
-        fn_802E30C8("rjoy: WPAD has shut itself down");
+        DebugPrint("rjoy: WPAD has shut itself down");
     }
     return 0;
 }
 
-void fn_802E7B6C(s32 chan, s32 result) {
+void HandleWpadConnect(s32 chan, s32 result) {
     if (chan < 0 || chan >= 4) {
         return;
     }
     if (lbl_80507268[chan]) {
         lbl_80507268[chan](chan, result);
     }
-    Remote* r = &lbl_80505978[chan];
+    Remote* r = &gRemoteControllers[chan];
     if (result == -1) {
         r->present = 0;
     } else if (result == 0) {
@@ -235,24 +235,24 @@ void fn_802E7B6C(s32 chan, s32 result) {
     fn_802E6B44(chan, result);
 }
 
-void fn_802E7C14(s32 chan, s32 result) {
+void OnRemoteInfoDone(s32 chan, s32 result) {
     if (chan >= 0 && chan < 4) {
-        lbl_80505978[chan].infoBusy = 0;
+        gRemoteControllers[chan].infoBusy = 0;
     }
 }
 
-void fn_802E7C40(void) { lbl_80560008 = fn_802E9A24(); }
+void fn_802E7C40(void) { lbl_80560008 = IsRumbleEnabled(); }
 
 void InitializeWiiControllers(void) {
-    WPADRegisterAllocator(AllocateWpadMemory, fn_802E7A70);
+    WPADRegisterAllocator(AllocateWpadMemory, FreeWpadMemory);
     PADInit();
     KPADInit();
     while (WPADGetStatus() != 3) {
     }
     for (int i = 0; i < 4; i++) {
-        lbl_80507268[i] = WPADSetConnectCallback(i, fn_802E7B6C);
+        lbl_80507268[i] = WPADSetConnectCallback(i, HandleWpadConnect);
     }
-    fn_802E2E0C(HandleWPADShutdown, "Joy");
+    RegisterResetCallback(HandleWPADShutdown, "Joy");
     fn_802E7C40();
     lbl_80560009 = 1;
 }
@@ -265,12 +265,12 @@ void ShutdownWpadControllers(void) {
         WPADDisconnect(i);
     }
     __WPADShutdown();
-    fn_802E30C8("rjoy: waiting for WPAD to shut down");
+    DebugPrint("rjoy: waiting for WPAD to shut down");
     while (WPADGetStatus() == 4) {
     }
-    fn_802E30C8("rjoy: WPAD has shut itself down");
+    DebugPrint("rjoy: WPAD has shut itself down");
     for (int i = 0; i < lbl_8056000C; i++) {
-        fn_80128658(lbl_80507258[i]);
+        MemFreeType1(lbl_80507258[i]);
     }
     lbl_8056000C = 0;
 }
@@ -317,7 +317,7 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
     } else if (ang < -3.1415927f) {
         ang += 6.2831855f;
     }
-    r->steer = fn_802E78A4(Clamp1(-2.0f * k->accZ));
+    r->steer = CalculateSteerResponse(Clamp1(-2.0f * k->accZ));
     r->throttle = Clamp1(0.16666667f * (-8.0f * ang / 3.1415927f));
     r->b25 = (hold >> 9) & 1;
     r->b24 = (hold >> 8) & 1;
@@ -334,13 +334,13 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
 
 s8 lbl_8055D230[8] = {6, 6, 6, 6};
 void UpdateRemoteControllerStatus(void) {
-    s32 now = fn_802E2C20();
+    s32 now = GetMilliseconds();
     if (lbl_80560010 < now && now - lbl_80560010 < 15) {
         return;
     }
     lbl_80560010 = now;
     lbl_80560014++;
-    u32 paused = fn_802ECC10();
+    u32 paused = IsHomeButtonActive();
     if (paused != lbl_80560009) {
         lbl_80560009 = paused;
         for (int i = 0; i < 4; i++) {
@@ -357,12 +357,12 @@ void UpdateRemoteControllerStatus(void) {
     Remote* q;
     int chan;
     for (chan = 0; chan < 4; chan++) {
-        r = &lbl_80505978[chan];
+        r = &gRemoteControllers[chan];
         type = &lbl_80507278[chan];
         last = &lbl_8055D230[chan];
         memset(r->kpad, 0, sizeof(r->kpad));
         int busy = 0;
-        q = lbl_80505978;
+        q = gRemoteControllers;
         for (int k = 0; k < 4; k++, q++) {
             if (q->infoBusy) {
                 busy = 1;
@@ -371,7 +371,7 @@ void UpdateRemoteControllerStatus(void) {
         if (!busy && now - r->lastInfo > 10000) {
             r->lastInfo = now;
             r->infoBusy = 1;
-            s32 res = WPADGetInfoAsync(chan, &r->info, fn_802E7C14);
+            s32 res = WPADGetInfoAsync(chan, &r->info, OnRemoteInfoDone);
             if (res != 0) {
                 r->infoBusy = 0;
                 if (res == -1) {
@@ -383,7 +383,7 @@ void UpdateRemoteControllerStatus(void) {
         if (KPADRead(chan, (KPADStatus*)r->kpad, 1) >= 1 && probe == 0 && r->present) {
             int err = r->kpad[0].err;
             if (err != *last) {
-                fn_802E30C8("rjoy: #%d: %s -> %s", chan, GetControllerErrorString(*last), GetControllerErrorString(err));
+                DebugPrint("rjoy: #%d: %s -> %s", chan, GetControllerErrorString(*last), GetControllerErrorString(err));
                 *last = err;
             }
             if (err == 0) {
@@ -391,17 +391,17 @@ void UpdateRemoteControllerStatus(void) {
                     r->connected = 1;
                     r->pwm = 0;
                     r->home = 1;
-                    fn_802E30C8("rjoy: #%d: connected", chan);
+                    DebugPrint("rjoy: #%d: connected", chan);
                 }
                 r->sens = WPADGetRadioSensitivity(chan);
-                if (!fn_802ECC10()) {
+                if (!IsHomeButtonActive()) {
                     UpdateRumbleMotor(chan, 0x3091);
                 }
                 UpdateJoystickInput(r, r->kpad);
             }
         } else if (!r->present && r->connected) {
             r->connected = 0;
-            fn_802E30C8("rjoy: #%d: disconnected", chan);
+            DebugPrint("rjoy: #%d: disconnected", chan);
         }
         if (r->b29) {
             if (!r->home) {
@@ -412,11 +412,11 @@ void UpdateRemoteControllerStatus(void) {
             r->home = 0;
         }
         int hold = fn_802E77B8(chan) && r->b2B && r->b29 && r->b27;
-        s32 t = fn_802E2C20();
+        s32 t = GetMilliseconds();
         if (!hold) {
             r->lastHome = t;
         } else if (t - r->lastHome > 1000) {
-            fn_802E2E38(0);
+            ResetSystem(0);
         }
     }
     HandleHomeButtonActivation();
@@ -446,25 +446,25 @@ struct RemoteOut {
     u8 isExt;                            // offset 0x60
 };
 
-u8 fn_802E8364(RemoteOut* out, s32 chan) {
-    Remote* r = &lbl_80505978[chan];
+u8 GetRemoteStatus(RemoteOut* out, s32 chan) {
+    Remote* r = &gRemoteControllers[chan];
     *out = *(RemoteOut*)&r->steer;
     return r->connected;
 }
 
-int GetControllerConnectionStatus(s32 chan) { return lbl_80505978[chan].connected; }
+int GetControllerConnectionStatus(s32 chan) { return gRemoteControllers[chan].connected; }
 
-void fn_802E8528(s32 chan, f32 strength, f32 b);
+void SetRemoteRumble(s32 chan, f32 strength, f32 b);
 
-void fn_802E8518(s32 chan) { fn_802E8528(chan, 0.0f, 0.0f); }
+void StopRumble(s32 chan) { SetRemoteRumble(chan, 0.0f, 0.0f); }
 
 void fn_802E8524(int, int) {}
 
-void fn_802E8528(s32 chan, f32 strength, f32 b) {
+void SetRemoteRumble(s32 chan, f32 strength, f32 b) {
     f32 v = 65535.0f * (strength - 0.01f);
     int x = (int)(v < 0.0f ? v - 0.5f : 0.5f + v);
     x = x > 0 ? x : 0;
-    lbl_80505978[chan].rumble = x < 0xFFFF ? x : 0xFFFF;
+    gRemoteControllers[chan].rumble = x < 0xFFFF ? x : 0xFFFF;
 }
 
 void fn_802E85A8(int, f32, f32, f32) {}
@@ -478,8 +478,8 @@ const char* GetControllerSocketName(s32 chan) {
     return names[chan];
 }
 
-void fn_802E85F4(s32 chan) {
-    Remote* r = &lbl_80505978[chan];
+void PushRemoteTiltHistory(s32 chan) {
+    Remote* r = &gRemoteControllers[chan];
     f32 lo = -0.5235988f;
     f32 hi = 0.2617994f;
     f32 a = hi < r->angle ? hi : r->angle;
@@ -490,16 +490,16 @@ void fn_802E85F4(s32 chan) {
 
 void fn_802E8664(int) {}
 
-KStatus* fn_802E8668(s32 chan) {
-    Remote* r = &lbl_80505978[chan];
+KStatus* GetRemoteKpadStatus(s32 chan) {
+    Remote* r = &gRemoteControllers[chan];
     if (r->connected) {
         return r->kpad;
     }
     return 0;
 }
 
-int fn_802E8690(s32 chan) { return lbl_80505978[chan].kpad[0].devType == 1; }
+int HasNunchuk(s32 chan) { return gRemoteControllers[chan].kpad[0].devType == 1; }
 
-u8 fn_802E86B4(s32 chan) { return lbl_80505978[chan].sens; }
+u8 GetRemoteSensitivity(s32 chan) { return gRemoteControllers[chan].sens; }
 
 }  // extern "C"

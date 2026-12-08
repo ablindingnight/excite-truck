@@ -8,36 +8,36 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal
-int fn_8012C33C(const char* name);       // file exists
+int ResourceExists(const char* name);       // file exists
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 int fn_802CAF8C(s32 tex);  // texture has alpha
-ValueNode* fn_802B59CC(void);
-int fn_802B05E4(void);
-int fn_802B05EC(void);
+ValueNode* GetUMatGlobalParams(void);
+int HasSwlmap(void);
+int IsCrystalMode(void);
 void RecordStatValue(const char* name, s32* value);
 void* fn_802CFFA0(u32 size);  // frame allocation
-void fn_802BAFA0(void);
-void fn_802BAFF8(void* ctx, void* batch);
+void ResetXLStrips(void);
+void AddStripToCellItems(void* ctx, void* batch);
 s32 fn_802C2C00(s32 mode);
-s32 fn_802C28C0(void);
-void fn_802C8BD0(s32 tex);
+s32 GetSwlMapTexture(void);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-void fn_802DBF00(int);  // u8 prepass in gndtex.cpp: retail passes fn_802B05EC's int without truncating
-void fn_802DBF30(void);
-void fn_802CADD0(s32 tex, int stage);
-s32 fn_802BC30C(int layer);
-void fn_802DC078(void* verts, int nverts, u16* idx, int n, int first, int layer);
-void fn_802BB0FC(void* verts, int n);
+void BeginGroundMaterial(int);  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
+void EndGroundMaterial(void);
+void SetGroundLayerTexture(s32 tex, int stage);
+s32 GetWeightTexture(int layer);
+void DrawGroundLayer(void* verts, int nverts, u16* idx, int n, int first, int layer);
+void DrawPrio999Decals(void* verts, int n);
 void DrawTransparentObjects(void* verts, int n);
 struct BoneCmd;
-BoneCmd* fn_802DA704(int start, const BVec* v, int n);
-void fn_802DAA18(BoneCmd* c);
-void fn_802DC3C0(s32 tex);
-void fn_802DC464(void* verts, int nverts, const u16* idx, int n);
-void fn_802DC440(void);
+BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n);
+void ApplyBoneCmd(BoneCmd* c);
+void BeginOceanMaterial(s32 tex);
+void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n);
+void EndOceanMaterial(void);
 f32 fn_801DCF48(int a, f32 x, f32 z);  // ground height
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 int strcasecmp(const char* a, const char* b);
@@ -208,7 +208,7 @@ struct GStrip {
 };
 
 // Index blocks of one layer mask, newest first.
-// The array in GMat is filled by the inline ctor; the reset in fn_802B11BC assigns a zeroed plain base.
+// The array in GMat is filled by the inline ctor; the reset in ResetGMatGeometry assigns a zeroed plain base.
 struct GListData {
     GBlock* head;  // offset 0x0
 };
@@ -256,9 +256,9 @@ struct GMat {
 
 
 ModuleTag lbl_8055F990;
-s32 lbl_8055F998;  // gmat triangles
-s32 lbl_8055F99C;  // world map triangles
-GAllocator* lbl_8055F9A0;
+s32 gGmatTriangleCount;  // gmat triangles
+s32 gWorldMapTriangleCount;  // world map triangles
+GAllocator* gGmatAllocator;
 extern bool lbl_8055FA59;  // draw debug
 InlineVec<GMat*, 32> lbl_804BE104;
 static ValVec3 lbl_804BE190[8];  // ocean corners
@@ -267,9 +267,9 @@ const f32 kWorldScale = 2;
 
 extern "C" {
 
-s32 fn_802B0628(const char* name) {
+s32 LoadGroundTexture(const char* name) {
     bool ok = false;
-    if (name && fn_8012C33C(name)) {
+    if (name && ResourceExists(name)) {
         ok = true;
     }
     if (ok) {
@@ -278,14 +278,14 @@ s32 fn_802B0628(const char* name) {
     return -2;
 }
 
-void fn_802B0690(s32* tex) {
+void ForgetGroundTexture(s32* tex) {
     if (*tex != -2) {
         gxForgetTexture(*tex);
         *tex = -2;
     }
 }
 
-int fn_802B06D4(void) { return fn_802B59CC()->GetBool("crystal_mode", 0); }
+int GetCrystalMode(void) { return GetUMatGlobalParams()->GetBool("crystal_mode", 0); }
 
 // Only their strings survive in the game.
 void GMatDebug1(void) {
@@ -293,16 +293,16 @@ void GMatDebug1(void) {
     fn_802E317C("ground_material");
 }
 
-void fn_802B0710(void) { lbl_8055F9A0 = new ("gmat-tba") GAllocator; }
+void CreateGmatAllocator(void) { gGmatAllocator = new ("gmat-tba") GAllocator; }
 
-void fn_802B0874(void) { SafeDelete(lbl_8055F9A0); }
+void FreeGmatAllocator(void) { SafeDelete(gGmatAllocator); }
 
-void ResetBlockCount(void) { lbl_8055F9A0->blocks.count = 0; }
+void ResetBlockCount(void) { gGmatAllocator->blocks.count = 0; }
 
-void fn_802B0914(void) {
-    RecordStatValue("last-gmat-tris", &lbl_8055F998);
-    RecordStatValue("last-wmap-tris", &lbl_8055F99C);
-    fn_802B0710();
+void InitGmat(void) {
+    RecordStatValue("last-gmat-tris", &gGmatTriangleCount);
+    RecordStatValue("last-wmap-tris", &gWorldMapTriangleCount);
+    CreateGmatAllocator();
 }
 
 inline GMat::~GMat(void) {
@@ -310,9 +310,9 @@ inline GMat::~GMat(void) {
     int k;
     for (int j = 0; j < layers.count; j++) {
         l = &layers.data[j];
-        fn_802B0690(&l->detail);
+        ForgetGroundTexture(&l->detail);
         for (k = 0; k < l->texs.count; k++) {
-            fn_802B0690(&l->texs.data[k].tex);
+            ForgetGroundTexture(&l->texs.data[k].tex);
         }
         l->texs.count = 0;
     }
@@ -320,12 +320,12 @@ inline GMat::~GMat(void) {
     if (oceanmap == worldmap) {
         oceanmap = -2;
     }
-    fn_802B0690(&worldmap);
-    fn_802B0690(&oceanmap);
+    ForgetGroundTexture(&worldmap);
+    ForgetGroundTexture(&oceanmap);
 }
 
-void fn_802B0954(void) {
-    fn_802B0874();
+void FreeGroundMaterials(void) {
+    FreeGmatAllocator();
     for (int i = 0; i < lbl_804BE104.count; i++) {
         delete lbl_804BE104.data[i];
     }
@@ -341,21 +341,21 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
         v[0] = tune->GetFloat("tex1_vscale");
         v[1] = tune->GetFloat("tex2_vscale");
     }
-    detail = fn_802B0628(ground->GetString("detail_tex", "potato.tex"));
+    detail = LoadGroundTexture(ground->GetString("detail_tex", "potato.tex"));
     for (int k = 1;; k++) {
         char tname[16];
-        fn_801345D8(tname, 16, "tex%d", k);
+        SafeSprintf(tname, 16, "tex%d", k);
         if (!ground->Has(tname)) {
             break;
         }
         const char* file = ground->GetValue(tname);
         GTex* t = texs.Next();
         t->Set(u[k - 1], v[k - 1], k - 1);
-        t->tex = fn_802B110C(fn_802B0628, file);
+        t->tex = fn_802B110C(LoadGroundTexture, file);
         if (t->tex == -2) {
             fn_802E317C("gmat: Texture %s does not exist.", file);
         }
-        if (k == 1 && t->tex != -2 && fn_802CAF8C(t->tex) && !fn_802B06D4()) {
+        if (k == 1 && t->tex != -2 && fn_802CAF8C(t->tex) && !GetCrystalMode()) {
             fn_802E317C("gmat: texture #1 (\"%s\") has alpha enabled, would be ignored.", file);
         }
     }
@@ -376,19 +376,19 @@ inline const char* GMat::LayerName(int i) {
 /* Helper name unproven */
 inline void GMat::LoadMaps(ValueNode* node) {
     name = node->GetValue("name");
-    worldmap = fn_802B0628(node->GetString("worldmap", 0));
-    oceanmap = fn_802B0628(node->GetString("oceanmap", "oceanmap.tex"));
+    worldmap = LoadGroundTexture(node->GetString("worldmap", 0));
+    oceanmap = LoadGroundTexture(node->GetString("oceanmap", "oceanmap.tex"));
     if (oceanmap == -2) {
         oceanmap = worldmap;
     }
 }
 
 inline GMat::GMat(ValueNode* node, ValueNode* tune) {
-    crystal = !fn_802B05E4() && !fn_802B06D4();
+    crystal = !HasSwlmap() && !GetCrystalMode();
     ValueNode* ground;
     for (int i = 1;; i++) {
         char mat[16];
-        fn_801345D8(mat, 16, "mat%d", i);
+        SafeSprintf(mat, 16, "mat%d", i);
         if (!HasChild(node, mat)) {
             break;
         }
@@ -429,7 +429,7 @@ GLayer::GLayer(void) {}
 
 extern "C" {
 
-GMat* fn_802B1138(const char* name) {
+GMat* FindGMatByName(const char* name) {
     GMat* g = 0;
     for (int i = 0; i < lbl_804BE104.count; i++) {
         GMat* m = lbl_804BE104.data[i];
@@ -441,13 +441,13 @@ GMat* fn_802B1138(const char* name) {
     return g;
 }
 
-void fn_802B11BC(GMat* g) {
-    lbl_8055F99C = 0;
-    lbl_8055F998 = 0;
+void ResetGMatGeometry(GMat* g) {
+    gWorldMapTriangleCount = 0;
+    gGmatTriangleCount = 0;
     g->verts.data = (ValVec3*)fn_802CFFA0(0x24000);
     g->verts.cap = 0x3000;
     g->verts.count = 0;
-    fn_802BAFA0();
+    ResetXLStrips();
     ResetBlockCount();
     for (int i = 0; i < 65; i++) {
         (GListData&)g->lists[i] = GListData();
@@ -455,13 +455,13 @@ void fn_802B11BC(GMat* g) {
     bool merged = false;
     g->pending = 0;
     g->strips.count = 0;
-    if (g->worldmap == -2 || fn_802B05E4() || fn_802B05EC()) {
+    if (g->worldmap == -2 || HasSwlmap() || IsCrystalMode()) {
         merged = true;
     }
     g->merged = merged;
 }
 
-u16 fn_802B127C(GMat* g, const ValVec3* v) {
+u16 AddGMatVertex(GMat* g, const ValVec3* v) {
     if (!g) {
         return 0;
     }
@@ -471,7 +471,7 @@ u16 fn_802B127C(GMat* g, const ValVec3* v) {
     return g->verts.count - 1;
 }
 
-int fn_802B12E0(GMat* g, GBatch* out, GBatch* in, int layer) {
+int BeginGroundBatch(GMat* g, GBatch* out, GBatch* in, int layer) {
     if (!g) {
         return false;
     }
@@ -481,7 +481,7 @@ int fn_802B12E0(GMat* g, GBatch* out, GBatch* in, int layer) {
     } else {
         key = 0;
     }
-    GAllocator* a = lbl_8055F9A0;
+    GAllocator* a = gGmatAllocator;
     s16* p = 0;
     GList* list = &g->lists[key];
     GBlock* head = list->head;
@@ -506,7 +506,7 @@ int fn_802B12E0(GMat* g, GBatch* out, GBatch* in, int layer) {
     return ok;
 }
 
-void fn_802B13F8(GMat* g, void* ctx, GBatch* b, int layer, f32 alpha) {
+void EndGroundBatch(GMat* g, void* ctx, GBatch* b, int layer, f32 alpha) {
     if (!g) {
         return;
     }
@@ -525,14 +525,14 @@ void fn_802B13F8(GMat* g, void* ctx, GBatch* b, int layer, f32 alpha) {
             s->idx = idx;
         }
     }
-    fn_802BAFF8(ctx, &idx);
+    AddStripToCellItems(ctx, &idx);
 }
 
-void fn_802B1B60(GMat* g);
-void fn_802B1758(GMat* g);
+void LoadGroundTexScales(GMat* g);
+void DrawWorldMapAndOcean(GMat* g);
 void fn_802B1BEC(void);
 
-void fn_802B14B4(GMat* g) {
+void DrawGMatLayers(GMat* g) {
     int c;
     GBlock* b;
     bool first;
@@ -546,24 +546,24 @@ void fn_802B14B4(GMat* g) {
 
     fn_802B1BEC();
     if (g->verts.Count() > 0) {
-        fn_802B1B60(g);
+        LoadGroundTexScales(g);
         s32 old = fn_802C2C00(0);
         if (lbl_8055FA59) {
-            fn_802C8BD0(g->worldmap);
+            BeginTexturedDrawWorld(g->worldmap);
         } else {
-            fn_802C8BD0(fn_802C28C0());
+            BeginTexturedDrawWorld(GetSwlMapTexture());
         }
-        fn_802DBF00(fn_802B05EC());
+        BeginGroundMaterial(IsCrystalMode());
         for (i = 0; i < g->layers.Count(); i++) {
             texs = &g->layers.At(i)->texs;
             if (lbl_8055FA59) {
-                fn_802CADD0(g->layers.At(i)->detail, 1);
-                fn_802CADD0(fn_802BC30C(i), 2);
+                SetGroundLayerTexture(g->layers.At(i)->detail, 1);
+                SetGroundLayerTexture(GetWeightTexture(i), 2);
             } else {
                 for (k = 0; k < texs->Count(); k++) {
-                    fn_802CADD0(texs->At(k)->tex, k + 1);
+                    SetGroundLayerTexture(texs->At(k)->tex, k + 1);
                 }
-                fn_802CADD0(fn_802BC30C(i), 3);
+                SetGroundLayerTexture(GetWeightTexture(i), 3);
             }
             verts = g->verts.At(0);
             n = g->verts.Count();
@@ -575,31 +575,31 @@ void fn_802B14B4(GMat* g) {
                     for (b = lp->Head(); b; b = b->next) {
                         c = b->Count();
                         if (c > 0) {
-                            fn_802DC078(verts, n, (u16*)b->At(0), c, first, i);
+                            DrawGroundLayer(verts, n, (u16*)b->At(0), c, first, i);
                         }
                     }
                 }
             }
             if (lbl_8055FA59) {
-                fn_802CADD0(-1, 1);
-                fn_802CADD0(-1, 2);
+                SetGroundLayerTexture(-1, 1);
+                SetGroundLayerTexture(-1, 2);
             } else {
                 for (k = 0; k < texs->Count(); k++) {
-                    fn_802CADD0(-1, k + 1);
+                    SetGroundLayerTexture(-1, k + 1);
                 }
-                fn_802CADD0(-1, 3);
+                SetGroundLayerTexture(-1, 3);
             }
         }
-        fn_802DBF30();
+        EndGroundMaterial();
         fn_802C8D74();
         fn_802C2C00(old);
-        fn_802BB0FC(g->verts.At(0), g->verts.Count());
-        fn_802B1758(g);
+        DrawPrio999Decals(g->verts.At(0), g->verts.Count());
+        DrawWorldMapAndOcean(g);
         DrawTransparentObjects(g->verts.At(0), g->verts.Count());
     }
 }
 
-void fn_802B1758(GMat* g) {
+void DrawWorldMapAndOcean(GMat* g) {
     int stripIndex;
     s32 tex;
     int n;
@@ -616,21 +616,21 @@ void fn_802B1758(GMat* g) {
         m.z = 1.0f;
         m.x = 1.0f / (1024.0f * kWorldScale);
         m.y = 0.0f;
-        fn_802DAA18(fn_802DA704(1, &m, 1));
-        fn_802C8BD0(fn_802C28C0());
-        fn_802DC3C0(tex);
+        ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
+        BeginTexturedDrawWorld(GetSwlMapTexture());
+        BeginOceanMaterial(tex);
         verts = g->verts.data;
         n = g->verts.count;
         for (GBlock* b = g->lists[0].head; b; b = b->next) {
-            fn_802DC464(verts, n, (u16*)b->data, b->count);
+            DrawGroundFansAlpha(verts, n, (u16*)b->data, b->count);
         }
         for (stripIndex = 0, k = 0; stripIndex < g->strips.count; k += sizeof(GStrip), ++stripIndex) {
             s = (GStrip*)((u8*)g->strips.data + k);
             m.z = s->alpha;
-            fn_802DAA18(fn_802DA704(1, &m, 1));
-            fn_802DC464(verts, n, s->idx, s->idx[0] + 1);
+            ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
+            DrawGroundFansAlpha(verts, n, s->idx, s->idx[0] + 1);
         }
-        fn_802DC440();
+        EndOceanMaterial();
         fn_802C8D74();
     }
     if (g->crystal && g->oceanmap != -2) {
@@ -644,9 +644,9 @@ void fn_802B1758(GMat* g) {
         m.x = scale;
         m.y = 0.0f;
         m.z = 1.0f;
-        fn_802DAA18(fn_802DA704(1, &m, 1));
-        fn_802C8BD0(fn_802C28C0());
-        fn_802DC3C0(tex);
+        ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
+        BeginTexturedDrawWorld(GetSwlMapTexture());
+        BeginOceanMaterial(tex);
         const f32& nearRange = -2.0f + 1024.0f * kWorldScale / 2.0f;
         ValVec3* c = lbl_804BE190;
         for (k = 0; k < 4; k++, c++) {
@@ -670,8 +670,8 @@ void fn_802B1758(GMat* g) {
             c->z = x;
         }
         u16 idx[14] = {6, 0, 2, 6, 4, 5, 1, 6, 3, 1, 5, 7, 6, 2};
-        fn_802DC464(lbl_804BE190, 8, idx, 14);
-        fn_802DC440();
+        DrawGroundFansAlpha(lbl_804BE190, 8, idx, 14);
+        EndOceanMaterial();
         fn_802C8D74();
     }
     g->strips.count = 0;
@@ -712,7 +712,7 @@ template GLayer* InlineVec<GLayer, 6>::At(int i);
 
 extern "C" {
 
-void fn_802B1B60(GMat* g) {
+void LoadGroundTexScales(GMat* g) {
     BVec v[2];
     InlineVec<GTex, 6>* texs = &g->layers.data->texs;
     BVec* p = v;
@@ -721,7 +721,7 @@ void fn_802B1B60(GMat* g) {
         p->y = texs->data[k].v;
         p->z = 1.0f / 2048.0f;
     }
-    fn_802DAA18(fn_802DA704(1, v, 2));
+    ApplyBoneCmd(NewBoneVectorCmd(1, v, 2));
 }
 
 }  // extern "C"
@@ -732,13 +732,13 @@ extern "C" {
 
 void fn_802B1BEC(void) {}
 
-void fn_802B1BF0(GMat* g, ValVec3* out, int i) { *out = g->verts.data[i]; }
+void GetGMatVertex(GMat* g, ValVec3* out, int i) { *out = g->verts.data[i]; }
 
 int GetLayerCount(GMat* g) { return g->layers.count; }
 
-const char* fn_802B1C1C(GMat* g, int i) { return g->LayerName(i); }
+const char* GetGMatLayerName(GMat* g, int i) { return g->LayerName(i); }
 
-s32 fn_802B1C50(GMat* g, int i, int offroad) {
+s32 GetGMatLayerSurface(GMat* g, int i, int offroad) {
     if (i >= 0 && i < g->layers.count) {
         return g->layers.data[i].surface[offroad];
     }

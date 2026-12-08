@@ -56,19 +56,19 @@ void IdentRegisterCallback(void (*cb)(int, int));
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-s32 fn_802E2C20(void);                   // milliseconds
-void fn_801331C4(int owner, const char* key, f32* value);
+void DebugPrint(const char* fmt, ...);  // debug print
+s32 GetMilliseconds(void);                   // milliseconds
+void GetOrSetOptionFloat(int owner, const char* key, f32* value);
 void SetOptionFloatValue(int owner, const char* key, f32 value);
-int fn_8013365C(const char* name, void (*cb)(void));
-void fn_801336E0(int handle, void (*cb)(void));
+int RegisterOptionCallback(const char* name, void (*cb)(void));
+void RemoveOptionCallback(int handle, void (*cb)(void));
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
-int fn_8012E938(const char* name);
-void fn_8012E81C(const char* name);
-void fn_8012DDA8(const char* name);
-void fn_8012E498(const char* name);
-MusicVoice* fn_802078CC(const char* name, int flags, u8* buf, int size);
+int IsResourceSetLoaded(const char* name);
+void WaitForResourceSet(const char* name);
+void QueueResourceSet(const char* name);
+void ReleaseResourceSet(const char* name);
+MusicVoice* CreateSound2DInPlace(const char* name, int flags, u8* buf, int size);
 void DestroyGameSound(MusicVoice* v);
 }
 
@@ -85,7 +85,7 @@ struct MusicTrack {
 }  // namespace
 
 ModuleTag lbl_8055EDC8;
-int lbl_8055B550 = -1;          // settings callback handle
+int gMusicOptionCallback = -1;          // settings callback handle
 u8 lbl_8055EDD0;                // active
 u8 lbl_8055EDD4[2];             // song loaded
 f32 lbl_8055EDD8;               // volume
@@ -93,17 +93,17 @@ u8 lbl_8055EDDC;                // playing
 int lbl_8055EDE0;               // current song
 volatile int lbl_8055EDE4;      // requested song
 s32 lbl_8055EDE8;               // time of the request
-MusicTrack lbl_804892C0[2];
+MusicTrack gMusicPlayerTracks[2];
 
 extern "C" {
 
-f32 fn_8020A5F0(void);
+f32 GetMenuMusicVolume(void);
 void fn_8020A5F8(f32 v);
 void fn_8020A634(void);
 
 void SetMusicVolume(void) {
-    f32 v = fn_8020A5F0();
-    fn_801331C4(4, "music_volume", &v);
+    f32 v = GetMenuMusicVolume();
+    GetOrSetOptionFloat(4, "music_volume", &v);
     fn_8020A5F8(v);
 }
 
@@ -111,13 +111,13 @@ void UpdateMusicVolumeSettings(int ident, int event) {
     f32 v = 0.7f;
     switch (event) {
     case 3:
-        fn_801331C4(ident + 0xC, "player_music_vol", &v);
+        GetOrSetOptionFloat(ident + 0xC, "player_music_vol", &v);
         SetOptionFloatValue(4, "music_volume", v);
         fn_8020A5F8(v);
         break;
     case 1:
     case 2:
-        fn_801331C4(4, "music_volume", &v);
+        GetOrSetOptionFloat(4, "music_volume", &v);
         SetOptionFloatValue(ident + 0xC, "player_music_vol", v);
         break;
     case 0:
@@ -127,11 +127,11 @@ void UpdateMusicVolumeSettings(int ident, int event) {
     }
 }
 
-const char* lbl_8055B560[2] = {"mus_ui", "mus_credits"};
+const char* gMusicPlayerSongNames[2] = {"mus_ui", "mus_credits"};
 void UpdateMusicFadeAndLoad(void) {
     if (lbl_8055EDD0) {
         f32 fade = 1.0f;
-        s32 dt = fn_802E2C20() - lbl_8055EDE8;
+        s32 dt = GetMilliseconds() - lbl_8055EDE8;
         if (lbl_8055EDE0 != lbl_8055EDE4) {
             if (dt >= 400 || dt < 0 || lbl_8055EDE0 == -1) {
                 lbl_8055EDE0 = lbl_8055EDE4;
@@ -141,17 +141,17 @@ void UpdateMusicFadeAndLoad(void) {
             }
         }
         for (int i = 0; i < 2; i++) {
-            MusicTrack* t = &lbl_804892C0[i];
+            MusicTrack* t = &gMusicPlayerTracks[i];
             int part;
             char buf[0x40];
             if (!lbl_8055EDD4[i]) {
-                sprintf(buf, "%s.sng", lbl_8055B560[i]);
-                if (fn_8012E938(buf)) {
-                    fn_8012E81C(buf);
+                sprintf(buf, "%s.sng", gMusicPlayerSongNames[i]);
+                if (IsResourceSetLoaded(buf)) {
+                    WaitForResourceSet(buf);
                     for (part = 0; part < 1; part++) {
-                        sprintf(buf, "%s%s.sfx", lbl_8055B560[i], part == 1 ? ".2" : "");
-                        t->voice = fn_802078CC(buf, 0, t->buf, 0x70);
-                        fn_802E30C8("music: track %d.%d (%s) is loaded (%p)", i, part, buf, t->voice);
+                        sprintf(buf, "%s%s.sfx", gMusicPlayerSongNames[i], part == 1 ? ".2" : "");
+                        t->voice = CreateSound2DInPlace(buf, 0, t->buf, 0x70);
+                        DebugPrint("music: track %d.%d (%s) is loaded (%p)", i, part, buf, t->voice);
                     }
                     lbl_8055EDD4[i] = 1;
                 }
@@ -175,65 +175,65 @@ void UpdateMusicFadeAndLoad(void) {
 
 void InitializeMusicBuffer(void) {
     for (int i = 0; i < 2; i++) {
-        lbl_804892C0[i].buf = new ("mus_buf") u8[0x70];
+        gMusicPlayerTracks[i].buf = new ("mus_buf") u8[0x70];
     }
     lbl_8055EDDC = 0;
     lbl_8055EDD8 = 0.7f;
     SetOptionFloatValue(4, "music_volume", 0.7f);
-    lbl_8055B550 = fn_8013365C("Music", SetMusicVolume);
+    gMusicOptionCallback = RegisterOptionCallback("Music", SetMusicVolume);
     IdentRegisterCallback(UpdateMusicVolumeSettings);
 }
 
-void fn_8020A400(void) {
+void ShutdownMusicPlayer(void) {
     fn_8020A634();
-    fn_801336E0(lbl_8055B550, SetMusicVolume);
-    lbl_8055B550 = -1;
+    RemoveOptionCallback(gMusicOptionCallback, SetMusicVolume);
+    gMusicOptionCallback = -1;
     for (int i = 0; i < 2; i++) {
-        delete[] lbl_804892C0[i].buf;
-        lbl_804892C0[i].buf = NULL;
+        delete[] gMusicPlayerTracks[i].buf;
+        gMusicPlayerTracks[i].buf = NULL;
     }
 }
 
 void InitializeMusicPlayer(void) {
-    fn_802E30C8("music: begin UI!");
+    DebugPrint("music: begin UI!");
     lbl_8055EDE0 = 0;
     lbl_8055EDD0 = 1;
     lbl_8055EDE4 = 0;
     lbl_8055EDE8 = 0;
     for (int i = 0; i < 2; i++) {
         char buf[0x40];
-        sprintf(buf, "%s.sng", lbl_8055B560[i]);
+        sprintf(buf, "%s.sng", gMusicPlayerSongNames[i]);
         lbl_8055EDD4[i] = 0;
-        fn_802E30C8("music: loading %s...", buf);
-        fn_8012DDA8(buf);
+        DebugPrint("music: loading %s...", buf);
+        QueueResourceSet(buf);
     }
     RegisterBackgroundTask(UpdateMusicFadeAndLoad, "music");
     char buf[0x40];
-    sprintf(buf, "%s.sng", lbl_8055B560[0]);
-    fn_8012E81C(buf);
+    sprintf(buf, "%s.sng", gMusicPlayerSongNames[0]);
+    WaitForResourceSet(buf);
 }
 
-void fn_8020A550(void) {
+void ReleaseMusicPlayer(void) {
     RemoveBackgroundFunction(UpdateMusicFadeAndLoad);
     lbl_8055EDD0 = 0;
     for (int i = 0; i < 2; i++) {
-        if (lbl_804892C0[i].voice) {
-            DestroyGameSound(lbl_804892C0[i].voice);
-            lbl_804892C0[i].voice = NULL;
+        if (gMusicPlayerTracks[i].voice) {
+            DestroyGameSound(gMusicPlayerTracks[i].voice);
+            gMusicPlayerTracks[i].voice = NULL;
         }
         char buf[0x40];
-        sprintf(buf, "%s.sng", lbl_8055B560[i]);
-        fn_8012E498(buf);
+        sprintf(buf, "%s.sng", gMusicPlayerSongNames[i]);
+        ReleaseResourceSet(buf);
         lbl_8055EDD4[i] = 0;
     }
 }
 
-f32 fn_8020A5F0(void) { return lbl_8055EDD8; }
+f32 GetMenuMusicVolume(void) { return lbl_8055EDD8; }
 
 void fn_8020A5F8(f32 v) { lbl_8055EDD8 = v; }
 
 void PlayMusicTrack(void) {
-    fn_802E30C8("music: play!");
+    DebugPrint("music: play!");
     lbl_8055EDDC = 1;
 }
 
@@ -243,9 +243,9 @@ int fn_8020A640(void) { return lbl_8055EDDC; }
 
 void UpdateMusicTrackIndex(int song) {
     if (song != lbl_8055EDE4) {
-        fn_802E30C8("music: setting song idx to %d", song);
+        DebugPrint("music: setting song idx to %d", song);
         lbl_8055EDE4 = song;
-        lbl_8055EDE8 = fn_802E2C20();
+        lbl_8055EDE8 = GetMilliseconds();
     }
 }
 

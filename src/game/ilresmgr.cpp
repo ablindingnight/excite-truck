@@ -22,29 +22,29 @@ struct Region;
 
 extern "C" {
 char* strrchr(const char* s, int c);
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-void fn_802E30C8(const char* fmt, ...);                      // debug print
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+void DebugPrint(const char* fmt, ...);                      // debug print
 void fn_802E317C(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_8012E81C(const char* res);
-const char* fn_801E879C(void);  // track name
+void WaitForResourceSet(const char* res);
+const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** pr);
 void fn_80138BA0(IdealLineRes* a, IdealLineRes* b);
 Region* ParseBoundPoints(ValueNode* n);
 int IsPointInBound(Region* r, f32 x, f32 z);
-void fn_80128658(Region* r);
-int fn_80129D90(int seed, int lo, int hi);  // random int
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
-RaceCarRec* fn_8017960C(int id);
+void MemFreeType1(Region* r);
+int RandomIntInRange(int seed, int lo, int hi);  // random int
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
+RaceCarRec* GetRaceCarRec(int id);
 f32 CalculateFrameTime(void);
-int fn_801B2F24(void);
+int GetRacerCount(void);
 DeityCar* fn_801B2ED0(int i);
 V2* FindClosestIdealPoint(V2* p, int a, IdealLineRes* line);  // closest point on a line
 }
 
 void* operator new(size_t size, const char* tag);
 
-extern f32 lbl_8055E3C8;  // race clock
+extern f32 gPhysicsTime;  // race clock
 
 
 static inline void StrCatN(char* d, int n, const char* s) {
@@ -88,22 +88,22 @@ void RemoveFileExtension(char* s) {
     }
 }
 
-ValueNode* fn_8015621C(void) { return GetEvent(fn_801E87A8()->event)->node; }
+ValueNode* GetLineEventNode(void) { return GetEvent(fn_801E87A8()->event)->node; }
 
 char* BuildTrackFilename(char* buf, int size) {
-    const char* base = fn_8015621C()->GetString("line_basename", "");
-    fn_801345D8(buf, size, "%strack.ild", base);
+    const char* base = GetLineEventNode()->GetString("line_basename", "");
+    SafeSprintf(buf, size, "%strack.ild", base);
     return buf;
 }
 
 char* BuildGhostCarResourcePath(char* buf, int size, const char* name, int ghost) {
     char track[0x20];
-    SafeStrCopy(track, fn_801E879C(), sizeof(track));
+    SafeStrCopy(track, GetWorldRaceSetup(), sizeof(track));
     RemoveFileExtension(track);
     if (ghost) {
-        fn_801345D8(buf, size, "*ghostcar.res/%s%s%s.il0", name, *name ? "_" : "", track);
+        SafeSprintf(buf, size, "*ghostcar.res/%s%s%s.il0", name, *name ? "_" : "", track);
     } else {
-        fn_801345D8(buf, size, "%s.ili", *name ? name : track);
+        SafeSprintf(buf, size, "%s.ili", *name ? name : track);
     }
     return buf;
 }
@@ -192,7 +192,7 @@ public:
     virtual ~LineSet(void) {
         FreeLines();
         for (int i = 0; i < regions.a.count; i++) {
-            fn_80128658(regions.a.data[i]);
+            MemFreeType1(regions.a.data[i]);
         }
         regions.a.count = 0;
     }
@@ -212,12 +212,12 @@ public:
     }
     virtual IdealLineRes* Get(int car) {
         CarLine* c = &cars[car];
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         if (now >= c->next) {
-            if (InRegion(fn_8017960C(car))) {
-                int k = fn_80129D90(4, 0, lines.a.count);
+            if (InRegion(GetRaceCarRec(car))) {
+                int k = RandomIntInRange(4, 0, lines.a.count);
                 IdealLineRes* l = SelectLine(k);
-                c->next = now + fn_80129DC4(4, minT, maxT);
+                c->next = now + GetRandomFloatInRange(4, minT, maxT);
                 cars[car].line = l;
             } else {
                 c->next += 1.0f;
@@ -227,20 +227,20 @@ public:
     }
     virtual void Reset(void);
     inline void StoreSnappedLine(int car, IdealLineRes* line) {
-        f32 now = lbl_8055E3C8;
-        cars[car].next = now + fn_80129DC4(4, minT, maxT);
+        f32 now = gPhysicsTime;
+        cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[car].line = line;
     }
     virtual void Switch(int car) {
     struct { IdealLineRes* l; IdealLineRes* cur; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         sp_.cur = cars[car].line;
-        int k = fn_80129D90(4, 0, lines.a.count);
+        int k = RandomIntInRange(4, 0, lines.a.count);
         sp_.l = lines.a.data[k].line;
         if (sp_.l == sp_.cur) {
             sp_.l = lines.a.data[(k + 1) % lines.a.count].line;
         }
-        cars[car].next = now + fn_80129DC4(4, minT, maxT);
+        cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[car].line = sp_.l;
     }
     virtual void Snap(int car, const f32* pos) {
@@ -271,8 +271,8 @@ public:
         f32 now;
         LineEntry* e;
         IdealLineRes* l;
-        n = fn_801B2F24();
-        now = lbl_8055E3C8;
+        n = GetRacerCount();
+        now = gPhysicsTime;
         int i;
         for (i = 0; i < n; i++) {
             FixedList<IdealLineRes*, 8> cand;
@@ -291,7 +291,7 @@ public:
             }
             if (cand.a.count > 0) {
                 l = cand.a.data[i % cand.a.count];
-                cars[i].next = now + fn_80129DC4(4, minT, maxT);
+                cars[i].next = now + GetRandomFloatInRange(4, minT, maxT);
                 cars[i].line = l;
             }
         }
@@ -343,7 +343,7 @@ public:
     LineSource* center;  // offset 0x8
 };
 
-static PathSet* lbl_8055E27C;
+static PathSet* gRacingLinesPtr;
 
 extern "C" {
 
@@ -352,12 +352,12 @@ IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
     BuildGhostCarResourcePath(buf, sizeof(buf), name, 0);
     IdealLineRes* r = LoadIdealLineResource(buf);
     if (!r) {
-        fn_802E30C8("ilresmgr: Can't load racingline \"%s\", using ghostcar.res", buf);
+        DebugPrint("ilresmgr: Can't load racingline \"%s\", using ghostcar.res", buf);
         BuildGhostCarResourcePath(buf, sizeof(buf), name, 1);
         r = LoadIdealLineResource(buf);
     }
     if (!r) {
-        fn_802E30C8("ilresmgr: Can't load racingline \"%s\", using centerline", buf);
+        DebugPrint("ilresmgr: Can't load racingline \"%s\", using centerline", buf);
         r = LoadIdealLineResource(BuildTrackFilename(buf, sizeof(buf)));
     } else {
         fn_80138BA0(r, center->GetLine(0));
@@ -376,7 +376,7 @@ static inline void InitCenter(CenterSource* c) {
 }
 
 static inline void InitSingle(SingleLine* s, LineSource* center) {
-    ValueNode* v = fn_8015621C();
+    ValueNode* v = GetLineEventNode();
     s->line = LoadRacingLine(v->GetString("ghostline_basename", v->GetString("line_basename", "")), center);
 }
 
@@ -389,7 +389,7 @@ static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center) {
         const char* name;
         LineEntry* e;
         const char* side;
-        fn_801345D8(key, sizeof(key), "%s%d", prefix, i);
+        SafeSprintf(key, sizeof(key), "%s%d", prefix, i);
         name = set->GetString(key, 0);
         if (!name || RefFull(&s->lines.a)) {
             break;
@@ -429,7 +429,7 @@ static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center) {
     }
     s->minT = set->GetFloat("min_change_t", 15.0f);
     s->maxT = set->GetFloat("max_change_t", 60.0f);
-    fn_802E30C8("ilresmgr: %d line%s, %d region%s, on (%.1f->%.1f) cycle", s->lines.a.count,
+    DebugPrint("ilresmgr: %d line%s, %d region%s, on (%.1f->%.1f) cycle", s->lines.a.count,
                 s->lines.a.count == 1 ? "" : "s", s->regions.a.count, s->regions.a.count == 1 ? "" : "s", s->minT, s->maxT);
     s->Reset();
 }
@@ -439,26 +439,26 @@ extern "C" {
 void LoadRacingLines(void) {
     LineSource* center;
     LineSource* racing;
-    fn_8012E81C("ghostcar.res");
+    WaitForResourceSet("ghostcar.res");
     center = new ("clp") CenterSource;
-    ValueNode* set = fn_8015621C()->FindChild("racingline_set");
+    ValueNode* set = GetLineEventNode()->FindChild("racingline_set");
     if (set) {
         racing = new ("rlp") LineSet(set, center);
     } else {
         racing = new ("rlp") SingleLine(center);
     }
-    lbl_8055E27C = new ("ilresmgr") RacingLines(racing, center);
+    gRacingLinesPtr = new ("ilresmgr") RacingLines(racing, center);
 }
 
 }  // extern "C"
 
 void LineSet::Reset(void) {
-    f32 now = lbl_8055E3C8;
+    f32 now = gPhysicsTime;
     LineEntry e;
     for (int i = 0; i < ARRAY_COUNT(cars); i++) {
         e = lines.a.data[i % lines.a.count];
         IdealLineRes* l = e.line;
-        cars[i].next = now + fn_80129DC4(4, minT, maxT);
+        cars[i].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[i].line = l;
     }
 }
@@ -466,10 +466,10 @@ void LineSet::Reset(void) {
 extern "C" {
 
 void fn_801569FC(void) {
-    delete lbl_8055E27C;
-    lbl_8055E27C = 0;
+    delete gRacingLinesPtr;
+    gRacingLinesPtr = 0;
 }
 
-PathSet* fn_80156A40(void) { return lbl_8055E27C; }
+PathSet* fn_80156A40(void) { return gRacingLinesPtr; }
 
 }  // extern "C"

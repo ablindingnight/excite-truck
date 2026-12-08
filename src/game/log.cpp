@@ -4,46 +4,46 @@
 #include <stdarg.h>
 
 extern "C" {
-s32 fn_802E367C(const char* name);  // open file
-void fn_802E3734(s32* f);           // close file
+s32 FileCreate(const char* name);  // open file
+void FileClose(s32* f);           // close file
 void exit(int code);
 }
 
 const char* GetBuildString(void);
 
-s32 lbl_8055D178 = -1;
+s32 gLogFile = -1;
 ModuleTag lbl_8055FF08;
 
 extern "C" {
 
 void fn_802E3028(const char* fmt, va_list args, const char* prefix) {}
 
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 
 int LogBuildInfo(void) {
-    lbl_8055D178 = fn_802E367C("log.log");
-    fn_802E30C8("========================================================");
-    fn_802E30C8("%s", GetBuildString());
-    fn_802E30C8("========================================================");
+    gLogFile = FileCreate("log.log");
+    DebugPrint("========================================================");
+    DebugPrint("%s", GetBuildString());
+    DebugPrint("========================================================");
     return 1;
 }
 
-void fn_802E3090(void) {
-    if (lbl_8055D178 != -1) {
-        fn_802E3734(&lbl_8055D178);
-        lbl_8055D178 = -1;
+void CloseLogFile(void) {
+    if (gLogFile != -1) {
+        FileClose(&gLogFile);
+        gLogFile = -1;
     }
 }
 
-void fn_802E30C8(const char* fmt, ...) {
+void DebugPrint(const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
     fn_802E3028(fmt, args, 0);
     va_end(args);
 }
 
-void fn_802E3150(const char* msg) {
-    fn_802E30C8("ABEND: %s", msg);
+void Abend(const char* msg) {
+    DebugPrint("ABEND: %s", msg);
     *(volatile int*)0 = 0;
     for (;;) {
     }
@@ -53,7 +53,7 @@ void fn_802E317C(const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
     fn_802E3028(fmt, args, "PANIC: ");
-    fn_802E3150("PANIC");
+    Abend("PANIC");
     exit(-1);
     va_end(args);
 }

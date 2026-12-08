@@ -17,7 +17,7 @@ struct ControlKeyDefaultFields { const char* key; const char* value; };
 
 const char* lbl_8055BBA0 = "(nothing)";
 
-extern const ControlActionInfoFields lbl_802FA0A8[29] = {
+extern const ControlActionInfoFields all_controls[29] = {
     {"Airlift", "airlift"},
     {"Alternate Reverse", "alt_reverse"},
     {"Braking 2", "braking"},
@@ -48,7 +48,7 @@ extern const ControlActionInfoFields lbl_802FA0A8[29] = {
     {"Upshift", "upshift"},
     {"Help", "help"},
 };
-extern const ControlActionDescriptorFields lbl_802FA190[17] = {
+extern const ControlActionDescriptorFields gDefaultControls[17] = {
     {"steer_left", "Joy Left"},
     {"steer_right", "Joy Right"},
     {"throttle", "Button 1"},
@@ -67,7 +67,7 @@ extern const ControlActionDescriptorFields lbl_802FA190[17] = {
     {"view", "Button 4"},
     {"help", "Button 5"},
 };
-extern const ControlKeyDefaultFields lbl_802FA218[8] = {
+extern const ControlKeyDefaultFields gDefaultControlOptions[8] = {
     {"digital_throttle", "false"},
     {"digital_braking", "false"},
     {"rumble", "true"},
@@ -79,7 +79,7 @@ extern const ControlKeyDefaultFields lbl_802FA218[8] = {
 };
 
 typedef int ControlValueTableHandle;
-extern int lbl_8055F18C;
+extern int gControllerConfig;
 extern int lbl_8055BC54;
 extern int lbl_804987D0[4];
 extern int lbl_8055F19C;
@@ -96,18 +96,18 @@ struct ControlInputFields { int id, controller; u32 modifiers; u8 flag; };
 extern const int lbl_80563748[2];
 extern const char* lbl_8055BBA0;
 int FindDriverIndex(int);
-void* fn_8018108C(int);
+void* GetOrCreatePhysDriver(int);
 void GetBindingText(char*, int, const ControlInputFields*);
 extern ControlsTable* lbl_8055F190;
-extern const char* lbl_80341C40[];
+extern const char* gControllerConfigNames[];
 
 int fn_80137C74(void);
 void fn_80137C78(int);
 int fn_80137CFC(int);
 void fn_80137C84(int, int);
 void SetOptionBooleanValue(ControlValueTableHandle, const char*, int);
-void fn_801333E8(ControlValueTableHandle, const char*, u8*);
-void fn_8023DA64(int, int, int);
+void SyncOptionBool(ControlValueTableHandle, const char*, u8*);
+void ResetControls(int, int, int);
 void fn_8023E1FC(ControlsTable*);
 void fn_8023E16C(ControlsTable*, int);
 void fn_8023E0DC(ControlsTable*, int);
@@ -115,8 +115,8 @@ void fn_8023E33C(void*);
 int fn_801A902C(void*);
 void fn_801A9050(ControlInputFields*, int);
 
-int fn_8023D6FC(void);
-void fn_8023D704(int value);
+int GetControllerConfig(void);
+void SetControllerConfig(int value);
 
 void fn_8023DA2C(ControlValueTableHandle object, const char* key, int value, int write);
 
@@ -144,7 +144,7 @@ public:
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields)==0x28?1:-1];
 void fn_8023E3D8(ControlsChoiceFields* self, int direction);
 void fn_8023E504(ControlsChoiceFields* self, ControlInputFields* out);
-const char* fn_8023E52C(int index);
+const char* GetControllerConfigName(int index);
 }
 
 extern "C" {
@@ -160,8 +160,8 @@ void fn_8023E16C(ControlsTable* self, int selectedRow);
 void fn_8023E33C(void* pointer);
 
 
-extern const ControlActionDescriptorFields lbl_802FA190[17];
-ControlActionInfoFields* fn_8023DC38(const char*);
+extern const ControlActionDescriptorFields gDefaultControls[17];
+ControlActionInfoFields* get_control_info(const char*);
 void SaveInputBinding(ControlInputFields*, const char*, ControlValueTableHandle);
 typedef ControlValueTableHandle (*ControlConfigMapGetter)(void*);
 
@@ -204,28 +204,28 @@ static ModuleTag controlsModuleTag;       // .sbss +0, original 8055F180
 static UnkStatic123 controlsStatic123;    // .bss +0, original 804987B8
 static UnkStatic7F controlsStatic7F;      // .sbss +8, original 8055F188
 int lbl_804987D0[4];                     // .bss +0x18
-int lbl_8055F18C;
+int gControllerConfig;
 ControlsTable* lbl_8055F190;
 int lbl_8055F194;
 void* lbl_8055F198;
 int lbl_8055F19C;
 
 
-extern const ControlActionInfoFields lbl_802FA0A8[29];
-extern const ControlKeyDefaultFields lbl_802FA218[8];
+extern const ControlActionInfoFields all_controls[29];
+extern const ControlKeyDefaultFields gDefaultControlOptions[8];
 int strcasecmp(const char*, const char*);
 void fn_802E317C(const char*, ...);
 void SetOptionString(ControlValueTableHandle, const char*, const char*);
-ControlActionDescriptorFields* fn_8023DCCC(const char*);
+ControlActionDescriptorFields* FindDefaultControl(const char*);
 
 // Reading a missing boolean creates it from the supplied byte default. The five
 // returned bytes are intentionally unused here; materialization is the effect.
-void fn_8023D70C(void);
+void InitDrivingOptions(void);
 
-void fn_8023DA64(int controller, int reset, int write);
+void ResetControls(int controller, int reset, int write);
 
-ControlActionInfoFields* fn_8023DC38(const char* key);
-ControlActionDescriptorFields* fn_8023DCCC(const char* key);
+ControlActionInfoFields* get_control_info(const char* key);
+ControlActionDescriptorFields* FindDefaultControl(const char* key);
 
 
 
@@ -238,10 +238,10 @@ extern "C" {
 extern "C" {
 
 
-void fn_80137D10(void);
+void ResetPlayerPads(void);
 void fn_802E8664(int);
-void fn_802E30C8(const char*, ...);
-void fn_8023D7CC(void);
+void DebugPrint(const char*, ...);
+void ResetAllControls(void);
 
 
 // Same five-word records as the known menu units. Reading the shared end tag's
@@ -250,17 +250,17 @@ void fn_8023D7CC(void);
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 extern char lbl_8055B860[8];
-int fn_802146BC(MenuDesc*, int, int, int);
+int UIDoMappedDialog(MenuDesc*, int, int, int);
 void ResetPhysicsFlagsAndState(void);
-void fn_8017EC30(void);
+void FreePhysDrivers(void);
 const char* GetControllerSocketName(int);
-void fn_801A7A08(ControlInputFields*, const char*, ControlValueTableHandle);
-void fn_801808DC(void);
-int fn_8023DD80(void);
+void SaveBinding(ControlInputFields*, const char*, ControlValueTableHandle);
+void InitDriverInput(void);
+int ShowControlPopup(void);
 
-void fn_8023D4B8(int controller);
+void ShowControlsMenu(int controller);
 
-int fn_8023DD80(void);
+int ShowControlPopup(void);
 
 
 // Original pointer-table contents recovered from DOL; not a placement claim.
@@ -273,13 +273,13 @@ extern const int lbl_80563748[2] = {20, 20};
 int lbl_8055BC54 = -1;
 
 // Definitions ordered by original owning identities, not ordinal pairing.
-extern "C" void fn_8023D4B8(int controller) {
+extern "C" void ShowControlsMenu(int controller) {
     lbl_8055F19C = controller;
     fn_8023DB68();
     fn_80137C78(1);
     fn_80137C84(controller, 0);
     ResetPhysicsFlagsAndState();
-    lbl_8055F198 = fn_8018108C(FindDriverIndex(controller));
+    lbl_8055F198 = GetOrCreatePhysDriver(FindDriverIndex(controller));
     ControlsTable table(controller);
     lbl_8055F190 = &table;
     MenuItem items[] = {
@@ -287,7 +287,7 @@ extern "C" void fn_8023D4B8(int controller) {
         MenuItem("input", 13, &table, 1, 0),
         MenuItem(lbl_8055B860, 6, (const void*)fn_8023E028, 0, 0x128),
         MenuItem(lbl_8055B860, 6, (const void*)fn_8023DFD4, 0, 0x126),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_8023DD80, 0, 13),
+        MenuItem(lbl_8055B860, 6, (const void*)ShowControlPopup, 0, 13),
         MenuItem(lbl_8055B860, 6, 0, -1, 27),
         MenuItem(lbl_8055B860, 6, (const void*)fn_8023DFB0, 0, 0x6F),
         MenuItem("#controller_name", GetControllerSocketName(controller)),
@@ -298,32 +298,32 @@ extern "C" void fn_8023D4B8(int controller) {
     desc.items = items;
     lbl_8055F194 = 0;
     fn_8023E0DC(lbl_8055F190, 0);
-    fn_802146BC(&desc, -999, -999, 1);
-    fn_8017EC30();
+    UIDoMappedDialog(&desc, -999, -999, 1);
+    FreePhysDrivers();
     fn_8023DBCC();
 }
 
-extern "C" int fn_8023D6FC(void) { return lbl_8055F18C; }
+extern "C" int GetControllerConfig(void) { return gControllerConfig; }
 
-extern "C" void fn_8023D704(int value) { lbl_8055F18C = value; }
+extern "C" void SetControllerConfig(int value) { gControllerConfig = value; }
 
-extern "C" void fn_8023D70C(void) {
+extern "C" void InitDrivingOptions(void) {
     for (int i = 0; i < 5; i++) {
         ControlValueTableHandle table = i < 4 ? i + 12 : 16;
         u8 autoShifting = 1, stabilityHelp = 1, brakingHelp = 0, hardcore = 0, draftMeter = 1;
-        fn_801333E8(table, "auto_shifting", &autoShifting);
-        fn_801333E8(table, "arc_stability_help", &stabilityHelp);
-        fn_801333E8(table, "arcade_braking_help", &brakingHelp);
-        fn_801333E8(table, "hardcore_mode", &hardcore);
-        fn_801333E8(table, "draft_meter", &draftMeter);
+        SyncOptionBool(table, "auto_shifting", &autoShifting);
+        SyncOptionBool(table, "arc_stability_help", &stabilityHelp);
+        SyncOptionBool(table, "arcade_braking_help", &brakingHelp);
+        SyncOptionBool(table, "hardcore_mode", &hardcore);
+        SyncOptionBool(table, "draft_meter", &draftMeter);
     }
 }
 
-extern "C" void fn_8023D7CC(void) {
-    fn_80137D10();
+extern "C" void ResetAllControls(void) {
+    ResetPlayerPads();
     for (int controller = 0; controller < 4; controller++) {
-        fn_8023DA64(controller, 1, 0);
-        switch (fn_8023D6FC()) {
+        ResetControls(controller, 1, 0);
+        switch (GetControllerConfig()) {
         case 0:
             fn_802E8664(1);
             SetOptionString(controller + 8, "horn", "POV Any");
@@ -332,7 +332,7 @@ extern "C" void fn_8023D7CC(void) {
             SetOptionString(controller + 8, "roll_right", "");
             break;
         case 2:
-            fn_802E30C8("MCM_NES_GRIP_DPAD_STEER is an obsolete controller configuration");
+            DebugPrint("MCM_NES_GRIP_DPAD_STEER is an obsolete controller configuration");
             fn_802E8664(1);
             SetOptionString(controller + 8, "steer_left", "POV Left");
             SetOptionString(controller + 8, "steer_right", "POV Right");
@@ -342,7 +342,7 @@ extern "C" void fn_8023D7CC(void) {
             SetOptionString(controller + 8, "braking", "Button 3");
             break;
         case 3:
-            fn_802E30C8("MCM_REMOTE_GRIP_DPD_STEER is an obsolete controller configuration");
+            DebugPrint("MCM_REMOTE_GRIP_DPD_STEER is an obsolete controller configuration");
             fn_802E8664(0);
             SetOptionString(controller + 8, "braking", "POV Back");
             SetOptionString(controller + 8, "horn", "Button 2");
@@ -363,22 +363,22 @@ extern "C" void fn_8023D7CC(void) {
             SetOptionString(controller + 8, "view", "Button 5");
             break;
         default:
-            fn_802E317C("mcontroller: unhandled controller mode %d", fn_8023D6FC());
+            fn_802E317C("mcontroller: unhandled controller mode %d", GetControllerConfig());
             break;
         }
     }
 }
 
 // Explicit retention scaffolding; no historical body identity asserted.
-void MenuDoAdvanceCareerControls(void) { fn_802E30C8("MenuDoAdvanceCareerControls: Shouldn't this function do something?"); }
+void MenuDoAdvanceCareerControls(void) { DebugPrint("MenuDoAdvanceCareerControls: Shouldn't this function do something?"); }
 
 extern "C" void fn_8023DA2C(ControlValueTableHandle object, const char* key, int value, int write) {
     u8 byteDefault = value;
     if (write) SetOptionBooleanValue(object, key, value);
-    else fn_801333E8(object, key, &byteDefault);
+    else SyncOptionBool(object, key, &byteDefault);
 }
 
-extern "C" void fn_8023DA64(int controller, int reset, int write) {
+extern "C" void ResetControls(int controller, int reset, int write) {
 const ControlKeyDefaultFields* value;
 ControlInputFields input;
 const ControlActionInfoFields* info;
@@ -386,16 +386,16 @@ ControlValueTableHandle table;
 input.controller=controller;
 input.flag=0;
 table=controller+8;
-info=lbl_802FA0A8;
+info=all_controls;
     for (int i = 0; i < 29; i++, info++) {
-        const ControlActionDescriptorFields* defaults = fn_8023DCCC(info->key);
+        const ControlActionDescriptorFields* defaults = FindDefaultControl(info->key);
         if (defaults) {
             input.id = 0;
             if (!reset) SaveInputBinding(&input, info->key, table);
             if (input.id == 0) SetOptionString(table, info->key, defaults->defaultValue);
         } else SetOptionString(table, info->key, "");
     }
-    value = lbl_802FA218;
+    value = gDefaultControlOptions;
     for (int i = 0; i < 8; i++, value++) SetOptionString(table, value->key, value->value);
     fn_8023DA2C(table, "force_feedback", 1, write);
 }
@@ -413,35 +413,35 @@ extern "C" void fn_8023DBCC(void) {
     lbl_8055BC54 = -1;
 }
 
-extern "C" ControlActionInfoFields* fn_8023DC38(const char* key) {
-    const ControlActionInfoFields* info = lbl_802FA0A8;
+extern "C" ControlActionInfoFields* get_control_info(const char* key) {
+    const ControlActionInfoFields* info = all_controls;
     for (int i = 0; i < 29; i++, info++) {
-        if (!strcasecmp(info->key, key)) return (ControlActionInfoFields*)&lbl_802FA0A8[i];
+        if (!strcasecmp(info->key, key)) return (ControlActionInfoFields*)&all_controls[i];
     }
     fn_802E317C("get_control_info: %s was not found in all_controls.", key);
     return 0;
 }
 
-extern "C" ControlActionDescriptorFields* fn_8023DCCC(const char* key) {
-    const ControlActionDescriptorFields* info = lbl_802FA190;
+extern "C" ControlActionDescriptorFields* FindDefaultControl(const char* key) {
+    const ControlActionDescriptorFields* info = gDefaultControls;
     for (int i = 0; i < 17; i++, info++) {
-        if (!strcasecmp(info->key, key)) return (ControlActionDescriptorFields*)&lbl_802FA190[i];
+        if (!strcasecmp(info->key, key)) return (ControlActionDescriptorFields*)&gDefaultControls[i];
     }
     return 0;
 }
 
 extern "C" void fn_8023DD4C(void) {
-    fn_8023DA64(lbl_8055F19C, 1, 1);
+    ResetControls(lbl_8055F19C, 1, 1);
     fn_8023E1FC(lbl_8055F190);
 }
 
-extern "C" int fn_8023DD80(void) {
+extern "C" int ShowControlPopup(void) {
     if (lbl_8055F194 >= 17) { fn_8023DD4C(); return 0; }
     ControlInputFields initial;
     initial.controller = lbl_8055F19C;
     initial.flag = 0;
     ControlValueTableHandle table = ((ControlsConfigCallView*)lbl_8055F198)->GetMap();
-    SaveInputBinding(&initial, lbl_802FA190[lbl_8055F194].key, table);
+    SaveInputBinding(&initial, gDefaultControls[lbl_8055F194].key, table);
     ControlsChoiceFields choice(&initial);
     MenuItem items[] = {
         MenuItem("#title", 3, ((UITable*)lbl_8055F190)->Get(lbl_8055F194, 0, 0), 0, 0),
@@ -452,15 +452,15 @@ extern "C" int fn_8023DD80(void) {
     };
     MenuDesc desc = {"controlpop.lyt", 0, 0, 0, 0};
     desc.items = items;
-    if (fn_802146BC(&desc, -999, -999, 1) != -1) {
+    if (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {
         ControlInputFields selected;
         selected.controller = lbl_8055F19C;
         selected.flag = 0;
         fn_8023E504(&choice, &selected);
         table = ((ControlsConfigCallView*)lbl_8055F198)->GetMap();
-        fn_801A7A08(&selected, lbl_802FA190[lbl_8055F194].key, table);
+        SaveBinding(&selected, gDefaultControls[lbl_8055F194].key, table);
         fn_8023E1FC(lbl_8055F190);
-        fn_801808DC();
+        InitDriverInput();
     }
     return 0;
 }
@@ -484,7 +484,7 @@ extern "C" int fn_8023E028(void) {
 
 ControlsTable::ControlsTable(int controller) : UITable(18, 2, lbl_80563748) {
     this->controller = controller;
-    inputConfig = fn_8018108C(FindDriverIndex(controller));
+    inputConfig = GetOrCreatePhysDriver(FindDriverIndex(controller));
     fn_8023E1FC(this);
 }
 
@@ -513,9 +513,9 @@ extern "C" void fn_8023E1FC(ControlsTable* self) {
     ControlInputFields input;
     input.controller = self->controller;
     input.flag = 0;
-    const ControlActionDescriptorFields* action = lbl_802FA190;
+    const ControlActionDescriptorFields* action = gDefaultControls;
     for (int row = 0; row < 17; row++, action++) {
-        const char* title = fn_8023DC38(action->key)->displayName;
+        const char* title = get_control_info(action->key)->displayName;
         ((UITable*)self)->Set(row, 0, title, 0);
         // The original calls the configuration object's virtual slot +0x70.
         // Its class name and the map's concrete type are deliberately unknown.
@@ -574,7 +574,7 @@ extern "C" void fn_8023E504(ControlsChoiceFields* self, ControlInputFields* out)
     fn_801A9050(out, self->selected);
 }
 
-extern "C" const char* fn_8023E52C(int index) { return lbl_80341C40[index]; }
+extern "C" const char* GetControllerConfigName(int index) { return gControllerConfigNames[index]; }
 
 const char* ControlsChoiceFields::Current(void) { return label; }
 
@@ -583,5 +583,5 @@ void ControlsChoiceFields::Next(void) { fn_8023E3D8(this, 1); }
 void ControlsChoiceFields::Prev(void) { fn_8023E3D8(this, -1); }
 
 extern "C" {
-const char* lbl_80341C40[] = {"NES Grip", "Remote Grip", "NES Grip (DPAD Steer)", "Remote Grip (DPD Steer)"};
+const char* gControllerConfigNames[] = {"NES Grip", "Remote Grip", "NES Grip (DPAD Steer)", "Remote Grip (DPD Steer)"};
 }

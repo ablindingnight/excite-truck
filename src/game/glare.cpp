@@ -16,10 +16,10 @@
 static inline f32 LerpT(f32 t, const f32& a, f32 b) { return a + t * (b - a); }
 
 extern "C" {
-GXRenderModeObj* fn_802D2D14(void);
-void* fn_802CFF64(u32 size);  // frame allocation
+GXRenderModeObj* GetGxRenderMode(void);
+void* AllocDynData(u32 size);  // frame allocation
 void SetupTextureStage0(void);
-void fn_802DEF70(void);
+void EndGlareTev(void);
 void fn_802D3360(void);
 }
 
@@ -77,30 +77,30 @@ struct GVtx {
 };
 
 ModuleTag lbl_8055FEC8;
-s32 lbl_8055FED0;  // frame width
-s32 lbl_8055FED4;  // frame height
-BlurTex* lbl_8055FED8;
+s32 gBlurWidth;  // frame width
+s32 gBlurHeight;  // frame height
+BlurTex* gBlurTexture;
 Streaks lbl_804DB6A0;
 
 extern "C" {
 
 void InitializeBlurTexture(void) {
-    GXRenderModeObj* rm = fn_802D2D14();
-    lbl_8055FED0 = rm->fbWidth;
-    lbl_8055FED4 = rm->efbHeight;
-    lbl_8055FED8 = new ("blur_tex") BlurTex(lbl_8055FED0, lbl_8055FED4, 1);
+    GXRenderModeObj* rm = GetGxRenderMode();
+    gBlurWidth = rm->fbWidth;
+    gBlurHeight = rm->efbHeight;
+    gBlurTexture = new ("blur_tex") BlurTex(gBlurWidth, gBlurHeight, 1);
 }
 
 void ClearBlurTexture(void) {
-    BlurTex* t = lbl_8055FED8;
+    BlurTex* t = gBlurTexture;
     if (t) {
         delete[] t->data;
         delete t;
     }
-    lbl_8055FED8 = 0;
+    gBlurTexture = 0;
 }
 
-void fn_802DD63C(int n) {
+void InitGlareStreaks(int n) {
     lbl_804DB6A0.count = n;
     int i;
     Streak* s;
@@ -142,10 +142,10 @@ void fn_802DD63C(int n) {
         s->power = 0.0f;
         s++;
     }
-    lbl_8055FED8->valid = 0;
+    gBlurTexture->valid = 0;
 }
 
-void fn_802DD738(int i, f32 power) { lbl_804DB6A0.s[i].power = power; }
+void SetGlarePower(int i, f32 power) { lbl_804DB6A0.s[i].power = power; }
 
 void fn_802DD750(void) {}
 
@@ -162,19 +162,19 @@ static inline int AnyGlare(void) {
     return 0;
 }
 
-void fn_802DD754(void) {
+void DrawGlare(void) {
     BlurTex* t;
     int j;
     Streak* s;
     if (AnyGlare()) {
         ConfigureGraphicsPipeline();
         for (int pass = 0; pass < 5; pass++) {
-            t = lbl_8055FED8;
-            GXSetTexCopySrc(0, 0, lbl_8055FED0, lbl_8055FED4);
+            t = gBlurTexture;
+            GXSetTexCopySrc(0, 0, gBlurWidth, gBlurHeight);
             GXSetTexCopyDst(t->w, t->h, (GXTexFmt)4, (GXBool)t->mip);
             GXCopyTex(t->data, (GXBool)0);
             t->valid = 1;
-            GXLoadTexObj(&lbl_8055FED8->obj, (GXTexMapID)0);
+            GXLoadTexObj(&gBlurTexture->obj, (GXTexMapID)0);
             s = lbl_804DB6A0.s;
             for (j = 0; j < lbl_804DB6A0.count; j++) {
                 DrawLightStreakEffect(s, pass, 1 << pass, 0.5f);
@@ -246,7 +246,7 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     f32 du = (0.01f * (0.5f * (scale * (s->u1 - s->u0)))) / 1.01f;
     f32 dv = (0.01f * (0.5f * (scale * (s->v1 - s->v0)))) / 1.01f;
     int n = 0;
-    GVtx* buf = (GVtx*)fn_802CFF64(0x240);
+    GVtx* buf = (GVtx*)AllocDynData(0x240);
     GlareVtx(buf, &n, s, 0.0f, 0.0f, color, du, dv);
     GlareVtxPair(buf, &n, s, 0.09f, 0.09f, color, 0.0f, 1.0f, du, dv);
     GlareVtxPair(buf, &n, s, 0.09f, 0.97f, color, 1.0f, 1.0f, du, dv);
@@ -288,7 +288,7 @@ void ConfigureGraphicsPipeline(void) {
     GXSetVtxDescv(desc);
     GXVtxAttrFmtList fmt[4] = {{(GXAttr)9, (GXCompCnt)1, (GXCompType)4, 0}, {(GXAttr)0xD, (GXCompCnt)1, (GXCompType)4, 0}, {(GXAttr)0xB, (GXCompCnt)1, (GXCompType)5, 0}, {(GXAttr)0xFF, (GXCompCnt)0, (GXCompType)0, 0}};
     GXSetVtxAttrFmtv((GXVtxFmt)0, fmt);
-    GXSetViewport(0.0f, 0.0f, lbl_8055FED0, lbl_8055FED4, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, gBlurWidth, gBlurHeight, 0.0f, 1.0f);
     f32 proj[4][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, -0.5f},
                       {0.0f, 0.0f, 0.0f, 1.0f}};
     GXSetProjection(proj, (GXProjectionType)1);
@@ -305,7 +305,7 @@ void ConfigureGraphicsPipeline(void) {
 }
 
 void fn_802DEA6C(void) {
-    fn_802DEF70();
+    EndGlareTev();
     fn_802D3360();
 }
 

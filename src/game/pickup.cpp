@@ -23,16 +23,16 @@ double sqrt(double x);
 double cos(double x);
 double sin(double x);
 void* memset(void* dst, int c, u32 n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-void fn_80128658(void* p);  // MemFree
-s32 fn_802C6FC0(const char* name, int a, int b);
+void FreeValueTable(ValueTable* t);
+void MemFreeType1(void* p);  // MemFree
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
-void fn_802C77F0(s32 model, f32* box);
-void fn_801E9E30(s16* h, f32* pos);
-void fn_801EA1E0(f32 x, f32 z, f32* y, int a);
+void GetModelBox(s32 model, f32* box);
+void SnapToGroundWithHint(s16* h, f32* pos);
+void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -45,11 +45,11 @@ void* operator new(size_t size, const char* tag);
 extern "C" {
 Bound* ParseBoundPoints(ValueNode* n);
 V2 CalculateBoundCenter(Bound* b);
-RaceCarRec* fn_8017960C(int id);
-PlainValMatrix* fn_802C86DC(void);
+RaceCarRec* GetRaceCarRec(int id);
+PlainValMatrix* GetCameraMatrix(void);
 int fn_802C9994(u32 c);
-u32 fn_802C9950(u32 c);
-void fn_802C9900(f32 a);
+u32 SetRenderAmbientColor(u32 c);
+void SetDrawAlpha(f32 a);
 void fn_802C9904(void);
 }
 
@@ -75,7 +75,7 @@ struct PickupType {
     s32 count;          // offset 0x1C
 };
 
-PickupType lbl_80330020[] = {
+PickupType gPickupTypes[] = {
     {0, "growcoin.mod", 0xFFFFFF00, 0x5FFFFFFF},
     {1, "growcoin.mod", 0xFFFFFF00, 0x5FFFFFFF},
     {2, "growcoin.mod", 0xFFFF0000, 0x5FFFFFFF},
@@ -190,11 +190,11 @@ inline void PickupObjMan::Add(int type, const V2& pos, f32 hover) {
     p->pos[1] = 0.0f;
     p->pos[2] = pos.y;
     p->hover = hover;
-    fn_801E9E30(0, p->pos);
+    SnapToGroundWithHint(0, p->pos);
     p->pos[1] += p->type->yoff;
     p->pos[1] += p->hover;
     p->taken = 0;
-    fn_801EA1E0(p->pos[0], p->pos[2], &p->pos[1], 1);
+    GetGroundHeightAt(p->pos[0], p->pos[2], &p->pos[1], 1);
     get_pickup_type_info(type)->count++;
     if (grouping) {
         groups.Back().count++;
@@ -251,25 +251,25 @@ public:
 
 ModuleTag lbl_8055E348;
 UnkStaticFFFF lbl_8055E350;
-PickupObjMan* lbl_8055E354;
+PickupObjMan* gPickupObjManager;
 
 CamFrame34 lbl_8042FF60[16];
 PickupTrack lbl_80430260[8];
 
-extern s32 lbl_8055E3C4;  // frame
-extern f32 lbl_8055E460;
+extern s32 gPhysicsFrame;  // frame
+extern f32 gPhysicsTickAlpha;
 
 inline PickupObjMan::PickupObjMan(void) {
-    PickupType* t = lbl_80330020;
+    PickupType* t = gPickupTypes;
     int i;
     for (i = 0; i < 5; i++) {
-        t->handle = fn_802C6FC0(t->model, 0, 0);
+        t->handle = mrModelLoad(t->model, 0, 0);
         t->count = 0;
         if (t->handle != -1) {
             f32 box[6];
             f32 m;
             f32 w;
-            fn_802C77F0(t->handle, box);
+            GetModelBox(t->handle, box);
             m = box[5] - box[4];
             w = box[3] - box[2];
             m = w > m ? w : m;
@@ -287,13 +287,13 @@ extern "C" {
 
 PickupType* get_pickup_type_info(int type) {
     PickupType* t;
-    for (t = lbl_80330020; t->type != 6; t++) {
+    for (t = gPickupTypes; t->type != 6; t++) {
         if (t->type == type) {
             return t;
         }
     }
     fn_802E317C("get_pickup_type_info: invalid type %d passed!", type);
-    return lbl_80330020;
+    return gPickupTypes;
 }
 
 }  // extern "C"
@@ -308,7 +308,7 @@ struct StripTable {
     StripName e[6];
 };
 
-const StripTable lbl_802F94B8 = {{
+const StripTable gCoinStripNames = {{
     {"coin_strip_blue", "coin_strip_blue_%d_%d", 3},
     {"coin_strip_red", "coin_strip_red_%d_%d", 2},
     {"coin_strip_yellow", "coin_strip_yellow_%d_%d", 1},
@@ -386,13 +386,13 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     int k;
     int type;
     if (!Match(n->GetName())) {
-        fn_802E30C8("CoinStripPickupMaker: table name \"%s\" is not a match", n->GetName());
+        DebugPrint("CoinStripPickupMaker: table name \"%s\" is not a match", n->GetName());
         return 0;
     }
     b = ParseBoundPoints(n);
     if (b->n < 2) {
-        fn_802E30C8("CoinStripPickupMaker: bound for table \"%s\" has less than two points", n->GetName());
-        fn_80128658(b);
+        DebugPrint("CoinStripPickupMaker: bound for table \"%s\" has less than two points", n->GetName());
+        MemFreeType1(b);
         return 0;
     }
     rainbow = strcasecmp(n->GetName(), "coin_strip_rainbow") == 0;
@@ -402,7 +402,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     if (rainbow) {
         count = 5;
     } else {
-        StripTable names = lbl_802F94B8;
+        StripTable names = gCoinStripNames;
         for (s = names.e; s->type != 6; s++) {
             pre = s->prefix;
             if (strncasecmp(n->GetName(), pre, strlen(pre)) == 0) {
@@ -410,7 +410,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
             }
         }
         if (!s) {
-            fn_802E30C8("CoinStrip: table name \"%s\" doesn't make much sense to me!", n->GetName());
+            DebugPrint("CoinStrip: table name \"%s\" doesn't make much sense to me!", n->GetName());
             type = 1;
         } else {
             sscanf(n->GetName(), s->fmt, &count, &id);
@@ -483,18 +483,18 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
         }
     }
     m->grouping = 0;
-    fn_80128658(b);
+    MemFreeType1(b);
     return 1;
 }
 
 extern "C" {
 
-void fn_801678D8(void) {
+void UpdatePickupSpinFrames(void) {
     f32 c;
     CamFrame34* m = lbl_8042FF60;
     int i;
-    f32 sub = lbl_8055E460;
-    f32 t = 0.016683351f * ((f32)lbl_8055E3C4 + sub);
+    f32 sub = gPhysicsTickAlpha;
+    f32 t = 0.016683351f * ((f32)gPhysicsFrame + sub);
     for (i = 0; i < 16; i++) {
         c = cos(6.2831855f * (t + (f32)i / 16.0f));
         f32 s = sin(6.2831855f * (t + (f32)i / 16.0f));
@@ -511,16 +511,16 @@ void fn_801678D8(void) {
     }
 }
 
-void fn_80168020(void);
+void ResetPickups(void);
 
-void fn_801679F0(void) {
+void InitPickups(void) {
     ValueNode* vals = GetEvent(fn_801769CC()->event)->node;
     CoinStripPickupMaker strip;
     CoinBoxPickupMaker box;
     SinglesPickupMaker singles;
     PoopPickupMaker poop;
     PickupMaker* makers[] = {&poop, &strip, &box, &singles, 0};
-    lbl_8055E354 = new ("PickupObjMan") PickupObjMan;
+    gPickupObjManager = new ("PickupObjMan") PickupObjMan;
     if (vals->Has("coin_file")) {
         f32 params[3] = {4.0f, 30.0f, 10.0f};
         ValueNode* n;
@@ -539,15 +539,15 @@ void fn_801679F0(void) {
                 PickupMaker** m;
                 for (m = makers; *m; m++) {
                     if ((*m)->Match(n->GetName())) {
-                        (*m)->Make(n, lbl_8055E354, params);
+                        (*m)->Make(n, gPickupObjManager, params);
                         break;
                     }
                 }
             }
-            fn_80131818(t);
+            FreeValueTable(t);
         }
     }
-    fn_80168020();
+    ResetPickups();
 }
 
 }  // extern "C"
@@ -555,7 +555,7 @@ void fn_801679F0(void) {
 inline PickupObjMan::~PickupObjMan(void) {
     int i;
     for (i = 0; i < 5; i++) {
-        lbl_80330020[i].count = 0;
+        gPickupTypes[i].count = 0;
     }
     {
         int n = objs.count;
@@ -567,16 +567,16 @@ inline PickupObjMan::~PickupObjMan(void) {
     groups.count = 0;
     grouping = 0;
     for (i = 0; i < 5; i++) {
-        if (lbl_80330020[i].handle != -1) {
-            mrModelUnload(lbl_80330020[i].handle);
-            lbl_80330020[i].handle = -1;
+        if (gPickupTypes[i].handle != -1) {
+            mrModelUnload(gPickupTypes[i].handle);
+            gPickupTypes[i].handle = -1;
         }
     }
 }
 
 extern "C" {
 
-void fn_80167EEC(void) { delete lbl_8055E354; }
+void FreePickupObjMan(void) { delete gPickupObjManager; }
 
 /* Helper name unproven: clears every group's done flag. */
 static inline void ResetGroups(PickupObjMan* m) {
@@ -589,7 +589,7 @@ inline void PickupObjMan::Reset(void) {
     Pickup* p;
     for (int i = 0; i < objs.count; i++) {
         p = &objs.data[i];
-        fn_801E9E30(0, p->pos);
+        SnapToGroundWithHint(0, p->pos);
         p->pos[1] += p->type->yoff;
         p->pos[1] += p->hover;
         p->taken = 0;
@@ -597,8 +597,8 @@ inline void PickupObjMan::Reset(void) {
     ResetGroups(this);
 }
 
-void fn_80168020(void) {
-    lbl_8055E354->Reset();
+void ResetPickups(void) {
+    gPickupObjManager->Reset();
     PickupTrack* e = lbl_80430260;
     for (int i = 0; i < 8; i++) {
         (e++)->frame = -1;
@@ -607,35 +607,35 @@ void fn_80168020(void) {
 
 /* Helper name unproven */
 static inline void DrawPickup(int k) {
-    Pickup* p = &lbl_8055E354->objs.data[k];
+    Pickup* p = &gPickupObjManager->objs.data[k];
     if (p->type && p->type->handle && !p->taken) {
         u32 col = p->type ? p->type->color : 0xFFFFFFFF;
         int o1 = fn_802C9994(col);
-        u32 o2 = fn_802C9950(((col >> 24) >> 1) << 24 | (((col >> 16) & 0xFF) >> 1) << 16 |
+        u32 o2 = SetRenderAmbientColor(((col >> 24) >> 1) << 24 | (((col >> 16) & 0xFF) >> 1) << 16 |
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
         CamFrame34* x;
-        fn_802C9900((f32)(col >> 24) / 255.0f);
+        SetDrawAlpha((f32)(col >> 24) / 255.0f);
         x = &lbl_8042FF60[((s32)p->type / 12) & 15];
         x->pos.x = p->pos[0];
         x->pos.y = p->pos[1];
         x->pos.z = p->pos[2];
         fn_802C744C(p->type->handle, x);
         fn_802C9994(o1);
-        fn_802C9950(o2);
+        SetRenderAmbientColor(o2);
         fn_802C9904();
     }
 }
 
-void fn_80168104(void) {
-    PlainValMatrix* cam = fn_802C86DC();
+void DrawPickups(void) {
+    PlainValMatrix* cam = GetCameraMatrix();
     V2 c;
     PickupGroup* g;
     int i;
     int j;
     c.x = cam->origin.x;
     c.y = cam->origin.z;
-    for (i = 0; i < lbl_8055E354->groups.count; i++) {
-        g = &lbl_8055E354->groups.data[i];
+    for (i = 0; i < gPickupObjManager->groups.count; i++) {
+        g = &gPickupObjManager->groups.data[i];
         if (g->enabled) {
             if (g->hasBound) {
                 V2 d;
@@ -648,8 +648,8 @@ void fn_80168104(void) {
                 }
             }
             // The const count read is not shared with the body's group read (retail reloads the manager).
-            for (j = 0; j < lbl_8055E354->GroupSize(i); j++) {
-                DrawPickup(lbl_8055E354->groups.data[i].first + j);
+            for (j = 0; j < gPickupObjManager->GroupSize(i); j++) {
+                DrawPickup(gPickupObjManager->groups.data[i].first + j);
             }
         }
     }
@@ -667,13 +667,13 @@ static inline void RefreshPickupGroup(PickupObjMan* m, PickupGroup* g) {
     }
 }
 
-void fn_80168328(void) {
-    PickupObjMan* m = lbl_8055E354;
+void UpdatePickups(void) {
+    PickupObjMan* m = gPickupObjManager;
     struct {
         int i;
         PickupGroup* group;
     } scan;
-    fn_801678D8();
+    UpdatePickupSpinFrames();
     for (scan.i = 0; scan.i < m->groups.count; scan.i++) {
         scan.group = &m->groups.data[scan.i];
         if (!scan.group->done) {
@@ -702,12 +702,12 @@ static inline void SubVec(f32* out, const f32* a, const f32* b) {
     out[2] = a[2] - b[2];
 }
 
-PickupCounts fn_801683F4(int player) {
+PickupCounts CollectPickups(int player) {
     PickupCounts res;
     RaceCarRec* rec;
     memset(&res, 0, sizeof(res));
-    rec = fn_8017960C(player);
-    if (lbl_8055E3C4 - 1 == lbl_80430260[player].frame) {
+    rec = GetRaceCarRec(player);
+    if (gPhysicsFrame - 1 == lbl_80430260[player].frame) {
         int done = 0;
         f32 r = 0.0f;
         V2 pos;
@@ -741,8 +741,8 @@ PickupCounts fn_801683F4(int player) {
             const f32 radiusSquared = widthSquared + lengthSquared;
             r = SqrtF(radiusSquared);
         }
-        for (i = 0; i < lbl_8055E354->groups.count; i++) {
-            PickupGroup* g = &lbl_8055E354->groups.data[i];
+        for (i = 0; i < gPickupObjManager->groups.count; i++) {
+            PickupGroup* g = &gPickupObjManager->groups.data[i];
             if (g->done) {
                 done++;
             } else if (g->enabled) {
@@ -756,8 +756,8 @@ PickupCounts fn_801683F4(int player) {
                 }
                 {
                     for (int j = 0; j < g->count; j++) {
-                        if (lbl_8055E354->objs.data[lbl_8055E354->groups.data[i].first + j].Live()) {
-                            Pickup* p = &lbl_8055E354->objs.data[lbl_8055E354->groups.data[i].first + j];
+                        if (gPickupObjManager->objs.data[gPickupObjManager->groups.data[i].first + j].Live()) {
+                            Pickup* p = &gPickupObjManager->objs.data[gPickupObjManager->groups.data[i].first + j];
                             f32 l[3];
                             f32 rad;
                             SubVec(l, p->pos, &rec->mtx.pos.x);
@@ -778,14 +778,14 @@ PickupCounts fn_801683F4(int player) {
     lbl_80430260[player].pos[0] = rec->mtx.pos.x;
     lbl_80430260[player].pos[1] = rec->mtx.pos.y;
     lbl_80430260[player].pos[2] = rec->mtx.pos.z;
-    lbl_80430260[player].frame = lbl_8055E3C4;
+    lbl_80430260[player].frame = gPhysicsFrame;
     return res;
 }
 
-void fn_801688B4(int id) { lbl_8055E354->EnableGroups(id); }
+void fn_801688B4(int id) { gPickupObjManager->EnableGroups(id); }
 
 void fn_801688FC(int id) {
-    lbl_8055E354->DisableGroups(id);
+    gPickupObjManager->DisableGroups(id);
 }
 
 }  // extern "C"
@@ -857,14 +857,14 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
     int (*pick)(int, int, int, int);
     int i;
     if (!Match(n->GetName())) {
-        fn_802E30C8("CoinBoxPickupMaker: table name \"%s\" is not a match", n->GetName());
+        DebugPrint("CoinBoxPickupMaker: table name \"%s\" is not a match", n->GetName());
         return 0;
     }
     b = ParseBoundPoints(n);
     np = b->n;
     if (np < 4 || np > 4) {
-        fn_802E30C8("CoinBoxPickupMaker: bound %s has %d points, should have 4", n->GetName(), np);
-        fn_80128658(b);
+        DebugPrint("CoinBoxPickupMaker: bound %s has %d points, should have 4", n->GetName(), np);
+        MemFreeType1(b);
         return 0;
     }
     e[0] = Dist(&b->pts[1], &b->pts[0]);
@@ -911,7 +911,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
         }
     }
     m->grouping = 0;
-    fn_80128658(b);
+    MemFreeType1(b);
     return 1;
 }
 
@@ -925,7 +925,7 @@ inline int SinglesPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
     Bound* b;
     int i;
     if (!Match(n->GetName())) {
-        fn_802E30C8("SinglesPickupMaker: table name \"%s\" is not a match!", n->GetName());
+        DebugPrint("SinglesPickupMaker: table name \"%s\" is not a match!", n->GetName());
         return 0;
     }
     if (strncasecmp("star", n->GetName(), 4) == 0) {
@@ -933,7 +933,7 @@ inline int SinglesPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
     } else if (strncasecmp("coin", n->GetName(), 4) == 0) {
         type = 1;
     } else {
-        fn_802E30C8("SinglesPickupMaker: can't find CoinAreaPickupType for table %s", n->GetName());
+        DebugPrint("SinglesPickupMaker: can't find CoinAreaPickupType for table %s", n->GetName());
         return 0;
     }
     id = -1;
@@ -948,7 +948,7 @@ inline int SinglesPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
         m->Add(type, b->pts[i], 0.0f);
     }
     m->grouping = 0;
-    fn_80128658(b);
+    MemFreeType1(b);
     return 1;
 }
 

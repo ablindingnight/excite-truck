@@ -77,18 +77,18 @@ public:
 };
 
 extern "C" {
-f32 fn_801E7E24(void);
-s32 fn_80287B14(void);
-const SmokeCar* fn_80287B24(s32 i);
-void fn_80287B38(void (*cb)(const SmokeEntry* e, int n));
-int fn_80287B5C(int n);
+f32 GetWorldFrameTime(void);
+s32 GetEfxCarCount(void);
+const SmokeCar* GetEfxCar(s32 i);
+void RegisterEfxCallback(void (*cb)(const SmokeEntry* e, int n));
+int EfxRandomMod(int n);
 int CheckEffectKeyExists(SmokeModel* model, const char* name);
 ValueNodeV* FindEffectNode(SmokeModel* model, const char* name);
 ValVec3 GetEffectNodeVector(SmokeModel* model, const char* node, const char* key);
 const VecMatrix* fn_80288060(SmokeModel* model, int i);
 SmokeModel* GetEffectInfo(s32 i);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
-void fn_8028E398(void* e);
+void DestroyParticleSystem(void* e);
 void fn_8028E584(void* e, const Vec* p, const Vec* v);
 void* memset(void* dst, int c, size_t n);
 }
@@ -180,14 +180,14 @@ public:
 };
 
 ModuleTag lbl_8055F6D0;
-EngineSmokeMan* lbl_8055F6D8;
-ExhaustSmokeMan* lbl_8055F6DC;
-FireSmokeMan* lbl_8055F6E0;
-RadiatorSmokeMan* lbl_8055F6E4;
+EngineSmokeMan* gEngineSmokeManager;
+ExhaustSmokeMan* gExhaustSmokeManager;
+FireSmokeMan* gFireSmokeManager;
+RadiatorSmokeMan* gRadiatorSmokeManager;
 SVec lbl_804B3220;
 SVec lbl_804B322C;
 
-const char* lbl_8055C880 = "smoke.tex";
+const char* gSmokeTextureName = "smoke.tex";
 
 static const int lbl_802FA978[8] = {0, 7, 3, 2, 5, 4, 6, 1};
 
@@ -196,54 +196,54 @@ extern "C" {
 void UpdateSmokeEffects(const SmokeEntry* e, int n);
 
 void InitializeSmokeSystems(void) {
-    lbl_8055F6D8 = new ("engine smoke man") EngineSmokeMan;
-    lbl_8055F6E0 = new ("misc smoke man") FireSmokeMan;
-    lbl_8055F6DC = new ("exhaust smoke man") ExhaustSmokeMan;
-    lbl_8055F6E4 = new ("radiator smoke man") RadiatorSmokeMan;
-    fn_80287B38(UpdateSmokeEffects);
+    gEngineSmokeManager = new ("engine smoke man") EngineSmokeMan;
+    gFireSmokeManager = new ("misc smoke man") FireSmokeMan;
+    gExhaustSmokeManager = new ("exhaust smoke man") ExhaustSmokeMan;
+    gRadiatorSmokeManager = new ("radiator smoke man") RadiatorSmokeMan;
+    RegisterEfxCallback(UpdateSmokeEffects);
 }
 
 void CleanUpSmokeEffects(void) {
-    delete lbl_8055F6E4;
-    lbl_8055F6E4 = 0;
-    delete lbl_8055F6E0;
-    lbl_8055F6E0 = 0;
-    delete lbl_8055F6DC;
-    lbl_8055F6DC = 0;
-    delete lbl_8055F6D8;
-    lbl_8055F6D8 = 0;
+    delete gRadiatorSmokeManager;
+    gRadiatorSmokeManager = 0;
+    delete gFireSmokeManager;
+    gFireSmokeManager = 0;
+    delete gExhaustSmokeManager;
+    gExhaustSmokeManager = 0;
+    delete gEngineSmokeManager;
+    gEngineSmokeManager = 0;
 }
 
-void fn_802889F0(void) {
-    lbl_8055F6DC->Reset();
-    lbl_8055F6E4->Reset();
+void ResetSmoke(void) {
+    gExhaustSmokeManager->Reset();
+    gRadiatorSmokeManager->Reset();
 }
 
 void fn_80288A1C(int mode) {}
 
 void fn_80288A20(void) {
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
 }
 
-void fn_80288A40(const Vec* p, const Vec* v) { fn_8028E584(lbl_8055F6E0->large, p, v); }
+void SpawnLargeFireSmoke(const Vec* p, const Vec* v) { fn_8028E584(gFireSmokeManager->large, p, v); }
 
-void fn_80288A58(const Vec* p, const Vec* v) { fn_8028E584(lbl_8055F6E0->small, p, v); }
+void SpawnSmallFireSmoke(const Vec* p, const Vec* v) { fn_8028E584(gFireSmokeManager->small, p, v); }
 
 void fn_80288A70(const void*, const Vec*, f32) {}
 
 void UpdateSmokeEffects(const SmokeEntry* e, int n) {
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     const SmokeEntry* p = e;
     for (int i = 0; i < n; e++, p++, i++) {
         if (p->active && p->dist < 10000.0f) {
             int state = p->car->state;
-            lbl_8055F6D8->Update(e->index, state);
-            lbl_8055F6DC->Update(e->index);
-            lbl_8055F6E4->Update(e->index, state);
+            gEngineSmokeManager->Update(e->index, state);
+            gExhaustSmokeManager->Update(e->index);
+            gRadiatorSmokeManager->Update(e->index, state);
         }
     }
 }
@@ -258,14 +258,14 @@ EngineSmokeMan::EngineSmokeMan(void) {
 }
 
 EngineSmokeMan::~EngineSmokeMan(void) {
-    fn_8028E398(fire);
-    fn_8028E398(heavy);
-    fn_8028E398(light);
+    DestroyParticleSystem(fire);
+    DestroyParticleSystem(heavy);
+    DestroyParticleSystem(light);
 }
 
 void EngineSmokeMan::Update(int i, int state) {
     if (state == 2) {
-        const SmokeCar* c = fn_80287B24(i);
+        const SmokeCar* c = GetEfxCar(i);
         Vec p;
         MulVec(&p, &pos[i], c->axes);
         p.x = p.x + c->pos.x;
@@ -273,7 +273,7 @@ void EngineSmokeMan::Update(int i, int state) {
         p.z = p.z + c->pos.z;
         fn_8028E584(light, &p, &c->vel);
     } else if (state == 6 || state == 7) {
-        const SmokeCar* c = fn_80287B24(i);
+        const SmokeCar* c = GetEfxCar(i);
         Vec p;
         MulVec(&p, &pos[i], c->axes);
         p.x = p.x + c->pos.x;
@@ -281,7 +281,7 @@ void EngineSmokeMan::Update(int i, int state) {
         p.z = p.z + c->pos.z;
         fn_8028E584(heavy, &p, &c->vel);
     } else if (state == 10 || state == 11) {
-        const SmokeCar* c = fn_80287B24(i);
+        const SmokeCar* c = GetEfxCar(i);
         Vec p;
         MulVec(&p, &pos[i], c->axes);
         p.x = p.x + c->pos.x;
@@ -293,7 +293,7 @@ void EngineSmokeMan::Update(int i, int state) {
 
 void EngineSmokeMan::InitPos(void) {
     Vec* p = pos;
-    for (int i = 0; i < fn_80287B14(); p++, i++) {
+    for (int i = 0; i < GetEfxCarCount(); p++, i++) {
         SmokeModel* model = GetEffectInfo(i);
         if (CheckEffectKeyExists(model, "engine")) {
             *(ValVec3*)p = GetEffectNodeVector(model, "engine", "arm");
@@ -329,7 +329,7 @@ void EngineSmokeMan::InitLight(void) {
     e.sizeConst = 0.8f;
     e.angRamp = -0.5f;
     e.angConst = 1.0f;
-    light = CreateParticleSystem(&e, "light engine smoke", lbl_8055C880);
+    light = CreateParticleSystem(&e, "light engine smoke", gSmokeTextureName);
 }
 
 void EngineSmokeMan::InitHeavy(void) {
@@ -358,7 +358,7 @@ void EngineSmokeMan::InitHeavy(void) {
     e.sizeConst = 1.7f;
     e.angRamp = -0.75f;
     e.angConst = 1.0f;
-    heavy = CreateParticleSystem(&e, "heavy engine smoke", lbl_8055C880);
+    heavy = CreateParticleSystem(&e, "heavy engine smoke", gSmokeTextureName);
 }
 
 void EngineSmokeMan::InitFire(void) {
@@ -387,7 +387,7 @@ void EngineSmokeMan::InitFire(void) {
     e.sizeConst = 2.3f;
     e.angRamp = -0.75f;
     e.angConst = 1.0f;
-    fire = CreateParticleSystem(&e, "engine fire smoke", lbl_8055C880);
+    fire = CreateParticleSystem(&e, "engine fire smoke", gSmokeTextureName);
 }
 
 ExhaustSmokeMan::ExhaustSmokeMan(void) {
@@ -397,8 +397,8 @@ ExhaustSmokeMan::ExhaustSmokeMan(void) {
 }
 
 ExhaustSmokeMan::~ExhaustSmokeMan(void) {
-    fn_8028E398(dark);
-    fn_8028E398(light);
+    DestroyParticleSystem(dark);
+    DestroyParticleSystem(light);
 }
 
 void ExhaustSmokeMan::Reset(void) { Clear(); }
@@ -429,7 +429,7 @@ void ExhaustSmokeMan::Update(int i) {
 void ExhaustSmokeMan::Clear(void) {
     memset(cars, 0, sizeof(cars));
     ExhaustState* s = cars;
-    for (int i = 0; i < fn_80287B14(); i++, s++) {
+    for (int i = 0; i < GetEfxCarCount(); i++, s++) {
         s->count = GetEffectInfo(i)->nParts;
     }
 }
@@ -457,7 +457,7 @@ void ExhaustSmokeMan::InitLight(void) {
     e.alphaConst = 0.25f;
     e.sizeRamp = 0.4f;
     e.sizeConst = 0.1f;
-    light = CreateParticleSystem(&e, "light exhaust", lbl_8055C880);
+    light = CreateParticleSystem(&e, "light exhaust", gSmokeTextureName);
 }
 
 void ExhaustSmokeMan::InitDark(void) {
@@ -482,11 +482,11 @@ void ExhaustSmokeMan::InitDark(void) {
     e.alphaConst = 0.25f;
     e.sizeRamp = 1.5f;
     e.sizeConst = 0.15f;
-    dark = CreateParticleSystem(&e, "dark exhaust", lbl_8055C880);
+    dark = CreateParticleSystem(&e, "dark exhaust", gSmokeTextureName);
 }
 
 void ExhaustSmokeMan::Emit(void* e, int car, int part) {
-    const SmokeCar* c = fn_80287B24(car);
+    const SmokeCar* c = GetEfxCar(car);
     const VecMatrix* pt = fn_80288060(GetEffectInfo(car), part);
     Vec p;
     Vec d;
@@ -505,8 +505,8 @@ FireSmokeMan::FireSmokeMan(void) {
 }
 
 FireSmokeMan::~FireSmokeMan(void) {
-    fn_8028E398(large);
-    fn_8028E398(small);
+    DestroyParticleSystem(large);
+    DestroyParticleSystem(small);
 }
 
 void FireSmokeMan::InitSmall(void) {
@@ -535,7 +535,7 @@ void FireSmokeMan::InitSmall(void) {
     e.sizeConst = 0.75f;
     e.angRamp = -0.75f;
     e.angConst = 1.0f;
-    small = CreateParticleSystem(&e, "small fire smoke", lbl_8055C880);
+    small = CreateParticleSystem(&e, "small fire smoke", gSmokeTextureName);
 }
 
 void FireSmokeMan::InitLarge(void) {
@@ -564,7 +564,7 @@ void FireSmokeMan::InitLarge(void) {
     e.sizeConst = 3.0f;
     e.angRamp = -0.75f;
     e.angConst = 1.0f;
-    large = CreateParticleSystem(&e, "large fire smoke", lbl_8055C880);
+    large = CreateParticleSystem(&e, "large fire smoke", gSmokeTextureName);
 }
 
 RadiatorSmokeMan::RadiatorSmokeMan(void) {
@@ -576,11 +576,11 @@ RadiatorSmokeMan::RadiatorSmokeMan(void) {
 RadiatorSmokeMan::~RadiatorSmokeMan(void) {
     delete[] cars;
     cars = 0;
-    fn_8028E398(emitter);
+    DestroyParticleSystem(emitter);
 }
 
 void RadiatorSmokeMan::Reset(void) {
-    for (int i = 0; i < fn_80287B14(); i++) {
+    for (int i = 0; i < GetEfxCarCount(); i++) {
         cars[i].cur = 0;
     }
 }
@@ -588,7 +588,7 @@ void RadiatorSmokeMan::Reset(void) {
 void RadiatorSmokeMan::Update(int i, int state) {
     RadiatorCar* c = &cars[i];
     if (state == 3 && !c->cur && c->count > 0) {
-        c->cur = &c->pts[fn_80287B5C(c->count)];
+        c->cur = &c->pts[EfxRandomMod(c->count)];
         Emit(i);
     } else if (state != 3 && c->cur) {
         c->cur = 0;
@@ -623,13 +623,13 @@ void RadiatorSmokeMan::InitEmitter(void) {
     e.sizeConst = 0.25f;
     e.angRamp = -0.5f;
     e.angConst = 1.0f;
-    emitter = CreateParticleSystem(&e, "radiator smoke", lbl_8055C880);
+    emitter = CreateParticleSystem(&e, "radiator smoke", gSmokeTextureName);
 }
 
 void RadiatorSmokeMan::InitCars(void) {
     SmokeModel* model;
-    cars = new ("smoke car tab") RadiatorCar[fn_80287B14()];
-    for (int i = 0; i < fn_80287B14(); i++) {
+    cars = new ("smoke car tab") RadiatorCar[GetEfxCarCount()];
+    for (int i = 0; i < GetEfxCarCount(); i++) {
         model = GetEffectInfo(i);
         RadiatorCar* c = &cars[i];
         if (CheckEffectKeyExists(model, "radiator")) {
@@ -651,7 +651,7 @@ void RadiatorSmokeMan::InitCars(void) {
 RadiatorCar::RadiatorCar(void) {}
 
 void RadiatorSmokeMan::Emit(int i) {
-    const SmokeCar* c = fn_80287B24(i);
+    const SmokeCar* c = GetEfxCar(i);
     const RadiatorPoint* pt = cars[i].cur;
     Vec p;
     Vec d;

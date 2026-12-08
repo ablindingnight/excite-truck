@@ -32,49 +32,49 @@ struct ModeEntry {
 };
 
 extern "C" {
-int fn_802E2C20(void);
-void fn_80235380(u8* p);
+int GetMilliseconds(void);
+void gArtForget(u8* p);
 void fn_8020A5F8(f32 v);
 void ShowBootLogoLayout(const char* lyt);
-void fn_80214AF0(int s);
-void fn_80214A9C(int s);
-void fn_80214CB4(s32 a);
-void fn_80214B44(int i);
-void fn_80235380(u8* p);
-void fn_802C519C(u8* p);
-void fn_802328D4(u8* p);
+void UIShowGroup(int s);
+void UIHideGroup(int s);
+void UISetMenuIndex(s32 a);
+void UIDisableGroup(int i);
+void gArtForget(u8* p);
+void ReleaseImage(u8* p);
+void ReleaseGTextFont(u8* p);
 void fn_80127464(void);
-void fn_802E2D74(int ms);
+void BusyWaitMilliseconds(int ms);
 void fn_8020A634(void);
 int fn_8027B9EC(int i);
 int fn_8027B8C0(int a);
 int fn_8027B94C(int i);
-void fn_80214B94(int i);
-s32 fn_80214D04(void);
-int fn_802411D4(void);
-int fn_802E499C(u16* keys);
+void UIEnableGroup(int i);
+s32 UIGetMenuIndex(void);
+int AreFirstTwoControllersConnected(void);
+int MatchKeySequence(u16* keys);
 void fn_8020C918(int a);
 s32 fn_80221EA8(u8* p);
-int fn_802E8690(u8* p);
-f32 fn_80214D48(void);
-void fn_80214D50(int s);
-int fn_802C9A58(void);
-void fn_802168BC(int a);
-void fn_80214BE4(int i, int dx, int dy);
-void fn_802C942C(u32 color);
+int HasNunchuk(u8* p);
+f32 GetUIFrameTime(void);
+void PlayUISound(int s);
+int IsWidescreen(void);
+void SetWidgetWindowResult(int a);
+void UIMoveGroup(int i, int dx, int dy);
+void FillScreen(u32 color);
 int fn_8020A640(void);
 void fn_802ECEC0(void);
 void fn_802ECEC4(void);
 void DisplayThankYouScreen(void);
-u8* fn_80232578(const char* name);
+u8* gTextGetFont(const char* name);
 u8* gxGetImage(const char* name);
-u8* fn_8023512C(const char* art);
+u8* gArtGet(const char* art);
 }
 
 void operator delete(void* p);
 
 extern void* lbl_80343780[];
-extern "C" const ModeEntry lbl_802FA3B4[5];  // defined inside the extern "C" block below
+extern "C" const ModeEntry gMainMenuModes[5];  // defined inside the extern "C" block below
 extern s32 lbl_8055BEF0;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -99,8 +99,8 @@ inline void KioskLoadLog(void) { fn_802E317C("MenuShowKioskLoadIntoGame!"); }
 // A scrolling menu art widget that owns its image ("extruck.art").
 class MenuArt : public MenuState {
 public:
-    MenuArt(void) { image = fn_8023512C("extruck.art"); }
-    virtual ~MenuArt(void) { fn_80235380(image); }
+    MenuArt(void) { image = gArtGet("extruck.art"); }
+    virtual ~MenuArt(void) { gArtForget(image); }
     virtual void Enter(void);
     virtual void Update(void);
     virtual void Draw(void);
@@ -125,27 +125,27 @@ public:
 };
 
 extern "C" {
-int fn_802E4A10(void);
-const char* fn_80131234(const char* key);
+int GetLastKeyChannel(void);
+const char* GetLocalizedString(const char* key);
 
 // "Wrong controller type" warning, repeated while the bad controller stays connected.
 int DisplayControllerTypeWarning(void) {
-    int chan = fn_802E4A10();
+    int chan = GetLastKeyChannel();
     if (chan >= 0 && chan < 4) {
-        fn_80214A9C(0x1F);
-        while (fn_802E8690((u8*)chan)) {
+        UIHideGroup(0x1F);
+        while (HasNunchuk((u8*)chan)) {
             PadWait w(chan);
             MenuItem items[] = {
                 MenuItem(0, 5, &w, 0, 0),
-                MenuItem("title", fn_80131234("WARN:CAUTION_TITLE")),
-                MenuItem("message", fn_80131234("WARN:BAD_CONTROLLER_TYPE_MSG")),
+                MenuItem("title", GetLocalizedString("WARN:CAUTION_TITLE")),
+                MenuItem("message", GetLocalizedString("WARN:BAD_CONTROLLER_TYPE_MSG")),
                 MenuItem(lbl_804988F0),
             };
             MenuDesc desc = {"pop_warn.lyt", 0, 0, 0, 0};
             desc.items = items;
-            fn_802146BC(&desc, -999, -999, 1);
+            UIDoMappedDialog(&desc, -999, -999, 1);
         }
-        fn_80214AF0(0x1F);
+        UIShowGroup(0x1F);
     }
     return 1;
 }
@@ -154,10 +154,10 @@ int DisplayControllerTypeWarning(void) {
 
 
 
-char lbl_80498908[0x40];  // version text buffer
+char gKioskVersionText[0x40];  // version text buffer
 
 
-extern "C" const char* fn_8023E52C(int index);  // controls.cpp: name from the control-type string table
+extern "C" const char* GetControllerConfigName(int index);  // controls.cpp: name from the control-type string table
 
 // A read-only menu value: shows the string-table name of the int it points at; Prev/Next do nothing (vtable
 // lbl_803438C0). Its inline methods are emitted at the end of this unit (0x802494F8..0x8024958C).
@@ -165,7 +165,7 @@ class ValueLabel : public MenuWidget {
 public:
     ValueLabel(int* value) { this->value = value; }
     virtual ~ValueLabel(void) {}
-    virtual const char* Current(void) { return fn_8023E52C(*value); }
+    virtual const char* Current(void) { return GetControllerConfigName(*value); }
     virtual void Prev(void) {}
     virtual void Next(void) {}
 
@@ -185,12 +185,12 @@ struct PopWarnValue {
 PopWarnValue lbl_80498958;
 
 extern "C" {
-int fn_8024762C(void);
+int BlinkKioskGroup(void);
 
 /* Helper name unproven */
 static inline MenuItem KioskVersionItem(void) {
-    const CaptionContext context(sizeof(lbl_80498908));
-    return MenuItem(context, "version", lbl_80498908);
+    const CaptionContext context(sizeof(gKioskVersionText));
+    return MenuItem(context, "version", gKioskVersionText);
 }
 
 // Kiosk title screen: logo art and version text.
@@ -203,21 +203,21 @@ static inline void ShowKioskMenu(MenuArt& logo) {
         MenuItem(lbl_8055B860, 6, (const void*)DisplayControllerTypeWarning, -2, 13),
         MenuItem(lbl_804988F0),
     };
-    MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))fn_8024762C, 0, 0};
+    MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))BlinkKioskGroup, 0, 0};
     desc.items = items;
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-int fn_80246AE8(void) {
-    lbl_8055F25C = fn_802E2C20();
+int RunKioskMenu(void) {
+    lbl_8055F25C = GetMilliseconds();
     MenuArt logo;
-    lbl_80498908[0] = 0;
+    gKioskVersionText[0] = 0;
     ShowKioskMenu(logo);
     return 1;
 }
 
 
-void fn_80246CAC(f32 v) { fn_8020A5F8(v * lbl_8055F264); }
+void SetMenuMusicScale(f32 v) { fn_8020A5F8(v * lbl_8055F264); }
 
 
 // Timed menu widget (vtable lbl_803436C0): closes the menu after dur ms.
@@ -229,7 +229,7 @@ public:
         dur = ms;
         mode = m;
         fade = 0;
-        start = fn_802E2C20();
+        start = GetMilliseconds();
         kind = 1;
     }
     virtual ~MenuTimer(void) {}
@@ -270,7 +270,7 @@ void ShowBootLogoLayout(const char* lyt) {
     MenuDesc desc = {lyt, 0, 0, 0, 0};
     desc.items = items;
     fn_80216CA8();
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 
@@ -279,11 +279,11 @@ void ShowLegal(void) { ShowBootLogoLayout("dd_legal.lyt"); }
 
 void ShowDemoControls(void) { ShowBootLogoLayout("democtl.lyt"); }
 
-void fn_80246DE8(void) { ShowBootLogoLayout("LogoNint.lyt"); }
+void ShowNintendoLogo(void) { ShowBootLogoLayout("LogoNint.lyt"); }
 
 void fn_80246DF4(void) { ShowBootLogoLayout("LogoMnst.lyt"); }
 
-void fn_80246E00(void) { ShowBootLogoLayout("LogoDlby.lyt"); }
+void ShowDolbyLogo(void) { ShowBootLogoLayout("LogoDlby.lyt"); }
 
 // Not in the DOL (dead-stripped): the wrist strap notice. Its screen's table and destructor are what remain.
 void ShowWiiStrap(void) {
@@ -299,7 +299,7 @@ void ShowWiiStrap(void) {
     desc.unkC = 0;
     desc.unk10 = 0;
     fn_80216CA8();
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 }  // extern "C"
@@ -314,10 +314,10 @@ struct CupText {
         flags = 9;
         scale = 1.0f;
         f10 = 1.0f;
-        font = fn_80232578(name);
+        font = gTextGetFont(name);
     }
     ~CupText(void) {
-        fn_802328D4(font);
+        ReleaseGTextFont(font);
         font = 0;
     }
     u8* font;    // offset 0x0
@@ -329,9 +329,9 @@ struct CupText {
 
 extern "C" {
 
-f32 fn_80235EF0(u8* art, int part);
+f32 GetPictureWidth(u8* art, int part);
 void DrawArtPictureAtPosition(u8* art, int part, f32 x, f32 y, f32 z);
-void fn_802354A0(u8* set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
+void DrawArtPictureRect(u8* set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
 #ifdef __MWERKS__
 void DrawTextFormatted(CupText* st, f32 x, f32 y, const char* fmt, ...);
 #else
@@ -346,8 +346,8 @@ void DrawTextFormatted(CupText* st, const char* fmt, f32 x, f32 y, ...);
 class CupSelect : public MenuState {
 public:
     CupSelect(int s) {
-        tileSel = fn_8023512C("tile_cup_s.art");
-        tile = fn_8023512C("tile_cup.art");
+        tileSel = gArtGet("tile_cup_s.art");
+        tile = gArtGet("tile_cup.art");
         tracks = gxGetImage("e3_trks.img");
         text = new ("font") CupText("uifnt_o.gtx");
         text->scale = 0.7f;
@@ -358,9 +358,9 @@ public:
         pos = (f32)sel;
     }
     virtual ~CupSelect(void) {
-        fn_80235380(tileSel);
-        fn_80235380(tile);
-        fn_802C519C(tracks);
+        gArtForget(tileSel);
+        gArtForget(tile);
+        ReleaseImage(tracks);
         delete text;
     }
     // Two cup tiles side by side, the selected one lit; the row slides toward the selection.
@@ -369,8 +369,8 @@ public:
             f32 off = 300.0f * ((f32)i - pos) - 100.0f;
             bool cur = i == sel;
             u8* art = cur ? tileSel : tile;
-            DrawArtPictureAtPosition(art, 0, 200.0f + off - fn_80235EF0(art, 0), 100.0f, 0.0f);
-            fn_802354A0(tracks, 30.0f + off, 70.0f, 0.0f, 140.0f, 140.0f, i, cur ? 0xFFFFFF00 : 0xC0202020);
+            DrawArtPictureAtPosition(art, 0, 200.0f + off - GetPictureWidth(art, 0), 100.0f, 0.0f);
+            DrawArtPictureRect(tracks, 30.0f + off, 70.0f, 0.0f, 140.0f, 140.0f, i, cur ? 0xFFFFFF00 : 0xC0202020);
             CupText* tx = text;
             tx->color = cur ? 0xFFFFFF00 : 0xC0202020;
             DrawTextFormatted(text, 100.0f + off - 20.0f, -86.0f, i == 0 ? "FIJI" : "MEXICO");
@@ -406,7 +406,7 @@ int HandleE3TrackSelection(void) {
         };
         MenuDesc desc = {"e3_track.lyt", 0, 0, 0, 0};
         desc.items = items;
-        int ret = fn_802146BC(&desc, -999, -999, 1);
+        int ret = UIDoMappedDialog(&desc, -999, -999, 1);
         if (ret == -2) {
             r = w.sel;
         } else if (ret == -234) {
@@ -421,14 +421,14 @@ int HandleE3TrackSelection(void) {
 }
 
 
-void fn_80247174(void) {
+void FadeOutMenuMusic(void) {
     for (int i = 0; i < 50; i++) {
-        fn_80246CAC(1.0f - (f32)i / 49.0f);
+        SetMenuMusicScale(1.0f - (f32)i / 49.0f);
         fn_80127464();
-        fn_802E2D74(16);
+        BusyWaitMilliseconds(16);
     }
     fn_8020A634();
-    fn_80246CAC(1.0f);
+    SetMenuMusicScale(1.0f);
 }
 
 }  // extern "C"
@@ -436,11 +436,11 @@ void fn_80247174(void) {
 int GetNumTracks(void);
 
 extern "C" {
-f32 fn_8020A5F0(void);
-void fn_8023D704(int a);
+f32 GetMenuMusicVolume(void);
+void SetControllerConfig(int a);
 void fn_80129AFC(void);
 void ClearInputBuffer(void);
-void fn_8023D7CC(void);
+void ResetAllControls(void);
 int ShowKioskMenuScreen(void);
 int fn_80278A1C(const char* movie);
 void fn_8020C91C(int song);
@@ -454,29 +454,29 @@ extern "C" {
 // chosen demo track with its song.
 void HandleKioskAttractLoop(void) {
     if (!lbl_8055F268) {
-        lbl_8055F264 = fn_8020A5F0();
+        lbl_8055F264 = GetMenuMusicVolume();
         lbl_8055F268 = 1;
     }
     lbl_8055F260 = 1;
-    fn_8023D704(0);
+    SetControllerConfig(0);
     fn_80129AFC();
     ClearInputBuffer();
-    fn_8023D7CC();
+    ResetAllControls();
     int skip = 0;
     for (;;) {
         if (skip) {
             skip = 0;
         } else {
-            fn_80246DE8();
+            ShowNintendoLogo();
             fn_80246DF4();
-            fn_80246E00();
+            ShowDolbyLogo();
         }
         if (ShowKioskMenuScreen() == -234) {
             if (!fn_80278A1C("attract.avi")) {
                 skip = 1;
             }
             if (!skip) {
-                fn_80247174();
+                FadeOutMenuMusic();
             }
             continue;
         }
@@ -551,17 +551,17 @@ void fn_8024CFB4(void);
 void fn_8027DDCC(int a);
 void MenuDoChallengeMode(int a);
 void StartHeadToHeadMode(void);
-void fn_80214FD8(const char* title, const char* text);
-void fn_80239F74(void);
-void fn_802E6FBC(void);
+void ShowOkDialog(const char* title, const char* text);
+void ShowOptionsMenu(void);
+void MemCardSystemSave(void);
 void fn_80137C78(int n);
 void fn_80137C84(int pad, int slot);
 void RunPlayerRace(void);
 void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);
-void fn_80161DE4(void);
+void CompleteAllTutorials(void);
 void fn_8027DE6C(void);
-void fn_80263F30(int a, int b, int c);
+void ShowCredits(int a, int b, int c);
 int fn_8024CF54(void);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.
@@ -569,7 +569,7 @@ void MenuDoDemo(void) {
     lbl_8055F260 = 1;
     PlayMusicTrack();
     fn_802ECEC4();
-    while (fn_80246AE8()) {
+    while (RunKioskMenu()) {
         while (fn_8024CF54()) {
             ClearUnlockAll();
             int stay = 1;
@@ -600,32 +600,32 @@ void MenuDoDemo(void) {
                 case 8: {
                     FlagGuard guard;
                     StartHeadToHeadMode();
-                    if (!fn_802411D4()) {
+                    if (!AreFirstTwoControllersConnected()) {
                         static LocString sTitle("UIMain:VERSUS_MISSING_CONTROLLER_TITLE");
                         static LocString sText("UIMain:VERSUS_MISSING_CONTROLLER_TEXT");
                         sTitle.Update();
                         sText.Update();
-                        fn_80214FD8(sTitle.text, sText.text);
+                        ShowOkDialog(sTitle.text, sText.text);
                     }
                     break;
                 }
                 case 9:
-                    fn_80239F74();
+                    ShowOptionsMenu();
                     if (IdentIsSlotEmpty(IdentGetCurrentSlot())) {
-                        fn_802E6FBC();
+                        MemCardSystemSave();
                         stay = 0;
                     }
                     break;
                 case 10:
-                    fn_802E6FBC();
+                    MemCardSystemSave();
                     break;
                 case 11: {
                     FlagGuard guard;
                     SetPlayerName(IdentGetDefaultName(0), 0);
                     fn_80137C78(1);
                     int slot = IdentGetCurrentSlot();
-                    fn_80137C84(fn_802E4A10(), slot);
-                    SetInputChannel(fn_802E4A10());
+                    fn_80137C84(GetLastKeyChannel(), slot);
+                    SetInputChannel(GetLastKeyChannel());
                     RunPlayerRace();
                     break;
                 }
@@ -639,11 +639,11 @@ void MenuDoDemo(void) {
                     UnlockAll();
                     break;
                 case 14:
-                    fn_80161DE4();
+                    CompleteAllTutorials();
                     fn_8027DE6C();
                     break;
                 case 17:
-                    fn_80263F30(1, 1, 1);
+                    ShowCredits(1, 1, 1);
                     break;
                 case 15:
                     break;
@@ -671,7 +671,7 @@ u8* lbl_8055F278;
 extern "C" {
 
 // Not in the DOL (dead-stripped): other demo menu entries.
-void ShowUnavailable(void) { fn_80214FD8("Unavailable", "This option is not available in this demo."); }
+void ShowUnavailable(void) { ShowOkDialog("Unavailable", "This option is not available in this demo."); }
 
 int ShowTechDemo(void) {
     MenuDesc desc;  // filled field by field: retail keeps no .rodata initializer for this stripped menu
@@ -685,15 +685,15 @@ int ShowTechDemo(void) {
     desc.poll = 0;
     desc.unkC = 0;
     desc.unk10 = 0;
-    return fn_802146BC(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 void ShowHome(void) { ShowBootLogoLayout("home.lyt"); }
 
-void ShowNeedControllers(void) { fn_80214FD8(lbl_8055BAC0, "Please plug in more controllers for Multi-Player"); }
+void ShowNeedControllers(void) { ShowOkDialog(lbl_8055BAC0, "Please plug in more controllers for Multi-Player"); }
 
 int ShowMultiMenu(void) {
-    if (!fn_802411D4()) {
+    if (!AreFirstTwoControllersConnected()) {
         ShowNeedControllers();
         return -1;
     }
@@ -707,11 +707,11 @@ int ShowMultiMenu(void) {
     desc.poll = 0;
     desc.unkC = 0;
     desc.unk10 = 0;
-    return fn_802146BC(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 // Per-mode menu layouts: player count, layout, menu entries (the multiplayer modes all use main_2.lyt).
-const ModeEntry lbl_802FA3B4[5] = {
+const ModeEntry gMainMenuModes[5] = {
     {3, "main_2.lyt", 4},
     {0, "main_2.lyt", 1},
     {0, "main_2.lyt", 1},
@@ -721,11 +721,11 @@ const ModeEntry lbl_802FA3B4[5] = {
 
 int fn_80247624(void) { return lbl_8055F260; }
 
-int fn_8024762C(void) {
-    if (fn_802E2C20() % 1500 > 500) {
-        fn_80214AF0(1);
+int BlinkKioskGroup(void) {
+    if (GetMilliseconds() % 1500 > 500) {
+        UIShowGroup(1);
     } else {
-        fn_80214A9C(1);
+        UIHideGroup(1);
     }
     return 0;
 }
@@ -735,23 +735,23 @@ s32 lbl_8055BEAC = -1;
 s32 lbl_8055BEB0 = -1;
 s32 lbl_8055BEB4 = -1;
 void fn_8024768C(void) {
-    fn_80214CB4(lbl_8055BEAC);
-    for (int i = 1; i < lbl_802FA3B4[lbl_8055F26C].count; i++) {
-        fn_80214B44(i);
+    UISetMenuIndex(lbl_8055BEAC);
+    for (int i = 1; i < gMainMenuModes[lbl_8055F26C].count; i++) {
+        UIDisableGroup(i);
     }
-    fn_80214A9C(0x14);
+    UIHideGroup(0x14);
 }
 
 int fn_802476FC(void) {
     int ok = 0;
-    if (fn_802411D4() && lbl_8055F26C > 0) {
+    if (AreFirstTwoControllersConnected() && lbl_8055F26C > 0) {
         ok = 1;
     }
-    (ok ? fn_80214B94 : fn_80214B44)(4);
+    (ok ? UIEnableGroup : UIDisableGroup)(4);
     return 0;
 }
 
-void fn_80247768(void) { lbl_8055BEAC = fn_80214D04(); }
+void fn_80247768(void) { lbl_8055BEAC = UIGetMenuIndex(); }
 
 void fn_8024778C(void) {
     static s32 sLastMode = 6;
@@ -769,34 +769,34 @@ void fn_8024778C(void) {
             break;
         }
     }
-    fn_80214CB4(lbl_8055BEB0);
+    UISetMenuIndex(lbl_8055BEB0);
     switch (lbl_8055F26C) {
     case 1:
-        fn_80214B44(2);
-        fn_80214A9C(3);
+        UIDisableGroup(2);
+        UIHideGroup(3);
         break;
     case 2:
         if (fn_8027B8C0(1)) {
-            fn_80214B44(3);
+            UIDisableGroup(3);
         } else {
-            fn_80214A9C(3);
+            UIHideGroup(3);
         }
         break;
     }
     for (int i = 0; i < 3; i++) {
         if (!fn_8027B94C(i)) {
-            fn_80214A9C(i + 11);
+            UIHideGroup(i + 11);
         }
     }
 }
 
-void fn_80247880(void) { lbl_8055BEB0 = fn_80214D04(); }
+void StoreCareerDifficultyChoice(void) { lbl_8055BEB0 = UIGetMenuIndex(); }
 
 // Career difficulty menu.
 int DrawCareerDifficultyMenu(void) {
     MenuItem items[] = {
         MenuItem(lbl_8055BAC0, 8, (const void*)fn_8024778C, 0, 0),
-        MenuItem(lbl_8055BABC, 8, (const void*)fn_80247880, 1, 0),
+        MenuItem(lbl_8055BABC, 8, (const void*)StoreCareerDifficultyChoice, 1, 0),
         // Literal-pool offsets differ (0x10.. vs 0x2A0..) until the unit's earlier strings are literals too.
         MenuItem("career_0", 0, 0, 3, 0),
         MenuItem("career_1", 0, 0, 4, 0),
@@ -806,7 +806,7 @@ int DrawCareerDifficultyMenu(void) {
     };
     MenuDesc desc = {"excite_diff.lyt", 0, 0, 0, 0};
     desc.items = items;
-    return fn_802146BC(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 void fn_80247A0C(void) {
@@ -822,20 +822,20 @@ void fn_80247A0C(void) {
             break;
         }
     }
-    fn_80214CB4(lbl_8055BEB4);
+    UISetMenuIndex(lbl_8055BEB4);
     switch (sLastMode) {
     case 4:
-        fn_80214B44(2);
+        UIDisableGroup(2);
         break;
     }
     for (int i = 0; i < 2; i++) {
         if (!fn_8027B9EC(i)) {
-            fn_80214A9C(i + 11);
+            UIHideGroup(i + 11);
         }
     }
 }
 
-void fn_80247AAC(void) { lbl_8055BEB4 = fn_80214D04(); }
+void fn_80247AAC(void) { lbl_8055BEB4 = UIGetMenuIndex(); }
 
 // Challenge difficulty menu.
 s32 lbl_8055BEC0 = -1;
@@ -851,7 +851,7 @@ int CreateChallengeMenu(void) {
     };
     MenuDesc desc = {"chaldiff.lyt", 0, 0, 0, 0};
     desc.items = items;
-    return fn_802146BC(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 }  // extern "C"
@@ -891,16 +891,16 @@ public:
 int IsUnlockAll(void);
 
 extern "C" {
-int fn_80161D50(void);
-int fn_80161D14(void);
+int CountMandatoryChallenges(void);
+int GetTutorialLevel(void);
 int fn_8027DE68(int a);
 
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go
 // through their difficulty popups). Returns the chosen entry.
 int CalculateMenuOptions(void) {
     lbl_8055F26C = 0;
-    int n = fn_80161D50();
-    bool ok = fn_80161D14() > n;
+    int n = CountMandatoryChallenges();
+    bool ok = GetTutorialLevel() > n;
     if (ok) {
         lbl_8055F26C = 1;
         if (fn_8027DE68(0)) {
@@ -918,7 +918,7 @@ int CalculateMenuOptions(void) {
         lbl_8055F26C = 3;
         lbl_8055BEA8 = 5;
     }
-    const ModeEntry* mode = &lbl_802FA3B4[lbl_8055F26C];
+    const ModeEntry* mode = &gMainMenuModes[lbl_8055F26C];
     ModeList list;
     int x = fn_8027DE68(2);
     list.Add(11, !x && lbl_8055F26C >= 2);
@@ -960,7 +960,7 @@ int CalculateMenuOptions(void) {
             MenuDesc desc = {0, 0, (int (*)(int*))fn_802476FC, 0, 0};
             desc.layout = mode->lyt;
             desc.items = items;
-            r = fn_802146BC(&desc, -999, -999, 1);
+            r = UIDoMappedDialog(&desc, -999, -999, 1);
         }
         if (r == 3) {
             int d = DrawCareerDifficultyMenu();
@@ -1018,7 +1018,7 @@ extern "C" {
 
 // Attract-mode cursor drift: x eases in with a sway 1.5 s after lbl_8055F274; y follows a fixed curve over x.
 void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY) {
-    int ms = fn_802E2C20() - lbl_8055F274 - 1500;
+    int ms = GetMilliseconds() - lbl_8055F274 - 1500;
     f32 t = MIN(1.0f, (f32)ms / 1000.0f);
     t = MAX(t, 0.0f);
     f32 u = 1.0f - t;
@@ -1064,7 +1064,7 @@ void fn_80248398(void) {
 typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 
 extern "C" {
-void fn_80232B80(XformFn fn);
+void SetTextTransform(XformFn fn);
 void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY);
 
 // "Thank you" screen at the end of the demo: the logo drifts in, closes after 5 s.
@@ -1077,21 +1077,21 @@ void DisplayThankYouScreen(void) {
         MenuItem(0, 5, &t, 0, 0),
         MenuItem(lbl_804988F0),
     };
-    lbl_8055F274 = fn_802E2C20();
+    lbl_8055F274 = GetMilliseconds();
     lbl_8055F278 = (u8*)&logo;
     MenuDesc desc = {"thankyou.lyt", 0, 0, 0, 0};
     desc.items = items;
-    fn_80232B80(CalculateAttractModeCursorDrift);
-    fn_802146BC(&desc, -999, -999, 1);
-    fn_80232B80(0);
+    SetTextTransform(CalculateAttractModeCursorDrift);
+    UIDoMappedDialog(&desc, -999, -999, 1);
+    SetTextTransform(0);
     lbl_8055F278 = 0;
 }
 
 
-int fn_802485FC(void) {
+int CheckKioskKeys(void) {
     u16 keys[5] = {0x126, 0x128, 0x125, 0x127, 0};
-    if (fn_802E499C(keys)) {
-        fn_80246CAC(0.0f);
+    if (MatchKeySequence(keys)) {
+        SetMenuMusicScale(0.0f);
         fn_8020C918(1);
     }
     return 0;
@@ -1114,9 +1114,9 @@ int ShowKioskMenuScreen(void) {
         MenuItem(0, 5, &t, 0, 0),
         MenuItem(lbl_804988F0),
     };
-    MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))fn_802485FC, 0, 0};
+    MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))CheckKioskKeys, 0, 0};
     desc.items = items;
-    return fn_802146BC(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 }  // extern "C"
@@ -1135,7 +1135,7 @@ void MenuArt::Update(void) {
     } else {
         rate = 50;
     }
-    f32 dt = fn_80214D48();
+    f32 dt = GetUIFrameTime();
     scroll = scroll + (f32)rate * dt;
 }
 
@@ -1162,17 +1162,17 @@ extern "C" {
 
 void PadWait::Enter(void) {
     timer = 2.0f;
-    done = fn_802E8690((u8*)chan);
+    done = HasNunchuk((u8*)chan);
 }
 
 void PadWait::Update(void) {
-    done = fn_802E8690((u8*)chan);
+    done = HasNunchuk((u8*)chan);
     if (done) {
         timer = 2.0f;
-        fn_80214A9C(0x1E);
+        UIHideGroup(0x1E);
     } else {
-        timer -= fn_80214D48();
-        fn_80214AF0(0x1E);
+        timer -= GetUIFrameTime();
+        UIShowGroup(0x1E);
     }
     if (timer < __float_epsilon[0]) {
         Finish(0);
@@ -1189,7 +1189,7 @@ int PadWait::Key(int key) {
 
 // Black overlay fading out over the first and in over the last 500 ms.
 void MenuTimer::Draw(void) {
-    int t = fn_802E2C20() - start;
+    int t = GetMilliseconds() - start;
     f32 a = 0.0f;
     if (t < 500) {
         a = MAX(0.0f, 1.0f - (f32)t / 500.0f);
@@ -1204,21 +1204,21 @@ void MenuTimer::Draw(void) {
     int c = (int)(v < 0.0f ? v - 0.5f : 0.5f + v);
     c = MAX(c, 0);
     c = MIN(c, 255);
-    fn_802C942C((c << 24) | 0xFFFFFF);
+    FillScreen((c << 24) | 0xFFFFFF);
 }
 
 inline void MenuTimer::Update(void) {
     if (dur == 0 && kind == 1) {
         return;
     }
-    int now = fn_802E2C20();
+    int now = GetMilliseconds();
     if ((fade & kind) && fn_8020A640()) {
         int t = now - start;
         if (t > dur - 400) {
             f32 f = (f32)(dur - t) / FadeMilliseconds;
             f = MIN(1.0f, f);
             f = MAX(f, 0.0f);
-            fn_80246CAC(f);
+            SetMenuMusicScale(f);
         }
     }
     if (now > start + dur) {
@@ -1238,7 +1238,7 @@ inline void MenuTimer::Update(void) {
         }
         if ((fade & kind) && fn_8020A640()) {
             fn_8020A634();
-            fn_80246CAC(1.0f);
+            SetMenuMusicScale(1.0f);
         }
     }
 }
@@ -1248,7 +1248,7 @@ const f32 MenuTimer::FadeMilliseconds = 400.0f;
 // Every method from MenuTimer::Update to the end of the file is inline: retail emits them, in this order, after the
 // first vtable batch (Update sits between Draw and Key in .text while its "mdemo" string follows the tables).
 inline int MenuTimer::Key(int key) {
-    s32 now = fn_802E2C20();
+    s32 now = GetMilliseconds();
     s32 t0 = start;
     if (now < t0 + 750) {
         return 0;
@@ -1282,23 +1282,23 @@ inline int MenuTimer::Key(int key) {
 
 inline void StrapScreen::Enter(void) {
     left = 0;
-    start = fn_802E2C20();
-    if (fn_802C9A58()) {
-        fn_80214A9C(1);
+    start = GetMilliseconds();
+    if (IsWidescreen()) {
+        UIHideGroup(1);
     } else {
-        fn_80214A9C(2);
+        UIHideGroup(2);
     }
 }
 
 inline void StrapScreen::Update(void) {
-    if (!left && fn_802E2C20() - start >= 15000) {
-        fn_802168BC(-2);
+    if (!left && GetMilliseconds() - start >= 15000) {
+        SetWidgetWindowResult(-2);
     }
 }
 
 inline int StrapScreen::Key(int key) {
-    if (!left && fn_802E2C20() - start >= 1500) {
-        fn_802168BC(-2);
+    if (!left && GetMilliseconds() - start >= 1500) {
+        SetWidgetWindowResult(-2);
     }
     return 1;
 }
@@ -1307,18 +1307,18 @@ inline int CupSelect::Key(int key) {
     switch (key) {
     case 0x125:
         if (sel > 0) {
-            fn_80214D50(0);
+            PlayUISound(0);
             sel--;
         } else {
-            fn_80214D50(1);
+            PlayUISound(1);
         }
         break;
     case 0x127:
         if (sel + 1 < count) {
-            fn_80214D50(0);
+            PlayUISound(0);
             sel++;
         } else {
-            fn_80214D50(1);
+            PlayUISound(1);
         }
         break;
     }
@@ -1329,9 +1329,9 @@ inline void ModeList::Enter(void) {
     for (int i = 0; i < list.count; i++) {
         Entry* e = &list.data[i];
         if (e->on) {
-            fn_80214AF0(e->id);
+            UIShowGroup(e->id);
         } else {
-            fn_80214A9C(e->id);
+            UIHideGroup(e->id);
         }
     }
 }

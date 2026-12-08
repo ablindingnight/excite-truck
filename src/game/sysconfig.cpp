@@ -12,10 +12,10 @@ void fn_802E317C(const char* fmt, ...);  // panic
 ModuleTag lbl_80560038;
 u8 lbl_80560040;   // read
 s32 lbl_80560044;  // widescreen
-s32 lbl_80560048;  // sound mode
-bool lbl_8056004C;  // progressive
-bool lbl_8056004D;  // rumble
-f32 lbl_80560050;  // speaker volume
+s32 gConsoleSoundMode;  // sound mode
+bool gProgressiveMode;  // progressive
+bool gRumbleEnabled;  // rumble
+f32 gWpadSpeakerVolume;  // speaker volume
 
 extern "C" {
 
@@ -42,17 +42,17 @@ void InitializeSystemConfig(void) {
     }
     switch (SCGetSoundMode()) {
     case 0:
-        lbl_80560048 = 0;
+        gConsoleSoundMode = 0;
         break;
     case 1:
     default:
-        lbl_80560048 = 1;
+        gConsoleSoundMode = 1;
         break;
     case 2:
-        lbl_80560048 = 2;
+        gConsoleSoundMode = 2;
         break;
     }
-    lbl_8056004C = SCGetProgressiveMode() == 1;
+    gProgressiveMode = SCGetProgressiveMode() == 1;
     lbl_80560040 = 1;
     UpdateWpadSettings();
 }
@@ -60,18 +60,18 @@ void InitializeSystemConfig(void) {
 void fn_802E99A8(void) {}
 
 void UpdateWpadSettings(void) {
-    lbl_8056004D = SCGetWpadMotorMode() == 1;
-    lbl_80560050 = SCGetWpadSpeakerVolume() / 127.0f;
+    gRumbleEnabled = SCGetWpadMotorMode() == 1;
+    gWpadSpeakerVolume = SCGetWpadSpeakerVolume() / 127.0f;
 }
 
 s32 fn_802E9A0C(void) { return lbl_80560044; }
 
-s32 fn_802E9A14(void) { return lbl_80560048; }
+s32 GetConsoleSoundMode(void) { return gConsoleSoundMode; }
 
-int fn_802E9A1C(void) { return lbl_8056004C; }
+int IsProgressiveMode(void) { return gProgressiveMode; }
 
-bool fn_802E9A24(void) { return lbl_8056004D; }
+bool IsRumbleEnabled(void) { return gRumbleEnabled; }
 
-f32 fn_802E9A2C(void) { return lbl_80560050; }
+f32 GetWpadSpeakerVolume(void) { return gWpadSpeakerVolume; }
 
 }  // extern "C"

@@ -14,8 +14,8 @@ double cos(double x);
 double sqrt(double x);
 double acos(double x);
 double sin(double x);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_801E9DC4(s16* h);
+void DebugPrint(const char* fmt, ...);  // debug print
+void ResetGroundHint(s16* h);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -69,7 +69,7 @@ CollVolume::CollVolume(void) {
     desc = 0;
     Identity(&mtx);
     Transform();
-    fn_801E9DC4(hint);
+    ResetGroundHint(hint);
 }
 
 extern "C" void fn_80179D8C(CollVolume* v, s32 a) { v->a8 = a; }
@@ -85,7 +85,7 @@ void CollVolume::Init(BodyDesc* d) {
     type = d->kind;
     a4 = 0;
     Identity(&mtx);
-    fn_801E9DC4(hint);
+    ResetGroundHint(hint);
 }
 
 void CollVolume::Reset(void) {
@@ -96,7 +96,7 @@ void CollVolume::Reset(void) {
     }
     Transform();
     prev = world;
-    fn_801E9DC4(hint);
+    ResetGroundHint(hint);
 }
 
 // CollShape::vf28 (inline, game/collshape.h): retail keeps its weak copy here (0x80179EE4), this unit being the
@@ -386,7 +386,7 @@ void PhobStatic::Init(BodyDesc* d) {
         break;
     }
     default:
-        fn_802E30C8("Collision volume:  Not supported");
+        DebugPrint("Collision volume:  Not supported");
         break;
     }
 }

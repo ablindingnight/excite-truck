@@ -50,9 +50,9 @@ struct ProfTrace {
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-u32 fn_802E2C20(void);
-u64 fn_802E2C9C(void);
+void DebugPrint(const char* fmt, ...);  // debug print
+u32 GetMilliseconds(void);
+u64 GetMicroseconds(void);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 }
@@ -66,7 +66,7 @@ FixedArray<s32, 16> lbl_8041DEE0;
 struct ProfTraceBuffer {
     ProfTrace entries[3];
 } __attribute__((aligned(8)));
-ProfTraceBuffer lbl_8041DF30;
+ProfTraceBuffer gProfileTraceBuffer;
 
 u64 lbl_8055DF18;  // total time
 u64 lbl_8055DF20;  // last time
@@ -77,13 +77,13 @@ s32 lbl_8055DF34;
 s32 lbl_8055DF38;
 s32 lbl_8055DF3C;
 u32 lbl_8055DF40;  // frame start time
-s32 lbl_8055DF44;  // trace count
+s32 gProfileTraceCount;  // trace count
 
 extern "C" {
 
-void fn_80127968(void);
+void ProfUpdate(void);
 
-void fn_801274C8(void) {
+void ActivateProfTraces(void) {
     s32* p;
     for (int i = 0; (p = lbl_8041DEE0.GetFromEnd(i)) != 0; i++) {
         lbl_8041D790[*p].active = 1;
@@ -91,23 +91,23 @@ void fn_801274C8(void) {
 }
 
 // Stripped from ET; only their strings remain.
-void ProfAddCounter(const char* name) { fn_802E30C8("prof: out of custom counters (%s)", name); }
+void ProfAddCounter(const char* name) { DebugPrint("prof: out of custom counters (%s)", name); }
 
-void ProfAddCallback(const char* name) { fn_802E30C8("prof: out of room for callbacks (%s)", name); }
+void ProfAddCallback(const char* name) { DebugPrint("prof: out of room for callbacks (%s)", name); }
 
-void ProfRemoveCallback(const char* name) { fn_802E30C8("prof: can't remove callback %s", name); }
+void ProfRemoveCallback(const char* name) { DebugPrint("prof: can't remove callback %s", name); }
 
-void ProfReportHR(const char* name, s32 usec) { fn_802E30C8("hrprof: %7d usec avg for %s", usec, name); }
+void ProfReportHR(const char* name, s32 usec) { DebugPrint("hrprof: %7d usec avg for %s", usec, name); }
 
-void ProfBegin(const char* name) { fn_802E30C8("prof: out of profs for %s", name); }
+void ProfBegin(const char* name) { DebugPrint("prof: out of profs for %s", name); }
 
-void ProfRestartTrace(void) { fn_802E30C8("prof: restarting trace system!"); }
+void ProfRestartTrace(void) { DebugPrint("prof: restarting trace system!"); }
 
 int InitializeProfileData(void) {
     memset(lbl_8041D790, 0, sizeof(lbl_8041D790));
     memset(lbl_8041DC10, 0, sizeof(lbl_8041DC10));
-    fn_80127968();
-    RegisterBackgroundTask(fn_80127968, "ProfUpdate");
+    ProfUpdate();
+    RegisterBackgroundTask(ProfUpdate, "ProfUpdate");
     lbl_8055DF18 = 0;
     lbl_8055DF30 = 0;
     lbl_8055DF34 = 0;
@@ -115,21 +115,21 @@ int InitializeProfileData(void) {
 }
 
 void PrintProfileTraceList(void) {
-    RemoveBackgroundFunction(fn_80127968);
-    if (lbl_8055DF44) {
-        fn_802E30C8("=======================================================");
-        fn_802E30C8("prof: trace list %d", lbl_8055DF44);
-        for (int i = 0; i < lbl_8055DF44; i++) {
-            fn_802E30C8(" %08d : %8d : %s:%d", lbl_8041DF30.entries[i].time, lbl_8041DF30.entries[i + 1].time - lbl_8041DF30.entries[i].time,
-                        lbl_8041DF30.entries[i].file, lbl_8041DF30.entries[i].line);
+    RemoveBackgroundFunction(ProfUpdate);
+    if (gProfileTraceCount) {
+        DebugPrint("=======================================================");
+        DebugPrint("prof: trace list %d", gProfileTraceCount);
+        for (int i = 0; i < gProfileTraceCount; i++) {
+            DebugPrint(" %08d : %8d : %s:%d", gProfileTraceBuffer.entries[i].time, gProfileTraceBuffer.entries[i + 1].time - gProfileTraceBuffer.entries[i].time,
+                        gProfileTraceBuffer.entries[i].file, gProfileTraceBuffer.entries[i].line);
         }
-        fn_802E30C8("=======================================================");
+        DebugPrint("=======================================================");
     }
 }
 
 // Stripped from ET; only their strings remain.
 void ProfPrintLine(const char* indent, int width, const char* name, const char* label, f32 pct) {
-    fn_802E30C8("  %s%-*.*s  %32.32s %10.2f%%*", indent, width, width, name, label, pct);
+    DebugPrint("  %s%-*.*s  %32.32s %10.2f%%*", indent, width, width, name, label, pct);
 }
 
 const char* ProfGetName(int index) { return index < 0 ? "Not Profiled" : 0; }
@@ -161,7 +161,7 @@ void ResetProfileSlots(void) {
             *lbl_8041DC20[i].target = 0;
         }
     }
-    lbl_8055DF40 = fn_802E2C20();
+    lbl_8055DF40 = GetMilliseconds();
     for (int i = 0; i < 4; i++) {
         if (lbl_8041DC10[i]) {
             lbl_8041DC10[i](0);
@@ -169,12 +169,12 @@ void ResetProfileSlots(void) {
     }
 }
 
-void fn_80127930(void) {
+void ResetProf(void) {
     ResetProfileSlots();
-    fn_801274C8();
+    ActivateProfTraces();
 }
 
-u32 fn_80127954(void) { return fn_802E2C20(); }
+u32 fn_80127954(void) { return GetMilliseconds(); }
 
 void fn_80127958(void) {}
 
@@ -182,8 +182,8 @@ int fn_8012795C(int) { return 0; }
 
 void fn_80127964(void) {}
 
-void fn_80127968(void) {
-    u64 now = fn_802E2C9C();
+void ProfUpdate(void) {
+    u64 now = GetMicroseconds();
     lbl_8055DF18 += now - lbl_8055DF20;
     lbl_8055DF20 = now;
 }

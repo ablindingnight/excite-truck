@@ -15,19 +15,19 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strcpy(char* d, const char* s);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_8012C33C(const char* name);       // file exists
+int ResourceExists(const char* name);       // file exists
 int fn_802CAC28(const char* name, int a);  // load a texture
 void gxForgetTexture(int tex);
-int fn_80129D90(int seed, int lo, int hi);  // random int
-f32 fn_80214D48(void);                      // frame time
+int RandomIntInRange(int seed, int lo, int hi);  // random int
+f32 GetUIFrameTime(void);                      // frame time
 const Mat3* GetTopUIContext(void);              // camera
-void fn_801BFD34(ValVec3* out, const ValVec3* v, const Mat3* m);
-void fn_802C8B98(int tex, const PlainValMatrix* m);
+void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);
+void BeginTexturedDrawWithMatrix(int tex, const PlainValMatrix* m);
 void fn_802C8DB8(const void* verts, int nv, const u16* idx, int ni);
 void fn_802C8D74(void);
-u32 fn_80230B9C(int color);
+u32 ApplyTopUIAlpha(int color);
 }
 
 struct Background {
@@ -73,7 +73,7 @@ public:
 };
 static GBackStatic20 lbl_80497E28;
 UnkStatic7F lbl_8055F010;
-BackNode* lbl_8055F014;     // the backgrounds
+BackNode* gBackgroundTrackerList;     // the backgrounds
 Background lbl_80497E3C;    // the state of the last freed background
 
 extern "C" {
@@ -83,7 +83,7 @@ int CountBackNodes(void);
 void InitializeBackgroundMatrix(Background* bg);
 
 void InitializeBackgroundSystem(void) {
-    if (lbl_8055F014) {
+    if (gBackgroundTrackerList) {
         fn_802E317C("gBack system started twice.  Next time just call gBackBegin once.");
     }
     strcpy(lbl_80497E3C.name, "");
@@ -91,20 +91,20 @@ void InitializeBackgroundSystem(void) {
 
 void DeallocateBackgrounds(void) {
     if (CountBackNodes()) {
-        fn_802E30C8("gBack: Some backgrounds still set, deallocating now:");
-        BackNode* t = lbl_8055F014;
+        DebugPrint("gBack: Some backgrounds still set, deallocating now:");
+        BackNode* t = gBackgroundTrackerList;
         BackNode* n = t;
         while (t) {
             FreeBackground(n->bg);
             n = n->next;
             t = 0;
-            lbl_8055F014 = n;
+            gBackgroundTrackerList = n;
         }
     }
 }
 
 BackNode* FindBackgroundNodeByName(const char* name) {
-    for (BackNode* n = lbl_8055F014; n; n = n->next) {
+    for (BackNode* n = gBackgroundTrackerList; n; n = n->next) {
         if (!strcasecmp(n->bg->name, name)) {
             return n;
         }
@@ -114,12 +114,12 @@ BackNode* FindBackgroundNodeByName(const char* name) {
 
 void InitializeBackgroundTracker(Background* bg) {
     if (bg) {
-        BackNode* n = lbl_8055F014;
+        BackNode* n = gBackgroundTrackerList;
         if (!n) {
-            lbl_8055F014 = (BackNode*)operator new(sizeof(BackNode), "gBack tracker");
-            lbl_8055F014->bg = bg;
-            lbl_8055F014->refs = 1;
-            lbl_8055F014->next = 0;
+            gBackgroundTrackerList = (BackNode*)operator new(sizeof(BackNode), "gBack tracker");
+            gBackgroundTrackerList->bg = bg;
+            gBackgroundTrackerList->refs = 1;
+            gBackgroundTrackerList->next = 0;
             return;
         }
         while (n->next) {
@@ -186,12 +186,12 @@ Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s3
     }
     FindBackgroundNodeByName(tex);
     Background* bg = (Background*)operator new(sizeof(Background), "gBack");
-    if (fn_8012C33C(tex)) {
+    if (ResourceExists(tex)) {
         bg->tex = fn_802CAC28(tex, 0);
         bg->texScale = texScale;
     } else {
         bg->tex = -1;
-        fn_802E30C8("gBack: Texture %s not found for background.", tex);
+        DebugPrint("gBack: Texture %s not found for background.", tex);
         bg->texScale = 0;
     }
     strcpy(bg->name, tex);
@@ -216,7 +216,7 @@ Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s3
 
 void RemoveBackgroundNode(Background* bg) {
     BackNode* prev = 0;
-    BackNode* n = lbl_8055F014;
+    BackNode* n = gBackgroundTrackerList;
     while (n->bg != bg) {
         if (!n) {
             fn_802E317C("Asked to forget background %s that I don't remeber.", bg->name);
@@ -225,7 +225,7 @@ void RemoveBackgroundNode(Background* bg) {
         n = n->next;
     }
     if (!prev) {
-        lbl_8055F014 = n->next;
+        gBackgroundTrackerList = n->next;
     } else {
         prev->next = n->next;
     }
@@ -245,7 +245,7 @@ void FreeBackground(Background* bg) {
 // m in camera space.
 void TransformCameraSpaceMatrix(PlainValMatrix* out, const PlainValMatrix* m) {
     const Mat3* cam = GetTopUIContext();
-    fn_801BFD34(&out->origin, &m->origin, cam);
+    TransformPointByMtx(&out->origin, &m->origin, cam);
     Mat3Mul(&out->Mat(), &m->Mat(), cam);
 }
 
@@ -253,7 +253,7 @@ void TransformCameraSpaceMatrix(PlainValMatrix* out, const PlainValMatrix* m) {
 void DrawBackgroundLayer(Background* bg) {
     f32 scale = bg->texScale;
     f32 dist = bg->dist;
-    u32 color = fn_80230B9C(bg->tint);
+    u32 color = ApplyTopUIAlpha(bg->tint);
     f32 w = bg->width;
     f32 h = bg->height;
     UIVertex verts[4] __attribute__((aligned(16)));
@@ -267,7 +267,7 @@ void DrawBackgroundLayer(Background* bg) {
     const PlainValMatrix* in = &m;
     PlainValMatrix* out = &cm;
     TransformCameraSpaceMatrix(out, in);
-    fn_802C8B98(bg->tex, &cm);
+    BeginTexturedDrawWithMatrix(bg->tex, &cm);
     fn_802C8DB8(verts, 4, idx, 6);
     fn_802C8D74();
 }
@@ -275,7 +275,7 @@ void DrawBackgroundLayer(Background* bg) {
 static inline f32 Jitter(f32 amount) {
     f32 scale = 10000000.0f;
     int n = amount * scale;
-    return fn_80129D90(2, -n, n + 1) / scale;
+    return RandomIntInRange(2, -n, n + 1) / scale;
 }
 
 void UpdateBackgroundMotion(Background* bg) {
@@ -387,12 +387,12 @@ void InitializeBackgroundMatrix(Background* bg) {
 
 void UpdateBackgroundWidgets(Background* bg) {
     UpdateBackgroundMotion(bg);
-    UpdateBackgroundMatrix(bg, fn_80214D48());
+    UpdateBackgroundMatrix(bg, GetUIFrameTime());
 }
 
 int CountBackNodes(void) {
     int n = 0;
-    for (BackNode* p = lbl_8055F014; p; p = p->next) {
+    for (BackNode* p = gBackgroundTrackerList; p; p = p->next) {
         n++;
     }
     return n;

@@ -49,8 +49,8 @@ extern "C" {
 void fn_80236914(int, f32*, f32);
 void mrModelUnload(s32 h);
 void gxForgetTexture(u8* p);
-void fn_80214AF0(int s);
-void fn_80214A9C(int s);
+void UIShowGroup(int s);
+void UIHideGroup(int s);
 f32 PSVECDotProduct(const f32* a, const f32* b);
 double sqrt(double x);
 double sin(double x);
@@ -58,7 +58,7 @@ double sin(double x);
 
 const char* AchievementsGetLevelModel(int cat, int level);
 
-extern "C" int fn_801345D8(char* buf, int n, const char* fmt, ...);
+extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 
 #include "game/strcopy.h"
 
@@ -66,23 +66,23 @@ struct Words9 {
     u32 w[9];
 };
 
-extern UIObjects* lbl_8055F394;
-extern "C" UIObjects* fn_80258354(void);
+extern UIObjects* gAchievementViewObjects;
+extern "C" UIObjects* CreateUIObjects(void);
 extern bool lbl_8055F3A0;
 extern f32 lbl_8055F3A4;
 
 extern "C" {
 
 void LoadAchievementSounds(void) {
-    lbl_8055F394 = fn_80258354();
-    lbl_8055F394->AddSound("achieve_enter", "a_achieve.sfx", 0);
-    lbl_8055F394->AddSound("achieve_trophy", "a_trophy1.sfx", 0);
-    lbl_8055F394->AddSound("achieve_tally", "a_tally.sfx", 1);
+    gAchievementViewObjects = CreateUIObjects();
+    gAchievementViewObjects->AddSound("achieve_enter", "a_achieve.sfx", 0);
+    gAchievementViewObjects->AddSound("achieve_trophy", "a_trophy1.sfx", 0);
+    gAchievementViewObjects->AddSound("achieve_tally", "a_tally.sfx", 1);
 }
 
-void fn_802591D8(void) {
-    delete lbl_8055F394;
-    lbl_8055F394 = 0;
+void DeleteAchievementView(void) {
+    delete gAchievementViewObjects;
+    gAchievementViewObjects = 0;
 }
 
 u32 fn_8025921C(void) { return 0; }
@@ -94,7 +94,7 @@ struct AchCategoryRef {
     s32 category;
     const char* name;
 };
-AchCategoryRef lbl_80344EA0[7] = {
+AchCategoryRef gAchievementCategories[7] = {
     {1, "ach_1st.art"}, {2, "ach_aaa.art"}, {3, "ach_air.art"}, {4, "ach_trun.art"},
     {5, "ach_drft.art"}, {7, "ach_hits.art"}, {6, "ach_ring.art"},
 };
@@ -105,7 +105,7 @@ extern const char lbl_8055B860[8];  // ""
 s32 AchievementsGetLevelThreshold(int category, int level);
 extern "C" {
 u8* fn_802CAC28(const char* name, int a);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
 }
 
 // Trophy size per level.
@@ -114,7 +114,7 @@ struct TrophySizes {
 };
 
 extern const TrophySizes lbl_802FA628 = {0.75f, 0.8f, 0.85f, 0.95f, 1.0f};
-extern const MenuDesc lbl_802FA63C = {"ep_trophy.lyt", 0, 0, 0, 0};
+extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 
 // Item type 0x13 draws one of these. The all-pure interface's vtable (0x28 zero bytes) and IMenuState's (0x60) are what
 // follow the vtables below in .data, the same pattern as IMenuState/MenuState. Class names here are reconstructed.
@@ -157,8 +157,8 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void fn_80236954(const char* name);
 extern "C" void fn_80236958(const char* name);
-extern "C" f32 fn_80214D48(void);
-extern "C" void fn_802168BC(int);
+extern "C" f32 GetUIFrameTime(void);
+extern "C" void SetWidgetWindowResult(int);
 extern u8 lbl_8055F67C;     // demo: show every category one step ahead
 extern f32 lbl_8055F398;     // trophy spin angle
 extern f32 lbl_80498EAC[3];  // smoothed view direction
@@ -239,7 +239,7 @@ static inline void SetTrophy(AchievementTrophyModel* m, s32 cat, s32 level) {
         m->model[0] = 0;
     }
     if (level > 0) {
-        fn_801345D8(m->level, 0x14, "Level %d", level);
+        SafeSprintf(m->level, 0x14, "Level %d", level);
     } else {
         m->level[0] = 0;
     }
@@ -410,14 +410,14 @@ int DrawAchievementTrophyView(u8* p) {
         view.model[0] = 0;
     }
     if (level > 0) {
-        fn_801345D8(view.level, 20, "Level %d", level);
+        SafeSprintf(view.level, 20, "Level %d", level);
     } else {
         view.level[0] = 0;
     }
     view.shown = 1;
     char counts[32][5];
     for (int i = 1; i <= 5; i++) {
-        fn_801345D8(counts[i - 1], 0x20, "%d", AchievementsGetLevelThreshold(av->q.category, i));
+        SafeSprintf(counts[i - 1], 0x20, "%d", AchievementsGetLevelThreshold(av->q.category, i));
     }
     MenuItem items[] = {
         MenuItem(lbl_8055BAB8, 8, (const void*)fn_80259740, 2, 0),
@@ -425,7 +425,7 @@ int DrawAchievementTrophyView(u8* p) {
         MenuItem("trophy", 0x13, &view, 0, 0),
         MenuItem("trophy", ctl->text),
         MenuItem("achievement_title", AchievementsGetCategoryName(av->q.category)),
-        MenuItem("achievement_icon", lbl_80344EA0[av->index].name),
+        MenuItem("achievement_icon", gAchievementCategories[av->index].name),
         MenuItem("cnt1", counts[0]),
         MenuItem("cnt2", counts[1]),
         MenuItem("cnt3", counts[2]),
@@ -434,11 +434,11 @@ int DrawAchievementTrophyView(u8* p) {
         MenuItem(lbl_8055B860, 6, 0, -1, 27),
         MenuItem(lbl_80498E98),
     };
-    MenuDesc desc = lbl_802FA63C;
+    MenuDesc desc = gTrophyPopupMenu;
     desc.items = items;
     fn_802368E0();
     fn_80216CA8();
-    int r = fn_802146BC(&desc, -999, -999, 1);
+    int r = UIDoMappedDialog(&desc, -999, -999, 1);
     delete ctl;
     return r;
 }
@@ -464,7 +464,7 @@ static inline void TrophyViewShow(AchievementTrophyModel* v, AchView* row) {
         v->model[0] = 0;
     }
     if (lvl > 0) {
-        fn_801345D8(v->level, 20, "Level %d", lvl);
+        SafeSprintf(v->level, 20, "Level %d", lvl);
     } else {
         v->level[0] = 0;
     }
@@ -479,7 +479,7 @@ int AchievementsGetLevel(int category, s32 value);
 
 extern "C" {
 void fn_80236910(const char* name);
-const char* fn_80131234(const char* key);
+const char* GetLocalizedString(const char* key);
 
 // The achievement viewer for one row (with the level-up "new" effect while tallying): the trophy front and
 // back, the progress towards the next level and every category's level bar.
@@ -496,7 +496,7 @@ int RenderAchievementViewer(u8* p) {
     TrophyViewShow(&front, (AchView*)p);
     TrophyViewShow(&back, (AchView*)p);
     char toNext[0x20];
-    fn_801345D8(toNext, 0x20, "%d %s", av->q.best - av->q.value, fn_80131234("Achievements:UP") + 1);
+    SafeSprintf(toNext, 0x20, "%d %s", av->q.best - av->q.value, GetLocalizedString("Achievements:UP") + 1);
     s32 iconColor[7];
     s32 barColor[7];
     s32 levels[7];
@@ -508,7 +508,7 @@ int RenderAchievementViewer(u8* p) {
     out = levels;
     lp = levels;
     for (i = 0; i < 7; i++, out++, lp++) {
-        s32 category = lbl_80344EA0[i].category;
+        s32 category = gAchievementCategories[i].category;
         cat = category;
         if (cat == av->q.category) {
             iconColor[i] = 9;
@@ -536,7 +536,7 @@ int RenderAchievementViewer(u8* p) {
         MenuItem("trophy", (const char*)&frontFace.owner->modelName, NoCaption()),
         MenuItem("back_trophy", 0x13, &back, 0, 0),
         MenuItem("back_trophy", (const char*)&backFace.owner->modelName, NoCaption()),
-        MenuItem("achievement_icon", lbl_80344EA0[av->index].name, NoCaption()),
+        MenuItem("achievement_icon", gAchievementCategories[av->index].name, NoCaption()),
         MenuItem("achievement_title", AchievementsGetCategoryName(av->q.category), NoCaption()),
         MenuItem("achievement_value", (const char*)&av->valueText, NoCaption()),
         MenuItem("next_level_value", (const char*)&av->nextText, NoCaption()),
@@ -544,38 +544,38 @@ int RenderAchievementViewer(u8* p) {
         MenuItem("back_1", 0x14, &barColor[0], 0, 0),
         MenuItem("icon_1", 0x14, &iconColor[0], 0, 0),
         MenuItem("bars_1", 2, vals[0], 0, 0),
-        MenuItem("icon_1", lbl_80344EA0[0].name, NoCaption()),
-        MenuItem("title_1", AchievementsGetCategoryName(lbl_80344EA0[0].category), NoCaption()),
+        MenuItem("icon_1", gAchievementCategories[0].name, NoCaption()),
+        MenuItem("title_1", AchievementsGetCategoryName(gAchievementCategories[0].category), NoCaption()),
         MenuItem("back_2", 0x14, &barColor[1], 0, 0),
         MenuItem("icon_2", 0x14, &iconColor[1], 0, 0),
         MenuItem("bars_2", 2, vals[1], 0, 0),
-        MenuItem("icon_2", lbl_80344EA0[1].name, NoCaption()),
-        MenuItem("title_2", AchievementsGetCategoryName(lbl_80344EA0[1].category), NoCaption()),
+        MenuItem("icon_2", gAchievementCategories[1].name, NoCaption()),
+        MenuItem("title_2", AchievementsGetCategoryName(gAchievementCategories[1].category), NoCaption()),
         MenuItem("back_3", 0x14, &barColor[2], 0, 0),
         MenuItem("icon_3", 0x14, &iconColor[2], 0, 0),
         MenuItem("bars_3", 2, vals[2], 0, 0),
-        MenuItem("icon_3", lbl_80344EA0[2].name, NoCaption()),
-        MenuItem("title_3", AchievementsGetCategoryName(lbl_80344EA0[2].category), NoCaption()),
+        MenuItem("icon_3", gAchievementCategories[2].name, NoCaption()),
+        MenuItem("title_3", AchievementsGetCategoryName(gAchievementCategories[2].category), NoCaption()),
         MenuItem("back_4", 0x14, &barColor[3], 0, 0),
         MenuItem("icon_4", 0x14, &iconColor[3], 0, 0),
         MenuItem("bars_4", 2, vals[3], 0, 0),
-        MenuItem("icon_4", lbl_80344EA0[3].name, NoCaption()),
-        MenuItem("title_4", AchievementsGetCategoryName(lbl_80344EA0[3].category), NoCaption()),
+        MenuItem("icon_4", gAchievementCategories[3].name, NoCaption()),
+        MenuItem("title_4", AchievementsGetCategoryName(gAchievementCategories[3].category), NoCaption()),
         MenuItem("back_5", 0x14, &barColor[4], 0, 0),
         MenuItem("icon_5", 0x14, &iconColor[4], 0, 0),
         MenuItem("bars_5", 2, vals[4], 0, 0),
-        MenuItem("icon_5", lbl_80344EA0[4].name, NoCaption()),
-        MenuItem("title_5", AchievementsGetCategoryName(lbl_80344EA0[4].category), NoCaption()),
+        MenuItem("icon_5", gAchievementCategories[4].name, NoCaption()),
+        MenuItem("title_5", AchievementsGetCategoryName(gAchievementCategories[4].category), NoCaption()),
         MenuItem("back_6", 0x14, &barColor[5], 0, 0),
         MenuItem("icon_6", 0x14, &iconColor[5], 0, 0),
         MenuItem("bars_6", 2, vals[5], 0, 0),
-        MenuItem("icon_6", lbl_80344EA0[5].name, NoCaption()),
-        MenuItem("title_6", AchievementsGetCategoryName(lbl_80344EA0[5].category), NoCaption()),
+        MenuItem("icon_6", gAchievementCategories[5].name, NoCaption()),
+        MenuItem("title_6", AchievementsGetCategoryName(gAchievementCategories[5].category), NoCaption()),
         MenuItem("back_7", 0x14, &barColor[6], 0, 0),
         MenuItem("icon_7", 0x14, &iconColor[6], 0, 0),
         MenuItem("bars_7", 2, vals[6], 0, 0),
-        MenuItem("icon_7", lbl_80344EA0[6].name, NoCaption()),
-        MenuItem("title_7", AchievementsGetCategoryName(lbl_80344EA0[6].category), NoCaption()),
+        MenuItem("icon_7", gAchievementCategories[6].name, NoCaption()),
+        MenuItem("title_7", AchievementsGetCategoryName(gAchievementCategories[6].category), NoCaption()),
         MenuItem(lbl_80498E98),
     };
     MenuDesc desc = {av->counting ? "ep_achieve.lyt" : "ach_viewer.lyt", items, 0, 0, 0};
@@ -583,7 +583,7 @@ int RenderAchievementViewer(u8* p) {
     if (av->counting) {
         fn_80216CA8();
     }
-    int r = fn_802146BC(&desc, -999, -999, 1);
+    int r = UIDoMappedDialog(&desc, -999, -999, 1);
     int wait = 1;
     while (wait) {
         switch (r) {
@@ -606,7 +606,7 @@ int RenderAchievementViewer(u8* p) {
 
 extern "C" {
 void LoadAchievementSounds(void);
-void fn_802591D8(void);
+void DeleteAchievementView(void);
 int RenderAchievementViewer(u8* p);
 int DrawAchievementTrophyView(u8* p);
 void fn_802E317C(const char* fmt, ...);
@@ -625,15 +625,15 @@ void TallyRunAchievements(void) {
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
         for (; i < 7; i++) {
-            AchView v(i, lbl_80344EA0[i].category, lbl_80344EA0[i].category == 0 ? 500.0f : 12.0f);
+            AchView v(i, gAchievementCategories[i].category, gAchievementCategories[i].category == 0 ? 500.0f : 12.0f);
             v.counting = 1;
             if (v.q.best != v.q.value) {
-                lbl_8055F394->PlaySound("achieve_enter");
+                gAchievementViewObjects->PlaySound("achieve_enter");
                 RenderAchievementViewer((u8*)&v);
             }
         }
     }
-    fn_802591D8();
+    DeleteAchievementView();
 }
 
 // Browse run: left/right page through the categories until the player backs out.
@@ -646,7 +646,7 @@ void MenuDoAchievementsViewer(void) {
     int i = 0;
     int run = 1;
     while (run) {
-        AchView v(i, lbl_80344EA0[i].category, 0.0f);
+        AchView v(i, gAchievementCategories[i].category, 0.0f);
         v.counting = 0;
         int r = RenderAchievementViewer((u8*)&v);
         switch (r) {
@@ -668,7 +668,7 @@ void MenuDoAchievementsViewer(void) {
             break;
         }
     }
-    fn_802591D8();
+    DeleteAchievementView();
 }
 
 }  // extern "C"
@@ -709,8 +709,8 @@ static inline void CatName(const char* s, int n, char* d) {
 
 extern "C" {
 char* strrchr(const char* s, int c);
-int fn_8012C33C(const char* name);
-s32 fn_802C6FC0(const char* name, int a, int b);
+int ResourceExists(const char* name);
+s32 mrModelLoad(const char* name, int a, int b);
 }
 
 // Loads the trophy model "*uiaction.res/<name>.mo0" (replacing the old one) and resets its rotation.
@@ -728,8 +728,8 @@ inline void AchievementTrophyModel::Load(const char* name) {
             *dot = 0;
         }
         CatName(".mo0", 64, buf);
-        if (fn_8012C33C(buf)) {
-            handle = fn_802C6FC0(buf, 0, 0);
+        if (ResourceExists(buf)) {
+            handle = mrModelLoad(buf, 0, 0);
         }
     }
     IDENTITY(rot);
@@ -762,8 +762,8 @@ void fn_801BFEBC(f32* v, f32 x, f32 y, f32 z);
 void fn_801F3198(f32* v);
 f32 GetAbsoluteValue(f32 x);
 void CalculateVectorCrossProduct(f32* out, const f32* a, const f32* b);
-Mat3* fn_802C86DC(void);
-inline void fn_8025AD3C(f32* out, const f32* a, const f32* b, f32 t);
+Mat3* GetCameraMatrix(void);
+inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t);
 inline f32 fn_8025AD88(const f32* a, const f32* b);
 inline void fn_8025AD8C(u8* self, f32* out, const f32* a, const f32* b, f32 t);
 inline f32 fn_8025ADF4(f32 x);
@@ -813,7 +813,7 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         CalculateVectorCrossProduct(&c.x, &side.x, &rot[3]);
         CalculateVectorCrossProduct(&a.x, &rot[3], &c.x);
         CalculateVectorCrossProduct(&b.x, &rot[3], &fwd.x);
-        fn_8025AD3C(r, &a.x, &b.x, Remap(0.707f, 0.996f, 0.0f, 1.0f, tilt));
+        LerpVec3(r, &a.x, &b.x, Remap(0.707f, 0.996f, 0.0f, 1.0f, tilt));
         CalculateVectorCrossProduct(&rot[6], r, &rot[3]);
         fn_801F3198(&rot[6]);
         CalculateVectorCrossProduct(rot, &rot[3], &rot[6]);
@@ -825,7 +825,7 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
     Mat3 spin;
     Mat3RotY(&spin, lbl_8055F398);
     Mat3Mul((Mat3*)rot, &spin, (Mat3*)rot);
-    Mat3Mul((Mat3*)rot, (Mat3*)rot, fn_802C86DC());
+    Mat3Mul((Mat3*)rot, (Mat3*)rot, GetCameraMatrix());
 }
 
 static inline void SetVec3(f32* v, f32 x, f32 y, f32 z) {
@@ -834,7 +834,7 @@ static inline void SetVec3(f32* v, f32 x, f32 y, f32 z) {
     v[2] = z;
 }
 extern "C" {
-inline void fn_8025AD3C(f32* out, const f32* a, const f32* b, f32 t) {
+inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t) {
     SetVec3(out, LerpF(a[0], b[0], t), LerpF(a[1], b[1], t), LerpF(a[2], b[2], t));
 }
 
@@ -859,7 +859,7 @@ static inline f32 DegToRad(f32 d) { return d * 3.1415927f / 180.0f; }
 ModuleTag lbl_8055F388;
 UnkStatic123s lbl_80498E98;
 UnkStatic7F lbl_8055F390;
-UIObjects* lbl_8055F394;
+UIObjects* gAchievementViewObjects;
 f32 lbl_8055F398;
 extern const f32 lbl_8055F39C = DegToRad(15.0f);  // trophy view field of view
 bool lbl_8055F3A0;
@@ -869,23 +869,23 @@ f32 lbl_80498EAC[3];
 extern "C" {
 inline u8* fn_8025B134(u8* p);
 inline void fn_8025B0E8(Words9* d, const Words9* s);
-inline f32 fn_8025B0A8(f32* r);
+inline f32 GetRangeMidpoint(f32* r);
 inline f32 fn_8025B0C4(f32 x);
 u8* GetTopUIContext(void);
 void fn_80144D80(Mat3* m, f32 x, f32 y, f32 z);
-void fn_802C77F0(s32 model, f32* bounds);
-void fn_801C2B9C(f32* out, const f32* pos, const f32* dir, f32 d);
-void fn_801E67B4(f32* out, const f32* v, const u8* m);
-void fn_801C0E60(f32* out, const f32* a, const f32* b);
-void fn_801BFE7C(f32* out, const f32* a, const f32* b);
-void fn_802E30C8(const char* fmt, ...);
-u32 fn_802C9950(u32 c);
+void GetModelBox(s32 model, f32* bounds);
+void AddScaledVec3(f32* out, const f32* pos, const f32* dir, f32 d);
+void RotateBoneVector(f32* out, const f32* v, const u8* m);
+void SubtractVec3(f32* out, const f32* a, const f32* b);
+void AddVec3(f32* out, const f32* a, const f32* b);
+void DebugPrint(const char* fmt, ...);
+u32 SetRenderAmbientColor(u32 c);
 u32 fn_802C9994(u32 c);
-f32 fn_802C99E8(f32 v);
-ValVec3* fn_802C9A40(void);
-void fn_802C9A1C(const ValVec3* d);
+f32 SetRenderLightScale(f32 v);
+ValVec3* GetLightDirection(void);
+void SetRenderLightDirection(const ValVec3* d);
 void fn_802D7554(int on);
-void* fn_802CA294(s32 tex);
+void* GetGxTexture(s32 tex);
 void LoadEnvironmentMapTexture(void*);
 void fn_802C744C(s32 model, u8* m);
 
@@ -901,22 +901,22 @@ inline void AchievementTrophyModel::Place(void) {
     u8* cam = GetTopUIContext();
     fn_80144D80(&scale, F32(cam, 0x38), F32(cam, 0x38), F32(cam, 0x38));
     Mat3Mul((Mat3*)xform, (Mat3*)xform, &scale);
-    fn_802C77F0(handle, bounds);
+    GetModelBox(handle, bounds);
     TrophySizes sizes = lbl_802FA628;
     int level = levelNum;
     if (level <= 0) {
-        fn_802E30C8("AchievementTrophyModel: bad level value %d", level);
+        DebugPrint("AchievementTrophyModel: bad level value %d", level);
     } else {
         f32 r = 4.3f * sizes.s[level - 1] / 2.0f;
         f32 d = r / fn_8025B0C4(0.5f * lbl_8055F39C);
         f32 nearD = 0.1f + r;
-        u8* m = (u8*)fn_802C86DC();
-        fn_801C2B9C(&xform[9], (f32*)(m + 0x24), (f32*)(m + 0x18), Max(d, nearD));
+        u8* m = (u8*)GetCameraMatrix();
+        AddScaledVec3(&xform[9], (f32*)(m + 0x24), (f32*)(m + 0x18), Max(d, nearD));
         Vec3Storage c;
-        fn_801BFEBC(&c.x, fn_8025B0A8(bounds), fn_8025B0A8(bounds + 2), fn_8025B0A8(bounds + 4));
-        fn_801E67B4(&c.x, &c.x, (u8*)xform);
-        fn_801C0E60(&xform[9], &xform[9], &c.x);
-        fn_801BFE7C(&xform[9], &xform[9], (f32*)(cam + 0x24));
+        fn_801BFEBC(&c.x, GetRangeMidpoint(bounds), GetRangeMidpoint(bounds + 2), GetRangeMidpoint(bounds + 4));
+        RotateBoneVector(&c.x, &c.x, (u8*)xform);
+        SubtractVec3(&xform[9], &xform[9], &c.x);
+        AddVec3(&xform[9], &xform[9], (f32*)(cam + 0x24));
     }
 }
 
@@ -930,25 +930,25 @@ inline void AchievementTrophyModel::Draw(void) {
     dir.x = 0.2f;
     dir.y = -0.7f;
     dir.z = 0.7f;
-    u32 oldAmb = fn_802C9950(0xFF646464);
+    u32 oldAmb = SetRenderAmbientColor(0xFF646464);
     u32 oldDiff = fn_802C9994(0xFFB4B4B4);
-    f32 oldSpec = fn_802C99E8(1.0f);
-    ValVec3 saved = *fn_802C9A40();
-    fn_802C9A1C(&dir);
+    f32 oldSpec = SetRenderLightScale(1.0f);
+    ValVec3 saved = *GetLightDirection();
+    SetRenderLightDirection(&dir);
     fn_802D7554(1);
-    LoadEnvironmentMapTexture(fn_802CA294((s32)env));
+    LoadEnvironmentMapTexture(GetGxTexture((s32)env));
     Perspective persp(0.1f, 100.0f, lbl_8055F39C);
     fn_802C744C(handle, (u8*)xform);
     fn_802D7554(0);
-    fn_802C9A1C(&saved);
-    fn_802C99E8(oldSpec);
+    SetRenderLightDirection(&saved);
+    SetRenderLightScale(oldSpec);
     fn_802C9994(oldDiff);
-    fn_802C9950(oldAmb);
+    SetRenderAmbientColor(oldAmb);
 }
 
 extern "C" {
 static inline f32 ScaleRange(f32 x, f32 scale) { return x * scale; }
-inline f32 fn_8025B0A8(f32* r) {
+inline f32 GetRangeMidpoint(f32* r) {
     f32 d = r[1] - r[0];
     f32 out = r[0];
     out += ScaleRange(d, 0.5f);
@@ -967,28 +967,28 @@ inline void TrophyController::Enter(void) {
     s32 lvl = level;
     shownLevel = lvl;
     SetTrophy(view, category, lvl);
-    fn_801345D8(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
+    SafeSprintf(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
 }
 
 inline void TrophyController::Update(void) {
     for (int i = 1; i <= 5; i++) {
         if (shownLevel == i) {
-            fn_80214AF0(i + 5);
+            UIShowGroup(i + 5);
         } else {
-            fn_80214A9C(i + 5);
+            UIHideGroup(i + 5);
         }
         if (i <= level) {
-            fn_80214AF0(i);
-            fn_80214A9C(i + 10);
+            UIShowGroup(i);
+            UIHideGroup(i + 10);
         } else {
-            fn_80214AF0(i + 10);
-            fn_80214A9C(i);
+            UIShowGroup(i + 10);
+            UIHideGroup(i);
         }
     }
 }
 
-extern "C" void fn_80216D28(void);
-extern "C" void fn_80214D50(int s);
+extern "C" void SuppressKeySound(void);
+extern "C" void PlayUISound(int s);
 
 static inline int MaxI(int a, int b) { return a > b ? a : b; }
 static inline int MinI(int a, int b) { return a < b ? a : b; }
@@ -1001,10 +1001,10 @@ static inline void StepLevel(u8* p, int d) {
     tc->shownLevel = MinI(MaxI(tc->shownLevel, 1), tc->level);
     if (old != tc->shownLevel) {
         SetTrophy(tc->view, tc->category, tc->shownLevel);
-        fn_801345D8((char*)&tc->text, 0x50, "%s", AchievementsGetLevelModel(tc->category, tc->shownLevel));
+        SafeSprintf((char*)&tc->text, 0x50, "%s", AchievementsGetLevelModel(tc->category, tc->shownLevel));
     } else {
-        fn_80216D28();
-        fn_80214D50(1);
+        SuppressKeySound();
+        PlayUISound(1);
     }
 }
 
@@ -1027,11 +1027,11 @@ inline void AchView::Enter(void) {
     closing = 0;
     result = -1000;
     if (counting) {
-        lbl_8055F394->SetSoundVolume("achieve_tally", 0.0f);
-        lbl_8055F394->PlaySound("achieve_tally");
+        gAchievementViewObjects->SetSoundVolume("achieve_tally", 0.0f);
+        gAchievementViewObjects->PlaySound("achieve_tally");
     }
-    fn_80214A9C(0x10);
-    fn_80214A9C(0xD);
+    UIHideGroup(0x10);
+    UIHideGroup(0xD);
     previousModelName.CopyFrom(modelName);
 }
 
@@ -1045,56 +1045,56 @@ inline void AchView::Update(void) {
         previousModelName.CopyFrom(modelName);
     }
     if (lbl_8055F3A0 && tally >= 0.8f) {
-        f32 next = shown + tallyRate * fn_80214D48();
+        f32 next = shown + tallyRate * GetUIFrameTime();
         f32 best = q.best;
         shown = best < next ? best : next;
     }
     u8 wasStarted = started;
     started = (s32)(shown + __float_epsilon[0]) < q.best;
-    tally += fn_80214D48();
+    tally += GetUIFrameTime();
     if (started) {
         f32 x = lbl_8055F3A4;
         f32 vol = 1.0f < x ? 1.0f : x;
-        lbl_8055F394->SetSoundVolume("achieve_tally", vol);
+        gAchievementViewObjects->SetSoundVolume("achieve_tally", vol);
     } else if (wasStarted) {
-        lbl_8055F394->StopSound("achieve_tally");
+        gAchievementViewObjects->StopSound("achieve_tally");
         if (counting && levelUp) {
-            lbl_8055F394->PlaySound("achieve_trophy");
-            fn_80214AF0(0x10);
+            gAchievementViewObjects->PlaySound("achieve_trophy");
+            UIShowGroup(0x10);
             tally = 0.0f;
         }
     }
     if (closing) {
         fn_80236958("trophy_present");
-        fn_802168BC(result);
+        SetWidgetWindowResult(result);
     }
     ShowValue();
     if (level >= AchievementsGetLevelCount(q.category)) {
-        fn_80214AF0(0x15);
-        fn_80214A9C(0x14);
+        UIShowGroup(0x15);
+        UIHideGroup(0x14);
     } else {
-        fn_80214AF0(0x14);
-        fn_80214A9C(0x15);
+        UIShowGroup(0x14);
+        UIHideGroup(0x15);
     }
     if (level == 0 || counting) {
-        fn_80214A9C(0xF);
+        UIHideGroup(0xF);
     } else {
-        fn_80214AF0(0xF);
+        UIShowGroup(0xF);
     }
     if (counting) {
-        fn_80214A9C(0xE);
+        UIHideGroup(0xE);
     } else {
-        fn_80214AF0(0xE);
+        UIShowGroup(0xE);
     }
     if (level < 2 || counting) {
-        fn_80214A9C(0x11);
+        UIHideGroup(0x11);
     } else {
-        fn_80214AF0(0x11);
+        UIShowGroup(0x11);
     }
     if (started || Flashing()) {
-        fn_80214A9C(0xD);
+        UIHideGroup(0xD);
     } else {
-        fn_80214AF0(0xD);
+        UIShowGroup(0xD);
     }
 }
 
@@ -1102,7 +1102,7 @@ extern "C" void fn_80216CA8(void);
 
 inline int AchView::Key(int key) {
     if (started || Flashing()) {
-        fn_80216D28();
+        SuppressKeySound();
     }
     switch (key) {
     case 0xD:
@@ -1117,7 +1117,7 @@ inline int AchView::Key(int key) {
             result = 3;
             closing = 1;
         } else {
-            fn_80214D50(1);
+            PlayUISound(1);
             return 0;
         }
         break;

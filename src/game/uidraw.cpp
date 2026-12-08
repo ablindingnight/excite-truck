@@ -19,42 +19,42 @@ void UIContextBegin(void);
 void UIContextEnd(void);
 
 extern "C" {
-void fn_80129C64(int a);
+void ResetRandomGenerator(int a);
 UIContext* CreateUIContext(const UIXform* xf, f32 alpha = 1.0f);
 
 
 
 void InitializeFontSystem(void);
-void fn_802324D8(void);
+void FreeFontTracker(void);
 void InitializeBackgroundSystem(void);
 void DeallocateBackgrounds(void);
-void fn_802365D8(void);
-void fn_80236728(void);
+void ResetGTime(void);
+void InitUiAnime(void);
 void fn_80236774(void);
 
 
 
 
-void fn_802C8B98(s32 tex, const void* m);
+void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
 void fn_802C8DB8(UIVertex* v, int nv, const u16* idx, int ni);
 void fn_802C8D74(void);
 void fn_802C87B4(int x, int y, int w, int h);
 void fn_802C88BC(int a);
-void fn_802C8530(void);
-void fn_802C8638(const void* m);
+void BeginRenderFrame(void);
+void SetRenderCamera(const void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void fn_802C855C(void);
-void fn_802C2B48(void);
+void FinishVideoFrame(void);
 int fn_802C9A68(void);
-int fn_802C9A60(void);
-int fn_802C9A58(void);
-s32 fn_802E2C20(void);  // milliseconds
+int IsLetterbox(void);
+int IsWidescreen(void);
+s32 GetMilliseconds(void);  // milliseconds
 f32 CalculateTimeDelta(void);  // seconds
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
-extern s32 lbl_8055FB9C;  // layout width
-extern s32 lbl_8055FBA0;  // layout height
-extern f32 lbl_8055D020;  // aspect
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
+extern s32 gLayoutWidth;  // layout width
+extern s32 gLayoutHeight;  // layout height
+extern f32 gWidescreenScale;  // aspect
 }
 
 ModuleTag lbl_8055F018;
@@ -68,12 +68,12 @@ u8 lbl_8055B998 = 1;      // pulsing enabled
 
 extern "C" {
 
-void fn_80230C9C(f32* a, f32* b, f32 lo, f32 hi, f32 range);
-void fn_80231380(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-u32 fn_80230B9C(u32 color);
+void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range);
+void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
+u32 ApplyTopUIAlpha(u32 color);
 
 void InitializeUIDrawingContext(void) {
-    fn_80129C64(2);
+    ResetRandomGenerator(2);
     UIContextBegin();
     UIXform xf;
     xf.basis.m[0][0] = 1.0f;
@@ -92,9 +92,9 @@ void InitializeUIDrawingContext(void) {
     AppendNodeToUIList(lbl_8055F028);
     InitializeFontSystem();
     InitializeBackgroundSystem();
-    fn_8023509C();
-    fn_802365D8();
-    fn_80236728();
+    gArtStartCheck();
+    ResetGTime();
+    InitUiAnime();
 }
 
 void CleanupUIResources(void) {
@@ -103,7 +103,7 @@ void CleanupUIResources(void) {
     fn_80236774();
     HandleArtCleanup();
     DeallocateBackgrounds();
-    fn_802324D8();
+    FreeFontTracker();
     UIContextEnd();
 }
 
@@ -127,8 +127,8 @@ void DrawAnimatedWidget(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h,
     f32 r = 320.0f;
     f32 b = -240.0f;
     f32 tp = 240.0f;
-    fn_802C8B98(-1, GetTopUIContext());
-    color = fn_80230B9C(color);
+    BeginTexturedDrawWithMatrix(-1, GetTopUIContext());
+    color = ApplyTopUIAlpha(color);
     if (flags & 8) {
         l -= margin;
         r += margin;
@@ -136,8 +136,8 @@ void DrawAnimatedWidget(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h,
         tp += margin;
     }
     if ((flags & 8) || (flags & 16)) {
-        fn_80230C9C(&x0, &x1, l, r, -l + r);
-        fn_80230C9C(&y0, &y1, b, tp, -b + tp);
+        WrapPairToRange(&x0, &x1, l, r, -l + r);
+        WrapPairToRange(&y0, &y1, b, tp, -b + tp);
         f32 wx0 = -1.0f;
         f32 wx1 = wx0;
         f32 wy0 = wx0;
@@ -171,24 +171,24 @@ void DrawAnimatedWidget(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h,
             }
         }
         UIVertex v[4] __attribute__((aligned(16)));
-        fn_80231380(&v[0], color, wx0, wy0, z, 0.0f, 0.0f);
-        fn_80231380(&v[1], color, wx1, wy0, z, 1.0f, 0.0f);
-        fn_80231380(&v[2], color, wx0, wy1, z, 0.0f, 1.0f);
-        fn_80231380(&v[3], color, wx1, wy1, z, 1.0f, 1.0f);
+        SetUIVertex(&v[0], color, wx0, wy0, z, 0.0f, 0.0f);
+        SetUIVertex(&v[1], color, wx1, wy0, z, 1.0f, 0.0f);
+        SetUIVertex(&v[2], color, wx0, wy1, z, 0.0f, 1.0f);
+        SetUIVertex(&v[3], color, wx1, wy1, z, 1.0f, 1.0f);
         u16 idx[6] = {0, 3, 1, 0, 2, 3};
         fn_802C8DB8(v, 4, idx, 6);
     }
     UIVertex v[4] __attribute__((aligned(16)));
-    fn_80231380(&v[0], color, x0, y0, z, 0.0f, 0.0f);
-    fn_80231380(&v[1], color, x1, y0, z, 1.0f, 0.0f);
-    fn_80231380(&v[2], color, x0, y1, z, 0.0f, 1.0f);
-    fn_80231380(&v[3], color, x1, y1, z, 1.0f, 1.0f);
+    SetUIVertex(&v[0], color, x0, y0, z, 0.0f, 0.0f);
+    SetUIVertex(&v[1], color, x1, y0, z, 1.0f, 0.0f);
+    SetUIVertex(&v[2], color, x0, y1, z, 0.0f, 1.0f);
+    SetUIVertex(&v[3], color, x1, y1, z, 1.0f, 1.0f);
     u16 idx[6] = {0, 3, 1, 0, 2, 3};
     fn_802C8DB8(v, 4, idx, 6);
     fn_802C8D74();
 }
 
-void fn_802304EC(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
+void DrawTextScrollingX(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     f32 width = CalculateTextWidth(font, text, 1.0f);
     f32 x0 = x + t * speed;
@@ -196,7 +196,7 @@ void fn_802304EC(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 sca
     f32 l = -320.0f - margin;
     f32 r = 320.0f + margin;
     f32 x1 = x0 + width;
-    fn_80230C9C(&x0, &x1, l, r, -l + r);
+    WrapPairToRange(&x0, &x1, l, r, -l + r);
     int wrap = 0;
     f32 wx = -320.0f;
     if (x0 < l) {
@@ -213,7 +213,7 @@ void fn_802304EC(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 sca
     DrawColoredText(text, font, x0, y, color, align, scale, a, 1.0f);
 }
 
-void fn_80230650(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
+void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     f32 width = CalculateTextWidth(font, text, 1.0f);
     f32 y0 = y + t * speed;
@@ -221,7 +221,7 @@ void fn_80230650(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 sca
     f32 l = -244.0f - margin;
     f32 r = 244.0f + margin;
     f32 y1 = y0 - width;
-    fn_80230C9C(&y1, &y0, l, r, -l + r);
+    WrapPairToRange(&y1, &y0, l, r, -l + r);
     int wrap = 0;
     f32 wy = -244.0f;
     if (y1 < l) {
@@ -239,7 +239,7 @@ void fn_80230650(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 sca
     DrawTextWithOutlineAndAlignment(text, font, color, align, x, y0, scale, a);
 }
 
-void fn_802307AC(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
+void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     int lines = fn_80232B70(font);
     f32 y0 = y + t * speed;
@@ -247,7 +247,7 @@ void fn_802307AC(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 sca
     f32 l = -240.0f - margin;
     f32 r = 240.0f + margin;
     f32 y1 = y0 - height;
-    fn_80230C9C(&y1, &y0, l, r, -l + r);
+    WrapPairToRange(&y1, &y0, l, r, -l + r);
     int wrap = 0;
     f32 wy = -240.0f;
     if (y1 < l) {
@@ -266,13 +266,13 @@ void fn_802307AC(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 sca
 }
 
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
-    fn_802C8B98(-1, GetTopUIContext());
-    u32 c = fn_80230B9C(color);
+    BeginTexturedDrawWithMatrix(-1, GetTopUIContext());
+    u32 c = ApplyTopUIAlpha(color);
     UIVertex v[4] __attribute__((aligned(16)));
-    fn_80231380(&v[0], c, x0, y0, z, 0.0f, 0.0f);
-    fn_80231380(&v[1], c, x1, y0, z, 0.0f, 0.0f);
-    fn_80231380(&v[2], c, x0, y1, z, 0.0f, 0.0f);
-    fn_80231380(&v[3], c, x1, y1, z, 0.0f, 0.0f);
+    SetUIVertex(&v[0], c, x0, y0, z, 0.0f, 0.0f);
+    SetUIVertex(&v[1], c, x1, y0, z, 0.0f, 0.0f);
+    SetUIVertex(&v[2], c, x0, y1, z, 0.0f, 0.0f);
+    SetUIVertex(&v[3], c, x1, y1, z, 0.0f, 0.0f);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
     fn_802C8DB8(v, 4, idx, 6);
     fn_802C8D74();
@@ -297,16 +297,16 @@ void ExtractColorComponents(u32 c, u8* a, u8* r, u8* g, u8* b) {
 }
 
 void DrawLoadingScreenElements(const void* m) {
-    fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
+    fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
     fn_802C88BC(3);
-    fn_802C8530();
-    fn_802C8638(m);
+    BeginRenderFrame();
+    SetRenderCamera(m);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
 }
 
 void fn_80230B38(void) {
     fn_802C855C();
-    fn_802C2B48();
+    FinishVideoFrame();
 }
 
 // Stripped from ET; only its constant remains.
@@ -328,7 +328,7 @@ void ResetTransformMatrix(UIXform* m) {
 }
 
 
-u32 fn_80230B9C(u32 color) {
+u32 ApplyTopUIAlpha(u32 color) {
     u8 a = 0;
     u8 r = 0;
     u8 g = 0;
@@ -339,11 +339,11 @@ u32 fn_80230B9C(u32 color) {
 }
 
 void CalculateScreenPosition(f32* x, f32* y, int lx, int ly) {
-    *x = lx - lbl_8055FB9C / 2;
-    *y = lbl_8055FBA0 / 2 - ly;
+    *x = lx - gLayoutWidth / 2;
+    *y = gLayoutHeight / 2 - ly;
 }
 
-void fn_80230C9C(f32* a, f32* b, f32 lo, f32 hi, f32 range) {
+void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range) {
     f32 x0 = *a;
     f32 x1 = *b;
     if (x0 < lo && x1 < lo) {
@@ -366,7 +366,7 @@ f32 UIDrawStrippedRamp(void) { return 0.25f; }
 
 void fn_80230DA0(void) {}
 
-void fn_80230DA4(f32 t, f32 period) {
+void SetUIPulsePhase(f32 t, f32 period) {
     lbl_8055F030 = t;
     lbl_8055F02C = fmod(t, period);
     if (lbl_8055F02C < 0.0f) {
@@ -396,20 +396,20 @@ f32 fn_80230E54(f32 now, f32 period) {
     return fn_80230DF4(now, period);
 }
 
-void fn_80230E90(int real) {
+void UpdateUIPulse(int real) {
     if (real == 1) {
-        fn_80230DA4(fn_802E2C20() / 1000.0f, 2.0f);
+        SetUIPulsePhase(GetMilliseconds() / 1000.0f, 2.0f);
     } else {
-        fn_80230DA4(CalculateTimeDelta(), 2.0f);
+        SetUIPulsePhase(CalculateTimeDelta(), 2.0f);
     }
 }
 
-f32 fn_80230EF4(int real) {
+f32 GetUIPulse(int real) {
     if (!lbl_8055B998) {
         return 1.0f;
     }
     if (real == 1) {
-        return fn_80230E54(fn_802E2C20() / 1000.0f, 2.0f);
+        return fn_80230E54(GetMilliseconds() / 1000.0f, 2.0f);
     }
     return fn_80230E54(CalculateTimeDelta(), 2.0f);
 }
@@ -419,8 +419,8 @@ void fn_80230F6C(u32* color) { *color = 0xFFFFCA44; }
 
 static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
 
-void fn_80230F78(u8* alpha, f32* grow, u32* color, int real) {
-    f32 p = fn_80230EF4(real);
+void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
+    f32 p = GetUIPulse(real);
     int a = (int)Lerp(255.0f, 0.0f, Ramp(p, 0.0f, 0.25f));
     a = (a > 0) ? a : 0;
     *alpha = (a < 255) ? a : 255;
@@ -428,7 +428,7 @@ void fn_80230F78(u8* alpha, f32* grow, u32* color, int real) {
     fn_80230F6C(color);
 }
 
-void fn_8023108C(u8 on) { lbl_8055B998 = on; }
+void SetUIPulseEnabled(u8 on) { lbl_8055B998 = on; }
 
 
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {
@@ -444,27 +444,27 @@ void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {
     *right = 15;
     *top = 24;
     *bottom = 4;
-    if (fn_802C9A60() || fn_802C9A58()) {
-        *left -= Round(0.5f * (640.0f * (1.0f / lbl_8055D020 - 1.0f)));
-        *right -= Round(0.5f * (640.0f * (1.0f / lbl_8055D020 - 1.0f)));
+    if (IsLetterbox() || IsWidescreen()) {
+        *left -= Round(0.5f * (640.0f * (1.0f / gWidescreenScale - 1.0f)));
+        *right -= Round(0.5f * (640.0f * (1.0f / gWidescreenScale - 1.0f)));
     }
 }
 
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color) {
-    fn_802C8B98(tex, GetTopUIContext());
-    u32 c = fn_80230B9C(color);
+    BeginTexturedDrawWithMatrix(tex, GetTopUIContext());
+    u32 c = ApplyTopUIAlpha(color);
     f32 z = 0.0f;
     UIVertex v[4] __attribute__((aligned(16)));
-    fn_80231380(&v[0], c, x, y, z, u0, v0);
-    fn_80231380(&v[1], c, x + w, y, z, u1, v0);
-    fn_80231380(&v[2], c, x, y - h, z, u0, v1);
-    fn_80231380(&v[3], c, x + w, y - h, z, u1, v1);
+    SetUIVertex(&v[0], c, x, y, z, u0, v0);
+    SetUIVertex(&v[1], c, x + w, y, z, u1, v0);
+    SetUIVertex(&v[2], c, x, y - h, z, u0, v1);
+    SetUIVertex(&v[3], c, x + w, y - h, z, u1, v1);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
     fn_802C8DB8(v, 4, idx, 6);
     fn_802C8D74();
 }
 
-void fn_80231380(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
+void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
     v->position.x = x;
     v->position.y = y;
     v->position.z = z;

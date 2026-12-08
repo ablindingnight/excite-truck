@@ -7,7 +7,7 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
@@ -32,87 +32,87 @@ struct UIContextTracker {
 
 ModuleTag lbl_8055EFE8;
 UnkStatic7F lbl_8055EFF0;
-int lbl_8055EFF4;             // cnode pool users
-Pool* lbl_8055EFF8;        // cnode pool
-int lbl_8055EFFC;             // UIContext pool users
-Pool* lbl_8055F000;        // UIContext pool
-UIContextTracker* lbl_8055F004;
+int gUIContextNodePoolUsers;             // cnode pool users
+Pool* gUIContextNodePool;        // cnode pool
+int gUIContextPoolUsers;             // UIContext pool users
+Pool* gUIContextPool;        // UIContext pool
+UIContextTracker* gUIContextTrackerPtr;
 
 void* cnode::operator new(size_t size, const char* tag) {
-    if (lbl_8055EFF4 == 0) {
-        lbl_8055EFF8 = new ("cnode::pool") Pool("cnode::pool", 0x20, 8);
+    if (gUIContextNodePoolUsers == 0) {
+        gUIContextNodePool = new ("cnode::pool") Pool("cnode::pool", 0x20, 8);
     }
-    void* node = lbl_8055EFF8->Alloc();
+    void* node = gUIContextNodePool->Alloc();
     if (node) {
-        lbl_8055EFF4++;
+        gUIContextNodePoolUsers++;
     }
     return node;
 }
 
 void cnode::operator delete(void* p) {
-    lbl_8055EFF8->Free(p);
-    if (--lbl_8055EFF4 == 0) {
-        delete lbl_8055EFF8;
-        lbl_8055EFF8 = NULL;
+    gUIContextNodePool->Free(p);
+    if (--gUIContextNodePoolUsers == 0) {
+        delete gUIContextNodePool;
+        gUIContextNodePool = NULL;
     }
 }
 
 void* UIContext::operator new(size_t size, const char* tag) {
-    if (lbl_8055EFFC == 0) {
-        lbl_8055F000 = new ("UIContext::pool") Pool("UIContext::pool", 0x20, 0x3C);
+    if (gUIContextPoolUsers == 0) {
+        gUIContextPool = new ("UIContext::pool") Pool("UIContext::pool", 0x20, 0x3C);
     }
-    void* ctx = lbl_8055F000->Alloc();
+    void* ctx = gUIContextPool->Alloc();
     if (ctx) {
-        lbl_8055EFFC++;
+        gUIContextPoolUsers++;
     }
     return ctx;
 }
 
 void UIContext::operator delete(void* p) {
-    lbl_8055F000->Free(p);
-    if (--lbl_8055EFFC == 0) {
-        delete lbl_8055F000;
-        lbl_8055F000 = NULL;
+    gUIContextPool->Free(p);
+    if (--gUIContextPoolUsers == 0) {
+        delete gUIContextPool;
+        gUIContextPool = NULL;
     }
 }
 
 void UIContextBegin(void) {
-    if (lbl_8055F004) {
+    if (gUIContextTrackerPtr) {
         fn_802E317C("UIContextBegin called twice! UIContextBegin called twice! see how annoying it is?");
     }
-    lbl_8055F004 = new ("UIContextTracker") UIContextTracker;
-    lbl_8055F004->head = NULL;
-    lbl_8055F004->top = lbl_8055F004->head;
+    gUIContextTrackerPtr = new ("UIContextTracker") UIContextTracker;
+    gUIContextTrackerPtr->head = NULL;
+    gUIContextTrackerPtr->top = gUIContextTrackerPtr->head;
 }
 
 extern "C" {
 cnode* GetStackBottomNode(void);
-void fn_8022ED50(cnode* n);
+void PopUIContextNode(cnode* n);
 }
 
 void UIContextEnd(void) {
-    if (lbl_8055F004->top) {
-        fn_802E30C8("UIcontext: Some contexts not popped.  Freeing memory now.");
+    if (gUIContextTrackerPtr->top) {
+        DebugPrint("UIcontext: Some contexts not popped.  Freeing memory now.");
         for (cnode* n = GetStackBottomNode(); n; n = GetStackBottomNode()) {
-            fn_8022ED50(lbl_8055F004->top);
+            PopUIContextNode(gUIContextTrackerPtr->top);
         }
-        delete lbl_8055F004->top;
-        lbl_8055F004->top = NULL;
-        lbl_8055F004->head = NULL;
+        delete gUIContextTrackerPtr->top;
+        gUIContextTrackerPtr->top = NULL;
+        gUIContextTrackerPtr->head = NULL;
     }
-    delete lbl_8055F004;
-    lbl_8055F004 = NULL;
+    delete gUIContextTrackerPtr;
+    gUIContextTrackerPtr = NULL;
 }
 
 extern "C" {
 
 // Returns the node below the top of the stack.
 cnode* GetStackBottomNode(void) {
-    cnode* n = lbl_8055F004->head;
+    cnode* n = gUIContextTrackerPtr->head;
     if (!n) {
         return NULL;
     }
-    cnode* top = lbl_8055F004->top;
+    cnode* top = gUIContextTrackerPtr->top;
     if (n == top) {
         return NULL;
     }
@@ -122,7 +122,7 @@ cnode* GetStackBottomNode(void) {
     return n;
 }
 
-cnode* fn_8022ECC0(UIContext* ctx) {
+cnode* CreateUIContextNode(UIContext* ctx) {
     cnode* n = new ("cnode") cnode;
     n->ctx = ctx;
     n->next = NULL;
@@ -130,33 +130,33 @@ cnode* fn_8022ECC0(UIContext* ctx) {
 }
 
 void AppendNodeToUIList(UIContext* ctx) {
-    cnode* n = fn_8022ECC0(ctx);
-    if (lbl_8055F004->top == NULL) {
-        lbl_8055F004->head = n;
-        lbl_8055F004->top = lbl_8055F004->head;
+    cnode* n = CreateUIContextNode(ctx);
+    if (gUIContextTrackerPtr->top == NULL) {
+        gUIContextTrackerPtr->head = n;
+        gUIContextTrackerPtr->top = gUIContextTrackerPtr->head;
     } else {
-        lbl_8055F004->top->next = n;
-        lbl_8055F004->top = n;
+        gUIContextTrackerPtr->top->next = n;
+        gUIContextTrackerPtr->top = n;
     }
 }
 
-void fn_8022ED50(cnode* n) {
+void PopUIContextNode(cnode* n) {
     cnode* prev = GetStackBottomNode();
     if (!prev) {
-        lbl_8055F004->top = NULL;
-        lbl_8055F004->head = lbl_8055F004->top;
+        gUIContextTrackerPtr->top = NULL;
+        gUIContextTrackerPtr->head = gUIContextTrackerPtr->top;
     } else {
         prev->next = NULL;
-        lbl_8055F004->top = prev;
+        gUIContextTrackerPtr->top = prev;
     }
     delete n;
 }
 
-void UpdateTopSlot(void) { fn_8022ED50(lbl_8055F004->top); }
+void UpdateTopSlot(void) { PopUIContextNode(gUIContextTrackerPtr->top); }
 
 UIContext* GetTopUIContext(void) {
-    if (lbl_8055F004->top) {
-        return lbl_8055F004->top->ctx;
+    if (gUIContextTrackerPtr->top) {
+        return gUIContextTrackerPtr->top->ctx;
     }
     return NULL;
 }
@@ -172,7 +172,7 @@ UIContext* CreateUIContext(const UIXform* xf, f32 alpha) {
 
 void DeleteUIContext(UIContext* c) { delete c; }
 
-UIContext* fn_8022EE9C(void) {
+UIContext* CreateIdentityUIContext(void) {
     UIXform xf;
     xf.basis.m[0][0] = 1.0f;
     xf.basis.m[0][1] = 0.0f;

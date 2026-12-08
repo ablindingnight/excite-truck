@@ -18,21 +18,21 @@ struct SpuSample;
 ModuleTag lbl_8055FF70;
 int lbl_8055FF78;
 void* lbl_8055FF7C;
-void* lbl_8055FF80;
-unsigned int lbl_8055FF84;
+void* gSpuAramBase;
+unsigned int gSpuAramBufferSize;
 int lbl_8055FF88;
-int lbl_8055FF8C;
-unsigned char* lbl_8055FF90;
+int gSpuOutputMode;
+unsigned char* gSpuSamples;
 unsigned char* lbl_8055FF94;  // holds the voice table pointer
 int lbl_8055FF98;
-struct SpuSample** lbl_8055FF9C;
-int lbl_8055FFA0;
+struct SpuSample** gSpuCache;
+int gSpuCacheCount;
 volatile unsigned char lbl_8055FFA4;
 unsigned char lbl_8055FFA5;
 volatile unsigned char lbl_8055FFA6;
 volatile int lbl_8055FFA8;
 int lbl_8055FFAC;
-void* lbl_8055FFB0;
+void* gSpuAramBuffer;
 volatile unsigned char lbl_8055FFB4;
 char lbl_8055FFB5;
 
@@ -40,7 +40,7 @@ extern "C" {
 
 extern unsigned char* lbl_8055FF94;  // holds the voice table pointer
 #define SPU_VOICES lbl_8055FF94
-extern unsigned char *lbl_8055FF90;                                  // sample table (256 x 0xB0)
+extern unsigned char *gSpuSamples;                                  // sample table (256 x 0xB0)
 
 // DSP ADPCM header, as written by the SDK's DSPADPCM tool.
 typedef struct DSPADPCMHeader {
@@ -134,7 +134,7 @@ typedef struct SpuSampleRes {
     DSPADPCMHeader adpcmInfo;
 } SpuSampleRes;
 
-#define SPU_SAMPLES ((SpuSample *)lbl_8055FF90)
+#define SPU_SAMPLES ((SpuSample *)gSpuSamples)
 
 // One of the Spu's 32 voices.
 typedef struct SpuVoice {
@@ -159,19 +159,19 @@ typedef struct SpuVoice {
 #define SPU_VOICE_TABLE ((SpuVoice *)SPU_VOICES)
 
 extern char lbl_8055FFB5;
-extern int lbl_8055FF8C;  // output mode: 0/1 stereo, 2 surround
-extern void fn_802E5264(int, int);
+extern int gSpuOutputMode;  // output mode: 0/1 stereo, 2 surround
+extern void SpuHandleWpadConnect(int, int);
 extern float lbl_804FC680[];
 extern void fn_802E7770(void);
 extern int CallFunctionPointer(void (*arg0)(void));
-extern void fn_802E2E0C(int (*arg0)(int), const char *name);
+extern void RegisterResetCallback(int (*arg0)(int), const char *name);
 int lbl_8055D1D0 = -1;  // output mode last applied
 extern void AXQuit(void);
-extern float fn_802E9A2C(void);
+extern float GetWpadSpeakerVolume(void);
 extern void WPADControlSpeaker(int, int, void (*)());
-extern void fn_802E30C8(const char *fmt, ...);  // Spu report
-extern void fn_802E5248(int, int);
-void fn_802E51D0(int chan, int result);
+extern void DebugPrint(const char *fmt, ...);  // Spu report
+extern void SpuRemotePlayCallback(int, int);
+void MarkRemoteSpeakerReady(int chan, int result);
 extern unsigned char lbl_804FC800[];
 // Per-remote speaker state (4 remotes).
 typedef struct SpuRemote {
@@ -184,33 +184,33 @@ typedef struct SpuRemote {
 #define SPU_REMOTES ((SpuRemote *)lbl_804FC800)
 extern char lbl_804FC558[][0x20];  // names of the loaded sound packages
 extern int lbl_8055FF78;
-extern int lbl_8055FFA0;
-extern struct SpuSample **lbl_8055FF9C;
-struct SpuSample *fn_802E5AE8(char *name);
+extern int gSpuCacheCount;
+extern struct SpuSample **gSpuCache;
+struct SpuSample *GetSpuSample(char *name);
 extern void fn_8012BEF0(const char *name);
-extern void fn_8012C41C(void (*)(void), int, const char *name);
+extern void ForEachResourceInSet(void (*)(void), int, const char *name);
 extern void fn_802E589C(char *name);
-extern int fn_802E582C(char *name);
+extern int LoadSpuSampleToCache(char *name);
 extern int sprintf(char *, const char *, ...);
 extern void fn_802E317C(const char *fmt, ...);  // Spu warning
 extern int lbl_8055FF98;
 extern void fn_80128670(int);
 extern void fn_8012C4D8(void *res);
-void fn_802E5D5C(void *arg0);
+void ReleaseSpuSample(void *arg0);
 extern void fn_8012BF24(void *);
 extern void *memcpy(void *, const void *, unsigned int);
 extern void DCFlushRange(void *, unsigned int);
 extern void DCInvalidateRange(void *, unsigned int);
 extern "C++" void operator delete[](void* p);
 extern char lbl_804FC690[];  // the Spu alarm
-extern void *lbl_8055FFB0;
-extern unsigned int lbl_8055FF84;  // ARAM buffer size
-extern void fn_801282EC(int align);
-extern void fn_801282F4(void);
+extern void *gSpuAramBuffer;
+extern unsigned int gSpuAramBufferSize;  // ARAM buffer size
+extern void SetMemAlignment(int align);
+extern void UseMem2ForNextAlloc(void);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern int OSDisableInterrupts(void);
 // Copies `size` bytes to "ARAM" (main memory here) and flushes them.
-void fn_802E4D84(void *dst, void *src, int size, int dir) {
+void CopyToAram(void *dst, void *src, int size, int dir) {
     u8* d = (u8*)dst;
     memcpy(d, src, size);
     DCFlushRange(d, size);
@@ -223,28 +223,28 @@ extern void *memset(void *, int, unsigned int);
 
 // Copies at most n - 1 characters of src to dst and terminates it.
 
-extern void *fn_8012C370(const char *name, unsigned int type, unsigned int *version, unsigned int *size,
+extern void *ResourceGet(const char *name, unsigned int type, unsigned int *version, unsigned int *size,
                          unsigned char *first, unsigned char *swapped);
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): retail keeps the messages of linker-stripped ARAM allocator functions
 // at the start of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them at this point.
 void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned int end) {
-    fn_802E30C8("reacquire %d!\n", i);
+    DebugPrint("reacquire %d!\n", i);
     fn_802E317C("Spu: Can't fit %s into ARAM (%d bytes)", name, size);
-    fn_802E30C8(" %2d: %16s : 0x%08x %d", i, name, base, size);
-    fn_802E30C8("aram_base: %08x  last_end: %08x", base, end);
+    DebugPrint(" %2d: %16s : 0x%08x %d", i, name, base, size);
+    DebugPrint("aram_base: %08x  last_end: %08x", base, end);
 }
 
 // Looks up the SFX0 resource `name` (version 3); the first time a byte-swapped copy is seen its header and
 // 16-bit PCM data are swapped, its data offset becomes a pointer and the data is flushed for the DSP.
-SpuSampleRes *fn_802E4DC8(char *name) {
+SpuSampleRes *SpuGetSampleResource(char *name) {
     unsigned int version;
     unsigned char first;
     unsigned char swapped;
     SpuSampleRes *res;
     unsigned short *p;
 
-    res = (SpuSampleRes *)fn_8012C370(name, 'SFX0', &version, 0, &first, &swapped);
+    res = (SpuSampleRes *)ResourceGet(name, 'SFX0', &version, 0, &first, &swapped);
     if (res != 0) {
         if (version != 3) {
             fn_802E317C("Spu: %s has wrong version (%x != %x)", name, version, 3);
@@ -282,29 +282,29 @@ typedef struct SpuAdpcmLoop {
 extern volatile unsigned char lbl_8055FFA4;
 extern volatile unsigned char lbl_8055FFA6;
 extern volatile unsigned char lbl_8055FFB4;
-extern int fn_802D9BF0(void);
+extern int IsDiscErrorActive(void);
 extern void AXSetVoiceAdpcmLoop(void *vpb, SpuAdpcmLoop *loop);
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped ARQ and Spu test functions, kept by
-// retail between fn_802E4DC8's and fn_802E51D0's strings; a never-called global helper (the linker strips it, as in retail) creates them here.
+// retail between SpuGetSampleResource's and MarkRemoteSpeakerReady's strings; a never-called global helper (the linker strips it, as in retail) creates them here.
 void SpuTestMessages(void *req, void *pending, unsigned int addr) {
     fn_802E317C("spu: unknown arq request %p (vs %p)", req, pending);
-    fn_802E30C8("aram addr = %x", addr);
-    fn_802E30C8("copying noise to ARAM...");
-    fn_802E30C8("filled ARAM with noise!");
-    fn_802E30C8("Spu Test!");
-    fn_802E30C8("spotter.sfx");
-    fn_802E30C8("got sample");
-    fn_802E30C8("got channel");
-    fn_802E30C8("going into loop");
-    fn_802E30C8("done with loop");
-    fn_802E30C8("released channel");
-    fn_802E30C8("forgot sample!");
+    DebugPrint("aram addr = %x", addr);
+    DebugPrint("copying noise to ARAM...");
+    DebugPrint("filled ARAM with noise!");
+    DebugPrint("Spu Test!");
+    DebugPrint("spotter.sfx");
+    DebugPrint("got sample");
+    DebugPrint("got channel");
+    DebugPrint("going into loop");
+    DebugPrint("done with loop");
+    DebugPrint("released channel");
+    DebugPrint("forgot sample!");
 }
 
 // Spu alarm: for every voice playing a streaming sample, refills the half of its buffer that playback has just
 // left (with silence while muted) and flushes it for the DSP.
-void fn_802E4F98(void) {
+void RefillStreamingVoiceBuffers(void) {
     int level;
     int i;
     SpuVoice *v;
@@ -313,7 +313,7 @@ void fn_802E4F98(void) {
 
     if (lbl_8055FFA5 && !lbl_8055FFA6) {
         level = OSEnableInterrupts();
-        int muted = fn_802D9BF0();
+        int muted = IsDiscErrorActive();
         lbl_8055FFB4 = 1;
         for (i = 0; i < 0x20; i++) {
             v = &SPU_VOICE_TABLE[i];
@@ -362,7 +362,7 @@ void fn_802E4F98(void) {
 // creates the first two (the linker strips its code). Helper name and body unproven.
 float SpuClampVolume(float v) { return v > 1.0f ? 1.0f : (v < 0.0f ? 0.0f : v); }
 // Converts a 0..1 volume to a remote-speaker mix level (0..0x8000), rounding to nearest.
-unsigned short fn_802E5168(float volume) {
+unsigned short ConvertVolumeToSpeakerMix(float volume) {
     float value = 32768.0f * volume;
     int converted = (int)(value < 0.0f ? value - 0.5f : value + 0.5f);
     int result = converted & ((-converted & ~converted) >> 31);  // negative -> 0
@@ -370,31 +370,31 @@ unsigned short fn_802E5168(float volume) {
 }
 
 // Wii Remote speaker setup, last step: the speaker is playing, so mark the remote ready and reset its encoder.
-void fn_802E51D0(int chan, int result) {
+void MarkRemoteSpeakerReady(int chan, int result) {
     if (result == 0) {
         SpuRemote *r = &SPU_REMOTES[chan];
         r->ready = 1;
         r->restart = 1;
         r->unk28 = 0;
         memset(r->wenc, 0, sizeof(r->wenc));
-        fn_802E30C8("spu: chan[%d] is ready", chan);
+        DebugPrint("spu: chan[%d] is ready", chan);
     }
 }
 
-void fn_802E5248(int arg0, int arg1) {
-    if (arg1 == 0) WPADControlSpeaker(arg0, 4, (void (*)())fn_802E51D0);
+void SpuRemotePlayCallback(int arg0, int arg1) {
+    if (arg1 == 0) WPADControlSpeaker(arg0, 4, (void (*)())MarkRemoteSpeakerReady);
 }
 
-void fn_802E5264(int arg0, int arg1) {
-    fn_802E30C8("spu: WPAD connect callback(%d) : %s", arg0,
+void SpuHandleWpadConnect(int arg0, int arg1) {
+    DebugPrint("spu: WPAD connect callback(%d) : %s", arg0,
                  arg1 < 0 ? "disconnect" : "connect");
     lbl_804FC800[arg0 * 0x2C] = 0;
-    if (arg1 >= 0) WPADControlSpeaker(arg0, 1, (void (*)())fn_802E5248);
+    if (arg1 >= 0) WPADControlSpeaker(arg0, 1, (void (*)())SpuRemotePlayCallback);
 }
 
 extern int OSRestoreInterrupts(int);
 extern int WPADCanSendStreamData(int);
-extern unsigned char fn_802E86B4(int);
+extern unsigned char GetRemoteSensitivity(int);
 extern int AXRmtGetSamples(int, short *, int);
 extern void WENCGetEncodeData(void *, int, short *, int, void *);
 extern int WPADSendStreamData(int chan, void *data, int len);
@@ -403,7 +403,7 @@ extern unsigned char lbl_804FC6C0[];
 extern volatile int lbl_8055FFA8;
 // Wii Remote speaker alarm: for each remote that can take data, pulls 40 samples from AX and, if the remote is ready
 // and any of its voices played recently, encodes them (restarting the encoder after a gap) and sends the packet.
-void fn_802E52EC(void) {
+void SendRemoteSpeakerAudio(void) {
     SpuRemote *r = SPU_REMOTES;
     short *samples = (short *)lbl_804FC6C0;
     int i;
@@ -411,7 +411,7 @@ void fn_802E52EC(void) {
     for (i = 0; i < 4; i++) {
         unsigned char data[0x14];
         int level = OSDisableInterrupts();
-        if (WPADCanSendStreamData(i) && fn_802E86B4(i) > 0x55 && AXRmtGetSamples(i, samples, 0x28) == 0x28) {
+        if (WPADCanSendStreamData(i) && GetRemoteSensitivity(i) > 0x55 && AXRmtGetSamples(i, samples, 0x28) == 0x28) {
             any = 1;
             if (r->ready && (lbl_8055FFA8 & (1 << i))) {
                 int flag = r->restart == 0;
@@ -433,23 +433,23 @@ void fn_802E52EC(void) {
     }
 }
 
-int fn_802E540C(int arg0) {
+int QuitSpu(int arg0) {
     if (arg0 == 1) AXQuit();
     return 0;
 }
 
-void fn_802E6248(int arg0, float arg1);
+void SetRemoteSpeakerVolume(int arg0, float arg1);
 
-void fn_802E5438(void) {
+void SpuResetRemoteVolumes(void) {
     for (int i = 0; i < 4; i++) {
-        fn_802E6248(i, fn_802E9A2C());
+        SetRemoteSpeakerVolume(i, GetWpadSpeakerVolume());
     }
 }
 
 extern void *lbl_8055FF7C;
-extern void *lbl_8055FF80;
+extern void *gSpuAramBase;
 extern int lbl_8055FF88;  // ARAM address of the zero area
-extern void *fn_801284E8(const char *tag, unsigned int size);
+extern void *MemAllocType1(const char *tag, unsigned int size);
 extern void DCInvalidateRange(void *, unsigned int);
 extern void AIInit(void *);
 extern void AXInit(void);
@@ -458,12 +458,12 @@ extern void *AXAcquireVoice(int priority, void *callback, int context);
 extern void AXSetVoiceState(void *vpb, int state);
 extern void AXSetVoiceType(void *vpb, int type);
 extern void AXRegisterCallback(void (*)(void));
-extern void fn_802E6B04(void);
+extern void InitDtk(void);
 extern void OSCreateAlarm(void *);
 extern long long OSGetTime(void);
 extern void OSSetPeriodicAlarm(void *alarm, long long start, long long period, void (*handler)());
-extern void fn_802E4F98(void);
-extern void fn_802E52EC(void);
+extern void RefillStreamingVoiceBuffers(void);
+extern void SendRemoteSpeakerAudio(void);
 
 #define OS_BUS_CLOCK (*(unsigned int *)0x800000F8)
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
@@ -471,27 +471,27 @@ extern void fn_802E52EC(void);
 
 // Starts the Spu: takes an ARAM buffer, starts AI/AX, allocates the sample, voice and cache tables, acquires the
 // 32 voices, clears the zero area at the end of ARAM, and starts the refill callback and the 150 Hz alarm.
-void fn_802E5478(void) {
+void SpuBegin(void) {
     float *vol;
     int i;
     void *vpb;
     void *zero;
 
-    fn_802E30C8("+SpuBegin");
-    lbl_8055FF8C = 1;
-    lbl_8055FF84 = 0x20000;
-    fn_801282F4();
-    lbl_8055FF80 = lbl_8055FF7C = lbl_8055FFB0 = fn_801284E8("aram_buf", lbl_8055FF84);
-    DCInvalidateRange(lbl_8055FF80, lbl_8055FF84);
-    fn_802E30C8("spu: aram_base: %x -- %x (%dK)", lbl_8055FF80, lbl_8055FF84, lbl_8055FF84 >> 10);
+    DebugPrint("+SpuBegin");
+    gSpuOutputMode = 1;
+    gSpuAramBufferSize = 0x20000;
+    UseMem2ForNextAlloc();
+    gSpuAramBase = lbl_8055FF7C = gSpuAramBuffer = MemAllocType1("aram_buf", gSpuAramBufferSize);
+    DCInvalidateRange(gSpuAramBase, gSpuAramBufferSize);
+    DebugPrint("spu: aram_base: %x -- %x (%dK)", gSpuAramBase, gSpuAramBufferSize, gSpuAramBufferSize >> 10);
     AIInit(0);
     AXInit();
     AXSetMode(0);
-    lbl_8055FF90 = (unsigned char *)operator new[](0x100 * 0xB0, "SpuSample");
+    gSpuSamples = (unsigned char *)operator new[](0x100 * 0xB0, "SpuSample");
     SPU_VOICES = (unsigned char *)operator new[](0x20 * 0x2C, "SpuChannel");
-    lbl_8055FF9C = (SpuSample **)operator new[](0x100 * 4, "Spucache");
-    lbl_8055FFA0 = 0;
-    memset(lbl_8055FF90, 0, 0x100 * 0xB0);
+    gSpuCache = (SpuSample **)operator new[](0x100 * 4, "Spucache");
+    gSpuCacheCount = 0;
+    memset(gSpuSamples, 0, 0x100 * 0xB0);
     memset(SPU_VOICES, 0, 0x20 * 0x2C);
     for (i = 0; i < 0x20; i++) {
         vpb = AXAcquireVoice(0x1F, 0, 0);
@@ -503,23 +503,23 @@ void fn_802E5478(void) {
         SPU_VOICE_TABLE[i].unk0 = i;
         SPU_VOICE_TABLE[i].vpb = vpb;
     }
-    lbl_8055FF88 = (int)lbl_8055FF7C + (lbl_8055FF84 - 0x20000);
-    fn_801282EC(0x20);
+    lbl_8055FF88 = (int)lbl_8055FF7C + (gSpuAramBufferSize - 0x20000);
+    SetMemAlignment(0x20);
     zero = operator new[](0x20000, "zero_buf");
     memset(zero, 0, 0x20000);
-    fn_802E4D84((void *)lbl_8055FF88, zero, 0x20000, 1);
+    CopyToAram((void *)lbl_8055FF88, zero, 0x20000, 1);
     operator delete[](zero);
-    AXRegisterCallback(fn_802E4F98);
-    fn_802E6B04();
+    AXRegisterCallback(RefillStreamingVoiceBuffers);
+    InitDtk();
     OSCreateAlarm(lbl_804FC690);
-    OSSetPeriodicAlarm(lbl_804FC690, OSGetTime(), OSNanosecondsToTicks(6666667), fn_802E52EC);
+    OSSetPeriodicAlarm(lbl_804FC690, OSGetTime(), OSNanosecondsToTicks(6666667), SendRemoteSpeakerAudio);
     vol = lbl_804FC680;
     for (i = 0; i < 4; i++) {
         *vol++ = 1.0f;
     }
-    fn_802E2E0C(fn_802E540C, "Spu");
+    RegisterResetCallback(QuitSpu, "Spu");
     lbl_8055FFA5 = 1;
-    fn_802E5438();
+    SpuResetRemoteVolumes();
 }
 
 extern unsigned char lbl_8055FFA5;
@@ -528,10 +528,10 @@ extern void AXFreeVoice(void *);
 extern void AXQuit(void);
 extern void AIReset(void);
 extern void fn_802E6B34(void);
-extern void fn_80128658(void *);
+extern void MemFreeType1(void *);
 // Shuts the Spu down: stops its alarm, frees the 32 voices (reporting any still playing), reports samples still
 // referenced, frees the tables and quits AX.
-void fn_802E56F0(void) {
+void SpuShutdown(void) {
     int i;
     OSCancelAlarm(lbl_804FC690);
     lbl_8055FFA5 = 0;
@@ -550,16 +550,16 @@ void fn_802E56F0(void) {
     }
     operator delete[](SPU_VOICES);
     SPU_VOICES = 0;
-    operator delete[](lbl_8055FF90);
-    lbl_8055FF90 = 0;
-    operator delete[](lbl_8055FF9C);
-    lbl_8055FF9C = 0;
+    operator delete[](gSpuSamples);
+    gSpuSamples = 0;
+    operator delete[](gSpuCache);
+    gSpuCache = 0;
     AXQuit();
     AIReset();
-    lbl_8055FF84 = 0;
-    if (lbl_8055FFB0 != 0) {
-        fn_80128658(lbl_8055FFB0);
-        lbl_8055FFB0 = 0;
+    gSpuAramBufferSize = 0;
+    if (gSpuAramBuffer != 0) {
+        MemFreeType1(gSpuAramBuffer);
+        gSpuAramBuffer = 0;
     }
 }
 
@@ -570,13 +570,13 @@ void fn_802E5828(void) {
 }
 
 // Loads sample `name` into the next cache slot (256 at most); returns whether it loaded.
-int fn_802E582C(char *name) {
-    if (lbl_8055FFA0 < 0x100) {
-        lbl_8055FF9C[lbl_8055FFA0] = fn_802E5AE8(name);
-        if (lbl_8055FF9C[lbl_8055FFA0] == 0) {
+int LoadSpuSampleToCache(char *name) {
+    if (gSpuCacheCount < 0x100) {
+        gSpuCache[gSpuCacheCount] = GetSpuSample(name);
+        if (gSpuCache[gSpuCacheCount] == 0) {
             return 0;
         }
-        lbl_8055FFA0++;
+        gSpuCacheCount++;
         return 1;
     }
     return 0;
@@ -584,50 +584,50 @@ int fn_802E582C(char *name) {
 
 // Resource callback: cache the sample named `name`.
 void fn_802E589C(char *name) {
-    fn_802E582C(name);
+    LoadSpuSampleToCache(name);
 }
 
 extern char lbl_804FC558[][0x20];  // names of the loaded sound packages
 extern int lbl_8055FF78;
-extern int lbl_8055FFA0;
-extern struct SpuSample **lbl_8055FF9C;
-struct SpuSample *fn_802E5AE8(char *name);
+extern int gSpuCacheCount;
+extern struct SpuSample **gSpuCache;
+struct SpuSample *GetSpuSample(char *name);
 extern void fn_8012BEF0(const char *name);
-extern void fn_8012C41C(void (*)(void), int, const char *name);
-extern int fn_802E582C(char *name);
-int fn_802E58A0(void *arg0, int arg1) {
-    if (arg1 == 0x53465830) return fn_802E582C((char *)arg0);
+extern void ForEachResourceInSet(void (*)(void), int, const char *name);
+extern int LoadSpuSampleToCache(char *name);
+int SpuResourceFilter(void *arg0, int arg1) {
+    if (arg1 == 0x53465830) return LoadSpuSampleToCache((char *)arg0);
     return 1;
 }
 
 void fn_802E58B8(char *name) {
     SafeStrCopy(lbl_804FC558[lbl_8055FF78++], name, 0x20);
     fn_8012BEF0(name);
-    fn_8012C41C((void (*)())fn_802E589C, 0, name);
+    ForEachResourceInSet((void (*)())fn_802E589C, 0, name);
 }
 
 // Caches the sample named by format "*%s/%s" with (arg0, arg1).
-void fn_802E5950(int arg0, int arg1) {
+void SpuCacheSample(int arg0, int arg1) {
     char name[0x100];
     sprintf(name, "*%s/%s", arg0, arg1);
-    fn_802E30C8("Spu: caching %s", name);
-    if (fn_802E582C(name) == 0) {
-        fn_802E30C8("Spu: couldn't cache %s", name);
+    DebugPrint("Spu: caching %s", name);
+    if (LoadSpuSampleToCache(name) == 0) {
+        DebugPrint("Spu: couldn't cache %s", name);
     }
 }
 
-void fn_802E59BC(char *name) {
+void LoadSpuPackage(char *name) {
     SafeStrCopy(lbl_804FC558[lbl_8055FF78++], name, 0x20);
     fn_8012BEF0(name);
-    fn_8012C41C((void (*)())fn_802E58A0, 0, name);
+    ForEachResourceInSet((void (*)())SpuResourceFilter, 0, name);
 }
 
 // Releases every cached sample and unloads the sound packages.
-void fn_802E5A54(void) {
-    for (int i = 0; i < lbl_8055FFA0; i++) {
-        fn_802E5D5C(lbl_8055FF9C[i]);
+void ReleaseSpuSamplesAndPackages(void) {
+    for (int i = 0; i < gSpuCacheCount; i++) {
+        ReleaseSpuSample(gSpuCache[i]);
     }
-    lbl_8055FFA0 = 0;
+    gSpuCacheCount = 0;
     for (int i = 0; i < lbl_8055FF78; i++) {
         fn_8012BF24(lbl_804FC558[i]);
     }
@@ -638,11 +638,11 @@ extern char *strrchr(const char *, int);
 extern int strcasecmp(const char *, const char *);
 extern char *strcpy(char *, const char *);
 extern void *memset(void *, int, unsigned int);
-extern SpuSampleRes *fn_802E4DC8(char *name);
+extern SpuSampleRes *SpuGetSampleResource(char *name);
 
 // Returns the cached sample for `name` (its directory stripped), adding a reference; loads it into a free slot
 // when it is not cached yet.
-SpuSample *fn_802E5AE8(char *name) {
+SpuSample *GetSpuSample(char *name) {
     char *base;
     struct { char * slash; int i; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
     int free;
@@ -671,7 +671,7 @@ SpuSample *fn_802E5AE8(char *name) {
     if (free < 0) {
         fn_802E317C("Spu: out of samples (%s)", name);
     }
-    res = fn_802E4DC8(name);
+    res = SpuGetSampleResource(name);
     if (res == 0) {
         return 0;
     }
@@ -715,12 +715,12 @@ SpuSample *fn_802E5AE8(char *name) {
 }
 
 
-extern void fn_801282EC(int align);
-extern void fn_801282F4(void);
+extern void SetMemAlignment(int align);
+extern void UseMem2ForNextAlloc(void);
 
 
 // Drops a reference to a cached sample, freeing its data with the last one.
-void fn_802E5D5C(void *arg0) {
+void ReleaseSpuSample(void *arg0) {
     SpuSample *smp = (SpuSample *)arg0;
     if (smp->refs == 1 && smp->users > 0) {
         fn_802E317C("Spu: sample %s still in use by %d channels", smp, smp->users);
@@ -732,7 +732,7 @@ void fn_802E5D5C(void *arg0) {
 }
 
 // Creates a streaming sample: a zeroed `size`-byte buffer in a free slot that `fill(arg)` keeps topped up.
-SpuSample *fn_802E5DD8(char *name, unsigned int size, int format, int (*fill)(void *, int, int), int arg) {
+SpuSample *CreateSpuStream(char *name, unsigned int size, int format, int (*fill)(void *, int, int), int arg) {
     int free = -1;
     SpuSample *s;
 
@@ -747,8 +747,8 @@ SpuSample *fn_802E5DD8(char *name, unsigned int size, int format, int (*fill)(vo
     }
     s = &SPU_SAMPLES[free];
     memset(s, 0, sizeof(SpuSample));
-    fn_801282EC(0x80);
-    fn_801282F4();
+    SetMemAlignment(0x80);
+    UseMem2ForNextAlloc();
     s->data = (unsigned char *)operator new[](size, "stream_buf");
     memset(s->data, 0, size);
     s->loop = 1;
@@ -767,7 +767,7 @@ SpuSample *fn_802E5DD8(char *name, unsigned int size, int format, int (*fill)(vo
 }
 
 // Free a stream's buffer (warns if channels still use it; the stream's name is at its start).
-void fn_802E5FE4(void *arg0) {
+void FreeSpuStream(void *arg0) {
     SpuSample *smp = (SpuSample *)arg0;
     if (smp->users > 0) {
         fn_802E317C("Spu: stream %s still in use by %d channels", smp, smp->users);
@@ -778,7 +778,7 @@ void fn_802E5FE4(void *arg0) {
 }
 
 
-float fn_802E6040(void *arg0) {
+float GetSpuSampleLength(void *arg0) {
     if (arg0 != 0) return ((SpuSample *)arg0)->length;
     return 0.0f;
 }
@@ -788,7 +788,7 @@ extern int OSDisableInterrupts(void);
 extern unsigned char* lbl_8055FF94;
 // Starts a voice for sample `s` on the first free voice (stopped, centered, full volume); returns it, or 0 when
 // all 32 are busy.
-SpuVoice *fn_802E6058(SpuSample *s) {
+SpuVoice *SpuAllocVoice(SpuSample *s) {
     for (int i = 0; i < 0x20; i++) {
         SpuVoice *v = &SPU_VOICE_TABLE[i % 0x20];
         if (!v->active) {
@@ -814,7 +814,7 @@ SpuVoice *fn_802E6058(SpuSample *s) {
     return 0;
 }
 
-void fn_802E6138(void *arg0) {
+void FreeSpuVoice(void *arg0) {
     SpuVoice *v = (SpuVoice *)arg0;
     if (v->play != 0) {
         fn_802E317C("Spu: channel %d/%s is still playing", v->unk0, v->sample);
@@ -824,43 +824,43 @@ void fn_802E6138(void *arg0) {
     lbl_8055FF98 -= 1;
 }
 
-void fn_802E61A8(void *arg0) {
+void PlaySpuVoice(void *arg0) {
     ((SpuVoice *)arg0)->loop = 0;
     ((SpuVoice *)arg0)->play = 1;
 }
 
-void fn_802E61BC(void *arg0) {
+void PlaySpuVoiceLooped(void *arg0) {
     if (((SpuVoice *)arg0)->play == 0) {
         ((SpuVoice *)arg0)->loop = 1;
         ((SpuVoice *)arg0)->play = 1;
     }
 }
 
-void fn_802E61D8(void *arg0) {
+void SpuStopVoice(void *arg0) {
     ((SpuVoice *)arg0)->play = 0;
 }
 
-void fn_802E61E4(void *arg0, float farg0) {
+void SetSpuVoiceVolume(void *arg0, float farg0) {
     ((SpuVoice *)arg0)->volume = farg0;
 }
 
-void fn_802E61EC(void *arg0, float farg0) {
-    if (lbl_8055FF8C != 0) {
+void SetSpuVoicePan(void *arg0, float farg0) {
+    if (gSpuOutputMode != 0) {
         ((SpuVoice *)arg0)->pan = farg0;
         return;
     }
     ((SpuVoice *)arg0)->pan = 0.0f;
 }
 
-void fn_802E620C(void *arg0, float farg0) {
-    if (lbl_8055FF8C == 2) {
+void SetSpuVoiceDepth(void *arg0, float farg0) {
+    if (gSpuOutputMode == 2) {
         ((SpuVoice *)arg0)->depth = farg0;
         return;
     }
     ((SpuVoice *)arg0)->depth = 1.0f;
 }
 
-void fn_802E622C(void *arg0, float farg0) { ((SpuVoice *)arg0)->pitch = farg0; }
+void SetSpuVoicePitch(void *arg0, float farg0) { ((SpuVoice *)arg0)->pitch = farg0; }
 
 void fn_802E6234(void*, f32) {}
 
@@ -868,22 +868,22 @@ void fn_802E6238(void*, f32) {}
 
 void fn_802E623C(void*, f32) {}
 
-void fn_802E6240(void* arg0, int arg1) {
+void SpuSetVoiceRemotes(void* arg0, int arg1) {
     ((SpuVoice *)arg0)->remotes = arg1;
 }
 
-void fn_802E6248(int arg0, float arg1) {
+void SetRemoteSpeakerVolume(int arg0, float arg1) {
     lbl_804FC680[arg0] = arg1;
 }
 
-void fn_802E625C(int mode) {
-    lbl_8055FF8C = mode;
+void SetSpuOutputMode(int mode) {
+    gSpuOutputMode = mode;
 }
 
 extern int lbl_8055D1D0;  // output mode last applied
 extern int lbl_8055FFAC;
 extern unsigned int lbl_804FC658[10];  // remotes used in each of the last 10 updates
-extern int fn_802ECC10(void);
+extern int IsHomeButtonActive(void);
 extern void AXSetVoiceVe(void *vpb, AXPBVE *ve);
 extern void AXSetVoiceAddr(void *vpb, AXPBADDR *addr);
 extern void AXSetVoiceAdpcm(void *vpb, AXPBADPCM *adpcm);
@@ -913,10 +913,10 @@ void fn_802E6264(void) {
         lbl_8055FFA4 = 0;
         lbl_8055FFA6 = 1;
         used = 0;
-        if (lbl_8055FF8C != lbl_8055D1D0) {
-            lbl_8055D1D0 = lbl_8055FF8C;
-            fn_802E30C8("spu: switching to mode %d", lbl_8055FF8C);
-            switch (lbl_8055FF8C) {
+        if (gSpuOutputMode != lbl_8055D1D0) {
+            lbl_8055D1D0 = gSpuOutputMode;
+            DebugPrint("spu: switching to mode %d", gSpuOutputMode);
+            switch (gSpuOutputMode) {
             case 0:
             case 1:
                 AXSetMode(0);
@@ -925,11 +925,11 @@ void fn_802E6264(void) {
                 AXSetMode(2);
                 break;
             default:
-                fn_802E317C("spu: bad sound mode %d", lbl_8055FF8C);
+                fn_802E317C("spu: bad sound mode %d", gSpuOutputMode);
                 break;
             }
         }
-        bool muted = fn_802ECC10() || fn_802D9BF0();
+        bool muted = IsHomeButtonActive() || IsDiscErrorActive();
         level = OSDisableInterrupts();
         for (i = 0, off = 0; i < 0x20; i++, off += sizeof(SpuVoice)) {
             v = (SpuVoice *)(SPU_VOICES + off);
@@ -1104,10 +1104,10 @@ void fn_802E6264(void) {
                     }
                     memset(&rmt, 0, sizeof(rmt));
                     if (remotes & 1) {
-                        rmt.vAux0 = rmt.vMain0 = fn_802E5168(lbl_804FC680[0] * v->volume);
+                        rmt.vAux0 = rmt.vMain0 = ConvertVolumeToSpeakerMix(lbl_804FC680[0] * v->volume);
                     }
                     if (remotes & 2) {
-                        rmt.vAux1 = rmt.vMain1 = fn_802E5168(lbl_804FC680[1] * v->volume);
+                        rmt.vAux1 = rmt.vMain1 = ConvertVolumeToSpeakerMix(lbl_804FC680[1] * v->volume);
                     }
                     AXSetVoiceRmtMix(v->vpb, &rmt);
                 }
@@ -1133,7 +1133,7 @@ void fn_802E6264(void) {
 // the end of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them here.
 void SpuStreamMessages(char *name) {
     fn_802E317C("spu: can't open stream %s", name);
-    fn_802E30C8("spu: queued track %s", name);
+    DebugPrint("spu: queued track %s", name);
     fn_802E317C("spu: sound stream destroy timeout!");
 }
 
@@ -1145,16 +1145,16 @@ void fn_802E6AC4(void) {
     lbl_8055FFB5 = 1;
 }
 
-int fn_802E6AD0(int arg0) {
+int DtkResetHandler(int arg0) {
     if (arg0 == 1) {
         CallFunctionPointer(fn_802E6AC4);
     }
     return 0;
 }
 
-void fn_802E6B04(void) {
+void InitDtk(void) {
     fn_802E7770();
-    fn_802E2E0C(fn_802E6AD0, "DTK");
+    RegisterResetCallback(DtkResetHandler, "DTK");
 }
 void fn_802E6B34(void) {
 }
@@ -1164,7 +1164,7 @@ void fn_802E6B38(void* arg0, signed char* arg1) {
 }
 
 void fn_802E6B44(int arg0, int arg1) {
-    fn_802E5264(arg0, arg1);
+    SpuHandleWpadConnect(arg0, arg1);
 }
 }
 

@@ -5,10 +5,10 @@
 ModuleTag lbl_8055D448;
 ModuleTag* lbl_8055D450;
 
-char lbl_802FC200[] = "Oct 10 2006 02:53:03 N-DBG RVL22-NTSC CW-0x4200 RLS dave_b ";
+char gBuildString[] = "Oct 10 2006 02:53:03 N-DBG RVL22-NTSC CW-0x4200 RLS dave_b ";
 
 const char* GetBuildString(void) {
-    return lbl_802FC200;
+    return gBuildString;
 }
 
 void RegisterModuleTag(ModuleTag* tag) {

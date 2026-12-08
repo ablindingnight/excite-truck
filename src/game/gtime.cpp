@@ -3,9 +3,9 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
-s32 fn_802E2C20(void);                   // ticks
-int fn_802ECC10(void);
+void DebugPrint(const char* fmt, ...);  // debug print
+s32 GetMilliseconds(void);                   // ticks
+int IsHomeButtonActive(void);
 }
 
 u8 lbl_8055BA00 = 1;
@@ -19,41 +19,41 @@ u8 lbl_8055F0A0;   // paused
 
 extern "C" {
 
-void fn_802365D8(void);
-void fn_80236674(void);
+void ResetGTime(void);
+void UpdateGlobalTime(void);
 
 void CheckTimePrecisionReset(void) {
     if (lbl_8055F09C - lbl_8055F094 > 10000000) {
-        fn_802E30C8("gTime: auto-reset, running out of float precision");
-        fn_802365D8();
+        DebugPrint("gTime: auto-reset, running out of float precision");
+        ResetGTime();
     }
 }
 
 f32 CalculateTimeDelta(void) { return (f32)(lbl_8055F09C - lbl_8055F094) / 1000.0f; }
 
-void fn_802365D8(void) {
-    lbl_8055F094 = fn_802E2C20();
-    fn_80236674();
+void ResetGTime(void) {
+    lbl_8055F094 = GetMilliseconds();
+    UpdateGlobalTime();
 }
 
 void fn_80236600(void) { lbl_8055F0A0 = 1; }
 
-void fn_8023660C(void) {
+void ResumeGameTime(void) {
     lbl_8055BA00 = 0;
     if (lbl_8055F0A0) {
-        s32 d = fn_802E2C20() - lbl_8055F09C;
+        s32 d = GetMilliseconds() - lbl_8055F09C;
         d = d + lbl_8055F094 - 16;
         lbl_8055F094 = d > 1 ? d : 1;
         lbl_8055F0A0 = 0;
     }
-    fn_80236674();
+    UpdateGlobalTime();
 }
 
-void fn_80236674(void) {
+void UpdateGlobalTime(void) {
     if (!lbl_8055F0A0) {
         CheckTimePrecisionReset();
-        s32 now = fn_802E2C20();
-        if (fn_802ECC10()) {
+        s32 now = GetMilliseconds();
+        if (IsHomeButtonActive()) {
             lbl_8055F094 += now - lbl_8055F09C;
         }
         lbl_8055F098 = now;

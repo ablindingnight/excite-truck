@@ -4,7 +4,7 @@
 #include "game/common.h"
 #include "game/valvec3.h"
 
-// A textured, coloured vertex (0x18): tristrip's strip buffer (lbl_80487578) and trackmod's billboard quads. Names
+// A textured, coloured vertex (0x18): tristrip's strip buffer (gTriStripVertices) and trackmod's billboard quads. Names
 // are guesses.
 struct TVtx {
     ValVec3 pos;  // offset 0x0

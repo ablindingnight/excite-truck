@@ -5,8 +5,8 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-f32 fn_80134B58(const char* key, f32 def);
+void DebugPrint(const char* fmt, ...);  // debug print
+f32 GetAiTunable(const char* key, f32 def);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -18,10 +18,10 @@ static inline const char* Plural(int n) { return n != 1 ? "s" : ""; }
 ModuleTag lbl_8055E150;
 
 AIExceptions::AIExceptions(void) {
-    tune.passout = fn_80134B58("pushpass_factor", 1.0f);
-    tune.moveout = fn_80134B58("moveout_factor", 1.0f);
-    tune.pushSens = fn_80134B58("push_sensitivity", 1.0f);
-    tune.checks = fn_80134B58("checks", 10.0f);
+    tune.passout = GetAiTunable("pushpass_factor", 1.0f);
+    tune.moveout = GetAiTunable("moveout_factor", 1.0f);
+    tune.pushSens = GetAiTunable("push_sensitivity", 1.0f);
+    tune.checks = GetAiTunable("checks", 10.0f);
     tune.lookahead = 1.0f;
     tune.landing = 1.0f;
     tune.onT = 3.0f;
@@ -56,7 +56,7 @@ void AIExceptions::Load(ValueNode* node) {
                 }
             }
         }
-        fn_802E30C8("ai: track has %d ai-exception%s", i, Plural(i));
+        DebugPrint("ai: track has %d ai-exception%s", i, Plural(i));
     }
 }
 

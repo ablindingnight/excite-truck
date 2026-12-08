@@ -102,12 +102,12 @@ struct CxEntry {
 ModuleTag lbl_8055E780;
 UnkStaticFFFF lbl_8055E788;
 s32 lbl_8055E78C;
-s32 lbl_8055E790;           // cars
-MassSet* lbl_8055E794;      // per car
-ContactSet* lbl_8055E798;   // per car
-CrossSet* lbl_8055E79C;     // per car
-u8* lbl_8055E7A0;           // per-car flags
-CxEntry* lbl_8055E7A4;      // per car
+s32 gMassListCarCount;           // cars
+MassSet* gMassLists;      // per car
+ContactSet* gContactSetLists;   // per car
+CrossSet* gCrossContactLists;     // per car
+u8* gMassListFlags;           // per-car flags
+CxEntry* gCxLists;      // per car
 u8 lbl_8055E7A8;
 MVec4 lbl_80436D48[0x100];
 
@@ -119,13 +119,13 @@ void* memset(void* p, int c, size_t n);
 double cos(double x);
 double sin(double x);
 double sqrt(double x);
-void fn_801E9DC4(CxEntry* e);
+void ResetGroundHint(CxEntry* e);
 void fn_801BDA70(CarSetup* out);
-void fn_801BDA74(int car, const CarSetup* out);
-int fn_801E9E78(void* h, ValVec3* p, ValVec3* n, s32* surface);
+void ApplyCarSetupToPhysics(int car, const CarSetup* out);
+int GetGroundAt(void* h, ValVec3* p, ValVec3* n, s32* surface);
 void InitializeVehiclePhysicsParams(CarSetup* out);
 void* memcpy(void* dst, const void* src, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_801BA088(void* t, s16 a, s16 b, s16 c);
 s32 lbl_8055A920 = -1;
 }
@@ -137,7 +137,7 @@ void operator delete[](void* p);
 
 extern "C" {
 
-int fn_801BD628(const ValVec3* v) {
+int IsPositionSane(const ValVec3* v) {
     int r = 0;
     if (v->x >= -100000.0f && v->x <= 100000.0f && v->y >= -100000.0f && v->y <= 100000.0f &&
         v->z >= -100000.0f && v->z <= 100000.0f) {
@@ -146,14 +146,14 @@ int fn_801BD628(const ValVec3* v) {
     return r;
 }
 
-void fn_801BD694(int n) {
-    lbl_8055E790 = n;
+void AllocMassLists(int n) {
+    gMassListCarCount = n;
     lbl_8055E78C = 0;
-    lbl_8055E794 = new ("masslist") MassSet[n];
-    lbl_8055E798 = new ("cslist") ContactSet[lbl_8055E790];
-    lbl_8055E79C = new ("cclist") CrossSet[lbl_8055E790];
-    lbl_8055E7A4 = new ("cxlist") CxEntry[lbl_8055E790];
-    lbl_8055E7A0 = new ("alist") u8[lbl_8055E790];
+    gMassLists = new ("masslist") MassSet[n];
+    gContactSetLists = new ("cslist") ContactSet[gMassListCarCount];
+    gCrossContactLists = new ("cclist") CrossSet[gMassListCarCount];
+    gCxLists = new ("cxlist") CxEntry[gMassListCarCount];
+    gMassListFlags = new ("alist") u8[gMassListCarCount];
     lbl_8055E7A8 = 1;
 }
 
@@ -167,30 +167,30 @@ MassSet::MassSet(void) {}
 
 extern "C" {
 
-void fn_801BD790(void) {
-    delete[] lbl_8055E794;
-    delete[] lbl_8055E798;
-    delete[] lbl_8055E79C;
-    delete[] lbl_8055E7A4;
-    delete[] lbl_8055E7A0;
-    lbl_8055E794 = 0;
+void FreeMassList(void) {
+    delete[] gMassLists;
+    delete[] gContactSetLists;
+    delete[] gCrossContactLists;
+    delete[] gCxLists;
+    delete[] gMassListFlags;
+    gMassLists = 0;
     lbl_8055E78C = 0;
-    lbl_8055E790 = 0;
+    gMassListCarCount = 0;
 }
 
 // Adds a car: clears its records and starts it at rest, upright, 2 units up.
-void fn_801BD808(void) {
+void AddMassListCar(void) {
     CarSetup out;
     int car = lbl_8055E78C++;
-    MassSet* m = &lbl_8055E794[car];
-    ContactSet* c = &lbl_8055E798[car];
-    CrossSet* x = &lbl_8055E79C[car];
-    CxEntry* e = &lbl_8055E7A4[car];
+    MassSet* m = &gMassLists[car];
+    ContactSet* c = &gContactSetLists[car];
+    CrossSet* x = &gCrossContactLists[car];
+    CxEntry* e = &gCxLists[car];
     memset(m, 0, sizeof(MassSet));
     memset(c, 0, sizeof(ContactSet));
     memset(x, 0, sizeof(CrossSet));
     memset(e, 0, sizeof(CxEntry));
-    fn_801E9DC4(e);
+    ResetGroundHint(e);
     m->pos = MassVec(MassListZero(), 2.0f, MassListZero());
     m->vel = MassVec(MassListZero(), MassListZero(), MassListZero());
     m->v60 = MassVec(MassListZero(), MassListZero(), 0.0001f);
@@ -204,7 +204,7 @@ void fn_801BD808(void) {
     c->v1A0 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
     c->v30 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
     fn_801BDA70(&out);
-    fn_801BDA74(car, &out);
+    ApplyCarSetupToPhysics(car, &out);
 }
 
 void fn_801BDA70(CarSetup* out) { InitializeVehiclePhysicsParams(out); }
@@ -213,13 +213,13 @@ void fn_801BDA70(CarSetup* out) { InitializeVehiclePhysicsParams(out); }
 // suspension lanes per wheel, a two-point linear tyre force fit, toe angles, brake split, drive split.
 #define DEG(d) ((d) * 3.141592653589793 / 180.0)
 
-void fn_801BDA74(int car, const CarSetup* s) {
+void ApplyCarSetupToPhysics(int car, const CarSetup* s) {
     MVec4 mass(s->mx, s->my, s->mz, s->mass);
     MVec4 inv(MassListOne() / s->mx, MassListOne() / s->my, MassListOne() / s->mz, MassListOne() / s->mass);
-    CrossSet* x = &lbl_8055E79C[car];
-    MassSet* m = &lbl_8055E794[car];
+    CrossSet* x = &gCrossContactLists[car];
+    MassSet* m = &gMassLists[car];
     int i;
-    lbl_8055E7A0[car] = 0;
+    gMassListFlags[car] = 0;
     m->mass = mass;
     m->invMass = inv;
     f32 k5 = 0.189215347f;
@@ -321,7 +321,7 @@ static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
 }
 
 void UpdateCarPhysics(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel) {
-    MassSet* s = &lbl_8055E794[car];
+    MassSet* s = &gMassLists[car];
     MVec4 q;
     s->pos = MassVec(mtx->origin.x, mtx->origin.y, mtx->origin.z);
     MtxToQuat(mtx, &q);
@@ -350,11 +350,11 @@ static inline void MulVec(ValVec3* out, const ValVec3* in, const ValMatrix* m) {
 
 // Resets a car's body to rest at a matrix: position and orientation from it, velocity a along its z axis,
 // contact points moved into place.
-void fn_801BE400(int car, const ValMatrix* mtx, f32 a) {
-    MassSet* s = &lbl_8055E794[car];
-    ContactSet* c = &lbl_8055E798[car];
-    CxEntry* e = &lbl_8055E7A4[car];
-    CrossSet* x = &lbl_8055E79C[car];
+void ResetMassListCar(int car, const ValMatrix* mtx, f32 a) {
+    MassSet* s = &gMassLists[car];
+    ContactSet* c = &gContactSetLists[car];
+    CxEntry* e = &gCxLists[car];
+    CrossSet* x = &gCrossContactLists[car];
     MVec4 q;
     s->pos = MassVec(mtx->origin.x, mtx->origin.y, mtx->origin.z);
     MtxToQuat(mtx, &q);
@@ -401,18 +401,18 @@ void fn_801BE400(int car, const ValMatrix* mtx, f32 a) {
         c->wheel[i] = out;
     }
     memset(e, 0, sizeof(CxEntry));
-    fn_801E9DC4(e);
+    ResetGroundHint(e);
     lbl_8055E7A8 = 1;
 }
 
 void fn_801BEAEC(int car, int i, ValVec3* out) {
-    const ValVec3* p = &lbl_8055E798[car].wheel[i];
+    const ValVec3* p = &gContactSetLists[car].wheel[i];
     out->Set(p->x, p->y, p->z);
 }
 
-void fn_801BEB1C(int car, ContactSet** out) { *out = &lbl_8055E798[car]; }
+void GetCarContactSet(int car, ContactSet** out) { *out = &gContactSetLists[car]; }
 
-void fn_801BEB30(int car, CrossSet** out) { *out = &lbl_8055E79C[car]; }
+void GetMassListCx(int car, CrossSet** out) { *out = &gCrossContactLists[car]; }
 
 // Post-update passes (placeholders).
 // A vector with a field-by-field copy (copied through float registers).
@@ -423,8 +423,8 @@ void fn_801BEB30(int car, CrossSet** out) { *out = &lbl_8055E79C[car]; }
 }
 extern "C" {
 
-void fn_801BEB44(int car, int i, const RVec3* pt, const RVec3* n) {
-    ContactSet* cs = &lbl_8055E798[car];
+void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
+    ContactSet* cs = &gContactSetLists[car];
     RVec3 p(cs->wheel[i].x, cs->wheel[i].y, cs->wheel[i].z);
     const MassVec& anchor = cs->ref[i];
     RVec3 ref(anchor.x, anchor.y, anchor.z);
@@ -455,16 +455,16 @@ void fn_801BEB44(int car, int i, const RVec3* pt, const RVec3* n) {
     cs->nrm[i] = MVec4(nrm.x, nrm.y, nrm.z);
 }
 
-void fn_801BEDA8(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n) {
-    *m = lbl_8055E794;
-    *cs = lbl_8055E798;
-    *cc = lbl_8055E79C;
-    *cx = lbl_8055E7A4;
+void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n) {
+    *m = gMassLists;
+    *cs = gContactSetLists;
+    *cc = gCrossContactLists;
+    *cx = gCxLists;
     *n = lbl_8055E78C;
 }
 
-static inline void fn_801BF0C4(ValVec3* p, ValVec3* n, void* h, s32* surface) {
-    if (!fn_801E9E78(h, p, n, surface)) {
+static inline void GetGroundPointOrDefault(ValVec3* p, ValVec3* n, void* h, s32* surface) {
+    if (!GetGroundAt(h, p, n, surface)) {
         n->x = 0.0f;
         n->y = 1.0f;
         n->z = 0.0f;
@@ -480,23 +480,23 @@ static inline void fn_801BF198(ValVec3* out, const ValVec3* in) { out->Set(in->x
 static inline void PostUpdateCar(int car) {
     int i;
     s32 surface;
-    memcpy(&lbl_80436D48[0], &lbl_8055E794[car], sizeof(MassSet));
-    memcpy(&lbl_80436D48[0xB], &lbl_8055E798[car], sizeof(ContactSet));
-    memcpy(&lbl_80436D48[0x2A], &lbl_8055E79C[car], sizeof(CrossSet));
+    memcpy(&lbl_80436D48[0], &gMassLists[car], sizeof(MassSet));
+    memcpy(&lbl_80436D48[0xB], &gContactSetLists[car], sizeof(ContactSet));
+    memcpy(&lbl_80436D48[0x2A], &gCrossContactLists[car], sizeof(CrossSet));
     lbl_8055A920 = car;
     fn_801BA088(lbl_80436D48, 0, 0xB, 0x2A);
     lbl_8055A920 = -1;
-    if (!lbl_8055E7A0[car]) {
-        memcpy(&lbl_8055E794[car], &lbl_80436D48[0], sizeof(MassSet));
-        memcpy(&lbl_8055E798[car], &lbl_80436D48[0xB], sizeof(ContactSet));
+    if (!gMassListFlags[car]) {
+        memcpy(&gMassLists[car], &lbl_80436D48[0], sizeof(MassSet));
+        memcpy(&gContactSetLists[car], &lbl_80436D48[0xB], sizeof(ContactSet));
     }
-    CxEntry* cx = &lbl_8055E7A4[car];
-    ContactSet* cs = &lbl_8055E798[car];
-    MassSet* m = &lbl_8055E794[car];
+    CxEntry* cx = &gCxLists[car];
+    ContactSet* cs = &gContactSetLists[car];
+    MassSet* m = &gMassLists[car];
     Vec3Storage p;
     fn_801BF198(&p, &m->pos);
-    if (!fn_801BD628(&p)) {
-        fn_802E30C8("CarPostUpdate: illegal mass position (%f %f %f)", p.x, p.y, p.z);
+    if (!IsPositionSane(&p)) {
+        DebugPrint("CarPostUpdate: illegal mass position (%f %f %f)", p.x, p.y, p.z);
         m->pos = MassVec(0.0f, 100.0f, 0.0f);
         m->quat = MVec4(0.0f, 0.0f, 0.0f, 1.0f);
         m->vel = m->v60 = MassVec(0.0f, 0.0f, 0.0f);
@@ -510,14 +510,14 @@ static inline void PostUpdateCar(int car) {
         fn_801BF198(&pt, &cs->wheel[i]);
         surface = 0xFF;
         VPos n(0.0f, 1.0f, 0.0f);
-        fn_801BF0C4(&pt, (ValVec3*)&n, cx, &surface);
+        GetGroundPointOrDefault(&pt, (ValVec3*)&n, cx, &surface);
         cx->surface[i] = surface;
         cs->nrm[i] = MVec4(n.x, n.y, n.z, pt.y);
         cs->ref[i] = MassVec(pt.x, pt.y, pt.z);
     }
 }
 
-void fn_801BEDD4(void) {
+void PostUpdateAllCars(void) {
     for (int car = 0; car < lbl_8055E78C; car++) {
         PostUpdateCar(car);
     }
@@ -525,6 +525,6 @@ void fn_801BEDD4(void) {
 
 void fn_801BF1B4(void) {}
 
-void fn_801BF1B8(int car, u8 on) { lbl_8055E7A0[car] = on; }
+void fn_801BF1B8(int car, u8 on) { gMassListFlags[car] = on; }
 
 }  // extern "C"

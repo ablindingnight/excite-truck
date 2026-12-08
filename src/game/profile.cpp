@@ -10,12 +10,12 @@
 const f32 lbl_80563930 = 1;
 
 
-extern "C" void fn_802328D4(int);
+extern "C" void ReleaseGTextFont(int);
 // Physical font payload and release sequence are observed at +0x34/+0x78.
 // No held base-method implementation is reconstructed by these declarations.
 class ProfileFontState {
 public:
-    ~ProfileFontState(void) { fn_802328D4(font); font=0; }
+    ~ProfileFontState(void) { ReleaseGTextFont(font); font=0; }
     int font; u32 color; int alignment; f32 scale,widthScale;inline void DrawCoordinatesNew(const void* text,f32 x,f32 y)const;
 };
 // Both states are file-local (unnamed namespace): retail's Key reaches its keyboard rows from the .data section base
@@ -63,22 +63,22 @@ u32 AchievementsGetForSlot(int, int);
 
 extern "C" {
 void fn_802E712C(void);
-int fn_801345D8(char*, unsigned long, const char*, ...);
+int SafeSprintf(char*, unsigned long, const char*, ...);
 int InitializeNameEntryMenu(char*, int);
 int fn_8027B8E4(int, int);
 int fn_8027B984(int, int);
-void fn_80214A9C(int);
-extern char lbl_80498A00[4][18];
-extern int lbl_80498A48[4];
+void UIHideGroup(int);
+extern char gProfileMenuSlotNames[4][18];
+extern int gProfileMenuIcons[4];
 extern char* lbl_8055F2C4;
 void MemCardSystemLoad(void);
-void fn_802E6FBC(void);
+void MemCardSystemSave(void);
 void fn_802E7128(void);
 int fn_802E8D84(void);
-const char* fn_80131234(const char* key);
-int fn_80215214(const char* title, const char* message, int flags);
-void fn_80214B44(int item);
-void fn_80214CB4(int item);
+const char* GetLocalizedString(const char* key);
+int ShowYesNoDialogWithPoll(const char* title, const char* message, int flags);
+void UIDisableGroup(int item);
+void UISetMenuIndex(int item);
 int fn_80232B70(int font);
 void CalculateScreenPosition(f32*, f32*, int, int);
 void DrawColoredQuad(u32, f32, f32, f32, f32, f32);
@@ -89,7 +89,7 @@ f32 CalculateTextWidth(int font, const char* text, f32 widthScale);
 // Forward declarations for bodies defined below.
 void UpdateSlotLabels(void);
 int DisplayProfileMenu(void);
-int fn_8024CC54(int* slot, int (*confirm)(int), int create);
+int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create);
 
 extern u8 lbl_8055F2D0[8];
 extern u8 lbl_8055F2C8;
@@ -185,7 +185,7 @@ extern "C" {
 
 // Physical cleanup views only. The original retains null checks for embedded
 // member addresses; these are represented explicitly, not claimed idiomatic C++.
-void fn_802328D4(int);
+void ReleaseGTextFont(int);
 extern "C++" void operator delete(void* p);
 struct ProfileTextCleanupFields { u8 pad0[0x34]; int font; };
 struct ProfileKeyboardCleanupFields {
@@ -204,8 +204,8 @@ extern "C" {
 extern "C" {
 
 
-extern char lbl_80498A58[4][18];
-extern char lbl_80498AA0[4][100];
+extern char gProfileSelectSlotNames[4][18];
+extern char gProfileSelectInfo[4][100];
 void* memset(void*, int, unsigned long);
 void FormatIntegerBuffer(char*, int, u32);
 // Achievement result is retained as an opaque register-sized word: both this
@@ -240,10 +240,10 @@ extern "C" {
 static ModuleTag profileModuleTag;
 static UnkStatic123 profileStatic123;
 static UnkStatic7F profileStatic7F;
-char lbl_80498A00[4][18];
-int lbl_80498A48[4];
-char lbl_80498A58[4][18];
-char lbl_80498AA0[4][100];
+char gProfileMenuSlotNames[4][18];
+int gProfileMenuIcons[4];
+char gProfileSelectSlotNames[4][18];
+char gProfileSelectInfo[4][100];
 char* lbl_8055F2C4;
 u8 lbl_8055F2C8;
 u8 lbl_8055F2C9;
@@ -277,9 +277,9 @@ struct ProfileMenuDesc {
 };
 extern char lbl_8055BAC0[8];
 extern char lbl_8055B860[8];
-int fn_802146BC(ProfileMenuDesc*, int, int, int);
-void fn_802149C4(const char*);
-void fn_802149FC(const char*);
+int UIDoMappedDialog(ProfileMenuDesc*, int, int, int);
+void UIPlayTransitionIn(const char*);
+void UIPlayTransitionOut(const char*);
 
 
 
@@ -319,10 +319,10 @@ static void SetupNameEntry(int upper, const char* name, int len) {
 extern "C" {
 // Slot label and selection-icon refresh, 8024C464-8024C524.
 void UpdateSlotLabels(void) {
-    char* name = &lbl_80498A00[0][0];
-    int* icon = lbl_80498A48;
+    char* name = &gProfileMenuSlotNames[0][0];
+    int* icon = gProfileMenuIcons;
     for (int slot = 0; slot < 4; slot++, name += 18, icon++) {
-        fn_801345D8(name, 18, "%s", IdentGetSlotName(slot));
+        SafeSprintf(name, 18, "%s", IdentGetSlotName(slot));
         if (!IdentIsSlotEmpty(slot) && slot == IdentGetCurrentSlot()) {
             if (IdentIsSlotUsed(slot)) *icon = 2;
             else *icon = 1;
@@ -337,48 +337,48 @@ int LoadProfileData(void) {
     return 0;
 }
 
-int fn_8024C550(void) {
-    fn_802E6FBC();
+int SaveAndUpdateSlotLabels(void) {
+    MemCardSystemSave();
     UpdateSlotLabels();
     return 0;
 }
 
-int fn_8024C578(int slot) {
+int SelectOrCreateProfileSlot(int slot) {
     if (IdentIsSlotEmpty(slot)) {
         char name[18] = {0};
         if (InitializeNameEntryMenu(name, 18)) {
             IdentSelectSlot(slot);
             IdentClearSlot();
             IdentSetSlotName(name);
-            fn_802E6FBC();
+            MemCardSystemSave();
             UpdateSlotLabels();
             return 1;
         }
         return 0;
     }
-    lbl_8055F2C4 = lbl_80498A00[slot];
+    lbl_8055F2C4 = gProfileMenuSlotNames[slot];
     IdentSelectSlot(slot);
     UpdateSlotLabels();
     return 1;
 }
 
-void fn_8024C628(void) {
+void RefreshProfileSlotIcons(void) {
     int current = IdentGetCurrentSlot();
     
     for (int slot = 0; slot < 4; slot++) {
         unsigned int valid=1;
         for (int j = 0; j < 3; j++) if (!fn_8027B8E4(j, slot)) valid = 0;
         for (int j = 0; j < 2; j++) if (!fn_8027B984(j, slot)) valid = 0;
-        if (valid) fn_80214A9C(slot + 1);
-        else fn_80214A9C(slot + 11);
-        if (slot == current) fn_80214CB4((slot << 1) + valid);
+        if (valid) UIHideGroup(slot + 1);
+        else UIHideGroup(slot + 11);
+        if (slot == current) UISetMenuIndex((slot << 1) + valid);
     }
 }
 
 
 int ValidateProfileCreation(int slot) {
     int allowed = 0;
-    if (!IdentIsSlotEmpty(slot) || fn_80215214(fn_80131234("Profile:TITLE"), fn_80131234("Profile:CONFIRM_CREATE"), 0)) {
+    if (!IdentIsSlotEmpty(slot) || ShowYesNoDialogWithPoll(GetLocalizedString("Profile:TITLE"), GetLocalizedString("Profile:CONFIRM_CREATE"), 0)) {
         allowed = 1;
     }
     return allowed;
@@ -386,19 +386,19 @@ int ValidateProfileCreation(int slot) {
 
 int DisplayProfileMenu(void) {
     ProfileMenuItem items[] = {
-        ProfileMenuItem(lbl_8055BAC0,8,(const void*)fn_8024C628,0,0),
-        ProfileMenuItem("slot_1",lbl_80498A00[0]),
+        ProfileMenuItem(lbl_8055BAC0,8,(const void*)RefreshProfileSlotIcons,0,0),
+        ProfileMenuItem("slot_1",gProfileMenuSlotNames[0]),
         ProfileMenuItem("slot_1",0,(const void*)ValidateProfileCreation,0,0),
-        ProfileMenuItem("icon_1",2,&lbl_80498A48[0],0,0),
-        ProfileMenuItem("slot_2",lbl_80498A00[1]),
+        ProfileMenuItem("icon_1",2,&gProfileMenuIcons[0],0,0),
+        ProfileMenuItem("slot_2",gProfileMenuSlotNames[1]),
         ProfileMenuItem("slot_2",0,(const void*)ValidateProfileCreation,1,0),
-        ProfileMenuItem("icon_2",2,&lbl_80498A48[1],0,0),
-        ProfileMenuItem("slot_3",lbl_80498A00[2]),
+        ProfileMenuItem("icon_2",2,&gProfileMenuIcons[1],0,0),
+        ProfileMenuItem("slot_3",gProfileMenuSlotNames[2]),
         ProfileMenuItem("slot_3",0,(const void*)ValidateProfileCreation,2,0),
-        ProfileMenuItem("icon_3",2,&lbl_80498A48[2],0,0),
-        ProfileMenuItem("slot_4",lbl_80498A00[3]),
+        ProfileMenuItem("icon_3",2,&gProfileMenuIcons[2],0,0),
+        ProfileMenuItem("slot_4",gProfileMenuSlotNames[3]),
         ProfileMenuItem("slot_4",0,(const void*)ValidateProfileCreation,3,0),
-        ProfileMenuItem("icon_4",2,&lbl_80498A48[3],0,0),
+        ProfileMenuItem("icon_4",2,&gProfileMenuIcons[3],0,0),
         ProfileMenuItem("load",0,0,4,0),
         ProfileMenuItem("save",0,0,5,0),
         ProfileMenuItem(lbl_8055B860,6,0,-1,27),
@@ -414,36 +414,36 @@ int DisplayProfileMenu(void) {
     int done=0;
     int result=-1;
     while (!done) {
-        if (lbl_8055F2CC.shown && lbl_8055F2C9) fn_802149C4(desc.layout);
-        result=fn_802146BC(&desc,-999,-999,1);
+        if (lbl_8055F2CC.shown && lbl_8055F2C9) UIPlayTransitionIn(desc.layout);
+        result=UIDoMappedDialog(&desc,-999,-999,1);
         if (result==-1) {
             lbl_8055F2CC.shown=1;
-            fn_802149FC(desc.layout);
+            UIPlayTransitionOut(desc.layout);
         } else lbl_8055F2CC.shown=0;
         switch(result) {
         case -1: done=1; break;
         case 4: LoadProfileData(); break;
-        case 5: fn_8024C550(); break;
-        default: done=fn_8024C578(result); break;
+        case 5: SaveAndUpdateSlotLabels(); break;
+        default: done=SelectOrCreateProfileSlot(result); break;
         }
     }
     return result!=-1;
 }
 
 void InitializePlayerProfiles(int emptyAvailable) {
-    char* name = &lbl_80498A58[0][0];
-    char* description = &lbl_80498AA0[0][0];
+    char* name = &gProfileSelectSlotNames[0][0];
+    char* description = &gProfileSelectInfo[0][0];
     u8* available;int slot=0;available=lbl_8055F2D0;
     for (; slot < 4; slot++, name += 18, description += 100, available++) {
         if (IdentIsSlotEmpty(slot)) {
-            const char* src = fn_80131234("PlayerName:EMPTY");
+            const char* src = GetLocalizedString("PlayerName:EMPTY");
             ProfileCopyLabelNew(src,18,name);
             memset(description, 0, 100);
             *available = emptyAvailable;
         } else {
             char key[100];
-            fn_801345D8(key, 100, "PlayerName:%d", slot + 1);
-            const char* src = fn_80131234(key);
+            SafeSprintf(key, 100, "PlayerName:%d", slot + 1);
+            const char* src = GetLocalizedString(key);
             ProfileCopyLabelNew(src,18,name);
             FormatIntegerBuffer(description, 100, AchievementsGetForSlot(0, slot));
             *available = 1;
@@ -451,30 +451,30 @@ void InitializePlayerProfiles(int emptyAvailable) {
     }
 }
 
-void fn_8024CBF4(void) {
+void InitProfileSlotMenu(void) {
     u8* available = lbl_8055F2D0;
     for (int i = 0; i < 4; i++, available++) {
         if (!*available) {
-            fn_80214B44(i + 1);
+            UIDisableGroup(i + 1);
         }
     }
-    fn_80214CB4(IdentGetCurrentSlot());
+    UISetMenuIndex(IdentGetCurrentSlot());
 }
 
-int fn_8024CC54(int* slot, int (*confirm)(int), int create) {
+int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
     ProfileMenuItem items[] = {
-        ProfileMenuItem(lbl_8055BAC0,8,(const void*)fn_8024CBF4,0,0),
-        ProfileMenuItem("slot_1",lbl_80498A58[0]),
-        ProfileMenuItem("info_1",lbl_80498AA0[0]),
+        ProfileMenuItem(lbl_8055BAC0,8,(const void*)InitProfileSlotMenu,0,0),
+        ProfileMenuItem("slot_1",gProfileSelectSlotNames[0]),
+        ProfileMenuItem("info_1",gProfileSelectInfo[0]),
         ProfileMenuItem("slot_1",0,(const void*)confirm,0,0),
-        ProfileMenuItem("slot_2",lbl_80498A58[1]),
-        ProfileMenuItem("info_2",lbl_80498AA0[1]),
+        ProfileMenuItem("slot_2",gProfileSelectSlotNames[1]),
+        ProfileMenuItem("info_2",gProfileSelectInfo[1]),
         ProfileMenuItem("slot_2",0,(const void*)confirm,1,0),
-        ProfileMenuItem("slot_3",lbl_80498A58[2]),
-        ProfileMenuItem("info_3",lbl_80498AA0[2]),
+        ProfileMenuItem("slot_3",gProfileSelectSlotNames[2]),
+        ProfileMenuItem("info_3",gProfileSelectInfo[2]),
         ProfileMenuItem("slot_3",0,(const void*)confirm,2,0),
-        ProfileMenuItem("slot_4",lbl_80498A58[3]),
-        ProfileMenuItem("info_4",lbl_80498AA0[3]),
+        ProfileMenuItem("slot_4",gProfileSelectSlotNames[3]),
+        ProfileMenuItem("info_4",gProfileSelectInfo[3]),
         ProfileMenuItem("slot_4",0,(const void*)confirm,3,0),
         ProfileMenuItem("load",0,0,4,0),
         ProfileMenuItem("save",0,0,5,0),
@@ -484,7 +484,7 @@ int fn_8024CC54(int* slot, int (*confirm)(int), int create) {
     ProfileMenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;
     InitializePlayerProfiles(create);
-    int result=fn_802146BC(&desc,-999,-999,1);
+    int result=UIDoMappedDialog(&desc,-999,-999,1);
     if (result==-1) return 0;
     if (slot) *slot=result;
     return 1;
@@ -494,11 +494,11 @@ int ValidateProfileOverwrite(int slot){
 if(IdentIsSlotEmpty(slot))return 1;
 const char* message="Do you really want overwrite this profile?";
 const char* title="Create Profile";
-return fn_80215214(title,message,0);
+return ShowYesNoDialogWithPoll(title,message,0);
 }
 
-int fn_8024CF38(int* slot) { return fn_8024CC54(slot, ValidateProfileOverwrite, 1); }
-int fn_8024CF48(int* slot) { return fn_8024CC54(slot, 0, 0); }
+int SelectProfileToOverwrite(int* slot) { return ShowProfileSelectionMenu(slot, ValidateProfileOverwrite, 1); }
+int SelectProfileToLoad(int* slot) { return ShowProfileSelectionMenu(slot, 0, 0); }
 
 int fn_8024CF54(void) {
     lbl_8055F2C8 = 1;
@@ -507,7 +507,7 @@ int fn_8024CF54(void) {
 
 void InitializeProfileSlot(void) {
     int slot;
-    if (fn_8024CF38(&slot)) {
+    if (SelectProfileToOverwrite(&slot)) {
         IdentSelectSlot(slot);
         IdentClearSlot();
         IdentSetSlotName(IdentGetDefaultName(slot));
@@ -519,7 +519,7 @@ void InitializeProfileSlot(void) {
 
 void fn_8024CFB4(void) {
     int slot;
-    if (fn_8024CF48(&slot)) {
+    if (SelectProfileToLoad(&slot)) {
         IdentSelectSlot(slot);
     }
 }
@@ -586,7 +586,7 @@ void ProfileKeyboardState::Enter(void) {
     self->scale = fitHeight < fitWidth ? fitHeight : fitWidth;
     self->upper=0;self->upper=!self->upper;
     const char* key = self->upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
-const char* src;int n;char* dst;src=fn_80131234(key);dst=self->shiftLabel;n=10;
+const char* src;int n;char* dst;src=GetLocalizedString(key);dst=self->shiftLabel;n=10;
     while ((*dst++ = *src++) != 0) {
         if (--n <= 0) { dst[-1] = 0; break; }
     }
@@ -597,7 +597,7 @@ inline int ProfileKeyboardState::Key(int key) {
     switch (key) {
     case 0x113: {
         self->upper=!self->upper;
-        const char* src=fn_80131234(self->upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER");
+        const char* src=GetLocalizedString(self->upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER");
         int n=10;
         char* dst=self->shiftLabel;
         while ((*dst++=*src++)!=0) {

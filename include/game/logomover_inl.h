@@ -20,16 +20,16 @@ LOGOMOVER_INLINE void LogoMover::Exit(void) { m.active = 0; }
 LOGOMOVER_INLINE void LogoMover::Update(void) {
     if (m.vis != m.lastVis) {
         if (m.vis == 0) {
-            fn_80214AF0(m.idx);
+            UIShowGroup(m.idx);
         } else {
-            fn_80214A9C(m.idx);
+            UIHideGroup(m.idx);
         }
         m.lastVis = m.vis;
     }
     if (m.jumpOn) {
         m.fromX = m.toX = m.jumpX;
         m.fromY = m.toY = m.jumpY;
-        fn_80214BE4(m.idx, m.jumpX - x, m.jumpY - y);
+        UIMoveGroup(m.idx, m.jumpX - x, m.jumpY - y);
         m.jumpOn = 0;
         m.t = 1.1f;
     }
@@ -41,7 +41,7 @@ LOGOMOVER_INLINE void LogoMover::Update(void) {
         m.t = 0.0f;
         m.moveOn = 0;
     }
-    m.t += m.rate * fn_80214D48();
+    m.t += m.rate * GetUIFrameTime();
     f32 k;
     switch (m.ease) {
     case 1: {
@@ -60,7 +60,7 @@ LOGOMOVER_INLINE void LogoMover::Update(void) {
     }
     int nx = (int)LerpF((f32)m.fromX, (f32)m.toX, k);
     int ny = (int)LerpF((f32)m.fromY, (f32)m.toY, k);
-    fn_80214BE4(m.idx, nx - x, ny - y);
+    UIMoveGroup(m.idx, nx - x, ny - y);
     if (m.f44 && m.Done()) {
         m.f44 = 0;
         m.vis = 1;

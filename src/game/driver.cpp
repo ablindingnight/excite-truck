@@ -12,12 +12,12 @@ int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
 char* strrchr(const char* s, int c);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
-const char* fn_80131234(const char* key);  // localize
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
+const char* GetLocalizedString(const char* key);  // localize
 void LoadCarClassFile(void);
-void fn_8013C8B8(void);
+void FreeCarClassFile(void);
 s32 FindCarClassByChassis(const char* chassis);
 }
 
@@ -85,19 +85,19 @@ extern "C" void fn_8027953C(PlayerLook* look);
         }                                               \
     }
 
-DriverInfo lbl_803577F0[MAX_PLAYERS];
+DriverInfo gPlayerDrivers[MAX_PLAYERS];
 VehicleInfo lbl_80357960[MAX_PLAYERS];
 PlayerUnk8 lbl_80357C00[MAX_PLAYERS];
 PlayerLookSlot lbl_80357C20[MAX_PLAYERS];
 
 ModuleTag lbl_8055D530;
-ValueTable* lbl_8055D538;
+ValueTable* gDirtTable;
 ValueTable* lbl_8055D53C;
-DriverInfo* lbl_8055D540;
-VehicleInfo* lbl_8055D544;
+DriverInfo* gDriverInfoList;
+VehicleInfo* gVehicleInfoList;
 VehicleColor* lbl_8055D548;
-s32 lbl_8055D54C;
-s32 lbl_8055D550;
+s32 gDriverCount;
+s32 gVehicleCount;
 s32 lbl_8055D554;
 
 void LoadDriverLists(void);
@@ -111,15 +111,15 @@ void PickVehicleColor(VehicleInfo* v, int slot, VehicleColor* out);
 
 // Stripped from ET; only its strings remain.
 void GetDriverResPath(char* buf, u32 size) {
-    fn_801345D8(buf, size, "*ct.res/");
+    SafeSprintf(buf, size, "*ct.res/");
 }
 
 void DriverInit(void) {
     int i;
 
-    lbl_8055D538 = fn_80131808("dirt.val");
-    lbl_8055D540 = new ("DriverInfoList") DriverInfo[MAX_DRIVERS];
-    lbl_8055D544 = new ("VehicleInfoList") VehicleInfo[MAX_VEHICLES];
+    gDirtTable = LoadValueTable("dirt.val");
+    gDriverInfoList = new ("DriverInfoList") DriverInfo[MAX_DRIVERS];
+    gVehicleInfoList = new ("VehicleInfoList") VehicleInfo[MAX_VEHICLES];
     LoadDriverLists();
     lbl_8055D554 = 0;
     for (i = 0; i < MAX_PLAYERS; i++) {
@@ -130,51 +130,51 @@ void DriverInit(void) {
 }
 
 void DriverShutdown(void) {
-    lbl_8055D550 = 0;
-    delete[] lbl_8055D544;
-    lbl_8055D544 = NULL;
-    lbl_8055D54C = 0;
-    delete[] lbl_8055D540;
-    lbl_8055D540 = NULL;
-    if (lbl_8055D538 != NULL) {
-        fn_80131818(lbl_8055D538);
-        lbl_8055D538 = NULL;
+    gVehicleCount = 0;
+    delete[] gVehicleInfoList;
+    gVehicleInfoList = NULL;
+    gDriverCount = 0;
+    delete[] gDriverInfoList;
+    gDriverInfoList = NULL;
+    if (gDirtTable != NULL) {
+        FreeValueTable(gDirtTable);
+        gDirtTable = NULL;
     }
     if (lbl_8055D53C != NULL) {
-        fn_80131818(lbl_8055D53C);
+        FreeValueTable(lbl_8055D53C);
         lbl_8055D53C = NULL;
     }
 }
 
 DriverInfo* GetDriver(int i) {
-    return &lbl_8055D540[i];
+    return &gDriverInfoList[i];
 }
 
 DriverInfo* FindDriver(s32 id) {
     int i;
 
     for (i = 0; i < lbl_8055D554; i++) {
-        if (id == lbl_803577F0[i].id) {
-            return &lbl_803577F0[i];
+        if (id == gPlayerDrivers[i].id) {
+            return &gPlayerDrivers[i];
         }
     }
-    for (i = 0; i < lbl_8055D54C; i++) {
-        if (id == lbl_8055D540[i].id) {
-            return &lbl_8055D540[i];
+    for (i = 0; i < gDriverCount; i++) {
+        if (id == gDriverInfoList[i].id) {
+            return &gDriverInfoList[i];
         }
     }
-    return &lbl_803577F0[0];
+    return &gPlayerDrivers[0];
 }
 
 int GetNumDrivers(void) {
-    return lbl_8055D54C;
+    return gDriverCount;
 }
 
 VehicleInfo* GetVehicle(int i) {
-    if (i < lbl_8055D550) {
-        return &lbl_8055D544[i];
+    if (i < gVehicleCount) {
+        return &gVehicleInfoList[i];
     }
-    return &lbl_80357960[i - lbl_8055D550];
+    return &lbl_80357960[i - gVehicleCount];
 }
 
 VehicleInfo* FindVehicle(s32 id) {
@@ -185,16 +185,16 @@ VehicleInfo* FindVehicle(s32 id) {
             return &lbl_80357960[i];
         }
     }
-    for (i = 0; i < lbl_8055D550; i++) {
-        if (id == lbl_8055D544[i].id) {
-            return &lbl_8055D544[i];
+    for (i = 0; i < gVehicleCount; i++) {
+        if (id == gVehicleInfoList[i].id) {
+            return &gVehicleInfoList[i];
         }
     }
-    return &lbl_8055D544[0];
+    return &gVehicleInfoList[0];
 }
 
 int GetNumVehicles(void) {
-    return lbl_8055D550;
+    return gVehicleCount;
 }
 
 VehicleInfo* GetDriverVehicle(s32 id) {
@@ -205,8 +205,8 @@ int CountVehiclesNamed(const char* chassis) {
     int count = 0;
     int i;
 
-    for (i = 0; i < lbl_8055D550; i++) {
-        if (strcasecmp(lbl_8055D544[i].chassis, chassis) == 0) {
+    for (i = 0; i < gVehicleCount; i++) {
+        if (strcasecmp(gVehicleInfoList[i].chassis, chassis) == 0) {
             count++;
         }
     }
@@ -217,15 +217,15 @@ VehicleInfo* FindVehicleNamed(const char* chassis, int n) {
     int k = 0;
     int i;
 
-    for (i = 0; i < lbl_8055D550; i++) {
-        if (strcasecmp(lbl_8055D544[i].chassis, chassis) == 0) {
+    for (i = 0; i < gVehicleCount; i++) {
+        if (strcasecmp(gVehicleInfoList[i].chassis, chassis) == 0) {
             if (k == n) {
-                return &lbl_8055D544[i];
+                return &gVehicleInfoList[i];
             }
             k++;
         }
     }
-    return &lbl_8055D544[0];
+    return &gVehicleInfoList[0];
 }
 
 const char* GetBaseChassisName(const char* chassis) {
@@ -241,19 +241,19 @@ VehicleInfo* FindVehicleByFlags(u32 mask, int n) {
     int k = 0;
     int i;
 
-    for (i = 0; i < lbl_8055D550; i++) {
-        if (mask == (mask & lbl_8055D544[i].flags)) {
+    for (i = 0; i < gVehicleCount; i++) {
+        if (mask == (mask & gVehicleInfoList[i].flags)) {
             if (k == n) {
-                return &lbl_8055D544[i];
+                return &gVehicleInfoList[i];
             }
             k++;
         }
     }
-    return &lbl_8055D544[0];
+    return &gVehicleInfoList[0];
 }
 
 DriverInfo* GetPlayerDriver(int slot) {
-    return &lbl_803577F0[slot];
+    return &gPlayerDrivers[slot];
 }
 
 VehicleInfo* GetPlayerVehicle(int slot) {
@@ -269,7 +269,7 @@ void SetNumPlayers(int n) {
 }
 
 int IsPlayerDriver(s32 id, int slot) {
-    if (slot < lbl_8055D554 && id == lbl_803577F0[slot].id) {
+    if (slot < lbl_8055D554 && id == gPlayerDrivers[slot].id) {
         return 1;
     }
     return 0;
@@ -277,7 +277,7 @@ int IsPlayerDriver(s32 id, int slot) {
 
 void SetPlayerDriver(s32 id, int slot) {
     DriverInfo* src = FindDriver(id);
-    DriverInfo* p = &lbl_803577F0[slot];
+    DriverInfo* p = &gPlayerDrivers[slot];
 
     p->id = id;
     p->vehicle = src->vehicle;
@@ -289,13 +289,13 @@ void SetDriverColor(s32 id, u32 color) {
     int i;
 
     for (i = 0; i < lbl_8055D554; i++) {
-        if (id == lbl_803577F0[i].id) {
-            lbl_803577F0[i].color = color;
+        if (id == gPlayerDrivers[i].id) {
+            gPlayerDrivers[i].color = color;
         }
     }
-    for (i = 0; i < lbl_8055D54C; i++) {
-        if (id == lbl_8055D540[i].id) {
-            lbl_8055D540[i].color = color;
+    for (i = 0; i < gDriverCount; i++) {
+        if (id == gDriverInfoList[i].id) {
+            gDriverInfoList[i].color = color;
             return;
         }
     }
@@ -304,23 +304,23 @@ void SetDriverColor(s32 id, u32 color) {
 void SetListDriverColor(s32 id, u32 color) {
     int i;
 
-    for (i = 0; i < lbl_8055D54C; i++) {
-        if (id == lbl_8055D540[i].id) {
-            lbl_8055D540[i].color = color;
+    for (i = 0; i < gDriverCount; i++) {
+        if (id == gDriverInfoList[i].id) {
+            gDriverInfoList[i].color = color;
             return;
         }
     }
 }
 
 void SetPlayer(int slot, s32 id, s32 vehicle, u32 color) {
-    lbl_803577F0[slot].id = id;
-    lbl_803577F0[slot].vehicle = FindVehicle(vehicle)->index;
-    lbl_803577F0[slot].color = color;
+    gPlayerDrivers[slot].id = id;
+    gPlayerDrivers[slot].vehicle = FindVehicle(vehicle)->index;
+    gPlayerDrivers[slot].color = color;
     lbl_80357960[slot].id = PLAYER_ID;
 }
 
 void SetPlayerName(const char* name, int slot) {
-    COPY_STRING(lbl_803577F0[slot].name, name, sizeof(lbl_803577F0[slot].name));
+    COPY_STRING(gPlayerDrivers[slot].name, name, sizeof(gPlayerDrivers[slot].name));
 }
 
 void ClearPlayer(int slot) {
@@ -352,32 +352,32 @@ VehicleColor* GetVehicleColor(VehicleInfo* v, int slot) {
 
 // Stripped from ET; only its strings remain.
 void GetDriverTexName(char* buf, u32 size, const char* name, int n) {
-    fn_801345D8(buf, size, "%d", n);
-    fn_801345D8(buf, size, "%s%d.tex", name, n);
+    SafeSprintf(buf, size, "%d", n);
+    SafeSprintf(buf, size, "%s%d.tex", name, n);
 }
 
 void LoadDriverLists(void) {
     int i;
 
     LoadCarClassFile();
-    lbl_8055D54C = 0;
-    lbl_8055D550 = 0;
-    if (lbl_8055D538 != NULL) {
-        LoadDriverList(lbl_8055D538);
+    gDriverCount = 0;
+    gVehicleCount = 0;
+    if (gDirtTable != NULL) {
+        LoadDriverList(gDirtTable);
     }
     if (lbl_8055D53C != NULL) {
         LoadDriverList(lbl_8055D53C);
     }
-    if (lbl_8055D550 == 0) {
+    if (gVehicleCount == 0) {
         fn_802E317C("driver: No vehicles.");
     }
-    for (i = 0; i < lbl_8055D54C; i++) {
-        DriverInfo* d = &lbl_8055D540[i];
+    for (i = 0; i < gDriverCount; i++) {
+        DriverInfo* d = &gDriverInfoList[i];
         int found = 0;
         int j;
 
-        for (j = 0; j < lbl_8055D550; j++) {
-            VehicleInfo* v = &lbl_8055D544[j];
+        for (j = 0; j < gVehicleCount; j++) {
+            VehicleInfo* v = &gVehicleInfoList[j];
             if (v->id == d->vehicle) {
                 d->vehicle = j;
                 found = 1;
@@ -385,11 +385,11 @@ void LoadDriverLists(void) {
             }
         }
         if (!found) {
-            d->vehicle = i % lbl_8055D550;
+            d->vehicle = i % gVehicleCount;
         }
     }
     CheckDuplicateNumbers();
-    fn_8013C8B8();
+    FreeCarClassFile();
 }
 
 void LoadDriverList(ValueTable* table) {
@@ -425,29 +425,29 @@ u32 ParseColor(const char* s) {
 }
 
 void LoadDriver(ValueNode* node) {
-    DriverInfo* d = &lbl_8055D540[lbl_8055D54C];
+    DriverInfo* d = &gDriverInfoList[gDriverCount];
     s32 id;
     const char* name;
 
     d->node = node;
-    d->index = lbl_8055D54C;
-    id = node->GetInt("number", lbl_8055D54C);
+    d->index = gDriverCount;
+    id = node->GetInt("number", gDriverCount);
     name = node->GetString("name", NULL);
     if (name != NULL) {
         COPY_STRING(d->name, name, sizeof(d->name));
     } else {
-        fn_801345D8(d->name, sizeof(d->name), "defname-%d", d->index);
+        SafeSprintf(d->name, sizeof(d->name), "defname-%d", d->index);
     }
     d->id = id;
     d->unk54 = -1;
     d->rank = node->GetInt("rank", id);
     d->vehicle = -1;
     d->color = DEFAULT_COLOR;
-    lbl_8055D54C++;
+    gDriverCount++;
 }
 
 void LoadVehicle(ValueNode* node) {
-    VehicleInfo* v = &lbl_8055D544[lbl_8055D550];
+    VehicleInfo* v = &gVehicleInfoList[gVehicleCount];
     int extreme;
     int magical;
     int no_ai;
@@ -456,8 +456,8 @@ void LoadVehicle(ValueNode* node) {
     int j;
     const char* base_name;
 
-    v->index = lbl_8055D550;
-    v->id = lbl_8055D550 | 0x40000000;
+    v->index = gVehicleCount;
+    v->id = gVehicleCount | 0x40000000;
     COPY_STRING(v->chassis, node->GetValue("chassis"), sizeof(v->chassis));
     v->chassis[0] = toupper(v->chassis[0]);
     extreme = node->GetBool("is_extreme_car", 0);
@@ -473,11 +473,11 @@ void LoadVehicle(ValueNode* node) {
         p = strrchr(base, '_');
         if (p != NULL) {
             *p = '\0';
-            for (i = 0; i < lbl_8055D550; i++) {
-                if (strcasecmp(base, lbl_8055D544[i].chassis) == 0) {
-                    v->base = lbl_8055D544[i].id;
-                    lbl_8055D544[i].base = v->id;
-                    base_name = lbl_8055D544[i].chassis;
+            for (i = 0; i < gVehicleCount; i++) {
+                if (strcasecmp(base, gVehicleInfoList[i].chassis) == 0) {
+                    v->base = gVehicleInfoList[i].id;
+                    gVehicleInfoList[i].base = v->id;
+                    base_name = gVehicleInfoList[i].chassis;
                     break;
                 }
             }
@@ -495,12 +495,12 @@ void LoadVehicle(ValueNode* node) {
     COPY_STRING(v->texture, "invalid.tex", sizeof(v->texture));
     {
         char key[0x40];
-        fn_801345D8(key, sizeof(key), "CarName:%s", v->display_name);
-        COPY_STRING(v->display_name, fn_80131234(key), sizeof(v->display_name));
+        SafeSprintf(key, sizeof(key), "CarName:%s", v->display_name);
+        COPY_STRING(v->display_name, GetLocalizedString(key), sizeof(v->display_name));
     }
     for (v->num_colors = 0; v->num_colors < MAX_BODY_COLORS; v->num_colors++) {
         char key[0x20];
-        fn_801345D8(key, sizeof(key), "body_color%d", v->num_colors + 1);
+        SafeSprintf(key, sizeof(key), "body_color%d", v->num_colors + 1);
         str = node->GetString(key, NULL);
         if (str != NULL) {
             v->colors[v->num_colors] = ParseColor(str);
@@ -530,7 +530,7 @@ void LoadVehicle(ValueNode* node) {
     for (j = 0;; j++) {
         char key[0x20];
         int group;
-        fn_801345D8(key, sizeof(key), "group_%d", j + 1);
+        SafeSprintf(key, sizeof(key), "group_%d", j + 1);
         group = node->GetInt(key, 0);
         if (group == 0) {
             break;
@@ -541,37 +541,37 @@ void LoadVehicle(ValueNode* node) {
             v->groups &= ~(1 << -group);
         }
     }
-    fn_801345D8(v->number, sizeof(v->number), "%d", v->id & ~0x40000000);
-    lbl_8055D550++;
+    SafeSprintf(v->number, sizeof(v->number), "%d", v->id & ~0x40000000);
+    gVehicleCount++;
 }
 
 void CheckDuplicateNumbers(void) {
     int j;
     int i;
 
-    for (i = 0; i < lbl_8055D54C; i++) {
-        for (j = i + 1; j < lbl_8055D54C; j++) {
-            if (lbl_8055D540[i].id == lbl_8055D540[j].id) {
-                fn_802E317C("driver: Drivers %s and %s have the same number (%d)", lbl_8055D540[i].name,
-                            lbl_8055D540[j].name, lbl_8055D540[j].id);
+    for (i = 0; i < gDriverCount; i++) {
+        for (j = i + 1; j < gDriverCount; j++) {
+            if (gDriverInfoList[i].id == gDriverInfoList[j].id) {
+                fn_802E317C("driver: Drivers %s and %s have the same number (%d)", gDriverInfoList[i].name,
+                            gDriverInfoList[j].name, gDriverInfoList[j].id);
             }
         }
     }
-    for (i = 0; i < lbl_8055D550; i++) {
-        for (j = i + 1; j < lbl_8055D550; j++) {
-            if (lbl_8055D544[i].id == lbl_8055D544[j].id) {
+    for (i = 0; i < gVehicleCount; i++) {
+        for (j = i + 1; j < gVehicleCount; j++) {
+            if (gVehicleInfoList[i].id == gVehicleInfoList[j].id) {
                 fn_802E317C("driver: two vehicles (%s and %s) have the same number (%d)",
-                            lbl_8055D544[i].chassis, lbl_8055D544[j].chassis, lbl_8055D544[i].id);
+                            gVehicleInfoList[i].chassis, gVehicleInfoList[j].chassis, gVehicleInfoList[i].id);
             }
         }
     }
 }
 
 void ResetPlayer(int slot) {
-    memset(&lbl_803577F0[slot], 0, sizeof(DriverInfo));
-    lbl_803577F0[slot].id = PLAYER_ID;
-    fn_801345D8(lbl_803577F0[slot].name, sizeof(lbl_803577F0[slot].name), "Player-%d", slot + 1);
-    lbl_803577F0[slot].rank = 1000;
+    memset(&gPlayerDrivers[slot], 0, sizeof(DriverInfo));
+    gPlayerDrivers[slot].id = PLAYER_ID;
+    SafeSprintf(gPlayerDrivers[slot].name, sizeof(gPlayerDrivers[slot].name), "Player-%d", slot + 1);
+    gPlayerDrivers[slot].rank = 1000;
     lbl_80357C00[slot].valid = 0;
     lbl_80357C20[slot].valid = 0;
 }
@@ -601,8 +601,8 @@ void ResetVehicleColors(void) {
     int i;
 
     memset(lbl_8055D548, 0, sizeof(VehicleColor) * MAX_PLAYERS * MAX_VEHICLES);
-    for (i = 0; i < lbl_8055D550; i++) {
-        VehicleInfo* v = &lbl_8055D544[i];
+    for (i = 0; i < gVehicleCount; i++) {
+        VehicleInfo* v = &gVehicleInfoList[i];
         int slot;
 
         if (!(v->flags & VEHICLE_EXTREME)) {

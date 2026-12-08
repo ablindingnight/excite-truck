@@ -41,9 +41,9 @@ public:
 };
 
 extern "C" {
-int fn_802146BC(MenuDesc* desc, int x, int y, int a);
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
-void fn_801333E8(int section, const char* name, bool* v);
+void SyncOptionBool(int section, const char* name, bool* v);
 void SetOptionBooleanValue(int section, const char* name, bool v);
 extern char lbl_8055BAB8[4];
 extern char lbl_8055B860[8];
@@ -53,9 +53,9 @@ ModuleTag lbl_8055F2A8;
 static MenuItem lbl_804989D0;
 UnkStatic7F lbl_8055F2B0;
 
-extern "C" void fn_8024C070(void) {
+extern "C" void ShowUnitsMenu(void) {
     bool kph = false;
-    fn_801333E8(5, "units", &kph);
+    SyncOptionBool(5, "units", &kph);
     int units = kph != 0;
     int values[2] = {0, 1};
     const char* labels[2] = {"MPH", "KPH"};
@@ -67,7 +67,7 @@ extern "C" void fn_8024C070(void) {
         lbl_804989D0,
     };
     MenuDesc desc = {"units.lyt", items, NULL, 0, 0};
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
     kph = units == 1;
     SetOptionBooleanValue(5, "units", kph);
 }

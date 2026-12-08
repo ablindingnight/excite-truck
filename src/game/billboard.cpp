@@ -4,19 +4,19 @@
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-PlainValMatrix* fn_802C86DC(void);
-void fn_801E4F20(int n);
-void fn_801E4FF4(void);
-int fn_801E4F3C(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
+PlainValMatrix* GetCameraMatrix(void);
+void BeginTriStrip(int n);
+void EndTriStrip(void);
+int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
 }
 
 ModuleTag lbl_8055FCF8;
 
 extern "C" {
 
-void fn_802CE860(int n) { fn_801E4F20(n * 4); }
+void fn_802CE860(int n) { BeginTriStrip(n * 4); }
 
-void fn_802CE868(void) { fn_801E4FF4(); }
+void fn_802CE868(void) { EndTriStrip(); }
 
 // NonMatching: float register numbering in the corner loop.
 // Helper names unproven: vector steps as the target evaluates them.
@@ -35,8 +35,8 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
     PlainValMatrix* right;
     PlainValMatrix* up;
     int i;
-    right = fn_802C86DC();
-    up = fn_802C86DC();
+    right = GetCameraMatrix();
+    up = GetCameraMatrix();
     f32 sign[3] = {1.0f, -1.0f, -1.0f};
     pos.x = x;
     pos.y = y;
@@ -49,7 +49,7 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
         MadV3(&p, &pos, &right->basis[0], a);
         f32 b = size * ((1.0f + -2.0f * v) * sign[flags & 2]);
         AddScaledV3(&p, &up->basis[1], b);
-        if (fn_801E4F3C(p.x, p.y, p.z, u, v, color, i >= 2)) {
+        if (AddStripVertex(p.x, p.y, p.z, u, v, color, i >= 2)) {
             break;
         }
     }

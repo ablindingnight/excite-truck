@@ -9,20 +9,20 @@
 extern "C" {
 char* strchr(const char* s, int c);
 void* memset(void* dst, int c, size_t n);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
-void fn_802E30C8(const char* fmt, ...);  // debug print
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_8012C33C(const char* name);       // resource exists
+int ResourceExists(const char* name);       // resource exists
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 handle);
-void* fn_802CA294(s32 handle);
+void* GetGxTexture(s32 handle);
 u32 ReadTexturePixel(void* tex, int x, int y);
-void fn_802D9628(void* tex, int x, int y, u32 color);
-u8 fn_80128690(void);
-void fn_80128684(void);
-void fn_80128678(void);
-u8 fn_802B05E4(void);
-int fn_802B05DC(void);
+void SetTexturePixelI4(void* tex, int x, int y, u32 color);
+u8 IsMemAllowedWhenDisabled(void);
+void MemAllowWhenDisabled(void);
+void MemForbidWhenDisabled(void);
+u8 HasSwlmap(void);
+int GetWaterLayer(void);
 }
 
 struct WeightImage {
@@ -33,21 +33,21 @@ struct WeightImage {
 
 extern "C" {
 WeightImage* CreateSimpleTGAImage(int w, int h);
-void fn_802B52B4(WeightImage* img);
+void FreeSimpleTGA(WeightImage* img);
 void save_simple_tga(const char* name, WeightImage* img);
 }
 
 ModuleTag lbl_8055FA88;
 u8 lbl_8055FA90;        // weights fixed (one layer everywhere)
-s32 lbl_804C0098[6];    // weight texture handles
+s32 gLayerWeightTextureHandles[6];    // weight texture handles
 void* lbl_804C00B0[6];  // weight textures
 
 
 extern "C" {
 
-s32 fn_802BB87C(const char* name) {
+s32 LoadWeightTexture(const char* name) {
     int ok = 0;
-    if (name && fn_8012C33C(name)) {
+    if (name && ResourceExists(name)) {
         ok = 1;
     }
     if (ok) {
@@ -63,17 +63,17 @@ void ReleaseTextureHandle(s32* handle) {
     }
 }
 
-short fn_802BB928(short x) { return (x + 512) / 2; }
+short WorldToWeightPixelX(short x) { return (x + 512) / 2; }
 
-short fn_802BB93C(short z) { return 511 - (z + 512) / 2; }
+short WorldZToWeightMapY(short z) { return 511 - (z + 512) / 2; }
 
-void fn_802BB958(short x, short z, const u8* weights, const u8* old) {
-    int px = fn_802BB928(x);
-    int pz = fn_802BB93C(z);
+void WriteLayerWeightPixels(short x, short z, const u8* weights, const u8* old) {
+    int px = WorldToWeightPixelX(x);
+    int pz = WorldZToWeightMapY(z);
     for (int i = 0; i < 6; i++) {
         if (lbl_804C00B0[i] && weights[i] != old[i]) {
             u32 v = weights[i];
-            fn_802D9628(lbl_804C00B0[i], px, pz, (v << 24) | (v << 16) | (v << 8) | v);
+            SetTexturePixelI4(lbl_804C00B0[i], px, pz, (v << 24) | (v << 16) | (v << 8) | v);
         }
     }
 }
@@ -101,11 +101,11 @@ void LoadWeightImage(const char* name, int base) {
         }
         StrNCat(path, ".tga", sizeof(path));
         save_simple_tga(path, img);
-        fn_802B52B4(img);
+        FreeSimpleTGA(img);
     }
 }
 
-void fn_802BBBC8(void) {
+void LoadLayerWeightMaps(void) {
     int i;
     const char* chans;
     const char* names[2] = {"matmap", "matmap2"};
@@ -113,34 +113,34 @@ void fn_802BBBC8(void) {
     chans = "bgr";
     for (; i < 6; i++) {
         char buf[0x20];
-        fn_801345D8(buf, sizeof(buf), "%s_%c.tex", names[i / 3], chans[i % 3]);
-        lbl_804C0098[i] = fn_802BB87C(buf);
-        if (lbl_804C0098[i] == -2) {
+        SafeSprintf(buf, sizeof(buf), "%s_%c.tex", names[i / 3], chans[i % 3]);
+        gLayerWeightTextureHandles[i] = LoadWeightTexture(buf);
+        if (gLayerWeightTextureHandles[i] == -2) {
             fn_802E317C("lweight: no matmap texture for layer %d?", i);
         }
-        lbl_804C00B0[i] = (lbl_804C0098[i] == -2) ? NULL : fn_802CA294(lbl_804C0098[i]);
+        lbl_804C00B0[i] = (gLayerWeightTextureHandles[i] == -2) ? NULL : GetGxTexture(gLayerWeightTextureHandles[i]);
     }
-    lbl_8055FA90 = fn_802B05E4();
+    lbl_8055FA90 = HasSwlmap();
 }
 
-void fn_802BBCC4(void) {
+void ReleaseLayerWeightTextures(void) {
     for (int i = 0; i < 6; i++) {
-        ReleaseTextureHandle(&lbl_804C0098[i]);
+        ReleaseTextureHandle(&gLayerWeightTextureHandles[i]);
         lbl_804C00B0[i] = NULL;
     }
 }
 
-int fn_802BBD38(short x, short z, int layer) {
+int GetLayerWeight(short x, short z, int layer) {
     if (lbl_8055FA90) {
         return layer == 1 ? 0xFF : 0;
     }
     u8 w = 0;
     if (lbl_804C00B0[layer]) {
-        short px = fn_802BB928(x);
-        short pz = fn_802BB93C(z);
+        short px = WorldToWeightPixelX(x);
+        short pz = WorldZToWeightMapY(z);
         int out = px < 0 || px >= 512 || pz < 0 || pz >= 512;
         if (!out) {
-            w = (ReadTexturePixel(lbl_804C00B0[layer], fn_802BB928(x), fn_802BB93C(z)) >> 8) & 0xFF;
+            w = (ReadTexturePixel(lbl_804C00B0[layer], WorldToWeightPixelX(x), WorldZToWeightMapY(z)) >> 8) & 0xFF;
         } else {
             w = layer == 2 ? 0xFF : 0;
         }
@@ -148,7 +148,7 @@ int fn_802BBD38(short x, short z, int layer) {
     return w;
 }
 
-void fn_802BBE34(void) {
+void CheckWeightMapSums(void) {
     for (int x = 0; x < 512; x++) {
         for (int z = 0; z < 512; z++) {
             u32 sum = 0;
@@ -158,22 +158,22 @@ void fn_802BBE34(void) {
                 }
             }
             if (sum != 0xFF) {
-                fn_802E30C8("at %d,%d: %d", x, z, sum);
+                DebugPrint("at %d,%d: %d", x, z, sum);
             }
         }
     }
 }
 
 void LoadMaterialMaps(void) {
-    fn_802BBE34();
-    u8 was = fn_80128690();
+    CheckWeightMapSums();
+    u8 was = IsMemAllowedWhenDisabled();
     if (!was) {
-        fn_80128684();
+        MemAllowWhenDisabled();
     }
     LoadWeightImage("matmap", 0);
     LoadWeightImage("matmap2", 3);
     if (!was) {
-        fn_80128678();
+        MemForbidWhenDisabled();
     }
 }
 
@@ -183,14 +183,14 @@ void ValidateWeightChecksum(const u8* w, int adj) {
         sum += w[i];
     }
     if (sum != 0xFF) {
-        fn_802E30C8("I AM THE COOLEST EVAR! (%d %d %d %d %d %d) (adj %d)", w[0], w[1], w[2], w[3], w[4],
+        DebugPrint("I AM THE COOLEST EVAR! (%d %d %d %d %d %d) (adj %d)", w[0], w[1], w[2], w[3], w[4],
                     w[5], adj);
     }
 }
 
 u8 SwapNibbles(u8 v) { return (v & 0xF0) | (v >> 4); }
 
-void fn_802BBFA4(u8* w, int layer, int keep) {
+void NormalizeLayerWeights(u8* w, int layer, int keep) {
     for (int i = 0; i < 6; i++) {
         w[i] = SwapNibbles(w[i]);
     }
@@ -221,7 +221,7 @@ void fn_802BBFA4(u8* w, int layer, int keep) {
 /* Helper name unproven: the six layer weights at one grid point */
 static inline void ReadLayers(u8* cur, short x, short z) {
     for (int i = 0; i < 6; i++) {
-        cur[i] = fn_802BBD38(x, z, i);
+        cur[i] = GetLayerWeight(x, z, i);
     }
 }
 
@@ -232,10 +232,10 @@ static f32 Clamp0(f32 f) { return (f < 0.0f) ? 0.0f : f; }
 
 int UpdateLayerValueWithLerp(short x, short z, int layer, u8 value, f32 strength) {
     int done = 0;
-    int locked = fn_802B05DC();
+    int locked = GetWaterLayer();
     if (layer != locked) {
-        short px = fn_802BB928(x);
-        short pz = fn_802BB93C(z);
+        short px = WorldToWeightPixelX(x);
+        short pz = WorldZToWeightMapY(z);
         int out = px < 0 || px >= 512 || pz < 0 || pz >= 512;
         if (!out) {
             u8 cur[6];
@@ -259,9 +259,9 @@ int UpdateLayerValueWithLerp(short x, short z, int layer, u8 value, f32 strength
                         next[layer] -= keepVal - old;
                     }
                 }
-                fn_802BBFA4(next, layer, locked);
+                NormalizeLayerWeights(next, layer, locked);
                 ValidateWeightChecksum(next, layer);
-                fn_802BB958(x, z, next, cur);
+                WriteLayerWeightPixels(x, z, next, cur);
                 done = 1;
             }
         }
@@ -269,6 +269,6 @@ int UpdateLayerValueWithLerp(short x, short z, int layer, u8 value, f32 strength
     return done;
 }
 
-s32 fn_802BC30C(int i) { return lbl_804C0098[i]; }
+s32 GetWeightTexture(int i) { return gLayerWeightTextureHandles[i]; }
 
 }  // extern "C"

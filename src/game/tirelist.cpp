@@ -12,20 +12,20 @@ struct Tire {
 };
 
 ModuleTag lbl_8055E638;
-Tire* lbl_8055E640;
+Tire* gTireArray;
 
 extern "C" {
 
 void InitializeTireList(void) {
-    lbl_8055E640 = new ("tire_list") Tire[32];
+    gTireArray = new ("tire_list") Tire[32];
     for (int i = 0; i < 32; i++) {
-        lbl_8055E640[i].f50 = 0;
+        gTireArray[i].f50 = 0;
     }
 }
 
-void fn_801AFBE8(void) {
-    delete[] lbl_8055E640;
-    lbl_8055E640 = 0;
+void FreeTireList(void) {
+    delete[] gTireArray;
+    gTireArray = 0;
 }
 
 }  // extern "C"

@@ -1,6 +1,6 @@
 #ifndef GAME_MODELINFO_H
 #define GAME_MODELINFO_H
-// A loaded "MODL" model resource (model.cpp: fn_802C6B44 loads one by name, fn_802C6C34 by index): its draw
+// A loaded "MODL" model resource (model.cpp: LoadModelInfo loads one by name, fn_802C6C34 by index): its draw
 // elements, surface lists, extras, bounding sphere and box. One declaration for every unit (port ODR work,
 // 2026-11-16; carmodel/waterpool radius+center and chunks count/texs were views). Names unproven.
 #include "game/common.h"

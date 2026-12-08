@@ -16,15 +16,15 @@ char* strchr(const char* s, int c);
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
 int atoi(const char* s);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-void* fn_8012C370(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 int fn_8012C4D8(void* p);
 void fn_8012BEF0(const char* name);  // ResourceSetLoad
 void fn_8012BF24(const char* name);  // ResourceSetUnload
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 }
 
 extern f32 __float_max[];  // FLT_MAX (MSL)
@@ -83,7 +83,7 @@ struct DigitGlyph {
 
 extern "C" {
 const char* LookupLocalizedString(const char* key);
-const char* fn_80131234(const char* key);
+const char* GetLocalizedString(const char* key);
 void LoadLanguageFile(int lang);
 }
 
@@ -92,12 +92,12 @@ static UnkStatic123s s_unk;
 UnkStatic7F lbl_8055E040;
 u32 lbl_8055E044;  // localization version
 u8 lbl_8055E048;    // initialised
-s32 lbl_8055E04C;   // language index
+s32 gLanguageIndex;   // language index
 static CurUnits s_cur;
 CurUnits& lbl_8055E050 = s_cur;
 static LangState s_lang;
 
-const LangInfo lbl_802F8E60[] = {
+const LangInfo gLanguages[] = {
     {"usenglish.res", "English (US)", "flag_usa.art"},
     {"japanese.res", "Japanese", "flag_jp.art"},
 };
@@ -164,7 +164,7 @@ void LoadUnitAbbreviations(const char* valName) {
     lbl_8032B14C.eng.name = s_ciAbbr.Get();
     lbl_8032B14C.mass.name = s_lbsAbbr.Get();
     if (valName) {
-        ValueTable* t = fn_80131808(valName);
+        ValueTable* t = LoadValueTable(valName);
         if (t) {
             int i = 0;
             ValueNode* n;
@@ -191,21 +191,21 @@ void LoadUnitAbbreviations(const char* valName) {
                     ReadUnit(n, &s_custom.ui);
                 }
             }
-            fn_80131818(t);
+            FreeValueTable(t);
         }
     }
 }
 
 // Stripped from ET; only their strings remain.
 void LocaleLoadGenesis(const char* name) {
-    fn_802E30C8("Bad version on %s", name);
-    fn_802E30C8("Can't load %s", name);
-    fn_802E30C8("genesis.res");
+    DebugPrint("Bad version on %s", name);
+    DebugPrint("Can't load %s", name);
+    DebugPrint("genesis.res");
 }
 
 void LocaleFormatDate(char* buf, u32 size, int d, int m, int y) {
-    fn_801345D8(buf, size, "%d/%d/%d", d, m, y);
-    fn_801345D8(buf, size, "%d", y);
+    SafeSprintf(buf, size, "%d/%d/%d", d, m, y);
+    SafeSprintf(buf, size, "%d", y);
 }
 
 void FixLanguageFileEntries(LangFile* f) {
@@ -219,9 +219,9 @@ void FixLanguageFileEntries(LangFile* f) {
     }
 }
 
-void fn_8013028C(void) {
-    if (s_lang.cur >= 0 && s_lang.cur < sizeof(lbl_802F8E60) / sizeof(lbl_802F8E60[0])) {
-        fn_8012BF24(lbl_802F8E60[s_lang.cur].res);
+void UnloadCurrentLanguage(void) {
+    if (s_lang.cur >= 0 && s_lang.cur < sizeof(gLanguages) / sizeof(gLanguages[0])) {
+        fn_8012BF24(gLanguages[s_lang.cur].res);
     }
     s_lang.cur = -1;
 }
@@ -237,18 +237,18 @@ const char* LookupLocalizedString(const char* key) {
     return 0;
 }
 
-const char* fn_80130390(void) { return lbl_802F8E60[lbl_8055E04C].res; }
+const char* GetLanguageResName(void) { return gLanguages[gLanguageIndex].res; }
 
 void InitializeLanguageSettings(void) {
     lbl_8055E048 = 1;
     s_lang.cur = -1;
-    LoadLanguageFile(lbl_8055E04C);
+    LoadLanguageFile(gLanguageIndex);
     s_cur.sys = s_custom;
     s_cur.sep = s_cur.sys.metric ? ',' : '.';
 }
 
 void ResetLanguageData(void) {
-    fn_8013028C();
+    UnloadCurrentLanguage();
     s_lang.file = 0;
     memset(s_lang.buf, 0, sizeof(s_lang.buf));
     lbl_8055E048 = 0;
@@ -265,9 +265,9 @@ void ReplacePeriodsWithSeparator(char* s) {
 
 void FormatUnitValueWithSuffix(char* buf, s32 size, const Unit* u, int mode, f32 value) {
     if (u->precis == 0) {
-        fn_801345D8(buf, size, "%c%d", 1, (int)(value * u->conv));
+        SafeSprintf(buf, size, "%c%d", 1, (int)(value * u->conv));
     } else {
-        fn_801345D8(buf, size, "%c%.*f", 1, u->precis, value * u->conv);
+        SafeSprintf(buf, size, "%c%.*f", 1, u->precis, value * u->conv);
     }
     switch (mode) {
     case 0:
@@ -340,17 +340,17 @@ char* FormatIntegerBuffer(char* buf, s32 size, s32 value) { return FormatInteger
 
 void FormatOutOfBoundsScore(char* buf, s32 size, s32 value) {
     if (value >= 1000) {
-        SafeStrCopy(buf, fn_80131234("Locale:OUT_OF_BOUNDS_SCORE"), size);
+        SafeStrCopy(buf, GetLocalizedString("Locale:OUT_OF_BOUNDS_SCORE"), size);
     } else {
         FormatIntegerWithCommas(buf, size, value);
     }
 }
 
-void fn_80130980(char* buf, s32 size, int fields, f32 secs);
+void FormatTime(char* buf, s32 size, int fields, f32 secs);
 
-void fn_80130978(char* buf, s32 size, f32 secs) { fn_80130980(buf, size, 3, secs); }
+void fn_80130978(char* buf, s32 size, f32 secs) { FormatTime(buf, size, 3, secs); }
 
-void fn_80130980(char* buf, s32 size, int fields, f32 secs) {
+void FormatTime(char* buf, s32 size, int fields, f32 secs) {
     char out[100];
     char hBuf[10];
     char mBuf[10];
@@ -359,7 +359,7 @@ void fn_80130980(char* buf, s32 size, int fields, f32 secs) {
     char cBuf[10];
     char sep[8];
     if (secs == -__float_max[0]) {
-        SafeStrCopy(buf, fn_80131234("Locale:EMPTY_TIME_STRING"), size);
+        SafeStrCopy(buf, GetLocalizedString("Locale:EMPTY_TIME_STRING"), size);
         return;
     }
     s32 hundredths = (int)(100.0f * secs) % 10;
@@ -370,48 +370,48 @@ void fn_80130980(char* buf, s32 size, int fields, f32 secs) {
     out[0] = 0;
     int started = 0;
     if (fields >= 0 && hours > 0) {
-        fn_801345D8(hBuf, sizeof(hBuf), "%d", hours);
+        SafeSprintf(hBuf, sizeof(hBuf), "%d", hours);
         StrNCat(out, hBuf, sizeof(out));
         started = 1;
     }
     if (fields >= 1 && (minutes > 0 || started)) {
         if (started) {
-            fn_801345D8(mBuf, sizeof(mBuf), "%s%0*d", ":", 2, minutes);
+            SafeSprintf(mBuf, sizeof(mBuf), "%s%0*d", ":", 2, minutes);
         } else {
-            fn_801345D8(mBuf, sizeof(mBuf), "%d", minutes);
+            SafeSprintf(mBuf, sizeof(mBuf), "%d", minutes);
         }
         StrNCat(out, mBuf, sizeof(out));
         started = 1;
     }
     if (fields >= 2) {
         if (started) {
-            fn_801345D8(sBuf, sizeof(sBuf), "%s%0*d", ":", 2, seconds);
+            SafeSprintf(sBuf, sizeof(sBuf), "%s%0*d", ":", 2, seconds);
         } else {
-            fn_801345D8(sBuf, sizeof(sBuf), "%d", seconds);
+            SafeSprintf(sBuf, sizeof(sBuf), "%d", seconds);
         }
         StrNCat(out, sBuf, sizeof(out));
         started = 1;
     }
     if (fields >= 3) {
-        fn_801345D8(sep, sizeof(sep), "%c", lbl_8055E050.sep);
+        SafeSprintf(sep, sizeof(sep), "%c", lbl_8055E050.sep);
         if (started) {
-            fn_801345D8(tBuf, sizeof(tBuf), "%s%0*d", sep, 1, tenths);
+            SafeSprintf(tBuf, sizeof(tBuf), "%s%0*d", sep, 1, tenths);
         } else {
-            fn_801345D8(tBuf, sizeof(tBuf), "%d", tenths);
+            SafeSprintf(tBuf, sizeof(tBuf), "%d", tenths);
         }
         StrNCat(out, tBuf, sizeof(out));
         started = 1;
     }
     if (fields >= 4) {
         if (started) {
-            fn_801345D8(cBuf, sizeof(cBuf), "%s%0*d", "", 1, hundredths);
+            SafeSprintf(cBuf, sizeof(cBuf), "%s%0*d", "", 1, hundredths);
         } else {
-            fn_801345D8(cBuf, sizeof(cBuf), "%d", hundredths);
+            SafeSprintf(cBuf, sizeof(cBuf), "%d", hundredths);
         }
         StrNCat(out, cBuf, sizeof(out));
         started = 1;
     }
-    fn_801345D8(buf, size, "%c", 1);
+    SafeSprintf(buf, size, "%c", 1);
     {
         const DigitGlyph glyphs[] = {
             {'0', "\\d0"}, {'1', "\\d1"}, {'2', "\\d2"}, {'3', "\\d3"}, {'4', "\\d4"}, {'5', "\\d5"}, {'6', "\\d6"},
@@ -435,7 +435,7 @@ void fn_80130980(char* buf, s32 size, int fields, f32 secs) {
     }
 }
 
-int FormatIntWithPrefix(char* buf, s32 size, s32 value) { return fn_801345D8(buf, size, "%c%d", 1, value); }
+int FormatIntWithPrefix(char* buf, s32 size, s32 value) { return SafeSprintf(buf, size, "%c%d", 1, value); }
 
 const char* GetOrdinalSuffix(int n) {
     const char* ords[] = {
@@ -443,37 +443,37 @@ const char* GetOrdinalSuffix(int n) {
         "Ordinal:FIFTH",  "Ordinal:SIXTH",   "Ordinal:SEVENTH", "Ordinal:EIGHTH", "Ordinal:NINTH",
     };
     if (n / 10 == 1) {
-        return fn_80131234("Ordinal:TENTH");
+        return GetLocalizedString("Ordinal:TENTH");
     }
-    return fn_80131234(ords[n % 10]);
+    return GetLocalizedString(ords[n % 10]);
 }
 
-int FormatNumberWithUnit(char* buf, s32 size, int n) { return fn_801345D8(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
+int FormatNumberWithUnit(char* buf, s32 size, int n) { return SafeSprintf(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
 
-void fn_80131308(void);
+void BumpLocaleVersion(void);
 
 void LoadLanguageFile(int lang) {
-    if (lang >= 0 && lang < sizeof(lbl_802F8E60) / sizeof(lbl_802F8E60[0])) {
-        fn_8013028C();
-        fn_80131308();
-        fn_8012BEF0(lbl_802F8E60[lang].res);
+    if (lang >= 0 && lang < sizeof(gLanguages) / sizeof(gLanguages[0])) {
+        UnloadCurrentLanguage();
+        BumpLocaleVersion();
+        fn_8012BEF0(gLanguages[lang].res);
         {
             const char* name = "lang.lng";
             s32 size = 0;
             u32 version;
             bool swap;
-            void* data = fn_8012C370(name, 'LANG', &version, &size, 0, &swap);
+            void* data = ResourceGet(name, 'LANG', &version, &size, 0, &swap);
             if (data) {
                 memcpy(s_lang.buf, data, size);
                 fn_8012C4D8(data);
                 if (version == 1) {
                     FixLanguageFileEntries((LangFile*)s_lang.buf);
                 } else {
-                    fn_802E30C8("Bad version on %s", name);
+                    DebugPrint("Bad version on %s", name);
                 }
                 s_lang.file = (LangFile*)s_lang.buf;
             } else {
-                fn_802E30C8("Can't load %s", name);
+                DebugPrint("Can't load %s", name);
             }
         }
         LoadUnitAbbreviations("units.val");
@@ -481,16 +481,16 @@ void LoadLanguageFile(int lang) {
     }
 }
 
-const char* fn_80131234(const char* key) {
+const char* GetLocalizedString(const char* key) {
     const char* s = LookupLocalizedString(key);
     return s ? s : "???";
 }
 
 const char* fn_80131264(const char* key) { return LookupLocalizedString(key); }
 
-const char* fn_80131268(const char* key) { return fn_80131234(key); }
+const char* fn_80131268(const char* key) { return GetLocalizedString(key); }
 
-char* fn_8013126C(char* dst, const char* src) {
+char* LocaleUnXlator(char* dst, const char* src) {
     fn_802E317C("LocaleUnXlator - really shouldn't use this in non-DEBUG mode");
     SafeStrCopy(dst, src, 300);
     return dst;
@@ -506,9 +506,9 @@ LocString::LocString(const char* k) {
 
 extern "C" {
 
-void fn_80131308(void) { lbl_8055E044++; }
+void BumpLocaleVersion(void) { lbl_8055E044++; }
 
-void fn_80131318(LocString* s) {
+void ResolveLocString(LocString* s) {
     s->text = LookupLocalizedString(s->key);
     if (!s->text) {
         s->text = s->key;
@@ -519,12 +519,12 @@ void fn_80131318(LocString* s) {
 
 void ParseStringToIndex(const char* s) {
     if (isdigit(*s)) {
-        lbl_8055E04C = atoi(s);
+        gLanguageIndex = atoi(s);
     } else {
         u32 i;
-        for (i = 0; i < sizeof(lbl_802F8E60) / sizeof(lbl_802F8E60[0]); i++) {
-            if (!strncasecmp(s, lbl_802F8E60[i].res, strlen(s))) {
-                lbl_8055E04C = i;
+        for (i = 0; i < sizeof(gLanguages) / sizeof(gLanguages[0]); i++) {
+            if (!strncasecmp(s, gLanguages[i].res, strlen(s))) {
+                gLanguageIndex = i;
                 break;
             }
         }

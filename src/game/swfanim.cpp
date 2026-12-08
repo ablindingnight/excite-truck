@@ -7,10 +7,10 @@
 #include "game/byteswap.h"
 
 extern "C" {
-void* fn_8012C370(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
+void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void fn_8012C4D8(void* res);
-u32 fn_802E2C20(void);                   // milliseconds
-void fn_802E30C8(const char* fmt, ...);  // debug print
+u32 GetMilliseconds(void);                   // milliseconds
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal
 s32 fn_802CAC28(const char* name, int a);
 void gxForgetTexture(s32 tex);
@@ -22,8 +22,8 @@ struct SwfVtx {
 };
 
 extern "C" {
-void fn_80231380(SwfVtx* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void fn_802C8B98(s32 tex, s32 a);
+void SetUIVertex(SwfVtx* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
+void BeginTexturedDrawWithMatrix(s32 tex, s32 a);
 void fn_802C8DB8(SwfVtx* v, int nv, const u16* idx, int ni);
 void fn_802C8D74(void);
 }
@@ -111,15 +111,15 @@ void SwfAnim::DrawItem(const Sw2Item* it) {
     int b = SwfChannel(cb << 1, cx->mul[2], cx->add[2]);
     u32 color = ARGB(a, r, g, b);
     s32 ctx = GetTopUIContext();
-    fn_80231380(&v[0], color, pts[0].x, pts[0].y, 0.0f, 0.0f, 0.0f);
-    fn_80231380(&v[1], color, pts[1].x, pts[1].y, 0.0f, 1.0f, 0.0f);
-    fn_80231380(&v[2], color, pts[2].x, pts[2].y, 0.0f, 0.0f, 1.0f);
+    SetUIVertex(&v[0], color, pts[0].x, pts[0].y, 0.0f, 0.0f, 0.0f);
+    SetUIVertex(&v[1], color, pts[1].x, pts[1].y, 0.0f, 1.0f, 0.0f);
+    SetUIVertex(&v[2], color, pts[2].x, pts[2].y, 0.0f, 0.0f, 1.0f);
     if (sh->numPts == 4) {
-        fn_80231380(&v[3], color, pts[3].x, pts[3].y, 0.0f, 1.0f, 1.0f);
+        SetUIVertex(&v[3], color, pts[3].x, pts[3].y, 0.0f, 1.0f, 1.0f);
     }
     u16 quad[6] = {0, 1, 3, 0, 3, 2};
     u16 tri[3] = {0, 1, 2};
-    fn_802C8B98(data->textures[sh->tex].handle, ctx);
+    BeginTexturedDrawWithMatrix(data->textures[sh->tex].handle, ctx);
     if (sh->numPts == 4) {
         fn_802C8DB8(v, 4, quad, 6);
     } else {
@@ -141,7 +141,7 @@ void SwfAnim::Reset() {
     this->frame = 0;
     playing = 1;
     loop = 1;
-    lastTime = fn_802E2C20();
+    lastTime = GetMilliseconds();
     last = 0;
     first = 0;
 }
@@ -161,10 +161,10 @@ void SwfAnim::LoadFile(const char* name) {
     u8 firstLoad = 0;
     u8 swapped = 0;
     u32 ver = 1;
-    Sw2* res = (Sw2*)fn_8012C370(name, 'SWF2', &ver, &size, &firstLoad, &swapped);
+    Sw2* res = (Sw2*)ResourceGet(name, 'SWF2', &ver, &size, &firstLoad, &swapped);
     data = res;
     if (!res) {
-        fn_802E30C8("SWF: ERROR! Could not load SW2 animation %s!", name);
+        DebugPrint("SWF: ERROR! Could not load SW2 animation %s!", name);
         return;
     }
     if (ver != 1) {
@@ -223,7 +223,7 @@ SwfAnim::~SwfAnim() {}
 
 void SwfAnim::Update() {
     if (data && playing) {
-        u32 now = fn_802E2C20();
+        u32 now = GetMilliseconds();
         if (now - lastTime >= 1000 / data->fps) {
             frame++;
             if (frame > last) {
@@ -250,7 +250,7 @@ void SwfAnim::Load(const char* name) {
     Reset();
     LoadFile(name);
     if (!data) {
-        fn_802E30C8("SWF: Error loading SW2 animation %s!", name);
+        DebugPrint("SWF: Error loading SW2 animation %s!", name);
         return;
     }
     first = 0;

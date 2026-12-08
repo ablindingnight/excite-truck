@@ -1,6 +1,6 @@
 // Panel volumes (0x801BF214-0x801C109C): loose body panels ("panelvol"). A pool of rigid bodies, each a
 // quad that a car sheds (Attach): the quad is built from a box on the car, hangs off a cloth/strip
-// simulation (fn_801C1BA4 handle) and is re-fitted to the simulated corners every update. A body
+// simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/lerpmtx.h"
@@ -101,8 +101,8 @@ UnkStaticFFFF lbl_8055E7B8;
 s32 lbl_8055E7BC;  // bodies in the pool
 PanelVol* lbl_80437D48[16];
 
-extern f32 lbl_8055E3C8;    // time
-extern f32 lbl_8055E460;    // tick alpha
+extern f32 gPhysicsTime;    // time
+extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // DUMP_DATA lbl_802F98D0 {s32,s32,s32,s32}
@@ -131,39 +131,39 @@ f32 fn_80144CC8(f32 x);
 void fn_80144DAC(RVec3* dst, const RVec3* src);
 void fn_8017E388(RMtx* m);
 
-void* fn_801C1BA4(int verts, int edges, int links);
-void fn_801C1C7C(void* strip);
-void fn_801C1CBC(void* strip, int nv, PanelVert* v, int ne, const PanelEdge* e, int nl, PanelLink* l);
+void* CreatePSysObj(int verts, int edges, int links);
+void DeletePSysObj(void* strip);
+void InitPSys(void* strip, int nv, PanelVert* v, int ne, const PanelEdge* e, int nl, PanelLink* l);
 void SetPanelVelocity(void* strip, const RVec3* vel, const RVec3* pos, const RVec3* avel);
-void fn_801C2694(void* strip, RVec3* out, s32* n, const RVec3* pos, const RVec3* dir, RVec3* f, RVec3* t);
-void fn_801E9DC4(s16* h);
-int fn_801E9E78(s16* h, RVec3* p, RVec3* n, s32* id);
+void StepPSysAndGetPoints(void* strip, RVec3* out, s32* n, const RVec3* pos, const RVec3* dir, RVec3* f, RVec3* t);
+void ResetGroundHint(s16* h);
+int GetGroundAt(s16* h, RVec3* p, RVec3* n, s32* id);
 void* memset(void* dst, int c, size_t n);
 
-void fn_801BFE7C(RVec3* out, const RVec3* a, const RVec3* b);
+void AddVec3(RVec3* out, const RVec3* a, const RVec3* b);
 void fn_801BFEB0(PanelVert* v);
 s16* fn_801BFEB4(CollVolume* v);
 void fn_801BFEBC(RVec3* v, f32 x, f32 y, f32 z);
-void fn_801BFECC(CollVolume* v, const RMtx* m);
+void SetCollVolumeMatrix(CollVolume* v, const RMtx* m);
 void TransformPositionByMatrix(RMtx* m, const RVec3* v);
 void UpdateSphereCenter(CollShape* s, const RVec3* c);
 u32 GetCollisionShapeType(CollShape* s);
-CollShape* fn_801C00F8(CollVolume* v, int i);
+CollShape* GetCollVolumeShape(CollVolume* v, int i);
 void ScaleVector(RVec3* out, const RVec3* v, f32 s);
-void fn_801C014C(CollVolume* v, const RVec3* off);
+void SetCollVolumeOffset(CollVolume* v, const RVec3* off);
 s32 fn_801C0168(RigidBody* car);
 s32 fn_801C0170(RigidBody* car);
 f32 fn_801C0178(void);
 void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b);
 void CalculatePanelMatrix(PanelVol* p, RMtx* out, const RVec3* pts);
-void fn_801BFD34(RVec3* out, const RVec3* v, const RMtx* m);
+void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m);
 const RVec3* fn_801BF754(RigidBody* car);
-void fn_801C092C(RMtx* out, const RMtx* a, const RMtx* b);
-void fn_801C0D3C(Mat3* m);
+void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b);
+void ResetMat3Scale(Mat3* m);
 void OrthonormalizeMatrix(Mat3* m);
-f32 fn_801C0E44(const RVec3* v);
+f32 GetVec3SquaredLength(const RVec3* v);
 void CalculateVectorCrossProduct(RVec3* out, const RVec3* a, const RVec3* b);
-void fn_801C0E60(RVec3* out, const RVec3* a, const RVec3* b);
+void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b);
 }
 
 
@@ -245,7 +245,7 @@ inline PanelVol::PanelVol(void) {
     owner = 0;
     model = -1;
     lbl_80437D48[lbl_8055E7BC++] = this;
-    strip = fn_801C1BA4(4, 6, 2);
+    strip = CreatePSysObj(4, 6, 2);
 }
 
 extern "C" {
@@ -269,28 +269,28 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     p->model = fn_801C0170(car);
     p->part = part;
     p->car = fn_801C0168(p->owner);
-    fn_801C014C(p, off);
+    SetCollVolumeOffset(p, off);
     Vec3Storage neg;
     ScaleVector(&neg, off, kNegate);
-    CollShape* s = fn_801C00F8(p, 0);
+    CollShape* s = GetCollVolumeShape(p, 0);
     if (s && GetCollisionShapeType(s) == 'SPHR') {
         UpdateSphereCenter(s, &neg);
     }
     RMtx m;
     CopyMatrix34(&m, car->World());
     TransformPositionByMatrix(&m, &neg);
-    fn_801BFECC(p, &m);
+    SetCollVolumeMatrix(p, &m);
     fn_801BFEBC(&p->vel, 0.0f, 0.0f, 0.0f);
     fn_801BFEBC(&p->avel, 0.0f, 0.0f, 0.0f);
-    fn_801E9DC4(fn_801BFEB4(p));
+    ResetGroundHint(fn_801BFEB4(p));
     PanelVert verts[4];
     PanelEdge edges[6] = {
         {0, 1, 0, 0}, {1, 3, 0, 0}, {3, 2, 0, 0}, {2, 0, 0, 0}, {0, 3, 0, 0}, {1, 2, 0, 0},
     };
     Vec3Storage a;
     Vec3Storage b;
-    fn_801BFE7C(&a, lo, off);
-    fn_801BFE7C(&b, hi, off);
+    AddVec3(&a, lo, off);
+    AddVec3(&b, hi, off);
     p->org = 0;
     p->e0a = 0;
     p->e0b = 1;
@@ -308,7 +308,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     }
     for (i = 0; i < 4; i++) {
         VPos c((i & xb) ? a.x : b.x, (i & yb) ? a.y : b.y, (i & zb) ? a.z : b.z);
-        fn_801BFD34(&verts[i].p, &c, &m);
+        TransformPointByMtx(&verts[i].p, &c, &m);
         verts[i].u = kPanelU;
         verts[i].v = kPanelV;
     }
@@ -325,13 +325,13 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
         links[i].mtx = ((RaceCarRec*)car)->Mtx();
         links[i].c = 0;
     }
-    fn_801C1CBC(p->strip, 4, verts, 6, edges, n, links);
+    InitPSys(p->strip, 4, verts, 6, edges, n, links);
     av = fn_801BF754(car);
     const RMtx* cm = ((RaceCarRec*)car)->Mtx();
     SetPanelVelocity(p->strip, car->Vel(), &cm->pos, av);
 }
 
-int fn_801BF2A4(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const RVec3* hi, int n, const s32* ids) {
+int ShedPanel(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const RVec3* hi, int n, const s32* ids) {
     if ((f32)__fabs(lo->x - hi->x) <= __float_epsilon[0] && (f32)__fabs(lo->y - hi->y) <= __float_epsilon[0] &&
         (f32)__fabs(lo->z - hi->z) <= __float_epsilon[0]) {
         return 0;
@@ -402,18 +402,18 @@ void CalculatePanelMatrix(PanelVol* p, RMtx* out, const RVec3* pts) {
     } else {
         ((Mat3*)&m.rot)->SetScale(1.0f);
     }
-    fn_801BFD34(&out->pos, &p->rest.pos, &m);
+    TransformPointByMtx(&out->pos, &p->rest.pos, &m);
     Mat3Mul((Mat3*)&out->rot, (const Mat3*)&p->rest.rot, (const Mat3*)&m.rot);
 }
 
-void fn_801BFD34(RVec3* out, const RVec3* v, const RMtx* m) {
+void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m) {
     MulVec(out, v, &m->rot.x);
     out->x += m->pos.x;
     out->y += m->pos.y;
     out->z += m->pos.z;
 }
 
-void fn_801BFE7C(RVec3* out, const RVec3* a, const RVec3* b) {
+void AddVec3(RVec3* out, const RVec3* a, const RVec3* b) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
@@ -429,7 +429,7 @@ void fn_801BFEBC(RVec3* v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-void fn_801BFECC(CollVolume* v, const RMtx* m) {
+void SetCollVolumeMatrix(CollVolume* v, const RMtx* m) {
     v->mtx = *m;
     v->Transform();
 }
@@ -454,7 +454,7 @@ void UpdateSphereCenter(CollShape* s, const RVec3* c) {
 
 u32 GetCollisionShapeType(CollShape* s) { return s->type; }
 
-CollShape* fn_801C00F8(CollVolume* v, int i) {
+CollShape* GetCollVolumeShape(CollVolume* v, int i) {
     if (i >= 0 && i < v->nAdded) {
         return v->sub[i];
     }
@@ -467,7 +467,7 @@ void ScaleVector(RVec3* out, const RVec3* v, f32 s) {
     out->z = v->z * s;
 }
 
-void fn_801C014C(CollVolume* v, const RVec3* off) {
+void SetCollVolumeOffset(CollVolume* v, const RVec3* off) {
     v->offset = *off;
     v->CollVolume::vf20();
 }
@@ -476,13 +476,13 @@ s32 fn_801C0168(RigidBody* car) { return ((CarBody*)car)->f5A4; }
 
 s32 fn_801C0170(RigidBody* car) { return ((CarBody*)car)->model; }
 
-f32 fn_801C0178(void) { return lbl_8055E3C8; }
+f32 fn_801C0178(void) { return gPhysicsTime; }
 
 }  // extern "C"
 
 PanelVol::~PanelVol(void) {
     lbl_8055E7BC--;
-    fn_801C1C7C(strip);
+    DeletePSysObj(strip);
 }
 
 namespace {
@@ -587,7 +587,7 @@ void PanelVol::Update(void) {
     s32 id;
     RVec3 p = mtx.pos;
     RVec3 nrm;
-    if (!fn_801E9E78(hint, &p, &nrm, &id)) {
+    if (!GetGroundAt(hint, &p, &nrm, &id)) {
         return;
     }
     f32 xv = nrm.x;
@@ -603,7 +603,7 @@ void PanelVol::Update(void) {
     pos = p;
     dir = nrm;
     RVec3 pts[8];
-    fn_801C2694(strip, pts, &n, &p, &nrm, &f, &t);
+    StepPSysAndGetPoints(strip, pts, &n, &p, &nrm, &f, &t);
     int i;
     for (i = 0; i < n; i++) {
         RVec3 a = pts[i];
@@ -614,23 +614,23 @@ void PanelVol::Update(void) {
     RMtx w;
     CamFrame34 m;
     fn_80144DAC(&m.Mtx()->pos, &pts[org]);
-    fn_801C0E60(&m.Mtx()->rot.x, &pts[e0b], &pts[e0a]);
-    fn_801C0E60(&m.Mtx()->rot.y, &pts[e1b], &pts[e1a]);
+    SubtractVec3(&m.Mtx()->rot.x, &pts[e0b], &pts[e0a]);
+    SubtractVec3(&m.Mtx()->rot.y, &pts[e1b], &pts[e1a]);
     CalculateVectorCrossProduct(&m.Mtx()->rot.z, &m.Mtx()->rot.x, &m.Mtx()->rot.y);
     f32 eps = fn_80144CC8(0.01f);
-    if (fn_801C0E44(&m.Mtx()->rot.z) > eps) {
+    if (GetVec3SquaredLength(&m.Mtx()->rot.z) > eps) {
         OrthonormalizeMatrix((Mat3*)&m.Mtx()->rot);
     } else {
-        fn_801C0D3C((Mat3*)&m.Mtx()->rot);
+        ResetMat3Scale((Mat3*)&m.Mtx()->rot);
     }
-    fn_801C092C(&w, &rest, m.Mtx());
+    MulRigidMtx(&w, &rest, m.Mtx());
     mtx = w;
     Transform();
 }
 
 extern "C" {
 
-void fn_801C092C(RMtx* out, const RMtx* a, const RMtx* b) {
+void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b) {
     MulVec(&out->pos, &a->pos, &b->rot.x);
     out->pos.x += b->pos.x;
     out->pos.y += b->pos.y;
@@ -638,15 +638,15 @@ void fn_801C092C(RMtx* out, const RMtx* a, const RMtx* b) {
     MulM((Mat3*)&out->rot, (const Mat3*)&a->rot, (const Mat3*)&b->rot);
 }
 
-void fn_801C0D3C(Mat3* m) { m->SetScale(1.0f); }
+void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
 void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
 
-f32 fn_801C0E44(const RVec3* v) { return PSVECDotProduct((const Vec*)v, (const Vec*)v); }
+f32 GetVec3SquaredLength(const RVec3* v) { return PSVECDotProduct((const Vec*)v, (const Vec*)v); }
 
 void CalculateVectorCrossProduct(RVec3* out, const RVec3* a, const RVec3* b) { PSVECCrossProduct((const Vec*)a, (const Vec*)b, (Vec*)out); }
 
-void fn_801C0E60(RVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b); }
+void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b); }
 
 }  // extern "C"
 
@@ -655,11 +655,11 @@ void fn_801C0E60(RVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b); }
 
 void PanelVol::vf28(u8* buf) {
     PanelPose* out = (PanelPose*)(buf + a8);
-    if ((f32)__fabs(lbl_8055E460 - 1.0f) <= __float_epsilon[0]) {
+    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         out->mtx = world;
     } else {
         RMtx t;
-        LerpMtx(&t, &prev, &world, lbl_8055E460);
+        LerpMtx(&t, &prev, &world, gPhysicsTickAlpha);
         out->mtx = t;
     }
     out->hint = hint[0];

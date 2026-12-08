@@ -12,14 +12,14 @@
 extern "C" {
 double sqrt(double x);
 double fmod(double x, double y);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void LoadRacingLines(void);
 void fn_801569FC(void);
 }
 
 void* operator new[](size_t size, const char* tag);
 
-extern f32 lbl_8055E3C8;  // current race time
+extern f32 gPhysicsTime;  // current race time
 
 static inline V2 Sub(const V2& a, const V2& b) { return V2C(a.x - b.x, a.y - b.y); }
 
@@ -36,7 +36,7 @@ extern "C" {
 
 static inline f32 Dot4(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
 static inline f32 Sum(f32 a, f32 b) { return a + b; }
-f32 fn_80135278(const V2* dir, const V2* p, const V2* origin) {
+f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
     V2 d;
     d.x = p->x - origin->x;
     d.y = p->y - origin->y;
@@ -85,7 +85,7 @@ IdealPoint* FindClosestIdealPoint(V2* p, V2* d, CenterLine* line) {
     IdealPoint* seg = line->points;
     found = 0;
     do {
-        if (fn_80135278(&seg->dir, p, &seg->pos) > 0.0f && fn_80135278(&seg->next->dir, p, &seg->next->pos) < 0.0f) {
+        if (DotFromOrigin2D(&seg->dir, p, &seg->pos) > 0.0f && DotFromOrigin2D(&seg->next->dir, p, &seg->next->pos) < 0.0f) {
             V2 v;
             v.x = p->x - seg->pos.x;
             v.y = p->y - seg->pos.y;
@@ -105,7 +105,7 @@ IdealPoint* FindClosestIdealPoint(V2* p, V2* d, CenterLine* line) {
             f32 a;
             v.x = p->x - seg->pos.x;
             v.y = p->y - seg->pos.y;
-            a = Sum(Sq(fn_80135278(&seg->dir, p, &seg->pos)), Sq(Dot4(seg->dir.y, -seg->dir.x, v.x, v.y)));
+            a = Sum(Sq(DotFromOrigin2D(&seg->dir, p, &seg->pos)), Sq(Dot4(seg->dir.y, -seg->dir.x, v.x, v.y)));
             if (a < best) {
                 found = seg;
                 best = a;
@@ -114,8 +114,8 @@ IdealPoint* FindClosestIdealPoint(V2* p, V2* d, CenterLine* line) {
         } while (seg != line->points);
     }
     if (!found) {
-        fn_802E30C8("ideal: Can't find a good pair for %.2f,%.2f", p->x, p->y);
-        fn_802E30C8("ideal: Someone is probably going to be upset about this.");
+        DebugPrint("ideal: Can't find a good pair for %.2f,%.2f", p->x, p->y);
+        DebugPrint("ideal: Someone is probably going to be upset about this.");
     }
     return found;
 }
@@ -291,7 +291,7 @@ int LineFollower::Step(V2* p) {
 
 extern "C" {
 
-ILPos fn_80135B24(const LineFollower* f, f32 m) {
+ILPos GetILPosAtDistance(const LineFollower* f, f32 m) {
     ILPos r;
     r.seg = f->line->start;
     if (r.seg) {
@@ -307,7 +307,7 @@ ILPos fn_80135B24(const LineFollower* f, f32 m) {
     return r;
 }
 
-void fn_80135B9C(LineFollower* f, f32 d, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl) {
+void SampleIdealLineAhead(LineFollower* f, f32 d, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl) {
     IdealPoint* s = f->il.seg;
     if (!s) {
         if (outDir) {
@@ -411,7 +411,7 @@ void IdealFollower::Start(V2* p, V2* d, int resetTimes, IdealPoint* start) {
     SetPosition(p, d, start);
     UpdatePerp();
     if (resetTimes && times.data) {
-        f32 v = Sum(1000000.0f, lbl_8055E3C8);
+        f32 v = Sum(1000000.0f, gPhysicsTime);
         for (int i = 0; i < times.n; i++) {
             times.data[i] = v;
         }
@@ -458,7 +458,7 @@ int IdealFollower::Track(V2* p, f32* progress) {
         *progress = (1.0f / 59.94f) * (1.0f - a / b);
     }
     if (last && (r == 2 || r == 0)) {
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         u32 i = (s32)Rel(last->ilpos) >> 16;
         u32 end = (s32)Rel(il.seg->ilpos) >> 16;
         while (i != end) {
@@ -489,7 +489,7 @@ int IdealFollower::Track(V2* p, f32* progress) {
 
 extern "C" {
 
-u32 fn_801363A0(LineFollower* f, const ILPos* p) {
+u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p) {
     u32 a = p->seg->ilpos;
     u32 b = p->seg->next->ilpos;
     if (b == 0) {
@@ -504,7 +504,7 @@ ILPos fn_80136414(const LineFollower* f, u32 x) {
     return ILPos(s, t, 0);
 }
 
-ILPos fn_80136468(LineFollower* f, f32 m) {
+ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m) {
     CenterLine* l = f->line;
     const f32* len;
     IdealPoint* n;
@@ -528,7 +528,7 @@ ILPos fn_80136468(LineFollower* f, f32 m) {
         }
         s = n;
         if (--i <= 0) {
-            fn_802E30C8("CenterLine::convert_meters_to_ilpos(%f/%f) mode %d: INSANE", m, *len, mode);
+            DebugPrint("CenterLine::convert_meters_to_ilpos(%f/%f) mode %d: INSANE", m, *len, mode);
             s = f->line->points;
             m = 0.0f;
             break;
@@ -573,12 +573,12 @@ f32 CalculateTimeDifference(const IdealFollower* f, const IdealFollower* o) {
     if (same) {
         b = Lerp(f->times.data[i], f->times.data[j], f->il.t);
     } else {
-        b = lbl_8055E3C8;
+        b = gPhysicsTime;
     }
     return b - a;
 }
 
-int fn_801366C0(LineFollower* f, V3* v, f32 x) {
+int IsMovingBackward(LineFollower* f, V3* v, f32 x) {
     if (!f->il.seg || !f->line->points) {
         return 0;
     }
@@ -594,7 +594,7 @@ void IdealFollower::UpdatePerp(void) {
 
 extern "C" {
 
-f32 fn_8013672C(void) { return ((CenterLine*)fn_80156A40()->GetLine(0))->len[0]; }
+f32 GetCenterLineLength(void) { return ((CenterLine*)fn_80156A40()->GetLine(0))->len[0]; }
 
 void fn_80136764(void) { LoadRacingLines(); }
 

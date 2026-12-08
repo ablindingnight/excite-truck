@@ -70,38 +70,38 @@ public:
 
 
 extern "C" {
-u32 fn_80216D14(int i);
-void fn_80216D28(void);
+u32 GetWidgetGroupMask(int i);
+void SuppressKeySound(void);
 void fn_80216D34(void);
 void SetCanvasSize(void* p, int a, int b);
-void fn_802C2D94(void* p);
-int fn_8012C33C(const char* name);
+void FreeCanvasPixels(void* p);
+int ResourceExists(const char* name);
 void* gxGetImage(const char* name);
-void fn_802E30C8(const char* fmt, ...);
-const Style* fn_8022EE9C(void);
-void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what fn_8022EE9C made
-void fn_802C4C80(void* p);
+void DebugPrint(const char* fmt, ...);
+const Style* CreateIdentityUIContext(void);
+void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what CreateIdentityUIContext made
+void FreeStamp(void* p);
 void fn_802C2FC4(void* p);
-void fn_802C519C(void* p);
+void ReleaseImage(void* p);
 void fn_802368B4(s32 style);
 int FindWidgetAtPosition(Window* w, s32 x, s32 y);
 void UpdateWindowFocus(Window* w, Widget* wd);
-void fn_80218E08(Window* w, int key);
-int fn_802182F0(Window* w, Widget* wd);
+void PlayWindowKeySound(Window* w, int key);
+int FindWindowWidgetIndex(Window* w, Widget* wd);
 void UpdateMenuSelection(Window* w);
 void UpdateWindowMenuSelection(Window* w);
-void fn_80217EC0(Window* w, int horizontal, int negative);
+void MoveWindowMenuCursor(Window* w, int horizontal, int negative);
 void CalculateScreenPosition(f32* x, f32* y, int a, int b);
 void DrawImageFrame(void* p, int a, f32 x, f32 y, f32 z);
 int fn_80215228(void);
-void fn_802C86E8(u32 color);
+void SetRenderClearColor(u32 color);
 void fn_802C88BC(int a);
 void UpdateTopSlot(void);
 void AppendNodeToUIList(const Style* s);
 const Style* GetTopUIContext(void);
 void AnimateWidgetFadeOut(Widget* w, f32 t);
-void fn_80219358(Widget* w, f32 t);
-void fn_80214D50(int sound);
+void FadeInWidget(Widget* w, f32 t);
+void PlayUISound(int sound);
 }
 
 ModuleTag lbl_8055EFA0;
@@ -138,9 +138,9 @@ static inline int Max0(int x) { return x < 0 ? 0 : x; }
 
 extern "C" {
 
-u32 fn_80216D14(int i) { return i < 0 ? 0 : 1 << i; }
+u32 GetWidgetGroupMask(int i) { return i < 0 ? 0 : 1 << i; }
 
-void fn_80216D28(void) { lbl_8055EFAC = 1; }
+void SuppressKeySound(void) { lbl_8055EFAC = 1; }
 
 void fn_80216D34(void) { lbl_8055EFAC = 0; }
 }
@@ -171,10 +171,10 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     image = 0;
     if (bg && *bg) {
         if (strstr(bg, ".img")) {
-            if (fn_8012C33C(bg)) {
+            if (ResourceExists(bg)) {
                 image = gxGetImage(bg);
             } else {
-                fn_802E30C8("UI: missing background %s", bg);
+                DebugPrint("UI: missing background %s", bg);
             }
         } else if (strcasecmp(bg, "dialog") == 0) {
             noSound = 1;
@@ -185,7 +185,7 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     }
     menuCount = 0;
     menuCur = -1;
-    s = fn_8022EE9C();
+    s = CreateIdentityUIContext();
     for (int i = 0; i < 31; i++) {
         styles[i] = *s;
     }
@@ -196,21 +196,21 @@ Window::~Window(void) {
     for (int i = count - 1; i >= 0; i--) {
         delete widgets[i];
     }
-    fn_802C2D94(fC);
+    FreeCanvasPixels(fC);
     if (f0) {
-        fn_802C4C80(f0);
+        FreeStamp(f0);
     }
     if (f4) {
         fn_802C2FC4(f4);
     }
     if (image) {
-        fn_802C519C(image);
+        ReleaseImage(image);
     }
 }
 
 extern "C" {
 
-void fn_8021734C(Window* win) {
+void OpenWindowWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Open();
         if (win->fade) {
@@ -229,12 +229,12 @@ void CloseWindowWidgets(Window* win) {
     for (int i = win->count - 1; i >= 0; i--) {
         win->widgets[i]->Close();
     }
-    fn_80216D28();
+    SuppressKeySound();
 }
 
 void fn_80217478(Window* win) {}
 
-void fn_8021747C(Window* win, int phase, void* fade, f32 t) {
+void CallWindowFade(Window* win, int phase, void* fade, f32 t) {
     if (win->fade) {
         win->fade(phase, fade, t);
     }
@@ -273,7 +273,7 @@ void HandleWindowPressRelease(Window* win, s32 x, s32 y) {
     win->pressed = 0;
 }
 
-void fn_802175F0(Window* win, s32 x, s32 y) {
+void WindowPressB(Window* win, s32 x, s32 y) {
     if (!win->pressed) {
         s32 lx = x - win->x;
         s32 ly = y - win->y;
@@ -302,7 +302,7 @@ void HandleWindowRelease(Window* win, s32 x, s32 y) {
     win->pressed = 0;
 }
 
-void fn_80217734(Window* win, s32 x, s32 y) {
+void UpdateWindowPointer(Window* win, s32 x, s32 y) {
     s32 lx = x - win->x;
     s32 ly = y - win->y;
     int i = FindWidgetAtPosition(win, lx, ly);
@@ -346,13 +346,13 @@ void ProcessWindowInput(Window* win, u32 key) {
     fn_80216D34();
     if (!win->pressed) {
         if (win->focus && win->focus->Key(key)) {
-            fn_80218E08(win, key);
+            PlayWindowKeySound(win, key);
             return;
         }
         for (int i = 0; i < win->count; i++) {
             Widget* wd = win->widgets[i];
             if (wd != win->focus && Visible(wd) && wd->enabled && wd->Key(key)) {
-                fn_80218E08(win, key);
+                PlayWindowKeySound(win, key);
                 return;
             }
         }
@@ -360,7 +360,7 @@ void ProcessWindowInput(Window* win, u32 key) {
 }
 
 void FocusNextWidget(Window* win) {
-    int i = win->focus ? fn_802182F0(win, win->focus) : 0;
+    int i = win->focus ? FindWindowWidgetIndex(win, win->focus) : 0;
     if (i >= 0) {
         for (int n = 0; n < win->count - 1; n++) {
             i++;
@@ -371,12 +371,12 @@ void FocusNextWidget(Window* win) {
             }
         }
     } else {
-        fn_802E30C8("Couldn't find widget");
+        DebugPrint("Couldn't find widget");
     }
 }
 
 void fn_80217AC0(Window* win) {
-    int i = win->focus ? fn_802182F0(win, win->focus) : 0;
+    int i = win->focus ? FindWindowWidgetIndex(win, win->focus) : 0;
     for (int n = 0; n < win->count - 1; n++) {
         i--;
         Widget* wd = win->widgets[(i + win->count) % win->count];
@@ -387,13 +387,13 @@ void fn_80217AC0(Window* win) {
     }
 }
 
-int fn_80217BC8(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
+int CompareMenuEntryIds(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
 s32* UpdateMenuEntries(Window* win, s32 id, Widget* wd) {
     win->menu[win->menuCount].id = id;
     win->menu[win->menuCount].w = wd;
     win->menuCount++;
-    qsort(win->menu, win->menuCount, sizeof(MenuEntry), fn_80217BC8);
+    qsort(win->menu, win->menuCount, sizeof(MenuEntry), CompareMenuEntryIds);
     win->menuCur = win->menu[0].id;
     return &win->menuCur;
 }
@@ -472,7 +472,7 @@ void UpdateWindowMenuSelection(Window* win) {
     win->menuCur = win->menu[next].id;
 }
 
-void fn_80217EC0(Window* win, int horizontal, int negative) {
+void MoveWindowMenuCursor(Window* win, int horizontal, int negative) {
     int n;
     int i;
     int cur;
@@ -531,29 +531,29 @@ void fn_80217EC0(Window* win, int horizontal, int negative) {
     }
 }
 
-void fn_802180B0(Window* win) { fn_80217EC0(win, 1, 0); }
+void MoveMenuHorizontal(Window* win) { MoveWindowMenuCursor(win, 1, 0); }
 
-void fn_802180BC(Window* win) { fn_80217EC0(win, 1, 1); }
+void fn_802180BC(Window* win) { MoveWindowMenuCursor(win, 1, 1); }
 
-void fn_802180C8(Window* win) { fn_80217EC0(win, 0, 0); }
+void MoveMenuVertical(Window* win) { MoveWindowMenuCursor(win, 0, 0); }
 
-void fn_802180D4(Window* win) { fn_80217EC0(win, 0, 1); }
+void fn_802180D4(Window* win) { MoveWindowMenuCursor(win, 0, 1); }
 
 void ValidateMenuIndex(Window* win, int i) {
     if (i < 0 || i >= win->menuCount) {
-        fn_802E30C8("SetMenuIndex(%d) out of range (%d)", i, win->menuCount);
+        DebugPrint("SetMenuIndex(%d) out of range (%d)", i, win->menuCount);
         return;
     }
     win->menuCur = win->menu[i].id;
 }
 
-int fn_80218120(Window* win) {
+int GetWindowMenuIndex(Window* win) {
     for (int i = 0; i < win->menuCount; i++) {
         if (win->menuCur == win->menu[i].id) {
             return i;
         }
     }
-    fn_802E30C8("GetMenuIndex fails");
+    DebugPrint("GetMenuIndex fails");
     return 0;
 }
 
@@ -581,7 +581,7 @@ int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
     return -1;
 }
 
-int fn_802182F0(Window* win, Widget* wd) {
+int FindWindowWidgetIndex(Window* win, Widget* wd) {
     for (int i = 0; i < win->count; i++) {
         if (win->widgets[i] == wd) {
             return i;
@@ -590,7 +590,7 @@ int fn_802182F0(Window* win, Widget* wd) {
     return -1;
 }
 
-int fn_8021832C(Window* win) {
+int GetWindowCursor(Window* win) {
     if (win->pressed) {
         return win->pressed->Cursor();
     }
@@ -600,7 +600,7 @@ int fn_8021832C(Window* win) {
     return 0;
 }
 
-void fn_80218370(Window* win) {
+void UpdateWindowWidgets(Window* win) {
     Widget* wd;
     for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Tick();
@@ -620,7 +620,7 @@ void fn_80218370(Window* win) {
     }
 }
 
-void fn_80218464(Window* win) {
+void TickWindowWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Tick2();
     }
@@ -641,7 +641,7 @@ void DrawWindowContent(Window* win) {
         CalculateScreenPosition(&x, &y, 0, 0);
         DrawImageFrame(win->image, 0, x, y, 0.0f);
     } else if (fn_80215228() && !win->noSound) {
-        fn_802C86E8(0xFF000000);
+        SetRenderClearColor(0xFF000000);
         fn_802C88BC(3);
     }
     int style = -1;
@@ -685,11 +685,11 @@ void DrawWindowContent(Window* win) {
     }
 }
 
-int fn_8021885C(Window* win, int g) { return (win->hiddenGroups & fn_80216D14(g)) == 0; }
+int fn_8021885C(Window* win, int g) { return (win->hiddenGroups & GetWidgetGroupMask(g)) == 0; }
 
 void fn_8021889C(Window* win, int g, f32 t) {
-    if (!(win->hiddenGroups & fn_80216D14(g))) {
-        win->hiddenGroups |= fn_80216D14(g);
+    if (!(win->hiddenGroups & GetWidgetGroupMask(g))) {
+        win->hiddenGroups |= GetWidgetGroupMask(g);
         int n = 0;
         for (int i = 0; i < win->count; i++) {
             if (win->hiddenGroups & win->widgets[i]->mask) {
@@ -704,12 +704,12 @@ void fn_8021889C(Window* win, int g, f32 t) {
 }
 
 void fn_80218968(Window* win, int g, f32 t) {
-    if (win->hiddenGroups & fn_80216D14(g)) {
+    if (win->hiddenGroups & GetWidgetGroupMask(g)) {
         int n = 0;
-        win->hiddenGroups &= ~fn_80216D14(g);
+        win->hiddenGroups &= ~GetWidgetGroupMask(g);
         for (int i = 0; i < win->count; i++) {
             if (!(win->hiddenGroups & win->widgets[i]->mask)) {
-                fn_80219358(win->widgets[i], t);
+                FadeInWidget(win->widgets[i], t);
                 n++;
             }
         }
@@ -719,10 +719,10 @@ void fn_80218968(Window* win, int g, f32 t) {
     }
 }
 
-void fn_80218A34(Window* win, int g) {
-    if (win->disabledGroups & fn_80216D14(g)) {
+void EnableWidgetGroup(Window* win, int g) {
+    if (win->disabledGroups & GetWidgetGroupMask(g)) {
         Widget* wd;
-        win->disabledGroups &= ~fn_80216D14(g);
+        win->disabledGroups &= ~GetWidgetGroupMask(g);
         for (int i = 0; i < win->count; i++) {
             wd = win->widgets[i];
             if (!(win->disabledGroups & wd->mask)) {
@@ -736,9 +736,9 @@ void fn_80218A34(Window* win, int g) {
 }
 
 void fn_80218ADC(Window* win, int g) {
-    if (!(win->disabledGroups & fn_80216D14(g))) {
+    if (!(win->disabledGroups & GetWidgetGroupMask(g))) {
         Widget* wd;
-        win->disabledGroups |= fn_80216D14(g);
+        win->disabledGroups |= GetWidgetGroupMask(g);
         for (int i = 0; i < win->count; i++) {
             wd = win->widgets[i];
             if (win->disabledGroups & wd->mask) {
@@ -752,7 +752,7 @@ void fn_80218ADC(Window* win, int g) {
 }
 
 void fn_80218B88(Window* win, int g, int a, int b) {
-    u32 m = fn_80216D14(g);
+    u32 m = GetWidgetGroupMask(g);
     for (int i = 0; i < win->count; i++) {
         if (m & win->widgets[i]->mask) {
             win->widgets[i]->Group(a, b);
@@ -760,19 +760,19 @@ void fn_80218B88(Window* win, int g, int a, int b) {
     }
 }
 
-void fn_80218C14(Window* win, int i, const Style* s) { win->styles[i] = *s; }
+void SetWindowStyle(Window* win, int i, const Style* s) { win->styles[i] = *s; }
 
 void AddWidgetToWindow(Window* win, Widget* wd, int g) {
     win->widgets[win->count++] = wd;
     if (wd->Focusable() && !win->focus && win->noSound) {
         UpdateWindowFocus(win, wd);
     }
-    wd->mask = fn_80216D14(g);
+    wd->mask = GetWidgetGroupMask(g);
     wd->window = win;
     wd->Attach();
 }
 
-void fn_80218D54(Window* win, int id) {
+void FocusWindowWidgetById(Window* win, int id) {
     for (int i = 0; i < win->count; i++) {
         if (win->widgets[i]->Focusable() && id == win->widgets[i]->Id()) {
             UpdateWindowFocus(win, win->widgets[i]);
@@ -781,16 +781,16 @@ void fn_80218D54(Window* win, int id) {
     }
 }
 
-void fn_80218E08(Window* win, int key) {
+void PlayWindowKeySound(Window* win, int key) {
     if (lbl_8055EFAC) {
         return;
     }
     if (key == 0xD || (u32)key == 0x113) {
-        fn_80214D50(2);
+        PlayUISound(2);
     } else if ((u32)key == 0x1B) {
-        fn_80214D50(3);
+        PlayUISound(3);
     } else {
-        fn_80214D50(0);
+        PlayUISound(0);
     }
 }
 }

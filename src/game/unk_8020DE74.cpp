@@ -28,7 +28,7 @@ extern char lbl_8033C7A0[];
 extern const float lbl_8056336C;
 extern "C++" void *operator new(unsigned long size, const char *tag);
 extern "C" void *memset(void *, int, unsigned long);
-extern "C" void fn_801345D8(char *, int, const char *, ...);
+extern "C" void SafeSprintf(char *, int, const char *, ...);
 extern "C" void *Create3DSound(const char *name, long kind, void *a, void *b);
 extern "C" void *CreateSoundDash(const char *name, long kind, void *owner, long mode);
 
@@ -77,7 +77,7 @@ public:
     virtual void vf38() = 0;
 };
 
-namespace {  // private to this file: CarBody reaches it only through fn_8020DE74 and its own view
+namespace {  // private to this file: CarBody reaches it only through CreateCarSound and its own view
 class CarSound : public CarSoundBase {  /* Helper name unproven */
 public:
     CarSound(unsigned char *vehicle);
@@ -155,7 +155,7 @@ inline CarSound::CarSound(unsigned char *vehicle) {
     memset(this->flashes, 0, 8);
     this->flash = 0;
     for (i = 0; i < 2; i++) {
-        fn_801345D8(buf, 0x20, "boost%d.sfx", i + 1);
+        SafeSprintf(buf, 0x20, "boost%d.sfx", i + 1);
         HudPart *part = CreateFlash(this->flashes[i], buf, res, res2);
         if (part == 0) break;
         part->owner = owner;
@@ -220,7 +220,7 @@ inline CarSound::CarSound(unsigned char *vehicle) {
     this->b71 = (FindVehicle(((CarBody *)vehicle)->ident.vehicle)->flags >> 2) & 1;
 }
 
-extern "C" void *fn_8020DE74(unsigned char *vehicle) {
+extern "C" void *CreateCarSound(unsigned char *vehicle) {
     return new ("carsnd") CarSound(vehicle);
 }
 
@@ -252,17 +252,17 @@ CarSound::~CarSound() {
 typedef struct HudVec { float x, y, z; } HudVec;
 
 extern float __float_epsilon[];
-extern float lbl_8055E3C8;
+extern float gPhysicsTime;
 extern const float lbl_80563374, lbl_80563378, lbl_8056337C, lbl_80563380, lbl_80563384, lbl_80563388;
 extern const float lbl_8056338C, lbl_80563390, lbl_80563394, lbl_80563398, lbl_8056339C, lbl_805633A0;
 extern const float lbl_805633A4, lbl_805633A8, lbl_805633AC, lbl_805633B0, lbl_805633B4, lbl_805633B8;
 extern const float lbl_805633BC, lbl_805633C0, lbl_805633C4, lbl_805633C8, lbl_805633CC, lbl_805633D0;
 extern const float lbl_805633D4, lbl_805633D8, lbl_805633DC, lbl_805633E0, lbl_805633E4, lbl_805633E8;
 extern const float lbl_805633EC, lbl_805633F0;
-extern "C" int fn_80129D18(int a, int b);
-extern "C" int fn_80178CA4(void);
+extern "C" int RandomInt(int a, int b);
+extern "C" int GetPhysViewCount(void);
 extern "C" int fn_801796C4(void);
-extern "C" float fn_801E9FDC(short *cell, float x, float z);
+extern "C" float GetGroundHeightKeepHint(short *cell, float x, float z);
 extern "C" void fn_8020C910(float);
 extern "C" long fn_802104B8(void);
 extern "C" long fn_802104FC(void);
@@ -379,7 +379,7 @@ void CarSound::Update() {
                 for (i = 0; i < flashCount; i++) {
                     HudPart_Hide(flashes[i]);
                 }
-                flash = flashes[fn_80129D18(6, flashCount)];
+                flash = flashes[RandomInt(6, flashCount)];
             }
             HudPart_SetAlpha(flash, flashLevel);
             HudPart_SetLevel(flash, lbl_80563368);
@@ -423,7 +423,7 @@ void CarSound::Update() {
         } else {
             HudPart_Hide(air);
         }
-        ground = fn_801E9FDC((short *)((unsigned char *)&((CarBody *)vehicle)->hint), ((CarBody *)vehicle)->mtx.pos.x, ((CarBody *)vehicle)->mtx.pos.z);
+        ground = GetGroundHeightKeepHint((short *)((unsigned char *)&((CarBody *)vehicle)->hint), ((CarBody *)vehicle)->mtx.pos.x, ((CarBody *)vehicle)->mtx.pos.z);
         HudVec dir = *(HudVec *)&((CarBody *)vehicle)->vel;
         mag = PSVECMag((const Vec*)&dir);
         mag = mag > lbl_80563388 ? mag : lbl_80563388;
@@ -431,7 +431,7 @@ void CarSound::Update() {
         dir.x *= inv;
         dir.y *= inv;
         dir.z *= inv;
-        single = fn_80178CA4() == 1;
+        single = GetPhysViewCount() == 1;
         boost = 0;
         if (!fn_801796C4() && single && ((CarBody *)vehicle)->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
             dir.y > lbl_805633AC && (!fn_802104B8() || fn_802104FC())) {
@@ -499,7 +499,7 @@ void CarSound::Update() {
     if (dive != 0 && fn_802BF4F0() && underwater && !this->underwater) {
         HudPart_Play(dive);
     }
-    if (surface != 0 && fn_802BF4F0() && this->underwater && !underwater && lbl_8055E3C8 > lbl_80563380) {
+    if (surface != 0 && fn_802BF4F0() && this->underwater && !underwater && gPhysicsTime > lbl_80563380) {
         HudPart_Play(surface);
     }
     this->underwater = underwater;

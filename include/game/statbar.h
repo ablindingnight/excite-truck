@@ -5,12 +5,12 @@
 #include "game/menustate.h"
 
 extern "C" {
-void fn_802328D4(u8* p);
-u8* fn_80232578(const char* name);
+void ReleaseGTextFont(u8* p);
+u8* gTextGetFont(const char* name);
 void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
-const char* fn_80131234(const char* key);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
+const char* GetLocalizedString(const char* key);
 extern const s32 lbl_802FA300[3];  // stat level thresholds (mroll.cpp)
 extern const f32 lbl_80563758;     // 0.0
 extern const f32 lbl_8056375C;     // 0.43
@@ -29,12 +29,12 @@ public:
         index = -1;
         value = 0;
         flag = 0;
-        font = fn_80232578("uifnt_o.gtx");
+        font = gTextGetFont("uifnt_o.gtx");
     }
     virtual ~StatBar(void) {
         value = 0;
         flag = 0;
-        fn_802328D4(font);
+        ReleaseGTextFont(font);
         font = 0;
     }
     virtual void Exit(void) {}
@@ -51,14 +51,14 @@ public:
                 }
             }
             char buf[0x1E];
-            fn_801345D8(buf, 0x1E, "UICar:STAT_%i_TEXT_%i", index, lvl);
+            SafeSprintf(buf, 0x1E, "UICar:STAT_%i_TEXT_%i", index, lvl);
             int align = 10;
             f32 size = lbl_8056375C;
             if (*flag) {
                 size = lbl_80563760;
                 align = 9;
             }
-            DrawColoredText(fn_80131234(buf), font, x, y, -0x100, align, size, lbl_80563758, lbl_80563764);
+            DrawColoredText(GetLocalizedString(buf), font, x, y, -0x100, align, size, lbl_80563758, lbl_80563764);
         }
     }
     virtual void Set(int i, s32* v, u8* f) {

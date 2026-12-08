@@ -174,7 +174,7 @@ int FindNearestDamagePoint(u8* p, const f32* pos) {
 
 extern "C" {
 void* memset(void* p, int c, unsigned long n);
-int fn_801E2CCC(s32 model, const char* name, DFrame** bone);
+int FindJointMatrixByName(s32 model, const char* name, DFrame** bone);
 void fn_802E317C(const char* fmt, ...);
 void CopyCarStateBlock(u8* block, CarState* out);
 void fn_80279CD8(CarState* s);
@@ -190,7 +190,7 @@ void InitializeCarDamage(u8* p, u8* desc) {
     DamagePart* d = lbl_80332840;
     CbJoint* s = ((CarBody*)p)->joints;
     for (int i = 0; i < 17; i++, d++, s++) {
-        if (fn_801E2CCC(((CarBody*)p)->model, d->name, &s->on)) {
+        if (FindJointMatrixByName(((CarBody*)p)->model, d->name, &s->on)) {
             EVec v;
             ToWorld(&v, &d->anchor, s->on);
             s->point = FindNearestDamagePoint(p, &v.x);
@@ -235,7 +235,7 @@ void InitializeCarDamage(u8* p, u8* desc) {
                 fn_802E317C("cardmg: unknown special helper %s", l->name);
             }
         }
-        if (fn_801E2CCC(((CarBody*)p)->model, l->name, &bone)) {
+        if (FindJointMatrixByName(((CarBody*)p)->model, l->name, &bone)) {
             *point = FindNearestDamagePoint(p, &bone->pos.x);
         }
     }
@@ -253,7 +253,7 @@ struct EulerFrame : Mtx33 {
 };
 
 extern "C" {
-s32 fn_80129D18(int a, int b);
+s32 RandomInt(int a, int b);
 }
 
 extern "C" {
@@ -313,7 +313,7 @@ void UpdateHingedParts(u8* p) {
             arm.z = h.z - at.z;
             v2.y += 4.905f;
             Scale(&v2, &v2, 0.4f);
-            if (fn_80129D18(4, 4) < 3) {
+            if (RandomInt(4, 4) < 3) {
                 DmgAddScaled(&v2, &v2, &v1, 0.3f);
             }
             EVec torque;
@@ -331,7 +331,7 @@ void UpdateHingedParts(u8* p) {
                 s->angle = 1.0f;
                 s->spin = Lower(s->spin, 0.0f);
             } else if (s->angle < 0.044999998f) {
-                if ((fn_801769CC()->type & 0x4000) && s->spin < 0.0f && fn_80129D18(4, 10) < 1) {
+                if ((fn_801769CC()->type & 0x4000) && s->spin < 0.0f && RandomInt(4, 10) < 1) {
                     s->angle = 0.0f;
                     s->spin = 0.0f;
                     s->state = 0;
@@ -413,7 +413,7 @@ struct DmgPose {
     EVec pt[1];  // offset 0x2E0
 };
 
-extern f32 lbl_8055E460;    // tick alpha
+extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static inline void SetE(EVec* d, const EVec* s) {
@@ -478,7 +478,7 @@ static inline void ListDamageParts(u8* p, u8* m) {
     int i;
     CbJoint* s = (CbJoint*)&((CarBody*)p)->joints;
     DamagePart* tp = lbl_80332840;
-    f32 t = lbl_8055E460;
+    f32 t = gPhysicsTickAlpha;
     ((CarDrawState*)m)->nPoints = 0;
     for (i = 0; i < 17; i++) {
         if (s->on && s->state != 0 && s->state != 1) {
@@ -509,7 +509,7 @@ static inline void ListDamageParts(u8* p, u8* m) {
     }
 }
 
-void fn_8018DA5C(u8* p, u8* m) {
+void UpdateCarDamageModel(u8* p, u8* m) {
     DmgCarView* car = (DmgCarView*)p;
     DmgPose* mdl = (DmgPose*)m;
     EVec* e = car->ease;
@@ -650,21 +650,21 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
 #include "game/deity.h"
 
 extern "C" {
-GameMode* fn_801B83A0(void);
-void fn_80161A38(int a, u8* car, int b);
+GameMode* GetGameMode(void);
+void TutorialEvent(int a, u8* car, int b);
 void CalculateCrashDamage(u8* car);
-extern f32 lbl_8055E3C8;
+extern f32 gPhysicsTime;
 
 void ResetRaceCarState(u8* p) {
-    static_cast<GameUI*>(fn_801B83A0())->vfA4((RaceCarRec*)p);  // reset the car, through the mode interface (retail emits no GameMode inline here)
-    fn_80161A38(0, ((u8*&)((CarBody*)p)->index), 0);
+    static_cast<GameUI*>(GetGameMode())->vfA4((RaceCarRec*)p);  // reset the car, through the mode interface (retail emits no GameMode inline here)
+    TutorialEvent(0, ((u8*&)((CarBody*)p)->index), 0);
     CalculateCrashDamage(((u8*&)((CarBody*)p)->index));
     f32 zero = 0.0f;
     f32 k = 0.5f;
     ((CarBody*)p)->f258C = zero;
     ((CarBody*)p)->f2690 = k;
     ((CarBody*)p)->f25BC = zero;
-    ((CarBody*)p)->f26A0 = lbl_8055E3C8;
+    ((CarBody*)p)->f26A0 = gPhysicsTime;
     ((CarBody*)p)->f26A4 = ((CarBody*)p)->src->State()->place;
     ((CarBody*)p)->f2588 = 0.0f;
     ((CarBody*)p)->f25A0 = 0.0f;
@@ -708,20 +708,20 @@ struct GlassMsg {
     s16 car;   // offset 0x18
 };
 
-void fn_801BF2A4(u8* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, u8* fx);
+void ShedPanel(u8* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, u8* fx);
 f32 lbl_8055A460 = 4.0f;  // 4
 extern f32 __float_epsilon[];      // FLT_EPSILON
 int fn_80189BDC(u8* p);
-u8* fn_8017960C(s32 car);
+u8* GetRaceCarRec(s32 car);
 void fn_8018A174(u8* p);
 void fn_801796CC(int kind, void* msg, int size);
-void fn_801B8610(s32 car, s32 by);
+void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(u8* p, int i);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 
 static inline int Boosting(const u8* car) { return ((const CarBody*)car)->f25BC > __float_epsilon[0]; }
 // The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
-static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return lbl_8055E3C8 < k + ((const CarBody*)car)->f26D8; }
+static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return gPhysicsTime < k + ((const CarBody*)car)->f26D8; }
 
 /* Helper name unproven: a car's speed field read through one accessor for both cars. */
 static inline f32 CarSpeed(const u8* c) { return ((CarBody*)c)->speed; }
@@ -761,7 +761,7 @@ static inline void BreakAtBox(u8* p, DamagePart* t) {
     c.x *= -0.5f;
     c.y *= -0.5f;
     c.z *= -0.5f;
-    fn_801BF2A4(p, 1 << t->bit, &c, lo, lo + 1, t->x34, (u8*)t + 0x38);
+    ShedPanel(p, 1 << t->bit, &c, lo, lo + 1, t->x34, (u8*)t + 0x38);
 }
 
 // Pushes every dent goal near c0 back along nd by up to `moved` (helper name unproven).
@@ -803,7 +803,7 @@ static inline void PushGoals(u8* p, DentVec& nd, DentVec& c0, f32 moved) {
     }
 }
 
-void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, int kind, u8*, int) {
+void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, int kind, u8*, int) {
     AVec di;
     AVec da;
     AVec h;
@@ -870,8 +870,8 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
         if (other >= 0) {
             hm *= 0.3f;
             if (((CarBody*)p)->f1F0 != 0x50 && !Boosting(p)) {
-                if (Boosting(fn_8017960C(other)) || hm > 15000.0f) {
-                    if (CarSpeed(fn_8017960C(other)) > CarSpeed(p)) {
+                if (Boosting(GetRaceCarRec(other)) || hm > 15000.0f) {
+                    if (CarSpeed(GetRaceCarRec(other)) > CarSpeed(p)) {
                         fn_8018A174(p);
                     }
                 }
@@ -879,7 +879,7 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
         } else if (kind == 0x73) {
             hm *= boost;
         }
-        if (other < 0 || !Boosting(fn_8017960C(other))) {
+        if (other < 0 || !Boosting(GetRaceCarRec(other))) {
             if (hm < 30000.0f) {
                 return;
             }
@@ -940,7 +940,7 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
                                 sl->valid = 0;
                             }
                         } else {
-                            int roll = fn_80129D18(4, 10);
+                            int roll = RandomInt(4, 10);
                             if (sl->state == 2) {
                                 if (roll < 2) {
                                     sl->state = 3;
@@ -992,11 +992,11 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
                         msg.car = *(s16*)&((CarBody*)p)->hint;
                         fn_801796CC(7, &msg, sizeof(GlassMsg));
                     }
-                    if (idx >= 8 && idx <= 11 && fn_80129D18(4, 10) < 5) {
+                    if (idx >= 8 && idx <= 11 && RandomInt(4, 10) < 5) {
                         DetachWheelFromCar(p, idx - 8);
                     }
                     if (idx == 12) {
-                        if (fn_80129D18(4, 10) < 5) {
+                        if (RandomInt(4, 10) < 5) {
                             ((CarBody*)p)->a268C = 6;
                         } else {
                             ((CarBody*)p)->a268C = 3;
@@ -1025,7 +1025,7 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
                 add = add < cap ? add : cap;
                 f32 v = ((CarBody*)p)->f2690 += add;
                 if (v > 0.6f || (v > 0.5f && add > 0.03f)) {
-                    switch (fn_80129D18(4, 2)) {
+                    switch (RandomInt(4, 2)) {
                     case 0:
                         ((CarBody*)p)->a268C = 2;
                         break;
@@ -1033,7 +1033,7 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
                         ((CarBody*)p)->a268C = 3;
                         break;
                     }
-                    if (((CarBody*)p)->f26B0 < 0 && fn_80129D18(4, 6) == 0) {
+                    if (((CarBody*)p)->f26B0 < 0 && RandomInt(4, 6) == 0) {
                         ((CarBody*)p)->f26B0 = HitCorner(&da);
                     }
                 }
@@ -1049,7 +1049,7 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
                 }
                 if (((CarBody*)p)->f2690 > 1.0f) {
                     ((CarBody*)p)->f2690 = 1.0f;
-                    switch (fn_80129D18(4, 3)) {
+                    switch (RandomInt(4, 3)) {
                     case 0:
                         ((CarBody*)p)->a268C = 10;
                         break;
@@ -1060,20 +1060,20 @@ void fn_8018E3EC(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, in
                         ((CarBody*)p)->a268C = 12;
                         break;
                     }
-                    if (fn_80129D18(4, 4) == 0) {
+                    if (RandomInt(4, 4) == 0) {
                         int corner = HitCorner(&da);
                         if (!(((CarBody*)p)->wheels[corner].flags & 8)) {
                             DetachWheelFromCar(p, corner);
                         }
                     }
-                    fn_802E30C8("car %d: impaired", ((CarBody*)p)->index);
+                    DebugPrint("car %d: impaired", ((CarBody*)p)->index);
                     hit = 1;
-                    fn_801B8610(((CarBody*)p)->index, other);
+                    NotifyCarsCollided(((CarBody*)p)->index, other);
                 }
             }
         } else if (st >= 9) {
             if (!((CarBody*)p)->src->Held()) {
-                fn_802E30C8("car %d: re-impairing?", ((CarBody*)p)->index);
+                DebugPrint("car %d: re-impairing?", ((CarBody*)p)->index);
                 hit = 1;
             }
         }
@@ -1224,20 +1224,20 @@ struct WLaunch {
 };
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);
-void fn_801BEB30(s32 car, u8** out);
-void fn_801AFC44(s32 car, int wheel, WLaunch* m, WVec3* vel, WVec3* imp);
+void DebugPrint(const char* fmt, ...);
+void GetMassListCx(s32 car, u8** out);
+void SpawnLooseWheel(s32 car, int wheel, WLaunch* m, WVec3* vel, WVec3* imp);
 
 // Knocks wheel i off the car: dims its channel in the car's cross-link colour, then launches it from
 // the hub with the car's velocity plus its own spin.
 void DetachWheelFromCar(u8* p, int i) {
     CbWheel* w = &((CarBody*)p)->wheels[i];
     if (w->flags & 8) {
-        fn_802E30C8("cardmg: wheel %d is already missing from car %d", i, ((CarBody*)p)->index);
+        DebugPrint("cardmg: wheel %d is already missing from car %d", i, ((CarBody*)p)->index);
     }
     CDSolVec* x;  // the car's solver rows (masslist.cpp's CrossSet)
     WLaunch m;
-    fn_801BEB30(((CarBody*)p)->index, (u8**)&x);
+    GetMassListCx(((CarBody*)p)->index, (u8**)&x);
     f32 s;
     CDVec4 c(x[7], s);
     c[i] *= 0.15f;
@@ -1259,7 +1259,7 @@ void DetachWheelFromCar(u8* p, int i) {
     imp.x += ((CarBody*)p)->avel.x;
     imp.y += ((CarBody*)p)->avel.y;
     imp.z += ((CarBody*)p)->avel.z;
-    fn_801AFC44(((CarBody*)p)->index, i, &m, &vel, &imp);
+    SpawnLooseWheel(((CarBody*)p)->index, i, &m, &vel, &imp);
     w->flags |= 8;
 }
 
@@ -1290,7 +1290,7 @@ void BreakOffDetachedParts(u8* p) {
             c.x *= -0.5f;
             c.y *= -0.5f;
             c.z *= -0.5f;
-            fn_801BF2A4(p, 1 << bone, &c, lo, lo + 1, t->x34, (u8*)&t->x38);
+            ShedPanel(p, 1 << bone, &c, lo, lo + 1, t->x34, (u8*)&t->x38);
             w->state = 3;
             w->flag78 = 0;
         }

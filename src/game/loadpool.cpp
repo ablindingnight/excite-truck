@@ -5,7 +5,7 @@
 
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info);  // ResourceGetStream
 void fn_8012C958(AsyncResource* r);                                 // ResourceStreamClose
@@ -50,7 +50,7 @@ LoadPool::~LoadPool(void) {
     for (int i = 0; i < count; i++) {
         LoadSlot* s = &slots[i];
         if (s->state != 0 && s->state == 1) {
-            fn_802E30C8("loadpool: canceling stream...");
+            DebugPrint("loadpool: canceling stream...");
             s->res->Cancel();
             fn_8012C958(s->res);
         }
@@ -61,7 +61,7 @@ LoadPool::~LoadPool(void) {
 
 extern "C" {
 
-void fn_8013436C(LoadPool* pool) {
+void PollLoadPool(LoadPool* pool) {
     for (int i = 0; i < pool->count; i++) {
         LoadSlot* s = &pool->slots[i];
         if (s->state == 1) {
@@ -79,7 +79,7 @@ void fn_8013436C(LoadPool* pool) {
     }
 }
 
-int fn_80134424(LoadPool* pool, const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset,
+int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset,
                 s32 size) {
     int i;
     int active = 0;
@@ -120,7 +120,7 @@ int fn_80134424(LoadPool* pool, const char* name, u32 type, u32* info, LoadCallb
     return -1;
 }
 
-int fn_801345A4(LoadPool* pool, int i) {
+int FreeLoadPoolSlot(LoadPool* pool, int i) {
     if (pool->slots[i].state == 1) {
         return 0;
     }

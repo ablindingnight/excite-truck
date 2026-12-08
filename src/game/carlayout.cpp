@@ -9,11 +9,11 @@ int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 char* strncpy(char* dst, const char* src, size_t n);
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_8012C33C(const char* name);       // resource exists
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+int ResourceExists(const char* name);       // resource exists
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -79,7 +79,7 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
                 b->weakness = node->GetFloat("weakness");
                 b->dmgDist = node->GetFloat("dmg_dist", 0.2032f);
             } else {
-                fn_802E30C8("layout: WARNING: Car \"%s\" using bad bone info for bone %d", car, i);
+                DebugPrint("layout: WARNING: Car \"%s\" using bad bone info for bone %d", car, i);
                 SetBoneDefaultBounds(b);
             }
         }
@@ -130,7 +130,7 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
             }
         }
     } else {
-        fn_802E30C8("layout: WARNING: No bone info for car \"%s\"", car);
+        DebugPrint("layout: WARNING: No bone info for car \"%s\"", car);
         memset(l->bones, 0, sizeof(l->bones));
         l->numLinks = 0;
         memset(l->wheels, 0, sizeof(l->wheels));
@@ -145,15 +145,15 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     l = new ("layout") CarLayout;
     sprintf(path, "%s.car/physics.val", car);
     char key[0x20];
-    l->physicsTable = fn_80131808(path);
+    l->physicsTable = LoadValueTable(path);
     sprintf(path, "%s.car/bone.mvl", car);
-    if (!fn_8012C33C(path)) {
+    if (!ResourceExists(path)) {
         sprintf(path, "%s.car/bone.val", car);
     }
-    ValueTable* bones = fn_80131808(path);
+    ValueTable* bones = LoadValueTable(path);
     sprintf(modPath, "%s.car/bonemod.bvl", car);
-    if (fn_8012C33C(modPath)) {
-        mods = fn_80131808(modPath);
+    if (ResourceExists(modPath)) {
+        mods = LoadValueTable(modPath);
     } else {
         mods = NULL;
     }
@@ -168,11 +168,11 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
             l->bounds[i].max = node->GetVec3(key);
         }
     } else {
-        fn_802E30C8("layout: %s has no bounds table", car);
+        DebugPrint("layout: %s has no bounds table", car);
     }
-    fn_80131818(bones);
+    FreeValueTable(bones);
     if (mods) {
-        fn_80131818(mods);
+        FreeValueTable(mods);
     }
     l->refs = 1;
     strncpy(l->name, car, sizeof(l->name));
@@ -209,7 +209,7 @@ void DecrementLayoutReference(CarLayout* l) {
             }
             pp = &(*pp)->next;
         }
-        fn_80131818(l->physicsTable);
+        FreeValueTable(l->physicsTable);
         delete[] l->links;
         delete l;
     }

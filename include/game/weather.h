@@ -3,7 +3,7 @@
 
 #include "game/common.h"
 
-// The race's weather settings (weather.cpp; fn_801E1F44 returns the current one). Shared by its readers
+// The race's weather settings (weather.cpp; GetWeatherDef returns the current one). Shared by its readers
 // (carlights, sunflare) for the port (one definition).
 struct WeatherDef {
     s32 precip;      // offset 0x0 (0 none, 1 rain, 2 snow)

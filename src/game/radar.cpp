@@ -15,14 +15,14 @@
 
 extern "C" {
 double sqrt(double x);
-void fn_80148134(f32* ox, f32* oy, f32 x, f32 y, int mode);  // layout -> screen
-void fn_802C8BD0(s32 tex);
+void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int mode);  // layout -> screen
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-int fn_802C8DBC(int n);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
 void fn_802C8E48(void);
-u8* fn_8017960C(int i);
-int fn_801B8570(int i);
+u8* GetRaceCarRec(int i);
+int IsCarRacing(int i);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
@@ -31,7 +31,7 @@ extern s32 lbl_8055E4D0;    // car count
 extern "C" void fn_801476D8(const ArtElem* art, u32 color, s32 tex);
 
 // Camera: common.h's PlainValMatrix.
-extern "C" PlainValMatrix* fn_801E8718(int);
+extern "C" PlainValMatrix* GetViewCamera(int);
 
 // Frame: common.h's PlainValMatrix.
 ModuleTag lbl_8055E118;
@@ -57,7 +57,7 @@ static inline f32 Remap(f32 x, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
 
 extern "C" {
 
-void fn_801390B0(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha) {
+void DrawRadarBlip(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha) {
     ArtElem* art = l->FindArt(focus ? "focus_blip" : "other_blip");
     f32 h = scale * art->h / 2;
     f32 w = scale * art->w / 2;
@@ -71,18 +71,18 @@ void fn_801390B0(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha) 
         f32 x;
         f32 y;
         u32 color = ((s32)(255.0f * alpha) << 24) | 0xFFFFFF;
-        fn_80148134(&x, &y, fwd.x + (pos->x - side.x), fwd.y + (pos->y - side.y), 0);
+        LayoutToScreenPos(&x, &y, fwd.x + (pos->x - side.x), fwd.y + (pos->y - side.y), 0);
         fn_802C8E00(x, y, 0.0f, art->u0, art->v0, color, 0);
-        fn_80148134(&x, &y, fwd.x + (pos->x + side.x), fwd.y + (pos->y + side.y), 0);
+        LayoutToScreenPos(&x, &y, fwd.x + (pos->x + side.x), fwd.y + (pos->y + side.y), 0);
         fn_802C8E00(x, y, 0.0f, art->u1, art->v0, color, 0);
-        fn_80148134(&x, &y, pos->x - side.x - fwd.x, pos->y - side.y - fwd.y, 0);
+        LayoutToScreenPos(&x, &y, pos->x - side.x - fwd.x, pos->y - side.y - fwd.y, 0);
         fn_802C8E00(x, y, 0.0f, art->u0, art->v1, color, 1);
-        fn_80148134(&x, &y, pos->x + side.x - fwd.x, pos->y + side.y - fwd.y, 0);
+        LayoutToScreenPos(&x, &y, pos->x + side.x - fwd.x, pos->y + side.y - fwd.y, 0);
         fn_802C8E00(x, y, 0.0f, art->u1, art->v1, color, 1);
     }
 }
 
-int fn_801392F8(u8* car) {
+int GetCarPlayerIndex(u8* car) {
     if (((CarBody*)car)->f1F0 == 0x50) {
         return car[0x260] & 3;
     }
@@ -109,7 +109,7 @@ static inline void MulVec(const PlainValMatrix& m, const V3& src, V3* dst) {
 extern "C" {
 
 
-void fn_80139318(ILayout* l, s32 tex, int self, f32 range) {
+void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
     PlainValMatrix m;
     V3 v;
     V3 p;
@@ -134,7 +134,7 @@ void fn_80139318(ILayout* l, s32 tex, int self, f32 range) {
     size.y = sizeY;
     corner.x = origin.x + size.x;
     corner.y = origin.y + size.y;
-    cam = fn_801E8718(fn_801392F8(fn_8017960C(self)));
+    cam = GetViewCamera(GetCarPlayerIndex(GetRaceCarRec(self)));
     if (FAbs(cam->basis[2].x) <= __float_epsilon[0] && FAbs(cam->basis[2].z) <= __float_epsilon[0]) {
         return;
     }
@@ -158,11 +158,11 @@ void fn_80139318(ILayout* l, s32 tex, int self, f32 range) {
     m.basis[1].y = 1.0f;
     m.basis[1].z = 0.0f;
     m.origin = cam->origin;
-    fn_802C8BD0(tex);
-    if (fn_802C8DBC(0x20)) {
+    BeginTexturedDrawWorld(tex);
+    if (BeginStripDraw(0x20)) {
         for (i = lbl_8055E4D0 - 1; i >= 0; i--) {
-            car = (CarBody*)fn_8017960C(i);
-            if (!fn_801B8570(i)) {
+            car = (CarBody*)GetRaceCarRec(i);
+            if (!IsCarRacing(i)) {
                 continue;
             }
             MulVec(m, *(V3*)&car->mtx.rot.z, &v);
@@ -194,7 +194,7 @@ void fn_80139318(ILayout* l, s32 tex, int self, f32 range) {
             }
             screen.x = Remap(p.x, -range, range, origin.x, corner.x);
             screen.y = Remap(p.z, range, -range, origin.y, corner.y);
-            fn_801390B0(l, &screen, &d, i == self, scale, alpha);
+            DrawRadarBlip(l, &screen, &d, i == self, scale, alpha);
         }
         fn_802C8E48();
     }

@@ -36,21 +36,21 @@ extern "C" {
 void* memset(void* p, int c, u32 n);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int fn_801769B8(void);
-u32 fn_801769A8(void);
+u32 GetPhysicsFlags(void);
 int fn_801796B4(void);
-ILPos fn_80135B24(const LineFollower* f, f32 m);
-ILPos fn_80136468(LineFollower* f, f32 m);
-f32 fn_80139048(void);
+ILPos GetILPosAtDistance(const LineFollower* f, f32 m);
+ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);
+f32 GetAiCarHalfLength(void);
 DeityCar* fn_801B2ED0(int id);
 int fn_801B3050(int car);
 PathSet* fn_80156A40(void);
-LineFollower* fn_80178C9C(void);
+LineFollower* GetUtilCenterline(void);
 f32 fn_80134C1C(void);
-void fn_801E9DC4(s16* h);
-int fn_801E9E30(s16* h, const V3* pos);
-int fn_801E9E78(s16* h, V3* pos, V3* normal, GroundInfo* info);
-int fn_801B8630(Respawn* r, int car, int mode);
-void fn_801B7C8C(CarPlace* r, const V2* pos, const V2* dir);
+void ResetGroundHint(s16* h);
+int SnapToGroundWithHint(s16* h, const V3* pos);
+int GetGroundAt(s16* h, V3* pos, V3* normal, GroundInfo* info);
+int HandleCarRespawn(Respawn* r, int car, int mode);
+void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
 void fn_801B8054(CarPlace* r, LineFollower* f, f32 side, f32 dist);
 }
 
@@ -58,7 +58,7 @@ ModuleTag lbl_8055E730;
 
 extern "C" {
 
-int fn_801B7688(int mode) {
+int GetCarStartMode(int mode) {
     EventDesc* d = fn_801769CC();
     int r = 1;
     if (d->type & 0x100) {
@@ -78,7 +78,7 @@ int fn_801B7688(int mode) {
             if (a == 1) {
                 r = 3;
             }
-            if (fn_801769A8() & 0x400) {
+            if (GetPhysicsFlags() & 0x400) {
                 r = 4;
             }
             break;
@@ -120,27 +120,27 @@ void CalculateCarPositionAndDirection(CarPlace* r, const ILPos* p, f32 side, f32
     f32 x = dir.x * c - dir.y * sn;
     dir.y = nx * sn + dir.y * c;
     dir.x = x;
-    fn_801B7C8C(r, &pos, &dir);
+    PlaceCarOnGround(r, &pos, &dir);
     r->unk3C = 0;
 }
 
-void fn_801B78EC(CarPlace* r, LineFollower* f, int byIlpos, f32 side, f32 dist, f32 angle) {
+void PlaceCarAlongLine(CarPlace* r, LineFollower* f, int byIlpos, f32 side, f32 dist, f32 angle) {
     ILPos p;
     if (byIlpos) {
-        p = fn_80135B24(f, dist);
+        p = GetILPosAtDistance(f, dist);
     } else {
-        p = fn_80136468(f, dist);
+        p = ConvertMetersToIdealLinePos(f, dist);
     }
     CalculateCarPositionAndDirection(r, &p, side, angle);
 }
 
-f32 fn_801B79AC(void) { return fn_80137C54(-1)->carLen; }
+f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 
 
 void fn_801B79D4(Respawn* r, int car, int mode) {
     LineFollower* f = fn_801B2ED0(car)->Line();
-    f32 row = fn_80139048();
-    f32 len = fn_801B79AC();
+    f32 row = GetAiCarHalfLength();
+    f32 len = GetLeagueCarLength();
     row = 0.61f + (len + row);
     if (mode != 0x53 && mode != 0x54) {
         car = fn_801B3050(car);
@@ -151,7 +151,7 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
     } else {
         side = -lbl_80562700;
     }
-    row = -fn_801B79AC() / 2.0f - (f32)(car / 2) * row;
+    row = -GetLeagueCarLength() / 2.0f - (f32)(car / 2) * row;
     f32 back = 100.0f;
     IdealPoint* first = ((CenterLine*)fn_80156A40()->GetRacingLine(0))->points;
     IdealPoint* p = first;
@@ -164,7 +164,7 @@ void fn_801B79D4(Respawn* r, int car, int mode) {
     } while (p != first);
     f32 start = best->dist - back;
     row = (fn_801769CC()->flags & 1) ? row : start + row;
-    fn_801B78EC(r, f, 0, side, row, 0.0f);
+    PlaceCarAlongLine(r, f, 0, side, row, 0.0f);
     if (r->mode == 1) {
         f32 v = fn_80134C1C();
         r->vel.x = r->place.basis[2].x * v;
@@ -213,7 +213,7 @@ static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) { o->x = a->x + 
 /* Helper name unproven */
 static inline void Flat(V3* o, const V2* v) { o->x = v->x; o->y = 0.0f; o->z = v->y; }
 
-void fn_801B7C8C(CarPlace* r, const V2* pos, const V2* dir) {
+void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir) {
     V2 n = *dir;
     ValMatrix m;
     V3 up;
@@ -236,16 +236,16 @@ void fn_801B7C8C(CarPlace* r, const V2* pos, const V2* dir) {
     Add2(&b, &b, &n, -1.0f);
     Flat(&pts[2], &b);
     GroundInfo info;
-    fn_801E9DC4(&r->hint);
+    ResetGroundHint(&r->hint);
     int fail = 0;
     for (int i = 0; i < 3; i++) {
-        if (!fn_801E9E30(&r->hint, &pts[i])) {
+        if (!SnapToGroundWithHint(&r->hint, &pts[i])) {
             fail = 1;
             break;
         }
     }
     if (!fail) {
-        fn_801E9E78(&r->hint, &m.origin, &up, &info);
+        GetGroundAt(&r->hint, &m.origin, &up, &info);
         V3 e1;
         e1.x = pts[1].x - pts[0].x;
         e1.y = pts[1].y - pts[0].y;
@@ -257,8 +257,8 @@ void fn_801B7C8C(CarPlace* r, const V2* pos, const V2* dir) {
         PSVECCrossProduct((const Vec*)&e2, (const Vec*)&e1, (Vec*)&up);
         PSVECNormalize((const Vec*)&up, (Vec*)&up);
     } else {
-        fn_801E9DC4(&r->hint);
-        fn_801E9E78(&r->hint, &m.origin, &up, &info);
+        ResetGroundHint(&r->hint);
+        GetGroundAt(&r->hint, &m.origin, &up, &info);
     }
     BuildOrthonormalBasis(&m, &up, dir);
     TAddS(&m.origin, &m.origin, &m.basis[1], 0.6286f);
@@ -271,23 +271,23 @@ void fn_801B7C8C(CarPlace* r, const V2* pos, const V2* dir) {
 
 void fn_801B7F4C(Respawn* r, int slot, int mode) {
     f32 spacing = 20.0f;
-    if (fn_80178C9C()->line->start) {
-        IdealPoint* st = fn_80178C9C()->line->start;
+    if (GetUtilCenterline()->line->start) {
+        IdealPoint* st = GetUtilCenterline()->line->start;
         f32 base = 200.0f + st->dist;
-        fn_801B8054(r, fn_80178C9C(), 0.0f, (lbl_80562720 + base) + (f32)slot * spacing);
+        fn_801B8054(r, GetUtilCenterline(), 0.0f, (lbl_80562720 + base) + (f32)slot * spacing);
     } else {
-        fn_801B78EC(r, fn_80178C9C(), 0, 0.0f, (f32)slot * spacing, 0.0f);
+        PlaceCarAlongLine(r, GetUtilCenterline(), 0, 0.0f, (f32)slot * spacing, 0.0f);
     }
 }
 
 void fn_801B8040(CarPlace* r, const ILPos* p, f32 side) { CalculateCarPositionAndDirection(r, p, side, 0.0f); }
 
-void fn_801B8048(CarPlace* r, LineFollower* f, f32 side, f32 dist) { fn_801B78EC(r, f, 0, side, dist, 0.0f); }
+void fn_801B8048(CarPlace* r, LineFollower* f, f32 side, f32 dist) { PlaceCarAlongLine(r, f, 0, side, dist, 0.0f); }
 
-void fn_801B8054(CarPlace* r, LineFollower* f, f32 side, f32 dist) { fn_801B78EC(r, f, 1, side, dist, 0.0f); }
+void fn_801B8054(CarPlace* r, LineFollower* f, f32 side, f32 dist) { PlaceCarAlongLine(r, f, 1, side, dist, 0.0f); }
 
 
-void fn_801B8060(CarPlace* r, const ObjTeleport* t) {
+void PlaceCarAtTeleport(CarPlace* r, const ObjTeleport* t) {
     V2 pos;
     V2 dir;
     pos.x = t->mtx.origin.x;
@@ -297,13 +297,13 @@ void fn_801B8060(CarPlace* r, const ObjTeleport* t) {
     f32 inv = 1.0f / MaxF(0.01f, (f32)sqrt(dir.x * dir.x + dir.y * dir.y));
     dir.x *= inv;
     dir.y *= inv;
-    fn_801B7C8C(r, &pos, &dir);
+    PlaceCarOnGround(r, &pos, &dir);
 }
 
-void fn_801B8100(Respawn* r, int car, int mode) {
+void InitCarStart(Respawn* r, int car, int mode) {
     memset(r, 0, sizeof(Respawn));
-    if (fn_801796B4() || !fn_801B8630(r, car, mode)) {
-        int m = fn_801B7688(mode);
+    if (fn_801796B4() || !HandleCarRespawn(r, car, mode)) {
+        int m = GetCarStartMode(mode);
         r->mode = m;
         switch (m) {
         case 0:

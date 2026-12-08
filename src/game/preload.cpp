@@ -2,7 +2,7 @@
 // reserves the memory and has each one load. Names are guesses.
 #include "game/common.h"
 
-extern "C" void fn_802BAD9C(int size);
+extern "C" void AllocTreeShadowList(int size);
 
 #include "game/preload.h"
 
@@ -28,12 +28,12 @@ Preloader::~Preloader(void) {
 
 extern "C" {
 
-void fn_802C29A0(void) {
+void LoadAllPreloaders(void) {
     int total = 0;
     for (ListNode* p = lbl_8055FB80; p; p = p->next) {
         total += ((Preloader*)p)->Size();
     }
-    fn_802BAD9C(total);
+    AllocTreeShadowList(total);
     for (ListNode* q = lbl_8055FB80; q; q = q->next) {
         ((Preloader*)q)->Load();
     }

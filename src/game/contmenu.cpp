@@ -6,7 +6,7 @@
 #include "game/menustate.h"
 
 extern "C" {
-const char* fn_80131234(const char* key);  // localize
+const char* GetLocalizedString(const char* key);  // localize
 void DrawStyledText(int style, int x, int y, int z, int w, int h, const char* text, int color, int a, f32 scale);
 }
 
@@ -16,7 +16,7 @@ static inline void DrawText(const MenuState& menu, int style, int dx, int dy, co
     w = menu.w;
     y = menu.y;
     x = menu.x;
-    DrawStyledText(style, x + dx, y + dy, 0, w, h, fn_80131234(key), color, 0, 1.0f);
+    DrawStyledText(style, x + dx, y + dy, 0, w, h, GetLocalizedString(key), color, 0, 1.0f);
 }
 
 class Sound {
@@ -55,18 +55,18 @@ public:
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 extern "C" {
-int fn_802146BC(MenuDesc* desc, int x, int y, int a);
-void fn_80230E90(int a);
-s32 fn_80232578(const char* name);  // load font
-void fn_802328D4(s32 font);
-Sound* fn_80207848(const char* name, int flags);
-void fn_801333E8(int section, const char* name, bool* v);
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
+void UpdateUIPulse(int a);
+s32 gTextGetFont(const char* name);  // load font
+void ReleaseGTextFont(s32 font);
+Sound* CreateSound2D(const char* name, int flags);
+void SyncOptionBool(int section, const char* name, bool* v);
 void SetOptionBooleanValue(int section, const char* name, bool v);
-s32 fn_802E2C20(void);  // milliseconds
-void fn_802E8528(int ch, f32 a, f32 b);
+s32 GetMilliseconds(void);  // milliseconds
+void SetRemoteRumble(int ch, f32 a, f32 b);
 int fn_802E8D84(void);
-int fn_802E6FBC(void);
-void fn_802E8518(int ch);
+int MemCardSystemSave(void);
+void StopRumble(int ch);
 int CountActiveControllers(void);
 void fn_802E317C(const char* fmt, ...);
 extern char lbl_8055B860[8];
@@ -103,10 +103,10 @@ public:
         selected = 0;
         value = 1;
         focused = 0;
-        font = fn_80232578("uifnt_o.gtx");
+        font = gTextGetFont("uifnt_o.gtx");
     }
     virtual ~OptionItem(void) {
-        fn_802328D4(font);
+        ReleaseGTextFont(font);
         font = 0;
     }
     virtual void Unk60(void) {}
@@ -181,7 +181,7 @@ public:
     virtual void Load(int pad) {
         this->pad = pad;
         index = pad * 2;
-        fn_801333E8(pad + 8, "force_feedback", &value);
+        SyncOptionBool(pad + 8, "force_feedback", &value);
     }
     virtual void Save(void) { SetOptionBooleanValue(pad + 8, "force_feedback", value); }
     virtual int Key(int key) {
@@ -190,7 +190,7 @@ public:
             case 0x125:
                 if (!value) {
                     value = 1;
-                    start = (f32)fn_802E2C20() / 1000.0f;
+                    start = (f32)GetMilliseconds() / 1000.0f;
                 }
                 break;
             case 0x127:
@@ -203,14 +203,14 @@ public:
         return OptionItem::Key(key);
     }
     virtual void Update(void) {
-        if ((f32)fn_802E2C20() / 1000.0f - start < 0.5f) {
+        if ((f32)GetMilliseconds() / 1000.0f - start < 0.5f) {
             // NOTE (form unproven, verdict: legitimate source; Codex locator lead, 2026-11-04): the two named argument locals give the original's
             // load order (both floats before pad); a const or literal form loads pad first.
             f32 strength = 1.0f;
             f32 stopLevel = 0.0f;
-            fn_802E8528(pad, strength, stopLevel);
+            SetRemoteRumble(pad, strength, stopLevel);
         } else {
-            fn_802E8528(pad, 0.0f, 0.0f);
+            SetRemoteRumble(pad, 0.0f, 0.0f);
         }
         OptionItem::Update();
     }
@@ -223,7 +223,7 @@ public:
     SpeakerItem(void) {
         changed = 0;
         mask = 0;
-        sound = fn_80207848("a_accept.sfx", 0);
+        sound = CreateSound2D("a_accept.sfx", 0);
         if (sound) {
             sound->SetVolume(1.0f);
         } else {
@@ -238,7 +238,7 @@ public:
     virtual void Load(int pad) {
         this->pad = pad;
         index = pad * 2 + 1;
-        fn_801333E8(pad + 8, "controller_speaker", &value);
+        SyncOptionBool(pad + 8, "controller_speaker", &value);
         mask |= 1 << this->pad;
     }
     virtual void Save(void) { SetOptionBooleanValue(pad + 8, "controller_speaker", value); }
@@ -276,19 +276,19 @@ public:
 
 extern "C" {
 
-int fn_80263080(void) {
+int PreviousControlPage(void) {
     if (--lbl_8055F434 < 0) {
         lbl_8055F434 = 0;
     }
-    fn_80230E90(0);
+    UpdateUIPulse(0);
     return 0;
 }
 
-int fn_802630C0(void) {
+int SelectNextControllerRow(void) {
     if (++lbl_8055F434 > lbl_8055C440) {
         lbl_8055F434 = lbl_8055C440;
     }
-    fn_80230E90(0);
+    UpdateUIPulse(0);
     return 0;
 }
 
@@ -308,24 +308,24 @@ void MenuDoControlUnified(void) {
         MenuItem("c2rumble", 5, &rumble[1], 0, 0),
         MenuItem("c2speaker", 5, &speaker[1], 0, 0),
         MenuItem("decide", 5, &decide, 0, 0),
-        MenuItem(lbl_8055B860, 6, (void*)fn_80263080, 0, 0x126),
-        MenuItem(lbl_8055B860, 6, (void*)fn_802630C0, 0, 0x128),
+        MenuItem(lbl_8055B860, 6, (void*)PreviousControlPage, 0, 0x126),
+        MenuItem(lbl_8055B860, 6, (void*)SelectNextControllerRow, 0, 0x128),
         MenuItem(lbl_8055B860, 6, (void*)fn_80263104, -2, 13),
         MenuItem(lbl_8055B860, 6, NULL, -1, 27),
         lbl_80498F40,
     };
     MenuDesc desc = {"contunified.lyt", items, NULL, 0, 0};
-    switch (fn_802146BC(&desc, -999, -999, 1)) {
+    switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
     case -2:
         for (int i = 0; i < 2; i++) {
             rumble[i].Save();
             speaker[i].Save();
         }
         if (fn_802E8D84()) {
-            fn_802E6FBC();
+            MemCardSystemSave();
         }
         for (int i = 0; i < CountActiveControllers(); i++) {
-            fn_802E8518(i);
+            StopRumble(i);
         }
     case -1:
         lbl_8055F434 = 0;

@@ -10,26 +10,26 @@ s32 lbl_8055E8E8;
 
 extern "C" {
 
-void fn_801D0CF0(void) { lbl_8055E8E8 = 0; }
+void ClearUpdateList(void) { lbl_8055E8E8 = 0; }
 
-void fn_801D0CFC(void) {
+void DeleteAllUpdatables(void) {
     for (int i = lbl_8055E8E8 - 1; i >= 0; i--) {
         delete lbl_80438818[i];
     }
     lbl_8055E8E8 = 0;
 }
 
-void fn_801D0DFC(void);
+void DecrementUpdatableCount(void);
 
 }  // extern "C"
 
-Updatable::~Updatable(void) { fn_801D0DFC(); }
+Updatable::~Updatable(void) { DecrementUpdatableCount(); }
 
 extern "C" {
 
-void fn_801D0DDC(Updatable* u) { lbl_80438818[lbl_8055E8E8++] = u; }
+void RegisterUpdatable(Updatable* u) { lbl_80438818[lbl_8055E8E8++] = u; }
 
-void fn_801D0DFC(void) { lbl_8055E8E8--; }
+void DecrementUpdatableCount(void) { lbl_8055E8E8--; }
 
 void fn_801D0E0C(void) {
     for (int i = 0; i < lbl_8055E8E8; i++) {

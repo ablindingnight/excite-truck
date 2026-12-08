@@ -47,7 +47,7 @@ struct Pose12 {
     u32 w[12];
 };
 
-extern s32 lbl_8055E3C4;
+extern s32 gPhysicsFrame;
 
 extern "C" {
 }
@@ -163,13 +163,13 @@ public:
 }  // namespace
 
 extern "C" {
-s32 fn_801C1BA4(int nPart, int nStick, int nAnchor);  // ppsys.cpp: new PSysObj
+s32 CreatePSysObj(int nPart, int nStick, int nAnchor);  // ppsys.cpp: new PSysObj
 void NotifyAllListeners(u8* p);
 void fn_801D0A24(u8* p, int a);
-void fn_801C1C7C(u8* p);
-void fn_802E30C8(const char* fmt, ...);
+void DeletePSysObj(u8* p);
+void DebugPrint(const char* fmt, ...);
 void InitializeObstacleData(u8* p);
-void fn_801ABFF8(u8* p, VVisit* f);
+void VisitObstacleChain(u8* p, VVisit* f);
 void SampleFenceRopePoints(void);
 void fn_801D09A8(u8* p, s32 id);
 }
@@ -184,7 +184,7 @@ static inline int IsCar(u8* o) {
     u32 t = ((CollVolume*)o)->type;
     return t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';
 }
-extern f32 lbl_8055E3C8;
+extern f32 gPhysicsTime;
 
 ModuleTag lbl_8055E5D8;
 UnkStaticFFFF lbl_8055E5E0;
@@ -295,7 +295,7 @@ struct ObPlane {
     f32 x, y, z, d;
 };
 
-// An obstacle mesh (fn_802C6B44) and its joint parts ('MRJT': corner points every 0x50 bytes from +0x50).
+// An obstacle mesh (LoadModelInfo) and its joint parts ('MRJT': corner points every 0x50 bytes from +0x50).
 struct ObMeshPart {
     u32 tag;           // offset 0x0
     u8 pad4[0x4];
@@ -312,12 +312,12 @@ extern f32 __float_epsilon[];      // FLT_EPSILON
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 struct PolyPlane;
 extern "C" {
-void fn_801A0258(CollShape* grp, const RVec3& c, const RVec3& scale, f32 r, f32 k, f32 skin, f32 m, f32 im);
+void AddSpherePart(CollShape* grp, const RVec3& c, const RVec3& scale, f32 r, f32 k, f32 skin, f32 m, f32 im);
 void fn_801A0444(CollShape* grp, CollShape* box);
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
-ObMesh* fn_802C6B44(const char* name);
-void fn_802C6C20(ObMesh* m);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
+ObMesh* LoadModelInfo(const char* name);
+void ReleaseModelInfo(ObMesh* m);
 void RegisterPathClient(u8* p, const char* id, const char* path);
 double cos(double x);
 double sin(double x);
@@ -479,10 +479,10 @@ void Obstacle::Init(BodyDesc* d) {
         const f32 directionComponent = 1.0f;
         f32 r = q->a / 2.0f;
         const f32 firstCenterXY = 0.0f;
-        fn_801A0258(shape, RVec3(firstCenterXY, firstCenterXY, -(q->c / 2.0f - r)),
+        AddSpherePart(shape, RVec3(firstCenterXY, firstCenterXY, -(q->c / 2.0f - r)),
                     RVec3(directionComponent, directionComponent, directionComponent), r, k, skin, directionComponent, firstCenterXY);
         const f32 secondCenterXY = 0.0f;
-        fn_801A0258(shape, RVec3(secondCenterXY, secondCenterXY, q->c / 2.0f - r),
+        AddSpherePart(shape, RVec3(secondCenterXY, secondCenterXY, q->c / 2.0f - r),
                     RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, secondCenterXY);
         CollShape* box = (CollShape*)new ("horse-box") OrientedBoxShape(&mtx, origin, this, k, skin, 0.3f, 0.3f, 0.3f);
         fn_801A0444(shape, box);
@@ -553,7 +553,7 @@ void Obstacle::Init(BodyDesc* d) {
         ValueNode* e;
         ValueNode* ext;
         ObPlane pl[8];
-        t = fn_80131808((const char*)&q->a);
+        t = LoadValueTable((const char*)&q->a);
         n = 0;
         ext = t->FindChild("extents");
         ValVec3 lo = ext->GetVec3("min");
@@ -571,7 +571,7 @@ void Obstacle::Init(BodyDesc* d) {
                 out++;
             }
         }
-        fn_80131818(t);
+        FreeValueTable(t);
         CollShape* s = (CollShape*)new ("polyvol") PolyShape(&mtx, (const PolyPlane*)pl, n, (const RVec3*)&lo, (const RVec3*)&hi, k, skin);
         shape = s;
         this->u221 = 1;
@@ -631,7 +631,7 @@ void Obstacle::Init(BodyDesc* d) {
         int i;
         int j;
         corners = 0;
-        m = fn_802C6B44((const char*)&q->f);
+        m = LoadModelInfo((const char*)&q->f);
         for (i = 0; i < m->count; i++) {
             part = m->parts[i];
             if (part->tag == 'MRJT') {
@@ -642,7 +642,7 @@ void Obstacle::Init(BodyDesc* d) {
                 }
             }
         }
-        fn_802C6C20(m);
+        ReleaseModelInfo(m);
         if (ObAbsDiff(q->b, q->a) <= __float_epsilon[0]) {
             shape = new ("obstacle:cornerball") SphereShape(this, ObFrameOf((u8*)this), k, skin, q->a, *(const RVec3*)&q->c);
         } else {
@@ -752,7 +752,7 @@ void Obstacle::Update(void) {
         }
     }
     if (asleep) {
-        if (lbl_8055E3C4 == 1 || lbl_8055E3C8 > 1.0f + sleepTime) {
+        if (gPhysicsFrame == 1 || gPhysicsTime > 1.0f + sleepTime) {
             fn_801AC254((u8*)this);
             avel.x = 0.0f;
             avel.y = 0.0f;
@@ -808,10 +808,10 @@ void Obstacle::vf20(void) { CollVolume::vf20(); }
 
 extern "C" {
 
-void fn_801ABFF8(u8* p, VVisit* f) {
+void VisitObstacleChain(u8* p, VVisit* f) {
     Obstacle* ob = (Obstacle*)p;
     Obstacle* o = ob->chain;
-    if (o && ob->chainArmed && lbl_8055E3C4 > 1) {
+    if (o && ob->chainArmed && gPhysicsFrame > 1) {
         while ((u8*)o != p) {
             o->chainArmed = 0;
             f->Visit((ObstacleSink*)o);
@@ -887,7 +887,7 @@ public:
     virtual void SetAwake(int on) {
         if (on) {
             WakeVisit wake;
-            fn_801ABFF8((u8*)this, &wake);
+            VisitObstacleChain((u8*)this, &wake);
         } else {
             asleep = 0;
         }
@@ -931,7 +931,7 @@ void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_)
         f32 k2 = k * k;
         if (PSVECDotProduct((const Vec*)(((const f32*)v_)), (const Vec*)(((const f32*)v_))) > k2) {
             HitVisit h(((const f32*)v_), ((const f32*)at_), force, ((u8*)extra_));
-            fn_801ABFF8((u8*)this, &h);
+            VisitObstacleChain((u8*)this, &h);
         }
     }
     RigidBody::OnHit((const RVec3*)((const f32*)v_), (const RVec3*)((const f32*)at_), force, 0);
@@ -950,7 +950,7 @@ extern "C" {
 
 void InitializeObstacleData(u8* p) {
     ((Obstacle*)p)->asleep = 1;
-    ((Obstacle*)p)->sleepTime = lbl_8055E3C8;
+    ((Obstacle*)p)->sleepTime = gPhysicsTime;
 }
 
 void fn_801AC254(u8* p) {
@@ -980,7 +980,7 @@ FencePole::FencePole(void) {
 
 FencePole::~FencePole(void) {
     if (--lbl_8055E5EC == 0 && lbl_8055E5F0) {
-        fn_801C1C7C((u8*)lbl_8055E5F0);
+        DeletePSysObj((u8*)lbl_8055E5F0);
         lbl_8055E5F0 = 0;
     }
 }
@@ -999,18 +999,18 @@ void FencePole::Init(BodyDesc* d) {
         FencePole* prev = lbl_80435628[last];
         if (PSVECSquareDistance((const Vec*)&prev->mtx.pos, (const Vec*)&mtx.pos) < 16.0f) {
             this->prev = prev;
-            fn_802E30C8("fencepole: binding to %p", prev);
+            DebugPrint("fencepole: binding to %p", prev);
         }
     }
 }
 
 extern "C" {
 
-void fn_801AC508(void) {
+void CreateObstacleParticles(void) {
     s32 n = lbl_8055E5EC;
     if (n > 0) {
         s32 t = n * 5;
-        lbl_8055E5F0 = fn_801C1BA4(t, t - 1, n);
+        lbl_8055E5F0 = CreatePSysObj(t, t - 1, n);
     }
 }
 
@@ -1049,8 +1049,8 @@ struct FencePin {
 };
 
 extern "C" {
-void fn_801A2674(u8* p, f32 r, u32 a, u32 b);
-void fn_801C1CBC(s32 sys, int nv, FenceVert* v, int ne, FenceEdge* e, int np, FencePin* pins);
+void SetRagdollShapeParams(u8* p, f32 r, u32 a, u32 b);
+void InitPSys(s32 sys, int nv, FenceVert* v, int ne, FenceEdge* e, int np, FencePin* pins);
 
 // Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle
 // pinned at each pole top, four free particles strung between neighbouring bound poles (slack sticks), and the
@@ -1076,7 +1076,7 @@ void FencePole::Reset(void) {
             if (o->prev) {
                 f32 r = 0.5f + 1.1f * PSVECDistance((const Vec*)&o->restPose.pos, (const Vec*)&o->prev->restPose.pos);
                 if (o->u240) {
-                    fn_801A2674((u8*)o->u240, r, nv, nv + 5);
+                    SetRagdollShapeParams((u8*)o->u240, r, nv, nv + 5);
                 }
                 FencePole* prev = o->prev;
                 ValVec3 b;
@@ -1121,7 +1121,7 @@ void FencePole::Reset(void) {
             PSVECDistance((const Vec*)&verts[edges[i].a], (const Vec*)&verts[edges[i].b]);
             edges[i].extra = 0.0f;
         }
-        fn_801C1CBC(lbl_8055E5F0, nv, verts, ne, edges, np, pins);
+        InitPSys(lbl_8055E5F0, nv, verts, ne, edges, np, pins);
     }
 }
 
@@ -1152,7 +1152,7 @@ struct ObPose {
     ValVec3 pos;  // offset 0x24
 };
 
-extern f32 lbl_8055E460;    // draw interpolation factor (1 = current frame)
+extern f32 gPhysicsTickAlpha;    // draw interpolation factor (1 = current frame)
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static inline void BlendFencePose(ObPose* dest, const ObPose* previous, const ObPose* current, f32 f) {
@@ -1172,7 +1172,7 @@ struct FencePose {
 
 // Copies or blends the frame pose before writing its associated part ID.
 static inline void WriteFencePose(u8* buf, FencePole* p) {
-    f32 f = lbl_8055E460;
+    f32 f = gPhysicsTickAlpha;
     u8* out = buf + p->a8;
     if ((f32)__fabs(f - 1.0f) <= __float_epsilon[0]) {
         *(ObPose*)out = *(ObPose*)&p->world;
@@ -1215,7 +1215,7 @@ struct FenceMsg {
     f32 pts[6][3];    // offset 0xC
 };
 
-void fn_801C2694(s32 rope, f32 (*out)[3], s32* n, f32* d, f32* c, f32* b, f32* a);
+void StepPSysAndGetPoints(s32 rope, f32 (*out)[3], s32* n, f32* d, f32* c, f32* b, f32* a);
 void fn_801796CC(int kind, void* msg, int size);
 
 // Samples the fence rope and sends each linked post pair its span of points.
@@ -1240,7 +1240,7 @@ void SampleFenceRopePoints(void) {
         d[0] = 0.0f;
         d[1] = -10000.0f;
         d[2] = 0.0f;
-        fn_801C2694(lbl_8055E5F0, out, &n, d, c, b, a);
+        StepPSysAndGetPoints(lbl_8055E5F0, out, &n, d, c, b, a);
         for (int i = 0; i < lbl_8055E5EC; i++) {
             FencePole* next;
             FencePole* post;
@@ -1263,7 +1263,7 @@ void SampleFenceRopePoints(void) {
     }
 }
 
-void fn_801AD0E0(Hitch* p, const f32* a, CollVolume* other, const f32* b, f32 x, f32 y) {
+void InitHitch(Hitch* p, const f32* a, CollVolume* other, const f32* b, f32 x, f32 y) {
     f32 t = 0.02f * x;
     p->other = 0;
     p->stretch = 0.0f;
@@ -1281,7 +1281,7 @@ void fn_801AD0E0(Hitch* p, const f32* a, CollVolume* other, const f32* b, f32 x,
 }
 
 // Links this joint between a point on our volume and the same point in `body`'s local frame.
-void fn_801AD148(Hitch* p, const RVec3* a, CollVolume* body, f32 x, f32 y) {
+void AttachHitchToBody(Hitch* p, const RVec3* a, CollVolume* body, f32 x, f32 y) {
     RVec3 w;
     RVec3 l;
     p->owner->Xform(&w, a);
@@ -1299,12 +1299,12 @@ void fn_801AD148(Hitch* p, const RVec3* a, CollVolume* body, f32 x, f32 y) {
     } else {
         l = w;
     }
-    fn_801AD0E0(p, (const f32*)&l, body, (const f32*)a, x, y);
+    InitHitch(p, (const f32*)&l, body, (const f32*)a, x, y);
 }
 
 
 // Links this joint between a point on our volume and one on `other` (or a world point).
-void fn_801AD28C(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
+void AttachHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
     RVec3 wa;
     RVec3 wb;
     RVec3 d;
@@ -1319,7 +1319,7 @@ void fn_801AD28C(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f3
     d.z = wb.z - wa.z;
     p->stretch = PSVECMag((const Vec*)&d);
     f32 len = p->stretch;
-    fn_801AD0E0(p, (const f32*)b, other, (const f32*)a, x, y);
+    InitHitch(p, (const f32*)b, other, (const f32*)a, x, y);
     p->stretch = len;
 }
 
@@ -1395,7 +1395,7 @@ void ApplyJointSpringDamping(Hitch* p) {
     }
 }
 
-void fn_801AD5EC(void) { fn_801AC508(); }
+void fn_801AD5EC(void) { CreateObstacleParticles(); }
 
 void fn_801AD5F0(void) { SampleFenceRopePoints(); }
 

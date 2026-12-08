@@ -3,7 +3,7 @@
 
 extern "C" {
 void InitializeCarStateBlocks(const s32* ids, int n);
-void fn_80279848(void);
+void FreeCarStates(void);
 }
 
 ModuleTag lbl_8055EB68;
@@ -12,6 +12,6 @@ extern "C" {
 
 void fn_801EA4B4(const s32* ids, int n) { InitializeCarStateBlocks(ids, n); }
 
-void fn_801EA4B8(void) { fn_80279848(); }
+void fn_801EA4B8(void) { FreeCarStates(); }
 
 }  // extern "C"

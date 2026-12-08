@@ -151,7 +151,7 @@ VPos::VPos(f32 x, f32 y, f32 z) {
 
 void CopyMatrix34(Mtx34* d, const Mtx34* s) { *d = *s; }
 
-f32 fn_80144BD8(f32 x) {
+f32 SmoothStepSigned(f32 x) {
     if (x < -1.0f) {
         return -1.0f;
     }
@@ -169,16 +169,16 @@ void StopGameSound(GameSound* s) {
     s->restart = 0;
 }
 
-u32 fn_80144C68(u8 r, u8 g, u8 b, u8 a) { return (r << 24) | (g << 16) | (b << 8) | a; }
+u32 PackRgba(u8 r, u8 g, u8 b, u8 a) { return (r << 24) | (g << 16) | (b << 8) | a; }
 
 f32 fn_80144C80(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 
-int fn_80144C90(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
+int RoundToNearestInt(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
 f32 fn_80144CC8(f32 x) { return x * x; }
 
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
-void fn_80144CD0(Vec3* out, const Vec3* p, const RMtx* m) {
+void InverseTransformPoint(Vec3* out, const Vec3* p, const RMtx* m) {
     out->x = p->x - m->pos.x;
     out->y = p->y - m->pos.y;
     out->z = p->z - m->pos.z;

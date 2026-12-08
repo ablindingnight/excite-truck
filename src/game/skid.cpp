@@ -93,19 +93,19 @@ public:
 
 extern "C" {
 double log2(double x);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
-int fn_801E5370(int n, int k, f32 w);
-void fn_801E53A8(const Vec* p, const Vec* a, const Vec* b, int on, f32 alpha);
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
+int InitSkidSpline(int n, int k, f32 w);
+void AddSkidRibbonSegment(const Vec* p, const Vec* a, const Vec* b, int on, f32 alpha);
 void fn_801E58FC(void);
-f32 fn_801E7E18(void);
-f32 fn_801E7E24(void);
-f32 fn_801E88F0(int view);
-s32 fn_80287B14(void);
-void fn_80287B38(void (*cb)(const SkidEntry* e, int n));
-SkidNode* fn_802AE414(const char* name);
-void fn_802C8BD0(s32 tex);
+f32 GetWorldTime(void);
+f32 GetWorldFrameTime(void);
+f32 GetViewAspectScale(int view);
+s32 GetEfxCarCount(void);
+void RegisterEfxCallback(void (*cb)(const SkidEntry* e, int n));
+SkidNode* FindTrackEffectNode(const char* name);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-void fn_802C9648(f32 a);
+void PushCameraDepthScale(f32 a);
 f32 fn_802C9A4C(f32 lod);
 void fn_802C967C(void);
 s32 fn_802CAC28(const char* name, int flags);
@@ -120,10 +120,10 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 ModuleTag lbl_8055F708;
 extern const f32 lbl_8055F710 = log2(2.2222223f);
 u8 lbl_8055F714;
-SkidPt* lbl_8055F718;     // point pool
-SkidStrip* lbl_8055F71C;  // strip pool
-SkidSlot* lbl_8055F720;   // per-wheel slots
-s32 lbl_8055F724;         // wheel count
+SkidPt* gSkidPointPool;     // point pool
+SkidStrip* gSkidStripPool;  // strip pool
+SkidSlot* gSkidWheelSlots;   // per-wheel slots
+s32 gSkidWheelCount;         // wheel count
 s32 lbl_8055F728;         // type count
 SkidType lbl_804B3400[4];
 s32 lbl_804B3470[8];      // skid type of each terrain
@@ -132,31 +132,31 @@ u32 lbl_804B3490[8];      // last surface of each car
 extern "C" {
 
 int LoadTerrainSkidData(void);
-void fn_8028D25C(void);
+void ForgetSkidTextures(void);
 void InitializeSkidBuffers(void);
-void fn_8028D4A0(void);
+void FreeSkidBuffers(void);
 void ResetSkidSlots(void);
-void fn_8028D728(void);
-void fn_8028D7C0(int i);
-void fn_8028DDF0(const SkidEntry* e, int n);
+void CompactSkidStrips(void);
+void DrawSkidType(int i);
+void UpdateSkidMarks(const SkidEntry* e, int n);
 
-void fn_8028CED8(void) {
+void InitSkidMarks(void) {
     if (LoadTerrainSkidData()) {
         InitializeSkidBuffers();
-        fn_80287B38(fn_8028DDF0);
+        RegisterEfxCallback(UpdateSkidMarks);
         lbl_8055F714 = 1;
     }
 }
 
-void fn_8028CF18(void) {
+void ShutdownSkidMarks(void) {
     if (lbl_8055F714) {
-        fn_8028D4A0();
-        fn_8028D25C();
+        FreeSkidBuffers();
+        ForgetSkidTextures();
         lbl_8055F714 = 0;
     }
 }
 
-void fn_8028CF50(void) {
+void ResetSkidMarks(void) {
     if (lbl_8055F714) {
         ResetSkidSlots();
     }
@@ -164,22 +164,22 @@ void fn_8028CF50(void) {
 
 void fn_8028CF64(void) {
     if (lbl_8055F714) {
-        if (!((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0])) {
-            fn_8028D728();
+        if (!((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0])) {
+            CompactSkidStrips();
         }
     }
 }
 
-void fn_8028CFB0(void) {
+void DrawSkidMarks(void) {
     if (lbl_8055F714) {
         f32 old = fn_802C9A4C(lbl_8055F710);
-        fn_802C9648(1.1f);
+        PushCameraDepthScale(1.1f);
         SkidType* t = lbl_804B3400;
         for (int i = 0; i < lbl_8055F728; t++, i++) {
             if (t->total > 1) {
-                fn_802C8BD0(t->tex);
-                if (fn_801E5370(t->total, 4, 0.075f * fn_801E88F0(-1))) {
-                    fn_8028D7C0(i);
+                BeginTexturedDrawWorld(t->tex);
+                if (InitSkidSpline(t->total, 4, 0.075f * GetViewAspectScale(-1))) {
+                    DrawSkidType(i);
                     fn_801E58FC();
                 }
                 fn_802C8D74();
@@ -205,8 +205,8 @@ int LoadTerrainSkidData(void) {
     lbl_8055F728 = 0;
     for (int i = 0; i < 8; i++) {
         char buf[32];
-        fn_801345D8(buf, 32, "terrain_%d", i);
-        SkidNode* n = fn_802AE414(buf);
+        SafeSprintf(buf, 32, "terrain_%d", i);
+        SkidNode* n = FindTrackEffectNode(buf);
         if (n) {
             n = n->Find("skid");
         }
@@ -220,7 +220,7 @@ int LoadTerrainSkidData(void) {
     return lbl_8055F728 > 0;
 }
 
-void fn_8028D25C(void) {
+void ForgetSkidTextures(void) {
     for (int i = 0; i < lbl_8055F728; i++) {
         gxForgetTexture(lbl_804B3400[i].tex);
     }
@@ -232,17 +232,17 @@ void InitializeSkidBuffers(void) {
     for (i = 0; i < lbl_8055F728; i++) {
         total += lbl_804B3400[i].size;
     }
-    lbl_8055F724 = fn_80287B14() * 4;
-    int nPts = total * lbl_8055F724;
-    int nStrips = lbl_8055F728 * lbl_8055F724;
-    lbl_8055F718 = new ("skid pt pool") SkidPt[nPts];
-    lbl_8055F71C = new ("skid buffer pool") SkidStrip[nStrips];
-    lbl_8055F720 = new ("skid wheel tab") SkidSlot[lbl_8055F724];
-    SkidPt* p = lbl_8055F718;
-    SkidStrip* s = lbl_8055F71C;
+    gSkidWheelCount = GetEfxCarCount() * 4;
+    int nPts = total * gSkidWheelCount;
+    int nStrips = lbl_8055F728 * gSkidWheelCount;
+    gSkidPointPool = new ("skid pt pool") SkidPt[nPts];
+    gSkidStripPool = new ("skid buffer pool") SkidStrip[nStrips];
+    gSkidWheelSlots = new ("skid wheel tab") SkidSlot[gSkidWheelCount];
+    SkidPt* p = gSkidPointPool;
+    SkidStrip* s = gSkidStripPool;
     for (int j = 0; j < lbl_8055F728; j++) {
         lbl_804B3400[j].strips = s;
-        for (int k = 0; k < lbl_8055F724; k++) {
+        for (int k = 0; k < gSkidWheelCount; k++) {
             s->pts = p;
             s->len = lbl_804B3400[j].size;
             s++;
@@ -257,30 +257,30 @@ SkidPt::SkidPt(void) {}
 
 extern "C" {
 
-void fn_8028D4A0(void) {
-    delete[] lbl_8055F720;
-    lbl_8055F720 = 0;
-    delete[] lbl_8055F71C;
-    lbl_8055F71C = 0;
-    delete[] lbl_8055F718;
-    lbl_8055F718 = 0;
+void FreeSkidBuffers(void) {
+    delete[] gSkidWheelSlots;
+    gSkidWheelSlots = 0;
+    delete[] gSkidStripPool;
+    gSkidStripPool = 0;
+    delete[] gSkidPointPool;
+    gSkidPointPool = 0;
 }
 
 void ResetSkidSlots(void) {
     int i;
     for (i = 0; i < lbl_8055F728; i++) {
-        for (int k = 0; k < lbl_8055F724; k++) {
+        for (int k = 0; k < gSkidWheelCount; k++) {
             lbl_804B3400[i].strips[k].n = 0;
         }
     }
-    for (int j = 0; j < lbl_8055F724; j++) {
-        SkidSlot* sl = &lbl_8055F720[j];
+    for (int j = 0; j < gSkidWheelCount; j++) {
+        SkidSlot* sl = &gSkidWheelSlots[j];
         sl->type = -1;
         sl->time = 0.0f;
     }
 }
 
-void fn_8028D58C(SkidStrip* s) {
+void CompactSkidStrip(SkidStrip* s) {
     SkidPt* end = s->pts + s->n;
     SkidPt* p;
     SkidPt* start = s->pts + MAX(s->n - s->len + 2, 0);
@@ -302,24 +302,24 @@ void fn_8028D58C(SkidStrip* s) {
     s->n = out - s->pts;
 }
 
-void fn_8028D728(void) {
+void CompactSkidStrips(void) {
     for (int i = 0; i < lbl_8055F728; i++) {
         lbl_804B3400[i].total = 0;
-        for (int k = 0; k < lbl_8055F724; k++) {
+        for (int k = 0; k < gSkidWheelCount; k++) {
             SkidStrip* s = &lbl_804B3400[i].strips[k];
-            fn_8028D58C(s);
+            CompactSkidStrip(s);
             lbl_804B3400[i].total += s->n;
         }
     }
 }
 
-void fn_8028D7C0(int i) {
+void DrawSkidType(int i) {
     SkidType* t = &lbl_804B3400[i];
-    for (int k = 0; k < lbl_8055F724; k++) {
+    for (int k = 0; k < gSkidWheelCount; k++) {
         SkidStrip* s = &t->strips[k];
         for (int j = 0; j < s->n; j++) {
             SkidPt* p = &s->pts[j];
-            fn_801E53A8(&p->pos, &p->d1, &p->d2, p->on != 0, (1.0f / 65280.0f) * p->alpha);
+            AddSkidRibbonSegment(&p->pos, &p->d1, &p->d2, p->on != 0, (1.0f / 65280.0f) * p->alpha);
         }
     }
 }
@@ -381,7 +381,7 @@ static inline void Start_hm(SkidType* t, int idx, SkidCar* car, SkidWheel* w) {
     t->total += 2;
 }
 
-void fn_8028D89C(const SkidEntry* e, int wi, f32 now) {
+void UpdateWheelSkid(const SkidEntry* e, int wi, f32 now) {
     SkidWheel* w;
     int type;
     SkidSlot* slot;
@@ -389,7 +389,7 @@ void fn_8028D89C(const SkidEntry* e, int wi, f32 now) {
     SkidCar* car = e->car;
     w = &car->wheels[wi];
     int idx = wi + e->index * 4;
-    slot = &lbl_8055F720[idx];
+    slot = &gSkidWheelSlots[idx];
     if (w->terrain < 8 && (type = lbl_804B3470[w->terrain]) >= 0) {
         t = &lbl_804B3400[type];
         int skid = 0;
@@ -416,22 +416,22 @@ void fn_8028D89C(const SkidEntry* e, int wi, f32 now) {
     }
 }
 
-void fn_8028DDF0(const SkidEntry* e, int n) {
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+void UpdateSkidMarks(const SkidEntry* e, int n) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     f32 maxd = 40000.0f;
-    f32 now = fn_801E7E18();
+    f32 now = GetWorldTime();
     for (int i = 0; i < n; i++, e++) {
         if (e->dist < maxd && e->car->surface == lbl_804B3490[e->index] && e->active) {
             for (int w = 0; w < 4; w++) {
-                fn_8028D89C(e, w, now);
+                UpdateWheelSkid(e, w, now);
             }
         } else {
-            lbl_8055F720[e->index * 4 + 0].type = -1;
-            lbl_8055F720[e->index * 4 + 1].type = -1;
-            lbl_8055F720[e->index * 4 + 2].type = -1;
-            lbl_8055F720[e->index * 4 + 3].type = -1;
+            gSkidWheelSlots[e->index * 4 + 0].type = -1;
+            gSkidWheelSlots[e->index * 4 + 1].type = -1;
+            gSkidWheelSlots[e->index * 4 + 2].type = -1;
+            gSkidWheelSlots[e->index * 4 + 3].type = -1;
         }
         lbl_804B3490[e->index] = e->car->surface;
     }

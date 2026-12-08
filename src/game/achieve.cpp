@@ -8,13 +8,13 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-const char* fn_80131234(const char* key);  // localize
+const char* GetLocalizedString(const char* key);  // localize
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* table);
-void fn_802E6BD8(u32 code, u32, void* buf, s32 size, void (*cb)(int));
-int fn_801E8838(void);
+void FreeValueTable(ValueTable* table);
+void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
+int GetWorldFadeAlpha(void);
 }
 
 const char* GetBaseChassisName(const char* chassis);
@@ -72,14 +72,14 @@ struct AchStats {
 #include "game/achquery.h"
 
 ModuleTag lbl_8055D608;
-ValueTable* lbl_8055D610;
+ValueTable* gAchievementsTable;
 u8 lbl_8055D614;
 s32 lbl_8055D618;
 static AchStats s_profiles[NUM_PROFILES];
 static AchStats s_session;
 static AchStats s_race;
 
-static AchCategory lbl_802FDF30[NUM_CATEGORIES] = {
+static AchCategory gAchievementCategoryTable[NUM_CATEGORIES] = {
     {"score", "Achievements:LIFETIME_SCORE", NULL, NULL},
     {"win", "Achievements:LIFETIME_WINS", NULL, NULL},
     {"AAA", "Achievements:LIFETIME_AAAS", NULL, NULL},
@@ -212,17 +212,17 @@ void AchLoad(void) {
     {
         u32 n;
         AchCategory* cat;
-        for (n = 0, cat = lbl_802FDF30; n < NUM_CATEGORIES; n++, cat++) {
-            cat->loc_name = fn_80131234(cat->loc_key);
+        for (n = 0, cat = gAchievementCategoryTable; n < NUM_CATEGORIES; n++, cat++) {
+            cat->loc_name = GetLocalizedString(cat->loc_key);
         }
     }
 
-    lbl_8055D610 = fn_80131810("achievements.val");
-    if (lbl_8055D610 == NULL) {
+    gAchievementsTable = fn_80131810("achievements.val");
+    if (gAchievementsTable == NULL) {
         return;
     }
 
-    for (u32 i = 0; (node = lbl_8055D610->GetChild(i)) != NULL; i++) {
+    for (u32 i = 0; (node = gAchievementsTable->GetChild(i)) != NULL; i++) {
         if (strcasecmp(node->GetName(), "achievement_schedule") != 0) {
             continue;
         }
@@ -230,30 +230,30 @@ void AchLoad(void) {
         if (idx >= 0 && idx < NUM_CATEGORIES) {
             if ((u32)idx < NUM_CATEGORIES) {
                 AchSchedule* sched = new ("AchievementSchedule") AchSchedule(node);
-                lbl_802FDF30[idx].schedule = sched;
+                gAchievementCategoryTable[idx].schedule = sched;
             }
         } else {
-            fn_802E30C8("Achievements: table %s has invalid category name %s", node->GetName(), node->GetValue("name"));
+            DebugPrint("Achievements: table %s has invalid category name %s", node->GetName(), node->GetValue("name"));
         }
     }
 }
 
 void AchFree(void) {
-    if (lbl_8055D610 == NULL) {
+    if (gAchievementsTable == NULL) {
         return;
     }
     for (u32 i = 0; i < NUM_CATEGORIES; i++) {
-        if (lbl_802FDF30[i].schedule != NULL) {
-            delete lbl_802FDF30[i].schedule;
-            lbl_802FDF30[i].schedule = NULL;
+        if (gAchievementCategoryTable[i].schedule != NULL) {
+            delete gAchievementCategoryTable[i].schedule;
+            gAchievementCategoryTable[i].schedule = NULL;
         }
     }
-    fn_80131818(lbl_8055D610);
-    lbl_8055D610 = NULL;
+    FreeValueTable(gAchievementsTable);
+    gAchievementsTable = NULL;
 }
 
 AchCategory* AchGetCategory(int category) {
-    return &lbl_802FDF30[category];
+    return &gAchievementCategoryTable[category];
 }
 
 const char* AchGetCategoryName(int category) {
@@ -276,7 +276,7 @@ int AchFindCategory(const char* name) {
     AchCategory* cat;
     u32 i;
 
-    for (i = 0, cat = lbl_802FDF30; i < NUM_CATEGORIES; i++, cat++) {
+    for (i = 0, cat = gAchievementCategoryTable; i < NUM_CATEGORIES; i++, cat++) {
         if (strcasecmp(cat->name, name) == 0) {
             return i;
         }
@@ -298,14 +298,14 @@ void AchSaveEvent(int event) {
 void AchIdentEvent(int slot, int event) {
     switch (event) {
     case 0:
-        fn_802E30C8("Achievements: Identity called to say that %d was cleared", slot);
+        DebugPrint("Achievements: Identity called to say that %d was cleared", slot);
         memset(&s_profiles[slot], 0, sizeof(AchStats));
         break;
     }
 }
 
 void AchRegister(void) {
-    fn_802E6BD8('ACHV', 3, s_profiles, sizeof(s_profiles), AchSaveEvent);
+    AddMemCardChunk('ACHV', 3, s_profiles, sizeof(s_profiles), AchSaveEvent);
     IdentRegisterCallback(AchIdentEvent);
     AchClearSession();
 }
@@ -375,7 +375,7 @@ void AchAddValue(int category, s32 value) {
         if (category == 0 && lbl_8055D614) {
             s32 total = AchGetValue(category, IdentGetCurrentSlot());
             s32 limited = MIN(lbl_8055D618 - total, value);
-            fn_802E30C8("Achievements: limiting value %d to %d due to scoring limiter", value, limited);
+            DebugPrint("Achievements: limiting value %d to %d due to scoring limiter", value, limited);
             value = limited;
         }
         s_race.totals[category] += value;
@@ -386,7 +386,7 @@ s32 AchGetValue(int category, int slot) {
     if (slot >= 0 && (u32)slot < NUM_PROFILES) {
         return s_session.totals[category] + s_profiles[slot].totals[category];
     }
-    fn_802E30C8("AchievementsGetValue: identity %d is out of range", slot);
+    DebugPrint("AchievementsGetValue: identity %d is out of range", slot);
     return 0;
 }
 
@@ -403,7 +403,7 @@ void AchQueryValue(AchQuery* q) {
 
 int AchGetLevel(int category, s32 value) {
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
-        const AchSchedule* sched = lbl_802FDF30[category].schedule;
+        const AchSchedule* sched = gAchievementCategoryTable[category].schedule;
         if (sched != NULL) {
             AchLevel* levels = sched->levels;
             if (levels == NULL) {
@@ -422,7 +422,7 @@ int AchGetLevel(int category, s32 value) {
 
 s32 AchGetLevelThreshold(int category, int level) {
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
-        AchSchedule* sched = lbl_802FDF30[category].schedule;
+        AchSchedule* sched = gAchievementCategoryTable[category].schedule;
         if (sched != NULL) {
             AchLevel* levels = sched->levels;
             if (levels == NULL || sched->count < level || level <= 0) {
@@ -436,7 +436,7 @@ s32 AchGetLevelThreshold(int category, int level) {
 
 s32 AchGetLevelCount(int category) {
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
-        AchSchedule* sched = lbl_802FDF30[category].schedule;
+        AchSchedule* sched = gAchievementCategoryTable[category].schedule;
         if (sched != NULL) {
             return sched->count;
         }
@@ -506,7 +506,7 @@ void AchAddModelStat(int category, const char* model, s32 value) {
 }
 
 BOOL AchIsRecording(void) {
-    return fn_801E8838() == 0;
+    return GetWorldFadeAlpha() == 0;
 }
 
 void AchSetScoreLimiter(u8 enable) {

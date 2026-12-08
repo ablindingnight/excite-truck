@@ -93,7 +93,7 @@ RaceListenerList lbl_8043870C;
 
 extern "C" {
 
-void fn_801D0590(CarListener* l) { *lbl_804386B4.Next() = l; }
+void AddCarListener(CarListener* l) { *lbl_804386B4.Next() = l; }
 
 void RemoveCarListener(CarListener* l) { lbl_804386B4.Remove(l); }
 
@@ -120,7 +120,7 @@ void ProcessCarEvent(int a, int unused, CarBody* car, int b) {
 
 void AddRaceListener(RaceListener* l) { *lbl_8043870C.Next() = l; }
 
-void fn_801D0824(RaceListener* l) { lbl_8043870C.Remove(l); }
+void RemoveRaceListener(RaceListener* l) { lbl_8043870C.Remove(l); }
 
 void NotifyAllListeners(int a) {
     for (int i = 0; i < lbl_8043870C.count; i++) {

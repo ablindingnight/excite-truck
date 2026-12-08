@@ -7,7 +7,7 @@ void* memset(void* dst, int c, u32 n);
 char* strrchr(const char* s, int c);
 char* strncpy(char* dst, const char* src, u32 n);
 int strcasecmp(const char* a, const char* b);
-s32 fn_802E11A4(const char* name, int flag);  // open movie
+s32 OpenBinkMovie(const char* name, int flag);  // open movie
 void UnloadBinkMovie(s32 h);                      // close movie
 void UpdateBinkMovie(s32 h);
 struct BinkMovie;
@@ -28,11 +28,11 @@ struct MovieStackEntry : MovieInfo {
 
 const char* lbl_8055D300 = "uisingle";
 ModuleTag lbl_805600F0;
-MovieStackEntry* lbl_805600F8;
+MovieStackEntry* gMovieStack;
 
 extern "C" {
 
-void fn_802ECCE4(char* dst, const char* src, int n) {
+void CopyMovieBaseName(char* dst, const char* src, int n) {
     const char* dot = strrchr(src, '.');
     if (dot) {
         int len = dot + 1 - src;
@@ -44,58 +44,58 @@ void fn_802ECCE4(char* dst, const char* src, int n) {
     dst[n - 1] = 0;
 }
 
-int fn_802ECD68(MovieInfo* m, const char* name, int flag) {
+int OpenMovieInfo(MovieInfo* m, const char* name, int flag) {
     memset(m, 0, sizeof(MovieInfo));
-    fn_802ECCE4(m->name, name, 0x40);
-    s32 h = fn_802E11A4(m->name, flag);
+    CopyMovieBaseName(m->name, name, 0x40);
+    s32 h = OpenBinkMovie(m->name, flag);
     if (!h) {
-        h = fn_802E11A4("missing", flag);
+        h = OpenBinkMovie("missing", flag);
     }
     m->handle = h;
     return h != 0;
 }
 
-int fn_802ECDF4(void) {
-    if (lbl_805600F8) {
-        UnloadBinkMovie(lbl_805600F8->handle);
-        MovieStackEntry* next = lbl_805600F8->next;
-        delete lbl_805600F8;
-        lbl_805600F8 = next;
+int PopMovieStack(void) {
+    if (gMovieStack) {
+        UnloadBinkMovie(gMovieStack->handle);
+        MovieStackEntry* next = gMovieStack->next;
+        delete gMovieStack;
+        gMovieStack = next;
         return 1;
     }
     return 0;
 }
 
-int fn_802ECE48(const char* name) {
+int PushMovieInfo(const char* name) {
     MovieStackEntry* m = (MovieStackEntry*)operator new(sizeof(MovieStackEntry), "single_movie_info");
-    if (fn_802ECD68(m, name, 1)) {
-        m->next = lbl_805600F8;
-        lbl_805600F8 = m;
+    if (OpenMovieInfo(m, name, 1)) {
+        m->next = gMovieStack;
+        gMovieStack = m;
         return 1;
     }
     delete m;
     return 0;
 }
 
-int fn_802ECEC0(void) { return fn_802ECDF4(); }
+int fn_802ECEC0(void) { return PopMovieStack(); }
 
 void fn_802ECEC4(void) {
     fn_802ECEC0();
-    fn_802ECE48(lbl_8055D300);
+    PushMovieInfo(lbl_8055D300);
 }
 
-int fn_802ECEEC(void) { return lbl_805600F8 != 0; }
+int fn_802ECEEC(void) { return gMovieStack != 0; }
 
-int fn_802ECF00(const char* name) { return fn_802ECE48(name); }
+int fn_802ECF00(const char* name) { return PushMovieInfo(name); }
 
-int fn_802ECF04(void) { return fn_802ECDF4(); }
+int fn_802ECF04(void) { return PopMovieStack(); }
 
-MovieInfo* fn_802ECF08(const char* name, int flag) {
+MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
     if (fn_802ECEEC()) {
-        return lbl_805600F8;
+        return gMovieStack;
     }
     MovieInfo* m = (MovieInfo*)operator new(sizeof(MovieInfo), "MoviePlayInfo");
-    if (!fn_802ECD68(m, name, flag)) {
+    if (!OpenMovieInfo(m, name, flag)) {
         delete m;
         m = 0;
     }
@@ -104,23 +104,23 @@ MovieInfo* fn_802ECF08(const char* name, int flag) {
 
 int fn_802ECF90(const char* want, const char* name) {
     char buf[0x40];
-    if (lbl_805600F8) {
+    if (gMovieStack) {
         return 1;
     }
-    fn_802ECCE4(buf, name, 0x40);
+    CopyMovieBaseName(buf, name, 0x40);
     return strcasecmp(buf, want) == 0;
 }
 
 void fn_802ECFEC(MovieInfo* m) { UpdateBinkMovie(m->handle); }
 
-void fn_802ECFF4(MovieInfo* m) {
-    if (!lbl_805600F8) {
+void FreeMovieInfo(MovieInfo* m) {
+    if (!gMovieStack) {
         UnloadBinkMovie(m->handle);
         delete m;
     }
 }
 
-void fn_802ED038(MovieInfo* m, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie((BinkMovie*)m->handle, x, y, w, h); }
+void RenderMovieInfo(MovieInfo* m, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie((BinkMovie*)m->handle, x, y, w, h); }
 
 void fn_802ED040(MovieInfo* m) { fn_802E1718(m->handle); }
 

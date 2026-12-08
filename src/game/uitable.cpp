@@ -67,7 +67,7 @@ static inline int ClampI(int v, int lo, int hi) { return MaxIRev(lo, MinIRev(hi,
 ModuleTag lbl_8055EFD8;
 UnkStatic123 lbl_80497DF8;
 
-extern "C" StringList* fn_8022D228(StringList* sl, int n, int l) {
+extern "C" StringList* StringListInit(StringList* sl, int n, int l) {
     sl->count = n;
     sl->len = l;
     sl->used = 0;
@@ -93,7 +93,7 @@ extern "C" StringList* fn_8022D2BC(StringList* sl, int flags) {
     return sl;
 }
 
-extern "C" void fn_8022D350(StringList* sl, const char* s, char flag) {
+extern "C" void StringListAdd(StringList* sl, const char* s, char flag) {
     if (sl->used < sl->count) {
         strncpy(sl->items[sl->used], s, sl->len);
         int last = sl->len - 1;
@@ -117,12 +117,12 @@ char* StringList::Get(int i, int* flag) const {
     return 0;
 }
 
-extern "C" void fn_802E30C8(const char* fmt, ...);  // debug print
+extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 
 // Not in the shipped game (stripped by the linker); kept for its string.
 extern "C" void StringListCheck(StringList* l, int i) {
     if (i >= l->used) {
-        fn_802E30C8("Entry %d does not exist", i);
+        DebugPrint("Entry %d does not exist", i);
     }
 }
 

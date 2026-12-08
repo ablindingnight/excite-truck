@@ -9,8 +9,8 @@ BOOL IsLoadingActive(void);
 BOOL IsLoadingFading(void);
 
 extern "C" {
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
-f32 fn_8020A5F0(void);                                       // music volume
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
+f32 GetMenuMusicVolume(void);                                       // music volume
 void fn_80210510(f32 volume);
 void fn_8021037C(void);
 void fn_802103BC(void);
@@ -18,23 +18,23 @@ void fn_80210444(void);
 u8 fn_802104B8(void);
 void fn_80210688(int a);
 }  // extern "C"
-u8 fn_8000D75C(void);
+u8 IsEscapeMenuActive(void);
 int fn_80009C84(void);
 extern "C" {
 int fn_801B85CC(void);   // race over
-int fn_801E8838(void);
-int fn_8012E938(const char* name);  // resource ready
-void fn_8012E81C(const char* name);
-u8 fn_80128690(void);
-void fn_80128684(void);
-void fn_80128678(void);
+int GetWorldFadeAlpha(void);
+int IsResourceSetLoaded(const char* name);  // resource ready
+void WaitForResourceSet(const char* name);
+u8 IsMemAllowedWhenDisabled(void);
+void MemAllowWhenDisabled(void);
+void MemForbidWhenDisabled(void);
 void fn_802064D0(const char* name);
-void fn_8012E498(const char* name);
-void fn_8012DDA8(const char* name);
-s32 fn_802E2C20(void);  // milliseconds
+void ReleaseResourceSet(const char* name);
+void QueueResourceSet(const char* name);
+s32 GetMilliseconds(void);  // milliseconds
 }
 
-extern "C" Sound2D* fn_80207848(const char* name, int flags);
+extern "C" Sound2D* CreateSound2D(const char* name, int flags);
 
 // Unit-local (port ODR: other units define a different MusicTrack).
 namespace {
@@ -47,7 +47,7 @@ struct MusicTrack {
 static inline f32 Ramp(f32 x, f32 lo, f32 range) { return (x - lo) / range; }
 
 ModuleTag lbl_8055EE30;
-Sound2D* lbl_8055EE38;  // goal line sting
+Sound2D* gGoalLineSound;  // goal line sting
 s32 lbl_8055EE3C;       // race end time
 u8 lbl_8055EE40;        // paused
 u8 lbl_8055EE41;        // track song loaded
@@ -62,7 +62,7 @@ f32 lbl_8055EE50;  // fade target
 f32 lbl_8055EE54;  // post-race duck
 u8 lbl_8055EE58;   // muted
 MusicTrack lbl_80489BE0[3];
-char lbl_80489C50[0x20];  // track song
+char gTrackMusicSongName[0x20];  // track song
 const char* lbl_8055B5D0 = "mus_prerace.sng";
 const char* lbl_8055B5D4 = "mus_postrace.sng";
 
@@ -85,7 +85,7 @@ void UpdateMusicVolume(void) {
     } else {
         f32 music = v * lbl_8055EE54;
         if (lbl_8055EE46) {
-            music *= (255 - fn_801E8838()) / 255.0f;
+            music *= (255 - GetWorldFadeAlpha()) / 255.0f;
         }
         fn_80210510(0.0f);
         for (int i = 0; i < 3; i++) {
@@ -101,21 +101,21 @@ void UpdateMusicVolume(void) {
 struct HeapGuard {
     u8 open;
     HeapGuard() {
-        open = fn_80128690();
+        open = IsMemAllowedWhenDisabled();
         if (!open) {
-            fn_80128684();
+            MemAllowWhenDisabled();
         }
     }
     ~HeapGuard() {
         if (!open) {
-            fn_80128678();
+            MemForbidWhenDisabled();
         }
     }
 };
 
 void LoadMusicTracks(void) {
     lbl_8055EE40 = 0;
-    lbl_8055EE48 = fn_8020A5F0();
+    lbl_8055EE48 = GetMenuMusicVolume();
     lbl_8055EE4C = 1.0f;
     lbl_8055EE50 = 1.0f;
     lbl_8055EE54 = 1.0f;
@@ -125,7 +125,7 @@ void LoadMusicTracks(void) {
         u8* loaded = NULL;
         switch (i) {
         case 0:
-            song = lbl_80489C50;
+            song = gTrackMusicSongName;
             loaded = &lbl_8055EE41;
             break;
         case 1:
@@ -137,13 +137,13 @@ void LoadMusicTracks(void) {
             loaded = &lbl_8055EE43;
             break;
         }
-        if (!*loaded && fn_8012E938(song)) {
-            fn_8012E81C(song);
+        if (!*loaded && IsResourceSetLoaded(song)) {
+            WaitForResourceSet(song);
             HeapGuard guard;
-            fn_802064D0(lbl_80489C50);
+            fn_802064D0(gTrackMusicSongName);
             for (int part = 0; part < 1; part++) {
                 if (t->name[0]) {
-                    t->snd = fn_80207848(t->name, 0);
+                    t->snd = CreateSound2D(t->name, 0);
                 }
                 if (t->snd) {
                     t->snd->SetPan(0.0f);
@@ -158,16 +158,16 @@ void LoadMusicTracks(void) {
 
 void LoadGoalLineSound(void) {
     fn_8021037C();
-    lbl_8055EE38 = fn_80207848("goalline.sfx", 1);
+    gGoalLineSound = CreateSound2D("goalline.sfx", 1);
     lbl_8055EE45 = 0;
     lbl_8055EE46 = 0;
 }
 
 void StopMusicAndCleanup(void) {
-    if (lbl_8055EE38) {
-        delete lbl_8055EE38;
+    if (gGoalLineSound) {
+        delete gGoalLineSound;
     }
-    lbl_8055EE38 = NULL;
+    gGoalLineSound = NULL;
     fn_802103BC();
     for (int i = 0; i < 3; i++) {
         if (lbl_80489BE0[i].snd) {
@@ -176,9 +176,9 @@ void StopMusicAndCleanup(void) {
             lbl_80489BE0[i].snd = NULL;
         }
     }
-    fn_8012E498(lbl_80489C50);
-    fn_8012E498(lbl_8055B5D4);
-    fn_8012E498(lbl_8055B5D0);
+    ReleaseResourceSet(gTrackMusicSongName);
+    ReleaseResourceSet(lbl_8055B5D4);
+    ReleaseResourceSet(lbl_8055B5D0);
     lbl_8055EE43 = 0;
     lbl_8055EE42 = 0;
     lbl_8055EE41 = 0;
@@ -189,7 +189,7 @@ void fn_8020C54C(void) {
     lbl_8055EE4C = 1.0f;
     lbl_8055EE50 = 1.0f;
     lbl_8055EE54 = 1.0f;
-    lbl_8055EE48 = fn_8020A5F0();
+    lbl_8055EE48 = GetMenuMusicVolume();
     lbl_8055EE40 = 0;
     lbl_8055EE44 = 0;
     lbl_8055EE3C = 0;
@@ -202,7 +202,7 @@ void UpdateMusicState(void) {
         LoadMusicTracks();
     }
     lbl_8055EE58 = fn_802104B8();
-    lbl_8055EE40 = fn_8000D75C();
+    lbl_8055EE40 = IsEscapeMenuActive();
     MusicTrack* t;
     int pre;
     int loading = 0;
@@ -233,17 +233,17 @@ void UpdateMusicState(void) {
     if (over && !lbl_8055EE44) {
         lbl_8055EE44 = 1;
         if (!fn_80009C84()) {
-            lbl_8055EE3C = fn_802E2C20();
-            if (lbl_8055EE38) {
-                lbl_8055EE38->Play();
+            lbl_8055EE3C = GetMilliseconds();
+            if (gGoalLineSound) {
+                gGoalLineSound->Play();
             }
         }
     } else if (!over) {
-        if (lbl_8055EE38) {
-            lbl_8055EE38->Stop();
+        if (gGoalLineSound) {
+            gGoalLineSound->Stop();
         }
     } else if (!fn_80009C84()) {
-        s32 now = fn_802E2C20();
+        s32 now = GetMilliseconds();
         if (now >= lbl_8055EE3C && now < lbl_8055EE3C + 4000) {
             track = 0;
             f32 k = Ramp(now - lbl_8055EE3C, 0.0f, 1000.0f);
@@ -259,7 +259,7 @@ void UpdateMusicState(void) {
         if (i == track) {
             int sting = 0;
             if (lbl_8055EE44 && track == 2 && !fn_80009C84()) {
-                s32 now = fn_802E2C20();
+                s32 now = GetMilliseconds();
                 if (now >= lbl_8055EE3C && now < lbl_8055EE3C + 4000) {
                     sting = 1;
                 }
@@ -283,7 +283,7 @@ void fn_8020C8FC(void) {}
 
 void SetPauseState(u8 paused) { lbl_8055EE40 = paused; }
 
-void fn_8020C908(f32 volume) {
+void SetMenuMusicVolume(f32 volume) {
     lbl_8055EE48 = volume;
     UpdateMusicVolume();
 }
@@ -297,22 +297,22 @@ void fn_8020C91C(int) {}
 void LoadTrackMusic(const char* track) {
     const char* name = track;
     int i;
-    fn_801345D8(lbl_80489C50, 0x20, "mus_%s.sng", track);
-    fn_8012DDA8(lbl_80489C50);
-    fn_8012DDA8(lbl_8055B5D0);
-    fn_8012DDA8(lbl_8055B5D4);
+    SafeSprintf(gTrackMusicSongName, 0x20, "mus_%s.sng", track);
+    QueueResourceSet(gTrackMusicSongName);
+    QueueResourceSet(lbl_8055B5D0);
+    QueueResourceSet(lbl_8055B5D4);
     for (i = 0; i < 3; i++) {
         MusicTrack* t = &lbl_80489BE0[i];
         for (int alt = 0; alt < 1; alt++) {
             switch (i) {
             case 0:
-                fn_801345D8(t->name, 0x20, "mus_%s%s.sfx", name, alt == 1 ? ".2" : "");
+                SafeSprintf(t->name, 0x20, "mus_%s%s.sfx", name, alt == 1 ? ".2" : "");
                 break;
             case 1:
-                fn_801345D8(t->name, 0x20, "mus_prerace.sfx");
+                SafeSprintf(t->name, 0x20, "mus_prerace.sfx");
                 break;
             case 2:
-                fn_801345D8(t->name, 0x20, "mus_postrace.sfx");
+                SafeSprintf(t->name, 0x20, "mus_postrace.sfx");
                 break;
             }
         }

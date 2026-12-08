@@ -32,19 +32,19 @@ struct QuadIdx {
 };
 
 extern "C" {
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 // WeatherDef: game/weather.h.
-WeatherDef* fn_801E1F44(void);
-f32 fn_801E88F0(s32 a);
-s32 fn_80287B14(void);
-LightCar* fn_80287B24(s32 i);
+WeatherDef* GetWeatherDef(void);
+f32 GetViewAspectScale(s32 a);
+s32 GetEfxCarCount(void);
+LightCar* GetEfxCar(s32 i);
 int CheckEffectKeyExists(s32 model, const char* name);
 ValueNode* FindEffectNode(s32 model, const char* name);
-int fn_80288070(s32 model, const char* name, const VecMatrix** frame);
+int FindEfxCarJoint(s32 model, const char* name, const VecMatrix** frame);
 s32 GetEffectInfo(s32 i);
-const VecMatrix* fn_802C86DC(void);
-f32 fn_802C88E8(const Vec* p);
-void fn_802C8BD0(s32 tex);
+const VecMatrix* GetCameraMatrix(void);
+f32 GetSquaredDistanceToCamera(const Vec* p);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
 void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
 s32 fn_802CAC28(const char* name, int flags);
@@ -77,8 +77,8 @@ static inline int ColorByte2(f32 f) {  /* Helper name unproven */
 
 static const QuadIdx lbl_802FA9B0 = {{0, 1, 2, 1, 2, 3}};
 
-s32 lbl_8055C990 = -1;  // flare texture
-s32 lbl_8055C994 = -1;  // glow texture
+s32 gCarLightsTexture = -1;  // flare texture
+s32 gCarGlowTexture = -1;  // glow texture
 ModuleTag lbl_8055F768;
 LightSet lbl_804B42F0[8];
 
@@ -86,18 +86,18 @@ extern "C" {
 
 void fn_80295CC4(LightSet* s, s32 model, const char* name, ValVec3 color, int unused, Vec off, f32 rad);
 
-void fn_80294970(void) {
+void InitializeCarLights(void) {
     LightSet* s = lbl_804B42F0;
     int i;
-    for (i = 0; i < fn_80287B14(); s++, i++) {
+    for (i = 0; i < GetEfxCarCount(); s++, i++) {
         s->count = 0;
     }
-    lbl_8055C990 = fn_802CAC28("lights.tex", 0);
-    lbl_8055C994 = fn_802CAC28("glowz.tex", 0);
-    if (fn_801E1F44()->night || fn_801E1F44()->precip == 1) {
+    gCarLightsTexture = fn_802CAC28("lights.tex", 0);
+    gCarGlowTexture = fn_802CAC28("glowz.tex", 0);
+    if (GetWeatherDef()->night || GetWeatherDef()->precip == 1) {
         s32 model;
         LightSet* lightSet = lbl_804B42F0;
-        for (i = 0; i < fn_80287B14(); lightSet++, i++) {
+        for (i = 0; i < GetEfxCarCount(); lightSet++, i++) {
             ValVec3 white;
             SetVec((Vec*)&white, 1.0f, 1.0f, 1.0f);
             ValVec3 red;
@@ -119,19 +119,19 @@ void fn_80294970(void) {
             const char* accFmt = "acc light %d";
             for (int j = 0; j < 8; j++) {
                 char buf[0x40];
-                fn_801345D8(buf, 0x40, accFmt, j + 1);
+                SafeSprintf(buf, 0x40, accFmt, j + 1);
                 fn_80295CC4(currentSet, model, buf, acc, 0, up, 0.15f);
             }
         }
     }
 }
 
-void fn_80294C68(void) {
-    gxForgetTexture(lbl_8055C990);
-    gxForgetTexture(lbl_8055C994);
-    lbl_8055C990 = -1;
-    lbl_8055C994 = -1;
-    for (int i = 0; i < fn_80287B14(); i++) {
+void FreeCarLights(void) {
+    gxForgetTexture(gCarLightsTexture);
+    gxForgetTexture(gCarGlowTexture);
+    gCarLightsTexture = -1;
+    gCarGlowTexture = -1;
+    for (int i = 0; i < GetEfxCarCount(); i++) {
     }
 }
 
@@ -139,11 +139,11 @@ void fn_80294CC0(void) {}
 
 void fn_80294CC4(void) {}
 
-void fn_80294ED4(void);
+void DrawCarLights(void);
 
-void fn_80294CC8(int) { fn_80294ED4(); }
+void fn_80294CC8(int) { DrawCarLights(); }
 
-void fn_80294CCC(const Vec* p, const Vec* r, const Vec* u, f32 w, f32 h, u32 color, s32 type) {
+void DrawCarLightQuad(const Vec* p, const Vec* r, const Vec* u, f32 w, f32 h, u32 color, s32 type) {
     QuadIdx idx = lbl_802FA9B0;
     LightVtx v[4];
     // PROVISIONAL coupled source reconstruction; every scalar and seed is consumed.
@@ -271,19 +271,19 @@ void fn_80294CCC(const Vec* p, const Vec* r, const Vec* u, f32 w, f32 h, u32 col
     fn_802C8DB8(v, 4, idx.i, 6);
 }
 
-void fn_80294ED4(void) {
+void DrawCarLights(void) {
     f32 maxDist = 40000.0f;
-    const VecMatrix* cam = fn_802C86DC();
+    const VecMatrix* cam = GetCameraMatrix();
     Vec right = cam->basis[0];
     Vec up = cam->basis[1];
     LightSet* s;
     LightCar* car;
     int i;
-    fn_802C8BD0(lbl_8055C990);
-    for (i = 0; i < fn_80287B14(); i++) {
+    BeginTexturedDrawWorld(gCarLightsTexture);
+    for (i = 0; i < GetEfxCarCount(); i++) {
         s = &lbl_804B42F0[i];
-        car = fn_80287B24(i);
-        if (fn_802C88E8(&car->pos) * fn_801E88F0(-1) > maxDist || (car->flags & 8)) {
+        car = GetEfxCar(i);
+        if (GetSquaredDistanceToCamera(&car->pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
             continue;
         }
         const Vec* axes = car->axes;
@@ -321,17 +321,17 @@ void fn_80294ED4(void) {
                 Rotate(&e, axes, 1.0f, 0.0f, 0.0f);
                 Rotate(&f, axes, 0.0f, 0.0f, 1.0f);
                 Rotate(&g, axes, 0.0f, 1.0f, 0.0f);
-                fn_80294CCC(&p, &e, &g, (l->w + k * l->w) / 2.0f, (l->h + k * l->w) / 2.0f, c1, l->type);
-                fn_80294CCC(&p, &f, &g, (l->w + k * l->w) / 2.0f, (l->h + k * l->w) / 2.0f, c2, l->type);
+                DrawCarLightQuad(&p, &e, &g, (l->w + k * l->w) / 2.0f, (l->h + k * l->w) / 2.0f, c1, l->type);
+                DrawCarLightQuad(&p, &f, &g, (l->w + k * l->w) / 2.0f, (l->h + k * l->w) / 2.0f, c2, l->type);
             }
         }
     }
     fn_802C8D74();
-    fn_802C8BD0(lbl_8055C994);
-    for (i = 0; i < fn_80287B14(); i++) {
+    BeginTexturedDrawWorld(gCarGlowTexture);
+    for (i = 0; i < GetEfxCarCount(); i++) {
         s = &lbl_804B42F0[i];
-        LightCar* car = fn_80287B24(i);
-        if (fn_802C88E8(&car->pos) * fn_801E88F0(-1) > maxDist || (car->flags & 8)) {
+        LightCar* car = GetEfxCar(i);
+        if (GetSquaredDistanceToCamera(&car->pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
             continue;
         }
         const Vec* axes = car->axes;
@@ -355,7 +355,7 @@ void fn_80294ED4(void) {
                 t = MIN(1.0f, t);
                 t = MAX(t, 0.0f);
                 f32 k = 1.0f - t;
-                fn_80294CCC(&p, &right, &up, (l->w + k * l->w) / 2.0f, (l->h + k * l->h) / 2.0f,
+                DrawCarLightQuad(&p, &right, &up, (l->w + k * l->w) / 2.0f, (l->h + k * l->h) / 2.0f,
                             0x80000000 | l->r << 16 | l->g << 8 | l->b, -1);
             }
         }
@@ -363,7 +363,7 @@ void fn_80294ED4(void) {
     fn_802C8D74();
 }
 
-void fn_80295C70(LightSet* s, const VecMatrix* frame, const Vec* off, f32 w, f32 h, u32 color, s32 type) {
+void AddCarLight(LightSet* s, const VecMatrix* frame, const Vec* off, f32 w, f32 h, u32 color, s32 type) {
     CarLight* l = &s->lights[s->count];
     l->frame = frame;
     l->off = *off;
@@ -386,7 +386,7 @@ void fn_80295CC4(LightSet* s, s32 model, const char* name, ValVec3 color, int un
     const LightDefaultColor def(color);
     // Start with the real width default; the property path updates it below.
     f32 w = rad;
-    if (fn_80288070(model, name, &frame)) {
+    if (FindEfxCarJoint(model, name, &frame)) {
         ValueNode* n;
         f32 r;
         u32 c;
@@ -409,7 +409,7 @@ void fn_80295CC4(LightSet* s, s32 model, const char* name, ValVec3 color, int un
             h = rad;
             type = 0;
         }
-        fn_80295C70(s, frame, &off, w, h, c, type);
+        AddCarLight(s, frame, &off, w, h, c, type);
     }
 }
 

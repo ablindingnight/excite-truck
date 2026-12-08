@@ -53,7 +53,7 @@ public:
     virtual void v38(void);
 };
 
-// The game mode (fn_801B83A0, GameMode family: destructor at 0x08), reached through slot 0xCC.
+// The game mode (GetGameMode, GameMode family: destructor at 0x08), reached through slot 0xCC.
 class VBig {
 public:
     virtual ~VBig(void);
@@ -152,11 +152,11 @@ struct BodyState;
 
 extern "C" {
 void fn_801838C8(CarBody* p);
-void fn_801A1474(u8* p, f32 s);
-void fn_8018A180(CarBody* p);
+void ScaleSphereGroup(u8* p, f32 s);
+void ApplyCarSetup(CarBody* p);
 CarMesh* LoadCarMesh(const char* name);
-s32 fn_801C1C1C(const void*);  // const PSysDesc*
-s32 fn_801C1BA4(s32 a, s32 b, s32 c);
+s32 CreatePSysObjFromDesc(const void*);  // const PSysDesc*
+s32 CreatePSysObj(s32 a, s32 b, s32 c);
 }
 
 // A block of tuning values.
@@ -225,30 +225,30 @@ struct CarHandle {
 extern "C" {
 void fn_8018C510(void);
 void fn_801AFC38(void);
-void fn_801BD790(void);
+void FreeMassList(void);
 void fn_801BF1B8(s32 car, u8 a);
-int fn_801B2F2C(s32 car);
-void fn_801C1C7C(u8* p);
+int IsCarFinished(s32 car);
+void DeletePSysObj(u8* p);
 void fn_801D21B4(CarMesh* p);
-void fn_801C2BF8(u8* p, f32* m);
+void DrawPSysSticks(u8* p, f32* m);
 f32 fn_80181AEC(void);
-void fn_8018A8A8(CarBody* p);
-void fn_801D1184(void);
-f32 fn_80129DC4(int stream, f32 lo, f32 hi);
-f32 fn_802798E8(u8* p);
-void fn_802799EC(u8* p, f32 v);
+void UpdateFlappingParts(CarBody* p);
+void CreateCarElemMgr(void);
+f32 GetRandomFloatInRange(int stream, f32 lo, f32 hi);
+f32 GetCarStateTime(u8* p);
+void FadeCarStateColors(u8* p, f32 v);
 int fn_801769C4(void);
-void fn_801BD694(int n);
+void AllocMassLists(int n);
 void fn_801AFC28(void);
-void fn_80181AFC(void);
-void fn_80204A1C(const char* name, u8* flag);
+void RegisterCarBodyTunables(void);
+void AddTuneSwitch(const char* name, u8* flag);
 void fn_8018C50C(void);
 void SaveDamageState(CarBody* p, CarState* q);
-void fn_80279C00(u8* p, CarState* q);
+void StoreCarState(u8* p, CarState* q);
 void CopyCarStateBlock(u8* p, CarState* q);
-VBig* fn_801B83A0(void);
-void fn_801D14EC(void);
-void fn_801BD808(void);
+VBig* GetGameMode(void);
+void CreateCarGearMgr(void);
+void AddMassListCar(void);
 }
 
 CarBody* lbl_804348E8[8];             // the live car bodies (aicar and betarace read them too)
@@ -256,15 +256,15 @@ static LandingTune landingTune;  // 0x80434908
 static DriveTune driveTune;      // 0x80434930
 static HeatTune heatTune;        // 0x80434950
 extern u8 lbl_8055E4F4;
-extern f32 lbl_8055E3C8;
+extern f32 gPhysicsTime;
 extern F32Pair lbl_8055E4E0;
-extern CarGear* lbl_8055E918;
+extern CarGear* gCarGears;
 extern s32 lbl_8055E4D0;
 extern s32 lbl_8055E4D4;
 f32 lbl_8055A3A0 = 1.0f;  // physics writes it
-f32 lbl_8055A3A4 = 0.9f;  // offroad speed factor
-f32 lbl_8055A3A8 = 0.9f;  // water speed factor
-u8 lbl_8055A3AC = 1;      // enable stalling
+f32 gOffroadSpeedFactor = 0.9f;  // offroad speed factor
+f32 gWaterSpeedFactor = 0.9f;  // water speed factor
+u8 gEnableStalling = 1;      // enable stalling
 f32 lbl_8055A3B0 = 1.5f;
 u8 lbl_8055A3B4 = 1;
 
@@ -292,7 +292,7 @@ s32 lbl_8055E4D4;
 f32 lbl_8055E4D8;
 F32Pair lbl_8055E4E0;
 f32 lbl_8055E4E8[2];
-f32 lbl_8055E4F0;
+f32 gBadLandingBounceTime;
 u8 lbl_8055E4F4;
 u8 lbl_8055E4F5;
 u8 lbl_8055E4F6;
@@ -318,7 +318,7 @@ static inline f32 EngineSquare(const f32& value) { return value * value; }
 
 // Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
 // parabola through the torque peak and the hp point below it, another from the peak down to 30% at redline.
-void fn_8018185C(EngineCurve* p, const f32* v) {
+void BuildEngineTorqueCurve(EngineCurve* p, const f32* v) {
     p->falloffStart = v[1];
     p->drag = 1.3515152f * (v[5]);
     p->peak = v[3];
@@ -362,7 +362,7 @@ void fn_8018185C(EngineCurve* p, const f32* v) {
 static f32 RpmFromRad(f32 w) { return w / 0.10471976f; } /* Helper name unproven */
 
 
-void fn_801819A0(EngineCurve* p, const CbSetup* cfg, f32 a, f32 b, f32 c) {
+void BuildTorqueCurveFromConfig(EngineCurve* p, const CbSetup* cfg, f32 a, f32 b, f32 c) {
     f32 v[6];
     v[0] = cfg->f54 * a / 746.0f;
     v[2] = cfg->f50 * a / 1.35725f;
@@ -370,7 +370,7 @@ void fn_801819A0(EngineCurve* p, const CbSetup* cfg, f32 a, f32 b, f32 c) {
     v[3] = cfg->f58 * b;
     v[4] = cfg->f68;
     v[5] = cfg->f60;
-    fn_8018185C(p, v);
+    BuildEngineTorqueCurve(p, v);
 }
 static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); } /* Helper name unproven */
 
@@ -384,7 +384,7 @@ f32 fn_80181A14(CarBody* p) {
     return p->f2D8 * k;
 }
 
-f32 fn_80181A48(CarBody* p) {
+f32 GetCarTopSpeed(CarBody* p) {
     f32 k;
     if (p->f259D) {
         k = driveTune.v[7];
@@ -403,7 +403,7 @@ f32 fn_80181A94(void) {
     return landingTune.v[2];
 }
 
-f32 fn_80181AC0(void) {
+f32 GetLandingBoostTime(void) {
     if (lbl_8055E4F4) {
         return heatTune.v[15];
     }
@@ -414,12 +414,12 @@ f32 fn_80181AEC(void) { return driveTune.v[3]; }
 
 extern "C++" int OptE3Demo(void);  // cmdline.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C" {
-void fn_802049DC(const char* name, f32* var, f32 lo, f32 hi, f32 step);  // debug tunable
+void AddTuneFloat(const char* name, f32* var, f32 lo, f32 hi, f32 step);  // debug tunable
 int ParseBooleanString(const char* name);                                       // debug switch
 }
 
 // Resets the car body tunables (when asked) and registers them with the debug tuner.
-void fn_80181AFC(void) {
+void RegisterCarBodyTunables(void) {
     static bool firstTime = true;  // reset the tunables to their defaults
     if (firstTime) {
         landingTune.Reset();
@@ -427,9 +427,9 @@ void fn_80181AFC(void) {
         lbl_8055E4E8[0] = 30.0f;
         lbl_8055E4E8[1] = 2.0f;
     }
-    fn_802049DC("Bad landing bounce time", &lbl_8055E4F0, 0.0f, 5.0f, 0.25f);
-    fn_802049DC("Offroad speed factor", &lbl_8055A3A4, 0.1f, 1.0f, 0.1f);
-    fn_802049DC("Water speed factor", &lbl_8055A3A8, 0.1f, 1.0f, 0.1f);
+    AddTuneFloat("Bad landing bounce time", &gBadLandingBounceTime, 0.0f, 5.0f, 0.25f);
+    AddTuneFloat("Offroad speed factor", &gOffroadSpeedFactor, 0.1f, 1.0f, 0.1f);
+    AddTuneFloat("Water speed factor", &gWaterSpeedFactor, 0.1f, 1.0f, 0.1f);
     int e3 = OptE3Demo();
     f32 burn = 0.4f * (e3 ? 0.625f : 1.0f);
     if (firstTime) {
@@ -437,23 +437,23 @@ void fn_80181AFC(void) {
         lbl_8055E4D8 = 1.7f;
     }
     if (fn_801769CC()->type & 0x100000) {
-        fn_802049DC("OK-Landing Min Air-time Required", &landingTune.v[1], 0.0f, 1.5f, 0.1f);
-        fn_802049DC("OK-Landing Max Speed", &landingTune.v[7], 140.0f, 200.0f, 5.0f);
-        fn_802049DC("OK-Landing Boost Strength", &landingTune.v[6], 0.25f, 6.0f, 0.25f);
-        fn_802049DC("OK-Landing Boost Time =", &landingTune.v[3], 0.0f, 4.0f, 0.25f);
-        fn_802049DC("OK-Landing Boost Time += (Air-time X", &landingTune.v[2], 0.0f, 4.0f, 0.25f);
-        fn_802049DC("OK Landing Max Boost Time", &landingTune.v[0], 1.0f, 12.0f, 1.0f);
+        AddTuneFloat("OK-Landing Min Air-time Required", &landingTune.v[1], 0.0f, 1.5f, 0.1f);
+        AddTuneFloat("OK-Landing Max Speed", &landingTune.v[7], 140.0f, 200.0f, 5.0f);
+        AddTuneFloat("OK-Landing Boost Strength", &landingTune.v[6], 0.25f, 6.0f, 0.25f);
+        AddTuneFloat("OK-Landing Boost Time =", &landingTune.v[3], 0.0f, 4.0f, 0.25f);
+        AddTuneFloat("OK-Landing Boost Time += (Air-time X", &landingTune.v[2], 0.0f, 4.0f, 0.25f);
+        AddTuneFloat("OK Landing Max Boost Time", &landingTune.v[0], 1.0f, 12.0f, 1.0f);
     }
     if (fn_801769CC()->type & 0x80000) {
-        fn_802049DC("TEMP fade rate (ground)", &heatTune.v[0], 0.0f, 2.0f, 0.05f);
-        fn_802049DC("TEMP fade rate (air)", &heatTune.v[1], 0.0f, 2.0f, 0.05f);
-        fn_802049DC("TEMP burn rate", &heatTune.v[3], 0.0f, 2.0f, 0.05f);
-        fn_802049DC("Boost strength", &heatTune.v[5], 0.25f, 6.0f, 0.25f);
-        fn_802049DC("Overheat time", &heatTune.v[8], 0.0f, 10.0f, 0.25f);
-        fn_802049DC("Overheat braking", &heatTune.v[10], 0.0f, 1.0f, 0.1f);
-        fn_802049DC("Overheat throttle", &heatTune.v[9], 0.0f, 1.0f, 0.1f);
-        fn_802049DC("Overheat target speed", &heatTune.v[11], 0.0f, 180.0f, 5.0f);
-        fn_802049DC("Nonboost slowdown", &heatTune.v[12], 0.0f, 10.0f, 0.25f);
+        AddTuneFloat("TEMP fade rate (ground)", &heatTune.v[0], 0.0f, 2.0f, 0.05f);
+        AddTuneFloat("TEMP fade rate (air)", &heatTune.v[1], 0.0f, 2.0f, 0.05f);
+        AddTuneFloat("TEMP burn rate", &heatTune.v[3], 0.0f, 2.0f, 0.05f);
+        AddTuneFloat("Boost strength", &heatTune.v[5], 0.25f, 6.0f, 0.25f);
+        AddTuneFloat("Overheat time", &heatTune.v[8], 0.0f, 10.0f, 0.25f);
+        AddTuneFloat("Overheat braking", &heatTune.v[10], 0.0f, 1.0f, 0.1f);
+        AddTuneFloat("Overheat throttle", &heatTune.v[9], 0.0f, 1.0f, 0.1f);
+        AddTuneFloat("Overheat target speed", &heatTune.v[11], 0.0f, 180.0f, 5.0f);
+        AddTuneFloat("Nonboost slowdown", &heatTune.v[12], 0.0f, 10.0f, 0.25f);
     }
     if (ParseBooleanString("unlimited_turbo")) {
         heatTune.v[3] = 0.0f;
@@ -464,29 +464,29 @@ void fn_80181AFC(void) {
 }
 
 void fn_80181EAC(u8* p) {
-    f32 a = fn_80129DC4(4, 0.6f, 0.85f);
-    f32 b = fn_80129DC4(4, 0.05f, 0.25f);
-    f32 v = fn_802798E8(p);
+    f32 a = GetRandomFloatInRange(4, 0.6f, 0.85f);
+    f32 b = GetRandomFloatInRange(4, 0.05f, 0.25f);
+    f32 v = GetCarStateTime(p);
     if (v > a && v > b) {
-        fn_802799EC(p, v - b);
+        FadeCarStateColors(p, v - b);
     }
 }
 
-void fn_80181F30(void) {
+void InitCarBodyModule(void) {
     static bool firstInit = true;
     u32 flags = fn_801769CC()->type;
     lbl_8055E4F4 = (flags >> 19) & 1;
     lbl_8055E4D0 = 0;
-    fn_801BD694(8);
+    AllocMassLists(8);
     fn_801AFC28();
     lbl_8055E4D4 = 1;
-    fn_80181AFC();
+    RegisterCarBodyTunables();
     if (firstInit) {
         lbl_8055E4E0.a = 10.0f;
         lbl_8055E4E0.b = 2.0f;
     }
     firstInit = false;
-    fn_80204A1C("Enable Stalling", &lbl_8055A3AC);
+    AddTuneSwitch("Enable Stalling", &gEnableStalling);
     lbl_8055E4F6 = 0;
     fn_8018C50C();
 }
@@ -494,19 +494,19 @@ void fn_80181F30(void) {
 void fn_80181FC4(void) {
     fn_8018C510();
     fn_801AFC38();
-    fn_801BD790();
+    FreeMassList();
 }
 
 void fn_80181FEC(void) {
-    fn_801D1184();
-    fn_801D14EC();
+    CreateCarElemMgr();
+    CreateCarGearMgr();
 }
 
 }  // extern "C"
 
 CarBody::CarBody(void) {
     block.h40 = -1;
-    fn_801BD808();
+    AddMassListCar();
     lbl_804348E8[lbl_8055E4D0++] = this;
 }
 
@@ -542,9 +542,9 @@ public:
     virtual CbValueNode* FindChild(const char* name);  // 0x8
 };
 
-CbValueTable* fn_80131808(const char* name);
-void fn_80131818(CbValueTable* table);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
+CbValueTable* LoadValueTable(const char* name);
+void FreeValueTable(CbValueTable* table);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
 CarLayout* fn_802792E4(const char* car);  // carlayout.cpp
 s32 FindVehicleBlockById(s32);
 int fn_8027AA48(void);
@@ -552,20 +552,20 @@ void LoadCarChassisParams(CbSetup* setup, CbValueTable* table);
 void* FindOrAddTweakMultiplier(const char* model);
 void ApplyTweakMultipliers(CbSetup* setup, void* tune);
 void ApplyDamageFactor(s32 car, void* look);
-u8* fn_801B2EDC(s32 car, CarBody* body);
-void fn_801795D8(CarBody* p, s32 car);
-void fn_801BDA74(s32 car, u8* setup);
-void fn_801BEB30(s32 car, u8** out);
+u8* InitDeityCarSlot(s32 car, CarBody* body);
+void RegisterRaceCar(CarBody* p, s32 car);
+void ApplyCarSetupToPhysics(s32 car, u8* setup);
+void GetMassListCx(s32 car, u8** out);
 void fn_801836DC(CarBody* p, u8* desc);
 void InitializeCarDamage(CarBody* p, u8* desc);
-void fn_8018A654(CarBody* p, const u8* cfg);
-u8* fn_80209448(CarBody* p);
-u8* fn_80209D4C(CarBody* p);
-u8* fn_8020DE74(CarBody* p);
+void LoadCarBodyMesh(CarBody* p, const u8* cfg);
+u8* CreateEngineSound(CarBody* p);
+u8* CreateTireSound(CarBody* p);
+u8* CreateCarSound(CarBody* p);
 void fn_801D108C(s32 car);
 int ParseBooleanString(const char* name);
-void fn_802E30C8(const char* fmt, ...);
-void fn_80182DF4(CarBody* p, u8* desc);
+void DebugPrint(const char* fmt, ...);
+void BuildCarBodyCollision(CarBody* p, u8* desc);
 }  // extern "C"
 struct PlayerLook;
 struct BodyDesc;
@@ -609,8 +609,8 @@ void CarBody::Init(BodyDesc* d) {
     if (!fn_8027AA48()) {
         f328 = 0;
     }
-    fn_801345D8(path, 0x50, "%s.car/physics.val", ((char*)this + 0x234));
-    CbValueTable* table = fn_80131808(path);
+    SafeSprintf(path, 0x50, "%s.car/physics.val", ((char*)this + 0x234));
+    CbValueTable* table = LoadValueTable(path);
     CbValueNode* chassis = table->FindChild("Chassis");
     f5B4 = chassis->GetFloat("chase_camera_dist", 0.0f);
     f5B8 = chassis->GetFloat("chase_camera_height", 0.0f);
@@ -655,8 +655,8 @@ void CarBody::Init(BodyDesc* d) {
     cd->iy = setup.f08 / 0.042279866f;
     cd->iz = setup.f0C / 0.042279866f;
     RigidBody::Init(d);
-    ((u8*&)src) = fn_801B2EDC(index, this);
-    fn_801795D8(this, index);
+    ((u8*&)src) = InitDeityCarSlot(index, this);
+    RegisterRaceCar(this, index);
     f5AC = -(0.0254f * chassis->GetFloat("susp_y", 0.0f));
     f5B0 = setup.f128;
     f5A8 = 444.44446f;
@@ -664,7 +664,7 @@ void CarBody::Init(BodyDesc* d) {
         f5A8 = 0.44444445f * (f2C8 + chassis->GetFloat("speed_limiter", f5A8));
     } else if (!lbl_8055E4F7) {
         lbl_8055E4F7 = 1;
-        fn_802E30C8("%s", "CAR: Disabling speed limiter in zone mode.");
+        DebugPrint("%s", "CAR: Disabling speed limiter in zone mode.");
     }
     f5DC = chassis->GetFloat("gravity_boost", 0.0f);
     f5E0 = chassis->GetFloat("down_gravity_boost", f5DC);
@@ -678,27 +678,27 @@ void CarBody::Init(BodyDesc* d) {
     }
     *(CbSetup*)&setupA = setup;
     *(CbSetup*)&setupB = *(CbSetup*)&setupA;
-    fn_801BDA74(index, (u8*)&setupA);
+    ApplyCarSetupToPhysics(index, (u8*)&setupA);
     f32 (*points)[4] = 0;
-    fn_801BEB30(index, (u8**)&points);
+    GetMassListCx(index, (u8**)&points);
     for (int w = 0; w < 4; w++) {
         RVec3* d = (RVec3*)wheels[w].local;
         d->Set(points[w][0], points[w][1], points[w][2]);
     }
     fn_801836DC(this, (u8*)cd);
-    fn_80182DF4(this, (u8*)cd);
+    BuildCarBodyCollision(this, (u8*)cd);
     InitializeCarDamage(this, (u8*)cd);
-    fn_8018A654(this, (u8*)cd);
+    LoadCarBodyMesh(this, (u8*)cd);
     bool player = cd->kind == 'PCAR';
-    f257C = fn_80209448(this);
+    f257C = CreateEngineSound(this);
     if (player) {
-        f2580 = fn_80209D4C(this);
+        f2580 = CreateTireSound(this);
     } else {
         f2580 = 0;
     }
-    f2584 = fn_8020DE74(this);
+    f2584 = CreateCarSound(this);
     fn_801D108C(index);
-    fn_80131818(table);
+    FreeValueTable(table);
     u8 trees = 0;
     if (player && ParseBooleanString("player_destroys_trees")) {
         trees = 1;
@@ -713,11 +713,11 @@ void CarBody::Init(BodyDesc* d) {
 extern "C" {
 
 Corner* AllocateCornerFromPool(void);
-s32 fn_801E3004(s32 model, const char* name, s32 a);
-HVec* fn_801E3630(s32 joint);
-void fn_801E323C(s32 joint);
-void fn_802C7760(s32 model, f32* x0, f32* x1, f32* y0, f32* y1, f32* z0, f32* z1);
-void fn_801A0258(u8* grp, const HVec* c, const RVec3* mat, f32 r, f32 k, f32 d, f32 m, f32 im);
+s32 CreateJoint(s32 model, const char* name, s32 a);
+HVec* GetJointBaseOrigin(s32 joint);
+void FreeJoint(s32 joint);
+void GetModelBounds(s32 model, f32* x0, f32* x1, f32* y0, f32* y1, f32* z0, f32* z1);
+void AddSpherePart(u8* grp, const HVec* c, const RVec3* mat, f32 r, f32 k, f32 d, f32 m, f32 im);
 void fn_801A0444(u8* grp, u8* box);
 }  // extern "C"
 void* operator new(unsigned long n, const char* tag);
@@ -744,12 +744,12 @@ static inline void AddBodySphere(CarBody* p, HVec* rel, const RVec3& at, const R
     rel->x = at.x - p->offset.x;
     rel->y = at.y - p->offset.y;
     rel->z = at.z - p->offset.z;
-    fn_801A0258(p->f268, rel, mat, r, k, d, m, im);
+    AddSpherePart(p->f268, rel, mat, r, k, d, m, im);
 }
 
 // Builds the body's collision: two wheel contact corners at the "wheel" joint, then a group of twelve spheres
 // sized from the model's bounding box (front, middle and rear rows) and a box around the whole body.
-void fn_80182DF4(CarBody* p, u8* desc) {
+void BuildCarBodyCollision(CarBody* p, u8* desc) {
     HVec c;
     RVec3 rear;
     RVec3 mid;
@@ -767,10 +767,10 @@ void fn_80182DF4(CarBody* p, u8* desc) {
     f32 mass = 4938240000.0f;
     f32 invMass = 0.5f / mass;
     damp = 0.3f;
-    fn_802C7760(p->model, &minX, &maxX, &minY, &maxY, &minZ, &maxZ);
-    s32 wheel = fn_801E3004(p->model, "wheel", -1);
+    GetModelBounds(p->model, &minX, &maxX, &minY, &maxY, &minZ, &maxZ);
+    s32 wheel = CreateJoint(p->model, "wheel", -1);
     if (wheel) {
-        HVec* o = fn_801E3630(wheel);
+        HVec* o = GetJointBaseOrigin(wheel);
         {
             RVec3 pos;
             AddBodyCorner(p, &pos, o->x, maxY + p->offset.y + 0.1016f, o->z, 2.0f * stiff);
@@ -779,7 +779,7 @@ void fn_80182DF4(CarBody* p, u8* desc) {
             RVec3 pos;
             AddBodyCorner(p, &pos, -o->x, maxY + p->offset.y + 0.1016f, o->z, 2.0f * stiff);
         }
-        fn_801E323C(wheel);
+        FreeJoint(wheel);
     }
     minY = MaxF(minY, 0.2f);
     __memcpy(&c, &p->offset, sizeof(HVec));  // MWCC memcpy intrinsic (word copy); c stays a frame object above rear
@@ -1007,22 +1007,22 @@ struct CbSprings {
 };
 
 extern "C" {
-void fn_8018BE54(CarBody* p, f32 s);
+void SetCarBodyScale(CarBody* p, f32 s);
 void fn_8018B0D0(CarBody* p, u32 v);
 DeityCar* fn_801B2ED0(int id);
-void fn_801B8100(u8* pose, s32 car, s32 player);
+void InitCarStart(u8* pose, s32 car, s32 player);
 void fn_80189C64(CarBody* p);
-void fn_801BDA74(s32 id, u8* mass);
+void ApplyCarSetupToPhysics(s32 id, u8* mass);
 void RestoreDamageState(CarBody* p, CarState* q);
-int fn_801CF064(void);
-s32* fn_801E1F44(void);
+int IsReplayPlaying(void);
+s32* GetWeatherDef(void);
 void fn_8018F6F8(CarBody* p);
 
 // Puts the body back to its start state: clears the suspension/sway/damage state, the joints and the
 // wheels, re-places the car on its start pose and reapplies the tuned setup.
 void fn_801838C8(CarBody* p) {
     p->f5E4 = 0.0f;
-    fn_8018BE54(p, 1.0f);
+    SetCarBodyScale(p, 1.0f);
     p->f5EC = 0.0f;
     p->f5F0 = 1.0f;
     p->f26E4 = 0.0f;
@@ -1110,7 +1110,7 @@ void fn_801838C8(CarBody* p) {
     p->push.x = 0.0f;
     p->push.y = 0.0f;
     p->push.z = 0.0f;
-    fn_801BDA74(p->index, (u8*)&p->setupA);
+    ApplyCarSetupToPhysics(p->index, (u8*)&p->setupA);
     CbSprings* sp = (CbSprings*)p;
     for (int i = 0; i < 162; i++) {
         memset(&sp->pts[i], 0, sizeof(RVec3));
@@ -1169,12 +1169,12 @@ void fn_801838C8(CarBody* p) {
     }
     IdealFollower* f = fn_801B2ED0(p->index)->Ideal();
     f->il.mode = 0;
-    fn_801B8100((u8*)p + 0x274, p->index, p->f1F0);
+    InitCarStart((u8*)p + 0x274, p->index, p->f1F0);
     ((CbBodyV*)p)->SetPose((u8*)p + 0x274);
     f->ClearFlag();
-    RestoreDamageState(p, !fn_801CF064() ? &p->state : &p->saved);
+    RestoreDamageState(p, !IsReplayPlaying() ? &p->state : &p->saved);
     ((CbModel*)p->f268)->Reset();
-    if (*fn_801E1F44() == 1) {
+    if (*GetWeatherDef() == 1) {
         fn_8018F6F8(p);
     }
     p->f26CC = 1.0f;
@@ -1191,7 +1191,7 @@ void fn_801838C8(CarBody* p) {
 void CarBody::vf14(void) {
     if (f328) {
         SaveDamageState(this, &state);
-        fn_80279C00(f328, &state);
+        StoreCarState(f328, &state);
         if (fn_801769C4() == 2 && type != 'PCAR' && !(ident.b6C & 4)) {
             fn_80181EAC(f328);
             CopyCarStateBlock(f328, &state);
@@ -1351,14 +1351,14 @@ struct CbVec4 {
 
 extern "C" {
 void fn_80190E6C(void);
-int fn_801C5B60(void);
+int IsInterludePlaying(void);
 void fn_80196A9C(void);  // aicar.cpp defines it with an unused u8* parameter; retail's call here passes nothing
-void fn_801C56AC(void);
-void fn_801BEDA8(CbSolMass** m, CbSolContact** c, CbSolCross** x, CbSolCx** cx, s32* n);
-void fn_801BEDD4(void);
+void UpdateInterludeAiOrders(void);
+void GetMassListArrays(CbSolMass** m, CbSolContact** c, CbSolCross** x, CbSolCx** cx, s32* n);
+void PostUpdateAllCars(void);
 void fn_801BF1B4(void);
-SurfType* fn_801D04A8(int i);
-int fn_802B03C0(const f32* p);
+SurfType* GetSurfType(int i);
+int GetGroundSurfaceType(const f32* p);
 int fn_802B02C8(const RVec3* p);
 int fn_802BF4F0(void);
 f32 fn_802BF590(void);
@@ -1366,7 +1366,7 @@ void UpdateHingedParts(CarBody* p);
 u32 fn_8018B06C(CarBody* p);
 double asin(double x);
 double fmod(double x, double y);
-extern CarElem* lbl_8055E908;  // carelem.cpp: one per car
+extern CarElem* gCarElems;  // carelem.cpp: one per car
 }
 
 static inline f32 Clamp01(f32 x) {
@@ -1433,23 +1433,23 @@ static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
 int IsLoadingActive(void);
 
 extern "C" {
-void fn_801BEB1C(s32 id, CbSolContact** c);
+void GetCarContactSet(s32 id, CbSolContact** c);
 void fn_801796CC(int kind, void* data, int size);
 void fn_801796EC(int kind, void* data, int size);
-int fn_80129D18(int a, int b);
-f32 fn_80129DC4(int a, f32 lo, f32 hi);
-f32 fn_801E9FDC(s16* cell, f32 x, f32 z);
-int fn_802B04D4(const RVec3* p);
+int RandomInt(int a, int b);
+f32 GetRandomFloatInRange(int a, f32 lo, f32 hi);
+f32 GetGroundHeightKeepHint(s16* cell, f32 x, f32 z);
+int IsOverWater(const RVec3* p);
 f32 fn_80181A94(void);
-f32 fn_80181AC0(void);
+f32 GetLandingBoostTime(void);
 void AwardBetaCar(s32 id, int kind, f32 v);
-void fn_80161A38(int a, s32 id, int c);
+void TutorialEvent(int a, s32 id, int c);
 int fn_8018A100(CarBody* p);
-int fn_801E1048(s32 id);
+int IsCarInBoostArea(s32 id);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
 f32 fn_801DCF48(RVec3* n, f32 x, f32 z);
-void fn_802E30C8(const char* fmt, ...);
-extern s32 lbl_8055E3C4;
+void DebugPrint(const char* fmt, ...);
+extern s32 gPhysicsFrame;
 int fn_8014E708(s32 id);
 void fn_801DF074(int a, int b);
 f32 fn_801B8950(s32 id);
@@ -1502,7 +1502,7 @@ static inline f32 BodyMass(CarBody* cb) { return cb->mass; }
 // PROVISIONAL: named roll-blend factor ownership is unproven.
 static inline f32 RollGain(CarBody* cb, f32 a) { f32 m = BodyMass(cb); f32 b = Clamp01((cb->speed - 4.4444447f) / 8.888888f); f32 gain = LerpT(b, 0.0f, 1.0f); return gain * (m * 100.0f * 9.81f * 0.305f * a); }
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
-static inline f32 PhysicsTime() { return lbl_8055E3C8; }
+static inline f32 PhysicsTime() { return gPhysicsTime; }
 
 // PROVISIONAL: body-roll query name and by-value return ownership are unproven.
 static inline f32 BodyRollInput(CarBody* cb) { return cb->f2604; }
@@ -1519,7 +1519,7 @@ void fn_80183E7C(CarBody* p) {
     if (p->f25C0) {
         p->f25BC = lbl_8055E4E0.a;
     }
-    fn_801BEB1C(p->index, &sol);
+    GetCarContactSet(p->index, &sol);
     for (int i = 0; i < 4; i++) {
         CbWheel* w = &p->wheels[i];
         const CbSolVec& g = sol->v150[i];
@@ -1558,7 +1558,7 @@ void fn_80183E7C(CarBody* p) {
     }
     if (p->f2608 - p->f25E0 > 0.2f) {
         p->f2608 = 0.0f;
-        if (fn_80129D18(4, 10) < 3) {
+        if (RandomInt(4, 10) < 3) {
             ((CbFx*)p->f2584)->v1C();
             CbEvent ev;
             ev.id = p->index;
@@ -1697,8 +1697,8 @@ void fn_80183E7C(CarBody* p) {
         RVec3 ahead;
         RVec3 behind;
         CbProbe(&ahead, &behind, &p->mtx.pos, &p->vel, 0.5f, -2.0f);
-        ahead.y = fn_801E9FDC(p->hint, ahead.x, ahead.z);
-        behind.y = fn_801E9FDC(p->hint, behind.x, behind.z);
+        ahead.y = GetGroundHeightKeepHint(p->hint, ahead.x, ahead.z);
+        behind.y = GetGroundHeightKeepHint(p->hint, behind.x, behind.z);
         slope.x = ahead.x - behind.x;
         slope.y = ahead.y - behind.y;
         slope.z = ahead.z - behind.z;
@@ -1720,13 +1720,13 @@ void fn_80183E7C(CarBody* p) {
         if (hard && sink < landingTune.v[8]) {
             bad = 1;
         }
-        if (!fn_802B04D4(&p->mtx.pos)) {
+        if (!IsOverWater(&p->mtx.pos)) {
             if (ramp) {
                 if (tilt < 0.9f && p->f2618 > 0.5f) {
-                    if (!((f32)__fabs(lbl_8055E4F0) <= __float_epsilon[0])) {
+                    if (!((f32)__fabs(gBadLandingBounceTime) <= __float_epsilon[0])) {
                         ((CbFx*)p->f2584)->v24();
                     }
-                    p->f2590 = lbl_8055E4F0;
+                    p->f2590 = gBadLandingBounceTime;
                     AwardBetaCar(p->index, 2, 0.9f - tilt);
                 } else if (bad && !(!NearZero(p->f2690))) {
                     p->f259D = 0;
@@ -1734,18 +1734,18 @@ void fn_80183E7C(CarBody* p) {
                     f32 boost = landingTune.v[0];
                     b2 = p->f2618 * fn_80181A94();
                     // PROVISIONAL: named landing-gain value ownership is unproven.
-                    f32 landingGain = p->f2CC * fn_80181AC0();
+                    f32 landingGain = p->f2CC * GetLandingBoostTime();
                     b2 = landingGain + b2;
                     boost = MinF(b2, boost);
                     p->f258C = p->setupA.f74 * boost;
                     AwardBetaCar(p->index, 1, sink);
-                    fn_80161A38(2, p->index, 0);
+                    TutorialEvent(2, p->index, 0);
                     ((CbFx*)p->f2584)->v20();
                 } else {
                     ((CbFx*)p->f2584)->Land(sink);
                 }
             }
-            if (jump && fn_8018A100(p) && fn_801E1048(p->index)) {
+            if (jump && fn_8018A100(p) && IsCarInBoostArea(p->index)) {
                 AwardBetaCar(p->index, 0, 0.0f);
                 if (bad) {
                     AwardBetaCar(p->index, 1, sink);
@@ -1795,7 +1795,7 @@ void fn_80183E7C(CarBody* p) {
         NearZero(p->f2650)) {
         f32 stall = MinF(1.0f, 10.0f * p->f264C);
         const f32 inputPitch = p->f2600;
-        f32 pitch = inputPitch + 0.75f * stall * fn_80129DC4(4, -1.0f, 1.0f);
+        f32 pitch = inputPitch + 0.75f * stall * GetRandomFloatInRange(4, -1.0f, 1.0f);
         f32 roll = BodyRollInput(p);
         HVec fl = *(HVec*)&p->vel;
         fl.y = 0.0f;
@@ -1857,15 +1857,15 @@ void fn_80183E7C(CarBody* p) {
             fn_801796EC(13, &id, 4);
             ((CbFx*)p->f2584)->v28();
             AwardBetaCar(p->index, 6, 0.0f);
-            fn_80161A38(1, p->index, 0);
+            TutorialEvent(1, p->index, 0);
             KickUp(p, p->mass);
         }
-        f32 top = 0.44444445f * fn_80181A48(p);
+        f32 top = 0.44444445f * GetCarTopSpeed(p);
         p->f261C = MinF(p->f261C, 0.9f * top);
         f32 flat = sqrt(Sq(p->vel.x) + Sq(p->vel.z));
         int nosedive = 0;
         f32 dive = -p->f2600;
-        if (lbl_8055A3AC && p->type == 'PCAR' && dive > 0.0f && dive > 0.9f) {
+        if (gEnableStalling && p->type == 'PCAR' && dive > 0.0f && dive > 0.9f) {
             p->f264C = MinF(0.016683351f + stalled, 1.0f);
             dive = LerpT(Ramp(p->f264C, 0.5f, 1.0f), 0.9f, -0.5f);
             nosedive = 1;
@@ -1925,7 +1925,7 @@ void fn_80183E7C(CarBody* p) {
                 f.x = 0.0f;
                 f.z = 0.0f;
                 p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
-                fn_802E30C8("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", lbl_8055E3C4, push / 0.44444445f, floor / 0.44444445f);
+                DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / 0.44444445f, floor / 0.44444445f);
                 if ((f32)__fabs(p->f2688) <= __float_epsilon[0]) {
                     AwardBetaCar(p->index, 8, 0.0f);
                 }
@@ -1992,7 +1992,7 @@ void fn_80183E7C(CarBody* p) {
     if (fn_802BF4F0() && p->mtx.pos.y < 0.25f + fn_802BF590()) {
         deep = 1;
     }
-    if (p->f25C4 > 0.01f || (p->airborne > 0 && fn_802B04D4(&p->mtx.pos) && deep)) {
+    if (p->f25C4 > 0.01f || (p->airborne > 0 && IsOverWater(&p->mtx.pos) && deep)) {
         if ((f32)__fabs(p->f25C4) <= __float_epsilon[0]) {
             ((CbFx*)p->f2584)->v30();
             if (NearZero(p->f2690)) {
@@ -2277,7 +2277,7 @@ void fn_80183E7C(CarBody* p) {
 }  // extern "C"
 
 void CarBody::vf5C(void) {
-    fn_8018A8A8(this); }
+    UpdateFlappingParts(this); }
 
 
 extern "C" {
@@ -2329,7 +2329,7 @@ static inline void CbMotion(u8* car, const RVec3& vel, const RVec3& avel, f32 ox
     ((CarBody*)car)->push.z = CbSub(((CarBody*)car)->accel.z, o.z);
 }
 
-void fn_80186DE8(void) {
+void StepCarBodies(void) {
     CbSolMass* mass;
     CbSolContact* contact;
     CbSolCross* cross;
@@ -2337,13 +2337,13 @@ void fn_80186DE8(void) {
     s32 n;
     s32 i;
     fn_80190E6C();
-    if (fn_801C5B60() == 0) {
+    if (IsInterludePlaying() == 0) {
         fn_80196A9C();
     }
-    fn_801C56AC();
-    fn_801B83A0()->sC8();
+    UpdateInterludeAiOrders();
+    GetGameMode()->sC8();
     n = 0;
-    fn_801BEDA8(&mass, &contact, &cross, &cx, &n);
+    GetMassListArrays(&mass, &contact, &cross, &cx, &n);
     for (i = 0; i < n; i++) {
         CarBody* car;
         car = lbl_804348E8[i];
@@ -2381,7 +2381,7 @@ void fn_80186DE8(void) {
         SolSet(&m->vel, car->vel.x, car->vel.y, car->vel.z);
         SolSet(&m->avel, car->avel.x, car->avel.y, car->avel.z);
     }
-    fn_801BEDD4();
+    PostUpdateAllCars();
     for (i = 0; i < n; i++) {
         CbSolMass* m;
         f32 lim;
@@ -2421,7 +2421,7 @@ void fn_80186DE8(void) {
         }
         f32 wet;
         f32 hb;
-        st = fn_801D04A8(surf);
+        st = GetSurfType(surf);
         f32 bk;
         if (!NearZero(car->f2650)) {
             wet = LerpT(Ramp(4.0f - car->f2650, 0.25f, 0.5f), 0.1f, 1.0f);
@@ -2434,7 +2434,7 @@ void fn_80186DE8(void) {
         f32 gas;
         f32 steerK;
         landing = 0;
-        if (lbl_8055E3C8 - car->f26DC < 0.5f && car->speed < 8.888889f) {
+        if (gPhysicsTime - car->f26DC < 0.5f && car->speed < 8.888889f) {
             landing = 1;
         }
         if (car->airborne >= 3 && !landing) {
@@ -2449,7 +2449,7 @@ void fn_80186DE8(void) {
             force[1] = car->vel.y * drag;
             force[2] = car->vel.z * drag;
             fn_801769CC();
-            f32 top = 0.44444445f * fn_80181A48(car);
+            f32 top = 0.44444445f * GetCarTopSpeed(car);
             if (CarHot(car) && car->speed < top && car->f25E4 < 0.1f &&
                 (s32)fn_8018B06C(car) > 0) {
                 f32 weightScale = 9.81f * fn_80181A14(car);
@@ -2596,8 +2596,8 @@ void fn_80186DE8(void) {
                 grounded++;
                 w->comp = d > 0.0f ? d : 0.0f;
                 int sid = e->surface[j];
-                w->groundH = fn_802B03C0(w->plane.ground);
-                w->sound = fn_801D04A8(sid)->sound;
+                w->groundH = GetGroundSurfaceType(w->plane.ground);
+                w->sound = GetSurfType(sid)->sound;
             } else {
                 w->comp = 0.0f;
             }
@@ -2612,8 +2612,8 @@ void fn_80186DE8(void) {
         }
         ds = MaxF(ds, -lim);
         car->f25F0 = car->f25F0 + ds;
-        water = (f32*)&lbl_8055E918[i];
-        f32* ground = &lbl_8055E908[i].f0;
+        water = (f32*)&gCarGears[i];
+        f32* ground = &gCarElems[i].f0;
         throttle = Clamp01(CbAdd(car->f25E0, water[1]));
         if (!(fn_801769CC()->type & 0x4000) && !NearZero(car->f2690)) {
             throttle = 0.0f;
@@ -2693,7 +2693,7 @@ void fn_80186DE8(void) {
             boosting = 0;
         }
         if (boosting && CarOnGas(car)) {
-            vmax = 0.44444445f * fn_80181A48(car) - 4.4444447f;
+            vmax = 0.44444445f * GetCarTopSpeed(car) - 4.4444447f;
         }
         vmax += 0.44444445f * Mul(lbl_8055E4E8[0], car->f5EC);
         off = fn_802B02C8(&car->mtx.pos);
@@ -2702,9 +2702,9 @@ void fn_80186DE8(void) {
             wet2 = 1;
         }
         if (wet2) {
-            vmax = vmax * lbl_8055A3A8;
+            vmax = vmax * gWaterSpeedFactor;
         } else if (off) {
-            vmax = vmax * lbl_8055A3A4;
+            vmax = vmax * gOffroadSpeedFactor;
         }
         if (car->speed > vmax && brake > 0.5f && U32(car, 0x10) == 'PCAR') {
             out = 1.0f - 0.225f * (car->speed - vmax);
@@ -2840,9 +2840,9 @@ extern "C" {
 
 
 
-extern f32 lbl_8055E460;  // render interpolation factor between the last two physics steps
-extern s32 lbl_8055E3C4;  // frame counter
-void fn_8018DA5C(CarBody* p, u8* m);
+extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps
+extern s32 gPhysicsFrame;  // frame counter
+void UpdateCarDamageModel(CarBody* p, u8* m);
 u32 fn_8018B06C(CarBody* p);
 void fn_8018A9F0(CarBody* p, u8* m);
 double sqrt(double);
@@ -2865,10 +2865,10 @@ void CarBody::vf28(u8* buf) {
     u8* m = buf + this->a8;
     memset(m, 0, 0xFA8);
     SnapPose* pose = (SnapPose*)(buf + this->a8);
-    if ((f32)__fabs(lbl_8055E460 - 1.0f) <= __float_epsilon[0]) {
+    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         *pose = *(SnapPose*)&this->world;
     } else {
-        LerpSnapshotMatrix(&tmp, (const SnapPose*)&this->prev, (const SnapPose*)&this->world, lbl_8055E460);
+        LerpSnapshotMatrix(&tmp, (const SnapPose*)&this->prev, (const SnapPose*)&this->world, gPhysicsTickAlpha);
         *pose = tmp;
     }
     ((CarDrawState*)pose)->hint = *(s16*)&this->hint;
@@ -2892,7 +2892,7 @@ void CarBody::vf28(u8* buf) {
     ((CarDrawState*)m)->f48 = fn_8018B06C(this);
     ((CarDrawState*)m)->f50 = 100.0f;
     if (lbl_8055E4F5 && this->nAdded == 0) {
-        ((CarDrawState*)m)->blink = (lbl_8055E3C4 & 4) ? 0.0f : 1.0f;
+        ((CarDrawState*)m)->blink = (gPhysicsFrame & 4) ? 0.0f : 1.0f;
     } else {
         ((CarDrawState*)m)->blink = 1.0f;
     }
@@ -2937,7 +2937,7 @@ void CarBody::vf28(u8* buf) {
         b.y = b.y + ((CbWheel*)w)->prevSlip;
         HVec c;
         const f32& priorX = b.x;
-        const f32 tWheel = lbl_8055E460;
+        const f32 tWheel = gPhysicsTickAlpha;
         const f32 wheelZ = LerpT(tWheel, b.z, a.z);
         const f32 wheelY = LerpT(tWheel, b.y, a.y);
         const f32 wheelX = LerpT(tWheel, priorX, a.x);
@@ -2958,7 +2958,7 @@ void CarBody::vf28(u8* buf) {
         ((CarDrawWheel*)o)->steer = ((CbWheel*)w)->steer;
         ((CarDrawWheel*)o)->v18 = ((CbWheel*)w)->v18;
         ((CarDrawWheel*)o)->load = ((CbWheel*)w)->load;
-        ((CarDrawWheel*)o)->spin = ((CbWheel*)w)->spin + 0.016683351f * (((CbWheel*)w)->load * (lbl_8055E460 - 1.0f));
+        ((CarDrawWheel*)o)->spin = ((CbWheel*)w)->spin + 0.016683351f * (((CbWheel*)w)->load * (gPhysicsTickAlpha - 1.0f));
         ((CarDrawWheel*)o)->comp = ((CbWheel*)w)->comp;
         ((CarDrawWheel*)o)->nRight = ((CbWheel*)w)->plane.nRight;
         ((CarDrawWheel*)o)->nFwd = ((CbWheel*)w)->plane.nFwd;
@@ -2979,7 +2979,7 @@ void CarBody::vf28(u8* buf) {
     ((CarDrawState*)m)->f2CC = this->f26CC;
     ((CarDrawState*)m)->f2D0 = this->f5E4;
     ((CarDrawState*)m)->f2D8 = this->f26D4;
-    fn_8018DA5C(this, m);
+    UpdateCarDamageModel(this, m);
     if (sink > 0.01f) {
         ((CarDrawState*)m)->pose.pos.v[0] = ((CarDrawState*)m)->pose.pos.v[0] + ((CarDrawState*)m)->pose.rot.m[3] * sink;
         ((CarDrawState*)m)->pose.pos.v[1] = ((CarDrawState*)m)->pose.pos.v[1] + ((CarDrawState*)m)->pose.rot.m[4] * sink;
@@ -3018,7 +3018,7 @@ struct HFrame {
 };
 
 
-void fn_8018E3EC(CarBody* p, const HVec* imp, const HVec* at, int a, s32 id, int kind, u8* other, int c);
+void ApplyCarImpactDamage(CarBody* p, const HVec* imp, const HVec* at, int a, s32 id, int kind, u8* other, int c);
 
 // Collision response: scales the impulse `imp` at the world point `at` by the mass ratio of the two cars
 // for a car-on-car hit (and drops it when this car is the heavier one hit from the front), by the body
@@ -3130,7 +3130,7 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, cons
             li.y = Dot3(hit.x, fr.rot.rows1.x, hit.y, fr.rot.rows1.y, hit.z, fr.rot.rows1.z);
             li.z = Dot3(hit.x, fr.rot.rows2.x, hit.y, fr.rot.rows2.y, hit.z, fr.rot.rows2.z);
         }
-        fn_8018E3EC(p, &li, &lp, 0, otherId, kind, other, c);
+        ApplyCarImpactDamage(p, &li, &lp, 0, otherId, kind, other, c);
     }
 }
 
@@ -3141,7 +3141,7 @@ int fn_80189BDC(CarBody* p) {
             return 0;
         }
     }
-    return fn_801B83A0()->sCC(p->index);
+    return GetGameMode()->sCC(p->index);
 }
 
 
@@ -3206,10 +3206,10 @@ static inline void PlaceRotate(RVec3* out, const RVec3* v, const RMtx* m) {
 }
 
 f32 fn_801E9DD0(s16* surface, f32 x, f32 z);
-void fn_801BE400(s32 car, RMtx* frame, f32 a);
-void fn_801B30C0(s32 car, s32 reset, void* start);
+void ResetMassListCar(s32 car, RMtx* frame, f32 a);
+void ResetCarLineFollowers(s32 car, s32 reset, void* start);
 void StartCameraTransition(CarBody* car);
-void fn_8018A750(CarBody* p);
+void BuildSpringSystem(CarBody* p);
 
 // Puts the car down at `s` (a frame for the body origin, the velocity at 0x30, the start point at
 // 0x3C and the surface at 0x40) at rest: clears the impulses, wheel loads and gear state.
@@ -3260,10 +3260,10 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
     p->push.z = 0.0f;
     *p->hint = ((BodyState*)s)->hint;
     fn_801E9DD0(p->hint, frame.pos.x, frame.pos.z);
-    lbl_8055E918[p->index].Clear(p->index);
+    gCarGears[p->index].Clear(p->index);
     f32 speed = p->f25CC;
-    fn_801BE400(p->index, &frame, speed);
-    fn_801B30C0(p->index, 0, (void*)((BodyState*)s)->a3C);
+    ResetMassListCar(p->index, &frame, speed);
+    ResetCarLineFollowers(p->index, 0, (void*)((BodyState*)s)->a3C);
     for (int i = 0; i < p->nAdded; i++) {
         ShapeAt(p, i)->Reset();
     }
@@ -3271,7 +3271,7 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
         p->wheels[w].load = 0.0f;
         p->wheels[w].comp = 0.0f;
     }
-    fn_8018A750(p);
+    BuildSpringSystem(p);
     p->f2638 = 0;
     p->f2628 = 0.0f;
     p->f262C = 0.0f;
@@ -3283,7 +3283,7 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
 // CollShape::vf48 (empty; slot 0x48 of the sphcoll shape tables), by its linker name: carbody only forward-declares CollShape.
 extern "C" void vf48__9CollShapeFv(void) {}
 
-void fn_8018A08C(CarBody* p) { p->f26D8 = lbl_8055E3C8; }
+void fn_8018A08C(CarBody* p) { p->f26D8 = gPhysicsTime; }
 
 void fn_8018A098(CarBody* p, f32 t) {
     p->f259D = 1;
@@ -3294,7 +3294,7 @@ void fn_8018A098(CarBody* p, f32 t) {
 int fn_8018A100(CarBody* p) { return p->f2618 > driveTune.v[1]; }
 
 void fn_8018A120(CarBody* p) {
-    if (!fn_801B2F2C(p->index)) {
+    if (!IsCarFinished(p->index)) {
         p->f25BC = lbl_8055E4E0.a;
         ((VR*)p->f2584)->v38();
     }
@@ -3307,26 +3307,26 @@ void fn_8018A174(CarBody* p) { p->f2650 = 4.0f; }
 
 
 
-extern CarElem* lbl_8055E908;  // carelem.cpp: one per car
+extern CarElem* gCarElems;  // carelem.cpp: one per car
 
 extern "C" {
 void RestoreDamageState(CarBody* p, CarState* q);
 void fn_8018AF04(CarBody* p);
-void fn_802E30C8(const char* fmt, ...);
-void fn_801BDA74(s32 id, u8* mass);
+void DebugPrint(const char* fmt, ...);
+void ApplyCarSetupToPhysics(s32 id, u8* mass);
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
 /* Helper name unproven: unused, so MWCC drops it but keeps its string. */
 static void KickReport(int id, f32 mph, f32 terr) {
-    fn_802E30C8("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", id, mph, terr);
+    DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", id, mph, terr);
 }
 
-void fn_8018A180(CarBody* p) {
+void ApplyCarSetup(CarBody* p) {
     if (p->f328) {
         CopyCarStateBlock(p->f328, &p->state);
         RestoreDamageState(p, &p->state);
         if (p->state.x298 < 9 && p->src->Held()) {
-            fn_802E30C8("car: unimpairing car %d", p->index);
+            DebugPrint("car: unimpairing car %d", p->index);
             p->src->Release();
             fn_8018AF04(p);
         }
@@ -3339,9 +3339,9 @@ void fn_8018A180(CarBody* p) {
                              p->setupA.f0C / 0.042279866f);
     p->mass = p->setupA.mass;
     p->invMass = 1.0f / p->setupA.mass;
-    fn_801BDA74(p->index, (u8*)&p->setupA);
-    lbl_8055E908[p->index].Fetch(p->index);
-    lbl_8055E918[p->index].Fetch(p->index);
+    ApplyCarSetupToPhysics(p->index, (u8*)&p->setupA);
+    gCarElems[p->index].Fetch(p->index);
+    gCarGears[p->index].Fetch(p->index);
 }
 
 
@@ -3352,7 +3352,7 @@ struct TuneSink {
 
 
 // Registers the body's tunables (mass, moments, power, geometry, springs, damping, tires) with a tuning menu.
-void fn_8018A2C0(CarBody* p, TuneSink* t) {
+void AddCarTuningEntries(CarBody* p, TuneSink* t) {
     u8* body = (u8*)p + 0x32C;
     const char* m = " m";
     const char* kg = " kg";
@@ -3380,18 +3380,18 @@ void fn_8018A2C0(CarBody* p, TuneSink* t) {
     t->Add("Tire Slip", body + 0x114, "", 0.1f, 6.0f, 0.1f);
 }
 
-void fn_8018A654(CarBody* p, const u8* cfg) {
+void LoadCarBodyMesh(CarBody* p, const u8* cfg) {
     if (((CarDesc*)cfg)->part[0]) {
         CarMesh* m = LoadCarMesh((const char*)cfg + 0xEC);
         p->mesh = m;
         if (m->nVerts > 0) {
-            p->f26C4 = (u8*)fn_801C1C1C(m);
+            p->f26C4 = (u8*)CreatePSysObjFromDesc(m);
         } else {
             p->f26C4 = 0;
         }
         s32 n = p->mesh->nAerials;
         if (n > 0) {
-            p->f26C8 = (u8*)fn_801C1BA4(n * 2, n, n);
+            p->f26C8 = (u8*)CreatePSysObj(n * 2, n, n);
         } else {
             p->f26C8 = 0;
         }
@@ -3404,10 +3404,10 @@ void fn_8018A654(CarBody* p, const u8* cfg) {
 
 void fn_8018A6F4(CarBody* p) {
     if (p->f26C8) {
-        fn_801C1C7C(p->f26C8);
+        DeletePSysObj(p->f26C8);
     }
     if (p->f26C4) {
-        fn_801C1C7C(p->f26C4);
+        DeletePSysObj(p->f26C4);
     }
     if (p->mesh) {
         fn_801D21B4(p->mesh);
@@ -3441,7 +3441,7 @@ struct SprPin {
 };
 
 extern "C" {
-void fn_801C1CBC(u8* sys, int nv, const SprVert* v, int ne, const SprEdge* e, int np, const SprPin* pins);
+void InitPSys(u8* sys, int nv, const SprVert* v, int ne, const SprEdge* e, int np, const SprPin* pins);
 void fn_801C2170(u8* sys, const CarMesh* desc, void* owner);
 }
 
@@ -3449,7 +3449,7 @@ void fn_801C2170(u8* sys, const CarMesh* desc, void* owner);
 extern "C" {
 
 // Builds the body's spring system: per attachment point a pinned particle and a free one, joined by an edge.
-void fn_8018A750(CarBody* p) {
+void BuildSpringSystem(CarBody* p) {
     if (p->f26C4) {
         fn_801C2170(p->f26C4, p->mesh, (u8*)&p->world);
     }
@@ -3477,7 +3477,7 @@ void fn_8018A750(CarBody* p) {
             pins[i].mtx = (u8*)&p->world;
             pins[i].at = 0;
         }
-        fn_801C1CBC(p->f26C8, nv, verts, n, edges, ne, pins);
+        InitPSys(p->f26C8, nv, verts, n, edges, ne, pins);
     }
 }
 
@@ -3486,28 +3486,28 @@ void fn_8018A750(CarBody* p) {
 #include <math.h>
 extern "C" {
 double fmod(double x, double y);
-void fn_801C27D8(u8* sim, RVec3* gravity, RVec3* up, RVec3* force, RVec3* torque);
+void StepPSysWithForce(u8* sim, RVec3* gravity, RVec3* up, RVec3* force, RVec3* torque);
 
 // Feeds the flapping parts (flags/aerials at 0x26C4/0x26C8) their wind and motion input.
-void fn_8018A8A8(CarBody* p) {
+void UpdateFlappingParts(CarBody* p) {
     RVec3 gravity(0.0f, -10000.0f, 0.0f);
     RVec3 up(0.0f, 1.0f, 0.0f);
     RVec3 zero(0.0f, 0.0f, 0.0f);
     if (p->f26C4) {
-        f32 t = lbl_8055E3C8;
+        f32 t = gPhysicsTime;
         RVec3 wind(1681.65f * (fmodf(t, 0.16f) - 0.08f), 1954.35f * (fmodf(t, 0.14f) - 0.07f),
                   1363.5f * (fmodf(t, 0.2f) - 0.1f));
-        fn_801C27D8(p->f26C4, &gravity, &up, &wind, &zero);
+        StepPSysWithForce(p->f26C4, &gravity, &up, &wind, &zero);
     }
     if (p->f26C8) {
         RVec3 v;
         Scale(&v, &p->vel, -227.25f);
-        fn_801C27D8(p->f26C8, &gravity, &up, &v, &zero);
+        StepPSysWithForce(p->f26C8, &gravity, &up, &v, &zero);
     }
 }
 
-void fn_801C2BDC(u8* sim, s32* n, RVec3** pos, RVec3** old);
-void fn_801BEB30(s32 car, u8** out);
+void GetPSysParticles(u8* sim, s32* n, RVec3** pos, RVec3** old);
+void GetMassListCx(s32 car, u8** out);
 
 
 // v in the frame's own space.
@@ -3530,7 +3530,7 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         RVec3* pos = 0;
         RVec3* old = 0;
         s32 n = 0;
-        fn_801C2BDC(p->f26C4, &n, &pos, &old);
+        GetPSysParticles(p->f26C4, &n, &pos, &old);
         for (int i = 0; i < p->mesh->count; i++) {
             CarMesh* d = p->mesh;
             const RMtx& world = p->world;
@@ -3541,7 +3541,7 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         RVec3* pos = 0;
         RVec3* old = 0;
         s32 n = 0;
-        fn_801C2BDC(p->f26C8, &n, &pos, &old);
+        GetPSysParticles(p->f26C8, &n, &pos, &old);
         for (int i = 0; i < p->mesh->nAerials; i++) {
             CarMesh* d = p->mesh;
             const RMtx& world = p->world;
@@ -3549,7 +3549,7 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         }
     }
     CbSolCross* x = 0;
-    fn_801BEB30(p->index, (u8**)&x);
+    GetMassListCx(p->index, (u8**)&x);
     CbVec4 h(x->v70);
     for (int i = 0; i < sizeof(h) / sizeof(f32); i++) {
         f32 y = p->f5AC + (((CarDrawState*)m)->wheels[i].pos[1] + h[i]);
@@ -3571,11 +3571,11 @@ void fn_8018ADC4(CarBody* p, f32 v) { p->f25E8 = v; }
 
 void fn_8018ADCC(CarBody* p, f32 v) { p->f25EC = v; }
 
-void fn_8018ADD4(CarBody* p, s32 v) { lbl_8055E918[p->index].request = v; }
+void fn_8018ADD4(CarBody* p, s32 v) { gCarGears[p->index].request = v; }
 
-void fn_8018ADEC(CarBody* p) { lbl_8055E918[p->index].request = -10; }
+void fn_8018ADEC(CarBody* p) { gCarGears[p->index].request = -10; }
 
-void fn_8018AE08(CarBody* p) { lbl_8055E918[p->index].request = -10; }
+void fn_8018AE08(CarBody* p) { gCarGears[p->index].request = -10; }
 
 void fn_8018AE24(CarBody* p, u8 v) { p->f260D = v; }
 
@@ -3631,12 +3631,12 @@ static inline void SetVec4(u8* d, CVec4 v) {
 }
 
 extern "C" {
-int fn_801CF064(void);
-s32* fn_801E1F44(void);
-void fn_801BEB30(s32 car, u8** out);
+int IsReplayPlaying(void);
+s32* GetWeatherDef(void);
+void GetMassListCx(s32 car, u8** out);
 void fn_8018F6F8(CarBody* p);
 
-// Puts the car back in one piece: restores the saved damage state (the alternate copy when fn_801CF064 says so),
+// Puts the car back in one piece: restores the saved damage state (the alternate copy when IsReplayPlaying says so),
 // clears the wheels' detached flags and resets the matching cross-link state.
 // Clears a wheel's detached flag and returns its saved load. /* Helper name unproven */
 static inline f32 CbReattach(CbWheel* w) {
@@ -3644,13 +3644,13 @@ static inline f32 CbReattach(CbWheel* w) {
     return w->v3C;
 }
 void fn_8018AF04(CarBody* p) {
-    RestoreDamageState(p, !fn_801CF064() ? &p->state : &p->saved);
+    RestoreDamageState(p, !IsReplayPlaying() ? &p->state : &p->saved);
     CVec4 load;
     for (int i = 0; i < 4; i++) {
         (&load.x)[i] = CbReattach(&p->wheels[i]);
     }
     u8* x;
-    fn_801BEB30(p->index, &x);
+    GetMassListCx(p->index, &x);
     SetVec4(x + 0x70, load);
     SetVec4(x + 0x130, CVec4(0.0f, 0.0f, 0.0f, 0.0f));
     SetVec4(x + 0x140, CVec4(0.0f, 0.0f, 0.0f, 0.0f));
@@ -3658,7 +3658,7 @@ void fn_8018AF04(CarBody* p) {
         p->f26B0 = -1;
     }
     p->f1E40 = 0;
-    if (*fn_801E1F44() == 1) {
+    if (*GetWeatherDef() == 1) {
         fn_8018F6F8(p);
     }
     p->f2650 = 0.0f;
@@ -3666,15 +3666,15 @@ void fn_8018AF04(CarBody* p) {
     p->f25C4 = 0.0f;
 }
 
-u32 fn_8018B06C(CarBody* p) { return lbl_8055E918[p->index].gear; }
+u32 fn_8018B06C(CarBody* p) { return gCarGears[p->index].gear; }
 
-u32 fn_8018B084(CarBody* p) { return lbl_8055E918[p->index].count; }
+u32 fn_8018B084(CarBody* p) { return gCarGears[p->index].count; }
 
 }  // extern "C"
 
 void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
     RigidBody::OnHit(a, b, c, d);
-    f26DC = lbl_8055E3C8;
+    f26DC = gPhysicsTime;
 }
 
 extern "C" {
@@ -3797,7 +3797,7 @@ void vf30__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const CbPacket* 
         c += 5;
         q += 5;
     }
-    CarGear* rec = &lbl_8055E918[p->index];
+    CarGear* rec = &gCarGears[p->index];
     rec->gear = cur->gear;
     rec->request = cur->gear;
     p->f2678 = cur->w40;
@@ -3823,7 +3823,7 @@ static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
 }
 
 extern "C" {
-s32 fn_801363A0(u8* seg, u8* pos);
+s32 GetAbsoluteIlpos(u8* seg, u8* pos);
 
 // Writes the car's state into a network/replay packet: engine and control values, then per wheel
 // (steer angle, suspension, spin, slip) and its contact flags.
@@ -3841,12 +3841,12 @@ s32 CarBody::vf34(RPacket* pk_) {
     const int variation = (int)(0.5f + Lerp(0.0f, 255.0f, k));
     pk->boost = variation;
     u8* seg = (u8*)this->src->Ideal();
-    pk->w40 = fn_801363A0(seg, seg + 4);
+    pk->w40 = GetAbsoluteIlpos(seg, seg + 4);
     if (pk->boost == 0) {
         pk->boost = 1;
     }
     pk->flags = this->a4;
-    pk->gear = lbl_8055E918[this->index].gear;
+    pk->gear = gCarGears[this->index].gear;
     u8* w = ((u8*)this) + 0x23AC;
     u8* out = pk->wheel[0];
     for (int i = 0; i < 4; i++) {
@@ -3884,18 +3884,18 @@ void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* b
     m[10] = z;
     m[11] = z;
     if (f26C4) {
-        fn_801C2BF8(f26C4, mtx);
+        DrawPSysSticks(f26C4, mtx);
     }
 }
 
 extern "C" {
 
-void fn_8018BE54(CarBody* p, f32 s) {
+void SetCarBodyScale(CarBody* p, f32 s) {
     if ((f32)__fabs(p->f5E4 - s) <= __float_epsilon[0]) {
         return;
     }
     p->f5E4 = s;
-    fn_801A1474(p->f268, p->f5E4);
+    ScaleSphereGroup(p->f268, p->f5E4);
     f32 k = p->f5E4;
     f32 k2 = k * k;
     p->setupA.f04 = p->setupB.f04 * k2;
@@ -3909,7 +3909,7 @@ void fn_8018BE54(CarBody* p, f32 s) {
     p->setupA.wheels[1].height = k * p->setupB.wheels[1].height;
     p->setupA.wheels[2].height = k * p->setupB.wheels[2].height;
     p->setupA.wheels[3].height = k * p->setupB.wheels[3].height;
-    fn_8018A180(p);
+    ApplyCarSetup(p);
 }
 
 void fn_8018BF44(u32* p) { *p = 0x0FF807FF; }

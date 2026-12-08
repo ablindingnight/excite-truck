@@ -8,7 +8,7 @@ void* operator new[](size_t size, const char* tag);
 extern "C" {
 s32 fn_802CAC28(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
 }
 
@@ -36,48 +36,48 @@ void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 }
 
-s32 lbl_8055CB68 = -2;  // fence texture
+s32 gFencePoleTexture = -2;  // fence texture
 
 ModuleTag lbl_8055F828;
 UnkStaticFFFF lbl_8055F830;
-Fence* lbl_8055F834;
+Fence* gChainLinkFences;
 
 extern "C" {
 
-int fn_802A0944(const Fence* e) {
+int HandleFenceEvent(const Fence* e) {
     int i;
     if (e->type != 1) {
         i = e->id;
     } else {
         i = 63 - e->id;
     }
-    lbl_8055F834[i] = *e;
+    gChainLinkFences[i] = *e;
     return sizeof(Fence);
 }
 
 void InitializeFenceArray(void) {
-    lbl_8055F834 = new ("chainlink") Fence[64];
+    gChainLinkFences = new ("chainlink") Fence[64];
     for (int i = 0; i < 64; i++) {
-        lbl_8055F834[i].count = 0;
+        gChainLinkFences[i].count = 0;
     }
-    lbl_8055CB68 = fn_802CAC28("fencepol.tex", 0);
-    RegisterEventHandler(fn_802A0944, 6);
+    gFencePoleTexture = fn_802CAC28("fencepol.tex", 0);
+    RegisterEventHandler(HandleFenceEvent, 6);
 }
 
 void CleanupFenceResources(void) {
-    EventUnInstallHandler(fn_802A0944);
-    gxForgetTexture(lbl_8055CB68);
-    lbl_8055CB68 = -2;
-    delete[] lbl_8055F834;
-    lbl_8055F834 = 0;
+    EventUnInstallHandler(HandleFenceEvent);
+    gxForgetTexture(gFencePoleTexture);
+    gFencePoleTexture = -2;
+    delete[] gChainLinkFences;
+    gChainLinkFences = 0;
 }
 
 void fn_802A0B50(void) {}
 
-void fn_802A0B54(void) {
-    fn_802C8BD0(lbl_8055CB68);
+void DrawFences(void) {
+    BeginTexturedDrawWorld(gFencePoleTexture);
     for (int i = 0; i < 64; i++) {
-        Fence* f = &lbl_8055F834[i];
+        Fence* f = &gChainLinkFences[i];
         if (f->count > 1) {
             u16 idx[32];
             FenceVtx v[12];

@@ -6,8 +6,8 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int sprintf(char* buf, const char* fmt, ...);
-s32 fn_802E2C20(void);                         // milliseconds
-int fn_802ECC10(void);                         // keys locked
+s32 GetMilliseconds(void);                         // milliseconds
+int IsHomeButtonActive(void);                         // keys locked
 void TakeScreenshot(const char* name, int full);  // save screenshot
 }
 
@@ -23,12 +23,12 @@ struct KeyState {
 };
 
 ModuleTag lbl_8055FF48;
-u16 lbl_8055FF50[4];   // queued keys
+u16 gKeyQueue[4];   // queued keys
 u8 lbl_8055FF58;       // state valid
 u16 lbl_8055FF5A;      // last key read
 s32 lbl_8055FF5C;      // time of the last key
 u16 lbl_8055FF60;      // previous key
-s32 lbl_8055FF64;      // screenshot number
+s32 gScreenshotNumber;      // screenshot number
 s32 lbl_8055D1C0[2] = {-1, 0};  // device channel
 KeyState lbl_804FC3B0;
 u16 lbl_804FC418[0x20];  // key history
@@ -41,7 +41,7 @@ void fn_802E4A2C(void);
 
 void fn_802E46AC(void) {}
 
-void fn_802E46B0(void) {
+void KeyboardInit(void) {
     lbl_8055FF5C = 0;
     ClearInputBuffer();
     lbl_8055D1C0[0] = -1;
@@ -52,23 +52,23 @@ void fn_802E46E4(void) { lbl_8055D1C0[0] = -1; }
 
 int HandleScreenshotInput(void) {
     fn_802E4A2C();
-    u16 k = lbl_8055FF50[0];
+    u16 k = gKeyQueue[0];
     lbl_8055FF5A = k;
     u32 code = k & ~0xF000;
     if (code) {
         for (int i = 0; i < 3; i++) {
-            lbl_8055FF50[i] = lbl_8055FF50[i + 1];
+            gKeyQueue[i] = gKeyQueue[i + 1];
         }
-        lbl_8055FF50[3] = 0;
+        gKeyQueue[3] = 0;
     }
     u16 key = code;
     // Written with &&: an || folds into a range check; retail has two compares.
     if (!(key != 0x17A && key != 0x17B)) {
         if (lbl_8055FF60 == 0x112) {
             char name[0x20];
-            sprintf(name, "shot%02d.tga", lbl_8055FF64);
+            sprintf(name, "shot%02d.tga", gScreenshotNumber);
             TakeScreenshot(name, key == 0x17B);
-            lbl_8055FF64++;
+            gScreenshotNumber++;
             key = 0;
         }
     }
@@ -78,37 +78,37 @@ int HandleScreenshotInput(void) {
     return key;
 }
 
-int fn_802E47B8(void) {
+int IsKeyWaiting(void) {
     fn_802E4A2C();
-    return lbl_8055FF50[0] != 0;
+    return gKeyQueue[0] != 0;
 }
 
-void ClearInputBuffer(void) { memset(lbl_8055FF50, 0, sizeof(lbl_8055FF50)); }
+void ClearInputBuffer(void) { memset(gKeyQueue, 0, sizeof(gKeyQueue)); }
 
 int fn_802E47F8(int) { return 0; }
 
 void fn_802E4800(u16 key) {
-    if (fn_802ECC10()) {
+    if (IsHomeButtonActive()) {
         return;
     }
-    lbl_8055FF5C = fn_802E2C20();
+    lbl_8055FF5C = GetMilliseconds();
     for (int i = 0; i < 0x1F; i++) {
         lbl_804FC418[i] = lbl_804FC418[i + 1];
     }
     lbl_804FC418[0x1F] = key & 0xFFF;
     for (int i = 0; i < 4; i++) {
-        if (lbl_8055FF50[i] == 0) {
-            lbl_8055FF50[i] = key;
+        if (gKeyQueue[i] == 0) {
+            gKeyQueue[i] = key;
             return;
         }
     }
     for (int i = 0; i < 3; i++) {
-        lbl_8055FF50[i] = lbl_8055FF50[i + 1];
+        gKeyQueue[i] = gKeyQueue[i + 1];
     }
-    lbl_8055FF50[3] = key;
+    gKeyQueue[3] = key;
 }
 
-int fn_802E499C(const u16* seq) {
+int MatchKeySequence(const u16* seq) {
     const u16* p = seq;
     int n = 0;
     while (*p != 0) {
@@ -125,9 +125,9 @@ int fn_802E499C(const u16* seq) {
     return 1;
 }
 
-u32 fn_802E4A10(void) { return (lbl_8055FF5A >> 12) & 0xF; }
+u32 GetLastKeyChannel(void) { return (lbl_8055FF5A >> 12) & 0xF; }
 
-int fn_802E4A1C(int key) { return lbl_804FC458[key]; }
+int IsKeyDown(int key) { return lbl_804FC458[key]; }
 
 void fn_802E4A2C(void) {
     if (lbl_8055D1C0[0] >= 0) {
@@ -135,7 +135,7 @@ void fn_802E4A2C(void) {
     }
 }
 
-int fn_802E4A60(KeyState* out) {
+int ReadKeyState(KeyState* out) {
     if (lbl_8055FF58) {
         *out = lbl_804FC3B0;
         return 1;

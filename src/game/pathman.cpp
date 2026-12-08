@@ -19,25 +19,25 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 char* strstr(const char* s, const char* sub);
 int sscanf(const char* s, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_8013B490(const char* fmt, ...);  // console print
-PathFile* fn_801D9CC4(const char* name);
+PathFile* LoadPathFile(const char* name);
 void fn_801D9F24(PathFile* f);
-void fn_801D9F84(PathFollower* p, PathFile* f);
-int fn_801D9FC4(PathFollower* p, const char* name);
-RecPath* fn_801DA03C(PathFollower* p, int i);
-int fn_801DA064(PathFollower* p, const char* name);
-void fn_801DA0EC(PathFollower* p, f32 dt);
-void fn_801DA198(PathFollower* p, f32 t);
-int fn_801DA294(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel);
-int fn_801DA648(PathFollower* p);
-int fn_801DA688(PathFollower* p);
-f32 fn_801DA6B8(PathFollower* p);
-f32 fn_801DD88C(f32 x, f32 z);  // ground height
-f32 fn_801EA0E8(f32 x, f32 z);  // ground height
+void InitializePathFollower(PathFollower* p, PathFile* f);
+int PathFileHasPath(PathFollower* p, const char* name);
+RecPath* GetFollowerPath(PathFollower* p, int i);
+int SelectPathByName(PathFollower* p, const char* name);
+void StepPathFollower(PathFollower* p, f32 dt);
+void SetPathFollowerTime(PathFollower* p, f32 t);
+int EvalPathFollower(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel);
+int IsPathFollowerAtEnd(PathFollower* p);
+int IsPathFollowerAtStart(PathFollower* p);
+f32 GetPathFollowerLength(PathFollower* p);
+f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
+f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 void AttachEffectEmitter(const char* name, void* obj);
-void fn_801D0DDC(class Updatable* u);  // register
-void fn_801D0DFC(class Updatable* u);  // unregister
+void RegisterUpdatable(class Updatable* u);  // register
+void DecrementUpdatableCount(class Updatable* u);  // unregister
 }
 
 void* operator new(size_t size, const char* tag);
@@ -49,8 +49,8 @@ void* operator new[](size_t size, const char* tag);
 // game/updatable.h's Updatable as retail's pathman saw it: its inline destructor is retail's weak __dt__9UpdatableFv here.
 class Updatable {
 public:
-    Updatable(void) { fn_801D0DDC(this); }
-    virtual ~Updatable(void) { fn_801D0DFC(this); }
+    Updatable(void) { RegisterUpdatable(this); }
+    virtual ~Updatable(void) { DecrementUpdatableCount(this); }
     virtual void vf0C(void) = 0;
     virtual void vf10(void) = 0;
     virtual void vf14(void) = 0;
@@ -141,12 +141,12 @@ void RegisterPathClient(void* obj, const char* name, const char* file) {
     SafeStrCopy(c->name, name, 0x10);
     c->obj = obj;
     c->follower = new ("node") PathFollower();
-    c->file = fn_801D9CC4(file);
-    fn_801D9F84(c->follower, c->file);
+    c->file = LoadPathFile(file);
+    InitializePathFollower(c->follower, c->file);
     c->loop = 0;
     i = 0;
     for (;;) {
-        RecPath* p = fn_801DA03C(c->follower, i++);
+        RecPath* p = GetFollowerPath(c->follower, i++);
         if (!p) {
             break;
         }
@@ -162,7 +162,7 @@ void RegisterPathClient(void* obj, const char* name, const char* file) {
     c->grounded = 0;
     if (c->grounded) {
         Vec pos = {0.0f, 0.0f, 0.0f};
-        c->groundOffset = pos.y - fn_801DD88C(pos.x, pos.z);
+        c->groundOffset = pos.y - GetUndeformedGroundHeight(pos.x, pos.z);
     } else {
         c->groundOffset = 0.0f;
     }
@@ -186,14 +186,14 @@ static inline int FindMatchingClients(PathMan* m, PathClient** found, const char
     any = strcmp(object, "*") == 0;
     c = m->clients;
     for (i = 0; i < m->count; c++, i++) {
-        if ((any || strcmp(c->name, object) == 0) && fn_801D9FC4(c->follower, path)) {
+        if ((any || strcmp(c->name, object) == 0) && PathFileHasPath(c->follower, path)) {
             found[n++] = c;
         }
     }
     return n;
 }
 
-PathMover* fn_801DA8C8(const char* object, const char* path) {
+PathMover* CreatePathGroup(const char* object, const char* path) {
     PathMan* m = lbl_8055E984;
     PathClient* found[0x200];
     const int n = FindMatchingClients(m, found, object, path);
@@ -213,7 +213,7 @@ inline PathGroup::~PathGroup(void) { delete[] data; }
 inline f32 PathGroup::Length(void) {
     f32 r = 0.0f;
     for (int i = 0; i < count; i++) {
-        r = MaxF(r, fn_801DA6B8(data[i]->follower));
+        r = MaxF(r, GetPathFollowerLength(data[i]->follower));
     }
     return r;
 }
@@ -231,12 +231,12 @@ inline void PathGroup::Start(f32 speed) {
     for (int i = 0; i < count; i++) {
         PathClient* c = data[i];
         if (c->active) {
-            fn_802E30C8("pathman: client %d already active (%s)", i, name);
+            DebugPrint("pathman: client %d already active (%s)", i, name);
         }
         c->active = 1;
         c->speed = speed;
-        fn_801DA064(c->follower, name);
-        fn_801DA198(c->follower, t);
+        SelectPathByName(c->follower, name);
+        SetPathFollowerTime(c->follower, t);
     }
 }
 
@@ -251,7 +251,7 @@ inline int PathGroup::Done(void) {
 
 inline void PathGroup::Reset(void) {
     for (int i = 0; i < count; i++) {
-        fn_801DA198(data[i]->follower, 0.0f);
+        SetPathFollowerTime(data[i]->follower, 0.0f);
     }
 }
 
@@ -272,7 +272,7 @@ inline void PathMan::vf10(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
         c->active = c->loop;
-        fn_801DA198(c->follower, 0.0f);
+        SetPathFollowerTime(c->follower, 0.0f);
     }
 }
 
@@ -281,12 +281,12 @@ inline void PathMan::vf14(void) {
         PathClient* c = &clients[i];
         if (c->active || c->grounded) {
             if (c->active) {
-                fn_801DA0EC(c->follower, 0.016683352f * c->speed);
+                StepPathFollower(c->follower, 0.016683352f * c->speed);
             }
             PlainValMatrix mtx;
             V3 vel;
             V3 spin;
-            if (fn_801DA294(c->follower, &mtx, &vel, &spin)) {
+            if (EvalPathFollower(c->follower, &mtx, &vel, &spin)) {
                 vel.x *= 59.94f;
                 vel.y *= 59.94f;
                 vel.z *= 59.94f;
@@ -294,22 +294,22 @@ inline void PathMan::vf14(void) {
                 spin.y *= 59.94f;
                 spin.z *= 59.94f;
                 if (c->grounded) {
-                    mtx.origin.y = fn_801EA0E8(mtx.origin.x, mtx.origin.z) + c->groundOffset;
+                    mtx.origin.y = GetGroundHeightNoHint(mtx.origin.x, mtx.origin.z) + c->groundOffset;
                 }
                 ((RigidBody*)c->obj)->SetState((const RMtx*)&mtx, (const RVec3*)&vel, (const RVec3*)&spin);
             } else if (!lbl_8055E980) {
                 lbl_8055E980 = 1;
-                fn_802E30C8("%s", "pathman: would have used uninitialized memory before");
+                DebugPrint("%s", "pathman: would have used uninitialized memory before");
             }
             if (c->speed >= 0.0f) {
-                if (fn_801DA648(c->follower)) {
+                if (IsPathFollowerAtEnd(c->follower)) {
                     if (c->loop) {
-                        fn_801DA198(c->follower, 0.0f);
+                        SetPathFollowerTime(c->follower, 0.0f);
                     } else {
                         c->active = 0;
                     }
                 }
-            } else if (fn_801DA688(c->follower) && !c->loop) {
+            } else if (IsPathFollowerAtStart(c->follower) && !c->loop) {
                 c->active = 0;
             }
         }
@@ -322,8 +322,8 @@ static inline int Trigger(PathMan* m, const char* object, const char* path) {
     int found = 0;
     for (int i = 0; i < m->count; i++) {
         PathClient* c = &m->clients[i];
-        if ((any || strcmp(c->name, object) == 0) && fn_801DA064(c->follower, path)) {
-            fn_801DA198(c->follower, 0.0f);
+        if ((any || strcmp(c->name, object) == 0) && SelectPathByName(c->follower, path)) {
+            SetPathFollowerTime(c->follower, 0.0f);
             c->active = 1;
             found = 1;
             c->speed = 1.0f;

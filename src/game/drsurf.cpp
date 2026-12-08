@@ -35,9 +35,9 @@ static inline void SetXYZ(T* v, f32 x, f32 y, f32 z) { /* Helper name unproven *
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 void fn_802E317C(const char* fmt, ...);  // fatal
-void fn_802E30C8(const char* fmt, ...);  // warning print
-void* fn_802CFF64(u32 size);              // frame allocation
-void fn_801282EC(int align);
+void DebugPrint(const char* fmt, ...);  // warning print
+void* AllocDynData(u32 size);              // frame allocation
+void SetMemAlignment(int align);
 int fn_802DAC64(void);
 void fn_802D0E48(int pass);
 void fn_802D2614(void);
@@ -152,7 +152,7 @@ struct FatMesh {
     void* p;
 };
 
-extern Mat3 lbl_804C5650[1];
+extern Mat3 gGxPositionMatrix[1];
 extern PlainValMatrix lbl_804C5690;
 extern PlainValMatrix lbl_804C56C0;
 extern V3 lbl_804C56F0;
@@ -177,11 +177,11 @@ f32 lbl_8055FDE0;   // shadow extrusion
 u8 lbl_8055FDE4;    // mirrored
 u32 lbl_8055FDE8;   // bound vertex format
 u8 lbl_8055FDEC;
-s32 lbl_8055FDF0;   // cached formats
-u8* lbl_8055FDF4;   // format DL buffer
-u8* lbl_8055FDF8;   // format DL cursor
+s32 gVertexFormatCount;   // cached formats
+u8* gVertexFormatDLBuffer;   // format DL buffer
+u8* gVertexFormatDLCursor;   // format DL cursor
 u8 lbl_8055FDFC;
-s32 lbl_8055FE00;   // y-morph vertices
+s32 gYMorphVertexCount;   // y-morph vertices
 
 
 template <class Position>
@@ -250,32 +250,32 @@ static inline void Skin2(const SkinVtx* v, V3* out, int n) {
 
 extern "C" {
 
-void fn_802D3F34(Surf* s) {
+void DrawSurfClr16Tex(Surf* s) {
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
     GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
     GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D3F98(Surf* s) {
+void DrawSurfClr32Tex(Surf* s) {
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
     GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)4);
     GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D3FFC(Surf* s) {
+void DrawSurfTwoTex(Surf* s) {
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
     GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
     GXSetArray((GXAttr)0xE, (const void*)s->attr, (u8)4);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D4060(Surf* s) {
+void DrawSkinnedSurfTwoTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         Skin2(v, out, n);
         GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
@@ -285,33 +285,33 @@ void fn_802D4060(Surf* s) {
     }
 }
 
-void fn_802D41C8(Surf* s) {
+void DrawSurfNrmTex(Surf* s) {
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
     GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
     GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D422C(Surf* s) {
+void DrawSurfTex(Surf* s) {
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
     GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D4280(Surf* s) {
+void DrawUnskinnedSurfNrmTex(Surf* s) {
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0x10);
     GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
     GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D42E4(Surf* s) {
+void DrawSkinnedSurfNrmTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (!out) {
-        fn_802D4280(s);
+        DrawUnskinnedSurfNrmTex(s);
         return;
     }
     Skin2(v, out, n);
@@ -321,11 +321,11 @@ void fn_802D42E4(Surf* s) {
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D4458(Surf* s) {
+void DrawSkinnedSurfClrTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         Skin2(v, out, n);
         GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
@@ -335,11 +335,11 @@ void fn_802D4458(Surf* s) {
     }
 }
 
-void fn_802D45C0(Surf* s) {
+void DrawDirectionalSurf(Surf* s) {
     DirVtx* v;
     int n = s->nverts;
     v = (DirVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         if (!Queue(&lbl_804CEC3C, n, v, out)) {
             V3* o = out;
@@ -377,11 +377,11 @@ static inline void ApplyMorph(V3* o, const V3& p, const MorphVtx* v) { /* Helper
     o->z = o->z + b.z * wb;
 }
 
-void fn_802D479C(Surf* s) {
+void DrawMorphSurf(Surf* s) {
     MorphVtx* v;
     int n = s->nverts;
     v = (MorphVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         MorphVtx* m = v;
         V3* o = out;
@@ -403,12 +403,12 @@ static inline f32 MorphHeight(const f32& y, f32 a, f32 u, f32 b, f32 w) {
     return y + a * u + b * w;
 }
 
-void fn_802D4988(Surf* s) {
+void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
     PSVECDistance((const Vec*)&lbl_804C56C0.origin, (const Vec*)v);
     int n = s->nverts;
-    lbl_8055FE00 += n;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    gYMorphVertexCount += n;
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         if (!Queue(&lbl_804D2C40, n, v, out)) {
             YMorphVtx* m = v;
@@ -482,11 +482,11 @@ static inline void SkinMorphVertex(V3* o, const SkinMorphVtx* v) {
 
 }
 
-void fn_802D4C44(Surf* s) {
+void DrawSkinMorphSurf(Surf* s) {
     SkinMorphVtx* v;
     int n = s->nverts;
     v = (SkinMorphVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         V3* o = out;
         for (int i = n; i > 0; i--) {
@@ -526,11 +526,11 @@ static inline void SkinYMorphVertex(V3* o, const SkinYMorphVtx* v) { /* Helper n
     ApplySkinYMorph(o, p, v);
 }
 
-void fn_802D4ECC(Surf* s) {
+void DrawSkinYMorphSurf(Surf* s) {
     SkinYMorphVtx* v;
     int n = s->nverts;
     v = (SkinYMorphVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         V3* o = out;
         for (int i = n; i > 0; i--) {
@@ -545,11 +545,11 @@ void fn_802D4ECC(Surf* s) {
     }
 }
 
-void fn_802D50B4(Surf* s) {
+void DrawDirYMorphSurf(Surf* s) {
     DirYMorphVtx* v;
     int n = s->nverts;
     v = (DirYMorphVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         if (!Queue(&lbl_804D6C44, n, v, out)) {
             V3* o = out;
@@ -584,7 +584,7 @@ void fn_802D50B4(Surf* s) {
     }
 }
 
-void fn_802D5270(Surf* s) {
+void DrawMatrixSkinnedSurf(Surf* s) {
     int n;
     const SkinVtx* position;  // Position address used by the transform overlap check.
     V3* out;
@@ -592,7 +592,7 @@ void fn_802D5270(Surf* s) {
     V3* o;
     const SkinVtx* v = (const SkinVtx*)s->verts;
     n = s->nverts;
-    out = (V3*)fn_802CFF64(0xC * n);
+    out = (V3*)AllocDynData(0xC * n);
     if (out) {
         position = v;
         o = out;
@@ -631,19 +631,19 @@ void fn_802D5270(Surf* s) {
     }
 }
 
-void fn_802D5680(Surf* s) {
+void DrawUnskinnedSurfNrm(Surf* s) {
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0x10);
     GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D56D4(Surf* s) {
+void DrawSkinnedSurfNrm(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (!out) {
-        fn_802D5680(s);
+        DrawUnskinnedSurfNrm(s);
         return;
     }
     Skin2(v, out, n);
@@ -652,12 +652,12 @@ void fn_802D56D4(Surf* s) {
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D5838(Surf* s) {
+void DrawShadowVolumeSurf(Surf* s) {
     V3* o;
     V3* p = (V3*)s->verts;
     V3* nrm = (V3*)s->attr;
     int n = s->nverts;
-    V3* out = (V3*)fn_802CFF64(n * 0xC);
+    V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         V3 l;
         const V3* dir = fn_802D2D04();
@@ -694,9 +694,9 @@ void fn_802D5ACC(Surf* s) {
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
     GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
     GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    PSMTXTransApply((const f32 (*)[4])(lbl_804C5650), (f32 (*)[4])(m), s->off0, 0.0f, 0.0f);
+    PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), (f32 (*)[4])(m), s->off0, 0.0f, 0.0f);
     GXLoadPosMtxImm((const f32 (*)[4])(m), (u32)3);
-    PSMTXTransApply((const f32 (*)[4])(lbl_804C5650), (f32 (*)[4])(m), s->off1, 0.0f, 0.0f);
+    PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), (f32 (*)[4])(m), s->off1, 0.0f, 0.0f);
     GXLoadPosMtxImm((const f32 (*)[4])(m), (u32)6);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
     lbl_8055FD19 = 1;
@@ -712,7 +712,7 @@ union FogColor {
     } f;
 };
 
-// Helper name unproven: the body of fn_802D5B8C once its two buffers exist (the target numbers n, col and uv above
+// Helper name unproven: the body of DrawDistanceFadedSurface once its two buffers exist (the target numbers n, col and uv above
 // the surface parameter, as arguments of an inline are).
 static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
     int i;
@@ -765,17 +765,17 @@ static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D5B8C(Surf* s) {
+void DrawDistanceFadedSurface(Surf* s) {
     int n = s->nverts;
-    u32* col = (u32*)fn_802CFF64(n * 4);
-    f32* uv = (f32*)fn_802CFF64(n * 8);
+    u32* col = (u32*)AllocDynData(n * 4);
+    f32* uv = (f32*)AllocDynData(n * 8);
     if (!col || !uv) {
         return;
     }
     SurfFog(n, col, uv, s);
 }
 
-void fn_802D5DE8(u32 fmt) {
+void SetSurfVertexDesc(u32 fmt) {
     GXVtxDescList list[27];
     memset(list, 0, sizeof(list));
     GXVtxDescList* p = list;
@@ -835,7 +835,7 @@ void fn_802D5DE8(u32 fmt) {
     GXSetVtxDescv((const GXVtxDescList*)list);
 }
 
-void fn_802D5F88(const Surf* s) {
+void ApplySurfVertexDesc(const Surf* s) {
     u32 key = s->vfmt & ~0x300000;
     u32 b = s->b9;
     if (key != lbl_8055FDE8) {
@@ -846,76 +846,76 @@ void fn_802D5F88(const Surf* s) {
 }
 
 void fn_802D5FE4(Surf* s) {
-    fn_802D5F88(s);
+    ApplySurfVertexDesc(s);
     switch (s->fmt) {
     case 0xA:
-        fn_802D41C8(s);
+        DrawSurfNrmTex(s);
         break;
     case 0xE:
         if (fn_802DAC64()) {
-            fn_802D4280(s);
+            DrawUnskinnedSurfNrmTex(s);
         } else {
-            fn_802D42E4(s);
+            DrawSkinnedSurfNrmTex(s);
         }
         break;
     case 0x13:
-        fn_802D4458(s);
+        DrawSkinnedSurfClrTex(s);
         break;
     case 0x1A:
-        fn_802D45C0(s);
+        DrawDirectionalSurf(s);
         break;
     case 0x1B:
-        fn_802D50B4(s);
+        DrawDirYMorphSurf(s);
         break;
     case 0xF:
-        fn_802D5270(s);
+        DrawMatrixSkinnedSurf(s);
         break;
     case 0xB:
-        fn_802D3F34(s);
+        DrawSurfClr16Tex(s);
         break;
     case 0x1C:
-        fn_802D3F98(s);
+        DrawSurfClr32Tex(s);
         break;
     case 0xC:
-        fn_802D3FFC(s);
+        DrawSurfTwoTex(s);
         break;
     case 0xD:
-        fn_802D4060(s);
+        DrawSkinnedSurfTwoTex(s);
         break;
     case 0x10:
     case 0x12:
         if (fn_802DAC64()) {
-            fn_802D5680(s);
+            DrawUnskinnedSurfNrm(s);
         } else {
-            fn_802D56D4(s);
+            DrawSkinnedSurfNrm(s);
         }
         break;
     case 0x11:
-        fn_802D5838(s);
+        DrawShadowVolumeSurf(s);
         break;
     case 0x14:
         fn_802D5ACC(s);
         break;
     case 0x15:
-        fn_802D479C(s);
+        DrawMorphSurf(s);
         break;
     case 0x18:
-        fn_802D4988(s);
+        DrawYMorphSurf(s);
         break;
     case 0x16:
-        fn_802D4C44(s);
+        DrawSkinMorphSurf(s);
         break;
     case 0x19:
-        fn_802D4ECC(s);
+        DrawSkinYMorphSurf(s);
         break;
     case 0x17:
-        fn_802D5B8C(s);
+        DrawDistanceFadedSurface(s);
         break;
     case 0x1D:
         fn_802E317C("drgc/surf: Can't draw VF_DXL_NMATRIX_LMSURF conventionally.");
         break;
     case 0x1E:
-        fn_802D422C(s);
+        DrawSurfTex(s);
         break;
     default:
         fn_802E317C("drDrawSurface (DL): unhandled vertex fmt %d", s->fmt);
@@ -930,7 +930,7 @@ void fn_802D6170(Surf* s) {
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
-void fn_802D61BC(Surf* s) {
+void SetSurfRenderState(Surf* s) {
     lbl_8055FD25 = (s->flags >> 3) & 1;
     lbl_804C5700.env = (s->flags >> 4) & 1;
     lbl_804C5700.mode = 6;
@@ -965,7 +965,7 @@ void fn_802D61BC(Surf* s) {
     fn_802D2B0C();
 }
 
-Surf* fn_802D62E4(Surf* s) {
+Surf* CheckSurfaceMagic(Surf* s) {
     if (s->magic == 'NDL2') {
         return s;
     }
@@ -977,11 +977,11 @@ static inline u32 SurfVFmt(const Surf* s) {
     return s->vfmt;
 }
 
-void fn_802D62FC(const Surf* s, void** dl, u32* size) {
+void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     u32 key = SurfVFmt(s);
     DLEntry* e = lbl_804CA438;
     const u8 b = s->b9;
-    for (int i = lbl_8055FDF0; i > 0; i--) {
+    for (int i = gVertexFormatCount; i > 0; i--) {
         if (e->key == key && e->b == b) {
             *dl = e->dl;
             *size = e->size;
@@ -989,20 +989,20 @@ void fn_802D62FC(const Surf* s, void** dl, u32* size) {
         }
         e++;
     }
-    e = &lbl_804CA438[lbl_8055FDF0++];
+    e = &lbl_804CA438[gVertexFormatCount++];
     e->key = key;
     e->b = b;
-    GXBeginDisplayList((void*)lbl_8055FDF8, (u32)(lbl_8055FDF4 + 0x4000 - lbl_8055FDF8));
-    fn_802D5DE8(key);
+    GXBeginDisplayList((void*)gVertexFormatDLCursor, (u32)(gVertexFormatDLBuffer + 0x4000 - gVertexFormatDLCursor));
+    SetSurfVertexDesc(key);
     u32 n = GXEndDisplayList();
-    e->dl = lbl_8055FDF8;
+    e->dl = gVertexFormatDLCursor;
     e->size = n;
-    lbl_8055FDF8 += n;
+    gVertexFormatDLCursor += n;
     *dl = e->dl;
     *size = e->size;
 }
 
-void fn_802D657C(u32* p, u32 base);
+void RelocatePointer(u32* p, u32 base);
 
 static inline void SwapHeader(u8* const& b) {
     SwapWordRef(b + 0x1C);
@@ -1070,21 +1070,21 @@ static void PortHostOrderSurf(Surf* s) {
 }
 #endif
 
-void fn_802D63FC(Surf* s, u32 base) {  // one surface: header swap, file offsets to pointers, format DL
+void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file offsets to pointers, format DL
     SwapHeader((u8*)s);
-    fn_802D657C((u32*)&s->verts, base);
-    fn_802D657C((u32*)&s->attr, base);
-    fn_802D657C((u32*)&s->uv, base);
+    RelocatePointer((u32*)&s->verts, base);
+    RelocatePointer((u32*)&s->attr, base);
+    RelocatePointer((u32*)&s->uv, base);
 #ifndef __MWERKS__
     PortHostOrderSurf(s);  // PORT: CPU-read vertex arrays to host byte order
 #endif
     u32 size;
-    fn_802D62FC(s, &s->fmtDL, &size);
+    GetSurfVertexDescList(s, &s->fmtDL, &size);
     size >>= 5;
     s->dlBlocks = size;
 }
 
-void fn_802D657C(u32* p, u32 base) {
+void RelocatePointer(u32* p, u32 base) {
     if (*p) {
         *p += base;
     }
@@ -1097,7 +1097,7 @@ struct SurfVert {
     f32 w;       // offset 0xC
 };
 
-void fn_802D6594(u8* s) {
+void SwapSurfaceFacingData(u8* s) {
     u8 a = s[0x34];
     u8* p = s + 0x38;
     u8 b = s[0x35];
@@ -1123,13 +1123,13 @@ void fn_802D6594(u8* s) {
 // Vertex format 0x1A: colour-facing surfaces (0x13 ones are converted to it below).
 enum SurfFmt { SURF_FMT_FACING = 0x1A };
 
-void fn_802D65F8(Surf* s, u32 base, const char* name) {
-    fn_802D63FC(s, base);
+void FixupVertexSurf(Surf* s, u32 base, const char* name) {
+    FixupSurfaceHeader(s, base);
     SwapWordRef((u8*)s + 0x2C);
     SwapWordRef((u8*)s + 0x30);
-    fn_802D657C((u32*)&s->dl, base);
+    RelocatePointer((u32*)&s->dl, base);
     if ((SurfFmt)s->fmt == SURF_FMT_FACING) {
-        fn_802D6594((u8*)s);
+        SwapSurfaceFacingData((u8*)s);
     }
     if (s->fmt == 0x13) {
         u8* v = (u8*)s->verts;
@@ -1180,22 +1180,22 @@ void fn_802D65F8(Surf* s, u32 base, const char* name) {
     }
 }
 
-void fn_802D6C68(void);
+void ResetVertexFormatState(void);
 
-void fn_802D6810(void) {
-    lbl_8055FDF0 = 0;
-    fn_801282EC(0x20);
-    lbl_8055FDF8 = lbl_8055FDF4 = new ("vertex_format_dl_buf") u8[0x4000];
-    DCInvalidateRange((const void*)lbl_8055FDF4, (u32)0x4000);
-    fn_802D6C68();
+void InitVertexFormats(void) {
+    gVertexFormatCount = 0;
+    SetMemAlignment(0x20);
+    gVertexFormatDLCursor = gVertexFormatDLBuffer = new ("vertex_format_dl_buf") u8[0x4000];
+    DCInvalidateRange((const void*)gVertexFormatDLBuffer, (u32)0x4000);
+    ResetVertexFormatState();
 }
 
-void fn_802D6860(void) {
-    fn_802E30C8("dr: vertex format dl took %d bytes for %d formats", lbl_8055FDF8 - lbl_8055FDF4, lbl_8055FDF0);
-    delete[] lbl_8055FDF4;
-    lbl_8055FDF4 = 0;
-    lbl_8055FDF8 = 0;
-    fn_802E30C8("total ymorph verts = %d", lbl_8055FE00);
+void ShutdownVertexFormats(void) {
+    DebugPrint("dr: vertex format dl took %d bytes for %d formats", gVertexFormatDLCursor - gVertexFormatDLBuffer, gVertexFormatCount);
+    delete[] gVertexFormatDLBuffer;
+    gVertexFormatDLBuffer = 0;
+    gVertexFormatDLCursor = 0;
+    DebugPrint("total ymorph verts = %d", gYMorphVertexCount);
 }
 
 // ColPos: valvec3.h's ValVec3.
@@ -1205,7 +1205,7 @@ struct ColVtx {
     f32 u, v;     // offset 0x10
 };
 
-void fn_802D68C4(ColVtx* __restrict verts, int unused, u16* __restrict idx, int n) {
+void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict idx, int n) {
     lbl_8055FD25 = 0;
     lbl_804C5700.env = 0;
     lbl_804C5700.mode = 0;
@@ -1235,11 +1235,11 @@ void fn_802D68C4(ColVtx* __restrict verts, int unused, u16* __restrict idx, int 
         WGPIPE.f = v.u;
         WGPIPE.f = v.v;
     }
-    fn_802D6C68();
+    ResetVertexFormatState();
 }
 
-void fn_802D6B08(Surf* s) {
-    fn_802D61BC(s);
+void DrawSurfWithState(Surf* s) {
+    SetSurfRenderState(s);
     if (lbl_8055FD1C & 8) {
         fn_802D6170(s);
     } else {
@@ -1247,17 +1247,17 @@ void fn_802D6B08(Surf* s) {
     }
 }
 
-void fn_802D6B54(Surf* s) { fn_802D5F88(fn_802D62E4(s)); }
+void fn_802D6B54(Surf* s) { ApplySurfVertexDesc(CheckSurfaceMagic(s)); }
 
 void fn_802D6B78(Surf* s) { fn_802D5FE4(s); }
 
 void fn_802D6B7C(Surf* s) { fn_802D6170(s); }
 
-void fn_802D6B80(Surf* s, u32 base, const char* name) {
+void FixupSurf(Surf* s, u32 base, const char* name) {
     SwapWordRef((u8*)s);
-    Surf* t = fn_802D62E4(s);
+    Surf* t = CheckSurfaceMagic(s);
     if (t) {
-        fn_802D65F8(t, base, name);
+        FixupVertexSurf(t, base, name);
     } else {
         char type[5];
         *(u32*)type = s->magic;
@@ -1271,11 +1271,11 @@ void fn_802D6C44(void*) {}
 
 void fn_802D6C48(void*) {}
 
-void fn_802D6C4C(f32 x) { lbl_8055FDE0 = x; }
+void SetShadowExtrusion(f32 x) { lbl_8055FDE0 = x; }
 
-void fn_802D6C54(int i, f32 w) { lbl_804CA308[i] = w; }
+void SetMorphWeight(int i, f32 w) { lbl_804CA308[i] = w; }
 
-void fn_802D6C68(void) {
+void ResetVertexFormatState(void) {
     lbl_8055FDE8 = 0;
     lbl_8055FDEC = 0;
 }
@@ -1290,7 +1290,7 @@ static inline void SetGQR6(void) {
 #define LC_BUF(i) ((u8*)0xE0000000 + ((i) << 13))
 
 // Helper name unproven: skins one two-bone deform job. Each vertex indexes the job's source and destination (the
-// target reloads both every time). The job loop is in fn_802D6C78 itself: its counter k is coloured after the
+// target reloads both every time). The job loop is in ProcessDeformQueues itself: its counter k is coloured after the
 // inline's values like a named local (as an inline local it took r9, retail r12).
 static inline void SkinJob(DeformJob* j) {
     int n = j->n;
@@ -1391,7 +1391,7 @@ static inline void CopyDirXYZ(f32* pout, u8* in, int pc) {
     }
 }
 
-void fn_802D6C78(void) {
+void ProcessDeformQueues(void) {
     DeformQueue* q;
     for (int k = 0; k < lbl_804CAC38.count; k++) {
         SkinJob(&lbl_804CAC38.jobs[k]);
@@ -1465,7 +1465,7 @@ void fn_802D6C78(void) {
             V3* o = (V3*)pout;
             for (int i = 0; i < pc; i++) {
                 V3 d = lbl_804C56F0;
-                // Same body as fn_802D50B4's (EXACT) unqueued dir-y-morph loop; wa must be declared before a.
+                // Same body as DrawDirYMorphSurf's (EXACT) unqueued dir-y-morph loop; wa must be declared before a.
                 f32 wa;
                 f32 a;
                 f32 wb;

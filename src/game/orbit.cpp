@@ -22,13 +22,13 @@ char* strchr(const char* s, int c);
 double atof(const char* s);
 double fmod(double x, double y);
 void* memset(void* dst, int c, u32 n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
-f32 fn_80204CFC(const char* name);          // tuning value
-const char* fn_80204EA0(const char* name);  // tuning string
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
-f32 fn_8013672C(void);                      // center line length
+void DebugPrint(const char* fmt, ...);  // debug print
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
+f32 GetDifficultyFloat(const char* name);          // tuning value
+const char* GetDifficultyTuningString(const char* name);  // tuning string
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
+f32 GetCenterLineLength(void);                      // center line length
 s32 fn_800081F0(const void* race);                // laps
 }  // extern "C"
 f32 Max(float, float);
@@ -39,10 +39,10 @@ extern "C" {
 }  // extern "C"
 f32 Clamp(float, float, float);
 extern "C" {
-int fn_80179630(int view);
-int fn_801B8570(int id);
+int GetPlayerCarIndex(int view);
+int IsCarRacing(int id);
 void DeleteBoundSet(void* b);
-int fn_80139EC4(void* b, f32 x, f32 z);
+int IsPointInBoundSet(void* b, f32 x, f32 z);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -51,7 +51,7 @@ void* operator new[](size_t size, const char* tag);
 #define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
 
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
-extern f32 lbl_8055E3C8;    // race time
+extern f32 gPhysicsTime;    // race time
 
 
 struct CarProgress {
@@ -92,7 +92,7 @@ struct RaceExtra {
 extern "C" {
 OrbitCar* GetDeityCarByIndex(int id);
 
-CarBody* fn_8017960C(int id);
+CarBody* GetRaceCarRec(int id);
 }
 
 template <class T, int N>
@@ -174,17 +174,17 @@ struct OrbitConfig {
 struct OrbitCarState;
 
 ModuleTag lbl_8055E310;
-f32 lbl_8055E318;  // time
-f32 lbl_8055E31C;  // player speed factor
-f32 lbl_8055E320;  // player total lon
+f32 gOrbitTime;  // time
+f32 gOrbitSpeedFactor;  // player speed factor
+f32 gOrbitPlayerTotalLon;  // player total lon
 f32 lbl_8055E324;  // race length
 u8 lbl_8055E328;   // debug prints
 bool lbl_8055E329;
 u8 lbl_8055E32A;   // enabled
 u8 lbl_8055E32B;   // turtle
-DynArray<OrbitCarState>* lbl_8055E32C;
+DynArray<OrbitCarState>* gOrbitCarStates;
 
-OrbitConfig lbl_8042FE38;
+OrbitConfig gOrbitConfigParams;
 FixedArr<Role, 8> lbl_8042FEB0;
 
 struct OrbitCarState {
@@ -192,13 +192,13 @@ struct OrbitCarState {
     void Reset(void) {
         sf.from = sf.to = 1.0f;
         sf.t0 = sf.t1 = 0.0f;
-        setTime = lbl_8055E318 + fn_80129DC4(3, 5.0f, 10.0f);
+        setTime = gOrbitTime + GetRandomFloatInRange(3, 5.0f, 10.0f);
         laneTime = 0.0f;
         factor = 1.0f;
         dist = 0.0f;
         lane.from = lane.to = 0.0f;
         lane.t0 = lane.t1 = 0.0f;
-        wander.start = lbl_8055E318 - fn_80129DC4(3, 0.0f, 2.0f * wander.half);
+        wander.start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * wander.half);
         role = 0;
         suicide = 0;
         infTurbo = 0;
@@ -252,7 +252,7 @@ static inline f32 RampValue(const Ramp* r) {
     if (NearEq(t0, t1)) {
         return r->from;
     } else {
-        f32 u = (lbl_8055E318 - t0) / (t1 - t0);
+        f32 u = (gOrbitTime - t0) / (t1 - t0);
         f32 to = r->to;
         f32 from = r->from;
         CLAMP01(u);
@@ -263,7 +263,7 @@ static inline f32 RampValue(const Ramp* r) {
 
 static inline f32 OscValue(const Osc* o) {
     const f32 period = o->Period();
-    const f32 elapsed = lbl_8055E318 - o->start;
+    const f32 elapsed = gOrbitTime - o->start;
     f32 t = fmod(elapsed, period);
     if (t > o->half) {
         t = 2.0f * o->half - t;
@@ -275,8 +275,8 @@ static inline f32 OscValue(const Osc* o) {
 
 extern "C" {
 
-f32 fn_801659D0(const void* race) {
-    f32 len = fn_8013672C();
+f32 GetOrbitRaceLength(const void* race) {
+    f32 len = GetCenterLineLength();
     return len * fn_800081F0(race);
 }
 
@@ -293,12 +293,12 @@ static inline void ReadRoles(ValueNode* table) {
             r->max = max;
             r->half = cycle / 2.0f;
             r->owner = -1;
-            r->start = lbl_8055E318 - fn_80129DC4(3, 0.0f, 2.0f * r->half);
+            r->start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * r->half);
         }
     }
 }
 
-void fn_80165A30(ValueNode* table) {
+void LoadOrbitRoles(ValueNode* table) {
     lbl_8042FEB0.count = 0;
     ReadRoles(table);
 }
@@ -308,59 +308,59 @@ void LoadOrbitConfigParams(ValueNode* table) {
     f32 v;
     ValueNode* sf;
     ValueNode* c = table->FindChild("config");
-    lbl_8042FE38.switchLon = c->GetFloat("switchline_lon");
-    lbl_8042FE38.crazyLon = c->GetFloat("crazyline_lon");
-    lbl_8042FE38.crazyWid = c->GetFloat("crazyline_wid", 20.0f);
-    lbl_8042FE38.parkLon = c->GetFloat("park_lon");
-    lbl_8042FE38.infTurboLon = c->GetFloat("infinite_turbo_lon", -100.0f);
-    lbl_8042FE38.suicideLon = c->GetFloat("suicide_lon", lbl_8042FE38.crazyLon);
-    lbl_8042FE38.lowGravLon = c->GetFloat("low_gravity_lon", -1000.0f);
-    lbl_8042FE38.treeLon = c->GetFloat("tree_destroy_lon", -1000.0f);
-    lbl_8042FE38.freezeLon = c->GetFloat("freeze_orbit_lon");
-    lbl_8042FE38.boostLon = c->GetFloat("speedboost_plon", -250.0f);
-    lbl_8042FE38.rjLon = c->GetFloat("rj_plon", -250.0f);
-    lbl_8042FE38.throttle = c->GetFloat("turbo_enabled_throttle", 0.99f);
+    gOrbitConfigParams.switchLon = c->GetFloat("switchline_lon");
+    gOrbitConfigParams.crazyLon = c->GetFloat("crazyline_lon");
+    gOrbitConfigParams.crazyWid = c->GetFloat("crazyline_wid", 20.0f);
+    gOrbitConfigParams.parkLon = c->GetFloat("park_lon");
+    gOrbitConfigParams.infTurboLon = c->GetFloat("infinite_turbo_lon", -100.0f);
+    gOrbitConfigParams.suicideLon = c->GetFloat("suicide_lon", gOrbitConfigParams.crazyLon);
+    gOrbitConfigParams.lowGravLon = c->GetFloat("low_gravity_lon", -1000.0f);
+    gOrbitConfigParams.treeLon = c->GetFloat("tree_destroy_lon", -1000.0f);
+    gOrbitConfigParams.freezeLon = c->GetFloat("freeze_orbit_lon");
+    gOrbitConfigParams.boostLon = c->GetFloat("speedboost_plon", -250.0f);
+    gOrbitConfigParams.rjLon = c->GetFloat("rj_plon", -250.0f);
+    gOrbitConfigParams.throttle = c->GetFloat("turbo_enabled_throttle", 0.99f);
     s = c->GetValue("freeze_orbit_lon");
     if (strchr(s, 'L')) {
-        f32 len = fn_8013672C();
+        f32 len = GetCenterLineLength();
         f32 a = atof(s);
         v = a * len;
     } else {
         v = atof(s);
     }
-    lbl_8042FE38.freezeLon = lbl_8055E324 - v;
-    lbl_8042FE38.holdCycle = c->GetBool("hold_cycle_when_deviant", 1);
-    lbl_8042FE38.trackSpeed = c->GetBool("track_player_speed", 1);
-    lbl_8042FE38.turboTap = c->GetBool("turbo_tap_enabled", 0);
+    gOrbitConfigParams.freezeLon = lbl_8055E324 - v;
+    gOrbitConfigParams.holdCycle = c->GetBool("hold_cycle_when_deviant", 1);
+    gOrbitConfigParams.trackSpeed = c->GetBool("track_player_speed", 1);
+    gOrbitConfigParams.turboTap = c->GetBool("turbo_tap_enabled", 0);
     sf = c->FindChild("speedfactor");
-    lbl_8042FE38.minLon = sf->GetFloat("min_lon");
-    lbl_8042FE38.minSf = sf->GetFloat("min_sf");
-    lbl_8042FE38.maxLon = sf->GetFloat("max_lon");
-    lbl_8042FE38.maxSf = sf->GetFloat("max_sf");
-    lbl_8042FE38.setFreq = sf->GetFloat("set_freq");
-    lbl_8042FE38.setSpeed = sf->GetFloat("set_speed");
-    lbl_8042FE38.minCloseLon = sf->GetFloat("min_close_lon", -100.0f);
-    lbl_8042FE38.maxCloseLon = sf->GetFloat("max_close_lon", 300.0f);
-    lbl_8042FE38.minCloseSf = sf->GetFloat("min_close_sf", 0.85f);
-    lbl_8042FE38.maxCloseSf = sf->GetFloat("max_close_sf", 1.25f);
-    lbl_8042FE38.speedAdjust = fn_80204CFC("orbit_speed_adjust");
-    lbl_8042FE38.distAdjust = fn_80204CFC("orbit_player_dist_adjust");
-    lbl_8042FE38.turtleTime = c->GetFloat("turtle_enable_time", 45.0f);
-    lbl_8042FE38.turtleSpeed = c->GetFloat("turtle_player_speed_mph", 200.0f);
-    lbl_8042FE38.turtleSpeed *= 0.44444445f;
+    gOrbitConfigParams.minLon = sf->GetFloat("min_lon");
+    gOrbitConfigParams.minSf = sf->GetFloat("min_sf");
+    gOrbitConfigParams.maxLon = sf->GetFloat("max_lon");
+    gOrbitConfigParams.maxSf = sf->GetFloat("max_sf");
+    gOrbitConfigParams.setFreq = sf->GetFloat("set_freq");
+    gOrbitConfigParams.setSpeed = sf->GetFloat("set_speed");
+    gOrbitConfigParams.minCloseLon = sf->GetFloat("min_close_lon", -100.0f);
+    gOrbitConfigParams.maxCloseLon = sf->GetFloat("max_close_lon", 300.0f);
+    gOrbitConfigParams.minCloseSf = sf->GetFloat("min_close_sf", 0.85f);
+    gOrbitConfigParams.maxCloseSf = sf->GetFloat("max_close_sf", 1.25f);
+    gOrbitConfigParams.speedAdjust = GetDifficultyFloat("orbit_speed_adjust");
+    gOrbitConfigParams.distAdjust = GetDifficultyFloat("orbit_player_dist_adjust");
+    gOrbitConfigParams.turtleTime = c->GetFloat("turtle_enable_time", 45.0f);
+    gOrbitConfigParams.turtleSpeed = c->GetFloat("turtle_player_speed_mph", 200.0f);
+    gOrbitConfigParams.turtleSpeed *= 0.44444445f;
 }
 
 void LoadOrbitTable(void) {
-    ValueTable* t = fn_80131808("orbit.val");
-    const char* name = fn_80204EA0("orbit_table");
-    fn_802E30C8("orbit: loading from subtable \"%s\"", name);
+    ValueTable* t = LoadValueTable("orbit.val");
+    const char* name = GetDifficultyTuningString("orbit_table");
+    DebugPrint("orbit: loading from subtable \"%s\"", name);
     ValueNode* n = t->FindChild(name);
-    fn_80165A30(n);
+    LoadOrbitRoles(n);
     LoadOrbitConfigParams(n);
-    fn_80131818(t);
+    FreeValueTable(t);
 }
 
-Role* fn_80166040(s32 id) {
+Role* AcquireOrbitRole(s32 id) {
     Role* r = 0;
     for (int i = 0; i < lbl_8042FEB0.count; i++) {
         if (lbl_8042FEB0.data[i].owner == -1) {
@@ -372,40 +372,40 @@ Role* fn_80166040(s32 id) {
     return r;
 }
 
-OrbitCar* fn_80166098(void) { return GetDeityCarByIndex(fn_80179630(-1)); }
+OrbitCar* fn_80166098(void) { return GetDeityCarByIndex(GetPlayerCarIndex(-1)); }
 
 f32 CalculateLapDistance(void) {
     OrbitCar* p = fn_80166098();
     int lap = p->Progress()->laps - 1;
-    f32 len = fn_8013672C();
+    f32 len = GetCenterLineLength();
     f32 v = lap * len + p->TrackPos()->travel;
     return MAX(0.0f, v);
 }
 
-int fn_8016616C(void) { return lbl_8055E320 > lbl_8042FE38.freezeLon; }
+int AreOrbitDistancesFrozen(void) { return gOrbitPlayerTotalLon > gOrbitConfigParams.freezeLon; }
 
-f32 fn_8016618C(OrbitCar* car) {
+f32 GetOrbitDistanceToPlayer(OrbitCar* car) {
     OrbitCar* p = fn_80166098();
     f32 plon = p->TrackPos()->travel;
     f32 clon = car->TrackPos()->travel;
     f32 d;
     if (p->Progress()->lap < car->Progress()->lap) {
         if (plon < clon) {
-            plon += fn_8013672C();
+            plon += GetCenterLineLength();
         }
         d = clon - plon;
     } else {
         if (clon < plon) {
-            clon += fn_8013672C();
+            clon += GetCenterLineLength();
         }
         d = clon - plon;
     }
-    return d + lbl_8042FE38.distAdjust;
+    return d + gOrbitConfigParams.distAdjust;
 }
 
 f32 fn_80166274(void) {
-    CarPhysics* ph = GetDeityCarByIndex(fn_80179630(-1))->Physics();
-    CarBody* rec = fn_8017960C(fn_80179630(-1));
+    CarPhysics* ph = GetDeityCarByIndex(GetPlayerCarIndex(-1))->Physics();
+    CarBody* rec = GetRaceCarRec(GetPlayerCarIndex(-1));
     f32 top = ph->engine->topSpeed;
     f32 speed = rec->f25CC;
     f32 m = 1.0f;
@@ -417,11 +417,11 @@ f32 fn_80166274(void) {
 void LogSpeedFactorDebugInfo(void) {
     static s32 frame;
     if ((lbl_8055E329 = (u8)frame++ == 0xFF) && lbl_8055E328) {
-        if (!NearEq(lbl_8055E31C, 1.0f)) {
-            fn_802E30C8("G: g_speed_factor: %.2f, p_total_lon: %.2f (hold at %.2f) (player %.3f)", lbl_8055E31C,
-                        lbl_8055E320, lbl_8042FE38.freezeLon, fn_80166274());
+        if (!NearEq(gOrbitSpeedFactor, 1.0f)) {
+            DebugPrint("G: g_speed_factor: %.2f, p_total_lon: %.2f (hold at %.2f) (player %.3f)", gOrbitSpeedFactor,
+                        gOrbitPlayerTotalLon, gOrbitConfigParams.freezeLon, fn_80166274());
         } else {
-            fn_802E30C8("G: plon %.2f hold @%.2f, pspeed_f: %.3f", lbl_8055E320, lbl_8042FE38.freezeLon,
+            DebugPrint("G: plon %.2f hold @%.2f, pspeed_f: %.3f", gOrbitPlayerTotalLon, gOrbitConfigParams.freezeLon,
                         fn_80166274());
         }
     }
@@ -430,15 +430,15 @@ void LogSpeedFactorDebugInfo(void) {
 void* lbl_8055E330;  // boost bounds
 
 void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race) {
-    lbl_8055E324 = fn_801659D0(race);
+    lbl_8055E324 = GetOrbitRaceLength(race);
     LoadOrbitTable();
-    lbl_8042FE38.maxSf = GetEvent(fn_801769CC()->event)->node->GetFloat("orbit_max_sf", lbl_8042FE38.maxSf);
-    fn_802E30C8("orbit: %.2f->%.2f on %.2f->%.2f", lbl_8042FE38.minSf, lbl_8042FE38.maxSf, lbl_8042FE38.maxLon,
-                lbl_8042FE38.minLon);
-    lbl_8055E32C = new ("orbit-ci") DynArray<OrbitCarState>(n);
-    lbl_8055E32C->a.count = 0;
+    gOrbitConfigParams.maxSf = GetEvent(fn_801769CC()->event)->node->GetFloat("orbit_max_sf", gOrbitConfigParams.maxSf);
+    DebugPrint("orbit: %.2f->%.2f on %.2f->%.2f", gOrbitConfigParams.minSf, gOrbitConfigParams.maxSf, gOrbitConfigParams.maxLon,
+                gOrbitConfigParams.minLon);
+    gOrbitCarStates = new ("orbit-ci") DynArray<OrbitCarState>(n);
+    gOrbitCarStates->a.count = 0;
     for (int i = 0; i < n; i++) {
-        lbl_8055E32C->Add()->Set(i, cars[i].type == 'P');
+        gOrbitCarStates->Add()->Set(i, cars[i].type == 'P');
     }
     lbl_8055E32A = race->type != 0x180304;
     lbl_8055E32B = 0;
@@ -447,9 +447,9 @@ void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race)
 
 }  // extern "C"
 
-OrbitCarState::OrbitCarState(void) : sf(lbl_8042FE38.setSpeed), lane(0.4f) {
-    f32 cycle = fn_80129DC4(3, 8.0f, 15.0f);
-    f32 w = lbl_8042FE38.crazyWid;
+OrbitCarState::OrbitCarState(void) : sf(gOrbitConfigParams.setSpeed), lane(0.4f) {
+    f32 cycle = GetRandomFloatInRange(3, 8.0f, 15.0f);
+    f32 w = gOrbitConfigParams.crazyWid;
     wander.max = w;
     wander.min = -w;
     wander.half = cycle / 2.0f;
@@ -457,15 +457,15 @@ OrbitCarState::OrbitCarState(void) : sf(lbl_8042FE38.setSpeed), lane(0.4f) {
 
 extern "C" {
 
-int fn_801667F0(void) { return lbl_8055E32A && !lbl_8055E32B; }
+int IsOrbitActive(void) { return lbl_8055E32A && !lbl_8055E32B; }
 
-void fn_80166814(void) {
+void FreeOrbit(void) {
     if (lbl_8055E330) {
         DeleteBoundSet(lbl_8055E330);
         lbl_8055E330 = 0;
     }
-    delete lbl_8055E32C;
-    lbl_8055E32C = 0;
+    delete gOrbitCarStates;
+    gOrbitCarStates = 0;
 }
 
 /* Helper name unproven: the i-th role. */
@@ -473,33 +473,33 @@ static inline Role* RoleAt(int i) {
     return &lbl_8042FEB0.data[i];
 }
 
-void fn_80166898(void) {
+void ResetOrbit(void) {
     lbl_8055E32B = 0;
-    lbl_8055E318 = 0.0f;
-    lbl_8055E320 = 0.0f;
-    lbl_8055E31C = 0.0f;
-    for (int j = 0; j < lbl_8055E32C->Count(); j++) {
-        lbl_8055E32C->At(j)->Reset();
+    gOrbitTime = 0.0f;
+    gOrbitPlayerTotalLon = 0.0f;
+    gOrbitSpeedFactor = 0.0f;
+    for (int j = 0; j < gOrbitCarStates->Count(); j++) {
+        gOrbitCarStates->At(j)->Reset();
     }
     for (int k = 0; k < lbl_8042FEB0.count; k++) {
         Role* r = RoleAt(k);
         r->owner = -1;
-        r->start = lbl_8055E318 - fn_80129DC4(3, 0.0f, 2.0f * r->half);
+        r->start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * r->half);
     }
 }
 
 f32 fn_80166DD4(Ramp* r);
-void fn_80166E54(Role* r);
+void DelayRoleStart(Role* r);
 void UpdateRampTarget(Ramp* r, f32 v);
-void fn_80166F3C(f32* t, f32 lo, f32 hi);
-int fn_80166F78(f32* t);
+void SetOrbitTimer(f32* t, f32 lo, f32 hi);
+int IsOrbitTimePast(f32* t);
 f32 fn_80166F90(const Role* r);
-void fn_8016707C(OrbitCarState* s, OrbitCar* car);
+void UpdateOrbitRole(OrbitCarState* s, OrbitCar* car);
 
 static inline void UpdateCar(OrbitCarState* s, OrbitCar* car) {
-    fn_8016707C(s, car);
+    UpdateOrbitRole(s, car);
     if (s->role) {
-        f32 d = s->dist = fn_8016618C(car);
+        f32 d = s->dist = GetOrbitDistanceToPlayer(car);
         f32 target = fn_80166F90(s->role);
         f32 diff;
         int hold;
@@ -508,32 +508,32 @@ static inline void UpdateCar(OrbitCarState* s, OrbitCar* car) {
             target = s->frozenDist;
         }
         diff = d - target;
-        if (fn_80166F78(&s->setTime)) {
+        if (IsOrbitTimePast(&s->setTime)) {
             f32 f;
-            fn_80166F3C(&s->setTime, Max(0.0f, lbl_8042FE38.setFreq - 0.5f),
-                        lbl_8042FE38.setFreq + 0.5f);
-            f = Remap(lbl_8042FE38.minLon, lbl_8042FE38.maxLon, lbl_8042FE38.maxSf, lbl_8042FE38.minSf,
+            SetOrbitTimer(&s->setTime, Max(0.0f, gOrbitConfigParams.setFreq - 0.5f),
+                        gOrbitConfigParams.setFreq + 0.5f);
+            f = Remap(gOrbitConfigParams.minLon, gOrbitConfigParams.maxLon, gOrbitConfigParams.maxSf, gOrbitConfigParams.minSf,
                             diff);
-            if (s->close = d > lbl_8042FE38.minCloseLon && d < lbl_8042FE38.maxCloseLon) {
-                f = Clamp(f, lbl_8042FE38.minCloseSf, lbl_8042FE38.maxCloseSf);
+            if (s->close = d > gOrbitConfigParams.minCloseLon && d < gOrbitConfigParams.maxCloseLon) {
+                f = Clamp(f, gOrbitConfigParams.minCloseSf, gOrbitConfigParams.maxCloseSf);
             }
-            UpdateRampTarget(&s->sf, lbl_8042FE38.speedAdjust + f * lbl_8055E31C);
+            UpdateRampTarget(&s->sf, gOrbitConfigParams.speedAdjust + f * gOrbitSpeedFactor);
         }
         hold = 0;
-        if (lbl_8042FE38.holdCycle && (diff < lbl_8042FE38.minLon || diff > lbl_8042FE38.maxLon)) {
+        if (gOrbitConfigParams.holdCycle && (diff < gOrbitConfigParams.minLon || diff > gOrbitConfigParams.maxLon)) {
             hold = 1;
         }
         if (hold) {
-            fn_80166E54(s->role);
+            DelayRoleStart(s->role);
         }
-        crazy = diff > lbl_8042FE38.crazyLon;
-        if (diff > lbl_8042FE38.switchLon && fn_80166F78(&s->laneTime)) {
+        crazy = diff > gOrbitConfigParams.crazyLon;
+        if (diff > gOrbitConfigParams.switchLon && IsOrbitTimePast(&s->laneTime)) {
             if (crazy) {
                 fn_80156A40()->Switch(s->id, 1);
             } else {
                 fn_80156A40()->Switch(s->id, 0);
             }
-            fn_80166F3C(&s->laneTime, 7.0f, 15.0f);
+            SetOrbitTimer(&s->laneTime, 7.0f, 15.0f);
         }
         if (crazy) {
             UpdateRampTarget(&s->lane, 1.0f);
@@ -541,11 +541,11 @@ static inline void UpdateCar(OrbitCarState* s, OrbitCar* car) {
             UpdateRampTarget(&s->lane, 0.0f);
         }
         s->factor = fn_80166DD4(&s->sf);
-        s->park = diff > lbl_8042FE38.parkLon;
-        s->suicide = diff > lbl_8042FE38.suicideLon;
-        s->infTurbo = diff < lbl_8042FE38.infTurboLon;
-        s->tree = diff < lbl_8042FE38.treeLon;
-        s->lowGrav = diff < lbl_8042FE38.lowGravLon;
+        s->park = diff > gOrbitConfigParams.parkLon;
+        s->suicide = diff > gOrbitConfigParams.suicideLon;
+        s->infTurbo = diff < gOrbitConfigParams.infTurboLon;
+        s->tree = diff < gOrbitConfigParams.treeLon;
+        s->lowGrav = diff < gOrbitConfigParams.lowGravLon;
     } else {
         s->suicide = 0;
         s->infTurbo = 0;
@@ -558,28 +558,28 @@ static inline void UpdateCar(OrbitCarState* s, OrbitCar* car) {
 }
 
 void UpdateOrbitPositions(void) {
-    if (fn_801667F0()) {
-        int frozen = fn_8016616C();
-        lbl_8055E318 = lbl_8055E3C8;
-        lbl_8055E31C = 1.0f;
-        if (lbl_8042FE38.trackSpeed) {
-            lbl_8055E31C *= fn_80166274();
+    if (IsOrbitActive()) {
+        int frozen = AreOrbitDistancesFrozen();
+        gOrbitTime = gPhysicsTime;
+        gOrbitSpeedFactor = 1.0f;
+        if (gOrbitConfigParams.trackSpeed) {
+            gOrbitSpeedFactor *= fn_80166274();
         }
-        lbl_8055E320 = CalculateLapDistance();
-        if (fn_8016616C() && !frozen) {
+        gOrbitPlayerTotalLon = CalculateLapDistance();
+        if (AreOrbitDistancesFrozen() && !frozen) {
             if (lbl_8055E328) {
-                fn_802E30C8("orbit: positions are frozen.");
+                DebugPrint("orbit: positions are frozen.");
             }
-            for (int i = 0; i < lbl_8055E32C->Count(); i++) {
-                OrbitCarState* s = lbl_8055E32C->At(i);
-                f32 d = fn_8016618C(GetDeityCarByIndex(s->id));
+            for (int i = 0; i < gOrbitCarStates->Count(); i++) {
+                OrbitCarState* s = gOrbitCarStates->At(i);
+                f32 d = GetOrbitDistanceToPlayer(GetDeityCarByIndex(s->id));
                 s->frozen = 1;
                 s->frozenDist = d;
             }
         }
         LogSpeedFactorDebugInfo();
-        for (int i = 0; i < lbl_8055E32C->Count(); i++) {
-            OrbitCarState* s = lbl_8055E32C->At(i);
+        for (int i = 0; i < gOrbitCarStates->Count(); i++) {
+            OrbitCarState* s = gOrbitCarStates->At(i);
             UpdateCar(s, GetDeityCarByIndex(s->id));
         }
     }
@@ -587,21 +587,21 @@ void UpdateOrbitPositions(void) {
 
 f32 fn_80166DD4(Ramp* r) { return RampValue(r); }
 
-void fn_80166E54(Role* r) { r->start += 0.016683351f; }
+void DelayRoleStart(Role* r) { r->start += 0.016683351f; }
 
 void UpdateRampTarget(Ramp* r, f32 v) {
     if (!NearEq(v, r->to)) {
         f32 cur = RampValue(r);
         r->to = v;
         r->from = cur;
-        r->t0 = lbl_8055E318;
-        r->t1 = lbl_8055E318 + FAbs(r->from - r->to) / r->rate;
+        r->t0 = gOrbitTime;
+        r->t1 = gOrbitTime + FAbs(r->from - r->to) / r->rate;
     }
 }
 
-void fn_80166F3C(f32* t, f32 lo, f32 hi) { *t = lbl_8055E318 + fn_80129DC4(3, lo, hi); }
+void SetOrbitTimer(f32* t, f32 lo, f32 hi) { *t = gOrbitTime + GetRandomFloatInRange(3, lo, hi); }
 
-int fn_80166F78(f32* t) { return lbl_8055E318 > *t; }
+int IsOrbitTimePast(f32* t) { return gOrbitTime > *t; }
 
 f32 fn_80166F90(const Role* r) { return OscValue(r); }
 
@@ -610,46 +610,46 @@ static inline void SetRole(OrbitCarState* s, Role* r) {
         s->role->owner = -1;
     }
     s->role = r;
-    s->setTime = lbl_8055E318 + fn_80129DC4(3, 2.0f, 5.0f);
-    s->laneTime = lbl_8055E318 + fn_80129DC4(3, 8.0f, 15.0f);
+    s->setTime = gOrbitTime + GetRandomFloatInRange(3, 2.0f, 5.0f);
+    s->laneTime = gOrbitTime + GetRandomFloatInRange(3, 8.0f, 15.0f);
 }
 
-void fn_8016707C(OrbitCarState* s, OrbitCar* car) {
+void UpdateOrbitRole(OrbitCarState* s, OrbitCar* car) {
     if (!s->human) {
-        if (!fn_801B8570(fn_80179630(-1))) {
+        if (!IsCarRacing(GetPlayerCarIndex(-1))) {
             SetRole(s, 0);
         } else if (!s->role && !car->Progress()->done) {
-            SetRole(s, fn_80166040(s->id));
+            SetRole(s, AcquireOrbitRole(s->id));
         }
     }
 }
 
-int fn_801671AC(int i) {
-    if (fn_801667F0()) {
-        return lbl_8055E32C->a.data[i].suicide;
+int GetOrbitSuicide(int i) {
+    if (IsOrbitActive()) {
+        return gOrbitCarStates->a.data[i].suicide;
     }
     return 0;
 }
 
 
-f32 fn_801671FC(int i) {
-    if (fn_801667F0()) {
-        OrbitCarState* s = lbl_8055E32C->At(i);
+f32 GetOrbitSpeedFactor(int i) {
+    if (IsOrbitActive()) {
+        OrbitCarState* s = gOrbitCarStates->At(i);
         f32 f = s->factor;
-        f32 top = f > lbl_8042FE38.maxSf - 0.01f;
-        f32 behind = s->dist < lbl_8042FE38.boostLon;
+        f32 top = f > gOrbitConfigParams.maxSf - 0.01f;
+        f32 behind = s->dist < gOrbitConfigParams.boostLon;
         f32 boost = 0.0f;
         if (top && behind) {
             if (lbl_8055E330) {
-                CarBody* rec = fn_8017960C(i);
-                if (lbl_8055E330 && fn_80139EC4(lbl_8055E330, rec->mtx.pos.x, rec->mtx.pos.z)) {
+                CarBody* rec = GetRaceCarRec(i);
+                if (lbl_8055E330 && IsPointInBoundSet(lbl_8055E330, rec->mtx.pos.x, rec->mtx.pos.z)) {
                     boost = 0.5f;
                 }
             } else {
                 f32 t = InvLerpClamped(0.0f, 0.002f, GetDeityCarByIndex(i)->Physics()->engine->throttle);
                 boost = Lerp(0.6f, 0.0f, t);
             }
-            lbl_8055E32C->a.data[i].boost = boost;
+            gOrbitCarStates->a.data[i].boost = boost;
             f += boost;
         } else {
             s->boost = 0.0f;
@@ -659,9 +659,9 @@ f32 fn_801671FC(int i) {
     return 1.0f;
 }
 
-f32 fn_801673A4(int i, f32* wander) {
-    if (fn_801667F0()) {
-        OrbitCarState* s = lbl_8055E32C->At(i);
+f32 GetOrbitSideOffset(int i, f32* wander) {
+    if (IsOrbitActive()) {
+        OrbitCarState* s = gOrbitCarStates->At(i);
         *wander = OscValue(&s->wander);
         return RampValue(&s->lane);
     }
@@ -669,49 +669,49 @@ f32 fn_801673A4(int i, f32* wander) {
     return 0.0f;
 }
 
-int fn_80167544(int i) {
-    if (fn_801667F0()) {
-        return lbl_8055E32C->a.data[i].park;
+int GetOrbitPark(int i) {
+    if (IsOrbitActive()) {
+        return gOrbitCarStates->a.data[i].park;
     }
     return 0;
 }
 
-int fn_80167594(int i) {
-    if (fn_801667F0()) {
-        return lbl_8055E32C->a.data[i].infTurbo;
+int HasOrbitInfTurbo(int i) {
+    if (IsOrbitActive()) {
+        return gOrbitCarStates->a.data[i].infTurbo;
     }
     return 0;
 }
 
-int fn_801675E4(int i) {
-    if (fn_801667F0()) {
-        return lbl_8055E32C->a.data[i].tree;
+int HasOrbitTree(int i) {
+    if (IsOrbitActive()) {
+        return gOrbitCarStates->a.data[i].tree;
     }
     return 0;
 }
 
-int fn_80167634(int i) {
-    if (fn_801667F0()) {
-        return lbl_8055E32C->a.data[i].lowGrav;
+int GetOrbitLowGravity(int i) {
+    if (IsOrbitActive()) {
+        return gOrbitCarStates->a.data[i].lowGrav;
     }
     return 0;
 }
 
 void CheckTurtleEnabled(f32 left) {
-    if (!lbl_8055E32B && left < lbl_8042FE38.turtleTime) {
-        f32 need = (lbl_8055E324 - CalculateLapDistance()) / lbl_8042FE38.turtleSpeed;
+    if (!lbl_8055E32B && left < gOrbitConfigParams.turtleTime) {
+        f32 need = (lbl_8055E324 - CalculateLapDistance()) / gOrbitConfigParams.turtleSpeed;
         if (need > left) {
-            fn_802E30C8("orbit: TURTLE ENABLED: Player cannot possibly finish");
-            fn_802E30C8("orbit: %.2f remains, Player won't finish before %.2f", left, need);
+            DebugPrint("orbit: TURTLE ENABLED: Player cannot possibly finish");
+            DebugPrint("orbit: %.2f remains, Player won't finish before %.2f", left, need);
             lbl_8055E32B = 1;
         }
     }
 }
 
-int fn_80167728(int i) { return lbl_8055E32C->a.data[i].dist < lbl_8042FE38.rjLon; }
+int fn_80167728(int i) { return gOrbitCarStates->a.data[i].dist < gOrbitConfigParams.rjLon; }
 
-int fn_80167758(void) { return lbl_8042FE38.turboTap; }
+int GetOrbitTurboTap(void) { return gOrbitConfigParams.turboTap; }
 
-int fn_80167768(f32 throttle) { return throttle > lbl_8042FE38.throttle; }
+int IsAboveOrbitThrottle(f32 throttle) { return throttle > gOrbitConfigParams.throttle; }
 
 }  // extern "C"

@@ -12,9 +12,9 @@ char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 int sprintf(char* buf, const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_802E3DF8(int arena, void** base, u32* size);
-void fn_802E2D74(int unk);
+void DebugPrint(const char* fmt, ...);  // debug print
+void GetMemoryArena(int arena, void** base, u32* size);
+void BusyWaitMilliseconds(int unk);
 void fn_80127964(void);
 }
 
@@ -123,10 +123,10 @@ public:
 ModuleTag lbl_8055DF78;
 StackHeap lbl_8041E140;  // MEM1
 StackHeap lbl_8041E160;  // MEM2
-u8 lbl_8055DF80;   // enabled
+u8 gMemEnabled;   // enabled
 u8 lbl_8055DF81;   // next alloc from MEM2
 const char* lbl_8055DF84;  // default new name
-u8 lbl_8055DF88;   // warn when disabled
+u8 gMemPanicIfDisabled;   // warn when disabled
 s32 lbl_8055DF8C;  // next alloc alignment
 s32 lbl_8055DF90;
 void* lbl_8055DF94;
@@ -144,7 +144,7 @@ const char* GetAllocationTypeName(int type) {
     return "unknown";
 }
 
-u32 fn_801281F4(u32 x, u32 a) { return (x + a - 1) & ~(a - 1); }
+u32 MemAlignUp(u32 x, u32 a) { return (x + a - 1) & ~(a - 1); }
 
 void fn_80128208(const char* name) {}
 
@@ -158,8 +158,8 @@ int InitializeMemorySystem(u32) {
     lbl_8055DF8C = 0;
     base1 = 0;
     size1 = 0;
-    fn_802E3DF8(0, &base0, &size0);
-    fn_802E3DF8(1, &base1, &size1);
+    GetMemoryArena(0, &base0, &size0);
+    GetMemoryArena(1, &base1, &size1);
     lbl_8041E140.Init(base0, size0);
     lbl_8041E160.Init(base1, size1);
     lbl_8055DF94 = base0;
@@ -181,11 +181,11 @@ void MemVerifyAll(void) { fn_80128208("MemVerify"); }
 
 void fn_801282E8(void) {}
 
-void fn_801282EC(s32 align) { lbl_8055DF8C = align; }
+void SetMemAlignment(s32 align) { lbl_8055DF8C = align; }
 
-void fn_801282F4(void) { lbl_8055DF81 = lbl_8041E160.size > 0; }
+void UseMem2ForNextAlloc(void) { lbl_8055DF81 = lbl_8041E160.size > 0; }
 
-s32 fn_80128314(int arena) {
+s32 GetHeapUsedBytes(int arena) {
     if (arena == 0) {
         return lbl_8041E140.used;
     }
@@ -195,10 +195,10 @@ s32 fn_80128314(int arena) {
     return 0;
 }
 
-void* fn_8012834C(const char* name, s32 size, int type) {
+void* MemAllocTyped(const char* name, s32 size, int type) {
     void* p;
     fn_80127964();
-    if (!lbl_8055DF80 && lbl_8055DF88) {
+    if (!gMemEnabled && gMemPanicIfDisabled) {
         fn_802E317C("MemAlloc(%s): Subsystem is disabled.", name);
     }
     if (lbl_8055DF8C) {
@@ -218,19 +218,19 @@ void* fn_8012834C(const char* name, s32 size, int type) {
     return p;
 }
 
-void* fn_801284E8(const char* name, u32 size) { return fn_8012834C(name, size, 1); }
+void* MemAllocType1(const char* name, u32 size) { return MemAllocTyped(name, size, 1); }
 
-void* fn_801284F0(const char* name, u32 size) { return fn_8012834C(name, size, 2); }
+void* MemAllocType2(const char* name, u32 size) { return MemAllocTyped(name, size, 2); }
 
 }  // extern "C"
 
-void* operator new(size_t size, const char* name) { return fn_8012834C(name, size, 3); }
+void* operator new(size_t size, const char* name) { return MemAllocTyped(name, size, 3); }
 
-void* operator new[](size_t size, const char* name) { return fn_8012834C(name, size, 0); }
+void* operator new[](size_t size, const char* name) { return MemAllocTyped(name, size, 0); }
 
 void* operator new(size_t size) {
-    if (lbl_8055DF80) {
-        return fn_8012834C(lbl_8055DF84 ? lbl_8055DF84 : "<unknown>", size, 3);
+    if (gMemEnabled) {
+        return MemAllocTyped(lbl_8055DF84 ? lbl_8055DF84 : "<unknown>", size, 3);
     }
     fn_802E317C("new called with no name! (size == %d", size);
     return lbl_8055DF98;
@@ -239,11 +239,11 @@ void* operator new(size_t size) {
 extern "C" {
 
 void MemFree(void* p, int type) {
-    if (lbl_8055DF80 && !p) {
+    if (gMemEnabled && !p) {
         return;
     }
     fn_80127964();
-    if (!lbl_8055DF80 && lbl_8055DF88) {
+    if (!gMemEnabled && gMemPanicIfDisabled) {
         fn_802E317C("MemFree: Subsystem is disabled.");
     }
     if (lbl_8041E140.Contains(p)) {
@@ -253,9 +253,9 @@ void MemFree(void* p, int type) {
     }
 }
 
-void fn_80128658(void* p) { MemFree(p, 1); }
+void MemFreeType1(void* p) { MemFree(p, 1); }
 
-void fn_80128660(void* p) { MemFree(p, 2); }
+void MemFreeType2(void* p) { MemFree(p, 2); }
 
 }  // extern "C"
 
@@ -273,19 +273,19 @@ void* MemStrippedMalloc(size_t size) {
 
 void MemStrippedFree(void* p) { fn_802E317C("Do not use free()"); }
 
-void fn_80128678(void) { lbl_8055DF88 = 1; }
+void MemForbidWhenDisabled(void) { gMemPanicIfDisabled = 1; }
 
-void fn_80128684(void) { lbl_8055DF88 = 0; }
+void MemAllowWhenDisabled(void) { gMemPanicIfDisabled = 0; }
 
-int fn_80128690(void) { return lbl_8055DF88 == 0; }
+int IsMemAllowedWhenDisabled(void) { return gMemPanicIfDisabled == 0; }
 
-void fn_801286A0(void* p, u32 amount) {
+void ShrinkStackBlock(void* p, u32 amount) {
     StackBlock* b = (StackBlock*)p - 1;
     amount &= ~63;
     b->size -= amount;
     b->request -= amount;
     lbl_8041E140.used -= amount;
-    int off = fn_801281F4(b->request, 4);
+    int off = MemAlignUp(b->request, 4);
     *(u32*)((u8*)p + off) = STACK_COOKIE;
 }
 
@@ -293,7 +293,7 @@ void fn_80128710(void* p) {}
 
 }  // extern "C"
 
-static inline u32 AlignUp(u32 x, u32 a) { return fn_801281F4(x, a); }
+static inline u32 AlignUp(u32 x, u32 a) { return MemAlignUp(x, a); }
 
 void StackHeap::Init(void* b, u32 s) {
     size = s;
@@ -301,8 +301,8 @@ void StackHeap::Init(void* b, u32 s) {
     top = 0;
     base = (u8*)b;
     if (b) {
-        fn_802E30C8("stackmem: base == 0x%x, size = %d", b, s);
-        fn_802E30C8("stackmem: range == (0x%x --> 0x%x)", base, base + size);
+        DebugPrint("stackmem: base == 0x%x, size = %d", b, s);
+        DebugPrint("stackmem: range == (0x%x --> 0x%x)", base, base + size);
         highest = 0;
         peak = 0;
         lowest = (u8*)0x02000000;
@@ -315,11 +315,11 @@ void StackHeap::Init(void* b, u32 s) {
 }
 
 void StackHeap::Shutdown(void) {
-    fn_802E30C8("stackmem: Max alloc: %dK  Highest address: 0x%x (%dK)", peak / 1024, highest,
+    DebugPrint("stackmem: Max alloc: %dK  Highest address: 0x%x (%dK)", peak / 1024, highest,
                 (u32)highest >> 10);
-    fn_802E30C8("stackmem: Lowest address: 0x%x (%dK)  Range: %dK", lowest, (u32)lowest >> 10,
+    DebugPrint("stackmem: Lowest address: 0x%x (%dK)  Range: %dK", lowest, (u32)lowest >> 10,
                 (u32)(highest - lowest) >> 10);
-    fn_802E30C8("stackmem: Unused: %dK", (size - peak) / 1024);
+    DebugPrint("stackmem: Unused: %dK", (size - peak) / 1024);
     if (used) {
         Dump(1);
         fn_802E317C("stackmem: Memory not freed: stack_top != 0 (%d)", used);
@@ -421,7 +421,7 @@ void StackHeap::Free(void* p, int type) {
 
 void StackHeap::Dump(int flags) {
     if (flags & 1) {
-        fn_802E30C8("==================== Alloc Dump =======================");
+        DebugPrint("==================== Alloc Dump =======================");
         s32 off = 0;
         s32 wasted = 0;
         s32 count = 0;
@@ -431,22 +431,22 @@ void StackHeap::Dump(int flags) {
                 fn_802E317C("MemDump fails %x", b);
             }
             bool internal = strcmp(b->name, "internal") == 0;
-            fn_802E30C8("%s%-16.16s  %10d bytes  %10x", b->inUse && !internal ? "" : "!", b->name, b->size, b);
+            DebugPrint("%s%-16.16s  %10d bytes  %10x", b->inUse && !internal ? "" : "!", b->name, b->size, b);
             if (!b->inUse) {
                 wasted += b->size + 64;
             }
             count++;
             off += b->size + 64;
             if (!(off & 31)) {
-                fn_802E2D74(1);
+                BusyWaitMilliseconds(1);
             }
         }
         s32 inUse = used;
         s32 total = size;
-        fn_802E30C8("Stack Used: %dK/%dK   Free: %dK   Wasted: %dK", inUse / 1024, total / 1024,
+        DebugPrint("Stack Used: %dK/%dK   Free: %dK   Wasted: %dK", inUse / 1024, total / 1024,
                     (total - inUse) / 1024, wasted / 1024);
-        fn_802E30C8(" %d allocations", count);
-        fn_802E30C8("=======================================================");
+        DebugPrint(" %d allocations", count);
+        DebugPrint("=======================================================");
     }
 }
 
@@ -495,7 +495,7 @@ void LightStack::Align(s32 align) {
     *(u32*)(b + old) = 0x06630216;
 }
 
-void LightStack::Shutdown(void) { fn_802E30C8("LightStackAllocator: Max alloc %dK/%dK", peak / 1024, size / 1024); }
+void LightStack::Shutdown(void) { DebugPrint("LightStackAllocator: Max alloc %dK/%dK", peak / 1024, size / 1024); }
 
 void* LightStack::Alloc(s32 s, const char* name, int type) {
     u32 total;
@@ -549,6 +549,6 @@ void* LightStack::Avail(u32 s) {
     return 0;
 }
 
-void LightStack::Dump(int flags) { fn_802E30C8("Lite Allocator, using %dK/%dK", used / 1024, size / 1024); }
+void LightStack::Dump(int flags) { DebugPrint("Lite Allocator, using %dK/%dK", used / 1024, size / 1024); }
 
 const char* LightStack::GetName(void* p) { return "<unknown>"; }

@@ -23,22 +23,22 @@ static inline int CellIndex(f32 v) {
     return i;
 }
 
-s32 lbl_8055A8D0 = 512;  // node count
+s32 gPhobNodePoolSize = 512;  // node count
 
 ModuleTag lbl_8055E6F8;
 UnkStaticFFFF lbl_8055E700;
 UnkStaticFFFF lbl_8055E704;
-PhobNode* lbl_8055E708;  // node pool
-PhobCell* lbl_8055E70C;  // grid
-PhobNode* lbl_8055E710;  // free nodes
-PhobCell* lbl_8055E714;  // large objects
+PhobNode* gPhobNodePool;  // node pool
+PhobCell* gPhobGrid;  // grid
+PhobNode* gFreePhobNodes;  // free nodes
+PhobCell* gBigPhobList;  // large objects
 
 extern "C" {
 
-PhobNode* fn_801B5F40(void) {
-    if (lbl_8055E710) {
-        PhobNode* n = lbl_8055E710;
-        lbl_8055E710 = n->next;
+PhobNode* AllocPhobNode(void) {
+    if (gFreePhobNodes) {
+        PhobNode* n = gFreePhobNodes;
+        gFreePhobNodes = n->next;
         n->next = 0;
         return n;
     }
@@ -46,36 +46,36 @@ PhobNode* fn_801B5F40(void) {
     return 0;
 }
 
-void fn_801B5F90(PhobNode* n) {
-    n->next = lbl_8055E710;
-    lbl_8055E710 = n;
+void FreePhobNode(PhobNode* n) {
+    n->next = gFreePhobNodes;
+    gFreePhobNodes = n;
 }
 
-void fn_801B5FA0(void) {
-    lbl_8055E708 = new ("phobnode_pool") PhobNode[lbl_8055A8D0];
-    lbl_8055E70C = new ("phoblist") PhobCell[100 * 100];
-    lbl_8055E710 = 0;
-    lbl_8055E714 = new ("bigphoblist") PhobCell;
-    for (int i = 0; i < lbl_8055A8D0; i++) {
-        PhobNode* n = &lbl_8055E708[i];
-        n->next = lbl_8055E710;
-        lbl_8055E710 = n;
+void InitPhobList(void) {
+    gPhobNodePool = new ("phobnode_pool") PhobNode[gPhobNodePoolSize];
+    gPhobGrid = new ("phoblist") PhobCell[100 * 100];
+    gFreePhobNodes = 0;
+    gBigPhobList = new ("bigphoblist") PhobCell;
+    for (int i = 0; i < gPhobNodePoolSize; i++) {
+        PhobNode* n = &gPhobNodePool[i];
+        n->next = gFreePhobNodes;
+        gFreePhobNodes = n;
     }
 }
 
-void fn_801B60A8(void) {
-    delete lbl_8055E714;
-    delete[] lbl_8055E708;
-    delete[] lbl_8055E70C;
+void FreePhobList(void) {
+    delete gBigPhobList;
+    delete[] gPhobNodePool;
+    delete[] gPhobGrid;
 }
 
-PhobCell* fn_801B60F4(const ValVec3* pos, f32 radius) {
+PhobCell* GetPhobCell(const ValVec3* pos, f32 radius) {
     if (radius > 20.0f) {
-        return lbl_8055E714;
+        return gBigPhobList;
     }
     int x = CellIndex(pos->x);
     int z = CellIndex(pos->z);
-    return &lbl_8055E70C[z * 100 + x];
+    return &gPhobGrid[z * 100 + x];
 }
 
 void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos) {
@@ -86,28 +86,28 @@ void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos) {
     if (x0 != x1) {
         if (z0 != z1) {
             *n = 4;
-            out[0] = &lbl_8055E70C[z0 * 100 + x0];
-            out[1] = &lbl_8055E70C[z0 * 100 + x1];
-            out[2] = &lbl_8055E70C[z1 * 100 + x0];
-            out[3] = &lbl_8055E70C[z1 * 100 + x1];
+            out[0] = &gPhobGrid[z0 * 100 + x0];
+            out[1] = &gPhobGrid[z0 * 100 + x1];
+            out[2] = &gPhobGrid[z1 * 100 + x0];
+            out[3] = &gPhobGrid[z1 * 100 + x1];
         } else {
             *n = 2;
-            out[0] = &lbl_8055E70C[z0 * 100 + x0];
-            out[1] = &lbl_8055E70C[z0 * 100 + x1];
+            out[0] = &gPhobGrid[z0 * 100 + x0];
+            out[1] = &gPhobGrid[z0 * 100 + x1];
         }
     } else if (z0 != z1) {
         *n = 2;
-        out[0] = &lbl_8055E70C[z0 * 100 + x0];
-        out[1] = &lbl_8055E70C[z1 * 100 + x0];
+        out[0] = &gPhobGrid[z0 * 100 + x0];
+        out[1] = &gPhobGrid[z1 * 100 + x0];
     } else {
         *n = 1;
-        out[0] = &lbl_8055E70C[z0 * 100 + x0];
+        out[0] = &gPhobGrid[z0 * 100 + x0];
     }
-    out[(*n)++] = lbl_8055E714;
+    out[(*n)++] = gBigPhobList;
 }
 
-void fn_801B63E0(PhobCell* c, CollVolume* p) {
-    PhobNode* n = fn_801B5F40();
+void AddPhobNodeToCell(PhobCell* c, CollVolume* p) {
+    PhobNode* n = AllocPhobNode();
     n->phob = p;
     n->next = c->head;
     c->head = n;
@@ -118,13 +118,13 @@ void RemovePhobFromCell(PhobCell* c, CollVolume* p) {
     PhobNode* n;
     if (prev->phob == p) {
         c->head = prev->next;
-        fn_801B5F90(prev);
+        FreePhobNode(prev);
         return;
     }
     while ((n = prev->next) != 0) {
         if (n->phob == p) {
             prev->next = n->next;
-            fn_801B5F90(n);
+            FreePhobNode(n);
             return;
         }
         prev = n;

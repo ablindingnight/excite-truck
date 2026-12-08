@@ -7,20 +7,20 @@ extern "C" int strcasecmp(const char* a, const char* b);
 
 #define NUM_GRADES 5
 
-const char* const lbl_802ED818[NUM_GRADES] = {"S", "A", "B", "C", "D"};
-const char* const lbl_802ED82C[NUM_GRADES] = {"\\GRADE_S", "A", "B", "C", "D"};
+const char* const gGradeNames[NUM_GRADES] = {"S", "A", "B", "C", "D"};
+const char* const gGradeIcons[NUM_GRADES] = {"\\GRADE_S", "A", "B", "C", "D"};
 
 #include "game/grades.h"
 
 ModuleTag lbl_8055D5E0;
 
 const char* GetGradeDisplayName(int grade) {
-    return lbl_802ED82C[grade];
+    return gGradeIcons[grade];
 }
 
 int FindGrade(const char* name) {
     for (int i = 0; i < NUM_GRADES; i++) {
-        if (lbl_802ED818[i] != NULL && strcmp(lbl_802ED818[i], name) == 0) {
+        if (gGradeNames[i] != NULL && strcmp(gGradeNames[i], name) == 0) {
             return i;
         }
     }
@@ -44,7 +44,7 @@ void Grades::Load(ValueNode* table) {
     passing = -1;
     name = table->GetString("passing_grade", "default_bad_grade");
     for (i = 0; i < NUM_GRADES; i++) {
-        if (strcasecmp(lbl_802ED818[i], name) == 0) {
+        if (strcasecmp(gGradeNames[i], name) == 0) {
             passing = i;
         }
     }
@@ -53,7 +53,7 @@ void Grades::Load(ValueNode* table) {
     }
     i = NUM_GRADES;
     while (i-- > 0) {
-        thresholds[i] = table->GetInt(lbl_802ED818[i], -1);
+        thresholds[i] = table->GetInt(gGradeNames[i], -1);
     }
     thresholds[4] = 0;
 }

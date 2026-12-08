@@ -621,11 +621,11 @@ public:
     Binding* value;              // 0x270
 };
 
-extern "C" void fn_802C519C(void*);
+extern "C" void ReleaseImage(void*);
 class Slider : public UIWidget {  /* Class name unproven (allocation tag "Slider"); vtable lbl_8033E878 */
 public:
     Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum);  // fn_8021F678
-    virtual ~Slider(void) { fn_802C519C(background); fn_802C519C(marker); }  // inline: TU-end copy fn_80229F78
+    virtual ~Slider(void) { ReleaseImage(background); ReleaseImage(marker); }  // inline: TU-end copy fn_80229F78
     virtual void Slot14(void);                        // fn_8021F7EC
     virtual void Slot24(void* context);               // fn_8021FC40
     virtual void Slot28(void);                        // fn_8021FD68
@@ -662,7 +662,7 @@ public:
 class ScrollBar : public UIWidget {  /* Class name unproven (allocation tags "VScrollBar"/"HScrollBar"); vtable lbl_8033E770 */
 public:
     ScrollBar(int x, int y, int width, int height, void* view, int vertical);  // fn_80220E48
-    virtual ~ScrollBar(void) { fn_802C519C(track); fn_802C519C(marker); }  // inline: TU-end copy fn_8022A054
+    virtual ~ScrollBar(void) { ReleaseImage(track); ReleaseImage(marker); }  // inline: TU-end copy fn_8022A054
     virtual void Slot24(void* context);  // fn_80221544
     virtual void Slot28(void);           // fn_80221970
     virtual void Slot3C(int a, int b);   // fn_80220F90

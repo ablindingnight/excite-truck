@@ -5,7 +5,7 @@
 extern "C" {
 void fn_801EBEF4(f32 scale);
 void LoadGrafResource(const char* name);
-void fn_801EBBB4(void);
+void UnloadGrafResource(void);
 void fn_801EBD70(void);
 void fn_801EBDCC(void);
 }
@@ -14,15 +14,15 @@ ModuleTag lbl_8055EC80;
 
 extern "C" {
 
-void fn_801FC8A8(void) {
+void LoadTrackGraf(void) {
     fn_801EBEF4(2.0f);
     LoadGrafResource("track.grf");
 }
 
-void fn_801FC8D8(void) { fn_801EBBB4(); }
+void fn_801FC8D8(void) { UnloadGrafResource(); }
 
 int fn_801FC8DC(void*) {
-    fn_801FC8A8();
+    LoadTrackGraf();
     return 1;
 }
 

@@ -126,71 +126,71 @@ struct Cmd2 {
 };
 
 extern "C" {
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
 int sscanf(const char* s, const char* fmt, ...);
 int vsprintf(char* dst, const char* fmt, va_list args);
 int strcasecmp(const char* a, const char* b);
-int fn_802E2C20(void);  // milliseconds
-World* fn_802B59A4(s32 i);
+int GetMilliseconds(void);  // milliseconds
+World* GetUMat(s32 i);
 void ExtractTweakersFromLayer(InlineVec<ObjItem, 16>* list, u8** clump, void* objs, s32 layer);
 s32 fn_802B3F0C(void* objs);
-void fn_802B32E0(void* objs);
-void fn_802B4E44(void* objs);
+void UpdateSetPlacer(void* objs);
+void ResolveSkagGrids(void* objs);
 void fn_802B4E3C(s32 layer);
-s32 fn_802B05DC(void);
-int fn_802B05E4(void);
-void fn_802B0288(void*);  // GroundSet*
+s32 GetWaterLayer(void);
+int HasSwlmap(void);
+void SetCurrentGroundSet(void*);  // GroundSet*
 s32 GetLayerCount(void* layers);
-const char* fn_802B1C1C(void* layers, s32 i);
-void fn_80128684(void);
-void fn_80128678(void);
-u8 fn_80128690(void);
+const char* GetGMatLayerName(void* layers, s32 i);
+void MemAllowWhenDisabled(void);
+void MemForbidWhenDisabled(void);
+u8 IsMemAllowedWhenDisabled(void);
 ObjSrc* fn_80156A40(void);
 void fn_802A7BDC(int fd, void* obj);
 int CreateFileFromName(const char* name);
-void fn_802E3AD0(int fd, const char* fmt, ...);
-void fn_802E3734(int* fd);
+void FilePrintf(int fd, const char* fmt, ...);
+void FileClose(int* fd);
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);
 void FileFindClose(int h);
 f32 fn_801DCF48(V3* nrm, f32 x, f32 z);
 void LoadMaterialMaps(void);
-void fn_802C21C0(void);
-void fn_802C21DC(s32 x, s32 z, s32 v);
-f32 fn_800108C8(const char* text, f32 scale);
-f32 fn_8001090C(f32 scale);
-void fn_80147230(TextElem* e, const char* fmt, ...);
+void SaveRoadOpacityTga(void);
+void SetRoadOpacityPixel(s32 x, s32 z, s32 v);
+f32 CalculateDashTextWidth(const char* text, f32 scale);
+f32 GetDashTextHeight(f32 scale);
+void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void fn_80147FF0(GartElem* b, u32 color);
-void fn_801476C4(TextElem* e);
-void fn_801473F8(ILayout* l, const char* name, const char* fmt, ...);
-ILayout* fn_80145E70(const char* name);
+void DrawTextElemDefault(TextElem* e);
+void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
+ILayout* LoadOverlayLayout(const char* name);
 void fn_80148F4C(void);
 Image* LoadTextureImage(const char* path);
-void fn_802B52B4(Image* img);
+void FreeSimpleTGA(Image* img);
 void fn_80204048(V2* a, V2* b);
 void fn_8020404C(void);
 void fn_80204044(s32 v, f32 x, f32 z);
-int fn_80204054(V3* out, int a, int b, void* cam, s32 x, s32 y);
-void* fn_802C86DC(void);
-void fn_802BE8B4(s16 x, s16 z, s16 size);
+int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
+void* GetCameraMatrix(void);
+void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
 int UpdateLayerValueWithLerp(s32 x, s32 z, s32 layer, s32 a, f32 t);
 void DrawLineSegment(V3* a, V3* b, u32 color, f32 w);
 s32 fn_8026E214(void* fn);
 void mrModelUnload(s32 h);
-void fn_802C7040(s32 h);
+void mrModelDraw(s32 h);
 void ResetTransformMatrix(void* m);
-void fn_802C8638(void* m);
+void SetRenderCamera(void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
-void fn_8001123C(int a);
+void DrawPlayerDashRows(int a);
 void fn_80011A2C(void);
-int fn_80127A50(CursorState* c);
+int PollQueuedEvent(CursorState* c);
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
 
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
 
-inline f32 Cooldown::Now(void) { return (f32)fn_802E2C20() / 1000.0f; }
+inline f32 Cooldown::Now(void) { return (f32)GetMilliseconds() / 1000.0f; }
 
 
 ModuleTag lbl_8055F9F0;
@@ -203,24 +203,24 @@ Cooldown lbl_8055FA08(lbl_80564C88);  // layer list
 Cooldown lbl_8055FA10(lbl_80564C88);  // brush list
 Cooldown lbl_8055FA18(5.0f);  // brush rescan
 Cooldown lbl_8055FA20(0.05f);  // paint rate
-s32 lbl_8055FA28;  // current layer
-s32 lbl_8055FA2C;  // current brush
+s32 gTedashLayer;  // current layer
+s32 gTedashBrush;  // current brush
 u8 lbl_8055FA30;   // show peaks
 u8 lbl_8055FA31;
 bool lbl_8055FA32;   // show world map
 s32 lbl_8055FA34;
-s32 lbl_8055FA38;  // mode
+s32 gTedashMode;  // mode
 s32 lbl_8055FA3C;  // world
-s32 lbl_8055FA40;  // object layer
+s32 gTedashObjectLayer;  // object layer
 s32 lbl_8055FA44;  // selected object
-ILayout* lbl_8055FA48;
-s16 lbl_8055FA50[4];  // dirty rect
+ILayout* gTedashLayout;
+s16 gTedashDirtyRect[4];  // dirty rect
 u8 lbl_8055FA58;
 bool lbl_8055FA59;
 
-InlineVec<Brush, 16> lbl_804BE7D8;
+InlineVec<Brush, 16> gTedashBrushes;
 InlineVec<Stat, 32> lbl_804BFA70;
-Cursor lbl_804BFF80;
+Cursor gTedashCursor;
 
 extern "C" {
 
@@ -232,11 +232,11 @@ const char* GetResourceTypeName(int i) {
     return "<unk>";
 }
 
-World* fn_802B5B6C(void) { return fn_802B59A4(lbl_8055FA3C); }
+World* GetTedashMaterial(void) { return GetUMat(lbl_8055FA3C); }
 
-int fn_802B5B74(ObjItem* out) {
+int GetTedashSelectedObject(ObjItem* out) {
     InlineVec<ObjItem, 16> list;
-    ExtractTweakersFromLayer(&list, 0, fn_802B5B6C()->objs, lbl_8055FA40);
+    ExtractTweakersFromLayer(&list, 0, GetTedashMaterial()->objs, gTedashObjectLayer);
     int ok = lbl_8055FA44 >= 0 && lbl_8055FA44 < list.count;
     if (ok) {
         *out = list.data[lbl_8055FA44];
@@ -244,13 +244,13 @@ int fn_802B5B74(ObjItem* out) {
     return ok;
 }
 
-void fn_802B5C24(int d) {
+void CycleTedashObjectLayer(int d) {
     do {
-        lbl_8055FA40 = (lbl_8055FA40 + d + 7) % 7;
-    } while (lbl_8055FA40 >= fn_802B3F0C(fn_802B5B6C()->objs) && lbl_8055FA40 != 6);
+        gTedashObjectLayer = (gTedashObjectLayer + d + 7) % 7;
+    } while (gTedashObjectLayer >= fn_802B3F0C(GetTedashMaterial()->objs) && gTedashObjectLayer != 6);
 }
 
-void fn_802B5CAC(const char* name) { fn_802B5C24(1); }
+void fn_802B5CAC(const char* name) { CycleTedashObjectLayer(1); }
 
 void fn_802B5CB4(int d) { lbl_8055FA3C += d; }
 
@@ -258,29 +258,29 @@ void fn_802B5CC4(const char* name) { fn_802B5CB4(1); }
 
 void ToggleClumpFlag(const char* name) {
     bool* clump;
-    ExtractTweakersFromLayer(0, (u8**)&clump, fn_802B5B6C()->objs, lbl_8055FA40);
+    ExtractTweakersFromLayer(0, (u8**)&clump, GetTedashMaterial()->objs, gTedashObjectLayer);
     *clump = !*clump;
-    fn_802B32E0(fn_802B5B6C()->objs);
-    fn_802B4E44(fn_802B5B6C()->objs);
+    UpdateSetPlacer(GetTedashMaterial()->objs);
+    ResolveSkagGrids(GetTedashMaterial()->objs);
 }
 
 int ParsePrefixedInteger(const char* prefix, const char* s) {
     char fmt[0x40];
     int v;
-    fn_801345D8(fmt, 0x40, "%s:%%d", prefix);
+    SafeSprintf(fmt, 0x40, "%s:%%d", prefix);
     if (sscanf(s, fmt, &v) != 1) {
         v = -1;
     }
     return v;
 }
 
-int fn_802B5D94(const char* s) { return ParsePrefixedInteger("object", s); }
+int ParseObjectIndex(const char* s) { return ParsePrefixedInteger("object", s); }
 
-int fn_802B5DA0(const char* s) { return fn_802B5D94(s) != -1; }
+int IsObjectItemName(const char* s) { return ParseObjectIndex(s) != -1; }
 
 int CheckLayerChange(const char* s) {
     int i = ParsePrefixedInteger("layer", s);
-    int cur = fn_802B05DC();
+    int cur = GetWaterLayer();
     int r = 0;
     if (i != -1 && i != cur) {
         r = 1;
@@ -293,27 +293,27 @@ int CheckLayerChange(const char* s) {
 static f32 CellToWorld(f32 c) { return c * 2.0f; }
 
 void LoadLayerData(const char* s) {
-    lbl_8055FA28 = ParsePrefixedInteger("layer", s);
+    gTedashLayer = ParsePrefixedInteger("layer", s);
     lbl_8055FA08.last = -100.0f;
 }
 
 void LoadBrushTexture(const char* s) {
-    lbl_8055FA2C = ParsePrefixedInteger("brush", s);
+    gTedashBrush = ParsePrefixedInteger("brush", s);
     lbl_8055FA10.last = -100.0f;
 }
 
-int fn_802B5E8C(const char* s) { return ParsePrefixedInteger("brush", s) != -1; }
+int IsBrushItemName(const char* s) { return ParsePrefixedInteger("brush", s) != -1; }
 
-void fn_802B5EC4(const char* s) { lbl_8055FA44 = fn_802B5D94(s); }
+void SelectTedashObject(const char* s) { lbl_8055FA44 = ParseObjectIndex(s); }
 
-void fn_802B5EE8(const char* s) {
+void NextTedashMode(const char* s) {
     lbl_8055FA18.last = -100.0f;
-    lbl_8055FA38 = (lbl_8055FA38 + 1) % 4;
-    lbl_804BE7D8.count = 0;
+    gTedashMode = (gTedashMode + 1) % 4;
+    gTedashBrushes.count = 0;
 }
 
 void fn_802B5F24(int fd) {
-    fn_80128684();
+    MemAllowWhenDisabled();
     for (int i = 0; i < 10; i++) {
         void* obj = fn_80156A40()->Get(0);
         if (!obj) {
@@ -321,7 +321,7 @@ void fn_802B5F24(int fd) {
         }
         fn_802A7BDC(fd, obj);
     }
-    fn_80128678();
+    MemForbidWhenDisabled();
 }
 
 static inline f32 GridToWorld(int v, f32 cell) { return (f32)v * cell; }
@@ -331,9 +331,9 @@ void SaveWorldModelFile(const char* name) {
     if (fd == -1) {
         return;
     }
-    fn_802E3AD0(fd, "surf\r\n");
-    fn_802E3AD0(fd, "\ttex worldmap.tex\r\n");
-    fn_802E3AD0(fd, "\ttype normal\r\n");
+    FilePrintf(fd, "surf\r\n");
+    FilePrintf(fd, "\ttex worldmap.tex\r\n");
+    FilePrintf(fd, "\ttype normal\r\n");
     int n = 0;
     for (int x = -0x200; x <= 0x200; x += 8) {
         for (int z = -0x200; z <= 0x200; z += 8) {
@@ -343,55 +343,55 @@ void SaveWorldModelFile(const char* name) {
             f32 h = fn_801DCF48(&nrm, fx, fz);
             f32 u = (f32)(x + 0x200) / 1024.0f;
             f32 v = (f32)(z + 0x200) / 1024.0f;
-            fn_802E3AD0(fd, "\tpt %.2f,%.2f,%.2f\r\n", fx, h, fz);
-            fn_802E3AD0(fd, "\tuv %.3f, %.3f\r\n", u, v);
-            fn_802E3AD0(fd, "\tn %.3f, %.3f, %.3f\r\n", nrm.x, nrm.y, nrm.z);
+            FilePrintf(fd, "\tpt %.2f,%.2f,%.2f\r\n", fx, h, fz);
+            FilePrintf(fd, "\tuv %.3f, %.3f\r\n", u, v);
+            FilePrintf(fd, "\tn %.3f, %.3f, %.3f\r\n", nrm.x, nrm.y, nrm.z);
             if (x > -0x200 && z > -0x200) {
-                fn_802E3AD0(fd, "\ttri %d, %d, %d\r\n", n, n - 1, n - 0x81);
-                fn_802E3AD0(fd, "\ttri %d, %d, %d\r\n", n - 0x81, n - 1, n - 0x82);
+                FilePrintf(fd, "\ttri %d, %d, %d\r\n", n, n - 1, n - 0x81);
+                FilePrintf(fd, "\ttri %d, %d, %d\r\n", n - 0x81, n - 1, n - 0x82);
             }
             n++;
         }
     }
-    fn_802E3AD0(fd, "end\r\n");
+    FilePrintf(fd, "end\r\n");
     fn_802B5F24(fd);
-    fn_802E3AD0(fd, "end\r\n");
-    fn_802E3734(&fd);
+    FilePrintf(fd, "end\r\n");
+    FileClose(&fd);
 }
 
-void fn_802B618C(const char* name) {
-    fn_802B59A4(lbl_8055FA3C);
-    fn_80128684();
-    fn_80128678();
+void TedashGenerateWmap(const char* name) {
+    GetUMat(lbl_8055FA3C);
+    MemAllowWhenDisabled();
+    MemForbidWhenDisabled();
 }
 
 void fn_802B61B8(const char* name) {
-    switch (lbl_8055FA38) {
+    switch (gTedashMode) {
     case 2:
         LoadMaterialMaps();
         break;
     case 3:
-        fn_802C21C0();
+        SaveRoadOpacityTga();
         break;
     }
 }
 
-void fn_802B61E0(const char* name) { lbl_8055FA08.Reset(); }
+void OpenLayerDropdown(const char* name) { lbl_8055FA08.Reset(); }
 
-void fn_802B6228(const char* name) { lbl_8055FA10.Reset(); }
+void OpenBrushDropdown(const char* name) { lbl_8055FA10.Reset(); }
 
-int fn_802B6270(void) { return lbl_8055FA40 == 7; }
+int AreTedashObjectsOn(void) { return gTedashObjectLayer == 7; }
 
-void fn_802B6284(const char* name) { lbl_8055FA40 = lbl_8055FA40 == 7 ? 6 : 7; }
+void ToggleTedashObjects(const char* name) { gTedashObjectLayer = gTedashObjectLayer == 7 ? 6 : 7; }
 
 static DashCmd lbl_8034A670[4] = {
-    {"layer_dropdown", 0, fn_802B61E0},
-    {0, CheckLayerChange, fn_802B61E0},
-    {"brush_dropdown", 0, fn_802B6228},
-    {0, fn_802B5E8C, fn_802B6228},
+    {"layer_dropdown", 0, OpenLayerDropdown},
+    {0, CheckLayerChange, OpenLayerDropdown},
+    {"brush_dropdown", 0, OpenBrushDropdown},
+    {0, IsBrushItemName, OpenBrushDropdown},
 };
 
-void fn_802B62A4(TextElem* e) {
+void RunTedashCommand(TextElem* e) {
     const DashCmd* c = lbl_8034A670;
     for (u32 i = 0; i < 4; i++, c++) {
         if ((c->name && strcmp(c->name, e->name) == 0) || (c->pred && c->pred(e->name))) {
@@ -401,33 +401,33 @@ void fn_802B62A4(TextElem* e) {
     }
 }
 
-static DashCmd lbl_8034A70C[11] = {
+static DashCmd gTedashCommands[11] = {
     {"cur_material", 0, fn_802B5CC4},
     {"objects", 0, fn_802B5CAC},
     {"object_clump", 0, ToggleClumpFlag},
-    {"mode_button", 0, fn_802B5EE8},
-    {"generate_wmap", 0, fn_802B618C},
+    {"mode_button", 0, NextTedashMode},
+    {"generate_wmap", 0, TedashGenerateWmap},
     {"save_matmap", 0, fn_802B61B8},
-    {"toggle_objects", 0, fn_802B6284},
+    {"toggle_objects", 0, ToggleTedashObjects},
     {"dump_world_model", 0, SaveWorldModelFile},
-    {0, fn_802B5DA0, fn_802B5EC4},
+    {0, IsObjectItemName, SelectTedashObject},
     {0, CheckLayerChange, LoadLayerData},
-    {0, fn_802B5E8C, LoadBrushTexture},
+    {0, IsBrushItemName, LoadBrushTexture},
 };
 
 void ProcessCommandElement(TextElem* e) {
-    const DashCmd* c = lbl_8034A70C;
+    const DashCmd* c = gTedashCommands;
     for (u32 i = 0; i < 11; i++, c++) {
         if ((c->name && strcmp(c->name, e->name) == 0) || (c->pred && c->pred(e->name))) {
-            lbl_8034A70C[i].fn(e->name);
+            gTedashCommands[i].fn(e->name);
             break;
         }
     }
 }
 
 int CheckTextElementHover(const TextElem* e, const char* text) {
-    f32 w = fn_800108C8(text, e->scale);
-    f32 h = fn_8001090C(e->scale);
+    f32 w = CalculateDashTextWidth(text, e->scale);
+    f32 h = GetDashTextHeight(e->scale);
     u32 just = e->just;
     f32 off;
     f32 x = e->pos.x;
@@ -442,16 +442,16 @@ int CheckTextElementHover(const TextElem* e, const char* text) {
     int r = 0;
     int inY = 0;
     int inX = 0;
-    if ((f32)lbl_804BFF80.s.x >= x + off && (f32)lbl_804BFF80.s.x < right + off) {
+    if ((f32)gTedashCursor.s.x >= x + off && (f32)gTedashCursor.s.x < right + off) {
         inX = 1;
     }
     if (inX) {
-        if ((f32)lbl_804BFF80.s.y >= e->pos.y) {
+        if ((f32)gTedashCursor.s.y >= e->pos.y) {
             inY = 1;
         }
     }
     if (inY) {
-        if ((f32)lbl_804BFF80.s.y < e->pos.y + h) {
+        if ((f32)gTedashCursor.s.y < e->pos.y + h) {
             r = 1;
         }
     }
@@ -464,7 +464,7 @@ void UpdateTextElementColor(TextElem* e, const char* fmt, ...) {
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     e->color = 0xFFD8D8D8;
-    Cursor* c = &lbl_804BFF80;
+    Cursor* c = &gTedashCursor;
     if (c->clicked[0]) {
         if (strcasecmp(c->clicked, e->name) == 0) {
             e->color = 0xFFFFFF00;
@@ -486,13 +486,13 @@ void UpdateTextElementColor(TextElem* e, const char* fmt, ...) {
             }
         }
         e->color = 0xFFFFFFFF;
-        fn_802B62A4(e);
-        if (lbl_804BFF80.s.op == 0) {
+        RunTedashCommand(e);
+        if (gTedashCursor.s.op == 0) {
             ProcessCommandElement(e);
             {
                 const char* src = e->name;
                 int left = 0x20;
-                char* dst = lbl_804BFF80.clicked;
+                char* dst = gTedashCursor.clicked;
                 while ((*dst++ = *src++) != 0) {
                     if (--left <= 0) {
                         dst[-1] = 0;
@@ -500,28 +500,28 @@ void UpdateTextElementColor(TextElem* e, const char* fmt, ...) {
                     }
                 }
             }
-            lbl_804BFF80.prev = lbl_804BFF80.s;
+            gTedashCursor.prev = gTedashCursor.s;
         }
     }
-    fn_80147230(e, "%s", buf);
+    DrawTextElementf(e, "%s", buf);
 }
 
-void fn_802B676C(void) {
-    World* w = fn_802B5B6C();
-    UpdateTextElementColor(lbl_8055FA48->Find("cur_material"), "Material: %s", w->name);
+void UpdateTedashMaterialText(void) {
+    World* w = GetTedashMaterial();
+    UpdateTextElementColor(gTedashLayout->Find("cur_material"), "Material: %s", w->name);
 }
 
-void fn_802B67C8(const char* name) {
-    GartElem* b = lbl_8055FA48->FindBox(name);
+void DrawTedashBox(const char* name) {
+    GartElem* b = gTedashLayout->FindBox(name);
     fn_80147FF0(b, b->color);
 }
 
 void UpdateStatsDisplay(void) {
     Stat* s;
-    fn_802B67C8("stats_box");
-    TextElem* num = lbl_8055FA48->Find("stats_colnumber");
-    TextElem* name = lbl_8055FA48->Find("stats_colname");
-    f32 row = (lbl_8055FA48->FindBox("stats_col"))->h;
+    DrawTedashBox("stats_box");
+    TextElem* num = gTedashLayout->Find("stats_colnumber");
+    TextElem* name = gTedashLayout->Find("stats_colname");
+    f32 row = (gTedashLayout->FindBox("stats_col"))->h;
     for (int i = 0; i < lbl_804BFA70.count; i++) {
         s = &lbl_804BFA70.At(i);
         if (s->peak < *s->value) {
@@ -529,16 +529,16 @@ void UpdateStatsDisplay(void) {
         }
         TextElem t = *num;
         t.pos.y += row * (f32)i;
-        fn_80147230(&t, "%d", lbl_8055FA30 ? s->peak : *s->value);
+        DrawTextElementf(&t, "%d", lbl_8055FA30 ? s->peak : *s->value);
         TextElem t2 = *name;
         t2.pos.y += row * (f32)i;
-        fn_80147230(&t2, "%s", s);
+        DrawTextElementf(&t2, "%s", s);
     }
 }
 
 void GenerateWorldMap(void) {
-    UpdateTextElementColor(lbl_8055FA48->Find("generate_wmap"), "Generate World Map");
-    UpdateTextElementColor(lbl_8055FA48->Find("dump_world_model"), "Generate World Model");
+    UpdateTextElementColor(gTedashLayout->Find("generate_wmap"), "Generate World Map");
+    UpdateTextElementColor(gTedashLayout->Find("dump_world_model"), "Generate World Model");
 }
 
 const char* GetBrushPath(int mode) {
@@ -587,18 +587,18 @@ static inline void CopyBrushColumn(Brush* b, Image* img, u32 x, u32& y) {
 // PROVISIONAL: directory-loop helper boundary, returned-state reference lifetime, and local ownership/order are inferred.
 static inline void LoadBrushFiles(char* name, char* path, const char* dir, int h) {
     do {
-        Brush* b = &lbl_804BE7D8.data[lbl_804BE7D8.count++];
+        Brush* b = &gTedashBrushes.data[gTedashBrushes.count++];
         SafeStrCopy(b->name, name, 0x20);
         if (strchr(b->name, '.')) {
             *strchr(b->name, '.') = 0;
         }
         b->h = 0;
         b->w = 0;
-        const u8& on = fn_80128690();
+        const u8& on = IsMemAllowedWhenDisabled();
         if (!on) {
-            fn_80128684();
+            MemAllowWhenDisabled();
         }
-        fn_801345D8(path, 0x40, "%s%s", dir, name);
+        SafeSprintf(path, 0x40, "%s%s", dir, name);
         Image* img = LoadTextureImage(path);
         if (img) {
             b->w = img->w;
@@ -611,15 +611,15 @@ static inline void LoadBrushFiles(char* name, char* path, const char* dir, int h
                 u32 y;
                 CopyBrushColumn(b, img, x, y);
             }
-            fn_802B52B4(img);
+            FreeSimpleTGA(img);
         }
         if (!on) {
-            fn_80128678();
+            MemForbidWhenDisabled();
         }
         if (b->w == 0) {
             StrAppend(b->name, 0x20, "-BAD");
         }
-        if (lbl_804BE7D8.count + 1 > lbl_804BE7D8.cap) {
+        if (gTedashBrushes.count + 1 > gTedashBrushes.cap) {
             break;
         }
     } while (FileFindNext(h, name, 0x20));
@@ -634,9 +634,9 @@ void fn_802B6AC0(void) {
         return;
     }
     lbl_8055FA18.Reset();
-    lbl_804BE7D8.count = 0;
-    const char* dir = GetBrushPath(lbl_8055FA38);
-    fn_801345D8(pat, 0x40, "%s*.tga", dir);
+    gTedashBrushes.count = 0;
+    const char* dir = GetBrushPath(gTedashMode);
+    SafeSprintf(pat, 0x40, "%s*.tga", dir);
     u32 h = FindFirstFile(pat, name, 0x20);
     if (h == -1) {
         return;
@@ -644,10 +644,10 @@ void fn_802B6AC0(void) {
     LoadBrushFiles(name, path, dir, h);
 }
 
-int fn_802B6E00(int x, int z) { return x < -0x200 || x > 0x200 || z < -0x200 || z > 0x200; }
+int IsOutsideTerrainGrid(int x, int z) { return x < -0x200 || x > 0x200 || z < -0x200 || z > 0x200; }
 
-int fn_802B6E30(void) {
-    switch (lbl_8055FA38) {
+int GetBrushGridSpacing(void) {
+    switch (gTedashMode) {
     case 2:
         return 2;
     case 3:
@@ -658,9 +658,9 @@ int fn_802B6E30(void) {
     return 0;
 }
 
-s16 fn_802B6E7C(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)fn_802B6E30(); }
+s16 GetBrushGridX(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)GetBrushGridSpacing(); }
 
-s16 fn_802B6ED8(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)fn_802B6E30(); }
+s16 GetBrushGridZ(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)GetBrushGridSpacing(); }
 
 
 extern const f32 lbl_80564C88;
@@ -671,7 +671,7 @@ s32 lbl_8055CEA0 = 1;  // brush scale (.sdata: defined after the brush-list stri
 struct BrushCellValues { u32 bi; u32 bj; u32 ri; u32 rj; u8 a; };
 
 
-void fn_802B6F34(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
+void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     if (b->w == 0) {
         return;
     }
@@ -682,11 +682,11 @@ void fn_802B6F34(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     f32 spacing;
     f32 coordinateX = pos->x;
     spacing = 2.0f;
-    s16 cx = (s16)Round(coordinateX / spacing) & ~(fn_802B6E30() - 1);
+    s16 cx = (s16)Round(coordinateX / spacing) & ~(GetBrushGridSpacing() - 1);
     f32 coordinateZ = pos->z;
     spacing = 2.0f;
     int roundedZ = Round(coordinateZ / spacing);
-    maskZ = fn_802B6E30() - 1;
+    maskZ = GetBrushGridSpacing() - 1;
     signedZ = (s16)roundedZ;
     s16 cz;
     BuildKind build = BuildMode();
@@ -699,21 +699,21 @@ void fn_802B6F34(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
         // what the original tested is unknown.
         BuildKind brush = BuildMode();
         if (brush == kBuildRetail) {
-            int mode = lbl_8055FA38;
+            int mode = gTedashMode;
             // PROVISIONAL: scaled-height input/result ownership is inferred.
             u32 nh = scale * height;
             int alignedZ = signedZ & ~maskZ;
             cz = (s16)alignedZ;
             if (mode == 5) {
-                Vec2 a(2.0f * (f32)fn_802B6E7C(cx, 0, nw), 2.0f * (f32)fn_802B6ED8(cz, 0, nh));
-                Vec2 c(2.0f * (f32)fn_802B6E7C(cx, nw - 1, nw), 2.0f * (f32)fn_802B6ED8(cz, nh - 1, nh));
+                Vec2 a(2.0f * (f32)GetBrushGridX(cx, 0, nw), 2.0f * (f32)GetBrushGridZ(cz, 0, nh));
+                Vec2 c(2.0f * (f32)GetBrushGridX(cx, nw - 1, nw), 2.0f * (f32)GetBrushGridZ(cz, nh - 1, nh));
                 fn_80204048(&a, &c);
             }
             for (u32 i = 0; i < nw; i++) {
                 for (u32 j = 0; j < nh; j++) {
-                    s16 gx = fn_802B6E7C(cx, i, nw);
-                    s16 gz = fn_802B6E7C(cz, j, nh);
-                    if (fn_802B6E00(gx, gz)) {
+                    s16 gx = GetBrushGridX(cx, i, nw);
+                    s16 gz = GetBrushGridX(cz, j, nh);
+                    if (IsOutsideTerrainGrid(gx, gz)) {
                         continue;
                     }
                     u32 k = lbl_8055CEA0;
@@ -743,7 +743,7 @@ void fn_802B6F34(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
                     cb(gx, gz, (u8)v);
                 }
             }
-            if (lbl_8055FA38 == 5) {
+            if (gTedashMode == 5) {
                 fn_8020404C();
             }
         }
@@ -753,7 +753,7 @@ void fn_802B6F34(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
 // Centre of cell c in world units.
 static inline f32 CellCentre(int c, f32 scale) { return lbl_80564C88 + (f32)c * scale; }
 
-void fn_802B7300(int x, int z, int v, u32 color, f32 h) {
+void DrawBrushCellLine(int x, int z, int v, u32 color, f32 h) {
     V3 p;
     p.x = CellCentre(x, 2.0f);
     p.y = 0.0f;
@@ -761,7 +761,7 @@ void fn_802B7300(int x, int z, int v, u32 color, f32 h) {
     p.y = 0.5f + fn_801DCF48(0, p.x, p.z);
     V3 q = p;
     p.y += h;
-    f32 w = lbl_80564C88 * (f32)(s16)fn_802B6E30();
+    f32 w = lbl_80564C88 * (f32)(s16)GetBrushGridSpacing();
     if (v == 0) {
         color = 0xFF000000;
         v = 0x20;
@@ -771,40 +771,40 @@ void fn_802B7300(int x, int z, int v, u32 color, f32 h) {
 
 const f32 lbl_80564C88 = 2.0f;
 
-void fn_802B7420(s16 x, s16 z, int v) { fn_802B7300(x, z, v, 0xFFFFFFFF, 0.2f); }
+void DrawBrushCell(s16 x, s16 z, int v) { DrawBrushCellLine(x, z, v, 0xFFFFFFFF, 0.2f); }
 
-void fn_802B7434(void) {
-    if (lbl_8055FA38 != 2) {
+void RefreshPaintedFanCells(void) {
+    if (gTedashMode != 2) {
         return;
     }
     for (s16 s = 4; s <= 0x40; s *= 2) {
         for (s16 x = s - 0x200; x < 0x200; x += s * 2) {
             for (s16 z = s - 0x200; z < 0x200; z += s * 2) {
-                if (x - s <= lbl_8055FA50[1] && x + s >= lbl_8055FA50[0] && z - s <= lbl_8055FA50[3] &&
-                    z + s >= lbl_8055FA50[2]) {
-                    fn_802BE8B4(x, z, s);
+                if (x - s <= gTedashDirtyRect[1] && x + s >= gTedashDirtyRect[0] && z - s <= gTedashDirtyRect[3] &&
+                    z + s >= gTedashDirtyRect[2]) {
+                    ComputeFanCellMaterial(x, z, s);
                 }
             }
         }
     }
 }
 
-void fn_802B7518(s16 x, s16 z, int v) {
-    switch (lbl_8055FA38) {
+void PaintBrushCell(s16 x, s16 z, int v) {
+    switch (gTedashMode) {
     case 2:
         if (v) {
-            if (UpdateLayerValueWithLerp(x, z, lbl_8055FA28, 0xFF, (f32)(u32)v / 255.0f)) {
-                lbl_8055FA50[0] = lbl_8055FA50[0] < x ? lbl_8055FA50[0] : x;
-                lbl_8055FA50[1] = lbl_8055FA50[1] > x ? lbl_8055FA50[1] : x;
-                lbl_8055FA50[2] = lbl_8055FA50[2] < z ? lbl_8055FA50[2] : z;
-                lbl_8055FA50[3] = lbl_8055FA50[3] > z ? lbl_8055FA50[3] : z;
+            if (UpdateLayerValueWithLerp(x, z, gTedashLayer, 0xFF, (f32)(u32)v / 255.0f)) {
+                gTedashDirtyRect[0] = gTedashDirtyRect[0] < x ? gTedashDirtyRect[0] : x;
+                gTedashDirtyRect[1] = gTedashDirtyRect[1] > x ? gTedashDirtyRect[1] : x;
+                gTedashDirtyRect[2] = gTedashDirtyRect[2] < z ? gTedashDirtyRect[2] : z;
+                gTedashDirtyRect[3] = gTedashDirtyRect[3] > z ? gTedashDirtyRect[3] : z;
             } else {
-                fn_802B7300(x, z, v, 0xFFFF0000, 3.0f);
+                DrawBrushCellLine(x, z, v, 0xFFFF0000, 3.0f);
             }
         }
         break;
     case 3:
-        fn_802C21DC(x, z, v);
+        SetRoadOpacityPixel(x, z, v);
         break;
     case 5: {
         f32 fx = GridToWorld(x, 2.0f);
@@ -827,30 +827,30 @@ int fn_802B7694(const V3* hit) {
 void fn_802B773C(void) {
     u8 was = lbl_8055FA58;
     lbl_8055FA58 = 0;
-    if (lbl_804BFF80.hover[0] == 0 && lbl_8055FA2C >= 0 && lbl_8055FA2C < lbl_804BE7D8.count) {
+    if (gTedashCursor.hover[0] == 0 && gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
         V3 hit;
-        if (fn_80204054(&hit, 0, 0, fn_802C86DC(), lbl_804BFF80.s.x, lbl_804BFF80.s.y)) {
-            if ((lbl_804BFF80.s.flags & 1) && (lbl_804BFF80.s.op == 0 || was)) {
+        if (PickTerrainAtScreen(&hit, 0, 0, GetCameraMatrix(), gTedashCursor.s.x, gTedashCursor.s.y)) {
+            if ((gTedashCursor.s.flags & 1) && (gTedashCursor.s.op == 0 || was)) {
                 lbl_8055FA58 = 1;
                 if (fn_802B7694(&hit)) {
-                    lbl_8055FA50[0] = 0x400;
-                    lbl_8055FA50[2] = 0x400;
-                    lbl_8055FA50[3] = -0x400;
-                    lbl_8055FA50[1] = -0x400;
-                    fn_802B6F34(&hit, &lbl_804BE7D8.data[lbl_8055FA2C], fn_802B7518);
-                    fn_802B7434();
+                    gTedashDirtyRect[0] = 0x400;
+                    gTedashDirtyRect[2] = 0x400;
+                    gTedashDirtyRect[3] = -0x400;
+                    gTedashDirtyRect[1] = -0x400;
+                    ApplyTerrainBrush(&hit, &gTedashBrushes.data[gTedashBrush], PaintBrushCell);
+                    RefreshPaintedFanCells();
                 }
-            } else if (!(lbl_804BFF80.s.flags & 2)) {
-                fn_802B6F34(&hit, &lbl_804BE7D8.data[lbl_8055FA2C], fn_802B7420);
+            } else if (!(gTedashCursor.s.flags & 2)) {
+                ApplyTerrainBrush(&hit, &gTedashBrushes.data[gTedashBrush], DrawBrushCell);
             }
         }
     }
 }
 
 void UpdateObjectVisibility(const char* label) {
-    UpdateTextElementColor(lbl_8055FA48->Find("save_matmap"), label);
-    const char* t = fn_802B6270() ? "Objects On" : "Objects Off";
-    UpdateTextElementColor(lbl_8055FA48->Find("toggle_objects"), t);
+    UpdateTextElementColor(gTedashLayout->Find("save_matmap"), label);
+    const char* t = AreTedashObjectsOn() ? "Objects On" : "Objects Off";
+    UpdateTextElementColor(gTedashLayout->Find("toggle_objects"), t);
 }
 
 // PROVISIONAL: copy-helper ownership and spelling. Retail copies these two
@@ -869,8 +869,8 @@ static inline void CopyBrushPosition(V2* dst, const V2* src) {
 }
 
 void UpdateBrushSelector(void) {
-    f32 row = (lbl_8055FA48->FindBox("matmap_col"))->h;
-    const TextElem* src = lbl_8055FA48->Find("brush_col");
+    f32 row = (gTedashLayout->FindBox("matmap_col"))->h;
+    const TextElem* src = gTedashLayout->Find("brush_col");
     TextElem t;
     t.name = src->name;
     CopyBrushPosition(&t.pos, &src->pos);
@@ -880,51 +880,51 @@ void UpdateBrushSelector(void) {
     t.color = src->color;
     t.defText = src->defText;
     char nm[0x20];
-    UpdateTextElementColor(lbl_8055FA48->Find("brush_dropdown"), "Brushes");
+    UpdateTextElementColor(gTedashLayout->Find("brush_dropdown"), "Brushes");
     if (lbl_8055FA10.Waiting()) {
         fn_802B6AC0();
-        if (lbl_804BE7D8.count > 0) {
-            for (int i = 0; i < lbl_804BE7D8.count; i++) {
-                fn_801345D8(nm, 0x20, "brush:%d", i);
+        if (gTedashBrushes.count > 0) {
+            for (int i = 0; i < gTedashBrushes.count; i++) {
+                SafeSprintf(nm, 0x20, "brush:%d", i);
                 t.name = nm;
-                UpdateTextElementColor(&t, "%s", &lbl_804BE7D8.data[i]);
+                UpdateTextElementColor(&t, "%s", &gTedashBrushes.data[i]);
                 t.pos.y += row;
             }
         } else {
-            fn_80147230(&t, "No Brushes");
+            DrawTextElementf(&t, "No Brushes");
         }
     } else {
         const char* s = "<no brush>";
-        if (lbl_8055FA2C >= 0 && lbl_8055FA2C < lbl_804BE7D8.count) {
-            s = lbl_804BE7D8.data[lbl_8055FA2C].name;
+        if (gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
+            s = gTedashBrushes.data[gTedashBrush].name;
         }
-        fn_80147230(&t, "%s", s);
+        DrawTextElementf(&t, "%s", s);
     }
 }
 
 void PopulateLayerDropdown(void) {
-    f32 row = (lbl_8055FA48->FindBox("matmap_col"))->h;
-    UpdateTextElementColor(lbl_8055FA48->Find("layer_dropdown"), "Layers");
-    TextElem t = *lbl_8055FA48->Find("layer_col");
+    f32 row = (gTedashLayout->FindBox("matmap_col"))->h;
+    UpdateTextElementColor(gTedashLayout->Find("layer_dropdown"), "Layers");
+    TextElem t = *gTedashLayout->Find("layer_col");
     char nm[0x20];
     if (lbl_8055FA08.Waiting()) {
-        void* layers = fn_802B5B6C()->layers;
+        void* layers = GetTedashMaterial()->layers;
         if (GetLayerCount(layers) > 0) {
             for (int i = 0; i < GetLayerCount(layers); i++) {
-                fn_801345D8(nm, 0x20, "layer:%d", i);
+                SafeSprintf(nm, 0x20, "layer:%d", i);
                 t.name = nm;
-                UpdateTextElementColor(&t, "%s", fn_802B1C1C(layers, i));
+                UpdateTextElementColor(&t, "%s", GetGMatLayerName(layers, i));
                 t.pos.y += row;
             }
         } else {
-            fn_80147230(&t, "No Layers");
+            DrawTextElementf(&t, "No Layers");
         }
     } else {
-        fn_80147230(&t, "%s", fn_802B1C1C(fn_802B5B6C()->layers, lbl_8055FA28));
+        DrawTextElementf(&t, "%s", GetGMatLayerName(GetTedashMaterial()->layers, gTedashLayer));
     }
 }
 
-void fn_802B7CF0(void) {
+void UpdateRoadOpacityPage(void) {
     UpdateObjectVisibility("Save Road-Opacity Map");
     UpdateBrushSelector();
 }
@@ -938,26 +938,26 @@ void SaveMaterialMaps(void) {
 #pragma push
 #pragma opt_loop_invariants off
 void UpdateObjectStatistics(void) {
-    if (lbl_8055FA40 == 6) {
-        UpdateTextElementColor(lbl_8055FA48->Find("objects"), "All Objects");
+    if (gTedashObjectLayer == 6) {
+        UpdateTextElementColor(gTedashLayout->Find("objects"), "All Objects");
         return;
     }
-    World* w = fn_802B5B6C();
+    World* w = GetTedashMaterial();
     InlineVec<ObjItem, 16> list;
     u8* clump = 0;
-    ExtractTweakersFromLayer(&list, &clump, w->objs, lbl_8055FA40);
+    ExtractTweakersFromLayer(&list, &clump, w->objs, gTedashObjectLayer);
     const char* cl = "Dispersed";
     if (*clump) {
         cl = "Clumpy";
     }
-    UpdateTextElementColor(lbl_8055FA48->Find("object_clump"), "%s", cl);
-    TextElem num = *lbl_8055FA48->Find("objcolnumber");
-    TextElem name = *lbl_8055FA48->Find("objcolname");
-    f32 row = (lbl_8055FA48->FindBox("stats_col"))->h;
+    UpdateTextElementColor(gTedashLayout->Find("object_clump"), "%s", cl);
+    TextElem num = *gTedashLayout->Find("objcolnumber");
+    TextElem name = *gTedashLayout->Find("objcolname");
+    f32 row = (gTedashLayout->FindBox("stats_col"))->h;
     char nm[0x20];
     for (int i = 0; i < list.count; i++) {
         ObjItem* it = &list.data[i];
-        fn_801345D8(nm, 0x20, "object:%d", i);
+        SafeSprintf(nm, 0x20, "object:%d", i);
         TextElem t = num;
         t.name = nm;
         t.pos.y += row * (f32)i;
@@ -968,23 +968,23 @@ void UpdateObjectStatistics(void) {
         UpdateTextElementColor(&t2, "%s", it->name);
     }
     ObjItem it;
-    if (fn_802B5B74(&it)) {
-        fn_802B67C8("object_box");
-        fn_801476C4(lbl_8055FA48->Find("scale_title"));
-        fn_801473F8(lbl_8055FA48, "obj_name", "%s", it.name);
-        UpdateTextElementColor(lbl_8055FA48->Find("obj_scale_min"), "%.2f", it.scale->min);
-        UpdateTextElementColor(lbl_8055FA48->Find("obj_scale_max"), "%.2f", it.scale->max);
+    if (GetTedashSelectedObject(&it)) {
+        DrawTedashBox("object_box");
+        DrawTextElemDefault(gTedashLayout->Find("scale_title"));
+        DrawLayoutTextF(gTedashLayout, "obj_name", "%s", it.name);
+        UpdateTextElementColor(gTedashLayout->Find("obj_scale_min"), "%.2f", it.scale->min);
+        UpdateTextElementColor(gTedashLayout->Find("obj_scale_max"), "%.2f", it.scale->max);
     }
-    UpdateTextElementColor(lbl_8055FA48->Find("objects"), "Object layer: %d", lbl_8055FA40 + 1);
+    UpdateTextElementColor(gTedashLayout->Find("objects"), "Object layer: %d", gTedashObjectLayer + 1);
 }
 #pragma pop
 
 int AdjustItemDensity(int d, const char* s) {
     int changed = 0;
-    int idx = fn_802B5D94(s);
-    World* w = fn_802B5B6C();
+    int idx = ParseObjectIndex(s);
+    World* w = GetTedashMaterial();
     InlineVec<ObjItem, 16> list;
-    ExtractTweakersFromLayer(&list, 0, w->objs, lbl_8055FA40);
+    ExtractTweakersFromLayer(&list, 0, w->objs, gTedashObjectLayer);
     int v;
     s32* dp = list.data[idx].density;
     v = *dp + d / 2;
@@ -992,8 +992,8 @@ int AdjustItemDensity(int d, const char* s) {
     if (*dp != (c < 0x80 ? c : 0x80)) {
         c = v > 0 ? v : 0;
         *dp = c < 0x80 ? c : 0x80;
-        fn_802B32E0(w->objs);
-        fn_802B4E44(w->objs);
+        UpdateSetPlacer(w->objs);
+        ResolveSkagGrids(w->objs);
         changed = 1;
     }
     return changed;
@@ -1001,14 +1001,14 @@ int AdjustItemDensity(int d, const char* s) {
 
 f32 fn_802B822C(int d) { return 0.05f * (f32)d; }
 
-int fn_802B825C(int d, const char* s) {
+int AdjustObjScaleMin(int d, const char* s) {
     ObjScale* sc;
     int changed;
     f32 v;
     f32 n;
     changed = 0;
     ObjItem it;
-    if (fn_802B5B74(&it)) {
+    if (GetTedashSelectedObject(&it)) {
         sc = it.scale;
         v = sc->max;
         n = sc->min + fn_802B822C(d);
@@ -1023,13 +1023,13 @@ int fn_802B825C(int d, const char* s) {
     return changed;
 }
 
-int fn_802B8310(int d, const char* s) {
+int AdjustObjScaleMax(int d, const char* s) {
     ObjScale* sc;
     f32 lo;
     int changed = 0;
     f32 v = 10.0f;
     ObjItem it;
-    if (fn_802B5B74(&it)) {
+    if (GetTedashSelectedObject(&it)) {
         sc = it.scale;
         lo = sc->min;
         f32 n = sc->max + fn_802B822C(d);
@@ -1045,33 +1045,33 @@ int fn_802B8310(int d, const char* s) {
 }
 
 static Cmd2 lbl_8034A95C[3] = {
-    {0, fn_802B5DA0, AdjustItemDensity},
-    {"obj_scale_min", 0, fn_802B825C},
-    {"obj_scale_max", 0, fn_802B8310},
+    {0, IsObjectItemName, AdjustItemDensity},
+    {"obj_scale_min", 0, AdjustObjScaleMin},
+    {"obj_scale_max", 0, AdjustObjScaleMax},
 };
 
-void fn_802B83CC(void) {
-    if (!lbl_804BFF80.clicked[0]) {
+void HandleTedashDrag(void) {
+    if (!gTedashCursor.clicked[0]) {
         return;
     }
-    int d = lbl_804BFF80.s.x - lbl_804BFF80.prev.x;
+    int d = gTedashCursor.s.x - gTedashCursor.prev.x;
     if (!d) {
         return;
     }
     const Cmd2* m = lbl_8034A95C;
     for (u32 i = 0; i < 3; i++, m++) {
-        if ((m->name && strcmp(m->name, lbl_804BFF80.clicked) == 0) || (m->pred && m->pred(lbl_804BFF80.clicked))) {
-            if (lbl_8034A95C[i].fn(d, lbl_804BFF80.clicked)) {
-                lbl_804BFF80.prev = lbl_804BFF80.s;
+        if ((m->name && strcmp(m->name, gTedashCursor.clicked) == 0) || (m->pred && m->pred(gTedashCursor.clicked))) {
+            if (lbl_8034A95C[i].fn(d, gTedashCursor.clicked)) {
+                gTedashCursor.prev = gTedashCursor.s;
             }
             break;
         }
     }
 }
 
-void fn_802B84E4(CursorState* c) {
-    c->x = c->x * 640 / lbl_8055CFF0;
-    c->y = c->y * 480 / lbl_8055CFF4;
+void ScaleCursorTo640x480(CursorState* c) {
+    c->x = c->x * 640 / gScreenWidth;
+    c->y = c->y * 480 / gScreenHeight;
 }
 
 #pragma push
@@ -1104,12 +1104,12 @@ static inline void RotateBrushSized(Brush* b, const Brush& tmp, int op, u32 h, u
     }
 }
 
-void fn_802B8510(int op) {
+void RotateCurrentBrush(int op) {
     if ((u32)(op - 6) > 1) {
         return;
     }
-    if (lbl_8055FA2C >= 0 && lbl_8055FA2C < lbl_804BE7D8.count) {
-        Brush* b = &lbl_804BE7D8.data[lbl_8055FA2C];
+    if (gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
+        Brush* b = &gTedashBrushes.data[gTedashBrush];
         Brush tmp = *b;
         u32 w;
         u32 h;
@@ -1122,47 +1122,47 @@ void fn_802B8510(int op) {
 }
 #pragma pop
 
-void fn_802B8624(CursorState* in) {
-    lbl_804BFF80.s.op = 8;
+void UpdateTedashCursor(CursorState* in) {
+    gTedashCursor.s.op = 8;
     if (in) {
-        lbl_804BFF80.s = *in;
-        fn_802B84E4(&lbl_804BFF80.s);
-        fn_802B83CC();
-        fn_802B8510(lbl_804BFF80.s.op);
+        gTedashCursor.s = *in;
+        ScaleCursorTo640x480(&gTedashCursor.s);
+        HandleTedashDrag();
+        RotateCurrentBrush(gTedashCursor.s.op);
     }
 }
 
 void HandleCursorInput(void) {
-    if (lbl_8055FA48->IsEditing() == 0) {
+    if (gTedashLayout->IsEditing() == 0) {
         CursorState c;
-        if (fn_80127A50(&c)) {
-            fn_802B8624(&c);
+        if (PollQueuedEvent(&c)) {
+            UpdateTedashCursor(&c);
         } else {
-            fn_802B8624(0);
+            UpdateTedashCursor(0);
         }
     }
 }
 
-void fn_802B86F8(void) {
-    lbl_804BFF80.hover[0] = 0;
-    if (lbl_804BFF80.clicked[0] && !(lbl_804BFF80.s.flags & 1)) {
-        lbl_804BFF80.clicked[0] = 0;
+void ClearTedashHover(void) {
+    gTedashCursor.hover[0] = 0;
+    if (gTedashCursor.clicked[0] && !(gTedashCursor.s.flags & 1)) {
+        gTedashCursor.clicked[0] = 0;
     }
 }
 
-int fn_802B8728(void) { return lbl_804BFF80.hover[0] == 0; }
+int fn_802B8728(void) { return gTedashCursor.hover[0] == 0; }
 
 void LoadTedashValues(void) {
-    lbl_8055FA48 = fn_80145E70("tedash.val");
-    lbl_8055FA40 = 6;
-    lbl_804BE7D8.count = 0;
+    gTedashLayout = LoadOverlayLayout("tedash.val");
+    gTedashObjectLayer = 6;
+    gTedashBrushes.count = 0;
     lbl_8055FA00 = fn_8026E214((void*)fn_802B8728);
     lbl_8055FA34 = -1;
 }
 
 void UnloadRaceAssets(void) {
     fn_8026E214((void*)lbl_8055FA00);
-    SafeDelete(lbl_8055FA48);
+    SafeDelete(gTedashLayout);
     if (lbl_8055FA34 != -1) {
         mrModelUnload(lbl_8055FA34);
         lbl_8055FA34 = -1;
@@ -1170,12 +1170,12 @@ void UnloadRaceAssets(void) {
     lbl_804BFA70.count = 0;
 }
 
-void fn_802B87F4(void) {
-    if (lbl_8055FA48) {
+void UpdateTedash(void) {
+    if (gTedashLayout) {
         HandleCursorInput();
-        fn_802B0288(fn_802B59A4(lbl_8055FA3C));
-        if (lbl_8055FA38 != 1 && lbl_8055FA40 != 6) {
-            fn_802B4E3C(lbl_8055FA40);
+        SetCurrentGroundSet(GetUMat(lbl_8055FA3C));
+        if (gTedashMode != 1 && gTedashObjectLayer != 6) {
+            fn_802B4E3C(gTedashObjectLayer);
         }
     }
 }
@@ -1183,24 +1183,24 @@ void fn_802B87F4(void) {
 
 void UpdateGameModeDisplay(void) {
     u8 m[0x30];
-    if (!lbl_8055FA48) {
+    if (!gTedashLayout) {
         return;
     }
-    if ((u32)(lbl_8055FA38 - 2) <= 1) {
+    if ((u32)(gTedashMode - 2) <= 1) {
         fn_802B773C();
     }
     if (lbl_8055FA32 && lbl_8055FA34 != -1) {
-        fn_802C7040(lbl_8055FA34);
+        mrModelDraw(lbl_8055FA34);
     }
     ResetTransformMatrix(m);
-    fn_802C8638(m);
+    SetRenderCamera(m);
     SetupCameraProjection(1.0f, 1000.0f, 1.4396f);
-    fn_802B86F8();
-    fn_802B676C();
-    if (lbl_8055FA38 != 2 && lbl_8055FA38 != 3) {
+    ClearTedashHover();
+    UpdateTedashMaterialText();
+    if (gTedashMode != 2 && gTedashMode != 3) {
         UpdateStatsDisplay();
     }
-    switch (lbl_8055FA38) {
+    switch (gTedashMode) {
     case 0:
         UpdateObjectStatistics();
         break;
@@ -1211,36 +1211,36 @@ void UpdateGameModeDisplay(void) {
         SaveMaterialMaps();
         break;
     case 3:
-        fn_802B7CF0();
+        UpdateRoadOpacityPage();
         break;
     }
-    const char* mode = GetResourceTypeName(lbl_8055FA38 % 4);
-    UpdateTextElementColor(lbl_8055FA48->Find("mode_button"), mode);
-    lbl_8055FA48->Edit();
-    fn_8001123C(0);
+    const char* mode = GetResourceTypeName(gTedashMode % 4);
+    UpdateTextElementColor(gTedashLayout->Find("mode_button"), mode);
+    gTedashLayout->Edit();
+    DrawPlayerDashRows(0);
     fn_80011A2C();
 }
 
 // Debug-dash key handler (keys arrive as unsigned codes).
 int HandleDebugDashInput(u32 key) {
-    ILayout* l = lbl_8055FA48;
+    ILayout* l = gTedashLayout;
     if (l) {
         switch (key) {
         case 0x125:
         case 0x127:
-            if (lbl_8055FA38 == 0) {
-                fn_802B5C24(key == 0x125 ? -1 : 1);
+            if (gTedashMode == 0) {
+                CycleTedashObjectLayer(key == 0x125 ? -1 : 1);
             }
-            lbl_804BFF80.s.op = 8;
-            lbl_804BFF80.hover[0] = 0;
+            gTedashCursor.s.op = 8;
+            gTedashCursor.hover[0] = 0;
             lbl_8055FA44 = -1;
-            lbl_804BFF80.clicked[0] = 0;
+            gTedashCursor.clicked[0] = 0;
             break;
         case 5:
             l->ToggleEdit();
             break;
         case 'e':
-            fn_802B8510(6);
+            RotateCurrentBrush(6);
             break;
         case 's':
             l->Save();
@@ -1262,7 +1262,7 @@ int HandleDebugDashInput(u32 key) {
 }
 
 void RecordStatValue(const char* name, u32* value) {
-    if (fn_802B05E4()) {
+    if (HasSwlmap()) {
         return;
     }
     Stat s;
@@ -1272,11 +1272,11 @@ void RecordStatValue(const char* name, u32* value) {
     lbl_804BFA70.data[lbl_804BFA70.count++] = s;
 }
 
-void fn_802B8C88(void) {
+void EnterTedash(void) {
     lbl_8055FA31 = 1;
     lbl_8055CEA0 = 1;
 }
 
-void fn_802B8C98(void) { lbl_8055FA31 = 0; }
+void LeaveTedash(void) { lbl_8055FA31 = 0; }
 
 }  // extern "C"

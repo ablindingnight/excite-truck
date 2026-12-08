@@ -34,24 +34,24 @@ struct StuntCar {
 #include "game/nearzero.h"
 
 extern "C" {
-int fn_80129D90(int seed, int lo, int hi);  // random int
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
-int fn_801E866C(int view);
-f32 fn_801E7E24(void);
-int fn_801E86F8(int view);
-s32 fn_801EE0C8(void* model);
+int RandomIntInRange(int seed, int lo, int hi);  // random int
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
+int GetViewCar(int view);
+f32 GetWorldFrameTime(void);
+int GetViewTargetCar(int view);
+s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
-s32 fn_80287B14(void);
-const StuntCar* fn_80287B24(s32 i);
-f32 fn_80287BC8(f32 lo, f32 hi);
+s32 GetEfxCarCount(void);
+const StuntCar* GetEfxCar(s32 i);
+f32 EfxRandomFloat(f32 lo, f32 hi);
 void fn_8028DFFC(void);
 void fn_8028E024(void);
-void fn_8028E070(f32 t);
+void SetParticleTimeStep(f32 t);
 void UpdateAllItems(void);
-void fn_8028E240(int a);
+void DrawParticleSystems(int a);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
-void fn_8028E398(void* e);
+void DestroyParticleSystem(void* e);
 void fn_8028E584(void* e, const ValVec3* p, const ValVec3* v);
 void EmitParticleTrail(void* e, const ValVec3* p, const ValVec3* v, f32 spin);
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
@@ -61,11 +61,11 @@ static inline void EmitCopySpin(void* e, ValVec3 p, ValVec3 v, f32 spin) { EmitP
 u8 fn_802C2C00(u8 a);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
 void fn_802C2BB8(f32* a, f32* b, f32* c);
-void fn_802C77F0(s32 model, f32* box);
-void* fn_802C86DC(void);
-void fn_802C8BD0(s32 tex);
+void GetModelBox(s32 model, f32* box);
+void* GetCameraMatrix(void);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-int fn_802C8DBC(int n);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void fn_802C8E48(void);
 u32 SetFogColor(u32 color);
@@ -185,8 +185,8 @@ struct StuntEmitters {
         MakeTrail();
     }
     ~StuntEmitters(void) {
-        fn_8028E398(e0);
-        fn_8028E398(e1);
+        DestroyParticleSystem(e0);
+        DestroyParticleSystem(e1);
     }
     void* e0;  // offset 0x0
     void* e1;  // offset 0x4
@@ -212,14 +212,14 @@ struct StuntSparkEv {
 
 ModuleTag lbl_8055F918;
 UnkStaticFFFF lbl_8055F920;
-StuntEmitters* lbl_8055F924;
-StuntPart* lbl_8055F928;
+StuntEmitters* gStuntEmittersPtr;
+StuntPart* gStuntParts;
 bool lbl_8055F92C;
 u8 lbl_8055F92D;
 SavedFog lbl_804BD7B0;
 
-s32 lbl_8055CC60 = -2;  // trail texture
-s32 lbl_8055CC64 = -2;  // spark texture
+s32 gStuntAirstreamTexture = -2;  // trail texture
+s32 gStuntEntryPuffTexture = -2;  // spark texture
 f32 lbl_8055CC68 = 1.0f / 7.0f;
 f32 lbl_8055CC6C = 0.8f;
 s32 lbl_8055CC70 = 150;
@@ -228,23 +228,23 @@ s32 lbl_8055CC78 = 150;
 
 extern "C" {
 
-int fn_802A9F30(const void* ev) {
+int HandleStuntPowerEvent(const void* ev) {
     const StuntPowerEv* e = (const StuntPowerEv*)ev;
-    lbl_8055F928[e->index].trig = 1;
-    lbl_8055F928[e->index].power = e->power;
-    lbl_8055F928[e->index].hold = e->hold;
+    gStuntParts[e->index].trig = 1;
+    gStuntParts[e->index].power = e->power;
+    gStuntParts[e->index].hold = e->hold;
     return 0xC;
 }
 
-int fn_802A9F90(const void* ev) {
-    lbl_8055F928[*(const s32*)ev].reentry = 1;
+int StuntReentryHandler(const void* ev) {
+    gStuntParts[*(const s32*)ev].reentry = 1;
     return 4;
 }
 
-int fn_802A9FB0(const void* ev) {
+int HandleStuntSparkEvent(const void* ev) {
     const StuntSparkEv* e = (const StuntSparkEv*)ev;
-    lbl_8055F928[e->index].spark = 1;
-    lbl_8055F928[e->index].sparkFlip = e->flip;
+    gStuntParts[e->index].spark = 1;
+    gStuntParts[e->index].sparkFlip = e->flip;
     return 8;
 }
 
@@ -263,14 +263,14 @@ void ResetStuntPartData(StuntPart* p) {
     p->hold = 0.0f;
 }
 
-void fn_802AA0C8(StuntPart* p) {
+void InitStuntPart(StuntPart* p) {
     p->reentry = 0;
     p->reentryAmt = 0.0f;
     p->fogT = 0.5f;
     p->fogColor = -1;
 }
 
-void fn_802AA0EC(StuntPart* p) {
+void ClearStuntSparks(StuntPart* p) {
     p->spark = 0;
     p->sparkAmt = 0.0f;
 }
@@ -288,10 +288,10 @@ void ProjectVectorOntoPlane(Vec* out, const Vec* v, const Vec* a, const Vec* b) 
     out->z = ta.z + tb.z;
 }
 
-void fn_802AA1D0(int idx) {
-    StuntPart* p = &lbl_8055F928[idx];
+void MeasureStuntPart(int idx) {
+    StuntPart* p = &gStuntParts[idx];
     f32 box[6];
-    fn_802C77F0(fn_801EE0C8((u32)idx < 8 ? lbl_80488648[idx] : 0), box);
+    GetModelBox(GetCarSecondLodModel((u32)idx < 8 ? lbl_80488648[idx] : 0), box);
     p->sizeX = box[1] - box[0];
     p->sizeY = box[3] - box[2];
     p->sizeZ = box[5] - box[4];
@@ -308,7 +308,7 @@ static inline void SetXYZ(T* v, f32 x, f32 y, f32 z) { /* Helper name unproven *
 extern "C" {
 
 /* Helper unproven: a function retail compiled here and the linker stripped (nothing calls it). It is known only by
-   its constants: -1, 1, 3, 2 enter the pool between fn_802AA0C8 and UpdateStuntTrail, and 3 is not read by UpdateStuntTrail.
+   its constants: -1, 1, 3, 2 enter the pool between InitStuntPart and UpdateStuntTrail, and 3 is not read by UpdateStuntTrail.
    The body (clamp to -1..1, then the 3 - 2t smoothing) is a guess that creates them in that order. */
 static f32 Smooth(f32 t) {
     t = MIN(MAX(t, -1.0f), 1.0f);
@@ -387,13 +387,13 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
                 sum.z = b.z + a.z;
                 TAddS(&p->pts[i * 2], &p->pts[i * 2 - 2], &sum, 0.125f);
                 TAddS(&p->pts[i * 2 + 1], &p->pts[i * 2 - 1], &sum, 0.125f);
-                if (!(stepTime <= __float_epsilon[0]) && fn_80287BC8(0.0f, 1.0f) < p->alpha * p->facing &&
-                    fn_80287BC8(0.0f, 1.0f) > t) {
-                    f32 r = fn_80287BC8(0.25f, 0.75f);
+                if (!(stepTime <= __float_epsilon[0]) && EfxRandomFloat(0.0f, 1.0f) < p->alpha * p->facing &&
+                    EfxRandomFloat(0.0f, 1.0f) > t) {
+                    f32 r = EfxRandomFloat(0.25f, 0.75f);
                     Vec q;
                     SetXYZ(&q, Lerp(p->pts[i * 2].x, p->pts[i * 2 + 1].x, r), Lerp(p->pts[i * 2].y, p->pts[i * 2 + 1].y, r), Lerp(p->pts[i * 2].z, p->pts[i * 2 + 1].z, r));
                     TAddS(&q, &q, &car->axes[1], -1.0f);
-                    EmitCopy(lbl_8055F924->e1, *(ValVec3*)&q, car->vel);
+                    EmitCopy(gStuntEmittersPtr->e1, *(ValVec3*)&q, car->vel);
                 }
             }
         } else {
@@ -410,7 +410,7 @@ static inline void BoxPoint(Vec* pos, const StuntCar* car, f32 ang, f32 hx, f32 
     TAddS(pos, pos, &z, hz * (f32)sin(ang));
 }
 
-void fn_802AA9D4(StuntPart* p, const StuntCar* car, f32 dt) {
+void UpdateStuntReentry(StuntPart* p, const StuntCar* car, f32 dt) {
     f32 hx = 0.5f * p->sizeX;
     f32 hz = 0.5f * p->sizeZ;
     f32 hy = 0.5f * p->sizeY;
@@ -423,21 +423,21 @@ void fn_802AA9D4(StuntPart* p, const StuntCar* car, f32 dt) {
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
     }
-    if (fn_80287BC8(0.0f, 1.0f) < p->reentryAmt) {
-        f32 ang = fn_80287BC8(-3.1415927f, 3.1415927f);
+    if (EfxRandomFloat(0.0f, 1.0f) < p->reentryAmt) {
+        f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
         Vec pos;
         WV3 vel;
         BoxPoint(&pos, car, ang, hx, hz);
-        TAddS(&pos, &pos, &car->axes[1], fn_80287BC8(0.0f, 2.0f * hy));
+        TAddS(&pos, &pos, &car->axes[1], EfxRandomFloat(0.0f, 2.0f * hy));
         vel = *(const WV3*)&car->vel;
         if (car->height >= 1.5f - __float_epsilon[0]) {
-            EmitCopySpin(lbl_8055F924->e0, *(ValVec3*)&pos, *(ValVec3*)&vel, 1.0f);
+            EmitCopySpin(gStuntEmittersPtr->e0, *(ValVec3*)&pos, *(ValVec3*)&vel, 1.0f);
         }
     }
 }
 
 void UpdateSparkAmount(StuntPart* p, const StuntCar* car, f32 dt) {
-    fn_801E86F8(0);
+    GetViewTargetCar(0);
     if (p->spark) {
         p->spark = 0;
         p->sparkAmt = MIN(p->sparkAmt + 2.0f * dt, 1.0f);
@@ -452,10 +452,10 @@ void UpdateSparkAmount(StuntPart* p, const StuntCar* car, f32 dt) {
 }
 
 void DrawStuntTrail(void* cam, StuntPart* p, const StuntCar* car) {
-    fn_802C8BD0(lbl_8055CC60);
-    fn_801E866C(-1);
+    BeginTexturedDrawWorld(gStuntAirstreamTexture);
+    GetViewCar(-1);
     if (p->alpha > 0.01f) {
-        fn_802C8DBC(16);
+        BeginStripDraw(16);
         f32 phase = p->phase;
         for (int i = 0; i < 16; i++) {
             Vec v;
@@ -480,12 +480,12 @@ void DrawStuntTrail(void* cam, StuntPart* p, const StuntCar* car) {
 
 void fn_802AAF00(void* cam, StuntPart* p, const StuntCar* car) {}
 
-void fn_802AAF04(void* cam, const StuntPart* p, const StuntCar* car) {
+void DrawStuntSparks(void* cam, const StuntPart* p, const StuntCar* car) {
     PlainValMatrix m = *(const PlainValMatrix*)car;
     if (p->sparkAmt > 0.001f) {
-        fn_802C8BD0(lbl_8055CC64);
+        BeginTexturedDrawWorld(gStuntEntryPuffTexture);
         for (int k = 0; k < 2; k++) {
-            fn_802C8DBC(10);
+            BeginStripDraw(10);
             for (int j = 0; j < 5; j++) {
                 f32 fj = j;
                 f32 ang = 1.5707964f + 1.75f * ((fj - 1.0f) / 5.0f) + (k ? 3.1415927f : 0.0f);
@@ -514,17 +514,17 @@ void fn_802AAF04(void* cam, const StuntPart* p, const StuntCar* car) {
     }
 }
 
-void fn_802AB5B8(void);
+void ResetStuntParts(void);
 
 void InitializeStuntEffects(void) {
-    lbl_8055F928 = new ("efxstuntcar") StuntPart[8];
-    lbl_8055F924 = new ("stuntpart") StuntEmitters;
-    fn_802AB5B8();
-    lbl_8055CC60 = fn_802CAC28("airstrm.tex", 0);
-    lbl_8055CC64 = fn_802CAC28("entrypuff.tex", 0);
-    RegisterEventHandler(fn_802A9F30, 15);
-    RegisterEventHandler(fn_802A9F90, 16);
-    RegisterEventHandler(fn_802A9FB0, 17);
+    gStuntParts = new ("efxstuntcar") StuntPart[8];
+    gStuntEmittersPtr = new ("stuntpart") StuntEmitters;
+    ResetStuntParts();
+    gStuntAirstreamTexture = fn_802CAC28("airstrm.tex", 0);
+    gStuntEntryPuffTexture = fn_802CAC28("entrypuff.tex", 0);
+    RegisterEventHandler(HandleStuntPowerEvent, 15);
+    RegisterEventHandler(StuntReentryHandler, 16);
+    RegisterEventHandler(HandleStuntSparkEvent, 17);
     lbl_8055F92C = fn_801E87A8()->type == 0x180304;
 }
 
@@ -534,60 +534,60 @@ StuntPart::StuntPart(void) {}
 
 extern "C" {
 
-void fn_802AB504(void) {
+void FreeStuntParts(void) {
     lbl_8055F92C = 0;
-    EventUnInstallHandler(fn_802A9F30);
-    EventUnInstallHandler(fn_802A9F90);
-    EventUnInstallHandler(fn_802A9FB0);
-    delete lbl_8055F924;
-    lbl_8055F924 = 0;
-    delete[] lbl_8055F928;
-    lbl_8055F928 = 0;
-    gxForgetTexture(lbl_8055CC60);
-    lbl_8055CC60 = -2;
-    gxForgetTexture(lbl_8055CC64);
-    lbl_8055CC64 = -2;
+    EventUnInstallHandler(HandleStuntPowerEvent);
+    EventUnInstallHandler(StuntReentryHandler);
+    EventUnInstallHandler(HandleStuntSparkEvent);
+    delete gStuntEmittersPtr;
+    gStuntEmittersPtr = 0;
+    delete[] gStuntParts;
+    gStuntParts = 0;
+    gxForgetTexture(gStuntAirstreamTexture);
+    gStuntAirstreamTexture = -2;
+    gxForgetTexture(gStuntEntryPuffTexture);
+    gStuntEntryPuffTexture = -2;
 }
 
-void fn_802AB5B8(void) {
+void ResetStuntParts(void) {
     for (int i = 0; i < 8; i++) {
-        StuntPart* p = &lbl_8055F928[i];
+        StuntPart* p = &gStuntParts[i];
         p->index = i;
         ResetStuntPartData(p);
-        fn_802AA0C8(p);
-        fn_802AA0EC(p);
+        InitStuntPart(p);
+        ClearStuntSparks(p);
     }
 }
 
-void fn_802AB628(f32 dt) {
-    int n = fn_80287B14();
+void UpdateStuntParts(f32 dt) {
+    int n = GetEfxCarCount();
     for (int i = 0; i < n; i++) {
-        const StuntCar* car = fn_80287B24(i);
-        StuntPart* p = &lbl_8055F928[i];
-        fn_802AA1D0(i);
+        const StuntCar* car = GetEfxCar(i);
+        StuntPart* p = &gStuntParts[i];
+        MeasureStuntPart(i);
         UpdateStuntTrail(p, car, dt);
-        fn_802AA9D4(p, car, dt);
+        UpdateStuntReentry(p, car, dt);
         UpdateSparkAmount(p, car, dt);
     }
 }
 
 void fn_802AB6D0(void) {}
 
-void fn_802AB6D4(void) {
-    int n = fn_80287B14();
-    void* cam = fn_802C86DC();
+void DrawAllStuntParts(void) {
+    int n = GetEfxCarCount();
+    void* cam = GetCameraMatrix();
     for (int i = 0; i < n; i++) {
-        const StuntCar* car = fn_80287B24(i);
-        StuntPart* p = &lbl_8055F928[i];
+        const StuntCar* car = GetEfxCar(i);
+        StuntPart* p = &gStuntParts[i];
         DrawStuntTrail(cam, p, car);
         fn_802AAF00(cam, p, car);
-        fn_802AAF04(cam, p, car);
+        DrawStuntSparks(cam, p, car);
     }
 }
 
 
 static inline u32 FogColor(void) {
-    return ARGB(0xFF, fn_80129D90(0, 240, 255), fn_80129D90(0, 250, 255), fn_80129D90(0, 140, 255));
+    return ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
 }
 
 void fn_802AB770(int idx) {
@@ -605,15 +605,15 @@ void fn_802AB770(int idx) {
     StuntPart* p;
     const StuntCar* car;
 
-    p = &lbl_8055F928[idx];
-    car = fn_80287B24(idx);
+    p = &gStuntParts[idx];
+    car = GetEfxCar(idx);
 
-    dt = fn_801E7E24();
+    dt = GetWorldFrameTime();
     if (!((f32)__fabs(dt) <= __float_epsilon[0])) {
 
-        r = fn_80129D90(0, 140, 255);
-        g = fn_80129D90(0, 250, 255);
-        b = fn_80129D90(0, 240, 255);
+        r = RandomIntInRange(0, 140, 255);
+        g = RandomIntInRange(0, 250, 255);
+        b = RandomIntInRange(0, 240, 255);
         p->fogColor = ARGB(0xFF, b, g, r);
     }
     h = car->height;
@@ -621,13 +621,13 @@ void fn_802AB770(int idx) {
         h = 10.0f;
     }
     if (p->fogT > 0.5f) {
-        p->fogT = fn_80287BC8(0.2f, 0.3f);
+        p->fogT = EfxRandomFloat(0.2f, 0.3f);
     } else {
         p->fogT = p->fogT + 0.25f * dt;
     }
     jump = 0.0f;
     if (!NearZero(dt)) {
-        jump = 500.0f * (int)fn_80287BC8(0.0f, 1.0f);
+        jump = 500.0f * (int)EfxRandomFloat(0.0f, 1.0f);
     }
     low = h < 3.0f;
     on = 1;
@@ -648,26 +648,26 @@ void fn_802AB770(int idx) {
     SetBackgroundColor(z, 1000.0f + z, 1.0f);
 }
 
-void fn_802AB994(void) {
+void RestoreStuntFog(void) {
     SetFogColor(lbl_804BD7B0.color);
     SetBackgroundColor(lbl_804BD7B0.a, lbl_804BD7B0.b, lbl_804BD7B0.c);
     fn_802C2C00(lbl_8055F92D);
 }
 
-void fn_802AB9E0(f32 t) { fn_8028E070(t); }
+void fn_802AB9E0(f32 t) { SetParticleTimeStep(t); }
 
 void fn_802AB9E4(void) { UpdateAllItems(); }
 
-void fn_802AB9E8(void) {
+void InitUIStuntEmitters(void) {
     fn_8028DFFC();
-    lbl_8055F924 = new ("uistuntpart") StuntEmitters;
+    gStuntEmittersPtr = new ("uistuntpart") StuntEmitters;
     fn_8028E024();
 }
 
-void fn_802ABC2C(void) {
-    if (lbl_8055F924) {
-        delete lbl_8055F924;
-        lbl_8055F924 = 0;
+void FreeUIStuntEmitters(void) {
+    if (gStuntEmittersPtr) {
+        delete gStuntEmittersPtr;
+        gStuntEmittersPtr = 0;
     }
 }
 
@@ -680,15 +680,15 @@ static inline void OffsetStuntPosition(Vec& pos, const PlainValMatrix* m, f32 an
     TAddS(&pos, &pos, &z, b * (f32)sin(ang));
 }
 
-void fn_802ABC80(const PlainValMatrix* m, const ValVec3* vel, f32 a, f32 b, f32 c) {
-    f32 ang = fn_80287BC8(-3.1415927f, 3.1415927f);
+void EmitUIStuntSpin(const PlainValMatrix* m, const ValVec3* vel, f32 a, f32 b, f32 c) {
+    f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
     Vec pos;
     OffsetStuntPosition(pos, m, ang, a, b);
-    TAddS(&pos, &pos, (const Vec*)&m->basis[1], fn_80287BC8(0.0f, 2.0f * c));
-    EmitCopySpin(lbl_8055F924->e0, *(ValVec3*)&pos, *vel, 1.0f);
+    TAddS(&pos, &pos, (const Vec*)&m->basis[1], EfxRandomFloat(0.0f, 2.0f * c));
+    EmitCopySpin(gStuntEmittersPtr->e0, *(ValVec3*)&pos, *vel, 1.0f);
 }
 
-void fn_802ABE50(void) { fn_8028E240(0); }
+void fn_802ABE50(void) { DrawParticleSystems(0); }
 
 void fn_802ABE58(f32* t, f32* out, u32* color, f32 dt) {
     *color = FogColor();
@@ -697,13 +697,13 @@ void fn_802ABE58(f32* t, f32* out, u32* color, f32 dt) {
         h = 10.0f;
     }
     if (*t > 0.5f) {
-        *t = fn_80287BC8(0.2f, 0.3f);
+        *t = EfxRandomFloat(0.2f, 0.3f);
     } else {
         *t = *t + 0.25f * dt;
     }
     f32 jump = 0.0f;
     if (!NearZero(dt)) {
-        jump = 500.0f * (int)fn_80287BC8(0.0f, 1.0f);
+        jump = 500.0f * (int)EfxRandomFloat(0.0f, 1.0f);
     }
     int low = h < 3.0f;
     int on = 1;
@@ -727,7 +727,7 @@ void fn_802ABFF8(f32 z, u32 color) {
     SetBackgroundColor(z, 1000.0f + z, 1.0f);
 }
 
-void fn_802AC070(void) {
+void RestoreUIStuntFog(void) {
     SetFogColor(lbl_804BD7B0.color);
     SetBackgroundColor(lbl_804BD7B0.a, lbl_804BD7B0.b, lbl_804BD7B0.c);
     fn_802C2C00(lbl_8055F92D);

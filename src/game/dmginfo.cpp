@@ -74,30 +74,30 @@ struct DmgRace {
 };
 
 extern "C" {
-DmgCarRec* fn_8017960C(int id);
-void fn_801B916C(DmgRace* r);
+DmgCarRec* GetRaceCarRec(int id);
+void FillTrailerDamageEntries(DmgRace* r);
 }
 
 ModuleTag lbl_8055E888;
-DmgCar* lbl_8055E890;
+DmgCar* gDamageCarInfo;
 
 extern "C" {
 
 void InitializeDamageSlots(void);
 
 void InitializeDamageInfo(void) {
-    lbl_8055E890 = new ("dmg_car_info") DmgCar[8];
+    gDamageCarInfo = new ("dmg_car_info") DmgCar[8];
     InitializeDamageSlots();
 }
 
-void fn_801CECB4(void) {
-    delete[] lbl_8055E890;
-    lbl_8055E890 = 0;
+void FreeDamageInfo(void) {
+    delete[] gDamageCarInfo;
+    gDamageCarInfo = 0;
 }
 
 void InitializeDamageSlots(void) {
     for (int i = 0; i < 8; i++) {
-        DmgCar* c = &lbl_8055E890[i];
+        DmgCar* c = &gDamageCarInfo[i];
         for (int j = 0; j < 4; j++) {
             c->slots[j].id = -1;
             c->slots[j].amount = 0.0f;
@@ -106,9 +106,9 @@ void InitializeDamageSlots(void) {
     }
 }
 
-void fn_801CEDDC(void) {
+void UpdateDamageSlots(void) {
     for (int i = 0; i < 8; i++) {
-        DmgCar* c = &lbl_8055E890[i];
+        DmgCar* c = &gDamageCarInfo[i];
         for (int j = 0; j < 4; j++) {
             DmgInfoSlot* s = &c->slots[j];
             if (s->id >= 0) {
@@ -127,19 +127,19 @@ void fn_801CEDDC(void) {
     }
 }
 
-void fn_801CEEC8(DmgRace* r) {
+void FillDamageInfo(DmgRace* r) {
     DmgInfoSlot* s;
     DmgOut* o;
     for (int i = 0; i < r->numPlayers; i++) {
         DmgPlayer* p = &r->players[i];
         o = p->out;
-        s = lbl_8055E890[p->car].slots;
+        s = gDamageCarInfo[p->car].slots;
         for (int j = 0; j < 4; j++, s++, o++) {
             o->id = s->id;
             o->age = s->age;
             o->amount = s->amount;
             if (o->id >= 0) {
-                DmgCarRec* c = fn_8017960C(o->id);
+                DmgCarRec* c = GetRaceCarRec(o->id);
                 o->x8 = c->x2690;
                 o->xC = c->x2694;
                 o->x14 = c->x268C;
@@ -149,7 +149,7 @@ void fn_801CEEC8(DmgRace* r) {
             }
         }
     }
-    fn_801B916C(r);
+    FillTrailerDamageEntries(r);
 }
 
 }  // extern "C"

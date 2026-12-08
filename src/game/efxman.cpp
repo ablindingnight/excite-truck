@@ -168,28 +168,28 @@ public:
 };
 
 extern "C" {
-Viewer* fn_801B83A0(void);
+Viewer* GetGameMode(void);
 void fn_801B8820(void);
 void fn_801B8834(void);
-void fn_80161AEC(void);
-int fn_8012C33C(const char* name);
-EfxTable* fn_80131808(const char* name);
-void fn_80131818(EfxTable* t);
-void fn_801346B4(char* buf, int size, const char* s);
-void fn_801E12A4(void);
-int fn_801E2CCC(s32 model, const char* name, void** out);
+void DrawTutorial3D(void);
+int ResourceExists(const char* name);
+EfxTable* LoadValueTable(const char* name);
+void FreeValueTable(EfxTable* t);
+void CopyWithUnderscores(char* buf, int size, const char* s);
+void DrawBoostAreas(void);
+int FindJointMatrixByName(s32 model, const char* name, void** out);
 int fn_801E7DF0(int a);
-f32 fn_801E7E24(void);
+f32 GetWorldFrameTime(void);
 int fn_801E85A4(void);
-const VecMatrix* fn_801E8718(int view);
-int fn_801E866C(int view);
-f32 fn_801E88F0(int view);
+const VecMatrix* GetViewCamera(int view);
+int GetViewCar(int view);
+f32 GetViewAspectScale(int view);
 int fn_801E8954(int view);
 int GetHumanPlayerCount(void);
 CarInfo* GetCarInfo(int i);
 EfxDriver* GetCarInfoByIndex(int i);
-s32 fn_801EE0C8(void* model);
-f32 fn_801EE0D0(void* model, int wheel);
+s32 GetCarSecondLodModel(void* model);
+f32 GetWheelTireRadius(void* model, int wheel);
 void fn_802E317C(const char* fmt, ...);
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
@@ -199,44 +199,44 @@ double sqrt(double x);
 void InitializeSparkEffects(void);
 void UninstallEventHandlersAndFreeMemory(void);
 void ResetAllSystems(void);
-void fn_8028A92C(void);
+void UpdateSparkSystems(void);
 void DrawSparkEffects(int mode);
 void DrawAllSystems(void);
-void fn_8028CED8(void);
-void fn_8028CF18(void);
-void fn_8028CF50(void);
+void InitSkidMarks(void);
+void ShutdownSkidMarks(void);
+void ResetSkidMarks(void);
 void fn_8028CF64(void);
-void fn_8028CFB0(void);
-void fn_8028DF58(void);
-void fn_8028DFB0(void);
-void fn_8028E0F0(void);
+void DrawSkidMarks(void);
+void ResetParticleGlobals(void);
+void SortParticleSystems(void);
+void InitParticleManager(void);
 void ResetAllItems(void);
 void fn_8028E1A4(void);
-void fn_8028E1D0(void);
-void fn_8028E240(int mode);
+void UpdateParticleSystems(void);
+void DrawParticleSystems(int mode);
 void InitializeSmokeSystems(void);
 void CleanUpSmokeEffects(void);
 void fn_80288A1C(int mode);
 void fn_80288A20(void);
-void fn_80292114(void);
+void InitializeSunFlare(void);
 void fn_802921F4(void);
 void HideSunFlares(void);
 void ClearFrameBuffer(void);
-void fn_802924F4(void);
+void InitChunkSpins(void);
 void fn_80292618(void);
 void fn_8029261C(void);
-void fn_80292628(void);
+void ResetChunkSystems(void);
 void UpdateSpinRotations(void);
-void fn_80292864(void);
-void fn_80294970(void);
-void fn_80294C68(void);
+void DrawAllChunkSystems(void);
+void InitializeCarLights(void);
+void FreeCarLights(void);
 void fn_80294CC0(void);
 void fn_80294CC4(void);
 void fn_80294CC8(int mode);
 void fn_8029605C(void);
 void fn_80296060(void);
 void fn_80296064(void);
-void fn_802978B8(void* a);
+void InitShadowVolumes(void* a);
 void fn_802978E4(void);
 void fn_80297980(void);
 void fn_80297ED4(void);
@@ -244,55 +244,55 @@ void InitializeFireSystems(void);
 void ReleaseFireResources(void);
 void ResetAllEffects(void);
 void DrawFireEffects(int mode);
-void fn_80298160(void);
-void fn_8029C1C4(void);
-void fn_8029C22C(void);
-void fn_8029C25C(void);
-void fn_8029C2D4(void);
+void UpdateFireEffects(void);
+void InitWaterPools(void);
+void FreeWaterPools(void);
+void UpdateWaterPools(void);
+void DrawWaterPools(void);
 void LoadLineTexture(void);
-void fn_8029EFBC(void);
+void ForgetLineTexture(void);
 void InitializeParticleEffects(void);
 void CleanupParticleEffects(void);
 void fn_8029F124(void);
-void fn_8029F188(void);
-void fn_8029F300(void);
+void UpdateParticleEmitters(void);
+void DrawScreenTints(void);
 void InitializeFenceArray(void);
 void CleanupFenceResources(void);
 void fn_802A0B50(void);
-void fn_802A0B54(void);
-void fn_802A1290(void);
-void fn_802A14F8(void);
-void fn_802A1548(void);
+void DrawFences(void);
+void InitSFLine(void);
+void FreeSFLine(void);
+void DrawSFLine(void);
 void fn_802A1584(void);
 void InitializeTerrainTrails(void);
 void UninstallEventHandlers(void);
-void fn_802A172C(void);
-void fn_802A1794(void);
-void fn_802A17FC(int mode);
+void ResetTerrainTrails(void);
+void UpdateTerrainTrails(void);
+void DrawTerrainTrails(int mode);
 void InitializeWeatherEffects(void);
-void fn_802A4B90(void);
+void ShutdownPrecip(void);
 void ResetRainEffects(void);
-void fn_802A4C60(void);
+void UpdatePrecip(void);
 void LoadUiFontAndMapGems(void);
 void fn_802A7C24(void);
 void fn_802A7C64(void);
 void fn_802A7C68(void);
 void LoadBirdFlocks(void);
-void fn_802A85C8(void);
-void fn_802A86A4(void);
-void fn_802A8978(void);
-void fn_802A8DE8(void);
+void FreeFlocks(void);
+void InitBirdFlocks(void);
+void UpdateFlocks(void);
+void DrawBirds(void);
 void ResetLapStates(void);
 void InitializeStuntEffects(void);
-void fn_802AB504(void);
-void fn_802AB5B8(void);
-void fn_802AB628(f32 dt);
+void FreeStuntParts(void);
+void ResetStuntParts(void);
+void UpdateStuntParts(f32 dt);
 void fn_802AB6D0(void);
-void fn_802AB6D4(void);
-void fn_802AC458(void);
+void DrawAllStuntParts(void);
+void ResetArtTiming(void);
 void fn_802AC49C(void);
-void fn_802AE374(void);
-void fn_802AE394(void);
+void InitTrackEffectTables(void);
+void FreeTrackEffectTables(void);
 }
 
 void* operator new[](size_t size, const char* name);
@@ -308,9 +308,9 @@ static const u16 lbl_8055F6B4 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 extern const f32 lbl_8055F6B8 = DegToRad(45.0f);
 u8 lbl_8055F6BC;
 s32 lbl_8055F6C0;      // callback count
-EfxInfo* lbl_8055F6C4;
+EfxInfo* gEfxCarTable;
 u32 lbl_8055F6C8;      // random seed
-EfxGlobals lbl_804B3150;
+EfxGlobals gEfxCars;
 EfxEntry lbl_804B3160[8];
 EfxCallback lbl_804B31E0[16];
 
@@ -318,149 +318,149 @@ extern "C" {
 
 void fn_8028777C(void* a) {}
 
-void fn_80287780(void* a) {
+void InitEfxSystems(void* a) {
     lbl_8055F6C0 = 0;
-    fn_802AE374();
-    fn_8028DF58();
+    InitTrackEffectTables();
+    ResetParticleGlobals();
     ClearFrameBuffer();
-    fn_802978B8(a);
+    InitShadowVolumes(a);
     fn_80297ED4();
     fn_8029605C();
-    fn_802AC458();
+    ResetArtTiming();
 }
 
-void fn_802877D0(void) {
+void ShutdownEfxSystems(void) {
     fn_802AC49C();
     fn_802978E4();
     fn_8029261C();
-    fn_8028E0F0();
-    fn_802AE394();
+    InitParticleManager();
+    FreeTrackEffectTables();
 }
 
 void InitializeEfxCars(void* a);
-void fn_802880F4(void);
+void LoadPlayerCarEffects(void);
 void SetRandomSeed(u32 seed);
 
-void fn_80287800(void* a) {
+void LoadAllEffects(void* a) {
     fn_8028777C(a);
     InitializeEfxCars(a);
-    fn_802880F4();
+    LoadPlayerCarEffects();
     LoadBirdFlocks();
     InitializeSmokeSystems();
     InitializeTerrainTrails();
     InitializeSparkEffects();
-    fn_8028CED8();
-    fn_80294970();
+    InitSkidMarks();
+    InitializeCarLights();
     InitializeFireSystems();
-    fn_8029C1C4();
+    InitWaterPools();
     LoadLineTexture();
-    fn_802924F4();
+    InitChunkSpins();
     InitializeFenceArray();
-    fn_802A1290();
+    InitSFLine();
     InitializeWeatherEffects();
-    fn_80292114();
+    InitializeSunFlare();
     LoadUiFontAndMapGems();
     InitializeParticleEffects();
     InitializeStuntEffects();
-    fn_8028DFB0();
+    SortParticleSystems();
     lbl_8055F6BC = fn_801E7DF0(0) > 1;
     SetRandomSeed(0);
 }
 
-void fn_802881D4(void);
-void fn_802882A0(void);
+void FreeEfxCarTable(void);
+void FreeEfxCars(void);
 
 void ExecuteEffectFunctions(void) {
-    fn_802AB504();
+    FreeStuntParts();
     CleanupParticleEffects();
     fn_802A7C24();
     fn_802921F4();
-    fn_802A4B90();
-    fn_802A14F8();
+    ShutdownPrecip();
+    FreeSFLine();
     CleanupFenceResources();
     fn_80292618();
-    fn_8029EFBC();
-    fn_8029C22C();
+    ForgetLineTexture();
+    FreeWaterPools();
     fn_80296064();
     ReleaseFireResources();
-    fn_80294C68();
-    fn_8028CF18();
+    FreeCarLights();
+    ShutdownSkidMarks();
     UninstallEventHandlersAndFreeMemory();
     UninstallEventHandlers();
     CleanUpSmokeEffects();
-    fn_802A85C8();
-    fn_802881D4();
-    fn_802882A0();
+    FreeFlocks();
+    FreeEfxCarTable();
+    FreeEfxCars();
 }
 
-void fn_80287914(void) {
-    fn_802A86A4();
+void ResetCarEffects(void) {
+    InitBirdFlocks();
     ResetAllItems();
     ResetAllEffects();
     ResetAllSystems();
-    fn_8028CF50();
+    ResetSkidMarks();
     HideSunFlares();
     fn_80294CC0();
     fn_80296060();
     fn_8029F124();
-    fn_80292628();
-    fn_802A172C();
+    ResetChunkSystems();
+    ResetTerrainTrails();
     ResetRainEffects();
     fn_802A7C64();
-    fn_802AB5B8();
+    ResetStuntParts();
     ResetLapStates();
     SetRandomSeed(0);
 }
 
 void fn_80287974(void) { fn_8028E1A4(); }
 
-void fn_80287978(void) { fn_8028E1D0(); }
+void fn_80287978(void) { UpdateParticleSystems(); }
 
 void UpdateEfxCarData(void);
-void fn_802885F0(void);
-void fn_802887EC(void);
+void SortEfxCars(void);
+void RunEfxCallbacks(void);
 void fn_802885C0(void);
 
 void fn_8028797C(void) {
     UpdateEfxCarData();
-    fn_802A8978();
-    fn_80298160();
+    UpdateFlocks();
+    UpdateFireEffects();
     fn_80288A20();
-    fn_802A1794();
-    fn_8028A92C();
+    UpdateTerrainTrails();
+    UpdateSparkSystems();
     fn_8028CF64();
     fn_80297980();
     fn_80294CC4();
-    fn_8029C25C();
-    fn_8029F188();
+    UpdateWaterPools();
+    UpdateParticleEmitters();
     UpdateSpinRotations();
     fn_802A0B50();
-    fn_802A4C60();
-    fn_802AB628(fn_801E7E24());
-    fn_802885F0();
-    fn_802887EC();
+    UpdatePrecip();
+    UpdateStuntParts(GetWorldFrameTime());
+    SortEfxCars();
+    RunEfxCallbacks();
     fn_802885C0();
 }
 
 void fn_802879E4(int mode) {
     if (mode == 1) {
         if (lbl_8055F6BC) {
-            fn_8028CFB0();
+            DrawSkidMarks();
         }
     } else {
-        fn_8028CFB0();
-        fn_802A0B54();
+        DrawSkidMarks();
+        DrawFences();
         fn_801B8820();
-        fn_80161AEC();
-        fn_802A8DE8();
+        DrawTutorial3D();
+        DrawBirds();
         fn_802AB6D0();
     }
 }
 
 void fn_80287A34(int) {
-    fn_801E12A4();
-    fn_802A1548();
-    fn_801B83A0()->Draw();
+    DrawBoostAreas();
+    DrawSFLine();
+    GetGameMode()->Draw();
 }
 
 void fn_80287A6C(int mode) {
@@ -468,28 +468,28 @@ void fn_80287A6C(int mode) {
         fn_80294CC8(mode);
         fn_801B8834();
         fn_802A1584();
-        fn_8029C2D4();
+        DrawWaterPools();
         DrawSparkEffects(mode);
-        fn_8028E240(mode);
+        DrawParticleSystems(mode);
         fn_80288A1C(mode);
-        fn_802A17FC(mode);
+        DrawTerrainTrails(mode);
         DrawFireEffects(mode);
-        fn_8029F300();
+        DrawScreenTints();
         fn_802A7C68();
-        fn_802AB6D4();
+        DrawAllStuntParts();
     }
 }
 
-void fn_80287AF0(int) {
-    fn_80292864();
+void DrawEfxSystems(int) {
+    DrawAllChunkSystems();
     DrawAllSystems();
 }
 
-s32 fn_80287B14(void) { return lbl_804B3150.count; }
+s32 GetEfxCarCount(void) { return gEfxCars.count; }
 
-EfxCar* fn_80287B24(s32 i) { return &lbl_804B3150.cars[i]; }
+EfxCar* GetEfxCar(s32 i) { return &gEfxCars.cars[i]; }
 
-void fn_80287B38(EfxCallback cb) {
+void RegisterEfxCallback(EfxCallback cb) {
     int n = lbl_8055F6C0;
     lbl_804B31E0[n] = cb;
     lbl_8055F6C0 = n + 1;
@@ -499,11 +499,11 @@ u32 fn_80288870(void);
 
 u32 fn_80287B58(void) { return fn_80288870(); }
 
-u32 fn_80287B5C(u32 n) { return fn_80287B58() % n; }
+u32 EfxRandomMod(u32 n) { return fn_80287B58() % n; }
 
-int fn_80287B94(int lo, int hi) { return lo + fn_80287B5C(hi - lo); }
+int EfxRandomInt(int lo, int hi) { return lo + EfxRandomMod(hi - lo); }
 
-f32 fn_80287BC8(f32 lo, f32 hi) {
+f32 EfxRandomFloat(f32 lo, f32 hi) {
     u32 r = fn_80288870() & 0x1FFFF;
     f32 d = hi - lo;
     return lo + d * (r / 131071.0f);
@@ -519,7 +519,7 @@ EfxInfo::EfxInfo(void) {
 
 EfxInfo::~EfxInfo(void) {
     if (node) {
-        fn_80131818(node);
+        FreeValueTable(node);
         node = 0;
     }
 }
@@ -531,8 +531,8 @@ void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags);
 void LoadEffectFile(EfxInfo* e, const char* car, s32 model, u32 flags) {
     char buf[64];
     sprintf(buf, "%s.car/efx.val", car);
-    if (fn_8012C33C(buf)) {
-        e->node = fn_80131808(buf);
+    if (ResourceExists(buf)) {
+        e->node = LoadValueTable(buf);
     }
     SetupExhaustEffects(e, model, flags);
 }
@@ -542,7 +542,7 @@ void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags) {
     char buf[32];
     for (e->n = 0; e->n < 8; e->n++) {
         sprintf(buf, fmt, e->n + 1);
-        if (!fn_801E2CCC(model, buf, &e->ex[e->n])) {
+        if (!FindJointMatrixByName(model, buf, &e->ex[e->n])) {
             break;
         }
     }
@@ -550,7 +550,7 @@ void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags) {
 
 int CheckEffectKeyExists(EfxInfo* e, const char* key) {
     char buf[64];
-    fn_801346B4(buf, 64, key);
+    CopyWithUnderscores(buf, 64, key);
     if (e->node) {
         return e->node->Has(buf);
     }
@@ -559,7 +559,7 @@ int CheckEffectKeyExists(EfxInfo* e, const char* key) {
 
 ValueNodeV* FindEffectNode(EfxInfo* e, const char* key) {
     char buf[64];
-    fn_801346B4(buf, 64, key);
+    CopyWithUnderscores(buf, 64, key);
     return e->node->Find(buf);
 }
 
@@ -579,33 +579,33 @@ ValVec3 GetNodeVector3(const EfxInfo* e, const char* node, const char* key, ValV
 
 void* fn_80288060(EfxInfo* e, int i) { return e->ex[i]; }
 
-int fn_80288070(EfxInfo* e, const char* name, void** out) {
-    u32 idx = e - lbl_8055F6C4;
-    return fn_801E2CCC(fn_801EE0C8(idx < 8 ? lbl_80488648[idx] : 0), name, out);
+int FindEfxCarJoint(EfxInfo* e, const char* name, void** out) {
+    u32 idx = e - gEfxCarTable;
+    return FindJointMatrixByName(GetCarSecondLodModel(idx < 8 ? lbl_80488648[idx] : 0), name, out);
 }
 
-void fn_802880F4(void) {
+void LoadPlayerCarEffects(void) {
     int n = GetHumanPlayerCount();
-    lbl_8055F6C4 = new ("efx car tab") EfxInfo[n];
+    gEfxCarTable = new ("efx car tab") EfxInfo[n];
     for (int i = 0; i < GetHumanPlayerCount(); i++) {
         CarInfo* d = GetCarInfo(i);
-        s32 model = fn_801EE0C8((u32)i < 8 ? lbl_80488648[i] : 0);
-        LoadEffectFile(&lbl_8055F6C4[i], d->setup.paint, model, d->setup.flags);
+        s32 model = GetCarSecondLodModel((u32)i < 8 ? lbl_80488648[i] : 0);
+        LoadEffectFile(&gEfxCarTable[i], d->setup.paint, model, d->setup.flags);
     }
 }
 
-void fn_802881D4(void) {
-    delete[] lbl_8055F6C4;
-    lbl_8055F6C4 = 0;
+void FreeEfxCarTable(void) {
+    delete[] gEfxCarTable;
+    gEfxCarTable = 0;
 }
 
-EfxInfo* GetEffectInfo(s32 i) { return &lbl_8055F6C4[i]; }
+EfxInfo* GetEffectInfo(s32 i) { return &gEfxCarTable[i]; }
 
 void InitializeEfxCars(void* a) {
-    lbl_804B3150.cars = new ("EfxCarInfo tab") EfxCar[GetHumanPlayerCount()];
-    lbl_804B3150.count = GetHumanPlayerCount();
-    lbl_804B3150.flag = 0;
-    memset(lbl_804B3150.cars, 0, lbl_804B3150.count * sizeof(EfxCar));
+    gEfxCars.cars = new ("EfxCarInfo tab") EfxCar[GetHumanPlayerCount()];
+    gEfxCars.count = GetHumanPlayerCount();
+    gEfxCars.flag = 0;
+    memset(gEfxCars.cars, 0, gEfxCars.count * sizeof(EfxCar));
 }
 
 }  // extern "C"
@@ -614,17 +614,17 @@ EfxCar::EfxCar(void) {}
 
 extern "C" {
 
-void fn_802882A0(void) {
-    delete[] lbl_804B3150.cars;
-    lbl_804B3150.cars = 0;
-    lbl_804B3150.count = 0;
-    lbl_804B3150.flag = 0;
+void FreeEfxCars(void) {
+    delete[] gEfxCars.cars;
+    gEfxCars.cars = 0;
+    gEfxCars.count = 0;
+    gEfxCars.flag = 0;
 }
 
 void UpdateEfxCarData(void) {
-    EfxCar* c = lbl_804B3150.cars;
-    lbl_804B3150.flag = 0;
-    for (int i = 0; i < lbl_804B3150.count; c++, i++) {
+    EfxCar* c = gEfxCars.cars;
+    gEfxCars.flag = 0;
+    for (int i = 0; i < gEfxCars.count; c++, i++) {
         EfxDriver* d = GetCarInfoByIndex(i);
         PhysCar* phys = d->phys;
         EfxModel* model = (EfxModel*)((u32)i < 8 ? lbl_80488648[i] : 0);
@@ -665,7 +665,7 @@ void UpdateEfxCarData(void) {
             c->wheels[j].i2C = phys->wheels[j].i60;
             c->wheels[j].b30 = phys->wheels[j].b64;
             c->wheels[j].i38 = phys->wheels[j].i68;
-            c->wheels[j].f34 = fn_801EE0D0(model, j);
+            c->wheels[j].f34 = GetWheelTireRadius(model, j);
             all = all && phys->wheels[j].b64;
         }
         if (all) {
@@ -684,23 +684,23 @@ void UpdateEfxCarData(void) {
 
 void fn_802885C0(void) {}
 
-int fn_802885C4(const void* a, const void* b) {
+int CompareEfxEntries(const void* a, const void* b) {
     return 128.0f * (((const EfxEntry*)a)->dist - ((const EfxEntry*)b)->dist);
 }
 
-void fn_802885F0(void) {
+void SortEfxCars(void) {
     int carOf[4];
     VecMatrix cams[4];
     int i;
     int n = fn_801E85A4();
     for (i = 0; i < n; i++) {
-        cams[i] = *fn_801E8718(i);
-        carOf[i] = fn_801E866C(i);
+        cams[i] = *GetViewCamera(i);
+        carOf[i] = GetViewCar(i);
     }
-    for (i = 0; i < lbl_804B3150.count; i++) {
-        EfxCar* c = fn_80287B24(i);
+    for (i = 0; i < gEfxCars.count; i++) {
+        EfxCar* c = GetEfxCar(i);
         const Vec* pos = &c->m.origin;
-        f32 s = fn_801E88F0(0);
+        f32 s = GetViewAspectScale(0);
         s *= s;
         f32 best = PSVECSquareDistance(pos, &cams[0].origin);
         best *= s;
@@ -709,7 +709,7 @@ void fn_802885F0(void) {
             vis = 1;
         }
         for (int v = 1; vis && v < n; v++) {
-            s = fn_801E88F0(v);
+            s = GetViewAspectScale(v);
             s *= s;
             f32 d = PSVECSquareDistance(pos, &cams[v].origin);
             d *= s;
@@ -725,12 +725,12 @@ void fn_802885F0(void) {
         e->dist = best;
         e->active = vis;
     }
-    qsort(lbl_804B3160, lbl_804B3150.count, sizeof(EfxEntry), fn_802885C4);
+    qsort(lbl_804B3160, gEfxCars.count, sizeof(EfxEntry), CompareEfxEntries);
 }
 
-void fn_802887EC(void) {
+void RunEfxCallbacks(void) {
     for (int i = 0; i < lbl_8055F6C0; i++) {
-        lbl_804B31E0[i](lbl_804B3160, lbl_804B3150.count);
+        lbl_804B31E0[i](lbl_804B3160, gEfxCars.count);
     }
 }
 

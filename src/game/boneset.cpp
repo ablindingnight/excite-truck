@@ -43,10 +43,10 @@ struct ModelChunks {
 extern "C" {
 ModelChunks* fn_802C6C34(s32 model);
 s32 fn_802C7A38(int a, const BFrame* m, s32 n);
-void fn_801BFD34(BVec* out, const BVec* v, const BFrame* m);
-void fn_801C7254(Mtx33* m);
-void fn_801BFE7C(BVec* out, const BVec* a, const BVec* b);
-void fn_801C0E60(BVec* out, const BVec* a, const BVec* b);
+void TransformPointByMtx(BVec* out, const BVec* v, const BFrame* m);
+void TransposeMat3(Mtx33* m);
+void AddVec3(BVec* out, const BVec* a, const BVec* b);
+void SubtractVec3(BVec* out, const BVec* a, const BVec* b);
 }
 
 f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // a*b + c*d + e*f (weak, 0x80144514)
@@ -153,9 +153,9 @@ ModuleTag lbl_8055EAB8;
 
 extern "C" {
 
-void fn_801E67B4(BVec* out, const BVec* in, const BFrame* m);
+void RotateBoneVector(BVec* out, const BVec* in, const BFrame* m);
 
-BoneSet* fn_801E592C(s32 model) {
+BoneSet* GetModelBoneSet(s32 model) {
     ModelChunks* d = fn_802C6C34(model);
     for (int i = 0; i < d->count; i++) {
         u32* c = d->chunks[i];
@@ -228,9 +228,9 @@ s32 ComputeBoneTransforms(const BoneSet* set, const BQuat* pose, int n, BFrame* 
             t.t.x *= -1.0f;
             t.t.y *= -1.0f;
             t.t.z *= -1.0f;
-            fn_801BFD34(&a.t, &t.t, &local);
+            TransformPointByMtx(&a.t, &t.t, &local);
             Mat3Mul((Mat3*)&a, (const Mat3*)&t, (const Mat3*)&local);
-            fn_801BFD34(&wa->t, &a.t, &parent);
+            TransformPointByMtx(&wa->t, &a.t, &parent);
             Mat3Mul((Mat3*)wa, (const Mat3*)&a, (const Mat3*)&parent);
         }
     }
@@ -263,22 +263,22 @@ s32 UpdateBoneTransforms(const BoneSet* set, const BFrame* world, int n, BFrame*
         if (d >= 0) {
             BFrame w = *p;
             Mtx33 l = b->rest.r;
-            fn_801C7254(&l);
+            TransposeMat3(&l);
             BFrame* s = &skin[d];
             Mat3Mul((Mat3*)s, (const Mat3*)&w, (const Mat3*)&l);
             Vec3Storage tmp;
-            fn_801E67B4(&tmp, &b->rest.t, s);
+            RotateBoneVector(&tmp, &b->rest.t, s);
             BVec* t = &s->t;
-            fn_801C0E60(t, &b->rest.t, &tmp);
+            SubtractVec3(t, &b->rest.t, &tmp);
             const BVec* t2 = &s->t;
-            fn_801BFE7C(t, t2, &w.t);
-            fn_801C0E60(t, t2, &b->rest.t);
+            AddVec3(t, t2, &w.t);
+            SubtractVec3(t, t2, &b->rest.t);
         }
     }
     return fn_802C7A38(0, skin, nd);
 }
 
-void fn_801E67B4(BVec* out, const BVec* in, const BFrame* m) {
+void RotateBoneVector(BVec* out, const BVec* in, const BFrame* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->r.xx, in->y, m->r.yx, in->z, m->r.zx);
         f32 y = Dot3(in->x, m->r.xy, in->y, m->r.yy, in->z, m->r.zy);

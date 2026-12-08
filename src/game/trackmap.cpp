@@ -73,31 +73,31 @@ double atan2(double y, double x);
 double tan(double x);
 double sqrt(double x);
 void* memset(void* p, int c, size_t n);
-void fn_802A1120(Vec2* pos, Vec2* dir);
-int fn_8012C33C(const char* name);
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
-int fn_802CB128(int w, int h, int a, int b);
-void fn_802CB228(int rt);
+void GetStartLine(Vec2* pos, Vec2* dir);
+int ResourceExists(const char* name);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
+int CreateRenderTargetTexture(int w, int h, int a, int b);
+void DestroyTextureEntry(int rt);
 void fn_802CB274(int rt);
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-void fn_802C8530(void);
+void BeginRenderFrame(void);
 void fn_802C855C(void);
-int fn_801E866C(int player);
-Mtx34* fn_801E8718(int player);
+int GetViewCar(int player);
+Mtx34* GetViewCamera(int player);
 CarInfo* GetCarInfo(int index);
 int GetHumanPlayerCount(void);
-RaceCarRec* fn_8017960C(int index);
+RaceCarRec* GetRaceCarRec(int index);
 PlayerObj* fn_802678E4(int player);
-int fn_80178C9C(void);
-Vec3 fn_80136468(int path, f32 dist);  // idealline: returns the ILPos by value
-u32 fn_80230B9C(int unk);
-void fn_80231380(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void fn_802C8BD0(s32 tex);
+int GetUtilCenterline(void);
+Vec3 ConvertMetersToIdealLinePos(int path, f32 dist);  // idealline: returns the ILPos by value
+u32 ApplyTopUIAlpha(int unk);
+void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
 void fn_802C8DB8(Vertex* v, int nv, const u16* idx, int ni);
-void fn_802C8DBC(int n);
+void BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
 void fn_802C8E48(void);
 PathSet* fn_80156A40(void);
@@ -105,7 +105,7 @@ void fn_802D3050(int pass);
 void fn_802C9294(int rt, int unk);
 void fn_802C88CC(u32 color);
 int fn_802C2C00(int mode);
-void fn_802C8638(PlainValMatrix* cam);
+void SetRenderCamera(PlainValMatrix* cam);
 }
 
 
@@ -117,8 +117,8 @@ public:
     SFMarker(void) {
         Vec2 dir;
         f32 t;
-        art = fn_8023512C("mapsf.art");
-        fn_802A1120(&pos, &dir);
+        art = gArtGet("mapsf.art");
+        GetStartLine(&pos, &dir);
         t = dir.x;
         dir.x = dir.y;
         dir.y = -t;
@@ -126,7 +126,7 @@ public:
         unk10 = 0.0f;
         angle = Atan2F(dir.y, dir.x);
     }
-    ~SFMarker(void) { fn_80235380(art); }
+    ~SFMarker(void) { gArtForget(art); }
 
     gArtSet* art;     // offset 0x0
     s32 lap;     // offset 0x4
@@ -139,12 +139,12 @@ public:
 class TruckDraw {
 public:
     TruckDraw(void) {
-        art = fn_8023512C("mapgems.art");
+        art = gArtGet("mapgems.art");
         memset(icons, 0, sizeof(icons));
         count = 0;
         self = -1;
     }
-    ~TruckDraw(void) { fn_80235380(art); }
+    ~TruckDraw(void) { gArtForget(art); }
 
     gArtSet* art;  // offset 0x0
     struct {
@@ -218,14 +218,14 @@ UnkStatic7F lbl_8055D5B0;
 Vec3Storage lbl_803582C0[21];
 MapMarker lbl_803583C8[16];
 TrackMap lbl_80358508[4];
-SFMarker* lbl_8055D5B4;
+SFMarker* gStartFinishMarker;
 s32 lbl_8055D5B8;
 
 extern "C" {
 
-void fn_8001B7BC(TrackMap* map);
+void RenderTrackMapTexture(TrackMap* map);
 
-void fn_80019BBC(void) {
+void InitTrackMapCircle(void) {
     f32 step;
     f32 z;
     f32 a;
@@ -250,21 +250,21 @@ void GetMapDefaults(f32* half, f32* scale) {
     *scale = 1.0f;
 }
 
-TrackMap* fn_80019C68(int player) {
+TrackMap* CreateTrackMap(int player) {
     const char* name;
     ValueTable* table;
     TrackMap* map;
     ValueNode* node;
 
-    fn_80019BBC();
+    InitTrackMapCircle();
     if (lbl_8055D5B8 == 0) {
-        lbl_8055D5B4 = new ("sfmarker") SFMarker;
+        gStartFinishMarker = new ("sfmarker") SFMarker;
         lbl_8055D5B8++;
     } else {
         lbl_8055D5B8++;
     }
     name = "trackmap.val";
-    if (fn_8012C33C(name)) {
+    if (ResourceExists(name)) {
         map = &lbl_80358508[player];
         map->tex = -2;
         map->target = -2;
@@ -272,7 +272,7 @@ TrackMap* fn_80019C68(int player) {
         map->lineTex = -2;
         map->backTex = -2;
         map->frontTex = -2;
-        table = fn_80131808(name);
+        table = LoadValueTable(name);
         node = table->FindChild("TrackMap");
         if (node) {
             map->width = node->GetFloat("width");
@@ -289,12 +289,12 @@ TrackMap* fn_80019C68(int player) {
             map->lineWidth = node->GetFloat("line_wid", 50.0f);
             map->iconScale = node->GetFloat("icon_scale", 1.0f);
         }
-        fn_80131818(table);
-        map->target = fn_802CB128(map->texSize, map->texSize, 0, 0x21);
+        FreeValueTable(table);
+        map->target = CreateRenderTargetTexture(map->texSize, map->texSize, 0, 0x21);
         map->lineTex = fn_802CAC28("mapline.tex", 0);
         map->line2Tex = fn_802CAC28("mapline2.tex", 0);
-        fn_802C8530();
-        fn_8001B7BC(map);
+        BeginRenderFrame();
+        RenderTrackMapTexture(map);
         fn_802C855C();
         map->trucks = new ("truckdraw") TruckDraw;
         map->backTex = fn_802CAC28("mapback.tex", 0);
@@ -305,11 +305,11 @@ TrackMap* fn_80019C68(int player) {
     return 0;
 }
 
-void fn_8001A04C(TrackMap* map) {
+void FreeTrackMap(TrackMap* map) {
     int i;
     if (--lbl_8055D5B8 == 0) {
-        delete lbl_8055D5B4;
-        lbl_8055D5B4 = 0;
+        delete gStartFinishMarker;
+        gStartFinishMarker = 0;
     }
     for (i = 0; i < sizeof(lbl_803583C8) / sizeof(lbl_803583C8[0]); i++) {
         lbl_803583C8[i].Reset();
@@ -336,7 +336,7 @@ void fn_8001A04C(TrackMap* map) {
             map->lineTex = -2;
         }
         if (map->target != -2) {
-            fn_802CB228(map->target);
+            DestroyTextureEntry(map->target);
             map->target = -2;
         }
         if (map->trucks) {
@@ -426,7 +426,7 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
         }
     }
     {
-        Mtx34 m = *fn_801E8718(me);
+        Mtx34 m = *GetViewCamera(me);
         f32 rot = -Atan2F(m.m[1][2], m.m[2][0]);
         for (int heading = 0; heading < draw->count; heading++) {
             draw->icons[heading].angle -= rot;
@@ -463,9 +463,9 @@ static inline void DrawPlacedMarkers(Basis* basis, f32 x, f32 y, f32 w, f32 h, f
                 rel.y *= w / 2.0f;
                 rel.z *= w / 2.0f;
             }
-            size = fn_80235EF0(lbl_803583C8[j].art, lbl_803583C8[j].part);
+            size = GetPictureWidth(lbl_803583C8[j].art, lbl_803583C8[j].part);
             f32 halfSize = size / 2.0f;
-            fn_802354A0(lbl_803583C8[j].art, c.x + rel.x - halfSize, size * 0.5f + (c.y + rel.y), 0.0f, size, size, lbl_803583C8[j].part, -1);
+            DrawArtPictureRect(lbl_803583C8[j].art, c.x + rel.x - halfSize, size * 0.5f + (c.y + rel.y), 0.0f, size, size, lbl_803583C8[j].part, -1);
         }
     }
 }
@@ -497,10 +497,10 @@ static inline void DrawFinalMarker(SFMarker* m, Basis* basis, const Vec2& tp, f3
         f32 a;
         delta.x = tp.x - m->pos.x;
         delta.y = tp.y - m->pos.y;
-        size = fn_80235EF0(m->art, 0);
+        size = GetPictureWidth(m->art, 0);
         fade = Ease(1.0f - PSVECDotProduct((const Vec*)&rel, (const Vec*)&rel) / ((w / 2.0f) * (w / 2.0f)));
         a = 255.0f * fade;
-        fn_80235AFC(m->art, 0, ARGB((int)(a < 0.0f ? a - 0.5f : 0.5f + a), 0xFF, 0xFF, 0xFF),
+        DrawRotatedPicture(m->art, 0, ARGB((int)(a < 0.0f ? a - 0.5f : 0.5f + a), 0xFF, 0xFF, 0xFF),
                     c.x + rel.x, c.y + rel.y, 0.0f, size, size, m->angle + m->unk10);
     }
 }
@@ -508,13 +508,13 @@ static inline void DrawFinalMarker(SFMarker* m, Basis* basis, const Vec2& tp, f3
 // Name unproven: draw the viewing truck's own icon at the map centre.
 static inline void DrawSelfIcon(TruckDraw* d, int view, f32 x, f32 y, f32 w, f32 h) {
     int part = view == d->self ? 1 : 3;
-    f32 size = fn_80235EF0(d->art, part);
+    f32 size = GetPictureWidth(d->art, part);
     f32 one = 1.0f;
     size = one * size;  // retail keeps the 1.0f multiply (fmuls after the call)
-    fn_80235AFC(d->art, part, -1, x + w / 2.0f, y - h / 2.0f, 0.0f, size, size, d->icons[view].angle);
+    DrawRotatedPicture(d->art, part, -1, x + w / 2.0f, y - h / 2.0f, 0.0f, size, size, d->icons[view].angle);
 }
 
-void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
+void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     SFMarker* m;
     Vertex verts[41] __attribute__((aligned(16)));
     u16 idx[180];
@@ -532,11 +532,11 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     if (!map) {
         return;
     }
-    view = fn_801E866C(map->player);
+    view = GetViewCar(map->player);
     int cameraPlayer = map->player;
-    sf = lbl_8055D5B4;
+    sf = gStartFinishMarker;
     {
-        Mtx34 m = *fn_801E8718(cameraPlayer);
+        Mtx34 m = *GetViewCamera(cameraPlayer);
         f32 y = m.m[1][2];
         f32 x = m.m[2][0];
         sf->unk10 = Atan2F(y, x);
@@ -558,9 +558,9 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     k = Min(k, t);
     k = Max(k, 0.0f);
     f32 radius = lo + k * (hi - lo);
-    const Vec3& path = fn_80136468(fn_80178C9C(), dist);  // unused
+    const Vec3& path = ConvertMetersToIdealLinePos(GetUtilCenterline(), dist);  // unused
     {
-        RaceCarRec* tr = fn_8017960C(view);
+        RaceCarRec* tr = GetRaceCarRec(view);
         PlayerObj* obj = fn_802678E4(map->player);
         dir.x = obj->dirX;
         dir.y = obj->dirY;
@@ -593,7 +593,7 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         basis.right.y *= -1.0f;
         basis.right.z *= -1.0f;
     }
-    color = fn_80230B9C(-1);
+    color = ApplyTopUIAlpha(-1);
     f32 zero = 0.0f;
     for (i = 0; i < 21; i++) {
         Vec3 c = lbl_803582C0[i];
@@ -607,7 +607,7 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         v.z += basis.pos.z;
         f32 pu = 0.5f + 0.5f * scale * v.x;
         f32 tu = pu + map->origin.x / map->texSize;
-        fn_80231380(&verts[i], color, x + w * (1.0f + 0.5f * c.x) / 2.0f, y + h * (0.5f * c.y - 1.0f) / 2.0f, zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
+        SetUIVertex(&verts[i], color, x + w * (1.0f + 0.5f * c.x) / 2.0f, y + h * (0.5f * c.y - 1.0f) / 2.0f, zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
         if (i < 20) {
             v.x = c.x * radius;
             v.y = c.y * radius;
@@ -619,7 +619,7 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             f32 du = map->origin.x / map->texSize;
             f32 pu = 0.5f + 0.5f * scale * v.x;
             f32 tu = pu + du;
-            fn_80231380(&verts[i + 21], color & 0xFFFFFF, x + (1.0f + c.x) * w / 2.0f, y + (c.y - 1.0f) * h / 2.0f, zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
+            SetUIVertex(&verts[i + 21], color & 0xFFFFFF, x + (1.0f + c.x) * w / 2.0f, y + (c.y - 1.0f) * h / 2.0f, zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
         }
     }
     {
@@ -637,9 +637,9 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         }
     }
     if (map->target != -2) {
-        fn_802C8BD0(map->target);
+        BeginTexturedDrawWorld(map->target);
     } else {
-        fn_802C8BD0(map->tex);
+        BeginTexturedDrawWorld(map->tex);
     }
     fn_802C8DB8(verts, 41, idx, 180);
     fn_802C8D74();
@@ -649,12 +649,12 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         f32 fade;
         TruckDraw* d;
         int part;
-        bool self = truck == fn_801E866C(map->player);
+        bool self = truck == GetViewCar(map->player);
         if (self) {
             continue;
         }
         GetCarInfo(truck);
-        Vec3 rel = *(const Vec3*)&fn_8017960C(truck)->mtx.pos;
+        Vec3 rel = *(const Vec3*)&GetRaceCarRec(truck)->mtx.pos;
         rel.x = rel.x - basis.pos.x;
         f32 rz = rel.z;
         rel.y = rz - basis.pos.y;
@@ -682,16 +682,16 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             } else {
                 part = 3;
             }
-            f32 size = fade * fn_80235EF0(d->art, part);
-            fn_80235AFC(d->art, part, -1, px, py, 0.0f, size, size, d->icons[truck].angle);
+            f32 size = fade * GetPictureWidth(d->art, part);
+            DrawRotatedPicture(d->art, part, -1, px, py, 0.0f, size, size, d->icons[truck].angle);
         }
     }
     Vec2 tp;  // Actual final truck-position workspace; writes remain at their original points.
     DrawPlacedMarkers(&basis, x, y, w, h, radius, j);
     DrawSelfIcon(map->trucks, view, x, y, w, h);
     {
-        RaceCarRec* tr = fn_8017960C(fn_801E866C(map->player));
-        m = lbl_8055D5B4;
+        RaceCarRec* tr = GetRaceCarRec(GetViewCar(map->player));
+        m = gStartFinishMarker;
         f32 centerY;
         f32 centerX = x + w / 2.0f;
         f32 px;
@@ -707,7 +707,7 @@ void fn_8001A1F4(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     }
 }
 
-int fn_8001B308(const Vec2* pos, gArtSet* art, int part) {
+int AddTrackMapIcon(const Vec2* pos, gArtSet* art, int part) {
     int i;
     for (i = 0; i < 16; i++) {
         if (lbl_803583C8[i].Set(pos, art, part)) {
@@ -733,7 +733,7 @@ static inline void NodeAt(const IdealPoint* n, f32 t, Vec2* p, Vec2* d) {
     d->y = NLerpT(t, n->dir.y, n->next->dir.y);
 }
 
-void fn_8001B478(int index, f32 width) {
+void DrawIdealLineStrip(int index, f32 width) {
     LineFollower it;
     Vec2 p;
     Vec2 d;
@@ -769,7 +769,7 @@ void fn_8001B478(int index, f32 width) {
     if (count % 4 > 0) {
         count += 4 - count % 4;
     }
-    fn_802C8DBC(count / 4 * 2 + 2);
+    BeginStripDraw(count / 4 * 2 + 2);
     count++;
     prev = -1.0f;
     flag = 0;
@@ -804,17 +804,17 @@ void fn_8001B478(int index, f32 width) {
     fn_802C8E48();
 }
 
-void fn_8001B754(f32 width) {
+void DrawRacingLinesOnMap(f32 width) {
     int i;
     int id;
     for (i = 0; (id = (int)fn_80156A40()->GetRacingLine(i)) != 0; i++) {
-        fn_8001B478(id, width);
+        DrawIdealLineStrip(id, width);
     }
 }
 
 void fn_8001B7B8(int pass) { fn_802D3050(pass); }
 
-void fn_8001B7BC(TrackMap* map) {
+void RenderTrackMapTexture(TrackMap* map) {
     PlainValMatrix cam;
     f32 fov;
     f32 dist;
@@ -841,13 +841,13 @@ void fn_8001B7BC(TrackMap* map) {
     cam.basis[2].x = 0.0f;
     cam.basis[2].y = -1.0f;
     cam.basis[2].z = 0.0f;
-    fn_802C8638(&cam);
-    fn_802C8BD0(map->lineTex);
-    fn_8001B754(map->lineWidth);
+    SetRenderCamera(&cam);
+    BeginTexturedDrawWorld(map->lineTex);
+    DrawRacingLinesOnMap(map->lineWidth);
     fn_802C8D74();
     fn_8001B7B8(0);
-    fn_802C8BD0(map->line2Tex);
-    fn_8001B754(map->lineWidth);
+    BeginTexturedDrawWorld(map->line2Tex);
+    DrawRacingLinesOnMap(map->lineWidth);
     fn_802C8D74();
     fn_8001B7B8(1);
     fn_802C2C00(old);

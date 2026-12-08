@@ -37,57 +37,57 @@ struct TexMtx {
 };
 
 extern "C" {
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
-void fn_802E30C8(const char* fmt, ...);
-void* fn_801E866C(int view);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
+void DebugPrint(const char* fmt, ...);
+void* GetViewCar(int view);
 u8* GetCarInfo(void* cam);
-f32 fn_801E7E24(void);
-f32 fn_801E7E18(void);
-int fn_801E85AC(void);
-int fn_801E85B4(void);
+f32 GetWorldFrameTime(void);
+f32 GetWorldTime(void);
+int GetWorldNumPlayers(void);
+int GetCurrentViewIndex(void);
 int fn_801E85A4(void);
-int fn_8012C33C(const char* name);
-s32 fn_802C6FC0(const char* model, int a, int b);
+int ResourceExists(const char* name);
+s32 mrModelLoad(const char* model, int a, int b);
 void mrModelUnload(s32 model);
-void fn_802C7040(s32 model);
-void fn_802C9648(f32 scale);
+void mrModelDraw(s32 model);
+void PushCameraDepthScale(f32 scale);
 void fn_802C967C(void);
 void fn_802D3D6C(void);
-void fn_802D3D80(void);
-void fn_802D3D94(int slot, const TexMtx* m);
-void fn_802C9900(f32 a);
+void DisableTextureMatrix(void);
+void LoadTextureMatrix(int slot, const TexMtx* m);
+void SetDrawAlpha(f32 a);
 void fn_802C9904(void);
 int fn_802C2C00(int mode);
-s32 fn_802CB128(int w, int h, int a, int b);
-void fn_802CB228(s32 target);
+s32 CreateRenderTargetTexture(int w, int h, int a, int b);
+void DestroyTextureEntry(s32 target);
 void fn_802CB274(s32 target);
 void fn_802C9294(s32 target, int a);
 s32 fn_802CAC28(const char* name, int a);
 void gxForgetTexture(s32 tex);
-void fn_802C8B08(PlainValMatrix* cam);
-void fn_802C8638(const PlainValMatrix* cam);
+void GetRenderCamera(PlainValMatrix* cam);
+void SetRenderCamera(const PlainValMatrix* cam);
 void fn_802C88BC(int mode);
 void fn_802C10C8(void);
 void RenderFarTreeBatch(f32 dist);
 void fn_80144DAC(PVec* out, const PVec* in);
-void fn_802C8B98(s32 tex, const PlainValMatrix* m);
+void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* m);
 void fn_802C8DB8(const WVert* v, int nv, const u16* idx, int ni);
 void fn_802C8D74(void);
-void fn_802C98DC(f32* a, f32* b, f32* c, f32* d);
+void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
 WVert* fn_802DD42C(int size);
-int fn_802C9C50(void);
-int fn_802C9C40(void);
+int GetViewportX(void);
+int GetViewportY(void);
 int fn_802C9C38(void);
-int fn_802C9C48(void);
-u32 fn_80147C50(u32 a, u32 b, f32 t);
+int GetViewportWidth(void);
+u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void TransformWorldToScreen(const PVec* p, PVec* out);
-void fn_802DBE4C(void);
-void fn_802DBECC(void);
-void fn_802C8BD0(s32 tex);
+void BeginGroundDraw(void);
+void EndGroundDraw(void);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802DCFCC(s32 target, s32 dtex, f32 a, f32 b, s32 mask, u32 color);
 void DrawWaterGeometry(WVert* v, int nv, const u16* idx, int ni);
-void fn_802DD228(void);
+void EndWaterMaterial(void);
 }
 
 struct PtTable {
@@ -117,7 +117,7 @@ struct Skybox {
     Skybox(const char* sunTex);
     ~Skybox(void) {
         for (int i = 0; i < 6; i++) {
-            fn_802CB228(faces[i]);
+            DestroyTextureEntry(faces[i]);
         }
         if (sun != -2) {
             gxForgetTexture(sun);
@@ -227,7 +227,7 @@ WaterBase* lbl_804C07F0[4];
 
 extern "C" {
 
-u32 fn_802BECE4(const char* s, u32 def) {
+u32 ParseWaterColor(const char* s, u32 def) {
     int r = 0;
     int g = 0;
     int b = 0;
@@ -253,27 +253,27 @@ void LoadWaterGraphicsSettings(void) {
     nearWaterColor = 0xE0FFFFFF;
     deepWaterSubColor = 0x00202040;
     shimWaterColor = 0xE0001040;
-    ValueTable* t = fn_80131808("track.val");
+    ValueTable* t = LoadValueTable("track.val");
     if (t) {
         ValueNode* g = t->HasChild("Graphics") ? t->FindChild("Graphics") : 0;
         if (g) {
             waterHeight = g->GetFloat("water_height", waterHeight);
             // The first colour global (0x8055FAE4) takes "near_water_color" and the second "far_water_color", as the
             // linked DOL shows (objdiff does not see this pairing); the global names are ours (unproven).
-            farWaterColor = fn_802BECE4(g->GetString("near_water_color", ""), farWaterColor);
-            nearWaterColor = fn_802BECE4(g->GetString("far_water_color", ""), nearWaterColor);
-            deepWaterSubColor = fn_802BECE4(g->GetString("deep_water_sub_color", ""), deepWaterSubColor);
-            shimWaterColor = fn_802BECE4(g->GetString("shim_water_color", ""), shimWaterColor);
-            fn_802E30C8("water colors: N %08x, F %08x DS %08x SH %08x", farWaterColor, nearWaterColor,
+            farWaterColor = ParseWaterColor(g->GetString("near_water_color", ""), farWaterColor);
+            nearWaterColor = ParseWaterColor(g->GetString("far_water_color", ""), nearWaterColor);
+            deepWaterSubColor = ParseWaterColor(g->GetString("deep_water_sub_color", ""), deepWaterSubColor);
+            shimWaterColor = ParseWaterColor(g->GetString("shim_water_color", ""), shimWaterColor);
+            DebugPrint("water colors: N %08x, F %08x DS %08x SH %08x", farWaterColor, nearWaterColor,
                         deepWaterSubColor, shimWaterColor);
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     }
     lbl_8055FAF4 = waterHeight;
 }
 
 f32 fn_802BEFB4(void) {
-    u8* c = GetCarInfo(fn_801E866C(-1));
+    u8* c = GetCarInfo(GetViewCar(-1));
     f32 h = *(f32*)(*(u8**)(c + 8) + 0x64);
     f32 t = MaxF(MinFRev((h - 22.222223f) / 44.444443f, 1.0f), 0.0f);
     return 0.7f + Mul(t, 1.3f);
@@ -304,11 +304,11 @@ void UpdateWaterRings(void) {
         return;
     }
     f32 k = fn_802BEFB4();
-    lbl_8055FAF8 += k * fn_801E7E24();
+    lbl_8055FAF8 += k * GetWorldFrameTime();
     RingTable rings = {{
         {0.65f, 0.0f, 0.0f}, {0.65f, 0.25f, 2.07345128f}, {0.65f, 0.5f, 4.1783185f},
     }};
-    fn_802C9648(1.01f);
+    PushCameraDepthScale(1.01f);
     fn_802D3D6C();
     for (u32 i = 0; i < 3; i++) {
         f32 a = fmod(lbl_8055FAF8 + rings.r[i].phase, 6.2831855f);
@@ -324,30 +324,30 @@ void UpdateWaterRings(void) {
         m.m[0][3] = rings.r[i].y;
         m.m[1][1] = (1.0f + inv * (1.0f - top)) - off;
         m.m[1][3] = off;
-        fn_802C9900(fn_802BF02C(a));
-        fn_802D3D94(0, &m);
-        fn_802C7040(lbl_8055CF6C);
+        SetDrawAlpha(fn_802BF02C(a));
+        LoadTextureMatrix(0, &m);
+        mrModelDraw(lbl_8055CF6C);
     }
     fn_802C9904();
-    fn_802D3D80();
+    DisableTextureMatrix();
     fn_802C967C();
 }
 
-WaterBase* fn_802C00A4(void);
+WaterBase* CreateWaterSystem(void);
 
-void fn_802BF350(void) {
+void InitWater(void) {
     LoadWaterGraphicsSettings();
-    lbl_8055FADC = fn_801E85AC();
+    lbl_8055FADC = GetWorldNumPlayers();
     for (int i = 0; i < lbl_8055FADC; i++) {
-        lbl_804C07F0[i] = fn_802C00A4();
+        lbl_804C07F0[i] = CreateWaterSystem();
         if (i == 0 && lbl_804C07F0[i]) {
-            fn_802E30C8("water: system is active");
+            DebugPrint("water: system is active");
         }
     }
-    lbl_8055CF6C = fn_8012C33C(lbl_8055CF68) ? fn_802C6FC0(lbl_8055CF68, 0, 0) : -1;
+    lbl_8055CF6C = ResourceExists(lbl_8055CF68) ? mrModelLoad(lbl_8055CF68, 0, 0) : -1;
 }
 
-void fn_802BF40C(void) {
+void FreeWaterSystems(void) {
     for (int i = 0; i < lbl_8055FADC; i++) {
         if (lbl_804C07F0[i]) {
             delete lbl_804C07F0[i];
@@ -368,8 +368,8 @@ extern "C" {
 
 int fn_802BF4F0(void) { return lbl_804C07F0 != 0; }
 
-void fn_802BF508(void) {
-    int v = fn_801E85B4();
+void DrawWater(void) {
+    int v = GetCurrentViewIndex();
     if (lbl_804C07F0[v] && lbl_8055CF70) {
         int old = fn_802C2C00(0);
         lbl_804C07F0[v]->Draw();
@@ -380,8 +380,8 @@ void fn_802BF508(void) {
 
 f32 fn_802BF590(void) { return lbl_8055FAF4; }
 
-void fn_802BF598(void* cam, f32 fov) {
-    int v = fn_801E85B4();
+void ReflectWaterCamera(void* cam, f32 fov) {
+    int v = GetCurrentViewIndex();
     if (lbl_804C07F0[v]) {
         lbl_804C07F0[v]->Reflect(cam, fov);
     }
@@ -397,7 +397,7 @@ void EnvBase::Mirror(PlainValMatrix* out, const PlainValMatrix* in, const PVec& 
     out->origin.y = out->origin.y + 2.0f * waterHeight;
 }
 
-extern "C" EnvBase* fn_802BF6AC(void) {
+extern "C" EnvBase* CreateWaterEnvMap(void) {
     EnvBase* e = new ("waterenvmap") WaterEnvMap;
     if (e && !e->IsValid()) {
         delete e;
@@ -409,15 +409,15 @@ extern "C" EnvBase* fn_802BF6AC(void) {
 inline EnvBase::~EnvBase(void) {}
 
 static inline void LoadModel(s32* out, const char* name) {
-    if (fn_8012C33C(name)) {
-        *out = fn_802C6FC0(name, 0, 0);
+    if (ResourceExists(name)) {
+        *out = mrModelLoad(name, 0, 0);
     } else {
         *out = -1;
     }
 }
 
 static inline void LoadTex(s32* out, const char* name) { /* Helper name unproven */
-    if (fn_8012C33C(name)) {
+    if (ResourceExists(name)) {
         *out = fn_802CAC28(name, 0);
     } else {
         *out = -2;
@@ -440,7 +440,7 @@ static inline void Identity(PlainValMatrix* f) {
 inline Skybox::Skybox(const char* sunTex) {
     LoadTex(&sun, sunTex);
     for (int i = 0; i < 6; i++) {
-        faces[i] = fn_802CB128(0x100, 0x100, 0, 0x60);
+        faces[i] = CreateRenderTargetTexture(0x100, 0x100, 0, 0x60);
         PlainValMatrix* f = &frames[i];
         Identity(f);
         frames[i].origin.x = 0.0f;
@@ -511,7 +511,7 @@ inline Skybox::Skybox(const char* sunTex) {
 }
 
 WaterEnvMap::WaterEnvMap(void) {
-    target = fn_802CB128(0x100, 0x100, 0, 0);
+    target = CreateRenderTargetTexture(0x100, 0x100, 0, 0);
     {
         const char* name = "worldmodel.mod";
         LoadModel(&world, name);
@@ -531,7 +531,7 @@ WaterEnvMap::WaterEnvMap(void) {
 
 WaterEnvMap::~WaterEnvMap(void) {
     if (target != -2) {
-        fn_802CB228(target);
+        DestroyTextureEntry(target);
         target = -2;
     }
     if (world != -1) {
@@ -553,7 +553,7 @@ WaterEnvMap::~WaterEnvMap(void) {
 
 extern "C" void fn_802C00A0(f32* fov);
 extern "C" void fn_802C0054(Mat3* out, const Mat3* in);
-extern "C" void fn_802BFE48(Skybox* s, const PlainValMatrix* view, f32 scale);
+extern "C" void DrawEnvMapSun(Skybox* s, const PlainValMatrix* view, f32 scale);
 
 /* Helper name unproven: renders the six cube faces of the environment map. */
 inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
@@ -566,11 +566,11 @@ inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
         CamFrame34 f;
         fn_802C0054((Mat3*)&f, (const Mat3*)&k->frames[i]);
         fn_80144DAC((PVec*)&f.pos, &m.origin);
-        fn_802C8B98(k->faces[i], (const PlainValMatrix*)&f);
+        BeginTexturedDrawWithMatrix(k->faces[i], (const PlainValMatrix*)&f);
         fn_802C8DB8(k->quad, 4, k->idx, 6);
         fn_802C8D74();
     }
-    fn_802BFE48(k, &m, 1.0f);
+    DrawEnvMapSun(k, &m, 1.0f);
 }
 
 /* Helper name and boundary unproven: draws the six sky faces into their textures, once. */
@@ -582,12 +582,12 @@ inline void Skybox::RenderSides(void) {
             Perspective p(1.0f, 2000.0f, 1.5707964f);
             Viewport vp(0, 0, 0x100, 0x100);
             PlainValMatrix save;
-            fn_802C8B08(&save);
-            fn_802C8638(&frames[i]);
+            GetRenderCamera(&save);
+            SetRenderCamera(&frames[i]);
             fn_802C88BC(3);
             fn_802C10C8();
             fn_802C9294(-2, 0);
-            fn_802C8638(&save);
+            SetRenderCamera(&save);
         }
         drawn = 1;
     }
@@ -604,26 +604,26 @@ void WaterEnvMap::Render(void* cam, f32 fov) {
     f32 h = 2.0f * (f32)atan(scale * (f32)tan(0.5f * fov));
     Perspective p(1.0f, 3000.0f, h);
     Viewport vp(0, 0, 0x100, 0x100);
-    fn_802C8B08(&save);
-    fn_802C8638(&m);
+    GetRenderCamera(&save);
+    SetRenderCamera(&m);
     fn_802C88BC(2);
     if (sky) {
         RenderFaces(h, m);
     }
-    fn_802C7040(world);
+    mrModelDraw(world);
     if (fn_801E85A4() == 1) {
         RenderFarTreeBatch(300.0f);
     }
     if (envModel != -1) {
-        fn_802C7040(envModel);
+        mrModelDraw(envModel);
     }
     fn_802C9294(-2, 0);
-    fn_802C8638(&save);
+    SetRenderCamera(&save);
 }
 
 extern "C" {
 
-void fn_802BFE48(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) {
+void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) {
     Mat3* mp;
     if (s->sun == -2) {
         return;
@@ -658,7 +658,7 @@ void fn_802BFE48(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) {
     Mat3 r30;
     Mat3FromEuler(&r30, (const Vec3*)&a);
     Mat3Mul(mp, &r30, mp);
-    fn_802C8B98(s->sun, &m);
+    BeginTexturedDrawWithMatrix(s->sun, &m);
     fn_802C8DB8(v, 4, idx.i, 6);
     fn_802C8D74();
 }
@@ -667,7 +667,7 @@ void fn_802C0054(Mat3* out, const Mat3* in) { *out = *in; }
 
 void fn_802C00A0(f32* fov) {}
 
-WaterBase* fn_802C00A4(void) {
+WaterBase* CreateWaterSystem(void) {
     WaterBase* w = new ("water_quad") WaterSystem;
     if (w && !w->IsValid()) {
         delete w;
@@ -695,14 +695,14 @@ WaterSystem::WaterSystem(void) {
     deep = -2;
     env = 0;
     lbl_8055FB04 = 0.2f;
-    if (!fn_8012C33C("gen_water.tex")) {
+    if (!ResourceExists("gen_water.tex")) {
         return;
     }
-    if (fn_8012C33C(mskName)) {
+    if (ResourceExists(mskName)) {
         mask = fn_802CAC28(mskName, 0);
     }
-    env = fn_802BF6AC();
-    if (fn_8012C33C(deepName)) {
+    env = CreateWaterEnvMap();
+    if (ResourceExists(deepName)) {
         deep = fn_802CAC28(deepName, 0);
     }
     u16* p = &idx[0][0][0];
@@ -787,23 +787,23 @@ static inline f32 WaterDot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { f32 r = 
 
 void WaterSystem::Draw(void) {
     PlainValMatrix cam;
-    fn_802C8B08(&cam);
+    GetRenderCamera(&cam);
     f32 h = cam.origin.y - lbl_8055FAF4;
     f32 sx;
     f32 farZ;
     f32 nearZ;
     f32 dz;
-    fn_802C98DC(&sx, &nearZ, &farZ, &dz);
+    GetProjectionParams(&sx, &nearZ, &farZ, &dz);
     f32 nd = nearZ;
     f32 tilt = h * cam.basis[2].y;
     f32 far = 0.95f * farZ;
     sx = sx * (f32)sqrt(1.5625);
     WVert* verts = fn_802DD42C(0x6000);
     f32 k;
-    f32 vx = WaterCoordinate(fn_802C9C50());
-    f32 vy = WaterCoordinate(fn_802C9C40());
+    f32 vx = WaterCoordinate(GetViewportX());
+    f32 vy = WaterCoordinate(GetViewportY());
     f32 vw = fn_802C9C38();
-    f32 vh = fn_802C9C48();
+    f32 vh = GetViewportWidth();
     k = 640.0f / (vh * env->Scale());
     PVec fwd;
     if (FAbs(cam.basis[2].y) < 0.99f) {
@@ -848,7 +848,7 @@ void WaterSystem::Draw(void) {
         f32 depth = lc.z;
         fn_802BED90(&rel);
         f32 f = MaxF(MinFRev(1.0f - -rel.y, 1.0f), 0.0f);
-        u32 col = fn_802C03E0(fn_80147C50(farWaterColor, nearWaterColor, f * f));
+        u32 col = fn_802C03E0(LerpPackedColor(farWaterColor, nearWaterColor, f * f));
         for (int c = 0; c < 16; c++) {
             WVert* v = &verts[r * 16 + c];
             f32 u = (2.0f * (f32)c / 15.0f - 1.0f) * depth * sx;
@@ -872,23 +872,23 @@ void WaterSystem::Draw(void) {
     }
     // Built and never read: retail keeps the three constructor stores (sp+0xA4..). Name unproven.
     WaterPt anchor(cam.origin.x, 0.0f, cam.origin.z);
-    fn_802DBE4C();
+    BeginGroundDraw();
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};
-    m.m[0][3] = WaterScrollOffset(fn_801E7E18());
-    fn_802D3D94(2, &m);
+    m.m[0][3] = WaterScrollOffset(GetWorldTime());
+    LoadTextureMatrix(2, &m);
     f32 sh = WaterDepthScale(cam.origin.y);
-    u32 deepCol = fn_80147C50(0, deepWaterSubColor, 1.0f / sh);
-    fn_802C8BD0(env->Target());
+    u32 deepCol = LerpPackedColor(0, deepWaterSubColor, 1.0f / sh);
+    BeginTexturedDrawWorld(env->Target());
     fn_802DCFCC(env->Target(), deep, lbl_8055CF74, 1.0f / (1024.0f * lbl_80564D78), mask, deepCol);
     DrawWaterGeometry(verts, 0x400, &idx[0][0][0], 0x1626);
-    fn_802DD228();
+    EndWaterMaterial();
     fn_802C8D74();
-    fn_802DBECC();
+    EndGroundDraw();
     PlainValMatrix cam2;
-    fn_802C8B08(&cam2);
+    GetRenderCamera(&cam2);
     f32 nz;
     f32 dummy;
-    fn_802C98DC(&dummy, &nz, &dummy, &dummy);
+    GetProjectionParams(&dummy, &nz, &dummy, &dummy);
     nz += 0.001f;
     PVec c;
     AddScaledK(&c, &cam2.origin, &cam2.basis[2], nz);
@@ -914,7 +914,7 @@ void WaterSystem::Draw(void) {
         sv[i].u = 0.0f;
         sv[i].color = shimWaterColor;
     }
-    fn_802C8BD0(-1);
+    BeginTexturedDrawWorld(-1);
     fn_802C8DB8(sv, 4, qi.i, 6);
     fn_802C8D74();
 }

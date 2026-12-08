@@ -46,79 +46,79 @@ public:
 #include "game/clamp01.h"
 
 extern "C" {
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
-void fn_802E30C8(const char* fmt, ...);  // debug print
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);
-const char* fn_80131234(const char* key);
-void fn_801473F8(ILayout* layout, const char* name, const char* fmt, ...);
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
+const char* GetLocalizedString(const char* key);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 u32 fn_8026E20C(void);
 void fn_8026E204(u32 flags);
-int fn_801769F8(void);
+int IsPhysicsPaused(void);
 void fn_80011A2C(void);
-int fn_802ECC10(void);
+int IsHomeButtonActive(void);
 int ReadJoyStatus(JoyStatus* pad, int unk);
-void fn_80176A00(int unk);
+void SetPhysicsSpeedMode(int unk);
 void fn_80278894(int unk);
-void fn_801769E0(void);
-void fn_801769EC(void);
-void fn_80176734(void);
+void PausePhysics(void);
+void ResumePhysics(void);
+void RestartPhysics(void);
 void StartRecordingOnTick(void);
-void fn_80206454(void);
+void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
-void fn_801E7E48(void);
-void fn_802C8530(void);
+void UpdateWorld(void);
+void BeginRenderFrame(void);
 void fn_802C855C(void);
 void fn_802C87B4(int x, int y, int w, int h);
-void fn_801E81B8(int a, int b);
+void DrawWorld(int a, int b);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void fn_802C8638(PlainValMatrix* cam);
+void SetRenderCamera(PlainValMatrix* cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
-void fn_80278924(f32* a, f32* b);
-f32 fn_801E7E18(void);
-int fn_802787F4(void);
+void GetScriptMovieRange(f32* a, f32* b);
+f32 GetWorldTime(void);
+int IsScriptMovieRunning(void);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
-int fn_80278358(void);
-void fn_80211F64(void);
+int IsScriptRecording(void);
+void UpdateUIFrameTime(void);
 void fn_80129AFC(void);
-void fn_802C2B48(void);
-int fn_802E47B8(void);
+void FinishVideoFrame(void);
+int IsKeyWaiting(void);
 u32 HandleScreenshotInput(void);
 void ConvertSecondsToFrames(f32 t);
-void fn_802788E0(f32 t);
-void fn_802787E4(void);
+void SetMovieEndFrame(f32 t);
+void CancelScriptMovie(void);
 void EndRecordingOnTick(void);
-void fn_80278778(const char* name);
+void StartMovieRecording(const char* name);
 void SetCameraNextMode(int cam, int a, int b);
 void fn_8027888C(int unk);
 void fn_801E85CC(int unk);
 void fn_801E85BC(int unk);
-void fn_8026DDD8(int cam);
-int fn_8026DDD0(void);
+void SetDebugCameraMode(int cam);
+int GetBlimpCamMode(void);
 void fn_801CEFD4(int unk);
 int fn_80137C74(void);
 int fn_80137CFC(int player);
 void SetInputChannel(int pad);
-int fn_801E86F8(int player);
+int GetViewTargetCar(int player);
 void fn_801E86E8(int index, int unk);
-ILayout* fn_80145E70(const char* name);
-int fn_802E2C20(void);
+ILayout* LoadOverlayLayout(const char* name);
+int GetMilliseconds(void);
 void fn_80179588(void);
 void fn_801795B0(void);
 int fn_801CB8FC(void);
 void fn_801E7E04(int a, int b);
-int fn_8018FD38(void);
-int fn_802E4A10(void);
+int IsPlaybackFinished(void);
+int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);
-int fn_801E8838(void);
-void fn_80230E90(int unk);
+int GetWorldFadeAlpha(void);
+void UpdateUIPulse(int unk);
 void fn_8017691C(void);
-void fn_801E85DC(int unk);
+void SelectNextViewCar(int unk);
 void fn_801E882C(void);
 void PlayNextSound(void);
 void fn_802C9A70(int unk);
-void fn_802C942C(u32 color);
+void FillScreen(u32 color);
 }
 int GetNumPlayers(void);
 void DrawFade2(f32 t);
@@ -159,7 +159,7 @@ struct PromptTimes {
 
 struct ReplayClock {
     void Start(void) {
-        last = fn_802E2C20();
+        last = GetMilliseconds();
         time = 0;
     }
     s32 last;  // offset 0x0
@@ -179,7 +179,7 @@ PromptTimes lbl_8034F44C;
 u8 lbl_8055D36C;
 u8 lbl_8055D36D;  // replay running
 s32 lbl_8055D370;
-ILayout* lbl_8055D374;
+ILayout* gReplayLayout;
 bool lbl_8055D378[2];  // restart / replay requested
 u8 lbl_8055D37A;     // results menu up
 ReplayClock lbl_8055D380;
@@ -235,7 +235,7 @@ void fn_80008618(u32 bit) {
 int fn_8000865C(void) { return (fn_801E87A8()->flags >> 1) & 1; }
 
 
-ActionPrompt lbl_802FB8F0[7] = {
+ActionPrompt gReplayPrompts[7] = {
     {0x1, "\\dpad", NULL},
     {0xF, "\\minus", NULL},
     {0x15, "\\plus", NULL},
@@ -244,7 +244,7 @@ ActionPrompt lbl_802FB8F0[7] = {
     {0x10, "\\1", NULL},
     {0x11, "\\1", NULL},
 };
-void fn_80008684(int camera) {
+void DrawReplayPrompts(int camera) {
     // The prompt being listed and its action.
     struct PromptIter {  /* Helper name unproven */
         s32 action;
@@ -259,7 +259,7 @@ void fn_80008684(int camera) {
     char name[64];
     char label[64];
 
-    if (lbl_8055D374) {
+    if (gReplayLayout) {
         int now = lbl_8055D380.time;
         int dt = now - lbl_8034F44C.shown;
         if (dt < 600) {
@@ -284,39 +284,39 @@ void fn_80008684(int camera) {
         static LocString s_playTitle("Replay:PLAY_TITLE");
         static struct LabelInit {
             LabelInit(void) {
-                lbl_802FB8F0[0].label = s_cameras.Get();
-                lbl_802FB8F0[1].label = s_changeCar.Get();
-                lbl_802FB8F0[2].label = s_pause.Get();
-                lbl_802FB8F0[3].label = s_restart.Get();
-                lbl_802FB8F0[4].label = s_exit.Get();
-                lbl_802FB8F0[5].label = s_basic.Get();
-                lbl_802FB8F0[6].label = s_advanced.Get();
+                gReplayPrompts[0].label = s_cameras.Get();
+                gReplayPrompts[1].label = s_changeCar.Get();
+                gReplayPrompts[2].label = s_pause.Get();
+                gReplayPrompts[3].label = s_restart.Get();
+                gReplayPrompts[4].label = s_exit.Get();
+                gReplayPrompts[5].label = s_basic.Get();
+                gReplayPrompts[6].label = s_advanced.Get();
             }
         } s_init;
         {
             LayoutOffset off(x, y);
             n = 0;
-            for (i = 0, it.prompt = lbl_802FB8F0; i < 7; i++, it.prompt++) {
+            for (i = 0, it.prompt = gReplayPrompts; i < 7; i++, it.prompt++) {
                 it.action = it.prompt->action;
                 for (int j = 0; j < lbl_8034F3D0.list.count; j++) {
                     if (it.action == lbl_8034F3D0.list.data[j]) {
-                        fn_801345D8(name, sizeof(name), "prompt%d", n);
-                        fn_801345D8(label, sizeof(label), "label%d", n);
-                        if (lbl_8055D374) {
-                            fn_801473F8(lbl_8055D374, name, "%s", it.prompt->glyph);
-                            fn_801473F8(lbl_8055D374, label, "%s", it.prompt->label);
+                        SafeSprintf(name, sizeof(name), "prompt%d", n);
+                        SafeSprintf(label, sizeof(label), "label%d", n);
+                        if (gReplayLayout) {
+                            DrawLayoutTextF(gReplayLayout, name, "%s", it.prompt->glyph);
+                            DrawLayoutTextF(gReplayLayout, label, "%s", it.prompt->label);
                         }
                         n++;
                     }
                 }
             }
         }
-        if (fn_801769F8()) {
+        if (IsPhysicsPaused()) {
             if (lbl_8055D380.time % 1000 < 500) {
-                fn_801473F8(lbl_8055D374, "title", "%s", s_pauseTitle.Get());
+                DrawLayoutTextF(gReplayLayout, "title", "%s", s_pauseTitle.Get());
             }
         } else {
-            fn_801473F8(lbl_8055D374, "title", "%s", s_playTitle.Get());
+            DrawLayoutTextF(gReplayLayout, "title", "%s", s_playTitle.Get());
         }
         if (camera != 4) {
             if (camera == 13 && fn_8000865C()) {
@@ -326,19 +326,19 @@ void fn_80008684(int camera) {
             }
             switch (camera) {
             case 13:
-                fn_801473F8(lbl_8055D374, "camera_type", "%s", fn_80131234("Replay:CAMERA_RIGHT"));
+                DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_RIGHT"));
                 break;
             case 12:
-                fn_801473F8(lbl_8055D374, "camera_type", "%s", fn_80131234("Replay:CAMERA_LEFT"));
+                DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_LEFT"));
                 break;
             case 14:
-                fn_801473F8(lbl_8055D374, "camera_type", "%s", fn_80131234("Replay:CAMERA_UP"));
+                DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_UP"));
                 break;
             case 7:
-                fn_801473F8(lbl_8055D374, "camera_type", "%s", fn_80131234("Replay:CAMERA_DOWN"));
+                DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_DOWN"));
                 break;
             default:
-                fn_801473F8(lbl_8055D374, "camera_type", "%s", fn_80131234("Replay:CAMERA_DEFAULT"));
+                DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_DEFAULT"));
                 break;
             }
         }
@@ -348,7 +348,7 @@ void fn_80008684(int camera) {
 
 // The localized prompt guards precede these counters in the small-data section.
 f32 lbl_8055D388;
-s32 lbl_8055D38C;
+s32 gReplayMovieCount;
 
 enum { CAM_LEFT = 12, CAM_RIGHT = 13 };
 
@@ -357,7 +357,7 @@ int fn_80008C5C(void) {
     int prev = camMode;
     JoyStatus pad;
 
-    if (!lbl_8055D37A && !fn_802ECC10() && ReadJoyStatus(&pad, 0)) {
+    if (!lbl_8055D37A && !IsHomeButtonActive() && ReadJoyStatus(&pad, 0)) {
         u32 dir = pad.dir;
         if (dir == 8) {
             camMode = fn_8000865C() ? CAM_RIGHT : CAM_LEFT;
@@ -450,75 +450,75 @@ int fn_80008F68(int action) {
 }
 
 // Not referenced in the final game; kept for their strings.
-static void DrawContinuePrompt(void) { fn_802E30C8("Press START to continue"); }
+static void DrawContinuePrompt(void) { DebugPrint("Press START to continue"); }
 
-static void WarnDiverged(void) { fn_802E30C8("Replay has diverged!"); }
+static void WarnDiverged(void) { DebugPrint("Replay has diverged!"); }
 
-void fn_80008F98(void) {
+void RunDebugReplay(void) {
     char name[80];
     PlainValMatrix cam;
 
-    fn_802E30C8("debug replay!");
-    fn_80176A00(1);
+    DebugPrint("debug replay!");
+    SetPhysicsSpeedMode(1);
     fn_80278894(1);
     int done = 0;
-    fn_801769E0();
-    fn_80176734();
+    PausePhysics();
+    RestartPhysics();
     StartRecordingOnTick();
-    u32 paused = fn_801769F8() == 0;
+    u32 paused = IsPhysicsPaused() == 0;
     int resume = 0;
     while (!done) {
-        u32 p = fn_801769F8();
+        u32 p = IsPhysicsPaused();
         if (p != paused) {
             paused = p;
             if (!p) {
-                fn_80206454();
+                ClearSoundPrimaryOnly();
             } else {
                 SetPrimaryOnlyFlag();
             }
         }
-        fn_801E7E48();
-        fn_802C8530();
-        fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
-        fn_801E81B8(1, 0);
-        fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
+        UpdateWorld();
+        BeginRenderFrame();
+        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+        DrawWorld(1, 0);
+        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
         ResetTransformMatrix(&cam);
-        fn_802C8638(&cam);
+        SetRenderCamera(&cam);
         SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
         f32 a = 0.0f;
         f32 b = 0.0f;
-        fn_80278924(&a, &b);
-        f32 t = fn_801E7E18();
+        GetScriptMovieRange(&a, &b);
+        f32 t = GetWorldTime();
         int inRange = 0;
         if (t >= a && t <= b) {
             inRange = 1;
         }
-        if (!fn_802787F4() || !inRange) {
-            f32 x = 0.5f * lbl_8055CFF0 - 20.0f;
-            f32 y = 0.5f * lbl_8055CFF4 - 20.0f;
+        if (!IsScriptMovieRunning() || !inRange) {
+            f32 x = 0.5f * gScreenWidth - 20.0f;
+            f32 y = 0.5f * gScreenHeight - 20.0f;
             FormatAndPrintText(1.0f, 0xFFFFFFFF, 10, x, y, "%1.1f", t);
             y += -25.0f;
-            if (fn_80278358()) {
+            if (IsScriptRecording()) {
                 FormatAndPrintText(1.0f, 0xFFFF0000, 10, x, y, "R");
             }
             y += -25.0f;
-            if (!fn_80278358()) {
+            if (!IsScriptRecording()) {
                 FormatAndPrintText(1.0f, 0xFF8040FF, 10, x, y, "A: %1.1f", a);
             }
             y += -25.0f;
-            if (!fn_80278358()) {
+            if (!IsScriptRecording()) {
                 FormatAndPrintText(1.0f, 0xFF4080FF, 10, x, y, "B: %1.1f", b);
             }
         }
         fn_802C855C();
-        fn_80211F64();
+        UpdateUIFrameTime();
         fn_80129AFC();
-        fn_802C2B48();
+        FinishVideoFrame();
         if (resume) {
             resume = 0;
-            fn_801769E0();
+            PausePhysics();
         }
-        if (fn_802E47B8()) {
+        if (IsKeyWaiting()) {
             u32 key = HandleScreenshotInput();
             switch ((u16)key) {
             case 0x1B:
@@ -526,48 +526,48 @@ void fn_80008F98(void) {
                 break;
             case '1':
                 ConvertSecondsToFrames(t);
-                fn_802E30C8("replay: set A point");
+                DebugPrint("replay: set A point");
                 break;
             case '2':
-                fn_802788E0(t);
-                fn_802E30C8("replay: set B point");
+                SetMovieEndFrame(t);
+                DebugPrint("replay: set B point");
                 break;
             case '+':
-                fn_802E30C8("replay: aborting movie");
-                fn_802787E4();
+                DebugPrint("replay: aborting movie");
+                CancelScriptMovie();
                 break;
             case '-':
             case '0':
                 EndRecordingOnTick();
-                fn_801769E0();
-                fn_80176734();
+                PausePhysics();
+                RestartPhysics();
                 if ((u16)key == '0') {
-                    sprintf(name, "m%d_", lbl_8055D38C++);
-                    fn_80278778(name);
-                    fn_802E30C8("replay: recording movie %sXXXX.tga", name);
+                    sprintf(name, "m%d_", gReplayMovieCount++);
+                    StartMovieRecording(name);
+                    DebugPrint("replay: recording movie %sXXXX.tga", name);
                 } else {
-                    fn_802E30C8("replay: previewing movie");
+                    DebugPrint("replay: previewing movie");
                 }
                 SetCameraNextMode(0x19, 0, 1);
                 break;
             case 'r':
-                fn_801769E0();
-                fn_80176734();
+                PausePhysics();
+                RestartPhysics();
                 StartRecordingOnTick();
                 break;
             case 'p':
             case 0x113:
-                if (fn_801769F8()) {
-                    fn_801769EC();
+                if (IsPhysicsPaused()) {
+                    ResumePhysics();
                 } else {
-                    fn_801769E0();
+                    PausePhysics();
                 }
                 fn_8027888C(0);
                 break;
             case 's':
                 resume = 1;
                 fn_8027888C(0);
-                fn_801769EC();
+                ResumePhysics();
                 break;
             case 'F':
                 fn_8027888C(1);
@@ -592,23 +592,23 @@ void fn_80008F98(void) {
                 break;
             case 0x171:
                 SetCameraNextMode(0x11, 0, 0);
-                fn_8026DDD8(0);
+                SetDebugCameraMode(0);
                 break;
             case 0x172:
                 SetCameraNextMode(0x11, 0, 0);
-                fn_8026DDD8(1);
+                SetDebugCameraMode(1);
                 break;
             case 0x173:
                 SetCameraNextMode(0x11, 0, 0);
-                fn_8026DDD8(2);
+                SetDebugCameraMode(2);
                 break;
             case 0x174:
                 SetCameraNextMode(0x11, 0, 0);
-                fn_8026DDD8(3);
+                SetDebugCameraMode(3);
                 break;
             case 0x175:
                 SetCameraNextMode(0x11, 0, 0);
-                fn_8026DDD8(4);
+                SetDebugCameraMode(4);
                 break;
             }
         }
@@ -637,7 +637,7 @@ static inline int PromptsVisible(void) {
     return visible;
 }
 
-void fn_80009534(void) {
+void RunReplay(void) {
     static u8 previousPadCapture;
     static u8 resumeAfterCapture;
     int player;
@@ -657,8 +657,8 @@ void fn_80009534(void) {
     fn_801CEFD4(0);
     fn_80137C74();
     SetInputChannel(fn_80137CFC(0));
-    player = fn_801E86F8(0);
-    lbl_8055D374 = fn_80145E70("replaylyt.val");
+    player = GetViewTargetCar(0);
+    gReplayLayout = LoadOverlayLayout("replaylyt.val");
     lbl_8055D36D = 1;
     lbl_8055D36C = 0;
     lbl_805589B0 = 1;
@@ -667,15 +667,15 @@ void fn_80009534(void) {
     lbl_8034F44C.touched = lbl_8055D380.time;
     lbl_8034F44C.visible = 1;
     lbl_8055D370 = 0;
-    fn_80176A00(1);
+    SetPhysicsSpeedMode(1);
     fn_80179588();
-    fn_80176734();
+    RestartPhysics();
     paused = 1;
     exiting = 0;
     frames = 0;
     newCam = 0;
-    idle = fn_802E2C20() - 2000;
-    savedCam = fn_8026DDD0();
+    idle = GetMilliseconds() - 2000;
+    savedCam = GetBlimpCamMode();
     locked = 0;
     lbl_8055D37A = 0;
     selection = 0;
@@ -684,47 +684,47 @@ void fn_80009534(void) {
     }
     fn_80007210();
     fn_801E7E04(0, 0);
-    fn_802E2C20();
+    GetMilliseconds();
     while (!exiting || frames < 60) {
         fn_80008390();
         if (exiting) {
             frames++;
-        } else if (fn_8018FD38() && fn_802E2C20() > idle + 2000) {
-            fn_801769E0();
-            fn_80176734();
-            idle = fn_802E2C20();
+        } else if (IsPlaybackFinished() && GetMilliseconds() > idle + 2000) {
+            PausePhysics();
+            RestartPhysics();
+            idle = GetMilliseconds();
         }
-        int key = fn_801769F8();
+        int key = IsPhysicsPaused();
         if (key != paused) {
             paused = key;
             if (!key) {
-                fn_80206454();
+                ClearSoundPrimaryOnly();
             } else {
                 SetPrimaryOnlyFlag();
             }
         }
-        u32 q = fn_802ECC10();
+        u32 q = IsHomeButtonActive();
         if (q != previousPadCapture) {
             previousPadCapture = q;
             if (q) {
-                if (!fn_801769F8()) {
+                if (!IsPhysicsPaused()) {
                     resumeAfterCapture = 1;
-                    fn_801769E0();
+                    PausePhysics();
                 } else {
                     resumeAfterCapture = 0;
                 }
             } else if (resumeAfterCapture) {
-                fn_801769EC();
+                ResumePhysics();
             }
         }
-        if (fn_802E47B8()) {
+        if (IsKeyWaiting()) {
             key = HandleScreenshotInput();
-            if (fn_802ECC10() || FindDriverIndex(fn_802E4A10()) < 0) {
-                fn_802E30C8("IGNORE KEY");
+            if (IsHomeButtonActive() || FindDriverIndex(GetLastKeyChannel()) < 0) {
+                DebugPrint("IGNORE KEY");
                 key = 0;
             }
             if ((u16)key == 'T') {
-                fn_80008F98();
+                RunDebugReplay();
             }
             if (!exiting && lbl_8055D37A) {
                 if ((u16)key) {
@@ -735,13 +735,13 @@ void fn_80009534(void) {
                     if (selection > 0) {
                         selection--;
                     }
-                    fn_80230E90(1);
+                    UpdateUIPulse(1);
                     break;
                 case 0x128:
                     if (selection < 2) {
                         selection++;
                     }
-                    fn_80230E90(1);
+                    UpdateUIPulse(1);
                     break;
                 case 0x1B:
                     lbl_8055D37A = 0;
@@ -756,7 +756,7 @@ void fn_80009534(void) {
                     break;
                 }
             } else {
-                if (fn_801E8838()) {
+                if (GetWorldFadeAlpha()) {
                     key = 0;
                 }
                 int cmd = fn_80008DBC((u16)key);
@@ -797,17 +797,17 @@ void fn_80009534(void) {
                 case 8:
                     newCam = 1;
                     locked = 1;
-                    fn_8026DDD8(0);
+                    SetDebugCameraMode(0);
                     break;
                 case 9:
                     newCam = 1;
                     locked = 1;
-                    fn_8026DDD8(2);
+                    SetDebugCameraMode(2);
                     break;
                 case 0xA:
                     newCam = 1;
                     locked = 1;
-                    fn_8026DDD8(1);
+                    SetDebugCameraMode(1);
                     break;
                 case 0xB:
                     fn_80008618(1);
@@ -822,7 +822,7 @@ void fn_80009534(void) {
                     break;
                 case 0xF:
                     if (GetNumPlayers() > 1) {
-                        fn_801E85DC(0);
+                        SelectNextViewCar(0);
                     }
                     break;
                 case 0x13:
@@ -830,16 +830,16 @@ void fn_80009534(void) {
                     break;
                 case 0x14:
                     lbl_8055D36C = 0;
-                    idle = fn_802E2C20();
-                    fn_801769E0();
-                    fn_80176734();
+                    idle = GetMilliseconds();
+                    PausePhysics();
+                    RestartPhysics();
                     break;
                 case 0x15:
-                    if (fn_801769F8()) {
+                    if (IsPhysicsPaused()) {
                         fn_801E882C();
-                        fn_801769EC();
+                        ResumePhysics();
                     } else {
-                        fn_801769E0();
+                        PausePhysics();
                     }
                     break;
                 case 0x12:
@@ -868,24 +868,24 @@ void fn_80009534(void) {
             }
         }
         camera = fn_80008C5C();
-        fn_802C8530();
-        fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
-        fn_801E7E48();
+        BeginRenderFrame();
+        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+        UpdateWorld();
         SetCameraNextMode(camera, 0, newCam);
         newCam = 0;
-        fn_801E81B8(1, 0);
-        fn_802E2C20();
-        fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
+        DrawWorld(1, 0);
+        GetMilliseconds();
+        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
         ResetTransformMatrix(&cam);
-        fn_802C8638(&cam);
+        SetRenderCamera(&cam);
         SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
         if (exiting) {
             DrawFade2(frames / 59.0f);
             SetPrimaryOnlyFlag();
         }
         fn_802C9A70(0);
-        int now = fn_802E2C20();
-        if (!fn_802ECC10()) {
+        int now = GetMilliseconds();
+        if (!IsHomeButtonActive()) {
             lbl_8055D380.time += now - lbl_8055D380.last;
         }
         lbl_8055D380.last = now;
@@ -896,39 +896,39 @@ void fn_80009534(void) {
                 lbl_8034F44C.shown = t;
             }
         }
-        if (!fn_802787F4()) {
+        if (!IsScriptMovieRunning()) {
             if (lbl_8055D37A) {
                 fn_800073D8(selection);
             } else {
-                fn_80008684(camera);
+                DrawReplayPrompts(camera);
             }
         }
         if (!lbl_8055D37A) {
             fn_80007318(0);
         }
-        if (fn_801E8838()) {
-            fn_802C942C(fn_801E8838() << 24);
+        if (GetWorldFadeAlpha()) {
+            FillScreen(GetWorldFadeAlpha() << 24);
         }
         fn_802C855C();
-        fn_80211F64();
+        UpdateUIFrameTime();
         fn_80129AFC();
-        fn_802C2B48();
+        FinishVideoFrame();
     }
     SetPrimaryOnlyFlag();
     fn_801795B0();
     fn_801E86E8(player, 0);
-    fn_8026DDD8(savedCam);
-    if (lbl_8055D374) {
-        delete lbl_8055D374;
+    SetDebugCameraMode(savedCam);
+    if (gReplayLayout) {
+        delete gReplayLayout;
     }
-    lbl_8055D374 = 0;
+    gReplayLayout = 0;
     lbl_8055D36D = 0;
     fn_801CEFD4(1);
     lbl_8055D378[0] = selection == 1;
     lbl_8055D378[1] = selection == 2;
 }
 
-void fn_80009C80(void) { fn_80009534(); }
+void fn_80009C80(void) { RunReplay(); }
 
 int fn_80009C84(void) { return lbl_8055D36D; }
 

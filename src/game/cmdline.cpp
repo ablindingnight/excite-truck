@@ -26,9 +26,9 @@ void ParseStringToIndex(const char* arg);
 }
 
 ModuleTag lbl_8055D598;
-u32 lbl_8055D5A0;
+u32 gCommandLineFlags;
 
-Option lbl_802FD528[] = {
+Option gCommandLineOptions[] = {
     {"-direct_to_track", 0x1, SetDirectToTrackName},
     {"-model_test", 0x2, NULL},
     {"-pa_test", 0x4, NULL},
@@ -75,13 +75,13 @@ const char* FindOption(const char* cmdline, const char* opt) {
 }
 
 void ParseOptions(const char* cmdline) {
-    lbl_8055D5A0 = 0;
-    for (Option* opt = lbl_802FD528; opt->name != NULL; opt++) {
+    gCommandLineFlags = 0;
+    for (Option* opt = gCommandLineOptions; opt->name != NULL; opt++) {
         const char* p = FindOption(cmdline, opt->name);
         if (p == NULL) {
             continue;
         }
-        lbl_8055D5A0 |= opt->flag;
+        gCommandLineFlags |= opt->flag;
         if (opt->handler == NULL) {
             continue;
         }
@@ -106,18 +106,18 @@ void ParseOptions(const char* cmdline) {
             opt->handler(arg);
         }
     }
-    if (lbl_8055D5A0 & 0x24) {
-        lbl_8055D5A0 |= 1;
+    if (gCommandLineFlags & 0x24) {
+        gCommandLineFlags |= 1;
     }
 }
 
-BOOL OptDirectToTrack(void) { return lbl_8055D5A0 & 1; }
-BOOL OptModelTest(void) { return (lbl_8055D5A0 >> 1) & 1; }
-BOOL OptPaTest(void) { return (lbl_8055D5A0 >> 2) & 1; }
-BOOL OptNoSound(void) { return (lbl_8055D5A0 >> 3) & 1; }
-BOOL OptGxTest(void) { return (lbl_8055D5A0 >> 6) & 1; }
-BOOL OptProfile(void) { return (lbl_8055D5A0 >> 7) & 1; }
-BOOL OptCarImage(void) { return (lbl_8055D5A0 >> 8) & 1; }
-BOOL OptCarIcon(void) { return (lbl_8055D5A0 >> 12) & 1; }
-BOOL OptWidescreen(void) { return (lbl_8055D5A0 >> 9) & 1; }
-BOOL OptE3Demo(void) { return (lbl_8055D5A0 >> 10) & 1; }
+BOOL OptDirectToTrack(void) { return gCommandLineFlags & 1; }
+BOOL OptModelTest(void) { return (gCommandLineFlags >> 1) & 1; }
+BOOL OptPaTest(void) { return (gCommandLineFlags >> 2) & 1; }
+BOOL OptNoSound(void) { return (gCommandLineFlags >> 3) & 1; }
+BOOL OptGxTest(void) { return (gCommandLineFlags >> 6) & 1; }
+BOOL OptProfile(void) { return (gCommandLineFlags >> 7) & 1; }
+BOOL OptCarImage(void) { return (gCommandLineFlags >> 8) & 1; }
+BOOL OptCarIcon(void) { return (gCommandLineFlags >> 12) & 1; }
+BOOL OptWidescreen(void) { return (gCommandLineFlags >> 9) & 1; }
+BOOL OptE3Demo(void) { return (gCommandLineFlags >> 10) & 1; }

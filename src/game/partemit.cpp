@@ -116,31 +116,31 @@ int strncmp(const char* a, const char* b, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-int fn_801769F8(void);
+void FreeValueTable(ValueTable* t);
+int IsPhysicsPaused(void);
 int fn_801E85A4(void);  // player views
-int fn_801E85AC(void);  // max player views
-PlainValMatrix* fn_801E8718(int i);
-void fn_801E88B4(s32* x, s32* y, s32* w, s32* h, int i);
-void fn_801E9DC4(s16* h);
+int GetWorldNumPlayers(void);  // max player views
+PlainValMatrix* GetViewCamera(int i);
+void GetViewRect(s32* x, s32* y, s32* w, s32* h, int i);
+void ResetGroundHint(s16* h);
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 void fn_802029FC(void);
-f32 fn_80287BC8(f32 lo, f32 hi);  // random range
+f32 EfxRandomFloat(f32 lo, f32 hi);  // random range
 s32 LoadParticleSystem(const char* name);
 void ProcessPartSystemRelease(s32 sys);
 void fn_8028E584(s32 sys, const RVec3* pos, const RVec3* vel);
 void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
-Chunks* fn_802929F8(const char* name);
-void fn_80292B48(Chunks* c);
-ValueTable* fn_802AE4C8(int i);
+Chunks* GetOrCreateChunkSystem(const char* name);
+void ReleaseChunkSystem(Chunks* c);
+ValueTable* GetTrackEffectTable(int i);
 void fn_802C92D0(void);
 void fn_802C92D8(void);
-void fn_802C92DC(s32 x, s32 y, s32 w, s32 h, u32 color);
-void fn_802E30C8(const char* fmt, ...);
+void DrawFilledRect(s32 x, s32 y, s32 w, s32 h, u32 color);
+void DebugPrint(const char* fmt, ...);
 }
 
-extern u8 lbl_8055F73C;
+extern u8 allow_particle_add;
 
 
 static inline void ScaleAdd(RVec3* v, f32 k, const RVec3* a) {
@@ -155,14 +155,14 @@ static inline void ScaleAdd(RVec3* v, f32 k, const RVec3* a) {
 
 
 ModuleTag lbl_8055F810;
-s32 lbl_8055F818;  // effect names
+s32 gEmitterNameCount;  // effect names
 s32 lbl_8055F81C;  // emitter definitions
-u32* lbl_8055F820; // per-view fog overlay colour
+u32* gFullScreenTints; // per-view fog overlay colour
 s32 lbl_8055F824;
 
 EmitterDef lbl_804B5070[64];
 EmitterName lbl_804B6E70[64];
-EmitterName lbl_804B7770[256];
+EmitterName gEmitterNames[256];
 TFixed<EmitterInst, 256> lbl_804B9B7C;
 
 extern "C" {
@@ -171,48 +171,48 @@ void ProcessTrackEffects(void);
 void SortEmitterDefinitions(void);
 void LoadParticleEmitters(void);
 void fn_8029FDDC(void);
-void fn_8029FFBC(void);
+void ReleaseEmitterDefSystems(void);
 void UpdateEmitterSystems(void);
-int fn_802A0620(const void* e);
-int fn_802A0720(const void* e);
-void fn_802A0794(EmitterInst* in);
+int HandleEmitterSpawnEvent(const void* e);
+int HandleEmitterFxEvent(const void* e);
+void FireEmitterInst(EmitterInst* in);
 s32 FindParticleIdFromName(const char* name);
 
 void InitializeParticleEffects(void) {
     lbl_8055F81C = 0;
-    lbl_8055F818 = 0;
-    memset(lbl_804B7770, 0, sizeof(lbl_804B7770));
+    gEmitterNameCount = 0;
+    memset(gEmitterNames, 0, sizeof(gEmitterNames));
     memset(lbl_804B6E70, 0, sizeof(lbl_804B6E70));
     ProcessTrackEffects();
     SortEmitterDefinitions();
     LoadParticleEmitters();
-    RegisterEventHandler(fn_802A0620, 10);
-    RegisterEventHandler(fn_802A0720, 11);
-    lbl_8055F820 = new ("fsrecttab") u32[fn_801E85AC()];
+    RegisterEventHandler(HandleEmitterSpawnEvent, 10);
+    RegisterEventHandler(HandleEmitterFxEvent, 11);
+    gFullScreenTints = new ("fsrecttab") u32[GetWorldNumPlayers()];
 }
 
 void CleanupParticleEffects(void) {
-    if (lbl_8055F820) {
-        delete[] lbl_8055F820;
+    if (gFullScreenTints) {
+        delete[] gFullScreenTints;
     }
-    lbl_8055F820 = 0;
-    EventUnInstallHandler(fn_802A0720);
-    EventUnInstallHandler(fn_802A0620);
+    gFullScreenTints = 0;
+    EventUnInstallHandler(HandleEmitterFxEvent);
+    EventUnInstallHandler(HandleEmitterSpawnEvent);
     fn_8029FDDC();
-    fn_8029FFBC();
+    ReleaseEmitterDefSystems();
 }
 
 void fn_8029F124(void) {
     UpdateEmitterSystems();
     for (int i = 0; i < fn_801E85A4(); i++) {
-        lbl_8055F820[i] = 0;
+        gFullScreenTints[i] = 0;
     }
 }
 
-void fn_8029F188(void) {
-    if (lbl_8055F73C != 1) {
+void UpdateParticleEmitters(void) {
+    if (allow_particle_add != 1) {
         if (lbl_8055F824 == 0) {
-            fn_802E30C8("allow_particle_add is false!!");
+            DebugPrint("allow_particle_add is false!!");
         }
         lbl_8055F824 = (lbl_8055F824 + 1) % 5;
     }
@@ -233,32 +233,32 @@ void fn_8029F188(void) {
             in->vel.y = in->v.y;
             in->vel.z = in->v.z;
         }
-        if (in->alwaysOn && !fn_801769F8()) {
-            fn_802A0794(in);
+        if (in->alwaysOn && !IsPhysicsPaused()) {
+            FireEmitterInst(in);
         }
     }
 }
 
-void fn_8029F300(void) {
+void DrawScreenTints(void) {
     fn_802029FC();
     for (int i = 0; i < fn_801E85A4(); i++) {
         if (fn_801E85A4() == 1) {
             fn_802C92D0();
-            if (lbl_8055F820[i] >> 24) {
+            if (gFullScreenTints[i] >> 24) {
                 s32 x, y, w, h;
-                fn_801E88B4(&x, &y, &w, &h, i);
-                fn_802C92DC(x, y, w, h, lbl_8055F820[i]);
+                GetViewRect(&x, &y, &w, &h, i);
+                DrawFilledRect(x, y, w, h, gFullScreenTints[i]);
             }
             fn_802C92D8();
         }
-        lbl_8055F820[i] = 0;
+        gFullScreenTints[i] = 0;
     }
 }
 
 s32 FindParticleIdByName(const char* name) {
     for (int i = 0; i < lbl_804B9B7C.n; i++) {
-        if (strcasecmp(lbl_804B7770[i].name, name) == 0) {
-            return lbl_804B7770[i].id;
+        if (strcasecmp(gEmitterNames[i].name, name) == 0) {
+            return gEmitterNames[i].id;
         }
     }
     return -1;
@@ -289,7 +289,7 @@ int fn_8029F510(u8* flag, void* node) {
     return *flag;
 }
 
-void fn_8029F534(ParticleRef* p, ValueNode* node) {
+void LoadParticleRef(ParticleRef* p, ValueNode* node) {
     if (fn_8029F510(&p->enabled, node)) {
         p->sys = LoadParticleSystem(node->GetValue("sys_name"));
         p->rotating = node->GetBool("rotating", 0);
@@ -300,7 +300,7 @@ void fn_8029F534(ParticleRef* p, ValueNode* node) {
 
 void ParseParticleSystemParams(ChunkRef* c, ValueNode* node) {
     if (fn_8029F510(&c->enabled, node)) {
-        c->sys = fn_802929F8(node->GetValue("sys_name"));
+        c->sys = GetOrCreateChunkSystem(node->GetValue("sys_name"));
         c->upwards = node->GetFloat("upwards", 0.0f);
     } else {
         c->sys = 0;
@@ -341,18 +341,18 @@ void ParseTrackEffectDefinition(ValueNode* node) {
     d->fogColor = PackEmitterColor(fog);
     d->repeat = node->GetInt("repeat", 1);
     *(ValVec3*)&d->dpos = node->GetVec3Or("dpos", zero3);
-    fn_8029F534(&d->part, node->FindChild("particle"));
+    LoadParticleRef(&d->part, node->FindChild("particle"));
     ParseParticleSystemParams(&d->chunk, node->FindChild("chunk"));
     lbl_8055F81C++;
 }
 
 // Reads one placed "emitter".
 void ReadEmitterInstance(ValueNode* node) {
-    s32 fx = lbl_8055F818;
+    s32 fx = gEmitterNameCount;
     EmitterInst* in = lbl_804B9B7C.Add();
-    for (int i = 0; i < lbl_8055F818; i++) {
-        if (strcmp(lbl_804B7770[i].name, node->GetValue("name")) == 0) {
-            fx = lbl_804B7770[i].id;
+    for (int i = 0; i < gEmitterNameCount; i++) {
+        if (strcmp(gEmitterNames[i].name, node->GetValue("name")) == 0) {
+            fx = gEmitterNames[i].id;
         }
     }
     in->fx = fx;
@@ -370,11 +370,11 @@ void ReadEmitterInstance(ValueNode* node) {
     in->vel.x = in->v.x;
     in->vel.y = in->v.y;
     in->vel.z = in->v.z;
-    fn_801E9DC4(&in->slot);
-    if (fx == lbl_8055F818) {
-        lbl_804B7770[lbl_8055F818].id = fx;
-        SafeStrCopy(lbl_804B7770[lbl_8055F818].name, node->GetValue("name"), 32);
-        lbl_8055F818++;
+    ResetGroundHint(&in->slot);
+    if (fx == gEmitterNameCount) {
+        gEmitterNames[gEmitterNameCount].id = fx;
+        SafeStrCopy(gEmitterNames[gEmitterNameCount].name, node->GetValue("name"), 32);
+        gEmitterNameCount++;
     }
 }
 
@@ -390,7 +390,7 @@ void LoadParticleEmitters(void) {
             }
             n = t->GetChild(i++);
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     }
 }
 
@@ -418,7 +418,7 @@ s32 FindParticleIdFromName(const char* name) {
 
 void ProcessTrackEffects(void) {
     ValueTable* t;
-    for (int i = 0; (t = fn_802AE4C8(i)) != 0; i++) {
+    for (int i = 0; (t = GetTrackEffectTable(i)) != 0; i++) {
         for (int j = 0; t->GetChild(j); j++) {
             ValueNode* n = t->GetChild(j);
             if (strncmp(n->GetName(), "trkeffect", 9) == 0) {
@@ -428,14 +428,14 @@ void ProcessTrackEffects(void) {
     }
 }
 
-void fn_8029FFBC(void) {
+void ReleaseEmitterDefSystems(void) {
     EmitterDef* d = lbl_804B5070;
     for (int i = 0; i < lbl_8055F81C; d++, i++) {
         if (d->part.sys) {
             ProcessPartSystemRelease(d->part.sys);
         }
         if (d->chunk.sys) {
-            fn_80292B48(d->chunk.sys);
+            ReleaseChunkSystem(d->chunk.sys);
         }
     }
 }
@@ -464,7 +464,7 @@ void CalculateSpawnParameters(SpawnParams* p, const EmitterDef* d, const Spawn* 
     p->v.y = d->vK.y + d->vM.y * k;
 }
 
-static inline f32 Rand(f32 r) { return fn_80287BC8(-r, r); }
+static inline f32 Rand(f32 r) { return EfxRandomFloat(-r, r); }
 
 void SpawnParticleEffects(const EmitterDef* d, const Spawn* s) {
     SpawnParams p;
@@ -513,10 +513,10 @@ void SpawnParticleChunks(const EmitterDef* d, const Spawn* s) {
 
 // Fogs each player view by its distance to the emitter.
 
-void fn_802A042C(const EmitterDef* d, const Spawn* s) {
+void ApplyEmitterFog(const EmitterDef* d, const Spawn* s) {
     f32 a;
     for (int i = 0; i < fn_801E85A4(); i++) {
-        PlainValMatrix v = *fn_801E8718(i);
+        PlainValMatrix v = *GetViewCamera(i);
         RVec3 p;
         RVec3 diff;
         p.x = s->pos.x + d->offset.x;
@@ -537,15 +537,15 @@ void fn_802A042C(const EmitterDef* d, const Spawn* s) {
             a = 255.0f * d->fogDensity;
             f32 f = Lerp(a, 0.0f, t);
             int add = f < 0.0f ? f - 0.5f : f + 0.5f;
-            int al = add + (lbl_8055F820[i] >> 24);
+            int al = add + (gFullScreenTints[i] >> 24);
             al = al > 0 ? al : 0;
             int c = al < 0xFF ? al : 0xFF;
-            lbl_8055F820[i] = ARGB(c, d->fogColor >> 16, d->fogColor >> 8, d->fogColor);
+            gFullScreenTints[i] = ARGB(c, d->fogColor >> 16, d->fogColor >> 8, d->fogColor);
         }
     }
 }
 
-int fn_802A0620(const void* ev) {
+int HandleEmitterSpawnEvent(const void* ev) {
     const SpawnEvent* e = (const SpawnEvent*)ev;
     EmitterDef* d = GetEmitterDefinition(e->id);
     SpawnEvent se = *e;
@@ -565,18 +565,18 @@ int fn_802A0620(const void* ev) {
     return 0x20;
 }
 
-int fn_802A0720(const void* ev) {
+int HandleEmitterFxEvent(const void* ev) {
     const s32* e = (const s32*)ev;
     for (int i = 0; i < lbl_804B9B7C.n; i++) {
         EmitterInst* in = &lbl_804B9B7C.data[i];
         if (in->fx == *e) {
-            fn_802A0794(in);
+            FireEmitterInst(in);
         }
     }
     return 4;
 }
 
-void fn_802A0794(EmitterInst* in) {
+void FireEmitterInst(EmitterInst* in) {
     Spawn s;
     s.slot = in->slot;
     s.pos.x = in->pos.x;
@@ -588,7 +588,7 @@ void fn_802A0794(EmitterInst* in) {
     s.id = in->emitter;
     EmitterDef* d = GetEmitterDefinition(s.id);
     if (d) {
-        fn_802A042C(d, &s);
+        ApplyEmitterFog(d, &s);
         if (d->part.enabled) {
             SpawnParticleEffects(d, &s);
         }
@@ -596,7 +596,7 @@ void fn_802A0794(EmitterInst* in) {
             SpawnParticleChunks(d, &s);
         }
     } else {
-        fn_802E30C8("Hey DUDE!  I can't find an effect with id %d.", s.id);
+        DebugPrint("Hey DUDE!  I can't find an effect with id %d.", s.id);
     }
     in->slot = s.slot;
 }

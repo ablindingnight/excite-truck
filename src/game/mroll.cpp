@@ -34,9 +34,9 @@ public:
 
 extern "C" {
 void fn_802E317C(const char* fmt, ...);
-int fn_802E4A10(void);
-void fn_802328D4(u8* p);
-u8* fn_80232578(const char* name);
+int GetLastKeyChannel(void);
+void ReleaseGTextFont(u8* p);
+u8* gTextGetFont(const char* name);
 int GetControllerConnectionStatus(int ch);
 void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 }
@@ -124,8 +124,8 @@ static inline void SetItem(MenuWidgetBase* w, u8 s, u32 v) {  /* Helper name unp
 
 
 extern "C" {
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
-const char* fn_80131234(const char* key);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
+const char* GetLocalizedString(const char* key);
 VU* FilterAvailableCars(int kind);
 const char* GetControllerSocketName(s32 slot);
 }
@@ -169,8 +169,8 @@ extern "C" const f32 lbl_80563770;  // -1.0
 extern "C" const f32 lbl_8056377C;  // 5.0
 extern "C" {
 f32 CalculateTimeDelta(void);
-void fn_80216D28(void);
-void fn_80214D50(int s);
+void SuppressKeySound(void);
+void PlayUISound(int s);
 }
 
 static inline f32 Clamp01(f32 v) {
@@ -206,7 +206,7 @@ public:
     ColorPick(u32* rgb, s32* sel, CarUIScreen* scr);
     virtual ~ColorPick(void) {
         lbl_8055F1F4--;
-        fn_80235380(art);
+        gArtForget(art);
     }
     virtual int Key(int key);
     virtual void Draw(void);
@@ -240,8 +240,8 @@ public:
             u32 rgb = vehicle->colors[color];
             *rgbOut = rgb;
             screen->SetAnim(rgb);
-            fn_801345D8(label, 0x40, RollStrings::ColorKey(), color + 1);
-            const char* text = fn_80131234(label);
+            SafeSprintf(label, 0x40, RollStrings::ColorKey(), color + 1);
+            const char* text = GetLocalizedString(label);
             SafeStrCopy(label, text, 0x40);
         }
         *colorOut = color;
@@ -424,8 +424,8 @@ struct FocusGroup {
 extern s32 lbl_8055F1F8;
 
 extern "C" {
-void fn_80214AF0(int s);
-void fn_80214A9C(int s);
+void UIShowGroup(int s);
+void UIHideGroup(int s);
 }
 
 class JoinLeaveWidget : public MenuState {
@@ -479,29 +479,29 @@ public:
                 case 0:
                     break;
                 case 1:
-                    fn_80214AF0(g->join);
-                    fn_80214A9C(g->car);
-                    fn_80214A9C(g->leave);
+                    UIShowGroup(g->join);
+                    UIHideGroup(g->car);
+                    UIHideGroup(g->leave);
                     break;
                 case 2:
                 case 3:
-                    fn_80214A9C(g->join);
-                    fn_80214AF0(g->car);
-                    fn_80214A9C(g->leave);
-                    fn_80214AF0(g->ready);
+                    UIHideGroup(g->join);
+                    UIShowGroup(g->car);
+                    UIHideGroup(g->leave);
+                    UIShowGroup(g->ready);
                     if (i != 0 && g->state == 2) {
-                        fn_80214A9C(g->start);
+                        UIHideGroup(g->start);
                     } else {
-                        fn_80214AF0(g->start);
+                        UIShowGroup(g->start);
                     }
                     g->sel->SetActive(1);
                     break;
                 case 4:
-                    fn_80214A9C(g->join);
-                    fn_80214AF0(g->car);
-                    fn_80214AF0(g->leave);
-                    fn_80214A9C(g->ready);
-                    fn_80214AF0(g->start);
+                    UIHideGroup(g->join);
+                    UIShowGroup(g->car);
+                    UIShowGroup(g->leave);
+                    UIHideGroup(g->ready);
+                    UIShowGroup(g->start);
                     g->sel->SetActive(0);
                     break;
                 default:
@@ -511,10 +511,10 @@ public:
                 g->prev = g->state;
             }
         }
-        (ready ? fn_80214AF0 : fn_80214A9C)(0x1E);
+        (ready ? UIShowGroup : UIHideGroup)(0x1E);
         if (ready) {
             for (int j = 7; j <= 10; j++) {
-                fn_80214A9C(j);
+                UIHideGroup(j);
             }
         }
         allReady = ready;
@@ -544,15 +544,15 @@ static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, in
     fn_802E317C("JoinLeaveWidget: tried to add too many focii! (%d is the max)", 2);
 }
 
-extern u8 lbl_8055FC8C;  // wide-screen layout
+extern u8 gWidescreenDisplay;  // wide-screen layout
 void CarStatsInit(void);
 void CarStatsShutdown(void);
 extern "C" {
 void LoadCarClassFile(void);
-void fn_8013C8B8(void);
+void FreeCarClassFile(void);
 void SetInputChannel(int a);
-int fn_802E4A10(void);
-void fn_8023D4B8(s32 ch);
+int GetLastKeyChannel(void);
+void ShowControlsMenu(s32 ch);
 void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 }  // extern "C"
@@ -633,7 +633,7 @@ struct RollItem {
     int arg1;
 };
 
-int fn_8023FF1C(u8 flag) {
+int MenuDoRollCall(u8 flag) {
     CarStatsInit();
     LoadCarClassFile();
     RollPanels pp(flag);
@@ -683,21 +683,21 @@ int fn_8023FF1C(u8 flag) {
         RollItem(2, sv2 + 2 * 4, 0, 0, "#stat_art_5_p2"),
         RollItem(lbl_80498810),
     };
-    const char* layout = lbl_8055FC8C ? "rollcall2_w.lyt" : "rollcall2.lyt";
+    const char* layout = gWidescreenDisplay ? "rollcall2_w.lyt" : "rollcall2.lyt";
     MenuDesc desc = {layout, (MenuItem*)items, fn_802411A4, 0, 0};
     // PROVISIONAL: result lifetime starts before dialog setup.
     int result = 1;
     SetInputChannel(-1);
     int run = 1;
     while (run) {
-        int r = fn_802146BC(&desc, -999, -999, 1);
+        int r = UIDoMappedDialog(&desc, -999, -999, 1);
         switch (r) {
         case 0:
             result = 1;
             run = 0;
             break;
         case 1:
-            fn_8023D4B8(fn_802E4A10());
+            ShowControlsMenu(GetLastKeyChannel());
             break;
         case 2:
             result = 0;
@@ -709,7 +709,7 @@ int fn_8023FF1C(u8 flag) {
         }
     }
     SetInputChannel(0);
-    fn_8013C8B8();
+    FreeCarClassFile();
     CarStatsShutdown();
     return result;
 }
@@ -803,7 +803,7 @@ ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
     rgbOut = rgb;
     screen = scr;
     slot = lbl_8055F1F4++;
-    art = fn_8023512C("caricona.art");
+    art = gArtGet("caricona.art");
     rightFlash = lbl_80563758;
     leftFlash = lbl_80563758;
     label[0] = 0;
@@ -825,7 +825,7 @@ int fn_802411CC(void) { return CountActivePlayers(); }
 
 void fn_802411D0(int id, u32* car, u32* color, s32* slot) { GetPlayerInfoByIndex(id, car, color, slot); }
 
-int fn_802411D4(void) {
+int AreFirstTwoControllersConnected(void) {
     int r = 0;
     if (GetControllerConnectionStatus(0) && GetControllerConnectionStatus(1)) {
         r = 1;
@@ -850,8 +850,8 @@ void StatBarRefresh(StatBar* b) {
 extern "C" {
 
 void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
-const char* fn_80131234(const char* key);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
+const char* GetLocalizedString(const char* key);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
 extern const f32 lbl_80563758;     // 0.0
 extern const f32 lbl_8056375C;     // 0.43
@@ -877,8 +877,8 @@ int ColorPick::Key(int key) {
                 end = true;
             }
             if (end) {
-                fn_80216D28();
-                fn_80214D50(1);
+                SuppressKeySound();
+                PlayUISound(1);
                 break;
             }
             this->SaveColor();
@@ -894,8 +894,8 @@ int ColorPick::Key(int key) {
                 end = true;
             }
             if (end) {
-                fn_80216D28();
-                fn_80214D50(1);
+                SuppressKeySound();
+                PlayUISound(1);
                 break;
             }
             this->SaveColor();
@@ -915,7 +915,7 @@ int ColorPick::Key(int key) {
 }  // extern "C"
 gArtSet* fn_80211660(long i);  // uiapi.cpp: the lite-mode blinker art
 extern "C" {
-void fn_8022BD40(int font, f32 x, f32 y, f32 z, f32 w, f32 h, f32 scale, const char* text, int a, int b);
+void DrawStyledLabel(int font, f32 x, f32 y, f32 z, f32 w, f32 h, f32 scale, const char* text, int a, int b);
 extern const f32 lbl_80563780;  // 3.5 swatches across
 extern const f32 lbl_80563784;  // 0.5
 extern const f32 lbl_80563788;  // 0.3 edge alpha
@@ -956,18 +956,18 @@ void ColorPick::Draw(void) {
                 tints[0] = (this->vehicle->colors[i] & 0xFFFFFF) | (alpha << 24);
                 tints[1] = (alpha << 24) | 0xFFFFFF;
                 if (sx > x && sx + cell < x + w) {
-                    fn_802354A0(this->art, sx, y, lbl_80563758, cell, h, 3, tints[0]);
-                    fn_802354A0(this->art, sx, y, lbl_80563758, cell, h, 6, tints[1]);
+                    DrawArtPictureRect(this->art, sx, y, lbl_80563758, cell, h, 3, tints[0]);
+                    DrawArtPictureRect(this->art, sx, y, lbl_80563758, cell, h, 6, tints[1]);
                 } else if (sx > x) {
                     f32 vis = cell - (sx + cell - (x + w));
                     f32 u = vis / cell;
-                    fn_80235758(this->art, 3, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, tints[0]);
-                    fn_80235758(this->art, 6, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, tints[1]);
+                    DrawCroppedPicture(this->art, 3, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, tints[0]);
+                    DrawCroppedPicture(this->art, 6, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, tints[1]);
                 } else {
                     f32 vis = cell - (x - sx);
                     f32 u = (cell - vis) / cell;
-                    fn_80235758(this->art, 3, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, tints[0]);
-                    fn_80235758(this->art, 6, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, tints[1]);
+                    DrawCroppedPicture(this->art, 3, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, tints[0]);
+                    DrawCroppedPicture(this->art, 6, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, tints[1]);
                 }
             }
         }
@@ -977,7 +977,7 @@ void ColorPick::Draw(void) {
                 f32 ah = GetArtHeight(art, 1);
                 f32 ay = y - HalfF(h - ah);
                 f32 gap = lbl_80563794 + this->leftFlash;
-                DrawArtPictureAtPosition(art, 1, x - fn_80235EF0(art, 1) - gap, ay, lbl_80563758);
+                DrawArtPictureAtPosition(art, 1, x - GetPictureWidth(art, 1) - gap, ay, lbl_80563758);
             }
             if (this->color < this->vehicle->num_colors - 1) {
                 gArtSet* art = fn_80211660(1);
@@ -995,7 +995,7 @@ void ColorPick::Draw(void) {
         f32 y = this->y;
         f32 w = this->w;
         f32 h = this->h;
-        fn_8022BD40(0xCC, x + lbl_80563784 * w, y + lbl_80563784 * h, lbl_80563758, w, h, lbl_80563764, this->label, 0, 0);
+        DrawStyledLabel(0xCC, x + lbl_80563784 * w, y + lbl_80563784 * h, lbl_80563758, w, h, lbl_80563764, this->label, 0, 0);
     }
 }
 
@@ -1008,7 +1008,7 @@ extern "C" {
 }  // extern "C"
 
 int CarSel::Key(int key) {
-    if (*this->slot != (s32)fn_802E4A10() || !this->active) {
+    if (*this->slot != (s32)GetLastKeyChannel() || !this->active) {
         return 0;
     }
     this->Refresh();
@@ -1092,7 +1092,7 @@ void JoinLeaveWidget::Update(void) {
         }
     }
     this->UpdateFocus();
-    if (!fn_802411D4()) {
+    if (!AreFirstTwoControllersConnected()) {
         lbl_8055F1FC = 1;
         lbl_8055F200 = 0;
     }
@@ -1100,14 +1100,14 @@ void JoinLeaveWidget::Update(void) {
 
 extern "C" {
 
-void fn_80216D28(void);
-void fn_80214D50(int s);
+void SuppressKeySound(void);
+void PlayUISound(int s);
 
 // Join/leave input: Back steps a player back (or leaves), Enter confirms, joins or starts the race.
 }  // extern "C"
 
 int JoinLeaveWidget::Key(int key) {
-    int ctrl = fn_802E4A10();
+    int ctrl = GetLastKeyChannel();
     if (ctrl >= 2) {
         return 0;
     }
@@ -1128,8 +1128,8 @@ int JoinLeaveWidget::Key(int key) {
                     lbl_8055F1FC = 1;
                     lbl_8055F200 = 0;
                 } else {
-                    fn_80216D28();
-                    fn_80214D50(1);
+                    SuppressKeySound();
+                    PlayUISound(1);
                 }
                 g->state = 2;
             }
@@ -1145,8 +1145,8 @@ int JoinLeaveWidget::Key(int key) {
                 lbl_8055F1FC = 1;
                 lbl_8055F200 = 2;
             } else {
-                fn_80216D28();
-                fn_80214D50(1);
+                SuppressKeySound();
+                PlayUISound(1);
             }
         } else if (mine >= 0) {
             FocusGroup* g = &this->groups[mine];

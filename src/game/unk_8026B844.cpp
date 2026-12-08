@@ -3,7 +3,7 @@
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 // Compiled as C++ (2026-10-31): the original copies the pad struct member by member, which MWCC does only in C++.
-// fn_8026C014 (the debug camera) is a draft, not yet matching; it reaches both .bss objects from one base register,
+// UpdateDebugCamera (the debug camera) is a draft, not yet matching; it reaches both .bss objects from one base register,
 // which is still unexplained.
 #include "types.h"
 #include "game/common.h"
@@ -17,12 +17,12 @@ ModuleTag lbl_8055F4D8;
 
 extern "C" {
 
-extern void *lbl_8055F4E0;
+extern void *gBlimpCamMode;
 extern void *lbl_8055F4E4;
 extern void *lbl_8055F4E8;
 
 
-f32 fn_8026B844(f32 f) {
+f32 ApplyFlyPadDeadzone(f32 f) {
     f32 c = 0.0f;
     if (f > c) {
         return MaxF(c, (f - 0.2f) / 0.8f);
@@ -64,12 +64,12 @@ typedef struct CamCar {
 } CamCar;
 
 extern CamFrame lbl_80499050;  // the frame saved while tracking
-extern f32 lbl_8055F47C;       // its field of view
-extern s32 lbl_8055F4F0;       // the car the replay camera follows (-1: none)
-s32 fn_8026A344(s32 i);
-CamCar* fn_8017960C(s32 car);
+extern f32 gCameraFov;       // its field of view
+extern s32 gBlimpCamCar;       // the car the replay camera follows (-1: none)
+s32 GetCameraTarget(s32 i);
+CamCar* GetRaceCarRec(s32 car);
 void CalculateCameraMatrix(CamFrame* out, const CamVec* eye, const CamVec* target, const CamVec* up);
-void fn_801BFD34(CamVec* out, const CamVec* v, const CamFrame* m);
+void TransformPointByMtx(CamVec* out, const CamVec* v, const CamFrame* m);
 
 // The pad as ReadJoyStatus fills it (achview's ViewPad, keybd's KeyState): sticks, the analog trigger at 0x1C,
 // buttons, d-pad bits.
@@ -88,13 +88,13 @@ typedef int (*CamGate)(s32 x, s32 y);
 extern u32 lbl_8055F4FC;        // the free camera's last update time (ms)
 extern f32 lbl_8055F4F4;        // its yaw
 extern f32 lbl_8055F4F8;        // its pitch
-extern s32 lbl_8055CFF0;        // screen width
-extern s32 lbl_8055CFF4;        // screen height
+extern s32 gScreenWidth;        // screen width
+extern s32 gScreenHeight;        // screen height
 void fn_80127A84(s32* x, s32* y, s32* buttons);
 int ReadJoyStatus(FreePad* pad, int chan);
-u32 fn_802E2C20(void);
-int fn_802E4A1C(int key);
-f32 fn_801EA0E8(f32 x, f32 z);
+u32 GetMilliseconds(void);
+int IsKeyDown(int key);
+f32 GetGroundHeightNoHint(f32 x, f32 z);
 
 static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {
     if (out == in) {
@@ -117,15 +117,15 @@ static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {
 static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec& in, CamVec& move) {
     f32 x;
     f32 z;
-    lbl_8055F4F4 += turn * (dt * fn_8026B844(pad.x0));
+    lbl_8055F4F4 += turn * (dt * ApplyFlyPadDeadzone(pad.x0));
     if (lbl_8055F4F4 > 6.2831855f) {
         lbl_8055F4F4 -= 6.2831855f;
     } else if (lbl_8055F4F4 < -6.2831855f) {
         lbl_8055F4F4 += 6.2831855f;
     }
-    lbl_8055F4F8 = MaxF(MinF(1.0471976f, lbl_8055F4F8 + turn * (dt * fn_8026B844(pad.y0))), -1.0471976f);
-    z = speed * (dt * -fn_8026B844(pad.x1));
-    x = speed * (dt * fn_8026B844(pad.y1));
+    lbl_8055F4F8 = MaxF(MinF(1.0471976f, lbl_8055F4F8 + turn * (dt * ApplyFlyPadDeadzone(pad.y0))), -1.0471976f);
+    z = speed * (dt * -ApplyFlyPadDeadzone(pad.x1));
+    x = speed * (dt * ApplyFlyPadDeadzone(pad.y1));
     in.x = x;
     in.y = 0.0f;
     in.z = z;
@@ -144,7 +144,7 @@ static inline f32 CamUnit(f32 v, f32 lo, f32 hi) { return MaxF(MinF(1.0f, (v - l
 // emitted as the first operand; retail has the variable first at these sites.
 // CamSpeed: retail keeps the multiply by a scale of 1.0 (a literal 1.0f * x is folded away).
 static inline f32 CamSpeed(f32 t, f32 scale) { return scale * (100.0f * Lerp(1.0f, 6.0f, t)); }
-void fn_8026B8A0(void) {
+void UpdateFlyCam(void) {
     FreePad pad;
     Mat3 yawM;
     Mat3 pitchM;
@@ -172,8 +172,8 @@ void fn_8026B8A0(void) {
     if (gate && !gate(mx, my)) {
         free = 0;
     }
-    dt = MinF((f32)(s32)(fn_802E2C20() - lbl_8055F4FC) / 1000.0f, 0.033333335f);
-    lbl_8055F4FC = fn_802E2C20();
+    dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F4FC) / 1000.0f, 0.033333335f);
+    lbl_8055F4FC = GetMilliseconds();
     right = lbl_80499050.rot.axes[0];
     right.y = 0.0f;
     fwd = lbl_80499050.rot.axes[2];
@@ -188,9 +188,9 @@ void fn_8026B8A0(void) {
         f32 rate = 100.0f;
         f32 side = 0.0f;
         f32 vert = side;
-        if (fn_802E4A1C(0x1E)) {
+        if (IsKeyDown(0x1E)) {
             vert = 1.0f;
-        } else if (fn_802E4A1C(0x2C)) {
+        } else if (IsKeyDown(0x2C)) {
             vert = -1.0f;
         }
         in2.x = dt * (side * rate);
@@ -202,7 +202,7 @@ void fn_8026B8A0(void) {
         lbl_80499050.pos.y += move2.y;
         lbl_80499050.pos.z += move2.z;
     }
-    h = lbl_80499050.pos.y - fn_801EA0E8(lbl_80499050.pos.x, lbl_80499050.pos.z);
+    h = lbl_80499050.pos.y - GetGroundHeightNoHint(lbl_80499050.pos.x, lbl_80499050.pos.z);
     if (free) {
         f32 t = MaxF(MinF(1.0f, (h - 20.0f) / 480.0f), 0.0f);
         f32 px = 0.0f;
@@ -210,13 +210,13 @@ void fn_8026B8A0(void) {
         f32 pan = 50.0f * Lerp(1.0f, 20.0f, t);
         if (mx < 0x50) {
             px = -1.0f + (f32)mx / 80.0f;
-        } else if (mx > lbl_8055CFF0 - 0x50) {
-            px = (f32)(mx - (lbl_8055CFF0 - 0x50)) / 80.0f;
+        } else if (mx > gScreenWidth - 0x50) {
+            px = (f32)(mx - (gScreenWidth - 0x50)) / 80.0f;
         }
         if (my < 0x3C) {
             py = -1.0f + (f32)my / 60.0f;
-        } else if (my > lbl_8055CFF4 - 0x3C) {
-            py = (f32)(my - (lbl_8055CFF4 - 0x3C)) / 60.0f;
+        } else if (my > gScreenHeight - 0x3C) {
+            py = (f32)(my - (gScreenHeight - 0x3C)) / 60.0f;
         }
         lbl_80499050.pos.x += right.x * (dt * (px * pan));
         lbl_80499050.pos.y += right.y * (dt * (px * pan));
@@ -225,7 +225,7 @@ void fn_8026B8A0(void) {
         lbl_80499050.pos.y += fwd.y * (dt * (-py * pan));
         lbl_80499050.pos.z += fwd.z * (dt * (-py * pan));
     }
-    lbl_80499050.pos.y += h - (lbl_80499050.pos.y - fn_801EA0E8(lbl_80499050.pos.x, lbl_80499050.pos.z));
+    lbl_80499050.pos.y += h - (lbl_80499050.pos.y - GetGroundHeightNoHint(lbl_80499050.pos.x, lbl_80499050.pos.z));
     // The rotation is reset and rebuilt through a Mat3 view. The cast is retail evidence (aids audit 2, 2026-11-16,
     // on the EXACT form): the identity stores keep one resolved base only when they go through a pointer variable
     // obtained by a cast (this view, rot->m[r][c] stores, or a cast pointer inside a helper: all exact); every
@@ -264,7 +264,7 @@ typedef struct BlimpCam {
     u8 pad54[4];
 } BlimpCam;
 
-BlimpCam lbl_8049A168;
+BlimpCam gBlimpCamState;
 // The applied frame and the keyboard camera's motion: three separate objects (with the blimp camera the unit's
 // functions reference three or more, so they share one base register as in the original).
 CamFrame lbl_8049A1C0;
@@ -272,8 +272,8 @@ CamVec lbl_8049A1F0;  // velocity
 CamVec lbl_8049A1FC;  // spin
 
 double sqrt(double x);
-void fn_802E30C8(const char* fmt, ...);
-void fn_801E9DC4(s16* hint);
+void DebugPrint(const char* fmt, ...);
+void ResetGroundHint(s16* hint);
 
 extern s32 lbl_8055F4EC;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
 extern u8 lbl_8055F500;         // the mode button last frame
@@ -284,11 +284,11 @@ extern u32 lbl_8055F508;        // the orbit camera's last update time (ms)
 extern f32 lbl_8055F50C;        // its yaw
 extern f32 lbl_8055F510;        // its pitch
 extern u32 lbl_8055F514;        // the pad camera's last update time (ms)
-int fn_802D3EBC(void);
+int IsTakingScreenshot(void);
 int fn_80137CFC(int player);
 s32* fn_801297F4(void);
-int fn_802E4A60(FreePad* out);
-void fn_8012F57C(CamQuat* out, CamQuat* a, CamQuat* b, f32 t);
+int ReadKeyState(FreePad* out);
+void QuatSlerp(CamQuat* out, CamQuat* a, CamQuat* b, f32 t);
 f32 fn_801E9DDC(s16* hint, f32 x, f32 z);
 void fn_802E317C(const char* fmt, ...);
 
@@ -469,7 +469,7 @@ static inline void RotReset(CamFrame* fr) {  // name unproven
 }
 static inline f32 ZeroN(void) { f32 r = 0.0f; return r; }  // name unproven
 static inline CamFrame* GF(void) { CamFrame* f = (CamFrame*)&lbl_80499050; return f; }  // name unproven
-void fn_8026C014(int player) {
+void UpdateDebugCamera(int player) {
     FreePad pad;
     FreePad keys;
     CamFrame tgt;
@@ -480,7 +480,7 @@ void fn_8026C014(int player) {
     CamVec up;
     CamQuat q;
     CamQuat qs;
-    if (fn_802D3EBC()) {
+    if (IsTakingScreenshot()) {
         return;
     }
     if (ReadJoyStatus(&pad, player ? fn_80137CFC(0) : 0)) {
@@ -493,14 +493,14 @@ void fn_8026C014(int player) {
             lbl_8055F500 = down;
         }
     }
-    if (fn_802E4A60(&keys)) {
+    if (ReadKeyState(&keys)) {
         pad = keys;
     }
     if (lbl_8055F4EC == 0) {
         lbl_8055F4EC = (lbl_8055F4EC + 1) % 3;
     }
     if (lbl_8055F4EC == 2) {
-        fn_8026B8A0();
+        UpdateFlyCam();
         return;
     }
     if (lbl_8055F4EC == 0) {
@@ -524,12 +524,12 @@ void fn_8026C014(int player) {
             CamSet(&lbl_8049A1FC, 0.0f, 0.0f, 0.0f);
             lbl_8055F502 = 1;
         }
-        dt = MinF((f32)(s32)(fn_802E2C20() - lbl_8055F504) / 1000.0f, 0.033333335f);
-        lbl_8055F504 = fn_802E2C20();
+        dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F504) / 1000.0f, 0.033333335f);
+        lbl_8055F504 = GetMilliseconds();
         CamScl(&lbl_8049A1F0, 0.7f);
         CamScl(&lbl_8049A1FC, 0.7f);
-        shift = fn_802E4A1C(0xFD);
-        ctrl = fn_802E4A1C(0xFE) || fn_802E4A1C(0x3A);
+        shift = IsKeyDown(0xFD);
+        ctrl = IsKeyDown(0xFE) || IsKeyDown(0x3A);
         {
             moveRate = mr0;
             turnRate = tr0;
@@ -537,54 +537,54 @@ void fn_8026C014(int player) {
             speed = frames * moveRate.v[(shift << 1) | ctrl];
             turn = frames * turnRate.v[(shift << 1) | ctrl];
         }
-        if (fn_802E4A1C(0x1E)) {
+        if (IsKeyDown(0x1E)) {
             move.z = speed;
-        } else if (fn_802E4A1C(0x2C)) {
+        } else if (IsKeyDown(0x2C)) {
             move.z = -speed;
         }
-        if (fn_802E4A1C(0x51)) {
+        if (IsKeyDown(0x51)) {
             move.x = speed;
-        } else if (fn_802E4A1C(0x4F)) {
+        } else if (IsKeyDown(0x4F)) {
             move.x = -speed;
         }
-        if (fn_802E4A1C(0x53)) {
+        if (IsKeyDown(0x53)) {
             move.y = Mul(speed, 0.5f);
-        } else if (fn_802E4A1C(0x52)) {
+        } else if (IsKeyDown(0x52)) {
             move.y = Mul(-speed, 0.5f);
         }
-        if (fn_802E4A1C(0x4D)) {
-            if (fn_802E4A1C(0x4F)) {
+        if (IsKeyDown(0x4D)) {
+            if (IsKeyDown(0x4F)) {
                 spin.y = Mul(turn, 0.5f);
             } else {
                 spin.y = turn;
             }
-        } else if (fn_802E4A1C(0x4B)) {
-            if (fn_802E4A1C(0x51)) {
+        } else if (IsKeyDown(0x4B)) {
+            if (IsKeyDown(0x51)) {
                 spin.y = Mul(-turn, 0.5f);
             } else {
                 spin.y = -turn;
             }
         }
-        if (fn_802E4A1C(0x48)) {
+        if (IsKeyDown(0x48)) {
             spin.x = Mul(turn, 0.5f);
-        } else if (fn_802E4A1C(0x50)) {
+        } else if (IsKeyDown(0x50)) {
             spin.x = Mul(-turn, 0.5f);
         }
-        if (fn_802E4A1C(0x47)) {
+        if (IsKeyDown(0x47)) {
             spin.z = turn;
-        } else if (fn_802E4A1C(0x49)) {
+        } else if (IsKeyDown(0x49)) {
             spin.z = -turn;
         }
         {
             f32 step = 0.004363323f;
             f32 lo = 0.2617994f;
             f32 hi = 2.443461f;
-            if (fn_802E4A1C(0x37)) {
-                lbl_8055F47C += step;
-            } else if (fn_802E4A1C(0xB5)) {
-                lbl_8055F47C -= step;
+            if (IsKeyDown(0x37)) {
+                gCameraFov += step;
+            } else if (IsKeyDown(0xB5)) {
+                gCameraFov -= step;
             }
-            lbl_8055F47C = MaxF(MinF(hi, lbl_8055F47C), lo);
+            gCameraFov = MaxF(MinF(hi, gCameraFov), lo);
         }
         if (!CamIsZero(&spin)) {
             CamCopy(&lbl_8049A1FC, &spin);
@@ -604,7 +604,7 @@ void fn_8026C014(int player) {
         CamVec yawE;
         CamVec pitchE;
         CamVec v;
-        u32 now = fn_802E2C20();
+        u32 now = GetMilliseconds();
         u32 last = lbl_8055F508;
         f32 dt;
         const f32 maxStep = 0.1f;
@@ -636,7 +636,7 @@ void fn_8026C014(int player) {
             if (pad.w40 & 4) {
                 dir = 1.0f;
             }
-            lbl_8055F47C = MaxF(MinF(hi, lbl_8055F47C + dir * fovRate), lo);
+            gCameraFov = MaxF(MinF(hi, gCameraFov + dir * fovRate), lo);
         } else if (pad.keys[5]) {
             speed *= 0.2f;
         } else if (pad.keys[2]) {
@@ -664,7 +664,7 @@ void fn_8026C014(int player) {
         lbl_8055F50C = yaw;
     } else {
         // Stick flight of the current camera; the trigger and a button boost it.
-        u32 now = fn_802E2C20();
+        u32 now = GetMilliseconds();
         u32 last = lbl_8055F514;
         f32 dt;
         f32 fovRate;
@@ -705,16 +705,16 @@ void fn_8026C014(int player) {
             lift = (-1.0f * speed);
         }
         if (pad.keys[5]) {
-            lbl_8055F47C = MaxF(MinF(hi, lbl_8055F47C + pad.y0 * fovRate), lo);
+            gCameraFov = MaxF(MinF(hi, gCameraFov + pad.y0 * fovRate), lo);
         } else {
-            switch ((s32)lbl_8055F4E0) {
+            switch ((s32)gBlimpCamMode) {
             case 0:
             case 4:
                 {
                     CamRot m;
                     CamVec e;
                     CamVec v;
-                    CamSet(&e, turn * -fn_8026B844(pad.y0), turn * fn_8026B844(pad.x0), roll * turn);
+                    CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y0), turn * ApplyFlyPadDeadzone(pad.x0), roll * turn);
                     Mat3FromEuler((Mat3*)&m, (const Vec3*)&e);
                     Mat3Mul((Mat3*)&(&lbl_80499050)->rot, (const Mat3*)&m, (const Mat3*)&(&lbl_80499050)->rot);
                     CamSet(&v, pad.y1 * speed, 0.1f * (lift * speed), -pad.x1 * speed);
@@ -724,7 +724,7 @@ void fn_8026C014(int player) {
             case 1: {
                 CamVec v;
                 CamVec v2;
-                CamSet(&v, 0.0f, speed * -fn_8026B844(pad.y0), 0.0f);
+                CamSet(&v, 0.0f, speed * -ApplyFlyPadDeadzone(pad.y0), 0.0f);
                 CamMove(&lbl_80499050, &v);
                 CamSet(&v2, pad.y1 * speed, 0.1f * (lift * speed), -pad.x1 * speed);
                 CamMove(&lbl_80499050, &v2);
@@ -732,14 +732,14 @@ void fn_8026C014(int player) {
             }
             case 3: {
                 CamFrame* f = &lbl_8049A1C0;
-                f32 s = speed * fn_8026B844(pad.y1);
+                f32 s = speed * ApplyFlyPadDeadzone(pad.y1);
                 lbl_80499050.pos.x += f->rot.axes[0].x * s;
                 lbl_80499050.pos.y += f->rot.axes[0].y * s;
                 lbl_80499050.pos.z += f->rot.axes[0].z * s;
                 lbl_80499050.pos.x += f->rot.axes[1].x * (0.1f * (lift * speed));
                 lbl_80499050.pos.y += f->rot.axes[1].y * (0.1f * (lift * speed));
                 lbl_80499050.pos.z += f->rot.axes[1].z * (0.1f * (lift * speed));
-                s = speed * -fn_8026B844(pad.x1);
+                s = speed * -ApplyFlyPadDeadzone(pad.x1);
                 lbl_80499050.pos.x += f->rot.axes[2].x * s;
                 lbl_80499050.pos.y += f->rot.axes[2].y * s;
                 lbl_80499050.pos.z += f->rot.axes[2].z * s;
@@ -750,21 +750,21 @@ void fn_8026C014(int player) {
                     CamRot m;
                     CamVec e;
                     CamVec v;
-                    CamSet(&e, turn * -fn_8026B844(pad.y0), turn * fn_8026B844(pad.x0), roll * turn);
+                    CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y0), turn * ApplyFlyPadDeadzone(pad.x0), roll * turn);
                     Mat3FromEuler((Mat3*)&m, (const Vec3*)&e);
-                    Mat3Mul((Mat3*)&((CamFrame*)&lbl_8049A168)->rot, (const Mat3*)&m, (const Mat3*)&((CamFrame*)&lbl_8049A168)->rot);
+                    Mat3Mul((Mat3*)&((CamFrame*)&gBlimpCamState)->rot, (const Mat3*)&m, (const Mat3*)&((CamFrame*)&gBlimpCamState)->rot);
                     CamSet(&v, pad.y1 * speed, 0.1f * (lift * speed), -pad.x1 * speed);
-                    CamMove(((CamFrame*)&lbl_8049A168), &v);
+                    CamMove(((CamFrame*)&gBlimpCamState), &v);
                 }
                 break;
             default:
-                fn_802E317C("blimpcam: invalid mode %d", lbl_8055F4E0);
+                fn_802E317C("blimpcam: invalid mode %d", gBlimpCamMode);
                 break;
             }
         }
     }
-    if ((s32)lbl_8055F4E0 == 1 && player) {
-        CamCar* car = fn_8017960C(fn_8026A344(0));
+    if ((s32)gBlimpCamMode == 1 && player) {
+        CamCar* car = GetRaceCarRec(GetCameraTarget(0));
         if (!car) {
             return;
         }
@@ -779,59 +779,59 @@ void fn_8026C014(int player) {
             PSVECCrossProduct((const Vec*)&lbl_80499050.rot.axes[2], (const Vec*)&lbl_80499050.rot.axes[0], (Vec*)&lbl_80499050.rot.axes[1]);
             CamOrthonormal(GF()->rot);
         }
-    } else if ((s32)lbl_8055F4E0 == 2 && player) {
+    } else if ((s32)gBlimpCamMode == 2 && player) {
         const CamFrame* f;
-        s32 id = fn_8026A344(0);
-        CamCar* car = fn_8017960C(id);
+        s32 id = GetCameraTarget(0);
+        CamCar* car = GetRaceCarRec(id);
         if (car && ((s32)lbl_8055F4E4 & 4)) {
             tgt = car->frame;
         } else if (car) {
             f = &car->frame;
             MtxToQuat(f, &q);
-            if (id == lbl_8049A168.car) {
+            if (id == gBlimpCamState.car) {
                 CamVec p;
 
-                fn_8012F57C(&qs, &lbl_8049A168.rot, &q, 0.05f);
+                QuatSlerp(&qs, &gBlimpCamState.rot, &q, 0.05f);
                 if (!((s32)lbl_8055F4E4 & 2)) {
                     QuatToMtx(&qs, &tgt.rot);
                 } else {
                     CamIdentity(&tgt.rot);
                 }
-                CamSet(&p, MidF(lbl_8049A168.pos.x, car->frame.pos.x), MidF(lbl_8049A168.pos.y, car->frame.pos.y), MidF(lbl_8049A168.pos.z, car->frame.pos.z));
+                CamSet(&p, MidF(gBlimpCamState.pos.x, car->frame.pos.x), MidF(gBlimpCamState.pos.y, car->frame.pos.y), MidF(gBlimpCamState.pos.z, car->frame.pos.z));
                 tgt.pos.x = p.x;
                 tgt.pos.y = p.y;
                 tgt.pos.z = p.z;
-                QuatCopy(&lbl_8049A168.rot, &qs);
-                CamCopy(&lbl_8049A168.pos, &p);
+                QuatCopy(&gBlimpCamState.rot, &qs);
+                CamCopy(&gBlimpCamState.pos, &p);
             } else {
                 tgt = car->frame;
-                lbl_8049A168.rot = q;
-                lbl_8049A168.pos.x = car->frame.pos.x;
-                lbl_8049A168.pos.y = car->frame.pos.y;
-                lbl_8049A168.pos.z = car->frame.pos.z;
+                gBlimpCamState.rot = q;
+                gBlimpCamState.pos.x = car->frame.pos.x;
+                gBlimpCamState.pos.y = car->frame.pos.y;
+                gBlimpCamState.pos.z = car->frame.pos.z;
             }
         } else {
             CamIdentity(&tgt.rot);
             tgt.pos.x = 0.0f;
             tgt.pos.y = 0.0f;
             tgt.pos.z = 0.0f;
-            lbl_8049A168.rot.x = 0.0f;
-            lbl_8049A168.rot.y = 0.0f;
-            lbl_8049A168.rot.z = 0.0f;
-            lbl_8049A168.rot.w = 1.0f;
-            lbl_8049A168.pos.x = 0.0f;
-            lbl_8049A168.pos.y = 0.0f;
-            lbl_8049A168.pos.z = 0.0f;
+            gBlimpCamState.rot.x = 0.0f;
+            gBlimpCamState.rot.y = 0.0f;
+            gBlimpCamState.rot.z = 0.0f;
+            gBlimpCamState.rot.w = 1.0f;
+            gBlimpCamState.pos.x = 0.0f;
+            gBlimpCamState.pos.y = 0.0f;
+            gBlimpCamState.pos.z = 0.0f;
         }
-        fn_801BFD34(&lbl_80499050.pos, &lbl_8049A168.offset, &tgt);
-        Mat3Mul((Mat3*)&lbl_80499050.rot, (const Mat3*)(CamRot*)&lbl_8049A168, (const Mat3*)&tgt.rot);
+        TransformPointByMtx(&lbl_80499050.pos, &gBlimpCamState.offset, &tgt);
+        Mat3Mul((Mat3*)&lbl_80499050.rot, (const Mat3*)(CamRot*)&gBlimpCamState, (const Mat3*)&tgt.rot);
         if ((s32)lbl_8055F4E4 & 1) {
-            f32 floor = 1.0f + fn_801E9DDC(&lbl_8049A168.hint, lbl_80499050.pos.x, lbl_80499050.pos.z);
+            f32 floor = 1.0f + fn_801E9DDC(&gBlimpCamState.hint, lbl_80499050.pos.x, lbl_80499050.pos.z);
             lbl_80499050.pos.y = MaxF(lbl_80499050.pos.y, floor);
         }
-        lbl_8049A168.car = id;
-    } else if ((s32)lbl_8055F4E0 == 3 && player && lbl_8055F4F0 >= 0) {
-        lbl_8049A168.car = fn_8026A344(0);
+        gBlimpCamState.car = id;
+    } else if ((s32)gBlimpCamMode == 3 && player && gBlimpCamCar >= 0) {
+        gBlimpCamState.car = GetCameraTarget(0);
     }
 }
 
@@ -841,21 +841,21 @@ static __inline void CopyFrame(CamFrame* d, const CamFrame* s) {
 }
 
 void fn_8026DAA8(CamView* c) {
-    if (c->track && !fn_8026BFF0((s32)lbl_8055F4E0)) {
+    if (c->track && !fn_8026BFF0((s32)gBlimpCamMode)) {
         CopyFrame(&lbl_80499050, &c->frame);
-        lbl_8055F47C = c->trackFov;
+        gCameraFov = c->trackFov;
     }
-    switch ((s32)lbl_8055F4E0) {
+    switch ((s32)gBlimpCamMode) {
     case 3:
-        if (lbl_8055F4F0 >= 0) {
+        if (gBlimpCamCar >= 0) {
             s32 idx;
             CamCar* a;
             CamCar* b;
             CamFrame f;
             CamVec up;
-            idx = fn_8026A344(0);
-            a = fn_8017960C(lbl_8055F4F0);
-            b = fn_8017960C(idx);
+            idx = GetCameraTarget(0);
+            a = GetRaceCarRec(gBlimpCamCar);
+            b = GetRaceCarRec(idx);
             CopyFrame(&f, &a->frame);
             f.pos.x += lbl_80499050.pos.x;
             f.pos.y += lbl_80499050.pos.y;
@@ -880,8 +880,8 @@ void fn_8026DAA8(CamView* c) {
         }
         break;
     case 4: {
-        CamFrame* car = &fn_8017960C(fn_8026A344(0))->frame;
-        fn_801BFD34(&c->frame.pos, &lbl_80499050.pos, car);
+        CamFrame* car = &GetRaceCarRec(GetCameraTarget(0))->frame;
+        TransformPointByMtx(&c->frame.pos, &lbl_80499050.pos, car);
         Mat3Mul((Mat3*)&c->frame.rot, (const Mat3*)&lbl_80499050.rot, (const Mat3*)&car->rot);
         break;
     }
@@ -889,64 +889,64 @@ void fn_8026DAA8(CamView* c) {
         CopyFrame(&c->frame, &lbl_80499050);
         break;
     }
-    c->fov = lbl_8055F47C;
+    c->fov = gCameraFov;
     c->shake[0] = 0.0f;
     c->shake[1] = 0.0f;
     c->shake[2] = 0.0f;
     CopyFrame(&lbl_8049A1C0, &c->frame);
 }
 
-void* fn_8026DDD0(void) {
-    return lbl_8055F4E0;
+void* GetBlimpCamMode(void) {
+    return gBlimpCamMode;
 }
 
 // Helper unproven: o = v * s. Retail multiplies the stored offset by -1.0 at run time (literals would fold).
 static inline void CamScaleTo(CamVec* o, const CamVec* v, f32 s) { o->x = v->x * s; o->y = v->y * s; o->z = v->z * s; }
-void fn_8026DDD8(s32 mode) {
-    if (mode == 3 || (s32)lbl_8055F4E0 == mode) {
-        s32 first = fn_8026A344(0);
-        if (!fn_8017960C(++lbl_8055F4F0)) {
-            lbl_8055F4F0 = 0;
+void SetDebugCameraMode(s32 mode) {
+    if (mode == 3 || (s32)gBlimpCamMode == mode) {
+        s32 first = GetCameraTarget(0);
+        if (!GetRaceCarRec(++gBlimpCamCar)) {
+            gBlimpCamCar = 0;
         }
-        if (lbl_8055F4F0 == first) {
-            if (!fn_8017960C(++lbl_8055F4F0)) {
-                lbl_8055F4F0 = 0;
+        if (gBlimpCamCar == first) {
+            if (!GetRaceCarRec(++gBlimpCamCar)) {
+                gBlimpCamCar = 0;
             }
         }
-        fn_802E30C8("blimpcam: car %d look at car %d", lbl_8055F4F0, first);
+        DebugPrint("blimpcam: car %d look at car %d", gBlimpCamCar, first);
     }
-    if ((s32)lbl_8055F4E0 == mode) {
+    if ((s32)gBlimpCamMode == mode) {
         return;
     }
     if (mode == 2) {
         CamCar* car;
-        lbl_8049A168.offset.x = 0.0f;
-        lbl_8049A168.offset.y = 5.0f;
-        lbl_8049A168.offset.z = -10.0f;
-        lbl_8049A168.side.x = 1.0f;
-        lbl_8049A168.side.y = 0.0f;
-        lbl_8049A168.side.z = 0.0f;
-        CamScaleTo(&lbl_8049A168.dir, &lbl_8049A168.offset, -1.0f);
-        PSVECNormalize((const Vec*)&lbl_8049A168.dir, (Vec*)&lbl_8049A168.dir);
-        PSVECCrossProduct((const Vec*)&lbl_8049A168.dir, (const Vec*)&lbl_8049A168.side, (Vec*)&lbl_8049A168.up);
-        lbl_8049A168.car = fn_8026A344(0);
-        car = fn_8017960C(lbl_8049A168.car);
+        gBlimpCamState.offset.x = 0.0f;
+        gBlimpCamState.offset.y = 5.0f;
+        gBlimpCamState.offset.z = -10.0f;
+        gBlimpCamState.side.x = 1.0f;
+        gBlimpCamState.side.y = 0.0f;
+        gBlimpCamState.side.z = 0.0f;
+        CamScaleTo(&gBlimpCamState.dir, &gBlimpCamState.offset, -1.0f);
+        PSVECNormalize((const Vec*)&gBlimpCamState.dir, (Vec*)&gBlimpCamState.dir);
+        PSVECCrossProduct((const Vec*)&gBlimpCamState.dir, (const Vec*)&gBlimpCamState.side, (Vec*)&gBlimpCamState.up);
+        gBlimpCamState.car = GetCameraTarget(0);
+        car = GetRaceCarRec(gBlimpCamState.car);
         if (car) {
             const CamFrame* f = &car->frame;
-            MtxToQuat(f, &lbl_8049A168.rot);
-            lbl_8049A168.pos.x = car->frame.pos.x;
-            lbl_8049A168.pos.y = car->frame.pos.y;
-            lbl_8049A168.pos.z = car->frame.pos.z;
+            MtxToQuat(f, &gBlimpCamState.rot);
+            gBlimpCamState.pos.x = car->frame.pos.x;
+            gBlimpCamState.pos.y = car->frame.pos.y;
+            gBlimpCamState.pos.z = car->frame.pos.z;
         } else {
-            lbl_8049A168.rot.x = 0.0f;
-            lbl_8049A168.rot.y = 0.0f;
-            lbl_8049A168.rot.z = 0.0f;
-            lbl_8049A168.rot.w = 1.0f;
-            lbl_8049A168.pos.x = 0.0f;
-            lbl_8049A168.pos.y = 0.0f;
-            lbl_8049A168.pos.z = 0.0f;
+            gBlimpCamState.rot.x = 0.0f;
+            gBlimpCamState.rot.y = 0.0f;
+            gBlimpCamState.rot.z = 0.0f;
+            gBlimpCamState.rot.w = 1.0f;
+            gBlimpCamState.pos.x = 0.0f;
+            gBlimpCamState.pos.y = 0.0f;
+            gBlimpCamState.pos.z = 0.0f;
         }
-    } else if (fn_8026BFF0(mode) && !fn_8026BFF0((s32)lbl_8055F4E0)) {
+    } else if (fn_8026BFF0(mode) && !fn_8026BFF0((s32)gBlimpCamMode)) {
         CamVec* b = (CamVec*)&lbl_80499050;
         b[0].x = 1.0f;
         b[0].y = 0.0f;
@@ -960,14 +960,14 @@ void fn_8026DDD8(s32 mode) {
         b[3].x = 0.0f;
         b[3].y = 0.0f;
         b[3].z = 0.0f;
-    } else if (!fn_8026BFF0(mode) && fn_8026BFF0((s32)lbl_8055F4E0)) {
-        CamCar* car = fn_8017960C(fn_8026A344(0));
+    } else if (!fn_8026BFF0(mode) && fn_8026BFF0((s32)gBlimpCamMode)) {
+        CamCar* car = GetRaceCarRec(GetCameraTarget(0));
         if (car) {
             CopyFrame(&lbl_80499050, &car->frame);
         }
     }
-    lbl_8055F4E0 = (void*)mode;
-    fn_801E9DC4(&lbl_8049A168.hint);
+    gBlimpCamMode = (void*)mode;
+    ResetGroundHint(&gBlimpCamState.hint);
 }
 
 void fn_8026E204(void* hi) {
@@ -990,11 +990,11 @@ extern void *lbl_8055F4E8;
 }  // extern "C"
 
 // .sbss owned by this unit (0x8055F4E0-0x8055F518), in address order.
-void *lbl_8055F4E0;
+void *gBlimpCamMode;
 void *lbl_8055F4E4;
 void *lbl_8055F4E8;
 s32 lbl_8055F4EC;
-s32 lbl_8055F4F0;
+s32 gBlimpCamCar;
 f32 lbl_8055F4F4;
 f32 lbl_8055F4F8;
 u32 lbl_8055F4FC;

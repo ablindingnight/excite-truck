@@ -23,7 +23,7 @@ extern "C" {
 
 void ResetLightPreset(int i);
 
-void fn_80279370(void) {
+void ResetAllLightPresets(void) {
     for (int i = 0; i < 4; i++) {
         ResetLightPreset(i);
     }

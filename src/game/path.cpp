@@ -14,7 +14,7 @@ double acos(double x);
 double sin(double x);
 int strcmp(const char* a, const char* b);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void* fn_8012C370(const char* name, u32 magic, s32* version, int a, int b, u8* swapped);  // load resource
+void* ResourceGet(const char* name, u32 magic, s32* version, int a, int b, u8* swapped);  // load resource
 void fn_8012C4D8(void* p);                                                               // free resource
 extern f32 __float_epsilon[];
 }
@@ -31,7 +31,7 @@ struct PathKey {
 // PathMtx: common.h's PlainValMatrix.
 
 // One 32-bit word byte-swapped through its own block temporary (macro name unproven). Expanded in the loader's own
-// body, so each word's temp is a NAMED local of fn_801D9CC4 (numbered below the record walker); an inline SwapWord's
+// body, so each word's temp is a NAMED local of LoadPathFile (numbered below the record walker); an inline SwapWord's
 // temp is an inline object numbered above it, which gave retail's registers to the wrong values.
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
 #define SWAPBYTES4(b) { u8 t = (b)[0]; (b)[0] = (b)[3]; (b)[3] = t; t = (b)[1]; (b)[1] = (b)[2]; (b)[2] = t; }
@@ -43,10 +43,10 @@ ModuleTag lbl_8055E970;
 
 extern "C" {
 
-PathFile* fn_801D9CC4(const char* name) {
+PathFile* LoadPathFile(const char* name) {
     s32 version = 0;
     u8 swapped = 0;
-    PathFile* f = (PathFile*)fn_8012C370(name, 'PPth', &version, 0, 0, &swapped);
+    PathFile* f = (PathFile*)ResourceGet(name, 'PPth', &version, 0, 0, &swapped);
     if (!f) {
         fn_802E317C("path: can't find %s", name);
         return 0;
@@ -121,7 +121,7 @@ static inline void ToMatrix(PlainValMatrix* m, const Quat& q) {
 
 extern "C" {
 
-void fn_801D9F84(PathFollower* p, PathFile* f) {
+void InitializePathFollower(PathFollower* p, PathFile* f) {
     p->file = f;
     p->idx = 0;
     p->t = 0.0f;
@@ -132,7 +132,7 @@ void fn_801D9F84(PathFollower* p, PathFile* f) {
     }
 }
 
-int fn_801D9FC4(PathFollower* p, const char* name) {
+int PathFileHasPath(PathFollower* p, const char* name) {
     int n;
     PathFile* f = p->file;
     n = f->count;
@@ -144,7 +144,7 @@ int fn_801D9FC4(PathFollower* p, const char* name) {
     return 0;
 }
 
-RecPath* fn_801DA03C(PathFollower* p, int i) {
+RecPath* GetFollowerPath(PathFollower* p, int i) {
     PathFile* f = p->file;
     if (i < f->count) {
         return &f->paths[i];
@@ -152,7 +152,7 @@ RecPath* fn_801DA03C(PathFollower* p, int i) {
     return 0;
 }
 
-int fn_801DA064(PathFollower* p, const char* name) {
+int SelectPathByName(PathFollower* p, const char* name) {
     PathFile* f = p->file;
     int n = f->count;
     RecPath* paths = f->paths;
@@ -165,7 +165,7 @@ int fn_801DA064(PathFollower* p, const char* name) {
     return 0;
 }
 
-void fn_801DA0EC(PathFollower* p, f32 dt) {
+void StepPathFollower(PathFollower* p, f32 dt) {
     if (p->path) {
         p->t += dt;
         if (dt >= 0.0f) {
@@ -180,7 +180,7 @@ void fn_801DA0EC(PathFollower* p, f32 dt) {
     }
 }
 
-void fn_801DA198(PathFollower* p, f32 t) {
+void SetPathFollowerTime(PathFollower* p, f32 t) {
     p->t = t;
     p->idx = 0;
     if (p->path) {
@@ -193,7 +193,7 @@ void fn_801DA198(PathFollower* p, f32 t) {
     }
 }
 
-int fn_801DA1F8(PathFollower* p, PathKey** a, PathKey** b, f32* frac) {
+int GetPathFollowerSegment(PathFollower* p, PathKey** a, PathKey** b, f32* frac) {
     if (p->path) {
         int i = MinIRev(p->idx, p->path->count - 2);
         PathKey* k1 = &p->path->keys[i + 1];
@@ -249,11 +249,11 @@ static inline void LerpQ(Quat* q, const Quat* a, const Quat* b, f32 f) {
     q->w=a->w*g+b->w*f;
 }
 
-int fn_801DA294(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel) {
+int EvalPathFollower(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel) {
     PathKey* a = 0;
     PathKey* b = 0;
     f32 f = 0.0f;
-    if (fn_801DA1F8(p, &a, &b, &f)) {
+    if (GetPathFollowerSegment(p, &a, &b, &f)) {
         LerpPos(m, a, b, f);
         Quat q;
         LerpQ(&q, &a->rot, &b->rot, f);
@@ -295,21 +295,21 @@ int fn_801DA294(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel) {
     return 0;
 }
 
-int fn_801DA648(PathFollower* p) {
+int IsPathFollowerAtEnd(PathFollower* p) {
     if (p->path) {
         return p->t >= Last(p->path)->t;
     }
     return 0;
 }
 
-int fn_801DA688(PathFollower* p) {
+int IsPathFollowerAtStart(PathFollower* p) {
     if (p->path) {
         return p->t <= 0.0f;
     }
     return 0;
 }
 
-f32 fn_801DA6B8(PathFollower* p) {
+f32 GetPathFollowerLength(PathFollower* p) {
     if (p->path) {
         return Last(p->path)->t;
     }

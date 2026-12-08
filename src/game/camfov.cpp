@@ -15,7 +15,7 @@
 
 
 extern "C" {
-int fn_80178CA4(void);
+int GetPhysViewCount(void);
 double tan(double x);
 double atan(double x);
 }
@@ -107,7 +107,7 @@ f32 CalculateCameraPitchOffset(int mode, f32 t) {
 static inline f32 TanHalf(f32 a) { return (f32)tan(a / 2.0f); }
 static inline f32 AtanTwice(f32 t) { return 2.0f * (f32)atan(t); }
 f32 fn_8026EAEC(f32 fov) {
-    if (fn_80178CA4() > 1) {
+    if (GetPhysViewCount() > 1) {
         fov = AtanTwice(0.4f * TanHalf(fov));
     }
     return fov;
@@ -125,7 +125,7 @@ public:
 int IsLoadingActive(void);
 extern "C" {
 CamDriver* fn_801B2ED0(int id);
-int fn_801769F8(void);
+int IsPhysicsPaused(void);
 extern f32 lbl_8055F528;  // fov range by speed
 extern f32 lbl_8055F52C;
 extern f32 lbl_8055F530;  // boost fov
@@ -163,7 +163,7 @@ f32 CalculateCameraFieldOfView(const u8* p) {
     }
     if (cr->w4 != cr->mode) {
         r = boost ? r : fov;
-    } else if (fn_801769F8() || IsLoadingActive() || cr->car->airborne < 1) {
+    } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->airborne < 1) {
         r = cr->f194;
     } else if (boost && *(s32*)(fn_801B2ED0(cr->car->index)->v10() + 0x24) != 1) {
         r = cr->f194 + 0.05f * (r - cr->f194);
@@ -217,7 +217,7 @@ void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
     pos[2] = target[2] + d.z * s;
 }
 
-f32 fn_801E9FDC(const s16* hint, f32 x, f32 z);
+f32 GetGroundHeightKeepHint(const s16* hint, f32 x, f32 z);
 int GetGroundHeightAndNormal(f32* pos, f32* h, int a, int b, int (*filter)(int));
 f32 fn_8026A520(int i);
 int fn_8026F408(int n);
@@ -225,7 +225,7 @@ int fn_8026F408(int n);
 // The ground height at (x, z), raised to any obstacle top found there.
 /* Helper name unproven */
 static inline f32 GroundAt(const s16* hint, f32 x, f32 y, f32 z) {
-    f32 h = fn_801E9FDC(hint, x, z);
+    f32 h = GetGroundHeightKeepHint(hint, x, z);
     CsVec q;
     q.Set(x, y, z);
     f32 top;
@@ -286,7 +286,7 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
     CamRect* r;
     car = cr->car;
     r = &lbl_8049A218[*cam];
-    if (!fn_801769F8()) {
+    if (!IsPhysicsPaused()) {
         hint = car->hint;
         onGround = car->airborne > 0;
         const CVec3 c = *(CVec3*)&car->mtx.pos;
@@ -328,7 +328,7 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
 int fn_8026F408(int n) { return n <= 8; }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-int fn_801EA03C(const s16* hint, f32* pos);
+int SnapToGroundKeepHint(const s16* hint, f32* pos);
 
 #include "game/pvec3a.h"
 
@@ -374,7 +374,7 @@ struct ChaseCam {
     f32 lastOn;         // offset 0x19C
 };
 
-extern f32 lbl_8055E3C8;        // race time
+extern f32 gPhysicsTime;        // race time
 
 // Extra eye distance by mode (wider on a wide screen).
 static inline f32 BackOffset(int mode, int wide) {
@@ -393,7 +393,7 @@ static inline f32 CarHeight(CarBody* car) { return car->f5B8; }  /* Helper name 
 static inline f32 CarScale(CarBody* car) { return car->f5E4; }  /* Helper name unproven */
 void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     ChaseCam* c = (ChaseCam*)p;
-    int wide = fn_80178CA4() > 1;
+    int wide = GetPhysViewCount() > 1;
     f32 off = BackOffset(mode, wide);
     int seven = mode == 7;
     f32 carDistance = c->car->f5B4;
@@ -428,7 +428,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     t = t > 0.0f ? t : 0.0f;
     f32 ease = Ease(t);
     if (mode == 23) {
-        if (!fn_801769F8()) {
+        if (!IsPhysicsPaused()) {
             c->pitchT += 0.016683351f;
         }
         ease = 1.0f;
@@ -458,7 +458,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
         d.y = c->move[1] * inv;
         d.z = c->move[2] * inv;
     }
-    if (!fn_801769F8()) {
+    if (!IsPhysicsPaused()) {
         if (still || PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->view.axes.fwd.x) >= 0.0f) {
             f32 k = -0.15015016f * PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->view.axes.right.x);
             c->view.pos.v[0] = c->view.pos.v[0] + c->view.axes.right.x * k;
@@ -522,9 +522,9 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     } else {
         gap = 0.5f;
     }
-    c->time = lbl_8055E3C8;
+    c->time = gPhysicsTime;
     y = c->view.pos.v[1];
-    if (!fn_801EA03C(c->car->hint, c->view.pos.v)) {
+    if (!SnapToGroundKeepHint(c->car->hint, c->view.pos.v)) {
         c->view.pos.v[1] = y;
         c->bump = 9.150001f - 0.97f * (9.150001f - c->bump);
     } else {
@@ -542,19 +542,19 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     UpdateCameraHeightTracking((s32*)p, c->view.pos.v, &tgt.x);
     CsVec up4(0.0f, 1.0f, 0.0f);
     SetupCameraLookAt(c->view.pos.v, &tgt.x, p, &up4.x);
-    if (!fn_801769F8()) {
+    if (!IsPhysicsPaused()) {
         f32 b2 = 0.016683351f + c->blend;
         c->blend = b2 < 100.0f ? b2 : 100.0f;
     }
 }
 
-f32 fn_8026FCE0(f32 t, f32 a) {
+f32 EaseQuadratic(f32 t, f32 a) {
     f32 sq = t * t;
     return (1.0f - a) * t + a * sq;
 }
 
 s32 fn_8018B06C(CarBody* car);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 
 // The physics camera (mode 4 on a split screen or the TV output): trails the car like the chase camera
 // but swings the trailing frame round when the car drives backwards; other modes use UpdateChaseCameraMode.
@@ -570,7 +570,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
     PVec3A eye;
     CVec3 r;
     int tv = (fn_801769CC()->type >> 17) & 1;
-    if ((fn_80178CA4() <= 4 && !tv) || mode != 4) {
+    if ((GetPhysViewCount() <= 4 && !tv) || mode != 4) {
         UpdateChaseCameraMode(mode, prev, p);
     } else {
         f32 k = c->speedFrac;
@@ -589,7 +589,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         target = c->pos;
         target.v[1] += 1.5f;
         if (prev != mode && prev <= 11) {
-            fn_802E30C8("physcam: %d != %d (tv = %d)", prev, mode, 11);
+            DebugPrint("physcam: %d != %d (tv = %d)", prev, mode, 11);
             c->tf.pos = c->pos;
             c->tf.axes = c->axes;
             AddScaled(c->tf.pos.v, c->tf.pos.v, &c->axes.fwd.x, -10.0f);
@@ -636,7 +636,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         f32 t = (PSVECMag((const Vec*)c->vel) - 1.3333334f) / 26.666666f;
         t = 1.0f < t ? 1.0f : t;
         t = t > 0.0f ? t : 0.0f;
-        f32 s = fn_8026FCE0(t, -0.5f);
+        f32 s = EaseQuadratic(t, -0.5f);
         s = s + 0.9f * (c->smooth - s);
         c->smooth = s;
         f = *(PVec3A*)&c->axes.fwd;
@@ -685,7 +685,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         f32 viewZ = c->pos.v[2] + fw.v[2] * out;
         c->view.pos.v[2] = viewZ;
         eye = c->view.pos;
-        if (fn_801EA03C(c->car->hint, eye.v)) {
+        if (SnapToGroundKeepHint(c->car->hint, eye.v)) {
             f32 g = 0.5f + eye.v[1];
             eye.v[1] = c->view.pos.v[1] > g ? c->view.pos.v[1] : g;
         } else {
@@ -735,7 +735,7 @@ void UpdateChaseCameraView(u8* p) {
     PVec3A f;
     PVec3A eye;
     CVec3 r;
-    int wide = fn_80178CA4() > 1;
+    int wide = GetPhysViewCount() > 1;
     f32 dist = AddScaledF(wide ? 8.0f : 4.0f, 1.0f - Mul(0.35f, c->speedFrac), c->car->f5B4);
     lift = CarHeight(c->car) + 2.1f;
     if (c->mode != 9) {
@@ -767,7 +767,7 @@ void UpdateChaseCameraView(u8* p) {
         if ((moving && !below) || (below && !moving)) {
             k = Mul(t, 0.1f);
         } else {
-            k = fn_8026FCE0(t, -0.5f);
+            k = EaseQuadratic(t, -0.5f);
         }
         s = k + 0.9f * (c->smooth - k);
         c->smooth = s;
@@ -804,7 +804,7 @@ void UpdateChaseCameraView(u8* p) {
     c->view.pos.v[2] = c->pos.v[2] + c->tf.axes.fwd.z * out;
     c->view.pos.v[1] = c->view.pos.v[1] + lift * c->car->f5E4;
     eye = c->view.pos;
-    if (fn_801EA03C(c->car->hint, eye.v)) {
+    if (SnapToGroundKeepHint(c->car->hint, eye.v)) {
         f32 g = Mul(0.5f + eye.v[1], c->car->f5E4);
         eye.v[1] = c->view.pos.v[1] > g ? c->view.pos.v[1] : g;
     } else {

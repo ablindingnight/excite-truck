@@ -43,42 +43,42 @@ struct FlareSet {
 static inline f32 Mul(f32 b, f32 a) { return a * b; }
 
 extern "C" {
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 ValueTable* fn_80131810(const char* name);  // load value file, quiet
-void fn_80131818(ValueTable* t);
-ValueNode* fn_802AE414(const char* name);   // track effect table lookup
-WeatherDef* fn_801E1F44(void);
-f32 fn_801EC114(void);
+void FreeValueTable(ValueTable* t);
+ValueNode* FindTrackEffectNode(const char* name);   // track effect table lookup
+WeatherDef* GetWeatherDef(void);
+f32 GetSkyParallaxScale(void);
 int fn_802C2C00(int on);
-PlainValMatrix* fn_802C86DC(void);
-void fn_802C8C04(int a);
+PlainValMatrix* GetCameraMatrix(void);
+void Begin2DDraw(int a);
 void fn_802C8D74(void);
 void TransformWorldToScreen(const SunVecP* p, SunVecP* out);
-int fn_802C8FF4(const SunVecP* p, f32 r);
-void fn_802C98DC(f32* fov, f32* znear, f32* zfar, f32* aspect);
-void* fn_802CA294(s32 tex);
+int IsScreenPointVisible(const SunVecP* p, f32 r);
+void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
+void* GetGxTexture(s32 tex);
 s32 fn_802CAC28(const char* name, s32 key);
 void gxForgetTexture(s32 id);
 void* AllocateVisibilityTest(void* tex, f32 scale);
-void fn_802D3A50(void* obj);
-int fn_802D3A5C(void* obj, const SunVecP* p);
+void FreeVisTest(void* obj);
+int UpdateVisTest(void* obj, const SunVecP* p);
 void fn_802D3BB0(void* obj);
-void fn_802D3BB4(void* obj, f32 radius, const SunVecP* p, const SunVecP* u, const SunVecP* v, u32 color);
-extern s32 lbl_8055CFF0;  // screen width
+void DrawVisTestQuad(void* obj, f32 radius, const SunVecP* p, const SunVecP* u, const SunVecP* v, u32 color);
+extern s32 gScreenWidth;  // screen width
 }
 
 ModuleTag lbl_8055F750;
 UnkStaticFFFF lbl_8055F758;
 static u8 lbl_8055F75C;
 u8 lbl_8055C920 = 1;
-FlareSet lbl_804B3EC0;
+FlareSet gSunFlareSet;
 Sprite lbl_804B4010;
 
 extern "C" {
 
-f32 fn_80291784(void) {
+f32 GetSunFlareDepth(void) {
     f32 fov, znear, zfar, aspect;
-    fn_802C98DC(&fov, &znear, &zfar, &aspect);
+    GetProjectionParams(&fov, &znear, &zfar, &aspect);
     return zfar - 1.0f;
 }
 
@@ -90,9 +90,9 @@ void InitializeSunFlareSet(FlareSet* fs, ValueNode* node) {
         if (c == NULL) {
             break;
         }
-        f32 radius = fn_80129DC4(0, 8.0f, 15.0f);
-        f32 alpha = fn_80129DC4(0, 0.1f, 0.5f);
-        f32 slide = fn_80129DC4(0, -0.5f, 0.5f);
+        f32 radius = GetRandomFloatInRange(0, 8.0f, 15.0f);
+        f32 alpha = GetRandomFloatInRange(0, 0.1f, 0.5f);
+        f32 slide = GetRandomFloatInRange(0, -0.5f, 0.5f);
         alpha = c->GetFloat("alpha", alpha);
         SunFlare* f = &fs->flares[fs->count];
         f->pos.x = 0.0f;
@@ -112,7 +112,7 @@ void InitializeSunFlareSet(FlareSet* fs, ValueNode* node) {
     fs->maxRadius = maxR;
 }
 
-void fn_802919AC(FlareSet* fs) {
+void ForgetFlareTextures(FlareSet* fs) {
     SunFlare* f = fs->flares;
     for (int i = 0; i < fs->count; f++, i++) {
         gxForgetTexture(f->tex);
@@ -122,7 +122,7 @@ void fn_802919AC(FlareSet* fs) {
 
 void InitializeSunSprite(void) {
     f32 radius = 300.0f;
-    ValueNode* n = fn_802AE414("sun");
+    ValueNode* n = FindTrackEffectNode("sun");
     if (n != NULL) {
         radius = n->GetFloat("radius", 300.0f);
     }
@@ -131,25 +131,25 @@ void InitializeSunSprite(void) {
     s->pos.y = 0.0f;
     s->pos.z = 0.0f;
     s->tex = fn_802CAC28("burst.tex", 0);
-    s->obj = AllocateVisibilityTest(fn_802CA294(s->tex), 0.1f);
+    s->obj = AllocateVisibilityTest(GetGxTexture(s->tex), 0.1f);
     s->visible = 0;
     s->color = 0xFFFFFFFF;
     s->radius = radius;
 }
 
-void fn_80291AC8(void) {
+void FreeSunSprite(void) {
     Sprite* s = &lbl_804B4010;
     gxForgetTexture(s->tex);
     s->tex = -1;
-    fn_802D3A50(s->obj);
+    FreeVisTest(s->obj);
     s->obj = NULL;
 }
 
-void fn_80291B14(const SunVecP* p, f32 depth) {
+void UpdateSunVisibility(const SunVecP* p, f32 depth) {
     TransformWorldToScreen(p, &lbl_804B4010.pos);
     lbl_804B4010.pos.z = depth;
     u8 vis = 0;
-    if (fn_802C8FF4(&lbl_804B4010.pos, lbl_804B4010.radius) && fn_802D3A5C(lbl_804B4010.obj, &lbl_804B4010.pos)) {
+    if (IsScreenPointVisible(&lbl_804B4010.pos, lbl_804B4010.radius) && UpdateVisTest(lbl_804B4010.obj, &lbl_804B4010.pos)) {
         vis = 1;
     }
     lbl_804B4010.visible = vis;
@@ -159,7 +159,7 @@ void UpdateSunFlareVisibility(FlareSet* fs, const SunVecP* p, f32 depth) {
     fs->sunPos = *p;
     TransformWorldToScreen(p, &fs->screen);
     fs->screen.z = depth;
-    if (fn_802C8FF4(&fs->screen, fs->maxRadius)) {
+    if (IsScreenPointVisible(&fs->screen, fs->maxRadius)) {
         fs->visible = fs->count > 0;
         SunFlare* f = fs->flares;
         for (int i = 0; i < fs->count; f++, i++) {
@@ -182,15 +182,15 @@ static inline f32 LinStep(f32 x, f32 x0, f32 x1, f32 y0, f32 y1) {
     return y0 + t * (y1 - y0);
 }
 
-void fn_80291C7C(const Sprite* s, int sun) {
+void DrawFlareSprite(const Sprite* s, int sun) {
     SunVecP p = s->pos;
     SunVecP u;
     SunVecP v;
     p.z = 0.0f;
-    f32 delta = p.x - 0.5f * lbl_8055CFF0;
+    f32 delta = p.x - 0.5f * gScreenWidth;
     f64 distance = fabs(delta);
     f32 x = distance;
-    int alpha = Mul(s->color >> 24, LinStep(x, 0.2f * lbl_8055CFF0, 0.5f * lbl_8055CFF0, 1.0f, 0.25f));
+    int alpha = Mul(s->color >> 24, LinStep(x, 0.2f * gScreenWidth, 0.5f * gScreenWidth, 1.0f, 0.25f));
     if (alpha > 0) {
         u32 color = (alpha << 24) | (s->color & 0xFFFFFF);
         if (!sun) {
@@ -211,12 +211,12 @@ void fn_80291C7C(const Sprite* s, int sun) {
             v.y = 0.70711f;
             v.z = 0.0f;
         }
-        fn_802D3BB4(lbl_804B4010.obj, s->radius, &p, &u, &v, color);
+        DrawVisTestQuad(lbl_804B4010.obj, s->radius, &p, &u, &v, color);
     }
 }
 
-void fn_80291E64(FlareSet* fs) {
-    PlainValMatrix* c = fn_802C86DC();
+void DrawLensFlares(FlareSet* fs) {
+    PlainValMatrix* c = GetCameraMatrix();
     SunVecP pivot;
     SunVecP dir;
     f32 pivotDepthv = fs->pivotDepth;
@@ -239,7 +239,7 @@ void fn_80291E64(FlareSet* fs) {
     f32 startX;
     f32 startY;
     f32 startZ;
-    f32 slideK = fs->screen.x / lbl_8055CFF0;
+    f32 slideK = fs->screen.x / gScreenWidth;
     f32 step = 1.0f / fs->count;
     SunFlare* f = fs->flares;
     for (int i = 0; i < fs->count; f++, i++) {
@@ -270,24 +270,24 @@ void fn_80291E64(FlareSet* fs) {
         f32 projectedX = startX + t * deltaX;
         p.Set(projectedX, projectedY, projectedZ);
         TransformWorldToScreen(&p, &f->pos);
-        if (f->visible && fn_802C8FF4(&f->pos, 0.0f)) {
-            fn_802C8C04(f->tex);
-            fn_80291C7C(f, 0);
+        if (f->visible && IsScreenPointVisible(&f->pos, 0.0f)) {
+            Begin2DDraw(f->tex);
+            DrawFlareSprite(f, 0);
             fn_802C8D74();
         }
     }
 }
 
-void fn_802920D0(void) {
+void DrawSunSprite(void) {
     Sprite* s = &lbl_804B4010;
-    fn_802C8C04(s->tex);
-    fn_80291C7C(s, 1);
+    Begin2DDraw(s->tex);
+    DrawFlareSprite(s, 1);
     fn_802C8D74();
 }
 
 
-void fn_80292114(void) {
-    WeatherDef* w = fn_801E1F44();
+void InitializeSunFlare(void) {
+    WeatherDef* w = GetWeatherDef();
     u8 on = 0;
     if (w->Clear()) {
         on = 1;
@@ -297,11 +297,11 @@ void fn_80292114(void) {
         ValueTable* t = fn_80131810("flare.val");
         if (t != NULL) {
             if (t->HasChild("sun")) {
-                InitializeSunFlareSet(&lbl_804B3EC0, t->FindChild("sun"));
+                InitializeSunFlareSet(&gSunFlareSet, t->FindChild("sun"));
             }
-            fn_80131818(t);
+            FreeValueTable(t);
         } else {
-            lbl_804B3EC0.count = 0;
+            gSunFlareSet.count = 0;
         }
         InitializeSunSprite();
     }
@@ -309,22 +309,22 @@ void fn_80292114(void) {
 
 void fn_802921F4(void) {
     if (lbl_8055F75C) {
-        fn_80291AC8();
-        fn_802919AC(&lbl_804B3EC0);
+        FreeSunSprite();
+        ForgetFlareTextures(&gSunFlareSet);
     }
 }
 
 void HideSunFlares(void) {
     if (lbl_8055F75C) {
-        SunFlare* f = lbl_804B3EC0.flares;
-        for (int i = 0; i < lbl_804B3EC0.count; f++, i++) {
+        SunFlare* f = gSunFlareSet.flares;
+        for (int i = 0; i < gSunFlareSet.count; f++, i++) {
             f->visible = 0;
         }
         lbl_804B4010.visible = 0;
     }
 }
 
-void fn_8029227C(void) {
+void DrawSunAndFlares(void) {
     if (!lbl_8055F75C || !lbl_8055C920) {
         return;
     }
@@ -334,42 +334,42 @@ void fn_8029227C(void) {
             fn_802D3BB0(lbl_804B4010.obj);
         }
         if (lbl_804B4010.visible) {
-            fn_802920D0();
+            DrawSunSprite();
         }
-        if (lbl_804B3EC0.visible) {
-            fn_80291E64(&lbl_804B3EC0);
+        if (gSunFlareSet.visible) {
+            DrawLensFlares(&gSunFlareSet);
         }
         fn_802C2C00(old);
     }
 }
 
-void fn_8029231C(const SunVecP* dir) {
+void SetSunFlareDirection(const SunVecP* dir) {
     if (lbl_8055F75C) {
-        f32 dist = fn_801EC114();
-        PlainValMatrix* c = fn_802C86DC();
+        f32 dist = GetSkyParallaxScale();
+        PlainValMatrix* c = GetCameraMatrix();
         SunVecP p;
         p.x = c->origin.x + dir->x * dist;
         p.y = c->origin.y + dir->y * dist;
         p.z = c->origin.z + dir->z * dist;
-        f32 depth = fn_80291784();
-        fn_80291B14(&p, depth);
-        UpdateSunFlareVisibility(&lbl_804B3EC0, &p, depth);
+        f32 depth = GetSunFlareDepth();
+        UpdateSunVisibility(&p, depth);
+        UpdateSunFlareVisibility(&gSunFlareSet, &p, depth);
     }
 }
 
-void fn_802923C4(u32 rgb) {
+void SetSunColor(u32 rgb) {
     if (lbl_8055F75C) {
         lbl_804B4010.color = (lbl_804B4010.color & 0xFF000000) | (rgb & 0xFFFFFF);
     }
 }
 
-void fn_802923EC(f32 a) {
+void SetSunFlareIntensity(f32 a) {
     if (lbl_8055F75C) {
         a = (1.0f < a) ? 1.0f : a;
         a = (a > 0.0f) ? a : 0.0f;
         lbl_804B4010.color = ((int)(255.0f * a) << 24) | (lbl_804B4010.color & 0xFFFFFF);
-        SunFlare* f = lbl_804B3EC0.flares;
-        for (int i = 0; i < lbl_804B3EC0.count; f++, i++) {
+        SunFlare* f = gSunFlareSet.flares;
+        for (int i = 0; i < gSunFlareSet.count; f++, i++) {
             f->color = ((int)(a * (f->color >> 24)) << 24) | (f->color & 0xFFFFFF);
         }
     }

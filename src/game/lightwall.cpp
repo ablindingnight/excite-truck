@@ -8,15 +8,15 @@
 
 extern "C" {
 double fmod(double x, double y);
-f32 fn_801E7E18(void);  // time
-void fn_802C8BD0(s32 tex);
-int fn_802C8DBC(int n);
+f32 GetWorldTime(void);  // time
+void BeginTexturedDrawWorld(s32 tex);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void fn_802C8E48(void);
 void fn_802C8D74(void);
-void fn_801E4F20(int n);
-int fn_801E4F3C(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
-void fn_801E4FF4(void);
+void BeginTriStrip(int n);
+int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
+void EndTriStrip(void);
 }
 
 // LVec: valvec3.h's ValVec3.
@@ -27,7 +27,7 @@ struct LCam {
     ValVec3 pos;    // offset 0x24
 };
 
-extern "C" LCam* fn_802C86DC(void);
+extern "C" LCam* GetCameraMatrix(void);
 
 struct LSeg {
     LSeg(void) {}
@@ -60,15 +60,15 @@ ModuleTag lbl_8055F910;
 
 extern "C" {
 
-void fn_802A96E8(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
-    const ValVec3* eye = &fn_802C86DC()->pos;
-    const ValVec3* right = &fn_802C86DC()->right;
-    LCam* cam = fn_802C86DC();
-    fn_802C8BD0(tex);
-    f32 t = fmod(fn_801E7E18(), 1.0);
+void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
+    const ValVec3* eye = &GetCameraMatrix()->pos;
+    const ValVec3* right = &GetCameraMatrix()->right;
+    LCam* cam = GetCameraMatrix();
+    BeginTexturedDrawWorld(tex);
+    f32 t = fmod(GetWorldTime(), 1.0);
     f32 v0 = 1.0f - t;
     f32 v1 = 1.75f + v0;
-    if (fn_802C8DBC(n * 4)) {
+    if (BeginStripDraw(n * 4)) {
         u32 rgb = color & 0xFFFFFF;
         for (int i = 0; i < n; i++) {
             const ValVec3* p = &pts[i];
@@ -112,8 +112,8 @@ void fn_802A96E8(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
     }
     fn_802C8D74();
     if (tex2) {
-        fn_802C8BD0(tex2);
-        fn_802C8DBC(n * 4);
+        BeginTexturedDrawWorld(tex2);
+        BeginStripDraw(n * 4);
         for (int i = 0; i < n; pts++, i++) {
             f32 d = PSVECDistance((const Vec*)pts, (const Vec*)eye);
             if (d < 225.0f) {
@@ -183,13 +183,13 @@ void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fad
     f32 fv0 = v0 / 256.0f;
     f32 fv1 = v1 / 256.0f;
     f32 h = (v1 - v0) * (seg.Length() / 3.0f) / 72.0f;
-    fn_802C8BD0(tex);
-    fn_801E4F20(4);
-    fn_801E4F3C(seg.a.x, seg.a.y, seg.a.z, fu0, fv1, c, 0);
-    fn_801E4F3C(seg.b.x, seg.b.y, seg.b.z, fu1, fv1, c, 0);
-    fn_801E4F3C(seg.a.x, seg.a.y + h, seg.a.z, fu0, fv0, c, 1);
-    fn_801E4F3C(seg.b.x, seg.b.y + h, seg.b.z, fu1, fv0, c, 1);
-    fn_801E4FF4();
+    BeginTexturedDrawWorld(tex);
+    BeginTriStrip(4);
+    AddStripVertex(seg.a.x, seg.a.y, seg.a.z, fu0, fv1, c, 0);
+    AddStripVertex(seg.b.x, seg.b.y, seg.b.z, fu1, fv1, c, 0);
+    AddStripVertex(seg.a.x, seg.a.y + h, seg.a.z, fu0, fv0, c, 1);
+    AddStripVertex(seg.b.x, seg.b.y + h, seg.b.z, fu1, fv0, c, 1);
+    EndTriStrip();
     fn_802C8D74();
 }
 

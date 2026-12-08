@@ -35,54 +35,54 @@ void IdentClearSlot(void);
 
 extern "C" {
 int fn_8027B9EC(int a);
-int fn_80214A38(int sound);
-void fn_80214A9C(int sound);
-void fn_80214AF0(int sound);
-void fn_80214B44(int sound);
-void fn_80214B94(int sound);
-int fn_80214D04(void);
-void fn_80214CB4(int a);
-const char* fn_80131234(const char* key);  // localized string
-int fn_8021521C(const char* head, const char* body, int a);
+int UIGroupIsVisible(int sound);
+void UIHideGroup(int sound);
+void UIShowGroup(int sound);
+void UIDisableGroup(int sound);
+void UIEnableGroup(int sound);
+int UIGetMenuIndex(void);
+void UISetMenuIndex(int a);
+const char* GetLocalizedString(const char* key);  // localized string
+int ShowYesNoDialogSimple(const char* head, const char* body, int a);
 void fn_80236914(int which, f32* out, f32 t);
 void ValidatePlayerName(int slot);
 void fn_8023D1C0(void);
 void LoadDisplayLayout(void);
 void LoadAudioLayout(void);
-void fn_8023D4B8(int);
+void ShowControlsMenu(int);
 void CreateAdjustMenu(void);
 void fn_80278A24(void);
-void fn_802449A0(void);
-void fn_8024C070(void);
+void ShowUnlockMenu(void);
+void ShowUnitsMenu(void);
 void fn_8024C370(void);
-void fn_80257284(void);
+void ShowStatsMenu(void);
 void fn_802E317C(const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 int fn_802104D0(void);
-s32 fn_80210570(void);
-void fn_80210514(s32 mode);
+s32 GetTrackMusicMode(void);
+void SetTrackMusicMode(s32 mode);
 void SetEffectsVolume(f32 v);
 void fn_8020A5F8(f32 v);
 void SetDisplayType(s32 mode);
-void fn_802090BC(s32 mode);
-s32 fn_802C83C4(void);
+void MixerSetSoundMode(s32 mode);
+s32 GetDisplayType(void);
 s32 GetMasterVolume(void);
-void fn_801331C4(int section, const char* key, f32* v);
+void GetOrSetOptionFloat(int section, const char* key, f32* v);
 void SetOptionFloatValue(int section, const char* key, f32 v);
-void fn_801332D0(int section, const char* key, s32* v);
-void fn_80133348(int section, const char* key, s32 v);
+void SyncOptionInt(int section, const char* key, s32* v);
+void SetOptionInt(int section, const char* key, s32 v);
 u8 fn_8027B8C0(int a);
 int fn_802E8D84(void);
-void fn_802E6FBC(void);
-void fn_8027B77C(void);
+void MemCardSystemSave(void);
+void UnloadAllSlotPaths(void);
 void InitializeCareerEvents(void);
 void MenuDoControlUnified(void);
-void fn_80263F30(int a, int b, int c);
-void fn_80230E90(int a);
-void fn_802168BC(int a);
+void ShowCredits(int a, int b, int c);
+void UpdateUIPulse(int a);
+void SetWidgetWindowResult(int a);
 void DrawStyledText(int id, int x, int y, int z, int w, int h, const char* s, int sel, int extra, f32 scale);
-void* fn_80232578(const char* font);
-void fn_802328D4(void* font);
+void* gTextGetFont(const char* font);
+void ReleaseGTextFont(void* font);
 int ConfirmEraseBody(int unused);
 int fn_802399AC(void);
 extern char lbl_8055BABC[4];
@@ -111,7 +111,7 @@ public:
     VideoList(s32* v, const char* s, ...) {
         va_list ap;
         int i;
-        font = fn_80232578("uifnt_o.gtx");
+        font = gTextGetFont("uifnt_o.gtx");
         dirty = 0;
         va_start(ap, s);
         count = 0;
@@ -129,7 +129,7 @@ public:
     }
     virtual ~VideoList(void) {
         delete[] strs;
-        fn_802328D4(font);
+        ReleaseGTextFont(font);
         font = 0;
     }
     virtual void Draw(void) {}
@@ -230,9 +230,9 @@ public:
     }
     virtual void Enter(void) { f18 = -1; }
     virtual void Update(void) {
-        u32 on = fn_80214D04() == 4;
+        u32 on = UIGetMenuIndex() == 4;
         if (armed != on) {
-            fn_80230E90(0);
+            UpdateUIPulse(0);
             if (on) {
                 sel = 1;
             } else {
@@ -245,7 +245,7 @@ public:
         switch (key) {
         case 0xD:
             if (armed && ConfirmEraseBody(0)) {
-                fn_802168BC(6);
+                SetWidgetWindowResult(6);
                 break;
             }
             return 0;
@@ -259,7 +259,7 @@ public:
         s32 w0 = w;
         s32 y0 = y;
         s32 x0 = x;
-        DrawStyledText(0xCB, x0, y0, 0, w0, h0, fn_80131234("UIOptions:ERASEDATA"), sel, 0, 1.0f);
+        DrawStyledText(0xCB, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:ERASEDATA"), sel, 0, 1.0f);
     }
     virtual int Armed(void);
 
@@ -298,7 +298,7 @@ class SfxCaption : public OptCaption {
 public:
     virtual void Update(void) {
         if (!lbl_8055F10C->Armed()) {
-            switch (fn_80214D04()) {
+            switch (UIGetMenuIndex()) {
             case 1:
                 sel = 1;
                 break;
@@ -313,7 +313,7 @@ public:
         s32 w0 = w;
         s32 y0 = y;
         s32 x0 = x;
-        DrawStyledText(0xC9, x0, y0, 0, w0, h0, fn_80131234("UIOptions:SFXVOLUME"), sel, 0, 1.0f);
+        DrawStyledText(0xC9, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:SFXVOLUME"), sel, 0, 1.0f);
     }
 };
 
@@ -321,7 +321,7 @@ class MusicCaption : public OptCaption {
 public:
     virtual void Update(void) {
         if (!lbl_8055F10C->Armed()) {
-            switch (fn_80214D04()) {
+            switch (UIGetMenuIndex()) {
             case 0:
                 sel = 1;
                 break;
@@ -336,7 +336,7 @@ public:
         s32 w0 = w;
         s32 y0 = y;
         s32 x0 = x;
-        DrawStyledText(0xC9, x0, y0, 0, w0, h0, fn_80131234("UIOptions:MUSICVOLUME"), sel, 0, 1.0f);
+        DrawStyledText(0xC9, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:MUSICVOLUME"), sel, 0, 1.0f);
     }
 };
 
@@ -345,16 +345,16 @@ public:
     IconCaption(void) { special = 0; }
     virtual void Enter(void) {
         if (fn_802399AC() || special) {
-            fn_80214B94(6);
-            fn_80214AF0(6);
+            UIEnableGroup(6);
+            UIShowGroup(6);
         } else {
-            fn_80214B44(6);
-            fn_80214A9C(6);
+            UIDisableGroup(6);
+            UIHideGroup(6);
         }
     }
     virtual void Update(void) {
         if (!lbl_8055F10C->Armed()) {
-            switch (fn_80214D04()) {
+            switch (UIGetMenuIndex()) {
             case 3:
                 sel = 1;
                 break;
@@ -369,7 +369,7 @@ public:
         s32 w0 = w;
         s32 y0 = y;
         s32 x0 = x;
-        DrawStyledText(0xC9, x0, y0, 0, w0, h0, fn_80131234("UIOptions:ICONS"), sel, 0, 1.0f);
+        DrawStyledText(0xC9, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:ICONS"), sel, 0, 1.0f);
     }
 
     u8 special;  // offset 0x1C
@@ -383,7 +383,7 @@ public:
         enabled = 1;
     }
     virtual void Enter(void) {
-        s32 m = fn_80210570();
+        s32 m = GetTrackMusicMode();
         if (m == 2) {
             list->SetCount(3);
         } else {
@@ -396,18 +396,18 @@ public:
     virtual void Update(void) {
         u32 en = fn_802104D0();
         if (en == 1) {
-            fn_80214B94(3);
+            UIEnableGroup(3);
         } else {
             list->Set(0);
-            if (fn_80214D04() == 2) {
-                fn_80214CB4(1);
+            if (UIGetMenuIndex() == 2) {
+                UISetMenuIndex(1);
             }
-            fn_80214B44(3);
+            UIDisableGroup(3);
         }
         if (en == 0) {
             sel = 4;
         } else {
-            switch (fn_80214D04()) {
+            switch (UIGetMenuIndex()) {
             case 2:
                 sel = 1;
                 break;
@@ -417,7 +417,7 @@ public:
             }
         }
         if (enabled != en && en != 0) {
-            list->Set(fn_80210570());
+            list->Set(GetTrackMusicMode());
         }
         enabled = en;
     }
@@ -426,7 +426,7 @@ public:
         s32 w0 = w;
         s32 y0 = y;
         s32 x0 = x;
-        DrawStyledText(0xC9, x0, y0, 0, w0, h0, fn_80131234("UIOptions:RACE_MUSIC"), sel, 0, 1.0f);
+        DrawStyledText(0xC9, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:RACE_MUSIC"), sel, 0, 1.0f);
     }
 
     s32 sel;              // offset 0x18
@@ -447,9 +447,9 @@ public:
     virtual ~SoundCaption(void) { lbl_8055F110 = 0; }
     virtual void Enter(void) {
         if (dolby) {
-            fn_80214AF0(0x1D);
+            UIShowGroup(0x1D);
         } else {
-            fn_80214A9C(0x1D);
+            UIHideGroup(0x1D);
         }
     }
     static int Dolby(void) {
@@ -468,28 +468,28 @@ extern "C" {
 int fn_802399AC(void) { return fn_8027B9EC(1) != 0; }
 
 int ConfirmEraseBody(int unused) {
-    int a = fn_80214A38(0x1E);
-    int b = fn_80214A38(0x1D);
+    int a = UIGroupIsVisible(0x1E);
+    int b = UIGroupIsVisible(0x1D);
     int r;
     if (a) {
-        fn_80214A9C(0x1E);
+        UIHideGroup(0x1E);
     }
     if (b) {
-        fn_80214A9C(0x1D);
+        UIHideGroup(0x1D);
     }
-    r = fn_8021521C(IdentGetSlotName(IdentGetCurrentSlot()), fn_80131234("UIOptions:CONFIRM_ERASE_BODY"), 0);
+    r = ShowYesNoDialogSimple(IdentGetSlotName(IdentGetCurrentSlot()), GetLocalizedString("UIOptions:CONFIRM_ERASE_BODY"), 0);
     if (b) {
-        fn_80214AF0(0x1D);
+        UIShowGroup(0x1D);
     }
     if (a) {
-        fn_80214AF0(0x1E);
+        UIShowGroup(0x1E);
     }
     return r;
 }
 
-void fn_80239A94(void) { lbl_8055BAC8 = fn_80214D04(); }
+void fn_80239A94(void) { lbl_8055BAC8 = UIGetMenuIndex(); }
 
-void fn_80239AB8(void) { fn_80214CB4(lbl_8055BAC8); }
+void fn_80239AB8(void) { UISetMenuIndex(lbl_8055BAC8); }
 
 void DrawOptionsScreen(void) {
     int done = 0;
@@ -514,7 +514,7 @@ void DrawOptionsScreen(void) {
         };
         MenuDesc desc = {"options.lyt", 0, 0, 0, 0};
         desc.items = items;
-        switch (fn_802146BC(&desc, -999, -999, 1)) {
+        switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
         case 15:
             ValidatePlayerName(IdentGetCurrentSlot());
             break;
@@ -532,7 +532,7 @@ void DrawOptionsScreen(void) {
             LoadAudioLayout();
             break;
         case 3:
-            fn_8023D4B8(fn_802E4A10());
+            ShowControlsMenu(GetLastKeyChannel());
             break;
         case 8:
             CreateAdjustMenu();
@@ -541,16 +541,16 @@ void DrawOptionsScreen(void) {
             fn_80278A24();
             break;
         case 9:
-            fn_802449A0();
+            ShowUnlockMenu();
             break;
         case 12:
-            fn_8024C070();
+            ShowUnitsMenu();
             break;
         case 11:
             fn_8024C370();
             break;
         case 13:
-            fn_80257284();
+            ShowStatsMenu();
             break;
         case -2:
         case -1:
@@ -571,7 +571,7 @@ void DrawOptionsScreen(void) {
 
 int ConfirmTrackMusicChange(void) {
     if (sCur.track != sCur.trackOld && fn_802104D0()) {
-        return fn_8021521C(fn_80131234("TrackMusic:CONFIRM_CHANGE_HEAD"), fn_80131234("TrackMusic:CONFIRM_CHANGE_BODY"), 0);
+        return ShowYesNoDialogSimple(GetLocalizedString("TrackMusic:CONFIRM_CHANGE_HEAD"), GetLocalizedString("TrackMusic:CONFIRM_CHANGE_BODY"), 0);
     }
     return 1;
 }
@@ -580,22 +580,22 @@ void UpdateAudioSettings(const OptValues* v, int force) {
     SetEffectsVolume(v->sfx);
     fn_8020A5F8(v->music);
     if (force || v->aspect != v->aspectOld) {
-        fn_802E30C8("WSM: %d", v->aspect);
+        DebugPrint("WSM: %d", v->aspect);
         SetDisplayType(v->aspect);
     }
     if (force || v->audio != v->audioOld) {
-        fn_802090BC(v->audio);
+        MixerSetSoundMode(v->audio);
     }
 }
 
-int fn_80239EF0(int* result) {
+int UpdateOptionsScreen(int* result) {
     UpdateAudioSettings(&sCur, 0);
     sCur.aspectOld = sCur.aspect;
     sCur.audioOld = sCur.audio;
     if (lbl_8055F10C->Armed()) {
-        fn_80214AF0(0x1E);
+        UIShowGroup(0x1E);
     } else {
-        fn_80214A9C(0x1E);
+        UIHideGroup(0x1E);
     }
     return 0;
 }
@@ -603,33 +603,33 @@ int fn_80239EF0(int* result) {
 
 int EraseButton::Armed(void) { return armed; }
 
-static const MenuDesc lbl_802FA054 = {"options_uni.lyt", 0, fn_80239EF0, 0, 0};
+static const MenuDesc lbl_802FA054 = {"options_uni.lyt", 0, UpdateOptionsScreen, 0, 0};
 
-extern "C" void fn_80239F74(void) {
+extern "C" void ShowOptionsMenu(void) {
     int run;
-    sCur.aspectOld = sCur.aspect = fn_802C83C4();
+    sCur.aspectOld = sCur.aspect = GetDisplayType();
     {
-        VideoList aspect(&sCur.aspect, fn_80131234("Display:STANDARD"), fn_80131234("Display:WIDESCREEN"), 0);
+        VideoList aspect(&sCur.aspect, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"), 0);
         sCur.audioOld = sCur.audio = GetMasterVolume();
         {
-            ChoiceList audio(&sCur.audio, fn_80131234("Audio:MONO"), fn_80131234("Audio:STEREO"),
-                             fn_80131234("Audio:DOLBY_PRO_LOGIC_II"), 0);
-            sCur.trackOld = sCur.track = fn_80210570();
+            ChoiceList audio(&sCur.audio, GetLocalizedString("Audio:MONO"), GetLocalizedString("Audio:STEREO"),
+                             GetLocalizedString("Audio:DOLBY_PRO_LOGIC_II"), 0);
+            sCur.trackOld = sCur.track = GetTrackMusicMode();
             {
-                ChoiceListVar track(&sCur.track, fn_80131234("TrackMusic:DEFAULT_ALL"),
-                                    fn_80131234("TrackMusic:RANDOM_ALL"), fn_80131234("TrackMusic:CUSTOMIZED"), 0);
+                ChoiceListVar track(&sCur.track, GetLocalizedString("TrackMusic:DEFAULT_ALL"),
+                                    GetLocalizedString("TrackMusic:RANDOM_ALL"), GetLocalizedString("TrackMusic:CUSTOMIZED"), 0);
                 sCur.music = 1.0f;
-                fn_801331C4(4, "music_volume", &sCur.music);
+                GetOrSetOptionFloat(4, "music_volume", &sCur.music);
                 sCur.sfx = 1.0f;
-                fn_801331C4(4, "effects_volume", &sCur.sfx);
+                GetOrSetOptionFloat(4, "effects_volume", &sCur.sfx);
                 {
                     EraseButton erase;
                     lbl_8055F10C = &erase;
                     sCur.icon = 0;
-                    fn_801332D0(IdentGetCurrentSlot() + 0xC, "icon_set", &sCur.icon);
+                    SyncOptionInt(IdentGetCurrentSlot() + 0xC, "icon_set", &sCur.icon);
                     {
-                        ChoiceList icons(&sCur.icon, fn_80131234("IconSet:NORMAL"),
-                                         fn_80131234("IconSet:SPECIAL1"), 0);
+                        ChoiceList icons(&sCur.icon, GetLocalizedString("IconSet:NORMAL"),
+                                         GetLocalizedString("IconSet:SPECIAL1"), 0);
                         SfxCaption sfx;
                         MusicCaption music;
                         TrackCaption trackCap(&track);
@@ -657,23 +657,23 @@ extern "C" void fn_80239F74(void) {
                         sSaved = sCur;
                         run = 1;
                         while (run) {
-                            switch (fn_802146BC(&desc, -999, -999, 1)) {
+                            switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
                             case -2:
                             case -1:
                                 SetOptionFloatValue(4, "music_volume", sCur.music);
                                 SetOptionFloatValue(4, "effects_volume", sCur.sfx);
-                                fn_80133348(IdentGetCurrentSlot() + 0xC, "icon_set", sCur.icon);
+                                SetOptionInt(IdentGetCurrentSlot() + 0xC, "icon_set", sCur.icon);
                                 if (fn_802104D0()) {
-                                    fn_80210514(sCur.track);
+                                    SetTrackMusicMode(sCur.track);
                                 }
                                 if (fn_802E8D84()) {
-                                    fn_802E6FBC();
+                                    MemCardSystemSave();
                                 }
                                 run = 0;
                                 lbl_8055F10C = 0;
                                 break;
                             case 6:
-                                fn_8027B77C();
+                                UnloadAllSlotPaths();
                                 IdentClearSlot();
                                 InitializeCareerEvents();
                                 run = 0;
@@ -688,7 +688,7 @@ extern "C" void fn_80239F74(void) {
                                 MenuDoControlUnified();
                                 break;
                             case 16:
-                                fn_80263F30(0, 1, 0);
+                                ShowCredits(0, 1, 0);
                                 break;
                             }
                         }

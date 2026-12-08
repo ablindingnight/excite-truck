@@ -18,18 +18,18 @@ struct TutorialChoice {
 };
 
 extern "C" {
-int fn_802146BC(MenuDesc* desc, int x, int y, int a);
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void fn_80236914(int which, f32* out, f32 t);
-int fn_80161D14(void);       // lessons passed
-int fn_80161ECC(void);       // set count
-void* fn_80161E40(int set);
-int fn_8016208C(void* set);  // lessons in a set
-void fn_80161F10(int set);
-void fn_80214A9C(int id);
-void fn_80214AF0(int id);
-void fn_80214B44(int id);
-void fn_80214CB4(int index);
-int fn_80214D04(void);
+int GetTutorialLevel(void);       // lessons passed
+int CountTutorialEvents(void);       // set count
+void* FindTutorialEvent(int set);
+int CountEventChallenges(void* set);  // lessons in a set
+void RunTutorialEvent(int set);
+void UIHideGroup(int id);
+void UIShowGroup(int id);
+void UIDisableGroup(int id);
+void UISetMenuIndex(int index);
+int UIGetMenuIndex(void);
 extern char lbl_8055BAC0[8];
 extern char lbl_8055BAB8[4];
 extern char lbl_8055B860[8];
@@ -43,12 +43,12 @@ TutorialChoice lbl_8055F370;
 extern "C" {
 
 // Returns the set that holds the first lesson not yet passed.
-int fn_80257FB8(void) {
-    int passed = fn_80161D14();
-    int count = fn_80161ECC();
+int GetCurrentLessonSet(void) {
+    int passed = GetTutorialLevel();
+    int count = CountTutorialEvents();
     int total = 0;
     for (int i = 0; i < count; i++) {
-        total += fn_8016208C(fn_80161E40(i));
+        total += CountEventChallenges(FindTutorialEvent(i));
         if (passed <= total) {
             return i;
         }
@@ -56,42 +56,42 @@ int fn_80257FB8(void) {
     return 0;
 }
 
-void fn_80258040(void) {
-    fn_80214CB4(lbl_8055F370.index);
-    int passed = fn_80161D14();
-    int count = fn_80161ECC();
+void RefreshTutorialMenu(void) {
+    UISetMenuIndex(lbl_8055F370.index);
+    int passed = GetTutorialLevel();
+    int count = CountTutorialEvents();
     int total = 0;
     for (int i = 0; i < count; i++) {
-        int n = fn_8016208C(fn_80161E40(i));
-        fn_80214A9C(i + 10);
-        fn_80214A9C(i + 14);
-        fn_80214A9C(i + 18);
+        int n = CountEventChallenges(FindTutorialEvent(i));
+        UIHideGroup(i + 10);
+        UIHideGroup(i + 14);
+        UIHideGroup(i + 18);
         if (passed <= total) {
-            fn_80214B44(i + 1);
-            fn_80214AF0(i + 18);
+            UIDisableGroup(i + 1);
+            UIShowGroup(i + 18);
         } else if (passed > total + n) {
-            fn_80214AF0(i + 10);
+            UIShowGroup(i + 10);
         } else {
-            fn_80214AF0(i + 14);
+            UIShowGroup(i + 14);
         }
         total += n;
     }
 }
 
-int fn_80258104(int* result) {
-    lbl_8055F370.index = fn_80214D04();
+int SaveTutorialMenuIndex(int* result) {
+    lbl_8055F370.index = UIGetMenuIndex();
     return 0;
 }
 
 void HandleTutorialMenu(void) {
-    lbl_8055F368 = fn_80257FB8();
+    lbl_8055F368 = GetCurrentLessonSet();
     int slot = IdentGetCurrentSlot();
     if (lbl_8055F370.slot != slot) {
         lbl_8055F370.slot = slot;
         lbl_8055F370.index = lbl_8055F368;
     }
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (void*)fn_80258040, 0, 0),
+        MenuItem(lbl_8055BAC0, 8, (void*)RefreshTutorialMenu, 0, 0),
         MenuItem("set1", 0, NULL, 0, 0),
         MenuItem("set2", 0, NULL, 1, 0),
         MenuItem("set3", 0, NULL, 2, 0),
@@ -100,15 +100,15 @@ void HandleTutorialMenu(void) {
         MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
         lbl_80498E68,
     };
-    MenuDesc desc = {"tutorial.lyt", items, fn_80258104, 0, 0};
+    MenuDesc desc = {"tutorial.lyt", items, SaveTutorialMenuIndex, 0, 0};
     int result;
     do {
-        result = fn_802146BC(&desc, -999, -999, 1);
-        int before = fn_80257FB8();
+        result = UIDoMappedDialog(&desc, -999, -999, 1);
+        int before = GetCurrentLessonSet();
         if (result != -1) {
-            fn_80161F10(result);
+            RunTutorialEvent(result);
         }
-        int after = fn_80257FB8();
+        int after = GetCurrentLessonSet();
         if (after != before) {
             lbl_8055F370.index = after;
         }

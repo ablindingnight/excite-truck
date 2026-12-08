@@ -9,12 +9,12 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
-int fn_80179630(int i);
-int fn_801B2F24(void);
-int fn_801B2F40(int i);
+int GetPlayerCarIndex(int i);
+int GetRacerCount(void);
+int GetCarIdByPlace(int i);
 f32 CalculateRankDifference(int a, int b);
 }
 
@@ -49,7 +49,7 @@ void LoadCatchupValues(Catchup* tbl, s32 n) {
     Catchup* out;
     ValueTable* t;
     ValueNode* c;
-    t = fn_80131808("catchup.val");
+    t = LoadValueTable("catchup.val");
     if (t) {
         for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
             const char* name = c->GetName();
@@ -64,18 +64,18 @@ void LoadCatchupValues(Catchup* tbl, s32 n) {
                 }
             }
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     } else {
         fn_802E317C("no catchup.val?");
     }
 }
 
-int fn_8013BC70(f32* dist);
+int GetCatchupDistance(f32* dist);
 
 void UpdateCatchupValue(void) {
     f32 dist;
     lbl_8042F8A8.active = 0;
-    int leader = fn_80179630(0);
+    int leader = GetPlayerCarIndex(0);
     if (leader >= 0) {
         DState* found;
         int k;
@@ -83,8 +83,8 @@ void UpdateCatchupValue(void) {
         k = lbl_8055E170;
         found = 0;
         int id = -1;
-        for (i = fn_801B2F24() - 1; i >= 0; i--) {
-            id = fn_801B2F40(i);
+        for (i = GetRacerCount() - 1; i >= 0; i--) {
+            id = GetCarIdByPlace(i);
             found = fn_801B2ED0(id)->State();
             if (--k <= 0) {
                 break;
@@ -97,7 +97,7 @@ void UpdateCatchupValue(void) {
             lbl_8042F8A8.active = lbl_8042F8A8.dist < 1000.0f;
         }
     }
-    if (fn_8013BC70(&dist)) {
+    if (GetCatchupDistance(&dist)) {
         f32 t = (dist - lbl_8042F8B8.begin) / ((lbl_8042F8B8.begin + lbl_8042F8B8.effect) - lbl_8042F8B8.begin);
         lbl_8042F8A8.speed = LerpT(MaxF(MinF(1.0f, t), 0.0f), 1.0f, lbl_8042F8B8.speed);
     } else {
@@ -128,19 +128,19 @@ void CalculateCatchupValues(s32 n) {
     lbl_8042F8B8.speed = lbl_8042F8B8.speed < 1.0f ? lbl_8042F8B8.speed : 1.0f;
 }
 
-void fn_8013BC34(void) {
+void ResetCatchupState(void) {
     lbl_8042F8A8.speed = 1.0f;
     lbl_8055E174 = 0;
     lbl_8042F8A8.active = 0;
 }
 
-void fn_8013BC54(void) {
+void TickCatchup(void) {
     if ((++lbl_8055E174 & 7) == 0) {
         UpdateCatchupValue();
     }
 }
 
-int fn_8013BC70(f32* dist) {
+int GetCatchupDistance(f32* dist) {
     *dist = lbl_8042F8A8.dist;
     return lbl_8042F8A8.active;
 }

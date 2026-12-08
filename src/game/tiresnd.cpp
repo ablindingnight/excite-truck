@@ -47,7 +47,7 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 TireVoice* Create3DSound(const char* name, int flags, void* a, void* b);
-RoadSound* fn_8020CA3C(char* car);
+RoadSound* CreateRoadSound(char* car);
 }
 
 class TireSound {
@@ -58,7 +58,7 @@ public:
         if (squeal) {
             squeal->unk10 = ((CarBody*)this->car)->index;
         }
-        road = fn_8020CA3C(car);
+        road = CreateRoadSound(car);
     }
     virtual ~TireSound(void);
     virtual void Update(void);
@@ -70,7 +70,7 @@ public:
 
 ModuleTag lbl_8055EDC0;
 
-extern "C" TireSound* fn_80209D4C(char* car) { return new ("tiresnd") TireSound(car); }
+extern "C" TireSound* CreateTireSound(char* car) { return new ("tiresnd") TireSound(car); }
 
 TireSound::~TireSound(void) {
     if (squeal) {

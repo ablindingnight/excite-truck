@@ -50,19 +50,19 @@ struct CarTypeMap {
     s32 f8;
 };
 
-extern "C" CarTypeMap* fn_801E8EA4(int type);
-extern "C" void fn_801E9DC4(void* p);
+extern "C" CarTypeMap* FindCarTypeMap(int type);
+extern "C" void ResetGroundHint(void* p);
 
 // What a car model is built from (game/racer.h; 0x11C). Its constructor is inline here:
-// retail's fn_801E8F10 builds `Racer r(*d, i)` at sp+0x8. Its CarDef copy has every byte load hoisted above the
+// retail's CreateRaceCars builds `Racer r(*d, i)` at sp+0x8. Its CarDef copy has every byte load hoisted above the
 // stores (one 4-byte spill slot per byte, frame 592): that happens because the setup comes in through a CONST
 // formal (FACTS: const formals are their own alias class, so loads are not held behind the stores into r).
 inline Racer::Racer(const CarDef& d, int i) : def(d), index(i) {
-    CarTypeMap* m = fn_801E8EA4(d.type);
+    CarTypeMap* m = FindCarTypeMap(d.type);
     model = m->f8;
     tag = m->tag;
     memset(zero, 0, sizeof(zero));
-    fn_801E9DC4(zero + 0x40);
+    ResetGroundHint(zero + 0x40);
 }
 
 class WheelAnim : public AnimObj {
@@ -130,158 +130,158 @@ int sprintf(char* s, const char* fmt, ...);
 int strcmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
 char* strstr(const char* s, const char* t);
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
-void fn_802E30C8(const char* fmt, ...);
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
-s32 fn_802E2C20(void);  // milliseconds
-s64 fn_802E2C9C(void);  // OSGetTime
+s32 GetMilliseconds(void);  // milliseconds
+s64 GetMicroseconds(void);  // OSGetTime
 void fn_80127464(void);
 void fn_80206464(int a);
 void fn_8020646C(int i, int a);
-void fn_8012E81C(const char* name);
-void fn_80287AF0(int a);
+void WaitForResourceSet(const char* name);
+void DrawEfxSystems(int a);
 void fn_801FA550(void);
-void fn_802D6C54(int i, f32 v);
+void SetMorphWeight(int i, f32 v);
 BOOL fn_801B89F8(void);
 void fn_801EBD18(int view);
 void fn_8026A298(int view);
 void fn_8026A2B0(int view);
 int fn_8026A2C8(void);
 u8* GetCarInfo(int i);
-void fn_8026A248(int player, int view);
+void SetCameraNextTarget(int player, int view);
 void mrModelUnload(s32 h);
-s32 fn_802C6FC0(const char* file, int a, int b);
-void fn_80204460(void);
-void fn_801EA2E8(void);
-void fn_801EEFC8(void);
+s32 mrModelLoad(const char* file, int a, int b);
+void InitTuneDash(void);
+void ResetCameraProjection(void);
+void ClearEventHandlers(void);
 void InitializeDifficulty(void);
 void LoadEnvironmentMaps(int a);
 void fn_801EFF4C(void);
 void InitializeCarManager(void);
-void fn_801AEF28(RaceSetup* s);
-void fn_80176460(s32* ev, RaceSetup* s, StartOpts* o);
+void BeginRaceResults(RaceSetup* s);
+void BeginPhysicsInit(s32* ev, RaceSetup* s, StartOpts* o);
 void fn_8000D7F0(RaceSetup* s);
 void fn_801EA1D8(void);
-void fn_80287780(RaceSetup* s);
-void fn_801F4CD8(void);
-void fn_801EA31C(s32* ev);
+void InitEfxSystems(RaceSetup* s);
+void InitFabricManagers(void);
+void InitRaceCameraProjection(s32* ev);
 void fn_801EA394(void);
 void fn_801FFB6C(void);
 }  // extern "C"
-void fn_8000A868(void);
+void WaitForTrackResources(void);
 extern "C" {
 void InitializeArenaMaster(RaceSetup* s);
 void fn_80136764(void);
 void InitializeRaceGrid(RaceSetup* s);
-void fn_801F9E04(RaceSetup* s);
+void InitTrackObjects(RaceSetup* s);
 void fn_80265D8C(RaceSetup* s);
 void fn_801DCE0C(int a);
 void fn_801FC8DC(RaceSetup* s);
 void LoadEventTable(EventInfo* ev);
 void fn_801FA298(RaceSetup* s);
 void fn_801EC11C(void);
-void fn_80287800(RaceSetup* s);
-void fn_80176614(void);
-void fn_8027AA50(void);
-void fn_801FA9AC(void);
+void LoadAllEffects(RaceSetup* s);
+void FinishPhysicsInit(void);
+void AssignRivalCars(void);
+void LoadTrackObjectVolumes(void);
 void fn_801EEE38(void);
 void fn_802C6C30(void);
 void fn_801EA38C(void);
-void fn_802023D4(void);
+void InitTerrainChunks(void);
 void fn_8000D878(void);
 void fn_802C2C60(int a);
 void fn_802C8218(int a);
 void fn_80203FEC(void);
 void fn_802ECC18(int a);
 void fn_80203FE8(void);
-void fn_802025D8(void);
+void FreeTerChunks(void);
 void fn_802C2C6C(void);
 void fn_801EA390(void);
-void fn_801766C4(void);
+void EndPhysics(void);
 void ExecuteEffectFunctions(void);
-void fn_8013490C(void);
+void FreeAIRaceData(void);
 void fn_80265D90(void);
-void fn_801F4D64(void);
-void fn_801F9F08(void);
+void FreeFabricManagers(void);
+void ShutdownTrackObjects(void);
 void ResetRaceState(void);
 void fn_801DCE10(void);
-void fn_801AF598(void);
-void fn_801EA56C(void);
-void fn_801EA3B8(void);
+void EndRaceResults(void);
+void FreeCarInfo(void);
+void ResetSkyAndFog(void);
 void fn_801FFB70(void);
-void fn_801EFF70(void);
-void fn_80203DC8(void);
+void FreeWheelMods(void);
+void FreeEnvMaps(void);
 void fn_802C7A00(void);
 void fn_801FC900(void);
-void fn_802877D0(void);
+void ShutdownEfxSystems(void);
 void fn_8000D7F4(RaceSetup* s);
 void fn_80136768(void);
-void fn_801765B8(void);
-void fn_80205208(void);
+void ShutdownPhysics(void);
+void FreeDifficulty(void);
 void fn_801EF184(void);
 void fn_801EA318(void);
 void fn_801EA1DC(void);
 void fn_8013A074(void);
-void fn_8020449C(void);
+void FreeTuneDash(void);
 void fn_802E3D00(void);
 WorldState* PhysicsGetStatePacked(void);
 int GetHumanPlayerCount(void);
-void fn_801EA9DC(int i, u8* racer);
+void SetCarParamsAndOrder(int i, u8* racer);
 void fn_80176BA8(void);
 void fn_80287974(void);
 void fn_8028797C(void);
 void fn_801EA400(void);
-void fn_801EF0AC(u8* buf);
-void fn_801FA2C4(void);
+void DispatchEventQueue(u8* buf);
+void UpdateTrackAnimsAndSounds(void);
 void fn_801F4DC4(void);
 void fn_80202AD4(u8* p);
-void fn_80202924(void);
+void UpdateTerrainChunkStreaming(void);
 void fn_80134994(void);
 void fn_8000D7FC(void);
-void fn_802A4CA8(void);
-void fn_802C276C(void);
-void fn_80203E88(ViewState* v, u8* p, BOOL single);
+void ApplyWeatherFog(void);
+void RenderSwlMap(void);
+void UpdateEnvMaps(ViewState* v, u8* p, BOOL single);
 void fn_8001A1F0(void);
 void fn_802C87B4(s32 x, s32 y, s32 w, s32 h);
-void fn_802CC73C(BOOL a);
-void fn_8020625C(void);
-void fn_8029227C(void);
-void fn_802A4D08(void);
+void SetTextureCacheEnabled(BOOL a);
+void DrawSplitScreenOverlay(void);
+void DrawSunAndFlares(void);
+void DrawWeatherEffects(void);
 void fn_802DB2A4(void);
-void fn_802DD754(void);
+void DrawGlare(void);
 void fn_802A4D00(void);
 void fn_80287978(void);
-void fn_802C8638(ViewState* s);
+void SetRenderCamera(ViewState* s);
 void fn_802C2C64(int view, f32 a);
 void fn_801EA404(ViewState* s, int a);
 void fn_80203EC0(void);
-void fn_802C7A44(void);
-void fn_802C7A50(void);
+void BeginModelQueue(void);
+void DrawAllTexPriorities(void);
 void fn_802C7AD4(void);
 void fn_801FA618(void);
-void fn_802BF508(void);
+void DrawWater(void);
 void UpdateBoatTransforms(void);
 void fn_802B0254(void);
-void fn_802B0218(void);
+void DrawGroundPlacers(void);
 void fn_80203EF4(void);
 void fn_80203EC4(void);
 void fn_80287A6C(int a);
 void fn_80297984(void);
-void fn_802889F0(void);
-void fn_80287914(void);
-void fn_801FA1D4(void);
+void ResetSmoke(void);
+void ResetCarEffects(void);
+void ResetTrackObjects(void);
 void fn_802C1A08(void);
 f32 fn_80203FE0(void);
 void fn_802C7D54(s32 h, f32 (*m)[3], int mode, f32 a, f32 b, f32 c);
-ValueTable* fn_80131808(const char* file);
-void fn_80131818(ValueTable* t);
+ValueTable* LoadValueTable(const char* file);
+void FreeValueTable(ValueTable* t);
 f32 fn_801DCF48(int a, f32 x, f32 z);
-void fn_801345D8(char* buf, int n, const char* fmt, ...);
-void fn_801FA8E0(BoxShape* w, WMtx* m, int a);
+void SafeSprintf(char* buf, int n, const char* fmt, ...);
+void AddSolObj(BoxShape* w, WMtx* m, int a);
 }
 
-extern s32 lbl_8055CFF0;
-extern s32 lbl_8055CFF4;
+extern s32 gScreenWidth;
+extern s32 gScreenHeight;
 extern char lbl_80339BA0[];
 extern char lbl_80339CB4[];
 extern char lbl_80339CFC[];
@@ -313,47 +313,47 @@ void (*lbl_8055EB24)(void);
 f32 lbl_8055EB28;
 s32 lbl_8055EB2C;  // views
 s32 lbl_8055EB30;  // players
-s32 lbl_8055EB34;  // world objects
+s32 gWorldObjectCount;  // world objects
 s32 lbl_8055EB38;  // animated objects
-WObj** lbl_8055EB3C;
-AnimObj** lbl_8055EB40;
+WObj** gWorldObjects;
+AnimObj** gWorldAnimObjects;
 
 s32 lbl_80487CE0[4];
 s32 lbl_80487CF0[4];
 ViewState lbl_80487D00[4];
 RaceSetup lbl_80487DE0;
 f32 lbl_804881D8[4];  // wind direction and strength
-char lbl_804881E8[0x40];
+char gCreateCarTimerLabel[0x40];
 
 s32 lbl_8055AF08 = 4;
-s32 lbl_8055AF0C = -1;  // the view being drawn
+s32 gDrawnViewIndex = -1;  // the view being drawn
 s32 lbl_8055AF10 = -1;
 
 extern "C" {
 
 void WorldBeginCommon(RaceSetup* s);
-void fn_801E7C28(RaceSetup* s);
+void WorldEndCommon(RaceSetup* s);
 void fn_801E83D4(void);
-void fn_801E8410(void);
-int fn_801E866C(int view);
-void fn_801E87D4(AnimObj* o);
-void fn_801E89FC(void);
-void fn_801E8A84(void);
-void fn_801E8CE4(void);
-void fn_801E8D48(void);
-void fn_801E8DD4(void);
-void fn_801E8E38(void);
-void fn_801E8F10(const RaceSetup* s);
+void DrawWorldView(void);
+int GetViewCar(int view);
+void RegisterAnimObj(AnimObj* o);
+void InitRandomWind(void);
+void UpdateWind(void);
+void ResetWorldState(void);
+void CreateWheelAnim(void);
+void AddPanelAnimPoint(void);
+void CreateMutableWob(void);
+void CreateRaceCars(const RaceSetup* s);
 void fn_801E9564(RaceSetup* s);
 void fn_801E95DC(void);
-void fn_801E96D8(RaceSetup* s);
+void LoadRaceWalls(RaceSetup* s);
 void fn_801E9BE4(void);
-void fn_801E88B4(s32* x, s32* y, s32* w, s32* h, int view);
-void fn_801E8148(void);
-f32 fn_801E7E18(void);
+void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view);
+void DrawWorldObjects(void);
+f32 GetWorldTime(void);
 f32 fn_801E8854(int view);
 
-void fn_801E78D8(RaceSetup* s) {
+void AssignPlayerCarIndices(RaceSetup* s) {
     int n = GetNumPlayers();
     int i;
     fn_80206464(n);
@@ -377,15 +377,15 @@ void fn_801E797C(void) { fn_80206464(0); }
 void WorldBeginCommon(RaceSetup* s) {
     s32 t0;
     StartOpts o;
-    fn_801E78D8(s);
-    t0 = fn_802E2C20();
-    fn_8012E81C("race.res");
+    AssignPlayerCarIndices(s);
+    t0 = GetMilliseconds();
+    WaitForResourceSet("race.res");
     memcpy(&lbl_80487DE0, s, sizeof(RaceSetup));
     lbl_8055EB12 = 1;
     lbl_8055EB30 = GetNumPlayers();
     lbl_8055EB2C = -1;
     LoadTimerMark("foo", 500.0f);
-    fn_80204460();
+    InitTuneDash();
     fn_80127464();
     lbl_8055EB0C = -1;
     lbl_8055EB04 = 0;
@@ -396,17 +396,17 @@ void WorldBeginCommon(RaceSetup* s) {
     lbl_80487CF0[1] = 0;
     lbl_80487CF0[2] = 0;
     lbl_80487CF0[3] = 0;
-    fn_801E89FC();
+    InitRandomWind();
     lbl_8055EB10 = 1;
     fn_80127464();
-    fn_801EA2E8();
-    lbl_8055EB3C = new ("world:objects[]") WObj*[720];
-    lbl_8055EB40 = new ("world:wobjects[]") AnimObj*[720];
+    ResetCameraProjection();
+    gWorldObjects = new ("world:objects[]") WObj*[720];
+    gWorldAnimObjects = new ("world:wobjects[]") AnimObj*[720];
     lbl_8055EB38 = 0;
-    lbl_8055EB34 = 0;
+    gWorldObjectCount = 0;
     lbl_8055EB08 = 1;
     LoadTimerMark("bar", 200.0f);
-    fn_801EEFC8();
+    ClearEventHandlers();
     memset(&o, 0, sizeof(o));
     o.f0 = s->cars.count;
     fn_80127464();
@@ -414,23 +414,23 @@ void WorldBeginCommon(RaceSetup* s) {
     LoadEnvironmentMaps(2);
     fn_801EFF4C();
     InitializeCarManager();
-    fn_801AEF28(s);
+    BeginRaceResults(s);
     fn_80127464();
-    fn_80176460(&s->opts.event, s, &o);
+    BeginPhysicsInit(&s->opts.event, s, &o);
     if (!lbl_8055EB11) {
         fn_8000D7F0(s);
     }
     fn_801EA1D8();
-    fn_80287780(s);
-    fn_801F4CD8();
-    fn_801EA31C(&s->opts.event);
+    InitEfxSystems(s);
+    InitFabricManagers();
+    InitRaceCameraProjection(&s->opts.event);
     fn_801EA394();
     fn_801FFB6C();
-    fn_8000A868();
+    WaitForTrackResources();
     InitializeArenaMaster(s);
     fn_80136764();
     InitializeRaceGrid(s);
-    fn_801F9E04(s);
+    InitTrackObjects(s);
     fn_80265D8C(s);
     LoadTimerMark("load track", 500.0f);
     fn_801DCE0C(0);
@@ -438,16 +438,16 @@ void WorldBeginCommon(RaceSetup* s) {
     LoadEventTable(GetEvent(s->opts.event));
     fn_80127464();
     fn_801FA298(s);
-    fn_801E96D8(s);
+    LoadRaceWalls(s);
     fn_801EC11C();
     fn_801E9564(s);
     fn_80127464();
-    fn_80287800(s);
+    LoadAllEffects(s);
     fn_80127464();
-    fn_80176614();
+    FinishPhysicsInit();
     fn_80127464();
-    fn_8027AA50();
-    fn_801FA9AC();
+    AssignRivalCars();
+    LoadTrackObjectVolumes();
     fn_80127464();
     fn_801EEE38();
     fn_802C6C30();
@@ -455,7 +455,7 @@ void WorldBeginCommon(RaceSetup* s) {
     LoadTimerMark("Textures", 1000.0f);
     fn_801EA38C();
     fn_80127464();
-    fn_802023D4();
+    InitTerrainChunks();
     fn_80127464();
     ((void (*)(const char*, int))LoadTimerEnd)("-WorldBeginCommon", 1);  // retail passes a second argument (1)
     fn_8000D878();
@@ -463,7 +463,7 @@ void WorldBeginCommon(RaceSetup* s) {
     fn_802C8218(0);
     fn_80203FEC();
     fn_80127464();
-    fn_802E30C8("WorldBeginCommon: %d msec", fn_802E2C20() - t0);
+    DebugPrint("WorldBeginCommon: %d msec", GetMilliseconds() - t0);
     fn_802ECC18(1);
     fn_80127464();
 }
@@ -473,83 +473,83 @@ void fn_801E7C1C(RaceSetup* s) {
     WorldBeginCommon(s);
 }
 
-void fn_801E7C28(RaceSetup* s) {
+void WorldEndCommon(RaceSetup* s) {
     int i;
     fn_802ECC18(0);
     fn_801E797C();
     fn_80203FE8();
-    fn_802025D8();
+    FreeTerChunks();
     fn_802C2C6C();
     LoadTimerBegin("WorldEndCommon", 1, 1, 8500.0f);
     fn_801EA390();
     LoadTimerMark("PhysicsStop", 100.0f);
-    fn_801766C4();
+    EndPhysics();
     LoadTimerMark("EfxEnd", 100.0f);
     ExecuteEffectFunctions();
-    fn_8013490C();
+    FreeAIRaceData();
     fn_80265D90();
-    fn_801F4D64();
+    FreeFabricManagers();
     fn_801E9BE4();
-    fn_801F9F08();
+    ShutdownTrackObjects();
     ResetRaceState();
-    for (i = 0; i < lbl_8055EB34; i++) {
-        delete lbl_8055EB3C[i];
+    for (i = 0; i < gWorldObjectCount; i++) {
+        delete gWorldObjects[i];
     }
-    delete[] lbl_8055EB3C;
-    lbl_8055EB3C = 0;
+    delete[] gWorldObjects;
+    gWorldObjects = 0;
     LoadTimerMark("del wobject", 100.0f);
-    delete[] lbl_8055EB40;
-    lbl_8055EB40 = 0;
+    delete[] gWorldAnimObjects;
+    gWorldAnimObjects = 0;
     fn_801DCE10();
     lbl_8055EB38 = 0;
-    lbl_8055EB34 = 0;
+    gWorldObjectCount = 0;
     lbl_8055EB20 = 0;
     lbl_8055EB04 = 0;
     lbl_8055EB12 = 0;
     lbl_8055EB30 = 0;
     LoadTimerMark("ghost save", 100.0f);
-    fn_801AF598();
-    fn_801EA56C();
-    fn_801EA3B8();
+    EndRaceResults();
+    FreeCarInfo();
+    ResetSkyAndFog();
     fn_801FFB70();
-    fn_801EFF70();
-    fn_80203DC8();
+    FreeWheelMods();
+    FreeEnvMaps();
     fn_802C7A00();
     fn_801FC900();
-    fn_802877D0();
+    ShutdownEfxSystems();
     if (!lbl_8055EB11) {
         fn_8000D7F4(s);
     }
     fn_80136768();
     LoadTimerMark("+physics end", 100.0f);
-    fn_801765B8();
-    fn_80205208();
+    ShutdownPhysics();
+    FreeDifficulty();
     LoadTimerMark("PhysicsEnd", 500.0f);
     fn_801EF184();
     fn_801EA318();
     fn_801EA1DC();
     lbl_8055EB10 = 0;
     fn_8013A074();
-    fn_8020449C();
+    FreeTuneDash();
     fn_802E3D00();
     fn_8000D878();
 }
 
-void fn_801E7DEC(RaceSetup* s) { fn_801E7C28(s); }
+void fn_801E7DEC(RaceSetup* s) { WorldEndCommon(s); }
 
 s32 fn_801E7DF0(int i) { return lbl_80487CF0[i]; }
 
 void fn_801E7E04(int i, s32 v) { lbl_80487CF0[i] = v; }
 
-f32 fn_801E7E18(void) { return lbl_8055EB04->time; }
+f32 GetWorldTime(void) { return lbl_8055EB04->time; }
 
-f32 fn_801E7E24(void) { return lbl_8055EB14; }
+f32 GetWorldFrameTime(void) { return lbl_8055EB14; }
 
 s32 fn_801E7E2C(void) { return -1; }
 
 WorldState* fn_801E7E34(void) { return lbl_8055EB04; }
 
-RaceProgress* fn_801E7E3C(void) { return &lbl_8055EB04->progress; }
+RaceProgress* GetRaceProgress(void) { return &lbl_8055EB04->progress; }
 
 // Private traversal state: actual source byte position and saved destination.
 // No padding, spare field, cached world root or synthetic status.
@@ -575,11 +575,11 @@ static inline void SaveNextWorldView(WorldViewCopyCursor& cursor) {
 
 
 
-void fn_801E7E48(void) {
+void UpdateWorld(void) {
     WorldState* w;
     s64 start;
     int i;
-    start = fn_802E2C9C();
+    start = GetMicroseconds();
     w = PhysicsGetStatePacked();
     lbl_8055EB14 = MaxF(DMax(MinFRev(w->time - lbl_8055EB18, 0.5f), -0.5f), 0.0f);
     lbl_8055EB18 = w->time;
@@ -598,80 +598,80 @@ void fn_801E7E48(void) {
     }
     if (lbl_8055EB0C != lbl_8055EB04->f398) {
         lbl_8055EB0C = lbl_8055EB04->f398;
-        fn_801E8CE4();
+        ResetWorldState();
     }
     for (i = 0; i < lbl_8055EB38; i++) {
-        lbl_8055EB40[i]->Update(w->anim);
+        gWorldAnimObjects[i]->Update(w->anim);
     }
     for (i = 0; i < GetHumanPlayerCount(); i++) {
-        fn_801EA9DC(i, lbl_8055EB04->racers[i]);
+        SetCarParamsAndOrder(i, lbl_8055EB04->racers[i]);
     }
     fn_80176BA8();
     fn_80287974();
     fn_8028797C();
     fn_801EA400();
-    fn_801EF0AC(w->bufEE0);
-    fn_801EF0AC(w->buf1EE4);
-    fn_801E8A84();
-    fn_801FA2C4();
+    DispatchEventQueue(w->bufEE0);
+    DispatchEventQueue(w->buf1EE4);
+    UpdateWind();
+    UpdateTrackAnimsAndSounds();
     fn_801F4DC4();
-    for (i = 0; i < lbl_8055EB34; i++) {
-        lbl_8055EB3C[i]->Update();
+    for (i = 0; i < gWorldObjectCount; i++) {
+        gWorldObjects[i]->Update();
     }
     if (lbl_8055EB2C == 1) {
-        fn_80202AD4((u8*)&GetPlayer(fn_801E866C(0))->frame.origin);
+        fn_80202AD4((u8*)&GetPlayer(GetViewCar(0))->frame.origin);
     }
-    fn_80202924();
+    UpdateTerrainChunkStreaming();
     fn_80134994();
     fn_8000D7FC();
-    lbl_8055EB28 = (s32)(fn_802E2C9C() - start) / 1000.0f;
+    lbl_8055EB28 = (s32)(GetMicroseconds() - start) / 1000.0f;
 }
 
-void fn_801E8148(void) {
+void DrawWorldObjects(void) {
     int i;
-    for (i = 0; i < lbl_8055EB34; i++) {
-        lbl_8055EB3C[i]->Draw();
+    for (i = 0; i < gWorldObjectCount; i++) {
+        gWorldObjects[i]->Draw();
     }
-    fn_80287AF0(0);
+    DrawEfxSystems(0);
     fn_801FA550();
 }
 
-void fn_801E81B8(int unused, void (*cb)(void)) {
+void DrawWorld(int unused, void (*cb)(void)) {
     int i;
-    fn_802E2C9C();
+    GetMicroseconds();
     lbl_8055EB1C++;
-    fn_802A4CA8();
-    fn_802C276C();
-    fn_80203E88(lbl_80487D00, (u8*)&GetPlayer(fn_801E866C(0))->frame.origin, lbl_8055EB2C == 1);
+    ApplyWeatherFog();
+    RenderSwlMap();
+    UpdateEnvMaps(lbl_80487D00, (u8*)&GetPlayer(GetViewCar(0))->frame.origin, lbl_8055EB2C == 1);
     fn_8001A1F0();
     fn_801EA394();
-    fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
-    fn_802CC73C(lbl_8055EB2C <= 2);
+    fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+    SetTextureCacheEnabled(lbl_8055EB2C <= 2);
     for (i = 0; i < lbl_8055EB2C; i++) {
-        lbl_8055AF0C = i;
+        gDrawnViewIndex = i;
         fn_801E83D4();
     }
     for (i = 0; i < lbl_8055EB2C; i++) {
-        lbl_8055AF0C = i;
-        fn_801E8410();
+        gDrawnViewIndex = i;
+        DrawWorldView();
     }
-    fn_802CC73C(1);
-    lbl_8055AF0C = -1;
+    SetTextureCacheEnabled(1);
+    gDrawnViewIndex = -1;
     if (!fn_801B89F8() && lbl_8055EB2C > 1) {
         s32 x, y, w, h;
-        fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
-        fn_801E88B4(&x, &y, &w, &h, 1);
-        fn_8020625C();
+        fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
+        GetViewRect(&x, &y, &w, &h, 1);
+        DrawSplitScreenOverlay();
     }
     if (lbl_8055EB2C == 1) {
         f32 k;
-        fn_8029227C();
-        fn_802A4D08();
+        DrawSunAndFlares();
+        DrawWeatherEffects();
         k = OptPaTest() ? 0.5f : lbl_8055EB04->views[0].f58;
         if (k > 0.1f) {
             fn_802DB2A4();
         }
-        fn_802DD754();
+        DrawGlare();
     }
     fn_802A4D00();
     fn_80287978();
@@ -683,35 +683,35 @@ void fn_801E81B8(int unused, void (*cb)(void)) {
 void fn_801E837C(void) {
     int i;
     for (i = 0; i < 75; i++) {
-        fn_802D6C54(i, lbl_8055EB04->fDB4[i]);
+        SetMorphWeight(i, lbl_8055EB04->fDB4[i]);
     }
 }
 
 void fn_801E83D4(void) {
-    if (!fn_801B89F8() || lbl_8055AF0C == 0) {
-        fn_801EBD18(lbl_8055AF0C);
+    if (!fn_801B89F8() || gDrawnViewIndex == 0) {
+        fn_801EBD18(gDrawnViewIndex);
     }
 }
 
-void fn_801E8410(void) {
+void DrawWorldView(void) {
     fn_801E837C();
-    if (!fn_801B89F8() || lbl_8055AF0C == 0) {
-        ViewState* s = &lbl_80487D00[lbl_8055AF0C];
+    if (!fn_801B89F8() || gDrawnViewIndex == 0) {
+        ViewState* s = &lbl_80487D00[gDrawnViewIndex];
         s32 x = 0;
         s32 y = 0;
-        s32 w = lbl_8055CFF0;
-        s32 h = lbl_8055CFF4;
+        s32 w = gScreenWidth;
+        s32 h = gScreenHeight;
         if (!fn_801B89F8()) {
-            fn_801E88B4(&x, &y, &w, &h, lbl_8055AF0C);
+            GetViewRect(&x, &y, &w, &h, gDrawnViewIndex);
         }
         fn_802C87B4(x, y, w, h);
-        fn_802C8638(s);
-        fn_802C2C64(lbl_8055AF0C, fn_801E8854(-1));
+        SetRenderCamera(s);
+        fn_802C2C64(gDrawnViewIndex, fn_801E8854(-1));
         fn_801EA404(s, 0);
         fn_80203EC0();
-        fn_802C7A44();
-        fn_801E8148();
-        fn_802C7A50();
+        BeginModelQueue();
+        DrawWorldObjects();
+        DrawAllTexPriorities();
         fn_802C7AD4();
         fn_801FA618();
         {
@@ -724,58 +724,58 @@ void fn_801E8410(void) {
                 }
             }
         }
-        fn_802BF508();
+        DrawWater();
         UpdateBoatTransforms();
         fn_802B0254();
-        fn_802B0218();
+        DrawGroundPlacers();
         fn_80203EF4();
         fn_80203EC4();
         fn_80287A6C(0);
         fn_801E95DC();
-        for (int i = 0; i < lbl_8055EB34; i++) {
-            lbl_8055EB3C[i]->PostDraw();
+        for (int i = 0; i < gWorldObjectCount; i++) {
+            gWorldObjects[i]->PostDraw();
         }
     }
 }
 
 s32 fn_801E85A4(void) { return lbl_8055EB2C; }
 
-s32 fn_801E85AC(void) { return lbl_8055EB30; }
+s32 GetWorldNumPlayers(void) { return lbl_8055EB30; }
 
-s32 fn_801E85B4(void) { return lbl_8055AF0C; }
+s32 GetCurrentViewIndex(void) { return gDrawnViewIndex; }
 
 void fn_801E85BC(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     fn_8026A298(view);
 }
 
 void fn_801E85CC(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     fn_8026A2B0(view);
 }
 
-void fn_801E85DC(int view) {
+void SelectNextViewCar(int view) {
     int i;
     int start;
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
-    i = fn_801E866C(view);
+    i = GetViewCar(view);
     start = i;
     do {
         i++;
         i %= fn_8026A2C8();
     } while (!*GetCarInfo(i) && i != start);
-    fn_8026A248(i, view);
+    SetCameraNextTarget(i, view);
 }
 
-int fn_801E866C(int view) {
+int GetViewCar(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return lbl_8055EB04->views[view].player;
 }
@@ -796,59 +796,59 @@ int fn_801E868C(int view, s32* w, s32* h) {
 
 void fn_801E86E8(int player, int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
-    fn_8026A248(player, view);
+    SetCameraNextTarget(player, view);
 }
 
-s32 fn_801E86F8(int view) {
+s32 GetViewTargetCar(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return lbl_8055EB04->cams[view];
 }
 
-ViewState* fn_801E8718(int view) {
+ViewState* GetViewCamera(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return &lbl_80487D00[view];
 }
 
 f32 fn_801E8738(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return lbl_8055EB04->views[view].fov;
 }
 
-int fn_801E8758(int view) {
+int DidViewCut(int view) {
     ViewState* s;
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     s = &lbl_80487D00[view];
     return (s->flags & 0x10) || ((s->flags ^ s->prev) & 0x20);
 }
 
-RaceSetup* fn_801E879C(void) { return &lbl_80487DE0; }
+RaceSetup* GetWorldRaceSetup(void) { return &lbl_80487DE0; }
 
 RaceOpts* fn_801E87A8(void) { return &lbl_80487DE0.opts; }
 
-void fn_801E87B8(WObj* o) { lbl_8055EB3C[lbl_8055EB34++] = o; }
+void AddWorldObject(WObj* o) { gWorldObjects[gWorldObjectCount++] = o; }
 
-void fn_801E87D4(AnimObj* o) {
-    fn_801E87B8((WObj*)o);
-    lbl_8055EB40[lbl_8055EB38++] = o;
+void RegisterAnimObj(AnimObj* o) {
+    AddWorldObject((WObj*)o);
+    gWorldAnimObjects[lbl_8055EB38++] = o;
 }
 
-void fn_801E8818(void (*f)(void)) { lbl_8055EB24 = f; }
+void SetWorldCallback(void (*f)(void)) { lbl_8055EB24 = f; }
 
-void fn_801E8820(void) { lbl_8055EB24 = 0; }
+void ClearWorldCallback(void) { lbl_8055EB24 = 0; }
 
 void fn_801E882C(void) { lbl_8055EB08 = 1; }
 
-s32 fn_801E8838(void) {
+s32 GetWorldFadeAlpha(void) {
     if (lbl_8055EB04) {
         return lbl_8055EB04->menuState;
     }
@@ -857,29 +857,29 @@ s32 fn_801E8838(void) {
 
 f32 fn_801E8854(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return lbl_8055EB04->views[view].f54;
 }
 
-f32 fn_801E8874(int view) {
+f32 GetViewNearPlane(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return lbl_8055EB04->views[view].f4C;
 }
 
 f32 fn_801E8894(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return lbl_8055EB04->views[view].f50;
 }
 
-void fn_801E88B4(s32* x, s32* y, s32* w, s32* h, int view) {
+void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view) {
     WView* v;
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     v = &lbl_8055EB04->views[view];
     *x = v->vx;
@@ -888,11 +888,11 @@ void fn_801E88B4(s32* x, s32* y, s32* w, s32* h, int view) {
     *h = v->vh;
 }
 
-f32 fn_801E88F0(int view) {
+f32 GetViewAspectScale(int view) {
     Float4 k;
     int n;
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     k = lbl_802F99F8;
     n = lbl_8055EB2C - 1;
@@ -901,28 +901,28 @@ f32 fn_801E88F0(int view) {
 
 u32 fn_801E8954(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return lbl_80487D00[view].flags & 1;
 }
 
 u32 fn_801E897C(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return (lbl_80487D00[view].flags >> 1) & 1;
 }
 
 u32 fn_801E89A4(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return (lbl_8055EB04->views[view].flags >> 2) & 1;
 }
 
 u32 fn_801E89C8(int view) {
     if (view < 0) {
-        view = lbl_8055AF0C;
+        view = gDrawnViewIndex;
     }
     return (lbl_8055EB04->views[view].flags >> 3) & 1;
 }
@@ -931,22 +931,22 @@ s32 fn_801E89EC(void) { return lbl_8055AF08; }
 
 void fn_801E89F4(s32 v) { lbl_8055AF08 = v; }
 
-void fn_801E89FC(void) {
-    lbl_804881D8[0] = fn_80129DC4(0, -1.0f, 1.0f);
-    lbl_804881D8[1] = fn_80129DC4(0, -0.33f, 0.33f);
-    lbl_804881D8[2] = fn_80129DC4(0, -1.0f, 1.0f);
+void InitRandomWind(void) {
+    lbl_804881D8[0] = GetRandomFloatInRange(0, -1.0f, 1.0f);
+    lbl_804881D8[1] = GetRandomFloatInRange(0, -0.33f, 0.33f);
+    lbl_804881D8[2] = GetRandomFloatInRange(0, -1.0f, 1.0f);
     PSVECNormalize((const Vec*)((ValVec3*)lbl_804881D8), (Vec*)((ValVec3*)lbl_804881D8));
-    lbl_804881D8[3] = fn_80129DC4(0, 0.0f, 3.0f);
+    lbl_804881D8[3] = GetRandomFloatInRange(0, 0.0f, 3.0f);
 }
 
 static inline f32 WindHalf(f32 half, f32 delta) { return delta * half; }
 
 static inline f32 Sign(f32 x) { return x > 0.0f ? 1.0f : -1.0f; }
 
-void fn_801E8A84(void) {
-    lbl_804881D8[0] += fn_80129DC4(0, -0.05f, 0.05f);
-    lbl_804881D8[1] += fn_80129DC4(0, -0.05f, 0.05f);
-    lbl_804881D8[2] += fn_80129DC4(0, -0.05f, 0.05f);
+void UpdateWind(void) {
+    lbl_804881D8[0] += GetRandomFloatInRange(0, -0.05f, 0.05f);
+    lbl_804881D8[1] += GetRandomFloatInRange(0, -0.05f, 0.05f);
+    lbl_804881D8[2] += GetRandomFloatInRange(0, -0.05f, 0.05f);
     if (lbl_804881D8[1] > 0.33f) {
         f32 e = WindHalf(0.5f, (lbl_804881D8[1] - 0.33f));
         lbl_804881D8[0] += e * Sign(lbl_804881D8[0]);
@@ -959,37 +959,37 @@ void fn_801E8A84(void) {
         lbl_804881D8[2] += e * Sign(lbl_804881D8[2]);
     }
     PSVECNormalize((const Vec*)((ValVec3*)lbl_804881D8), (Vec*)((ValVec3*)lbl_804881D8));
-    lbl_804881D8[3] = MaxF(MinFRev(lbl_804881D8[3] + fn_80129DC4(0, -0.2f, 0.2f), 3.0f), 0.0f);
+    lbl_804881D8[3] = MaxF(MinFRev(lbl_804881D8[3] + GetRandomFloatInRange(0, -0.2f, 0.2f), 3.0f), 0.0f);
 }
 
-void fn_801E8C84(ValVec3* out) {
+void GetWindVelocity(ValVec3* out) {
     f32 k = lbl_804881D8[3];
     out->x = lbl_804881D8[0] * k;
     out->y = lbl_804881D8[1] * k;
     out->z = lbl_804881D8[2] * k;
 }
 
-void fn_801E8CB8(ValVec3* dir, f32* strength) {
+void GetWind(ValVec3* dir, f32* strength) {
     dir->x = lbl_804881D8[0];
     dir->y = lbl_804881D8[1];
     dir->z = lbl_804881D8[2];
     *strength = lbl_804881D8[3];
 }
 
-void fn_801E8CE4(void) {
+void ResetWorldState(void) {
     fn_80297984();
-    fn_802889F0();
+    ResetSmoke();
     if (lbl_8055EB24) {
         lbl_8055EB24();
     }
-    fn_80287914();
-    fn_801FA1D4();
+    ResetCarEffects();
+    ResetTrackObjects();
     fn_802C1A08();
     memset(lbl_80487CE0, 0, sizeof(lbl_80487CE0));
     lbl_8055EB14 = lbl_8055EB18 = 0.0f;
 }
 
-void fn_801E8D48(void) {
+void CreateWheelAnim(void) {
     WheelSlot w;
     w.tag = 'WHLP';
     w.size = sizeof(WheelSlot);
@@ -1001,25 +1001,25 @@ void fn_801E8D48(void) {
     w.f1C = 500.0f;
     w.f20 = 0.6f;
     w.f24 = 0.8f;
-    fn_801E87D4(new ("wheel") WheelAnim((const char*)&w));
+    RegisterAnimObj(new ("wheel") WheelAnim((const char*)&w));
 }
 
 /* Helper names unproven: unused, so MWCC drops them but keeps their strings in .data */
 static void EwobPlacementFailed(f32 x, f32 z) {
-    fn_802E30C8("world: terrain failure at ewob placement (%0.2f, %0.2f)", x, z);
+    DebugPrint("world: terrain failure at ewob placement (%0.2f, %0.2f)", x, z);
 }
 
 static const char* EwobTorchName(void) { return "tiki_torch"; }
 
-void fn_801E8DD4(void) {
+void AddPanelAnimPoint(void) {
     WobHeader a;
     memset(&a, 0, sizeof(a));
     a.tag = 'Panl';
     a.size = sizeof(a);
-    fn_801E87D4(new ("MutableWob") AnimPoint((const char*)&a));
+    RegisterAnimObj(new ("MutableWob") AnimPoint((const char*)&a));
 }
 
-void fn_801E8E38(void) {
+void CreateMutableWob(void) {
     MutSlot m;
     m.tag = 'MUTP';
     m.size = sizeof(MutSlot);
@@ -1027,7 +1027,7 @@ void fn_801E8E38(void) {
     m.f14 = 1000.0f;
     m.f10 = 1000.0f;
     m.fC = 1000.0f;
-    fn_801E87D4(new ("MutableWob") AnimPoint((const char*)&m));
+    RegisterAnimObj(new ("MutableWob") AnimPoint((const char*)&m));
 }
 
 CarTypeMap lbl_80339CC0[] = {
@@ -1038,7 +1038,7 @@ CarTypeMap lbl_80339CC0[] = {
     {0, 0, 0},
 };
 
-CarTypeMap* fn_801E8EA4(int type) {
+CarTypeMap* FindCarTypeMap(int type) {
     CarTypeMap* m = lbl_80339CC0;
     while (m->tag) {
         if (m->type == type) {
@@ -1059,29 +1059,29 @@ CarTypeMap* fn_801E8EA4(int type) {
 static inline void InitRacer(Racer* r, const CarDef& d, int i) {
     r->def = d;
     r->index = i;
-    CarTypeMap* m = fn_801E8EA4(d.type);
+    CarTypeMap* m = FindCarTypeMap(d.type);
     r->model = m->f8;
     r->tag = m->tag;
     memset(r->zero, 0, sizeof(r->zero));
-    fn_801E9DC4(r->zero + 0x40);
+    ResetGroundHint(r->zero + 0x40);
 }
 
-void fn_801E8F10(const RaceSetup* s) {
+void CreateRaceCars(const RaceSetup* s) {
     const RaceCars* cars;
     const CarDef* d;
     int i;
     u32 rbuf[sizeof(Racer) / 4];
     Racer* rp = (Racer*)rbuf;
-    fn_8012E81C("hobbyset.res");
-    fn_8012E81C("part.res");
+    WaitForResourceSet("hobbyset.res");
+    WaitForResourceSet("part.res");
     cars = &s->cars;
-    fn_802E30C8("+create_cars: num_cars = %d", cars->count);
+    DebugPrint("+create_cars: num_cars = %d", cars->count);
     d = cars->defs;
     for (i = 0; i < cars->count; d++, i++) {
         AnimObj* m;
-        sprintf(lbl_804881E8, "Create car %i", i);
+        sprintf(gCreateCarTimerLabel, "Create car %i", i);
         fn_80127464();
-        LoadTimerMark(lbl_804881E8, 500.0f);
+        LoadTimerMark(gCreateCarTimerLabel, 500.0f);
         {
             InitRacer(rp, *d, i);
             switch (d->type) {
@@ -1093,7 +1093,7 @@ void fn_801E8F10(const RaceSetup* s) {
                 break;
             }
         }
-        fn_801E87D4(m);
+        RegisterAnimObj(m);
     }
 }
 
@@ -1104,15 +1104,15 @@ RaceSetup::RaceSetup(void) {
 void fn_801E9564(RaceSetup* s) {
     int i;
     for (i = 0; i < 5; i++) {
-        fn_801E8D48();
+        CreateWheelAnim();
     }
     fn_80127464();
-    fn_801E8F10(s);
+    CreateRaceCars(s);
     for (i = 0; i < 12; i++) {
-        fn_801E8DD4();
+        AddPanelAnimPoint();
     }
     for (i = 0; i < 64; i++) {
-        fn_801E8E38();
+        CreateMutableWob();
     }
 }
 
@@ -1133,9 +1133,9 @@ void fn_801E95DC(void) {
         m[3][0] = 0.0f;
         m[3][1] = 0.0f;
         m[3][2] = 0.0f;
-        a = 1.0f - (f32)fmod(fn_801E7E18(), 1.0);
+        a = 1.0f - (f32)fmod(GetWorldTime(), 1.0);
         b = 0.0f;
-        m[3][1] = GetPlayer(fn_801E866C(lbl_8055AF0C))->frame.origin.y;
+        m[3][1] = GetPlayer(GetViewCar(gDrawnViewIndex))->frame.origin.y;
         b -= m[3][1] / fn_80203FE0();
         {
             u32 f = fn_801E87A8()->flags;
@@ -1150,11 +1150,11 @@ void fn_801E95DC(void) {
 
 static inline f32 GroundY(const ValPoint& p) { return fn_801DCF48(0, p.x, p.y); }
 
-void fn_801E96D8(RaceSetup* s) {
+void LoadRaceWalls(RaceSetup* s) {
     EventInfo* ev = GetEvent(s->opts.event);
     const char* file = ev->node->GetString("wall_file", 0);
     if (file) {
-        ValueTable* t = fn_80131808(file);
+        ValueTable* t = LoadValueTable(file);
         int n = 0;
         // PROVISIONAL current-node value begins at its actual resource acquisition.
         ValueNode* nd = t->GetChild(0);
@@ -1180,7 +1180,7 @@ void fn_801E96D8(RaceSetup* s) {
                     char name[0x10];
                     BOOL ok;
                     ValPoint p;
-                    fn_801345D8(name, sizeof(name), "bound%d", idx);
+                    SafeSprintf(name, sizeof(name), "bound%d", idx);
                     ok = 1;
                     if (nd->Has(name)) {
                         p = nd->GetPoint(name);
@@ -1229,31 +1229,31 @@ void fn_801E96D8(RaceSetup* s) {
                         }
                         wv = new ("wallvol") BoxShape(BOX_WALL, 0.2f, 375.0f, len);
                         wv->SetSurface(0x3EA);
-                        fn_801FA8E0(wv, &mtx, -1);
+                        AddSolObj(wv, &mtx, -1);
                         prev = cur;
                         idx++;
                         count++;
                     }
                     fn_80127464();
                 } while (!done);
-                fn_802E30C8("Loaded %d walls from \"%s\"", count, nd->GetName());
+                DebugPrint("Loaded %d walls from \"%s\"", count, nd->GetName());
             }
             nd = t->GetChild(++n);
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     }
     file = ev->node->GetString("wall_model", 0);
     if (file) {
-        lbl_8055AF10 = fn_802C6FC0(file, 0, 0);
+        lbl_8055AF10 = mrModelLoad(file, 0, 0);
     }
 }
 
 static void FsBlendReport(const char* s, int a, int r, int g, int b, int n) {
-    fn_802E30C8(s, "%d %d %d %d");
+    DebugPrint(s, "%d %d %d %d");
     if (n == 4) {
-        fn_802E30C8("fsblend: Set (%d,%d,%d,%d)", a, r, g, b);
+        DebugPrint("fsblend: Set (%d,%d,%d,%d)", a, r, g, b);
     } else {
-        fn_802E30C8("fsblend: Expected AAA RRR GGG BBB");
+        DebugPrint("fsblend: Expected AAA RRR GGG BBB");
     }
 }
 

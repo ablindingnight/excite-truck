@@ -6,13 +6,13 @@
 extern "C" {
 s32 fn_80129AF4(void);
 int ReadJoyStatus(JoyStatus* info, int ch);
-void fn_80214FD8(const char* title, const char* msg);
+void ShowOkDialog(const char* title, const char* msg);
 }
 
 ModuleTag lbl_8055F248;
 UnkStatic123s lbl_804988D8;
 
-extern "C" void fn_8024683C(void) {
+extern "C" void ShowWirelessWarning(void) {
     JoyStatus all;
     JoyStatus one;
     int ch = fn_80129AF4();
@@ -27,6 +27,6 @@ extern "C" void fn_8024683C(void) {
         warn = 1;
     }
     if (warn) {
-        fn_80214FD8("Wireless Warning", "Any information you enter might be picked up by another wireless receiver");
+        ShowOkDialog("Wireless Warning", "Any information you enter might be picked up by another wireless receiver");
     }
 }

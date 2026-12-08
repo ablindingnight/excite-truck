@@ -4,7 +4,7 @@
 #include "game/menuwidget.h"
 
 // Inline bodies of the menu widget base virtuals (see menuwidget.h for who includes this and why).
-extern "C" int fn_802E4A10(void);
+extern "C" int GetLastKeyChannel(void);
 
 inline u8 MenuWidgetBase::vf08(void) { return flag8; }
 
@@ -12,7 +12,7 @@ inline int MenuWidgetBase::vf0C(void) { return flag0; }
 
 inline int MenuWidgetBase::vf10(void) const {
     int result = 0;
-    if (flag0 != 0 && id == fn_802E4A10()) {
+    if (flag0 != 0 && id == GetLastKeyChannel()) {
         result = 1;
     }
     return result;

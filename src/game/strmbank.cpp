@@ -4,7 +4,7 @@
 #include <revolution/OS/OS.h>
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 }
 
 void* operator new(size_t size, const char* tag);
@@ -48,21 +48,21 @@ extern "C" {
 
 StrmBank* CreateNullStreamBank(void);
 
-void fn_802E7578(void) { lbl_8055FFF0 = CreateNullStreamBank(); }
+void InitStreamBanks(void) { lbl_8055FFF0 = CreateNullStreamBank(); }
 
-void fn_802E759C(void) {
+void FreeStreamBankManager(void) {
     if (lbl_8055FFF0) {
         delete lbl_8055FFF0;
         lbl_8055FFF0 = 0;
     }
 }
 
-int fn_802E75E4(s32 a) { return lbl_8055FFF0->LoadBank(a); }
+int LoadStreamBank(s32 a) { return lbl_8055FFF0->LoadBank(a); }
 
 void UnloadAudioBank(s32 a) {
-    fn_802E30C8("+StrmUnloadBank");
+    DebugPrint("+StrmUnloadBank");
     lbl_8055FFF0->UnloadBank(a);
-    fn_802E30C8("-StrmUnloadBank");
+    DebugPrint("-StrmUnloadBank");
 }
 
 void fn_802E765C(s32 a, s32 b, s32 c) { lbl_8055FFF0->vf14(a, b, c); }
@@ -71,7 +71,7 @@ void fn_802E7684(s32 a) { lbl_8055FFF0->vf20(a); }
 
 StrmBank* CreateNullStreamBank(void) {
     OSGetConsoleType();
-    fn_802E30C8("StrmBank: creating 'null' manager");
+    DebugPrint("StrmBank: creating 'null' manager");
     return new ("NullStrmBank") NullStrmBank;
 }
 

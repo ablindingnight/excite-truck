@@ -33,23 +33,23 @@ static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
 #include "game/menustrlist.h"
 
 extern "C" {
-MenuStrList* fn_8022D228(MenuStrList* l, int count, int len);
+MenuStrList* StringListInit(MenuStrList* l, int count, int len);
 void fn_8022D2BC(MenuStrList* l, int flags);
-void fn_8022D350(MenuStrList* l, const char* s, int a);
-void fn_80214A9C(int sound);
+void StringListAdd(MenuStrList* l, const char* s, int a);
+void UIHideGroup(int sound);
 void fn_80236900(void);
 void fn_80236914(int which, f32* out, f32 t);
 void OptionsDefault(int section);
-void fn_801331C4(int section, const char* key, f32* v);
+void GetOrSetOptionFloat(int section, const char* key, f32* v);
 void SetOptionFloatValue(int section, const char* key, f32 v);
-void fn_801332D0(int section, const char* key, s32* v);
-void fn_80133348(int section, const char* key, s32 v);
-void fn_801333E8(int section, const char* key, bool* v);
+void SyncOptionInt(int section, const char* key, s32* v);
+void SetOptionInt(int section, const char* key, s32 v);
+void SyncOptionBool(int section, const char* key, bool* v);
 void SetOptionBooleanValue(int section, const char* key, bool v);
-s32 fn_80208D3C(void);  // mixer count
+s32 GetMixerCount(void);  // mixer count
 Mixer* GetMixerByIndex(int i);
 void SetCurrentSoundOption(s32 i);
-s32 fn_80208D70(void);
+s32 GetCurrentMixerIndex(void);
 void SetEffectsVolume(f32 v);
 void SetSoundOption(s32 q);
 void fn_8020A5F8(f32 v);
@@ -96,7 +96,7 @@ public:
     }
     void UpdateMixerName(void) {
         s32 i = *mixer;
-        if (i >= 0 && i < fn_80208D3C()) {
+        if (i >= 0 && i < GetMixerCount()) {
             strcpy(mixerName, GetMixerByIndex(i)->Name());
         } else {
             strcpy(mixerName, "N/A");
@@ -117,46 +117,46 @@ public:
 s32 lbl_8055BB68 = 2;  // how the menu was opened
 
 ModuleTag lbl_8055F158;
-bool lbl_8055F160;  // music_enabled
-f32 lbl_8055F164;   // music_volume
-f32 lbl_8055F168;   // spotter_volume
-f32 lbl_8055F16C;   // effects_volume
-f32 lbl_8055F170;   // tire_volume
-f32 lbl_8055F174;   // video_volume
-s32 lbl_8055F178;   // race_music_enabled
-s32 lbl_8055F17C;   // quality
+bool gOptionsMusicEnabled;  // music_enabled
+f32 gOptionsMusicVolume;   // music_volume
+f32 gOptionsSpotterVolume;   // spotter_volume
+f32 gOptionsEffectsVolume;   // effects_volume
+f32 gOptionsTireVolume;   // tire_volume
+f32 gOptionsVideoVolume;   // video_volume
+s32 gOptionsRaceMusicEnabled;   // race_music_enabled
+s32 gOptionsSoundQuality;   // quality
 static MenuItem lbl_804987A0;
 
 extern "C" {
 
-void fn_8023CA18(void) {
+void HideSoundMenuGroups(void) {
     if (lbl_8055BB68 == 0) {
-        fn_80214A9C(0x1F);
+        UIHideGroup(0x1F);
     }
-    fn_80214A9C(1);
+    UIHideGroup(1);
 }
 
 void fn_8023CA50(void) {}
 
 void LoadAudioSettings(void) {
-    lbl_8055F160 = 0;
-    fn_801333E8(4, "music_enabled", &lbl_8055F160);
-    lbl_8055F164 = 1.0f;
-    fn_801331C4(4, "music_volume", &lbl_8055F164);
-    lbl_8055F168 = 1.0f;
-    fn_801331C4(4, "spotter_volume", &lbl_8055F168);
-    lbl_8055F16C = 1.0f;
-    fn_801331C4(4, "effects_volume", &lbl_8055F16C);
-    SetEffectsVolume(lbl_8055F16C);
-    lbl_8055F17C = 0;
-    fn_801332D0(4, "quality", &lbl_8055F17C);
-    SetSoundOption(lbl_8055F17C);
-    lbl_8055F170 = 1.0f;
-    fn_801331C4(4, "tire_volume", &lbl_8055F170);
-    lbl_8055F174 = 1.0f;
-    fn_801331C4(4, "video_volume", &lbl_8055F174);
-    lbl_8055F178 = 1;
-    fn_801332D0(4, "race_music_enabled", &lbl_8055F178);
+    gOptionsMusicEnabled = 0;
+    SyncOptionBool(4, "music_enabled", &gOptionsMusicEnabled);
+    gOptionsMusicVolume = 1.0f;
+    GetOrSetOptionFloat(4, "music_volume", &gOptionsMusicVolume);
+    gOptionsSpotterVolume = 1.0f;
+    GetOrSetOptionFloat(4, "spotter_volume", &gOptionsSpotterVolume);
+    gOptionsEffectsVolume = 1.0f;
+    GetOrSetOptionFloat(4, "effects_volume", &gOptionsEffectsVolume);
+    SetEffectsVolume(gOptionsEffectsVolume);
+    gOptionsSoundQuality = 0;
+    SyncOptionInt(4, "quality", &gOptionsSoundQuality);
+    SetSoundOption(gOptionsSoundQuality);
+    gOptionsTireVolume = 1.0f;
+    GetOrSetOptionFloat(4, "tire_volume", &gOptionsTireVolume);
+    gOptionsVideoVolume = 1.0f;
+    GetOrSetOptionFloat(4, "video_volume", &gOptionsVideoVolume);
+    gOptionsRaceMusicEnabled = 1;
+    SyncOptionInt(4, "race_music_enabled", &gOptionsRaceMusicEnabled);
 }
 
 int InitializeSoundOptions(void) {
@@ -170,7 +170,7 @@ int fn_8023CB80(void) {
     return 1;
 }
 
-static const MenuDesc lbl_802FA090 = {"imgtest.lyt", 0, 0, 0, 0};
+static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
 
 void InitializeSoundMenu(void) {
     MenuItem items[] = {
@@ -178,49 +178,49 @@ void InitializeSoundMenu(void) {
         MenuItem(lbl_8055B860, 6, 0, -2, 0xD),
         lbl_804987A0,
     };
-    MenuDesc desc = lbl_802FA090;
+    MenuDesc desc = gImageTestMenu;
     desc.items = items;
-    fn_802146BC(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-void fn_8023CC84(const char* layout) {
+void ShowSoundMenu(const char* layout) {
     static char qualities[] = "Low\0Medium\0High\0";
     static char raceMusic[] = "In-Game Music Off\0In-Game Music On\0\0";
     LoadAudioSettings();
-    f32 music = lbl_8055F164;
-    if (!lbl_8055F160) {
+    f32 music = gOptionsMusicVolume;
+    if (!gOptionsMusicEnabled) {
         music = 0.0f;
-        lbl_8055F164 = music;
+        gOptionsMusicVolume = music;
     }
     {
         const char* qualityChoices = qualities;
         const char* musicChoices = raceMusic;
-        s32 mixer = fn_80208D70();
+        s32 mixer = GetCurrentMixerIndex();
         char mixerName[0x100];
-        SoundOptions opts(&lbl_8055F16C, &lbl_8055F164, &lbl_8055F17C, &mixer, mixerName, &lbl_8055F168,
-                          &lbl_8055F170, &lbl_8055F174);
+        SoundOptions opts(&gOptionsEffectsVolume, &gOptionsMusicVolume, &gOptionsSoundQuality, &mixer, mixerName, &gOptionsSpotterVolume,
+                          &gOptionsTireVolume, &gOptionsVideoVolume);
         if (opts.sound) {
-            opts.ResetPreview(lbl_8055F168, music);
+            opts.ResetPreview(gOptionsSpotterVolume, music);
         }
         MenuStrList list;
         int i;
-        fn_8022D228(&list, 0x11, 0x20);
+        StringListInit(&list, 0x11, 0x20);
         for (i = 0; i < 0x11; i++) {
-            fn_8022D350(&list, "SOUND", 0);
+            StringListAdd(&list, "SOUND", 0);
         }
         {
             MenuItem items[] = {
-                MenuItem(lbl_8055BAC0, 8, (void*)fn_8023CA18, 0, 0),
+                MenuItem(lbl_8055BAC0, 8, (void*)HideSoundMenuGroups, 0, 0),
                 MenuItem(0, 5, &opts, 0, 0),
                 MenuItem("default", 0, (void*)InitializeSoundOptions, 0, 0),
-                VolumeItem("video_volume", &lbl_8055F174, 0.0f, 1.0f),
-                VolumeItem("sfx_volume", &lbl_8055F16C, 0.0f, 1.0f),
-                VolumeItem("announcer_volume", &lbl_8055F168, 0.0f, 1.0f),
-                VolumeItem("music_volume", &lbl_8055F164, 0.0f, 1.0f),
-                VolumeItem("tire_volume", &lbl_8055F170, 0.0f, 1.0f),
+                VolumeItem("video_volume", &gOptionsVideoVolume, 0.0f, 1.0f),
+                VolumeItem("sfx_volume", &gOptionsEffectsVolume, 0.0f, 1.0f),
+                VolumeItem("announcer_volume", &gOptionsSpotterVolume, 0.0f, 1.0f),
+                VolumeItem("music_volume", &gOptionsMusicVolume, 0.0f, 1.0f),
+                VolumeItem("tire_volume", &gOptionsTireVolume, 0.0f, 1.0f),
                 MenuItem("back", 0, 0, -1, 0),
-                MenuItem("quality", 7, &lbl_8055F17C, (MenuArg)qualityChoices, 0),
-                MenuItem("race_music", 7, &lbl_8055F178, (MenuArg)musicChoices, 0),
+                MenuItem("quality", 7, &gOptionsSoundQuality, (MenuArg)qualityChoices, 0),
+                MenuItem("race_music", 7, &gOptionsRaceMusicEnabled, (MenuArg)musicChoices, 0),
                 MenuItem("mixer", 2, &mixer, 0, 0),
                 MenuItem("mixer_name", mixerName, CaptionContext(0x100)),
                 MenuItem("circle_list", 10, &list, 0, 0),
@@ -230,17 +230,17 @@ void fn_8023CC84(const char* layout) {
                 lbl_804987A0,
             };
             MenuDesc desc = {layout, items, 0, 0, 0};
-            if (fn_802146BC(&desc, -999, -999, 1) == -2) {
+            if (UIDoMappedDialog(&desc, -999, -999, 1) == -2) {
                 InitializeSoundMenu();
             }
         }
-        lbl_8055F160 = lbl_8055F164 > 0.01f;
-        SetOptionFloatValue(4, "music_volume", lbl_8055F164);
-        SetOptionBooleanValue(4, "music_enabled", lbl_8055F160);
-        SetOptionFloatValue(4, "spotter_volume", lbl_8055F168);
-        SetOptionFloatValue(4, "tire_volume", lbl_8055F170);
-        SetOptionFloatValue(4, "video_volume", lbl_8055F174);
-        fn_80133348(4, "race_music_enabled", lbl_8055F178);
+        gOptionsMusicEnabled = gOptionsMusicVolume > 0.01f;
+        SetOptionFloatValue(4, "music_volume", gOptionsMusicVolume);
+        SetOptionBooleanValue(4, "music_enabled", gOptionsMusicEnabled);
+        SetOptionFloatValue(4, "spotter_volume", gOptionsSpotterVolume);
+        SetOptionFloatValue(4, "tire_volume", gOptionsTireVolume);
+        SetOptionFloatValue(4, "video_volume", gOptionsVideoVolume);
+        SetOptionInt(4, "race_music_enabled", gOptionsRaceMusicEnabled);
         fn_8022D2BC(&list, -1);
     }
 }
@@ -248,7 +248,7 @@ void fn_8023CC84(const char* layout) {
 
 extern "C" void fn_8023D1C0(void) {
     lbl_8055BB68 = 0;
-    fn_8023CC84("sound.lyt");
+    ShowSoundMenu("sound.lyt");
     lbl_8055BB68 = 2;
 }
 
@@ -268,8 +268,8 @@ void SoundOptions::Enter(void) {
 void SoundOptions::Changed(int item, void* value) {
     switch (item) {
     case 2:
-        if (*mixer >= fn_80208D3C()) {
-            *mixer = fn_80208D3C() - 1;
+        if (*mixer >= GetMixerCount()) {
+            *mixer = GetMixerCount() - 1;
         }
         SetCurrentSoundOption(*mixer);
         UpdateMixerName();

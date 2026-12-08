@@ -47,11 +47,11 @@ struct SurfaceInfo {
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
+void DebugPrint(const char* fmt, ...);  // debug print
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
 RoadSoundVoice* Create3DSound(const char* name, int flags, void* a, void* b);
-SurfaceInfo* fn_801D04A8(int surface);
+SurfaceInfo* GetSurfType(int surface);
 }
 
 
@@ -69,7 +69,7 @@ inline void RoadSound::AddSound(ValueNode* node) {
     name = node->GetValue("sound");
     e->voice = Create3DSound(name, 4, c + 0x118, c + 0x60);
     if (e->voice == NULL && ((CarBody*)c)->index == 0) {
-        fn_802E30C8("roadsnd: can't find %s", name);
+        DebugPrint("roadsnd: can't find %s", name);
     }
     e->surface = node->GetIntValue("surftype");
     e->speed1 = 0.44444445f * node->GetFloat("speed1");
@@ -87,13 +87,13 @@ inline RoadSound::RoadSound(char* car) {
     int i;
     this->car = car;
     count = 0;
-    table = fn_80131808("roadsnd.val");
+    table = LoadValueTable("roadsnd.val");
     for (i = 0; (node = table->GetChild(i)) != NULL; i++) {
         if (strcmp(node->GetName(), RoadSoundType) == 0) {
             AddSound(node);
         }
     }
-    fn_80131818(table);
+    FreeValueTable(table);
 }
 
 ModuleTag lbl_8055EE60;
@@ -106,7 +106,7 @@ void fn_8020CA34(void) {}
 
 void fn_8020CA38(void) {}
 
-RoadSound* fn_8020CA3C(char* car) { return new (RoadSoundTag) RoadSound(car); }
+RoadSound* CreateRoadSound(char* car) { return new (RoadSoundTag) RoadSound(car); }
 
 }  // extern "C"
 
@@ -139,7 +139,7 @@ void RoadSound::Update(void) {
     hi = 1.0f;
     lo = 0.0f;
     for (int i = 0; i < count; i++) {
-        int type = fn_801D04A8(surface)->type;
+        int type = GetSurfType(surface)->type;
         if (type == entries[i].surface) {
             RoadSoundVoice* v = entries[i].voice;
             if (v) {

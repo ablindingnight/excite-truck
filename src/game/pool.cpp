@@ -4,8 +4,8 @@
 #include "game/pool.h"
 
 extern "C" {
-void* fn_801284E8(const char* name, u32 size);  // MemAlloc
-void fn_80128658(void* p);                      // MemFree
+void* MemAllocType1(const char* name, u32 size);  // MemAlloc
+void MemFreeType1(void* p);                      // MemFree
 void fn_802E317C(const char* fmt, ...);         // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
@@ -20,7 +20,7 @@ void Pool::Init(const char* n, s32 c, s32 size, void* buffer) {
     count = c;
     name = n;
     if (!buffer) {
-        mem = (u8*)fn_801284E8(n, c * size);
+        mem = (u8*)MemAllocType1(n, c * size);
     } else {
         mem = (u8*)buffer;
     }
@@ -43,7 +43,7 @@ void Pool::Reset(void) {
 
 Pool::~Pool(void) {
     if (!external) {
-        fn_80128658(mem);
+        MemFreeType1(mem);
     }
     mem = 0;
 }

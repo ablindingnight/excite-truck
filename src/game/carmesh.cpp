@@ -4,7 +4,7 @@
 #include "game/byteswap.h"
 
 extern "C" {
-void* fn_8012C370(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
+void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
 int fn_8012C4D8(void* p);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
@@ -111,7 +111,7 @@ void FixMeshHeaders(MeshHeader* m, u32 base) {
 void* LoadCarMesh(const char* name) {
     u32 version = 0;
     bool swap = true;
-    u32* mesh = (u32*)fn_8012C370(name, 'CMsh', &version, 0, 0, &swap);
+    u32* mesh = (u32*)ResourceGet(name, 'CMsh', &version, 0, 0, &swap);
     if (!mesh) {
         fn_802E317C("could not load car mesh %s", name);
     }

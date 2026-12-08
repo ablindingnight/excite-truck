@@ -138,66 +138,66 @@ int IsLoading(void);
 int GetNumPlayers(void);
 
 extern "C" {
-s32 fn_802E2C20(void);
-f32 fn_801E7E24(void);
-WeatherCfg* fn_801E1F44(void);
-void fn_80287B38(void (*cb)(const DropHit* hits, int n));
+s32 GetMilliseconds(void);
+f32 GetWorldFrameTime(void);
+WeatherCfg* GetWeatherDef(void);
+void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 s32 fn_802CAC28(const char* name, int a);
 void gxForgetTexture(s32 tex);
-ValueNode* fn_802AE414(const char* name);
-s32 fn_802C6FC0(const char* model, int a, int b);
+ValueNode* FindTrackEffectNode(const char* name);
+s32 mrModelLoad(const char* model, int a, int b);
 void mrModelUnload(s32 model);
-void fn_8028E398(s32 sys);
+void DestroyParticleSystem(s32 sys);
 int fn_802C2C00(int mode);
 void SetFogColor(u32 color);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
 void fn_802D3D50(void);
 
 void fn_802C90F0(s32 tex);
-void fn_802C9124(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
+void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 void fn_802C9118(void);
-int fn_801E85B4(void);
-const PlainValMatrix* fn_802C86DC(void);
-void fn_802C9900(f32 a);
+int GetCurrentViewIndex(void);
+const PlainValMatrix* GetCameraMatrix(void);
+void SetDrawAlpha(f32 a);
 void fn_802C744C(s32 model, const PlainValMatrix* f);
 void fn_802C9904(void);
 void fn_802E317C(const char* fmt, ...);
 void fn_8028E61C(PartParams* d);
 s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
 ValueNode* GetEffectInfo(int i);
-int fn_80287B14(void);
+int GetEfxCarCount(void);
 int CheckEffectKeyExists(ValueNode* vn, const char* key);
 ValueNode* FindEffectNode(ValueNode* vn, const char* key);
-int fn_80287B5C(int n);
-f32 fn_80287BC8(f32 lo, f32 hi);
+int EfxRandomMod(int n);
+f32 EfxRandomFloat(f32 lo, f32 hi);
 void fn_8028E584(s32 sys, const PVec* pos, const ValVec3* vel);
-ValueTable* fn_802AE4C8(int i);
-const PlainValMatrix* fn_801E8718(int view);
-int fn_801E8758(int view);
+ValueTable* GetTrackEffectTable(int i);
+const PlainValMatrix* GetViewCamera(int view);
+int DidViewCut(int view);
 f32 fn_802C9A4C(f32 size);
 f32 fn_802C9A50(void);
-void fn_802C8B98(s32 tex, const PlainValMatrix* m);
-int fn_801E501C(int n, const ValVec3* vel, f32 a, u8 alpha);
+void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* m);
+int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
 void fn_801E5174(f32 x, f32 y, f32 z);
-void fn_801E5348(void);
+void EndTriStripSprites(void);
 void fn_802C8D74(void);
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
 f32 fn_801E8738(int view);
-f32 fn_801E8874(int view);
+f32 GetViewNearPlane(int view);
 f32 fn_801E8894(int view);
-void fn_801E88B4(s32* x, s32* y, s32* w, s32* h, int view);
-void fn_801E8C84(PVec* wind);
+void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view);
+void GetWindVelocity(PVec* wind);
 double log2(double x);
-int fn_801EA140(ValVec3* p);
-void fn_802C8BD0(s32 tex);
+int SnapToGround(ValVec3* p);
+void BeginTexturedDrawWorld(s32 tex);
 int fn_802CE860(int n);
 void DrawBillboardQuad(u32 color, int i, f32 size, f32 x, f32 y, f32 z);
 void fn_802CE868(void);
 }
 
 extern f32 __float_epsilon[];
-extern s32 lbl_8055CFF0;
-extern s32 lbl_8055CFF4;
+extern s32 gScreenWidth;
+extern s32 gScreenHeight;
 
 const char* lbl_8055CBB8 = "snowquad.tex";
 const char* lbl_8055CBBC = "snow.tex";
@@ -206,15 +206,15 @@ const char* lbl_8055CBC0 = "rain.tex";
 ModuleTag lbl_8055F878;
 f32 lbl_8055F880 = log2(10.0);
 f32 lbl_8055F884 = log2(2.0);
-SnowSystem* lbl_8055F888;
-RainSystem* lbl_8055F88C;
-s32 lbl_8055F890;
-s32 lbl_8055F894;
+SnowSystem* gSnowSystemPtr;
+RainSystem* gRainSystemPtr;
+s32 gMistCount;
+s32 gRainDropletParticles;
 s32 lbl_8055F898;
-s32 lbl_8055F89C;
+s32 gPrecipWhiteTexture;
 f32 lbl_8055F8A0;
 s32 lbl_8055F8A4;
-Mist* lbl_804BCFA8[4];
+Mist* gMists[4];
 
 
 DropSource lbl_804BCFB8[8];
@@ -274,86 +274,86 @@ extern "C" {
 
 f32 CalculateDeltaTime(void) {
     if (IsLoading()) {
-        s32 now = fn_802E2C20();
+        s32 now = GetMilliseconds();
         s32 d = now - lbl_8055F8A4;
         lbl_8055F8A4 = now;
         return MIN((f32)d / 1000.0f, 0.05f);
     }
-    return fn_801E7E24();
+    return GetWorldFrameTime();
 }
 
 f32 fn_802A4AD4(void) { return lbl_8055F8A0; }
 
-void fn_802A5384(WeatherCfg* c);
+void InitPrecipitation(WeatherCfg* c);
 void ProcessRainCollision(const DropHit* hits, int n);
 void InitializeMistEffects(void);
 
 void InitializeWeatherEffects(void) {
-    WeatherCfg* c = fn_801E1F44();
+    WeatherCfg* c = GetWeatherDef();
     if (GetNumPlayers() == 1) {
-        fn_802A5384(c);
+        InitPrecipitation(c);
     }
-    fn_80287B38(ProcessRainCollision);
+    RegisterEfxCallback(ProcessRainCollision);
     InitializeMistEffects();
-    lbl_8055F89C = fn_802CAC28("white_st.tex", 0);
+    gPrecipWhiteTexture = fn_802CAC28("white_st.tex", 0);
     const char* model = "litening.mod";
-    ValueNode* w = fn_802AE414("weather");
+    ValueNode* w = FindTrackEffectNode("weather");
     if (w) {
         model = w->GetString("lightning_model", model);
     }
-    lbl_8055F898 = fn_802C6FC0(model, 0, 0);
+    lbl_8055F898 = mrModelLoad(model, 0, 0);
 }
 
-void fn_802A597C(void);
+void FreeMists(void);
 
-void fn_802A4B90(void) {
+void ShutdownPrecip(void) {
     if (lbl_8055F898 != -1) {
         mrModelUnload(lbl_8055F898);
         lbl_8055F898 = -1;
     }
-    gxForgetTexture(lbl_8055F89C);
-    fn_802A597C();
-    if (lbl_8055F894) {
-        fn_8028E398(lbl_8055F894);
-        lbl_8055F894 = 0;
+    gxForgetTexture(gPrecipWhiteTexture);
+    FreeMists();
+    if (gRainDropletParticles) {
+        DestroyParticleSystem(gRainDropletParticles);
+        gRainDropletParticles = 0;
     }
-    if (lbl_8055F888) {
-        delete lbl_8055F888;
-        lbl_8055F888 = 0;
+    if (gSnowSystemPtr) {
+        delete gSnowSystemPtr;
+        gSnowSystemPtr = 0;
     }
-    if (lbl_8055F88C) {
-        delete lbl_8055F88C;
-        lbl_8055F88C = 0;
+    if (gRainSystemPtr) {
+        delete gRainSystemPtr;
+        gRainSystemPtr = 0;
     }
 }
 
 void ResetAllParticles(void);
-void fn_802A5A38(void);
+void UpdatePrecipSystems(void);
 void DrawAllParticles(void);
 
 void ResetRainEffects(void) {
-    if (lbl_8055F88C) {
-        lbl_8055F88C->Reset();
+    if (gRainSystemPtr) {
+        gRainSystemPtr->Reset();
     }
-    if (lbl_8055F888) {
-        lbl_8055F888->Reset();
+    if (gSnowSystemPtr) {
+        gSnowSystemPtr->Reset();
     }
     ResetAllParticles();
 }
 
-void fn_802A4C60(void) {
+void UpdatePrecip(void) {
     lbl_8055F8A0 = CalculateDeltaTime();
-    if (lbl_8055F88C) {
-        lbl_8055F88C->Update();
+    if (gRainSystemPtr) {
+        gRainSystemPtr->Update();
     }
-    if (lbl_8055F888) {
-        lbl_8055F888->Update();
+    if (gSnowSystemPtr) {
+        gSnowSystemPtr->Update();
     }
-    fn_802A5A38();
+    UpdatePrecipSystems();
 }
 
-void fn_802A4CA8(void) {
-    WeatherCfg* c = fn_801E1F44();
+void ApplyWeatherFog(void) {
+    WeatherCfg* c = GetWeatherDef();
     if (c->fogOn) {
         fn_802C2C00(1);
         SetFogColor(c->color);
@@ -363,38 +363,38 @@ void fn_802A4CA8(void) {
 
 void fn_802A4D00(void) { fn_802C2C00(0); }
 
-void fn_802A4D08(void) {
-    WeatherCfg* c = fn_801E1F44();
+void DrawWeatherEffects(void) {
+    WeatherCfg* c = GetWeatherDef();
     DrawAllParticles();
     if (c->fogOn) {
         fn_802D3D50();
     }
-    if (lbl_8055F88C) {
-        lbl_8055F88C->Draw();
-    } else if (lbl_8055F888) {
-        lbl_8055F888->Draw();
+    if (gRainSystemPtr) {
+        gRainSystemPtr->Draw();
+    } else if (gSnowSystemPtr) {
+        gSnowSystemPtr->Draw();
     }
     f32 f = fn_801E7E34()->views[0].flash;
     if (!((f32)__fabs(f) <= __float_epsilon[0])) {
         int a = Alpha(0.5f * (255.0f * f));
-        fn_802C90F0(lbl_8055F89C);
-        fn_802C9124(0, 0, lbl_8055CFF0, lbl_8055CFF4, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xFFFFFF);
+        fn_802C90F0(gPrecipWhiteTexture);
+        DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xFFFFFF);
         fn_802C9118();
     }
 }
 
 
 void ProcessScreenEffects(void) {
-    WView* s = &fn_801E7E34()->views[fn_801E85B4()];
+    WView* s = &fn_801E7E34()->views[GetCurrentViewIndex()];
     if (!(FAbs(s->flash) <= __float_epsilon[0])) {
         int a = Alpha(255.0f * s->flash);
-        fn_802C90F0(lbl_8055F89C);
-        fn_802C9124(0, 0, lbl_8055CFF0, lbl_8055CFF4, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xE6F0FF);
+        fn_802C90F0(gPrecipWhiteTexture);
+        DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xE6F0FF);
         fn_802C9118();
     }
     if (!((f32)__fabs(s->lightning) <= __float_epsilon[0]) && lbl_8055F898 != -1) {
         PlainValMatrix m;
-        m.origin = fn_802C86DC()->origin;
+        m.origin = GetCameraMatrix()->origin;
         f32 ang = s->ang;
         f32 c = cos(ang);
         f32 sn = sin(ang);
@@ -407,7 +407,7 @@ void ProcessScreenEffects(void) {
         m.basis[2].x = sn;
         m.basis[2].y = 0.0f;
         m.basis[2].z = c;
-        fn_802C9900(MinFRev(2.0f * s->lightning, 1.0f));
+        SetDrawAlpha(MinFRev(2.0f * s->lightning, 1.0f));
         fn_802C744C(lbl_8055F898, &m);
         fn_802C9904();
     }
@@ -419,7 +419,7 @@ static inline f32 Area(const ValVec3* a, const ValVec3* b) {
     return PSVECMag((const Vec*)&c);
 }
 
-int fn_802A4FA8(Droplet* d, ValueNode* vn) {
+int ReadDroplet(Droplet* d, ValueNode* vn) {
     if (vn) {
         d->n = vn->GetVec3("n");
         d->origin = vn->GetVec3("origin");
@@ -455,16 +455,16 @@ void InitializeRainEffects(void) {
     pd.blueConst = 1.0f;
     pd.greenConst = 1.0f;
     pd.redConst = 1.0f;
-    lbl_8055F894 = CreateParticleSystem(&pd, "droplets", "rain.tex");
+    gRainDropletParticles = CreateParticleSystem(&pd, "droplets", "rain.tex");
     DropSource* s = lbl_804BCFB8;
-    for (int i = 0; i < fn_80287B14(); s++, i++) {
+    for (int i = 0; i < GetEfxCarCount(); s++, i++) {
         ValueNode* t = GetEffectInfo(i);
         s->count = 0;
         if (CheckEffectKeyExists(t, "droplet")) {
             ValueNode* d = FindEffectNode(t, "droplet");
             for (s->count = 0; s->count < 4; s->count++) {
                 sprintf(key, "source%d", s->count + 1);
-                if (!fn_802A4FA8(&s->drops[s->count], d->FindChild(key))) {
+                if (!ReadDroplet(&s->drops[s->count], d->FindChild(key))) {
                     break;
                 }
             }
@@ -475,17 +475,17 @@ void InitializeRainEffects(void) {
 void InitializeRainSystem(f32 density) {
     f32 d = MaxF(MinFRev(density, 1.0f), 0.0f);
     int n = 512.0f * d;
-    lbl_8055F88C = new ("rain system") RainSystem(n, 0);
+    gRainSystemPtr = new ("rain system") RainSystem(n, 0);
     InitializeRainEffects();
 }
 
 void InitializeSnowSystem(f32 density) {
     f32 d = MaxF(MinFRev(density, 1.0f), 0.0f);
     int n = 512.0f * d;
-    lbl_8055F888 = new ("snow system") SnowSystem(n, 0);
+    gSnowSystemPtr = new ("snow system") SnowSystem(n, 0);
 }
 
-void fn_802A5384(WeatherCfg* c) {
+void InitPrecipitation(WeatherCfg* c) {
     switch (c->type) {
     case 1:
         InitializeRainSystem(1.0f);
@@ -500,11 +500,11 @@ void ProcessRainCollision(const DropHit* hits, int n) {
     int m;
     int k2;
     Droplet* d;
-    if ((f32)__fabs(fn_802A4AD4()) <= __float_epsilon[0] || !lbl_8055F894) {
+    if ((f32)__fabs(fn_802A4AD4()) <= __float_epsilon[0] || !gRainDropletParticles) {
         return;
     }
     f32 maxDist = 56.25f;
-    const RainSystem* r = lbl_8055F88C;
+    const RainSystem* r = gRainSystemPtr;
     f32 inv = -(1.0f / (f32)sqrt(PSVECDotProduct((const Vec*)&r->vel, (const Vec*)&r->vel)));
     ValVec3 dir;
     dir.x = r->vel.x * inv;
@@ -536,11 +536,11 @@ void ProcessRainCollision(const DropHit* hits, int n) {
             vel.z = dir.z + nrm.z * k;
             TAddS(&vel, &hits->obj->vel, &vel, 3.0f);
             {
-                m = fn_80287B5C(cnt) + 1;
+                m = EfxRandomMod(cnt) + 1;
                 k2 = 0;
                 if (m > 0) for (; k2 < m; k2++) {
-                    f32 a = fn_80287BC8(0.0f, 1.0f);
-                    f32 b = fn_80287BC8(0.0f, 1.0f);
+                    f32 a = EfxRandomFloat(0.0f, 1.0f);
+                    f32 b = EfxRandomFloat(0.0f, 1.0f);
                     ValVec3 p;
                     TAddS(&p, &d->origin, &d->sv, a);
                     TAddSTo(&p, &d->tv, b);
@@ -548,7 +548,7 @@ void ProcessRainCollision(const DropHit* hits, int n) {
                     p.x = p.x + o->frame.origin.x;
                     p.y = p.y + o->frame.origin.y;
                     p.z = p.z + o->frame.origin.z;
-                    fn_8028E584(lbl_8055F894, (const PVec*)&p, &vel);
+                    fn_8028E584(gRainDropletParticles, (const PVec*)&p, &vel);
                 }
             }
         }
@@ -556,44 +556,44 @@ void ProcessRainCollision(const DropHit* hits, int n) {
 }
 
 void InitializeMistEffects(void) {
-    lbl_8055F890 = 0;
+    gMistCount = 0;
     if (GetNumPlayers() > 1) {
         return;
     }
     ValueTable* t;
-    for (int i = 0; (t = fn_802AE4C8(i)) != 0; i++) {
+    for (int i = 0; (t = GetTrackEffectTable(i)) != 0; i++) {
         for (int j = 0; t->GetChild(j); j++) {
             ValueNode* c = t->GetChild(j);
             if (strncmp(c->GetName(), "mist", 4) == 0) {
-                lbl_804BCFA8[lbl_8055F890] = new ("mist") Mist(c);
-                lbl_8055F890++;
+                gMists[gMistCount] = new ("mist") Mist(c);
+                gMistCount++;
             }
         }
     }
 }
 
-void fn_802A597C(void) {
-    for (int i = 0; i < lbl_8055F890; i++) {
-        delete lbl_804BCFA8[i];
+void FreeMists(void) {
+    for (int i = 0; i < gMistCount; i++) {
+        delete gMists[i];
     }
-    lbl_8055F890 = 0;
+    gMistCount = 0;
 }
 
 void ResetAllParticles(void) {
-    for (int i = 0; i < lbl_8055F890; i++) {
-        lbl_804BCFA8[i]->Reset();
+    for (int i = 0; i < gMistCount; i++) {
+        gMists[i]->Reset();
     }
 }
 
-void fn_802A5A38(void) {
-    for (int i = 0; i < lbl_8055F890; i++) {
-        lbl_804BCFA8[i]->Update();
+void UpdatePrecipSystems(void) {
+    for (int i = 0; i < gMistCount; i++) {
+        gMists[i]->Update();
     }
 }
 
 void DrawAllParticles(void) {
-    for (int i = 0; i < lbl_8055F890; i++) {
-        lbl_804BCFA8[i]->Draw();
+    for (int i = 0; i < gMistCount; i++) {
+        gMists[i]->Draw();
     }
 }
 }
@@ -649,7 +649,7 @@ static inline void SubV3(void* o_, const void* a_, const void* b_) {
 }
 void SnowSystem::Update(void) {
     PlainValMatrix cam;
-    cam = *fn_801E8718(view);
+    cam = *GetViewCamera(view);
     Frustum();
     ValVec3 d;
     PVec c;
@@ -659,7 +659,7 @@ void SnowSystem::Update(void) {
     g.z = 0.0f;
     MulT(&cam, &g, &grav);
     TScale(&vel, &grav, 0.05f);
-    if (!fn_801E8758(view)) {
+    if (!DidViewCut(view)) {
         d.x = lastPos.x - cam.origin.x;
         d.y = lastPos.y - cam.origin.y;
         d.z = lastPos.z - cam.origin.z;
@@ -685,23 +685,23 @@ void SnowSystem::Draw(void) {
         return;
     }
     f32 old = fn_802C9A4C(lbl_8055F880);
-    fn_802C8B98(flakeTex, fn_802C86DC());
+    BeginTexturedDrawWithMatrix(flakeTex, GetCameraMatrix());
     f32 a = 1.0f / (4.0f * PSVECMag((const Vec*)&vel));
     int i = 255.0f * a;
     i = i < 0 ? 0 : i;
-    if (fn_801E501C(count, &vel, 0.05f, i < 0xFF ? i : 0xFF)) {
+    if (BeginPrecipStrip(count, &vel, 0.05f, i < 0xFF ? i : 0xFF)) {
         for (int j = 0; j < count; j++) {
             fn_801E5174(pts[j].x, pts[j].y, pts[j].z);
         }
-        fn_801E5348();
+        EndTriStripSprites();
     }
     fn_802C8D74();
     fn_802C9A4C(old);
     fn_802C90F0(quadTex);
-    for (int gx = 0; gx < lbl_8055CFF0 / 64 + 1; gx++) {
-        for (int gy = 0; gy < lbl_8055CFF4 / 64 + 1; gy++) {
+    for (int gx = 0; gx < gScreenWidth / 64 + 1; gx++) {
+        for (int gy = 0; gy < gScreenHeight / 64 + 1; gy++) {
             int y1 = (gy + 1) * 64;
-            fn_802C9124(gx * 64, gy * 64, lbl_8055CFF0 < ((gx + 1) * 64) ? lbl_8055CFF0 : ((gx + 1) * 64), GridYLimit(lbl_8055CFF4, y1),
+            DrawTexturedScreenRect(gx * 64, gy * 64, gScreenWidth < ((gx + 1) * 64) ? gScreenWidth : ((gx + 1) * 64), GridYLimit(gScreenHeight, y1),
                         driftX + (f32)(gx * 7) / 3.0f, driftY + (f32)(gy * 7) / 5.0f, (1.0f + driftX) + (f32)(gx * 7) / 3.0f, (1.0f + driftY) + (f32)(gy * 7) / 5.0f, 0x6EFFFFFF);
         }
     }
@@ -710,16 +710,16 @@ void SnowSystem::Draw(void) {
 
 void SnowSystem::Wobble(void) {
     for (int i = 0; i < 8; i++) {
-        wob[i].Set(fn_80129DC4(0, -0.1f, 0.1f), fn_80129DC4(0, -0.1f, 0.1f), fn_80129DC4(0, -0.1f, 0.1f));
+        wob[i].Set(GetRandomFloatInRange(0, -0.1f, 0.1f), GetRandomFloatInRange(0, -0.1f, 0.1f), GetRandomFloatInRange(0, -0.1f, 0.1f));
     }
 }
 
 void SnowSystem::Frustum(void) {
     f32 half = 0.5f * fn_801E8738(view);
-    f32 n = fn_801E8874(view);
+    f32 n = GetViewNearPlane(view);
     f32 f = fn_801E8894(view);
     s32 x, y, w, h;
-    fn_801E88B4(&x, &y, &w, &h, view);
+    GetViewRect(&x, &y, &w, &h, view);
     f32 t = tan(half);
     tanHalf = t;
     f32 k = 0.0050000004f;
@@ -734,8 +734,8 @@ void SnowSystem::Drift(void) {
     if ((f32)__fabs(fn_802A4AD4()) <= __float_epsilon[0]) {
         return;
     }
-    driftX = fn_80287BC8(-1.5f, 1.5f);
-    driftY = fn_80287BC8(-1.5f, 1.5f);
+    driftX = EfxRandomFloat(-1.5f, 1.5f);
+    driftY = EfxRandomFloat(-1.5f, 1.5f);
 }
 
 void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
@@ -743,7 +743,7 @@ void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
     f32 ty = tanHalf;
     f32 dt = fn_802A4AD4();
     ValVec3 wind;
-    fn_801E8C84((PVec*)&wind);
+    GetWindVelocity((PVec*)&wind);
     wind.x = wind.x * (0.1f * dt);
     wind.y = wind.y * (0.1f * dt);
     wind.z = wind.z * (0.1f * dt);
@@ -782,11 +782,11 @@ void SnowSystem::Add(const PVec* p) {
 void SnowSystem::Fill(void) {
     count = 0;
     while (count < max) {
-        f32 z = fn_80287BC8(near, far);
+        f32 z = EfxRandomFloat(near, far);
         f32 r = tanHalf * z;
-        f32 x = fn_80287BC8(-r, r);
+        f32 x = EfxRandomFloat(-r, r);
         PVec p;
-        p.Set(x, fn_80287BC8(-r, r), z);
+        p.Set(x, EfxRandomFloat(-r, r), z);
         Add(&p);
     }
 }
@@ -803,7 +803,7 @@ void SnowSystem::Spawn(void) {
     f32 ty = tanHalf;
     f32 tx = ty / asp;
     while (count < max) {
-        f32 r = fn_80287BC8(0.0f, 1.0f);
+        f32 r = EfxRandomFloat(0.0f, 1.0f);
         f32 k = 0.5f - 0.5f * r;
         PVec2 g;
         g.Set(grav.x * k, grav.y * k);
@@ -813,8 +813,8 @@ void SnowSystem::Spawn(void) {
         f32 gravityY = (f32)absGravityY;
         f32 ax = 1.0f - gravityX;
         f32 ay = 1.0f - gravityY;
-        f32 rx = fn_80287BC8(-ax, ax);
-        f32 ry = fn_80287BC8(-ay, ay);
+        f32 rx = EfxRandomFloat(-ax, ax);
+        f32 ry = EfxRandomFloat(-ay, ay);
         f32 z = near + r * (far - near);
         PVec p;
         p.Set(tx * z * (g.x + rx), ty * z * (g.y + ry), z);
@@ -851,7 +851,7 @@ void RainSystem::Reset(void) {
 // Helper name unproven.
 
 void RainSystem::Update(void) {
-    const PlainValMatrix* cam = fn_801E8718(view);
+    const PlainValMatrix* cam = GetViewCamera(view);
     Frustum();
     ValVec3 d;
     ValVec3 g;
@@ -859,7 +859,7 @@ void RainSystem::Update(void) {
     g.y = 1.0f;
     g.z = 0.0f;
     MulT(cam, &g, &dir);
-    if (!fn_801E8758(view)) {
+    if (!DidViewCut(view)) {
         d.x = lastPos.x - cam->origin.x;
         d.y = lastPos.y - cam->origin.y;
         d.z = lastPos.z - cam->origin.z;
@@ -885,12 +885,12 @@ void RainSystem::Draw(void) {
         return;
     }
     f32 old = fn_802C9A4C(lbl_8055F884);
-    fn_802C8B98(tex, fn_802C86DC());
-    if (fn_801E501C(count, &vel, 0.015f, 0xFF)) {
+    BeginTexturedDrawWithMatrix(tex, GetCameraMatrix());
+    if (BeginPrecipStrip(count, &vel, 0.015f, 0xFF)) {
         for (int i = 0; i < count; i++) {
             fn_801E5174(pts[i].x, pts[i].y, pts[i].z);
         }
-        fn_801E5348();
+        EndTriStripSprites();
     }
     fn_802C8D74();
     fn_802C9A4C(old);
@@ -898,10 +898,10 @@ void RainSystem::Draw(void) {
 
 void RainSystem::Frustum(void) {
     f32 half = 0.5f * fn_801E8738(view);
-    f32 n = fn_801E8874(view);
+    f32 n = GetViewNearPlane(view);
     f32 f = fn_801E8894(view);
     s32 x, y, w, h;
-    fn_801E88B4(&x, &y, &w, &h, view);
+    GetViewRect(&x, &y, &w, &h, view);
     f32 t = tan(half);
     tanHalf = t;
     f32 s = f + n;
@@ -945,11 +945,11 @@ void RainSystem::Add(const PVec* p) {
 void RainSystem::Fill(void) {
     count = 0;
     while (count < max) {
-        f32 z = fn_80287BC8(near, far);
+        f32 z = EfxRandomFloat(near, far);
         f32 r = tanHalf * z;
-        f32 x = fn_80287BC8(-r, r);
+        f32 x = EfxRandomFloat(-r, r);
         PVec p;
-        p.Set(x, fn_80287BC8(-r, r), z);
+        p.Set(x, EfxRandomFloat(-r, r), z);
         Add(&p);
     }
 }
@@ -960,7 +960,7 @@ void RainSystem::Spawn(void) {
     f32 tx = ty / asp;
     if (vel.z >= -0.01f) {
         while (count < max) {
-            f32 r = fn_80287BC8(0.0f, 1.0f);
+            f32 r = EfxRandomFloat(0.0f, 1.0f);
             f32 k = 0.5f - 0.5f * r;
             PVec2 g;
             g.Set(dir.x * k, dir.y * k);
@@ -970,8 +970,8 @@ void RainSystem::Spawn(void) {
             f32 directionY = (f32)absDirectionY;
             f32 ax = 1.0f - directionX;
             f32 ay = 1.0f - directionY;
-            f32 rx = fn_80287BC8(-ax, ax);
-            f32 ry = fn_80287BC8(-ay, ay);
+            f32 rx = EfxRandomFloat(-ax, ax);
+            f32 ry = EfxRandomFloat(-ay, ay);
             f32 z = near + r * (far - near);
             PVec p;
             p.Set(tx * z * (g.x + rx), ty * z * (g.y + ry), z);
@@ -979,10 +979,10 @@ void RainSystem::Spawn(void) {
         }
     } else {
         while (count < max) {
-            f32 r = fn_80287BC8(0.0f, 1.0f);
+            f32 r = EfxRandomFloat(0.0f, 1.0f);
             f32 z = LerpT(r + -vel.z * (Sq(r) - r), near, far);
-            f32 a = fn_80287BC8(-z, z);
-            f32 b = fn_80287BC8(-z, z);
+            f32 a = EfxRandomFloat(-z, z);
+            f32 b = EfxRandomFloat(-z, z);
             PVec p;
             p.Set(tx * a, ty * b, z);
             Add(&p);
@@ -1011,7 +1011,7 @@ Mist::Mist(ValueNode* vn) {
     pointScale = log2(0.5f / size);
     color = MistColorV(vn->GetVec3("color"));
     density = vn->GetFloat("density");
-    if (!fn_801EA140(&center)) {
+    if (!SnapToGround(&center)) {
         fn_802E317C("weather: terrain lookup failed for '%s'", vn->GetName());
     }
 }
@@ -1023,15 +1023,15 @@ Mist::~Mist(void) {
 
 void Mist::Reset(void) {
     for (int i = 0; i < count; i++) {
-        pts[i].Set(center.x + fn_80287BC8(0.7f * -rad, 0.7f * rad), center.y + fn_80287BC8(0.0f, hit),
-                   center.z + fn_80287BC8(0.7f * -rad, 0.7f * rad));
+        pts[i].Set(center.x + EfxRandomFloat(0.7f * -rad, 0.7f * rad), center.y + EfxRandomFloat(0.0f, hit),
+                   center.z + EfxRandomFloat(0.7f * -rad, 0.7f * rad));
     }
     alpha = 0.0f;
 }
 
 void Mist::Update(void) {
     f32 z;
-    f32 d2 = PSVECSquareDistance((const Vec*)(&fn_801E8718(0)->origin), (const Vec*)&center);
+    f32 d2 = PSVECSquareDistance((const Vec*)(&GetViewCamera(0)->origin), (const Vec*)&center);
     f32 a;
     if (d2 > rad * rad) {
         f32 dt = fn_802A4AD4();
@@ -1057,10 +1057,10 @@ void Mist::Update(void) {
                 p->y = p->y + dv.y;
                 p->z = p->z + dv.z;
             } else {
-                f32 r = fn_80287BC8(-0.75f, 0.75f);
+                f32 r = EfxRandomFloat(-0.75f, 0.75f);
                 f32 s = 1.0f - r * r;
                 z = center.z + side.y * r + back.y * s;
-                f32 y = center.y + fn_80287BC8(0.0f, hit);
+                f32 y = center.y + EfxRandomFloat(0.0f, hit);
                 p->x = center.x + side.x * r + back.x * s;
                 p->y = y;
                 p->z = z;
@@ -1079,10 +1079,10 @@ void Mist::Update(void) {
 }
 
 void Mist::Draw(void) {
-    int a = Alpha(0.01f * (255.0f * (PSVECDistance((const Vec*)(&fn_802C86DC()->origin), (const Vec*)&center) - 0.5f * rad)));
+    int a = Alpha(0.01f * (255.0f * (PSVECDistance((const Vec*)(&GetCameraMatrix()->origin), (const Vec*)&center) - 0.5f * rad)));
     if (a > 0) {
         f32 old = fn_802C9A4C(pointScale);
-        fn_802C8BD0(tex);
+        BeginTexturedDrawWorld(tex);
         if (fn_802CE860(count)) {
             f32 k = (f32)a / Sq(rad);
             for (int i = 0; i < count; i++) {

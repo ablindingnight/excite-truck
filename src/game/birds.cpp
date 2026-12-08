@@ -16,21 +16,21 @@ double sqrt(double x);
 double cos(double x);
 double sin(double x);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
-void fn_801E9DC4(s16* h);
-int fn_801E9E30(s16* h, void* pos);
-f32 fn_80287BC8(f32 lo, f32 hi);
-void* fn_802C6FC0(const char* name, int a, int b);  // load a model
+void FreeValueTable(ValueTable* t);
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
+void ResetGroundHint(s16* h);
+int SnapToGroundWithHint(s16* h, void* pos);
+f32 EfxRandomFloat(f32 lo, f32 hi);
+void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);
 void fn_802C744C(void* model, const void* frame);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* name);
 void operator delete(void* p);
 
-extern f32 lbl_8055E3C8;    // time
+extern f32 gPhysicsTime;    // time
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // BirdVec: rvec.h's RVec3.
@@ -132,7 +132,7 @@ struct FlockList {
 
 ModuleTag lbl_8055F8C8;
 UnkStaticFFFF lbl_8055F8D0;
-FlockList lbl_804BD6C4;
+FlockList gBirdFlocks;
 f32 lbl_8055F8D4;  // frame time
 f32 lbl_8055F8D8;  // last time
 
@@ -142,8 +142,8 @@ static inline void InitBoid(Boid* b, const BoidDesc* d, const RVec3& pos) {
     b->pos.x = pos.x;
     b->pos.y = pos.y;
     b->pos.z = pos.z;
-    f32 z = fn_80287BC8(-10.0f, 10.0f);
-    b->vel.x = fn_80287BC8(-10.0f, 10.0f);
+    f32 z = EfxRandomFloat(-10.0f, 10.0f);
+    b->vel.x = EfxRandomFloat(-10.0f, 10.0f);
     b->vel.y = 0.0f;
     b->vel.z = z;
     if ((f32)__fabs(PSVECDotProduct((const Vec*)&b->vel, (const Vec*)&b->vel)) <= __float_epsilon[0]) {
@@ -158,9 +158,9 @@ static inline void InitBoid(Boid* b, const BoidDesc* d, const RVec3& pos) {
 
 extern "C" {
 
-void fn_802A8A4C(Boid* b, const RVec3* target);
-s32 fn_802A8A34(BoidVec* v);
-Boid* fn_802A8A3C(BoidVec* v, int i);
+void UpdateBoid(Boid* b, const RVec3* target);
+s32 GetFlockBirdCount(BoidVec* v);
+Boid* GetBoidAt(BoidVec* v, int i);
 
 inline Flock::Flock(ValueNode* n) {
     int i;
@@ -172,9 +172,9 @@ inline Flock::Flock(ValueNode* n) {
     models.n = 0;
     for (i = 0; i < models.cap; i++) {
         char key[64];
-        fn_801345D8(key, 64, "model%d", i);
+        SafeSprintf(key, 64, "model%d", i);
         if (n->Has(key)) {
-            models.data[models.n++] = fn_802C6FC0(n->GetValue(key), 0, 0);
+            models.data[models.n++] = mrModelLoad(n->GetValue(key), 0, 0);
         }
     }
     birds.n = 0;
@@ -185,8 +185,8 @@ inline Flock::Flock(ValueNode* n) {
     SetXZ(n->GetPoint("pt"));
     f32 hit = n->GetFloat("hit");
     s16 h[2];
-    fn_801E9DC4(h);
-    fn_801E9E30(h, &pt);
+    ResetGroundHint(h);
+    SnapToGroundWithHint(h, &pt);
     pt.y = pt.y + hit;
     flockRad = n->GetFloat("flock_rad", 100.0f);
     birdRad = n->GetFloat("bird_rad", 30.0f);
@@ -199,7 +199,7 @@ inline Flock::Flock(ValueNode* n) {
 
 void LoadBirdFlocks(void) {
     int i;
-    lbl_804BD6C4.n = 0;
+    gBirdFlocks.n = 0;
     ValueTable* t = fn_80131810("birds.val");
     if (t) {
         int next = 0;
@@ -207,15 +207,15 @@ void LoadBirdFlocks(void) {
         int count = 0;
         while (n) {
             if (!strcasecmp(n->GetName(), "flock")) {
-                Flock** slot = &lbl_804BD6C4.data[lbl_804BD6C4.n++];
+                Flock** slot = &gBirdFlocks.data[gBirdFlocks.n++];
                 *slot = new ("flock") Flock(n);
                 count++;
             }
             n = t->GetChild(next);
             next++;
         }
-        fn_802E30C8("Birds: loaded %d flocks", count);
-        fn_80131818(t);
+        DebugPrint("Birds: loaded %d flocks", count);
+        FreeValueTable(t);
     }
 }
 
@@ -227,11 +227,11 @@ inline Flock::~Flock(void) {
     birds.n = 0;
 }
 
-void fn_802A85C8(void) {
-    for (int i = 0; i < lbl_804BD6C4.n; i++) {
-        delete lbl_804BD6C4.data[i];
+void FreeFlocks(void) {
+    for (int i = 0; i < gBirdFlocks.n; i++) {
+        delete gBirdFlocks.data[i];
     }
-    lbl_804BD6C4.n = 0;
+    gBirdFlocks.n = 0;
 }
 
 }
@@ -241,7 +241,7 @@ extern "C" {
 
 /* Helper name unproven */
 static inline Flock* FlockAt(int i) {
-    return lbl_804BD6C4.data[i];
+    return gBirdFlocks.data[i];
 }
 
 // Helper name unproven: alias-safe vector sum, like MulM below.
@@ -254,14 +254,14 @@ static inline void AddPosition(RVec3* out, const RVec3& p, const RVec3& off) {
     out->z = z;
 }
 
-void fn_802A86A4(void) {
+void InitBirdFlocks(void) {
     RVec3 off;
     RVec3 pos;
     // Struct name/layout unproven: actual inner-loop index and current boid.
     struct BirdCursor { int index; Boid* boid; } cursor;
     f32 r;
     int i;
-    for (i = 0; i < lbl_804BD6C4.n; i++) {
+    for (i = 0; i < gBirdFlocks.n; i++) {
         Flock* f;
         BoidDesc d;
         f = FlockAt(i);
@@ -279,33 +279,33 @@ void fn_802A86A4(void) {
         r = f->birdRad / 4.0f;
         for (cursor.index = 0; cursor.index < f->birds.n; cursor.index++) {
             cursor.boid = &f->birds.data[cursor.index];
-            off.Set(fn_80287BC8(-r, r), fn_80287BC8(-r, r), fn_80287BC8(-r, r));
+            off.Set(EfxRandomFloat(-r, r), EfxRandomFloat(-r, r), EfxRandomFloat(-r, r));
             AddPosition(&pos, f->lead.pos, off);
             InitBoid(cursor.boid, &d, pos);
         }
     }
 }
 
-void fn_802A8978(void) {
+void UpdateFlocks(void) {
     struct { int j; Flock* f; } cur;  /* Struct unproven: j and f as fields of a small local (MWCC numbers the fields as temps) */
-    f32 now = lbl_8055E3C8;
+    f32 now = gPhysicsTime;
     lbl_8055F8D4 = now - lbl_8055F8D8;
     if (now < lbl_8055F8D8) {
         lbl_8055F8D4 = 1.0f / 59.94f;
     }
     lbl_8055F8D8 = now;
-    for (int i = 0; i < lbl_804BD6C4.n; i++) {
-        cur.f = lbl_804BD6C4.data[i];
-        fn_802A8A4C(&cur.f->lead, &cur.f->pt);
-        for (cur.j = 0; cur.j < fn_802A8A34(&cur.f->birds); cur.j++) {
-            fn_802A8A4C(fn_802A8A3C(&cur.f->birds, cur.j), &cur.f->lead.pos);
+    for (int i = 0; i < gBirdFlocks.n; i++) {
+        cur.f = gBirdFlocks.data[i];
+        UpdateBoid(&cur.f->lead, &cur.f->pt);
+        for (cur.j = 0; cur.j < GetFlockBirdCount(&cur.f->birds); cur.j++) {
+            UpdateBoid(GetBoidAt(&cur.f->birds, cur.j), &cur.f->lead.pos);
         }
     }
 }
 
-s32 fn_802A8A34(BoidVec* v) { return v->n; }
+s32 GetFlockBirdCount(BoidVec* v) { return v->n; }
 
-Boid* fn_802A8A3C(BoidVec* v, int i) { return &v->data[i]; }
+Boid* GetBoidAt(BoidVec* v, int i) { return &v->data[i]; }
 
 
 static inline void MulM(const f32* m, const RVec3* v, RVec3* out) {
@@ -322,7 +322,7 @@ static inline void MulM(const f32* m, const RVec3* v, RVec3* out) {
         out->z = Dot3(v->x, m[2], v->y, m[5], v->z, m[8]);
     }
 }
-void fn_802A8A4C(Boid* b, const RVec3* target) {
+void UpdateBoid(Boid* b, const RVec3* target) {
     f32 dir[2];
     dir[0] = b->vel.x;
     dir[1] = b->vel.z;
@@ -348,7 +348,7 @@ void fn_802A8A4C(Boid* b, const RVec3* target) {
     f32 directionZ = dir[1];
     f32 directionX = dir[0];
     f32 dot = to[0] * directionX + to[1] * directionZ;
-    steer = fn_80287BC8(0.0f, 1.0f);
+    steer = EfxRandomFloat(0.0f, 1.0f);
     f32 half = b->radius / 2.0f;
     if (d2 > half * half && dot > (f32)cos(0.05235988f)) {
         steer = 0.0f;
@@ -405,9 +405,9 @@ inline void Flock::Draw(void) {
 }
 
 extern "C" {
-void fn_802A8DE8(void) {
-    for (int i = 0; i < lbl_804BD6C4.n; i++) {
-        lbl_804BD6C4.data[i]->Draw();
+void DrawBirds(void) {
+    for (int i = 0; i < gBirdFlocks.n; i++) {
+        gBirdFlocks.data[i]->Draw();
     }
 }
 

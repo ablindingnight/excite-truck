@@ -41,33 +41,33 @@ struct CarUIFrame {
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
-void* fn_801284E8(const char* name, u32 size);  // alloc
-void fn_80128658(void* p);                      // free
-ValueTable* fn_80131808(const char* name);
+void* MemAllocType1(const char* name, u32 size);  // alloc
+void MemFreeType1(void* p);                      // free
+ValueTable* LoadValueTable(const char* name);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
-s32 fn_80147C50(s32 a, s32 b, f32 t);
+void FreeValueTable(ValueTable* t);
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
+s32 LerpPackedColor(s32 a, s32 b, f32 t);
 void fn_8018BF44(u32* flags);
 void* LoadCarMesh(const char* name);
 void fn_801D21B4(void* p);
 void UnloadWheelMod(void* w);
 u32 GetWheelModSize(void);
-void* fn_801F0010(const char* cls, void* buf);
-void fn_801F1394(void* w, const CarUIFrame* f);
+void* CreateWheelModIn(const char* cls, void* buf);
+void DrawWheelModel(void* w, const CarUIFrame* f);
 void DrawWheelShadow(void* w, const CarUIFrame* f, f32 a);
 f32 GetTireRadius(void* w);
 f32 CalculateTimeDelta(void);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
-s32 fn_802C6FC0(const char* name, s32 inst, const char* prefix);
+s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void mrModelUnload(s32 model);
-void fn_802C70AC(s32 model, const CarUIFrame* f, s32 mat, u32 mask);
+void DrawModelMasked(s32 model, const CarUIFrame* f, s32 mat, u32 mask);
 s32 fn_802C7A34(int a, Vec* p, s32 n);
 s32 fn_802C7A40(int a, Vec* p, s32 n, int b, s32* c, int d);
-void fn_802C7AE0(s32 model, const CarUIFrame* f, s32 mat, f32 t);
-u32 fn_802C7830(const char* s);
-const CarUIFrame* fn_802C86DC(void);
-void fn_802C9A1C(const Vec* dir);
+void DrawModelShadowVolume(s32 model, const CarUIFrame* f, s32 mat, f32 t);
+u32 ParseHexMask(const char* s);
+const CarUIFrame* GetCameraMatrix(void);
+void SetRenderLightDirection(const Vec* dir);
 void fn_802E317C(const char* fmt, ...);
 }
 
@@ -185,13 +185,13 @@ public:
 
 extern "C" {
 
-void fn_80253258(void) {
+void SetCarUiLight(void) {
     Vec d;
     Vec v;
     SetVec(&v, 0.0f, 250.0f, -150.0f);
     Scale(&d, &v, -1.0f);
     PSVECNormalize(&d, &d);
-    fn_802C9A1C(&d);
+    SetRenderLightDirection(&d);
 }
 
 }  // extern "C"
@@ -221,28 +221,28 @@ CarUIModel::CarUIModel(void) {
     start = CalculateTimeDelta();
     animSet = 0;
     anim = 0;
-    fwheelBuf = fn_801284E8("fwheelbuf", GetWheelModSize());
-    rwheelBuf = fn_801284E8("rwheelbuf", GetWheelModSize());
+    fwheelBuf = MemAllocType1("fwheelbuf", GetWheelModSize());
+    rwheelBuf = MemAllocType1("rwheelbuf", GetWheelModSize());
 }
 
 CarUIModel::~CarUIModel(void) {
-    fn_80128658(fwheelBuf);
-    fn_80128658(rwheelBuf);
+    MemFreeType1(fwheelBuf);
+    MemFreeType1(rwheelBuf);
 }
 
 void CarUIModel::Load(const char* carName) {
     char path[0x100];
     char file[0x20];
-    fn_801345D8(path, 0x100, "%s.car", carName);
+    SafeSprintf(path, 0x100, "%s.car", carName);
     SafeStrCopy(name, carName, 0x20);
-    fn_801345D8(file, 0x20, "%s/low1.mod", path);
-    model = fn_802C6FC0(file, 0, path);
-    fn_801345D8(file, 0x20, "%s/shadow1.mod", path);
-    shadow = fn_802C6FC0(file, 0, path);
-    fn_801345D8(file, 0x20, "%s/physics.val", path);
-    ValueTable* t = fn_80131808(file);
-    fwheels = fn_801F0010(t->FindChild("front")->GetValue("wheel_class"), fwheelBuf);
-    rwheels = fn_801F0010(t->FindChild("rear")->GetValue("wheel_class"), rwheelBuf);
+    SafeSprintf(file, 0x20, "%s/low1.mod", path);
+    model = mrModelLoad(file, 0, path);
+    SafeSprintf(file, 0x20, "%s/shadow1.mod", path);
+    shadow = mrModelLoad(file, 0, path);
+    SafeSprintf(file, 0x20, "%s/physics.val", path);
+    ValueTable* t = LoadValueTable(file);
+    fwheels = CreateWheelModIn(t->FindChild("front")->GetValue("wheel_class"), fwheelBuf);
+    rwheels = CreateWheelModIn(t->FindChild("rear")->GetValue("wheel_class"), rwheelBuf);
     LoadCarPhysicsValues(&setup, carName);
     int i;
     for (i = 0; i < 4; i++) {
@@ -253,7 +253,7 @@ void CarUIModel::Load(const char* carName) {
     f32 ftrack = setup.ftrack;
     f32 rtrack = setup.rtrack;
     rideHeight = setup.wheels[3].rideHeight;
-    fn_80131818(t);
+    FreeValueTable(t);
     for (i = 0; i < 4; i++) {
         int left = IsLeft(i);
         int front = IsFront(i);
@@ -283,7 +283,7 @@ void CarUIModel::LoadEfx(const char* path) {
     if (efx == -1) {
         ValueNode* n;
         char file[0x100];
-        fn_801345D8(file, 0x100, "%s/efxmesh.val", path);
+        SafeSprintf(file, 0x100, "%s/efxmesh.val", path);
         ValueTable* t = fn_80131810(file);
         if (!t) {
             efx = -1;
@@ -296,13 +296,13 @@ void CarUIModel::LoadEfx(const char* path) {
             n = t->FindChild("boneset");
             sprintf(bonesetName, "%s/%s", path, n->GetValue("mesh_name"));
             char mod[0x100];
-            fn_801345D8(mod, 0x100, "%s/%s", path, n->GetValue("model_name"));
-            efx = fn_802C6FC0(mod, 0, path);
+            SafeSprintf(mod, 0x100, "%s/%s", path, n->GetValue("model_name"));
+            efx = mrModelLoad(mod, 0, path);
             facingPos = n->GetIntValue("facing_pos");
             facingNeg = n->GetIntValue("facing_neg");
             numBones = n->GetIntValue("num_bones");
             if (n->Has("group_mask")) {
-                groupMask = fn_802C7830(n->GetValue("group_mask"));
+                groupMask = ParseHexMask(n->GetValue("group_mask"));
             } else {
                 groupMask = -1;
             }
@@ -314,7 +314,7 @@ void CarUIModel::LoadEfx(const char* path) {
             ValueNode* r = t->FindChild("at_rest");
             for (int i = 0; i < numBones; i++) {
                 char key[0x20];
-                fn_801345D8(key, 0x20, "%d", i);
+                SafeSprintf(key, 0x20, "%d", i);
                 bones[i] = r->GetVec3Or(key, zero);
             }
         } else {
@@ -327,7 +327,7 @@ void CarUIModel::LoadEfx(const char* path) {
                 s->GetInt(susp[j], -1);
             }
         }
-        fn_80131818(t);
+        FreeValueTable(t);
         if (bonesetName[0]) {
             boneset = (s32*)LoadCarMesh(bonesetName);
         } else {
@@ -394,24 +394,24 @@ void CarUIModel::Draw(void) {
     f32 t = InvLerp(0.0f, 0.25f, CalculateTimeDelta() - start);
     t = MIN(1.0f, t);
     t = MAX(t, 0.0f);
-    s32 frameNo = fn_80147C50(animSet, anim, Ease(Lerp(0.0f, 1.0f, t)));
+    s32 frameNo = LerpPackedColor(animSet, anim, Ease(Lerp(0.0f, 1.0f, t)));
     s32 mat = fn_802C7A40(1, tmp, 0x50, 1, &frameNo, 1);
     u32 flags;
     fn_8018BF44(&flags);
     flags |= 0x10000000;
-    fn_802C70AC(model, &frame, mat, flags);
+    DrawModelMasked(model, &frame, mat, flags);
     for (int i = 0; i < 4; i++) {
         if (IsFront(i)) {
-            fn_801F1394(fwheels, &wheels[i]);
+            DrawWheelModel(fwheels, &wheels[i]);
         } else {
-            fn_801F1394(rwheels, &wheels[i]);
+            DrawWheelModel(rwheels, &wheels[i]);
         }
     }
     DrawEfx();
 }
 
 void CarUIModel::DrawShadow(void) {
-    fn_802C7AE0(shadow, &frame, -1, 40.0f);
+    DrawModelShadowVolume(shadow, &frame, -1, 40.0f);
     for (int i = 0; i < 4; i++) {
         if (IsFront(i)) {
             DrawWheelShadow(fwheels, &wheels[i], 40.0f);
@@ -424,7 +424,7 @@ void CarUIModel::DrawShadow(void) {
 void CarUIModel::DrawEfx(void) {
     const CarUIFrame* f = &frame;
     if (efx != -1) {
-        const CarUIFrame* cam = fn_802C86DC();
+        const CarUIFrame* cam = GetCameraMatrix();
         Vec p = cam->b.v[0];
         Vec* a = (Vec*)&bones[facingPos];
         *a = p;
@@ -436,12 +436,12 @@ void CarUIModel::DrawEfx(void) {
                 Lift((Vec*)&bones[bs[0x33 + i]], wheelY[i] - offset.y);
             }
         }
-        fn_802C70AC(efx, f, fn_802C7A34(1, (Vec*)&bones[1], numBones), groupMask);
+        DrawModelMasked(efx, f, fn_802C7A34(1, (Vec*)&bones[1], numBones), groupMask);
     }
 }
 
 // The pose a car is shown in: its frame, wheel heights and steering.
-// A view of minworld.cpp's MWSlot (fn_80253004 copies one out), under its own name: its field types differ
+// A view of minworld.cpp's MWSlot (GetMinWorldSlot copies one out), under its own name: its field types differ
 // from minworld's (CarUIFrame vs MWMtx, f32[4] vs MWV4); merging them is open.
 struct CarUISlotView {
     CarUIFrame frame;     // offset 0x0
@@ -471,74 +471,74 @@ double ceil(double x);
 double cos(double x);
 double sin(double x);
 double sqrt(double x);
-AsyncResourceSet* fn_8012CAA0(s32 size, const char* name);
+AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
 int fn_8012CC20(AsyncResourceSet* s, const char* name);
-void fn_8012D8A8(AsyncResourceSet* s);
-int fn_8012C33C(const char* name);
-void fn_8012E81C(const char* name);
+void DeleteAsyncResourceSet(AsyncResourceSet* s);
+int ResourceExists(const char* name);
+void WaitForResourceSet(const char* name);
 void fn_8012E96C(const char* name);
 f32 fn_801DCF48(void*, f32, f32);  // (GVec* normal, x, z) in heightfld.cpp: ground height
-void fn_801E2CCC(s32 model, const char* name, const CarUIFrame** f);
+void FindJointMatrixByName(s32 model, const char* name, const CarUIFrame** f);
 void fn_801EFF4C(void);
-void fn_801EFF70(void);
+void FreeWheelMods(void);
 void CalculateBillboardFrame(void* p);
 void LoadEnvironmentMaps(int a);
-void fn_80203DC8(void);
-void fn_80203E88(const CarUIFrame* f, const Vec* target, int a);
-void fn_80252BC8(void);
-void fn_80252BF0(void);
-void fn_80252C78(void);
-void fn_80252F50(f32 dt);
-void fn_80253004(s32 index, struct CarUISlotView* p);
-void fn_80253104(s32 index, CarSetup* s);
+void FreeEnvMaps(void);
+void UpdateEnvMaps(const CarUIFrame* f, const Vec* target, int a);
+void ShutdownMinWorld(void);
+void CreateMinWorldCar(void);
+void ReleaseMinWorld(void);
+void UpdateMinWorld(f32 dt);
+void GetMinWorldSlot(s32 index, struct CarUISlotView* p);
+void SetupMinWorldCar(s32 index, CarSetup* s);
 void fn_802AB9E0(f32 t);
 void fn_802AB9E4(void);
-void fn_802AB9E8(void);
-void fn_802ABC2C(void);
-void fn_802ABC80(const CarUIFrame* f, const Vec* off, f32 a, f32 b, f32 c);
+void InitUIStuntEmitters(void);
+void FreeUIStuntEmitters(void);
+void EmitUIStuntSpin(const CarUIFrame* f, const Vec* off, f32 a, f32 b, f32 c);
 void fn_802ABE50(void);
 void fn_802ABE58(f32* p, f32* a, u32* b, f32 dt);
 void fn_802ABFF8(f32 b, u32 a);
-void fn_802AC070(void);
-void fn_802AE9D0(void);
-void fn_802AEB3C(const CarUIFrame* f);
+void RestoreUIStuntFog(void);
+void ShutdownGroundVis(void);
+void BuildVisibleGround(const CarUIFrame* f);
 void fn_802B016C(void);
 u8 fn_802C2C00(u8 a);
 void SetBackgroundColor(f32 a, f32 b, f32 c);
 void fn_802C2BB8(f32* a, f32* b, f32* c);
 void fn_802C744C(s32 model, const CarUIFrame* f);
 void fn_802C7730(void* p);
-void fn_802C77F0(s32 model, Vec* box);
-f32 fn_802C7808(s32 model);
+void GetModelBox(s32 model, Vec* box);
+f32 GetModelRadius(s32 model);
 void fn_802C7A00(void);
-void fn_802C8638(const CarUIFrame* f);
-void fn_802C86E8(int a);
+void SetRenderCamera(const CarUIFrame* f);
+void SetRenderClearColor(int a);
 void fn_802C87B4(int a, int b, s32 w, s32 h);
 void fn_802C88BC(int a);
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
 void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
-void fn_802C942C(u32 a);
+void FillScreen(u32 a);
 f32 fn_802C9744(void);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
-void fn_802C98DC(f32* a, f32* b, f32* c, f32* d);
+void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
 u32 SetFogColor(u32 c);
-void fn_802C9950(u32 c);
+void SetRenderAmbientColor(u32 c);
 void fn_802C9994(u32 c);
-f32 fn_802C99E8(f32 a);
+f32 SetRenderLightScale(f32 a);
 f32 fn_802C9A50(void);
 int fn_802C9C8C(u32 a);
-void fn_802C9CE0(void);
+void CopyScreenTexture(void);
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-int fn_802D3EBC(void);
-void fn_802E30C8(const char* fmt, ...);
+int IsTakingScreenshot(void);
+void DebugPrint(const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* name);
 
-extern s32 lbl_8055CFF0;  // screen width
-extern s32 lbl_8055CFF4;  // screen height
+extern s32 gScreenWidth;  // screen width
+extern s32 gScreenHeight;  // screen height
 
 // The custom-view interface (as in achview): its all-pure vtable is the 0x28 zero bytes after IMenuState's in .data.
 // Declared first: MWCC emits a unit's weak vtables in reverse declaration order.
@@ -571,7 +571,7 @@ public:
 
 // A named async resource set shared between car views.
 struct ResourceLoader {
-    ResourceLoader(const char* const& name) { set = fn_8012CAA0(0x16E360, name); }
+    ResourceLoader(const char* const& name) { set = CreateAsyncResourceSet(0x16E360, name); }
     int IsIdle(void) { return set->Status() == 0; }
     char name[0x20];        // offset 0x0
     AsyncResourceSet* set;  // offset 0x20
@@ -635,7 +635,7 @@ struct WheelHit {
     f32 angle;         // offset 0x8
 };
 
-WheelHit lbl_80344890[4] = {{"lf", 0.0f, 0.0f}, {"rf", 0.0f, 0.0f}, {"lr", 0.0f, 0.0f}, {"rr", 0.0f, 0.0f}};
+WheelHit gCarUIWheelHits[4] = {{"lf", 0.0f, 0.0f}, {"rf", 0.0f, 0.0f}, {"lr", 0.0f, 0.0f}, {"rr", 0.0f, 0.0f}};
 
 ModuleTag lbl_8055F318;
 static const u16 lbl_8055F320 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
@@ -647,29 +647,29 @@ extern const u32 lbl_8055F32C = MakeILPos(0x7F00, 0);
 u8 lbl_8055F330;   // track scene mode
 f32 lbl_8055F334;  // frame time
 f32 lbl_8055F338;  // total time
-s32 lbl_8055F33C;  // loader count
+s32 gResourceLoaderCount;  // loader count
 s32 lbl_8055F340;  // view count
 u8 lbl_8055F344;
 u8 lbl_8055F345;
 u8 lbl_8055F346;
 u8 lbl_8055F347;
-ResourceLoader* lbl_80498E08[4];
+ResourceLoader* gResourceLoaders[4];
 Vec lbl_80498E18;  // camera target
 CarUIScreen* lbl_80498E28[4];
 
 static inline void CreateLoader(void) {
     ResourceLoader* l = new ("ResLoader") ResourceLoader("caruimod");
-    lbl_80498E08[lbl_8055F33C] = l;
-    lbl_8055F33C++;
+    gResourceLoaders[gResourceLoaderCount] = l;
+    gResourceLoaderCount++;
 }
 
 static inline void RemoveIdleLoader(ResourceLoader* loader, ResourceLoader** slot, int index) {
     if (loader) {
-        fn_8012D8A8(loader->set);
+        DeleteAsyncResourceSet(loader->set);
         delete loader;
     }
-    lbl_8055F33C--;
-    memmove(slot, slot + 1, (lbl_8055F33C - index) * 4);
+    gResourceLoaderCount--;
+    memmove(slot, slot + 1, (gResourceLoaderCount - index) * 4);
 }
 
 static inline void ReportNoIdleLoader(void) {
@@ -678,9 +678,9 @@ static inline void ReportNoIdleLoader(void) {
 }
 
 static inline void DestroyLoader(void) {
-    for (int i = 0; i < lbl_8055F33C; i++) {
-        if (lbl_80498E08[i]->IsIdle()) {
-            RemoveIdleLoader(lbl_80498E08[i], &lbl_80498E08[i], i);
+    for (int i = 0; i < gResourceLoaderCount; i++) {
+        if (gResourceLoaders[i]->IsIdle()) {
+            RemoveIdleLoader(gResourceLoaders[i], &gResourceLoaders[i], i);
             return;
         }
     }
@@ -688,9 +688,9 @@ static inline void DestroyLoader(void) {
 }
 
 static inline void ReleaseLoader(const char* name) {
-    for (int i = 0; i < lbl_8055F33C; i++) {
-        if (!strcasecmp(lbl_80498E08[i]->name, name)) {
-            ResourceLoader* l = lbl_80498E08[i];
+    for (int i = 0; i < gResourceLoaderCount; i++) {
+        if (!strcasecmp(gResourceLoaders[i]->name, name)) {
+            ResourceLoader* l = gResourceLoaders[i];
             if (--l->refs == 0) {
                 l->set->Finish();
                 SafeStrCopy(l->name, "", 0x20);
@@ -703,21 +703,21 @@ static inline void ReleaseLoader(const char* name) {
 static inline int AcquireLoader(const char* name) {
     ResourceLoader* l;
     int idle = -1;
-    for (int i = 0; i < lbl_8055F33C; i++) {
-        if (lbl_80498E08[i]->IsIdle()) {
+    for (int i = 0; i < gResourceLoaderCount; i++) {
+        if (gResourceLoaders[i]->IsIdle()) {
             idle = i;
-        } else if (!strcasecmp(lbl_80498E08[i]->name, name)) {
-            lbl_80498E08[i]->refs++;
+        } else if (!strcasecmp(gResourceLoaders[i]->name, name)) {
+            gResourceLoaders[i]->refs++;
             return 1;
         }
     }
-    l = lbl_80498E08[idle];
+    l = gResourceLoaders[idle];
     SafeStrCopy(l->name, name, 0x20);
     if (fn_8012CC20(l->set, l->name)) {
         l->refs = 1;
         return 1;
     }
-    fn_802E30C8("caruimod: failed to load %s (too big?)", l->name);
+    DebugPrint("caruimod: failed to load %s (too big?)", l->name);
     SafeStrCopy(l->name, "", 0x20);
     l->refs = 0;
     return 0;
@@ -725,12 +725,12 @@ static inline int AcquireLoader(const char* name) {
 
 static inline int LoaderReady(const char* name) {
     if (!name[0]) {
-        fn_802E30C8("ResourceLoader: Checking if unnamed resource is loaded???");
+        DebugPrint("ResourceLoader: Checking if unnamed resource is loaded???");
         return 0;
     }
-    for (int i = 0; i < lbl_8055F33C; i++) {
-        if (!strcasecmp(lbl_80498E08[i]->name, name)) {
-            return lbl_80498E08[i]->set->Status() == 2;
+    for (int i = 0; i < gResourceLoaderCount; i++) {
+        if (!strcasecmp(gResourceLoaders[i]->name, name)) {
+            return gResourceLoaders[i]->set->Status() == 2;
         }
     }
     return 0;
@@ -773,7 +773,7 @@ extern "C" {
 
 void GetFramePosition(Vec* out, s32 model, const char* name) {
     const CarUIFrame* f = 0;
-    fn_801E2CCC(model, name, &f);
+    FindJointMatrixByName(model, name, &f);
     *(WV3*)out = *(const WV3*)&f->pos;
 }
 
@@ -781,7 +781,7 @@ void GetFramePosition(Vec* out, s32 model, const char* name) {
 // Retail retains this diagnostic. The accessor name and invalid-index fallback are unverified.
 inline const Vec& CarUIModel::WheelPosition(int index) const {
     if ((u32)index >= sizeof(wheelPos) / sizeof(wheelPos[0])) {
-        fn_802E30C8("%d is not a valid wheel index", index);
+        DebugPrint("%d is not a valid wheel index", index);
         return wheelPos[0];
     }
     return wheelPos[index];
@@ -873,7 +873,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         ViewportGeometry((f32)h, (f32)w2, (f32)y, (f32)x, hw, hh, cx, cy);
         f32 proj;
         f32 dummy;
-        fn_802C98DC(&proj, &dummy, &dummy, &dummy);
+        GetProjectionParams(&proj, &dummy, &dummy, &dummy);
         f32 aspect = (proj * hh) / hw;
         if (aspect > proj) {
             pitch *= 3.0f;
@@ -912,7 +912,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         }
         CarUISlotView pose;
         if (lbl_8055F330) {
-            fn_80253004(index, &pose);
+            GetMinWorldSlot(index, &pose);
         } else {
             InitializeCarSlotView(&pose, bg, model);
         }
@@ -1013,8 +1013,8 @@ void CarUIScreen::Init(const char* view) {
 
 void CarUIScreen::LoadView(const char* view) {
     const char* file = "carview.val";
-    if (fn_8012C33C(file)) {
-        ValueTable* t = fn_80131808(file);
+    if (ResourceExists(file)) {
+        ValueTable* t = LoadValueTable(file);
         if (t->HasChild(view)) {
             ValueNode* n = t->FindChild(view);
             dist = n->GetFloat("camera_dist", 6.0f);
@@ -1024,45 +1024,45 @@ void CarUIScreen::LoadView(const char* view) {
             camOffset.z = v.z;
             ValueNode* w = ((ValueNode*)n)->FindChild("wheels");
             if (w) {
-                lbl_80344890[0].hit = w->GetFloat("lf_hit", 0.0f);
-                lbl_80344890[0].angle = w->GetFloat("lf_angle", 0.0f);
-                lbl_80344890[1].hit = w->GetFloat("rf_hit", 0.0f);
-                lbl_80344890[1].angle = w->GetFloat("rf_angle", 0.0f);
-                lbl_80344890[2].hit = w->GetFloat("lr_hit", 0.0f);
-                lbl_80344890[2].angle = w->GetFloat("lr_angle", 0.0f);
-                lbl_80344890[3].hit = w->GetFloat("rr_hit", 0.0f);
-                lbl_80344890[3].angle = w->GetFloat("rr_angle", 0.0f);
+                gCarUIWheelHits[0].hit = w->GetFloat("lf_hit", 0.0f);
+                gCarUIWheelHits[0].angle = w->GetFloat("lf_angle", 0.0f);
+                gCarUIWheelHits[1].hit = w->GetFloat("rf_hit", 0.0f);
+                gCarUIWheelHits[1].angle = w->GetFloat("rf_angle", 0.0f);
+                gCarUIWheelHits[2].hit = w->GetFloat("lr_hit", 0.0f);
+                gCarUIWheelHits[2].angle = w->GetFloat("lr_angle", 0.0f);
+                gCarUIWheelHits[3].hit = w->GetFloat("rr_hit", 0.0f);
+                gCarUIWheelHits[3].angle = w->GetFloat("rr_angle", 0.0f);
             }
         } else {
-            fn_802E30C8("CarUIModel: Can't find Val table %s in Val file %s!!!", view, file);
+            DebugPrint("CarUIModel: Can't find Val table %s in Val file %s!!!", view, file);
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     } else {
-        fn_802E30C8("CarUIModel: Can't load Valfile %s!!!!", file);
+        DebugPrint("CarUIModel: Can't load Valfile %s!!!!", file);
     }
 }
 
 extern "C" {
 
 void LoadResourceFiles(int a) {
-    fn_8012E81C("hobbyset.res");
-    fn_8012E81C("part.res");
-    fn_8012E81C("race.res");
+    WaitForResourceSet("hobbyset.res");
+    WaitForResourceSet("part.res");
+    WaitForResourceSet("race.res");
     fn_8012E96C("swlmap.tex");
     LoadEnvironmentMaps(a != 0);
     fn_801EFF4C();
     lbl_8055F330 = 0;
-    fn_802AB9E8();
+    InitUIStuntEmitters();
 }
 
 void fn_8025567C(void) {
     if (lbl_8055F330) {
-        fn_802AE9D0();
-        fn_80252BC8();
+        ShutdownGroundVis();
+        ShutdownMinWorld();
     }
-    fn_802ABC2C();
-    fn_801EFF70();
-    fn_80203DC8();
+    FreeUIStuntEmitters();
+    FreeWheelMods();
+    FreeEnvMaps();
     fn_802C7A00();
 }
 
@@ -1112,13 +1112,13 @@ void CarUIScreen::Activate(void) {
         LoadResourceFiles(mode);
     }
     if (lbl_8055F330) {
-        fn_80252BF0();
-        fn_80252F50(0.02f);
-        bg = fn_802C6FC0("sky.mod", 0, 0);
+        CreateMinWorldCar();
+        UpdateMinWorld(0.02f);
+        bg = mrModelLoad("sky.mod", 0, 0);
     } else {
         bg = -1;
         if (mode == 0) {
-            bg = fn_802C6FC0("cc_back.mod", 0, 0);
+            bg = mrModelLoad("cc_back.mod", 0, 0);
         }
     }
     index = lbl_8055F340;
@@ -1138,7 +1138,7 @@ void CarUIScreen::Deactivate(void) {
         ReleaseLoader(loading);
     }
     if (lbl_8055F330) {
-        fn_80252C78();
+        ReleaseMinWorld();
     }
     if (bg != -1) {
         mrModelUnload(bg);
@@ -1160,7 +1160,7 @@ static inline f32 BoxDiagonal(const f32* b) { return sqrt(Sq(b[1] - b[0]) + Sq(b
 
 void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     lbl_8055F334 = dt;
-    if (fn_802D3EBC()) {
+    if (IsTakingScreenshot()) {
         dt = 0.0f;
         lbl_8055F334 = dt;
     }
@@ -1168,7 +1168,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         lbl_8055F338 += dt;
     }
     if (lbl_8055F330 && index == 0) {
-        fn_80252F50(dt);
+        UpdateMinWorld(dt);
     }
     int ready = 0;
     if (pending && CalculateTimeDelta() - requestTime > 0.45f) {
@@ -1176,10 +1176,10 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     }
     if (ready && !loading[0]) {
         pending = 0;
-        fn_801345D8(loading, 0x20, "%s.car", carName);
+        SafeSprintf(loading, 0x20, "%s.car", carName);
         SafeStrCopy(loadName, carName, 0x20);
         if (!AcquireLoader(loading)) {
-            fn_802E30C8("caruimod: load failed (%s)", loading);
+            DebugPrint("caruimod: load failed (%s)", loading);
             loading[0] = 0;
         }
     } else if (loading[0] && LoaderReady(loading)) {
@@ -1190,7 +1190,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         model->Load(loadName);
         SetShine((FindVehicleNamed(loadName, 0)->flags >> 2) & 1);
         if (lbl_8055F330) {
-            fn_80253104(index, &model->setup);
+            SetupMinWorldCar(index, &model->setup);
         }
         SafeStrCopy(loaded, loading, 0x20);
         loading[0] = 0;
@@ -1208,7 +1208,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                     f32 t = InvLerp(0.0f, 0.25f, CalculateTimeDelta() - m->start);
                     t = MIN(1.0f, t);
                     t = MAX(t, 0.0f);
-                    m->animSet = fn_80147C50(m->animSet, m->anim, Ease(Lerp(0.0f, 1.0f, t)));
+                    m->animSet = LerpPackedColor(m->animSet, m->anim, Ease(Lerp(0.0f, 1.0f, t)));
                 } else {
                     m->animSet = want;
                 }
@@ -1226,8 +1226,8 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         Camera(x, y, w, h, yaw, pitch);
     } else {
         f32 box[6];
-        fn_802C77F0(model->model, (Vec*)box);
-        fn_802C7808(model->model);
+        GetModelBox(model->model, (Vec*)box);
+        GetModelRadius(model->model);
         BoxDiagonal(box);
         sqrt(2.0);
         if (index == 0) {
@@ -1241,14 +1241,14 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                     if (mode == 0) {
                         CarUISlotView p;
                         if (lbl_8055F330) {
-                            fn_80253004(i, &p);
+                            GetMinWorldSlot(i, &p);
                         } else {
                             InitializeCarSlotView(&p, bg, model);
                             Scale(&p.shadow, &p.frame.b.v[2], -13.333333f);
                         }
                         off = p.shadow;
                     }
-                    fn_802ABC80(&lbl_80498E28[i]->model->frame, &off, 1.0f, 2.5f, 1.0f);
+                    EmitUIStuntSpin(&lbl_80498E28[i]->model->frame, &off, 1.0f, 2.5f, 1.0f);
                 }
             }
             fn_802AB9E4();
@@ -1257,7 +1257,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         f32 c;
         f32 a;
         f32 d;
-        fn_802C98DC(&a, &b, &c, &d);
+        GetProjectionParams(&a, &b, &c, &d);
         if (time > 2.0f) {
             yaw = yaw + (6.2831855f / 15.0f) * dt;
             pitch = Lerp(pitch, 0.197f, 0.02f);
@@ -1274,31 +1274,31 @@ void CarUIScreen::SetupCamera(void) {
     if (mode == 0) {
         CarUISlotView p;
         if (lbl_8055F330) {
-            fn_80253004(index, &p);
+            GetMinWorldSlot(index, &p);
         } else {
             InitializeCarSlotView(&p, bg, model);
         }
         t = p.frame.pos;
     }
-    fn_80203E88(&cam, &t, 0);
+    UpdateEnvMaps(&cam, &t, 0);
     if (!lbl_8055F344) {
         lbl_8055F344 = 1;
-        fn_802E30C8("%s", "GC: CarUIModel is clearing screen");
+        DebugPrint("%s", "GC: CarUIModel is clearing screen");
     }
     if (!lbl_8055F345) {
         lbl_8055F345 = 1;
-        fn_802E30C8("%s", "GC: because this screen has no background right now");
+        DebugPrint("%s", "GC: because this screen has no background right now");
     }
     if (!lbl_8055F346) {
         lbl_8055F346 = 1;
-        fn_802E30C8("%s", "GC: and the GC envmap stomps the backbuffer");
+        DebugPrint("%s", "GC: and the GC envmap stomps the backbuffer");
     }
     if (!lbl_8055F347) {
         lbl_8055F347 = 1;
-        fn_802E30C8("%s", "GC: so no one is actually clearing the backbuffer besides me");
+        DebugPrint("%s", "GC: so no one is actually clearing the backbuffer besides me");
     }
-    fn_802C86E8(0);
-    fn_802C87B4(0, 0, lbl_8055CFF0, lbl_8055CFF4);
+    SetRenderClearColor(0);
+    fn_802C87B4(0, 0, gScreenWidth, gScreenHeight);
     fn_802C88BC(-1);
 }
 
@@ -1316,7 +1316,7 @@ void CarUIScreen::DrawLights(void) {
     Vec y;
     Vec x;
     for (int i = 0; i < sizeof(dirs) / sizeof(dirs.d[0]) + 1; i++) {
-        f = *fn_802C86DC();
+        f = *GetCameraMatrix();
         f.b.v[1].y = 1.0f;
         f.b.v[0].y = 0.0f;
         f.b.v[2].y = 0.0f;
@@ -1339,12 +1339,12 @@ void CarUIScreen::DrawLights(void) {
             d = &up;
         }
         MulVec(&l, d, f.b.v);
-        fn_802C9A1C(&l);
+        SetRenderLightDirection(&l);
         if (fn_802C9C8C(0x14000000)) {
             if (model->loaded) {
                 model->DrawShadow();
             }
-            fn_802C9CE0();
+            CopyScreenTexture();
         }
     }
 }
@@ -1367,8 +1367,8 @@ static inline void SetFloorVertex(FloorVtx* dst, f32 x, f32 y, f32 z, u32 color)
 }
 void CarUIScreen::DrawFloor(f32 a, u32 color) {
     f32 z0;
-    fn_802C942C(-1);
-    CarUIFrame saved = *fn_802C86DC();
+    FillScreen(-1);
+    CarUIFrame saved = *GetCameraMatrix();
     CarUIFrame f = saved;
     f.pos.y *= -1.0f;
     CarUIModel* m = model;
@@ -1380,19 +1380,19 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     f.b.v[0].y *= -1.0f;
     f.b.v[1].y *= -1.0f;
     f.b.v[2].y *= -1.0f;
-    fn_802C8638(&f);
+    SetRenderCamera(&f);
     if (model->loaded) {
         if (shine) {
             fn_802ABFF8(a, color);
         }
         model->Draw();
         if (shine) {
-            fn_802AC070();
+            RestoreUIStuntFog();
             fn_802ABE50();
         }
     }
-    fn_802C8638(&saved);
-    fn_802C942C(0x40FFFFFF);
+    SetRenderCamera(&saved);
+    FillScreen(0x40FFFFFF);
     m = model;
     f32 y;
     if (m->loaded) {
@@ -1436,7 +1436,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
             }
         }
     }
-    fn_802C8BD0(tex);
+    BeginTexturedDrawWorld(tex);
     fn_802C8DB8(v, 301, idx, 1350);
     fn_802C8D74();
 }
@@ -1450,10 +1450,10 @@ struct ColorState {
 };
 
 void CarUIScreen::Draw(void) {
-    CarUIFrame saved = *fn_802C86DC();
+    CarUIFrame saved = *GetCameraMatrix();
     CarUISlotView p;
     if (lbl_8055F330) {
-        fn_80253004(index, &p);
+        GetMinWorldSlot(index, &p);
         for (int i = 0; i < 4; i++) {
             p.wheelY[i] = p.wheelY[i] < -0.3048f ? p.wheelY[i] : -0.3048f;
         }
@@ -1461,13 +1461,13 @@ void CarUIScreen::Draw(void) {
         InitializeCarSlotView(&p, bg, model);
     }
     SetupCameraProjection(1.0f, 2250.0f, fn_802C9744());
-    fn_802C8638(&cam);
-    fn_80253258();
-    fn_802C99E8(1.0f);
+    SetRenderCamera(&cam);
+    SetCarUiLight();
+    SetRenderLightScale(1.0f);
     if (mode == 1) {
-        fn_802C9950(0xAAAAC8);
+        SetRenderAmbientColor(0xAAAAC8);
     } else {
-        fn_802C9950(0x555766);
+        SetRenderAmbientColor(0x555766);
     }
     fn_802C9994(0xFFF5D9);
     u8 env[0x30];
@@ -1492,18 +1492,18 @@ void CarUIScreen::Draw(void) {
             id.pos.z = cam.pos.z;
             fn_802C744C(bg, f);
         } else {
-            fn_802C70AC(bg, f, 0, 1);
+            DrawModelMasked(bg, f, 0, 1);
         }
     }
     if (lbl_8055F330) {
-        fn_802AEB3C(&cam);
+        BuildVisibleGround(&cam);
         fn_802B016C();
     }
     if (mode == 0 && fn_802C9C8C(0x50000000)) {
         if (model->loaded) {
             model->DrawShadow();
         }
-        fn_802C9CE0();
+        CopyScreenTexture();
     }
     if (mode == 1) {
         DrawLights();
@@ -1524,7 +1524,7 @@ void CarUIScreen::Draw(void) {
         model->Draw();
     }
     if (shine && !tint) {
-        fn_802AC070();
+        RestoreUIStuntFog();
     }
     if (tint) {
         SetFogColor(st.color);
@@ -1534,12 +1534,12 @@ void CarUIScreen::Draw(void) {
     if (bg != -1) {
         CarUIFrame id;
         Identity(&id);
-        fn_802C70AC(bg, &id, 0, 2);
+        DrawModelMasked(bg, &id, 0, 2);
     }
     if (shine) {
         fn_802ABE50();
     }
-    fn_802C8638(&saved);
+    SetRenderCamera(&saved);
 }
 
 int CarUIScreen::Unk20(void) { return 0; }

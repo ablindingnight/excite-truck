@@ -97,60 +97,60 @@ public:
 };
 
 extern "C" {
-void* fn_8012C370(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
+void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void fn_8012C4D8(void* res);
-int fn_8012C33C(const char* name);
+int ResourceExists(const char* name);
 void mrModelFixup(void* res, const char* name);
-s32 fn_802C6DC4(const char* tag, void* res, int a, int b);
-void fn_802C6FA8(void* res);
+s32 GetOrCreateModelInstance(const char* tag, void* res, int a, int b);
+void BuildModelDisplayLists(void* res);
 void fn_802C6FB4(void* res);
 void fn_802C703C(s32 h);
-s32 fn_802C6FC0(const char* name, int a, int b);
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
-int fn_801E2CCC(s32 model, const char* name, f32** out);
+int FindJointMatrixByName(s32 model, const char* name, f32** out);
 void fn_802C744C(s32 model, const PlainValMatrix* m);
-void fn_802C8B08(PlainValMatrix* cam);
-PlainValMatrix* fn_802C86DC(void);
+void GetRenderCamera(PlainValMatrix* cam);
+PlainValMatrix* GetCameraMatrix(void);
 void HandleFullscreenUnsupported(u32 color);
-void fn_802C9900(f32 a);
+void SetDrawAlpha(f32 a);
 void fn_802C9904(void);
-void fn_802CDDC8(void* l, void* base);
+void SwapAndRelocateMList(void* l, void* base);
 void SortAndInitializeRenderBatches(void* l);
-void fn_802CD254(void* l);
-void fn_802CD37C(void* l, int a, int b, int c, f32 x, f32 y);
+void ReleaseMList(void* l);
+void CalcMList(void* l, int a, int b, int c, f32 x, f32 y);
 void FlushRenderQueue(int pass);
 void fn_802CDAA8(void);
-void fn_802C7A44(void);
-void fn_802C7A50(void);
-void fn_802C7A94(int a);
+void BeginModelQueue(void);
+void DrawAllTexPriorities(void);
+void DrawModelPriority(int a);
 void fn_802C7AD4(void);
 void fn_802C7730(PlainValMatrix* f);
-void fn_802C9648(f32 a);
+void PushCameraDepthScale(f32 a);
 void fn_802C967C(void);
-void fn_80202718(void);
+void DrawTerChunks(void);
 void CalculateBillboardFrame(PlainValMatrix* f);
 int fn_801EA470(void);
-void fn_801FA6B8(void);
-void fn_8029790C(int a);
+void DrawStaticObList(void);
+void DrawShadowVolumePass(int a);
 void fn_801F4DCC(void);
 void fn_80287A34(int a);
 void fn_802879E4(int a);
 int fn_801E85A4(void);
-int fn_801E85B4(void);
-void* fn_801E8718(int i);
+int GetCurrentViewIndex(void);
+void* GetViewCamera(int i);
 f32 fn_801E8738(int i);
-void fn_802BF598(void* cam, f32 a);
+void ReflectWaterCamera(void* cam, f32 a);
 
-void fn_802AE7F4(void);
-void fn_802AE9D0(void);
+void InitGroundVis(void);
+void ShutdownGroundVis(void);
 void fn_802AEA44(void);
 void fn_802AEAA8(void);
 void fn_802B0144(void);
-void fn_802B01A8(void);
+void DrawGround(void);
 void fn_802B05D8(void);
 double cos(double x);
 double sin(double x);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
 }
 
@@ -165,47 +165,47 @@ GModelHandler* CreateAxisFacingTrackModifier(void);
 GModelHandler* CreateSkyTrackModifier(void);
 GModelHandler* CreateMultiFacingTrackModifier(void);
 GModelHandler* CreateRotatorTrackModifier(void);
-GModelHandler* fn_801F1EA8(void);
+GModelHandler* CreateSunTMH(void);
 GModelHandler* CreatePinkTriangleManager(void);
 GModelHandler* CreateAmbientColorModifier(void);
 GModelHandler* CreateShadowColorTrackModifier(void);
 GModelHandler* CreateSunIntensityHandler(void);
 GModelHandler* CreateFogColorHandler(void);
 GModelHandler* CreateOptTerrain(void);
-GModelHandler* fn_801FC914(void);
-GModelHandler* fn_801FC94C(void);
+GModelHandler* CreateLinearPathTMH(void);
+GModelHandler* CreateLinearDroneTMH(void);
 GModelHandler* CreateXfaderTrackModifier(void);
 GModelHandler* CreateFlareSource(void);
 GModelHandler* CreateWaterTrackModifier(void);
-GModelHandler* fn_801FC994(void);
-GModelHandler* fn_801FC9CC(void);
-GModelHandler* fn_801F78F0(void);
+GModelHandler* CreateHermitePathTMH(void);
+GModelHandler* CreateHermiteDroneTMH(void);
+GModelHandler* CreateFabricTMH(void);
 GModelHandler* CreateFacingTestTrackModifier(void);
 GModelHandler* CreateScrollingTrackModifier(void);
 GModelHandler* fn_801EB0E8(void);
 }
 
-const GrafFactory lbl_802F9A08[25] = {
+const GrafFactory gTrackModifierFactories[25] = {
     {"Simple Model", CreateGenericTrackModifier},     {"Point-Facing", CreatePointFacingHandler}, {"Axis-Facing", CreateAxisFacingTrackModifier},
     {"Sky", CreateSkyTrackModifier},              {"Multi-Facing", CreateMultiFacingTrackModifier}, {"Rotator", CreateRotatorTrackModifier},
-    {"Sun", fn_801F1EA8},              {"Animation", CreatePinkTriangleManager},    {"Unknown", CreatePinkTriangleManager},
+    {"Sun", CreateSunTMH},              {"Animation", CreatePinkTriangleManager},    {"Unknown", CreatePinkTriangleManager},
     {"Ambient", CreateAmbientColorModifier},          {"Shadow", CreateShadowColorTrackModifier},       {"SunBright", CreateSunIntensityHandler},
-    {"FogColor", CreateFogColorHandler},         {"Optional Terrain", CreateOptTerrain}, {"Linear Path", fn_801FC914},
-    {"Linear Drone", fn_801FC94C},     {"Cross Fader", CreateXfaderTrackModifier},  {"Flare Source", CreateFlareSource},
-    {"Water", CreateWaterTrackModifier},            {"Hermite path", fn_801FC994}, {"Hermite drone", fn_801FC9CC},
-    {"Fabric", fn_801F78F0},           {"Facing Test", CreateFacingTestTrackModifier},  {"Scrolling", CreateScrollingTrackModifier},
+    {"FogColor", CreateFogColorHandler},         {"Optional Terrain", CreateOptTerrain}, {"Linear Path", CreateLinearPathTMH},
+    {"Linear Drone", CreateLinearDroneTMH},     {"Cross Fader", CreateXfaderTrackModifier},  {"Flare Source", CreateFlareSource},
+    {"Water", CreateWaterTrackModifier},            {"Hermite path", CreateHermitePathTMH}, {"Hermite drone", CreateHermiteDroneTMH},
+    {"Fabric", CreateFabricTMH},           {"Facing Test", CreateFacingTestTrackModifier},  {"Scrolling", CreateScrollingTrackModifier},
     {"Sanity", fn_801EB0E8},
 };
 
-s32 lbl_8055AFB8 = -1;  // psky.mod
-s32 lbl_8055AFBC = -1;  // litening.mod
+s32 gSkyModel = -1;  // psky.mod
+s32 gLightningModel = -1;  // litening.mod
 
 ModuleTag lbl_8055EB88;
 u32 lbl_8055EB90 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 lbl_8055EB94 = DegToRad(45.0f);
 f32 lbl_8055EB98[2];   // display list fog/lod parameters
-GrafRes* lbl_8055EBA0;
-f32 lbl_8055EBA4;      // parallax scale
+GrafRes* gGrafResource;
+f32 gParallaxScale;      // parallax scale
 
 GModelHandler* lbl_804885E8[24];
 
@@ -217,12 +217,12 @@ public:
 extern "C" {
 
 void fixup_display_list(GNode* n, u32 base);
-void fn_801EB634(void* p, u32 base);
-void fn_801EB66C(void* p, u32 base);
+void FixupGrafPointer(void* p, u32 base);
+void FixupGrafModelPointer(void* p, u32 base);
 void init_display_list(GNode* n);
 void fn_801EB96C(GModelHandler** slot, GModelHandler* (*create)(void));
-void fn_801EB9A4(GModelHandler** slot);
-void fn_801EBB7C(u32* p, u32 base);
+void DestroyGModelHandler(GModelHandler** slot);
+void FixupGrafListPointer(u32* p, u32 base);
 
 s32 fn_801EAFD4(GNode* n) {
     if (n->type == 0x103) {
@@ -234,17 +234,17 @@ s32 fn_801EAFD4(GNode* n) {
     return 0;
 }
 
-void fn_801EB000(GNode* root, GrafVisitor* v) {
+void TraverseGrafTree(GNode* root, GrafVisitor* v) {
     GNode* n = root;
     while (n) {
         if (n->type & 0x100) {
             fn_801EAFD4(n);
-            fn_801EB000(n->sub.child, v);
+            TraverseGrafTree(n->sub.child, v);
         } else {
             switch (n->type) {
             case 0:
                 for (int i = 0; i < n->group.count; i++) {
-                    fn_801EB000(n->group.kids[i].node, v);
+                    TraverseGrafTree(n->group.kids[i].node, v);
                 }
                 break;
             case 4:
@@ -290,7 +290,7 @@ void fixup_display_list(GNode* root, u32 base) {
     GNode* n = root;
     while (n) {
         SwapWordV(&n->type);
-        fn_801EB634(&n->next, base);
+        FixupGrafPointer(&n->next, base);
         switch (n->type) {
         case 0:
             SwapWordV(&n->group.a);
@@ -299,13 +299,13 @@ void fixup_display_list(GNode* root, u32 base) {
             SwapWordV(&n->group.count);
             for (int i = 0; i < n->group.count; i++) {
                 SwapWordV(&n->group.kids[i].key);
-                fn_801EB634(&n->group.kids[i].node, base);
+                FixupGrafPointer(&n->group.kids[i].node, base);
                 fixup_display_list(n->group.kids[i].node, base);
             }
             break;
         case 0x101:
             SwapWordV(&n->sub.a);
-            fn_801EB634(&n->sub.child, base);
+            FixupGrafPointer(&n->sub.child, base);
             fixup_display_list(n->sub.child, base);
             break;
         case 0x102:
@@ -314,14 +314,14 @@ void fixup_display_list(GNode* root, u32 base) {
             SwapWordV(&n->sub.b);
             SwapWordV(&n->sub.c);
             SwapWordV(&n->sub.d);
-            fn_801EB634(&n->sub.child, base);
+            FixupGrafPointer(&n->sub.child, base);
             fixup_display_list(n->sub.child, base);
             if (n->type == 0x103) {
                 SwapWordV(&n->sub.e);
             }
             break;
         case 4: {
-            fn_801EB66C(&n->model, base);
+            FixupGrafModelPointer(&n->model, base);
             SwapWordV(&n->model->kind);
             FixupModelResources(n->model);
             if (*(s32*)n->model->res <= 0) {
@@ -332,7 +332,7 @@ void fixup_display_list(GNode* root, u32 base) {
                 if (ValidateDisplayType(m->type)) {
                     GetModelHandler(m)->Fixup(m);
                 } else {
-                    fn_802E30C8("graf: unrecognized model type %d", m->type);
+                    DebugPrint("graf: unrecognized model type %d", m->type);
                     m->type = 8;
                 }
             }
@@ -346,14 +346,14 @@ void fixup_display_list(GNode* root, u32 base) {
     }
 }
 
-void fn_801EB634(void* p, u32 base) {
+void FixupGrafPointer(void* p, u32 base) {
     SwapWordV(p);
     if (*(u32*)p) {
         *(u32*)p += base;
     }
 }
 
-void fn_801EB66C(void* p, u32 base) {
+void FixupGrafModelPointer(void* p, u32 base) {
     SwapWordV(p);
     if (*(u32*)p) {
         *(u32*)p += base;
@@ -384,11 +384,11 @@ void init_display_list(GNode* root) {
         case 4: {
             GModel* m = n->model;
             if (m) {
-                m->handle = fn_802C6DC4("graf", m->res, 0, 0);
-                fn_802C6FA8(m->res);
+                m->handle = GetOrCreateModelInstance("graf", m->res, 0, 0);
+                BuildModelDisplayLists(m->res);
                 if (m->kind == 1) {
                     GetModelHandler(m)->Init(m);
-                    GetModelHandler(m)->Attach(m, lbl_8055EBA0->list0, m->unk1C, lbl_8055EBA0->list1, m->unk18);
+                    GetModelHandler(m)->Attach(m, gGrafResource->list0, m->unk1C, gGrafResource->list1, m->unk18);
                 }
             }
             break;
@@ -411,20 +411,20 @@ void TrackMod::Init(TObj* o) {}
 
 extern "C" {
 
-void fn_801EB824(GNode* root) {
+void ReleaseGrafModels(GNode* root) {
     GrafReleaser v;
-    fn_801EB000(root, &v);
+    TraverseGrafTree(root, &v);
 }
 
-void fn_801EB854(void) {
+void CreateGrafModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
-        fn_801EB96C(&lbl_804885E8[i], lbl_802F9A08[i].create);
+        fn_801EB96C(&lbl_804885E8[i], gTrackModifierFactories[i].create);
     }
 }
 
-void fn_801EB8BC(void) {
+void DeleteGrafModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
-        fn_801EB9A4(&lbl_804885E8[i]);
+        DestroyGModelHandler(&lbl_804885E8[i]);
     }
 }
 
@@ -442,7 +442,7 @@ extern "C" {
 
 void fn_801EB96C(GModelHandler** slot, GModelHandler* (*create)(void)) { *slot = create(); }
 
-void fn_801EB9A4(GModelHandler** slot) {
+void DestroyGModelHandler(GModelHandler** slot) {
     if (*slot) {
         delete *slot;
     }
@@ -454,85 +454,85 @@ int LoadGrafResource(const char* name) {
     u8 first;
     u32 size;
     u32 ver;
-    lbl_8055EBA0 = (GrafRes*)fn_8012C370(name, 'GRAF', &ver, &size, &first, &swapped);
-    if (lbl_8055EBA0) {
+    gGrafResource = (GrafRes*)ResourceGet(name, 'GRAF', &ver, &size, &first, &swapped);
+    if (gGrafResource) {
         if (ver == 0x15) {
             fn_801EB128();
-            fn_801EB854();
+            CreateGrafModelHandlers();
             if (swapped) {
-                fn_801EB634(lbl_8055EBA0, (u32)lbl_8055EBA0);
-                fixup_display_list(lbl_8055EBA0->root, (u32)lbl_8055EBA0);
-                fn_801EBB7C((u32*)&lbl_8055EBA0->list0, (u32)lbl_8055EBA0);
-                fn_801EBB7C((u32*)&lbl_8055EBA0->list1, (u32)lbl_8055EBA0);
-                fn_802CDDC8(lbl_8055EBA0->list0, lbl_8055EBA0->list0);
-                fn_802CDDC8(lbl_8055EBA0->list1, lbl_8055EBA0->list1);
+                FixupGrafPointer(gGrafResource, (u32)gGrafResource);
+                fixup_display_list(gGrafResource->root, (u32)gGrafResource);
+                FixupGrafListPointer((u32*)&gGrafResource->list0, (u32)gGrafResource);
+                FixupGrafListPointer((u32*)&gGrafResource->list1, (u32)gGrafResource);
+                SwapAndRelocateMList(gGrafResource->list0, gGrafResource->list0);
+                SwapAndRelocateMList(gGrafResource->list1, gGrafResource->list1);
             }
-            init_display_list(lbl_8055EBA0->root);
+            init_display_list(gGrafResource->root);
             StartAllSprites();
         } else {
             fn_802E317C("bad graf version %d", ver, 0x15);
         }
     } else {
-        fn_802AE7F4();
+        InitGroundVis();
     }
-    lbl_8055EBA4 = 0.5f;
+    gParallaxScale = 0.5f;
     const char* sky = "psky.mod";
-    if (fn_8012C33C(sky)) {
+    if (ResourceExists(sky)) {
         f32* p;
-        s32 m = lbl_8055AFB8 = fn_802C6FC0(sky, 0, 0);
+        s32 m = gSkyModel = mrModelLoad(sky, 0, 0);
         p = 0;
-        if (fn_801E2CCC(m, "parallax_scale", &p)) {
-            lbl_8055EBA4 = *p;
+        if (FindJointMatrixByName(m, "parallax_scale", &p)) {
+            gParallaxScale = *p;
         }
     } else {
-        lbl_8055AFB8 = -1;
+        gSkyModel = -1;
     }
-    lbl_8055AFBC = fn_802C6FC0("litening.mod", 0, 0);
-    return lbl_8055EBA0 != 0;
+    gLightningModel = mrModelLoad("litening.mod", 0, 0);
+    return gGrafResource != 0;
 }
 
-void fn_801EBB7C(u32* p, u32 base) {
+void FixupGrafListPointer(u32* p, u32 base) {
     SwapWordV(p);
     if (*p) {
         *p += base;
     }
 }
 
-void fn_801EBBB4(void) {
-    mrModelUnload(lbl_8055AFBC);
-    lbl_8055AFBC = -1;
-    if (lbl_8055AFB8 != -1) {
-        mrModelUnload(lbl_8055AFB8);
-        lbl_8055AFB8 = -1;
+void UnloadGrafResource(void) {
+    mrModelUnload(gLightningModel);
+    gLightningModel = -1;
+    if (gSkyModel != -1) {
+        mrModelUnload(gSkyModel);
+        gSkyModel = -1;
     }
-    if (lbl_8055EBA0) {
-        fn_801EB824(lbl_8055EBA0->root);
-        fn_801EB8BC();
-        fn_8012C4D8(lbl_8055EBA0);
-        lbl_8055EBA0 = 0;
+    if (gGrafResource) {
+        ReleaseGrafModels(gGrafResource->root);
+        DeleteGrafModelHandlers();
+        fn_8012C4D8(gGrafResource);
+        gGrafResource = 0;
     } else {
-        fn_802AE9D0();
+        ShutdownGroundVis();
     }
 }
 
 void fn_801EBC2C(void) {
-    if (lbl_8055EBA0) {
-        SortAndInitializeRenderBatches(lbl_8055EBA0->list0);
-        SortAndInitializeRenderBatches(lbl_8055EBA0->list1);
+    if (gGrafResource) {
+        SortAndInitializeRenderBatches(gGrafResource->list0);
+        SortAndInitializeRenderBatches(gGrafResource->list1);
     } else {
         fn_802AEA44();
     }
 }
 
-void fn_801EBC70(void) {
-    if (lbl_8055EBA0) {
-        fn_802CD254(lbl_8055EBA0->list0);
-        fn_802CD254(lbl_8055EBA0->list1);
+void ClearGrafLists(void) {
+    if (gGrafResource) {
+        ReleaseMList(gGrafResource->list0);
+        ReleaseMList(gGrafResource->list1);
     }
 }
 
 void fn_801EBCAC(void) {
-    if (lbl_8055EBA0) {
+    if (gGrafResource) {
         for (u32 i = 0; i < 24; i++) {
             lbl_804885E8[i]->Update();
         }
@@ -547,67 +547,67 @@ extern "C" {
 
 void fn_801EBD18(int view) {
     if (fn_801E85A4() > 1) {
-        fn_802BF598(fn_801E8718(view), fn_801E8738(view));
+        ReflectWaterCamera(GetViewCamera(view), fn_801E8738(view));
     }
 }
 
 void fn_801EBD70(void) {
-    if (!lbl_8055EBA0) {
+    if (!gGrafResource) {
         fn_802B0144();
         if (fn_801E85A4() == 1) {
-            fn_802BF598(fn_801E8718(-1), fn_801E8738(-1));
+            ReflectWaterCamera(GetViewCamera(-1), fn_801E8738(-1));
         }
     }
 }
 
 void fn_801EBDCC(void) {
-    if (lbl_8055EBA0) {
+    if (gGrafResource) {
         PlainValMatrix f;
-        fn_802C7A44();
-        fn_80202718();
+        BeginModelQueue();
+        DrawTerChunks();
         CalculateBillboardFrame(&f);
         fn_802C7730(&f);
         int alt = fn_801EA470();
-        fn_802CD37C(alt ? lbl_8055EBA0->list1 : lbl_8055EBA0->list0, 0, 0, 0, lbl_8055EB98[0], lbl_8055EB98[1]);
+        CalcMList(alt ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, lbl_8055EB98[0], lbl_8055EB98[1]);
         FlushRenderQueue(0);
-        fn_802C7A94(1);
+        DrawModelPriority(1);
         if (!alt) {
-            fn_802C9648(1.1f);
+            PushCameraDepthScale(1.1f);
             FlushRenderQueue(1);
-            fn_802C7A94(2);
-            fn_802C7A94(3);
+            DrawModelPriority(2);
+            DrawModelPriority(3);
             fn_80287A34(0);
             fn_802C967C();
             FlushRenderQueue(2);
             fn_802879E4(0);
-            fn_802C7A94(4);
+            DrawModelPriority(4);
         }
-        fn_801FA6B8();
+        DrawStaticObList();
         fn_802C7730(&f);
         FlushRenderQueue(3);
-        fn_802C7A50();
+        DrawAllTexPriorities();
         if (!alt) {
-            fn_8029790C(0);
+            DrawShadowVolumePass(0);
             fn_801F4DCC();
             FlushRenderQueue(4);
         }
         fn_802C7AD4();
         fn_802CDAA8();
     } else {
-        fn_802B01A8();
+        DrawGround();
     }
 }
 
 void fn_801EBEF4(f32 v) { lbl_8055EB98[0] = v * v; }
 
 
-void fn_801EBF00(void) {
-    if (lbl_8055EBA0) {
+void DrawSkyAndLightning(void) {
+    if (gGrafResource) {
         lbl_804885E8[3]->Draw(0);
-        if (lbl_8055AFB8 != -1) {
+        if (gSkyModel != -1) {
             PlainValMatrix cam;
-            fn_802C8B08(&cam);
-            f32 s = 1.0f - lbl_8055EBA4;
+            GetRenderCamera(&cam);
+            f32 s = 1.0f - gParallaxScale;
             cam.origin.x *= s;
             cam.origin.y *= s;
             cam.origin.z *= s;
@@ -620,10 +620,10 @@ void fn_801EBF00(void) {
             cam.basis[2].x = 0.0f;
             cam.basis[2].y = 0.0f;
             cam.basis[2].z = 1.0f;
-            fn_802C744C(lbl_8055AFB8, &cam);
+            fn_802C744C(gSkyModel, &cam);
         }
         lbl_804885E8[6]->Draw(0);
-        WView* o = &fn_801E7E34()->views[fn_801E85B4()];
+        WView* o = &fn_801E7E34()->views[GetCurrentViewIndex()];
         if (!(FAbs(o->lightning) <= __float_epsilon[0])) {
             int a = (int)(255.0f * o->lightning);
             a = a > 0 ? a : 0;
@@ -632,7 +632,7 @@ void fn_801EBF00(void) {
                 c = a;
             }
             HandleFullscreenUnsupported(ARGB(0xFF, c, c, c));
-            PlainValMatrix* cf = fn_802C86DC();
+            PlainValMatrix* cf = GetCameraMatrix();
             PlainValMatrix m;
             m.origin.x = cf->origin.x;
             m.origin.y = cf->origin.y;
@@ -650,8 +650,8 @@ void fn_801EBF00(void) {
             m.basis[2].y = 0.0f;
             m.basis[2].z = co;
             f32 k = 2.0f * o->lightning;
-            fn_802C9900(1.0f < k ? 1.0f : k);
-            fn_802C744C(lbl_8055AFBC, &m);
+            SetDrawAlpha(1.0f < k ? 1.0f : k);
+            fn_802C744C(gLightningModel, &m);
             fn_802C9904();
         }
     } else {
@@ -659,10 +659,10 @@ void fn_801EBF00(void) {
     }
 }
 
-f32 fn_801EC114(void) { return lbl_8055EBA4; }
+f32 GetSkyParallaxScale(void) { return gParallaxScale; }
 
 void fn_801EC11C(void) {
-    if (!lbl_8055EBA0) {
+    if (!gGrafResource) {
         fn_802AEAA8();
     }
 }

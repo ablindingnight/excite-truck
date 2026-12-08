@@ -13,11 +13,11 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memmove(void* dst, const void* src, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-s32 fn_802E2C20(void);                   // milliseconds
+s32 GetMilliseconds(void);                   // milliseconds
 s32 GetSoundChannelCount(void);                   // sound quality
-int fn_8026A344(int a);                  // local player
+int GetCameraTarget(int a);                  // local player
 const char* GetSoundClassName(int cls);        // sound class name
 }
 
@@ -125,7 +125,7 @@ SoundManager::SoundManager(Mixer* mixer) {
 SoundManager::~SoundManager(void) {
     ClearOneShots();
     for (int i = 0; i < all.count; i++) {
-        fn_802E30C8("undestroyed sound: %s", all.first[i]->name);
+        DebugPrint("undestroyed sound: %s", all.first[i]->name);
     }
     if (all.first) {
         delete[] all.first;
@@ -164,7 +164,7 @@ void SoundManager::Process(void) {
 }
 
 int SoundManager::Throttle(void) {
-    s32 now = fn_802E2C20();
+    s32 now = GetMilliseconds();
     if (now - lastUpdate <= 16) {
         return 0;
     }
@@ -275,7 +275,7 @@ static int Louder(GameSound* a, GameSound* b) {
     f32 pa = ((Sound3D*)a)->gain;
     int gt = pa > pb;
     if (a->cls == b->cls && (a->cls == 3 || a->cls == 4)) {
-        int p = fn_8026A344(0);
+        int p = GetCameraTarget(0);
         int bp = p == b->player;
         return p == a->player || (!bp && gt);
     }
@@ -388,7 +388,7 @@ Sound* SoundManager::Create(void* desc, int cls) {
         }
         d = mixer->CreateSound((const char*)desc, mode, loop);
         if (mode == 0 && d == NULL) {
-            fn_802E30C8("Creating 3d sound failed.  Supposed to be impossible.");
+            DebugPrint("Creating 3d sound failed.  Supposed to be impossible.");
             d = mixer->CreateSound((const char*)desc, 1, loop);
         }
     } else {

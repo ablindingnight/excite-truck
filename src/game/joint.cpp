@@ -12,9 +12,9 @@ char* strchr(const char* s, int c);
 char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_8012C33C(const char* name);       // resource exists
-s32 fn_802C6FC0(const char* name, int a, int b);
+void DebugPrint(const char* fmt, ...);  // debug print
+int ResourceExists(const char* name);       // resource exists
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 inst);
 void fn_802C744C(s32 inst, const ValMatrix* m);
 }
@@ -30,7 +30,7 @@ public:
 // Mtx33: math_types.h's Mat3 (the joint's rotation rows).
 
 extern "C" {
-void fn_801BFD34(ValVec3* out, const ValVec3* v, const ValMatrix* m);
+void TransformPointByMtx(ValVec3* out, const ValVec3* v, const ValMatrix* m);
 }
 
 // One joint record in a model's MRJT chunk: "name model" and the joint's transform.
@@ -62,7 +62,7 @@ struct Joint {
 };
 
 ModuleTag lbl_8055EA48;
-JointPool* lbl_8055EA50;  // joint pool
+JointPool* gJointPoolPtr;  // joint pool
 
 static inline void Identity(ValMatrix* m) {
     m->basis[0].x = 1.0f;
@@ -109,7 +109,7 @@ int FindJointEntry(int model, int index, JointEntry** entry, ValMatrix** mtx) {
     return 0;
 }
 
-int fn_801E2CCC(int model, const char* name, ValMatrix** out) {
+int FindJointMatrixByName(int model, const char* name, ValMatrix** out) {
     bool full;
     ValMatrix* mtx;
     JointEntry* entry;
@@ -154,15 +154,15 @@ JointEntry* FindJointByName(int model, const char* name, char* modelName) {
     return NULL;
 }
 
-void CreateJointPool(void) { lbl_8055EA50 = new ("Joint Pool") JointPool("Joint Pool", 0x128, sizeof(Joint)); }
+void CreateJointPool(void) { gJointPoolPtr = new ("Joint Pool") JointPool("Joint Pool", 0x128, sizeof(Joint)); }
 
-void fn_801E2F68(void) {
-    delete lbl_8055EA50;
-    lbl_8055EA50 = NULL;
+void DeleteJointPool(void) {
+    delete gJointPoolPtr;
+    gJointPoolPtr = NULL;
 }
 
-Joint* fn_801E3004(int model, const char* name, int flags) {
-    Joint* j = (Joint*)lbl_8055EA50->Alloc();
+Joint* CreateJoint(int model, const char* name, int flags) {
+    Joint* j = (Joint*)gJointPoolPtr->Alloc();
     j->parent = NULL;
     j->inst = -1;
     Identity(&j->local);
@@ -175,60 +175,60 @@ Joint* fn_801E3004(int model, const char* name, int flags) {
     if (e) {
         j->base = e->mtx;
         if (modelName[0] && strchr(modelName, '.')) {
-            if (fn_8012C33C(modelName)) {
+            if (ResourceExists(modelName)) {
                 if (flags >= 0) {
-                    j->inst = fn_802C6FC0(modelName, flags, 0);
+                    j->inst = mrModelLoad(modelName, flags, 0);
                 } else {
-                    j->inst = fn_802C6FC0(modelName, 0, 0);
+                    j->inst = mrModelLoad(modelName, 0, 0);
                 }
             } else {
-                fn_802E30C8("Joint %s: can't load model %s", name, modelName);
+                DebugPrint("Joint %s: can't load model %s", name, modelName);
             }
         }
     }
     return j;
 }
 
-Joint* fn_801E31D8(Joint* parent, const char* name, int flags) {
-    Joint* j = fn_801E3004(parent->inst, name, flags);
+Joint* CreateChildJoint(Joint* parent, const char* name, int flags) {
+    Joint* j = CreateJoint(parent->inst, name, flags);
     j->parent = parent;
     return j;
 }
 
-int fn_801E320C(int model, const char* name) { return FindJointByName(model, name, NULL) != NULL; }
+int ModelHasJoint(int model, const char* name) { return FindJointByName(model, name, NULL) != NULL; }
 
-void fn_801E323C(Joint* j) {
+void FreeJoint(Joint* j) {
     if (j->inst != -1) {
         mrModelUnload(j->inst);
     }
-    lbl_8055EA50->Free(j);
+    gJointPoolPtr->Free(j);
 }
 
-void fn_801E3284(ValMatrix* out, const Joint* j, const ValMatrix* root) {
+void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* root) {
     ValMatrix m;
     if (j->parent) {
-        fn_801E3284(&m, j->parent, root);
+        ComputeJointWorldMatrix(&m, j->parent, root);
     } else {
         m = *root;
     }
     ValMatrix b;
-    fn_801BFD34(&b.origin, &j->base.origin, &m);
+    TransformPointByMtx(&b.origin, &j->base.origin, &m);
     Mat3Mul((Mat3*)&b, (const Mat3*)&j->base, (const Mat3*)&m);
     ValMatrix d;
-    fn_801BFD34(&d.origin, &j->local.origin, &b);
+    TransformPointByMtx(&d.origin, &j->local.origin, &b);
     Mat3Mul((Mat3*)&d, (const Mat3*)&j->local, (const Mat3*)&b);
     *out = d;
 }
 
-void fn_801E33E4(ValMatrix* out, const Joint* j) {
+void GetJointMatrix(ValMatrix* out, const Joint* j) {
     ValMatrix root;
     Identity(&root);
-    fn_801E3284(out, j, &root);
+    ComputeJointWorldMatrix(out, j, &root);
 }
 
 void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root) {
     ValMatrix w;
-    fn_801E3284(&w, j, root);
+    ComputeJointWorldMatrix(&w, j, root);
     out->x = w.origin.x;
     out->y = w.origin.y;
     out->z = w.origin.z;
@@ -240,31 +240,31 @@ void fn_801E3488(ValVec3* out, const Joint* j) {
     GetJointWorldPosition(out, j, &root);
 }
 
-void fn_801E34E4(const Joint* j, const ValMatrix* root) {
+void DrawJointModel(const Joint* j, const ValMatrix* root) {
     if (j->inst != -1) {
         ValMatrix w;
-        fn_801E3284(&w, j, root);
+        ComputeJointWorldMatrix(&w, j, root);
         fn_802C744C(j->inst, &w);
     }
 }
 
-s32 fn_801E3534(const Joint* j) { return j->inst; }
+s32 GetJointInstance(const Joint* j) { return j->inst; }
 
-void fn_801E35D4(Joint* j, const Mat3* r);
+void SetJointRotation(Joint* j, const Mat3* r);
 
-void fn_801E353C(Joint* j, f32 angle) {
+void SetJointRotationZ(Joint* j, f32 angle) {
     Mat3 r;
     RotZ(&r, angle);
-    fn_801E35D4(j, &r);
+    SetJointRotation(j, &r);
 }
 
-void fn_801E35D4(Joint* j, const Mat3* r) {
+void SetJointRotation(Joint* j, const Mat3* r) {
     j->local.origin.x = 0.0f;
     j->local.origin.y = 0.0f;
     j->local.origin.z = 0.0f;
     *(Mat3*)j->local.basis = *r;
 }
 
-ValVec3* fn_801E3630(Joint* j) { return &j->base.origin; }
+ValVec3* GetJointBaseOrigin(Joint* j) { return &j->base.origin; }
 
 }  // extern "C"

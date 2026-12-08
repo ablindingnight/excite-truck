@@ -14,10 +14,10 @@ extern "C" {
 int sprintf(char* s, const char* fmt, ...);
 char* strcpy(char* d, const char* s);
 double atof(const char* s);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void SetDroneSpeedSettings(void* cars, void* race);
-f32 fn_8013672C(void);
+f32 GetCenterLineLength(void);
 void CreateProxer(s32 count);
 void fn_80139044(int* p);
 void CalculateCatchupValues(s32 count);
@@ -26,21 +26,21 @@ void fn_8013A1E8(int n);
 void fn_8015F554(void);
 void LoadGradeSchedule(void);
 void fn_80160AE4(void);
-void fn_8015F558(void);
+void FreeAiObstacles(void);
 void fn_8013A1EC(void);
 void fn_8013B56C(void);
-void fn_80166814(void);
-void fn_801378D0(void);
-void fn_8013BC34(void);
-void fn_80166898(void);
+void FreeOrbit(void);
+void DestroyProxer(void);
+void ResetCatchupState(void);
+void ResetOrbit(void);
 void fn_80137904(void);
 void fn_8013A1F0(void);
 void fn_8013A200(s32 idx);
 void fn_8013A204(s32 idx);
-void fn_8013BC54(void);
+void TickCatchup(void);
 void UpdateOrbitPositions(void);
-u8* fn_8017960C(int i);
-u32 fn_801769A8(void);
+u8* GetRaceCarRec(int i);
+u32 GetPhysicsFlags(void);
 u8* fn_801792F8(void);
 void fn_8018ADBC(void* car, f32 v);
 void fn_8018ADB4(void* car, f32 v);
@@ -49,7 +49,7 @@ void fn_8018ADA4(void* car, f32 v);
 
 
 class IDriver;
-extern "C" GameMode* fn_801B83A0(void);
+extern "C" GameMode* GetGameMode(void);
 void* operator new(size_t size, const char* tag);
 
 #include "game/aigrid.h"
@@ -114,15 +114,15 @@ public:
 extern const f32 lbl_80560108;
 extern const f32 lbl_8056010C;
 extern Proxer* lbl_8055E0D4;  // AI system
-extern u32 lbl_8055E3C4;
+extern u32 gPhysicsFrame;
 
 ModuleTag lbl_8055E098;
 f32 lbl_8055E0A0;  // green flag distance
-f32 lbl_8055E0A4;  // green flag distance (reverse)
-f32 lbl_8055E0A8;  // pit speed
-ValueNode* lbl_8055E0AC;
+f32 gAiRttGreenFlagLon;  // green flag distance (reverse)
+f32 gAiPitSpeed;  // pit speed
+ValueNode* gEventAiNode;
 s32 lbl_8055E0B0;  // racing car count
-AICarInfo* lbl_8042F758[8];
+AICarInfo* gAiCarInfos[8];
 
 AICarInfo::AICarInfo(s32 i) {
     idx = i;
@@ -131,51 +131,51 @@ AICarInfo::AICarInfo(s32 i) {
 
 extern "C" {
 const char* GetConfigValue(const char* key, const char* def);
-f32 fn_80134B58(const char* key, f32 def);
+f32 GetAiTunable(const char* key, f32 def);
 int EvaluateBuildQueryCase(int i);
 s32 fn_80134C24(int i);
 IDriver* CreateAIDriver(void);
 IDriver* CreateNullDriver(void);
 IDriver* fn_801350C0(void);
 
-void fn_8013472C(void) {
+void FindEventAINode(void) {
     RaceOpts* ev = fn_801E87A8();
     EventInfo* info = GetEvent(ev->event);
-    lbl_8055E0AC = info->node->FindChild("ai");
+    gEventAiNode = info->node->FindChild("ai");
 }
 
-void fn_80134770(void) { lbl_8055E0AC = 0; }
+void fn_80134770(void) { gEventAiNode = 0; }
 
 // Stripped by the linker; its literal and constants come first in the pools.
-f32 fn_80134770_flag_offset(void) { return 0.305f * fn_80134B58("flag_offset", 350.0f); }
+f32 fn_80134770_flag_offset(void) { return 0.305f * GetAiTunable("flag_offset", 350.0f); }
 
 static inline f32 DefaultGreenFlag(void) {
-    f32 offset = 0.305f * fn_80134B58("flag_offset", 350.0f);
-    return fn_8013672C() - offset;
+    f32 offset = 0.305f * GetAiTunable("flag_offset", 350.0f);
+    return GetCenterLineLength() - offset;
 }
 
 void InitializeRaceGrid(AIRace* race) {
     AIGrid* grid = &race->grid;
     int i;
-    fn_8013472C();
+    FindEventAINode();
     for (lbl_8055E0B0 = grid->count; lbl_8055E0B0 > 0 && grid->cars[lbl_8055E0B0 - 1].type == 'S'; lbl_8055E0B0--) {
     }
     SetDroneSpeedSettings(grid, race);
-    f32 g = fn_80134B58("greenflag_lon", -1.0f);
+    f32 g = GetAiTunable("greenflag_lon", -1.0f);
     lbl_8055E0A0 = g;
     if (g < 0.0f) {
         lbl_8055E0A0 = DefaultGreenFlag();
     }
-    lbl_8055E0A8 = 0.44444445f * fn_80134B58("pit_speed", 20.0f);
-    fn_802E30C8("ai: pit_speed = %1.1f mph", lbl_8055E0A8 / 0.44444445f);
-    lbl_8055E0A4 = fn_80134B58("rtt_greenflag_lon", fn_8013672C() / 2);
+    gAiPitSpeed = 0.44444445f * GetAiTunable("pit_speed", 20.0f);
+    DebugPrint("ai: pit_speed = %1.1f mph", gAiPitSpeed / 0.44444445f);
+    gAiRttGreenFlagLon = GetAiTunable("rtt_greenflag_lon", GetCenterLineLength() / 2);
     CreateProxer(lbl_8055E0B0);
     fn_80139044((int*)fn_801E87A8());
     CalculateCatchupValues(lbl_8055E0B0);
     InitializeOrbitParameters(lbl_8055E0B0, grid, race->extra);
     for (i = 0; i < grid->count; i++) {
         if (grid->cars[i].type != 'S') {
-            lbl_8042F758[i] = new ("AI::AICarInfo") AICarInfo(i);
+            gAiCarInfos[i] = new ("AI::AICarInfo") AICarInfo(i);
         }
     }
     fn_8013A1E8(grid->count);
@@ -183,37 +183,37 @@ void InitializeRaceGrid(AIRace* race) {
     LoadGradeSchedule();
 }
 
-void fn_8013490C(void) {
+void FreeAIRaceData(void) {
     int i;
     fn_80160AE4();
-    fn_8015F558();
+    FreeAiObstacles();
     fn_8013A1EC();
     fn_8013B56C();
-    fn_80166814();
+    FreeOrbit();
     for (i = 0; i < 8; i++) {
-        if (lbl_8042F758[i]) {
-            delete lbl_8042F758[i];
-            lbl_8042F758[i] = 0;
+        if (gAiCarInfos[i]) {
+            delete gAiCarInfos[i];
+            gAiCarInfos[i] = 0;
         }
     }
     fn_80134770();
-    fn_801378D0();
+    DestroyProxer();
 }
 
 void fn_80134994(void) {}
 
 void fn_80134998(void) {
-    fn_8013BC34();
-    fn_80166898();
+    ResetCatchupState();
+    ResetOrbit();
     fn_80137904();
     fn_8013A1F0();
 }
 
-void fn_801349C4(void) {
+void ActivateAiCars(void) {
     AICarInfo* p;
     int i;
     for (i = 0; i < 8; i++) {
-        p = lbl_8042F758[i];
+        p = gAiCarInfos[i];
         if (p) {
             lbl_8055E0D4->Activate(p->idx);
             fn_8013A200(p->idx);
@@ -232,8 +232,8 @@ int EvaluateBuildQueryCase(int i) {
     BuildKind build = kBuildDebug;
     switch (build) {
     case 2: return 1;
-    case 0: return i >= 0 && ((i + lbl_8055E3C4) & 1);
-    case 1: return lbl_8055E3C4 & 1;
+    case 0: return i >= 0 && ((i + gPhysicsFrame) & 1);
+    case 1: return gPhysicsFrame & 1;
     default: return 0;
     }
 }
@@ -247,7 +247,7 @@ void UpdateAICarStates(void) {
     AICarInfo* p;
     int i;
     for (i = 0; i < lbl_8055E0B0; i++) {
-        p = lbl_8042F758[i];
+        p = gAiCarInfos[i];
         if (p) {
             if (p->active) {
                 lbl_8055E0D4->Activate(p->idx);
@@ -261,13 +261,13 @@ void UpdateAICarStates(void) {
     if (EvaluateBuildQueryCase(-1)) {
         lbl_8055E0D4->Process();
     }
-    fn_8013BC54();
+    TickCatchup();
     UpdateOrbitPositions();
 }
 
-void fn_80134B50(void) { lbl_8055E0D4->UpdateAll(); }
+void UpdateDriverList(void) { lbl_8055E0D4->UpdateAll(); }
 
-f32 fn_80134B58(const char* key, f32 def) {
+f32 GetAiTunable(const char* key, f32 def) {
     const char* s = GetConfigValue(key, 0);
     if (s) {
         def = atof(s);
@@ -276,22 +276,22 @@ f32 fn_80134B58(const char* key, f32 def) {
 }
 
 const char* GetConfigValue(const char* key, const char* def) {
-    if (lbl_8055E0AC && lbl_8055E0AC->Has(key)) {
-        return lbl_8055E0AC->GetValue(key);
+    if (gEventAiNode && gEventAiNode->Has(key)) {
+        return gEventAiNode->GetValue(key);
     }
     return def;
 }
 
-f32 fn_80134C1C(void) { return lbl_8055E0A8; }
+f32 fn_80134C1C(void) { return gAiPitSpeed; }
 
 s32 fn_80134C24(int i) {
     if (i >= 0 && i < 8) {
-        return *(s32*)(fn_8017960C(i) + 0x258);
+        return *(s32*)(GetRaceCarRec(i) + 0x258);
     }
     return -1;
 }
 
-char* fn_80134C60(int n, char* buf) {
+char* FormatCarNumber(int n, char* buf) {
     if (n >= 0) {
         sprintf(buf, "#%3d", n);
     } else {
@@ -309,22 +309,22 @@ char* fn_80134C60(int n, char* buf) {
 
 char* fn_80134CD4(int i, char* buf) {
     if (i >= 0) {
-        fn_80134C60(fn_80134C24(i), buf);
+        FormatCarNumber(fn_80134C24(i), buf);
     } else {
-        fn_80134C60(-40, buf);
+        FormatCarNumber(-40, buf);
     }
     return buf;
 }
 
 f32 fn_80134D20(void) {
-    if (fn_801769A8() & 0x800) {
-        return lbl_8055E0A4;
+    if (GetPhysicsFlags() & 0x800) {
+        return gAiRttGreenFlagLon;
     }
     return lbl_8055E0A0;
 }
 
 u32 fn_80134D54(void) {
-    fn_801769A8();
+    GetPhysicsFlags();
     return 0;
 }
 
@@ -337,7 +337,7 @@ f32 fn_80134D78(void) {
 f32 fn_80134DF8(void) { return 4.0f; }
 
 f32 fn_80134E00(void) {
-    if ((fn_801769A8() >> 8) & 1) {
+    if ((GetPhysicsFlags() >> 8) & 1) {
         return fn_80134D78();
     }
     return fn_80134DF8();
@@ -352,14 +352,14 @@ f32 fn_80134E34(f32 d) {
 IDriver* CreateAIDriver(void) { return new ("AIDriver") AIDriver; }
 
 IDriver* GetArenaDriverByType(u32 type) {
-    IDriver* d = fn_801B83A0()->vfEC();
+    IDriver* d = GetGameMode()->vfEC();
     if (!d) {
         switch (type) {
         case 0x180201:
             d = CreateAIDriver();
             break;
         default:
-            fn_802E30C8("WARNING: No arena driver for type 0x%x", type);
+            DebugPrint("WARNING: No arena driver for type 0x%x", type);
             d = CreateNullDriver();
             break;
         }
@@ -369,7 +369,7 @@ IDriver* GetArenaDriverByType(u32 type) {
 
 IDriver* GameMode::vfEC(void) { return 0; }
 
-void* fn_80134F48(void) {
+void* CreateAICar(void) {
     EventDesc* desc = fn_801769CC();
     IDriver* d;
     bool park = false;

@@ -9,9 +9,9 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
-void fn_80131234(const char* event_path);
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
+void GetLocalizedString(const char* event_path);
 void fn_80265DCC(void* base, int num, int size, int (*cmp)(const void*, const void*));
 s32 GetCurrentSlotPoints(void);
 int fn_8027DE68(int);
@@ -48,13 +48,13 @@ struct ChassisUnlock {
 
 ModuleTag lbl_8055D580;
 u8 lbl_8055D588;
-ValueTable* lbl_8055D58C;
+ValueTable* gUnlockTable;
 // The chassis list lives in a wrapper object (its registered dtor is the wrapper's implicit one);
 // the unlockables list is a plain FixedArray.
 struct ChassisTable {
     FixedArray<ChassisUnlock, 32> list;
 };
-FixedArray<Unlockable, 32> lbl_80357E0C;
+FixedArray<Unlockable, 32> gUnlockables;
 ChassisTable lbl_803580A4;
 
 s32 GetExcitePoints(void) {
@@ -81,12 +81,12 @@ void LoadUnlockables(void) {
 
     order = 0;
     for (i = 0;; i++) {
-        ValueNode* node = lbl_8055D58C->GetChild(i);
+        ValueNode* node = gUnlockTable->GetChild(i);
         if (node == NULL) {
             break;
         }
         if (strcmp(node->GetName(), "schedule") == 0) {
-            u = lbl_80357E0C.Add();
+            u = gUnlockables.Add();
             u->type = node->GetValue("type");
             u->name = node->GetValue("name");
             u->points = node->GetIntValue("points");
@@ -94,7 +94,7 @@ void LoadUnlockables(void) {
             u->order = order++;
         }
     }
-    fn_80265DCC(lbl_80357E0C.data, lbl_80357E0C.count, sizeof(Unlockable), CompareUnlockables);
+    fn_80265DCC(gUnlockables.data, gUnlockables.count, sizeof(Unlockable), CompareUnlockables);
 }
 
 static inline int FindChassisUnlock(const char* name) {
@@ -133,7 +133,7 @@ static inline void LoadChassisReq(ValueNode* node) {
 void LoadChassisUnlocks(void) {
     ValueNode* node;
 
-    for (int i = 0; (node = lbl_8055D58C->GetChild(i)) != NULL; i++) {
+    for (int i = 0; (node = gUnlockTable->GetChild(i)) != NULL; i++) {
         if (strcasecmp(node->GetName(), "special_chassis") == 0) {
             LoadChassisReq(node);
         }
@@ -159,9 +159,9 @@ BOOL IsUnlocked(const char* type, const char* name) {
     } else {
         points = GetExcitePoints2();
     }
-    for (int i = 0; i < lbl_80357E0C.count; i++) {
-        if (strcasecmp(name, lbl_80357E0C.data[i].name) == 0 && strcasecmp(type, lbl_80357E0C.data[i].type) == 0) {
-            Unlockable* u = &lbl_80357E0C.data[i];
+    for (int i = 0; i < gUnlockables.count; i++) {
+        if (strcasecmp(name, gUnlockables.data[i].name) == 0 && strcasecmp(type, gUnlockables.data[i].type) == 0) {
+            Unlockable* u = &gUnlockables.data[i];
 
             BOOL unlocked = TRUE;
             if (u->points > points && !u->unlocked) {
@@ -174,15 +174,15 @@ BOOL IsUnlocked(const char* type, const char* name) {
 }
 
 void UnlocksInit(void) {
-    lbl_8055D58C = fn_80131808("common.res/unlock.val");
+    gUnlockTable = LoadValueTable("common.res/unlock.val");
     LoadUnlockables();
     LoadChassisUnlocks();
     lbl_8055D588 = 0;
 }
 
 void UnlocksShutdown(void) {
-    fn_80131818(lbl_8055D58C);
-    lbl_8055D58C = NULL;
+    FreeValueTable(gUnlockTable);
+    gUnlockTable = NULL;
 }
 
 BOOL IsCarUnlocked(const char* name) {
@@ -192,9 +192,9 @@ BOOL IsCarUnlocked(const char* name) {
 s32 GetMaxExcitePoints(void) {
     const char* type = "MAX_EXCITE_POINTS";
 
-    for (int i = 0; i < lbl_80357E0C.count; i++) {
-        if (strcasecmp(lbl_80357E0C.data[i].type, type) == 0) {
-            return lbl_80357E0C.data[i].points;
+    for (int i = 0; i < gUnlockables.count; i++) {
+        if (strcasecmp(gUnlockables.data[i].type, type) == 0) {
+            return gUnlockables.data[i].points;
         }
     }
     fn_802E317C("Unlockable: didn't find \"%s\" unlockable!", type);
@@ -202,14 +202,14 @@ s32 GetMaxExcitePoints(void) {
 }
 
 Unlockable* GetUnlockable(int i) {
-    if (i >= 0 && i < lbl_80357E0C.count) {
-        return &lbl_80357E0C.data[i];
+    if (i >= 0 && i < gUnlockables.count) {
+        return &gUnlockables.data[i];
     }
     return NULL;
 }
 
 int GetUnlockableCount(void) {
-    return lbl_80357E0C.count;
+    return gUnlockables.count;
 }
 
 const char* GetSpecialChassis(const char* name) {
@@ -253,15 +253,15 @@ void ShowUnlockReason(const char* name) {
         bool races = AchievementsGetModelStat(0, name) >= req->races_run;
         bool grades = AchievementsGetModelStat(1, name) >= req->aaas;
         if (grades) {
-            fn_80131234("EventPath:CAR_UNLOCK_REASON_S_GRADES");
+            GetLocalizedString("EventPath:CAR_UNLOCK_REASON_S_GRADES");
             return;
         }
         if (races) {
-            fn_80131234("EventPath:CAR_UNLOCK_REASON_RACES_RUN");
+            GetLocalizedString("EventPath:CAR_UNLOCK_REASON_RACES_RUN");
             return;
         }
     }
-    fn_80131234("EventPath:CONGRATULATIONS");
+    GetLocalizedString("EventPath:CONGRATULATIONS");
 }
 
 extern "C" BOOL fn_80019430(void) {
@@ -296,17 +296,17 @@ BOOL IsExtremeChassisUnlocked(void) {
 }
 
 const char* GetAllExtremesChassis(void) {
-    if (lbl_8055D58C != NULL && lbl_8055D58C->HasChild("other_unlockables")) {
-        return lbl_8055D58C->FindChild("other_unlockables")->GetString("all_extremes_chassis", NULL);
+    if (gUnlockTable != NULL && gUnlockTable->HasChild("other_unlockables")) {
+        return gUnlockTable->FindChild("other_unlockables")->GetString("all_extremes_chassis", NULL);
     }
     return NULL;
 }
 
 void ShowExtremeUnlockReason(void) {
     if (AllExtremeCarsUnlocked()) {
-        fn_80131234("EventPath:CAR_UNLOCK_REASON_ALL_EXTREME_CARS_UNLOCKED");
+        GetLocalizedString("EventPath:CAR_UNLOCK_REASON_ALL_EXTREME_CARS_UNLOCKED");
     } else {
-        fn_80131234("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
+        GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
     }
 }
 
@@ -322,14 +322,14 @@ BOOL IsCareerComplete(void) {
 }
 
 const char* GetCareerCompletedChassis(void) {
-    if (lbl_8055D58C != NULL && lbl_8055D58C->HasChild("other_unlockables")) {
-        return lbl_8055D58C->FindChild("other_unlockables")->GetString("career_completed_chassis", NULL);
+    if (gUnlockTable != NULL && gUnlockTable->HasChild("other_unlockables")) {
+        return gUnlockTable->FindChild("other_unlockables")->GetString("career_completed_chassis", NULL);
     }
     return NULL;
 }
 
 void ShowCareerCompletedReason(void) {
-    fn_80131234("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
+    GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
 }
 
 void UnlockAll(void) {

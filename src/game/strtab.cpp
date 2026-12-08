@@ -13,7 +13,7 @@ struct StringTable {
 
 extern "C" {
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void* fn_8012C370(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
+void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 int fn_8012C4D8(void* p);
 }
 
@@ -24,7 +24,7 @@ extern "C" {
 StringTable* LoadStringTable(const char* name) {
     bool swap;
     u32 version;
-    StringTable* t = (StringTable*)fn_8012C370(name, 'STAB', &version, 0, 0, &swap);
+    StringTable* t = (StringTable*)ResourceGet(name, 'STAB', &version, 0, 0, &swap);
     if (!t) {
         fn_802E317C("Can't find string table %s", name);
     }
@@ -44,8 +44,8 @@ StringTable* LoadStringTable(const char* name) {
 
 int fn_8012F2E4(StringTable* t) { return fn_8012C4D8(t); }
 
-u32 fn_8012F2E8(StringTable* t) { return t->count; }
+u32 GetStringTableCount(StringTable* t) { return t->count; }
 
-const char* fn_8012F2F0(StringTable* t, int row, int lang) { return t->data + t->stride * row + t->column[lang]; }
+const char* GetStringTableEntry(StringTable* t, int row, int lang) { return t->data + t->stride * row + t->column[lang]; }
 
 }  // extern "C"

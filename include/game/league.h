@@ -11,6 +11,6 @@ struct League {
     char name[32];  // offset 0x8
 };
 
-extern "C" League* fn_80137C54(s32 i);  // league i
+extern "C" League* GetLeague(s32 i);  // league i
 
 #endif

@@ -15,49 +15,49 @@ struct Ranmar {
 
 extern "C" {
 double fmod(double x, double y);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 }
 
 int OptDirectToTrack(void);
 
 ModuleTag lbl_8055DFE0;
-Ranmar lbl_804223F8[7];
+Ranmar gRandomGenerators[7];
 
 extern "C" {
 
-void fn_80129C64(int index);
+void ResetRandomGenerator(int index);
 void InitializeRandomGenerator(Ranmar* r, int ij, int kl);
-f32 fn_8012A080(Ranmar* r);
+f32 RanmarNextFloat(Ranmar* r);
 
-void fn_80129C24(void) {
+void ResetAllRandomGenerators(void) {
     for (int i = 0; i < 7; i++) {
-        fn_80129C64(i);
+        ResetRandomGenerator(i);
     }
 }
 
 void fn_80129C60(void) {}
 
-void fn_80129C64(int index) { InitializeRandomGenerator(&lbl_804223F8[index], 23234, 17371); }
+void ResetRandomGenerator(int index) { InitializeRandomGenerator(&gRandomGenerators[index], 23234, 17371); }
 
-void fn_80129C80(int index, int ij, int kl) {
+void SeedRandomGenerator(int index, int ij, int kl) {
     if (OptDirectToTrack()) {
         ij = 2721883;
         kl = 1727101;
     } else {
-        fn_802E30C8("seed[%d]: %d, %d", index, ij, kl);
+        DebugPrint("seed[%d]: %d, %d", index, ij, kl);
     }
-    InitializeRandomGenerator(&lbl_804223F8[index], ij, kl);
+    InitializeRandomGenerator(&gRandomGenerators[index], ij, kl);
 }
 
-int fn_80129D18(int index, int n) {
-    int r = n * fn_8012A080(&lbl_804223F8[index]);
+int RandomInt(int index, int n) {
+    int r = n * RanmarNextFloat(&gRandomGenerators[index]);
     return r < n - 1 ? r : n - 1;
 }
 
-int fn_80129D90(int index, int lo, int hi) { return lo + fn_80129D18(index, hi - lo); }
+int RandomIntInRange(int index, int lo, int hi) { return lo + RandomInt(index, hi - lo); }
 
-f32 fn_80129DC4(int index, f32 lo, f32 hi) {
-    int r = fn_80129D18(index, 100000);
+f32 GetRandomFloatInRange(int index, f32 lo, f32 hi) {
+    int r = RandomInt(index, 100000);
     f32 range = hi - lo;
     return lo + range * (r / 99999.0f);
 }
@@ -96,7 +96,7 @@ void InitializeRandomGenerator(Ranmar* r, int ij, int kl) {
     r->ready = 1;
 }
 
-f32 fn_8012A080(Ranmar* r) {
+f32 RanmarNextFloat(Ranmar* r) {
     f32 uni = r->u[r->i97] - r->u[r->j97];
     if (uni < 0.0f) {
         uni = 1.0f + uni;

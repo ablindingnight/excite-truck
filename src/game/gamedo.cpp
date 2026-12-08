@@ -8,7 +8,7 @@
 
 extern "C" {
 int atoi(const char* s);
-int fn_80128314(int heap);
+int GetHeapUsedBytes(int heap);
 int fn_80265D58(void);
 }
 
@@ -52,20 +52,20 @@ void LoadArcadeEves(void);
 const char* GetEventTypeDisplayName(u32 type);
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_802054EC(const char* key, int track, int eve);
-int fn_802C9A58(void);
+int GetDifficultyBool(const char* key, int track, int eve);
+int IsWidescreen(void);
 void fn_802CED50(int x, int y, int w, int h);
 void fn_802ECC18(int a);
-void fn_802445FC(int track, int eve, int difficulty);
+void ShowKioskLoadScreen(int track, int eve, int difficulty);
 void fn_8020A634(void);
-void fn_8027B77C(void);
-void fn_80211F4C(void);
+void UnloadAllSlotPaths(void);
+void UIEnd(void);
 void fn_800126B4(RaceSetup* rs, DAVMap* dav, int a, int b);
 void fn_800126C0(RaceSetup* rs, DAVMap* dav);
 void fn_80244738(void);
-void fn_80211F44(void);
+void UIBegin(void);
 void InitializeCareerEvents(void);
 void PlayMusicTrack(void);
 int fn_802ECEEC(void);
@@ -78,13 +78,13 @@ int fn_802411CC(void);
 void fn_802411C8(void);
 void fn_802411D0(int i, s32* vehicle, u32* color, int* pad);
 void fn_80137C84(int pad, int slot);
-int fn_8023FF1C(int a);
+int MenuDoRollCall(int a);
 int ProcessMultiplayerEventChoice(int* track, int* eve, int* difficulty);
 int fn_8024A4C4(int* track, int* eve, int* difficulty);
 SessionScreen* FilterAvailableCars(int a);
-int fn_8024DAE0(s32* vehicle, u32* color, int a, SessionScreen* screen, int b);
+int SelectVehicleAndColor(s32* vehicle, u32* color, int a, SessionScreen* screen, int b);
 void fn_80137C78(int n);
-int fn_802E4A10(void);
+int GetLastKeyChannel(void);
 void fn_80137C80(int slot);
 int fn_80137C74(void);
 void AssignPlayerDriver(s32 id, int slot);
@@ -110,12 +110,12 @@ int lbl_8055BB30 = 1;  // players for direct-to-track starts
 
 extern "C" {
 
-int GetMirrorModeSetting(int track, int eve) { return fn_802054EC("mirror_mode", track, eve); }
+int GetMirrorModeSetting(int track, int eve) { return GetDifficultyBool("mirror_mode", track, eve); }
 
 void fn_8023B77C(void) {
     int left = 297;
     int right = 397;
-    if (!fn_802C9A58()) {
+    if (!IsWidescreen()) {
         left = 310;
         right = 444;
     }
@@ -126,11 +126,11 @@ void SetRaceTrackFromEvent(RaceSetup* rs, int track, int eve);
 
 void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
     fn_802ECC18(0);
-    fn_802445FC(track, eve, difficulty);
+    ShowKioskLoadScreen(track, eve, difficulty);
     fn_8023B77C();
     fn_8020A634();
-    fn_8027B77C();
-    fn_80211F4C();
+    UnloadAllSlotPaths();
+    UIEnd();
     SetRaceTrackFromEvent(rs, track, eve);
     BuildDAVMap(&rs->dav, track);
     fn_800126B4(rs, &rs->dav, 0, 1);
@@ -144,7 +144,7 @@ void fn_8023B8AC(GameDoSetup* rs) {
     fn_800126C0(rs, &rs->dav);
     fn_80244738();
     fn_8023B77C();
-    fn_80211F44();
+    UIBegin();
     if (!OptDirectToTrack()) {
         InitializeCareerEvents();
     }
@@ -178,7 +178,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
         rs.opts.level = 0;
         rs.opts.difficulty = difficulty;
         if (GetMirrorModeSetting(difficulty, rs.opts.event)) {
-            fn_802E30C8("Enabling Mirror Mode!!");
+            DebugPrint("Enabling Mirror Mode!!");
             rs.opts.flags |= 2;
         }
         fn_8023B904(&rs, out, skip);
@@ -205,13 +205,13 @@ void InitializePlayers(void) {
     }
 }
 
-void fn_8023BBA8(void) {
+void RunMultiplayerEvents(void) {
     int track = 0;
     int eve = 0;
     int difficulty = 0;
     while (ProcessMultiplayerEventChoice(&track, &eve, &difficulty)) {
         fn_802411C8();
-        if (fn_8023FF1C(1) != 1) {
+        if (MenuDoRollCall(1) != 1) {
             InitializePlayers();
             RunSinglePlayerEvent(track, eve, NULL, difficulty, 0);
             AchievementsClearSession();
@@ -219,16 +219,16 @@ void fn_8023BBA8(void) {
     }
 }
 
-int fn_8023BC24(s32* id, s32* vehicle, u32* color, int unused) {
+int ChooseRaceVehicle(s32* id, s32* vehicle, u32* color, int unused) {
     SessionScreen* screen = FilterAvailableCars(1);
-    int r = fn_8024DAE0(vehicle, color, 0, screen, 0);
+    int r = SelectVehicleAndColor(vehicle, color, 0, screen, 0);
     delete screen;
     return r;
 }
 
 void RunPlayerRace(void) {
     fn_80137C78(1);
-    fn_80137C84(fn_802E4A10(), 0);
+    fn_80137C84(GetLastKeyChannel(), 0);
     s32 id = GetDriver(0)->id;
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;
     u32 color = GetDriver(0)->color;
@@ -236,7 +236,7 @@ void RunPlayerRace(void) {
     int eve = 0;
     int difficulty = 0;
     while (fn_8024A4C4(&track, &eve, &difficulty)) {
-        if (fn_8023BC24(&id, &vehicle, &color, 0)) {
+        if (ChooseRaceVehicle(&id, &vehicle, &color, 0)) {
             u8 skip = lbl_8055F291;
             SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
             SetPlayer(0, id, vehicle, color);
@@ -247,7 +247,7 @@ void RunPlayerRace(void) {
     }
 }
 
-void fn_8023BDEC(void) {
+void ResetLeaguePlayers(void) {
     for (int i = 0; i < fn_80137C74(); i++) {
         fn_80137C80(i);
     }
@@ -259,14 +259,14 @@ void LoadRaceModeEves(const char* name, int headToHead) {
     LoadModeEves(0x130);
     fn_802411C8();
     if (headToHead) {
-        fn_8023BBA8();
+        RunMultiplayerEvents();
     } else {
-        while (fn_8023FF1C(headToHead) != 1) {
+        while (MenuDoRollCall(headToHead) != 1) {
             InitializePlayers();
             fn_8023B5E0();
         }
     }
-    fn_8023BDEC();
+    ResetLeaguePlayers();
     UnloadEves();
     LoadArcadeEves();
 }
@@ -294,7 +294,7 @@ struct EventStart {
     RaceStandings* out;
 };
 
-void fn_8023BF4C(EventStart* s) { RunSinglePlayerEvent(s->track, s->eve, s->out, s->difficulty, 0); }
+void RunEventStart(EventStart* s) { RunSinglePlayerEvent(s->track, s->eve, s->out, s->difficulty, 0); }
 
 void ValidatePlayerCount(const char* arg) {
     int n = atoi(arg);
@@ -307,13 +307,13 @@ void ValidatePlayerCount(const char* arg) {
 void GameDoEve(int track, int eve) {
     TrackInfo* t = GetTrack(track);
     EventInfo* e = FindTrackEvent(track, eve);
-    fn_802E30C8("GameDoEve: eve [%s] contest [%s] at %s", t->title,
+    DebugPrint("GameDoEve: eve [%s] contest [%s] at %s", t->title,
                 e->node->GetString("name", GetEventTypeDisplayName(e->type)), t->name);
     int n = Abs(lbl_8055BB30);
     fn_80137C78(n);
     for (int i = 0; i < n; i++) {
         if (lbl_8055BB30 >= 0) {
-            fn_80137C84(fn_802E4A10(), i);
+            fn_80137C84(GetLastKeyChannel(), i);
         } else {
             fn_80137C84(i, i);
         }

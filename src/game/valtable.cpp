@@ -11,11 +11,11 @@ int sprintf(char* s, const char* fmt, ...);
 int sscanf(const char* s, const char* fmt, ...);
 int atoi(const char* s);
 double atof(const char* s);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void* fn_8012C370(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
+void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 int fn_8012C4D8(void* p);
-const char* fn_80131234(const char* key);  // Localize
+const char* GetLocalizedString(const char* key);  // Localize
 int DecodeBase64String(void* out, s32 size, const char* in);  // base64 decode
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
@@ -321,7 +321,7 @@ extern "C" {
 ValueTable* LoadValueTableFile(const char* name, int quiet) {
     u32 version;
     bool swap;
-    ValueFile* f = (ValueFile*)fn_8012C370(name, 'VALT', &version, 0, 0, &swap);
+    ValueFile* f = (ValueFile*)ResourceGet(name, 'VALT', &version, 0, 0, &swap);
     if (f) {
         if (version == 11) {
             if (swap) {
@@ -336,18 +336,18 @@ ValueTable* LoadValueTableFile(const char* name, int quiet) {
     return f;
 }
 
-ValueTable* fn_80131808(const char* name) { return LoadValueTableFile(name, 0); }
+ValueTable* LoadValueTable(const char* name) { return LoadValueTableFile(name, 0); }
 
 ValueTable* fn_80131810(const char* name) { return LoadValueTableFile(name, 1); }
 
-void fn_80131818(ValueTable* t) { fn_8012C4D8(t); }
+void FreeValueTable(ValueTable* t) { fn_8012C4D8(t); }
 
-ValueTable* fn_8013181C(const char* name, const char*, const char*) {
-    fn_802E30C8("Attempt to call ValueFileLoadHumanReadable() from non-PC platform???");
+ValueTable* ValueFileLoadHumanReadable(const char* name, const char*, const char*) {
+    DebugPrint("Attempt to call ValueFileLoadHumanReadable() from non-PC platform???");
     return 0;
 }
 
-ValueNode* fn_8013184C(void) {
+ValueNode* GetEmptyValueNode(void) {
     static ValueNodeStatic s_empty;
     return &s_empty;
 }
@@ -373,7 +373,7 @@ ValueFileNode::ValueFileNode(ValueFile* base) {
         p->key += (u32)base;
         p->value += (u32)base;
         if (*p->value == '|') {
-            p->value = fn_80131234(p->value + 1);
+            p->value = GetLocalizedString(p->value + 1);
         } else if (*p->value == '~') {
             *(char*)p->value = 1;
         }

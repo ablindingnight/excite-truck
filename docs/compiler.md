@@ -12,7 +12,7 @@ Tested by hand-decompiling a few game functions (see `scratch/` while iterating)
 |---|---|---|
 | `main` (kernel.cpp, `OSPanic("kernel.cpp", 210, "END")`) | 0x802E2BA8 | match |
 | `AppMain` (prints `"AppMain is 0x%x"`) | 0x80004E20 | match |
-| startup init list (`fn_802E2B34`) | 0x802E2B34 | match |
+| startup init list (`ShutdownSystems`) | 0x802E2B34 | match |
 | `p + v*t + t*(0.5f*a*t)` | 0x801A6370 | match |
 
 Findings:

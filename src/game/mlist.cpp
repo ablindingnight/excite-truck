@@ -27,7 +27,7 @@ struct MMtx {
 #include "game/mathutil.h"
 
 
-// A projection row as two constructor-less pairs: fn_802CD37C passes three of these BY VALUE, so each pair of the
+// A projection row as two constructor-less pairs: CalcMList passes three of these BY VALUE, so each pair of the
 // argument copies moves as one 8-byte block (lfd/stfd) like retail. The last float is never written (retail copies
 // it uninitialised). Names unproven.
 struct F2Plain {
@@ -139,23 +139,23 @@ struct RenderCtx {
 };
 
 extern "C" {
-void fn_801293C8(const char* name);
+void SetScratchOwner(const char* name);
 void fn_801293D0(void);
 void CopyCourseData(void* buf);
 void CopyTextureData(void* buf);
-const PlainValMatrix* fn_802C86DC(void);
-void fn_802C8B70(s32 tex);
+const PlainValMatrix* GetCameraMatrix(void);
+void BeginTexturedDraw(s32 tex);
 void fn_802C8D74(void);
 int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
-void fn_802C98DC(f32* fov, f32* znear, f32* zfar, f32* aspect);
+void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
 s32 fn_802CAC28(const char* name, s32 key);
 void gxForgetTexture(s32 id);
 s32 GetTexturePriority(s32 id);
-s32 fn_802CAFF0(s32 id);
-void fn_802CC550(s32 id, f32 dist, f32 scale);
-void* fn_802D0514(const void* m);
-void fn_802D0610(void* m);
-void fn_802D6B08(MLPrim* p);
+s32 GetTexturePriority2(s32 id);
+void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
+void* AddLightSet(const void* m);
+void UseGxLightSet(void* m);
+void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
 u8* fn_802DB2A8(s32 n);
 void fn_802DB2B0(s32 n);
@@ -191,7 +191,7 @@ static inline void SwapItems(T& a, T& b) {
 }
 
 // Helper name unproven: SwapItems one and two inline levels deeper. Nested inline calls are expanded after every
-// top-level one, so their temporaries are numbered later (fn_802CDDC8's header: retail colours the three outer-pair
+// top-level one, so their temporaries are numbered later (SwapAndRelocateMList's header: retail colours the three outer-pair
 // temps first, then the inner pairs of words 0, 2, 1).
 template <class T>
 static inline void SwapItems2(T& a, T& b) {
@@ -259,7 +259,7 @@ u8 CheckBoxFrustumCull(const MLBox* e, MVec4 eye, f32 a, f32 b) {
     return ~code & 0x15;
 }
 
-int fn_802CCD0C(const void* pa, const void* pb) {
+int CompareMLBatches(const void* pa, const void* pb) {
     const MLBatch* a = (const MLBatch*)pa;
     const MLBatch* b = (const MLBatch*)pb;
     s32 x = GetTexturePriority(a->tex);
@@ -267,8 +267,8 @@ int fn_802CCD0C(const void* pa, const void* pb) {
     if (x != y) {
         return x - y;
     }
-    x = fn_802CAFF0(a->tex);
-    y = fn_802CAFF0(b->tex);
+    x = GetTexturePriority2(a->tex);
+    y = GetTexturePriority2(b->tex);
     if (x != y) {
         return x - y;
     }
@@ -292,7 +292,7 @@ void SortAndInitializeRenderBatches(MList* m) {
         MLBatch* e = &m->e.p[i];
         e->tex = fn_802CAC28(e->name, 0);
     }
-    qsort(m->e.p, m->e.n, sizeof(MLBatch), fn_802CCD0C);
+    qsort(m->e.p, m->e.n, sizeof(MLBatch), CompareMLBatches);
     for (int i = 0; i < m->e.n; i++) {
         MLBatch* e = &m->e.p[i];
         int n = e->end - e->start;
@@ -344,7 +344,7 @@ void SortAndInitializeRenderBatches(MList* m) {
     m->flags |= 2;
 }
 
-void fn_802CD254(MList* m) {
+void ReleaseMList(MList* m) {
     int i;
     for (i = 0; i < m->e.n; i++) {
         MLBatch* e = &m->e.p[i];
@@ -359,7 +359,7 @@ void fn_802CD254(MList* m) {
     m->flags &= ~2;
 }
 
-void fn_802CD320(MList* m, MLObj* o) { m->objs[m->numObjs++] = o; }
+void AddMListObject(MList* m, MLObj* o) { m->objs[m->numObjs++] = o; }
 
 void fn_802CD33C(MList* m, int i, int on) {
     if (on) {
@@ -430,27 +430,27 @@ static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
 static inline u8 CullBox(const MLBox* e, const u8* vis, const MVec4& eye, f32 a, f32 b) {  // name unproven
     return vis[e->sphere] ? CheckBoxFrustumCull(e, eye, a, b) : 0;
 }
-void fn_802CD37C(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
-    fn_801293C8("mlist: calc");
+void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
+    SetScratchOwner("mlist: calc");
     PlainValMatrix ident;
     lbl_8055FCD8 = m;
     SetIdentity(&ident);
     RenderCtx* ctx = lbl_8055DFC4;
-    void* id = fn_802D0514(&ident);
+    void* id = AddLightSet(&ident);
     ctx->mtx[0] = id;
     for (int i = 0; i < n; i++) {
-        ctx->mtx[i + 1] = fn_802D0514(mats);
+        ctx->mtx[i + 1] = AddLightSet(mats);
         mats++;
     }
     for (int j = n; j < 256; j++) {
         ctx->mtx[j] = id;
     }
     MLArray<MLSphere> sa = m->a;
-    PlainValMatrix cam = lbl_804C5610 = *fn_802C86DC();
+    PlainValMatrix cam = lbl_804C5610 = *GetCameraMatrix();
     PlainValMatrix inv;
     Invert(&inv, &cam);
     f32 aspect;
-    fn_802C98DC(&lbl_8055FCD4, &lbl_8055D0A0, &lbl_8055D0A4, &aspect);
+    GetProjectionParams(&lbl_8055FCD4, &lbl_8055D0A0, &lbl_8055D0A4, &aspect);
     f32 zn = lbl_8055D0A0;
     f32 zf = lbl_8055D0A4;
     f32 s;  // declared before ar, filled after it; t stored first and divided from the read-back (FPR numbering, 2026-11-24)
@@ -504,10 +504,10 @@ void fn_802CDAA8(void) { lbl_8055FCD8 = 0; }
 
 void UpdateMatrixSlot(MList* m, int i, const MMtx* mtx) {
     RenderCtx* ctx = lbl_8055DFC4;
-    ctx->mtx[i] = fn_802D0514(mtx);
+    ctx->mtx[i] = AddLightSet(mtx);
 }
 
-void fn_802CDAFC(MList* m, int i) {
+void HideMListPiece(MList* m, int i) {
     int k = m->b.n + m->a.n + i + 1;
     lbl_8055DFC4->vis[k] = 0;
 }
@@ -534,7 +534,7 @@ void FlushRenderQueue(int pri) {
     u8* dl;
     s32 cnt;
     void* id;
-    fn_801293C8("mlist: flush");
+    SetScratchOwner("mlist: flush");
     CopyTextureData(lbl_804C1480);
     m = lbl_8055FCD8;
     MLArray<MLStrip> da = m->d;
@@ -543,8 +543,8 @@ void FlushRenderQueue(int pri) {
     PlainValMatrix ident;
     SetIdentity(&ident);
     ctx = lbl_8055DFC4;
-    id = fn_802D0514(&ident);
-    fn_802D0610(id);
+    id = AddLightSet(&ident);
+    UseGxLightSet(id);
     ctx->mtx[0] = id;
     cur = 0;
     for (i = r.lo; i < r.hi; i++) {
@@ -560,7 +560,7 @@ void FlushRenderQueue(int pri) {
             if (s.flags == (ctx->vis[s.ref] & 0x7F)) {
                 if (!open) {
                     open = 1;
-                    fn_802C8B70(tex);
+                    BeginTexturedDraw(tex);
                     dl = fn_802DB2A8(2 * n);
                     if (!dl) {
                         fn_802C8D74();
@@ -571,13 +571,13 @@ void FlushRenderQueue(int pri) {
                 void* mt = ctx->mtx[s.mtx];
                 if (cur != mt) {
                     cur = mt;
-                    fn_802D0610(mt);
+                    UseGxLightSet(mt);
                     dl = 0x10 + dl;
                     cnt++;
                 }
                 pr = s.prim;
-                fn_802D6B08(pr);
-                fn_802CC550(tex, lbl_804C5480[s.ref], pr->size);
+                DrawSurfWithState(pr);
+                NoteTextureDrawSize(tex, lbl_804C5480[s.ref], pr->size);
                 dl = dl + 0x10;
                 cnt++;
             }
@@ -594,7 +594,7 @@ void FlushRenderQueue(int pri) {
     }
 }
 
-void fn_802CDDC8(MList* m, u32 base) {
+void SwapAndRelocateMList(MList* m, u32 base) {
     // Header words: one temporary per byte pair (retail loads all twelve bytes before any store; SwapWord's one t
     // serialises them, FACTS ONE-SHARED-SWAP-TEMP-SERIALISES). The inner pairs go through deeper inlines so their
     // temps are created after the outer ones, word 1's last (retail colour order h0,h4,h8,h1,h9,h5).

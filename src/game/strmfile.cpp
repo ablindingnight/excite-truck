@@ -4,14 +4,14 @@
 #include "game/strcopy.h"
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 int strcasecmp(const char* a, const char* b);
 s32 LoadFileWithName(const char* name);  // open
-void fn_802E3734(s32* f);           // close
+void FileClose(s32* f);           // close
 s32 GetFileSize(s32 f);             // file size
 void FileSeekToPosition(s32 f, s32 pos);   // seek
 void ReadFileAsync(s32 f, void* buf, s32 len);  // read
-int fn_802E3990(int id);
+int IsFileReadDone(int id);
 }
 
 struct StrmFile {
@@ -24,17 +24,17 @@ struct StrmFile {
 
 static StrmFile lbl_804FC978[256];
 ModuleTag lbl_8055FFD0;
-s32 lbl_8055FFD8;  // count
-s32 lbl_8055FFDC;  // sectors used
+s32 gStrmEntryCount;  // count
+s32 gStrmSectorCount;  // sectors used
 u8 lbl_8055FFE0;   // open
 
 
 extern "C" {
 
-int fn_802E72B8(int bytes) { return (bytes + 0x7FF) / 0x800; }
+int BytesToSectors(int bytes) { return (bytes + 0x7FF) / 0x800; }
 
 int FindSectorIndex(s32 sector) {
-    for (int i = 0; i < lbl_8055FFD8; i++) {
+    for (int i = 0; i < gStrmEntryCount; i++) {
         if (sector >= lbl_804FC978[i].start && sector < lbl_804FC978[i].end) {
             return i;
         }
@@ -42,35 +42,35 @@ int FindSectorIndex(s32 sector) {
     return -1;
 }
 
-void fn_802E7318(void) {
-    lbl_8055FFDC = 0;
-    lbl_8055FFD8 = 0;
+void InitStreamFile(void) {
+    gStrmSectorCount = 0;
+    gStrmEntryCount = 0;
     lbl_8055FFE0 = 1;
 }
 
 void StrmEnd(void) {
     lbl_8055FFE0 = 0;
-    fn_802E30C8("StrmEnd: used %d of %d entries, %d sectors", lbl_8055FFD8, 0x100, lbl_8055FFDC);
+    DebugPrint("StrmEnd: used %d of %d entries, %d sectors", gStrmEntryCount, 0x100, gStrmSectorCount);
 }
 
 int LoadStreamFile(const char* name) {
-    for (int i = 0; i < lbl_8055FFD8; i++) {
+    for (int i = 0; i < gStrmEntryCount; i++) {
         if (strcasecmp(name, lbl_804FC978[i].name) == 0) {
             return i;
         }
     }
     s32 f = LoadFileWithName(name);
     if (f != -1) {
-        int k = lbl_8055FFD8++;
+        int k = gStrmEntryCount++;
         StrmFile* e = &lbl_804FC978[k];
         SafeStrCopy(e->name, name, 0x80);
         s32 size = GetFileSize(f);
-        s32 n = fn_802E72B8(size);
-        e->start = lbl_8055FFDC;
-        e->end = lbl_8055FFDC + n;
-        lbl_8055FFDC = e->end;
+        s32 n = BytesToSectors(size);
+        e->start = gStrmSectorCount;
+        e->end = gStrmSectorCount + n;
+        gStrmSectorCount = e->end;
         e->size = size;
-        fn_802E3734(&f);
+        FileClose(&f);
         return k;
     }
     return -1;
@@ -102,8 +102,8 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
     return f;
 }
 
-int fn_802E7544(int id) { return fn_802E3990(id); }
+int fn_802E7544(int id) { return IsFileReadDone(id); }
 
-void HandleAsyncResourceCancel(s32 f) { fn_802E3734(&f); }
+void HandleAsyncResourceCancel(s32 f) { FileClose(&f); }
 
 }  // extern "C"

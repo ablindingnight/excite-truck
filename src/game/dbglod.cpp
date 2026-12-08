@@ -5,15 +5,15 @@
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_8023895C(void);
+void DebugPrint(const char* fmt, ...);  // debug print
+void BeginUIText(void);
 void fn_802389E4(void);
 void fn_80238A74(int x, int y, const char* s, u32 color);
 void fn_80238B44(int x, int y, int w, int h, u32 color);
-int fn_802CC744(void);
-int fn_802CC74C(void);
-int fn_801769F8(void);
-void fn_801EC1F8(void);
+int IsTextureCacheEnabled(void);
+int HasFreeMipLoads(void);
+int IsPhysicsPaused(void);
+void GetCarLighting(void);
 void fn_801EC204(void);
 void fn_802E4CDC(void);
 }
@@ -32,11 +32,11 @@ static u8 lbl_80339930[] = {
 };
 
 int lbl_8055AEC0 = 0x41;
-f32 lbl_8055AEC4 = 1.0f;  // LOD factor
-int lbl_8055AEC8 = -1;    // selected car
-int lbl_8055AECC = -1;    // selected wheel
-const char* lbl_8055AED4 = "";
-const char* lbl_8055AED8 = "";
+f32 gLodFactor = 1.0f;  // LOD factor
+int gDebugLodCar = -1;    // selected car
+int gDebugLodWheel = -1;    // selected wheel
+const char* gLodCarName = "";
+const char* gLodWheelName = "";
 bool lbl_8055AEDC = true;
 
 ModuleTag lbl_8055EA70;
@@ -50,7 +50,7 @@ bool lbl_8055EA8C;
 bool lbl_8055EA8D;
 bool lbl_8055EA8E;
 bool lbl_8055EA8F;  // show log
-bool lbl_8055EA90;  // wireframe
+bool gDebugWireframe;  // wireframe
 DbgLog lbl_804874F0;
 
 extern "C" {
@@ -62,19 +62,19 @@ static void DmaTestStatus(char* buf, int i, int n, f32 lon, f32 lat) {  /* Helpe
 
 void DrawLodDebugInfo(void) {
     char buf[80];
-    fn_8023895C();
+    BeginUIText();
     fn_80238B44(10, 10, 230, 84, 0x80000000);
-    sprintf(buf, "LOD Factor:  %4.1f", lbl_8055AEC4);
+    sprintf(buf, "LOD Factor:  %4.1f", gLodFactor);
     fn_80238A74(15, 15, buf, -1);
     fn_80238A74(15, 27, "[=down ]=up '=1.0", -1);
-    sprintf(buf, "Car:%2d:%s", lbl_8055AEC8, lbl_8055AED4);
+    sprintf(buf, "Car:%2d:%s", gDebugLodCar, gLodCarName);
     fn_80238A74(10, 39, buf, -1);
-    sprintf(buf, "Wheel:%2d:%s", lbl_8055AECC, lbl_8055AED8);
+    sprintf(buf, "Wheel:%2d:%s", gDebugLodWheel, gLodWheelName);
     fn_80238A74(10, 51, buf, -1);
-    fn_80238A74(10, 63, "WIRE", lbl_8055EA90 ? 0xFF2DC82D : 0xFF202020);
-    if (!fn_802CC744()) {
+    fn_80238A74(10, 63, "WIRE", gDebugWireframe ? 0xFF2DC82D : 0xFF202020);
+    if (!IsTextureCacheEnabled()) {
         fn_80238A74(50, 63, "NO CACHE", 0xFF2D2DC8);
-    } else if (!fn_802CC74C()) {
+    } else if (!HasFreeMipLoads()) {
         fn_80238A74(50, 63, "CACHING", 0xFF2DC82D);
     }
     if (lbl_8055EA88) {
@@ -95,29 +95,29 @@ int HandleDebugInput(int key) {
     int handled = 1;
     switch (key) {
     case 't':
-        if (fn_801769F8()) {
+        if (IsPhysicsPaused()) {
             if (lbl_8055AEC0 == 0x41) {
                 lbl_8055AEC0 = 0;
             } else {
                 lbl_8055AEC0 = 0x41;
             }
         } else {
-            fn_802E30C8("physics must be paused to perform dma test.");
+            DebugPrint("physics must be paused to perform dma test.");
         }
         break;
     case 'f':
-        if (!fn_801769F8()) {
-            fn_802E30C8("physics must be paused to perform dma test.");
+        if (!IsPhysicsPaused()) {
+            DebugPrint("physics must be paused to perform dma test.");
         }
         break;
     case '[':
-        lbl_8055AEC4 -= 0.2f;
+        gLodFactor -= 0.2f;
         break;
     case '\'':
-        lbl_8055AEC4 = 1.0f;
+        gLodFactor = 1.0f;
         break;
     case ']':
-        lbl_8055AEC4 += 0.2f;
+        gLodFactor += 0.2f;
         break;
     case 'n':
         lbl_8055EA8C = !lbl_8055EA8C;
@@ -132,13 +132,13 @@ int HandleDebugInput(int key) {
         lbl_8055EA8F = !lbl_8055EA8F;
         break;
     case 'w':
-        lbl_8055EA90 = !lbl_8055EA90;
+        gDebugWireframe = !gDebugWireframe;
         break;
     case 'E':
         lbl_8055EA8D = !lbl_8055EA8D;
         break;
     case 11:
-        fn_801EC1F8();
+        GetCarLighting();
         fn_802E4CDC();
         break;
     case 4:
@@ -151,11 +151,11 @@ int HandleDebugInput(int key) {
         handled = 0;
         break;
     }
-    if (lbl_8055AEC4 > 20.0f) {
-        lbl_8055AEC4 = 20.0f;
+    if (gLodFactor > 20.0f) {
+        gLodFactor = 20.0f;
     }
-    if (lbl_8055AEC4 < 0.2f) {
-        lbl_8055AEC4 = 0.2f;
+    if (gLodFactor < 0.2f) {
+        gLodFactor = 0.2f;
     }
     return handled;
 }

@@ -20,16 +20,16 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-int fn_801345D8(char* buf, int n, const char* fmt, ...);
-void fn_80214C54(s32 id, void* obj);
-const char* fn_80215264(void);
+void FreeValueTable(ValueTable* t);
+int SafeSprintf(char* buf, int n, const char* fmt, ...);
+void UIUpdateAnimeContext(s32 id, void* obj);
+const char* GetLastLayoutName(void);
 f32 CalculateTimeDelta(void);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
 }
 
-extern char lbl_80498664[100];  // anim file for the next push (defined after lbl_80498650)
+extern char gUiAnimFileName[100];  // anim file for the next push (defined after lbl_80498650)
 
 // Its empty ctor makes UiAnimKey's implicit ctor non-trivial: the array new passes a real (weak) ctor, `def` inlines it.
 struct KeyBase {
@@ -145,10 +145,10 @@ inline void LoadTrack(UiAnimTrack* tr, ValueNode* sub) {
                 }
             }
         } else {
-            fn_802E30C8("ValFileAnim: anim table %d contains no frames", tr->id);
+            DebugPrint("ValFileAnim: anim table %d contains no frames", tr->id);
         }
     } else {
-        fn_802E30C8("ValFileAnim: no anim table for %d!", tr->id);
+        DebugPrint("ValFileAnim: no anim table for %d!", tr->id);
     }
 }
 
@@ -186,10 +186,10 @@ inline UiAnimList::UiAnimList(ValueTable* t, const char* key) {
                 }
             }
         } else {
-            fn_802E30C8("ValFileAnimList: file %s contains no anims", lbl_80498664);
+            DebugPrint("ValFileAnimList: file %s contains no anims", gUiAnimFileName);
         }
     } else {
-        fn_802E30C8("ValFileAnimList: couldn't open %s", lbl_80498664);
+        DebugPrint("ValFileAnimList: couldn't open %s", gUiAnimFileName);
     }
 }
 
@@ -230,22 +230,22 @@ inline UiSpecialList::UiSpecialList(ValueTable* t) {
                 }
             }
         } else {
-            fn_802E30C8("ValFileAnimList: file %s contains no special anims", lbl_80498664);
+            DebugPrint("ValFileAnimList: file %s contains no special anims", gUiAnimFileName);
         }
     } else {
-        fn_802E30C8("ValFileAnimList: couldn't open %s", lbl_80498664);
+        DebugPrint("ValFileAnimList: couldn't open %s", gUiAnimFileName);
     }
 }
 
 ModuleTag lbl_8055F0A8;
 
 UnkStatic123s lbl_80498650;
-char lbl_80498664[100];  // anim file for the next push
-UiAnimList* lbl_8055F0B0;     // pending present anims
-UiAnimList* lbl_8055F0B4;     // pending unpresent anims
-UiSpecialList* lbl_8055F0B8;  // pending special anims
+char gUiAnimFileName[100];  // anim file for the next push
+UiAnimList* gPendingPresentAnims;     // pending present anims
+UiAnimList* gPendingUnpresentAnims;     // pending unpresent anims
+UiSpecialList* gPendingSpecialAnims;  // pending special anims
 AnimState* lbl_8055F0BC;    // stack bottom
-AnimState* lbl_8055F0C0;    // current state
+AnimState* gCurrentUiAnimeState;    // current state
 u8 lbl_8055F0C4;            // started
 u8 lbl_8055F0C5;
 u8 lbl_8055F0C6;            // no parent match
@@ -315,97 +315,97 @@ static inline UIContext* EvalTrack(UiAnimTrack* tr, f32 time) {
             obj = MakeObj(Lerp2(a->p, b->p, f), LerpT(f, a->scale, b->scale), LerpT(f, a->alpha, b->alpha));
         }
     } else {
-        obj = fn_8022EE9C();
+        obj = CreateIdentityUIContext();
     }
     return obj;
 }
 
 inline void UiAnimTrack::Apply(f32 time) {
     UIContext* obj = EvalTrack(this, time);
-    fn_80214C54(id, obj);
+    UIUpdateAnimeContext(id, obj);
     DeleteUIContext(obj);
 }
 
 extern "C" {
 
-AnimState* fn_80237C40(void);
+AnimState* CreateAnimSetState(void);
 void FreeAnimationState(AnimState* s);
 void fn_80236960(const char* name);
-void fn_80237AA0(int which, f32* out, f32 t);
+void UiAnimeWindowCallback(int which, f32* out, f32 t);
 void ValidateAnimationParent(const char* name, const char* parent);
 void fn_80237A9C(void);
 void fn_80237DA0(const char* name);
 void fn_80237E7C(const char* name);
 int fn_80237EFC(const char* name);
 
-void fn_80236728(void) {
+void InitUiAnime(void) {
     if (lbl_8055F0C4) {
         fn_802E317C("uiAnime: system started twice");
     }
     lbl_8055F0BC = 0;
-    lbl_8055F0C0 = 0;
+    gCurrentUiAnimeState = 0;
     lbl_8055F0C4 = 1;
 }
 
 void fn_80236774(void) { lbl_8055F0C4 = 0; }
 
-void fn_80236780(void) {
+void PushUiAnimeState(void) {
     if (!lbl_8055F0BC) {
-        lbl_8055F0C0 = lbl_8055F0BC = fn_80237C40();
+        gCurrentUiAnimeState = lbl_8055F0BC = CreateAnimSetState();
     } else {
-        lbl_8055F0C0->next = fn_80237C40();
-        lbl_8055F0C0 = lbl_8055F0C0->next;
+        gCurrentUiAnimeState->next = CreateAnimSetState();
+        gCurrentUiAnimeState = gCurrentUiAnimeState->next;
     }
-    lbl_8055F0C0->flags[0x1F] = lbl_8055F0C7;
-    lbl_8055F0C0->flags[0x20] = 0;
-    lbl_8055F0C0->reverse = lbl_8055F0C5 || !lbl_8055F0C6;
-    lbl_8055F0C0->present = lbl_8055F0B0;
-    lbl_8055F0C0->unpresent = lbl_8055F0B4;
-    lbl_8055F0C0->special = lbl_8055F0B8;
+    gCurrentUiAnimeState->flags[0x1F] = lbl_8055F0C7;
+    gCurrentUiAnimeState->flags[0x20] = 0;
+    gCurrentUiAnimeState->reverse = lbl_8055F0C5 || !lbl_8055F0C6;
+    gCurrentUiAnimeState->present = gPendingPresentAnims;
+    gCurrentUiAnimeState->unpresent = gPendingUnpresentAnims;
+    gCurrentUiAnimeState->special = gPendingSpecialAnims;
     lbl_8055F0C5 = 0;
     lbl_8055F0C6 = 0;
     lbl_8055F0C7 = 0;
-    lbl_8055F0B0 = 0;
-    lbl_8055F0B4 = 0;
-    lbl_8055F0B8 = 0;
+    gPendingPresentAnims = 0;
+    gPendingUnpresentAnims = 0;
+    gPendingSpecialAnims = 0;
 }
 
-void fn_80236848(void) {
-    AnimState* cur = lbl_8055F0C0;
+void PopAnimState(void) {
+    AnimState* cur = gCurrentUiAnimeState;
     if (lbl_8055F0BC == cur) {
         FreeAnimationState(cur);
         lbl_8055F0BC = 0;
-        lbl_8055F0C0 = 0;
+        gCurrentUiAnimeState = 0;
     } else {
         AnimState* p = lbl_8055F0BC;
         while (p->next != cur) {
             p = p->next;
         }
         FreeAnimationState(cur);
-        lbl_8055F0C0 = p;
+        gCurrentUiAnimeState = p;
         p->next = 0;
     }
 }
 
 void fn_802368B4(int i) {
-    if (!lbl_8055F0C0->flags[i]) {
-        lbl_8055F0C0->flags[i] = 1;
+    if (!gCurrentUiAnimeState->flags[i]) {
+        gCurrentUiAnimeState->flags[i] = 1;
     }
 }
 
-void fn_802368D0(void) { lbl_8055F0C0->reverse = 1; }
+void SetUiAnimeReverse(void) { gCurrentUiAnimeState->reverse = 1; }
 
 void fn_802368E0(void) { lbl_8055F0C5 = 1; }
 
-int fn_802368EC(void) { return lbl_8055F0C0->reverse == 0; }
+int fn_802368EC(void) { return gCurrentUiAnimeState->reverse == 0; }
 
-void fn_80236900(void) { lbl_8055F0C0->reverse = 0; }
+void fn_80236900(void) { gCurrentUiAnimeState->reverse = 0; }
 
 void fn_80236910(const char* name) { fn_80236960(name); }
 
-void fn_80236914(int which, f32* out, f32 t) { fn_80237AA0(which, out, t); }
+void fn_80236914(int which, f32* out, f32 t) { UiAnimeWindowCallback(which, out, t); }
 
-void fn_80236918(const char* name) { ValidateAnimationParent(name, fn_80215264()); }
+void fn_80236918(const char* name) { ValidateAnimationParent(name, GetLastLayoutName()); }
 
 void fn_80236950(void) { fn_80237A9C(); }
 
@@ -417,12 +417,12 @@ int fn_8023695C(const char* name) { return fn_80237EFC(name); }
 
 void fn_80236960(const char* name) {
     if (name) {
-        SafeStrCopy(lbl_80498664, name, 100);
+        SafeStrCopy(gUiAnimFileName, name, 100);
     }
 }
 
 void FormatAnimationName(char* dst, int n, const char* name) {
-    fn_801345D8(dst, n, "a_%s", name);
+    SafeSprintf(dst, n, "a_%s", name);
     char* dot = strrchr(dst, '.');
     if (dot) {
         *dot = 0;
@@ -431,10 +431,10 @@ void FormatAnimationName(char* dst, int n, const char* name) {
 }
 
 void ValidateAnimationParent(const char* name, const char* parent) {
-    if (!lbl_80498664[0]) {
-        FormatAnimationName(lbl_80498664, 100, name);
+    if (!gUiAnimFileName[0]) {
+        FormatAnimationName(gUiAnimFileName, 100, name);
     }
-    ValueTable* t = fn_80131810(lbl_80498664);
+    ValueTable* t = fn_80131810(gUiAnimFileName);
     if (t) {
         int any = 1;
         if (!strcasecmp(parent, "")) {
@@ -453,12 +453,12 @@ void ValidateAnimationParent(const char* name, const char* parent) {
         if (any) {
             lbl_8055F0C6 = 1;
         }
-        lbl_8055F0B0 = new ("ui_anim_list") UiAnimList(t, "present");
-        lbl_8055F0B4 = new ("ui_anim_list") UiAnimList(t, "unpresent");
-        lbl_8055F0B8 = new ("ui_anim_list") UiSpecialList(t);
-        fn_80131818(t);
+        gPendingPresentAnims = new ("ui_anim_list") UiAnimList(t, "present");
+        gPendingUnpresentAnims = new ("ui_anim_list") UiAnimList(t, "unpresent");
+        gPendingSpecialAnims = new ("ui_anim_list") UiSpecialList(t);
+        FreeValueTable(t);
     }
-    lbl_80498664[0] = 0;
+    gUiAnimFileName[0] = 0;
 }
 
 void fn_80237A9C(void) {}
@@ -469,28 +469,28 @@ static inline void Swap(f32& a, f32& b) {
     b = t;
 }
 
-void fn_80237AA0(int which, f32* out, f32 t) {
+void UiAnimeWindowCallback(int which, f32* out, f32 t) {
     if (which == 0) {
-        out[0] = lbl_8055F0C0->present ? lbl_8055F0C0->present->Length() : 0.0f;
-        out[1] = lbl_8055F0C0->unpresent ? lbl_8055F0C0->unpresent->Length() : 0.0f;
-        if (!lbl_8055F0C0->reverse) {
+        out[0] = gCurrentUiAnimeState->present ? gCurrentUiAnimeState->present->Length() : 0.0f;
+        out[1] = gCurrentUiAnimeState->unpresent ? gCurrentUiAnimeState->unpresent->Length() : 0.0f;
+        if (!gCurrentUiAnimeState->reverse) {
             Swap(out[0], out[1]);
         }
-        if (lbl_8055F0C0->flags[0x1F]) {
+        if (gCurrentUiAnimeState->flags[0x1F]) {
             out[0] = 0.0f;
         }
-        if (lbl_8055F0C0->flags[0x20]) {
+        if (gCurrentUiAnimeState->flags[0x20]) {
             out[1] = 0.0f;
         }
     } else {
         if (which == 3) {
-            if (lbl_8055F0C0->reverse) {
+            if (gCurrentUiAnimeState->reverse) {
                 t = 1.0f - t;
             }
-        } else if (!lbl_8055F0C0->reverse) {
+        } else if (!gCurrentUiAnimeState->reverse) {
             t = 1.0f - t;
         }
-        AnimState* s = lbl_8055F0C0;
+        AnimState* s = gCurrentUiAnimeState;
         u32 back = which == 3;
         if (back == s->reverse) {
             if (s->unpresent) {
@@ -499,13 +499,13 @@ void fn_80237AA0(int which, f32* out, f32 t) {
         } else if (s->present) {
             s->present->Apply(t);
         }
-        if (lbl_8055F0C0->special) {
-            lbl_8055F0C0->special->Apply(t);
+        if (gCurrentUiAnimeState->special) {
+            gCurrentUiAnimeState->special->Apply(t);
         }
     }
 }
 
-AnimState* fn_80237C40(void) {
+AnimState* CreateAnimSetState(void) {
     AnimState* s = new ("AnimeSetStack") AnimState;
     for (int i = 0; i < 33; i++) {
         s->flags[i] = 0;
@@ -549,7 +549,7 @@ inline void UiSpecialList::Start(const char* name) {
     }
 }
 
-void fn_80237DA0(const char* name) { lbl_8055F0C0->special->Start(name); }
+void fn_80237DA0(const char* name) { gCurrentUiAnimeState->special->Start(name); }
 
 // Stops the special anim `name`.
 inline void UiSpecialList::Stop(const char* name) {
@@ -560,7 +560,7 @@ inline void UiSpecialList::Stop(const char* name) {
     }
 }
 
-void fn_80237E7C(const char* name) { lbl_8055F0C0->special->Stop(name); }
+void fn_80237E7C(const char* name) { gCurrentUiAnimeState->special->Stop(name); }
 
 // 0: `name` is not active, 1: still running, 2: active but past its last key.
 inline int UiSpecialList::State(const char* name) {
@@ -587,7 +587,7 @@ inline int UiSpecialList::State(const char* name) {
     return 0;
 }
 
-int fn_80237EFC(const char* name) { return lbl_8055F0C0->special->State(name); }
+int fn_80237EFC(const char* name) { return gCurrentUiAnimeState->special->State(name); }
 
 }  // extern "C"
 

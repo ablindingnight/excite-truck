@@ -10,25 +10,25 @@ struct DButton;
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void fn_802E8518(int ch);
-void fn_802E30C8(const char* fmt, ...);
+void StopRumble(int ch);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
 void fn_802E8524(int a, int ch);
-void fn_802E8528(int ch, f32 a, f32 b);
+void SetRemoteRumble(int ch, f32 a, f32 b);
 void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
 void fn_802E85AC(int ch, f32 a, f32 b);
-void fn_802E85F4(int ch);
-int fn_801769F8(void);
+void PushRemoteTiltHistory(int ch);
+int IsPhysicsPaused(void);
 int fn_8027AA48(void);
 int fn_801B526C(void);
-int fn_801C5B60(void);
+int IsInterludePlaying(void);
 int fn_801A8EE4(void* b);  // button held
-int fn_801A8E68(void* b);  // button pressed
-void fn_801797F8(int car, u32 kind, u32 idx);
-s32 fn_8026A368(int car);
-void fn_801808DC(void);
-int fn_801333E8(void* t, const char* name, u8* out);
-int fn_801331C4(void* t, const char* name, f32* out);
+int IsBindingJustPressed(void* b);  // button pressed
+void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
+s32 GetCameraMode(int car);
+void InitDriverInput(void);
+int SyncOptionBool(void* t, const char* name, u8* out);
+int GetOrSetOptionFloat(void* t, const char* name, f32* out);
 s32 fn_80137CFC(s32 car);
 f32 fn_8014C8F8(f32 x, f32 lo, f32 hi);
 f32 fn_801429D0(f32 a, f32 b);
@@ -38,7 +38,7 @@ void BindInputToDevice(DButton* b, const char* name);
 int sprintf(char* buf, const char* fmt, ...);
 int ReadJoyStatus(void* out, s32 ch);
 void InitializeJoyStatus(int a);
-int fn_801A8E38(void* b);  // button down
+int IsBindingPressed(void* b);  // button down
 int ControlExists(void* b);  // button bound
 f32 GetJoystickAxisValue(void* b);  // button analog value
 f32 fn_80144C80(f32 a, f32 b, f32 t);
@@ -220,17 +220,17 @@ public:
 
 ModuleTag lbl_8055E4B0;
 bool lbl_8055E4B8;
-bool lbl_8055E4B9;
+bool gDriverSmoothing;
 bool lbl_8055E4BA;
 
-PhysDriver* lbl_804348D8[4];
+PhysDriver* gPhysDrivers[4];
 
-f32 lbl_8055A330 = 0.15f;
-f32 lbl_8055A334 = 1.0f;
-f32 lbl_8055A338 = 0.3f;
-f32 lbl_8055A33C = 0.1f;
-f32 lbl_8055A340 = 0.3f;
-f32 lbl_8055A344 = 0.2f;
+f32 gForceFeedbackDeadbandWidth = 0.15f;
+f32 gForceFeedbackTorqueGain = 1.0f;
+f32 gForceFeedbackInbandDamping = 0.3f;
+f32 gForceFeedbackOutbandDamping = 0.1f;
+f32 gForceFeedbackInbandSpring = 0.3f;
+f32 gForceFeedbackOutbandSpring = 0.2f;
 
 
 
@@ -242,7 +242,7 @@ static inline f32 AbsD(f32 x) {
 
 extern "C" {
 
-f32 fn_8017EB80(f32 x, f32 dead, f32 over) {
+f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
     f32 t = (1.0f + dead + over) * AbsD(x) - dead;
     t = MIN(1.0f, t);
     t = MAX(t, 0.0f);
@@ -255,20 +255,20 @@ f32 fn_8017EB80(f32 x, f32 dead, f32 over) {
 int ResetPhysicsFlagsAndState(void) {
     lbl_8055E4BA = true;
     lbl_8055E4B8 = false;
-    lbl_8055E4B9 = false;
+    gDriverSmoothing = false;
     for (int i = 0; i < 4; i++) {
-        lbl_804348D8[i] = 0;
+        gPhysDrivers[i] = 0;
     }
-    fn_801808DC();
+    InitDriverInput();
     return 1;
 }
 
-void fn_8017EC30(void) {
+void FreePhysDrivers(void) {
     for (int i = 0; i < 4; i++) {
         fn_802E8524(0, i);
-        if (lbl_804348D8[i]) {
-            delete lbl_804348D8[i];
-            lbl_804348D8[i] = 0;
+        if (gPhysDrivers[i]) {
+            delete gPhysDrivers[i];
+            gPhysDrivers[i] = 0;
         }
     }
     lbl_8055E4BA = false;
@@ -289,7 +289,7 @@ inline f32 Max(f32 a, f32 b) { return a > b ? a : b; }
 inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
 
 extern "C" {
-f32 fn_8017EB80(f32 x, f32 dead, f32 over);
+f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over);
 inline f32 GetAbsoluteValue(f32 x);
 inline void UpdateRumbleEffects(PhysDriver* d);
 }
@@ -299,7 +299,7 @@ inline void PhysDriver::Update(f32 dt) {
     u8 dbrk;
     DButton* b;
     if (fn_80137CFC(car) != ch) {
-        fn_802E30C8("driver: controller changed for player %d", car);
+        DebugPrint("driver: controller changed for player %d", car);
         Init();
     }
     dthr = digThrottle;
@@ -337,10 +337,10 @@ inline void PhysDriver::Update(f32 dt) {
             if (steer < 0.0f) {
                 steer = Min(steer + ret * dt, 0.0f);
             }
-            if (fn_801A8E38(&b6C)) {
+            if (IsBindingPressed(&b6C)) {
                 steer -= tot * dt;
             }
-            if (fn_801A8E38(&b7C)) {
+            if (IsBindingPressed(&b7C)) {
                 steer += tot * dt;
             }
             if (steer > 1.0f) {
@@ -356,9 +356,9 @@ inline void PhysDriver::Update(f32 dt) {
         f32 l = GetJoystickAxisValue(&b6C);
         f32 v = -l + r;
         if (b344) {
-            steer = fn_8017EB80(v, steerDead, steerOver);
+            steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
         } else if (!b343) {
-            steer = fn_8017EB80(v, steerDead, steerOver);
+            steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
             steer = steer * (1.0f + nonlin * GetAbsoluteValue(steer) - nonlin);
             steer = steer * (1.0f + nonlin2 * GetAbsoluteValue(steer) - nonlin2);
         } else {
@@ -367,7 +367,7 @@ inline void PhysDriver::Update(f32 dt) {
                 steer *= 1.5f;
             }
         }
-        if (lbl_8055E4B9) {
+        if (gDriverSmoothing) {
             steer = fn_80144C80(steer, prev, 0.4f);
         }
     }
@@ -381,10 +381,10 @@ inline void PhysDriver::Update(f32 dt) {
         if (steerAdd < 0.0f) {
             steerAdd = Min(steerAdd + ret * dt, 0.0f);
         }
-        if (fn_801A8E38(&b18C)) {
+        if (IsBindingPressed(&b18C)) {
             steerAdd -= tot * dt;
         }
-        if (fn_801A8E38(&b19C)) {
+        if (IsBindingPressed(&b19C)) {
             steerAdd += tot * dt;
         }
         if (steerAdd > 1.0f) {
@@ -404,27 +404,27 @@ inline void PhysDriver::Update(f32 dt) {
         {
             f32 up = 6.0f * thrSpeed;
             f32 down = 1.5f * up;
-            if (fn_801A8E38(b)) {
+            if (IsBindingPressed(b)) {
                 throttle = Min(throttle + up * dt, 1.0f);
             } else {
                 throttle = Max(throttle - down * dt, 0.0f);
             }
         }
     } else {
-        throttle = fn_8017EB80(GetJoystickAxisValue(b), thrDead, thrOver);
+        throttle = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(b), thrDead, thrOver);
     }
     if (forced || fn_801A8EE4(&bDC)) {
         {
             f32 up = 6.0f * thrSpeed;
             f32 down = 1.5f * up;
-            if (fn_801A8E38(&bDC)) {
+            if (IsBindingPressed(&bDC)) {
                 throttleAdd = Min(throttleAdd + up * dt, 1.0f);
             } else {
                 throttleAdd = Max(throttleAdd - down * dt, 0.0f);
             }
         }
     } else {
-        throttleAdd = fn_8017EB80(GetJoystickAxisValue(&bDC), thrDead, thrOver);
+        throttleAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&bDC), thrDead, thrOver);
     }
     {
     DButton* bb = &b9C;
@@ -440,7 +440,7 @@ inline void PhysDriver::Update(f32 dt) {
             if (brake > 0.0f) {
                 brake = Max(brake - down * dt, 0.0f);
             }
-            if (fn_801A8E38(bb)) {
+            if (IsBindingPressed(bb)) {
                 brake += up * dt;
             }
             if (brake > 1.0f) {
@@ -448,7 +448,7 @@ inline void PhysDriver::Update(f32 dt) {
             }
         }
     } else {
-        brake = fn_8017EB80(GetJoystickAxisValue(bb), brkDead, brkOver);
+        brake = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(bb), brkDead, brkOver);
     }
     }
     if (forced || fn_801A8EE4(&bEC)) {
@@ -458,7 +458,7 @@ inline void PhysDriver::Update(f32 dt) {
             if (brakeAdd > 0.0f) {
                 brakeAdd = Max(brakeAdd - down * dt, 0.0f);
             }
-            if (fn_801A8E38(&bEC)) {
+            if (IsBindingPressed(&bEC)) {
                 brakeAdd += up * dt;
             }
             if (brakeAdd > 1.0f) {
@@ -466,18 +466,18 @@ inline void PhysDriver::Update(f32 dt) {
             }
         }
     } else {
-        brakeAdd = fn_8017EB80(GetJoystickAxisValue(&bEC), brkDead, brkOver);
+        brakeAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&bEC), brkDead, brkOver);
     }
     f28 = GetJoystickAxisValue(&bAC);
     if (!freeShift) {
         u8 rev = 0;
-        if (fn_801A8E38(&bFC) || fn_801A8E38(&b10C)) {
+        if (IsBindingPressed(&bFC) || IsBindingPressed(&b10C)) {
             rev = 1;
         }
         b5A = rev;
     }
     if (fn_801A8EE4(&b15C)) {
-        if (fn_801A8E38(&b15C)) {
+        if (IsBindingPressed(&b15C)) {
             grip += 10.0f * dt;
         } else if (grip > 0.0f) {
             grip = Max(grip - 5.0f * dt, 0.0f);
@@ -488,27 +488,27 @@ inline void PhysDriver::Update(f32 dt) {
     } else {
         grip = GetJoystickAxisValue(&b15C);
     }
-    b5B = fn_801A8E38(&b16C);
+    b5B = IsBindingPressed(&b16C);
     {
         u8 horn = 0;
-        if (fn_801A8E38(&b11C) || fn_801A8E38(&b12C)) {
+        if (IsBindingPressed(&b11C) || IsBindingPressed(&b12C)) {
             horn = 1;
         }
         b58 = horn;
     }
-    b5D = fn_801A8E68(&b8C);
+    b5D = IsBindingJustPressed(&b8C);
     if (fn_80179300() < 40) {
         b58 = 0;
     }
-    b68 = fn_801A8E38(&b17C);
+    b68 = IsBindingPressed(&b17C);
     {
         f32 l = GetJoystickAxisValue(&b1AC);
-        f32 v = fn_8017EB80(-l + GetJoystickAxisValue(&b1BC), 0.4f, 0.07f);
+        f32 v = ApplyDeadzoneAndOvershoot(-l + GetJoystickAxisValue(&b1BC), 0.4f, 0.07f);
         f32 k = 4.0f * dt;
         f32C += Clamp(v - f32C, -k, k);
     }
-    b338 = fn_801A8E38(&b1CC);
-    if (fn_801A8E38(&b27C)) {
+    b338 = IsBindingPressed(&b1CC);
+    if (IsBindingPressed(&b27C)) {
         b338 = 1;
     }
     {
@@ -520,14 +520,14 @@ inline void PhysDriver::Update(f32 dt) {
         f334 = GetJoystickAxisValue(&b2BC) - a;
     }
     if (!freeShift) {
-        if (fn_801A8E38(&b13C)) {
+        if (IsBindingPressed(&b13C)) {
             if (!b59) {
                 if (maxGear < gear) {
                     maxGear++;
                 }
                 b59 = 1;
             }
-        } else if (fn_801A8E38(&b14C)) {
+        } else if (IsBindingPressed(&b14C)) {
             if (!b59) {
                 if (maxGear > -1) {
                     maxGear--;
@@ -542,11 +542,11 @@ inline void PhysDriver::Update(f32 dt) {
         b59 = 0;
         maxGear = 0;
         for (k = 0; k < gear; k++) {
-            if (fn_801A8E38(&freeG[k])) {
+            if (IsBindingPressed(&freeG[k])) {
                 maxGear = k + 1;
             }
         }
-        if (fn_801A8E38(&freeRev)) {
+        if (IsBindingPressed(&freeRev)) {
             maxGear = -1;
         }
     }
@@ -570,19 +570,19 @@ inline void PhysDriver::Init(void) {
     brkOver = 0.1f;
     forced = 0;
     freeShift = 0;
-    fn_801331C4((void*)f34C, "steer_dead_spot", &steerDead);
-    fn_801331C4((void*)f34C, "throttle_dead_spot", &thrDead);
-    fn_801331C4((void*)f34C, "brake_dead_spot", &brkDead);
-    fn_801331C4((void*)f34C, "steer_overshoot", &steerOver);
-    fn_801331C4((void*)f34C, "throttle_overshoot", &thrOver);
-    fn_801331C4((void*)f34C, "brake_overshoot", &brkOver);
-    fn_801331C4((void*)f34C, "steer_speed", &steerSpeed);
-    fn_801331C4((void*)f34C, "throttle_speed", &thrSpeed);
-    fn_801331C4((void*)f34C, "brake_speed", &brkSpeed);
-    fn_801331C4((void*)f34C, "nonlinear_steering", &nonlin);
+    GetOrSetOptionFloat((void*)f34C, "steer_dead_spot", &steerDead);
+    GetOrSetOptionFloat((void*)f34C, "throttle_dead_spot", &thrDead);
+    GetOrSetOptionFloat((void*)f34C, "brake_dead_spot", &brkDead);
+    GetOrSetOptionFloat((void*)f34C, "steer_overshoot", &steerOver);
+    GetOrSetOptionFloat((void*)f34C, "throttle_overshoot", &thrOver);
+    GetOrSetOptionFloat((void*)f34C, "brake_overshoot", &brkOver);
+    GetOrSetOptionFloat((void*)f34C, "steer_speed", &steerSpeed);
+    GetOrSetOptionFloat((void*)f34C, "throttle_speed", &thrSpeed);
+    GetOrSetOptionFloat((void*)f34C, "brake_speed", &brkSpeed);
+    GetOrSetOptionFloat((void*)f34C, "nonlinear_steering", &nonlin);
     b5C = 1;
-    fn_801333E8((void*)f34C, "game_pad", &forced);
-    fn_801333E8((void*)f34C, "free_shift", &freeShift);
+    SyncOptionBool((void*)f34C, "game_pad", &forced);
+    SyncOptionBool((void*)f34C, "free_shift", &freeShift);
     b5E = 1;
     nonlin2 = Clamp(nonlin - 1.0f, 0.0f, 1.0f);
     nonlin = Clamp(nonlin, 0.0f, 1.0f);
@@ -632,22 +632,22 @@ inline void PhysDriver::Init(void) {
     SaveInputBinding((&b29C), "pitch_down", (void*)f34C);
     SaveInputBinding((&b2AC), "roll_left", (void*)f34C);
     SaveInputBinding((&b2BC), "roll_right", (void*)f34C);
-    fn_801331C4((void*)f34C, "ff_deadband_width", &lbl_8055A330);
-    fn_801331C4((void*)f34C, "ff_torque_gain", &lbl_8055A334);
-    fn_801331C4((void*)f34C, "ff_inband_damping", &lbl_8055A338);
-    fn_801331C4((void*)f34C, "ff_outband_damping", &lbl_8055A33C);
-    fn_801331C4((void*)f34C, "ff_inband_spring", &lbl_8055A340);
-    fn_801331C4((void*)f34C, "ff_outband_spring", &lbl_8055A344);
+    GetOrSetOptionFloat((void*)f34C, "ff_deadband_width", &gForceFeedbackDeadbandWidth);
+    GetOrSetOptionFloat((void*)f34C, "ff_torque_gain", &gForceFeedbackTorqueGain);
+    GetOrSetOptionFloat((void*)f34C, "ff_inband_damping", &gForceFeedbackInbandDamping);
+    GetOrSetOptionFloat((void*)f34C, "ff_outband_damping", &gForceFeedbackOutbandDamping);
+    GetOrSetOptionFloat((void*)f34C, "ff_inband_spring", &gForceFeedbackInbandSpring);
+    GetOrSetOptionFloat((void*)f34C, "ff_outband_spring", &gForceFeedbackOutbandSpring);
     freeShift = 0;
-    fn_801333E8((void*)f34C, "free_shift", &freeShift);
+    SyncOptionBool((void*)f34C, "free_shift", &freeShift);
     digBraking = 0;
     digThrottle = 1;
-    fn_801333E8((void*)f34C, "digital_braking", &digBraking);
-    fn_801333E8((void*)f34C, "digital_throttle", &digThrottle);
+    SyncOptionBool((void*)f34C, "digital_braking", &digBraking);
+    SyncOptionBool((void*)f34C, "digital_throttle", &digThrottle);
     pedals = 0;
-    fn_801333E8((void*)f34C, "has_pedals", &pedals);
+    SyncOptionBool((void*)f34C, "has_pedals", &pedals);
     if (pedals) {
-        fn_802E30C8("has_pedals");
+        DebugPrint("has_pedals");
         digBraking = 0;
         digThrottle = 0;
     }
@@ -714,14 +714,14 @@ inline void PhysDriver::Init(void) {
 extern "C" {
 
 inline void UpdateRumbleEffects(PhysDriver* d) {
-    f32 k = lbl_8055A334;
-    if (!fn_801769F8() && !fn_801B526C() && !fn_801C5B60() && d->b5C && d->rumble) {
+    f32 k = gForceFeedbackTorqueGain;
+    if (!IsPhysicsPaused() && !fn_801B526C() && !IsInterludePlaying() && d->b5C && d->rumble) {
         fn_802E85AC(d->ch, d->rumA[2] + d->rumA[0] * k, d->rumA[1] * k);
         f32 b1 = d->rumB[1];
         fn_802E85A8(d->ch, d->rumB[0] * k, b1, d->rumB[2] * k);
-        fn_802E8528(d->ch, 0.4f * FAbs(d->rumC[0] * k), FAbs(d->rumC[1]));
+        SetRemoteRumble(d->ch, 0.4f * FAbs(d->rumC[0] * k), FAbs(d->rumC[1]));
     } else {
-        fn_802E8518(d->ch);
+        StopRumble(d->ch);
     }
 }
 
@@ -732,13 +732,13 @@ inline f32 GetAbsoluteValue(f32 x) {
 
 }  // extern "C"
 
-extern "C" void fn_8017ED00(f32 dt) {
+extern "C" void PhysDriverUpdate(f32 dt) {
     if (!lbl_8055E4B8) {
         PhysDriver* d;
         fn_802E317C("I don't expect PhysDriverUpdate (fg) to be used");
         InitializeJoyStatus(1);
         for (int i = 0; i < 4; i++) {
-            d = lbl_804348D8[i];
+            d = gPhysDrivers[i];
             if (d) {
                 d->Update(dt);
             }
@@ -752,12 +752,12 @@ int PhysDriver::vf5C(void) {
 
 extern "C" void fn_8017FF4C(f32 dt) {
     if (lbl_8055E4B8) {
-        if (!fn_801769F8() && !fn_801B526C()) {
+        if (!IsPhysicsPaused() && !fn_801B526C()) {
             PhysDriver* d;
             int i;
             InitializeJoyStatus(1);
             for (i = 0; i < 4; i++) {
-                d = lbl_804348D8[i];
+                d = gPhysDrivers[i];
                 if (d) {
                     d->Update(dt);
                 }
@@ -765,7 +765,7 @@ extern "C" void fn_8017FF4C(f32 dt) {
         } else {
             int i;
             for (i = 0; i < 4; i++) {
-                PhysDriver* d = lbl_804348D8[i];
+                PhysDriver* d = gPhysDrivers[i];
                 if (d) {
                     d->rumC[0] = 0.0f;
                     d->rumC[1] = 0.0f;
@@ -776,7 +776,7 @@ extern "C" void fn_8017FF4C(f32 dt) {
                     d->rumB[1] = 0.0f;
                     d->rumB[0] = 0.0f;
                     if (d->ch >= 0) {
-                        fn_802E8518(d->ch);
+                        StopRumble(d->ch);
                     }
                 }
             }
@@ -785,12 +785,12 @@ extern "C" void fn_8017FF4C(f32 dt) {
 }
 
 
-extern "C" void fn_801808DC(void) {
+extern "C" void InitDriverInput(void) {
     PhysDriver* d;
-    fn_801333E8((void*)8, "smoothing", (u8*)&lbl_8055E4B9);
+    SyncOptionBool((void*)8, "smoothing", (u8*)&gDriverSmoothing);
     lbl_8055E4B8 = true;
     for (int i = 0; i < 4; i++) {
-        d = lbl_804348D8[i];
+        d = gPhysDrivers[i];
         if (d) {
             d->Init();
         }
@@ -854,11 +854,11 @@ inline PhysDriver::PhysDriver(int i) {
     Init();
 }
 
-extern "C" PhysDriver* fn_8018108C(int i) {
-    if (!lbl_804348D8[i]) {
-        lbl_804348D8[i] = new ("DriverInterface") PhysDriver(i);
+extern "C" PhysDriver* GetOrCreatePhysDriver(int i) {
+    if (!gPhysDrivers[i]) {
+        gPhysDrivers[i] = new ("DriverInterface") PhysDriver(i);
     }
-    return lbl_804348D8[i];
+    return gPhysDrivers[i];
 }
 
 DButton::DButton(s32 c) {
@@ -936,21 +936,21 @@ void PhysDriver::SetThrottle(f32 v) {
 }
 
 void PhysDriver::Buttons(void) {
-    if (fn_801A8E68(&b25C)) {
-        fn_801797F8(car, 2, 0);
+    if (IsBindingJustPressed(&b25C)) {
+        PostPlayerButtonEvent(car, 2, 0);
     }
-    if (fn_801A8E68(&b26C)) {
-        fn_801797F8(car, 1, 0);
+    if (IsBindingJustPressed(&b26C)) {
+        PostPlayerButtonEvent(car, 1, 0);
     }
-    if (fn_801A8E68(&b27C)) {
-        fn_801797F8(car, 3, 0);
+    if (IsBindingJustPressed(&b27C)) {
+        PostPlayerButtonEvent(car, 3, 0);
     }
-    if (fn_801A8E68(&b24C)) {
-        fn_801797F8(car, 0, 0);
+    if (IsBindingJustPressed(&b24C)) {
+        PostPlayerButtonEvent(car, 0, 0);
     }
     for (int i = 0; i < 4; i++) {
-        if (fn_801A8E68(&dpad[i])) {
-            fn_801797F8(car, 4, i);
+        if (IsBindingJustPressed(&dpad[i])) {
+            PostPlayerButtonEvent(car, 4, i);
             break;
         }
     }
@@ -959,13 +959,13 @@ void PhysDriver::Buttons(void) {
 void PhysDriver::SetRumble(u8 on) {
     rumble = on;
     if (!on && ch >= 0) {
-        fn_802E8518(ch);
+        StopRumble(ch);
     }
 }
 
 void PhysDriver::Stop(void) {
-    if (ch >= 0 && fn_8026A368(car) != 0x11) {
-        fn_802E85F4(ch);
+    if (ch >= 0 && GetCameraMode(car) != 0x11) {
+        PushRemoteTiltHistory(ch);
     }
 }
 

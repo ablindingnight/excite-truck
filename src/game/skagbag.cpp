@@ -10,11 +10,11 @@ void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-int fn_80129D90(int seed, int lo, int hi);    // random int
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
-s32 fn_802B3DA4(void* ctx, u16 id, int slot);
-void fn_802E30C8(const char* fmt, ...);
+void FreeValueTable(ValueTable* t);
+int RandomIntInRange(int seed, int lo, int hi);    // random int
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
+s32 GetPlacedObjectList(void* ctx, u16 id, int slot);
+void DebugPrint(const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* name);
@@ -76,7 +76,7 @@ static const f32 kAxes[4][2] = {{1.0f, 1.0f}, {-1.0f, 1.0f}, {-1.0f, -1.0f}, {1.
 static const f32 kScales[4][2] = {{1.5f, 1.0f}, {1.0f, 1.5f}, {1.0f, 0.5f}, {0.5f, 1.0f}};
 
 }  // namespace (C functions defined below must not be declared inside it)
-extern "C" u16 fn_802B4004(void);
+extern "C" u16 GetNextSkagPointId(void);
 namespace {
 
 static inline bool Retry(int& t, int n) { return t++ < n; }
@@ -89,7 +89,7 @@ static inline int RootCount(ValueNode* node) {
     lo = (lo * 2 - lo) / 10;
     int hi = node->GetIntValue("max_elems");
     hi = (hi * 2 - hi) / 10;
-    return fn_80129D90(0, lo, hi + 1);
+    return RandomIntInRange(0, lo, hi + 1);
 }
 
 struct SkagBag : SkagVec<SkagPoint> {
@@ -97,8 +97,8 @@ struct SkagBag : SkagVec<SkagPoint> {
     void Scatter(SkagPoint* p, int j) {
         int tries = 0;
         while (Retry(tries, 500)) {
-            p->x = fn_80129DC4(0, 0.0f, kSkagRootSpan);
-            p->y = fn_80129DC4(0, 0.0f, kSkagRootSpan);
+            p->x = GetRandomFloatInRange(0, 0.0f, kSkagRootSpan);
+            p->y = GetRandomFloatInRange(0, 0.0f, kSkagRootSpan);
             bool far = false;
             for (int k = 0; !far && k < count - 1; k++) {
                 f32 d[2];
@@ -111,7 +111,7 @@ struct SkagBag : SkagVec<SkagPoint> {
                 break;
             }
         }
-        p->id = fn_802B4004();
+        p->id = GetNextSkagPointId();
         memset(p->slots, 0, sizeof(p->slots));
     }
     // A root bag: random points in a 2x2 square, kept apart.
@@ -144,7 +144,7 @@ void SafeDelete(T*& p) {
 }
 
 }  // namespace (C functions defined below must not be declared inside it)
-extern "C" SkagBag* fn_802B475C(const SkagVec<SkagBag*>* v);
+extern "C" SkagBag* GetRandomSkagBag(const SkagVec<SkagBag*>* v);
 namespace {
 
 struct SkagGrid {
@@ -152,7 +152,7 @@ struct SkagGrid {
     SkagGrid(SkagVec<SkagBag*>* bags) {
         for (int x = 0; x < 32; x++) {
             for (int y = 0; y < 32; y++) {
-                cells[y & 31][x & 31].bag = fn_802B475C(bags);
+                cells[y & 31][x & 31].bag = GetRandomSkagBag(bags);
                 cells[y & 31][x & 31].used = 0;
             }
         }
@@ -177,8 +177,8 @@ struct SkagGrid {
 ModuleTag lbl_8055F9C0;
 s32 lbl_8055F9C8;                 // only grids built for this owner (-1: any)
 u16 lbl_8055F9CC;                 // next point id
-SkagVec<SkagBag*>* lbl_8055F9D0;  // root bags
-SkagGrid* lbl_804BE248[128];      // by radius
+SkagVec<SkagBag*>* gSkagBagTable;  // root bags
+SkagGrid* gSkagGrids[128];      // by radius
 
 // Moves a point of a size x size square into the frame of its quadrant.
 // NOTE (verdict: legitimate source, user-approved via TC 2026-12-02; helper name unproven): an ordinary 2D dot helper,
@@ -235,7 +235,7 @@ inline void SkagPoint::Unplace(f32* out, f32 size) const {
 // A child grid: one bag per rad x rad block, built from the four parent cells around it.
 inline SkagGrid::SkagGrid(ValueNode* node, int rad) {
     int x, y, k;
-    SkagGrid* parent = lbl_804BE248[rad / 2];
+    SkagGrid* parent = gSkagGrids[rad / 2];
     memset(this, 0, sizeof(cells));
     for (x = 0; x < 32; x += rad) {
         for (y = 0; y < 32; y += rad) {
@@ -256,23 +256,23 @@ inline SkagGrid::SkagGrid(ValueNode* node, int rad) {
 
 extern "C" {
 
-bool fn_802B3FC4(ValueNode* n) { return strcasecmp("skagbag", n->GetName()) == 0; }
+bool IsSkagbagNode(ValueNode* n) { return strcasecmp("skagbag", n->GetName()) == 0; }
 
-u16 fn_802B4004(void) { return lbl_8055F9CC++; }
+u16 GetNextSkagPointId(void) { return lbl_8055F9CC++; }
 
-ValueNode* fn_802B4014(ValueNode* root) {
+ValueNode* FindSkagbagWithRadOne(ValueNode* root) {
     ValueNode* n;
     for (int i = 0; (n = root->GetChildAt(i)) != 0; i++) {
-        if (fn_802B3FC4(n) && n->GetIntValue("rad") == 1) {
+        if (IsSkagbagNode(n) && n->GetIntValue("rad") == 1) {
             break;
         }
     }
     return n;
 }
 
-SkagGrid* fn_802B40B0(int rad, int owner) {
+SkagGrid* GetSkagGrid(int rad, int owner) {
     if (rad >= 0 && (u32)rad < 128) {
-        SkagGrid* g = lbl_804BE248[rad];
+        SkagGrid* g = gSkagGrids[rad];
         if (g && (lbl_8055F9C8 == -1 || owner == lbl_8055F9C8)) {
             return g;
         }
@@ -283,50 +283,50 @@ SkagGrid* fn_802B40B0(int rad, int owner) {
 // Debug round trip of one point through Place and Unplace; stripped from the game, only its strings survive
 // (body and name unproven).
 void SkagDebug(SkagPoint* p) {
-    fn_802E30C8("%.2f,%.2f", p->x, p->y);
+    DebugPrint("%.2f,%.2f", p->x, p->y);
     p->Place(&p->x, kSkagRootSpan, 0.5f);
-    fn_802E30C8("quadrant %d", p->quad);
-    fn_802E30C8("to-quadpoint %.2f,%.2f", p->x, p->y);
+    DebugPrint("quadrant %d", p->quad);
+    DebugPrint("to-quadpoint %.2f,%.2f", p->x, p->y);
     f32 out[2];
     p->Unplace(out, kSkagRootSpan);
-    fn_802E30C8("back-to-skagpoint %.2f,%.2f", out[0], out[1]);
+    DebugPrint("back-to-skagpoint %.2f,%.2f", out[0], out[1]);
 }
 
-void fn_802B40F8(void) {
+void LoadSkagBags(void) {
     ValueTable* t = fn_80131810("skagbag.val");
     ValueNode* root = t->FindChild("skagbag_matrix");
     if (root) {
         int n = root->GetIntValue("root_skagbags");
-        lbl_8055F9D0 = new ("skagbag-table") SkagVec<SkagBag*>(n);
-        ValueNode* first = fn_802B4014(root);
-        for (int i = 0; i < lbl_8055F9D0->cap; i++) {
+        gSkagBagTable = new ("skagbag-table") SkagVec<SkagBag*>(n);
+        ValueNode* first = FindSkagbagWithRadOne(root);
+        for (int i = 0; i < gSkagBagTable->cap; i++) {
             SkagBag* bag = new ("root-SkagBag") SkagBag(first);
-            SkagBag** slot = &lbl_8055F9D0->data[lbl_8055F9D0->count++];
+            SkagBag** slot = &gSkagBagTable->data[gSkagBagTable->count++];
             *slot = bag;
         }
-        lbl_804BE248[1] = new ("Root-SBDM") SkagGrid(lbl_8055F9D0);
+        gSkagGrids[1] = new ("Root-SBDM") SkagGrid(gSkagBagTable);
         ValueNode* c;
         for (int i = 0; (c = root->GetChildAt(i)) != 0; i++) {
-            if (fn_802B3FC4(c)) {
+            if (IsSkagbagNode(c)) {
                 int rad = c->GetIntValue("rad");
                 if (rad >= 0 && (u32)rad < 128 && rad != 1) {
-                    lbl_804BE248[rad] = new ("Child-SBDM") SkagGrid(c, rad);
+                    gSkagGrids[rad] = new ("Child-SBDM") SkagGrid(c, rad);
                 }
             }
         }
     }
-    fn_80131818(t);
+    FreeValueTable(t);
     lbl_8055F9C8 = -1;
 }
 
-SkagBag* fn_802B475C(const SkagVec<SkagBag*>* v) { return v->data[fn_80129D90(0, 0, v->count)]; }
+SkagBag* GetRandomSkagBag(const SkagVec<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
 
 }  // extern "C"
 
 static inline int ChildCount(ValueNode* node, int rad) {
     int lo = rad * (rad * node->GetIntValue("min_elems")) / 10;
     int hi = rad * (rad * node->GetIntValue("max_elems")) / 10;
-    return fn_80129D90(0, lo, hi + 1);
+    return RandomIntInRange(0, lo, hi + 1);
 }
 
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
@@ -334,7 +334,7 @@ SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     f32 half = rad / 2 * kSkagRootSpan;
     f32 size = rad * kSkagRootSpan;
     s32 taken[4] = {0, 0, 0, 0};
-    int q = fn_80129D90(0, 0, 4);
+    int q = RandomIntInRange(0, 0, 4);
     int i = 0;
     if (i < cap)
     for (; i < cap; i++) {
@@ -367,17 +367,17 @@ SkagPoint::SkagPoint(void) {}
 
 extern "C" {
 
-void fn_802B4BDC(void) {
+void FreeSkagBags(void) {
     for (u32 i = 0; i < 128; i++) {
-        SafeDelete(lbl_804BE248[i]);
+        SafeDelete(gSkagGrids[i]);
     }
-    for (int i = 0; i < lbl_8055F9D0->Size(); i++) {
-        delete lbl_8055F9D0->data[i];
+    for (int i = 0; i < gSkagBagTable->Size(); i++) {
+        delete gSkagBagTable->data[i];
     }
-    SafeDelete(lbl_8055F9D0);
+    SafeDelete(gSkagBagTable);
 }
 
-void fn_802B4E30(void) { lbl_8055F9C8 = -1; }
+void ClearSkagOwnerFilter(void) { lbl_8055F9C8 = -1; }
 
 void fn_802B4E3C(s32 owner) { lbl_8055F9C8 = owner; }
 
@@ -385,7 +385,7 @@ static inline void ResolveBag(SkagBag* bag, void* ctx) {
     for (int i = 0; i < bag->count; i++) {
         SkagPoint* p = &bag->data[i];
         for (int s = 0; s < 6; s++) {
-            p->slots[s] = fn_802B3DA4(ctx, p->id, s);
+            p->slots[s] = GetPlacedObjectList(ctx, p->id, s);
         }
     }
 }
@@ -399,17 +399,17 @@ static inline void ResolveGrid(SkagGrid* g, void* ctx) {
     }
 }
 
-void fn_802B4E44(void* ctx) {
+void ResolveSkagGrids(void* ctx) {
     for (u32 r = 0; r < 128; r++) {
-        if (lbl_804BE248[r]) {
-            ResolveGrid(lbl_804BE248[r], ctx);
+        if (gSkagGrids[r]) {
+            ResolveGrid(gSkagGrids[r], ctx);
         }
     }
 }
 
-SkagBag* fn_802B4F10(s32* used, int x, int y, int rad, int owner) {
+SkagBag* GetSkagBag(s32* used, int x, int y, int rad, int owner) {
     SkagBag* bag = 0;
-    SkagGrid* g = fn_802B40B0(rad, owner);
+    SkagGrid* g = GetSkagGrid(rad, owner);
     if (g) {
         SkagCell* c = g->At(x, y);
         *used = c->used;

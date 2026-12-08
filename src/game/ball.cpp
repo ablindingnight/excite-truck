@@ -23,10 +23,10 @@
 
 extern "C" {
 double sqrt(double x);
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void fn_801796EC(int type, const void* data, int size);  // post event
-void fn_801E9DC4(s16* h);
-int fn_801E9E30(s16* h, const f32* pos);
+void ResetGroundHint(s16* h);
+int SnapToGroundWithHint(s16* h, const f32* pos);
 void StoreBallData(void* l, int car, int a);  // register listener
 void RemoveAssocValue(void* l);                  // unregister listener
 f32 PSVECDotProduct(const RVec3* a, const RVec3* b);
@@ -45,8 +45,8 @@ extern "C" void fn_8017E388(RMtx* m);
 void* operator new(size_t size, const char* tag);
 
 extern u32 lbl_8055D430;
-extern f32 lbl_8055E3C8;    // time
-extern f32 lbl_8055E460;    // tick alpha
+extern f32 gPhysicsTime;    // time
+extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 inline bool DbgFlag(u32 m) {
@@ -146,8 +146,8 @@ struct BPath {
 };
 
 extern "C" {
-BTrack* fn_80178C9C(void);
-RaceCarRec* fn_8017960C(int id);
+BTrack* GetUtilCenterline(void);
+RaceCarRec* GetRaceCarRec(int id);
 BRacer* GetDeityCarByIndex(int id);
 }
 
@@ -262,10 +262,10 @@ extern const u32 lbl_8055E4A4 = MakeILPos(0xFFFF, 0);
 static UnkStatic123 lbl_804348C0;
 extern const u32 lbl_8055E4A8 = MakeILPos(0x7F00, 0);
 
-extern "C" f32 fn_8017D378(void) { return lbl_8055E3C8; }
+extern "C" f32 fn_8017D378(void) { return gPhysicsTime; }
 
 RVec3 Home(int car) {
-    BTrack* t = fn_80178C9C();
+    BTrack* t = GetUtilCenterline();
     f32* p = t->start->xz;
     RVec3 v;
     v.x = p[0];
@@ -277,7 +277,7 @@ RVec3 Home(int car) {
 
 
 extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, int car) {
-    RaceCarRec* by = fn_8017960C(car);
+    RaceCarRec* by = GetRaceCarRec(car);
     PhobCell* cells[5];
     int n = 5;
     void FindCellNeighbors(PhobCell** out, int* n, const RVec3* c);
@@ -306,11 +306,11 @@ extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, i
                     at.x = b->mtx.pos.x + d.x;
                     at.y = b->mtx.pos.y + d.y;
                     at.z = b->mtx.pos.z + d.z;
-                    f32 rnd = fn_80129DC4(3, -0.2f, 0.2f);
+                    f32 rnd = GetRandomFloatInRange(3, -0.2f, 0.2f);
                     at.x += b->mtx.rot.x.x * rnd;
                     at.y += b->mtx.rot.x.y * rnd;
                     at.z += b->mtx.rot.x.z * rnd;
-                    rnd = fn_80129DC4(3, -0.2f, 0.2f);
+                    rnd = GetRandomFloatInRange(3, -0.2f, 0.2f);
                     at.x += b->mtx.rot.z.x * rnd;
                     at.y += b->mtx.rot.z.y * rnd;
                     at.z += b->mtx.rot.z.z * rnd;
@@ -326,7 +326,7 @@ extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, i
     }
 }
 
-extern "C" Ball* fn_8017D688(void) { return new ("Ball") Ball; }
+extern "C" Ball* CreateBall(void) { return new ("Ball") Ball; }
 
 void Ball::Init(BodyDesc* desc) {
     BallDesc* d = static_cast<BallDesc*>(desc);
@@ -418,7 +418,7 @@ inline void Ball::Drop(void) {
     fn_8017E388(&m);
     ((Spot*)&m.pos)->From(xz);
     up = DropHeight();
-    f32 base = fn_8017960C(car)->Mtx()->pos.y;
+    f32 base = GetRaceCarRec(car)->Mtx()->pos.y;
     m.pos.y = base + up;
     VPos v(0.0f, 0.0f, 0.0f);
     Launch(&m, &v, h, 0.0f);
@@ -434,7 +434,7 @@ inline void Ball::TryDrop(void) {
 
 inline void Ball::CheckBounds(void) {
     RVec3 p = mtx.pos;
-    if (!fn_801E9E30(hint, &p.x)) {
+    if (!SnapToGroundWithHint(hint, &p.x)) {
         resetPending = 1;
     }
 }
@@ -452,7 +452,7 @@ void Ball::Update(void) {
         resetPending = 0;
     }
     if (state == 0 && timer < fn_8017D378()) {
-        u32 model = fn_8017960C(car)->type;
+        u32 model = GetRaceCarRec(car)->type;
         int st = 1;
         if (model == 'ACAR') {
             st = 2;
@@ -553,17 +553,17 @@ inline void Ball::PredictPos(RVec3& p, RigidBody* b, f32 k) {
 
 void Ball::PickDrop(f32* xz, s16* h) {
     if (fn_801769CC()->type & 0x10000) {
-        RigidBody* b = (RigidBody*)fn_8017960C(car);
+        RigidBody* b = (RigidBody*)GetRaceCarRec(car);
         RVec3 p;
         PredictPos(p, b, 2.0f);
         f32 c = 10.0f;
-        p += RVec3(fn_80129DC4(4, -c, c), 0.0f, fn_80129DC4(4, -c, c));
+        p += RVec3(GetRandomFloatInRange(4, -c, c), 0.0f, GetRandomFloatInRange(4, -c, c));
         xz[0] = p.x;
         xz[1] = p.z;
-        fn_801E9DC4(h);
+        ResetGroundHint(h);
     } else {
         BPath* path = GetDeityCarByIndex(car)->vf18();
-        f32 d = fn_80129DC4(4, 50.0f, 80.0f);
+        f32 d = GetRandomFloatInRange(4, 50.0f, 80.0f);
         BPathPos pp = path->pos;
         while (d > pp.pt->len) {
             d -= pp.pt->len;
@@ -571,16 +571,16 @@ void Ball::PickDrop(f32* xz, s16* h) {
         }
         f32 ppT = pp.t;
         f32 w = pp.pt->width + ppT * (pp.pt->next->width - pp.pt->width);
-        f32 off = fn_80129DC4(4, -w / 2.0f, w / 2.0f);
+        f32 off = GetRandomFloatInRange(4, -w / 2.0f, w / 2.0f);
         pp.Place(xz, off);
         RVec3 p;
         p.x = xz[0];
         p.y = 0.0f;
         p.z = xz[1];
-        fn_801E9DC4(h);
-        if (!fn_801E9E30(h, &p.x)) {
+        ResetGroundHint(h);
+        if (!SnapToGroundWithHint(h, &p.x)) {
             pp.Place(xz, 0.0f);
-            fn_801E9DC4(h);
+            ResetGroundHint(h);
         }
     }
 }
@@ -594,11 +594,11 @@ struct BallPose {
 
 void Ball::vf28(u8* buf) {
     BallPose* o = (BallPose*)(buf + a8);
-    if ((f32)__fabs(lbl_8055E460 - 1.0f) <= __float_epsilon[0]) {
+    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         o->mtx = world;
     } else {
         RMtx t;
-        LerpMtx(&t, &prev, &world, lbl_8055E460);
+        LerpMtx(&t, &prev, &world, gPhysicsTickAlpha);
         o->mtx = t;
     }
     o->hint = hint[0];

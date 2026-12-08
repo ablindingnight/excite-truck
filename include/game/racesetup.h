@@ -1,6 +1,6 @@
 #ifndef GAME_RACESETUP_H
 #define GAME_RACESETUP_H
-// The race setup (0x3F8; world.cpp keeps the current one, fn_801E879C): the track, the eight racers and the race
+// The race setup (0x3F8; world.cpp keeps the current one, GetWorldRaceSetup): the track, the eight racers and the race
 // options (fn_801E87A8 returns &opts). One declaration for every unit (port ODR work, 2026-11-16); units used to
 // spell it with RacerSlot/RacerList, RaceEntry or padding. CarDef keeps its name: it is in the mangled
 // __ct__8CarModelFP5RacerPC6CarDef. Names unproven.

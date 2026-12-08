@@ -17,20 +17,20 @@ public:
 };
 
 extern u32 lbl_8055E044;  // localisation version (locale.cpp)
-extern "C" void fn_80131318(LocString* s);  // fetches the text again
+extern "C" void ResolveLocString(LocString* s);  // fetches the text again
 
-inline void LocString::Refresh(void) { fn_80131318(this); }
+inline void LocString::Refresh(void) { ResolveLocString(this); }
 
 inline const char* LocString::Get(void) {
     if (version != lbl_8055E044) {
-        fn_80131318(this);
+        ResolveLocString(this);
     }
     return text;
 }
 
 inline void LocString::Update(void) {
     if (version != lbl_8055E044) {
-        fn_80131318(this);
+        ResolveLocString(this);
     }
 }
 

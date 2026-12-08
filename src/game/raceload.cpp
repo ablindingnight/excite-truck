@@ -9,19 +9,19 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 int fn_80137C74(void);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* table);
+void FreeValueTable(ValueTable* table);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_8012DDA8(const char* name);
-void fn_8012E498(const char* name);
-void fn_8012E81C(const char* name);
+void QueueResourceSet(const char* name);
+void ReleaseResourceSet(const char* name);
+void WaitForResourceSet(const char* name);
 void fn_801DCDA0(void);
-void fn_801DCDA4(void);
+void FreeTrackHeightfield(void);
 void fn_802E3D00(void);
 void fn_80206484(const char* name);
-void* fn_801292CC(const char* name);
+void* SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(void* p);
 void fn_80206518(void);
 void fn_8020CA38(void);
@@ -40,13 +40,13 @@ static UnkStatic123 lbl_8034F4C8;
 static inline u32 Initial7FWord() { return 0x7F000000u; }
 extern const u32 lbl_8055D3AC = Initial7FWord();
 
-static char lbl_8034F4E0[64];  // track
-char lbl_8034F520[64];         // track resource
-static char lbl_8034F560[64];  // track weather
-void* lbl_8055D3B0;            // race sounds
-u8 lbl_8055D3B4;               // resource track used
-u8 lbl_8055D3B5;               // weather track used
-EventInfo* lbl_8055D3B8;
+static char gTrackFileName[64];  // track
+char gRaceTrackResource[64];         // track resource
+static char gTrackWeatherFileName[64];  // track weather
+void* gRaceSpeechBank;            // race sounds
+u8 gHasTrackResource;               // resource track used
+u8 gHasTrackWeather;               // weather track used
+EventInfo* gRaceEventInfo;
 
 void fn_80009DC8(RaceSetup* rs) {
     CarDef* s;
@@ -107,138 +107,138 @@ void fn_8000A644(RaceSetup* rs, DAVMap* __restrict map) {
     fn_80009DC8(rs);
 }
 
-void fn_8000A688(void (*fn)(const char* name), const char* car) {
+void ForCarResource(void (*fn)(const char* name), const char* car) {
     char name[32];
-    fn_801345D8(name, sizeof(name), "%s.car", car);
+    SafeSprintf(name, sizeof(name), "%s.car", car);
     fn(name);
 }
 
-void fn_8000A6D8(void) {
-    const char* contest = lbl_8055D3B8->node->GetValue("weather");
+void CheckWeatherResource(void) {
+    const char* contest = gRaceEventInfo->node->GetValue("weather");
     const char* res = "none";
     ValueTable* table = fn_80131810("weather.val");
     if (table) {
         res = table->FindChild("weather")->GetValue("res");
-        fn_80131818(table);
+        FreeValueTable(table);
     }
     if (strcasecmp(res, contest)) {
         fn_802E317C("game: weather mismatch (contest=%s,resource=%s)", contest, res);
     }
 }
 
-void fn_8000A7A8(void) {
-    if (lbl_8055D3B4) {
-        fn_8012DDA8(lbl_8034F520);
+void QueueTrackResources(void) {
+    if (gHasTrackResource) {
+        QueueResourceSet(gRaceTrackResource);
     }
-    fn_8012DDA8(lbl_8034F4E0);
-    if (lbl_8055D3B5) {
-        fn_8012DDA8(lbl_8034F560);
+    QueueResourceSet(gTrackFileName);
+    if (gHasTrackWeather) {
+        QueueResourceSet(gTrackWeatherFileName);
     }
     fn_801DCDA0();
 }
 
-void fn_8000A808(void) {
-    fn_801DCDA4();
-    fn_8012E498(lbl_8034F4E0);
-    if (lbl_8055D3B4) {
-        fn_8012E498(lbl_8034F520);
+void ReleaseTrackResources(void) {
+    FreeTrackHeightfield();
+    ReleaseResourceSet(gTrackFileName);
+    if (gHasTrackResource) {
+        ReleaseResourceSet(gRaceTrackResource);
     }
-    if (lbl_8055D3B5) {
-        fn_8012E498(lbl_8034F560);
-    }
-}
-
-void fn_8000A868(void) {
-    fn_8012E81C(lbl_8034F4E0);
-    if (lbl_8055D3B4) {
-        fn_8012E81C(lbl_8034F520);
-    }
-    if (lbl_8055D3B5) {
-        fn_8012E81C(lbl_8034F560);
+    if (gHasTrackWeather) {
+        ReleaseResourceSet(gTrackWeatherFileName);
     }
 }
 
-void fn_8000A8C4(RaceSetup* rs) {
+void WaitForTrackResources(void) {
+    WaitForResourceSet(gTrackFileName);
+    if (gHasTrackResource) {
+        WaitForResourceSet(gRaceTrackResource);
+    }
+    if (gHasTrackWeather) {
+        WaitForResourceSet(gTrackWeatherFileName);
+    }
+}
+
+void PreloadTrack(RaceSetup* rs) {
     fn_802E3D00();
-    fn_801345D8(lbl_8034F4E0, sizeof(lbl_8034F4E0), "%s.trk", rs->track);
-    lbl_8055D3B8 = GetEvent(rs->opts.event);
-    const char* res = lbl_8055D3B8->node->GetString("resource", NULL);
+    SafeSprintf(gTrackFileName, sizeof(gTrackFileName), "%s.trk", rs->track);
+    gRaceEventInfo = GetEvent(rs->opts.event);
+    const char* res = gRaceEventInfo->node->GetString("resource", NULL);
     if (res) {
-        lbl_8055D3B4 = 1;
-        fn_801345D8(lbl_8034F520, sizeof(lbl_8034F520), "%s_%s.trk", rs->track, res);
+        gHasTrackResource = 1;
+        SafeSprintf(gRaceTrackResource, sizeof(gRaceTrackResource), "%s_%s.trk", rs->track, res);
     } else {
-        lbl_8055D3B4 = 0;
-        fn_801345D8(lbl_8034F520, sizeof(lbl_8034F520), "%s.trk", rs->track);
+        gHasTrackResource = 0;
+        SafeSprintf(gRaceTrackResource, sizeof(gRaceTrackResource), "%s.trk", rs->track);
     }
-    const char* weather = lbl_8055D3B8->node->GetValue("weather");
-    lbl_8055D3B5 = strcasecmp(weather, "none") != 0;
-    if (lbl_8055D3B5) {
-        fn_801345D8(lbl_8034F560, sizeof(lbl_8034F560), "%s_%s.trk", rs->track, weather);
+    const char* weather = gRaceEventInfo->node->GetValue("weather");
+    gHasTrackWeather = strcasecmp(weather, "none") != 0;
+    if (gHasTrackWeather) {
+        SafeSprintf(gTrackWeatherFileName, sizeof(gTrackWeatherFileName), "%s_%s.trk", rs->track, weather);
     } else {
-        lbl_8034F560[0] = 0;
+        gTrackWeatherFileName[0] = 0;
     }
     LoadTimerBegin("preload_track", 1, 1, 45345.0f);
     fn_80206484("racesnd.res");
-    lbl_8055D3B0 = fn_801292CC("speech");
+    gRaceSpeechBank = SpuQueueLoadBank("speech");
     LoadTimerProgress();
 }
 
 void fn_8000AA38(RaceSetup* rs) {
-    UnloadAudioBankQueue(lbl_8055D3B0);
-    lbl_8055D3B0 = 0;
+    UnloadAudioBankQueue(gRaceSpeechBank);
+    gRaceSpeechBank = 0;
     fn_80206518();
     fn_8020CA38();
-    lbl_8055D3B8 = 0;
-    lbl_8055D3B4 = 0;
-    lbl_8055D3B5 = 0;
-    lbl_8034F4E0[0] = 0;
-    lbl_8034F560[0] = 0;
-    lbl_8034F520[0] = 0;
+    gRaceEventInfo = 0;
+    gHasTrackResource = 0;
+    gHasTrackWeather = 0;
+    gTrackFileName[0] = 0;
+    gTrackWeatherFileName[0] = 0;
+    gRaceTrackResource[0] = 0;
 }
 
-void fn_8000AA9C(const char* car) {
+void QueueCarResource(const char* car) {
     if (*car) {
-        fn_8000A688(fn_8012DDA8, car);
+        ForCarResource(QueueResourceSet, car);
     }
 }
 
-void fn_8000AABC(const char* car) {
+void ReleaseCarResource(const char* car) {
     if (*car) {
-        fn_8000A688(fn_8012E498, car);
+        ForCarResource(ReleaseResourceSet, car);
     }
 }
 
-void fn_8000AADC(RaceSetup* rs) { fn_8000A7A8(); }
+void fn_8000AADC(RaceSetup* rs) { QueueTrackResources(); }
 
-void fn_8000AAE0(RaceSetup* rs) { fn_8000A808(); }
+void fn_8000AAE0(RaceSetup* rs) { ReleaseTrackResources(); }
 
 void fn_8000AAE4(RaceSetup* rs) {
     for (int i = 0; i < rs->cars.count; i++) {
-        fn_8000AABC(rs->cars.defs[i].vehicleName);
+        ReleaseCarResource(rs->cars.defs[i].vehicleName);
     }
 }
 
-void fn_8000AB44(RaceSetup* rs) { fn_8000A6D8(); }
+void fn_8000AB44(RaceSetup* rs) { CheckWeatherResource(); }
 
 void fn_8000AB48(RaceSetup* rs, DAVMap* map) {
-    fn_8000A8C4(rs);
+    PreloadTrack(rs);
     fn_8000AADC(rs);
     fn_8000A644(rs, map);
     for (int i = 0; i < rs->cars.count; i++) {
-        fn_8000AA9C(rs->cars.defs[i].vehicleName);
+        QueueCarResource(rs->cars.defs[i].vehicleName);
     }
-    fn_8012DDA8("overlays.res");
+    QueueResourceSet("overlays.res");
     LoadTrackMusic(rs);
     fn_802103B8(rs);
 }
 
 void fn_8000ABE0(RaceSetup* rs) {
-    fn_8012E498("overlays.res");
+    ReleaseResourceSet("overlays.res");
     fn_8000AAE4(rs);
     fn_8000AAE0(rs);
     fn_8000AA38(rs);
 }
 
-char* fn_8000AC2C(void) { return lbl_8034F520; }
+char* GetTrackResourceFileName(void) { return gRaceTrackResource; }
 
-EventInfo* fn_8000AC38(void) { return lbl_8055D3B8; }
+EventInfo* fn_8000AC38(void) { return gRaceEventInfo; }

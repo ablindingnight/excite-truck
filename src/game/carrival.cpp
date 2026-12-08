@@ -45,7 +45,7 @@ extern "C" {
 
 int fn_8027AA48(void) { return lbl_8055F634; }
 
-void fn_8027AA50(void) {
+void AssignRivalCars(void) {
     if (lbl_8055F634) {
         for (int i = 0; i < lbl_804A3EE0.setup.cars.count; i++) {
             RegUser* u = fn_8027ABF8(lbl_804A3EE0.setup.cars.defs[i].driver);

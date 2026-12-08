@@ -66,23 +66,23 @@ char* strcpy(char* d, const char* s);
 char* strcat(char* d, const char* s);
 char* strrchr(const char* s, int c);
 double sqrt(double x);
-void* fn_8012C370(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
+void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void fn_8012C4D8(void* res);
-void* fn_8012EC90(u32 size);
-void fn_8012ED20(void* b);
+void* CreateResourceStreamBuf(u32 size);
+void FreeResourceStreamBuf(void* b);
 int fn_8012EDA8(void* b, const char* name, u32 type, u32* version);
 s32 fn_8012EE78(void* b);
 void fn_8012EE80(void* b);
 int fn_8012EFB0(void* b, void* dst, u32 n);
-void* fn_801E592C(s32 model);
+void* GetModelBoneSet(s32 model);
 void fn_801E598C(void* skel);
 s32 GetBoneCount(void* skel);
 s32 ComputeBoneTransforms(void* skel, const AQuat* pose, s32 n, ValMatrix* out);
-void fn_801BFD34(ValVec3* out, const ValVec3* v, const ValMatrix* m);
-s32 fn_802C6FC0(const char* name, int a, int b);
+void TransformPointByMtx(ValVec3* out, const ValVec3* v, const ValMatrix* m);
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
-void fn_802C70AC(s32 model, const ValMatrix* m, s32 a, int b);
-void fn_802E30C8(const char* fmt, ...);
+void DrawModelMasked(s32 model, const ValMatrix* m, s32 a, int b);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);
 }
 
@@ -95,7 +95,7 @@ void* lbl_80487CC0[8];
 
 extern "C" {
 
-void* fn_801E68D4(void) {
+void* AllocAnimStreamBuffer(void) {
     for (int i = 0; i < 8; i++) {
         if (!lbl_8055EAC8[i]) {
             lbl_8055EAC8[i] = 1;
@@ -115,22 +115,22 @@ void release_buffer(void* b) {
     fn_802E317C("anim: release_buffer: unknown buffer %p", b);
 }
 
-void fn_801E6978(void) {
+void AllocAnimStreamBuffers(void) {
     for (int i = 0; i < 8; i++) {
-        lbl_80487CC0[i] = fn_8012EC90(0x4000);
+        lbl_80487CC0[i] = CreateResourceStreamBuf(0x4000);
         lbl_8055EAC8[i] = 0;
     }
 }
 
 void fn_801E69EC(void) {
     for (int i = 0; i < 8; i++) {
-        fn_8012ED20(lbl_80487CC0[i]);
+        FreeResourceStreamBuf(lbl_80487CC0[i]);
     }
 }
 
 AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags) {
-    s32 model = fn_802C6FC0(name, flags, 0);
-    void* skel = fn_801E592C(model);
+    s32 model = mrModelLoad(name, flags, 0);
+    void* skel = GetModelBoneSet(model);
     if (!skel) {
         fn_802E317C("anim: %s has no bone set", name);
     }
@@ -184,7 +184,7 @@ AnimRes* LoadAnimationResource(const char* name) {
     u8 first = 0;
     u8 swapped = 0;
     u32 ver;
-    AnimRes* r = (AnimRes*)fn_8012C370(name, 'Anim', &ver, &size, &first, &swapped);
+    AnimRes* r = (AnimRes*)ResourceGet(name, 'Anim', &ver, &size, &first, &swapped);
     if (!r) {
         fn_802E317C("anim: can't get %s", name);
     }
@@ -224,7 +224,7 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
             fn_802E317C("anim: tried to play nonresident anim stream with non-streaming model");
         }
         if (!a->buf) {
-            a->buf = fn_801E68D4();
+            a->buf = AllocAnimStreamBuffer();
         }
         if (!a->buf) {
             a->res = 0;
@@ -260,7 +260,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
                     pk = r->frames[a->frame];
                 } else if (!fn_8012EFB0(a->buf, &pk, 8)) {
                     if (lbl_8055EAD0 == 0) {
-                        fn_802E30C8("anim: failed loading frame %d @ 0x%x", a->frame, fn_8012EE78(a->buf));
+                        DebugPrint("anim: failed loading frame %d @ 0x%x", a->frame, fn_8012EE78(a->buf));
                     }
                     if (++lbl_8055EAD0 > 200) {
                         lbl_8055EAD0 = 0;
@@ -355,16 +355,16 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
     }
 }
 
-void fn_801E75C8(AnimInst* a, const ValMatrix* m) {
+void DrawAnimInst(AnimInst* a, const ValMatrix* m) {
     ValMatrix mat;
     ValMatrix out;
     s32 r = ComputeBoneTransforms(a->skel, a->pose, a->numBones, &mat);
-    fn_801BFD34(&out.origin, &mat.origin, m);
+    TransformPointByMtx(&out.origin, &mat.origin, m);
     Mat3Mul((Mat3*)&out, (const Mat3*)&mat, (const Mat3*)m);
-    fn_802C70AC(a->model, &out, r, -1);
+    DrawModelMasked(a->model, &out, r, -1);
 }
 
-int fn_801E7650(AnimInst* a) {
+int IsAnimInstFinished(AnimInst* a) {
     AnimRes* r = a->res;
     if (r) {
         return a->frame >= r->numFrames && a->time >= r->duration;
@@ -372,6 +372,6 @@ int fn_801E7650(AnimInst* a) {
     return 0;
 }
 
-int fn_801E7698(void) { return 8; }
+int GetMaxStreamedAnims(void) { return 8; }
 
 }  // extern "C"

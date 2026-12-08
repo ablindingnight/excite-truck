@@ -66,12 +66,12 @@ public:
 
 extern "C" {
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_802E30C8(const char* fmt, ...);  // debug print
-u32 fn_802E2C20(void);
+void DebugPrint(const char* fmt, ...);  // debug print
+u32 GetMilliseconds(void);
 }
 
 ModuleTag lbl_8055DF68;
-BgTasks lbl_8041E098;
+BgTasks gBackgroundTasks;
 s32 lbl_8055DF70;  // last run time
 
 extern "C" {
@@ -79,18 +79,18 @@ extern "C" {
 void UpdateBackgroundTasks(u32 time) {
     BgTask* t;
     int i;
-    lbl_8041E098.running = 1;
-    for (i = 0, t = lbl_8041E098.tasks; i < lbl_8041E098.count; t++, i++) {
+    gBackgroundTasks.running = 1;
+    for (i = 0, t = gBackgroundTasks.tasks; i < gBackgroundTasks.count; t++, i++) {
         if (t->fn) {
             t->fn();
         } else if (t->obj) {
             t->obj->Update();
         }
     }
-    lbl_8041E098.running = 0;
-    for (i = 0; i < lbl_8041E098.count;) {
-        if (lbl_8041E098.tasks[i].dead) {
-            lbl_8041E098.RemoveAt(i);
+    gBackgroundTasks.running = 0;
+    for (i = 0; i < gBackgroundTasks.count;) {
+        if (gBackgroundTasks.tasks[i].dead) {
+            gBackgroundTasks.RemoveAt(i);
         } else {
             i++;
         }
@@ -101,9 +101,9 @@ void UpdateBackgroundTasks(u32 time) {
 void fn_80127C8C(void) {}
 
 void RegisterBackgroundTask(BgFunc fn, const char* name) {
-    bool ok = lbl_8041E098.count < 10;
+    bool ok = gBackgroundTasks.count < 10;
     if (ok) {
-        BgTask* t = &lbl_8041E098.tasks[lbl_8041E098.count++];
+        BgTask* t = &gBackgroundTasks.tasks[gBackgroundTasks.count++];
         t->fn = fn;
         t->obj = 0;
         t->name = name;
@@ -115,9 +115,9 @@ void RegisterBackgroundTask(BgFunc fn, const char* name) {
 }
 
 void RegisterBgTaskObject(BgObject* obj, const char* name) {
-    bool ok = lbl_8041E098.count < 10;
+    bool ok = gBackgroundTasks.count < 10;
     if (ok) {
-        BgTask* t = &lbl_8041E098.tasks[lbl_8041E098.count++];
+        BgTask* t = &gBackgroundTasks.tasks[gBackgroundTasks.count++];
         t->fn = 0;
         t->obj = obj;
         t->name = name;
@@ -128,20 +128,20 @@ void RegisterBgTaskObject(BgObject* obj, const char* name) {
     }
 }
 
-void RemoveBackgroundFunction(BgFunc fn) { lbl_8041E098.RemoveFunc(fn); }
+void RemoveBackgroundFunction(BgFunc fn) { gBackgroundTasks.RemoveFunc(fn); }
 
-void RemoveBgObject(BgObject* obj) { lbl_8041E098.RemoveObj(obj); }
+void RemoveBgObject(BgObject* obj) { gBackgroundTasks.RemoveObj(obj); }
 
 void CheckForUnfreedHooks(void) {
-    for (int i = 0; i < lbl_8041E098.count; i++) {
-        fn_802E30C8("bg: Unfreed hook! \"%s\"", lbl_8041E098.tasks[i].name);
+    for (int i = 0; i < gBackgroundTasks.count; i++) {
+        DebugPrint("bg: Unfreed hook! \"%s\"", gBackgroundTasks.tasks[i].name);
     }
 }
 
-void fn_80127F70(void) { UpdateBackgroundTasks(fn_802E2C20()); }
+void fn_80127F70(void) { UpdateBackgroundTasks(GetMilliseconds()); }
 
-void fn_80127F94(void) {
-    s32 now = fn_802E2C20();
+void UpdateBackgroundTasksIfDue(void) {
+    s32 now = GetMilliseconds();
     if (now - lbl_8055DF70 > 16) {
         UpdateBackgroundTasks(now);
     }

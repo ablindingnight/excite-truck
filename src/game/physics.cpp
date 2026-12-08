@@ -11,24 +11,24 @@ char* strcpy(char* dst, const char* src);
 void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
 void* memmove(void* dst, const void* src, u32 n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void fn_801E1D20(void);
-void fn_801E1D2C(void);
+void InvalidateWeatherSettings(void);
 void fn_80178DD0(void);
 s32 CreateMemBuffer(s32 size);
-s32 fn_8012F3CC(s32);
+s32 CreateMemStream(s32);
 void ResetMemStreamPosition(s32);
 void DeleteMemoryBuffer(s32 s);
 void DeleteMemStream(s32 s);
 void WriteValueToStream(s32 s, s32 pos);
 s32 GetStreamPosition(s32 s);
-void fn_8012F4AC(s32 s, void* data, s32 size);
+void MemStreamWrite(s32 s, void* data, s32 size);
 void ResetPhysicsFlagsAndState(void);
-void fn_8017EC30(void);
+void FreePhysDrivers(void);
 void fn_801AE5A8(void);
 void fn_801AE5AC(void);
-void fn_801B6604(void);
+void InstallPgfxHandler(void);
 void UninstallEventHandler(void);
 void fn_801D0BE4(void);
 void fn_801D0BF4(void);
@@ -37,19 +37,19 @@ void ClearAudioHandle(s32* h);
 void SetVolumeClamped(s32 h, f32 v);
 s32 GetMessageSizeOfType(s32 a);
 void fn_8013A208(void);
-s32 fn_802E2C20(void);
-s64 fn_802E2C9C(void);
-s32 fn_802D3EBC(void);
-void fn_802E2D74(int a);
-f32 fn_8017970C(void);
+s32 GetMilliseconds(void);
+s64 GetMicroseconds(void);
+s32 IsTakingScreenshot(void);
+void BusyWaitMilliseconds(int a);
+f32 GetPhysicsTimeDeviation(void);
 struct StatePacket* PackPhysicsState(void);
-void fn_801C6AD0(s32* p);
-void fn_8017ED00(f32 dt);
-void fn_80179320(void);
+void ApplyInterludeFade(s32* p);
+void PhysDriverUpdate(f32 dt);
+void ResetRacePhysics(void);
 void fn_802E4C14(int a);
-void fn_80178CAC(s32 a, s32 b);
+void SwapCarControllers(s32 a, s32 b);
 void InitializeRacePhysics(s32 s);
-void fn_8017952C(void);
+void RunPhysicsTicks(void);
 void fn_80179110(void);
 void CleanupRaceSession(void);
 void fn_801B235C(void);
@@ -58,7 +58,7 @@ void fn_80179308(void);
 void fn_801AED68(void);
 void fn_801AED5C(void);
 int IsReplayActive(void);
-int fn_802ECC10(void);
+int IsHomeButtonActive(void);
 f32 __cvt_sll_flt(s64 v);
 }
 
@@ -101,21 +101,21 @@ public:
 ModuleTag lbl_8055E3B0;
 UnkStaticFFFF lbl_8055E3B8;
 u8 lbl_8055E3BC;  // active
-u8 lbl_8055E3BD;
-s32 lbl_8055E3C0;
-s32 lbl_8055E3C4;  // frame
-f32 lbl_8055E3C8;  // time
+u8 gPhysicsPaused;
+s32 gPhysicsPauseRequest;
+s32 gPhysicsFrame;  // frame
+f32 gPhysicsTime;  // time
 s32 lbl_8055E3CC;
 f32 lbl_8055E3D0;
 u8 lbl_8055E3D4;
 s32 lbl_8055E3D8;
-s32 lbl_8055E3DC;
-s32 lbl_8055E3E0;
+s32 gPhysicsInitBuffer;
+s32 gPhysicsInitStream;
 u8 lbl_8055E3E4;
 s32 lbl_8055E3E8;
 u8 lbl_8055E3EC;
-s32 lbl_8055E3F0;
-volatile s32 lbl_8055E3F4;  // state
+s32 gPhysicsVolumeHandle;
+volatile s32 gPhysicsState;  // state
 s32 lbl_8055E3F8;
 f32 lbl_8055E3FC;
 s32 lbl_8055E400;
@@ -128,13 +128,13 @@ RaceMode lbl_804303D4;
 EventDesc lbl_804303E0;
 char lbl_804303F8[0x20];
 PendingCall lbl_80430418;
-LocString lbl_80430448("High_Scores:DNF");
-u8 lbl_80430454[0x104];  // unreferenced bytes after the DNF string (symbols.txt had them inside lbl_80430448)
+LocString gDnfText("High_Scores:DNF");
+u8 lbl_80430454[0x104];  // unreferenced bytes after the DNF string (symbols.txt had them inside gDnfText)
 Fader lbl_80430558;
 PhysListener* lbl_80430570[8];
 
 extern f32 lbl_8055A3A0;
-extern f32 lbl_8055E460;
+extern f32 gPhysicsTickAlpha;
 
 extern "C" {
 
@@ -142,11 +142,11 @@ void fn_80176610(void);
 void SetFrameCount(s32 frame);
 void UpdatePhysicsState(void);
 void fn_80176DE0(void);
-int fn_80176F9C(void);
+int IsPhysFaderActive(void);
 void fn_80176F24(void);
 void fn_80176FC4(void);
-void fn_801775EC(void);
-void fn_80177048(void);
+void SetPhysFaderOpaque(void);
+void FadeToPhysicsRestart(void);
 void fn_801770C8(void);
 void fn_80177138(void);
 void UpdateFadeState(void);
@@ -154,19 +154,19 @@ int UpdateFadeAlpha(void);
 void fn_80177790(void);
 void fn_8017779C(void);
 void fn_801777C0(void);
-void fn_801769E0(void);
-void fn_801769EC(void);
+void PausePhysics(void);
+void ResumePhysics(void);
 s32 fn_80176A1C(void);
 f32 fn_80176A2C(void);
 
-void fn_80176460(const RaceOpts* s, const char* name, const s32* seed) {
+void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     lbl_8055E3BC = 1;
     lbl_8055E3F8 = *seed;
     (RaceOpts&)lbl_804303E0 = *s;
     strcpy(lbl_804303F8, name);
-    lbl_8055E3F4 = 0;
-    lbl_8055E3BD = 1;
-    lbl_8055E3C0 = 0;
+    gPhysicsState = 0;
+    gPhysicsPaused = 1;
+    gPhysicsPauseRequest = 0;
     lbl_8055E3D4 = 0;
     lbl_8055E3EC = 0;
     lbl_8055E3E8 = 0;
@@ -186,66 +186,66 @@ void fn_80176460(const RaceOpts* s, const char* name, const s32* seed) {
     lbl_8055E3E4 = 1;
     lbl_8055A3A0 = 1.0f;
     lbl_8055E3CC = 0;
-    lbl_8055E3DC = CreateMemBuffer(0x10000);
-    lbl_8055E3E0 = fn_8012F3CC(lbl_8055E3DC);
-    ResetMemStreamPosition(lbl_8055E3E0);
+    gPhysicsInitBuffer = CreateMemBuffer(0x10000);
+    gPhysicsInitStream = CreateMemStream(gPhysicsInitBuffer);
+    ResetMemStreamPosition(gPhysicsInitStream);
     ResetPhysicsFlagsAndState();
     fn_801AE5A8();
-    fn_801B6604();
+    InstallPgfxHandler();
     fn_801D0BE4();
     fn_80177790();
 }
 
-void fn_801765B8(void) {
+void ShutdownPhysics(void) {
     fn_801777C0();
-    lbl_8055E3F4 = 0;
+    gPhysicsState = 0;
     fn_801D0BF4();
     UninstallEventHandler();
     fn_801AE5AC();
-    fn_8017EC30();
-    DeleteMemStream(lbl_8055E3E0);
-    DeleteMemoryBuffer(lbl_8055E3DC);
-    fn_801E1D2C();
+    FreePhysDrivers();
+    DeleteMemStream(gPhysicsInitStream);
+    DeleteMemoryBuffer(gPhysicsInitBuffer);
+    InvalidateWeatherSettings();
     lbl_8055E3BC = 0;
 }
 
 void fn_80176610(void) { UpdatePhysicsState(); }
 
-void fn_80176614(void) {
-    lbl_8055E3F4 = 1;
-    WriteValueToStream(lbl_8055E3E0, -1);
-    fn_802E30C8("physics: using %d of %d for init stream", GetStreamPosition(lbl_8055E3E0), 0x10000);
+void FinishPhysicsInit(void) {
+    gPhysicsState = 1;
+    WriteValueToStream(gPhysicsInitStream, -1);
+    DebugPrint("physics: using %d of %d for init stream", GetStreamPosition(gPhysicsInitStream), 0x10000);
     int tries = 0;
-    while (lbl_8055E3F4 == 1) {
+    while (gPhysicsState == 1) {
         UpdatePhysicsState();
         if (++tries >= 10) {
             fn_802E317C("can't get physics out of init");
         }
     }
-    lbl_8055E3F4 = 3;
+    gPhysicsState = 3;
     fn_80176DE0();
-    lbl_8055E3F0 = AllocateVolumeHandle("physics");
+    gPhysicsVolumeHandle = AllocateVolumeHandle("physics");
     fn_8017779C();
 }
 
-void fn_801766C4(void) {
+void EndPhysics(void) {
     int tries = 0;
-    lbl_8055E3F4 = 7;
-    while (lbl_8055E3F4 != 8) {
+    gPhysicsState = 7;
+    while (gPhysicsState != 8) {
         UpdatePhysicsState();
         if (++tries >= 10) {
             fn_802E317C("can't get physics to end");
         }
     }
-    ClearAudioHandle(&lbl_8055E3F0);
+    ClearAudioHandle(&gPhysicsVolumeHandle);
 }
 
-void fn_80176734(void) {
-    if (fn_80176F9C()) {
-        fn_802E30C8("physics: hey, phys-fader was active (restart)");
+void RestartPhysics(void) {
+    if (IsPhysFaderActive()) {
+        DebugPrint("physics: hey, phys-fader was active (restart)");
     }
     lbl_804303D4.mode = 4;
-    fn_80177048();
+    FadeToPhysicsRestart();
 }
 
 void fn_8017677C(int mode, u32 flags) {
@@ -253,12 +253,12 @@ void fn_8017677C(int mode, u32 flags) {
     const char* flagNames[] = {"", "Restart Weekend", "Interlude", "No Pause", "Fade From Black", "PRACTICE"};
 }
 
-void fn_80176780(int mode, const u8* extra) {
+void StartPhysicsMode(int mode, const u8* extra) {
     u32 flags = (mode & 0x1FF00) & ~(lbl_8055E3E4 ? 0x100 : 0);
     mode &= 0xFF;
     fn_8017677C(mode, flags);
-    if (fn_80176F9C()) {
-        fn_802E30C8("physics: hey, phys-fader was active! (new race mode)");
+    if (IsPhysFaderActive()) {
+        DebugPrint("physics: hey, phys-fader was active! (new race mode)");
     }
     lbl_804303D4.mode = mode;
     lbl_804303D4.flags = flags;
@@ -270,10 +270,10 @@ void fn_80176780(int mode, const u8* extra) {
     } else if (flags & 0x8000) {
         fn_80176FC4();
     } else if (flags & 0x10000) {
-        fn_801775EC();
-        fn_80177048();
+        SetPhysFaderOpaque();
+        FadeToPhysicsRestart();
     } else {
-        fn_80177048();
+        FadeToPhysicsRestart();
     }
 }
 
@@ -282,10 +282,10 @@ void fn_80176858(void) { fn_80177138(); }
 void ResetPhysicsSystem(int arg) {
     int tries;
     if (arg != 3) {
-        fn_801769E0();
-        lbl_8055E3F4 = 5;
+        PausePhysics();
+        gPhysicsState = 5;
         tries = 0;
-        while (lbl_8055E3F4 == 5) {
+        while (gPhysicsState == 5) {
             UpdatePhysicsState();
             if (++tries >= 10) {
                 fn_802E317C("can't get physics to restart");
@@ -304,20 +304,20 @@ void ResetPhysicsSystem(int arg) {
 }
 
 void fn_8017691C(void) {
-    if (!fn_80176F9C()) {
+    if (!IsPhysFaderActive()) {
         fn_801770C8();
     }
 }
 
-void fn_80176948(s32* data, s32* pos) {
+void PhysicsAddMessage(s32* data, s32* pos) {
     s32 p = lbl_8055E3CC;
     *pos = p;
-    WriteValueToStream(lbl_8055E3E0, p);
-    fn_8012F4AC(lbl_8055E3E0, data, data[1]);
+    WriteValueToStream(gPhysicsInitStream, p);
+    MemStreamWrite(gPhysicsInitStream, data, data[1]);
     lbl_8055E3CC += GetMessageSizeOfType(data[0]);
 }
 
-s32 fn_801769A8(void) { return lbl_804303C8.flags; }
+s32 GetPhysicsFlags(void) { return lbl_804303C8.flags; }
 
 s32 fn_801769B8(void) { return lbl_804303C8.mode; }
 
@@ -325,21 +325,21 @@ s32 fn_801769C4(void) { return lbl_8055E3E8; }
 
 EventDesc* fn_801769CC(void) { return &lbl_804303E0; }
 
-s32* fn_801769D8(void) { return &lbl_8055E3F8; }
+s32* GetPhysicsSeed(void) { return &lbl_8055E3F8; }
 
-void fn_801769E0(void) { lbl_8055E3C0 = 1; }
+void PausePhysics(void) { gPhysicsPauseRequest = 1; }
 
-void fn_801769EC(void) {
-    lbl_8055E3C0 = 2;
+void ResumePhysics(void) {
+    gPhysicsPauseRequest = 2;
     fn_8013A208();
 }
 
-int fn_801769F8(void) { return lbl_8055E3BD; }
+int IsPhysicsPaused(void) { return gPhysicsPaused; }
 
-void fn_80176A00(s32 m) {
+void SetPhysicsSpeedMode(s32 m) {
     lbl_8055A2F0 = m;
     if (lbl_8055A2F0 == 1) {
-        lbl_8055E460 = 1.0f;
+        gPhysicsTickAlpha = 1.0f;
     }
 }
 
@@ -350,38 +350,38 @@ void fn_80176A24(f32 v) { lbl_8055A2F4 = v; }
 f32 fn_80176A2C(void) { return lbl_8055A2F4; }
 
 void SetFrameCount(s32 frame) {
-    lbl_8055E3C4 = frame;
-    lbl_8055E3C8 = 0.016683351f * (f32)frame;
+    gPhysicsFrame = frame;
+    gPhysicsTime = 0.016683351f * (f32)frame;
 }
 
 void fn_80176A6C(void) { UpdateFadeState(); }
 
 StatePacket* PhysicsGetStatePacked(void) {
-    s32 frame = lbl_8055E3C4;
-    s32 t0 = fn_802E2C20();
+    s32 frame = gPhysicsFrame;
+    s32 t0 = GetMilliseconds();
     int n = 0;
-    s64 start = fn_802E2C9C();
+    s64 start = GetMicroseconds();
     s64 now = start;
     for (;;) {
         fn_80176610();
-        if (fn_80176A1C() == 2 || lbl_8055E3BD || frame != lbl_8055E3C4 || fn_802D3EBC()) {
+        if (fn_80176A1C() == 2 || gPhysicsPaused || frame != gPhysicsFrame || IsTakingScreenshot()) {
             break;
         }
-        fn_802E2D74(0);
-        if (fn_802E2C20() - t0 > 10000) {
-            fn_802E30C8("PhysicsGetStatePacket(): detail: deviation %f seconds", fn_8017970C());
+        BusyWaitMilliseconds(0);
+        if (GetMilliseconds() - t0 > 10000) {
+            DebugPrint("PhysicsGetStatePacket(): detail: deviation %f seconds", GetPhysicsTimeDeviation());
             fn_802E317C("PhysicsGetStatePacket(): waited for more than %d seconds", 10);
         }
         if ((u16)++n == 0) {
-            fn_802E30C8("PhysicsGetStatePacked: waiting...%d", n);
+            DebugPrint("PhysicsGetStatePacked: waiting...%d", n);
         }
-        now = fn_802E2C9C();
+        now = GetMicroseconds();
     }
     f32 dt = 0.001f * (f32)(now - start);
     lbl_8055E3D0 = dt + 0.95f * (lbl_8055E3D0 - dt);
     StatePacket* pkt = PackPhysicsState();
     pkt->fade = UpdateFadeAlpha();
-    fn_801C6AD0(&pkt->fade);
+    ApplyInterludeFade(&pkt->fade);
     return pkt;
 }
 
@@ -390,15 +390,15 @@ void fn_80176BA8(void) {
 }
 
 void UpdatePhysicsDeltaTime(void) {
-    f32 t = lbl_8055E3C8;
+    f32 t = gPhysicsTime;
     f32 dt = t - lbl_8055E3FC;
     dt = MIN(0.25f, dt);
     dt = MAX(0.01f, dt);
-    fn_8017ED00(dt);
+    PhysDriverUpdate(dt);
     lbl_8055E3FC = t;
 }
 
-s32* fn_80176C0C(s32* dst, const s32* src) {
+s32* CopySizedBuffer(s32* dst, const s32* src) {
     *dst = *src;
     memcpy(dst + 1, src + 1, *src);
     return dst;
@@ -409,45 +409,45 @@ void fn_80176C4C(void) {
         lbl_804303C8 = lbl_804303D4;
         lbl_804303D4.Clear();
     }
-    fn_80179320();
-    lbl_8055E3F4 = 3;
+    ResetRacePhysics();
+    gPhysicsState = 3;
 }
 
 void UpdatePhysicsState(void) {
     fn_802E4C14(1);
     if (lbl_80430418.set) {
-        fn_80178CAC(lbl_80430418.a, lbl_80430418.b);
+        SwapCarControllers(lbl_80430418.a, lbl_80430418.b);
         lbl_80430418.set = 0;
     }
-    switch (lbl_8055E3F4) {
+    switch (gPhysicsState) {
     case 1:
-        InitializeRacePhysics(lbl_8055E3DC);
-        lbl_8055E3F4 = 2;
+        InitializeRacePhysics(gPhysicsInitBuffer);
+        gPhysicsState = 2;
         break;
     case 2:
         break;
     case 3:
-        fn_8017952C();
+        RunPhysicsTicks();
         break;
     case 4:
         fn_80176C4C();
         break;
     case 5:
         fn_80179110();
-        fn_8017952C();
-        lbl_8055E3F4 = 6;
+        RunPhysicsTicks();
+        gPhysicsState = 6;
         break;
     case 6:
-        fn_8017952C();
+        RunPhysicsTicks();
         break;
     case 7:
         CleanupRaceSession();
-        lbl_8055E3F4 = 8;
+        gPhysicsState = 8;
         break;
     case 8:
         break;
     default:
-        fn_802E317C("Unknown physics state: %d", lbl_8055E3F4);
+        fn_802E317C("Unknown physics state: %d", gPhysicsState);
         break;
     }
     if (lbl_8055E3D4) {
@@ -465,8 +465,8 @@ void fn_80176DD4(void) { lbl_8055E3D4 = 1; }
 static inline void FadeIn(void) {
     lbl_80430558.state = 1;
     lbl_80430558.done = 0;
-    lbl_80430558.time = fn_802E2C20() + 50;
-    lbl_80430558.frame = lbl_8055E3C4 + 3;
+    lbl_80430558.time = GetMilliseconds() + 50;
+    lbl_80430558.frame = gPhysicsFrame + 3;
     lbl_80430558.hold = 0;
     lbl_80430558.alpha = 0;
 }
@@ -475,11 +475,11 @@ void fn_80176DE0(void) { FadeIn(); }
 
 void fn_80176E4C(void) {
     fn_80179308();
-    fn_801769EC();
+    ResumePhysics();
     FadeIn();
 }
 
-void fn_80176EC0(void) {
+void ResetPhysicsForMode(void) {
     if (lbl_804303D4.mode != 4) {
         fn_801AED68();
         if (lbl_804303D4.flags & 0x200) {
@@ -492,62 +492,62 @@ void fn_80176EC0(void) {
     fn_80176C4C();
 }
 
-void fn_80176F24(void) { fn_80176EC0(); }
+void fn_80176F24(void) { ResetPhysicsForMode(); }
 
-void fn_80176F28(void) {
-    fn_80176EC0();
-    fn_801769EC();
+void RestartPhysicsAndFadeIn(void) {
+    ResetPhysicsForMode();
+    ResumePhysics();
     FadeIn();
 }
 
-int fn_80176F9C(void) { return lbl_80430558.state != 0 && lbl_80430558.state != 3; }
+int IsPhysFaderActive(void) { return lbl_80430558.state != 0 && lbl_80430558.state != 3; }
 
 static inline void FadeOut(void (*done)(void)) {
     lbl_80430558.done = done;
     lbl_80430558.state = 2;
-    lbl_80430558.time = fn_802E2C20();
-    lbl_80430558.frame = lbl_8055E3C4;
+    lbl_80430558.time = GetMilliseconds();
+    lbl_80430558.frame = gPhysicsFrame;
     lbl_80430558.hold = 7;
     lbl_80430558.alpha = 0;
-    fn_801769E0();
+    PausePhysics();
 }
 
 void fn_80176FC4(void) {
     if (lbl_80430558.state == 3) {
-        fn_80176F28();
+        RestartPhysicsAndFadeIn();
     } else {
-        FadeOut(fn_80176F28);
+        FadeOut(RestartPhysicsAndFadeIn);
     }
-    fn_801769EC();
+    ResumePhysics();
 }
 
-void fn_80177048(void) {
+void FadeToPhysicsRestart(void) {
     if (lbl_80430558.state == 3) {
-        fn_80176F28();
+        RestartPhysicsAndFadeIn();
     } else {
-        FadeOut(fn_80176F28);
+        FadeOut(RestartPhysicsAndFadeIn);
     }
 }
 
 void fn_801770C8(void) {
     FadeOut(fn_80176DD4);
-    fn_801769EC();
+    ResumePhysics();
 }
 
 void fn_80177138(void) {
     FadeOut(fn_80176E4C);
-    fn_801769EC();
+    ResumePhysics();
 }
 
 static inline void FadeStep(void) {
     if (lbl_80430558.state - 1 <= 1u) {
-        if (fn_802ECC10()) {
+        if (IsHomeButtonActive()) {
             if (lbl_80430558.state == 2) {
                 int a = lbl_80430558.alpha;
                 lbl_80430558.hold = 7;
                 lbl_80430558.alpha = MIN(a, 250);
             }
-        } else if (!lbl_8055E3BD) {
+        } else if (!gPhysicsPaused) {
             f32 speed = fn_80176A1C() == 2 ? fn_80176A2C() : 1.0f;
             int frames;
             int d;
@@ -555,7 +555,7 @@ static inline void FadeStep(void) {
             s32 now;
             speed = MAX(speed, 0.001f);
             frames = (int)(45.0f / speed);
-            now = lbl_8055E3C4;
+            now = gPhysicsFrame;
             d = MIN(2, now - lbl_80430558.frame);
             a = lbl_80430558.alpha + (d * 255) / frames;
             a = a > 0 ? a : 0;
@@ -563,7 +563,7 @@ static inline void FadeStep(void) {
             lbl_80430558.frame = now;
             lbl_80430558.alpha = a;
         } else {
-            s32 t = fn_802E2C20();
+            s32 t = GetMilliseconds();
             int d = MIN(33, t - lbl_80430558.time);
             int a = lbl_80430558.alpha + (d * 255) / 750;
             a = a > 0 ? a : 0;
@@ -599,11 +599,11 @@ int UpdateFadeAlpha(void) {
     } else {
         a = lbl_80430558.alpha;
     }
-    SetVolumeClamped(lbl_8055E3F0, (f32)(255 - a) / 255.0f);
+    SetVolumeClamped(gPhysicsVolumeHandle, (f32)(255 - a) / 255.0f);
     return a;
 }
 
-void fn_801775EC(void) {
+void SetPhysFaderOpaque(void) {
     lbl_80430558.alpha = 255;
     lbl_80430558.state = 3;
 }
@@ -654,7 +654,7 @@ void fn_8017779C(void) { InvokePhysicsListeners(fn_80177618); }
 
 void fn_801777A8(void) { InvokePhysicsListeners(fn_80177628); }
 
-void fn_801777B4(void) { InvokePhysicsListeners(PausePhysicsListener); }
+void NotifyPhysicsPaused(void) { InvokePhysicsListeners(PausePhysicsListener); }
 
 void fn_801777C0(void) { InvokePhysicsListeners(fn_80177648); }
 

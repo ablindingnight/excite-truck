@@ -17,16 +17,16 @@ int strcasecmp(const char* a, const char* b);
 char* strrchr(const char* s, int c);
 extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal
-int fn_8012C33C(const char* name);       // file exists
+int ResourceExists(const char* name);       // file exists
 StringTable* LoadStringTable(const char* name);
 int fn_8012F2E4(StringTable* t);
-int fn_8012F2E8(StringTable* t);
-const char* fn_8012F2F0(StringTable* t, int row, int col);
+int GetStringTableCount(StringTable* t);
+const char* GetStringTableEntry(StringTable* t, int row, int col);
 s32 fn_802CAC28(const char* name, s32 key);  // load texture
 void gxForgetTexture(s32 tex);
-void fn_802CC5B8(s32 tex);
+void TouchTexture(s32 tex);
 extern f32 __float_epsilon[];
 }
 
@@ -73,11 +73,11 @@ struct TrackNode {
 
 extern "C" {
 
-void fn_802C8B98(s32 tex, const void* m);
-void fn_802C8C04(s32 tex);
-u32 fn_80230B9C(int color);
+void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
+void Begin2DDraw(s32 tex);
+u32 ApplyTopUIAlpha(int color);
 UIVertex CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 v);
-void fn_80231380(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
+void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void fn_802C8DB8(UIVertex* v, int nv, const u16* idx, int ni);
 void fn_802C8D74(void);
 f32 fn_802C9A4C(f32 a);
@@ -96,20 +96,20 @@ static inline void DrawRect(u32 c, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f3
 
 ModuleTag lbl_8055F078;
 UnkStatic7F lbl_8055F080;
-TrackNode* lbl_8055F084;  // the open art sets
+TrackNode* gArtSetTrackerList;  // the open art sets
 
 extern "C" {
 
 
-void fn_802354A0(gArtSet* s, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color);
+void DrawArtPictureRect(gArtSet* s, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color);
 
-void fn_80234D44(gArtSet* s) {
+void TrackArtSet(gArtSet* s) {
     if (s) {
-        TrackNode* n = lbl_8055F084;
+        TrackNode* n = gArtSetTrackerList;
         if (n == NULL) {
-            lbl_8055F084 = (TrackNode*)operator new(8, "gArt tracker");
-            lbl_8055F084->set = s;
-            lbl_8055F084->next = NULL;
+            gArtSetTrackerList = (TrackNode*)operator new(8, "gArt tracker");
+            gArtSetTrackerList->set = s;
+            gArtSetTrackerList->next = NULL;
         } else {
             while (n->next != NULL) {
                 n = n->next;
@@ -122,9 +122,9 @@ void fn_80234D44(gArtSet* s) {
     }
 }
 
-void fn_80234DE4(gArtSet* s) {
+void UntrackArtSet(gArtSet* s) {
     TrackNode* prev = NULL;
-    TrackNode* n = lbl_8055F084;
+    TrackNode* n = gArtSetTrackerList;
     while (n->set != s) {
         if (n == NULL) {
             fn_802E317C("Asked to forget art %s that I don't remeber.", s->name);
@@ -133,7 +133,7 @@ void fn_80234DE4(gArtSet* s) {
         n = n->next;
     }
     if (prev == NULL) {
-        lbl_8055F084 = n->next;
+        gArtSetTrackerList = n->next;
     } else {
         prev->next = n->next;
     }
@@ -142,8 +142,8 @@ void fn_80234DE4(gArtSet* s) {
     operator delete(n);
 }
 
-gArtSet* fn_80234E88(const char* name) {
-    TrackNode* n = lbl_8055F084;
+gArtSet* FindArtSetByName(const char* name) {
+    TrackNode* n = gArtSetTrackerList;
     while (n != NULL && strcasecmp(name, n->set->name) != 0) {
         n = n->next;
     }
@@ -154,18 +154,18 @@ gArtSet* fn_80234E88(const char* name) {
 }
 
 void LoadArtSetFromTable(gArtSet* s, const char* file) {
-    if (fn_8012C33C(file)) {
+    if (ResourceExists(file)) {
         StringTable* t = LoadStringTable(file);
-        int rows = fn_8012F2E8(t);
+        int rows = GetStringTableCount(t);
         Picture* prev = NULL;
         for (int i = 0; i < rows; i++) {
             Picture* p = (Picture*)operator new(sizeof(Picture), "gArt");
-            p->u0 = atof(fn_8012F2F0(t, i, 0));
-            p->v0 = atof(fn_8012F2F0(t, i, 1));
-            p->u1 = atof(fn_8012F2F0(t, i, 2));
-            p->v1 = atof(fn_8012F2F0(t, i, 3));
-            p->width = atof(fn_8012F2F0(t, i, 4));
-            p->height = atof(fn_8012F2F0(t, i, 5));
+            p->u0 = atof(GetStringTableEntry(t, i, 0));
+            p->v0 = atof(GetStringTableEntry(t, i, 1));
+            p->u1 = atof(GetStringTableEntry(t, i, 2));
+            p->v1 = atof(GetStringTableEntry(t, i, 3));
+            p->width = atof(GetStringTableEntry(t, i, 4));
+            p->height = atof(GetStringTableEntry(t, i, 5));
             if (prev == NULL) {
                 s->pictures = p;
             } else {
@@ -196,30 +196,30 @@ Picture* GetPictureAtIndex(gArtSet* s, int idx) {
     return p;
 }
 
-void fn_8023509C(void) {
-    if (lbl_8055F084) {
+void gArtStartCheck(void) {
+    if (gArtSetTrackerList) {
         fn_802E317C("gArt started twice. (tracker != NULL)");
     }
 }
 
 void HandleArtCleanup(void) {
-    if (lbl_8055F084) {
-        fn_802E30C8("gArt: Doing some cleanup that you should've done yourself:");
+    if (gArtSetTrackerList) {
+        DebugPrint("gArt: Doing some cleanup that you should've done yourself:");
     }
-    while (lbl_8055F084) {
-        fn_802E30C8("gArt:\t removing %s (call gArtForget next time)", lbl_8055F084->set->name);
-        fn_80235380(lbl_8055F084->set);
+    while (gArtSetTrackerList) {
+        DebugPrint("gArt:\t removing %s (call gArtForget next time)", gArtSetTrackerList->set->name);
+        gArtForget(gArtSetTrackerList->set);
     }
 }
 
-gArtSet* fn_8023512C(const char* name) {
+gArtSet* gArtGet(const char* name) {
     char path[128];
     SafeStrCopy(path, name, 128);
-    if (!fn_8012C33C(name)) {
-        fn_802E30C8("gArtGet(%s): resource not found", name);
+    if (!ResourceExists(name)) {
+        DebugPrint("gArtGet(%s): resource not found", name);
         SafeStrCopy(path, "ugly_x.art", 128);
     }
-    gArtSet* s = fn_80234E88(path);
+    gArtSet* s = FindArtSetByName(path);
     if (s) {
         s->refs++;
         return s;
@@ -242,11 +242,11 @@ gArtSet* fn_8023512C(const char* name) {
     }
     StrNCat(info, ".tab", 128);
     LoadArtSetFromTable(s, info);
-    fn_80234D44(s);
+    TrackArtSet(s);
     return s;
 }
 
-void fn_80235380(gArtSet* s) {
+void gArtForget(gArtSet* s) {
     if (--s->refs <= 0) {
         Picture* p = s->pictures;
         while (p != NULL) {
@@ -255,7 +255,7 @@ void fn_80235380(gArtSet* s) {
             p = next;
         }
         gxForgetTexture(s->tex);
-        fn_80234DE4(s);
+        UntrackArtSet(s);
         operator delete(s);
     }
 }
@@ -264,18 +264,18 @@ void DrawArtPictureAtPosition(gArtSet* s, int idx, f32 x, f32 y, f32 z) {
     if (idx >= 0) {
         Picture* p = GetPictureAtIndex(s, idx);
         if (p == NULL) {
-            fn_802E30C8("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
+            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
         } else {
-            fn_802354A0(s, x, y, z, p->width, p->height, idx, -1);
+            DrawArtPictureRect(s, x, y, z, p->width, p->height, idx, -1);
         }
     }
 }
 
-void fn_802354A0(gArtSet* s, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color) {
+void DrawArtPictureRect(gArtSet* s, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color) {
     if (idx >= 0) {
         Picture* p = GetPictureAtIndex(s, idx);
         if (p == NULL) {
-            fn_802E30C8("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
+            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
         } else {
             f32 sw, sh, u0, v0, u1, v1;
             sh = h;
@@ -286,8 +286,8 @@ void fn_802354A0(gArtSet* s, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int col
             u0 = p->u0;
             s32 tex = s->tex;
             const UIContext* cam = GetTopUIContext();
-            fn_802C8B98(tex, cam);
-            u32 c = fn_80230B9C(color);
+            BeginTexturedDrawWithMatrix(tex, cam);
+            u32 c = ApplyTopUIAlpha(color);
             if (!NearZero(cam->scale - 1.0f)) {
                 sw = w * cam->scale;
                 sh = h * cam->scale;
@@ -308,12 +308,12 @@ static inline void SetCroppedUV(f32& ul, f32& vt, f32& ur, f32& vb,
     vb = bottomV;
 }
 
-void fn_80235758(gArtSet* s, int idx, f32 x, f32 y, f32 w, f32 h, f32 left, f32 top, f32 right, f32 bottom,
+void DrawCroppedPicture(gArtSet* s, int idx, f32 x, f32 y, f32 w, f32 h, f32 left, f32 top, f32 right, f32 bottom,
                  int color) {
     if (idx >= 0) {
         Picture* p = GetPictureAtIndex(s, idx);
         if (p == NULL) {
-            fn_802E30C8("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
+            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
         } else {
             f32 sw, sh, vb, ur, vt, ul;
             SetCroppedUV(ul, vt, ur, vb,
@@ -325,8 +325,8 @@ void fn_80235758(gArtSet* s, int idx, f32 x, f32 y, f32 w, f32 h, f32 left, f32 
             sh = h;
             sw = w;
             const UIContext* cam = GetTopUIContext();
-            fn_802C8B98(tex, cam);
-            u32 c = fn_80230B9C(color);
+            BeginTexturedDrawWithMatrix(tex, cam);
+            u32 c = ApplyTopUIAlpha(color);
             if (!NearZero(cam->scale - 1.0f)) {
                 sw = w * cam->scale;
                 sh = h * cam->scale;
@@ -338,7 +338,7 @@ void fn_80235758(gArtSet* s, int idx, f32 x, f32 y, f32 w, f32 h, f32 left, f32 
     }
 }
 
-void fn_80235AFC(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 angle) {
+void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 angle) {
     UIXform m;
     UIXform* mp = &m;
     mp->translation.v[0] = x;
@@ -360,13 +360,13 @@ void fn_80235AFC(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32
     f32 hw = Mul(w, 0.5f);
     f32 hh = Mul(h, 0.5f);
     UIVertex v[4] __attribute__((aligned(16)));
-    fn_80231380(&v[0], color, -hw, hh, zero, p->u0, p->v0);
-    fn_80231380(&v[1], color, hw, hh, zero, p->u1, p->v0);
-    fn_80231380(&v[2], color, -hw, -hh, zero, p->u0, p->v1);
-    fn_80231380(&v[3], color, hw, -hh, zero, p->u1, p->v1);
+    SetUIVertex(&v[0], color, -hw, hh, zero, p->u0, p->v0);
+    SetUIVertex(&v[1], color, hw, hh, zero, p->u1, p->v0);
+    SetUIVertex(&v[2], color, -hw, -hh, zero, p->u0, p->v1);
+    SetUIVertex(&v[3], color, hw, -hh, zero, p->u1, p->v1);
     s32 tex = s->tex;
     u16 idx6[6] = {0, 1, 3, 0, 3, 2};
-    fn_802C8B98(tex, mp);
+    BeginTexturedDrawWithMatrix(tex, mp);
     fn_802C8DB8(v, 4, idx6, 6);
     fn_802C8D74();
 }
@@ -375,14 +375,14 @@ void fn_80235CBC(gArtSet* s, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int col
     if (idx >= 0) {
         Picture* p = GetPictureAtIndex(s, idx);
         if (p == NULL) {
-            fn_802E30C8("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
+            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
         } else {
             f32 u0 = p->u0;
             f32 v0 = p->v0;
             f32 u1 = p->u1;
             f32 v1 = p->v1;
-            fn_802C8C04(s->tex);
-            u32 c = fn_80230B9C(color);
+            Begin2DDraw(s->tex);
+            u32 c = ApplyTopUIAlpha(color);
             UIVertex v[4] __attribute__((aligned(16)));
             v[0] = CreateUIVertex(c, x, y, z, u0, v0);
             v[1] = CreateUIVertex(c, x + w, y, z, u1, v0);
@@ -395,13 +395,13 @@ void fn_80235CBC(gArtSet* s, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int col
     }
 }
 
-f32 fn_80235EF0(gArtSet* s, int idx) {
+f32 GetPictureWidth(gArtSet* s, int idx) {
     if (s == NULL) {
         return 0.0f;
     }
     Picture* p = GetPictureAtIndex(s, idx);
     if (p == NULL) {
-        fn_802E30C8("gArt: width requested on art that's not part of this set(%s, %d)", s->name, idx);
+        DebugPrint("gArt: width requested on art that's not part of this set(%s, %d)", s->name, idx);
         return 0.0f;
     }
     return p->width;
@@ -413,7 +413,7 @@ f32 GetArtHeight(gArtSet* s, int idx) {
     }
     Picture* p = GetPictureAtIndex(s, idx);
     if (p == NULL) {
-        fn_802E30C8("gArt: height requested on art that's not part of this set(%s, %d)", s->name, idx);
+        DebugPrint("gArt: height requested on art that's not part of this set(%s, %d)", s->name, idx);
         return 0.0f;
     }
     return p->height;
@@ -462,7 +462,7 @@ DynoTex::~DynoTex(void) {
 }
 
 void DynoTex::Add(int id, const char* name) {
-    if (fn_8012C33C(name)) {
+    if (ResourceExists(name)) {
         s32 tex = fn_802CAC28(name, 0);
         Entry* e = &entries[count++];
         SafeStrCopy(e->name, name, 33);
@@ -476,7 +476,7 @@ void DynoTex::Draw(int id, int x, int y, int w, int h) {
     for (int i = 0; i < count; i++) {
         Entry* e = &entries[i];
         if (e->id == id) {
-            fn_802CC5B8(e->tex);
+            TouchTexture(e->tex);
             tex = e->tex;
             break;
         }
@@ -491,8 +491,8 @@ void DynoTex::Draw(int id, int x, int y, int w, int h) {
         fy = y;
         fx = x;
         const UIContext* cam = GetTopUIContext();
-        fn_802C8B98(tex, cam);
-        u32 c = fn_80230B9C(-1);
+        BeginTexturedDrawWithMatrix(tex, cam);
+        u32 c = ApplyTopUIAlpha(-1);
         if (!NearZero(cam->scale - 1.0f)) {
             fx += 0.5f * (fw * (1.0f - cam->scale));
             fy -= 0.5f * (fh * (1.0f - cam->scale));

@@ -133,28 +133,28 @@ int strcasecmp(const char* a, const char* b);
 double sin(double x);
 double cos(double x);
 double log2(double x);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);                    // random float
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                    // random float
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-f32 fn_801E7E18(void);                                        // time
-f32 fn_801E7E24(void);                                        // frame time
+f32 GetWorldTime(void);                                        // time
+f32 GetWorldFrameTime(void);                                        // frame time
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
-int fn_80287B14(void);
-TBody* fn_80287B24(int i);
-void fn_80287B38(RacerHook h);
-f32 fn_80287BC8(f32 lo, f32 hi);  // random range
+int GetEfxCarCount(void);
+TBody* GetEfxCar(int i);
+void RegisterEfxCallback(RacerHook h);
+f32 EfxRandomFloat(f32 lo, f32 hi);  // random range
 s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
-void fn_8028E398(s32 sys);
+void DestroyParticleSystem(s32 sys);
 void fn_8028E584(s32 sys, const RVec3* pos, const RVec3* vel);
 void EmitDustTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
-ValueNode* fn_802AE414(const char* name);  // track effect table lookup
+ValueNode* FindTrackEffectNode(const char* name);  // track effect table lookup
 int fn_802BF4F0(void);                     // has water
 f32 fn_802BF590(void);                     // water level
-void fn_802C8BD0(s32 tex);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
 f32 fn_802C9A4C(f32 size);
 s32 fn_802CAC28(const char* name, int flags);
@@ -409,8 +409,8 @@ struct TrailType {
 };
 
 ModuleTag lbl_8055F868;
-s32 lbl_8055F870;           // paint trail particles
-TrailSys* lbl_804BCF88[8];  // per terrain
+s32 gPaintTrailParticles;           // paint trail particles
+TrailSys* gTerrainTrails[8];  // per terrain
 
 static inline void Xform(RVec3* p, const TBody* b) {
     MulVec(p, p, &b->m);
@@ -422,27 +422,27 @@ static inline void Xform(RVec3* p, const TBody* b) {
 extern "C" {
 
 TrailSys* CreateTrailSystem(ValueNode* cfg);
-void fn_802A1B20(const TRacer* r, int n);
+void EmitWheelTrails(const TRacer* r, int n);
 int HandleTrailSurfaceInteraction(const TrailEvent* e);
 void CreatePaintTrailEffects(void);
-void fn_802A1DC0(void);
+void FreeTrailParticles(void);
 
 void InitializeTerrainTrails(void) {
     int i;
-    memset(lbl_804BCF88, 0, sizeof(lbl_804BCF88));
+    memset(gTerrainTrails, 0, sizeof(gTerrainTrails));
     for (i = 0; i < 8; i++) {
         char buf[32];
         ValueNode* t;
-        fn_801345D8(buf, sizeof(buf), "terrain_%d", i);
-        t = fn_802AE414(buf);
+        SafeSprintf(buf, sizeof(buf), "terrain_%d", i);
+        t = FindTrackEffectNode(buf);
         if (t) {
             t = t->FindChild("trail");
         }
         if (t) {
-            lbl_804BCF88[i] = CreateTrailSystem(t);
+            gTerrainTrails[i] = CreateTrailSystem(t);
         }
     }
-    fn_80287B38(fn_802A1B20);
+    RegisterEfxCallback(EmitWheelTrails);
     CreatePaintTrailEffects();
     RegisterEventHandler(HandleTrailSurfaceInteraction, 5);
 }
@@ -450,11 +450,11 @@ void InitializeTerrainTrails(void) {
 void UninstallEventHandlers(void) {
     int i;
     EventUnInstallHandler(HandleTrailSurfaceInteraction);
-    fn_802A1DC0();
+    FreeTrailParticles();
     for (i = 0; i < 8; i++) {
-        if (lbl_804BCF88[i]) {
-            delete lbl_804BCF88[i];
-            lbl_804BCF88[i] = 0;
+        if (gTerrainTrails[i]) {
+            delete gTerrainTrails[i];
+            gTerrainTrails[i] = 0;
         }
     }
 }
@@ -462,33 +462,33 @@ void UninstallEventHandlers(void) {
 
 inline TrailSys::~TrailSys(void) {}
 
-extern "C" void fn_802A172C(void) {
+extern "C" void ResetTerrainTrails(void) {
     int i;
     for (i = 0; i < 8; i++) {
-        if (lbl_804BCF88[i]) {
-            lbl_804BCF88[i]->Reset();
+        if (gTerrainTrails[i]) {
+            gTerrainTrails[i]->Reset();
         }
     }
 }
 
 void TrailSys::Reset(void) {}
 
-extern "C" void fn_802A1794(void) {
+extern "C" void UpdateTerrainTrails(void) {
     int i;
     for (i = 0; i < 8; i++) {
-        if (lbl_804BCF88[i]) {
-            lbl_804BCF88[i]->Update();
+        if (gTerrainTrails[i]) {
+            gTerrainTrails[i]->Update();
         }
     }
 }
 
 void TrailSys::Update(void) {}
 
-extern "C" void fn_802A17FC(int) {
+extern "C" void DrawTerrainTrails(int) {
     int i;
     for (i = 0; i < 8; i++) {
-        if (lbl_804BCF88[i]) {
-            lbl_804BCF88[i]->Draw();
+        if (gTerrainTrails[i]) {
+            gTerrainTrails[i]->Draw();
         }
     }
 }
@@ -515,8 +515,8 @@ TrailSys* CreateTrailSystem(ValueNode* cfg) {
     u32 type = ParseTrailTypeString(cfg->GetValue("type"));
     int i;
     for (i = 0; i < 8; i++) {
-        if (lbl_804BCF88[i] && type == lbl_804BCF88[i]->GetType()) {
-            return new ("virtual trail sys") VirtualTrail(lbl_804BCF88[i]);
+        if (gTerrainTrails[i] && type == gTerrainTrails[i]->GetType()) {
+            return new ("virtual trail sys") VirtualTrail(gTerrainTrails[i]);
         }
     }
     switch (type) {
@@ -538,9 +538,9 @@ TrailSys* CreateTrailSystem(ValueNode* cfg) {
     }
 }
 
-void fn_802A1B20(const TRacer* r, int n) {
+void EmitWheelTrails(const TRacer* r, int n) {
     int i;
-    if (NearZero(fn_801E7E24())) {
+    if (NearZero(GetWorldFrameTime())) {
         return;
     }
     for (i = 0; i < n; r++, i++) {
@@ -548,9 +548,9 @@ void fn_802A1B20(const TRacer* r, int n) {
             int w;
             for (w = 0; w < 4; w++) {
                 TWheel* wh = &r->body->wheels[w];
-                if (wh->contact && wh->surface >= 0 && wh->surface < 8 && lbl_804BCF88[wh->surface]) {
+                if (wh->contact && wh->surface >= 0 && wh->surface < 8 && gTerrainTrails[wh->surface]) {
                     if (!fn_802BF4F0() || wh->world.y > fn_802BF590()) {
-                        lbl_804BCF88[wh->surface]->Emit(r, w);
+                        gTerrainTrails[wh->surface]->Emit(r, w);
                     }
                 }
             }
@@ -559,8 +559,8 @@ void fn_802A1B20(const TRacer* r, int n) {
 }
 
 int HandleTrailSurfaceInteraction(const TrailEvent* e) {
-    if (e->surface >= 0 && e->surface < 8 && lbl_804BCF88[e->surface]) {
-        TrailSys* s = lbl_804BCF88[e->surface];
+    if (e->surface >= 0 && e->surface < 8 && gTerrainTrails[e->surface]) {
+        TrailSys* s = gTerrainTrails[e->surface];
         if (e->force > 200.0f) {
             s->Impact(e);
         } else {
@@ -603,16 +603,16 @@ void CreatePaintTrailEffects(void) {
         d.greenConst = 1.0f;
         d.redConst = 1.0f;
         d.blueConst = 0.0f;
-        lbl_8055F870 = CreateParticleSystem(&d, "paint trail", tex);
+        gPaintTrailParticles = CreateParticleSystem(&d, "paint trail", tex);
     } else {
-        lbl_8055F870 = 0;
+        gPaintTrailParticles = 0;
     }
 }
 
-void fn_802A1DC0(void) {
-    if (lbl_8055F870) {
-        fn_8028E398(lbl_8055F870);
-        lbl_8055F870 = 0;
+void FreeTrailParticles(void) {
+    if (gPaintTrailParticles) {
+        DestroyParticleSystem(gPaintTrailParticles);
+        gPaintTrailParticles = 0;
     }
 }
 }
@@ -627,14 +627,14 @@ DustTrail::DustTrail(ValueNode* cfg) {
 
 DustTrail::~DustTrail(void) {
     delete paint;
-    fn_8028E398(event);
-    fn_8028E398(medium);
-    fn_8028E398(small);
+    DestroyParticleSystem(event);
+    DestroyParticleSystem(medium);
+    DestroyParticleSystem(small);
 }
 
 void DustTrail::Reset(void) {
     int i;
-    for (i = 0; i < fn_80287B14(); i++) {
+    for (i = 0; i < GetEfxCarCount(); i++) {
         st[i].left = 0.0f;
         st[i].right = 0.5f;
         st[i].lastHit = 0.0f;
@@ -645,10 +645,10 @@ void DustTrail::Reset(void) {
 
 void DustTrail::Update(void) {
     TWheel* wh;
-    f32 rate = 0.075f * fn_801E7E24();
+    f32 rate = 0.075f * GetWorldFrameTime();
     int i;
-    for (i = 0; i < fn_80287B14(); i++) {
-        TBody* b = fn_80287B24(i);
+    for (i = 0; i < GetEfxCarCount(); i++) {
+        TBody* b = GetEfxCar(i);
         f32 slip;
         f32 r;
         if (fn_802BF4F0()) {
@@ -673,7 +673,7 @@ void DustTrail::Update(void) {
         Wrap(st[i].left, r);
         Wrap(st[i].right, r);
     }
-    if (!NearZero(fn_801E7E24())) {
+    if (!NearZero(GetWorldFrameTime())) {
         paint->Update();
     }
 }
@@ -726,7 +726,7 @@ static inline void MadV3(void* o_, const void* a_, const void* b_, f32 s) {
     o[2] = a[2] + b[2] * s;
 }
 void DustTrail::Impact(const TrailEvent* e) {
-    f32 now = fn_801E7E18();
+    f32 now = GetWorldTime();
     int n = 4;
     int k = 0.0125f * e->force;
     if (k < 4) {
@@ -743,7 +743,7 @@ void DustTrail::Impact(const TrailEvent* e) {
         f32 vz;
         f32 sn;
         int i;
-        fn_80287B24(e->who);
+        GetEfxCar(e->who);
         h = 0.5f * (f32)__fabs(e->vel.y);
         m.y = e->dir;
         PSVECCrossProduct((const Vec*)&m.y, (const Vec*)(&(const RVec3&)RVec3(0.0f, 0.0f, 1.0f)), (Vec*)&m.x);
@@ -903,8 +903,8 @@ AsphaltTrail::AsphaltTrail(ValueNode* cfg) {
 }
 
 AsphaltTrail::~AsphaltTrail(void) {
-    fn_8028E398(large);
-    fn_8028E398(small);
+    DestroyParticleSystem(large);
+    DestroyParticleSystem(small);
 }
 
 void AsphaltTrail::Emit(const TRacer* r, int wheel) {
@@ -988,7 +988,7 @@ void AsphaltTrail::InitLarge(const char* tex) {
 
 GrassTrail::GrassTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
-GrassTrail::~GrassTrail(void) { fn_8028E398(sys); }
+GrassTrail::~GrassTrail(void) { DestroyParticleSystem(sys); }
 
 void GrassTrail::Emit(const TRacer* r, int wheel) {
     TBody* b = r->body;
@@ -1005,8 +1005,8 @@ void GrassTrail::Emit(const TRacer* r, int wheel) {
         v.y = v.y + Mul(b->vel.y, 0.8f);
         v.z = v.z + Mul(b->vel.z, 0.8f);
         k = 0.1f * b->speed;
-        v.x = v.x + fn_80129DC4(0, -k, k);
-        v.z = v.z + fn_80129DC4(0, -k, k);
+        v.x = v.x + GetRandomFloatInRange(0, -k, k);
+        v.z = v.z + GetRandomFloatInRange(0, -k, k);
         EmitParticleTrail(sys, (RVec3*)&p, &v, 5.0f);
     }
 }
@@ -1039,7 +1039,7 @@ void GrassTrail::Init(const char* tex) {
 
 SandTrail::SandTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
-SandTrail::~SandTrail(void) { fn_8028E398(sys); }
+SandTrail::~SandTrail(void) { DestroyParticleSystem(sys); }
 
 void SandTrail::Emit(const TRacer* r, int wheel) {
     TWheel* wh = &r->body->wheels[wheel];
@@ -1087,7 +1087,7 @@ void SandTrail::Init(const char* tex) {
 
 WaterTrail::WaterTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
-WaterTrail::~WaterTrail(void) { fn_8028E398(sys); }
+WaterTrail::~WaterTrail(void) { DestroyParticleSystem(sys); }
 
 void WaterTrail::Emit(const TRacer* r, int wheel) {
     TWheel* wh = &r->body->wheels[wheel];
@@ -1113,7 +1113,7 @@ void WaterTrail::Emit(const TRacer* r, int wheel) {
         v.x = v.x + b->m.yx * up;
         v.y = v.y + b->m.yy * up;
         v.z = v.z + b->m.yz * up;
-        EmitParticleTrail(sys, &p, &v, -side * fn_80287BC8(0.0f, 3.1415927f));
+        EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
 
@@ -1142,11 +1142,11 @@ void WaterTrail::Init(const char* tex) {
 
 MudTrail::MudTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
-MudTrail::~MudTrail(void) { fn_8028E398(sys); }
+MudTrail::~MudTrail(void) { DestroyParticleSystem(sys); }
 
 void MudTrail::Reset(void) {
     int i;
-    for (i = 0; i < fn_80287B14(); i++) {
+    for (i = 0; i < GetEfxCarCount(); i++) {
         touch[i] = 0.0f;
     }
 }
@@ -1175,13 +1175,13 @@ void MudTrail::Emit(const TRacer* r, int wheel) {
         v.x = v.x + b->m.yx * up;
         v.y = v.y + b->m.yy * up;
         v.z = v.z + b->m.yz * up;
-        EmitParticleTrail(sys, &p, &v, -side * fn_80287BC8(0.0f, 3.1415927f));
+        EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
 
 void MudTrail::Touch(const TrailEvent* e) {
     if (Full(touch[e->who])) {
-        EmitParticleTrail(sys, (RVec3*)&e->pos, &e->vel, fn_80287BC8(-3.1415927f, 3.1415927f));
+        EmitParticleTrail(sys, (RVec3*)&e->pos, &e->vel, EfxRandomFloat(-3.1415927f, 3.1415927f));
     }
     Wrap(touch[e->who], 0.1f);
 }
@@ -1247,18 +1247,18 @@ void Paint::Add(const RVec3* pos, const RVec3* vel, f32 alpha) {
     if (n < cap && Full(accum)) {
         Mark* m = &marks[n];
         m->pos = *pos;
-        m->vel.x = vel->x * velScale.x + fn_80287BC8(-jitter.x, jitter.x);
-        m->vel.y = lift + (vel->y * velScale.y + fn_80287BC8(-jitter.y, jitter.y));
-        m->vel.z = vel->z * velScale.z + fn_80287BC8(-jitter.z, jitter.z);
-        m->born = fn_801E7E18();
+        m->vel.x = vel->x * velScale.x + EfxRandomFloat(-jitter.x, jitter.x);
+        m->vel.y = lift + (vel->y * velScale.y + EfxRandomFloat(-jitter.y, jitter.y));
+        m->vel.z = vel->z * velScale.z + EfxRandomFloat(-jitter.z, jitter.z);
+        m->born = GetWorldTime();
         m->alpha = alpha;
         n++;
     }
 }
 
 void Paint::Update(void) {
-    f32 cutoff = fn_801E7E18() - life;
-    f32 dt = fn_801E7E24();
+    f32 cutoff = GetWorldTime() - life;
+    f32 dt = GetWorldFrameTime();
     f32 g = dt * gravity;
     f32 k = 1.0f - drag * dt;
     Mark* out = marks;
@@ -1289,9 +1289,9 @@ void Paint::Update(void) {
 void Paint::Draw(void) {
     if (n >= 1) {
         f32 old = fn_802C9A4C(pointSize);
-        fn_802C8BD0(tex);
+        BeginTexturedDrawWorld(tex);
         if (fn_802CE860(n)) {
-            f32 now = fn_801E7E18();
+            f32 now = GetWorldTime();
             int i;
             for (i = 0; i < n; i++) {
                 Mark* m = &marks[i];

@@ -11,13 +11,13 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void* memmove(void* dst, const void* src, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
-const char* fn_80131234(const char* key);  // localize
-void fn_802E6BD8(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
+const char* GetLocalizedString(const char* key);  // localize
+void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
 void fn_80130978(char* buf, int size, f32 value);
 void FormatDistanceValue(char* buf, int size, int unk, f32 value);
 void FormatIntegerWithSuffix(s32 value, char* buf);
@@ -202,12 +202,12 @@ void StatsFirstLoad(void);
 
 ModuleTag lbl_8055D5C0;
 u8 lbl_8055D5C8;              // initialized
-StatsChunk* lbl_8055D5CC;     // memory card chunk
-StringPool* lbl_8055D5D0;     // string pool
-ValueTable* lbl_8055D5D4;     // stats.val
+StatsChunk* gStatsMemoryCard;     // memory card chunk
+StringPool* gStatsStrings;     // string pool
+ValueTable* gStatsTable;     // stats.val
 u8 lbl_8055D5D8;              // first load pending
 StatEntry lbl_80358628;       // returned when a stat has no contest
-StatList* lbl_80358658[NUM_IDENTITIES];
+StatList* gStatLists[NUM_IDENTITIES];
 
 const char* StatsGetLabel(u32 type) {
     return GetStatLabel(type);
@@ -445,8 +445,8 @@ BOOL StatEntry::Matches(u32 type, const char* name) const {
 StatEntry* FindStat(int identity, u32 type, const char* name) {
     int i;
 
-    for (i = 0; i < lbl_80358658[identity]->Size(); i++) {
-        StatEntry* e = lbl_80358658[identity]->At(i);
+    for (i = 0; i < gStatLists[identity]->Size(); i++) {
+        StatEntry* e = gStatLists[identity]->At(i);
         if (e->Matches(type, name)) {
             return e;
         }
@@ -457,18 +457,18 @@ StatEntry* FindStat(int identity, u32 type, const char* name) {
 StatEntry* CreateStat(int identity, u32 type, const char* name) {
     StatEntry* e;
 
-    if (lbl_80358658[identity]->count + 1 > lbl_80358658[identity]->max) {
+    if (gStatLists[identity]->count + 1 > gStatLists[identity]->max) {
         fn_802E317C("Stats: create_stat couldn't add a stat to identity %d; try increasing MAX_STATS_PER_IDENTITY "
                     "from %d",
                     identity, MAX_STATS_PER_IDENTITY);
     }
-    e = lbl_80358658[identity]->Add();
+    e = gStatLists[identity]->Add();
     e->type = type;
-    e->name = lbl_8055D5D0->Intern(name);
+    e->name = gStatsStrings->Intern(name);
     e->values[0].set = 0;
     e->values[1].set = 0;
     e->values[2].set = 0;
-    lbl_8055D5CC->identities[identity].count = lbl_80358658[identity]->count;
+    gStatsMemoryCard->identities[identity].count = gStatLists[identity]->count;
     return e;
 }
 
@@ -482,7 +482,7 @@ void StatsCheck3(void) {
     StatsCheck2();
 }
 
-static const StatTypeInfo lbl_802ED7B8[] = {
+static const StatTypeInfo gStatTypes[] = {
     {0x40901, "jump", "Records:JUMP"},
     {0x40902, "drift", "Records:DRIFT"},
     {0x48203, "air_spin", "Records:AIR_SPIN"},
@@ -496,7 +496,7 @@ static const StatTypeInfo lbl_802ED7B8[] = {
 const StatTypeInfo* GetStatTypeInfo(s32 type) {
     const StatTypeInfo* info;
 
-    for (info = lbl_802ED7B8; info->type != 0; info++) {
+    for (info = gStatTypes; info->type != 0; info++) {
         if (info->type == type) {
             return info;
         }
@@ -511,9 +511,9 @@ HighScoreList* FindHighScoreList(int identity, const char* name, s32 key, BOOL c
     HighScoreList* list;
 
     if (identity < 0) {
-        list = lbl_8055D5CC->lists;
+        list = gStatsMemoryCard->lists;
     } else {
-        list = lbl_8055D5CC->identities[identity].lists;
+        list = gStatsMemoryCard->identities[identity].lists;
     }
     empty = NULL;
     for (i = 0; i < NUM_HS_LISTS; i++, list++) {
@@ -526,19 +526,19 @@ HighScoreList* FindHighScoreList(int identity, const char* name, s32 key, BOOL c
     if (!create) {
         return NULL;
     }
-    fn_802E30C8("Stats: creating a new high score list for %s", name);
+    DebugPrint("Stats: creating a new high score list for %s", name);
     if (empty == NULL) {
         fn_802E317C("Stats: didn't find an empty slot for %s!", name);
     }
     memset(empty, 0, sizeof(HighScoreList));
-    empty->name = lbl_8055D5D0->Intern(name);
+    empty->name = gStatsStrings->Intern(name);
     empty->key = key;
     empty->used = 1;
     return empty;
 }
 
 const char* GetStatLabel(u32 type) {
-    return fn_80131234(GetStatTypeInfo(type)->loc_key);
+    return GetLocalizedString(GetStatTypeInfo(type)->loc_key);
 }
 
 char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
@@ -562,7 +562,7 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
         default:
             fn_802E317C("stats: unit type (%x) is not value with data type STF_DATA_TYPE_REAL", type & STF_UNIT_MASK);
         case 0x4000:
-            fn_801345D8(buf, size, "%.1f", v);
+            SafeSprintf(buf, size, "%.1f", v);
             break;
         }
         break;
@@ -570,27 +570,27 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
     case STF_DATA_TYPE_INT:
         switch (type & STF_UNIT_MASK) {
         case 0x1000:
-            fn_801345D8(buf, size, "%d %s", value, value == 1 ? "Time" : "Times");
+            SafeSprintf(buf, size, "%d %s", value, value == 1 ? "Time" : "Times");
             break;
         case 0x2000:
             FormatIntegerWithSuffix(value, buf);
             break;
         case 0x8000:
-            fn_801345D8(buf, size, "%d%s", value * 360, fn_80131234("Records:AIR_SPIN_UNITS") + 1);
+            SafeSprintf(buf, size, "%d%s", value * 360, GetLocalizedString("Records:AIR_SPIN_UNITS") + 1);
             break;
         case 0x10000:
-            fn_801345D8(buf, size, "%d %s", value, fn_80131234("Records:JUMP_COMBO_UNITS") + 1);
+            SafeSprintf(buf, size, "%d %s", value, GetLocalizedString("Records:JUMP_COMBO_UNITS") + 1);
             break;
         default:
             fn_802E317C("stats: unit type (%x) is not value with data type STF_DATA_TYPE_INT", type & STF_UNIT_MASK);
         case 0x4000:
-            fn_801345D8(buf, size, "%d", value);
+            SafeSprintf(buf, size, "%d", value);
             break;
         }
         break;
     default:
         fn_802E317C("stats: unknown data type field (%x)", type & STF_DATA_TYPE_MASK);
-        fn_801345D8(buf, size, "INVALID_DATA_TYPE");
+        SafeSprintf(buf, size, "INVALID_DATA_TYPE");
         break;
     }
     return buf;
@@ -599,7 +599,7 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
 u32 GetStatTypeFromIndex(u32 index) {
     const StatTypeInfo* info;
 
-    for (info = lbl_802ED7B8; info->type != 0; info++) {
+    for (info = gStatTypes; info->type != 0; info++) {
         if ((info->type & 0xFF) == index) {
             return *(u32*)&info->type;
         }
@@ -611,34 +611,34 @@ u32 GetStatTypeFromIndex(u32 index) {
 void StatsInitImpl(void) {
     int i;
 
-    fn_802E30C8("Stats: allocating %d bytes for memcard chunk", sizeof(StatsChunk));
-    lbl_8055D5CC = (StatsChunk*)operator new(sizeof(StatsChunk), "StatsMC");
-    memset(lbl_8055D5CC, 0, sizeof(StatsChunk));
+    DebugPrint("Stats: allocating %d bytes for memcard chunk", sizeof(StatsChunk));
+    gStatsMemoryCard = (StatsChunk*)operator new(sizeof(StatsChunk), "StatsMC");
+    memset(gStatsMemoryCard, 0, sizeof(StatsChunk));
     for (i = 0; i < NUM_IDENTITIES; i++) {
-        lbl_80358658[i] =
-            new ("stats_array") StatList(lbl_8055D5CC->identities[i].stats, MAX_STATS_PER_IDENTITY);
+        gStatLists[i] =
+            new ("stats_array") StatList(gStatsMemoryCard->identities[i].stats, MAX_STATS_PER_IDENTITY);
     }
-    lbl_8055D5D0 = new ("stats_strings") StringPool(lbl_8055D5CC->strings, STRING_POOL_SIZE);
-    fn_802E6BD8('Stat', 7, lbl_8055D5CC, sizeof(StatsChunk), StatsSaveCallback);
+    gStatsStrings = new ("stats_strings") StringPool(gStatsMemoryCard->strings, STRING_POOL_SIZE);
+    AddMemCardChunk('Stat', 7, gStatsMemoryCard, sizeof(StatsChunk), StatsSaveCallback);
     IdentRegisterCallback(StatsIdentityCallback);
-    lbl_8055D5D4 = fn_80131808("stats.val");
+    gStatsTable = LoadValueTable("stats.val");
     lbl_8055D5D8 = 1;
 }
 
 void StatsShutdownImpl(void) {
     int i;
 
-    fn_80131818(lbl_8055D5D4);
-    delete lbl_8055D5D0;
+    FreeValueTable(gStatsTable);
+    delete gStatsStrings;
     for (i = 0; i < NUM_IDENTITIES; i++) {
-        StatList* list = lbl_80358658[i];
+        StatList* list = gStatLists[i];
         if (list != NULL) {
             list->~StatList();
             operator delete(list);
         }
     }
-    delete lbl_8055D5CC;
-    lbl_8055D5CC = NULL;
+    delete gStatsMemoryCard;
+    gStatsMemoryCard = NULL;
 }
 
 BOOL GetDefaultStat(u32 type, const char* name, u32* out) {
@@ -653,14 +653,14 @@ BOOL GetDefaultStat(u32 type, const char* name, u32* out) {
     if (info->key == NULL) {
         return 0;
     }
-    for (i = 0; (node = lbl_8055D5D4->GetChild(i)) != NULL; i++) {
+    for (i = 0; (node = gStatsTable->GetChild(i)) != NULL; i++) {
         if (strcasecmp(node->GetName(), "default_stats") == 0 &&
             strcasecmp(node->GetString("contest_name", ""), name) == 0 && node->Has(info->key)) {
             break;
         }
     }
     if (node == NULL) {
-        node = lbl_8055D5D4->FindChild("default_default_stats");
+        node = gStatsTable->FindChild("default_default_stats");
     }
     if (out != NULL) {
         switch (type & STF_DATA_TYPE_MASK) {
@@ -769,7 +769,7 @@ int AddHighScore(int identity, s32 event, s32 key, const char* player, s32 score
             VehicleInfo* v;
             VehicleColor* c;
 
-            hs.name = lbl_8055D5D0->Intern(player);
+            hs.name = gStatsStrings->Intern(player);
             hs.score = score;
             hs.grade = grade;
             hs.time = time;
@@ -853,11 +853,11 @@ int CompareStatValues(StatEntry* a, int a_slot, StatEntry* b, int b_slot) {
 }
 
 u32 PoolOffsetToPtr(u32 offset) {
-    return offset + (u32)lbl_8055D5D0->data;
+    return offset + (u32)gStatsStrings->data;
 }
 
 u32 PoolPtrToOffset(u32 ptr) {
-    return ptr - (u32)lbl_8055D5D0->data;
+    return ptr - (u32)gStatsStrings->data;
 }
 
 typedef u32 (*NameFixup)(u32 name);
@@ -881,7 +881,7 @@ void FixupNames(NameFixup fix) {
     int i;
 
     for (i = 0; i < NUM_IDENTITIES; i++) {
-        IdentityStats* id = &lbl_8055D5CC->identities[i];
+        IdentityStats* id = &gStatsMemoryCard->identities[i];
         int j;
 
         for (j = 0; j < id->count; j++) {
@@ -889,7 +889,7 @@ void FixupNames(NameFixup fix) {
         }
         FixupHighScoreLists(id->lists, NUM_HS_LISTS, fix);
     }
-    FixupHighScoreLists(lbl_8055D5CC->lists, NUM_HS_LISTS, fix);
+    FixupHighScoreLists(gStatsMemoryCard->lists, NUM_HS_LISTS, fix);
 }
 
 void StatsNamesToPtrs(void) {
@@ -904,7 +904,7 @@ static inline void SyncStatCounts(void) {
     int i;
 
     for (i = 0; i < NUM_IDENTITIES; i++) {
-        lbl_80358658[i]->count = lbl_8055D5CC->identities[i].count;
+        gStatLists[i]->count = gStatsMemoryCard->identities[i].count;
     }
 }
 
@@ -921,7 +921,7 @@ void StatsSaveCallback(int event) {
         }
         break;
     case 2:
-        memset(lbl_8055D5CC, 0, sizeof(StatsChunk));
+        memset(gStatsMemoryCard, 0, sizeof(StatsChunk));
         SyncStatCounts();
         break;
     case 3:
@@ -937,9 +937,9 @@ void StatsSaveCallback(int event) {
 void StatsIdentityCallback(int identity, int event) {
     switch (event) {
     case 0:
-        fn_802E30C8("Stats: Identity called to say that %d was cleared", identity);
-        memset(&lbl_8055D5CC->identities[identity], 0, sizeof(IdentityStats));
-        lbl_80358658[identity]->count = 0;
+        DebugPrint("Stats: Identity called to say that %d was cleared", identity);
+        memset(&gStatsMemoryCard->identities[identity], 0, sizeof(IdentityStats));
+        gStatLists[identity]->count = 0;
         break;
     }
 }

@@ -14,18 +14,18 @@
 extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
+void DebugPrint(const char* fmt, ...);  // debug print
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-const char* fn_80204EA0(const char* name);  // tuning string
-int fn_8012C33C(const char* name);          // file exists
-s32 fn_802C6FC0(const char* name, int a, int b);
+void FreeValueTable(ValueTable* t);
+const char* GetDifficultyTuningString(const char* name);  // tuning string
+int ResourceExists(const char* name);          // file exists
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
-void fn_802C70AC(s32 model, const ValMatrix* m, int a, int b);
-void fn_802C9900(f32 a);
+void DrawModelMasked(s32 model, const ValMatrix* m, int a, int b);
+void SetDrawAlpha(f32 a);
 void fn_802C9904(void);
-f32 fn_801E7E18(void);
+f32 GetWorldTime(void);
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -34,10 +34,10 @@ extern "C" {
 }  // extern "C"
 Event* fn_8000AC38(void);
 extern "C" {
-RaceCarRec* fn_8017960C(int id);
+RaceCarRec* GetRaceCarRec(int id);
 }
 
-extern f32 lbl_8055E3C8;  // race time
+extern f32 gPhysicsTime;  // race time
 
 template <class T>
 struct MechaSimpleArray : ArrayRef<T> {
@@ -111,12 +111,12 @@ struct Ring {
         passed = 0;
         passTime = -1.0f;
         active = 1;
-        fadeTime = lbl_8055E3C8;
+        fadeTime = gPhysicsTime;
     }
     void Stop(void) {
         if (active) {
             active = 0;
-            fadeTime = lbl_8055E3C8;
+            fadeTime = gPhysicsTime;
         }
     }
     int Live(void) { return active && !passed; }
@@ -155,8 +155,8 @@ UnkStaticFFFF lbl_8055E360;
 u8 radiusScoreMode;  // radius_score_mode
 
 MechaSimpleArray<RingType> lbl_804302F0;
-MechaSimpleArray<Ring> lbl_80430318;
-MechaSimpleArray<RingSet> lbl_80430340;
+MechaSimpleArray<Ring> gRings;
+MechaSimpleArray<RingSet> gRingSets;
 
 #define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
 
@@ -179,15 +179,15 @@ static inline void StrCopyN(char* d, const char* s) {
 
 inline void RingType::Make(int i) {
     if (radiusScoreMode) {
-        fn_801345D8(name, 30, "freestyle_ring_%d.mod", i);
+        SafeSprintf(name, 30, "freestyle_ring_%d.mod", i);
     } else {
-        fn_801345D8(name, 30, "stunt_ring_%d.mod", i);
+        SafeSprintf(name, 30, "stunt_ring_%d.mod", i);
     }
-    if (fn_8012C33C(name)) {
-        model = fn_802C6FC0(name, 0, 0);
+    if (ResourceExists(name)) {
+        model = mrModelLoad(name, 0, 0);
         radius = i;
         loaded = 1;
-        fn_802E30C8("RingType: created %d/%s", i, name);
+        DebugPrint("RingType: created %d/%s", i, name);
     }
 }
 
@@ -216,13 +216,13 @@ inline void Ring::Load(ValueNode* c) {
                 fadeTime = -100.0f;
                 valid = 1;
             } else {
-                fn_802E30C8("RingInfo: can't find a RingType with radius %d", radius);
+                DebugPrint("RingInfo: can't find a RingType with radius %d", radius);
             }
         } else {
-            fn_802E30C8("RingInfo: value 'frame64' not in table");
+            DebugPrint("RingInfo: value 'frame64' not in table");
         }
     } else {
-        fn_802E30C8("RingInfo: value 'radius' not in table");
+        DebugPrint("RingInfo: value 'radius' not in table");
     }
 }
 
@@ -232,17 +232,17 @@ inline void RingSet::Load(ValueNode* n) {
         ValueNode* c;
         int j;
         StrCopyN(name, n->GetValue("name"));
-        first = lbl_80430318.count;
+        first = gRings.count;
         count = 0;
         for (j = 0; (c = n->GetChildAt(j)) != 0; j++) {
             if (strcmp(c->GetName(), "ring") == 0) {
-                Ring* r = lbl_80430318.Add();
+                Ring* r = gRings.Add();
                 r->valid = 0;
                 r->Load(c);
                 if (r->valid) {
                     count++;
                 } else {
-                    lbl_80430318.Remove(lbl_80430318.Count() - 1);
+                    gRings.Remove(gRings.Count() - 1);
                 }
             }
         }
@@ -250,7 +250,7 @@ inline void RingSet::Load(ValueNode* n) {
         enabled = 0;
         valid = 1;
     } else {
-        fn_802E30C8("RingSet: value 'name' not found in table");
+        DebugPrint("RingSet: value 'name' not found in table");
     }
 }
 
@@ -258,22 +258,22 @@ inline void RingMaster::CheckOrder(RingSet* s) {
     if (s->count > 2) {
         V3 d0;
         int k;
-        Ring* a = &lbl_80430318.data[s->first];
-        Ring* b = &lbl_80430318.data[s->first + 1];
+        Ring* a = &gRings.data[s->first];
+        Ring* b = &gRings.data[s->first + 1];
         d0.x = b->frame.origin.x - a->frame.origin.x;
         d0.y = b->frame.origin.y - a->frame.origin.y;
         d0.z = b->frame.origin.z - a->frame.origin.z;
         for (k = s->first + 2; k < s->first + s->count; k++) {
             V3 d;
-            Ring* p = &lbl_80430318.data[k - 1];
-            Ring* q = &lbl_80430318.data[k];
+            Ring* p = &gRings.data[k - 1];
+            Ring* q = &gRings.data[k];
             d.x = q->frame.origin.x - p->frame.origin.x;
             d.y = q->frame.origin.y - p->frame.origin.y;
             d.z = q->frame.origin.z - p->frame.origin.z;
             if (PSVECDotProduct((const Vec*)&d, (const Vec*)&d0) < 0.0f) {
-                fn_802E30C8("----------------------------------------------------");
-                fn_802E30C8("rings(%s): THESE RINGS ARE OUT OF ORDER", s->name);
-                fn_802E30C8("----------------------------------------------------");
+                DebugPrint("----------------------------------------------------");
+                DebugPrint("rings(%s): THESE RINGS ARE OUT OF ORDER", s->name);
+                DebugPrint("----------------------------------------------------");
                 break;
             }
         }
@@ -284,7 +284,7 @@ inline void RingSet::Enable(void) {
     int k;
     enabled = 1;
     for (k = 0; k < count; k++) {
-        lbl_80430318.data[first + k].Start();
+        gRings.data[first + k].Start();
     }
 }
 
@@ -292,7 +292,7 @@ inline void RingSet::Disable(void) {
     int k;
     enabled = 0;
     for (k = 0; k < count; k++) {
-        lbl_80430318.data[first + k].Stop();
+        gRings.data[first + k].Stop();
     }
 }
 
@@ -306,7 +306,7 @@ inline int Ring::Check(RaceCarRec* rec) {
         if (PSVECSquareDistance((const Vec*)&rec->mtx.pos, (const Vec*)&frame.origin) < rad * rad) {
             passed = 1;
             hit = 1;
-            passTime = lbl_8055E3C8;
+            passTime = gPhysicsTime;
         }
     }
     return hit;
@@ -319,27 +319,27 @@ void LoadRingSetsFromTable(void);
 void FreeRingResources(void);
 void UnloadRingData(void);
 
-void fn_8016A0B0(void) {
+void InitRings(void) {
     InitializeRadiusScoreRings();
     LoadRingSetsFromTable();
 }
 
 void ResetRingSystem(void) {
     int i;
-    for (i = 0; i < lbl_80430340.count; i++) {
-        lbl_80430340.data[i].enabled = 0;
+    for (i = 0; i < gRingSets.count; i++) {
+        gRingSets.data[i].enabled = 0;
     }
-    for (i = 0; i < lbl_80430318.count; i++) {
-        lbl_80430318.data[i].Reset();
+    for (i = 0; i < gRings.count; i++) {
+        gRings.data[i].Reset();
     }
 }
 
 int ActivateRingSetByName(const char* name) {
     int found = 0;
     int i;
-    for (i = 0; i < lbl_80430340.count; i++) {
-        if (strcasecmp(lbl_80430340.data[i].name, name) == 0) {
-            RingSet* set = &lbl_80430340.data[i];
+    for (i = 0; i < gRingSets.count; i++) {
+        if (strcasecmp(gRingSets.data[i].name, name) == 0) {
+            RingSet* set = &gRingSets.data[i];
             set->Enable();
             found = 1;
         }
@@ -349,9 +349,9 @@ int ActivateRingSetByName(const char* name) {
 
 void FindAndDisableRingSet(const char* name) {
     int i;
-    for (i = 0; i < lbl_80430340.count; i++) {
-        if (strcasecmp(lbl_80430340.data[i].name, name) == 0) {
-            RingSet* set = &lbl_80430340.data[i];
+    for (i = 0; i < gRingSets.count; i++) {
+        if (strcasecmp(gRingSets.data[i].name, name) == 0) {
+            RingSet* set = &gRingSets.data[i];
             set->Disable();
         }
     }
@@ -361,12 +361,12 @@ void FindAndDisableRingSet(const char* name) {
 extern "C" {
 
 int CountPlayerRingEffects(int player) {
-    RaceCarRec* rec = fn_8017960C(player);
+    RaceCarRec* rec = GetRaceCarRec(player);
     if (rec) {
         int n = 0;
         int i;
-        for (i = 0; i < lbl_80430318.count; i++) {
-            if (lbl_80430318.At(i)->Check(rec)) {
+        for (i = 0; i < gRings.count; i++) {
+            if (gRings.At(i)->Check(rec)) {
                 n++;
             }
         }
@@ -379,17 +379,17 @@ int CountPlayerRingEffects(int player) {
 static inline void UpdateRings(int set) {
     Ring* r;
     f32 now;
-    RingSet* s = &lbl_80430340.data[set];
+    RingSet* s = &gRingSets.data[set];
     int k = s->count;
     while (k-- > 0) {
-        r = &lbl_80430318.data[s->first + k];
+        r = &gRings.data[s->first + k];
         if (r->valid) {
-            now = fn_801E7E18();
+            now = GetWorldTime();
             f32 a = Lerp(0.0f, 1.0f, UnlerpClamp01(0.0f, 0.25f, now - r->fadeTime));
             a = r->active ? a : 1.0f - a;
             if (a > 0.01f) {
                 ValMatrix m;
-                fn_802C9900(a);
+                SetDrawAlpha(a);
                 m = r->frame;
                 m.basis[0].x *= a;
                 m.basis[0].y *= a;
@@ -401,13 +401,13 @@ static inline void UpdateRings(int set) {
                 m.basis[2].y *= a;
                 m.basis[2].z *= a;
                 if (r->passed) {
-                    fn_802C70AC(r->type->model, &m, -1, 4);
+                    DrawModelMasked(r->type->model, &m, -1, 4);
                     if (now - r->passTime > 0.5f && r->active) {
                         r->active = 0;
-                        r->fadeTime = lbl_8055E3C8;
+                        r->fadeTime = gPhysicsTime;
                     }
                 } else {
-                    fn_802C70AC(r->type->model, &m, -1, 2);
+                    DrawModelMasked(r->type->model, &m, -1, 2);
                 }
                 fn_802C9904();
             }
@@ -417,7 +417,7 @@ static inline void UpdateRings(int set) {
 
 void UpdateRingSet(void) {
     int i;
-    for (i = 0; i < lbl_80430340.count; i++) {
+    for (i = 0; i < gRingSets.count; i++) {
         UpdateRings(i);
     }
 }
@@ -427,13 +427,13 @@ void fn_8016A68C(void) {
     UnloadRingData();
 }
 
-V2 fn_8016A6B0(const char* name, int radius) {
+V2 FindRingPosition(const char* name, int radius) {
     int i;
-    for (i = 0; i < lbl_80430340.count; i++) {
-        if (strcasecmp(lbl_80430340.data[i].name, name) == 0 && radius == lbl_80430318.data[i].radius) {
+    for (i = 0; i < gRingSets.count; i++) {
+        if (strcasecmp(gRingSets.data[i].name, name) == 0 && radius == gRings.data[i].radius) {
             V2 p;
-            p.y = lbl_80430318.data[i].frame.origin.z;
-            p.x = lbl_80430318.data[i].frame.origin.x;
+            p.y = gRings.data[i].frame.origin.z;
+            p.x = gRings.data[i].frame.origin.x;
             return p;
         }
     }
@@ -447,12 +447,12 @@ V2 fn_8016A6B0(const char* name, int radius) {
 
 int CountRingsPassedByPlayer(const char* name, int player) {
     int n = 0;
-    RaceCarRec* rec = fn_8017960C(player);
+    RaceCarRec* rec = GetRaceCarRec(player);
     if (rec) {
         int i;
-        for (i = 0; i < lbl_80430340.count; i++) {
-            if (strcasecmp(lbl_80430340.data[i].name, name) == 0) {
-                Ring* r = &lbl_80430318.data[i];
+        for (i = 0; i < gRingSets.count; i++) {
+            if (strcasecmp(gRingSets.data[i].name, name) == 0) {
+                Ring* r = &gRings.data[i];
                 V3 d;
                 d.x = r->frame.origin.x - rec->mtx.pos.x;
                 d.y = r->frame.origin.y - rec->mtx.pos.y;
@@ -466,11 +466,11 @@ int CountRingsPassedByPlayer(const char* name, int player) {
     return n;
 }
 
-int fn_8016A878(const char* name) {
+int CountRingsNamed(const char* name) {
     int n = 0;
     int i;
-    for (i = 0; i < lbl_80430340.count; i++) {
-        if (strcasecmp(lbl_80430340.data[i].name, name) == 0) {
+    for (i = 0; i < gRingSets.count; i++) {
+        if (strcasecmp(gRingSets.data[i].name, name) == 0) {
             n++;
         }
     }
@@ -497,10 +497,10 @@ void InitializeRadiusScoreRings(void) {
 void LoadRingSetsFromTable(void) {
     ValueNode* vals;
     const char* key;
-    lbl_80430318.Reserve(180);
-    lbl_80430340.Reserve(36);
+    gRings.Reserve(180);
+    gRingSets.Reserve(36);
     vals = fn_8000AC38()->node;
-    key = fn_80204EA0("ring_file_key");
+    key = GetDifficultyTuningString("ring_file_key");
     if (vals->Has(key)) {
         ValueTable* t = fn_80131810(vals->GetValue(key));
         if (t) {
@@ -508,26 +508,26 @@ void LoadRingSetsFromTable(void) {
             int i;
             for (i = 0; (n = t->GetChild(i)) != 0; i++) {
                 if (strcmp(n->GetName(), "ring_set") == 0) {
-                    RingSet* s = lbl_80430340.Add();
+                    RingSet* s = gRingSets.Add();
                     s->valid = 0;
                     s->Load(n);
                     if (!s->valid) {
-                        lbl_80430340.Remove(lbl_80430340.Count() - 1);
+                        gRingSets.Remove(gRingSets.Count() - 1);
                     }
                 }
             }
-            fn_80131818(t);
+            FreeValueTable(t);
         } else {
-            fn_802E30C8("RingMaster: can't load ring_file '%s'", vals->GetValue("ring_file"));
+            DebugPrint("RingMaster: can't load ring_file '%s'", vals->GetValue("ring_file"));
         }
     } else {
-        fn_802E30C8("RingMaster: contest table has no 'ring_file' entry");
+        DebugPrint("RingMaster: contest table has no 'ring_file' entry");
     }
 }
 
 void FreeRingResources(void) {
-    lbl_80430340.Free();
-    lbl_80430318.Free();
+    gRingSets.Free();
+    gRings.Free();
 }
 
 void UnloadRingData(void) {

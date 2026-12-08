@@ -23,26 +23,26 @@ struct SkidSpline {
 };
 
 extern "C" {
-void fn_802D68C4(TVtx* v, int nv, const u16* idx, int ni);
-f32 fn_802C88D4(const SkidSpline* s);
+void DrawColVtxTriangles(TVtx* v, int nv, const u16* idx, int ni);
+f32 GetDistanceToCamera(const SkidSpline* s);
 void fn_802E317C(const char* fmt, ...);
 }
 
 ModuleTag lbl_8055EAA0;
-s32 lbl_8055EAA8;  // vertices
-s32 lbl_8055EAAC;  // indices
+s32 gTriStripVertexCount;  // vertices
+s32 gTriStripIndexCount;  // indices
 s32 lbl_8055EAB0;  // mode
 
-TVtx lbl_80487578[60];
-u16 lbl_80487B18[174];
+TVtx gTriStripVertices[60];
+u16 gTriStripIndices[174];
 SkidQuad lbl_80487C78;
-SkidSpline lbl_80487C88;
+SkidSpline gSkidTriStrip;
 
 static inline void AddTri(int n) {
     if (n > 2) {
-        lbl_80487B18[lbl_8055EAAC++] = n - 3;
-        lbl_80487B18[lbl_8055EAAC++] = n - 2;
-        lbl_80487B18[lbl_8055EAAC++] = n - 1;
+        gTriStripIndices[gTriStripIndexCount++] = n - 3;
+        gTriStripIndices[gTriStripIndexCount++] = n - 2;
+        gTriStripIndices[gTriStripIndexCount++] = n - 1;
     }
 }
 
@@ -56,52 +56,52 @@ static inline int AlphaByte(const f32& a) {
 
 extern "C" {
 
-void fn_801E4E44(void) {
-    if (lbl_8055EAA8 > 2) {
-        if (lbl_8055EAAC > 2) {
-            fn_802D68C4(lbl_80487578, lbl_8055EAA8, lbl_80487B18, lbl_8055EAAC);
+void FlushTriStrip(void) {
+    if (gTriStripVertexCount > 2) {
+        if (gTriStripIndexCount > 2) {
+            DrawColVtxTriangles(gTriStripVertices, gTriStripVertexCount, gTriStripIndices, gTriStripIndexCount);
         }
-        lbl_80487578[0] = lbl_80487578[lbl_8055EAA8 - 2];
-        lbl_80487578[1] = lbl_80487578[lbl_8055EAA8 - 1];
-        lbl_8055EAA8 = 2;
-        lbl_8055EAAC = 0;
+        gTriStripVertices[0] = gTriStripVertices[gTriStripVertexCount - 2];
+        gTriStripVertices[1] = gTriStripVertices[gTriStripVertexCount - 1];
+        gTriStripVertexCount = 2;
+        gTriStripIndexCount = 0;
     }
 }
 
-int fn_801E4F20(int) {
-    lbl_8055EAA8 = 0;
-    lbl_8055EAAC = 0;
+int BeginTriStrip(int) {
+    gTriStripVertexCount = 0;
+    gTriStripIndexCount = 0;
     lbl_8055EAB0 = 1;
     return 1;
 }
 
-int fn_801E4F3C(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
-    TVtx* p = &lbl_80487578[lbl_8055EAA8];
+int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
+    TVtx* p = &gTriStripVertices[gTriStripVertexCount];
     p->pos.Set(x, y, z);
     p->u = u;
     p->v = v;
-    lbl_8055EAA8++;
+    gTriStripVertexCount++;
     p->color = color;
     if (strip) {
-        AddTri(lbl_8055EAA8);
+        AddTri(gTriStripVertexCount);
     }
-    if (lbl_8055EAA8 == 60 || lbl_8055EAAC == 174) {
-        fn_801E4E44();
+    if (gTriStripVertexCount == 60 || gTriStripIndexCount == 174) {
+        FlushTriStrip();
     }
     return 0;
 }
 
-void fn_801E4FF4(void) {
-    fn_801E4E44();
+void EndTriStrip(void) {
+    FlushTriStrip();
     lbl_8055EAB0 = 0;
 }
 
-int fn_801E501C(int unused, const ValVec3* dir, f32 width, u8 alpha) {
-    lbl_8055EAA8 = 0;
-    lbl_8055EAAC = 0;
+int BeginPrecipStrip(int unused, const ValVec3* dir, f32 width, u8 alpha) {
+    gTriStripVertexCount = 0;
+    gTriStripIndexCount = 0;
     u32 color = (alpha << 24) | 0xFFFFFF;
     for (int i = 0; i < 60; i++) {
-        lbl_80487578[i].color = color;
+        gTriStripVertices[i].color = color;
     }
     lbl_80487C78.dir = *dir;
     lbl_80487C78.half = 0.5f * width;
@@ -110,15 +110,15 @@ int fn_801E501C(int unused, const ValVec3* dir, f32 width, u8 alpha) {
 }
 
 void fn_801E5174(f32 x, f32 y, f32 z) {
-    if (lbl_8055EAA8 + 4 > 60 || lbl_8055EAAC + 6 > 174) {
-        fn_801E4E44();
+    if (gTriStripVertexCount + 4 > 60 || gTriStripIndexCount + 6 > 174) {
+        FlushTriStrip();
     }
     SkidQuad* q = &lbl_80487C78;
-    int n = lbl_8055EAA8;
-    TVtx* v0 = &lbl_80487578[n];
-    TVtx* v1 = &lbl_80487578[n + 1];
-    TVtx* v2 = &lbl_80487578[n + 2];
-    TVtx* v3 = &lbl_80487578[n + 3];
+    int n = gTriStripVertexCount;
+    TVtx* v0 = &gTriStripVertices[n];
+    TVtx* v1 = &gTriStripVertices[n + 1];
+    TVtx* v2 = &gTriStripVertices[n + 2];
+    TVtx* v3 = &gTriStripVertices[n + 3];
     v0->pos.Set(x - q->half, y, z);
     v1->pos.Set(x + q->half, y, z);
     v2->pos.x = v0->pos.x + q->dir.x;
@@ -135,22 +135,22 @@ void fn_801E5174(f32 x, f32 y, f32 z) {
     v0->v = 1.0f;
     v3->v = 0.0f;
     v2->v = 0.0f;
-    lbl_8055EAA8 = n + 3;
-    AddTri(lbl_8055EAA8);
-    lbl_8055EAA8++;
-    AddTri(lbl_8055EAA8);
+    gTriStripVertexCount = n + 3;
+    AddTri(gTriStripVertexCount);
+    gTriStripVertexCount++;
+    AddTri(gTriStripVertexCount);
 }
 
-void fn_801E5348(void) {
-    fn_801E4E44();
+void EndTriStripSprites(void) {
+    FlushTriStrip();
     lbl_8055EAB0 = 0;
 }
 
-int fn_801E5370(int max, int subdiv, f32 scale) {
-    SkidSpline* s = &lbl_80487C88;
-    lbl_8055EAA8 = 0;
+int InitSkidSpline(int max, int subdiv, f32 scale) {
+    SkidSpline* s = &gSkidTriStrip;
+    gTriStripVertexCount = 0;
     s->max = max;
-    lbl_8055EAAC = 0;
+    gTriStripIndexCount = 0;
     s->count = 0;
     s->subdiv = subdiv + 1;
     s->scale = scale;
@@ -160,8 +160,8 @@ int fn_801E5370(int max, int subdiv, f32 scale) {
 
 // Adds a ribbon edge (p - side, p + side) with tangent tan; when drawing, the span from the previous
 // edge is tessellated with a Hermite curve.
-void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha) {
-    if (lbl_80487C88.count >= lbl_80487C88.max) {
+void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha) {
+    if (gSkidTriStrip.count >= gSkidTriStrip.max) {
         fn_802E317C("tristrip: exceeded skid vert limit");
     }
     ValVec3 a;
@@ -172,51 +172,51 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
     b.x = p->x + side->x;
     b.y = p->y + side->y;
     b.z = p->z + side->z;
-    if (lbl_80487C88.count > 0 && draw) {
-        f32 len = fn_802C88D4(&lbl_80487C88);
-        int n = lbl_80487C88.subdiv;
-        int m = (int)((f32)n - len * lbl_80487C88.scale);
+    if (gSkidTriStrip.count > 0 && draw) {
+        f32 len = GetDistanceToCamera(&gSkidTriStrip);
+        int n = gSkidTriStrip.subdiv;
+        int m = (int)((f32)n - len * gSkidTriStrip.scale);
         int k = MaxI(m, 1);
         if (k < n) {
             n = k;
         }
         f32 step = 1.0f / (f32)n;
-        if (lbl_8055EAA8 + 2 + n * 2 > 60 || lbl_8055EAAC + n * 6 > 174) {
-            fn_801E4E44();
+        if (gTriStripVertexCount + 2 + n * 2 > 60 || gTriStripIndexCount + n * 6 > 174) {
+            FlushTriStrip();
         }
-        u32 c0 = (AlphaByte(lbl_80487C88.alpha) << 24) | 0xFFFFFF;
-        TVtx* v = &lbl_80487578[lbl_8055EAA8];
-        v->pos.x = lbl_80487C88.p0.x;
-        v->pos.y = lbl_80487C88.p0.y;
-        v->pos.z = lbl_80487C88.p0.z;
+        u32 c0 = (AlphaByte(gSkidTriStrip.alpha) << 24) | 0xFFFFFF;
+        TVtx* v = &gTriStripVertices[gTriStripVertexCount];
+        v->pos.x = gSkidTriStrip.p0.x;
+        v->pos.y = gSkidTriStrip.p0.y;
+        v->pos.z = gSkidTriStrip.p0.z;
         v->u = 0.0f;
         v->v = 0.0f;
         v->color = c0;
-        lbl_8055EAA8++;
-        TVtx* v1 = &lbl_80487578[lbl_8055EAA8];
-        v1->pos.x = lbl_80487C88.p1.x;
-        v1->pos.y = lbl_80487C88.p1.y;
-        v1->pos.z = lbl_80487C88.p1.z;
+        gTriStripVertexCount++;
+        TVtx* v1 = &gTriStripVertices[gTriStripVertexCount];
+        v1->pos.x = gSkidTriStrip.p1.x;
+        v1->pos.y = gSkidTriStrip.p1.y;
+        v1->pos.z = gSkidTriStrip.p1.z;
         v1->u = 1.0f;
         v1->v = 0.0f;
-        lbl_8055EAA8++;
+        gTriStripVertexCount++;
         v1->color = c0;
         for (int i = 1; i <= n; i++) {
             f32 t = (f32)i * step;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
-            u32 c = (AlphaByte(Lerp(lbl_80487C88.alpha, alpha, t)) << 24) | 0xFFFFFF;
+            u32 c = (AlphaByte(Lerp(gSkidTriStrip.alpha, alpha, t)) << 24) | 0xFFFFFF;
             ValVec3 tp;
-            tp.x = lbl_80487C88.tan.x * (t3 - 2.0f * t2 + t);
-            tp.y = lbl_80487C88.tan.y * (t3 - 2.0f * t2 + t);
-            tp.z = lbl_80487C88.tan.z * (t3 - 2.0f * t2 + t);
+            tp.x = gSkidTriStrip.tan.x * (t3 - 2.0f * t2 + t);
+            tp.y = gSkidTriStrip.tan.y * (t3 - 2.0f * t2 + t);
+            tp.z = gSkidTriStrip.tan.z * (t3 - 2.0f * t2 + t);
             tp.x += tan->x * (t3 - t2);
             tp.y += tan->y * (t3 - t2);
             tp.z += tan->z * (t3 - t2);
-            v = &lbl_80487578[lbl_8055EAA8++];
-            v->pos.x = tp.x + lbl_80487C88.p0.x * (1.0f + (2.0f * t3 - 3.0f * t2));
-            v->pos.y = tp.y + lbl_80487C88.p0.y * (1.0f + (2.0f * t3 - 3.0f * t2));
-            v->pos.z = tp.z + lbl_80487C88.p0.z * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v = &gTriStripVertices[gTriStripVertexCount++];
+            v->pos.x = tp.x + gSkidTriStrip.p0.x * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.y = tp.y + gSkidTriStrip.p0.y * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.z = tp.z + gSkidTriStrip.p0.z * (1.0f + (2.0f * t3 - 3.0f * t2));
             v->pos.x += a.x * (-2.0f * t3 + 3.0f * t2);
             f32* w = &v->pos.y;
             w[0] += a.y * (-2.0f * t3 + 3.0f * t2);
@@ -224,29 +224,29 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             v->u = 0.0f;
             v->v = t;
             v->color = c;
-            AddTri(lbl_8055EAA8);
-            v = &lbl_80487578[lbl_8055EAA8++];
-            v->pos.x = tp.x + lbl_80487C88.p1.x * (1.0f + (2.0f * t3 - 3.0f * t2));
-            v->pos.y = tp.y + lbl_80487C88.p1.y * (1.0f + (2.0f * t3 - 3.0f * t2));
-            v->pos.z = tp.z + lbl_80487C88.p1.z * (1.0f + (2.0f * t3 - 3.0f * t2));
+            AddTri(gTriStripVertexCount);
+            v = &gTriStripVertices[gTriStripVertexCount++];
+            v->pos.x = tp.x + gSkidTriStrip.p1.x * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.y = tp.y + gSkidTriStrip.p1.y * (1.0f + (2.0f * t3 - 3.0f * t2));
+            v->pos.z = tp.z + gSkidTriStrip.p1.z * (1.0f + (2.0f * t3 - 3.0f * t2));
             v->pos.x += b.x * (-2.0f * t3 + 3.0f * t2);
             v->pos.y += b.y * (-2.0f * t3 + 3.0f * t2);
             v->pos.z += b.z * (-2.0f * t3 + 3.0f * t2);
             v->u = 1.0f;
             v->v = t;
             v->color = c;
-            AddTri(lbl_8055EAA8);
+            AddTri(gTriStripVertexCount);
         }
     }
-    lbl_80487C88.p0 = a;
-    lbl_80487C88.p1 = b;
-    lbl_80487C88.tan = *tan;
-    lbl_80487C88.alpha = alpha;
-    lbl_80487C88.count++;
+    gSkidTriStrip.p0 = a;
+    gSkidTriStrip.p1 = b;
+    gSkidTriStrip.tan = *tan;
+    gSkidTriStrip.alpha = alpha;
+    gSkidTriStrip.count++;
 }
 
 void fn_801E58FC(void) {
-    fn_801E4E44();
+    FlushTriStrip();
     lbl_8055EAB0 = 0;
 }
 

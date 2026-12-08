@@ -11,30 +11,30 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-int fn_801345D8(char* dst, int n, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);
+int SafeSprintf(char* dst, int n, const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal
 int fn_802E9A0C(void);                   // aspect
 int LoadFileWithName(const char* path);       // open
 u32 GetFileSize(int fd);                 // size
 void ReadFileBuffer(int fd, void* buf, u32 n);
-void fn_802E3734(int* fd);
-void fn_801282EC(int align);
-void fn_801282F4(void);
+void FileClose(int* fd);
+void SetMemAlignment(int align);
+void UseMem2ForNextAlloc(void);
 u8 SCGetLanguage(void);
-int fn_802D9BF0(void);
-s32 fn_802E2C20(void);
-void* fn_802E8668(int i);  // KPAD status
+int IsDiscErrorActive(void);
+s32 GetMilliseconds(void);
+void* GetRemoteKpadStatus(int i);  // KPAD status
 void UpdateWpadSettings(void);
 void fn_802E7C40(void);
-void fn_802E5438(void);
-void fn_802E2E38(int mode);
+void SpuResetRemoteVolumes(void);
+void ResetSystem(int mode);
 void WPADControlMotor(s32 chan, u32 cmd);
-void* fn_802D2D14(void);  // render mode
+void* GetGxRenderMode(void);  // render mode
 void fn_802D3360(void);
 void fn_802CFCA0(void);
 void fn_802D02F8(u32 color, int a);
-void fn_802D68C4(int a, int b, int c, int d);
+void DrawColVtxTriangles(int a, int b, int c, int d);
 void HandleFrameSync(void);
 void ResetGraphicsState(void);
 void fn_80127464(void);
@@ -89,17 +89,17 @@ struct RenderMode {
 };
 
 ModuleTag lbl_805600D8;
-static u8* lbl_805600E0;    // sound heap
-static void* lbl_805600E4;  // sound archive
-static u8 lbl_805600E8;     // menu showing
+static u8* gHomeMenuSoundHeap;    // sound heap
+static void* gHomeMenuSoundArchive;  // sound archive
+static u8 gHomeMenuShowing;     // menu showing
 static u8 lbl_805600E9;     // kernel idle
 static u8 lbl_805600EA;     // requested
-static u8 lbl_805600EB;     // modal
+static u8 gHomeButtonKernelIdle;     // modal
 static u8 lbl_805600EC;     // ready
 static u8 lbl_805600ED;     // in modal loop
-static HBMDataInfo lbl_80558860;
+static HBMDataInfo gHomeButtonData;
 static HBMController lbl_80558898[4];
-static void* lbl_805588D8[8];  // callbacks
+static void* gHomeButtonCallbacks[8];  // callbacks
 
 extern "C" {
 
@@ -107,13 +107,13 @@ bool fn_802EC4BC(void) { return fn_802E9A0C() == 1; }
 
 void* LoadHomeButtonFile(const char* name) {
     char path[0x40];
-    fn_801345D8(path, sizeof(path), "homeButton2/%s", name);
+    SafeSprintf(path, sizeof(path), "homeButton2/%s", name);
     int fd = LoadFileWithName(path);
     if (fd == -1) {
         fn_802E317C("homebtn: can't open %s", path);
     }
     u32 size = GetFileSize(fd);
-    fn_801282EC(0x20);
+    SetMemAlignment(0x20);
 #ifdef __MWERKS__
     u8* buf = new ("homeFile") u8[size];
     ReadFileBuffer(fd, buf, size);
@@ -123,14 +123,14 @@ void* LoadHomeButtonFile(const char* name) {
     ReadFileBuffer(fd, buf, size);
     buf[size] = buf[size + 1] = 0;
 #endif
-    fn_802E3734(&fd);
+    FileClose(&fd);
     return buf;
 }
 
 const char* GetHomeButtonArchiveName(void) {
-    switch (lbl_80558860.region) {
+    switch (gHomeButtonData.region) {
     default:
-        lbl_80558860.region = 0;
+        gHomeButtonData.region = 0;
     case 0:
         return "homeBtn.arc";
     case 1:
@@ -149,9 +149,9 @@ const char* GetHomeButtonArchiveName(void) {
 }
 
 // Only their strings survive in the game.
-void HomeSoundCallback(int ev) { fn_802E30C8("homebtn: sound_callback(%d)\n", ev); }
+void HomeSoundCallback(int ev) { DebugPrint("homebtn: sound_callback(%d)\n", ev); }
 
-void HomeEventCallback(int a, int b) { fn_802E30C8("homebtn: event_callback(%d, %d)\n", a, b); }
+void HomeEventCallback(int a, int b) { DebugPrint("homebtn: event_callback(%d, %d)\n", a, b); }
 
 static inline void InitFastCast(void) {
 #ifdef __MWERKS__
@@ -181,27 +181,27 @@ void InitializeHomeButtonMenu(void) {
         lbl_80558898[i].y = 0.0f;
         lbl_80558898[i].devType = 0;
     }
-    fn_801282EC(0x20);
-    lbl_80558860.mem = new ("homemem") u8[0x80000];
-    memset(lbl_80558860.mem, 0, 0x80000);
-    lbl_80558860.memSize = 0x80000;
-    lbl_80558860.region = SCGetLanguage();
-    lbl_80558860.layoutBuf = LoadHomeButtonFile(GetHomeButtonArchiveName());
-    lbl_80558860.spkSeBuf = LoadHomeButtonFile("SpeakerSe.arc");
-    lbl_80558860.msgBuf = LoadHomeButtonFile("home.csv");
-    lbl_80558860.configBuf = LoadHomeButtonFile("config.tx_");
-    lbl_80558860.soundCallback = 0;
-    lbl_80558860.backFlag = 0;
-    lbl_80558860.cursor = 0;
-    lbl_80558860.adjustX = 1.3684211f;
-    lbl_80558860.adjustY = 1.0f;
-    lbl_80558860.frameDelta = 2.0f;
-    fn_801282EC(0x20);
-    fn_801282F4();
-    lbl_805600E0 = new ("home_snd") u8[0x19000];
-    memset(lbl_805600E0, 0, 0x19000);
-    lbl_805600E4 = LoadHomeButtonFile("HomeButtonSe.brsar");
-    HBMCreate(&lbl_80558860);
+    SetMemAlignment(0x20);
+    gHomeButtonData.mem = new ("homemem") u8[0x80000];
+    memset(gHomeButtonData.mem, 0, 0x80000);
+    gHomeButtonData.memSize = 0x80000;
+    gHomeButtonData.region = SCGetLanguage();
+    gHomeButtonData.layoutBuf = LoadHomeButtonFile(GetHomeButtonArchiveName());
+    gHomeButtonData.spkSeBuf = LoadHomeButtonFile("SpeakerSe.arc");
+    gHomeButtonData.msgBuf = LoadHomeButtonFile("home.csv");
+    gHomeButtonData.configBuf = LoadHomeButtonFile("config.tx_");
+    gHomeButtonData.soundCallback = 0;
+    gHomeButtonData.backFlag = 0;
+    gHomeButtonData.cursor = 0;
+    gHomeButtonData.adjustX = 1.3684211f;
+    gHomeButtonData.adjustY = 1.0f;
+    gHomeButtonData.frameDelta = 2.0f;
+    SetMemAlignment(0x20);
+    UseMem2ForNextAlloc();
+    gHomeMenuSoundHeap = new ("home_snd") u8[0x19000];
+    memset(gHomeMenuSoundHeap, 0, 0x19000);
+    gHomeMenuSoundArchive = LoadHomeButtonFile("HomeButtonSe.brsar");
+    HBMCreate(&gHomeButtonData);
     lbl_805600EC = 1;
 }
 
@@ -209,22 +209,22 @@ void CleanupHomeButtonResources(void) {
     lbl_805600EC = 0;
     HBMDelete();
     for (int i = 0; i < 8; i++) {
-        if (lbl_805588D8[i]) {
-            fn_802E317C("homebtn: callback %p never removed", lbl_805588D8[i]);
+        if (gHomeButtonCallbacks[i]) {
+            fn_802E317C("homebtn: callback %p never removed", gHomeButtonCallbacks[i]);
         }
     }
-    delete[] (u8*)lbl_80558860.mem;
-    delete[] (u8*)lbl_80558860.layoutBuf;
-    if (lbl_80558860.spkSeBuf) {
-        delete[] (u8*)lbl_80558860.spkSeBuf;
+    delete[] (u8*)gHomeButtonData.mem;
+    delete[] (u8*)gHomeButtonData.layoutBuf;
+    if (gHomeButtonData.spkSeBuf) {
+        delete[] (u8*)gHomeButtonData.spkSeBuf;
     }
-    delete[] (u8*)lbl_80558860.msgBuf;
-    delete[] (u8*)lbl_80558860.configBuf;
-    if (lbl_805600E0) {
-        delete[] lbl_805600E0;
+    delete[] (u8*)gHomeButtonData.msgBuf;
+    delete[] (u8*)gHomeButtonData.configBuf;
+    if (gHomeMenuSoundHeap) {
+        delete[] gHomeMenuSoundHeap;
     }
-    if (lbl_805600E4) {
-        delete[] (u8*)lbl_805600E4;
+    if (gHomeMenuSoundArchive) {
+        delete[] (u8*)gHomeMenuSoundArchive;
     }
 }
 
@@ -234,52 +234,52 @@ void HandleHomeButtonActivation(void) {
     }
     if (lbl_805600EA) {
         lbl_805600EA = 0;
-        if (!fn_802D9BF0()) {
+        if (!IsDiscErrorActive()) {
             bool modal = !lbl_805600E9;
-            lbl_805600EB = modal;
-            fn_802E30C8("homebtn: activating home button in %s mode", modal ? "kernel-idle" : "normal");
-            lbl_805600E8 = 1;
+            gHomeButtonKernelIdle = modal;
+            DebugPrint("homebtn: activating home button in %s mode", modal ? "kernel-idle" : "normal");
+            gHomeMenuShowing = 1;
             for (int i = 0; i < 4; i++) {
                 WPADControlMotor(i, 0);
             }
-            HBMCreateSound((const char*)lbl_805600E4, lbl_805600E0, 0x19000);
+            HBMCreateSound((const char*)gHomeMenuSoundArchive, gHomeMenuSoundHeap, 0x19000);
             HBMInit();
             HBMSetAdjustFlag(fn_802EC4BC());
         }
     }
-    fn_802E2C20();
-    if (lbl_805600E8) {
+    GetMilliseconds();
+    if (gHomeMenuShowing) {
         for (int i = 0; i < 4; i++) {
-            lbl_80558898[i].kpad = fn_802E8668(i);
+            lbl_80558898[i].kpad = GetRemoteKpadStatus(i);
         }
         if (HBMCalc(lbl_80558898) >= 0) {
             UpdateWpadSettings();
             fn_802E7C40();
-            fn_802E5438();
-            fn_802E30C8("homebtn: leaving home menu");
-            fn_802E30C8("Select Btn:%d", HBMGetSelectBtnNum());
-            fn_802E30C8("Reassigned:%d", HBMIsReassignedControllers());
+            SpuResetRemoteVolumes();
+            DebugPrint("homebtn: leaving home menu");
+            DebugPrint("Select Btn:%d", HBMGetSelectBtnNum());
+            DebugPrint("Reassigned:%d", HBMIsReassignedControllers());
             switch (HBMGetSelectBtnNum()) {
             case 1:
-                fn_802E30C8("homebtn: return to console menu");
-                fn_802E2E38(1);
+                DebugPrint("homebtn: return to console menu");
+                ResetSystem(1);
                 break;
             case 2:
-                fn_802E30C8("homebtn: resetting");
-                fn_802E2E38(0);
+                DebugPrint("homebtn: resetting");
+                ResetSystem(0);
                 break;
             }
             HBMDeleteSound();
-            lbl_805600E8 = 0;
+            gHomeMenuShowing = 0;
         }
-        if (lbl_805600E8) {
+        if (gHomeMenuShowing) {
             HBMUpdateSound();
         }
     }
 }
 
 void Setup2DRenderState(void) {
-    if (!lbl_805600E8) {
+    if (!gHomeMenuShowing) {
         return;
     }
     GXClearVtxDesc();
@@ -287,7 +287,7 @@ void Setup2DRenderState(void) {
     GXSetVtxAttrFmt((GXVtxFmt)4, (GXAttr)11, (GXCompCnt)0, (GXCompType)1, 0);
     GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
     GXSetVtxDesc((GXAttr)11, (GXAttrType)1);
-    RenderMode* rm = (RenderMode*)fn_802D2D14();
+    RenderMode* rm = (RenderMode*)GetGxRenderMode();
     GXSetViewport(0.0f, 0.0f, rm->fbWidth, rm->efbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, rm->fbWidth, rm->efbHeight);
     GXSetNumChans(1);
@@ -305,27 +305,27 @@ void Setup2DRenderState(void) {
         C_MTXOrtho(m, 228.0f, -228.0f, -304.0f, 304.0f, 0.0f, 500.0f);
     }
     GXSetProjection(m, (GXProjectionType)1);
-    if (lbl_805600E8) {
+    if (gHomeMenuShowing) {
         HBMDraw();
     }
     fn_802D3360();
 }
 
 void fn_802ECBF8(void) {
-    if (!lbl_805600E8) {
+    if (!gHomeMenuShowing) {
         lbl_805600EA = 1;
     }
 }
 
-int fn_802ECC10(void) { return lbl_805600E8; }
+int IsHomeButtonActive(void) { return gHomeMenuShowing; }
 
 void fn_802ECC18(u8 idle) { lbl_805600E9 = idle; }
 
-void fn_802ECC20(void) {
+void DrawBlackFrame(void) {
     if (!LoadingFrame()) {
         fn_802CFCA0();
         fn_802D02F8(0xFF000000, 1);
-        fn_802D68C4(0, 0, 0, 0);
+        DrawColVtxTriangles(0, 0, 0, 0);
         HandleFrameSync();
         ResetGraphicsState();
     }
@@ -336,13 +336,13 @@ void fn_802ECC74(void) {
         return;
     }
     lbl_805600ED = 1;
-    if (lbl_805600EB) {
-        while (lbl_805600E8) {
-            fn_802ECC20();
+    if (gHomeButtonKernelIdle) {
+        while (gHomeMenuShowing) {
+            DrawBlackFrame();
             fn_80127464();
         }
-        fn_802ECC20();
-        lbl_805600EB = 0;
+        DrawBlackFrame();
+        gHomeButtonKernelIdle = 0;
     }
     lbl_805600ED = 0;
 }

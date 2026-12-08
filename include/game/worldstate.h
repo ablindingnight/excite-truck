@@ -58,7 +58,7 @@ struct WorldState {
     s32 f398;            // offset 0x398
     u8 pad39C[0x3A0 - 0x39C];
     u8 racers[8][0x38];  // offset 0x3A0
-    RaceProgress progress; // offset 0x560: the race progress (fn_801E7E3C)
+    RaceProgress progress; // offset 0x560: the race progress (GetRaceProgress)
     u8 pad574[0xDB0 - 0x574];
     s32 menuState;      // offset 0xDB0: tutorial menu gate            // offset 0xDB0
     f32 fDB4[75];        // offset 0xDB4

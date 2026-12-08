@@ -31,7 +31,7 @@ class CenterLine;
 
 extern "C" {
 f32 fn_80134E34(f32 dist);  // aidriver: the ideal-line look-ahead distance (a negative dist takes the default)
-ILPos fn_80136468(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
+ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 k);
 }
 
@@ -41,14 +41,14 @@ extern CamPose lbl_80499920;
 
 extern "C" {
 void EventUnInstallHandler(void* cb);
-void fn_801BFD34(u8* a, f32* b, u8* c);
-f32 fn_80129DC4(int stream, f32 lo, f32 hi);
-s32 fn_80129D90(int stream, s32 lo, s32 hi);
-int fn_80178CA4(void);
-void fn_80278288(void);
+void TransformPointByMtx(u8* a, f32* b, u8* c);
+f32 GetRandomFloatInRange(int stream, f32 lo, f32 hi);
+s32 RandomIntInRange(int stream, s32 lo, s32 hi);
+int GetPhysViewCount(void);
+void FreeCameraScript(void);
 void fn_802733F0(void);
 void ClearAudioHandle(void* p);
-void fn_801E9DC4(void* p);
+void ResetGroundHint(void* p);
 void fn_802735F4(int i, u8 b);
 int fn_802734F0(int mode);
 int fn_80267EE0(int mode);
@@ -57,7 +57,7 @@ struct CamShake;
 struct FunkyFov;
 void fn_80265E08(CamShake* s);
 void fn_80266150(FunkyFov* f);
-CamRec* fn_80267EE4(int i);
+CamRec* GetCameraRecord(int i);
 int fn_8026A554(s32* p);
 }
 
@@ -69,22 +69,22 @@ struct ShakeEntry {
 };
 
 extern f32 lbl_8055C4C0;
-extern f32 lbl_8055F47C;
+extern f32 gCameraFov;
 
 // A scratch 3x4 matrix.
 #include "game/mtx34.h"
 
 extern Mtx34 lbl_80499050;
-extern f32 lbl_8055E3C8;
+extern f32 gPhysicsTime;
 extern f32 lbl_8055C4E0;
 extern f32 lbl_8055C4E4;
 extern s32 lbl_8055C4E8;
 extern s32 lbl_8055C4EC;
-extern s32 lbl_8055CFF0;
-extern s32 lbl_8055CFF4;
+extern s32 gScreenWidth;
+extern s32 gScreenHeight;
 extern ShakeEntry lbl_804999A0[];
-extern GameSound* lbl_8055F490;
-extern u32 lbl_8055F494;
+extern GameSound* gCameraCheerSound;
+extern u32 gCrashVolumeHandle;
 extern s32 lbl_8055F4A0;
 extern s32 lbl_8055F4A4;
 extern u8 lbl_8055F4A8[8];
@@ -126,12 +126,12 @@ void fn_80265E08(CamShake* s) {
     s->last = 0;
 }
 
-void fn_80265E2C(void) {
+void InitializeShakeEntries(void) {
     ShakeEntry* e = lbl_804999A0;
     for (int i = 0; i < 100; i++) {
-        e->x = 0.017453292f * fn_80129DC4(6, -lbl_8055C4E0, lbl_8055C4E0);
-        e->y = 0.017453292f * fn_80129DC4(6, -lbl_8055C4E4, lbl_8055C4E4);
-        e->n = fn_80129D90(6, lbl_8055C4E8, lbl_8055C4EC);
+        e->x = 0.017453292f * GetRandomFloatInRange(6, -lbl_8055C4E0, lbl_8055C4E0);
+        e->y = 0.017453292f * GetRandomFloatInRange(6, -lbl_8055C4E4, lbl_8055C4E4);
+        e->n = RandomIntInRange(6, lbl_8055C4E8, lbl_8055C4EC);
         e++;
     }
 }
@@ -155,7 +155,7 @@ static inline f32 ShakeEase(f32 x) {
     return cubic * x * x - quadratic * x;
 }
 
-void fn_80265EC4(CamShake* s, s32 now, int paused) {
+void UpdateCamShake(CamShake* s, s32 now, int paused) {
     if (paused) {
         s->last = now;
         return;
@@ -441,13 +441,13 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
         f32 move = lbl_8055C4D8 * k;
         f32 turn = lbl_8055C4DC * k;
         if (lbl_8055F498) {
-            RVec3 j(fn_80129DC4(6, -move, move), fn_80129DC4(6, -move, move), fn_80129DC4(6, -move, move));
+            RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move));
             pose->pos.v[0] += j.x;
             pose->pos.v[1] += j.y;
             pose->pos.v[2] += j.z;
         }
         if (lbl_8055C4C8) {
-            RVec3 w(fn_80129DC4(6, -turn, turn), fn_80129DC4(6, -turn, turn), fn_80129DC4(6, -turn, turn));
+            RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
             ShakeMat rot;
             ShakeRot(&rot, w);
             ShakeMul((ShakeMat*)&pose->rot, (ShakeMat*)&pose->rot, &rot);
@@ -456,12 +456,12 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
 }
 
 void UpdateCameraPose(u8* p, const f32* w, f32 fov);
-int fn_801769F8(void);
+int IsPhysicsPaused(void);
 
 // Trackside camera aimed by a rotation vector, with the same pass-by rumble as UpdateCameraRumble.
 void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     UpdateCameraPose((u8*)c, w, fov);
-    if (fn_801769F8()) {
+    if (IsPhysicsPaused()) {
         return;
     }
     const f32* rp;
@@ -500,13 +500,13 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
         f32 move = lbl_8055C4D8 * k;
         f32 turn = lbl_8055C4DC * k;
         if (lbl_8055F498) {
-            RVec3 j(fn_80129DC4(6, -move, move), fn_80129DC4(6, -move, move), fn_80129DC4(6, -move, move));
+            RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move));
             c->pose.pos.v[0] += j.x;
             c->pose.pos.v[1] += j.y;
             c->pose.pos.v[2] += j.z;
         }
         if (lbl_8055C4C8) {
-            RVec3 w(fn_80129DC4(6, -turn, turn), fn_80129DC4(6, -turn, turn), fn_80129DC4(6, -turn, turn));
+            RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
             ShakeMat rot;
             ShakeRot(&rot, w);
             ShakeMul((ShakeMat*)&c->pose.rot, (ShakeMat*)&c->pose.rot, &rot);
@@ -515,25 +515,25 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
 }
 
 
-void fn_802670A0(CamView* p, int idx) {
-    int n = fn_80178CA4();
+void SetSplitScreenView(CamView* p, int idx) {
+    int n = GetPhysViewCount();
     int cols = (n > 1) + 1;
     int rows = (n + cols - 1) / cols;
-    int w = lbl_8055CFF0 / cols;
-    int h = lbl_8055CFF4 / rows;
+    int w = gScreenWidth / cols;
+    int h = gScreenHeight / rows;
     p->w = w;
     p->h = h;
     p->x = w * (idx / rows);
     p->y = h * (idx % rows);
 }
 
-void fn_80267130(CamView* p) {
+void SetViewClipPlanes(CamView* p) {
     f32 t = (p->fov - 0.3926991f) / 0.7853981f;
     f32 c = (1.0f < t) ? 1.0f : t;
     c = (c > 0.0f) ? c : 0.0f;
     f32 k = -2.5f;
     p->nearZ = 3.0f + c * k;
-    p->farZ = lbl_8055F484 * (fn_80178CA4() == 1 ? 1.0f : 0.8f);
+    p->farZ = lbl_8055F484 * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
 }
 
 // KFrame: common.h's PlainValMatrix.
@@ -553,8 +553,8 @@ static inline void KMulVec(ValVec3* out, const ValVec3* in, const PlainValMatrix
     }
 }
 
-f32 fn_801EA0E8(f32 x, f32 z);  // ground height
-extern f32 lbl_8055D020;        // aspect
+f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
+extern f32 gWidescreenScale;        // aspect
 
 // Keeps the camera's near plane above the ground: lifts it by the deepest corner (not in modes 17/21).
 void AdjustCameraNearPlane(CamView* p) {
@@ -562,7 +562,7 @@ void AdjustCameraNearPlane(CamView* p) {
     ValVec3 w;
     f32 nearZ = p->nearZ;
     f32 s = nearZ * p->tanHalf;
-    f32 hx = s / lbl_8055D020;
+    f32 hx = s / gWidescreenScale;
     f32 hy = ((f32)p->h * s) / (f32)p->w;
     f32 lift = 0.0f;
     for (int i = 0; i < 4; i++) {
@@ -575,7 +575,7 @@ void AdjustCameraNearPlane(CamView* p) {
         w.x += p->pos.v[0];
         w.y += p->pos.v[1];
         w.z += p->pos.v[2];
-        f32 d = fn_801EA0E8(w.x, w.z) - w.y;
+        f32 d = GetGroundHeightNoHint(w.x, w.z) - w.y;
         lift = lift > d ? lift : d;
     }
     if (p->modeB != 0x11 && p->modeB != 0x15) {
@@ -592,7 +592,7 @@ void InitializeCameraStructures(void);
 void fn_80273354(void);
 void fn_8027045C(void);
 u32 AllocateVolumeHandle(const char* name);  // mixer volume handle
-GameSound* fn_80207848(const char* file, int flags);  // load a sound
+GameSound* CreateSound2D(const char* file, int flags);  // load a sound
 void RegisterEventHandler(void* handler, int type);
 int fn_8026A554(s32* p);
 
@@ -686,15 +686,15 @@ void InitializeCameraManager(int /* nViews */) {
     InitializeScriptNodeVariables();
     fn_80273354();
     fn_8027045C();
-    lbl_8055F494 = AllocateVolumeHandle("crash_vol");
-    lbl_8055F490 = fn_80207848("cheer3.sfx", 0);
+    gCrashVolumeHandle = AllocateVolumeHandle("crash_vol");
+    gCameraCheerSound = CreateSound2D("cheer3.sfx", 0);
     RegisterEventHandler((void*)fn_8026A554, 13);
     InitializeCameraStructures();
 }
 
 void fn_802733C8(void);
 int fn_801796B4(void);
-void fn_80276BE4(u8* pose, u8* fov);
+void GetCurrentNamedCamPose(u8* pose, u8* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
 void fn_80270484(void);
 void fn_80268B94(s32 v);
@@ -744,9 +744,9 @@ void InitializeCameraStructures(void) {
             id.pos.v[0] = 0.0f;
             id.pos.v[1] = 0.0f;
             id.pos.v[2] = 0.0f;
-            fn_80276BE4((u8*)&c->saved, (u8*)&c->f1D4);
+            GetCurrentNamedCamPose((u8*)&c->saved, (u8*)&c->f1D4);
         }
-        fn_801E9DC4((u8*)&c->h1EC);
+        ResetGroundHint((u8*)&c->h1EC);
         c->prev.pose.rot.m[0] = 1.0f;
         c->prev.pose.rot.m[1] = 0.0f;
         c->prev.pose.rot.m[2] = 0.0f;
@@ -765,8 +765,8 @@ void InitializeCameraStructures(void) {
     }
     lbl_8055F488 = 0;
     lbl_8055F48C = -999.0f;
-    SetVolumeClamped(lbl_8055F494, 1.0f);
-    fn_80265E2C();
+    SetVolumeClamped(gCrashVolumeHandle, 1.0f);
+    InitializeShakeEntries();
     fn_80268B94(0);
     fn_80270484();
     f32* q = lbl_80499980;
@@ -778,18 +778,18 @@ void InitializeCameraStructures(void) {
 
 void CleanupCameraManager(void) {
     EventUnInstallHandler((void*)fn_8026A554);
-    fn_80278288();
+    FreeCameraScript();
     fn_802733F0();
-    if (lbl_8055F490) {
-        delete lbl_8055F490;
-        lbl_8055F490 = 0;
+    if (gCameraCheerSound) {
+        delete gCameraCheerSound;
+        gCameraCheerSound = 0;
     }
-    ClearAudioHandle(&lbl_8055F494);
+    ClearAudioHandle(&gCrashVolumeHandle);
 }
 
-CamPose* fn_802678C0(int i) { return &fn_80267EE4(i)->pose; }
+CamPose* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 
-CamRec* fn_802678E4(int i) { return fn_80267EE4(i); }
+CamRec* fn_802678E4(int i) { return GetCameraRecord(i); }
 
 // What the sound listener follows: the target car and this camera's pose.
 struct ListenerRef {
@@ -799,18 +799,18 @@ struct ListenerRef {
 };
 
 void fn_8020655C(const ListenerRef& l, int i);
-int fn_801C5B68(CamView* view, int idx);
-void fn_8026B768(int target, int idx);
-int fn_8026B734(int target, f32* out);
-CarBody* fn_8017960C(int car);
-int fn_801769F8(void);
+int ApplyInterludeCamera(CamView* view, int idx);
+void SelectJumpCam(int target, int idx);
+int GetJumpCamBlend(int target, f32* out);
+CarBody* GetRaceCarRec(int car);
+int IsPhysicsPaused(void);
 f32 fn_801B8950(int car);
 double tan(double x);
 double fabs(double x);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
-extern s32 lbl_8055E3C4;  // frame counter
-extern f32 lbl_8055E460;  // tick alpha
+extern s32 gPhysicsFrame;  // frame counter
+extern f32 gPhysicsTickAlpha;  // tick alpha
 extern u8 lbl_8055F480;
 
 // Blends two camera poses float by float, like the LerpMtx helpers other files have. Name unproven.
@@ -828,8 +828,8 @@ static inline void LerpPose(CamPose* out, const CamPose* a, const CamPose* b, f3
 /* Helper name unproven */
 static inline f32 CameraRumble(CamRec* c) {
     f32 r;
-    if (!fn_801769F8()) {
-        if (fn_8026B734(c->target, &r)) {
+    if (!IsPhysicsPaused()) {
+        if (GetJumpCamBlend(c->target, &r)) {
             return r;
         }
         int m = c->mode;
@@ -848,17 +848,17 @@ static inline f32 CameraRumble(CamRec* c) {
 // Per-frame camera update for player idx: run the current camera type, blend from last frame's pose by the
 // tick alpha, and fill the view (pose, fov, rumble, flags). The shake levels decay unless paused.
 void UpdateCameraTracking(CamView* view, int idx) {
-    fn_802670A0(view, idx);
-    if (fn_801C5B68(view, idx)) {
-        fn_80267130(view);
+    SetSplitScreenView(view, idx);
+    if (ApplyInterludeCamera(view, idx)) {
+        SetViewClipPlanes(view);
         return;
     }
-    CamRec* c = fn_80267EE4(idx);
+    CamRec* c = GetCameraRecord(idx);
     c->f1A0 = -1.0f;
-    fn_8026B768(c->target, idx);
-    if (lbl_8055E3C4 != c->lastFrame) {
+    SelectJumpCam(c->target, idx);
+    if (gPhysicsFrame != c->lastFrame) {
         c->lastPose = c->pose;
-        c->lastFrame = lbl_8055E3C4;
+        c->lastFrame = gPhysicsFrame;
     }
     if (c->nextMode < 0 || c->nextMode >= 0x22) {
         c->nextMode = 4;
@@ -868,7 +868,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     c->target = c->nextTarget;
     c->mode = c->nextMode;
     c->fov = 1.701696f;
-    c->car = fn_8017960C(c->target);
+    c->car = GetRaceCarRec(c->target);
     f32 pos[3];
     pos[0] = c->pose.pos.v[0];
     pos[1] = c->pose.pos.v[1];
@@ -889,7 +889,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     fn_8020655C(l, idx);
     if (c->mode != 0x11) {
         CamPose blend;
-        LerpPose(&blend, &c->lastPose, &c->pose, lbl_8055E460);
+        LerpPose(&blend, &c->lastPose, &c->pose, gPhysicsTickAlpha);
         *(CamPose*)view = blend;
     } else {
         *(CamPose*)view = c->pose;
@@ -911,20 +911,20 @@ void UpdateCameraTracking(CamView* view, int idx) {
     } else {
         view->carId = c->car->hint[0];
     }
-    if (!fn_801769F8()) {
+    if (!IsPhysicsPaused()) {
         for (int i = 0; i < 8; i++) {
             f32 v = lbl_80499980[i] - 0.016683351f;
             lbl_80499980[i] = (0.0f > v) ? 0.0f : v;
         }
     }
-    fn_80267130(view);
+    SetViewClipPlanes(view);
     AdjustCameraNearPlane(view);
 }
 
-void fn_80267E40(u32 id, f32 strength) {
-    f32 now = lbl_8055E3C8;
+void SetCameraShake(u32 id, f32 strength) {
+    f32 now = gPhysicsTime;
     for (int i = 0; i < 4; i++) {
-        CamRec* c = fn_80267EE4(i);
+        CamRec* c = GetCameraRecord(i);
         if ((u32)c->car == id && strength > c->f154 * (1.0f - (now - c->f158) / 0.5f)) {
             c->f158 = now;
             c->f154 = strength;
@@ -935,26 +935,26 @@ void fn_80267E40(u32 id, f32 strength) {
 
 int fn_80267EE0(int mode) { return fn_802734F0(mode); }
 
-CamRec* fn_80267EE4(int i) { return &lbl_80499080[i]; }
+CamRec* GetCameraRecord(int i) { return &lbl_80499080[i]; }
 
 }  // extern "C"
-int fn_8000D75C(void);
+int IsEscapeMenuActive(void);
 extern "C" {
-u32 fn_802E2C20(void);
-void fn_801769EC(void);
+u32 GetMilliseconds(void);
+void ResumePhysics(void);
 void ApplyEulerAngles(CamMat3* out, const f32* euler);
 extern f32 lbl_8055F48C;        // crash start time
 
 // Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
 // other way) and swing the camera once round a pivot ahead of it; then restore the volume and resume.
 void HandleCrashCameraEffect(CamRec* c) {
-    f32 t = 0.001f * (f32)(s32)fn_802E2C20() - lbl_8055F48C;
+    f32 t = 0.001f * (f32)(s32)GetMilliseconds() - lbl_8055F48C;
     if (t > 3.0f) {
         lbl_8055F488 = 0;
         lbl_8055F48C = -999.0f;
-        SetVolumeClamped(lbl_8055F494, 1.0f);
-        if (!fn_8000D75C()) {
-            fn_801769EC();
+        SetVolumeClamped(gCrashVolumeHandle, 1.0f);
+        if (!IsEscapeMenuActive()) {
+            ResumePhysics();
         }
         return;
     }
@@ -969,8 +969,8 @@ void HandleCrashCameraEffect(CamRec* c) {
         f32 fadeOut = (t - 2.5f) / 0.5f;
         vol = LerpT(fadeOut, 0.0f, 1.0f);
     }
-    SetVolumeClamped(lbl_8055F494, vol);
-    lbl_8055F490->SetVolume(1.0f - vol);
+    SetVolumeClamped(gCrashVolumeHandle, vol);
+    gCameraCheerSound->SetVolume(1.0f - vol);
     f32 ease = ShakeEase(u);
     ang = DegToRad(LerpT(ease, 0.0f, 360.0f));
     CamPose cam;
@@ -1008,13 +1008,13 @@ void fn_802682B0(CamRec* c) {
             lbl_80499050.m[i][3] = 0.0f;
         }
     }
-    fn_801BFD34((u8*)&c->pose.pos, &lbl_80499050.m[2][1], (u8*)&c->carFrame);
+    TransformPointByMtx((u8*)&c->pose.pos, &lbl_80499050.m[2][1], (u8*)&c->carFrame);
     Mat3Mul((Mat3*)&c->pose, (Mat3*)&lbl_80499050, (Mat3*)&c->carFrame);
-    c->fov = lbl_8055F47C;
+    c->fov = gCameraFov;
 }
 
 void fn_8026E850(f32* pos, const f32* target, u8* cam, const f32* up);
-int fn_801E9E78(void* ground, ValVec3* p, ValVec3* n, s32* hit);
+int GetGroundAt(void* ground, ValVec3* p, ValVec3* n, s32* hit);
 extern f32 lbl_8055C4F0;  // mount blend time (aim, up, fov)
 extern f32 lbl_8055C4F4;  // mount blend time (position)
 
@@ -1030,13 +1030,13 @@ struct CamMount {
 
 ModuleTag lbl_8055F470;
 UnkStaticFFFF lbl_8055F478;
-f32 lbl_8055F47C = DegToRad(82.5f);  // default field of view
+f32 gCameraFov = DegToRad(82.5f);  // default field of view
 u8 lbl_8055F480;
 f32 lbl_8055F484;
 u8 lbl_8055F488;
 f32 lbl_8055F48C;
-GameSound* lbl_8055F490;
-u32 lbl_8055F494;
+GameSound* gCameraCheerSound;
+u32 gCrashVolumeHandle;
 u8 lbl_8055F498;
 Mtx34 lbl_80499050;
 CamRec lbl_80499080[4];
@@ -1076,7 +1076,7 @@ static inline void SetM3(f32* o, f32 x, f32 y, f32 z) {
 }
 
 
-void fn_80268358(CamRec* c) {
+void UpdateIdealLineCamera(CamRec* c) {
     RVec3 mv[4] = {RVec3(lbl_803467E8[lbl_8055F4A0].off[0], lbl_803467E8[lbl_8055F4A0].off[1], lbl_803467E8[lbl_8055F4A0].off[2]), RVec3(lbl_803467E8[lbl_8055F4A0].look[0], lbl_803467E8[lbl_8055F4A0].look[1], lbl_803467E8[lbl_8055F4A0].look[2]), RVec3(lbl_803467E8[lbl_8055F4A4].off[0], lbl_803467E8[lbl_8055F4A4].off[1], lbl_803467E8[lbl_8055F4A4].off[2]), RVec3(lbl_803467E8[lbl_8055F4A4].look[0], lbl_803467E8[lbl_8055F4A4].look[1], lbl_803467E8[lbl_8055F4A4].look[2])};
     f32 (*m)[6] = (f32(*)[6])mv;
     MountView out[2];
@@ -1118,7 +1118,7 @@ void fn_80268358(CamRec* c) {
             v.z = xz.z;
             ValVec3 n;
             hit = 0;
-            fn_801E9E78(&lbl_8055F4A8, &v, &n, &hit);
+            GetGroundAt(&lbl_8055F4A8, &v, &n, &hit);
             r = &fr[j];
             SetM3(&r->basis[2].x, f.dir.x, 0.0f, f.dir.y);
             PSVECNormalize((const Vec*)&r->basis[2].x, (Vec*)&r->basis[2].x);
@@ -1158,7 +1158,7 @@ void fn_80268358(CamRec* c) {
             }
         }
     }
-    t = lbl_8055E3C8 - c->mount.start;
+    t = gPhysicsTime - c->mount.start;
     f32 ka;
     ka = lbl_803467E8[lbl_8055F4A0].on ? ShakeEase(t / lbl_8055C4F0) : t / lbl_8055C4F0;
     f32 kb;
@@ -1176,7 +1176,7 @@ void fn_80268358(CamRec* c) {
 void fn_80268B94(s32 v) {
     lbl_8055F4A0 = v;
     lbl_8055F4A4 = v;
-    fn_801E9DC4(&lbl_8055F4A8);
+    ResetGroundHint(&lbl_8055F4A8);
 }
 
 // Mode set as a bit mask over modes 4..23 (the original tests a mask, not a switch).
@@ -1194,7 +1194,7 @@ int fn_80268BA4(int mode) {
 double sqrt(double x);
 double sin(double x);
 double cos(double x);
-void fn_801EA140(f32* pos);  // drop onto the ground
+void SnapToGround(f32* pos);  // drop onto the ground
 
 struct CamPt {
     f32 x, y;
@@ -1232,7 +1232,7 @@ void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 angle
     rec->pos.v[1] = 0.0f;
     rec->pos.v[0] = pt.x;
     rec->pos.v[2] = pt.y;
-    fn_801EA140(rec->pos.v);
+    SnapToGround(rec->pos.v);
     px = d.x;
     rec->pos.v[1] += 2.0f;
     c = (f32)cos(angle);
@@ -1255,7 +1255,7 @@ void fn_80268D94(void) {
 
 void UpdateIdealFollower(void) {
     IdealFollower f(0, 0);
-    ILPos pos = fn_80136468(&f, fn_80134E34(-1.0f));
+    ILPos pos = ConvertMetersToIdealLinePos(&f, fn_80134E34(-1.0f));
     if (!pos.seg) {
         pos.seg = f.line->points;
     }
@@ -1267,13 +1267,13 @@ void UpdateIdealFollower(void) {
 // PROVISIONAL: shared per-axis sine/jitter workspace ownership and lifetime are inferred.
 static inline f32 ShakeAxisOwned(f32& sample, f32 amp, f32 phase, f32 twoPi) {
     sample = (f32)sin(phase * twoPi);
-    f32 r = fn_80129DC4(0, -0.05235988f, 0.05235988f);
+    f32 r = GetRandomFloatInRange(0, -0.05235988f, 0.05235988f);
     return amp * (r + Mul(sample, 0.12217305f));
 }
 
 static inline f32 ShakeAxis(f32 amp, f32 phase, f32 twoPi) {
     f32 s = (f32)sin(phase * twoPi);
-    f32 r = fn_80129DC4(0, -0.05235988f, 0.05235988f);
+    f32 r = GetRandomFloatInRange(0, -0.05235988f, 0.05235988f);
     return amp * (r + Mul(s, 0.12217305f));
 }
 
@@ -1281,14 +1281,14 @@ static inline f32 ShakeAxis(f32 amp, f32 phase, f32 twoPi) {
 // (a sine wave per axis plus jitter), easing out with the time since the hit.
 void UpdateChaseCameraShake(CamRec* c, int idx) {
     f32 t, amp, twoPi;
-    if (!fn_8026B0C0(idx) && !fn_801769F8()) {
+    if (!fn_8026B0C0(idx) && !IsPhysicsPaused()) {
         bool chase = false;
         int m = c->mode;
         if ((m >= 0 && m < 10) || m == 0xE) {
             chase = true;
         }
         if (chase) {
-            t = lbl_8055E3C8 - c->f158;
+            t = gPhysicsTime - c->f158;
             if (t < 0.5f) {
                 amp = c->f154 * ShakeEase((0.5f - t) / 0.5f);
                 if (amp > 0.05f) {
@@ -1305,7 +1305,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
     }
 }
 
-void fn_802733F4(CamRec* c);
+void AdvanceCameraCycle(CamRec* c);
 void CalculateCameraPoseFromCar(CamRec* c);
 void fn_8027445C(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
@@ -1314,21 +1314,21 @@ int fn_8026A698(CamRec* c, int idx);
 void UpdateCameraFrameFromCar(CamRec* c);
 void InterpolateCameraAnimation(CamRec* c);
 void UpdateChaseCameraView(CamRec* c);
-void fn_80274660(int type, CamRec* c);
+void UpdateOverheadCamera(int type, CamRec* c);
 void fn_8026DAA8(CamRec* c);
-void fn_80275FC0(CamRec* c);
+void RestoreSavedCameraPose(CamRec* c);
 void fn_80276044(CamRec* c);
 void fn_80276054(CamRec* c);
-u32 fn_801769A8(void);
+u32 GetPhysicsFlags(void);
 void fn_80273490(int type, CamRec* c);
 void camera_car(CamRec* c, int which);
-void fn_80275B9C(CamRec* rec, f32 a, f32 b, f32 c);
+void OrbitCameraAroundCar(CamRec* rec, f32 a, f32 b, f32 c);
 void CalculateNamedCameraBlend(CamRec* c, int idx);
-void fn_80278360(CamRec* c);
+void PushScriptCamNode(CamRec* c);
 void fn_802E317C(const char* fmt, ...);
 int fn_80268BA4(int mode);
 void fn_802682B0(CamRec* c);
-void fn_80268358(CamRec* c);
+void UpdateIdealLineCamera(CamRec* c);
 extern f32 lbl_8055C4B0;
 
 // Camera rumble target for a car speed: rumble per speed, capped at 1.
@@ -1358,19 +1358,19 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     if (c->mode != c->w4 && !(c->mode == 4 && c->w4 == 0x19) && !(c->w4 == 4 && c->mode == 0x19)) {
         c->b138 = 1;
     }
-    fn_802733F4(c);
+    AdvanceCameraCycle(c);
     if (c->lastCar != c->car) {
         c->b139 = 1;
         c->lastCar = c->car;
         c->b138 = 1;
     }
     if (c->b138) {
-        fn_801E9DC4(&c->h1EC);
+        ResetGroundHint(&c->h1EC);
     }
     c->eye.v[0] = c->carFrame.pos.v[0];
     c->eye.v[1] = c->carFrame.pos.v[1];
     c->eye.v[2] = c->carFrame.pos.v[2];
-    if (!fn_801769F8()) {
+    if (!IsPhysicsPaused()) {
         f32 r = RumbleForSpeed(c->car->speed);
         if (!c->b138 && !c->b139) {
             c->f13C = c->f13C + 0.05f * (r - c->f13C);
@@ -1411,7 +1411,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             break;
         case 0xA:
         case 0x10:
-            fn_80274660(c->mode, c);
+            UpdateOverheadCamera(c->mode, c);
             break;
         case 0x11:
             fn_8026DAA8(c);
@@ -1423,7 +1423,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             break;
         case 0x15:
         {
-            fn_80275FC0(c);
+            RestoreSavedCameraPose(c);
             f32 zero = 0.0f;
             c->vel.v[0] = zero;
             c->vel.v[1] = zero;
@@ -1439,8 +1439,8 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             fn_80276054(c);
             break;
         case 0x18:
-            if ((fn_801769A8() >> 8) & 1) {
-                fn_80268358(c);
+            if ((GetPhysicsFlags() >> 8) & 1) {
+                UpdateIdealLineCamera(c);
             } else {
                 fn_8027445C(c);
             }
@@ -1468,7 +1468,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             c->pose = lbl_80499950;
             break;
         case 0x1A:
-            fn_80275B9C(c, 8.0f, 1.6f, 0.9f);
+            OrbitCameraAroundCar(c, 8.0f, 1.6f, 0.9f);
             break;
         case 0x1E:
         {
@@ -1476,14 +1476,14 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             f32 speed = AddScaledF(4.0f, -3.0f, t);
             f32 height = AddScaledF(300.0f, -295.0f, t);
             f32 radius = AddScaledF(20.0f, -15.0f, t);
-            fn_80275B9C(c, radius, height, speed);
+            OrbitCameraAroundCar(c, radius, height, speed);
             break;
         }
         case 0x1B:
             fn_802704D4(7, c);
             break;
         case 0x1C:
-            fn_80275B9C(c, 9.0f, 2.6f, 0.9f);
+            OrbitCameraAroundCar(c, 9.0f, 2.6f, 0.9f);
             break;
         case 0x1D:
             fn_802704D4(7, c);
@@ -1496,12 +1496,12 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             break;
         }
     }
-    fn_80278360(c);
+    PushScriptCamNode(c);
     c->w4 = c->mode;
     c->f194 = c->fov;
     if (fn_80268BA4(c->mode) && !c->b138 && !c->b139) {
         f32 w;
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         f32 scale = 0.0014f * lbl_8055C4B0;
         f32 k = (c->prev.start - now) / ((now - 0.25f) - now);
         k = (1.0f < k) ? 1.0f : k;
@@ -1529,7 +1529,7 @@ void CalculateCameraPoseFromCar(CamRec* c);
 void fn_8027445C(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
 void fn_802704D4(int type, CamRec* c);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
 // returns the pose and fov, leaving the live camera alone.
@@ -1554,7 +1554,7 @@ void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
         break;
     case 0xB:
     case 0x11:
-        fn_802E30C8("Physcam: get_camera_frame: Unsupported camera to live transition to %d", type);
+        DebugPrint("Physcam: get_camera_frame: Unsupported camera to live transition to %d", type);
         break;
     }
     *pose = c.pose;
@@ -1562,11 +1562,11 @@ void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
 }
 
 void SetCameraNextMode(s32 a, int i, u8 b) {
-    fn_80267EE4(i)->nextMode = a;
+    GetCameraRecord(i)->nextMode = a;
     fn_802735F4(i, b);
 }
 
-void fn_8026A248(s32 a, int i) { fn_80267EE4(i)->nextTarget = a; }
+void SetCameraNextTarget(s32 a, int i) { GetCameraRecord(i)->nextTarget = a; }
 
 s32 fn_8026A27C(int i) {
     s32 v = lbl_80499E50[i];
@@ -1586,9 +1586,9 @@ void fn_8026A2CC(const CamPose* s, int i, f32 v) {
     e->f1D4 = v;
 }
 
-u32 fn_8026A344(int i) { return fn_80267EE4(i)->target; }
+u32 GetCameraTarget(int i) { return GetCameraRecord(i)->target; }
 
-u32 fn_8026A368(int i) { return fn_80267EE4(i)->mode; }
+u32 GetCameraMode(int i) { return GetCameraRecord(i)->mode; }
 
 int fn_8026A38C(void) { return lbl_8055F488; }
 
@@ -1596,7 +1596,7 @@ int fn_8026A38C(void) { return lbl_8055F488; }
 // Starts a camera transition for the camera following `car`.
 void StartCameraTransition(CarBody* car) {
     for (int i = 0; i < 4; i++) {
-        CamRec* c = fn_80267EE4(i);
+        CamRec* c = GetCameraRecord(i);
         if (c->car == car) {
             c->b139 = 1;
             c->b138 = 1;
@@ -1605,7 +1605,7 @@ void StartCameraTransition(CarBody* car) {
             c->f158 = 0.0f;
             c->prev.pose = c->pose;
             c->prev.fov = c->fov;
-            c->prev.start = lbl_8055E3C8;
+            c->prev.start = gPhysicsTime;
             return;
         }
     }
@@ -1613,7 +1613,7 @@ void StartCameraTransition(CarBody* car) {
 
 void fn_8026A49C(int idx, int type, CamPose* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
 
-void fn_8026A4A0(int i, CamPose* out, f32* fov) {
+void GetCameraPoseAndFov(int i, CamPose* out, f32* fov) {
     CamRec* e = &lbl_80499080[i];
     out->rot = e->pose.rot;
     out->pos = e->pose.pos;
@@ -1629,7 +1629,7 @@ f32 fn_8026A520(int i) {
     return 0.0f;
 }
 
-void fn_8026A54C(f32 v) { lbl_8055F484 = v; }
+void SetCameraFarPlane(f32 v) { lbl_8055F484 = v; }
 
 int fn_8026A554(s32* p) {
     s32 i = *p;

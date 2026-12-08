@@ -389,7 +389,7 @@ extern void *lbl_8055DEFC;
 extern void ***lbl_80559948;
 extern u32 *lbl_8055994C;
 extern void fn_80127F70(void);
-extern void fn_80127F94(void);
+extern void UpdateBackgroundTasksIfDue(void);
 extern s32 BinkFileIdle(DVDFileInfo *);
 extern s32 OSDisableInterrupts(void);
 extern s32 OSEnableInterrupts(void);
@@ -399,9 +399,9 @@ extern int DVDReadAsyncPrio(DVDFileInfo *, void *, s32, s32, DVDAsyncCallback, s
 extern int DVDClose(DVDFileInfo *);
 extern s32 DVDConvertPathToEntrynum(const char *);
 extern int DVDFastOpen(s32, DVDFileInfo *);
-void fn_80127440(void);
-extern void fn_80127398(s32);
-extern void fn_802E300C(s32);
+void UpdateSystem(void);
+extern void RunCallbackList(s32);
+extern void PlatExitProcess(s32);
 typedef struct CallbackList {
     s32 count;
     void (*fns[4])(void);

@@ -8,18 +8,18 @@
 #include "game/strcopy.h"
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
-const char* fn_80131234(const char* key);  // localize
-s32 fn_80232578(const char* name);         // load font
-void fn_802328D4(s32 font);
+void DebugPrint(const char* fmt, ...);  // debug print
+const char* GetLocalizedString(const char* key);  // localize
+s32 gTextGetFont(const char* name);         // load font
+void ReleaseGTextFont(s32 font);
 void* gxGetImage(const char* name);  // load image
-void fn_802C519C(void* img);
+void ReleaseImage(void* img);
 f32 CalculateTextWidth(s32 font, const char* text, f32 scale);
 void CalculateScreenPosition(f32* x, f32* y, int lx, int ly);
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
-void fn_80230F78(u8* flash, f32* t, u32* color, int a);
+void GetUIPulseGlow(u8* flash, f32* t, u32* color, int a);
 void DrawColoredText(const char* text, s32 font, f32 x, f32 y, u32 color, int align, f32 scale, f32 a, f32 b);
-void fn_80230E90(int a);
+void UpdateUIPulse(int a);
 f32 CalculateTimeDelta(void);  // seconds
 void fn_80221E7C(void* state);
 }
@@ -34,9 +34,9 @@ struct KeyDef {
     int type;  // 1 character, 2 space, 3 caps, 4 backspace, 5 done
 };
 
-// DUMP_DATA lbl_803428B0 {cstr,s32,s32} group=16
-KeyDef lbl_803428B0[5][16] = {
-#include "dumpdata/lbl_803428B0.inc"
+// DUMP_DATA gKeyboardKeys {cstr,s32,s32} group=16
+KeyDef gKeyboardKeys[5][16] = {
+#include "dumpdata/gKeyboardKeys.inc"
 };
 
 int lbl_8055BE0C = -1;  // the column remembered when moving between rows
@@ -57,7 +57,7 @@ extern const u32 lbl_8055F214 = MakeILPos(0xFFFF, 0);
 extern "C" {
 
 int CountKeyboardEntries(int row) {
-    KeyDef* k = lbl_803428B0[row];
+    KeyDef* k = gKeyboardKeys[row];
     int n = 0;
     for (int i = 0; i < 16; i++) {
         if (k[i].label == NULL) {
@@ -69,7 +69,7 @@ int CountKeyboardEntries(int row) {
 }
 
 int CalculateKeyXPosition(int col, int row) {
-    KeyDef* k = lbl_803428B0[row];
+    KeyDef* k = gKeyboardKeys[row];
     int x = 0;
     for (int i = 0; i < col; i++) {
         x += k[i].width;
@@ -78,7 +78,7 @@ int CalculateKeyXPosition(int col, int row) {
 }
 
 int FindKeyIndexFromXPosition(int x, int row) {
-    KeyDef* k = lbl_803428B0[row];
+    KeyDef* k = gKeyboardKeys[row];
     int start = 0;
     int last = 0;
     for (int i = 0; i < 16; i++) {
@@ -94,7 +94,7 @@ int FindKeyIndexFromXPosition(int x, int row) {
     return last;
 }
 
-int fn_80243710(int col, int row) {
+int IsKeyboardColumnValid(int col, int row) {
     return col >= 0 && col <= CountKeyboardEntries(row);
 }
 
@@ -111,7 +111,7 @@ int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
         int pos = CalculateKeyXPosition(*col, oldRow);
         pos = FindKeyIndexFromXPosition(pos, *row);
         if (CountKeyboardEntries(oldRow) != CountKeyboardEntries(*row)) {
-            if (fn_80243710(lbl_8055BE0C, *row) && *col == lbl_8055BE10) {
+            if (IsKeyboardColumnValid(lbl_8055BE0C, *row) && *col == lbl_8055BE10) {
                 pos = lbl_8055BE0C;
                 lbl_8055BE0C = lbl_8055BE10;
                 lbl_8055BE10 = pos;
@@ -137,7 +137,7 @@ int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
         lbl_8055BE10 = -1;
     }
     if (oldCol != *col || oldRow != *row) {
-        fn_80230E90(0);
+        UpdateUIPulse(0);
         return 1;
     }
     return 0;
@@ -171,29 +171,29 @@ NameChooser::NameChooser(char* buf, int max) {
 }
 
 void NameChooser::Enter(void) {
-    font = fn_80232578("uifnt_o.gtx");
+    font = gTextGetFont("uifnt_o.gtx");
     box = gxGetImage("namebox.img");
     if (box == NULL) {
-        fn_802E30C8("mname: Error getting selector box");
+        DebugPrint("mname: Error getting selector box");
     }
     AppendUnderscoreIfNeeded(buf, max);
     for (int r = 0; r < 5; r++) {
         for (int i = 0; i < CountKeyboardEntries(r); i++) {
-            KeyDef* k = &lbl_803428B0[r][i];
+            KeyDef* k = &gKeyboardKeys[r][i];
             switch (k->type) {
             case 3:
                 if (k->label == NULL || strlen(k->label) < 1) {
-                    k->label = fn_80131234("NameEntry:CAPS");
+                    k->label = GetLocalizedString("NameEntry:CAPS");
                 }
                 break;
             case 2:
                 if (k->label == NULL || strlen(k->label) < 1) {
-                    k->label = fn_80131234("NameEntry:SPACE");
+                    k->label = GetLocalizedString("NameEntry:SPACE");
                 }
                 break;
             case 5:
                 if (k->label == NULL || strlen(k->label) < 1) {
-                    k->label = fn_80131234("NameEntry:DONE");
+                    k->label = GetLocalizedString("NameEntry:DONE");
                 }
                 break;
             }
@@ -203,9 +203,9 @@ void NameChooser::Enter(void) {
 
 void NameChooser::Exit(void) {
     RemoveTrailingUnderscore(buf);
-    fn_802C519C(box);
+    ReleaseImage(box);
     box = NULL;
-    fn_802328D4(font);
+    ReleaseGTextFont(font);
     font = 0;
 }
 
@@ -224,7 +224,7 @@ void NameChooser::Draw(void) {
     f32 py;
     CalculateScreenPosition(&px, &py, x, y);
     for (pass = 0; pass < 2; pass++) {
-        rowp = lbl_803428B0[0];
+        rowp = gKeyboardKeys[0];
         for (r = 0; r < 5; r++, rowp += 16) {
             k = rowp;
             f32 ky;
@@ -251,7 +251,7 @@ void NameChooser::Draw(void) {
                     u32 box;
                     if (sel) {
                         u32 c2 = 0;
-                        fn_80230F78(&flash, &t, &c2, 0);
+                        GetUIPulseGlow(&flash, &t, &c2, 0);
                         color = c2;
                         box = 0xFFC34C05;
                     } else if (k->type == 1) {
@@ -304,7 +304,7 @@ void NameChooser::Draw(void) {
 
 void NameChooser::Accept(void) {
     CalculateTextWidth(font, "WWWWWWWW", 1.0f);
-    KeyDef* k = &lbl_803428B0[row][col];
+    KeyDef* k = &gKeyboardKeys[row][col];
     switch (k->type) {
     case 4:
         Backspace();
@@ -337,7 +337,7 @@ void NameChooser::Accept(void) {
             if (max == Length() + 1) {
                 for (int r = 0; r < 5; r++) {
                     for (int c = 0; c < 16; c++) {
-                        if (lbl_803428B0[r][c].type == 5) {
+                        if (gKeyboardKeys[r][c].type == 5) {
                             row = r;
                             col = c;
                             break;

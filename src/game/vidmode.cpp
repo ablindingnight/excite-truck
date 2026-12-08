@@ -20,7 +20,7 @@ VideoModeInfo lbl_8034BC00[7] = {
 
 ModuleTag lbl_8055FCE8;
 
-extern "C" VideoModeInfo* fn_802CE344(int mode) {
+extern "C" VideoModeInfo* VidGetVideoModeInfo(int mode) {
     if (mode >= 0 && mode < 7) {
         return &lbl_8034BC00[mode];
     }

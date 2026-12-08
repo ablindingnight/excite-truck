@@ -21,14 +21,14 @@ void IdentSetDefaultName(const char* name, int slot);
 #include "game/makeilpos.h"
 
 extern "C" {
-void fn_80214A9C(int sound);
-void fn_80214AF0(int sound);
-void fn_8024683C(void);
+void UIHideGroup(int sound);
+void UIShowGroup(int sound);
+void ShowWirelessWarning(void);
 void fn_80236914(int which, f32* out, f32 t);
-void fn_8022D228(MenuStrList* l, int count, int len);
+void StringListInit(MenuStrList* l, int count, int len);
 void fn_8022D2BC(MenuStrList* l, int flags);
-void fn_8022D350(MenuStrList* l, const char* s, int a);
-int fn_802146BC(MenuDesc* desc, int x, int y, int a);
+void StringListAdd(MenuStrList* l, const char* s, int a);
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 extern char lbl_8055BAC0[8];
 extern char lbl_8055BAB8[4];
 extern char lbl_8055B860[8];
@@ -43,12 +43,12 @@ ModuleTag lbl_8055F1D0;
 static UnkStatic123 lbl_804987F8;
 extern const u32 lbl_8055F1D8 = MakeILPos(0x7F00, 0);
 extern const u32 lbl_8055F1DC = MakeILPos(0xFFFF, 0);
-NameChooser* lbl_8055F1E0;
+NameChooser* gNameChooserPtr;
 
 extern "C" {
 
 int CheckIfDone(int* result) {
-    if (lbl_8055F1E0->IsDone()) {
+    if (gNameChooserPtr->IsDone()) {
         *result = -2;
         return 1;
     }
@@ -56,33 +56,33 @@ int CheckIfDone(int* result) {
 }
 
 void fn_8023FA9C(void) {
-    fn_80214A9C(12);
-    fn_8024683C();
-    fn_80214A9C(31);
-    fn_80214AF0(12);
+    UIHideGroup(12);
+    ShowWirelessWarning();
+    UIHideGroup(31);
+    UIShowGroup(12);
 }
 
 int InitializeNameEntryMenu(char* name, int maxLen) {
     strcat(name, "_");
-    lbl_8055F1E0 = new ("name_chooser") NameChooser(name, maxLen);
+    gNameChooserPtr = new ("name_chooser") NameChooser(name, maxLen);
     MenuStrList list;
-    fn_8022D228(&list, 10, 32);
+    StringListInit(&list, 10, 32);
     for (int i = 0; i < 10; i++) {
-        fn_8022D350(&list, "ENTER NAME", 0);
+        StringListAdd(&list, "ENTER NAME", 0);
     }
     MenuItem items[] = {
         MenuItem(lbl_8055BAC0, 8, (void*)fn_8023FA9C, 0, 0),
         Text("player", "", CaptionContext(4)),
-        MenuItem("namechooser", 5, lbl_8055F1E0, 0, 0),
+        MenuItem("namechooser", 5, gNameChooserPtr, 0, 0),
         MenuItem("circle_list", 10, &list, 0, 0),
         MenuItem(lbl_8055BAB8, 8, (void*)fn_80236914, 2, 0),
         MenuItem(lbl_8055B860, 6, NULL, -1, 27),
         MenuItem(lbl_804987F8),
     };
     MenuDesc desc = {"namenter.lyt", items, CheckIfDone, 0, 0};
-    int ok = fn_802146BC(&desc, -999, -999, 1) != -1;
-    delete lbl_8055F1E0;
-    lbl_8055F1E0 = NULL;
+    int ok = UIDoMappedDialog(&desc, -999, -999, 1) != -1;
+    delete gNameChooserPtr;
+    gNameChooserPtr = NULL;
     fn_8022D2BC(&list, -1);
     return ok;
 }

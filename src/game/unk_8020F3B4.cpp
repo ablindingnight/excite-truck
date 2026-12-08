@@ -42,93 +42,93 @@ struct Unk_804902C4 {
     long m_storage[0x80];
 };
 extern "C" {
-extern Unk_804900AC lbl_804900AC;
-extern void fn_801345D8(void *, ...);
-extern unsigned char lbl_8055EEF4;
-extern unsigned char lbl_8055EEF5;
-extern unsigned char lbl_8055EEF6;
-extern char lbl_80489CA0[0x6400];
-extern long fn_8020F608(long, long);
-extern Unk_804902C4 lbl_804902C4;
-extern long lbl_8055EEC4;
-extern long lbl_8055EED0;
-extern long lbl_8055EED4;
+extern Unk_804900AC gTrackMusicSongs;
+extern void SafeSprintf(void *, ...);
+extern unsigned char gRaceMusicLoaded;
+extern unsigned char gPostRaceMusicLoaded;
+extern unsigned char gPreRaceMusicLoaded;
+extern char gTrackMusicSaveData[0x6400];
+extern long SetAllTrackMusic(long, long);
+extern Unk_804902C4 gTrackMusicShuffle;
+extern long gTrackMusicShuffleIndex;
+extern long gTrackMusicGoalLineSound;
+extern long gTrackMusicLayout;
 extern long fn_801769CC();
-extern void fn_802EC1C0(float vol);
-extern long fn_802EC0FC(void);
-extern void fn_802EC1E4();
-extern long fn_802EC12C();
+extern void SetMp3Volume(float vol);
+extern long GetMp3TrackCount(void);
+extern void WaitForMp3TrackAbort();
+extern long ClearMp3TrackRequest();
 /* Initialised .sdata (0x8055B650-0x8055B661): the two menu songs, the current and the saved song (-1 = none)
    and the music-on flag. */
-const char *lbl_8055B650 = "mus_postrace";
-const char *lbl_8055B654 = "mus_prerace";
-long lbl_8055B658 = -1;
+const char *gPostRaceMusicName = "mus_postrace";
+const char *gPreRaceMusicName = "mus_prerace";
+long gTrackMusicIndex = -1;
 long lbl_8055B65C = -1;
 unsigned char lbl_8055B660 = 1;
 
 long fn_8020F3B4(long slot) { return -1; }
  
 // Builds a song's stream file name ("<name>.mp3") in buf.
-long fn_8020F3BC(long arg0, long arg1, long arg2) {
+long FormatMp3FileName(long arg0, long arg1, long arg2) {
     long result = arg1;
-    fn_801345D8((void *)arg1, arg2, "%s.mp3", arg0);
+    SafeSprintf((void *)arg1, arg2, "%s.mp3", arg0);
     return result;
 }
  
 // Builds a song's description file name ("<name>.sng") in buf.
-long fn_8020F400(long arg0, long arg1, long arg2) {
+long FormatSongFileName(long arg0, long arg1, long arg2) {
     long result = arg1;
-    fn_801345D8((void *)arg1, arg2, "%s.sng", arg0);
+    SafeSprintf((void *)arg1, arg2, "%s.sng", arg0);
     return result;
 }
 
 extern char lbl_804904D0[0x40];
-extern int fn_8012E938(const char *name);
-extern void fn_8012E81C(const char *name);
+extern int IsResourceSetLoaded(const char *name);
+extern void WaitForResourceSet(const char *name);
 extern void LoadMp3Resource(int slot, const char *name);
-extern void fn_802E30C8(const char *, ...);
+extern void DebugPrint(const char *, ...);
 
-void fn_8020F444(void) {
+void LoadTrackMusicFiles(void) {
     char buf[0x40];
-    if (!lbl_8055EEF4 && fn_8012E938((const char *)fn_8020F400((long)lbl_804904D0, (long)buf, sizeof(buf)))) {
-        fn_8012E81C((const char *)fn_8020F400((long)lbl_804904D0, (long)buf, sizeof(buf)));
-        LoadMp3Resource(0, (const char *)fn_8020F3BC((long)lbl_804904D0, (long)buf, sizeof(buf)));
-        fn_802E30C8("Tried to load %s!", buf);
-        lbl_8055EEF4 = 1;
+    if (!gRaceMusicLoaded && IsResourceSetLoaded((const char *)FormatSongFileName((long)lbl_804904D0, (long)buf, sizeof(buf)))) {
+        WaitForResourceSet((const char *)FormatSongFileName((long)lbl_804904D0, (long)buf, sizeof(buf)));
+        LoadMp3Resource(0, (const char *)FormatMp3FileName((long)lbl_804904D0, (long)buf, sizeof(buf)));
+        DebugPrint("Tried to load %s!", buf);
+        gRaceMusicLoaded = 1;
     }
-    if (!lbl_8055EEF5 && fn_8012E938((const char *)fn_8020F400((long)lbl_8055B650, (long)buf, sizeof(buf)))) {
-        fn_8012E81C((const char *)fn_8020F400((long)lbl_8055B650, (long)buf, sizeof(buf)));
-        LoadMp3Resource(1, (const char *)fn_8020F3BC((long)lbl_8055B650, (long)buf, sizeof(buf)));
-        fn_802E30C8("Tried to load %s!", buf);
-        lbl_8055EEF5 = 1;
+    if (!gPostRaceMusicLoaded && IsResourceSetLoaded((const char *)FormatSongFileName((long)gPostRaceMusicName, (long)buf, sizeof(buf)))) {
+        WaitForResourceSet((const char *)FormatSongFileName((long)gPostRaceMusicName, (long)buf, sizeof(buf)));
+        LoadMp3Resource(1, (const char *)FormatMp3FileName((long)gPostRaceMusicName, (long)buf, sizeof(buf)));
+        DebugPrint("Tried to load %s!", buf);
+        gPostRaceMusicLoaded = 1;
     }
-    if (!lbl_8055EEF6 && fn_8012E938((const char *)fn_8020F400((long)lbl_8055B654, (long)buf, sizeof(buf)))) {
-        fn_8012E81C((const char *)fn_8020F400((long)lbl_8055B654, (long)buf, sizeof(buf)));
-        LoadMp3Resource(2, (const char *)fn_8020F3BC((long)lbl_8055B654, (long)buf, sizeof(buf)));
-        fn_802E30C8("Tried to load %s!", buf);
-        lbl_8055EEF6 = 1;
+    if (!gPreRaceMusicLoaded && IsResourceSetLoaded((const char *)FormatSongFileName((long)gPreRaceMusicName, (long)buf, sizeof(buf)))) {
+        WaitForResourceSet((const char *)FormatSongFileName((long)gPreRaceMusicName, (long)buf, sizeof(buf)));
+        LoadMp3Resource(2, (const char *)FormatMp3FileName((long)gPreRaceMusicName, (long)buf, sizeof(buf)));
+        DebugPrint("Tried to load %s!", buf);
+        gPreRaceMusicLoaded = 1;
     }
 }
 
 void fn_8020F5C8(void) {
-    lbl_8055EEF6 = 1;
-    lbl_8055EEF5 = 1;
-    lbl_8055EEF4 = 1;
+    gPreRaceMusicLoaded = 1;
+    gPostRaceMusicLoaded = 1;
+    gRaceMusicLoaded = 1;
 }
  
 void fn_8020F5DC(void) {
-    lbl_8055EEF6 = 0;
-    lbl_8055EEF5 = 0;
-    lbl_8055EEF4 = 0;
+    gPreRaceMusicLoaded = 0;
+    gPostRaceMusicLoaded = 0;
+    gRaceMusicLoaded = 0;
 }
  
 void *fn_8020F5F0(long arg0) {
     long offset = (arg0 << 6) * 100;
-    return (void *)((char *)&lbl_80489CA0 + offset);
+    return (void *)((char *)&gTrackMusicSaveData + offset);
 }
 
 extern void *memset(void *, int, unsigned long);
-long fn_8020F608(long arg0, long arg1) {
+long SetAllTrackMusic(long arg0, long arg1) {
     long i;
     char *ptr;
 
@@ -147,28 +147,28 @@ void fn_8020F6E0(int arg0, int arg1) {
     if (arg1 != 0) {
         return;
     }
-    fn_8020F608(0, arg0);
+    SetAllTrackMusic(0, arg0);
 }
  
 long fn_8020F6F8(void) {
-    return fn_802EC0FC();
+    return GetMp3TrackCount();
 }
  
-long fn_8020F6FC(void) {
-    long index = lbl_8055EEC4;
-    long *entries = lbl_804902C4.m_entries;
-    long count = lbl_804902C4.m_count;
+long NextRandomSong(void) {
+    long index = gTrackMusicShuffleIndex;
+    long *entries = gTrackMusicShuffle.m_entries;
+    long count = gTrackMusicShuffle.m_count;
     long value = entries[index];
-    lbl_8055EEC4 = (index + 1) % count;
+    gTrackMusicShuffleIndex = (index + 1) % count;
     return value;
 }
 
-extern long fn_80129D18(long seed, long range);
+extern long RandomInt(long seed, long range);
 
 /* Helper name unproven */
 static inline void ShuffleEntry(long i) {
-    long index = fn_80129D18(6, lbl_804902C4.m_count);
-    long *e = lbl_804902C4.m_entries;
+    long index = RandomInt(6, gTrackMusicShuffle.m_count);
+    long *e = gTrackMusicShuffle.m_entries;
     long *from = &e[i];
     long *to = &e[index];
     long temp = *from;
@@ -176,37 +176,37 @@ static inline void ShuffleEntry(long i) {
     *to = temp;
 }
 
-void fn_8020F730(void) {
-    long count = lbl_804900AC.m_count;
+void ShuffleTrackMusic(void) {
+    long count = gTrackMusicSongs.m_count;
     long i;
-    lbl_804902C4.m_count = 0;
+    gTrackMusicShuffle.m_count = 0;
     if (count == 0) {
         return;
     }
     for (i = 0; i < count; i++) {
-        long *slot = &lbl_804902C4.m_entries[lbl_804902C4.m_count++];
+        long *slot = &gTrackMusicShuffle.m_entries[gTrackMusicShuffle.m_count++];
         *slot = i;
     }
-    for (i = 0; i < lbl_804902C4.m_count; i++) {
+    for (i = 0; i < gTrackMusicShuffle.m_count; i++) {
         ShuffleEntry(i);
     }
-    lbl_8055EEC4 = 0;
+    gTrackMusicShuffleIndex = 0;
 }
 
-extern long fn_802EC104(long index);
+extern long GetMp3TrackName(long index);
 void fn_8020F950(void) {
-    long cap = lbl_804900AC.m_capacity;
+    long cap = gTrackMusicSongs.m_capacity;
     long n;
     long i;
-    lbl_804900AC.m_count = 0;
-    n = fn_802EC0FC();
+    gTrackMusicSongs.m_count = 0;
+    n = GetMp3TrackCount();
     if (cap < n) {
         n = cap;
     }
     for (i = 0; i < n; i++) {
-        lbl_804900AC.m_entries[lbl_804900AC.m_count++] = fn_802EC104(i);
+        gTrackMusicSongs.m_entries[gTrackMusicSongs.m_count++] = GetMp3TrackName(i);
     }
-    fn_8020F730();
+    ShuffleTrackMusic();
 }
 
 }  // extern "C"
@@ -240,8 +240,8 @@ void *fn_8020FAF0(const char *name) {
 
 long fn_8020FB80(const char *name) {
     long i;
-    for (i = 0; i < lbl_804900AC.m_count; i++) {
-        if (strncasecmp(((char **)lbl_804900AC.m_entries)[i], name, 0x3F) == 0) {
+    for (i = 0; i < gTrackMusicSongs.m_count; i++) {
+        if (strncasecmp(((char **)gTrackMusicSongs.m_entries)[i], name, 0x3F) == 0) {
             return i;
         }
     }
@@ -255,7 +255,7 @@ long fn_8020FC04(const char *name) {
             return 0;
         }
         if (*p == 1) {
-            return lbl_804900AC.m_entries[fn_8020F6FC()];
+            return gTrackMusicSongs.m_entries[NextRandomSong()];
         }
         return (long)(p + 9);
     }
@@ -263,7 +263,7 @@ long fn_8020FC04(const char *name) {
 }
 
 long fn_8020FC6C(const char *name) {
-    Unk_804900AC *state = &lbl_804900AC;
+    Unk_804900AC *state = &gTrackMusicSongs;
     const char *found;
     if (state->m_count == 0) {
         return fn_8020F3B4(0);
@@ -274,13 +274,13 @@ long fn_8020FC6C(const char *name) {
     }
 }
 
-extern long lbl_8055EEBC;
-extern long lbl_8055EEE0;
-extern long lbl_8055EEE4;
-extern long lbl_8055EEE8;
+extern long gTrackMusicSongCount;
+extern long gTrackMusicSelection;
+extern long gTrackMusicPage;
+extern long gTrackMusicPageCount;
 extern void *GetEvent__Fi(long);
-extern long fn_802EC1D8(void);
-extern void fn_802E30C8(const char *, ...);
+extern long RequestMp3Abort(void);
+extern void DebugPrint(const char *, ...);
 }  // extern "C"
 // The current event's info object (event + 0x20); slot 0x18 looks up a string by key.
 class EventInfo {
@@ -292,23 +292,23 @@ public:
     virtual const char *GetString(const char *key, const char *fallback);
 };
 
-extern "C" void fn_8020FCC4(void) {
+extern "C" void SelectEventTrackMusic(void) {
     EventInfo *object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
     const char *name = object->GetString("name", "invalid_contest");
     long idx = fn_8020FC6C(name);
-    if (idx >= 0 && idx < lbl_804900AC.m_count) {
-        fn_802E30C8("TrackMusic: Found song %d (%s) for event %s", idx, ((char **)lbl_804900AC.m_entries)[idx], name);
+    if (idx >= 0 && idx < gTrackMusicSongs.m_count) {
+        DebugPrint("TrackMusic: Found song %d (%s) for event %s", idx, ((char **)gTrackMusicSongs.m_entries)[idx], name);
     }
-    if (idx == fn_8020F3B4(0) && lbl_8055B658 == fn_8020F3B4(1)) {
+    if (idx == fn_8020F3B4(0) && gTrackMusicIndex == fn_8020F3B4(1)) {
         idx = fn_8020F3B4(1);
     }
-    if (idx == fn_8020F3B4(0) && lbl_8055B658 == fn_8020F3B4(2)) {
+    if (idx == fn_8020F3B4(0) && gTrackMusicIndex == fn_8020F3B4(2)) {
         idx = fn_8020F3B4(2);
     }
-    if (lbl_8055B658 != -1 && lbl_8055B658 != idx) {
-        fn_802EC1D8();
+    if (gTrackMusicIndex != -1 && gTrackMusicIndex != idx) {
+        RequestMp3Abort();
     }
-    lbl_8055B658 = idx;
+    gTrackMusicIndex = idx;
 }
 extern "C" {
 
@@ -331,106 +331,106 @@ void fn_8020FDE4(long arg0, const char *label, const char *name) {
 }
 
 void fn_8020FE90(void) {
-    fn_802EC12C();
-    fn_802EC1D8();
-    if (lbl_8055EEE0 == -2) {
-        lbl_8055B658 = fn_8020F3B4(0);
-    } else if (lbl_8055EEE0 == -1) {
-        lbl_8055B658 = fn_8020F6FC();
+    ClearMp3TrackRequest();
+    RequestMp3Abort();
+    if (gTrackMusicSelection == -2) {
+        gTrackMusicIndex = fn_8020F3B4(0);
+    } else if (gTrackMusicSelection == -1) {
+        gTrackMusicIndex = NextRandomSong();
     } else {
-        lbl_8055B658 = lbl_8055EEE0 + lbl_8055EEE4 * 10;
+        gTrackMusicIndex = gTrackMusicSelection + gTrackMusicPage * 10;
     }
 }
-void fn_8020FEF0(long dir) {
-    long sel = lbl_8055EEE0;
+void ChangeTrackMusicPage(long dir) {
+    long sel = gTrackMusicSelection;
     long page;
     long max;
     long count;
-    if (sel == -2 && lbl_8055EEBC > 0) {
+    if (sel == -2 && gTrackMusicSongCount > 0) {
         if (dir == 1) {
-            lbl_8055EEE0 = -1;
+            gTrackMusicSelection = -1;
             fn_8020FE90();
         }
         return;
     }
     if (sel == -1) {
         if (dir == -1) {
-            lbl_8055EEE0 = -2;
+            gTrackMusicSelection = -2;
             fn_8020FE90();
         }
         return;
     }
     {
-        long old = lbl_8055EEE4;
-        max = lbl_8055EEE8 - 1;
+        long old = gTrackMusicPage;
+        max = gTrackMusicPageCount - 1;
         page = old + dir;
         page = page > 0 ? page : 0;
         if (page < max) {
             max = page;
         }
-        lbl_8055EEE4 = max;
-        count = lbl_8055EEBC;
+        gTrackMusicPage = max;
+        count = gTrackMusicSongCount;
         if (old == max) {
             return;
         }
     }
     if (count == 0) {
-        lbl_8055EEE0 = -2;
+        gTrackMusicSelection = -2;
     } else if (sel >= 0 && sel + max * 10 >= count) {
-        lbl_8055EEE0 = (count - 1) % 10;
+        gTrackMusicSelection = (count - 1) % 10;
     }
-    if (lbl_8055EEE0 >= 0) {
+    if (gTrackMusicSelection >= 0) {
         fn_8020FE90();
     }
 }
 
-void fn_8020FFE4(long arg0) {
-    long old = lbl_8055EEE0;
-    long value = lbl_8055EEBC;
+void ChangeTrackMusicSelection(long arg0) {
+    long old = gTrackMusicSelection;
+    long value = gTrackMusicSongCount;
     long digit;
-    if (value == 0) lbl_8055EEE0 = -2;
+    if (value == 0) gTrackMusicSelection = -2;
     else {
         digit = 9;
-        if ((lbl_8055EEE4 + 1) * 10 >= value) digit = (value - 1) % 10;
-        if (old == -2) { if (arg0 == 1) lbl_8055EEE0 = 0; }
-        else if (old == -1) { if (arg0 == 1) lbl_8055EEE0 = 0; }
+        if ((gTrackMusicPage + 1) * 10 >= value) digit = (value - 1) % 10;
+        if (old == -2) { if (arg0 == 1) gTrackMusicSelection = 0; }
+        else if (old == -1) { if (arg0 == 1) gTrackMusicSelection = 0; }
         else {
-            lbl_8055EEE0 += arg0;
-            if (lbl_8055EEE0 < 0) lbl_8055EEE0 = -2;
-            if (lbl_8055EEE0 > digit) lbl_8055EEE0 = digit;
+            gTrackMusicSelection += arg0;
+            if (gTrackMusicSelection < 0) gTrackMusicSelection = -2;
+            if (gTrackMusicSelection > digit) gTrackMusicSelection = digit;
         }
     }
-    if (old != lbl_8055EEE0) fn_8020FE90();
+    if (old != gTrackMusicSelection) fn_8020FE90();
 }
 
-extern unsigned char lbl_8055EEEC;
-extern unsigned char lbl_8055EEED;
+extern unsigned char gTrackMusicDefaultAll;
+extern unsigned char gTrackMusicRandomAll;
 }  // extern "C"
 extern "C" void fn_802100AC(void) {
     EventInfo *ev;
-    fn_802EC12C();
-    if (lbl_8055EEE0 == -2) {
+    ClearMp3TrackRequest();
+    if (gTrackMusicSelection == -2) {
         ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
         fn_8020FDE4(0, "", ev->GetString("name", "invalid_contest"));
-        if (lbl_8055EEEC) {
-            fn_8020F608(0, IdentGetCurrentSlot());
+        if (gTrackMusicDefaultAll) {
+            SetAllTrackMusic(0, IdentGetCurrentSlot());
         }
-    } else if (lbl_8055EEE0 == -1) {
+    } else if (gTrackMusicSelection == -1) {
         ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
         fn_8020FDE4(1, "", ev->GetString("name", "invalid_contest"));
-        if (lbl_8055EEED) {
-            fn_8020F608(1, IdentGetCurrentSlot());
+        if (gTrackMusicRandomAll) {
+            SetAllTrackMusic(1, IdentGetCurrentSlot());
         }
     } else {
-        long idx = lbl_8055EEE0 + lbl_8055EEE4 * 10;
+        long idx = gTrackMusicSelection + gTrackMusicPage * 10;
         ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
-        fn_8020FDE4(2, ((char **)lbl_804900AC.m_entries)[idx], ev->GetString("name", "invalid_contest"));
-        lbl_8055B658 = idx;
+        fn_8020FDE4(2, ((char **)gTrackMusicSongs.m_entries)[idx], ev->GetString("name", "invalid_contest"));
+        gTrackMusicIndex = idx;
     }
 }
 extern "C" {
 
-extern void fn_80147940(void *, void *, long, long);
+extern void DrawLayoutArtPart(void *, void *, long, long);
 struct PanelPos {
     float x;
     float y;
@@ -480,12 +480,12 @@ extern "C" void fn_802101F8(PanelWidget *arg0, long arg1, long arg2, void *arg3)
         do {
             long idx = arg2 + i;
             if (i == 1) {
-                float right = fn_80235EF0(font, arg2 + 2);
-                b.w = (src->w - fn_80235EF0(font, arg2)) - right;
+                float right = GetPictureWidth(font, arg2 + 2);
+                b.w = (src->w - GetPictureWidth(font, arg2)) - right;
             } else {
-                b.w = fn_80235EF0(font, idx);
+                b.w = GetPictureWidth(font, idx);
             }
-            fn_80147940(arg0, &b, arg1, idx);
+            DrawLayoutArtPart(arg0, &b, arg1, idx);
             i++;
             b.pos.x += b.w;
         } while (i < 3);
@@ -494,29 +494,29 @@ extern "C" void fn_802101F8(PanelWidget *arg0, long arg1, long arg2, void *arg3)
 extern "C" {
 
  
-extern void fn_802E6BD8(unsigned long, int, void *, unsigned long, void (*)(int));
+extern void AddMemCardChunk(unsigned long, int, void *, unsigned long, void (*)(int));
 }  // extern "C"
 void IdentRegisterCallback(void (*cb)(int, int));  // ident.cpp
 extern "C" {
-void fn_8021031C(void) {
+void RegisterTrackMusicSaveData(void) {
     long type;
     char *buffer;
     type = 0x546D7573;
-    buffer = lbl_80489CA0;
-    memset(&lbl_80489CA0, 0, 0x6400);
-    fn_802E6BD8(type, 0, buffer, 0x6400, 0);
+    buffer = gTrackMusicSaveData;
+    memset(&gTrackMusicSaveData, 0, 0x6400);
+    AddMemCardChunk(type, 0, buffer, 0x6400, 0);
     IdentRegisterCallback(&fn_8020F6E0);
 }
  
-extern long fn_80207848(const char *, long);
-extern long fn_802EC1D8(void);
-extern long fn_802EC12C(void);
-extern long lbl_8055EED0;
+extern long CreateSound2D(const char *, long);
+extern long RequestMp3Abort(void);
+extern long ClearMp3TrackRequest(void);
+extern long gTrackMusicGoalLineSound;
 void fn_8021037C(void) {
-    lbl_8055EED0 = fn_80207848("goalline.sfx", 1);
-    fn_802EC1D8();
-    fn_802EC12C();
-    fn_8020FCC4();
+    gTrackMusicGoalLineSound = CreateSound2D("goalline.sfx", 1);
+    RequestMp3Abort();
+    ClearMp3TrackRequest();
+    SelectEventTrackMusic();
 }
  
 void fn_802103B8(void* a0) {
@@ -527,15 +527,15 @@ void fn_802103B8(void* a0) {
 #include "game/ilayout.h"
 
 extern "C" void fn_802103BC(void) {
-    fn_802EC1C0(0.0f);
-    fn_802EC12C();
-    fn_802EC1E4();
-    delete (ILayout *)lbl_8055EED4;
-    lbl_8055EED4 = 0;
-    lbl_8055B658 = -1;
+    SetMp3Volume(0.0f);
+    ClearMp3TrackRequest();
+    WaitForMp3TrackAbort();
+    delete (ILayout *)gTrackMusicLayout;
+    gTrackMusicLayout = 0;
+    gTrackMusicIndex = -1;
     fn_8020F5DC();
-    delete (ILayout *)lbl_8055EED0;
-    lbl_8055EED0 = 0;
+    delete (ILayout *)gTrackMusicGoalLineSound;
+    gTrackMusicGoalLineSound = 0;
 }
 extern "C" {
 extern long fn_80009C84__Fv(void);
@@ -549,44 +549,44 @@ void fn_80210444(void) {
     lbl_8055EEC8 = 0;
     lbl_8055EECC = 0;
     if (fn_80009C84__Fv() == 0 && fn_801B85CC() == 0 &&
-        lbl_8055B658 == fn_8020F3B4(1)) {
-        lbl_8055B658 = fn_8020F3B4(0);
-        fn_802EC12C();
-        fn_802EC1D8();
+        gTrackMusicIndex == fn_8020F3B4(1)) {
+        gTrackMusicIndex = fn_8020F3B4(0);
+        ClearMp3TrackRequest();
+        RequestMp3Abort();
     }
 }
 
 long fn_802104B8(void) {
-    return lbl_8055B658 != -1;
+    return gTrackMusicIndex != -1;
 }
 
 long fn_802104D0(void) {
-    return fn_802EC0FC() > 0;
+    return GetMp3TrackCount() > 0;
 }
 
 long fn_802104FC(void) {
-    return (lbl_8055B658 + 1) == 0;
+    return (gTrackMusicIndex + 1) == 0;
 }
 
  
 void fn_80210510(float volume) {
-    fn_802EC1C0(volume);
+    SetMp3Volume(volume);
 }
 
-void fn_80210514(long arg0) {
+void SetTrackMusicMode(long arg0) {
     switch (arg0) {
     case 0:
-        fn_8020F608(0, IdentGetCurrentSlot());
+        SetAllTrackMusic(0, IdentGetCurrentSlot());
         break;
     case 1:
-        fn_8020F608(1, IdentGetCurrentSlot());
+        SetAllTrackMusic(1, IdentGetCurrentSlot());
         break;
     case 2:  /* an empty label: its jump to the end is the target's dead second b (which value is a guess) */
         break;
     }
 }
 
-long fn_80210570(void) {
+long GetTrackMusicMode(void) {
     long mode = 3;
     long *e = (long *)fn_8020F5F0(IdentGetCurrentSlot());
     long i;
@@ -608,16 +608,16 @@ long fn_80210570(void) {
     return 0;
 }
  
-extern long fn_80145E70(const char *);
+extern long LoadOverlayLayout(const char *);
 extern long AllocateVolumeHandle(const char *);
 extern long ClearAudioHandle(void *);
 extern long fn_8000DA10(void);
-extern long lbl_8055EED4;
-extern long lbl_8055EEF0;
+extern long gTrackMusicLayout;
+extern long gTrackMusicVolumeHandle;
 extern long IsLoadingActive__Fv(void);
-extern long fn_802E2C20(void);
-extern long fn_802EC124(void);
-extern void fn_802EC11C(long);
+extern long GetMilliseconds(void);
+extern long GetRequestedMp3Track(void);
+extern void RequestMp3Track(long);
 extern void fn_802EC138(void);
 extern void fn_802EC158(void);
 extern long lbl_8055EECC;
@@ -631,19 +631,19 @@ extern "C" void fn_80210688(unsigned char arg0) {
     long inWindow;
     EventInfo *object;
 
-    if (!lbl_8055EEF4 || !lbl_8055EEF5 || !lbl_8055EEF6) {
-        fn_8020F444();
+    if (!gRaceMusicLoaded || !gPostRaceMusicLoaded || !gPreRaceMusicLoaded) {
+        LoadTrackMusicFiles();
     }
-    count = fn_802EC0FC();
-    if (count != lbl_8055EEBC) {
-        fn_802EC12C();
+    count = GetMp3TrackCount();
+    if (count != gTrackMusicSongCount) {
+        ClearMp3TrackRequest();
         fn_8020F950();
-        fn_8020FCC4();
+        SelectEventTrackMusic();
         lbl_8055EEC0 = 1;
     } else {
         lbl_8055EEC0 = 0;
     }
-    lbl_8055EEBC = count;
+    gTrackMusicSongCount = count;
 
     loading = 0;
     if (IsLoadingActive__Fv() && !fn_80009C84__Fv()) {
@@ -654,37 +654,37 @@ extern "C" void fn_80210688(unsigned char arg0) {
         busy = 0;
     }
 
-    if (lbl_8055B658 == -1) {
+    if (gTrackMusicIndex == -1) {
         return;
     }
-    if (lbl_8055B658 == fn_8020F3B4(0) && loading) {
-        lbl_8055B658 = fn_8020F3B4(2);
-        fn_802EC12C();
-        fn_802EC1D8();
-    } else if (lbl_8055B658 == fn_8020F3B4(2) && !loading) {
-        lbl_8055B658 = fn_8020F3B4(0);
-        fn_802EC12C();
-        fn_802EC1D8();
-    } else if (lbl_8055B658 == fn_8020F3B4(0) && busy) {
-        lbl_8055B658 = fn_8020F3B4(1);
-        fn_802EC12C();
-        fn_802EC1D8();
+    if (gTrackMusicIndex == fn_8020F3B4(0) && loading) {
+        gTrackMusicIndex = fn_8020F3B4(2);
+        ClearMp3TrackRequest();
+        RequestMp3Abort();
+    } else if (gTrackMusicIndex == fn_8020F3B4(2) && !loading) {
+        gTrackMusicIndex = fn_8020F3B4(0);
+        ClearMp3TrackRequest();
+        RequestMp3Abort();
+    } else if (gTrackMusicIndex == fn_8020F3B4(0) && busy) {
+        gTrackMusicIndex = fn_8020F3B4(1);
+        ClearMp3TrackRequest();
+        RequestMp3Abort();
     }
 
     inWindow = 0;
     if (lbl_8055EEC8) {
-        now = fn_802E2C20();
+        now = GetMilliseconds();
         if (now >= lbl_8055EECC && now < lbl_8055EECC + 4000) {
             inWindow = 1;
         }
     }
-    if (fn_802EC124() == -1 && !inWindow) {
-        fn_802EC11C(lbl_8055B658);
+    if (GetRequestedMp3Track() == -1 && !inWindow) {
+        RequestMp3Track(gTrackMusicIndex);
         fn_802EC138();
         object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
         if (*(long *)fn_8020FAF0(object->GetString("name", "invalid_contest")) == 1 &&
-            lbl_8055EEBC > 0) {
-            lbl_8055B658 = fn_8020F6FC();
+            gTrackMusicSongCount > 0) {
+            gTrackMusicIndex = NextRandomSong();
         }
     }
 
@@ -699,18 +699,18 @@ extern "C" void fn_80210688(unsigned char arg0) {
 }
 extern "C" {
 
-void fn_802108C8(void) {
-    lbl_8055EED4 = fn_80145E70("tmuslyt.val");
-    lbl_8055EEF0 = AllocateVolumeHandle("TrkMusDash");
+void InitTrackMusicDash(void) {
+    gTrackMusicLayout = LoadOverlayLayout("tmuslyt.val");
+    gTrackMusicVolumeHandle = AllocateVolumeHandle("TrkMusDash");
 }
  
 }  // extern "C"
-extern "C" void fn_80210904(void) {
-    ClearAudioHandle(&lbl_8055EEF0);
+extern "C" void FreeTrackMusicDash(void) {
+    ClearAudioHandle(&gTrackMusicVolumeHandle);
     // Retail calls the layout's deleting destructor. Spelled as a delete through the real type: an explicit call of
     // the first slot on a view class only destroyed it on the PC (Itanium splits complete/deleting dtors).
-    delete (ILayout *)lbl_8055EED4;
-    lbl_8055EED4 = 0;
+    delete (ILayout *)gTrackMusicLayout;
+    gTrackMusicLayout = 0;
 }
 extern "C" {
 extern void *lbl_8055EED8;
@@ -726,40 +726,40 @@ struct CourseVec2 {
 };
 
 // The menu layout object, read fresh from its global at every use.
-#define COURSE_LAYOUT ((PanelWidget *)lbl_8055EED4)
+#define COURSE_LAYOUT ((PanelWidget *)gTrackMusicLayout)
 
 
 }  // extern "C"
 extern "C" void ResetTransformMatrix(void *);
-extern "C" void fn_802C8638(void *);
+extern "C" void SetRenderCamera(void *);
 extern "C" void SetupCameraProjection(float, float, float);
-extern "C" void fn_800109E4(unsigned long, float, float, float, float);
+extern "C" void DrawDashSolidRect(unsigned long, float, float, float, float);
 extern "C" void fn_80011A2C(void);
 extern "C" void fn_802C9904(void);
-extern "C" float fn_80230EF4(int);
-extern "C" float fn_800108C8(const char *, float);
-extern "C" void fn_80147230(void *, const char *, ...);
-extern "C" void fn_801473F8(PanelWidget *, const char *, const char *, ...);
-extern "C" void fn_801476C4(void *);
-extern "C" void fn_8014784C(PanelWidget *, const char *, const char *, int);
+extern "C" float GetUIPulse(int);
+extern "C" float CalculateDashTextWidth(const char *, float);
+extern "C" void DrawTextElementf(void *, const char *, ...);
+extern "C" void DrawLayoutTextF(PanelWidget *, const char *, const char *, ...);
+extern "C" void DrawTextElemDefault(void *);
+extern "C" void DrawLayoutArtByName(PanelWidget *, const char *, const char *, int);
 extern "C" unsigned long strlen(const char *);
 
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
 // the page counter and the page arrows.
 /* Helper name unproven */
 static inline long CourseHilite(float a) { return ((long)(255.0f * a) << 24) | 0xFFFF00; }
-extern "C" void fn_8021095C(void) {
+extern "C" void DrawTrackMusicMenu(void) {
     char camera[0x30];
 
     if (lbl_8055EEDC != 0) {
         ((void (*)(void))lbl_8055EEDC)();
     }
     ResetTransformMatrix(camera);
-    fn_802C8638(camera);
+    SetRenderCamera(camera);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
-    fn_800109E4(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
+    DrawDashSolidRect(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
     fn_80011A2C();
-    if (lbl_8055EED4 != 0) {
+    if (gTrackMusicLayout != 0) {
         CourseVec2 col;
         CourseVec2 step;
         CourseVec2 cursor;
@@ -772,7 +772,7 @@ extern "C" void fn_8021095C(void) {
         long i;
 
         fn_802101F8(COURSE_LAYOUT, (long)"sdbar_art", 0, COURSE_LAYOUT->FindPane("main_box"));
-        hilite = CourseHilite(fn_80230EF4(1));
+        hilite = CourseHilite(GetUIPulse(1));
         col.x = 0.0f;
         col.y = 0.0f;
         step.x = 0.0f;
@@ -793,8 +793,8 @@ extern "C" void fn_8021095C(void) {
             cursor.x = mark->pos.x - name->pos.x;
             cursor.y = mark->pos.y - name->pos.y;
         }
-        base = lbl_8055EEE4 * 10;
-        for (i = base; i < lbl_804900AC.m_count && i < base + 10; i++) {
+        base = gTrackMusicPage * 10;
+        for (i = base; i < gTrackMusicSongs.m_count && i < base + 10; i++) {
             long row = i - base;
             TextBox nameBox;
             TextBox numBox;
@@ -805,7 +805,7 @@ extern "C" void fn_8021095C(void) {
             numBox = *num;
             numBox.pos.x = nameBox.pos.x + col.x;
             numBox.pos.y = nameBox.pos.y + col.y;
-            if (row == lbl_8055EEE0) {
+            if (row == gTrackMusicSelection) {
                 PanelBox *cur = COURSE_LAYOUT->FindPane("item0_box");
                 if (cur != 0) {
                     PanelBox b;
@@ -818,12 +818,12 @@ extern "C" void fn_8021095C(void) {
                 numBox.color = hilite;
             }
             memset(buf, 0, sizeof(buf));
-            strncpy(buf, ((char **)lbl_804900AC.m_entries)[i], sizeof(buf) - 1);
-            while (strlen(buf) > 4 && fn_800108C8(buf, nameBox.size) > 385.0f) {
+            strncpy(buf, ((char **)gTrackMusicSongs.m_entries)[i], sizeof(buf) - 1);
+            while (strlen(buf) > 4 && CalculateDashTextWidth(buf, nameBox.size) > 385.0f) {
                 buf[strlen(buf) - 1] = 0;
             }
-            fn_80147230(&nameBox, "%s", buf);
-            fn_80147230(&numBox, "%d.", i + 1);
+            DrawTextElementf(&nameBox, "%s", buf);
+            DrawTextElementf(&numBox, "%d.", i + 1);
         }
         {
             TextBox *opt = COURSE_LAYOUT->FindText("default_item");
@@ -831,7 +831,7 @@ extern "C" void fn_8021095C(void) {
                 long selected = 0;
                 long style;
                 TextBox box;
-                if (lbl_8055EEE0 == -2 && lbl_8055EEEC == 0) {
+                if (gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 0) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
@@ -840,7 +840,7 @@ extern "C" void fn_8021095C(void) {
                 if (selected) {
                     box.color = hilite;
                 }
-                fn_801476C4(&box);
+                DrawTextElemDefault(&box);
             }
         }
         {
@@ -849,7 +849,7 @@ extern "C" void fn_8021095C(void) {
                 long selected = 0;
                 long style;
                 TextBox box;
-                if (lbl_8055EEE0 == -2 && lbl_8055EEEC == 1) {
+                if (gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 1) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
@@ -858,7 +858,7 @@ extern "C" void fn_8021095C(void) {
                 if (selected) {
                     box.color = hilite;
                 }
-                fn_801476C4(&box);
+                DrawTextElemDefault(&box);
             }
         }
         if (fn_8020F6F8() > 0) {
@@ -868,7 +868,7 @@ extern "C" void fn_8021095C(void) {
                     long selected = 0;
                     long style;
                     TextBox box;
-                    if (lbl_8055EEE0 == -1 && lbl_8055EEED == 0) {
+                    if (gTrackMusicSelection == -1 && gTrackMusicRandomAll == 0) {
                         selected = 1;
                     }
                     style = selected ? 3 : 6;
@@ -877,7 +877,7 @@ extern "C" void fn_8021095C(void) {
                     if (selected) {
                         box.color = hilite;
                     }
-                    fn_801476C4(&box);
+                    DrawTextElemDefault(&box);
                 }
             }
             {
@@ -886,7 +886,7 @@ extern "C" void fn_8021095C(void) {
                     long selected = 0;
                     long style;
                     TextBox box;
-                    if (lbl_8055EEE0 == -1 && lbl_8055EEED == 1) {
+                    if (gTrackMusicSelection == -1 && gTrackMusicRandomAll == 1) {
                         selected = 1;
                     }
                     style = selected ? 3 : 6;
@@ -895,42 +895,42 @@ extern "C" void fn_8021095C(void) {
                     if (selected) {
                         box.color = hilite;
                     }
-                    fn_801476C4(&box);
+                    DrawTextElemDefault(&box);
                 }
             }
         }
-        fn_801476C4(COURSE_LAYOUT->FindText("select_song_prompt"));
-        fn_801473F8(COURSE_LAYOUT, "page_count", "%d / %d", lbl_8055EEE4 + 1, lbl_8055EEE8);
-        fn_801476C4(COURSE_LAYOUT->FindText("page_label"));
-        if (lbl_8055EEE4 < lbl_8055EEE8 - 1 && lbl_8055EEE0 >= 0) {
-            fn_8014784C(COURSE_LAYOUT, "next_arrow", "right_arrow_art", 1);
+        DrawTextElemDefault(COURSE_LAYOUT->FindText("select_song_prompt"));
+        DrawLayoutTextF(COURSE_LAYOUT, "page_count", "%d / %d", gTrackMusicPage + 1, gTrackMusicPageCount);
+        DrawTextElemDefault(COURSE_LAYOUT->FindText("page_label"));
+        if (gTrackMusicPage < gTrackMusicPageCount - 1 && gTrackMusicSelection >= 0) {
+            DrawLayoutArtByName(COURSE_LAYOUT, "next_arrow", "right_arrow_art", 1);
         }
-        if (lbl_8055EEE4 > 0 && lbl_8055EEE0 >= 0) {
-            fn_8014784C(COURSE_LAYOUT, "prev_arrow", "left_arrow_art", 1);
+        if (gTrackMusicPage > 0 && gTrackMusicSelection >= 0) {
+            DrawLayoutArtByName(COURSE_LAYOUT, "prev_arrow", "left_arrow_art", 1);
         }
-        fn_801476C4(COURSE_LAYOUT->FindText("cancel_prompt"));
+        DrawTextElemDefault(COURSE_LAYOUT->FindText("cancel_prompt"));
     }
     fn_80011A2C();
     fn_802C9904();
 }
 extern "C" {
 
-extern void fn_8020FEF0(long);
+extern void ChangeTrackMusicPage(long);
 extern void fn_802100AC(void);
 extern long PlayNextSound(void);
-long fn_802111E4(long arg0) {
+long HandleTrackMusicKey(long arg0) {
     switch (arg0) {
     case 0x126:
-        fn_8020FFE4(-1);
+        ChangeTrackMusicSelection(-1);
         break;
     case 0x128:
-        fn_8020FFE4(1);
+        ChangeTrackMusicSelection(1);
         break;
     case 0x127:
-        fn_8020FEF0(1);
+        ChangeTrackMusicPage(1);
         break;
     case 0x125:
-        fn_8020FEF0(-1);
+        ChangeTrackMusicPage(-1);
         break;
     case 0x53: {
         long (*hook)(long) = (long (*)(long))lbl_8055EED8;
@@ -949,13 +949,13 @@ long fn_802111E4(long arg0) {
 }
 
 extern long fn_80265D64(void);
-extern void fn_801769E0(void);
+extern void PausePhysics(void);
 extern void SetPrimaryOnlyFlag(void);
 extern void SetVolumeClamped(long, float);
 extern long fn_801769CC(void);
 extern void *GetEvent__Fi(long);
-extern unsigned char lbl_8055EEEC;
-extern unsigned char lbl_8055EEED;
+extern unsigned char gTrackMusicDefaultAll;
+extern unsigned char gTrackMusicRandomAll;
 }  // extern "C"
 extern "C" void fn_802112AC(void) {
     long mode;
@@ -966,32 +966,32 @@ extern "C" void fn_802112AC(void) {
     EventInfo *object;
 
     if (lbl_8055EEC0) {
-        lbl_8055EEE0 = -2;
-        if (lbl_8055EEBC > 0) {
-            fn_8020FCC4();
+        gTrackMusicSelection = -2;
+        if (gTrackMusicSongCount > 0) {
+            SelectEventTrackMusic();
             object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
             mode = *(long *)fn_8020FAF0(object->GetString("name", "invalid_contest"));
             if (mode == 1) {
-                lbl_8055EEE0 = -1;
+                gTrackMusicSelection = -1;
             } else if (mode == 2) {
-                n = lbl_8055B658;
+                n = gTrackMusicIndex;
                 if (n >= 0) {
                     quotient = n / 10;
                     remainder = n % 10;
-                    lbl_8055EEE4 = quotient;
-                    lbl_8055EEE0 = remainder;
+                    gTrackMusicPage = quotient;
+                    gTrackMusicSelection = remainder;
                 }
             }
         }
     }
-    count = lbl_8055EEBC / 10;
-    lbl_8055EEE8 = count;
-    if (lbl_8055EEBC % 10 != 0 || lbl_8055EEBC == 0) {
+    count = gTrackMusicSongCount / 10;
+    gTrackMusicPageCount = count;
+    if (gTrackMusicSongCount % 10 != 0 || gTrackMusicSongCount == 0) {
         count++;
-        lbl_8055EEE8 = count;
+        gTrackMusicPageCount = count;
     }
-    if (lbl_8055EEE4 >= count) {
-        lbl_8055EEE4 = 0;
+    if (gTrackMusicPage >= count) {
+        gTrackMusicPage = 0;
     }
 }
 extern "C" {
@@ -1007,48 +1007,48 @@ extern "C" void fn_802113D8(void) {
     EventInfo *object;
 
     if (fn_80265D64() == 0) {
-        fn_801769E0();
+        PausePhysics();
     }
     SetPrimaryOnlyFlag();
-    SetVolumeClamped(lbl_8055EEF0, 0.0f);
-    lbl_8055EEE0 = minusTwo;
-    lbl_8055EEE4 = zero;
-    lbl_8055B65C = lbl_8055B658;
-    lbl_8055EEEC = zero;
-    lbl_8055EEED = zero;
+    SetVolumeClamped(gTrackMusicVolumeHandle, 0.0f);
+    gTrackMusicSelection = minusTwo;
+    gTrackMusicPage = zero;
+    lbl_8055B65C = gTrackMusicIndex;
+    gTrackMusicDefaultAll = zero;
+    gTrackMusicRandomAll = zero;
     object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)fn_801769CC()) + 8);
     mode = *(long *)fn_8020FAF0(object->GetString("name", "invalid_contest"));
     if (mode == 1) {
-        lbl_8055EEE0 = -1;
+        gTrackMusicSelection = -1;
     } else if (mode == 2) {
-        n = lbl_8055B658;
+        n = gTrackMusicIndex;
         if (n >= 0) {
             q = n / 10;
             r = n % 10;
-            lbl_8055EEE4 = q;
-            lbl_8055EEE0 = r;
+            gTrackMusicPage = q;
+            gTrackMusicSelection = r;
         }
     }
 }
 extern "C" {
 
-extern void fn_80206454(void);
-extern void fn_801769EC(void);
+extern void ClearSoundPrimaryOnly(void);
+extern void ResumePhysics(void);
 void fn_802114C4(void) {
-    SetVolumeClamped(lbl_8055EEF0, 1.0f);
-    fn_80206454();
-    fn_801769EC();
+    SetVolumeClamped(gTrackMusicVolumeHandle, 1.0f);
+    ClearSoundPrimaryOnly();
+    ResumePhysics();
 }
 
-extern void fn_801345D8(void *, ...);
-extern unsigned char lbl_8055EEF4;
-extern unsigned char lbl_8055EEF5;
-extern unsigned char lbl_8055EEF6;
+extern void SafeSprintf(void *, ...);
+extern unsigned char gRaceMusicLoaded;
+extern unsigned char gPostRaceMusicLoaded;
+extern unsigned char gPreRaceMusicLoaded;
 // Code of main that had no source file yet: decomp.wtf gave it this one.
  // split_file divides it into the game's real files (file_status shows its range).
 
-    extern long fn_802EC104(long);
-extern void fn_8020F730(void);
+    extern long GetMp3TrackName(long);
+extern void ShuffleTrackMusic(void);
 extern long fn_8020F9F4(void);
 extern int stricmp(const char *, const char *);
 extern int fn_8002B1D8(const char *, const char *, int);
@@ -1071,29 +1071,29 @@ public:
 ModuleTag lbl_8055EEB0;
 UnkStatic123x lbl_80489C88;
 UnkStatic7F lbl_8055EEB8;
-char lbl_80489CA0[0x6400];
-Unk_804900AC lbl_804900AC;
-Unk_804902C4 lbl_804902C4;
+char gTrackMusicSaveData[0x6400];
+Unk_804900AC gTrackMusicSongs;
+Unk_804902C4 gTrackMusicShuffle;
 char lbl_804904D0[0x40];
 extern "C" {
 
 // The unit's .sbss (0x8055EEBC-0x8055EEF7).
-long lbl_8055EEBC;
+long gTrackMusicSongCount;
 unsigned char lbl_8055EEC0;
-long lbl_8055EEC4;
+long gTrackMusicShuffleIndex;
 unsigned char lbl_8055EEC8;
 long lbl_8055EECC;
-long lbl_8055EED0;
-long lbl_8055EED4;
+long gTrackMusicGoalLineSound;
+long gTrackMusicLayout;
 void * lbl_8055EED8;
 void * lbl_8055EEDC;
-long lbl_8055EEE0;
-long lbl_8055EEE4;
-long lbl_8055EEE8;
-unsigned char lbl_8055EEEC;
-unsigned char lbl_8055EEED;
-long lbl_8055EEF0;
-unsigned char lbl_8055EEF4;
-unsigned char lbl_8055EEF5;
-unsigned char lbl_8055EEF6;
+long gTrackMusicSelection;
+long gTrackMusicPage;
+long gTrackMusicPageCount;
+unsigned char gTrackMusicDefaultAll;
+unsigned char gTrackMusicRandomAll;
+long gTrackMusicVolumeHandle;
+unsigned char gRaceMusicLoaded;
+unsigned char gPostRaceMusicLoaded;
+unsigned char gPreRaceMusicLoaded;
 }  // extern "C"

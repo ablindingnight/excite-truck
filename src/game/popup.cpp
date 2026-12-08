@@ -49,61 +49,61 @@ struct FixedArr : ArrayRef<T> {
 extern "C" {
 void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-ILayout* fn_80145E70(const char* name);  // load layout
+void FreeValueTable(ValueTable* t);
+ILayout* LoadOverlayLayout(const char* name);  // load layout
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-int fn_802E2C20(void);  // milliseconds
-s64 fn_802E2C9C(void);  // time
-void fn_801473F8(ILayout* l, const char* name, const char* fmt, ...);
+int GetMilliseconds(void);  // milliseconds
+s64 GetMicroseconds(void);  // time
+void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void fn_801476D8(ArtElem* a, u32 color, s32 tex);
-void fn_80147F30(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
+void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 su, f32 sv);
 void fn_8014E7D8(int x, int y, int size);
-void fn_801331C4(int section, const char* name, f32* v);
-void fn_801332D0(void* prefs, const char* name, u32* v);
-void fn_80133348(void* prefs, const char* name, u32 v);
-Sound2D* fn_80207848(const char* name, int flags);
+void GetOrSetOptionFloat(int section, const char* name, f32* v);
+void SyncOptionInt(void* prefs, const char* name, u32* v);
+void SetOptionInt(void* prefs, const char* name, u32 v);
+Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);
 void ClearAudioHandle(s32* h);
 void SetVolumeClamped(s32 h, f32 v);
 int fn_801E85A4(void);
-void fn_801769E0(void);
-void fn_801769EC(void);
-int fn_801769F8(void);
+void PausePhysics(void);
+void ResumePhysics(void);
+int IsPhysicsPaused(void);
 void fn_80011278(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void PlayDashSounds(void);
 void fn_80011A2C(void);
-extern s32 lbl_8055CFF0;  // screen width
+extern s32 gScreenWidth;  // screen width
 void fn_801DE88C(int id);
-void fn_801DE890(int id);
-void fn_801DEB10(void);
+void DrawBuiltinPopup(int id);
+void DismissPopup(void);
 }
 
 int IdentGetCurrentSlot(void);
 
 ModuleTag lbl_8055E9D0;
 UnkStatic7F lbl_8055E9D8;
-PopupDef lbl_804872B0[9];
-FixedArr<PopupDef, 8> lbl_804873B8;  // queued popups
-u32 lbl_8055E9DC;          // seen bits
-s32 lbl_8055E9E0;          // next queued popup
-ValueTable* lbl_8055E9E4;  // popups.val
+PopupDef gPopupDefs[9];
+FixedArr<PopupDef, 8> gQueuedPopups;  // queued popups
+u32 gPopupsSeen;          // seen bits
+s32 gNextQueuedPopup;          // next queued popup
+ValueTable* gPopupTable;  // popups.val
 s32 lbl_8055E9E8;          // current popup
-s32 lbl_8055E9EC;          // music volume handle
-Sound2D* lbl_8055E9F0;     // levelup.sfx
+s32 gPopupVolumeHandle;          // music volume handle
+Sound2D* gLevelUpSound;     // levelup.sfx
 s32 lbl_8055E9F4;          // next instruction sound
-Sound2D* lbl_804874A8[4];  // tut_instr.sfx
+Sound2D* gTutorialInstructionSounds[4];  // tut_instr.sfx
 s64 lbl_8055ADF0 = -1;     // when the current popup came up
 
 static inline void* Prefs(void) { return (u8*)IdentGetCurrentSlot() + 0xC; }
 
 static inline void DrawRing(f32 y, f32 x, f32 r) {
-    fn_80147F30(x, y, r, 0.0f, 0xFFC8C800, 1000, 1.5707964f, -6.2831855f / 1000.0f, -1, 0.0f, 0.0f, 1.0f,
+    DrawOverlayArc(x, y, r, 0.0f, 0xFFC8C800, 1000, 1.5707964f, -6.2831855f / 1000.0f, -1, 0.0f, 0.0f, 1.0f,
                 1.0f);
 }
 
@@ -112,25 +112,25 @@ extern "C" {
 void LoadPopupLayouts(int id) {
     switch (id) {
     case 1:
-        lbl_804872B0[id].layout = fn_80145E70("betalyt.val");
+        gPopupDefs[id].layout = LoadOverlayLayout("betalyt.val");
         break;
     case 2:
-        lbl_804872B0[id].layout = fn_80145E70("betalyt.val");
-        lbl_804872B0[id].tex = fn_802CAC28("zonetex.tex", 0);
+        gPopupDefs[id].layout = LoadOverlayLayout("betalyt.val");
+        gPopupDefs[id].tex = fn_802CAC28("zonetex.tex", 0);
         break;
     }
 }
 
 void fn_801DE88C(int id) {}
 
-void fn_801DE890(int id) {
-    PopupDef* d = &lbl_804872B0[id];
+void DrawBuiltinPopup(int id) {
+    PopupDef* d = &gPopupDefs[id];
     switch (id) {
     case 1:
-        fn_801473F8(d->layout, "morphs_enabled", "Nice Landing!");
+        DrawLayoutTextF(d->layout, "morphs_enabled", "Nice Landing!");
         break;
     case 2:
-        if (fn_802E2C20() / 500 % 2) {
+        if (GetMilliseconds() / 500 % 2) {
             ArtElem* a = d->layout->FindArt("stuntbar_bg_circle");
             if (a) {
                 fn_801476D8(a, -1, d->tex);
@@ -139,37 +139,37 @@ void fn_801DE890(int id) {
         }
         break;
     case 3:
-        fn_8014E7D8(lbl_8055CFF0 / 2, 0x6E, 0x32);
+        fn_8014E7D8(gScreenWidth / 2, 0x6E, 0x32);
         break;
     }
 }
 
-void fn_801DE9F0(int id, int sound) {
-    if (id != 8 || lbl_8055E9E0 < lbl_804873B8.count) {
+void StartPopup(int id, int sound) {
+    if (id != 8 || gNextQueuedPopup < gQueuedPopups.count) {
         if (id == 8) {
-            memcpy(&lbl_804872B0[8], &lbl_804873B8.data[lbl_8055E9E0], sizeof(PopupDef));
-            lbl_8055E9E0++;
+            memcpy(&gPopupDefs[8], &gQueuedPopups.data[gNextQueuedPopup], sizeof(PopupDef));
+            gNextQueuedPopup++;
         }
         lbl_8055E9E8 = id;
-        lbl_8055E9DC |= 1 << id;
-        lbl_8055ADF0 = fn_802E2C9C();
-        if (lbl_8055E9F0 && sound) {
+        gPopupsSeen |= 1 << id;
+        lbl_8055ADF0 = GetMicroseconds();
+        if (gLevelUpSound && sound) {
             f32 vol = 1.0f;
-            fn_801331C4(4, "effects_volume", &vol);
-            lbl_8055E9F0->SetVolume(vol);
-            lbl_8055E9F0->Play();
+            GetOrSetOptionFloat(4, "effects_volume", &vol);
+            gLevelUpSound->SetVolume(vol);
+            gLevelUpSound->Play();
         }
     }
 }
 
-void fn_801DEB10(void) {
+void DismissPopup(void) {
     if (lbl_8055E9E8 == 8) {
-        lbl_8055E9E0 = 0;
-        lbl_804873B8.count = 0;
+        gNextQueuedPopup = 0;
+        gQueuedPopups.count = 0;
     }
     lbl_8055E9E8 = 0;
-    lbl_8055E9DC |= 1;
-    lbl_8055ADF0 = fn_802E2C9C();
+    gPopupsSeen |= 1;
+    lbl_8055ADF0 = GetMicroseconds();
 }
 
 int LookupEffectNameIndex(const char* name) {
@@ -186,34 +186,34 @@ int LookupEffectNameIndex(const char* name) {
 void LoadPopupDefinitions(void) {
     PopupDef* d;
     const char* file;
-    fn_801332D0(Prefs(), "popups_seen", &lbl_8055E9DC);
+    SyncOptionInt(Prefs(), "popups_seen", &gPopupsSeen);
     file = "popups.val";
-    lbl_8055E9E4 = fn_80131810(file);
-    if (lbl_8055E9E4) {
+    gPopupTable = fn_80131810(file);
+    if (gPopupTable) {
         int i = 0;
-        ValueNode* n = lbl_8055E9E4->GetChild(0);
+        ValueNode* n = gPopupTable->GetChild(0);
         while (n) {
             if (strcasecmp(n->GetName(), "popup") == 0) {
-                d = &lbl_804872B0[LookupEffectNameIndex(n->GetValue("name"))];
+                d = &gPopupDefs[LookupEffectNameIndex(n->GetValue("name"))];
                 d->text = n->GetValue("text");
                 d->repeat = n->GetBool("repeat", 0);
             }
-            n = lbl_8055E9E4->GetChild(++i);
+            n = gPopupTable->GetChild(++i);
         }
     } else {
-        fn_802E30C8("Popup: Couldn't find file %s", file);
+        DebugPrint("Popup: Couldn't find file %s", file);
     }
-    lbl_8055E9EC = AllocateVolumeHandle("Popup");
-    lbl_8055E9F0 = fn_80207848("levelup.sfx", 0);
+    gPopupVolumeHandle = AllocateVolumeHandle("Popup");
+    gLevelUpSound = CreateSound2D("levelup.sfx", 0);
     f32 vol = 1.0f;
-    fn_801331C4(4, "effects_volume", &vol);
-    if (lbl_8055E9F0) {
-        lbl_8055E9F0->SetVolume(vol);
+    GetOrSetOptionFloat(4, "effects_volume", &vol);
+    if (gLevelUpSound) {
+        gLevelUpSound->SetVolume(vol);
     }
     for (u32 j = 0; j < 4; j++) {
-        lbl_804874A8[j] = fn_80207848("tut_instr.sfx", 0);
-        if (lbl_804874A8[j]) {
-            lbl_804874A8[j]->SetVolume(vol);
+        gTutorialInstructionSounds[j] = CreateSound2D("tut_instr.sfx", 0);
+        if (gTutorialInstructionSounds[j]) {
+            gTutorialInstructionSounds[j]->SetVolume(vol);
         }
     }
     lbl_8055E9F4 = 0;
@@ -226,7 +226,7 @@ void LoadPopupDefinitions(void) {
 
 void ClearPopupResources(void) {
     for (u32 i = 0; i < 9; i++) {
-        PopupDef* d = &lbl_804872B0[i];
+        PopupDef* d = &gPopupDefs[i];
         if (d->layout) {
             delete d->layout;
             d->layout = 0;
@@ -237,49 +237,49 @@ void ClearPopupResources(void) {
         }
         fn_801DE88C(i);
     }
-    ClearAudioHandle(&lbl_8055E9EC);
-    if (lbl_8055E9F0) {
-        delete lbl_8055E9F0;
-        lbl_8055E9F0 = 0;
+    ClearAudioHandle(&gPopupVolumeHandle);
+    if (gLevelUpSound) {
+        delete gLevelUpSound;
+        gLevelUpSound = 0;
     }
     for (u32 j = 0; j < 4; j++) {
-        if (lbl_804874A8[j]) {
-            delete lbl_804874A8[j];
-            lbl_804874A8[j] = 0;
+        if (gTutorialInstructionSounds[j]) {
+            delete gTutorialInstructionSounds[j];
+            gTutorialInstructionSounds[j] = 0;
         }
     }
-    if (lbl_8055E9E4) {
-        fn_80131818(lbl_8055E9E4);
-        lbl_8055E9E4 = 0;
+    if (gPopupTable) {
+        FreeValueTable(gPopupTable);
+        gPopupTable = 0;
     }
     lbl_8055E9E8 = 0;
-    fn_80133348(Prefs(), "popups_seen", lbl_8055E9DC);
-    lbl_8055E9DC = 0;
+    SetOptionInt(Prefs(), "popups_seen", gPopupsSeen);
+    gPopupsSeen = 0;
 }
 
 void SavePopupSeenFlags(void) {
-    fn_801332D0(Prefs(), "popups_seen", &lbl_8055E9DC);
-    lbl_8055E9E0 = 0;
-    lbl_804873B8.count = 0;
+    SyncOptionInt(Prefs(), "popups_seen", &gPopupsSeen);
+    gNextQueuedPopup = 0;
+    gQueuedPopups.count = 0;
 }
 
 void fn_801DEFE0(void) {
     if (lbl_8055E9E8) {
-        fn_801769E0();
-        SetVolumeClamped(lbl_8055E9EC, 0.0f);
+        PausePhysics();
+        SetVolumeClamped(gPopupVolumeHandle, 0.0f);
     } else if (lbl_8055ADF0 >= 0) {
-        fn_801769EC();
-        SetVolumeClamped(lbl_8055E9EC, 1.0f);
+        ResumePhysics();
+        SetVolumeClamped(gPopupVolumeHandle, 1.0f);
         lbl_8055ADF0 = -1;
     }
 }
 
-int fn_801DF060(void) { return lbl_8055E9E8 != 0; }
+int IsPopupActive(void) { return lbl_8055E9E8 != 0; }
 
 int fn_801DF074(int id, int sound) {
     if ((id == 7 || id == 8) && fn_801E85A4() == 1 && lbl_8055E9E8 == 0) {
-        if (lbl_804872B0[id].repeat || !(lbl_8055E9DC & (1 << id))) {
-            fn_801DE9F0(id, sound);
+        if (gPopupDefs[id].repeat || !(gPopupsSeen & (1 << id))) {
+            StartPopup(id, sound);
             return 1;
         }
     }
@@ -288,18 +288,18 @@ int fn_801DF074(int id, int sound) {
 
 int HandlePopupDisplay(void) {
     if (lbl_8055E9E8) {
-        if (fn_801769F8()) {
-            PopupDef* d = &lbl_804872B0[lbl_8055E9E8];
+        if (IsPhysicsPaused()) {
+            PopupDef* d = &gPopupDefs[lbl_8055E9E8];
             if (d->draw) {
                 d->draw(d->arg, d->text);
             } else {
                 fn_80011278(-1, -170.0f, 70.0f, 340.0f, 190.0f);
-                DrawFormattedText(1.0f, -1, 0xC, 0.0f, 50.0f, 300.0f, "%s", lbl_804872B0[lbl_8055E9E8].text);
+                DrawFormattedText(1.0f, -1, 0xC, 0.0f, 50.0f, 300.0f, "%s", gPopupDefs[lbl_8055E9E8].text);
                 DrawFormattedString(-1, 0xC, "Press A to continue", 1.0f, 0.0f, -200.0f);
-                fn_801DE890(lbl_8055E9E8);
+                DrawBuiltinPopup(lbl_8055E9E8);
             }
-            if (lbl_804872B0[lbl_8055E9E8].drawer) {
-                lbl_804872B0[lbl_8055E9E8].drawer->Draw();
+            if (gPopupDefs[lbl_8055E9E8].drawer) {
+                gPopupDefs[lbl_8055E9E8].drawer->Draw();
             }
             fn_80011A2C();
         }
@@ -310,20 +310,20 @@ int HandlePopupDisplay(void) {
 
 int HandlePopupInput(int key) {
     if (lbl_8055E9E8) {
-        if (fn_801769F8()) {
+        if (IsPhysicsPaused()) {
             switch (key) {
             case 0x58:
             case 0xD:
-                if (lbl_8055E9E8 == 8 && lbl_8055E9E0 < lbl_804873B8.count) {
-                    fn_801DE9F0(8, 0);
+                if (lbl_8055E9E8 == 8 && gNextQueuedPopup < gQueuedPopups.count) {
+                    StartPopup(8, 0);
                 } else {
-                    fn_801DEB10();
+                    DismissPopup();
                 }
-                if (lbl_804874A8[lbl_8055E9F4] && !lbl_804874A8[lbl_8055E9F4]->playing) {
+                if (gTutorialInstructionSounds[lbl_8055E9F4] && !gTutorialInstructionSounds[lbl_8055E9F4]->playing) {
                     f32 vol = 1.0f;
-                    fn_801331C4(4, "effects_volume", &vol);
-                    lbl_804874A8[lbl_8055E9F4]->SetVolume(vol);
-                    lbl_804874A8[lbl_8055E9F4]->Play();
+                    GetOrSetOptionFloat(4, "effects_volume", &vol);
+                    gTutorialInstructionSounds[lbl_8055E9F4]->SetVolume(vol);
+                    gTutorialInstructionSounds[lbl_8055E9F4]->Play();
                 } else {
                     PlayDashSounds();
                 }
@@ -336,8 +336,8 @@ int HandlePopupInput(int key) {
     return 0;
 }
 
-void fn_801DF380(const char* arg, const char* text, PopupDrawFn draw, PopupDrawer* drawer) {
-    PopupDef* d = &lbl_804873B8.data[lbl_804873B8.count++];
+void QueuePopup(const char* arg, const char* text, PopupDrawFn draw, PopupDrawer* drawer) {
+    PopupDef* d = &gQueuedPopups.data[gQueuedPopups.count++];
     d->draw = draw;
     d->drawer = drawer;
     d->arg = arg;

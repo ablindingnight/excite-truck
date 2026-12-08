@@ -16,23 +16,23 @@ char* strncpy(char* d, const char* s, size_t n);
 char* strchr(const char* s, int c);
 char* strcat(char* d, const char* s);
 void* memset(void* p, int c, size_t n);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_8012C33C(const char* name);
-ValueTable* fn_80131808(const char* name);  // load value file
-void fn_80131818(ValueTable* t);
-void fn_801331C4(int section, const char* name, f32* v);  // register a tunable
-s32 fn_80178CA4(void);
+void DebugPrint(const char* fmt, ...);  // debug print
+int ResourceExists(const char* name);
+ValueTable* LoadValueTable(const char* name);  // load value file
+void FreeValueTable(ValueTable* t);
+void GetOrSetOptionFloat(int section, const char* name, f32* v);  // register a tunable
+s32 GetPhysViewCount(void);
 void SetPauseState(int on);
 void SetPrimaryOnlyFlag(void);
-void fn_80206454(void);
+void ClearSoundPrimaryOnly(void);
 void fn_802C2C68(int a, int b);
-void fn_80176A00(int mode);
-int fn_801B2F24(void);
+void SetPhysicsSpeedMode(int mode);
+int GetRacerCount(void);
 void SetCameraNextMode(int cam, int player, int unk);
-f32 fn_801E9FDC(const s16* hint, f32 x, f32 z);  // ground height
+f32 GetGroundHeightKeepHint(const s16* hint, f32 x, f32 z);  // ground height
 }
 
-extern "C" GameSound* fn_80207848(const char* name, int a);
+extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 
 struct JumpCar {
@@ -47,7 +47,7 @@ struct JumpCar {
     s32 airborne;  // offset 0x2620
 };
 
-extern "C" JumpCar* fn_8017960C(int id);
+extern "C" JumpCar* GetRaceCarRec(int id);
 
 struct JumpPt {
     JumpPt(void) {}
@@ -63,18 +63,18 @@ struct JumpState {
     s32 jump;    // offset 0xC
 };
 
-extern f32 lbl_8055E3C8;  // race clock
+extern f32 gPhysicsTime;  // race clock
 
-f32 lbl_8055C4F8 = 1.0f;  // effects volume
+f32 gJumpCamEffectsVolume = 1.0f;  // effects volume
 
 ModuleTag lbl_8055F4B8;
 UnkStaticFFFF lbl_8055F4C0;
 static UnkStatic123 lbl_8049A010;
 UnkStatic7F lbl_8055F4C4;
-s32 lbl_8055F4C8;       // jump count
-GameSound* lbl_8055F4CC;   // whoosh
-GameSound* lbl_8055F4D0;   // heartbeat
-JumpPt lbl_8049A028[16];
+s32 gJumpCamPointCount;       // jump count
+GameSound* gJumpCamWhooshSound;   // whoosh
+GameSound* gJumpCamHeartSound;   // heartbeat
+JumpPt gJumpCamPoints[16];
 JumpState lbl_8049A0E8[8];
 
 CameraRacerSlot::CameraRacerSlot(void) {}
@@ -82,9 +82,9 @@ CameraRacerSlot::CameraRacerSlot(void) {}
 extern "C" {
 
 void LoadSoundWithVolume(GameSound** out, const char* name) {
-    *out = fn_80207848(name, 0);
+    *out = CreateSound2D(name, 0);
     if (*out) {
-        (*out)->SetVolume(lbl_8055C4F8);
+        (*out)->SetVolume(gJumpCamEffectsVolume);
     }
 }
 
@@ -96,7 +96,7 @@ void ReleaseGameSound(GameSound** p) {
 }
 
 void ParseJumpPointData(ValueNode* n) {
-    JumpPt* j = &lbl_8049A028[lbl_8055F4C8];
+    JumpPt* j = &gJumpCamPoints[gJumpCamPointCount];
     ValPoint pt = n->GetPoint("pt");
     j->x = pt.x;
     j->z = pt.y;
@@ -105,7 +105,7 @@ void ParseJumpPointData(ValueNode* n) {
 
 void LoadJumpCameraData(void) {
     char name[24];
-    lbl_8055F4C8 = 0;
+    gJumpCamPointCount = 0;
     const char* file = GetEvent(fn_801769CC()->event)->node->GetString("jump_file", 0);
     if (file) {
         strncpy(name, file, 11);
@@ -114,46 +114,46 @@ void LoadJumpCameraData(void) {
             *dot = 0;
         }
         strcat(name, ".val");
-        if (!fn_8012C33C(name)) {
-            fn_802E30C8("JumpCam: Could not open jump file %s!", name);
+        if (!ResourceExists(name)) {
+            DebugPrint("JumpCam: Could not open jump file %s!", name);
         } else {
-            ValueTable* t = fn_80131808(name);
+            ValueTable* t = LoadValueTable(name);
             int i = 0;
             ValueNode* n;
             do {
                 n = t->GetChild(i++);
                 if (n && !strcasecmp(n->GetName(), "Jump")) {
                     ParseJumpPointData(n);
-                    lbl_8055F4C8++;
+                    gJumpCamPointCount++;
                 }
             } while (n);
-            fn_80131818(t);
-            fn_802E30C8("JumpCam: Loaded %d jumps from file %s", lbl_8055F4C8, name);
+            FreeValueTable(t);
+            DebugPrint("JumpCam: Loaded %d jumps from file %s", gJumpCamPointCount, name);
         }
     } else {
-        fn_802E30C8("JumpCam: no jumps file");
+        DebugPrint("JumpCam: no jumps file");
     }
 }
 
 void HandleJumpCameraActivation(int player) {
-    f32 now = lbl_8055E3C8;
-    JumpCar* c = fn_8017960C(player);
-    if (fn_80178CA4() == 1 && c->type == 'P') {
+    f32 now = gPhysicsTime;
+    JumpCar* c = GetRaceCarRec(player);
+    if (GetPhysViewCount() == 1 && c->type == 'P') {
         JumpState* s = &lbl_8049A0E8[player];
         if (s->active) {
             if ((c->airborne >= 2 && now - s->time > 1.0f) || now - lbl_8049A0E8[player].time > 3.0f) {
                 s->active = 0;
-                if (lbl_8055F4D0) {
-                    lbl_8055F4D0->Stop();
+                if (gJumpCamHeartSound) {
+                    gJumpCamHeartSound->Stop();
                 }
             } else {
                 SetPauseState(1);
                 SetPrimaryOnlyFlag();
-                if (lbl_8055F4D0) {
-                    lbl_8055F4D0->PlayLoop();
+                if (gJumpCamHeartSound) {
+                    gJumpCamHeartSound->PlayLoop();
                 }
                 fn_802C2C68(0, 1);
-                fn_80176A00(2);
+                SetPhysicsSpeedMode(2);
                 lbl_8049A0E8[player].blend = 0.85f;
             }
         } else {
@@ -163,8 +163,8 @@ void HandleJumpCameraActivation(int player) {
             found = 0;
             p.x = c->x;
             p.y = c->z;
-            for (i = 0; i < lbl_8055F4C8 && !found; i++) {
-                JumpPt* j = &lbl_8049A028[i];
+            for (i = 0; i < gJumpCamPointCount && !found; i++) {
+                JumpPt* j = &gJumpCamPoints[i];
                 V2C d(p.x - j->x, p.y - j->z);
                 if (d.x * d.x + d.y * d.y < Sq(j->rad)) {
                     s->jump = i;
@@ -173,16 +173,16 @@ void HandleJumpCameraActivation(int player) {
                 }
             }
             if (now - lbl_8049A0E8[player].time < 1.0f && c->airborne == 0) {
-                if (c->y - fn_801E9FDC(&c->hint, c->x, c->z) > 1.0f) {
+                if (c->y - GetGroundHeightKeepHint(&c->hint, c->x, c->z) > 1.0f) {
                     s->active = 1;
-                    if (lbl_8055F4CC) {
-                        lbl_8055F4CC->Play();
+                    if (gJumpCamWhooshSound) {
+                        gJumpCamWhooshSound->Play();
                     }
                 }
             } else {
                 fn_802C2C68(-1, 0);
-                fn_80206454();
-                fn_80176A00(1);
+                ClearSoundPrimaryOnly();
+                SetPhysicsSpeedMode(1);
                 SetPauseState(0);
                 lbl_8049A0E8[player].blend = 0.0f;
             }
@@ -195,9 +195,9 @@ void HandleJumpCameraActivation(int player) {
 
 // Debug dump; unreferenced, so the linker strips it, but its strings stay in .data.
 void JumpCamDump(void) {
-    fn_802E30C8("JumpCam Dump:");
-    for (int i = 0; i < lbl_8055F4C8; i++) {
-        fn_802E30C8("%d: (%0.3f,%0.3f), %0.2fm", i, lbl_8049A028[i].x, lbl_8049A028[i].z, lbl_8049A028[i].rad);
+    DebugPrint("JumpCam Dump:");
+    for (int i = 0; i < gJumpCamPointCount; i++) {
+        DebugPrint("%d: (%0.3f,%0.3f), %0.2fm", i, gJumpCamPoints[i].x, gJumpCamPoints[i].z, gJumpCamPoints[i].rad);
     }
 }
 
@@ -205,28 +205,28 @@ extern "C" {
 
 void InitializeSoundEffects(void) {
     LoadJumpCameraData();
-    fn_801331C4(4, "effects_volume", &lbl_8055C4F8);
-    LoadSoundWithVolume(&lbl_8055F4D0, "heart.sfx");
-    LoadSoundWithVolume(&lbl_8055F4CC, "whoosh.sfx");
+    GetOrSetOptionFloat(4, "effects_volume", &gJumpCamEffectsVolume);
+    LoadSoundWithVolume(&gJumpCamHeartSound, "heart.sfx");
+    LoadSoundWithVolume(&gJumpCamWhooshSound, "whoosh.sfx");
 }
 
-void fn_8026B69C(void) {
-    lbl_8055F4C8 = 0;
-    ReleaseGameSound(&lbl_8055F4CC);
-    ReleaseGameSound(&lbl_8055F4D0);
+void FreeJumpCams(void) {
+    gJumpCamPointCount = 0;
+    ReleaseGameSound(&gJumpCamWhooshSound);
+    ReleaseGameSound(&gJumpCamHeartSound);
 }
 
 void ClearCameraBuffer(void) { memset(lbl_8049A0E8, 0, sizeof(lbl_8049A0E8)); }
 
-void fn_8026B6E4(void) {
-    if (lbl_8055F4C8 > 0) {
-        for (int i = 0; i < fn_801B2F24(); i++) {
+void UpdateJumpCams(void) {
+    if (gJumpCamPointCount > 0) {
+        for (int i = 0; i < GetRacerCount(); i++) {
             HandleJumpCameraActivation(i);
         }
     }
 }
 
-int fn_8026B734(int player, f32* out) {
+int GetJumpCamBlend(int player, f32* out) {
     if (lbl_8049A0E8[player].active) {
         *out = lbl_8049A0E8[player].blend;
         return 1;
@@ -234,7 +234,7 @@ int fn_8026B734(int player, f32* out) {
     return 0;
 }
 
-int fn_8026B768(int player, int cam) {
+int SelectJumpCam(int player, int cam) {
     if (lbl_8049A0E8[player].active) {
         SetCameraNextMode(11, cam, 0);
         return 1;

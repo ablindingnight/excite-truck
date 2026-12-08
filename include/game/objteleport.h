@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // A teleport target (ringchal; retail's weak __ct__11ObjTeleportFv / __dt__11ObjTeleportFv): the pose a car is put at
-// (placecar's fn_801B8060 reads the origin and the forward axis basis[2]), whether it is set, and its radius.
+// (placecar's PlaceCarAtTeleport reads the origin and the forward axis basis[2]), whether it is set, and its radius.
 // Field names are guesses.
 struct ObjTeleport {
     ObjTeleport(void) {

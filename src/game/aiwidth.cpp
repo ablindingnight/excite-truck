@@ -12,7 +12,7 @@ extern "C" {
 
 void fn_80139044(int*) {}
 
-f32 fn_80139048(void) { return 0.305f + fn_80137C54(-1)->carLen * 0.5f; }
+f32 GetAiCarHalfLength(void) { return 0.305f + GetLeague(-1)->carLen * 0.5f; }
 
 }  // extern "C"
 

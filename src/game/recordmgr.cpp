@@ -9,14 +9,14 @@
 extern "C" {
 void* memset(void* p, int c, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-int fn_801B2F24(void);           // racer count
+int GetRacerCount(void);           // racer count
 s32 fn_801B3050(int i);          // racer id
-int fn_801B2ED4(void);           // total laps
+int GetTotalLaps(void);           // total laps
 void UpdateQualifyInfo(int, int, f32);
 int GetHumanPlayerCount(void);           // human count
 u8* GetCarInfo(int i);          // car info (first byte: still racing)
 int fn_801769B8(void);           // game mode
-void* fn_80137C4C(void);
+void* GetLeagueIndex(void);
 int CarTypeIsReal(s32 type, void* car);
 int fn_801B8728(void* s);
 int InitializeDeitySnapshot(void* s);
@@ -62,7 +62,7 @@ struct RaceResultTable {
             memset(e, 0, sizeof(RaceResult));
             e->best = 86400.0f;
             e->place = -100;
-            e->id = (i < fn_801B2F24()) ? fn_801B3050(i) : -1;
+            e->id = (i < GetRacerCount()) ? fn_801B3050(i) : -1;
         }
     }
     RaceResult* r;  // offset 0x0
@@ -140,7 +140,7 @@ struct RaceEntry {
 };
 
 // A view of racesetup.h's RaceSetup (its CarDefs read as RaceEntry, whose driver block copies as one unit;
-// reading the real RaceSetup changes fn_801AEF28). Own name for the port (ODR).
+// reading the real RaceSetup changes BeginRaceResults). Own name for the port (ODR).
 struct RecordSetup {
     u8 pad0[0x20];
     RaceEntry e[8];  // offset 0x20
@@ -173,8 +173,8 @@ public:
 };
 
 ModuleTag lbl_8055E618;
-CarLapTable* lbl_8055E620;
-RaceResultTable* lbl_8055E624;
+CarLapTable* gCarLapTable;
+RaceResultTable* gRaceResults;
 RecordMgr* lbl_8055E628;
 s32 lbl_8055E62C;  // total laps
 f32 lbl_8055E630;  // time scale
@@ -196,7 +196,7 @@ struct Leaders {
 
 extern "C" {
 
-int fn_801AE600(s32 type) { return type == 0x50; }
+int IsHumanDriverType(s32 type) { return type == 0x50; }
 
 int fn_801AE610(void* p, int place) { return 0; }
 
@@ -204,13 +204,13 @@ int fn_801AE618(u32 flags) { return flags & 1; }
 
 int fn_801AE620(RaceResult* r) { return fn_801AE618(r->flags); }
 
-void fn_801AE628(void* p) {
+void CalculateRaceBonuses(void* p) {
     Leaders l;
     int i;
     l.best = -1;
     l.n = 0;
     for (i = 0; i < lbl_80435780.n; i++) {
-        RaceResult* r = &lbl_8055E624->r[i];
+        RaceResult* r = &gRaceResults->r[i];
         if (fn_801AE620(r) && r->points >= l.best) {
             if (r->points > l.best) {
                 l.n = 0;
@@ -220,7 +220,7 @@ void fn_801AE628(void* p) {
         }
     }
     for (i = 0; i < lbl_80435780.n; i++) {
-        RaceResult* r = &lbl_8055E624->r[i];
+        RaceResult* r = &gRaceResults->r[i];
         if (fn_801AE620(r)) {
             r->x10 = fn_801AE610(p, r->place);
             r->bonus = 0;
@@ -236,9 +236,9 @@ void fn_801AE628(void* p) {
     }
 }
 
-int fn_801AE790(RaceEntry* e) { return e->driver.x70 & 3; }
+int GetEntryPlayerIndex(RaceEntry* e) { return e->driver.x70 & 3; }
 
-RaceResult* fn_801AF8D0(int i);
+RaceResult* GetFinishedRaceResult(int i);
 
 void CheckAndApplyBonus(int mode) {
     int ok = mode == 2 && lbl_80435780.n > 10;
@@ -246,8 +246,8 @@ void CheckAndApplyBonus(int mode) {
         int best = 0;
         for (int i = 0; i < lbl_80435780.n; i++) {
             RaceEntry* e = &lbl_80435780.e[i];
-            if (e->type == 0x50 && fn_801AE790(e) == 0) {
-                RaceResult* r = fn_801AF8D0(i);
+            if (e->type == 0x50 && GetEntryPlayerIndex(e) == 0) {
+                RaceResult* r = GetFinishedRaceResult(i);
                 if (r) {
                     best = r->place;
                 }
@@ -267,7 +267,7 @@ void fn_801AE874(u16* flags, int b) {
 }
 
 /* Helper unproven: retail creates 86400.0f (a day, "no time yet") BEFORE the literals of CalculateRaceRate, although its
-   first user in the code is the later fn_801AE9E0, so an unused static function with that literal was compiled
+   first user in the code is the later GetRaceBestLap, so an unused static function with that literal was compiled
    here (dead static functions keep their constants). */
 static f32 NoTime(void) { return 86400.0f; }
 
@@ -280,11 +280,11 @@ void CalculateRaceRate(RaceResult* r) {
     }
 }
 
-void fn_801AE928(void) {
+void FinishRemainingPlayers(void) {
     int n = GetHumanPlayerCount();
     for (int i = 0; i < n; i++) {
-        if (i < lbl_8055E624->n) {
-            RaceResult* r = &lbl_8055E624->r[i];
+        if (i < gRaceResults->n) {
+            RaceResult* r = &gRaceResults->r[i];
             if (!fn_801AE620(r)) {
                 fn_801AE874(&r->flags, 1);
                 r->flags |= 8;
@@ -295,11 +295,11 @@ void fn_801AE928(void) {
     }
 }
 
-f32 fn_801AE9E0(int i, f32* rate) {
+f32 GetRaceBestLap(int i, f32* rate) {
     if (rate) {
         *rate = -1.0f;
     }
-    RaceResult* r = &lbl_8055E624->r[i];
+    RaceResult* r = &gRaceResults->r[i];
     if (fn_801AE620(r)) {
         if (rate) {
             *rate = lbl_8055E630 / r->best;
@@ -309,7 +309,7 @@ f32 fn_801AE9E0(int i, f32* rate) {
     return 86400.0f;
 }
 
-int fn_801AEA64(f32 a, f32 b) {
+int CompareFloatsEpsilon(f32 a, f32 b) {
     if ((f32)__fabs(a - b) <= __float_epsilon[0]) {
         return 0;
     }
@@ -322,12 +322,12 @@ int fn_801AEA64(f32 a, f32 b) {
 int CompareRaceResults(const void* pa, const void* pb) {
     s32 ia = *(const s32*)pa;
     s32 ib = *(const s32*)pb;
-    RaceResult* a = fn_801AF8D0(ia);
-    RaceResult* b = fn_801AF8D0(ib);
+    RaceResult* a = GetFinishedRaceResult(ia);
+    RaceResult* b = GetFinishedRaceResult(ib);
     if (a && b) {
         if (((a->flags | b->flags) & 8) == 0) {
             if (a->score == b->score) {
-                return fn_801AEA64(a->time, b->time);
+                return CompareFloatsEpsilon(a->time, b->time);
             }
             return a->score - b->score;
         }
@@ -338,7 +338,7 @@ int CompareRaceResults(const void* pa, const void* pb) {
 
 f32 fn_801AF9EC(int i, f32* b);
 
-int fn_801AEB58(const void* pa, const void* pb) {
+int CompareBestLapOrder(const void* pa, const void* pb) {
     s32 ia = *(const s32*)pa;
     s32 ib = *(const s32*)pb;
     f32 a = fn_801AF9EC(ia, 0);
@@ -349,23 +349,23 @@ int fn_801AEB58(const void* pa, const void* pb) {
     if (b < 1.0f) {
         b = 10000.0f;
     }
-    return fn_801AEA64(a, b);
+    return CompareFloatsEpsilon(a, b);
 }
 
-void fn_801AEBD0(void) {
+void DistributeLeftoverPoints(void) {
     int left = lbl_8055E62C;
     for (int i = 0; i < lbl_80435780.n; i++) {
-        left -= lbl_8055E624->r[i].points;
+        left -= gRaceResults->r[i].points;
     }
     int share = left / 3;
     int rest = left % 3;
     for (int i = 0; i < lbl_80435780.n; i++) {
-        RaceResult* r = &lbl_8055E624->r[i];
+        RaceResult* r = &gRaceResults->r[i];
         s16 place = r->place;
         if (place < 4) {
             r->points += share;
             if (place == 1) {
-                lbl_8055E624->r[i].points += rest;
+                gRaceResults->r[i].points += rest;
             }
         }
     }
@@ -387,19 +387,19 @@ void fn_801AED68(void) {
 
 void ResetRecordManagers(void) {
     if (!lbl_8055E634) {
-        lbl_8055E624->Reset();
-        lbl_8055E620->Reset();
+        gRaceResults->Reset();
+        gCarLapTable->Reset();
     }
-    lbl_8055E62C = fn_801B2ED4();
+    lbl_8055E62C = GetTotalLaps();
 }
 
 RecordMgr* CreateRecordManager(RecordSetup* s);
 
-void fn_801AEF28(const RecordSetup* s) {
+void BeginRaceResults(const RecordSetup* s) {
     int i;
     lbl_8055E635 = 1;
-    lbl_8055E620 = new ("CarLapTable") CarLapTable;
-    lbl_8055E624 = new ("RaceResultTable") RaceResultTable;
+    gCarLapTable = new ("CarLapTable") CarLapTable;
+    gRaceResults = new ("RaceResultTable") RaceResultTable;
     lbl_8055E628 = CreateRecordManager((RecordSetup*)s);
     lbl_80435780.n = 0;
     for (i = 0; i < s->n; i++) {
@@ -411,8 +411,8 @@ void fn_801AEF28(const RecordSetup* s) {
         lbl_80435780.e[i].driver = s->e[i].driver;
         sRaceOrder[i] = i;
         lbl_80435780.n++;
-        if (fn_801AE600(type)) {
-            lbl_8055E620->CreateLapTable(i);
+        if (IsHumanDriverType(type)) {
+            gCarLapTable->CreateLapTable(i);
         }
     }
     for (int i = 0; i < lbl_80435780.Count(); i++) {
@@ -429,55 +429,55 @@ void fn_801AEF28(const RecordSetup* s) {
 
 void DeleteRecordManager(RecordMgr* m);
 
-void fn_801AF598(void) {
+void EndRaceResults(void) {
     lbl_8055E635 = 0;
     DeleteRecordManager(lbl_8055E628);
     lbl_8055E628 = 0;
-    delete lbl_8055E620;
-    lbl_8055E620 = 0;
-    delete lbl_8055E624;
-    lbl_8055E624 = 0;
+    delete gCarLapTable;
+    gCarLapTable = 0;
+    delete gRaceResults;
+    gRaceResults = 0;
 }
 
 void fn_801AF65C(void) {
     for (int i = 0; i < lbl_80435780.n; i++) {
-        RaceResult* r = &lbl_8055E624->r[i];
+        RaceResult* r = &gRaceResults->r[i];
         if (fn_801AE620(r) && *GetCarInfo(i)) {
             r->flags |= 2;
         }
     }
 }
 
-void fn_801AF6FC(void) {
+void FinalizeRaceResults(void) {
     int i;
     int mode = fn_801769B8();
     bool notRace = mode != 2;
     if (!notRace) {
-        fn_801AE928();
+        FinishRemainingPlayers();
     }
     fn_801AF65C();
-    for (i = 0; i < lbl_8055E620->n; i++) {
-        LapResultTable* t = lbl_8055E620->t[i];
+    for (i = 0; i < gCarLapTable->n; i++) {
+        LapResultTable* t = gCarLapTable->t[i];
         if (t) {
             lbl_8055E628->Laps(t->laps, t->n);
         }
     }
     if (!notRace) {
-        lbl_8055E628->Results(lbl_8055E624->r, lbl_8055E624->n);
+        lbl_8055E628->Results(gRaceResults->r, gRaceResults->n);
     }
     if (mode == 1) {
         for (int i = 0; i < lbl_80435780.n; i++) {
-            lbl_80435740[i].a = fn_801AE9E0(i, &lbl_80435740[i].b);
+            lbl_80435740[i].a = GetRaceBestLap(i, &lbl_80435740[i].b);
         }
     }
-    qsort(sRaceOrder, lbl_80435780.n, 4, (mode == 1) ? fn_801AEB58 : CompareRaceResults);
+    qsort(sRaceOrder, lbl_80435780.n, 4, (mode == 1) ? CompareBestLapOrder : CompareRaceResults);
     for (int i = 0; i < lbl_80435780.n; i++) {
-        lbl_8055E624->r[sRaceOrder[i]].place = i + 1;
+        gRaceResults->r[sRaceOrder[i]].place = i + 1;
     }
-    fn_801AEBD0();
-    fn_801AE628(fn_80137C4C());
+    DistributeLeftoverPoints();
+    CalculateRaceBonuses(GetLeagueIndex());
     if (!notRace) {
-        lbl_8055E628->Final(lbl_8055E624->r, lbl_8055E624->n);
+        lbl_8055E628->Final(gRaceResults->r, gRaceResults->n);
     }
     CheckAndApplyBonus(mode);
     if (mode == 1) {
@@ -488,10 +488,10 @@ void fn_801AF6FC(void) {
     }
 }
 
-RaceResult* fn_801AF8D0(int i) {
+RaceResult* GetFinishedRaceResult(int i) {
     RaceResult* r = 0;
-    if (i < lbl_8055E624->n) {
-        r = &lbl_8055E624->r[i];
+    if (i < gRaceResults->n) {
+        r = &gRaceResults->r[i];
         if (!fn_801AE620(r)) {
             r = 0;
         }
@@ -517,7 +517,7 @@ struct Standings {
     StandingRow rows[8];  // offset 0x10
 };
 
-void fn_801AF92C(Standings* s) {
+void FillRaceStandings(Standings* s) {
     if (fn_801B8728(s) == 0 && InitializeDeitySnapshot(s) == 0) {
         int n = lbl_80435780.n;
         s->n = n;
@@ -526,7 +526,7 @@ void fn_801AF92C(Standings* s) {
         s->xD = 1;
         for (int i = 0; i < n; i++) {
             StandingRow* row = &s->rows[i];
-            RaceResult* r = fn_801AF8D0(i);
+            RaceResult* r = GetFinishedRaceResult(i);
             if (r) {
                 row->place = r->place;
                 row->x8 = 0;

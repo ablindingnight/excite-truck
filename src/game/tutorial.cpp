@@ -22,27 +22,27 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
+void DebugPrint(const char* fmt, ...);  // debug print
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 s32 fn_802CAC28(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-void fn_80176734(void);
-int fn_80158618(const char* name);  // stunt type by name
-void fn_80158558(void* w);          // add stunt watcher
-void fn_801332D0(void* slot, const char* key, s32* value);
-void fn_80133348(void* slot, const char* key, s32 value);
+void RestartPhysics(void);
+int FindStuntTypeByName(const char* name);  // stunt type by name
+void AddStuntWatcher(void* w);          // add stunt watcher
+void SyncOptionInt(void* slot, const char* key, s32* value);
+void SetOptionInt(void* slot, const char* key, s32 value);
 void PlayDashSounds(void);
 void fn_80137C78(int a);
-void* fn_802E4A10(void);
+void* GetLastKeyChannel(void);
 void fn_80137C84(void* a, int b);
 void fn_80137C80(int a);
 void fn_8023BEC4(int event, void* out);
 void fn_802E7128(void);
-void fn_80148070(GartElem* elem, u32 color, gArtSet* art);
-void fn_80148134(f32* ox, f32* oy, f32 x, f32 y, s32 mode);
+void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
+void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 mode);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
-void fn_801473F8(void* layout, const char* elem, const char* fmt, ...);
-void fn_801476C4(TextElem* elem);
+void DrawLayoutTextF(void* layout, const char* elem, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* elem);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -56,7 +56,7 @@ int GetNumEvents(void);
 
 VehicleInfo* GetDriverVehicle(long driver);
 
-extern "C" ILayout* fn_80145E70(const char* name);
+extern "C" ILayout* LoadOverlayLayout(const char* name);
 
 // Something told about every awarded stunt. These interfaces come before Task because the
 // compiler emits vtables in reverse declaration order (target .data: Task, ISubTaskMgr, StuntWatcher).
@@ -120,9 +120,9 @@ struct TaskList : ArrayRef<Task*> {
     Task* storage[16];
 };
 
-const char* lbl_8055A0B0 = "tutorial_level";
+const char* gTutorialLevelKey = "tutorial_level";
 s32 lbl_8055A0B4 = 1;  // tutorial level reached
-s32 lbl_8055A0B8 = 1;  // tutorial level saved
+s32 gTutorialLevel = 1;  // tutorial level saved
 s32 lbl_8055A0BC = -1;
 s32 lbl_8055A0C0 = -1;
 
@@ -130,17 +130,17 @@ ModuleTag lbl_8055E2D0;
 UnkStatic7F lbl_8055E2D8;
 u8 lbl_8055E2DC;     // passed a new level
 u8 lbl_8055E2DD;     // skip requested
-ILayout* lbl_8055E2E0;  // challist.val
-ILayout* lbl_8055E2E4;  // tutovr.val
-s32 lbl_8055E2E8;  // bar1_top.tex
-s32 lbl_8055E2EC;  // bar1_bot.tex
-s32 lbl_8055E2F0;  // tut_pass.tex
-s32 lbl_8055E2F4;  // tut_fail.tex
-s32 lbl_8055E2F8;  // tut_timer.tex
-gArtSet* lbl_8055E2FC;  // tut_box.art
-Task* lbl_8055E300;  // current task
-s32 lbl_8055E304;    // current challenge index
-TaskList lbl_8042FDEC;
+ILayout* gChallengeListLayout;  // challist.val
+ILayout* gTutorialOverlayLayout;  // tutovr.val
+s32 gTutorialBarTopTexture;  // bar1_top.tex
+s32 gTutorialBarBottomTexture;  // bar1_bot.tex
+s32 gTutorialPassTexture;  // tut_pass.tex
+s32 gTutorialFailTexture;  // tut_fail.tex
+s32 gTutorialTimerTexture;  // tut_timer.tex
+gArtSet* gTutorialBoxArt;  // tut_box.art
+Task* gCurrentTutorialTask;  // current task
+s32 gTutorialChallengeIndex;    // current challenge index
+TaskList gTutorialChallenges;
 
 // TVec3: valvec3.h's ValVec3.
 typedef V2 TVec2; // Shared actual ParseBoundPoints point storage.
@@ -163,63 +163,63 @@ struct TCar {
 
 
 extern "C" {
-void fn_80161438(const char* title, const char* msg);
-int fn_80160CE4(void);
-int fn_80161D50(void);
-void fn_8015857C(class StuntWatcher* w);  // remove stunt watcher
+void ShowTutorialPopup(const char* title, const char* msg);
+int GetTutorialLevelInEvent(void);
+int CountMandatoryChallenges(void);
+void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
 void fn_8016D294(int a, int b, int c);
-GameMode* fn_801B83A0(void);
+GameMode* GetGameMode(void);
 
-void fn_80230E90(int a);
+void UpdateUIPulse(int a);
 void fn_801796BC(int a);
-void fn_80276CB0(const char* name, int a);
-int fn_801E8838(void);
-void fn_80147230(void* elem, const char* fmt, ...);
+void SetNamedCamera(const char* name, int a);
+int GetWorldFadeAlpha(void);
+void DrawTextElementf(void* elem, const char* fmt, ...);
 void fn_8018ADBC(TCar* car, f32 v);
 void fn_8018ADB4(TCar* car, f32 v);
 void fn_8018ADA4(TCar* car, f32 v);
-void fn_80176780(int a, int b);
+void StartPhysicsMode(int a, int b);
 void fn_8017691C(void);
-void fn_801B7C8C(TCar* car, TVec2* pos, TVec2* dir);
+void PlaceCarOnGround(TCar* car, TVec2* pos, TVec2* dir);
 }
 const char* GetEventDisplayName(int id);
 extern s32 lbl_8055E4D0;  // car count
 
 extern TCar* lbl_804348E8[];  // race cars
-extern f32 lbl_8055E3C8;      // race clock
+extern f32 gPhysicsTime;      // race clock
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 extern "C" {
-int fn_801C5B60(void);
+int IsInterludePlaying(void);
 void fn_801DF074(int a, int b);
-void fn_801DF380(const char* title, const char* msg, void (*cb)(const char*, const char*), void* arg);
-int fn_801B2F24(void);
-int fn_80139B5C(TCar* car, TPath* path);
-void fn_80276DC8(int a);
-void fn_801EA140(void* p);
+void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), void* arg);
+int GetRacerCount(void);
+int IsCarInBound(TCar* car, TPath* path);
+void StartReturnToCarCam(int a);
+void SnapToGround(void* p);
 void fn_802A95A8(const void* a, const void* b);
 void fn_802A95AC(int a);
 void fn_801476D8(void* art, s32 color, s32 tex);
-void fn_80130980(char* buf, s32 size, int fields, f32 secs);  // format a time
+void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
 void fn_801475D0(ILayout* l, const char* elem, const char* fmt, ...);
-const char* fn_80131234(const char* key);  // localize
-s32 fn_802C6FC0(const char* name, int a, int b);
-void fn_802C77F0(s32 model, f32* box);
-GameSound* fn_80207848(const char* name, int flags);
+const char* GetLocalizedString(const char* key);  // localize
+s32 mrModelLoad(const char* name, int a, int b);
+void GetModelBox(s32 model, f32* box);
+GameSound* CreateSound2D(const char* name, int flags);
 int sscanf(const char* s, const char* fmt, ...);
 TPath* ParseBoundPoints(ValueNode* n);
 double sqrt(double x);
-void fn_80128658(void* p);  // MemFree
+void MemFreeType1(void* p);  // MemFree
 void mrModelUnload(s32 model);
 }  // extern "C"
 void fn_8000C630(long, int);
 extern "C" {
-s32 fn_802C9950(s32 a);
+s32 SetRenderAmbientColor(s32 a);
 s32 fn_802C9994(s32 a);
-void fn_802A96E8(void* pts, int n, u32 color, s32 tex, int a);
+void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-ILayout* fn_80146C2C(ILayout* l, ValueNode* desc);
+void FreeValueTable(ValueTable* t);
+ILayout* CreateOverlayLayoutCmd(ILayout* l, ValueNode* desc);
 }
 
 void GetTipsCamera(RMtx* cam, f32* fov);
@@ -265,7 +265,7 @@ public:
     virtual int vf28(void);
 };
 
-extern "C" int fn_80161BB8(void);
+extern "C" int IsTutorialDone(void);
 namespace {
 
 class Challenge;
@@ -291,27 +291,27 @@ public:
         n = 0;
         do {
             n++;
-            fn_801345D8(buf, sizeof(buf), "desc%d", n);
+            SafeSprintf(buf, sizeof(buf), "desc%d", n);
         } while (node->Has(buf));
         for (int i = 0; i < n - 1; i++) {
             const struct { HelpPage* page; } entry = {&pages.data[pages.count++]};
             int k = i + 1;
-            fn_801345D8(buf, sizeof(buf), "desc%d", k);
+            SafeSprintf(buf, sizeof(buf), "desc%d", k);
             entry.page->desc = node->GetValue(buf);
-            fn_801345D8(buf, sizeof(buf), "lyt%d", k);
+            SafeSprintf(buf, sizeof(buf), "lyt%d", k);
             entry.page->lyt = 0;
             if (node->Has(buf)) {
                 const char* name = node->GetValue(buf);
                 if (cmds) {
                     ValueNode* d = cmds->FindChild(name);
                     if (d) {
-                        entry.page->lyt = fn_80146C2C(lbl_8055E2E4, d);
+                        entry.page->lyt = CreateOverlayLayoutCmd(gTutorialOverlayLayout, d);
                     }
                 }
             }
         }
         if (cmds) {
-            fn_80131818(cmds);
+            FreeValueTable(cmds);
         }
     }
     virtual void Unload(void) {
@@ -329,11 +329,11 @@ public:
         resultSet = 0;
         resultTime = -1000.0f;
         for (i = 0; i < pages.count; i++) {
-            fn_801DF380(node->GetString("title", ""), pages.data[i].desc, fn_80161438, pages.data[i].lyt);
+            QueuePopup(node->GetString("title", ""), pages.data[i].desc, ShowTutorialPopup, pages.data[i].lyt);
         }
     }
     virtual void Update(void) {
-        if (!fn_801C5B60()) {
+        if (!IsInterludePlaying()) {
             fn_801DF074(8, 0);
         }
     }
@@ -347,7 +347,7 @@ public:
         if (!resultSet) {
             result = r;
             resultSet = 1;
-            resultTime = lbl_8055E3C8;
+            resultTime = gPhysicsTime;
         }
     }
     virtual int Get(f32* out, int i) {
@@ -395,11 +395,11 @@ public:
         ready = 1;
         for (i = 0; i < tokens.count; i++) {
             t = &tokens.data[i];
-            fn_801EA140(t);
+            SnapToGround(t);
             t->pos.y += t->bob;
             if (t->path) {
                 for (j = 0; j < sizeof(t->ends) / sizeof(t->ends[0]); j++) {
-                    fn_801EA140(&t->ends[j]);
+                    SnapToGround(&t->ends[j]);
                 }
             }
             t->active = 1;
@@ -444,19 +444,19 @@ public:
         }
     }
     virtual int Draw(int a) {
-        f32 now = lbl_8055E3C8;
+        f32 now = gPhysicsTime;
         if (now > Time() && !IsPassed()) {
             char buf[0x14];
-            fn_801476D8(lbl_8055E2E0->FindArt("timer_art"), -1, lbl_8055E2F8);
-            fn_801476C4(lbl_8055E2E0->Find("timer_title"));
-            fn_80130980(buf, sizeof(buf), 3, limit - time);
-            fn_801475D0(lbl_8055E2E0, "timer", "%s", buf);
+            fn_801476D8(gChallengeListLayout->FindArt("timer_art"), -1, gTutorialTimerTexture);
+            DrawTextElemDefault(gChallengeListLayout->Find("timer_title"));
+            FormatTime(buf, sizeof(buf), 3, limit - time);
+            fn_801475D0(gChallengeListLayout, "timer", "%s", buf);
         }
         return 0;
     }
     virtual int DrawResults(int a) {
         if (endTime > 0.5f) {
-            fn_801476C4(lbl_8055E2E0->Find("continue"));
+            DrawTextElemDefault(gChallengeListLayout->Find("continue"));
         }
         return 1;
     }
@@ -506,7 +506,7 @@ public:
 class StuntChallenge : public Challenge, public StuntWatcher {
 public:
     StuntChallenge(ValueNode* n) : Challenge(n) { SetupStunt(this, n); }
-    virtual ~StuntChallenge(void) { fn_8015857C(this); }
+    virtual ~StuntChallenge(void) { RemoveStuntWatcher(this); }
     virtual void Start(void) {
         int i;
         StartDerivedChallenge();
@@ -602,8 +602,8 @@ public:
         passedScore = 0;
         ended = 0;
         f574 = 0.0f;
-        if (lbl_8055E304 > 0) {
-            fn_8016D294(0, 0, lbl_8055E304 - 1);
+        if (gTutorialChallengeIndex > 0) {
+            fn_8016D294(0, 0, gTutorialChallengeIndex - 1);
         }
     }
     virtual int IsPassed(void) const { return passedScore; }
@@ -688,7 +688,7 @@ public:
 class ChalSubTaskMgr : public CSubTaskMgr {
 public:
     virtual int vf0C(int a, int b, int c, int d, u32* flags) {
-        if (fn_80161BB8()) {
+        if (IsTutorialDone()) {
             *flags |= 0x1150;
             return 1;
         }
@@ -697,7 +697,7 @@ public:
     virtual int vf10(int a, f32* out, int car) {
         if (lbl_804348E8[car]) {
             *out = 0.0f;
-            lbl_8042FDEC.data[lbl_8055E304]->Get(out, car);
+            gTutorialChallenges.data[gTutorialChallengeIndex]->Get(out, car);
         }
         return 0;
     }
@@ -735,13 +735,13 @@ static inline void SetupStunt(StuntChallenge* c, ValueNode* n) {
                 }
             }
             if (r->type == -1) {
-                r->type = fn_80158618(type);
+                r->type = FindStuntTypeByName(type);
             }
             r->rank = s->GetIntValue("rank");
         }
     }
     c->finishDelay = n->GetFloat("finish_delay", 1.0f);
-    fn_80158558((StuntWatcher*)c);
+    AddStuntWatcher((StuntWatcher*)c);
 
 }
 
@@ -761,22 +761,22 @@ static inline void SetupFreestyle(FreestyleChallenge* c, ValueNode* n) {
 
 extern "C" {
 
-int fn_80160CE4(void) { return lbl_8055A0B8 - lbl_8055A0C0; }
+int GetTutorialLevelInEvent(void) { return gTutorialLevel - lbl_8055A0C0; }
 
-void fn_80160CF4(void) {
+void CreateTutorialChallenges(void) {
     int i;
     EventInfo* e = GetEvent(fn_801769CC()->event);
     ValueNode* n;
-    lbl_8055E300 = 0;
-    lbl_8042FDEC.Push(new ("ChalList") ChalList);
+    gCurrentTutorialTask = 0;
+    gTutorialChallenges.Push(new ("ChalList") ChalList);
     i = 0;
     for (n = e->node->GetChildAt(i++); n; n = e->node->GetChildAt(i++)) {
         if (strcasecmp(n->GetName(), "challenge") == 0) {
             const char* type = n->GetValue("type");
             if (strcasecmp(type, "stunt") == 0) {
-                lbl_8042FDEC.Push(new ("StuntChallenge") StuntChallenge(n));
+                gTutorialChallenges.Push(new ("StuntChallenge") StuntChallenge(n));
             } else if (strcasecmp(type, "freestyle") == 0) {
-                lbl_8042FDEC.Push(new ("FreestyleChallenge") FreestyleChallenge(n));
+                gTutorialChallenges.Push(new ("FreestyleChallenge") FreestyleChallenge(n));
             }
         }
     }
@@ -788,156 +788,156 @@ int fn_801613E0(int key) {
     if (fn_80161C38()) {
         switch (key) {
         case 3:
-            lbl_8055E304 = 0;
-            fn_80176734();
+            gTutorialChallengeIndex = 0;
+            RestartPhysics();
             return 1;
         }
     }
     return 0;
 }
 
-void fn_80161438(const char* title, const char* msg) {
-    if (lbl_8055E2E0) {
-        GartElem* box = lbl_8055E2E0->FindBox("popup_box");
+void ShowTutorialPopup(const char* title, const char* msg) {
+    if (gChallengeListLayout) {
+        GartElem* box = gChallengeListLayout->FindBox("popup_box");
         GartElem* head;
         TextElem* t;
         f32 x;
         f32 y;
         if (box) {
-            fn_80148070(box, 0x96FFFFFF, lbl_8055E2E0->FindSet("popup_box_art"));
+            DrawOverlayBox(box, 0x96FFFFFF, gChallengeListLayout->FindSet("popup_box_art"));
         }
-        head = lbl_8055E2E0->FindBox("popup_title");
+        head = gChallengeListLayout->FindBox("popup_title");
         if (head) {
-            fn_80148070(head, -1, lbl_8055E2E0->FindSet("popup_box_art"));
+            DrawOverlayBox(head, -1, gChallengeListLayout->FindSet("popup_box_art"));
         }
-        t = lbl_8055E2E0->Find("popup_msg");
-        fn_80148134(&x, &y, t->pos.x, t->pos.y, t->elemJust);
+        t = gChallengeListLayout->Find("popup_msg");
+        LayoutToScreenPos(&x, &y, t->pos.x, t->pos.y, t->elemJust);
         DrawFormattedText(t->scale, t->color, t->just, x, y, box->w - 34.0f, "%s", msg);
-        fn_801473F8(lbl_8055E2E0, "popup_title_elem", "%s", title);
-        fn_801476C4(lbl_8055E2E0->Find("continue"));
+        DrawLayoutTextF(gChallengeListLayout, "popup_title_elem", "%s", title);
+        DrawTextElemDefault(gChallengeListLayout->Find("continue"));
     }
 }
 
-EventInfo* fn_80161E40(int n);
-int fn_8016208C(int event);
+EventInfo* FindTutorialEvent(int n);
+int CountEventChallenges(int event);
 
-int fn_801615B4(int n) {
+int CountChallengesBeforeSet(int n) {
     int total = 0;
     int i;
     for (i = 0; i < n; i++) {
-        total += fn_8016208C((int)fn_80161E40(i));
+        total += CountEventChallenges((int)FindTutorialEvent(i));
     }
     return total;
 }
 
-void fn_80160CF4(void);
+void CreateTutorialChallenges(void);
 
-void fn_80161618(void) {
+void InitTutorial(void) {
     int i;
     u8* slot = (u8*)IdentGetCurrentSlot();
-    lbl_8055A0B8 = 1;
-    fn_801332D0(slot + 0xC, lbl_8055A0B0, &lbl_8055A0B8);
+    gTutorialLevel = 1;
+    SyncOptionInt(slot + 0xC, gTutorialLevelKey, &gTutorialLevel);
     lbl_8055E2DC = 0;
-    lbl_8055A0B4 = lbl_8055A0B8;
+    lbl_8055A0B4 = gTutorialLevel;
     lbl_8055E2DD = 0;
-    fn_80160CF4();
-    if (lbl_8042FDEC.count > 1) {
-        lbl_8055E304 = 0;
-        lbl_8055E300 = lbl_8042FDEC.data[0];
+    CreateTutorialChallenges();
+    if (gTutorialChallenges.count > 1) {
+        gTutorialChallengeIndex = 0;
+        gCurrentTutorialTask = gTutorialChallenges.data[0];
     } else {
-        lbl_8055E300 = 0;
-        lbl_8055E304 = -1;
+        gCurrentTutorialTask = 0;
+        gTutorialChallengeIndex = -1;
     }
-    for (i = 0; i < lbl_8042FDEC.count; i++) {
-        lbl_8042FDEC.data[i]->Init();
+    for (i = 0; i < gTutorialChallenges.count; i++) {
+        gTutorialChallenges.data[i]->Init();
     }
 }
 
-void fn_801616FC(void) {
+void ShutdownTutorialChallenges(void) {
     int i;
-    fn_80133348((u8*)IdentGetCurrentSlot() + 0xC, lbl_8055A0B0, lbl_8055A0B8);
-    for (i = 0; i < lbl_8042FDEC.count; i++) {
-        lbl_8042FDEC.data[i]->Shutdown();
-        delete lbl_8042FDEC.data[i];
+    SetOptionInt((u8*)IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, gTutorialLevel);
+    for (i = 0; i < gTutorialChallenges.count; i++) {
+        gTutorialChallenges.data[i]->Shutdown();
+        delete gTutorialChallenges.data[i];
     }
-    lbl_8042FDEC.count = 0;
-    lbl_8055E300 = 0;
+    gTutorialChallenges.count = 0;
+    gCurrentTutorialTask = 0;
 }
 
-void fn_801617BC(void) {
+void LoadTutorialAssets(void) {
     int i;
-    lbl_8055E2E0 = fn_80145E70("challist.val");
-    lbl_8055E2E4 = fn_80145E70("tutovr.val");
-    lbl_8055E2E8 = fn_802CAC28("bar1_top.tex", 0);
-    lbl_8055E2EC = fn_802CAC28("bar1_bot.tex", 0);
-    lbl_8055E2F0 = fn_802CAC28("tut_pass.tex", 0);
-    lbl_8055E2F4 = fn_802CAC28("tut_fail.tex", 0);
-    lbl_8055E2F8 = fn_802CAC28("tut_timer.tex", 0);
-    lbl_8055E2FC = fn_8023512C("tut_box.art");
-    for (i = 0; i < lbl_8042FDEC.count; i++) {
-        lbl_8042FDEC.data[i]->Load();
+    gChallengeListLayout = LoadOverlayLayout("challist.val");
+    gTutorialOverlayLayout = LoadOverlayLayout("tutovr.val");
+    gTutorialBarTopTexture = fn_802CAC28("bar1_top.tex", 0);
+    gTutorialBarBottomTexture = fn_802CAC28("bar1_bot.tex", 0);
+    gTutorialPassTexture = fn_802CAC28("tut_pass.tex", 0);
+    gTutorialFailTexture = fn_802CAC28("tut_fail.tex", 0);
+    gTutorialTimerTexture = fn_802CAC28("tut_timer.tex", 0);
+    gTutorialBoxArt = gArtGet("tut_box.art");
+    for (i = 0; i < gTutorialChallenges.count; i++) {
+        gTutorialChallenges.data[i]->Load();
     }
 }
 
-void fn_801618B4(void) {
+void UnloadTutorialAssets(void) {
     int i;
-    gxForgetTexture(lbl_8055E2E8);
-    gxForgetTexture(lbl_8055E2EC);
-    gxForgetTexture(lbl_8055E2F0);
-    gxForgetTexture(lbl_8055E2F4);
-    gxForgetTexture(lbl_8055E2F8);
-    fn_80235380(lbl_8055E2FC);
-    if (lbl_8055E2E0) {
-        delete lbl_8055E2E0;
+    gxForgetTexture(gTutorialBarTopTexture);
+    gxForgetTexture(gTutorialBarBottomTexture);
+    gxForgetTexture(gTutorialPassTexture);
+    gxForgetTexture(gTutorialFailTexture);
+    gxForgetTexture(gTutorialTimerTexture);
+    gArtForget(gTutorialBoxArt);
+    if (gChallengeListLayout) {
+        delete gChallengeListLayout;
     }
-    if (lbl_8055E2E4) {
-        delete lbl_8055E2E4;
+    if (gTutorialOverlayLayout) {
+        delete gTutorialOverlayLayout;
     }
-    for (i = 0; i < lbl_8042FDEC.count; i++) {
-        lbl_8042FDEC.data[i]->Unload();
+    for (i = 0; i < gTutorialChallenges.count; i++) {
+        gTutorialChallenges.data[i]->Unload();
     }
 }
 
-void fn_801619A8(void) {
-    if (lbl_8055E304 >= 0 && lbl_8055E304 < lbl_8042FDEC.count) {
-        lbl_8055E300 = lbl_8042FDEC.data[lbl_8055E304];
+void StartTutorialChallenge(void) {
+    if (gTutorialChallengeIndex >= 0 && gTutorialChallengeIndex < gTutorialChallenges.count) {
+        gCurrentTutorialTask = gTutorialChallenges.data[gTutorialChallengeIndex];
     }
-    if (lbl_8055E300) {
-        lbl_8055E300->Start();
+    if (gCurrentTutorialTask) {
+        gCurrentTutorialTask->Start();
     }
     lbl_8055E2DD = 0;
 }
 
-void fn_80161A18(void) {
-    if (lbl_8055E300) {
-        lbl_8055E300->Update();
+void UpdateTutorial(void) {
+    if (gCurrentTutorialTask) {
+        gCurrentTutorialTask->Update();
     }
 }
 
-void fn_80161A38(int a, int b, int c) {
-    if (lbl_8055E300) {
-        lbl_8055E300->Event(a, b, c);
+void TutorialEvent(int a, int b, int c) {
+    if (gCurrentTutorialTask) {
+        gCurrentTutorialTask->Event(a, b, c);
     }
 }
 
-int fn_80161A70(void) {
-    if (lbl_8055E300) {
-        if (lbl_8055E300->IsDone()) {
-            return lbl_8055E300->DrawResults(0);
+int DrawTutorial(void) {
+    if (gCurrentTutorialTask) {
+        if (gCurrentTutorialTask->IsDone()) {
+            return gCurrentTutorialTask->DrawResults(0);
         }
-        return lbl_8055E300->Draw(0);
+        return gCurrentTutorialTask->Draw(0);
     }
     return 0;
 }
 
-void fn_80161AEC(void) {
-    if (lbl_8055E300) {
-        lbl_8055E300->Draw3D();
+void DrawTutorial3D(void) {
+    if (gCurrentTutorialTask) {
+        gCurrentTutorialTask->Draw3D();
     }
 }
 
-int fn_80161B0C(int unused, int key) {
-    if (lbl_8055E300 && lbl_8055E300->Key(key)) {
+int HandleTutorialKey(int unused, int key) {
+    if (gCurrentTutorialTask && gCurrentTutorialTask->Key(key)) {
         if (!lbl_8055E2DD) {
             PlayDashSounds();
         }
@@ -947,52 +947,52 @@ int fn_80161B0C(int unused, int key) {
     return 0;
 }
 
-f32 fn_80161B70(void) {
-    if (lbl_8055E300) {
-        return lbl_8055E300->Time();
+f32 GetTutorialTime(void) {
+    if (gCurrentTutorialTask) {
+        return gCurrentTutorialTask->Time();
     }
     return 0.0f;
 }
 
 int fn_80161B94(void) {
-    if (lbl_8055E300) {
-        return lbl_8055E300->State();
+    if (gCurrentTutorialTask) {
+        return gCurrentTutorialTask->State();
     }
     return 0;
 }
 
-int fn_80161BB8(void) {
-    if (lbl_8055E300) {
-        return lbl_8055E300->IsDone();
+int IsTutorialDone(void) {
+    if (gCurrentTutorialTask) {
+        return gCurrentTutorialTask->IsDone();
     }
     return 0;
 }
 
 int fn_80161BDC(int a, int b, int c) {
-    if (lbl_8055E300) {
-        return lbl_8055E300->Query((void*)a, b, c);
+    if (gCurrentTutorialTask) {
+        return gCurrentTutorialTask->Query((void*)a, b, c);
     }
     return 0;
 }
 
-void fn_80161C18(void) {
-    if (lbl_8055E300) {
-        lbl_8055E300->Camera();
+void UpdateTutorialCamera(void) {
+    if (gCurrentTutorialTask) {
+        gCurrentTutorialTask->Camera();
     }
 }
 
-int fn_80161C38(void) { return lbl_8055E300 != 0; }
+int fn_80161C38(void) { return gCurrentTutorialTask != 0; }
 
-int fn_80161C4C(void) {
-    if (lbl_8055E300) {
-        return lbl_8055E300->AllowPause();
+int TutorialAllowsStunts(void) {
+    if (gCurrentTutorialTask) {
+        return gCurrentTutorialTask->AllowPause();
     }
     return 1;
 }
 
-int fn_80161C70(void) {
-    if (lbl_8055E300) {
-        return lbl_8055E300->AllowExit();
+int TutorialAllowsPause(void) {
+    if (gCurrentTutorialTask) {
+        return gCurrentTutorialTask->AllowExit();
     }
     return 1;
 }
@@ -1003,7 +1003,7 @@ static inline int HasNode(ValueNode* n, const char* name) { return n->FindChild(
 
 extern "C" {
 
-CSubTaskMgr* fn_80161C94(void) {
+CSubTaskMgr* CreateChallengeSubTaskMgr(void) {
     ValueNode* v = GetEvent(fn_801769CC()->event)->node;
     if (HasNode(v, "challenge")) {
         return new ("chalsubtaskmgr") ChalSubTaskMgr;
@@ -1011,39 +1011,39 @@ CSubTaskMgr* fn_80161C94(void) {
     return 0;
 }
 
-s32 fn_80161D14(void) {
+s32 GetTutorialLevel(void) {
     s32 v;
     u8* slot = (u8*)IdentGetCurrentSlot();
     v = 1;
-    fn_801332D0(slot + 0xC, lbl_8055A0B0, &v);
+    SyncOptionInt(slot + 0xC, gTutorialLevelKey, &v);
     return v;
 }
 
-int fn_80161ECC(void);
+int CountTutorialEvents(void);
 
-int fn_80161D50(void) {
-    int n = fn_80161ECC();
+int CountMandatoryChallenges(void) {
+    int n = CountTutorialEvents();
     int total = 0;
     int i;
     for (i = 0; i < n; i++) {
-        EventInfo* e = GetEvent((int)fn_80161E40(i));
+        EventInfo* e = GetEvent((int)FindTutorialEvent(i));
         if (e->node->GetBool("mandatory", 0)) {
-            total += fn_8016208C(e->id);
+            total += CountEventChallenges(e->id);
         }
     }
     return total;
 }
 
-void fn_80161DE4(void) {
+void CompleteAllTutorials(void) {
     int n;
     int bonus;
-    n = fn_801615B4(fn_80161ECC() - 1);
-    bonus = fn_8016208C((int)fn_80161E40(fn_80161ECC() - 1));
+    n = CountChallengesBeforeSet(CountTutorialEvents() - 1);
+    bonus = CountEventChallenges((int)FindTutorialEvent(CountTutorialEvents() - 1));
     bonus += n;
-    fn_80133348((u8*)IdentGetCurrentSlot() + 0xC, lbl_8055A0B0, bonus + 1);
+    SetOptionInt((u8*)IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, bonus + 1);
 }
 
-EventInfo* fn_80161E40(int n) {
+EventInfo* FindTutorialEvent(int n) {
     int i;
     for (i = 0; i < GetNumEvents(); i++) {
         if (n == GetEvent(i)->node->GetInt("tutorial", -999)) {
@@ -1053,9 +1053,9 @@ EventInfo* fn_80161E40(int n) {
     return (EventInfo*)-1;
 }
 
-int fn_80161ECC(void) {
+int CountTutorialEvents(void) {
     int n = 0;
-    while ((int)fn_80161E40(n) >= 0) {
+    while ((int)FindTutorialEvent(n) >= 0) {
         n++;
     }
     return n;
@@ -1064,20 +1064,20 @@ int fn_80161ECC(void) {
 // Form unproven: per-player setup specializes the actual player count to one here, as in GameDoEve's
 // count/slot setup. Native instruction motion hoists the two key high parts from this loop; names and
 // the original loop spelling are unknown. The count also configures the real player count.
-void fn_80161F10(int n) {
+void RunTutorialEvent(int n) {
     EventInfo* e;
     u32 color;
     int ev;
     s32 driver;
     s32 vehicle;
     u8 buf[0xB8];
-    fn_80161D14();
-    ev = (int)fn_80161E40(n);
+    GetTutorialLevel();
+    ev = (int)FindTutorialEvent(n);
     e = GetEvent(ev);
     int playerCount = 1;
     fn_80137C78(playerCount);
     for (int player = 0; player < playerCount; player++) {
-        fn_80137C84(fn_802E4A10(), player);
+        fn_80137C84(GetLastKeyChannel(), player);
         driver = GetDriver(player)->id;
         vehicle = GetDriverVehicle(driver)->id;
         if (e->node->Has("player_car")) {
@@ -1092,17 +1092,17 @@ void fn_80161F10(int n) {
         SetPlayer(player, driver, vehicle, color);
     }
     lbl_8055A0BC = n;
-    lbl_8055A0C0 = fn_801615B4(n);
+    lbl_8055A0C0 = CountChallengesBeforeSet(n);
     fn_8023BEC4(ev, buf);
     lbl_8055A0BC = -1;
     lbl_8055A0C0 = -1;
     fn_80137C80(0);
     AchievementsClearSession();
-    fn_80161D14();
+    GetTutorialLevel();
     fn_802E7128();
 }
 
-int fn_8016208C(int event) {
+int CountEventChallenges(int event) {
     EventInfo* e = GetEvent(event);
     int count = 0;
     int i = 0;
@@ -1125,8 +1125,8 @@ int fn_8016212C(int key) { return fn_801613E0(key); }
 }  // extern "C"
 
 extern "C" {
-void fn_80147940(ILayout* l, GartElem* e, const char* set, int part);
-void fn_80230F78(u8* alpha, f32* pulse, u32* color, int a);
+void DrawLayoutArtPart(ILayout* l, GartElem* e, const char* set, int part);
+void GetUIPulseGlow(u8* alpha, f32* pulse, u32* color, int a);
 }
 namespace {
 
@@ -1141,7 +1141,7 @@ inline void Challenge::Collect(int& i) {
         TCar* car;
         TutorialToken* t;
         int j;
-        for (n = 0; n < fn_801B2F24(); n++) {
+        for (n = 0; n < GetRacerCount(); n++) {
             // The test reads the table and the car pointer is taken inside. MWCC merges the two loads into one
             // late temporary, so the car is coloured after both loop walkers (retail r23).
             if (lbl_804348E8[n]->model == 'PCAR') {
@@ -1150,7 +1150,7 @@ inline void Challenge::Collect(int& i) {
                     t = &tokens.data[j];
                     if (t->active) {
                         if (t->path) {
-                            if (fn_80139B5C(car, t->path)) {
+                            if (IsCarInBound(car, t->path)) {
                                 if (!t->crossed[n]) {
                                     Delta2 v;
                                     v.x = car->v118.x;
@@ -1191,23 +1191,23 @@ inline void Challenge::Collect(int& i) {
         }
     } else {
         if ((f32)__fabs(endTime) <= __float_epsilon[0]) {
-            fn_80276DC8(0);
-            for (i = 0; i < fn_801B2F24(); i++) {
-                fn_801B83A0()->vf94((RaceCarRec*)lbl_804348E8[i], i);
+            StartReturnToCarCam(0);
+            for (i = 0; i < GetRacerCount(); i++) {
+                GetGameMode()->vf94((RaceCarRec*)lbl_804348E8[i], i);
             }
         }
         endTime += 0.016683351f;
         if (cont) {
-            if (IsPassed() && fn_80160CE4() == lbl_8055E304) {
+            if (IsPassed() && GetTutorialLevelInEvent() == gTutorialChallengeIndex) {
                 lbl_8055E2DC = 1;
-                lbl_8055A0B4 = lbl_8055A0B8;
-                lbl_8055A0B8++;
+                lbl_8055A0B4 = gTutorialLevel;
+                gTutorialLevel++;
             } else {
                 lbl_8055E2DC = 0;
             }
-            lbl_8055E304 = 0;
-            if (lbl_8042FDEC.count > 0) {
-                fn_80176734();
+            gTutorialChallengeIndex = 0;
+            if (gTutorialChallenges.count > 0) {
+                RestartPhysics();
             }
         }
     }
@@ -1261,14 +1261,14 @@ static inline void InitPerpendicularUnit(TVec2& dir) {
 inline void Challenge::Init(void) {
     ValueNode* n;
     const char* name = "growcoin.mod";
-    model = fn_802C6FC0(name, 0, 0);
+    model = mrModelLoad(name, 0, 0);
     if (model == -1) {
-        fn_802E30C8("Couldn't load challenge token model %s", name);
+        DebugPrint("Couldn't load challenge token model %s", name);
     } else {
         f32 box[6];
         f32 m;
         f32 w;
-        fn_802C77F0(model, box);
+        GetModelBox(model, box);
         m = box[5] - box[4];
         w = box[3] - box[2];
         m = w > m ? w : m;
@@ -1277,7 +1277,7 @@ inline void Challenge::Init(void) {
         radius = m / 2.0f;
     }
     tex = fn_802CAC28("zonelite.tex", 0);
-    snd = fn_80207848("levelup.sfx", 1);
+    snd = CreateSound2D("levelup.sfx", 1);
     pillars = node->GetBool("draw_pillars", 0);
     if (sscanf(node->GetString("pillar_color", "#ffffff00"), "#%x", &color) != 1) {
         color = -1;
@@ -1353,7 +1353,7 @@ inline void Challenge::Shutdown(void) {
     int i;
     for (i = 0; i < tokens.count; i++) {
         if (tokens.data[i].path) {
-            fn_80128658(tokens.data[i].path);
+            MemFreeType1(tokens.data[i].path);
         }
     }
     delete snd;
@@ -1363,7 +1363,7 @@ inline void Challenge::Shutdown(void) {
 
 inline void Challenge::Camera(void) {
     if (IsDone()) {
-        if (lbl_8055E3C8 - resultTime > 4.0f) {
+        if (gPhysicsTime - resultTime > 4.0f) {
             RMtx cam;
             f32 fov;
             GetTipsCamera(&cam, &fov);
@@ -1376,24 +1376,24 @@ inline void Challenge::Camera(void) {
 }
 
 inline void Challenge::Draw3D(void) {
-    s32 z = fn_802C9950(-0x100);
+    s32 z = SetRenderAmbientColor(-0x100);
     s32 c = fn_802C9994(0);
     if (model != -1) {
         int i;
         for (i = 0; i < tokens.count; i++) {
             TutorialToken* t = &tokens.data[i];
             if (t->active && t->path && pillars) {
-                fn_802A96E8(t->ends, 2, color, tex, 0);
+                DrawLightWall(t->ends, 2, color, tex, 0);
             }
         }
     }
-    fn_802C9950(z);
+    SetRenderAmbientColor(z);
     fn_802C9994(c);
 }
 
 static inline void DrawBars(void) {
-    fn_801476D8(lbl_8055E2E0->FindArt("bar_top"), -1, lbl_8055E2E8);
-    fn_801476D8(lbl_8055E2E0->FindArt("bar_bot"), -1, lbl_8055E2EC);
+    fn_801476D8(gChallengeListLayout->FindArt("bar_top"), -1, gTutorialBarTopTexture);
+    fn_801476D8(gChallengeListLayout->FindArt("bar_bot"), -1, gTutorialBarBottomTexture);
 }
 
 inline int StuntChallenge::Draw(int a) { return Challenge::Draw(a); }
@@ -1404,30 +1404,30 @@ inline int StuntChallenge::DrawResults(int a) {
     ArtElem* art;
     DrawBars();
     if (IsPassed()) {
-        fn_801476D8(lbl_8055E2E0->FindArt("results_art"), -1, lbl_8055E2F0);
-        fn_801473F8(lbl_8055E2E0, "results1", fn_80131234("Tutorial:PASSED_HEAD"));
-        body = fn_80131234("Tutorial:PASSED_BODY");
+        fn_801476D8(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
+        DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:PASSED_HEAD"));
+        body = GetLocalizedString("Tutorial:PASSED_BODY");
     } else {
-        fn_801476D8(lbl_8055E2E0->FindArt("results_art"), -1, lbl_8055E2F4);
-        fn_801473F8(lbl_8055E2E0, "results1", fn_80131234("Tutorial:FAILED_HEAD"));
+        fn_801476D8(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
+        DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:FAILED_HEAD"));
         if (result == 4) {
-            body = fn_80131234("Tutorial:FAILED_BODY_STUNT");
+            body = GetLocalizedString("Tutorial:FAILED_BODY_STUNT");
         } else if (result == 2) {
-            body = fn_80131234("Tutorial:FAILED_BODY_CRASH");
+            body = GetLocalizedString("Tutorial:FAILED_BODY_CRASH");
         } else {
-            body = fn_80131234("Tutorial:FAILED_BODY_TIME");
+            body = GetLocalizedString("Tutorial:FAILED_BODY_TIME");
         }
     }
-    t = lbl_8055E2E0->Find("results2");
-    art = lbl_8055E2E0->FindArt("results_art");
+    t = gChallengeListLayout->Find("results2");
+    art = gChallengeListLayout->FindArt("results_art");
     if (t && art) {
         f32 px;
         f32 py;
-        fn_80148134(&px, &py, t->pos.x, t->pos.y, t->elemJust);
+        LayoutToScreenPos(&px, &py, t->pos.x, t->pos.y, t->elemJust);
         DrawFormattedText(t->scale, t->color, t->just, px, py, art->w - 100.0f, "%s", body);
     }
     if (endTime > 0.5f) {
-        fn_801476C4(lbl_8055E2E0->Find("continue"));
+        DrawTextElemDefault(gChallengeListLayout->Find("continue"));
     }
     return 1;
 }
@@ -1438,30 +1438,30 @@ inline int FreestyleChallenge::DrawResults(int a) {
     ArtElem* art;
     DrawBars();
     if (IsPassed()) {
-        fn_801476D8(lbl_8055E2E0->FindArt("results_art"), -1, lbl_8055E2F0);
-        fn_801473F8(lbl_8055E2E0, "results1", fn_80131234("Tutorial:PASSED_HEAD"));
-        body = fn_80131234("Tutorial:PASSED_BODY");
+        fn_801476D8(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
+        DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:PASSED_HEAD"));
+        body = GetLocalizedString("Tutorial:PASSED_BODY");
     } else {
-        fn_801476D8(lbl_8055E2E0->FindArt("results_art"), -1, lbl_8055E2F4);
-        fn_801473F8(lbl_8055E2E0, "results1", fn_80131234("Tutorial:FAILED_HEAD"));
+        fn_801476D8(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
+        DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:FAILED_HEAD"));
         if (OutOfTime()) {
-            body = fn_80131234("Tutorial:FAILED_BODY_TIME");
+            body = GetLocalizedString("Tutorial:FAILED_BODY_TIME");
         } else if (crashed) {
-            body = fn_80131234("Tutorial:FAILED_BODY_CRASH");
+            body = GetLocalizedString("Tutorial:FAILED_BODY_CRASH");
         } else {
-            body = fn_80131234("Tutorial:FAILED_BODY_STUNT");
+            body = GetLocalizedString("Tutorial:FAILED_BODY_STUNT");
         }
     }
-    t = lbl_8055E2E0->Find("results2");
-    art = lbl_8055E2E0->FindArt("results_art");
+    t = gChallengeListLayout->Find("results2");
+    art = gChallengeListLayout->FindArt("results_art");
     if (t && art) {
         f32 px;
         f32 py;
-        fn_80148134(&px, &py, t->pos.x, t->pos.y, t->elemJust);
+        LayoutToScreenPos(&px, &py, t->pos.x, t->pos.y, t->elemJust);
         DrawFormattedText(t->scale, t->color, t->just, px, py, art->w - 100.0f, "%s", body);
     }
     if (endTime > 0.5f) {
-        fn_801476C4(lbl_8055E2E0->Find("continue"));
+        DrawTextElemDefault(gChallengeListLayout->Find("continue"));
     }
     return 1;
 }
@@ -1473,25 +1473,25 @@ inline int ChalList::Key(int k) {
             case 0x126: {
                 int s = --sel;
                 if (s < 1) {
-                    sel = lbl_8042FDEC.count;
-                } else if (s > lbl_8042FDEC.count) {
+                    sel = gTutorialChallenges.count;
+                } else if (s > gTutorialChallenges.count) {
                     sel = 1;
-                } else if (s > fn_80160CE4() && s < lbl_8042FDEC.count) {
-                    sel = fn_80160CE4();
+                } else if (s > GetTutorialLevelInEvent() && s < gTutorialChallenges.count) {
+                    sel = GetTutorialLevelInEvent();
                 }
-                fn_80230E90(1);
+                UpdateUIPulse(1);
                 return 1;
             }
             case 0x128: {
                 int s = ++sel;
                 if (s < 1) {
-                    sel = lbl_8042FDEC.count;
-                } else if (s > lbl_8042FDEC.count) {
+                    sel = gTutorialChallenges.count;
+                } else if (s > gTutorialChallenges.count) {
                     sel = 1;
-                } else if (s > fn_80160CE4() && s < lbl_8042FDEC.count) {
-                    sel = lbl_8042FDEC.count;
+                } else if (s > GetTutorialLevelInEvent() && s < gTutorialChallenges.count) {
+                    sel = gTutorialChallenges.count;
                 }
-                fn_80230E90(1);
+                UpdateUIPulse(1);
                 return 1;
             }
             case 'X':
@@ -1504,7 +1504,7 @@ inline int ChalList::Key(int k) {
         } else {
             switch (k) {
             case 'X':
-                sel = lbl_8042FDEC.count;
+                sel = gTutorialChallenges.count;
                 pick = 1;
                 return 1;
             case 'S':
@@ -1521,13 +1521,13 @@ inline void ChalList::Start(void) {
     TVec2 a;
     fn_801796BC(1);
     {
-        int n = fn_80160CE4();
-        if (lbl_8055E2DC && n <= lbl_8042FDEC.count) {
+        int n = GetTutorialLevelInEvent();
+        if (lbl_8055E2DC && n <= gTutorialChallenges.count) {
             sel = n;
         }
     }
-    if (sel >= lbl_8042FDEC.count) {
-        sel = lbl_8042FDEC.count;
+    if (sel >= gTutorialChallenges.count) {
+        sel = gTutorialChallenges.count;
     }
     pick = 0;
     exit = 0;
@@ -1537,15 +1537,15 @@ inline void ChalList::Start(void) {
     a.x = 1.0f;
     a.y = 0.0f;
     fn_802A95A8(&b, &a);
-    fn_80276CB0("challist", 0);
+    SetNamedCamera("challist", 0);
     {
-        fn_801DF380(fn_80131234("Tutorial:FINISHED_HEAD"), (fn_80131234("Tutorial:FINISHED_BODY")), fn_80161438, 0);
+        QueuePopup(GetLocalizedString("Tutorial:FINISHED_HEAD"), (GetLocalizedString("Tutorial:FINISHED_BODY")), ShowTutorialPopup, 0);
     }
 }
 
 inline void ChalList::Update(void) {
     int i;
-    if (lbl_8055A0B4 <= fn_80161D50() && lbl_8055A0B8 > fn_80161D50() && !told) {
+    if (lbl_8055A0B4 <= CountMandatoryChallenges() && gTutorialLevel > CountMandatoryChallenges() && !told) {
         fn_801DF074(8, 1);
         told = 1;
     }
@@ -1573,9 +1573,9 @@ inline void ChalList::Update(void) {
         fn_801796BC(0);
         pick = 0;
         done = 1;
-        lbl_8055E304 = sel;
-        if (lbl_8055E304 < lbl_8042FDEC.count) {
-            fn_80176780(0x8002, 0);
+        gTutorialChallengeIndex = sel;
+        if (gTutorialChallengeIndex < gTutorialChallenges.count) {
+            StartPhysicsMode(0x8002, 0);
         } else {
             fn_8017691C();
         }
@@ -1596,13 +1596,13 @@ static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, 
     off = i != list->sel;
     u8 alpha;
     f32 pulse;
-    if (i > fn_80160CE4() && i != lbl_8042FDEC.count) {
+    if (i > GetTutorialLevelInEvent() && i != gTutorialChallenges.count) {
         b.color = 0x55FFFFFF;
     }
     b.pos.y += dy;
     b.pos.x += dx;
-    fn_80147940(lbl_8055E2E0, &b, "tutbutton_art", off);
-    if (i > fn_80160CE4() && i < lbl_8042FDEC.count) {
+    DrawLayoutArtPart(gChallengeListLayout, &b, "tutbutton_art", off);
+    if (i > GetTutorialLevelInEvent() && i < gTutorialChallenges.count) {
         te.color = e2->color;
     } else {
         te.color = e1->color;
@@ -1610,74 +1610,74 @@ static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, 
     alpha = 0xFF;
     pulse = 0.0f;
     if (i == list->sel) {
-        fn_80230F78(&alpha, &pulse, &te.color, 1);
+        GetUIPulseGlow(&alpha, &pulse, &te.color, 1);
         b.pos.x -= 0.5f * b.w * pulse;
         b.pos.y -= 0.5f * b.h * pulse;
         b.w *= 1.0f + pulse;
         b.h *= 1.0f + pulse;
         b.color = (b.color & 0xFF0000) | (alpha << 24) | (b.color & 0xFFFF);
-        fn_80147940(lbl_8055E2E0, &b, "tutbutton_art", off);
+        DrawLayoutArtPart(gChallengeListLayout, &b, "tutbutton_art", off);
     }
-    if (i != lbl_8042FDEC.count) {
-        if (i < fn_80160CE4()) {
+    if (i != gTutorialChallenges.count) {
+        if (i < GetTutorialLevelInEvent()) {
             GartElem d = *star;
             d.pos.y += dy;
             d.pos.x += dx;
-            fn_80147940(lbl_8055E2E0, &d, "pass_dot_art", 2);
+            DrawLayoutArtPart(gChallengeListLayout, &d, "pass_dot_art", 2);
         } else {
-            int done = i <= fn_80160CE4();
+            int done = i <= GetTutorialLevelInEvent();
             GartElem d = *star;
             d.pos.y += dy;
             d.pos.x += dx;
             if (!done) {
                 d.color = 0x55FFFFFF;
             }
-            fn_80147940(lbl_8055E2E0, &d, "pass_dot_art", 3);
+            DrawLayoutArtPart(gChallengeListLayout, &d, "pass_dot_art", 3);
         }
     }
-    if (i < lbl_8042FDEC.count) {
-        fn_80147230(&te, "%s", lbl_8042FDEC.data[i]->Title());
+    if (i < gTutorialChallenges.count) {
+        DrawTextElementf(&te, "%s", gTutorialChallenges.data[i]->Title());
     } else {
-        fn_80147230(&te, "%s", fn_80131234("Tutorial:EXIT_HEAD"));
+        DrawTextElementf(&te, "%s", GetLocalizedString("Tutorial:EXIT_HEAD"));
     }
 }
 
 inline int ChalList::Draw(int a) {
     if (exit) {
-        fn_80161438(fn_80131234("Tutorial:EXIT_HEAD"), fn_80131234("Tutorial:EXIT_BODY"));
+        ShowTutorialPopup(GetLocalizedString("Tutorial:EXIT_HEAD"), GetLocalizedString("Tutorial:EXIT_BODY"));
     } else {
         ::EventInfo* e;
         TextElem* e1;
         TextElem* e2;
         GartElem* but;
         GartElem* star;
-        if (fn_801E8838() > 100) {
-            fn_80230E90(1);
+        if (GetWorldFadeAlpha() > 100) {
+            UpdateUIPulse(1);
         }
         DrawBars();
         e = GetEvent(fn_801769CC()->event);
-        fn_801476C4(lbl_8055E2E0->Find("mode_title"));
-        fn_801473F8(lbl_8055E2E0, "list_title", "%s", e->node->GetString("friendly_name", GetEventDisplayName(e->id)));
-        fn_801476C4(lbl_8055E2E0->Find("continue"));
-        e1 = lbl_8055E2E0->Find("elem1");
-        e2 = lbl_8055E2E0->Find("elem2");
-        but = lbl_8055E2E0->FindBox("sel_but");
-        star = lbl_8055E2E0->FindBox("pass_star");
+        DrawTextElemDefault(gChallengeListLayout->Find("mode_title"));
+        DrawLayoutTextF(gChallengeListLayout, "list_title", "%s", e->node->GetString("friendly_name", GetEventDisplayName(e->id)));
+        DrawTextElemDefault(gChallengeListLayout->Find("continue"));
+        e1 = gChallengeListLayout->Find("elem1");
+        e2 = gChallengeListLayout->Find("elem2");
+        but = gChallengeListLayout->FindBox("sel_but");
+        star = gChallengeListLayout->FindBox("pass_star");
         if (e1 && e2) {
             struct {
                 int i;
                 int off;
             } entry;
-            for (entry.i = 1; entry.i <= lbl_8042FDEC.count; entry.i++) {
+            for (entry.i = 1; entry.i <= gTutorialChallenges.count; entry.i++) {
                 char name[0xA];
                 TextElem* el;
-                fn_801345D8(name, sizeof(name), "elem%d", entry.i);
-                el = lbl_8055E2E0->Find(name);
+                SafeSprintf(name, sizeof(name), "elem%d", entry.i);
+                el = gChallengeListLayout->Find(name);
                 if (el) {
                     DrawEntry(this, el, entry.i, e1, e2, but, star, entry.off);
                 } else if (!lbl_8055E308) {
                     lbl_8055E308 = 1;
-                    fn_802E30C8("%s", "Challenge: ran out of elems, have someone check challist.txt");
+                    DebugPrint("%s", "Challenge: ran out of elems, have someone check challist.txt");
                 }
             }
         }
@@ -1713,7 +1713,7 @@ struct LineHit {
 /* Helper name unproven */
 static inline void ReadBound(ValueNode* n, int k, TVec2* w) {
     char key[0x10];
-    fn_801345D8(key, sizeof(key), "bound%d", k);
+    SafeSprintf(key, sizeof(key), "bound%d", k);
     ValPoint p = n->GetPoint(key);
     w->x = p.x;
     w->y = p.y;
@@ -1762,7 +1762,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
     if (node) {
         char buf[0x10];
         ValueNode* place;
-        fn_801345D8(buf, sizeof(buf), "place_%d", idx);
+        SafeSprintf(buf, sizeof(buf), "place_%d", idx);
         place = node->FindChild(buf);
         if (place) {
             TVec2 pts[3];
@@ -1810,7 +1810,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 dir.x *= inv;
                 dir.y *= inv;
             }
-            fn_801B7C8C((TCar*)carp, &pos, &dir);
+            PlaceCarOnGround((TCar*)carp, &pos, &dir);
             spd = 0.44444445f * place->GetFloat("speed", 0.0f);
             TCar* car = (TCar*)carp;
             car->vel.x = car->fwd.x * spd;

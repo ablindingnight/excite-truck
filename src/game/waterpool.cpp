@@ -136,38 +136,38 @@ public:
 };
 
 extern "C" {
-int fn_8012C33C(const char* name);
+int ResourceExists(const char* name);
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-void fn_8014E740(const Vec* c, f32 r);
-f32 fn_801E7E24(void);
-f32 fn_801E88F0(s32 a);
-s32 fn_801EE0C8(void* model);
-void fn_80287B38(void (*cb)(const WaterCarEntry* e, int n));
-int fn_80287B94(int lo, int hi);
-f32 fn_80287BC8(f32 lo, f32 hi);
+void FreeValueTable(ValueTable* t);
+void AddBetaRacePuddle(const Vec* c, f32 r);
+f32 GetWorldFrameTime(void);
+f32 GetViewAspectScale(s32 a);
+s32 GetCarSecondLodModel(void* model);
+void RegisterEfxCallback(void (*cb)(const WaterCarEntry* e, int n));
+int EfxRandomInt(int lo, int hi);
+f32 EfxRandomFloat(f32 lo, f32 hi);
 void* CreateParticleSystem(void* desc, const char* name, const char* tex);
-void fn_8028E398(void* e);
+void DestroyParticleSystem(void* e);
 void fn_8028E584(void* e, const Vec* p, const Vec* v);
 void EmitParticleTrail(void* e, const Vec* p, const Vec* v, f32 spin);
-ValueNode* fn_802AE414(const char* name);
+ValueNode* FindTrackEffectNode(const char* name);
 int fn_802BF4F0(void);
 f32 fn_802BF590(void);
 ModelInfo* fn_802C6C34(s32 model);
 void mrModelUnload(s32 model);
-s32 fn_802C6FC0(const char* name, s32 inst, const char* prefix);
-void fn_802C7040(s32 model);
+s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
+void mrModelDraw(s32 model);
 void fn_802C8230(f32 a);
 void fn_802C8234(f32 a);
-const VecMatrix* fn_802C86DC(void);
-f32 fn_802C88D4(const Vec* p);
-f32 fn_802C88E8(const Vec* p);
-void fn_802C8BD0(s32 tex);
+const VecMatrix* GetCameraMatrix(void);
+f32 GetDistanceToCamera(const Vec* p);
+f32 GetSquaredDistanceToCamera(const Vec* p);
+void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8D74(void);
-int fn_802C8DBC(int n);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void fn_802C8E48(void);
-int fn_802C9640(const Vec* c, f32 r);
+int IsSphereOnScreen(const Vec* c, f32 r);
 s32 fn_802CAC28(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void fn_802E317C(const char* fmt, ...);
@@ -219,11 +219,11 @@ static inline int InRange(f32 v, f32 lo, f32 hi) {
 
 ModuleTag lbl_8055F7E8;
 s32 lbl_8055CAA8 = -1;      // flat water model
-WaterPool* lbl_804B5010[8];
+WaterPool* gWaterPools[8];
 WaterShallow* lbl_804B5030[16];
-s32 lbl_8055F7F0;           // pool count
-s32 lbl_8055F7F4;           // shallow count
-void* lbl_8055F7F8;         // splash emitter
+s32 gWaterPoolCount;           // pool count
+s32 gShallowWaterCount;           // shallow count
+void* gSplashParticles;         // splash emitter
 s32 lbl_8055F7FC;
 
 // Editing interface hooks; dead-stripped from the game but their strings remain.
@@ -236,75 +236,75 @@ extern "C" void fn_8029C1C0(ValueNode* n, WaterIface* w) {
     n->GetReal("disturbance_amount");
     n->GetReal("min_alpha");
     n->GetReal("max_alpha");
-    fn_802AE414("flat_water");
+    FindTrackEffectNode("flat_water");
 }
 
-extern "C" void fn_8029C570(void);
-extern "C" void fn_8029C650(void);
-extern "C" void fn_8029C664(void);
-extern "C" void fn_8029C73C(void);
-extern "C" void fn_8029C934(void);
-extern "C" void fn_8029C998(void);
-extern "C" void fn_8029CB3C(void);
-extern "C" void fn_8029CBA0(void);
-extern "C" void fn_8029CD14(void);
+extern "C" void LoadFlatWaterModel(void);
+extern "C" void UnloadFlatWaterModel(void);
+extern "C" void CheckWaterPoolSpacing(void);
+extern "C" void Load3DWaterPools(void);
+extern "C" void Free3DWaterPools(void);
+extern "C" void LoadShallowWater(void);
+extern "C" void FreeShallowWater(void);
+extern "C" void CreateWaterSplashParticles(void);
+extern "C" void FreeWaterSplashParticles(void);
 extern "C" void fn_8029CD48(WaterCar* car);
 extern "C" void fn_8029C450(const WaterCarEntry* e, int n);
 extern "C" void fn_8029C3EC(void);
 
 extern "C" {
-int fn_8029D4CC(WaterPool* p);
-void fn_8029D550(WaterPool* p, Vec* c, f32* r);
-void fn_8029D574(WaterPool* p);
-void fn_8029D644(WaterPool* p);
+int IsWaterPoolVisible(WaterPool* p);
+void GetWaterPoolSphere(WaterPool* p, Vec* c, f32* r);
+void UpdateWaterPool(WaterPool* p);
+void DrawWaterPool(WaterPool* p);
 void fn_8029D7D0(WaterPool* p, const WaterCarEntry* e);
-void fn_8029E8E0(WaterShallow* s);
-void fn_8029EA34(WaterShallow* s, const WaterCarEntry* e);
-int fn_8029EAE8(WaterShallow* s);
+void DrawWaterShallow(WaterShallow* s);
+void SplashCarInShallow(WaterShallow* s, const WaterCarEntry* e);
+int IsWaterShallowVisible(WaterShallow* s);
 
-void fn_8029C1C4(void) {
+void InitWaterPools(void) {
     lbl_8055F7FC = 0;
-    fn_8029C570();
-    fn_8029C73C();
-    fn_8029C998();
-    fn_8029CBA0();
-    fn_8029C664();
-    if (fn_802BF4F0() || lbl_8055F7F0 > 0 || lbl_8055F7F4 > 0) {
-        fn_80287B38(fn_8029C450);
+    LoadFlatWaterModel();
+    Load3DWaterPools();
+    LoadShallowWater();
+    CreateWaterSplashParticles();
+    CheckWaterPoolSpacing();
+    if (fn_802BF4F0() || gWaterPoolCount > 0 || gShallowWaterCount > 0) {
+        RegisterEfxCallback(fn_8029C450);
     }
 }
 
-void fn_8029C22C(void) {
-    fn_8029CD14();
-    fn_8029CB3C();
-    fn_8029C934();
-    fn_8029C650();
+void FreeWaterPools(void) {
+    FreeWaterSplashParticles();
+    FreeShallowWater();
+    Free3DWaterPools();
+    UnloadFlatWaterModel();
     fn_8029C3EC();
 }
 
-void fn_8029C25C(void) {
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+void UpdateWaterPools(void) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
-    for (int i = 0; i < lbl_8055F7F0; i++) {
-        fn_8029D574(lbl_804B5010[i]);
+    for (int i = 0; i < gWaterPoolCount; i++) {
+        UpdateWaterPool(gWaterPools[i]);
     }
 }
 
-void fn_8029C2D4(void) {
+void DrawWaterPools(void) {
     if (lbl_8055CAA8 != -1) {
-        fn_802C7040(lbl_8055CAA8);
+        mrModelDraw(lbl_8055CAA8);
     }
     WaterPool* best = 0;
     f32 bestDist = 0.0f;
     int i;
-    for (i = 0; i < lbl_8055F7F0; i++) {
-        WaterPool* p = lbl_804B5010[i];
-        if (fn_8029D4CC(p)) {
+    for (i = 0; i < gWaterPoolCount; i++) {
+        WaterPool* p = gWaterPools[i];
+        if (IsWaterPoolVisible(p)) {
             Vec c;
             f32 r;
-            fn_8029D550(p, &c, &r);
-            f32 d = fn_802C88D4(&c) - r;
+            GetWaterPoolSphere(p, &c, &r);
+            f32 d = GetDistanceToCamera(&c) - r;
             if (!best || d < bestDist) {
                 best = p;
                 bestDist = d;
@@ -312,11 +312,11 @@ void fn_8029C2D4(void) {
         }
     }
     if (best) {
-        fn_8029D644(best);
+        DrawWaterPool(best);
     }
-    for (int k = 0; k < lbl_8055F7F4; k++) {
-        if (fn_8029EAE8(lbl_804B5030[k])) {
-            fn_8029E8E0(lbl_804B5030[k]);
+    for (int k = 0; k < gShallowWaterCount; k++) {
+        if (IsWaterShallowVisible(lbl_804B5030[k])) {
+            DrawWaterShallow(lbl_804B5030[k]);
         }
     }
 }
@@ -327,7 +327,7 @@ extern "C" void fn_8029C3EC(void) {}
 
 WaterIface::~WaterIface(void) { Close(); }
 
-/* Helper unproven: retail creates 0.9f, 0.05f and 0.1f right after the 0.0f of fn_8029C2D4 and before the literals of
+/* Helper unproven: retail creates 0.9f, 0.05f and 0.1f right after the 0.0f of DrawWaterPools and before the literals of
    fn_8029C450, although their first users in the code are three later functions. An unused static function with
    those three literals was compiled here (the linker drops it; its constants stay in .sdata2). */
 static f32 RippleDamp(f32 a, f32 b) {
@@ -338,16 +338,16 @@ static f32 RippleDamp(f32 a, f32 b) {
 
 extern "C" void fn_8029C450(const WaterCarEntry* e, int n) {
     f32 far = 2500.0f;
-    if ((f32)__fabs(fn_801E7E24()) <= __float_epsilon[0]) {
+    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     for (int i = 0; i < n; e++, i++) {
         if (e->dist < far && e->car->speed > 2.5f && e->active) {
-            for (int j = 0; j < lbl_8055F7F0; j++) {
-                fn_8029D7D0(lbl_804B5010[j], e);
+            for (int j = 0; j < gWaterPoolCount; j++) {
+                fn_8029D7D0(gWaterPools[j], e);
             }
-            for (int j = 0; j < lbl_8055F7F4; j++) {
-                fn_8029EA34(lbl_804B5030[j], e);
+            for (int j = 0; j < gShallowWaterCount; j++) {
+                SplashCarInShallow(lbl_804B5030[j], e);
             }
             if (fn_802BF4F0()) {
                 fn_8029CD48(e->car);
@@ -356,17 +356,17 @@ extern "C" void fn_8029C450(const WaterCarEntry* e, int n) {
     }
 }
 
-extern "C" void fn_8029C570(void) {
+extern "C" void LoadFlatWaterModel(void) {
     f32 period = 2.0f;
     f32 amplitude = 0.025f;
     const char* table = "flat_water";
     const char* model = "flatwtr.mod";
-    if (fn_8012C33C(model)) {
-        lbl_8055CAA8 = fn_802C6FC0(model, 0, 0);
+    if (ResourceExists(model)) {
+        lbl_8055CAA8 = mrModelLoad(model, 0, 0);
     } else {
         lbl_8055CAA8 = -1;
     }
-    ValueNode* n = fn_802AE414(table);
+    ValueNode* n = FindTrackEffectNode(table);
     if (n) {
         period = n->GetReal("period");
         amplitude = n->GetReal("amplitude");
@@ -375,24 +375,24 @@ extern "C" void fn_8029C570(void) {
     fn_802C8234(amplitude);
 }
 
-extern "C" void fn_8029C650(void) {
+extern "C" void UnloadFlatWaterModel(void) {
     if (lbl_8055CAA8 != -1) {
         mrModelUnload(lbl_8055CAA8);
     }
 }
 
-extern "C" void fn_8029C664(void) {
-    WaterPool** p = lbl_804B5010;
+extern "C" void CheckWaterPoolSpacing(void) {
+    WaterPool** p = gWaterPools;
     WaterPool** q;
-    for (int i = 0; i < lbl_8055F7F0; p++, i++) {
+    for (int i = 0; i < gWaterPoolCount; p++, i++) {
         Vec c;
         f32 r;
-        fn_8029D550(*p, &c, &r);
-        q = &lbl_804B5010[i + 1];
-        for (int j = i + 1; j < lbl_8055F7F0; q++, j++) {
+        GetWaterPoolSphere(*p, &c, &r);
+        q = &gWaterPools[i + 1];
+        for (int j = i + 1; j < gWaterPoolCount; q++, j++) {
             Vec c2;
             f32 r2;
-            fn_8029D550(*q, &c2, &r2);
+            GetWaterPoolSphere(*q, &c2, &r2);
             if (PSVECDistance((const Vec*)&c, (const Vec*)&c2) < r2 + (250.0f + r)) {
                 fn_802E317C("water: pools are too close");
             }
@@ -400,8 +400,8 @@ extern "C" void fn_8029C664(void) {
     }
 }
 
-extern "C" void fn_8029C73C(void) {
-    lbl_8055F7F0 = 0;
+extern "C" void Load3DWaterPools(void) {
+    gWaterPoolCount = 0;
     ValueTable* t = fn_80131810("water3d.val");
     if (t) {
         PoolDesc d;
@@ -416,7 +416,7 @@ extern "C" void fn_8029C73C(void) {
         d.minAlpha = 0x20;
         d.maxAlpha = 0xE4;
         for (int i = 0; t->GetChild(i); i++) {
-            if (lbl_8055F7F0 >= 8) {
+            if (gWaterPoolCount >= 8) {
                 fn_802E317C("water: exceeded pool limit (%d)", 8);
             }
             ValueNode* n = t->GetChild(i);
@@ -426,26 +426,26 @@ extern "C" void fn_8029C73C(void) {
             g.right = n->GetPoint("right");
             g.up = n->GetPoint("up");
             WaterPool* p = new ("water pool") WaterPool(&d, &g, tex);
-            lbl_804B5010[lbl_8055F7F0] = p;
-            lbl_8055F7F0++;
+            gWaterPools[gWaterPoolCount] = p;
+            gWaterPoolCount++;
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     }
 }
 
-extern "C" void fn_8029C934(void) {
-    for (int i = 0; i < lbl_8055F7F0; i++) {
-        delete lbl_804B5010[i];
+extern "C" void Free3DWaterPools(void) {
+    for (int i = 0; i < gWaterPoolCount; i++) {
+        delete gWaterPools[i];
     }
-    lbl_8055F7F0 = 0;
+    gWaterPoolCount = 0;
 }
 
-extern "C" void fn_8029C998(void) {
-    lbl_8055F7F4 = 0;
+extern "C" void LoadShallowWater(void) {
+    gShallowWaterCount = 0;
     ValueTable* t = fn_80131810("water2d.val");
     if (t) {
         for (int i = 0; t->GetChild(i); i++) {
-            if (lbl_8055F7F4 >= 16) {
+            if (gShallowWaterCount >= 16) {
                 fn_802E317C("water: exceeded shallow limit (%d)", 16);
             }
             ValueNode* n = t->GetChild(i);
@@ -455,18 +455,18 @@ extern "C" void fn_8029C998(void) {
             g.right = n->GetPoint("right");
             g.up = n->GetPoint("up");
             WaterShallow* s = new ("water shallow") WaterShallow(&g, tex);
-            lbl_804B5030[lbl_8055F7F4] = s;
-            lbl_8055F7F4++;
+            lbl_804B5030[gShallowWaterCount] = s;
+            gShallowWaterCount++;
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     }
 }
 
-extern "C" void fn_8029CB3C(void) {
-    for (int i = 0; i < lbl_8055F7F4; i++) {
+extern "C" void FreeShallowWater(void) {
+    for (int i = 0; i < gShallowWaterCount; i++) {
         delete lbl_804B5030[i];
     }
-    lbl_8055F7F4 = 0;
+    gShallowWaterCount = 0;
 }
 
 struct SplashColor {
@@ -481,15 +481,15 @@ struct SplashColor {
     f32 b_;
 };
 
-extern "C" void fn_8029CBA0(void) {
+extern "C" void CreateWaterSplashParticles(void) {
     const char* tex = "splash.tex";
     f32 shading = 0.75f;
-    ValueNode* n = fn_802AE414("water");
+    ValueNode* n = FindTrackEffectNode("water");
     if (n) {
         tex = n->GetString("splash_texture", tex);
         shading = n->GetFloat("shading", shading);
     }
-    if (fn_802BF4F0() || lbl_8055F7F0 > 0 || lbl_8055F7F4 > 0) {
+    if (fn_802BF4F0() || gWaterPoolCount > 0 || gShallowWaterCount > 0) {
         PartParams e;
         e.type = 2;
         e.maxParticles = 0x200;
@@ -510,16 +510,16 @@ extern "C" void fn_8029CBA0(void) {
         e.greenConst = 1.0f;
         e.redConst = 1.0f;
         e.angConst = 1.0f;
-        lbl_8055F7F8 = CreateParticleSystem(&e, "splash", tex);
+        gSplashParticles = CreateParticleSystem(&e, "splash", tex);
     } else {
-        lbl_8055F7F8 = 0;
+        gSplashParticles = 0;
     }
 }
 
-extern "C" void fn_8029CD14(void) {
-    if (lbl_8055F7F8) {
-        fn_8028E398(lbl_8055F7F8);
-        lbl_8055F7F8 = 0;
+extern "C" void FreeWaterSplashParticles(void) {
+    if (gSplashParticles) {
+        DestroyParticleSystem(gSplashParticles);
+        gSplashParticles = 0;
     }
 }
 
@@ -565,16 +565,16 @@ extern "C" void fn_8029CD48(WaterCar* car) {
         int n = (int)(0.25f * s) < 6 ? (int)(0.25f * s) : 6;
         for (int k = 0; k < n; k++) {
             Vec q = p;
-            q.x = q.x + fn_80287BC8(-0.5f, 0.5f);
-            q.z = q.z + fn_80287BC8(-0.5f, 0.5f);
+            q.x = q.x + EfxRandomFloat(-0.5f, 0.5f);
+            q.z = q.z + EfxRandomFloat(-0.5f, 0.5f);
             q.y = fn_802BF590();
             f32 a = 2.0f < 0.125f * s ? 2.0f : 0.125f * s;
             Vec w = v;
-            w.x = w.x + fn_80287BC8(-a, a);
-            w.y = 2.0f * fn_80287BC8(0.0f, a);
-            w.z = w.z + fn_80287BC8(-a, a);
+            w.x = w.x + EfxRandomFloat(-a, a);
+            w.y = 2.0f * EfxRandomFloat(0.0f, a);
+            w.z = w.z + EfxRandomFloat(-a, a);
             f32 dir = wp->x > 0.0f ? 1.0f : -1.0f;
-            EmitParticleTrail(lbl_8055F7F8, &q, &w, -dir * fn_80287BC8(0.0f, 3.1415927f));
+            EmitParticleTrail(gSplashParticles, &q, &w, -dir * EfxRandomFloat(0.0f, 3.1415927f));
         }
     }
 }
@@ -622,7 +622,7 @@ WaterPool::WaterPool(const PoolDesc* d, const PoolGeom* g, const char* texName) 
     u.z = g->up.y;
     MadT(&c, (const Vec*)&g->origin, &r, 0.5f);
     MadT(&c, &c, &u, 0.5f);
-    fn_8014E740(&c, radius);
+    AddBetaRacePuddle(&c, radius);
 }
 
 // More editing interface hooks.
@@ -642,37 +642,37 @@ WaterPool::~WaterPool(void) {
 
 extern "C" {
 
-int fn_8029D4CC(WaterPool* p) {
-    f32 z = fn_801E88F0(-1);
+int IsWaterPoolVisible(WaterPool* p) {
+    f32 z = GetViewAspectScale(-1);
     z = z * z;
-    f32 s = fn_802C88E8(&p->center);
+    f32 s = GetSquaredDistanceToCamera(&p->center);
     s *= z;
     f32 lim = (250.0f + p->radius) * (250.0f + p->radius);
     int vis = 0;
     if (s < lim &&
-        fn_802C9640(&p->center, p->radius)) {
+        IsSphereOnScreen(&p->center, p->radius)) {
         vis = 1;
     }
     return vis;
 }
 
-void fn_8029D550(WaterPool* p, Vec* c, f32* r) {
+void GetWaterPoolSphere(WaterPool* p, Vec* c, f32* r) {
     c->x = p->center.x;
     c->y = p->center.y;
     c->z = p->center.z;
     *r = p->radius;
 }
 
-void fn_8029DF64(WaterPool* p, int x, int y, f32 amount);
+void AddWaterPoolHeight(WaterPool* p, int x, int y, f32 amount);
 void UpdateWaterSimulation(WaterPool* p);
-void fn_8029DB78(WaterPool* p, PoolVtx* v, int x, int y);
+void SetPoolVertex(WaterPool* p, PoolVtx* v, int x, int y);
 
-void fn_8029D574(WaterPool* p) {
+void UpdateWaterPool(WaterPool* p) {
     if (p->timer >= 1.0f - __float_epsilon[0]) {
-        f32 amount = fn_80287BC8(-p->desc.unk14, p->desc.unk14);
-        int y = fn_80287B94(1, p->ny - 2);
-        int x = fn_80287B94(1, p->nx - 2);
-        fn_8029DF64(p, x, y, amount);
+        f32 amount = EfxRandomFloat(-p->desc.unk14, p->desc.unk14);
+        int y = EfxRandomInt(1, p->ny - 2);
+        int x = EfxRandomInt(1, p->nx - 2);
+        AddWaterPoolHeight(p, x, y, amount);
         p->timer = p->timer + (p->desc.amount - 1.0f);
     } else {
         p->timer = p->timer + p->desc.amount;
@@ -687,7 +687,7 @@ static inline void DrawWaterStrip(WaterPool* p, PoolVtx** rows, int j, int& i) {
     a = rows[j & 1];
     b = rows[1 - (j & 1)];
     for (i = 0; i < p->nx; i++) {
-        fn_8029DB78(p, (PoolVtx*)((u8*)a + i * (int)sizeof(PoolVtx)), i, j);
+        SetPoolVertex(p, (PoolVtx*)((u8*)a + i * (int)sizeof(PoolVtx)), i, j);
         const PoolVtx& vertexBack = *(const PoolVtx*)((const u8*)b + i * (int)sizeof(PoolVtx));
         const f32 xBack = vertexBack.pos.x;
         const f32 vBack = vertexBack.t;
@@ -701,20 +701,20 @@ static inline void DrawWaterStrip(WaterPool* p, PoolVtx** rows, int j, int& i) {
     }
 }
 
-void fn_8029D644(WaterPool* p) {
+void DrawWaterPool(WaterPool* p) {
     int i = (p->ny - 1) * (p->nx * 2);
-    const VecMatrix* cam = fn_802C86DC();
+    const VecMatrix* cam = GetCameraMatrix();
     p->eye.x = cam->origin.x;
     p->eye.y = cam->origin.y;
     p->eye.z = cam->origin.z;
-    fn_802C8BD0(p->tex);
-    if (fn_802C8DBC(i)) {
+    BeginTexturedDrawWorld(p->tex);
+    if (BeginStripDraw(i)) {
         PoolVtx* rows[2];
         PoolVtx* first = p->verts;
         rows[0] = first;
         rows[1] = first + p->nx;
         for (i = 0; i < p->nx; i++) {
-            fn_8029DB78(p, (PoolVtx*)((u8*)first + i * (int)sizeof(PoolVtx)), i, 0);
+            SetPoolVertex(p, (PoolVtx*)((u8*)first + i * (int)sizeof(PoolVtx)), i, 0);
         }
         PoolVtx** table = &rows[0];
         for (int j = 1; j < p->ny; j++) {
@@ -725,7 +725,7 @@ void fn_8029D644(WaterPool* p) {
     fn_802C8D74();
 }
 
-void fn_8029E49C(WaterPool* p, WaterCar* car, int w);
+void SplashWheelInPool(WaterPool* p, WaterCar* car, int w);
 void fn_8029E130(WaterPool* p, const Vec* at, const Vec* vel, f32 r);
 
 void fn_8029D7D0(WaterPool* p, const WaterCarEntry* e) {
@@ -739,10 +739,10 @@ void fn_8029D7D0(WaterPool* p, const WaterCarEntry* e) {
     }
     for (int w = 0; w < 4; w++) {
         if (!(e->car->wheels[w].flags & 8)) {
-            fn_8029E49C(p, e->car, w);
+            SplashWheelInPool(p, e->car, w);
         }
     }
-    ModelInfo* m = fn_802C6C34(fn_801EE0C8(e->index < 8 ? lbl_80488648[e->index] : 0));
+    ModelInfo* m = fn_802C6C34(GetCarSecondLodModel(e->index < 8 ? lbl_80488648[e->index] : 0));
     WaterCar* car = e->car;
     Vec c;
     MulVec(&c, (Vec*)&m->center, car->axes);
@@ -769,7 +769,7 @@ void CalculateWaterNormal(WaterPool* p, Vec* n, int x, int y) {
     PSVECNormalize(n, n);
 }
 
-void fn_8029DB78(WaterPool* p, PoolVtx* v, int x, int y) {
+void SetPoolVertex(WaterPool* p, PoolVtx* v, int x, int y) {
     s16 h = p->cur[x + y * p->nx];
     SetVec(&v->pos, p->origin.x + x * p->dxx + y * p->dyx, p->origin.y + (1.0f / 65535.0f) * (p->desc.scale * h),
            p->origin.z + x * p->dxz + y * p->dyz);
@@ -793,7 +793,7 @@ void fn_8029DB78(WaterPool* p, PoolVtx* v, int x, int y) {
 
 void UpdateWaterSimulation(WaterPool* p) {
     f32 damp = 0.9f + 0.1f * p->desc.damping;
-    f32 c = 4.5f * (1.0f - p->desc.rate) * fn_801E7E24();
+    f32 c = 4.5f * (1.0f - p->desc.rate) * GetWorldFrameTime();
     c = c * c;
     f32 a = 2.0f - 4.0f * c;
     for (int y = 1; y < p->ny - 1; y++) {
@@ -819,7 +819,7 @@ void UpdateWaterSimulation(WaterPool* p) {
     p->cur = t;
 }
 
-void fn_8029DF64(WaterPool* p, int x, int y, f32 amount) {
+void AddWaterPoolHeight(WaterPool* p, int x, int y, f32 amount) {
     s16* h = p->cur;
     int i = x + y * p->nx;
     int v = (int)(32767.0f * amount + h[i]);
@@ -901,14 +901,14 @@ void fn_8029E130(WaterPool* p, const Vec* at, const Vec* vel, f32 r) {
     f32 a = 2.0f < 0.125f * speed ? 2.0f : 0.125f * speed;
     int n = (int)(0.25f * speed) < 10 ? (int)(0.25f * speed) : 10;
     for (int k = 0; k < n; k++) {
-        SetVec(&pos, base.x + dir.x * fn_80287BC8(-0.5f, 0.5f), base.y, base.z + dir.y * fn_80287BC8(-0.5f, 0.5f));
-        SetVec(&w, v.x + dir.x * (4.0f * fn_80287BC8(-a, a)), (3.0f < (0.1f * speed) ? 3.0f : (0.1f * speed)) + 2.0f * fn_80287BC8(0.0f, a),
-               v.y + dir.y * (4.0f * fn_80287BC8(-a, a)));
-        fn_8028E584(lbl_8055F7F8, &pos, &w);
+        SetVec(&pos, base.x + dir.x * EfxRandomFloat(-0.5f, 0.5f), base.y, base.z + dir.y * EfxRandomFloat(-0.5f, 0.5f));
+        SetVec(&w, v.x + dir.x * (4.0f * EfxRandomFloat(-a, a)), (3.0f < (0.1f * speed) ? 3.0f : (0.1f * speed)) + 2.0f * EfxRandomFloat(0.0f, a),
+               v.y + dir.y * (4.0f * EfxRandomFloat(-a, a)));
+        fn_8028E584(gSplashParticles, &pos, &w);
     }
 }
 
-void fn_8029E49C(WaterPool* p, WaterCar* car, int w) {
+void SplashWheelInPool(WaterPool* p, WaterCar* car, int w) {
     const Vec* wp = &car->wheels[w].pos;
     Vec at;
     MulVec(&at, wp, car->axes);
@@ -928,7 +928,7 @@ void fn_8029E49C(WaterPool* p, WaterCar* car, int w) {
         v.y = v.y + car->axes[1].y * up;
         v.z = v.z + car->axes[1].z * up;
         f32 dir = wp->x > 0.0f ? 1.0f : -1.0f;
-        EmitParticleTrail(lbl_8055F7F8, &at, &v, -dir * fn_80287BC8(0.0f, 3.1415927f));
+        EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
 
@@ -967,10 +967,10 @@ WaterShallow::~WaterShallow(void) { gxForgetTexture(tex); }
 
 extern "C" {
 
-void fn_8029E8E0(WaterShallow* s) {
-    fn_802C8BD0(s->tex);
-    if (fn_802C8DBC(4)) {
-        Vec eye = fn_802C86DC()->origin;
+void DrawWaterShallow(WaterShallow* s) {
+    BeginTexturedDrawWorld(s->tex);
+    if (BeginStripDraw(4)) {
+        Vec eye = GetCameraMatrix()->origin;
         Vec* c = s->corners;
         for (int i = 0; i < ARRAY_SIZE(s->corners); i++, c++) {
             Vec d;
@@ -990,9 +990,9 @@ void fn_8029E8E0(WaterShallow* s) {
     fn_802C8D74();
 }
 
-void fn_8029EC64(WaterShallow* s, WaterCar* car, int w);
+void SplashWheelInShallow(WaterShallow* s, WaterCar* car, int w);
 
-void fn_8029EA34(WaterShallow* s, const WaterCarEntry* e) {
+void SplashCarInShallow(WaterShallow* s, const WaterCarEntry* e) {
     f32 r2 = s->radius * s->radius;
     f32 dz = e->car->pos.z - s->center.z;
     f32 dx = e->car->pos.x - s->center.x;
@@ -1003,15 +1003,15 @@ void fn_8029EA34(WaterShallow* s, const WaterCarEntry* e) {
     }
     for (int w = 0; w < 4; w++) {
         if (!(e->car->wheels[w].flags & 8)) {
-            fn_8029EC64(s, e->car, w);
+            SplashWheelInShallow(s, e->car, w);
         }
     }
 }
 
-int fn_8029EAE8(WaterShallow* s) {
+int IsWaterShallowVisible(WaterShallow* s) {
     f32 far = 22500.0f;
     int vis = 0;
-    if (fn_802C88E8(&s->center) < far && fn_802C9640(&s->center, s->radius)) {
+    if (GetSquaredDistanceToCamera(&s->center) < far && IsSphereOnScreen(&s->center, s->radius)) {
         vis = 1;
     }
     return vis;
@@ -1032,7 +1032,7 @@ int IsPointInShallowWater(WaterShallow* s, const Vec* at) {
     return in;
 }
 
-void fn_8029EC64(WaterShallow* s, WaterCar* car, int w) {
+void SplashWheelInShallow(WaterShallow* s, WaterCar* car, int w) {
     const Vec* wp = &car->wheels[w].pos;
     Vec at;
     MulVec(&at, wp, car->axes);
@@ -1052,7 +1052,7 @@ void fn_8029EC64(WaterShallow* s, WaterCar* car, int w) {
         v.y = v.y + car->axes[1].y * up;
         v.z = v.z + car->axes[1].z * up;
         f32 dir = wp->x > 0.0f ? 1.0f : -1.0f;
-        EmitParticleTrail(lbl_8055F7F8, &at, &v, -dir * fn_80287BC8(0.0f, 3.1415927f));
+        EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
 

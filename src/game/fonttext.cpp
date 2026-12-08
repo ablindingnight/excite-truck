@@ -7,20 +7,20 @@
 extern "C" {
 int vsprintf(char* buf, const char* fmt, va_list args);
 char* strncpy(char* dst, const char* src, size_t n);
-void fn_802C4C80(s32 tex);
+void FreeStamp(s32 tex);
 void DrawStampFrame(s32 tex, int x, int y, int glyph, u32 color);
-int fn_802C4FF8(const char* s);  // debug text width
+int GetDebugTextWidth(const char* s);  // debug text width
 int fn_802C501C(void);           // debug text height
 void GetStampOffset(s32 tex, int* a, int* b);
 int GetStampHeight(s32 tex);
-void fn_802C4F58(int x, int y, const char* s, u32 color);  // debug text
+void DrawCanvasText(int x, int y, const char* s, u32 color);  // debug text
 }
 
 extern const u32 lbl_8055FBC0;  // debug text shadow color
 extern const u32 lbl_8055FBFC;  // debug text color
 
 struct Font {
-    ~Font(void) { fn_802C4C80(tex); }
+    ~Font(void) { FreeStamp(tex); }
     s32 tex;            // offset 0x0
     s16 glyph[256];     // offset 0x4
     s16 advance[256];   // offset 0x204
@@ -33,7 +33,7 @@ extern "C" {
 
 void DeleteFont(Font* f) { delete f; }
 
-int fn_801E4A6C(Font* f, const char* s) {
+int GetFontTextWidth(Font* f, const char* s) {
     if (f) {
         const u8* p = (const u8*)s;
         int w = 0;
@@ -42,7 +42,7 @@ int fn_801E4A6C(Font* f, const char* s) {
         }
         return w;
     }
-    return fn_802C4FF8(s);
+    return GetDebugTextWidth(s);
 }
 
 int CalculateFontStringWidth(Font* f, const char* s, int n) {
@@ -54,7 +54,7 @@ int CalculateFontStringWidth(Font* f, const char* s, int n) {
         }
         return w;
     }
-    return fn_802C4FF8(s);
+    return GetDebugTextWidth(s);
 }
 
 int fn_801E4B00(Font* f) {
@@ -77,14 +77,14 @@ int fn_801E4B48(Font* f) {
     return 0;
 }
 
-int fn_801E4BA8(Font* f) { return fn_801E4B00(f) + fn_801E4B48(f); }
+int GetFontTotalHeight(Font* f) { return fn_801E4B00(f) + fn_801E4B48(f); }
 
 void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const char* fmt, ...) {
     char buf[0x1000];
     va_list args;
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
-    int w = fn_801E4A6C(f, buf);
+    int w = GetFontTextWidth(f, buf);
     if (flags & 2) {
         x -= w;
     } else if (flags & 4) {
@@ -106,8 +106,8 @@ void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const c
             x += f->advance[*p++];
         }
     } else {
-        fn_802C4F58(x + 1, y + 1, buf, lbl_8055FBC0);
-        fn_802C4F58(x, y, buf, lbl_8055FBFC);
+        DrawCanvasText(x + 1, y + 1, buf, lbl_8055FBC0);
+        DrawCanvasText(x, y, buf, lbl_8055FBFC);
     }
 }
 

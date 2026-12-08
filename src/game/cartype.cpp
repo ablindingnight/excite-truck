@@ -5,9 +5,9 @@
 
 extern "C" {
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_80279370(void);
+void ResetAllLightPresets(void);
 void fn_802793AC(void);
-void fn_80279CE4(void);
+void ClearCarTweaks(void);
 void fn_80279D3C(void);
 }
 
@@ -17,8 +17,8 @@ ModuleTag lbl_8055F600;
 extern "C" {
 
 void fn_80279464(void) {
-    fn_80279370();
-    fn_80279CE4();
+    ResetAllLightPresets();
+    ClearCarTweaks();
 }
 
 void fn_80279488(void) {

@@ -13,7 +13,7 @@ u8 lbl_80422F40[256];
 
 extern "C" {
 
-u8 fn_8012F7E0(char c) {
+u8 DecodeBase64Char(char c) {
     static u8 init = 1;
     if (init) {
         init = 0;
@@ -25,12 +25,12 @@ u8 fn_8012F7E0(char c) {
     return lbl_80422F40[c];
 }
 
-u32 fn_8012F968(const char* s) {
+u32 DecodeBase64Quad(const char* s) {
     const char* p = s;
     u32 v = 0;
     for (int i = 0; i < 4; i++, p++) {
         v <<= 6;
-        u8 d = fn_8012F7E0(*p);
+        u8 d = DecodeBase64Char(*p);
         if (!(d & 0xC0)) {
             v |= d;
         } else {
@@ -48,7 +48,7 @@ int DecodeBase64String(u8* out, s32 size, const char* in) {
         return 0;
     }
     for (s32 i = 0, n = 0; i < len && n < size; i += 4) {
-        u32 v = fn_8012F968(in + i);
+        u32 v = DecodeBase64Quad(in + i);
         if (!(v & 0xFF000000)) {
             for (int shift = 16; n < size && shift >= 0; shift -= 8) {
                 out[n++] = v >> shift;

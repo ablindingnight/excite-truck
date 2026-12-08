@@ -105,7 +105,7 @@ struct CamRec {
     f32 f198;           // offset 0x198
     f32 f19C;           // offset 0x19C
     f32 f1A0;           // offset 0x1A0
-    CamPose saved;      // offset 0x1A4, the saved pose (fn_80276BE4)
+    CamPose saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
     f32 f1D4;           // offset 0x1D4
     CamMountTime mount; // offset 0x1D8
     s16 h1EC;           // offset 0x1EC

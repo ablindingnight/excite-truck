@@ -43,32 +43,32 @@ double atan2(double y, double x);
 double cos(double x);
 double sin(double x);
 double sqrt(double x);
-int fn_8012C33C(const char* name);
-int fn_801345D8(char* buf, int size, const char* fmt, ...);  // snprintf
+int ResourceExists(const char* name);
+int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 f32 fn_801DCF48(int a, f32 x, f32 z);                          // terrain height
 void fn_802BE07C(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
-void fn_802C8638(const EFrame* cam);
-void fn_802C86E8(u32 color);
+void SetRenderCamera(const EFrame* cam);
+void SetRenderClearColor(u32 color);
 void fn_802C87B4(int x, int y, int w, int h);
 void fn_802C88BC(int a);
-void fn_802C8B98(s32 tex, const EFrame* m);
-void fn_802C8BD0(s32 tex);
-void fn_802C8C04(s32 tex);
+void BeginTexturedDrawWithMatrix(s32 tex, const EFrame* m);
+void BeginTexturedDrawWorld(s32 tex);
+void Begin2DDraw(s32 tex);
 void fn_802C8D74(void);
 void fn_802C8DB8(EVtx* v, int nv, const u16* idx, int ni);
-int fn_802C8DBC(int n);
+int BeginStripDraw(int n);
 void fn_802C8E00(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
 void fn_802C8E48(void);
 void fn_802C9294(s32 rt, int a);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
-ValVec3* fn_802C9A40(void);
-void* fn_802CA294(s32 tex);
+ValVec3* GetLightDirection(void);
+void* GetGxTexture(s32 tex);
 s32 fn_802CAC28(const char* name, int a);
 void gxForgetTexture(s32 tex);
 void SetTextureName(s32 tex, const char* name);
-void fn_802CAF1C(s32 tex, int a, int b);
-s32 fn_802CB128(int w, int h, int a, int b);
-void fn_802CB228(s32 rt);
+void SetTexturePriorities(s32 tex, int a, int b);
+s32 CreateRenderTargetTexture(int w, int h, int a, int b);
+void DestroyTextureEntry(s32 rt);
 void fn_802CB274(s32 rt);
 void fn_802CB288(s32 rt);
 void fn_802D050C(void* tex);
@@ -77,7 +77,7 @@ void SetDestinationAlpha(int a);
 void fn_802D30DC(void* tex);
 void fn_802D3ECC(u16 a);
 void LoadEnvironmentMapTexture(void* tex);
-void fn_802D94E4(void* dst, void* a, void* b, f32 t);
+void BlendTextures(void* dst, void* a, void* b, f32 t);
 }
 
 ModuleTag lbl_8055ECE8;
@@ -85,11 +85,11 @@ static const u16 lbl_8055ECF0 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055ECF2 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055ECF4 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u32 lbl_8055ECF8 = ARGB(0xFF, 0xFF, 0, 0);
-s32 lbl_8055ECFC;  // render target
-s32 lbl_8055ED00;  // cenvmap.tex / shwenv.tex
-s32 lbl_8055ED04;  // ambmap.tex
+s32 gEnvMapRenderTarget;  // render target
+s32 gCarEnvMapTexture;  // cenvmap.tex / shwenv.tex
+s32 gAmbientMapTexture;  // ambmap.tex
 bool lbl_8055ED08;  // draw this frame
-s32 lbl_8055ED0C;  // imap.tex (blend target)
+s32 gImapTexture;  // imap.tex (blend target)
 u8 lbl_8055ED10;
 s32 lbl_8055ED14;  // mode
 u8 lbl_8055ED18;
@@ -118,11 +118,11 @@ extern "C" {
 
 int fn_80202BE4(void) { return lbl_8055ED14 != 2; }
 
-void fn_80202BFC(s32 rt) {
+void DrawEnvMapPreview(s32 rt) {
     s32 tex[2] = {-1, rt};
     u32 colors[2] = {0, 0xFFFFFFFF};
     for (u32 i = 0; i < 2; i++) {
-        fn_802C8C04(tex[i]);
+        Begin2DDraw(tex[i]);
         u16 idx[6] = {0, 1, 2, 1, 2, 3};
         EVtx v[4];
         v[0].x = 50.0f;
@@ -159,7 +159,7 @@ void fn_80202BFC(s32 rt) {
 }
 template <class O> static inline void TMulEq(O* o, f32 k) { o->x *= k; o->y *= k; o->z *= k; }  /* Helper name unproven */
 extern "C" {
-void fn_80202D50(ValVec3 dir) {
+void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 m = PSVECMag((const Vec*)&dir);
     m = m > 0.001f ? m : 0.001f;
     f32 s = 1.0f / m;
@@ -176,16 +176,16 @@ void fn_80202D50(ValVec3 dir) {
             t = 1.0f < t ? 1.0f : t;
             t = t > 0.0f ? t : 0.0f;
             t = AddScaledF(0.0f, 1.0f, t);
-            void* tb = fn_802CA294(b->tex);
-            void* ta = fn_802CA294(a->tex);
-            fn_802D94E4(fn_802CA294(lbl_8055ED0C), ta, tb, t);
-            result = fn_802CA294(lbl_8055ED0C);
+            void* tb = GetGxTexture(b->tex);
+            void* ta = GetGxTexture(a->tex);
+            BlendTextures(GetGxTexture(gImapTexture), ta, tb, t);
+            result = GetGxTexture(gImapTexture);
             break;
         }
     }
     if (!result) {
         int last = lbl_8048897C.n - 1;
-        result = fn_802CA294(lbl_8048897C.data[last].tex);
+        result = GetGxTexture(lbl_8048897C.data[last].tex);
     }
     fn_802D30DC(result);
 }
@@ -199,7 +199,7 @@ static inline ValVec3 MakeVec3(f32 x, f32 y, f32 z) {
     return r;
 }
 
-void fn_80202F58(const ValVec3* v, const EFrame* f, EFrame* out) {
+void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
     if ((f32)__fabs(f->z.y) < 0.999f) {
         ValVec3 d;
         EFrame m;
@@ -218,16 +218,16 @@ void fn_80202F58(const ValVec3* v, const EFrame* f, EFrame* out) {
         m.y.x = 0.0f;
         m.y.y = 1.0f;
         m.y.z = 0.0f;
-        fn_80202D50(d);
+        SelectSkyTextureByElevation(d);
         PSVECCrossProduct((const Vec*)&m.y, (const Vec*)&m.z, (Vec*)&m.x);
-        fn_802C8B98(lbl_8055ED00, &m);
+        BeginTexturedDrawWithMatrix(gCarEnvMapTexture, &m);
         *out = m;
         out->x.x *= -1.0f;
         out->x.y *= -1.0f;
         out->x.z *= -1.0f;
     } else {
-        fn_80202D50(MakeVec3(0.0f, 0.0f, 1.0f));
-        fn_802C8BD0(lbl_8055ED00);
+        SelectSkyTextureByElevation(MakeVec3(0.0f, 0.0f, 1.0f));
+        BeginTexturedDrawWorld(gCarEnvMapTexture);
         out->x.x = 1.0f;
         out->x.y = 0.0f;
         out->x.z = 0.0f;
@@ -241,8 +241,8 @@ void fn_80202F58(const ValVec3* v, const EFrame* f, EFrame* out) {
         out->pos.y = 0.0f;
         out->pos.z = 0.0f;
     }
-    if (fn_802C8DBC(4)) {
-        ValVec3* c = fn_802C9A40();
+    if (BeginStripDraw(4)) {
+        ValVec3* c = GetLightDirection();
         EVec2 h;
         h.x = c->x;
         h.y = c->z;
@@ -279,10 +279,10 @@ void DrawEnvironmentRings(EFrame* m) {
     u32 r;
     int i;
     f32 a;
-    fn_802C8BD0(-1);
+    BeginTexturedDrawWorld(-1);
     f32 dist;
     f32 rings[4] = {5.0f, 30.0f, 70.0f, 120.0f};
-    fn_802C8DBC(0xA0);
+    BeginStripDraw(0xA0);
     for (r = 0; r < 4; r++) {
         dist = rings[r];
         for (i = 0; i < 20; i++) {
@@ -345,14 +345,14 @@ static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32
 }
 static inline f32 SideLen(f32 x, f32 y) { return sqrt(x * x + y * y); }
 
-void fn_802036E4(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
+void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
     if (tex != lbl_8055ED1C) {
         lbl_8055ED1C = tex;
         fn_802C8D74();
-        fn_802C8BD0(lbl_8055ED1C);
+        BeginTexturedDrawWorld(lbl_8055ED1C);
         fn_802D3ECC(lbl_8055ECF0);
     }
-    if (fn_802C8DBC(n * 8)) {
+    if (BeginStripDraw(n * 8)) {
         const EFrame* m = &lbl_80488B88;
         int k;
         int hi;
@@ -399,30 +399,30 @@ void fn_802036E4(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
     }
 }
 
-void fn_802039CC(const EFrame* cam, const EFrame* m) {
+void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
     lbl_8055ED1C = -1;
-    fn_802C8BD0(-1);
+    BeginTexturedDrawWorld(-1);
     lbl_80488B88 = *m;
-    fn_802BE07C(&cam->pos, fn_802036E4);
+    fn_802BE07C(&cam->pos, DrawEnvMapTreeBatch);
     fn_802C8D74();
 }
 
-void fn_80203A88(const ValVec3* v, const EFrame* cam, EFrame* m) {
+void DrawEnvironmentRingsAtPosition(const ValVec3* v, const EFrame* cam, EFrame* m) {
     if (fn_80202BE4() == 0) {
         fn_802D3050(1);
         SetDestinationAlpha(90);
         m->pos = *v;
         m->pos.y += 0.5f;
-        fn_802039CC(cam, m);
+        DrawEnvMapTrees(cam, m);
         DrawEnvironmentRings(m);
         SetDestinationAlpha(0);
     }
 }
 
-void fn_80203B20(const EFrame* cam, const ValVec3* v, int objects) {
-    fn_802CB274(lbl_8055ECFC);
+void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
+    fn_802CB274(gEnvMapRenderTarget);
     if (lbl_8055ED08) {
-        fn_802C9294(lbl_8055ECFC, 0);
+        fn_802C9294(gEnvMapRenderTarget, 0);
         EFrame view;
         view.pos.x = 0.0f;
         view.pos.y = 128.0f;
@@ -436,15 +436,15 @@ void fn_80203B20(const EFrame* cam, const ValVec3* v, int objects) {
         view.z.x = 0.0f;
         view.z.y = -1.0f;
         view.z.z = 0.0f;
-        fn_802C8638(&view);
+        SetRenderCamera(&view);
         fn_802C87B4(0, 0, 0x100, 0x100);
         SetupCameraProjection(1.0f, 512.0f, 1.5707964f);
-        fn_802C86E8(0xFF00FF00);
+        SetRenderClearColor(0xFF00FF00);
         fn_802C88BC(-1);
         EFrame out;
-        fn_80202F58(v, cam, &out);
+        DrawEnvMapSky(v, cam, &out);
         if (fn_80202BE4() == 0 && objects) {
-            fn_80203A88(v, cam, &out);
+            DrawEnvironmentRingsAtPosition(v, cam, &out);
         }
         fn_802C9294(-1, 0);
     }
@@ -460,67 +460,67 @@ void LoadEnvironmentMaps(int mode) {
     if (mode == 1) {
         tn = "shwenv.tex";
     }
-    lbl_8055ED00 = fn_802CAC28(tn, 0);
-    lbl_8055ED04 = fn_802CAC28("ambmap.tex", 0);
-    lbl_8055ED0C = fn_802CAC28("imap.tex", 0);
+    gCarEnvMapTexture = fn_802CAC28(tn, 0);
+    gAmbientMapTexture = fn_802CAC28("ambmap.tex", 0);
+    gImapTexture = fn_802CAC28("imap.tex", 0);
     for (int i = 0; i < 90; i++) {
-        fn_801345D8(buf, 32, "imap%d.tex", i);
-        if (fn_8012C33C(buf)) {
+        SafeSprintf(buf, 32, "imap%d.tex", i);
+        if (ResourceExists(buf)) {
             EnvTex e;
             e.tex = fn_802CAC28(buf, 0);
             e.idx = i;
             lbl_8048897C.Push(e);
         }
     }
-    lbl_8055ECFC = fn_802CB128(0x100, 0x100, 0, 1);
-    SetTextureName(lbl_8055ECFC, name);
-    SetTextureName(lbl_8055ED00, "bad*name.tex");
-    fn_802CAF1C(lbl_8055ECFC, 6, 0x50);
+    gEnvMapRenderTarget = CreateRenderTargetTexture(0x100, 0x100, 0, 1);
+    SetTextureName(gEnvMapRenderTarget, name);
+    SetTextureName(gCarEnvMapTexture, "bad*name.tex");
+    SetTexturePriorities(gEnvMapRenderTarget, 6, 0x50);
     fn_80202BE4();
     lbl_8055ED08 = 1;
 }
 
-void fn_80203D84(s32* tex) {
+void ForgetEnvMapTexture(s32* tex) {
     if (*tex != -2) {
         gxForgetTexture(*tex);
         *tex = -2;
     }
 }
 
-void fn_80203DC8(void) {
+void FreeEnvMaps(void) {
     lbl_8055ED18 = 0;
-    if (lbl_8055ECFC != -2) {
-        fn_802CB228(lbl_8055ECFC);
-        lbl_8055ECFC = -2;
+    if (gEnvMapRenderTarget != -2) {
+        DestroyTextureEntry(gEnvMapRenderTarget);
+        gEnvMapRenderTarget = -2;
     }
-    fn_80203D84(&lbl_8055ED00);
-    fn_80203D84(&lbl_8055ED04);
-    fn_80203D84(&lbl_8055ED0C);
+    ForgetEnvMapTexture(&gCarEnvMapTexture);
+    ForgetEnvMapTexture(&gAmbientMapTexture);
+    ForgetEnvMapTexture(&gImapTexture);
     fn_802D050C(0);
     fn_802D30DC(0);
     for (int i = 0; i < lbl_8048897C.n; i++) {
-        fn_80203D84(&lbl_8048897C.data[i].tex);
+        ForgetEnvMapTexture(&lbl_8048897C.data[i].tex);
     }
     lbl_8048897C.n = 0;
 }
 
-void fn_80203E88(const EFrame* cam, const ValVec3* v, int objects) {
-    fn_80203B20(cam, v, objects);
-    LoadEnvironmentMapTexture(fn_802CA294(lbl_8055ECFC));
-    fn_802D050C(fn_802CA294(lbl_8055ED04));
+void UpdateEnvMaps(const EFrame* cam, const ValVec3* v, int objects) {
+    RenderEnvMap(cam, v, objects);
+    LoadEnvironmentMapTexture(GetGxTexture(gEnvMapRenderTarget));
+    fn_802D050C(GetGxTexture(gAmbientMapTexture));
 }
 
 void fn_80203EC0(void) {}
 
 void fn_80203EC4(void) {
     if (fn_80202BE4() == 0) {
-        fn_802CB288(lbl_8055ECFC);
+        fn_802CB288(gEnvMapRenderTarget);
     }
 }
 
 void fn_80203EF4(void) {
     if (lbl_8055ED10) {
-        fn_80202BFC(lbl_8055ECFC);
+        DrawEnvMapPreview(gEnvMapRenderTarget);
     }
 }
 

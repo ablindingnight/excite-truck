@@ -5,10 +5,10 @@
 #include "game/gamedb.h"
 
 extern "C" {
-void fn_802E30C8(const char* fmt, ...);  // debug print
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* t);
-const char* fn_80204EA0(const char* name);  // tuning string
+void DebugPrint(const char* fmt, ...);  // debug print
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* t);
+const char* GetDifficultyTuningString(const char* name);  // tuning string
 int GetCourseId(void);
 }
 
@@ -26,7 +26,7 @@ const Schedule lbl_802F9490 = {{8000000, 5000000, 2000000, 1000000, 500000}};
 
 ModuleTag lbl_8055E2B0;
 UnkStaticFFFF lbl_8055E2B8;
-Grades* lbl_8055E2BC;
+Grades* gGradeSchedule;
 Schedule lbl_8042FD60;
 
 static inline int HasNode(ValueNode* n, const char* name) { return n->FindChild(name) != 0; }
@@ -34,22 +34,22 @@ static inline int HasNode(ValueNode* n, const char* name) { return n->FindChild(
 extern "C" {
 
 void LoadGradeScheduleScores(ValueNode* t) {
-    lbl_8055E2BC = new ("gradeschedule") Grades(t);
+    gGradeSchedule = new ("gradeschedule") Grades(t);
     for (int i = 0; i < 5; i++) {
         lbl_8042FD60.score[i] = t->GetInt(GetGradeDisplayName(i), -1);
     }
 }
 
-void fn_801607BC(void) {
+void SetDefaultGradeScores(void) {
     for (int i = 0; i < 5; i++) {
         lbl_8042FD60.score[i] = lbl_802F9490.score[i];
     }
 }
 
 void ResetScoreTable(void) {
-    if (lbl_8055E2BC) {
-        delete lbl_8055E2BC;
-        lbl_8055E2BC = 0;
+    if (gGradeSchedule) {
+        delete gGradeSchedule;
+        gGradeSchedule = 0;
     }
     for (int i = 0; i < 5; i++) {
         lbl_8042FD60.score[i] = -1;
@@ -64,40 +64,40 @@ void LoadGradeSchedule(void) {
     ok = 0;
     const char* key = "grades";
     ValueNode* ev = GetEvent(fn_801769CC()->event)->node;
-    const char* name = fn_80204EA0("grade_table");
+    const char* name = GetDifficultyTuningString("grade_table");
     if (HasNode(ev, name)) {
         LoadGradeScheduleScores(ev->FindChild(name));
         ok = 1;
     } else {
-        ValueTable* vt = fn_80131808(file);
+        ValueTable* vt = LoadValueTable(file);
         if (vt) {
             if (vt->HasChild(key)) {
                 LoadGradeScheduleScores(vt->FindChild(key));
                 ok = 1;
             } else {
-                fn_802E30C8("GradeSchedule: couldn't find the grade table (\"%s\") in %s", key, file);
+                DebugPrint("GradeSchedule: couldn't find the grade table (\"%s\") in %s", key, file);
             }
-            fn_80131818(vt);
+            FreeValueTable(vt);
         } else {
-            fn_802E30C8("GradeSchedule: couldn't load %s", file);
+            DebugPrint("GradeSchedule: couldn't load %s", file);
         }
     }
     if (!ok) {
-        fn_802E30C8("GradeSchedule: initializing with default schedule");
-        fn_801607BC();
+        DebugPrint("GradeSchedule: initializing with default schedule");
+        SetDefaultGradeScores();
     }
 }
 
 int GetGradeScoreThreshold(int grade) {
-    if (lbl_8055E2BC) {
-        return lbl_8055E2BC->GetThreshold(grade);
+    if (gGradeSchedule) {
+        return gGradeSchedule->GetThreshold(grade);
     }
     return lbl_8042FD60.score[grade];
 }
 
 int FindGradeForScore(int score) {
-    if (lbl_8055E2BC) {
-        return lbl_8055E2BC->Find(score);
+    if (gGradeSchedule) {
+        return gGradeSchedule->Find(score);
     }
     for (int i = 0; i < 5; i++) {
         if (lbl_8042FD60.score[i] >= 0 && score >= lbl_8042FD60.score[i]) {
@@ -107,20 +107,20 @@ int FindGradeForScore(int score) {
     return 4;
 }
 
-int fn_80160A74(void) {
-    if (lbl_8055E2BC) {
-        return lbl_8055E2BC->passing;
+int GetPassingGrade(void) {
+    if (gGradeSchedule) {
+        return gGradeSchedule->passing;
     }
     return 2;
 }
 
 int fn_80160AB4(void);
 
-int fn_80160A90(void) { return GetGradeScoreThreshold(fn_80160AB4()); }
+int GetCurrentGradeThreshold(void) { return GetGradeScoreThreshold(fn_80160AB4()); }
 
 int fn_80160AB4(void) {
     int g = GetCourseId();
-    return g != -1 ? g : fn_80160A74();
+    return g != -1 ? g : GetPassingGrade();
 }
 
 void fn_80160AE4(void) { ResetScoreTable(); }

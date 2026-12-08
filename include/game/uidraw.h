@@ -9,8 +9,8 @@ void CalculateScreenPosition(float*,float*,int,int);
 void DrawTexturedQuad(float, float, float, float, long, float, float, float, float, unsigned long);
 
 void DrawAnimatedWidget(float,unsigned long,int,float,float,float,float,float,float,float);
-void fn_802304EC(const char*,GTextFont*,float,float,float,float,unsigned long,int,float,float,float);
-void fn_80230650(const char*,GTextFont*,float,float,float,float,unsigned long,int,float,float,float);
-void fn_802307AC(const char*,GTextFont*,float,float,float,float,unsigned long,int,float,float,float);
+void DrawTextScrollingX(const char*,GTextFont*,float,float,float,float,unsigned long,int,float,float,float);
+void DrawMarqueeText(const char*,GTextFont*,float,float,float,float,unsigned long,int,float,float,float);
+void DrawTextScrollingY(const char*,GTextFont*,float,float,float,float,unsigned long,int,float,float,float);
 }
 #endif

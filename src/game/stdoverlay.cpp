@@ -20,39 +20,39 @@ void* operator new(size_t size, const char* tag);
 extern "C" {
 double sin(double x);
 double fabs(double x);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-const char* fn_80131234(const char* key);  // localize
-ILayout* fn_80145E70(const char* name);
+void DebugPrint(const char* fmt, ...);  // debug print
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+const char* GetLocalizedString(const char* key);  // localize
+ILayout* LoadOverlayLayout(const char* name);
 s32 fn_802CAC28(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
-GameSound* fn_80207848(const char* name, int flags);
+GameSound* CreateSound2D(const char* name, int flags);
 int fn_801E85A4(void);
-int fn_80204CF0(void);
-void fn_8014784C(ILayout* layout, const char* name, const char* set, int index);
+int GetDifficultyLevel(void);
+void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
 void fn_801476D8(ArtElem* art, u32 color, s32 tex);
 int FindGradeForScore(int score);
-void fn_801476C4(TextElem* item);
-int fn_80160A90(void);
+void DrawTextElemDefault(TextElem* item);
+int GetCurrentGradeThreshold(void);
 void FormatIntegerBuffer(char* buf, int size, int value);
 void FormatOutOfBoundsScore(char* buf, int size, int value);
-void fn_801473F8(ILayout* layout, const char* name, const char* fmt, ...);
-void fn_80147230(TextElem* item, const char* fmt, ...);
-RaceCarRec* fn_8017960C(int player);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
+RaceCarRec* GetRaceCarRec(int player);
 void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
-u32 fn_80147C50(u32 a, u32 b, f32 t);
+u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void SetInputMask(u32 color);
-void fn_80232930(void);
+void SetDefaultOutlineColor(void);
 CarInfo* GetCarInfo(int player);
-f32 fn_801E7E18(void);
+f32 GetWorldTime(void);
 void ValidateAndFormatTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 }
 
 int GetNumPlayers(void);
 const char* GetGradeDisplayName(int grade);
 
-extern s32 lbl_8055E3C4;  // frame counter
-extern f32 lbl_8055E3C8;  // current time
+extern s32 gPhysicsFrame;  // frame counter
+extern f32 gPhysicsTime;  // current time
 extern f32 __float_epsilon[];
 
 static inline s32 LoadScoreTex(void) {
@@ -60,7 +60,7 @@ static inline s32 LoadScoreTex(void) {
 }
 
 static inline GameSound* LoadGradeSound(void) {
-    return fn_80207848("gradeup.sfx", 1);
+    return CreateSound2D("gradeup.sfx", 1);
 }
 
 // Interval timer on the race clock; its inline methods are shared with zone and crushmaster.
@@ -152,19 +152,19 @@ ModuleTag lbl_8055D5E8;
 static UnkStatic123 lbl_80358668;
 UnkStatic7F lbl_8055D5F0;
 
-ILayout* lbl_8055D5F4;
-ILayout* lbl_8055D5F8;
-ILayout* lbl_8055D5FC;
-ILayout* lbl_8055D600;
-ILayout* lbl_8055D604;
-Overlay* lbl_80358680[6];
+ILayout* gOverlayBetaLayout;
+ILayout* gOverlayBetaLayout2Player;
+ILayout* gOverlayResultsLayout;
+ILayout* gOverlayResultsLayout2Player;
+ILayout* gOverlayLapTitleLayout;
+Overlay* gStandardOverlays[6];
 
 static inline ILayout* GetLayout(void) {
-    return fn_801E85A4() == 2 ? lbl_8055D5F8 : lbl_8055D5F4;
+    return fn_801E85A4() == 2 ? gOverlayBetaLayout2Player : gOverlayBetaLayout;
 }
 
 static inline ILayout* GetResLayout(void) {
-    return fn_801E85A4() == 2 ? lbl_8055D600 : lbl_8055D5FC;
+    return fn_801E85A4() == 2 ? gOverlayResultsLayout2Player : gOverlayResultsLayout;
 }
 
 static inline TextElem* FindResItem(const char* name) {
@@ -175,7 +175,7 @@ static inline TextElem* FindResItem(const char* name) {
 
 
 f32 Pulse(int period) {
-    f32 s = sin(6.2831855f * (f32)(lbl_8055E3C4 % period) / (f32)period);
+    f32 s = sin(6.2831855f * (f32)(gPhysicsFrame % period) / (f32)period);
     return 0.5f + 0.5f * s;
 }
 
@@ -188,7 +188,7 @@ Timer::Timer(f32 duration) {
 }
 
 f32 Timer::Now(void) const {
-    return lbl_8055E3C8;
+    return gPhysicsTime;
 }
 
 f32 Timer::Progress(void) const {
@@ -196,63 +196,63 @@ f32 Timer::Progress(void) const {
 }
 
 void InitOverlays(void) {
-    lbl_8055D5F4 = fn_80145E70("betalyt.val");
-    lbl_8055D5F8 = fn_80145E70("betalyt_2.val");
-    lbl_8055D5FC = fn_80145E70("betares.val");
-    lbl_8055D600 = fn_80145E70("betares_2.val");
-    lbl_8055D604 = fn_80145E70("laptitle.val");
-    lbl_80358680[0] = new ("ScoreOverlay") ScoreOverlay;
-    lbl_80358680[1] = new ("OverheatOverlay") OverheatOverlay;
-    lbl_80358680[2] = new ("GradeOverlay") GradeOverlay;
-    lbl_80358680[3] = new ("LapTitleOverlay") LapTitleOverlay;
-    lbl_80358680[4] = new ("ContinueOverlay") ContinueOverlay;
-    lbl_80358680[5] = new ("OutOfTimeOverlay") OutOfTimeOverlay;
+    gOverlayBetaLayout = LoadOverlayLayout("betalyt.val");
+    gOverlayBetaLayout2Player = LoadOverlayLayout("betalyt_2.val");
+    gOverlayResultsLayout = LoadOverlayLayout("betares.val");
+    gOverlayResultsLayout2Player = LoadOverlayLayout("betares_2.val");
+    gOverlayLapTitleLayout = LoadOverlayLayout("laptitle.val");
+    gStandardOverlays[0] = new ("ScoreOverlay") ScoreOverlay;
+    gStandardOverlays[1] = new ("OverheatOverlay") OverheatOverlay;
+    gStandardOverlays[2] = new ("GradeOverlay") GradeOverlay;
+    gStandardOverlays[3] = new ("LapTitleOverlay") LapTitleOverlay;
+    gStandardOverlays[4] = new ("ContinueOverlay") ContinueOverlay;
+    gStandardOverlays[5] = new ("OutOfTimeOverlay") OutOfTimeOverlay;
 }
 
 void ShutdownOverlays(void) {
-    delete lbl_8055D604;
-    lbl_8055D604 = NULL;
-    delete lbl_8055D5FC;
-    lbl_8055D5FC = NULL;
-    delete lbl_8055D600;
-    lbl_8055D600 = NULL;
-    delete lbl_8055D5F4;
-    lbl_8055D5F4 = NULL;
-    delete lbl_8055D5F8;
-    lbl_8055D5F8 = NULL;
+    delete gOverlayLapTitleLayout;
+    gOverlayLapTitleLayout = NULL;
+    delete gOverlayResultsLayout;
+    gOverlayResultsLayout = NULL;
+    delete gOverlayResultsLayout2Player;
+    gOverlayResultsLayout2Player = NULL;
+    delete gOverlayBetaLayout;
+    gOverlayBetaLayout = NULL;
+    delete gOverlayBetaLayout2Player;
+    gOverlayBetaLayout2Player = NULL;
     for (int i = 0; i < 6; i++) {
-        delete lbl_80358680[i];
-        lbl_80358680[i] = NULL;
+        delete gStandardOverlays[i];
+        gStandardOverlays[i] = NULL;
     }
 }
 
 void ResetOverlays(void) {
-    for (u32 i = 0; i < sizeof(lbl_80358680) / sizeof(lbl_80358680[0]); i++) {
-        lbl_80358680[i]->Reset();
+    for (u32 i = 0; i < sizeof(gStandardOverlays) / sizeof(gStandardOverlays[0]); i++) {
+        gStandardOverlays[i]->Reset();
     }
 }
 
 void Overlay::Reset(void) {}
 
 void UpdateScoreOverlays(int a, int b) {
-    lbl_80358680[0]->Update(a, b);
-    lbl_80358680[2]->Update(a, b);
+    gStandardOverlays[0]->Update(a, b);
+    gStandardOverlays[2]->Update(a, b);
 }
 
 void UpdateOverheatOverlay(int player) {
-    lbl_80358680[1]->Update(player, 0);
+    gStandardOverlays[1]->Update(player, 0);
 }
 
 void UpdateLapTitleOverlay(int player) {
-    lbl_80358680[3]->Update(player, 0);
+    gStandardOverlays[3]->Update(player, 0);
 }
 
 void UpdateContinueOverlay(void) {
-    lbl_80358680[4]->Update(9, 17);
+    gStandardOverlays[4]->Update(9, 17);
 }
 
 void UpdateOutOfTimeOverlay(void) {
-    lbl_80358680[5]->Update(0, 0);
+    gStandardOverlays[5]->Update(0, 0);
 }
 
 inline ScoreOverlay::~ScoreOverlay(void) {
@@ -276,7 +276,7 @@ inline void ScoreOverlay::Update(int player, int score) {
     char text[20];
 
     if (layout) {
-        diff = fn_80204CF0();
+        diff = GetDifficultyLevel();
         switch (diff) {
         case 0:
             art = 0;
@@ -288,11 +288,11 @@ inline void ScoreOverlay::Update(int player, int score) {
             art = 4;
             break;
         default:
-            fn_802E30C8("stdoverlay: Couldn't find score art idx for difficulty %d, returning 0", diff);
+            DebugPrint("stdoverlay: Couldn't find score art idx for difficulty %d, returning 0", diff);
             art = 0;
             break;
         }
-        fn_8014784C(layout, "score_art", "excite_artset", art);
+        DrawLayoutArtByName(layout, "score_art", "excite_artset", art);
         DrawStars(layout);
         FindGradeForScore(score);
         p = layout->Find("score");
@@ -300,12 +300,12 @@ inline void ScoreOverlay::Update(int player, int score) {
             item = *p;
             int multi = GetNumPlayers() > 1;
             if (!multi) {
-                fn_801476C4(layout->Find("score_slash"));
-                FormatIntegerBuffer(total, sizeof(total), fn_80160A90());
-                fn_801473F8(layout, "score_denominator", "%s", total);
+                DrawTextElemDefault(layout->Find("score_slash"));
+                FormatIntegerBuffer(total, sizeof(total), GetCurrentGradeThreshold());
+                DrawLayoutTextF(layout, "score_denominator", "%s", total);
             }
             FormatOutOfBoundsScore(text, sizeof(text), score);
-            fn_80147230(&item, "%s", text);
+            DrawTextElementf(&item, "%s", text);
         }
     }
 }
@@ -315,7 +315,7 @@ inline OverheatOverlay::~OverheatOverlay(void) {}
 #pragma push
 #pragma opt_propagation off
 inline void OverheatOverlay::Update(int player, int unused) {
-    RaceCarRec* truck = fn_8017960C(player);
+    RaceCarRec* truck = GetRaceCarRec(player);
     TextElem* a;
     s32 alpha;
     TextElem warn;
@@ -328,7 +328,7 @@ inline void OverheatOverlay::Update(int player, int unused) {
     hot = truck->f2588 > 0.0f;  // heat
     if (hot) {
         if (!((f32)fabs(s->level - 1.0f) <= __float_epsilon[0])) {
-            s->start = lbl_8055E3C8;
+            s->start = gPhysicsTime;
         }
         s->level = 1.0f;
     } else {
@@ -342,24 +342,24 @@ inline void OverheatOverlay::Update(int player, int unused) {
             a = layout->Find("overheat_text");
             b = layout->Find("overheat_text_end");
             if (a && b) {
-                InterpolateTextElement(&item, a, b, Lerp(0.0f, 1.0f, Clamp01((lbl_8055E3C8 - s->start - 1.0f) / 0.39999998f)));
-                item.color = fn_80147C50(a->color, b->color, PulseFast());
+                InterpolateTextElement(&item, a, b, Lerp(0.0f, 1.0f, Clamp01((gPhysicsTime - s->start - 1.0f) / 0.39999998f)));
+                item.color = LerpPackedColor(a->color, b->color, PulseFast());
                 item.color &= 0xFFFFFFu;
                 item.color |= static_cast<u32>(alpha) << 24;
                 u32 glowAlpha = alpha;
                 glowAlpha <<= 24;
-                u32 glowColor = fn_80147C50(b->color, a->color, PulseFast());
+                u32 glowColor = LerpPackedColor(b->color, a->color, PulseFast());
                 glowColor &= 0xFFFFFFu;
                 SetInputMask(glowColor | glowAlpha);
-                fn_80147230(&item, "%s", fn_80131234("RaceOverlay:OVERHEAT"));
-                fn_80232930();
+                DrawTextElementf(&item, "%s", GetLocalizedString("RaceOverlay:OVERHEAT"));
+                SetDefaultOutlineColor();
             }
         } else if (s->rate > 0.66f) {
             a = layout->Find("overheat_warn");
             if (a) {
                 warn = *a;
-                warn.color = fn_80147C50(0xC0FFFFFF, 0xFFFF2020, PulseFast());
-                fn_801476C4(&warn);
+                warn.color = LerpPackedColor(0xC0FFFFFF, 0xFFFF2020, PulseFast());
+                DrawTextElemDefault(&warn);
             }
         }
     }
@@ -393,7 +393,7 @@ inline void GradeOverlay::Update(int player, int score) {
     TextElem item;
 
     if (layout) {
-        fn_8014784C(layout, "grade_circle", "grade_circle_artset", 0);
+        DrawLayoutArtByName(layout, "grade_circle", "grade_circle_artset", 0);
         if (grade <= 4 && grade >= 0) {
             if (grade != grades[player]) {
                 if (grade == 4) {
@@ -408,8 +408,8 @@ inline void GradeOverlay::Update(int player, int score) {
                 title = *p;
                 title.scale *= scale;
                 color = title.color;
-                title.color = fn_80147C50(color & 0xFFFFFF, color, fadeTimer.Progress());
-                fn_801476C4(&title);
+                title.color = LerpPackedColor(color & 0xFFFFFF, color, fadeTimer.Progress());
+                DrawTextElemDefault(&title);
             }
             if (grade >= 0) {
                 p = layout->Find("grade");
@@ -431,9 +431,9 @@ inline void GradeOverlay::Update(int player, int score) {
                     } else {
                         item.scale *= scale;
                         color = item.color;
-                        item.color = fn_80147C50(color & 0xFFFFFF, color, fadeTimer.Progress());
+                        item.color = LerpPackedColor(color & 0xFFFFFF, color, fadeTimer.Progress());
                     }
-                    fn_80147230(&item, name);
+                    DrawTextElementf(&item, name);
                 }
             }
         }
@@ -466,14 +466,14 @@ inline void LapTitleOverlay::Update(int player, int unused) {
     f32 elapsed;
     int i;
     racer = GetCarInfo(player);
-    now = fn_801E7E18();
+    now = GetWorldTime();
     s = &state[player];
 
     if (racer->params.lap > s->lap) {
         s->start = now;
         s->lap = racer->params.lap;
     }
-    layout = lbl_8055D604;
+    layout = gOverlayLapTitleLayout;
     elapsed = now - state[player].start;
     f32 keys[4] = {0.0f, 0.15f, 0.65f, 0.8f};
     if (layout && elapsed < keys[3]) {
@@ -483,22 +483,22 @@ inline void LapTitleOverlay::Update(int player, int unused) {
         for (side = 0; side < 2; side++) {
             items = side == 0 ? left : right;
             for (i = 0; i < 4; i++) {
-                fn_801345D8(name, sizeof(name), "%s_%d", side == 0 ? "left" : "right", i);
+                SafeSprintf(name, sizeof(name), "%s_%d", side == 0 ? "left" : "right", i);
                 *items++ = layout->Find(name);
             }
         }
-        info = fn_801E7E3C();
+        info = GetRaceProgress();
         if (s->lap != 1 && s->lap <= 3) {
             if (s->lap < info->laps) {
-                str = fn_80131234("BigText:LAP_LEFT");
+                str = GetLocalizedString("BigText:LAP_LEFT");
                 SafeStrCopy(leftText, str, 32);
-                fn_801345D8(key, sizeof(key), "BigText:LAP_RIGHT_%d", s->lap);
-                str = fn_80131234(key);
+                SafeSprintf(key, sizeof(key), "BigText:LAP_RIGHT_%d", s->lap);
+                str = GetLocalizedString(key);
                 SafeStrCopy(rightText, str, 32);
             } else if (info->laps == s->lap) {
-                str = fn_80131234("BigText:FINAL_LEFT");
+                str = GetLocalizedString("BigText:FINAL_LEFT");
                 SafeStrCopy(leftText, str, 32);
-                str = fn_80131234("BigText:FINAL_RIGHT");
+                str = GetLocalizedString("BigText:FINAL_RIGHT");
                 SafeStrCopy(rightText, str, 32);
             } else if (info->laps + 1 == s->lap) {
                 return;
@@ -517,7 +517,7 @@ inline void LapTitleOverlay::Update(int player, int unused) {
             SetInputMask(0xFFFFFFFF);
             ValidateAndFormatTextElement(left[seg], left[seg + 1], "%s", t, leftText);
             ValidateAndFormatTextElement(right[seg], right[seg + 1], "%s", t, rightText);
-            fn_80232930();
+            SetDefaultOutlineColor();
         }
     }
 }
@@ -544,12 +544,12 @@ inline void LapTitleOverlay::Reset(void) {
 inline ContinueOverlay::~ContinueOverlay(void) {}
 
 inline void ContinueOverlay::Update(int a, int b) {
-    fn_801476C4(FindResItem("continue_prompt"));
+    DrawTextElemDefault(FindResItem("continue_prompt"));
 }
 
 inline OutOfTimeOverlay::~OutOfTimeOverlay(void) {}
 
 inline void OutOfTimeOverlay::Update(int a, int b) {
-    fn_801476C4(FindResItem("timed_out"));
-    fn_801476C4(FindResItem("disqualified"));
+    DrawTextElemDefault(FindResItem("timed_out"));
+    DrawTextElemDefault(FindResItem("disqualified"));
 }

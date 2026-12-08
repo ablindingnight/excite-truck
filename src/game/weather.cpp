@@ -8,12 +8,12 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-ValueNode* fn_802AE414(const char* name);  // track effect table lookup
-int fn_80129D18(int id, int range);        // random int
-f32 fn_80129DC4(int id, f32 lo, f32 hi);   // random float
+ValueNode* FindTrackEffectNode(const char* name);  // track effect table lookup
+int RandomInt(int id, int range);        // random int
+f32 GetRandomFloatInRange(int id, f32 lo, f32 hi);   // random float
 }
 
-extern "C" GameSound* fn_80207848(const char* name, int a);
+extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 // Restarts a playing sound, else plays it.
 static inline void Retrigger(GameSound* s) {
@@ -48,7 +48,7 @@ struct WeatherRace {
     s32 numPlayers;  // offset 0x394
 };
 
-extern f32 lbl_8055E3C8;     // race clock
+extern f32 gPhysicsTime;     // race clock
 extern f32 __float_epsilon[];   // FLT_EPSILON
 
 #define NearZero(x) (FAbs(x) <= __float_epsilon[0])
@@ -62,42 +62,42 @@ static inline int ColorByte(const f32& f) {
 ModuleTag lbl_8055EA18;
 u8 lbl_8055EA20;  // loaded
 u8 lbl_8055EA21;  // force a strike
-u8 lbl_8055EA22;  // lightning enabled
-WeatherState lbl_804874B8;
-WeatherDef lbl_804874D4;
+u8 gLightningEnabled;  // lightning enabled
+WeatherState gWeatherStateData;
+WeatherDef gWeatherSettings;
 
 extern "C" {
 
 void ResetWeatherConditions(void) {
-    lbl_804874D4.precip = 0;
-    lbl_804874D4.hasFog = 0;
-    lbl_804874D4.night = 0;
-    lbl_8055EA22 = 0;
+    gWeatherSettings.precip = 0;
+    gWeatherSettings.hasFog = 0;
+    gWeatherSettings.night = 0;
+    gLightningEnabled = 0;
 }
 
 void InitializeWeatherSettings(void) {
     ResetWeatherConditions();
-    if (fn_802AE414("weather")) {
-        ValueNode* w = fn_802AE414("weather");
+    if (FindTrackEffectNode("weather")) {
+        ValueNode* w = FindTrackEffectNode("weather");
         ValueNode* fog = w->FindChild("fog");
         const char* p = w->GetString("precip", "none");
         if (!strcasecmp(p, "rain")) {
-            lbl_804874D4.precip = 1;
+            gWeatherSettings.precip = 1;
         } else if (!strcasecmp(p, "snow")) {
-            lbl_804874D4.precip = 2;
+            gWeatherSettings.precip = 2;
         }
-        lbl_8055EA22 = w->Has("lightning") ? w->GetIntValue2("lightning") : lbl_804874D4.precip == 1;
-        lbl_804874D4.night = w->GetBool("is_night", 0);
+        gLightningEnabled = w->Has("lightning") ? w->GetIntValue2("lightning") : gWeatherSettings.precip == 1;
+        gWeatherSettings.night = w->GetBool("is_night", 0);
         if (fog) {
             const ValVec3& c = fog->GetVec3("color");
             int r = ColorByte(c.x);
             int g = ColorByte(c.y);
             int b = ColorByte(c.z);
-            lbl_804874D4.fogColor = ARGB(0xFF, r, g, b);
-            lbl_804874D4.fogStart = fog->GetFloat("start");
-            lbl_804874D4.fogStop = fog->GetFloat("stop");
-            lbl_804874D4.fogDensity = fog->GetFloat("density");
-            lbl_804874D4.hasFog = 1;
+            gWeatherSettings.fogColor = ARGB(0xFF, r, g, b);
+            gWeatherSettings.fogStart = fog->GetFloat("start");
+            gWeatherSettings.fogStop = fog->GetFloat("stop");
+            gWeatherSettings.fogDensity = fog->GetFloat("density");
+            gWeatherSettings.hasFog = 1;
         }
     }
     lbl_8055EA20 = 1;
@@ -105,20 +105,20 @@ void InitializeWeatherSettings(void) {
 
 
 void UpdateWeatherLightning(void) {
-    WeatherState* w = &lbl_804874B8;
-    f32 now = lbl_8055E3C8;
-    if (!fn_80129D18(4, 300) || lbl_8055EA21) {
+    WeatherState* w = &gWeatherStateData;
+    f32 now = gPhysicsTime;
+    if (!RandomInt(4, 300) || lbl_8055EA21) {
         if (w->lightning == 1 || lbl_8055EA21) {
-            if (fn_80129D18(4, 10) < 6 || lbl_8055EA21) {
+            if (RandomInt(4, 10) < 6 || lbl_8055EA21) {
                 w->lightning = 2;
-                w->angle = fn_80129DC4(4, 0.0f, 6.2831855f);
+                w->angle = GetRandomFloatInRange(4, 0.0f, 6.2831855f);
             } else {
                 w->lightning = 3;
-                w->thunderAt = now + fn_80129DC4(4, 0.5f, 1.5f);
+                w->thunderAt = now + GetRandomFloatInRange(4, 0.5f, 1.5f);
             }
-            w->target = fn_80129DC4(4, 1.5f, 3.0f);
+            w->target = GetRandomFloatInRange(4, 1.5f, 3.0f);
         } else if (w->flash > w->target) {
-            w->target = fn_80129DC4(4, w->flash, 1.0f);
+            w->target = GetRandomFloatInRange(4, w->flash, 1.0f);
         }
     }
     lbl_8055EA21 = 0;
@@ -132,64 +132,64 @@ void UpdateWeatherLightning(void) {
         }
         w->flash += 0.5f * (w->target - w->flash);
     }
-    if (lbl_804874B8.thunder && w->thunderAt > 0.0f && now > w->thunderAt) {
-        Retrigger(lbl_804874B8.thunder);
+    if (gWeatherStateData.thunder && w->thunderAt > 0.0f && now > w->thunderAt) {
+        Retrigger(gWeatherStateData.thunder);
         w->thunderAt = -1.0f;
     }
 }
 
 void fn_801E1D20(void) { lbl_8055EA20 = 0; }
 
-void fn_801E1D2C(void) { lbl_8055EA20 = 0; }
+void InvalidateWeatherSettings(void) { lbl_8055EA20 = 0; }
 
-WeatherDef* fn_801E1F44(void);
+WeatherDef* GetWeatherDef(void);
 
 void InitializeWeatherSounds(void) {
-    if (fn_801E1F44()->precip == 1) {
-        lbl_804874B8.rain = fn_80207848("rain.sfx", 2);
-        lbl_804874B8.thunder = fn_80207848("thunder.sfx", 2);
+    if (GetWeatherDef()->precip == 1) {
+        gWeatherStateData.rain = CreateSound2D("rain.sfx", 2);
+        gWeatherStateData.thunder = CreateSound2D("thunder.sfx", 2);
     }
 }
 
 void ClearWeatherEffects(void) {
-    if (lbl_804874B8.thunder) {
-        delete lbl_804874B8.thunder;
-        lbl_804874B8.thunder = 0;
+    if (gWeatherStateData.thunder) {
+        delete gWeatherStateData.thunder;
+        gWeatherStateData.thunder = 0;
     }
-    if (lbl_804874B8.rain) {
-        delete lbl_804874B8.rain;
-        lbl_804874B8.rain = 0;
+    if (gWeatherStateData.rain) {
+        delete gWeatherStateData.rain;
+        gWeatherStateData.rain = 0;
     }
 }
 
-void fn_801E1E30(void) {
-    lbl_804874B8.lightning = lbl_8055EA22 != 0;
-    lbl_804874B8.flash = 0.0f;
-    lbl_804874B8.target = 0.0f;
-    lbl_804874B8.thunderAt = -1.0f;
+void ResetLightning(void) {
+    gWeatherStateData.lightning = gLightningEnabled != 0;
+    gWeatherStateData.flash = 0.0f;
+    gWeatherStateData.target = 0.0f;
+    gWeatherStateData.thunderAt = -1.0f;
 }
 
-void fn_801E1E64(void) {
-    if (lbl_804874B8.rain) {
-        lbl_804874B8.rain->PlayLoop();
+void UpdateWeatherEffects(void) {
+    if (gWeatherStateData.rain) {
+        gWeatherStateData.rain->PlayLoop();
     }
-    if (lbl_804874B8.lightning) {
+    if (gWeatherStateData.lightning) {
         UpdateWeatherLightning();
     }
 }
 
-void fn_801E1EA4(WeatherRace* r) {
+void SetPlayerLightning(WeatherRace* r) {
     for (int i = 0; i < r->numPlayers; i++) {
         WeatherPlayer* p = &r->players[i];
-        switch (lbl_804874B8.lightning) {
+        switch (gWeatherStateData.lightning) {
         case 2:
-            p->flashA = 0.25f * lbl_804874B8.flash;
-            p->flashB = 0.1f * lbl_804874B8.flash;
-            p->angle = lbl_804874B8.angle;
+            p->flashA = 0.25f * gWeatherStateData.flash;
+            p->flashB = 0.1f * gWeatherStateData.flash;
+            p->angle = gWeatherStateData.angle;
             break;
         case 3:
             p->flashA = 0.0f;
-            p->flashB = 0.15f * lbl_804874B8.flash;
+            p->flashB = 0.15f * gWeatherStateData.flash;
             p->angle = 0.0f;
             break;
         default:
@@ -201,11 +201,11 @@ void fn_801E1EA4(WeatherRace* r) {
     }
 }
 
-WeatherDef* fn_801E1F44(void) {
+WeatherDef* GetWeatherDef(void) {
     if (!lbl_8055EA20) {
         InitializeWeatherSettings();
     }
-    return &lbl_804874D4;
+    return &gWeatherSettings;
 }
 
 void fn_801E1F78(void) { lbl_8055EA21 = 1; }

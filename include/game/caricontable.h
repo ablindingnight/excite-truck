@@ -10,8 +10,8 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-ValueTable* fn_80131808(const char* name);  // load a .val table
-void fn_80131818(ValueTable* t);            // release it
+ValueTable* LoadValueTable(const char* name);  // load a .val table
+void FreeValueTable(ValueTable* t);            // release it
 u8* fn_802CAC28(const char* name, int flags);  // load a texture
 int strcmp(const char* a, const char* b);
 void gxForgetTexture(u8* tex);
@@ -77,7 +77,7 @@ public:
         if (lbl_8055F2E8 == 0) {
             CarIconTable* table = new ("cimgr") CarIconTable;
             if (table) {
-                ValueTable* t = fn_80131808("caricons.val");
+                ValueTable* t = LoadValueTable("caricons.val");
                 table->count = 0;
                 table->icons = new ("cicon") CarIcon[50];
                 ValueNode* n;
@@ -99,7 +99,7 @@ public:
                         c->v2 = n->GetFloat("v2");
                     }
                 }
-                fn_80131818(t);
+                FreeValueTable(t);
             }
             lbl_8055F2E4 = table;
         }

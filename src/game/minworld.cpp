@@ -140,17 +140,17 @@ double sin(double x);
 double cos(double x);
 double fmod(double x, double y);
 void* memset(void* p, int c, u32 n);
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
-void fn_801BD790(void);
-void fn_801BD808(void);
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
+void FreeMassList(void);
+void AddMassListCar(void);
 void fn_801BDA70(MWCar* c);
-void fn_801BDA74(int i, const MWCar* c);
-void fn_801BE400(int i, MWMtx* m, f32 a);
-void fn_801BEDA8(MWBody** bodies, MWWheels** wheels, MWContacts** contacts, void* d, int* n);
-void fn_801BEDD4(void);
+void ApplyCarSetupToPhysics(int i, const MWCar* c);
+void ResetMassListCar(int i, MWMtx* m, f32 a);
+void GetMassListArrays(MWBody** bodies, MWWheels** wheels, MWContacts** contacts, void* d, int* n);
+void PostUpdateAllCars(void);
 void fn_801BF1B4(void);
 f32 fn_801DCF48(ValVec3* normal, f32 x, f32 z);  // terrain height
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -193,8 +193,8 @@ static inline void Scale3(ValVec3* o, f32 k) {
 
 extern "C" {
 
-void fn_802526E0(MWMtx* m) {
-    f32 a = fn_80129DC4(0, 0.0f, 6.2831855f);
+void GetRandomRingFrame(MWMtx* m) {
+    f32 a = GetRandomFloatInRange(0, 0.0f, 6.2831855f);
     MWVec2 d;
     d.x = 1.0f;
     d.y = 0.0f;
@@ -217,7 +217,7 @@ static inline RVec3& MWInstallDirection3(RVec3* dst, f32 x, f32 y, f32 z) {
     dst->z = z;
     return *dst;
 }
-void fn_8025280C(MWBody* b, f32 speed) {
+void KeepBodyOnRing(MWBody* b, f32 speed) {
     MWVec4 p(b->pos.x, b->pos.y, b->pos.z);
     ValVec3 velocity;
     RVec3 a;
@@ -296,37 +296,37 @@ void fn_8025280C(MWBody* b, f32 speed) {
     }
 }
 
-void fn_80252B88(int i) {
+void ResetMinWorldCar(int i) {
     MWMtx m;
-    fn_802526E0(&m);
-    fn_801BE400(i, &m, 30.0f);
+    GetRandomRingFrame(&m);
+    ResetMassListCar(i, &m, 30.0f);
 }
 
-void fn_80252BC8(void) {
-    fn_801BD790();
+void ShutdownMinWorld(void) {
+    FreeMassList();
     lbl_8055F2F8 = 0;
 }
 
-void fn_80252BF0(void) {
+void CreateMinWorldCar(void) {
     int i = lbl_8055F2F8++;
-    fn_801BD808();
+    AddMassListCar();
     {
         MWCar c;
         fn_801BDA70(&c);
-        fn_801BDA74(i, &c);
+        ApplyCarSetupToPhysics(i, &c);
     }
     memset(&lbl_80498D00[i], 0, sizeof(MWSlot));
-    fn_80252B88(i);
+    ResetMinWorldCar(i);
     lbl_80498D00[i].valid = 1;
 }
 
-void fn_80252C78(void) {
+void ReleaseMinWorld(void) {
     lbl_8055F308 = 1;
     lbl_8055F2F8--;
 }
 
 
-void fn_80252C90(void) {
+void UpdateMinWorldSlots(void) {
     MWWheels* w;
     MWBody* bodies;
     MWWheels* wheels;
@@ -337,11 +337,11 @@ void fn_80252C90(void) {
     MWBody* b;
     MWSlot* s;
     int n;
-    fn_801BEDA8(&bodies, &wheels, &contacts, &d, &n);
+    GetMassListArrays(&bodies, &wheels, &contacts, &d, &n);
     for (i = 0; i < n; i++) {
-        fn_8025280C(&bodies[i], lbl_8055F300.speed);
+        KeepBodyOnRing(&bodies[i], lbl_8055F300.speed);
     }
-    fn_801BEDD4();
+    PostUpdateAllCars();
     for (i = 0; i < n; i++) {
         s = &lbl_80498D00[i];
         b = &bodies[i];
@@ -367,16 +367,16 @@ void fn_80252C90(void) {
     fn_801BF1B4();
 }
 
-void fn_80252F50(f32 dt) {
+void UpdateMinWorld(f32 dt) {
     int n = 0;
     lbl_8055F30C = lbl_8055F30C + 1.5f * dt;
     while (lbl_8055F30C > 0.0f) {
-        fn_80252C90();
+        UpdateMinWorldSlots();
         lbl_8055F30C = lbl_8055F30C - 0.0192f;
         if (++n > 10) {
             if (!lbl_8055F310) {
                 lbl_8055F310 = 1;
-                fn_802E30C8("%s", "minworld: loop timeout!");
+                DebugPrint("%s", "minworld: loop timeout!");
             }
             lbl_8055F30C = 0.0f;
             break;
@@ -384,17 +384,17 @@ void fn_80252F50(f32 dt) {
     }
 }
 
-void fn_80253004(int i, MWSlot* out) { *out = lbl_80498D00[i]; }
+void GetMinWorldSlot(int i, MWSlot* out) { *out = lbl_80498D00[i]; }
 
-void fn_80253104(int i, const MWCar* car) {
+void SetupMinWorldCar(int i, const MWCar* car) {
     lbl_80498D00[i].f34 = car->f12C;
-    fn_801BDA74(i, car);
+    ApplyCarSetupToPhysics(i, car);
     if (!lbl_80498D00[i].valid) {
-        fn_80252B88(i);
+        ResetMinWorldCar(i);
     } else {
         MWMtx m = lbl_80498D00[i].mtx;
         m.pos.y = 3.0f + fn_801DCF48(0, m.pos.x, m.pos.z);
-        fn_801BE400(i, &m, 30.0f);
+        ResetMassListCar(i, &m, 30.0f);
     }
 }
 }

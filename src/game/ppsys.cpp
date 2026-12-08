@@ -123,18 +123,18 @@ void operator delete[](void* p);
 
 extern "C" {
 double sqrt(double x);
-void fn_801C1218(PSys* s);
+void IntegratePSys(PSys* s);
 void RelaxPhysicsConstraints(PSys* s);
-void fn_801C1320(PSys* s);
-void fn_801C1B60(PSys* s);
-void fn_801C2B9C(RVec3* out, const RVec3* a, const RVec3* d, f32 k);
+void ResetPSysAccel(PSys* s);
+void StepPSys(PSys* s);
+void AddScaledVec3(RVec3* out, const RVec3* a, const RVec3* d, f32 k);
 void fn_80144D64(RVec3* d, const RVec3* s);
-void fn_80144CD0(RVec3* out, const RVec3* p, const RMtx* m);
+void InverseTransformPoint(RVec3* out, const RVec3* p, const RMtx* m);
 void fn_80144DAC(RVec3* d, const RVec3* s);
 f32 GetAbsoluteValue(f32 x);
-void fn_801BFD34(RVec3* out, const RVec3* v, const RMtx* m);
-void fn_801C0E60(RVec3* out, const RVec3* a, const RVec3* b);
-f32 fn_801C0E44(const RVec3* v);
+void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m);
+void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b);
+f32 GetVec3SquaredLength(const RVec3* v);
 void DrawLineSegment(const RVec3* a, const RVec3* b, u32 color, f32 width);
 void ScaleVector(RVec3* out, const RVec3* v, f32 s);
 }
@@ -283,7 +283,7 @@ static inline void AddAnchorAt(PSys* s, s32 idx, const RMtx* m, const RVec3* at)
 
 extern "C" {
 
-void fn_801C1218(PSys* s) {
+void IntegratePSys(PSys* s) {
     f32 damp;
     f32 keep;
     keep = 1.995f;
@@ -308,7 +308,7 @@ void fn_801C1218(PSys* s) {
     }
 }
 
-void fn_801C1320(PSys* s) {
+void ResetPSysAccel(PSys* s) {
     for (int i = 0; i < s->nPart; i++) {
         Set(&s->acc[i], &s->gravity);
     }
@@ -423,25 +423,25 @@ void RelaxPhysicsConstraints(PSys* s) {
     }
 }
 
-void fn_801C1B60(PSys* s) {
-    fn_801C1218(s);
+void StepPSys(PSys* s) {
+    IntegratePSys(s);
     RelaxPhysicsConstraints(s);
-    fn_801C1320(s);
+    ResetPSysAccel(s);
 }
 
 void fn_801C1B9C(void) {}
 
 void fn_801C1BA0(void) {}
 
-PSysObj* fn_801C1BA4(int nPart, int nStick, int nAnchor) {
+PSysObj* CreatePSysObj(int nPart, int nStick, int nAnchor) {
     return new ("ppsys") PSysObj(nPart, nStick, nAnchor, 0);
 }
 
-PSysObj* fn_801C1C1C(const PSysDesc* d) { return new ("ppsys") PSysObj(d->nVerts, d->nEdges, d->nPins, d->nLinks); }
+PSysObj* CreatePSysObjFromDesc(const PSysDesc* d) { return new ("ppsys") PSysObj(d->nVerts, d->nEdges, d->nPins, d->nLinks); }
 
-void fn_801C1C7C(PSysObj* s) { delete s; }
+void DeletePSysObj(PSysObj* s) { delete s; }
 
-void fn_801C1CBC(PSys* s, int nv, const PVertDesc* v, int ne, const PEdgeDesc* e, int np, const PPinDesc* p) {
+void InitPSys(PSys* s, int nv, const PVertDesc* v, int ne, const PEdgeDesc* e, int np, const PPinDesc* p) {
     int i;
     s->nPart = 0;
     s->nStick = 0;
@@ -525,13 +525,13 @@ static inline void ApplyAcceleration(PSys* s, const RVec3* a) {
     }
 }
 
-void fn_801C2694(PSys* s, RVec3* out, s32* n, const RVec3* org, const RVec3* up, const RVec3* f, void*) {
+void StepPSysAndGetPoints(PSys* s, RVec3* out, s32* n, const RVec3* org, const RVec3* up, const RVec3* f, void*) {
     s->org = *org;
     s->up = *up;
     RVec3 a;
     TScale(&a, f, 0.0110011f);
     ApplyAcceleration(s, &a);
-    fn_801C1B60(s);
+    StepPSys(s);
     s32 k = PSysCount(s);
     for (int j = 0; j < s->nPart; j++) {
         Set(out, &s->Pos(j));
@@ -540,13 +540,13 @@ void fn_801C2694(PSys* s, RVec3* out, s32* n, const RVec3* org, const RVec3* up,
     *n = k;
 }
 
-void fn_801C27D8(PSys* s, const RVec3* org, const RVec3* up, const RVec3* f, void*) {
+void StepPSysWithForce(PSys* s, const RVec3* org, const RVec3* up, const RVec3* f, void*) {
     s->org = *org;
     s->up = *up;
     RVec3 a;
     TScale(&a, f, 0.0110011f);
     ApplyAcceleration(s, &a);
-    fn_801C1B60(s);
+    StepPSys(s);
 }
 
 // Keeps particles [first, last) out of a box (frame m, half extents half): a particle that ends the step inside
@@ -578,13 +578,13 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
         RVec3 was;
         fn_80144D64(&was, &s->pos[i]);
         Vec3Storage p;
-        fn_80144CD0(&p, &was, m);
+        InverseTransformPoint(&p, &was, m);
         Vec3Storage q;
         Vec3Storage prev;
         RVec3 v;
         fn_80144D64(&v, vel);
-        fn_801C2B9C(&prev, &s->old[i], &v, 0.016666668f);
-        fn_80144CD0(&q, &prev, m);
+        AddScaledVec3(&prev, &s->old[i], &v, 0.016666668f);
+        InverseTransformPoint(&q, &prev, m);
         if (GetAbsoluteValue(p.x) < ex && GetAbsoluteValue(p.y) < ey && GetAbsoluteValue(p.z) < ez) {
             if (GetAbsoluteValue(q.x) > -0.05f + ex) {
                 p.x = p.x >= 0.0f ? ex : -ex;
@@ -603,12 +603,12 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
                     p.z = -ez;
                 }
             }
-            fn_801BFD34(&s->pos[i], &p, m);
+            TransformPointByMtx(&s->pos[i], &p, m);
             Vec3Storage d;
-            fn_801C0E60(&d, &was, &s->pos[i]);
-            f32 k = Max(fn_801C0E44(&d), 0.00001f);
-            fn_801C2B9C(&force, &force, &d, 1000.0f * s->w34[i]);
-            fn_801C2B9C(&sum, &sum, &s->pos[i], k);
+            SubtractVec3(&d, &was, &s->pos[i]);
+            f32 k = Max(GetVec3SquaredLength(&d), 0.00001f);
+            AddScaledVec3(&force, &force, &d, 1000.0f * s->w34[i]);
+            AddScaledVec3(&sum, &sum, &s->pos[i], k);
             total += k;
         }
     }
@@ -625,20 +625,20 @@ void fn_801C28A8(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, co
     BoxPush(s, m, half, vel, spin, first, last, center, push);
 }
 
-void fn_801C2B9C(RVec3* out, const RVec3* a, const RVec3* d, f32 k) {
+void AddScaledVec3(RVec3* out, const RVec3* a, const RVec3* d, f32 k) {
     out->x = a->x + d->x * k;
     out->y = a->y + d->y * k;
     out->z = a->z + d->z * k;
 }
 
-void fn_801C2BDC(PSys* s, s32* n, RVec3** pos, RVec3** old) {
+void GetPSysParticles(PSys* s, s32* n, RVec3** pos, RVec3** old) {
     *n = s->nPart;
     *pos = s->pos;
     *old = s->old;
 }
 
 // Debug draw: each stick as a line between its two particles, carried into the frame m.
-void fn_801C2BF8(PSys* s, const RMtx* m) {
+void DrawPSysSticks(PSys* s, const RMtx* m) {
     u32 col;
     int n = s->nStick;
     int i = 0;

@@ -24,18 +24,18 @@ typedef char CheckStylePointerWidth[(sizeof(void*)==4 && sizeof(u32)==4)?1:-1];
 struct UIStyleNameFields {int value; const char* name;};
 extern "C" {
 extern UIStyleRecordFields lbl_80490968[256];
-extern UIStyleNameFields lbl_8033FF98[27];
+extern UIStyleNameFields gUIStyleNames[27];
 char* strstr(const char*,const char*);
 char* strncpy(char*,const char*,unsigned long);
 int strcasecmp(const char*,const char*);
 void fn_802E317C(const char*,...);
 
 
-void fn_8022C9D0(void);
+void FreeUIStyles(void);
 void fn_8022CAA8(UIStyleRecordFields*,const UIStyleInputFields*);
-void fn_8022A8E4(int);
+void ReleaseUIStyleRecord(int);
 UIStyleRecordFields* fn_8022CA2C(int);
-f32 fn_8022CA40(UIStyleRecordFields*);
+f32 GetStyleTextScale(UIStyleRecordFields*);
 
 
 extern UIStyleRecordFields lbl_80497D68;
@@ -44,8 +44,8 @@ void LoadInputFieldStyles(void);
 
 
 
-void fn_802C4C80(int);
-void fn_802C519C(int);
+void FreeStamp(int);
+void ReleaseImage(int);
 int gxGetImage(const char*);
 int LoadStampWithVersionCheck(const char*);
 
@@ -71,12 +71,12 @@ int LoadStampWithVersionCheck(const char*);
 
 int sscanf(const char*,const char*,...);
 int abs(int);
-void fn_8022B390(int,const char*,int,int*,int*);
+void CalculateTextCursorPosition(int,const char*,int,int*,int*);
 
 
 
 void CalculateTextBounds(int,const char*,f32,f32,f32*,f32*,f32*,f32*);
-void fn_8022BD40(int,f32,f32,f32,f32,f32,f32,const char*,u32,u8);
+void DrawStyledLabel(int,f32,f32,f32,f32,f32,f32,const char*,u32,u8);
 void CalculateScreenPosition(f32*,f32*,int,int);
 
 
@@ -94,10 +94,10 @@ extern UnkStatic7F lbl_8055EFC8;
 
 
 int GetStampWidth(u32);
-int fn_802C51C0(u32);
+int GetImageWidth(u32);
 u32 GetStampFrameCount(u32);
 void DrawStampFrame(u32,int,int,u32,int);
-u32 fn_802C51AC(u32);
+u32 GetImagePictureCount(u32);
 
 char* strchr(const char*,int);
 unsigned long strlen(const char*);
@@ -106,7 +106,7 @@ unsigned long strlen(const char*);
 
 
 int GetStampHeight(u32);
-int fn_802C5220(u32);
+int GetImageHeight(u32);
 
 
 
@@ -120,8 +120,8 @@ static inline int StyleAddPair(int a,int b) { return a+b; }
 
 
 ValueTable* fn_80131810(const char*);
-void fn_80131818(ValueTable*);
-void fn_802E30C8(const char*,...);
+void FreeValueTable(ValueTable*);
+void DebugPrint(const char*,...);
 
 
 
@@ -140,7 +140,7 @@ struct StyleViewport { u8 pad[0x70];f32 horizontalBias; };
 struct StyleViewportStorage { StyleViewport* active;u32 unknownTail; };
 typedef char CheckStyleViewportStorage[sizeof(StyleViewportStorage)==8?1:-1];
 extern StyleViewportStorage lbl_8055E050;
-void fn_80230F78(u8*,f32*,u32*,int);
+void GetUIPulseGlow(u8*,f32*,u32*,int);
 f32 CalculateTimeDelta(void);
 double fmod(double,double);
 double sin(double);
@@ -148,57 +148,57 @@ void DrawImageFrame(u32,u32,f32,f32,f32);
 void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 
 
-void fn_80232930(void);
+void SetDefaultOutlineColor(void);
 
 
 
 void fn_8022A7D0(void);
-int fn_8022A7D4(const char* s);
-int fn_8022A804(const char* s);
-u32 fn_8022A834(u32 color);
-void fn_8022A858(int i,const UIStyleInputFields* input);
-int fn_8022A86C(const UIStyleInputFields* input);
+int IsImgFileName(const char* s);
+int IsArtFileName(const char* s);
+u32 FixLowColorAlpha(u32 color);
+void SetUIStyle(int i,const UIStyleInputFields* input);
+int AllocUIStyle(const UIStyleInputFields* input);
 int fn_8022AA84(int i);
 f32 fn_8022AAA8(int i,const char* text);
-int fn_8022AB18(int i,int axis,int mode);
+int GetStyleMargin(int i,int axis,int mode);
 int CountCharacterOccurrences(const signed char* text,signed char value);
 f32 CalculateMultilineTextWidth(GTextFont* font,const char* text,int n);
-void fn_8022C9D0(void);
+void FreeUIStyles(void);
 UIStyleRecordFields* fn_8022CA2C(int i);
-f32 fn_8022CA40(UIStyleRecordFields* s);
+f32 GetStyleTextScale(UIStyleRecordFields* s);
 int LookupStyleValue(const char* name);
-void fn_8022A5E4(void);
-void fn_8022A8E4(int i);
+void InitUIStyles(void);
+void ReleaseUIStyleRecord(int i);
 void fn_8022CAA8(UIStyleRecordFields* s,const UIStyleInputFields* input);
-u32 fn_8022CD0C(const char* text);
-int fn_8022B2D4(int style,const char* text,int targetX,int targetY);
+u32 ParseUIStyleColor(const char* text);
+int FindNearestCharacterIndex(int style,const char* text,int targetX,int targetY);
 void ConvertTextRect(int style,const char* text,int x,int y,int* a,int* b,int* c,int* d);
-void fn_8022B390(int style,const char* text,int n,int* outX,int* outY);
+void CalculateTextCursorPosition(int style,const char* text,int n,int* outX,int* outY);
 void DrawStyledText(int style,int x,int y,int w,int h,int z,const char* p,u32 q,u8 flag,f32 scale);
-void fn_8022BB60(f32* px,f32* py,f32 x,f32 y);
+void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y);
 u32 BlendStyleARGB(u32 a,u32 b,f32 t);
 void fn_8022D088(void);
 int CalculateStyleTextWidth(int style,const char* text);
 void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame);
 int fn_8022B620(int style,const char* text);
-void fn_8022CDE4(u32* out,ValueNode* node);
+void ParseUIStyleColors(u32* out,ValueNode* node);
 void LoadInputFieldStyles(void);
 void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32* outTop,f32* outRight,f32* outBottom);
-void fn_8022BD40(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused,const char* text,u32 frame,u8 initialShadow);
-void fn_8022A5E4(void) {
+void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused,const char* text,u32 frame,u8 initialShadow);
+void InitUIStyles(void) {
     memset(&lbl_80497D68,0,sizeof(lbl_80497D68));
     lbl_80497D68.field38=9;
     for(int i=0;i<256;i++) lbl_80490968[i]=lbl_80497D68;
     LoadInputFieldStyles();
 }
 
-void fn_8022A7D0(void) {fn_8022C9D0();}
+void fn_8022A7D0(void) {FreeUIStyles();}
 
-int fn_8022A7D4(const char* s) {return strstr(s,".img")!=0;}
+int IsImgFileName(const char* s) {return strstr(s,".img")!=0;}
 
-int fn_8022A804(const char* s) {return strstr(s,".art")!=0;}
+int IsArtFileName(const char* s) {return strstr(s,".art")!=0;}
 
-u32 fn_8022A834(u32 color) {
+u32 FixLowColorAlpha(u32 color) {
     u32 rgb=color&0xFFFFFF;
     u8 alpha=color>>24;
     if(alpha<32 && alpha!=0) alpha=255;
@@ -207,25 +207,25 @@ u32 fn_8022A834(u32 color) {
     return color;
 }
 
-void fn_8022A858(int i,const UIStyleInputFields* input) {fn_8022CAA8(&lbl_80490968[i],input);}
+void SetUIStyle(int i,const UIStyleInputFields* input) {fn_8022CAA8(&lbl_80490968[i],input);}
 
-int fn_8022A86C(const UIStyleInputFields* input) {
+int AllocUIStyle(const UIStyleInputFields* input) {
     UIStyleRecordFields* p=lbl_80490968;
     for(int i=0;i<256;p++,i++) {
-        if(!p->active) {fn_8022A858(i,input);return i;}
+        if(!p->active) {SetUIStyle(i,input);return i;}
     }
     fn_802E317C("UIStyle: too many styles");
     return -1;
 }
 
-void fn_8022A8E4(int i) {
+void ReleaseUIStyleRecord(int i) {
     UIStyleRecordFields* s=&lbl_80490968[i];
     if(s->resource04) DeleteFont(s->resource04);
-    if(s->resource08) fn_802328D4(s->resource08);
-    if(s->field64_0) fn_802C4C80(s->field64_0);
-    if(s->field64_1) fn_802C519C(s->field64_1);
-    if(s->field64_2) fn_80235380(s->field64_2);
-    if(s->field64_3) fn_80235380(s->field64_3);
+    if(s->resource08) ReleaseGTextFont(s->resource08);
+    if(s->field64_0) FreeStamp(s->field64_0);
+    if(s->field64_1) ReleaseImage(s->field64_1);
+    if(s->field64_2) gArtForget(s->field64_2);
+    if(s->field64_3) gArtForget(s->field64_3);
     lbl_80490968[i]=lbl_80497D68;
     s->active=0;
 }
@@ -235,7 +235,7 @@ int fn_8022AA84(int i) {return fn_8022CA2C(i)->field38;}
 f32 fn_8022AAA8(int i,const char* text) {
     UIStyleRecordFields* s=fn_8022CA2C(i);
     if(s->resource08) {
-        f32 scale=fn_8022CA40(s);
+        f32 scale=GetStyleTextScale(s);
         f32 width=CalculateTextWidth(s->resource08,text,1.0f);
         width*=scale;
         return width;
@@ -243,7 +243,7 @@ f32 fn_8022AAA8(int i,const char* text) {
     return 0.0f;
 }
 
-int fn_8022AB18(int i,int axis,int mode) {
+int GetStyleMargin(int i,int axis,int mode) {
     UIStyleRecordFields* s=fn_8022CA2C(i);
     if(axis==0) {
         if(mode==2) return (int)s->field3C_2;
@@ -321,13 +321,13 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
         top=StyleMinimum(top,y-(f32)oy);
         bottom=StyleMaximum(bottom,(f32)height+(y-(f32)oy));
     } else if(s->field64_1) {
-        right=StyleMaximum(x,x+(f32)fn_802C51C0(s->field64_1));
-        bottom=StyleMaximum(bottom,y+(f32)fn_802C5220(s->field64_1));
+        right=StyleMaximum(x,x+(f32)GetImageWidth(s->field64_1));
+        bottom=StyleMaximum(bottom,y+(f32)GetImageHeight(s->field64_1));
     }
     if(text) {
         height=0.0f;
         int lines=CountCharacterOccurrences((const signed char*)text,10)+1;
-        if(s->resource04) height=(f32)lines*(f32)fn_801E4BA8(s->resource04);
+        if(s->resource04) height=(f32)lines*(f32)GetFontTotalHeight(s->resource04);
         StyleMultilineFontHeight(s,lines,height);
         StyleMultilineWidth(s,text,lines,width);
         dx=0.0f;dy=0.0f;
@@ -340,7 +340,7 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
             if(s->resource04)dy=-(f32)fn_801E4B00(s->resource04);
             if(s->resource08)dy=-(f32)fn_80232B78(s->resource08);
         }
-        width+=0.5f*(f32)(fn_801E4A6C(s->resource04,"X")+1);
+        width+=0.5f*(f32)(GetFontTextWidth(s->resource04,"X")+1);
         int b;
         int a;
         a=(int)s->field3C_2;b=(int)s->field3C_4;
@@ -355,12 +355,12 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
     *outLeft=left;*outRight=right;*outTop=top;*outBottom=bottom;
 }
 
-int fn_8022B2D4(int style,const char* text,int targetX,int targetY) {
+int FindNearestCharacterIndex(int style,const char* text,int targetX,int targetY) {
     int bestIndex=0;
     int bestDistance=-1;
     for(int i=0;i==0||text[i-1];i++) {
         int x,y;
-        fn_8022B390(style,text,i,&x,&y);
+        CalculateTextCursorPosition(style,text,i,&x,&y);
         int dy=abs(y-targetY);
         int dx=abs(x-targetX);
         int distance=dx+dy;
@@ -372,7 +372,7 @@ int fn_8022B2D4(int style,const char* text,int targetX,int targetY) {
     return bestIndex;
 }
 
-void fn_8022B390(int style,const char* text,int n,int* outX,int* outY) {
+void CalculateTextCursorPosition(int style,const char* text,int n,int* outX,int* outY) {
     UIStyleRecordFields* s=fn_8022CA2C(style);
     char ch[2]={0,0};
     int x=(int)s->field3C_2;
@@ -381,10 +381,10 @@ void fn_8022B390(int style,const char* text,int n,int* outX,int* outY) {
         if((signed char)*text!=10) {
             ch[0]=*text;
             if(s->resource08) x+=(int)CalculateTextWidth(s->resource08,ch,1.0f);
-            else if(s->resource04) x+=fn_801E4A6C(s->resource04,ch);
+            else if(s->resource04) x+=GetFontTextWidth(s->resource04,ch);
         } else {
             if(s->resource08) y+=fn_80232B70(s->resource08);
-            else if(s->resource04) y+=fn_801E4BA8(s->resource04);
+            else if(s->resource04) y+=GetFontTotalHeight(s->resource04);
             x=(int)s->field3C_2;
         }
     }
@@ -401,11 +401,11 @@ int CalculateStyleTextWidth(int style,const char* text) {
     UIStyleRecordFields* s=fn_8022CA2C(style);
     imageWidth=0;
     if(s->field64_0) imageWidth=GetStampWidth(s->field64_0);
-    else if(s->field64_1) imageWidth=fn_802C51C0(s->field64_1);
+    else if(s->field64_1) imageWidth=GetImageWidth(s->field64_1);
     if(text) {
         left=0;right=0;
         width=0;
-        if(s->resource04) width=fn_801E4A6C(s->resource04,text);
+        if(s->resource04) width=GetFontTextWidth(s->resource04,text);
         if(s->resource08) {
             f32 scale;
             if(s->height<1.0f) scale=1.0f;
@@ -429,12 +429,12 @@ int fn_8022B620(int style,const char* text) {
     UIStyleRecordFields* s=fn_8022CA2C(style);
     int imageHeight=0;
     if(s->field64_0) imageHeight=GetStampHeight(s->field64_0);
-    else if(s->field64_1) imageHeight=fn_802C5220(s->field64_1);
+    else if(s->field64_1) imageHeight=GetImageHeight(s->field64_1);
     if(text) {
         int top=0;
         if(s->resource04) {
-            if(s->field38&8) top=fn_801E4BA8(s->resource04);
-            else if(s->field38&16) top=fn_801E4BA8(s->resource04)/2;
+            if(s->field38&8) top=GetFontTotalHeight(s->resource04);
+            else if(s->field38&16) top=GetFontTotalHeight(s->resource04)/2;
             else if(s->field38&32) top=fn_801E4B48(s->resource04);
             else top=0;
         }
@@ -449,9 +449,9 @@ int fn_8022B620(int style,const char* text) {
         }
         int bottom=0;
         if(s->resource04) {
-            if(s->field38&16) bottom=fn_801E4BA8(s->resource04)/2;
+            if(s->field38&16) bottom=GetFontTotalHeight(s->resource04)/2;
             else if(s->field38&32) bottom=fn_801E4B00(s->resource04);
-            else if(s->field38&64) bottom=fn_801E4BA8(s->resource04);
+            else if(s->field38&64) bottom=GetFontTotalHeight(s->resource04);
             else bottom=0;
         }
         if(s->resource08) {
@@ -477,10 +477,10 @@ void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame)
     if(s->field64_0) {
         u32 remainder=frame%GetStampFrameCount(s->field64_0);
         DrawStampFrame(s->field64_0,x,y,remainder,0);
-    } else if(s->field64_1) fn_802C51AC(s->field64_1);
+    } else if(s->field64_1) GetImagePictureCount(s->field64_1);
     if(text && !s->resource08) {
         fn_802E317C("uiStyle: gxFonts no longer exist! use gFonts and Draw3D");
-        int height=fn_801E4BA8(s->resource04);
+        int height=GetFontTotalHeight(s->resource04);
         int lines=CountCharacterOccurrences((const signed char*)text,10)+1;
         if(s->field38&16) y-=((lines-1)*height)/2;
         else if(s->field38&64) y-=(lines-1)*height;
@@ -500,10 +500,10 @@ void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame)
 }
 
 void DrawStyledText(int style,int x,int y,int w,int h,int z,const char* p,u32 q,u8 flag,f32 scale) {
-    fn_8022BD40(style,(f32)x,(f32)y,(f32)w,(f32)h,(f32)z,scale,p,q,flag);
+    DrawStyledLabel(style,(f32)x,(f32)y,(f32)w,(f32)h,(f32)z,scale,p,q,flag);
 }
 
-void fn_8022BB60(f32* px,f32* py,f32 x,f32 y) {
+void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y) {
     CalculateScreenPosition(px,py,(int)x,(int)y);
     *px+=x-(f32)(int)x;
     *py-=y-(f32)(int)y;
@@ -518,13 +518,13 @@ u32 BlendStyleARGB(u32 a,u32 b,f32 t) {
 return PackStyleARGB((int)BlendStyleByte(a>>24,b>>24,t),(int)BlendStyleByte((a>>16)&255,(b>>16)&255,t),(int)BlendStyleByte((a>>8)&255,(b>>8)&255,t),(int)BlendStyleByte((a>>0)&255,(b>>0)&255,t));
 }
 
-void fn_8022BD40(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused,const char* text,u32 frame,u8 initialShadow) {
+void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused,const char* text,u32 frame,u8 initialShadow) {
     UIStyleRecordFields* s=fn_8022CA2C(style);
     u8 alpha=255;
     f32 glow=0.0f;
     u32 glowColor=s->colors0C[frame];
     u32 alternate=frame&1;
-    if((int)(alternate?s->field3C_1:s->field3C_0)==1) fn_80230F78(&alpha,&glow,&glowColor,0);
+    if((int)(alternate?s->field3C_1:s->field3C_0)==1) GetUIPulseGlow(&alpha,&glow,&glowColor,0);
     int effect=alternate?(int)s->field3C_1:(int)s->field3C_0;
     u32 cycleColor=0xFFFFFFFF;
     if((u32)(effect-5)<=1) {
@@ -536,26 +536,26 @@ void fn_8022BD40(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused
     }
     if(s->field64_1) {
         f32 px,py;
-        fn_8022BB60(&px,&py,x,y);
-        DrawImageFrame(s->field64_1,frame%fn_802C51AC(s->field64_1),px,py,0.0f);
+        CalculateScreenPositionF(&px,&py,x,y);
+        DrawImageFrame(s->field64_1,frame%GetImagePictureCount(s->field64_1),px,py,0.0f);
     } else if(s->field64_2) {
         f32 px,py;
-        fn_8022BB60(&px,&py,x,y);
+        CalculateScreenPositionF(&px,&py,x,y);
         u32 current=frame%CountArtSetPictures(s->field64_2);
         if(s->field38&16)py+=Mul(GetArtHeight(s->field64_2,current),0.5f);
         else if(s->field38&64)py+=GetArtHeight(s->field64_2,current);
-        if(s->field38&4)px-=Mul(lbl_8055E050.active->horizontalBias+fn_80235EF0(s->field64_2,current),0.5f);
+        if(s->field38&4)px-=Mul(lbl_8055E050.active->horizontalBias+GetPictureWidth(s->field64_2,current),0.5f);
         else if((s->field38&2)&&text&&s->resource08) {
-            f32 scale=fn_8022CA40(s);
+            f32 scale=GetStyleTextScale(s);
             px-=Mul(CalculateTextWidth(s->resource08,text,1.0f),scale);
         }
-        f32 imageWidth=lbl_8055E050.active->horizontalBias+fn_80235EF0(s->field64_2,current);
+        f32 imageWidth=lbl_8055E050.active->horizontalBias+GetPictureWidth(s->field64_2,current);
         f32 imageHeight=GetArtHeight(s->field64_2,current);
-        fn_802354A0(s->field64_2, px, py, 0.0f, imageWidth, imageHeight, current, 0xFFFFFFFF);
+        DrawArtPictureRect(s->field64_2, px, py, 0.0f, imageWidth, imageHeight, current, 0xFFFFFFFF);
         switch(effect) {
         case 1: {
             f32 halfGlow=0.5f*glow;
-            fn_802354A0(s->field64_2, px-halfGlow*imageWidth, py+halfGlow*imageHeight, 0.0f, (1.0f+glow)*imageWidth, (1.0f+glow)*imageHeight, current, ((u32)alpha<<24)|0xFFFFFF);
+            DrawArtPictureRect(s->field64_2, px-halfGlow*imageWidth, py+halfGlow*imageHeight, 0.0f, (1.0f+glow)*imageWidth, (1.0f+glow)*imageHeight, current, ((u32)alpha<<24)|0xFFFFFF);
             break;
         }
         default: break;
@@ -565,20 +565,20 @@ void fn_8022BD40(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused
             if(suffix>=0) {
                 f32 w;
                 f32 h=GetArtHeight(s->field64_2,current);
-                w=fn_80235EF0(s->field64_2,(int)s->field3C_6);
-                f32 dx=fn_80235EF0(s->field64_2,current);
-                fn_802354A0(s->field64_2, px+dx, py, 0.0f, w, h, suffix, 0xFFFFFFFF);
+                w=GetPictureWidth(s->field64_2,(int)s->field3C_6);
+                f32 dx=GetPictureWidth(s->field64_2,current);
+                DrawArtPictureRect(s->field64_2, px+dx, py, 0.0f, w, h, suffix, 0xFFFFFFFF);
             }
         }
         if(s->field64_3&&frame==1) {
             int overlay=(int)s->field3C_7;
             f32 h=GetArtHeight(s->field64_3,overlay);
-            f32 w=fn_80235EF0(s->field64_3,(int)s->field3C_7);
-            fn_802354A0(s->field64_3, px+s->field5C, py+s->field60, 0.0f, w, h, overlay, 0xFFFFFFFF);
+            f32 w=GetPictureWidth(s->field64_3,(int)s->field3C_7);
+            DrawArtPictureRect(s->field64_3, px+s->field5C, py+s->field60, 0.0f, w, h, overlay, 0xFFFFFFFF);
         }
     } else if(alternate) {
         f32 px,py;
-        fn_8022BB60(&px,&py,x,y);
+        CalculateScreenPositionF(&px,&py,x,y);
         if(s->field38&16)py+=Mul(height,0.5f);
         else if(s->field38&64)py+=height;
         if(s->field38&4)px-=Mul(lbl_8055E050.active->horizontalBias+width,0.5f);
@@ -599,7 +599,7 @@ void fn_8022BD40(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused
             f32 px,py;
             f32 lineX=x+(f32)(alternate?(int)s->field3C_4:(int)s->field3C_2);
             f32 lineY=y+(f32)(alternate?(int)s->field3C_5:(int)s->field3C_3);
-            fn_8022BB60(&px,&py,lineX,lineY);
+            CalculateScreenPositionF(&px,&py,lineX,lineY);
             int flags=0;
             u32 color=s->colors0C[frame];
             if(s->field38&1)flags|=1;
@@ -613,21 +613,21 @@ void fn_8022BD40(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused
             switch(effect) {
             case 2:shadow=1;
             default: {
-                f32 scale=fn_8022CA40(s);
+                f32 scale=GetStyleTextScale(s);
                 if(shadow)DrawColoredText(line, s->resource08, px+2.0f, py-2.0f, 0xFF000000, flags, scale, textZ, 1.0f);
                 DrawColoredText(line, s->resource08, px, py, color, flags, scale, textZ, 1.0f);
                 break;
             }
             case 1:case 4: {
-                f32 scale=fn_8022CA40(s);
+                f32 scale=GetStyleTextScale(s);
                 DrawColoredText(line, s->resource08, px, py, glowColor, flags, scale, textZ, 1.0f);
                 break;
             }
             case 5:case 6: {
                 if(effect==5)SetInputMask(-1);
-                f32 scale=fn_8022CA40(s);
+                f32 scale=GetStyleTextScale(s);
                 DrawColoredText(line, s->resource08, px, py, cycleColor, flags, scale, textZ, 1.0f);
-                if(effect==5)fn_80232930();
+                if(effect==5)SetDefaultOutlineColor();
                 break;
             }
             }
@@ -651,10 +651,10 @@ void LoadInputFieldStyles(void) {
             int id;
             if(node->Has("style_index")) id=node->GetIntValue("style_index");
             else {
-                if(!node->Has("style_name")) {fn_802E30C8("UI: style table has no style_name, skipping");continue;}
+                if(!node->Has("style_name")) {DebugPrint("UI: style table has no style_name, skipping");continue;}
                 id=LookupStyleValue(node->GetValue("style_name"));
             }
-            if(id<0||id>=256) {fn_802E30C8("UI: style %s appears to be invalid, skipping",node->GetString("style_name","(unnamed)"));continue;}
+            if(id<0||id>=256) {DebugPrint("UI: style %s appears to be invalid, skipping",node->GetString("style_name","(unnamed)"));continue;}
             UIStyleInputFields input=defaults;
             input.fontName=node->GetString("font_name",input.fontName);
             input.height=node->GetFloat("font_size",input.height);
@@ -664,7 +664,7 @@ void LoadInputFieldStyles(void) {
                 if(strcasecmp(value,"left")==0)horizontal=1;
                 else if(strcasecmp(value,"right")==0)horizontal=2;
                 else if(strcasecmp(value,"center")==0)horizontal=4;
-                else fn_802E30C8("UI: unexpected horizontal alignment '%s', ignoring",value);
+                else DebugPrint("UI: unexpected horizontal alignment '%s', ignoring",value);
             }
             int vertical=8;
             if(node->Has("vertical_alignment")) {
@@ -673,32 +673,32 @@ void LoadInputFieldStyles(void) {
                 else if(strcasecmp(value,"middle")==0)vertical=16;
                 else if(strcasecmp(value,"baseline")==0)vertical=32;
                 else if(strcasecmp(value,"bottom")==0)vertical=64;
-                else fn_802E30C8("UI: unexpected vertical alignment '%s', ignoring",value);
+                else DebugPrint("UI: unexpected vertical alignment '%s', ignoring",value);
             }
             input.field08=horizontal|vertical;
-            fn_8022CDE4(&input.words0C[0],node->FindChild("off"));
-            fn_8022CDE4(&input.words0C[7],node->FindChild("on"));
+            ParseUIStyleColors(&input.words0C[0],node->FindChild("off"));
+            ParseUIStyleColors(&input.words0C[7],node->FindChild("on"));
             if(node->Has("stamp"))input.resource=node->GetValue("stamp");
             input.field54=node->GetInt("ext_art",input.field54);
             input.field48=node->GetInt("button",input.field48);
             input.field4C=node->GetFloat("button_x",input.field4C);
             input.field50=node->GetFloat("button_y",input.field50);
-            fn_8022A858(id,&input);
+            SetUIStyle(id,&input);
         }
-        fn_80131818(table);
+        FreeValueTable(table);
     }
 }
 
-void fn_8022C9D0(void) {
+void FreeUIStyles(void) {
     UIStyleRecordFields* s=lbl_80490968;
     for(int i=0;i<256;i++,s++) {
-        if(s->active) fn_8022A8E4(i);
+        if(s->active) ReleaseUIStyleRecord(i);
     }
 }
 
 UIStyleRecordFields* fn_8022CA2C(int i) {return &lbl_80490968[i];}
 
-f32 fn_8022CA40(UIStyleRecordFields* s) {
+f32 GetStyleTextScale(UIStyleRecordFields* s) {
     if(s->height<1.0f) return 1.0f;
     return s->height/(f32)fn_80232B70(s->resource08);
 }
@@ -707,20 +707,20 @@ void fn_8022CAA8(UIStyleRecordFields* s,const UIStyleInputFields* input) {
     s->active=1;
     s->resource04=0;
     s->resource08=0;
-    if(strstr(input->fontName,".fnt")) s->resource08=fn_80232578("uifnt.gtx");
+    if(strstr(input->fontName,".fnt")) s->resource08=gTextGetFont("uifnt.gtx");
     const char* font=input->fontName;
-    if(strstr(font,".gtx")) s->resource08=fn_80232578(font);
+    if(strstr(font,".gtx")) s->resource08=gTextGetFont(font);
     s->height=input->height;
-    s->colors0C[0]=fn_8022A834(input->words0C[0]);
-    s->colors0C[1]=fn_8022A834(input->words0C[7]);
-    s->colors0C[2]=fn_8022A834(input->words0C[1]);
-    s->colors0C[3]=fn_8022A834(input->words0C[8]);
-    s->colors0C[4]=fn_8022A834(input->words0C[4]);
-    s->colors20[0]=fn_8022A834(input->words0C[2]);
-    s->colors20[1]=fn_8022A834(input->words0C[9]);
-    s->colors20[2]=fn_8022A834(input->words0C[3]);
-    s->colors20[3]=fn_8022A834(input->words0C[10]);
-    s->colors20[4]=fn_8022A834(input->words0C[2]);
+    s->colors0C[0]=FixLowColorAlpha(input->words0C[0]);
+    s->colors0C[1]=FixLowColorAlpha(input->words0C[7]);
+    s->colors0C[2]=FixLowColorAlpha(input->words0C[1]);
+    s->colors0C[3]=FixLowColorAlpha(input->words0C[8]);
+    s->colors0C[4]=FixLowColorAlpha(input->words0C[4]);
+    s->colors20[0]=FixLowColorAlpha(input->words0C[2]);
+    s->colors20[1]=FixLowColorAlpha(input->words0C[9]);
+    s->colors20[2]=FixLowColorAlpha(input->words0C[3]);
+    s->colors20[3]=FixLowColorAlpha(input->words0C[10]);
+    s->colors20[4]=FixLowColorAlpha(input->words0C[2]);
     const char* resource=input->resource;
     s->field38=input->field08;
     s->field3C_0=input->words0C[4];
@@ -735,13 +735,13 @@ void fn_8022CAA8(UIStyleRecordFields* s,const UIStyleInputFields* input) {
     s->field60=input->field50;
     s->field64_0=0;s->field64_1=0;s->field64_2=0;s->field64_3=0;
     if(resource) {
-        if(fn_8022A7D4(resource)) s->field64_1=gxGetImage(resource);
-        else if(fn_8022A804(resource)) s->field64_2=fn_8023512C(resource);
+        if(IsImgFileName(resource)) s->field64_1=gxGetImage(resource);
+        else if(IsArtFileName(resource)) s->field64_2=gArtGet(resource);
         else s->field64_0=LoadStampWithVersionCheck(resource);
     }
     s->field3C_7=(u32)-1;
 }
-UIStyleNameFields lbl_8033FF98[27] = {
+UIStyleNameFields gUIStyleNames[27] = {
  {0,"STYLE_BUTTON"},
  {1,"STYLE_CHECKBOX"},
  {2,"STYLE_RADIOBUTTON"},
@@ -772,14 +772,14 @@ UIStyleNameFields lbl_8033FF98[27] = {
 };
 
 int LookupStyleValue(const char* name) {
-    const UIStyleNameFields* p=lbl_8033FF98;
+    const UIStyleNameFields* p=gUIStyleNames;
     for(u32 i=0;i<27;i++,p++) {
-        if(strcasecmp(name,p->name)==0) return lbl_8033FF98[i].value;
+        if(strcasecmp(name,p->name)==0) return gUIStyleNames[i].value;
     }
     return 26;
 }
 
-u32 fn_8022CD0C(const char* text) {
+u32 ParseUIStyleColor(const char* text) {
     u32 result;
     int c0,c1,c2,c3;
     if(sscanf(text,"0x%x",&result)==1) return result;
@@ -790,12 +790,12 @@ u32 fn_8022CD0C(const char* text) {
     return result;
 }
 
-void fn_8022CDE4(u32* out,ValueNode* node) {
+void ParseUIStyleColors(u32* out,ValueNode* node) {
     if(node) {
-        if(node->Has("foreground")) out[0]=fn_8022CD0C(node->GetValue("foreground"));
-        if(node->Has("foreground_highlighted")) out[1]=fn_8022CD0C(node->GetValue("foreground_highlighted"));
-        if(node->Has("background")) out[2]=fn_8022CD0C(node->GetValue("background"));
-        if(node->Has("background_highlighted")) out[3]=fn_8022CD0C(node->GetValue("background_highlighted"));
+        if(node->Has("foreground")) out[0]=ParseUIStyleColor(node->GetValue("foreground"));
+        if(node->Has("foreground_highlighted")) out[1]=ParseUIStyleColor(node->GetValue("foreground_highlighted"));
+        if(node->Has("background")) out[2]=ParseUIStyleColor(node->GetValue("background"));
+        if(node->Has("background_highlighted")) out[3]=ParseUIStyleColor(node->GetValue("background_highlighted"));
         if(node->Has("text_effect")) {
             const char* value=node->GetValue("text_effect");
             if(strcasecmp(value,"normal")==0) out[4]=0;
@@ -804,7 +804,7 @@ void fn_8022CDE4(u32* out,ValueNode* node) {
             else if(strcasecmp(value,"menu_button")==0) out[4]=1;
             else if(strcasecmp(value,"color_cycle")==0) out[4]=5;
             else if(strcasecmp(value,"color_cycle_black_outline")==0) out[4]=6;
-            else out[4]=fn_8022CD0C(value);
+            else out[4]=ParseUIStyleColor(value);
         }
         if(node->Has("offset")) sscanf(node->GetValue("offset"),"%d,%d",&out[5],&out[6]);
     }
@@ -815,7 +815,7 @@ void fn_8022CDE4(u32* out,ValueNode* node) {
 
 extern "C" {
 
-extern UIStyleNameFields lbl_8033FF98[27];
+extern UIStyleNameFields gUIStyleNames[27];
 ModuleTag lbl_8055EFC0;
 UnkStatic123s lbl_80490950;
 UIStyleRecordFields lbl_80490968[256];

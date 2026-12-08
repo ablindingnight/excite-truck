@@ -7,11 +7,11 @@
 
 extern "C" {
 ValueTable* fn_80131810(const char* name);  // load value file, quiet
-void fn_80131818(ValueTable* t);
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-s32 fn_802C6FC0(const char* name, int a, int b);
+void FreeValueTable(ValueTable* t);
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
-f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
+f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void fn_802C744C(s32 model, const ValMatrix* m);
 double sin(double x);
 }
@@ -29,7 +29,7 @@ struct BoatList : ArrayRef<Boat> {
     Boat storage[32];
 };
 
-extern f32 lbl_8055E3C8;  // race clock
+extern f32 gPhysicsTime;  // race clock
 
 ModuleTag lbl_8055FB58;
 BoatList lbl_804C109C;
@@ -45,21 +45,21 @@ void LoadBoatData(void) {
         char name[32];
         int i = 0;
         ValueNode* node;
-        fn_801345D8(name, sizeof(name), "boat%d", i++);
+        SafeSprintf(name, sizeof(name), "boat%d", i++);
         node = boats->FindChild(name);
         while (node) {
             Boat* b = lbl_804C109C.Next();
-            b->model = fn_802C6FC0(node->GetValue("model"), 0, 0);
+            b->model = mrModelLoad(node->GetValue("model"), 0, 0);
             b->pos = node->GetVec3("pt");
-            b->phase = fn_80129DC4(0, 0.0f, 10.0f);
-            fn_801345D8(name, sizeof(name), "boat%d", i++);
+            b->phase = GetRandomFloatInRange(0, 0.0f, 10.0f);
+            SafeSprintf(name, sizeof(name), "boat%d", i++);
             node = boats->FindChild(name);
         }
-        fn_80131818(t);
+        FreeValueTable(t);
     }
 }
 
-void fn_802C2410(void) {
+void UnloadBoatModels(void) {
     int i;
     for (i = 0; i < lbl_804C109C.count; i++) {
         mrModelUnload(lbl_804C109C.data[i].model);
@@ -88,8 +88,8 @@ void UpdateBoatTransforms(void) {
         m.origin.x = 0.0f;
         m.origin.y = 0.0f;
         m.origin.z = 0.0f;
-        bob = sin(3.1415927f * (b.phase + lbl_8055E3C8));
-        f32 now = lbl_8055E3C8;
+        bob = sin(3.1415927f * (b.phase + gPhysicsTime));
+        f32 now = gPhysicsTime;
         f32 s = sin(0.5f * (3.1415927f * (b.phase + now)));
         roll = 0.017453292f * (6.0f * s);
         ang.x = roll;

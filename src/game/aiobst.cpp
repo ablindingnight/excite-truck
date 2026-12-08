@@ -16,9 +16,9 @@
 extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
+void FreeValueTable(ValueTable* t);
 double sqrt(double x);
 f32 PSVECDotProduct(const void* a, const void* b);
 void fn_80265DCC(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
@@ -91,12 +91,12 @@ struct TrackObj {
 };
 
 extern "C" {
-IdealFollower* fn_80178C9C(void);
+IdealFollower* GetUtilCenterline(void);
 ILPos fn_80136594(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
 int fn_80179650(void);
-int fn_80179630(int view);
-RaceCarRec* fn_8017960C(int id);
-void fn_8019321C(Vec2* out, const Vec2* local, Frame* f);
+int GetPlayerCarIndex(int view);
+RaceCarRec* GetRaceCarRec(int id);
+void TransformPoint2DToWorld(Vec2* out, const Vec2* local, Frame* f);
 }
 
 void SetV2(V2& d, const V2& s);
@@ -136,15 +136,15 @@ struct Obst {
 
 ModuleTag lbl_8055E290;
 UnkStaticFFFF lbl_8055E298;
-DynArray<Obst>* lbl_8055E29C;   // all obstacles, by segment
-DynArray<Obst*>* lbl_8055E2A0;  // per segment: the first obstacle at or after it
+DynArray<Obst>* gAiObstacles;   // all obstacles, by segment
+DynArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 
 
 static inline const char* Plural(int n) { return n == 1 ? "" : "s"; }
 
 extern "C" {
 
-void fn_8015EC50(Obst* o, IdealFollower* trk) {
+void AssignObstacleSegment(Obst* o, IdealFollower* trk) {
     const ILPos& ts = fn_80136594(trk, &o->pos);
     o->seg = ts.seg - trk->line->points;
 }
@@ -153,20 +153,20 @@ static inline int IsTube(TrackObj* o) { return o->id < 1000 && o->tag == 'TUBE';
 
 static inline f32 AbsF(f32 v) { return (f32)__fabs(v); }
 
-int fn_8015ECC0(TrackObj* o) {
+int IsVerticalTube(TrackObj* o) {
     return IsTube(o) && AbsF(o->mtx->basis[2].y) > 0.9f;
 }
 
-int fn_8015ED18(ValueNode* n) { return strcasecmp(n->GetName(), "circle") == 0; }
+int IsCircleNode(ValueNode* n) { return strcasecmp(n->GetName(), "circle") == 0; }
 
-int fn_8015ED54(ValueNode* n) { return strcasecmp(n->GetName(), "eraser") == 0; }
+int IsEraserNode(ValueNode* n) { return strcasecmp(n->GetName(), "eraser") == 0; }
 
-int fn_8015ED90(ValueNode* list) {
+int CountCircleNodes(ValueNode* list) {
     int count = 0;
     if (list) {
         ValueNode* n;
         for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
-            if (fn_8015ED18(n)) {
+            if (IsCircleNode(n)) {
                 count++;
             }
         }
@@ -178,12 +178,12 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
     if (list) {
         ValueNode* n;
         for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
-            if (fn_8015ED18(n)) {
-                Obst* o = lbl_8055E29C->Add();
+            if (IsCircleNode(n)) {
+                Obst* o = gAiObstacles->Add();
                 ValPoint p = n->GetPoint("p");
                 o->pos.v.x = p.x;
                 o->pos.v.y = p.y;
-                fn_8015EC50(o, trk);
+                AssignObstacleSegment(o, trk);
                 const char* type = n->GetString("type", "");
                 if (strcmp(type, "left_arrow") == 0) {
                     o->type = 1;
@@ -207,22 +207,22 @@ struct EraserPoint {
     EraserPoint(ValueNode* n, const char* name) : value(n->GetPoint(name)), center(value) {}
 };
 
-void fn_8015EF84(ValueNode* list) {
+void EraseCoveredObstacles(ValueNode* list) {
     int erased = 0;
     if (list) {
         ValueNode* n;
         for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
-            if (fn_8015ED54(n)) {
+            if (IsEraserNode(n)) {
                 erased++;
                 EraserPoint point(n, "p");
                 f32 r2 = n->GetFloat("rad");
                 r2 *= r2;
                 s32 j = 0;
-                while (j < lbl_8055E29C->Size()) {
-                    Obst* o = lbl_8055E29C->At(j);
+                while (j < gAiObstacles->Size()) {
+                    Obst* o = gAiObstacles->At(j);
                     Vec2 d(point.center.x - o->pos.v.x, point.center.y - o->pos.v.y);
                     if (d.v.x * d.v.x + d.v.y * d.v.y < r2) {
-                        lbl_8055E29C->Remove(j);
+                        gAiObstacles->Remove(j);
                     } else {
                         j++;
                     }
@@ -231,17 +231,17 @@ void fn_8015EF84(ValueNode* list) {
         }
     }
     if (erased > 0) {
-        fn_802E30C8("obst: Read %d eraser%s.", erased, Plural(erased));
+        DebugPrint("obst: Read %d eraser%s.", erased, Plural(erased));
     }
 }
 
-int fn_8015F148(SolGroup** groups, int n) {
+int CountTubeObstacles(SolGroup** groups, int n) {
     int count = 0;
     for (int i = 0; i < n; i++) {
         SolGroup* g = groups[i];
         if (g) {
             for (int j = 0; j < g->count; j++) {
-                if (fn_8015ECC0((TrackObj*)g->items[j]->shape)) {
+                if (IsVerticalTube((TrackObj*)g->items[j]->shape)) {
                     count++;
                 }
             }
@@ -252,7 +252,7 @@ int fn_8015F148(SolGroup** groups, int n) {
 
 extern const f32 kObstacleSpan = 3.0500002f;
 
-void fn_8015F1E4(Obst* o, const TrackObj* t) {
+void InitObstacleFromTube(Obst* o, const TrackObj* t) {
     const f32& span = kObstacleSpan;
     f32 r = t->rad;
     Delta axis;
@@ -276,38 +276,38 @@ void fn_8015F1E4(Obst* o, const TrackObj* t) {
     o->type = 0;
 }
 
-void fn_8015F320(SolGroup** groups, int n, IdealFollower* trk) {
+void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
     for (int i = 0; i < n; i++) {
         SolGroup* g = groups[i];
         if (g) {
             for (int j = 0; j < g->count; j++) {
                 TrackObj* t = (TrackObj*)g->items[j]->shape;
-                if (fn_8015ECC0(t)) {
-                    Obst* o = lbl_8055E29C->Add();
-                    fn_8015F1E4(o, t);
-                    fn_8015EC50(o, trk);
+                if (IsVerticalTube(t)) {
+                    Obst* o = gAiObstacles->Add();
+                    InitObstacleFromTube(o, t);
+                    AssignObstacleSegment(o, trk);
                 }
             }
         }
     }
 }
 
-int fn_8015F3EC(const void* a, const void* b) { return ((const Obst*)a)->seg - ((const Obst*)b)->seg; }
+int CompareObstaclesBySegment(const void* a, const void* b) { return ((const Obst*)a)->seg - ((const Obst*)b)->seg; }
 
-void fn_8015F3FC(IdealFollower* trk) {
-    if (lbl_8055E29C->Size() > 0) {
-        fn_80265DCC(lbl_8055E29C->a.data, lbl_8055E29C->a.count, sizeof(Obst), fn_8015F3EC);
+void BuildObstacleSegmentIndex(IdealFollower* trk) {
+    if (gAiObstacles->Size() > 0) {
+        fn_80265DCC(gAiObstacles->a.data, gAiObstacles->a.count, sizeof(Obst), CompareObstaclesBySegment);
         int nseg = trk->line->Count();
-        lbl_8055E2A0 = new ("ai-obsindex") DynArray<Obst*>(nseg);
+        gAiObstacleIndex = new ("ai-obsindex") DynArray<Obst*>(nseg);
         int j = 0;
         for (int s = 0; s < nseg; s++) {
-            while (j < lbl_8055E29C->Size() - 1 && lbl_8055E29C->a.data[j].seg < s) {
+            while (j < gAiObstacles->Size() - 1 && gAiObstacles->a.data[j].seg < s) {
                 j++;
             }
-            if (j == lbl_8055E29C->Size() - 1 && lbl_8055E29C->a.data[j].seg < s) {
-                lbl_8055E2A0->Push(lbl_8055E29C->a.data);
+            if (j == gAiObstacles->Size() - 1 && gAiObstacles->a.data[j].seg < s) {
+                gAiObstacleIndex->Push(gAiObstacles->a.data);
             } else {
-                lbl_8055E2A0->Push(&lbl_8055E29C->a.data[j]);
+                gAiObstacleIndex->Push(&gAiObstacles->a.data[j]);
             }
         }
     }
@@ -327,26 +327,26 @@ void Free(T*& p) {
 
 extern "C" {
 
-void fn_8015F558(void) {
-    Free(lbl_8055E2A0);
-    Free(lbl_8055E29C);
+void FreeAiObstacles(void) {
+    Free(gAiObstacleIndex);
+    Free(gAiObstacles);
 }
 
-void fn_8015F670(SolGroup** groups, int n) {
-    IdealFollower* trk = fn_80178C9C();
+void InitAiObstacles(SolGroup** groups, int n) {
+    IdealFollower* trk = GetUtilCenterline();
     ValueTable* vt = fn_80131810("aiobst.val");
     ValueNode* objs = vt ? vt->FindChild("objects") : 0;
-    int total = fn_8015F148(groups, n);
-    total += fn_8015ED90(objs);
+    int total = CountTubeObstacles(groups, n);
+    total += CountCircleNodes(objs);
     if (total > 0) {
-        lbl_8055E29C = new ("ai-obstable") DynArray<Obst>(total);
-        fn_8015F320(groups, n, trk);
-        fn_8015EF84(objs);
+        gAiObstacles = new ("ai-obstable") DynArray<Obst>(total);
+        AddTubeObstacles(groups, n, trk);
+        EraseCoveredObstacles(objs);
         SpawnObstaclesFromList(objs, trk);
-        fn_8015F3FC(trk);
+        BuildObstacleSegmentIndex(trk);
     }
     if (vt) {
-        fn_80131818(vt);
+        FreeValueTable(vt);
     }
 }
 
@@ -354,7 +354,7 @@ extern const f32 kBinQuarter = 0.25f;
 const f32 kFullFraction = 1;
 
 // The lateral bin (-n/2..n/2) that the car's velocity points at.
-int fn_8015F7A0(int n, const Vec3* vel, const Vec3* right) {
+int GetLateralVelocityBin(int n, const Vec3* vel, const Vec3* right) {
     const f32& quarter = kBinQuarter;
     f32 half = n * quarter;
     f32 t = (PSVECDotProduct(vel, right) - -13.333333f) / 26.666666f;
@@ -382,7 +382,7 @@ extern "C" {
 
 static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
 
-int fn_8015F848(ObstBin* bins, f32 range) {
+int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
     int i;
     int last = -1;
     for (i = 0; i < 64; i++) {
@@ -436,7 +436,7 @@ int fn_8015FA44(ObstBin* bins, int i, f32 range) {
     return r;
 }
 
-int fn_8015FAB8(ObstBin* bins, int i, f32 range) {
+int FindOpenBinLeft(ObstBin* bins, int i, f32 range) {
     int r = -1;
     if (bins[i].type != 2) {
         for (int j = i - 1; j >= 0; j--) {
@@ -457,7 +457,7 @@ int fn_8015FAB8(ObstBin* bins, int i, f32 range) {
 
 // The car's frame pushed 3.1 forward.
 template <class O, class A, class D> static inline void AddScaledK(O* o, const A* a, const D* d, f32 s) { o->x = a->x + d->x * s; o->y = a->y + d->y * s; o->z = a->z + d->z * s; }  /* Helper name unproven */
-void fn_8015FB28(Frame* f, const Frame* m) {
+void CopyFrameAhead(Frame* f, const Frame* m) {
     *f = *m;
     AddScaledK(&f->origin, &f->origin, &f->basis[2], 3.1f);
 }
@@ -587,7 +587,7 @@ extern "C" {
 }  // extern "C"
 
 // The gap search itself. Its body is over the 512-unit nested-inline budget (FACTS 2026-11-17 11:16), so every
-// helper in it stays a call to a weak copy emitted after fn_8015FBCC in reverse first-use order, and its locals
+// helper in it stays a call to a weak copy emitted after FindAIObstacleGap in reverse first-use order, and its locals
 // take stack slots in declaration order (target below dir). found is a local of the function itself, lent by
 // reference. The actual velocity-input pointer is also caller-owned workspace; original ownership of both
 // workspaces and the helper name remain PROVISIONAL. Width / 2 keeps retail's actual width-then-half reference roles.
@@ -596,12 +596,12 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
     Opts opts;
     Bins bins;
     int i;
-    fn_8015FB28(&f, (Frame*)&rc->mtx);
+    CopyFrameAhead(&f, (Frame*)&rc->mtx);
     f32 curSpeed = rc->speed;
     const f32 scaledSpeed = 0.6f * curSpeed;
     f32 range = MAX(20.0f, scaledSpeed);
     opts.side = side;
-    Obst* o = lbl_8055E2A0->a.data[seg];
+    Obst* o = gAiObstacleIndex->a.data[seg];
     vel = (Vec3*)&rc->vel;
     opts.Init();
     found = 0;
@@ -614,12 +614,12 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
         for (i = 0; i < 50; i++) {
             bins.Add(o, &v, opts.side, range);
             o++;
-            if (o > lbl_8055E29C->At(lbl_8055E29C->Count() - 1)) {
-                o = lbl_8055E29C->At(0);
+            if (o > gAiObstacles->At(gAiObstacles->Count() - 1)) {
+                o = gAiObstacles->At(0);
             }
         }
         for (i = 0; i < fn_80179650(); i++) {
-            const Vec3& p = (const Vec3&)fn_8017960C(fn_80179630(i))->Mtx()->pos;
+            const Vec3& p = (const Vec3&)GetRaceCarRec(GetPlayerCarIndex(i))->Mtx()->pos;
             Vec2 xz;
             xz.SetXZ(p);
             Obst car = {};
@@ -628,7 +628,7 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
             bins.Add(&car, &v, opts.side, range);
         }
     }
-    int any = fn_8015F848(bins.bins, range);
+    int any = FillNarrowObstacleGaps(bins.bins, range);
     f32 nearest = fn_8015F92C(bins.bins, range);
     if (any) {
         int c;
@@ -641,11 +641,11 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
         {
             Vec2 target(0.0f, 0.0f);
             Vec2 dir(0.0f, 0.0f);
-            mid = fn_8015F7A0(64, vel, f.Right());
+            mid = GetLateralVelocityBin(64, vel, f.Right());
             c = mid + 32;
             if (bins.bins[mid + 32].dist < range) {
                 int r = fn_8015FA44(bins.bins, c, range);
-                int l = fn_8015FAB8(bins.bins, c, range);
+                int l = FindOpenBinLeft(bins.bins, c, range);
                 if (r >= 0 && (l < 0 || Abs(r - c) < Abs(l - c))) {
                     target.Set(1.875f + (lbl_8055E2A4 * (f32)r - kWidth / 2.0f), bins.bins[r - 1].dist);
                     dir.Set(1.875f, 0.0f);
@@ -678,7 +678,7 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
             }
             if (found) {
                 Vec2 w;
-                fn_8019321C(&w, &target, &f);
+                TransformPoint2DToWorld(&w, &target, &f);
                 if (steer) {
                     SetV2(*(V2*)steer, (const V2&)w);
                 }
@@ -692,10 +692,10 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
 extern "C" {
 
 // Picks a gap for the car to steer into; returns whether it had to.
-int fn_8015FBCC(RaceCarRec* rc, void* steer, u8 side, int flatten) {
+int FindAIObstacleGap(RaceCarRec* rc, void* steer, u8 side, int flatten) {
     int found = 0;
     const Vec3* vel;
-    if (lbl_8055E2A0) {
+    if (gAiObstacleIndex) {
         IdealFollower* trk = GetTrack(rc);
         int seg = trk->il.seg - trk->line->points;
         FindGap(rc, steer, side, flatten, seg, found, vel);

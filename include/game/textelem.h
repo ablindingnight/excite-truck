@@ -16,11 +16,11 @@ struct ElemBase {
 };
 
 struct TextElem;
-extern "C" void fn_801455B8(TextElem* e, ValueNode* n);  // ovlayout: reads a text element
+extern "C" void ParseTextElem(TextElem* e, ValueNode* n);  // ovlayout: reads a text element
 
 // Text element (0x20).
 struct TextElem : ElemBase {
-    void Read(ValueNode* n) { fn_801455B8(this, n); }
+    void Read(ValueNode* n) { ParseTextElem(this, n); }
     f32 scale;            // offset 0x10
     u32 just;             // offset 0x14
     u32 color;            // offset 0x18
@@ -30,7 +30,7 @@ struct TextElem : ElemBase {
 struct ArtElem;
 struct GartElem;
 extern "C" void LoadArtElementDimensions(ArtElem* e, ValueNode* n);   // ovlayout: reads an art element
-extern "C" void fn_80145538(GartElem* e, ValueNode* n);  // ovlayout: reads a gart element
+extern "C" void ParseGartElem(GartElem* e, ValueNode* n);  // ovlayout: reads a gart element
 
 // Elements with a size (art and boxes).
 struct BoxElem {
@@ -56,7 +56,7 @@ struct ArtElem : BoxElem {
 
 // Gart element (0x1C): a coloured box.
 struct GartElem : BoxElem {
-    void Read(ValueNode* n) { fn_80145538(this, n); }
+    void Read(ValueNode* n) { ParseGartElem(this, n); }
     u32 color;  // offset 0x18
 };
 

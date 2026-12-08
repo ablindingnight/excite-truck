@@ -7,20 +7,20 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-int fn_8012C33C(const char* name);
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+int ResourceExists(const char* name);
 s32 fn_802CAC28(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 ValueTable* fn_80131810(const char* name);  // load value file, quiet
-void fn_80131818(ValueTable* t);
+void FreeValueTable(ValueTable* t);
 void fn_8012E96C(const char* name);
-ValueNode* fn_8013184C(void);  // empty value node
+ValueNode* GetEmptyValueNode(void);  // empty value node
 void CreateGMaterial(ValueNode* n, ValueNode* ground);
-void fn_802B224C(ValueNode* n);
-s32 fn_802B1138(const char* name);
+void AddSetPlacer(ValueNode* n);
+s32 FindGMatByName(const char* name);
 s32 FindSetPlacerByName(const char* name);
-void* fn_802C6B44(const char* name);
-s32 fn_802C6DC4(const char* name, void* model, int a, int b);
+void* LoadModelInfo(const char* name);
+s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
 void mrModelUnload(s32 inst);
 }
 
@@ -29,7 +29,7 @@ typedef void* (*ModelLoader)(const char* name);
 typedef ValueTable* (*TableLoader)(const char* name);
 
 extern "C" {
-void fn_802B5404(s32* tex);
+void ForgetRoadTexture(s32* tex);
 s32 fn_802B110C(TexLoader f, const char* name);
 void* fn_802B2C34(ModelLoader f, const char* name);
 }
@@ -43,7 +43,7 @@ struct UMat {
     void Free(void) {
         int k;
         for (k = 0; k < 4; k++) {
-            fn_802B5404(&road[k].tex);
+            ForgetRoadTexture(&road[k].tex);
         }
         if (sky != -1) {
             mrModelUnload(sky);
@@ -67,21 +67,21 @@ struct UMatList : ArrayRef<UMat> {
 };
 
 ModuleTag lbl_8055F9E0;
-ValueNode* lbl_8055F9E8;  // global_parameters
+ValueNode* gUMatGlobalParams;  // global_parameters
 UMatTableList lbl_804BE454;
 UMatList lbl_804BE4AC;
 
 extern "C" {
 
-s32 fn_802B539C(const char* name) {
-    int ok = name && fn_8012C33C(name);
+s32 LoadUMatRoadTexture(const char* name) {
+    int ok = name && ResourceExists(name);
     if (ok) {
         return fn_802CAC28(name, 0);
     }
     return -2;
 }
 
-void fn_802B5404(s32* tex) {
+void ForgetRoadTexture(s32* tex) {
     if (*tex != -2) {
         gxForgetTexture(*tex);
         *tex = -2;
@@ -104,8 +104,8 @@ void LoadMaterialTable(const char* name) {
         for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (IsIncludeDirective(n)) {
                 LoadMaterialTable(n->GetValue("name"));
-            } else if (IsGlobalParametersNode(n) && !lbl_8055F9E8) {
-                lbl_8055F9E8 = n;
+            } else if (IsGlobalParametersNode(n) && !gUMatGlobalParams) {
+                gUMatGlobalParams = n;
             }
         }
     } else {
@@ -115,38 +115,38 @@ void LoadMaterialTable(const char* name) {
 
 ValueTable* fn_802B561C(TableLoader f, const char* name) { return f(name); }
 
-void fn_802B562C(UMat* m, ValueNode* n) {
+void InitUMatFromNode(UMat* m, ValueNode* n) {
     m->name = n->GetValue("name");
     CreateGMaterial(n, n->FindChild("ground_tex_params"));
-    fn_802B224C(n);
-    m->x4 = fn_802B1138(m->name);
+    AddSetPlacer(n);
+    m->x4 = FindGMatByName(m->name);
     m->x8 = FindSetPlacerByName(m->name);
     const char* def = n->GetString("road_tex", "");
     for (int k = 0; k < 4; k++) {
         char key[32];
-        fn_801345D8(key, sizeof(key), "road_tex%d", k + 1);
+        SafeSprintf(key, sizeof(key), "road_tex%d", k + 1);
         m->road[k].name = n->GetString(key, def);
-        m->road[k].tex = fn_802B110C(fn_802B539C, m->road[k].name);
+        m->road[k].tex = fn_802B110C(LoadUMatRoadTexture, m->road[k].name);
     }
     const char* sky = n->GetString("sky_model", 0);
-    void* model = sky ? fn_802B2C34(fn_802C6B44, sky) : 0;
+    void* model = sky ? fn_802B2C34(LoadModelInfo, sky) : 0;
     if (model) {
-        m->sky = fn_802C6DC4(sky, model, 0, 0);
+        m->sky = GetOrCreateModelInstance(sky, model, 0, 0);
     } else {
         m->sky = -1;
     }
 }
 
-void fn_802B57B8(void) {
+void LoadUmat(void) {
     const char* name = "umat.val";
     fn_8012E96C(name);
     LoadMaterialTable(name);
-    if (!lbl_8055F9E8) {
-        lbl_8055F9E8 = fn_8013184C();
+    if (!gUMatGlobalParams) {
+        gUMatGlobalParams = GetEmptyValueNode();
     }
 }
 
-void fn_802B5808(void) {
+void FreeUMats(void) {
     {
         int i;
         struct {
@@ -156,7 +156,7 @@ void fn_802B5808(void) {
             item.material = &lbl_804BE4AC.data[i];
             UMat& material = *item.material;
             for (int k = 0; k < 4; k++) {
-                fn_802B5404(&material.road[k].tex);
+                ForgetRoadTexture(&material.road[k].tex);
             }
             if (material.sky != -1) {
                 mrModelUnload(material.sky);
@@ -164,27 +164,27 @@ void fn_802B5808(void) {
         }
     }
     for (int i = 0; i < lbl_804BE454.count; i++) {
-        fn_80131818(lbl_804BE454.data[i]);
+        FreeValueTable(lbl_804BE454.data[i]);
     }
     lbl_804BE454.count = 0;
     lbl_804BE4AC.count = 0;
-    lbl_8055F9E8 = 0;
+    gUMatGlobalParams = 0;
 }
 
-void fn_802B58E0(void) {
+void LoadUMats(void) {
     for (int i = 0; i < lbl_804BE454.count; i++) {
         ValueTable* t = lbl_804BE454.data[i];
         ValueNode* n;
         for (int j = 0; (n = t->GetChild(j)) != 0; j++) {
             if (IsUnifiedMaterialSet(n)) {
-                fn_802B562C(lbl_804BE4AC.Next(), n);
+                InitUMatFromNode(lbl_804BE4AC.Next(), n);
             }
         }
     }
 }
 
-UMat* fn_802B59A4(u32 i) { return &lbl_804BE4AC.data[i % lbl_804BE4AC.count]; }
+UMat* GetUMat(u32 i) { return &lbl_804BE4AC.data[i % lbl_804BE4AC.count]; }
 
-ValueNode* fn_802B59CC(void) { return lbl_8055F9E8; }
+ValueNode* GetUMatGlobalParams(void) { return gUMatGlobalParams; }
 
 }  // extern "C"

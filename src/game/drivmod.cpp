@@ -13,10 +13,10 @@
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
-int fn_801E2CCC(u8* skel, const char* name, u8** bone);
-void fn_802E30C8(const char* fmt, ...);
-void fn_801E323C(u8* p);
-void fn_801C1C7C(u8* p);
+int FindJointMatrixByName(u8* skel, const char* name, u8** bone);
+void DebugPrint(const char* fmt, ...);
+void FreeJoint(u8* p);
+void DeletePSysObj(u8* p);
 void fn_801E598C(u8* p);
 void mrModelUnload(u8* p);
 }
@@ -32,18 +32,18 @@ struct ZeroPos : ValVec3 {
     }
 };
 
-extern const char* lbl_8055ECA8;
+extern const char* gDriverModelName;
 
 ModuleTag lbl_8055ECA0;
-const char* lbl_8055ECA8;
+const char* gDriverModelName;
 ZeroPos lbl_804888A8;
 
 extern "C" {
 
-f32* fn_801FFB08(u8* skel, const char* name) {
+f32* GetDriverHelperPos(u8* skel, const char* name) {
     u8* bone;
-    if (!fn_801E2CCC(skel, name, &bone)) {
-        fn_802E30C8("drivmod: can't find helper %s in %s", name, lbl_8055ECA8);
+    if (!FindJointMatrixByName(skel, name, &bone)) {
+        DebugPrint("drivmod: can't find helper %s in %s", name, gDriverModelName);
         return &lbl_804888A8.x;
     }
     return &((PlainValMatrix*)bone)->origin.x;
@@ -108,17 +108,17 @@ struct DriverModel {
 extern "C" {
 void* memset(void* p, int c, size_t n);
 double atan2(double y, double x);
-int fn_801E320C(u8* skel, const char* name);
-u8* fn_801E3004(u8* skel, const char* name, int a);
-u8* fn_801E31D8(u8* node, const char* name, int a);
-s32 fn_802C6FC0(const char* name, int a, int b);
-u8* fn_801E592C(s32 model);
+int ModelHasJoint(u8* skel, const char* name);
+u8* CreateJoint(u8* skel, const char* name, int a);
+u8* CreateChildJoint(u8* node, const char* name, int a);
+s32 mrModelLoad(const char* name, int a, int b);
+u8* GetModelBoneSet(s32 model);
 void CopyBoneSet(u8* skel, DBone* out, int* n);
 void fn_801E3488(ValVec3* out, u8* helper);
-void fn_801E33E4(PlainValMatrix* out, u8* helper);
+void GetJointMatrix(PlainValMatrix* out, u8* helper);
 void fn_802E317C(const char* fmt, ...);
-u8* fn_801C1BA4(int nPart, int nStick, int nAnchor);
-void fn_801C1CBC(u8* sys, int nv, const DVertDesc* v, int ne, const DEdgeDesc* e, int np, const DPinDesc* p);
+u8* CreatePSysObj(int nPart, int nStick, int nAnchor);
+void InitPSys(u8* sys, int nv, const DVertDesc* v, int ne, const DEdgeDesc* e, int np, const DPinDesc* p);
 }
 void* operator new(size_t size, const char* name);
 
@@ -167,21 +167,21 @@ static inline f32 LerpR(const f32& a, const f32& b, f32 t) { return a + t * (b -
 static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t) {
     out->Set(LerpR(a.x, b.x, t), LerpR(a.y, b.y, t), LerpR(a.z, b.z, t));
 }
-DriverModel* fn_801FFB74(const char* name, u8* skel, u8* opt) {
-    lbl_8055ECA8 = name;
-    if (!fn_801E320C(skel, "butt")) {
-        fn_802E30C8("drivmod: %s has no butt!", name);
+DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
+    gDriverModelName = name;
+    if (!ModelHasJoint(skel, "butt")) {
+        DebugPrint("drivmod: %s has no butt!", name);
         return 0;
     }
     DriverModel* d = new ("drivrmod") DriverModel;
     memset(d, 0, sizeof(DriverModel));
     d->active = 1;
-    d->wheel = fn_801E3004(skel, "wheel", -1);
-    d->lhand = fn_801E31D8(d->wheel, "Lhand", -1);
-    d->rhand = fn_801E31D8(d->wheel, "Rhand", -1);
-    d->hand = fn_801E3004(skel, "hand", -1);
-    d->model = fn_802C6FC0("driver01.mod", 0, 0);
-    d->skel = fn_801E592C(d->model);
+    d->wheel = CreateJoint(skel, "wheel", -1);
+    d->lhand = CreateChildJoint(d->wheel, "Lhand", -1);
+    d->rhand = CreateChildJoint(d->wheel, "Rhand", -1);
+    d->hand = CreateJoint(skel, "hand", -1);
+    d->model = mrModelLoad("driver01.mod", 0, 0);
+    d->skel = GetModelBoneSet(d->model);
     ValVec3 lh;
     fn_801E3488(&lh, d->lhand);
     ValVec3 lfoot;
@@ -198,7 +198,7 @@ DriverModel* fn_801FFB74(const char* name, u8* skel, u8* opt) {
     int n = 32;
     CopyBoneSet(d->skel, bones, &n);
     u8* butt;
-    if (!fn_801E2CCC(skel, "butt", &butt)) {
+    if (!FindJointMatrixByName(skel, "butt", &butt)) {
         fn_802E317C("drivmod: can't get butt helper from %s", name);
     }
     d->butt = ((PlainValMatrix*)butt)->origin;
@@ -259,7 +259,7 @@ DriverModel* fn_801FFB74(const char* name, u8* skel, u8* opt) {
     d->body.origin.y = d->body.origin.y + off.y;
     d->body.origin.z = d->body.origin.z + off.z;
     d->rest = d->body;
-    fn_801E33E4(&d->wheelMtx, d->wheel);
+    GetJointMatrix(&d->wheelMtx, d->wheel);
     DVertDesc verts[7] = {
         DVertDesc(lhip, 1.0f, 1.0f),
         DVertDesc(lknee, 1.0f, 1.0f),
@@ -276,8 +276,8 @@ DriverModel* fn_801FFB74(const char* name, u8* skel, u8* opt) {
     DPinDesc pins[5] = {
         {0, &d->rest, 0}, {2, &d->wheelMtx, &lh}, {3, &d->rest, 0}, {5, &d->wheelMtx, &rh}, {6, &d->body, 0},
     };
-    u8* sys = fn_801C1BA4(7, 6, 5);
-    fn_801C1CBC(sys, 7, verts, 6, edges, 5, pins);
+    u8* sys = CreatePSysObj(7, 6, 5);
+    InitPSys(sys, 7, verts, 6, edges, 5, pins);
     d->sys = sys;
     d->fC4 = 0.0f;
     d->fCC = 0.0f;
@@ -285,31 +285,31 @@ DriverModel* fn_801FFB74(const char* name, u8* skel, u8* opt) {
     return d;
 }
 
-// The upper-body driver (skeletons with a "neck" and no "butt"; others use fn_801FFB74): shoulders, hands and the
+// The upper-body driver (skeletons with a "neck" and no "butt"; others use CreateFullBodyDriverModel): shoulders, hands and the
 // points between them make the 7-point ragdoll.
-DriverModel* fn_802002D4(const char* name, u8* skel, u8* opt) {
-    lbl_8055ECA8 = name;
-    if (fn_801E320C(skel, "butt")) {
-        return fn_801FFB74(name, skel, opt);
+DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
+    gDriverModelName = name;
+    if (ModelHasJoint(skel, "butt")) {
+        return CreateFullBodyDriverModel(name, skel, opt);
     }
-    if (!fn_801E320C(skel, "neck")) {
+    if (!ModelHasJoint(skel, "neck")) {
         return 0;
     }
     DriverModel* d = new ("drivrmod") DriverModel;
     memset(d, 0, sizeof(DriverModel));
-    d->wheel = fn_801E3004(skel, "wheel", -1);
-    d->lhand = fn_801E31D8(d->wheel, "Lhand", -1);
-    d->rhand = fn_801E31D8(d->wheel, "Rhand", -1);
-    d->hand = fn_801E3004(skel, "hand", -1);
-    d->model = fn_802C6FC0("driver01.mod", 0, 0);
-    d->skel = fn_801E592C(d->model);
-    ValVec3 ls = *(ValVec3*)fn_801FFB08(skel, "lshoulder");
+    d->wheel = CreateJoint(skel, "wheel", -1);
+    d->lhand = CreateChildJoint(d->wheel, "Lhand", -1);
+    d->rhand = CreateChildJoint(d->wheel, "Rhand", -1);
+    d->hand = CreateJoint(skel, "hand", -1);
+    d->model = mrModelLoad("driver01.mod", 0, 0);
+    d->skel = GetModelBoneSet(d->model);
+    ValVec3 ls = *(ValVec3*)GetDriverHelperPos(skel, "lshoulder");
     ValVec3 lh;
     fn_801E3488(&lh, d->lhand);
     ValVec3 lmid;
     MidPoint(&lmid, &lh, &ls);
     lmid.y -= 0.2032f;
-    ValVec3 rs = *(ValVec3*)fn_801FFB08(skel, "rshoulder");
+    ValVec3 rs = *(ValVec3*)GetDriverHelperPos(skel, "rshoulder");
     ValVec3 rh;
     fn_801E3488(&rh, d->rhand);
     ValVec3 rmid;
@@ -343,7 +343,7 @@ DriverModel* fn_802002D4(const char* name, u8* skel, u8* opt) {
     d->body.origin.y = d->body.origin.y + off.y;
     d->body.origin.z = d->body.origin.z + off.z;
     d->rest = d->body;
-    fn_801E33E4(&d->wheelMtx, d->wheel);
+    GetJointMatrix(&d->wheelMtx, d->wheel);
     DVertDesc verts[7] = {
         DVertDesc(ls, 1.0f, 1.0f),
         DVertDesc(lmid, 1.0f, 1.0f),
@@ -360,8 +360,8 @@ DriverModel* fn_802002D4(const char* name, u8* skel, u8* opt) {
     DPinDesc pins[5] = {
         {0, &d->rest, 0}, {2, &d->wheelMtx, 0}, {3, &d->rest, 0}, {5, &d->wheelMtx, 0}, {6, &d->body, 0},
     };
-    u8* sys = fn_801C1BA4(7, 6, 5);
-    fn_801C1CBC(sys, 7, verts, 6, edges, 5, pins);
+    u8* sys = CreatePSysObj(7, 6, 5);
+    InitPSys(sys, 7, verts, 6, edges, 5, pins);
     d->sys = sys;
     d->fC4 = 0.0f;
     d->fCC = 0.0f;
@@ -369,13 +369,13 @@ DriverModel* fn_802002D4(const char* name, u8* skel, u8* opt) {
     return d;
 }
 
-void fn_8020095C(u8* p) {
+void FreeDriverModel(u8* p) {
     if (p) {
-        fn_801E323C(((DriverModel*)p)->wheel);
-        fn_801E323C(((DriverModel*)p)->lhand);
-        fn_801E323C(((DriverModel*)p)->rhand);
-        fn_801E323C(((DriverModel*)p)->hand);
-        fn_801C1C7C(((DriverModel*)p)->sys);
+        FreeJoint(((DriverModel*)p)->wheel);
+        FreeJoint(((DriverModel*)p)->lhand);
+        FreeJoint(((DriverModel*)p)->rhand);
+        FreeJoint(((DriverModel*)p)->hand);
+        DeletePSysObj(((DriverModel*)p)->sys);
         fn_801E598C(((DriverModel*)p)->skel);
         mrModelUnload((u8*)((DriverModel*)p)->model);
         operator delete(p);
@@ -503,7 +503,7 @@ static inline void AxisAngleRows(BRot& r, f32 az, f32 ay, f32 ax, f32 a) {
     r.rz.y = az * (t * ay) - sn * ax;
     r.rz.z = zDiag;
 }
-void fn_802009CC(BonePose* out, const BVec* pts, const BoneLink* links, int n, const u8* bind, const BonePose* f) {
+void ComputeRiderBonePoses(BonePose* out, const BVec* pts, const BoneLink* links, int n, const u8* bind, const BonePose* f) {
     for (int i = 0; i < n; i++) {
         const BoneLink* p = &links[i];
         BonePose* o = &out[p->index];
@@ -569,7 +569,7 @@ void fn_802009CC(BonePose* out, const BVec* pts, const BoneLink* links, int n, c
 }  // extern "C"
 
 
-// The six rider bones aimed by the ragdoll (fn_802009CC).
+// The six rider bones aimed by the ragdoll (ComputeRiderBonePoses).
 struct RiderLinks {
     BoneLink l[6];
 };
@@ -577,12 +577,12 @@ template <class O, class D> static inline void DmPush(O* o, const D* d, f32 k) {
 
 extern "C" {
 extern const RiderLinks lbl_802F9D00;
-void fn_801E353C(u8* helper, f32 angle);
-void fn_801E34E4(u8* helper, PlainValMatrix* m);
-void fn_801E3284(PlainValMatrix* out, u8* helper, const PlainValMatrix* frame);
-void fn_801C2694(u8* sys, BVec* pts, int* n, const BVec* g, const BVec* up, const BVec* a, const BVec* b);
+void SetJointRotationZ(u8* helper, f32 angle);
+void DrawJointModel(u8* helper, PlainValMatrix* m);
+void ComputeJointWorldMatrix(PlainValMatrix* out, u8* helper, const PlainValMatrix* frame);
+void StepPSysAndGetPoints(u8* sys, BVec* pts, int* n, const BVec* g, const BVec* up, const BVec* a, const BVec* b);
 s32 UpdateBoneTransforms(u8* skel, BonePose* bones, int n, int x);
-void fn_802C70AC(s32 model, const PlainValMatrix* m, s32 a, int b);
+void DrawModelMasked(s32 model, const PlainValMatrix* m, s32 a, int b);
 
 // Name unproven.
 static inline f32 DriverOriginX(f32 offset, f32 origin) {
@@ -675,8 +675,8 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
         d->fC8 = oldx;
     }
     f32 lock = 1.0471976f;  // pi/3; a local, so the negation stays at run time (retail pools +pi/3 only)
-    fn_801E353C(d->wheel, -lock * ((CarDrawState*)car)->f3C);
-    fn_801E34E4(d->wheel, &m);
+    SetJointRotationZ(d->wheel, -lock * ((CarDrawState*)car)->f3C);
+    DrawJointModel(d->wheel, &m);
     cnt = 32;
     d->body = m;
     MulVec(&off, &d->butt, &d->body);
@@ -704,7 +704,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     PlainValMatrix& rest = d->rest;
     MulM(&rest.basis[0].x, &body.basis[0].x, &rot.rx.x);
     d->rest.origin = d->body.origin;
-    fn_801E3284(&d->wheelMtx, d->wheel, &m);
+    ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
@@ -717,7 +717,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     g.x = 0.0f;
     g.y = -1000.0f;
     g.z = 0.0f;
-    fn_801C2694(d->sys, pts, &cnt, &g, &up, &b, &a);
+    StepPSysAndGetPoints(d->sys, pts, &cnt, &g, &up, &b, &a);
     n = 32;
     CopyBoneSet(d->skel, bones, &n);
     // Retail builds this pose and never reads it (its user was stripped): the compiler splits it into one home
@@ -752,7 +752,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     Mat3FromEuler((Mat3*)&tilt, (Vec3*)&e1);
     Mat3Mul((Mat3*)&pose[3].rot, (Mat3*)&tilt, (Mat3*)&pose[3].rot);
     links = lbl_802F9D00;
-    fn_802009CC(pose, pts, links.l, 6, (u8*)bones, (BonePose*)&m);
+    ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, (BonePose*)&m);
     DmPush((ValVec3*)&pose[9].pos, &pose[8].rot.rx, 0.0762f);
     DmPush((ValVec3*)&pose[6].pos, &pose[5].rot.rx, 0.0762f);
     e2.x = d->yaw;
@@ -769,7 +769,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     s32 r = UpdateBoneTransforms(d->skel, pose, n, 0);
     m2 = m;
     OffsetOrigin(&m2, (const ValVec3*)&root);
-    fn_802C70AC(d->model, &m2, r, -1);
+    DrawModelMasked(d->model, &m2, r, -1);
 }
 
 }  // extern "C"

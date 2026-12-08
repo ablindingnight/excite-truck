@@ -8,12 +8,12 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void fn_80176948(const char* name, s32* offset);  // find an animation slot
-void* fn_802C6FC0(const char* name, int a, int b);  // load a model
+void PhysicsAddMessage(const char* name, s32* offset);  // find an animation slot
+void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);
 void fn_802C744C(void* model, const void* frame);
-void fn_802C70AC(s32 sprite, const void* frame, s32 tex, s32 size);
-void fn_802DAC54(void);
+void DrawModelMasked(s32 sprite, const void* frame, s32 tex, s32 size);
+void MarkBoneMgrDirty(void);
 s32 fn_802C7A40(int a, void* buf, int size, int b, const void* src, int c);
 }
 
@@ -21,7 +21,7 @@ extern const s16 lbl_80562E28;  // no flags
 extern u8 lbl_80488228[];
 
 // Camera: vecmatrix.h's VecMatrix.
-extern "C" VecMatrix* fn_802C86DC(void);
+extern "C" VecMatrix* GetCameraMatrix(void);
 
 #include "game/animslot.h"
 
@@ -106,7 +106,7 @@ AnimObj::AnimObj(void) {
     flags = lbl_80562E28;
 }
 
-void AnimObj::Bind(const char* name) { fn_80176948(name, &offset); }
+void AnimObj::Bind(const char* name) { PhysicsAddMessage(name, &offset); }
 
 void AnimObj::Update(u8* data) { Set((const AnimSlot*)(data + offset)); }
 
@@ -118,7 +118,7 @@ void AnimObj::Set(const AnimSlot* s) {
 s16 AnimObj::Flags(void) { return flags; }
 
 AnimModel::AnimModel(const char* name, const char* model) {
-    this->model = fn_802C6FC0(model, 0, 0);
+    this->model = mrModelLoad(model, 0, 0);
     Bind(name);
 }
 
@@ -140,13 +140,13 @@ void AnimPoint::Draw(void) {
     if (point.color == 0) {
         tex = 0;
     } else {
-        fn_802DAC54();
+        MarkBoneMgrDirty();
         u32 src[2];
         src[0] = point.color;
         src[1] = 0xFFFFFF00;
         tex = fn_802C7A40(1, lbl_80488228, 0x50, 1, src, 2);
     }
-    fn_802C70AC(point.sprite, &frame, tex, point.size);
+    DrawModelMasked(point.sprite, &frame, tex, point.size);
 }
 
 void AnimPoint::Set(const AnimSlot* s) {
@@ -159,7 +159,7 @@ AnimPoint::~AnimPoint(void) {}
 void AnimObj::vf1C(void) {}
 
 f32 AnimObj::Depth(void) {
-    VecMatrix* c = fn_802C86DC();
+    VecMatrix* c = GetCameraMatrix();
     Vec d;
     d.x = frame.origin.x - c->origin.x;
     d.y = frame.origin.y - c->origin.y;

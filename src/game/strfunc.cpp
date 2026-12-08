@@ -12,7 +12,7 @@ ModuleTag lbl_8055E090;
 
 extern "C" {
 
-void fn_801345D8(char* buf, int size, const char* fmt, ...) {
+void SafeSprintf(char* buf, int size, const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
     int n = vsprintf(buf, fmt, args);
@@ -22,7 +22,7 @@ void fn_801345D8(char* buf, int size, const char* fmt, ...) {
     buf[size - 1] = 0;
 }
 
-void fn_801346B4(char* dst, int size, const char* src) {
+void CopyWithUnderscores(char* dst, int size, const char* src) {
     int i;
     for (i = 0; i < size && src[i]; i++) {
         dst[i] = src[i] == ' ' ? '_' : src[i];

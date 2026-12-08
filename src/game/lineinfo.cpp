@@ -8,11 +8,11 @@ extern "C" {
 char* strchr(const char* s, int c);
 char* strrchr(const char* s, int c);
 int strcmp(const char* a, const char* b);
-void fn_802E30C8(const char* fmt, ...);  // debug print
-void fn_80128658(void* p);               // MemFree
+void DebugPrint(const char* fmt, ...);  // debug print
+void MemFreeType1(void* p);               // MemFree
 ValueTable* fn_80131810(const char* name);
-void fn_80131818(ValueTable* t);
-ValueNode* fn_8013184C(void);  // empty value node
+void FreeValueTable(ValueTable* t);
+ValueNode* GetEmptyValueNode(void);  // empty value node
 }
 
 void* operator new(size_t size, const char* tag);
@@ -38,7 +38,7 @@ struct LineCache {
 static inline bool StrEq(const char* a, const char* b) { return strcmp(a, b) == 0; }
 
 ModuleTag lbl_8055E178;
-LineCache lbl_8042F8C8;
+LineCache gLineInfoCache;
 
 extern "C" {
 
@@ -110,7 +110,7 @@ void fn_8013BFE4(LineInfo* li) {}
 }  // extern "C"
 
 static inline LineCacheEntry* CacheAdd(LineInfo* li, Name64 n) {
-    LineCacheEntry* e = &lbl_8042F8C8.e[lbl_8042F8C8.count++];
+    LineCacheEntry* e = &gLineInfoCache.e[gLineInfoCache.count++];
     e->info = li;
     e->name = n;
     e->refs = 0;
@@ -131,12 +131,12 @@ static inline LineInfo* LoadCached(LineCacheEntry* found, Name64& name) {
             char* key = ExtractFilenameFromPath(buf, 0x80, name.s);
             ValueNode* n = t->HasChild(key) ? t->FindChild(key) : 0;
             if (n) {
-                fn_802E30C8("lineinfo: using table %s", key);
+                DebugPrint("lineinfo: using table %s", key);
             } else {
-                n = fn_8013184C();
+                n = GetEmptyValueNode();
             }
             li = CreateLineInfo(n, name.s);
-            fn_80131818(t);
+            FreeValueTable(t);
         }
         if (!li) {
             li = CreateLineInfoStruct(name.s);
@@ -156,7 +156,7 @@ static inline LineInfo* LoadCached(LineCacheEntry* found, Name64& name) {
     return 0;
 }
 
-LineInfo* fn_8013BFE8(const char* full) {
+LineInfo* GetLineInfoByName(const char* full) {
     int n;
     int i;
     Name64 name;
@@ -164,11 +164,11 @@ LineInfo* fn_8013BFE8(const char* full) {
     ValueTable* t;
     LineInfo* li;
     SafeStrCopy(name.s, full, 64);
-    n = lbl_8042F8C8.count;
+    n = gLineInfoCache.count;
     found = 0;
     for (i = 0; i < n; i++) {
-        if (StrEq(name.s, lbl_8042F8C8.e[i].name.s)) {
-            found = &lbl_8042F8C8.e[i];
+        if (StrEq(name.s, gLineInfoCache.e[i].name.s)) {
+            found = &gLineInfoCache.e[i];
             break;
         }
     }
@@ -177,14 +177,14 @@ LineInfo* fn_8013BFE8(const char* full) {
 
 static inline void ReleaseLine(LineInfo* li) {
     int i;
-    for (i = 0; i < lbl_8042F8C8.count; i++) {
-        if (lbl_8042F8C8.e[i].info == li) {
-            if (--lbl_8042F8C8.e[i].refs == 0) {
+    for (i = 0; i < gLineInfoCache.count; i++) {
+        if (gLineInfoCache.e[i].info == li) {
+            if (--gLineInfoCache.e[i].refs == 0) {
                 if (li->extra) {
-                    fn_80128658(li->extra);
+                    MemFreeType1(li->extra);
                 }
                 delete li;
-                lbl_8042F8C8.e[i] = lbl_8042F8C8.e[--lbl_8042F8C8.count];
+                gLineInfoCache.e[i] = gLineInfoCache.e[--gLineInfoCache.count];
             }
             return;
         }

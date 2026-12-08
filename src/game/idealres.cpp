@@ -11,11 +11,11 @@
 
 extern "C" {
 double sqrt(double x);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void* fn_8012C370(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
+void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
 int fn_8012C4D8(void* p);
-void* fn_8013BFE8(const char* name);
+void* GetLineInfoByName(const char* name);
 void fn_8013C428(void* p);
 }
 
@@ -94,12 +94,12 @@ void SwapIdealPointData(IdealPoint* p, IdealLineRes* res) {
 
 void fn_80137F2C(void* p) {}
 
-void fn_80137F30(ResExt* e) {
+void SwapResExtHeader(ResExt* e) {
     SwapWord(&e->data[0]);
     SwapWord(&e->data[1]);
 }
 
-void fn_80137F74(u32* v) {
+void SwapThreeWords(u32* v) {
     SwapWord(&v[0]);
     SwapWord(&v[1]);
     SwapWord(&v[2]);
@@ -150,10 +150,10 @@ void ProcessResourceExtension(ResExt* e) {
     SwapWord(&e->type);
     switch (e->type) {
     case 0:
-        fn_80137F30(e);
+        SwapResExtHeader(e);
         break;
     case 1:
-        fn_80137F74(e->data);
+        SwapThreeWords(e->data);
         break;
     case 2:
         ProcessResourceData(e);
@@ -169,7 +169,7 @@ void ProcessResourceExtension(ResExt* e) {
 
 void fn_80138434(void* p);
 
-void fn_801381B4(IdealLineRes* res) {
+void SwapIdealLineRes(IdealLineRes* res) {
     int i;
     int t;
     bool found;
@@ -229,7 +229,7 @@ IdealPoint* FindHighestIdealPoint(IdealPoint* start) {
     return best;
 }
 
-IdealPoint* fn_8013846C(IdealPoint* start) {
+IdealPoint* FindLowestIdealPoint(IdealPoint* start) {
     IdealPoint* p = start->next;
     IdealPoint* best = start;
     for (; p != start; p = p->next) {
@@ -253,7 +253,7 @@ void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
         p->ilpos = f.il.seg->ilpos;
         p = p->next;
     } while (p != line->points);
-    lo = fn_8013846C(FindHighestIdealPoint(p));
+    lo = FindLowestIdealPoint(FindHighestIdealPoint(p));
     lo->ilpos = 0;
     p = lo;
     mx = 0;
@@ -264,12 +264,12 @@ void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
     } while (p != lo);
 }
 
-void fn_80138958(IdealLineRes* res, f32* v);
+void ApplyIdealLineOffset(IdealLineRes* res, f32* v);
 
-void fn_80138594(IdealLineRes* res) {
+void ProcessTypeOneExtensions(IdealLineRes* res) {
     for (ResExt* e = res->ext; e; e = e->next) {
         if (e->type == 1) {
-            fn_80138958(res, (f32*)e->data);
+            ApplyIdealLineOffset(res, (f32*)e->data);
         }
     }
 }
@@ -304,7 +304,7 @@ static inline f32 NextDist(const IdealPoint* q) {
     return sqrt(d.x * d.x + d.y * d.y);
 }
 
-int fn_801386D0(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
+int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
     IdealPoint* p;
     f32 t = 0.0f;
     int fail = 0;
@@ -367,14 +367,14 @@ int fn_801388F4(IdealPoint* p) {
     return Dot4(d.x, d.y, p->next->dir.x, p->next->dir.y) < 0.0f ? TRUE_ : FALSE_;
 }
 
-void fn_80138958(IdealLineRes* res, f32* v) { fn_801386D0(res, v[0], v[1], v[2]); }
+void ApplyIdealLineOffset(IdealLineRes* res, f32* v) { OffsetIdealLine(res, v[0], v[1], v[2]); }
 
 IdealLineRes* LoadIdealLineResource(const char* name) {
     u32 version;
     s32 size;
     bool swap;
     bool first;
-    IdealLineRes* r = (IdealLineRes*)fn_8012C370(name, 'ILIN', &version, &size, &first, &swap);
+    IdealLineRes* r = (IdealLineRes*)ResourceGet(name, 'ILIN', &version, &size, &first, &swap);
     if (r) {
         int ok = 0;
         if (size) {
@@ -387,17 +387,17 @@ IdealLineRes* LoadIdealLineResource(const char* name) {
                 }
                 if (seg == sizeof(IdealPoint) && res == 0x30) {
                     if (swap) {
-                        fn_801381B4(r);
-                        fn_80138594(r);
+                        SwapIdealLineRes(r);
+                        ProcessTypeOneExtensions(r);
                     }
-                    r->blips = fn_8013BFE8(name);
+                    r->blips = GetLineInfoByName(name);
                     ok = 1;
                 } else {
-                    fn_802E30C8("ideal: IdealLineRes has mismatched sizes ilseg:(%x vs %x) res:(%x vs %x) (f%d)",
+                    DebugPrint("ideal: IdealLineRes has mismatched sizes ilseg:(%x vs %x) res:(%x vs %x) (f%d)",
                                 seg, sizeof(IdealPoint), res, 0x30, swap);
                 }
             } else {
-                fn_802E30C8("ideal: bad IdealLineRes version (%d != %d)", version, 30);
+                DebugPrint("ideal: bad IdealLineRes version (%d != %d)", version, 30);
             }
         }
         if (!ok) {
@@ -414,7 +414,7 @@ void FreeIdealLineResources(IdealLineRes** pr) {
     *pr = 0;
 }
 
-ResExt* fn_80138B1C(IdealLineRes* res) {
+ResExt* FindIdealLineExtType0(IdealLineRes* res) {
     ResExt* r = 0;
     ResExt* e;
     for (e = res->ext; e; e = e->next) {

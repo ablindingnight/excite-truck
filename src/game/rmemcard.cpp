@@ -27,23 +27,23 @@ extern char kCreateStart[];
 
 extern "C" {
 void* memcpy(void* dst, const void* src, size_t n);
-void fn_802E30C8(const char* fmt, ...);
+void DebugPrint(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal
-s32 fn_802E2C20(void);                   // milliseconds
-void fn_802E2E38(int a);
-void fn_802E2E0C(int (*cb)(int, int), const char* name);
-const char* fn_80131234(const char* key);  // localized text
+s32 GetMilliseconds(void);                   // milliseconds
+void ResetSystem(int a);
+void RegisterResetCallback(int (*cb)(int, int), const char* name);
+const char* GetLocalizedString(const char* key);  // localized text
 void fn_80127464(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
-void fn_801282EC(int a);
-void fn_801282F4(void);
-void fn_802E6B50(void);
+void SetMemAlignment(int a);
+void UseMem2ForNextAlloc(void);
+void ResetMemCardChunks(void);
 void fn_802E6B94(void);
 void fn_8012C4D8(void* p);
-void fn_8012E81C(const char* name);
-void* fn_8012C370(const char* name, u32 type, void* a, s32* size, int b, int c);
-int fn_802ECC10(void);
+void WaitForResourceSet(const char* name);
+void* ResourceGet(const char* name, u32 type, void* a, s32* size, int b, int c);
+int IsHomeButtonActive(void);
 
 s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, void (*cb)(s32, void*), void* block);
 }
@@ -88,7 +88,7 @@ struct Writer {
 };
 
 struct SaveTask {
-    SaveTask(void) {  // run by the unit's static initializer for lbl_80507288
+    SaveTask(void) {  // run by the unit's static initializer for gMemcardSaveTask
         state = 0;
         w.state = 1;
     }
@@ -102,13 +102,13 @@ struct SaveTask {
     u8 pad370[8];
 };
 
-const char* lbl_8034DA08[] = {
+const char* gMemcardSavingText[] = {
     "Saving...",
     "Do not turn off your console or press the POWER Button!",
     0,
 };
 
-Dialog lbl_8034DB28[8] = {
+Dialog gMemcardDialogs[8] = {
     {"", "NAND:NOSAVING", "mc_savefile.lyt", 0, 0, 2, {{"NAND:YES", 1}, {"NAND:CANCEL", 0}}},
     {"", "NAND:CORRUPTED", 0, 0, 0, 2, {{"NAND:CONTINUE_NOLOAD", 0}, {"NAND:DELETE_FILE", 1}}},
     {"", "NAND:SYS_INSSPACE", 0, 0, 0, 2, {{"NAND:CONTINUE_NOSAVE", 0}, {"NAND:RETURN_TO_MENU", 1}}},
@@ -120,14 +120,14 @@ Dialog lbl_8034DB28[8] = {
 };
 
 ModuleTag lbl_80560018;
-u8* lbl_80560020;       // async buffer
+u8* gMemcardAsyncBuffer;       // async buffer
 DialogHost* lbl_80560024;
 u8 lbl_80560028;
 s32 lbl_8056002C;       // dialog nesting
 const char* lbl_80560030;  // file name
 u8 lbl_80560034;        // saving disabled
 u8 lbl_80560035;
-SaveTask lbl_80507288;
+SaveTask gMemcardSaveTask;
 
 // Keeps the file name for the delete dialog while a read is in progress.
 struct FileNameGuard {
@@ -148,26 +148,26 @@ static inline void StrCopyN(char* d, const char* s, int n) {
 
 extern "C" {
 
-void fn_802E9010(void);
-int fn_802E95E0(const char* what, void (*poll)(void));
+void ProcessSaveTask(void);
+int BlockOnSaveTask(const char* what, void (*poll)(void));
 
-void fn_802E86D4(void) {
+void OpenNandDialogHost(void) {
     lbl_80560024->Open();
     lbl_80560028 = 1;
 }
 
-void fn_802E870C(void) {
+void CloseNandDialogHost(void) {
     lbl_80560024->Close();
     lbl_80560028 = 0;
 }
 
-int fn_802E8744(const Dialog* d) {
+int RunTranslatedNandDialog(const Dialog* d) {
     Dialog c = *d;
-    c.text = fn_80131234(c.text);
+    c.text = GetLocalizedString(c.text);
     Dialog* p = &c;
     for (int i = 0; i < 4; i++) {
         if (d->btn[0].label) {
-            p->btn[0].label = fn_80131234(d->btn[0].label);
+            p->btn[0].label = GetLocalizedString(d->btn[0].label);
         }
         d = (const Dialog*)((const u8*)d + 8);
         p = (Dialog*)((u8*)p + 8);
@@ -175,37 +175,37 @@ int fn_802E8744(const Dialog* d) {
     return lbl_80560024->Run(&c);
 }
 
-void fn_802E8838(void) { fn_80127464(); }
+void MemCardEndCallback(void) { fn_80127464(); }
 
-void fn_802E883C(void) {
+void AcquireNandDialogHost(void) {
     if (lbl_8056002C == 0) {
-        fn_802E86D4();
+        OpenNandDialogHost();
     }
     lbl_8056002C++;
 }
 
 void fn_802E8874(void) {
     if (--lbl_8056002C == 0) {
-        fn_802E870C();
+        CloseNandDialogHost();
     }
 }
 
-int fn_802E888C(int which) {
-    fn_802E883C();
-    int r = fn_802E8744(&lbl_8034DB28[which]);
+int ShowNandDialog(int which) {
+    AcquireNandDialogHost();
+    int r = RunTranslatedNandDialog(&gMemcardDialogs[which]);
     fn_802E8874();
     return r;
 }
 
 int fn_802E88D8(void) {
-    if (fn_802E888C(0)) {
+    if (ShowNandDialog(0)) {
         lbl_80560034 = 1;
         return 1;
     }
     return 0;
 }
 
-void fn_802E8918(void) { fn_802E2E38(1); }
+void ReturnToWiiMenu(void) { ResetSystem(1); }
 
 void ValidateMemoryCardSpace(s32 size) {
     u32 answer = 0;
@@ -213,25 +213,25 @@ void ValidateMemoryCardSpace(s32 size) {
     if (r == 0) {
     retry:
         if (answer & 1) {
-            fn_802E30C8("rmemcard: exceeded maximum file size in home dir");
+            DebugPrint("rmemcard: exceeded maximum file size in home dir");
         }
         if (answer & 2) {
-            fn_802E30C8("rmemcard: exceeded maximum files/directories in home dir");
+            DebugPrint("rmemcard: exceeded maximum files/directories in home dir");
         }
         if (answer & 0xF) {
             int which = 3;
             if (answer & 5) {
                 which = 2;
             }
-            if (fn_802E888C(which)) {
-                fn_802E8918();
+            if (ShowNandDialog(which)) {
+                ReturnToWiiMenu();
                 return;
             }
             if (!fn_802E88D8()) {
                 goto retry;
             }
         } else {
-            if (fn_802E888C(7)) {
+            if (ShowNandDialog(7)) {
                 return;
             }
             if (!fn_802E88D8()) {
@@ -239,7 +239,7 @@ void ValidateMemoryCardSpace(s32 size) {
             }
         }
     } else {
-        fn_802E30C8("rmemcard: NANDCheck returns %d", r);
+        DebugPrint("rmemcard: NANDCheck returns %d", r);
     }
 }
 
@@ -251,17 +251,17 @@ int test_banner_ok(void) {
         u32 len = 0;
         if (NANDGetLength((NANDFileInfo*)file, (u32*)&len) == 0) {
             if (len == 0xF0A0) {
-                fn_802E30C8("rmemcard: test_banner_ok: banner is ok");
+                DebugPrint("rmemcard: test_banner_ok: banner is ok");
                 ok = 1;
             } else {
-                fn_802E30C8("rmemcard: test_banner_ok: banner wrong length (%d != %d)", len, 0xF0A0);
+                DebugPrint("rmemcard: test_banner_ok: banner wrong length (%d != %d)", len, 0xF0A0);
             }
         } else {
-            fn_802E30C8("rmemcard: test_banner_ok: banner length cannot be read.");
+            DebugPrint("rmemcard: test_banner_ok: banner length cannot be read.");
         }
         NANDClose((NANDFileInfo*)file);
     } else {
-        fn_802E30C8("rmemcard: test_banner_ok: can't open banner (%d)", r);
+        DebugPrint("rmemcard: test_banner_ok: can't open banner (%d)", r);
     }
     return ok;
 }
@@ -277,26 +277,26 @@ int ValidateNANDFile(const char* name) {
 }
 
 void DeleteSaveFile(const char* name) {
-    fn_802E30C8("rmemcard: deleting %s", name);
+    DebugPrint("rmemcard: deleting %s", name);
     s32 r = NANDDelete((const char*)name);
     if (r != 0) {
-        fn_802E30C8("rmemcard: NANDDelete returned %d! (%s)", r, name);
+        DebugPrint("rmemcard: NANDDelete returned %d! (%s)", r, name);
     }
 }
 
-void fn_802E8B98(void) {
+void DeleteMemCardFiles(void) {
     if (lbl_80560030) {
         DeleteSaveFile(lbl_80560030);
         DeleteSaveFile("banner.bin");
     } else {
-        fn_802E30C8("rmemcard: g_filename not set for delete file!");
+        DebugPrint("rmemcard: g_filename not set for delete file!");
     }
 }
 
-int fn_802E8BE4(void) {
+int PromptDeleteCorruptSave(void) {
     for (;;) {
-        if (fn_802E888C(1)) {
-            fn_802E8B98();
+        if (ShowNandDialog(1)) {
+            DeleteMemCardFiles();
             return 1;
         }
         if (fn_802E88D8()) {
@@ -305,10 +305,10 @@ int fn_802E8BE4(void) {
     }
 }
 
-void fn_802E8C2C(void) {
+void PromptNandWearCorrupt(void) {
     for (;;) {
-        if (fn_802E888C(4)) {
-            fn_802E8918();
+        if (ShowNandDialog(4)) {
+            ReturnToWiiMenu();
             return;
         }
         if (fn_802E88D8()) {
@@ -319,7 +319,7 @@ void fn_802E8C2C(void) {
 
 int RegisterResetHandler(int phase, int mode) {
     if (phase == 1) {
-        fn_802E95E0("reset hander", fn_802E9010);
+        BlockOnSaveTask("reset hander", ProcessSaveTask);
     }
     return 0;
 }
@@ -329,23 +329,23 @@ void InitializeMemoryCard(void) {
     if (r != 0) {
         fn_802E317C("rmemcard: NANDInit returns %d", r);
     }
-    fn_801282F4();
-    fn_801282EC(0x80);
-    lbl_80560020 = new ("mc_async") u8[0x55730];
-    fn_802E6B50();
-    RegisterBackgroundTask(fn_802E9010, "memcard");
-    fn_802E2E0C(RegisterResetHandler, "NAND");
+    UseMem2ForNextAlloc();
+    SetMemAlignment(0x80);
+    gMemcardAsyncBuffer = new ("mc_async") u8[0x55730];
+    ResetMemCardChunks();
+    RegisterBackgroundTask(ProcessSaveTask, "memcard");
+    RegisterResetCallback(RegisterResetHandler, "NAND");
 }
 
 void EndMemoryCardOperation(void) {
-    fn_802E95E0("MemCardEnd", fn_802E8838);
-    RemoveBackgroundFunction(fn_802E9010);
+    BlockOnSaveTask("MemCardEnd", MemCardEndCallback);
+    RemoveBackgroundFunction(ProcessSaveTask);
     fn_802E6B94();
-    delete[] lbl_80560020;
-    lbl_80560020 = 0;
+    delete[] gMemcardAsyncBuffer;
+    gMemcardAsyncBuffer = 0;
 }
 
-void fn_802E8D7C(DialogHost* h) { lbl_80560024 = h; }
+void SetNandDialogHost(DialogHost* h) { lbl_80560024 = h; }
 
 int fn_802E8D84(void) { return 1; }
 
@@ -358,7 +358,7 @@ extern "C" {
 int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     u8 file[0x8C];
     FileNameGuard guard(name);
-    if (!fn_802E95E0("MemCardReadFile", fn_802E8838)) {
+    if (!BlockOnSaveTask("MemCardReadFile", MemCardEndCallback)) {
         return 0;
     }
     const bool first = lbl_8055D255;
@@ -366,95 +366,95 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     int banner = test_banner_ok();
     int have = ValidateNANDFile(name);
     if (!banner && !have) {
-        fn_802E30C8("rmemcard: new user, missing both banner and memcard");
+        DebugPrint("rmemcard: new user, missing both banner and memcard");
         if (first) {
             ValidateMemoryCardSpace(size);
         }
         return 0;
     }
     if (!banner || !have) {
-        fn_802E30C8("rmemcard: new user, missing either banner or memcard");
-        if (fn_802E8BE4()) {
+        DebugPrint("rmemcard: new user, missing either banner or memcard");
+        if (PromptDeleteCorruptSave()) {
             ValidateMemoryCardSpace(size);
         }
         return 0;
     }
     s32 r = NANDOpen((const char*)name, (NANDFileInfo*)file, (u8)1);
     if (r != 0) {
-        fn_802E30C8("rmemcard: NANDOpen (R) returns %d", r);
+        DebugPrint("rmemcard: NANDOpen (R) returns %d", r);
         if (first) {
             ValidateMemoryCardSpace(size);
         }
         return 0;
     }
     s32 got;
-    if (lbl_80560020) {
+    if (gMemcardAsyncBuffer) {
         if (size > 0x55730) {
             fn_802E317C("memcard: too big for ASYNC_MEMCARD_BYTES (%d > %d)", size, 0x55730);
         }
-        got = NANDRead((NANDFileInfo*)file, (void*)lbl_80560020, (u32)size);
+        got = NANDRead((NANDFileInfo*)file, (void*)gMemcardAsyncBuffer, (u32)size);
         if (got == size) {
-            memcpy(dst, lbl_80560020, size);
+            memcpy(dst, gMemcardAsyncBuffer, size);
         }
     } else {
         got = NANDRead((NANDFileInfo*)file, (void*)dst, (u32)size);
     }
     if (got != size) {
-        fn_802E30C8("rmemcard: NANDRead returns %d", got);
+        DebugPrint("rmemcard: NANDRead returns %d", got);
         NANDClose((NANDFileInfo*)file);
         if (got == -4) {
-            fn_802E8C2C();
-        } else if (fn_802E8BE4()) {
+            PromptNandWearCorrupt();
+        } else if (PromptDeleteCorruptSave()) {
             ValidateMemoryCardSpace(size);
         }
         return 0;
     }
     r = NANDClose((NANDFileInfo*)file);
     if (r != 0) {
-        fn_802E30C8("rmemcard: NANDClose returns %d", r);
+        DebugPrint("rmemcard: NANDClose returns %d", r);
         return 0;
     }
     return 1;
 }
 
 void HandleNANDWriteOperation(Writer* w);
-void fn_802E91D8(Writer* w, const char* name, const void* buf, u32 len);
+void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len);
 int fn_802E91BC(Writer* w);
 int fn_802E91AC(Writer* w);
-void fn_802E9118(SaveTask* t);
-void fn_802E9160(SaveTask* t);
+void FinishSaveTask(SaveTask* t);
+void FailSaveTask(SaveTask* t);
 
-inline void fn_802E9010(void) {
-    HandleNANDWriteOperation(&lbl_80507288.w);
-    SaveTask* t = &lbl_80507288;
-    switch (lbl_80507288.state) {
+inline void ProcessSaveTask(void) {
+    HandleNANDWriteOperation(&gMemcardSaveTask.w);
+    SaveTask* t = &gMemcardSaveTask;
+    switch (gMemcardSaveTask.state) {
     case 2:
-        fn_802E91D8(&t->w, kBannerName, t->banner, t->bannerSize);
-        lbl_80507288.state = 3;
+        StartNandWrite(&t->w, kBannerName, t->banner, t->bannerSize);
+        gMemcardSaveTask.state = 3;
         break;
     case 3:
         if (fn_802E91BC(&t->w)) {
             if (!fn_802E91AC(&t->w)) {
-                fn_802E91D8(&t->w, t->name, t->data, t->size);
-                lbl_80507288.state = 4;
+                StartNandWrite(&t->w, t->name, t->data, t->size);
+                gMemcardSaveTask.state = 4;
             } else {
-                fn_802E9160(t);
+                FailSaveTask(t);
             }
         }
         break;
     case 4:
         if (fn_802E91BC(&t->w)) {
             if (!fn_802E91AC(&t->w)) {
-                fn_802E9118(t);
+                FinishSaveTask(t);
             } else {
-                fn_802E9160(t);
+                FailSaveTask(t);
             }
         }
         break;
     }
 }
 
-inline void fn_802E9118(SaveTask* t) {
+inline void FinishSaveTask(SaveTask* t) {
     fn_8012C4D8(t->banner);
     t->banner = 0;
     t->bannerSize = 0;
@@ -463,7 +463,7 @@ inline void fn_802E9118(SaveTask* t) {
     t->state = 0;
 }
 
-inline void fn_802E9160(SaveTask* t) {
+inline void FailSaveTask(SaveTask* t) {
     fn_8012C4D8(t->banner);
     t->banner = 0;
     t->bannerSize = 0;
@@ -476,7 +476,7 @@ inline int fn_802E91AC(Writer* w) { return w->state == 0; }
 
 inline int fn_802E91BC(Writer* w) { return w->state < 2; }
 
-inline void fn_802E91D8(Writer* w, const char* name, const void* buf, u32 len) {
+inline void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len) {
     w->buf = buf;
     w->len = len;
     StrCopyN(w->name, name, 0x100);
@@ -485,13 +485,13 @@ inline void fn_802E91D8(Writer* w, const char* name, const void* buf, u32 len) {
     w->done = 0;
     w->result = 0;
     w->state = 2;
-    fn_802E30C8(kStartWrite, len, name);
+    DebugPrint(kStartWrite, len, name);
 }
 
 inline void SetWriteResult(s32 result, void* block);
 
 // Starts one NAND call; a refused call ends the write.
-#define NAND_START(call, name, next, closeOnFail)      {                                                         w->done = 0;                                          w->result = 0;                                        s32 r = call;                                         if (r != 0) {                                             fn_802E30C8(kNandFailure, name, r);             w->state = 0;                                         w->err = r;                                           if (closeOnFail) {                                        NANDClose((NANDFileInfo*)w->file);                               }                                                 } else {                                                  w->state = next;                                  }                                                 }
+#define NAND_START(call, name, next, closeOnFail)      {                                                         w->done = 0;                                          w->result = 0;                                        s32 r = call;                                         if (r != 0) {                                             DebugPrint(kNandFailure, name, r);             w->state = 0;                                         w->err = r;                                           if (closeOnFail) {                                        NANDClose((NANDFileInfo*)w->file);                               }                                                 } else {                                                  w->state = next;                                  }                                                 }
 
 inline void HandleNANDWriteOperation(Writer* w) {
     s32 res;
@@ -509,10 +509,10 @@ inline void HandleNANDWriteOperation(Writer* w) {
         } else {
             if (res == -11) {
                 lbl_80560034 = 1;
-                fn_802E888C(5);
+                ShowNandDialog(5);
             }
             res = w->result;
-            fn_802E30C8(kNandFailure, kCreateComplete, res);
+            DebugPrint(kNandFailure, kCreateComplete, res);
             w->err = res;
             w->state = 0;
         }
@@ -525,7 +525,7 @@ inline void HandleNANDWriteOperation(Writer* w) {
         if (res == 0) {
             NAND_START(NANDWriteAsync((NANDFileInfo*)w->file, (const void*)w->buf, (u32)w->len, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kWriteStart, 5, 1);
         } else {
-            fn_802E30C8(kNandFailure, kOpenComplete, res);
+            DebugPrint(kNandFailure, kOpenComplete, res);
             w->err = res;
             w->state = 0;
         }
@@ -538,7 +538,7 @@ inline void HandleNANDWriteOperation(Writer* w) {
         if (res == (s32)w->len) {
             NAND_START(NANDCloseAsync((NANDFileInfo*)w->file, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kCloseStart, 6, 1);
         } else {
-            fn_802E30C8(kNandFailure, kWriteComplete, res);
+            DebugPrint(kNandFailure, kWriteComplete, res);
             w->err = res;
             w->state = 0;
             NANDClose((NANDFileInfo*)w->file);
@@ -551,9 +551,9 @@ inline void HandleNANDWriteOperation(Writer* w) {
         res = w->result;
         if (res == 0) {
             w->state = 1;
-            fn_802E30C8(kWrote, w->len, w->name);
+            DebugPrint(kWrote, w->len, w->name);
         } else {
-            fn_802E30C8(kNandFailure, kCloseComplete, res);
+            DebugPrint(kNandFailure, kCloseComplete, res);
             w->err = res;
             w->state = 0;
             NANDClose((NANDFileInfo*)w->file);
@@ -568,12 +568,12 @@ inline void SetWriteResult(s32 result, void* block) {
     w->done = 1;
 }
 
-int fn_802E95E0(const char* what, void (*poll)(void)) {
-    s32 start = fn_802E2C20();
-    while (lbl_80507288.state >= 2) {
-        s32 now = fn_802E2C20();
+int BlockOnSaveTask(const char* what, void (*poll)(void)) {
+    s32 start = GetMilliseconds();
+    while (gMemcardSaveTask.state >= 2) {
+        s32 now = GetMilliseconds();
         if (now < start || now > (start + 4000)) {
-            fn_802E30C8("rmemcard: (%s) timeout while blocking (%d ms)", what, now - start);
+            DebugPrint("rmemcard: (%s) timeout while blocking (%d ms)", what, now - start);
             return 0;
         }
         poll();
@@ -583,23 +583,23 @@ int fn_802E95E0(const char* what, void (*poll)(void)) {
 
 inline void* LoadBanner(s32* size) {
     u8 tmp[8];
-    fn_8012E81C(kBannerResource);
-    return fn_8012C370(kPackBanner, 'RVBN', tmp, size, 0, 0);
+    WaitForResourceSet(kBannerResource);
+    return ResourceGet(kPackBanner, 'RVBN', tmp, size, 0, 0);
 }
 
 int SaveGameFile(const char* name, const void* data, s32 size) {
-    if (!fn_802E95E0("MemCardWriteFile", fn_802E8838)) {
-        fn_802E30C8("rmemcard: block_for_ready fails on writefile!");
+    if (!BlockOnSaveTask("MemCardWriteFile", MemCardEndCallback)) {
+        DebugPrint("rmemcard: block_for_ready fails on writefile!");
         return 0;
     }
     if (lbl_80560034) {
-        fn_802E30C8("rmemcard: saving has been disabled");
+        DebugPrint("rmemcard: saving has been disabled");
         return 0;
     }
-    memcpy(lbl_80560020, data, size);
-    u8* buf = lbl_80560020;
-    lbl_80507288.state = 2;
-    SaveTask* t = &lbl_80507288;
+    memcpy(gMemcardAsyncBuffer, data, size);
+    u8* buf = gMemcardAsyncBuffer;
+    gMemcardSaveTask.state = 2;
+    SaveTask* t = &gMemcardSaveTask;
     t->banner = LoadBanner(&t->bannerSize);
     t->data = buf;
     t->size = size;
@@ -608,28 +608,28 @@ int SaveGameFile(const char* name, const void* data, s32 size) {
 }
 
 void HandleMemcardAsyncError(void) {
-    if (lbl_80560035 || fn_802ECC10()) {
+    if (lbl_80560035 || IsHomeButtonActive()) {
         return;
     }
-    s32 state = lbl_80507288.state;
+    s32 state = gMemcardSaveTask.state;
     lbl_80560035 = 1;
     if (state == 1) {
-        switch (lbl_80507288.w.err) {
+        switch (gMemcardSaveTask.w.err) {
         case 0:
             break;
         case -9:
-            fn_802E888C(6);
+            ShowNandDialog(6);
             break;
         case -11:
-            fn_802E888C(5);
+            ShowNandDialog(5);
             break;
         default:
-            fn_802E30C8("rmemcard: unhandled async memcard error %d", lbl_80507288.w.err);
+            DebugPrint("rmemcard: unhandled async memcard error %d", gMemcardSaveTask.w.err);
             break;
         }
     }
     lbl_80560035 = 0;
-    lbl_80507288.w.err = 0;
+    gMemcardSaveTask.w.err = 0;
 }
 
 void fn_802E986C(void) {}

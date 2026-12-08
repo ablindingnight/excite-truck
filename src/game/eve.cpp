@@ -13,16 +13,16 @@ char* strstr(const char* s, const char* sub);
 char* strncpy(char* dst, const char* src, size_t n);
 int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E317C(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int fn_801345D8(char* buf, u32 size, const char* fmt, ...);  // snprintf
-ValueTable* fn_80131808(const char* name);
-void fn_80131818(ValueTable* table);
-int fn_8012C33C(const char* name);  // resource exists
+int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+ValueTable* LoadValueTable(const char* name);
+void FreeValueTable(ValueTable* table);
+int ResourceExists(const char* name);  // resource exists
 void LoadCarClassFile(void);
-void fn_8013C8B8(void);
+void FreeCarClassFile(void);
 s32 FindCarClassByChassis(const char* chassis);
-s32 fn_8013C9A4(const char* car_class);
+s32 GetCarClassIdByName(const char* car_class);
 void ClearStringFlags(char* buf, int size);
 void AppendStringToList(char* buf, int size, const char* s);
 }
@@ -92,7 +92,7 @@ struct ValFiles {
 
 s32 lbl_80558AD8 = MODE_NONE;
 
-ModeInfo lbl_802FC638[] = {
+ModeInfo gModeInfo[] = {
     {MODE_ARCADE, "arcade", "eves.val", 0, 1, 0},
     {MODE_CAREER, "career", "eves.val", 0, 0, 1},
     {MODE_MULTI, "multi", "eves.val", 0, 0, 0},
@@ -102,19 +102,19 @@ ModeInfo lbl_802FC638[] = {
 
 ModuleTag lbl_8055D4F8;
 u8 lbl_8055D500;           // loaded
-s32 lbl_8055D504;          // tracks
-s32 lbl_8055D508;          // events
+s32 gTrackCount;          // tracks
+s32 gEventCount;          // events
 s32 lbl_8055D50C;
 s32 lbl_8055D510;
-ValueNode* lbl_8055D514;   // videotest_e3_vehicle_map
-s32 lbl_8055D518;          // make-your-own tracks
+ValueNode* gVideotestVehicleMap;   // videotest_e3_vehicle_map
+s32 gMakeYourOwnTrackCount;          // make-your-own tracks
 s32 lbl_8055D51C;
 
 UnkStatic123s lbl_80351828;
 ValFiles lbl_8035183C;
-Track lbl_803518C0[MAX_TRACKS];
-Event lbl_80352AD0[MAX_EVENTS];
-MyoTrack lbl_803551E0[MAX_TRACKS];
+Track gTrackTable[MAX_TRACKS];
+Event gEventTable[MAX_EVENTS];
+MyoTrack gMakeYourOwnTracks[MAX_TRACKS];
 // Nothing uses it (its users were stripped); the linker keeps it because this unit addresses its .bss from the
 // section start. MAX_TRACKS entries of 0x8C bytes fill the room up to racing's .bss.
 UnkEve lbl_80356478[MAX_TRACKS];
@@ -128,14 +128,14 @@ ModeInfo* GetModeInfo(int mode) {
     int i;
 
     for (i = 0; i < 5; i++) {
-        if (mode == lbl_802FC638[i].mode) {
+        if (mode == gModeInfo[i].mode) {
             break;
         }
     }
     if (i >= 5) {
         fn_802E317C("get_mode_info: can't find mode %d", mode);
     }
-    return &lbl_802FC638[i];
+    return &gModeInfo[i];
 }
 
 void LoadArcadeEves(void) {
@@ -159,11 +159,11 @@ void UnloadEves(void) {
 
     lbl_80558AD8 = MODE_NONE;
     for (i = 0; i < lbl_8035183C.count; i++) {
-        fn_80131818(lbl_8035183C.tables[i]);
+        FreeValueTable(lbl_8035183C.tables[i]);
     }
     lbl_8035183C.count = 0;
     lbl_8055D500 = 0;
-    lbl_8055D514 = NULL;
+    gVideotestVehicleMap = NULL;
 }
 
 int GetEveMode(void) {
@@ -171,22 +171,22 @@ int GetEveMode(void) {
 }
 
 int GetNumTracks(void) {
-    return lbl_8055D504;
+    return gTrackCount;
 }
 
 Track* GetTrack(int i) {
     if (i >= 0) {
-        return &lbl_803518C0[i];
+        return &gTrackTable[i];
     }
-    return &lbl_803551E0[-1 - i].track;
+    return &gMakeYourOwnTracks[-1 - i].track;
 }
 
 int GetNumEvents(void) {
-    return lbl_8055D508;
+    return gEventCount;
 }
 
 Event* GetEvent(int i) {
-    return &lbl_80352AD0[i];
+    return &gEventTable[i];
 }
 
 // Stripped from ET; only its strings remain.
@@ -194,10 +194,10 @@ Event* FindReserveEvent(int track, int n) {
     int k = 0;
     int i;
 
-    for (i = 0; i < lbl_8055D508; i++) {
-        if (track == lbl_80352AD0[i].track) {
+    for (i = 0; i < gEventCount; i++) {
+        if (track == gEventTable[i].track) {
             if (k == n) {
-                return &lbl_80352AD0[i];
+                return &gEventTable[i];
             }
             k++;
         }
@@ -210,10 +210,10 @@ Event* FindTrackEvent(int track, int n) {
     int k = 0;
     int i;
 
-    for (i = 0; i < lbl_8055D508; i++) {
-        if (track == lbl_80352AD0[i].track && lbl_80352AD0[i].enabled) {
+    for (i = 0; i < gEventCount; i++) {
+        if (track == gEventTable[i].track && gEventTable[i].enabled) {
             if (k == n) {
-                return &lbl_80352AD0[i];
+                return &gEventTable[i];
             }
             k++;
         }
@@ -242,12 +242,12 @@ void LoadEves(int mode) {
 
     LoadCarClassFile();
     info = GetModeInfo(mode);
-    lbl_8055D514 = NULL;
+    gVideotestVehicleMap = NULL;
     lbl_80558AD8 = info->mode;
-    lbl_8055D508 = 0;
+    gEventCount = 0;
     lbl_8055D51C = 0;
-    lbl_8055D504 = 0;
-    lbl_8055D518 = 0;
+    gTrackCount = 0;
+    gMakeYourOwnTrackCount = 0;
     if (info->file != NULL) {
         LoadEveFile(info->file);
     }
@@ -258,19 +258,19 @@ void LoadEves(int mode) {
         LoadEveFile("pa_test.val");
     }
     SortEves();
-    lbl_8055D50C = lbl_8055D504;
-    lbl_8055D510 = lbl_8055D508;
+    lbl_8055D50C = gTrackCount;
+    lbl_8055D510 = gEventCount;
     if (info->check_names) {
         int i;
 
         for (i = 0; i < lbl_8055D510; i++) {
             char buf[0x80];
-            fn_801345D8(buf, sizeof(buf), "%s %s: %s contest has no name value", info->name,
-                        lbl_803518C0[lbl_80352AD0[i].track].track, GetEventTypeName(lbl_80352AD0[i].type));
+            SafeSprintf(buf, sizeof(buf), "%s %s: %s contest has no name value", info->name,
+                        gTrackTable[gEventTable[i].track].track, GetEventTypeName(gEventTable[i].type));
         }
     }
     FixupMyoEves();
-    fn_8013C8B8();
+    FreeCarClassFile();
     lbl_8055D500 = 1;
 }
 
@@ -307,7 +307,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     t->index = index;
     ClearStringFlags(leagues, sizeof(leagues));
     for (i = 0; i < 4; i++) {
-        const char* name = fn_80137C54(i)->name;
+        const char* name = GetLeague(i)->name;
         AppendStringToList(leagues, sizeof(leagues), name);
     }
     {
@@ -323,7 +323,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     strncpy(t->name, node->Has("name2") ? node->GetValue("name2") : node->GetValue("name"), sizeof(t->name));
     t->name[sizeof(t->name) - 1] = '\0';
     if (node->Has("car_class")) {
-        t->car_class = fn_8013C9A4(node->GetValue("car_class"));
+        t->car_class = GetCarClassIdByName(node->GetValue("car_class"));
         if (t->car_class == 6) {
             fn_802E317C("Eve(%s): Invalid car_class name for eve %s", file, t->name);
         }
@@ -360,24 +360,24 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
         if (strcasecmp(c->GetName(), "contest") == 0) {
             Event* e;
 
-            if (lbl_8055D508 >= MAX_EVENTS) {
-                fn_802E317C("Eve: too many overall contests (%d), ask a programmer to increase", lbl_8055D508);
+            if (gEventCount >= MAX_EVENTS) {
+                fn_802E317C("Eve: too many overall contests (%d), ask a programmer to increase", gEventCount);
             }
             if (t->num_contests >= MAX_CONTESTS) {
                 fn_802E317C("Eve: %s has too many contests (%d), ask a programmer to increase", t->name,
                             t->num_contests);
             }
-            e = &lbl_80352AD0[lbl_8055D508];
-            e->index = lbl_8055D508;
+            e = &gEventTable[gEventCount];
+            e->index = gEventCount;
             e->track = t->index;
             e->enabled = 1;
             if (c->Has("event_type")) {
                 e->type = FindEventType(c->GetValue("event_type"));
                 if (e->type == 0) {
-                    fn_802E317C("Eve %s, contest %d has bad event_type", t->name, lbl_8055D508 + 1);
+                    fn_802E317C("Eve %s, contest %d has bad event_type", t->name, gEventCount + 1);
                 }
             } else {
-                fn_802E317C("Eve %s, contest %d has no event_type", t->name, lbl_8055D508 + 1);
+                fn_802E317C("Eve %s, contest %d has no event_type", t->name, gEventCount + 1);
             }
             sprintf(title, "%s: %s", t->name, GetEventTypeDisplayName(e->type));
             e->laps = c->GetInt("laps", 0);
@@ -411,7 +411,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
                 fn_802E317C("Eve: %s has too many vehicles (%d cars + %d trailers > %d max)", title, e->drivers,
                             e->drivers, MAX_CARS);
             }
-            lbl_8055D508++;
+            gEventCount++;
             t->num_contests++;
         }
     }
@@ -434,30 +434,30 @@ void ParseEveTable(ValueTable* table, const char* file) {
     if (table != NULL) {
         for (i = 0; (c = table->GetChild(i)) != NULL; i++) {
             if (strcasecmp(c->GetName(), "include") == 0) {
-                if (!fn_8012C33C(c->GetValue("name"))) {
+                if (!ResourceExists(c->GetValue("name"))) {
                     fn_802E317C("eve: Can't include \"%s\", no such resource", c->GetValue("name"));
                 }
                 LoadEveFile(c->GetString("name", NULL));
             } else if (strcasecmp(c->GetName(), "eve") == 0) {
-                if (lbl_8055D504 >= MAX_TRACKS) {
-                    fn_802E317C("Too many eves (more than %d) increase MAX_EVES", lbl_8055D504 - 1);
+                if (gTrackCount >= MAX_TRACKS) {
+                    fn_802E317C("Too many eves (more than %d) increase MAX_EVES", gTrackCount - 1);
                 }
                 if (IsEveAllowed(c)) {
-                    ParseTrack(&lbl_803518C0[lbl_8055D504], lbl_8055D504, c, file);
-                    lbl_8055D504++;
+                    ParseTrack(&gTrackTable[gTrackCount], gTrackCount, c, file);
+                    gTrackCount++;
                 }
             } else if (strcasecmp(c->GetName(), "myo_eve") == 0) {
-                if (lbl_8055D518 >= MAX_TRACKS) {
-                    fn_802E317C("Too many make-your-own eves (more than %d) - increase MAX_EVES", lbl_8055D518 - 1);
+                if (gMakeYourOwnTrackCount >= MAX_TRACKS) {
+                    fn_802E317C("Too many make-your-own eves (more than %d) - increase MAX_EVES", gMakeYourOwnTrackCount - 1);
                 }
                 if (IsEveAllowed(c)) {
-                    ParseTrack(&lbl_803551E0[lbl_8055D518].track, -1 - lbl_8055D518, c, file);
-                    lbl_803551E0[lbl_8055D518].unk84 = 0;
-                    lbl_8055D518++;
+                    ParseTrack(&gMakeYourOwnTracks[gMakeYourOwnTrackCount].track, -1 - gMakeYourOwnTrackCount, c, file);
+                    gMakeYourOwnTracks[gMakeYourOwnTrackCount].unk84 = 0;
+                    gMakeYourOwnTrackCount++;
                 }
             } else if (strcasecmp(c->GetName(), "videotest_e3_vehicle_map") == 0) {
-                if (lbl_8055D514 == NULL) {
-                    lbl_8055D514 = c;
+                if (gVideotestVehicleMap == NULL) {
+                    gVideotestVehicleMap = c;
                 }
             }
         }
@@ -471,8 +471,8 @@ void CheckNoField(const char* key, ValueNode* node, const char* what) {
 }
 
 void LoadEveFile(const char* name) {
-    if (name != NULL && fn_8012C33C(name)) {
-        ValueTable* table = fn_80131808(name);
+    if (name != NULL && ResourceExists(name)) {
+        ValueTable* table = LoadValueTable(name);
 
         lbl_8035183C.tables[lbl_8035183C.count++] = table;
         ParseEveTable(table, name);
@@ -505,38 +505,38 @@ void SortEves(void) {
     int i;
 
     if (lbl_80558AD8 == MODE_CHALLENGE) {
-        qsort(lbl_803518C0, lbl_8055D504, sizeof(Track), CompareDisplayOrder);
-        qsort(lbl_803551E0, lbl_8055D518, sizeof(MyoTrack), CompareDisplayOrder);
+        qsort(gTrackTable, gTrackCount, sizeof(Track), CompareDisplayOrder);
+        qsort(gMakeYourOwnTracks, gMakeYourOwnTrackCount, sizeof(MyoTrack), CompareDisplayOrder);
     } else if (lbl_80558AD8 == MODE_CAREER) {
-        qsort(lbl_803518C0, lbl_8055D504, sizeof(Track), CompareSortKeys);
-        qsort(lbl_803551E0, lbl_8055D518, sizeof(MyoTrack), CompareSortKeys);
+        qsort(gTrackTable, gTrackCount, sizeof(Track), CompareSortKeys);
+        qsort(gMakeYourOwnTracks, gMakeYourOwnTrackCount, sizeof(MyoTrack), CompareSortKeys);
     }
-    for (i = 0; i < lbl_8055D508; i++) {
+    for (i = 0; i < gEventCount; i++) {
         BOOL found = 0;
         int j;
         int k;
 
-        for (j = 0; j < lbl_8055D504; j++) {
-            if (lbl_803518C0[j].index == lbl_80352AD0[i].track) {
-                lbl_80352AD0[i].track = j;
+        for (j = 0; j < gTrackCount; j++) {
+            if (gTrackTable[j].index == gEventTable[i].track) {
+                gEventTable[i].track = j;
                 found = 1;
                 break;
             }
         }
         if (!found) {
-            for (k = 0; k < lbl_8055D518; k++) {
-                if (lbl_803551E0[k].track.index == lbl_80352AD0[i].track) {
-                    lbl_80352AD0[i].track = -1 - k;
+            for (k = 0; k < gMakeYourOwnTrackCount; k++) {
+                if (gMakeYourOwnTracks[k].track.index == gEventTable[i].track) {
+                    gEventTable[i].track = -1 - k;
                     break;
                 }
             }
         }
     }
-    for (i = 0; i < lbl_8055D504; i++) {
-        lbl_803518C0[i].index = i;
+    for (i = 0; i < gTrackCount; i++) {
+        gTrackTable[i].index = i;
     }
-    for (i = 0; i < lbl_8055D518; i++) {
-        lbl_803551E0[i].track.index = -1 - i;
+    for (i = 0; i < gMakeYourOwnTrackCount; i++) {
+        gMakeYourOwnTracks[i].track.index = -1 - i;
     }
 }
 
@@ -545,16 +545,16 @@ void FixupMyoEves(void) {
     int j;
 
     {
-        MyoTrack* t = lbl_803551E0;
-        for (i = 0; i < lbl_8055D518; i++, t++) {
+        MyoTrack* t = gMakeYourOwnTracks;
+        for (i = 0; i < gMakeYourOwnTrackCount; i++, t++) {
             t->unk84 += t->track.num_contests;
             t->track.num_contests = 0;
         }
     }
-    for (i = 0; i < lbl_8055D508; i++) {
-        Event* e = &lbl_80352AD0[i];
-        for (j = 0; j < lbl_8055D518; j++) {
-            if (e->track == lbl_803551E0[j].track.index) {
+    for (i = 0; i < gEventCount; i++) {
+        Event* e = &gEventTable[i];
+        for (j = 0; j < gMakeYourOwnTrackCount; j++) {
+            if (e->track == gMakeYourOwnTracks[j].track.index) {
                 e->enabled = 0;
             }
         }

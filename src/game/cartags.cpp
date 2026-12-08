@@ -40,19 +40,19 @@ struct TagSlot {
 };
 
 extern "C" {
-s32 fn_80232578(const char* name);  // load font
-void fn_802328D4(s32 font);
-int fn_801C5B60(void);
+s32 gTextGetFont(const char* name);  // load font
+void ReleaseGTextFont(s32 font);
+int IsInterludePlaying(void);
 TagCar* GetCarInfo(int car);
 int GetHumanPlayerCount(void);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
-int fn_802C8FF4(ValVec3* p, f32 margin);
-int fn_801E85B4(void);
-TagCam* fn_802678C0(int view);
-int fn_801CF064(void);
-int fn_801E866C(int view);
+int IsScreenPointVisible(ValVec3* p, f32 margin);
+int GetCurrentViewIndex(void);
+TagCam* GetCameraPose(int view);
+int IsReplayPlaying(void);
+int GetViewCar(int view);
 const char* FormatIntegerWithSuffix(int place, char* buf);
-void fn_802339A8(s32 font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
+void DrawOutlinedTextF(s32 font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
 int fn_8027AA48(void);
 TagReg* fn_8027ABF8(s32 id);
 int fn_8027AC50(TagReg* r);
@@ -63,31 +63,31 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 
 ModuleTag lbl_8055F8B0;
 UnkStatic7F lbl_8055F8B8;
-s32 lbl_8055F8BC;    // font
-gArtSet* lbl_8055F8C0;  // gem art
+s32 gCarTagFont;    // font
+gArtSet* gCarTagGemArt;  // gem art
 TagSlot lbl_804BD5D8[8];
 
 extern "C" {
 
 void LoadUiFontAndMapGems(void) {
-    lbl_8055F8BC = fn_80232578("uifnt_o.gtx");
-    lbl_8055F8C0 = fn_8023512C("mapgems.art");
+    gCarTagFont = gTextGetFont("uifnt_o.gtx");
+    gCarTagGemArt = gArtGet("mapgems.art");
 }
 
 void fn_802A7C24(void) {
-    fn_802328D4(lbl_8055F8BC);
-    lbl_8055F8BC = 0;
-    fn_80235380(lbl_8055F8C0);
-    lbl_8055F8C0 = 0;
+    ReleaseGTextFont(gCarTagFont);
+    gCarTagFont = 0;
+    gArtForget(gCarTagGemArt);
+    gCarTagGemArt = 0;
 }
 
 void fn_802A7C64(void) {}
 
-void fn_802A7EEC(void);
+void DrawCarPlaceTags(void);
 
 void fn_802A7C68(void) {
-    if (!fn_801C5B60() && fn_801E87A8()->type != 0x180304) {
-        fn_802A7EEC();
+    if (!IsInterludePlaying() && fn_801E87A8()->type != 0x180304) {
+        DrawCarPlaceTags();
     }
 }
 
@@ -102,7 +102,7 @@ static inline f32 Ramp(f32 v, f32 x0, f32 x1, f32 y0, f32 y1) {
     return y0 + a * (y1 - y0);
 }
 
-void fn_802A7CA8(int car, int gem, f32 t) {
+void DrawCarGemIcon(int car, int gem, f32 t) {
     TagObj* o = GetCarInfo(car)->obj;
     ValVec3 p = o->pos;
     ValVec3 scr;
@@ -112,13 +112,13 @@ void fn_802A7CA8(int car, int gem, f32 t) {
     TransformWorldToScreen(&p, &scr);
     color = (int)(255.0f * Ramp(t, 1.0f, 0.0f, 1.0f, 0.0f)) << 24 | 0xFFFFFF;
     size = Ramp(t, 1.0f, 0.0f, 24.0f, 14.0f);
-    if (fn_802C8FF4(&scr, 0.0f)) {
-        fn_80235CBC(lbl_8055F8C0, gem, scr.x - 0.5f * size, scr.y - 0.5f * size, 0.0f, size, size, color);
+    if (IsScreenPointVisible(&scr, 0.0f)) {
+        fn_80235CBC(gCarTagGemArt, gem, scr.x - 0.5f * size, scr.y - 0.5f * size, 0.0f, size, size, color);
     }
 }
 
 int CompareCameraDistances(const void* pa, const void* pb) {
-    TagCam* cam = fn_802678C0(fn_801E85B4());
+    TagCam* cam = GetCameraPose(GetCurrentViewIndex());
     ValVec3 p = GetCarInfo(*(const int*)pa)->obj->pos;
     f32 da;
     p.y += 2.0f;
@@ -135,11 +135,11 @@ int CompareCameraDistances(const void* pa, const void* pb) {
 // (non-const) float locals, which MWCC does not fold.
 static inline u32 WhiteAlpha(f32 a) { return (int)(255.0f * a) << 24 | 0xFFFFFF; }  /* Helper name unproven */
 
-void fn_802A7EEC(void) {
+void DrawCarPlaceTags(void) {
     int order[8];
     int* q;
     int i;
-    if (fn_801CF064()) {
+    if (IsReplayPlaying()) {
         return;
     }
     for (i = 0, q = order; i < GetHumanPlayerCount(); q++, i++) {
@@ -156,7 +156,7 @@ void fn_802A7EEC(void) {
         TagCar* c;
         TagObj* o;
         f32 d;
-        if (car == fn_801E866C(-1)) {
+        if (car == GetViewCar(-1)) {
             continue;
         }
         c = GetCarInfo(car);
@@ -172,11 +172,11 @@ void fn_802A7EEC(void) {
             ValVec3 scr;
             p.y += lift;
             TransformWorldToScreen(&p, &scr);
-            d = PSVECSquareDistance((const Vec*)&p, (const Vec*)(&fn_802678C0(fn_801E85B4())->pos));
-            if (fn_802C8FF4(&scr, 0.0f)) {
+            d = PSVECSquareDistance((const Vec*)&p, (const Vec*)(&GetCameraPose(GetCurrentViewIndex())->pos));
+            if (IsScreenPointVisible(&scr, 0.0f)) {
                 char buf[8];
                 u32 color = WhiteAlpha(Ramp(d, nearDist, farDist, 1.0f, 0.0f));
-                fn_802339A8(lbl_8055F8BC, color, 0x44, "%s", scr.x, scr.y, 0.0f, 0.42000002f, 1.0f,
+                DrawOutlinedTextF(gCarTagFont, color, 0x44, "%s", scr.x, scr.y, 0.0f, 0.42000002f, 1.0f,
                             FormatIntegerWithSuffix(c->place, buf));
             }
         }
@@ -185,14 +185,14 @@ void fn_802A7EEC(void) {
             s32 id;
             s32 me;
             id = c->regId;
-            me = GetCarInfo(fn_801E866C(-1))->regId;
+            me = GetCarInfo(GetViewCar(-1))->regId;
             if (fn_8027AC50(fn_8027ABF8(me))) {
                 if (id == fn_8027AC64(fn_8027ABF8(me))) {
-                    fn_802A7CA8(car, 3, b);
+                    DrawCarGemIcon(car, 3, b);
                 }
             } else if (fn_8027AC80(fn_8027ABF8(me))) {
                 if (id == fn_8027ABF8(me)->regId) {
-                    fn_802A7CA8(car, 2, b);
+                    DrawCarGemIcon(car, 2, b);
                 }
             }
         }

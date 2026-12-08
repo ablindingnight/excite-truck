@@ -8,8 +8,8 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void fn_801D0DDC(class Updatable* u);  // register
-void fn_801D0DFC(void);                // unregister
+void RegisterUpdatable(class Updatable* u);  // register
+void DecrementUpdatableCount(void);                // unregister
 }
 
 #include "game/updatable.h"
@@ -17,11 +17,11 @@ void fn_801D0DFC(void);                // unregister
 #include "game/drawable.h"
 
 extern RaceCarRec* lbl_804348E8[8];
-extern s32 lbl_8055E8F8;  // number of cars
+extern s32 gCarElemCount;  // number of cars
 
 #include "game/carelem.h"
 
-extern "C" void fn_801819A0(EngineCurve* out, const CbSetup* src, f32 a, f32 b, f32 c);
+extern "C" void BuildTorqueCurveFromConfig(EngineCurve* out, const CbSetup* src, f32 a, f32 b, f32 c);
 
 class CarElemMgr : public Drawable {
 public:
@@ -36,16 +36,16 @@ public:
 };
 
 ModuleTag lbl_8055E900;
-CarElem* lbl_8055E908;
+CarElem* gCarElems;
 
-extern "C" void fn_801D1184(void) { new ("carelmgr") CarElemMgr; }
+extern "C" void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }
 
 void CarElem::Update(int car) { Fetch(car); }
 
 void CarElem::Fetch(int car) {
     RaceCarRec* c = lbl_804348E8[car];
     CbSetup* src = &c->setupA;
-    fn_801819A0(&curve, src, 1.25f * c->f2DC, c->f2E4, c->f2E8);
+    BuildTorqueCurveFromConfig(&curve, src, 1.25f * c->f2DC, c->f2E4, c->f2E8);
     f30 = src->f64;
 }
 
@@ -75,26 +75,26 @@ void CarElem::Compute(int car) {
 CarElemMgr::~CarElemMgr(void) {}
 
 void CarElemMgr::vf18(void) {
-    delete[] lbl_8055E908;
-    lbl_8055E908 = 0;
+    delete[] gCarElems;
+    gCarElems = 0;
 }
 
 void CarElemMgr::vf20(s32 a) {}
 
 void CarElemMgr::vf14(void) {
     int i;
-    for (i = 0; i < lbl_8055E8F8; i++) {
-        lbl_8055E908[i].Compute(i);
+    for (i = 0; i < gCarElemCount; i++) {
+        gCarElems[i].Compute(i);
     }
 }
 
 void CarElemMgr::vf10(void) {
     int i;
-    for (i = 0; i < lbl_8055E8F8; i++) {
-        lbl_8055E908[i].Clear(i);
+    for (i = 0; i < gCarElemCount; i++) {
+        gCarElems[i].Clear(i);
     }
 }
 
-void CarElemMgr::vf1C(s32 car) { lbl_8055E908[car].Update(car); }
+void CarElemMgr::vf1C(s32 car) { gCarElems[car].Update(car); }
 
-void CarElemMgr::vf0C(void) { lbl_8055E908 = new ("carelem") CarElem[lbl_8055E8F8]; }
+void CarElemMgr::vf0C(void) { gCarElems = new ("carelem") CarElem[gCarElemCount]; }

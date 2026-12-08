@@ -7,14 +7,14 @@
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
-void fn_802E30C8(const char* fmt, ...);  // debug print
+void DebugPrint(const char* fmt, ...);  // debug print
 s32 CreateFileFromName(const char* name);       // create
-void fn_802E3AD0(s32 fd, const char* fmt, ...);  // file printf
-void fn_802E3734(s32* fd);                       // close
-int fn_8020A76C(void);
-SoundSample* fn_8020A774(int i);
+void FilePrintf(s32 fd, const char* fmt, ...);  // file printf
+void FileClose(s32* fd);                       // close
+int GetSoundSampleCount(void);
+SoundSample* GetSoundSample(int i);
 void fn_802E6B38(int i, char* buf);
-void fn_8023895C(void);
+void BeginUIText(void);
 void fn_802389E4(void);
 void fn_80238A74(int x, int y, const char* text, u32 color);
 void fn_80238B44(int x0, int y0, int x1, int y1, u32 color);
@@ -34,17 +34,17 @@ void SaveSoundSampleData(void) {
     s32 fd = CreateFileFromName("sounds.txt");
     if (fd != -1) {
         int i;
-        fn_802E3AD0(fd, "tabular samples\r\n");
-        fn_802E3AD0(fd, "\tname\t\t\tvolume\r\n");
-        fn_802E3AD0(fd, ";\t----\t\t\t------\r\n");
-        for (i = 0; i < fn_8020A76C(); i++) {
-            SoundSample* s = fn_8020A774(i);
-            fn_802E3AD0(fd, "\t%s\t\t%1.2f\r\n", s->name, s->volume);
+        FilePrintf(fd, "tabular samples\r\n");
+        FilePrintf(fd, "\tname\t\t\tvolume\r\n");
+        FilePrintf(fd, ";\t----\t\t\t------\r\n");
+        for (i = 0; i < GetSoundSampleCount(); i++) {
+            SoundSample* s = GetSoundSample(i);
+            FilePrintf(fd, "\t%s\t\t%1.2f\r\n", s->name, s->volume);
         }
-        fn_802E3AD0(fd, "end\r\n\r\nend\r\n");
-        fn_802E3734(&fd);
+        FilePrintf(fd, "end\r\n\r\nend\r\n");
+        FileClose(&fd);
     } else {
-        fn_802E30C8("can't write to sounds.txt");
+        DebugPrint("can't write to sounds.txt");
     }
 }
 
@@ -55,7 +55,7 @@ int HandleSoundControlInput(int key) {
         return 1;
     case 0x128:
         if (!lbl_8055EE24) {
-            int last = fn_8020A76C() - 1;
+            int last = GetSoundSampleCount() - 1;
             lbl_8055EE28 = last < lbl_8055EE28 + 1 ? last : lbl_8055EE28 + 1;
             return 1;
         }
@@ -70,8 +70,8 @@ int HandleSoundControlInput(int key) {
     case 0x125:
         if (!lbl_8055EE24) {
             int sel = lbl_8055EE28;
-            if (sel < fn_8020A76C()) {
-                SoundSample* s = fn_8020A774(sel);
+            if (sel < GetSoundSampleCount()) {
+                SoundSample* s = GetSoundSample(sel);
                 f32 v = s->volume - 0.01f;
                 s->volume = v > 0.0f ? v : 0.0f;
                 return 1;
@@ -81,8 +81,8 @@ int HandleSoundControlInput(int key) {
     case 0x127:
         if (!lbl_8055EE24) {
             int sel = lbl_8055EE28;
-            if (sel < fn_8020A76C()) {
-                SoundSample* s = fn_8020A774(sel);
+            if (sel < GetSoundSampleCount()) {
+                SoundSample* s = GetSoundSample(sel);
                 f32 v = 0.01f + s->volume;
                 s->volume = v < 2.0f ? v : 2.0f;
                 return 1;
@@ -91,7 +91,7 @@ int HandleSoundControlInput(int key) {
         break;
     case 'S':
         if (!lbl_8055EE24) {
-            fn_802E30C8("writing sounds.txt...");
+            DebugPrint("writing sounds.txt...");
             SaveSoundSampleData();
             return 1;
         }
@@ -104,7 +104,7 @@ int HandleSoundControlInput(int key) {
 #pragma push
 #pragma opt_common_subs off
 void DrawSoundDashMenu(void) {
-    fn_8023895C();
+    BeginUIText();
     fn_80238A74(12, 12, "SOUND DASH", 0xFF2D2DC8);
     int i;
     if (lbl_8055EE24 == 1) {
@@ -123,10 +123,10 @@ void DrawSoundDashMenu(void) {
     } else if (lbl_8055EE24 == 0) {
         int k;
         fn_80238B44(7, 7, 300, 448, 0x8C000000);
-        i = fn_8020A76C() * 2;
+        i = GetSoundSampleCount() * 2;
         for (k = 0; k < i; k++) {
             char buf[64];
-            SoundSample* s = fn_8020A774(k / 2);
+            SoundSample* s = GetSoundSample(k / 2);
             int row;
             int col = k % 2;
             row = k / 2;
