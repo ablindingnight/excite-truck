@@ -373,8 +373,7 @@ void fn_8000ADE0(int mode) {
 }
 
 void fn_8000AE78(int x) {
-    int i;
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         fn_80129374(i, x);
     }
 }
@@ -382,8 +381,7 @@ void fn_8000AE78(int x) {
 void fn_8000AEC4(void) { fn_800070DC(); }
 
 int fn_8000AEC8(s32 cam) {
-    int i;
-    for (i = 0; i < lbl_8055D3E0; i++) {
+    for (int i = 0; i < lbl_8055D3E0; i++) {
         if (cam == lbl_8034F5D8[i]) {
             return 1;
         }
@@ -399,14 +397,12 @@ void fn_8000AF04(u32 flags) {
 enum { MODE_RACE = 0, MODE_INTRO = 0xD };
 
 void gameloop_begin(RaceSetup* rs) {
-    int intro;
     ViewCam* c;
     int i;
-    s32 cam;
 
     lbl_8055D3D8 = 0;
     lbl_8055D3E8 = 0;
-    intro = fn_80204024();
+    int intro = fn_80204024();
     lbl_8055D3DC = 0;
     fn_801E7C1C(rs);
     fn_801E8818(fn_8000AEC4, "gameloop");
@@ -423,9 +419,10 @@ void gameloop_begin(RaceSetup* rs) {
     LoadTedashValues();
     fn_801769EC();
     fn_8000AF04(rs->opts.type);
-    for (i = 0, c = lbl_8034F5B8; i < 4; c++, i++) {
+    for (i = 0; i < 4; i++) {
+        c = &lbl_8034F5B8[i];
         memset(c, 0, sizeof(*c));
-        cam = lbl_8034F5D8[0];
+        s32 cam = lbl_8034F5D8[0];
         fn_801332D0(i + 12, "last_race_cam", &cam);
         if (cam >= 0x22 || cam < 0) {
             fn_802E30C8("gameloop_begin: Viewport %d has out-of-range racing cam %d, resetting to racing_camera_tab[0]",
@@ -449,13 +446,12 @@ void gameloop_begin(RaceSetup* rs) {
 }
 
 void fn_8000B09C(RaceSetup* rs) {
-    ViewCam* c;
     int i;
     fn_80127954();
     fn_80128684();
     fn_80265D78();
-    for (i = 0, c = lbl_8034F5B8; i < 4; i++, c++) {
-        fn_80133348(i + 12, "last_race_cam", c->cam);
+    for (i = 0; i < 4; i++) {
+        fn_80133348(i + 12, "last_race_cam", lbl_8034F5B8[i].cam);
     }
     UnloadRaceAssets();
     fn_80210904();
@@ -493,10 +489,9 @@ void gameloop_postrace(RaceStandings* res) {
 static const char* InterludeKey(void) { return "interlude_disabled"; }
 
 void fn_8000B210(void) {
-    int saved;
     if (lbl_8055D3D0->draw) {
         if (fn_8000AD2C()) {
-            saved = fn_80231504(0);
+            int saved = fn_80231504(0);
             lbl_8055D3D0->draw();
             fn_80231504(saved);
         } else {
@@ -671,10 +666,10 @@ void fn_8000B838(void) {
     ViewCam* c;
     int i;
     s32 type;
-    s32 arg;
-    for (i = 0, c = lbl_8034F5B8; i < fn_801E85A4(); c++, i++) {
+    for (i = 0; i < fn_801E85A4(); i++) {
+        c = &lbl_8034F5B8[i];
         type = 0;
-        arg = 0;
+        s32 arg = 0;
         if (fn_801E868C(i, &type, &arg)) {
             switch (type) {
             case 3:
@@ -701,8 +696,6 @@ void fn_8000B838(void) {
 
 void fn_8000B950(void) {
     u32 q = fn_802ECC10();
-    int m;
-    u32 key;
     if (q != lbl_8055D3ED) {
         lbl_8055D3ED = q;
         if (!fn_8000D75C() && !fn_801DF060() && lbl_8055D3D0 == lbl_802FBC90) {
@@ -717,7 +710,7 @@ void fn_8000B950(void) {
     }
     if (!fn_802ECC10() && !fn_801DF060() && !IsLoadingActive() && fn_80161C70() && !fn_801E8838() &&
         lbl_8055D3D0 == lbl_802FBC90) {
-        m = fn_8000D764();
+        int m = fn_8000D764();
         if (m != -1) {
             fn_8000D048(fn_8000B42C, fn_8000B3B4, 0);
             fn_8000ADE0(1);
@@ -730,7 +723,7 @@ void fn_8000B950(void) {
         fn_8000B838();
     }
     if (fn_802E47B8()) {
-        key = HandleScreenshotInput();
+        u32 key = HandleScreenshotInput();
         key = fn_802ECC10() ? 0 : key;
         if ((u16)key) {
             if ((fn_801769A8() & 0x4000) && ((u16)key == 'X' || (u16)key == '\r') && !fn_8000D75C() &&
@@ -744,17 +737,13 @@ void fn_8000B950(void) {
 }
 
 int fn_8000BB08(void) {
-    int now;
-    int active;
-    int i;
-    int j;
     JoyStatus pad;
     if (OptE3Demo()) {
-        now = fn_802E2C20();
-        active = 0;
-        for (i = 0; i < 4; i++) {
+        int now = fn_802E2C20();
+        int active = 0;
+        for (int i = 0; i < 4; i++) {
             if (ReadJoyStatus(&pad, i)) {
-                for (j = 0; j < 8; j++) {
+                for (int j = 0; j < 8; j++) {
                     if (pad.buttons[j]) {
                         active = 1;
                     }
@@ -777,7 +766,8 @@ int fn_8000BB08(void) {
 void game_loop(void) {
     ViewCam* c;
     int i;
-    for (i = 0, c = lbl_8034F5B8; i < fn_801E85AC(); c++, i++) {
+    for (i = 0; i < fn_801E85AC(); i++) {
+        c = &lbl_8034F5B8[i];
         if (c->next == 0x22) {
             SetCameraNextMode(c->cam, i, 0);
         } else {
@@ -819,12 +809,11 @@ void fn_8000BD98(int frames) {}
 int fn_8000BD9C(int player, int key, s32* cam) {
     int n;
     int found;
-    int i;
     switch (key) {
     case 0:
         n = lbl_8055D3E0;
         found = 0;
-        for (i = 0; i < n; i++) {
+        for (int i = 0; i < n; i++) {
             if (*cam == lbl_8034F5D8[i]) {
                 *cam = lbl_8034F5D8[(i + 1) % n];
                 found = 1;
@@ -870,8 +859,6 @@ int fn_8000BF10(int key, s32* cam) { return fn_8000BD9C(0, key, cam); }
 
 void fn_8000BF20(RaceSetup* rs, GameListener* listener) {
     int intro = fn_80204024();
-    int maxFrames;
-    int frames;
     RaceStandings result;
 
     gameloop_begin(rs);
@@ -887,8 +874,8 @@ void fn_8000BF20(RaceSetup* rs, GameListener* listener) {
                 OptDirectToTrack();
             }
             fn_80176780(0x10002, 0);
-            maxFrames = OptProfile() ? 500 : 0;
-            frames = 0;
+            int maxFrames = OptProfile() ? 500 : 0;
+            int frames = 0;
             fn_8000BD64();
             while (lbl_8055D3D4) {
                 game_loop();
@@ -931,11 +918,10 @@ void fn_8000BF20(RaceSetup* rs, GameListener* listener) {
 void fn_8000C0E8(RaceSetup* rs) {
     RaceSetupData copy;  // no RaceSetup constructor call in retail
     copy = *rs;
-    int i;
     copy.opts.flags = 0;
     copy.opts.flags |= 1;
     copy.cars.count = 1;
-    for (i = 0; i < rs->cars.count; i++) {
+    for (int i = 0; i < rs->cars.count; i++) {
         if (rs->cars.defs[i].type == 'P') {
             copy.cars.defs[0] = rs->cars.defs[i];
         }
@@ -954,9 +940,8 @@ void fn_8000C5CC(void) {
 }
 
 void fn_8000C630(s32 cam, int player) {
-    int i;
     if (player == -1) {
-        for (i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             fn_8000C630(cam, i);
         }
     } else {
