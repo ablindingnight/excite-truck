@@ -49,16 +49,13 @@ void LoadCatchupValues(Catchup* tbl, s32 n) {
     Catchup* out;
     ValueTable* t;
     ValueNode* c;
-    int i;
     t = fn_80131808("catchup.val");
-    const char* name;
-    u32 j;
     if (t) {
-        for (i = 0; (c = t->GetChild(i)) != 0; i++) {
-            name = c->GetName();
+        for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
+            const char* name = c->GetName();
             const char* names[3] = {"Easy", "Medium", "Hard"};
             out = tbl;
-            for (j = 0; j < 3; j++, out++) {
+            for (u32 j = 0; j < 3; j++, out++) {
                 if (!strcasecmp(names[j], name)) {
                     out->begin = c->GetFloat("begin_t");
                     out->effect = c->GetFloat("effect_t");
@@ -76,18 +73,16 @@ void LoadCatchupValues(Catchup* tbl, s32 n) {
 int fn_8013BC70(f32* dist);
 
 void UpdateCatchupValue(void) {
-    int leader;
     f32 dist;
     lbl_8042F8A8.active = 0;
-    leader = fn_80179630(0);
+    int leader = fn_80179630(0);
     if (leader >= 0) {
         DState* found;
         int k;
         int i;
-        int id;
         k = lbl_8055E170;
         found = 0;
-        id = -1;
+        int id = -1;
         for (i = fn_801B2F24() - 1; i >= 0; i--) {
             id = fn_801B2F40(i);
             found = fn_801B2ED0(id)->State();
@@ -114,7 +109,6 @@ void CalculateCatchupValues(s32 n) {
     Catchup tbl[3];
     s32 lvl;
     f32 frac;
-    int cnt;
     lbl_8042F8A8.active = 0;
     LoadCatchupValues(tbl, n);
     ParseAIStrength(&lvl, &frac, fn_801E87A8()->level);
@@ -128,7 +122,7 @@ void CalculateCatchupValues(s32 n) {
         *d++ = value;
         lo++;
     }
-    cnt = (int)Round(lbl_8042F8B8.compare);
+    int cnt = (int)Round(lbl_8042F8B8.compare);
     cnt = cnt > 1 ? cnt : 1;
     lbl_8055E170 = cnt < n - 1 ? cnt : n - 1;
     lbl_8042F8B8.speed = lbl_8042F8B8.speed < 1.0f ? lbl_8042F8B8.speed : 1.0f;
