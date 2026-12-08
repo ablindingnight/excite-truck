@@ -928,10 +928,8 @@ public:
 
 void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_) {
     if (force >= 100 && !asleep) {
-        f32 r = mass;
-        f32 k = Mph(4.0f) * r;
-        f32 k2 = k * k;
-        if (PSVECDotProduct((const Vec*)(((const f32*)v_)), (const Vec*)(((const f32*)v_))) > k2) {
+        f32 m = mass;
+        if (PSVECDotProduct((const Vec*)(((const f32*)v_)), (const Vec*)(((const f32*)v_))) > Sq(Mph(4.0f) * m)) {
             HitVisit h(((const f32*)v_), ((const f32*)at_), force, ((u8*)extra_));
             VisitObstacleChain((u8*)this, &h);
         }
@@ -1300,11 +1298,7 @@ void ApplyJointSpringDamping(Hitch* p) {
     d.y = wb.y - wa.y;
     d.z = wb.z - wa.z;
     f32 len = PSVECMag((const Vec*)&d);
-    const f32& dx = d.x;
-    f32 dz = d.z;
-    f32 hxx = dx * dx;
-    f32 hzz = dz * dz;
-    p->f30 = (f32)sqrt(hxx + hzz);
+    p->f30 = (f32)sqrt(Sq(d.x) + Sq(d.z));
     f32 stretch = len - p->stretch;
     p->load = stretch;
     if (len > MinJointLength.value && len < p->stretch + p->limit) {
