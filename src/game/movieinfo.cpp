@@ -45,10 +45,9 @@ void fn_802ECCE4(char* dst, const char* src, int n) {
 }
 
 int fn_802ECD68(MovieInfo* m, const char* name, int flag) {
-    s32 h;
     memset(m, 0, sizeof(MovieInfo));
     fn_802ECCE4(m->name, name, 0x40);
-    h = fn_802E11A4(m->name, flag);
+    s32 h = fn_802E11A4(m->name, flag);
     if (!h) {
         h = fn_802E11A4("missing", flag);
     }
@@ -58,9 +57,8 @@ int fn_802ECD68(MovieInfo* m, const char* name, int flag) {
 
 int fn_802ECDF4(void) {
     if (lbl_805600F8) {
-        MovieStackEntry* next;
         UnloadBinkMovie(lbl_805600F8->handle);
-        next = lbl_805600F8->next;
+        MovieStackEntry* next = lbl_805600F8->next;
         delete lbl_805600F8;
         lbl_805600F8 = next;
         return 1;
@@ -93,11 +91,10 @@ int fn_802ECF00(const char* name) { return fn_802ECE48(name); }
 int fn_802ECF04(void) { return fn_802ECDF4(); }
 
 MovieInfo* fn_802ECF08(const char* name, int flag) {
-    MovieInfo* m;
     if (fn_802ECEEC()) {
         return lbl_805600F8;
     }
-    m = (MovieInfo*)operator new(sizeof(MovieInfo), "MoviePlayInfo");
+    MovieInfo* m = (MovieInfo*)operator new(sizeof(MovieInfo), "MoviePlayInfo");
     if (!fn_802ECD68(m, name, flag)) {
         delete m;
         m = 0;
