@@ -12,11 +12,7 @@
 #include <string.h>
 #include "game/strcopy.h"
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 const char* lbl_8055BF10 = "last_mp_event_count";
 const char* lbl_8055BF14 = "last_mp_eve";
