@@ -6,6 +6,8 @@
 #include "game/mixer.h"
 #include "game/sound.h"
 #include "game/pool.h"
+#include "game/mathutil.h"
+#include "game/strcopy.h"
 
 extern "C" {
 void fn_802E30C8(const char* fmt, ...);  // debug print
@@ -140,8 +142,7 @@ public:
         return result;
     }
     virtual void Stop(void);
-    // Accessor name unproven: State() tests through it and then returns the field directly, which is why
-    // retail loads the state twice (this used to be forced with a volatile pointer).
+    // Accessor name unproven: State() tests through it and then returns the field directly.
     int Playing(void) const { return state == 1; }
     virtual int State(void);
     virtual void Pause(void) {
@@ -299,7 +300,8 @@ public:
 };
 
 extern "C" {
-f32 lbl_8055B590 = 1.0f, lbl_8055B594 = 1.0f;
+f32 lbl_8055B590 = 1.0f;
+f32 lbl_8055B594 = 1.0f;
 f32 lbl_8055B598 = 1.0f;
 
 // The sample used for names missing from the table.
@@ -360,15 +362,14 @@ int VoiceSoundMixer::Usable(void) {
     lbl_8055B598 = OptNoSound() ? 0.0f : 1.0f;
     lbl_8055EE04 = this;
     voices = new ("snd_table") VoiceSound*[0x200];
-    memset(voices, 0, 0x800);
+    memset(voices, 0, 0x200 * sizeof(VoiceSound*));
     fn_802E6B04();
     return 1;
 }
 
 void VoiceSoundMixer::Shutdown(void) {
-    int i;
     fn_802E6B34();
-    for (i = 0; i < 0x200; i++) {
+    for (int i = 0; i < 0x200; i++) {
         if (voices[i] != 0) {
             fn_802E317C("VoiceSoundMixer::End: unfreed sound! (%x)", voices[i]);
         }
@@ -406,23 +407,9 @@ void VoiceSoundMixer::vf2C(int arg1) {
         ValueNode* item;
         int index;
         for (index = 0; (item = list->GetChild(index)) != 0; index++) {
-            const char* name = item->GetName();
-            if (strcmp(name, "samples") == 0) {
-                int n = lbl_8055EE08;
-                SoundSample* entry = &lbl_804892D0[n];
-                int left;
-                const char* s;
-                char* dest;
-                lbl_8055EE08 = n + 1;
-                s = item->GetValue("name");
-                left = 0x20;
-                dest = entry->name;
-                while ((*dest++ = *s++) != 0) {
-                    if (--left <= 0) {
-                        dest[-1] = 0;
-                        break;
-                    }
-                }
+            if (strcmp(item->GetName(), "samples") == 0) {
+                SoundSample* entry = &lbl_804892D0[lbl_8055EE08++];
+                SafeStrCopy(entry->name, item->GetValue("name"), sizeof(entry->name));
                 entry->volume = item->GetFloat("volume", 1.0f);
             }
         }
@@ -444,13 +431,13 @@ void VoiceSoundMixer::vf38(void) {
 
 void VoiceSoundMixer::SetListeners(void* listeners) {
     VoiceSound* p;
-    int i, now;
+    int i;
     void* handle;
     f32 volume, x, v;
     lbl_8055B590 = fn_80209028();
     lbl_8055B594 = fn_802091CC();
     lbl_8055EDF8++;
-    now = fn_802E2C20();
+    int now = fn_802E2C20();
     lbl_8055EE00 = now - lastTime;
     if (lbl_8055EE00 > 200U) lbl_8055EE00 = 200;
     lastTime = now;
@@ -471,32 +458,26 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
             fn_802E625C(mode);
             handle = p->handle0;
             if (handle) {
-                int j;
                 v = p->volume * p->sample->volume;
                 if (p->muted) {
                     volume = 0.0f;
                 } else {
-                    f32 w;
-                    if (p->unscaled) w = v;
-                    else w = v * lbl_8055B590;
-                    volume = lbl_8055B598 * w;
+                    volume = lbl_8055B598 * (p->unscaled ? v : v * lbl_8055B590);
                 }
                 if (p->handle1) {
                     x = 1.0f + -p->pan;
-                    if (1.0f < x) x = 1.0f;
-                    x = x > 0.0f ? x : 0.0f;
+                    x = MaxF(MinFRev(x, 1.0f), 0.0f);
                     fn_802E61E4(handle, volume * x);
-                    fn_802E61EC(p->handle0, (-1.0f));
+                    fn_802E61EC(p->handle0, -1.0f);
                     x = 1.0f + p->pan;
-                    if (1.0f < x) x = 1.0f;
-                    x = x > 0.0f ? x : 0.0f;
+                    x = MaxF(MinFRev(x, 1.0f), 0.0f);
                     fn_802E61E4(p->handle1, volume * x);
                     fn_802E61EC(p->handle1, 1.0f);
                 } else {
                     fn_802E61E4(handle, volume);
                     fn_802E61EC(p->handle0, p->pan);
                 }
-                for (j = 0; j < 2; j++) {
+                for (int j = 0; j < 2; j++) {
                     void* h;
                     if (j == 0) h = p->handle0;
                     else h = p->handle1;
@@ -597,11 +578,9 @@ inline VoiceSound::VoiceSound(const char* name, int slot, u8 unscaled) {
 
 // Creates a voice in the first free slot and initialises it.
 Sound* VoiceSoundMixer::CreateSound(const char* name, int mode, int unscaled) {
-    VoiceSound* voice;
-    int i;
-    for (i = 0; i < 0x200; i++) {
+    for (int i = 0; i < 0x200; i++) {
         if (voices[i] == 0) {
-            voice = new ("Voicesnd") VoiceSound(name, i, unscaled);
+            VoiceSound* voice = new ("Voicesnd") VoiceSound(name, i, unscaled);
             if (!voice->vf10()) {
                 delete voice;
                 return 0;
