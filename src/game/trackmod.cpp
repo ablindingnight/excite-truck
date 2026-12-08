@@ -644,19 +644,12 @@ void fn_801F3198(TVec* v) { PSVECNormalize((const Vec*)v, (Vec*)v); }
 
 SkyTMH::~SkyTMH(void) { obj = 0; }
 
-#pragma push
-#pragma ppc_unroll_instructions_limit 60
 void SkyTMH::Swap(TObj* o) {
-    u8* p = (u8*)&o->d2C;
-    int i;
-    for (i = 0; i < 32; i++, p += 16) {
-        SwapWordB(p);
-        SwapWordB(p + 4);
-        SwapWordB(p + 8);
-        SwapWordB(p + 12);
+    u32* words = (u32*)&o->d2C;
+    for (int i = 0; i < 128; i++) {
+        SwapWordB((u8*)&words[i]);
     }
 }
-#pragma pop
 
 void SkyTMH::Init(TObj* o) { obj = o; }
 
