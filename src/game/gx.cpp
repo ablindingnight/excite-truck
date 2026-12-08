@@ -797,10 +797,7 @@ void InitializeGraphicsContext(void) {
     SetAmbientColor(0xFF, 0xFF, 0xFF);
     SetGxAmbientColor(0x20, 0x20, 0x20);
     SetGxTevAlpha(1.0f);
-    V3 dir;
-    dir.x = 0.0f;
-    dir.y = -1.0f;
-    dir.z = 0.0f;
+    ValV3 dir(0.0f, -1.0f, 0.0f);
     SetDirectionScale(&dir, 1.0f);
     SetGxViewport(0, 0, gScreenWidth, gScreenHeight);
     SetGxProjection(0.5f, 1000.0f, 1.5707964f, 1.0f);
