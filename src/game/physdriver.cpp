@@ -262,10 +262,9 @@ int ResetPhysicsFlagsAndState(void) {
     lbl_8055E4BA = true;
     lbl_8055E4B8 = false;
     lbl_8055E4B9 = false;
-    lbl_804348D8[0] = 0;
-    lbl_804348D8[1] = 0;
-    lbl_804348D8[2] = 0;
-    lbl_804348D8[3] = 0;
+    for (int i = 0; i < 4; i++) {
+        lbl_804348D8[i] = 0;
+    }
     fn_801808DC();
     return 1;
 }
