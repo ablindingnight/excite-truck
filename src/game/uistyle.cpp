@@ -463,9 +463,7 @@ int fn_8022B620(int style,const char* text) {
             else if(s->field38&64) bottom=(int)(scale*(f32)GetGTextFontHeight(s->resource08));
             else bottom=0;
         }
-        int edge=(int)s->field3C_5;
-        if((int)s->field3C_3>edge) edge=(int)s->field3C_3;
-        int extent=top+(int)((u32)bottom+(u32)edge);
+        int extent=top+(bottom+MaxI(s->field3C_3,s->field3C_5));
         return imageHeight>extent?imageHeight:extent;
     }
     return imageHeight;
