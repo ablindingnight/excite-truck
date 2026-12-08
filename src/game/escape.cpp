@@ -2,6 +2,7 @@
 // confirmation dialog and the "missing controller" popup, drawn from esclyt.val. "escape:" in its
 // debug message suggests escape.cpp; function names are guesses.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/sound.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
@@ -170,7 +171,7 @@ static void fn_8000C964(void) {
                     button.pos.y -= 0.5f * button.h * pulse;
                     button.w *= 1.0f + pulse;
                     button.h *= 1.0f + pulse;
-                    button.color = (button.color & 0xFF0000) | (alpha << 24) | (button.color & 0xFFFF);
+                    button.color = ARGB(alpha, button.color >> 16, button.color >> 8, button.color);
                     fn_80147940(lbl_8055D414, &button, "menu_artset", 1);
                 }
             }
@@ -358,7 +359,7 @@ void fn_8000D1DC(void) {
                         button.pos.y -= 0.5f * button.h * pulse;
                         button.w *= 1.0f + pulse;
                         button.h *= 1.0f + pulse;
-                        button.color = (button.color & 0xFF0000) | (alpha << 24) | (button.color & 0xFFFF);
+                        button.color = ARGB(alpha, button.color >> 16, button.color >> 8, button.color);
                         fn_80147940(lbl_8055D414, &button, "menu_artset", 1);
                     }
                 }
