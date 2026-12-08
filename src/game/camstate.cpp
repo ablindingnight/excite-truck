@@ -210,20 +210,18 @@ void UpdateCameraFrameFromCar(u8* p) {
 
 void UpdateOverheadCamera(u8* unused, u8* p) {
     CamRec* cr = (CamRec*)p;
-    f32 zero = 0.0f;
-    f32 one = 1.0f;
-    cr->pose.basis.x.y = zero;
-    cr->pose.basis.x.x = one;
-    cr->pose.basis.x.z = zero;
-    cr->pose.basis.y.x = zero;
-    cr->pose.basis.y.y = one;
-    cr->pose.basis.y.z = zero;
-    cr->pose.basis.z.x = zero;
-    cr->pose.basis.z.y = zero;
-    cr->pose.basis.z.z = one;
-    cr->pose.origin.x = zero;
-    cr->pose.origin.y = zero;
-    cr->pose.origin.z = zero;
+    cr->pose.basis.x.x = 1.0f;
+    cr->pose.basis.x.y = 0.0f;
+    cr->pose.basis.x.z = 0.0f;
+    cr->pose.basis.y.x = 0.0f;
+    cr->pose.basis.y.y = 1.0f;
+    cr->pose.basis.y.z = 0.0f;
+    cr->pose.basis.z.x = 0.0f;
+    cr->pose.basis.z.y = 0.0f;
+    cr->pose.basis.z.z = 1.0f;
+    cr->pose.origin.x = 0.0f;
+    cr->pose.origin.y = 0.0f;
+    cr->pose.origin.z = 0.0f;
     Mat3 rot;
     Mat3FromEuler(&rot, RVec3(1.5707964f, 0.0f, 0.0f));
     Mat3Mul(&cr->pose.Mat(), &rot, &cr->pose.Mat());
@@ -248,8 +246,6 @@ extern f32 __float_epsilon[];  // epsilon
 // (the car's forward axis when looking straight down). A positive `dist` pulls the camera toward that
 // distance by `stiff`; the fov follows from `width` / `zoom` and the remaining distance unless `fov` is
 // given.
-static inline f32 CsTanHalf(f32 a) { return (f32)tan(a / 2.0f); }
-static inline f32 CsAtanTwice(f32 t) { return 2.0f * (f32)atan(t); }
 void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff) {
     CamRec* cr = (CamRec*)p;
     f32 dx = cr->v4C.x - cr->pose.origin.x;
@@ -285,7 +281,7 @@ void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff) {
     f32 half = DegToRad(67.5f);
     f32 inv = zoom > 0.1f ? 1.0f / zoom : 1.0f;
     f32 w = Ft(100.0f) * inv;
-    f32 a = CsAtanTwice(w / d * CsTanHalf(half));
+    f32 a = 2.0f * (f32)atan(w / d * (f32)tan(half / 2.0f));
     v = v < a ? v : a;
     v = v > lo ? v : lo;
     if (fov > 0.0f) {
