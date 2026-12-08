@@ -1510,12 +1510,6 @@ namespace {
 static char kCleanRaceName[] = "Clean Race";
 }  // namespace
 
-namespace {
-extern char kBetaDash[2];
-} // namespace
-
-extern char lbl_80559F0C[1];
-
 /* Helper name unproven */
 inline const StuntLine* FinishAnimation::LineAt(const StuntList* s, int i) {
     return &s->lines.a.data[i];
@@ -1554,18 +1548,18 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
         s32 basePts = tot - b;
         FormatIntegerBuffer(base.s, 0x14, basePts);
         FormatOutOfBoundsScore(total.s, 0x14, tot);
-        SafeSprintf(count.s, 0x14, r->timeLeft ? "%d" : kBetaDash, r->timeLeft);
+        SafeSprintf(count.s, 0x14, r->timeLeft ? "%d" : "-", r->timeLeft);
         int g = FindGradeForScore(basePts);
         if (g != -1) {
             grade.Set(GetGradeDisplayName(g));
         } else {
-            grade.Set(lbl_80559F0C);
+            grade.Set("");
         }
     }
     if (r->grade != -1) {
         grade2.Set(GetGradeDisplayName(r->grade));
     } else {
-        grade2.Set(lbl_80559F0C);
+        grade2.Set("");
     }
     for (i = 0; i < s->lines.a.count; i++) {
         l = LineAt(s, i);
@@ -1573,8 +1567,8 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
         stuntValue[i].Set(l->value);
     }
     for (; i < ARRAY_COUNT(stuntLabel); i++) {
-        stuntLabel[i].Set(lbl_80559F0C);
-        stuntValue[i].Set(lbl_80559F0C);
+        SafeStrCopy(stuntLabel[i].s, "", sizeof(stuntLabel[i].s));
+        SafeStrCopy(stuntValue[i].s, "", sizeof(stuntValue[i].s));
     }
     anim->Update();
     switch (state) {
@@ -1665,19 +1659,6 @@ f32 CarResult::SinceFinish(const BetaCar* c) {
     }
     return t;
 }
-
-namespace {
-char kBetaDash[2] = "-";
-} // namespace
-
-#ifdef __MWERKS__
-#pragma push
-#pragma explicit_zero_data on
-#endif
-char lbl_80559F0C[1] = "";
-#ifdef __MWERKS__
-#pragma pop
-#endif
 
 // Moves the stunt pop-ups on and returns the points of one that just ended. Its size is just over the inline budget, so
 // its calls stay calls. Name unproven.
@@ -2604,8 +2585,8 @@ struct AnimBinding {
 
 extern const AnimBinding lbl_802FAA40;  // end of a binding table
 
-static inline const char* OptNot(int off, const char* str) { return off ? lbl_80559F0C : str; }
-static inline const char* Opt(int on, const char* str) { return on ? str : lbl_80559F0C; }
+static inline const char* OptNot(int off, const char* str) { return off ? "" : str; }
+static inline const char* Opt(int on, const char* str) { return on ? str : ""; }
 
 static inline AnimBinding Bind(s32 t, const char* n, const void* p) {
     AnimBinding b;
@@ -2655,7 +2636,7 @@ inline void FinishAnimation::Setup(void) {
         Bind(1, "total_score", total.s),
         Bind(1, "grade_no_bonus", grade.s),
         Bind(1, "grade", OptNot(multi, grade2.s)),
-        Bind(1, "grade_title", multi ? lbl_80559F0C : GetLocalizedString("ResultsOverlay:GRADE")),
+        Bind(1, "grade_title", multi ? "" : GetLocalizedString("ResultsOverlay:GRADE")),
         Bind(1, "stunt_label_1", stuntLabel[0].s),
         Bind(1, "stunt_value_1", stuntValue[0].s),
         Bind(1, "stunt_label_2", stuntLabel[1].s),
