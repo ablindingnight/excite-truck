@@ -164,13 +164,10 @@ void CloseNandDialogHost(void) {
 int RunTranslatedNandDialog(const Dialog* d) {
     Dialog c = *d;
     c.text = GetLocalizedString(c.text);
-    Dialog* p = &c;
     for (int i = 0; i < 4; i++) {
-        if (d->btn[0].label) {
-            p->btn[0].label = GetLocalizedString(d->btn[0].label);
+        if (d->btn[i].label) {
+            c.btn[i].label = GetLocalizedString(d->btn[i].label);
         }
-        d = (const Dialog*)((const u8*)d + 8);
-        p = (Dialog*)((u8*)p + 8);
     }
     return lbl_80560024->Run(&c);
 }
