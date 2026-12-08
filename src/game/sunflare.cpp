@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/weather.h"
 #include "game/tadds.h"
+#include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
 
@@ -173,14 +174,6 @@ void UpdateSunFlareVisibility(FlareSet* fs, const SunVecP* p, f32 depth) {
     }
 }
 
-/* Helper name unproven */
-static inline f32 LinStep(f32 x, f32 x0, f32 x1, f32 y0, f32 y1) {
-    f32 t = (x - x0) / (x1 - x0);
-    t = MIN(1.0f, t);
-    t = MAX(t, 0.0f);
-    return y0 + t * (y1 - y0);
-}
-
 void DrawFlareSprite(const Sprite* s, int sun) {
     SunVecP p = s->pos;
     SunVecP u;
@@ -189,7 +182,7 @@ void DrawFlareSprite(const Sprite* s, int sun) {
     f32 delta = p.x - 0.5f * gScreenWidth;
     f64 distance = fabs(delta);
     f32 x = distance;
-    f32 fade = LinStep(x, 0.2f * gScreenWidth, 0.5f * gScreenWidth, 1.0f, 0.25f);
+    f32 fade = LerpRange(0.2f * gScreenWidth, 0.5f * gScreenWidth, 1.0f, 0.25f, x);
     int alpha = fade * (s->color >> 24);
     if (alpha > 0) {
         u32 color = (alpha << 24) | (s->color & 0xFFFFFF);
