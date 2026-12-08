@@ -47,7 +47,7 @@ f32* fn_801FFB08(u8* skel, const char* name) {
         fn_802E30C8("drivmod: can't find helper %s in %s", name, lbl_8055ECA8);
         return &lbl_804888A8.x;
     }
-    return (f32*)(bone + 0x24);
+    return &((PlainValMatrix*)bone)->origin.x;
 }
 
 void fn_801FFB6C(void) {}
