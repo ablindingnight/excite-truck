@@ -9,40 +9,6 @@
 #include "game/strcopy.h"
 #include "game/strcat.h"
 
-// These inline definitions keep the resource messages in their retail data order.
-struct ResStrings {
-    static const char* AsyncSetQueueName(void) { return "AsyncSetQueue"; }
-    static const char* QueueingMessage(void) { return "res: Queueing %s..."; }
-    static const char* DetachedNodeMessage(void) {
-        return "res: wtf!  this node should not be in the fifo anymore";
-    }
-    static const char* MissingPendingMessage(void) {
-        return "res: Someone was waiting for %s, but it just wasn't pending!";
-    }
-    static const char* WaitTimeMessage(void) { return "res: wait(%s) took %d msec"; }
-    static const char* WaitingMessage(void) { return "res: waiting for %s..."; }
-    static const char* WaitBeforeGetError(void) {
-        return "res-CRIP(%s/%s): Get-Before-Wait error! Must wait for set.";
-    }
-    static const char* NoTocEntryError(void) { return "res(%s): No toc entry."; }
-    static const char* ResidencySizeError(void) { return "res: resident size exceeded buf! (%d > %d)"; }
-    static const char* ExtractedResidencyMessage(void) {
-        return "res: extracted resource memory not freed until set unload. (%s)";
-    }
-    static const char* ExternalTocError(void) {
-        return "res: Bad external toc version/size (%d != %d || %d != %d)";
-    }
-    static const char* TocLoadPath(void) { return "tocres.res"; }
-    static const char* TocUnloadPath(void) { return "tocres.res"; }
-    static const char* ReloadOpenError(void) { return "reload: failed even to open %s"; }
-    static const char* ReloadSetError(void) { return "reload: not a set, afaict %s"; }
-    static const char* ReloadEthError(void) { return "reload: no eth for %s"; }
-    static const char* ReloadCountError(void) {
-        return "res(%s): Can't reload TOC, res_count mismatch! (new %d old %d)";
-    }
-    static const char* ReloadTocMessage(void) { return "res(%s): reloading TOC! "; }
-};
-
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
@@ -176,6 +142,54 @@ static inline void FourCC(char* s, u32 v) {
 
 
 
+inline ResToc* GetToc(const char* name);
+
+extern "C" {
+void fn_8012BEF0(const char* name);
+void fn_8012BF24(const char* name);
+}
+
+class TocLib {
+public:
+    TocLib(void) { fn_8012BEF0("tocres.res"); }
+    ~TocLib(void) { fn_8012BF24("tocres.res"); }
+    // Reads one table of contents again if its file has changed.
+    void ReloadFile(const char* name) {
+        int fd;
+        ResTocHeader th;
+        fd = LoadFileWithName(name);
+        if (fd != -1) {
+            FileSeekToPosition(fd, 0x14);
+            ReadFileBuffer(fd, &th, 0x14);
+            if (th.version == 0) {
+                ResToc* toc = GetToc(name);
+                if (toc) {
+                    if (th.createTime != toc->createTime) {
+                        if (toc->count == th.count) {
+                            fn_802E30C8("res(%s): reloading TOC! ", name);
+                            toc->createTime = th.createTime;
+                            toc->loadSize = th.loadSize;
+                            ReadFileBuffer(fd, toc->entries, th.count * sizeof(ResEntry));
+                        } else {
+                            fn_802E30C8("res(%s): Can't reload TOC, res_count mismatch! (new %d old %d)",
+                                        name, th.count, toc->count);
+                        }
+                    }
+                    fn_8012C4D8(toc);
+                } else {
+                    fn_802E30C8("reload: no eth for %s", name);
+                }
+            } else {
+                fn_802E30C8("reload: not a set, afaict %s", name);
+            }
+            fn_802E3734(&fd);
+        } else {
+            fn_802E30C8("reload: failed even to open %s", name);
+        }
+    }
+    void Reload(void);
+};
+
 inline ResToc* GetToc(const char* name) {
     u32 i;
     char buf[0x80];
@@ -197,7 +211,7 @@ inline ResToc* GetToc(const char* name) {
         SwapWordB((u8*)&toc->count);
         SwapWordB((u8*)&toc->loadSize);
         if (toc->version != 0 || toc->size != 0x14) {
-            fn_802E317C(ResStrings::ExternalTocError(), toc->version, 0,
+            fn_802E317C("res: Bad external toc version/size (%d != %d || %d != %d)", toc->version, 0,
                         toc->size, 0x14);
         }
         for (i = 0; i < toc->count; i++) {
@@ -205,6 +219,23 @@ inline ResToc* GetToc(const char* name) {
         }
     }
     return toc;
+}
+
+inline void TocLib::Reload(void) {
+    const char* patterns[] = {"*.res", "*.trk", "*.car"};
+    u32 k;
+    for (k = 0; k < sizeof(patterns) / sizeof(patterns[0]); k++) {
+        char name[0x80];
+        u32 h = FindFirstFile(patterns[k], name, sizeof(name));
+        if (h != -1) {
+            do {
+                *strrchr(name, '.') = 0;
+                StrNCat(name, ".toc", sizeof(name));
+                ReloadFile(name);
+            } while (FileFindNext(h, name, sizeof(name)));
+            FileFindClose(h);
+        }
+    }
 }
 
 class ResourceSet {
@@ -238,7 +269,7 @@ public:
         int i;
         for (i = 0; i < hdr.resCount; i++) {
             if (entries[i].flags & 4) {
-                fn_802E317C(ResStrings::ExtractedResidencyMessage(), &entries[i]);
+                fn_802E317C("res: extracted resource memory not freed until set unload. (%s)", &entries[i]);
             }
             entries[i].flags &= ~0xF;
         }
@@ -264,64 +295,11 @@ public:
     u8 pending;          // offset 0xAD
 };
 
-extern "C" {
-void fn_8012BEF0(const char* name);
-void fn_8012BF24(const char* name);
-}
-
-class TocLib {
-public:
-    TocLib(void) { fn_8012BEF0(ResStrings::TocLoadPath()); }
-    void Reload(void);
-    ~TocLib(void) { fn_8012BF24(ResStrings::TocUnloadPath()); }
+// These two keep their messages in retail data order (their owners are still defined out of line).
+struct ResStrings {
+    static const char* NoTocEntryError(void) { return "res(%s): No toc entry."; }
+    static const char* ResidencySizeError(void) { return "res: resident size exceeded buf! (%d > %d)"; }
 };
-
-inline void TocLib::Reload(void) {
-    const char* patterns[] = {"*.res", "*.trk", "*.car"};
-    u32 k;
-    for (k = 0; k < sizeof(patterns) / sizeof(patterns[0]); k++) {
-        char name[0x80];
-        u32 h = FindFirstFile(patterns[k], name, sizeof(name));
-        if (h != -1) {
-            do {
-                int fd;
-                ResTocHeader th;
-                *strrchr(name, '.') = 0;
-                StrNCat(name, ".toc", sizeof(name));
-                fd = LoadFileWithName(name);
-                if (fd != -1) {
-                    FileSeekToPosition(fd, 0x14);
-                    ReadFileBuffer(fd, &th, 0x14);
-                    if (th.version == 0) {
-                        ResToc* toc = GetToc(name);
-                        if (toc) {
-                            if (th.createTime != toc->createTime) {
-                                if (toc->count == th.count) {
-                                    fn_802E30C8(ResStrings::ReloadTocMessage(), name);
-                                    toc->createTime = th.createTime;
-                                    toc->loadSize = th.loadSize;
-                                    ReadFileBuffer(fd, toc->entries, th.count * sizeof(ResEntry));
-                                } else {
-                                    fn_802E30C8(ResStrings::ReloadCountError(),
-                                                name, th.count, toc->count);
-                                }
-                            }
-                            fn_8012C4D8(toc);
-                        } else {
-                            fn_802E30C8(ResStrings::ReloadEthError(), name);
-                        }
-                    } else {
-                        fn_802E30C8(ResStrings::ReloadSetError(), name);
-                    }
-                    fn_802E3734(&fd);
-                } else {
-                    fn_802E30C8(ResStrings::ReloadOpenError(), name);
-                }
-            } while (FileFindNext(h, name, sizeof(name)));
-            FileFindClose(h);
-        }
-    }
-}
 
 #include "game/asyncres.h"
 
@@ -1356,6 +1334,27 @@ struct TocSizer {
     s32 LoadSize(const char* name);
 };
 
+/* Helper name unproven: the first pending set whose table of contents lists the file */
+static inline QueueNode* FindPendingWith(QueueNode* n, const char* name) {
+    QueueNode* found = 0;
+    while (n && !found) {
+        ResToc* toc = GetToc(n->name);
+        bool present = false;
+        for (u32 i = 0; i < toc->count; i++) {
+            if (!strcasecmp(toc->entries[i].name, name)) {
+                present = true;
+                break;
+            }
+        }
+        if (present) {
+            found = n;
+        }
+        fn_8012C4D8(toc);
+        n = n->next;
+    }
+    return found;
+}
+
 class AsyncSetQueue : public BgObject {
 public:
     ResToc* NodeToc(QueueNode* n);
@@ -1373,7 +1372,7 @@ public:
         pool.free = pool.nodes;
         pending.head = 0;
         pending.tail = &pending.head;
-        RegisterBgTaskObject(this, ResStrings::AsyncSetQueueName());
+        RegisterBgTaskObject(this, "AsyncSetQueue");
         busy = 0;
     }
     virtual ~AsyncSetQueue(void) { RemoveBgObject(this); }
@@ -1412,10 +1411,82 @@ public:
     void Flush(void);
     void Wait(const char* name);
     void WaitFirst(const char* name);
+    // Queues a set for loading (or counts another user of it).
+    int Add(const char* name) {
+        int found = 0;
+        QueueNode* n;
+        for (n = pending.First(); n; n = n->next) {
+            if (!strcasecmp(n->name, name)) {
+                n->refs++;
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            fn_802E30C8("res: Queueing %s...", name);
+            n = pool.Alloc();
+            if (!n) {
+                Flush();
+                n = pool.Alloc();
+            }
+            if (n) {
+                n->Init(name, sizer.LoadSize(name));
+                pending.Append(n);
+                Process();
+                found = 1;
+            }
+        }
+        return found;
+    }
+    // Frees a queued set.
+    int Remove(const char* name) {
+        int found = 0;
+        for (QueueNode* n = pending.First(); n; n = n->next) {
+            if (!strcasecmp(n->name, name)) {
+                Wait(name);
+                break;
+            }
+        }
+        for (QueueNode* n = pending.First(); n; n = n->next) {
+            if (!strcasecmp(n->name, name)) {
+                fn_802E317C("res: wtf!  this node should not be in the fifo anymore");
+            }
+        }
+        for (QueueNode* n = pool.Used(); n; n = n->link) {
+            if (!strcasecmp(n->name, name)) {
+                n->Free();
+                pool.Free(n);
+                found = 1;
+                break;
+            }
+        }
+        return found;
+    }
+    void ClearPending(const char* name) {  /* Helper name unproven */
+        ResourceSet* set = FindResourceByName(lbl_8055E000, name);
+        if (set) {
+            set->pending = 0;
+        } else {
+            fn_802E30C8("res: Someone was waiting for %s, but it just wasn't pending!", name);
+        }
+    }
+
+    void ReportWait(QueueNode* n, s32 start) {  /* Helper name unproven */
+        fn_802E30C8("res: wait(%s) took %d msec", n->name, fn_802E2C20() - start);
+    }
+
+    void SayWaiting(QueueNode* n) {  /* Helper name unproven */
+        fn_802E30C8("res: waiting for %s...", n->name);
+    }
+    void CheckGet(const char* name) {
+        QueueNode* found = FindPendingWith(pending.head, name);
+        if (found) {
+            fn_802E317C("res-CRIP(%s/%s): Get-Before-Wait error! Must wait for set.", found->name, name);
+        }
+    }
     QueueNode* FindNodeFor(const char* name);
 
     TocSizer sizer;          // offset 0x4
-    int Drop(const char* name);
 
     NodePool pool;           // offset 0x8
     QueueNode storage[32];   // offset 0x18
@@ -1438,34 +1509,10 @@ static inline int TocHas(ResToc* toc, const char* name) {
     return in;
 }
 
-/* Helper name unproven: the first pending set whose table of contents lists the file */
-static inline QueueNode* FindPendingWith(QueueNode* n, const char* name) {
-    QueueNode* found = 0;
-    while (n && !found) {
-        ResToc* toc = GetToc(n->name);
-        bool present = false;
-        for (u32 i = 0; i < toc->count; i++) {
-            if (!strcasecmp(toc->entries[i].name, name)) {
-                present = true;
-                break;
-            }
-        }
-        if (present) {
-            found = n;
-        }
-        fn_8012C4D8(toc);
-        n = n->next;
-    }
-    return found;
-}
-
 extern "C" void fn_8012D908(const char* name) {
     AsyncSetQueue* q = lbl_8055E014;
     if (q) {
-        QueueNode* found = FindPendingWith(q->pending.head, name);
-        if (found) {
-            fn_802E317C(ResStrings::WaitBeforeGetError(), found->name, name);
-        }
+        q->CheckGet(name);
     }
 }
 
@@ -1483,33 +1530,9 @@ extern "C" void fn_8012DD00(void) {
 }
 
 extern "C" void fn_8012DDA8(const char* name) {
-    int found;
     AsyncSetQueue* q;
     if (!FindResourceByName(lbl_8055E000, name) && (q = lbl_8055E014) != 0) {
-        found = 0;
-        QueueNode* n;
-        for (n = q->pending.First(); n; n = n->next) {
-            if (!strcasecmp(n->name, name)) {
-                n->refs++;
-                found = 1;
-                break;
-            }
-        }
-        if (!found) {
-            fn_802E30C8(ResStrings::QueueingMessage(), name);
-            n = q->pool.Alloc();
-            if (!n) {
-                q->Flush();
-                n = q->pool.Alloc();
-            }
-            if (n) {
-                n->Init(name, q->sizer.LoadSize(name));
-                q->pending.Append(n);
-                q->Process();
-                found = 1;
-            }
-        }
-        if (found) {
+        if (q->Add(name)) {
             return;
         }
     }
@@ -1624,36 +1647,12 @@ QueueNode* NodePool::Alloc(void) {
 
 QueueNode* NodeList::First(void) { return head; }
 
-// Waits for a pending load of `name` and frees its finished node; returns 0 when none was held.
-inline int AsyncSetQueue::Drop(const char* name) {
-    int found = 0;
-    for (QueueNode* n = pending.First(); n; n = n->next) {
-        if (!strcasecmp(n->name, name)) {
-            Wait(name);
-            break;
-        }
-    }
-    for (QueueNode* n = pending.First(); n; n = n->next) {
-        if (!strcasecmp(n->name, name)) {
-            fn_802E317C(ResStrings::DetachedNodeMessage());
-        }
-    }
-    for (QueueNode* n = pool.Used(); n; n = n->link) {
-        if (!strcasecmp(n->name, name)) {
-            n->Free();
-            pool.Free(n);
-            found = 1;
-            break;
-        }
-    }
-    return found;
-}
-
 extern "C" void fn_8012E498(const char* name) {
     fn_8012E81C(name);
     ResourceSet* set = FindResourceByName(lbl_8055E000, name);
     if (set && --set->refs == 0) {
-        if (lbl_8055E014 && lbl_8055E014->Drop(name)) {
+        AsyncSetQueue* q = lbl_8055E014;
+        if (q && q->Remove(name)) {
             return;
         }
         UnloadResourceSet(&lbl_8055E000, set);
@@ -1685,23 +1684,6 @@ void QueueNode::Free(void) {
 }
 
 QueueNode* NodePool::Used(void) { return used; }
-
-inline void SayWaiting(QueueNode* n) {  /* Helper name unproven */
-    fn_802E30C8(ResStrings::WaitingMessage(), n->name);
-}
-
-inline void ReportWait(QueueNode* n, s32 start) {  /* Helper name unproven */
-    fn_802E30C8(ResStrings::WaitTimeMessage(), n->name, fn_802E2C20() - start);
-}
-
-inline void ClearPending(const char* name) {  /* Helper name unproven */
-    ResourceSet* set = FindResourceByName(lbl_8055E000, name);
-    if (set) {
-        set->pending = 0;
-    } else {
-        fn_802E30C8(ResStrings::MissingPendingMessage(), name);
-    }
-}
 
 void AsyncSetQueue::Wait(const char* name) {
     QueueNode* n;
