@@ -2461,16 +2461,8 @@ void fn_80186DE8(void) {
         x = &cross[i];
         e = &cx[i];
         CbVec4 grip4 = CbVec4(x->vB0);
-        air = 1.0f - ((CarBody*)car)->speed;
-        if (1.0f < air) {
-            air = 1.0f;
-        }
         f32 lb = 0.0f;
-        if (air > lb) {
-            air = air;
-        } else {
-            air = lb;
-        }
+        air = MaxF(MinF(1.0f, 1.0f - ((CarBody*)car)->speed), lb);
         f32 ds;
         f32 grip;
         airK = AddScaledF(1.0f, air, 3.0f);
@@ -2483,16 +2475,7 @@ void fn_80186DE8(void) {
         st = fn_801D04A8(surf);
         f32 bk;
         if (!NearZero(((CarBody*)car)->f2650)) {
-            f32 d = (4.0f - ((CarBody*)car)->f2650 - 0.25f) / 0.25f;
-            if (1.0f < d) {
-                d = 1.0f;
-            }
-            if (d > 0.0f) {
-                d = d;
-            } else {
-                d = 0.0f;
-            }
-            wet = LerpT(d, 0.1f, 1.0f);
+            wet = LerpT(Ramp(4.0f - ((CarBody*)car)->f2650, 0.25f, 0.5f), 0.1f, 1.0f);
         } else {
             wet = 1.0f;
         }
