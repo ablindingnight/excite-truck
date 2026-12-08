@@ -370,9 +370,7 @@ extern "C" void fn_8023D7CC(void) {
 }
 
 // Explicit retention scaffolding; no historical body identity asserted.
-#pragma force_active on
-extern "C" __declspec(section ".data") const char ControlsObservedDiagnostic[] = "MenuDoAdvanceCareerControls: Shouldn't this function do something?";
-#pragma force_active off
+void MenuDoAdvanceCareerControls(void) { fn_802E30C8("MenuDoAdvanceCareerControls: Shouldn't this function do something?"); }
 
 extern "C" void fn_8023DA2C(ControlValueTableHandle object, const char* key, int value, int write) {
     u8 byteDefault = value;
