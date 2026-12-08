@@ -1343,7 +1343,7 @@ u32 fn_80147C50(u32 a, u32 b, f32 t) {
     u8 c1 = InterpolateAndClampValue((a >> 8) & 0xFF, (b >> 8) & 0xFF, t);
     u8 c2 = InterpolateAndClampValue((a >> 16) & 0xFF, (b >> 16) & 0xFF, t);
     u8 c3 = InterpolateAndClampValue(a >> 24, b >> 24, t);
-    return (c3 << 24) | (c2 << 16) | (c1 << 8) | c0;
+    return ARGB(c3, c2, c1, c0);
 }
 
 
