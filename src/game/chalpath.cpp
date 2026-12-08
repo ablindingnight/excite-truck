@@ -633,11 +633,11 @@ void fn_8026003C(void) {
 extern "C" {
 void fn_8026003C(void);
 void ShowChallengeUnlockMessage(u8* p, int difficulty);
-void fn_80261AE8(u8* p, u32 v);
+void fn_80261AE8(s32* p, s32 v);
 void fn_80261A7C(MenuItem* p, s32 a);
 void fn_80261A18(MenuItem* p, s32 a);
-u8* fn_80261A08(u8* p, int i);
-u8* fn_802619D8(u8* p, int i);
+LevelNode** fn_80261A08(NodeVec3* v, int i);
+EventNode** fn_802619D8(NodeVec6* v, int i);
 void fn_802619E8(MenuItem* p, s32 a, s32 b);
 void SetupMenuItem(MenuItem* p, s32 a, s32 b, s32 c);
 const char* GetBottomBarTexture(s32* p);
@@ -702,18 +702,18 @@ void MenuDoChallengeMode(int arg) {
                 continue;
             }
         }
-        fn_80261AE8((u8*)&diff, scr.arg);
+        fn_80261AE8(&diff, scr.arg);
         fn_80261A7C((MenuItem*)&items[0], (s32)fn_80261AA0);
         fn_80261A18((MenuItem*)&items[1], (s32)fn_80261A40);
-        fn_802619E8((MenuItem*)&items[2], (s32)"path_custom_0", *(s32*)fn_80261A08((u8*)&scr.levels, 0));
-        fn_802619E8((MenuItem*)&items[3], (s32)"path_custom_1", *(s32*)fn_80261A08((u8*)&scr.levels, 1));
-        fn_802619E8((MenuItem*)&items[4], (s32)"path_custom_2", *(s32*)fn_80261A08((u8*)&scr.levels, 2));
-        fn_802619E8((MenuItem*)&items[5], (s32)"button_custom_0", *(s32*)fn_802619D8((u8*)&scr.events, 0));
-        fn_802619E8((MenuItem*)&items[6], (s32)"button_custom_1", *(s32*)fn_802619D8((u8*)&scr.events, 1));
-        fn_802619E8((MenuItem*)&items[7], (s32)"button_custom_2", *(s32*)fn_802619D8((u8*)&scr.events, 2));
-        fn_802619E8((MenuItem*)&items[8], (s32)"button_custom_3", *(s32*)fn_802619D8((u8*)&scr.events, 3));
-        fn_802619E8((MenuItem*)&items[9], (s32)"button_custom_4", *(s32*)fn_802619D8((u8*)&scr.events, 4));
-        fn_802619E8((MenuItem*)&items[10], (s32)"button_custom_5", *(s32*)fn_802619D8((u8*)&scr.events, 5));
+        fn_802619E8((MenuItem*)&items[2], (s32)"path_custom_0", (s32)*fn_80261A08(&scr.levels, 0));
+        fn_802619E8((MenuItem*)&items[3], (s32)"path_custom_1", (s32)*fn_80261A08(&scr.levels, 1));
+        fn_802619E8((MenuItem*)&items[4], (s32)"path_custom_2", (s32)*fn_80261A08(&scr.levels, 2));
+        fn_802619E8((MenuItem*)&items[5], (s32)"button_custom_0", (s32)*fn_802619D8(&scr.events, 0));
+        fn_802619E8((MenuItem*)&items[6], (s32)"button_custom_1", (s32)*fn_802619D8(&scr.events, 1));
+        fn_802619E8((MenuItem*)&items[7], (s32)"button_custom_2", (s32)*fn_802619D8(&scr.events, 2));
+        fn_802619E8((MenuItem*)&items[8], (s32)"button_custom_3", (s32)*fn_802619D8(&scr.events, 3));
+        fn_802619E8((MenuItem*)&items[9], (s32)"button_custom_4", (s32)*fn_802619D8(&scr.events, 4));
+        fn_802619E8((MenuItem*)&items[10], (s32)"button_custom_5", (s32)*fn_802619D8(&scr.events, 5));
         SetupMenuItem((MenuItem*)&items[11], (s32)"#bar4_top_color", (s32)GetBarTopArtPath(&diff), 0);
         SetupMenuItem((MenuItem*)&items[12], (s32)"#bar4_bot_color", (s32)GetBottomBarTexture(&diff), 0);
         fn_80261688((MenuItem*)&items[13], 0x126, 0, (s32)DecrementDifficultyEvent);
@@ -858,7 +858,7 @@ const char* GetBarTopArtPath(s32* p) {
     return t.paths.art[*p];
 }
 
-u8* fn_802619D8(u8* p, int i) { return PTR(p, 0x0) + i * 4; }
+EventNode** fn_802619D8(NodeVec6* v, int i) { return &v->data[i]; }
 
 void fn_802619E8(MenuItem* p, s32 a, s32 b) {
     p->name = (const char*)a;
@@ -868,7 +868,7 @@ void fn_802619E8(MenuItem* p, s32 a, s32 b) {
     p->arg1 = 0;
 }
 
-u8* fn_80261A08(u8* p, int i) { return PTR(p, 0x0) + i * 4; }
+LevelNode** fn_80261A08(NodeVec3* v, int i) { return &v->data[i]; }
 
 void fn_80261A18(MenuItem* p, s32 a) {
     p->data = (const void*)a;
@@ -897,7 +897,7 @@ void fn_80261AA0(void) {
     }
 }
 
-void fn_80261AE8(u8* p, u32 v) { U32(p, 0x0) = v; }
+void fn_80261AE8(s32* p, s32 v) { *p = v; }
 
 }  // extern "C"
 
