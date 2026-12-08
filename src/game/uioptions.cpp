@@ -37,12 +37,12 @@ void UISetMenuIndex(int a);
 const char* GetLocalizedString(const char* key);  // localized string
 int ShowYesNoDialogSimple(const char* head, const char* body, int a);
 void fn_80236914(int which, f32* out, f32 t);
-void ValidatePlayerName(int slot);
+void EditDefaultPlayerName(int slot);
 void fn_8023D1C0(void);
 void LoadDisplayLayout(void);
 void LoadAudioLayout(void);
 void ShowControlsMenu(int);
-void CreateAdjustMenu(void);
+void ShowAdjustMenu(void);
 void fn_80278A24(void);
 void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
@@ -67,7 +67,7 @@ u8 IsCareerPathFullyUnlocked(int a);
 int fn_802E8D84(void);
 void MemCardSystemSave(void);
 void UnloadAllSlotPaths(void);
-void InitializeCareerEvents(void);
+void LoadAllSlotPaths(void);
 void MenuDoControlUnified(void);
 void ShowCredits(int a, int b, int c);
 void UpdateUIPulse(int a);
@@ -480,7 +480,7 @@ void SaveOptionsMenuIndex(struct Window*) { gOptionsMenuIndex = UIGetMenuIndex()
 
 void RestoreOptionsMenuIndex(void) { UISetMenuIndex(gOptionsMenuIndex); }
 
-void DrawOptionsScreen(void) {
+void RunOptionsScreen(void) {
     int done = 0;
     do {
         MenuItem items[] = {
@@ -505,7 +505,7 @@ void DrawOptionsScreen(void) {
         desc.items = items;
         switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
         case 15:
-            ValidatePlayerName(IdentGetCurrentSlot());
+            EditDefaultPlayerName(IdentGetCurrentSlot());
             break;
         case 0:
             fn_8023D1C0();
@@ -524,7 +524,7 @@ void DrawOptionsScreen(void) {
             ShowControlsMenu(GetLastKeyChannel());
             break;
         case 8:
-            CreateAdjustMenu();
+            ShowAdjustMenu();
             break;
         case 16:
             fn_80278A24();
@@ -664,7 +664,7 @@ extern "C" void ShowOptionsMenu(void) {
                             case 6:
                                 UnloadAllSlotPaths();
                                 IdentClearSlot();
-                                InitializeCareerEvents();
+                                LoadAllSlotPaths();
                                 run = 0;
                                 break;
                             case 4:

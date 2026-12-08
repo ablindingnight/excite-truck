@@ -67,7 +67,7 @@ void UnloadBoatModels(void) {
     gBoats.count = 0;
 }
 
-void UpdateBoatTransforms(void) {
+void DrawBoats(void) {
     for (int i = 0; i < gBoats.count; i++) {
         Boat b = gBoats.data[i];
         ValMatrix m;

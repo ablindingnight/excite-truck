@@ -27,7 +27,7 @@ VidModeInfo* VidGetVideoModeInfo(int mode);
 void fn_802CF5F8(u32 x);
 void InitializeTextureList(void);
 void CreateJointPool(void);
-void InitializeRenderMatrix(void);
+void InitializeRenderer(void);
 void SetFogColor(u32 color);
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
@@ -85,7 +85,7 @@ void InitVideo(int) {
     InitializeTextureList();
     lbl_8055FBA8 = 0;
     CreateJointPool();
-    InitializeRenderMatrix();
+    InitializeRenderer();
     SetFogColor(0xFF00FF00);
     StoreAndSetFogRange(0.0f, 1.0f, 0.0f);
     SetFogEnabled(1);

@@ -84,7 +84,7 @@ void fn_802D915C(void* gx);
 void LoadTextureObject(void* gx, int map);
 void BindLightmapTexture(void* gx);
 void SetRenderTargetTexture(void* gx);
-void CopyTextureToBuffer(void);
+void CopyEfbToRenderTarget(void);
 void fn_802DB2C0(void* gx);
 void fn_802DB2C4(void* gx);
 void SetGroundTextureSlot(void* a, void* gx);
@@ -770,7 +770,7 @@ void SetRenderTexture(s32 id) {
         SetRenderTargetTexture(gTextureList[id].gx);
         lbl_8055D06C = id;
     } else {
-        CopyTextureToBuffer();
+        CopyEfbToRenderTarget();
         lbl_8055D06C = -2;
     }
 }

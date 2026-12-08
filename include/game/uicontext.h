@@ -25,6 +25,6 @@ UIContext* CreateUIContext(const UIXform*,float);
 void DeleteUIContext(UIContext*);
 UIContext* CreateIdentityUIContext(void);
 // Either input may alias out; the producer explicitly handles those cases.
-void InterpolateTransforms(UIContext*,const UIContext*,const UIContext*);
+void CombineUIContexts(UIContext*,const UIContext*,const UIContext*);
 }
 #endif

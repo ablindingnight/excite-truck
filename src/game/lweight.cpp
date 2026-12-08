@@ -230,7 +230,7 @@ static inline void ReadLayers(u8* cur, short x, short z) {
 // constants/strings of linker-stripped functions; romfont, crashmode PumpWindow).
 static f32 Clamp0(f32 f) { return (f < 0.0f) ? 0.0f : f; }
 
-int UpdateLayerValueWithLerp(short x, short z, int layer, u8 value, f32 strength) {
+int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {
     int done = 0;
     int locked = GetWaterLayer();
     if (layer != locked) {

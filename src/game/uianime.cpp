@@ -333,7 +333,7 @@ AnimState* CreateAnimSetState(void);
 void FreeAnimationState(AnimState* s);
 void SetUiAnimFileName(const char* name);
 void UiAnimeWindowCallback(int which, f32* out, f32 t);
-void ValidateAnimationParent(const char* name, const char* parent);
+void LoadPendingUiAnims(const char* name, const char* parent);
 void fn_80237A9C(void);
 void fn_80237DA0(const char* name);
 void fn_80237E7C(const char* name);
@@ -406,7 +406,7 @@ void fn_80236910(const char* name) { SetUiAnimFileName(name); }
 
 void fn_80236914(int which, f32* out, f32 t) { UiAnimeWindowCallback(which, out, t); }
 
-void fn_80236918(const char* name) { ValidateAnimationParent(name, GetLastLayoutName()); }
+void fn_80236918(const char* name) { LoadPendingUiAnims(name, GetLastLayoutName()); }
 
 void fn_80236950(void) { fn_80237A9C(); }
 
@@ -431,7 +431,7 @@ void FormatAnimationName(char* dst, int n, const char* name) {
     StrNCat(dst, ".val", n);
 }
 
-void ValidateAnimationParent(const char* name, const char* parent) {
+void LoadPendingUiAnims(const char* name, const char* parent) {
     if (!gUiAnimFileName[0]) {
         FormatAnimationName(gUiAnimFileName, 100, name);
     }

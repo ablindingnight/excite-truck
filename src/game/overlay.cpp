@@ -148,7 +148,7 @@ void ResetTransformMatrix(PlainValMatrix* cam);
 void SetRenderCamera(PlainValMatrix* cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void UpdateTutorialCamera(void);
-int HandlePopupDisplay(void);
+int DrawPopup(void);
 int DrawTutorial(void);
 int GetControllerConfig(void);
 void ResetTevAlpha(void);
@@ -1109,7 +1109,7 @@ void DrawRaceOverlay(void) {
     SetupCameraProjection(kOverlayFullScale.value, 1000.0f, gRaceInfoData.numViews > 2 ? narrow : wide);
     ChooseOverlays();
     UpdateTutorialCamera();
-    if (!LoadingDraw() && !HandlePopupDisplay() && !DrawTutorial()) {
+    if (!LoadingDraw() && !DrawPopup() && !DrawTutorial()) {
         DrawOverlays();
     }
     fn_80005B6C();

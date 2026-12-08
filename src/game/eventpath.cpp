@@ -280,9 +280,9 @@ void UnloadPath(Path* p) {
 }
 
 void LoadCareerEventPath(Path* p, int slot, int difficulty);
-void SetupCareerChallenge(Path* p, int slot, int difficulty);
+void LoadChallengeEventPath(Path* p, int slot, int difficulty);
 
-void InitializeCareerEvents(void) {
+void LoadAllSlotPaths(void) {
     int mode = EnterCareerEves();
     for (int s = 0; s < 4; s++) {
         SlotPaths* sp = &gSlotPaths[s];
@@ -290,7 +290,7 @@ void InitializeCareerEvents(void) {
             LoadCareerEventPath(&sp->career[i], s, i);
         }
         for (u32 i = 0; i < 2; i++) {
-            SetupCareerChallenge(&sp->chal[i], s, i);
+            LoadChallengeEventPath(&sp->chal[i], s, i);
         }
     }
     lbl_8055F650 = 1;
@@ -672,7 +672,7 @@ void LoadCareerEventPath(Path* p, int slot, int difficulty) {
     LeaveEves(mode);
 }
 
-void SetupCareerChallenge(Path* p, int slot, int difficulty) {
+void LoadChallengeEventPath(Path* p, int slot, int difficulty) {
     int mode = EnterCareerEves();
     int cur = IdentGetCurrentSlot();
     if (cur != slot) {

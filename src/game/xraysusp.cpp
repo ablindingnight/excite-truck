@@ -118,7 +118,7 @@ f32 GetModelHeight(int model) {
     return y1 - y0;
 }
 
-void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* wheel);
+void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix* wheel);
 
 }  // extern "C"
 
@@ -177,7 +177,7 @@ extern "C" {
 // Poses side 's': its hub at the wheel and the suspension joints aimed at it.
 static inline f32 Atan2F(f32 y, f32 x) { return (f32)atan2(y, x); }
 
-void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* wheel) {
+void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix* wheel) {
     ValMatrix w;
     ValMatrix hub;
     Mat3 rot;
@@ -285,6 +285,6 @@ extern "C" void fn_801EFC90(XraySusp* x, const ValMatrix* carMtx, void** __restr
     ends[1].y = 0.0f;
     ends[1].z = 0.0f;
     DrawModelMasked(ctx->model, &m, fn_802C7A34(1, ends, 2), -1);
-    UpdateWheelSuspension(&ctx->sides[0], &left, &((XrayWheel*)wheels[0])->mtx);
-    UpdateWheelSuspension(&ctx->sides[1], &right, &((XrayWheel*)wheels[1])->mtx);
+    DrawXraySuspensionSide(&ctx->sides[0], &left, &((XrayWheel*)wheels[0])->mtx);
+    DrawXraySuspensionSide(&ctx->sides[1], &right, &((XrayWheel*)wheels[1])->mtx);
 }

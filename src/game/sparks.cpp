@@ -287,7 +287,7 @@ void InitializeSparkEffects(void) {
     RegisterEventHandler(HandlePaintSplatEvent, 8);
 }
 
-void UninstallEventHandlersAndFreeMemory(void) {
+void FreeSparkEffects(void) {
     EventUnInstallHandler(HandlePaintSplatEvent);
     EventUnInstallHandler(HandleGlassShardEvent);
     EventUnInstallHandler(HandleExplosionEvent);

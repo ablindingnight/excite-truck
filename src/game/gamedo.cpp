@@ -67,7 +67,7 @@ void fn_800126B4(RaceSetup* rs, DAVMap* dav, int a, int b);
 void fn_800126C0(RaceSetup* rs, DAVMap* dav);
 void FinishLoadingScreen(void);
 void UIBegin(void);
-void InitializeCareerEvents(void);
+void LoadAllSlotPaths(void);
 void PlayMusicTrack(void);
 int HasPushedMovie(void);
 void fn_802ECEC0(void);
@@ -146,7 +146,7 @@ void fn_8023B8AC(GameDoSetup* rs) {
     fn_8023B77C();
     UIBegin();
     if (!OptDirectToTrack()) {
-        InitializeCareerEvents();
+        LoadAllSlotPaths();
     }
     PlayMusicTrack();
 }

@@ -197,7 +197,7 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 double sqrt(double x);
 
 void InitializeSparkEffects(void);
-void UninstallEventHandlersAndFreeMemory(void);
+void FreeSparkEffects(void);
 void ResetSparkSystems(void);
 void UpdateSparkSystems(void);
 void DrawSparkEffects(int mode);
@@ -265,7 +265,7 @@ void FreeSFLine(void);
 void DrawSFLine(void);
 void fn_802A1584(void);
 void InitializeTerrainTrails(void);
-void UninstallEventHandlers(void);
+void FreeTerrainTrails(void);
 void ResetTerrainTrails(void);
 void UpdateTerrainTrails(void);
 void DrawTerrainTrails(int mode);
@@ -370,7 +370,7 @@ void LoadAllEffects(void* a) {
 void FreeEfxCarTable(void);
 void FreeEfxCars(void);
 
-void ExecuteEffectFunctions(void) {
+void FreeAllEfx(void) {
     FreeStuntParts();
     CleanupParticleEffects();
     FreeCarTags();
@@ -385,15 +385,15 @@ void ExecuteEffectFunctions(void) {
     ReleaseFireResources();
     FreeCarLights();
     ShutdownSkidMarks();
-    UninstallEventHandlersAndFreeMemory();
-    UninstallEventHandlers();
+    FreeSparkEffects();
+    FreeTerrainTrails();
     CleanUpSmokeEffects();
     FreeFlocks();
     FreeEfxCarTable();
     FreeEfxCars();
 }
 
-void ResetCarEffects(void) {
+void ResetAllEfx(void) {
     InitBirdFlocks();
     ResetAllItems();
     ResetFireEffects();

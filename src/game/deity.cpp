@@ -579,7 +579,7 @@ void DeityCar::Hold(int who) {
 
 extern "C" {
 
-void UpdateCarFinishTime(DeityCar* c, f32 t) {
+void RecordLapCrossing(DeityCar* c, f32 t) {
     if (!c->locked && !c->finished) {
         s32 lap = c->state.lap;
         if (lap == c->finishLap) {
@@ -816,7 +816,7 @@ extern "C" {
 void fn_801B21B8(DeityCar* c);
 void fn_801B2118(DeityCar* c, short del);
 
-void InitializeRaceSettings(EventDesc* r) {
+void InitDeity(EventDesc* r) {
     gBadTeleportBounds = LoadBoundSet("bad_teleport.val");
     gBridgeTeleportBounds = LoadBoundSet("bridge_teleport.val");
     AddTuneSwitch("Unlimited Laps", &gUnlimitedLaps);
@@ -951,7 +951,7 @@ void ProcessLapCrossings(void) {
     SortAndAssignPlaces();
     for (int i = 0; i < gCrossingQueue.n; i++) {
         Crossing* p = &q->e[i];
-        UpdateCarFinishTime(&gDeityProxyList[p->car], p->time);
+        RecordLapCrossing(&gDeityProxyList[p->car], p->time);
     }
     gCrossingQueue.n = 0;
     if (gDeityAI) {
@@ -1000,7 +1000,7 @@ static inline void SetQual(DeityCar* c) { /* Helper name unproven */
     }
     c->state.qual = v;
 }
-void InitializeDeityTestMode(void) {
+void ResetDeity(void) {
     DeityCar* c;
     static u8 warned;
     s32 order[8];

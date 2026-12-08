@@ -336,9 +336,9 @@ void FreeStatsModule(void);
 void PushAwardIntStat(StatType type, int car, long v);
 void PushStatReal(StatType type, int car, f32 v);
 void PushFinishPlace(int car, long place);
-void ProcessAwardSubmission(int car, long score, long grade);
+void PushScoreAndGrade(int car, long score, long grade);
 void PushCarRaceTime(int car, int valid, f32 t);
-void UpdateLivePopupAnimation(int car);
+void DrawLivePopup(int car);
 void fn_801CDDCC(void);
 void DrawAwardResults(void);
 int fn_801CE75C(void);
@@ -434,7 +434,7 @@ void PushRaceScoreAndGrade(int car, long score, long grade) {
     if (Disabled()) {
         return;
     }
-    ProcessAwardSubmission(car, score, grade);
+    PushScoreAndGrade(car, score, grade);
 }
 
 void RecordAwardRaceTime(int car, int valid, f32 t) {
@@ -468,7 +468,7 @@ void fn_801CB7BC(int car) {
     if (Disabled()) {
         return;
     }
-    UpdateLivePopupAnimation(car);
+    DrawLivePopup(car);
 }
 
 void fn_801CB808(void) {
@@ -1084,7 +1084,7 @@ void PushFinishPlace(int car, long place) {
     }
 }
 
-void ProcessAwardSubmission(int car, long score, long grade) {
+void PushScoreAndGrade(int car, long score, long grade) {
     if (IsMultiplayer()) {
         return;
     }
@@ -1201,7 +1201,7 @@ static inline Popup* NextPopup(StatsModule* m, int car, f32 dt) {
 /* Helper name unproven */
 static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
 
-void UpdateLivePopupAnimation(int car) {
+void DrawLivePopup(int car) {
     if (IsMultiplayer()) {
         return;
     }

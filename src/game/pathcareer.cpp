@@ -130,7 +130,7 @@ VehicleList* FilterAvailableCars(u32 flags) {
     return list;
 }
 
-void ProcessCareerRaceResults(Path* (*getPath)(int), int which);
+void RunCareerPath(Path* (*getPath)(int), int which);
 
 void fn_8027DDCC(int which) {
     lbl_8055F66C = 1;
@@ -141,7 +141,7 @@ void fn_8027DDCC(int which) {
         }
         LoadModeEves(0x130);
     }
-    ProcessCareerRaceResults(GetCareerPath, which);
+    RunCareerPath(GetCareerPath, which);
     lbl_8055F66C = 0;
     int cur = GetEveMode();
     if (mode != cur) {
@@ -159,7 +159,7 @@ int fn_8027DE68(int i) { return IsCareerPathDone(i); }
 void fn_8027DE6C(void) {
     UnloadAllSlotPaths();
     AddSneakerHighScores();
-    InitializeCareerEvents();
+    LoadAllSlotPaths();
     CalculateCareerPoints();
 }
 
@@ -205,7 +205,7 @@ void RunCareerEvent(void* out, int event, int which) {
     RunEventStart(&run);
 }
 
-void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
+void RunCareerPath(Path* (*getPath)(int), int which) {
     s32 sel = -1;
     s32 driver = GetDriver(0)->id;
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;

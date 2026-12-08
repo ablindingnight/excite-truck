@@ -51,7 +51,7 @@ void JoyUpdate(void) {
     }
 }
 
-void InitializeInputConfig(void) {
+void InitKeyMaps(void) {
     gGameKeyMap.enabled = 1;
     gMenuKeyMap.enabled = 1;
     gGameKeyMap.ownerOnly = 0;
@@ -161,7 +161,7 @@ void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
 void JoyInit(void) {
     InitializeWiiControllers();
     RegisterBackgroundTask(JoyUpdate, "JoyUpdate");
-    InitializeInputConfig();
+    InitKeyMaps();
     gStickArrowsEnabled = 1;
     memset(gJoyButtonMap, -1, sizeof(gJoyButtonMap));
     InitJoyButtonMap(gJoyButtonMap);

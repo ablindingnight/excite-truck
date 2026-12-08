@@ -447,7 +447,7 @@ void InitializeTerrainTrails(void) {
     RegisterEventHandler(HandleTrailSurfaceInteraction, 5);
 }
 
-void UninstallEventHandlers(void) {
+void FreeTerrainTrails(void) {
     int i;
     EventUnInstallHandler(HandleTrailSurfaceInteraction);
     FreeTrailParticles();

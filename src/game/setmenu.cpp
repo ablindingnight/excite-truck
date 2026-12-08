@@ -112,7 +112,7 @@ int UpdateDisplayAudioMenu(int* result) {
 
 int fn_8023C3CC(int) { return 0; }
 
-void CreateAdjustMenu(void) {
+void ShowAdjustMenu(void) {
     MenuItem items[] = {
         MenuItem(27, -1, fn_8023C2E4),
         MenuItem(0x126, -10, fn_8023C3CC),
@@ -148,7 +148,7 @@ void SetupDisplayAudioMenu(const char* layout) {
         if (UIDoMappedDialog(&desc, -999, -999, 1) != 3) {
             break;
         }
-        CreateAdjustMenu();
+        ShowAdjustMenu();
     }
     UpdateDisplayAudioMenu(NULL);
 }

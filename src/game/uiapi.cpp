@@ -1340,7 +1340,7 @@ extern "C" void ResetEventQueue(void);
 extern "C" void ClearKeyQueue(void);
 extern "C" void FocusWindowWidgetById(Window*, int);
 extern "C" void fn_80236918(const char*);
-extern "C" int InitializeWindowFade(Window*);
+extern "C" int RunWindow(Window*);
 extern "C" void fn_802E3D00(void);
 extern "C" void fn_80236950(void);
 extern "C" void DeleteUnmanagedWindow(Window*);
@@ -1360,7 +1360,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     const char* layout = desc->layout;
     win->update = (void (*)(Window*))PollMappedDialog;
     fn_80236918(layout);
-    result = InitializeWindowFade(win);
+    result = RunWindow(win);
     if (gUIMode) {
         fn_802E3D00();
     }

@@ -106,7 +106,7 @@ void InitializeAlarmEvents(void);
 void InitializeDamageInfo(void);
 void InitCarBodyModule(void);
 void LoadGarageValues(void);
-void InitializeRaceSettings(EventDesc* d);  // deity.cpp
+void InitDeity(EventDesc* d);  // deity.cpp
 void ClearInterludeState(void);
 void LoadGoalLineSound(void);
 void InitializeSoundEffects(void);
@@ -180,11 +180,11 @@ void fn_801B34A4(void);
 void ClearJumpCamStates(void);
 void ResetTreeHits(void);
 void fn_80134998(void);
-void InitializeDeityTestMode(void);
+void ResetDeity(void);
 void ResetRecordManagers(void);
 void EnableTrackCollision(void);
 void ResetDeityRace(void);
-void InitializeCameraStructures(void);
+void ResetCameraManager(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);
 void ActivateAiCars(void);
@@ -451,7 +451,7 @@ void NormalizeNextPhob(void) {
     gNextPhob++;
 }
 
-void UpdateRaceLogic(void) {
+void UpdatePhobs(void) {
     int i;
     if (!fn_801B526C()) {
         fn_801AD5F0();
@@ -545,7 +545,7 @@ void UpdatePhysicsTick(void) {
         if (!net) {
             CollidePhobs(gActivePhobs, gActivePhobCount);
         }
-        UpdateRaceLogic();
+        UpdatePhobs();
         for (int i = 0; i < gPhobCount; i++) {
             PhobCar* c = gPhobArray[i]->vf3C();
             if (c) {
@@ -742,7 +742,7 @@ void AppendMessageData(MsgBuf* b, u8 type, const void* data, u32 n) {
 
 s64 GetPhysClockDeviation(PhysClock* c);
 
-int HandlePhysicsTiming(PhysClock* c) {
+int GetPhysicsTicksToRun(PhysClock* c) {
     int n;
     int fixed;
     s32 mode;
@@ -955,7 +955,7 @@ void InitializeRacePhysics(s32 stream) {
     InitializeDamageInfo();
     InitCarBodyModule();
     LoadGarageValues();
-    InitializeRaceSettings(GetPhysicsRaceOpts());
+    InitDeity(GetPhysicsRaceOpts());
     fn_80127464();
     ClearInterludeState();
     LoadGoalLineSound();
@@ -1114,14 +1114,14 @@ void ResetRacePhysics(void) {
     ClearJumpCamStates();
     ResetTreeHits();
     fn_80134998();
-    InitializeDeityTestMode();
+    ResetDeity();
     ResetRecordManagers();
     EnableTrackCollision();
     for (i = 0; i < gPhobCount; i++) {
         gPhobArray[i]->Reset();
     }
     ResetDeityRace();
-    InitializeCameraStructures();
+    ResetCameraManager();
     if (!IsReplayPlaying()) {
         for (i = 0; i < gPhysPlayerCount; i++) {
             SetCameraNextTarget(gPlayerCarIndices[i], i);
@@ -1153,7 +1153,7 @@ void RunPhysicsTicks(void) {
     int n;
     int i;
     fn_802E4C18(1);
-    n = HandlePhysicsTiming(&gPhysicsClock);
+    n = GetPhysicsTicksToRun(&gPhysicsClock);
     for (i = 0; i < n; i++) {
         UpdatePhysicsTick();
     }

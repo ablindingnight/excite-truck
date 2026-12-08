@@ -174,7 +174,7 @@ void fn_80204044(s32 v, f32 x, f32 z);
 int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
 void* GetCameraMatrix(void);
 void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
-int UpdateLayerValueWithLerp(s32 x, s32 z, s32 layer, s32 a, f32 t);
+int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
 void DrawLineSegment(V3* a, V3* b, u32 color, f32 w);
 s32 fn_8026E214(void* fn);
 void mrModelUnload(s32 h);
@@ -794,7 +794,7 @@ void PaintBrushCell(s16 x, s16 z, int v) {
     switch (gTedashMode) {
     case 2:
         if (v) {
-            if (UpdateLayerValueWithLerp(x, z, gTedashLayer, 0xFF, (f32)(u32)v / 255.0f)) {
+            if (PaintLayerWeight(x, z, gTedashLayer, 0xFF, (f32)(u32)v / 255.0f)) {
                 gTedashDirtyRect[0] = gTedashDirtyRect[0] < x ? gTedashDirtyRect[0] : x;
                 gTedashDirtyRect[1] = gTedashDirtyRect[1] > x ? gTedashDirtyRect[1] : x;
                 gTedashDirtyRect[2] = gTedashDirtyRect[2] < z ? gTedashDirtyRect[2] : z;

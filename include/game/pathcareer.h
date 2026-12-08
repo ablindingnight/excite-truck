@@ -269,7 +269,7 @@ extern "C" {
 void InvalidateContest(Contest* c);
 void ClearBracket(Bracket* b);
 void UnloadPath(Path* p);
-void InitializeCareerEvents(void);
+void LoadAllSlotPaths(void);
 void UnloadAllSlotPaths(void);
 Path* GetCareerPath(int i);
 int IsCareerPathDone(int i);

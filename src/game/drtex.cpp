@@ -628,7 +628,7 @@ void SetRenderTargetTexture(GXTex* t) {
     gRenderTargetTex = t;
 }
 
-void CopyTextureToBuffer(void) {
+void CopyEfbToRenderTarget(void) {
     fn_802D2614();
     GXTexObj* o = &gRenderTargetTex->obj;
     int w = GXGetTexObjWidth((const GXTexObj*)o);

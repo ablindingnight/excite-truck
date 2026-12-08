@@ -189,7 +189,7 @@ UIContext* CreateIdentityUIContext(void) {
     return CreateUIContext(&xf, 1.0f);
 }
 
-void InterpolateTransforms(UIContext* out, const UIContext* l, const UIContext* r) {
+void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r) {
     out->alpha = l->alpha * r->alpha;
     out->unk34 = l->unk34 * r->unk34;
     out->scale = l->scale * r->scale;

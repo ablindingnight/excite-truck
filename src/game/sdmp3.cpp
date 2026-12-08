@@ -161,7 +161,7 @@ volatile s32 gMp3WritePosition;  // write position
 s32 gMp3BytesBuffered;       // bytes buffered
 volatile s32 gMp3Underruns[2];  // underruns
 u8 gMp3AbortRequested;        // abort requested
-volatile u8 gMp3FadingOut;  // fading out; shared by MP3 thread and HandleAudioSync
+volatile u8 gMp3FadingOut;  // fading out; shared by MP3 thread and UpdateMp3
 s32 gMp3FadeStart;       // fade start
 volatile u8 gMp3Enabled;  // enabled
 volatile u8 gMp3RestartRequested;  // restart
@@ -305,7 +305,7 @@ void ReportSdCardRemoval(int drive) {
     gSdChangedSignal.Raise();
 }
 
-void InitializeDriveCache(void) {
+void InitSdDrive(void) {
     DriveCache* c = &lbl_805076C4;
     c->buf = lbl_805076D8;
     c->buf2 = lbl_80507818;
@@ -351,7 +351,7 @@ void CopyAsciiString(char* dst, const char* src, int n) {
     *dst = 0;
 }
 
-void HandleAudioSync(void) {
+void UpdateMp3(void) {
     static u8 channelDrift;
     if (channelDrift) {
         DebugPrint("mp3: trying to restart after channel drift");
@@ -402,7 +402,7 @@ void HandleAudioSync(void) {
     }
 }
 
-int LoadMp3TrackList(const char* dir, int depth) {
+int ScanMp3Folder(const char* dir, int depth) {
     char pat[0x100];
     char sub[0x200];
     FindData fd;
@@ -425,7 +425,7 @@ int LoadMp3TrackList(const char* dir, int depth) {
                     if (*name && strcmp(name, ".") && strcmp(name, "..")) {
                         if (strlen(shortName) + strlen(dir) + 1 < 0x200) {
                             SafeSprintf(sub, 0x200, "%s/%s", dir, shortName);
-                            LoadMp3TrackList(sub, depth - 1);
+                            ScanMp3Folder(sub, depth - 1);
                         } else {
                             DebugPrint("mp3: sub path would be too long");
                         }
@@ -454,9 +454,9 @@ int LoadMp3TrackList(const char* dir, int depth) {
 void InitMp3TrackList(void) {
     gScannedTrackCount = 0;
     if (gSdInserted) {
-        LoadMp3TrackList(gMp3FolderName, 0);
+        ScanMp3Folder(gMp3FolderName, 0);
         if (gScannedTrackCount == 0) {
-            LoadMp3TrackList("", 8);
+            ScanMp3Folder("", 8);
         }
     }
 }
@@ -1105,7 +1105,7 @@ void InitializeMp3Audio(void) {
     }
     gMp3Enabled = 0;
     OSInitMutex((OSMutex*)gMp3Mutex);
-    InitializeDriveCache();
+    InitSdDrive();
     InitSdFileSystem();
     gMp3ThreadRunning = 1;
     gMp3ThreadFinished = 0;
@@ -1114,7 +1114,7 @@ void InitializeMp3Audio(void) {
     }
     RegisterResetCallback(Mp3ResetHandler, "mp3");
     OSResumeThread((OSThread*)gMp3Thread);
-    RegisterBackgroundTask(HandleAudioSync, "mp3");
+    RegisterBackgroundTask(UpdateMp3, "mp3");
 }
 
 void Mp3Shutdown(void) {
@@ -1127,7 +1127,7 @@ void Mp3Shutdown(void) {
         FreeSpuStream(gMp3Streams[i]);
         gMp3Streams[i] = 0;
     }
-    RemoveBackgroundFunction(HandleAudioSync);
+    RemoveBackgroundFunction(UpdateMp3);
     WaitForMp3Thread();
     HandleDriveRemovalErrors();
     delete[] gMp3DecoderHeap;

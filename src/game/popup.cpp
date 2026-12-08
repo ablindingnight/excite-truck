@@ -286,7 +286,7 @@ int TryShowPopup(int id, int sound) {
     return 0;
 }
 
-int HandlePopupDisplay(void) {
+int DrawPopup(void) {
     if (gCurrentPopup) {
         if (IsPhysicsPaused()) {
             PopupDef* d = &gPopupDefs[gCurrentPopup];

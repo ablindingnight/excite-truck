@@ -161,7 +161,7 @@ void LoadAudioSettingsFromConfig(void) {
     SetSoundQuality(gMixerSoundQuality);
 }
 
-void UpdateSoundVolumes(int ident, int event) {
+void SyncProfileEffectsVolume(int ident, int event) {
     f32 v = 1.0f;
     switch (event) {
     case 3:
@@ -209,7 +209,7 @@ void InitializeAudioMixer(int create) {
     SetOptionFloatValue(4, "effects_volume", 1.0f);
     LoadAudioSettingsFromConfig();
     gMixerOptionCallback = RegisterOptionCallback("Mixer", LoadAudioSettingsFromConfig);
-    IdentRegisterCallback(UpdateSoundVolumes);
+    IdentRegisterCallback(SyncProfileEffectsVolume);
 }
 
 s32 GetMixerCount(void) { return gMixerListData.count; }
@@ -243,7 +243,7 @@ void ShutdownMixer(int destroy) {
     RemoveOptionCallback(gMixerOptionCallback, LoadAudioSettingsFromConfig);
 }
 
-void ProcessSoundMixer(Mixer* m, int dontCare) {
+void AddSoundMixer(Mixer* m, int dontCare) {
     if (strncmp(m->Name(), "Dream 9407,", 11) == 0) {
         DebugPrint("tossing bogus mixer: %s", m->Name());
         delete m;

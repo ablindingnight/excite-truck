@@ -44,7 +44,7 @@ struct Vec3 {
 extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
 void DebugPrint(const char* fmt, ...);  // debug print
-int UpdateTuneDashboard(void);
+int DrawTuneDash(void);
 int HandleTuneInput(u32);
 int GetLastKeyChannel(void);
 void fn_80129374(int i, int x);
@@ -81,16 +81,16 @@ void UnloadTutorialAssets(void);
 void ClearAwardDisplay(void);
 void FreeUIText(void);
 void fn_801E7DEC(RaceSetup* rs);
-void ResetPhysicsSystem(int unk);
+void StartPostRacePhysics(int unk);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
 CarInfo* GetCarInfo(int index);
 int fn_80231504(int unk);
-void HandlePopupDisplay(void);
+void DrawPopup(void);
 void BeginRenderFrame(void);
 int IsPopupActive(void);
 void DrawWorld(int a, void (*draw)(void));
-void HandleWhiteoutEffect(void);
+void DrawWhiteout(void);
 void DrawLetterboxBars(int unk);
 int GetWorldFadeAlpha(void);
 void FillScreen(u32 color);
@@ -207,7 +207,7 @@ void UpdateVolumeDash(void);
 void OpenVolumeDash(void);
 void CloseVolumeDash(void);
 void fn_80204A50(void);
-void UpdateTweakDisplay(void);
+void DrawGarageTweaks(void);
 int HandleGarageInput(int key);
 void ResetTweakFadeTimer(void);
 void fn_801DE150(void);
@@ -277,7 +277,7 @@ GameModeEntry gGameModeTable[25] = {
     {fn_80265D94, NULL, NULL, NULL, NULL},
     {DrawVolumeDash, HandleVolumeDashKey, UpdateVolumeDash, OpenVolumeDash, CloseVolumeDash},
     {DrawTuneMode, HandleTuneModeKey, NULL, fn_80204A50, NULL},
-    {UpdateTweakDisplay, HandleGarageInput, NULL, ResetTweakFadeTimer, fn_801DE150},
+    {DrawGarageTweaks, HandleGarageInput, NULL, ResetTweakFadeTimer, fn_801DE150},
     {DrawTedash, HandleTedashKey, UpdateTedash, EnterTedash, LeaveTedash},
     {fn_80148218, fn_8014821C, fn_80148224, fn_80148228, fn_8014822C},
     {fn_8000AC98, fn_8000AC9C, fn_8000ACA4, fn_8000ACA8, fn_8000ACAC},
@@ -323,7 +323,7 @@ void fn_8000ACA8(void) {}
 void fn_8000ACAC(void) {}
 
 void DrawTuneMode(void) {
-    if (!UpdateTuneDashboard()) {
+    if (!DrawTuneDash()) {
         DrawRaceOverlay();
     }
 }
@@ -469,7 +469,7 @@ void gameloop_end(RaceSetup* rs) {
 void gameloop_postrace(RaceStandings* res) {
     RaceResultEntry* e;
     int i;
-    ResetPhysicsSystem(1);
+    StartPostRacePhysics(1);
     FinalizeRaceResults();
     if (res) {
         FillRaceStandings(res);
@@ -502,13 +502,13 @@ void DrawActiveGameMode(void) {
 
 void DrawGameModeAndPopup(void) {
     DrawActiveGameMode();
-    HandlePopupDisplay();
+    DrawPopup();
 }
 
 void DrawRaceFrame(void) {
     BeginRenderFrame();
     DrawWorld(1, IsPopupActive() ? DrawGameModeAndPopup : DrawActiveGameMode);
-    HandleWhiteoutEffect();
+    DrawWhiteout();
     DrawLetterboxBars(0);
     if (GetWorldFadeAlpha() && IsLoadingDone()) {
         FillScreen(GetWorldFadeAlpha() << 24);

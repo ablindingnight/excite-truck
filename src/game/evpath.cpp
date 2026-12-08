@@ -493,8 +493,8 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
 }
 
 int fn_8024739C(int* item);
-int ConfirmCupSelection(int);
-int ValidateEventSlotSelection(int);
+int CanLeaveCupScreen(int);
+int ConfirmCup(int);
 int SelectUngatedCup(int);
 int SelectGatedCup(int);
 int SelectNextCupOfSameState(int);
@@ -545,8 +545,8 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem(0x127, 0, SelectNextCupOfSameState),
         MenuItem(0x128, 0, SelectGatedCup),
         MenuItem(0x126, 0, SelectUngatedCup),
-        MenuItem(13, -2, ValidateEventSlotSelection),
-        MenuItem(0x1B, -1, ConfirmCupSelection),
+        MenuItem(13, -2, ConfirmCup),
+        MenuItem(0x1B, -1, CanLeaveCupScreen),
         MenuItem(fn_8027EE74),
         lbl_804B2FF8,
     };
@@ -575,7 +575,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
     return picked;
 }
 
-int ConfirmCupSelection(int) {
+int CanLeaveCupScreen(int) {
     if (gSelectedCupBar == 0) {
         SuppressKeySound();
         return 0;
@@ -592,7 +592,7 @@ void StartSpecialUiAnime(const char* name);
 void PlayUISound(int s);
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
-int ValidateEventSlotSelection(int) {
+int ConfirmCup(int) {
     int i = gCupBars.Find((u8*)gSelectedCupBar);
     if (i >= 0) {
         int ok;
@@ -1043,8 +1043,8 @@ extern "C" int GetDifficultyBool(const char* key, int level, int event);
 void* operator new(unsigned long n, const char* tag);
 
 extern "C" {
-int ConfirmEventBar(int);
-int ConfirmEventSelection(int);
+int ShowSelectedEventRecords(int);
+int CanLeaveEventScreen(int);
 int CheckContestEvent(int);
 int SelectNextEventBar(int);
 int SelectPreviousEventBar(int);
@@ -1061,7 +1061,7 @@ static inline void StartTally(ScoreAccumulator& acc, IContest* c, int delta) {
         t->acc = 0.0f;
     }
 }
-int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path) {
+int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* path) {
     int diff = br->Difficulty();
     ScoreAccumulator acc;
     if (res->newly[2]) {
@@ -1175,8 +1175,8 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         MenuItem(0x126, 0, SelectPreviousEventBar),
         MenuItem(0x128, 0, SelectNextEventBar),
         MenuItem(13, -2, CheckContestEvent),
-        MenuItem(0x1B, -1, ConfirmEventSelection),
-        MenuItem(0x121, 0, ConfirmEventBar),
+        MenuItem(0x1B, -1, CanLeaveEventScreen),
+        MenuItem(0x121, 0, ShowSelectedEventRecords),
         MenuItem(fn_8027EE74),
         lbl_804B2FF8,
     };
@@ -1198,7 +1198,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
     return picked;
 }
 
-int ConfirmEventBar(int) {
+int ShowSelectedEventRecords(int) {
     if (lbl_8055F684 && gSelectedEventBar) {
         s32 a = ((EvEventBar*)gSelectedEventBar)->contest->Difficulty();
         ShowEventRecordsMenu((u8*)((EvEventBar*)gSelectedEventBar)->contest->EventId(), a);
@@ -1208,7 +1208,7 @@ int ConfirmEventBar(int) {
     return 0;
 }
 
-int ConfirmEventSelection(int) {
+int CanLeaveEventScreen(int) {
     if (gEventBars.Find((u8*)gSelectedEventBar) >= 0) {
         return 1;
     }
@@ -1296,7 +1296,7 @@ extern "C" {
 VehicleList* CreateChassisList(int n);
 void ShowCredits(int lastTier, int finalTier, int a);
 int ShowCupSelectionScreen(s32* bracket, EvPath* path);
-int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path);
+int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* path);
 void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg);
 
 // The career event browser: starts on the selected event (or the first one not yet unlocked), then lets the
@@ -1347,7 +1347,7 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
             e = 0;
         }
         prev = b;
-        int go = ProcessEventPath(&e, br, &r, path);
+        int go = ShowCupEventScreen(&e, br, &r, path);
         if (r.newly[5]) {
             ShowCareerDifficultyUnlocked(br->Difficulty() + 1);
         }

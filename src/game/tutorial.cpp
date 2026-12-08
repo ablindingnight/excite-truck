@@ -164,7 +164,7 @@ struct TCar {
 
 
 extern "C" {
-void ShowTutorialPopup(const char* title, const char* msg);
+void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
 int CountMandatoryChallenges(void);
 void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
@@ -330,7 +330,7 @@ public:
         resultSet = 0;
         resultTime = -1000.0f;
         for (i = 0; i < pages.count; i++) {
-            QueuePopup(node->GetString("title", ""), pages.data[i].desc, ShowTutorialPopup, pages.data[i].lyt);
+            QueuePopup(node->GetString("title", ""), pages.data[i].desc, DrawTutorialPopup, pages.data[i].lyt);
         }
     }
     virtual void Update(void) {
@@ -797,7 +797,7 @@ int fn_801613E0(int key) {
     return 0;
 }
 
-void ShowTutorialPopup(const char* title, const char* msg) {
+void DrawTutorialPopup(const char* title, const char* msg) {
     if (gChallengeListLayout) {
         GartElem* box = gChallengeListLayout->FindBox("popup_box");
         GartElem* head;
@@ -1540,7 +1540,7 @@ inline void ChalList::Start(void) {
     fn_802A95A8(&b, &a);
     SetNamedCamera("challist", 0);
     {
-        QueuePopup(GetLocalizedString("Tutorial:FINISHED_HEAD"), (GetLocalizedString("Tutorial:FINISHED_BODY")), ShowTutorialPopup, 0);
+        QueuePopup(GetLocalizedString("Tutorial:FINISHED_HEAD"), (GetLocalizedString("Tutorial:FINISHED_BODY")), DrawTutorialPopup, 0);
     }
 }
 
@@ -1637,7 +1637,7 @@ static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, 
 
 inline int ChalList::Draw(int a) {
     if (exit) {
-        ShowTutorialPopup(GetLocalizedString("Tutorial:EXIT_HEAD"), GetLocalizedString("Tutorial:EXIT_BODY"));
+        DrawTutorialPopup(GetLocalizedString("Tutorial:EXIT_HEAD"), GetLocalizedString("Tutorial:EXIT_BODY"));
     } else {
         ::EventInfo* e;
         TextElem* e1;

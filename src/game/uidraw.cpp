@@ -108,7 +108,7 @@ void CleanupUIResources(void) {
     UIContextEnd();
 }
 
-void DrawAnimatedWidget(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, f32 speed, f32 t, f32 margin) {
+void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, f32 speed, f32 t, f32 margin) {
     f32 x0 = x;
     f32 y0 = y;
     f32 x1 = x0 + w;

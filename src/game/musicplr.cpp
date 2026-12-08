@@ -107,7 +107,7 @@ void SetMusicVolume(void) {
     SetMusicPlayerVolume(v);
 }
 
-void UpdateMusicVolumeSettings(int ident, int event) {
+void SyncProfileMusicVolume(int ident, int event) {
     f32 v = 0.7f;
     switch (event) {
     case 3:
@@ -181,7 +181,7 @@ void InitializeMusicBuffer(void) {
     gMenuMusicVolume = 0.7f;
     SetOptionFloatValue(4, "music_volume", 0.7f);
     gMusicOptionCallback = RegisterOptionCallback("Music", SetMusicVolume);
-    IdentRegisterCallback(UpdateMusicVolumeSettings);
+    IdentRegisterCallback(SyncProfileMusicVolume);
 }
 
 void ShutdownMusicPlayer(void) {

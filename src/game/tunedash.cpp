@@ -73,7 +73,7 @@ void FreeTuneDash(void) {
     gTuneDashLayout = NULL;
 }
 
-int UpdateTuneDashboard(void) {
+int DrawTuneDash(void) {
     TextElem* v1;
     TextElem* n1;
     TuneItem* it;

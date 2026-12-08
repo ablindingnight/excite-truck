@@ -289,7 +289,7 @@ f32 fn_802BF02C(f32 x) {
 }
 
 
-void UpdateWaterRings(void) {
+void DrawSurfWaves(void) {
     if (lbl_8055CF6C == -1) {
         return;
     }
@@ -361,7 +361,7 @@ void DrawWater(void) {
         gWaterSystems[v]->Draw();
         SetFogEnabled(old);
     }
-    UpdateWaterRings();
+    DrawSurfWaves();
 }
 
 f32 GetWaterHeight(void) { return gWaterHeight; }

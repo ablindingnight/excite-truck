@@ -319,10 +319,10 @@ SoundSample* FindSoundSample(const char* name) {
     return &lbl_8033C338;
 }
 
-void ProcessSoundMixer(Mixer* m, int dontCare);
+void AddSoundMixer(Mixer* m, int dontCare);
 
 void CreateVoiceSoundMixer(void) {
-    ProcessSoundMixer(new ("Voicemixer") VoiceSoundMixer, 0);
+    AddSoundMixer(new ("Voicemixer") VoiceSoundMixer, 0);
 }
 
 s32 GetSoundSampleCount(void) {

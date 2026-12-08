@@ -15,7 +15,7 @@ void HandleKioskAttractLoop(void);
 void SetInputChannel(int a);
 void ClearKeyQueue(void);
 void ResetEventQueue(void);
-void InitializeCareerEvents(void);
+void LoadAllSlotPaths(void);
 #ifdef __MWERKS__
 int fn_8012742C(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
@@ -68,7 +68,7 @@ void RunFrontEnd(void) {
     ClearKeyQueue();
     ResetEventQueue();
     fn_8023B618();
-    InitializeCareerEvents();
+    LoadAllSlotPaths();
     if (fn_8012742C()) {
         fn_80127434();
     }

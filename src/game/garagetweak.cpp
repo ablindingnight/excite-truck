@@ -144,7 +144,7 @@ void ResetTweakFadeTimer(void) { gTweakInputTime = GetMilliseconds(); }
 
 void fn_801DE150(void) {}
 
-void UpdateTweakDisplay(void) {
+void DrawGarageTweaks(void) {
     CollectCarTweaks();
     PlainValMatrix cam;
     ResetTransformMatrix(&cam);

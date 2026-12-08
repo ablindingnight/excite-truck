@@ -632,13 +632,13 @@ void DentBodyPoint(CarBody* p, int i, const DentVec* push, int from, int depth) 
 extern "C" {
 GameMode* GetGameMode(void);
 void TutorialEvent(int a, u8* car, int b);
-void CalculateCrashDamage(u8* car);
+void InitCrashState(u8* car);
 extern f32 gPhysicsTime;
 
-void ResetRaceCarState(CarBody* p) {
+void CrashCar(CarBody* p) {
     static_cast<GameUI*>(GetGameMode())->vfA4((RaceCarRec*)p);  // reset the car, through the mode interface (retail emits no GameMode inline here)
     TutorialEvent(0, ((u8*&)p->index), 0);
-    CalculateCrashDamage(((u8*&)p->index));
+    InitCrashState(((u8*&)p->index));
     f32 zero = 0.0f;
     f32 k = 0.5f;
     p->boostTime = zero;
@@ -800,7 +800,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     }
     if (NearZero(((CarBody*)p)->f2690)) {
         if ((((CarBody*)p)->mtx.rot.y.y < 0.0f && kind != 0x6D) || kind == 0x3E7) {
-            ResetRaceCarState((CarBody*)p);
+            CrashCar((CarBody*)p);
         }
     }
     if (kind == 0x73) {
@@ -863,7 +863,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         if (GetPhysicsRaceOpts()->type == 0x180304 && ((CarBody*)p)->f1F0 == 0x50 && other >= 0) {
             return;
         }
-        ResetRaceCarState((CarBody*)p);
+        CrashCar((CarBody*)p);
     }
     /* dead local kept like retail's stores; name/form unproven */
     bp.x = 0.0f;

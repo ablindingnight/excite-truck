@@ -1303,7 +1303,7 @@ int GetBetaMeterTotal(s32 id);
 void TryShowPopup(int a, int b);
 f32 fn_801B8950(s32 id);
 void fn_801B8964(s32 id, f32 v);
-void ResetRaceCarState(CarBody* p);
+void CrashCar(CarBody* p);
 f32 fn_801DCEC0(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
 double sqrt(double x);
 }
@@ -1838,7 +1838,7 @@ void fn_80183E7C(CarBody* p) {
         if ((f32)__fabs(p->timeInWater) <= __float_epsilon[0]) {
             ((CbFx*)p->f2584)->v30();
             if (NearZero(p->f2690)) {
-                ResetRaceCarState(p);
+                CrashCar(p);
             }
         }
         f32 mass7 = p->mass;

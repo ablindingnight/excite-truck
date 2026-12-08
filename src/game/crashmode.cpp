@@ -229,7 +229,7 @@ static inline void LayoutBoost(TextElem* out, TextElem* text, f32 k) {
 
 // Stripped helper (name unproven): retail pools 3.0f FIRST in .sdata2, before this unit's first float user below.
 // A never-called static function is dropped by the compiler but keeps its constant in creation order (FACTS:
-// strings/constants of linker-stripped functions, romfont); HandleWhiteoutEffect and vf14 compute the same window inline.
+// strings/constants of linker-stripped functions, romfont); DrawWhiteout and vf14 compute the same window inline.
 static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 
 int DrawBoostGauge(int view) {
@@ -334,7 +334,7 @@ inline RaceCarRec* Car(int i) { return gCarBodies[i]; }
 
 extern "C" {
 
-void CalculateCrashDamage(int car) {
+void InitCrashState(int car) {
     CrashState* s = &gCrashMode->cars[car];
     RaceCarRec* rc = gCarBodies[car];
     s->pump = 0.15f;
@@ -346,7 +346,7 @@ void CalculateCrashDamage(int car) {
     s->score = -1;
 }
 
-void HandleWhiteoutEffect(void) {
+void DrawWhiteout(void) {
     int car;
     f32 dur;
     GartElem* e;

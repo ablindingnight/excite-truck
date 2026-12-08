@@ -574,7 +574,7 @@ void ClearNamedCamTransitions(void);
 void InitFixedCameraFrame(void);
 void UpdateIdealFollower(void);
 void InitializeScriptNodeVariables(void);
-void InitializeCameraStructures(void);
+void ResetCameraManager(void);
 void InitCamCycles(void);
 void fn_8027045C(void);
 u32 AllocateVolumeHandle(const char* name);  // mixer volume handle
@@ -675,7 +675,7 @@ void InitializeCameraManager(int /* nViews */) {
     gCrashVolumeHandle = AllocateVolumeHandle("crash_vol");
     gCameraCheerSound = CreateSound2D("cheer3.sfx", 0);
     RegisterEventHandler((void*)fn_8026A554, 13);
-    InitializeCameraStructures();
+    ResetCameraManager();
 }
 
 void fn_802733C8(void);
@@ -689,7 +689,7 @@ extern f32 lbl_8055F48C;
 // Resets the four players' camera records, the shake table, the split-screen rects and the shake levels.
 #pragma push
 #pragma opt_lifetimes off
-void InitializeCameraStructures(void) {
+void ResetCameraManager(void) {
     fn_802733C8();
     CamRec* c = gCameraRecords;
     for (int i = 0; i < 4; i++) {

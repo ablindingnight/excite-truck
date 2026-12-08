@@ -52,7 +52,7 @@ void SetGxTevAlpha(f32 a);
 void SetGxLightDirection(void* v, f32 a);
 f32 fn_802D93E0(void);
 int BeginShadowAlphaPass(int a);
-void CopyTextureAndSetupRenderState(int a);
+void DrawShadowAlphaBuffer(int a);
 void SetupRenderState(void);
 void SetCullMode(int a);
 void* CreateGenericDrawList(int a);
@@ -194,7 +194,7 @@ void SetDisplayType(int type) {
 
 s32 GetDisplayType(void) { return gDisplayType; }
 
-void InitializeRenderMatrix(void) {
+void InitializeRenderer(void) {
     int n = 10;
     VecP* b = (VecP*)&gRenderCamera;
     b[0].x = 1.0f;
@@ -744,7 +744,7 @@ int fn_802C9C8C(int a) {
 }
 
 void CopyScreenTexture(void) {
-    CopyTextureAndSetupRenderState(lbl_8055FC84);
+    DrawShadowAlphaBuffer(lbl_8055FC84);
     SetupRenderState();
     gRenderDrawState = 1;
 }

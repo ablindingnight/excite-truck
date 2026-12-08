@@ -16,7 +16,7 @@ void* LoadModelInfo(const char* name);
 s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
 void mrModelUnload(s32 inst);
 void DrawWholeModel(s32 inst, const ValMatrix* m);
-void ProcessScreenEffects(void);
+void DrawLightning(void);
 }
 
 struct SkyObj {
@@ -130,7 +130,7 @@ void DrawSky(void) {
         m.origin.z = cam->pos.z;
         DrawWholeModel(gCurrentSkyModel, (ValMatrix*)&m);
     }
-    ProcessScreenEffects();
+    DrawLightning();
     SetSunFlareDirection(&gSkySunPosition);
 }
 

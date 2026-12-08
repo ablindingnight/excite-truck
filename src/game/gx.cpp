@@ -368,7 +368,7 @@ void SetupViewportAndInvalidateCaches(void);
 void CopyDisplayToFrameBuffer(void);
 void UpdateViewportSettings(void);
 void UpdateGxProjection(void);
-void SetupOverlayRenderState(void);
+void DrawGxClearQuad(void);
 void UpdateRenderState(void);
 void SetupGxLights(void);
 void UpdateModelViewMatrix(void);
@@ -547,7 +547,7 @@ void CheckGraphicsHang(void) {
     }
 }
 
-void SetupGraphicsPipelineState(int on) {
+void SetGpHangMetrics(int on) {
     if (on) {
         GXSetGPMetric(0x23, 0x16);
         WGPIPE.uc = 0x61;
@@ -570,7 +570,7 @@ void SetupGraphicsPipelineState(int on) {
     }
 }
 
-void fn_802CF104(void) { SetupGraphicsPipelineState(1); }
+void fn_802CF104(void) { SetGpHangMetrics(1); }
 
 void OnGxPreRetrace(u32 count) {
     u16* buf;
@@ -922,7 +922,7 @@ void FinishGxFrame(void) {
             OSReport("---------WARNING : ABORTING FRAME----------\n");
             CheckGpHangState();
             SetupGraphicsFifo();
-            SetupGraphicsPipelineState(1);
+            SetGpHangMetrics(1);
             lbl_8055FD40 = GetMilliseconds();
             break;
         }
@@ -1028,7 +1028,7 @@ void SetGxViewport(s32 x, s32 y, s32 w, s32 h) {
         y = 0.5f + 448.0f * y / 480.0f;
         h = 0.5f + 448.0f * h / 480.0f;
     }
-    SetupOverlayRenderState();
+    DrawGxClearQuad();
     gGxViewSetup.vx = x;
     gGxViewSetup.vy = y;
     gGxViewSetup.vw = w;
@@ -1694,7 +1694,7 @@ void UpdateModelViewMatrix(void) {
     }
 }
 
-void SetupOverlayRenderState(void) {
+void DrawGxClearQuad(void) {
     if (!gGxViewSetup.overlayC && !gGxViewSetup.overlayZ) {
         return;
     }
@@ -1769,7 +1769,7 @@ void SetupOverlayRenderState(void) {
 void fn_802D2614(void) {
     UpdateGxProjection();
     UpdateViewportSettings();
-    SetupOverlayRenderState();
+    DrawGxClearQuad();
     UpdateRenderState();
 }
 
@@ -2062,7 +2062,7 @@ void ResetGxState(void) {
     GXSetCurrentMtx((u32)0);
 }
 
-void Setup2DProjection(void) {
+void DrawFullScreenQuad(void) {
     PlainValMatrix id;
     PlainValMatrix* const identity = &id;
     identity->basis.x.x = 1.0f;
@@ -2117,7 +2117,7 @@ void Setup2DProjection(void) {
     gGxModelViewDirty = 1;
 }
 
-void CopyTextureAndSetupRenderState(u32 color) {
+void DrawShadowAlphaBuffer(u32 color) {
     GXSetTexCopySrc((u16)gGxViewSetup.vx, (u16)gGxViewSetup.vy, (u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh);
     GXSetTexCopyDst((u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh, (GXTexFmt)0x27, (GXBool)0);
     GXCopyTex((void*)gShadowAlphaBuffer.buf, (GXBool)0);
@@ -2137,7 +2137,7 @@ void CopyTextureAndSetupRenderState(u32 color) {
     GXSetZMode((GXBool)0, (GXCompare)GX_LEQUAL, (GXBool)0);
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0xC, (u32)0x3C, (GXBool)0, (u32)0x7D);
     GXSetTevColor((GXTevRegID)1, (GXColor)(ConvertArgbToGxColor(color)));
-    Setup2DProjection();
+    DrawFullScreenQuad();
 }
 
 void ResetVisTests(void) {

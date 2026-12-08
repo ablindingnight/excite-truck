@@ -539,9 +539,9 @@ void SetPlayerName(const char* name, int slot);
 extern "C" {
 void SetInputChannel(int a);
 void PlayMusicTrack(void);
-int CalculateMenuOptions(void);
-int DrawCareerDifficultyMenu(void);
-int CreateChallengeMenu(void);
+int ShowMainMenu(void);
+int ShowCareerDifficultyMenu(void);
+int ShowChallengeDifficultyMenu(void);
 void InitializeProfileSlot(void);
 void SelectAndLoadProfile(void);
 void fn_8027DDCC(int a);
@@ -571,7 +571,7 @@ void MenuDoDemo(void) {
             int stay = 1;
             do {
                 SetInputChannel(0);
-                switch (CalculateMenuOptions()) {
+                switch (ShowMainMenu()) {
                 case 1:
                     InitializeProfileSlot();
                     break;
@@ -789,7 +789,7 @@ void fn_8024778C(void) {
 void StoreCareerDifficultyChoice(struct Window*) { lbl_8055BEB0 = UIGetMenuIndex(); }
 
 // Career difficulty menu.
-int DrawCareerDifficultyMenu(void) {
+int ShowCareerDifficultyMenu(void) {
     MenuItem items[] = {
         MenuItem(fn_8024778C),
         MenuItem(StoreCareerDifficultyChoice),
@@ -836,7 +836,7 @@ void fn_80247AAC(struct Window*) { lbl_8055BEB4 = UIGetMenuIndex(); }
 // Challenge difficulty menu.
 s32 lbl_8055BEC0 = -1;
 
-int CreateChallengeMenu(void) {
+int ShowChallengeDifficultyMenu(void) {
     MenuItem items[] = {
         MenuItem(fn_80247A0C),
         MenuItem(fn_80247AAC),
@@ -893,7 +893,7 @@ int fn_8027DE68(int a);
 
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go
 // through their difficulty popups). Returns the chosen entry.
-int CalculateMenuOptions(void) {
+int ShowMainMenu(void) {
     gMainMenuMode = 0;
     int n = CountMandatoryChallenges();
     bool ok = GetTutorialLevel() > n;
@@ -959,14 +959,14 @@ int CalculateMenuOptions(void) {
             r = UIDoMappedDialog(&desc, -999, -999, 1);
         }
         if (r == 3) {
-            int d = DrawCareerDifficultyMenu();
+            int d = ShowCareerDifficultyMenu();
             if (d != -1) {
                 lbl_8055F270 = 1;
                 return d;
             }
             lbl_8055F270 = 0;
         } else if (r == 6) {
-            int d = CreateChallengeMenu();
+            int d = ShowChallengeDifficultyMenu();
             if (d != -1) {
                 lbl_8055F271 = 1;
                 return d;

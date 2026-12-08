@@ -79,7 +79,7 @@ int RunNameEntryMenu(char* name, int maxLen) {
     return ok;
 }
 
-void ValidatePlayerName(int slot) {
+void EditDefaultPlayerName(int slot) {
     char name[32];
     strcpy(name, IdentGetDefaultName(slot));
     if (strstr(name, "Player-") || strstr(name, "Guest") || strstr(name, "Driver-")) {

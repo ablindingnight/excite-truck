@@ -147,7 +147,7 @@ void SetGlarePower(int i, f32 power) { gGlareStreaks.s[i].power = power; }
 
 void fn_802DD750(void) {}
 
-void ConfigureGraphicsPipeline(void);
+void SetupGlareDraw(void);
 void EndGlare(void);
 void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k);
 
@@ -165,7 +165,7 @@ void DrawGlare(void) {
     int j;
     Streak* s;
     if (AnyGlare()) {
-        ConfigureGraphicsPipeline();
+        SetupGlareDraw();
         for (int pass = 0; pass < 5; pass++) {
             t = gBlurTexture;
             GXSetTexCopySrc(0, 0, gBlurWidth, gBlurHeight);
@@ -243,7 +243,7 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
 
 void ClearGlareStreaks(void) { gGlareStreaks.count = 0; }
 
-void ConfigureGraphicsPipeline(void) {
+void SetupGlareDraw(void) {
     GXVtxDescList desc[4] = {{(GXAttr)9, (GXAttrType)2}, {(GXAttr)0xD, (GXAttrType)2}, {(GXAttr)0xB, (GXAttrType)2}, {(GXAttr)0xFF, (GXAttrType)0}};
     GXClearVtxDesc();
     GXSetVtxDescv(desc);

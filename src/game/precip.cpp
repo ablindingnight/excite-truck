@@ -285,7 +285,7 @@ f32 CalculateDeltaTime(void) {
 f32 GetPrecipDeltaTime(void) { return gPrecipDeltaTime; }
 
 void InitPrecipitation(WeatherCfg* c);
-void ProcessRainCollision(const DropHit* hits, int n);
+void SplashRainOnCars(const DropHit* hits, int n);
 void InitializeMistEffects(void);
 
 void InitializeWeatherEffects(void) {
@@ -293,7 +293,7 @@ void InitializeWeatherEffects(void) {
     if (GetNumPlayers() == 1) {
         InitPrecipitation(c);
     }
-    RegisterEfxCallback(ProcessRainCollision);
+    RegisterEfxCallback(SplashRainOnCars);
     InitializeMistEffects();
     gPrecipWhiteTexture = LoadTextureByName("white_st.tex", 0);
     const char* model = "litening.mod";
@@ -384,7 +384,7 @@ void DrawWeatherEffects(void) {
 }
 
 
-void ProcessScreenEffects(void) {
+void DrawLightning(void) {
     WView* s = &GetWorld()->views[GetCurrentViewIndex()];
     if (!(FAbs(s->flash) <= __float_epsilon[0])) {
         int a = Alpha(255.0f * s->flash);
@@ -496,7 +496,7 @@ void InitPrecipitation(WeatherCfg* c) {
     }
 }
 
-void ProcessRainCollision(const DropHit* hits, int n) {
+void SplashRainOnCars(const DropHit* hits, int n) {
     int m;
     int k2;
     Droplet* d;

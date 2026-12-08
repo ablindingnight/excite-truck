@@ -65,7 +65,7 @@ void UpdateWindowWidgets(Window* w);
 void HandleMemcardAsyncError(void);
 void BeginRenderFrame(void);
 void RenderWidgetWindows(void);
-void UpdateWindowPosition(void);
+void DrawWindowCursor(void);
 int UIIsLite(void);
 void fn_80230DA0(void);
 void FinishRenderFrame(void);
@@ -155,14 +155,14 @@ static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
 extern "C" char lbl_8055B860[8] = "";
 #pragma explicit_zero_data off
 
-/* Helper unproven: retail creates 0.0f and the int-to-float bias BEFORE the other constants of UpdateWindowPosition, so an
+/* Helper unproven: retail creates 0.0f and the int-to-float bias BEFORE the other constants of DrawWindowCursor, so an
    unused static function with those two was compiled here (dead static functions keep their constants). */
 static f32 CursorCoord(int n) { if (n < 0) return 0.0f; return (f32)n; }
 
 
 extern "C" {
 
-void UpdateWindowPosition(void) {
+void DrawWindowCursor(void) {
     Window* w = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
     if (w || lbl_8055EF7C) {
         UIXform m;
@@ -295,7 +295,7 @@ void RunWidgetWindowFrame(void) {
 void ProcessWidgetWindowUpdate(void) {
     BeginRenderFrame();
     RenderWidgetWindows();
-    UpdateWindowPosition();
+    DrawWindowCursor();
     if (!UIIsLite()) {
         OptE3Demo();
     }
@@ -367,7 +367,7 @@ Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 
 void fn_802168EC(Window* w, Widget* widget, int group) { AddWidgetToWindow(w, widget, group); }
 
-s32 InitializeWindowFade(Window* w) {
+s32 RunWindow(Window* w) {
     Window* prev;
     BOOL started;
     f32 tOut;

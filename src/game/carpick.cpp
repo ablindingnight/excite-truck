@@ -199,7 +199,7 @@ extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int SelectNextRecordsCup(int);
 extern "C" int SelectPreviousRecordsCup(int);
 extern "C" void HideUnavailableCarRows(void);
-extern "C" void PopulateCarSelectionRows(CarPickScreen* s);
+extern "C" void FillTimeRecordRows(CarPickScreen* s);
 
 extern "C" {
 
@@ -235,7 +235,7 @@ void RunTimeRecordsScreen(void) {
     }
     screen.cur = 0;
     screen.all = screen.lists[2];
-    PopulateCarSelectionRows(&screen);
+    FillTimeRecordRows(&screen);
     /* What the text items must reproduce is compiler-verified (handoff FACTS 2026-11-17 03:37 and 05:35). The
        compiler cuts a block every 100 instructions while it selects instructions; a text item costs 12 of them
        (a temporary for the default context, its load, the stores), a five-argument item 10. Retail's second zero
@@ -315,7 +315,7 @@ void UIShowGroup(s32 s);
 #pragma defer_codegen on
 // Refills the records screen for the current car: the car name header and, per cup, the best time over
 // the three difficulties with the car/colour it was set with.
-inline void PopulateCarSelectionRows(CarPickScreen* s) {
+inline void FillTimeRecordRows(CarPickScreen* s) {
     memset(s->names, 0, sizeof(s->names));
     memset(s->rows, 0, sizeof(s->rows));
     for (int i = 0; i < MinI(s->all->Count(), 6); i++) {
@@ -419,7 +419,7 @@ static inline void HighlightBest(void) {
 int SelectPreviousRecordsCup(int) {
     if (gCarPickScreen->cur > 0) {
         gCarPickScreen->cur--;
-        PopulateCarSelectionRows(gCarPickScreen);
+        FillTimeRecordRows(gCarPickScreen);
         HighlightBest();
     }
     return 0;
@@ -429,7 +429,7 @@ int SelectPreviousRecordsCup(int) {
 int SelectNextRecordsCup(int) {
     if (AnyUnlocked(gCarPickScreen->cur + 1)) {
         gCarPickScreen->cur++;
-        PopulateCarSelectionRows(gCarPickScreen);
+        FillTimeRecordRows(gCarPickScreen);
         HighlightBest();
     }
     return 0;

@@ -155,7 +155,7 @@ static inline f32 DefaultGreenFlag(void) {
     return GetCenterLineLength() - offset;
 }
 
-void InitializeRaceGrid(AIRace* race) {
+void InitRaceAi(AIRace* race) {
     AIGrid* grid = &race->grid;
     int i;
     FindEventAINode();

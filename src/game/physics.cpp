@@ -279,7 +279,7 @@ void StartPhysicsMode(int mode, const u8* extra) {
 
 void fn_80176858(void) { fn_80177138(); }
 
-void ResetPhysicsSystem(int arg) {
+void StartPostRacePhysics(int arg) {
     int tries;
     if (arg != 3) {
         PausePhysics();

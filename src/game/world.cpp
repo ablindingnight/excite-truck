@@ -172,7 +172,7 @@ void WaitForTrackResources(void);
 extern "C" {
 void InitializeArenaMaster(RaceSetup* s);
 void fn_80136764(void);
-void InitializeRaceGrid(RaceSetup* s);
+void InitRaceAi(RaceSetup* s);
 void InitTrackObjects(RaceSetup* s);
 void fn_80265D8C(RaceSetup* s);
 void fn_801DCE0C(int a);
@@ -198,7 +198,7 @@ void FreeTerChunks(void);
 void fn_802C2C6C(void);
 void fn_801EA390(void);
 void EndPhysics(void);
-void ExecuteEffectFunctions(void);
+void FreeAllEfx(void);
 void FreeAIRaceData(void);
 void fn_80265D90(void);
 void FreeFabricManagers(void);
@@ -260,7 +260,7 @@ void DrawAllTexPriorities(void);
 void fn_802C7AD4(void);
 void fn_801FA618(void);
 void DrawWater(void);
-void UpdateBoatTransforms(void);
+void DrawBoats(void);
 void DrawWorldTrees(void);
 void DrawGroundPlacers(void);
 void DrawEnvMapDebug(void);
@@ -268,7 +268,7 @@ void fn_80203EC4(void);
 void DrawAllEfx(int a);
 void fn_80297984(void);
 void ResetSmoke(void);
-void ResetCarEffects(void);
+void ResetAllEfx(void);
 void ResetTrackObjects(void);
 void fn_802C1A08(void);
 f32 fn_80203FE0(void);
@@ -428,7 +428,7 @@ void WorldBeginCommon(RaceSetup* s) {
     WaitForTrackResources();
     InitializeArenaMaster(s);
     fn_80136764();
-    InitializeRaceGrid(s);
+    InitRaceAi(s);
     InitTrackObjects(s);
     fn_80265D8C(s);
     LoadTimerMark("load track", 500.0f);
@@ -484,7 +484,7 @@ void WorldEndCommon(RaceSetup* s) {
     LoadTimerMark("PhysicsStop", 100.0f);
     EndPhysics();
     LoadTimerMark("EfxEnd", 100.0f);
-    ExecuteEffectFunctions();
+    FreeAllEfx();
     FreeAIRaceData();
     fn_80265D90();
     FreeFabricManagers();
@@ -704,7 +704,7 @@ void DrawWorldView(void) {
             }
         }
         DrawWater();
-        UpdateBoatTransforms();
+        DrawBoats();
         DrawWorldTrees();
         DrawGroundPlacers();
         DrawEnvMapDebug();
@@ -959,7 +959,7 @@ void ResetWorldState(void) {
     if (gWorldCallback) {
         gWorldCallback();
     }
-    ResetCarEffects();
+    ResetAllEfx();
     ResetTrackObjects();
     fn_802C1A08();
     memset(lbl_80487CE0, 0, sizeof(lbl_80487CE0));
