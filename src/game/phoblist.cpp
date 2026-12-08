@@ -52,12 +52,11 @@ void fn_801B5F90(PhobNode* n) {
 }
 
 void fn_801B5FA0(void) {
-    int i;
     lbl_8055E708 = new ("phobnode_pool") PhobNode[lbl_8055A8D0];
     lbl_8055E70C = new ("phoblist") PhobCell[100 * 100];
     lbl_8055E710 = 0;
     lbl_8055E714 = new ("bigphoblist") PhobCell;
-    for (i = 0; i < lbl_8055A8D0; i++) {
+    for (int i = 0; i < lbl_8055A8D0; i++) {
         PhobNode* n = &lbl_8055E708[i];
         n->next = lbl_8055E710;
         lbl_8055E710 = n;
@@ -71,13 +70,11 @@ void fn_801B60A8(void) {
 }
 
 PhobCell* fn_801B60F4(const ValVec3* pos, f32 radius) {
-    int x;
-    int z;
     if (radius > 20.0f) {
         return lbl_8055E714;
     }
-    x = CellIndex(pos->x);
-    z = CellIndex(pos->z);
+    int x = CellIndex(pos->x);
+    int z = CellIndex(pos->z);
     return &lbl_8055E70C[z * 100 + x];
 }
 
