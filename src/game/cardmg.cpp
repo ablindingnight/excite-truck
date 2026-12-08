@@ -726,16 +726,15 @@ static inline int HitCorner(const AVec* at) {
 
 // Breaks part t off at the centre of its bone box (helper name unproven).
 static inline void BreakAtBox(CarBody* p, DamagePart* t) {
-    ValVec3* lo = &p->layout->bounds[t->bit].min;
-    ValVec3* hi = lo + 1;
+    LayoutBounds* b = &p->layout->bounds[t->bit];
     ValVec3 c;
-    c.x = lo->x + (lo + 1)->x;
-    c.y = lo->y + hi->y;
-    c.z = lo->z + (lo + 1)->z;
+    c.x = b->min.x + b->max.x;
+    c.y = b->min.y + b->max.y;
+    c.z = b->min.z + b->max.z;
     c.x *= -0.5f;
     c.y *= -0.5f;
     c.z *= -0.5f;
-    ShedPanel((u8*)p, 1 << t->bit, &c, lo, lo + 1, t->x34, (u8*)t + 0x38);
+    ShedPanel((u8*)p, 1 << t->bit, &c, &b->min, &b->max, t->x34, (u8*)t + 0x38);
 }
 
 // Pushes every dent goal near c0 back along nd by up to `moved` (helper name unproven).
@@ -1225,16 +1224,15 @@ void BreakOffDetachedParts(CarBody* p) {
     for (int i = 0; i < 17; i++) {
         if ((w->attached && w->hp > 0 && !w->state) || w->state == 2) {
             s32 bone = t->bit;
-            ValVec3* lo = &p->layout->bounds[bone].min;
-            ValVec3* hi = lo + 1;
+            LayoutBounds* b = &p->layout->bounds[bone];
             ValVec3 c;
-            c.x = lo->x + (lo + 1)->x;
-            c.y = lo->y + hi->y;
-            c.z = lo->z + (lo + 1)->z;
+            c.x = b->min.x + b->max.x;
+            c.y = b->min.y + b->max.y;
+            c.z = b->min.z + b->max.z;
             c.x *= -0.5f;
             c.y *= -0.5f;
             c.z *= -0.5f;
-            ShedPanel((u8*)p, 1 << bone, &c, lo, lo + 1, t->x34, (u8*)&t->x38);
+            ShedPanel((u8*)p, 1 << bone, &c, &b->min, &b->max, t->x34, (u8*)&t->x38);
             w->state = 3;
             w->flag78 = 0;
         }
