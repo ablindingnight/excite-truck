@@ -1148,20 +1148,18 @@ inline void ScrollList::Draw2(void* ctx) {
     f32 uv[2];
     f32 m[4][3];
     f32 t = GetWorldTime();
-    f32 zero = 0.0f;
-    f32 one = 1.0f;
-    m[0][1] = zero;
-    m[0][0] = one;
-    m[0][2] = zero;
-    m[1][0] = zero;
-    m[1][1] = one;
-    m[1][2] = zero;
-    m[2][0] = zero;
-    m[2][1] = zero;
-    m[2][2] = one;
-    m[3][0] = zero;
-    m[3][1] = zero;
-    m[3][2] = zero;
+    m[0][0] = 1.0f;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = 1.0f;
+    m[1][2] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = 1.0f;
+    m[3][0] = 0.0f;
+    m[3][1] = 0.0f;
+    m[3][2] = 0.0f;
     for (int i = 0; i < count; i++) {
         if (IsVisibleAtIndex(ctx, scrolls[i].id)) {
             f32 v = scrolls[i].v;
