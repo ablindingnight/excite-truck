@@ -153,12 +153,12 @@ extern "C" {
 // Helper names unproven: vector operations written as inlines, as the target evaluates them.
 // Midpoint of two points, halves added lane by lane (name unproven).
 static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
-    for (int j = 0; j < 3; j++) {
-        (&out->x)[j] = (&a->x)[j] / 2.0f;
-    }
-    for (int j = 0; j < 3; j++) {
-        (&out->x)[j] += (&b->x)[j] / 2.0f;
-    }
+    out->x = a->x / 2.0f;
+    out->y = a->y / 2.0f;
+    out->z = a->z / 2.0f;
+    out->x += b->x / 2.0f;
+    out->y += b->y / 2.0f;
+    out->z += b->z / 2.0f;
 }
 
 // Scalar lerp with the endpoints by reference, and the componentwise vector lerp built on it: Set evaluates its
