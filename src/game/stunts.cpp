@@ -378,6 +378,8 @@ struct Blip {
     s32 x8;  // offset 0x8
 };
 
+inline void Unused(const RaceCarRec** p) {}
+
 // A stunt that lasts: air time, drift time. Scored when it ends, by its duration.
 namespace {
 class TimedTracker : public Tracker {
@@ -571,7 +573,6 @@ public:
 };
 }  // namespace
 
-inline void Unused(const RaceCarRec** p) {}
 void Unused2(f32** p);
 
 
@@ -755,7 +756,6 @@ f32 Max(f32 a, f32 b);  // out-of-line max (0x801429D0)
 namespace {
 class CountTracker : public Tracker {
 public:
-    void StopCount(const RaceCarRec* rc, int achievement);
     f32 RateCount(const RaceCarRec* rc);
     CountTracker(StuntFactory* h, int c, f32 w, s32 fx) : Tracker(h, c) {
         effect = fx;
@@ -824,6 +824,7 @@ public:
     return pts;
 }
     virtual void Stop(const RaceCarRec* rc) {
+        Unused(&rc);
         if (count > 0) {
             Collect(rc);
         }
@@ -1007,23 +1008,17 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* rc) {
     return r;
 }
 
-// Ends the stunt, then adds its best rank to an achievement. Function name unproven.
-inline void CountTracker::StopCount(const RaceCarRec* rc, int achievement) {
+inline void CloseCallTracker::Stop(const RaceCarRec* rc) {
     s32 n;
-    const RaceCarRec* p = rc;
-    Unused(&p);
-    if (count > 0) {
-        Collect(p);
-    }
+    CountTracker::Stop(rc);
     {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
     if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !fn_801CF064()) {
-        AchievementsAdd(achievement, n);
+        AchievementsAdd(4, n);
     }
 }
-inline void CloseCallTracker::Stop(const RaceCarRec* rc) { StopCount(rc, 4); }
 
 inline void CloseCallTracker::Bump(const RaceCarRec* rc, int kind, void* other) {
     if (rc->speed > 0.44444445f * lbl_8055A02C && kind == 1003 && !turbo) {
@@ -1365,7 +1360,6 @@ public:
         }
     }
     virtual void Crash(const RaceCarRec* rc);
-    void CrashBody(const RaceCarRec* rc);
     virtual void Stop(const RaceCarRec* rc) {
         spins = Round(angle);
         Crash(rc);
@@ -1629,13 +1623,11 @@ inline f32 SpinTracker::Rate(const RaceCarRec* rc) {
     return r;
 }
 
-// Helper name unproven: shared inline body inferred from retail call and emission order.
-inline void SpinTracker::CrashBody(const RaceCarRec* rc) {
+inline void SpinTracker::Crash(const RaceCarRec* rc) {
     if (spins > 0) {
-        Collect(rc);
+        CountTracker::Crash(rc);
     }
 }
-inline void SpinTracker::Crash(const RaceCarRec* rc) { CrashBody(rc); }
 
 inline f32 RingTracker::Rate(const RaceCarRec* rc) {
     f32 r;
@@ -1667,7 +1659,17 @@ inline f32 RingTracker::Rate(const RaceCarRec* rc) {
     return r;
 }
 
-inline void RingTracker::Stop(const RaceCarRec* rc) { StopCount(rc, 6); }
+inline void RingTracker::Stop(const RaceCarRec* rc) {
+    s32 n;
+    CountTracker::Stop(rc);
+    {
+        int last = ranks.a.count - 1;
+        n = ranks.a.data[last].scored;
+    }
+    if (n > 0 && fn_80179650() == 1 && rc->f1F0 == 0x50 && !fn_801CF064()) {
+        AchievementsAdd(6, n);
+    }
+}
 
 // The two count-up sounds of the score counter.
 struct CountSound {
