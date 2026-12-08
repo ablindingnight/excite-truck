@@ -27,11 +27,6 @@ void fn_80276BE4(u8* a, u8* b);
 void fn_802704D4(int a, u8* p);
 }
 
-// A camera pose copied as twelve words.
-struct PoseWords {
-    u32 w[12];
-};
-
 ModuleTag lbl_8055F570;
 
 extern "C" {
@@ -185,7 +180,7 @@ void UpdateCameraFrame(u8* p) {
     }
     CVec3 v;
     CVec3 w;
-    *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
+    cr->pose = cr->carFrame;
     f32 h = F32(car, 0x2458) - 1.397f;
     v.Set(0.0f, 0.8f, -0.1f + h);
     MulVec(&w, &v, (PlainValMatrix*)&cr->pose);
@@ -205,7 +200,7 @@ void UpdateCameraFrameFromCar(u8* p) {
     f32 euler[3];
     CVec3 v;
     CVec3 w;
-    *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
+    cr->pose = cr->carFrame;
     euler[0] = 0.0f;
     euler[1] = 3.1415927f;
     euler[2] = 0.0f;
@@ -505,7 +500,7 @@ void AdjustCameraPosition(u8* p, f32 k, f32 dist) {
 void SetupFixedCameraPose(u8* p) {
     CamRec* cr = (CamRec*)p;
     CamPreset c = {{0.0f, 1.1f, 0.9f}, {8.0f, 0.0f, 0.0f}, 86.25f};
-    *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
+    cr->pose = cr->carFrame;
     CamRotOff f;
     f.pos.Set(c.off.x, c.off.y, c.off.z);
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
@@ -523,7 +518,7 @@ void fn_80275410(u8* p) {
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
     const CVec3 point = *(CVec3*)(cr->car + 0x2450);
-    *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
+    cr->pose = cr->carFrame;
     AddInto(f.pos, point, RVec3(0.8f, 0.65f, -1.75f));
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     fn_801BFD34((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
@@ -539,7 +534,7 @@ void fn_802756A4(u8* p) {
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
     const CVec3 point = *(CVec3*)(cr->car + 0x2538);
-    *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
+    cr->pose = cr->carFrame;
     AddInto(f.pos, point, RVec3(0.85f, 0.9f, 2.0f));
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     fn_801BFD34((u8*)&cr->pose.pos, &f.pos, (u8*)&cr->carFrame);
@@ -551,7 +546,7 @@ void fn_802756A4(u8* p) {
 void fn_80275938(u8* p) {
     CamRec* cr = (CamRec*)p;
     CamPreset c = {{-1.0f, 0.9f, -3.2f}, {5.8f, 63.6f, 1.8f}, 87.75f};
-    *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
+    cr->pose = cr->carFrame;
     CamRotOff f;
     f.pos.Set(c.off.x, c.off.y, c.off.z);
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
@@ -607,7 +602,7 @@ void fn_80275B9C(u8* p, f32 radius, f32 height, f32 speed) {
 void CalculateCameraPoseFromCarFrame(u8* p) {
     CamRec* cr = (CamRec*)p;
     CamPreset c = {{-28.5f, 9.1f, -9.1f}, {16.3f, 70.4f, -13.4f}, 18.75f};
-    *(PlainValMatrix*)&cr->pose = *(PlainValMatrix*)&cr->carFrame;
+    cr->pose = cr->carFrame;
     CamRotOff g;  // declared before f: retail has f below g on the stack
     PlainValMatrix f;
     f.origin.x = cr->carFrame.pos.v[0];
@@ -631,7 +626,7 @@ void CalculateCameraPoseFromCarFrame(u8* p) {
 
 void fn_80275FC0(u8* p) {
     CamRec* cr = (CamRec*)p;
-    *(PoseWords*)&cr->pose = *(PoseWords*)&cr->saved;
+    cr->pose = cr->saved;
     cr->fov = cr->f1D4;
 }
 
