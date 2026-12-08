@@ -283,23 +283,20 @@ extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, i
     void FindCellNeighbors(PhobCell** out, int* n, const RVec3* c);
     FindCellNeighbors(cells, &n, c);
     PhobIter it(cells);
-    int i;
-    for (i = 0; i < n; it.w++, i++) {
+    for (int i = 0; i < n; it.w++, i++) {
         for (it.nd = (*it.w)->head; it.nd; it.nd = it.nd->next) {
             RigidBody* b = it.nd->phob->vf40() ? (RigidBody*)it.nd->phob : 0;
             if (b) {
                 RVec3 d;
-                f32 d2;
                 d.x = c->x - b->mtx.pos.x;
                 d.y = c->y - b->mtx.pos.y;
                 d.z = c->z - b->mtx.pos.z;
-                d2 = PSVECDotProduct(&d, &d);
+                f32 d2 = PSVECDotProduct(&d, &d);
                 if (d2 < r * r && d2 > 0.0001f) {
                     f32 fall;
                     RVec3 at;
                     RVec3 imp;
                     f32 k;
-                    f32 rnd;
                     if (b == self) {
                         fall = 1.0f;
                     } else {
@@ -309,7 +306,7 @@ extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, i
                     at.x = b->mtx.pos.x + d.x;
                     at.y = b->mtx.pos.y + d.y;
                     at.z = b->mtx.pos.z + d.z;
-                    rnd = fn_80129DC4(3, -0.2f, 0.2f);
+                    f32 rnd = fn_80129DC4(3, -0.2f, 0.2f);
                     at.x += b->mtx.rot.x.x * rnd;
                     at.y += b->mtx.rot.x.y * rnd;
                     at.z += b->mtx.rot.x.z * rnd;
@@ -332,7 +329,6 @@ extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, i
 extern "C" Ball* fn_8017D688(void) { return new ("Ball") Ball; }
 
 void Ball::Init(BodyDesc* desc) {
-    SphereShape* s;
     BallDesc* d = static_cast<BallDesc*>(desc);
     RigidBody::Init(desc);
     f32 kk = d->stiffK;
@@ -346,7 +342,7 @@ void Ball::Init(BodyDesc* desc) {
     CollVolume::Transform();
     explodable = d->explodable;
     launch = d->launch;
-    s = new (BallStrings::VolumeName()) SphereShape(this, &mtx, stiff, skin, radius, c);
+    SphereShape* s = new (BallStrings::VolumeName()) SphereShape(this, &mtx, stiff, skin, radius, c);
     s->SetSurface(1001);
     AddShape(s);
     b1E8 = 1;
@@ -458,7 +454,7 @@ void Ball::Update(void) {
     if (state == 0 && timer < fn_8017D378()) {
         u32 model = fn_8017960C(car)->type;
         int st = 1;
-        if (model == 0x41434152) {
+        if (model == 'ACAR') {
             st = 2;
         }
         state = st;
@@ -466,15 +462,12 @@ void Ball::Update(void) {
     if (!DbgFlag(0x88)) {
         mtx.pos = Home(car);
         CollVolume::Transform();
-        vel.x = 0.0f;
-        vel.y = 0.0f;
-        vel.z = 0.0f;
+        vel.Set(0.0f, 0.0f, 0.0f);
     }
     TryDrop();
     CheckBounds();
     RigidBody::Update();
 }
-
 
 inline void Rotate(RVec3* out, const RMtx* m, const RVec3* v) {
     if (out == v) {
@@ -492,24 +485,19 @@ inline void Rotate(RVec3* out, const RMtx* m, const RVec3* v) {
 }
 
 void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
-    RMtx m;
     RVec3 p;
     fn_8017D378();
-    avel.x = 0.0f;
-    avel.y = 0.0f;
-    avel.z = 0.0f;
+    avel.Set(0.0f, 0.0f, 0.0f);
     hint[0] = h;
     b1E9 = 1;
-    m = *in;
+    RMtx m = *in;
     Rotate(&p, &m, &launch);
     p += m.pos;
     m.pos = p;
     mtx = m;
     CollVolume::Transform();
     if (DbgFlag(0x80)) {
-        vel.x = 0.0f;
-        vel.y = -19.62f;
-        vel.z = 0.0f;
+        vel.Set(0.0f, -19.62f, 0.0f);
     } else if (DbgFlag(0x10)) {
         RVec3 d;
         TScale(&d, &m.rot.z, 0.707f);
@@ -567,9 +555,8 @@ void Ball::PickDrop(f32* xz, s16* h) {
     if (fn_801769CC()->type & 0x10000) {
         RigidBody* b = (RigidBody*)fn_8017960C(car);
         RVec3 p;
-        f32 c;
         PredictPos(p, b, 2.0f);
-        c = 10.0f;
+        f32 c = 10.0f;
         p += RVec3(fn_80129DC4(4, -c, c), 0.0f, fn_80129DC4(4, -c, c));
         xz[0] = p.x;
         xz[1] = p.z;
@@ -578,30 +565,25 @@ void Ball::PickDrop(f32* xz, s16* h) {
         BPath* path = GetDeityCarByIndex(car)->vf18();
         f32 d = fn_80129DC4(4, 50.0f, 80.0f);
         BPathPos pp = path->pos;
-        f32 w;
-        f32 off;
         while (d > pp.pt->len) {
             d -= pp.pt->len;
             pp.pt = pp.pt->next;
         }
         f32 ppT = pp.t;
-        w = pp.pt->width + ppT * (pp.pt->next->width - pp.pt->width);
-        off = fn_80129DC4(4, -w / 2.0f, w / 2.0f);
+        f32 w = pp.pt->width + ppT * (pp.pt->next->width - pp.pt->width);
+        f32 off = fn_80129DC4(4, -w / 2.0f, w / 2.0f);
         pp.Place(xz, off);
-        {
-            RVec3 p;
-            p.x = xz[0];
-            p.y = 0.0f;
-            p.z = xz[1];
+        RVec3 p;
+        p.x = xz[0];
+        p.y = 0.0f;
+        p.z = xz[1];
+        fn_801E9DC4(h);
+        if (!fn_801E9E30(h, &p.x)) {
+            pp.Place(xz, 0.0f);
             fn_801E9DC4(h);
-            if (!fn_801E9E30(h, &p.x)) {
-                pp.Place(xz, 0.0f);
-                fn_801E9DC4(h);
-            }
         }
     }
 }
-
 
 // The ball's draw state in the frame buffer (Ball::vf28 writes it). Name unproven.
 struct BallPose {
@@ -611,16 +593,15 @@ struct BallPose {
 };
 
 void Ball::vf28(u8* buf) {
-    u8* o = buf + a8;
-    RMtx* out = (RMtx*)o;
+    BallPose* o = (BallPose*)(buf + a8);
     if ((f32)__fabs(lbl_8055E460 - 1.0f) <= __float_epsilon[0]) {
-        *out = world;
+        o->mtx = world;
     } else {
         RMtx t;
         LerpMtx(&t, &prev, &world, lbl_8055E460);
-        *out = t;
+        o->mtx = t;
     }
-    ((BallPose*)o)->hint = hint[0];
+    o->hint = hint[0];
     ((BallPose*)(buf + a8))->active = active;
 }
 
