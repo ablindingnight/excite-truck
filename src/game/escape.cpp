@@ -126,17 +126,12 @@ static int fn_8000C848(int key) {
 }
 
 static void fn_8000C964(void) {
-    GartElem* art;
     const char** text;
     int i;
-    f32 pulse;
     PlainValMatrix cam;
     char name[32];
     char label[32];
-    int selected;
     TextElem item;
-    u8 alpha;
-    GartElem button;
 
     ResetTransformMatrix(&cam);
     fn_802C8638(&cam);
@@ -150,23 +145,23 @@ static void fn_8000C964(void) {
             fn_801345D8(name, sizeof(name), "item%d_button", i + 1);
             fn_801345D8(label, sizeof(label), "item%d", i + 1);
             item = *lbl_8055D414->Find(label);
-            selected = 0;
-            alpha = 0xFF;
-            pulse = 0.0f;
+            int selected = 0;
+            u8 alpha = 0xFF;
+            f32 pulse = 0.0f;
             if ((i == 0 && lbl_8055D406) || (i == 1 && !lbl_8055D406)) {
                 selected = 1;
             }
             if (selected) {
                 fn_80230F78(&alpha, &pulse, &item.color, 1);
             }
-            art = lbl_8055D414->FindBox(name);
+            GartElem* art = lbl_8055D414->FindBox(name);
             if (art) {
                 if (!fn_8000C840(i)) {
                     art->color = (art->color & 0xFFFFFF) | 0x80000000;
                 }
                 fn_80147940(lbl_8055D414, art, "menu_artset", selected ? 1 : 2);
                 if (selected) {
-                    button = *art;
+                    GartElem button = *art;
                     button.pos.x -= 0.5f * button.w * pulse;
                     button.pos.y -= 0.5f * button.h * pulse;
                     button.w *= 1.0f + pulse;
@@ -185,8 +180,7 @@ static void fn_8000C964(void) {
 }
 
 static int fn_8000CCB8(void) {
-    int i;
-    for (i = 0; i < fn_80137C74(); i++) {
+    for (int i = 0; i < fn_80137C74(); i++) {
         if (fn_800075A0(i) && !GetControllerConnectionStatus(fn_80137CFC(i))) {
             return i;
         }
@@ -195,17 +189,15 @@ static int fn_8000CCB8(void) {
 }
 
 static void fn_8000CD24(void) {
-    GartElem* box;
-    TextElem* msg;
     f32 x;
     f32 y;
     if (lbl_8055D414) {
-        box = lbl_8055D414->FindBox("popup_box");
+        GartElem* box = lbl_8055D414->FindBox("popup_box");
         if (box) {
             fn_80148070(box, 0x96FFFFFF, lbl_8055D414->FindSet("popup_box_art"));
         }
         fn_801476C4(lbl_8055D414->Find("missing_ctrl_title"));
-        msg = lbl_8055D414->Find("missing_ctrl_msg");
+        TextElem* msg = lbl_8055D414->Find("missing_ctrl_msg");
         if (msg) {
             const char* names[2] = {"Pause:MISSING_CTRL_0", "Pause:MISSING_CTRL_1"};
             fn_80148134(&x, &y, msg->pos.x, msg->pos.y, msg->elemJust);
@@ -297,24 +289,20 @@ void fn_8000D100(void) {
 
 void fn_8000D19C(void) {
     if (lbl_8055D407) {
-        if ((lbl_8055D420 = fn_8000CCB8()) == -1) {
+        lbl_8055D420 = fn_8000CCB8();
+        if (lbl_8055D420 == -1) {
             lbl_8055D407 = 0;
         }
     }
 }
 
 void fn_8000D1DC(void) {
-    u8 alpha;
     PlainValMatrix cam;
     const char** text;
     char name[32];
-    f32 pulse;
     int i;
-    bool selected;
     char label[32];
     TextElem item;
-    GartElem button;
-    GartElem* art;
 
     if (lbl_8055D405) {
         fn_8000C964();
@@ -337,24 +325,24 @@ void fn_8000D1DC(void) {
             if (fn_8000C7F4(i)) {
                 fn_801345D8(name, sizeof(name), "item%d_button", i);
                 fn_801345D8(label, sizeof(label), "item%d", i);
-                selected = i == lbl_8055D400;
+                bool selected = i == lbl_8055D400;
                 item = *lbl_8055D414->Find(label);
-                alpha = 0xFF;
-                pulse = 0.0f;
+                u8 alpha = 0xFF;
+                f32 pulse = 0.0f;
                 if (selected) {
                     fn_80230F78(&alpha, &pulse, &item.color, 1);
                 }
                 if (!fn_8000C840(i)) {
                     item.color = (item.color & 0xFFFFFF) | 0x80000000;
                 }
-                art = lbl_8055D414->FindBox(name);
+                GartElem* art = lbl_8055D414->FindBox(name);
                 if (art) {
                     if (!fn_8000C840(i)) {
                         art->color = (art->color & 0xFFFFFF) | 0x80000000;
                     }
                     fn_80147940(lbl_8055D414, art, "menu_artset", selected ? 1 : 2);
                     if (selected) {
-                        button = *art;
+                        GartElem button = *art;
                         button.pos.x -= 0.5f * button.w * pulse;
                         button.pos.y -= 0.5f * button.h * pulse;
                         button.w *= 1.0f + pulse;
