@@ -3588,11 +3588,6 @@ static inline void ToBody(u8* p, RVec3* o, const RVec3* v) {
 
 // Copies the flapping parts' simulated points (0x26C4 flag, 0x26C8 aerial) into the car model's point
 // list `m` (0xE24) in body space, then pins the four wheel points at the suspension heights.
-// The wheel loop is unrolled by the back end, not IRO (pragma unproven): retail keeps h[i] as stack loads, forwards
-// only h.x (frsp) and reloads h.y/z/w after each point store.
-#pragma push
-#pragma opt_unroll_loops off
-#pragma ppc_unroll_instructions_limit 100
 void fn_8018A9F0(u8* p, u8* m) {
     CarBody* cb = (CarBody*)p;
     if (cb->f26C4) {
@@ -3624,14 +3619,13 @@ void fn_8018A9F0(u8* p, u8* m) {
     CbSolCross* x = 0;
     fn_801BEB30(cb->index, (u8**)&x);
     CbVec4 h(x->v70);
-    for (int i = 0; i < 4; i++) {
-        f32 y = cb->f5AC + (F32((u8*)&((CarDrawState*)m)->wheels + i * 0x6C, 0x4) + h[i]);
-        RVec3* o = (RVec3*)(m + 0xE24) + ((s32*)(cb->f26C0 + 0xCC))[i];
+    for (int i = 0; i < sizeof(h) / sizeof(f32); i++) {
+        f32 y = cb->f5AC + (((CarDrawState*)m)->wheels[i].pos[1] + h[i]);
+        RVec3* o = &((RVec3*)(m + 0xE24))[((s32*)(cb->f26C0 + 0xCC))[i]];
         o->Set(0.0f, y, 0.0f);
     }
     ((CarDrawState*)m)->fFA4 = S32(cb->f26C0, 0xDC);
 }
-#pragma pop
 
 void fn_8018ADA4(u8* p, f32 v) { F32(p, 0x25DC) = v; }
 
