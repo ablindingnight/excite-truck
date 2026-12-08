@@ -278,11 +278,10 @@ static inline void MulVec(PVec* out, const PVec* in, const RMtx* m) {
         out->z = Dot3(in->x, m->rot.x.z, in->y, m->rot.y.z, in->z, m->rot.z.z);
     }
 }
-/* Helper names unproven: NodeVec3 / NodePoint (by-value wrappers, CalculateFabricCorner) */
-static inline ValVec3 NodeVec3(ValueNode* vn, const char* k) { return vn->GetVec3(k); }
+/* Helper name unproven: NodePoint (by-value wrapper, CalculateFabricCorner) */
 static inline ValPoint NodePoint(ValueNode* vn, const char* k) { return vn->GetPoint(k); }
 void CalculateFabricCorner(FabricCorner* out, ValueNode* vn, const RMtx* m) {
-    PVec p = *(const PVec*)&static_cast<const ValVec3&>(NodeVec3(vn, "offset"));  // address of the bound temporary
+    PVec p = vn->GetVec3("offset");
     ValPoint uv = NodePoint(vn, "uv");
     ValVec3 c = vn->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
     MulVec(&out->pos, &p, m);
