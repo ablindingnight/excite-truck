@@ -551,8 +551,8 @@ public:
             if (out) {
                 f32 hi, v;
                 v = last;
-                hi = ((AirTracker*)this)->MaxThresh();
-                f32 lo = ((AirTracker*)this)->MinThresh();
+                hi = MaxThresh();
+                f32 lo = MinThresh();
                 *out = LerpRange(lo, hi, 0.0f, 1.0f, v);
             }
             return 1;
