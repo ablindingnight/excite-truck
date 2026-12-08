@@ -392,10 +392,9 @@ void WorldBeginCommon(RaceSetup* s) {
     lbl_8055EB1C = 0;
     lbl_8055EB20 = 0;
     memset(lbl_80487CE0, 0, sizeof(lbl_80487CE0));
-    lbl_80487CF0[0] = 0;
-    lbl_80487CF0[1] = 0;
-    lbl_80487CF0[2] = 0;
-    lbl_80487CF0[3] = 0;
+    for (int i = 0; i < 4; i++) {
+        lbl_80487CF0[i] = 0;
+    }
     InitRandomWind();
     lbl_8055EB10 = 1;
     fn_80127464();
