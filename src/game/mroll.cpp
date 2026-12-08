@@ -559,7 +559,7 @@ void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 
 
 extern "C" {
-void fn_802409A4(u8* p, u8 v);
+void fn_802409A4(StatPanel* p, u8 v);
 int fn_802411A4(int* out);
 }
 
@@ -577,7 +577,7 @@ struct RollPanel {
         picker((s32*)&s->unk4, (s32*)&s->car, &color, &stats, &screen), sel(&s->id, (u8*)&screen) {
         AddCarSelectionItem(&sel, &picker);
         AddCarSelectionItem(&sel, &color);
-        fn_802409A4((u8*)&stats, flag);
+        fn_802409A4(&stats, flag);
     }
     ~RollPanel(void) {
     }
@@ -719,7 +719,7 @@ int fn_8023FF1C(u8 flag) {
 
 extern "C" {
 
-void fn_802409A4(u8* p, u8 v) { U8(p, 0x2E8) = v; }
+void fn_802409A4(StatPanel* p, u8 v) { p->flag = v; }
 
 }  // extern "C"
 
