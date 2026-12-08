@@ -157,14 +157,6 @@ inline void SwfAnim::SwapShapeData(u32 i) {
 }
 
 void SwfAnim::LoadFile(const char* name) {
-    u32 frameOffset;
-    u32 itemOffset;
-    u32 frameIndex;
-    Sw2Frame* frame;
-    int itemIndex;
-    Sw2Item* item;
-    int component;
-    Sw2* current;
     u32 size = 0;
     u8 firstLoad = 0;
     u8 swapped = 0;
@@ -212,18 +204,15 @@ void SwfAnim::LoadFile(const char* name) {
             SwapShapeData(i);
         }
     }
-    for (frameIndex = 0, frameOffset = 0; frameIndex < (current = data)->numFrames;
-         frameOffset += sizeof(Sw2Frame), ++frameIndex) {
-        frame = (Sw2Frame*)((u8*)current->frames + frameOffset);
-        SwapHalfV(&frame->count);
-
-        for (itemIndex = 0, itemOffset = 0; itemIndex < frame->count;
-             ++itemIndex, itemOffset += sizeof(Sw2Item)) {
-            item = (Sw2Item*)((u8*)frame->items + itemOffset);
-            SwapHalfV(&item->shape);
-            SwapHalfV(&item->cxform);
-            for (component = 0; component < 6; ++component) {
-                SwapWordV(&item->m[component]);
+    for (u32 n = 0; n < data->numFrames; n++) {
+        Sw2Frame* f = &data->frames[n];
+        SwapHalfV(&f->count);
+        for (int j = 0; j < f->count; j++) {
+            Sw2Item* it = &f->items[j];
+            SwapHalfV(&it->shape);
+            SwapHalfV(&it->cxform);
+            for (int k = 0; k < 6; k++) {
+                SwapWordV(&it->m[k]);
             }
         }
     }
