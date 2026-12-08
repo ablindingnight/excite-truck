@@ -304,9 +304,7 @@ void fn_801C1218(PSys* s) {
         p->x += a->x * dt2;
         p->y += a->y * dt2;
         p->z += a->z * dt2;
-        o->x = t.x;
-        o->y = t.y;
-        o->z = t.z;
+        *o = t;
     }
 }
 
@@ -363,10 +361,8 @@ void RelaxPhysicsConstraints(PSys* s) {
             PLink* l = &s->links[i];
             RVec3* pa = &s->pos[l->a];
             RVec3* pb = &s->pos[l->b];
-            f32 wb;
-            f32 wa;
-            wb = s->w34[l->b];
-            wa = s->w34[l->a];
+            f32 wb = s->w34[l->b];
+            f32 wa = s->w34[l->a];
             if (!s->free[l->a]) {
                 wb = 0.01f;
             }
@@ -420,9 +416,7 @@ void RelaxPhysicsConstraints(PSys* s) {
                     f = 1.0f < f ? 1.0f : f;
                     TAddS(p, p, &v, -f);
                 } else {
-                    p->x = p->x - v.x;
-                    p->y = p->y - v.y;
-                    p->z = p->z - v.z;
+                    Sub(p, p, &v);
                 }
             }
         }
@@ -551,9 +545,7 @@ void fn_801C27D8(PSys* s, const RVec3* org, const RVec3* up, const RVec3* f, voi
     s->up = *up;
     RVec3 a;
     TScale(&a, f, 0.0110011f);
-    for (int i = 0; i < s->nPart; i++) {
-        AddTo(&s->acc[i], &a);
-    }
+    ApplyAcceleration(s, &a);
     fn_801C1B60(s);
 }
 
@@ -661,10 +653,8 @@ void fn_801C2BF8(PSys* s, const RMtx* m) {
             RVec3 b = s->pos[ib];
             RVec3 wa;
             RVec3 wb;
-            MulRot(&wa, a, m);
-            AddTo(&wa, &m->pos);
-            MulRot(&wb, b, m);
-            AddTo(&wb, &m->pos);
+            Transform(&wa, a, m);
+            Transform(&wb, b, m);
             DrawLineSegment(&wa, &wb, col, 0.04f);
         }
     }
