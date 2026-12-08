@@ -1363,8 +1363,7 @@ void PlayerDriver::vf48(void) {
     input->SetDir(fn_8018B084(body));
     gProxerPtr->SortCar(index);
     car = body;
-    double speed = __fabs(VDot(&car->vel, &car->mtx.rot.z));
-    sp = (f32)speed;
+    sp = AbsD(VDot(&car->vel, &car->mtx.rot.z));
     f32 mag;
     CarBody* c4;
     f32 initialSteer = 0.0f;
@@ -1608,8 +1607,7 @@ void PlayerDriver::vf48(void) {
         slip = MaxF(0.0f, 1.0f - 0.5f * (sl2 + sr2));
         str *= slip;
         ref = 0.1f;
-        f32 spd = body->speed;
-        ref = ref > spd ? ref : spd;
+        ref = MaxF(ref, body->speed);
         turn = VDot(&body->vel, &u) / ref;
         turn = MaxF(MinF(0.9f, 10.0f * turn), -0.9f);
         c6 = body;
@@ -1707,12 +1705,7 @@ void PlayerDriver::vf2C(void) {
 u32 PlayerDriver::Flags(void) { return 0x20; }
 
 void PlayerDriver::vf3C(const RVec3* v, RVec3* imp_, int a_, u8* other_) {
-    f32 a = jolt.x + v->x;
-    f32 b = jolt.y + v->y;
-    f32 c = jolt.z + v->z;
-    jolt.x = a;
-    jolt.y = b;
-    jolt.z = c;
+    jolt += *v;
 }
 
 void PlayerDriver::vf44(void) {
