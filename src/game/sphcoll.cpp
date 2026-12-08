@@ -113,10 +113,6 @@ struct SphGroupDel {
 // A bounding plane: unit normal plus distance.
 
 
-struct Pose12s {
-    u32 w[12];
-};
-
 class VMesh {
 public:
     virtual ~VMesh(void);  // 0x08 (a CollShape: slot 0 is its destructor)
@@ -818,8 +814,7 @@ int CollideSphereWithPoint(u8* p, const f32* c, const RVec3* at, u32 a, u32 b, f
             fr.x = n.v[0] * f;
             fr.y = n.v[1] * f;
             fr.z = n.v[2] * f;
-            f32 lo = 0.001f;
-            f32 w = lo > pen ? lo : pen;
+            f32 w = MaxF(0.001f, pen);
             VE(p)->v20(b, fr, *at, a, 0, 0, w);
             ProcessCollisionResponse(p, 0, *at, fr, *(PlainRVec3*)n.v, a);
         }
@@ -961,8 +956,7 @@ void ResolveSphereGroundCollision(u8* p, const f32* c, f32* d, f32 r) {
             fr.x = nrm.x * e;
             fr.y = nrm.y * e;
             fr.z = nrm.z * e;
-            f32 lo = 0.001f;
-            f32 ww = lo > depth ? lo : depth;
+            f32 ww = MaxF(0.001f, depth);
             VE(p)->v20(0, fr, pt, surf, 0, 0, ww);
             ProcessCollisionResponse(p, 0, pt, fr, nrm, surf);
         }
@@ -3839,7 +3833,7 @@ StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMat
     ((u32&)vol) = (u32)c;
     f34 = b;
     shape = s;
-    *(Pose12s*)&this->pose = *(const Pose12s*)f;
+    pose = *(const RMtx*)f;
     ((VMesh*)s)->v2C(p);
     DropAttachedVolumeToGround(p);
 }
