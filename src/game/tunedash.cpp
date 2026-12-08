@@ -2,6 +2,7 @@
 // tunedash.val, edited with the arrow keys and faded out after a few seconds without input. Names
 // are guesses apart from the file names, element names and messages.
 #include "game/common.h"
+#include "game/clamp01.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/v2.h"
@@ -9,9 +10,6 @@
 #include "game/gart.h"
 #include "game/mathutil.h"
 
-// Camera: common.h's PlainValMatrix.
-// joy.cpp's JoyStatus (ReadJoyStatus), declared as far as this unit reads it
-// JoyStatus: game/joy.h.
 extern "C" {
 s32 fn_802E2C20(void);  // milliseconds
 ILayout* fn_80145E70(const char* name);
@@ -56,8 +54,7 @@ int fn_8020437C(void) { return fn_80204354() < 3500; }
 
 void fn_802043B0(u32* color) {
     f32 ms = (f32)fn_80204354();
-    f32 t = MIN(1.0f, (ms - 2500.0f) / 1000.0f);
-    t = MAX(t, 0.0f);
+    f32 t = Clamp01((ms - 2500.0f) / 1000.0f);
     *color &= 0x00FFFFFF;
     *color |= (int)Lerp(255.0f, 0.0f, t) << 24;
 }
@@ -76,19 +73,15 @@ void fn_8020449C(void) {
 }
 
 int UpdateTuneDashboard(void) {
-    TextElem *v1;
-    TextElem *n1;
-    TuneItem *it;
+    TextElem* v1;
+    TextElem* n1;
+    TuneItem* it;
     int end;
     int active;
     int rows;
     u32 normal;
-    f32 rowH;
-    TextElem *n2;
-    BoxElem *list;
-    u32 selected;
-    int first;
-    int i;
+    TextElem* n2;
+    BoxElem* list;
     PlainValMatrix cam;
     ResetTransformMatrix(&cam);
     fn_802C8638(&cam);
@@ -100,22 +93,20 @@ int UpdateTuneDashboard(void) {
             n1 = lbl_8055ED44->Find("name1");
             n2 = lbl_8055ED44->Find("name2");
             v1 = lbl_8055ED44->Find("value1");
-            list = (BoxElem*)lbl_8055ED44->FindBox("listbox");
+            list = lbl_8055ED44->FindBox("listbox");
             if (n1 && n2 && v1 && list) {
                 normal = n1->color;
-                selected = n2->color;
+                u32 selected = n2->color;
                 fn_802043B0(&normal);
                 fn_802043B0(&selected);
-                rowH = n2->pos.y - n1->pos.y;
-
-
+                f32 rowH = n2->pos.y - n1->pos.y;
                 rows = (int)(list->h / rowH);
-                first = lbl_8055ED40 - lbl_8055ED40 % rows;
+                int first = lbl_8055ED40 - lbl_8055ED40 % rows;
                 TextElem name = *n1;
                 TextElem value = *v1;
                 end = first + rows;
                 it = &lbl_80488BD0[first];
-                for (i = first; i < end && i < lbl_8055ED3C; it++, i++) {
+                for (int i = first; i < end && i < lbl_8055ED3C; it++, i++) {
                     if (i == lbl_8055ED40) {
                         name.color = value.color = selected;
                     } else {
@@ -214,5 +205,3 @@ void fn_80204A1C(const char* name, u8* value) {
 void fn_80204A50(void) { fn_80204330(); }
 
 }  // extern "C"
-
-// Every function matches (2026-11-14 audit). Not linked yet: linking it changes the DOL (flipcheck 2026-11-14).
