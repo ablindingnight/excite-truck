@@ -23,14 +23,10 @@ extern "C" void fn_8024683C(void) {
                 warn = 1;
             }
         }
-    } else {
-        if (ReadJoyStatus(&one, ch) && (one.info.b & 1)) {
-            warn = 1;
-        }
+    } else if (ReadJoyStatus(&one, ch) && (one.info.b & 1)) {
+        warn = 1;
     }
     if (warn) {
-        const char* title = "Wireless Warning";
-        const char* message = "Any information you enter might be picked up by another wireless receiver";
-        fn_80214FD8(title, message);
+        fn_80214FD8("Wireless Warning", "Any information you enter might be picked up by another wireless receiver");
     }
 }
