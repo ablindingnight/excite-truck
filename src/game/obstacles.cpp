@@ -9,6 +9,7 @@
 #include "game/rmtx.h"
 #include "game/collvol.h"
 #include "game/rigid.h"
+#include "game/carbody.h"
 #include "game/shapes.h"
 #include "game/hitch.h"
 #include <string.h>
@@ -176,32 +177,57 @@ void fn_801D09A8(u8* p, s32 id);
 void operator delete(void* p);
 void* operator new(unsigned long n, const char* tag);
 
-u8* lbl_80435628[64];
+FencePole* lbl_80435628[64];
 
 // Cars, player cars, AI cars and network cars all carry a car tag.
 static inline int IsCar(u8* o) {
-    u32 t = U32(o, 0x10);
+    u32 t = ((CollVolume*)o)->type;
     return t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';
 }
 extern f32 lbl_8055E3C8;
 
 ModuleTag lbl_8055E5D8;
 UnkStaticFFFF lbl_8055E5E0;
-s32 lbl_8055E5E4;
+Obstacle* lbl_8055E5E4;
 s32 lbl_8055E5E8;
 s32 lbl_8055E5EC;
 s32 lbl_8055E5F0;
 
+// A body rotation (3x3) and position, copied separately from a placement record.
+struct ObRot {
+    f32 m[9];
+};
+struct ObPos {
+    f32 v[3];
+};
+
+// An obstacle placement record (the ".obs" entry the factory is given).
+struct ObDesc {
+    u8 pad0[0x8];
+    f32 mass;          // offset 0x8
+    u8 padC[0xC];
+    ObRot rot;         // offset 0x18
+    ObPos pos;         // offset 0x3C
+    s32 kind;          // offset 0x48, surface kind of the collision shape
+    f32 skin;          // offset 0x4C
+    s32 type;          // offset 0x50
+    u32 flags;         // offset 0x54
+    f32 a, b, c;       // offset 0x58 shape sizes (meaning varies by type)
+    f32 d, e, f, g;    // offset 0x64
+    u8 pad74[0xC];
+    ValueNode* extra;  // offset 0x80
+};
+
 extern "C" {
 
-u8* fn_801792F8(void);
+ObDesc* fn_801792F8(void);
 void fn_802E317C(const char* fmt, ...);
 u8* CreateDynamicObstacle(void);
 
 // Creates the obstacle object for the current track's obstacle type.
 u8* CreateTrackObstacle(void) {
     u8* o;
-    switch (S32(fn_801792F8(), 0x50)) {
+    switch (fn_801792F8()->type) {
     case 12:
         return (u8*)new ("fencepst") FencePole;
     case 17:
@@ -263,31 +289,6 @@ void CreateBoxCollisionCorners(u8* p, f32 x, f32 y, f32 z, f32 spring) {
 }  // extern "C"
 
 
-
-// A body rotation (3x3) and position, copied separately from a placement record.
-struct ObRot {
-    f32 m[9];
-};
-struct ObPos {
-    f32 v[3];
-};
-
-// An obstacle placement record (the ".obs" entry the factory is given).
-struct ObDesc {
-    u8 pad0[0x8];
-    f32 mass;          // offset 0x8
-    u8 padC[0xC];
-    ObRot rot;         // offset 0x18
-    ObPos pos;         // offset 0x3C
-    s32 kind;          // offset 0x48, surface kind of the collision shape
-    f32 skin;          // offset 0x4C
-    s32 type;          // offset 0x50
-    u32 flags;         // offset 0x54
-    f32 a, b, c;       // offset 0x58 shape sizes (meaning varies by type)
-    f32 d, e, f, g;    // offset 0x64
-    u8 pad74[0xC];
-    ValueNode* extra;  // offset 0x80
-};
 
 // A bounding plane of a polygon volume: normal and offset.
 struct ObPlane {
@@ -363,7 +364,7 @@ static inline ValVec3 MakeVec(f32 x, f32 y, f32 z) {
 static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
 
 // The frame (pose matrix) a body's collision shapes hang off.
-static inline const RMtx* ObFrameOf(u8* p) { return (const RMtx*)(p + 0x3C); }
+static inline const RMtx* ObFrameOf(u8* p) { return &((CollVolume*)p)->mtx; }
 
 
 
@@ -667,7 +668,7 @@ void Obstacle::Init(BodyDesc* d) {
         AddShape(shape);
         this->b1E8 = corners;
     }
-    for (Corner* c = *(Corner**)((u8*)this + 0xD0); c; c = c->next) {
+    for (Corner* c = contacts; c; c = c->next) {
         c->friction = 2.0f;
     }
     restPose = mtx;
@@ -675,17 +676,17 @@ void Obstacle::Init(BodyDesc* d) {
     if (q->flags & 1) {
         u32 group = q->flags & 2;
         if (lbl_8055E5E4 && group == (u32)lbl_8055E5E8) {
-            S32(this, 0x224) = lbl_8055E5E4;
-            u8* o = (u8*)lbl_8055E5E4;
-            while (PTR(o, 0x224) != (u8*)lbl_8055E5E4) {
-                o = PTR(o, 0x224);
+            chain = lbl_8055E5E4;
+            Obstacle* o = lbl_8055E5E4;
+            while (o->chain != lbl_8055E5E4) {
+                o = o->chain;
             }
-            PTR(o, 0x224) = ((u8*)this);
+            o->chain = this;
         } else {
-            ((u8*&)this->chain) = ((u8*)this);
+            chain = this;
         }
         lbl_8055E5E8 = group;
-        lbl_8055E5E4 = (s32)((u8*)this);
+        lbl_8055E5E4 = this;
     } else {
         lbl_8055E5E4 = 0;
     }
@@ -875,7 +876,7 @@ public:
         u8* car = (u8*)extra;
         Obstacle::OnHit(v, at, force, extra);
         if (car && IsCar(car)) {
-            s32 id = S32(car, 0x1EC);
+            s32 id = ((CarBody*)car)->index;
             fn_801D09A8((u8*)(DynamicLink*)this, id);
         }
     }
@@ -885,7 +886,7 @@ public:
     virtual u8 IsAsleep(void) { return asleep; }
     virtual u8* Position(void) { return (u8*)this + 0x60; }
     virtual u8* Velocity(void) { return (u8*)this + 0x118; }
-    virtual s32 PartId(void) { return *(s16*)((u8*)this + 0x6C); }
+    virtual s32 PartId(void) { return hint[0]; }
     virtual void SetAwake(int on) {
         if (on) {
             WakeVisit wake;
@@ -907,7 +908,7 @@ public:
         OnHit((const RVec3*)push, (const RVec3*)at, 100, 0);
     }
     virtual void SetState(const Pose12* pose, const ValVec3* lo, const ValVec3* hi) {
-        *(Pose12*)((u8*)this + 0x3C) = *pose;
+        *(Pose12*)&mtx = *pose;
         CollVolume::Transform();
         vel.x = lo->x;
         vel.y = lo->y;
@@ -976,7 +977,7 @@ FencePole::FencePole(void) {
         lbl_8055E5F0 = 0;
     }
     index = lbl_8055E5EC++;
-    lbl_80435628[index] = (u8*)this;
+    lbl_80435628[index] = this;
     ropeIndex = -1;
 }
 
@@ -992,15 +993,15 @@ void FencePole::Init(BodyDesc* d) {
     u240 = 0;
     ((Obstacle*)((u8*)this))->Obstacle::Init(d);
     s32 idx = index;
-    anchor[1] = F32(((u8*)d), 0x5C);
+    anchor[1] = ((ObDesc*)d)->b;
     anchor[0] = 0.0f;
     anchor[2] = 0.0f;
     this->prev = 0;
     if (idx > 0) {
         int last = idx - 1;
-        u8* prev = lbl_80435628[last];
-        if (PSVECSquareDistance((const Vec*)(prev + 0x60), (const Vec*)((u8*)this + 0x60)) < 16.0f) {
-            PTR(this, 0x23C) = prev;
+        FencePole* prev = lbl_80435628[last];
+        if (PSVECSquareDistance((const Vec*)&prev->mtx.pos, (const Vec*)&mtx.pos) < 16.0f) {
+            this->prev = prev;
             fn_802E30C8("fencepole: binding to %p", prev);
         }
     }
@@ -1069,24 +1070,24 @@ void FencePole::Reset(void) {
         int ne = 0;
         int np = 0;
         for (int i = 0; i < lbl_8055E5EC; i++) {
-            u8* o = lbl_80435628[i];
+            FencePole* o = lbl_80435628[i];
             ValVec3 a;
-            ObRotate(&a, (f32*)&((FencePole*)o)->restPose, (ValVec3*)(o + 0x244));
-            a.x += ((FencePole*)o)->restPose.pos.x;
-            a.y += ((FencePole*)o)->restPose.pos.y;
-            a.z += ((FencePole*)o)->restPose.pos.z;
-            if (((FencePole*)o)->prev) {
-                f32 r = 0.5f + 1.1f * PSVECDistance((const Vec*)(o + 0x210), (const Vec*)(PTR(o, 0x23C) + 0x210));
-                if (PTR(o, 0x240)) {
-                    fn_801A2674(PTR(o, 0x240), r, nv, nv + 5);
+            ObRotate(&a, (f32*)&o->restPose, (ValVec3*)o->anchor);
+            a.x += o->restPose.pos.x;
+            a.y += o->restPose.pos.y;
+            a.z += o->restPose.pos.z;
+            if (o->prev) {
+                f32 r = 0.5f + 1.1f * PSVECDistance((const Vec*)&o->restPose.pos, (const Vec*)&o->prev->restPose.pos);
+                if (o->u240) {
+                    fn_801A2674((u8*)o->u240, r, nv, nv + 5);
                 }
-                u8* prev = PTR(o, 0x23C);
+                FencePole* prev = o->prev;
                 ValVec3 b;
-                ValVec3* lp = (ValVec3*)((FencePole*)prev)->anchor;
-                ObRotate(&b, (f32*)&((FencePole*)prev)->restPose, lp);
-                b.x += ((FencePole*)prev)->restPose.pos.x;
-                b.y += ((FencePole*)prev)->restPose.pos.y;
-                b.z += ((FencePole*)prev)->restPose.pos.z;
+                ValVec3* lp = (ValVec3*)prev->anchor;
+                ObRotate(&b, (f32*)&prev->restPose, lp);
+                b.x += prev->restPose.pos.x;
+                b.y += prev->restPose.pos.y;
+                b.z += prev->restPose.pos.z;
                 for (int j = 0; j < 5; j++) {
                     if (j > 0) {
                         FenceVert* v = &verts[nv++];
@@ -1109,9 +1110,9 @@ void FencePole::Reset(void) {
             }
             FencePin* pin = &pins[np++];
             pin->idx = nv;
-            pin->mtx = o + 0x3C;
+            pin->mtx = (u8*)&o->mtx;
             pin->at = 0;
-            ((FencePole*)o)->ropeIndex = nv;
+            o->ropeIndex = nv;
             FenceVert* v = &verts[nv++];
             v->pos.x = a.x;
             v->pos.y = a.y;
@@ -1174,23 +1175,23 @@ struct FencePose {
 };
 
 // Copies or blends the frame pose before writing its associated part ID.
-static inline void WriteFencePose(u8* buf, u8* p) {
+static inline void WriteFencePose(u8* buf, FencePole* p) {
     f32 f = lbl_8055E460;
-    u8* out = buf + S32(p, 0x8);
+    u8* out = buf + p->a8;
     if ((f32)__fabs(f - 1.0f) <= __float_epsilon[0]) {
-        *(ObPose*)out = *(ObPose*)(p + 0x70);
+        *(ObPose*)out = *(ObPose*)&p->world;
     } else {
         ObPose t;
-        BlendFencePose(&t, (const ObPose*)(p + 0xA0), (const ObPose*)(p + 0x70), f);
+        BlendFencePose(&t, (const ObPose*)&p->CollVolume::prev, (const ObPose*)&p->world, f);
         *(ObPose*)out = t;
     }
-    ((FencePose*)out)->hint = ((FencePole*)p)->hint[0];
+    ((FencePose*)out)->hint = p->hint[0];
 }
 
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
 // draw falls between physics steps) and part id; links also work out both anchor points.
 void FencePole::vf28(u8* buf) {
-    WriteFencePose(buf, (u8*)this);
+    WriteFencePose(buf, this);
     if (((u8*)prev)) {
         ValVec3 a;
         ObRotate(&a, (f32*)&mtx.rot.x, (ValVec3*)&this->anchor);
@@ -1245,13 +1246,13 @@ void SampleFenceRopePoints(void) {
         d[2] = 0.0f;
         fn_801C2694(lbl_8055E5F0, out, &n, d, c, b, a);
         for (int i = 0; i < lbl_8055E5EC; i++) {
-            u8* next;
-            u8* post;
+            FencePole* next;
+            FencePole* post;
             post = lbl_80435628[i];
-            next = PTR(post, 0x23C);
+            next = post->prev;
             if (next) {
-                int first = ((FencePole*)next)->ropeIndex;
-                int last = ((FencePole*)post)->ropeIndex;
+                int first = next->ropeIndex;
+                int last = post->ropeIndex;
                 m.kind = 0;
                 m.post = i;
                 m.count = last - first + 1;
@@ -1289,10 +1290,10 @@ void fn_801AD148(u8* p, const RVec3* a, u8* body, f32 x, f32 y) {
     RVec3 l;
     ((CollVolume*)((u8*&)((Hitch*)p)->owner))->Xform(&w, a);
     if (body) {
-        l.x = w.x - F32(body, 0x60);
-        l.y = w.y - F32(body, 0x64);
-        l.z = w.z - F32(body, 0x68);
-        f32* m = (f32*)(body + 0x3C);
+        l.x = w.x - ((CollVolume*)body)->mtx.pos.x;
+        l.y = w.y - ((CollVolume*)body)->mtx.pos.y;
+        l.z = w.z - ((CollVolume*)body)->mtx.pos.z;
+        f32* m = (f32*)&((CollVolume*)body)->mtx;
         f32 lx = Dot3(l.x, m[0], l.y, m[1], l.z, m[2]);
         f32 ly = Dot3(l.x, m[3], l.y, m[4], l.z, m[5]);
         f32 lz = Dot3(l.x, m[6], l.y, m[7], l.z, m[8]);
@@ -1442,7 +1443,7 @@ void HitVisit::Visit(ObstacleSink* q) {
     push[1] = v[1] * scale;
     push[2] = v[2] * scale;
     f32 adjusted[3];
-    Set3(adjusted, LerpT(0.8f, at[0], F32((u8*)q, 0x60)), LerpT(0.8f, at[1], F32((u8*)q, 0x64)), LerpT(0.8f, at[2], F32((u8*)q, 0x68)));
+    Set3(adjusted, LerpT(0.8f, at[0], ((CollVolume*)q)->mtx.pos.x), LerpT(0.8f, at[1], ((CollVolume*)q)->mtx.pos.y), LerpT(0.8f, at[2], ((CollVolume*)q)->mtx.pos.z));
 
     q->Hit(push, adjusted, force, extra);
 }
