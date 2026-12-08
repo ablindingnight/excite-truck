@@ -362,7 +362,6 @@ namespace {
 struct PlayerData;
 class Arena : public Preloader {
 public:
-    int CountDynosIn(int n, int& i);
 public:
 public:
     Arena(void);
@@ -976,27 +975,23 @@ Arena::Arena(void) {
 
 PlayerList::PlayerList(void) : ArrayRef<PlayerData*>(storage, 8) {}
 
-/* Helper name unproven: the counting loop with the caller's counter by reference; the boundary is needed (in place: Size 100 -> 96.21) */
-inline int Arena::CountDynosIn(int n, int& i) {
-    const int count = sets->count;
-    for (i = 0; i < count; i++) {
-        int c = 0;
-        const ObjSet& set = sets->data[i];
-        int j;
-        for (j = 0; j < set.infos->count; j++) {
-            if (sets->data[i].infos->data[j].type == 0) {
-                c++;
-            }
+/* Helper name unproven */
+static inline int CountDynos(const ObjSet& set) {
+    int c = 0;
+    for (int j = 0; j < set.infos->count; j++) {
+        if (set.infos->data[j].type == 0) {
+            c++;
         }
-        n += c;
     }
-    return n;
+    return c;
 }
 
 inline s32 Arena::Size(void) {
     int n = 0;
-    int i;
-    return CountDynosIn(n, i);
+    for (int i = 0; i < sets->Count(); i++) {
+        n += CountDynos(*sets->At(i));
+    }
+    return n;
 }
 
 
