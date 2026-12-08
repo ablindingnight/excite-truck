@@ -69,16 +69,6 @@ void fn_80287238(u8* p);
 void operator delete(void* p);
 
 
-// Copies at most n characters, always terminating.
-static inline void CopyName(int n, char* d, const char* s) {
-    while ((*d++ = *s++) != 0) {
-        if (--n <= 0) {
-            d[-1] = 0;
-            break;
-        }
-    }
-}
-
 struct AnimName {
     char name[30];
 };
@@ -254,7 +244,7 @@ static inline void SelectEvent(int i) {
         u8* e = (u8*)lbl_804B3048.data[i];
         lbl_8055F688 = (PtrInt)e;
         if (e && ((EvCupBar*)e)->Cup()) {
-            CopyName(100, lbl_804B3068, ((EvCupBar*)e)->cup->Text());
+            SafeStrCopy(lbl_804B3068, ((EvCupBar*)e)->cup->Text(), 100);
         }
     } else {
         lbl_8055F688 = 0;
@@ -449,7 +439,7 @@ void add_anim_to_wait_for(const char* name) {
     }
     ArrayBase<AnimName>* anims = (ArrayBase<AnimName>*)(l + 0x40);  // ScoreAccumulator::anims (class defined below)
     if (anims->Count() + 1 <= anims->cap) {
-        CopyName(30, anims->data[anims->count++].name, name);
+        SafeStrCopy(anims->data[anims->count++].name, name, 30);
         return;
     }
     fn_802E30C8("add_anim_to_wait_for: can't add, there are %d already!", anims->Count());
@@ -657,7 +647,7 @@ int AdvanceToNextUnlockedEvent(void) {
                 u8* e = (u8*)lbl_804B3048.data[i];
                 lbl_8055F688 = (PtrInt)e;
                 if (e && ((EvCupBar*)e)->Cup()) {
-                    CopyName(100, lbl_804B3068, ((EvCupBar*)e)->cup->Text());
+                    SafeStrCopy(lbl_804B3068, ((EvCupBar*)e)->cup->Text(), 100);
                 }
             } else {
                 lbl_8055F688 = 0;
@@ -793,15 +783,15 @@ static inline void SelectBar(int i, bool select = true) {
     u8* e;
     if (i >= 0 && i < lbl_804B30D8.Count() && ((EvEventBar*)(e = (u8*)lbl_804B30D8.data[i]))->contest) {
         if (e) {
-            CopyName(32, sBrowseTitle, ((EvEventBar*)e)->contest->TrackName());
-            CopyName(32, sBrowseDesc, ((EvEventBar*)e)->contest->FriendlyName());
+            SafeStrCopy(sBrowseTitle, ((EvEventBar*)e)->contest->TrackName(), 32);
+            SafeStrCopy(sBrowseDesc, ((EvEventBar*)e)->contest->FriendlyName(), 32);
             int difficulty = ((EvEventBar*)e)->contest->Difficulty();
             s32 event = ((EvEventBar*)e)->contest->EventId();
             RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
             if (best.HasValue()) {
                 fn_80130980(sBrowseBest, 20, 3, best.GetValue());
             } else {
-                CopyName(20, sBrowseBest, fn_80131234("EventPath:NO_BEST_TIME"));
+                SafeStrCopy(sBrowseBest, fn_80131234("EventPath:NO_BEST_TIME"), 20);
             }
             lbl_8055C7E0 = ((EvEventBar*)e)->contest->EventId();
         } else {
@@ -830,15 +820,15 @@ static inline void ReselectBar(int i) {
     u8* e;
     if (i >= 0 && i < lbl_804B30D8.Count() && ((EvEventBar*)(e = (u8*)lbl_804B30D8.data[i]))->contest) {
         if (e) {
-            CopyName(32, sBrowseTitle, ((EvEventBar*)e)->contest->TrackName());
-            CopyName(32, sBrowseDesc, ((EvEventBar*)e)->contest->FriendlyName());
+            SafeStrCopy(sBrowseTitle, ((EvEventBar*)e)->contest->TrackName(), 32);
+            SafeStrCopy(sBrowseDesc, ((EvEventBar*)e)->contest->FriendlyName(), 32);
             difficulty = ((EvEventBar*)e)->contest->Difficulty();
             event = ((EvEventBar*)e)->contest->EventId();
             RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
             if (best.HasValue()) {
                 fn_80130980(sBrowseBest, 20, 3, best.GetValue());
             } else {
-                CopyName(20, sBrowseBest, fn_80131234("EventPath:NO_BEST_TIME"));
+                SafeStrCopy(sBrowseBest, fn_80131234("EventPath:NO_BEST_TIME"), 20);
             }
             lbl_8055C7E0 = ((EvEventBar*)e)->contest->EventId();
         } else {
@@ -979,7 +969,7 @@ inline void EvEventBar::Reset(void) {
         }
         int g = contest->BestGrade();
         if (g >= 0 && g < 5) {
-            CopyName(10, grade, GetGradeDisplayName(g));
+            SafeStrCopy(grade, GetGradeDisplayName(g), 10);
         }
         current = (u8*)this == (u8*)lbl_8055F698;
     } else {
@@ -1478,7 +1468,7 @@ inline void EvCupBar::Enter(void) {
         }
         const char* title = fn_8027ED70()->GetFile(cup->Id());
         if (title) {
-            CopyName(50, (char*)(u8*)&this->title, title);
+            SafeStrCopy((char*)(u8*)&this->title, title, 50);
         }
         frame = fn_8027ED70()->GetFrame(cup->Id());
     } else {
@@ -1527,7 +1517,7 @@ static inline void RefreshCup(EvCupBar* b) {
     }
     const char* title = fn_8027ED70()->GetFile(b->cup->Id());
     if (title) {
-        CopyName(50, b->title, title);
+        SafeStrCopy(b->title, title, 50);
     }
     b->frame = fn_8027ED70()->GetFrame(b->cup->Id());
 }
@@ -1675,7 +1665,7 @@ static inline void RefreshEvent(EvEventBar* b) {
                     PlayBarAnim(b, "gradeup_");
                 }
             }
-            CopyName(10, b->grade, name);
+            SafeStrCopy(b->grade, name, 10);
         }
         b->current = (u8*)b == (u8*)lbl_8055F698;
     } else {
