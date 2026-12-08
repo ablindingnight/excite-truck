@@ -4,6 +4,7 @@
 // the value keys and messages.
 #include "game/common.h"
 #include "game/deity.h"
+#include "game/idealline.h"
 #include "game/v2.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
@@ -290,7 +291,7 @@ void fn_8013B56C(void) { lbl_8055E160 = 0; }
 SkillEntry* GetSkillEntry(int i) { return &lbl_8042F858.entries[i]; }
 
 f32 fn_8013B590(int car) {
-    ResExt* e = fn_80138B1C(*(void**)((u8*)fn_801B2ED0(car)->Line() + 0x2C));
+    ResExt* e = fn_80138B1C(fn_801B2ED0(car)->Line()->line);
     if (e) {
         return e->fdata[1];
     }
