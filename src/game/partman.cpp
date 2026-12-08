@@ -580,7 +580,7 @@ void SortPartSysByTexture(SysList* l, s32 first, s32 last) {
                 for (int k = j + 1; k < l->count; ++k) {
                     peer = l->items[k];
                     if (peer->tex == t) {
-                        (out + nFirst)[nMid] = peer;
+                        out[nFirst + nMid] = peer;
                         nMid++;
                     }
                 }
