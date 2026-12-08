@@ -1028,11 +1028,9 @@ struct CamMount {
     u8 on;       // offset 0x1C
 };
 
-extern const f32 lbl_80563CF4;  // 82.5 deg
-extern const f32 lbl_80563CF8;  // 30 * 30
 ModuleTag lbl_8055F470;
 UnkStaticFFFF lbl_8055F478;
-f32 lbl_8055F47C = lbl_80563CF4;  // default field of view
+f32 lbl_8055F47C = DegToRad(82.5f);  // default field of view
 u8 lbl_8055F480;
 f32 lbl_8055F484;
 u8 lbl_8055F488;
@@ -1047,17 +1045,14 @@ CamPose lbl_80499950;
 f32 lbl_80499980[8];
 ShakeEntry lbl_804999A0[100];
 s32 lbl_80499E50[4];
-f32 lbl_8055F49C = lbl_80563CF8;
+f32 lbl_8055F49C = Sq(30.0f);
 s32 lbl_8055F4A0;
 s32 lbl_8055F4A4;
 u8 lbl_8055F4A8[8];
-extern const f32 lbl_80563CFC;  // 42.5 deg
-extern const f32 lbl_80563D00;  // 55 deg
-extern const f32 lbl_80563D04;  // 60 deg
 extern const CamMount lbl_803467E8[3] = {
-    {{0.0f, 0.7f, 0.0f}, {0.0f, 0.8f, 9.0f}, lbl_80563CFC, 1},
-    {{0.0f, -0.5f, -30.5f}, {0.0f, 2.1f, 1.0f}, lbl_80563D00, 1},
-    {{0.1f, 1.1f, -0.2f}, {-9.5f, 2.5f, 4.2f}, lbl_80563D04, 0},
+    {{0.0f, 0.7f, 0.0f}, {0.0f, 0.8f, 9.0f}, DegToRad(42.5f), 1},
+    {{0.0f, -0.5f, -30.5f}, {0.0f, 2.1f, 1.0f}, DegToRad(55.0f), 1},
+    {{0.1f, 1.1f, -0.2f}, {-9.5f, 2.5f, 4.2f}, DegToRad(60.0f), 0},
 };
 
 extern "C" {
@@ -1652,11 +1647,6 @@ int fn_8026A554(s32* p) {
 inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
 // .sdata2 constants the start-up code reads (0x80563CF4-0x80563D08).
-extern const float lbl_80563CF4 = 1.4398966f;
-extern const float lbl_80563CF8 = 900.0f;
-extern const float lbl_80563CFC = 0.7417649f;
-extern const float lbl_80563D00 = 0.9599311f;
-extern const float lbl_80563D04 = 1.0471976f;
 
 // .sdata constants owned by this unit (0x8055C4B0-0x8055C4F8), in address order.
 f32 lbl_8055C4B0 = 0.65f;
