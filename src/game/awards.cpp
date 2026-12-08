@@ -782,10 +782,9 @@ inline AwardsMgr::AwardsMgr(void) {
     EventDesc* s = fn_801769CC();
     event = s->event;
     difficulty = s->difficulty;
-    off[0] = 1;
-    off[1] = 1;
-    off[2] = 1;
-    off[3] = 1;
+    for (int i = 0; i < sizeof(off) / sizeof(off[0]); i++) {
+        off[i] = 1;
+    }
     for (int i = 1; i <= 7; i++) {
         StatDesc* d = (StatDesc*)this;
         StatHandler* h = StatHandler_Create(StatsGetTypeFromIndex(i), d);
