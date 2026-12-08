@@ -139,22 +139,7 @@ void InitializeShakeEntries(void) {
 
 
 
-static inline f32 ShakeEase(f32 x) {
-    if (x < -1.0f) {
-        return -1.0f;
-    }
-    if (x > 1.0f) {
-        return 1.0f;
-    }
-    if (x > 0.0f) {
-        const f32 cubic = -2.0f * x;
-        const f32 quadratic = 3.0f * x;
-        return cubic * x * x + quadratic * x;
-    }
-    const f32 cubic = -2.0f * x;
-    const f32 quadratic = 3.0f * x;
-    return cubic * x * x - quadratic * x;
-}
+#include "game/ease.h"
 
 void UpdateCamShake(CamShake* s, s32 now, int paused) {
     if (paused) {
@@ -167,7 +152,7 @@ void UpdateCamShake(CamShake* s, s32 now, int paused) {
         s->acc -= gCamShakeTable[s->idx].n;
         s->idx = (s->idx + 1) % 100;
     }
-    s->t = ShakeEase((f32)s->acc / (f32)gCamShakeTable[s->idx].n);
+    s->t = Ease((f32)s->acc / (f32)gCamShakeTable[s->idx].n);
     ShakeEntry* a = &gCamShakeTable[s->idx];
     ShakeEntry* b = &gCamShakeTable[(s->idx + 1) % 100];
     s->x = a->x + s->t * (b->x - a->x);
@@ -233,7 +218,7 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     f32 x = (a - st) / (e - st);
     x = hi < x ? hi : x;
     x = x > 0.0f ? x : 0.0f;
-    f->t = ShakeEase(Lerp(0.0f, 1.0f, x));
+    f->t = Ease(Lerp(0.0f, 1.0f, x));
 }
 
 extern f32 lbl_8055C4C4;
@@ -972,7 +957,7 @@ void HandleCrashCameraEffect(CamRec* c) {
     }
     SetVolumeClamped(gCrashVolumeHandle, vol);
     gCameraCheerSound->SetVolume(1.0f - vol);
-    f32 ease = ShakeEase(u);
+    f32 ease = Ease(u);
     ang = DegToRad(Lerp(0.0f, 360.0f, ease));
     CamPose cam;
     CamPose car;
@@ -1152,9 +1137,9 @@ void UpdateIdealLineCamera(CamRec* c) {
     }
     t = gPhysicsTime - c->mount.start;
     f32 ka;
-    ka = lbl_803467E8[lbl_8055F4A0].on ? ShakeEase(t / gCamMountBlendTime) : t / gCamMountBlendTime;
+    ka = lbl_803467E8[lbl_8055F4A0].on ? Ease(t / gCamMountBlendTime) : t / gCamMountBlendTime;
     f32 kb;
-    kb = lbl_803467E8[lbl_8055F4A0].on ? ShakeEase(t / gCamMountPosBlendTime) : t / gCamMountPosBlendTime;
+    kb = lbl_803467E8[lbl_8055F4A0].on ? Ease(t / gCamMountPosBlendTime) : t / gCamMountPosBlendTime;
     MountView* o0 = &out[0];
     MountView* o1 = &out[1];
     RVec3 bl(Lerp(o0->b.x, o1->b.x, ka), Lerp(o0->b.y, o1->b.y, ka), Lerp(o0->b.z, o1->b.z, ka));
@@ -1282,7 +1267,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
         if (chase) {
             t = gPhysicsTime - c->f158;
             if (t < 0.5f) {
-                amp = c->f154 * ShakeEase((0.5f - t) / 0.5f);
+                amp = c->f154 * Ease((0.5f - t) / 0.5f);
                 if (amp > 0.05f) {
                     f32 sample;
                     twoPi = 9.0f;
@@ -1505,7 +1490,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         s = (value < s) ? 0.25f : s;
         f32 bump = w * s;
         f32 curF158 = c->f158;
-        f32 e = ShakeEase((0.5f - (now - curF158)) / 0.5f);
+        f32 e = Ease((0.5f - (now - curF158)) / 0.5f);
         f32 currentShake = c->f154 * e;
         if (bump > 0.04f && bump > currentShake) {
             c->f158 = now;
