@@ -34,8 +34,7 @@ void Pool::Init(const char* n, s32 c, s32 size, void* buffer) {
 
 void Pool::Reset(void) {
     u8* end = (u8*)free + (count - 1) * elemSize;
-    u8* q;
-    for (q = (u8*)free; q < end; q += ElemSize()) {
+    for (u8* q = (u8*)free; q < end; q += ElemSize()) {
         *(void**)q = q + ElemSize();
     }
     *(void**)end = 0;
