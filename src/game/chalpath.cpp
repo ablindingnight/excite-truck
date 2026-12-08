@@ -552,14 +552,6 @@ int ChooseChallengeVehicle(u8* a, u8* b, int track, u32 d) {
     return r;
 }
 
-/* Helper name unproven */
-static inline void RebuildMapAfterRace(s32 arg) {
-    ClearPlayer(0);
-    AchievementsClearSession();
-    lbl_8055F3E4 = fn_8027B878(arg);
-    BuildMap(SCREEN_BUF);
-}
-
 // Races the selected event (vehicle picked through the garage), then rebuilds the map; flags the
 // "difficulty unlocked" popup when that race completed the path.
 static inline void InitMapNodes(u8* p) {  // name unproven (InitializeChallengeMode's body, same int i; int j; order)
