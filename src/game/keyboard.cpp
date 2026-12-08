@@ -95,11 +95,7 @@ int FindKeyIndexFromXPosition(int x, int row) {
 }
 
 int fn_80243710(int col, int row) {
-    int ok = 0;
-    if (col >= 0 && col <= CountKeyboardEntries(row)) {
-        ok = 1;
-    }
-    return ok;
+    return col >= 0 && col <= CountKeyboardEntries(row);
 }
 
 int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
@@ -224,7 +220,6 @@ void NameChooser::Draw(void) {
     const char* label;
     int pass;
     int r;
-    int c;
     f32 px;
     f32 py;
     CalculateScreenPosition(&px, &py, x, y);
@@ -233,10 +228,9 @@ void NameChooser::Draw(void) {
         for (r = 0; r < 5; r++, rowp += 16) {
             k = rowp;
             f32 ky;
-            f32 kx;
-            kx = px;
+            f32 kx = px;
             ky = py - 38.0f * r;
-            for (c = 0; c < 16; c++, k++) {
+            for (int c = 0; c < 16; c++, k++) {
                 sel = 0;
                 if (r == row && c == col) {
                     sel = 1;
@@ -250,7 +244,7 @@ void NameChooser::Draw(void) {
                         text[0] = label[caps];
                         text[1] = 0;
                     } else {
-                        SafeStrCopy(text, label, 32);
+                        SafeStrCopy(text, label, sizeof(text));
                     }
                     u8 flash = 0;
                     f32 t = 0.0f;
@@ -289,23 +283,16 @@ void NameChooser::Draw(void) {
     }
     u32 color;
     int n;
-    int last;
-    bool blink;
-    int i;
     f32 nx = 50.0f + px;
     f32 ny = 37.0f + py;
     n = max - 1;
     int len = Length();
-    last = len < n - 1 ? len : n - 1;
-    blink = (f32)fmod(CalculateTimeDelta(), 0.6f) > 0.3f;
-    for (i = 0; i < n; i++) {
-        int cursor = 0;
-        if (blink && i == last) {
-            cursor = 1;
-        }
+    int last = len < n - 1 ? len : n - 1;
+    bool blink = (f32)fmod(CalculateTimeDelta(), 0.6f) > 0.3f;
+    for (int i = 0; i < n; i++) {
+        int cursor = blink && i == last;
         color = cursor ? 0xFF000000 : 0xFFFFFFFF;
-        char ch[2];
-        *(u16*)ch = 0;
+        char ch[2] = {0};
         ch[0] = buf[i];
         if (cursor) {
             DrawColoredQuad(0x80FFFF00, 2.0f + (nx + 23.0f * i), (17.0f + ny) - 2.0f, 4.0f + ((nx + 23.0f * (i + 1)) - 3.0f),
@@ -342,7 +329,7 @@ void NameChooser::Accept(void) {
                     text[1] = 0;
                     text[0] = label[caps];
                 } else {
-                    SafeStrCopy(text, label, 32);
+                    SafeStrCopy(text, label, sizeof(text));
                 }
             }
             StrNCat(buf, text, max);
