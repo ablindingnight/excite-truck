@@ -716,28 +716,18 @@ struct StuntIter {
     StuntIter(StuntQueue* l, int rev) {
         list = l;
         if (!rev) {
-            cur = l->head;
-            if (cur) {
-                next = cur->next;
-                prev = cur->prev;
-            } else {
-                prev = 0;
-                next = 0;
-            }
+            Set(l->head);
         } else {
-            cur = l->tail;
-            if (cur) {
-                next = cur->next;
-                prev = cur->prev;
-            } else {
-                prev = 0;
-                next = 0;
-            }
+            Set(l->tail);
         }
     }
     StuntEvent* Valid(void) { return cur; }
     int Next(void) {
-        cur = next;
+        Set(next);
+        return cur != 0;
+    }
+    void Set(StuntEvent* e) {
+        cur = e;
         if (cur) {
             next = cur->next;
             prev = cur->prev;
@@ -745,7 +735,6 @@ struct StuntIter {
             prev = 0;
             next = 0;
         }
-        return cur != 0;
     }
     StuntEvent* Get(void) { return cur; }
     StuntEvent* operator->(void) { return cur; }
@@ -762,6 +751,7 @@ public:
     CarHud(int car, int acar);
     virtual ~CarHud(void);
     virtual StuntEvent* Alloc(void);
+    f32 Advance(void);
     StuntEvent pool[16];   // offset 0x4
     StuntQueue free;       // offset 0x1244
     StuntQueue pending;    // offset 0x124C
@@ -1710,7 +1700,51 @@ char lbl_80559F0C[1] = "";
 #pragma pop
 #endif
 
-#pragma dont_inline on
+// Moves the stunt pop-ups on and returns the points of one that just ended. Its size is just over the inline budget, so
+// its calls stay calls. Name unproven.
+inline f32 CarHud::Advance(void) {
+    StuntIter it(&pending, 0);
+    while (it.Valid()) {
+        it->Tick();
+        if (!it->IsRunning()) {
+            if (it->IsReady()) {
+                it->SetValue(Floor(it->Value()));
+                if (!current) {
+                    if (NearZero(fn_8017960C(racer)->F2690()) || it->Type() == 13) {
+                        played = 0;
+                        current = it.Get();
+                        if (fn_80144C90(current->Value()) == 5 && bigSnd) {
+                            bigSnd->Play();
+                        }
+                        it.Remove();
+                        current->Start();
+                    }
+                }
+            } else {
+                it.Remove();
+                free.PushBack(it.Get());
+            }
+        }
+        it.Next();
+    }
+    f32 add = 0.0f;
+    if (current) {
+        current->Age();
+        if (!played && current->GetAge() > 0.2f) {
+            played = 1;
+            if (bonusSnd) {
+                bonusSnd->Play();
+            }
+        }
+        if (current->GetAge() > 1.25f) {
+            add = current->Points();
+            free.PushBack(current);
+            current = 0;
+        }
+    }
+    return add;
+}
+
 void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     // PROVISIONAL actual enabled/result and captured-record workspace; original type/name/ownership unproven.
     // PROVISIONAL actual wasFull/star-byte-offset ranges and position member; original type/name/ownership unproven.
@@ -1744,48 +1778,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     } else {
         work.gain = 0;
     }
-    {
-        CarHud* h = hud;
-        StuntIter it(&h->pending, 0);
-        while (it.Valid()) {
-            it->Tick();
-            if (!it->IsRunning()) {
-                if (it->IsReady()) {
-                    it->SetValue(Floor(it->Value()));
-                    if (!h->current) {
-                        if (NearZero(fn_8017960C(h->racer)->F2690()) || it->Type() == 13) {
-                            h->played = 0;
-                            h->current = it.Get();
-                            if (fn_80144C90(h->current->Value()) == 5 && h->bigSnd) {
-                                h->bigSnd->Play();
-                            }
-                            it.Remove();
-                            h->current->Start();
-                        }
-                    }
-                } else {
-                    it.Remove();
-                    h->free.PushBack(it.Get());
-                }
-            }
-            it.Next();
-        }
-        add = 0.0f;
-        if (h->current) {
-            h->current->Age();
-            if (!h->played && h->current->GetAge() > 0.2f) {
-                h->played = 1;
-                if (h->bonusSnd) {
-                    h->bonusSnd->Play();
-                }
-            }
-            if (h->current->GetAge() > 1.25f) {
-                add = h->current->Points();
-                h->free.PushBack(h->current);
-                h->current = 0;
-            }
-        }
-    }
+    add = hud->Advance();
     score += add + work.gain;
     // PROVISIONAL actual-value name and ownership; original spelling unproven.
     f32 previousShown = shown;
@@ -1991,7 +1984,6 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         }
     }
 }
-#pragma dont_inline reset
 
 extern "C" {
 }  // extern "C"
