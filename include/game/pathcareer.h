@@ -213,7 +213,7 @@ public:
     char text[100];              // offset 0x18C
     u8 unlocked;                 // offset 0x1F0
     u8 open;                     // offset 0x1F1
-    u8 allDone;                  // offset 0x1F2
+    bool allDone;                // offset 0x1F2
     u8 gated;                    // offset 0x1F3
 };
 
