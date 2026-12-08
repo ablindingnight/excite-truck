@@ -30,11 +30,9 @@ int FindGrade(const char* name) {
 }
 
 void Grades::Reset(void) {
-    thresholds[0] = -1;
-    thresholds[1] = -1;
-    thresholds[2] = -1;
-    thresholds[3] = -1;
-    thresholds[4] = -1;
+    for (int i = 0; i < sizeof(thresholds) / sizeof(thresholds[0]); i++) {
+        thresholds[i] = -1;
+    }
 }
 
 Grades::Grades(ValueNode* table) {
