@@ -1517,8 +1517,8 @@ static inline void LiftUp(u8* p, f32 k) {
 }
 /* Helper name unproven: Clamp01((x - lo) / w) with lo and w kept as values */
 static inline f32 RampW(f32 x, f32 lo, f32 w) { return Clamp01((x - lo) / w); }
-static inline int CarHot(u8* car) { return ((CarBody*)car)->f258C > 0.001f; }
-static inline int CarOnGas(u8* car) { return ((CarBody*)car)->f25E0 > 0.5f; }
+static inline bool CarHot(u8* car) { return ((CarBody*)car)->f258C > 0.001f; }
+static inline bool CarOnGas(u8* car) { return ((CarBody*)car)->f25E0 > 0.5f; }
 /* Helper name unproven */
 template <class O, class A, class V> static inline void CbAddScaled(O* o, const A* a, const V* v, f32 k) { o->x = a->x + v->x * k; o->y = a->y + v->y * k; o->z = a->z + v->z * k; }
 /* Helper name unproven */
@@ -1528,8 +1528,6 @@ template <class O> static inline void CbScaleSelf(O* o, f32 k) { o->x = o->x * k
 static inline f32 BodyMass(CarBody* cb) { return cb->mass; }
 // PROVISIONAL: named roll-blend factor ownership is unproven.
 static inline f32 RollGain(CarBody* cb, f32 a) { f32 m = BodyMass(cb); f32 b = Clamp01((cb->speed - 4.4444447f) / 8.888888f); f32 gain = LerpT(b, 0.0f, 1.0f); return gain * (m * 100.0f * 9.81f * 0.305f * a); }
-// PROVISIONAL: sound-decision wrapper type and ownership are unproven.
-struct LoudState { int value; };
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
 static inline f32 PhysicsTime() { return lbl_8055E3C8; }
 
@@ -2111,11 +2109,7 @@ void fn_80183E7C(u8* p) {
         }
     }
     f32 vol = fn_801B8950(cb->index);
-    LoudState soundState = { 0 };
-    if (CarOnGas(p) && CarHot(p)) {
-        soundState.value = 1;
-    }
-    int loud = soundState.value;
+    bool loud = CarOnGas(p) && CarHot(p);
     f32 want = loud ? 1.0f : 0.0f;
     f32 dvc = MaxF(MinF(0.033366702f, want - vol), -0.033366702f);
     fn_801B8964(cb->index, vol + dvc);
