@@ -95,7 +95,7 @@ void fn_802A0D60(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alpha, in
             fn_801E9E30(h, &p);
             u = (i & 1) ? 1.0f : 0.0f;
             v = (i & 2) ? 1.0f : 0.0f;
-            fn_802CA09C(lbl_8055F840, (al << 24) | (c << 16) | (c << 8) | c, i > 1, p.x, p.y, p.z, u, v);
+            fn_802CA09C(lbl_8055F840, ARGB(al, c, c, c), i > 1, p.x, p.y, p.z, u, v);
         }
     }
 }
