@@ -24,7 +24,6 @@ void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 
 #include "game/quat.h"
 
-#include "game/oframe.h"
 #include "game/mathutil.h"
 
 #include "game/mtx33.h"
@@ -110,7 +109,7 @@ struct LinearDrone {
     const char* name;       // offset 0x0
     const LinearPathData* path;   // offset 0x4
     void* model;            // offset 0x8
-    OFrame frame;           // offset 0xC
+    PlainValMatrix frame;           // offset 0xC
     s32 seg;                // offset 0x3C
 };
 
@@ -137,7 +136,7 @@ public:
     const char* name;     // offset 0x0
     const HermiteEntry* entry;  // offset 0x4
     void* model;          // offset 0x8
-    OFrame frame;         // offset 0xC
+    PlainValMatrix frame;         // offset 0xC
     s32 seg;              // offset 0x3C
     f32 t;                // offset 0x40
     Quat q0;              // offset 0x44
@@ -259,7 +258,7 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 
 
 extern "C" {
-void fn_802C744C(void* model, const OFrame* f);
+void fn_802C744C(void* model, const PlainValMatrix* f);
 void mrModelDraw(void* model);
 f32 SetRenderLightScale(f32 v);
 void fn_802E317C(const char* fmt, ...);
@@ -378,19 +377,19 @@ static inline void MtxToQuat(const Mtx33* f, Quat* q) {
     }
 }
 
-static inline void SetIdentity(OFrame* f) {
-    f->x.x = 1.0f;
-    f->x.y = 0.0f;
-    f->x.z = 0.0f;
-    f->y.x = 0.0f;
-    f->y.y = 1.0f;
-    f->y.z = 0.0f;
-    f->z.x = 0.0f;
-    f->z.y = 0.0f;
-    f->z.z = 1.0f;
-    f->pos.x = 0.0f;
-    f->pos.y = 0.0f;
-    f->pos.z = 0.0f;
+static inline void SetIdentity(PlainValMatrix* f) {
+    f->basis[0].x = 1.0f;
+    f->basis[0].y = 0.0f;
+    f->basis[0].z = 0.0f;
+    f->basis[1].x = 0.0f;
+    f->basis[1].y = 1.0f;
+    f->basis[1].z = 0.0f;
+    f->basis[2].x = 0.0f;
+    f->basis[2].y = 0.0f;
+    f->basis[2].z = 1.0f;
+    f->origin.x = 0.0f;
+    f->origin.y = 0.0f;
+    f->origin.z = 0.0f;
 }
 
 // Byte-swaps n vectors (two PVecs of 12 bytes each per step).
@@ -436,7 +435,7 @@ void LinearDrone::Start(LinearPathData* d) {
     path = d;
     seg = 0;
     SetIdentity(&frame);
-    frame.pos = d->keys[0].pos;
+    frame.origin = d->keys[0].pos;
 }
 
 
@@ -453,12 +452,12 @@ void LinearDrone::Advance(f32 dt) {
     d.y = p1->y - p0->y;
     d.z = p1->z - p0->z;
     f32 inv = 1.0f / PSVECMag((const Vec*)&d);
-    f32 s = inv * PSVECDistance((const Vec*)&frame.pos, (const Vec*)p0);
+    f32 s = inv * PSVECDistance(&frame.origin, p0);
     f32 step = inv * (dt * (k->speed0 + s * (k->speed1 - k->speed0)));
     PVec np;
-    np.x = frame.pos.x + d.x * step;
-    np.y = frame.pos.y + d.y * step;
-    np.z = frame.pos.z + d.z * step;
+    np.x = frame.origin.x + d.x * step;
+    np.y = frame.origin.y + d.y * step;
+    np.z = frame.origin.z + d.z * step;
     PVec rem;
     rem.x = p1->x - np.x;
     rem.y = p1->y - np.y;
@@ -478,11 +477,11 @@ void LinearDrone::Advance(f32 dt) {
         d.z = p1->z - p0->z;
         inv = 1.0f / PSVECMag((const Vec*)&d);
         f32 over = inv * PSVECMag((const Vec*)&rem);
-        frame.pos.x = p0->x + d.x * over;
-        frame.pos.y = p0->y + d.y * over;
-        frame.pos.z = p0->z + d.z * over;
+        frame.origin.x = p0->x + d.x * over;
+        frame.origin.y = p0->y + d.y * over;
+        frame.origin.z = p0->z + d.z * over;
     } else {
-        frame.pos = np;
+        frame.origin = np;
     }
     if (seg + 2 < path->count) {
         const PVec* p2 = &path->keys[seg + 2].pos;
@@ -490,21 +489,21 @@ void LinearDrone::Advance(f32 dt) {
         d2.x = p2->x - p1->x;
         d2.y = p2->y - p1->y;
         d2.z = p2->z - p1->z;
-        f32 u = inv * PSVECDistance((const Vec*)&frame.pos, (const Vec*)p0);
+        f32 u = inv * PSVECDistance(&frame.origin, p0);
         PVec up;
         up.Set(LerpT(u, ((const LinearKey*)p0)->up.x, ((const LinearKey*)p1)->up.x), LerpT(u, ((const LinearKey*)p0)->up.y, ((const LinearKey*)p1)->up.y), LerpT(u, ((const LinearKey*)p0)->up.z, ((const LinearKey*)p1)->up.z));
-        frame.x = up;
+        frame.basis[0] = up;
         PVec dir;
         dir.Set(LerpT(u, d.x, d2.x), LerpT(u, d.y, d2.y), LerpT(u, d.z, d2.z));
-        frame.z = dir;
-        PSVECNormalize((const Vec*)&frame.z, (Vec*)&frame.z);
+        frame.basis[2] = dir;
+        PSVECNormalize(&frame.basis[2], &frame.basis[2]);
     } else {
-        frame.x = ((const LinearKey*)p0)->up;
-        frame.z.x = d.x * inv;
-        frame.z.y = d.y * inv;
-        frame.z.z = d.z * inv;
+        frame.basis[0] = ((const LinearKey*)p0)->up;
+        frame.basis[2].x = d.x * inv;
+        frame.basis[2].y = d.y * inv;
+        frame.basis[2].z = d.z * inv;
     }
-    PSVECCrossProduct((const Vec*)&frame.z, (const Vec*)&frame.x, (Vec*)&frame.y);
+    PSVECCrossProduct(&frame.basis[2], &frame.basis[0], &frame.basis[1]);
 }
 
 HermiteDrone::~HermiteDrone(void) {}
@@ -547,7 +546,7 @@ void HermiteDrone::Draw(void) {
 }
 
 // Helper name/API unproven; ordinary conversion body from newly retail-exact path donor.
-static inline void QuatToFrame(OFrame* f, const Quat* q) {
+static inline void QuatToFrame(PlainValMatrix* f, const Quat* q) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -560,15 +559,15 @@ static inline void QuatToFrame(OFrame* f, const Quat* q) {
     f32 wz = q->w * z2;
     f32 xy = q->x * y2;
     f32 xz = q->x * z2;
-    f->x.x = 1.0f - (yy + zz);
-    f->y.y = 1.0f - (xx + zz);
-    f->y.x = xy - wz;
-    f->z.x = xz + wy;
-    f->x.y = xy + wz;
-    f->z.y = yz - wx;
-    f->x.z = xz - wy;
-    f->y.z = yz + wx;
-    f->z.z = 1.0f - (xx + yy);
+    f->basis[0].x = 1.0f - (yy + zz);
+    f->basis[1].y = 1.0f - (xx + zz);
+    f->basis[1].x = xy - wz;
+    f->basis[2].x = xz + wy;
+    f->basis[0].y = xy + wz;
+    f->basis[2].y = yz - wx;
+    f->basis[0].z = xz - wy;
+    f->basis[1].z = yz + wx;
+    f->basis[2].z = 1.0f - (xx + yy);
 }
 
 void HermiteDrone::Start(const HermiteEntry* e) {
@@ -581,7 +580,7 @@ void HermiteDrone::Start(const HermiteEntry* e) {
     v0 = d->keys[0].v;
     v1 = d->keys[1].v;
     v = v0;
-    frame.pos = d->keys[0].pos;
+    frame.origin = d->keys[0].pos;
     QuatToFrame(&frame, &d->keys[0].rot);
 }
 
@@ -636,7 +635,7 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
         m1.y = k2->pos.y - k1->pos.y;
         m1.z = k2->pos.z - k1->pos.z;
     }
-    HermitePosition(&frame.pos, &k1->pos, &k2->pos, &m0, &m1, u);
+    HermitePosition(&frame.origin, &k1->pos, &k2->pos, &m0, &m1, u);
 }
 
 void HermiteDrone::Turn(f32 u) {

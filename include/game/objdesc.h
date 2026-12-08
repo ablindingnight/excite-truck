@@ -3,7 +3,6 @@
 // A track object class read from a value table (trackobj.cpp; terrpick.cpp defines the empty Props/Draw
 // defaults) and its shadow description. Names unproven.
 #include "game/common.h"
-#include "game/oframe.h"
 #include "game/plainvec.h"
 
 struct PlacedObj;
@@ -29,7 +28,7 @@ public:
     ObjDesc* sibling;   // offset 0x24: next part of a composite
     f32 drop;           // offset 0x28
     u8 forbidden;       // offset 0x2C
-    OFrame frame;       // offset 0x30
+    PlainValMatrix frame;       // offset 0x30
     u8 hasFrame;        // offset 0x60
     char model[0x10];   // offset 0x61
     void* handle;       // offset 0x74
@@ -40,7 +39,7 @@ public:
     virtual ~ObjDesc(void) {}
     virtual void Read(PlacedObj* o, ValueNode* vn);
     virtual void Create(const PlacedObj* o) = 0;
-    virtual void Draw(const OFrame* f) const;
+    virtual void Draw(const PlainValMatrix* f) const;
     virtual void Props(void* p, PlacedObj* o);
     virtual f32 vf1C(void);
     virtual void vf20(void);

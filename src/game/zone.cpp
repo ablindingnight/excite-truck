@@ -1988,38 +1988,31 @@ void ZoneMaster::DrawHud(int p) const {
     }
 }
 
-struct RingMtx {
-    ZoneVec3 x;
-    ZoneVec3 y;
-    ZoneVec3 z;
-    ZoneVec3 pos;
-};
-
 void ZoneMaster::DrawRing(const Gate* g, int c) const {
-    RingMtx m;
+    PlainValMatrix m;
     f32 s;
     {
         ZoneVec3 mid = g->Center();
-        m.pos = mid;
+        m.origin = mid;
     }
-    m.x.x = g->a.x - g->b.x;
-    m.x.y = g->a.y - g->b.y;
-    m.x.z = g->a.z - g->b.z;
-    PSVECNormalize((const Vec*)&m.x, (Vec*)&m.x);
-    m.y.Set(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct((const Vec*)&m.x, (const Vec*)&m.y, (Vec*)&m.z);
+    m.basis[0].x = g->a.x - g->b.x;
+    m.basis[0].y = g->a.y - g->b.y;
+    m.basis[0].z = g->a.z - g->b.z;
+    PSVECNormalize(&m.basis[0], &m.basis[0]);
+    m.basis[1].Set(0.0f, 1.0f, 0.0f);
+    PSVECCrossProduct(&m.basis[0], &m.basis[1], &m.basis[2]);
     f32 size = 20.0f;
-    s = PSVECDistance((const Vec*)&g->a, (const Vec*)&g->b) / size;
-    m.x.x *= s;
-    m.x.y *= s;
-    m.x.z *= s;
-    m.y.x *= s;
-    m.y.y *= s;
-    m.y.z *= s;
-    m.z.x *= s;
-    m.z.y *= s;
-    m.z.z *= s;
-    m.pos.y = g->ringY;
+    s = PSVECDistance(&g->a, &g->b) / size;
+    m.basis[0].x *= s;
+    m.basis[0].y *= s;
+    m.basis[0].z *= s;
+    m.basis[1].x *= s;
+    m.basis[1].y *= s;
+    m.basis[1].z *= s;
+    m.basis[2].x *= s;
+    m.basis[2].y *= s;
+    m.basis[2].z *= s;
+    m.origin.y = g->ringY;
     DrawModelMasked(ringModel, &m, -1, c);
 }
 

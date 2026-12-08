@@ -45,7 +45,7 @@ int fn_8020402C(void) { return 0; }
 }  // extern "C"
 
 void ObjDesc::Props(void* p, PlacedObj* o) {}
-void ObjDesc::Draw(const OFrame* f) const {}
+void ObjDesc::Draw(const PlainValMatrix* f) const {}
 
 extern "C" {
 int fn_8020403C(void) { return 1; }

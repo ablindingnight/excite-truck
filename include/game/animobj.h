@@ -5,7 +5,7 @@
 // with its out-of-line Depth in animobj.cpp. Port ODR work, 2026-11-16; names unproven. animobj.cpp, trackobj.cpp and
 // wheelmod.cpp still declare their own copies: retail has NO WObj vtable, and animobj.cpp only avoids emitting one
 // with Update declared out of line, while world.cpp emits the weak inline Update/PostDraw (a port decision, see
-// handoff PORT_ODR_NAMES); trackobj/wheelmod also view frame as OFrame/ValMatrix.
+// handoff PORT_ODR_NAMES); trackobj/wheelmod also view frame as PlainValMatrix/ValMatrix.
 #include "game/common.h"
 #include "game/vecmatrix.h"
 

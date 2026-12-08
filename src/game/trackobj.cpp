@@ -48,7 +48,6 @@ static inline void StrNCopy(char* dst, const char* src, int len) {
 
 #include "game/strcat.h"
 
-#include "game/oframe.h"
 
 // An object being placed (0x3C).
 struct PlacedObj {
@@ -56,7 +55,7 @@ struct PlacedObj {
         node = 0;
         flags = 0;
     }
-    OFrame frame;     // offset 0x0
+    PlainValMatrix frame;     // offset 0x0
     u32 flags;        // offset 0x30
     ValueNode* node;  // offset 0x34
     s32 level;        // offset 0x38
@@ -118,15 +117,15 @@ struct ClassFile {
     ClassFile* next;    // offset 0x4
 };
 
-typedef int (*FacingFn)(const OFrame* f);
+typedef int (*FacingFn)(const PlainValMatrix* f);
 
 // A static object drawn from the lists (0x48).
 struct StaticOb {
-    StaticOb(ObstacleObjDesc* d, const OFrame* f, OFrame* v, s32 i);
+    StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValMatrix* v, s32 i);
     ~StaticOb(void) { mrModelUnload(model); }
     void* model;       // offset 0x0
-    OFrame frame;      // offset 0x4
-    OFrame* vol;       // offset 0x34
+    PlainValMatrix frame;      // offset 0x4
+    PlainValMatrix* vol;       // offset 0x34
     FacingFn facing;   // offset 0x38
     s32 id;            // offset 0x3C
     u8 visible;        // offset 0x40
@@ -143,7 +142,7 @@ struct TrackAnimObj {
         }
         FreeAnimationInstance(anim);
     }
-    OFrame frame;       // offset 0x0
+    PlainValMatrix frame;       // offset 0x0
     void* anim;         // offset 0x30
     void* streams[8];   // offset 0x34
     s32 count;          // offset 0x54
@@ -175,7 +174,7 @@ struct EWSound {
 // A solid object of the track solution (0x4C).
 struct SolObj {
     u8 pad0[4];
-    OFrame frame;    // offset 0x4
+    PlainValMatrix frame;    // offset 0x4
     u8 pad34[0x44 - 0x34];
     SolObj* next;    // offset 0x44
     u8 pad48[4];
@@ -211,7 +210,7 @@ public:
     virtual f32 Depth(void);
     virtual void vf1C(void);
     virtual void Set(const AnimSlot* s);
-    OFrame frame;  // offset 0x4
+    PlainValMatrix frame;  // offset 0x4
     s32 offset;    // offset 0x34
     s16 flags;     // offset 0x38
 };
@@ -281,7 +280,7 @@ inline ObjDesc::ObjDesc(int) {
 // The physical description of an obstacle (0x84).
 struct ObstacleDesc {
     ObstacleDesc(void);
-    void Place(ValueNode* n, OFrame f, u32 fl) {
+    void Place(ValueNode* n, PlainValMatrix f, u32 fl) {
         frame = f;
         node = n;
         if (fl & 1) {
@@ -292,7 +291,7 @@ struct ObstacleDesc {
     u32 size;         // offset 0x4
     f32 mass;         // offset 0x8
     f32 inertia[3];   // offset 0xC
-    OFrame frame;     // offset 0x18
+    PlainValMatrix frame;     // offset 0x18
     s32 surface;      // offset 0x48
     f32 friction;     // offset 0x4C
     s32 kind;         // offset 0x50
@@ -312,7 +311,7 @@ public:
     virtual ~ObstacleObjDesc(void);
     virtual void Read(PlacedObj* o, ValueNode* vn);
     virtual void Create(const PlacedObj* o);
-    virtual void Draw(const OFrame* f) const;
+    virtual void Draw(const PlainValMatrix* f) const;
     virtual void Props(void* p, PlacedObj* o);
     ObstacleDesc phys;   // offset 0x10C
     u32 flags;           // offset 0x190
@@ -328,7 +327,7 @@ public:
     virtual ~AnimDesc(void);
     virtual void Create(const PlacedObj* o);
     bool HasModel(void) const { return animModel != 0; }
-    OFrame place;            // offset 0x10C
+    PlainValMatrix place;            // offset 0x10C
     const char* animModel;   // offset 0x13C
     const char* streams[8];  // offset 0x140
     s32 numStreams;          // offset 0x160
@@ -389,9 +388,9 @@ s32 fn_80204BB4(const char* level);
 s32 GetDifficultyLevel(void);
 void* LoadModelInfo(const char* model);
 void ReleaseModelInfo(void* model);
-void DrawModelMasked(void* model, const OFrame* f, int a, int mode);
-void DrawModelShadowVolume(void* model, const OFrame* f, int a, f32 alpha);
-void TransformPointByMtx(void* out, const void* p, const OFrame* m);
+void DrawModelMasked(void* model, const PlainValMatrix* f, int a, int mode);
+void DrawModelShadowVolume(void* model, const PlainValMatrix* f, int a, f32 alpha);
+void TransformPointByMtx(void* out, const void* p, const PlainValMatrix* m);
 s32 GetSurfaceTypeId(const char* surface);
 void fn_802E317C(const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);
@@ -423,14 +422,14 @@ void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void fn_802C7AD4(void);
 PVec* GetLightDirection(void);
-OFrame* GetCameraMatrix(void);
+PlainValMatrix* GetCameraMatrix(void);
 f32 GetSquaredDistanceToCamera(const PVec* p);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void fn_801792F4(void*);
 SolFile* LoadSolFile(const char* name);
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 f32 GetGroundHeightNoHint(f32 x, f32 z);
-void fn_8029798C(const char* model, const OFrame* f, u32 mask, f32 extend, f32 cutoff);
+void fn_8029798C(const char* model, const PlainValMatrix* f, u32 mask, f32 extend, f32 cutoff);
 void fn_80297988(StaticObject* o);
 void fn_802981EC(const PlacedObj* o, f32 a);
 void AddManualFabric(const char* table, const PlacedObj* o);
@@ -438,9 +437,9 @@ Sound3D* Create3DSound(const char* name, int cls, const RVec3* vel, const PVec* 
 }
 
 // A new solid object, tagged for the allocator.
-inline SolObj* NewSolObj(s32 id, s32 event, CollShape* s, const OFrame* f, ValueNode* node) {
-    // SolObj is this unit's view of shapes.h's StaticCollObject; OFrame is the same 0x30 pose as PlainValMatrix.
-    return (SolObj*)new ("StaticObject") StaticCollObject(id, event, s, (const PlainValMatrix*)f, node);
+inline SolObj* NewSolObj(s32 id, s32 event, CollShape* s, const PlainValMatrix* f, ValueNode* node) {
+    // SolObj is this unit's view of shapes.h's StaticCollObject.
+    return (SolObj*)new ("StaticObject") StaticCollObject(id, event, s, f, node);
 }
 
 extern f32 __float_epsilon[];
@@ -472,10 +471,10 @@ SolBuilder* gTrackSolBuilder;
 s32 lbl_8055EC78;
 u8 lbl_8055EC7C;
 
-static inline void Lift(OFrame* f, f32 h) {
-    f->pos.x += f->y.x * h;
-    f->pos.y += f->y.y * h;
-    f->pos.z += f->y.z * h;
+static inline void Lift(PlainValMatrix* f, f32 h) {
+    f->origin.x += f->basis[1].x * h;
+    f->origin.y += f->basis[1].y * h;
+    f->origin.z += f->basis[1].z * h;
 }
 
 static inline int IsSkipType(ValueNode* vn) {
@@ -499,12 +498,12 @@ static inline void StartAnim(TrackAnimObj* a) {
     }
 }
 
-static inline int FacingMode(const OFrame* f, const PVec* axis) {
-    OFrame* cam = GetCameraMatrix();
+static inline int FacingMode(const PlainValMatrix* f, const PVec* axis) {
+    PlainValMatrix* cam = GetCameraMatrix();
     PVec d;
-    d.x = f->pos.x - cam->pos.x;
-    d.y = f->pos.y - cam->pos.y;
-    d.z = f->pos.z - cam->pos.z;
+    d.x = f->origin.x - cam->origin.x;
+    d.y = f->origin.y - cam->origin.y;
+    d.z = f->origin.z - cam->origin.z;
     int behind = PSVECDotProduct((const Vec*)&d, (const Vec*)axis) < 0.0f;
     return (behind ? 0x10 : 0x20) | 1;
 }
@@ -514,13 +513,13 @@ extern "C" {
 int fn_801F7A0C(void) { return 1; }
 
 // Make the basis right-handed.
-void FixRightHandedBasis(OFrame* f) {
+void FixRightHandedBasis(PlainValMatrix* f) {
     PVec c;
-    PSVECCrossProduct((const Vec*)&f->x, (const Vec*)&f->y, (Vec*)&c);
-    if (PSVECDotProduct((const Vec*)&c, (const Vec*)&f->z) < 0.0f) {
-        f->x.x *= -1.0f;
-        f->x.y *= -1.0f;
-        f->x.z *= -1.0f;
+    PSVECCrossProduct(&f->basis[0], &f->basis[1], &c);
+    if (PSVECDotProduct(&c, &f->basis[2]) < 0.0f) {
+        f->basis[0].x *= -1.0f;
+        f->basis[0].y *= -1.0f;
+        f->basis[0].z *= -1.0f;
     }
 }
 
@@ -532,18 +531,18 @@ int ReadValueForKey(ValueNode* vn, const char* key, void* out, int size) {
     return r;
 }
 
-void ReadOFrameTransform(OFrame* f, ValueNode* vn, const char* key) {
-    if (ReadValueForKey(vn, key, f, sizeof(OFrame))) {
+void ReadOFrameTransform(PlainValMatrix* f, ValueNode* vn, const char* key) {
+    if (ReadValueForKey(vn, key, f, sizeof(PlainValMatrix))) {
         int i;
         u32* w = (u32*)f;
         for (i = 0; i < 12; i++) {
             SwapWordB((u8*)&w[i]);
         }
     } else {
-        f->x.Set(vn->GetVec3("basis_x"));
-        f->y.Set(vn->GetVec3("basis_y"));
-        f->z.Set(vn->GetVec3("basis_z"));
-        f->pos.Set(vn->GetVec3("origin"));
+        f->basis[0].Set(vn->GetVec3("basis_x"));
+        f->basis[1].Set(vn->GetVec3("basis_y"));
+        f->basis[2].Set(vn->GetVec3("basis_z"));
+        f->origin.Set(vn->GetVec3("origin"));
     }
     FixRightHandedBasis(f);
 }
@@ -575,26 +574,26 @@ void CalculateDropHeight(ValueNode* vn, ObjDesc* d) {
     d->drop = vn->GetFloat("drop_height", d->drop);
 }
 
-int InitializeFrameFromLocal(OFrame* f, ValueNode* vn, const OFrame* parent) {
+int InitializeFrameFromLocal(PlainValMatrix* f, ValueNode* vn, const PlainValMatrix* parent) {
     ValueNode* lf = vn->FindChild("local_frame");
     if (lf) {
         ReadOFrameTransform(f, lf, "frame64");
     } else {
-        f->x.x = 1.0f;
-        f->x.y = 0.0f;
-        f->x.z = 0.0f;
-        f->y.x = 0.0f;
-        f->y.y = 1.0f;
-        f->y.z = 0.0f;
-        f->z.x = 0.0f;
-        f->z.y = 0.0f;
-        f->z.z = 1.0f;
-        f->pos.x = 0.0f;
-        f->pos.y = 0.0f;
-        f->pos.z = 0.0f;
+        f->basis[0].x = 1.0f;
+        f->basis[0].y = 0.0f;
+        f->basis[0].z = 0.0f;
+        f->basis[1].x = 0.0f;
+        f->basis[1].y = 1.0f;
+        f->basis[1].z = 0.0f;
+        f->basis[2].x = 0.0f;
+        f->basis[2].y = 0.0f;
+        f->basis[2].z = 1.0f;
+        f->origin.x = 0.0f;
+        f->origin.y = 0.0f;
+        f->origin.z = 0.0f;
     }
     if (parent) {
-        TransformPointByMtx(&f->pos, &f->pos, parent);
+        TransformPointByMtx(&f->origin, &f->origin, parent);
         Mat3Mul((Mat3*)f, (const Mat3*)f, (const Mat3*)parent);
     }
     return lf || parent;
@@ -636,7 +635,7 @@ static const ReaderList sReaders = {{
     {0, CreateObstacleDescriptor},
 }};
 
-ObjDesc* ParseObjectDescription(ValueNode* vn, const OFrame* parent, int named) {
+ObjDesc* ParseObjectDescription(ValueNode* vn, const PlainValMatrix* parent, int named) {
     const char* type = vn->GetValue("type");
     ReaderList readers = sReaders;
     ObjDesc* d = 0;
@@ -895,8 +894,8 @@ ObjDesc::ObjDesc(void) {
 extern "C" {
 
 ObjDesc* ParseObjectChildren(ValueNode* vn) {
-    OFrame f;
-    const OFrame* parent = 0;
+    PlainValMatrix f;
+    const PlainValMatrix* parent = 0;
     ObjDesc* list;
     ValueNode* c;
     int i;
@@ -995,7 +994,7 @@ void CreatePlacedObject(ObjDesc* d, const PlacedObj* parent, u32 flags) {
         }
         for (c = d; c; c = c->sibling) {
             PlacedObj p;
-            TransformPointByMtx(&p.frame.pos, &c->frame.pos, &parent->frame);
+            TransformPointByMtx(&p.frame.origin, &c->frame.origin, &parent->frame);
             Mat3Mul((Mat3*)&p.frame, (const Mat3*)&c->frame, (const Mat3*)parent);
             ValueNode* node = parent->node;
             p.flags = f;
@@ -1261,7 +1260,7 @@ void UpdateTrackAnimsAndSounds(void) {
     TrackAnimObj* a;
     EWSound* s;
     for (a = lbl_8055EC5C; a; a = a->next) {
-        int near = PSVECSquareDistance(&GetViewCamera(0)->origin, (const Vec*)&a->frame.pos) < a->liveRad2;
+        int near = PSVECSquareDistance(&GetViewCamera(0)->origin, &a->frame.origin) < a->liveRad2;
         int act;
         int state = a->state;
         if (state != 2) {
@@ -1369,7 +1368,7 @@ void fn_801FA738(void) {
     SwapCullMode(old);
 }
 
-void PlaceObjectWithLift(const char* name, const OFrame* f, ValueNode* node) {
+void PlaceObjectWithLift(const char* name, const PlainValMatrix* f, ValueNode* node) {
     PlacedObj p;
     p.frame = *f;
     p.node = node;
@@ -1378,7 +1377,7 @@ void PlaceObjectWithLift(const char* name, const OFrame* f, ValueNode* node) {
     CreatePlacedObject(d, &p, 2);
 }
 
-OFrame* AddSolObj(CollShape* s, const OFrame* f, s32 event) {
+PlainValMatrix* AddSolObj(CollShape* s, const PlainValMatrix* f, s32 event) {
     s32 id = lbl_8055EC78++;
     SolBuilder* b;
     ValueNode* node = GetEmptyValueNode();
@@ -1404,7 +1403,7 @@ void LoadTrackObjectVolumes(void) {
             for (int j = 0; j < f->count; j++) {
                 StaticCollObject* e = f->ents[j];
                 if ((s32)e->f38 == s->id) {
-                    s->vol = (OFrame*)&e->pose;
+                    s->vol = (PlainValMatrix*)&e->pose;
                     break;
                 }
             }
@@ -1414,12 +1413,12 @@ void LoadTrackObjectVolumes(void) {
     fn_80204050();
     for (o = lbl_8055EC4C; o; o = o->next) {
         if (!o->vol) {
-            GetGroundHeightAt(o->frame.pos.x, o->frame.pos.z, &o->frame.pos.y, 0);
+            GetGroundHeightAt(o->frame.origin.x, o->frame.origin.z, &o->frame.origin.y, 0);
         }
     }
     for (o = lbl_8055EC50; o; o = o->next) {
         if (!o->vol) {
-            GetGroundHeightAt(o->frame.pos.x, o->frame.pos.z, &o->frame.pos.y, 0);
+            GetGroundHeightAt(o->frame.origin.x, o->frame.origin.z, &o->frame.origin.y, 0);
         }
     }
 }
@@ -1534,15 +1533,15 @@ void ObstacleObjDesc::Read(PlacedObj* o, ValueNode* vn) {
     ObjDesc::Read(o, vn);
     if (flags & 0x100) {
         Lift(&o->frame, -drop);
-        o->frame.pos.y = GetGroundHeightNoHint(o->frame.pos.x, o->frame.pos.z);
+        o->frame.origin.y = GetGroundHeightNoHint(o->frame.origin.x, o->frame.origin.z);
         Lift(&o->frame, drop);
     }
 }
 
-void ObstacleObjDesc::Draw(const OFrame* f) const {
+void ObstacleObjDesc::Draw(const PlainValMatrix* f) const {
     int mode;
     if (flags & 1) {
-        mode = FacingMode(f, &f->z);
+        mode = FacingMode(f, &f->basis[2]);
     } else {
         mode = -15;
     }
@@ -1551,11 +1550,11 @@ void ObstacleObjDesc::Draw(const OFrame* f) const {
 
 void ObstacleObjDesc::Props(void* p, PlacedObj* o) { fn_80204014(p, o->node, props); }
 
-static int FacingNone(const OFrame* f);
-static int FacingZ(const OFrame* f);
-static int FacingX(const OFrame* f);
+static int FacingNone(const PlainValMatrix* f);
+static int FacingZ(const PlainValMatrix* f);
+static int FacingX(const PlainValMatrix* f);
 extern "C" {
-OFrame* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, CollShape* s, const OFrame* f, ValueNode* node);
+PlainValMatrix* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, CollShape* s, const PlainValMatrix* f, ValueNode* node);
 CollShape* CreateTubeCollisionShape(const ObstacleDesc* d);
 CollShape* CreateRingVol(const ObstacleDesc* d);
 CollShape* CreatePolyShapeCollision(ObstacleDesc* d);
@@ -1574,22 +1573,22 @@ static inline FacingFn PickFacing(u32 fl) {
 }
 
 
-static inline void RotVec(const OFrame* m, const PVec* v, PVec* out) {
+static inline void RotVec(const PlainValMatrix* m, const PVec* v, PVec* out) {
     if (out == v) {
-        f32 x = Dot3(v->x, m->x.x, v->y, m->y.x, v->z, m->z.x);
-        f32 y = Dot3(v->x, m->x.y, v->y, m->y.y, v->z, m->z.y);
-        f32 z = Dot3(v->x, m->x.z, v->y, m->y.z, v->z, m->z.z);
+        f32 x = Dot3(v->x, m->basis[0].x, v->y, m->basis[1].x, v->z, m->basis[2].x);
+        f32 y = Dot3(v->x, m->basis[0].y, v->y, m->basis[1].y, v->z, m->basis[2].y);
+        f32 z = Dot3(v->x, m->basis[0].z, v->y, m->basis[1].z, v->z, m->basis[2].z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(v->x, m->x.x, v->y, m->y.x, v->z, m->z.x);
-        out->y = Dot3(v->x, m->x.y, v->y, m->y.y, v->z, m->z.y);
-        out->z = Dot3(v->x, m->x.z, v->y, m->y.z, v->z, m->z.z);
+        out->x = Dot3(v->x, m->basis[0].x, v->y, m->basis[1].x, v->z, m->basis[2].x);
+        out->y = Dot3(v->x, m->basis[0].y, v->y, m->basis[1].y, v->z, m->basis[2].y);
+        out->z = Dot3(v->x, m->basis[0].z, v->y, m->basis[1].z, v->z, m->basis[2].z);
     }
 }
 
-inline StaticOb::StaticOb(ObstacleObjDesc* d, const OFrame* f, OFrame* v, s32 i) {
+inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValMatrix* v, s32 i) {
     FacingFn fn = PickFacing(d->flags);
     u32 fl = d->flags;
     model = mrModelLoad(d->model, 0, 0);
@@ -1635,7 +1634,7 @@ template <class T> void PushObject(T** list, T* o) {
     *list = o;
 }
 /* Helper name unproven: creates the static obstacle for a placed object. */
-static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const OFrame* frame, OFrame* solid, s32 id) {
+static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const PlainValMatrix* frame, PlainValMatrix* solid, s32 id) {
     return new ("wall-gob") StaticOb(desc, frame, solid, id);
 }
 static inline const char* EventObjectTag(const char* tag = "EWObject") { return tag; }
@@ -1643,8 +1642,8 @@ static inline const char* EventObjectTag(const char* tag = "EWObject") { return 
 static inline const char* ObstaclePathKey(const char* key = "path") { return key; }
 static inline const char* SolidIdKey(const char* const& key = "sol_id") { return key; }
 
-static inline OFrame* MakeVolume(ObstacleObjDesc* d, const PlacedObj* o, s32 id) {
-    OFrame* vol = 0;
+static inline PlainValMatrix* MakeVolume(ObstacleObjDesc* d, const PlacedObj* o, s32 id) {
+    PlainValMatrix* vol = 0;
     CollShape* shape;
     switch (d->phys.kind) {
     case 6:
@@ -1691,7 +1690,7 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
             }
         }
         if (vol) {
-            OFrame* sx;
+            PlainValMatrix* sx;
             s32 id = lbl_8055EC78++;
             sx = MakeVolume(this, o, id);
             StaticOb* so = CreateWallGob(this, &o->frame, sx, id);
@@ -1740,15 +1739,15 @@ extern "C" {
 
 }
 
-static inline int FacingNone(const OFrame* f) { return -15; }
+static inline int FacingNone(const PlainValMatrix* f) { return -15; }
 
-static inline int FacingZ(const OFrame* f) { return FacingMode(f, &f->z); }
+static inline int FacingZ(const PlainValMatrix* f) { return FacingMode(f, &f->basis[2]); }
 
-static inline int FacingX(const OFrame* f) { return FacingMode(f, &f->x); }
+static inline int FacingX(const PlainValMatrix* f) { return FacingMode(f, &f->basis[0]); }
 
 extern "C" {
 
-inline OFrame* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, CollShape* s, const OFrame* f, ValueNode* node) {
+inline PlainValMatrix* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, CollShape* s, const PlainValMatrix* f, ValueNode* node) {
     SolObj* o = NewSolObj(id, event, s, f, node);
     o->next = b->head;
     b->head = o;
@@ -1801,10 +1800,6 @@ inline AnimDesc::~AnimDesc(void) {
 
 
 
-// The frame as retail copies it: a 36-byte rotation block and the position (copy = 4 word pairs + 1, then 1 pair + 1).
-// OFrame itself (four PVec members) copies 12+12+12+12. Names unproven.
-struct ORot { PVec x; PVec y; PVec z; };
-struct OFrameRP { ORot rot; PVec pos; };
 namespace {
 static inline void AnimSetup(TrackAnimObj* a, AnimDesc* d, ValueNode* node) {
     a->name = "unknown";
@@ -1828,7 +1823,7 @@ static inline void AnimSetup(TrackAnimObj* a, AnimDesc* d, ValueNode* node) {
         StartAnim(a);
     }
     a->f5A = 0;
-    *(OFrameRP*)&a->frame = *(OFrameRP*)&d->place;
+    a->frame = d->place;
     a->next = 0;
     a->tag = lbl_8055EC40.cur;
 }
@@ -1850,7 +1845,7 @@ static inline const char* ObstacleVolumeKey() { return "volume"; }
 
 static inline f32 ParseSoundRadius(ValueNode* node, f32 range, const char* key = "near_distance") { return node->GetFloat(key, range); }
 
-inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.pos) {
+inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.origin) {
     f32 vol;
     const char* name;
     ValueNode* node = o->node;
@@ -1914,7 +1909,7 @@ static inline f32 FadeShadowExtent(f32 distance, f32 cutoff, f32 extent) {
 inline void StaticObject::vf1C(void) {
     f32 s = GetViewAspectScale(-1);
     f32 s2 = s * s;
-    f32 dd = GetSquaredDistanceToCamera(&frame.pos);
+    f32 dd = GetSquaredDistanceToCamera(&frame.origin);
     f32 d2 = dd * s2;
     f32 a;
     if (d2 > shadow.cutoff * shadow.cutoff) {
