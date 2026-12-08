@@ -3118,10 +3118,8 @@ static inline void LaunchBump(Token* b) {
     Rest(b, m);
 }
 
-/* Helper names unproven */
+/* Helper name unproven */
 static inline f32 BumpAngle(f32 radiansPerSecond, f32 time) { return fmod(radiansPerSecond * time, 6.2831855f); }
-
-static inline f32 BumpCosine(f32 a) { return (f32)cos(a); }
 
 /* Helper name unproven */
 // One bump token per call; the two loops over the bump lists are in BetaMaster::vf0C with their own counters
@@ -3137,7 +3135,7 @@ static inline void UpdateBump(Token* b) {
         m[10] = b->pos[1];
         m[11] = b->pos[2];
         a = BumpAngle(3.1415927f, gPhysicsTime);
-        c = BumpCosine(a);
+        c = cosf(a);
         s = sin(a);
         m[0] = c;
         m[1] = 0.0f;
