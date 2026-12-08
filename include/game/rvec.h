@@ -13,11 +13,7 @@
 // - An ARRAY of the constructor class differs from a plain array (sphcoll MeshShape::vf10's 64-hit buffer is plain
 //   storage), and the constructor class cannot be brace-initialised (write RVec3(x, y, z) elements).
 // Names unproven (no retail symbols); RVec3 is the name the project's mangled symbols already use.
-struct PlainRVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-};
+typedef ValVec3 PlainRVec3;
 
 struct RVec3 : PlainRVec3 {
     RVec3(void) {}
