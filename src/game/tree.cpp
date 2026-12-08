@@ -637,20 +637,17 @@ TCell* fn_802BD694(TCell* off, u8* base) { return (TCell*)((u8*)off + (u32)base)
 
 TreeRec* fn_802BD80C(TreeRec* off, u8* base);
 
-#pragma push
-#pragma opt_unroll_loops off
 void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
     SwapWord(&a->n);
     SwapWord(&a->data);
     a->data = fn_802BD80C(a->data, base);
     for (u32 i = 0; i < a->n; i++) {
         f32* m = (f32*)&a->data[i].mtx;
-        for (int k = 0; k < 12; k++) {
+        for (int k = 0; k < sizeof(a->data[i].mtx) / sizeof(f32); k++) {
             SwapWord(&m[k]);
         }
     }
 }
-#pragma pop
 
 TreeRec* fn_802BD80C(TreeRec* off, u8* base) { return (TreeRec*)((u8*)off + (u32)base); }
 
