@@ -552,7 +552,7 @@ s32 fn_8024EB94(u8* p) {
 
 u8* fn_8024EB9C(u8* p, int i) {
     CarSlotList* cp = (CarSlotList*)p;
-    return ((u8*)cp->entries) + i * 0x14;
+    return (u8*)&cp->entries[i];
 }
 
 void SetCarSlotSelection(u8* p, s32 v, int set) {
