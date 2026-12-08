@@ -3,6 +3,7 @@
 // timeouts. Written against raw field offsets; the large screen routines are still stubs. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/locstring.h"
 #include "game/gamedb.h"
 #include "game/menuwidget_inl.h"
@@ -223,7 +224,6 @@ void SetMenuMusicScale(f32 v) { SetMusicPlayerVolume(v * gMenuMusicBaseVolume); 
 // Timed menu widget (vtable lbl_803436C0): closes the menu after dur ms.
 namespace {
 class MenuTimer : public MenuState {
-    static const f32 FadeMilliseconds;
 public:
     MenuTimer(s32 ms, s32 m) {
         dur = ms;
@@ -1004,14 +1004,7 @@ static inline f32 BobCurve(f32 x, f32 y, f32 u) {
             break;
         }
     }
-    f32 y1 = pts[i].y;
-    f32 y0 = pts[i - 1].y;
-    f32 x1 = pts[i].x;
-    f32 x0 = pts[i - 1].x;
-    f32 f = (x - x0) / (x1 - x0);
-    f = MIN(1.0f, f);
-    f = MAX(f, 0.0f);
-    return y + u * (y0 + f * (y1 - y0));
+    return y + u * LerpRange(pts[i - 1].x, pts[i].x, pts[i - 1].y, pts[i].y, x);
 }
 
 extern "C" {
@@ -1215,7 +1208,7 @@ inline void MenuTimer::Update(void) {
     if ((fade & kind) && IsMusicTrackPlaying()) {
         int t = now - start;
         if (t > dur - 400) {
-            f32 f = (f32)(dur - t) / FadeMilliseconds;
+            f32 f = (f32)(dur - t) / 400.0f;
             f = MIN(1.0f, f);
             f = MAX(f, 0.0f);
             SetMenuMusicScale(f);
@@ -1242,8 +1235,6 @@ inline void MenuTimer::Update(void) {
         }
     }
 }
-
-const f32 MenuTimer::FadeMilliseconds = 400.0f;
 
 // Every method from MenuTimer::Update to the end of the file is inline: retail emits them, in this order, after the
 // first vtable batch (Update sits between Draw and Key in .text while its "mdemo" string follows the tables).
