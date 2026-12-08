@@ -1235,10 +1235,9 @@ StatePacket* PackPhysicsState(void) {
     p->serial = lbl_8055E448;
     buf = p->phobs;
     p->nViews = lbl_8055E440;
-    p->views[0] = lbl_80430590[0];
-    p->views[1] = lbl_80430590[1];
-    p->views[2] = lbl_80430590[2];
-    p->views[3] = lbl_80430590[3];
+    for (i = 0; i < 4; i++) {
+        p->views[i] = lbl_80430590[i];
+    }
     if (!IsReplayActive() || fn_801781C0(fn_8026A368(0)) || fn_801B526C()) {
         p->nViews = 1;
     }
