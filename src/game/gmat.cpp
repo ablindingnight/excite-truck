@@ -262,10 +262,7 @@ GAllocator* lbl_8055F9A0;
 extern bool lbl_8055FA59;  // draw debug
 InlineVec<GMat*, 32> lbl_804BE104;
 static ValVec3 lbl_804BE190[8];  // ocean corners
-extern "C" const f32 kWorldScale;
-// Keep the world-scale load through its declaration while placing its definition first in the pool.
-static inline const f32& WorldScale() { return kWorldScale; }
-const f32 kWorldScale = 2.0f;
+const f32 kWorldScale = 2;
 
 
 extern "C" {
@@ -620,7 +617,7 @@ void fn_802B1758(GMat* g) {
         tex = g->worldmap;
         BVec m;
         m.z = 1.0f;
-        m.x = 1.0f / (1024.0f * WorldScale());
+        m.x = 1.0f / (1024.0f * kWorldScale);
         m.y = 0.0f;
         fn_802DAA18(fn_802DA704(1, &m, 1));
         fn_802C8BD0(fn_802C28C0());
@@ -642,9 +639,9 @@ void fn_802B1758(GMat* g) {
     if (g->crystal && g->oceanmap != -2) {
         tex = g->oceanmap;
         if (tex == g->worldmap) {
-            scale = 1.0f / (1024.0f * WorldScale());
+            scale = 1.0f / (1024.0f * kWorldScale);
         } else {
-            scale = 8.0f / (1024.0f * WorldScale());
+            scale = 8.0f / (1024.0f * kWorldScale);
         }
         BVec m;
         m.x = scale;
@@ -653,7 +650,7 @@ void fn_802B1758(GMat* g) {
         fn_802DAA18(fn_802DA704(1, &m, 1));
         fn_802C8BD0(fn_802C28C0());
         fn_802DC3C0(tex);
-        const f32& nearRange = -2.0f + 1024.0f * WorldScale() / 2.0f;
+        const f32& nearRange = -2.0f + 1024.0f * kWorldScale / 2.0f;
         ValVec3* c = lbl_804BE190;
         for (k = 0; k < 4; k++, c++) {
             f32 signX = (f32)((k & 1) ? -1 : 1);
@@ -665,7 +662,7 @@ void fn_802B1758(GMat* g) {
             c->y = y;
             c->z = z;
         }
-        far = 2048.0f * WorldScale();
+        far = 2048.0f * kWorldScale;
         c = &lbl_804BE190[4];
         for (k = 4; k < 8; k++, c++) {
             z = (f32)((k & 1) ? -1 : 1) * far;
