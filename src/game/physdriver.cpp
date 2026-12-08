@@ -1,7 +1,6 @@
 // Physics driver input (0x8017EB80-0x8018185C): the per-player DriverInterface objects that turn controller
 // input (dead spots, overshoot, smoothing) into steering/throttle/brake for the physics, plus rumble and
-// the button event messages. Names are guesses apart from the strings. FIRST DRAFT: the five large update
-// and config functions (fn_8017ED00, fn_8017F718, fn_8017FF4C, fn_801808DC, fn_8018108C) are not written.
+// the button event messages. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/joy.h"
 #include "game/mathutil.h"
@@ -270,8 +269,7 @@ int ResetPhysicsFlagsAndState(void) {
 }
 
 void fn_8017EC30(void) {
-    int i;
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         fn_802E8524(0, i);
         if (lbl_804348D8[i]) {
             delete lbl_804348D8[i];
@@ -563,10 +561,9 @@ inline void PhysDriver::Update(f32 dt) {
 extern "C" void fn_8017ED00(f32 dt) {
     if (!lbl_8055E4B8) {
         PhysDriver* d;
-        int i;
         fn_802E317C("I don't expect PhysDriverUpdate (fg) to be used");
         InitializeJoyStatus(1);
-        for (i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             d = lbl_804348D8[i];
             if (d) {
                 d->Update(dt);
@@ -759,11 +756,7 @@ inline void PhysDriver::Init(void) {
 }
 
 int PhysDriver::vf5C(void) {
-    int r = 0;
-    if (forced || fn_801A8EE4(&b6C) || fn_801A8EE4(&b7C)) {
-        r = 1;
-    }
-    return r;
+    return forced || fn_801A8EE4(&b6C) || fn_801A8EE4(&b7C);
 }
 
 extern "C" void fn_8017FF4C(f32 dt) {
@@ -803,10 +796,9 @@ extern "C" void fn_8017FF4C(f32 dt) {
 
 extern "C" void fn_801808DC(void) {
     PhysDriver* d;
-    int i;
     fn_801333E8((void*)8, "smoothing", (u8*)&lbl_8055E4B9);
     lbl_8055E4B8 = true;
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         d = lbl_804348D8[i];
         if (d) {
             d->Init();
@@ -953,7 +945,6 @@ void PhysDriver::SetThrottle(f32 v) {
 }
 
 void PhysDriver::Buttons(void) {
-    int i;
     if (fn_801A8E68(&b25C)) {
         fn_801797F8(car, 2, 0);
     }
@@ -966,7 +957,7 @@ void PhysDriver::Buttons(void) {
     if (fn_801A8E68(&b24C)) {
         fn_801797F8(car, 0, 0);
     }
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (fn_801A8E68(&dpad[i])) {
             fn_801797F8(car, 4, i);
             break;
@@ -1006,19 +997,11 @@ f32 PhysDriver::vf48(void) { return f334; }
 u8 PhysDriver::vf4C(void) { return b338; }
 
 int PhysDriver::vf60(void) {
-    int r = 0;
-    if (forced || fn_801A8EE4(&b9C)) {
-        r = 1;
-    }
-    return r;
+    return forced || fn_801A8EE4(&b9C);
 }
 
 int PhysDriver::vf64(void) {
-    int r = 0;
-    if (forced || fn_801A8EE4(&b8C)) {
-        r = 1;
-    }
-    return r;
+    return forced || fn_801A8EE4(&b8C);
 }
 
 u8 PhysDriver::vf68(void) { return b344; }
