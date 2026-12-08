@@ -262,13 +262,11 @@ FlipBook* FindFlipBookByName(const char* name) {
 int fn_802969B4(u8 a, u8 b, f32 t) { return (f32)a + t * ((f32)b - (f32)a); }
 
 u32 fn_80296A10(u32 c0, u32 c1, f32 t) {
-    int r = fn_802969B4(c0, c1, t);
+    int b = fn_802969B4(c0, c1, t);
     int g = fn_802969B4(c0 >> 8, c1 >> 8, t);
-    int b = fn_802969B4(c0 >> 16, c1 >> 16, t);
+    int r = fn_802969B4(c0 >> 16, c1 >> 16, t);
     int a = fn_802969B4(c0 >> 24, c1 >> 24, t);
-    int lo = (r & 0xFF) | ((g & 0xFF) << 8);
-    int hi = ((a & 0xFF) << 24) | ((b & 0xFF) << 16);
-    return lo | hi;
+    return ARGB(a, r, g, b);
 }
 
 void InitializeFlipFrame(FlipFrame* f) {
