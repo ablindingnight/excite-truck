@@ -1035,9 +1035,8 @@ void Mist::Update(void) {
         dv.x = Mul(v.x, dt);
         dv.y = v.y * dt;
         back.y = v.z;
-        f32 horizontalLengthSquared = Len2(back.x, back.y);
         dv.z = Mul(v.z, dt);
-        f32 k = -rad * (1.0f / (f32)sqrt(horizontalLengthSquared));
+        f32 k = -rad * (1.0f / (f32)sqrt(Len2(back.x, back.y)));
         back.x *= k;
         back.y *= k;
         ValPoint side = back;
