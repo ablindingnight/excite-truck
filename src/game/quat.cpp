@@ -43,8 +43,6 @@ static inline f32 atan2f(f32 y, f32 x) { return atan2(y, x); }
 
 ModuleTag lbl_8055E028;
 
-#pragma push
-#pragma global_optimizer off
 extern "C" void fn_8012F57C(Quat* out, const Quat* a, const Quat* b, f32 t) {
     f32 cosom = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;
     f32 sinom;
@@ -54,8 +52,9 @@ extern "C" void fn_8012F57C(Quat* out, const Quat* a, const Quat* b, f32 t) {
         // stack saves, which needs the const, and negates with the scale inline.
         QuatScale((Quat*)a, a, -1.0f);
     }
-    sinom = sqrtf(fabsf(1.0f - cosom * cosom));
-    if (fabsf(sinom) < __float_epsilon[0]) {
+    f64 ss = __fabs(1.0f - cosom * cosom);
+    sinom = sqrtf((f32)ss);
+    if ((f32)__fabs(sinom) < __float_epsilon[0]) {
         QuatCopy(out, a);
     } else {
         f32 omega = atan2f(sinom, cosom);
@@ -78,4 +77,3 @@ extern "C" void fn_8012F57C(Quat* out, const Quat* a, const Quat* b, f32 t) {
         }
     }
 }
-#pragma pop
