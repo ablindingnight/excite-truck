@@ -1,10 +1,18 @@
-// Memory card status, dialog and save progress layouts.
-// Class and field names are inferred from the retail callers and resource names.
-// Unit boundary reconstructed (warning + startup). Retail source boundary unverified. User-approved 2026-11-17.
+// The memory card dialog (0x80245080-0x8024683C): its messages, choices and save progress, and installing/removing it as
+// the active dialog. When "mc_dialog.lyt" loads, the dialog is a layout menu; otherwise it falls back to a plain
+// background drawn by the MemCardDialogBg member. Class and field names are inferred from the retail callers and
+// resource names. The classes are file-local: their inline methods come out after the static initializer, and their
+// strings share the file's pool.
 #include "game/common.h"
 #include "game/gart.h"
+#include "game/mathutil.h"
 #include "game/menu.h"
 #include "game/menustate.h"
+
+ModuleTag lbl_8055F238;
+UnkStatic123s lbl_80498890;  // menu end tag
+UnkStatic7F lbl_8055F240;
+
 extern "C" {
 size_t strlen(const char* s);
 char* strcpy(char* d, const char* s);
@@ -60,6 +68,8 @@ void fn_80129AFC(void);
 double sin(double x);
 }
 
+namespace {
+
 /* Class name unproven */
 // The choice dialog's focus state: accept is focused first; without a custom layout the alternative choice
 // starts focused too.
@@ -78,15 +88,12 @@ public:
     u8 alt;     // offset 0x19
 };
 
-/* Helper name unproven */
-static inline gArtSet* LoadProgressBarArt(void) { return gArtGet("mem_bar.art"); }
-
 // The save progress bar ("mem_bar.art").
 class MemBar : public MenuState {
 public:
     MemBar(f32 f) {
         frac = f;
-        art = LoadProgressBarArt();
+        art = gArtGet("mem_bar.art");
     }
     virtual ~MemBar(void) {
         if (art) {
@@ -98,9 +105,92 @@ public:
     f32 frac;  // offset 0x18
     gArtSet* art;  // offset 0x1C
 };
+}  // namespace
 
-#include "game/mcdialog.h"
-#include "game/mathutil.h"
+// A memory card message: title, text and progress.
+struct McMsg {
+    const char* title;  // offset 0x0
+    const char* text;   // offset 0x4
+    f32 frac;           // offset 0x8
+};
+
+// One dialog choice: its title and text.
+struct McChoice {
+    const char* title;  // offset 0x0
+    const char* text;   // offset 0x4
+};
+
+// A dialog: title, message, layout (0 = "mc_dialog.lyt"), the selection check, the default choice and the
+// choices.
+struct McDialogCfg {
+    const char* title;     // offset 0x0
+    const char* text;      // offset 0x4
+    const char* layout;    // offset 0x8
+    int (*check)(u8* p);   // offset 0xC
+    s32 select;            // offset 0x10
+    s32 count;             // offset 0x14
+    McChoice entries[1];   // offset 0x18
+};
+
+// The fallback background ("*uibig.res/backsplt.img") with its two fonts.
+// Four shared dialog slots. The all-pure base table is zero-filled.
+class IMcDialog {  /* Class name unproven */
+public:
+    virtual void Open(void) = 0;
+    virtual void Close(void) = 0;
+    virtual int Setup(const McDialogCfg* cfg) = 0;
+    virtual void ShowMsg(const McMsg* msg) = 0;
+};
+
+namespace {
+class MemCardDialogBg : public IMcDialog {
+public:
+    MemCardDialogBg(void) {
+        image = 0;
+        image2 = 0;
+        font = 0;
+        font2 = 0;
+        fade = 0.0f;
+    }
+    virtual void Open(void);
+    virtual void Close(void);
+    virtual int Setup(const McDialogCfg* cfg);
+    virtual void ShowMsg(const McMsg* m);
+    virtual ~MemCardDialogBg(void) {}
+
+    u8* image;   // offset 0x4
+    u8* image2;  // offset 0x8
+    u8* font;    // offset 0xC
+    u8* font2;   // offset 0x10
+    f32 fade;    // offset 0x14
+};
+
+class MemCardDialogMgr;
+MemCardDialogMgr* lbl_8055F244;  // the instance
+
+class MemCardDialogMgr : public IMcDialog {
+public:
+    MemCardDialogMgr(void) {
+        lbl_8055F244 = this;
+        open = 0;
+        layout = 0;
+        cfg = 0;
+    }
+    virtual void Open(void);
+    virtual void Close(void);
+    virtual int Setup(const McDialogCfg* cfg);
+    virtual void ShowMsg(const McMsg* m);
+    virtual ~MemCardDialogMgr(void);
+
+    MemCardDialogBg bg;  // offset 0x4
+    u8 open;             // offset 0x1C
+    u8 layout;           // offset 0x1D: "mc_dialog.lyt" loaded
+    u8 bgShown;          // offset 0x1E
+    const McDialogCfg* cfg;    // offset 0x20
+    s32 retries;         // offset 0x24
+};
+
+}  // namespace
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
@@ -108,32 +198,49 @@ void ResetTransformMatrix(PlainValMatrix* cam);
 void SetRenderCamera(PlainValMatrix* cam);
 }
 
-
 void operator delete(void* p);
 
 extern "C" {
-int CheckMemCardRetries(void);
-int RunMemCardMenuCheck(u8* p);
+void fn_80236900(void);
+void SetNandDialogHost(MemCardDialogMgr* dialog);  // sets the active memory card dialog
 }
 
-// A constructor retained by the compiler but stripped by the linker. It emits the pure dialog vtable.
-/* Helper name unproven */
-MemCardDialogMgr* CreateMemoryCardDialog(void) { return new MemCardDialogMgr; }
+static MemCardDialogMgr lbl_804988B0;
 
-MemCardDialogMgr::~MemCardDialogMgr(void) { lbl_8055F244 = 0; }
+extern "C" {
 
-/* Helper name unproven */
-static inline void LoadDialogBackground(MemCardDialogBg* self) {
-    if ((self->image = gxGetImage("*uibig.res/backsplt.img")) == 0) {
+int RunMemCardMenuCheck(u8* p) {
+    int (*check)(u8* p) = lbl_8055F244->cfg->check;
+    return check && check(p) == 1;
+}
+
+int CheckMemCardRetries(void) {
+    fn_80236900();
+    MemCardDialogMgr* m = lbl_8055F244;
+    if (m->retries > 7) {
+        return 1;
+    }
+    m->retries++;
+    return 0;
+}
+
+void fn_80245118(void) { SetNandDialogHost(&lbl_804988B0); }
+
+void fn_80245124(void) { SetNandDialogHost(0); }
+
+}  // extern "C"
+
+inline MemCardDialogMgr::~MemCardDialogMgr(void) { lbl_8055F244 = 0; }
+
+inline void MemCardDialogBg::Open(void) {
+    if ((image = gxGetImage("*uibig.res/backsplt.img")) == 0) {
         DebugPrint("MemCardDialogMgr couldn't get background image backgnd1.img");
     }
-    self->image2 = 0;
-    self->font2 = gTextGetFont("uifnt.gtx");
-    self->font = gTextGetFont("uifnt.gtx");
-    self->fade = lbl_80563830;
+    image2 = 0;
+    font2 = gTextGetFont("uifnt.gtx");
+    font = gTextGetFont("uifnt.gtx");
+    fade = 0.0f;
 }
-
-inline void MemCardDialogBg::Open(void) { LoadDialogBackground(this); }
 
 inline void MemCardDialogBg::Close(void) {
     if (image) {
@@ -154,10 +261,10 @@ inline void MemCardDialogBg::Close(void) {
 static inline void DrawAccept(MemCardDialogBg* bg, f32 x, f32 y) {
     const char* label = "Accept";
     if (bg->image2) {
-        DrawImageFrame(bg->image2, 0, 4.0f + (x + 0.5f * CalculateTextWidth(bg->font2, label, 1.0f)), 3.0f + y, lbl_80563830);
-        PrintFormattedText(bg->font2, 0xFFFFFFFF, 9, "%s", x, y, lbl_80563830, 0.5f, 1.0f, label);
+        DrawImageFrame(bg->image2, 0, 4.0f + (x + 0.5f * CalculateTextWidth(bg->font2, label, 1.0f)), 3.0f + y, 0.0f);
+        PrintFormattedText(bg->font2, 0xFFFFFFFF, 9, "%s", x, y, 0.0f, 0.5f, 1.0f, label);
     } else {
-        PrintFormattedText(bg->font2, 0xFFFFFFFF, 0xC, "%s - Accept", x, y, lbl_80563830, 0.5f, 1.0f, "A");
+        PrintFormattedText(bg->font2, 0xFFFFFFFF, 0xC, "%s - Accept", x, y, 0.0f, 0.5f, 1.0f, "A");
     }
 }
 
@@ -185,7 +292,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         f32 x0 = -1.0f * gLayoutWidth / 2.0f - 1.0f;
         f32 y0 = 1.0f + gLayoutHeight / 2.0f;
         if (bg->image) {
-            DrawImageWithParams(bg->image, 0, x0, y0, lbl_80563830, w, h);
+            DrawImageWithParams(bg->image, 0, x0, y0, 0.0f, w, h);
         } else {
             fn_802C92D0();
             DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
@@ -197,8 +304,8 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         brk = cfg->text;
         y = 145.0f;
         if (strlen(p)) {
-            DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, lbl_80563830, 1.0f);
-            DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 1.0f, lbl_80563830, 1.0f);
+            DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
+            DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 1.0f, 0.0f, 1.0f);
         }
         y = y - 40.0f;
         strcpy(text, brk);
@@ -230,8 +337,8 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
             } else {
                 brk = &p[(int)i - 1];
             }
-            DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 0.9f, lbl_80563830, 1.0f);
-            DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 0.9f, lbl_80563830, 1.0f);
+            DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 0.9f, 0.0f, 1.0f);
+            DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 0.9f, 0.0f, 1.0f);
             char* split = const_cast<char*>(brk);
             if (!keep) {
                 p = split + 1;
@@ -245,7 +352,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         for (choiceIndex = 0; choiceIndex < cfg->count; choiceIndex++) {
             f32 angle = 3.0f * (f32)GetMilliseconds() / 1000.0f;
             f32 pulse = 255.0f * (0.75f + 0.25f * (f32)sin(angle));
-            DrawColoredText(cfg->entries[choiceIndex].title, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, lbl_80563830, 1.0f);
+            DrawColoredText(cfg->entries[choiceIndex].title, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
             u32 color;
             if (sel == choiceIndex) {
                 const u32 selected = ((u32)(int)pulse << 24) | 0xFFD03F;
@@ -253,7 +360,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
             } else {
                 color = 0xC8646464;
             }
-            DrawColoredText(cfg->entries[choiceIndex].title, bg->font, bg->fade, y, color, 0xC, 1.0f, lbl_80563830, 1.0f);
+            DrawColoredText(cfg->entries[choiceIndex].title, bg->font, bg->fade, y, color, 0xC, 1.0f, 0.0f, 1.0f);
             y -= 20.0f;
         }
         ay = -140.0f;
@@ -333,7 +440,7 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
     x0 = -1.0f * gLayoutWidth / 2.0f - 1.0f;
     y0 = 1.0f + gLayoutHeight / 2.0f;
     if (bg->image) {
-        DrawImageWithParams(bg->image, 0, x0, y0, lbl_80563830, w, h);
+        DrawImageWithParams(bg->image, 0, x0, y0, 0.0f, w, h);
     } else {
         fn_802C92D0();
         DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
@@ -343,8 +450,8 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
     const char* title = m->title;
     y = 145.0f;
     if (strlen(title)) {
-        DrawColoredText(title, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, lbl_80563830, 1.0f);
-        DrawColoredText(title, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 1.0f, lbl_80563830, 1.0f);
+        DrawColoredText(title, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
+        DrawColoredText(title, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 1.0f, 0.0f, 1.0f);
     }
     y -= 40.0f;
     strcpy(text, msg);
@@ -381,8 +488,8 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
         } else {
             lineState.brk = &p[(int)lineState.used - 1];
         }
-        DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 0.9f, lbl_80563830, 1.0f);
-        DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 0.9f, lbl_80563830, 1.0f);
+        DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 0.9f, 0.0f, 1.0f);
+        DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 0.9f, 0.0f, 1.0f);
         if (!lineState.keep) {
             p = lineState.brk + 1;
         } else {
@@ -406,17 +513,14 @@ inline void MemCardDialogBg::ShowMsg(const McMsg* m) {
     DrawDialog(this, m, p, n, y, frac);
 }
 
-/* Helper name unproven */
-static inline void OpenDialog(MemCardDialogMgr* self) {
-    self->open = 1;
-    self->layout = ResourceExists("mc_dialog.lyt");
-    if (!self->layout) {
-        self->bg.Open();
+inline void MemCardDialogMgr::Open(void) {
+    open = 1;
+    layout = ResourceExists("mc_dialog.lyt");
+    if (!layout) {
+        bg.Open();
     }
-    self->bgShown = 1;
+    bgShown = 1;
 }
-
-inline void MemCardDialogMgr::Open(void) { OpenDialog(this); }
 
 inline void MemCardDialogMgr::Close(void) {
     open = 0;
@@ -426,42 +530,11 @@ inline void MemCardDialogMgr::Close(void) {
     PlayUISound(4);
 }
 
-extern UnkStatic123s lbl_80498890;
 extern "C" void fn_80216CA8(void);
 extern const char lbl_8055BAC0[8];  // ""
 extern "C" inline void SetupMemCardMenuItems(void);
 
-// Runs a memory card choice dialog (up to four options) on the layout, or on the plain background.
-/* Helper name unproven */
-static inline const char* FirstDialogItem(void) { return "__first"; }
-/* Helper name unproven */
-static inline const char* DialogTitle(void) { return "#title"; }
-/* Helper name unproven */
-static inline const char* DialogMessage(void) { return "#msg"; }
-
-/* Helper name unproven */
-static inline const char* DefaultDialogLayout(void) { return "mc_dialog.lyt"; }
-/* Helper name unproven */
-static inline const char* DialogOption1(void) { return "#option_1"; }
-/* Helper name unproven */
-static inline const char* DialogOption2(void) { return "#option_2"; }
-/* Helper name unproven */
-static inline const char* DialogOption3(void) { return "#option_3"; }
-/* Helper name unproven */
-static inline const char* DialogOption4(void) { return "#option_4"; }
-
-extern const MenuDesc lbl_802FA350;  // "mc_dialog.lyt"
-extern UnkStatic123s lbl_80498890;  // menu end tag (menusel.cpp)
-
-extern "C" {
-void fn_80216CA8(void);
-int CheckMemCardRetries(void);
-}
-
 // Shows a memory card message with its progress bar (on the plain background without the layout).
-/* Helper name unproven */
-static inline const char* DialogProgressName(void) { return "progress"; }
-
 inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
     if (!layout) {
         bg.ShowMsg(m);
@@ -469,9 +542,9 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
     }
     MemBar bar(m->frac);
     MenuItem items[] = {
-        MenuItem(DialogTitle(), m->title, CaptionContext(strlen(m->title))),
-        MenuItem(DialogMessage(), m->text, CaptionContext(strlen(m->text))),
-        MenuItem(DialogProgressName(), 5, &bar, 0, 0),
+        MenuItem("#title", m->title, CaptionContext(strlen(m->title))),
+        MenuItem("#msg", m->text, CaptionContext(strlen(m->text))),
+        MenuItem("progress", 5, &bar, 0, 0),
         MenuItem(lbl_80498890),
     };
     retries = 0;
@@ -480,6 +553,8 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
     fn_80216CA8();
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
+
+// Runs a memory card choice dialog (up to four options) on the layout, or on the plain background.
 
 // cfg is a pointer to const (retail loads through it float above the stores to this->cfg and the choice copies).
 inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
@@ -501,22 +576,22 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
         state.alt = 0;
     }
     MenuItem items[] = {
-        MenuItem(FirstDialogItem(), 5, &state, 0, 0),
+        MenuItem("__first", 5, &state, 0, 0),
         MenuItem(lbl_8055BAC0, 8, (const void*)SetupMemCardMenuItems, 0, 0),
-        MenuItem(DialogTitle(), cfg->title, CaptionContext(strlen(cfg->title))),
-        MenuItem(DialogMessage(), cfg->text, CaptionContext(strlen(cfg->text))),
-        MenuItem(DialogOption1(), 0, 0, (int)choices[0].text, 0),
-        MenuItem(DialogOption1(), choices[0].title),
-        MenuItem(DialogOption2(), 0, 0, (int)choices[1].text, 0),
-        MenuItem(DialogOption2(), choices[1].title),
-        MenuItem(DialogOption3(), 0, 0, (int)choices[2].text, 0),
-        MenuItem(DialogOption3(), choices[2].title),
-        MenuItem(DialogOption4(), 0, 0, (int)choices[3].text, 0),
-        MenuItem(DialogOption4(), choices[3].title),
+        MenuItem("#title", cfg->title, CaptionContext(strlen(cfg->title))),
+        MenuItem("#msg", cfg->text, CaptionContext(strlen(cfg->text))),
+        MenuItem("#option_1", 0, 0, (int)choices[0].text, 0),
+        MenuItem("#option_1", choices[0].title),
+        MenuItem("#option_2", 0, 0, (int)choices[1].text, 0),
+        MenuItem("#option_2", choices[1].title),
+        MenuItem("#option_3", 0, 0, (int)choices[2].text, 0),
+        MenuItem("#option_3", choices[2].title),
+        MenuItem("#option_4", 0, 0, (int)choices[3].text, 0),
+        MenuItem("#option_4", choices[3].title),
         MenuItem(lbl_80498890),
     };
     MenuDesc desc = {0, 0, (int (*)(int*))RunMemCardMenuCheck, 0, 0};
-    desc.layout = cfg->layout ? cfg->layout : DefaultDialogLayout();
+    desc.layout = cfg->layout ? cfg->layout : "mc_dialog.lyt";
     desc.items = items;
     fn_80216CA8();
     if (cfg->layout) {
@@ -610,22 +685,20 @@ inline void MemBar::Draw(void) {
         sy = (sy + 0.5f * fh) - 0.5f * ah;
         f32 fill = total * frac;
         if (fill < lw) {
-            DrawCroppedPicture(art, 3, sx, sy, fill, ah, lbl_80563830, lbl_80563830, fill / lw, 1.0f, -1);
+            DrawCroppedPicture(art, 3, sx, sy, fill, ah, 0.0f, 0.0f, fill / lw, 1.0f, -1);
         } else if (fill < lw + mid) {
-            DrawArtPictureAtPosition(art, 3, sx, sy, lbl_80563830);
-            DrawCroppedPicture(art, 4, sx + lw, sy, fill - lw, ah, lbl_80563830, lbl_80563830, (fill - lw) / mid, 1.0f, -1);
+            DrawArtPictureAtPosition(art, 3, sx, sy, 0.0f);
+            DrawCroppedPicture(art, 4, sx + lw, sy, fill - lw, ah, 0.0f, 0.0f, (fill - lw) / mid, 1.0f, -1);
         } else {
-            DrawArtPictureAtPosition(art, 3, sx, sy, lbl_80563830);
-            DrawArtPictureRect(art, sx + lw, sy, lbl_80563830, mid, ah, 4, -1);
-            DrawCroppedPicture(art, 5, mid + (sx + lw), sy, (fill - lw) - mid, ah, lbl_80563830, lbl_80563830, ((fill - lw) - mid) / rw, 1.0f,
+            DrawArtPictureAtPosition(art, 3, sx, sy, 0.0f);
+            DrawArtPictureRect(art, sx + lw, sy, 0.0f, mid, ah, 4, -1);
+            DrawCroppedPicture(art, 5, mid + (sx + lw), sy, (fill - lw) - mid, ah, 0.0f, 0.0f, ((fill - lw) - mid) / rw, 1.0f,
                         -1);
         }
-        DrawArtPictureAtPosition(art, 0, sx, sy, lbl_80563830);
-        DrawArtPictureRect(art, sx + lw, sy, lbl_80563830, mid, ah, 1, -1);
-        DrawArtPictureAtPosition(art, 2, mid + (sx + lw), sy, lbl_80563830);
+        DrawArtPictureAtPosition(art, 0, sx, sy, 0.0f);
+        DrawArtPictureRect(art, sx + lw, sy, 0.0f, mid, ah, 1, -1);
+        DrawArtPictureAtPosition(art, 2, mid + (sx + lw), sy, 0.0f);
     } else {
-        DrawColoredQuad(-1, sx, sy, sx + fw * frac, sy - fh, lbl_80563830);
+        DrawColoredQuad(-1, sx, sy, sx + fw * frac, sy - fh, 0.0f);
     }
 }
-
-const f32 lbl_80563830 = 0.0f;  // the dialog fade start (declared in mcdialog.h; menusel reads it too)
