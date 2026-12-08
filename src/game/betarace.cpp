@@ -2686,9 +2686,6 @@ inline void BetaMaster::vfF8(void) {
     coins.obj = fn_80145E70("bonanza.val");
 }
 
-// The original recomputes the two string addresses inside the 9-iteration loop;
-// loop-invariant motion was off for this function (see KC_to_TC_Setup_LICM_negatives_2026-11-04.md).
-#pragma opt_loop_invariants off
 inline void FinishAnimation::Setup(void) {
     bool multi = fn_80179650() > 1;
     int ws = fn_802C9A58();
@@ -2744,8 +2741,8 @@ inline void FinishAnimation::Setup(void) {
     grade2.Set(GetGradeDisplayName(2));
     title.Set("3rd Bonus");
     for (i = 0; i < 9; i++) {
-        stuntLabel[i].Set("BIG AIR!!!11");
-        stuntValue[i].Set("33");
+        SafeStrCopy(stuntLabel[i].s, "BIG AIR!!!11", sizeof(stuntLabel[i].s));
+        SafeStrCopy(stuntValue[i].s, "33", sizeof(stuntValue[i].s));
     }
     x23C = fn_80204CF0() + 1;
     animArg = anim->Add("a_beta_finish.val", (int)table);
@@ -2753,7 +2750,6 @@ inline void FinishAnimation::Setup(void) {
     noBonusSnd = fn_80207848("pr_score_nobonus.sfx", 1);
     transitionSnd = fn_80207848("pr_transition.sfx", 1);
 }
-#pragma opt_loop_invariants reset
 
 template <typename T, int N>
 T* FixedList<T, N>::Add(const T& v) {
