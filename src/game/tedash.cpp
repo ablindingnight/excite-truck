@@ -3,6 +3,7 @@
 // and scales, dumping the world model, and the stats columns other units register. Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/menu.h"
 #include "game/buildquery.h"
 #include "game/ilayout.h"
@@ -475,32 +476,12 @@ void DrawTedashText(TextElem* e, const char* fmt, ...) {
             e->color = 0xFFFFFFFF;
         }
     } else if (CheckTextElementHover(e, buf)) {
-        {
-            const char* src = e->name;
-            int left = 0x20;
-            char* dst = c->hover;
-            while ((*dst++ = *src++) != 0) {
-                if (--left <= 0) {
-                    dst[-1] = 0;
-                    break;
-                }
-            }
-        }
+        SafeStrCopy(c->hover, e->name, sizeof(c->hover));
         e->color = 0xFFFFFFFF;
         RunTedashCommand(e);
         if (gTedashCursor.s.op == 0) {
             ProcessCommandElement(e);
-            {
-                const char* src = e->name;
-                int left = 0x20;
-                char* dst = gTedashCursor.clicked;
-                while ((*dst++ = *src++) != 0) {
-                    if (--left <= 0) {
-                        dst[-1] = 0;
-                        break;
-                    }
-                }
-            }
+            SafeStrCopy(gTedashCursor.clicked, e->name, sizeof(gTedashCursor.clicked));
             gTedashCursor.prev = gTedashCursor.s;
         }
     }
