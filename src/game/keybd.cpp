@@ -116,13 +116,11 @@ int fn_802E499C(const u16* seq) {
         p++;
     }
     p = &lbl_804FC418[0x20 - n];
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++, seq++, p++) {
         u16 c = *seq;
         if (*p != c && c != 0xFFFF) {
             return 0;
         }
-        seq++;
-        p++;
     }
     return 1;
 }
