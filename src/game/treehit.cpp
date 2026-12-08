@@ -215,8 +215,8 @@ TreeHit lbl_8055FB40;
 extern "C" {
 
 TreeClass* FindTreeClassById(int id) {
-    TreeClass* c = lbl_804C0810;
-    for (int i = 0; i < lbl_8055FB28; i++, c++) {
+    for (int i = 0; i < lbl_8055FB28; i++) {
+        TreeClass* c = &lbl_804C0810[i];
         if (id >= c->first && id <= c->last) {
             return c;
         }
@@ -253,7 +253,7 @@ void InitializeTreeHitSystem(void) {
     AddRaceListener(&lbl_8055FB40);
     for (int i = 0; i < 16; i++) {
         memset(&lbl_804C0810[i], 0, sizeof(TreeClass));
-        SafeStrCopy(lbl_804C0810[i].name, "???INVALID???", 0x20);
+        SafeStrCopy(lbl_804C0810[i].name, "???INVALID???", sizeof(lbl_804C0810[i].name));
     }
     for (int i = 0; i < 8; i++) {
         memset(&lbl_804C0E10[i], 0, sizeof(Shake));
@@ -266,8 +266,8 @@ void InitializeTreeHitSystem(void) {
 void CleanUpTreeData(void) {
     RemoveCarListener(&lbl_8055FB40);
     fn_801D0824(&lbl_8055FB40);
-    TreeClass* c = lbl_804C0810;
-    for (int i = 0; i < lbl_8055FB28; c++, i++) {
+    for (int i = 0; i < lbl_8055FB28; i++) {
+        TreeClass* c = &lbl_804C0810[i];
         if (c->drops) {
             delete[] c->drops;
         }
@@ -282,13 +282,13 @@ int InitializeTreeClass(ValueNode* cfg) {
     int n = lbl_8055FB28;
     TreeClass* c = &lbl_804C0810[n];
     c->first = -1;
-    lbl_8055FB28 = n + 1;
+    lbl_8055FB28++;
     c->wobble = 1;
     c->cfg = cfg;
     for (u32 i = 0; i < 8; i++) {
         if (cfg) {
             char key[0x20];
-            fn_801345D8(key, 0x20, "efx_event_id%d", i + 1);
+            fn_801345D8(key, sizeof(key), "efx_event_id%d", i + 1);
             c->events[i] = cfg->GetInt(key, -1);
         } else {
             c->events[i] = -1;
@@ -316,11 +316,9 @@ void InitializeTreeObstacles(void) {
     int n;
     const char* model;
     ValueNode* d;
-    int j;
-    const char* name;
 
-    c = lbl_804C0810;
-    for (i = 0; i < lbl_8055FB28; c++, i++) {
+    for (i = 0; i < lbl_8055FB28; i++) {
+        c = &lbl_804C0810[i];
         c->wobble = !c->cfg->GetBool("no_wobble", 0);
         d = c->cfg->FindChild("drop_model");
         if (d) {
@@ -330,10 +328,10 @@ void InitializeTreeObstacles(void) {
             c->maxDrops = n;
             c->nDrops = 0;
             c->drops = new ("tc_obst") TreeObj*[c->maxDrops];
-            memset(c->drops, 0, c->maxDrops * 4);
-            name = c->cfg->GetValue("name");
-            SafeStrCopy(c->name, name, 0x20);
-            for (j = 0; j < n; j++) {
+            memset(c->drops, 0, c->maxDrops * sizeof(TreeObj*));
+            const char* name = c->cfg->GetValue("name");
+            SafeStrCopy(c->name, name, sizeof(c->name));
+            for (int j = 0; j < n; j++) {
                 RMtx m;
                 m.rot.x.x = 1.0f;
                 m.rot.x.y = 0.0f;
@@ -356,15 +354,15 @@ void InitializeTreeObstacles(void) {
 
 void UpdateTreeShakeAnimations(f32 time) {
     lbl_8055FB38 = time;
-    Shake* s = lbl_804C0E10;
-    for (int i = 0; i < 8; i++, s++) {
+    for (int i = 0; i < 8; i++) {
+        Shake* s = &lbl_804C0E10[i];
         if (s->tree) {
             f32 t = lbl_8055FB38 - s->start;
             if (t >= -0.01f && t < 2.0f) {
                 RMtx m = s->mtx;
                 RMat33 r;
                 RVec3 a;
-                f32 w = (f32)sin(9.0f * ((t > 0.0f) ? t : 0.0f));
+                f32 w = (f32)sin(9.0f * MAX(t, 0.0f));
                 f32 k = (1.0f - t / 2.0f) * (0.17453292f * w);
                 a.x = s->axis.x * k;
                 a.y = s->axis.y * k;
@@ -403,7 +401,7 @@ static inline int ObjId(TreeObj* o) {
 void fn_802C1A0C(TreeObj* o, int car) {
     Shake* s = lbl_804C0E10;
     for (int i = 0; i < 8; i++, s++) {
-        int id = o->Handle() - (u8*)lbl_8055CFA0;
+        int id = ObjId(o);
         if (s->tree && s->index == id) {
             fn_802C1180(s);
         }
