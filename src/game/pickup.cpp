@@ -322,11 +322,9 @@ struct RainbowTable {
 };
 
 
-static inline V2 Lerp2(const V2& a, const V2& b, f32 t) {
-    V2 r;
-    r.y = a.y + t * (b.y - a.y);
-    r.x = a.x + t * (b.x - a.x);
-    return r;
+/* Helper name unproven */
+static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
+    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
 }
 
 /* Helper name unproven: lerp of two points given as components. */
@@ -334,18 +332,6 @@ static inline V2 LerpC(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
     V2 r;
     r.y = ay + t * (by - ay);
     r.x = ax + t * (bx - ax);
-    return r;
-}
-
-/* Helper name unproven: lerp of two points given as components, y then x into locals. */
-static inline V2 LerpCL(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
-    V2 r;
-    f32 x;
-    f32 y;
-    y = ay + t * (by - ay);
-    x = ax + t * (bx - ax);
-    r.x = x;
-    r.y = y;
     return r;
 }
 
@@ -358,9 +344,7 @@ static inline f32 DistC(f32 ax, f32 ay, f32 bx, f32 by) {
 }
 
 static inline f32 Dist(const BoundPt* a, const BoundPt* b) {
-    V2 d;
-    d.y = b->y - a->y;
-    d.x = b->x - a->x;
+    V2C d(b->x - a->x, b->y - a->y);
     return sqrt(d.x * d.x + d.y * d.y);
 }
 
@@ -893,8 +877,8 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
         f32 l;
         int ny;
         int j;
-        V2 pa = LerpC(b->pts[i0].x, b->pts[(a + 1) % 4].x, b->pts[i0].y, b->pts[(a + 1) % 4].y, t);
-        V2 pb = LerpCL(b->pts[(a + 3) % 4].x, b->pts[i2].x, b->pts[(a + 3) % 4].y, b->pts[i2].y, t);
+        V2 pa = LerpV2(b->pts[i0], b->pts[(a + 1) % 4], t);
+        V2 pb = LerpV2(b->pts[(a + 3) % 4], b->pts[i2], t);
         l = DistC(pb.x, pb.y, pa.x, pa.y);
         ny = 1;
         {
