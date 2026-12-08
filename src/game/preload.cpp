@@ -30,13 +30,11 @@ extern "C" {
 
 void fn_802C29A0(void) {
     int total = 0;
-    ListNode* p;
-    ListNode* q;
-    for (p = lbl_8055FB80; p; p = p->next) {
+    for (ListNode* p = lbl_8055FB80; p; p = p->next) {
         total += ((Preloader*)p)->Size();
     }
     fn_802BAD9C(total);
-    for (q = lbl_8055FB80; q; q = q->next) {
+    for (ListNode* q = lbl_8055FB80; q; q = q->next) {
         ((Preloader*)q)->Load();
     }
     lbl_8055FB84 = 1;
