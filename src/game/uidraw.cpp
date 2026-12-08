@@ -417,14 +417,12 @@ f32 GetUIPulse(int real) {
 void fn_80230F6C(u32* color) { *color = 0xFFFFCA44; }
 
 
-static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
-
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
     f32 p = GetUIPulse(real);
-    int a = (int)Lerp(255.0f, 0.0f, Ramp(p, 0.0f, 0.25f));
+    int a = (int)LerpRange(0.0f, 0.25f, 255.0f, 0.0f, p);
     a = (a > 0) ? a : 0;
     *alpha = (a < 255) ? a : 255;
-    *grow = Lerp(0.0f, 0.4f, Ramp(p, 0.0f, 0.25f));
+    *grow = LerpRange(0.0f, 0.25f, 0.0f, 0.4f, p);
     fn_80230F6C(color);
 }
 
@@ -480,11 +478,9 @@ char* FormatNumberWithCommas(char* buf, int size, u32 value) {
     for (int i = 0; i < digits; i++) {
         max *= 10;
     }
-    u32 lim = max - 1;
-    lim = MIN(value, lim);
+    value = MIN(value, max - 1);
     char* p = buf + size;
     *--p = 0;
-    value = lim;
     int group = 4;
     --p;
     do {
