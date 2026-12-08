@@ -378,7 +378,7 @@ void fn_8020095C(u8* p) {
         fn_801E323C(((DriverModel*)p)->hand);
         fn_801C1C7C(((DriverModel*)p)->sys);
         fn_801E598C(((DriverModel*)p)->skel);
-        mrModelUnload(PTR(p, 0x8));
+        mrModelUnload((u8*)((DriverModel*)p)->model);
         operator delete(p);
     }
 }
