@@ -1632,14 +1632,16 @@ int ClosestApproachOfLines(const f32* p0, const f32* d0, const f32* p1, const f3
 // Tube p against tube q: closest points of the two axes (parameters clamped to the half lengths when
 // `clamp`, else out-of-range is a miss); overlapping radii report one contact at the midpoint.
 
-// Complete actual midpoint; original operation boundary and name unproven.
-static inline void BuildTubeContactPoint(RVec3& out, const RVec3& a, const RVec3& b) {
-    f32 x = a.x + b.x;
-    f32 y = a.y + b.y;
-    f32 z = a.z + b.z;
-    out.x = x / 2.0f;
-    out.y = y / 2.0f;
-    out.z = z / 2.0f;
+// Helper name unproven.
+static inline RVec3 Midpoint(const RVec3& a, const RVec3& b) {
+    RVec3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    r.x /= 2.0f;
+    r.y /= 2.0f;
+    r.z /= 2.0f;
+    return r;
 }
 
 int CollideTubes(u8* p, u8* q, int clamp, u8* who) {
@@ -1655,8 +1657,6 @@ int CollideTubes(u8* p, u8* q, int clamp, u8* who) {
     RVec3 mid;
     RVec3 w;
     RVec3 diff;
-    RVec3 at;
-    RVec3 nrm;
     f32 s;
     f32 t;
     ca = ((CollShape*)p)->frame->pos;
@@ -1738,7 +1738,8 @@ int CollideTubes(u8* p, u8* q, int clamp, u8* who) {
     if (pen < 0.0f) {
         return 0;
     }
-    BuildTubeContactPoint(at, pa, pb);
+    RVec3 at = Midpoint(pa, pb);
+    RVec3 nrm;
     SphScale(&nrm.x, &diff.x, -1.0f / dist);
     DispatchSphereContact(who ? who : p, q, (const RVec3*)&at.x, &nrm, 0, 0, pen, 0.0f, 0.0f);
     return 1;
