@@ -51,9 +51,8 @@ void fn_8023660C(void) {
 
 void fn_80236674(void) {
     if (!lbl_8055F0A0) {
-        s32 now;
         CheckTimePrecisionReset();
-        now = fn_802E2C20();
+        s32 now = fn_802E2C20();
         if (fn_802ECC10()) {
             lbl_8055F094 += now - lbl_8055F09C;
         }
