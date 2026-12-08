@@ -1118,22 +1118,16 @@ void RestoreDamageState(u8* p, const u8* q) {
     ((CarBody*)p)->f2694 = h;
     ((CarBody*)p)->f2698 = ((CarState*)q)->duration;
     ((CarBody*)p)->a268C = ((CarState*)q)->x298;
-    const u8* o = q;
-    u8* d = p;
     const f32 dentSpan = 1.016f;
-    for (int i = 0; i < ((CarBody*)p)->f5F8; o += 4, i++, d += 0xC) {
-        F32(d, 0x5FC) = UnpackDent(o[0], dentSpan, 0.0f, 255.0f);
-        F32(d, 0x600) = UnpackDent(o[1], dentSpan, 0.0f, 255.0f);
-        f32 z = UnpackDent(o[2], dentSpan, 0.0f, 255.0f);
-        F32(d, 0x604) = z;
-        F32(d, 0xD94) = F32(d, 0x5FC);
-        F32(d, 0xD98) = F32(d, 0x600);
-        F32(d, 0xD9C) = z;
+    for (int i = 0; i < ((CarBody*)p)->f5F8; i++) {
+        ((CarBody*)p)->goal[i].x = UnpackDent(((CarState*)q)->col.c[i][0], dentSpan, 0.0f, 255.0f);
+        ((CarBody*)p)->goal[i].y = UnpackDent(((CarState*)q)->col.c[i][1], dentSpan, 0.0f, 255.0f);
+        ((CarBody*)p)->goal[i].z = UnpackDent(((CarState*)q)->col.c[i][2], dentSpan, 0.0f, 255.0f);
+        ((CarBody*)p)->ease[i] = ((CarBody*)p)->goal[i];
     }
-    u8* s = p;
-    for (int i = 0; i < 17; i++, s += 0x80) {
-        S32(s, 0x15A8) = ((CarState*)q)->flags.f[i];
-        U8(s, 0x15A4) = 0;
+    for (int i = 0; i < 17; i++) {
+        ((CarBody*)p)->joints[i].state = ((CarState*)q)->flags.f[i];
+        ((CarBody*)p)->joints[i].valid = 0;
     }
     ((CarBody*)p)->f1E3C = ((CarState*)q)->x29C;
 }
@@ -1147,12 +1141,10 @@ void SaveDamageState(u8* p, u8* q) {
     ((CarState*)q)->time = ((CarBody*)p)->f2690;
     ((CarState*)q)->duration = ((CarBody*)p)->f2698;
     ((CarState*)q)->x298 = ((CarBody*)p)->a268C;
-    u8* d = p;
-    u8* o = q;
-    for (int i = 0; i < ((CarBody*)p)->f5F8; d += 0xC, i++, o += 4) {
-        o[0] = PackDent(F32(d, 0x5FC));
-        o[1] = PackDent(F32(d, 0x600));
-        o[2] = PackDent(F32(d, 0x604));
+    for (int i = 0; i < ((CarBody*)p)->f5F8; i++) {
+        ((CarState*)q)->col.c[i][0] = PackDent(((CarBody*)p)->goal[i].x);
+        ((CarState*)q)->col.c[i][1] = PackDent(((CarBody*)p)->goal[i].y);
+        ((CarState*)q)->col.c[i][2] = PackDent(((CarBody*)p)->goal[i].z);
     }
     ((CarState*)q)->flags.f[0] = ((CarBody*)p)->joints[0].state;
     ((CarState*)q)->flags.f[1] = ((CarBody*)p)->joints[1].state;
