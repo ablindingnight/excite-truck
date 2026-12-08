@@ -29,6 +29,7 @@
 #include "game/plainvec.h"
 #include "macros.h"
 #include "game/mathutil.h"
+#include "game/byteswap.h"
 
 // GXColor: the SDK's.
 
@@ -1194,27 +1195,6 @@ void SetCullMode(int mode) {
 // Writes one screenshot tile (x, y in the full w x h image); empty in this build.
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h) {}
 
-static inline u8 TgaHeader(u8* hdr) {
-    u8 t;
-    hdr[0] = 0;
-    hdr[1] = 0;
-    hdr[2] = 2;
-    hdr[0x10] = 0x18;
-    hdr[0x11] = 0;
-    t = hdr[8];
-    return t;
-}
-
-static inline u8 TgaSwapDims(u8* hdr, u8 t) {
-    hdr[8] = hdr[9];
-    hdr[9] = t;
-    t = hdr[10];
-    hdr[10] = hdr[11];
-    hdr[11] = t;
-    t = hdr[12];
-    return t;
-}
-
 void WriteTgaHeader(s32 fd, int w, int h) {
     u8 hdr[0x12];
     memset(hdr, 0, sizeof(hdr));
@@ -1222,14 +1202,15 @@ void WriteTgaHeader(s32 fd, int w, int h) {
     *(u16*)(hdr + 10) = 0;
     *(u16*)(hdr + 12) = w;
     *(u16*)(hdr + 14) = h;
-    u8 t;
-    t = TgaHeader(hdr);
-    t = TgaSwapDims(hdr, t);
-    hdr[12] = hdr[13];
-    hdr[13] = t;
-    t = hdr[14];
-    hdr[14] = hdr[15];
-    hdr[15] = t;
+    hdr[0] = 0;
+    hdr[1] = 0;
+    hdr[2] = 2;
+    hdr[0x10] = 0x18;
+    hdr[0x11] = 0;
+    SwapHalfB(hdr + 8);
+    SwapHalfB(hdr + 10);
+    SwapHalfB(hdr + 12);
+    SwapHalfB(hdr + 14);
     WriteFileData(fd, hdr, 0x12);
 }
 
