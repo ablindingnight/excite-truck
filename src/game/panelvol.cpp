@@ -366,18 +366,9 @@ const RVec3* fn_801BF754(RigidBody* car) { return (const RVec3*)((u8*)car + 0x12
 
 // out = a relative to b: a's basis times b's transposed basis, and a's position in b's frame.
 void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
-    Mat3 t = *(const Mat3*)&b->rot;
-    f32 s;
-    s = t.m[0][1];
-    t.m[0][1] = t.m[1][0];
-    t.m[1][0] = s;
-    s = t.m[0][2];
-    t.m[0][2] = t.m[2][0];
-    t.m[2][0] = s;
-    s = t.m[1][2];
-    t.m[1][2] = t.m[2][1];
-    t.m[2][1] = s;
-    const Mat3* tp = &t;
+    RMat33 t = b->rot;
+    t.Transpose();
+    const Mat3* tp = (const Mat3*)&t;
     MulM((Mat3*)&out->rot, (const Mat3*)&a->rot, tp);
     RVec3* op = &out->pos;
     op->x = a->pos.x - b->pos.x;
