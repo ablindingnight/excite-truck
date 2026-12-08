@@ -658,11 +658,6 @@ void ResetRaceCarState(u8* p) {
 }
 
 // DVec: valvec3.h's ValVec3.
-// The car's spring goals, one per body point.
-struct DentCar {
-    u8 pad0[0x5FC];
-    DentVec goal[1];  // offset 0x5FC
-};
 
 // A vector as the collision code passes it around (copied word by word).
 struct AVec {
@@ -730,8 +725,8 @@ static inline int HitCorner(const AVec* at) {
 // raises the car's impairment.
 
 // Breaks part t off at the centre of its bone box (helper name unproven).
-static inline void BreakAtBox(u8* p, DamagePart* t) {
-    ValVec3* lo = &((CarBody*)p)->layout->bounds[t->bit].min;
+static inline void BreakAtBox(CarBody* p, DamagePart* t) {
+    ValVec3* lo = &p->layout->bounds[t->bit].min;
     ValVec3* hi = lo + 1;
     ValVec3 c;
     c.x = lo->x + (lo + 1)->x;
@@ -740,7 +735,7 @@ static inline void BreakAtBox(u8* p, DamagePart* t) {
     c.x *= -0.5f;
     c.y *= -0.5f;
     c.z *= -0.5f;
-    ShedPanel(p, 1 << t->bit, &c, lo, lo + 1, t->x34, (u8*)t + 0x38);
+    ShedPanel((u8*)p, 1 << t->bit, &c, lo, lo + 1, t->x34, (u8*)t + 0x38);
 }
 
 // Pushes every dent goal near c0 back along nd by up to `moved` (helper name unproven).
@@ -880,7 +875,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     for (int i = 1; i < ((CarBody*)p)->f5F8; i++) {
         DentNode* d = (DentNode*)(((u8*&)((CarBody*)p)->layout) + 4) + i;
         if (!d->fixed) {
-            DmgAddScaled(&cand, &d->pos, &((DentCar*)p)->goal[i], 1.8f);
+            DmgAddScaled(&cand, &d->pos, &((CarBody*)p)->goal[i], 1.8f);
             f32 dd = PSVECSquareDistance(&cand, (const Vec*)da.v);
             if (dd < 2.25f && dd < bestD) {
                 best = d;
@@ -945,7 +940,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                         sl->valid = 0;
                     }
                     if (sl->state == 3) {
-                        BreakAtBox(p, t);
+                        BreakAtBox((CarBody*)p, t);
                     }
                 }
             }
@@ -967,7 +962,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                     if (idx >= 2 && idx <= 7) {
                         DentPoint* q = (DentPoint*)((u8*&)((CarBody*)p)->layout) + *(u8*)(p + 0x1E2C + idx);
                         ToWorld(&msg.pos, (EVec*)&q->pos, (DFrame*)&((CarBody*)p)->mtx);
-                        ((RigidBody*)p)->VelAt((RVec3*)&msg.vel, (RVec3*)&msg.pos);
+                        ((CarBody*)p)->VelAt((RVec3*)&msg.vel, (RVec3*)&msg.pos);
                         msg.car = *(s16*)&((CarBody*)p)->hint;
                         fn_801796CC(7, &msg, sizeof(GlassMsg));
                     }
@@ -1195,7 +1190,7 @@ void DetachWheelFromCar(u8* p, int i) {
     m.pos = *(WVec3*)w->contact;
     TAddS(&m.pos, &m.pos, &m.rot.row1, 0.3f);
     WVec3 vel;
-    ((RigidBody*)p)->VelAt((RVec3*)&vel, (RVec3*)&m.pos);
+    ((CarBody*)p)->VelAt((RVec3*)&vel, (RVec3*)&m.pos);
     f32 s = w->load;
     if ((f32)__fabs(s) < 5.0f) {
         s = s < 0.0f ? -5.0f : 5.0f;
