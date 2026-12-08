@@ -74,10 +74,7 @@ UMatList lbl_804BE4AC;
 extern "C" {
 
 s32 fn_802B539C(const char* name) {
-    int ok = 0;
-    if (name && fn_8012C33C(name)) {
-        ok = 1;
-    }
+    int ok = name && fn_8012C33C(name);
     if (ok) {
         return fn_802CAC28(name, 0);
     }
@@ -103,9 +100,8 @@ void LoadMaterialTable(const char* name) {
     ValueTable* t = fn_802B561C(fn_80131810, name);
     if (t) {
         ValueNode* n;
-        int i;
         *lbl_804BE454.Next() = t;
-        for (i = 0; (n = t->GetChild(i)) != 0; i++) {
+        for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (IsIncludeDirective(n)) {
                 LoadMaterialTable(n->GetValue("name"));
             } else if (IsGlobalParametersNode(n) && !lbl_8055F9E8) {
@@ -120,30 +116,24 @@ void LoadMaterialTable(const char* name) {
 ValueTable* fn_802B561C(TableLoader f, const char* name) { return f(name); }
 
 void fn_802B562C(UMat* m, ValueNode* n) {
-    const char* def;
-    const char* sky;
-    void* model;
-    int k;
     m->name = n->GetValue("name");
     CreateGMaterial(n, n->FindChild("ground_tex_params"));
     fn_802B224C(n);
     m->x4 = fn_802B1138(m->name);
     m->x8 = FindSetPlacerByName(m->name);
-    def = n->GetString("road_tex", "");
-    for (k = 0; k < 4; k++) {
+    const char* def = n->GetString("road_tex", "");
+    for (int k = 0; k < 4; k++) {
         char key[32];
         fn_801345D8(key, sizeof(key), "road_tex%d", k + 1);
         m->road[k].name = n->GetString(key, def);
         m->road[k].tex = fn_802B110C(fn_802B539C, m->road[k].name);
     }
-    {
-        const char* skyName = n->GetString("sky_model", 0);
-        void* mdl = skyName ? fn_802B2C34(fn_802C6B44, skyName) : 0;
-        if (mdl) {
-            m->sky = fn_802C6DC4(skyName, mdl, 0, 0);
-        } else {
-            m->sky = -1;
-        }
+    const char* sky = n->GetString("sky_model", 0);
+    void* model = sky ? fn_802B2C34(fn_802C6B44, sky) : 0;
+    if (model) {
+        m->sky = fn_802C6DC4(sky, model, 0, 0);
+    } else {
+        m->sky = -1;
     }
 }
 
@@ -156,7 +146,6 @@ void fn_802B57B8(void) {
     }
 }
 
-// Every function matches (2026-11-14 audit) and the unit is linked from source (11c2690f6).
 void fn_802B5808(void) {
     {
         int i;
@@ -174,11 +163,8 @@ void fn_802B5808(void) {
             }
         }
     }
-    {
-        int i;
-        for (i = 0; i < lbl_804BE454.count; i++) {
-            fn_80131818(lbl_804BE454.data[i]);
-        }
+    for (int i = 0; i < lbl_804BE454.count; i++) {
+        fn_80131818(lbl_804BE454.data[i]);
     }
     lbl_804BE454.count = 0;
     lbl_804BE4AC.count = 0;
@@ -186,12 +172,10 @@ void fn_802B5808(void) {
 }
 
 void fn_802B58E0(void) {
-    int i;
-    for (i = 0; i < lbl_804BE454.count; i++) {
+    for (int i = 0; i < lbl_804BE454.count; i++) {
         ValueTable* t = lbl_804BE454.data[i];
         ValueNode* n;
-        int j;
-        for (j = 0; (n = t->GetChild(j)) != 0; j++) {
+        for (int j = 0; (n = t->GetChild(j)) != 0; j++) {
             if (IsUnifiedMaterialSet(n)) {
                 fn_802B562C(lbl_804BE4AC.Next(), n);
             }
