@@ -500,12 +500,8 @@ extern void AddMemCardChunk(unsigned long, int, void *, unsigned long, void (*)(
 void IdentRegisterCallback(void (*cb)(int, int));  // ident.cpp
 extern "C" {
 void RegisterTrackMusicSaveData(void) {
-    long type;
-    char *buffer;
-    type = 0x546D7573;
-    buffer = gTrackMusicSaveData;
     memset(&gTrackMusicSaveData, 0, 0x6400);
-    AddMemCardChunk(type, 0, buffer, 0x6400, 0);
+    AddMemCardChunk('Tmus', 0, gTrackMusicSaveData, 0x6400, 0);
     IdentRegisterCallback(&fn_8020F6E0);
 }
  
@@ -566,7 +562,7 @@ long HasMp3Tracks(void) {
 }
 
 long fn_802104FC(void) {
-    return (gTrackMusicIndex + 1) == 0;
+    return gTrackMusicIndex == -1;
 }
 
  
@@ -935,7 +931,7 @@ long HandleTrackMusicKey(long arg0) {
         break;
     case 0x53: {
         long (*hook)(long) = (long (*)(long))lbl_8055EED8;
-        hook((arg0 - 0x58) == 0);
+        hook(arg0 == 0x58);
         fn_802100AC();
         break;
     }
@@ -1003,8 +999,6 @@ extern "C" void fn_802113D8(void) {
     long n;
     long q;
     long r;
-    long zero = 0;
-    long minusTwo = -2;
     EventInfo *object;
 
     if (fn_80265D64() == 0) {
@@ -1012,11 +1006,11 @@ extern "C" void fn_802113D8(void) {
     }
     SetPrimaryOnlyFlag();
     SetVolumeClamped(gTrackMusicVolumeHandle, 0.0f);
-    gTrackMusicSelection = minusTwo;
-    gTrackMusicPage = zero;
+    gTrackMusicSelection = -2;
+    gTrackMusicPage = 0;
     lbl_8055B65C = gTrackMusicIndex;
-    gTrackMusicDefaultAll = zero;
-    gTrackMusicRandomAll = zero;
+    gTrackMusicDefaultAll = 0;
+    gTrackMusicRandomAll = 0;
     object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
     mode = *(long *)fn_8020FAF0(object->GetString("name", "invalid_contest"));
     if (mode == 1) {
