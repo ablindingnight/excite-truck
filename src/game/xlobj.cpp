@@ -349,11 +349,11 @@ inline void FillA(Shadow* s, ValueNode* node, const ValMatrix* m) {
     Vec2 org;
     Vec2 along;
     Vec2 side;
-    along.SetXZ(*(const Vec3*)&m->basis.z);
+    along.SetXZ(m->basis.z);
     NormalizeVector(&along);
-    side.SetXZ(*(const Vec3*)&m->basis.x);
+    side.SetXZ(m->basis.x);
     NormalizeVector(&side);
-    org.SetXZ(*(const Vec3*)&m->origin);
+    org.SetXZ(m->origin);
     Vec2 size = PtV2(node->GetPoint("size"));
     ScaleVector2f(&along, &along, size.y);
     ScaleVector2f(&side, &side, size.y);
