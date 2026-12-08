@@ -326,7 +326,7 @@ public:
     char chassis[0x20]; // offset 0x60
     char name[0x40];    // offset 0x80
     s32 fC0;            // offset 0xC0
-    u8 padC4[0x4];
+    s32 icon;           // offset 0xC4, the star icon of an extreme car (-1 = none)
     CarIconTable* icons;    // offset 0xC8
     CarEntry* entries;  // offset 0xCC
     GarageList* list;   // offset 0xD0
@@ -598,7 +598,7 @@ static inline void ShowCar(u8* g, s32 sel) {
     } else {
         SafeStrCopy(((CarSlotList*)g)->name, v->display_name, 0x40);
     }
-    S32(g, 0xC4) = ((CarSlotList*)g)->list->IsExtreme(sel) ? 5 : -1;
+    ((CarSlotList*)g)->icon = ((CarSlotList*)g)->list->IsExtreme(sel) ? 5 : -1;
     *((CarSlotList*)g)->car = v->id;
     *((CarSlotList*)g)->color = v->unk9C;
     ((CarSlotList*)g)->panel->SetCar(v->chassis);
