@@ -8,6 +8,7 @@
 #include "game/mathutil.h"
 #include "game/faninfo.h"
 #include "game/idealline.h"
+#include "game/makeilpos.h"
 #include "game/v2.h"
 #include "game/vec3_init.h"
 #include "game/math_types.h"
@@ -457,8 +458,7 @@ struct TexEntry {
 
 
 ModuleTag lbl_8055FA60;
-static inline u32 XLWord(u32 v) { return v; }
-u32 lbl_8055FA68 = XLWord(0xFFFF0000);
+u32 lbl_8055FA68 = MakeILPos(0xFFFF, 0);
 s32 lbl_8055FA6C;  // triangles drawn
 s32 lbl_8055FA70;  // fans queued
 BufPool<u16*>* lbl_8055FA74;
