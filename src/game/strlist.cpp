@@ -16,11 +16,8 @@ void ClearStringFlags(char* list, int) {
 }
 
 void AppendStringToList(char* list0, int size0, const char* s) {
-    char* list;
-    int size;
-    int len;
-    list = list0;
-    size = size0;
+    char* list = list0;
+    int size = size0;
     while (*list != 0) {
         do {
             size--;
@@ -30,7 +27,7 @@ void AppendStringToList(char* list0, int size0, const char* s) {
     }
     if (size > 0) {
         SafeStrCopy(list, s, size);
-        len = strlen(list) + 1;
+        int len = strlen(list) + 1;
         size -= len;
         if (size >= 1) {
             list[len] = 0;
