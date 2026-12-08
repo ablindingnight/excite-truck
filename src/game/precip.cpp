@@ -221,10 +221,6 @@ DropSource lbl_804BCFB8[8];
 
 
 
-// Helper name unproven: the near*far term of the frustum quadratic.
-static inline f32 Term(f32 n, f32 f, f32 k) { return n * (f * k); }
-
-
 // The vector in the frame's axes (multiply by the transpose).
 static inline void MulT(const PlainValMatrix* m, const ValVec3* v, ValVec3* out) {
     if (out == v) {
@@ -726,9 +722,10 @@ void SnowSystem::Frustum(void) {
     fn_801E88B4(&x, &y, &w, &h, view);
     f32 t = tan(half);
     tanHalf = t;
+    f32 k = 0.0050000004f;
     f32 s = f + n;
     f32 b = -0.1f * s - 2.0f * f * n;
-    f32 c = Term(n, f, 0.0050000004f) - 0.05f * ((f32)w * (4.0f * n)) * (f - n) / (2.0f * t);
+    f32 c = n * (f * k) - 0.05f * ((f32)w * (4.0f * n)) * (f - n) / (2.0f * t);
     near = 0.3f + n;
     far = (-b + (f32)sqrt(Sq(b) - 4.0f * s * c)) / (2.0f * s);
 }
@@ -909,7 +906,7 @@ void RainSystem::Frustum(void) {
     tanHalf = t;
     f32 s = f + n;
     f32 b = -0.5f * s - 2.0f * f * n;
-    f32 c = Term(n, f, 0.125f) - 0.015f * ((f32)w * (4.0f * n)) * (f - n) / (2.0f * t);
+    f32 c = n * (f / 8.0f) - 0.015f * ((f32)w * (4.0f * n)) * (f - n) / (2.0f * t);
     near = 1.0f + n;
     far = (-b + (f32)sqrt(Sq(b) - 4.0f * s * c)) / (2.0f * s);
 }
