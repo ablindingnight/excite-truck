@@ -359,11 +359,10 @@ public:
 
 // One scrolling-texture model (0x10).
 
-static inline f32 Angle(f32 a) { return a; }
 
 ModuleTag lbl_8055EBF8;
 UnkStaticFFFF lbl_8055EC00;
-extern const f32 lbl_8055EC04 = Angle(0.7853982f);  // lowest sun elevation
+extern const f32 lbl_8055EC04 = DegToRad(45.0f);  // lowest sun elevation
 
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
