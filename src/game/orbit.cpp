@@ -299,8 +299,6 @@ static inline void ReadRoles(ValueNode* table) {
 }
 
 void fn_80165A30(ValueNode* table) {
-    int i;
-    ValueNode* n;
     lbl_8042FEB0.count = 0;
     ReadRoles(table);
 }
