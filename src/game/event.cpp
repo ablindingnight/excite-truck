@@ -24,8 +24,7 @@ extern "C" {
 void fn_801EEFC8(void) { memset(lbl_80488678, 0, sizeof(lbl_80488678)); }
 
 void RegisterEventHandler(EventHandler h, u8 type) {
-    int i;
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (lbl_80488678[type][i] == 0) {
             lbl_80488678[type][i] = h;
             return;
@@ -37,8 +36,7 @@ void EventUnInstallHandler(EventHandler h) {
     int found = 0;
     int t;
     for (t = 0; t < 18; t++) {
-        int i;
-        for (i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             if (lbl_80488678[t][i] == h) {
                 lbl_80488678[t][i] = 0;
                 found = 1;
@@ -54,17 +52,14 @@ done:
 
 void fn_801EF0AC(EventQueue* q) {
     EventHandler* h;
-    int len;
     u8* p;
-    int pos;
-    u32 i;
-    pos = 0;
+    int pos = 0;
     while (pos < q->size) {
         u8* ev = &q->data[pos];
         h = lbl_80488678[(s8)ev[0]];
         p = ev + 1;
-        len = -1;
-        for (i = 0; i < 4; i++, h++) {
+        int len = -1;
+        for (u32 i = 0; i < 4; i++, h++) {
             if (*h) {
                 u8 buf[0x400];
                 memcpy(buf, p, 0x400);
