@@ -153,16 +153,7 @@ extern s32 lbl_8055F2E8;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
-static inline void CopyName(const char* s, int n, char* d) {
-    while ((*d++ = *s++) != 0) {
-        if (--n <= 0) {
-            d[-1] = 0;
-            break;
-        }
-    }
-}
-
-
+#include "game/strcopy.h"
 
 extern "C" void fn_802E317C(const char* fmt, ...);
 
@@ -211,7 +202,7 @@ struct StatPanel {
             stats = *cs;
             for (int i = 0; i < 5; i++) {
                 if (stats.stats[i].name) {
-                    CopyName(stats.stats[i].name, 0x64, text[i]);
+                    SafeStrCopy(text[i], stats.stats[i].name, 0x64);
                 } else {
                     text[i][0] = 0;
                 }
@@ -538,7 +529,7 @@ static inline void DisplaySelectedColor(u8* p, VehicleInfo* v) {
     ShowCarColor(p);
     fn_801345D8(cp->colorText, 0x100, RollStrings::ColorKey(), cp->sel + 1);
     const char* str = fn_80131234(cp->colorText);
-    CopyName(str, 0x100, cp->colorText);
+    SafeStrCopy(cp->colorText, str, 0x100);
 }
 
 static inline void ShowSelColor(u8* p) {
@@ -780,7 +771,7 @@ public:
                 if (objects) {
                     objects->PlaySound("trophy_snd");
                 }
-                CopyIconName(model, 0x20, list->Name(index));
+                SafeStrCopy(model, list->Name(index), 0x20);
                 VehicleInfo* v = FindVehicleNamed(model, 0);
                 SafeStrCopy(name, v->display_name, 0x40);
                 if (!(v->flags & 2)) {
@@ -798,7 +789,7 @@ public:
                 if (text != message) {
                     SafeStrCopy(message, text, 0x80);
                 }
-                CopyIconName(title, 0x80, list->Title(index));
+                SafeStrCopy(title, list->Title(index), 0x80);
                 ui->SetShine((v->flags >> 2) & 1);
             }
             if (ui->ModelLoaded()) {
@@ -923,7 +914,7 @@ public:
         U8(e, 0x41) = b;
         if (b) {
             const char* sp = GetSpecialChassis(name);
-            CopyName(sp, 0x20, (char*)e + 0x21);
+            SafeStrCopy((char*)e + 0x21, sp, 0x20);
         } else {
             SafeStrCopy((char*)e + 0x21, "", 0x20);
         }
