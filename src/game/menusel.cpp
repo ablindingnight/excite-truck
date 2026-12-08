@@ -17,12 +17,8 @@ static MemCardDialogMgr lbl_804988B0;
 extern "C" {
 
 int fn_80245080(u8* p) {
-    int r = 0;
     int (*check)(u8* p) = lbl_8055F244->cfg->check;
-    if (check && check(p) == 1) {
-        r = 1;
-    }
-    return r;
+    return check && check(p) == 1;
 }
 
 int fn_802450D4(void) {
