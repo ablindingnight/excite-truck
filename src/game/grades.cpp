@@ -19,9 +19,7 @@ const char* GetGradeDisplayName(int grade) {
 }
 
 int FindGrade(const char* name) {
-    int i;
-
-    for (i = 0; i < NUM_GRADES; i++) {
+    for (int i = 0; i < NUM_GRADES; i++) {
         if (lbl_802ED818[i] != NULL && strcmp(lbl_802ED818[i], name) == 0) {
             return i;
         }
@@ -61,9 +59,7 @@ void Grades::Load(ValueNode* table) {
 }
 
 int Grades::Find(int score) {
-    int i;
-
-    for (i = 0; i < NUM_GRADES; i++) {
+    for (int i = 0; i < NUM_GRADES; i++) {
         if (thresholds[i] >= 0 && thresholds[i] <= score) {
             return i;
         }
