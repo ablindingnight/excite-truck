@@ -518,8 +518,8 @@ extern "C" void *fn_8021227C(void *entry, const char *name, s32 arg2) {
 extern "C" s32 fn_80212338(void) { return 0; }
 
 extern "C" void fn_80212340(const void *arg0) {
-    s32 first = *(s32 *)((char *)arg0 + 0x10);
     s32 *p = (s32 *)arg0;
+    s32 first = p[4];
     if (first != 0) {
         fn_8022E4BC(first);
         p[4] = 0;
