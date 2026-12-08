@@ -4,6 +4,7 @@
 // they can be reported and freed at shutdown. Also a small set of named textures (dynotex). Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/uicontext.h"
 #include <math.h>
 #include <string.h>
@@ -34,18 +35,6 @@ static inline int NearZero(f32 x) {
         return 1;
     }
     return 0;
-}
-
-static inline void StrNCopy(char* dst, const char* src, int len) {
-    char* d = dst;
-    int n = len;
-    const char* s = src;
-    while ((*d++ = *s++) != 0) {
-        if (--n <= 0) {
-            d[-1] = 0;
-            break;
-        }
-    }
 }
 
 #include "game/strcat.h"
@@ -225,10 +214,10 @@ void HandleArtCleanup(void) {
 
 gArtSet* fn_8023512C(const char* name) {
     char path[128];
-    StrNCopy(path, name, 128);
+    SafeStrCopy(path, name, 128);
     if (!fn_8012C33C(name)) {
         fn_802E30C8("gArtGet(%s): resource not found", name);
-        StrNCopy(path, "ugly_x.art", 128);
+        SafeStrCopy(path, "ugly_x.art", 128);
     }
     gArtSet* s = fn_80234E88(path);
     if (s) {
@@ -242,19 +231,9 @@ gArtSet* fn_8023512C(const char* name) {
     }
     s->refs = 1;
     s->pictures = NULL;
-    StrNCopy(s->name, path, 128);
+    SafeStrCopy(s->name, path, 128);
     char info[128];
-    {
-        const char* src = path;
-        int n = 128;
-        char* d = info;
-        while ((*d++ = *src++) != 0) {
-            if (--n <= 0) {
-                d[-1] = 0;
-                break;
-            }
-        }
-    }
+    SafeStrCopy(info, path, 128);
     char* dot = strrchr(info, '.');
     if (dot) {
         *dot = 0;
@@ -319,8 +298,6 @@ void fn_802354A0(gArtSet* s, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int col
         }
     }
 }
-
-
 
 
 static inline void SetCroppedUV(f32& ul, f32& vt, f32& ur, f32& vb,
@@ -488,7 +465,7 @@ void DynoTex::Add(int id, const char* name) {
     if (fn_8012C33C(name)) {
         s32 tex = fn_802CAC28(name, 0);
         Entry* e = &entries[count++];
-        StrNCopy(e->name, name, 33);
+        SafeStrCopy(e->name, name, 33);
         e->id = id;
         e->tex = tex;
     }
