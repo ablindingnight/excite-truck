@@ -119,7 +119,7 @@ public:
     virtual void vf20(void);
     virtual int vf44(void) { return asleep; }
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra);
-    Pose12 restPose;    // offset 0x1EC
+    RMtx restPose;      // offset 0x1EC
     f32 sleepTime;      // offset 0x21C
     u8 asleep;          // offset 0x220
     u8 u221;            // offset 0x221
@@ -677,7 +677,7 @@ void Obstacle::Init(BodyDesc* d) {
     for (Corner* c = *(Corner**)((u8*)this + 0xD0); c; c = c->next) {
         c->friction = 2.0f;
     }
-    *(Pose12*)((u8*)(u8*)&this->restPose) = *(Pose12*)((u8*)&mtx);
+    restPose = mtx;
     this->chain = 0;
     if (q->flags & 1) {
         u32 group = q->flags & 2;
@@ -793,7 +793,7 @@ void Obstacle::Update(void) {
             vel.x = 0.0f;
             vel.y = 0.0f;
             vel.z = 0.0f;
-            *(Pose12*)&mtx.rot.x = *(Pose12*)&restPose;
+            mtx = restPose;
             CollVolume::Transform();
         }
         if (mtx.pos.y < -500.0f) {
@@ -948,7 +948,7 @@ void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_)
 
 void Obstacle::Reset(void) {
     InitializeObstacleData((u8*)this);
-    *(Pose12*)&mtx.rot.x = *(Pose12*)&restPose;
+    mtx = restPose;
     CollVolume::Transform();
     RigidBody::Reset();
     chainArmed = 1;
