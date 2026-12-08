@@ -362,7 +362,7 @@ int ShedPanel(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const
     return 0;
 }
 
-const RVec3* fn_801BF754(RigidBody* car) { return (const RVec3*)((u8*)car + 0x124); }
+const RVec3* fn_801BF754(RigidBody* car) { return &car->avel; }
 
 // out = a relative to b: a's basis times b's transposed basis, and a's position in b's frame.
 void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
