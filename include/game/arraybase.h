@@ -14,6 +14,7 @@ public:
         cap = 0;
     }
     int Count(void) const { return count; }
+    T& At(int i) { return data[i]; }
     void Add(T v) {
         int n = count++;
         data[n] = v;

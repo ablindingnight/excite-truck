@@ -1235,14 +1235,6 @@ int CheckContestEvent(void) {
 extern "C" {
 
 // Selects the next event that has an unlock condition and shows its title, description and best time.
-}
-template <class T>
-/* Helper name unproven: element i by reference; the accessor boundary is needed (written in place: fn_80283B58 / SelectPreviousUnlockedEvent 100 -> 98.47) */
-static inline T& ElemRef(T* p, int i) {
-    return p[i];
-}
-extern "C" {
-
 int fn_80283B58(void) {
     int cur = lbl_804B30D8.Find((u8*)lbl_8055F698);
     if (cur >= 0) {
@@ -1251,7 +1243,7 @@ int fn_80283B58(void) {
             if (++i >= lbl_804B30D8.Count()) {
                 i = 0;
             }
-        } while (!((EvEventBar*)ElemRef(lbl_804B30D8.data, i))->contest && i != cur);
+        } while (!((EvEventBar*)lbl_804B30D8.At(i))->contest && i != cur);
         SelectBar(i);
     } else {
         fn_80216D28();
@@ -1268,7 +1260,7 @@ int SelectPreviousUnlockedEvent(void) {
             if (--i < 0) {
                 i += lbl_804B30D8.Count();
             }
-        } while (!((EvEventBar*)ElemRef(lbl_804B30D8.data, i))->contest && i != cur);
+        } while (!((EvEventBar*)lbl_804B30D8.At(i))->contest && i != cur);
         SelectBar(i);
     } else {
         fn_80216D28();
