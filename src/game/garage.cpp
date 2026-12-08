@@ -399,10 +399,10 @@ inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* p
     this->out = out;
     SetCarSlotSelection((u8*)this, fn_8024EBE4((u8*)this), 1);
     SlotIter it = {(u8*)this};
-    u8* e = it.At(0);
+    CarEntry* e = (CarEntry*)it.At(0);
     for (int i = 0; i < it.Count(); i++) {
-        e = it.At(i);
-        S32(e, 0x10) = ((VehicleInfo*)PTR(e, 0x8))->colors[i];
+        e = (CarEntry*)it.At(i);
+        e->value = e->vehicle->colors[i];
     }
     ShowSelectionColor((u8*)this);
 }
@@ -906,21 +906,17 @@ public:
     ChassisList(int n) : list(n), title("EventPath:CONGRATULATIONS") {}
     virtual ~ChassisList(void) {}
     virtual void Add(const char* name, u8 a, u8 b) {
-        u8* p = (u8*)this;
-        u8* e = PTR(p, 4) + S32(p, 8)++ * 0x48;
-        SafeStrCopy((char*)e, name, 0x20);
-        U8(e, 0x20) = a;
-        U8(e, 0x41) = b;
+        ChassisEntry* e = &list.data[list.count++];
+        SafeStrCopy(e->name, name, sizeof(e->name));
+        e->unlocked = a;
+        e->isExtreme = b;
         if (b) {
             const char* sp = GetSpecialChassis(name);
-            SafeStrCopy((char*)e + 0x21, sp, 0x20);
+            SafeStrCopy(e->extreme, sp, sizeof(e->extreme));
         } else {
-            SafeStrCopy((char*)e + 0x21, "", 0x20);
+            SafeStrCopy(e->extreme, "", sizeof(e->extreme));
         }
-        if (U32(p, 0x1C) != lbl_8055E044) {
-            fn_80131318((LocString*)(p + 0x14));  // a LocString at +0x14
-        }
-        S32(e, 0x44) = S32(p, 0x18);
+        e->value = (s32)title.Get();
     }
     virtual void SetValue(int i, s32 v) { list.data[i].value = v; }
     virtual int Count(void) { return list.count; }
