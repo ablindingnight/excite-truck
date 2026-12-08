@@ -916,11 +916,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
 }
 
 inline int SinglesPickupMaker::Match(const char* name) {
-    int r = 0;
-    if (strncasecmp(name, "star", 4) == 0 || strncasecmp(name, "coin", 4) == 0) {
-        r = 1;
-    }
-    return r;
+    return strncasecmp(name, "star", 4) == 0 || strncasecmp(name, "coin", 4) == 0;
 }
 
 inline int SinglesPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* params) {
