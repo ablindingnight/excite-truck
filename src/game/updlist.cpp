@@ -13,8 +13,7 @@ extern "C" {
 void fn_801D0CF0(void) { lbl_8055E8E8 = 0; }
 
 void fn_801D0CFC(void) {
-    int i;
-    for (i = lbl_8055E8E8 - 1; i >= 0; i--) {
+    for (int i = lbl_8055E8E8 - 1; i >= 0; i--) {
         delete lbl_80438818[i];
     }
     lbl_8055E8E8 = 0;
@@ -33,29 +32,25 @@ void fn_801D0DDC(Updatable* u) { lbl_80438818[lbl_8055E8E8++] = u; }
 void fn_801D0DFC(void) { lbl_8055E8E8--; }
 
 void fn_801D0E0C(void) {
-    int i;
-    for (i = 0; i < lbl_8055E8E8; i++) {
+    for (int i = 0; i < lbl_8055E8E8; i++) {
         lbl_80438818[i]->vf0C();
     }
 }
 
 void fn_801D0E70(void) {
-    int i;
-    for (i = 0; i < lbl_8055E8E8; i++) {
+    for (int i = 0; i < lbl_8055E8E8; i++) {
         lbl_80438818[i]->vf18();
     }
 }
 
 void fn_801D0ED4(void) {
-    int i;
-    for (i = 0; i < lbl_8055E8E8; i++) {
+    for (int i = 0; i < lbl_8055E8E8; i++) {
         lbl_80438818[i]->vf10();
     }
 }
 
 void fn_801D0F38(void) {
-    int i;
-    for (i = 0; i < lbl_8055E8E8; i++) {
+    for (int i = 0; i < lbl_8055E8E8; i++) {
         lbl_80438818[i]->vf14();
     }
 }
