@@ -122,12 +122,8 @@ void FreeVolumeDash(void) {
 }
 void OpenVolumeDash(void) {
     gVolumeDashOpen = 1;
-    float value = GetEffectsVolume();
-    gVolumeDashEffectsVolume = value;
-    lbl_8055EE88 = value;
-    value = GetMenuMusicVolume();
-    gVolumeDashMusicVolume = value;
-    lbl_8055EE84 = value;
+    lbl_8055EE88 = gVolumeDashEffectsVolume = GetEffectsVolume();
+    lbl_8055EE84 = gVolumeDashMusicVolume = GetMenuMusicVolume();
     if (fn_80265D64() == 0)
         PausePhysics();
     SetPrimaryOnlyFlag();
