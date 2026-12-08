@@ -87,6 +87,7 @@ void* operator new(size_t size, const char* tag);
 
 #include "game/configroot.h"
 #include "game/strcopy.h"
+#include "game/makeilpos.h"
 #include "game/mathutil.h"
 
 ConfigRoot* fn_8000AC38(void);
@@ -479,11 +480,10 @@ public:
 }
 
 ModuleTag lbl_8055E390;
-static inline u32 MakeStartupWord(u32 value) { return value; }
-extern const u32 lbl_8055E398 = MakeStartupWord(0xFFFF0000);
-extern const u32 lbl_8055E39C = MakeStartupWord(0xFFFF0000);
+extern const u32 lbl_8055E398 = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055E39C = MakeILPos(0xFFFF, 0);
 static UnkStatic123s lbl_80430378;
-extern const u32 lbl_8055E3A0 = MakeStartupWord(0x7F000000);
+extern const u32 lbl_8055E3A0 = MakeILPos(0x7F00, 0);
 static CrushTuning lbl_8043038C;
 BoundSet* lbl_8055E3A4;
 s32 lbl_8055E3A8;
