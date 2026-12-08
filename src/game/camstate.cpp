@@ -381,13 +381,6 @@ double sin(double x);
 double cos(double x);
 
 // CamVec: rvec.h's RVec3.
-// Helper name unproven: a point plus an offset, written straight into its destination (retail stores the three sums
-// directly into the frame offset's position; the operator form goes through a temporary).
-static inline void AddInto(RVec3& out, const CVec3& a, const RVec3& b) {
-    out.x = a.x + b.x;
-    out.y = a.y + b.y;
-    out.z = a.z + b.z;
-}
 
 struct CamPreset {
     Vec off;
@@ -512,9 +505,10 @@ void fn_80275410(u8* p) {
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
-    const CVec3 point = *(CVec3*)cr->car->wheels[1].local;
+    const RVec3 point = *(RVec3*)cr->car->wheels[1].local;
     cr->pose = cr->carFrame;
-    AddInto(f.pos, point, RVec3(0.8f, 0.65f, -1.75f));
+    f.pos = point;
+    f.pos += RVec3(0.8f, 0.65f, -1.75f);
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
@@ -528,9 +522,10 @@ void fn_802756A4(u8* p) {
     const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
-    const CVec3 point = *(CVec3*)cr->car->wheels[3].local;
+    const RVec3 point = *(RVec3*)cr->car->wheels[3].local;
     cr->pose = cr->carFrame;
-    AddInto(f.pos, point, RVec3(0.85f, 0.9f, 2.0f));
+    f.pos = point;
+    f.pos += RVec3(0.85f, 0.9f, 2.0f);
     RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
