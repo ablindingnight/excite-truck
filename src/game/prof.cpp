@@ -84,9 +84,8 @@ extern "C" {
 void fn_80127968(void);
 
 void fn_801274C8(void) {
-    int i;
     s32* p;
-    for (i = 0; (p = lbl_8041DEE0.GetFromEnd(i)) != 0; i++) {
+    for (int i = 0; (p = lbl_8041DEE0.GetFromEnd(i)) != 0; i++) {
         lbl_8041D790[*p].active = 1;
     }
 }
@@ -116,12 +115,11 @@ int InitializeProfileData(void) {
 }
 
 void PrintProfileTraceList(void) {
-    int i;
     RemoveBackgroundFunction(fn_80127968);
     if (lbl_8055DF44) {
         fn_802E30C8("=======================================================");
         fn_802E30C8("prof: trace list %d", lbl_8055DF44);
-        for (i = 0; i < lbl_8055DF44; i++) {
+        for (int i = 0; i < lbl_8055DF44; i++) {
             fn_802E30C8(" %08d : %8d : %s:%d", lbl_8041DF30.entries[i].time, lbl_8041DF30.entries[i + 1].time - lbl_8041DF30.entries[i].time,
                         lbl_8041DF30.entries[i].file, lbl_8041DF30.entries[i].line);
         }
@@ -137,8 +135,7 @@ void ProfPrintLine(const char* indent, int width, const char* name, const char* 
 const char* ProfGetName(int index) { return index < 0 ? "Not Profiled" : 0; }
 
 void ResetProfileSlots(void) {
-    int i;
-    for (i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; i++) {
         ProfSlot* s = &lbl_8041D790[i];
         s->used = 0;
         s->counters[9] = 0;
@@ -159,13 +156,13 @@ void ResetProfileSlots(void) {
     lbl_8055DF28 = 0;
     lbl_8055DF3C = 0;
     lbl_8055DF38 = 0;
-    for (i = 0; i < sizeof(lbl_8041DC20) / sizeof(lbl_8041DC20[0]); i++) {
+    for (int i = 0; i < sizeof(lbl_8041DC20) / sizeof(lbl_8041DC20[0]); i++) {
         if (lbl_8041DC20[i].active) {
             *lbl_8041DC20[i].target = 0;
         }
     }
     lbl_8055DF40 = fn_802E2C20();
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (lbl_8041DC10[i]) {
             lbl_8041DC10[i](0);
         }
