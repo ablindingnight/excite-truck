@@ -278,33 +278,28 @@ void fn_80294ED4(void) {
     Vec right = cam->basis[0];
     Vec up = cam->basis[1];
     LightSet* s;
-    CarLight* l;
     LightCar* car;
     int i;
-    int j;
     fn_802C8BD0(lbl_8055C990);
-    s = lbl_804B42F0;
-    for (i = 0; i < fn_80287B14(); i++, s++) {
+    for (i = 0; i < fn_80287B14(); i++) {
+        s = &lbl_804B42F0[i];
         car = fn_80287B24(i);
         if (fn_802C88E8(&car->pos) * fn_801E88F0(-1) > maxDist || (car->flags & 8)) {
             continue;
         }
         const Vec* axes = car->axes;
-        j = 0;
-        if (j >= s->count) {
-            continue;
-        }
-        l = s->lights;
-        for (; j < s->count; l++, j++) {
+        for (int j = 0; j < s->count; j++) {
+            CarLight* l = &s->lights[j];
             Vec p;
             MulVec(&p, &l->frame->origin, axes);
             p.x = p.x + car->pos.x;
             p.y = p.y + car->pos.y;
             p.z = p.z + car->pos.z;
             Vec d;
-            d.x = p.x - cam->origin.x;
-            d.y = p.y - cam->origin.y;
-            d.z = p.z - cam->origin.z;
+            const Vec& eye = cam->origin;
+            d.x = p.x - eye.x;
+            d.y = p.y - eye.y;
+            d.z = p.z - eye.z;
             if (PSVECDotProduct(&d, &d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 Vec dir;
@@ -341,24 +336,18 @@ void fn_80294ED4(void) {
             continue;
         }
         const Vec* axes = car->axes;
-        CarLight* l;
-        const Vec* sourcePos;
-        int j = 0;
-        if (j >= s->count) {
-            continue;
-        }
-        l = s->lights;
-        for (; j < s->count; l++, j++) {
+        for (int j = 0; j < s->count; j++) {
+            CarLight* l = &s->lights[j];
             Vec p;
-            sourcePos = &l->frame->origin;
-            MulVec(&p, sourcePos, axes);
+            MulVec(&p, &l->frame->origin, axes);
             p.x = p.x + car->pos.x;
             p.y = p.y + car->pos.y;
             p.z = p.z + car->pos.z;
             Vec d;
-            d.x = p.x - cam->origin.x;
-            d.y = p.y - cam->origin.y;
-            d.z = p.z - cam->origin.z;
+            const Vec& eye = cam->origin;
+            d.x = p.x - eye.x;
+            d.y = p.y - eye.y;
+            d.z = p.z - eye.z;
             if (PSVECDotProduct(&d, &d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 Vec dir;
