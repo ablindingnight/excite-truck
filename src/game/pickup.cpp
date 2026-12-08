@@ -315,9 +315,6 @@ const StripTable gCoinStripNames = {{
     {0, 0, 6},
 }};
 
-struct RainbowTable {
-    s32 t[5];
-};
 
 
 /* Helper name unproven */
@@ -408,7 +405,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     spacing = len / (f32)steps;
     m->BeginGroup(b, id);
     {
-        RainbowTable rainbowTypes = {{1, 2, 3, 2, 1}};
+        s32 rainbowTypes[5] = {1, 2, 3, 2, 1};
         f32 along = 0.0f;
         int last;
         seg = b->pts;
@@ -444,7 +441,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
             perp.y *= inv;
             base.x = seg[0].x + dir.x * t;
             base.y = seg[0].y + dir.y * t;
-            rt = rainbowTypes.t;
+            rt = rainbowTypes;
             for (c = 0; c < count; c++) {
                 f32 off = params[2] * (0.5f + ((f32)c - 0.5f * (f32)count));
                 V2 p;
