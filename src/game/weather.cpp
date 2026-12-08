@@ -51,7 +51,7 @@ struct WeatherRace {
 extern f32 lbl_8055E3C8;     // race clock
 extern f32 __float_epsilon[];   // FLT_EPSILON
 
-#define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
+#define NearZero(x) (FAbs(x) <= __float_epsilon[0])
 
 static inline int ColorByte(const f32& f) {
     int v = f * 255.0f;
