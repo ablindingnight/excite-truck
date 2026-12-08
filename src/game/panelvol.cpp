@@ -452,7 +452,7 @@ void UpdateSphereCenter(CollShape* s, const RVec3* c) {
     }
 }
 
-u32 GetCollisionShapeType(CollShape* s) { return *(u32*)((u8*)s + 0x18); }
+u32 GetCollisionShapeType(CollShape* s) { return s->type; }
 
 CollShape* fn_801C00F8(CollVolume* v, int i) {
     if (i >= 0 && i < v->nAdded) {
