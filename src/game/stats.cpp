@@ -167,8 +167,18 @@ public:
     u8 unk9[0xB];
 };
 
+enum StatType {  // names unproven
+    kStatNone = 0,
+    kStatJump = 0x40901,
+    kStatDrift = 0x40902,
+    kStatAirSpin = 0x48203,
+    kStatJumpCombo = 0x50204,
+    kStatFinish = 0x22205,
+    kStatCloseCall = 0x41206,
+    kStatRaceTime = 0x20507,
+};
 struct StatTypeInfo {
-    s32 type;             // offset 0x0
+    StatType type;        // offset 0x0
     const char* key;      // offset 0x4, default_stats key
     const char* loc_key;  // offset 0x8
 };
@@ -181,7 +191,7 @@ struct StatTypeInfo {
 
 const char* GetStatLabel(u32 type);
 char* FormatStatValue(u32 type, s32 value, char* buf, int size);
-u32 GetStatTypeFromIndex(u32 index);
+StatType GetStatTypeFromIndex(u32 index);
 void StatsInitImpl(void);
 void StatsShutdownImpl(void);
 u32 GetStatValue(int identity, u32 type, const char* name, int slot, u32 def);
@@ -483,14 +493,14 @@ void StatsCheck3(void) {
 }
 
 static const StatTypeInfo gStatTypes[] = {
-    {0x40901, "jump", "Records:JUMP"},
-    {0x40902, "drift", "Records:DRIFT"},
-    {0x48203, "air_spin", "Records:AIR_SPIN"},
-    {0x50204, "jump_combo", "Records:JUMP_COMBO"},
-    {0x22205, NULL, "Records:FINISH"},
-    {0x41206, "close_call", "Records:TREE_RUN"},
-    {0x20507, NULL, "Records:RACE_TIME"},
-    {0, NULL, NULL},
+    {kStatJump, "jump", "Records:JUMP"},
+    {kStatDrift, "drift", "Records:DRIFT"},
+    {kStatAirSpin, "air_spin", "Records:AIR_SPIN"},
+    {kStatJumpCombo, "jump_combo", "Records:JUMP_COMBO"},
+    {kStatFinish, NULL, "Records:FINISH"},
+    {kStatCloseCall, "close_call", "Records:TREE_RUN"},
+    {kStatRaceTime, NULL, "Records:RACE_TIME"},
+    {kStatNone, NULL, NULL},
 };
 
 const StatTypeInfo* GetStatTypeInfo(s32 type) {
@@ -596,16 +606,16 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
     return buf;
 }
 
-u32 GetStatTypeFromIndex(u32 index) {
+StatType GetStatTypeFromIndex(u32 index) {
     const StatTypeInfo* info;
 
     for (info = gStatTypes; info->type != 0; info++) {
         if ((info->type & 0xFF) == index) {
-            return *(u32*)&info->type;
+            return info->type;
         }
     }
     GamePanic("Stats: get_from_index called with invalid index %d", index);
-    return 0;
+    return kStatNone;
 }
 
 void StatsInitImpl(void) {
