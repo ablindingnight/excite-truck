@@ -191,8 +191,7 @@ struct Tune {
     f32 ringTimeBonus;       // offset 0x38
 
     f32 BonusAt(f32 t) const {
-        f32 v = timeBonus;
-        return LerpRange(0.0f, timeBonusLen, v, 0.0f, t - timeBonusStartT);
+        return LerpRange(0.0f, timeBonusLen, timeBonus, 0.0f, t - timeBonusStartT);
     }
 };
 
@@ -247,9 +246,7 @@ struct Stats {
 };
 
 inline int NearZero(f32 x) {
-    f64 absValue = __fabs(x);
-    f32 value = (f32)absValue;
-    return value <= __float_epsilon[0];
+    return FAbs(x) <= __float_epsilon[0];
 }
 
 
