@@ -290,11 +290,7 @@ void CalculateFabricCorner(FabricCorner* out, ValueNode* vn, const RMtx* m) {
     out->pos.z += m->pos.z;
     out->u = uv.x;
     out->v = uv.y;
-    {
-        u8 b = ToByte(c.z);
-        u8 g = ToByte(c.y);
-        out->color = 0xFF000000 | ((u8)ToByte2(c.x) << 16) | (g << 8) | b;
-    }
+    out->color = ARGB(0xFF, ToByte2(c.x), ToByte(c.y), ToByte(c.z));
 }
 
 int fn_801F52BC(ValueNode* vn, const char* key, f32* out, int size) {
