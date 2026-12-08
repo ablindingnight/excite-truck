@@ -57,8 +57,6 @@ struct TimeArray {
 };
 
 class IdealFollower : public LineFollower {
-    bool IsTrackJump(bool moved, ILPos& old, bool jump);
-
 public:
     IdealFollower(int withTimes, CenterLine* line);
     // No user destructor: retail's is implicit (no vptr store where it is inlined; emitted before the in-class

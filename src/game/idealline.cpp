@@ -430,21 +430,7 @@ void IdealFollower::Start(V2* p, V2* d, int resetTimes, IdealPoint* start) {
 void IdealFollower::ClearFlag(void) { flag = 0; }
 
 static inline bool Differ(const ILPos& a, const ILPos& b) {
-    bool diff = true;
-    if (a.seg->section == b.seg->section && a.seg->type == b.seg->type) {
-        diff = false;
-    }
-    return diff;
-}
-
-/* Helper name unproven */
-inline bool IdealFollower::IsTrackJump(bool moved, ILPos& old, bool jump) {
-    if (!moved) {
-        if (!Differ(old, il)) {
-            jump = false;
-        }
-    }
-    return jump;
+    return a.seg->section != b.seg->section || a.seg->type != b.seg->type;
 }
 
 int IdealFollower::Track(V2* p, f32* progress) {
@@ -486,8 +472,7 @@ int IdealFollower::Track(V2* p, f32* progress) {
     f32 oldLateral = lateral;
     travel = il.seg->dist + il.seg->len * il.t;
     lateral = Dot4(dir.y, -dir.x, off.x, off.y);
-    bool jump = true;
-    jump = IsTrackJump(moved, old, jump);
+    bool jump = moved || Differ(old, il);
     if (!jump) {
         speed = travel - oldTravel;
         const f32 length = line->len[il.seg->type];
