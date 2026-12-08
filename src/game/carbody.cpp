@@ -1424,16 +1424,11 @@ static inline void UpCross(RVec3* out, const Vec* v) {
 /* Helper name unproven: an upward impulse at the centre of mass */
 static inline void KickUp(CarBody* p, f32 k) {
     f32 up = 10.0f * k;
-    RVec3 kick(0.0f, up, 0.0f);
-    p->AddImpulse(1.0f, (const RVec3*)&kick, &p->mtx.pos);
+    p->AddImpulse(1.0f, RVec3(0.0f, up, 0.0f), p->mtx.pos);
 }
 /* Helper name unproven: a vertical force at the centre of mass */
 static inline void LiftUp(CarBody* p, f32 k) {
-    RVec3 f;
-    f.x = 0.0f;
-    f.z = 0.0f;
-    f.y = k;
-    p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+    p->AddForceAt(RVec3(0.0f, k, 0.0f), p->mtx.pos);
 }
 static inline bool CarHot(CarBody* car) { return car->f258C > 0.001f; }
 static inline bool CarOnGas(CarBody* car) { return car->f25E0 > 0.5f; }
@@ -1614,7 +1609,7 @@ void fn_80183E7C(CarBody* p) {
         f.x = p->f25A4 * k;
         f.y = p->f25A8 * k;
         f.z = p->f25AC * k;
-        p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+        p->AddForceAt(f, p->mtx.pos);
     }
 
     // PROVISIONAL: shared decision scope and declaration ownership are unproven.
@@ -1708,7 +1703,7 @@ void fn_80183E7C(CarBody* p) {
             f.x = p->f25A4 * k;
             f.y = p->f25A8 * k;
             f.z = p->f25AC * k;
-            p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+            p->AddForceAt(f, p->mtx.pos);
         }
     }
     if (p->airborne && p->f2618 > 0.35f) {
@@ -1734,7 +1729,7 @@ void fn_80183E7C(CarBody* p) {
         f.x = f.x + p->f25A4 * n;
         f.y = f.y + p->f25A8 * n;
         f.z = f.z + p->f25AC * n;
-        p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+        p->AddForceAt(f, p->mtx.pos);
     }
     if (NearZero(p->f2690) && p->f2618 > 0.15f &&
         NearZero(p->f2650)) {
@@ -1786,7 +1781,7 @@ void fn_80183E7C(CarBody* p) {
         f.x = side.x * k;
         f.y = side.y * k;
         f.z = side.z * k;
-        p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+        p->AddForceAt(f, p->mtx.pos);
     }
     f32 stalled = p->f264C;
     p->f264C = 0.0f;
@@ -1854,7 +1849,7 @@ void fn_80183E7C(CarBody* p) {
         f.x = dir.x * k;
         f.y = dir.y * k;
         f.z = dir.z * k;
-        p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+        p->AddForceAt(f, p->mtx.pos);
     }
     if (p->type == 'PCAR') {
         f32 x = p->mtx.pos.x;
@@ -1869,7 +1864,7 @@ void fn_80183E7C(CarBody* p) {
                 f.y = push * p->mass / 0.016683351f;
                 f.x = 0.0f;
                 f.z = 0.0f;
-                p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+                p->AddForceAt(f, p->mtx.pos);
                 DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / 0.44444445f, floor / 0.44444445f);
                 if ((f32)__fabs(p->f2688) <= __float_epsilon[0]) {
                     AwardBetaCar(p->index, 8, 0.0f);
@@ -1951,7 +1946,7 @@ void fn_80183E7C(CarBody* p) {
         f.x = p->vel.x * k;
         f.y = p->vel.y * k;
         f.z = p->vel.z * k;
-        p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+        p->AddForceAt(f, p->mtx.pos);
         f32 surf = 0.35f + GetWaterHeight();
         f32 grow = Lerp(1.0f, 0.2f, Ramp(p->f25C4, 0.7f, 1.5f));
         RVec3 front;
@@ -1961,7 +1956,7 @@ void fn_80183E7C(CarBody* p) {
         f32 tf = Ramp(p->f25C4, 0.0f, 0.3f);
         f32 mass8 = p->mass;
         RVec3 ff(0.0f, Mul(lf * Mul(Lerp(0.2f, 1.0f, tf), 0.5f * grow), mass8) / 0.016683351f, 0.0f);
-        p->AddForceAt((const RVec3*)&ff, (const RVec3*)&front);
+        p->AddForceAt(ff, front);
         RVec3 back;
         CbAddScaled(&back, &p->mtx.pos, &p->mtx.rot.z, -2.0f);
         f32 db = Ramp(back.y, surf, surf - 0.4f);
@@ -1969,7 +1964,7 @@ void fn_80183E7C(CarBody* p) {
         f32 tb = Clamp01(InvLerp(0.2f, 0.8f, p->f25C4));
         f32 mass9 = p->mass;
         RVec3 fb(0.0f, Mul(lb * Mul(Lerp(0.1f, 1.0f, tb), 0.3f * grow), mass9) / 0.016683351f, 0.0f);
-        p->AddForceAt((const RVec3*)&fb, (const RVec3*)&back);
+        p->AddForceAt(fb, back);
     } else {
         p->f25C4 = 0.0f;
     }
@@ -2013,7 +2008,7 @@ void fn_80183E7C(CarBody* p) {
                     f.y = p->vel.y * k;
                     f.z = p->vel.z * k;
                     if (p->type == 'PCAR') {
-                        p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+                        p->AddForceAt(f, p->mtx.pos);
                     }
                 }
             }
@@ -2213,7 +2208,7 @@ void fn_80183E7C(CarBody* p) {
             f.x = p->mtx.rot.y.x * k;
             f.y = p->mtx.rot.y.y * k;
             f.z = p->mtx.rot.y.z * k;
-            p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
+            p->AddForceAt(f, p->mtx.pos);
         }
     }
 }
@@ -2435,7 +2430,7 @@ void StepCarBodies(void) {
                 k = boostScale * (car->f25E0 * mass);
                 AddScaled(force, &car->mtx.rot.z, k);
             }
-            car->AddForceAt((const RVec3*)force, &car->mtx.pos);
+            car->AddForceAt(*(const RVec3*)force, car->mtx.pos);
         }
         CbVec4 v = CbVec4(x->pts[6]);
         f32 brake;

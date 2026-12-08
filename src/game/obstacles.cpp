@@ -1344,12 +1344,12 @@ void ApplyJointSpringDamping(Hitch* p) {
             force.y = force.y + dir.y * k;
             force.z = force.z + dir.z * k;
         }
-        ((RigidBody*)p->owner)->AddForceAt((const RVec3*)&force, (const RVec3*)&wa);
+        ((RigidBody*)p->owner)->AddForceAt(force, wa);
         if (p->other) {
             force.x *= -1.0f;
             force.y *= -1.0f;
             force.z *= -1.0f;
-            ((RigidBody*)p->other)->AddForceAt((const RVec3*)&force, (const RVec3*)&wa);
+            ((RigidBody*)p->other)->AddForceAt(force, wa);
         }
     }
 }

@@ -630,11 +630,7 @@ void AIDriver::vf3C(const RVec3* pt, RVec3* imp, int a, u8* other) {
                     CarBody* rb = GetRaceCarRec(cur);
                     f32 s = 2000.0f + m / 5000.0f;
                     s = s > 5000.0f ? s : 5000.0f;
-                    RVec3 v;
-                    v.x = 500.0f;
-                    v.y = s;
-                    v.z = 500.0f;
-                    rb->AddImpulse(1.0f, &v, imp);
+                    rb->AddImpulse(1.0f, RVec3(500.0f, s, 500.0f), *imp);
                     rival = -1;
                 } else {
                     rival = id;
@@ -756,7 +752,7 @@ void ApplyAiWreckImpulse(AIDriver* d) {
     at.x = car->world.pos.x + imp.x;
     at.y = car->world.pos.y + imp.y;
     at.z = car->world.pos.z + imp.z;
-    d->body->AddImpulse(1.0f, &pos, &at);
+    d->body->AddImpulse(1.0f, pos, at);
 }
 
 
@@ -2101,7 +2097,7 @@ void UpdateAiStuckRecovery(AIDriver* d) {
         CarBody* car = d->body;
         RVec3 f;
         AiScale(&f.x, &car->world.rot.z.x, -44500.0f);
-        d->Body()->AddForceAt(&f, &d->body->world.pos);
+        d->Body()->AddForceAt(f, d->body->world.pos);
     }
     case 1: {
         V2 v;
@@ -2126,7 +2122,7 @@ void UpdateAiStuckRecovery(AIDriver* d) {
             CarBody* car = d->body;
             RVec3 g;
             AiScale(&g.x, &car->world.rot.z.x, -31149.998f);
-            d->Body()->AddForceAt(&g, &d->body->world.pos);
+            d->Body()->AddForceAt(g, d->body->world.pos);
         }
         break;
     }
@@ -2965,7 +2961,7 @@ void UpdateAiCarControls(AIDriver* d) {
             f.x = c->mtx.rot.z.x * k;
             f.y = c->mtx.rot.z.y * k;
             f.z = c->mtx.rot.z.z * k;
-            d->body->AddForceAt(&f, &c->mtx.pos);
+            d->body->AddForceAt(f, c->mtx.pos);
         }
     }
     if ((d->flags & 0x140) == 0x140) {
@@ -3053,7 +3049,7 @@ void UpdateAiCarControls(AIDriver* d) {
             dir.x *= k;
             dir.y *= k;
             dir.z *= k;
-            d->body->AddForceAt(&dir, &downhillCar->mtx.pos);
+            d->body->AddForceAt(dir, downhillCar->mtx.pos);
         }
     }
 }

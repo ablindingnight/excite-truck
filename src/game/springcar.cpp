@@ -280,7 +280,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
                 pt.y = car->mtx.pos.y;
                 pt.z = car->mtx.pos.z;
             }
-            ((RigidBody*)car)->AddForceAt((const RVec3*)&imp, (const RVec3*)&pt);
+            ((RigidBody*)car)->AddForceAt(imp, pt);
             car->push.x = 0.0f;
             car->push.y = 0.0f;
             car->push.z = 0.0f;
@@ -429,7 +429,7 @@ void Lift::Apply(SpringCar* car) {
     imp.y = f;
     imp.x = 0.0f;
     imp.z = 0.0f;
-    ((RigidBody*)car)->AddForceAt((const RVec3*)&imp, (const RVec3*)&at);
+    ((RigidBody*)car)->AddForceAt(imp, at);
 }
 
 void Lift::Step(SpringCar* car, f32 rate) {

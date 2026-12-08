@@ -1311,7 +1311,7 @@ static inline void NoseDown(PlayerDriver* p, f32 air, f32 fwd, RVec3& f, RVec3& 
         f.z *= q;
         PcAddScaled(&at2, &c3->mtx.pos.x, &c3->mtx.rot.z.x, -2.0f);
         if (fwd > -3.5555556f) {
-            p->body->AddForceAt(&f, &at2);
+            p->body->AddForceAt(f, at2);
         }
     }
 }
@@ -1432,7 +1432,7 @@ void PlayerDriver::vf48(void) {
                 rx.z *= 0.0f;
             }
         }
-        body->AddForceAt(&rx, &at);
+        body->AddForceAt(rx, at);
     }
     if (body->airborne >= 3 && input->Speed() > 0.1f) {
         NoseDown(this, air, fwd, f, at2);

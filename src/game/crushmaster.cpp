@@ -1629,7 +1629,7 @@ inline int CrushSubTaskMgr::vf1C(void) { return 0; }
 // Helper name unproven: an awesome kill throws the victim ahead of the killer.
 static inline void Punt(int a, int victim) {
     ValVec3 tgt;
-    ValVec3 imp;
+    RVec3 imp;
     RaceCarRec* ka;
     RaceCarRec* v;
     f32 len;
@@ -1660,9 +1660,9 @@ static inline void Punt(int a, int victim) {
     }
     f32 fD4v = v->mass;
     imp.y = 17.777779f * fD4v / 0.0166833512f;
-    ValVec3 at = *(ValVec3*)&v->mtx.pos;
+    RVec3 at = v->mtx.pos;
     at.y += 0.5f;
-    ((RigidBody*)v)->AddForceAt((const RVec3*)&imp, (const RVec3*)&at);
+    ((RigidBody*)v)->AddForceAt(imp, at);
     BreakOffDetachedParts(v);
 }
 

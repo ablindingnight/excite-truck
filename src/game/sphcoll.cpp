@@ -2505,13 +2505,13 @@ void BoxSphereShape::vf14(void) {
             drag.x = bv.x * dk;
             drag.y = bv.y * dk;
             drag.z = bv.z * dk;
-            rb->AddForceAt(&drag, (RVec3*)&this->f34);
+            rb->AddForceAt(drag, *(RVec3*)&this->f34);
             f32 lift = 1000.0f + 0.1f * sub;
             sub = MinF(sub, Mul(2.0f, this->radius));
             up.y = 9.81f * (lift * (vol * sub));
             up.x = 0.0f;
             up.z = 0.0f;
-            rb->AddForceAt(&up, (RVec3*)&this->f34);
+            rb->AddForceAt(up, *(RVec3*)&this->f34);
         } else {
             this->b4C = 0;
         }
