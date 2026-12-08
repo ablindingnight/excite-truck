@@ -75,12 +75,9 @@ const char* FindOption(const char* cmdline, const char* opt) {
 }
 
 void ParseOptions(const char* cmdline) {
-    Option* opt;
-    const char* p;
-
     lbl_8055D5A0 = 0;
-    for (opt = lbl_802FD528; opt->name != NULL; opt++) {
-        p = FindOption(cmdline, opt->name);
+    for (Option* opt = lbl_802FD528; opt->name != NULL; opt++) {
+        const char* p = FindOption(cmdline, opt->name);
         if (p == NULL) {
             continue;
         }
