@@ -232,12 +232,7 @@ f32 lbl_8055A33C = 0.1f;
 f32 lbl_8055A340 = 0.3f;
 f32 lbl_8055A344 = 0.2f;
 
-struct Names4 {
-    const char* n[4];
-};
 
-const Names4 lbl_802F9530 = {{"sel_up", "sel_down", "sel_left", "sel_right"}};
-const Names4 lbl_802F9540 = {{"POV Front", "POV Back", "POV Left", "POV Right"}};
 
 
 static inline f32 AbsD(f32 x) {
@@ -295,8 +290,8 @@ inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
 
 extern "C" {
 f32 fn_8017EB80(f32 x, f32 dead, f32 over);
-f32 GetAbsoluteValue(f32 x);
-void UpdateRumbleEffects(PhysDriver* d);
+inline f32 GetAbsoluteValue(f32 x);
+inline void UpdateRumbleEffects(PhysDriver* d);
 }
 
 inline void PhysDriver::Update(f32 dt) {
@@ -558,45 +553,6 @@ inline void PhysDriver::Update(f32 dt) {
     UpdateRumbleEffects(this);
 }
 
-extern "C" void fn_8017ED00(f32 dt) {
-    if (!lbl_8055E4B8) {
-        PhysDriver* d;
-        fn_802E317C("I don't expect PhysDriverUpdate (fg) to be used");
-        InitializeJoyStatus(1);
-        for (int i = 0; i < 4; i++) {
-            d = lbl_804348D8[i];
-            if (d) {
-                d->Update(dt);
-            }
-        }
-    }
-}
-
-
-
-extern "C" {
-
-void UpdateRumbleEffects(PhysDriver* d) {
-    f32 k = lbl_8055A334;
-    if (!fn_801769F8() && !fn_801B526C() && !fn_801C5B60() && d->b5C && d->rumble) {
-        fn_802E85AC(d->ch, d->rumA[2] + d->rumA[0] * k, d->rumA[1] * k);
-        f32 b1 = d->rumB[1];
-        fn_802E85A8(d->ch, d->rumB[0] * k, b1, d->rumB[2] * k);
-        fn_802E8528(d->ch, 0.4f * FAbs(d->rumC[0] * k), FAbs(d->rumC[1]));
-    } else {
-        fn_802E8518(d->ch);
-    }
-}
-
-f32 GetAbsoluteValue(f32 x) {
-    double r = __fabs(x);
-    return r;
-}
-
-}  // extern "C"
-
-
-
 inline void PhysDriver::Init(void) {
     int k;
     u8 pedals;
@@ -638,11 +594,11 @@ inline void PhysDriver::Init(void) {
     }
     fn_802E8524(b5C, ch);
     {
-        Names4 sel = *(Names4*)&lbl_802F9530;
-        Names4 pov = *(Names4*)&lbl_802F9540;
+        const char* sel[4] = {"sel_up", "sel_down", "sel_left", "sel_right"};
+        const char* pov[4] = {"POV Front", "POV Back", "POV Left", "POV Right"};
         for (k = 0; k < 4; k++) {
-            BindInputKey(sel.n[k], pov.n[k], (void*)f34C);
-            SaveInputBinding(&dpad[k], sel.n[k], (void*)f34C);
+            BindInputKey(sel[k], pov[k], (void*)f34C);
+            SaveInputBinding(&dpad[k], sel[k], (void*)f34C);
         }
     }
     SaveInputBinding((&b6C), "steer_left", (void*)f34C);
@@ -752,6 +708,41 @@ inline void PhysDriver::Init(void) {
             b344 = 1;
         }
         b344 = 1;
+    }
+}
+
+extern "C" {
+
+inline void UpdateRumbleEffects(PhysDriver* d) {
+    f32 k = lbl_8055A334;
+    if (!fn_801769F8() && !fn_801B526C() && !fn_801C5B60() && d->b5C && d->rumble) {
+        fn_802E85AC(d->ch, d->rumA[2] + d->rumA[0] * k, d->rumA[1] * k);
+        f32 b1 = d->rumB[1];
+        fn_802E85A8(d->ch, d->rumB[0] * k, b1, d->rumB[2] * k);
+        fn_802E8528(d->ch, 0.4f * FAbs(d->rumC[0] * k), FAbs(d->rumC[1]));
+    } else {
+        fn_802E8518(d->ch);
+    }
+}
+
+inline f32 GetAbsoluteValue(f32 x) {
+    double r = __fabs(x);
+    return r;
+}
+
+}  // extern "C"
+
+extern "C" void fn_8017ED00(f32 dt) {
+    if (!lbl_8055E4B8) {
+        PhysDriver* d;
+        fn_802E317C("I don't expect PhysDriverUpdate (fg) to be used");
+        InitializeJoyStatus(1);
+        for (int i = 0; i < 4; i++) {
+            d = lbl_804348D8[i];
+            if (d) {
+                d->Update(dt);
+            }
+        }
     }
 }
 
