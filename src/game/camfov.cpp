@@ -227,16 +227,16 @@ f32 fn_8026A520(int i);
 int fn_8026F408(int n);
 
 // The ground height at (x, z), raised to any obstacle top found there.
-/* Helper name unproven: the result goes out through a reference (retail keeps it in the caller's variable), the point
-   is built with the by-value CsVec::Set. */
-static inline void GroundAt(f32& h, const s16* hint, f32 x, f32 y, f32 z) {
-    h = fn_801E9FDC(hint, x, z);
+/* Helper name unproven */
+static inline f32 GroundAt(const s16* hint, f32 x, f32 y, f32 z) {
+    f32 h = fn_801E9FDC(hint, x, z);
     CsVec q;
     q.Set(x, y, z);
     f32 top;
     if (GetGroundHeightAndNormal(&q.x, &top, 0, 0, fn_8026F408)) {
         h = h > top ? h : top;
     }
+    return h;
 }
 
 /* Helper name unproven: the ground height averaged over four corners around a point that arrives BY VALUE. The caller
@@ -244,14 +244,10 @@ static inline void GroundAt(f32& h, const s16* hint, f32 x, f32 y, f32 z) {
    converted read, which is generated before the 10.0 constant in the two sums; y and z get parameter objects.
    This replaces the (f32)c.x casts and the y/z locals (FACTS 2026-11-17 12:06). */
 static inline f32 GroundAvg(const s16* hint, f32 x, f32 y, f32 z) {
-    f32 h0;
-    f32 h1;
-    f32 h2;
-    f32 h3;
-    GroundAt(h0, hint, x + 10.0f, y, z + 10.0f);
-    GroundAt(h1, hint, x - 10.0f, y, z + 10.0f);
-    GroundAt(h2, hint, x - 10.0f, y, z - 10.0f);
-    GroundAt(h3, hint, x + 10.0f, y, z - 10.0f);
+    f32 h0 = GroundAt(hint, x + 10.0f, y, z + 10.0f);
+    f32 h1 = GroundAt(hint, x - 10.0f, y, z + 10.0f);
+    f32 h2 = GroundAt(hint, x - 10.0f, y, z - 10.0f);
+    f32 h3 = GroundAt(hint, x + 10.0f, y, z - 10.0f);
     return 0.25f * (h0 + (h1 + (h2 + h3)));
 }
 
