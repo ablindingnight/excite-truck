@@ -61,6 +61,9 @@ struct ReplayFrame {
 };
 
 struct FramePool {
+    FramePool(void);
+    ~FramePool(void);
+
     PacketHeap* heap;  // offset 0x0
     s32 size;          // offset 0x4
     s32 unk8;          // offset 0x8
@@ -74,6 +77,9 @@ struct FramePool {
 };
 
 struct Replay {
+    Replay(void);
+    ~Replay(void);
+
     u8 enabled;      // offset 0x0
     FramePool pool;  // offset 0x4
 };
@@ -149,30 +155,23 @@ static inline f32 LerpScaleFirst(f32 a, f32 b, f32 t) {
     return a + b;
 }
 
+FramePool::FramePool(void) {
+    heap = 0;
+    size = unk8 = unkC = unk10 = unk14 = 0;
+    frames = 0;
+    count = head = tail = 0;
+}
+
+FramePool::~FramePool(void) {
+    delete heap;
+    heap = 0;
+    size = unk8 = unkC = unk10 = unk14 = 0;
+    delete[] frames;
+    frames = 0;
+    count = head = tail = 0;
+}
+
 extern "C" {
-
-FramePool* InitReplayFramePool(FramePool* p) {
-    p->heap = 0;
-    p->size = p->unk8 = p->unkC = p->unk10 = p->unk14 = 0;
-    p->frames = 0;
-    p->count = p->head = p->tail = 0;
-    return p;
-}
-
-FramePool* FreeFramePool(FramePool* p, int flags) {
-    if (p) {
-        delete p->heap;
-        p->heap = 0;
-        p->size = p->unk8 = p->unkC = p->unk10 = p->unk14 = 0;
-        delete[] p->frames;
-        p->frames = 0;
-        p->count = p->head = p->tail = 0;
-        if (flags > 0) {
-            operator delete(p);
-        }
-    }
-    return p;
-}
 
 void ResetFramePool(FramePool* p);
 
@@ -234,25 +233,15 @@ void CalculateReplayBufferSize(Replay* r, s32* dataSize, s32* frames, u32 avail)
                 *frames * sizeof(ReplayFrame) / 1024, *dataSize / 1024, avail / 1024);
 }
 
-Replay* InitializeReplay(Replay* r) {
+Replay::Replay(void) {
     s32 dataSize;
     s32 frames;
-    InitReplayFramePool(&r->pool);
-    CalculateReplayBufferSize(r, &dataSize, &frames, fn_801B4818(r));
-    InitializeFramePool(&r->pool, frames, dataSize);
-    r->enabled = 0;
-    return r;
+    CalculateReplayBufferSize(this, &dataSize, &frames, fn_801B4818(this));
+    InitializeFramePool(&pool, frames, dataSize);
+    enabled = 0;
 }
 
-Replay* DestroyReplay(Replay* r, int flags) {
-    if (r) {
-        FreeFramePool(&r->pool, -1);
-        if (flags > 0) {
-            operator delete(r);
-        }
-    }
-    return r;
-}
+Replay::~Replay(void) {}
 
 void EnableReplay(Replay* r) { r->enabled = 1; }
 
@@ -392,18 +381,14 @@ void ResetPhysReplay(void) {
 
 void CreateReplay(void) {
     DebugPrint("replay: done creating");
-    Replay* r = (Replay*)operator new(sizeof(Replay), "ReplayPacketQueue::recording");
-    if (r) {
-        r = InitializeReplay(r);
-    }
-    gPhysicsReplay = r;
+    gPhysicsReplay = new ("ReplayPacketQueue::recording") Replay;
 }
 
 void fn_801B5318(void* p) {}
 
 void FreePhysReplay(void) {
     if (gPhysicsReplay) {
-        DestroyReplay(gPhysicsReplay, 1);
+        delete gPhysicsReplay;
         gPhysicsReplay = 0;
     }
 }

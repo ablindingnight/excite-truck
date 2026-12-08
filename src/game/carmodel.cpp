@@ -4,6 +4,7 @@
 // water, fuel, volt needles and the speedo slider). Car 0 draws every car each pass, the player's own
 // car last. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/xraysusp.h"
 #include "game/cardrawwheel.h"
 #include "game/modelinfo.h"
 #include "game/carmodel.h"
@@ -114,9 +115,7 @@ int fn_801E89C8(s32 a);
 int GetGroundAt(void* a, Vec* p, Vec* n, s32* c);
 void InitializeCarInfo(s32 index, int a, CarDef* d);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
-void* InitializeXraySuspension(void* p, const char* name);
-void fn_801EF428(void* p, int del);
-void fn_801EFC90(void* p, CarDrawView* c, void** wheels);
+void fn_801EFC90(XraySusp* p, CarDrawView* c, void** wheels);
 void* CreateWheelMod(const char* cls, s32 index, int i);
 void fn_801EFFF8(void* w);
 void PoseWheelFromState(void* w, CarDrawWheel* s, const VecMatrix* f, f32 scale);
@@ -379,7 +378,7 @@ CarModel::~CarModel(void) {
         wheels[i] = 0;
     }
     gCarModels[index] = 0;
-    fn_801EF428(tire, 1);
+    delete xraySusp;
     DecrementLayoutReference(res);
     res = 0;
     if (lbl_8055EBC8 == this) {
@@ -751,7 +750,7 @@ void DrawDashboardOverlay(CarModel* m) {
     }
 }
 
-void fn_801EDD68(CarModel* m) { fn_801EFC90(m->tire, m->car, m->wheels); }
+void fn_801EDD68(CarModel* m) { fn_801EFC90(m->xraySusp, m->car, m->wheels); }
 
 }  // extern "C"
 
@@ -924,11 +923,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     m->shiftLight = CreateJoint(m->chassis, "shift_light", -1);
     m->rider = CreateDriverModel(name, m1, inst);
     const char* xm = use->GetString("xray_model", "xray.mod");
-    void* o = new ("xray_model") u32;
-    if (o) {
-        o = InitializeXraySuspension(o, xm);
-    }
-    m->tire = o;
+    m->xraySusp = new ("xray_model") XraySusp(xm);
     char bp[256];
     SafeSprintf(bp, 256, "%s.car/bone.mvl", name);
     if (!ResourceExists(bp)) {

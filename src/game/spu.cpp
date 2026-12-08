@@ -23,8 +23,8 @@ void* gSpuAramBase;
 unsigned int gSpuAramBufferSize;
 int lbl_8055FF88;
 int gSpuOutputMode;
-unsigned char* gSpuSamples;
-unsigned char* lbl_8055FF94;  // holds the voice table pointer
+struct SpuSample* gSpuSamples;
+struct SpuVoice* lbl_8055FF94;  // holds the voice table pointer
 int lbl_8055FF98;
 struct SpuSample** gSpuCache;
 int gSpuCacheCount;
@@ -39,9 +39,9 @@ char lbl_8055FFB5;
 
 extern "C" {
 
-extern unsigned char* lbl_8055FF94;  // holds the voice table pointer
+extern struct SpuVoice* lbl_8055FF94;  // holds the voice table pointer
 #define SPU_VOICES lbl_8055FF94
-extern unsigned char *gSpuSamples;                                  // sample table (256 x 0xB0)
+extern struct SpuSample *gSpuSamples;                                  // sample table (256 x 0xB0)
 
 // DSP ADPCM header, as written by the SDK's DSPADPCM tool.
 typedef struct DSPADPCMHeader {
@@ -135,7 +135,6 @@ typedef struct SpuSampleRes {
     DSPADPCMHeader adpcmInfo;
 } SpuSampleRes;
 
-#define SPU_SAMPLES ((SpuSample *)gSpuSamples)
 
 // One of the Spu's 32 voices.
 typedef struct SpuVoice {
@@ -157,7 +156,6 @@ typedef struct SpuVoice {
     unsigned int lastPos; // 0x28 playback position at the last refill check
 } SpuVoice;
 
-#define SPU_VOICE_TABLE ((SpuVoice *)SPU_VOICES)
 
 extern char lbl_8055FFB5;
 extern int gSpuOutputMode;  // output mode: 0/1 stereo, 2 surround
@@ -317,7 +315,7 @@ void RefillStreamingVoiceBuffers(void) {
         int muted = IsDiscErrorActive();
         lbl_8055FFB4 = 1;
         for (i = 0; i < 0x20; i++) {
-            v = &SPU_VOICE_TABLE[i];
+            v = &SPU_VOICES[i];
             s = v->sample;
             if (v->active && s != 0 && s->locked == 1 && !v->start) {
                 unsigned int pos = *(unsigned int *)((char *)v->vpb + 0x1BC);  // CLEANUP: AXVPB current address
@@ -487,12 +485,12 @@ void SpuBegin(void) {
     AIInit(0);
     AXInit();
     AXSetMode(0);
-    gSpuSamples = (unsigned char *)operator new[](0x100 * 0xB0, "SpuSample");
-    SPU_VOICES = (unsigned char *)operator new[](0x20 * 0x2C, "SpuChannel");
-    gSpuCache = (SpuSample **)operator new[](0x100 * 4, "Spucache");
+    gSpuSamples = new ("SpuSample") SpuSample[0x100];
+    SPU_VOICES = new ("SpuChannel") SpuVoice[0x20];
+    gSpuCache = new ("Spucache") SpuSample *[0x100];
     gSpuCacheCount = 0;
-    memset(gSpuSamples, 0, 0x100 * 0xB0);
-    memset(SPU_VOICES, 0, 0x20 * 0x2C);
+    memset(gSpuSamples, 0, 0x100 * sizeof(SpuSample));
+    memset(SPU_VOICES, 0, 0x20 * sizeof(SpuVoice));
     for (i = 0; i < 0x20; i++) {
         vpb = AXAcquireVoice(0x1F, 0, 0);
         if (vpb == 0) {
@@ -500,12 +498,12 @@ void SpuBegin(void) {
         }
         AXSetVoiceState(vpb, 0);
         AXSetVoiceType(vpb, 0);
-        SPU_VOICE_TABLE[i].unk0 = i;
-        SPU_VOICE_TABLE[i].vpb = vpb;
+        SPU_VOICES[i].unk0 = i;
+        SPU_VOICES[i].vpb = vpb;
     }
     lbl_8055FF88 = (int)lbl_8055FF7C + (gSpuAramBufferSize - 0x20000);
     SetMemAlignment(0x20);
-    zero = operator new[](0x20000, "zero_buf");
+    zero = new ("zero_buf") unsigned char[0x20000];
     memset(zero, 0, 0x20000);
     CopyToAram((void *)lbl_8055FF88, zero, 0x20000, 1);
     operator delete[](zero);
@@ -537,22 +535,22 @@ void SpuShutdown(void) {
     lbl_8055FFA5 = 0;
     fn_802E6B34();
     for (i = 0; i < 0x20; i++) {
-        if (SPU_VOICE_TABLE[i].active != 0) {
-            GamePanic("Spu: channel %s still in use", SPU_VOICE_TABLE[i].sample);
+        if (SPU_VOICES[i].active != 0) {
+            GamePanic("Spu: channel %s still in use", SPU_VOICES[i].sample);
         }
-        AXFreeVoice(SPU_VOICE_TABLE[i].vpb);
-        SPU_VOICE_TABLE[i].vpb = 0;
+        AXFreeVoice(SPU_VOICES[i].vpb);
+        SPU_VOICES[i].vpb = 0;
     }
     for (int j = 0; j < 0x100; j++) {
-        if (SPU_SAMPLES[j].refs > 0) {
-            GamePanic("Spu: sample %s still in use", SPU_SAMPLES[j].name);
+        if (gSpuSamples[j].refs > 0) {
+            GamePanic("Spu: sample %s still in use", gSpuSamples[j].name);
         }
     }
-    operator delete[](SPU_VOICES);
+    delete[] SPU_VOICES;
     SPU_VOICES = 0;
-    operator delete[](gSpuSamples);
+    delete[] gSpuSamples;
     gSpuSamples = 0;
-    operator delete[](gSpuCache);
+    delete[] gSpuCache;
     gSpuCache = 0;
     AXQuit();
     AIReset();
@@ -659,10 +657,10 @@ SpuSample *GetSpuSample(char *name) {
     }
     free = -1;
     for (sp_.i = 0; sp_.i < 0x100; sp_.i++) {
-        if (SPU_SAMPLES[sp_.i].refs != 0) {
-            if (strcasecmp(base, SPU_SAMPLES[sp_.i].name) == 0 && SPU_SAMPLES[sp_.i].locked == 0) {
-                SPU_SAMPLES[sp_.i].refs++;
-                return &SPU_SAMPLES[sp_.i];
+        if (gSpuSamples[sp_.i].refs != 0) {
+            if (strcasecmp(base, gSpuSamples[sp_.i].name) == 0 && gSpuSamples[sp_.i].locked == 0) {
+                gSpuSamples[sp_.i].refs++;
+                return &gSpuSamples[sp_.i];
             }
         } else if (free < 0) {
             free = sp_.i;
@@ -685,7 +683,7 @@ SpuSample *GetSpuSample(char *name) {
         length *= 3.488817f;
     }
     float rate = (float)res->rate / 22050.0f;
-    s = &SPU_SAMPLES[free];
+    s = &gSpuSamples[free];
     memset(s, 0, sizeof(SpuSample));
     unsigned int addr = (unsigned int)res->data;
     if (addr & 0x1F) {
@@ -737,7 +735,7 @@ SpuSample *CreateSpuStream(char *name, unsigned int size, int format, int (*fill
     SpuSample *s;
 
     for (int i = 0; i < 0x100; i++) {
-        if (SPU_SAMPLES[i].refs == 0) {
+        if (gSpuSamples[i].refs == 0) {
             free = i;
             break;
         }
@@ -745,11 +743,11 @@ SpuSample *CreateSpuStream(char *name, unsigned int size, int format, int (*fill
     if (free < 0) {
         GamePanic("spu: out of samples for stream %s", name);
     }
-    s = &SPU_SAMPLES[free];
+    s = &gSpuSamples[free];
     memset(s, 0, sizeof(SpuSample));
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();
-    s->data = (unsigned char *)operator new[](size, "stream_buf");
+    s->data = new ("stream_buf") unsigned char[size];
     memset(s->data, 0, size);
     s->loop = 1;
     s->addr = (unsigned int)s->data - 0x80000000;
@@ -783,14 +781,14 @@ float GetSpuSampleLength(void *arg0) {
     return 0.0f;
 }
 
-extern unsigned char* lbl_8055FF94;
+extern struct SpuVoice* lbl_8055FF94;
 extern int OSDisableInterrupts(void);
-extern unsigned char* lbl_8055FF94;
+extern struct SpuVoice* lbl_8055FF94;
 // Starts a voice for sample `s` on the first free voice (stopped, centered, full volume); returns it, or 0 when
 // all 32 are busy.
 SpuVoice *SpuAllocVoice(SpuSample *s) {
     for (int i = 0; i < 0x20; i++) {
-        SpuVoice *v = &SPU_VOICE_TABLE[i % 0x20];
+        SpuVoice *v = &SPU_VOICES[i % 0x20];
         if (!v->active) {
             OSDisableInterrupts();
             v->active = 1;
@@ -932,7 +930,7 @@ void fn_802E6264(void) {
         bool muted = IsHomeButtonActive() || IsDiscErrorActive();
         level = OSDisableInterrupts();
         for (i = 0, off = 0; i < 0x20; i++, off += sizeof(SpuVoice)) {
-            v = (SpuVoice *)(SPU_VOICES + off);
+            v = (SpuVoice *)((unsigned char *)SPU_VOICES + off);
             wasPlaying = v->wasPlaying;
             int starting = v->start;
             v->wasPlaying = v->play;

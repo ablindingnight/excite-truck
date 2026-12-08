@@ -523,6 +523,17 @@ struct HeapBlock {
 };
 
 struct SimpleHeap {
+    SimpleHeap(void* mem, s32 size, u32 alignment) {
+        used = 0;
+        align = alignment - 1;
+        HeapBlock* b = (HeapBlock*)mem;
+        b->magic = 0xABCFEED0;
+        b->next = 0;
+        b->size = size - ((align + 0x10) & ~align);
+        b->heap = this;
+        free = b;
+        active = 1;
+    }
     ~SimpleHeap(void) {
         if (used) {
             Dump("~SimpleHeap");
@@ -618,7 +629,7 @@ extern "C" {
 BinkMovie* fn_802E0BA4(BinkMovie* m) { return m; }
 
 BinkMovie* CreateBinkMovie(void) {
-    BinkMovie* m = (BinkMovie*)operator new(0x228, "BinkMovie");
+    BinkMovie* m = new ("BinkMovie") BinkMovie;
     m->magic = 0x10011001;
     return m;
 }
@@ -709,20 +720,7 @@ void InitializeBinkAudioMemory(void) {
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();
     gBinkMemory = new ("bmemory") u8[0x600000];
-    SimpleHeap* h = (SimpleHeap*)operator new(0x10, "bheap");
-    if (h) {
-        u8* mem = gBinkMemory;
-        h->used = 0;
-        h->align = 0x1F;
-        HeapBlock* b = (HeapBlock*)mem;
-        b->magic = 0xABCFEED0;
-        b->next = 0;
-        b->size = 0x600000 - ((h->align + 0x10) & ~h->align);
-        b->heap = h;
-        h->free = b;
-        h->active = 1;
-    }
-    gBinkHeap = h;
+    gBinkHeap = new ("bheap") SimpleHeap(gBinkMemory, 0x600000, 0x20);
 }
 
 void fn_802E1058(void) {

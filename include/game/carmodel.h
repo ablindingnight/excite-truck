@@ -96,7 +96,7 @@ public:
     Gauge volts;            // offset 0x384
     NeedleSlider speedoSlider;    // offset 0x3D8
     s32 color;              // offset 0x3EC
-    void* tire;             // offset 0x3F0
+    struct XraySusp* xraySusp;  // offset 0x3F0
     u8 drawWheel;           // offset 0x3F4
     s32 curLod;             // offset 0x3F8
     s32 minLod;             // offset 0x3FC

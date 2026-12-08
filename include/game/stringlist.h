@@ -4,6 +4,8 @@
 // added+12 keeps the existing producer name; no new initialization guarantee.
 class StringList {
 public:
+    StringList(int n, int l);
+    ~StringList(void);
     char* Get(int i, int* flag) const;
 
     signed long count;     // offset 0x0

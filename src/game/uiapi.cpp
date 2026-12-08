@@ -7,6 +7,7 @@
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
 
 #include <types.h>
+#include "game/stringlist.h"
 #include "game/gart.h"
 #include "game/menustate.h"
 #include "game/uilists.h"
@@ -140,14 +141,13 @@ static inline void Set__7UITableFiiPCcc(UITable* t, int row, int col, const char
 #endif
 extern "C" UISoundSlot gUISounds[8];
 extern "C" void* gUIArrowImages[3][4];
-extern "C" void* gGenericList;
-extern "C" void* gGenericMenuList;
+extern "C" StringList* gGenericList;
+extern "C" StringList* gGenericMenuList;
 extern "C" UITable* gGenericUITable;
 extern "C" CycleList* gGenericButtonList;
 extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
 extern "C" void fn_802ECC18(int);
-extern "C" void fn_8022D2BC(void*, int);
 extern "C" void fn_8021676C(void);
 extern "C" void fn_8022A7D0(void);
 extern "C" void ReleaseMusicPlayer(void);
@@ -165,13 +165,12 @@ extern "C" void LoadUiFont(void);
 extern "C" void* gxGetImage(const char*);
 extern "C" void InitUIStyles(void);
 extern "C" void InitWidgetWindows(void);
-extern "C" void* StringListInit(void*, int, int);
-extern "C" void StringListAdd(void*, const char*, int);
+extern "C" void StringListAdd(StringList*, const char*, int);
 extern "C" UIVoice* CreateSound2D(const char*, int);
 extern "C" int lbl_8055EF08;
 extern "C" int lbl_8055EF3C;
-extern "C" void* gGenericList;
-extern "C" void* gGenericMenuList;
+extern "C" StringList* gGenericList;
+extern "C" StringList* gGenericMenuList;
 extern "C" void *lbl_8055EF38;
 void LoadTimerProgress(void);
 extern "C" void LoadTimerEnd__FPCc(const char* name, int);
@@ -235,12 +234,8 @@ extern "C" void UIBeginMode(int mode) {
     InitUIStyles();
     InitWidgetWindows();
     if (!lite) {
-        void* list = operator new(0x14, "generic_list");
-        if (list) list = StringListInit(list, 0x20, 0x40);
-        gGenericList = list;
-        list = operator new(0x14, "generic_menu_list");
-        if (list) list = StringListInit(list, 8, 0x40);
-        gGenericMenuList = list;
+        gGenericList = new ("generic_list") StringList(0x20, 0x40);
+        gGenericMenuList = new ("generic_menu_list") StringList(8, 0x40);
         for (i = 0; i < 32; i++) {
             char name[0x40];
             sprintf(name, "Generic %d", i + 1);
@@ -324,11 +319,11 @@ extern "C" void UIEndMode(int mode) {
     }
     memset(gUISounds, 0, sizeof(gUISounds));
     if (gGenericList) {
-        fn_8022D2BC(gGenericList, 1);
+        delete gGenericList;
         gGenericList = 0;
     }
     if (gGenericMenuList) {
-        fn_8022D2BC(gGenericMenuList, 1);
+        delete gGenericMenuList;
         gGenericMenuList = 0;
     }
     if (gGenericUITable) {
@@ -569,8 +564,8 @@ struct UIWidgetView {
 
 extern "C" UnkStatic123 lbl_80490510;  // this unit's 0x7B end-of-list item
 extern "C" f32 __float_epsilon[];  // FLT_EPSILON
-extern "C" void* gGenericList;
-extern "C" void* gGenericMenuList;
+extern "C" StringList* gGenericList;
+extern "C" StringList* gGenericMenuList;
 extern "C" void *lbl_8055EF38;
 extern "C" int lbl_8055EF48;
 extern "C" int lbl_8055EF4C;
@@ -1017,7 +1012,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
     }
     case 35: {
         UIStyle* list = FindStyle(styles, d->style, 0xa);
-        p = (WidgetFragment*)new ("CircleList") CircleList((WidgetDesc*)d, list ? list->value : gGenericList);
+        p = (WidgetFragment*)new ("CircleList") CircleList((WidgetDesc*)d, list ? (StringList*)list->value : gGenericList);
         widgets[count++] = p;
         break;
     }
@@ -1025,7 +1020,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         UIStyle* selected = FindStyle(styles, d->style, 2);
         UIStyle* list = FindStyle(styles, d->style, 0xa);
         UIStyle* view = FindStyle(styles, d->style, 0xb);
-        p = (WidgetFragment*)new ("ListBox") ListBox(d->x, d->y, d->dx, d->dy, (StringList*)(list ? list->value : gGenericList),
+        p = (WidgetFragment*)new ("ListBox") ListBox(d->x, d->y, d->dx, d->dy, list ? (StringList*)list->value : gGenericList,
                                (int*)(selected ? selected->value : &lbl_8055EF4C),
                                (ObservedListViewport*)(view ? view->value : (void*)&sDefaultView));
         widgets[count++] = p;
@@ -1063,7 +1058,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
     case 36: {
         UIStyle* selected = FindStyle(styles, d->style, 2);
         UIStyle* list = FindStyle(styles, d->style, 0xa);
-        p = (WidgetFragment*)new ("BottomBar") BottomBar(d->x, d->y, (const StringList*)(list ? list->value : gGenericMenuList),
+        p = (WidgetFragment*)new ("BottomBar") BottomBar(d->x, d->y, list ? (StringList*)list->value : gGenericMenuList,
                                (int*)(selected ? selected->value : &lbl_8055EF4C));
         widgets[count++] = p;
         break;
@@ -1071,7 +1066,7 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
     case 37: {
         UIStyle* selected = FindStyle(styles, d->style, 2);
         UIStyle* list = FindStyle(styles, d->style, 0xa);
-        p = (WidgetFragment*)new ("BarTab") BarTab(d->x, d->y, list ? list->value : gGenericMenuList,
+        p = (WidgetFragment*)new ("BarTab") BarTab(d->x, d->y, list ? (StringList*)list->value : gGenericMenuList,
                                (int*)(selected ? selected->value : &lbl_8055EF54));
         widgets[count++] = p;
         break;
@@ -1895,8 +1890,8 @@ int gUILastFrameTime;
 int gUIStartMemory;
 gArtSet* gBlinkerLeftArt;
 gArtSet* gBlinkerRightArt;
-void* gGenericList;
-void* gGenericMenuList;
+StringList* gGenericList;
+StringList* gGenericMenuList;
 UITable* gGenericUITable;
 CycleList* gGenericButtonList;
 NameList* gGenericTabList;

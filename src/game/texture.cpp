@@ -103,9 +103,9 @@ struct HeapBlock {
 };
 
 struct SimpleHeap {
-    SimpleHeap(void* mem, s32 n) {
+    SimpleHeap(void* mem, s32 n, u32 alignment) {
         used = 0;
-        align = 0x7F;
+        align = alignment - 1;
         HeapBlock* b = (HeapBlock*)mem;
         b->magic = 0xABCFEED0;
         b->next = 0;
@@ -826,7 +826,7 @@ inline TexCache::TexCache(void) {
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();
     mip.mem = new ("mip0-memory") u8[0x177000];
-    mip.heap = new ("mip0-allocator") SimpleHeap(mip.mem, 0x177000);
+    mip.heap = new ("mip0-allocator") SimpleHeap(mip.mem, 0x177000, 0x80);
     mip.heap->strict = 0;
     heapRef = &mip;
     loadPool = new ("mip0-ic[]") MipLoad[2];

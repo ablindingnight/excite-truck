@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include <new>
 #include "game/rvec.h"
 #include "game/cardrawwheel.h"
 #include "game/remap.h"
@@ -117,6 +118,10 @@ struct WheelClass {
 
 // The wheel model this unit builds and draws (0x4C, alloc tag "wheel"); class name unproven. Was named Wheel, the name of wheel.cpp's 0x1FC physics wheel.
 struct WheelMod {
+    WheelMod(const char* cls, s32 car, s32 index);
+    WheelMod(const char* cls);
+    ~WheelMod(void);
+
     WheelClass* cls;  // offset 0x0
     u32 state;        // offset 0x4: 3 = hidden, 0x10 = fast
     s32 car;          // offset 0x8
@@ -154,9 +159,6 @@ void InitializeWheelClassTabs(void);
 void UnloadWheelLodModels(void);
 void ClearWheelModTable(void);
 void CheckWheelsFreed(void);
-WheelMod* InitializeWheelModule(WheelMod* w, const char* cls, s32 car, s32 index);
-WheelMod* InitializeWheelModuleState(WheelMod* w, const char* cls);
-WheelMod* DestroyWheelMod(WheelMod* w, int del);
 WheelClass* FindOrCreateWheel(const char* name);
 void CheckWheelEntryDuplicate(WheelMod* w);
 void ValidateWheelEntry(WheelMod* w);
@@ -180,29 +182,22 @@ void FreeWheelMods(void) {
 }
 
 WheelMod* CreateWheelMod(const char* cls, s32 car, s32 index) {
-    WheelMod* w = (WheelMod*)operator new(sizeof(WheelMod), "wheel");
-    if (w) {
-        w = InitializeWheelModule(w, cls, car, index);
-    }
-    return w;
+    return new ("wheel") WheelMod(cls, car, index);
 }
 
-void fn_801EFFF8(WheelMod* w) { DestroyWheelMod(w, 1); }
+void fn_801EFFF8(WheelMod* w) { delete w; }
 
-void UnloadWheelMod(WheelMod* w) { DestroyWheelMod(w, -1); }
+void UnloadWheelMod(WheelMod* w) { w->~WheelMod(); }
 
 s32 GetWheelModSize(void) { return sizeof(WheelMod); }
 
 // A detached wheel built in 'mem'.
 WheelMod* CreateWheelModIn(const char* cls, WheelMod* mem) {
-    if (mem) {
-        mem = InitializeWheelModuleState(mem, cls);
-    }
-    return mem;
+    return new (mem) WheelMod(cls);
 }
 
 // From a function the linker stripped (a heap-allocated detached wheel).
-WheelMod* WheelModStripped0(const char* cls) { return CreateWheelModIn(cls, (WheelMod*)operator new(sizeof(WheelMod), "detached wheel")); }
+WheelMod* WheelModStripped0(const char* cls) { return new ("detached wheel") WheelMod(cls); }
 
 // Adds the material remaps for 'model' listed in 't' to remap set 'remap'.
 void AddMaterialRemapsForModel(const char* model, s32 remap, WNode* t) {
@@ -393,44 +388,40 @@ void UnloadWheelLodModels(void) {
     gWheelClassCount = 0;
 }
 
-WheelMod* InitializeWheelModule(WheelMod* w, const char* cls, s32 car, s32 index) {
-    w->cls = FindOrCreateWheel(cls);
+}  // extern "C"
+
+WheelMod::WheelMod(const char* name, s32 c, s32 i) {
+    cls = FindOrCreateWheel(name);
     int left = 0;
-    w->state = left;
-    w->car = car;
-    w->index = index;
-    if (index == 0 || index == 2) {
+    state = left;
+    car = c;
+    index = i;
+    if (i == 0 || i == 2) {
         left = 1;
     }
-    w->side = !left;
-    w->detached = 0;
-    Identity(&w->mtx);
-    CheckWheelEntryDuplicate(w);
-    return w;
+    side = !left;
+    detached = 0;
+    Identity(&mtx);
+    CheckWheelEntryDuplicate(this);
 }
 
-WheelMod* InitializeWheelModuleState(WheelMod* w, const char* cls) {
-    w->cls = FindOrCreateWheel(cls);
-    w->state = 0;
-    w->car = -1;
-    w->index = -1;
-    w->side = 0;
-    w->detached = 1;
-    Identity(&w->mtx);
-    return w;
+WheelMod::WheelMod(const char* name) {
+    cls = FindOrCreateWheel(name);
+    state = 0;
+    car = -1;
+    index = -1;
+    side = 0;
+    detached = 1;
+    Identity(&mtx);
 }
 
-WheelMod* DestroyWheelMod(WheelMod* w, int del) {
-    if (w) {
-        if (!w->detached) {
-            ValidateWheelEntry(w);
-        }
-        if (del > 0) {
-            operator delete(w);
-        }
+WheelMod::~WheelMod(void) {
+    if (!detached) {
+        ValidateWheelEntry(this);
     }
-    return w;
 }
+
+extern "C" {
 
 
 static inline void MulVec(ValVec3* out, const ValVec3* in, const ValVec3* m) {

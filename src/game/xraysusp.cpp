@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/mathutil.h"
 #include "game/rvec.h"
+#include "game/xraysusp.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
@@ -90,11 +91,6 @@ struct XrayContext {
     XraySide sides[2];  // offset 0x4
 };
 
-// The suspension view: carmodel allocates 4 bytes ("xray_model") and calls these by hand.
-struct XraySusp {
-    XrayContext* ctx;  // offset 0x0
-};
-
 struct XrayCar {
     ValMatrix mtx;  // offset 0x0
     u8 pad30[0xE8 - 0x30];
@@ -126,10 +122,7 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
 
 }  // extern "C"
 
-extern "C" {
-
-XraySusp* InitializeXraySuspension(XraySusp* x, const char* model) {
-    XrayContext*& ctx = x->ctx;
+XraySusp::XraySusp(const char* model) {
     ctx = new ("xray_context") XrayContext;
     ctx->model = mrModelLoad(model, 0, 0);
     ctx->sides[0].side = -1.0f;
@@ -150,12 +143,9 @@ XraySusp* InitializeXraySuspension(XraySusp* x, const char* model) {
     ctx->sides[1].shock = CreateJoint(ctx->model, "shock_ur", -1);
     ctx->sides[1].springEnd = CreateJoint(ctx->model, "springr", -1);
     ctx->sides[1].springLen = GetModelHeight(GetJointInstance(ctx->sides[1].spring));
-    return x;
 }
 
-XraySusp* fn_801EF428(XraySusp* x, int del) {
-    if (x) {
-        XrayContext*& ctx = x->ctx;
+XraySusp::~XraySusp(void) {
     FreeJoint(ctx->sides[0].mountU);
     FreeJoint(ctx->sides[0].mountL);
     FreeJoint(ctx->sides[0].shaft);
@@ -173,14 +163,7 @@ XraySusp* fn_801EF428(XraySusp* x, int del) {
     mrModelUnload(ctx->model);
     delete ctx;
     ctx = 0;
-        if (del > 0) {
-            delete x;
-        }
-    }
-    return x;
 }
-
-}  // extern "C"
 
 
 static inline void Sub(ValVec3* out, const ValVec3* a, const ValVec3* b) {

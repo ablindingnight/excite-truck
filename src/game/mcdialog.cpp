@@ -5,7 +5,7 @@
 #include "game/menu.h"
 #include <string.h>
 
-#include "game/menustrlist.h"
+#include "game/stringlist.h"
 
 // The memory card operation being waited on.
 class CardTask {
@@ -18,9 +18,7 @@ public:
 
 extern "C" {
 extern "C++" void* operator new(unsigned long size, const char* tag);
-MenuStrList* StringListInit(MenuStrList* l, int count, int len);
-void fn_8022D2BC(MenuStrList* l, int flags);
-void StringListAdd(MenuStrList* l, const char* s, int a);
+void StringListAdd(StringList* l, const char* s, int a);
 void UIHideGroup(int sound);
 void UIShowGroup(int sound);
 void fn_80236914(int which, f32* out, f32 t);
@@ -70,11 +68,8 @@ void InitializeSaveMenu(CardTask* task) {
     lbl_8055F1B4 = now + 1500;
     lbl_8055F1BC = 0;
     lbl_8055F1B8 = now + 1000;
-    struct { MenuStrList* list; } strings;
-    strings.list = (MenuStrList*)operator new(0x14, "string_list");
-    if (strings.list) {
-        strings.list = StringListInit(strings.list, 14, 32);
-    }
+    struct { StringList* list; } strings;
+    strings.list = new ("string_list") StringList(14, 32);
     for (int i = 0; i < 14; i++) {
         StringListAdd(strings.list, "SAVING", 0);
     }
@@ -88,7 +83,7 @@ void InitializeSaveMenu(CardTask* task) {
     };
     MenuDesc desc = {"msaving.lyt", items, UpdateSavingDialog, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);
-    fn_8022D2BC(strings.list, 1);
+    delete strings.list;
 }
 
 // Dialog item records: MenuItem's layout and forms; the circle items (char* name) store the name first.

@@ -30,12 +30,10 @@ static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
     return MenuItem(n, 9, v, *(int*)&lo, *(int*)&hi);
 }
 
-#include "game/menustrlist.h"
+#include "game/stringlist.h"
 
 extern "C" {
-MenuStrList* StringListInit(MenuStrList* l, int count, int len);
-void fn_8022D2BC(MenuStrList* l, int flags);
-void StringListAdd(MenuStrList* l, const char* s, int a);
+void StringListAdd(StringList* l, const char* s, int a);
 void UIHideGroup(int sound);
 void fn_80236900(void);
 void fn_80236914(int which, f32* out, f32 t);
@@ -202,10 +200,8 @@ void ShowSoundMenu(const char* layout) {
         if (opts.sound) {
             opts.ResetPreview(gOptionsSpotterVolume, music);
         }
-        MenuStrList list;
-        int i;
-        StringListInit(&list, 0x11, 0x20);
-        for (i = 0; i < 0x11; i++) {
+        StringList list(0x11, 0x20);
+        for (int i = 0; i < 0x11; i++) {
             StringListAdd(&list, "SOUND", 0);
         }
         {
@@ -241,7 +237,6 @@ void ShowSoundMenu(const char* layout) {
         SetOptionFloatValue(4, "tire_volume", gOptionsTireVolume);
         SetOptionFloatValue(4, "video_volume", gOptionsVideoVolume);
         SetOptionInt(4, "race_music_enabled", gOptionsRaceMusicEnabled);
-        fn_8022D2BC(&list, -1);
     }
 }
 }

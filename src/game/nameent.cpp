@@ -17,16 +17,14 @@ void IdentSetDefaultName(const char* name, int slot);
 // The keyboard (keyboard.cpp).
 #include "game/namechooser.h"
 
-#include "game/menustrlist.h"
+#include "game/stringlist.h"
 
 extern "C" {
 void UIHideGroup(int sound);
 void UIShowGroup(int sound);
 void ShowWirelessWarning(void);
 void fn_80236914(int which, f32* out, f32 t);
-void StringListInit(MenuStrList* l, int count, int len);
-void fn_8022D2BC(MenuStrList* l, int flags);
-void StringListAdd(MenuStrList* l, const char* s, int a);
+void StringListAdd(StringList* l, const char* s, int a);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 extern char lbl_8055BAC0[8];
 extern char lbl_8055BAB8[4];
@@ -64,8 +62,7 @@ void fn_8023FA9C(void) {
 int InitializeNameEntryMenu(char* name, int maxLen) {
     strcat(name, "_");
     gNameChooserPtr = new ("name_chooser") NameChooser(name, maxLen);
-    MenuStrList list;
-    StringListInit(&list, 10, 32);
+    StringList list(10, 32);
     for (int i = 0; i < 10; i++) {
         StringListAdd(&list, "ENTER NAME", 0);
     }
@@ -82,7 +79,6 @@ int InitializeNameEntryMenu(char* name, int maxLen) {
     int ok = UIDoMappedDialog(&desc, -999, -999, 1) != -1;
     delete gNameChooserPtr;
     gNameChooserPtr = NULL;
-    fn_8022D2BC(&list, -1);
     return ok;
 }
 

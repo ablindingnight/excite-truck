@@ -65,30 +65,21 @@ static inline int NearEq(f32 a, f32 b) {
 ModuleTag lbl_8055EFD8;
 UnkStatic123 lbl_80497DF8;
 
-extern "C" StringList* StringListInit(StringList* sl, int n, int l) {
-    sl->count = n;
-    sl->len = l;
-    sl->used = 0;
-    sl->items = new ("StringList") char*[n];
+StringList::StringList(int n, int l) {
+    count = n;
+    len = l;
+    used = 0;
+    items = new ("StringList") char*[n];
     for (int i = 0; i < n; i++) {
-        sl->items[i] = new ("StringListItem") char[l + 1];
+        items[i] = new ("StringListItem") char[l + 1];
     }
-    return sl;
 }
 
-void operator delete(void* p);
-
-extern "C" StringList* fn_8022D2BC(StringList* sl, int flags) {
-    if (sl) {
-        for (int i = 0; i < sl->count; i++) {
-            delete[] sl->items[i];
-        }
-        delete[] sl->items;
-        if (flags > 0) {
-            operator delete(sl);
-        }
+StringList::~StringList(void) {
+    for (int i = 0; i < count; i++) {
+        delete[] items[i];
     }
-    return sl;
+    delete[] items;
 }
 
 extern "C" void StringListAdd(StringList* sl, const char* s, char flag) {
