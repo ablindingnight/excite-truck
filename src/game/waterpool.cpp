@@ -711,12 +711,7 @@ void SplashWheelInPool(WaterPool* p, WaterCar* car, int w);
 void fn_8029E130(WaterPool* p, const Vec* at, const Vec* vel, f32 r);
 
 void fn_8029D7D0(WaterPool* p, const WaterCarEntry* e) {
-    f32 r2 = p->radius * p->radius;
-    f32 dz = e->car->pos.z - p->center.z;
-    f32 dx = e->car->pos.x - p->center.x;
-    f32 xx = dx * dx;
-    f32 zz = dz * dz;
-    if (xx + zz > r2) {
+    if (Sq(e->car->pos.x - p->center.x) + Sq(e->car->pos.z - p->center.z) > Sq(p->radius)) {
         return;
     }
     for (int w = 0; w < 4; w++) {
@@ -866,8 +861,7 @@ void fn_8029E130(WaterPool* p, const Vec* at, const Vec* vel, f32 r) {
     }
     f32 dy = at->y - p->origin.y;
     f32 depth = sqrt(r * r - dy * dy);
-    const f32 y = v.y;
-    f32 speed = sqrt(v.x * v.x + y * y);
+    f32 speed = Mag2(v.x, v.y);
     f32 inv = 1.0f / speed;
     MadPt(&q, d, v, depth * inv);
     int gx = NearestCell(Dot2(q.x, q.y, p->dxx, p->dxz));
@@ -975,12 +969,7 @@ void DrawWaterShallow(WaterShallow* s) {
 void SplashWheelInShallow(WaterShallow* s, WaterCar* car, int w);
 
 void SplashCarInShallow(WaterShallow* s, const WaterCarEntry* e) {
-    f32 r2 = s->radius * s->radius;
-    f32 dz = e->car->pos.z - s->center.z;
-    f32 dx = e->car->pos.x - s->center.x;
-    f32 xx = dx * dx;
-    f32 zz = dz * dz;
-    if (xx + zz > r2) {
+    if (Sq(e->car->pos.x - s->center.x) + Sq(e->car->pos.z - s->center.z) > Sq(s->radius)) {
         return;
     }
     for (int w = 0; w < 4; w++) {
