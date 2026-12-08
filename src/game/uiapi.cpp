@@ -667,7 +667,7 @@ public:
     virtual void Slot30(void);
     virtual void Slot1C(int x, int y);
 
-    UICustomHandler* handler;  // 0x244
+    MenuState* handler;  // 0x244
     UICustom(int x, int y, int dx, int dy, int kind, UICustomHandler* h) : UIWidget(x, y, x + dx, y + dy, kind) {
         handler = h;
         h->unk14 = (int)this;
@@ -1692,14 +1692,11 @@ extern "C" s32 fn_802152CC(void) {
 // groups each, around the classes below, whose bodies declare their members in retail's emission order.
 // The definitions below follow the class bodies; their own order has no effect.
 extern "C" s32 fn_802168BC(s32);
-inline int UIHotKey::Slot64(int p_arg1) {
-    UIHotKey* arg0 = this;
-    u32 arg1 = (u32)p_arg1;
-    s32 (*callback)(s32);
-    if (arg1 == arg0->key) {
-        callback = (s32 (*)(s32))arg0->action;
-        if (callback == 0 || callback((s32)arg0->param) != 0) {
-            fn_802168BC((s32)arg0->param);
+inline int UIHotKey::Slot64(int pressed) {
+    if ((u32)pressed == key) {
+        s32 (*callback)(s32) = (s32 (*)(s32))action;
+        if (callback == 0 || callback((s32)param) != 0) {
+            fn_802168BC((s32)param);
         }
         return 1;
     }
@@ -1713,17 +1710,11 @@ inline void UIImageRef::Extra(void) {
 }
 
 inline void UIImageRef::Draw(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6) {
-    UIImageRef* arg0 = this;
-    DrawStyledText(arg0->flags, arg1, arg2, 0, arg4, arg5, arg0->name, arg6, 0, 1.0f);
+    DrawStyledText(flags, arg1, arg2, 0, arg4, arg5, name, arg6, 0, 1.0f);
 }
 
-inline void UIImageRef::Rect(int arg1, int arg2, int* p_arg3, int* p_arg4, int* p_arg5, int* p_arg6) {
-    UIImageRef* arg0 = this;
-    s32 arg3 = (s32)p_arg3;
-    s32 arg4 = (s32)p_arg4;
-    s32 arg5 = (s32)p_arg5;
-    s32 arg6 = (s32)p_arg6;
-    ConvertTextRect(arg0->flags, (s32)arg0->name, arg1, arg2, arg3, arg4, arg5, arg6);
+inline void UIImageRef::Rect(int arg1, int arg2, int* arg3, int* arg4, int* arg5, int* arg6) {
+    ConvertTextRect(flags, (s32)name, arg1, arg2, (s32)arg3, (s32)arg4, (s32)arg5, (s32)arg6);
 }
 
 inline int UIImageRef::Frames(void) {
@@ -1741,33 +1732,26 @@ extern "C" unsigned long strlen(const char *);
 extern "C" s32 GetStampFrameCount(s32);
 extern "C" s32 DrawStampFrame(s32, s32, s32, s32, s32);
 inline void StpImage::DrawFrame(int arg1, int arg2, int arg3) {
-    StpImage* arg0 = this;
-    s32 rem = arg3 % GetStampFrameCount(arg0->value);
-    DrawStampFrame(arg0->value, arg1, arg2, rem, 0);
+    s32 rem = arg3 % GetStampFrameCount(value);
+    DrawStampFrame(value, arg1, arg2, rem, 0);
 }
 
 extern "C" void GetStampOffset(int, int *, int *);
 extern "C" int GetStampWidth(int);
 extern "C" int GetStampHeight(int);
 // Screen rectangle of an image drawn at (x, y), allowing for the image's origin.
-inline void StpImage::Rect(int x, int y, int* p_left, int* p_top, int* p_right, int* p_bottom) {
-    StpImage* self = this;
-    s32* left = (s32*)p_left;
-    s32* top = (s32*)p_top;
-    s32* right = (s32*)p_right;
-    s32* bottom = (s32*)p_bottom;
+inline void StpImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
     int ox = 0;
     int oy = 0;
-    GetStampOffset(self->value, &ox, &oy);
+    GetStampOffset(value, &ox, &oy);
     *left = x - ox;
     *top = y - oy;
-    *right = *left + GetStampWidth(self->value);
-    *bottom = *top + GetStampHeight(self->value);
+    *right = *left + GetStampWidth(value);
+    *bottom = *top + GetStampHeight(value);
 }
 
 inline int StpImage::Frames(void) {
-    StpImage* arg0 = this;
-    return GetStampFrameCount(arg0->value);
+    return GetStampFrameCount(value);
 }
 
 extern "C" void DrawCanvasRegion(int, int, int);
@@ -1780,193 +1764,125 @@ inline CvsImage::~CvsImage(void) {
 }
 
 inline void CvsImage::DrawFrame(int arg1, int arg2, unsigned int arg3) {
-    CvsImage* arg0 = this;
-    unsigned int r7 = (unsigned int)arg0->divisor;
-    int r8 = (int)arg0->value;
-    unsigned int rem = arg3 % r7;
-    if (r8 != 0) DrawCanvasRegion(r8, arg1, arg2 - arg0->count * rem);
+    unsigned int rem = arg3 % (unsigned int)divisor;
+    if (value != 0) DrawCanvasRegion((int)value, arg1, arg2 - count * rem);
 }
 
 inline void CvsImage::Rect(int arg1, int arg2, int* arg3, int* arg4, int* arg5, int* arg6) {
-    CvsImage* arg0 = this;
     int var_r0;
     *arg3 = arg1;
     *arg4 = arg2;
-    int *temp = (int *)arg0->value;
+    int *temp = (int *)value;
     var_r0 = temp != 0 ? temp[2] : 0;
     *arg5 = *arg3 + var_r0;
-    *arg6 = *arg4 + arg0->count;
+    *arg6 = *arg4 + count;
 }
 
 inline int CvsImage::Frames(void) {
-    CvsImage* arg0 = this;
-    return arg0->divisor;
+    return divisor;
 }
-
-
-
-
 
 
 inline void UICustom::Slot0C(void) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    obj->vf1();
+    handler->Enter();
 }
 
-class Vf4Obj {
-public:
-    virtual ~Vf4Obj();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-};
-
 inline void UICustom::Slot10(void) {
-    UICustom* arg0 = this;
-    Vf4Obj *obj = (Vf4Obj *)arg0->handler;
-    obj->vf2();
+    handler->Exit();
 }
 
 inline void UICustom::Slot14(void) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    obj->vf3();
+    handler->Unk14();
 }
 
 inline void UICustom::Slot7C(void) {
-    UICustom* arg0 = this;
     UIWidget::Slot7C();
-    ((VfObj *)(void *)arg0->handler)->vf5();
+    handler->Update();
 }
 
 inline void UICustom::Slot80(void) {
-    UICustom* arg0 = this;
     UIWidget::Slot80();
-    ((VfObj *)(void *)arg0->handler)->vf6();
+    handler->Unk20();
 }
 
 inline void UICustom::Slot3C(int x, int y) {
-    UICustom* arg0 = this;
-    ((VfObj *)(void *)arg0->handler)->vf10(x, y);
+    ((VfObj*)handler)->vf10(x, y);
 }
 
 inline void UICustom::Slot40(int x, int y) {
-    UICustom* arg0 = this;
-    ((VfObj *)(void *)arg0->handler)->vf11(x, y);
+    ((VfObj*)handler)->vf11(x, y);
 }
 
 inline void UICustom::Slot44(void) {
-    UICustom* arg0 = this;
-    ((VfObj *)(void *)arg0->handler)->vf13();
+    handler->Unk3C();
 }
 
 inline void UICustom::Slot48(void) {
-    UICustom* arg0 = this;
-    ((VfObj *)(void *)arg0->handler)->vf14();
+    handler->Unk40();
 }
 
 inline void* UICustom::Slot60(void) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    return obj->vf19();
+    return (void*)handler->Unk54();
 }
 
-inline void UICustom::Slot74(int, void*) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    obj->vf4();
+inline void UICustom::Slot74(int key, void* value) {
+    handler->Changed(key, value);
 }
 
 inline void UICustom::Slot4C(int x, int y) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    obj->vf12(x, y);
+    ((VfObj*)handler)->vf12(x, y);
 }
 
 inline void UICustom::Slot58(void) {
-    UICustom* arg0 = this;
-    arg0->flag18 = 1;
-    ((VfObj *)(void *)arg0->handler)->vf15();
+    UIWidget::Slot58();
+    handler->Unk44();
 }
 
 inline void UICustom::Slot5C(void) {
-    UICustom* arg0 = this;
-    arg0->flag18 = 0;
-    ((VfObj *)(void *)arg0->handler)->vf16();
+    UIWidget::Slot5C();
+    handler->Unk48();
 }
 
 inline void UICustom::Slot34(void) {
-    UICustom* arg0 = this;
-    u8 *self = (u8 *)arg0;
-    self[0x19] = 1;
-    if (self[0x1A]) {
-        self[0x234] = 1;
-    }
-    ((MenuState*)arg0->handler)->Unk4C();
+    UIWidget::Slot34();
+    handler->Unk4C();
 }
 
 inline void UICustom::Slot38(void) {
-    UICustom* arg0 = this;
-    u8 *self = (u8 *)arg0;
-    self[0x19] = 0;
-    if (self[0x1A]) {
-        self[0x234] = 1;
-    }
-    ((MenuState*)arg0->handler)->Unk50();
+    UIWidget::Slot38();
+    handler->Unk50();
 }
-inline int UICustom::Slot64(int arg1) {
-    UICustom* arg0 = this;
-    class Callback {
-    public:
-        virtual ~Callback(); virtual void f1(); virtual void f2(); virtual void f3();
-        virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7();
-        virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11();
-        virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15();
-        virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19();
-        virtual s32 call(int key);  // 0x58: the handler's MenuState::Key
-    };
-    Callback *obj = (Callback *)arg0->handler;
-    if (obj->call(arg1) != 0) return 1;
-    return UIWidget::Slot64(arg1);
+inline int UICustom::Slot64(int key) {
+    if (handler->Key(key) != 0) return 1;
+    return UIWidget::Slot64(key);
 }
 
 inline int UICustom::Slot68(void) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    return obj->vf21();
+    return handler->Unk5C();
 }
 
-inline void UICustom::Slot24(void*) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    obj->vf7();
+inline void UICustom::Slot24(void* context) {
+    handler->Unk24((gxCanvas*)context);
 }
 
 inline void UICustom::Slot28(void) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    obj->vf8();
+    handler->Draw();
 }
 
 inline void UICustom::Slot30(void) {
-    UICustom* arg0 = this;
-    VfObj *obj = (VfObj *)arg0->handler;
-    obj->vf9();
+    handler->Unk2C();
 }
 
-inline void UICustom::Slot1C(int arg1, int arg2) {
-    UICustom* arg0 = this;
-    UIWidget::Slot1C(arg1, arg2);
-    ((void **)arg0->handler)[1] = (void *)arg1;
-    ((void **)arg0->handler)[2] = (void *)arg2;
+inline void UICustom::Slot1C(int x, int y) {
+    UIWidget::Slot1C(x, y);
+    handler->x = x;
+    handler->y = y;
 }
 
 extern "C" void fn_80214CB4(s32);
 extern "C" void fn_80230E90(s32);
 inline void UIYesNoHandler::Enter(void) {
-    UIYesNoHandler* arg0 = this;
-    fn_80214CB4(arg0->defaultNo == 0);
+    fn_80214CB4(defaultNo == 0);
 }
 
 inline int UIYesNoHandler::Key(int arg1) {
