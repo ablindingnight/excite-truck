@@ -547,7 +547,7 @@ void BoostMan::a2(void) {
 
 static inline int Boosting(u8* rec) {
     int r = 0;
-    bool fast = ((CarBody*)rec)->f258C > 0.001f;
+    bool fast = ((CarBody*)rec)->boostTime > 0.001f;
     if (fast && rec[0x259D]) {
         r = 1;
     }
@@ -565,7 +565,7 @@ void BoostMan::a3(void) {
         if (players[i].car != -1) {
             u8* rec = GetRaceCarRec(players[i].car);
             int b = Boosting(rec);
-            f32 speed = ((CarBody*)rec)->f258C;
+            f32 speed = ((CarBody*)rec)->boostTime;
             if (b && speed > players[i].last) {
                 players[i].timer = 1.0f;
             } else {

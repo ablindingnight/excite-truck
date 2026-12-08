@@ -1009,10 +1009,10 @@ inline void CrushMaster::vf0C(void) {
     }
     for (i = 0; i < nCars; i++) {
         if (cars[i].human && gCrushTuningValues.infTurbo) {
-            GetRaceCarRec(i)->f25A0 = 0.0f;
+            GetRaceCarRec(i)->engineHeat = 0.0f;
         }
         if (!cars[i].human && !cars[i].active) {
-            GetRaceCarRec(i)->f25A0 = 0.9f;
+            GetRaceCarRec(i)->engineHeat = 0.9f;
         }
     }
     if (!vf24()) {

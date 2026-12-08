@@ -641,15 +641,15 @@ void ResetRaceCarState(u8* p) {
     CalculateCrashDamage(((u8*&)((CarBody*)p)->index));
     f32 zero = 0.0f;
     f32 k = 0.5f;
-    ((CarBody*)p)->f258C = zero;
+    ((CarBody*)p)->boostTime = zero;
     ((CarBody*)p)->f2690 = k;
-    ((CarBody*)p)->f25BC = zero;
+    ((CarBody*)p)->turboTimeLeft = zero;
     ((CarBody*)p)->f26A0 = gPhysicsTime;
     ((CarBody*)p)->f26A4 = ((CarBody*)p)->src->State()->place;
-    ((CarBody*)p)->f2588 = 0.0f;
-    ((CarBody*)p)->f25A0 = 0.0f;
+    ((CarBody*)p)->overheatTime = 0.0f;
+    ((CarBody*)p)->engineHeat = 0.0f;
     ((CarBody*)p)->f259D = 0;
-    ((CarBody*)p)->f259C = 0;
+    ((CarBody*)p)->usingBoost = 0;
     ((CarBody*)p)->f2638 = 0;
     ((CarBody*)p)->f2644 = 0;
     ((CarBody*)p)->f2630 = 0.0f;
@@ -699,7 +699,7 @@ void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(u8* p, int i);
 void DebugPrint(const char* fmt, ...);
 
-static inline int Boosting(const u8* car) { return ((const CarBody*)car)->f25BC > __float_epsilon[0]; }
+static inline int Boosting(const u8* car) { return ((const CarBody*)car)->turboTimeLeft > __float_epsilon[0]; }
 // The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
 static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return gPhysicsTime < k + ((const CarBody*)car)->f26D8; }
 

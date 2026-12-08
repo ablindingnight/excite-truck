@@ -319,7 +319,7 @@ inline void OverheatOverlay::Update(int player, int unused) {
     ILayout* layout;
     TextElem item;
 
-    hot = truck->f2588 > 0.0f;  // heat
+    hot = truck->overheatTime > 0.0f;  // heat
     if (hot) {
         if (!((f32)fabs(s->level - 1.0f) <= __float_epsilon[0])) {
             s->start = gPhysicsTime;
@@ -328,7 +328,7 @@ inline void OverheatOverlay::Update(int player, int unused) {
     } else {
         s->level = s->level - 2.0f * 0.016683351f;
     }
-    s->rate = truck->f25A0;  // heat rate
+    s->rate = truck->engineHeat;  // heat rate
     layout = GetLayout();
     if (layout) {
         if (s->level > 0.01f) {

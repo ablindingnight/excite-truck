@@ -334,7 +334,7 @@ void CarSound::Update() {
                 startPending = 0;
             }
         } else {
-            int moving = ((CarBody *)vehicle)->f25BC > __float_epsilon[0];
+            int moving = ((CarBody *)vehicle)->turboTimeLeft > __float_epsilon[0];
             if (!moving) {
                 started = 0;
                 HudPart_Hide(start);
@@ -347,8 +347,8 @@ void CarSound::Update() {
         float t;
         float step;
         v = vehicle;
-        base = ((CarBody *)v)->f259C == 0 ? lbl_80563374 : lbl_80563378;
-        t = HudClamp01((((CarBody *)v)->f25A0 - base) / ((lbl_8056337C + base) - base));
+        base = ((CarBody *)v)->usingBoost == 0 ? lbl_80563374 : lbl_80563378;
+        t = HudClamp01((((CarBody *)v)->engineHeat - base) / ((lbl_8056337C + base) - base));
         step = (lbl_80563370 + t * lbl_80563368) - boostLevel;
         step = lbl_80563380 < step ? lbl_80563380 : step;
         step = step > lbl_80563384 ? step : lbl_80563384;
@@ -362,7 +362,7 @@ void CarSound::Update() {
     }
 
     if (flash != 0) {
-        int hit = ((CarBody *)vehicle)->f258C > lbl_8056338C;
+        int hit = ((CarBody *)vehicle)->boostTime > lbl_8056338C;
         if (hit) {
             flashLevel = lbl_80563368;
         } else {
@@ -387,10 +387,10 @@ void CarSound::Update() {
 
     if (speedLines != 0) {
         v = vehicle;
-        int enabled = ((CarBody *)v)->f259C;
+        int enabled = ((CarBody *)v)->usingBoost;
         speedAlpha = lbl_80563368;
         if (enabled) {
-            float x = ((CarBody *)v)->f25A0;
+            float x = ((CarBody *)v)->engineHeat;
             float level;
             HudPart_Show(speedLines);
             level = lbl_80563374 + lbl_80563374 * (x * x);
@@ -406,7 +406,7 @@ void CarSound::Update() {
         float ground;
         float mag;
         float inv;
-        speed = ((CarBody *)vehicle)->f2618;
+        speed = ((CarBody *)vehicle)->airTime;
         if (speed > lbl_80563394) {
             float airGain = HudClamp01((((CarBody *)vehicle)->speed - lbl_80563398) / lbl_8056339C);
             float airGainScale = lbl_80563368;
@@ -443,7 +443,7 @@ void CarSound::Update() {
     }
 
     if (tilt != 0) {
-        float x = ((CarBody *)vehicle)->f2588;
+        float x = ((CarBody *)vehicle)->overheatTime;
         int on = x > lbl_80563370;
         if (on) {
             if (x > lbl_805633BC) {

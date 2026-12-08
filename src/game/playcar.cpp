@@ -1178,7 +1178,7 @@ void fn_80191928(PlayerDriver* p) {
         return;
     }
     CarBody* body = p->body;
-    if (body->f2618 > 1.0f) {
+    if (body->airTime > 1.0f) {
         p->f30 = 4;
         return;
     }
@@ -1289,7 +1289,7 @@ static inline void NoseDown(PlayerDriver* p, f32 air, f32 fwd, RVec3& f, RVec3& 
     f32 q;
     CarBody* c3;
     c3 = p->body;
-    lean = c3->f25F0;
+    lean = c3->steerAmount;
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
         PcAddScaled(&f, &c3->mtx.rot.z.x, &c3->mtx.rot.y.x, 0.0f);
@@ -1389,7 +1389,7 @@ void PlayerDriver::vf48(void) {
         f32 g;
         f32 steer;
         f32 k;
-        steer = MaxF(MinF(1.0f, body->f25F0), kNegOne);
+        steer = MaxF(MinF(1.0f, body->steerAmount), kNegOne);
         CarBody* c2;
         c2 = body;
         boost = MinF(1.0f, (c2->speed - Mph(4.0f)) / Mph(8.0f));
@@ -1451,7 +1451,7 @@ void PlayerDriver::vf48(void) {
         } else {
             SetCarBrake(body, 1.0f);
             cl = 0.0f;
-            if (body->f25D0 < 3500.0f) {
+            if (body->engineRpm < 3500.0f) {
                 SetCarThrottle(body, MaxF(1.0f, input->Throttle()));
             }
         }
@@ -1532,7 +1532,7 @@ void PlayerDriver::vf48(void) {
     f32 gl = c4->wheels[2].comp;
     grip = gl + gr;
     rough = VMag(&c4->push);
-    lim = MinF(1.0f, Mul(10.0f, body->f264C));
+    lim = MinF(1.0f, Mul(10.0f, body->stallTime));
     ga = 0.033000004f * rough + lim;
     f40 = 0.8f * f40 + 0.0039600004f * rough;
     gb = f40 + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
@@ -1611,7 +1611,7 @@ void PlayerDriver::vf48(void) {
         turn = VDot(&body->vel, &u) / ref;
         turn = MaxF(MinF(0.9f, 10.0f * turn), -0.9f);
         c6 = body;
-        sl = MaxF(MinF(1.0f, (f32)__fabs(c6->f25F0) / 0.25f), 0.0f);
+        sl = MaxF(MinF(1.0f, (f32)__fabs(c6->steerAmount) / 0.25f), 0.0f);
         turn *= sl;
         f32 coefficient = 0.9f;
         airt = MaxF(c6->wheels[0].slip, 0.0f) + MaxF(c6->wheels[1].slip, 0.0f);

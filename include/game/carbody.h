@@ -305,51 +305,51 @@ public:
     CarState state;              // offset 0x1E44: live damage snapshot
     CarState saved;              // offset 0x20F8: saved copy (cardmg)
     CbWheel wheels[4];           // offset 0x23AC
-    u8* f257C;                   // offset 0x257C
-    u8* f2580;                   // offset 0x2580
+    u8* engineSound;                   // offset 0x257C
+    u8* tireSound;                   // offset 0x2580
     u8* f2584;                   // offset 0x2584
-    f32 f2588;                   // offset 0x2588
-    f32 f258C;                   // offset 0x258C
+    f32 overheatTime;                   // offset 0x2588
+    f32 boostTime;                   // offset 0x258C
     f32 f2590;                   // offset 0x2590
     f32 f2594;                   // offset 0x2594
-    f32 f2598;                   // offset 0x2598
-    u8 f259C;                    // offset 0x259C
+    f32 boostHeldTime;                   // offset 0x2598
+    u8 usingBoost;                    // offset 0x259C
     u8 f259D;                    // offset 0x259D
     u8 pad259E[0x25A0 - 0x259E];
-    f32 f25A0;                   // offset 0x25A0
+    f32 engineHeat;                   // offset 0x25A0
     f32 f25A4;                   // offset 0x25A4
     f32 f25A8;                   // offset 0x25A8
     f32 f25AC;                   // offset 0x25AC
     u8 pad25B0[0x25BC - 0x25B0];
-    f32 f25BC;                   // offset 0x25BC
+    f32 turboTimeLeft;                   // offset 0x25BC
     u8 f25C0;                    // offset 0x25C0
     u8 pad25C1[0x25C4 - 0x25C1];
-    f32 f25C4;                   // offset 0x25C4
+    f32 timeInWater;                   // offset 0x25C4
     u8 f25C8;                    // offset 0x25C8
     u8 pad25C9[0x25CC - 0x25C9];
     f32 f25CC;                   // offset 0x25CC
-    f32 f25D0;                   // offset 0x25D0
+    f32 engineRpm;                   // offset 0x25D0
     f32 speed;                   // offset 0x25D4
-    f32 f25D8;                   // offset 0x25D8
-    f32 f25DC;                   // offset 0x25DC
-    f32 f25E0;                   // offset 0x25E0
+    f32 forwardSpeed;                   // offset 0x25D8
+    f32 steerInput;                   // offset 0x25DC
+    f32 throttleInput;                   // offset 0x25E0
     f32 f25E4;                   // offset 0x25E4
     f32 f25E8;                   // offset 0x25E8
     f32 f25EC;                   // offset 0x25EC
-    f32 f25F0;                   // offset 0x25F0
+    f32 steerAmount;                   // offset 0x25F0
     f32 f25F4;                   // offset 0x25F4
     f32 f25F8;                   // offset 0x25F8
     f32 f25FC;                   // offset 0x25FC
-    f32 f2600;                   // offset 0x2600
-    f32 f2604;                   // offset 0x2604
+    f32 pitchInput;                   // offset 0x2600
+    f32 rollInput;                   // offset 0x2604
     f32 f2608;                   // offset 0x2608
     u8 f260C;                    // offset 0x260C
-    u8 f260D;                    // offset 0x260D
+    u8 boostHeld;                    // offset 0x260D
     u8 f260E;                    // offset 0x260E
     u8 pad260F[0x2610 - 0x260F];
     s32 link;                    // offset 0x2610
     f32 f2614;                   // offset 0x2614
-    f32 f2618;                   // offset 0x2618
+    f32 airTime;                   // offset 0x2618
     f32 f261C;                   // offset 0x261C
     s32 airborne;                // offset 0x2620
     u8 f2624;                    // offset 0x2624
@@ -365,7 +365,7 @@ public:
     u8 pad2641[0x2644 - 0x2641];
     s32 f2644;                   // offset 0x2644
     s32 f2648;                   // offset 0x2648
-    f32 f264C;                   // offset 0x264C
+    f32 stallTime;                   // offset 0x264C
     f32 f2650;                   // offset 0x2650
     f32 f2654;                   // offset 0x2654
     f32 f2658;                   // offset 0x2658
@@ -389,14 +389,14 @@ public:
     f32 f269C;                   // offset 0x269C
     f32 f26A0;                   // offset 0x26A0
     s32 f26A4;                   // offset 0x26A4
-    f32 f26A8;                   // offset 0x26A8
+    f32 stuckTime;                   // offset 0x26A8
     u8 f26AC;                    // offset 0x26AC
     u8 pad26AD[0x26B0 - 0x26AD];
     s32 f26B0;                   // offset 0x26B0
     RVec3 push;                  // offset 0x26B4
     CarMesh* mesh;               // offset 0x26C0
     u8* f26C4;                   // offset 0x26C4
-    u8* f26C8;                   // offset 0x26C8
+    u8* aerialSys;                   // offset 0x26C8
     f32 f26CC;                   // offset 0x26CC
     f32 f26D0;                   // offset 0x26D0
     s32 f26D4;                   // offset 0x26D4

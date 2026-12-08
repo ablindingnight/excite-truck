@@ -1002,7 +1002,7 @@ static inline f32 ClampS(f32 x, f32 lo, f32 hi) {
 void ApplySmoothedAiSteering(AIDriver* d, f32 v) {
     f32 dv = ClampS(v - d->ctl.steer, -0.2f, 0.2f);
     d->ctl.steer += dv;
-    if (d->steerDamp < 2.0f && SignBit(d->body->f25F0) != SignBit(d->ctl.steer)) {
+    if (d->steerDamp < 2.0f && SignBit(d->body->steerAmount) != SignBit(d->ctl.steer)) {
         d->steerDamp += 0.1f;
     }
     f32 g = Clamp01(d->steerDamp);
@@ -2975,7 +2975,7 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     if (!(d->flags & 0x800)) {
         if (HasOrbitInfTurbo(d->index)) {
-            d->body->f25A0 = 0.0f;
+            d->body->engineHeat = 0.0f;
         }
         f32 wait = 4.0f;
         int on = ((s32)GetPhysicsRaceOpts()->type >> 19) & 1;
@@ -2986,7 +2986,7 @@ void UpdateAiCarControls(AIDriver* d) {
         if (on && d->now.time - d->times.turbo > wait) {
             int tap = GetOrbitTurboTap();
             int go = IsAboveOrbitThrottle(d->ctl.throttle) && (!tap || d->now.time - d->times.f204 > 0.016683351f);
-            int heat = d->body->f25A0 >= 0.55f;
+            int heat = d->body->engineHeat >= 0.55f;
             if (go) {
                 if (!heat || late) {
                     d->flags |= 0x400;
@@ -2995,7 +2995,7 @@ void UpdateAiCarControls(AIDriver* d) {
                     d->times.turbo = d->now.time;
                 }
             }
-            int air = d->body->f2588 > 0.0f;
+            int air = d->body->overheatTime > 0.0f;
             if (air) {
                 f32 r = fn_80193D20();
                 f32 now = d->now.time;

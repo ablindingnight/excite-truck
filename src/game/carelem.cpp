@@ -69,7 +69,7 @@ inline void CarElem::ApplyCurve(f32 x, f32 k) {
 
 void CarElem::Compute(int car) {
     RaceCarRec* c = gCarBodies[car];
-    ApplyCurve(c->f25D0, c->f25F4);  // rpm, load
+    ApplyCurve(c->engineRpm, c->f25F4);  // rpm, load
 }
 
 CarElemMgr::~CarElemMgr(void) {}

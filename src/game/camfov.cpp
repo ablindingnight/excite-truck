@@ -133,7 +133,7 @@ extern f32 gReferenceFov;
 extern f32 gBoostFov;  // boost fov
 extern f32 gNormalFov;  // normal fov
 
-static inline int Boosting(CarBody* car) { return car->f258C > 0.001f; }
+static inline int Boosting(CarBody* car) { return car->boostTime > 0.001f; }
 // MulF: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
 // first operand; retail has the variable first at these sites).
 // AddScaled / Scaled: o = a + d * s and o = a * s; retail loads the scale once for the three components.
@@ -159,8 +159,8 @@ f32 CalculateCameraFieldOfView(const u8* p) {
     fov = ScaleFovForSplitScreen(Lerp(lo, gReferenceFov, cr->f13C));
     CarBody* car = cr->car;
     int boost = 0;
-    int on = Boosting(car) || car->f259C;
-    if (on && Above(car->f25E0, 0.5f)) {
+    int on = Boosting(car) || car->usingBoost;
+    if (on && Above(car->throttleInput, 0.5f)) {
         boost = 1;
     }
     if (cr->w4 != cr->mode) {
@@ -720,7 +720,7 @@ void UpdateChaseCameraView(u8* p) {
     CVec3 target = c->frame.pos;
     target.y += Mul(wide ? 2.5f : 2.0f, c->car->f5E4);
     if ((f32)__fabs(on - c->lastOn) <= __float_epsilon[0]) {
-        f32 altitude = c->car->f25D8;
+        f32 altitude = c->car->forwardSpeed;
         int below = altitude < -0.1f;
         int moving = !((f32)__fabs(on) <= __float_epsilon[0]);
         CVec3 d;

@@ -1814,8 +1814,8 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
             Puddle* p = puddles->items[j];
             const RVec3& pos = rc->mtx.pos;
             if (Sq(pos.x - p->pos.x) + Sq(pos.z - p->pos.z) < Sq(p->r) ? rc->airborne > 0 : 0) {
-                f32 v = rc->f25A0 - 0.1f;
-                rc->f25A0 = 0.0f > v ? 0.0f : v;
+                f32 v = rc->engineHeat - 0.1f;
+                rc->engineHeat = 0.0f > v ? 0.0f : v;
             }
         }
         work.position = &rc->mtx.pos.x;
@@ -1892,7 +1892,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         }
     }
     {
-        int turbo = rc->f25BC > __float_epsilon[0];
+        int turbo = rc->turboTimeLeft > __float_epsilon[0];
         if (lbl_80559EC0 < 0 || lbl_80559EC0 >= 4) {
             lbl_80559EC0 = 0;
         }
@@ -4299,7 +4299,7 @@ inline void BetaMaster::b2Body(StuntEvt* e, int car) {
     if (e->Type() == 's') {
         bc = &cars[car];
         f = &bc->bA8;
-        turbo = gCarBodies[car]->f25BC > __float_epsilon[0];
+        turbo = gCarBodies[car]->turboTimeLeft > __float_epsilon[0];
         if (f[0]) {
             bc->meterObj->Crash(gCarBodies[bc->id]);
         }

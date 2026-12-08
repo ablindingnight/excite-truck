@@ -908,7 +908,7 @@ public:
     virtual void Stop(const RaceCarRec* rc);
     virtual void Bump(const RaceCarRec* rc, int kind, void* other);
     virtual void Land(const RaceCarRec* rc) {
-        if (!turbo && (rc->f25BC > __float_epsilon[0]) != 0) {
+        if (!turbo && (rc->turboTimeLeft > __float_epsilon[0]) != 0) {
             turbo = 1;
             turboTime = gPhysicsTime;
         }
@@ -932,7 +932,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* rc) {
     int n;
     if (turbo) {
         f32 turboLimit = 10.0f;
-        if ((now - turboTime) > turboLimit || (rc->f25BC > __float_epsilon[0]) == 0) {
+        if ((now - turboTime) > turboLimit || (rc->turboTimeLeft > __float_epsilon[0]) == 0) {
             turbo = 0;
         }
     }
@@ -941,7 +941,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* rc) {
         flags = 0;
         b2D0 = 1;
         boost = 1;
-        if ((rc->f258C > 0.001f) == 0 && rc->f259C == 0) {
+        if ((rc->boostTime > 0.001f) == 0 && rc->usingBoost == 0) {
             boost = 0;
         }
         if (boost || rc->airborne == 0) {
@@ -983,7 +983,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* rc) {
     }
     if (n > 0) {
         int boost = 1;
-        if ((rc->f258C > 0.001f) == 0 && rc->f259C == 0) {
+        if ((rc->boostTime > 0.001f) == 0 && rc->usingBoost == 0) {
             boost = 0;
         }
         if (!boost && rc->airborne > 0) {

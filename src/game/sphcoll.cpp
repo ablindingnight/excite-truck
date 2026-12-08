@@ -725,7 +725,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
         if (pb && IsCarObj((u8*)pb) && (u32)(qk - 0x73) <= 1) {
             int fast = 1;
             if (!((CarBody*)pb)->f25C8) {
-                bool big = ((CarBody*)pb)->f25BC > __float_epsilon[0];
+                bool big = ((CarBody*)pb)->turboTimeLeft > __float_epsilon[0];
                 if (!big) {
                     fast = 0;
                 }

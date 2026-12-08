@@ -479,7 +479,7 @@ void CrashMode::vf14(void) {
             if (now - s->time > gCrashRecoveryWindow / 3.0f) {
                 done = 1;
                 if (s->boosted) {
-                    rc->f258C = 4.5f;
+                    rc->boostTime = 4.5f;
                     rc->f259D = 0;
                 }
             }

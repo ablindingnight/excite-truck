@@ -135,7 +135,7 @@ void CarGear::Compute(int car) {
             gear = 1;
         }
         Gear* cur = &gears[g - 1];
-        f32 hi = c->f25D8;
+        f32 hi = c->forwardSpeed;
         f32 top = 1.12f * hi;
         f32 lo = c->f25CC;
         f32 speed = (lo + 0.15f * (top - lo)) / f24;
