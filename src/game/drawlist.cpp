@@ -27,15 +27,13 @@ Drawable::~Drawable(void) { lbl_80438858[--lbl_8055E8FC] = 0; }
 extern "C" {
 
 void fn_801D108C(s32 a) {
-    int i;
-    for (i = 0; i < lbl_8055E8FC; i++) {
+    for (int i = 0; i < lbl_8055E8FC; i++) {
         lbl_80438858[i]->vf1C(a);
     }
 }
 
 void fn_801D1100(s32 a) {
-    int i;
-    for (i = lbl_8055E8FC - 1; i >= 0; i--) {
+    for (int i = lbl_8055E8FC - 1; i >= 0; i--) {
         lbl_80438858[i]->vf20(a);
     }
 }
