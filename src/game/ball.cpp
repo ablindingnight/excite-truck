@@ -223,7 +223,6 @@ struct BallStrings {
 
 class Ball : public RigidBody, public IBallListener {
 public:
-    void PredictPos(RVec3& p, RigidBody* b, f32 k);
 public:
     Ball(void) {}
     virtual void Init(BodyDesc* d);
@@ -545,17 +544,18 @@ extern "C" void fn_8017E388(RMtx* m) {
 }
 
 /* Helper name unproven: position k seconds ahead along the body velocity. */
-inline void Ball::PredictPos(RVec3& p, RigidBody* b, f32 k) {
+static inline RVec3 PredictPos(const RigidBody* b, f32 k) {
+    RVec3 p;
     p.x = b->mtx.pos.x + b->vel.x * k;
     p.y = b->mtx.pos.y + b->vel.y * k;
     p.z = b->mtx.pos.z + b->vel.z * k;
+    return p;
 }
 
 void Ball::PickDrop(f32* xz, s16* h) {
     if (fn_801769CC()->type & 0x10000) {
         RigidBody* b = (RigidBody*)GetRaceCarRec(car);
-        RVec3 p;
-        PredictPos(p, b, 2.0f);
+        RVec3 p = PredictPos(b, 2.0f);
         f32 c = 10.0f;
         p += RVec3(GetRandomFloatInRange(4, -c, c), 0.0f, GetRandomFloatInRange(4, -c, c));
         xz[0] = p.x;
