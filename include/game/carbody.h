@@ -110,18 +110,6 @@ struct CbJoint {
     s32 state;      // offset 0x7C: 0 attached, 1 hanging, 2/4 flying, 3 gone
 };
 
-// The body pose in the render snapshot: rotation rows, then the position (copied block by block).
-struct SnapRot {
-    f32 m[9];
-};
-struct SnapPos {
-    f32 v[3];
-};
-struct SnapPose {
-    SnapRot rot;
-    SnapPos pos;
-};
-
 // CarDrawWheel: game/cardrawwheel.h.
 
 // A deformable body point in the draw state (0x34 bytes; cardmg's damage points).
@@ -134,7 +122,7 @@ struct CarDrawPoint {
 // The car's draw state: what CarBody::vf28 writes into the frame buffer at its a8 offset (0xFA8 bytes) for the
 // renderer and damage code. Field names unproven.
 struct CarDrawState {
-    SnapPose pose;            // offset 0x0
+    RMtx pose;                // offset 0x0
     s16 hint;                 // offset 0x30
     u8 pad32[0x34 - 0x32];
     f32 f34;                  // offset 0x34

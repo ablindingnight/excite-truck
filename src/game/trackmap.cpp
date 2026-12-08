@@ -411,7 +411,7 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
         CarInfo* r = GetCarInfo(i);
         draw->icons[i].part = FindDriver(r->setup.driver)->color;  // the driver's colour picks its map icon
         if (r->draw) {
-            draw->icons[i].angle = -Atan2F(r->draw->pose.rot.m[6], r->draw->pose.rot.m[8]);
+            draw->icons[i].angle = -Atan2F(r->draw->pose.rot.z.x, r->draw->pose.rot.z.z);
         }
     }
     {

@@ -2686,7 +2686,7 @@ void UpdateCarDamageModel(CarBody* p, u8* m);
 u32 GetCarGear(CarBody* p);
 void fn_8018A9F0(CarBody* p, CarDrawState* m);
 double sqrt(double);
-static inline void LerpSnapshotMatrix(SnapPose* out, const SnapPose* previous, const SnapPose* current, f32 t) {
+static inline void LerpSnapshotMatrix(RMtx* out, const RMtx* previous, const RMtx* current, f32 t) {
     f32* o = (f32*)out;
     const f32* prev = (const f32*)previous;
     const f32* cur = (const f32*)current;
@@ -2701,14 +2701,14 @@ static inline void LerpSnapshotMatrix(SnapPose* out, const SnapPose* previous, c
 }  // extern "C"
 
 void CarBody::vf28(u8* buf) {
-    SnapPose tmp;
+    RMtx tmp;
     CarDrawState* m = (CarDrawState*)(buf + this->a8);
     memset(m, 0, sizeof(CarDrawState));
-    SnapPose* pose = (SnapPose*)(buf + this->a8);
+    RMtx* pose = &((CarDrawState*)(buf + this->a8))->pose;
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
-        *pose = *(SnapPose*)&this->world;
+        *pose = this->world;
     } else {
-        LerpSnapshotMatrix(&tmp, (const SnapPose*)&this->prev, (const SnapPose*)&this->world, gPhysicsTickAlpha);
+        LerpSnapshotMatrix(&tmp, &this->prev, &this->world, gPhysicsTickAlpha);
         *pose = tmp;
     }
     ((CarDrawState*)pose)->hint = this->hint[0];
@@ -2816,17 +2816,17 @@ void CarBody::vf28(u8* buf) {
     m->f2D8 = this->f26D4;
     UpdateCarDamageModel(this, (u8*)m);
     if (sink > 0.01f) {
-        m->pose.pos.v[0] = m->pose.pos.v[0] + m->pose.rot.m[3] * sink;
-        m->pose.pos.v[1] = m->pose.pos.v[1] + m->pose.rot.m[4] * sink;
-        m->pose.pos.v[2] = m->pose.pos.v[2] + m->pose.rot.m[5] * sink;
+        m->pose.pos.x = m->pose.pos.x + m->pose.rot.y.x * sink;
+        m->pose.pos.y = m->pose.pos.y + m->pose.rot.y.y * sink;
+        m->pose.pos.z = m->pose.pos.z + m->pose.rot.y.z * sink;
         for (int i = 0; i < 4; i++) {
             F32(wheels + i * 0x6C, 0x4) = MaxF(F32(wheels + i * 0x6C, 0x4) - sink, -In(24.0f));
         }
         CarDrawPoint* e = m->points;
         for (int i = 0; i < m->nPoints; i++) {
-            e->pos[0] = e->pos[0] + m->pose.rot.m[3] * sink;
-            e->pos[1] = e->pos[1] + m->pose.rot.m[4] * sink;
-            e->pos[2] = e->pos[2] + m->pose.rot.m[5] * sink;
+            e->pos[0] = e->pos[0] + m->pose.rot.y.x * sink;
+            e->pos[1] = e->pos[1] + m->pose.rot.y.y * sink;
+            e->pos[2] = e->pos[2] + m->pose.rot.y.z * sink;
             e++;
         }
     }
