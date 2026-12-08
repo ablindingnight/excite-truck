@@ -234,8 +234,6 @@ ObstacleBody::~ObstacleBody(void) {}
 
 
 // A contact corner (corners.cpp), kept in a body's list at 0xD0.
-// Keep the scale operand in MWCC's floating-point pool.
-static inline f32 ScaleOperand(f32 value) { return value; }
 extern "C" Corner* AllocateCornerFromPool(void);  // new corner
 
 static inline void AddCorner(u8* body, f32 x, f32 y, f32 z, f32 spring) {
@@ -445,9 +443,9 @@ void Obstacle::Init(BodyDesc* d) {
         f32 x = q->a;
         f32 y = q->b;
         f32 z = q->c;
-        CreateBoxCollisionCorners((u8*)this, x * ScaleOperand(0.5f), y * ScaleOperand(0.5f), z * ScaleOperand(0.5f), spring);
+        CreateBoxCollisionCorners((u8*)this, x / 2.0f, y / 2.0f, z / 2.0f, spring);
         if (q->type == 1) {
-            shape = new ("box1:box-volume") BoxShape(this, ObFrameOf((u8*)this), k, skin, x * ScaleOperand(0.5f), y * ScaleOperand(0.5f), z * ScaleOperand(0.5f));
+            shape = new ("box1:box-volume") BoxShape(this, ObFrameOf((u8*)this), k, skin, x / 2.0f, y / 2.0f, z / 2.0f);
             corners = 0;
         } else {
             f32 r = (z + (y + x)) / 3.0f / 2.0f;
@@ -470,7 +468,7 @@ void Obstacle::Init(BodyDesc* d) {
     }
     case 8: {
         RVec3 c;
-        c = RVec3(q->b * ScaleOperand(0.5f), -q->a * ScaleOperand(0.5f), q->c * ScaleOperand(0.5f));
+        c = RVec3(q->b / 2.0f, -q->a / 2.0f, q->c / 2.0f);
         AddCornerV((u8*)this, c, spring);
         c.z *= (-1.0f);
         AddCornerV((u8*)this, c, spring);
@@ -478,7 +476,7 @@ void Obstacle::Init(BodyDesc* d) {
         AddCornerV((u8*)this, c, spring);
         c.z *= (-1.0f);
         AddCornerV((u8*)this, c, spring);
-        c = RVec3(0.0762f, q->a * ScaleOperand(0.5f), q->c * ScaleOperand(0.5f));
+        c = RVec3(0.0762f, q->a / 2.0f, q->c / 2.0f);
         AddCornerV((u8*)this, c, spring);
         c.z *= (-1.0f);
         AddCornerV((u8*)this, c, spring);
@@ -488,12 +486,12 @@ void Obstacle::Init(BodyDesc* d) {
         AddCornerV((u8*)this, c, spring);
         shape = (CollShape*)new ("horse-volume") SphereGroup(&mtx, this);
         const f32 directionComponent = 1.0f;
-        f32 r = q->a * ScaleOperand(0.5f);
+        f32 r = q->a / 2.0f;
         const f32 firstCenterXY = 0.0f;
-        fn_801A0258(shape, RVec3(firstCenterXY, firstCenterXY, -(q->c * ScaleOperand(0.5f) - r)),
+        fn_801A0258(shape, RVec3(firstCenterXY, firstCenterXY, -(q->c / 2.0f - r)),
                     RVec3(directionComponent, directionComponent, directionComponent), r, k, skin, directionComponent, firstCenterXY);
         const f32 secondCenterXY = 0.0f;
-        fn_801A0258(shape, RVec3(secondCenterXY, secondCenterXY, q->c * ScaleOperand(0.5f) - r),
+        fn_801A0258(shape, RVec3(secondCenterXY, secondCenterXY, q->c / 2.0f - r),
                     RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, secondCenterXY);
         CollShape* box = (CollShape*)new ("horse-box") OrientedBoxShape(&mtx, &origin, this, k, skin, 0.3f, 0.3f, 0.3f);
         fn_801A0444(shape, box);
@@ -503,11 +501,11 @@ void Obstacle::Init(BodyDesc* d) {
     case 4: {
         f32 w = q->b;
         f32 h = q->c;
-        f32 r = q->a * ScaleOperand(0.5f);
+        f32 r = q->a / 2.0f;
         ValVec3 start;
         start.x = q->a;
         start.z = q->a;
-        start.y = -h * ScaleOperand(0.5f);
+        start.y = -h / 2.0f;
         ValVec3 v = start;
         AddCornerV((u8*)this, v, spring);
         f32 m[9];
@@ -528,30 +526,30 @@ void Obstacle::Init(BodyDesc* d) {
         AddCornerV((u8*)this, v, spring);
         ObRotate(&v, &m[0], &v);
         AddCornerV((u8*)this, v, spring);
-        AddCornerV((u8*)this, RVec3(-w, h * ScaleOperand(0.5f), -w), spring);
-        AddCornerV((u8*)this, RVec3(w, h * ScaleOperand(0.5f), -w), spring);
-        AddCornerV((u8*)this, RVec3(-w, h * ScaleOperand(0.5f), w), spring);
-        AddCornerV((u8*)this, RVec3(w, h * ScaleOperand(0.5f), w), spring);
+        AddCornerV((u8*)this, RVec3(-w, h / 2.0f, -w), spring);
+        AddCornerV((u8*)this, RVec3(w, h / 2.0f, -w), spring);
+        AddCornerV((u8*)this, RVec3(-w, h / 2.0f, w), spring);
+        AddCornerV((u8*)this, RVec3(w, h / 2.0f, w), spring);
         shape = new ("cone:ball-volume") SphereShape(this, ObFrameOf((u8*)this), k, skin, r, origin);
         corners = 0;
         break;
     }
     case 5:
-        CreateBoxCollisionCorners((u8*)this, q->a, q->b * ScaleOperand(0.5f), q->a, spring);
-        shape = new ("barrel:flat-volume") FlatSphereShape(this, ObFrameOf((u8*)this), k, skin, q->a, q->b * ScaleOperand(0.5f), origin);
+        CreateBoxCollisionCorners((u8*)this, q->a, q->b / 2.0f, q->a, spring);
+        shape = new ("barrel:flat-volume") FlatSphereShape(this, ObFrameOf((u8*)this), k, skin, q->a, q->b / 2.0f, origin);
         corners = 0;
         break;
     case 3: {
         f32 x = q->a;
         f32 y = q->b;
         f32 z = q->c;
-        f32 r = y * ScaleOperand(0.5f);
-        AddCornerV((u8*)this, RVec3(-x * ScaleOperand(0.5f), -y * ScaleOperand(0.5f), -z * ScaleOperand(0.5f)), spring);
-        AddCornerV((u8*)this, RVec3(x * ScaleOperand(0.5f), -y * ScaleOperand(0.5f), -z * ScaleOperand(0.5f)), spring);
-        AddCornerV((u8*)this, RVec3(-x * ScaleOperand(0.5f), -y * ScaleOperand(0.5f), z * ScaleOperand(0.5f)), spring);
-        AddCornerV((u8*)this, RVec3(x * ScaleOperand(0.5f), -y * ScaleOperand(0.5f), z * ScaleOperand(0.5f)), spring);
-        AddCornerV((u8*)this, RVec3(0.0f, y * ScaleOperand(0.5f), -z * ScaleOperand(0.5f)), spring);
-        AddCornerV((u8*)this, RVec3(0.0f, y * ScaleOperand(0.5f), z * ScaleOperand(0.5f)), spring);
+        f32 r = y / 2.0f;
+        AddCornerV((u8*)this, RVec3(-x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
+        AddCornerV((u8*)this, RVec3(x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
+        AddCornerV((u8*)this, RVec3(-x / 2.0f, -y / 2.0f, z / 2.0f), spring);
+        AddCornerV((u8*)this, RVec3(x / 2.0f, -y / 2.0f, z / 2.0f), spring);
+        AddCornerV((u8*)this, RVec3(0.0f, y / 2.0f, -z / 2.0f), spring);
+        AddCornerV((u8*)this, RVec3(0.0f, y / 2.0f, z / 2.0f), spring);
         shape = new ("wedge:ball-volume") SphereShape(this, ObFrameOf((u8*)this), k, skin, r, origin);
         corners = 0;
         break;
@@ -616,17 +614,17 @@ void Obstacle::Init(BodyDesc* d) {
     }
     case 13:
     case 18:
-        shape = new ("obs-tubevolume") TubeShape(this, ObFrameOf((u8*)this), 0.9f * k, skin, q->a, q->b * ScaleOperand(0.5f) - q->a);
+        shape = new ("obs-tubevolume") TubeShape(this, ObFrameOf((u8*)this), 0.9f * k, skin, q->a, q->b / 2.0f - q->a);
         this->u238 = 0.016683351f * q->c / q->a;
-        AddCornerV((u8*)this, RVec3(q->a, q->a, 0.0f), spring * ScaleOperand(0.5f));
+        AddCornerV((u8*)this, RVec3(q->a, q->a, 0.0f), spring / 2.0f);
         corners = 1;
         break;
     case 16: {
         f32 x = q->a;
         f32 y = q->b;
         f32 z = q->c;
-        CreateBoxCollisionCorners((u8*)this, x * ScaleOperand(0.5f), y * ScaleOperand(0.5f), z * ScaleOperand(0.5f), spring);
-        shape = new ("box1:box-volume") BoxShape(this, ObFrameOf((u8*)this), k, skin, x * ScaleOperand(0.5f), y * ScaleOperand(0.5f), z * ScaleOperand(0.5f));
+        CreateBoxCollisionCorners((u8*)this, x / 2.0f, y / 2.0f, z / 2.0f, spring);
+        shape = new ("box1:box-volume") BoxShape(this, ObFrameOf((u8*)this), k, skin, x / 2.0f, y / 2.0f, z / 2.0f);
         this->hitOffset[0] = q->d;
         this->hitOffset[1] = q->e;
         this->hitOffset[2] = q->f;
@@ -726,7 +724,7 @@ void fn_801ABB54(u8* p) {
         f32 sign = d > 0.0f ? 1.0f : (-1.0f);
         imp = -sign * lim;
     } else if (ad > 0.01f) {
-        imp = -d * ScaleOperand(0.5f);
+        imp = -d / 2.0f;
     }
     ob->avel.x = ob->avel.x + ob->mtx.rot.z.x * imp;
     ob->avel.y = ob->avel.y + ob->mtx.rot.z.y * imp;
@@ -1409,9 +1407,9 @@ void ApplyJointSpringDamping(u8* p) {
         }
         ((RigidBody*)((u8*&)((Hitch*)p)->owner))->AddForceAt((const RVec3*)&force, (const RVec3*)&wa);
         if (((u8*&)((Hitch*)p)->other)) {
-            force.x = force.x * ScaleOperand(-1.0f);
-            force.y = force.y * ScaleOperand(-1.0f);
-            force.z = force.z * ScaleOperand(-1.0f);
+            force.x *= -1.0f;
+            force.y *= -1.0f;
+            force.z *= -1.0f;
             ((RigidBody*)((u8*&)((Hitch*)p)->other))->AddForceAt((const RVec3*)&force, (const RVec3*)&wa);
         }
     }
@@ -1456,9 +1454,10 @@ static inline void Set3(f32* v, f32 x, f32 y, f32 z) {
 void HitVisit::Visit(ObstacleSink* q) {
 
     f32 push[3];
-    push[0] = v[0] * ScaleOperand(5.0f);
-    push[1] = v[1] * ScaleOperand(5.0f);
-    push[2] = v[2] * ScaleOperand(5.0f);
+    f32 scale = 5.0f;
+    push[0] = v[0] * scale;
+    push[1] = v[1] * scale;
+    push[2] = v[2] * scale;
     f32 adjusted[3];
     Set3(adjusted, LerpT(0.8f, at[0], F32((u8*)q, 0x60)), LerpT(0.8f, at[1], F32((u8*)q, 0x64)), LerpT(0.8f, at[2], F32((u8*)q, 0x68)));
 
