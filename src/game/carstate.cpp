@@ -28,12 +28,11 @@ s32 lbl_8055F61C;
 extern "C" {
 
 void ResetCarStateStruct(CarState* s) {
-    int i;
     memset(s, 0, 0x2B4);
     s->x298 = 0;
     s->time = 0.0f;
     s->duration = 0.0f;
-    for (i = 0; i < 164; i++) {
+    for (int i = 0; i < 164; i++) {
         s->col.c[i][0] = 0x80;
         s->col.c[i][1] = 0x80;
         s->col.c[i][2] = 0x80;
@@ -41,17 +40,15 @@ void ResetCarStateStruct(CarState* s) {
 }
 
 void fn_8027974C(void) {
-    int i;
-    for (i = 0; i < lbl_8055F61C; i++) {
+    for (int i = 0; i < lbl_8055F61C; i++) {
         ResetCarStateStruct(&lbl_8055F618[i].state);
     }
 }
 
 void InitializeCarStateBlocks(const s32* ids, int n) {
-    int i;
     lbl_8055F61C = n;
     lbl_8055F618 = new ("cs_block") CarStateBlock[n];
-    for (i = 0; i < lbl_8055F61C; i++) {
+    for (int i = 0; i < lbl_8055F61C; i++) {
         CarStateBlock* b = &lbl_8055F618[i];
         memset(b, 0, sizeof(CarStateBlock));
         b->id = ids[i];
@@ -65,8 +62,7 @@ void fn_80279848(void) {
 }
 
 CarStateBlock* FindVehicleBlockById(s32 id) {
-    int i;
-    for (i = 0; i < lbl_8055F61C; i++) {
+    for (int i = 0; i < lbl_8055F61C; i++) {
         if (id == lbl_8055F618[i].id) {
             return &lbl_8055F618[i];
         }
@@ -84,18 +80,14 @@ u8 fn_802798F0(u32 from, u32 to, f32 t) {
 }
 
 void fn_802799EC(CarStateBlock* b, f32 dt) {
-    f32 time;
-    f32 left;
-    f32 total;
-    f32 t;
     u8* c;
     CarState* s;
     int i;
     s = &b->state;
-    time = b->state.time;
-    left = MAX(b->state.duration, time - dt);
-    total = MAX(time, 0.001f);
-    t = 1.0f - left / total;
+    f32 time = b->state.time;
+    f32 left = MAX(b->state.duration, time - dt);
+    f32 total = MAX(time, 0.001f);
+    f32 t = 1.0f - left / total;
     s->time = left;
     s->x298 = 0;
     for (i = 0, c = s->col.c[0]; i < 164; i++, c += 4) {
