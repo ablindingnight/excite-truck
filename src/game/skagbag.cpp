@@ -273,10 +273,8 @@ ValueNode* fn_802B4014(ValueNode* root) {
 SkagGrid* fn_802B40B0(int rad, int owner) {
     if (rad >= 0 && (u32)rad < 128) {
         SkagGrid* g = lbl_804BE248[rad];
-        if (g) {
-            if (lbl_8055F9C8 == -1 || owner == lbl_8055F9C8) {
-                return g;
-            }
+        if (g && (lbl_8055F9C8 == -1 || owner == lbl_8055F9C8)) {
+            return g;
         }
     }
     return 0;
@@ -370,9 +368,8 @@ SkagPoint::SkagPoint(void) {}
 extern "C" {
 
 void fn_802B4BDC(void) {
-    SkagGrid** g = lbl_804BE248;
-    for (u32 i = 0; i < 128; i++, g++) {
-        SafeDelete(*g);
+    for (u32 i = 0; i < 128; i++) {
+        SafeDelete(lbl_804BE248[i]);
     }
     for (int i = 0; i < lbl_8055F9D0->Size(); i++) {
         delete lbl_8055F9D0->data[i];
