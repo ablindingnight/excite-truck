@@ -79,14 +79,31 @@ extern const MenuDesc lbl_802FA6C0 = {"challengemode.lyt", 0, 0, 0, 0};
 extern "C" int ResetPathFlags(int*);  // newmode1.lyt's poll callback (retail lbl_802FA6D4+8)
 extern const MenuDesc lbl_802FA6D4 = {"newmode1.lyt", 0, ResetPathFlags, 0, 0};
 
+namespace {
+class EventNode;
+class LevelNode;
+}  // namespace
+
+// The challenge map screen (lbl_8055F420).
+struct PathScreen {
+    s32 event;           // offset 0x0: selected event node
+    s32 level;           // offset 0x4: selected difficulty
+    s32 numEvents;       // offset 0x8
+    s32 numLevels;       // offset 0xC
+    s32 arg;             // offset 0x10
+    GameSound* sound;    // offset 0x14: "a_levelup.sfx"
+    EventNode** events;  // offset 0x18
+    u8 pad1C[0x20];      // offset 0x1C
+    LevelNode** levels;  // offset 0x3C
+};
+
+#define SCREEN ((PathScreen*)lbl_8055F420)
+
 extern "C" {
 
 int ResetPathFlags(int*) {
     if (lbl_8055F3E9 && !lbl_8055F3EC) {
-        u8* o = PTR(lbl_8055F420, 0x14);
-        U8(o, 0x49) = 1;
-        U8(o, 0x4B) = 0;
-        U8(o, 0x4A) = 0;
+        SCREEN->sound->Play();
         lbl_8055F3EC = 1;
     }
     return 0;
@@ -264,20 +281,6 @@ public:
 };
 
 }  // namespace
-
-// The challenge map screen (lbl_8055F420).
-struct PathScreen {
-    s32 event;           // offset 0x0: selected event node
-    s32 level;           // offset 0x4: selected difficulty
-    s32 numEvents;       // offset 0x8
-    s32 numLevels;       // offset 0xC
-    u8 pad10[0x8];       // offset 0x10
-    EventNode** events;  // offset 0x18
-    u8 pad1C[0x20];      // offset 0x1C
-    LevelNode** levels;  // offset 0x3C
-};
-
-#define SCREEN ((PathScreen*)lbl_8055F420)
 
 extern UnkStatic123s lbl_80498F00;  // end-of-menu tag
 
