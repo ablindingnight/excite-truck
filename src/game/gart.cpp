@@ -317,10 +317,10 @@ void DrawCroppedPicture(gArtSet* s, int idx, f32 x, f32 y, f32 w, f32 h, f32 lef
         } else {
             f32 sw, sh, vb, ur, vt, ul;
             SetCroppedUV(ul, vt, ur, vb,
-                         LerpT(Clamp01(left), p->u0, p->u1),
-                         LerpT(Clamp01(top), p->v0, p->v1),
-                         LerpT(Clamp01(right), p->u0, p->u1),
-                         LerpT(Clamp01(bottom), p->v0, p->v1));
+                         LerpClamped(p->u0, p->u1, left),
+                         LerpClamped(p->v0, p->v1, top),
+                         LerpClamped(p->u0, p->u1, right),
+                         LerpClamped(p->v0, p->v1, bottom));
             s32 tex = s->tex;
             sh = h;
             sw = w;

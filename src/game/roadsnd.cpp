@@ -118,7 +118,6 @@ RoadSound::~RoadSound(void) {
     }
 }
 
-static inline f32 Ramp_hm(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }  /* Helper name unproven */
 static inline f32 BlendRoadVolume(f32 speed, f32 lo, f32 hi, f32 firstVol, f32 lastVol, f32 firstSpeed, f32 lastSpeed) {
     return Lerp(firstVol, lastVol, MaxF(MinF(hi, (speed - firstSpeed) / (lastSpeed - firstSpeed)), lo));
 }
@@ -148,7 +147,7 @@ void RoadSound::Update(void) {
                                                 entries[i].speed1, entries[i].speed2)
                               : BlendRoadVolume(speed, lo, hi, entries[i].vol2, entries[i].vol3,
                                                 entries[i].speed2, entries[i].speed3);
-                f32 pitch = LerpT(Ramp_hm(speed, entries[i].speed1, entries[i].speed3), entries[i].pitch1, entries[i].pitch3);
+                f32 pitch = LerpRange(speed, entries[i].speed1, entries[i].speed3, entries[i].pitch1, entries[i].pitch3);
                 v->unk4A = 0;
                 v->unk4B = 1;
                 v->unk49 = 1;

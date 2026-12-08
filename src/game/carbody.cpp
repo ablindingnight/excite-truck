@@ -1633,7 +1633,7 @@ void fn_80183E7C(CarBody* p) {
     bool stunt = ramp || jump;
     if (stunt && p->airborne && p->f2618 > 0.35f) {
         f32 sink = -PSVECDotProduct((const Vec*)&p->f25A4, (const Vec*)&p->vel);
-        f32 lim = LerpT(Clamp01((p->f2618 - 2.9f) / 0.099999905f), landingTune.v[5], landingTune.v[4]);
+        f32 lim = LerpClamped(landingTune.v[5], landingTune.v[4], (p->f2618 - 2.9f) / 0.099999905f);
         if (jump) {
             lim = driveTune.v[4];
         }
@@ -1833,10 +1833,10 @@ void fn_80183E7C(CarBody* p) {
         f32 one;
         f32 target;
         if (lean < 0.0f) {
-            target = LerpT(Ramp(lean, 0.0f, -0.35f), p->f261C, 0.9f * p->f261C);
+            target = LerpRange(lean, 0.0f, -0.35f, p->f261C, 0.9f * p->f261C);
             airLift = airLift + lbl_8055A3B0 * -lean;
         } else {
-            target = LerpT(Ramp(lean, 0.0f, 0.35f), p->f261C, MinF(1.1f * p->f261C, top));
+            target = LerpRange(lean, 0.0f, 0.35f, p->f261C, MinF(1.1f * p->f261C, top));
         }
         target -= 8.888889f * p->f25E4;
         f32 want = target;

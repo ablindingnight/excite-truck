@@ -365,7 +365,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     m[8] = c;
     MulM(m, &b->vel, &b->vel);
     PSVECNormalize((const Vec*)&b->vel, (Vec*)&b->vel);
-    f32 spd = LerpT( Clamp01(InvLerp(0.0f, Sq(b->desc.radius), d2)),b->desc.speedMin, b->desc.speedMax);
+    f32 spd = LerpClamped(b->desc.speedMin, b->desc.speedMax, InvLerp(0.0f, Sq(b->desc.radius), d2));
     b->vel.x *= spd;
     b->vel.y *= spd;
     b->vel.z *= spd;

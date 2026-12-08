@@ -9,8 +9,6 @@
 
 // a + t * (b - a)
 inline f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
-// the same blend with t first in the argument list
-inline f32 LerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
 // a + t * d (a step along d)
 inline f32 AddScaledF(f32 a, f32 d, f32 t) { return a + t * d; }
 // v mapped from lo..hi to 0..1 (no clamp)
@@ -28,6 +26,10 @@ inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
 inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
 inline int MaxI(int a, int b) { return a > b ? a : b; }
 inline int MinI(int a, int b) { return a < b ? a : b; }
+
+// the blend with t clamped to 0..1, and with t worked out from x in lo..hi (names unproven)
+inline f32 LerpClamped(f32 a, f32 b, f32 t) { return Lerp(a, b, MaxF(MinF(1.0f, t), 0.0f)); }
+inline f32 LerpRange(f32 x, f32 lo, f32 hi, f32 a, f32 b) { return Lerp(a, b, MaxF(MinF(1.0f, (x - lo) / (hi - lo)), 0.0f)); }
 
 // |x| through the double fabs, narrowed to float
 inline f32 FAbs(f32 x) { return (f32)__fabs(x); }

@@ -1139,7 +1139,7 @@ void TryPitAiCar(AIDriver* d, const char* why) {
 }
 
 static inline f32 Blend(AIDriver* d, AITune* a, AITune* b, int o) {
-    return LerpT(Clamp01((d->now.time - d->tuning.start) / b->onT), F32(a, o), F32(b, o));
+    return LerpClamped(F32(a, o), F32(b, o), (d->now.time - d->tuning.start) / b->onT);
 }
 
 void UpdateAIExceptionBlend(AIDriver* d) {
@@ -1185,7 +1185,7 @@ static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
 f32 GetAiSideOffset(AIDriver* d, f32 t, int steer) {
     f32 wander;
     f32 out = 0.0f;
-    d->wander.cur = LerpT(Clamp01((d->now.time - d->wander.t0) / d->wander.dur), d->wander.start, d->wander.tgt);
+    d->wander.cur = LerpClamped(d->wander.start, d->wander.tgt, (d->now.time - d->wander.t0) / d->wander.dur);
     f32 k = GetOrbitSideOffset(d->index, &wander);
     d->wander.cur = d->wander.cur + k * (wander - d->wander.cur);
     f32 slow = lbl_8055E544 * (5.0f * lbl_8055A488 * d->tuning.cur.moveout);

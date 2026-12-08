@@ -99,7 +99,7 @@ void UpdateCatchupValue(void) {
     }
     if (GetCatchupDistance(&dist)) {
         f32 t = (dist - lbl_8042F8B8.begin) / ((lbl_8042F8B8.begin + lbl_8042F8B8.effect) - lbl_8042F8B8.begin);
-        lbl_8042F8A8.speed = LerpT(MaxF(MinF(1.0f, t), 0.0f), 1.0f, lbl_8042F8B8.speed);
+        lbl_8042F8A8.speed = LerpClamped(1.0f, lbl_8042F8B8.speed, t);
     } else {
         lbl_8042F8A8.speed = 1.0f;
     }
