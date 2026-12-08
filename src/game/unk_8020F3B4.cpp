@@ -334,7 +334,6 @@ void ApplyTrackMusicSelection(void) {
 void ChangeTrackMusicPage(long dir) {
     long sel = gTrackMusicSelection;
     long page;
-    long max;
     long count;
     if (sel == -2 && gTrackMusicSongCount > 0) {
         if (dir == 1) {
@@ -352,21 +351,16 @@ void ChangeTrackMusicPage(long dir) {
     }
     {
         long old = gTrackMusicPage;
-        max = gTrackMusicPageCount - 1;
-        page = old + dir;
-        page = page > 0 ? page : 0;
-        if (page < max) {
-            max = page;
-        }
-        gTrackMusicPage = max;
+        page = MinI(MaxI(old + dir, 0), gTrackMusicPageCount - 1);
+        gTrackMusicPage = page;
         count = gTrackMusicSongCount;
-        if (old == max) {
+        if (old == page) {
             return;
         }
     }
     if (count == 0) {
         gTrackMusicSelection = -2;
-    } else if (sel >= 0 && sel + max * 10 >= count) {
+    } else if (sel >= 0 && sel + page * 10 >= count) {
         gTrackMusicSelection = (count - 1) % 10;
     }
     if (gTrackMusicSelection >= 0) {
