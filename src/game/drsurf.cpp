@@ -398,11 +398,6 @@ void DrawMorphSurf(Surf* s) {
     }
 }
 
-// PROVISIONAL: actual morph-height input/return API is inferred.
-static inline f32 MorphHeight(const f32& y, f32 a, f32 u, f32 b, f32 w) {
-    return y + a * u + b * w;
-}
-
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
     PSVECDistance(&gGxCamera.origin, (const Vec*)v);
@@ -427,7 +422,7 @@ void DrawYMorphSurf(Surf* s) {
                 m++;
                 z = v->z;
                 vx = v->x;
-                f32 height = MorphHeight(v->y, a, wa, b, wb);
+                f32 height = v->y + a * wa + b * wb;
                 o->x = vx;
                 o->y = height;
                 o->z = z;
