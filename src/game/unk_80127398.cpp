@@ -29,9 +29,8 @@ static inline CallbackList *GetCallbackList(s32 id) {
 // Calls every callback registered in list `arg0`.
 void fn_80127398(s32 arg0) {
     CallbackList *list = GetCallbackList(arg0);
-    s32 i;
     if (list != 0) {
-        for (i = 0; i < list->count; i++) {
+        for (s32 i = 0; i < list->count; i++) {
             list->fns[i]();
         }
     }
