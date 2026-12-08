@@ -181,7 +181,6 @@ int CountNamedChildren(ValueTable* t, const char* name) {
     return n;
 }
 
-extern const f32 kLayoutRightLimit;
 extern const f32 kLayoutLeftLimit;
 extern const f32 kLayoutWideOffset;
 
@@ -191,7 +190,7 @@ f32 fn_801451DC(f32 x, int just) {
         if (just == 0) {
             if (x < kLayoutLeftLimit) {
                 just = 2;
-            } else if (x > kLayoutRightLimit) {
+            } else if (x > 180.0f) {
                 just = 1;
             } else {
                 just = 3;
@@ -212,7 +211,6 @@ f32 fn_801451DC(f32 x, int just) {
     return x;
 }
 
-extern const f32 kLayoutRightLimit = 180.0f;
 extern const f32 kLayoutLeftLimit = -180.0f;
 extern const f32 kLayoutWideOffset = 106.0f;
 
