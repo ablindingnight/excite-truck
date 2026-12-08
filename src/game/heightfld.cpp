@@ -456,8 +456,6 @@ GroundHeader* LoadGroundHeader(void) {
 void fn_801DCA5C(void* p) { ReleaseResource(p); }
 
 
-static inline f32 SqI(int a) { return (f32)a * (f32)a; }
-
 GroundHeader* GenerateHeightField(void) {
     gFakeHeightfield.h = 256;
     gFakeHeightfield.w = 256;
@@ -478,7 +476,7 @@ GroundHeader* GenerateHeightField(void) {
             struct { f32 v; } h;
             h.v = 0.0f;
             f32 k = 1.0f;
-            f32 r2 = SqI(dz) + SqI(dx);
+            f32 r2 = Sq(dz) + Sq(dx);
             if (r2 > 36.25f * 36.25f && r2 < 2025.0f) {
                 f32 r = sqrt(r2);
                 if (r > 40.625f) {
@@ -650,8 +648,6 @@ f32 fn_801DCF48(ValVec3* normal, f32 x, f32 z) {
 }
 
 
-static inline f64 DAbs(f64 x) { return __fabs(x); }  // name unproven
-
 void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     Deform* d = &gHeightDeforms[gHeightDeformCount[0]++];
     d->out = out;
@@ -679,7 +675,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
                 int k = -1;
                 f32 m = 0.0f;
                 for (int j = 0; j < 3; j++) {
-                    if (k < 0 || (f32)DAbs(d->terms[j].k) < (f32)DAbs(m)) {
+                    if (k < 0 || (f32)AbsD(d->terms[j].k) < (f32)AbsD(m)) {
                         k = j;
                         m = d->terms[j].k;
                     }
@@ -701,7 +697,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     }
     int any = 0;
     for (int i = 0; i < 3; i++) {
-        f32 a = DAbs(d->terms[i].k);
+        f32 a = AbsD(d->terms[i].k);
         if (!(a <= __float_epsilon[0])) {
             any = 1;
         }
