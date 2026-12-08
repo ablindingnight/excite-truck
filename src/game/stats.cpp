@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/gamedb.h"
 #include "game/highscore.h"
+#include "game/stattype.h"
 #include "game/vec3_init.h"
 
 extern "C" {
@@ -167,16 +168,6 @@ public:
     u8 unk9[0xB];
 };
 
-enum StatType {  // names unproven
-    kStatNone = 0,
-    kStatJump = 0x40901,
-    kStatDrift = 0x40902,
-    kStatAirSpin = 0x48203,
-    kStatJumpCombo = 0x50204,
-    kStatFinish = 0x22205,
-    kStatCloseCall = 0x41206,
-    kStatRaceTime = 0x20507,
-};
 struct StatTypeInfo {
     StatType type;        // offset 0x0
     const char* key;      // offset 0x4, default_stats key

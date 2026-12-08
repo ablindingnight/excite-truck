@@ -11,6 +11,7 @@
 #include "game/carinfo.h"
 #include "game/gamedb.h"
 #include "game/highscore.h"
+#include "game/stattype.h"
 #include "game/gart.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -334,8 +335,8 @@ void PauseGame(void);
 void ResumeStatsModule(void);
 void SubmitAwardScore(void);
 void FreeStatsModule(void);
-void PushAwardIntStat(u32 type, int car, long v);
-void PushStatReal(u32 type, int car, f32 v);
+void PushAwardIntStat(StatType type, int car, long v);
+void PushStatReal(StatType type, int car, f32 v);
 void PushFinishPlace(int car, long place);
 void ProcessAwardSubmission(int car, long score, long grade);
 void PushCarRaceTime(int car, int valid, f32 t);
@@ -426,7 +427,7 @@ void fn_801CB55C(int car, long place) {
         return;
     }
     if (fn_801CE874(car)) {
-        PushAwardIntStat(0x22205, car, place);
+        PushAwardIntStat(kStatFinish, car, place);
         PushFinishPlace(car, place);
     }
 }
@@ -451,14 +452,14 @@ void fn_801CB6B4(int, int, int) {
     }
 }
 
-void AddAwardIntStat(u32 type, int car, long v) {
+void AddAwardIntStat(StatType type, int car, long v) {
     if (Disabled()) {
         return;
     }
     PushAwardIntStat(type, car, v);
 }
 
-void RecordAwardStat(u32 type, int car, f32 v) {
+void RecordAwardStat(StatType type, int car, f32 v) {
     if (Disabled()) {
         return;
     }
@@ -502,9 +503,9 @@ void ClearAwardDisplay(void) {
 
 int fn_801CB8FC(void) { return HasEarnedRequiredGrade(); }
 
-int IsStatHandlerOfType(StatHandler* h, int type) {
+int IsStatHandlerOfType(StatHandler* h, StatType type) {
     int r = 0;
-    if (h && type == (int)h->stat->GetType()) {
+    if (h && type == (StatType)h->stat->GetType()) {
         r = 1;
     }
     return r;
@@ -935,7 +936,7 @@ void FreeStatsModule(void) {
     gStatsModule = 0;
 }
 
-static inline int FindHandlerIndex(StatsModule* m, u32 type) {
+static inline int FindHandlerIndex(StatsModule* m, StatType type) {
     for (int i = 0; i < m->handlers.n; i++) {
         if (IsStatHandlerOfType(m->handlers.data[i], type)) {
             return i;
@@ -944,7 +945,7 @@ static inline int FindHandlerIndex(StatsModule* m, u32 type) {
     return -1;
 }
 
-static inline int FindHandler(StatsModule* m, u32 type) {
+static inline int FindHandler(StatsModule* m, StatType type) {
     int i = FindHandlerIndex(m, type);
     if (i < 0) {
         GamePanic("Awards: can't find stat info for type %d!", type);
@@ -1001,7 +1002,7 @@ static inline void ShowPopup(StatsModule* m, StatHandler* h) {
     }
 }
 
-void PushAwardIntStat(u32 type, int car, long v) {
+void PushAwardIntStat(StatType type, int car, long v) {
     if (IsMultiplayer()) {
         return;
     }
@@ -1027,7 +1028,7 @@ int StatHandler::PushInt(long v) {
 
 extern "C" {
 
-void PushStatReal(u32 type, int car, f32 v) {
+void PushStatReal(StatType type, int car, f32 v) {
     if (IsMultiplayer()) {
         return;
     }
@@ -1138,12 +1139,8 @@ void GetAwardScoreAndGrade(s32* score, s32* grade) {
 /* Helper name unproven */
 static inline void PushRaceTime(StatsModule* m, f32 t) {
     if (m->time < 0.0f) {
-        u32 type = 0x20507;
-        int i = FindHandlerIndex(m, 0x20507);
-        if (i < 0) {
-            GamePanic("Awards: can't find stat info for type %d!", type);
-        }
-        m->handlers.data[i]->PushReal(t);
+        StatType type = kStatRaceTime;
+        m->handlers.data[FindHandler(m, type)]->PushReal(t);
         m->time = t;
         m->hasTime = 1;
         UpdateRank(m);
@@ -1152,8 +1149,6 @@ static inline void PushRaceTime(StatsModule* m, f32 t) {
     }
 }
 
-#pragma push
-#pragma opt_propagation off  // exact with it, 94 rows without: retail keeps the stat type in a register for the message
 void PushCarRaceTime(int car, int valid, f32 t) {
     if (IsMultiplayer()) {
         return;
@@ -1173,7 +1168,6 @@ void PushCarRaceTime(int car, int valid, f32 t) {
     }
     PushRaceTime(m, t);
 }
-#pragma pop
 
 // Live-update pop-up draw: the head of the queue slides in from the right for its first quarter second and
 // out for its last, showing the stat's label, its value (the art for the difficulty) and the title.
