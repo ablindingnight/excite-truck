@@ -552,22 +552,17 @@ void StepPSysWithForce(PSys* s, const RVec3& org, const RVec3& up, const RVec3& 
 // Keeps particles [first, last) out of a box (frame m, half extents half): a particle that ends the step inside
 // is pushed back out through the face it came in by. Optionally returns the weighted mean of the pushed
 // particles (center) and their accumulated push (push).
-static inline int CountOrAll(int n, PSys* s) {
-    if (n < 0) {
-        n = s->nPart;
-    }
-    return n;
-}
-
 // The body of fn_801C28A8 (inline, name unproven): its vectors are declared where they are constructed; as an
 // inline body their stack slots ascend in construction order (sum, force, was, p, q, prev, v, d), as in retail.
 static inline void BoxPush(PSys* s, const RMtx* m, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
                  RVec3* center, RVec3* push) {
-    int n = CountOrAll(last, s);
+    if (last < 0) {
+        last = s->nPart;
+    }
     VPos sum(0.0f, 0.0f, 0.0f);
     VPos force(0.0f, 0.0f, 0.0f);
     f32 total = 0.0f;
-    for (int i = first; i < n; i++) {
+    for (int i = first; i < last; i++) {
         if (s->free[i] == 0) {
             continue;
         }
