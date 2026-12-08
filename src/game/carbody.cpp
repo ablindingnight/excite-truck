@@ -728,7 +728,7 @@ void fn_801A0444(u8* grp, u8* box);
 void* operator new(unsigned long n, const char* tag);
 extern "C" {
 
-static inline void AddBodyCorner(u8* p, RVec3* pos, f32 x, f32 y, f32 z, f32 spring) {
+static inline void AddBodyCorner(CarBody* p, RVec3* pos, f32 x, f32 y, f32 z, f32 spring) {
     pos->x = x;
     pos->y = y;
     pos->z = z;
@@ -740,16 +740,16 @@ static inline void AddBodyCorner(u8* p, RVec3* pos, f32 x, f32 y, f32 z, f32 spr
     c->vel.y = 0.0f;
     c->vel.z = 0.0f;
     c->damping = 0.0f;
-    c->next = ((RigidBody*)p)->contacts;
-    ((RigidBody*)p)->contacts = c;
+    c->next = p->contacts;
+    p->contacts = c;
 }
 
 // One sphere of the body's collision group, at a point in body space (made relative to the centre of mass).
-static inline void AddBodySphere(u8* p, HVec* rel, const RVec3& at, const RVec3* mat, f32 r, f32 k, f32 d, f32 m, f32 im) {
-    rel->x = at.x - F32(p, 0x30);
-    rel->y = at.y - F32(p, 0x34);
-    rel->z = at.z - F32(p, 0x38);
-    fn_801A0258(((CarBody*)p)->f268, rel, mat, r, k, d, m, im);
+static inline void AddBodySphere(CarBody* p, HVec* rel, const RVec3& at, const RVec3* mat, f32 r, f32 k, f32 d, f32 m, f32 im) {
+    rel->x = at.x - p->offset.x;
+    rel->y = at.y - p->offset.y;
+    rel->z = at.z - p->offset.z;
+    fn_801A0258(p->f268, rel, mat, r, k, d, m, im);
 }
 
 // Builds the body's collision: two wheel contact corners at the "wheel" joint, then a group of twelve spheres
@@ -778,11 +778,11 @@ void fn_80182DF4(CarBody* p, u8* desc) {
         HVec* o = fn_801E3630(wheel);
         {
             RVec3 pos;
-            AddBodyCorner((u8*)p, &pos, o->x, maxY + p->offset.y + 0.1016f, o->z, 2.0f * stiff);
+            AddBodyCorner(p, &pos, o->x, maxY + p->offset.y + 0.1016f, o->z, 2.0f * stiff);
         }
         {
             RVec3 pos;
-            AddBodyCorner((u8*)p, &pos, -o->x, maxY + p->offset.y + 0.1016f, o->z, 2.0f * stiff);
+            AddBodyCorner(p, &pos, -o->x, maxY + p->offset.y + 0.1016f, o->z, 2.0f * stiff);
         }
         fn_801E323C(wheel);
     }
@@ -819,51 +819,51 @@ void fn_80182DF4(CarBody* p, u8* desc) {
     front.Set(0.7f, 0.1f, 1.0f);
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(-b, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(-b, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(0.0f, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(0.0f, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(b, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(b, 0.254f + yRear, zRear), &mid, 0.36f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(-a, 0.254f + yMid, zRearMid), &mid, 0.45000002f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(-a, 0.254f + yMid, zRearMid), &mid, 0.45000002f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(a, 0.254f + yMid, zRearMid), &mid, 0.45000002f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(a, 0.254f + yMid, zRearMid), &mid, 0.45000002f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(0.8f * -xSide, 0.254f + ySide, zMid), &rear, h, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(0.8f * -xSide, 0.254f + ySide, zMid), &rear, h, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(0.8f * xSide, 0.254f + ySide, zMid), &rear, h, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(0.8f * xSide, 0.254f + ySide, zMid), &rear, h, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(-xFront, 0.254f + yFront, zFrontMid), &front, 0.44999998f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(-xFront, 0.254f + yFront, zFrontMid), &front, 0.44999998f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(xFront, 0.254f + yFront, zFrontMid), &front, 0.44999998f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(xFront, 0.254f + yFront, zFrontMid), &front, 0.44999998f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(-xFront, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(-xFront, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(0.0f, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(0.0f, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
     }
     {
         HVec rel;
-        AddBodySphere((u8*)p, &rel, RVec3(xFront, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
+        AddBodySphere(p, &rel, RVec3(xFront, 0.254f + yFront, zFront), &front, 0.44999998f, stiff, damp, mass, invMass);
     }
     center.Set(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
     u8* box = (u8*)new ("car_box") OrientedBoxShape((const RMtx*)&p->mtx, &center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
@@ -1381,10 +1381,10 @@ static inline f32 Clamp01(f32 x) {
 }
 static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); } /* Helper name unproven */
 
-static inline void AddScaled(f32* f, const u8* dir, f32 k) {
-    f[0] = f[0] + F32(dir, 0) * k;
-    f[1] = f[1] + F32(dir, 4) * k;
-    f[2] = f[2] + F32(dir, 8) * k;
+static inline void AddScaled(f32* f, const RVec3* dir, f32 k) {
+    f[0] = f[0] + dir->x * k;
+    f[1] = f[1] + dir->y * k;
+    f[2] = f[2] + dir->z * k;
 }
 
 struct CbEvent {
@@ -1471,9 +1471,9 @@ extern "C" {
 // boost, heat, spin), apply the self-righting, stunt, landing, ramp, water, slope and steering forces/torques,
 // track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
 /* Helper name unproven: eases the stored ground normal towards a new one */
-static inline void EaseNormal(u8* p, f32 t, const RVec3& up) {
-    RVec3 n(LerpT(t, ((CarBody*)p)->f25A4, up.x), LerpT(t, ((CarBody*)p)->f25A8, up.y), LerpT(t, ((CarBody*)p)->f25AC, up.z));
-    *(RVec3*)(p + 0x25A4) = n;
+static inline void EaseNormal(CarBody* p, f32 t, const RVec3& up) {
+    RVec3 n(LerpT(t, p->f25A4, up.x), LerpT(t, p->f25A8, up.y), LerpT(t, p->f25AC, up.z));
+    *(RVec3*)&p->f25A4 = n;
 }
 /* Helper name unproven: world up crossed with a vector */
 static inline void UpCross(RVec3* out, const Vec* v) {
@@ -1481,23 +1481,23 @@ static inline void UpCross(RVec3* out, const Vec* v) {
     PSVECCrossProduct((const Vec*)&y, v, (Vec*)out);
 }
 /* Helper name unproven: an upward impulse at the centre of mass */
-static inline void KickUp(u8* p, f32 k) {
+static inline void KickUp(CarBody* p, f32 k) {
     f32 up = 10.0f * k;
     RVec3 kick(0.0f, up, 0.0f);
-    ((RigidBody*)p)->AddImpulse(1.0f, (const RVec3*)&kick, (const RVec3*)(p + 0x60));
+    p->AddImpulse(1.0f, (const RVec3*)&kick, &p->mtx.pos);
 }
 /* Helper name unproven: a vertical force at the centre of mass */
-static inline void LiftUp(u8* p, f32 k) {
+static inline void LiftUp(CarBody* p, f32 k) {
     RVec3 f;
     f.x = 0.0f;
     f.z = 0.0f;
     f.y = k;
-    ((RigidBody*)p)->AddForceAt((const RVec3*)&f, (const RVec3*)(p + 0x60));
+    p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
 }
 /* Helper name unproven: Clamp01((x - lo) / w) with lo and w kept as values */
 static inline f32 RampW(f32 x, f32 lo, f32 w) { return Clamp01((x - lo) / w); }
-static inline bool CarHot(u8* car) { return ((CarBody*)car)->f258C > 0.001f; }
-static inline bool CarOnGas(u8* car) { return ((CarBody*)car)->f25E0 > 0.5f; }
+static inline bool CarHot(CarBody* car) { return car->f258C > 0.001f; }
+static inline bool CarOnGas(CarBody* car) { return car->f25E0 > 0.5f; }
 /* Helper name unproven */
 template <class O, class A, class V> static inline void CbAddScaled(O* o, const A* a, const V* v, f32 k) { o->x = a->x + v->x * k; o->y = a->y + v->y * k; o->z = a->z + v->z * k; }
 /* Helper name unproven */
@@ -1654,7 +1654,7 @@ void fn_80183E7C(CarBody* p) {
     b.y = p->wheels[1].plane.ground[1] - p->wheels[2].plane.ground[1];
     b.z = p->wheels[1].plane.ground[2] - p->wheels[2].plane.ground[2];
     PSVECCrossProduct((const Vec*)&a, (const Vec*)&b, (Vec*)&up);
-    EaseNormal((u8*)p, 0.05f, up);
+    EaseNormal(p, 0.05f, up);
     f32 len = PSVECMag((const Vec*)&p->f25A4);
     if (len > 0.01f) {
         f32 inv = 1.0f / len;
@@ -1864,7 +1864,7 @@ void fn_80183E7C(CarBody* p) {
             ((CbFx*)p->f2584)->v28();
             AwardBetaCar(p->index, 6, 0.0f);
             fn_80161A38(1, p->index, 0);
-            KickUp((u8*)p, p->mass);
+            KickUp(p, p->mass);
         }
         f32 top = 0.44444445f * fn_80181A48(p);
         p->f261C = MinF(p->f261C, 0.9f * top);
@@ -2059,10 +2059,10 @@ void fn_80183E7C(CarBody* p) {
         }
         if (p->airborne >= 3) {
             int boosting = 1;
-            if (!CarHot((u8*)p) && !p->f259C) {
+            if (!CarHot(p) && !p->f259C) {
                 boosting = 0;
             }
-            if (!boosting || !CarOnGas((u8*)p)) {
+            if (!boosting || !CarOnGas(p)) {
                 if (p->speed > p->f5A8) {
                     f32 over = Ramp(p->speed, p->f5A8, 2.2222223f + p->f5A8);
                     // PROVISIONAL: named speed-cap blend ownership is unproven.
@@ -2087,7 +2087,7 @@ void fn_80183E7C(CarBody* p) {
         }
     }
     f32 vol = fn_801B8950(p->index);
-    bool loud = CarOnGas((u8*)p) && CarHot((u8*)p);
+    bool loud = CarOnGas(p) && CarHot(p);
     f32 want = loud ? 1.0f : 0.0f;
     f32 dvc = MaxF(MinF(0.033366702f, want - vol), -0.033366702f);
     fn_801B8964(p->index, vol + dvc);
@@ -2235,7 +2235,7 @@ void fn_80183E7C(CarBody* p) {
             gravUp = gravUp * s;
         }
         airLift = airLift + (p->vel.y > 0.0f ? grav : gravUp);
-        LiftUp((u8*)p, airLift * (9.81f * -p->mass));
+        LiftUp(p, airLift * (9.81f * -p->mass));
         p->f2684 = 9.81f * (1.0f + airLift);
     }
     p->f26D0 = fn_801DCEC0(*p->hint, p->mtx.pos.x, p->mtx.pos.z);
@@ -2303,7 +2303,7 @@ static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
 static inline void SolSet(CbSolVec* d, f32 x, f32 y, f32 z) { *d = CbSolVec4(x, y, z); }
 
 /* Helper name unproven: the car's right axis (two-statement body: its result gets a late IRO temp, like retail). */
-static inline const Vec* RightOf(u8* car) { CarBody* cb = (CarBody*)car; return (const Vec*)&cb->mtx; }
+static inline const Vec* RightOf(CarBody* car) { CarBody* cb = car; return (const Vec*)&cb->mtx; }
 
 /* Helper name unproven */
 static inline void CbSet3(f32* d, f32 x, f32 y, f32 z) {
@@ -2456,24 +2456,24 @@ void fn_80186DE8(void) {
             force[2] = car->vel.z * drag;
             fn_801769CC();
             f32 top = 0.44444445f * fn_80181A48(car);
-            if (CarHot((u8*)car) && car->speed < top && car->f25E4 < 0.1f &&
+            if (CarHot(car) && car->speed < top && car->f25E4 < 0.1f &&
                 (s32)fn_8018B06C(car) > 0) {
                 f32 weightScale = 9.81f * fn_80181A14(car);
                 f32 mass = car->mass;
                 f32 k = weightScale * (car->f25E0 * mass);
-                AddScaled(force, (const u8*)&car->mtx.rot.z, k);
+                AddScaled(force, &car->mtx.rot.z, k);
             }
             if (car->f5EC > 0.01f && (s32)fn_8018B06C(car) > 0 && car->f25E4 < 0.1f &&
                 car->f25E0 > 0.5f) {
                 f32 h_mass2 = car->mass;
                 f32 k = 9.81f * (lbl_8055E4E8[1] * (car->f25E0 * h_mass2));
-                AddScaled(force, (const u8*)&car->mtx.rot.z, k);
+                AddScaled(force, &car->mtx.rot.z, k);
             }
             if (car->f258C > -2.0f || car->f25E4 > 0.25f || car->f5EC > 0.01f) {
                 f32 fwd = PSVECDotProduct((const Vec*)&car->mtx.rot.x, (const Vec*)&car->vel);
                 f32 b = MaxF(2.0f + car->f258C, car->f25E4);
                 f32 k = ForwardBrakingForce(fwd, car->mass, Clamp01(b));
-                AddScaled(force, (const u8*)&car->mtx.rot.x, k);
+                AddScaled(force, &car->mtx.rot.x, k);
             }
             speed = PSVECMag((const Vec*)&car->vel);
             speed = speed > 1.0f ? speed : 1.0f;
@@ -2494,7 +2494,7 @@ void fn_80186DE8(void) {
                 f32 boostScale = LerpT(Clamp01(t), lo, hi);
                 f32 mass = car->mass;
                 k = boostScale * (car->f25E0 * mass);
-                AddScaled(force, (const u8*)&car->mtx.rot.z, k);
+                AddScaled(force, &car->mtx.rot.z, k);
             }
             car->AddForceAt((const RVec3*)force, &car->mtx.pos);
         }
@@ -2582,7 +2582,7 @@ void fn_80186DE8(void) {
             // The pair is built in a stack object, then copied: retail forwards both stored values (frsp) into the
             // plane fields (fwdsig FWDCOPY, G9).
             f32 pl[2];
-            pl[0] = PSVECDotProduct((const Vec*)nrm, RightOf((u8*)car));
+            pl[0] = PSVECDotProduct((const Vec*)nrm, RightOf(car));
             pl[1] = up;
             w->plane.nRight = pl[0];
             w->plane.nFwd = pl[1];
@@ -2695,10 +2695,10 @@ void fn_80186DE8(void) {
         boosting = 1;
         car->f25FC = throttle;
         vmax = car->f5A8;
-        if (!CarHot((u8*)car) && !car->f259C) {
+        if (!CarHot(car) && !car->f259C) {
             boosting = 0;
         }
-        if (boosting && CarOnGas((u8*)car)) {
+        if (boosting && CarOnGas(car)) {
             vmax = 0.44444445f * fn_80181A48(car) - 4.4444447f;
         }
         vmax += 0.44444445f * Mul(lbl_8055E4E8[0], car->f5EC);
@@ -2721,7 +2721,7 @@ void fn_80186DE8(void) {
                 out = throttle;
             }
             boosting = 1;
-            if (!CarHot((u8*)car) && !car->f259C) {
+            if (!CarHot(car) && !car->f259C) {
                 boosting = 0;
             }
             if (!boosting) {
@@ -3186,8 +3186,8 @@ struct CbShapeList {
     CbShape* shapes[4];  // offset 0x14
 };
 
-static inline CbShape* ShapeAt(u8* p, int i) {
-    if (i >= 0 && i < S32(p, 0x24)) {
+static inline CbShape* ShapeAt(CarBody* p, int i) {
+    if (i >= 0 && i < p->nAdded) {
         return ((CbShapeList*)p)->shapes[i];
     }
     return 0;
@@ -3221,69 +3221,69 @@ void fn_8018A750(CarBody* p);
 // 0x3C and the surface at 0x40) at rest: clears the impulses, wheel loads and gear state.
 /* Real member body (2026-11-23): the descriptor parameter is used directly, `this` until the chassis node is found, the
    byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use. */
-void SetState__7CarBodyFPC9BodyState(u8* p, const u8* s) {
+void SetState__7CarBodyFPC9BodyState(CarBody* p, const u8* s) {
     RMtx frame;
     RVec3 off;
     RVec3 rotated;
-    ((CarBody*)p)->force.x = 0.0f;
-    ((CarBody*)p)->force.y = 0.0f;
-    ((CarBody*)p)->force.z = 0.0f;
-    ((CarBody*)p)->torque.x = 0.0f;
-    ((CarBody*)p)->torque.y = 0.0f;
-    ((CarBody*)p)->torque.z = 0.0f;
-    ((RigidBody*)p)->ClearImpulses();
-    fn_80189C64((CarBody*)p);
+    p->force.x = 0.0f;
+    p->force.y = 0.0f;
+    p->force.z = 0.0f;
+    p->torque.x = 0.0f;
+    p->torque.y = 0.0f;
+    p->torque.z = 0.0f;
+    p->ClearImpulses();
+    fn_80189C64(p);
     frame = *(RMtx*)s;
-    Scale(&off, (RVec3*)(p + 0x30), -1.0f);
+    Scale(&off, &p->offset, -1.0f);
     PlaceRotate(&rotated, &off, &frame);
     frame.pos.x = frame.pos.x + rotated.x;
     frame.pos.y = frame.pos.y + rotated.y;
     frame.pos.z = frame.pos.z + rotated.z;
-    *(RMtx*)(p + 0x3C) = frame;
-    ((CollVolume*)p)->Transform();
+    p->mtx = frame;
+    p->Transform();
     f32 vz;
     f32 vy;
     f32 vx;
-    vx = F32(s, 0x30);
-    vy = F32(s, 0x34);
-    vz = F32(s, 0x38);
-    ((CarBody*)p)->block.vel[0] = vx;
-    ((CarBody*)p)->block.vel[1] = vy;
-    ((CarBody*)p)->block.vel[2] = vz;
-    ((CarBody*)p)->vel.x = vx;
-    ((CarBody*)p)->vel.y = vy;
-    ((CarBody*)p)->vel.z = vz;
-    ((CarBody*)p)->avel.x = 0.0f;
-    ((CarBody*)p)->avel.y = 0.0f;
-    ((CarBody*)p)->avel.z = 0.0f;
-    ((CarBody*)p)->f25D8 = ((CarBody*)p)->f25CC = PSVECDotProduct((const Vec*)(p + 0x118), (const Vec*)(p + 0x54));
-    ((CarBody*)p)->f261C = ((CarBody*)p)->speed = PSVECMag((const Vec*)(p + 0x118));
-    ((CarBody*)p)->accel.x = 0.0f;
-    ((CarBody*)p)->accel.y = 0.0f;
-    ((CarBody*)p)->accel.z = 0.0f;
-    ((CarBody*)p)->push.x = 0.0f;
-    ((CarBody*)p)->push.y = 0.0f;
-    ((CarBody*)p)->push.z = 0.0f;
-    *((CollVolume*)p)->hint = *(s16*)(s + 0x40);
-    fn_801E9DD0(((CollVolume*)p)->hint, frame.pos.x, frame.pos.z);
-    ((CarGear*)(lbl_8055E918 + ((CarBody*)p)->index * 0x9C))->Clear(((CarBody*)p)->index);
-    f32 speed = ((CarBody*)p)->f25CC;
-    fn_801BE400(((CarBody*)p)->index, &frame, speed);
-    fn_801B30C0(((CarBody*)p)->index, 0, PTR(s, 0x3C));
-    for (int i = 0; i < S32(p, 0x24); i++) {
+    vx = ((BodyState*)s)->vel.x;
+    vy = ((BodyState*)s)->vel.y;
+    vz = ((BodyState*)s)->vel.z;
+    p->block.vel[0] = vx;
+    p->block.vel[1] = vy;
+    p->block.vel[2] = vz;
+    p->vel.x = vx;
+    p->vel.y = vy;
+    p->vel.z = vz;
+    p->avel.x = 0.0f;
+    p->avel.y = 0.0f;
+    p->avel.z = 0.0f;
+    p->f25D8 = p->f25CC = PSVECDotProduct((const Vec*)&p->vel, (const Vec*)&p->mtx.rot.z);
+    p->f261C = p->speed = PSVECMag((const Vec*)&p->vel);
+    p->accel.x = 0.0f;
+    p->accel.y = 0.0f;
+    p->accel.z = 0.0f;
+    p->push.x = 0.0f;
+    p->push.y = 0.0f;
+    p->push.z = 0.0f;
+    *p->hint = *(s16*)(s + 0x40);
+    fn_801E9DD0(p->hint, frame.pos.x, frame.pos.z);
+    ((CarGear*)(lbl_8055E918 + p->index * 0x9C))->Clear(p->index);
+    f32 speed = p->f25CC;
+    fn_801BE400(p->index, &frame, speed);
+    fn_801B30C0(p->index, 0, PTR(s, 0x3C));
+    for (int i = 0; i < p->nAdded; i++) {
         ShapeAt(p, i)->Reset();
     }
     for (int w = 0; w < 4; w++) {
         F32(p, 0x23AC + w * 0x74) = 0.0f;
         F32(p, 0x2414 + w * 0x74) = 0.0f;
     }
-    fn_8018A750((CarBody*)p);
-    ((CarBody*)p)->f2638 = 0;
-    ((CarBody*)p)->f2628 = 0.0f;
-    ((CarBody*)p)->f262C = 0.0f;
-    ((CarBody*)p)->f2640 = 0;
-    ((CarBody*)p)->f26D4++;
-    StartCameraTransition((CarBody*)p);
+    fn_8018A750(p);
+    p->f2638 = 0;
+    p->f2628 = 0.0f;
+    p->f262C = 0.0f;
+    p->f2640 = 0;
+    p->f26D4++;
+    StartCameraTransition(p);
 }
 
 // CollShape::vf48 (empty; slot 0x48 of the sphcoll shape tables), by its linker name: carbody only forward-declares CollShape.
@@ -3519,13 +3519,13 @@ void fn_801BEB30(s32 car, u8** out);
 
 
 // v in the body frame (rotation rows at 0x70, position at 0x94), in place.
-static inline void ToBody(u8* p, RVec3* o, const RVec3* v) {
-    o->x = v->x - F32(p, 0x94);
-    o->y = v->y - F32(p, 0x98);
-    o->z = v->z - F32(p, 0x9C);
-    f32 x = Dot3(o->x, F32(p, 0x70), o->y, F32(p, 0x74), o->z, F32(p, 0x78));
-    f32 y = Dot3(o->x, F32(p, 0x7C), o->y, F32(p, 0x80), o->z, F32(p, 0x84));
-    f32 z = Dot3(o->x, F32(p, 0x88), o->y, F32(p, 0x8C), o->z, F32(p, 0x90));
+static inline void ToBody(CarBody* p, RVec3* o, const RVec3* v) {
+    o->x = v->x - p->world.pos.x;
+    o->y = v->y - p->world.pos.y;
+    o->z = v->z - p->world.pos.z;
+    f32 x = Dot3(o->x, p->world.rot.x.x, o->y, p->world.rot.x.y, o->z, p->world.rot.x.z);
+    f32 y = Dot3(o->x, p->world.rot.y.x, o->y, p->world.rot.y.y, o->z, p->world.rot.y.z);
+    f32 z = Dot3(o->x, p->world.rot.z.x, o->y, p->world.rot.z.y, o->z, p->world.rot.z.z);
     o->x = x;
     o->y = y;
     o->z = z;
@@ -3543,7 +3543,7 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         if (S32(p->f26C0, 0xA4) > 0) {
             for (; i < S32(p->f26C0, 0xA4); i++) {
                 u8* d = p->f26C0;
-                ToBody((u8*)p, (RVec3*)(m + 0xE24) + (S32(d, 0xA0) + i), &pos[((s32*)(d + 0x20))[i]]);
+                ToBody(p, (RVec3*)(m + 0xE24) + (S32(d, 0xA0) + i), &pos[((s32*)(d + 0x20))[i]]);
             }
         }
     }
@@ -3556,7 +3556,7 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         if (S32(p->f26C0, 0xC8) > 0) {
             for (; i < S32(p->f26C0, 0xC8); i++) {
                 u8* d = p->f26C0;
-                ToBody((u8*)p, (RVec3*)(m + 0xE24) + ((s32*)(d + 0xAC))[i * 2], &pos[i * 2 + 1]);
+                ToBody(p, (RVec3*)(m + 0xE24) + ((s32*)(d + 0xAC))[i * 2], &pos[i * 2 + 1]);
             }
         }
     }
