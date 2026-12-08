@@ -88,7 +88,7 @@ int GetCarStartMode(int mode) {
     } else {
         r = 2;
     }
-    if (fn_801796B4() && (u32)(mode - 0x50) <= 1) {
+    if (fn_801796B4() && (mode == 0x50 || mode == 0x51)) {
         r = 0;
     }
     return r;
