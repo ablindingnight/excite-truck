@@ -572,9 +572,8 @@ static inline void QuatToFrame(OFrame* f, const Quat* q) {
 }
 
 void HermiteDrone::Start(const HermiteEntry* e) {
-    HermitePathData* d;
     entry = e;
-    d = e->data;
+    HermitePathData* d = e->data;
     seg = 0;
     t = 0.0f;
     q0 = d->keys[0].rot;
@@ -928,8 +927,7 @@ void fn_801FE88C(HermitePathTMH* t, HermiteEntry* e) {
     e->finish = vn->GetEnum("finish", finishes);
     if (e->start == 1) {
         e->intervalMin = vn->GetFloat("interval_min");
-        f32 max = vn->GetFloat("interval_max");
-        e->intervalMax = max;
+        e->intervalMax = vn->GetFloat("interval_max");
         e->timer = 0.0f;
     }
 }
