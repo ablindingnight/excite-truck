@@ -29,6 +29,7 @@ struct StuntCar {
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include "game/tscale.h"
+#include "game/rvec.h"
 #include "game/tadds.h"
 #include "game/round.h"
 #include "game/nearzero.h"
@@ -402,12 +403,14 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
     }
 }
 
-static inline void BoxPoint(Vec* pos, const StuntCar* car, f32 ang, f32 hx, f32 hz) {
-    Vec x = *(const Vec*)&car->axes[0];
-    Vec z = *(const Vec*)&car->axes[2];
-    *(WV3*)pos = *(const WV3*)&car->pos;
-    TAddS(pos, pos, &x, hx * (f32)cos(ang));
-    TAddS(pos, pos, &z, hz * (f32)sin(ang));
+/* Helper name unproven. */
+static inline RVec3 CarEllipsePoint(const StuntCar* car, f32 ang, f32 rx, f32 rz) {
+    ValVec3 x = *(const ValVec3*)&car->axes[0];
+    ValVec3 z = *(const ValVec3*)&car->axes[2];
+    RVec3 pos = *(const RVec3*)&car->pos;
+    TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
+    TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
+    return pos;
 }
 
 void UpdateStuntReentry(StuntPart* p, const StuntCar* car, f32 dt) {
@@ -425,13 +428,11 @@ void UpdateStuntReentry(StuntPart* p, const StuntCar* car, f32 dt) {
     }
     if (EfxRandomFloat(0.0f, 1.0f) < p->reentryAmt) {
         f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
-        Vec pos;
-        WV3 vel;
-        BoxPoint(&pos, car, ang, hx, hz);
+        RVec3 pos = CarEllipsePoint(car, ang, hx, hz);
         TAddS(&pos, &pos, &car->axes[1], EfxRandomFloat(0.0f, 2.0f * hy));
-        vel = *(const WV3*)&car->vel;
+        ValVec3 vel = car->vel;
         if (car->height >= 1.5f - __float_epsilon[0]) {
-            EmitCopySpin(gStuntEmittersPtr->e0, *(ValVec3*)&pos, *(ValVec3*)&vel, 1.0f);
+            EmitCopySpin(gStuntEmittersPtr->e0, pos, vel, 1.0f);
         }
     }
 }
@@ -672,20 +673,20 @@ void FreeUIStuntEmitters(void) {
 }
 
 /* Helper name unproven. */
-static inline void OffsetStuntPosition(Vec& pos, const PlainValMatrix* m, f32 ang, f32 a, f32 b) {
-    Vec x = *(const Vec*)&m->basis[0];
-    Vec z = *(const Vec*)&m->basis[2];
-    *(WV3*)&pos = *(const WV3*)&m->origin;
-    TAddS(&pos, &pos, &x, a * (f32)cos(ang));
-    TAddS(&pos, &pos, &z, b * (f32)sin(ang));
+static inline RVec3 MtxEllipsePoint(const PlainValMatrix* m, f32 ang, f32 rx, f32 rz) {
+    ValVec3 x = m->basis[0];
+    ValVec3 z = m->basis[2];
+    RVec3 pos = *(const RVec3*)&m->origin;
+    TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
+    TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
+    return pos;
 }
 
 void EmitUIStuntSpin(const PlainValMatrix* m, const ValVec3* vel, f32 a, f32 b, f32 c) {
     f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
-    Vec pos;
-    OffsetStuntPosition(pos, m, ang, a, b);
-    TAddS(&pos, &pos, (const Vec*)&m->basis[1], EfxRandomFloat(0.0f, 2.0f * c));
-    EmitCopySpin(gStuntEmittersPtr->e0, *(ValVec3*)&pos, *vel, 1.0f);
+    RVec3 pos = MtxEllipsePoint(m, ang, a, b);
+    TAddS(&pos, &pos, &m->basis[1], EfxRandomFloat(0.0f, 2.0f * c));
+    EmitCopySpin(gStuntEmittersPtr->e0, pos, *vel, 1.0f);
 }
 
 void fn_802ABE50(void) { DrawParticleSystems(0); }
