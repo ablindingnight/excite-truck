@@ -70,21 +70,6 @@ static inline void StoreBasisRows(MVec4& d0, MVec4& d1, MVec4& d2, const Vec4f& 
     d2.y = s2.y;
     d2.z = s2.z;
 }  // whole 3x3 basis publication; provisional API name; w untouched
-static inline f32 QMulAdd(f32 a, f32 b, f32 c, f32 d) { return (a * b) + (c * d); }  // by-value a*b + c*d (quaternion square sums x*x + x*x); name unproven
-static inline f32 Sum3(f32 a, f32 b, f32 c) { return (a + b) + c; }  // by-value inline helper, name unproven
-static inline f32 Add2(f32 a, f32 b) { return a + b; }  // by-value inline helper, name unproven
-static inline f32 Sub2(f32 a, f32 b) { return a - b; }  // by-value inline helper, name unproven
-static inline void Sum3To(f32& o, f32 a, f32 b, f32 c) { o = a + b; o = o + c; }  // by-value formals, result through a reference (no return object); names unproven
-static inline void SubMulTo(f32& o, f32 t, f32 a, f32 b) { o = t - a * b; }  // same family as Mul2To (by-value formals, result through a reference); name unproven
-static inline void Mul2To(f32& o, f32 a, f32 b) { o = a * b; }  // same family (by-value formals, result through a reference); name unproven
-static inline void Add2To(f32& o, f32 a, f32 b) { o = a + b; }
-static inline void Sub2To(f32& o, f32 a, f32 b) { o = a - b; }
-static inline void QMulAddTo(f32& o, f32 a, f32 b, f32 c, f32 d) { o = (a * b) + (c * d); }  // reference form of QMulAdd (same family as Mul2To); name unproven
-static inline f32 AddLV(f32 a, f32 b) { f32 r = a + b; return r; }  // by-value leaf with a named result; name unproven
-static inline f32 SubLV(f32 a, f32 b) { f32 r = a - b; return r; }  // by-value leaf with a named result (AddLV family); name unproven
-static inline f32 MulLV(f32 a, f32 b) { f32 r = a * b; return r; }  // by-value leaf with a named result (AddLV family); name unproven
-static inline f32 MulR(const f32& a, const f32& b) { return a * b; }  // const-reference inline helper, name unproven
-static inline f32 SqV(f32 a) { return a * a; }  // by-value square (Sq takes a reference), name unproven
 // Setup shape (2026-11-30, measured against the target's block cuts and stack slots; handoff/TC_G10d_HANDOFF_fn_801BA088):
 // the row indices are s16 parameters copied into ints (the MR/EXTSH copies put the first 100-PCode block cut where the target
 // has it); every row pointer is declared at its first use inside the loop and hoisted by the compiler (target slot order =
@@ -308,8 +293,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1AE0;
         V1AE0.y = V1AF0.y - V1C30.y;
         V1AF0.y = V1AE0.y;
-        c1D88 = Add2(temp_f31, lbl_805627C0);
-        c1D84 = Add2(temp_f31, lbl_805627C4);
+        c1D88 = temp_f31 + lbl_805627C0;
+        c1D84 = temp_f31 + lbl_805627C4;
         Vec4f V1AD0(c1D88);
         Vec4f V1AC0;
         V1AC0.x = MinF(V1BF0.x, V1AD0.x);
@@ -321,7 +306,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1AA0.y = MaxF(V1AC0.y, V1AB0.x);
         V1AA0.z = MaxF(V1AC0.z, V1AB0.x);
         VSET(V1BF0, V1AA0);
-        c1D80 = Add2(temp_f31, lbl_805627C8);
+        c1D80 = temp_f31 + lbl_805627C8;
         Vec4f V1A90(c1D80);
         Vec4f V1A80;
         V1A80.x = MinF(V1BD0.x, V1A90.x);
@@ -376,7 +361,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V19A0.y = V19B0.y * V19D0.y;
         V19A0.z = V19B0.z * V19D0.z;
         tmp.x = (V1B90.x * V19A0.x) + (V1B70.x * V19A0.y);
-        QMulAddTo(tmp.y, V1B90.y, V19A0.x, V1B70.y, V19A0.y);
+        tmp.y = (V1B90.y * V19A0.x);
+        tmp.y += V1B70.y * V19A0.y;
         tmp.z = (V1B90.z * V19A0.x) + (V1B70.z * V19A0.y);
         Vec4f V1990;
         V1990.x = tmp.x + (V1B50.x * V19A0.z);
@@ -385,7 +371,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         Vec4f V1980;
         V1980.x = V1990.x * V1C50.w;
         V1980.y = V1990.y * V1C50.w;
-        V1980.z = Mul(V1990.z, V1C50.w);
+        V1980.z = V1990.z;
+        V1980.z *= V1C50.w;
         Vec4f V1970;
         V1970.x = V1BD0.x + V1980.x;
         V1970.y = V1BD0.y + V1980.y;
@@ -443,10 +430,10 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V18D0.z = V18E0.z * V1C50.w;
         V18D0.w = V18E0.w * V1C50.w;
         Vec4f V18C0;
-        V18C0.x = Sub2(V1BB0.x, V18D0.x);
-        V18C0.y = Sub2(V1BB0.y, V18D0.y);
+        V18C0.x = V1BB0.x - V18D0.x;
+        V18C0.y = V1BB0.y - V18D0.y;
         V18C0.z = V1BB0.z - V18D0.z;
-        V18C0.w = Sub2(V1BB0.w, V18D0.w);
+        V18C0.w = V1BB0.w - V18D0.w;
         V1BB0.x = V18C0.x;
         V1BB0.y = V18C0.y;
         V1BB0.z = V18C0.z;
@@ -717,7 +704,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         f32 kB_ = temp_f31 + lbl_805627B8;
         V17E0.x = kA_;
         V17D0.x = kB_;
-        V17C0.x = MulLV(kA_, kB_);
+        V17C0.x = kA_ * kB_;
         MVec4* rowB25 = &t[b + 25];
         V17B0.x = rowB25->x;
         V1C50.w = ident.w * (kA_ * kB_);
@@ -763,7 +750,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1720.w = rowC9->w;
         V1710.x = V1720.x;
         V1710.y = V1720.y;
-        Add2To(temp_f1_10, (V19E0.x + V19E0.y), V19E0.z);
+        temp_f1_10 = (V19E0.x + V19E0.y) + V19E0.z;
         V1710.z = V1720.z;
         V1710.w = V1720.w;
         V1700.x = rowC7->x;
@@ -808,11 +795,13 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1670.x = V1680.x;
         V1670.y = V1680.y;
         V1670.z = V1680.z;
-        Mul2To(V19E0.x, V1670.x, V1670.x);
+        V19E0.x = V1670.x * V1670.x;
         MVec4* rowC18 = &t[c + 18];
-        Mul2To(V19E0.y, V1670.y, V1670.y);
+        V19E0.y = V1670.y * V1670.y;
         V19E0.z = V1670.z * V1670.z;
-        Sum3To(V1660.x, V19E0.x, V19E0.y, V19E0.z);
+        V1660.x = V19E0.x;
+        V1660.x += V19E0.y;
+        V1660.x += V19E0.z;
         V1650.x = temp_f31 + SqrtF(V1660.x);
         V1640.x = rowC6->x;
         V1630.x = V1640.x;
@@ -837,8 +826,9 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V15E0.w = V15F0.w;
         V15D0.x = (V15E0.x * V17A0.x);
         V15D0.y = V15E0.y * V17A0.x;
-        Mul2To(V15D0.z, V15E0.z, V17A0.x);
-        Mul2To(V15D0.w, V15E0.w, V17A0.x);
+        V15D0.z = V15E0.z * V17A0.x;
+        V15D0.w = V15E0.w;
+        V15D0.w *= V17A0.x;
         V15C0.x = rowC19->x;
         V15C0.y = rowC19->y;
         V15C0.z = rowC19->z;
@@ -902,7 +892,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1480.x = MaxF(V14A0.x, V1490.x);  // retail frsp f2,f18 = store-forward of V14A0.x
         f32 suspensionLimit = lbl_805627DC;
         V1470.x = temp_f31 + suspensionLimit;
-        V1450.w = Mul(V17A0.w, ((temp_f31 + lbl_805627E0)));
+        V1450.w = V17A0.w * (temp_f31 + lbl_805627E0);
         V1460.x = ((temp_f31 + lbl_805627E0));
         V1440.w = AbsF(V1450.w);
         V1430.x = (ident.y + ident.w);
@@ -932,15 +922,16 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1310.x = V1320.x * V1340.x;
         V1310.y = V1320.y * V1340.x;
         V1310.z = V1320.z * V1340.x;
-        Mul2To(V1310.w, V1320.w, V1340.x);
+        V1310.w = V1320.w * V1340.x;
         V1300.x = V1310.x;
         V1300.y = V1310.y;
         V1300.z = V1310.z;
         V1300.w = V1310.w;
-        Add2To(V12F0.x, temp_f31, lbl_805627E8);
+        V12F0.x = temp_f31 + lbl_805627E8;
         V12E0.w = V1C50.w * ((temp_f31 + lbl_805627E8));
-        Mul2To(V12D0.x, V1370.x, V12E0.w);
-        V12C0.x = AddLV(V1520.x, V12D0.x);
+        V12D0.x = V1370.x;
+        V12D0.x *= V12E0.w;
+        V12C0.x = V1520.x + V12D0.x;
         V1520.x = V12C0.x;
         rowB8->x = V1520.x;
         V12B0.x = V1520.x;
@@ -977,7 +968,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
         V1250.y = ident.y + V18F0.x;
         rowB8->y = V1250.y;
         V1240.x = ((temp_f31 + lbl_805627EC));
-        Mul2To(V1230.x, V16D0.x, ((temp_f31 + lbl_805627EC)));
+        V1230.x = V16D0.x * (temp_f31 + lbl_805627EC);
         V1230.y = V16D0.y * ((temp_f31 + lbl_805627EC));
         V1230.z = V16D0.z * ((temp_f31 + lbl_805627EC));
         V1230.w = V16D0.w * ((temp_f31 + lbl_805627EC));
@@ -1237,17 +1228,18 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             f32 ddy = V0DD0.y;
             MXV_BEGIN(V1B90, V0DF0, V0DD0);
             MXV_END(V0DC0, V1B50, V0DD0);
-            
             VSCALE(V0DB0, V0DF0, V1690.x);
             Vec4f V0DA0;
             V0DA0.x = V1C10.x + V0DB0.x;
             V0DA0.y = V1C10.y + V0DB0.y;
             V0DA0.z = V1C10.z + V0DB0.z;
             Vec4f V0D90;
-            Add2To(V0D90.x, V0DC0.x, V0DA0.x);
-            
-            V0D90.y = V0DC0.y + V0DA0.y;
-            Add2To(V0D90.z, V0DC0.z, V0DA0.z);
+            V0D90.x = V0DC0.x;
+            V0D90.x += V0DA0.x;
+            V0D90.y = V0DC0.y;
+            V0D90.y += V0DA0.y;
+            V0D90.z = V0DC0.z;
+            V0D90.z += V0DA0.z;
             Vec4f V0D80(V0D90);
             int j6 = a + 6; VLOAD(V0D70, t[j6]);
             Vec4f V0D60(V0D70);
@@ -1263,9 +1255,11 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             VSCALE(V0CD0, V1B50, V1590.x);  // plain scale at its use: the products are late-numbered temps, so the allocator spills all three across the cross product as in the target
             VSUB(V0CC0, V1B90, V0CD0);
             Vec4f V0CB0(V0CC0);
+            V1900.x = V0CB0.x * V0CB0.x;
             V1900.y = V0CB0.y * V0CB0.y;
             V1900.z = V0CB0.z * V0CB0.z;
-            V1900.x = Add2(Add2(V0CB0.x * V0CB0.x, V1900.y), V1900.z);
+            V1900.x += V1900.y;
+            V1900.x += V1900.z;
             f32 inv = ident.w / SqrtF(V1900.x);
             V18F0.w = (ident.w - ident.w);
             V18F0.x = (V0CB0.x * inv);
@@ -1281,8 +1275,8 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0C60(V0C70);
             VSUB(V0C50, V0D80, V0C60);
             DOT_BEGIN(V0C80, V0C50);
-            Vec4f V0C40(V19E0.z);
-            Add2To(V0C40.x, (V19E0.x + V19E0.y), V0C40.x);
+            Vec4f V0C40(V19E0.x + V19E0.y);
+            V0C40.x += V19E0.z;
             c1D70 = temp_f31 + lbl_805627F4;
             Vec4f V0C30(c1D70);
             Vec4f V0C20((MinF(V0C40.x, V0C30.x)));
@@ -1291,7 +1285,7 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0C00;
             Vec4f V0BF0;
             V0C00.x = MaxF(V0C20.x, V0C10.x);
-            V0BF0.x = MulLV(V0C80.x, (V0C00.x));
+            V0BF0.x = V0C80.x * V0C00.x;
             V0BF0.y = V0C80.y * (V0C00.x);
             V0BF0.z = V0C80.z * (V0C00.x);
             Vec4f V0BE0;
@@ -1300,32 +1294,34 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0BE0.z = V0D80.z - V0BF0.z;
             Vec4f V0BD0(V0BE0);  // retail stack object 0x0BD0 (restored; 0e8671d42 had dropped it)
             Vec4f V0BC0;
-            Sub2To(V0BC0.x, V0BD0.x, V0D80.x);
+            V0BC0.x = V0BD0.x - V0D80.x;
             V0BC0.y = V0BD0.y - V0D80.y;
             V0BC0.z = V0BD0.z - V0D80.z;
             Vec4f V0BB0(V0BC0);
             Vec4f V0BA0;
             Vec4f V0B90;
-            Add2To(V0BA0.x, temp_f31, temp_f31);
+            V0BA0.x = temp_f31 + temp_f31;
             V19E0.x = V0C80.x * V0BB0.x;
-            Mul2To(V19E0.y, V0C80.y, V0BB0.y);
+            V19E0.y = V0C80.y * V0BB0.y;
             V19E0.z = V0C80.z * V0BB0.z;
             Vec4f V0B80;
-            Add2To(V0B90.x, (V19E0.x + V19E0.y), V19E0.z);
+            V0B90.x = V19E0.x;
+            V0B90.x += V19E0.y;
+            V0B90.x += V19E0.z;
             V0B80.x = V16F0.x + V0B90.x;
             Vec4f V0B70;
             Vec4f V0B60;
             V0B70.x = MaxF(V0BA0.x, V0B80.x);
             Vec4f V0B50;
             Vec4f V0B40;
-            V0B50.x = AddLV(temp_f31, ident.w);
+            V0B50.x = temp_f31 + ident.w;
             Vec4f V0B30;
             Vec4f V0B20;
             Vec4f V0B10;
             V0B60.y = ident.y + V0B70.x;  // zero read straight from ident.y, plain add: this late instance is hoisted first and becomes THE zero register; with Add2 its formal object took the zero's number and the contact-loop V0DF0 copy claimed f31, plain it is f31 as in retail
-            Add2To(V0B40.x, temp_f31, lbl_805627FC);
-            V0B30.y = MulLV(V0B60.y, V0B40.x);
-            Add2To(V0B20.x, temp_f31, V0B30.y);
+            V0B40.x = temp_f31 + lbl_805627FC;
+            V0B30.y = V0B60.y * V0B40.x;
+            V0B20.x = temp_f31 + V0B30.y;
             V0B10.x = MinF(V0B50.x, V0B20.x);
             Vec4f V0B00;
             Vec4f V0AF0;
@@ -1346,18 +1342,18 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0A90;
             c1D68 = temp_f31 + (temp_f31 + lbl_80562800);
             c1D64 = temp_f31 + (temp_f31 + temp_f31);  // retail preheader: fadds f28,f31,f31; fadds f0,f31,f28 (x + x)
-            V0A90.x = Add2(temp_f31, lbl_80562800);
+            V0A90.x = temp_f31 + lbl_80562800;
             V0AC0.x = V1710.x * V0B00.y;
             Vec4f V0A80;
             Vec4f V0A70;
             Vec4f V0A60;
             Vec4f V0A50;
             V0AB0.x = V0AD0.x * V0AC0.x;
-            V0AA0.y = Sub2(V0AE0.y, V0AB0.x);
+            V0AA0.y = V0AE0.y - V0AB0.x;
             V0A80.y = c1D68;
             V0A70.y = (MinF(V0AA0.y, V0A80.y));
             Vec4f V0A40;
-            Add2To(V0A60.x, ident.y, ident.y);
+            V0A60.x = ident.y + ident.y;
             V0A50.y = c1D64;
             V0A40.y = (MaxF(V0A70.y, V0A50.y));
             Vec4f V0A30;
@@ -1374,28 +1370,28 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             V0A00.z = V0CB0.z * (V16D0.x);
             tmp.x = V0A00.y * V0BB0.z;
             Vec4f V09E0;
-            Mul2To(tmp.y, V0A00.z, V0BB0.x);
+            tmp.y = V0A00.z * V0BB0.x;
             tmp.z = V0A00.x * V0BB0.y;
             V09F0.x = tmp.x - (V0BB0.y * V0A00.z);
-            SubMulTo(V09F0.y, tmp.y, V0BB0.z, V0A00.x);
-            SubMulTo(V09F0.z, tmp.z, V0BB0.x, V0A00.y);
+            V09F0.y = tmp.y - (V0BB0.z * V0A00.x);
+            V09F0.z = tmp.z - (V0BB0.x * V0A00.y);
             V09E0.x = V0CE0.x + V09F0.x;
             V09E0.y = V0CE0.y + V09F0.y;
-            Add2To(V09E0.z, V0CE0.z, V09F0.z);
-            Mul2To(V19E0.x, V0C80.x, V09E0.x);
-            Mul2To(V19E0.y, V0C80.y, V09E0.y);
+            V09E0.z = V0CE0.z + V09F0.z;
+            V19E0.x = V0C80.x * V09E0.x;
+            V19E0.y = V0C80.y * V09E0.y;
             Vec4f V09D0;
             Vec4f V09C0;
-            V09C0.x = Add2(V19E0.x, V19E0.y);
+            V09C0.x = V19E0.x + V19E0.y;
             V19E0.z = V0C80.z * V09E0.z;
             V09C0.x = V09C0.x + V19E0.z;
             Vec4f V09B0;
             V09B0.x = V0C80.x * (V09C0.x);
             V09B0.y = V0C80.y * (V09C0.x);
             Vec4f V09A0;
-            Mul2To(V09B0.z, V0C80.z, (V09C0.x));
-            Sub2To(V09A0.x, V09E0.x, V09B0.x);
-            Sub2To(V09A0.y, V09E0.y, V09B0.y);
+            V09B0.z = V0C80.z * V09C0.x;
+            V09A0.x = V09E0.x - V09B0.x;
+            V09A0.y = V09E0.y - V09B0.y;
             V09A0.z = V09E0.z - V09B0.z;
             V09D0.x = V09A0.x;
             V09D0.y = V09A0.y;
@@ -1467,72 +1463,65 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0740(c1D54);
             Vec4f V0730((MaxF(V0750.x, V0740.x)));
             Vec4f V0720;
+            V0720.x = V0730.x;
             Vec4f V0710;
+            V0710.w = ident.w * V0720.x;
+            t[var_r18].w = V0710.w;
             Vec4f V0700;
-            Vec4f V06F0;
-            Vec4f V06E0;
-            Vec4f V06D0;
-            Vec4f V06C0;
-            f32 reciprocalSquared;
             V0700.x = ident.y + ident.w;
-            f32 cubicSpeed;
-            f32 polynomialPartial;
-            f32 speed = V0730.x;
-            V0720.x = speed;
-            f32 squaredSpeed = V0720.x * V0720.x;
-            Vec4f V06B0;
+            Vec4f V06F0;
             V06F0.x = temp_f31 + (V0700.x / V0720.x);
+            Vec4f V06E0;
+            V06E0.y = temp_f31 + V06F0.x;
+            Vec4f V06D0;
+            V06D0.x = V0720.x * V0720.x;
+            Vec4f V06C0;
+            V06C0.x = V06D0.x;
+            Vec4f V06B0;
             V06B0.x = temp_f31 + lbl_80562818;
             Vec4f V06A0;
-            V06D0.x = squaredSpeed;
-            Add2To(V06E0.y, temp_f31, V06F0.x);
+            V06A0.x = V0720.x * V06B0.x;
             Vec4f V0690;
-            cubicSpeed = V0720.x * V06B0.x;
+            V0690.x = V06C0.x * V06A0.x;
             Vec4f V0680;
-            f32 weightedSpeed = ident.w * V0720.x;
-            V06C0.x = V06D0.x;
+            V0680.x = temp_f31 + lbl_8056281C;
             Vec4f V0670;
-            Vec4f V0660;
-            V0680.x = temp_f31 + lbl_8056281C;  // retail stack object 0x0680 (restored; b72611f6a had dropped it)
-            V06A0.x = cubicSpeed;
-            reciprocalSquared = V06E0.y * V06E0.y;
             V0670.x = V06C0.x * V0680.x;
+            Vec4f V0660;
             V0660.x = temp_f31 + lbl_80562820;
-            Vec4f V0650(Mul(V0720.x, V0660.x));
-            V0710.w = weightedSpeed;
+            Vec4f V0650;
+            V0650.x = V0720.x * V0660.x;
             Vec4f V0640;
+            V0640.x = V0670.x + V0650.x;
             Vec4f V0630;
-            V0690.x = Mul(V06C0.x, V06A0.x);
-            Vec4f V0620;
-            Vec4f V0610;
-            polynomialPartial = V0670.x + V0650.x;
-            V0640.x = polynomialPartial;
-            t[var_r18].w = V0710.w;
             V0630.x = V0690.x + V0640.x;
-            Vec4f V0600;  // retail stack object 0x0600 (restored)
-            Vec4f V05F0;
-            V0600.y = reciprocalSquared;
-            Vec4f V05E0;
+            Vec4f V0620;
+            V0620.y = temp_f31 + V0630.x;
+            Vec4f V0610;
             V0610.x = temp_f31 + lbl_80562824;
-            Add2To(V05E0.x, temp_f31, lbl_80562828);
-            V05F0.x = Mul(V0610.x, V0600.y);
-            Vec4f V05D0((V05E0.x * V06E0.y));
+            Vec4f V0600;
+            V0600.y = V06E0.y * V06E0.y;
+            Vec4f V05F0;
+            V05F0.x = V0610.x * V0600.y;
+            Vec4f V05E0;
+            V05E0.x = temp_f31 + lbl_80562828;
+            Vec4f V05D0;
+            V05D0.x = V05E0.x * V06E0.y;
             Vec4f V05C0;
+            V05C0.x = temp_f31 + lbl_8056282C;
             Vec4f V05B0;
-            Add2To(V0620.y, temp_f31, V0630.x);
-            Vec4f V05A0;
-            Add2To(V05C0.x, temp_f31, lbl_8056282C);
-            Vec4f V0590;
             V05B0.x = V05D0.x + V05C0.x;
-            Vec4f V0580;
+            Vec4f V05A0;
             V05A0.x = V05F0.x + V05B0.x;
+            Vec4f V0590;
             V0590.z = temp_f31 + V05A0.x;
+            Vec4f V0580;
             V0580.x = temp_f31 + lbl_80562830;
             Vec4f V0570;
             V0570.x = temp_f31 + lbl_80562834;
             Vec4f V0560;
             V0560.x = V0720.x - V0570.x;
-            Vec4f V0550(MulLV(V0580.x, V0560.x));
+            Vec4f V0550((V0580.x * V0560.x));
             Vec4f V0540((ident.y + ident.w));
             f32 clippedSlip;
             if (V0550.x < V0540.x)
@@ -1543,37 +1532,40 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V0520((ident.y + ident.y));
             Vec4f V0510((MaxF(V0530.x, V0520.x)));
             Vec4f V0500;
-            V0500.w = MulLV(ident.w, V0510.x);
+            V0500.w = ident.w;
+            V0500.w *= V0510.x;
             Vec4f V04F0;
-            Vec4f V04E0;
-            Vec4f V04D0;
-            Vec4f V04C0;
-            Vec4f V04B0;  // retail stack object 0x04B0 (restored)
-            V04E0.x = Add2(temp_f31, ident.w);
             V04F0.w = V0500.w * V0620.y;
+            Vec4f V04E0;
+            V04E0.x = temp_f31 + ident.w;
+            Vec4f V04D0;
             V04D0.x = V04E0.x - V0500.w;
+            Vec4f V04C0;
             V04C0.x = V04D0.x * V0590.z;
+            Vec4f V04B0;
             V04B0.w = V04F0.w + V04C0.x;
             Vec4f V04A0;
             V04A0.y = temp_f31 + V04B0.w;
             Vec4f V0490;
-            V0490.y = MulR(V04A0.y, V06E0.y);
-            Vec4f V0480((V0980.x * (V0490.y)));
-            V0480.y = V0980.y * (V0490.y);
-            Vec4f V0470;
-            V0480.z = V0980.z * (V0490.y);
-            Vec4f V0460;
+            V0490.y = V04A0.y * V06E0.y;
+            Vec4f V0480;
+            V0480.x = V0980.x * V0490.y;
+            V0480.y = V0980.y * V0490.y;
+            V0480.z = V0980.z * V0490.y;
             V0980.x = V0480.x;
             V0980.y = V0480.y;
             V0980.z = V0480.z;
+            Vec4f V0470;
+            Vec4f V0460;
             V0470.y = (V0A30.y * V0800.y);
             V0460.x = V0980.x * (V0470.y);
-            Mul2To(V0460.y, V0980.y, (V0470.y));
+            V0460.y = V0980.y * V0470.y;
             Vec4f V0450;
             V0460.z = V0980.z * (V0470.y);
             V0450.x = (temp_f31 - V0460.x);
             V0450.y = (temp_f31 - V0460.y);
-            Sub2To(V0450.z, temp_f31, V0460.z);
+            V0450.z = temp_f31;
+            V0450.z -= V0460.z;
             Vec4f V0440(V0450);
             Vec4f V0430((V0A10.x + V0440.x));
             V0430.y = V0A10.y + V0440.y;
@@ -1601,18 +1593,27 @@ void fn_801BA088(void* t_, s16 a1, s16 a2, s16 a3) {
             Vec4f V03E0; V03E0.x = V19E0.x + V19E0.y; V03E0.x = V03E0.x + V19E0.z;
             Vec4f V03D0(V03E0.x);
             VSCALE(V03C0, V0DF0, V03D0.x);
-            Vec4f V03B0; V03B0.x = V03F0.x - V03C0.x; V03B0.y = V03F0.y - V03C0.y; V03B0.z = Sub2(V03F0.z, V03C0.z);
+            Vec4f V03B0;
+            V03B0.x = V03F0.x - V03C0.x;
+            V03B0.y = V03F0.y - V03C0.y;
+            V03B0.z = V03F0.z - V03C0.z;
             VSCALE(V03A0, V0DF0, V1000.x);
             Vec4f V0390;
-            Sub2To(V0390.x, V03B0.x, V03A0.x);
+            V0390.x = V03B0.x;
+            V0390.x -= V03A0.x;
             V0390.y = V03B0.y - V03A0.y;
             V0390.z = V03B0.z - V03A0.z;
             VSET(V0A10, V0390);
-            Vec4f V0380; Add2To(V0380.x, V1000.x, V03D0.x);
+            Vec4f V0380;
+            V0380.x = V1000.x;
+            V0380.x += V03D0.x;
             V1000.x = V0380.x;
             VSUB(V0370, V0BD0, V0D80);
             DOT_BEGIN(V0370, V0DF0);
-            Vec4f V0360; Sum3To(V0360.x, V19E0.x, V19E0.y, V19E0.z);
+            Vec4f V0360;
+            V0360.x = V19E0.x;
+            V0360.x += V19E0.y;
+            V0360.x += V19E0.z;
             int j7 = c + 6; Vec4f V0350;
             V0350.w = t[j7].w;
             Vec4f V0340;
