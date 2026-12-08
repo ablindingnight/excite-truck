@@ -1012,8 +1012,8 @@ void fn_801C4BAC(void) {
     lbl_8055E7E3 = 0;
     lbl_8055E7E4 = 0.0f;
     memset(&lbl_80437D88, 0, sizeof(lbl_80437D88));
-    u8* s = (u8*)&lbl_80437D88;
-    f32* m = (f32*)(s + 0x14);
+    PlayerState* s = &lbl_80437D88;
+    f32* m = &s->play.rot.m[0][0];
     m[0] = 1.0f;
     m[1] = 0.0f;
     m[2] = 0.0f;
@@ -1023,8 +1023,8 @@ void fn_801C4BAC(void) {
     m[6] = 0.0f;
     m[7] = 0.0f;
     m[8] = 1.0f;
-    *(f32*)(s + 0x50) = 1.5707964f;
-    m = (f32*)(s + 0x68);
+    s->play.fov = 1.5707964f;
+    m = &s->prev.basis[0].x;
     m[0] = 1.0f;
     m[1] = 0.0f;
     m[2] = 0.0f;
@@ -1037,7 +1037,7 @@ void fn_801C4BAC(void) {
     m[9] = 0.0f;
     m[10] = 0.0f;
     m[11] = 0.0f;
-    *(f32*)(s + 0x98) = 1.5707964f;
+    s->prevFov = 1.5707964f;
     lbl_80437E24.time = -999.0f;
     lbl_80437E24.title = 0;
     if (lbl_8055E7F0 == 0) {
