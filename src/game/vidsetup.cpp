@@ -107,15 +107,11 @@ void FinishVideoFrame(void) {
     fn_802E4C18(0);
 }
 
-inline void ApplyClear(double b) {
-    SetFogRange(gFogSettings.r, gFogSettings.g, gFogSettings.on ? (f32)b : 0.0f);
-}
-
 void SetBackgroundColor(f32 r, f32 g, f32 b) {
     gFogSettings.r = r;
     gFogSettings.g = g;
     gFogSettings.b = b;
-    ApplyClear(b);
+    SetFogRange(gFogSettings.r, gFogSettings.g, gFogSettings.on ? gFogSettings.b : 0.0f);
 }
 
 void GetFogRange(f32* r, f32* g, f32* b) {
