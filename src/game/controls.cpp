@@ -441,7 +441,7 @@ extern "C" int ShowControlPopup(int) {
     SaveInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
     ControlsChoiceFields choice(&initial);
     MenuItem items[] = {
-        MenuItem("#title", 3, ((UITable*)gControlsTable)->Get(gSelectedControl, 0, 0), 0, 0),
+        MenuItem("#title", 3, gControlsTable->Get(gSelectedControl, 0, 0), 0, 0),
         MenuItem("#input", 16, 0, (MenuArg)&choice, 0),
         MenuItem(27, -1),
         MenuItem(13, -2),
@@ -489,8 +489,8 @@ extern "C" void HighlightControlsRow(ControlsTable* self, int selectedRow) {
     if (selectedRow >= 0 && selectedRow < self->used) {
         int column = self->cols;
         while (column-- > 0) {
-            const char* text = ((UITable*)self)->Get(selectedRow, column, 0);
-            ((UITable*)self)->Set(selectedRow, column, text, 1);
+            const char* text = self->Get(selectedRow, column, 0);
+            self->Set(selectedRow, column, text, 1);
         }
     }
 }
@@ -499,21 +499,21 @@ extern "C" void UnhighlightControlsRow(ControlsTable* self, int selectedRow) {
     if (selectedRow >= 0 && selectedRow < self->used) {
         int column = self->cols;
         while (column-- > 0) {
-            const char* text = ((UITable*)self)->Get(selectedRow, column, 0);
-            ((UITable*)self)->Set(selectedRow, column, text, 0);
+            const char* text = self->Get(selectedRow, column, 0);
+            self->Set(selectedRow, column, text, 0);
         }
     }
 }
 
 extern "C" void FillControlsTable(ControlsTable* self) {
-    ((UITable*)self)->Clear();
+    self->Clear();
     ControlInputFields input;
     input.controller = self->controller;
     input.flag = 0;
     const ControlActionDescriptorFields* action = gDefaultControls;
     for (int row = 0; row < 17; row++, action++) {
         const char* title = get_control_info(action->key)->displayName;
-        ((UITable*)self)->Set(row, 0, title, 0);
+        self->Set(row, 0, title, 0);
         // The original calls the configuration object's virtual slot +0x70.
         // Its class name and the map's concrete type are deliberately unknown.
         ControlValueTableHandle map = ((ControlsConfigCallView*)self->inputConfig)->GetMap();
@@ -527,9 +527,9 @@ extern "C" void FillControlsTable(ControlsTable* self) {
                 if (--n <= 0) { dst[-1] = 0; break; }
             }
         } else GetBindingText(text, 20, &input);
-        ((UITable*)self)->Set(row, 1, text, 0);
+        self->Set(row, 1, text, 0);
     }
-    ((UITable*)self)->Set(17, 0, "Restore Defaults", 0);
+    self->Set(17, 0, "Restore Defaults", 0);
 }
 
 extern "C" void UpdateControlChoiceLabel(void* pointer) {
