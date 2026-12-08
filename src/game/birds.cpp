@@ -139,10 +139,7 @@ static inline void InitBoid(Boid* b, const BoidDesc* d, const RVec3& pos) {
     b->pos.x = pos.x;
     b->pos.y = pos.y;
     b->pos.z = pos.z;
-    f32 z = EfxRandomFloat(-10.0f, 10.0f);
-    b->vel.x = EfxRandomFloat(-10.0f, 10.0f);
-    b->vel.y = 0.0f;
-    b->vel.z = z;
+    b->vel.Set(EfxRandomFloat(-10.0f, 10.0f), 0.0f, EfxRandomFloat(-10.0f, 10.0f));
     if ((f32)__fabs(PSVECDotProduct((const Vec*)&b->vel, (const Vec*)&b->vel)) <= __float_epsilon[0]) {
         b->vel.x = 1.0f;
     }
