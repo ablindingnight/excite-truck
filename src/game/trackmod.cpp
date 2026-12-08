@@ -1087,9 +1087,7 @@ static inline void Mat3MulD(Mat3* out, const Mat3* l, const Mat3* r) {
 }
 
 inline void RotList::Update(void* ctx) {
-    int i = 0;
-    if (count > 0) {
-    for (; i < count; i++) {
+    for (int i = 0; i < count; i++) {
         Rot* r = &rots[i];
         TMtx m;
         f32 c;
@@ -1107,11 +1105,11 @@ inline void RotList::Update(void* ctx) {
         m.r.m[2][1] = 0.0f;
         m.r.m[2][2] = c;
         Mat3MulD(&m.r, &m.r, r->rot);
-        m.t[0] = r->pos.values[0];
-        m.t[1] = r->pos.values[1];
-        m.t[2] = r->pos.values[2];
+        f32* pos = m.t;
+        pos[0] = r->pos.values[0];
+        pos[1] = r->pos.values[1];
+        pos[2] = r->pos.values[2];
         UpdateMatrixSlot(ctx, r->id, &m);
-    }
     }
 }
 inline void XFadeList::Update(void* ctx) {}
