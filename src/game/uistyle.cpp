@@ -199,12 +199,9 @@ int IsImgFileName(const char* s) {return strstr(s,".img")!=0;}
 int IsArtFileName(const char* s) {return strstr(s,".art")!=0;}
 
 u32 FixLowColorAlpha(u32 color) {
-    u32 rgb=color&0xFFFFFF;
     u8 alpha=color>>24;
     if(alpha<32 && alpha!=0) alpha=255;
-    color&=0xFFFFFF;
-    color|=alpha<<24;
-    return color;
+    return (alpha<<24)|(color&0xFFFFFF);
 }
 
 void SetUIStyle(int i,const UIStyleInputFields* input) {fn_8022CAA8(&gUIStyles[i],input);}
@@ -525,7 +522,7 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
     if((int)(alternate?s->field3C_1:s->field3C_0)==1) GetUIPulseGlow(&alpha,&glow,&glowColor,0);
     int effect=alternate?(int)s->field3C_1:(int)s->field3C_0;
     u32 cycleColor=0xFFFFFFFF;
-    if((u32)(effect-5)<=1) {
+    if(effect==5||effect==6) {
         f32 phase=(f32)fmod((double)(6.2831855f*CalculateTimeDelta()),3.0f * 3.1415927f);
         f32 t=1.0f;
         if(phase<3.1415927f) t=1.0f-(f32)sin((double)phase);
