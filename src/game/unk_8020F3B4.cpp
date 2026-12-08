@@ -4,7 +4,6 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
   
 #include "game/gart.h"
-#pragma cplusplus on
 // Fixed list with its storage inline: two instances, each its own class (their weak dtors are distinct).
 struct Unk_804900AC {
     Unk_804900AC(void) {
@@ -42,18 +41,15 @@ struct Unk_804902C4 {
     long m_capacity;
     long m_storage[0x80];
 };
-#pragma cplusplus off
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
-extern struct Unk_804900AC lbl_804900AC;
+extern "C" {
+extern Unk_804900AC lbl_804900AC;
 extern void fn_801345D8(void *, ...);
 extern unsigned char lbl_8055EEF4;
 extern unsigned char lbl_8055EEF5;
 extern unsigned char lbl_8055EEF6;
 extern char lbl_80489CA0[0x6400];
 extern long fn_8020F608(long, long);
-extern struct Unk_804902C4 lbl_804902C4;
+extern Unk_804902C4 lbl_804902C4;
 extern long lbl_8055EEC4;
 extern long lbl_8055EED0;
 extern long lbl_8055EED4;
@@ -213,15 +209,9 @@ void fn_8020F950(void) {
     fn_8020F730();
 }
 
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 long IdentGetCurrentSlot(void);
-#pragma cplusplus off
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
+extern "C" {
 extern int strcasecmp(const char *, const char *);
 extern int strncasecmp(const char *, const char *, unsigned long);
 long fn_8020F9F4(void) {
@@ -273,7 +263,7 @@ long fn_8020FC04(const char *name) {
 }
 
 long fn_8020FC6C(const char *name) {
-    struct Unk_804900AC *state = &lbl_804900AC;
+    Unk_804900AC *state = &lbl_804900AC;
     const char *found;
     if (state->m_count == 0) {
         return fn_8020F3B4(0);
@@ -291,11 +281,7 @@ extern long lbl_8055EEE8;
 extern void *GetEvent__Fi(long);
 extern long fn_802EC1D8(void);
 extern void fn_802E30C8(const char *, ...);
-#pragma push
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 // The current event's info object (event + 0x20); slot 0x18 looks up a string by key.
 class EventInfo {
 public:
@@ -324,11 +310,7 @@ extern "C" void fn_8020FCC4(void) {
     }
     lbl_8055B658 = idx;
 }
-#pragma cplusplus reset
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
-#pragma pop
+extern "C" {
 
 extern char *strncpy(char *, const char *, unsigned long);
 void fn_8020FDE4(long arg0, const char *label, const char *name) {
@@ -423,11 +405,7 @@ void fn_8020FFE4(long arg0) {
 
 extern unsigned char lbl_8055EEEC;
 extern unsigned char lbl_8055EEED;
-#pragma push
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 extern "C" void fn_802100AC(void) {
     EventInfo *ev;
     fn_802EC12C();
@@ -450,42 +428,34 @@ extern "C" void fn_802100AC(void) {
         lbl_8055B658 = idx;
     }
 }
-#pragma cplusplus reset
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
-#pragma pop
+extern "C" {
 
 extern void fn_80147940(void *, void *, long, long);
-typedef struct PanelPos {
+struct PanelPos {
     float x;
     float y;
     float z;
-} PanelPos;
+};
 
-typedef struct PanelBox {
+struct PanelBox {
     long color;     /* 0x00 */
     PanelPos pos;   /* 0x04 */
     float w;        /* 0x10 */
     float h;        /* 0x14 */
     long unk18;     /* 0x18 */
-} PanelBox;
+};
 
-#pragma push
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 // A UI widget; slot 0x18 returns its font.
 // A text box from the layout (0x20 bytes); color at 0x18.
-typedef struct TextBox {
+struct TextBox {
     long unk00;
     PanelPos pos;   /* 0x04 */
     float size;     /* 0x10 */
     long unk14;
     long color;     /* 0x18 */
     long unk1C;
-} TextBox;
+};
 
 class PanelWidget {
 public:
@@ -506,11 +476,7 @@ extern "C" void fn_802101F8(PanelWidget *arg0, long arg1, long arg2, void *arg3)
     {
         font = arg0->GetFont((const char*)arg1);  // retail leaves arg1 in r4
         i = 0;
-        b.color = src->color;
-        b.pos = src->pos;
-        b.w = src->w;
-        b.h = src->h;
-        b.unk18 = src->unk18;
+        b = *src;
         do {
             long idx = arg2 + i;
             if (i == 1) {
@@ -525,23 +491,13 @@ extern "C" void fn_802101F8(PanelWidget *arg0, long arg1, long arg2, void *arg3)
         } while (i < 3);
     }
 }
-#pragma cplusplus reset
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
-#pragma pop
+extern "C" {
 
  
 extern void fn_802E6BD8(unsigned long, int, void *, unsigned long, void (*)(int));
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 void IdentRegisterCallback(void (*cb)(int, int));  // ident.cpp
-#pragma cplusplus reset
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
+extern "C" {
 void fn_8021031C(void) {
     long type;
     char *buffer;
@@ -567,11 +523,7 @@ void fn_802103B8(void* a0) {
     fn_8020F5C8();
 }
 
-#pragma push
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 #include "game/ilayout.h"
 
 extern "C" void fn_802103BC(void) {
@@ -585,10 +537,7 @@ extern "C" void fn_802103BC(void) {
     delete (ILayout *)lbl_8055EED0;
     lbl_8055EED0 = 0;
 }
-#pragma pop
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
+extern "C" {
 extern long fn_80009C84__Fv(void);
 extern int fn_801B85CC(void);
 extern unsigned char lbl_8055EEC0;
@@ -662,14 +611,6 @@ long fn_80210570(void) {
 extern long fn_80145E70(const char *);
 extern long AllocateVolumeHandle(const char *);
 extern long ClearAudioHandle(void *);
-#ifdef __cplusplus
-}  // extern "C"
-#endif
-#pragma cplusplus on
-#pragma cplusplus off
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
 extern long fn_8000DA10(void);
 extern long lbl_8055EED4;
 extern long lbl_8055EEF0;
@@ -681,11 +622,7 @@ extern void fn_802EC138(void);
 extern void fn_802EC158(void);
 extern long lbl_8055EECC;
 
-#pragma push
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 extern "C" void fn_80210688(unsigned char arg0) {
     long count;
     long loading;
@@ -760,21 +697,14 @@ extern "C" void fn_80210688(unsigned char arg0) {
     }
     lbl_8055B660 = arg0;
 }
-#pragma cplusplus reset
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
-#pragma pop
+extern "C" {
 
 void fn_802108C8(void) {
     lbl_8055EED4 = fn_80145E70("tmuslyt.val");
     lbl_8055EEF0 = AllocateVolumeHandle("TrkMusDash");
 }
  
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 extern "C" void fn_80210904(void) {
     ClearAudioHandle(&lbl_8055EEF0);
     // Retail calls the layout's deleting destructor. Spelled as a delete through the real type: an explicit call of
@@ -782,10 +712,7 @@ extern "C" void fn_80210904(void) {
     delete (ILayout *)lbl_8055EED4;
     lbl_8055EED4 = 0;
 }
-#pragma cplusplus off
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
+extern "C" {
 extern void *lbl_8055EED8;
 extern void *lbl_8055EEDC;
 void fn_80210950(void *arg0, void *arg1) {
@@ -793,20 +720,16 @@ void fn_80210950(void *arg0, void *arg1) {
     lbl_8055EEDC = arg1;
 }
 
-typedef struct CourseVec2 {
+struct CourseVec2 {
     float x;
     float y;
-} CourseVec2;
+};
 
 // The menu layout object, read fresh from its global at every use.
 #define COURSE_LAYOUT ((PanelWidget *)lbl_8055EED4)
 
 
-#pragma push
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 extern "C" void ResetTransformMatrix(void *);
 extern "C" void fn_802C8638(void *);
 extern "C" void SetupCameraProjection(float, float, float);
@@ -886,11 +809,7 @@ extern "C" void fn_8021095C(void) {
                 PanelBox *cur = COURSE_LAYOUT->FindPane("item0_box");
                 if (cur != 0) {
                     PanelBox b;
-                    b.color = cur->color;
-                    b.pos = cur->pos;
-                    b.w = cur->w;
-                    b.h = cur->h;
-                    b.unk18 = cur->unk18;
+                    b = *cur;
                     b.pos.x = nameBox.pos.x + cursor.x;
                     b.pos.y = nameBox.pos.y + cursor.y;
                     fn_802101F8(COURSE_LAYOUT, (long)"sdbar_art", 9, &b);
@@ -994,11 +913,7 @@ extern "C" void fn_8021095C(void) {
     fn_80011A2C();
     fn_802C9904();
 }
-#pragma cplusplus reset
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
-#pragma pop
+extern "C" {
 
 extern void fn_8020FEF0(long);
 extern void fn_802100AC(void);
@@ -1041,11 +956,7 @@ extern long fn_801769CC(void);
 extern void *GetEvent__Fi(long);
 extern unsigned char lbl_8055EEEC;
 extern unsigned char lbl_8055EEED;
-#pragma push
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 extern "C" void fn_802112AC(void) {
     long mode;
     long n;
@@ -1083,17 +994,9 @@ extern "C" void fn_802112AC(void) {
         lbl_8055EEE4 = 0;
     }
 }
-#pragma cplusplus reset
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
-#pragma pop
+extern "C" {
 
-#pragma push
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 extern "C" void fn_802113D8(void) {
     long mode;
     long n;
@@ -1127,11 +1030,7 @@ extern "C" void fn_802113D8(void) {
         }
     }
 }
-#pragma cplusplus reset
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
-#pragma pop
+extern "C" {
 
 extern void fn_80206454(void);
 extern void fn_801769EC(void);
@@ -1156,10 +1055,7 @@ extern int fn_8002B1D8(const char *, const char *, int);
 
 // The module's statics: tag, list terminator, marker, then the two lists. fn_802114F4 is the __sinit of
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
-#ifdef __cplusplus
 }  // extern "C"
-#endif
-#pragma cplusplus on
 // ModuleTag comes from game/common.h (via game/ilayout.h).
 class UnkStatic123x {  // 0x18 bytes; common.h's UnkStatic123s is 0x14
 public:
@@ -1179,30 +1075,25 @@ char lbl_80489CA0[0x6400];
 Unk_804900AC lbl_804900AC;
 Unk_804902C4 lbl_804902C4;
 char lbl_804904D0[0x40];
-#pragma cplusplus off
-#ifdef __cplusplus
-extern "C" {  // this region compiles as C (MWCC leaves __cplusplus undefined here)
-#endif
+extern "C" {
 
-/* .sbss owned by this unit (0x8055EEB0-0x8055EEF7), defined in reverse address order: this C block is emitted last-defined-first. */
-unsigned char lbl_8055EEF6;
-unsigned char lbl_8055EEF5;
-unsigned char lbl_8055EEF4;
-long lbl_8055EEF0;
-unsigned char lbl_8055EEED;
-unsigned char lbl_8055EEEC;
-long lbl_8055EEE8;
-long lbl_8055EEE4;
-long lbl_8055EEE0;
-void * lbl_8055EEDC;
-void * lbl_8055EED8;
-long lbl_8055EED4;
-long lbl_8055EED0;
-long lbl_8055EECC;
-unsigned char lbl_8055EEC8;
-long lbl_8055EEC4;
-unsigned char lbl_8055EEC0;
+// The unit's .sbss (0x8055EEBC-0x8055EEF7).
 long lbl_8055EEBC;
-#ifdef __cplusplus
+unsigned char lbl_8055EEC0;
+long lbl_8055EEC4;
+unsigned char lbl_8055EEC8;
+long lbl_8055EECC;
+long lbl_8055EED0;
+long lbl_8055EED4;
+void * lbl_8055EED8;
+void * lbl_8055EEDC;
+long lbl_8055EEE0;
+long lbl_8055EEE4;
+long lbl_8055EEE8;
+unsigned char lbl_8055EEEC;
+unsigned char lbl_8055EEED;
+long lbl_8055EEF0;
+unsigned char lbl_8055EEF4;
+unsigned char lbl_8055EEF5;
+unsigned char lbl_8055EEF6;
 }  // extern "C"
-#endif
