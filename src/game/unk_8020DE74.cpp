@@ -24,7 +24,6 @@ extern const float lbl_805633F4;
 extern const float lbl_805633F8;
 extern const float lbl_805633FC;
 
-#pragma cplusplus on
 extern char lbl_8033C7A0[];
 extern const float lbl_8056336C;
 extern "C++" void *operator new(unsigned long size, const char *tag);
@@ -252,7 +251,7 @@ CarSound::~CarSound() {
 
 typedef struct HudVec { float x, y, z; } HudVec;
 
-__declspec(section ".data") extern float __float_epsilon;
+extern float __float_epsilon[];
 extern float lbl_8055E3C8;
 extern const float lbl_80563374, lbl_80563378, lbl_8056337C, lbl_80563380, lbl_80563384, lbl_80563388;
 extern const float lbl_8056338C, lbl_80563390, lbl_80563394, lbl_80563398, lbl_8056339C, lbl_805633A0;
@@ -340,7 +339,7 @@ void CarSound::Update() {
                 h->startPending = 0;
             }
         } else {
-            int moving = ((CarBody *)h->vehicle)->f25BC > __float_epsilon;
+            int moving = ((CarBody *)h->vehicle)->f25BC > __float_epsilon[0];
             if (!moving) {
                 h->started = 0;
                 HudPart_Hide(h->start);
@@ -511,10 +510,10 @@ void CarSound::Update() {
         float spd;
         v = h->vehicle;
         spd = ((CarBody *)v)->speed;
-        if (FAbs(((CarBody *)v)->f2690) <= __float_epsilon && spd > lbl_805633DC && ((CarBody *)v)->airborne > 1 &&
+        if (FAbs(((CarBody *)v)->f2690) <= __float_epsilon[0] && spd > lbl_805633DC && ((CarBody *)v)->airborne > 1 &&
             !underwater) {
             float dot = FAbs(PSVECDotProduct((const Vec*)((HudVec *)((unsigned char *)&((CarBody *)v)->vel)), (const Vec*)((HudVec *)((unsigned char *)&((CarBody *)v)->mtx))));
-            float lim = spd * (FAbs(h->driftTime) <= __float_epsilon ? lbl_805633E0 : lbl_805633E4);
+            float lim = spd * (FAbs(h->driftTime) <= __float_epsilon[0] ? lbl_805633E0 : lbl_805633E4);
             shown = dot > lim;
             if (shown) {
                 float t = HudClamp01(lbl_805633DC * (dot / lim - lbl_80563368));
@@ -532,7 +531,6 @@ void CarSound::Update() {
     }
 }
 
-#pragma cplusplus reset
 
 extern "C++" long fn_80009C84(void);  /* replay.cpp (C++ linkage) */
 extern void fn_80206750(void *, void *, long);

@@ -23,7 +23,7 @@ unsigned int lbl_8055FF84;
 int lbl_8055FF88;
 int lbl_8055FF8C;
 unsigned char* lbl_8055FF90;
-unsigned char lbl_8055FF94[4];  // holds the voice table pointer
+unsigned char* lbl_8055FF94;  // holds the voice table pointer
 int lbl_8055FF98;
 struct SpuSample** lbl_8055FF9C;
 int lbl_8055FFA0;
@@ -36,11 +36,10 @@ void* lbl_8055FFB0;
 volatile unsigned char lbl_8055FFB4;
 char lbl_8055FFB5;
 
-#pragma cplusplus on
 extern "C" {
 
-__declspec(section ".sdata") extern unsigned char lbl_8055FF94[];  // holds the voice table pointer
-#define SPU_VOICES (*(unsigned char **)lbl_8055FF94)
+extern unsigned char* lbl_8055FF94;  // holds the voice table pointer
+#define SPU_VOICES lbl_8055FF94
 extern unsigned char *lbl_8055FF90;                                  // sample table (256 x 0xB0)
 
 // DSP ADPCM header, as written by the SDK's DSPADPCM tool.
@@ -797,9 +796,9 @@ float fn_802E6040(void *arg0) {
     return 0.0f;
 }
 
-extern unsigned char lbl_8055FF94[];
+extern unsigned char* lbl_8055FF94;
 extern int OSDisableInterrupts(void);
-__declspec(section ".sdata") extern unsigned char lbl_8055FF94[];
+extern unsigned char* lbl_8055FF94;
 // Starts a voice for sample `s` on the first free voice (stopped, centered, full volume); returns it, or 0 when
 // all 32 are busy.
 SpuVoice *fn_802E6058(SpuSample *s) {
@@ -1196,7 +1195,6 @@ void fn_802E6B44(int arg0, int arg1) {
     fn_802E5264(arg0, arg1);
 }
 }
-#pragma cplusplus reset
 
 }  // extern "C"
 
