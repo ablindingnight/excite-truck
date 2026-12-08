@@ -51,7 +51,6 @@ struct Car {
 
 // A fade window: full between lo and hi, fading out over 1/invLo below and 1/invHi above.
 struct FadeWindow {
-
     f32 lo;     // offset 0x0
     f32 hi;     // offset 0x4
     f32 invLo;  // offset 0x8
@@ -179,11 +178,9 @@ void fn_80209904(void) {
         quiet = 1;
     }
     if (quiet) {
-        f32 f = lbl_8055EDB8 - 1.0f / 59.94f;
-        lbl_8055EDB8 = (0.0f > f) ? 0.0f : f;
+        lbl_8055EDB8 = MaxF(0.0f, lbl_8055EDB8 - 1.0f / 59.94f);
     } else {
-        f32 f = 1.0f / 59.94f + lbl_8055EDB8;
-        lbl_8055EDB8 = (lbl_8055B4FC < f) ? lbl_8055B4FC : f;
+        lbl_8055EDB8 = MinF(lbl_8055B4FC, lbl_8055EDB8 + 1.0f / 59.94f);
     }
 }
 
@@ -238,20 +235,16 @@ inline void EngineSound::UpdateSample(f32 r, EngineSample* e, f32 t, f32 vol) {
 void EngineSound::Update(int muted) {
     f32 r;
     f32 t;
-    f32 vol;
-    int n;
     s32 me;
-    int local;
-    int i;
     f32 rpmv = car->rpm;
     f32 rScaled = rpmFactor * rpmv;
     rpm = rScaled;
     fadeIn = LerpT(0.05f, fadeIn, 1.0f);
     r = rpm;
     t = car->throttle;
-    local = 0;
-    n = fn_80178CA4();
-    for (i = 0; i < n; i++) {
+    int local = 0;
+    int n = fn_80178CA4();
+    for (int i = 0; i < n; i++) {
         me = car->player;
         int owner = fn_8026A344(i);
         if (owner == me) {
@@ -259,7 +252,7 @@ void EngineSound::Update(int muted) {
             break;
         }
     }
-    vol = local ? focusVolume : otherVolume;
+    f32 vol = local ? focusVolume : otherVolume;
     if (muted) {
         vol = 0.0f;
     }
@@ -268,5 +261,3 @@ void EngineSound::Update(int muted) {
         UpdateSample(r, e, t, vol);
     }
 }
-
-// NonMatching: EngineSound::Update numbers its float registers differently (98 diffs, registers only).
