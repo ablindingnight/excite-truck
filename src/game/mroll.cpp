@@ -146,7 +146,8 @@ public:
     CarUIScreen(int mode);
     virtual ~CarUIScreen(void);
     void SetAnim(u32 a);
-    u8 pad4[0xD8];
+    u8 pad4[0xD4];
+    s32 slot;         // offset 0xD8, the player's controller slot
     u8 tint;          // offset 0xDC
     bool nextTint;    // offset 0xDD
     u8 padDE[0x1E];
@@ -280,7 +281,7 @@ public:
     virtual int Key(int key);
 
     CarSelItem* items[4];   // offset 0x18
-    u8* car;                // offset 0x28
+    CarUIScreen* car;       // offset 0x28
     s32 count;              // offset 0x2C
     s32 cur;                // offset 0x30
     s32* slot;              // offset 0x34
@@ -318,7 +319,7 @@ public:
 // Shows controller slot s (no name when negative).
 inline void CarSel::SetSlot(s32 s) {
     *slot = s;
-    S32(car, 0xD8) = *slot;
+    car->slot = *slot;
     if (*slot < 0) {
         SafeStrCopy(name, "", 0x20);
     } else {
@@ -331,7 +332,7 @@ inline void CarSel::SetSlot(s32 s) {
 // string, as retail's JoinLeaveWidget code does; CarSel::SetSlot's copy keeps its @STRING@ object).
 static inline void ShowSlot(CarSel* c, s32 s) {
     *c->slot = s;
-    S32(c->car, 0xD8) = *c->slot;
+    c->car->slot = *c->slot;
     if (*c->slot < 0) {
         SafeStrCopy(c->name, "", 0x20);
     } else {
@@ -737,13 +738,13 @@ void AddCarSelectionItem(CarSel* p, CarSelItem* item) {
 }  // extern "C"
 
 CarSel::CarSel(s32* slot, u8* car) {
-    this->car = car;
+    this->car = (CarUIScreen*)car;
     this->count = 0;
     this->cur = 0;
     this->slot = slot;
     this->active = 1;
     SafeStrCopy(this->name, "", 0x20);
-    S32(this->car, 0xD8) = *this->slot;
+    this->car->slot = *this->slot;
     if (*this->slot < 0) {
         SafeStrCopy(this->name, "", 0x20);
     } else {
