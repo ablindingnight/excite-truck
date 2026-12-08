@@ -124,11 +124,6 @@ public:
 };
 }  // namespace
 
-static inline HudPart *CreateFlash(HudPart *&slot, const char *name, void *res, void *res2) {
-    slot = (HudPart *)Create3DSound(name, 5, res, res2);
-    return slot;
-}
-
 // Builds the sound parts for a vehicle; the extra ones exist only for the 'PCAR' type.
 inline CarSound::CarSound(unsigned char *vehicle) {
     void *owner;
@@ -157,9 +152,9 @@ inline CarSound::CarSound(unsigned char *vehicle) {
     this->flash = 0;
     for (i = 0; i < 2; i++) {
         SafeSprintf(buf, 0x20, "boost%d.sfx", i + 1);
-        HudPart *part = CreateFlash(this->flashes[i], buf, res, res2);
-        if (part == 0) break;
-        part->owner = owner;
+        this->flashes[i] = (HudPart *)Create3DSound(buf, 5, res, res2);
+        if (this->flashes[i] == 0) break;
+        this->flashes[i]->owner = owner;
         HudPart_SetLevel(this->flashes[i], lbl_80563368);
         this->flash = this->flashes[i];
         this->flashCount++;
