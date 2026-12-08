@@ -433,8 +433,6 @@ static inline void EaseV(EVec* e, const EVec* g, f32 a, f32 b) {
     e->z += g->z * b;
 }
 
-static inline f32 AbsFlt(f32 v) { return (f32)__fabs(v); }
-
 
 
 /* Helper name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
@@ -494,14 +492,13 @@ void UpdateCarDamageModel(u8* p, u8* m) {
             v.y = 0.0f;
             v.z = 0.0f;
             f32 z = pt->center.z;
-            double az_d = __fabs(z);
-            f32 az = az_d;
+            f32 az = AbsD(z);
             v.x += roll * (-0.3f * (pt->center.x * (az - 0.7f)));
             v.y += roll * (-0.3f * (pt->center.y * (az - 0.7f)));
             v.z += -0.5f * z * roll;
             f32 w = MaxF(0.0f, 3.0f - az);
             v.y += leanScale * (pt->center.y * w);
-            v.x += twist * MaxF(0.0f, 3.0f - AbsFlt(pt->center.z));
+            v.x += twist * MaxF(0.0f, 3.0f - FAbs(pt->center.z));
             mdl->pt[i] = v;
         }
     }
@@ -732,7 +729,6 @@ static inline int HitCorner(const AVec* at) {
 // surface kind `kind`: accumulates the impulse, decides whether the hit is hard enough to crash the car, dents
 // the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
 // raises the car's impairment.
-static inline double AbsDbl(double v) { return __fabs(v); }
 
 // Breaks part t off at the centre of its bone box (helper name unproven).
 static inline void BreakAtBox(u8* p, DamagePart* t) {
@@ -905,7 +901,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         dg.x = g0.v[0] - gb->x;
         dg.y = g0.v[1] - gb->y;
         dg.z = g0.v[2] - gb->z;
-        f32 moved = (f32)AbsDbl(PSVECDotProduct(&nd, &dg));
+        f32 moved = (f32)AbsD(PSVECDotProduct(&nd, &dg));
         gb = (DentVec*)(p + 0x5FC) + best->goal;
         c0.x = best->pos.x + gb->x;
         c0.y = best->pos.y + gb->y;
