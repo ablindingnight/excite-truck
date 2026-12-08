@@ -105,37 +105,6 @@ bool fn_802A9048(void) {
 
 static inline f32 ZMax(const f32& a, const f32& b) { return a > b ? a : b; }
 
-/* Helper name unproven: the start-line frame from the two post points; the boundary is needed (in place -6.6, 50 forms) */
-static inline void BuildLineFrame(const ValVec3& vb, PlainValMatrix* f) {
-    lbl_804BD704 = vb;
-    f->origin = vb;
-    f32 yBase = lbl_804BD6F8.y;
-    f->origin.x = lbl_804BD6F8.x + f->origin.x;
-    f->origin.y = yBase + f->origin.y;
-    f->origin.z = lbl_804BD6F8.z + f->origin.z;
-    f->origin.x *= 0.5f;
-    f->origin.y *= 0.5f;
-    f->origin.z *= 0.5f;
-    f32 y = ZMax(lbl_804BD6F8.y, vb.y);
-    f->origin.y = y;
-    f->basis[0].x = lbl_804BD704.x - lbl_804BD6F8.x;
-    f->basis[0].y = lbl_804BD704.y - lbl_804BD6F8.y;
-    f->basis[0].z = lbl_804BD704.z - lbl_804BD6F8.z;
-    f->basis[0].y = 0.0f;
-    f->basis[1].x = 0.0f;
-    f->basis[1].y = 1.0f;
-    f->basis[1].z = 0.0f;
-    PSVECCrossProduct((const Vec*)&f->basis[0], (const Vec*)&f->basis[1], (Vec*)&f->basis[2]);
-    PSVECNormalize((const Vec*)&f->basis[0], (Vec*)&f->basis[0]);
-    PSVECNormalize((const Vec*)&f->basis[2], (Vec*)&f->basis[2]);
-    PSVECCrossProduct((const Vec*)&f->basis[2], (const Vec*)&f->basis[0], (Vec*)&f->basis[1]);
-    if (fn_801E87A8()->flags & 2) {
-        f->basis[0].x *= -1.0f;
-        f->basis[0].y *= -1.0f;
-        f->basis[0].z *= -1.0f;
-    }
-}
-
 void fn_802A9090(const ZV2* pos, const ZV2* dir) {
     ZV2 n = *dir;
     Perp(&n);
@@ -158,7 +127,32 @@ void fn_802A9090(const ZV2* pos, const ZV2* dir) {
     lbl_804BD6F8 = va;
     ValVec3 vb;
     fn_802A8FEC(&vb, &b);
-    BuildLineFrame(vb, &lbl_804BD760);
+    lbl_804BD704 = vb;
+    lbl_804BD760.origin = vb;
+    f32 yBase = lbl_804BD6F8.y;
+    lbl_804BD760.origin.x = lbl_804BD6F8.x + lbl_804BD760.origin.x;
+    lbl_804BD760.origin.y = yBase + lbl_804BD760.origin.y;
+    lbl_804BD760.origin.z = lbl_804BD6F8.z + lbl_804BD760.origin.z;
+    lbl_804BD760.origin.x *= 0.5f;
+    lbl_804BD760.origin.y *= 0.5f;
+    lbl_804BD760.origin.z *= 0.5f;
+    lbl_804BD760.origin.y = ZMax(lbl_804BD6F8.y, vb.y);
+    lbl_804BD760.basis[0].x = lbl_804BD704.x - lbl_804BD6F8.x;
+    lbl_804BD760.basis[0].y = lbl_804BD704.y - lbl_804BD6F8.y;
+    lbl_804BD760.basis[0].z = lbl_804BD704.z - lbl_804BD6F8.z;
+    lbl_804BD760.basis[0].y = 0.0f;
+    lbl_804BD760.basis[1].x = 0.0f;
+    lbl_804BD760.basis[1].y = 1.0f;
+    lbl_804BD760.basis[1].z = 0.0f;
+    PSVECCrossProduct((const Vec*)&lbl_804BD760.basis[0], (const Vec*)&lbl_804BD760.basis[1], (Vec*)&lbl_804BD760.basis[2]);
+    PSVECNormalize((const Vec*)&lbl_804BD760.basis[0], (Vec*)&lbl_804BD760.basis[0]);
+    PSVECNormalize((const Vec*)&lbl_804BD760.basis[2], (Vec*)&lbl_804BD760.basis[2]);
+    PSVECCrossProduct((const Vec*)&lbl_804BD760.basis[2], (const Vec*)&lbl_804BD760.basis[0], (Vec*)&lbl_804BD760.basis[1]);
+    if (fn_801E87A8()->flags & 2) {
+        lbl_804BD760.basis[0].x *= -1.0f;
+        lbl_804BD760.basis[0].y *= -1.0f;
+        lbl_804BD760.basis[0].z *= -1.0f;
+    }
 }
 
 void fn_802A92CC(void) {
