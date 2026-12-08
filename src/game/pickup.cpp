@@ -120,6 +120,7 @@ extern "C" PickupType* get_pickup_type_info(int type);
 
 struct PickupObjMan {
     PickupObjMan(void);
+    void Reset(void);
     ~PickupObjMan(void);
     void BeginGroup(Bound* b, int id);
     PickupGroup* NextGroup(void) { return &groups.data[groups.count++]; }  /* Helper name unproven */
@@ -584,22 +585,22 @@ static inline void ResetGroups(PickupObjMan* m) {
     }
 }
 
-void fn_80168020(void) {
-    PickupObjMan* m;
-    int i;
+inline void PickupObjMan::Reset(void) {
     Pickup* p;
-    int off;
-    m = lbl_8055E354;
-    for (i = 0, off = 0; i < m->objs.count; i++, off += sizeof(Pickup)) {
-        p = (Pickup*)((u8*)m->objs.data + off);
+    for (int i = 0; i < objs.count; i++) {
+        p = &objs.data[i];
         fn_801E9E30(0, p->pos);
         p->pos[1] += p->type->yoff;
         p->pos[1] += p->hover;
         p->taken = 0;
     }
-    ResetGroups(m);
+    ResetGroups(this);
+}
+
+void fn_80168020(void) {
+    lbl_8055E354->Reset();
     PickupTrack* e = lbl_80430260;
-    for (i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {
         (e++)->frame = -1;
     }
 }
