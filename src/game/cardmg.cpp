@@ -157,11 +157,11 @@ void fn_8018C510(void) {}
 
 
 // Index of the damage point nearest to pos (entry 0 is skipped).
-int FindNearestDamagePoint(u8* p, const f32* pos) {
+int FindNearestDamagePoint(CarBody* p, const f32* pos) {
     f32 best = 10000000.0f;
     int idx = 0;
-    for (int i = 1; i < *(s32*)((u8*&)((CarBody*)p)->layout); i++) {
-        f32 d = PSVECDistance((const Vec*)pos, (const Vec*)((f32*)(((u8*&)((CarBody*)p)->layout) + i * 0x34 + 0x20)));
+    for (int i = 1; i < p->layout->numBones; i++) {
+        f32 d = PSVECDistance((const Vec*)pos, &p->layout->bones[i].center);
         if (d < best) {
             best = d;
             idx = i;
@@ -187,12 +187,12 @@ extern "C" {
 // Sets the car's damage up: finds each part's bone and the body points it rides on (its anchor and its
 // origin), the dent stiffness from the car's mass and bounce (scaled by the event's player_damage_tweak),
 // the paint state, and the body point each light, window and helper sits nearest to.
-void InitializeCarDamage(u8* p, u8* desc) {
-    memset(p + 0x152C, 0, 0x900);
+void InitializeCarDamage(CarBody* p, CarDesc* desc) {
+    memset(p->joints, 0, sizeof(p->joints));
     DamagePart* d = lbl_80332840;
-    CbJoint* s = ((CarBody*)p)->joints;
+    CbJoint* s = p->joints;
     for (int i = 0; i < 17; i++, d++, s++) {
-        if (FindJointMatrixByName(((CarBody*)p)->model, d->name, &s->on)) {
+        if (FindJointMatrixByName(p->model, d->name, &s->on)) {
             EVec v;
             ToWorld(&v, &d->anchor, s->on);
             s->point = FindNearestDamagePoint(p, &v.x);
@@ -205,39 +205,39 @@ void InitializeCarDamage(u8* p, u8* desc) {
             s->limit = 1.5707964f;
         }
     }
-    ((CarBody*)p)->f5F8 = *(s32*)((u8*&)((CarBody*)p)->layout);
-    ((CarBody*)p)->f5F4 = Lb(4000.0f) / Lb(((CarDesc*)desc)->mass);
-    if (((CarBody*)p)->f314 >= -0.0001f) {
-        ((CarBody*)p)->f5F4 = ((CarBody*)p)->f5F4 * ((CarBody*)p)->f314;
+    p->f5F8 = p->layout->numBones;
+    p->f5F4 = Lb(4000.0f) / Lb(desc->mass);
+    if (p->f314 >= -0.0001f) {
+        p->f5F4 = p->f5F4 * p->f314;
     } else {
-        ((CarBody*)p)->f5F4 = (f32)__fabs(((CarBody*)p)->f314);
+        p->f5F4 = (f32)__fabs(p->f314);
     }
-    if (((CarBody*)p)->f1F0 == 0x50) {
+    if (p->f1F0 == 0x50) {
         ValueNode* t = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node;
-        ((CarBody*)p)->f5F4 = ((CarBody*)p)->f5F4 * t->GetFloat("player_damage_tweak", 1.0f);
+        p->f5F4 = p->f5F4 * t->GetFloat("player_damage_tweak", 1.0f);
     }
-    ((CarBody*)p)->f5F4 *= 0.5f;
-    if (((CarBody*)p)->f328) {
-        CopyCarStateBlock(((CarBody*)p)->f328, &((CarBody*)p)->state);
+    p->f5F4 *= 0.5f;
+    if (p->f328) {
+        CopyCarStateBlock(p->f328, &p->state);
     } else {
-        fn_80279CD8((CarState*)(p + 0x1E44));
+        fn_80279CD8(&p->state);
     }
-    ((CarBody*)p)->saved = ((CarBody*)p)->state;
+    p->saved = p->state;
     for (int i = 0; i < 16; i++) {
-        U8(p, 0x1E2C + i) = 0xFF;
+        p->pad1E2C[i] = 0xFF;
     }
     LightPart* l = lbl_80332D08;
     for (int i = 0; i < 13; i++, l++) {
-        u8* const& point = &(p + l->index)[0x1E2C];
+        u8* const& point = &p->pad1E2C[l->index];
         DFrame* bone = 0;
         if (l->name[0] == '$') {
             if (l->name[1] == 'W') {
-                *point = FindNearestDamagePoint(p, (f32*)(p + (l->name[2] - '0') * 0x74 + 0x23DC));
+                *point = FindNearestDamagePoint(p, p->wheels[l->name[2] - '0'].local);
             } else {
                 GamePanic("cardmg: unknown special helper %s", l->name);
             }
         }
-        if (FindJointMatrixByName(((CarBody*)p)->model, l->name, &bone)) {
+        if (FindJointMatrixByName(p->model, l->name, &bone)) {
             *point = FindNearestDamagePoint(p, &bone->pos.x);
         }
     }
