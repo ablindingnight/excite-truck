@@ -376,7 +376,7 @@ public:
 class StaticText : public UILabel {  /* Class name unproven (allocation tag "StaticText"); vtable lbl_8033F20C */
 public:
     StaticText(int x, int y, const char* label, int height, int* value, int width);  // fn_8021B2B0
-    virtual ~StaticText(void);                            // inline: out-of-line copy fn_8021B404
+    virtual ~StaticText(void) {}                          // inline: out-of-line copy fn_8021B404
     virtual void Slot7C(void);                              // fn_8021B32C
     virtual int Slot84(void);                               // fn_8021B3A0
     virtual const char* Slot88(void) { return label; }      // inline: fn_80229B70
@@ -389,6 +389,7 @@ public:
 struct RotatingChoiceDescriptorNew;
 class CustomText : public StaticText {  /* Class name unproven (allocation tag "CustomText"); vtable lbl_8033F180 */
 public:
+    CustomText(int x, int y, const char* label, int* value, int width);  // stripped
     CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int* value);  // fn_8021B460
     virtual ~CustomText(void);                              // fn_8021B8AC
     virtual void Slot28(void);                              // fn_8021B944
@@ -555,7 +556,7 @@ struct ObservedListViewport;
 class ListBox : public UIWidget {  /* Class name unproven (allocation tag "ListBox"); vtable lbl_8033EA90 */
 public:
     ListBox(int x, int y, int width, int height, StringList* list, int* selected, ObservedListViewport* view);  // fn_8021E0C0
-    virtual ~ListBox(void);                    // inline: out-of-line copy fn_8021E884
+    virtual ~ListBox(void) {}                  // inline: out-of-line copy fn_8021E884
     virtual void Slot24(void* context);          // fn_8021E3BC
     virtual void Slot28(void);                   // fn_8021E51C
     virtual void Slot3C(int x, int y);           // inline fn_80229DC8
@@ -577,6 +578,7 @@ public:
 
 class DropdownList : public ListBox {  /* Class name unproven; vtable lbl_8033EA0C (no constructor in widgets.cpp) */
 public:
+    DropdownList(int x, int y, int w, int h, StringList* list, int* selected);  // stripped
     virtual void Slot24(void* context);          // fn_8021E8DC (implicit dtor fn_802290B0)
     virtual void Slot3C(int x, int y);           // inline fn_80229DE8
     virtual void Slot4C(int x, int y);           // inline fn_80229E1C

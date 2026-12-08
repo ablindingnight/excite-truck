@@ -1378,11 +1378,8 @@ void StaticText::Slot7C(void) {UIWidget::Slot7C();CaptionBufferPrefix* f=(Captio
 int StaticText::Slot84(void) {int* value=((WidgetFragment*)this)->value;if(value)return *value;return 0;}
 void ColorRect::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));fn_802C3424(((WidgetFragment*)this)->x,((WidgetFragment*)this)->y,((WidgetFragment*)this)->width,((WidgetFragment*)this)->height,(int)((WidgetFragment*)this)->label);}
 
-// Emit the base destructor here and expand it into the derived destructor.
-#pragma push
-#pragma auto_inline on
-StaticText::~StaticText(void) {}
-#pragma pop
+// Nothing calls this one, so the linker stripped it; StaticText's inline destructor comes out here. Parameters are a guess.
+CustomText::CustomText(int x, int y, const char* label, int* value, int width) : StaticText(x, y, label, 8, value, width) {}
 
 CustomText::CustomText(RotatingChoiceDescriptorNew* desc,const char* label,int* value) : StaticText(desc->x,desc->y,label,8,value,desc->width) {RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)((WidgetFragment*)this);f->mode=(u32)desc->flags>>31;
 UIStyleInputFields spec={};spec.fontName=desc->name;spec.height=desc->scale;spec.field08=desc->flags;spec.words0C[0]=desc->option90;spec.words0C[1]=desc->option90;spec.words0C[4]=desc->option84;spec.words0C[7]=desc->option94;spec.words0C[8]=desc->option94;spec.field38=desc->option84;
@@ -1751,11 +1748,11 @@ void UpdateListSelection(WidgetFragment* self){
  if(*fields->selected<fields->view->start){SetListViewportValue(*fields->selected,fields->view);}
 }
 
-// Emit the base destructor here and expand it into the derived destructor.
-#pragma push
-#pragma auto_inline on
-ListBox::~ListBox(void) {}
-#pragma pop
+// Nothing calls this, so the linker stripped it; ListBox's inline destructor comes out here. Parameters are a guess.
+DropdownList::DropdownList(int x, int y, int w, int h, StringList* list, int* selected) : ListBox(x, y, w, h, list, selected, 0) {
+    width = w;
+    height = h;
+}
 
 void DropdownList::Slot24(void* context) {DropdownRowPrefix* f=(DropdownRowPrefix*)((WidgetFragment*)this);if(f->list.active){((WidgetDispatch*)((WidgetFragment*)this))->Slot1c(((WidgetFragment*)this)->left,((WidgetFragment*)this)->bottom+3);int height=((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top;int width=((WidgetDispatch*)((WidgetFragment*)this))->Slot78();fn_80219284(((WidgetFragment*)this),f->width,f->height);ListBox::Slot24(context);fn_80219284(((WidgetFragment*)this),width,height);((WidgetDispatch*)((WidgetFragment*)this))->Slot1c(((WidgetFragment*)this)->left,((WidgetFragment*)this)->top*2-3-((WidgetFragment*)this)->bottom);}SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::Slot24(context);int y,x;x=((WidgetFragment*)this)->left;y=((WidgetFragment*)this)->top;int width=((WidgetDispatch*)((WidgetFragment*)this))->Slot78();fn_802C3424(x,y,x+width,((WidgetFragment*)this)->bottom,lbl_8055FBDC);const char* label=f->list.list->Get(*f->list.selected,0);char buffer[80];sprintf(buffer,"%-*s `",f->list.columns,label?label:"");fn_802C4F58(((WidgetFragment*)this)->left+1,((WidgetFragment*)this)->top+1,buffer,lbl_8055FBC0);}
 Input::Input(int x,int y,int width,int height,char* buffer,int capacity,int stride,int font,bool clear) : UIWidget(x,y,x+width,y+height+3,0) {WidgetFragment* self=(WidgetFragment*)this;
