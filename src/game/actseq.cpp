@@ -1204,21 +1204,16 @@ public:
             f32 now = lbl_8055E3C8;
             if (!phase) {
                 if (now - start > delay) {
-                    SurfEntry* e;
-                    int off;
-                    int i = 0;
-                    for (off = 0; i < entries.count; off += sizeof(SurfEntry), ++i) {
-                        e = (SurfEntry*)((u8*)entries.data + off);
+                    for (int i = 0; i < entries.count; i++) {
+                        SurfEntry* e = entries.At(i);
                         e->obj->SetSurface(surftype);
                         e->obj->SetMode(e->mode);
                     }
                     phase = 1;
                 }
             } else if (now - start - delay > length) {
-                int i;
-                int off;
-                for (i = 0, off = 0; i < entries.count; off += sizeof(SurfEntry), i++) {
-                    SurfEntry* e = (SurfEntry*)((u8*)entries.data + off);
+                for (int i = 0; i < entries.count; i++) {
+                    SurfEntry* e = entries.At(i);
                     e->obj->SetSurface(e->surf);
                     e->obj->SetMode(-1);
                 }
