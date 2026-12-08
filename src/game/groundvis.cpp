@@ -157,12 +157,10 @@ void* memset(void* dst, int c, size_t n);
 
 void* operator new[](size_t size, const char* name);
 
-static inline f32 QuarterPi(void) { return 0.7853982f; }
-
 
 ModuleTag lbl_8055F960;
 u32 lbl_8055F968 = ARGB(0xFF, 0xFF, 0, 0);
-extern const f32 lbl_8055F96C = QuarterPi();
+extern const f32 lbl_8055F96C = DegToRad(45.0f);
 GroundSet* gActiveGroundSet;   // active ground set
 u32 gGroundMaterial;          // terrain
 u32 gGroundSetPlacer;          // objects
