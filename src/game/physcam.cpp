@@ -63,11 +63,13 @@ CamView lbl_80346BA0[8] = {
 
 f32 lbl_8055C598 = -1.0f;  // focus distance override (< 0: use the target)
 
+class RegionSphere;
+
 // One camera region record (its vptr follows the data).
 class CamRegion {
 public:
 public:
-    u8* cam;         // offset 0x0, null when unused
+    RegionSphere* cam;  // offset 0x0, null when unused
     f32 longitudes[4]; // offset 0x4; two consecutive real low/high windows
     u8 dual;         // offset 0x14, second window in use
     u8 pad15[0x3];
@@ -167,11 +169,11 @@ void fn_80270B74(void) {
 void fn_80270C04(LineFollower* line, u32 flags) {
     fn_80270B74();
     if (lbl_8055F550) {
-        u8* cam;
+        RegionSphere* cam;
         u8 check = (flags >> 8) & 1;
         lbl_8055F564 = check;
         fn_80270B00("Preparing regions (%d)", lbl_8055F550);
-        cam = (u8*)lbl_8049EDC8;
+        cam = lbl_8049EDC8;
         for (int i = 0; i < lbl_8055F550; i++) {
             fn_80270B00("  Region %d:", i);
             fn_80270B00("  ...is ok for event type");
@@ -181,11 +183,11 @@ void fn_80270C04(LineFollower* line, u32 flags) {
                 r->CamRegion::Prepare((u8*)line);
             }
             lbl_8055F554++;
-            cam += 0x60;
+            cam++;
         }
         if (!lbl_8055F554) {
             fn_80270B00("Found no regions!  Using only region 0");
-            lbl_8049F9D8[0].cam = (u8*)lbl_8049EDC8;
+            lbl_8049F9D8[0].cam = lbl_8049EDC8;
             if (check) {
                 lbl_8049F9D8[0].Prepare((u8*)line);
             }
@@ -264,7 +266,7 @@ void fn_80270EC4(LineFollower* line, u32 id) {
             int n = 0;
             int i;
             for (i = 0; i < lbl_8055F554; i++) {
-                if (g == fn_80270D1C(((RegionSphere*)lbl_8049F9D8[i].cam)->group)) {
+                if (g == fn_80270D1C(lbl_8049F9D8[i].cam->group)) {
                     refs[n].track = &lbl_8049F9D8[i];
                     refs[n].alt = 0;
                     if (lbl_8049F9D8[i].dual) {
@@ -334,7 +336,7 @@ int find_best_region(CarBody* car, int type) {
                 found = 1;
             }
         } else if (!found) {
-            if ((!foundAlt || altBest < w) && ((RegionSphere*)r->cam)->cameraCount) {
+            if ((!foundAlt || altBest < w) && r->cam->cameraCount) {
                 altBest = w;
                 altIdx = i;
                 foundAlt = 1;
@@ -362,7 +364,7 @@ int find_best_region(CarBody* car, int type) {
         }
         return -1;
     }
-    return (u32)(lbl_8049F9D8[bestIdx].cam - (u8*)lbl_8049EDC8) / sizeof(RegionSphere);
+    return (u32)((u8*)lbl_8049F9D8[bestIdx].cam - (u8*)lbl_8049EDC8) / sizeof(RegionSphere);
 }
 
 int fn_8012C33C(const char* name);  // file exists
@@ -485,9 +487,9 @@ void fn_80275B9C(u8* p, f32 radius, f32 height, f32 speed);
 void CalculateCameraPoseFromCarFrame(u8* p);
 
 // The track's pit/route mode (3 = none).
-static inline int PitMode(u8* track) {
-    u8* r = PTR(track, 0x4);
-    return r ? U8(r, 0x34) : 3;
+static inline int PitMode(LineFollower* track) {
+    IdealPoint* r = track->il.seg;
+    return r ? r->type : 3;
 }
 
 // Per-frame TV (replay) camera: picks the best region's camera on a region change, eases moving cameras
@@ -529,7 +531,7 @@ static inline void UpdateAimedTvCamera(u8* p, f32 fov, TvCamera* tv) {
 
 void fn_80271624(int mode, u8* p) {
     CamRec* r = (CamRec*)p;
-    u8* track = (u8*)((DeityCar*)r->car->src)->Ideal();
+    IdealFollower* track = ((DeityCar*)r->car->src)->Ideal();
     int group;
     switch (PitMode(track)) {
     case 1:
@@ -577,9 +579,9 @@ void fn_80271624(int mode, u8* p) {
                     f32 hi = r->longitudes[1];
                     if (lo >= hi) {
                         if (h >= lo) {
-                            hi += *(f32*)(PTR(track, 0x2C) + PitMode(track) * 4 + 8);
+                            hi += track->line->len[PitMode(track)];
                         } else {
-                            lo -= *(f32*)(PTR(track, 0x2C) + PitMode(track) * 4 + 8);
+                            lo -= track->line->len[PitMode(track)];
                         }
                     }
                     if (lo <= h && h <= hi) {
@@ -589,9 +591,9 @@ void fn_80271624(int mode, u8* p) {
                         hi = r->longitudes[3];
                         if (lo >= hi) {
                             if (h >= lo) {
-                                hi += *(f32*)(PTR(track, 0x2C) + PitMode(track) * 4 + 8);
+                                hi += track->line->len[PitMode(track)];
                             } else {
-                                lo -= *(f32*)(PTR(track, 0x2C) + PitMode(track) * 4 + 8);
+                                lo -= track->line->len[PitMode(track)];
                             }
                         }
                         if (lo <= h && h <= hi) {
@@ -959,7 +961,7 @@ static inline IdealPoint* RegionRingHead(LineFollower* follower) {
 }
 
 void CamRegion::Prepare(u8* line) {
-    V2C center(((const RegionSphere*)cam)->pos[0], ((const RegionSphere*)cam)->pos[2]);
+    V2C center(cam->pos[0], cam->pos[2]);
     V2 s;
     V2 e;
     V2 dir;
@@ -969,10 +971,10 @@ void CamRegion::Prepare(u8* line) {
     V2 d1;
     V2 d2;
     f32 wrap;
-    f32 rad = ((const RegionSphere*)cam)->radius;
+    f32 rad = cam->radius;
     wrap = ((LineFollower*)line)->line->len[0];
     f32 r2 = rad * rad;
-    ((LineFollower*)line)->il.mode = fn_80270D1C(((const RegionSphere*)cam)->group);
+    ((LineFollower*)line)->il.mode = fn_80270D1C(cam->group);
     IdealPoint* first = RegionRingHead((LineFollower*)line);
     IdealPoint* seg;
     int k = 0;
@@ -1104,10 +1106,10 @@ int fn_80272C24(f32 x, f32 a, f32 b, f32 m) {
 }  // extern "C"
 int CamRegion::Weight(u8* car, f32* weight, int type) {
     *weight = 0.0f;
-    if (!((RegionSphere*)cam)->cameraCount) {
+    if (!cam->cameraCount) {
         return 0;
     }
-    if (type != -1 && type != ((RegionSphere*)cam)->group) {
+    if (type != -1 && type != cam->group) {
         return 0;
     }
     int ok = 1;
@@ -1120,7 +1122,7 @@ int CamRegion::Weight(u8* car, f32* weight, int type) {
         }
         ok = 0;
     }
-    f32 d = PSVECDistance((const Vec*)&((CarBody*)car)->mtx.pos, (const Vec*)cam) - ((RegionSphere*)cam)->radius;
+    f32 d = PSVECDistance((const Vec*)&((CarBody*)car)->mtx.pos, (const Vec*)cam) - cam->radius;
     if (d <= 0.0f) {
         *weight = 1.0f;
     } else {
