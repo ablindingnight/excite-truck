@@ -135,16 +135,7 @@ struct FileNameGuard {
     ~FileNameGuard(void) { lbl_80560030 = 0; }
 };
 
-static inline void StrCopyN(char* d, const char* s, int n) {
-    char* p = d;
-    int c = n;
-    while ((*p++ = *s++) != '\0') {
-        if (--c <= 0) {
-            p[-1] = '\0';
-            break;
-        }
-    }
-}
+#include "game/strcopy.h"
 
 extern "C" {
 
@@ -476,7 +467,7 @@ inline int fn_802E91BC(Writer* w) { return w->state < 2; }
 inline void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len) {
     w->buf = buf;
     w->len = len;
-    StrCopyN(w->name, name, 0x100);
+    SafeStrCopy(w->name, name, 0x100);
     w->user = w;
     w->err = 0;
     w->done = 0;
@@ -600,7 +591,7 @@ int SaveGameFile(const char* name, const void* data, s32 size) {
     t->banner = LoadBanner(&t->bannerSize);
     t->data = buf;
     t->size = size;
-    StrCopyN(t->name, name, 0x100);
+    SafeStrCopy(t->name, name, 0x100);
     return 1;
 }
 
