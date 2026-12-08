@@ -20,20 +20,15 @@ void fn_802CE868(void) { fn_801E4FF4(); }
 
 // NonMatching: float register numbering in the corner loop.
 // Helper names unproven: vector steps as the target evaluates them.
-static inline void AddScaledV3(void* o_, const void* a_, f32 s) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    o[0] += a[0] * s;
-    o[1] += a[1] * s;
-    o[2] += a[2] * s;
+static inline void AddScaledV3(ValVec3* o, const ValVec3* a, f32 s) {
+    o->x += a->x * s;
+    o->y += a->y * s;
+    o->z += a->z * s;
 }
-static inline void MadV3(void* o_, const void* a_, const void* b_, f32 s) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    const f32* b = (const f32*)b_;
-    o[0] = a[0] + b[0] * s;
-    o[1] = a[1] + b[1] * s;
-    o[2] = a[2] + b[2] * s;
+static inline void MadV3(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 s) {
+    o->x = a->x + b->x * s;
+    o->y = a->y + b->y * s;
+    o->z = a->z + b->z * s;
 }
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
     ValVec3 pos;
@@ -51,9 +46,9 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
         f32 v = (i & 2) ? 1.0f : 0.0f;
         f32 a = size * ((2.0f * u - 1.0f) * sign[flags & 1]);
         ValVec3 p;
-        MadV3(&p.x, &pos.x, &right->basis[0].x, a);
+        MadV3(&p, &pos, &right->basis[0], a);
         f32 b = size * ((1.0f + -2.0f * v) * sign[flags & 2]);
-        AddScaledV3(&p.x, &up->basis[1].x, b);
+        AddScaledV3(&p, &up->basis[1], b);
         if (fn_801E4F3C(p.x, p.y, p.z, u, v, color, i >= 2)) {
             break;
         }
