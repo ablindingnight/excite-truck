@@ -464,12 +464,9 @@ void AdjustCameraPosition(u8* p, f32 k, f32 dist) {
     d[2] = cr->carFrame.origin.z - cr->pose.origin.z;
     f32 e = PSVECDotProduct(&cr->pose.basis[2], (const Vec*)d) - dist;
     f32 t = e * k;
-    f32 x = cr->pose.origin.x + cr->pose.basis[2].x * t;
-    f32 y = cr->pose.origin.y + cr->pose.basis[2].y * t;
-    f32 z = cr->pose.origin.z + cr->pose.basis[2].z * t;
-    cr->pose.origin.x = x;
-    cr->pose.origin.y = y;
-    cr->pose.origin.z = z;
+    cr->pose.origin.x += cr->pose.basis[2].x * t;
+    cr->pose.origin.y += cr->pose.basis[2].y * t;
+    cr->pose.origin.z += cr->pose.basis[2].z * t;
 }
 
 // A fixed camera placement: offset from the car frame, rotation vector in degrees, field of view.
@@ -548,13 +545,8 @@ f32 lbl_8055F588;         // last ground height
 void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed) {
     CamRec* cr = (CamRec*)p;
     cr->f15C = fmod(speed * gPhysicsTime, 6.2831855f);
-    f32 s = radius * (f32)sin(cr->f15C);
-    f32 c = radius * (f32)cos(cr->f15C);
     CsVec pos;
-    CsVec off;
-    off.x = c;
-    off.y = 0.0f;
-    off.z = s;
+    CsVec off(radius * (f32)cos(cr->f15C), 0.0f, radius * (f32)sin(cr->f15C));
     pos.x = cr->carFrame.origin.x + off.x;
     pos.y = cr->carFrame.origin.y + off.y;
     pos.z = cr->carFrame.origin.z + off.z;
