@@ -492,12 +492,6 @@ inline void Rotate(RVec3* out, const RMtx* m, const RVec3* v) {
     }
 }
 
-// Helper names unproven: vector operations written as inlines, as the target evaluates them.
-static inline void AccB(RVec3* o, const RVec3* a) {
-    o->x += a->x;
-    o->y += a->y;
-    o->z += a->z;
-}
 void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
     RMtx m;
     RVec3 p;
@@ -522,7 +516,7 @@ void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
         TScale(&d, &m.rot.z, 0.707f);
         TAddSTo(&d, &m.rot.y, 0.707f * 0.7f);
         TScale(&vel, &d, (128.0f / 3.6f) * k);
-        AccB(&vel, v);
+        vel += *v;
     } else {
         f32 s = 40.0f * k;
         vel.x = v->x + mtx.rot.z.x * s;
