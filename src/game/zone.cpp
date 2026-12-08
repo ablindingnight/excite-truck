@@ -2528,8 +2528,7 @@ inline int ZoneMaster::vf8C(int p, int key) {
         tan.x = t->dirX;
         tan.y = t->dirZ;
         half = PSVECDistance(&levels->levels->gates->a, &levels->levels->gates->b) * 0.5f;
-        f32 tanY = tan.y;
-        len = sqrt(tan.x * tan.x + tanY * tan.y);
+        len = sqrt(Len2(tan.x, tan.y));
         f32 mag = (f32)__fabs(len);
         if (!(mag <= __float_epsilon[0])) {
             tan.x *= half / len;
