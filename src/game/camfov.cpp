@@ -254,7 +254,7 @@ static inline void EaseGroundHeight(f32 t, bool onGround, f32 h, CamRect* r) {
     f32 up;
     f32 down;
     up = 0.016683351f * Lerp(400.0f, 20.0f, t);
-    down = onGround ? 6.6733403f : 0.33366704f;
+    down = onGround ? 400.0f * 0.016683351f : 20.0f * 0.016683351f;
     if (h < r->v[1]) {
         lo = r->v[1] - down;
         h = h > lo ? h : lo;
@@ -303,10 +303,10 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
         EaseGroundHeight(t, onGround, h, r);
         zoom = fn_8026A520(car->index) > 0.0f;
         if (zoom) {
-            v = 0.04170838f + r->v[3];
+            v = 2.5f * 0.016683351f + r->v[3];
             r->v[3] = v < 1.0f ? v : 1.0f;
         } else {
-            v = r->v[3] - 0.008341676f;
+            v = r->v[3] - 0.5f * 0.016683351f;
             r->v[3] = v > 0.0f ? v : 0.0f;
         }
     }

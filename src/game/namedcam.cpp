@@ -562,7 +562,7 @@ void InitDefaultNamedCams(void) {
         lbl_8055F5A0 = n + 1;
         c->valid = 1;
     }
-    c->fov = 1.4835298f;
+    c->fov = DegToRad(85.0f);
     strcpy(lbl_8055F59C->name, "house");
 }
 
@@ -630,7 +630,7 @@ static inline void BlendNamedCam(
     swing.z = 0.0f;
     Mat3FromEuler(&swingRot, &swing);
     Mat3Mul(rot, &swingRot, rot);
-    tilt.x = 0.2617994f;
+    tilt.x = DegToRad(15.0f);
     tilt.y = 0.0f;
     tilt.z = 0.0f;
     Mat3FromEuler(&tiltRot, &tilt);
@@ -657,7 +657,7 @@ static inline void BlendNamedCam(
     up.y = 1.0f;
     up.z = 0.0f;
     CalculateCameraMatrix(&frame, &frame.origin, &c->carFrame.origin, &up);
-    tf = 1.0471976f;
+    tf = DegToRad(60.0f);
     InterpolateCameraMatrix((RMtx*)&blend, (const RMtx*)&lbl_804A0C60[slot].pose, (const RMtx*)&frame, e);
     f32 fov = Lerp(lbl_804A0C60[slot].fov, tf, e);
     if (GetPhysViewCount() == 2) {

@@ -287,8 +287,8 @@ static inline f32 MapClamped_hm(f32 x0, f32 x1, f32 y0, f32 y1, f32 x) {
 }
 f32 fn_802BF02C(f32 x) {
     PtTable t = {{
-        {0.0f, 0.6f}, {0.62831855f, 0.4f}, {1.2566371f, 0.0f}, {3.1415927f, 0.0f},
-        {5.340708f, 1.0f}, {5.969026f, 1.0f}, {6.2831855f, 0.6f},
+        {0.0f, 0.6f}, {0.2f * 3.1415927f, 0.4f}, {0.4f * 3.1415927f, 0.0f}, {3.1415927f, 0.0f},
+        {1.7f * 3.1415927f, 1.0f}, {1.9f * 3.1415927f, 1.0f}, {6.2831855f, 0.6f},
     }};
     for (unsigned int i = 1; i < 7; i++) {
         if (t.p[i].x > x) {
@@ -652,7 +652,7 @@ void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) 
     m.basis[2].y = 0.0f;
     m.basis[2].z = 1.0f;
     PVec a;
-    a.x = -0.5235988f;
+    a.x = -DegToRad(30.0f);
     a.y = 0.0f;
     a.z = 0.0f;
     Mat3 r30;

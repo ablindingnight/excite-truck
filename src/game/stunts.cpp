@@ -776,7 +776,7 @@ public:
             timer = 0.0f > t ? 0.0f : t;
         }
         if (rc->airborne == 0 && !Grounded()) {
-            timer = timer > 0.033366702f ? timer : 0.033366702f;
+            timer = timer > 2.0f * 0.016683351f ? timer : 2.0f * 0.016683351f;
         }
         r = 0.0f;
         full = 0;
@@ -859,7 +859,7 @@ inline f32 CountTracker::RateCount(const RaceCarRec* rc) {
     int full;
     timer = Max(0.0f, timer - 0.016683351f);
     if (!rc->Air() && !Grounded()) {
-        timer = Max(timer, 0.033366702f);
+        timer = Max(timer, 2.0f * 0.016683351f);
     }
     r = 0.0f;
     full = 0;

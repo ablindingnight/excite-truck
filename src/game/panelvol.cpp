@@ -595,9 +595,9 @@ void PanelVol::Update(void) {
     p.x += xv * k;
     p.y += nrm.y * k;
     p.z += nrm.z * k;
-    nrm.x *= 0.100000024f;
-    nrm.y *= 0.100000024f;
-    nrm.z *= 0.100000024f;
+    nrm.x *= 1.0f - 0.9f;
+    nrm.y *= 1.0f - 0.9f;
+    nrm.z *= 1.0f - 0.9f;
     TAddSTo(&nrm, &dir, 0.9f);
     PSVECNormalize((const Vec*)&nrm, (Vec*)&nrm);
     pos = p;

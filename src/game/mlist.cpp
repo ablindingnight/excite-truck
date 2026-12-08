@@ -172,7 +172,7 @@ u8 lbl_804C5640[0x10];
 
 ModuleTag lbl_8055FCC8;
 UnkStaticFFFF lbl_8055FCD0;
-f32 lbl_8055FCD4 = tan(0.65449846f);  // tan(fov / 2)
+f32 lbl_8055FCD4 = tan(DegToRad(37.5f));  // tan(fov / 2)
 MList* lbl_8055FCD8;   // list being drawn
 u8 lbl_8055FCDC;       // last cull result
 f32 lbl_8055FCE0;      // last cull distance

@@ -356,7 +356,7 @@ void BuildEngineTorqueCurve(EngineCurve* p, const f32* v) {
     p->loB = p->drag + -2.0f * b * top;
     p->loC = peak2 + b * Sq(top);
 }
-static f32 RpmFromRad(f32 w) { return w / 0.10471976f; } /* Helper name unproven */
+static f32 RpmFromRad(f32 w) { return w / (6.2831855f / 60.0f); } /* Helper name unproven */
 
 
 void BuildTorqueCurveFromConfig(EngineCurve* p, const CbSetup* cfg, f32 a, f32 b, f32 c) {
@@ -1531,7 +1531,7 @@ void fn_80183E7C(CarBody* p) {
                 p->f2614 = t;
                 f32 speed = p->speed;
                 if (speed < 8.0f) {
-                    p->f2614 = CbAdd(t, 0.025025027f);
+                    p->f2614 = CbAdd(t, 1.5f * 0.016683351f);
                 }
             } else {
                 p->f2614 = 0.0f;
@@ -1860,12 +1860,12 @@ void fn_80183E7C(CarBody* p) {
         f32 x = p->mtx.pos.x;
         f32 z = p->mtx.pos.z;
         f32 floor = MaxF(0.0f, fn_801DDC8C(p->hint, p->mtx.pos.x, p->mtx.pos.z));
-        p->f2688 = MaxF(0.0f, p->f2688 - 0.033366702f);
+        p->f2688 = MaxF(0.0f, p->f2688 - 2.0f * 0.016683351f);
         int high = floor > 6.6666665f;
         if (high) {
             RVec3 f;
             if (p->mtx.pos.y - 0.915f < fn_801DCF48(&f, x, z) && p->vel.y < floor) {
-                f32 push = 24.525002f + (floor - p->vel.y);
+                f32 push = 2.5f * 9.81f + (floor - p->vel.y);
                 f.y = push * p->mass / 0.016683351f;
                 f.x = 0.0f;
                 f.z = 0.0f;
@@ -2028,11 +2028,11 @@ void fn_80183E7C(CarBody* p) {
     f32 vol = fn_801B8950(p->index);
     bool loud = CarOnGas(p) && CarHot(p);
     f32 want = loud ? 1.0f : 0.0f;
-    f32 dvc = MaxF(MinF(0.033366702f, want - vol), -0.033366702f);
+    f32 dvc = MaxF(MinF(2.0f * 0.016683351f, want - vol), -2.0f * 0.016683351f);
     fn_801B8964(p->index, vol + dvc);
     int trick = 0;
     if (NearZero(p->f2690) && NearZero(p->f2650)) {
-        f32 yaw = 0.33333334f * (p->f25D8 * (p->f25F0 * p->f5B0));
+        f32 yaw = (1.0f / 3.0f) * (p->f25D8 * (p->f25F0 * p->f5B0));
         f32 sp = PSVECMag((const Vec*)&p->vel);
         f32 m = MaxF(sp, 1.0f);
         RVec3 t;
@@ -2121,7 +2121,7 @@ void fn_80183E7C(CarBody* p) {
         } else {
             if (p->f2638) {
                 f32 sgn = p->f2638 == 1 ? -1.0f : 1.0f;
-                yaw = 62.831856f * sgn;
+                yaw = (10.0f * 6.2831855f) * sgn;
                 PlainRVec3 fwd = p->mtx.rot.z;
                 fwd.y = 0.0f;
                 PlainRVec3 v = dir;
@@ -2492,7 +2492,7 @@ void StepCarBodies(void) {
         CbVec4 ctl(c->v190);  // never read: retail copies c->v190 here too (dead stores in its frame); name unproven
         CbVec4 rpm(c->pts[4]);
         CbVec4 w6(x->v70);
-        car->f25D0 = rpm.x / 0.10471976f;
+        car->f25D0 = rpm.x / (6.2831855f / 60.0f);
         f32 rpmT = car->f25D0;
         car->speed = PSVECMag((const Vec*)&car->vel);
         car->f25D8 = PSVECDotProduct((const Vec*)&car->vel, (const Vec*)&car->mtx.rot.z);
@@ -2504,7 +2504,7 @@ void StepCarBodies(void) {
             CbWheel* w = &car->wheels[j];
             f32 load = w0[j];
             w->load = load;
-            f32 loadN = load / 0.10471976f;
+            f32 loadN = load / (6.2831855f / 60.0f);
             w->loadN = loadN;
             w->spin = w1[j];
             w1[j] = fmod(6.2831855f + w1[j], 6.2831854820251465);
@@ -2551,7 +2551,7 @@ void StepCarBodies(void) {
         car->airborne = grounded;
         c->v10 = w1.Sol();
         ds = car->f25DC - car->f25F0;
-        lim = ds * car->f25F0 > 0.0f ? 0.12512514f : 0.25025028f;
+        lim = ds * car->f25F0 > 0.0f ? 7.5f * 0.016683351f : 15.0f * 0.016683351f;
         if (lim < ds) {
             ds = lim;
         }
@@ -2615,7 +2615,7 @@ void StepCarBodies(void) {
             gas = throttle < 1.0f - cut ? throttle : 1.0f - cut;
         }
         brake = car->f25E8;
-        throttle = MaxF(gas, 0.0016666667f * (1800.0f - rpmT));
+        throttle = MaxF(gas, (1.0f / 600.0f) * (1800.0f - rpmT));
         if (rpmT > ground[12]) {
             throttle = 0.0f;
         }
@@ -2684,10 +2684,10 @@ void StepCarBodies(void) {
         f32 wa;
         f32 gw = ground[0];
         f32 rx;
-        if (rpm.x > 52.35988f) {
+        if (rpm.x > 500.0f * 6.2831855f / 60.0f) {
             rx = rpm.x;
         } else {
-            rx = 52.35988f;
+            rx = 500.0f * 6.2831855f / 60.0f;
         }
         rpm.x = rx;
         rpm.w = gw;
@@ -2755,7 +2755,7 @@ void CarBody::vf20(void) {
     if (f269C < 0.5f) {
         f269C += 0.016683351f;
     } else {
-        f2694 = MinF(f2690, 0.008341676f + f2694);
+        f2694 = MinF(f2690, 0.5f * 0.016683351f + f2694);
     }
     RVec3* vel = (RVec3*)&f2654;
     RVec3* ang = (RVec3*)&f2660;
@@ -2770,12 +2770,12 @@ void CarBody::vf20(void) {
     AddScaled(vel, vel, &f, 0.016683351f);
     AddScaled(ang, ang, vel, 0.016683351f);
     Scale(acc, acc, 0.95f);
-    AddScaled(acc, acc, &a, 0.050000012f);
+    AddScaled(acc, acc, &a, 1.0f - 0.95f);
     acc->z = 0.0f;
     acc->y = 0.0f;
-    f32 hi = 0.2617994f;  // upper pitch limit (15 deg): a named local, so retail loads it before the lower clamp
-    if (ang->z < -0.04363323f) {
-        ang->z = -0.04363323f;
+    f32 hi = DegToRad(15.0f);  // upper pitch limit (15 deg): a named local, so retail loads it before the lower clamp
+    if (ang->z < -DegToRad(2.5f)) {
+        ang->z = -DegToRad(2.5f);
         vel->z = MaxF(vel->z, 0.0f);
     }
     ang->z = MinF(hi, ang->z);
@@ -3717,8 +3717,8 @@ void vf30__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const CbPacket* 
         f32 s1 = PkUnpack(c[2], 255.0f, 0.0f, 2.0f);
         ((CbWheel*)w)->prevSlip = ((CbWheel*)w)->slip = Lerp(s1, s0, t);
         f32 a0;
-        f32 a1 = PkUnpack(c[0], 255.0f, -6.2831855f, 12.566371f);
-        a0 = PkUnpack(q[0], 255.0f, -6.2831855f, 12.566371f);
+        f32 a1 = PkUnpack(c[0], 255.0f, -6.2831855f, 2.0f * 6.2831855f);
+        a0 = PkUnpack(q[0], 255.0f, -6.2831855f, 2.0f * 6.2831855f);
         if (a0 > a1) {
             if (a0 - a1 > 3.1415927f) {
                 a1 += 6.2831855f;

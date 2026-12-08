@@ -581,7 +581,7 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec
         Vec3Storage prev;
         RVec3 v;
         fn_80144D64(&v, vel);
-        AddScaledVec3(&prev, &s->old[i], &v, 0.016666668f);
+        AddScaledVec3(&prev, &s->old[i], &v, 1.0f / 60.0f);
         InverseTransformPoint(&q, &prev, m);
         if (GetAbsoluteValue(p.x) < ex && GetAbsoluteValue(p.y) < ey && GetAbsoluteValue(p.z) < ez) {
             if (GetAbsoluteValue(q.x) > -0.05f + ex) {

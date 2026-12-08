@@ -849,8 +849,8 @@ void Mat3RotY(Mat3* m, f32 a) {
 
 void RacingOverlay::DrawHeat(void) {
     f32 heat;
-    f32 start = 3.9269907f;
-    f32 end = 0.7853982f;
+    f32 start = DegToRad(225.0f);
+    f32 end = DegToRad(45.0f);
     heat = lbl_8055D350->truck->heat;
     int on = (f32)fmod(lbl_8055D350->time, 1.0) > 0.5f;
     int blink = 0;

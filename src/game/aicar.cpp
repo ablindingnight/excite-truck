@@ -1887,11 +1887,11 @@ void CalculateThrottleBrakeSplit(f32* outA, f32* outB, s32* sign, f32 a, f32 b, 
         return;
     }
     if (AbsF(b) < 0.44444445f || SignBit(x) == SignBit(b)) {
-        *outA = AbsF(x) / 4.905f;
+        *outA = AbsF(x) / (0.5f * 9.81f);
         *outB = 0.0f;
     } else {
         *outA = 0.0f;
-        *outB = AbsF(x) / 11.772001f;
+        *outB = AbsF(x) / (1.2f * 9.81f);
     }
     *sign = a > 0.0f ? 1 : -1;
 }
@@ -1910,7 +1910,7 @@ void fn_8019639C(AIDriver* d) { fn_80194844(d); }
 void UpdateActiveAiCar(AIDriver* d) {
     fn_801961F8(d, 0);
     f32 v = d->body->speed;
-    lbl_8055E57C += 0.033366702f * v;
+    lbl_8055E57C += (2.0f * 0.016683351f) * v;
     gProxerPtr->SetActive(d->index, 1);
     fn_801958C4(d);
     fn_801959AC(d);
@@ -2018,7 +2018,7 @@ void fn_801967A4(AIDriver* d) {
 void fn_801967FC(AIDriver* d) {
     d->talk.f4 = 0;
     if (d->f250) {
-        d->f254 *= 0.96040004f;
+        d->f254 *= 0.98f * 0.98f;
         return;
     }
     f32 v = 0.01f + d->f254;
@@ -2165,7 +2165,7 @@ void fn_80196C90(AIDriver* d) {
     }
     if (any) {
         if (SignBit(d->avoid.x) == SignBit(d->pass.nudge)) {
-            d->pass.nudge *= 0.80999994f;
+            d->pass.nudge *= 0.9f * 0.9f;
         }
     }
     if ((f32)AbsD(d->pass.nudge) < (f32)AbsD(d->pass.lastNudge)) {
@@ -2305,7 +2305,7 @@ static inline V2 LerpV2(f32 k, f32 xv, f32 yv, const V2& b) {
 
 void fn_801971AC(AIDriver* d, V2* io) {
     if (d->pitStep && d->mode != 1) {
-        d->pitBlend += 0.008341676f;
+        d->pitBlend += 0.5f * 0.016683351f;
         f32 k = d->pitBlend;
         f32 off = d->pitLine;
         V2 tgt;
@@ -2338,7 +2338,7 @@ void SteerAIAroundObstacles(AIDriver* d, V2* io) {
         if (FindAIObstacleGap(d->body, &hit, 0, o)) {
             f32 t = d->now.time;
             f32 lo = t - 0.9f;
-            f32 hi = 0.066733405f + d->times.f1F8;
+            f32 hi = 4.0f * 0.016683351f + d->times.f1F8;
             t = t < hi ? t : hi;
             t = t > lo ? t : lo;
             d->times.f1F8 = t;
@@ -2703,7 +2703,7 @@ void SteerAroundFollowedCar(AIDriver* d, AITarget* out) {
         ((V2*)out)->y = c.y;
     }
     if (fade) {
-        d->tail.weight *= 0.972196f;
+        d->tail.weight *= 0.986f * 0.986f;
     }
 }
 

@@ -1132,7 +1132,7 @@ void fn_80007318(int) {
     fn_80005C20();
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
-    SetupCameraProjection(kOverlayFullScale.value, 1000.0f, 1.4398966f);
+    SetupCameraProjection(kOverlayFullScale.value, 1000.0f, DegToRad(82.5f));
     lbl_8034EE84.player = 0;
     lbl_8034EE84.view = GetViewCar(0);
     lbl_8034EE84.racer = GetCarInfo(lbl_8055D350->view);

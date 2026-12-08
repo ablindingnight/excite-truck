@@ -11,7 +11,7 @@
 
 const f32 DemoNear = 1;
 const f32 DemoFar = 1000;
-static const f32 DemoFov[] = {1.4398966f};
+static const f32 DemoFov[] = {82.5f * 0.017453292f};
 
 // One entry of the game-mode function table gGameModeTable (draw, key, update, enter, leave). Was "GameMode", the name of
 // the real GameMode class (gamemode.h) - port ODR. /* Helper name unproven */

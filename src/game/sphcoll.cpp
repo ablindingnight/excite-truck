@@ -1130,7 +1130,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
             GamePanic("volume: explicit_sphere_box method: code should never get here");
             RVec3 v;
             rb->VelAt(&v, c);
-            MulAdd(&cp.x, &c->x, &v.x, 0.025025027f);
+            MulAdd(&cp.x, &c->x, &v.x, 1.5f * 0.016683351f);
             {
                 l.x = cp.x - f.pos.x;
                 l.y = cp.y - f.pos.y;
@@ -1214,7 +1214,7 @@ static inline void Clip(f32* v, f32 e, u32* in, u32 bit) {
 
 // A tenth of a frame, as a one-element const array defined here: CollideSphereWithBox loads it like a global (velocity first,
 // then the constant), and it sits at this spot of .sdata2 in retail. Name and array form unproven.
-static const f32 kTenthStep[1] = {0.0016683352f};
+static const f32 kTenthStep[1] = {0.1f * 0.016683351f};
 // In-place vector rotation, the alias branch of the existing operation; helper name unproven.
 static inline void RotatePointInPlace(RVec3* v, const RMtx* m) {
     f32 x = Dot3(v->x, m->rot.x.x, v->y, m->rot.x.y, v->z, m->rot.x.z);
@@ -2518,7 +2518,7 @@ void BoxSphereShape::vf14(void) {
         if (sub > 0.0f) {
             f32 r = this->radius;
             f32 area = 3.1415927f * (r * r);
-            f32 vol = 0.4f * (4.1887903f * r * (r * r));
+            f32 vol = 0.4f * ((4.0f / 3.0f * 3.1415927f) * r * (r * r));
             f32 speed = PSVECMag(&bv);
             f32 dk = -area * (500.0f + 10.0f * speed);
             drag.x = bv.x * dk;

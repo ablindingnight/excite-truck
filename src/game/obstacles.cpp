@@ -768,12 +768,12 @@ void Obstacle::Update(void) {
             vel.z = 0.0f;
         } else if (!u221) {
             RigidBody::Update();
-            vel.x *= 0.99983317f;
-            vel.y *= 0.99983317f;
-            vel.z *= 0.99983317f;
-            avel.x *= 0.99983317f;
-            avel.y *= 0.99983317f;
-            avel.z *= 0.99983317f;
+            vel.x *= 1.0f - 0.01f * 0.016683351f;
+            vel.y *= 1.0f - 0.01f * 0.016683351f;
+            vel.z *= 1.0f - 0.01f * 0.016683351f;
+            avel.x *= 1.0f - 0.01f * 0.016683351f;
+            avel.y *= 1.0f - 0.01f * 0.016683351f;
+            avel.z *= 1.0f - 0.01f * 0.016683351f;
             if (u238 > 0.0f) {
                 fn_801ABB54((u8*)this);
             }

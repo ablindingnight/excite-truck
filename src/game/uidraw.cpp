@@ -301,7 +301,7 @@ void DrawLoadingScreenElements(const void* m) {
     ClearRenderScreen(3);
     BeginRenderFrame();
     SetRenderCamera(m);
-    SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+    SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
 }
 
 void FinishUIFrame(void) {

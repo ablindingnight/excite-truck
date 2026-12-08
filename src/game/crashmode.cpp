@@ -431,11 +431,11 @@ inline void CrashMode::PumpStep(CrashState* s, RaceCarRec* rc, f32 since, f32 wi
                 failSnd->Play();
             }
         } else {
-            s->pump = MaxF(s->pump - 0.0027805585f, 0.15f);
+            s->pump = MaxF(s->pump - 0.016683351f / 6.0f, 0.15f);
         }
     } else {
         if (!s->boosted) {
-            s->pump = MaxF(s->pump - 0.011122234f, 0.0f);
+            s->pump = MaxF(s->pump - 0.016683351f / 1.5f, 0.0f);
         }
         if (now - s->time > lbl_8055AE40 / 3.0f) {
             done = 1;

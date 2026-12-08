@@ -318,7 +318,7 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
         ang += 6.2831855f;
     }
     r->steer = CalculateSteerResponse(Clamp1(-2.0f * k->accZ));
-    r->throttle = Clamp1(0.16666667f * (-8.0f * ang / 3.1415927f));
+    r->throttle = Clamp1((1.0f / 6.0f) * (-8.0f * ang / 3.1415927f));
     r->b25 = (hold >> 9) & 1;
     r->b24 = (hold >> 8) & 1;
     r->b28 = (hold >> 11) & 1;
@@ -480,8 +480,8 @@ const char* GetControllerSocketName(s32 chan) {
 
 void PushRemoteTiltHistory(s32 chan) {
     Remote* r = &gRemoteControllers[chan];
-    f32 lo = -0.5235988f;
-    f32 hi = 0.2617994f;
+    f32 lo = -DegToRad(30.0f);
+    f32 hi = DegToRad(15.0f);
     f32 a = hi < r->angle ? hi : r->angle;
     a = a > lo ? a : lo;
     r->hist[r->histPos] = a;

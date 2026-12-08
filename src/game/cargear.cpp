@@ -60,7 +60,7 @@ void CarGear::Fetch(int car) {
     RaceCarRec* c = gCarBodies[car];
     CarElem* e = &gCarElems[car];
     f28 = ((GearSrc*)&c->setupA)->wheel;
-    f24 = 0.10471976f * Lerp(c->wheels[0].v3C, c->wheels[3].v3C, ((GearSrc*)&c->setupA)->f2C) / f28;
+    f24 = (6.2831855f / 60.0f) * Lerp(c->wheels[0].v3C, c->wheels[3].v3C, ((GearSrc*)&c->setupA)->f2C) / f28;
     GearSrc* src = (GearSrc*)&c->setupA;  // the tuned setup (CbSetup)
     f32 max = e->f30;
     memset(gears, 0, sizeof(gears));

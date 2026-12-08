@@ -347,7 +347,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     f32 dot = to[0] * directionX + to[1] * directionZ;
     steer = EfxRandomFloat(0.0f, 1.0f);
     f32 half = b->desc.radius / 2.0f;
-    if (d2 > half * half && dot > (f32)cos(0.05235988f)) {
+    if (d2 > half * half && dot > (f32)cos(DegToRad(3.0f))) {
         steer = 0.0f;
     }
     steer = lbl_8055F8D4 * (LerpRange(Sq(b->desc.radius / 3.0f), Sq(b->desc.radius), 0.0f, steer, d2) * (DegToRad(b->desc.turn)));

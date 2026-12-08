@@ -11,7 +11,7 @@ struct DmgInfoSlot {
             if (age > 1.5f) {
                 id = -1;
             } else if (age > 0.5f) {
-                f32 a = amount - 0.0083416756f;
+                f32 a = amount - 0.5f * 0.016683351f;
                 if (0.0f > a) {
                     a = 0.0f;
                 }
@@ -116,7 +116,7 @@ void UpdateDamageSlots(void) {
                 if (s->age > 1.5f) {
                     s->id = -1;
                 } else if (s->age > 0.5f) {
-                    f32 a = s->amount - 0.0083416756f;
+                    f32 a = s->amount - 0.5f * 0.016683351f;
                     if (0.0f > a) {
                         a = 0.0f;
                     }

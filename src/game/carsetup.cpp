@@ -116,7 +116,7 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->unk11C = 0.7f;
     s->brake = 2714.5f;
     s->speedSteering = 1.0f;
-    s->wheelLock = 0.5235988f;
+    s->wheelLock = DegToRad(30.0f);
 }
 
 void LoadCarChassisParams(CarSetup* s, ValueTable* t) {

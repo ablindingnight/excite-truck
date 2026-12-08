@@ -1057,4 +1057,4 @@ void PlayerCarModel::Set(const AnimSlot* s) {
 
 int PlayerCarModel::vf28(void) { return 1; }
 
-extern const f32 WheelTurnAngle = 1.0471976f;
+extern const f32 WheelTurnAngle = 60.0f * 0.017453292f;

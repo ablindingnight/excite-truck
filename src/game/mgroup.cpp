@@ -358,7 +358,7 @@ void DrawMorphGroups(void) {
                 w[i] = l->groups.data[i]->t;
             }
             SplitMorphWeights(out, w, l->groups.count, 1.0f);
-            SetDrawAlpha((0.003921569f > out[0]) ? 0.003921569f : out[0]);
+            SetDrawAlpha((1.0f / 255.0f > out[0]) ? 1.0f / 255.0f : out[0]);
             mrModelDraw(l->models.data[0]);
             for (int i = 1; i < l->models.count; i++) {
                 SetDrawAlpha(out[i]);

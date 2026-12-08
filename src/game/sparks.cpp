@@ -444,7 +444,7 @@ void GenerateSkidEffects(const SparkEntry* e, int n) {
                 TScale(&v, &car->vel, 0.87f);
                 v.y += 3.0f;
                 TAddS(&v, &v, &car->axes[0], w->pos.x > 0.0f ? 1.0f : -1.0f);
-                f32 s = 0.033333335f * w->speed;
+                f32 s = (1.0f / 30.0f) * w->speed;
                 v.x = v.x + EfxRandomFloat(-s, s);
                 v.z = v.z + EfxRandomFloat(-s, s);
                 tc->sys->Spawn(&p, &v, car->hint, i);
@@ -463,7 +463,7 @@ void GenerateSkidEffects(const SparkEntry* e, int n) {
                 TScale(&v, &v, w->speed * EfxRandomFloat(0.1f, 0.175f));
                 TAddS(&v, &v, &car->vel, 0.65f);
                 TAddS(&v, &v, &car->axes[0], w->pos.x > 0.0f ? 1.0f : -1.0f);
-                f32 s = 0.033333335f * w->speed;
+                f32 s = (1.0f / 30.0f) * w->speed;
                 v.x = v.x + EfxRandomFloat(-s, s);
                 v.z = v.z + EfxRandomFloat(-s, s);
                 tc->sys->Spawn(&p, &v, car->hint, i);
@@ -918,8 +918,8 @@ void ShardSys::Emit(int n, const Vec* pos, const Vec* vel, f32 spread) {
         s->pos.z = pos->z;
         SetVec(&s->vel, vel->x + EfxRandomFloat(-spread, spread), vel->y + EfxRandomFloat(-spread, spread),
                vel->z + EfxRandomFloat(-spread, spread));
-        SetVec(&s->axis, EfxRandomFloat(-12.566371f, 12.566371f), EfxRandomFloat(-12.566371f, 12.566371f),
-               EfxRandomFloat(-12.566371f, 12.566371f));
+        SetVec(&s->axis, EfxRandomFloat(-2.0f * 6.2831855f, 2.0f * 6.2831855f), EfxRandomFloat(-2.0f * 6.2831855f, 2.0f * 6.2831855f),
+               EfxRandomFloat(-2.0f * 6.2831855f, 2.0f * 6.2831855f));
         s->t = now;
     }
     count += k;

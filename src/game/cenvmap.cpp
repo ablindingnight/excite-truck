@@ -340,8 +340,8 @@ static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32
     d.y *= s;
     d.z *= s;
     }
-    sx = 73.98844f * d.x / (1.0f + d.y);
-    sy = 73.98844f * d.z / (1.0f + d.y);
+    sx = (256.0f / 3.46f) * d.x / (1.0f + d.y);
+    sy = (256.0f / 3.46f) * d.z / (1.0f + d.y);
 }
 static inline f32 SideLen(f32 x, f32 y) { return sqrt(x * x + y * y); }
 

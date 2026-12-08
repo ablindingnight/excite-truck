@@ -4,6 +4,7 @@
 // mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its
 // ends. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/tadds.h"
@@ -217,7 +218,7 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
         Mat3Mul((Mat3*)&hub, &r, (Mat3*)&hub);
     }
     DrawWholeModel(s->hub, &hub);
-    f32 quarter = 0.7853982f;
+    f32 quarter = DegToRad(45.0f);
     TAddS(&p, &w.origin, &w.basis[1], 0.3f);
     GetJointWorldPosition(&q, s->mountU, root);
     Sub(&d, &p, &q);

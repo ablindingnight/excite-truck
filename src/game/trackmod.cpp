@@ -732,8 +732,8 @@ inline void SunTMH::Apply(void) {
         d.z *= (f32)cos(lbl_8055EC04) / h;
     }
     ny = -d.y;
-    DebugPrint("suntmh: sun envmap coords are %.3f %.3f", 0.5f + 0.28901735f * -d.x / (1.0f + ny),
-                0.5f + 0.28901735f * -d.z / (1.0f + ny));
+    DebugPrint("suntmh: sun envmap coords are %.3f %.3f", 0.5f + (1.0f / 3.46f) * -d.x / (1.0f + ny),
+                0.5f + (1.0f / 3.46f) * -d.z / (1.0f + ny));
     SetRenderLightDirection((TVec*)&d);
 }
 

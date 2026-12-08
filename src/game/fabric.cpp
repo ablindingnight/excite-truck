@@ -559,7 +559,7 @@ void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
     int i;
     k2 = -(1.0f - drag);
     k1 = 2.0f - drag;
-    ScaleP(&a, force, 0.0002777778f);
+    ScaleP(&a, force, (1.0f / 60.0f) * (1.0f / 60.0f));
     for (i = 0; i < f->count; i++) {
         Vec3Storage* c;
         c = &f->cur[i];
@@ -593,7 +593,7 @@ static inline void AddS2(PVec* o, const PVec* a, const PVec* v, f32 k) {
 void IntegrateFabricVerlet(Fabric* f, const PVec* forces, f32 drag) {
     f32 k1 = 2.0f - drag;
     f32 k2 = -(1.0f - drag);
-    f32 step = 0.0002777778f;
+    f32 step = (1.0f / 60.0f) * (1.0f / 60.0f);
     PVec t;
     int i;
     for (i = 0; i < f->count; i++, forces++) {

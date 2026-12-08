@@ -415,7 +415,7 @@ void SpringCar::vf28(u8* buf) {
 void Lift::Apply(SpringCar* car) {
     RVec3 at;
     RVec3 imp;
-    if (car->avel.x > 0.2617994f) {
+    if (car->avel.x > DegToRad(15.0f)) {
         f32 k = 2.0f * (-0.1f - car->mtx.rot.z.y);
         k = 0.0f > k ? 0.0f : k;
         at.x = car->mtx.pos.x + car->mtx.rot.z.x * k;

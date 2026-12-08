@@ -673,7 +673,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     } else {
         d->fC8 = oldx;
     }
-    f32 lock = 1.0471976f;  // pi/3; a local, so the negation stays at run time (retail pools +pi/3 only)
+    f32 lock = DegToRad(60.0f);  // pi/3; a local, so the negation stays at run time (retail pools +pi/3 only)
     SetJointRotationZ(d->wheel, -lock * ((CarDrawState*)car)->f3C);
     DrawJointModel(d->wheel, &m);
     cnt = 32;
@@ -683,7 +683,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     d->body.origin.y = d->body.origin.y + off.y;
     d->body.origin.z = d->body.origin.z + off.z;
     f32 roll = -((CarDrawState*)car)->f238;
-    f32 lim = 0.17453292f;
+    f32 lim = DegToRad(10.0f);
     if (lim < roll) {
         roll = lim;
     }
@@ -744,7 +744,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     f32 z = 2.5f * -((CarDrawState*)car)->f238;
     z += ((CarDrawState*)car)->f3C * DegToRad(-10.0f);
     f32 y = ((CarDrawState*)car)->f3C * DegToRad(15.0f);
-    f32 lean = MaxF(MinF(0.2617994f, 8.0f * ((CarDrawState*)car)->f23C), -0.2617994f);
+    f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * ((CarDrawState*)car)->f23C), -DegToRad(15.0f));
     e1.y = y;
     e1.z = z;
     e1.x = 1.5f * ((CarDrawState*)car)->f240 - lean;

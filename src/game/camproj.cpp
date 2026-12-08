@@ -59,7 +59,7 @@ void fn_801EA28C(int cam, f32 fov) {
 
 void ResetCameraProjection(void) {
     fn_801EA1FC();
-    SetupCameraProjection(1.0f, 1000.0f, 1.1780972f);
+    SetupCameraProjection(1.0f, 1000.0f, DegToRad(67.5f));
 }
 
 void fn_801EA318(void) {}
@@ -68,7 +68,7 @@ void InitRaceCameraProjection(int* event) {
     lbl_8055EB60.farPlane = 2250.0f;
     SetCameraFarPlane(lbl_8055EB60.farPlane);
     lbl_8055EB60.large = GetEventSizeClass(*event) == 2;
-    SetupCameraProjection(1.0f, lbl_8055EB60.farPlane, 0.65449846f);
+    SetupCameraProjection(1.0f, lbl_8055EB60.farPlane, DegToRad(37.5f));
     lbl_8055EB58 = 0;
     lbl_8055EB59 = 1;
 }

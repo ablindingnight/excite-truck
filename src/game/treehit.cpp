@@ -363,7 +363,7 @@ void UpdateTreeShakeAnimations(f32 time) {
                 RMat33 r;
                 RVec3 a;
                 f32 w = (f32)sin(9.0f * MAX(t, 0.0f));
-                f32 k = (1.0f - t / 2.0f) * (0.17453292f * w);
+                f32 k = (1.0f - t / 2.0f) * (10.0f * 0.017453292f * w);
                 a.x = s->axis.x * k;
                 a.y = s->axis.y * k;
                 a.z = s->axis.z * k;

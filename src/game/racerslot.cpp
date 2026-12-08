@@ -191,7 +191,7 @@ int fn_8026A698(u8* p, int i) {
         s->frame = *(const PlainValMatrix*)&((CamRec*)p)->lastPose;
         s->fov = ((CamRec*)p)->f194;
         s->yaw = atan2f(s->frame.basis[2].x, s->frame.basis[2].z);
-        f32 turn = 2.3561945f;
+        f32 turn = DegToRad(135.0f);
         // p + 0xC0 = CamRec::carFrame (typed, together with the MulVec read above, it grows the frame by 16)
         turn = PSVECDotProduct(&((CamRec*)p)->car->vel, (const Vec*)((f32*)(p + 0xC0))) > 0.0f ? turn : -turn;
         s->spin = turn;
@@ -202,7 +202,7 @@ int fn_8026A698(u8* p, int i) {
                 s->spin = (f32)__fabs(s->spin);
             }
         }
-        f32 swing = 2.3561945f;  // 3*pi/4
+        f32 swing = DegToRad(135.0f);  // 3*pi/4
         if (s->spin > 0.0f) {
             s->yaw += swing;
         } else {
@@ -244,7 +244,7 @@ int fn_8026A698(u8* p, int i) {
     f.basis[2].z = 1.0f;
     MatRef fr = {&f.Mat()};
     Turn(fr.m, 0.0f, s->yaw + s->t * s->spin, 0.0f);
-    Turn(fr.m, 0.2617994f, 0.0f, 0.0f);
+    Turn(fr.m, DegToRad(15.0f), 0.0f, 0.0f);
     Push(f, 0.0f, 0.0f, -6.0f);
     ValVec3 g = f.origin;
     if (SnapToGroundKeepHint((u8*)((CamRec*)p)->car->hint, &g)) {
@@ -267,7 +267,7 @@ int fn_8026A698(u8* p, int i) {
         e = k * (-2.0f * k * k) - 3.0f * k * k;
     }
     InterpolateCameraMatrix((RMtx*)&((CamRec*)p)->pose, (const RMtx*)&s->frame, (const RMtx*)&f, e);
-    ((CamRec*)p)->fov = s->fov + e * (1.3089969f - s->fov);
+    ((CamRec*)p)->fov = s->fov + e * (DegToRad(75.0f) - s->fov);
     ((CamRec*)p)->mode = 5;
     s->frameNo = gPhysicsFrame;
     return 1;

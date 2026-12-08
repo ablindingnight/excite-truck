@@ -1231,7 +1231,7 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, u8* tex, f32 u0, f32 v0, f32 u
 
 void SlotStrip::Draw(void) {
     f32 top = gScreenHeight / 2 - 24.0f;
-    f32 w = 1.7777778f * gScreenWidth / 1.3333334f;
+    f32 w = (16.0f / 9.0f) * gScreenWidth / (4.0f / 3.0f);
     DrawTexturedQuad(-0.5f * w, 225.0f, w, 66.0f, tex, 0.0f, 0.0f, 10.0f, 1.0f, -1);
     f32 fade = GetWidgetWindowFade();
     for (int i = 0; i < count; i++) {

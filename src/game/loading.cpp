@@ -421,7 +421,7 @@ void LoadingUpdate(void) {
 }
 
 void DrawLoadingBackground(int alpha) {
-    f32 width = (1.7777778f * gScreenWidth) / 1.3333334f;
+    f32 width = ((16.0f / 9.0f) * gScreenWidth) / (4.0f / 3.0f);
     f32 height = gScreenHeight;
 
     DrawArtPictureRect(gLoadingBackArt, -0.5f * width, 0.5f * height, 0.0f, width, height, 0, (alpha << 24) | 0xFFFFFF);

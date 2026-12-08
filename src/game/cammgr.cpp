@@ -677,7 +677,7 @@ void InitializeCameraManager(int /* nViews */) {
         c->saved.origin.x = 0.0f;
         c->saved.origin.y = 0.0f;
         c->saved.origin.z = 0.0f;
-        c->f1D4 = 1.1780972f;
+        c->f1D4 = DegToRad(67.5f);
         c++;
     }
     fn_80276B8C();
@@ -721,7 +721,7 @@ void InitializeCameraStructures(void) {
         c->v28.y = 1.0f;
         c->v28.z = 0.0f;
         c->w148 = 0;
-        c->f194 = 1.1780972f;
+        c->f194 = DegToRad(67.5f);
         fn_80265E08((CamShake*)&c->w160);
         fn_80266150((FunkyFov*)&c->w178);
         c->f158 = -100.0f;
@@ -867,7 +867,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     lbl_8055F480 = 0;
     c->target = c->nextTarget;
     c->mode = c->nextMode;
-    c->fov = 1.701696f;
+    c->fov = DegToRad(97.5f);
     c->car = GetRaceCarRec(c->target);
     f32 pos[3];
     pos[0] = c->pose.origin.x;
@@ -1260,13 +1260,13 @@ void UpdateIdealFollower(void) {
 // PROVISIONAL: shared per-axis sine/jitter workspace ownership and lifetime are inferred.
 static inline f32 ShakeAxisOwned(f32& sample, f32 amp, f32 phase, f32 twoPi) {
     sample = (f32)sin(phase * twoPi);
-    f32 r = GetRandomFloatInRange(0, -0.05235988f, 0.05235988f);
+    f32 r = GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f));
     return amp * (r + sample * DegToRad(7.0f));
 }
 
 static inline f32 ShakeAxis(f32 amp, f32 phase, f32 twoPi) {
     f32 s = (f32)sin(phase * twoPi);
-    f32 r = GetRandomFloatInRange(0, -0.05235988f, 0.05235988f);
+    f32 r = GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f));
     return amp * (r + s * DegToRad(7.0f));
 }
 

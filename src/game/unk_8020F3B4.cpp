@@ -4,6 +4,7 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
   
 #include "game/gart.h"
+#include "game/mathutil.h"
 // Fixed list with its storage inline: two instances, each its own class (their weak dtors are distinct).
 struct Unk_804900AC {
     Unk_804900AC(void) {
@@ -756,7 +757,7 @@ extern "C" void DrawTrackMusicMenu(void) {
     }
     ResetTransformMatrix(camera);
     SetRenderCamera(camera);
-    SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+    SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
     DrawDashSolidRect(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
     FlushDashDrawing();
     if (gTrackMusicLayout != 0) {

@@ -3,6 +3,7 @@
 // movie tool. Names come from the "Replay:" / "replay:" strings; function names are guesses.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/ilayout.h"
 #include "game/locstring.h"
 #include "game/raceopts.h"
@@ -484,7 +485,7 @@ void RunDebugReplay(void) {
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
-        SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+        SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
         f32 a = 0.0f;
         f32 b = 0.0f;
         GetScriptMovieRange(&a, &b);
@@ -878,7 +879,7 @@ void RunReplay(void) {
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
-        SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+        SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
         if (exiting) {
             DrawFade2(frames / 59.0f);
             SetPrimaryOnlyFlag();

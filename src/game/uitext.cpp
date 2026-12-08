@@ -1,6 +1,7 @@
 // UI text overlay (0x8023875C-0x80238BF4): screen-space text and rectangles in pixel coordinates,
 // drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include <stdarg.h>
 
 // Camera: common.h's PlainValMatrix.
@@ -65,7 +66,7 @@ void FreeUIText(void) {
 
 void BeginUIText(void) {
     PlainValMatrix cam;
-    SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+    SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
     ResetTransformMatrix(&cam);
     cam.origin.z = -(gScreenWidth / 2) / lbl_8055FC88;
     SetRenderCamera(&cam);

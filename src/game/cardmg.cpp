@@ -1017,7 +1017,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         if (st == 0) {
             if (mag > 300.0f) {
                 f32 cap = kind != 0x70 ? 0.1f : 0.35f;
-                f32 add = 6.6666666e-06f * mag;
+                f32 add = (1.0f / 150000.0f) * mag;
                 add = add < cap ? add : cap;
                 f32 v = ((CarBody*)p)->f2690 += add;
                 if (v > 0.6f || (v > 0.5f && add > 0.03f)) {
@@ -1037,7 +1037,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         } else if (st >= 1 && st <= 4) {
             if (mag > 300.0f) {
                 f32 cap = kind != 0x70 ? 0.1f : 0.35f;
-                f32 add = 6.6666666e-06f * mag;
+                f32 add = (1.0f / 150000.0f) * mag;
                 add = add < cap ? add : cap;
                 f32 v = ((CarBody*)p)->f2690 += add;
                 if (kind == 0x70 && other == ((CarBody*)p)->index && v > 0.9f) {
@@ -1271,10 +1271,10 @@ void BreakOffDetachedParts(u8* p) {
 // The base registers the real tag; the same initializer fills computed angles.
 // Addressable damage angles occur here in the retail constant pool; original names unproven.
 // PROVISIONAL: the initializer type and local pointer ownership are reconstructed.
-extern const f32 lbl_80562058 = -0.6981317f;
-extern const f32 lbl_8056205C = 0.6981317f;
-extern const f32 lbl_80562060 = 1.2217305f;
-extern const f32 lbl_80562064 = -1.2217305f;
+extern const f32 lbl_80562058 = -40.0f * 0.017453292f;
+extern const f32 lbl_8056205C = 40.0f * 0.017453292f;
+extern const f32 lbl_80562060 = 70.0f * 0.017453292f;
+extern const f32 lbl_80562064 = -70.0f * 0.017453292f;
 class CarDamageModuleTag : public ModuleTag {
 public:
     CarDamageModuleTag() {

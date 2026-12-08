@@ -479,7 +479,7 @@ GroundHeader* GenerateHeightField(void) {
             h.v = 0.0f;
             f32 k = 1.0f;
             f32 r2 = SqI(dz) + SqI(dx);
-            if (r2 > 1314.0625f && r2 < 2025.0f) {
+            if (r2 > 36.25f * 36.25f && r2 < 2025.0f) {
                 f32 r = sqrt(r2);
                 if (r > 40.625f) {
                     r = 40.625f - (r - 40.625f);

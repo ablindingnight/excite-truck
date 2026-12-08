@@ -265,12 +265,12 @@ void MutPhob::Update(void) {
         SwingMutPhobUpright(this, now);
     } else if (now < time + maxLife) {
         RigidBody::Update();
-        vel.x *= 0.99983317f;
-        vel.y *= 0.99983317f;
-        vel.z *= 0.99983317f;
-        avel.x *= 0.99983317f;
-        avel.y *= 0.99983317f;
-        avel.z *= 0.99983317f;
+        vel.x *= 1.0f - 0.01f * 0.016683351f;
+        vel.y *= 1.0f - 0.01f * 0.016683351f;
+        vel.z *= 1.0f - 0.01f * 0.016683351f;
+        avel.x *= 1.0f - 0.01f * 0.016683351f;
+        avel.y *= 1.0f - 0.01f * 0.016683351f;
+        avel.z *= 1.0f - 0.01f * 0.016683351f;
     } else {
         ResetPhysicsState(this);
         nImp = 0;

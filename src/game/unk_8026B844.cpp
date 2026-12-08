@@ -123,7 +123,7 @@ static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec&
     } else if (lbl_8055F4F4 < -6.2831855f) {
         lbl_8055F4F4 += 6.2831855f;
     }
-    lbl_8055F4F8 = MaxF(MinF(1.0471976f, lbl_8055F4F8 + turn * (dt * ApplyFlyPadDeadzone(pad.y0))), -1.0471976f);
+    lbl_8055F4F8 = MaxF(MinF(DegToRad(60.0f), lbl_8055F4F8 + turn * (dt * ApplyFlyPadDeadzone(pad.y0))), -DegToRad(60.0f));
     z = speed * (dt * -ApplyFlyPadDeadzone(pad.x1));
     x = speed * (dt * ApplyFlyPadDeadzone(pad.y1));
     in.x = x;
@@ -172,7 +172,7 @@ void UpdateFlyCam(void) {
     if (gate && !gate(mx, my)) {
         free = 0;
     }
-    dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F4FC) / 1000.0f, 0.033333335f);
+    dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F4FC) / 1000.0f, 1.0f / 30.0f);
     lbl_8055F4FC = GetMilliseconds();
     right = gFreeCamPose.rot.axes[0];
     right.y = 0.0f;
@@ -522,7 +522,7 @@ void UpdateDebugCamera(int player) {
             CamSet(&lbl_8049A1FC, 0.0f, 0.0f, 0.0f);
             lbl_8055F502 = 1;
         }
-        dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F504) / 1000.0f, 0.033333335f);
+        dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F504) / 1000.0f, 1.0f / 30.0f);
         lbl_8055F504 = GetMilliseconds();
         CamScl(&lbl_8049A1F0, 0.7f);
         CamScl(&lbl_8049A1FC, 0.7f);
@@ -531,7 +531,7 @@ void UpdateDebugCamera(int player) {
         {
             moveRate = mr0;
             turnRate = tr0;
-            f32 frames = dt / 0.033333335f;
+            f32 frames = dt / (1.0f / 30.0f);
             speed = frames * moveRate.v[(shift << 1) | ctrl];
             turn = frames * turnRate.v[(shift << 1) | ctrl];
         }
@@ -574,9 +574,9 @@ void UpdateDebugCamera(int player) {
             spin.z = -turn;
         }
         {
-            f32 step = 0.004363323f;
-            f32 lo = 0.2617994f;
-            f32 hi = 2.443461f;
+            f32 step = DegToRad(0.25f);
+            f32 lo = DegToRad(15.0f);
+            f32 hi = DegToRad(140.0f);
             if (IsKeyDown(0x37)) {
                 gCameraFov += step;
             } else if (IsKeyDown(0xB5)) {
@@ -596,7 +596,7 @@ void UpdateDebugCamera(int player) {
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&m, (const Mat3*)&gFreeCamPose.rot);
     } else if (pad.w44[3] & 0x10) {
         // Orbit: the left stick turns about the vertical and tilts, the d-pad moves.
-        const f32 yawUnit = 0.5235988f;
+        const f32 yawUnit = 30.0f * 0.017453292f;
         CamRot yawM;
         CamRot pitchM;
         CamVec yawE;
@@ -622,8 +622,8 @@ void UpdateDebugCamera(int player) {
         yawRate *= yawUnit;
         speed = 4.0f * (0.25f * (10.0f * dt));
         fovRate = dt * DegToRad(2.0f);
-        lo = 0.2617994f;
-        hi = 2.443461f;
+        lo = DegToRad(15.0f);
+        hi = DegToRad(140.0f);
         if (pad.keys[4]) {
             f32 dir;
             speed = 0.0f;
@@ -677,11 +677,11 @@ void UpdateDebugCamera(int player) {
         lbl_8055F514 = now;
         dt = CAM_MAX(0.001f * (f32)(now - last), 0.1f);
         turn = dt;
-        turn *= 0.5235988f;
+        turn *= DegToRad(30.0f);
         speed = 0.25f * (10.0f * dt);
         fovRate = dt * DegToRad(2.0f);
-        lo = 0.2617994f;
-        hi = 2.443461f;
+        lo = DegToRad(15.0f);
+        hi = DegToRad(140.0f);
         t = CamUnit(pad.y3, -1.0f, 1.0f);
         t = Lerp(1.0f, 6.0f, t);
         boost = 1.0f;

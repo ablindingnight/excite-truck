@@ -136,7 +136,7 @@ void CalculateCameraPoseFromCar(u8* p) {
     if (!c->b138) {
         ScV(&c->v34.x, &c->v34.x, 0.96f);
         bounce.Set(fn_8018AE3C(c->car), fn_8018AE44(c->car), fn_8018AE4C(c->car));
-        CsAddScaled(&c->v34.x, &c->v34.x, &bounce.x, 0.04000002f);
+        CsAddScaled(&c->v34.x, &c->v34.x, &bounce.x, 1.0f - 0.96f);
         f32 f = 5.0f * (-0.005f * fn_8018AE4C(c->car));
         c->pose.origin.x = c->pose.origin.x + c->carFrame.basis[2].x * f;
         c->pose.origin.y = c->pose.origin.y + c->carFrame.basis[2].y * f;
@@ -286,9 +286,9 @@ void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff) {
         cr->pose.origin.z = cr->pose.origin.z + cr->pose.basis[2].z * k;
     }
     d = PSVECDistance(&cr->pose.origin, &cr->v4C);
-    f32 lo = 0.32724923f;
-    f32 v = 1.9634954f;
-    f32 half = 1.1780972f;
+    f32 lo = DegToRad(18.75f);
+    f32 v = DegToRad(112.5f);
+    f32 half = DegToRad(67.5f);
     f32 inv = zoom > 0.1f ? 1.0f / zoom : 1.0f;
     f32 w = 30.5f * inv;
     f32 a = CsAtanTwice(w / d * CsTanHalf(half));
@@ -583,7 +583,7 @@ void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed) {
     up[1] = 1.0f;
     up[2] = 0.0f;
     AimCamera(&pos.x, (f32*)&cr->carFrame.origin, p, up);
-    cr->fov = 1.0471976f;
+    cr->fov = DegToRad(60.0f);
 }
 
 

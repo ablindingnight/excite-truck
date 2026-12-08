@@ -1770,8 +1770,8 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     }
     {
         f32 d = score - shown;
-        if (d > 16.683352f) {
-            d = 16.683352f + 0.5f * (d - 16.683352f);
+        if (d > 1000.0f * 0.016683351f) {
+            d = 1000.0f * 0.016683351f + 0.5f * (d - 1000.0f * 0.016683351f);
         }
         shown += d;
         if ((s32)(shown < 0.0f ? shown - 0.5f : shown + 0.5f) > shownInt) {
@@ -3219,7 +3219,7 @@ static inline void SpinStar(Pickup* t) {  /* Helper name unproven */
     f32 s;
     f32 w;
     w = Wave(gPhysicsTime);
-    w *= 0.5235988f;
+    w *= DegToRad(30.0f);
     ang = w + t->angle;
     body->origin.x = t->pos[0];
     body->origin.y = t->pos[1];

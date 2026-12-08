@@ -193,7 +193,7 @@ void InitializeHomeButtonMenu(void) {
     gHomeButtonData.soundCallback = 0;
     gHomeButtonData.backFlag = 0;
     gHomeButtonData.cursor = 0;
-    gHomeButtonData.adjustX = 1.3684211f;
+    gHomeButtonData.adjustX = 832.0f / 608.0f;
     gHomeButtonData.adjustY = 1.0f;
     gHomeButtonData.frameDelta = 2.0f;
     SetMemAlignment(0x20);

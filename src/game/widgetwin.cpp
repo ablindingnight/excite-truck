@@ -169,7 +169,7 @@ void UpdateWindowPosition(void) {
         UIXform m;
         f32 x;
         f32 y;
-        SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+        SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
         ResetTransformMatrix(&m);
         SetRenderCamera(&m);
         x = (f32)gPointerX - 320.0f;
@@ -218,7 +218,7 @@ void RenderWidgetWindows(void) {
             VecP t;
             SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
             ResetTransformMatrix(&m);
-            SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+            SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
             v.Set(-(f32)w->x, (f32)w->y, 0.0f);
             XformVec(&m, &v, &t);
             m.translation.v[0] += t.x;

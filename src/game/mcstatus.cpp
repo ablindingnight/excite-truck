@@ -286,7 +286,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         ClearRenderScreen(2);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
-        SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+        SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
         f32 w = gLayoutWidth + 1;
         f32 h = gLayoutHeight + 1;
         f32 x0 = -1.0f * gLayoutWidth / 2.0f - 1.0f;
@@ -431,7 +431,7 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
     ClearRenderScreen(2);
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
-    SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
+    SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
     f32 h;
     f32 x0;
     f32 y0;

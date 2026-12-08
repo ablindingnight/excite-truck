@@ -1660,10 +1660,10 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
             const f32 degree = 0.017453292f;
             const f32 startAngle = 1.5707964f;
             DrawOverlayArc(x, y, r, 0.0f, 0xFF00FF00, n, startAngle, degree, tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
-            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, startAngle, 0.06981317f, tex[4], 0.0f, 0.0f, 1.0f,
+            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, startAngle, DegToRad(4.0f), tex[4], 0.0f, 0.0f, 1.0f,
                         1.0f);
             f32 angularSpan = degree * n;
-            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, startAngle + angularSpan, 0.06981317f, tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
+            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, startAngle + angularSpan, DegToRad(4.0f), tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
         }
         mainLyt->FindArt("score_star_art");
         {
@@ -1852,22 +1852,22 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
             f32 h = bar->h;
             f32 w = bar->w;
             u32 col;
-            AddStripDrawVertex(x, y, 0.0f, 0.46484375f, 0.98828125f, -1, 0);
-            AddStripDrawVertex(x, y - h, 0.0f, 0.46484375f, 0.98828125f, -1, 0);
-            AddStripDrawVertex(x + w, y, 0.0f, 0.46484375f, 0.98828125f, -1, 1);
-            AddStripDrawVertex(x + w, y - h, 0.0f, 0.46484375f, 0.98828125f, -1, 1);
+            AddStripDrawVertex(x, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 0);
+            AddStripDrawVertex(x, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 0);
+            AddStripDrawVertex(x + w, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 1);
+            AddStripDrawVertex(x + w, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 1);
             col = lbl_8055E1C4;
-            AddStripDrawVertex(x, y, 0.0f, 0.46484375f, 0.98828125f, col, 0);
-            AddStripDrawVertex(x, y - h, 0.0f, 0.46484375f, 0.98828125f, col, 0);
-            AddStripDrawVertex(x + w * c->timeLeft, y, 0.0f, 0.46484375f, 0.98828125f, col, 1);
-            AddStripDrawVertex(x + w * c->timeLeft, y - h, 0.0f, 0.46484375f, 0.98828125f, col, 1);
-            AddStripDrawVertex(x, y, 0.0f, 0.90625f, 0.92578125f, -1, 0);
-            AddStripDrawVertex(x, y - h, 0.0f, 0.90625f, 1.0f, -1, 0);
-            AddStripDrawVertex(14.0f + x, y, 0.0f, 0.9609375f, 0.92578125f, -1, 1);
-            AddStripDrawVertex(14.0f + x, y - h, 0.0f, 0.9609375f, 1.0f, -1, 1);
-            AddStripDrawVertex(x + w - 14.0f, y, 0.0f, 0.9609375f, 0.92578125f, -1, 1);
-            AddStripDrawVertex(x + w - 14.0f, y - h, 0.0f, 0.9609375f, 1.0f, -1, 1);
-            AddStripDrawVertex(x + w, y, 0.0f, 1.0f, 0.92578125f, -1, 1);
+            AddStripDrawVertex(x, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 0);
+            AddStripDrawVertex(x, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 0);
+            AddStripDrawVertex(x + w * c->timeLeft, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 1);
+            AddStripDrawVertex(x + w * c->timeLeft, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 1);
+            AddStripDrawVertex(x, y, 0.0f, 232.0f / 256.0f, 237.0f / 256.0f, -1, 0);
+            AddStripDrawVertex(x, y - h, 0.0f, 232.0f / 256.0f, 1.0f, -1, 0);
+            AddStripDrawVertex(14.0f + x, y, 0.0f, 246.0f / 256.0f, 237.0f / 256.0f, -1, 1);
+            AddStripDrawVertex(14.0f + x, y - h, 0.0f, 246.0f / 256.0f, 1.0f, -1, 1);
+            AddStripDrawVertex(x + w - 14.0f, y, 0.0f, 246.0f / 256.0f, 237.0f / 256.0f, -1, 1);
+            AddStripDrawVertex(x + w - 14.0f, y - h, 0.0f, 246.0f / 256.0f, 1.0f, -1, 1);
+            AddStripDrawVertex(x + w, y, 0.0f, 1.0f, 237.0f / 256.0f, -1, 1);
             AddStripDrawVertex(x + w, y - h, 0.0f, 1.0f, 1.0f, -1, 1);
             EndStripDraw();
         }

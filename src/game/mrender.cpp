@@ -216,7 +216,7 @@ void InitializeRenderMatrix(void) {
     lbl_8055FC6C = (f32)n / (f32)n;
     InitializeModelBuffers();
     lbl_8055FC34 = 0;
-    SetupCameraProjection(1.0f, 100.0f, 1.3089969f);
+    SetupCameraProjection(1.0f, 100.0f, DegToRad(75.0f));
     lbl_8055FC70 = 0;
     fn_802CFFAC(0xC9, 0xC9, 0xEB);
     fn_802C7758();

@@ -1066,7 +1066,7 @@ void ResetDeityRace(void) {
         lbl_8055E68C->v24();
     }
     f32 now = gPhysicsTime;
-    fn_801B234C(0.033366702f + now);
+    fn_801B234C(2.0f * 0.016683351f + now);
     bool solo = gDeityCarCount == 1;
     f32 left = solo ? 0.0f : -lbl_805625B8;
     f32 right = solo ? 0.0f : lbl_805625B8;

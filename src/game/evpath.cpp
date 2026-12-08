@@ -4,6 +4,7 @@
 // against raw field offsets; the large screen routines are still stubs. Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/ptrint.h"
 #include "game/gamedb.h"
 #include "game/gamedb.h"
@@ -1592,8 +1593,8 @@ inline void EvCupBar::Draw(void) {
     f32 cx = x + 0.5f * w;
     f32 cy = y - 0.5f * h;
     f32 radius = 0.3f * w;
-    f32 step = cup->Count() == 4 ? 0.6981317f : 0.61086524f;
-    f32 start = 4.712389f;  // 3pi/2: straight down
+    f32 step = cup->Count() == 4 ? DegToRad(40.0f) : DegToRad(35.0f);
+    f32 start = DegToRad(270.0f);  // 3pi/2: straight down
     for (int i = 0; i < cup->Count(); i++) {
         f32 a = start + step * (i - 0.5f * (cup->Count() - 1));
         x = cx + radius * (f32)cos(a);

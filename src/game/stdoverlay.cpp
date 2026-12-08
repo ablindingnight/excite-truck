@@ -332,7 +332,7 @@ inline void OverheatOverlay::Update(int player, int unused) {
         }
         s->level = 1.0f;
     } else {
-        s->level = s->level - 0.033366702f;
+        s->level = s->level - 2.0f * 0.016683351f;
     }
     s->rate = truck->f25A0;  // heat rate
     layout = GetLayout();
