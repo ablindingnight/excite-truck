@@ -28,8 +28,7 @@ ModuleTag lbl_8055F570;
 
 extern "C" {
 
-void fn_80273B4C(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void fn_80273B4C(CamRec* cr) {
     CarBody* car = cr->car;
     if (car) {
         f32 side = car->f260C ? -1.0f : 1.0f;
@@ -79,8 +78,7 @@ static inline void AddSV(f32* o, const f32* a, f32 s) {
     o[1] += a[1] * s;
     o[2] += a[2] * s;
 }
-void CalculateCameraPoseFromCar(u8* p) {
-    CamRec* c = (CamRec*)p;
+void CalculateCameraPoseFromCar(CamRec* c) {
     Mat3 rot;
     Mat3 flip;
     CVec3 n;
@@ -130,7 +128,7 @@ void CalculateCameraPoseFromCar(u8* p) {
     AddSV(&c->pose.basis.y.x, &c->carFrame.basis.y.x, 0.5f);
     PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
     PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
-    Orthonormalize(&((CamRec*)p)->pose);
+    Orthonormalize(&c->pose);
     if (!c->b138) {
         ScV(&c->v34.x, &c->v34.x, 0.96f);
         bounce.Set(fn_8018AE3C(c->car), fn_8018AE44(c->car), fn_8018AE4C(c->car));
@@ -144,7 +142,7 @@ void CalculateCameraPoseFromCar(u8* p) {
         c->pose.origin.y = c->pose.origin.y + c->carFrame.basis.y.y * g;
         c->pose.origin.z = c->pose.origin.z + c->carFrame.basis.y.z * g;
     }
-    fn_80273B4C(p);
+    fn_80273B4C(c);
     euler.x = c->car->f5C0;
     euler.y = 0.0f;
     euler.z = 0.0f;
@@ -160,15 +158,14 @@ void CalculateCameraPoseFromCar(u8* p) {
 }
 
 
-void UpdateCameraFrameFromCar(u8* p);
+void UpdateCameraFrameFromCar(CamRec* p);
 
 // Camera frame (0x58) = the car-relative frame (0xC0), moved by a lift that follows the car's 0x2458 value;
 // flag 0x260C on the car takes UpdateCameraFrameFromCar instead.
-void UpdateCameraFrame(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void UpdateCameraFrame(CamRec* cr) {
     CarBody* car = cr->car;
     if (car->f260C) {
-        UpdateCameraFrameFromCar(p);
+        UpdateCameraFrameFromCar(cr);
         return;
     }
     CVec3 v;
@@ -180,15 +177,14 @@ void UpdateCameraFrame(u8* p) {
     cr->pose.origin.x = cr->pose.origin.x + w.x;
     cr->pose.origin.y = cr->pose.origin.y + w.y;
     cr->pose.origin.z = cr->pose.origin.z + w.z;
-    fn_80273B4C(p);
+    fn_80273B4C(cr);
 }
 
-void fn_8027445C(u8* p) { UpdateCameraFrame(p); }
+void fn_8027445C(CamRec* p) { UpdateCameraFrame(p); }
 
 
 // Camera frame (0x58) = the car-relative frame (0xC0) turned about y by pi and lifted.
-void UpdateCameraFrameFromCar(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void UpdateCameraFrameFromCar(CamRec* cr) {
     Mat3 rot;
     f32 euler[3];
     CVec3 v;
@@ -208,8 +204,7 @@ void UpdateCameraFrameFromCar(u8* p) {
     cr->pose.origin.z = cr->pose.origin.z + w.z;
 }
 
-void UpdateOverheadCamera(u8* unused, u8* p) {
-    CamRec* cr = (CamRec*)p;
+void UpdateOverheadCamera(u8* unused, CamRec* cr) {
     cr->pose.basis.x.x = 1.0f;
     cr->pose.basis.x.y = 0.0f;
     cr->pose.basis.x.z = 0.0f;
@@ -246,8 +241,7 @@ extern f32 __float_epsilon[];  // epsilon
 // (the car's forward axis when looking straight down). A positive `dist` pulls the camera toward that
 // distance by `stiff`; the fov follows from `width` / `zoom` and the remaining distance unless `fov` is
 // given.
-void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff) {
-    CamRec* cr = (CamRec*)p;
+void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff) {
     f32 dx = cr->v4C.x - cr->pose.origin.x;
     f32 dy = cr->v4C.y - cr->pose.origin.y;
     f32 dz = cr->v4C.z - cr->pose.origin.z;
@@ -267,7 +261,7 @@ void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff) {
     CsVec up(0.0f, 1.0f, 0.0f);
     PSVECCrossProduct(&up, &cr->pose.basis.z, &cr->pose.basis.x);
     PSVECCrossProduct(&cr->pose.basis.z, &cr->pose.basis.x, &cr->pose.basis.y);
-    Orthonormalize(&((CamRec*)p)->pose);
+    Orthonormalize(&cr->pose);
     f32 d = PSVECDistance(&cr->pose.origin, &cr->v4C);
     if (dist > 0.0f) {
         f32 k = (1.0f - stiff) * (d - dist);
@@ -301,8 +295,7 @@ void UpdateCameraOrientation(u8* p, f32 fov, f32 dist, f32 zoom, f32 stiff) {
 
 // Moves the camera by `move` in the car frame, then levels its up vector (0x28) toward the ground
 // normal below the target (or the car's up axis), and rebuilds the frame around it.
-void AdjustCameraForGround(u8* p, const CVec3* move) {
-    CamRec* c = (CamRec*)p;
+void AdjustCameraForGround(CamRec* c, const CVec3* move) {
     if (c->b138) {
         c->v28.x = 0.0f;
         c->v28.y = 1.0f;
@@ -346,13 +339,12 @@ void AdjustCameraForGround(u8* p, const CVec3* move) {
     AddSV(&c->pose.basis.y.x, &c->carFrame.basis.y.x, 0.5f);
     PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
     PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
-    Orthonormalize(&((CamRec*)p)->pose);
+    Orthonormalize(&c->pose);
 }
 
-void fn_80274E94(u8* p) { UpdateCameraOrientation(p, -1.0f, -1.0f, -1.0f, 0.0f); }
+void fn_80274E94(CamRec* p) { UpdateCameraOrientation(p, -1.0f, -1.0f, -1.0f, 0.0f); }
 
-void fn_80274EA8(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void fn_80274EA8(CamRec* cr) {
     f32 d[3];
     d[0] = cr->pose.origin.x - cr->carFrame.origin.x;
     d[1] = cr->pose.origin.y - cr->carFrame.origin.y;
@@ -364,7 +356,7 @@ void fn_80274EA8(u8* p) {
         cr->pose.origin.y = cr->pose.origin.y + d[1] * s;
         cr->pose.origin.z = cr->pose.origin.z + d[2] * s;
     }
-    UpdateCameraOrientation(p, -1.0f, 25.0f, 6.0f, 0.15f);
+    UpdateCameraOrientation(cr, -1.0f, 25.0f, 6.0f, 0.15f);
 }
 
 double sin(double x);
@@ -443,16 +435,14 @@ static inline void RotFromVec(Mat3* r, const RVec3& w) {
 
 // Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
 // tiny angle. t goes to 0xBC.
-void UpdateCameraPose(u8* p, const f32* w, f32 t) {
-    CamRec* cr = (CamRec*)p;
+void UpdateCameraPose(CamRec* cr, const f32* w, f32 t) {
     RotFromVec(&cr->pose.Mat(), *(const RVec3*)w);
     cr->fov = t;
 }
 
 
 // Re-aims the camera, then slides it along its view axis toward `dist` from the target.
-void AdjustCameraPosition(u8* p, f32 k, f32 dist) {
-    CamRec* cr = (CamRec*)p;
+void AdjustCameraPosition(CamRec* cr, f32 k, f32 dist) {
     f32 d[3];
     AimCamera(cr->pose.origin, cr->carFrame.origin, cr, RVec3(0.0f, 1.0f, 0.0f));
     d[0] = cr->carFrame.origin.x - cr->pose.origin.x;
@@ -467,8 +457,7 @@ void AdjustCameraPosition(u8* p, f32 k, f32 dist) {
 
 // A fixed camera placement: offset from the car frame, rotation vector in degrees, field of view.
 // Camera frame = the car frame (0xC0) turned by the preset rotation and moved to its offset.
-void SetupFixedCameraPose(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void SetupFixedCameraPose(CamRec* cr) {
     CamPreset c = {{0.0f, 1.1f, 0.9f}, {8.0f, 0.0f, 0.0f}, 86.25f};
     cr->pose = cr->carFrame;
     CamRotOff f;
@@ -482,8 +471,7 @@ void SetupFixedCameraPose(u8* p) {
 
 // As SetupFixedCameraPose, but the offset follows the car's first point (0x2450) instead of the preset's.
 // Snapshot the car point before changing the frame; the sum borrows that stable value.
-void fn_80275410(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void fn_80275410(CamRec* cr) {
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
@@ -499,8 +487,7 @@ void fn_80275410(u8* p) {
 }
 
 // As SetupFixedCameraPose, but the offset follows the car's second point (0x2538) instead of the preset's.
-void fn_802756A4(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void fn_802756A4(CamRec* cr) {
     const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     CamPreset c = k;
     CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
@@ -515,8 +502,7 @@ void fn_802756A4(u8* p) {
     cr->fov = 0.017453292f * fovv;
 }
 
-void fn_80275938(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void fn_80275938(CamRec* cr) {
     CamPreset c = {{-1.0f, 0.9f, -3.2f}, {5.8f, 63.6f, 1.8f}, 87.75f};
     cr->pose = cr->carFrame;
     CamRotOff f;
@@ -538,8 +524,7 @@ f32 lbl_8055F588;         // last ground height
 
 // Orbits the camera around its target at `radius`, keeping it above the ground.
 
-void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed) {
-    CamRec* cr = (CamRec*)p;
+void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
     cr->f15C = fmod(speed * gPhysicsTime, 6.2831855f);
     CsVec pos;
     CsVec off(radius * (f32)cos(cr->f15C), 0.0f, radius * (f32)sin(cr->f15C));
@@ -562,8 +547,7 @@ void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed) {
 
 // As SetupFixedCameraPose, but relative to a level frame at the target: forward = the car's forward axis,
 // up = world y made perpendicular.
-void CalculateCameraPoseFromCarFrame(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     CamPreset c = {{-28.5f, 9.1f, -9.1f}, {16.3f, 70.4f, -13.4f}, 18.75f};
     cr->pose = cr->carFrame;
     CamRotOff g;  // declared before f: retail has f below g on the stack
@@ -587,8 +571,7 @@ void CalculateCameraPoseFromCarFrame(u8* p) {
     cr->fov = 0.017453292f * fovv;
 }
 
-void RestoreSavedCameraPose(u8* p) {
-    CamRec* cr = (CamRec*)p;
+void RestoreSavedCameraPose(CamRec* cr) {
     cr->pose = cr->saved;
     cr->fov = cr->f1D4;
 }
