@@ -155,7 +155,7 @@ Bound* ParseBoundPoints(ValueNode* n) {
 
 int IsPointInBound(const Bound* b, f32 x, f32 y);
 
-int IsCarInBound(u8* car, Bound* b) { return IsPointInBound(b, ((CarBody*)car)->mtx.pos.x, ((CarBody*)car)->mtx.pos.z); }
+int IsCarInBound(CarBody* car, Bound* b) { return IsPointInBound(b, car->mtx.pos.x, car->mtx.pos.z); }
 
 int IsPointInBound(const Bound* b, f32 x, f32 y) {
     const BoundPt* p = b->pts;
