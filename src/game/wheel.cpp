@@ -27,11 +27,6 @@ extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // GVec3: valvec3.h's ValVec3.
-// The ground lookup's copy of a position (copied as raw words).
-struct GMtx3 {
-    s32 v[3];
-};
-
 struct RPacket;
 struct BodyDesc;
 class CollVolume;
@@ -179,6 +174,13 @@ void Wheel::Reset(void) {
     SetActive(0);
 }
 
+/* Helper name unproven. */
+static inline RVec3 Cross(const RVec3& a, const RVec3& b) {
+    RVec3 r;
+    PSVECCrossProduct(&a, &b, &r);
+    return r;
+}
+
 void Wheel::Update(void) {
     if (live) {
         RigidBody::Update();
@@ -194,21 +196,17 @@ void Wheel::Update(void) {
         f32 spin = PSVECMag((const Vec*)&avel);
         int park = 1;
         if (spin > 0.01f) {
-            RVec3 t;
-            ValVec3 pos;
             f32 lean = mtx.rot.x.y;
-            RVec3 up(0.0f, 1.0f, 0.0f);
-            PSVECCrossProduct((const Vec*)&mtx.rot.x, (const Vec*)&up, (Vec*)&t);
+            RVec3 t = Cross(mtx.rot.x, RVec3(0.0f, 1.0f, 0.0f));
             lean = 13.5725f * lean;
             f32 len = PSVECMag((const Vec*)&t);
             f32 k = lean / ((1.0f > len) ? 1.0f : len);
             t.x *= k;
             t.y *= k;
             t.z *= k;
-            AddTorque(&t);
-            RVec3 t2(0.0f, 100.0f * (PSVECDotProduct((const Vec*)&mtx.rot.x, (const Vec*)&vel) / spin), 0.0f);
-            AddTorque(&t2);
-            *(GMtx3*)&pos = *(const GMtx3*)&mtx.pos;
+            AddTorque(t);
+            AddTorque(RVec3(0.0f, 100.0f * (PSVECDotProduct((const Vec*)&mtx.rot.x, (const Vec*)&vel) / spin), 0.0f));
+            RVec3 pos = mtx.pos;
             if (SnapToGroundWithHint(hint, &pos)) {
                 park = 0;
             }

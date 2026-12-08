@@ -46,7 +46,7 @@ public:
     void ResetState(void);
     void SetMass(f32 m, f32 ix, f32 iy, f32 iz);
     void AddForceAt(const RVec3* f, const RVec3* at);
-    void AddTorque(const RVec3* t);
+    void AddTorque(const RVec3& t);
     void AddImpulse(f32 w, const RVec3* v, const RVec3* at);
     void Push(CollShape* obj, void* by, const RVec3* v, const RVec3* at, int kind, const RVec3* at2, void* c, f32 w);
     void ClearImpulses(void);

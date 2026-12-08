@@ -968,7 +968,7 @@ void ResolveSphereGroundCollision(u8* p, const f32* c, f32* d, f32 r) {
         t.x = nrm.x * w;
         t.y = nrm.y * w;
         t.z = nrm.z * w;
-        o->AddTorque(&t);
+        o->AddTorque(t);
         VE(p)->v1C(&imp, &pt, surf, 0);
         f32 e = 0.33f * CalculateContactImpulse((u8*)&o->mtx.pos, &v, (u8*)&o->worldInvI, &pt, &nrm.x, ((RigidBody*)o)->mass, 0.0f);
         if (e > 0.0f) {

@@ -1957,7 +1957,7 @@ void fn_801964D0(AIDriver* d) {
             t.x = car->mtx.rot.x.x * k;
             t.y = car->mtx.rot.x.y * k;
             t.z = car->mtx.rot.x.z * k;
-            d->body->AddTorque(&t);
+            d->body->AddTorque(t);
         }
     }
 }

@@ -1495,7 +1495,7 @@ void fn_80183E7C(CarBody* p) {
             t.x = p->mtx.rot.y.x * (roll > 0.0f ? k : -k);
             t.y = p->mtx.rot.y.y * (roll > 0.0f ? k : -k);
             t.z = p->mtx.rot.y.z * (roll > 0.0f ? k : -k);
-            p->AddTorque((const RVec3*)&t);
+            p->AddTorque(t);
         }
     }
     if (p->f258C > 0.01f || p->f259C) {
@@ -1567,7 +1567,7 @@ void fn_80183E7C(CarBody* p) {
                 t.x = t.x * damp;
                 t.y = t.y * damp;
                 t.z = t.z * damp;
-                p->AddTorque((const RVec3*)&t);
+                p->AddTorque(t);
             }
         }
     }
@@ -1584,7 +1584,7 @@ void fn_80183E7C(CarBody* p) {
         RVec3 t;
         CbScaleTo(&t.x, &p->avel.x, -10000.0f);
         if (NearZero(p->f2650)) {
-            p->AddTorque((const RVec3*)&t);
+            p->AddTorque(t);
         }
         p->f2648 = p->f2648 + 1;
     }
@@ -1777,7 +1777,7 @@ void fn_80183E7C(CarBody* p) {
         t.x = t.x + p->mtx.rot.z.x * tr;
         t.y = t.y + p->mtx.rot.z.y * tr;
         t.z = t.z + p->mtx.rot.z.z * tr;
-        p->AddTorque((const RVec3*)&t);
+        p->AddTorque(t);
     }
     if (p->f2648 == 7) {
         RVec3 side;
@@ -2152,7 +2152,7 @@ void fn_80183E7C(CarBody* p) {
         t.x = p->mtx.rot.y.x * k;
         t.y = p->mtx.rot.y.y * k;
         t.z = p->mtx.rot.y.z * k;
-        p->AddTorque((const RVec3*)&t);
+        p->AddTorque(t);
     }
     int spins = p->f2644 - (p->f2638 != 0);
     if (spins > 0 && !trick) {

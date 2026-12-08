@@ -180,10 +180,10 @@ void RigidBody::AddForceAt(const RVec3* f, const RVec3* at) {
     }
 }
 
-void RigidBody::AddTorque(const RVec3* t) {
-    torque.x += t->x;
-    torque.y += t->y;
-    torque.z += t->z;
+void RigidBody::AddTorque(const RVec3& t) {
+    torque.x += t.x;
+    torque.y += t.y;
+    torque.z += t.z;
 }
 
 void RigidBody::AddImpulse(f32 w, const RVec3* v, const RVec3* at) {

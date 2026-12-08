@@ -300,7 +300,7 @@ inline void Trailer::Update(void) {
     torque.y *= -4071.7498f;
     torque.z = 0.0f;
     torque.x = 0.0f;
-    AddTorque(&torque);
+    AddTorque(torque);
     if (!low) {
         fn_8018ADA4(this, detached ? 0.25f : 0.0f);
     } else {
