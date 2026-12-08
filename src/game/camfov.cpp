@@ -51,7 +51,7 @@ void SetupCameraLookAt(const CVec3& pos, const CVec3& target, u8* cam, const RVe
     cr->pose.basis.z.z = d.z;
     PSVECCrossProduct(&up, &cr->pose.basis.z, &cr->pose.basis.x);
     PSVECCrossProduct(&cr->pose.basis.z, &cr->pose.basis.x, &cr->pose.basis.y);
-    Orthonormalize(&((CamRec*)cam)->pose);
+    Orthonormalize(&cr->pose);
 }
 
 // Mode set as a bit mask over modes 4..23 (the original tests a mask, not a switch).
