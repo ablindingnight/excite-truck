@@ -562,7 +562,6 @@ int ProcessImpactEffects(const void* evp) {
     if (ev->terrain >= 0 && ev->terrain < 8 && (sys = lbl_804B3238[ev->terrain].sys) != 0) {
         chunkCount = n / 3;
         f32 spread = MIN(0.0003f * mag, 6.0f);
-        f32 zero = 0.0f;
         for (int i = 0; i < chunkCount; i++) {
             Vec d;
             TScale(&d, &ev->vel, EfxRandomFloat(-0.25f, 1.0f));
@@ -570,7 +569,7 @@ int ProcessImpactEffects(const void* evp) {
             d.y = d.y + EfxRandomFloat(-2.5f, 2.5f);
             d.z = d.z + EfxRandomFloat(-spread, spread);
             f32 s = -PSVECDotProduct(&ev->normal, &d);
-            s = MAX(zero, s);
+            s = MaxF(0.0f, s);
             TAddS(&d, &d, &ev->normal, s);
             sys->Spawn(&ev->pos, &d, hint, ev->car);
         }
