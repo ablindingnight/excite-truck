@@ -46,35 +46,30 @@ void SetBoneDefaultBounds(LayoutBone* b) {
     b->min.z = -r;
     b->max.y = r;
     b->max.z = r;
-    b->center.x = 0.0f;
-    b->center.y = 0.0f;
-    b->center.z = 0.0f;
+    b->center.Set(0.0f, 0.0f, 0.0f);
     b->weakness = 1.0f;
 }
 
 void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTable, const char* car) {
     if (boneTable) {
         int w;
-        int n;
         int i;
         l->numBones = 0;
         l->bones[0].id = 0;
         for (i = 1; i < 162; i++) {
-            LayoutBone* b;
             ValueNode* node;
-            ValueNode* mod;
             char key[0x20];
-            b = &l->bones[i];
+            LayoutBone* b = &l->bones[i];
             b->id = i;
             sprintf(key, "bone_%d", i);
             if (!boneTable->HasChild(key)) {
                 break;
             }
-            node = (ValueNode*)boneTable->FindChild(key);
-            mod = node;
-            l->numBones = 1 + i;
+            node = boneTable->FindChild(key);
+            ValueNode* mod = node;
+            l->numBones = i + 1;
             if (modTable && modTable->HasChild(key)) {
-                mod = (ValueNode*)modTable->FindChild(key);
+                mod = modTable->FindChild(key);
             }
             if (node) {
                 SetInches(&b->min, mod->GetVec3("travel_min"));
@@ -91,15 +86,15 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
         ValueNode* child;
         l->numLinks = 0;
         int childIndex = 0;
-        while (NULL != (child = boneTable->GetChild(childIndex++))) {
+        while ((child = boneTable->GetChild(childIndex++)) != NULL) {
             if (strcasecmp(child->GetName(), "link") == 0) {
                 l->numLinks++;
             }
         }
         l->links = new ("layout: boneconn") LayoutLink[l->numLinks];
-        n = 0;
+        int n = 0;
         l->numLinks = n;
-        while (NULL != (child = boneTable->GetChild(n++))) {
+        while ((child = boneTable->GetChild(n++)) != NULL) {
             if (strcasecmp(child->GetName(), "link") == 0) {
                 LayoutLink* link = &l->links[l->numLinks++];
                 link->i = child->GetIntValue("i");
@@ -118,15 +113,14 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
         for (w = 0; w < 4; w++) {
             ValueNode* node;
             const char* names[4] = {"lf", "rf", "lr", "rr"};
-            LayoutWheel* wh;
             char key[0x20];
             sprintf(key, "wheel_%s", names[w]);
             if (boneTable->HasChild(key)) {
-                node = (ValueNode*)boneTable->FindChild(key);
+                node = boneTable->FindChild(key);
             } else {
                 node = NULL;
             }
-            wh = &l->wheels[w];
+            LayoutWheel* wh = &l->wheels[w];
             memset(wh, 0, sizeof(LayoutWheel));
             if (node) {
                 wh->boneId = node->GetIntValue("bone_id");
@@ -146,9 +140,6 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
 CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     CarLayout* l;
     ValueTable* mods;
-    ValueTable* bones;
-    ValueNode* node;
-    int i;
     char path[0x80];
     char modPath[0x80];
     l = new ("layout") CarLayout;
@@ -159,7 +150,7 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     if (!fn_8012C33C(path)) {
         sprintf(path, "%s.car/bone.val", car);
     }
-    bones = fn_80131808(path);
+    ValueTable* bones = fn_80131808(path);
     sprintf(modPath, "%s.car/bonemod.bvl", car);
     if (fn_8012C33C(modPath)) {
         mods = fn_80131808(modPath);
@@ -169,18 +160,12 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     ParseCarBoneLayout(l, bones, mods, car);
     memset(l->bounds, 0, sizeof(l->bounds));
     if (bones->HasChild("bounds")) {
-        node = (ValueNode*)bones->FindChild("bounds");
-        for (i = 0; i < 32; i++) {
+        ValueNode* node = bones->FindChild("bounds");
+        for (int i = 0; i < 32; i++) {
             sprintf(key, "min_%d", i);
-            const ValVec3& mn = node->GetVec3(key);
-            l->bounds[i].min.x = mn.x;
-            l->bounds[i].min.y = mn.y;
-            l->bounds[i].min.z = mn.z;
+            l->bounds[i].min = node->GetVec3(key);
             sprintf(key, "max_%d", i);
-            const ValVec3& mx = node->GetVec3(key);
-            l->bounds[i].max.x = mx.x;
-            l->bounds[i].max.y = mx.y;
-            l->bounds[i].max.z = mx.z;
+            l->bounds[i].max = node->GetVec3(key);
         }
     } else {
         fn_802E30C8("layout: %s has no bounds table", car);
@@ -231,5 +216,3 @@ void DecrementLayoutReference(CarLayout* l) {
 }
 
 }  // extern "C"
-
-// Every function matches (2026-11-14 audit) and the unit is linked from source (11c2690f6).
