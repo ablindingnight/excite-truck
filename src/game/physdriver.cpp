@@ -722,8 +722,7 @@ inline void UpdateRumbleEffects(PhysDriver* d) {
 }
 
 inline f32 GetAbsoluteValue(f32 x) {
-    double r = __fabs(x);
-    return r;
+    return AbsD(x);
 }
 
 }  // extern "C"
