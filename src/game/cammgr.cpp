@@ -820,10 +820,20 @@ extern s32 lbl_8055E3C4;  // frame counter
 extern f32 lbl_8055E460;  // tick alpha
 extern u8 lbl_8055F480;
 
+// Blends two camera poses float by float, like the LerpMtx helpers other files have. Name unproven.
+static inline void LerpPose(CamPose* out, const CamPose* a, const CamPose* b, f32 t) {
+    f32* d = (f32*)out;
+    const f32* x = (const f32*)a;
+    const f32* y = (const f32*)b;
+    for (int i = 0; i < 12; i++) {
+        *d++ = *x + t * (*y - *x);
+        x++;
+        y++;
+    }
+}
+
 // Per-frame camera update for player idx: run the current camera type, blend from last frame's pose by the
 // tick alpha, and fill the view (pose, fov, rumble, flags). The shake levels decay unless paused.
-#pragma push
-#pragma optimization_level 3
 void UpdateCameraTracking(CamView* view, int idx) {
     fn_802670A0(view, idx);
     if (fn_801C5B68(view, idx)) {
@@ -866,15 +876,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     fn_8020655C(l, idx);
     if (c->mode != 0x11) {
         CamPose blend;
-        f32 k = lbl_8055E460;
-        f32* d = (f32*)&blend;
-        const f32* a = (const f32*)&c->lastPose;
-        const f32* b = (const f32*)&c->pose;
-        for (int i = 0; i < 12; i++) {
-            f32 y = b[i];
-            f32 x = a[i];
-            d[i] = x + k * (y - x);
-        }
+        LerpPose(&blend, &c->lastPose, &c->pose, lbl_8055E460);
         *(CamPose*)view = blend;
     } else {
         *(CamPose*)view = c->pose;
@@ -929,7 +931,6 @@ done:
     fn_80267130(view);
     AdjustCameraNearPlane(view);
 }
-#pragma pop
 
 void fn_80267E40(u32 id, f32 strength) {
     f32 now = lbl_8055E3C8;
