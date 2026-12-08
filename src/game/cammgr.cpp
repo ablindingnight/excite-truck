@@ -680,7 +680,7 @@ void InitializeCameraManager(int /* nViews */) {
 
 void fn_802733C8(void);
 int fn_801796B4(void);
-void GetCurrentNamedCamPose(u8* pose, u8* fov);
+void GetCurrentNamedCamPose(CamPose* pose, f32* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
 void fn_80270484(void);
 void fn_80268B94(s32 v);
@@ -730,7 +730,7 @@ void InitializeCameraStructures(void) {
             id.origin.x = 0.0f;
             id.origin.y = 0.0f;
             id.origin.z = 0.0f;
-            GetCurrentNamedCamPose((u8*)&c->saved, (u8*)&c->f1D4);
+            GetCurrentNamedCamPose(&c->saved, &c->f1D4);
         }
         ResetGroundHint((u8*)&c->h1EC);
         c->prev.pose.basis.x.x = 1.0f;
