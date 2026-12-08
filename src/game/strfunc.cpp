@@ -14,9 +14,8 @@ extern "C" {
 
 void fn_801345D8(char* buf, int size, const char* fmt, ...) {
     va_list args;
-    int n;
     va_start(args, fmt);
-    n = vsprintf(buf, fmt, args);
+    int n = vsprintf(buf, fmt, args);
     if (n >= size) {
         fn_802E317C("strfunc: buffer overflow (%d > %d)", n + 1, size);
     }
