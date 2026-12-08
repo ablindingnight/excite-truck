@@ -461,7 +461,7 @@ void RigidBody::Update(void) {
         }
         {
             wi = &worldInvI;
-            rr = &mtx.rot;
+            rr = Rot();
             Mul(wi, &tmp, rr);
         }
     }
@@ -530,7 +530,7 @@ void RigidBody::Flush(RVec3* f, RVec3* t) {
         }
         {
             wi = &worldInvI;
-            rr = &mtx.rot;
+            rr = Rot();
             Mul(wi, &tmp, rr);
         }
     }
