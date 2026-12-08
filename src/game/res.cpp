@@ -1666,11 +1666,11 @@ void NodePool::Free(QueueNode* n) {
     QueueNode** p = &used;
     while (*p) {
         if (*p == n) {
-            *p = *(QueueNode**)*p;
+            *p = (*p)->link;
             found = 1;
             break;
         }
-        p = (QueueNode**)*p;
+        p = &(*p)->link;
     }
     if (found) {
         n->link = free;
