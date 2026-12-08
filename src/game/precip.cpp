@@ -633,15 +633,6 @@ void SnowSystem::Reset(void) {
     Fill();
 }
 
-// Helper names unproven: vector steps as the target evaluates them.
-static inline void SubV3(void* o_, const void* a_, const void* b_) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    const f32* b = (const f32*)b_;
-    o[0] = a[0] - b[0];
-    o[1] = a[1] - b[1];
-    o[2] = a[2] - b[2];
-}
 void SnowSystem::Update(void) {
     PlainValMatrix cam;
     cam = *GetViewCamera(view);
