@@ -1,6 +1,7 @@
 // Virtual memory buffer (0x802E4C14-0x802E4D84): a heap block handed out by offset, plus a bounded string
 // copy. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/strcopy.h"
 
 extern "C" void fn_802E30C8(const char* fmt, ...);  // debug print
 
@@ -37,12 +38,7 @@ VirtualMemory* AllocateVirtualMemory(int n) { return new ("vmem") VirtualMemory(
 VirtualMemory* fn_802E4CA4(int n) { return AllocateVirtualMemory(n); }
 
 void CopyStringWithLimit(char* dst, const char* src, int n) {
-    while ((*dst++ = *src++) != 0) {
-        if (--n <= 0) {
-            dst[-1] = 0;
-            return;
-        }
-    }
+    SafeStrCopy(dst, src, n);
 }
 
 void fn_802E4CDC(void) {}
