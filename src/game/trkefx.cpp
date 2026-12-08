@@ -41,8 +41,7 @@ void fn_802AE374(void) {
 }
 
 void fn_802AE394(void) {
-    int i;
-    for (i = 0; i < lbl_804BD8CC.count; i++) {
+    for (int i = 0; i < lbl_804BD8CC.count; i++) {
         fn_80131818(lbl_804BD8CC.data[i]);
     }
     lbl_804BD8CC.count = 0;
@@ -51,11 +50,10 @@ void fn_802AE394(void) {
 }
 
 ValueNode* fn_802AE414(const char* name) {
-    int i;
     if (!lbl_8055F958) {
         LoadEffectFiles();
     }
-    for (i = 0; i < lbl_804BD8CC.count; i++) {
+    for (int i = 0; i < lbl_804BD8CC.count; i++) {
         if (lbl_804BD8CC.data[i]->HasChild(name)) {
             return lbl_804BD8CC.data[i]->FindChild(name);
         }
