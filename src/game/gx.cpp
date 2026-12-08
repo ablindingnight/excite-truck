@@ -1833,8 +1833,6 @@ void fn_802D2640(void) {
     }
 }
 
-#pragma push
-#pragma opt_strength_reduction off
 void SetupTextureEffectStages(void) {
     u8 env = lbl_804C5700.env;
     u8 envA;
@@ -1870,8 +1868,8 @@ void SetupTextureEffectStages(void) {
         if (!lbl_8055FD25 && n < 2) {
             in[n++] = 5;
         }
-        for (; n < 2; n++) {
-            in[n] = 6;
+        while (n < 2) {
+            in[n++] = 6;
         }
         GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
         GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)7, (GXTevAlphaArg)(in[0]), (GXTevAlphaArg)(in[1]), (GXTevAlphaArg)7);
@@ -1906,7 +1904,6 @@ void SetupTextureEffectStages(void) {
         lbl_8055FD80 = fn_802D2640;
     }
 }
-#pragma pop
 
 void SetupChannelOne(void) {
     GXSetNumChans((u8)1);
