@@ -1509,10 +1509,6 @@ static inline f32 Ease(f32 t) {
     }
 }
 
-static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t) { FormatAndLayoutTextElement(a, b, text, t); }
-
-static inline f32 Width(TextElem* e, const char* text) { return GetTextElemWidth(e, text); }
-
 inline int RingChalMaster::vf3C(int view) {
     f32 t = GetRaceProgress()->time;
     f32 end0 = 6.75f;
@@ -1534,13 +1530,13 @@ inline int RingChalMaster::vf3C(int view) {
             UpdateScoreOverlays(GetViewCar(view), 0);
             if (h0 && h1 && body && denom) {
                 char buf[0x14];
-                Blend(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
+                FormatAndLayoutTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 {
                     TextElem e;
                     e = *body;
-                    e.pos.x -= 0.5f * Width(&e, buf);
-                    Blend(&e, denom, buf, Ease(k));
+                    e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
+                    FormatAndLayoutTextElement(&e, denom, buf, Ease(k));
                 }
             }
         }
@@ -1553,13 +1549,13 @@ inline int RingChalMaster::vf3C(int view) {
             timer = layout->Find("timer");
             if (h0 && h1 && body && timer) {
                 char buf[0x14];
-                Blend(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
+                FormatAndLayoutTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
                 fn_80130978(buf, sizeof(buf), arena.timer.t);
                 {
                     TextElem e;
                     e = *body;
-                    e.pos.x += 0.5f * Width(&e, buf);
-                    Blend(&e, timer, buf, Ease(k));
+                    e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
+                    FormatAndLayoutTextElement(&e, timer, buf, Ease(k));
                 }
             }
         }
