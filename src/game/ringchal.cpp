@@ -1883,11 +1883,6 @@ static inline void Sub(V2& r, const V2& a, const V2& b) {
 
 static inline f32 LenSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
-// Coordinate byte-read name/API/ownership PROVISIONAL; addresses stay within the real pts array.
-static inline const f32& RespawnReadStridedCoordinate(const void* coordinateBase, int byteOffset) {
-    return *(const f32*)((const u8*)coordinateBase + byteOffset);
-}
-
 // Complete coordinate midpoint name/API/ownership PROVISIONAL; both endpoint pairs consumed.
 static inline V2 RespawnCoordinateMidpoint(f32 ax, f32 bx, f32 ay, f32 by) {
     V2 m;
@@ -1904,8 +1899,6 @@ static inline void Normalize(V2& v) {
 
 static inline f32 PathLerp(f32 a, f32 b, f32 k) { return a + k * (b - a); }
 
-#pragma push
-#pragma opt_common_subs off  /* Scoped CSE: exact with; register allocation differs without (2026-11-27 audit). */
 /* Helper name unproven */
 static inline void ReadBound(ValueNode* n, int k, V2* w) {
     char b[0x10];
@@ -1946,8 +1939,6 @@ static inline int RespawnLongestSide(const V2* points) {
 
 inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
     int i;
-    int nextByteOffset; // PROVISIONAL actual adjacent endpoint stride.
-    int selectedByteOffset; // PROVISIONAL actual shared selected-vertex stride.
     int k;
     V2* w;
     ValueNode* cfg = fn_8000AC38()->vals;
@@ -1969,13 +1960,7 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
                 ReadBound(sp, i, w);
             }
             k = RespawnLongestSide(pts);
-            nextByteOffset = ((k + 1) % 3) * sizeof(V2);
-            selectedByteOffset = k * sizeof(V2);
-            mid = RespawnCoordinateMidpoint(
-                RespawnReadStridedCoordinate(&pts, selectedByteOffset),
-                RespawnReadStridedCoordinate(&pts, nextByteOffset),
-                RespawnReadStridedCoordinate((const u8*)&pts + sizeof(f32), selectedByteOffset),
-                RespawnReadStridedCoordinate((const u8*)&pts + sizeof(f32), nextByteOffset));
+            mid = RespawnCoordinateMidpoint(pts[k].x, pts[(k + 1) % 3].x, pts[k].y, pts[(k + 1) % 3].y);
             Sub(dir, pts[(k + 2) % 3], mid);
             Normalize(dir);
             if (sp->GetBool("on_racingline", 1)) {
@@ -2004,7 +1989,6 @@ inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
     }
     return 0;
 }
-#pragma pop
 
 #define ALPHA(c, v) ((c).all = ((int)(255.0f * (v)) << 24) | ((c).all & 0xFFFFFF))
 
