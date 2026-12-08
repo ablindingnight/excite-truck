@@ -118,27 +118,13 @@ extern "C" {
 // fn_802494F8..fn_80249588 are popwarn.cpp's ValueLabel/PopWarnValue inline methods (moved 2026-11-02).
 
 
-/* Helper name unproven */
-static inline int FindUnlockByOffset(EventInfo* ev) {
-    UnlockList* l = lbl_8055F28C;
-    unsigned offset;
-    int i;
-    for (i = 0, offset = 0; i < l->count; offset += sizeof(UnlockEntry), i++) {
-        UnlockEntry* entry = (UnlockEntry*)((u8*)l->entries + offset);
-        if (entry->id == ev->id) {
-            return i;
-        }
-    }
-    return -1;
-}
-
 int CheckTrackUnlock(EventInfo* ev, const char* track) {
     u32 ok = ev->type == 0x180302;
     if (ok) {
         ok = FindUnlock(ev, lbl_8055F28C) != -1;
     }
     if (ok) {
-        ok = lbl_8055F28C->entries[FindUnlockByOffset(ev)].unlocked;
+        ok = lbl_8055F28C->entries[FindUnlock(ev, lbl_8055F28C)].unlocked;
     }
     return ok;
 }
