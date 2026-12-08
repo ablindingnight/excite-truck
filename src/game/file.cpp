@@ -163,7 +163,7 @@ int fn_802E35C0(const char* name, File* f) {
     for (int i = 0; i < 0x10; i++) {
         if (!lbl_804DB810.e[i].used) {
             lbl_804DB810.e[i].used = 1;
-            strncpy(lbl_804DB810.e[i].name, name, 0x20);
+            strncpy(lbl_804DB810.e[i].name, name, sizeof(lbl_804DB810.e[i].name));
             lbl_804DB810.e[i].f = f;
             return i;
         }
