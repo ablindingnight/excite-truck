@@ -528,12 +528,7 @@ void ProcessRainCollision(const DropHit* hits, int n) {
             if (cnt < 1) {
                 continue;
             }
-            f32 k = -2.0f * dot;
-            f32 reflectedX = dir.x + nrm.x * k;
-            dot = dir.y + nrm.y * k;  /* reuses dot (already consumed) for the y lane, as retail reuses its register; spelling unproven */
-            vel.x = reflectedX;
-            vel.y = dot;
-            vel.z = dir.z + nrm.z * k;
+            TAddS(&vel, &dir, &nrm, -2.0f * dot);
             TAddS(&vel, &hits->obj->vel, &vel, 3.0f);
             {
                 m = EfxRandomMod(cnt) + 1;
