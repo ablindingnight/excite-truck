@@ -188,8 +188,7 @@ static inline f32 HeightCoefficientDifference(f32 tangentSum, f32 twiceChord) {
 }
 
 static inline f32 HeightSplineQuadratic(f32 first, f32 second, f32 delta) {
-    first = 3.0f * delta - 2.0f * first;
-    return first - second;
+    return 3.0f * delta - 2.0f * first - second;
 }
 static inline f32 HeightCube(f32 value) {
     f32 square = value * value;
