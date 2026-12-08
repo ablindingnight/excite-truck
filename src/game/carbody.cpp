@@ -2187,9 +2187,7 @@ void fn_80183E7C(CarBody* p) {
             p->f26FC = p->f2600;
             a.x = a.x + 2.0f * s;
         }
-        // PROVISIONAL: named steering-square value ownership is unproven.
-        f32 steeringSquare = p->f25F0 * p->f25F0;
-        a.y = a.y + 10.0f * p->f26FC * (1.0f - steeringSquare);
+        a.y = a.y + 10.0f * p->f26FC * (1.0f - Sq(p->f25F0));
         RVec3 acc;
         ObUnrotateRows(&acc, (const f32*)&p->mtx, (const f32*)&p->accel);
         CbAddScaled(&a, &a, &acc, -0.02f);
@@ -2813,11 +2811,7 @@ void CarBody::vf28(u8* buf) {
         flags |= 0x20;
     }
     ((CarDrawState*)m)->f34 = this->f25D0;
-    const f32 speedZ = this->vel.z;
-    const f32 zz = speedZ * speedZ;
-    const f32& speedX = this->vel.x;
-    const f32 xx = speedX * speedX;
-    ((CarDrawState*)m)->speedXZ = sqrt(xx + zz);
+    ((CarDrawState*)m)->speedXZ = sqrt(Sq(vel.x) + Sq(vel.z));
     ((CarDrawState*)m)->f3C = this->f25F0;
     ((CarDrawState*)m)->f38 = this->f25F4;
     ((CarDrawState*)m)->f40 = this->f25E4;
@@ -2861,10 +2855,9 @@ void CarBody::vf28(u8* buf) {
     u8* o = wheels;
     for (int i = 0; i < 4; i++) {
         HVec a = *(HVec*)((CbWheel*)w)->local;
-        const f32 offsetY = a.y - this->offset.y;
-        a.x = a.x - this->offset.x;
-        a.y = offsetY;
-        a.z = a.z - this->offset.z;
+        a.x -= offset.x;
+        a.y -= offset.y;
+        a.z -= offset.z;
         HVec b = a;
         a.y = a.y + ((CbWheel*)w)->slip;
         b.y = b.y + ((CbWheel*)w)->prevSlip;
@@ -2972,8 +2965,7 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, cons
             if (mag > 0.1f) {
                 PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
             }
-            double a_d = __fabs(PSVECDotProduct((const Vec*)&dir, (const Vec*)&p->vel));
-            f32 a = a_d;
+            f32 a = AbsD(PSVECDotProduct((const Vec*)&dir, (const Vec*)&p->vel));
             f32 b = __fabs(PSVECDotProduct((const Vec*)&dir, (const Vec*)&((CarBody*)other)->vel));
             f32 d = b - a;
             if (d > Mph(15.0f) && b > 1.5f * a) {
