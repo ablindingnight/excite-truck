@@ -5,6 +5,7 @@
   
 #include "game/gart.h"
 #include "game/mathutil.h"
+#include "game/strcopy.h"
 // Fixed list with its storage inline: two instances, each its own class (their weak dtors are distinct).
 struct Unk_804900AC {
     Unk_804900AC(void) {
@@ -156,11 +157,8 @@ long fn_8020F6F8(void) {
 }
  
 long NextRandomSong(void) {
-    long index = gTrackMusicShuffleIndex;
-    long *entries = gTrackMusicShuffle.m_entries;
-    long count = gTrackMusicShuffle.m_count;
-    long value = entries[index];
-    gTrackMusicShuffleIndex = (index + 1) % count;
+    long value = gTrackMusicShuffle.m_entries[gTrackMusicShuffleIndex];
+    gTrackMusicShuffleIndex = (gTrackMusicShuffleIndex + 1) % gTrackMusicShuffle.m_count;
     return value;
 }
 
@@ -264,9 +262,8 @@ long fn_8020FC04(const char *name) {
 }
 
 long fn_8020FC6C(const char *name) {
-    Unk_804900AC *state = &gTrackMusicSongs;
     const char *found;
-    if (state->m_count == 0) {
+    if (gTrackMusicSongs.m_count == 0) {
         return fn_8020F3B4(0);
     } else if ((found = (const char *)fn_8020FC04(name)) != 0) {
         return fn_8020FB80(found);
@@ -315,20 +312,11 @@ extern "C" {
 
 extern char *strncpy(char *, const char *, unsigned long);
 void fn_8020FDE4(long arg0, const char *label, const char *name) {
-    int left;
     long *e = (long *)fn_8020FAF0(name);
-    char *dest;
     memset(e, 0, 4);
     e[0] = arg0;
     strncpy((char *)e + 0x24, label, 0x3F);
-    dest = (char *)e + 4;
-    left = 0x20;
-    while ((*dest++ = *name++) != 0) {
-        if (--left <= 0) {
-            dest[-1] = 0;
-            break;
-        }
-    }
+    SafeStrCopy((char *)e + 4, name, 0x20);
 }
 
 void fn_8020FE90(void) {
@@ -956,9 +944,6 @@ extern unsigned char gTrackMusicRandomAll;
 }  // extern "C"
 extern "C" void fn_802112AC(void) {
     long mode;
-    long n;
-    long quotient;
-    long remainder;
     long count;
     EventInfo *object;
 
@@ -971,12 +956,9 @@ extern "C" void fn_802112AC(void) {
             if (mode == 1) {
                 gTrackMusicSelection = -1;
             } else if (mode == 2) {
-                n = gTrackMusicIndex;
-                if (n >= 0) {
-                    quotient = n / 10;
-                    remainder = n % 10;
-                    gTrackMusicPage = quotient;
-                    gTrackMusicSelection = remainder;
+                if (gTrackMusicIndex >= 0) {
+                    gTrackMusicPage = gTrackMusicIndex / 10;
+                    gTrackMusicSelection = gTrackMusicIndex % 10;
                 }
             }
         }
