@@ -448,14 +448,10 @@ static inline int IsLapDone(void) {
     return gRaceInfo->stats->last > 1.0f || gRaceInfo->stats->lap == gRaceInfo->info->laps;
 }
 
-static inline int HasLap(int q) { return IsLapDone() || q; }
-
-static inline int JustFinished(int q) { return HasLap(q) && gRaceInfo->stats->lapTime < 5.0f; }
-
 int RacingOverlay::ShowLapInfo(void) {
     RaceInfo* race = gRaceInfo;
     int q = IsQualifying();
-    return JustFinished(q) || race->stats->lap > race->info->laps;
+    return ((IsLapDone() || q) && gRaceInfo->stats->lapTime < 5.0f) || race->stats->lap > race->info->laps;
 }
 
 enum { STATE_IDLE, STATE_LAP, STATE_TIMED };
