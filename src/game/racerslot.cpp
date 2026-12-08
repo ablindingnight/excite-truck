@@ -19,7 +19,6 @@
 // pooled 3.0f.
 const f32 lbl_80563D08 = 3;
 
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern s32 gPhysicsFrame;  // frame counter
 extern f32 __float_epsilon[];
