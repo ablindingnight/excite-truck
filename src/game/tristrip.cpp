@@ -77,9 +77,7 @@ int fn_801E4F20(int) {
 
 int fn_801E4F3C(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
     TVtx* p = &lbl_80487578[lbl_8055EAA8];
-    p->pos.x = x;
-    p->pos.y = y;
-    p->pos.z = z;
+    p->pos.Set(x, y, z);
     p->u = u;
     p->v = v;
     lbl_8055EAA8++;
@@ -122,9 +120,7 @@ void fn_801E5174(f32 x, f32 y, f32 z) {
     TVtx* v2 = &lbl_80487578[n + 2];
     TVtx* v3 = &lbl_80487578[n + 3];
     v0->pos.Set(x - q->half, y, z);
-    v1->pos.x = x + q->half;
-    v1->pos.y = y;
-    v1->pos.z = z;
+    v1->pos.Set(x + q->half, y, z);
     v2->pos.x = v0->pos.x + q->dir.x;
     v2->pos.y = v0->pos.y + q->dir.y;
     v2->pos.z = v0->pos.z + q->dir.z;
@@ -180,7 +176,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
         f32 len = fn_802C88D4(&lbl_80487C88);
         int n = lbl_80487C88.subdiv;
         int m = (int)((f32)n - len * lbl_80487C88.scale);
-        int k = m > 1 ? m : 1;
+        int k = MaxI(m, 1);
         if (k < n) {
             n = k;
         }
@@ -189,7 +185,6 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
             fn_801E4E44();
         }
         u32 c0 = (AlphaByte(lbl_80487C88.alpha) << 24) | 0xFFFFFF;
-        int i;
         TVtx* v = &lbl_80487578[lbl_8055EAA8];
         v->pos.x = lbl_80487C88.p0.x;
         v->pos.y = lbl_80487C88.p0.y;
@@ -206,7 +201,7 @@ void fn_801E53A8(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int 
         v1->v = 0.0f;
         lbl_8055EAA8++;
         v1->color = c0;
-        for (i = 1; i <= n; i++) {
+        for (int i = 1; i <= n; i++) {
             f32 t = (f32)i * step;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
