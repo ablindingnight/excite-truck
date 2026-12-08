@@ -115,10 +115,6 @@ static inline void Lift(Vec* v, const f32& y) {
     v->z = 0.0f;
 }
 
-/* Helper name unproven: a - b with b first. Its by-value arguments are evaluated right to left, so the wheel
-   height is loaded before the model offset, as in retail (FACTS 2026-11-17 CONSTFIRST / argument order). */
-static inline f32 SubFrom(f32 b, f32 a) { return a - b; }
-
 static inline void Identity(CarUIFrame* f) {
     f->b.v[0].x = 1.0f;
     f->b.v[0].y = 0.0f;
@@ -441,7 +437,7 @@ void CarUIModel::DrawEfx(void) {
         s32* bs = boneset;
         if (bs) {
             for (int i = 0; i < sizeof(wheelY) / sizeof(wheelY[0]); i++) {
-                Lift((Vec*)&bones[bs[0x33 + i]], SubFrom(offset.y, wheelY[i]));
+                Lift((Vec*)&bones[bs[0x33 + i]], wheelY[i] - offset.y);
             }
         }
         fn_802C70AC(efx, f, fn_802C7A34(1, (Vec*)&bones[1], numBones), groupMask);
@@ -805,14 +801,6 @@ void GetFramePosition(Vec3a* out, s32 model, const char* name) {
 }
 
 }
-extern "C" {
-/* Helper name unproven */ static inline f32 MidHalf(f32 a, f32 b) {
-    const f32& difference = b - a;
-    return a + 0.5f * difference;
-}
-
-}  // extern "C"
-
 // Retail retains this diagnostic. The accessor name and invalid-index fallback are unverified.
 inline const Vec& CarUIModel::WheelPosition(int index) const {
     if ((u32)index >= sizeof(wheelPos) / sizeof(wheelPos[0])) {
@@ -843,8 +831,7 @@ void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
         GetFramePosition((Vec3a*)&l, model, "front_l");
         GetFramePosition((Vec3a*)&c, model, "rear_c");
         // PROVISIONAL: the original midpoint vector type and construction are unproven.
-        ValV3 mid(Lerp(l.x, r.x, 0.5f), Lerp(l.y, r.y, 0.5f),
-                  MidHalf(l.z, r.z));
+        ValV3 mid(Lerp(l.x, r.x, 0.5f), Lerp(l.y, r.y, 0.5f), Lerp(l.z, r.z, 0.5f));
         p->frame.b.v[2].x = mid.x - c.x;
         p->frame.b.v[2].y = mid.y - c.y;
         p->frame.b.v[2].z = mid.z - c.z;
