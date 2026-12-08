@@ -576,8 +576,7 @@ static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s3
         skip = -1;
         for (i = 0; i < Min(0x400, n); i++) {
             idx = off + i;
-            // Byte-offset pointer form unproven; mirrors the outer sync scan.
-            if (lbl_805600A8[idx] == 0xFF && (((u8*)(idx + (u32)lbl_805600A8))[1] & 0xE0) == 0xE0) {
+            if (lbl_805600A8[idx] == 0xFF && (lbl_805600A8[idx + 1] & 0xE0) == 0xE0) {
                 if (i) {
                     buffer = lbl_805600A8;
                     b = (const u8*)(off + (u32)buffer);
