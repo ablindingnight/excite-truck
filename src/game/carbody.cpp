@@ -988,15 +988,14 @@ void ResetCarBody(CarBody* p) {
     p->push.y = 0.0f;
     p->push.z = 0.0f;
     ApplyCarSetupToPhysics(p->index, (u8*)&p->setupA);
-    CbSprings* sp = (CbSprings*)p;
     for (int i = 0; i < 162; i++) {
-        memset(&sp->pts[i], 0, sizeof(RVec3));
-        sp->pts[i].x = 0.0f;
-        sp->pts[i].y = 0.0f;
-        sp->pts[i].z = 0.0f;
-        sp->vels[i].x = 0.0f;
-        sp->vels[i].y = 0.0f;
-        sp->vels[i].z = 0.0f;
+        memset(&p->goal[i], 0, sizeof(RVec3));
+        p->goal[i].x = 0.0f;
+        p->goal[i].y = 0.0f;
+        p->goal[i].z = 0.0f;
+        p->ease[i].x = 0.0f;
+        p->ease[i].y = 0.0f;
+        p->ease[i].z = 0.0f;
     }
     CbJoint* j = p->joints;
     for (int i = 0; i < 18; i++, j++) {
@@ -2685,7 +2684,7 @@ extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last t
 extern s32 gPhysicsFrame;  // frame counter
 void UpdateCarDamageModel(CarBody* p, u8* m);
 u32 GetCarGear(CarBody* p);
-void fn_8018A9F0(CarBody* p, u8* m);
+void fn_8018A9F0(CarBody* p, CarDrawState* m);
 double sqrt(double);
 static inline void LerpSnapshotMatrix(SnapPose* out, const SnapPose* previous, const SnapPose* current, f32 t) {
     f32* o = (f32*)out;
@@ -2761,16 +2760,16 @@ void CarBody::vf28(u8* buf) {
     m->f240 = this->f2668;
     f32 sink = 0.0f;
     u8* wheels = (u8*)&m->wheels;
-    u8* w = ((u8*)this) + 0x23AC;
+    CbWheel* w = this->wheels;
     u8* o = wheels;
     for (int i = 0; i < 4; i++) {
-        HVec a = *(HVec*)((CbWheel*)w)->local;
+        HVec a = *(HVec*)w->local;
         a.x -= offset.x;
         a.y -= offset.y;
         a.z -= offset.z;
         HVec b = a;
-        a.y = a.y + ((CbWheel*)w)->slip;
-        b.y = b.y + ((CbWheel*)w)->prevSlip;
+        a.y = a.y + w->slip;
+        b.y = b.y + w->prevSlip;
         HVec c;
         const f32& priorX = b.x;
         const f32 tWheel = gPhysicsTickAlpha;
@@ -2783,32 +2782,32 @@ void CarBody::vf28(u8* buf) {
         ((CarDrawWheel*)o)->pos[0] = c.x;
         ((CarDrawWheel*)o)->pos[1] = c.y;
         ((CarDrawWheel*)o)->pos[2] = c.z;
-        sink = MaxF(sink, c.y - ((CbWheel*)w)->v40);
-        ((CarDrawWheel*)o)->ground[0] = ((CbWheel*)w)->plane.ground[0];
-        ((CarDrawWheel*)o)->ground[1] = ((CbWheel*)w)->plane.ground[1];
-        ((CarDrawWheel*)o)->ground[2] = ((CbWheel*)w)->plane.ground[2];
-        ((CarDrawWheel*)o)->normal[0] = ((CbWheel*)w)->normal[0];
-        ((CarDrawWheel*)o)->normal[1] = ((CbWheel*)w)->normal[1];
-        ((CarDrawWheel*)o)->normal[2] = ((CbWheel*)w)->normal[2];
-        ((CarDrawWheel*)o)->slip = ((CbWheel*)w)->slip;
-        ((CarDrawWheel*)o)->steer = ((CbWheel*)w)->steer;
-        ((CarDrawWheel*)o)->v18 = ((CbWheel*)w)->v18;
-        ((CarDrawWheel*)o)->load = ((CbWheel*)w)->load;
-        ((CarDrawWheel*)o)->spin = ((CbWheel*)w)->spin + 0.016683351f * (((CbWheel*)w)->load * (gPhysicsTickAlpha - 1.0f));
-        ((CarDrawWheel*)o)->comp = ((CbWheel*)w)->comp;
-        ((CarDrawWheel*)o)->nRight = ((CbWheel*)w)->plane.nRight;
-        ((CarDrawWheel*)o)->nFwd = ((CbWheel*)w)->plane.nFwd;
-        ((CarDrawWheel*)o)->v10 = ((CbWheel*)w)->v10;
+        sink = MaxF(sink, c.y - w->v40);
+        ((CarDrawWheel*)o)->ground[0] = w->plane.ground[0];
+        ((CarDrawWheel*)o)->ground[1] = w->plane.ground[1];
+        ((CarDrawWheel*)o)->ground[2] = w->plane.ground[2];
+        ((CarDrawWheel*)o)->normal[0] = w->normal[0];
+        ((CarDrawWheel*)o)->normal[1] = w->normal[1];
+        ((CarDrawWheel*)o)->normal[2] = w->normal[2];
+        ((CarDrawWheel*)o)->slip = w->slip;
+        ((CarDrawWheel*)o)->steer = w->steer;
+        ((CarDrawWheel*)o)->v18 = w->v18;
+        ((CarDrawWheel*)o)->load = w->load;
+        ((CarDrawWheel*)o)->spin = w->spin + 0.016683351f * (w->load * (gPhysicsTickAlpha - 1.0f));
+        ((CarDrawWheel*)o)->comp = w->comp;
+        ((CarDrawWheel*)o)->nRight = w->plane.nRight;
+        ((CarDrawWheel*)o)->nFwd = w->plane.nFwd;
+        ((CarDrawWheel*)o)->v10 = w->v10;
         ((CarDrawWheel*)o)->f48[0] = 0.0f;
         ((CarDrawWheel*)o)->f48[3] = 0.0f;
         ((CarDrawWheel*)o)->f48[2] = 0.0f;
         ((CarDrawWheel*)o)->f48[1] = 0.0f;
         ((CarDrawWheel*)o)->f48[4] = 0.0f;
         ((CarDrawWheel*)o)->f48[5] = 0.0f;
-        ((CarDrawWheel*)o)->flags = ((CbWheel*)w)->flags;
-        ((CarDrawWheel*)o)->grounded = ((CbWheel*)w)->grounded;
-        ((CarDrawWheel*)o)->groundH = ((CbWheel*)w)->groundH;
-        w += 0x74;
+        ((CarDrawWheel*)o)->flags = w->flags;
+        ((CarDrawWheel*)o)->grounded = w->grounded;
+        ((CarDrawWheel*)o)->groundH = w->groundH;
+        w++;
         o += 0x6C;
     }
     m->lapDist = this->src->Ideal()->travel;
@@ -2832,7 +2831,7 @@ void CarBody::vf28(u8* buf) {
         }
     }
     if (mesh) {
-        fn_8018A9F0(this, (u8*)m);
+        fn_8018A9F0(this, m);
     } else {
         m->nMeshPoints = 0;
     }
@@ -3359,7 +3358,7 @@ static inline void ToBody(const RMtx& frame, RVec3* o, const RVec3* v) {
 
 // Copies the flapping parts' simulated points (0x26C4 flag, 0x26C8 aerial) into the car model's point
 // list `m` (0xE24) in body space, then pins the four wheel points at the suspension heights.
-void fn_8018A9F0(CarBody* p, u8* m) {
+void fn_8018A9F0(CarBody* p, CarDrawState* m) {
     if (p->f26C4) {
         RVec3* pos = 0;
         RVec3* old = 0;
@@ -3368,7 +3367,7 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         for (int i = 0; i < p->mesh->count; i++) {
             CarMesh* d = p->mesh;
             const RMtx& world = p->world;
-            ToBody(world, (RVec3*)(m + 0xE24) + (d->first + i), &pos[d->vert[i]]);
+            ToBody(world, m->meshPoints + (d->first + i), &pos[d->vert[i]]);
         }
     }
     if (p->aerialSys) {
@@ -3379,18 +3378,18 @@ void fn_8018A9F0(CarBody* p, u8* m) {
         for (int i = 0; i < p->mesh->nAerials; i++) {
             CarMesh* d = p->mesh;
             const RMtx& world = p->world;
-            ToBody(world, (RVec3*)(m + 0xE24) + d->aerials[i].point, &pos[i * 2 + 1]);
+            ToBody(world, m->meshPoints + d->aerials[i].point, &pos[i * 2 + 1]);
         }
     }
     CbSolCross* x = 0;
     GetMassListCx(p->index, (u8**)&x);
     CbVec4 h(x->v70);
     for (int i = 0; i < sizeof(h) / sizeof(f32); i++) {
-        f32 y = p->f5AC + (((CarDrawState*)m)->wheels[i].pos[1] + h[i]);
-        RVec3* o = &((RVec3*)(m + 0xE24))[p->mesh->wheelPoint[i]];
+        f32 y = p->f5AC + (m->wheels[i].pos[1] + h[i]);
+        RVec3* o = &m->meshPoints[p->mesh->wheelPoint[i]];
         o->Set(0.0f, y, 0.0f);
     }
-    ((CarDrawState*)m)->nMeshPoints = p->mesh->nPoints;
+    m->nMeshPoints = p->mesh->nPoints;
 }
 
 void SetCarSteering(CarBody* p, f32 v) { p->steerInput = v; }
@@ -3456,8 +3455,7 @@ void CarBody::vf58(void) {
 
 
 
-static inline void SetVec4(u8* d, CVec4 v) {
-    CVec4* o = (CVec4*)d;
+static inline void SetVec4(CbSolVec* o, CVec4 v) {
     o->x = v.x;
     o->y = v.y;
     o->z = v.z;
@@ -3483,11 +3481,11 @@ void RestoreCarDamage(CarBody* p) {
     for (int i = 0; i < 4; i++) {
         (&load.x)[i] = CbReattach(&p->wheels[i]);
     }
-    u8* x;
-    GetMassListCx(p->index, &x);
-    SetVec4(x + 0x70, load);
-    SetVec4(x + 0x130, CVec4(0.0f, 0.0f, 0.0f, 0.0f));
-    SetVec4(x + 0x140, CVec4(0.0f, 0.0f, 0.0f, 0.0f));
+    CbSolCross* x;
+    GetMassListCx(p->index, (u8**)&x);
+    SetVec4(&x->v70, load);
+    SetVec4(&x->v130, CVec4(0.0f, 0.0f, 0.0f, 0.0f));
+    SetVec4(&x->v140, CVec4(0.0f, 0.0f, 0.0f, 0.0f));
     if (p->f26B0 >= 0) {
         p->f26B0 = -1;
     }
@@ -3665,7 +3663,7 @@ s32 GetAbsoluteIlpos(u8* seg, u8* pos);
 
 s32 CarBody::vf34(RPacket* pk_) {
     CbPacket* pk = (CbPacket*)pk_;
-    ((RigidBody*)((u8*)this))->RigidBody::vf34((RPacket*)((u8*)pk_));
+    RigidBody::vf34(pk_);
     pk->rpm = Pack(this->engineRpm, -2000.0f, 12000.0f, 65535.0f);
     pk->steer = Pack(this->steerAmount, -1.2f, 1.2f, 255.0f);
     pk->throttle = Pack(this->f25F4, 0.0f, 1.0f, 255.0f);
