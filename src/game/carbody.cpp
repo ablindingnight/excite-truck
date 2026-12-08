@@ -121,27 +121,6 @@ struct F32Pair {
 
 struct CollShape;
 
-// The body's collision shape interface (vtable slots used here).
-class CbShapeV {
-public:
-    virtual ~CbShapeV(void);  // 0x08 (the 0x184 car volume (sphcoll lbl_803339B8): slot 0 fn_801A0040 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void SetGroup(int g);  // 0x40
-    virtual void SetMask(int m);   // 0x44
-};
-
 
 // A 12-word body pose.
 struct CbPose {
@@ -592,15 +571,15 @@ void CarBody::Init(BodyDesc* d) {
     }
     index = cd->index;
     f1F0 = cd->f68;
-    *(CbIdent*)(((u8*)this) + 0x1F4) = *(CbIdent*)&cd->ident;
-    layout = GetCarLayout(((char*)this + 0x234));
+    ident = cd->ident;
+    layout = GetCarLayout(ident.model);
     s32 id = ident.vehicle;
-    *(CbDescBlock*)(((u8*)this) + 0x274) = *(CbDescBlock*)&cd->block;
+    block = cd->block;
     f328 = (u8*)FindVehicleBlockById(id);
     if (!AreRivalsEnabled()) {
         f328 = 0;
     }
-    SafeSprintf(path, 0x50, "%s.car/physics.val", ((char*)this + 0x234));
+    SafeSprintf(path, 0x50, "%s.car/physics.val", ident.model);
     CbValueTable* table = LoadValueTable(path);
     CbValueNode* chassis = table->FindChild("Chassis");
     f5B4 = chassis->GetFloat("chase_camera_dist", 0.0f);
@@ -807,11 +786,11 @@ void BuildCarBodyCollision(CarBody* p, u8* desc) {
     SetSphereGroupBox(p->f268, box);
     p->AddShape(p->f268);
     p->b1E8 = 1;
-    ((CbShapeV*)p->f268)->SetGroup(0x6D);
+    p->f268->SetSurface(0x6D);
     if (p->type == 'PCAR') {
-        ((CbShapeV*)p->f268)->SetMask(1);
+        p->f268->vf44(1);
     } else {
-        ((CbShapeV*)p->f268)->SetMask(6);
+        p->f268->vf44(6);
     }
 }
 
@@ -901,45 +880,6 @@ void CarBody::Reset(void) {
 }
 
 
-// The body's own virtuals (CollVolume/RigidBody slots); 0x54 places it at a pose.
-class CbBodyV {
-public:
-    virtual void v08(void);
-    virtual ~CbBodyV(void);  // 0x0C (CarBody/RigidBody family: Init at 0x08, destructor at 0x0C)
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-    virtual void v4C(void);
-    virtual void v50(void);
-    virtual void SetPose(const u8* pose);  // 0x54
-};
-
-// The body's model handle at 0x268 (slot 0x28 resets it).
-class CbModel {
-public:
-    virtual ~CbModel(void);  // 0x08 (the same car volume: slot 0 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void Reset(void);  // 0x28
-};
-
 // The body's spring points and their velocities (162 each).
 struct CbSprings {
     u8 pad0[0x5FC];
@@ -951,7 +891,7 @@ extern "C" {
 void SetCarBodyScale(CarBody* p, f32 s);
 void fn_8018B0D0(CarBody* p, u32 v);
 DeityCar* GetDeityCar(int id);
-void InitCarStart(u8* pose, s32 car, s32 player);
+void InitCarStart(CbDescBlock* pose, s32 car, s32 player);
 void fn_80189C64(CarBody* p);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
 void RestoreDamageState(CarBody* p, CarState* q);
@@ -1110,11 +1050,11 @@ void ResetCarBody(CarBody* p) {
     }
     IdealFollower* f = GetDeityCar(p->index)->Ideal();
     f->il.mode = 0;
-    InitCarStart((u8*)p + 0x274, p->index, p->f1F0);
-    ((CbBodyV*)p)->SetPose((u8*)p + 0x274);
+    InitCarStart(&p->block, p->index, p->f1F0);
+    p->SetState((BodyState*)&p->block);
     f->ClearFlag();
     RestoreDamageState(p, !IsReplayPlaying() ? &p->state : &p->saved);
-    ((CbModel*)p->f268)->Reset();
+    p->f268->vf28();
     if (*GetWeatherDef() == 1) {
         fn_8018F6F8(p);
     }
@@ -1205,32 +1145,6 @@ class CbStepV {
 public:
     virtual void v08(void);
     virtual void Step(void);  // 0xC
-};
-
-class CbTickV {
-public:
-    virtual void v08(void);
-    virtual ~CbTickV(void);  // 0x0C (CarBody/RigidBody family: Init at 0x08, destructor at 0x0C)
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-    virtual void v4C(void);
-    virtual void v50(void);
-    virtual void v54(void);
-    virtual void v58(void);
-    virtual void Tick(void);  // 0x5C
 };
 
 static inline CbSolVec CbSolVec4(f32 x, f32 y, f32 z) {
@@ -2689,7 +2603,7 @@ void StepCarBodies(void) {
                              MaxF(0.0f, hb));
         UpdateHingedParts(car);
         ((CbStepV*)((u8*&)car->src))->Step();
-        ((CbTickV*)car)->Tick();
+        car->vf5C();
     }
     fn_801BF1B4();
 }
