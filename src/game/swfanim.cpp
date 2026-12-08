@@ -3,6 +3,7 @@
 // played back at the file's frame rate and drawn in 640x480 screen space. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/byteswap.h"
 
 extern "C" {
@@ -72,11 +73,10 @@ struct Sw2 {
 
 #include "game/swfanim.h"
 
-static inline u32 SwfColor(u8 r, u8 g, u8 b, u8 a) { return (a << 24) | (r << 16) | (g << 8) | b; }
 
 ModuleTag lbl_8055F0E0;
 static UnkStatic123 lbl_804986C8;
-u32 lbl_8055F0E8 = SwfColor(0, 0, 0, 0x7F);
+u32 lbl_8055F0E8 = ARGB(0x7F, 0, 0, 0);
 
 static inline int SwfChannel(int c, const s8& mul, const s8& add) {
     int v = mul * c / 255 + add * 2;
@@ -109,7 +109,7 @@ void SwfAnim::DrawItem(const Sw2Item* it) {
     int r = SwfChannel(cr << 1, cx->mul[0], cx->add[0]);
     int g = SwfChannel(cg << 1, cx->mul[1], cx->add[1]);
     int b = SwfChannel(cb << 1, cx->mul[2], cx->add[2]);
-    u32 color = SwfColor(r, g, b, a);
+    u32 color = ARGB(a, r, g, b);
     s32 ctx = GetTopUIContext();
     fn_80231380(&v[0], color, pts[0].x, pts[0].y, 0.0f, 0.0f, 0.0f);
     fn_80231380(&v[1], color, pts[1].x, pts[1].y, 0.0f, 1.0f, 0.0f);
