@@ -16,6 +16,7 @@
 #include "macros.h"
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/deity.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
@@ -671,7 +672,7 @@ void AIDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
             rel.z = o->mtx.pos.z - car->mtx.pos.z;
             if (PSVECDotProduct(&rel, &body->mtx.rot.z) > 0.0f) {
                 f32 s = PSVECDotProduct(&o->vel, &o->mtx.rot.z);
-                if (s > 4.4444447f) {
+                if (s > Mph(10.0f)) {
                     if ((f32)__fabs(PSVECDotProduct(&o->vel, &o->mtx.rot.x) / s) > 0.176f) {
                         hitBrake += 0.1f;
                     }
@@ -693,8 +694,8 @@ void AIDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
         n.z *= inv;
         if ((f32)__fabs(PSVECDotProduct(&n, &body->world.rot.z)) > 0.5f) {
             f32 v = now.speed;
-            if (v < 22.222223f) {
-                if (kind != 0x6D || v < 2.2222223f) {
+            if (v < Mph(50.0f)) {
+                if (kind != 0x6D || v < Mph(5.0f)) {
                     if (mode != 1 || kind != 0x6D) {
                         stuck += 2.0f;
                     }
@@ -744,7 +745,7 @@ void ApplyAiWreckImpulse(AIDriver* d) {
     RVec3 imp;
     pos.x = 0.0f;
     pos.y = 0.0f;
-    pos.z = 13349.999f;
+    pos.z = Lbf(3000.0f);
     CarBody* car = d->body;
     imp.x = 10.0f;
     imp.y = 0.0f;
@@ -892,7 +893,7 @@ void AIDriver::vf30(void) {
     now.state = p->State();
     CarBody* car = body;
     f32 fullControl = 1.0f;
-    f32 defaultSpeed = 4.4444447f;
+    f32 defaultSpeed = Mph(10.0f);
     f32 clearControl = 0.0f;
     pitBlend = clearControl;
     pass.nudge = clearControl;
@@ -1052,7 +1053,7 @@ void fn_80194324(AIDriver* d) {
     f32 lim = 60.0f;
     f32 lo = 8.0f;
     if (!(d->flags & 0x10)) {
-        ok = d->body->speed > 6.6666665f;
+        ok = d->body->speed > Mph(15.0f);
         if (ok) {
             f32 dt = d->now.time - d->lines.switchTime;
             f32 v;
@@ -1309,16 +1310,15 @@ void fn_80194C4C(AIDriver* d, AITarget* out, f32 t) {
         f32 gap = 0.61f + (lbl_8055A48C + GetAiCarHalfLength());
         f32 dist = PSVECDistance(&((RigidBody*)g->grid.ahead)->mtx.pos, &d->body->mtx.pos);
         if (dist > gap) {
-            f32 k = Clamp01((dist - gap) / (2.0f * gap - gap));
-            out->speed = speed + k * ((4.4444447f + speed) - speed);
+            out->speed = LerpRange(gap, 2.0f * gap, speed, Mph(10.0f) + speed, dist);
         } else {
-            f32 lo = speed - 4.4444447f;
+            f32 lo = speed - Mph(10.0f);
             lo = 0.0f > lo ? 0.0f : lo;
             f32 k = Clamp01((dist - (0.61f + lbl_8055A48C)) / (gap - (0.61f + lbl_8055A48C)));
             out->speed = lo + k * (speed - lo);
         }
     }
-    out->speed = out->speed + PingPongSmoothStep(-0.8888889f, 0.8888889f, 5.0f, d->now.time + 1.72f * d->index);
+    out->speed = out->speed + PingPongSmoothStep(-Mph(2.0f), Mph(2.0f), 5.0f, d->now.time + 1.72f * d->index);
     out->k = 0.7f;
     if (d->body->link == 0) {
         out->speed = 0.0f;
@@ -1500,10 +1500,10 @@ static inline void ChaseLineTargets(AIDriver* d, AITarget* out) {
                 out->x = car->mtx.pos.x;
                 out->y = car->mtx.pos.z;
                 f32 v = car->f25CC;
-                out->speed = 22.222223f + v;
+                out->speed = Mph(50.0f) + v;
             } else {
-                f32 v = car->f25CC - 4.4444447f;
-                out->speed = v > 4.4444447f ? v : 4.4444447f;
+                f32 v = car->f25CC - Mph(10.0f);
+                out->speed = v > Mph(10.0f) ? v : Mph(10.0f);
             }
         }
     }
@@ -1671,7 +1671,7 @@ void fn_801959AC(AIDriver* d) {
         break;
     }
     case 2:
-        if (d->now.speed < 0.44444445f) {
+        if (d->now.speed < Mph(1.0f)) {
             AiDriverSleep(d);
         }
         break;
@@ -1737,7 +1737,7 @@ void UpdateAiStuckState(AIDriver* d) {
         fn_80194324(d);
         UpdateAiDisabledState(d);
     }
-    if (d->now.speed < 6.6666665f && d->stuck > 100.0f) {
+    if (d->now.speed < Mph(15.0f) && d->stuck > 100.0f) {
         d->stuck = -200.0f;
         if (d->pitStep == 0) {
             s32 m = d->step;
@@ -1862,14 +1862,14 @@ void fn_801961FC(AIDriver* d) {
 
 
 void CalculateThrottleBrakeSplit(f32* outA, f32* outB, s32* sign, f32 a, f32 b, f32 c) {
-    f32 x = (1.3333334f + (a - b)) / c;
+    f32 x = (Mph(3.0f) + (a - b)) / c;
     if ((f32)AbsD(a) < 0.1f) {
         *outB = 1.0f;
         *outA = 0.0f;
         *sign = 0;
         return;
     }
-    if (AbsF(b) < 0.44444445f || SignBit(x) == SignBit(b)) {
+    if (AbsF(b) < Mph(1.0f) || SignBit(x) == SignBit(b)) {
         *outA = AbsF(x) / (0.5f * 9.81f);
         *outB = 0.0f;
     } else {
@@ -2096,7 +2096,7 @@ void UpdateAiStuckRecovery(AIDriver* d) {
     case 0: {
         CarBody* car = d->body;
         RVec3 f;
-        AiScale(&f.x, &car->world.rot.z.x, -44500.0f);
+        AiScale(&f.x, &car->world.rot.z.x, -Lbf(10000.0f));
         d->Body()->AddForceAt(f, d->body->world.pos);
     }
     case 1: {
@@ -2114,14 +2114,14 @@ void UpdateAiStuckRecovery(AIDriver* d) {
         RequestCarGear(d->body, -1);
         SetCarBrake(d->body, 0.0f);
         fn_8018ADC4(d->body, 1.0f);
-        if ((f32)__fabs(d->now.speed) < 4.4444447f) {
+        if ((f32)__fabs(d->now.speed) < Mph(10.0f)) {
             SetCarThrottle(d->body, 1.0f);
         }
-        if (d->now.speed < 4.4444447f) {
+        if (d->now.speed < Mph(10.0f)) {
             fn_8018ADC4(d->body, 0.0f);
             CarBody* car = d->body;
             RVec3 g;
-            AiScale(&g.x, &car->world.rot.z.x, -31149.998f);
+            AiScale(&g.x, &car->world.rot.z.x, -Lbf(7000.0f));
             d->Body()->AddForceAt(g, d->body->world.pos);
         }
         break;
@@ -2243,7 +2243,7 @@ int fn_8019703C(AIDriver* d, const NearCar* p) {
     int any = 0;
     z = p->rel.y;
     x = p->rel.x;
-    int fast = d->now.speed > 2.2222223f;
+    int fast = d->now.speed > Mph(5.0f);
     ax = (f32)__fabs(x);
     bool near = ax < lbl_8055A488 + 1.1f * lbl_8055A488;
     if (!(d->flags & 1) && fast && near) {
@@ -2294,7 +2294,7 @@ f32 DotVec2Difference(const V2* n, const V2* a, const V2* b);
 
 
 void SteerAIAroundObstacles(AIDriver* d, V2* io) {
-    if (d->now.speed > 4.4444447f) {
+    if (d->now.speed > Mph(10.0f)) {
         s32 o = GetOrbitSuicide(d->index);
         CarBody* car = d->body;
         V2 hit;
@@ -2459,7 +2459,7 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
         if ((f32)__fabs(diff) > 0.01f) {
             if (fn_8019700C(d->avoid.car)) {
                 d->flags |= 0x40;
-                out->speed -= 2.2222223f;
+                out->speed -= Mph(5.0f);
             }
             d->avoid.line = d->now.lateral + diff;
             d->avoid.push = 0.0f;
@@ -2526,9 +2526,9 @@ int fn_8019799C(AIDriver* d, const NearCar* p) {
     ok = 1;
     v = -p->vel.y;
     id = p->other;
-    if (!(v > 4.4444447f)) {
+    if (!(v > Mph(10.0f))) {
         same = 0;
-        if (id == d->tail.car && v > 2.2222223f) {
+        if (id == d->tail.car && v > Mph(5.0f)) {
             same = 1;
         }
         if (!same) {
@@ -2738,7 +2738,7 @@ void fn_8019813C(AIDriver* d, const NearCar* p, f32 a, f32 b) {
         d->pass.dist = a;
         d->pass.side = p->rel.x;
         f32 h = p->vel.y;
-        d->pass.carSpeed = (d->now.speed + h) - 0.8888889f;
+        d->pass.carSpeed = (d->now.speed + h) - Mph(2.0f);
         d->pass.car = p->other;
     }
 }
@@ -2762,7 +2762,7 @@ static inline void EaseAndNudge(AITarget* t, f32 b, AIDriver* d, f32 lo, f32 hi,
         f32 hi = 10.0f;
         f32 span = hi - 1.0f;
         f32 lim = 4.0f * lbl_8055A488 * gAiPushoutFactor;
-        f32 r = span * ((x - d->pass.carSpeed) - 13.333333f) / 26.666666f;
+        f32 r = span * ((x - d->pass.carSpeed) - Mph(30.0f)) / Mph(60.0f);
         r = span < r ? span : r;
         r = r > 0.0f ? r : 0.0f;
         r = 1.0f + r;
@@ -2773,7 +2773,7 @@ static inline void EaseAndNudge(AITarget* t, f32 b, AIDriver* d, f32 lo, f32 hi,
         if (go) {
             d->pass.nudgeTime = -1.0f;
             f32 side = d->turn == 1 ? -1.0f : 1.0f;
-            f32 sgn = d->pass.side - 0.305f * (2.0f * side) > 0.0f ? 1.0f : -1.0f;
+            f32 sgn = d->pass.side - Ft(2.0f * side) > 0.0f ? 1.0f : -1.0f;
             // PROVISIONAL-AICAR-NUDGE-NEGATIVE-LOCAL: actual negative sign value.
             // Original unary-result scope unproven; inherited helper/type/layout debt retained.
             f32 negativeSign = -sgn;
@@ -2897,8 +2897,8 @@ void UpdateAiCarControls(AIDriver* d) {
         brake = 0.0f;
         CarBody* c = d->body;
         f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
-        f32 hi = 3.5555556f + d->drive.target.speed;
-        f32 lo = 1.3333334f + d->drive.target.speed;
+        f32 hi = Mph(8.0f) + d->drive.target.speed;
+        f32 lo = Mph(3.0f) + d->drive.target.speed;
         f32 t = Clamp01((speed - lo) / (hi - lo));
         grip = Lerp(0.0f, 1.0f, t);
         f64 absSpeed = __fabs(d->drive.target.speed);
@@ -2909,7 +2909,7 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     if (d->talk.f8) {
         if (--d->talk.f8 > 10) {
-            f32 gap = d->tuning.cur.checks < 2.0f ? 13.333333f : 4.4444447f;
+            f32 gap = d->tuning.cur.checks < 2.0f ? Mph(30.0f) : Mph(10.0f);
             if (d->drive.target.speed - d->now.speed < gap) {
                 throttle = 0.0f;
             }
@@ -2931,7 +2931,7 @@ void UpdateAiCarControls(AIDriver* d) {
         throttle = 0.0f;
         break;
     case 1:
-        if (d->now.speed > 8.888889f) {
+        if (d->now.speed > Mph(20.0f)) {
             throttle = MIN(throttle, 0.2f);
         }
         break;
@@ -2955,8 +2955,8 @@ void UpdateAiCarControls(AIDriver* d) {
     fn_8018ADC4(d->body, full);
     if (sign == -1) {
         CarBody* c = d->body;
-        if (c->airborne >= 3 && c->speed < 17.777779f) {
-            f32 k = -17800.0f * Clamp01(throttle);
+        if (c->airborne >= 3 && c->speed < Mph(40.0f)) {
+            f32 k = -Lbf(4000.0f) * Clamp01(throttle);
             RVec3 f;
             f.x = c->mtx.rot.z.x * k;
             f.y = c->mtx.rot.z.y * k;
@@ -3024,8 +3024,8 @@ void UpdateAiCarControls(AIDriver* d) {
         d->body->f5F0 = 1.0f;
     }
     f32 v = d->now.speed;
-    if (v > 44.444447f) {
-        f32 over = MIN(0.88977873f, d->drive.target.speed - v);
+    if (v > Mph(100.0f)) {
+        f32 over = MIN(Mph(120.0f) * 0.016683351f, d->drive.target.speed - v);
         over = MAX(over, 0.0f);
         if (over > 0.0f && (f32)__fabs(steer) < 0.05f && fn_80167728(d->index)) {
             CarBody*& downhillCar = car;

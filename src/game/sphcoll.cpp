@@ -26,6 +26,7 @@
 #include "game/pvec3a.h"
 #include "game/mathutil.h"
 #include "game/psys.h"
+#include "game/units.h"
 
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
@@ -605,8 +606,8 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
     pq.y = pt->y;
     pq.z = pt->z;
     if (pb && qb) {
-        f32 ha = MaxF(MinF(1.5239999f, ((CollShape*)p)->frame->pos.y - pt->y), -1.5239999f);
-        f32 hb = MaxF(MinF(1.5239999f, ((CollShape*)q)->frame->pos.y - pt->y), -1.5239999f);
+        f32 ha = MaxF(MinF(In(60.0f), ((CollShape*)p)->frame->pos.y - pt->y), -In(60.0f));
+        f32 hb = MaxF(MinF(In(60.0f), ((CollShape*)q)->frame->pos.y - pt->y), -In(60.0f));
         pa.y = pt->y + 0.95f * ha;
         pq.y = pt->y + 0.95f * hb;
     }
@@ -679,7 +680,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
         f32 ima = pb ? InvMass(((RigidBody*)pb)->mass) : 0.0f;
         f32 imb = qb ? InvMass(((RigidBody*)qb)->mass) : 0.0f;
         f32 e = 0.0f;
-        if (-vn < 8.888889f) {
+        if (-vn < Mph(20.0f)) {
             e = 0.2f;
         }
         f32 j = -(1.0f + e) * PSVECDotProduct((const Vec*)rp, (const Vec*)n) / (ima + imb + VDot(n, &tt));
@@ -735,7 +736,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
                 }
             }
             if ((fast || qk == 0x74) && PSVECDotProduct((const Vec*)&J, (const Vec*)&J) >= 10000.0f &&
-                ((CarBody*)pb)->speed > 6.6666665f && VE(q)->v30()) {
+                ((CarBody*)pb)->speed > Mph(15.0f) && VE(q)->v30()) {
                 f32 sc = fn_8018AE7C((u8*)pb);
                 J.x *= sc;
                 J.y *= sc;
@@ -1101,7 +1102,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
             if (debug) {
                 DebugPrint("tunneling: %1.2f", len);
             }
-            if (len < 4.4444447f) {
+            if (len < Mph(10.0f)) {
                 if (debug) {
                     DebugPrint("too slow");
                 }
@@ -2480,7 +2481,7 @@ void BoxSphereShape::vf14(void) {
         rb->VelAt(&bv, (RVec3*)&this->f34);
         f32 ph = fmod(this->f34 + Mul(6.2831855f, gPhysicsTime) / 2.0f, 6.2831854820251465);
         f32 s = sin(ph);
-        sub += 0.0254f * (1.0f + s);
+        sub += In(1.0f + s);
         if (sub > 0.0f) {
             f32 r = this->radius;
             f32 area = 3.1415927f * (r * r);

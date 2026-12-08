@@ -13,6 +13,7 @@
 #include "game/hitch.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 
 void* operator new(size_t size, const char* tag);
 
@@ -140,13 +141,13 @@ inline void Trailer::Reglue(void) {
         at.x = hitchLocal.x + offset.x;
         at.y = hitchLocal.y + offset.y;
         at.z = hitchLocal.z + offset.z;
-        AttachHitchToBody(&hitch, &at, car, 175196.86f, 0.305f * 10.0f);  // 10 feet
+        AttachHitchToBody(&hitch, &at, car, Lbf(1000.0f) / 0.0254f, Ft(10.0f));
     } else {
         RVec3 at;
         at.x = hitchLocal.x + offset.x;
         at.y = hitchLocal.y + offset.y;
         at.z = hitchLocal.z + offset.z;
-        AttachHitch(&hitch, &at, car, &hitchCar, 175196.86f, 10.0f);
+        AttachHitch(&hitch, &at, car, &hitchCar, Lbf(1000.0f) / 0.0254f, 10.0f);
     }
 }
 
@@ -297,7 +298,7 @@ inline void Trailer::Update(void) {
     RVec3 dav;
     SubR(&dav, &avel, &car->avel);
     torque.y = dav.y;
-    torque.y *= -4071.7498f;
+    torque.y *= -Ft(Lbf(3000.0f));
     torque.z = 0.0f;
     torque.x = 0.0f;
     AddTorque(torque);
@@ -328,7 +329,7 @@ inline void Trailer::Update(void) {
         if (over) {
             slack += 0.016683351f;
         }
-        if (slack > 5.0f && car->speed > 2.2222223f) {
+        if (slack > 5.0f && car->speed > Mph(5.0f)) {
             slack = 0.0f;
             DebugPrint("trailer: regluing to car...");
             Reglue();

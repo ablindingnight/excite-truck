@@ -12,6 +12,7 @@
 #include "game/idealline.h"
 #include "game/centerline.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 
 
 struct SaveRec {
@@ -240,7 +241,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
                 f32 u = InvLerp(0.5f, 0.0f, dist);
                 u = 1.0f < u ? 1.0f : u;
                 u = u > 0.0f ? u : 0.0f;
-                extra = Lerp(0.0f, 6.6666665f + -d, u);
+                extra = Lerp(0.0f, Mph(15.0f) + -d, u);
                 pen = 0.0f;
             }
             total = extra + pen;
@@ -269,7 +270,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             f32 absPen = (f32)absWide;
             at.y = 0.0f;
             if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct((const Vec*)((RVec3*)&at), (const Vec*)&n) < 0.0f && (f32)__fabs(car->avel.y) < 1.5707964f) {
-                f32 m = 17.777779f / pen;
+                f32 m = Mph(40.0f) / pen;
                 m = 1.0f < m ? 1.0f : m;
                 m = 0.8f * m;
                 pt.x = car->mtx.pos.x + at.x * m;
@@ -312,8 +313,8 @@ void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
         dist = PlaneDist(&n, &p, &w->plane->origin);
         vel = PSVECDotProduct((const Vec*)&car->vel, (const Vec*)&n);
         k = -vel;
-        k = 17.777779f < k ? 17.777779f : k;
-        k = k > 0.8888889f ? k : 0.8888889f;
+        k = Mph(40.0f) < k ? Mph(40.0f) : k;
+        k = k > Mph(2.0f) ? k : Mph(2.0f);
         ramp = 0.2f;
         depth = 0.2f * k;
         time = 0.0f;

@@ -4,6 +4,7 @@
 // apart from the strings.
 #include "game/common.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/sound.h"
 #include "game/arrayref.h"
 #include "game/raceopts.h"
@@ -1016,7 +1017,7 @@ inline void CloseCallTracker::Stop(const RaceCarRec* rc) {
 }
 
 inline void CloseCallTracker::Bump(const RaceCarRec* rc, int kind, void* other) {
-    if (rc->speed > 0.44444445f * lbl_8055A02C && kind == 1003 && !turbo) {
+    if (rc->speed > Mph(lbl_8055A02C) && kind == 1003 && !turbo) {
         f32 now = gPhysicsTime;
         int recent = 0;
         CloseCallSlot* oldest;
@@ -1523,7 +1524,7 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
                     ResetGroundHint(q);
                     {
                         f32 g = fn_801DDC8C(q, o->mtx.pos.x, o->mtx.pos.z);
-                        if (g > 4.4444447f && o->vel.y - g > 0.44444445f) {
+                        if (g > Mph(10.0f) && o->vel.y - g > Mph(1.0f)) {
                             int n;
                             ResetGroundHint(q);
                             n = FindGroundLayersAt(q, o->mtx.pos.x, o->mtx.pos.z, at, 1e-7f, 10);

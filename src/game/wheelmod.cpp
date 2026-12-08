@@ -9,6 +9,7 @@
 #include "game/remap.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -224,9 +225,9 @@ void AddMaterialRemapsForModel(const char* model, s32 remap, WNode* t) {
 }
 
 void InitializeWheelDimensions(WheelClass* c, WNode* t) {
-    c->tireRadius = 0.0254f * t->GetFloat("tire_diameter") / 2;
-    c->rimRadius = 0.0254f * t->GetFloat("rim_diameter") / 2;
-    c->width = 0.0254f * t->GetFloat("width");
+    c->tireRadius = In(t->GetFloat("tire_diameter")) / 2;
+    c->rimRadius = In(t->GetFloat("rim_diameter")) / 2;
+    c->width = In(t->GetFloat("width"));
     c->scale = 1.0f;
 }
 

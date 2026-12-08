@@ -4,6 +4,7 @@
 // a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/units.h"
 #include "game/solgroup.h"
 #include "game/idealline.h"
 #include "game/spot.h"
@@ -250,7 +251,7 @@ int CountTubeObstacles(SolGroup** groups, int n) {
     return count;
 }
 
-extern const f32 kObstacleSpan = 3.0500002f;
+extern const f32 kObstacleSpan = Ft(10.0f);
 
 void InitObstacleFromTube(Obst* o, const TrackObj* t) {
     const f32& span = kObstacleSpan;
@@ -261,12 +262,12 @@ void InitObstacleFromTube(Obst* o, const TrackObj* t) {
     axis.z = t->mtx->basis[2].z;
     o->rad = r + 0.5f * (span * (f32)sqrt(axis.x * axis.x + axis.z * axis.z));
     if (t->mtx->basis[2].y < 0.0f) {
-        f32 k = t->half - 1.5250001f;
+        f32 k = t->half - Ft(5.0f);
         c.x = t->mtx->origin.x + t->mtx->basis[2].x * k;
         c.y = t->mtx->origin.y + t->mtx->basis[2].y * k;
         c.z = t->mtx->origin.z + t->mtx->basis[2].z * k;
     } else {
-        f32 k = -(t->half - 1.5250001f);
+        f32 k = -(t->half - Ft(5.0f));
         c.x = t->mtx->origin.x + t->mtx->basis[2].x * k;
         c.y = t->mtx->origin.y + t->mtx->basis[2].y * k;
         c.z = t->mtx->origin.z + t->mtx->basis[2].z * k;
@@ -357,7 +358,7 @@ const f32 kFullFraction = 1;
 int GetLateralVelocityBin(int n, const Vec3* vel, const Vec3* right) {
     const f32& quarter = kBinQuarter;
     f32 half = n * quarter;
-    f32 t = (PSVECDotProduct(vel, right) - -13.333333f) / 26.666666f;
+    f32 t = (PSVECDotProduct(vel, right) - -Mph(30.0f)) / Mph(60.0f);
     CLAMP01(t);
     return LERP(-half, half, t);
 }

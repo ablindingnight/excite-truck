@@ -18,6 +18,7 @@
 #include "game/carbody.h"
 #include "game/makeilpos.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/tscale.h"
 #include "game/phobnode.h"
 
@@ -332,8 +333,8 @@ void Ball::Init(BodyDesc* desc) {
     RigidBody::Init(desc);
     f32 kk = d->stiffK;
     f32 skin = d->skin;
-    f32 radius = 0.0254f * d->radius;
-    f32 k = 4.45f * d->stiff / 0.0254f;
+    f32 radius = In(d->radius);
+    f32 k = Lbf(d->stiff) / 0.0254f;
     f32 stiff = k * (kk * kk);
     RVec3 c(0.0f, 0.0f, 0.0f);
     car = d->car;

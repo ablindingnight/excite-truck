@@ -16,6 +16,7 @@
 #include <string.h>
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include "game/units.h"
 
 
 
@@ -798,14 +799,14 @@ void HybridDriver::v48(void) {
         }
         if (lap && stopped) {
             f34 = 0;
-        } else if (moved > 106.66667f || moved < -500.0f || !stopped || !fn_802B02C8(&car->mtx.pos)) {
+        } else if (moved > kSix * Mph(40.0f) || moved < -500.0f || !stopped || !fn_802B02C8(&car->mtx.pos)) {
             f30 = dist;
             f2C = CMAX(f2C, now);
             f34 = 1;
         } else if (now - f2C > kSix) {
             f34 = 0;
             f2C = 1.0f + (now - kSix);
-            f30 = 17.777779f + (dist - 106.66667f);
+            f30 = Mph(40.0f) + (dist - kSix * Mph(40.0f));
         }
     }
     if (fn_801796C4() || !lbl_8055E522) {
@@ -1192,9 +1193,9 @@ void fn_80191928(PlayerDriver* p) {
     f32 d = PSVECDotProduct((Vec*)&body->mtx.rot.z, (Vec*)&body->vel);
     int steady;
     if (p->f30 == 4) {
-        steady = moving && d < 0.8888889f;
+        steady = moving && d < Mph(2.0f);
     } else {
-        steady = moving && d < 2.6666667f;
+        steady = moving && d < Mph(6.0f);
     }
     if (!steady || busy) {
         p->f30 = 4;
@@ -1204,7 +1205,7 @@ void fn_80191928(PlayerDriver* p) {
         if (++p->f30 - 5 == 29) {
             p->f30 = 3;
         }
-        if (d < -1.3333334f) {
+        if (d < -Mph(3.0f)) {
             p->f30 = 3;
         }
     }
@@ -1310,7 +1311,7 @@ static inline void NoseDown(PlayerDriver* p, f32 air, f32 fwd, RVec3& f, RVec3& 
         f.y *= q;
         f.z *= q;
         PcAddScaled(&at2, &c3->mtx.pos.x, &c3->mtx.rot.z.x, -2.0f);
-        if (fwd > -3.5555556f) {
+        if (fwd > -Mph(8.0f)) {
             p->body->AddForceAt(f, at2);
         }
     }
@@ -1384,7 +1385,7 @@ void PlayerDriver::vf48(void) {
     } else {
         air = 0.5f;
     }
-    if (gPhysicsFrame - f0C > 10 && (car = body)->f25F4 > 0.9f && fwd < 4.4444447f &&
+    if (gPhysicsFrame - f0C > 10 && (car = body)->f25F4 > 0.9f && fwd < Mph(10.0f) &&
         car->airborne >= 3 && !lbl_8055E52A) {
         f32 roll;
         f32 boost;
@@ -1396,7 +1397,7 @@ void PlayerDriver::vf48(void) {
         steer = MaxF(MinF(1.0f, body->f25F0), kNegOne);
         CarBody* c2;
         c2 = body;
-        boost = MinF(1.0f, (c2->speed - 1.7777778f) / 3.5555556f);
+        boost = MinF(1.0f, (c2->speed - Mph(4.0f)) / Mph(8.0f));
         boost = MaxF(boost, 0.0f);
         f32 low;
         f32 high;
@@ -1410,7 +1411,7 @@ void PlayerDriver::vf48(void) {
         rx.y *= k;
         f32 slow;
         rx.z *= k;
-        slow = MaxF(MinF(1.0f, 1.0f - body->speed / 17.777779f), 0.0f);
+        slow = MaxF(MinF(1.0f, 1.0f - body->speed / Mph(40.0f)), 0.0f);
         g = slow * (-0.1f * (steer * FAbs(steer)));
         rx.x += car->mtx.rot.x.x * g;
         rx.y = rx.y + car->mtx.rot.x.y * g;
@@ -1422,7 +1423,7 @@ void PlayerDriver::vf48(void) {
         rx.z *= m;
         PcAddScaled(&at, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
         if (GetCarGear(body) < 0) {
-            if ((f32)__fabs(fwd) < 4.4444447f) {
+            if ((f32)__fabs(fwd) < Mph(10.0f)) {
                 rx.x *= kNegOne;
                 rx.y *= kNegOne;
                 rx.z *= kNegOne;
@@ -1449,7 +1450,7 @@ void PlayerDriver::vf48(void) {
     if (input->v34() || f30 == 3) {
         RequestCarGear(body, -1);
         car = body;
-        if (VDot(&car->vel, &car->mtx.rot.z) < 6.6666665f ||
+        if (VDot(&car->vel, &car->mtx.rot.z) < Mph(15.0f) ||
             input->Throttle() > 0.6f) {
             SetCarThrottle(body, MaxF(1.0f, input->Throttle()));
         } else {
@@ -1556,7 +1557,7 @@ void PlayerDriver::vf48(void) {
         f32 turn;
         c5 = body;
         str = 1.0f;
-        sr = c5->speed / 4.4444447f;
+        sr = c5->speed / Mph(10.0f);
         if (str < sr) {
             sr = str;
         }

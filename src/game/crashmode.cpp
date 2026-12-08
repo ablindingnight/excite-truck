@@ -4,6 +4,7 @@
 // the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/units.h"
 #include "game/gamemode.h"
 #include "game/sound.h"
 #include "game/ilayout.h"
@@ -341,7 +342,7 @@ void CalculateCrashDamage(int car) {
     s->elapsed = 0.0f;
     s->time = -100.0f;
     s->boosted = 0;
-    s->damage = 20.0f * (lbl_8055AE30 * PSVECMag((const Vec*)((V3*)&rc->vel))) / 53.333332f;
+    s->damage = 20.0f * (lbl_8055AE30 * PSVECMag((const Vec*)((V3*)&rc->vel))) / Mph(120.0f);
     s->scored = 0;
     s->score = -1;
 }
@@ -483,7 +484,7 @@ void CrashMode::vf14(void) {
         f32 now = gPhysicsTime;
         f32 since = now - rc->f26A0;
         f32 window = 1.5f;
-        if (speed > 3.5555556f || PSVECDotProduct((const Vec*)((V3*)&rc->avel), (const Vec*)((V3*)&rc->avel)) > 0.2f * 0.2f) {
+        if (speed > Mph(8.0f) || PSVECDotProduct((const Vec*)((V3*)&rc->avel), (const Vec*)((V3*)&rc->avel)) > 0.2f * 0.2f) {
             window *= 1.5f;
         }
         done = 0;

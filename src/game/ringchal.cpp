@@ -5,6 +5,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/phob.h"
 #include "game/pathset.h"
 #include "game/valuebinding.h"
@@ -1731,7 +1732,7 @@ inline int RingChalMaster::vfB0(int car, Respawn* r, int c) {
         if (s->teles && s->teles->count > 0 && s->teles->data[s->f10].b30) {
             ObjTeleport* t = s->Next();
             PlaceCarAtTeleport(r, t);
-            ScaleV(&r->vel, &t->mtx.basis[2], 26.666666f);
+            ScaleV(&r->vel, &t->mtx.basis[2], Mph(60.0f));
             r->place.origin.y += 7.625f;
             return 1;
         }

@@ -11,6 +11,7 @@
 #include "game/math_types.h"
 #include "game/respawn.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/clamp01.h"
 #include "game/makeilpos.h"
 #include "game/ease.h"
@@ -2128,7 +2129,7 @@ static inline f32 Angle(const V2& b, const V2& a) {
 
 // Add teleport: who/except, where (0 = world point facing a direction, 2 = starting positions) and speed.
 void AddInterludeTeleportEvent(void) {
-    lbl_8055E84C = 0.44444445f * (f32)atof(gInterludeInputLine);
+    lbl_8055E84C = Mph((f32)atof(gInterludeInputLine));
     SetInterludeTextInput(0);
     TeleportEvent* e = (TeleportEvent*)AddInterludeEvent();
     e->type = 4;
@@ -2274,7 +2275,7 @@ void CancelInterludeThink(void) {
 }
 
 void AddInterludeThinkEvent(void) {
-    lbl_8055E858 = 0.44444445f * (f32)atof(gInterludeInputLine);
+    lbl_8055E858 = Mph((f32)atof(gInterludeInputLine));
     ThinkEvent* e = (ThinkEvent*)AddInterludeEvent();
     e->type = 5;
     e->kind = lbl_8055E854;

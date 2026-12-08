@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/clamp01.h"
 
 extern "C" int strcmp(const char* a, const char* b);
@@ -72,9 +73,9 @@ inline void RoadSound::AddSound(ValueNode* node) {
         DebugPrint("roadsnd: can't find %s", name);
     }
     e->surface = node->GetIntValue("surftype");
-    e->speed1 = 0.44444445f * node->GetFloat("speed1");
-    e->speed2 = 0.44444445f * node->GetFloat("speed2");
-    e->speed3 = 0.44444445f * node->GetFloat("speed3");
+    e->speed1 = Mph(node->GetFloat("speed1"));
+    e->speed2 = Mph(node->GetFloat("speed2"));
+    e->speed3 = Mph(node->GetFloat("speed3"));
     e->vol2 = node->GetFloat("vol2");
     e->vol3 = node->GetFloat("vol3");
     e->pitch1 = node->GetFloat("pitch1");

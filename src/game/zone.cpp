@@ -28,6 +28,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/clamp01.h"
 #include "game/round.h"
 #include "game/stopsound.h"
@@ -2475,7 +2476,7 @@ inline int ZoneMaster::vfA0(Respawn* r, int idx, int c) {
     it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
     path = it.line;
     fn_801B8048(r, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
-    ScaleV((ZoneVec3*)&r->vel, (const ZoneVec3*)&r->place.basis[2], 4.4444447f);
+    ScaleV((ZoneVec3*)&r->vel, (const ZoneVec3*)&r->place.basis[2], Mph(10.0f));
     r->mode = 1;
     return 1;
 }

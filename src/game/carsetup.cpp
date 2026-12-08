@@ -3,6 +3,7 @@
 // metric), plus a table of named tweak multipliers applied on top. Names are guesses apart from
 // the keys and messages.
 #include "game/common.h"
+#include "game/units.h"
 #include "game/wheelsetup.h"
 #include "game/strcopy.h"
 
@@ -15,24 +16,20 @@ ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 }
 
-#define Lb(x) (0.4545f * (x))  // pounds to kilograms
-#define Ft(x) (0.305f * (x))  // feet to metres
-#define In(x) (0.0254f * (x))  // inches to metres
-#define Lbf(x) (4.45f * (x))  // pounds-force to newtons
 
 static inline void WheelDefaults(WheelSetup* w, int front) {
-    w->rideHeight = 0.127f;
-    w->spring = front ? 70078.734f : 43799.215f;
+    w->rideHeight = In(5.0f);
+    w->spring = front ? Lbf(400.0f) / 0.0254f : Lbf(250.0f) / 0.0254f;
     f32 reb;
-    f32 bmp = 1896.7213f;
-    reb = 6127.868f;
+    f32 bmp = Lbf(130.0f) / 0.305f;
+    reb = Lbf(420.0f) / 0.305f;
     w->bump = bmp;
     w->rebound = reb;
-    w->bumpstopHeight = 0.2794f;
-    w->bumpstopRate = 105118.11f;
-    w->unk1C = 350393.72f;
+    w->bumpstopHeight = In(11.0f);
+    w->bumpstopRate = Lbf(600.0f) / 0.0254f;
+    w->unk1C = Lbf(2000.0f) / 0.0254f;
     w->unk20 = 8754.098f;
-    w->radius = 0.3556f;
+    w->radius = In(14.0f);
 }
 
 #include "game/carsetup.h"
@@ -76,13 +73,13 @@ void fn_80279D3C(void) {}
 
 void InitializeVehiclePhysicsParams(CarSetup* s) {
     memset(s, 0, sizeof(CarSetup));
-    s->mass = 1477.125f;
-    s->mx = 2705.9114f;
-    s->mz = 422.79865f;
-    s->my = 2705.9114f;
-    s->ftrack = 0.0254f * 60.0f;  // 60 inches
-    s->rtrack = 0.0254f * 60.0f;
-    s->wheelbase = 2.7432f;
+    s->mass = Lb(3250.0f);
+    s->mx = 64000.0f * (0.4545f * 0.305f * 0.305f);
+    s->mz = 10000.0f * (0.4545f * 0.305f * 0.305f);
+    s->my = 64000.0f * (0.4545f * 0.305f * 0.305f);
+    s->ftrack = In(60.0f);
+    s->rtrack = In(60.0f);
+    s->wheelbase = In(108.0f);
     s->balance = 0.5f;
     s->torqueBalance = 1.0f;
     s->finalDrive = 4.0f;
@@ -91,13 +88,13 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->gears[1] = 2.2f;
     s->gears[2] = 1.65f;
     s->gears[3] = 1.15f;
-    s->collideCmHeight = 0.254f;
-    s->cmHeight = 0.254f;
-    s->airDrag = 0.55815005f;
-    s->fsway = 21023.623f;
-    s->rsway = 10511.8115f;
-    s->torqueMax = 339.3125f;
-    s->powerMax = 223800.0f;
+    s->collideCmHeight = In(10.0f);
+    s->cmHeight = In(10.0f);
+    s->airDrag = Ft(Ft(6.0f));
+    s->fsway = Lbf(120.0f) / 0.0254f;
+    s->rsway = Lbf(60.0f) / 0.0254f;
+    s->torqueMax = Ft(Lbf(250.0f));
+    s->powerMax = Hp(300.0f);
     s->torqueRpm = 4800.0f;
     s->powerRpm = 8000.0f;
     s->redline = 6000.0f;
@@ -114,7 +111,7 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->slip = 1.0f;
     s->loadFactor = 1.0f;
     s->unk11C = 0.7f;
-    s->brake = 2714.5f;
+    s->brake = Ft(Lbf(2000.0f));
     s->speedSteering = 1.0f;
     s->wheelLock = DegToRad(30.0f);
 }
@@ -133,7 +130,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
     s->cmHeight = In(c->GetFloat("cm_height"));
     s->collideCmHeight = In(c->GetFloat("collide_cm_height", 29.999998f));
     f32 drag = c->GetFloat("air_drag", 6.0f);
-    drag *= 0.093025006f;
+    drag *= 0.305f * 0.305f;
     s->airDrag = drag;
 
     ValueNode* tr = t->FindChild("Transmission");
@@ -148,7 +145,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
     ValueNode* e = t->FindChild("EngineNormal");
     s->torqueMax = Ft(Lbf(e->GetFloat("torque_max")));
     s->torqueRpm = e->GetFloat("torque_rpm");
-    s->powerMax = 746.0f * e->GetFloat("power_max");
+    s->powerMax = Hp(e->GetFloat("power_max"));
     s->powerRpm = e->GetFloat("power_rpm");
     s->drag = Ft(Lbf(e->GetFloat("drag")));
     s->idleSpeed = e->GetFloat("idle_speed");

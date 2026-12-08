@@ -9,6 +9,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). vfF8 calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/units.h"
 #include "game/deity.h"
 #include "game/sound.h"
 #include "game/valuebinding.h"
@@ -808,8 +809,8 @@ static inline ValueNode* FindTable(const char* name) {
 // Helper name unproven: reads the crush_table tuning values.
 inline void CrushMaster::LoadTuning(ValueNode* t) {
     timeout = t->GetFloat("timeout", 180.0f);
-    gCrushTuningValues.speedA = 0.44444445f * t->GetFloat("ai_speed_a", 160.0f);
-    gCrushTuningValues.speedB = 0.44444445f * t->GetFloat("ai_speed_b", 100.0f);
+    gCrushTuningValues.speedA = Mph(t->GetFloat("ai_speed_a", 160.0f));
+    gCrushTuningValues.speedB = Mph(t->GetFloat("ai_speed_b", 100.0f));
     gCrushTuningValues.speedATime = t->GetFloat("ai_speed_a_time", 60.0f);
     gCrushTuningValues.speedBTime = t->GetFloat("ai_speed_b_time", 120.0f);
     gCrushTuningValues.alwaysRadar = t->GetBool("always_show_radar", 0);
@@ -1171,7 +1172,7 @@ inline void CrushMaster::vfA8(int car, int b) {
                 NormV2(&d);
                 PlaceCarOnGround(&r, &to, &d);
                 r.place.origin.y += 3.0f;
-                TScale(&r.vel, &r.place.basis[2], 8.888889f);
+                TScale(&r.vel, &r.place.basis[2], Mph(20.0f));
             }
         } else if (rec->mtx.rot.y.y < 0.2f) {
             fwd.x = rec->mtx.rot.z.x;
@@ -1513,7 +1514,7 @@ static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 a1, f32 a0)
         dur = 0.7f * dur;
         dur = MAX(dur, 2.0f);
         speed = 0.7f * speed;
-        speed = MAX(speed, 17.777779f);
+        speed = MAX(speed, Mph(40.0f));
         dist = 0.9f * dist;
         dist = MAX(dist, 40.0f);
     } while (tries-- > 0);
@@ -1540,7 +1541,7 @@ inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, int d, u32* flags
     pos->x = p.x;
     pos->y = p.z;
     *flags = 0x21F;
-    *speed = 9.777778f;
+    *speed = Mph(22.0f);
     return 1;
 }
 
@@ -1591,7 +1592,7 @@ static inline void Retarget(CrushTarget* t, int i) {
         V2 p = FindClearCrushSpot(&here, 10, 5.0f, 5.0f);
         t->x = p.x;
         t->y = p.y;
-        t->speed = 17.777779f;
+        t->speed = Mph(40.0f);
         t->until = 5.0f + gPhysicsTime;
     }
 }
@@ -1651,7 +1652,7 @@ static inline void Punt(int a, int victim) {
         imp.z *= kk;
     }
     f32 fD4v = v->mass;
-    imp.y = 17.777779f * fD4v / 0.0166833512f;
+    imp.y = Mph(40.0f) * fD4v / 0.0166833512f;
     RVec3 at = v->mtx.pos;
     at.y += 0.5f;
     ((RigidBody*)v)->AddForceAt(imp, at);

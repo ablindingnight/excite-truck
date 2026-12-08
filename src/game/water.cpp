@@ -12,6 +12,7 @@ const f32 lbl_80564D78 = 2;
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/camframe34.h"
 #include "game/viewport.h"
 
@@ -276,7 +277,7 @@ void LoadWaterGraphicsSettings(void) {
 f32 fn_802BEFB4(void) {
     u8* c = GetCarInfo(GetViewCar(-1));
     f32 h = *(f32*)(*(u8**)(c + 8) + 0x64);
-    f32 t = MaxF(MinF(1.0f, InvLerp(22.222223f, 66.666666f, h)), 0.0f);
+    f32 t = MaxF(MinF(1.0f, InvLerp(Mph(50.0f), Mph(150.0f), h)), 0.0f);
     return 0.7f + Mul(t, 1.3f);
 }
 

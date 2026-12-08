@@ -10,6 +10,7 @@
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (vfF8 -> Setup, vfF4 -> Pickup ctor, vf44 -> Draw); those callers are compiled without inlining.
 #include "game/strcopy.h"
+#include "game/units.h"
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
@@ -1887,7 +1888,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         boosts++;
         maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
     }
-    if (GetDeityCarByIndex(id)->State()->mode == 0 && rc->f1F0 == 0x50 && rc->speed > 44.444447f) {
+    if (GetDeityCarByIndex(id)->State()->mode == 0 && rc->f1F0 == 0x50 && rc->speed > Mph(100.0f)) {
         TryShowPopup(4, 1);
     }
     f58 = 0.0f;
@@ -2700,12 +2701,12 @@ inline void BetaMaster::vfFC(void) {
 // constructor a call - no dont_inline pragma needed.
 inline void BetaMaster::LoadLevel(void) {
     int loaded;
-    hispeedThresh = 57.77778f;
+    hispeedThresh = Mph(130.0f);
     {
         TableRef ref("betarace", "info");
         ValueNode* const n = ref.node;
         if (n) {
-            hispeedThresh = 0.44444445f * n->GetFloat("hispeed_thresh", 130.0f);
+            hispeedThresh = Mph(n->GetFloat("hispeed_thresh", 130.0f));
             scoreFactor = n->GetFloat("score_factor", 1.0f);
             DebugPrint("betarace: score_factor = %1.2f", scoreFactor);
         }

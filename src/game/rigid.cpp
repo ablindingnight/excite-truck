@@ -12,6 +12,7 @@
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
@@ -145,11 +146,11 @@ void RigidBody::SetMass(f32 m, f32 ix, f32 iy, f32 iz) {
     f32 siZ;
     f32 siY;
     f32 siX;
-    f32 kilogramMass = 0.4545f * m;
+    f32 kilogramMass = Lb(m);
     mass = kilogramMass;
-    siX = 0.305f * (0.305f * (0.4545f * ix));
-    siY = 0.305f * (0.305f * (0.4545f * iy));
-    siZ = 0.305f * (0.305f * (0.4545f * iz));
+    siX = Ft(Ft(Lb(ix)));
+    siY = Ft(Ft(Lb(iy)));
+    siZ = Ft(Ft(Lb(iz)));
     inertia.Set(siX, siY, siZ);
     // Build the inverse diagonal from the SI moments.
     invI.x.Set(1.0f, 0.0f, 0.0f);

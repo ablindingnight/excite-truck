@@ -15,6 +15,7 @@
 #include "game/mathutil.h"
 #include "game/groundvis.h"
 #include "game/rvec.h"
+#include "game/units.h"
 // Lane offset of the grid columns: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 lbl_805625B8 = 5;
 
@@ -218,7 +219,7 @@ void fn_801B07B4(TeleportInfo* t, const ILPos* at) {
     }
     fn_801B8040(t, &p, 0.0f);
     t->a3C = 0;
-    TScale(&t->vel, &t->dir, 26.666666f);
+    TScale(&t->vel, &t->dir, Mph(60.0f));
     ValVec3 v = t->pos;
     if (gBridgeTeleportBounds && IsPointInBoundSet(gBridgeTeleportBounds, v.x, v.z)) {
         v.y += 200.0f;

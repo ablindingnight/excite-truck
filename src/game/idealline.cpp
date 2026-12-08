@@ -7,6 +7,7 @@
 #include "game/plainvec.h"
 #include "game/idealline.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/makeilpos.h"
 
 extern "C" {
@@ -191,7 +192,7 @@ inline f32 LineFollower::Project(IdealPoint* s, f32 t, V2* p) {
     return (dx * ox + dy * oy) / s->len;
 }
 
-extern const f32 kIdealLaneMargin = 15.0f * 0.305f;
+extern const f32 kIdealLaneMargin = Ft(15.0f);
 
 
 #pragma push

@@ -11,6 +11,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
@@ -295,7 +296,7 @@ void Proxer::Process(void) {
                         f32 rel;
                         q->bFlag = 0;
                         rel = sgn * q->dvel.y;
-                        if (rel < -0.8888889f) {
+                        if (rel < -Mph(2.0f)) {
                             d = sgn * q->dpos.y;
                             f32 tt = -((d - gap) / rel);
                             if (tt < 8.0f || d <= reach) {
@@ -314,7 +315,7 @@ void Proxer::Process(void) {
                         f32 dv;
                         q->aFlag = 0;
                         dv = q->dvel.y;
-                        if (sgn * -dv < -0.8888889f) {
+                        if (sgn * -dv < -Mph(2.0f)) {
                             f32 tt = -((gap + sgn * q->dpos.y) / (sgn * dv));
                             if (tt < 8.0f || sgn * -q->dpos.y <= reach) {
                                 q->bFlag = 1;

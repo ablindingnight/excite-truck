@@ -2,6 +2,7 @@
 // flag distance, pit speed), creates per-car AI info, formats car numbers, and builds the driver object
 // behind each local car (AI, arena, park or null). Names are guesses.
 #include "game/common.h"
+#include "game/units.h"
 #include "game/buildquery.h"
 #include "game/racesetup.h"
 #include "game/proxer.h"
@@ -147,10 +148,10 @@ void FindEventAINode(void) {
 void fn_80134770(void) { gEventAiNode = 0; }
 
 // Stripped by the linker; its literal and constants come first in the pools.
-f32 fn_80134770_flag_offset(void) { return 0.305f * GetAiTunable("flag_offset", 350.0f); }
+f32 fn_80134770_flag_offset(void) { return Ft(GetAiTunable("flag_offset", 350.0f)); }
 
 static inline f32 DefaultGreenFlag(void) {
-    f32 offset = 0.305f * GetAiTunable("flag_offset", 350.0f);
+    f32 offset = Ft(GetAiTunable("flag_offset", 350.0f));
     return GetCenterLineLength() - offset;
 }
 
@@ -166,7 +167,7 @@ void InitializeRaceGrid(AIRace* race) {
     if (g < 0.0f) {
         lbl_8055E0A0 = DefaultGreenFlag();
     }
-    gAiPitSpeed = 0.44444445f * GetAiTunable("pit_speed", 20.0f);
+    gAiPitSpeed = Mph(GetAiTunable("pit_speed", 20.0f));
     DebugPrint("ai: pit_speed = %1.1f mph", gAiPitSpeed / 0.44444445f);
     gAiRttGreenFlagLon = GetAiTunable("rtt_greenflag_lon", GetCenterLineLength() / 2);
     CreateProxer(lbl_8055E0B0);

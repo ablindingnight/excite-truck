@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/camframe.h"
@@ -520,7 +521,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     y = c->view.pos.y;
     if (!SnapToGroundKeepHint(c->car->hint, &c->view.pos.x)) {
         c->view.pos.y = y;
-        c->bump = 9.150001f - 0.97f * (9.150001f - c->bump);
+        c->bump = Ft(30.0f) - 0.97f * (Ft(30.0f) - c->bump);
     } else {
         c->view.pos.y = c->view.pos.y + gap;
         if (c->view.pos.y < y) {
@@ -529,7 +530,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
         c->bump = Mul(c->bump, 0.97f);
     }
     f32 bumpv = c->bump;
-    f32 v = 9.150001f < bumpv ? 9.150001f : bumpv;
+    f32 v = Ft(30.0f) < bumpv ? Ft(30.0f) : bumpv;
     v = v > 0.0f ? v : 0.0f;
     c->bump = v;
     c->view.pos.y = c->view.pos.y + c->bump;
@@ -581,7 +582,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         f32 along = PSVECDotProduct((const Vec*)&c->frame.axes.fwd.x, (const Vec*)c->vel);
         // The original computes a travel direction here and never uses it (its compares survive).
         f32 dir = 0.0f;
-        if (along > 3.5555556f || along < -5.3333335f) {
+        if (along > Mph(8.0f) || along < -Mph(12.0f)) {
             dir = along > 0.0f ? 1.0f : -1.0f;
         }
         f32 on = GetCarGear(c->car) < 0 ? -1.0f : 1.0f;

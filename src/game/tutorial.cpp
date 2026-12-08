@@ -3,6 +3,7 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings. FIRST DRAFT: the challenge classes' methods are not written yet.
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/common.h"
 #include "game/worldstate.h"
 #include "game/pathset.h"
@@ -1803,7 +1804,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 dir.y *= inv;
             }
             PlaceCarOnGround((TCar*)carp, &pos, &dir);
-            spd = 0.44444445f * place->GetFloat("speed", 0.0f);
+            spd = Mph(place->GetFloat("speed", 0.0f));
             TCar* car = (TCar*)carp;
             car->vel.x = car->fwd.x * spd;
             car->vel.y = car->fwd.y * spd;

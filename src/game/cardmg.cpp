@@ -4,6 +4,7 @@
 // from the strings.
 #include "game/common.h"
 #include "game/mathutil.h"
+#include "game/units.h"
 #include "game/carlayout.h"
 #include "game/buildquery.h"
 #include "game/mtx33.h"
@@ -205,7 +206,7 @@ void InitializeCarDamage(u8* p, u8* desc) {
         }
     }
     ((CarBody*)p)->f5F8 = *(s32*)((u8*&)((CarBody*)p)->layout);
-    ((CarBody*)p)->f5F4 = 1818.0f / (0.4545f * ((CarDesc*)desc)->mass);
+    ((CarBody*)p)->f5F4 = 1818.0f / Lb(((CarDesc*)desc)->mass);
     if (((CarBody*)p)->f314 >= -0.0001f) {
         ((CarBody*)p)->f5F4 = ((CarBody*)p)->f5F4 * ((CarBody*)p)->f314;
     } else {
@@ -552,7 +553,7 @@ static inline f32 DentClamp(f32 v, f32 lo, f32 hi) {
 // `from`), up to three links deep.
 void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
     DentPoint* pt = (DentPoint*)((u8*&)((CarBody*)p)->layout) + i;
-    f32 k = 10.0f * (0.0000068539325f * pt->soft);
+    f32 k = 10.0f * ((0.305f / Lbf(10000.0f)) * pt->soft);
     f32 mag = PSVECMag(push);
     DentVec d;
     d.x = push->x * k;
@@ -879,7 +880,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             if (hm < 30000.0f) {
                 return;
             }
-            if (other < 0 && ((CarBody*)p)->speed < 13.333333f && hm < 300000.0f) {
+            if (other < 0 && ((CarBody*)p)->speed < Mph(30.0f) && hm < 300000.0f) {
                 return;
             }
         }
