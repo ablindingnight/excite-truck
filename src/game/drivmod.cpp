@@ -537,7 +537,7 @@ void ComputeRiderBonePoses(BonePose* out, const BVec* pts, const BoneLink* links
             d.x = c.x - v.x;
             d.y = c.y - v.y;
             d.z = c.z - v.z;
-            f32 len = PSVECMag((const Vec*)&d.x);
+            f32 len = PSVECMag(&d);
             BRot m;
             if (len > 0.001f) {
                 f32 k = -1.0f / len;
@@ -546,8 +546,8 @@ void ComputeRiderBonePoses(BonePose* out, const BVec* pts, const BoneLink* links
                 m.rx.y = d.y * k;
                 m.rx.z = d.z * k;
                 BVec axis;
-                PSVECCrossProduct((const Vec*)&b->rx.x, (const Vec*)&m.rx.x, (Vec*)&axis.x);
-                f32 a = PSVECMag((const Vec*)&axis.x);
+                PSVECCrossProduct(&b->rx, &m.rx, &axis);
+                f32 a = PSVECMag(&axis);
                 BRot r;
                 if (a > 0.0001f) {
                     f32 inv = 1.0f / a;
@@ -692,7 +692,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     v.x = ((CarDrawState*)car)->f240 + d->yaw;
     v.y = 0.0f;
     v.z = roll;
-    f32 ang = PSVECMag((const Vec*)&v.x);
+    f32 ang = PSVECMag(&v);
     if (ang > 0.0001f) {
         f32 inv = 1.0f / ang;
         AxisAngleRows(rot, inv * v.z, inv * v.y, inv * v.x, ang);

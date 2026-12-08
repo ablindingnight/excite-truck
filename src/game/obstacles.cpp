@@ -1135,7 +1135,7 @@ void FencePole::Update(void) {
         avel.y *= 0.9f;
         avel.z *= 0.9f;
         ValVec3 c;
-        PSVECCrossProduct((const Vec*)&mtx.rot.y, (const Vec*)&restPose.rot.y, (Vec*)&c.x);
+        PSVECCrossProduct(&mtx.rot.y, &restPose.rot.y, &c);
         if (mtx.rot.y.y < 0.92f) {
             TAddSTo((ValVec3*)&avel, &c, 0.1f);
         }

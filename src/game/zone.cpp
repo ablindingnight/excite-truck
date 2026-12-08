@@ -945,7 +945,7 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
         CenterOf(mid, g);
         ZoneVec3 at;
         ZoneVec3 ring;
-        f32 half = PSVECDistance((const Vec*)&g->a, (const Vec*)&g->b) / 2.0f;
+        f32 half = PSVECDistance(&g->a, &g->b) / 2.0f;
         ring.y = g->ringY;
         f32 zv = mid.z;
         ring.x = mid.x;
@@ -954,7 +954,7 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
         at.x = t->pos.x + t->vel.x * dtv;
         at.y = t->pos.y + t->vel.y * dtv;
         at.z = t->pos.z + t->vel.z * dtv;
-        if (PSVECSquareDistance((const Vec*)&at, (const Vec*)&ring) > half * half) {
+        if (PSVECSquareDistance(&at, &ring) > half * half) {
             r = 1;
         }
     }
@@ -974,15 +974,15 @@ int CheckGateProximity(const Gate* g, const Watcher* w, f32* out) {
     d.x = mid.x - w->pos.x;
     d.y = mid.y - w->pos.y;
     d.z = mid.z - w->pos.z;
-    f32 dist2 = PSVECDotProduct((const Vec*)&d, (const Vec*)&d);
+    f32 dist2 = PSVECDotProduct(&d, &d);
     int r = 0;
     if (dist2 < 275625.0f) {
-        r = PSVECDotProduct((const Vec*)&d, (const Vec*)&w->dir) > -0.1f;
+        r = PSVECDotProduct(&d, &w->dir) > -0.1f;
         if (!r) {
             d.x = g->b.x - w->pos.x;
             d.y = g->b.y - w->pos.y;
             d.z = g->b.z - w->pos.z;
-            r = PSVECDotProduct((const Vec*)&d, (const Vec*)&w->dir) > -0.1f;
+            r = PSVECDotProduct(&d, &w->dir) > -0.1f;
         }
         if (r && out) {
             *out = dist2;
@@ -1341,7 +1341,7 @@ void Gate::Scale(f32 f) {
     f32 d;
     b.y = 0.0f;
     a.y = 0.0f;
-    d = PSVECDistance((const Vec*)&a, (const Vec*)&b);
+    d = PSVECDistance(&a, &b);
 #define s (f / d)
     {
         f32 ay;
@@ -1507,7 +1507,7 @@ void ZoneMaster::DrawNextGate(void) {
                 g = NextGate(g);
             } while (g->ring);
         }
-        if (g == nextGate || PSVECSquareDistance((const Vec*)&g->a, (const Vec*)(WatcherPos())) < 40000.0f) {
+        if (g == nextGate || PSVECSquareDistance(&g->a, (WatcherPos())) < 40000.0f) {
             if (nextGate != g) {
                 nextGate = g;
                 nextT = fn_8013CB3C();
@@ -2529,7 +2529,7 @@ inline int ZoneMaster::vf8C(int p, int key) {
         DebugPrint("\tcenter %.2f,%.2f", t->p60.x, t->p60.z);
         tan.x = t->dirX;
         tan.y = t->dirZ;
-        half = PSVECDistance((const Vec*)&levels->levels->gates->a, (const Vec*)&levels->levels->gates->b) * 0.5f;
+        half = PSVECDistance(&levels->levels->gates->a, &levels->levels->gates->b) * 0.5f;
         f32 tanY = tan.y;
         len = sqrt(tan.x * tan.x + tanY * tan.y);
         f32 mag = (f32)__fabs(len);

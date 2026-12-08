@@ -322,9 +322,9 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
 
     pl = ((PolyShape*)o)->planes;
     for (int i = 0; i < ((PolyShape*)o)->n; pl++, i++) {
-        f64 mag = __fabs(PSVECDotProduct((const Vec*)&lv, (const Vec*)&pl->n));
+        f64 mag = __fabs(PSVECDotProduct(&lv, (const Vec*)&pl->n));
         a = (f32)mag;
-        f32 distance = PSVECDotProduct((const Vec*)&lc, (const Vec*)&pl->n) - pl->d;
+        f32 distance = PSVECDotProduct(&lc, (const Vec*)&pl->n) - pl->d;
         d = distance + a;
         if (d >= 0.001f) {
             sum += d * d;
@@ -343,7 +343,7 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
         dd.x += cv->axis.x * t;
         dd.y += cv->axis.y * t;
         dd.z += cv->axis.z * t;
-        m = PSVECMag((const Vec*)&dd.x);
+        m = PSVECMag(&dd);
         pen = cv->radius - m;
         if (m > 0.01f && pen > 0.001f) {
             q = &push[count++];
@@ -377,7 +377,7 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
     dv.x = w.x - c[0];
     dv.y = w.y - c[1];
     dv.z = w.z - c[2];
-    m = PSVECMag((const Vec*)&dv.x);
+    m = PSVECMag(&dv);
     dep = r - m;
     *depth = dep;
     if (dep > 0.0f) {
@@ -434,7 +434,7 @@ void ComputeFrictionImpulse(RVec3* out, const RVec3* pt, const RVec3* n, u8* a, 
     f.x *= -1000.0f;
     f.y *= -1000.0f;
     f.z *= -1000.0f;
-    f32 mag = PSVECMag((const Vec*)&f.x);
+    f32 mag = PSVECMag(&f);
     f32 fb = ((CollShape*)b)->skin;
     f32 fa = ((CollShape*)a)->skin;
     f32 lim = 0.5f * mu * (fa + fb);
@@ -707,7 +707,7 @@ void fn_80199894(u8* p, u8* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f3
         tv.x = rel.x + n->x * -vn;
         tv.y = rel.y + n->y * -vn;
         tv.z = rel.z + n->z * -vn;
-        f32 tl = PSVECMag((const Vec*)&tv.x);
+        f32 tl = PSVECMag(&tv);
         if (tl > 0.05f) {
             f32 inv = 1.0f / MaxF(tl, 0.05f);
             tv.x *= inv;
@@ -822,7 +822,7 @@ int CollideSphereWithPoint(u8* p, const f32* c, const RVec3* at, u32 a, u32 b, f
         n.v[2] = d.v[2] * inv;
         rb->VelAt(&vel, at);
         f32 k = pen * ((CollShape*)p)->stiff;
-        PSVECDotProduct((const Vec*)&vel, (const Vec*)n.v);
+        PSVECDotProduct(&vel, (const Vec*)n.v);
         imp.x = n.v[0] * k;
         imp.y = n.v[1] * k;
         imp.z = n.v[2] * k;
@@ -951,7 +951,7 @@ void ResolveSphereGroundCollision(u8* p, const f32* c, f32* d, f32 r) {
         f.x = f.x + d[0] * m;
         f.y = f.y + d[1] * m;
         f.z = f.z + d[2] * m;
-        f32 fm = PSVECMag((const Vec*)&f.x);
+        f32 fm = PSVECMag(&f);
         f32 lim = k * ((CollShape*)p)->skin;
         lim = lim > 0.02f ? lim : 0.02f;
         if (fm > lim) {
@@ -963,7 +963,7 @@ void ResolveSphereGroundCollision(u8* p, const f32* c, f32* d, f32 r) {
         imp.x += f.x;
         imp.y += f.y;
         imp.z += f.z;
-        f32 w = -PSVECDotProduct((const Vec*)&o->avel, (const Vec*)&nrm);
+        f32 w = -PSVECDotProduct(&o->avel, &nrm);
         w = 0.1f * (w * k);
         t.x = nrm.x * w;
         t.y = nrm.y * w;
@@ -1041,7 +1041,7 @@ int CollideSphereTubeSide(u8* p, const f32* c, u8* q, f32 r) {
                 n.x = l.x;
                 n.y = l.y;
                 n.z = 0.0f;
-                PSVECNormalize((const Vec*)&n.x, (Vec*)&n.x);
+                PSVECNormalize(&n, &n);
                 MulVec(&nw, &n, ((CollShape*)q)->frame);
                 nn = nw;
                 DispatchSphereContact(p, q, &w, &nn, 0, 0, r, 0.0f, 0.0f);
@@ -1112,7 +1112,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
         RigidBody* rb = (RigidBody*)((BoxShape*)q)->owner;
         if (rb) {
             SphScale(&d.x, &((RigidBody*)rb)->vel.x, -1.0f);
-            len = PSVECMag((const Vec*)&d.x);
+            len = PSVECMag(&d);
             if (debug) {
                 DebugPrint("tunneling: %1.2f", len);
             }
@@ -1157,7 +1157,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
             d.x = back.x - c->x;
             d.y = back.y - c->y;
             d.z = back.z - c->z;
-            len = PSVECMag((const Vec*)&d.x);
+            len = PSVECMag(&d);
             if (len < 0.01f) {
                 if (debug) {
                     DebugPrint("-collide_explicit_sphere_box: (2) delta_length = %f", len);
@@ -1256,7 +1256,7 @@ int CollideSphereWithBox(u8* p, u8* q, const RVec3* off, const RVec3* dir) {
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
         w.z = w.z + m->pos.z;
-        d2 = PSVECSquareDistance((const Vec*)(p + 0x34), (const Vec*)&w);
+        d2 = PSVECSquareDistance((const Vec*)(p + 0x34), &w);
     }
     f32 rr = LoadF(&((BoxShape*)q)->radius) + LoadF(&((SphereShape*)p)->radius);
     if (d2 > rr * rr) {
@@ -1411,7 +1411,7 @@ int CollideSphereRing(u8* p, u8* q) {
             n.x = l.x - a.x;
             n.y = l.y - a.y;
             n.z = l.z - a.z;
-            PSVECNormalize((const Vec*)&n.x, (Vec*)&n.x);
+            PSVECNormalize(&n, &n);
             a.z = l.z;
             RMtx* m = ((CollShape*)q)->frame;
             MulVec(&w, &a, m);
@@ -1518,7 +1518,7 @@ void CollideFlatSphereBox(u8* p, u8* q, const RVec3* a, const RVec3* b) {
     d[0] = c.x - ((FlatSphereShape*)p)->f34;
     d[1] = c.y - ((FlatSphereShape*)p)->f38;
     d[2] = c.z - ((FlatSphereShape*)p)->f3C;
-    f32 sq = PSVECSquareDistance((const Vec*)&c, (const Vec*)(p + 0x34));
+    f32 sq = PSVECSquareDistance(&c, (const Vec*)(p + 0x34));
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
@@ -1666,8 +1666,8 @@ int CollideTubes(u8* p, u8* q, int clamp, u8* who) {
     d.x = cb.x - ca.x;
     d.y = cb.y - ca.y;
     d.z = cb.z - ca.z;
-    PSVECCrossProduct((const Vec*)&da.x, (const Vec*)&db.x, (Vec*)&n.x);
-    f32 nn = PSVECDotProduct((const Vec*)&n.x, (const Vec*)&n.x);
+    PSVECCrossProduct(&da, &db, &n);
+    f32 nn = PSVECDotProduct(&n, &n);
     f32 la = ((TubeShape*)p)->half;
     f32 lb = ((TubeShape*)q)->half;
     if (nn < 0.1f) {
@@ -1680,11 +1680,11 @@ int CollideTubes(u8* p, u8* q, int clamp, u8* who) {
         w.x = mid.x - ca.x;
         w.y = mid.y - ca.y;
         w.z = mid.z - ca.z;
-        s = PSVECDotProduct((const Vec*)&da.x, (const Vec*)&w.x);
+        s = PSVECDotProduct(&da, &w);
         w.x = mid.x - cb.x;
         w.y = mid.y - cb.y;
         w.z = mid.z - cb.z;
-        t = PSVECDotProduct((const Vec*)&db.x, (const Vec*)&w.x);
+        t = PSVECDotProduct(&db, &w);
     } else {
         if (!((f32)__fabs(nn) <= __float_epsilon[0])) {
         m[0][0] = d.x;
@@ -1728,7 +1728,7 @@ int CollideTubes(u8* p, u8* q, int clamp, u8* who) {
     diff.x = pb.x - pa.x;
     diff.y = pb.y - pa.y;
     diff.z = pb.z - pa.z;
-    f32 dist = PSVECMag((const Vec*)&diff.x);
+    f32 dist = PSVECMag(&diff);
     if ((f32)__fabs(dist) <= __float_epsilon[0]) {
         return 0;
     }
@@ -1865,15 +1865,15 @@ f32 CalculateContactImpulse(const u8* com, const RVec3* v, const u8* iinv, const
     r.v[1] = ry;
     r.v[2] = rz;
     nn = *(const PVec3A*)n;
-    if (PSVECDotProduct((const Vec*)&vel, (const Vec*)n) < 0.0f) {
+    if (PSVECDotProduct(&vel, (const Vec*)n) < 0.0f) {
         un = nn;
         PSVECNormalize((const Vec*)un.v, (Vec*)un.v);
-        PSVECCrossProduct((const Vec*)r.v, (const Vec*)un.v, (Vec*)&rn);
+        PSVECCrossProduct((const Vec*)r.v, (const Vec*)un.v, &rn);
         MulVec(&t, &rn, (const RMtx*)iinv);
-        PSVECCrossProduct((const Vec*)&t, (const Vec*)r.v, (Vec*)u.v);
+        PSVECCrossProduct(&t, (const Vec*)r.v, (Vec*)u.v);
         f32 denom = 1.0f / mass + PSVECDotProduct((const Vec*)un.v, (const Vec*)u.v);
         if ((f32)__fabs(denom) > 1e-7f) {
-            f32 j = (-(1.0f + e) * PSVECDotProduct((const Vec*)&vel, (const Vec*)un.v)) / denom;
+            f32 j = (-(1.0f + e) * PSVECDotProduct(&vel, (const Vec*)un.v)) / denom;
             f32 cap = 100000.0f;
             cap = cap < j ? cap : j;
             return cap;
@@ -2032,7 +2032,7 @@ int CollideTubeWithBox(u8* p, u8* q) {
     f32 nh;
     f32 h = ((TubeShape*)p)->half;
     nh = -h;
-    f32 s = -PSVECDotProduct((const Vec*)&fp.rot.z.x, (const Vec*)&d);
+    f32 s = -PSVECDotProduct(&fp.rot.z, &d);
     f32 v = h < s ? h : s;
     v = v > nh ? v : nh;
     c.x = c.x + fp.rot.z.x * v;
@@ -2319,7 +2319,7 @@ void AttachedSphereShape::vf0C(void) {
 // Projects v onto the plane of p's frame row 1 (the result feeds a debug view that is compiled out).
 void AttachedSphereShape::vf24(const RVec3* v, const RVec3* at, int kind, void* ctx, void* by) {
     ((CollShape*)((u8*)this))->CollShape::vf24(v, at, kind, ctx, by);
-    f32 d = -PSVECDotProduct((const Vec*)&this->frame->rot.y, (const Vec*)v);
+    f32 d = -PSVECDotProduct(&this->frame->rot.y, v);
     RMtx* f = this->frame;
     f32 x = v->x + f->rot.y.x * d;
     f32 y = v->y + f->rot.y.y * d;
@@ -2473,7 +2473,7 @@ void BoxSphereShape::vf14(void) {
                     f.x = AddScaledF(f.x, g, acc[0]);
                     f.y = f.y + acc[1] * g;
                     f.z = f.z + acc[2] * g;
-                    f32 fm = PSVECMag((const Vec*)&f.x);
+                    f32 fm = PSVECMag(&f);
                     f32 lim = k * friction;
                     if (fm > lim) {
                         f32 s = lim / fm;
@@ -2518,7 +2518,7 @@ void BoxSphereShape::vf14(void) {
             f32 r = this->radius;
             f32 area = 3.1415927f * (r * r);
             f32 vol = 0.4f * (4.1887903f * r * (r * r));
-            f32 speed = PSVECMag((const Vec*)&bv.x);
+            f32 speed = PSVECMag(&bv);
             f32 dk = -area * (500.0f + 10.0f * speed);
             drag.x = bv.x * dk;
             drag.y = bv.y * dk;
@@ -2683,13 +2683,13 @@ void SphereGroup::vf10(u8* q) {
     } else if (type == 'BOX ') {
         RVec3 d;
         FromBoxCentre(&d, p, q);
-        f32 xDistance = __fabs(PSVECDotProduct((const Vec*)&d, (const Vec*)&((BoxShape*)q)->frame->rot.x));
+        f32 xDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)q)->frame->rot.x));
         f32 xExtent = ((BoxShape*)q)->half.x;
         f32 xLimit = this->f178 + xExtent;
         if (!(xDistance < xLimit)) {
             return;
         }
-        f32 zDistance = __fabs(PSVECDotProduct((const Vec*)&d, (const Vec*)&((BoxShape*)q)->frame->rot.z));
+        f32 zDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)q)->frame->rot.z));
         f32 zExtent = ((BoxShape*)q)->half.z;
         f32 zLimit = this->f178 + zExtent;
         if (zDistance < zLimit) {
@@ -2743,7 +2743,7 @@ void SphereGroup::vf10(u8* q) {
                     n.x = wp.v[0] - bw.x;
                     n.y = wp.v[1] - bw.y;
                     n.z = wp.v[2] - bw.z;
-                    f32 len = PSVECMag((const Vec*)&n.x);
+                    f32 len = PSVECMag(&n);
                     if (len > 0.01f) {
                         f32 inv = 1.0f / len;
                         n.x *= inv;
@@ -3362,7 +3362,7 @@ void RagdollShape::vf10(u8* o) {
             RVec3 at;
             RVec3 push;
             fn_801C28A8(this->f30, &x, &(const RVec3C&)HalfExtents::Read(box), &vel, &spin, this->f28, this->f2C, &at, &push);
-            if (PSVECDotProduct((const Vec*)&push, (const Vec*)&push) > 10.0f) {
+            if (PSVECDotProduct(&push, &push) > 10.0f) {
                 ProcessCollisionResponse(o, 0, &at, &push, &((const RVec3C&)RVec3C(0.0f, 1.0f, 0.0f)).x, this->surface);
             }
         }

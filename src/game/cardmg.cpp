@@ -318,12 +318,12 @@ void UpdateHingedParts(u8* p) {
                 DmgAddScaled(&v2, &v2, &v1, 0.3f);
             }
             EVec torque;
-            PSVECCrossProduct((const Vec*)&arm.x, (const Vec*)&v2.x, (Vec*)&torque.x);
+            PSVECCrossProduct(&arm, &v2, &torque);
             EVec ax;
             MulVec(&ax, &d->axis, &s->on->rot);
             EVec axw;
             MulVec(&axw, &ax, (DMat3*)(p + 0x3C));
-            f32 t = -PSVECDotProduct((const Vec*)&torque.x, (const Vec*)&axw.x);
+            f32 t = -PSVECDotProduct(&torque, &axw);
             t = ClampF(t, -5.0f, 5.0f);
             f32 w = s->spin + t;
             s->spin = w - 0.0002f * (0.016683351f * w);
@@ -558,7 +558,7 @@ static inline f32 DentClamp(f32 v, f32 lo, f32 hi) {
 void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
     DentPoint* pt = (DentPoint*)((u8*&)((CarBody*)p)->layout) + i;
     f32 k = 10.0f * (0.0000068539325f * pt->soft);
-    f32 mag = PSVECMag((const Vec*)&push->x);
+    f32 mag = PSVECMag(push);
     DentVec d;
     d.x = push->x * k;
     d.y = push->y * k;
@@ -566,10 +566,10 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
     d.y = d.y < 0.0f ? d.y : 0.0f;
     DentVec* g = ((CarBody*)p)->goal + pt->goal;
     g->AddScaled(d, 2.0f);
-    if (PSVECDotProduct((const Vec*)&g->x, (const Vec*)&pt->pos.x) > 0.0f) {
+    if (PSVECDotProduct(g, &pt->pos) > 0.0f) {
         DentVec n = pt->pos;
-        PSVECNormalize((const Vec*)&n.x, (Vec*)&n.x);
-        f32 out = -PSVECDotProduct((const Vec*)&g->x, (const Vec*)&n.x);
+        PSVECNormalize(&n, &n);
+        f32 out = -PSVECDotProduct(g, &n);
         g->x += n.x * out;
         g->y += n.y * out;
         g->z += n.z * out;
@@ -605,14 +605,14 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
                 dir.x = op.x - at.x;
                 dir.y = op.y - at.y;
                 dir.z = op.z - at.z;
-                f32 len = PSVECMag((const Vec*)&dir.x);
+                f32 len = PSVECMag(&dir);
                 DentVec f;
                 if (len > 0.01f) {
                     f32 inv = 1.0f / len;
                     dir.x *= inv;
                     dir.y *= inv;
                     dir.z *= inv;
-                    f32 t = -PSVECDotProduct((const Vec*)&dir.x, (const Vec*)&push->x);
+                    f32 t = -PSVECDotProduct(&dir, push);
                     f.x = push->x + dir.x * t;
                     f.y = push->y + dir.y * t;
                     f.z = push->z + dir.z * t;
@@ -620,7 +620,7 @@ void DentBodyPoint(u8* p, int i, const DentVec* push, int from, int depth) {
                     f.x *= c;
                     f.y *= c;
                     f.z *= c;
-                    f32 s = l->along * PSVECDotProduct((const Vec*)&push->x, (const Vec*)&dir.x);
+                    f32 s = l->along * PSVECDotProduct(push, &dir);
                     f.x += dir.x * s;
                     f.y += dir.y * s;
                     f.z += dir.z * s;
@@ -782,10 +782,10 @@ static inline void PushGoals(u8* p, DentVec& nd, DentVec& c0, f32 moved) {
         r.x = w.x - c0.x;
         r.y = w.y - c0.y;
         r.z = w.z - c0.z;
-        f32 t = PSVECDotProduct((const Vec*)&nd.x, (const Vec*)&r.x);
+        f32 t = PSVECDotProduct(&nd, &r);
         f32 a = t < moved ? t : moved;
         if (a > 0.0f) {
-            f32 r2 = PSVECDotProduct((const Vec*)&r.x, (const Vec*)&r.x);
+            f32 r2 = PSVECDotProduct(&r, &r);
             if (0.1f > r2) {
                 r2 = 0.1f;
             }
@@ -903,7 +903,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         DentNode* d = (DentNode*)(((u8*&)((CarBody*)p)->layout) + 4) + i;
         if (!d->fixed) {
             DmgAddScaled(&cand, &d->pos, &((DentCar*)p)->goal[i], 1.8f);
-            f32 dd = PSVECSquareDistance((const Vec*)&cand.x, (const Vec*)da.v);
+            f32 dd = PSVECSquareDistance(&cand, (const Vec*)da.v);
             if (dd < 2.25f && dd < bestD) {
                 best = d;
                 bestD = dd;
@@ -917,12 +917,12 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         g0 = *(AVec*)(((CarBody*)p)->goal + best->goal);
         DentBodyPoint(p, best->goal, (DentVec*)&di, -1, 0);
         DmgScaleTo(&nd, di.v, -1.0f);
-        PSVECNormalize((const Vec*)&nd.x, (Vec*)&nd.x);
+        PSVECNormalize(&nd, &nd);
         DentVec* gb = (DentVec*)(p + 0x5FC) + best->goal;
         dg.x = g0.v[0] - gb->x;
         dg.y = g0.v[1] - gb->y;
         dg.z = g0.v[2] - gb->z;
-        f32 moved = (f32)AbsDbl(PSVECDotProduct((const Vec*)&nd.x, (const Vec*)&dg.x));
+        f32 moved = (f32)AbsDbl(PSVECDotProduct(&nd, &dg));
         gb = (DentVec*)(p + 0x5FC) + best->goal;
         c0.x = best->pos.x + gb->x;
         c0.y = best->pos.y + gb->y;
@@ -933,8 +933,8 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         for (int i = 0; i < 17; i++) {
             if ((sl->on && sl->point > 0 && !sl->state) || sl->state == 2) {
                 DentVec* g = (DentVec*)(p + 0x5FC) + sl->point;
-                if (PSVECDotProduct((const Vec*)&g->x, (const Vec*)&g->x) > t->size * t->size) {
-                    if (!((f32)__fabs(PSVECDotProduct((const Vec*)&t->axis.x, (const Vec*)&t->axis.x)) <= __float_epsilon[0])) {
+                if (PSVECDotProduct(g, g) > t->size * t->size) {
+                    if (!((f32)__fabs(PSVECDotProduct(&t->axis, &t->axis)) <= __float_epsilon[0])) {
                         if ((u32)t->kind <= 1) {
                             if (sl->state != 2) {
                                 sl->state = 2;
@@ -981,7 +981,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             u8 pt = *(u8*)(p + 0x1E2C + idx);
             if (pt != 0xFF && !(((u32&)((CarBody*)p)->f1E3C) & bit)) {
                 DentVec* g = (DentVec*)(p + 0x5FC) + pt;
-                if (PSVECDotProduct((const Vec*)&g->x, (const Vec*)&g->x) > l->radius * l->radius) {
+                if (PSVECDotProduct(g, g) > l->radius * l->radius) {
                     ((u32&)((CarBody*)p)->f1E3C) |= bit;
                     if (l->point > 0) {
                         ((u32&)((CarBody*)p)->f1E40) |= 1 << l->point;

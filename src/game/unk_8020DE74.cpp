@@ -425,7 +425,7 @@ void CarSound::Update() {
         }
         ground = GetGroundHeightKeepHint((short *)((unsigned char *)&((CarBody *)vehicle)->hint), ((CarBody *)vehicle)->mtx.pos.x, ((CarBody *)vehicle)->mtx.pos.z);
         HudVec dir = *(HudVec *)&((CarBody *)vehicle)->vel;
-        mag = PSVECMag((const Vec*)&dir);
+        mag = PSVECMag(&dir);
         mag = mag > lbl_80563388 ? mag : lbl_80563388;
         inv = lbl_80563368 / mag;
         dir.x *= inv;

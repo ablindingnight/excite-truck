@@ -1779,7 +1779,7 @@ void UpdateInterludeMessage(void) {
 int FindCarNearPoint(const ValVec3* p) {
     int found = -1;
     for (int i = 0; i < gInterludeCarCount; i++) {
-        if (PSVECSquareDistance((const Vec*)(GetRaceCarRec(i) + 0x60), (const Vec*)p) < 2.25f) {
+        if (PSVECSquareDistance((const Vec*)(GetRaceCarRec(i) + 0x60), p) < 2.25f) {
             found = i;
             break;
         }

@@ -290,7 +290,7 @@ static inline void CopyF3(f32* d, const ValVec3& v) {
 
 // Quaternion from a rotation vector (angle = its length). Name unproven.
 static inline void AxisQuat(Quat* q, const ValVec3& axis) {
-    f32 d = PSVECDotProduct((const Vec*)&axis.x, (const Vec*)&axis.x);
+    f32 d = PSVECDotProduct(&axis, &axis);
     if (!((f32)__fabs(d) <= __float_epsilon[0])) {
         f32 len = sqrt(d);
         f32 half = 0.5f * len;

@@ -405,7 +405,7 @@ static inline f32 MorphHeight(const f32& y, f32 a, f32 u, f32 b, f32 w) {
 
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
-    PSVECDistance((const Vec*)&lbl_804C56C0.origin, (const Vec*)v);
+    PSVECDistance(&lbl_804C56C0.origin, (const Vec*)v);
     int n = s->nverts;
     gYMorphVertexCount += n;
     V3* out = (V3*)AllocDynData(n * 0xC);

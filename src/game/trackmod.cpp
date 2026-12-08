@@ -461,7 +461,7 @@ int IsFaceFacingCamera(const PlainValMatrix* d) {
     v.x = x - cam->pos[0];
     v.y = y - cam->pos[1];
     v.z = z - cam->pos[2];
-    return PSVECDotProduct((const Vec*)&v, (const Vec*)&d->basis[2]) < 0.0f;
+    return PSVECDotProduct(&v, &d->basis[2]) < 0.0f;
 }
 
 TrackMod* CreateGenericTrackModifier(void) { return new ("Generic") GenericTMH; }

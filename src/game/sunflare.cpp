@@ -226,7 +226,7 @@ void DrawLensFlares(FlareSet* fs) {
     dir.x = pivot.x - fs->sunPos.x;
     dir.y = pivot.y - fs->sunPos.y;
     dir.z = pivot.z - fs->sunPos.z;
-    PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
+    PSVECNormalize(&dir, &dir);
     f32 back = -(fs->rodLength - fs->pivotDepth);
     SunVecP start;
     SunVecP end;
