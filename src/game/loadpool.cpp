@@ -31,12 +31,11 @@ ModuleTag lbl_8055E088;
 extern "C" {
 
 LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize) {
-    int i;
     pool->count = count;
     pool->slotSize = slotSize;
     pool->buf = new ("loadbuf") u8[count * slotSize];
     pool->slots = new ("loadlost") LoadSlot[pool->count];
-    for (i = 0; i < pool->count; i++) {
+    for (int i = 0; i < pool->count; i++) {
         LoadSlot* s = &pool->slots[i];
         s->buf = pool->buf + i * pool->slotSize;
         s->state = 0;
@@ -48,8 +47,7 @@ LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize) {
 }  // extern "C"
 
 LoadPool::~LoadPool(void) {
-    int i;
-    for (i = 0; i < count; i++) {
+    for (int i = 0; i < count; i++) {
         LoadSlot* s = &slots[i];
         if (s->state != 0 && s->state == 1) {
             fn_802E30C8("loadpool: canceling stream...");
@@ -64,8 +62,7 @@ LoadPool::~LoadPool(void) {
 extern "C" {
 
 void fn_8013436C(LoadPool* pool) {
-    int i;
-    for (i = 0; i < pool->count; i++) {
+    for (int i = 0; i < pool->count; i++) {
         LoadSlot* s = &pool->slots[i];
         if (s->state == 1) {
             s32 size = 0;
