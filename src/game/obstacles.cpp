@@ -18,7 +18,6 @@
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 class VO {
@@ -709,7 +708,7 @@ extern "C" {
 
 void fn_801ABB54(u8* p) {
     Obstacle* ob = (Obstacle*)p;
-    f32 d = PSVECDotProduct((const Vec*)((f32*)&ob->avel), (const Vec*)((f32*)&ob->mtx.rot.z));
+    f32 d = PSVECDotProduct((const Vec*)&ob->avel, (const Vec*)&ob->mtx.rot.z);
     f32 imp = 0.0f;
     f32 ad = (f32)AbsD(d);
     f32 lim = ob->u238;
@@ -748,8 +747,8 @@ void Obstacle::Update(void) {
         Flush((RVec3*)&lin, (RVec3*)&ang);
         return;
     }
-    if (PSVECDotProduct((const Vec*)((f32*)&vel), (const Vec*)((f32*)&vel)) > 0.1f * 0.1f ||
-        PSVECDotProduct((const Vec*)((f32*)&avel), (const Vec*)((f32*)&avel)) > 0.1f * 0.1f) {
+    if (PSVECDotProduct((const Vec*)&vel, (const Vec*)&vel) > 0.1f * 0.1f ||
+        PSVECDotProduct((const Vec*)&avel, (const Vec*)&avel) > 0.1f * 0.1f) {
         if (mtx.pos.y > -500.0f) {
             InitializeObstacleData((u8*)this);
         }
@@ -898,24 +897,24 @@ public:
     virtual void Push(f32* v, f32* off) {
         f32 push[3];
         f32 at[3];
-        f32 s = F32(this, 0xD4) / (1.0f / 59.94f);
+        f32 s = mass / (1.0f / 59.94f);
         push[0] = v[0] * s;
         push[1] = v[1] * s;
         push[2] = v[2] * s;
-        at[0] = F32(this, 0x60) + off[0];
-        at[1] = F32(this, 0x64) + off[1];
-        at[2] = F32(this, 0x68) + off[2];
+        at[0] = mtx.pos.x + off[0];
+        at[1] = mtx.pos.y + off[1];
+        at[2] = mtx.pos.z + off[2];
         OnHit((const RVec3*)push, (const RVec3*)at, 100, 0);
     }
     virtual void SetState(const Pose12* pose, const ValVec3* lo, const ValVec3* hi) {
         *(Pose12*)((u8*)this + 0x3C) = *pose;
         CollVolume::Transform();
-        F32(this, 0x118) = lo->x;
-        F32(this, 0x11C) = lo->y;
-        F32(this, 0x120) = lo->z;
-        F32(this, 0x124) = hi->x;
-        F32(this, 0x128) = hi->y;
-        F32(this, 0x12C) = hi->z;
+        vel.x = lo->x;
+        vel.y = lo->y;
+        vel.z = lo->z;
+        avel.x = hi->x;
+        avel.y = hi->y;
+        avel.z = hi->z;
         InitializeObstacleData((u8*)this);
     }
     virtual void Rest(void) {
@@ -928,8 +927,8 @@ public:
 
 
 void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_) {
-    if (force >= 100 && !U8(this, 0x220)) {
-        f32 r = F32(this, 0xD4);
+    if (force >= 100 && !asleep) {
+        f32 r = mass;
         f32 k = 1.7777778f * r;
         f32 k2 = k * k;
         if (PSVECDotProduct((const Vec*)(((const f32*)v_)), (const Vec*)(((const f32*)v_))) > k2) {
@@ -952,13 +951,13 @@ void Obstacle::Reset(void) {
 extern "C" {
 
 void InitializeObstacleData(u8* p) {
-    U8(p, 0x220) = 1;
-    F32(p, 0x21C) = lbl_8055E3C8;
+    ((Obstacle*)p)->asleep = 1;
+    ((Obstacle*)p)->sleepTime = lbl_8055E3C8;
 }
 
 void fn_801AC254(u8* p) {
-    if (U8(p, 0x220)) {
-        U8(p, 0x220) = 0;
+    if (((Obstacle*)p)->asleep) {
+        ((Obstacle*)p)->asleep = 0;
     }
 }
 
@@ -989,14 +988,14 @@ FencePole::~FencePole(void) {
 }
 
 void FencePole::Init(BodyDesc* d) {
-    U32(this, 0x23C) = 0;
-    U32(this, 0x240) = 0;
+    this->prev = 0;
+    u240 = 0;
     ((Obstacle*)((u8*)this))->Obstacle::Init(d);
-    s32 idx = S32(this, 0x250);
-    F32(this, 0x248) = F32(((u8*)d), 0x5C);
-    F32(this, 0x244) = 0.0f;
-    F32(this, 0x24C) = 0.0f;
-    U32(this, 0x23C) = 0;
+    s32 idx = index;
+    anchor[1] = F32(((u8*)d), 0x5C);
+    anchor[0] = 0.0f;
+    anchor[2] = 0.0f;
+    this->prev = 0;
     if (idx > 0) {
         int last = idx - 1;
         u8* prev = lbl_80435628[last];
@@ -1072,22 +1071,22 @@ void FencePole::Reset(void) {
         for (int i = 0; i < lbl_8055E5EC; i++) {
             u8* o = lbl_80435628[i];
             ValVec3 a;
-            ObRotate(&a, (f32*)(o + 0x1EC), (ValVec3*)(o + 0x244));
-            a.x += F32(o, 0x210);
-            a.y += F32(o, 0x214);
-            a.z += F32(o, 0x218);
-            if (PTR(o, 0x23C)) {
+            ObRotate(&a, (f32*)&((FencePole*)o)->restPose, (ValVec3*)(o + 0x244));
+            a.x += ((FencePole*)o)->restPose.pos.x;
+            a.y += ((FencePole*)o)->restPose.pos.y;
+            a.z += ((FencePole*)o)->restPose.pos.z;
+            if (((FencePole*)o)->prev) {
                 f32 r = 0.5f + 1.1f * PSVECDistance((const Vec*)(o + 0x210), (const Vec*)(PTR(o, 0x23C) + 0x210));
                 if (PTR(o, 0x240)) {
                     fn_801A2674(PTR(o, 0x240), r, nv, nv + 5);
                 }
                 u8* prev = PTR(o, 0x23C);
                 ValVec3 b;
-                ValVec3* lp = (ValVec3*)(prev + 0x244);
-                ObRotate(&b, (f32*)(prev + 0x1EC), lp);
-                b.x += F32(prev, 0x210);
-                b.y += F32(prev, 0x214);
-                b.z += F32(prev, 0x218);
+                ValVec3* lp = (ValVec3*)((FencePole*)prev)->anchor;
+                ObRotate(&b, (f32*)&((FencePole*)prev)->restPose, lp);
+                b.x += ((FencePole*)prev)->restPose.pos.x;
+                b.y += ((FencePole*)prev)->restPose.pos.y;
+                b.z += ((FencePole*)prev)->restPose.pos.z;
                 for (int j = 0; j < 5; j++) {
                     if (j > 0) {
                         FenceVert* v = &verts[nv++];
@@ -1112,7 +1111,7 @@ void FencePole::Reset(void) {
             pin->idx = nv;
             pin->mtx = o + 0x3C;
             pin->at = 0;
-            S32(o, 0x254) = nv;
+            ((FencePole*)o)->ropeIndex = nv;
             FenceVert* v = &verts[nv++];
             v->pos.x = a.x;
             v->pos.y = a.y;
@@ -1131,21 +1130,21 @@ void FencePole::Reset(void) {
 void FencePole::Update(void) {
     u8* p = (u8*)this;
     ((Obstacle*)p)->Obstacle::Update();
-    if (U8(p, 0x220)) {
-        F32(p, 0x118) = 0.0f;
-        F32(p, 0x11C) = 0.0f;
-        F32(p, 0x120) = 0.0f;
-        F32(p, 0x124) *= 0.9f;
-        F32(p, 0x128) *= 0.9f;
-        F32(p, 0x12C) *= 0.9f;
+    if (asleep) {
+        vel.x = 0.0f;
+        vel.y = 0.0f;
+        vel.z = 0.0f;
+        avel.x *= 0.9f;
+        avel.y *= 0.9f;
+        avel.z *= 0.9f;
         ValVec3 c;
-        PSVECCrossProduct((const Vec*)((f32*)(p + 0x48)), (const Vec*)((f32*)(p + 0x1F8)), (Vec*)&c.x);
-        if (F32(p, 0x4C) < 0.92f) {
-            TAddSTo((ValVec3*)(p + 0x124), &c, 0.1f);
+        PSVECCrossProduct((const Vec*)&mtx.rot.y, (const Vec*)&restPose.rot.y, (Vec*)&c.x);
+        if (mtx.rot.y.y < 0.92f) {
+            TAddSTo((ValVec3*)&avel, &c, 0.1f);
         }
-        F32(p, 0x60) = F32(p, 0x210);
-        F32(p, 0x64) = F32(p, 0x214);
-        F32(p, 0x68) = F32(p, 0x218);
+        mtx.pos.x = restPose.pos.x;
+        mtx.pos.y = restPose.pos.y;
+        mtx.pos.z = restPose.pos.z;
     }
 }
 
@@ -1201,11 +1200,11 @@ void FencePole::vf28(u8* buf) {
         const ValVec3* anchor;
         u8* o = ((u8*)prev);
         ValVec3 b;
-        anchor = (const ValVec3*)(o + 0x244);
-        ObRotate(&b, (const f32*)(o + 0x3C), anchor);
-        b.x += F32(o, 0x60);
-        b.y += F32(o, 0x64);
-        b.z += F32(o, 0x68);
+        anchor = (const ValVec3*)((FencePole*)o)->anchor;
+        ObRotate(&b, (const f32*)&((FencePole*)o)->mtx, anchor);
+        b.x += ((FencePole*)o)->mtx.pos.x;
+        b.y += ((FencePole*)o)->mtx.pos.y;
+        b.z += ((FencePole*)o)->mtx.pos.z;
     }
 }
 
@@ -1251,8 +1250,8 @@ void SampleFenceRopePoints(void) {
             post = lbl_80435628[i];
             next = PTR(post, 0x23C);
             if (next) {
-                int first = S32(next, 0x254);
-                int last = S32(post, 0x254);
+                int first = ((FencePole*)next)->ropeIndex;
+                int last = ((FencePole*)post)->ropeIndex;
                 m.kind = 0;
                 m.post = i;
                 m.count = last - first + 1;
