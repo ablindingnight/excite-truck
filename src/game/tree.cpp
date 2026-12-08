@@ -270,9 +270,8 @@ s16 GetFanCellSize(s16 x) {
 }
 
 void LinkTreeCells(TArray<TCell>* a) {
-    TCell* c;
     for (int i = 0; i < a->n; i++) {
-        c = a->At(i);
+        TCell* c = a->At(i);
         AddTreeCellToFanCell(c->x, c->z, GetFanCellSize(c->x), c);
     }
 }
@@ -580,7 +579,6 @@ static inline void FixEntry(TListEntry* e, u8* base) {
 }
 
 void LoadListFile(TListFile* f, u8* base) {
-    TListEntry* e;
     SwapWord(&f->n);
     SwapWord(&f->entries);
     f->entries = RebaseTreeListEntry(f->entries, base);
