@@ -907,15 +907,15 @@ const char* LoadCareerEventTexture(int ev) {
     return lbl_804989AC;
 }
 
-int CompareEventStrings(u8* a, u8* b) {
-    u8 fa = U8(a, 0x4);
-    if (fa && !U8(b, 0x4)) {
+int CompareEventStrings(const GroupEntry* a, const GroupEntry* b) {
+    u8 fa = a->flag;
+    if (fa && !b->flag) {
         return 1;
     }
-    if (U8(b, 0x4) && !fa) {
+    if (b->flag && !fa) {
         return -1;
     }
-    return strcasecmp(*(const char**)a, *(const char**)b);
+    return strcasecmp(a->name, b->name);
 }
 
 const char* fn_80131234(const char* key);
@@ -953,7 +953,7 @@ void CountryScreen::Refresh(void) {
     }
 }
 
-extern "C" int CompareEventStrings(u8* a, u8* b);
+extern "C" int CompareEventStrings(const GroupEntry* a, const GroupEntry* b);
 
 CountryScreen::CountryScreen(EvList* l) {
     list = l;
@@ -976,7 +976,7 @@ CountryScreen::CountryScreen(EvList* l) {
             anyNew = 1;
         }
     }
-    fn_80265DCC(groups.data, groups.count, 8, CompareEventStrings);
+    fn_80265DCC(groups.data, groups.count, sizeof(GroupEntry), (int (*)(u8*, u8*))CompareEventStrings);
     memset(slots, 0, 0x208);
     sel = -1;
 }
