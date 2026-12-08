@@ -1022,9 +1022,7 @@ void CreateMutableWob(void) {
     m.tag = 'MUTP';
     m.size = sizeof(MutSlot);
     m.f8 = 100.0f;
-    m.f14 = 1000.0f;
-    m.f10 = 1000.0f;
-    m.fC = 1000.0f;
+    m.fC = m.f10 = m.f14 = 1000.0f;
     RegisterAnimObj(new ("MutableWob") AnimPoint((const char*)&m));
 }
 
