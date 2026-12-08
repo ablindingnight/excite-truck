@@ -235,15 +235,11 @@ f32 gForceFeedbackOutbandSpring = 0.2f;
 
 
 
-static inline f32 AbsD(f32 x) {
-    double d = __fabs(x);
-    return d;
-}
 
 extern "C" {
 
 f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
-    f32 t = (1.0f + dead + over) * AbsD(x) - dead;
+    f32 t = (1.0f + dead + over) * FAbs(x) - dead;
     t = MIN(1.0f, t);
     t = MAX(t, 0.0f);
     if (x >= 0.0f) {
