@@ -286,7 +286,7 @@ template <> LinearPools* LinearPools::sInst = 0;
 template <> HermitePools* HermitePools::sInst = 0;
 
 // d = a * b
-static inline void MtxMul(Mtx33* d, const Mtx33* const& a, const Mtx33* b) {
+static inline void MtxMul(Mtx33* d, const Mtx33* a, const Mtx33* b) {
     if (d == a || d == b) {
         f32 t00 = Dot(b->xx, a->xx, b->yx, a->xy, b->zx, a->xz);
         f32 t10 = Dot(b->xx, a->yx, b->yx, a->yy, b->zx, a->yz);
