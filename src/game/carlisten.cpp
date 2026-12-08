@@ -98,15 +98,13 @@ void fn_801D0590(CarListener* l) { *lbl_804386B4.Next() = l; }
 void RemoveCarListener(CarListener* l) { lbl_804386B4.Remove(l); }
 
 void fn_801D0650(int a) {
-    int i;
-    for (i = 0; i < lbl_804386B4.count; i++) {
+    for (int i = 0; i < lbl_804386B4.count; i++) {
         lbl_804386B4.data[i]->OnA(a);
     }
 }
 
 void fn_801D06C4(int a) {
-    int i;
-    for (i = 0; i < lbl_804386B4.count; i++) {
+    for (int i = 0; i < lbl_804386B4.count; i++) {
         lbl_804386B4.data[i]->OnB(a);
     }
 }
@@ -114,8 +112,7 @@ void fn_801D06C4(int a) {
 void ProcessCarEvent(int a, int unused, CarBody* car, int b) {
     if (IsCar(car)) {
         s32 id = car->index;
-        int i;
-        for (i = 0; i < lbl_804386B4.count; i++) {
+        for (int i = 0; i < lbl_804386B4.count; i++) {
             lbl_804386B4.data[i]->OnCar(a, id, b);
         }
     }
@@ -126,29 +123,25 @@ void AddRaceListener(RaceListener* l) { *lbl_8043870C.Next() = l; }
 void fn_801D0824(RaceListener* l) { lbl_8043870C.Remove(l); }
 
 void NotifyAllListeners(int a) {
-    int i;
-    for (i = 0; i < lbl_8043870C.count; i++) {
+    for (int i = 0; i < lbl_8043870C.count; i++) {
         lbl_8043870C.data[i]->OnA(a);
     }
 }
 
 void fn_801D0934(int a) {
-    int i;
-    for (i = 0; i < lbl_8043870C.count; i++) {
+    for (int i = 0; i < lbl_8043870C.count; i++) {
         lbl_8043870C.data[i]->OnB(a);
     }
 }
 
 void fn_801D09A8(int a, int b) {
-    int i;
-    for (i = 0; i < lbl_8043870C.count; i++) {
+    for (int i = 0; i < lbl_8043870C.count; i++) {
         lbl_8043870C.data[i]->OnC(a, b);
     }
 }
 
 void fn_801D0A24(int a, int b) {
-    int i;
-    for (i = 0; i < lbl_8043870C.count; i++) {
+    for (int i = 0; i < lbl_8043870C.count; i++) {
         lbl_8043870C.data[i]->OnD(a, b);
     }
 }
