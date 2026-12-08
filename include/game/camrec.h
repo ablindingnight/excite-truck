@@ -7,20 +7,9 @@ class CarBody;
 
 // The per-player camera record kept by cammgr (four of them) and copied by namedcam.
 
-// A camera pose: rotation then position.
-struct CamMat3 {
-    f32 m[9];
-};
-
-struct CamVec3 {
-    f32 v[3];
-};
-
-struct CamPose {
-    CamPose(void) {}
-    CamMat3 rot;  // offset 0x0
-    CamVec3 pos;  // offset 0x24
-};
+// A camera pose: the game's 0x30 pose. Name unproven.
+typedef ValMatrix CamPose;
+typedef ValVec3 CamVec3;
 
 // Mount camera timing (plain data; copied word by word).
 struct CamMountTime {

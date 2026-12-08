@@ -31,24 +31,24 @@ extern "C" {
 // when the target is too close or straight above/below.
 void SetupCameraLookAt(const f32* pos, const f32* target, u8* cam, const f32* up) {
     CamRec* cr = (CamRec*)cam;
-    cr->pose.pos.v[0] = pos[0];
-    cr->pose.pos.v[1] = pos[1];
-    cr->pose.pos.v[2] = pos[2];
+    cr->pose.origin.x = pos[0];
+    cr->pose.origin.y = pos[1];
+    cr->pose.origin.z = pos[2];
     CsVec d;
-    d.x = target[0] - cr->pose.pos.v[0];
-    d.y = target[1] - cr->pose.pos.v[1];
-    d.z = target[2] - cr->pose.pos.v[2];
+    d.x = target[0] - cr->pose.origin.x;
+    d.y = target[1] - cr->pose.origin.y;
+    d.z = target[2] - cr->pose.origin.z;
     if (PSVECDotProduct((const Vec*)&d.x, (const Vec*)&d.x) < 1.0f) {
         return;
     }
     if (AbsF(d.x) < 0.01f && AbsF(d.z) < 0.01f) {
         return;
     }
-    cr->pose.rot.m[6] = d.x;
-    cr->pose.rot.m[7] = d.y;
-    cr->pose.rot.m[8] = d.z;
-    PSVECCrossProduct((const Vec*)up, (const Vec*)((f32*)&cr->pose.rot.m[6]), (Vec*)&cr->pose);
-    PSVECCrossProduct((const Vec*)((f32*)&cr->pose.rot.m[6]), (const Vec*)&cr->pose, (Vec*)((f32*)&cr->pose.rot.m[3]));
+    cr->pose.basis[2].x = d.x;
+    cr->pose.basis[2].y = d.y;
+    cr->pose.basis[2].z = d.z;
+    PSVECCrossProduct((const Vec*)up, &cr->pose.basis[2], &cr->pose.basis[0]);
+    PSVECCrossProduct(&cr->pose.basis[2], &cr->pose.basis[0], &cr->pose.basis[1]);
     Orthonormalize(&((CamRec*)cam)->pose);
 }
 

@@ -169,7 +169,7 @@ int fn_8026A698(u8* p, int i) {
         f32 room[2] = {1000.0f, 1000.0f};
         r = room;
         for (int k = 0; k < 2; k++) {
-            ValVec3 from = *(const ValVec3*)&((CamRec*)p)->carFrame.pos;
+            ValVec3 from = *(const ValVec3*)&((CamRec*)p)->carFrame.origin;
             ValVec3 side;
             side.x = k ? -1.0f : 1.0f;
             side.y = 0.0f;
@@ -195,7 +195,7 @@ int fn_8026A698(u8* p, int i) {
         s->yaw = atan2f(s->frame.basis[2].x, s->frame.basis[2].z);
         f32 turn = 2.3561945f;
         // p + 0xC0 = CamRec::carFrame (typed, together with the MulVec read above, it grows the frame by 16)
-        turn = PSVECDotProduct((const Vec*)&((CamRec*)p)->car->vel, (const Vec*)((f32*)(p + 0xC0))) > 0.0f ? turn : -turn;
+        turn = PSVECDotProduct(&((CamRec*)p)->car->vel, (const Vec*)((f32*)(p + 0xC0))) > 0.0f ? turn : -turn;
         s->spin = turn;
         if (MinF(room[0], room[1]) < 10.0f) {
             if (room[0] > room[1]) {
@@ -211,9 +211,9 @@ int fn_8026A698(u8* p, int i) {
             s->yaw -= swing;
         }
         s->spin *= -0.1f;
-        s->target.x = ((CamRec*)p)->carFrame.pos.v[0];
-        s->target.y = ((CamRec*)p)->carFrame.pos.v[1];
-        s->target.z = ((CamRec*)p)->carFrame.pos.v[2];
+        s->target.x = ((CamRec*)p)->carFrame.origin.x;
+        s->target.y = ((CamRec*)p)->carFrame.origin.y;
+        s->target.z = ((CamRec*)p)->carFrame.origin.z;
         s->pos = s->target;
         s->vel.x = 0.0f;
         s->vel.y = 0.0f;
@@ -224,8 +224,8 @@ int fn_8026A698(u8* p, int i) {
     }
     s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
-        ValVec3 at = *(const ValVec3*)&((CamRec*)p)->carFrame.pos;
-        TAddSTo(&at, (const ValVec3*)&((CamRec*)p)->carFrame.rot.m[3], 0.7f);
+        ValVec3 at = *(const ValVec3*)&((CamRec*)p)->carFrame.origin;
+        TAddSTo(&at, (const ValVec3*)&((CamRec*)p)->carFrame.basis[1].x, 0.7f);
         ValVec3 d;
         d.x = at.x - s->pos.x;
         d.y = at.y - s->pos.y;

@@ -613,22 +613,22 @@ void fn_80271624(int mode, u8* p) {
                     tv->fov = tv->fovFrom;
                 }
             }
-            r->pose.pos.v[0] = tv->pos[0];
-            r->pose.pos.v[1] = tv->pos[1];
-            r->pose.pos.v[2] = tv->pos[2];
-            r->vel.v[0] = 0.0f;
-            r->vel.v[1] = 0.0f;
-            r->vel.v[2] = 0.0f;
+            r->pose.origin.x = tv->pos[0];
+            r->pose.origin.y = tv->pos[1];
+            r->pose.origin.z = tv->pos[2];
+            r->vel.x = 0.0f;
+            r->vel.y = 0.0f;
+            r->vel.z = 0.0f;
             if (lbl_8055F54C != tv->type) {
                 ResetGroundHint((u8*)&r->h1EC);
             }
             if (tv->flags & 2) {
                 UpdateCamShake((u8*)&r->w160, GetMilliseconds(), IsPhysicsPaused());
-                fn_80266070((u8*)&r->w160, (f32*)&r->v4C, (f32*)&r->carFrame.pos, (f32*)&r->carVel);
+                fn_80266070((u8*)&r->w160, (f32*)&r->v4C, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
             } else {
-                r->v4C.v[0] = r->carFrame.pos.v[0];
-                r->v4C.v[1] = r->carFrame.pos.v[1];
-                r->v4C.v[2] = r->carFrame.pos.v[2];
+                r->v4C.x = r->carFrame.origin.x;
+                r->v4C.y = r->carFrame.origin.y;
+                r->v4C.z = r->carFrame.origin.z;
             }
             if (tv->flags & 1) {
                 fn_80266170((u8*)&r->w178, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
@@ -691,46 +691,46 @@ void fn_80271624(int mode, u8* p) {
             }
             lbl_8055F54C = tv->type;
             if (tv->flags & 1) {
-                CalculateEasedPosition((u8*)&r->w178, (f32*)&r->pose.pos, (f32*)&r->pose.pos, (f32*)&r->pose.rot.m[6], (f32*)&r->v4C);
+                CalculateEasedPosition((u8*)&r->w178, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis[2].x, (f32*)&r->v4C);
             }
             if (tv->flags & 4) {
                 UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);
             }
             if (tv->flags & 8) {
                 f32 d[3];
-                d[0] = r->carFrame.pos.v[0] - r->pose.pos.v[0];
-                d[1] = r->carFrame.pos.v[1] - r->pose.pos.v[1];
-                d[2] = r->carFrame.pos.v[2] - r->pose.pos.v[2];
-                f32 focus = PSVECDotProduct((const Vec*)d, (const Vec*)((f32*)&r->pose.rot.m[6]));
+                d[0] = r->carFrame.origin.x - r->pose.origin.x;
+                d[1] = r->carFrame.origin.y - r->pose.origin.y;
+                d[2] = r->carFrame.origin.z - r->pose.origin.z;
+                f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.basis[2]);
                 focus = lbl_8055C598 < 0.0f ? focus : lbl_8055C598;
                 r->f1A0 = focus > 5.0f ? focus : 5.0f;
             }
         } else if (idx != -10) {
             CamPose top;  // looking straight down from 1000 above the car (one 0x30 object in retail)
-            top.pos.v[0] = 0.0f;
-            top.pos.v[1] = 1000.0f;
-            top.pos.v[2] = 0.0f;
-            top.rot.m[0] = 1.0f;
-            top.rot.m[1] = 0.0f;
-            top.rot.m[2] = 0.0f;
-            top.rot.m[3] = 0.0f;
-            top.rot.m[4] = 0.0f;
-            top.rot.m[5] = 1.0f;
-            top.rot.m[6] = 0.0f;
-            top.rot.m[7] = -1.0f;
-            top.rot.m[8] = 0.0f;
-            TransformPointByMtx((u8*)&r->pose.pos, (f32*)&top.pos, (u8*)&r->carFrame);
-            Mat3Mul((Mat3*)&r->pose, (Mat3*)&top.rot, (Mat3*)&r->carFrame);
+            top.origin.x = 0.0f;
+            top.origin.y = 1000.0f;
+            top.origin.z = 0.0f;
+            top.basis[0].x = 1.0f;
+            top.basis[0].y = 0.0f;
+            top.basis[0].z = 0.0f;
+            top.basis[1].x = 0.0f;
+            top.basis[1].y = 0.0f;
+            top.basis[1].z = 1.0f;
+            top.basis[2].x = 0.0f;
+            top.basis[2].y = -1.0f;
+            top.basis[2].z = 0.0f;
+            TransformPointByMtx((u8*)&r->pose.origin, (f32*)&top.origin, (u8*)&r->carFrame);
+            Mat3Mul((Mat3*)&r->pose, &top.Mat(), (Mat3*)&r->carFrame);
             *(CamPose*)lbl_80499050 = r->pose;
         }
     } else {
-        r->pose.pos.v[0] = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.pos.v[0] / 100.041f)) - 50.0f);
-        r->pose.pos.v[2] = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.pos.v[2] / 100.041f)) - 50.0f);
+        r->pose.origin.x = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.x / 100.041f)) - 50.0f);
+        r->pose.origin.z = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.z / 100.041f)) - 50.0f);
         ResetGroundHint((u8*)&r->h1EC);
-        if (!SnapToGroundWithHint((u8*)&r->h1EC, (f32*)&r->pose.pos)) {
-            r->pose.pos.v[1] = fn_801E9DDC((u8*)&r->h1EC, r->carFrame.pos.v[0], r->carFrame.pos.v[2]);
+        if (!SnapToGroundWithHint((u8*)&r->h1EC, (f32*)&r->pose.origin)) {
+            r->pose.origin.y = fn_801E9DDC((u8*)&r->h1EC, r->carFrame.origin.x, r->carFrame.origin.z);
         }
-        r->pose.pos.v[1] += 1.5f;
+        r->pose.origin.y += 1.5f;
         fn_80274E94(p);
         *(CamPose*)lbl_80499050 = r->pose;
     }
@@ -1425,7 +1425,7 @@ void camera_car(u8* p, int ci) {
         f.origin.z = v->off[2];
         Set3f(w, DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2]));
         CamRotFromVec(&f.Mat(), w);
-        TransformPointByMtx((u8*)&r->pose.pos, (f32*)&f.origin, (u8*)&r->carFrame);
+        TransformPointByMtx((u8*)&r->pose.origin, (f32*)&f.origin, (u8*)&r->carFrame);
         Mat3Mul((Mat3*)&r->pose, &f.Mat(), (Mat3*)&r->carFrame);
         r->fov = DegToRad(v->fov);
         break;

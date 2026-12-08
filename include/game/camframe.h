@@ -31,21 +31,21 @@ static inline void Orthonormalize(CamPose* p) {
     CsVec x;
     CsVec y;
     CsVec z;
-    x.Set(p->rot.m[0], p->rot.m[1], p->rot.m[2]);
-    z.Set(p->rot.m[6], p->rot.m[7], p->rot.m[8]);
-    PSVECCrossProduct((const Vec*)&z.x, (const Vec*)&x.x, (Vec*)&y.x);
-    PSVECNormalize((const Vec*)&x.x, (Vec*)&x.x);
-    PSVECNormalize((const Vec*)&y.x, (Vec*)&y.x);
-    PSVECCrossProduct((const Vec*)&x.x, (const Vec*)&y.x, (Vec*)&z.x);
-    p->rot.m[0] = x.x;
-    p->rot.m[1] = x.y;
-    p->rot.m[2] = x.z;
-    p->rot.m[3] = y.x;
-    p->rot.m[4] = y.y;
-    p->rot.m[5] = y.z;
-    p->rot.m[6] = z.x;
-    p->rot.m[7] = z.y;
-    p->rot.m[8] = z.z;
+    x.Set(p->basis[0].x, p->basis[0].y, p->basis[0].z);
+    z.Set(p->basis[2].x, p->basis[2].y, p->basis[2].z);
+    PSVECCrossProduct(&z, &x, &y);
+    PSVECNormalize(&x, &x);
+    PSVECNormalize(&y, &y);
+    PSVECCrossProduct(&x, &y, &z);
+    p->basis[0].x = x.x;
+    p->basis[0].y = x.y;
+    p->basis[0].z = x.z;
+    p->basis[1].x = y.x;
+    p->basis[1].y = y.y;
+    p->basis[1].z = y.z;
+    p->basis[2].x = z.x;
+    p->basis[2].y = z.y;
+    p->basis[2].z = z.z;
 }
 
 #endif
