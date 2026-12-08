@@ -996,9 +996,8 @@ static inline int ClampA(f32 v, int a) {
     return b < a ? b : a;
 }
 
-static inline u32 MistColor(u8 r, u8 g, u8 b) { return ARGB(0xFF, r, g, b); }
 
-static inline u32 MistColorV(const ValVec3& c) { return MistColor(Alpha(c.x), Alpha(c.y), Alpha(c.z)); }  /* Helper name unproven */
+static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }  /* Helper name unproven */
 
 Mist::Mist(ValueNode* vn) {
     count = vn->GetIntValue("max");
