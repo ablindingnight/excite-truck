@@ -1256,12 +1256,7 @@ inline u8 ColA(u32 c) { return c; }
 inline u8 ColB(u32 c) { return c >> 8; }
 inline u8 ColG(u32 c) { return c >> 16; }
 inline V2 LerpV2(const V2& a, const V2& b, f32 t) {
-    V2 r;
-    f32 dy = b.y - a.y;
-    f32 dx = b.x - a.x;
-    r.y = a.y + t * dy;
-    r.x = a.x + t * dx;
-    return r;
+    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
 }
 inline void SetV2(V2& d, const V2& s) {
     d.x = s.x;
