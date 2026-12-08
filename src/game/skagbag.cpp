@@ -65,10 +65,8 @@ struct SkagVec {
     T* buf;     // offset 0xC
 };
 
-// PROVISIONAL root square size: actual used scalar storage and readonly query.
-extern const f32 kSkagRootSpan;
-static inline const f32& RootSquareSize() { return kSkagRootSpan; }
-const f32 kSkagRootSpan = 2.0f;
+// Side of the root square. A whole number, so MWCC keeps the load.
+const f32 kSkagRootSpan = 2;
 
 // Quadrant tables: four separate arrays (retail hoists a base pointer per array in the SkagBag constructor);
 // names unproven.
@@ -99,8 +97,8 @@ struct SkagBag : SkagVec<SkagPoint> {
     void Scatter(SkagPoint* p, int j) {
         int tries = 0;
         while (Retry(tries, 500)) {
-            p->x = fn_80129DC4(0, 0.0f, RootSquareSize());
-            p->y = fn_80129DC4(0, 0.0f, RootSquareSize());
+            p->x = fn_80129DC4(0, 0.0f, kSkagRootSpan);
+            p->y = fn_80129DC4(0, 0.0f, kSkagRootSpan);
             bool far = false;
             for (int k = 0; !far && k < count - 1; k++) {
                 f32 d[2];
@@ -126,7 +124,7 @@ struct SkagBag : SkagVec<SkagPoint> {
         }
         for (int k = 0; k < count; k++) {
             SkagPoint* point = At(k);
-            point->Place(&data[k].x, RootSquareSize(), 0.5f);  // centre as a fraction of the size (parameter unproven)
+            point->Place(&data[k].x, kSkagRootSpan, 0.5f);  // centre as a fraction of the size (parameter unproven)
         }
     }
     SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used);
@@ -288,11 +286,11 @@ SkagGrid* fn_802B40B0(int rad, int owner) {
 // (body and name unproven).
 void SkagDebug(SkagPoint* p) {
     fn_802E30C8("%.2f,%.2f", p->x, p->y);
-    p->Place(&p->x, RootSquareSize(), 0.5f);
+    p->Place(&p->x, kSkagRootSpan, 0.5f);
     fn_802E30C8("quadrant %d", p->quad);
     fn_802E30C8("to-quadpoint %.2f,%.2f", p->x, p->y);
     f32 out[2];
-    p->Unplace(out, RootSquareSize());
+    p->Unplace(out, kSkagRootSpan);
     fn_802E30C8("back-to-skagpoint %.2f,%.2f", out[0], out[1]);
 }
 
@@ -335,8 +333,8 @@ static inline int ChildCount(ValueNode* node, int rad) {
 
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     : SkagVec<SkagPoint>(ChildCount(node, rad)) {
-    f32 half = rad / 2 * RootSquareSize();
-    f32 size = rad * RootSquareSize();
+    f32 half = rad / 2 * kSkagRootSpan;
+    f32 size = rad * kSkagRootSpan;
     s32 taken[4] = {0, 0, 0, 0};
     int q = fn_80129D90(0, 0, 4);
     int i = 0;
