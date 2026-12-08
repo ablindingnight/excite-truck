@@ -6,11 +6,8 @@
 // animated surface rings. Names are guesses apart from the strings.
 #include "game/common.h"
 #include <revolution/MTX/vec.h>
-// World units per grid cell (name unproven), a one-element const array: Draw loads it and multiplies by 1024 at run
-// time (a scalar const would fold into 1/2048). A named constant with external linkage defined before any code: retail
-// keeps it as the FIRST .sdata2 entry, separate from the pooled 2.0f literal (same pattern as heightfld).
-extern const f32 lbl_80564D78[1];
-const f32 lbl_80564D78[1] = {2.0f};
+// World units per grid cell (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
+const f32 lbl_80564D78 = 2;
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
@@ -888,7 +885,7 @@ void WaterSystem::Draw(void) {
     f32 sh = WaterDepthScale(cam.origin.y);
     u32 deepCol = fn_80147C50(0, deepWaterSubColor, 1.0f / sh);
     fn_802C8BD0(env->Target());
-    fn_802DCFCC(env->Target(), deep, lbl_8055CF74, 1.0f / (1024.0f * lbl_80564D78[0]), mask, deepCol);
+    fn_802DCFCC(env->Target(), deep, lbl_8055CF74, 1.0f / (1024.0f * lbl_80564D78), mask, deepCol);
     DrawWaterGeometry(verts, 0x400, &idx[0][0][0], 0x1626);
     fn_802DD228();
     fn_802C8D74();
