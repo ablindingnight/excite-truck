@@ -209,11 +209,16 @@ void fn_8029F124(void) {
     }
 }
 
-/* Helper name unproven: moves each emitter instance with its object and derives its velocity. */
-static inline void TrackEmitters(void) {
-    int i = 0;
-    for (int off = 0; i < lbl_804B9B7C.n; off += sizeof(EmitterInst), i++) {
-        EmitterInst* in = (EmitterInst*)((u8*)lbl_804B9B7C.data + off);
+void fn_8029F188(void) {
+    if (lbl_8055F73C != 1) {
+        if (lbl_8055F824 == 0) {
+            fn_802E30C8("allow_particle_add is false!!");
+        }
+        lbl_8055F824 = (lbl_8055F824 + 1) % 5;
+    }
+    for (int i = 0; i < lbl_804B9B7C.n; i++) {
+        // Move each emitter instance with its object and derive its velocity.
+        EmitterInst* in = &lbl_804B9B7C[i];
         EmitterObj* o = in->obj;
         if (o) {
             in->vel.x = o->pos.x - in->pos.x;
@@ -232,16 +237,6 @@ static inline void TrackEmitters(void) {
             fn_802A0794(in);
         }
     }
-}
-
-void fn_8029F188(void) {
-    if (lbl_8055F73C != 1) {
-        if (lbl_8055F824 == 0) {
-            fn_802E30C8("allow_particle_add is false!!");
-        }
-        lbl_8055F824 = (lbl_8055F824 + 1) % 5;
-    }
-    TrackEmitters();
 }
 
 void fn_8029F300(void) {
