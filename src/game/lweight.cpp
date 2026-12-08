@@ -3,6 +3,8 @@
 // guesses apart from the file names and messages.
 #include "game/common.h"
 #include "game/mathutil.h"
+#include "game/strcat.h"
+#include "game/strcopy.h"
 
 extern "C" {
 char* strchr(const char* s, int c);
@@ -92,39 +94,12 @@ void LoadWeightImage(const char* name, int base) {
             }
         }
         char path[0x80];
-        {
-            int n = sizeof(path);
-            char* d = path;
-            const char* s = name;
-            while ((*d++ = *s++) != '\0') {
-                if (--n <= 0) {
-                    d[-1] = '\0';
-                    break;
-                }
-            }
-        }
+        SafeStrCopy(path, name, sizeof(path));
         if (strchr(path, '.')) {
             char* dot = strchr(path, '.');
             *dot = '\0';
         }
-        {
-            const char* s;
-            int n = sizeof(path);
-            char* d = path;
-            s = ".tga";
-            while (*d) {
-                n--;
-                d++;
-            }
-            if (n > 0) {
-                while ((*d++ = *s++) != '\0') {
-                    if (--n <= 0) {
-                        d[-1] = '\0';
-                        break;
-                    }
-                }
-            }
-        }
+        StrNCat(path, ".tga", sizeof(path));
         save_simple_tga(path, img);
         fn_802B52B4(img);
     }
@@ -163,10 +138,7 @@ int fn_802BBD38(short x, short z, int layer) {
     if (lbl_804C00B0[layer]) {
         short px = fn_802BB928(x);
         short pz = fn_802BB93C(z);
-        int out = 0;
-        if (px < 0 || px >= 512 || pz < 0 || pz >= 512) {
-            out = 1;
-        }
+        int out = px < 0 || px >= 512 || pz < 0 || pz >= 512;
         if (!out) {
             w = (ReadTexturePixel(lbl_804C00B0[layer], fn_802BB928(x), fn_802BB93C(z)) >> 8) & 0xFF;
         } else {
@@ -234,15 +206,14 @@ void fn_802BBFA4(u8* w, int layer, int keep) {
         return;
     }
     int d;
-    u8* p = w;
-    for (int i = 0; sum != 0xFF && i < 6; i++, p++) {
+    for (int i = 0; sum != 0xFF && i < 6; i++) {
         if (i != keep) {
-            d = *p;
+            d = w[i];
             if (sum - 0xFF < d) {
                 d = sum - 0xFF;
             }
             sum -= d;
-            *p -= d;
+            w[i] -= d;
         }
     }
 }
@@ -260,28 +231,21 @@ static inline void ReadLayers(u8* cur, short x, short z) {
 static f32 Clamp0(f32 f) { return (f < 0.0f) ? 0.0f : f; }
 
 int UpdateLayerValueWithLerp(short x, short z, int layer, u8 value, f32 strength) {
-    int locked;
-    int i;
-    int done;
-    u8 keepVal;
-    done = 0;
-    locked = fn_802B05DC();
+    int done = 0;
+    int locked = fn_802B05DC();
     if (layer != locked) {
         short px = fn_802BB928(x);
         short pz = fn_802BB93C(z);
-        int out = 0;
-        if (px < 0 || px >= 512 || pz < 0 || pz >= 512) {
-            out = 1;
-        }
+        int out = px < 0 || px >= 512 || pz < 0 || pz >= 512;
         if (!out) {
             u8 cur[6];
             ReadLayers(cur, x, z);
             if (locked == -1 || cur[locked] < 0x80) {
-                keepVal = (locked == -1) ? 0 : cur[locked];
+                u8 keepVal = (locked == -1) ? 0 : cur[locked];
                 u8 next[6];
                 memset(next, 0, sizeof(next));
                 next[layer] = value;
-                for (i = 0; i < 6; i++) {
+                for (int i = 0; i < 6; i++) {
                     f32 f = Lerp(cur[i], next[i], strength);
                     int r = (int)((f < 0.0f) ? f - 0.5f : 0.5f + f);
                     next[i] = r;
@@ -308,5 +272,3 @@ int UpdateLayerValueWithLerp(short x, short z, int layer, u8 value, f32 strength
 s32 fn_802BC30C(int i) { return lbl_804C0098[i]; }
 
 }  // extern "C"
-
-// NonMatching: fn_802BBBC8's sdata2 template reference differs only by symbol.
