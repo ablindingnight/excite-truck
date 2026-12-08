@@ -563,8 +563,7 @@ static inline int CountOrAll(int n, PSys* s) {
 // inline body their stack slots ascend in construction order (sum, force, was, p, q, prev, v, d), as in retail.
 static inline void BoxPush(PSys* s, const RMtx* m, const RVec3* half, const RVec3* vel, const RVec3* spin, int first, int last,
                  RVec3* center, RVec3* push) {
-    int n = last;
-    n = CountOrAll(n, s);
+    int n = CountOrAll(last, s);
     VPos sum(0.0f, 0.0f, 0.0f);
     VPos force(0.0f, 0.0f, 0.0f);
     f32 total = 0.0f;
