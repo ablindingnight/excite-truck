@@ -671,7 +671,7 @@ void GenerateFabricForces(PVec* out, int n, f32 gravity, f32 wind, const PVec* r
     }
 }
 
-// Helper name unproven. Submit the second vertex of the pair.
+// Helper name unproven. Submit one vertex of the strip.
 static inline void SubmitVertex(const DrawVert& vertex, const Vec3Storage& position, int c) {
     const f32 v = vertex.v;
     const f32 u = vertex.u;
@@ -687,12 +687,7 @@ void DrawFabricMesh(const Fabric* f) {
             int c;
             for (c = 0; c < f->cols; c++) {
                 int i = c + (r - 1) * f->cols;
-                const Vec3Storage* p = &f->cur[i];
-                const DrawVert* d = &f->draw[i];
-                const f32 x = p->x;
-                const f32 u = d->u;
-                const f32 v = d->v;
-                AddStripDrawVertex(x, p->y, p->z, u, v, d->color, c > 0);
+                SubmitVertex(f->draw[i], f->cur[i], c);
                 i = c + r * f->cols;
                 SubmitVertex(f->draw[i], f->cur[i], c);
             }
