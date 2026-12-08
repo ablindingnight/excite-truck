@@ -137,8 +137,8 @@ public:
         int id = o->Handle() - (u8*)lbl_8055CFA0;
         if (id >= 0 && id < lbl_8055FB2C) {
             TreeClass* c = FindTreeClassById(id);
-            RMtx** tbl = lbl_8055FB30;
-            RMtx* t = tbl[id];
+            RMtx** slot = &lbl_8055FB30[id];
+            RMtx* t = *slot;
             if (t) {
                 if (o->Type() == 1003) {
                     if (t->pos.y < -2000.0f) {
@@ -152,40 +152,38 @@ public:
                         if (c->wobble) {
                             Shake* s = fn_802C120C();
                             s->tree = t;
-                            tbl[id] = 0;
+                            *slot = 0;
                             s->index = id;
                             s->mtx = *t;
                             s->start = lbl_8055FB38;
                             s->axis = RVec3(1.0f, 0.0f, 0.0f);
                         }
                         if (c->nDrops > 0) {
-                            // MATCHING-AID: named offset walker and the repeated guard; the natural loop form is unknown.
-                            int off;
+                            // MATCHING-AID: the repeated guard; the natural form is unknown.
                             int i = 0;
                             if (i < c->nDrops) {
-                                off = 0;
-                                for (; i < c->nDrops; off += 4, i++) {
-                                TreeObj* d = *(TreeObj**)((u8*)c->drops + off);
-                                RMtx m;
-                                m.pos = t->pos;
-                                m.pos.x += fn_80129DC4(4, -2.0f, 2.0f);
-                                m.pos.z += fn_80129DC4(4, -2.0f, 2.0f);
-                                m.pos.y = m.pos.y + c->dropHit;
-                                m.rot.x.x = 1.0f;
-                                m.rot.x.y = 0.0f;
-                                m.rot.x.z = 0.0f;
-                                m.rot.y.x = 0.0f;
-                                m.rot.y.y = 1.0f;
-                                m.rot.y.z = 0.0f;
-                                m.rot.z.x = 0.0f;
-                                m.rot.z.y = 0.0f;
-                                m.rot.z.z = 1.0f;
-                                RVec3 vel(fn_80129DC4(4, -2.0f, 2.0f), -3.0f + fn_80129DC4(4, -2.0f, 2.0f),
-                                         fn_80129DC4(4, -2.0f, 2.0f));
-                                RVec3 spin(fn_80129DC4(4, -7.0f, 7.0f), fn_80129DC4(4, -7.0f, 7.0f),
-                                          fn_80129DC4(4, -7.0f, 7.0f));
-                                d->Throw(&m, &vel, &spin);
-                            }
+                                for (; i < c->nDrops; i++) {
+                                    TreeObj* d = c->drops[i];
+                                    RMtx m;
+                                    m.pos = t->pos;
+                                    m.pos.x += fn_80129DC4(4, -2.0f, 2.0f);
+                                    m.pos.z += fn_80129DC4(4, -2.0f, 2.0f);
+                                    m.pos.y = m.pos.y + c->dropHit;
+                                    m.rot.x.x = 1.0f;
+                                    m.rot.x.y = 0.0f;
+                                    m.rot.x.z = 0.0f;
+                                    m.rot.y.x = 0.0f;
+                                    m.rot.y.y = 1.0f;
+                                    m.rot.y.z = 0.0f;
+                                    m.rot.z.x = 0.0f;
+                                    m.rot.z.y = 0.0f;
+                                    m.rot.z.z = 1.0f;
+                                    RVec3 vel(fn_80129DC4(4, -2.0f, 2.0f), -3.0f + fn_80129DC4(4, -2.0f, 2.0f),
+                                             fn_80129DC4(4, -2.0f, 2.0f));
+                                    RVec3 spin(fn_80129DC4(4, -7.0f, 7.0f), fn_80129DC4(4, -7.0f, 7.0f),
+                                              fn_80129DC4(4, -7.0f, 7.0f));
+                                    d->Throw(&m, &vel, &spin);
+                                }
                             }
                         }
                     }
