@@ -208,15 +208,11 @@ u32 fn_801B47D4(FramePool* p, u32 i);
 u32 fn_801B47B4(FramePool* p) { return fn_801B47D4(p, p->tail); }
 
 u32 fn_801B47BC(FramePool* p, u32 i) {
-    u32 j = i + 1;
-    return (j < p->count) ? j : 0;
+    return (i + 1 < p->count) ? i + 1 : 0;
 }
 
 u32 fn_801B47D4(FramePool* p, u32 i) {
-    if (i != 0) {
-        return i - 1;
-    }
-    return p->count - 1;
+    return (i != 0) ? i - 1 : p->count - 1;
 }
 
 u32 fn_801B47F0(FramePool* p) {
@@ -230,7 +226,7 @@ s32 fn_801B4818(Replay* r) { return 0x100000; }
 
 void CalculateReplayBufferSize(Replay* r, s32* dataSize, s32* frames, u32 avail) {
     int n = avail / ((fn_801B2F24() + 1) * 0x44 + 0xC);
-    n = (n < 0x7E90) ? n : 0x7E90;
+    n = MinI(n, 0x7E90);
     *dataSize = 0x5000;
     int secs = n / 9;
     *frames = 50;
@@ -293,11 +289,7 @@ void UnlockReplayHandles(Replay* r, s32 time) {
 }
 
 int fn_801B4B44(Replay* r) {
-    int ok = 0;
-    if (fn_801B47F0(&r->pool) && r->enabled) {
-        ok = 1;
-    }
-    return ok;
+    return fn_801B47F0(&r->pool) && r->enabled;
 }
 
 s32 fn_801B4B9C(Replay* r) { return fn_801B479C(&r->pool, fn_801B47AC(&r->pool))->time; }
@@ -353,8 +345,8 @@ void ProcessReplayData(ReplayObj** list, int n) {
         fn_801B5060((HeaderPacket*)a, (HeaderPacket*)b, t);
         a += sizeof(HeaderPacket);
         b += sizeof(HeaderPacket);
-        for (int i = 0; i < n; list++, i++) {
-            ReplayObj* o = *list;
+        for (int i = 0; i < n; i++) {
+            ReplayObj* o = list[i];
             if (o && o->Replays()) {
                 s32 sizeA = -1;
                 s32 sizeB = -1;
