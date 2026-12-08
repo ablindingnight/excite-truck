@@ -306,8 +306,6 @@ struct StatsModule {
 
 }  // namespace
 
-#define AW_VOBJ(o, i) (*(VObj**)((u8*)(o) + 0x2CC + (i) * 4))
-
 ModuleTag lbl_8055E878;
 u8 lbl_8055E880;
 StatsModule* gStatsModule;
@@ -1380,17 +1378,17 @@ void ClearAwardDisplayObjects(void) {
         delete m->results.anim;
         m->results.anim = 0;
     }
-    if (AW_VOBJ(m, 0)) {
-        delete AW_VOBJ(m, 0);
-        AW_VOBJ(m, 0) = 0;
+    if (m->results.moveSfx) {
+        delete (VObj*)m->results.moveSfx;
+        m->results.moveSfx = 0;
     }
-    if (AW_VOBJ(m, 1)) {
-        delete AW_VOBJ(m, 1);
-        AW_VOBJ(m, 1) = 0;
+    if (m->results.landSfx) {
+        delete (VObj*)m->results.landSfx;
+        m->results.landSfx = 0;
     }
-    if (AW_VOBJ(m, 2)) {
-        delete AW_VOBJ(m, 2);
-        AW_VOBJ(m, 2) = 0;
+    if (m->results.failSfx) {
+        delete (VObj*)m->results.failSfx;
+        m->results.failSfx = 0;
     }
 }
 
