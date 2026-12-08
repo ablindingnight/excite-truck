@@ -2436,8 +2436,6 @@ static inline f32 RadiusOf(const SphereShape* s) { return s->radius; }  // name 
 // Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring
 // impulse, clamped friction (with its own slip accumulator at 0x64) and the bounce event. In water (surface 7)
 // the box floats instead: buoyancy from the submerged depth on a bobbing water line, and drag.
-#pragma push
-#pragma opt_loop_invariants off  /* Pragma unproven: helps but not exact (PRAGMA_AUDIT_2026-11-15) */
 void BoxSphereShape::vf14(void) {
     RigidBody* rb = BodyOf(this);
     int i;
@@ -2506,11 +2504,11 @@ void BoxSphereShape::vf14(void) {
                     imp.x = nrm.x * k;
                     imp.y = nrm.y * k;
                     imp.z = nrm.z * k;
-                    f32 c = -3.0f * F32(rb, 0xD4);
+                    f32 c = -3.0f * rb->mass;
                     f.x = vt.x * c;
                     f.y = vt.y * c;
                     f.z = vt.z * c;
-                    f32 g = -30.0f * LoadF((f32*)((u8*)(rb) + 0xD4));
+                    f32 g = -30.0f * LoadF(&rb->mass);
                     f.x = AddScaledF(f.x, g, acc[0]);
                     f.y = f.y + acc[1] * g;
                     f.z = f.z + acc[2] * g;
@@ -2526,7 +2524,7 @@ void BoxSphereShape::vf14(void) {
                     imp.y += f.y;
                     imp.z += f.z;
                     VE(p)->v1C(&imp, &w, surf, 0);
-                    f32 b = fn_8019DF88((u8*)rb + 0x60, &vel, (u8*)rb + 0x148, &w, &nrm.x, F32(rb, 0xD4), 0.0f);
+                    f32 b = fn_8019DF88((u8*)&rb->mtx.pos, &vel, (u8*)&rb->worldInvI, &w, &nrm.x, rb->mass, 0.0f);
                     if (b > 0.0f) {
                         fr.x = nrm.x * b;
                         fr.y = nrm.y * b;
@@ -2576,7 +2574,6 @@ void BoxSphereShape::vf14(void) {
         }
     }
 }
-#pragma pop
 
 void OffsetSphereShape::vf1C(void) {
     u8* p = (u8*)this; ((CollShape*)p)->CollShape::vf1C(); }
