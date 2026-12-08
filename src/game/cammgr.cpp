@@ -1618,9 +1618,9 @@ void fn_8026A2B0(int i) { lbl_80499E50[i] = 1; }
 
 int fn_8026A2C8(void) { return GetHumanPlayerCount(); }
 
-void fn_8026A2CC(const Words12* s, int i, f32 v) {
+void fn_8026A2CC(const CamPose* s, int i, f32 v) {
     CamRec* e = &lbl_80499080[i];
-    *(Words12*)&e->saved = *s;  // copied as words
+    e->saved = *s;
     e->f1D4 = v;
 }
 
