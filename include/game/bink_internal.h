@@ -602,7 +602,7 @@ extern void intelendian(u32 *, u32);
 extern f32 lbl_80329D48[];
 extern void CancelReadRequests(void *);
 
-extern u32 BinkFileReadHeader(void*, s32, s32, u32);
+extern u32 BinkFileReadHeader(BinkIO8011 *, s32, s32, u32);
 extern u32 BinkFileReadFrame(BinkIO8011 *, u32, s32, void *, u32);
 extern s32 fn_8011AC04(s32, s32);
 extern void BinkFileSetInfo(void*, s32, s32, s32, s32);

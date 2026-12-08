@@ -527,40 +527,33 @@ u32 radreadngc(void *arg0, u32 arg1, s32 arg2, u32 arg3) {
 }
 
 void CancelReadRequests(void *arg0) {
+    BinkIO8011 *io = (BinkIO8011 *)arg0;
     s32 status;
-    *(volatile s32 *)((u8 *)arg0 + 0xC4) = 1;
-    DVDCancel((DVDCommandBlock *)((u8 *)arg0 + 0x54));
+    BINKFILE(io)->cancelling = 1;
+    DVDCancel((DVDCommandBlock *)&BINKFILE(io)->fi);
     do {
         status = DVDGetDriveStatus();
     } while (status == 2 || status == 1);
-    *(volatile s32 *)((u8 *)arg0 + 0xC4) = 0;
-    *(volatile s32 *)((u8 *)arg0 + 0x24) = 0;
+    BINKFILE(io)->cancelling = 0;
+    io->doingRead = 0;
 }
 
-u32 BinkFileReadHeader(void* arg0, s32 arg1, s32 arg2, u32 arg3) {
-    extern u32 radreadngc(void*, u32, s32, u32);
-    extern void CancelReadRequests(void*);
+u32 BinkFileReadHeader(BinkIO8011 *io, s32 arg1, s32 arg2, u32 arg3) {
     u32 result, current, remaining;
-    if (arg1 != -1 && *(u32*)((u8*)arg0 + 0x90) != (u32)arg1) {
-        *(u32*)((u8*)arg0 + 0x90) = (u32)arg1;
+    if (arg1 != -1 && BINKFILE(io)->filePos != (u32)arg1) {
+        BINKFILE(io)->filePos = (u32)arg1;
     }
-    result = radreadngc((u8*)arg0 + 0x54,
-                         *(u32*)((u8*)arg0 + 0x90) + *(u32*)((u8*)arg0 + 0xB4),
-                         arg2, arg3);
+    result = radreadngc(&BINKFILE(io)->fi, BINKFILE(io)->filePos + BINKFILE(io)->startOfs, arg2, arg3);
     if (result != arg3) {
-        *(s32*)((u8*)arg0 + 0x20) = 1;
-        CancelReadRequests(arg0);
+        io->readError = 1;
+        CancelReadRequests(io);
     }
-    // The read position (0x90) and cap (0x40) are volatile fields (async stream state, like 0x24/0x50/0xC4/0xC0):
-    // retail reloads the position right after storing it and reads the cap on both arms of the min. Every
-    // non-volatile spelling merges those loads (22 rows, 2 instructions short); a struct with volatile pos/cap
-    // fields is EXACT (aids audit 2, 2026-11-17). Genuine, not an aid.
-    *(volatile u32*)((u8*)arg0 + 0x90) += result;
-    current = *(volatile u32*)((u8*)arg0 + 0x90);
-    *(u32*)((u8*)arg0 + 0x98) = current;
-    remaining = *(u32*)((u8*)arg0 + 0xB8) - current;
-    *(u32*)((u8*)arg0 + 0x48) = remaining < *(volatile u32*)((u8*)arg0 + 0x40) ? remaining : *(volatile u32*)((u8*)arg0 + 0x40);
-    intelendian((u32*)arg2, result);
+    BINKFILE(io)->filePos += result;
+    current = BINKFILE(io)->filePos;
+    BINKFILE(io)->bufPos = current;
+    remaining = BINKFILE(io)->fileSize - current;
+    io->curBufSize = remaining < io->bufSize ? remaining : io->bufSize;
+    intelendian((u32 *)arg2, result);
     return result;
 }
 
@@ -683,14 +676,14 @@ void ReadKickoff(BinkIO8011 *io) {
 }
 
 s32 BinkFileIdle(DVDFileInfo *info) {
-    s32 *p = (s32 *)info;
+    BinkIO8011 *io = (BinkIO8011 *)info;
     s32 status;
-    if (p[0x20 / 4] != 0) return 0;
-    if (p[0x50 / 4] != 0) return 0;
+    if (io->readError != 0) return 0;
+    if (io->unk50 != 0) return 0;
     status = DVDGetDriveStatus();
     switch (status) {
     case 0:  /* END */
-        ReadKickoff((struct BinkIO8011 *)info);  // info is the BinkIO8011 itself
+        ReadKickoff(io);
         break;
     case -1: /* FATAL_ERROR */
     case 3:  /* COVER_CLOSED */
@@ -701,29 +694,29 @@ s32 BinkFileIdle(DVDFileInfo *info) {
     case 8:  /* PAUSING */
     case 9:  /* IGNORED */
     case 11: /* RETRY */
-        p[0x20 / 4] = 1;
+        io->readError = 1;
         break;
     }
-    return p[0x24 / 4];
+    return io->doingRead;
 }
 
-// 0x50 is a state flag the DVD callbacks also change: every access is volatile.
 s32 BinkFileBGControl(void *arg0, s32 arg1) {
+    BinkIO8011 *io = (BinkIO8011 *)arg0;
     if (arg1 & 1) {
-        if (*(volatile s32 *)((char *)arg0 + 0x50) == 0)
-            *(volatile s32 *)((char *)arg0 + 0x50) = 1;
+        if (io->unk50 == 0)
+            io->unk50 = 1;
         if (arg1 & 0x80000000) {
             // busy-wait until the flag is cleared elsewhere (volatile: re-read every pass)
-            while (*(volatile s32 *)((char *)arg0 + 0x24) != 0) {
+            while (io->doingRead != 0) {
             }
         }
     } else if (arg1 & 2) {
-        if ((u32)*(volatile s32 *)((char *)arg0 + 0x50) == 1U)
-            *(volatile s32 *)((char *)arg0 + 0x50) = 0;
+        if (io->unk50 == 1)
+            io->unk50 = 0;
         if (arg1 & 0x80000000)
             BinkFileIdle(arg0);
     }
-    return *(volatile s32 *)((char *)arg0 + 0x50);
+    return io->unk50;
 }
 
 // BinkFileReadFrame: reads `size` bytes of frame data at `offset` (-1 = the current position) into dest.
