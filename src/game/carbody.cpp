@@ -1828,10 +1828,10 @@ void fn_80183E7C(CarBody* p) {
         f32 one;
         f32 target;
         if (lean < 0.0f) {
-            target = LerpRange(lean, 0.0f, -0.35f, p->f261C, 0.9f * p->f261C);
+            target = LerpRange(0.0f, -0.35f, p->f261C, 0.9f * p->f261C, lean);
             airLift = airLift + lbl_8055A3B0 * -lean;
         } else {
-            target = LerpRange(lean, 0.0f, 0.35f, p->f261C, MinF(1.1f * p->f261C, top));
+            target = LerpRange(0.0f, 0.35f, p->f261C, MinF(1.1f * p->f261C, top), lean);
         }
         target -= 8.888889f * p->f25E4;
         f32 want = target;

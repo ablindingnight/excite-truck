@@ -29,7 +29,7 @@ inline int MinI(int a, int b) { return a < b ? a : b; }
 
 // the blend with t clamped to 0..1, and with t worked out from x in lo..hi (names unproven)
 inline f32 LerpClamped(f32 a, f32 b, f32 t) { return Lerp(a, b, MaxF(MinF(1.0f, t), 0.0f)); }
-inline f32 LerpRange(f32 x, f32 lo, f32 hi, f32 a, f32 b) { return Lerp(a, b, MaxF(MinF(1.0f, (x - lo) / (hi - lo)), 0.0f)); }
+inline f32 LerpRange(f32 lo, f32 hi, f32 a, f32 b, f32 x) { return Lerp(a, b, MaxF(MinF(1.0f, (x - lo) / (hi - lo)), 0.0f)); }
 
 // |x| through the double fabs, narrowed to float
 inline f32 FAbs(f32 x) { return (f32)__fabs(x); }
