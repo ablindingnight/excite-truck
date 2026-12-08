@@ -335,7 +335,7 @@ int find_best_region(u8* car, int type) {
                 found = 1;
             }
         } else if (!found) {
-            if ((!foundAlt || altBest < w) && S32(r->cam, 0x58)) {
+            if ((!foundAlt || altBest < w) && ((RegionSphere*)r->cam)->cameraCount) {
                 altBest = w;
                 altIdx = i;
                 foundAlt = 1;
@@ -858,13 +858,13 @@ static void SaveRegionSphere(void* f, const RegionSphere* r) {
 
 void RegionSphere::Reset(void) {
     u8* p = (u8*)this;
-    F32(p, 0x0) = 0.0f;
-    F32(p, 0x4) = 0.0f;
-    F32(p, 0x8) = 0.0f;
-    F32(p, 0xC) = 10.0f;
+    pos[0] = 0.0f;
+    pos[1] = 0.0f;
+    pos[2] = 0.0f;
+    radius = 10.0f;
     memset(p + 0x10, 0, 8);
-    S32(p, 0x58) = 0;
-    S32(p, 0x5C) = 2;
+    cameraCount = 0;
+    group = 2;
 }
 extern "C" {
 
@@ -1128,10 +1128,10 @@ int fn_80272C24(f32 x, f32 a, f32 b, f32 m) {
 }  // extern "C"
 int CamRegion::Weight(u8* car, f32* weight, int type) {
     *weight = 0.0f;
-    if (!S32(cam, 0x58)) {
+    if (!((RegionSphere*)cam)->cameraCount) {
         return 0;
     }
-    if (type != -1 && type != S32(cam, 0x5C)) {
+    if (type != -1 && type != ((RegionSphere*)cam)->group) {
         return 0;
     }
     int ok = 1;
@@ -1144,7 +1144,7 @@ int CamRegion::Weight(u8* car, f32* weight, int type) {
         }
         ok = 0;
     }
-    f32 d = PSVECDistance((const Vec*)(car + 0x60), (const Vec*)cam) - F32(cam, 0xC);
+    f32 d = PSVECDistance((const Vec*)(car + 0x60), (const Vec*)cam) - ((RegionSphere*)cam)->radius;
     if (d <= 0.0f) {
         *weight = 1.0f;
     } else {
@@ -1272,15 +1272,15 @@ static void SaveTvCamera(void* f, const TvCamera* c) {
 extern "C" {
 
 void fn_80273354(void) {
-    memset(lbl_8049A258, 0, 100);
-    S32(lbl_8049A258, 0x18) = 0;
-    S32(lbl_8049A258, 0x1C) = 1;
-    S32(lbl_8049A258, 0x2C) = 1;
-    S32(lbl_8049A258, 0x30) = 1;
-    S32(lbl_8049A258, 0x40) = 2;
-    S32(lbl_8049A258, 0x44) = 3;
-    S32(lbl_8049A258, 0x54) = 5;
-    S32(lbl_8049A258, 0x58) = 3;
+    memset(lbl_8049A258, 0, sizeof(lbl_8049A258));
+    lbl_8049A258[1].first = 0;
+    lbl_8049A258[1].count = 1;
+    lbl_8049A258[2].first = 1;
+    lbl_8049A258[2].count = 1;
+    lbl_8049A258[3].first = 2;
+    lbl_8049A258[3].count = 3;
+    lbl_8049A258[4].first = 5;
+    lbl_8049A258[4].count = 3;
     fn_8027156C();
 }
 
