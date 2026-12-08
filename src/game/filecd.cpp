@@ -262,7 +262,6 @@ inline FileCD* FileDisk::OpenCD(const char* name) {
 
 inline File* FileDisk::Open(const char* name) { return OpenCD(name); }
 
-#pragma push
 // Default arguments let MWCC create the report strings when emitting their callers.
 static inline void ReportDVDCloseError(const char* path, const char* format = "filecd: error closing file %s") {
     fn_802E30C8(format, path);
@@ -273,8 +272,6 @@ inline FileCD::~FileCD(void) {
         ReportDVDCloseError(name);
     }
 }
-
-#pragma pop
 
 static inline void ReportUnsupportedCreate(const char* path, const char* format = "filecd: create not supported (%s)") {
     fn_802E30C8(format, path);
@@ -302,5 +299,3 @@ inline File* FileDisk::OpenAppend(const char* name) {
     return NULL;
 }
 
-
-// NonMatching: FileDisk's vtable needs the FileSystem default at 0x802E33D0 named.
