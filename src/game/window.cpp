@@ -487,20 +487,11 @@ void UpdateWindowMenuSelection(Window* win) {
     win->menuCur = win->menu[next].id;
 }
 
-/* Helper name unproven */
-static inline s32 GetWidgetOrigin(Widget* cw, s32& cy, int& bestScore) {
-    s32 cx = cw->x;
-    cy = cw->y;
-    bestScore = 100000;
-    return cx;
-}
-
 void fn_80217EC0(Window* win, int horizontal, int negative) {
     int n;
     int i;
     int cur;
     int best;
-    s32 cx;
     Widget* cw;
     int bestScore;
     int score;
@@ -521,8 +512,8 @@ void fn_80217EC0(Window* win, int horizontal, int negative) {
     cw = win->menu[cur].w;
     Widget* wd;
     best = cur;
-    struct { s32 y; } origin;
-    cx = GetWidgetOrigin(cw, origin.y, bestScore);
+    s32 pos[2] = {cw->x, cw->y};
+    bestScore = 100000;
     for (i = 0; i < n; i++) {
 
         if (i == cur) {
@@ -532,8 +523,8 @@ void fn_80217EC0(Window* win, int horizontal, int negative) {
         if (!Visible(wd) || !wd->enabled) {
             continue;
         }
-        dx = cx - wd->x;
-        dy = origin.y - wd->y;
+        dx = pos[0] - wd->x;
+        dy = pos[1] - wd->y;
         if (horizontal) {
             if (dx * Sign(negative) <= 10) {
                 continue;
