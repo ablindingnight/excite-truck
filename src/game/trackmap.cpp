@@ -380,8 +380,6 @@ static inline void MulVecT(Vec3* out, const Vec3* in, const Basis* m) {
     }
 }
 
-static inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
-static inline f32 Max(f32 a, f32 b) { return a > b ? a : b; }
 
 static inline f32 Ease(f32 t) {
     if (t < -1.0f) {
@@ -541,20 +539,9 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     sf->lap = GetCarInfo(view)->params.lap;
     draw = map->trucks;
     PrepareTruckIcons(draw, map->player, view);
-    // radius is a named local declared here (after dist), not at the top and not an inline result:
-    // retail colours it first (f31), ahead of x/y/w/h, which needs its number below dist's.
     f32 dist = GetCarInfo(view)->draw->lapDist;
-    f32 t;
     scale = 1.0f / (map->width / 2.0f);
-    t = InvLerp(map->minSpeed, map->maxSpeed, GetCarInfo(view)->draw->speedXZ / 0.44444445f);
-    f32 lo;
-    f32 hi;
-    hi = map->maxWidth;
-    lo = map->minWidth;
-    f32 k = 1.0f;
-    k = Min(k, t);
-    k = Max(k, 0.0f);
-    f32 radius = lo + k * (hi - lo);
+    f32 radius = LerpRange(map->minSpeed, map->maxSpeed, map->minWidth, map->maxWidth, GetCarInfo(view)->draw->speedXZ / 0.44444445f);
     const Vec3& path = ConvertMetersToIdealLinePos(GetUtilCenterline(), dist);  // unused
     {
         RaceCarRec* tr = GetRaceCarRec(view);
