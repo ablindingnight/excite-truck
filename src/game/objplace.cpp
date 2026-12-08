@@ -5,6 +5,7 @@
 // swaying or facing the camera. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/arrayref.h"
+#include "game/mathutil.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -450,8 +451,7 @@ inline void MatPlacer::Rebuild(void) {
     for (int i = 0; i < placers.count; i++) {
         int share = left * 2 / placers.count;
         ObjectPlacer* p = placers.data[i];
-        int lim = free;
-        lim = share < free ? share : lim;
+        int lim = MinI(share, free);
         if (lim > 0) {
             int gap = order[i & 127] % lim;
             for (int k = 0; k < gap; k++) {
