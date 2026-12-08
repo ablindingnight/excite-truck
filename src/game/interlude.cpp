@@ -11,6 +11,7 @@
 #include "game/math_types.h"
 #include "game/respawn.h"
 #include "game/mathutil.h"
+#include "game/plainvec.h"
 #include "game/units.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
@@ -3094,8 +3095,7 @@ void DrawInterludeEditor(void) {
             if (tp->where == 0) {
                 s16 hint;
                 ResetGroundHint(&hint);
-                ValVec3 p;
-                p.Set(tp->pt.x, 0.0f, tp->pt.y);
+                ValV3 p(tp->pt.x, 0.0f, tp->pt.y);
                 p.y = GetGroundHeightWithHint(&hint, p.x, p.z);
                 DrawDebugSphere(&p, 2.0f, 0xFF0000FF);
             }
@@ -3106,8 +3106,7 @@ void DrawInterludeEditor(void) {
             if (th->kind == 2) {
                 s16 hint;
                 ResetGroundHint(&hint);
-                ValVec3 p;
-                p.Set(th->x, 0.0f, th->z);
+                ValV3 p(th->x, 0.0f, th->z);
                 p.y = GetGroundHeightWithHint(&hint, p.x, p.z);
                 DrawDebugSphere(&p, 2.0f, 0xFF00FF00);
             }
