@@ -540,18 +540,11 @@ int IsCrushPositionClear(const V2& p) {
 int IsPlayerCar(int id) { return (u32)GetRaceCarRec(id)->type == 'PCAR'; }
 
 static inline V2 LerpV(const V2* a, const V2* b, f32 t) {
-    V2 r;
-    f32 dy = b->y - a->y;
-    f32 dx = b->x - a->x;
-    r.y = a->y + t * dy;
-    r.x = a->x + t * dx;
-    return r;
+    return V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
 }
 
 static inline f32 DistV(const V2* a, const V2* b) {
-    V2 d;
-    d.y = a->y - b->y;
-    d.x = a->x - b->x;
+    V2C d(a->x - b->x, a->y - b->y);
     return sqrt(d.x * d.x + d.y * d.y);
 }
 

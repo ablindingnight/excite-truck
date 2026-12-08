@@ -151,9 +151,7 @@ struct PickupObjMan {
    of both Make functions in retail (below the vectors those functions create after BeginGroup), which is where a
    helper nested inside the BeginGroup inline puts it; written out in BeginGroup it sat above them. */
 template <class A, class B> static inline f32 DistSq(const A& a, const B& b) {
-    V2 d;
-    d.y = a.y - b.y;
-    d.x = a.x - b.x;
+    V2C d(a.x - b.x, a.y - b.y);
     return d.x * d.x + d.y * d.y;
 }
 inline void PickupObjMan::BeginGroup(Bound* b, int id) {
@@ -329,10 +327,7 @@ static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
 
 /* Helper name unproven: lerp of two points given as components. */
 static inline V2 LerpC(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
-    V2 r;
-    r.y = ay + t * (by - ay);
-    r.x = ax + t * (bx - ax);
-    return r;
+    return V2C(Lerp(ax, bx, t), Lerp(ay, by, t));
 }
 
 /* Helper name unproven: distance between two points given as components. */

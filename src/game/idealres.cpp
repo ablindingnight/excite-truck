@@ -291,9 +291,7 @@ static inline void Perp(V2* v) {
 }
 
 static inline f32 NextDist(const IdealPoint* q) {
-    V2 d;
-    d.y = q->pos.y - q->next->pos.y;
-    d.x = q->pos.x - q->next->pos.x;
+    V2C d(q->pos.x - q->next->pos.x, q->pos.y - q->next->pos.y);
     return sqrt(d.x * d.x + d.y * d.y);
 }
 
