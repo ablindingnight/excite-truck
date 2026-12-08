@@ -380,11 +380,9 @@ void fn_8024C628(void) {
 
 int ValidateProfileCreation(int slot) {
     int allowed = 0;
-    if (IdentIsSlotEmpty(slot)) {
-        if (!fn_80215214(fn_80131234("Profile:TITLE"), fn_80131234("Profile:CONFIRM_CREATE"), 0)) goto finished;
+    if (!IdentIsSlotEmpty(slot) || fn_80215214(fn_80131234("Profile:TITLE"), fn_80131234("Profile:CONFIRM_CREATE"), 0)) {
+        allowed = 1;
     }
-    allowed=1;
-finished:
     return allowed;
 }
 
