@@ -12,13 +12,9 @@ void FixMeshHeaders(void* mesh, void* base);
 
 struct MeshPart {
     void Swap(void) {
-        SwapWord(&w[0]);
-        SwapWord(&w[1]);
-        SwapWord(&w[2]);
-        SwapWord(&w[3]);
-        SwapWord(&w[4]);
-        SwapWord(&w[5]);
-        SwapWord(&w[6]);
+        for (int i = 0; i < 7; i++) {
+            SwapWord(&w[i]);
+        }
     }
     u32 w[7];
 };
