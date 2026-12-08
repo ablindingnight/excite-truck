@@ -316,7 +316,6 @@ static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
 // Per-frame sound update (field names are from an earlier HUD reading; the parts are sounds, see the constructor).
 
 void CarSound::Update() {
-    CarSound *h = this;
     bool boost;
     unsigned char *v;
     int underwater;
@@ -324,108 +323,108 @@ void CarSound::Update() {
     bool single;
     int k;
 
-    if (h->start != 0) {
+    if (start != 0) {
         int begin = 0;
-        if (!h->b71 && h->startPending) {
+        if (!b71 && startPending) {
             begin = 1;
         }
         if (begin) {
-            if (h->started) {
-                HudPart_Hide(h->start);
-                h->started = 0;
+            if (started) {
+                HudPart_Hide(start);
+                started = 0;
             } else {
-                HudPart_Play(h->start);
-                h->started = 1;
-                h->startPending = 0;
+                HudPart_Play(start);
+                started = 1;
+                startPending = 0;
             }
         } else {
-            int moving = ((CarBody *)h->vehicle)->f25BC > __float_epsilon[0];
+            int moving = ((CarBody *)vehicle)->f25BC > __float_epsilon[0];
             if (!moving) {
-                h->started = 0;
-                HudPart_Hide(h->start);
+                started = 0;
+                HudPart_Hide(start);
             }
         }
     }
 
-    if (h->boost != 0) {
+    if (this->boost != 0) {
         float base;
         float t;
         float step;
-        v = h->vehicle;
+        v = vehicle;
         base = ((CarBody *)v)->f259C == 0 ? lbl_80563374 : lbl_80563378;
         t = HudClamp01((((CarBody *)v)->f25A0 - base) / ((lbl_8056337C + base) - base));
-        step = (lbl_80563370 + t * lbl_80563368) - h->boostLevel;
+        step = (lbl_80563370 + t * lbl_80563368) - boostLevel;
         step = lbl_80563380 < step ? lbl_80563380 : step;
         step = step > lbl_80563384 ? step : lbl_80563384;
-        h->boostLevel += step;
-        if (h->boostLevel > lbl_80563388) {
-            HudPart_SetAlpha(h->boost, h->boostLevel);
-            HudPart_Show(h->boost);
+        boostLevel += step;
+        if (boostLevel > lbl_80563388) {
+            HudPart_SetAlpha(this->boost, boostLevel);
+            HudPart_Show(this->boost);
         } else {
-            HudPart_Hide(h->boost);
+            HudPart_Hide(this->boost);
         }
     }
 
-    if (h->flash != 0) {
-        int hit = ((CarBody *)h->vehicle)->f258C > lbl_8056338C;
+    if (flash != 0) {
+        int hit = ((CarBody *)vehicle)->f258C > lbl_8056338C;
         if (hit) {
-            h->flashLevel = lbl_80563368;
+            flashLevel = lbl_80563368;
         } else {
-            float f = h->flashLevel - lbl_80563390;
-            h->flashLevel = lbl_80563370 > f ? lbl_80563370 : f;
+            float f = flashLevel - lbl_80563390;
+            flashLevel = lbl_80563370 > f ? lbl_80563370 : f;
         }
-        if (hit || h->flashLevel > lbl_8056338C) {
-            if (!h->flash->playing) {
+        if (hit || flashLevel > lbl_8056338C) {
+            if (!flash->playing) {
                 int i;
-                for (i = 0; i < h->flashCount; i++) {
-                    HudPart_Hide(h->flashes[i]);
+                for (i = 0; i < flashCount; i++) {
+                    HudPart_Hide(flashes[i]);
                 }
-                h->flash = h->flashes[fn_80129D18(6, h->flashCount)];
+                flash = flashes[fn_80129D18(6, flashCount)];
             }
-            HudPart_SetAlpha(h->flash, h->flashLevel);
-            HudPart_SetLevel(h->flash, lbl_80563368);
-            HudPart_Show(h->flash);
+            HudPart_SetAlpha(flash, flashLevel);
+            HudPart_SetLevel(flash, lbl_80563368);
+            HudPart_Show(flash);
         } else {
-            HudPart_Hide(h->flash);
+            HudPart_Hide(flash);
         }
     }
 
-    if (h->speedLines != 0) {
-        v = h->vehicle;
+    if (speedLines != 0) {
+        v = vehicle;
         int enabled = ((CarBody *)v)->f259C;
-        h->speedAlpha = lbl_80563368;
+        speedAlpha = lbl_80563368;
         if (enabled) {
             float x = ((CarBody *)v)->f25A0;
             float level;
-            HudPart_Show(h->speedLines);
+            HudPart_Show(speedLines);
             level = lbl_80563374 + lbl_80563374 * (x * x);
-            HudPart_SetAlpha(h->speedLines, h->speedAlpha);
-            HudPart_SetLevel(h->speedLines, level);
+            HudPart_SetAlpha(speedLines, speedAlpha);
+            HudPart_SetLevel(speedLines, level);
         } else {
-            HudPart_Hide(h->speedLines);
+            HudPart_Hide(speedLines);
         }
     }
 
-    if (h->air != 0) {
+    if (air != 0) {
         float speed;
         float ground;
         float mag;
         float inv;
-        speed = ((CarBody *)h->vehicle)->f2618;
+        speed = ((CarBody *)vehicle)->f2618;
         if (speed > lbl_80563394) {
-            float airGain = HudClamp01((((CarBody *)h->vehicle)->speed - lbl_80563398) / lbl_8056339C);
+            float airGain = HudClamp01((((CarBody *)vehicle)->speed - lbl_80563398) / lbl_8056339C);
             float airGainScale = lbl_80563368;
             float a = lbl_80563370 + airGain * airGainScale;
             float airSpeedGain = HudClamp01((speed - lbl_80563394) / lbl_805633A0);
             float airSpeedScale = lbl_80563368;
             float b = lbl_80563370 + airSpeedGain * airSpeedScale;
-            HudPart_SetAlpha(h->air, b * a);
-            HudPart_Show(h->air);
+            HudPart_SetAlpha(air, b * a);
+            HudPart_Show(air);
         } else {
-            HudPart_Hide(h->air);
+            HudPart_Hide(air);
         }
-        ground = fn_801E9FDC((short *)((unsigned char *)&((CarBody *)h->vehicle)->hint), ((CarBody *)h->vehicle)->mtx.pos.x, ((CarBody *)h->vehicle)->mtx.pos.z);
-        HudVec dir = *(HudVec *)&((CarBody *)h->vehicle)->vel;
+        ground = fn_801E9FDC((short *)((unsigned char *)&((CarBody *)vehicle)->hint), ((CarBody *)vehicle)->mtx.pos.x, ((CarBody *)vehicle)->mtx.pos.z);
+        HudVec dir = *(HudVec *)&((CarBody *)vehicle)->vel;
         mag = PSVECMag((const Vec*)&dir);
         mag = mag > lbl_80563388 ? mag : lbl_80563388;
         inv = lbl_80563368 / mag;
@@ -434,7 +433,7 @@ void CarSound::Update() {
         dir.z *= inv;
         single = fn_80178CA4() == 1;
         boost = 0;
-        if (!fn_801796C4() && single && ((CarBody *)h->vehicle)->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
+        if (!fn_801796C4() && single && ((CarBody *)vehicle)->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
             dir.y > lbl_805633AC && (!fn_802104B8() || fn_802104FC())) {
             boost = 1;
         }
@@ -447,28 +446,28 @@ void CarSound::Update() {
         }
     }
 
-    if (h->tilt != 0) {
-        float x = ((CarBody *)h->vehicle)->f2588;
+    if (tilt != 0) {
+        float x = ((CarBody *)vehicle)->f2588;
         int on = x > lbl_80563370;
         if (on) {
             if (x > lbl_805633BC) {
-                HudPart_SetAlpha(h->tilt, lbl_80563368);
+                HudPart_SetAlpha(tilt, lbl_80563368);
             } else {
                 float tiltWeight = HudClamp01((x - lbl_805633BC) / lbl_805633C0);
                 float tiltScale = lbl_805633C4;
-                HudPart_SetAlpha(h->tilt, lbl_80563368 + tiltWeight * tiltScale);
+                HudPart_SetAlpha(tilt, lbl_80563368 + tiltWeight * tiltScale);
             }
-            HudPart_Show(h->tilt);
+            HudPart_Show(tilt);
         } else {
-            HudPart_Hide(h->tilt);
+            HudPart_Hide(tilt);
         }
     }
 
     underwater = 0;
-    wheel = (unsigned char *)&((CarBody *)h->vehicle)->wheels;
+    wheel = (unsigned char *)&((CarBody *)vehicle)->wheels;
     for (k = 0; k < 4; k++) {
         HudVec p;
-        v = h->vehicle;
+        v = vehicle;
         HudVec *in = (HudVec *)((CbWheel *)wheel)->local;
         HudXform(&p, in, (float *)((unsigned char *)&((CarBody *)v)->mtx));
         p.x += ((CarBody *)v)->mtx.pos.x;
@@ -481,52 +480,52 @@ void CarSound::Update() {
         wheel += 0x74;
     }
 
-    if (h->splash != 0 && fn_802BF4F0()) {
+    if (splash != 0 && fn_802BF4F0()) {
         if (underwater) {
             float splashSpeedScale = lbl_805633C8;
-            float verticalSpeed = ((CarBody *)h->vehicle)->speed;
+            float verticalSpeed = ((CarBody *)vehicle)->speed;
             float s = splashSpeedScale * verticalSpeed;
             float splashAlphaWeight = HudClamp01((s - lbl_80563370) / lbl_805633CC);
             float splashAlphaScale = lbl_805633D0;
-            HudPart_SetAlpha(h->splash, lbl_80563370 + splashAlphaWeight * splashAlphaScale);
+            HudPart_SetAlpha(splash, lbl_80563370 + splashAlphaWeight * splashAlphaScale);
             float splashLevelWeight = HudClamp01((s - lbl_80563370) / lbl_805633D4);
             float splashLevelScale = lbl_805633D8;
-            HudPart_SetLevel(h->splash, lbl_80563368 + splashLevelWeight * splashLevelScale);
-            HudPart_Show(h->splash);
+            HudPart_SetLevel(splash, lbl_80563368 + splashLevelWeight * splashLevelScale);
+            HudPart_Show(splash);
         } else {
-            HudPart_Hide(h->splash);
+            HudPart_Hide(splash);
         }
     }
-    if (h->dive != 0 && fn_802BF4F0() && underwater && !h->underwater) {
-        HudPart_Play(h->dive);
+    if (dive != 0 && fn_802BF4F0() && underwater && !this->underwater) {
+        HudPart_Play(dive);
     }
-    if (h->surface != 0 && fn_802BF4F0() && h->underwater && !underwater && lbl_8055E3C8 > lbl_80563380) {
-        HudPart_Play(h->surface);
+    if (surface != 0 && fn_802BF4F0() && this->underwater && !underwater && lbl_8055E3C8 > lbl_80563380) {
+        HudPart_Play(surface);
     }
-    h->underwater = underwater;
+    this->underwater = underwater;
 
-    if (h->drift != 0) {
+    if (drift != 0) {
         int shown = 0;
         float spd;
-        v = h->vehicle;
+        v = vehicle;
         spd = ((CarBody *)v)->speed;
         if (FAbs(((CarBody *)v)->f2690) <= __float_epsilon[0] && spd > lbl_805633DC && ((CarBody *)v)->airborne > 1 &&
             !underwater) {
             float dot = FAbs(PSVECDotProduct((const Vec*)((HudVec *)((unsigned char *)&((CarBody *)v)->vel)), (const Vec*)((HudVec *)((unsigned char *)&((CarBody *)v)->mtx))));
-            float lim = spd * (FAbs(h->driftTime) <= __float_epsilon[0] ? lbl_805633E0 : lbl_805633E4);
+            float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? lbl_805633E0 : lbl_805633E4);
             shown = dot > lim;
             if (shown) {
                 float t = HudClamp01(lbl_805633DC * (dot / lim - lbl_80563368));
-                float fade = lbl_805633E8 * h->driftTime;
+                float fade = lbl_805633E8 * driftTime;
                 fade = fade < lbl_80563368 ? fade : lbl_80563368;
-                HudPart_SetAlpha(h->drift, lbl_805633EC * (t * fade));
-                HudPart_Show(h->drift);
-                h->driftTime += lbl_805633F0;
+                HudPart_SetAlpha(drift, lbl_805633EC * (t * fade));
+                HudPart_Show(drift);
+                driftTime += lbl_805633F0;
             }
         }
         if (!shown) {
-            HudPart_Hide(h->drift);
-            h->driftTime = lbl_80563370;
+            HudPart_Hide(drift);
+            driftTime = lbl_80563370;
         }
     }
 }
