@@ -406,23 +406,17 @@ int fn_8015F848(ObstBin* bins, f32 range) {
     return last >= 0;
 }
 
-static inline f32 WinMin(ObstBin* bins, f32 x) {  /* Helper name unproven */
-    int n = lbl_8055E2A8 / 2 + 1;
-    int i;
-    ObstBin* b;
-    for (i = 0, b = bins; i < n; b++, i++) {
-        x = MIN(x, b[32].dist);
-        x = MIN(x, bins[32 - i].dist);
-    }
-    return x;
-}
-
 f32 fn_8015F92C(ObstBin* bins, f32 x) {
-    x = WinMin(bins, x);
-    for (int i = 0; i < 64; i++) {
-        bins[i].dist = bins[i].dist + 1.5f * (bins[i].dist - x);
+    const int n = lbl_8055E2A8 / 2 + 1;
+    f32 m = x;
+    for (int i = 0; i < n; i++) {
+        m = MIN(m, bins[32 + i].dist);
+        m = MIN(m, bins[32 - i].dist);
     }
-    return x;
+    for (int i = 0; i < 64; i++) {
+        bins[i].dist = bins[i].dist + 1.5f * (bins[i].dist - m);
+    }
+    return m;
 }
 
 int fn_8015FA44(ObstBin* bins, int i, f32 range) {
