@@ -2210,10 +2210,9 @@ inline void RingChalMaster::vf0C(void) {
                 }
                 arena.Step(players.data[i]);
             }
-            s32 playerScore = players.data[i]->score;
-            s32 arenaScore = arena.f34;
-            if (playerScore != arenaScore) {
-                players.data[i]->score = arena.f34;
+            PlayerData* p = players.data[i];
+            if (p->score != arena.f34) {
+                p->score = arena.f34;
             }
             if (b9C && arena.b49) {
                 if (fA0 < 0.0f) {
