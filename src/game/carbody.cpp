@@ -595,25 +595,24 @@ static inline s32 GetEnumOr(CbValueNode* n, const char* key, const char* names, 
 }  // extern "C"
 
 void CarBody::Init(BodyDesc* d) {
-    CarBody* cb = this;
     CarDesc* cd = (CarDesc*)d;
     char path[0x50];
     CbSetup setup;
-    cb->f2680 = 0;
-    cb->model = cd->model;
-    cb->f5A4 = cd->fE8;
-    cb->f5A0 = cd->ident.w70;
-    if (cb->f5A0 == 0) {
-        cb->f5A0 = 0x0FF807FF;
+    f2680 = 0;
+    model = cd->model;
+    f5A4 = cd->fE8;
+    f5A0 = cd->ident.w70;
+    if (f5A0 == 0) {
+        f5A0 = 0x0FF807FF;
     }
     if (fn_801769CC()->type & 0x400) {
         U32(((u8*)this), 0x5A0) |= 0x80000000;
     }
-    cb->index = cd->index;
-    cb->f1F0 = cd->f68;
+    index = cd->index;
+    f1F0 = cd->f68;
     *(CbIdent*)(((u8*)this) + 0x1F4) = *(CbIdent*)&cd->ident;
-    cb->layout = fn_802792E4(((char*)this + 0x234));
-    s32 id = cb->ident.vehicle;
+    layout = fn_802792E4(((char*)this + 0x234));
+    s32 id = ident.vehicle;
     *(CbDescBlock*)(((u8*)this) + 0x274) = *(CbDescBlock*)&cd->block;
     S32(((u8*)this), 0x328) = FindVehicleBlockById(id);
     if (!fn_8027AA48()) {
@@ -623,38 +622,38 @@ void CarBody::Init(BodyDesc* d) {
     CbValueTable* table = fn_80131808(path);
     CbValueNode* chassis = table->FindChild("Chassis");
     u8* p = (u8*)this;
-    cb->f5B4 = chassis->GetFloat("chase_camera_dist", 0.0f);
-    cb->f5B8 = chassis->GetFloat("chase_camera_height", 0.0f);
+    f5B4 = chassis->GetFloat("chase_camera_dist", 0.0f);
+    f5B8 = chassis->GetFloat("chase_camera_height", 0.0f);
     const ValVec3& head = chassis->GetVec3("head_pos");
-    cb->f5C4 = head.x;
-    cb->f5C8 = head.y;
-    cb->f5CC = head.z;
-    cb->f5D0 = cb->f5C4;
-    cb->f5D0 *= 0.2f;
-    cb->f5D4 = cb->f5C8;
-    cb->f5D4 += 3.0f;
-    cb->f5D8 = cb->f5CC;
+    f5C4 = head.x;
+    f5C8 = head.y;
+    f5CC = head.z;
+    f5D0 = f5C4;
+    f5D0 *= 0.2f;
+    f5D4 = f5C8;
+    f5D4 += 3.0f;
+    f5D8 = f5CC;
     const ValVec3& back = chassis->GetVec3Or("lookback_head_pos", *(ValV3*)(p + 0x5D0));
-    cb->f5D0 = back.x;
-    cb->f5D4 = back.y;
-    cb->f5D8 = back.z;
-    cb->f5C4 *= 0.0254f;
-    cb->f5C8 *= 0.0254f;
-    cb->f5CC *= 0.0254f;
-    cb->f5D0 *= 0.0254f;
-    cb->f5D4 *= 0.0254f;
-    cb->f5D8 *= 0.0254f;
-    cb->f5C0 = 0.0174f * chassis->GetFloat("head_pitch");
+    f5D0 = back.x;
+    f5D4 = back.y;
+    f5D8 = back.z;
+    f5C4 *= 0.0254f;
+    f5C8 *= 0.0254f;
+    f5CC *= 0.0254f;
+    f5D0 *= 0.0254f;
+    f5D4 *= 0.0254f;
+    f5D8 *= 0.0254f;
+    f5C0 = 0.0174f * chassis->GetFloat("head_pitch");
     const char* treeClasses = "light\0medium\0heavy\0\0";
-    cb->f5E8 = GetEnumOr(chassis, "treehit_class", treeClasses, 1);
-    GetPlayerLook((PlayerLook*)(p + 0x2C4), cb->ident.vehicle);
+    f5E8 = GetEnumOr(chassis, "treehit_class", treeClasses, 1);
+    GetPlayerLook((PlayerLook*)(p + 0x2C4), ident.vehicle);
     ApplyDamageFactor(cd->index, p + 0x2C4);
-    cb->f25C0 = (FindVehicle(cb->ident.vehicle)->flags >> 2) & 1;
+    f25C0 = (FindVehicle(ident.vehicle)->flags >> 2) & 1;
     LoadCarChassisParams(&setup, table);
     ApplyTweakMultipliers(&setup, FindOrAddTweakMultiplier((char*)(p + 0x234)));
-    setup.mass = setup.mass * cb->f2EC;
-    setup.f110 = setup.f110 * (0.5f * (cb->f2F4 + cb->f2F8));
-    setup.f114 = setup.f114 * cb->f2FC;
+    setup.mass = setup.mass * f2EC;
+    setup.f110 = setup.f110 * (0.5f * (f2F4 + f2F8));
+    setup.f114 = setup.f114 * f2FC;
     for (s32 i = 0; i < 4; i++) {
         CbValueNode* axle = table->FindChild((i == 0 || i == 1) ? "Front" : "Rear");
         F32(p + i * 0x74, 0x23E8) = F32(((u8*)d) + i * 4, 0x10C);
@@ -666,32 +665,32 @@ void CarBody::Init(BodyDesc* d) {
     cd->iy = setup.f08 / 0.042279866f;
     cd->iz = setup.f0C / 0.042279866f;
     ((RigidBody*)p)->RigidBody::Init((BodyDesc*)((u8*)d));
-    ((u8*&)cb->src) = fn_801B2EDC(cb->index, p);
-    fn_801795D8(p, cb->index);
-    cb->f5AC = -(0.0254f * chassis->GetFloat("susp_y", 0.0f));
-    cb->f5B0 = setup.f128;
-    cb->f5A8 = 444.44446f;
+    ((u8*&)src) = fn_801B2EDC(index, p);
+    fn_801795D8(p, index);
+    f5AC = -(0.0254f * chassis->GetFloat("susp_y", 0.0f));
+    f5B0 = setup.f128;
+    f5A8 = 444.44446f;
     if (fn_801769CC()->type != 0x180201) {
-        cb->f5A8 = 0.44444445f * (cb->f2C8 + chassis->GetFloat("speed_limiter", cb->f5A8));
+        f5A8 = 0.44444445f * (f2C8 + chassis->GetFloat("speed_limiter", f5A8));
     } else if (!lbl_8055E4F7) {
         lbl_8055E4F7 = 1;
         fn_802E30C8("%s", "CAR: Disabling speed limiter in zone mode.");
     }
-    cb->f5DC = chassis->GetFloat("gravity_boost", 0.0f);
-    cb->f5E0 = chassis->GetFloat("down_gravity_boost", cb->f5DC);
-    cb->f26E0 = chassis->GetBool("squishy", 0);
-    cb->offset.x = setup.modelOffset.x;
-    cb->offset.y = setup.modelOffset.y;
-    cb->offset.z = setup.modelOffset.z;
+    f5DC = chassis->GetFloat("gravity_boost", 0.0f);
+    f5E0 = chassis->GetFloat("down_gravity_boost", f5DC);
+    f26E0 = chassis->GetBool("squishy", 0);
+    offset.x = setup.modelOffset.x;
+    offset.y = setup.modelOffset.y;
+    offset.z = setup.modelOffset.z;
     ((CollVolume*)p)->CollVolume::vf20();
     if (U32(p, 0x10) == 'ACAR') {
         setup.f2C = 0.75f;
     }
-    *(CbSetup*)&cb->setupA = setup;
-    *(CbSetup*)&cb->setupB = *(CbSetup*)&cb->setupA;
-    fn_801BDA74(cb->index, (u8*)&cb->setupA);
+    *(CbSetup*)&setupA = setup;
+    *(CbSetup*)&setupB = *(CbSetup*)&setupA;
+    fn_801BDA74(index, (u8*)&setupA);
     u8* wheels = 0;
-    fn_801BEB30(cb->index, &wheels);
+    fn_801BEB30(index, &wheels);
     for (int w = 0; w < 4; w++) {
         RVec3* d = (RVec3*)(p + 0x23DC + w * 0x74);
         d->Set(F32(wheels, w * 0x10), F32(wheels, w * 0x10 + 4), F32(wheels, w * 0x10 + 8));
@@ -701,22 +700,22 @@ void CarBody::Init(BodyDesc* d) {
     InitializeCarDamage(p, (u8*)cd);
     fn_8018A654(p, (u8*)cd);
     bool player = cd->kind == 'PCAR';
-    cb->f257C = fn_80209448(p);
+    f257C = fn_80209448(p);
     if (player) {
-        cb->f2580 = fn_80209D4C(p);
+        f2580 = fn_80209D4C(p);
     } else {
-        cb->f2580 = 0;
+        f2580 = 0;
     }
-    cb->f2584 = fn_8020DE74(p);
-    fn_801D108C(cb->index);
+    f2584 = fn_8020DE74(p);
+    fn_801D108C(index);
     fn_80131818(table);
     u8 trees = 0;
     if (player && ParseBooleanString("player_destroys_trees")) {
         trees = 1;
     }
-    cb->f25C8 = trees;
+    f25C8 = trees;
     if (fn_801769CC()->type == 0x180304) {
-        cb->f25C8 = 1;
+        f25C8 = 1;
     }
     fn_801838C8(p);
 }
