@@ -24,11 +24,10 @@ extern void *lbl_8055F4E8;
 
 
 f32 ApplyFlyPadDeadzone(f32 f) {
-    f32 c = 0.0f;
-    if (f > c) {
-        return MaxF(c, (f - 0.2f) / 0.8f);
+    if (f > 0.0f) {
+        return MaxF(0.0f, (f - 0.2f) / 0.8f);
     }
-    return MinF(c, (0.2f + f) / 1.2f);
+    return MinF(0.0f, (0.2f + f) / 1.2f);
 }
 
 // Camera frames (camframe.cpp's CamFrame: three axes and a position).
@@ -770,9 +769,7 @@ void UpdateDebugCamera(int player) {
         gFreeCamPose.rot.axes[2].y = car->frame.pos.y - gFreeCamPose.pos.y;
         gFreeCamPose.rot.axes[2].z = car->frame.pos.z - gFreeCamPose.pos.z;
         CamSet(&up, 0.0f, 1.0f, 0.0f);
-        f32 xx = gFreeCamPose.rot.axes[2].x * gFreeCamPose.rot.axes[2].x;
-        f32 zz = gFreeCamPose.rot.axes[2].z * gFreeCamPose.rot.axes[2].z;
-        if (xx + zz > 0.01f) {
+        if (Sq(gFreeCamPose.rot.axes[2].x) + Sq(gFreeCamPose.rot.axes[2].z) > 0.01f) {
             PSVECCrossProduct((const Vec*)&up, (const Vec*)&gFreeCamPose.rot.axes[2], (Vec*)&gFreeCamPose.rot.axes[0]);
             PSVECCrossProduct((const Vec*)&gFreeCamPose.rot.axes[2], (const Vec*)&gFreeCamPose.rot.axes[0], (Vec*)&gFreeCamPose.rot.axes[1]);
             CamOrthonormal(GF()->rot);
