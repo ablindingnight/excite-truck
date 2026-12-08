@@ -1646,9 +1646,6 @@ int fn_8019D484(const f32* p0, const f32* d0, const f32* p1, const f32* d1, f32*
 
 // Tube p against tube q: closest points of the two axes (parameters clamped to the half lengths when
 // `clamp`, else out-of-range is a miss); overlapping radii report one contact at the midpoint.
-// Helper name unproven.
-static inline f32 TubeMidpointZ(f32 a, f32 b) { return (SphAdd(a, b)) / 2.0f; }
-
 // Complete tube overlap depth; original helper boundary and name unproven.
 static inline f32 TubeOverlapDepth(const TubeShape& tube, const f32& otherRadius, f32 distance) {
     f32 ownRadius = tube.rad;
@@ -1694,14 +1691,12 @@ int fn_8019D618(u8* p, u8* q, int clamp, u8* who) {
     f32 la = F32(p, 0x28);
     f32 lb = ((TubeShape*)q)->half;
     if (nn < 0.1f) {
-        f32 zv;
-        f32 yv;
-        f32 xv = ca.x;
-        mid.x = (xv + cb.x) / 2.0f;
-        yv = ca.y;
-        zv = ca.z;
-        mid.z = TubeMidpointZ(zv, cb.z);
-        mid.y = (yv + cb.y) / 2.0f;
+        mid.x = ca.x + cb.x;
+        mid.y = ca.y + cb.y;
+        mid.z = ca.z + cb.z;
+        mid.x /= 2.0f;
+        mid.y /= 2.0f;
+        mid.z /= 2.0f;
         w.x = mid.x - ca.x;
         w.y = mid.y - ca.y;
         w.z = mid.z - ca.z;
@@ -3739,10 +3734,8 @@ MeshShape::MeshShape(const RMtx* id, const char* name, CollVolume* owner) : Coll
     *mx = m->verts[0];
     *mn = *mx;
     for (int i = 1; i < ((MeshRes*)this->mesh)->count; i++) {
-        RVec3 lo = VMin(*mn, ((MeshRes*)this->mesh)->verts[i]);
-        *mn = *(RVec3*)&lo;
-        RVec3 hi = VMax(*mx, ((MeshRes*)this->mesh)->verts[i]);
-        *mx = *(RVec3*)&hi;
+        *mn = VMin(*mn, ((MeshRes*)this->mesh)->verts[i]);
+        *mx = VMax(*mx, ((MeshRes*)this->mesh)->verts[i]);
     }
 }
 
