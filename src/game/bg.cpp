@@ -133,8 +133,7 @@ void RemoveBackgroundFunction(BgFunc fn) { lbl_8041E098.RemoveFunc(fn); }
 void RemoveBgObject(BgObject* obj) { lbl_8041E098.RemoveObj(obj); }
 
 void CheckForUnfreedHooks(void) {
-    int i;
-    for (i = 0; i < lbl_8041E098.count; i++) {
+    for (int i = 0; i < lbl_8041E098.count; i++) {
         fn_802E30C8("bg: Unfreed hook! \"%s\"", lbl_8041E098.tasks[i].name);
     }
 }
