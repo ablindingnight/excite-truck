@@ -5,6 +5,7 @@
 // C++ (it has a static initializer and calls through vtables); the fn_ functions keep C linkage.
 
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/ilayout.h"
 
@@ -92,8 +93,7 @@ void fn_8020D06C(void) {
 }
 
 void fn_8020D0CC(int arg0) {
-    int value;
-    value = (lbl_8055EE78 + arg0 + 3) % 3;
+    int value = (lbl_8055EE78 + arg0 + 3) % 3;
     lbl_8055EE78 = value;
     if (value == 2 && fn_8020CF68() == 0)
         lbl_8055EE78 = (lbl_8055EE78 + arg0 + 3) % 3;
@@ -121,9 +121,8 @@ void fn_8020D1C8(void) {
     lbl_8055EE80 = 0;
 }
 void fn_8020D224(void) {
-    float value;
     lbl_8055EE94 = 1;
-    value = fn_80209028();
+    float value = fn_80209028();
     lbl_8055EE90 = value;
     lbl_8055EE88 = value;
     value = fn_8020A5F0();
@@ -212,9 +211,6 @@ static inline float Ramp(float now, float start, float delay, float len) {
 }
 void fn_8020D2D4(void) {
     float camera[12];
-    float now;
-    SoundMenuLabels labels;
-    long i;
 
     if (lbl_8055EE80 != 0) {
         ((void (*)(void))lbl_8055EE80)();
@@ -222,52 +218,41 @@ void fn_8020D2D4(void) {
     ResetTransformMatrix(camera);
     fn_802C8638(camera);
     SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
-    now = 0.001f * (float)fn_802E2C20();
+    float now = 0.001f * (float)fn_802E2C20();
     fn_800109E4(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
     if (lbl_8055EEA0 != 0) {
         fn_801473F8(lbl_8055EEA0, "title", "%s", fn_80131234("Volume:TITLE"));
     }
-    labels = lbl_802F9E58;
+    SoundMenuLabels labels = lbl_802F9E58;
     if (lbl_8055EEA0 != 0) {
-        for (i = 0; i < sizeof(labels.names) / sizeof(labels.names[0]); i++) {
+        for (long i = 0; i < sizeof(labels.names) / sizeof(labels.names[0]); i++) {
             char value[0x20] = {0};
             char paneName[0x20];
             char textName[0x20];
             const char *text = fn_80131234(labels.names[i]);
-            bool selected;
             LayoutText box;
             LayoutPane *pane;
-            unsigned char alpha;
-            float scale;
 
             switch (i) {
             case 0:
-                fn_801345D8(value, 0x20, "%s: %-3d", text, (int)(0.5f + 100.0f * lbl_8055EE8C));
+                fn_801345D8(value, sizeof(value), "%s: %-3d", text, (int)(0.5f + 100.0f * lbl_8055EE8C));
                 break;
             case 1:
-                fn_801345D8(value, 0x20, "%s: %-3d", text, (int)(0.5f + 100.0f * lbl_8055EE90));
+                fn_801345D8(value, sizeof(value), "%s: %-3d", text, (int)(0.5f + 100.0f * lbl_8055EE90));
                 break;
             case 4:
-                fn_801345D8(value, 0x20, "Edit: %s", fn_8000C69C());
+                fn_801345D8(value, sizeof(value), "Edit: %s", fn_8000C69C());
                 break;
-            default: {
-                int left = 0x20;
-                char *dest = value;
-                while ((*dest++ = *text++) != 0) {
-                    if (--left <= 0) {
-                        dest[-1] = 0;
-                        break;
-                    }
-                }
+            default:
+                SafeStrCopy(value, text, sizeof(value));
                 break;
             }
-            }
-            fn_801345D8(paneName, 0x20, "item%d_button", i);
-            fn_801345D8(textName, 0x20, "item%d", i);
-            selected = i == lbl_8055EE78;
+            fn_801345D8(paneName, sizeof(paneName), "item%d_button", i);
+            fn_801345D8(textName, sizeof(textName), "item%d", i);
+            bool selected = i == lbl_8055EE78;
             box = *((SoundMenuLayout *)lbl_8055EEA0)->FindText(textName);
-            alpha = 0xFF;
-            scale = 0.0f;
+            unsigned char alpha = 0xFF;
+            float scale = 0.0f;
             if (selected) {
                 fn_80230F78(&alpha, &scale, &box.color, 1);
             }
@@ -294,8 +279,6 @@ void fn_8020D2D4(void) {
                 int canDec = 1;
                 int canInc = 1;
                 char arrowName[0x20];
-                unsigned long rightColor;
-                unsigned long leftColor;
                 LayoutPane *arrow;
                 float t;
 
@@ -313,8 +296,8 @@ void fn_8020D2D4(void) {
                     canDec = 0;
                     break;
                 }
-                leftColor = 0xFFFFFFFF;
-                rightColor = 0xFFFFFFFF;
+                unsigned long leftColor = 0xFFFFFFFF;
+                unsigned long rightColor = 0xFFFFFFFF;
                 if (!canDec) {
                     t = Ramp(now, lbl_8055EE98, 0.0f, 0.2f);
                     leftColor = ((unsigned long)(int)AddScaledF(255.0f, -255.0f, t) << 24) | 0x00FFFFFF;
@@ -323,7 +306,7 @@ void fn_8020D2D4(void) {
                     t = Ramp(now, lbl_8055EE9C, 0.0f, 0.2f);
                     rightColor = ((unsigned long)(int)AddScaledF(255.0f, -255.0f, t) << 24) | 0x00FFFFFF;
                 }
-                fn_801345D8(arrowName, 0x20, "%s_left_arrow", textName);
+                fn_801345D8(arrowName, sizeof(arrowName), "%s_left_arrow", textName);
                 arrow = ((SoundMenuLayout *)lbl_8055EEA0)->FindPane(arrowName);
                 if (arrow != 0) {
                     LayoutPane a;
@@ -333,14 +316,14 @@ void fn_8020D2D4(void) {
                     a.pos.v[0] = a.pos.v[0] - AddScaledF(0.0f, 10.0f, t);
                     fn_80147940(lbl_8055EEA0, &a, "left_arrow_art", 1);
                 }
-                fn_801345D8(arrowName, 0x20, "%s_right_arrow", textName);
+                fn_801345D8(arrowName, sizeof(arrowName), "%s_right_arrow", textName);
                 arrow = ((SoundMenuLayout *)lbl_8055EEA0)->FindPane(arrowName);
                 if (arrow != 0) {
                     LayoutPane a;
                     a = *arrow;
                     t = Ramp(now, lbl_8055EE9C, 0.4f, -0.4f);
                     a.color = rightColor;
-                    a.pos.v[0] = a.pos.v[0] + AddScaledF(0.0f, 10.0f, t);
+                    a.pos.v[0] += AddScaledF(0.0f, 10.0f, t);
                     fn_80147940(lbl_8055EEA0, &a, "right_arrow_art", 1);
                 }
             }
