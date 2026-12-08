@@ -1433,19 +1433,19 @@ void fn_8019CE3C(u8* p, u32 a) { CollideSphereCapsule((CollShape*)p, (u8*)&((Sph
 
 // Sets flat sphere q's radius from how edge-on it is to sphere p, then collides them.
 void CollideSphereFlatSphere(SphereShape* p, FlatSphereShape* q) {
-    f32* c = &p->f34.x;
-    f32 d[3];
-    d[0] = c[0] - q->f34.x;
-    d[1] = c[1] - q->f34.y;
-    d[2] = c[2] - q->f34.z;
-    f32 sq = PSVECSquareDistance((const Vec*)c, &q->f34);
+    RVec3* c = &p->f34;
+    RVec3 d;
+    d.x = c->x - q->f34.x;
+    d.y = c->y - q->f34.y;
+    d.z = c->z - q->f34.z;
+    f32 sq = PSVECSquareDistance(c, &q->f34);
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
-        d[0] *= inv;
-        d[1] *= inv;
-        d[2] *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct((const Vec*)d, (const Vec*)&q->frame->rot.y));
+        d.x *= inv;
+        d.y *= inv;
+        d.z *= inv;
+        f32 k = (f32)__fabs(PSVECDotProduct(&d, &q->frame->rot.y));
         r = q->across + k * (q->along - q->across);
     } else {
         f32 b = q->along;
@@ -1459,19 +1459,19 @@ void CollideSphereFlatSphere(SphereShape* p, FlatSphereShape* q) {
 
 // Sets flat sphere q's radius from how edge-on it is to p, then collides them.
 void CollideTubeFlatSphere(TubeShape* p, FlatSphereShape* q) {
-    u8* f = ((u8*&)p->frame);
-    f32 d[3];
-    d[0] = ((RMtx*)f)->pos.x - q->f34.x;
-    d[1] = ((RMtx*)f)->pos.y - q->f34.y;
-    d[2] = ((RMtx*)f)->pos.z - q->f34.z;
-    f32 sq = PSVECSquareDistance((const Vec*)&((RMtx*)f)->pos, &q->f34);
+    RMtx* f = p->frame;
+    RVec3 d;
+    d.x = f->pos.x - q->f34.x;
+    d.y = f->pos.y - q->f34.y;
+    d.z = f->pos.z - q->f34.z;
+    f32 sq = PSVECSquareDistance(&f->pos, &q->f34);
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
-        d[0] *= inv;
-        d[1] *= inv;
-        d[2] *= inv;
-        f32 c = (f32)__fabs(PSVECDotProduct((const Vec*)d, (const Vec*)&q->frame->rot.y));
+        d.x *= inv;
+        d.y *= inv;
+        d.z *= inv;
+        f32 c = (f32)__fabs(PSVECDotProduct(&d, &q->frame->rot.y));
         r = q->across + c * (q->along - q->across);
     } else {
         f32 b = q->along;
@@ -1487,18 +1487,18 @@ RVec3 GetShapePosition(BoxShape* q);
 // Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
 void CollideFlatSphereBox(FlatSphereShape* p, BoxShape* q, const RVec3* a, const RVec3* b) {
     RVec3 c = GetShapePosition(q);
-    f32 d[3];
-    d[0] = c.x - p->f34.x;
-    d[1] = c.y - p->f34.y;
-    d[2] = c.z - p->f34.z;
+    RVec3 d;
+    d.x = c.x - p->f34.x;
+    d.y = c.y - p->f34.y;
+    d.z = c.z - p->f34.z;
     f32 sq = PSVECSquareDistance(&c, &p->f34);
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
-        d[0] *= inv;
-        d[1] *= inv;
-        d[2] *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct((const Vec*)d, (const Vec*)&p->frame->rot.y));
+        d.x *= inv;
+        d.y *= inv;
+        d.z *= inv;
+        f32 k = (f32)__fabs(PSVECDotProduct(&d, &p->frame->rot.y));
         r = p->across + k * (p->along - p->across);
     } else {
         f32 hi = p->along;
@@ -1510,20 +1510,20 @@ void CollideFlatSphereBox(FlatSphereShape* p, BoxShape* q, const RVec3* a, const
 }
 
 // Flat sphere s takes a radius between its min (0x54) and max (0x58) by how edge-on it is to c.
-static inline void FlatRadius(FlatSphereShape* s, const f32* cp) {
-    const f32* c = cp;
-    f32 d[3];
+static inline void FlatRadius(FlatSphereShape* s, const RVec3* cp) {
+    const RVec3* c = cp;
+    RVec3 d;
     f32 r;
-    d[0] = c[0] - s->f34.x;
-    d[1] = c[1] - s->f34.y;
-    d[2] = c[2] - s->f34.z;
-    f32 sq = PSVECSquareDistance((const Vec*)c, &s->f34);
+    d.x = c->x - s->f34.x;
+    d.y = c->y - s->f34.y;
+    d.z = c->z - s->f34.z;
+    f32 sq = PSVECSquareDistance(c, &s->f34);
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
-        d[0] *= inv;
-        d[1] *= inv;
-        d[2] *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct((const Vec*)d, (const Vec*)&s->frame->rot.y));
+        d.x *= inv;
+        d.y *= inv;
+        d.z *= inv;
+        f32 k = (f32)__fabs(PSVECDotProduct(&d, &s->frame->rot.y));
         r = s->across + k * (s->along - s->across);
     } else {
         f32 hi = s->along;
@@ -1535,26 +1535,26 @@ static inline void FlatRadius(FlatSphereShape* s, const f32* cp) {
 
 // Sets both flat spheres' radii from how edge-on they are to each other, then collides them.
 void CollideFlatSpheres(FlatSphereShape* p, FlatSphereShape* q) {
-    FlatRadius(p, &q->f34.x);
-    FlatRadius(q, &p->f34.x);
+    FlatRadius(p, &q->f34);
+    FlatRadius(q, &p->f34);
     CollideSphereSphere(p, q, 0, 0);
 }
 
 // Sets flat sphere p's radius from how edge-on it is to ring q, then collides them.
 void CollideFlatSphereRing(FlatSphereShape* p, RingVol* q) {
-    f32* c = &q->frame->pos.x;
-    f32 d[3];
-    d[0] = c[0] - p->f34.x;
-    d[1] = c[1] - p->f34.y;
-    d[2] = c[2] - p->f34.z;
-    f32 sq = PSVECSquareDistance((const Vec*)c, &p->f34);
+    RVec3* c = &q->frame->pos;
+    RVec3 d;
+    d.x = c->x - p->f34.x;
+    d.y = c->y - p->f34.y;
+    d.z = c->z - p->f34.z;
+    f32 sq = PSVECSquareDistance(c, &p->f34);
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
-        d[0] *= inv;
-        d[1] *= inv;
-        d[2] *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct((const Vec*)d, (const Vec*)&p->frame->rot.y));
+        d.x *= inv;
+        d.y *= inv;
+        d.z *= inv;
+        f32 k = (f32)__fabs(PSVECDotProduct(&d, &p->frame->rot.y));
         r = p->across + k * (p->along - p->across);
     } else {
         f32 b = p->along;
@@ -2107,23 +2107,13 @@ void AddCollVolumeOffset(u8* p, RVec3* v) {
     v->z += ((CollVolume*)p)->offset.z;
 }
 
-
-struct CVolume {
-    u8 pad0[0xC];
-    RMtx* frame;  // offset 0xC
-    u8 pad10[0x18];
-    RVec3 local;    // offset 0x28
-    RVec3 world;    // offset 0x34
-};
-
 // World centre = frame * local centre.
 void SphereShape::vf0C(void) {
-    CVolume* v = (CVolume*)this;
-    RMtx* f = v->frame;
-    MulVec(&v->world, &v->local, f);
-    v->world.x = v->world.x + f->pos.x;
-    v->world.y = v->world.y + f->pos.y;
-    v->world.z = v->world.z + f->pos.z;
+    RMtx* f = frame;
+    MulVec(&f34, &center, f);
+    f34.x = f34.x + f->pos.x;
+    f34.y = f34.y + f->pos.y;
+    f34.z = f34.z + f->pos.z;
 }
 
 void SphereShape::vf28(void) {
