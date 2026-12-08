@@ -58,7 +58,7 @@ CameraRacerSlot lbl_80499E60[4];
 
 extern "C" {
 
-f32 fn_8026A63C(const f32* a, const f32* b, const f32* axis) {
+f32 DistanceAlongAxis(const f32* a, const f32* b, const f32* axis) {
     f32 d[3];
     d[0] = a[0] - b[0];
     d[1] = a[1] - b[1];
@@ -176,7 +176,7 @@ int fn_8026A698(u8* p, int i) {
             TAddSTo(&from, &dir, -0.5f);
             TAddS(&to, &from, &dir, 5.0f);
             if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
-                room[k] = fn_8026A63C(&hit.x, &from.x, &dir.x);
+                room[k] = DistanceAlongAxis(&hit.x, &from.x, &dir.x);
             }
         }
         ((CamRec*)p)->b138 = 1;

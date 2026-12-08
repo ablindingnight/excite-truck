@@ -211,7 +211,7 @@ void ResetParticleGlobals(void);
 void SortParticleSystems(void);
 void InitParticleManager(void);
 void ResetAllItems(void);
-void fn_8028E1A4(void);
+void ResetParticleTime(void);
 void UpdateParticleSystems(void);
 void DrawParticleSystems(int mode);
 void InitializeSmokeSystems(void);
@@ -219,7 +219,7 @@ void CleanUpSmokeEffects(void);
 void fn_80288A1C(int mode);
 void fn_80288A20(void);
 void InitializeSunFlare(void);
-void fn_802921F4(void);
+void FreeSunFlare(void);
 void HideSunFlares(void);
 void ClearFrameBuffer(void);
 void InitChunkSpins(void);
@@ -237,7 +237,7 @@ void fn_8029605C(void);
 void fn_80296060(void);
 void fn_80296064(void);
 void InitShadowVolumes(void* a);
-void fn_802978E4(void);
+void FreeShadowVolumes(void);
 void fn_80297980(void);
 void fn_80297ED4(void);
 void InitializeFireSystems(void);
@@ -274,9 +274,9 @@ void ShutdownPrecip(void);
 void ResetRainEffects(void);
 void UpdatePrecip(void);
 void LoadUiFontAndMapGems(void);
-void fn_802A7C24(void);
+void FreeCarTags(void);
 void fn_802A7C64(void);
-void fn_802A7C68(void);
+void DrawCarTags(void);
 void LoadBirdFlocks(void);
 void FreeFlocks(void);
 void InitBirdFlocks(void);
@@ -307,9 +307,9 @@ static const u16 lbl_8055F6B2 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055F6B4 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 extern const f32 lbl_8055F6B8 = DegToRad(45.0f);
 u8 lbl_8055F6BC;
-s32 lbl_8055F6C0;      // callback count
+s32 gEfxCallbackCount;      // callback count
 EfxInfo* gEfxCarTable;
-u32 lbl_8055F6C8;      // random seed
+u32 gEfxRandomSeed;      // random seed
 EfxGlobals gEfxCars;
 EfxEntry lbl_804B3160[8];
 EfxCallback lbl_804B31E0[16];
@@ -319,7 +319,7 @@ extern "C" {
 void fn_8028777C(void* a) {}
 
 void InitEfxSystems(void* a) {
-    lbl_8055F6C0 = 0;
+    gEfxCallbackCount = 0;
     InitTrackEffectTables();
     ResetParticleGlobals();
     ClearFrameBuffer();
@@ -331,7 +331,7 @@ void InitEfxSystems(void* a) {
 
 void ShutdownEfxSystems(void) {
     fn_802AC49C();
-    fn_802978E4();
+    FreeShadowVolumes();
     fn_8029261C();
     InitParticleManager();
     FreeTrackEffectTables();
@@ -373,8 +373,8 @@ void FreeEfxCars(void);
 void ExecuteEffectFunctions(void) {
     FreeStuntParts();
     CleanupParticleEffects();
-    fn_802A7C24();
-    fn_802921F4();
+    FreeCarTags();
+    FreeSunFlare();
     ShutdownPrecip();
     FreeSFLine();
     CleanupFenceResources();
@@ -412,7 +412,7 @@ void ResetCarEffects(void) {
     SetRandomSeed(0);
 }
 
-void fn_80287974(void) { fn_8028E1A4(); }
+void fn_80287974(void) { ResetParticleTime(); }
 
 void fn_80287978(void) { UpdateParticleSystems(); }
 
@@ -421,7 +421,7 @@ void SortEfxCars(void);
 void RunEfxCallbacks(void);
 void fn_802885C0(void);
 
-void fn_8028797C(void) {
+void UpdateAllEfx(void) {
     UpdateEfxCarData();
     UpdateFlocks();
     UpdateFireEffects();
@@ -463,7 +463,7 @@ void fn_80287A34(int) {
     GetGameMode()->Draw();
 }
 
-void fn_80287A6C(int mode) {
+void DrawAllEfx(int mode) {
     if (mode != 1 || lbl_8055F6BC) {
         fn_80294CC8(mode);
         fn_801B8834();
@@ -475,7 +475,7 @@ void fn_80287A6C(int mode) {
         DrawTerrainTrails(mode);
         DrawFireEffects(mode);
         DrawScreenTints();
-        fn_802A7C68();
+        DrawCarTags();
         DrawAllStuntParts();
     }
 }
@@ -490,9 +490,9 @@ s32 GetEfxCarCount(void) { return gEfxCars.count; }
 EfxCar* GetEfxCar(s32 i) { return &gEfxCars.cars[i]; }
 
 void RegisterEfxCallback(EfxCallback cb) {
-    int n = lbl_8055F6C0;
+    int n = gEfxCallbackCount;
     lbl_804B31E0[n] = cb;
-    lbl_8055F6C0 = n + 1;
+    gEfxCallbackCount = n + 1;
 }
 
 u32 fn_80288870(void);
@@ -729,16 +729,16 @@ void SortEfxCars(void) {
 }
 
 void RunEfxCallbacks(void) {
-    for (int i = 0; i < lbl_8055F6C0; i++) {
+    for (int i = 0; i < gEfxCallbackCount; i++) {
         lbl_804B31E0[i](lbl_804B3160, gEfxCars.count);
     }
 }
 
-void SetRandomSeed(u32 seed) { lbl_8055F6C8 = seed; }
+void SetRandomSeed(u32 seed) { gEfxRandomSeed = seed; }
 
 u32 fn_80288870(void) {
-    lbl_8055F6C8 = (lbl_8055F6C8 * 0x12B9B0A1 + 0x1CCE8AC1) & 0x7FFFFFFF;
-    return lbl_8055F6C8;
+    gEfxRandomSeed = (gEfxRandomSeed * 0x12B9B0A1 + 0x1CCE8AC1) & 0x7FFFFFFF;
+    return gEfxRandomSeed;
 }
 
 }  // extern "C"

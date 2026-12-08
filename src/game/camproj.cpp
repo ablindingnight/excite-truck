@@ -12,7 +12,7 @@ void SetupCameraProjection(f32 a, f32 b, f32 c);
 void SetCameraFarPlane(f32 farPlane);
 void fn_801EBC2C(void);
 void ClearGrafLists(void);
-void fn_801EBCAC(void);
+void UpdateModelHandlers(void);
 void SetRenderClearColor(u32 color);
 void SetFogColor(u32 color);
 void SetBackgroundColor(f32 r, f32 g, f32 b);
@@ -26,7 +26,7 @@ struct ProjState {
     bool large;    // offset 0x4
 };
 
-extern const f32 lbl_80562E38 = 61.5f;  // default field of view (degrees)
+extern const f32 kDefaultFovDegrees = 61.5f;  // default field of view (degrees)
 f32 lbl_8055AF68 = 61.5f;  // field of view (radians once set)
 
 inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
@@ -39,11 +39,11 @@ ProjState gRaceCameraProjection;
 extern "C" {
 
 void fn_801EA1FC(void) {
-    const f32& degrees = lbl_80562E38;
+    const f32& degrees = kDefaultFovDegrees;
     lbl_8055AF68 = DegToRad(degrees);
 }
 
-void fn_801EA210(int cam, f32 fov) {
+void SetupViewProjectionWithFov(int cam, f32 fov) {
     if (!lbl_8055EB58) {
         f32 nearPlane = GetViewNearPlane(cam);
         SetupCameraProjection(nearPlane, GetViewFarPlane(cam), fov);
@@ -77,7 +77,7 @@ void fn_801EA38C(void) { fn_801EBC2C(); }
 
 void fn_801EA390(void) { ClearGrafLists(); }
 
-void fn_801EA394(void) {
+void SetWorldClearColor(void) {
     if (gRaceCameraProjection.large) {
         SetRenderClearColor(0xFF000000);
     } else {
@@ -92,21 +92,21 @@ void ResetSkyAndFog(void) {
     lbl_8055EB59 = 0;
 }
 
-void fn_801EA400(void) { fn_801EBCAC(); }
+void fn_801EA400(void) { UpdateModelHandlers(); }
 
 void fn_801EA404(int unused, int arg) {
     f32 fov = GetViewFov(-1);
-    fn_801EA210(-1, fov);
+    SetupViewProjectionWithFov(-1, fov);
     fn_801FC904();
     fn_801EA28C(-1, fov);
     DrawSkyAndLightning();
-    fn_801EA210(-1, fov);
+    SetupViewProjectionWithFov(-1, fov);
     fn_801FC908(arg);
 }
 
 int fn_801EA470(void) { return lbl_8055EB58; }
 
-void fn_801EA478(int cam) { fn_801EA210(cam, GetViewFov(cam)); }
+void SetupViewProjection(int cam) { SetupViewProjectionWithFov(cam, GetViewFov(cam)); }
 
 }  // extern "C"
 

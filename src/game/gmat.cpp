@@ -13,7 +13,7 @@ void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-int fn_802CAF8C(s32 tex);  // texture has alpha
+int HasTextureZHint(s32 tex);  // texture has alpha
 ValueNode* GetUMatGlobalParams(void);
 int HasSwlmap(void);
 int IsCrystalMode(void);
@@ -50,7 +50,7 @@ void operator delete[](void* p);
 
 template <class T>
 void SafeDeleteArray(T*& p);
-extern "C" void fn_802AE64C(s16** p);
+extern "C" void FreeU16Array(s16** p);
 
 template <class T>
 struct IdxBlock {
@@ -117,7 +117,7 @@ struct BlockAlloc {
         }
         blocks.count = 0;
     }
-    ~BlockAlloc(void) { fn_802AE64C(&pool); }
+    ~BlockAlloc(void) { FreeU16Array(&pool); }
     IdxBlock<T>* Get(void) {
         IdxBlock<T>* b = 0;
         if (blocks.Room()) {
@@ -261,7 +261,7 @@ s32 gWorldMapTriangleCount;  // world map triangles
 GAllocator* gGmatAllocator;
 extern bool lbl_8055FA59;  // draw debug
 InlineVec<GMat*, 32> gGroundMaterials;
-static ValVec3 lbl_804BE190[8];  // ocean corners
+static ValVec3 gOceanCorners[8];  // ocean corners
 const f32 kWorldScale = 2;
 
 
@@ -355,7 +355,7 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
         if (t->tex == -2) {
             GamePanic("gmat: Texture %s does not exist.", file);
         }
-        if (k == 1 && t->tex != -2 && fn_802CAF8C(t->tex) && !GetCrystalMode()) {
+        if (k == 1 && t->tex != -2 && HasTextureZHint(t->tex) && !GetCrystalMode()) {
             GamePanic("gmat: texture #1 (\"%s\") has alpha enabled, would be ignored.", file);
         }
     }
@@ -648,7 +648,7 @@ void DrawWorldMapAndOcean(GMat* g) {
         BeginTexturedDrawWorld(GetSwlMapTexture());
         BeginOceanMaterial(tex);
         const f32& nearRange = -2.0f + 1024.0f * kWorldScale / 2.0f;
-        ValVec3* c = lbl_804BE190;
+        ValVec3* c = gOceanCorners;
         for (k = 0; k < 4; k++, c++) {
             f32 signX = (f32)((k & 1) ? -1 : 1);
             x = signX * nearRange;
@@ -660,7 +660,7 @@ void DrawWorldMapAndOcean(GMat* g) {
             c->z = z;
         }
         f32 far = 2048.0f * kWorldScale;
-        c = &lbl_804BE190[4];
+        c = &gOceanCorners[4];
         for (k = 4; k < 8; k++, c++) {
             z = (f32)((k & 1) ? -1 : 1) * far;
             x = (f32)((k & 2) ? -1 : 1) * far;
@@ -670,7 +670,7 @@ void DrawWorldMapAndOcean(GMat* g) {
             c->z = x;
         }
         u16 idx[14] = {6, 0, 2, 6, 4, 5, 1, 6, 3, 1, 5, 7, 6, 2};
-        DrawGroundFansAlpha(lbl_804BE190, 8, idx, 14);
+        DrawGroundFansAlpha(gOceanCorners, 8, idx, 14);
         EndOceanMaterial();
         EndTexturedDraw();
     }

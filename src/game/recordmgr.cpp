@@ -177,7 +177,7 @@ CarLapTable* gCarLapTable;
 RaceResultTable* gRaceResults;
 RecordMgr* gRecordManager;
 s32 gRecordTotalLaps;  // total laps
-f32 lbl_8055E630;  // time scale
+f32 gRecordTimeScale;  // time scale
 u8 lbl_8055E634;
 u8 lbl_8055E635;
 Lap2 gRaceBestLaps[8];
@@ -273,7 +273,7 @@ static f32 NoTime(void) { return 86400.0f; }
 
 void CalculateRaceRate(RaceResult* r) {
     if (r->laps > 0 && r->time > 1.0f) {
-        r->rate = lbl_8055E630 * r->laps / r->time;
+        r->rate = gRecordTimeScale * r->laps / r->time;
         r->rate *= (f32)r->laps / gRecordTotalLaps;
     } else {
         r->rate = -1.0f;
@@ -302,7 +302,7 @@ f32 GetRaceBestLap(int i, f32* rate) {
     RaceResult* r = &gRaceResults->r[i];
     if (fn_801AE620(r)) {
         if (rate) {
-            *rate = lbl_8055E630 / r->best;
+            *rate = gRecordTimeScale / r->best;
         }
         return r->best;
     }
@@ -420,7 +420,7 @@ void BeginRaceResults(const RecordSetup* s) {
         gRaceBestLaps[i].b = 1.0f;
     }
     lbl_8055E634 = 0;
-    lbl_8055E630 = 1000.0f;
+    gRecordTimeScale = 1000.0f;
     gRecordTotalLaps = -1;
     for (int i = 0; i < 4; i++) {
         memset(sRaceScratch[i], 0, sizeof(sRaceScratch[i]));

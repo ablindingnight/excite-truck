@@ -158,10 +158,10 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 
 ModuleTag lbl_8055F2F0;
-s32 lbl_8055F2F8;      // body count
-MWSpeed lbl_8055F300;  // target speed
+s32 gMinWorldBodyCount;      // body count
+MWSpeed gMinWorldTargetSpeed;  // target speed
 u8 lbl_8055F308;
-f32 lbl_8055F30C;  // step accumulator
+f32 gMinWorldStepTime;  // step accumulator
 u8 lbl_8055F310;   // timeout reported
 MWSlot gMinWorldSlots[2];
 
@@ -304,11 +304,11 @@ void ResetMinWorldCar(int i) {
 
 void ShutdownMinWorld(void) {
     FreeMassList();
-    lbl_8055F2F8 = 0;
+    gMinWorldBodyCount = 0;
 }
 
 void CreateMinWorldCar(void) {
-    int i = lbl_8055F2F8++;
+    int i = gMinWorldBodyCount++;
     AddMassListCar();
     {
         MWCar c;
@@ -322,7 +322,7 @@ void CreateMinWorldCar(void) {
 
 void ReleaseMinWorld(void) {
     lbl_8055F308 = 1;
-    lbl_8055F2F8--;
+    gMinWorldBodyCount--;
 }
 
 
@@ -339,7 +339,7 @@ void UpdateMinWorldSlots(void) {
     int n;
     GetMassListArrays(&bodies, &wheels, &contacts, &d, &n);
     for (i = 0; i < n; i++) {
-        KeepBodyOnRing(&bodies[i], lbl_8055F300.speed);
+        KeepBodyOnRing(&bodies[i], gMinWorldTargetSpeed.speed);
     }
     PostUpdateAllCars();
     for (i = 0; i < n; i++) {
@@ -369,16 +369,16 @@ void UpdateMinWorldSlots(void) {
 
 void UpdateMinWorld(f32 dt) {
     int n = 0;
-    lbl_8055F30C = lbl_8055F30C + 1.5f * dt;
-    while (lbl_8055F30C > 0.0f) {
+    gMinWorldStepTime = gMinWorldStepTime + 1.5f * dt;
+    while (gMinWorldStepTime > 0.0f) {
         UpdateMinWorldSlots();
-        lbl_8055F30C = lbl_8055F30C - 0.0192f;
+        gMinWorldStepTime = gMinWorldStepTime - 0.0192f;
         if (++n > 10) {
             if (!lbl_8055F310) {
                 lbl_8055F310 = 1;
                 DebugPrint("%s", "minworld: loop timeout!");
             }
-            lbl_8055F30C = 0.0f;
+            gMinWorldStepTime = 0.0f;
             break;
         }
     }

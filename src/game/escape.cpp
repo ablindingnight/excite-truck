@@ -86,7 +86,7 @@ static int fn_8000C7F4(int item) {
 
 static int fn_8000C840(int item) { return 1; }
 
-static int fn_8000C848(int key) {
+static int HandleEscapeConfirmKey(int key) {
     switch (key) {
     case 0x126:
         if (!gEscapeConfirmYes) {
@@ -251,12 +251,12 @@ void OpenEscapeMenu(int (*callback)(int), void (*draw)(void), int item) {
     gMissingController = FindMissingController();
 }
 
-void fn_8000D048(int (*callback)(int), void (*draw)(void), int item) {
+void ShowMissingControllerMenu(int (*callback)(int), void (*draw)(void), int item) {
     OpenEscapeMenu(callback, draw, item);
     gMissingControllerShown = 1;
 }
 
-void fn_8000D070(void) {
+void EnterEscapeMenu(void) {
     if (gPauseOnSound) {
         gPauseOnSound->SetVolume(GetEffectsVolume());
         gPauseOnSound->Play();
@@ -285,7 +285,7 @@ void LeaveEscapeMenu(void) {
     }
 }
 
-void fn_8000D19C(void) {
+void UpdateMissingController(void) {
     if (gMissingControllerShown) {
         gMissingController = FindMissingController();
         if (gMissingController == -1) {
@@ -361,7 +361,7 @@ void DrawEscapeMenu(void) {
 
 int HandleEscapeMenuKey(int key) {
     if (gEscapeConfirming) {
-        return fn_8000C848(key);
+        return HandleEscapeConfirmKey(key);
     }
     if (gMissingControllerShown) {
         return 0;
@@ -412,7 +412,7 @@ int HandleEscapeMenuKey(int key) {
 
 int IsEscapeMenuActive(void) { return gEscapeMenuActive; }
 
-int fn_8000D764(void) {
+int CheckForMissingController(void) {
     if (gEscapeMenuActive) {
         return -1;
     }

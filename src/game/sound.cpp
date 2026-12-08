@@ -47,8 +47,8 @@ public:
 ModuleTag lbl_8055ED78;
 SoundManager* gSoundManagerPtr;  // sound manager
 u8 lbl_8055ED84;             // no sound devices
-s32 lbl_8055ED88;            // players
-s32 lbl_804891E8[4];         // player ids
+s32 gSoundPlayerCount;            // players
+s32 gSoundPlayerIds[4];         // player ids
 s32 gSound3DPoolUsers;            // live 3D sounds
 Pool* gSound3DPool;          // 3D sound pool
 s32 gSoundGrabFailures;            // failed grabs
@@ -84,9 +84,9 @@ void SetPrimaryOnlyFlag(void) { gSoundManagerPtr->primaryOnly = 1; }
 
 void ClearSoundPrimaryOnly(void) { gSoundManagerPtr->primaryOnly = 0; }
 
-void fn_80206464(s32 n) { lbl_8055ED88 = n; }
+void SetSoundPlayerCount(s32 n) { gSoundPlayerCount = n; }
 
-void fn_8020646C(int i, s32 id) { lbl_804891E8[i] = id; }
+void SetSoundPlayerId(int i, s32 id) { gSoundPlayerIds[i] = id; }
 
 }  // extern "C"
 
@@ -165,8 +165,8 @@ GameSound::~GameSound(void) {
 
 extern "C" void RouteSoundToPlayer(GameSound* s, s32 player, int on) {
     int idx = -1;
-    for (int i = 0; i < lbl_8055ED88; i++) {
-        if (player == lbl_804891E8[i]) {
+    for (int i = 0; i < gSoundPlayerCount; i++) {
+        if (player == gSoundPlayerIds[i]) {
             idx = i;
             break;
         }
@@ -194,7 +194,7 @@ void GameSound::PreUpdate(Listener* l, int n) {}
 /* Helper name unproven */
 static inline int SoundMuted(void) { return (lbl_8055D430 & 1) && (lbl_8055D430 & 0x200); }
 
-extern "C" void fn_80206824(GameSound* s, Listener* l, int n) {
+extern "C" void UpdateGameSound(GameSound* s, Listener* l, int n) {
     int state = s->dev->State();
     s->playing = 1;
     switch (state) {

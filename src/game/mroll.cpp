@@ -7,7 +7,7 @@
 #include "game/gamedb.h"
 
 // Stat level thresholds (defined first: its .rodata precedes the unit's initialiser templates).
-extern "C" const s32 lbl_802FA300[3] = {0, 4, 7};  // stat level thresholds
+extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresholds
 #include "game/menu.h"
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"

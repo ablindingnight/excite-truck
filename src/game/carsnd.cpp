@@ -260,8 +260,8 @@ extern "C" int GetPhysViewCount(void);
 extern "C" int fn_801796C4(void);
 extern "C" float GetGroundHeightKeepHint(short *cell, float x, float z);
 extern "C" void SetRaceMusicFadeTarget(float);
-extern "C" long fn_802104B8(void);
-extern "C" long fn_802104FC(void);
+extern "C" long HasTrackMusic(void);
+extern "C" long HasNoTrackMusic(void);
 extern "C" int HasWater(void);
 extern "C" float GetWaterHeight(void);
 
@@ -430,7 +430,7 @@ void CarSound::Update() {
         single = GetPhysViewCount() == 1;
         boost = 0;
         if (!fn_801796C4() && single && ((CarBody *)vehicle)->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
-            dir.y > lbl_805633AC && (!fn_802104B8() || fn_802104FC())) {
+            dir.y > lbl_805633AC && (!HasTrackMusic() || HasNoTrackMusic())) {
             boost = 1;
         }
         if (boost) {

@@ -66,7 +66,7 @@ void DrawSplitBar(void) {
     EndTexturedDraw();
 }
 
-int fn_80205964(void) {
+int IsAnyViewCarRacing(void) {
     for (int i = 0; i < GetViewCount(); i++) {
         if (IsCarRacing(GetViewCar(i))) {
             return 1;
@@ -184,7 +184,7 @@ void DrawSplitScreenOverlay(void) {
     if (GetViewCount() > 1) {
         int old = SetFogEnabled(0);
         DrawSplitScreenDivider();
-        if (fn_80205964()) {
+        if (IsAnyViewCarRacing()) {
             DrawSplitBar();
             DrawSplitScreenMessages();
         }

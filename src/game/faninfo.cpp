@@ -24,7 +24,7 @@ void* operator new[](size_t size, const char* tag);
 ModuleTag lbl_8055FAC0;
 u32 lbl_8055FAC8;
 
-u8 lbl_8055FACC;            // loaded from faninfo.fnf
+u8 gFanInfoLoaded;            // loaded from faninfo.fnf
 FanCell* gFanInfoGrids[0x41];  // grids by cell size
 // PROVISIONAL: ground-data and outside-cell types and names are unproven.
 struct DefaultGroundData {
@@ -64,7 +64,7 @@ int GetFanGridCellCount(short size) {
 void LoadFanInfoFile(void) {
     const char* name = "faninfo.fnf";
     WaitForAsyncResourceSet(name);
-    lbl_8055FACC = 0;
+    gFanInfoLoaded = 0;
     u32 version;
     u32 size;
     u8 swapped;
@@ -97,7 +97,7 @@ void LoadFanInfoFile(void) {
                     c->bits = (c->bits & 0xFF800200) | (*rec++ & 0x7FFDFF);
                 }
             }
-            lbl_8055FACC = 1;
+            gFanInfoLoaded = 1;
         } else {
             GamePanic("faninfo: Bad finfo ver %d", version);
         }
@@ -216,7 +216,7 @@ void ComputeFanCellMaterial(short x, short z, int size) {
 #pragma pop
 
 void FillDefaultFanCells(void) {
-    if (!lbl_8055FACC) {
+    if (!gFanInfoLoaded) {
         for (short s = 4; s <= 0x40; s *= 2) {
             for (short x = s - 0x200; x < 0x200; x += s * 2) {
                 for (short z = s - 0x200; z < 0x200; z += s * 2) {
@@ -229,7 +229,7 @@ void FillDefaultFanCells(void) {
 }
 
 void FanInfoSetVisibilityMasks(void) {
-    if (!lbl_8055FACC) {
+    if (!gFanInfoLoaded) {
         for (short s = 4; s <= 0x40; s *= 2) {
             for (short x = s - 0x200; x < 0x200; x += s * 2) {
                 for (short z = s - 0x200; z < 0x200; z += s * 2) {

@@ -237,7 +237,7 @@ u32 ParseWaterColor(const char* s, u32 def) {
     return def;
 }
 
-void fn_802BED90(PVec* v) {
+void NormalizePVec(PVec* v) {
     f32 s = 1.0f / MaxF(0.001f, PSVECMag((const Vec*)v));
     v->x *= s;
     v->y *= s;
@@ -729,7 +729,7 @@ void WaterSystem::Reflect(void* cam, f32 fov) {
     }
 }
 
-extern "C" u32 fn_802C03E0(u32 c) {
+extern "C" u32 ArgbToRgba(u32 c) {
     u32 a = (c >> 24) & 0xFF;
     u32 r = (c >> 16) & 0xFF;
     u32 g = (c >> 8) & 0xFF;
@@ -828,9 +828,9 @@ void WaterSystem::Draw(void) {
         rel.y = p.y - cam.origin.y;
         rel.z = p.z - cam.origin.z;
         f32 depth = lc.z;
-        fn_802BED90(&rel);
+        NormalizePVec(&rel);
         f32 f = MaxF(MinF(1.0f, 1.0f - -rel.y), 0.0f);
-        u32 col = fn_802C03E0(LerpPackedColor(farWaterColor, nearWaterColor, f * f));
+        u32 col = ArgbToRgba(LerpPackedColor(farWaterColor, nearWaterColor, f * f));
         for (int c = 0; c < 16; c++) {
             WVert* v = &verts[r * 16 + c];
             f32 u = (2.0f * (f32)c / 15.0f - 1.0f) * depth * sx;

@@ -13,9 +13,9 @@ ModuleTag lbl_8055F088;
 static UnkStatic123 lbl_80498638;
 u32 lbl_8055F090 = ARGB(0x7F, 0, 0, 0);
 s32 gTimeBase;  // base tick
-s32 lbl_8055F098;  // previous tick
+s32 gGameTimePrevTick;  // previous tick
 s32 gTimeNow;  // current tick
-u8 lbl_8055F0A0;   // paused
+u8 gGameTimePaused;   // paused
 
 extern "C" {
 
@@ -36,27 +36,27 @@ void ResetGTime(void) {
     UpdateGlobalTime();
 }
 
-void fn_80236600(void) { lbl_8055F0A0 = 1; }
+void PauseGameTime(void) { gGameTimePaused = 1; }
 
 void ResumeGameTime(void) {
     lbl_8055BA00 = 0;
-    if (lbl_8055F0A0) {
+    if (gGameTimePaused) {
         s32 d = GetMilliseconds() - gTimeNow;
         d = d + gTimeBase - 16;
         gTimeBase = d > 1 ? d : 1;
-        lbl_8055F0A0 = 0;
+        gGameTimePaused = 0;
     }
     UpdateGlobalTime();
 }
 
 void UpdateGlobalTime(void) {
-    if (!lbl_8055F0A0) {
+    if (!gGameTimePaused) {
         CheckTimePrecisionReset();
         s32 now = GetMilliseconds();
         if (IsHomeButtonActive()) {
             gTimeBase += now - gTimeNow;
         }
-        lbl_8055F098 = now;
+        gGameTimePrevTick = now;
         gTimeNow = now;
     }
 }

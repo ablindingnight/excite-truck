@@ -5,7 +5,7 @@
 
 extern "C" {
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void ResetAllLightPresets(void);
+void ResetAllPlayerTires(void);
 void fn_802793AC(void);
 void ClearCarTweaks(void);
 void fn_80279D3C(void);
@@ -17,7 +17,7 @@ ModuleTag lbl_8055F600;
 extern "C" {
 
 void fn_80279464(void) {
-    ResetAllLightPresets();
+    ResetAllPlayerTires();
     ClearCarTweaks();
 }
 

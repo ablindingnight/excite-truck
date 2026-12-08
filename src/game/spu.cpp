@@ -21,7 +21,7 @@ int gSpuPackageCount;
 void* lbl_8055FF7C;
 void* gSpuAramBase;
 unsigned int gSpuAramBufferSize;
-int lbl_8055FF88;
+int gSpuZeroAram;
 int gSpuOutputMode;
 struct SpuSample* gSpuSamples;
 struct SpuVoice* lbl_8055FF94;  // holds the voice table pointer
@@ -164,7 +164,7 @@ extern float gRemoteSpeakerVolumes[];
 extern void fn_802E7770(void);
 extern int CallFunctionPointer(void (*arg0)(void));
 extern void RegisterResetCallback(int (*arg0)(int), const char *name);
-int lbl_8055D1D0 = -1;  // output mode last applied
+int gSpuAppliedOutputMode = -1;  // output mode last applied
 extern void AXQuit(void);
 extern float GetWpadSpeakerVolume(void);
 extern void WPADControlSpeaker(int, int, void (*)());
@@ -188,7 +188,7 @@ extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
 extern void LoadResourceSetNow(const char *name);
 extern void ForEachResourceInSet(void (*)(void), int, const char *name);
-extern void fn_802E589C(char *name);
+extern void LoadSpuPackageSample(char *name);
 extern int LoadSpuSampleToCache(char *name);
 extern int sprintf(char *, const char *, ...);
 extern void GamePanic(const char *fmt, ...);  // Spu warning
@@ -446,7 +446,7 @@ void SpuResetRemoteVolumes(void) {
 
 extern void *lbl_8055FF7C;
 extern void *gSpuAramBase;
-extern int lbl_8055FF88;  // ARAM address of the zero area
+extern int gSpuZeroAram;  // ARAM address of the zero area
 extern void *MemAllocType1(const char *tag, unsigned int size);
 extern void DCInvalidateRange(void *, unsigned int);
 extern void AIInit(void *);
@@ -501,11 +501,11 @@ void SpuBegin(void) {
         SPU_VOICES[i].unk0 = i;
         SPU_VOICES[i].vpb = vpb;
     }
-    lbl_8055FF88 = (int)lbl_8055FF7C + (gSpuAramBufferSize - 0x20000);
+    gSpuZeroAram = (int)lbl_8055FF7C + (gSpuAramBufferSize - 0x20000);
     SetMemAlignment(0x20);
     zero = new ("zero_buf") unsigned char[0x20000];
     memset(zero, 0, 0x20000);
-    CopyToAram((void *)lbl_8055FF88, zero, 0x20000, 1);
+    CopyToAram((void *)gSpuZeroAram, zero, 0x20000, 1);
     operator delete[](zero);
     AXRegisterCallback(RefillStreamingVoiceBuffers);
     InitDtk();
@@ -581,7 +581,7 @@ int LoadSpuSampleToCache(char *name) {
 }
 
 // Resource callback: cache the sample named `name`.
-void fn_802E589C(char *name) {
+void LoadSpuPackageSample(char *name) {
     LoadSpuSampleToCache(name);
 }
 
@@ -601,7 +601,7 @@ int SpuResourceFilter(void *arg0, int arg1) {
 void fn_802E58B8(char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
-    ForEachResourceInSet((void (*)())fn_802E589C, 0, name);
+    ForEachResourceInSet((void (*)())LoadSpuPackageSample, 0, name);
 }
 
 // Caches the sample named by format "*%s/%s" with (arg0, arg1).
@@ -878,9 +878,9 @@ void SetSpuOutputMode(int mode) {
     gSpuOutputMode = mode;
 }
 
-extern int lbl_8055D1D0;  // output mode last applied
+extern int gSpuAppliedOutputMode;  // output mode last applied
 extern int lbl_8055FFAC;
-extern unsigned int lbl_804FC658[10];  // remotes used in each of the last 10 updates
+extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
 extern int IsHomeButtonActive(void);
 extern void AXSetVoiceVe(void *vpb, AXPBVE *ve);
 extern void AXSetVoiceAddr(void *vpb, AXPBADDR *addr);
@@ -911,8 +911,8 @@ void fn_802E6264(void) {
         lbl_8055FFA4 = 0;
         lbl_8055FFA6 = 1;
         used = 0;
-        if (gSpuOutputMode != lbl_8055D1D0) {
-            lbl_8055D1D0 = gSpuOutputMode;
+        if (gSpuOutputMode != gSpuAppliedOutputMode) {
+            gSpuAppliedOutputMode = gSpuOutputMode;
             DebugPrint("spu: switching to mode %d", gSpuOutputMode);
             switch (gSpuOutputMode) {
             case 0:
@@ -961,7 +961,7 @@ void fn_802E6264(void) {
                             addr.loopAddressHi = start >> 16;
                             addr.loopAddressLo = start;
                         } else {
-                            loop = lbl_8055FF88 / 2;
+                            loop = gSpuZeroAram / 2;
                             addr.loopAddressHi = loop >> 16;
                             addr.loopAddressLo = loop;
                         }
@@ -984,7 +984,7 @@ void fn_802E6264(void) {
                             addr.loopAddressHi = loop >> 16;
                             addr.loopAddressLo = loop;
                         } else {
-                            loop = lbl_8055FF88 * 2 + 2;
+                            loop = gSpuZeroAram * 2 + 2;
                             addr.loopAddressHi = loop >> 16;
                             addr.loopAddressLo = loop;
                         }
@@ -1115,12 +1115,12 @@ void fn_802E6264(void) {
             }
         }
         OSRestoreInterrupts(level);
-        lbl_804FC658[lbl_8055FFAC++] = used;
+        gSpuRemotesUsed[lbl_8055FFAC++] = used;
         if (lbl_8055FFAC >= 10) {
             lbl_8055FFAC = 0;
         }
         for (i = 0; i < 10; i++) {
-            used |= lbl_804FC658[i];
+            used |= gSpuRemotesUsed[i];
         }
         lbl_8055FFA8 = used;
         lbl_8055FFA6 = 0;
@@ -1170,7 +1170,7 @@ void fn_802E6B44(int arg0, int arg1) {
 
 // .bss owned by this unit (0x804FC558-0x804FC8B0), in address order.
 char gSpuPackageNames[8][0x20];
-unsigned int lbl_804FC658[10];
+unsigned int gSpuRemotesUsed[10];
 float gRemoteSpeakerVolumes[4];
 char gSpuAlarm[0x30];
 unsigned char lbl_804FC6C0[0x140];

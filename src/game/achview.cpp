@@ -162,7 +162,7 @@ extern "C" f32 GetUIFrameTime(void);
 extern "C" void SetWidgetWindowResult(int);
 extern u8 lbl_8055F67C;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
-extern f32 lbl_80498EAC[3];  // smoothed view direction
+extern f32 gTrophyViewDir[3];  // smoothed view direction
 
 // Fixed-capacity name buffer (original class name unknown).
 // CopyFrom is a bounded copy that always terminates.
@@ -615,9 +615,9 @@ void GamePanic(const char* fmt, ...);
 // Tally run: every category that changed since the last visit counts up in turn.
 void TallyRunAchievements(void) {
     LoadAchievementSounds();
-    lbl_80498EAC[0] = 0.0f;
-    lbl_80498EAC[1] = -1.0f;
-    lbl_80498EAC[2] = 0.0f;
+    gTrophyViewDir[0] = 0.0f;
+    gTrophyViewDir[1] = -1.0f;
+    gTrophyViewDir[2] = 0.0f;
     gTrophyAngle = DegToRad(18.0f);
     int i = 0;
     /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail scheduled the statements up to
@@ -640,9 +640,9 @@ void TallyRunAchievements(void) {
 // Browse run: left/right page through the categories until the player backs out.
 void MenuDoAchievementsViewer(void) {
     LoadAchievementSounds();
-    lbl_80498EAC[0] = 0.0f;
-    lbl_80498EAC[1] = -1.0f;
-    lbl_80498EAC[2] = 0.0f;
+    gTrophyViewDir[0] = 0.0f;
+    gTrophyViewDir[1] = -1.0f;
+    gTrophyViewDir[2] = 0.0f;
     gTrophyAngle = DegToRad(18.0f);
     int i = 0;
     int run = 1;
@@ -753,7 +753,7 @@ f32 Max(f32 a, f32 b);
 f32 Remap(f32 lo, f32 hi, f32 a, f32 b, f32 x);
 
 extern f32 gTrophyAngle;     // trophy spin angle
-extern f32 lbl_80498EAC[3];  // smoothed view direction
+extern f32 gTrophyViewDir[3];  // smoothed view direction
 
 extern "C" {
 int ReadJoyStatus(ViewPad* pad, int chan);
@@ -797,8 +797,8 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         } else {
             SetVec3Xyz(&v.x, pad.x, -fn_8025ADF4(Max(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
         }
-        fn_8025AD8C((u8*)rot, lbl_80498EAC, lbl_80498EAC, &v.x, dt);
-        SetVec3Xyz(&rot[3], lbl_80498EAC[0], -lbl_80498EAC[1], lbl_80498EAC[2]);
+        fn_8025AD8C((u8*)rot, gTrophyViewDir, gTrophyViewDir, &v.x, dt);
+        SetVec3Xyz(&rot[3], gTrophyViewDir[0], -gTrophyViewDir[1], gTrophyViewDir[2]);
         NormalizeVec3(&rot[3]);
     }
     VPos side(1.0f, 0.0f, 0.0f);
@@ -860,10 +860,10 @@ UnkStatic123s lbl_80498E98;
 u32 lbl_8055F390 = ARGB(0x7F, 0, 0, 0);
 UIObjects* gAchievementViewObjects;
 f32 gTrophyAngle;
-extern const f32 lbl_8055F39C = DegToRad(15.0f);  // trophy view field of view
+extern const f32 kTrophyViewFov = DegToRad(15.0f);  // trophy view field of view
 bool lbl_8055F3A0;
 f32 lbl_8055F3A4;
-f32 lbl_80498EAC[3];
+f32 gTrophyViewDir[3];
 
 extern "C" {
 inline u8* fn_8025B134(u8* p);
@@ -871,7 +871,7 @@ inline void fn_8025B0E8(Words9* d, const Words9* s);
 inline f32 GetRangeMidpoint(f32* r);
 inline f32 fn_8025B0C4(f32 x);
 u8* GetTopUIContext(void);
-void fn_80144D80(Mat3* m, f32 x, f32 y, f32 z);
+void SetScaleMtx33(Mat3* m, f32 x, f32 y, f32 z);
 void GetModelBox(s32 model, f32* bounds);
 void AddScaledVec3(f32* out, const f32* pos, const f32* dir, f32 d);
 void RotateBoneVector(f32* out, const f32* v, const u8* m);
@@ -898,7 +898,7 @@ inline void AchievementTrophyModel::Place(void) {
     f32 bounds[6];
     fn_8025B0E8((Words9*)xform, (Words9*)fn_8025B134((u8*)rot));
     u8* cam = GetTopUIContext();
-    fn_80144D80(&scale, F32(cam, 0x38), F32(cam, 0x38), F32(cam, 0x38));
+    SetScaleMtx33(&scale, F32(cam, 0x38), F32(cam, 0x38), F32(cam, 0x38));
     Mat3Mul((Mat3*)xform, (Mat3*)xform, &scale);
     GetModelBox(handle, bounds);
     TrophySizes sizes = lbl_802FA628;
@@ -907,7 +907,7 @@ inline void AchievementTrophyModel::Place(void) {
         DebugPrint("AchievementTrophyModel: bad level value %d", level);
     } else {
         f32 r = 4.3f * sizes.s[level - 1] / 2.0f;
-        f32 d = r / fn_8025B0C4(0.5f * lbl_8055F39C);
+        f32 d = r / fn_8025B0C4(0.5f * kTrophyViewFov);
         f32 nearD = 0.1f + r;
         u8* m = (u8*)GetCameraMatrix();
         AddScaledVec3(&xform[9], (f32*)(m + 0x24), (f32*)(m + 0x18), Max(d, nearD));
@@ -936,7 +936,7 @@ inline void AchievementTrophyModel::Draw(void) {
     SetRenderLightDirection(&dir);
     fn_802D7554(1);
     LoadEnvironmentMapTexture(GetGxTexture((s32)env));
-    Perspective persp(0.1f, 100.0f, lbl_8055F39C);
+    Perspective persp(0.1f, 100.0f, kTrophyViewFov);
     DrawWholeModel(handle, (u8*)xform);
     fn_802D7554(0);
     SetRenderLightDirection(&saved);

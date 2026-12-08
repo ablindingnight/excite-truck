@@ -65,8 +65,8 @@ extern "C" {
 void fn_802E712C(void);
 int SafeSprintf(char*, unsigned long, const char*, ...);
 int InitializeNameEntryMenu(char*, int);
-int fn_8027B8E4(int, int);
-int fn_8027B984(int, int);
+int IsCareerPathDoneInSlot(int, int);
+int IsChallengePathDoneInSlot(int, int);
 void UIHideGroup(int);
 extern char gProfileMenuSlotNames[4][18];
 extern int gProfileMenuIcons[4];
@@ -367,8 +367,8 @@ void RefreshProfileSlotIcons(void) {
     
     for (int slot = 0; slot < 4; slot++) {
         unsigned int valid=1;
-        for (int j = 0; j < 3; j++) if (!fn_8027B8E4(j, slot)) valid = 0;
-        for (int j = 0; j < 2; j++) if (!fn_8027B984(j, slot)) valid = 0;
+        for (int j = 0; j < 3; j++) if (!IsCareerPathDoneInSlot(j, slot)) valid = 0;
+        for (int j = 0; j < 2; j++) if (!IsChallengePathDoneInSlot(j, slot)) valid = 0;
         if (valid) UIHideGroup(slot + 1);
         else UIHideGroup(slot + 11);
         if (slot == current) UISetMenuIndex((slot << 1) + valid);
@@ -517,7 +517,7 @@ void InitializeProfileSlot(void) {
     }
 }
 
-void fn_8024CFB4(void) {
+void SelectAndLoadProfile(void) {
     int slot;
     if (SelectProfileToLoad(&slot)) {
         IdentSelectSlot(slot);

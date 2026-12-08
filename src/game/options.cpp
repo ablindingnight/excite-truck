@@ -77,10 +77,10 @@ ModuleTag lbl_8055E070;
 extern "C" void OptionsSave(void) { DebugPrint("options.dat"); }
 
 const char* gDefaultOptionsFileName = "default.opt";
-s32 lbl_8055E078;           // initialised
+s32 gOptionsInitialized;           // initialised
 OptionsFile* gOptionsFilePtr;
-s32 lbl_8055E080;           // patch-up count
-OptItem lbl_8042F558[8];    // patch-ups re-applied after a save loads
+s32 gOptionPatchUpCount;           // patch-up count
+OptItem gOptionPatchUps[8];    // patch-ups re-applied after a save loads
 OptCallback gOptionCallbacks[OPT_MAX_CALLBACKS];
 
 extern "C" {
@@ -88,10 +88,10 @@ extern "C" {
 int AreOptionsLoaded(void) { return gOptionsFilePtr != 0; }
 
 void LoadOptionsFile(void) {
-    lbl_8055E078 = 1;
+    gOptionsInitialized = 1;
     gOptionsFilePtr = new ("OptionsFile") OptionsFile;
     gOptionsFilePtr->count = 0;
-    lbl_8055E080 = 0;
+    gOptionPatchUpCount = 0;
     for (int i = 0; i < OPT_MAX_CALLBACKS; i++) {
         gOptionCallbacks[i].fn = 0;
     }
@@ -408,8 +408,8 @@ void RemoveOptionSection(int section) {
 
 void HandleOptionEvent(int event) {
     if (event == 1) {
-        for (int k = 0; k < lbl_8055E080; k++) {
-            OptItem* p = &lbl_8042F558[k];
+        for (int k = 0; k < gOptionPatchUpCount; k++) {
+            OptItem* p = &gOptionPatchUps[k];
             for (int i = 0; i < gOptionsFilePtr->count; i++) {
                 OptItem* it = &gOptionsFilePtr->items[i];
                 if (p->section == it->section && !strcasecmp(p->name, it->name)) {

@@ -23,7 +23,7 @@ const char* IdentGetSlotName(int slot);
 u32 StatsGetTypeFromIndex(u32 index);
 const char* StatsGetLabel(u32 type);
 
-extern "C" int fn_80247624(void);  // career mode active
+extern "C" int IsCareerModeActive(void);  // career mode active
 
 // A text grid shown by a menu list element.
 #include "game/uitable.h"
@@ -93,7 +93,7 @@ static MenuItem lbl_80498E38;
 u32 lbl_8055F350 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" void ShowStatsMenu(void) {
-    if (fn_80247624()) {
+    if (IsCareerModeActive()) {
         UnloadEves();
         LoadCareerEves();
     }
@@ -112,7 +112,7 @@ extern "C" void ShowStatsMenu(void) {
     MenuDesc desc = {"mstats.lyt", items, NULL, 0, 0};
     while (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {
     }
-    if (fn_80247624()) {
+    if (IsCareerModeActive()) {
         UnloadEves();
         LoadArcadeEves();
     }

@@ -176,7 +176,7 @@ struct SkagGrid {
 
 ModuleTag lbl_8055F9C0;
 s32 gSkagOwnerFilter;                 // only grids built for this owner (-1: any)
-u16 lbl_8055F9CC;                 // next point id
+u16 gNextSkagPointId;                 // next point id
 SkagVec<SkagBag*>* gSkagBagTable;  // root bags
 SkagGrid* gSkagGrids[128];      // by radius
 
@@ -258,7 +258,7 @@ extern "C" {
 
 bool IsSkagbagNode(ValueNode* n) { return strcasecmp("skagbag", n->GetName()) == 0; }
 
-u16 GetNextSkagPointId(void) { return lbl_8055F9CC++; }
+u16 GetNextSkagPointId(void) { return gNextSkagPointId++; }
 
 ValueNode* FindSkagbagWithRadOne(ValueNode* root) {
     ValueNode* n;

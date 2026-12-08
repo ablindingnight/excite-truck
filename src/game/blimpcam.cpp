@@ -84,9 +84,9 @@ typedef struct FreePad {
 } FreePad;
 typedef int (*CamGate)(s32 x, s32 y);
 
-extern u32 lbl_8055F4FC;        // the free camera's last update time (ms)
-extern f32 lbl_8055F4F4;        // its yaw
-extern f32 lbl_8055F4F8;        // its pitch
+extern u32 gFreeCamLastTime;        // the free camera's last update time (ms)
+extern f32 gFreeCamYaw;        // its yaw
+extern f32 gFreeCamPitch;        // its pitch
 extern s32 gScreenWidth;        // screen width
 extern s32 gScreenHeight;        // screen height
 void fn_80127A84(s32* x, s32* y, s32* buttons);
@@ -116,13 +116,13 @@ static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {
 static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec& in, CamVec& move) {
     f32 x;
     f32 z;
-    lbl_8055F4F4 += turn * (dt * ApplyFlyPadDeadzone(pad.x0));
-    if (lbl_8055F4F4 > 6.2831855f) {
-        lbl_8055F4F4 -= 6.2831855f;
-    } else if (lbl_8055F4F4 < -6.2831855f) {
-        lbl_8055F4F4 += 6.2831855f;
+    gFreeCamYaw += turn * (dt * ApplyFlyPadDeadzone(pad.x0));
+    if (gFreeCamYaw > 6.2831855f) {
+        gFreeCamYaw -= 6.2831855f;
+    } else if (gFreeCamYaw < -6.2831855f) {
+        gFreeCamYaw += 6.2831855f;
     }
-    lbl_8055F4F8 = MaxF(MinF(DegToRad(60.0f), lbl_8055F4F8 + turn * (dt * ApplyFlyPadDeadzone(pad.y0))), -DegToRad(60.0f));
+    gFreeCamPitch = MaxF(MinF(DegToRad(60.0f), gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y0))), -DegToRad(60.0f));
     z = speed * (dt * -ApplyFlyPadDeadzone(pad.x1));
     x = speed * (dt * ApplyFlyPadDeadzone(pad.y1));
     in.x = x;
@@ -171,8 +171,8 @@ void UpdateFlyCam(void) {
     if (gate && !gate(mx, my)) {
         free = 0;
     }
-    dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F4FC) / 1000.0f, 1.0f / 30.0f);
-    lbl_8055F4FC = GetMilliseconds();
+    dt = MinF((f32)(s32)(GetMilliseconds() - gFreeCamLastTime) / 1000.0f, 1.0f / 30.0f);
+    gFreeCamLastTime = GetMilliseconds();
     right = gFreeCamPose.rot.axes[0];
     right.y = 0.0f;
     fwd = gFreeCamPose.rot.axes[2];
@@ -232,10 +232,10 @@ void UpdateFlyCam(void) {
     // cast ((Mat3*)&...)->SetScale miss by 6 rows. Same mechanism as the SoundManager ctor. SetScale(1.0f) = identity.
     Mat3* rot = (Mat3*)&gFreeCamPose.rot;
     rot->SetScale(1.0f);
-    yawE.Set(0.0f, lbl_8055F4F4, 0.0f);
+    yawE.Set(0.0f, gFreeCamYaw, 0.0f);
     Mat3FromEuler(&yawM, yawE);
     Mat3Mul(rot, &yawM, rot);
-    pitchE.Set(-lbl_8055F4F8, 0.0f, 0.0f);
+    pitchE.Set(-gFreeCamPitch, 0.0f, 0.0f);
     Mat3FromEuler(&pitchM, pitchE);
     Mat3Mul(rot, &pitchM, rot);
 }
@@ -274,15 +274,15 @@ double sqrt(double x);
 void DebugPrint(const char* fmt, ...);
 void ResetGroundHint(s16* hint);
 
-extern s32 lbl_8055F4EC;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
-extern u8 lbl_8055F500;         // the mode button last frame
-extern s8 lbl_8055F501;         // keyboard velocity cleared
-extern s8 lbl_8055F502;         // keyboard spin cleared
-extern s32 lbl_8055F504;        // the keyboard camera's last update time (ms)
-extern u32 lbl_8055F508;        // the orbit camera's last update time (ms)
-extern f32 lbl_8055F50C;        // its yaw
-extern f32 lbl_8055F510;        // its pitch
-extern u32 lbl_8055F514;        // the pad camera's last update time (ms)
+extern s32 gDebugCamControlMode;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
+extern u8 gDebugCamModeButtonHeld;         // the mode button last frame
+extern s8 gKeyCamVelocityCleared;         // keyboard velocity cleared
+extern s8 gKeyCamSpinCleared;         // keyboard spin cleared
+extern s32 gKeyCamLastTime;        // the keyboard camera's last update time (ms)
+extern u32 gOrbitCamLastTime;        // the orbit camera's last update time (ms)
+extern f32 gOrbitCamYaw;        // its yaw
+extern f32 gOrbitCamPitch;        // its pitch
+extern u32 gPadCamLastTime;        // the pad camera's last update time (ms)
 int IsTakingScreenshot(void);
 int GetPlayerController(int player);
 s32* GetJoyButtonMap(void);
@@ -484,23 +484,23 @@ void UpdateDebugCamera(int player) {
         s32 b = GetJoyButtonMap()[10];
         if (b >= 0) {
             u8 down = pad.keys[b];
-            if (down && !lbl_8055F500) {
-                lbl_8055F4EC = (lbl_8055F4EC + 1) % 3;
+            if (down && !gDebugCamModeButtonHeld) {
+                gDebugCamControlMode = (gDebugCamControlMode + 1) % 3;
             }
-            lbl_8055F500 = down;
+            gDebugCamModeButtonHeld = down;
         }
     }
     if (ReadKeyState(&keys)) {
         pad = keys;
     }
-    if (lbl_8055F4EC == 0) {
-        lbl_8055F4EC = (lbl_8055F4EC + 1) % 3;
+    if (gDebugCamControlMode == 0) {
+        gDebugCamControlMode = (gDebugCamControlMode + 1) % 3;
     }
-    if (lbl_8055F4EC == 2) {
+    if (gDebugCamControlMode == 2) {
         UpdateFlyCam();
         return;
     }
-    if (lbl_8055F4EC == 0) {
+    if (gDebugCamControlMode == 0) {
         CamRot m;
         f32 dt;
         int shift;
@@ -513,16 +513,16 @@ void UpdateDebugCamera(int player) {
         spin.x = 0.0f;
         spin.y = 0.0f;
         spin.z = 0.0f;
-        if (!lbl_8055F501) {
+        if (!gKeyCamVelocityCleared) {
             CamSet(&gFreeCamVelocity, 0.0f, 0.0f, 0.0f);
-            lbl_8055F501 = 1;
+            gKeyCamVelocityCleared = 1;
         }
-        if (!lbl_8055F502) {
+        if (!gKeyCamSpinCleared) {
             CamSet(&gFreeCamSpin, 0.0f, 0.0f, 0.0f);
-            lbl_8055F502 = 1;
+            gKeyCamSpinCleared = 1;
         }
-        dt = MinF((f32)(s32)(GetMilliseconds() - lbl_8055F504) / 1000.0f, 1.0f / 30.0f);
-        lbl_8055F504 = GetMilliseconds();
+        dt = MinF((f32)(s32)(GetMilliseconds() - gKeyCamLastTime) / 1000.0f, 1.0f / 30.0f);
+        gKeyCamLastTime = GetMilliseconds();
         CamScl(&gFreeCamVelocity, 0.7f);
         CamScl(&gFreeCamSpin, 0.7f);
         shift = IsKeyDown(0xFD);
@@ -602,7 +602,7 @@ void UpdateDebugCamera(int player) {
         CamVec pitchE;
         CamVec v;
         u32 now = GetMilliseconds();
-        u32 last = lbl_8055F508;
+        u32 last = gOrbitCamLastTime;
         f32 dt;
         const f32 maxStep = 0.1f;
         f32 speed;
@@ -615,7 +615,7 @@ void UpdateDebugCamera(int player) {
         f32 target;
         f32 x;
         f32 z;
-        lbl_8055F508 = now;
+        gOrbitCamLastTime = now;
         dt = CAM_MAX(0.001f * (f32)(now - last), maxStep);
         yawRate = dt;
         yawRate *= yawUnit;
@@ -638,7 +638,7 @@ void UpdateDebugCamera(int player) {
         } else if (pad.keys[2]) {
             speed *= 5.0f;
         }
-        yaw = lbl_8055F50C;
+        yaw = gOrbitCamYaw;
         if (pad.x0 > 0.0f) {
             s = MaxF(MinF(1.0f, 1.2f * pad.x0 - 0.2f), 0.0f);
         } else {
@@ -646,22 +646,22 @@ void UpdateDebugCamera(int player) {
         }
         yaw += yawRate * s;
         target = pad.y0 * DegToRad(60.0f);
-        lbl_8055F510 = target + 0.95f * (lbl_8055F510 - target);
+        gOrbitCamPitch = target + 0.95f * (gOrbitCamPitch - target);
         RotReset(&gFreeCamPose);
         CamSet(&yawE, 0.0f, yaw, 0.0f);
         Mat3FromEuler((Mat3*)&yawM, *(const Vec3*)&yawE);
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&yawM, (const Mat3*)&gFreeCamPose.rot);
-        CamSet(&pitchE, -lbl_8055F510, 0.0f, 0.0f);
+        CamSet(&pitchE, -gOrbitCamPitch, 0.0f, 0.0f);
         Mat3FromEuler((Mat3*)&pitchM, *(const Vec3*)&pitchE);
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&pitchM, (const Mat3*)&gFreeCamPose.rot);
         x = OrbitKeys(pad, 0.0f, speed, z);
         CamSet(&v, x, ZeroN(), z);
         CamMove(&gFreeCamPose, &v);
-        lbl_8055F50C = yaw;
+        gOrbitCamYaw = yaw;
     } else {
         // Stick flight of the current camera; the trigger and a button boost it.
         u32 now = GetMilliseconds();
-        u32 last = lbl_8055F514;
+        u32 last = gPadCamLastTime;
         f32 dt;
         f32 fovRate;
         f32 turn;
@@ -672,7 +672,7 @@ void UpdateDebugCamera(int player) {
         f32 boost;
         f32 roll;
         f32 lift;
-        lbl_8055F514 = now;
+        gPadCamLastTime = now;
         dt = CAM_MAX(0.001f * (f32)(now - last), 0.1f);
         turn = dt;
         turn *= DegToRad(30.0f);
@@ -983,17 +983,17 @@ extern void *lbl_8055F4E8;
 void *gBlimpCamMode;
 void *lbl_8055F4E4;
 void *lbl_8055F4E8;
-s32 lbl_8055F4EC;
+s32 gDebugCamControlMode;
 s32 gBlimpCamCar;
-f32 lbl_8055F4F4;
-f32 lbl_8055F4F8;
-u32 lbl_8055F4FC;
-u8 lbl_8055F500;
-s8 lbl_8055F501;
-s8 lbl_8055F502;
+f32 gFreeCamYaw;
+f32 gFreeCamPitch;
+u32 gFreeCamLastTime;
+u8 gDebugCamModeButtonHeld;
+s8 gKeyCamVelocityCleared;
+s8 gKeyCamSpinCleared;
 s8 lbl_8055F503;
-s32 lbl_8055F504;
-u32 lbl_8055F508;
-f32 lbl_8055F50C;
-f32 lbl_8055F510;
-u32 lbl_8055F514;
+s32 gKeyCamLastTime;
+u32 gOrbitCamLastTime;
+f32 gOrbitCamYaw;
+f32 gOrbitCamPitch;
+u32 gPadCamLastTime;

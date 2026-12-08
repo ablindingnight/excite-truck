@@ -80,8 +80,8 @@ extern const ControlKeyDefaultFields gDefaultControlOptions[8] = {
 
 typedef int ControlValueTableHandle;
 extern int gControllerConfig;
-extern int lbl_8055BC54;
-extern int lbl_804987D0[4];
+extern int gSavedControllerCount;
+extern int gSavedPlayerControllers[4];
 extern int lbl_8055F19C;
 extern int gSelectedControl;
 // The controls screen's table: a UITable (18 rows, 2 columns) plus the controller it edits. Names unproven.
@@ -108,12 +108,12 @@ void SetPlayerController(int, int);
 void SetOptionBooleanValue(ControlValueTableHandle, const char*, int);
 void SyncOptionBool(ControlValueTableHandle, const char*, u8*);
 void ResetControls(int, int, int);
-void fn_8023E1FC(ControlsTable*);
-void fn_8023E16C(ControlsTable*, int);
-void fn_8023E0DC(ControlsTable*, int);
-void fn_8023E33C(void*);
+void FillControlsTable(ControlsTable*);
+void UnhighlightControlsRow(ControlsTable*, int);
+void HighlightControlsRow(ControlsTable*, int);
+void UpdateControlChoiceLabel(void*);
 int fn_801A902C(void*);
-void fn_801A9050(ControlInputFields*, int);
+void BindInputByIndex(ControlInputFields*, int);
 
 int GetControllerConfig(void);
 void SetControllerConfig(int value);
@@ -121,13 +121,13 @@ void SetControllerConfig(int value);
 void fn_8023DA2C(ControlValueTableHandle object, const char* key, int value, int write);
 
 // Snapshot/restore controller assignments, bounded by the saved controller count.
-void fn_8023DB68(void);
-void fn_8023DBCC(void);
-void fn_8023DD4C(void);
+void SaveControllerAssignments(void);
+void RestoreControllerAssignments(void);
+void ResetControlsToDefault(void);
 int fn_8023DFB0(void);
 
-int fn_8023DFD4(void);
-int fn_8023E028(void);
+int SelectPrevControl(void);
+int SelectNextControl(void);
 
 // The controller-type option cycler on the controls menu (vtable lbl_80341C50: the MenuWidget base virtuals plus
 // these): steps through the control types fn_801A902C counts, -1 = none.
@@ -143,7 +143,7 @@ public:
 };
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields)==0x28?1:-1];
 void fn_8023E3D8(ControlsChoiceFields* self, int direction);
-void fn_8023E504(ControlsChoiceFields* self, ControlInputFields* out);
+void GetControlChoiceBinding(ControlsChoiceFields* self, ControlInputFields* out);
 const char* GetControllerConfigName(int index);
 }
 
@@ -155,9 +155,9 @@ extern "C" {
 
 extern "C" {
 
-void fn_8023E0DC(ControlsTable* self, int selectedRow);
-void fn_8023E16C(ControlsTable* self, int selectedRow);
-void fn_8023E33C(void* pointer);
+void HighlightControlsRow(ControlsTable* self, int selectedRow);
+void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
+void UpdateControlChoiceLabel(void* pointer);
 
 
 extern const ControlActionDescriptorFields gDefaultControls[17];
@@ -194,7 +194,7 @@ virtual void Slot68();
 virtual void Slot6C();
 virtual int GetMap();
 };
-void fn_8023E1FC(ControlsTable* self);
+void FillControlsTable(ControlsTable* self);
 
 
 // Definitions are deliberately ordered by the original section layout.
@@ -203,7 +203,7 @@ void fn_8023E1FC(ControlsTable* self);
 static ModuleTag controlsModuleTag;       // .sbss +0, original 8055F180
 static UnkStatic123 controlsStatic123;    // .bss +0, original 804987B8
 static const u32 controlsStatic7F = ARGB(0x7F, 0, 0, 0);      // .sbss +8, original 8055F188
-int lbl_804987D0[4];                     // .bss +0x18
+int gSavedPlayerControllers[4];                     // .bss +0x18
 int gControllerConfig;
 ControlsTable* gControlsTable;
 int gSelectedControl;
@@ -270,12 +270,12 @@ extern const int lbl_80563748[2] = {20, 20};
 
 }
 
-int lbl_8055BC54 = -1;
+int gSavedControllerCount = -1;
 
 // Definitions ordered by original owning identities, not ordinal pairing.
 extern "C" void ShowControlsMenu(int controller) {
     lbl_8055F19C = controller;
-    fn_8023DB68();
+    SaveControllerAssignments();
     fn_80137C78(1);
     SetPlayerController(controller, 0);
     ResetPhysicsFlagsAndState();
@@ -285,8 +285,8 @@ extern "C" void ShowControlsMenu(int controller) {
     MenuItem items[] = {
         MenuItem("control", 13, &table, 0, 0),
         MenuItem("input", 13, &table, 1, 0),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_8023E028, 0, 0x128),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_8023DFD4, 0, 0x126),
+        MenuItem(lbl_8055B860, 6, (const void*)SelectNextControl, 0, 0x128),
+        MenuItem(lbl_8055B860, 6, (const void*)SelectPrevControl, 0, 0x126),
         MenuItem(lbl_8055B860, 6, (const void*)ShowControlPopup, 0, 13),
         MenuItem(lbl_8055B860, 6, 0, -1, 27),
         MenuItem(lbl_8055B860, 6, (const void*)fn_8023DFB0, 0, 0x6F),
@@ -297,10 +297,10 @@ extern "C" void ShowControlsMenu(int controller) {
     MenuDesc desc = {"controltab.lyt", 0, 0, 0, 0};
     desc.items = items;
     gSelectedControl = 0;
-    fn_8023E0DC(gControlsTable, 0);
+    HighlightControlsRow(gControlsTable, 0);
     UIDoMappedDialog(&desc, -999, -999, 1);
     FreePhysDrivers();
-    fn_8023DBCC();
+    RestoreControllerAssignments();
 }
 
 extern "C" int GetControllerConfig(void) { return gControllerConfig; }
@@ -400,17 +400,17 @@ info=all_controls;
     fn_8023DA2C(table, "force_feedback", 1, write);
 }
 
-extern "C" void fn_8023DB68(void) {
-    lbl_8055BC54 = fn_80137C74();
-    int* out = lbl_804987D0;
-    for (int i = 0; i < lbl_8055BC54; out++, i++) *out = GetPlayerController(i);
+extern "C" void SaveControllerAssignments(void) {
+    gSavedControllerCount = fn_80137C74();
+    int* out = gSavedPlayerControllers;
+    for (int i = 0; i < gSavedControllerCount; out++, i++) *out = GetPlayerController(i);
 }
 
-extern "C" void fn_8023DBCC(void) {
-    fn_80137C78(lbl_8055BC54);
-    int* in = lbl_804987D0;
-    for (int i = 0; i < lbl_8055BC54; in++, i++) SetPlayerController(*in, i);
-    lbl_8055BC54 = -1;
+extern "C" void RestoreControllerAssignments(void) {
+    fn_80137C78(gSavedControllerCount);
+    int* in = gSavedPlayerControllers;
+    for (int i = 0; i < gSavedControllerCount; in++, i++) SetPlayerController(*in, i);
+    gSavedControllerCount = -1;
 }
 
 extern "C" ControlActionInfoFields* get_control_info(const char* key) {
@@ -430,13 +430,13 @@ extern "C" ControlActionDescriptorFields* FindDefaultControl(const char* key) {
     return 0;
 }
 
-extern "C" void fn_8023DD4C(void) {
+extern "C" void ResetControlsToDefault(void) {
     ResetControls(lbl_8055F19C, 1, 1);
-    fn_8023E1FC(gControlsTable);
+    FillControlsTable(gControlsTable);
 }
 
 extern "C" int ShowControlPopup(void) {
-    if (gSelectedControl >= 17) { fn_8023DD4C(); return 0; }
+    if (gSelectedControl >= 17) { ResetControlsToDefault(); return 0; }
     ControlInputFields initial;
     initial.controller = lbl_8055F19C;
     initial.flag = 0;
@@ -456,39 +456,39 @@ extern "C" int ShowControlPopup(void) {
         ControlInputFields selected;
         selected.controller = lbl_8055F19C;
         selected.flag = 0;
-        fn_8023E504(&choice, &selected);
+        GetControlChoiceBinding(&choice, &selected);
         table = ((ControlsConfigCallView*)lbl_8055F198)->GetMap();
         SaveBinding(&selected, gDefaultControls[gSelectedControl].key, table);
-        fn_8023E1FC(gControlsTable);
+        FillControlsTable(gControlsTable);
         InitDriverInput();
     }
     return 0;
 }
 
-extern "C" int fn_8023DFB0(void) { fn_8023DD4C(); return 0; }
+extern "C" int fn_8023DFB0(void) { ResetControlsToDefault(); return 0; }
 
-extern "C" int fn_8023DFD4(void) {
-    fn_8023E16C(gControlsTable, gSelectedControl);
+extern "C" int SelectPrevControl(void) {
+    UnhighlightControlsRow(gControlsTable, gSelectedControl);
     int columns = gControlsTable->used;
     gSelectedControl = (columns + gSelectedControl - 1) % columns;
-    fn_8023E0DC(gControlsTable, gSelectedControl);
+    HighlightControlsRow(gControlsTable, gSelectedControl);
     return 0;
 }
 
-extern "C" int fn_8023E028(void) {
-    fn_8023E16C(gControlsTable, gSelectedControl);
+extern "C" int SelectNextControl(void) {
+    UnhighlightControlsRow(gControlsTable, gSelectedControl);
     gSelectedControl = (gSelectedControl + 1) % gControlsTable->used;
-    fn_8023E0DC(gControlsTable, gSelectedControl);
+    HighlightControlsRow(gControlsTable, gSelectedControl);
     return 0;
 }
 
 ControlsTable::ControlsTable(int controller) : UITable(18, 2, lbl_80563748) {
     this->controller = controller;
     inputConfig = GetOrCreatePhysDriver(FindDriverIndex(controller));
-    fn_8023E1FC(this);
+    FillControlsTable(this);
 }
 
-extern "C" void fn_8023E0DC(ControlsTable* self, int selectedRow) {
+extern "C" void HighlightControlsRow(ControlsTable* self, int selectedRow) {
     if (selectedRow >= 0 && selectedRow < self->used) {
         int column = self->cols;
         while (column-- > 0) {
@@ -498,7 +498,7 @@ extern "C" void fn_8023E0DC(ControlsTable* self, int selectedRow) {
     }
 }
 
-extern "C" void fn_8023E16C(ControlsTable* self, int selectedRow) {
+extern "C" void UnhighlightControlsRow(ControlsTable* self, int selectedRow) {
     if (selectedRow >= 0 && selectedRow < self->used) {
         int column = self->cols;
         while (column-- > 0) {
@@ -508,7 +508,7 @@ extern "C" void fn_8023E16C(ControlsTable* self, int selectedRow) {
     }
 }
 
-extern "C" void fn_8023E1FC(ControlsTable* self) {
+extern "C" void FillControlsTable(ControlsTable* self) {
     ((UITable*)self)->Clear();
     ControlInputFields input;
     input.controller = self->controller;
@@ -535,7 +535,7 @@ extern "C" void fn_8023E1FC(ControlsTable* self) {
     ((UITable*)self)->Set(17, 0, "Restore Defaults", 0);
 }
 
-extern "C" void fn_8023E33C(void* pointer) {
+extern "C" void UpdateControlChoiceLabel(void* pointer) {
     ControlsChoiceFields* self = (ControlsChoiceFields*)pointer;
     if (self->selected == -1) {
         const char* src = lbl_8055BBA0;
@@ -548,12 +548,12 @@ extern "C" void fn_8023E33C(void* pointer) {
         ControlInputFields input;
         input.controller = 0;
         input.flag = 0;
-        fn_801A9050(&input, self->selected);
+        BindInputByIndex(&input, self->selected);
         GetBindingText(self->label, 20, &input);
     }
 }
 
-extern "C" void fn_8023E3D8(ControlsChoiceFields* self, int direction){int count=fn_801A902C(self)+1;int next=count+direction;++self->selected;self->selected=(self->selected+next)%count-1;fn_8023E33C(self);}
+extern "C" void fn_8023E3D8(ControlsChoiceFields* self, int direction){int count=fn_801A902C(self)+1;int next=count+direction;++self->selected;self->selected=(self->selected+next)%count-1;UpdateControlChoiceLabel(self);}
 
 ControlsChoiceFields::ControlsChoiceFields(const ControlInputFields* value) {
     ControlsChoiceFields* self=this;
@@ -563,15 +563,15 @@ ControlsChoiceFields::ControlsChoiceFields(const ControlInputFields* value) {
         ControlInputFields candidate;
         candidate.controller = 0;
         candidate.flag = 0;
-        fn_801A9050(&candidate, i);
+        BindInputByIndex(&candidate, i);
         if (candidate.id == value->id && candidate.modifiers == value->modifiers) self->selected = i;
     }
-    fn_8023E33C(self);
+    UpdateControlChoiceLabel(self);
 }
 
-extern "C" void fn_8023E504(ControlsChoiceFields* self, ControlInputFields* out) {
+extern "C" void GetControlChoiceBinding(ControlsChoiceFields* self, ControlInputFields* out) {
     if (self->selected == -1) { out->id = 0; return; }
-    fn_801A9050(out, self->selected);
+    BindInputByIndex(out, self->selected);
 }
 
 extern "C" const char* GetControllerConfigName(int index) { return gControllerConfigNames[index]; }

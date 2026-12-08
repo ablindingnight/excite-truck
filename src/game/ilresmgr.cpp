@@ -462,7 +462,7 @@ void LineSet::Reset(void) {
 
 extern "C" {
 
-void fn_801569FC(void) {
+void FreeRacingLines(void) {
     delete gRacingLinesPtr;
     gRacingLinesPtr = 0;
 }

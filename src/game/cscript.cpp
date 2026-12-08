@@ -46,15 +46,15 @@ extern s32 gPhysicsFrame;  // frame tick
 ModuleTag lbl_8055F5A8;
 ScriptNode* gScriptCamNodes;  // nodes
 s32 gScriptCamNodeCount;          // node count
-u8 lbl_8055F5B8;           // recording
+u8 gCamScriptRecording;           // recording
 u8 gScriptMovieArmed;           // movie armed
 u8 gCameraMovieRunning;           // movie running
 u8 lbl_8055F5BB;
 s32 gScriptMovieEndFrame;  // movie end tick
 s32 gScriptMovieStartFrame;  // movie start tick
-s32 lbl_8055F5C4;  // last captured tick
+s32 gCamScriptLastTick;  // last captured tick
 u8 lbl_8055F5C8;
-u8 lbl_8055F5C9;          // out-of-nodes warned
+u8 gCamScriptNodesWarned;          // out-of-nodes warned
 char gScriptMovieName[0x100];  // movie name
 
 static inline ScriptNode* NodeAt(int i) { return &gScriptCamNodes[i]; }
@@ -70,8 +70,8 @@ void InitializeScriptNodeVariables(void) {
     gCameraMovieRunning = 0;
     gScriptMovieArmed = 0;
     gScriptMovieEndFrame = -1;
-    lbl_8055F5C4 = -1;
-    lbl_8055F5B8 = 0;
+    gCamScriptLastTick = -1;
+    gCamScriptRecording = 0;
     gScriptCamNodes = new ("cscript_node") ScriptNode[2];
 }
 
@@ -82,7 +82,7 @@ void FreeCameraScript(void) {
 }
 
 void StartRecordingOnTick(void) {
-    lbl_8055F5B8 = 1;
+    gCamScriptRecording = 1;
     gScriptCamNodeCount = 0;
     gCameraMovieRunning = 0;
     gScriptMovieArmed = 0;
@@ -93,18 +93,18 @@ void StartRecordingOnTick(void) {
 
 void EndRecordingOnTick(void) {
     DebugPrint("script: end recording on tick %d", gPhysicsFrame);
-    lbl_8055F5B8 = 0;
+    gCamScriptRecording = 0;
     gCameraMovieRunning = 0;
     gScriptMovieArmed = 0;
 }
 
-int IsScriptRecording(void) { return lbl_8055F5B8; }
+int IsScriptRecording(void) { return gCamScriptRecording; }
 
 void PushScriptCamNode(const ScriptCam* cam) {
-    if (lbl_8055F5B8 && gScriptCamNodeCount == 0 && gPhysicsFrame > 10) {
+    if (gCamScriptRecording && gScriptCamNodeCount == 0 && gPhysicsFrame > 10) {
         return;
     }
-    if (lbl_8055F5B8 && gScriptCamNodeCount < 2) {
+    if (gCamScriptRecording && gScriptCamNodeCount < 2) {
         ScriptNode* n;
         if (gScriptCamNodeCount != 0 && gPhysicsFrame - NodeAt(gScriptCamNodeCount - 1)->tick < 2) {
             return;
@@ -113,8 +113,8 @@ void PushScriptCamNode(const ScriptCam* cam) {
         n->tick = gPhysicsFrame;
         n->frame = cam->frame;
         n->fov = cam->fov;
-    } else if (!lbl_8055F5C9) {
-        lbl_8055F5C9 = 1;
+    } else if (!gCamScriptNodesWarned) {
+        gCamScriptNodesWarned = 1;
         DebugPrint("%s", "script: out of nodes!");
     }
 }
@@ -138,15 +138,15 @@ void InterpolateCameraAnimation(ScriptCam* cam) {
         if (gScriptMovieArmed && !gCameraMovieRunning && gPhysicsFrame >= gScriptMovieStartFrame && gPhysicsFrame < gScriptMovieStartFrame + 10) {
             gScriptMovieArmed = 0;
             gCameraMovieRunning = 1;
-            lbl_8055F5C4 = -1;
+            gCamScriptLastTick = -1;
             DebugPrint("script: started movie (%d - %d)", gScriptMovieStartFrame, gScriptMovieEndFrame);
         } else if (gCameraMovieRunning && gPhysicsFrame > NodeAt(gScriptCamNodeCount - 1)->tick) {
             gCameraMovieRunning = 0;
             DebugPrint("script: stopped movie");
         }
-        if (gCameraMovieRunning && gPhysicsFrame != lbl_8055F5C4) {
+        if (gCameraMovieRunning && gPhysicsFrame != gCamScriptLastTick) {
             int frame;
-            lbl_8055F5C4 = gPhysicsFrame;
+            gCamScriptLastTick = gPhysicsFrame;
             frame = gPhysicsFrame - gScriptMovieStartFrame;
             if (frame >= 0 && frame <= gScriptMovieEndFrame - gScriptMovieStartFrame && gScriptMovieStartFrame <= gScriptMovieEndFrame && frame % 2 == 0) {
                 char name[0x100];
@@ -175,7 +175,7 @@ void InterpolateCameraAnimation(ScriptCam* cam) {
 }
 
 void StartMovieRecording(const char* name) {
-    if (lbl_8055F5B8) {
+    if (gCamScriptRecording) {
         DebugPrint("script: can't make a movie while recording!");
         return;
     }

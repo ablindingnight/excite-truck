@@ -72,7 +72,7 @@ public:
 extern "C" {
 u32 GetWidgetGroupMask(int i);
 void SuppressKeySound(void);
-void fn_80216D34(void);
+void AllowKeySound(void);
 void SetCanvasSize(void* p, int a, int b);
 void FreeCanvasPixels(void* p);
 int ResourceExists(const char* name);
@@ -107,7 +107,7 @@ void PlayUISound(int sound);
 ModuleTag lbl_8055EFA0;
 static UnkStatic123 lbl_80490908;
 u32 lbl_8055EFA8 = ARGB(0x7F, 0, 0, 0);
-u8 lbl_8055EFAC;  // keys muted
+u8 gKeySoundSuppressed;  // keys muted
 
 static inline BOOL Visible(const Widget* w) {
     BOOL r = FALSE;
@@ -140,9 +140,9 @@ extern "C" {
 
 u32 GetWidgetGroupMask(int i) { return i < 0 ? 0 : 1 << i; }
 
-void SuppressKeySound(void) { lbl_8055EFAC = 1; }
+void SuppressKeySound(void) { gKeySoundSuppressed = 1; }
 
-void fn_80216D34(void) { lbl_8055EFAC = 0; }
+void AllowKeySound(void) { gKeySoundSuppressed = 0; }
 }
 
 Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
@@ -343,7 +343,7 @@ void fn_80217854(Window* win, s32 x, s32 y) {
 }
 
 void ProcessWindowInput(Window* win, u32 key) {
-    fn_80216D34();
+    AllowKeySound();
     if (!win->pressed) {
         if (win->focus && win->focus->Key(key)) {
             PlayWindowKeySound(win, key);
@@ -375,7 +375,7 @@ void FocusNextWidget(Window* win) {
     }
 }
 
-void fn_80217AC0(Window* win) {
+void FocusPrevWidget(Window* win) {
     int i = win->focus ? FindWindowWidgetIndex(win, win->focus) : 0;
     for (int n = 0; n < win->count - 1; n++) {
         i--;
@@ -685,7 +685,7 @@ void DrawWindowContent(Window* win) {
     }
 }
 
-int fn_8021885C(Window* win, int g) { return (win->hiddenGroups & GetWidgetGroupMask(g)) == 0; }
+int IsWidgetGroupVisible(Window* win, int g) { return (win->hiddenGroups & GetWidgetGroupMask(g)) == 0; }
 
 void HideWindowGroup(Window* win, int g, f32 t) {
     if (!(win->hiddenGroups & GetWidgetGroupMask(g))) {
@@ -735,7 +735,7 @@ void EnableWidgetGroup(Window* win, int g) {
     }
 }
 
-void fn_80218ADC(Window* win, int g) {
+void DisableWidgetGroup(Window* win, int g) {
     if (!(win->disabledGroups & GetWidgetGroupMask(g))) {
         Widget* wd;
         win->disabledGroups |= GetWidgetGroupMask(g);
@@ -782,7 +782,7 @@ void FocusWindowWidgetById(Window* win, int id) {
 }
 
 void PlayWindowKeySound(Window* win, int key) {
-    if (lbl_8055EFAC) {
+    if (gKeySoundSuppressed) {
         return;
     }
     if (key == 0xD || (u32)key == 0x113) {

@@ -41,14 +41,14 @@ u32 lbl_8055ED38 = ARGB(0x7F, 0, 0, 0);
 int gTuneDashItemCount;            // item count
 int gTuneDashSelection;            // selected item
 ILayout* gTuneDashLayout;       // layout
-s32 lbl_8055ED48;            // time of the last input
+s32 gTuneLastInputTime;            // time of the last input
 TuneItem gTuneDashItems[0x40];
 
 extern "C" {
 
-void TouchTuneDash(void) { lbl_8055ED48 = GetMilliseconds(); }
+void TouchTuneDash(void) { gTuneLastInputTime = GetMilliseconds(); }
 
-s32 GetTuneDashIdleTime(void) { return GetMilliseconds() - lbl_8055ED48; }
+s32 GetTuneDashIdleTime(void) { return GetMilliseconds() - gTuneLastInputTime; }
 
 int IsTuneDashActive(void) { return GetTuneDashIdleTime() < 3500; }
 
@@ -62,7 +62,7 @@ void FadeTuneDashColor(u32* color) {
 void InitTuneDash(void) {
     gTuneDashItemCount = 0;
     gTuneDashSelection = 0;
-    lbl_8055ED48 = 0;
+    gTuneLastInputTime = 0;
     gTuneDashLayout = LoadOverlayLayout("tunedash.val");
 }
 

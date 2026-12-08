@@ -490,7 +490,7 @@ void Obstacle::Init(BodyDesc* d) {
         AddSpherePart(shape, RVec3(0.0f, 0.0f, q->c / 2.0f - r),
                     RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, 0.0f);
         CollShape* box = (CollShape*)new ("horse-box") OrientedBoxShape(&mtx, origin, this, k, skin, 0.3f, 0.3f, 0.3f);
-        fn_801A0444(shape, box);
+        SetSphereGroupBox(shape, box);
         corners = 0;
         break;
     }
@@ -709,7 +709,7 @@ void Obstacle::Init(BodyDesc* d) {
 
 extern "C" {
 
-void fn_801ABB54(u8* p) {
+void ApplyObstacleSpinFriction(u8* p) {
     Obstacle* ob = (Obstacle*)p;
     f32 d = PSVECDotProduct((const Vec*)&ob->avel, (const Vec*)&ob->mtx.rot.z);
     f32 imp = 0.0f;
@@ -737,7 +737,7 @@ struct ObHitMsg {
 };
 
 extern "C" {
-void fn_801AC254(u8* p);
+void WakeObstacle(u8* p);
 void fn_801796CC(int kind, void* msg, int size);
 }  // extern "C"
 
@@ -758,7 +758,7 @@ void Obstacle::Update(void) {
     }
     if (asleep) {
         if (gPhysicsFrame == 1 || gPhysicsTime > 1.0f + sleepTime) {
-            fn_801AC254((u8*)this);
+            WakeObstacle((u8*)this);
             avel.x = 0.0f;
             avel.y = 0.0f;
             avel.z = 0.0f;
@@ -774,7 +774,7 @@ void Obstacle::Update(void) {
             avel.y *= 1.0f - 0.01f * 0.016683351f;
             avel.z *= 1.0f - 0.01f * 0.016683351f;
             if (u238 > 0.0f) {
-                fn_801ABB54((u8*)this);
+                ApplyObstacleSpinFriction((u8*)this);
             }
             int up = 0;
             if (u234 && mtx.rot.y.y > 0.5f) {
@@ -919,7 +919,7 @@ public:
     }
     virtual void Rest(void) {
         Reset();
-        fn_801AC254((u8*)this);
+        WakeObstacle((u8*)this);
     }
 };
 
@@ -953,7 +953,7 @@ void InitializeObstacleData(u8* p) {
     ((Obstacle*)p)->sleepTime = gPhysicsTime;
 }
 
-void fn_801AC254(u8* p) {
+void WakeObstacle(u8* p) {
     if (((Obstacle*)p)->asleep) {
         ((Obstacle*)p)->asleep = 0;
     }

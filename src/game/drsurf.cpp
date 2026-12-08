@@ -39,7 +39,7 @@ void DebugPrint(const char* fmt, ...);  // warning print
 void* AllocDynData(u32 size);              // frame allocation
 void SetMemAlignment(int align);
 int fn_802DAC64(void);
-void fn_802D0E48(int pass);
+void SetAlphaPassState(int pass);
 void fn_802D2614(void);
 void fn_802D2B0C(void);
 const V3* fn_802D2D04(void);  // light direction
@@ -162,20 +162,20 @@ extern PlainValMatrix gBoneMatrices[22];
 extern u8 lbl_8055FD19;
 extern u32 gGxRenderFlags;
 extern u32 gGxDirtyBits;
-extern u8 lbl_8055FD25;
-extern u32 lbl_8055FD28;
+extern u8 gGxLightingOn;
+extern u32 gGxTevColor2;
 
 static f32 gGxMorphWeights[0x4C];       // morph weights
-static DLEntry lbl_804CA438[0x80];   // vertex format display lists
-static DeformQueue lbl_804CAC38;     // two-bone
-static DeformQueue lbl_804CEC3C;     // bone delta
-static DeformQueue lbl_804D2C40;     // y-morph
-static DeformQueue lbl_804D6C44;     // bone delta + y-morph
+static DLEntry gVertexFormatLists[0x80];   // vertex format display lists
+static DeformQueue gTwoBoneQueue;     // two-bone
+static DeformQueue gBoneDeltaQueue;     // bone delta
+static DeformQueue gYMorphQueue;     // y-morph
+static DeformQueue gBoneDeltaYMorphQueue;     // bone delta + y-morph
 
 ModuleTag lbl_8055FDD8;
-f32 lbl_8055FDE0;   // shadow extrusion
-u8 lbl_8055FDE4;    // mirrored
-u32 lbl_8055FDE8;   // bound vertex format
+f32 gShadowExtrusion;   // shadow extrusion
+u8 gDrawMirrored;    // mirrored
+u32 gBoundVertexFormat;   // bound vertex format
 u8 lbl_8055FDEC;
 s32 gVertexFormatCount;   // cached formats
 u8* gVertexFormatDLBuffer;   // format DL buffer
@@ -341,7 +341,7 @@ void DrawDirectionalSurf(Surf* s) {
     v = (DirVtx*)s->verts;
     V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
-        if (!Queue(&lbl_804CEC3C, n, v, out)) {
+        if (!Queue(&gBoneDeltaQueue, n, v, out)) {
             V3* o = out;
             for (; n > 0; n--) {
                 f32 w = v->w;
@@ -410,7 +410,7 @@ void DrawYMorphSurf(Surf* s) {
     gYMorphVertexCount += n;
     V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
-        if (!Queue(&lbl_804D2C40, n, v, out)) {
+        if (!Queue(&gYMorphQueue, n, v, out)) {
             YMorphVtx* m = v;
             V3* o = out;
             for (; n > 0; n--) {
@@ -551,7 +551,7 @@ void DrawDirYMorphSurf(Surf* s) {
     v = (DirYMorphVtx*)s->verts;
     V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
-        if (!Queue(&lbl_804D6C44, n, v, out)) {
+        if (!Queue(&gBoneDeltaYMorphQueue, n, v, out)) {
             V3* o = out;
             for (int i = n; i > 0; i--) {
                 f32 a;
@@ -666,7 +666,7 @@ void DrawShadowVolumeSurf(Surf* s) {
         o = out;
         for (int i = 0; i < n; i++) {
             if (PSVECDotProduct((const Vec*)nrm, (const Vec*)&l) < 0.0f) {
-                f32 e = lbl_8055FDE0;
+                f32 e = gShadowExtrusion;
                 o->x = p->x + l.x * e;
                 o->y = p->y + l.y * e;
                 o->z = p->z + l.z * e;
@@ -680,10 +680,10 @@ void DrawShadowVolumeSurf(Surf* s) {
             o++;
         }
         GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetCullMode((GXCullMode)(lbl_8055FDE4 ? GX_CULL_BACK : GX_CULL_FRONT));
+        GXSetCullMode((GXCullMode)(gDrawMirrored ? GX_CULL_BACK : GX_CULL_FRONT));
         GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)1, (GXBlendFactor)1, (GXLogicOp)5);
         GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
-        GXSetCullMode((GXCullMode)(lbl_8055FDE4 ? GX_CULL_FRONT : GX_CULL_BACK));
+        GXSetCullMode((GXCullMode)(gDrawMirrored ? GX_CULL_FRONT : GX_CULL_BACK));
         GXSetBlendMode((GXBlendMode)3, (GXBlendFactor)1, (GXBlendFactor)1, (GXLogicOp)5);
         GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
     }
@@ -838,9 +838,9 @@ void SetSurfVertexDesc(u32 fmt) {
 void ApplySurfVertexDesc(const Surf* s) {
     u32 key = s->vfmt & ~0x300000;
     u32 b = s->b9;
-    if (key != lbl_8055FDE8) {
+    if (key != gBoundVertexFormat) {
         GXCallDisplayList((void*)s->fmtDL, (u32)(s->dlBlocks << 5));
-        lbl_8055FDE8 = key;
+        gBoundVertexFormat = key;
         lbl_8055FDEC = b;
     }
 }
@@ -923,15 +923,15 @@ void fn_802D5FE4(Surf* s) {
     }
 }
 
-void fn_802D6170(Surf* s) {
-    fn_802D0E48(0);
+void DrawSurfTwoPass(Surf* s) {
+    SetAlphaPassState(0);
     fn_802D5FE4(s);
-    fn_802D0E48(1);
+    SetAlphaPassState(1);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
 }
 
 void SetSurfRenderState(Surf* s) {
-    lbl_8055FD25 = (s->flags >> 3) & 1;
+    gGxLightingOn = (s->flags >> 3) & 1;
     gGxTexState.env = (s->flags >> 4) & 1;
     gGxTexState.mode = 6;
     switch (s->fmt) {
@@ -956,10 +956,10 @@ void SetSurfRenderState(Surf* s) {
         break;
     }
     if (s->flags & 4) {
-        if (lbl_8055FD28 != s->tex) {
+        if (gGxTevColor2 != s->tex) {
             gGxDirtyBits |= 0x20;
         }
-        lbl_8055FD28 = s->tex;
+        gGxTevColor2 = s->tex;
     }
     fn_802D2614();
     fn_802D2B0C();
@@ -979,7 +979,7 @@ static inline u32 SurfVFmt(const Surf* s) {
 
 void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     u32 key = SurfVFmt(s);
-    DLEntry* e = lbl_804CA438;
+    DLEntry* e = gVertexFormatLists;
     const u8 b = s->b9;
     for (int i = gVertexFormatCount; i > 0; i--) {
         if (e->key == key && e->b == b) {
@@ -989,7 +989,7 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
         }
         e++;
     }
-    e = &lbl_804CA438[gVertexFormatCount++];
+    e = &gVertexFormatLists[gVertexFormatCount++];
     e->key = key;
     e->b = b;
     GXBeginDisplayList((void*)gVertexFormatDLCursor, (u32)(gVertexFormatDLBuffer + 0x4000 - gVertexFormatDLCursor));
@@ -1206,7 +1206,7 @@ struct ColVtx {
 };
 
 void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict idx, int n) {
-    lbl_8055FD25 = 0;
+    gGxLightingOn = 0;
     gGxTexState.env = 0;
     gGxTexState.mode = 0;
     fn_802D2614();
@@ -1241,7 +1241,7 @@ void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict i
 void DrawSurfWithState(Surf* s) {
     SetSurfRenderState(s);
     if (gGxRenderFlags & 8) {
-        fn_802D6170(s);
+        DrawSurfTwoPass(s);
     } else {
         fn_802D5FE4(s);
     }
@@ -1251,7 +1251,7 @@ void fn_802D6B54(Surf* s) { ApplySurfVertexDesc(CheckSurfaceMagic(s)); }
 
 void fn_802D6B78(Surf* s) { fn_802D5FE4(s); }
 
-void fn_802D6B7C(Surf* s) { fn_802D6170(s); }
+void fn_802D6B7C(Surf* s) { DrawSurfTwoPass(s); }
 
 void FixupSurf(Surf* s, u32 base, const char* name) {
     SwapWordRef((u8*)s);
@@ -1271,12 +1271,12 @@ void fn_802D6C44(void*) {}
 
 void fn_802D6C48(void*) {}
 
-void SetShadowExtrusion(f32 x) { lbl_8055FDE0 = x; }
+void SetShadowExtrusion(f32 x) { gShadowExtrusion = x; }
 
 void SetMorphWeight(int i, f32 w) { gGxMorphWeights[i] = w; }
 
 void ResetVertexFormatState(void) {
-    lbl_8055FDE8 = 0;
+    gBoundVertexFormat = 0;
     lbl_8055FDEC = 0;
 }
 
@@ -1323,14 +1323,14 @@ static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
 
 void ProcessDeformQueues(void) {
     DeformQueue* q;
-    for (int k = 0; k < lbl_804CAC38.count; k++) {
-        SkinJob(&lbl_804CAC38.jobs[k]);
+    for (int k = 0; k < gTwoBoneQueue.count; k++) {
+        SkinJob(&gTwoBoneQueue.jobs[k]);
     }
-    lbl_804CAC38.count = 0;
+    gTwoBoneQueue.count = 0;
     SetGQR6();
     SetGQR6();
     // Through q: retail reads jobs[0].n via the queue base (a direct &global folds it to an absolute address).
-    q = &lbl_804D2C40;
+    q = &gYMorphQueue;
     int count = q->count;
     if (count) {
         u8* in;
@@ -1391,10 +1391,10 @@ void ProcessDeformQueues(void) {
             CopyXYZ(pout, in, pc, 0x14);
         }
         LCQueueWait((u32)0);
-        lbl_804D2C40.count = 0;
+        gYMorphQueue.count = 0;
     }
     SetGQR6();
-    q = &lbl_804D6C44;
+    q = &gBoneDeltaYMorphQueue;
     count = q->count;
     if (count) {
         DirYMorphVtx* v;
@@ -1480,10 +1480,10 @@ void ProcessDeformQueues(void) {
             }
         }
         LCQueueWait((u32)0);
-        lbl_804D6C44.count = 0;
+        gBoneDeltaYMorphQueue.count = 0;
     }
     SetGQR6();
-    q = &lbl_804CEC3C;
+    q = &gBoneDeltaQueue;
     count = q->count;
     if (count) {
         u8* in;
@@ -1544,11 +1544,11 @@ void ProcessDeformQueues(void) {
             CopyXYZ(pout, in, pc, 0x10);
         }
         LCQueueWait((u32)0);
-        lbl_804CEC3C.count = 0;
+        gBoneDeltaQueue.count = 0;
     }
 }
 
-void fn_802D754C(u8 on) { lbl_8055FDE4 = on; }
+void SetDrawMirrored(u8 on) { gDrawMirrored = on; }
 
 void fn_802D7554(u8 on) { lbl_8055FDFC = on; }
 

@@ -645,9 +645,9 @@ static const u16 lbl_8055F324 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 extern const u32 lbl_8055F328 = ARGB(0xFF, 0xFF, 0, 0);
 UnkStatic123 lbl_80498DF0;
 extern const u32 lbl_8055F32C = ARGB(0x7F, 0, 0, 0);
-u8 lbl_8055F330;   // track scene mode
-f32 lbl_8055F334;  // frame time
-f32 lbl_8055F338;  // total time
+u8 gCarUITrackScene;   // track scene mode
+f32 gCarUIFrameTime;  // frame time
+f32 gCarUITotalTime;  // total time
 s32 gResourceLoaderCount;  // loader count
 s32 gCarUIViewCount;  // view count
 u8 lbl_8055F344;
@@ -655,7 +655,7 @@ u8 lbl_8055F345;
 u8 lbl_8055F346;
 u8 lbl_8055F347;
 ResourceLoader* gResourceLoaders[4];
-Vec lbl_80498E18;  // camera target
+Vec gCarUICameraTarget;  // camera target
 CarUIScreen* lbl_80498E28[4];
 
 static inline void CreateLoader(void) {
@@ -822,8 +822,8 @@ void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
         PSVECNormalize(&p->frame.b.v[1], &p->frame.b.v[1]);
         PSVECNormalize(&p->frame.b.v[2], &p->frame.b.v[2]);
         f32 back = -1.5566f;
-        TAddS(&lbl_80498E18, &mid, &p->frame.b.v[2], -1.5566f);
-        TAddS(&lbl_80498E18, &lbl_80498E18, &p->frame.b.v[1], 1.2283f);
+        TAddS(&gCarUICameraTarget, &mid, &p->frame.b.v[2], -1.5566f);
+        TAddS(&gCarUICameraTarget, &gCarUICameraTarget, &p->frame.b.v[1], 1.2283f);
         if (m->loaded) {
             f32 rad = GetTireRadius(m->fwheels);
             f32 back;
@@ -839,7 +839,7 @@ void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
             p->frame.pos.y = p->frame.pos.y + p->frame.b.v[1].y * lift;
             p->frame.pos.z = p->frame.pos.z + p->frame.b.v[1].z * lift;
         } else {
-            p->frame.pos = lbl_80498E18;
+            p->frame.pos = gCarUICameraTarget;
         }
     } else {
         Identity(&p->frame);
@@ -860,7 +860,7 @@ static inline void ViewportGeometry(f32 h, const f32& w, const f32& y, const f32
     cx = x + hw;
 }
 void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
-    if (lbl_8055F330 || mode == 0) {
+    if (gCarUITrackScene || mode == 0) {
         f32 d = dist;
         f32 offX = 0.0f;
         f32 b;
@@ -912,7 +912,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             offY = my * (-aspect * d) / hh;
         }
         CarUISlotView pose;
-        if (lbl_8055F330) {
+        if (gCarUITrackScene) {
             GetMinWorldSlot(index, &pose);
         } else {
             InitializeCarSlotView(&pose, bg, model);
@@ -946,14 +946,14 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             cam.b.v[2].y = 0.0f;
             cam.b.v[2].z = c2;
             MulM(m, rotation, m);
-            MAdd(&cam.pos, &lbl_80498E18, &cam.b.v[2], -d);
+            MAdd(&cam.pos, &gCarUICameraTarget, &cam.b.v[2], -d);
             // PROVISIONAL: original camera-axis translation grouping is unproven.
             MAdd(&cam.pos, &cam.pos, &cam.b.v[0], -offX);
             f32 clearance;
             f32 ny = -offY;
             MAdd(&cam.pos, &cam.pos, &cam.b.v[1], ny);
             clearance = 2.0f * aspect;
-            if (!lbl_8055F330 || Sum(fn_801DCF48(0, cam.pos.x, cam.pos.z), clearance) < cam.pos.y) {
+            if (!gCarUITrackScene || Sum(fn_801DCF48(0, cam.pos.x, cam.pos.z), clearance) < cam.pos.y) {
                 break;
             }
             pitch += 1.5707964f / 800.0f;
@@ -1044,12 +1044,12 @@ void LoadResourceFiles(int a) {
     WaitForAsyncResourceSet("swlmap.tex");
     LoadEnvironmentMaps(a != 0);
     InitWheelMods();
-    lbl_8055F330 = 0;
+    gCarUITrackScene = 0;
     InitUIStuntEmitters();
 }
 
-void fn_8025567C(void) {
-    if (lbl_8055F330) {
+void FreeCarUIAssets(void) {
+    if (gCarUITrackScene) {
         ShutdownGroundVis();
         ShutdownMinWorld();
     }
@@ -1104,7 +1104,7 @@ void CarUIScreen::Activate(void) {
     if (gCarUIViewCount == 0) {
         LoadResourceFiles(mode);
     }
-    if (lbl_8055F330) {
+    if (gCarUITrackScene) {
         CreateMinWorldCar();
         UpdateMinWorld(0.02f);
         bg = mrModelLoad("sky.mod", 0, 0);
@@ -1130,7 +1130,7 @@ void CarUIScreen::Deactivate(void) {
     if (loading[0]) {
         ReleaseLoader(loading);
     }
-    if (lbl_8055F330) {
+    if (gCarUITrackScene) {
         ReleaseMinWorld();
     }
     if (bg != -1) {
@@ -1142,7 +1142,7 @@ void CarUIScreen::Deactivate(void) {
     loadName[0] = 0;
     carName[0] = 0;
     if (--gCarUIViewCount == 0) {
-        fn_8025567C();
+        FreeCarUIAssets();
     }
 }
 /* Helper name unproven */
@@ -1152,15 +1152,15 @@ static inline f32 BoxDiagonal(const f32* b) { return sqrt(Sq(b[1] - b[0]) + Sq(b
 
 
 void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
-    lbl_8055F334 = dt;
+    gCarUIFrameTime = dt;
     if (IsTakingScreenshot()) {
         dt = 0.0f;
-        lbl_8055F334 = dt;
+        gCarUIFrameTime = dt;
     }
     if (index == 0) {
-        lbl_8055F338 += dt;
+        gCarUITotalTime += dt;
     }
-    if (lbl_8055F330 && index == 0) {
+    if (gCarUITrackScene && index == 0) {
         UpdateMinWorld(dt);
     }
     int ready = 0;
@@ -1182,7 +1182,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         }
         model->Load(loadName);
         SetShine((FindVehicleNamed(loadName, 0)->flags >> 2) & 1);
-        if (lbl_8055F330) {
+        if (gCarUITrackScene) {
             SetupMinWorldCar(index, &model->setup);
         }
         SafeStrCopy(loaded, loading, 0x20);
@@ -1224,7 +1224,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         BoxDiagonal(box);
         sqrt(2.0);
         if (index == 0) {
-            fn_802AB9E0(lbl_8055F338);
+            fn_802AB9E0(gCarUITotalTime);
             for (int i = 0; i < gCarUIViewCount; i++) {
                 if (lbl_80498E28[i]->shine) {
                     Vec off;
@@ -1233,7 +1233,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                     off.z = 0.0f;
                     if (mode == 0) {
                         CarUISlotView p;
-                        if (lbl_8055F330) {
+                        if (gCarUITrackScene) {
                             GetMinWorldSlot(i, &p);
                         } else {
                             InitializeCarSlotView(&p, bg, model);
@@ -1266,7 +1266,7 @@ void CarUIScreen::SetupCamera(void) {
     t.z = 0.0f;
     if (mode == 0) {
         CarUISlotView p;
-        if (lbl_8055F330) {
+        if (gCarUITrackScene) {
             GetMinWorldSlot(index, &p);
         } else {
             InitializeCarSlotView(&p, bg, model);
@@ -1445,7 +1445,7 @@ struct ColorState {
 void CarUIScreen::Draw(void) {
     CarUIFrame saved = *GetCameraMatrix();
     CarUISlotView p;
-    if (lbl_8055F330) {
+    if (gCarUITrackScene) {
         GetMinWorldSlot(index, &p);
         for (int i = 0; i < 4; i++) {
             p.wheelY[i] = p.wheelY[i] < -In(12.0f) ? p.wheelY[i] : -In(12.0f);
@@ -1468,7 +1468,7 @@ void CarUIScreen::Draw(void) {
     fn_802C7730(env);
     f32 refl;
     u32 reflColor;
-    fn_802ABE58(&unk11C, &refl, &reflColor, lbl_8055F334);
+    fn_802ABE58(&unk11C, &refl, &reflColor, gCarUIFrameTime);
     if (model->loaded) {
         model->SetPose(&p.frame, p.wheelY, p.steer);
     }
@@ -1479,7 +1479,7 @@ void CarUIScreen::Draw(void) {
         CarUIFrame id;
         Identity(&id);
         CarUIFrame* f = &id;
-        if (lbl_8055F330) {
+        if (gCarUITrackScene) {
             id.pos.x = cam.pos.x;
             id.pos.y = cam.pos.y;
             id.pos.z = cam.pos.z;
@@ -1488,7 +1488,7 @@ void CarUIScreen::Draw(void) {
             DrawModelMasked(bg, f, 0, 1);
         }
     }
-    if (lbl_8055F330) {
+    if (gCarUITrackScene) {
         BuildVisibleGround(&cam);
         fn_802B016C();
     }

@@ -43,17 +43,17 @@ ModuleTag lbl_8055FE30;
 u8 gResetRequested;   // reset pending
 volatile u8 lbl_8055FE39;   // reset allowed later
 int gDiscState;  // disc state
-u8 lbl_8055FE40;   // reset button held
-u8 lbl_8055FE41;   // power button pressed
-int lbl_8055FE44;  // last reported state
-u8 lbl_8055FE48;   // private GX active
-int lbl_8055FE4C;  // reset requests
+u8 gResetButtonHeld;   // reset button held
+u8 gPowerButtonPressed;   // power button pressed
+int gLastDiscState;  // last reported state
+u8 gDiscErrorGxActive;   // private GX active
+int gResetRequestCount;  // reset requests
 
 extern "C" {
 
 void ReportPowerButtonPress(void) {
     OSReport((const char*)("POWER BUTTON!\n"));
-    lbl_8055FE41 = 1;
+    gPowerButtonPressed = 1;
 }
 
 void HandleDVDStatus(u32 count) {
@@ -79,16 +79,16 @@ void HandleDVDStatus(u32 count) {
         break;
     }
     if (OSGetResetButtonState()) {
-        lbl_8055FE40 = 1;
-    } else if (lbl_8055FE40) {
-        lbl_8055FE40 = 0;
+        gResetButtonHeld = 1;
+    } else if (gResetButtonHeld) {
+        gResetButtonHeld = 0;
         gDiscState = 1;
     }
     if (wasReset && gDiscState != 2) {
         gDiscState = 1;
     }
-    if (gDiscState != lbl_8055FE44) {
-        lbl_8055FE44 = gDiscState;
+    if (gDiscState != gLastDiscState) {
+        gLastDiscState = gDiscState;
         OSReport((const char*)("DVDError: %d\n"), gDiscState);
     }
     if (GXGetOverflowCount()) {
@@ -104,23 +104,23 @@ void drIdle(void) {
         ResetSystem(0);
         gResetRequested = 0;
     }
-    if (lbl_8055FE41) {
+    if (gPowerButtonPressed) {
         ResetSystem(2);
     }
     if (gDiscState != 1) {
-        lbl_8055FE4C = 0;
+        gResetRequestCount = 0;
     }
     for (;;) {
         int state = gDiscState;
         if (state == 0) {
             break;
         }
-        if (lbl_8055FE41) {
+        if (gPowerButtonPressed) {
             ResetSystem(2);
         }
         if (state == 1) {
             int immediate = (lbl_8055FE39 == 0) ? 1 : 0;
-            lbl_8055FE4C++;
+            gResetRequestCount++;
             if (immediate) {
                 DebugPrint("dr: immediate reset");
                 ResetSystem(0);
@@ -136,8 +136,8 @@ void drIdle(void) {
         OSDisableInterrupts();
         int idle = fn_802CF834() == 0;
         OSEnableInterrupts();
-        if (idle && !lbl_8055FE48) {
-            lbl_8055FE48 = 1;
+        if (idle && !gDiscErrorGxActive) {
+            gDiscErrorGxActive = 1;
             DebugPrint("dr: BEGINNING PRIVATE GX");
             InitVideo(2);
         }
@@ -146,9 +146,9 @@ void drIdle(void) {
         OSEnableInterrupts();
     }
     OSDisableInterrupts();
-    if (lbl_8055FE48 && gDiscState == 0) {
+    if (gDiscErrorGxActive && gDiscState == 0) {
         DebugPrint("dr: ENDING PRIVATE GX");
-        lbl_8055FE48 = 0;
+        gDiscErrorGxActive = 0;
         ShutdownVideo();
     }
     OSEnableInterrupts();

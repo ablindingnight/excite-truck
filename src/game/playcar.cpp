@@ -108,13 +108,13 @@ s32 fn_80137C74(void);
 int fn_801B89E0(void);
 void fn_801B665C(void);
 void fn_801B6664(HybridDriver* p);
-void fn_8018AE24(CarBody* car, int v);
+void SetCarBoostHeld(CarBody* car, int v);
 void SwitchActiveView(HybridDriver* p, IDriver* next);
-void fn_80191758(HybridDriver* p);
+void InitPlayerTires(HybridDriver* p);
 int fn_801B526C(HybridDriver* p);
 int IsPhysicsPaused(void);
 void fn_801B6650(CarBody* car);
-void ResetLightPreset(s32 pad);
+void ResetPlayerTires(s32 pad);
 void fn_801797A8(s32 pad, const char* fmt, ...);
 IDriver* fn_80191100(HybridDriver* p);
 void fn_801B6660(void);
@@ -633,7 +633,7 @@ void HybridDriver::Connect(void) {
     SwitchActiveView(this, cur);
     if (f38) {
         f38 = 0;
-        ResetLightPreset(pad);
+        ResetPlayerTires(pad);
     }
     vf30();
 }
@@ -903,7 +903,7 @@ void HybridDriver::vf30(void) {
 }
 
 void HybridDriver::vf34(void) {
-    fn_80191758(this); }
+    InitPlayerTires(this); }
 
 void HybridDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
     active->vf38(dir, b, kind, other); }
@@ -1074,7 +1074,7 @@ u8 Recorder::vf68(void) {
 
 void PlayerDriver::Stop(void) {
     body->f2680 = 0;
-    fn_8018AE24(body, 0);
+    SetCarBoostHeld(body, 0);
     body->f260E = 0;
     ((VPx*)input)->v78(0);
     body->f260C = 0;
@@ -1116,7 +1116,7 @@ void PlayerDriver::vf30(void) {
     f40 = 0.0f;
 }
 
-// Per-player body-part transforms (lbl_804A16E8).
+// Per-player tires (gPlayerTires).
 struct PartXf {
     f32 pos[3];  // offset 0x0
     f32 scl[3];  // offset 0xC
@@ -1129,7 +1129,7 @@ struct PlayerRec {
     PartXf parts[4];   // offset 0x20
 };
 
-extern PlayerRec lbl_804A16E8[];
+extern PlayerRec gPlayerTires[];
 char* strcpy(char* d, const char* s);
 
 static inline void ResetPart(PartXf* x) {
@@ -1139,10 +1139,10 @@ static inline void ResetPart(PartXf* x) {
     x->b = 1.0f;
 }
 
-void fn_80191758(HybridDriver* p) {
-    strcpy(lbl_804A16E8[p->pad].name, p->body->ident.model);
+void InitPlayerTires(HybridDriver* p) {
+    strcpy(gPlayerTires[p->pad].name, p->body->ident.model);
     for (int i = 0; i < 4; i++) {
-        ResetPart(&lbl_804A16E8[p->pad].parts[i]);
+        ResetPart(&gPlayerTires[p->pad].parts[i]);
     }
 }
 
@@ -1212,7 +1212,7 @@ int Recorder::vf2C(void) {
 
 }  // extern "C"
 
-// A rumble/force-feedback channel (fn_801D0BF8).
+// A rumble/force-feedback channel (FindAssocEntry).
 class Rumble {
 public:
     virtual void Play(CarBody* car, void* msg);  // 0x08
@@ -1240,11 +1240,11 @@ void fn_8018ADC4(CarBody* car, f32 v);
 void SetCarHandbrake(CarBody* car, f32 v);
 void RequestCarGear(CarBody* car, int v);
 void fn_8018ADEC(CarBody* car);
-void fn_8018AE2C(CarBody* car, f32 v);
-void fn_8018AE34(CarBody* car, f32 v);
+void SetCarPitchInput(CarBody* car, f32 v);
+void SetCarRollInput(CarBody* car, f32 v);
 f32 fn_8018AE54(CarBody* car);
 int fn_801796B4(void);
-Rumble* fn_801D0BF8(s32 car, int a);
+Rumble* FindAssocEntry(s32 car, int a);
 double fmod(double x, double y);
 double sin(double x);
 double cos(double x);
@@ -1439,8 +1439,8 @@ void PlayerDriver::vf48(void) {
         SetCarBrake(body, 0.0f);
     }
     SetCarHandbrake(body, input->Clutch());
-    fn_8018AE2C(body, input->v44());
-    fn_8018AE34(body, dir * input->v48());
+    SetCarPitchInput(body, input->v44());
+    SetCarRollInput(body, dir * input->v48());
     cl = input->v18();
     if (input->v34() || f30 == 3) {
         RequestCarGear(body, -1);
@@ -1485,12 +1485,12 @@ void PlayerDriver::vf48(void) {
             RequestCarGear(body, 0);
             input->SetGear(0);
         }
-        fn_8018AE24(body, 0);
+        SetCarBoostHeld(body, 0);
     } else {
-        fn_8018AE24(body, hold);
+        SetCarBoostHeld(body, hold);
         if (OptRumble()) {
             Rumble* r;
-            r = fn_801D0BF8(index, 0);
+            r = FindAssocEntry(index, 0);
             if (r) {
                 RumbleMsg msg = {0};
                 msg.kind = input->Busy();

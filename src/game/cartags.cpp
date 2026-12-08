@@ -57,7 +57,7 @@ void DrawOutlinedTextF(s32 font, u32 color, int flags, const char* fmt, f32 x, f
 int AreRivalsEnabled(void);
 TagReg* fn_8027ABF8(s32 id);
 int fn_8027AC50(TagReg* r);
-s32 fn_8027AC64(TagReg* r);
+s32 GetRegUserSlot(TagReg* r);
 int fn_8027AC80(TagReg* r);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
@@ -75,7 +75,7 @@ void LoadUiFontAndMapGems(void) {
     gCarTagGemArt = gArtGet("mapgems.art");
 }
 
-void fn_802A7C24(void) {
+void FreeCarTags(void) {
     ReleaseGTextFont(gCarTagFont);
     gCarTagFont = 0;
     gArtForget(gCarTagGemArt);
@@ -86,7 +86,7 @@ void fn_802A7C64(void) {}
 
 void DrawCarPlaceTags(void);
 
-void fn_802A7C68(void) {
+void DrawCarTags(void) {
     if (!IsInterludePlaying() && GetWorldRaceOpts()->type != 0x180304) {
         DrawCarPlaceTags();
     }
@@ -177,7 +177,7 @@ void DrawCarPlaceTags(void) {
             id = c->regId;
             me = GetCarInfo(GetViewCar(-1))->regId;
             if (fn_8027AC50(fn_8027ABF8(me))) {
-                if (id == fn_8027AC64(fn_8027ABF8(me))) {
+                if (id == GetRegUserSlot(fn_8027ABF8(me))) {
                     DrawCarGemIcon(car, 3, b);
                 }
             } else if (fn_8027AC80(fn_8027ABF8(me))) {

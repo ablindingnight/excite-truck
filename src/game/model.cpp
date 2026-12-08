@@ -126,7 +126,7 @@ struct ItemPool {
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResourceWithCallback(void* res, void (*cb)(void*, void*), void* user);
-const char* fn_8012C58C(void* res);
+const char* GetResourceName(void* res);
 int ResourceExists(const char* name);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const MFrame* GetCameraMatrix(void);
@@ -142,7 +142,7 @@ s32 LoadTextureByName(const char* name, s32 key);
 s32 fn_802CAC44(const char* name, s32 kind);
 void gxForgetTexture(s32 id);
 const char* GetTextureName(s32 id);
-int fn_802CAF8C(s32 id);
+int HasTextureZHint(s32 id);
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
@@ -153,7 +153,7 @@ void FixupSurf(MPrim* p, u32 base, const char* name);
 void fn_802D6C44(MPrim* p);
 void fn_802D6C48(MPrim* p);
 void SetShadowExtrusion(f32 f);
-void fn_802D754C(u8 on);
+void SetDrawMirrored(u8 on);
 struct BoneCmd;
 struct BVec;
 struct CamFrame34;
@@ -474,7 +474,7 @@ void LoadTextureWithPrefix(MSurf* s, s32 inst, int sorted, const char* prefix) {
     s32 tex = fn_802CAC44(name, type);
     u16 prio;
     if (sorted) {
-        prio = fn_802C5BEC(type, fn_802CAF8C(tex));
+        prio = fn_802C5BEC(type, HasTextureZHint(tex));
     } else {
         prio = MakeTexturePriority(GetTexturePriority(tex), GetTexturePriority2(tex));
     }
@@ -998,7 +998,7 @@ void AddModelRemaps(const Remap* src, int n) {
 
 void ClearTextureRemaps(void) { gTextureRemaps.count = 0; }
 
-const char* GetModelName(s32 i) { return fn_8012C58C(GetModelInfoByIndex(i)); }
+const char* GetModelName(s32 i) { return GetResourceName(GetModelInfoByIndex(i)); }
 
 BoneCmd* fn_802C7A34(int start, const BVec* v, int n) { return NewBoneVectorCmd(start, v, n); }
 
@@ -1030,7 +1030,7 @@ void DrawModelPriority(int pri) {
 
 void fn_802C7AD4(void) { DrawModelPriority(9); }
 
-void fn_802C7ADC(u8 on) { fn_802D754C(on); }
+void fn_802C7ADC(u8 on) { SetDrawMirrored(on); }
 
 void DrawModelShadowVolume(s32 i, const MFrame* f, u32 mask, f32 t) {
     ModelNode* slot = GetModelNodeSlot(i);

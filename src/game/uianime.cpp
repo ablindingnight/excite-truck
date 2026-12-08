@@ -246,7 +246,7 @@ UiAnimList* gPendingUnpresentAnims;     // pending unpresent anims
 UiSpecialList* gPendingSpecialAnims;  // pending special anims
 AnimState* gFirstUiAnimeState;    // stack bottom
 AnimState* gCurrentUiAnimeState;    // current state
-u8 lbl_8055F0C4;            // started
+u8 gUiAnimeStarted;            // started
 u8 lbl_8055F0C5;
 u8 lbl_8055F0C6;            // no parent match
 u8 lbl_8055F0C7;
@@ -330,7 +330,7 @@ extern "C" {
 
 AnimState* CreateAnimSetState(void);
 void FreeAnimationState(AnimState* s);
-void fn_80236960(const char* name);
+void SetUiAnimFileName(const char* name);
 void UiAnimeWindowCallback(int which, f32* out, f32 t);
 void ValidateAnimationParent(const char* name, const char* parent);
 void fn_80237A9C(void);
@@ -339,15 +339,15 @@ void fn_80237E7C(const char* name);
 int fn_80237EFC(const char* name);
 
 void InitUiAnime(void) {
-    if (lbl_8055F0C4) {
+    if (gUiAnimeStarted) {
         GamePanic("uiAnime: system started twice");
     }
     gFirstUiAnimeState = 0;
     gCurrentUiAnimeState = 0;
-    lbl_8055F0C4 = 1;
+    gUiAnimeStarted = 1;
 }
 
-void fn_80236774(void) { lbl_8055F0C4 = 0; }
+void fn_80236774(void) { gUiAnimeStarted = 0; }
 
 void PushUiAnimeState(void) {
     if (!gFirstUiAnimeState) {
@@ -401,7 +401,7 @@ int fn_802368EC(void) { return gCurrentUiAnimeState->reverse == 0; }
 
 void fn_80236900(void) { gCurrentUiAnimeState->reverse = 0; }
 
-void fn_80236910(const char* name) { fn_80236960(name); }
+void fn_80236910(const char* name) { SetUiAnimFileName(name); }
 
 void fn_80236914(int which, f32* out, f32 t) { UiAnimeWindowCallback(which, out, t); }
 
@@ -415,7 +415,7 @@ void fn_80236958(const char* name) { fn_80237E7C(name); }
 
 int GetSpecialUiAnimeState(const char* name) { return fn_80237EFC(name); }
 
-void fn_80236960(const char* name) {
+void SetUiAnimFileName(const char* name) {
     if (name) {
         SafeStrCopy(gUiAnimFileName, name, 100);
     }

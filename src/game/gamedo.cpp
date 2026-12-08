@@ -64,7 +64,7 @@ void UnloadAllSlotPaths(void);
 void UIEnd(void);
 void fn_800126B4(RaceSetup* rs, DAVMap* dav, int a, int b);
 void fn_800126C0(RaceSetup* rs, DAVMap* dav);
-void fn_80244738(void);
+void FinishLoadingScreen(void);
 void UIBegin(void);
 void InitializeCareerEvents(void);
 void PlayMusicTrack(void);
@@ -72,7 +72,7 @@ int HasPushedMovie(void);
 void fn_802ECEC0(void);
 void fn_802ECEC4(void);
 int fn_80204024(void);
-void fn_8012BF28(void);
+void ReloadTocLibrary(void);
 void SetInputChannel(int a);
 int fn_802411CC(void);
 void fn_802411C8(void);
@@ -89,14 +89,14 @@ void fn_80137C80(int slot);
 int fn_80137C74(void);
 void AssignPlayerDriver(s32 id, int slot);
 void fn_8023B5E0(void);
-void fn_8000824C(s32* event, s32 index);
+void SetEventRefFromId(s32* event, s32 index);
 extern u8 lbl_8055F291;
 }
 
 // gameloop.cpp / raceload.cpp (C++ linkage)
-void fn_8000AB48(RaceSetup* rs, DAVMap* dav);
-void fn_8000ABE0(RaceSetup* rs);
-void fn_8000BF20(RaceSetup* rs, GameListener* listener);
+void PreloadRace(RaceSetup* rs, DAVMap* dav);
+void UnloadRace(RaceSetup* rs);
+void RunRace(RaceSetup* rs, GameListener* listener);
 void fn_8000C0E8(RaceSetup* rs);
 
 static inline int Abs(int v) {
@@ -105,7 +105,7 @@ static inline int Abs(int v) {
 
 ModuleTag lbl_8055F130;
 static UnkStatic123 lbl_80498770;
-int lbl_8055BB30 = 1;  // players for direct-to-track starts
+int gDirectToTrackPlayers = 1;  // players for direct-to-track starts
 
 extern "C" {
 
@@ -135,13 +135,13 @@ void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
     fn_800126B4(rs, &rs->dav, 0, 1);
     DAVMap rev;
     BuildReversedMap(&rev, rs->opts.event, &rs->dav);
-    fn_8000AB48(rs, &rev);
+    PreloadRace(rs, &rev);
 }
 
 void fn_8023B8AC(GameDoSetup* rs) {
-    fn_8000ABE0(rs);
+    UnloadRace(rs);
     fn_800126C0(rs, &rs->dav);
-    fn_80244738();
+    FinishLoadingScreen();
     fn_8023B77C();
     UIBegin();
     if (!OptDirectToTrack()) {
@@ -150,10 +150,10 @@ void fn_8023B8AC(GameDoSetup* rs) {
     PlayMusicTrack();
 }
 
-void fn_8023B904(GameDoSetup* rs, RaceStandings* out, int skip) {
+void RunRaceOrSolo(GameDoSetup* rs, RaceStandings* out, int skip) {
     if (!skip) {
         ResultListener listener;
-        fn_8000BF20(rs, &listener);
+        RunRace(rs, &listener);
         if (out) {
             *out = listener.result;
         }
@@ -170,7 +170,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
     do {
         HeapMark mark("msingle:do_event()");
         if (fn_80204024()) {
-            fn_8012BF28();
+            ReloadTocLibrary();
         }
         GameDoSetup rs;
         SetupGameDo(&rs, track, eve, difficulty);
@@ -180,7 +180,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
             DebugPrint("Enabling Mirror Mode!!");
             rs.opts.flags |= 2;
         }
-        fn_8023B904(&rs, out, skip);
+        RunRaceOrSolo(&rs, out, skip);
         fn_8023B8AC(&rs);
     } while (fn_80204024());
     SetInputChannel(0);
@@ -274,7 +274,7 @@ void StartHeadToHeadMode(void) { LoadRaceModeEves("GameDoHeadToHead", 1); }
 
 void fn_8023BEB8(int track, int eve, RaceStandings* out) { RunSinglePlayerEvent(track, eve, out, 0, 0); }
 
-void fn_8023BEC4(int index, RaceStandings* out) {
+void RunEventByIndex(int index, RaceStandings* out) {
     s32 track = GetEvent(index)->track;
     int eve = -1;
     int i = GetTrack(track)->events;
@@ -297,7 +297,7 @@ void RunEventStart(EventStart* s) { RunSinglePlayerEvent(s->track, s->eve, s->ou
 
 void ValidatePlayerCount(const char* arg) {
     int n = atoi(arg);
-    lbl_8055BB30 = n;
+    gDirectToTrackPlayers = n;
     if (n == 0 || __abs(n) > 4) {
         GamePanic("Can't set %d players.  That's crazy.", n);
     }
@@ -308,10 +308,10 @@ void GameDoEve(int track, int eve) {
     EventInfo* e = FindTrackEvent(track, eve);
     DebugPrint("GameDoEve: eve [%s] contest [%s] at %s", t->title,
                 e->node->GetString("name", GetEventTypeDisplayName(e->type)), t->name);
-    int n = Abs(lbl_8055BB30);
+    int n = Abs(gDirectToTrackPlayers);
     fn_80137C78(n);
     for (int i = 0; i < n; i++) {
-        if (lbl_8055BB30 >= 0) {
+        if (gDirectToTrackPlayers >= 0) {
             SetPlayerController(GetLastKeyChannel(), i);
         } else {
             SetPlayerController(i, i);
@@ -332,7 +332,7 @@ void SetRaceTrackFromEvent(RaceSetup* rs, int track, int eve) {
     } else {
         SafeStrCopy(rs->track, t->name, sizeof(rs->track));
     }
-    fn_8000824C(&rs->opts.event, e->id);
+    SetEventRefFromId(&rs->opts.event, e->id);
 }
 
 }  // extern "C"

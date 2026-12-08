@@ -30,7 +30,7 @@ void RemoveBgObject(BgObject* obj);
 
 extern "C" {
 void fn_802067C8(GameSound* s, void* listeners, s32 n);
-void fn_80206824(GameSound* s, void* listeners, s32 n);
+void UpdateGameSound(GameSound* s, void* listeners, s32 n);
 }
 
 #include "game/listener.h"
@@ -157,7 +157,7 @@ void SoundManager::Process(void) {
     SortClasses();
     Allocate();
     for (i = 0; i < all.count; i++) {
-        fn_80206824(all.first[i], listeners, numListeners);
+        UpdateGameSound(all.first[i], listeners, numListeners);
     }
     CheckPlaying();
     ReapOneShots();

@@ -61,10 +61,10 @@ add_relocations:
   target: PickRandomGarageCar
 - source: .text:0x8024DCA4
   type: ha
-  target: fn_8024EC3C
+  target: ConfirmGarageCar
 - source: .text:0x8024DD14
   type: l
-  target: fn_8024EC3C
+  target: ConfirmGarageCar
 block_relocations:
 # techdemo TechDemoMaster::Draw passes the colour 0x8000FF00 to Glow::Draw (lis/addi); it only looks like
 # fn_8000FDF0+0x110 (found by linkcheck.py, 2026-11-15).

@@ -72,9 +72,9 @@ void FinishVideoFrame(void);
 void GamePanic(const char* fmt, ...);
 void HideWindowGroup(Window* win, int g, f32 t);
 void ShowWindowGroup(Window* win, int g, f32 t);
-int fn_8021885C(Window* win, int g);
+int IsWidgetGroupVisible(Window* win, int g);
 void EnableWidgetGroup(Window* win, int g);
-void fn_80218ADC(Window* win, int g);
+void DisableWidgetGroup(Window* win, int g);
 void fn_80218B88(Window* win, int g, int a, int b);
 void AddWidgetToWindow(Window* w, Widget* widget, int group);
 #ifdef __MWERKS__
@@ -100,7 +100,7 @@ void fn_80216194(void);
 void CloseWindowWidgets(Window* w);
 void fn_80217478(Window* w);
 void PopAnimState(void);
-void fn_80236600(void);
+void PauseGameTime(void);
 double fabs(double x);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
@@ -116,7 +116,7 @@ extern const u32 lbl_8055EF6C = ARGB(0x7F, 0, 0, 0);
 static Window* gOpenWindows[16];
 u8 gWidgetWindowHasResult;   // the active window reported a result
 s32 gWidgetWindowResult;  // that result
-s32 lbl_8055EF78;  // run depth
+s32 gWidgetWindowDepth;  // run depth
 Window* lbl_8055EF7C;
 s32 gPointerX;  // pointer x
 s32 gPointerY;  // pointer y
@@ -187,7 +187,7 @@ void fn_80216194(void) {
     } while (i++ < 3);
 }
 
-void fn_802161CC(int all) {
+void TickOpenWindows(int all) {
     int i;
     for (i = 0; i < 16; i++) {
         if (gOpenWindows[i] && (all || gOpenWindows[i] != gActiveWindow)) {
@@ -270,7 +270,7 @@ void ProcessTouchInput(void) {
 }
 
 void RunWidgetWindowFrame(void) {
-    s32 depth = lbl_8055EF78;
+    s32 depth = gWidgetWindowDepth;
     UpdateUIFrameTime();
     if (lbl_8055EF90) {
         lbl_8055EF90();
@@ -279,11 +279,11 @@ void RunWidgetWindowFrame(void) {
     if (gActiveWindow) {
         UpdateMenuJoyPads();
     }
-    fn_802161CC(0);
+    TickOpenWindows(0);
     if (gActiveWindow) {
         UpdateWindowWidgets(gActiveWindow);
     }
-    if (depth == lbl_8055EF78) {
+    if (depth == gWidgetWindowDepth) {
         if (!gWidgetWindowHasResult) {
             ProcessWidgetWindowUpdate();
         }
@@ -354,11 +354,11 @@ void HideWidgetGroup(Window* w, int g, f32 t) { HideWindowGroup(w, g, t); }
 
 void ShowWidgetGroup(Window* w, int g, f32 t) { ShowWindowGroup(w, g, t); }
 
-int fn_802168D4(Window* w, int g) { return fn_8021885C(w, g); }
+int fn_802168D4(Window* w, int g) { return IsWidgetGroupVisible(w, g); }
 
 void fn_802168D8(Window* w, int g) { EnableWidgetGroup(w, g); }
 
-void fn_802168DC(Window* w, int g) { fn_80218ADC(w, g); }
+void fn_802168DC(Window* w, int g) { DisableWidgetGroup(w, g); }
 
 void fn_802168E0(Window* w, int g, int a, int b) { fn_80218B88(w, g, a, b); }
 
@@ -376,7 +376,7 @@ s32 InitializeWindowFade(Window* w) {
     f32 rateOut;
     s32 b;
     WinFade fade;
-    lbl_8055EF78++;
+    gWidgetWindowDepth++;
     if (fn_8012742C()) {
         return -1;
     }
@@ -468,7 +468,7 @@ s32 InitializeWindowFade(Window* w) {
                 CallWindowFade(gActiveWindow, 3, &fade, tOut);
             }
         }
-        fn_802161CC(1);
+        TickOpenWindows(1);
         ProcessWidgetWindowUpdate();
         if (zero == tOut) {
             break;
@@ -488,7 +488,7 @@ s32 InitializeWindowFade(Window* w) {
     }
     PopAnimState();
     if (!w->noSound) {
-        fn_80236600();
+        PauseGameTime();
     }
     return gWidgetWindowResult;
 }

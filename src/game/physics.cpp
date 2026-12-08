@@ -30,7 +30,7 @@ void fn_801AE5A8(void);
 void fn_801AE5AC(void);
 void InstallPgfxHandler(void);
 void UninstallEventHandler(void);
-void fn_801D0BE4(void);
+void ResetAssocEntries(void);
 void fn_801D0BF4(void);
 s32 AllocateVolumeHandle(const char* name);
 void ClearAudioHandle(s32* h);
@@ -144,7 +144,7 @@ void UpdatePhysicsState(void);
 void fn_80176DE0(void);
 int IsPhysFaderActive(void);
 void fn_80176F24(void);
-void fn_80176FC4(void);
+void FadeAndRestartPhysics(void);
 void SetPhysFaderOpaque(void);
 void FadeToPhysicsRestart(void);
 void FadeOutAndEndRace(void);
@@ -192,7 +192,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     ResetPhysicsFlagsAndState();
     fn_801AE5A8();
     InstallPgfxHandler();
-    fn_801D0BE4();
+    ResetAssocEntries();
     fn_80177790();
 }
 
@@ -268,7 +268,7 @@ void StartPhysicsMode(int mode, const u8* extra) {
     if (flags & 0x1000) {
         fn_80176F24();
     } else if (flags & 0x8000) {
-        fn_80176FC4();
+        FadeAndRestartPhysics();
     } else if (flags & 0x10000) {
         SetPhysFaderOpaque();
         FadeToPhysicsRestart();
@@ -404,7 +404,7 @@ s32* CopySizedBuffer(s32* dst, const s32* src) {
     return dst;
 }
 
-void fn_80176C4C(void) {
+void ApplyNextPhysicsMode(void) {
     if (gNextPhysicsMode.mode != 4) {
         gPhysicsMode = gNextPhysicsMode;
         gNextPhysicsMode.Clear();
@@ -430,7 +430,7 @@ void UpdatePhysicsState(void) {
         RunPhysicsTicks();
         break;
     case 4:
-        fn_80176C4C();
+        ApplyNextPhysicsMode();
         break;
     case 5:
         fn_80179110();
@@ -489,7 +489,7 @@ void ResetPhysicsForMode(void) {
     if (!IsReplayActive()) {
         SetFrameCount(0);
     }
-    fn_80176C4C();
+    ApplyNextPhysicsMode();
 }
 
 void fn_80176F24(void) { ResetPhysicsForMode(); }
@@ -512,7 +512,7 @@ static inline void FadeOut(void (*done)(void)) {
     PausePhysics();
 }
 
-void fn_80176FC4(void) {
+void FadeAndRestartPhysics(void) {
     if (gPhysFader.state == 3) {
         RestartPhysicsAndFadeIn();
     } else {

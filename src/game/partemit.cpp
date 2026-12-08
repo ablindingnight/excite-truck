@@ -280,7 +280,7 @@ void AttachEffectEmitter(const char* name, EmitterObj* obj) {
     }
 }
 
-int fn_8029F510(u8* flag, void* node) {
+int SetNodePresentFlag(u8* flag, void* node) {
     if (node) {
         *flag = 1;
     } else {
@@ -290,7 +290,7 @@ int fn_8029F510(u8* flag, void* node) {
 }
 
 void LoadParticleRef(ParticleRef* p, ValueNode* node) {
-    if (fn_8029F510(&p->enabled, node)) {
+    if (SetNodePresentFlag(&p->enabled, node)) {
         p->sys = LoadParticleSystem(node->GetValue("sys_name"));
         p->rotating = node->GetBool("rotating", 0);
     } else {
@@ -299,7 +299,7 @@ void LoadParticleRef(ParticleRef* p, ValueNode* node) {
 }
 
 void ParseParticleSystemParams(ChunkRef* c, ValueNode* node) {
-    if (fn_8029F510(&c->enabled, node)) {
+    if (SetNodePresentFlag(&c->enabled, node)) {
         c->sys = GetOrCreateChunkSystem(node->GetValue("sys_name"));
         c->upwards = node->GetFloat("upwards", 0.0f);
     } else {

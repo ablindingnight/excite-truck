@@ -773,7 +773,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
 }
 
 void RevertAllStats(StatsModule* m);
-void fn_801CC768(LayoutObj* l, f32 speed);
+void SetGameSoundVolume(LayoutObj* l, f32 speed);
 StatHandler** fn_801CC784(HandlerVec* v);
 
 inline StatsModule::StatsModule(void) {
@@ -793,7 +793,7 @@ inline StatsModule::StatsModule(void) {
     }
     sfx = (LayoutObj*)CreateSound2D("levelup.sfx", 1);
     if (sfx) {
-        fn_801CC768(sfx, 0.5f);
+        SetGameSoundVolume(sfx, 0.5f);
     }
     art = gArtGet("awardsart.art");
     RevertAllStats(this);
@@ -839,7 +839,7 @@ void RevertAllStats(StatsModule* m) {
     }
 }
 
-void fn_801CC768(LayoutObj* l, f32 speed) {
+void SetGameSoundVolume(LayoutObj* l, f32 speed) {
     if (speed != l->speed) {
         l->speed = speed;
         l->dirty = 1;

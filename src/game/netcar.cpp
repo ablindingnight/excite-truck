@@ -362,7 +362,7 @@ void NetCar::Snap(void) {
 }
 #pragma pop
 
-extern "C" f32 fn_801A70EC(TQuat* out, const Packet* a, const Packet* b, s32 frame) {
+extern "C" f32 InterpolatePacketRotation(TQuat* out, const Packet* a, const Packet* b, s32 frame) {
     f32 d = fn_801A63C4(b->frame, a->frame);
     f32 k = fn_801A63C4(frame, a->frame) / d;
     QuatSlerp(out, (const TQuat*)&a->pose.rot, (const TQuat*)&b->pose.rot, k);
@@ -401,8 +401,8 @@ void NetCar::Rotate(Blend* b) {
     TQuat cur;
     f32 tr;
     f32 k;
-    fn_801A70EC(&q1, &ptab[1], &ptab[0], now);
-    fn_801A70EC(&q2, &ptab[2], &ptab[1], now);
+    InterpolatePacketRotation(&q1, &ptab[1], &ptab[0], now);
+    InterpolatePacketRotation(&q2, &ptab[2], &ptab[1], now);
     QuatSlerp(&q, &q2, &q1, t);
     k = b->k;
     t += dt;

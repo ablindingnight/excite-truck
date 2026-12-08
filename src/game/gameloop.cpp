@@ -48,7 +48,7 @@ int HandleTuneInput(u32);
 int GetLastKeyChannel(void);
 void fn_80129374(int i, int x);
 int fn_80204024(void);
-void fn_801E7C1C(RaceSetup* rs);
+void BeginWorld(RaceSetup* rs);
 void SetWorldCallback(void (*fn)(void), const char* name);
 void ClearWorldCallback(void (*fn)(void));
 void WaitForResourceSet(const char* name);
@@ -90,7 +90,7 @@ void BeginRenderFrame(void);
 int IsPopupActive(void);
 void DrawWorld(int a, void (*draw)(void));
 void HandleWhiteoutEffect(void);
-void fn_802C9A70(int unk);
+void DrawLetterboxBars(int unk);
 int GetWorldFadeAlpha(void);
 void FillScreen(u32 color);
 void FinishRenderFrame(void);
@@ -105,7 +105,7 @@ int fn_80265D6C(void);
 void fn_80265D54(int unk);
 void fn_80265D50(void);
 void DisableHumanAwards(void);
-void fn_80210950(int (*fn)(int), int unk);
+void SetTrackMusicCallbacks(int (*fn)(int), int unk);
 int FindDriverIndex(int pad);
 int HandlePopupInput(int key);
 int IsPhysicsPaused(void);
@@ -151,22 +151,22 @@ void ResetTevAlpha(void);
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {
 void fn_8000AB44(RaceSetup* rs);
-void fn_800070DC(void);
+void ResetRaceOverlays(void);
 int fn_800075A0(int player);
 int SendOverlayKey(int player, u32 type, int key);
-void fn_80006D9C(void);
-void fn_80006E54(void);
+void InitRaceOverlays(void);
+void ShutdownRaceOverlays(void);
 void InitEscapeMenu(void);
 void FreeEscapeMenu(void);
 void OpenEscapeMenu(int (*callback)(int), void (*draw)(void), int item);
-void fn_8000D048(int (*callback)(int), void (*draw)(void), int item);
+void ShowMissingControllerMenu(int (*callback)(int), void (*draw)(void), int item);
 int IsEscapeMenuActive(void);
-int fn_8000D764(void);
-int fn_800074C4(void);
-int fn_8000749C(void);
+int CheckForMissingController(void);
+int IsRetryChosen(void);
+int IsReplayChosen(void);
 void fn_80009C80(void);
-int fn_80009C8C(void);
-int fn_80009CB8(void);
+int TakeRestartRequest(void);
+int TakeReplayRequest(void);
 }
 
 void fn_8013A1F4(void);
@@ -191,7 +191,7 @@ void fn_80204004(void);
 void fn_80203FFC(void);
 void fn_80204000(void);
 void DrawInterludeEditor(void);
-int fn_801CB114(int key);
+int HandleInterludeKey(int key);
 void MasterModuleInit(void);
 int MasterModuleKey(int key);
 void fn_801B89B4(void);
@@ -202,7 +202,7 @@ int HandleArtTimingKey(int key);
 void fn_80265D94(void);
 void DrawVolumeDash(void);
 int HandleVolumeDashKey(int key);
-void fn_8020DABC(void);
+void UpdateVolumeDash(void);
 void OpenVolumeDash(void);
 void CloseVolumeDash(void);
 void fn_80204A50(void);
@@ -222,17 +222,17 @@ void fn_80148228(void);
 void fn_8014822C(void);
 void DrawTrackMusicMenu(void);
 int HandleTrackMusicKey(int key);
-void fn_802112AC(void);
-void fn_802113D8(void);
-void fn_802114C4(void);
+void UpdateTrackMusicMenu(void);
+void OpenTrackMusicMenu(void);
+void CloseTrackMusicMenu(void);
 }
 
-void fn_80007238(void);
+void DrawRaceOverlay(void);
 int fn_800074EC(int key);
 void fn_80007498(void);
-void fn_8000D070(void);
+void EnterEscapeMenu(void);
 void LeaveEscapeMenu(void);
-void fn_8000D19C(void);
+void UpdateMissingController(void);
 void DrawEscapeMenu(void);
 int HandleEscapeMenuKey(int key);
 int IsLoadingDone(void);
@@ -249,15 +249,15 @@ int fn_8000AC9C(int key);
 void fn_8000ACA4(void);
 void fn_8000ACA8(void);
 void fn_8000ACAC(void);
-void fn_8000ACB0(void);
-int fn_8000ACDC(int key);
+void DrawTuneMode(void);
+int HandleTuneModeKey(int key);
 void fn_8000AD20(void);
 int fn_8000AD24(int key);
 void DrawDemoText(void);
 
 GameModeEntry gGameModeTable[25] = {
-    {fn_80007238, fn_800074EC, NULL, NULL, NULL},
-    {DrawEscapeMenu, HandleEscapeMenuKey, fn_8000D19C, fn_8000D070, LeaveEscapeMenu},
+    {DrawRaceOverlay, fn_800074EC, NULL, NULL, NULL},
+    {DrawEscapeMenu, HandleEscapeMenuKey, UpdateMissingController, EnterEscapeMenu, LeaveEscapeMenu},
     {fn_8013A1F4, fn_8013A1F8, NULL, NULL, NULL},
     {fn_801AE5A4, fn_801AE59C, NULL, NULL, NULL},
     {DrawLodDebugInfo, HandleDebugInput, NULL, NULL, NULL},
@@ -270,17 +270,17 @@ GameModeEntry gGameModeTable[25] = {
     {fn_80296070, fn_80296068, NULL, NULL, NULL},
     {DrawDemoText, NULL, NULL, NULL, NULL},
     {fn_80204008, fn_8020400C, fn_80204004, fn_80203FFC, fn_80204000},
-    {DrawInterludeEditor, fn_801CB114, NULL, NULL, NULL},
+    {DrawInterludeEditor, HandleInterludeKey, NULL, NULL, NULL},
     {MasterModuleInit, MasterModuleKey, fn_801B89B4, fn_801B898C, fn_801B89A0},
     {DrawArtAnimViewer, HandleArtTimingKey, NULL, NULL, NULL},
     {fn_80265D94, NULL, NULL, NULL, NULL},
-    {DrawVolumeDash, HandleVolumeDashKey, fn_8020DABC, OpenVolumeDash, CloseVolumeDash},
-    {fn_8000ACB0, fn_8000ACDC, NULL, fn_80204A50, NULL},
+    {DrawVolumeDash, HandleVolumeDashKey, UpdateVolumeDash, OpenVolumeDash, CloseVolumeDash},
+    {DrawTuneMode, HandleTuneModeKey, NULL, fn_80204A50, NULL},
     {UpdateTweakDisplay, HandleGarageInput, NULL, ResetTweakFadeTimer, fn_801DE150},
     {UpdateGameModeDisplay, HandleDebugDashInput, UpdateTedash, EnterTedash, LeaveTedash},
     {fn_80148218, fn_8014821C, fn_80148224, fn_80148228, fn_8014822C},
     {fn_8000AC98, fn_8000AC9C, fn_8000ACA4, fn_8000ACA8, fn_8000ACAC},
-    {DrawTrackMusicMenu, HandleTrackMusicKey, fn_802112AC, fn_802113D8, fn_802114C4},
+    {DrawTrackMusicMenu, HandleTrackMusicKey, UpdateTrackMusicMenu, OpenTrackMusicMenu, CloseTrackMusicMenu},
 };
 
 // Not referenced in the final game; kept for their strings.
@@ -306,9 +306,9 @@ u8 lbl_8055D3D5;
 s32 gLastInputTime;        // last input time
 s32 gGameModeIndex;        // last mode
 s32 gRacingCameraCount;        // camera count
-s32 lbl_8055D3E4;        // mode owner pad
+s32 gModeOwnerPad;        // mode owner pad
 s32 gConsecutiveRaces;        // consecutive races
-u8 lbl_8055D3EC;
+u8 gVolumeDashFromEscape;
 u8 lbl_8055D3ED;
 
 void fn_8000AC98(void) {}
@@ -321,13 +321,13 @@ void fn_8000ACA8(void) {}
 
 void fn_8000ACAC(void) {}
 
-void fn_8000ACB0(void) {
+void DrawTuneMode(void) {
     if (!UpdateTuneDashboard()) {
-        fn_80007238();
+        DrawRaceOverlay();
     }
 }
 
-int fn_8000ACDC(int key) {
+int HandleTuneModeKey(int key) {
     if (HandleTuneInput(key)) {
         return 1;
     }
@@ -368,7 +368,7 @@ void SetGameMode(int mode) {
     if ((gCurrentGameMode = &gGameModeTable[mode]) && gCurrentGameMode->enter) {
         gCurrentGameMode->enter();
     }
-    lbl_8055D3E4 = GetLastKeyChannel();
+    gModeOwnerPad = GetLastKeyChannel();
 }
 
 void fn_8000AE78(int x) {
@@ -377,7 +377,7 @@ void fn_8000AE78(int x) {
     }
 }
 
-void fn_8000AEC4(void) { fn_800070DC(); }
+void fn_8000AEC4(void) { ResetRaceOverlays(); }
 
 int IsRacingCamera(s32 cam) {
     for (int i = 0; i < gRacingCameraCount; i++) {
@@ -388,7 +388,7 @@ int IsRacingCamera(s32 cam) {
     return 0;
 }
 
-void fn_8000AF04(u32 flags) {
+void InitRacingCameras(u32 flags) {
     racing_camera_tab[0] = 4;
     gRacingCameraCount = 1;
 }
@@ -403,7 +403,7 @@ void gameloop_begin(RaceSetup* rs) {
     gConsecutiveRaces = 0;
     int intro = fn_80204024();
     gGameModeIndex = 0;
-    fn_801E7C1C(rs);
+    BeginWorld(rs);
     SetWorldCallback(fn_8000AEC4, "gameloop");
     WaitForResourceSet("overlays.res");
     ((void (*)(void))fn_8000AB44)();  // retail passes no argument (r3 is left over)
@@ -411,13 +411,13 @@ void gameloop_begin(RaceSetup* rs) {
     fn_801CB808();
     LoadTutorialAssets();
     LoadCarTexture();
-    fn_80006D9C();
+    InitRaceOverlays();
     InitEscapeMenu();
     InitVolumeDash();
     InitTrackMusicDash();
     LoadTedashValues();
     ResumePhysics();
-    fn_8000AF04(rs->opts.type);
+    InitRacingCameras(rs->opts.type);
     for (i = 0; i < 4; i++) {
         c = &gRacingCams[i];
         memset(c, 0, sizeof(*c));
@@ -444,7 +444,7 @@ void gameloop_begin(RaceSetup* rs) {
     SetScanlineEffect(0);
 }
 
-void fn_8000B09C(RaceSetup* rs) {
+void gameloop_end(RaceSetup* rs) {
     int i;
     fn_80127954();
     MemAllowWhenDisabled();
@@ -456,7 +456,7 @@ void fn_8000B09C(RaceSetup* rs) {
     FreeTrackMusicDash();
     FreeVolumeDash();
     FreeEscapeMenu();
-    fn_80006E54();
+    ShutdownRaceOverlays();
     ForgetSplitScreenCarTexture();
     UnloadTutorialAssets();
     ClearAwardDisplay();
@@ -487,7 +487,7 @@ void gameloop_postrace(RaceStandings* res) {
 /* Helper name unproven: unused, so MWCC drops the function but keeps its string in .data */
 static const char* InterludeKey(void) { return "interlude_disabled"; }
 
-void fn_8000B210(void) {
+void DrawActiveGameMode(void) {
     if (gCurrentGameMode->draw) {
         if (fn_8000AD2C()) {
             int saved = fn_80231504(0);
@@ -499,16 +499,16 @@ void fn_8000B210(void) {
     }
 }
 
-void fn_8000B288(void) {
-    fn_8000B210();
+void DrawGameModeAndPopup(void) {
+    DrawActiveGameMode();
     HandlePopupDisplay();
 }
 
-void fn_8000B2AC(void) {
+void DrawRaceFrame(void) {
     BeginRenderFrame();
-    DrawWorld(1, IsPopupActive() ? fn_8000B288 : fn_8000B210);
+    DrawWorld(1, IsPopupActive() ? DrawGameModeAndPopup : DrawActiveGameMode);
     HandleWhiteoutEffect();
-    fn_802C9A70(0);
+    DrawLetterboxBars(0);
     if (GetWorldFadeAlpha() && IsLoadingDone()) {
         FillScreen(GetWorldFadeAlpha() << 24);
     }
@@ -532,15 +532,15 @@ void DrawGameMode(void) {
     }
 }
 
-int fn_8000B5A8(int choice, int key);
+int HandleVolumeDashChoice(int choice, int key);
 
-void fn_8000B3DC(u8 replay) {
-    lbl_8055D3EC = replay;
+void EnterVolumeDash(u8 replay) {
+    gVolumeDashFromEscape = replay;
     SetGameMode(0x12);
-    SetVolumeDashCallbacks(fn_8000B5A8, lbl_8055D3EC ? DrawGameMode : NULL);
+    SetVolumeDashCallbacks(HandleVolumeDashChoice, gVolumeDashFromEscape ? DrawGameMode : NULL);
 }
 
-int fn_8000B42C(int choice) {
+int HandleEscapeMenuChoice(int choice) {
     int resume = 1;
     if (!fn_8016212C(choice)) {
         switch (choice) {
@@ -569,7 +569,7 @@ int fn_8000B42C(int choice) {
             break;
         case 2:
             resume = 0;
-            fn_8000B3DC(1);
+            EnterVolumeDash(1);
             break;
         }
     }
@@ -579,34 +579,34 @@ int fn_8000B42C(int choice) {
     return 1;
 }
 
-int fn_8000B53C(int choice) {
+int HandleTrackMusicChoice(int choice) {
     SetGameMode(0x12);
-    SetVolumeDashCallbacks(fn_8000B5A8, lbl_8055D3EC ? DrawGameMode : NULL);
+    SetVolumeDashCallbacks(HandleVolumeDashChoice, gVolumeDashFromEscape ? DrawGameMode : NULL);
     if (choice == 1) {
         return 1;
     }
     return 0;
 }
 
-int fn_8000B5A8(int choice, int key) {
+int HandleVolumeDashChoice(int choice, int key) {
     if (choice == 2 && (key == 'X' || key == '\r')) {
         SetGameMode(0x18);
-        fn_80210950(fn_8000B53C, 0);
+        SetTrackMusicCallbacks(HandleTrackMusicChoice, 0);
         return 1;
     }
-    if (lbl_8055D3EC) {
+    if (gVolumeDashFromEscape) {
         SetGameMode(1);
-        OpenEscapeMenu(fn_8000B42C, DrawGameMode, 2);
+        OpenEscapeMenu(HandleEscapeMenuChoice, DrawGameMode, 2);
     } else {
         SetGameMode(gGameModeIndex);
     }
     return choice == 5;
 }
 
-int fn_8000BD9C(int player, int key, s32* cam);
+int HandleCameraKey(int player, int key, s32* cam);
 int fn_8000BF10(int key, s32* cam);
 
-void fn_8000B64C(int key, int pad) {
+void HandleGameKey(int key, int pad) {
     int player = FindDriverIndex(pad);
     if (player < 0) {
         return;
@@ -614,7 +614,7 @@ void fn_8000B64C(int key, int pad) {
     if (HandlePopupInput(key)) {
         return;
     }
-    if (fn_8000AD84() && pad != lbl_8055D3E4) {
+    if (fn_8000AD84() && pad != gModeOwnerPad) {
         return;
     }
     if (gCurrentGameMode->handleKey && gCurrentGameMode->handleKey(key)) {
@@ -629,7 +629,7 @@ void fn_8000B64C(int key, int pad) {
         break;
     case 0x1B:
         if (!IsEscapeMenuActive() && !GetWorldFadeAlpha() && fn_800075A0(player)) {
-            OpenEscapeMenu(fn_8000B42C, DrawGameMode, 0);
+            OpenEscapeMenu(HandleEscapeMenuChoice, DrawGameMode, 0);
             SetGameMode(1);
         }
         break;
@@ -682,7 +682,7 @@ void fn_8000B838(void) {
                 break;
             case 0:
                 if (GetCarInfo(GetViewTargetCar(i))->params.state != 3) {
-                    fn_8000BD9C(i, 0, &c->cam);
+                    HandleCameraKey(i, 0, &c->cam);
                 }
                 break;
             default:
@@ -709,11 +709,11 @@ void fn_8000B950(void) {
     }
     if (!IsHomeButtonActive() && !IsPopupActive() && !IsLoadingActive() && TutorialAllowsPause() && !GetWorldFadeAlpha() &&
         gCurrentGameMode == gGameModeTable) {
-        int m = fn_8000D764();
+        int m = CheckForMissingController();
         if (m != -1) {
-            fn_8000D048(fn_8000B42C, DrawGameMode, 0);
+            ShowMissingControllerMenu(HandleEscapeMenuChoice, DrawGameMode, 0);
             SetGameMode(1);
-            lbl_8055D3E4 = m;
+            gModeOwnerPad = m;
         }
     }
     SetInputChannel(-1);
@@ -729,7 +729,7 @@ void fn_8000B950(void) {
                 !IsVolumeDashOpen() && !GetWorldFadeAlpha()) {
                 StartPhysicsMode(2, 0);
             } else {
-                fn_8000B64C((u16)key, GetLastKeyChannel());
+                HandleGameKey((u16)key, GetLastKeyChannel());
             }
         }
     }
@@ -805,7 +805,7 @@ void fn_8000BD64(void) {
 
 void fn_8000BD98(int frames) {}
 
-int fn_8000BD9C(int player, int key, s32* cam) {
+int HandleCameraKey(int player, int key, s32* cam) {
     int n;
     int found;
     switch (key) {
@@ -854,9 +854,9 @@ int fn_8000BD9C(int player, int key, s32* cam) {
     return 0;
 }
 
-int fn_8000BF10(int key, s32* cam) { return fn_8000BD9C(0, key, cam); }
+int fn_8000BF10(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
-void fn_8000BF20(RaceSetup* rs, GameListener* listener) {
+void RunRace(RaceSetup* rs, GameListener* listener) {
     int intro = fn_80204024();
     RaceStandings result;
 
@@ -879,7 +879,7 @@ void fn_8000BF20(RaceSetup* rs, GameListener* listener) {
             while (gRaceRunning) {
                 game_loop();
                 if (gRaceRunning) {
-                    fn_8000B2AC();
+                    DrawRaceFrame();
                 }
                 frames++;
                 if (maxFrames && frames >= maxFrames) {
@@ -898,20 +898,20 @@ void fn_8000BF20(RaceSetup* rs, GameListener* listener) {
             } else {
                 AchievementsClearRace();
             }
-        } while (fn_800074C4());
-        if (fn_8000749C()) {
+        } while (IsRetryChosen());
+        if (IsReplayChosen()) {
             MemAllowWhenDisabled();
             do {
                 fn_80009C80();
-            } while (fn_80009CB8());
+            } while (TakeReplayRequest());
             MemForbidWhenDisabled();
         }
         StartPhysicsMode(0x1200, 0);
-    } while (fn_80009C8C());
+    } while (TakeRestartRequest());
     if (listener) {
         listener->Finish();
     }
-    fn_8000B09C(rs);
+    gameloop_end(rs);
 }
 
 void fn_8000C0E8(RaceSetup* rs) {
@@ -925,7 +925,7 @@ void fn_8000C0E8(RaceSetup* rs) {
             copy.cars.defs[0] = rs->cars.defs[i];
         }
     }
-    fn_8000BF20((RaceSetup*)&copy, NULL);
+    RunRace((RaceSetup*)&copy, NULL);
 }
 
 void DrawDemoText(void) {
@@ -961,7 +961,7 @@ const char* fn_8000C69C(void) {
     return "Unknown";
 }
 
-void fn_8000C6E4(void) {
+void NextEditMode(void) {
     switch (gGameModeIndex) {
     case 0:
         gGameModeIndex = 0x14;
@@ -976,7 +976,7 @@ void fn_8000C6E4(void) {
     }
 }
 
-void fn_8000C730(void) {
+void PrevEditMode(void) {
     switch (gGameModeIndex) {
     case 0:
         gGameModeIndex = 0x13;

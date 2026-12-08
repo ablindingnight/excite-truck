@@ -59,9 +59,9 @@ struct SkyMtx {
 };
 
 ModuleTag lbl_8055FB08;
-extern const f32 lbl_8055FB10 = DegToRad(45.0f);  // minimum sun elevation
-s32 lbl_8055FB14;                    // current sky instance
-s32 lbl_8055FB18;                    // loaded sky instance
+extern const f32 kMinSunElevation = DegToRad(45.0f);  // minimum sun elevation
+s32 gCurrentSkyModel;                    // current sky instance
+s32 gLoadedSkyModel;                    // loaded sky instance
 ValVec3 gSkySunPosition;                // sun position
 
 extern "C" {
@@ -70,20 +70,20 @@ extern "C" {
 void ClampSunElevation(ValVec3* d) {
     f32 h = sqrt(Sq(d->x) + Sq(d->z));
     f32 up = -d->y;
-    if ((f32)atan(up / h) < lbl_8055FB10) {
+    if ((f32)atan(up / h) < kMinSunElevation) {
         DebugPrint("sky: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(up / h) / 3.1415927f,
-                    180.0f * lbl_8055FB10 / 3.1415927f);
-        d->x = d->x * ((f32)cos(lbl_8055FB10) / h);
-        d->y = -(f32)sin(lbl_8055FB10);
-        d->z = d->z * ((f32)cos(lbl_8055FB10) / h);
+                    180.0f * kMinSunElevation / 3.1415927f);
+        d->x = d->x * ((f32)cos(kMinSunElevation) / h);
+        d->y = -(f32)sin(kMinSunElevation);
+        d->z = d->z * ((f32)cos(kMinSunElevation) / h);
     }
 }
 
 void SetCurrentSky(s32 inst) {
-    if (lbl_8055FB14 != inst) {
+    if (gCurrentSkyModel != inst) {
         SkyObj* sun;
         ValVec3 dir;
-        lbl_8055FB14 = inst;
+        gCurrentSkyModel = inst;
         sun = 0;
         if (inst != -1 && FindJointMatrixByName(inst, "sun", &sun)) {
             gSkySunPosition.x = sun->pos.x;
@@ -102,13 +102,13 @@ void SetCurrentSky(s32 inst) {
 }
 
 void LoadSkyModel(void) {
-    lbl_8055FB18 = -1;
+    gLoadedSkyModel = -1;
     if (ResourceExists("sky.mod")) {
         const char* name = "sky.mod";
         void* model = fn_802B2C34(LoadModelInfo, name);
-        lbl_8055FB18 = model ? GetOrCreateModelInstance(name, model, 0, 0) : -1;
+        gLoadedSkyModel = model ? GetOrCreateModelInstance(name, model, 0, 0) : -1;
     }
-    SetCurrentSky(lbl_8055FB18);
+    SetCurrentSky(gLoadedSkyModel);
 }
 
 void UnloadModelInstance(s32* inst) {
@@ -118,24 +118,24 @@ void UnloadModelInstance(s32* inst) {
     }
 }
 
-void fn_802C1018(void) { UnloadModelInstance(&lbl_8055FB18); }
+void fn_802C1018(void) { UnloadModelInstance(&gLoadedSkyModel); }
 
 // Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
 void DrawSky(void) {
-    if (lbl_8055FB14 != -1) {
+    if (gCurrentSkyModel != -1) {
         SkyMtx m;
         SkyCam* cam = GetCameraMatrix();
         m.origin.x = cam->pos.x;
         m.origin.y = cam->pos.y;
         m.origin.z = cam->pos.z;
-        DrawWholeModel(lbl_8055FB14, (ValMatrix*)&m);
+        DrawWholeModel(gCurrentSkyModel, (ValMatrix*)&m);
     }
     ProcessScreenEffects();
     SetSunFlareDirection(&gSkySunPosition);
 }
 
 void InitSky(void) {
-    lbl_8055FB14 = -1;
+    gCurrentSkyModel = -1;
     LoadSkyModel();
 }
 
@@ -145,7 +145,7 @@ void fn_802C10C8(void) { DrawSky(); }
 
 void fn_802C10CC(s32 inst) {
     if (inst == -1) {
-        SetCurrentSky(lbl_8055FB18);
+        SetCurrentSky(gLoadedSkyModel);
     } else {
         SetCurrentSky(inst);
     }

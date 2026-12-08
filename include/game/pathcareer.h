@@ -272,7 +272,7 @@ void UnloadPath(Path* p);
 void InitializeCareerEvents(void);
 void UnloadAllSlotPaths(void);
 Path* GetCareerPath(int i);
-int fn_8027B94C(int i);
+int IsCareerPathDone(int i);
 int IsEventPathDone(IPath* p);
 void fn_8027BCC0(int difficulty, s32* total, s32* max);
 void fn_8027BCC8(int difficulty, s32* total, s32* max);

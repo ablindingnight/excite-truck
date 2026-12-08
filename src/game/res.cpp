@@ -40,7 +40,7 @@ void SetMemAlignment(s32 align);
 void* MemAllocType2(const char* name, u32 size);  // MemAlloc
 void MemFreeType2(void* p);                      // MemFree
 void fn_80127464(void);
-void fn_8012748C(int code);
+void ExitWithCallbacks(int code);
 u32 GetMilliseconds(void);       // time (ms)
 void BusyWaitMilliseconds(int ms);    // sleep
 }
@@ -847,7 +847,7 @@ ResourceSet* get_resource_set(const char* name, ResourceSet** list) {
         }
         if (!set) {
             DebugPrint("Can't load resource set \"%s\"", name);
-            fn_8012748C(2);
+            ExitWithCallbacks(2);
         }
     } else {
         set->refs++;
@@ -878,7 +878,7 @@ void LoadResourceSetNow(const char* name) {
 void fn_8012BF24(const char* name) { ReleaseResourceSet(name); }
 
 
-void fn_8012BF28(void) {
+void ReloadTocLibrary(void) {
     if (gTocLibrary) {
         gTocLibrary->Reload();
     }
@@ -940,7 +940,7 @@ void ResourceEnd(void) {
     }
 }
 
-const char* fn_8012C58C(void* data) {
+const char* GetResourceName(void* data) {
     const char* name = "res:unknown";
     if (data && ((u32*)data)[-1] == 'MGI!') {
         name = ((ResEntry**)data)[-2]->name;
@@ -1792,7 +1792,7 @@ struct StreamBuf {
     s32 pos;              // offset 0x28
 };
 
-extern "C" void fn_8012EE80(StreamBuf* b);
+extern "C" void UpdateStreamBuf(StreamBuf* b);
 
 extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
     StreamBuf* b = (StreamBuf*)operator new(sizeof(StreamBuf), "resbuf");
@@ -1826,7 +1826,7 @@ extern "C" void FreeResourceStreamBuf(StreamBuf* b) {
     operator delete(b);
 }
 
-extern "C" int fn_8012EDA8(StreamBuf* b, const char* name, u32 type, u32* info) {
+extern "C" int OpenStreamBuf(StreamBuf* b, const char* name, u32 type, u32* info) {
     StreamSlot* s;
     StreamSlot* slots = b->slots;
     int j;
@@ -1847,13 +1847,13 @@ extern "C" int fn_8012EDA8(StreamBuf* b, const char* name, u32 type, u32* info) 
         }
         b->total = slots->res->Span();
     }
-    fn_8012EE80(b);
+    UpdateStreamBuf(b);
     return 1;
 }
 
 extern "C" s32 fn_8012EE78(StreamBuf* b) { return b->pos; }
 
-extern "C" void fn_8012EE80(StreamBuf* b) {
+extern "C" void UpdateStreamBuf(StreamBuf* b) {
     StreamSlot* s;
     const struct {
         StreamSlot* first;
@@ -1893,7 +1893,7 @@ extern "C" void fn_8012EE80(StreamBuf* b) {
     }
 }
 
-extern "C" int fn_8012EFB0(StreamBuf* b, void* dst, s32 n) {
+extern "C" int ReadStreamBuf(StreamBuf* b, void* dst, s32 n) {
     int i;
     if (b->pos + n >= b->total) {
         return 0;

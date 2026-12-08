@@ -139,14 +139,14 @@ static u8 gMp3Thread[0x328];   // OSThread
 static u8 gMp3Id3Tag[0x80];    // ID3v1 tag
 
 ModuleTag lbl_80560058;
-u8 lbl_80560060;  // reader in use
-volatile u8 lbl_80560061;  // SD inserted
-volatile u8 lbl_80560062;  // thread running
-volatile u8 lbl_80560063;  // thread finished
-Signal lbl_80560068;  // SD changed
-Signal lbl_80560070;  // track list changed
+u8 gSdReaderInUse;  // reader in use
+volatile u8 gSdInserted;  // SD inserted
+volatile u8 gMp3ThreadRunning;  // thread running
+volatile u8 gMp3ThreadFinished;  // thread finished
+Signal gSdChangedSignal;  // SD changed
+Signal gMp3TracksChangedSignal;  // track list changed
 s32 gRequestedMp3Track;     // track requested
-s32 lbl_8056007C;     // scanned track count
+s32 gScannedTrackCount;     // scanned track count
 s32 gMp3TrackCount;     // track count
 void* gMp3Streams[2];  // streams
 void* gMp3Voices[2];  // voices
@@ -158,13 +158,13 @@ u8* gMp3Buffer;       // MP3 read buffer
 s32 gMp3BufferSize;       // MP3 read buffer size
 volatile s32 gMp3ReadPositions[2];  // read positions
 volatile s32 gMp3WritePosition;  // write position
-s32 lbl_805600BC;       // bytes buffered
+s32 gMp3BytesBuffered;       // bytes buffered
 volatile s32 gMp3Underruns[2];  // underruns
 u8 gMp3AbortRequested;        // abort requested
-volatile u8 lbl_805600C9;  // fading out; shared by MP3 thread and HandleAudioSync
-s32 lbl_805600CC;       // fade start
+volatile u8 gMp3FadingOut;  // fading out; shared by MP3 thread and HandleAudioSync
+s32 gMp3FadeStart;       // fade start
 volatile u8 gMp3Enabled;  // enabled
-volatile u8 lbl_805600D1;  // restart
+volatile u8 gMp3RestartRequested;  // restart
 
 namespace {
 
@@ -176,10 +176,10 @@ struct __declspec(novtable) Mp3Reader {
     virtual int Size(void) = 0;
     virtual int Read(void* buf, int n) = 0;
     static void* operator new(size_t size) {
-        lbl_80560060 = 1;
+        gSdReaderInUse = 1;
         return lbl_80507600;
     }
-    static void operator delete(void* p) { lbl_80560060 = 0; }
+    static void operator delete(void* p) { gSdReaderInUse = 0; }
 };
 
 struct MemReader : Mp3Reader {
@@ -260,11 +260,11 @@ extern "C" {
 
 void DeleteMp3Reader(Mp3Reader* r) { delete r; }
 
-volatile s32 lbl_8055D25C = -1;  // decoded sample rate
-volatile s32 lbl_8055D260 = -1;  // rate the voices play at
-volatile s32 lbl_8055D264 = -1;  // rate wanted
-volatile s32 lbl_8055D268 = 2;   // decoded channels
-volatile s32 lbl_8055D26C = 2;   // channels in the PCM ring
+volatile s32 gMp3SampleRate = -1;  // decoded sample rate
+volatile s32 gMp3PlayRate = -1;  // rate the voices play at
+volatile s32 gMp3WantedRate = -1;  // rate wanted
+volatile s32 gMp3Channels = 2;   // decoded channels
+volatile s32 gMp3RingChannels = 2;   // channels in the PCM ring
 f32 gMp3Volume = 1.0f;
 
 const char* gMp3FolderName = "EXCITE TRUCK";
@@ -295,14 +295,14 @@ const char* GetErrorString(int err) {
 
 void ReportSdCardInsertion(int drive) {
     OSReport(" mp3: SD card inserted (%c)\n", drive);
-    lbl_80560061 = 1;
-    lbl_80560068.Raise();
+    gSdInserted = 1;
+    gSdChangedSignal.Raise();
 }
 
 void ReportSdCardRemoval(int drive) {
     OSReport(" mp3: SD card removed (%c)\n", drive);
-    lbl_80560061 = 0;
-    lbl_80560068.Raise();
+    gSdInserted = 0;
+    gSdChangedSignal.Raise();
 }
 
 void InitializeDriveCache(void) {
@@ -322,7 +322,7 @@ void InitializeDriveCache(void) {
     if (VFAttachDrive(0, 0, 0, &lbl_805076B8)) {
         GamePanic("FAAttach fails");
     }
-    lbl_80560061 = (lbl_805076B8.flags >> 4) & 1;
+    gSdInserted = (lbl_805076B8.flags >> 4) & 1;
 }
 
 void HandleDriveRemovalErrors(void) {
@@ -361,8 +361,8 @@ void HandleAudioSync(void) {
         channelDrift = 0;
     }
     if (OSTryLockMutex((OSMutex*)gMp3Mutex)) {
-        if (lbl_80560070.Poll()) {
-            gMp3TrackCount = lbl_8056007C;
+        if (gMp3TracksChangedSignal.Poll()) {
+            gMp3TrackCount = gScannedTrackCount;
             for (int i = 0; i < gMp3TrackCount; i++) {
                 gMp3Tracks[i] = gMp3ScannedTracks[i];
             }
@@ -373,7 +373,7 @@ void HandleAudioSync(void) {
         }
         OSUnlockMutex((OSMutex*)gMp3Mutex);
     }
-    if ((lbl_805600D1 || lbl_8055D264 != lbl_8055D260) && (lbl_805600BC >= 0x23FE0 || !lbl_805600D1)) {
+    if ((gMp3RestartRequested || gMp3WantedRate != gMp3PlayRate) && (gMp3BytesBuffered >= 0x23FE0 || !gMp3RestartRequested)) {
         DebugPrint("mp3: starting at W%d (R%d, R%d)", gMp3WritePosition, gMp3ReadPositions[0], gMp3ReadPositions[1]);
         if (gMp3ReadPositions[0] != gMp3ReadPositions[1]) {
             DebugPrint("mp3: ==== TWO TRACKS OUT OF SYNC! =====");
@@ -384,20 +384,20 @@ void HandleAudioSync(void) {
                 channelDrift = 1;
             }
         }
-        lbl_805600D1 = 0;
+        gMp3RestartRequested = 0;
         for (int i = 0; i < 2; i++) {
-            SetSpuVoicePitch(gMp3Voices[i], (f32)lbl_8055D264 / 44100.0f);
+            SetSpuVoicePitch(gMp3Voices[i], (f32)gMp3WantedRate / 44100.0f);
         }
-        lbl_8055D260 = lbl_8055D264;
+        gMp3PlayRate = gMp3WantedRate;
     }
     f32 fade;
-    if (lbl_805600C9) {
-        fade = LerpRange(0.0f, 0.25f, 1.0f, 0.0f, 0.001f * (f32)(GetMilliseconds() - lbl_805600CC));
+    if (gMp3FadingOut) {
+        fade = LerpRange(0.0f, 0.25f, 1.0f, 0.0f, 0.001f * (f32)(GetMilliseconds() - gMp3FadeStart));
     } else {
         fade = 1.0f;
     }
     for (int i = 0; i < 2; i++) {
-        SetSpuVoiceVolume(gMp3Voices[i], (gMp3Enabled && !lbl_805600D1) ? gMp3Volume * fade : 0.0f);
+        SetSpuVoiceVolume(gMp3Voices[i], (gMp3Enabled && !gMp3RestartRequested) ? gMp3Volume * fade : 0.0f);
         SetSpuVoiceDepth(gMp3Voices[i], 0.4f);
     }
 }
@@ -416,7 +416,7 @@ int LoadMp3TrackList(const char* dir, int depth) {
     if (r == 0) {
         shortName = fd.shortName;
         do {
-            if (lbl_8056007C < 100) {
+            if (gScannedTrackCount < 100) {
                 name = fd.shortName;
                 if (fd.longName[0]) {
                     name = fd.longName;
@@ -431,14 +431,14 @@ int LoadMp3TrackList(const char* dir, int depth) {
                         }
                     }
                 } else if ((ext = strrchr(name, '.')) != 0 && !strcasecmp(ext, ".mp3")) {
-                    t = &gMp3ScannedTracks[lbl_8056007C];
+                    t = &gMp3ScannedTracks[gScannedTrackCount];
                     if (strlen(fd.shortName) < 0x208 && strlen(dir) < 0x200) {
                         strncpy(t->file, fd.shortName, 0x207);
                         t->file[0x207] = 0;
                         CopyAsciiString(t->name, name, 0x208);
                         strncpy(t->dir, dir, 0x1FF);
                         t->dir[0x1FF] = 0;
-                        lbl_8056007C++;
+                        gScannedTrackCount++;
                     } else {
                         DebugPrint("mp3: filename too long");
                     }
@@ -452,10 +452,10 @@ int LoadMp3TrackList(const char* dir, int depth) {
 }
 
 void InitMp3TrackList(void) {
-    lbl_8056007C = 0;
-    if (lbl_80560061) {
+    gScannedTrackCount = 0;
+    if (gSdInserted) {
         LoadMp3TrackList(gMp3FolderName, 0);
-        if (lbl_8056007C == 0) {
+        if (gScannedTrackCount == 0) {
             LoadMp3TrackList("", 8);
         }
     }
@@ -492,7 +492,7 @@ Mp3Reader* LoadMp3Track(int idx, s32* size) {
         *size = r->Size();
     } else {
         DebugPrint("mp3: can't open track %d", idx);
-        if (lbl_80560062) {
+        if (gMp3ThreadRunning) {
             OSSleepTicks((s64)(OSMillisecondsToTicks(1000)));
         }
     }
@@ -697,7 +697,7 @@ void* Mp3ThreadMain(void* arg) {
     decoded = 0;
     MP3Info info;
     s32 used;
-    while (lbl_80560062) {
+    while (gMp3ThreadRunning) {
         if (decoded) {
             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
             decoded = 0;
@@ -705,7 +705,7 @@ void* Mp3ThreadMain(void* arg) {
             OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
         }
         OSLockMutex((OSMutex*)gMp3Mutex);
-        if (lbl_80560068.Poll()) {
+        if (gSdChangedSignal.Poll()) {
             if (gMp3Decoder) {
                 MP3_Delete(gMp3Decoder);
                 gMp3Decoder = 0;
@@ -715,10 +715,10 @@ void* Mp3ThreadMain(void* arg) {
                 r = 0;
             }
             InitMp3TrackList();
-            lbl_80560070.Raise();
-            lbl_805600C9 = 0;
+            gMp3TracksChangedSignal.Raise();
+            gMp3FadingOut = 0;
         }
-        if (!r && gRequestedMp3Track != -1 && gRequestedMp3Track < lbl_8056007C) {
+        if (!r && gRequestedMp3Track != -1 && gRequestedMp3Track < gScannedTrackCount) {
             pos = 0;
             size = 0;
             r = LoadMp3Track(gRequestedMp3Track, &size);
@@ -736,9 +736,9 @@ void* Mp3ThreadMain(void* arg) {
             gRequestedMp3Track = -1;
         }
         if (gMp3AbortRequested) {
-            if (!lbl_805600C9) {
-                lbl_805600CC = GetMilliseconds();
-                lbl_805600C9 = 1;
+            if (!gMp3FadingOut) {
+                gMp3FadeStart = GetMilliseconds();
+                gMp3FadingOut = 1;
             }
             if (r) {
                 pos = size;
@@ -899,11 +899,11 @@ void* Mp3ThreadMain(void* arg) {
                 }
                 if (gMp3Decoder) {
                     s32 channels = info.channels;
-                    lbl_8055D25C = info.sampleRate;
-                    lbl_8055D268 = channels;
+                    gMp3SampleRate = info.sampleRate;
+                    gMp3Channels = channels;
                     s32 pcm = info.pcmBytes;
                     int need;
-                    if (lbl_8055D25C != lbl_8055D260 || lbl_8055D268 != lbl_8055D26C || lbl_805600C9) {
+                    if (gMp3SampleRate != gMp3PlayRate || gMp3Channels != gMp3RingChannels || gMp3FadingOut) {
                         volatile s32* underruns;
                         DebugPrint("mp3: waiting for channel to starve");
                         goto starveWaitTest;
@@ -911,20 +911,20 @@ void* Mp3ThreadMain(void* arg) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
 starveWaitTest:
                             underruns = gMp3Underruns;
-                            if (underruns[1] >= 4 || lbl_805600D1 || !gMp3Enabled) break;
+                            if (underruns[1] >= 4 || gMp3RestartRequested || !gMp3Enabled) break;
                         }
-                        lbl_8055D26C = lbl_8055D268;
-                        lbl_8055D264 = lbl_8055D25C;
+                        gMp3RingChannels = gMp3Channels;
+                        gMp3WantedRate = gMp3SampleRate;
                         DebugPrint("mp3: waiting for sample rate change");
                         goto rateWaitTest;
                         for (;;) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
 rateWaitTest:
-                            if (lbl_8055D260 == lbl_8055D264 || lbl_805600D1 || !gMp3Enabled) break;
+                            if (gMp3PlayRate == gMp3WantedRate || gMp3RestartRequested || !gMp3Enabled) break;
                         }
                         DebugPrint("mp3: completed sample rate change");
                         OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
-                        lbl_805600C9 = 0;
+                        gMp3FadingOut = 0;
                     }
                     used = 0;
                     need = pcm * 2;
@@ -939,12 +939,12 @@ rateWaitTest:
                     decoded = PumpMp3Frames(decoded, n, pcm, info, used, off, pos, errs, done, rp,
                                             need, space, skip, i, idx, buffer, b, rc);
                     if (gMp3WritePosition <= rp) {
-                        lbl_805600BC = gPcmBufferSize - (rp - gMp3WritePosition);
+                        gMp3BytesBuffered = gPcmBufferSize - (rp - gMp3WritePosition);
                     } else {
-                        lbl_805600BC = gMp3WritePosition - rp;
+                        gMp3BytesBuffered = gMp3WritePosition - rp;
                     }
                 } else {
-                    lbl_805600BC = 0;
+                    gMp3BytesBuffered = 0;
                 }
                 } else {
                     DebugPrint("mp3: FAFread fails");
@@ -979,7 +979,7 @@ rateWaitTest:
     if (r) {
         DeleteMp3Reader(r);
     }
-    lbl_80560063 = 1;
+    gMp3ThreadFinished = 1;
     return 0;
 }
 #pragma pop
@@ -989,7 +989,7 @@ int ReadMp3ChannelSamples(void* dst, int n, int ch) {
     u16* out;
     int avail;
     u16* src;
-    s32 nch = lbl_8055D26C;
+    s32 nch = gMp3RingChannels;
     s32 wr = gMp3WritePosition;
     volatile s32& readPosition = gMp3ReadPositions[ch];
     if (wr == readPosition) {
@@ -1060,10 +1060,10 @@ int ReadMp3ChannelSamples(void* dst, int n, int ch) {
 }
 
 void WaitForMp3Thread(void) {
-    lbl_80560062 = 0;
+    gMp3ThreadRunning = 0;
     DebugPrint("mp3: waiting for thread to end");
     int t = 0;
-    while (!lbl_80560063) {
+    while (!gMp3ThreadFinished) {
         OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
         t += 5;
         if (t > 1000) {
@@ -1082,10 +1082,10 @@ int Mp3ResetHandler(int ev) {
 }
 
 void InitializeMp3Audio(void) {
-    lbl_8055D260 = -1;
-    lbl_8055D264 = 44100;
+    gMp3PlayRate = -1;
+    gMp3WantedRate = 44100;
     gRequestedMp3Track = -1;
-    lbl_8055D25C = lbl_8055D264;
+    gMp3SampleRate = gMp3WantedRate;
     gMp3DecoderHeap = new ("mp3_heap") u8[0x10000 - 0x1280];
     gPcmBufferSize = 0x47FC0;
     DebugPrint("mp3: pcm_buf_size = %dK", gPcmBufferSize / 1024);
@@ -1107,8 +1107,8 @@ void InitializeMp3Audio(void) {
     OSInitMutex((OSMutex*)gMp3Mutex);
     InitializeDriveCache();
     InitSdFileSystem();
-    lbl_80560062 = 1;
-    lbl_80560063 = 0;
+    gMp3ThreadRunning = 1;
+    gMp3ThreadFinished = 0;
     if (!OSCreateThread((OSThread*)gMp3Thread, (OSThreadFunc)Mp3ThreadMain, (void*)0, (void*)(gMp3ThreadStack + 0x3FE0), (u32)0x3FE0, (s32)14, (u16)1)) {
         GamePanic("mp3: can't create thread");
     }
@@ -1150,14 +1150,14 @@ void ClearMp3TrackRequest(void) { gRequestedMp3Track = -1; }
 
 void EnableMp3(void) {
     if (!gMp3Enabled) {
-        lbl_805600D1 = 1;
+        gMp3RestartRequested = 1;
     }
     gMp3Enabled = 1;
 }
 
-void fn_802EC158(void) {
+void DisableMp3(void) {
     gMp3Enabled = 0;
-    lbl_805600D1 = 0;
+    gMp3RestartRequested = 0;
     for (int i = 0; i < 2; i++) {
         SetSpuVoicePitch(gMp3Voices[i], 0.0f);
         SetSpuVoiceVolume(gMp3Voices[i], 0.0f);

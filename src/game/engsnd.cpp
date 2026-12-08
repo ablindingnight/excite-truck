@@ -83,10 +83,10 @@ struct EngineSample {
 extern "C" void UpdateEngineSoundFade(void);
 
 const char* gDefaultEngineSoundName = "Mus68.val";  // default engine sound file
-f32 lbl_8055B4FC = 0.63f;               // engine volume
+f32 gEngineVolume = 0.63f;               // engine volume
 ModuleTag lbl_8055EDB0;
 f32 gEngineSoundFade;  // engine fade
-s32 lbl_8055EDBC;  // engine sounds
+s32 gEngineSoundCount;  // engine sounds
 static UnkStatic123 lbl_804892A8;
 
 class EngineSound {
@@ -156,11 +156,11 @@ public:
 
 /* Helper name unproven */
 inline void EngineSound::Register(void) {
-    if (lbl_8055EDBC == 0) {
+    if (gEngineSoundCount == 0) {
         gEngineSoundFade = 0.0f;
         RegisterBackgroundTask(UpdateEngineSoundFade, "engsnd");
     }
-    lbl_8055EDBC++;
+    gEngineSoundCount++;
 }
 
 static inline f32 Smooth(f32 a) {
@@ -179,7 +179,7 @@ void UpdateEngineSoundFade(void) {
     if (quiet) {
         gEngineSoundFade = MaxF(0.0f, gEngineSoundFade - 1.0f / 59.94f);
     } else {
-        gEngineSoundFade = MinF(lbl_8055B4FC, gEngineSoundFade + 1.0f / 59.94f);
+        gEngineSoundFade = MinF(gEngineVolume, gEngineSoundFade + 1.0f / 59.94f);
     }
 }
 
@@ -189,7 +189,7 @@ EngineSound::~EngineSound(void) {
     for (int i = 0; i < count; i++) {
         delete samples[i].snd;
     }
-    if (--lbl_8055EDBC == 0) {
+    if (--gEngineSoundCount == 0) {
         RemoveBackgroundFunction(UpdateEngineSoundFade);
     }
 }

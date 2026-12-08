@@ -61,10 +61,10 @@ ModuleTag lbl_8055F018;
 u32 lbl_8055F020 = ARGB(0x7F, 0, 0, 0);
 static UnkStatic123 lbl_80497EF0;
 s32 lbl_8055F024;
-UIContext* lbl_8055F028;  // the root UI context
+UIContext* gRootUIContext;  // the root UI context
 f32 gUIPulsePhase;         // pulse phase offset
-f32 lbl_8055F030;         // pulse start time
-u8 lbl_8055B998 = 1;      // pulsing enabled
+f32 gUIPulseStartTime;         // pulse start time
+u8 gUIPulseEnabled = 1;      // pulsing enabled
 
 extern "C" {
 
@@ -88,8 +88,8 @@ void InitializeUIDrawingContext(void) {
     xf.translation.v[0] = 0.0f;
     xf.translation.v[1] = 0.0f;
     xf.translation.v[2] = 0.0f;
-    lbl_8055F028 = CreateUIContext(&xf);
-    AppendNodeToUIList(lbl_8055F028);
+    gRootUIContext = CreateUIContext(&xf);
+    AppendNodeToUIList(gRootUIContext);
     InitializeFontSystem();
     InitializeBackgroundSystem();
     gArtStartCheck();
@@ -99,7 +99,7 @@ void InitializeUIDrawingContext(void) {
 
 void CleanupUIResources(void) {
     UpdateTopSlot();
-    delete lbl_8055F028;
+    delete gRootUIContext;
     fn_80236774();
     HandleArtCleanup();
     DeallocateBackgrounds();
@@ -367,7 +367,7 @@ f32 UIDrawStrippedRamp(void) { return 0.25f; }
 void fn_80230DA0(void) {}
 
 void SetUIPulsePhase(f32 t, f32 period) {
-    lbl_8055F030 = t;
+    gUIPulseStartTime = t;
     gUIPulsePhase = fmod(t, period);
     if (gUIPulsePhase < 0.0f) {
         gUIPulsePhase += period;
@@ -389,7 +389,7 @@ f32 fn_80230DF4(f32 t, f32 period) {
 
 f32 fn_80230E54(f32 now, f32 period) {
     period = (period > 0.01f) ? period : 0.01f;
-    f32 t = (now - lbl_8055F030) / period;
+    f32 t = (now - gUIPulseStartTime) / period;
     if (t < 0.5f) {
         return t;
     }
@@ -405,7 +405,7 @@ void UpdateUIPulse(int real) {
 }
 
 f32 GetUIPulse(int real) {
-    if (!lbl_8055B998) {
+    if (!gUIPulseEnabled) {
         return 1.0f;
     }
     if (real == 1) {
@@ -426,7 +426,7 @@ void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
     fn_80230F6C(color);
 }
 
-void SetUIPulseEnabled(u8 on) { lbl_8055B998 = on; }
+void SetUIPulseEnabled(u8 on) { gUIPulseEnabled = on; }
 
 
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {

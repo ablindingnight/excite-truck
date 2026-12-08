@@ -14,7 +14,7 @@ double sqrt(double x);
 double fmod(double x, double y);
 void DebugPrint(const char* fmt, ...);  // debug print
 void LoadRacingLines(void);
-void fn_801569FC(void);
+void FreeRacingLines(void);
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -598,7 +598,7 @@ f32 GetCenterLineLength(void) { return ((CenterLine*)GetRacingLines()->GetLine(0
 
 void fn_80136764(void) { LoadRacingLines(); }
 
-void fn_80136768(void) { fn_801569FC(); }
+void fn_80136768(void) { FreeRacingLines(); }
 
 }  // extern "C"
 

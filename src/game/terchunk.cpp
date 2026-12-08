@@ -72,20 +72,20 @@ ModuleTag lbl_8055ECB0;
 extern const u32 lbl_8055ECB8 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_804888B8;
 extern const u32 lbl_8055ECBC = ARGB(0x7F, 0, 0, 0);
-int lbl_8055B410 = 7;              // chunk window
-int lbl_8055B414 = -1;             // forced chunk
+int gMultiViewTerChunkRange = 7;              // chunk window
+int gForcedTerChunk = -1;             // forced chunk
 int gTerrainChunkCount;                  // chunk count
 TerrainChunk* gTerrainChunks;        // chunks
 ModelPool* gTerrainChunkModels;           // chunk models
 s32 gFarModel;                  // far model
 s32 gFarModel2;                  // two-sided far model
-int lbl_8055ECD4;                  // chunk window in replays
-u8 lbl_8055ECD8;                   // terrain disabled
-int lbl_8055ECDC;                  // prefetch chunk
-u8 lbl_8055ECE0;                   // prefetch requested
-int lbl_804888D0[4];               // nearest chunk per player
+int gSingleViewTerChunkRange;                  // chunk window in replays
+u8 gTerChunksDisabled;                   // terrain disabled
+int gTerChunkPrefetch;                  // prefetch chunk
+u8 gTerChunkPrefetchRequested;                   // prefetch requested
+int gNearestTerChunks[4];               // nearest chunk per player
 VisibleList gVisibleTerChunks;          // drawn chunk models
-ValVec3 lbl_80488964;              // prefetch position
+ValVec3 gTerChunkPrefetchPos;              // prefetch position
 
 static inline void Identity(ValMatrix* m) {
     m->basis.x.x = 1.0f;
@@ -105,7 +105,7 @@ static inline void Identity(ValMatrix* m) {
 
 extern "C" {
 
-int GetTerChunkRange(void) { return GetViewCount() == 1 ? lbl_8055ECD4 : lbl_8055B410; }
+int GetTerChunkRange(void) { return GetViewCount() == 1 ? gSingleViewTerChunkRange : gMultiViewTerChunkRange; }
 
 s32 CreateFarModelInstance(const char* name) {
     s32 inst = -1;
@@ -115,7 +115,7 @@ s32 CreateFarModelInstance(const char* name) {
     return inst;
 }
 
-void fn_802022A0(s32* inst) {
+void UnloadTerChunkModel(s32* inst) {
     if (*inst != -1) {
         mrModelUnload(*inst);
         *inst = -1;
@@ -146,10 +146,10 @@ int GetTerChunkInWindow(int center, int range, int dir, int k) {
     return (dir * (k - range) + (gTerrainChunkCount * 100 + center)) % gTerrainChunkCount;
 }
 
-ValVec3* fn_802023C8(void) { return &lbl_80488964; }
+ValVec3* fn_802023C8(void) { return &gTerChunkPrefetchPos; }
 
 void InitTerrainChunks(void) {
-    lbl_8055ECD4 = 7;
+    gSingleViewTerChunkRange = 7;
     ValueTable* table = LoadValueTable("terchunk.val");
     ValueNode* list = table->FindChild("chunklist");
     gTerrainChunkCount = list->GetIntValue("count");
@@ -181,21 +181,21 @@ void InitTerrainChunks(void) {
     if (gFarModel2 != -1) {
         DebugPrint("terchunk: has two-sided farmodel");
     }
-    lbl_8055B414 = -1;
-    lbl_80488964.x = 0.0f;
-    lbl_80488964.y = 0.0f;
-    lbl_80488964.z = 0.0f;
-    lbl_8055ECE0 = 0;
-    lbl_8055ECDC = -1;
+    gForcedTerChunk = -1;
+    gTerChunkPrefetchPos.x = 0.0f;
+    gTerChunkPrefetchPos.y = 0.0f;
+    gTerChunkPrefetchPos.z = 0.0f;
+    gTerChunkPrefetchRequested = 0;
+    gTerChunkPrefetch = -1;
     for (int i = 0; i < 4; i++) {
-        lbl_804888D0[i] = -1;
+        gNearestTerChunks[i] = -1;
     }
     gVisibleTerChunks.count = 0;
 }
 
 void FreeTerChunks(void) {
-    fn_802022A0(&gFarModel2);
-    fn_802022A0(&gFarModel);
+    UnloadTerChunkModel(&gFarModel2);
+    UnloadTerChunkModel(&gFarModel);
     for (int i = 0; i < gTerrainChunkCount; i++) {
         ReleaseModelSlot(gTerrainChunks[i].slot);
     }
@@ -241,7 +241,7 @@ static inline void RotateChunkVector(ValVec3* out, const ValVec3* in, const Plai
 }
 void DrawTerChunks(void) {
     gVisibleTerChunks.count = 0;
-    if (lbl_8055ECD8) {
+    if (gTerChunksDisabled) {
         int lap = GetCarInfo(GetViewTargetCar(-1))->draw->hint;
         if (lap >= 0) {
             fn_801DCEF0(lap);
@@ -254,7 +254,7 @@ void DrawTerChunks(void) {
     }
     PlainValMatrix* cam = GetCameraMatrix();
     int center = FindNearestTerChunk(&cam->origin);
-    lbl_804888D0[GetCurrentViewIndex()] = center;
+    gNearestTerChunks[GetCurrentViewIndex()] = center;
     TerrainChunk* next = &gTerrainChunks[(center + 1) % gTerrainChunkCount];
     ValVec3 v;
     v.x = next->pos.x - cam->origin.x;
@@ -266,9 +266,9 @@ void DrawTerChunks(void) {
         dir = -1;
     }
     int range = GetTerChunkRange();
-    if (lbl_8055B414 >= 0) {
+    if (gForcedTerChunk >= 0) {
         range = 0;
-        center = lbl_8055B414;
+        center = gForcedTerChunk;
     }
     int idx;
     for (int k = 0; (idx = GetTerChunkInWindow(center, range, dir, k)) >= 0; k++) {
@@ -287,18 +287,18 @@ void DrawTerChunks(void) {
 
 void UpdateTerrainChunkStreaming(void) {
     if (gTerrainChunkCount > 0) {
-        lbl_8055ECDC = -1;
-        if (lbl_8055ECE0) {
+        gTerChunkPrefetch = -1;
+        if (gTerChunkPrefetchRequested) {
             ValVec3 p = *fn_802023C8();
             int center = FindNearestTerChunk(&p);
-            lbl_8055ECDC = center;
+            gTerChunkPrefetch = center;
             int range = GetTerChunkRange();
             int idx;
             for (int k = 0; (idx = GetTerChunkInWindow(center, range, 1, k)) >= 0; k++) {
                 RequestModelSlot(gTerrainChunks[idx].slot, 0);
             }
         }
-        lbl_8055ECE0 = 0;
+        gTerChunkPrefetchRequested = 0;
         fn_802CE4F4(gTerrainChunkModels);
     }
 }
@@ -314,10 +314,10 @@ void fn_802029FC(void) {
 }
 
 void fn_80202AD4(const ValVec3* pos) {
-    lbl_80488964.x = pos->x;
-    lbl_80488964.y = pos->y;
-    lbl_80488964.z = pos->z;
-    lbl_8055ECE0 = 1;
+    gTerChunkPrefetchPos.x = pos->x;
+    gTerChunkPrefetchPos.y = pos->y;
+    gTerChunkPrefetchPos.z = pos->z;
+    gTerChunkPrefetchRequested = 1;
 }
 
 int CountLoadingTerChunks(void) {

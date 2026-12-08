@@ -160,7 +160,7 @@ f32 gParticleTime;  // particle clock
 u8 allow_particle_add;   // between pre- and post-update
 u8 lbl_8055F73D;
 PartSys* gFirstPartSys;  // first system in draw order
-u8 lbl_8055F744;     // needs sorting
+u8 gPartSysNeedsSort;     // needs sorting
 s32 lbl_8055F748;
 u8 lbl_8055F74C;  // warned about adds outside the update
 
@@ -193,7 +193,7 @@ void ResetParticleGlobals(void) {
     ClearPartSysList(&lbl_804B35B4);
     ResetTypeTableCount(&gPartTypes);
     gFirstPartSys = 0;
-    lbl_8055F744 = 1;
+    gPartSysNeedsSort = 1;
     lbl_8055F748 = 0;
 }
 
@@ -202,7 +202,7 @@ void SortParticleSystems(void) {
         SortPartSysByPriority(&gPartSysList);
         gFirstPartSys = gPartSysList.items[0];
     }
-    lbl_8055F744 = 0;
+    gPartSysNeedsSort = 0;
 }
 
 void fn_8028DFFC(void) {
@@ -215,7 +215,7 @@ void fn_8028E024(void) {
         SortPartSysByPriority(&gPartSysList);
         gFirstPartSys = gPartSysList.items[0];
     }
-    lbl_8055F744 = 0;
+    gPartSysNeedsSort = 0;
 }
 
 void SetParticleTimeStep(f32 t) {
@@ -244,7 +244,7 @@ void ResetAllItems(void) {
     }
 }
 
-void fn_8028E1A4(void) {
+void ResetParticleTime(void) {
     gParticleTime = GetWorldTime();
     allow_particle_add = 1;
 }
@@ -661,7 +661,7 @@ static inline f32 Wave(f32 a) {
     return -(1.0f - t * t);
 }
 
-extern "C" void fn_8028F608(V3* a, V3* b, f32 angle, const PlainValMatrix* m) {
+extern "C" void RotateParticleAxes(V3* a, V3* b, f32 angle, const PlainValMatrix* m) {
     f32 s = Wave(angle);
     f32 c = Wave(1.5707964f + angle);
     a->x = c * m->basis.x.x + s * m->basis.y.x;
@@ -1019,7 +1019,7 @@ void PartSys::DrawRotating(Particle* p, int n) {
         Integrate(&pos, p, age);
         V3 a;
         V3 b;
-        fn_8028F608(&a, &b, ang, cam);
+        RotateParticleAxes(&a, &b, ang, cam);
         PlainValMatrix m = *GetCameraMatrix();
         V3 d;
         d.x = m.origin.x - pos.x;

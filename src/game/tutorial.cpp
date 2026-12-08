@@ -37,7 +37,7 @@ void fn_80137C78(int a);
 void* GetLastKeyChannel(void);
 void SetPlayerController(void* a, int b);
 void fn_80137C80(int a);
-void fn_8023BEC4(int event, void* out);
+void RunEventByIndex(int event, void* out);
 void SaveMemCard(void);
 void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 mode);
@@ -122,15 +122,15 @@ struct TaskList : ArrayRef<Task*> {
 };
 
 const char* gTutorialLevelKey = "tutorial_level";
-s32 lbl_8055A0B4 = 1;  // tutorial level reached
+s32 gTutorialLevelReached = 1;  // tutorial level reached
 s32 gTutorialLevel = 1;  // tutorial level saved
 s32 lbl_8055A0BC = -1;
 s32 lbl_8055A0C0 = -1;
 
 ModuleTag lbl_8055E2D0;
 u32 lbl_8055E2D8 = ARGB(0x7F, 0, 0, 0);
-u8 lbl_8055E2DC;     // passed a new level
-u8 lbl_8055E2DD;     // skip requested
+u8 gTutorialPassedNewLevel;     // passed a new level
+u8 gTutorialSkipRequested;     // skip requested
 ILayout* gChallengeListLayout;  // challist.val
 ILayout* gTutorialOverlayLayout;  // tutovr.val
 s32 gTutorialBarTopTexture;  // bar1_top.tex
@@ -224,7 +224,7 @@ ILayout* CreateOverlayLayoutCmd(ILayout* l, ValueNode* desc);
 }
 
 void GetTipsCamera(RMtx* cam, f32* fov);
-extern "C" void fn_8026A2CC(RMtx* cam, int a, f32 fov);
+extern "C" void SetSavedCameraPose(RMtx* cam, int a, f32 fov);
 
 // A help page: its text and its optional overlay layout.
 struct HelpPage {
@@ -468,13 +468,13 @@ public:
         if (endTime > 0.5f) {
             if (k == 'X') {
                 if (cont) {
-                    lbl_8055E2DD = 1;
+                    gTutorialSkipRequested = 1;
                 }
                 cont = 1;
                 return 1;
             }
             if (k == 0x1Bu) {
-                lbl_8055E2DD = 1;
+                gTutorialSkipRequested = 1;
                 return 1;
             }
         }
@@ -669,7 +669,7 @@ public:
         RMtx cam;
         f32 fov;
         GetTipsCamera(&cam, &fov);
-        fn_8026A2CC(&cam, 0, fov);
+        SetSavedCameraPose(&cam, 0, fov);
         SetRacingCamera(0x15, -1);
     }
     virtual void Draw3D(void) {}
@@ -838,9 +838,9 @@ void InitTutorial(void) {
     u8* slot = (u8*)IdentGetCurrentSlot();
     gTutorialLevel = 1;
     SyncOptionInt(slot + 0xC, gTutorialLevelKey, &gTutorialLevel);
-    lbl_8055E2DC = 0;
-    lbl_8055A0B4 = gTutorialLevel;
-    lbl_8055E2DD = 0;
+    gTutorialPassedNewLevel = 0;
+    gTutorialLevelReached = gTutorialLevel;
+    gTutorialSkipRequested = 0;
     CreateTutorialChallenges();
     if (gTutorialChallenges.count > 1) {
         gTutorialChallengeIndex = 0;
@@ -906,7 +906,7 @@ void StartTutorialChallenge(void) {
     if (gCurrentTutorialTask) {
         gCurrentTutorialTask->Start();
     }
-    lbl_8055E2DD = 0;
+    gTutorialSkipRequested = 0;
 }
 
 void UpdateTutorial(void) {
@@ -939,10 +939,10 @@ void DrawTutorial3D(void) {
 
 int HandleTutorialKey(int unused, int key) {
     if (gCurrentTutorialTask && gCurrentTutorialTask->Key(key)) {
-        if (!lbl_8055E2DD) {
+        if (!gTutorialSkipRequested) {
             PlayDashSounds();
         }
-        lbl_8055E2DD = 0;
+        gTutorialSkipRequested = 0;
         return 1;
     }
     return 0;
@@ -955,7 +955,7 @@ f32 GetTutorialTime(void) {
     return 0.0f;
 }
 
-int fn_80161B94(void) {
+int GetTutorialTaskState(void) {
     if (gCurrentTutorialTask) {
         return gCurrentTutorialTask->State();
     }
@@ -969,7 +969,7 @@ int IsTutorialDone(void) {
     return 0;
 }
 
-int fn_80161BDC(int a, int b, int c) {
+int QueryTutorialTask(int a, int b, int c) {
     if (gCurrentTutorialTask) {
         return gCurrentTutorialTask->Query((void*)a, b, c);
     }
@@ -1094,7 +1094,7 @@ void RunTutorialEvent(int n) {
     }
     lbl_8055A0BC = n;
     lbl_8055A0C0 = CountChallengesBeforeSet(n);
-    fn_8023BEC4(ev, buf);
+    RunEventByIndex(ev, buf);
     lbl_8055A0BC = -1;
     lbl_8055A0C0 = -1;
     fn_80137C80(0);
@@ -1200,11 +1200,11 @@ inline void Challenge::Collect(int& i) {
         endTime += 0.016683351f;
         if (cont) {
             if (IsPassed() && GetTutorialLevelInEvent() == gTutorialChallengeIndex) {
-                lbl_8055E2DC = 1;
-                lbl_8055A0B4 = gTutorialLevel;
+                gTutorialPassedNewLevel = 1;
+                gTutorialLevelReached = gTutorialLevel;
                 gTutorialLevel++;
             } else {
-                lbl_8055E2DC = 0;
+                gTutorialPassedNewLevel = 0;
             }
             gTutorialChallengeIndex = 0;
             if (gTutorialChallenges.count > 0) {
@@ -1368,7 +1368,7 @@ inline void Challenge::Camera(void) {
             RMtx cam;
             f32 fov;
             GetTipsCamera(&cam, &fov);
-            fn_8026A2CC(&cam, 0, fov);
+            SetSavedCameraPose(&cam, 0, fov);
             SetRacingCamera(0x15, -1);
         } else {
             SetRacingCamera(0x20, -1);
@@ -1499,7 +1499,7 @@ inline int ChalList::Key(int k) {
                 pick = 1;
                 return 1;
             case 0x1B:
-                lbl_8055E2DD = 1;
+                gTutorialSkipRequested = 1;
                 return 1;
             }
         } else {
@@ -1523,7 +1523,7 @@ inline void ChalList::Start(void) {
     fn_801796BC(1);
     {
         int n = GetTutorialLevelInEvent();
-        if (lbl_8055E2DC && n <= gTutorialChallenges.count) {
+        if (gTutorialPassedNewLevel && n <= gTutorialChallenges.count) {
             sel = n;
         }
     }
@@ -1546,7 +1546,7 @@ inline void ChalList::Start(void) {
 
 inline void ChalList::Update(void) {
     int i;
-    if (lbl_8055A0B4 <= CountMandatoryChallenges() && gTutorialLevel > CountMandatoryChallenges() && !told) {
+    if (gTutorialLevelReached <= CountMandatoryChallenges() && gTutorialLevel > CountMandatoryChallenges() && !told) {
         TryShowPopup(8, 1);
         told = 1;
     }

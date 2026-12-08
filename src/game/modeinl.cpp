@@ -191,7 +191,7 @@ void InverseTransformPoint(Vec3* out, const Vec3* p, const RMtx* m) {
 #include "game/w3.h"
 void fn_80144D64(W3* d, const W3* s) { *d = *s; }
 
-void fn_80144D80(Mtx33* m, f32 x, f32 y, f32 z) {
+void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->xx = x;
     m->xy = 0.0f;
     m->xz = 0.0f;

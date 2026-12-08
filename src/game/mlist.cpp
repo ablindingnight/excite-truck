@@ -166,16 +166,16 @@ void GamePanic(const char* fmt, ...);
 extern RenderCtx* gScratchBuffer;
 
 u8 lbl_804C1480[0x4000];   // profile buffer
-f32 lbl_804C5480[100];     // on-screen size per visibility slot
-PlainValMatrix lbl_804C5610;         // camera of the last calc
+f32 gMListCullDistances[100];     // on-screen size per visibility slot
+PlainValMatrix gMListCamera;         // camera of the last calc
 u8 lbl_804C5640[0x10];
 
 ModuleTag lbl_8055FCC8;
 u32 lbl_8055FCD0 = ARGB(0xFF, 0xFF, 0, 0);
-f32 lbl_8055FCD4 = tan(DegToRad(37.5f));  // tan(fov / 2)
-MList* lbl_8055FCD8;   // list being drawn
+f32 gMListTanHalfFov = tan(DegToRad(37.5f));  // tan(fov / 2)
+MList* gDrawnMList;   // list being drawn
 u8 lbl_8055FCDC;       // last cull result
-f32 lbl_8055FCE0;      // last cull distance
+f32 gLastCullDistance;      // last cull distance
 
 f32 lbl_8055D0A0 = 0.1f;
 f32 lbl_8055D0A4 = 1000.0f;
@@ -212,7 +212,7 @@ static inline u8 CullPoint(const ValVec3& p, f32 r) {  // name unproven
     c.x = p.x;
     c.y = p.y;
     c.z = p.z;
-    if (TestPointVisibility(&c, &clip, &lbl_8055FCE0, r)) {
+    if (TestPointVisibility(&c, &clip, &gLastCullDistance, r)) {
         lbl_8055FCDC = clip ? 0x81 : 1;
     } else {
         lbl_8055FCDC = 0;
@@ -427,7 +427,7 @@ static inline u8 CullBox(const MLBox* e, const u8* vis, const MVec4& eye, f32 a,
 void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");
     PlainValMatrix ident;
-    lbl_8055FCD8 = m;
+    gDrawnMList = m;
     SetIdentity(&ident);
     RenderCtx* ctx = gScratchBuffer;
     void* id = AddLightSet(&ident);
@@ -440,16 +440,16 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
         ctx->mtx[j] = id;
     }
     MLArray<MLSphere> sa = m->a;
-    PlainValMatrix cam = lbl_804C5610 = *GetCameraMatrix();
+    PlainValMatrix cam = gMListCamera = *GetCameraMatrix();
     PlainValMatrix inv;
     Invert(&inv, &cam);
     f32 aspect;
-    GetProjectionParams(&lbl_8055FCD4, &lbl_8055D0A0, &lbl_8055D0A4, &aspect);
+    GetProjectionParams(&gMListTanHalfFov, &lbl_8055D0A0, &lbl_8055D0A4, &aspect);
     f32 zn = lbl_8055D0A0;
     f32 zf = lbl_8055D0A4;
     f32 s;  // declared before ar, filled after it; t stored first and divided from the read-back (FPR numbering, 2026-11-24)
     F4 p1;
-    f32 t = lbl_8055FCD4;
+    f32 t = gMListTanHalfFov;
     p1.lo.a = t;
     f32 ar = aspect;
     s = zf + zn;
@@ -480,7 +480,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     for (int i = 0; i < ca.n; i++) {
         if (cp->flags == (vis[cp->ref] & 0x7F)) {
             u8 r = Cull(&cp->s);
-            lbl_804C5480[k] = lbl_8055FCE0;
+            gMListCullDistances[k] = gLastCullDistance;
             vis[k++] = r;
         } else {
             vis[k++] = 0;
@@ -494,7 +494,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     fn_801293D0();
 }
 
-void fn_802CDAA8(void) { lbl_8055FCD8 = 0; }
+void fn_802CDAA8(void) { gDrawnMList = 0; }
 
 void UpdateMatrixSlot(MList* m, int i, const MMtx* mtx) {
     RenderCtx* ctx = gScratchBuffer;
@@ -530,7 +530,7 @@ void FlushRenderQueue(int pri) {
     void* id;
     SetScratchOwner("mlist: flush");
     CopyTextureData(lbl_804C1480);
-    m = lbl_8055FCD8;
+    m = gDrawnMList;
     MLArray<MLStrip> da = m->d;
     MLRange r = m->ranges[pri];
     MLArray<MLBatch> ea = m->e;
@@ -571,7 +571,7 @@ void FlushRenderQueue(int pri) {
                 }
                 pr = s.prim;
                 DrawSurfWithState(pr);
-                NoteTextureDrawSize(tex, lbl_804C5480[s.ref], pr->size);
+                NoteTextureDrawSize(tex, gMListCullDistances[s.ref], pr->size);
                 dl = dl + 0x10;
                 cnt++;
             }

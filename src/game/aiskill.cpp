@@ -22,7 +22,7 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);    // random float
 int AreRivalsEnabled(void);
 void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug tweak
 f32 GetAiTunable(const char* key, f32 def);
-s32 fn_80135108(void);
+s32 GetRacingCarCount(void);
 void GetWorldRaceSetup(void);
 }
 
@@ -64,7 +64,7 @@ extern "C" ResExt* FindIdealLineExtType0(void* res);
 
 
 ModuleTag lbl_8055E158;
-u8 lbl_8055E160;  // active
+u8 gAiSkillActive;  // active
 u8 lbl_8055E161;  // attract mode
 f32 gDroneSpeed = 1.0f;  // drone speed
 SkillTable gSkillOverrides;
@@ -108,7 +108,7 @@ int CheckHasKey(ValueNode* t, const char* key) {
     return 0;
 }
 
-void fn_8013A7E8(ValueNode* t, const char* key, const char* table) {
+void CheckDifficultyKeys(ValueNode* t, const char* key, const char* table) {
     char buf[32];
     for (int i = 0; i < 3; i++) {
         CheckTableElementExists(t, BuildDifficultyKey(buf, i, key), table);
@@ -150,7 +150,7 @@ f32 GetSkillTableValue(ValueNode* t, const char* key, const char* table, RaceOpt
         s32 lvl;
         f32 frac;
         ParseAIStrength(&lvl, &frac, s->level);
-        fn_8013A7E8(t, key, table);
+        CheckDifficultyKeys(t, key, table);
         v = InterpolateFloatValue(t, key, lvl, frac);
     }
     return v;
@@ -184,7 +184,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     SkillSlot slots[8];
     V2 sk;
     RaceOpts* s = GetWorldRaceOpts();
-    s32 n = fn_80135108();
+    s32 n = GetRacingCarCount();
     int nd;
     int i;
     GetWorldRaceSetup();
@@ -282,11 +282,11 @@ void SetDroneSpeedSettings(AIGrid* g, void*) {
     InitializeSkillOverrides(0, cars);
     gDroneSpeed = 1.0f;
     AddTuneFloat("Drone Speed", &gDroneSpeed, 0.2f, 1.4f, 0.05f);
-    lbl_8055E160 = 1;
+    gAiSkillActive = 1;
     lbl_8055E161 = 0;
 }
 
-void fn_8013B56C(void) { lbl_8055E160 = 0; }
+void fn_8013B56C(void) { gAiSkillActive = 0; }
 
 SkillEntry* GetSkillEntry(int i) { return &gSkillOverrides.entries[i]; }
 
@@ -324,7 +324,7 @@ void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
     }
 }
 
-f32 fn_8013B744(int car) {
+f32 GetAiRaceSkill(int car) {
     if (lbl_8055E161) {
         return 1.0f - 0.01f * car;
     }

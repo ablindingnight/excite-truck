@@ -40,7 +40,7 @@ public:
     f32 x, y;
 };
 
-extern "C" void fn_8017E388(RMtx* m);
+extern "C" void SetRMtxIdentity(RMtx* m);
 
 void* operator new(size_t size, const char* tag);
 
@@ -414,7 +414,7 @@ inline void Ball::Drop(void) {
     f32 up;
     PickDrop(&xz.x, &h);
     CamFrame34 m;
-    fn_8017E388(&m);
+    SetRMtxIdentity(&m);
     ((Spot*)&m.pos)->From(xz);
     up = DropHeight();
     f32 base = GetRaceCarRec(car)->Mtx()->pos.y;
@@ -528,7 +528,7 @@ void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
 
 f32 Ball::DropHeight(void) { return 60.0f; }
 
-extern "C" void fn_8017E388(RMtx* m) {
+extern "C" void SetRMtxIdentity(RMtx* m) {
     m->rot.x.x = 1.0f;
     m->rot.x.y = 0.0f;
     m->rot.x.z = 0.0f;

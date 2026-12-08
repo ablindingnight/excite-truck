@@ -11,8 +11,8 @@
 
 // gameloop.cpp (C++ linkage in retail: fn_8000C69C__Fv etc., found by linkcheck).
 const char* fn_8000C69C(void);
-void fn_8000C6E4(void);
-void fn_8000C730(void);
+void NextEditMode(void);
+void PrevEditMode(void);
 
 extern "C" {
 
@@ -63,7 +63,7 @@ void IncreaseVolumeDashValue(int arg0) {
         gVolumeDashEffectsVolume = MIN(0.1f + gVolumeDashEffectsVolume, 1.0f);
         break;
     case 4:
-        fn_8000C6E4();
+        NextEditMode();
         break;
     }
 }
@@ -78,7 +78,7 @@ void DecreaseVolumeDashValue(int arg0) {
         gVolumeDashEffectsVolume = MAX(gVolumeDashEffectsVolume - 0.1f, 0.0f);
         break;
     case 4:
-        fn_8000C730();
+        PrevEditMode();
         break;
     }
 }
@@ -337,7 +337,7 @@ void DrawVolumeDash(void) {
     ResetTevAlpha();
 }
 
-void fn_8020DABC(void) {
+void UpdateVolumeDash(void) {
     SetMenuMusicVolume(gVolumeDashMusicVolume);
     SetEffectsVolume(gVolumeDashEffectsVolume);
     UpdateDashSoundVolume();

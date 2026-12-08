@@ -146,7 +146,7 @@ extern const f32 lbl_802FAE60[2][4];
 
 ModuleTag lbl_8055FEF0;
 s64 gStartTime;  // clock start
-s32 lbl_8055FF00;  // reset callbacks
+s32 gResetCallbackCount;  // reset callbacks
 static f32 lbl_804DB740[2][4];
 static f32 lbl_804DB760[2][4];
 static KStack gStackCheckState;
@@ -564,7 +564,7 @@ void JoyShutdown(void);
 void PrintProfileTraceList(void);
 void EndMemoryCardOperation(void);
 void CheckForUnfreedHooks(void);
-void fn_802E46E4(void);
+void ResetKeyboardChannel(void);
 void StrmEnd(void);
 void fn_802E99A8(void);
 void ShutdownMemorySystems(void);
@@ -616,7 +616,7 @@ void ShutdownSystems(void) {
     PrintProfileTraceList();
     EndMemoryCardOperation();
     CheckForUnfreedHooks();
-    fn_802E46E4();
+    ResetKeyboardChannel();
     StrmEnd();
     fn_802E99A8();
     ShutdownMemorySystems();
@@ -675,21 +675,21 @@ void BusyWaitMilliseconds(int ms) {
 }
 
 void RegisterResetCallback(int (*cb)(int, int), const char* name) {
-    int i = lbl_8055FF00++;
+    int i = gResetCallbackCount++;
     lbl_804DB790[i] = cb;
     gResetCallbackNames[i] = name;
 }
 
 void ResetSystem(int mode) {
     DebugPrint("resetting system...");
-    for (int i = 0; i < lbl_8055FF00; i++) {
+    for (int i = 0; i < gResetCallbackCount; i++) {
         if (lbl_804DB790[i](0, mode) == 1) {
             DebugPrint(" reset cancelled by %s", gResetCallbackNames[i]);
             return;
         }
     }
     DebugPrint("kernel: reset is okay");
-    for (int i = lbl_8055FF00 - 1; i >= 0; i--) {
+    for (int i = gResetCallbackCount - 1; i >= 0; i--) {
         lbl_804DB790[i](1, mode);
     }
     DebugPrint("kernel: cancelling DVD...");

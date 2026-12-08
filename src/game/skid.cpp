@@ -126,8 +126,8 @@ SkidSlot* gSkidWheelSlots;   // per-wheel slots
 s32 gSkidWheelCount;         // wheel count
 s32 gSkidTypeCount;         // type count
 SkidType gSkidTypes[4];
-s32 lbl_804B3470[8];      // skid type of each terrain
-u32 lbl_804B3490[8];      // last surface of each car
+s32 gTerrainSkidTypes[8];      // skid type of each terrain
+u32 gCarLastSurfaces[8];      // last surface of each car
 
 extern "C" {
 
@@ -212,9 +212,9 @@ int LoadTerrainSkidData(void) {
         }
         if (n) {
             ParseSkidParameters(&gSkidTypes[gSkidTypeCount], n);
-            lbl_804B3470[i] = gSkidTypeCount++;
+            gTerrainSkidTypes[i] = gSkidTypeCount++;
         } else {
-            lbl_804B3470[i] = -1;
+            gTerrainSkidTypes[i] = -1;
         }
     }
     return gSkidTypeCount > 0;
@@ -390,7 +390,7 @@ void UpdateWheelSkid(const SkidEntry* e, int wi, f32 now) {
     w = &car->wheels[wi];
     int idx = wi + e->index * 4;
     slot = &gSkidWheelSlots[idx];
-    if (w->terrain < 8 && (type = lbl_804B3470[w->terrain]) >= 0) {
+    if (w->terrain < 8 && (type = gTerrainSkidTypes[w->terrain]) >= 0) {
         t = &gSkidTypes[type];
         int skid = 0;
         if (w->ground && w->slip > t->thresh) {
@@ -423,7 +423,7 @@ void UpdateSkidMarks(const SkidEntry* e, int n) {
     f32 maxd = 40000.0f;
     f32 now = GetWorldTime();
     for (int i = 0; i < n; i++, e++) {
-        if (e->dist < maxd && e->car->surface == lbl_804B3490[e->index] && e->active) {
+        if (e->dist < maxd && e->car->surface == gCarLastSurfaces[e->index] && e->active) {
             for (int w = 0; w < 4; w++) {
                 UpdateWheelSkid(e, w, now);
             }
@@ -433,7 +433,7 @@ void UpdateSkidMarks(const SkidEntry* e, int n) {
             gSkidWheelSlots[e->index * 4 + 2].type = -1;
             gSkidWheelSlots[e->index * 4 + 3].type = -1;
         }
-        lbl_804B3490[e->index] = e->car->surface;
+        gCarLastSurfaces[e->index] = e->car->surface;
     }
 }
 

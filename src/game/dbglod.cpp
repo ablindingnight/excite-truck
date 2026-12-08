@@ -48,7 +48,7 @@ const char* lbl_8055EA88;
 bool lbl_8055EA8C;
 bool lbl_8055EA8D;
 bool lbl_8055EA8E;
-bool lbl_8055EA8F;  // show log
+bool gShowDebugLog;  // show log
 bool gDebugWireframe;  // wireframe
 DbgLog lbl_804874F0;
 
@@ -79,7 +79,7 @@ void DrawLodDebugInfo(void) {
     if (lbl_8055EA88) {
         fn_80238A74(150, 63, lbl_8055EA88, 0xFF2DC82D);
     }
-    if (lbl_8055EA8F) {
+    if (gShowDebugLog) {
         int y = 100;
         DrawUIRect(20, 100, 320, 112, 0x60000000);
         for (int i = 0; i < lbl_804874F0.count; i++) {
@@ -128,7 +128,7 @@ int HandleDebugInput(int key) {
         lbl_8055EA8E = true;
         break;
     case 'l':
-        lbl_8055EA8F = !lbl_8055EA8F;
+        gShowDebugLog = !gShowDebugLog;
         break;
     case 'w':
         gDebugWireframe = !gDebugWireframe;

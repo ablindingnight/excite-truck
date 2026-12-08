@@ -72,7 +72,7 @@ public:
 
 ModuleTag lbl_8055E768;
 u32 lbl_8055E770 = ARGB(0xFF, 0xFF, 0, 0);
-s32 lbl_8055E774;          // trailers
+s32 gTrailerCount;          // trailers
 Trailer* gTrailers[8];  // by slot
 
 
@@ -92,7 +92,7 @@ static inline void MulVec(RVec3* out, const RVec3* in, const PlainRVec3* m) {
 }
 
 inline Trailer::Trailer(void) {
-    slot = lbl_8055E774++;
+    slot = gTrailerCount++;
     gTrailers[slot] = this;
     car = GetRaceCarRec(slot);
     detached = 0;
@@ -221,7 +221,7 @@ void FillTrailerDamageEntries(TrailerEntries* r) {
     if (GetPhysicsRaceOpts()->type & 0x400) {
         e = r->entries;
         for (i = 0; i < r->count; e++, i++) {
-            if (e->trailer >= 0 && e->trailer < lbl_8055E774) {
+            if (e->trailer >= 0 && e->trailer < gTrailerCount) {
                 t = gTrailers[e->trailer];
             } else {
                 t = 0;
@@ -249,7 +249,7 @@ void FillTrailerDamageEntries(TrailerEntries* r) {
 
 Trailer::~Trailer(void) {
     gTrailers[slot] = 0;
-    lbl_8055E774--;
+    gTrailerCount--;
 }
 
 void Trailer::Init(BodyDesc* desc) {

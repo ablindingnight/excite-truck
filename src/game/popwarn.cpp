@@ -47,9 +47,9 @@ void ReleaseGTextFont(u8* p);
 void fn_80127464(void);
 void BusyWaitMilliseconds(int ms);
 void StopMusicTrack(void);
-int fn_8027B9EC(int i);
-int fn_8027B8C0(int a);
-int fn_8027B94C(int i);
+int IsChallengePathDone(int i);
+int IsCareerPathFullyUnlocked(int a);
+int IsCareerPathDone(int i);
 void UIEnableGroup(int i);
 s32 UIGetMenuIndex(void);
 int AreFirstTwoControllersConnected(void);
@@ -89,7 +89,7 @@ ModuleTag lbl_8055F250;
 UnkStatic123 lbl_804988F0;  // this unit's end-of-menu tag
 u32 lbl_8055F258 = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055F25C;
-u8 lbl_8055F260;  // career mode active
+u8 gCareerModeActive;  // career mode active
 f32 gMenuMusicBaseVolume;
 u8 lbl_8055F268;
 
@@ -456,7 +456,7 @@ void HandleKioskAttractLoop(void) {
         gMenuMusicBaseVolume = GetMenuMusicVolume();
         lbl_8055F268 = 1;
     }
-    lbl_8055F260 = 1;
+    gCareerModeActive = 1;
     SetControllerConfig(0);
     UpdateMenuJoyPads();
     ClearInputBuffer();
@@ -500,7 +500,7 @@ void HandleKioskAttractLoop(void) {
     GameDoEve(track, 0);
     DisplayThankYouScreen();
     fn_8020C91C(-1);
-    lbl_8055F260 = 0;
+    gCareerModeActive = 0;
 }
 
 // Not in the DOL (dead-stripped): the controller-setup screen for the attached controller type.
@@ -546,7 +546,7 @@ int CalculateMenuOptions(void);
 int DrawCareerDifficultyMenu(void);
 int CreateChallengeMenu(void);
 void InitializeProfileSlot(void);
-void fn_8024CFB4(void);
+void SelectAndLoadProfile(void);
 void fn_8027DDCC(int a);
 void MenuDoChallengeMode(int a);
 void StartHeadToHeadMode(void);
@@ -565,7 +565,7 @@ int fn_8024CF54(void);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.
 void MenuDoDemo(void) {
-    lbl_8055F260 = 1;
+    gCareerModeActive = 1;
     PlayMusicTrack();
     fn_802ECEC4();
     while (RunKioskMenu()) {
@@ -579,7 +579,7 @@ void MenuDoDemo(void) {
                     InitializeProfileSlot();
                     break;
                 case 2:
-                    fn_8024CFB4();
+                    SelectAndLoadProfile();
                     break;
                 case 3:
                     fn_8027DDCC(0);
@@ -656,7 +656,7 @@ void MenuDoDemo(void) {
             } while (stay);
         }
     }
-    lbl_8055F260 = 0;
+    gCareerModeActive = 0;
 }
 
 }  // extern "C"
@@ -718,7 +718,7 @@ const ModeEntry gMainMenuModes[5] = {
     {0, 0, 0},
 };
 
-int fn_80247624(void) { return lbl_8055F260; }
+int IsCareerModeActive(void) { return gCareerModeActive; }
 
 int BlinkKioskGroup(void) {
     if (GetMilliseconds() % 1500 > 500) {
@@ -741,7 +741,7 @@ void fn_8024768C(void) {
     UIHideGroup(0x14);
 }
 
-int fn_802476FC(void) {
+int UpdateMultiplayerOption(void) {
     int ok = 0;
     if (AreFirstTwoControllersConnected() && gMainMenuMode > 0) {
         ok = 1;
@@ -775,7 +775,7 @@ void fn_8024778C(void) {
         UIHideGroup(3);
         break;
     case 2:
-        if (fn_8027B8C0(1)) {
+        if (IsCareerPathFullyUnlocked(1)) {
             UIDisableGroup(3);
         } else {
             UIHideGroup(3);
@@ -783,7 +783,7 @@ void fn_8024778C(void) {
         break;
     }
     for (int i = 0; i < 3; i++) {
-        if (!fn_8027B94C(i)) {
+        if (!IsCareerPathDone(i)) {
             UIHideGroup(i + 11);
         }
     }
@@ -828,7 +828,7 @@ void fn_80247A0C(void) {
         break;
     }
     for (int i = 0; i < 2; i++) {
-        if (!fn_8027B9EC(i)) {
+        if (!IsChallengePathDone(i)) {
             UIHideGroup(i + 11);
         }
     }
@@ -910,7 +910,7 @@ int CalculateMenuOptions(void) {
         }
     }
     lbl_8055BEA8 = 4;
-    if (fn_8027B9EC(0)) {
+    if (IsChallengePathDone(0)) {
         lbl_8055BEA8 = 5;
     }
     if (IsUnlockAll()) {
@@ -923,7 +923,7 @@ int CalculateMenuOptions(void) {
     list.Add(11, !x && gMainMenuMode >= 2);
     list.Add(12, !x && gMainMenuMode >= 3);
     list.Add(13, x);
-    int y = fn_8027B9EC(1);
+    int y = IsChallengePathDone(1);
     list.Add(14, !y && lbl_8055BEA8 >= 5);
     list.Add(15, y);
     list.Add(16, 0);
@@ -956,7 +956,7 @@ int CalculateMenuOptions(void) {
         } else if (lbl_8055F271) {
             r = 6;
         } else {
-            MenuDesc desc = {0, 0, (int (*)(int*))fn_802476FC, 0, 0};
+            MenuDesc desc = {0, 0, (int (*)(int*))UpdateMultiplayerOption, 0, 0};
             desc.layout = mode->lyt;
             desc.items = items;
             r = UIDoMappedDialog(&desc, -999, -999, 1);

@@ -29,7 +29,7 @@ void QueueKey(int key);
 u32 GetMilliseconds(void);
 void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
-void fn_802E830C(s32* map);
+void InitJoyButtonMap(s32* map);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 }
@@ -39,7 +39,7 @@ JoyPad gJoyPads[4];
 KeyMap gGameKeyMap;  // game keys
 KeyMap gMenuKeyMap;  // menu keys
 s32 gJoyButtonMap[14];  // key slot -> button index
-u8 lbl_8055DFD0;      // stick arrows enabled
+u8 gStickArrowsEnabled;      // stick arrows enabled
 s32 gInputChannel;     // owning pad (-1: any)
 
 extern "C" {
@@ -80,7 +80,7 @@ void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
     int key = 0;
     if (m->enabled) {
         u32 dir = p->status.dir;
-        if (dir == 0 && m->stickDirs && lbl_8055DFD0) {
+        if (dir == 0 && m->stickDirs && gStickArrowsEnabled) {
             if (p->status.x < -0.5f) {
                 dir |= 8;
             } else if (p->status.x > 0.5f) {
@@ -162,9 +162,9 @@ void JoyInit(void) {
     InitializeWiiControllers();
     RegisterBackgroundTask(JoyUpdate, "JoyUpdate");
     InitializeInputConfig();
-    lbl_8055DFD0 = 1;
+    gStickArrowsEnabled = 1;
     memset(gJoyButtonMap, -1, sizeof(gJoyButtonMap));
-    fn_802E830C(gJoyButtonMap);
+    InitJoyButtonMap(gJoyButtonMap);
 }
 
 s32* GetJoyButtonMap(void) { return gJoyButtonMap; }

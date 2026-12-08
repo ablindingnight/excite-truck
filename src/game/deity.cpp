@@ -147,7 +147,7 @@ u8 lbl_8055E691;
 u8 gUnlimitedLaps;
 s32 gLeaderLap;    // leader lap
 u8 lbl_8055E698;
-s32 lbl_8055E69C;    // player cars finished
+s32 gPlayerCarsFinished;    // player cars finished
 u8 gGreenFlagTimeSet;     // countdown set
 f32 gGreenFlagTime;    // green flag time
 s32 lbl_8055E6A8;
@@ -176,7 +176,7 @@ int GetMasterRespawn(int car, TeleportInfo* t, int a);
 int fn_801B526C(void);
 int GetCameraTarget(int);
 void SetCameraNextTarget(int car, int slot);
-int fn_8026A27C(int slot);
+int TakePendingCameraOffset(int slot);
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void fn_8000D7F8(int car, f32 t);
 void fn_801CB55C(int car, int place);
@@ -212,7 +212,7 @@ int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
     return 0;
 }
 
-void fn_801B07B4(TeleportInfo* t, const ILPos* at) {
+void GetTeleportSpot(TeleportInfo* t, const ILPos* at) {
     ILPos p = *at;
     while (IsTeleportSpotBlocked(&p.seg->pos, &p.seg->dir)) {
         p.seg = p.seg->next;
@@ -368,7 +368,7 @@ void TeleportCarToTrack(int i) {
                 p.t = c->racing.t;
                 p.mode = c->racing.mode;
             }
-            fn_801B07B4(&t, (ILPos*)&p);
+            GetTeleportSpot(&t, (ILPos*)&p);
         }
     }
     TeleportDeityCar(c, &t);
@@ -405,7 +405,7 @@ int CanTeleportToPlace(int i, s32* place) {
 
 IdealPoint* GetViewedCarSegment(int view) { return gDeityProxyList[GetPlayerCarIndex(view)].racing.seg; }
 
-int fn_801B0F48(u32 a, u32 b) {
+int IsIlposNear(u32 a, u32 b) {
     u32 d = b - a;
     if (a > b) {
         d = a - b;
@@ -439,7 +439,7 @@ void TeleportCarNearPlace(int i, s32 place) {
             u32 il = GetViewedCarSegment(0)->ilpos;
             IdealPoint* s = p.seg;
             while (IsTeleportSpotBlocked(&s->pos, &s->dir)) {
-                if (fn_801B0F48(s->ilpos, il)) {
+                if (IsIlposNear(s->ilpos, il)) {
                     near = 1;
                     break;
                 }
@@ -460,7 +460,7 @@ void TeleportCarNearPlace(int i, s32 place) {
     } else {
         TeleportInfo t;
         t.a40 = -1;
-        fn_801B07B4(&t, (ILPos*)&p);
+        GetTeleportSpot(&t, (ILPos*)&p);
         TeleportDeityCar(c, &t);
     }
 }
@@ -540,9 +540,9 @@ void OffsetCameraTarget(int slot, int car) {
     }
 }
 
-void fn_801B146C(void) {
+void ApplyPendingCameraOffsets(void) {
     for (int i = 0; i < 4; i++) {
-        int c = fn_8026A27C(i);
+        int c = TakePendingCameraOffset(i);
         if (c) {
             OffsetCameraTarget(i, c);
         }
@@ -615,7 +615,7 @@ void UpdateCarFinishTime(DeityCar* c, f32 t) {
                 fn_801CB55C(c->index, c->state.place);
                 fn_801CB360(c->index);
                 if (c->car->type == 'PCAR') {
-                    if (++lbl_8055E69C == gDeityPlayerCount) {
+                    if (++gPlayerCarsFinished == gDeityPlayerCount) {
                         DebugPrint("deity: locking current finish order");
                         for (int i = 0; i < gDeityCarCount; i++) {
                             gDeityProxyList[i].locked = 1;
@@ -903,7 +903,7 @@ static inline void ReleaseCar(DeityCar* c) {
 
 
 void ProcessGreenFlagActivation(void) {
-    fn_801B146C();
+    ApplyPendingCameraOffsets();
     if (IsPhysicsPaused()) {
         return;
     }
@@ -1019,7 +1019,7 @@ void InitializeDeityTestMode(void) {
     lbl_8055E698 = 0;
     gLeaderLap = 0;
     gGreenFlagTime = 0.0f;
-    lbl_8055E69C = 0;
+    gPlayerCarsFinished = 0;
     gGreenFlagTimeSet = 0;
     memset(gCarsByPlace, -1, sizeof(gCarsByPlace));
     GetRacingLines()->Reset();
@@ -1133,7 +1133,7 @@ int InitializeDeitySnapshot(DeitySnap* s) {
     s->players = gDeityPlayerCount;
     s->bC = 0;
     s->leaderDone = lbl_8055E698;
-    s->anyRacing = lbl_8055E69C < gDeityPlayerCount;
+    s->anyRacing = gPlayerCarsFinished < gDeityPlayerCount;
     for (int i = 0; i < gDeityCarCount; i++) {
         DeitySnapCar* c = &s->car[i];
         c->place = gDeityProxyList[i].state.place;

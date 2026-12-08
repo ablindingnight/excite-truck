@@ -125,7 +125,7 @@ StackHeap gMem1Heap;  // MEM1
 StackHeap gMem2Heap;  // MEM2
 u8 gMemEnabled;   // enabled
 u8 gNextAllocFromMem2;   // next alloc from MEM2
-const char* lbl_8055DF84;  // default new name
+const char* gDefaultNewName;  // default new name
 u8 gMemPanicIfDisabled;   // warn when disabled
 s32 gNextAllocAlign;  // next alloc alignment
 s32 lbl_8055DF90;
@@ -230,7 +230,7 @@ void* operator new[](size_t size, const char* name) { return MemAllocTyped(name,
 
 void* operator new(size_t size) {
     if (gMemEnabled) {
-        return MemAllocTyped(lbl_8055DF84 ? lbl_8055DF84 : "<unknown>", size, 3);
+        return MemAllocTyped(gDefaultNewName ? gDefaultNewName : "<unknown>", size, 3);
     }
     GamePanic("new called with no name! (size == %d", size);
     return lbl_8055DF98;

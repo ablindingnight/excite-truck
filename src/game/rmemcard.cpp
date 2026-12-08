@@ -123,16 +123,16 @@ ModuleTag lbl_80560018;
 u8* gMemcardAsyncBuffer;       // async buffer
 DialogHost* lbl_80560024;
 u8 lbl_80560028;
-s32 lbl_8056002C;       // dialog nesting
-const char* lbl_80560030;  // file name
-u8 lbl_80560034;        // saving disabled
+s32 gNandDialogDepth;       // dialog nesting
+const char* g_filename;  // file name
+u8 gSavingDisabled;        // saving disabled
 u8 lbl_80560035;
 SaveTask gMemcardSaveTask;
 
 // Keeps the file name for the delete dialog while a read is in progress.
 struct FileNameGuard {
-    FileNameGuard(const char* name) { lbl_80560030 = name; }
-    ~FileNameGuard(void) { lbl_80560030 = 0; }
+    FileNameGuard(const char* name) { g_filename = name; }
+    ~FileNameGuard(void) { g_filename = 0; }
 };
 
 #include "game/strcopy.h"
@@ -166,14 +166,14 @@ int RunTranslatedNandDialog(const Dialog* d) {
 void MemCardEndCallback(void) { fn_80127464(); }
 
 void AcquireNandDialogHost(void) {
-    if (lbl_8056002C == 0) {
+    if (gNandDialogDepth == 0) {
         OpenNandDialogHost();
     }
-    lbl_8056002C++;
+    gNandDialogDepth++;
 }
 
 void fn_802E8874(void) {
-    if (--lbl_8056002C == 0) {
+    if (--gNandDialogDepth == 0) {
         CloseNandDialogHost();
     }
 }
@@ -187,7 +187,7 @@ int ShowNandDialog(int which) {
 
 int fn_802E88D8(void) {
     if (ShowNandDialog(0)) {
-        lbl_80560034 = 1;
+        gSavingDisabled = 1;
         return 1;
     }
     return 0;
@@ -273,8 +273,8 @@ void DeleteSaveFile(const char* name) {
 }
 
 void DeleteMemCardFiles(void) {
-    if (lbl_80560030) {
-        DeleteSaveFile(lbl_80560030);
+    if (g_filename) {
+        DeleteSaveFile(g_filename);
         DeleteSaveFile("banner.bin");
     } else {
         DebugPrint("rmemcard: g_filename not set for delete file!");
@@ -496,7 +496,7 @@ inline void HandleNANDWriteOperation(Writer* w) {
             NAND_START(NANDOpenAsync((const char*)w->name, (NANDFileInfo*)w->file, (u8)2, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kOpenStart, 4, 0);
         } else {
             if (res == -11) {
-                lbl_80560034 = 1;
+                gSavingDisabled = 1;
                 ShowNandDialog(5);
             }
             res = w->result;
@@ -580,7 +580,7 @@ int SaveGameFile(const char* name, const void* data, s32 size) {
         DebugPrint("rmemcard: block_for_ready fails on writefile!");
         return 0;
     }
-    if (lbl_80560034) {
+    if (gSavingDisabled) {
         DebugPrint("rmemcard: saving has been disabled");
         return 0;
     }

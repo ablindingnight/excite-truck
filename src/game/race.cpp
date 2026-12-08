@@ -186,7 +186,7 @@ extern "C" s32 GetEventLaps(Unk_8000822C* obj) {
     }
 }
 
-extern "C" void fn_8000822C(Unk_8000822C* obj) {
+extern "C" void ClearEventRef(Unk_8000822C* obj) {
     obj->id = -1;
     obj->unk4 = 0;
     obj->flags = 0;
@@ -194,8 +194,8 @@ extern "C" void fn_8000822C(Unk_8000822C* obj) {
     obj->unk8 = 0;
 }
 
-extern "C" void fn_8000824C(Unk_8000822C* obj, s32 id) {
-    fn_8000822C(obj);
+extern "C" void SetEventRefFromId(Unk_8000822C* obj, s32 id) {
+    ClearEventRef(obj);
     EventInfo* src = GetEvent(id);
     obj->id = src->id;
     obj->unk4 = src->type;

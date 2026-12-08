@@ -61,7 +61,7 @@ CamView lbl_80346BA0[8] = {
 #include "dumpdata/lbl_80346BA0.inc"
 };
 
-f32 lbl_8055C598 = -1.0f;  // focus distance override (< 0: use the target)
+f32 gCamFocusDistance = -1.0f;  // focus distance override (< 0: use the target)
 
 class RegionSphere;
 
@@ -134,12 +134,12 @@ static inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 static inline f32 PcSq(f32 v) { return v * v; }  /* Helper name unproven */
 f32 lbl_8055F540 = DegToRad(18.75f);
 f32 lbl_8055F544 = DegToRad(112.5f);
-s32 lbl_8055F548;  // TV camera count
-s32 lbl_8055F54C;  // last TV camera type
+s32 gTvCameraCount;  // TV camera count
+s32 gLastTvCameraType;  // last TV camera type
 s32 gCamRegionSphereCount;  // region spheres loaded
 s32 gCamRegionCount;  // regions prepared
 u8 lbl_8055F558;
-static CamCycle lbl_8049A258[5];
+static CamCycle gCamCycles[5];
 static TvCamera lbl_8049A2C8[200];
 static RegionSphere gCamRegionSpheres[32];
 static CamRegion gCamRegions[32];
@@ -369,7 +369,7 @@ int find_best_region(CarBody* car, int type) {
 int ResourceExists(const char* name);  // file exists
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
-void fn_80277740(void);
+void ClearNamedCams(void);
 int ReadNamedCameraBlock(ValueNode* t);  // named camera table (namedcam.cpp)
 void InitDefaultNamedCams(void);
 
@@ -377,15 +377,15 @@ void InitDefaultNamedCams(void);
 // Without it, falls back to the old camera2.val (TV cameras only).
 void LoadCameraFile(const char* path) {
     gCamRegionSphereCount = 0;
-    lbl_8055F548 = 0;
-    fn_80277740();
+    gTvCameraCount = 0;
+    ClearNamedCams();
     if (ResourceExists(path)) {
         ValueTable* t = LoadValueTable(path);
         ValueNode* n;
         for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(n->GetName(), "cam")) {
-                if (lbl_8049A2C8[lbl_8055F548].Load(n)) {
-                    lbl_8055F548++;
+                if (lbl_8049A2C8[gTvCameraCount].Load(n)) {
+                    gTvCameraCount++;
                 }
             } else if (!strcasecmp(n->GetName(), "region_sphere")) {
                 if (gCamRegionSpheres[gCamRegionSphereCount].Load(n)) {
@@ -401,9 +401,9 @@ void LoadCameraFile(const char* path) {
         ValueNode* n;
         for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(n->GetName(), "cam")) {
-                if (lbl_8055F548 < 200) {
-                    if (lbl_8049A2C8[lbl_8055F548].Load(n)) {
-                        lbl_8055F548++;
+                if (gTvCameraCount < 200) {
+                    if (lbl_8049A2C8[gTvCameraCount].Load(n)) {
+                        gTvCameraCount++;
                     } else {
                         DebugPrint("physcam: failed to load tv camera (index %d)", i);
                     }
@@ -458,8 +458,8 @@ void ResetGroundHint(u8* h);
 int SnapToGroundWithHint(u8* h, f32* pos);
 f32 GetGroundHeightWithHint(u8* h, f32 x, f32 z);
 void UpdateCamShake(u8* shake, u32 t, int a);
-void fn_80266070(u8* shake, f32* a, f32* b, f32* c);
-void fn_80266170(u8* funky, u32 t, int a, int fresh, f32 fov);
+void ApplyCamShake(u8* shake, f32* a, f32* b, f32* c);
+void UpdateFunkyFov(u8* funky, u32 t, int a, int fresh, f32 fov);
 void CalculateEasedPosition(u8* funky, f32* a, f32* b, f32* c, f32* d);
 void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
 void UpdateTracksideCamera(u8* p, f32* w, u8* tv, f32 fov);
@@ -534,11 +534,11 @@ void fn_80271624(int mode, u8* p) {
             DebugPrint("%s", "PhysCam warning: car pit mode is invalid");
         }
     case 0:
-        group = lbl_8049A258[0].cur + 2;
+        group = gCamCycles[0].cur + 2;
         break;
     }
     GetCurrentEventType();
-    if (lbl_8055F548 > 1) {
+    if (gTvCameraCount > 1) {
         int fresh = 0;
         int idx;
         if (mode == 11) {
@@ -607,19 +607,19 @@ void fn_80271624(int mode, u8* p) {
             r->vel.x = 0.0f;
             r->vel.y = 0.0f;
             r->vel.z = 0.0f;
-            if (lbl_8055F54C != tv->type) {
+            if (gLastTvCameraType != tv->type) {
                 ResetGroundHint((u8*)&r->h1EC);
             }
             if (tv->flags & 2) {
                 UpdateCamShake((u8*)&r->w160, GetMilliseconds(), IsPhysicsPaused());
-                fn_80266070((u8*)&r->w160, (f32*)&r->v4C, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
+                ApplyCamShake((u8*)&r->w160, (f32*)&r->v4C, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
             } else {
                 r->v4C.x = r->carFrame.origin.x;
                 r->v4C.y = r->carFrame.origin.y;
                 r->v4C.z = r->carFrame.origin.z;
             }
             if (tv->flags & 1) {
-                fn_80266170((u8*)&r->w178, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
+                UpdateFunkyFov((u8*)&r->w178, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
                 r->fov = r->f194 = TvLerp(r->w178.x, r->fov, r->w178.y);
             }
             switch (tv->type) {
@@ -677,7 +677,7 @@ void fn_80271624(int mode, u8* p) {
                 GamePanic("Unknown camera %d", tv->type);
                 break;
             }
-            lbl_8055F54C = tv->type;
+            gLastTvCameraType = tv->type;
             if (tv->flags & 1) {
                 CalculateEasedPosition((u8*)&r->w178, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis.z.x, (f32*)&r->v4C);
             }
@@ -690,7 +690,7 @@ void fn_80271624(int mode, u8* p) {
                 d[1] = r->carFrame.origin.y - r->pose.origin.y;
                 d[2] = r->carFrame.origin.z - r->pose.origin.z;
                 f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.basis.z);
-                focus = lbl_8055C598 < 0.0f ? focus : lbl_8055C598;
+                focus = gCamFocusDistance < 0.0f ? focus : gCamFocusDistance;
                 r->f1A0 = focus > 5.0f ? focus : 5.0f;
             }
         } else if (idx != -10) {
@@ -1226,22 +1226,22 @@ static void SaveTvCamera(void* f, const TvCamera* c) {
 }
 extern "C" {
 
-void fn_80273354(void) {
-    memset(lbl_8049A258, 0, sizeof(lbl_8049A258));
-    lbl_8049A258[1].first = 0;
-    lbl_8049A258[1].count = 1;
-    lbl_8049A258[2].first = 1;
-    lbl_8049A258[2].count = 1;
-    lbl_8049A258[3].first = 2;
-    lbl_8049A258[3].count = 3;
-    lbl_8049A258[4].first = 5;
-    lbl_8049A258[4].count = 3;
+void InitCamCycles(void) {
+    memset(gCamCycles, 0, sizeof(gCamCycles));
+    gCamCycles[1].first = 0;
+    gCamCycles[1].count = 1;
+    gCamCycles[2].first = 1;
+    gCamCycles[2].count = 1;
+    gCamCycles[3].first = 2;
+    gCamCycles[3].count = 3;
+    gCamCycles[4].first = 5;
+    gCamCycles[4].count = 3;
     LoadCamera3Val();
 }
 
 void fn_802733C8(void) {
     ReloadCameraStats();
-    lbl_8055F54C = 0x12;
+    gLastTvCameraType = 0x12;
 }
 
 void fn_802733F0(void) {}
@@ -1251,7 +1251,7 @@ void AdvanceCameraCycle(u8* p) {
     if (!r->b138 && lbl_8055F558) {
         int t = CameraModeToCycleIndex(r->mode);
         if (t != 6) {
-            CamCycle* c = &lbl_8049A258[t];
+            CamCycle* c = &gCamCycles[t];
             if (++c->cur >= c->count) {
                 c->cur = 0;
             }
@@ -1285,13 +1285,13 @@ int CameraModeToCycleIndex(int x) {
 extern u8 lbl_8055F480;
 
 // HUD/feature flags for the camera used in `mode`.
-u32 fn_802734F0(int mode) {
+u32 GetCameraModeFlags(int mode) {
     int t = CameraModeToCycleIndex(mode);
     u32 f = 0;
     if (lbl_8055F480) {
         f |= 8;
     } else if (t != 6 && t != 0) {
-        CamCycle* c = &lbl_8049A258[t];
+        CamCycle* c = &gCamCycles[t];
         CamView* v = &lbl_80346BA0[c->cur + c->first];
         if (!v->b24) {
             f |= 1;
@@ -1393,7 +1393,7 @@ static inline void Set3f(f32* o, f32 x, f32 y, f32 z) {
 // Applies the current view of camera cycle `ci` to camera `p`.
 void camera_car(u8* p, int ci) {
     CamRec* r = (CamRec*)p;
-    CamCycle* cyc = &lbl_8049A258[ci];
+    CamCycle* cyc = &gCamCycles[ci];
     CamView* v = &lbl_80346BA0[cyc->first + cyc->cur];
     switch (v->type) {
     case 34: {
@@ -1421,7 +1421,7 @@ void camera_car(u8* p, int ci) {
     case 7: {
         int t = CameraModeToCycleIndex(r->w4);
         if (!(t == 6 || t == 0 || t == ci)) {
-            CamCycle* o = &lbl_8049A258[t];
+            CamCycle* o = &gCamCycles[t];
             CopyCameraData(v->type, lbl_80346BA0[o->first + o->cur].type, p);
         } else {
             CopyCameraData(v->type, lbl_80346BA0[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, p);

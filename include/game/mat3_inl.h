@@ -3,7 +3,7 @@
 
 // Mat3Mul as the header inline it is in the retail build (opt-in per unit until every caller is converted).
 //
-// Proof that it is an inline: drivmod ComputeRiderBonePoses / fn_80201018 and interlude ApplyInterludeCamera contain its whole body
+// Proof that it is an inline: drivmod ComputeRiderBonePoses / DrawDriverModel and interlude ApplyInterludeCamera contain its whole body
 // expanded in place, with the eighteen 6-argument dot products left as calls to the weak Dot__Fffffff. That is what
 // MWCC does with an expanded inline whose size estimate is over its nested-inline budget (512 units; this body
 // measures 527): the body is expanded, but nothing it calls is. racing.cpp holds the copy the linker kept

@@ -11,7 +11,7 @@ void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
-extern const s32 lbl_802FA300[3];  // stat level thresholds (mroll.cpp)
+extern const s32 kStatLevelThresholds[3];  // stat level thresholds (mroll.cpp)
 extern const f32 lbl_80563758;     // 0.0
 extern const f32 lbl_8056375C;     // 0.43
 extern const f32 lbl_80563760;     // 0.37
@@ -46,7 +46,7 @@ public:
             int lvl = 0;
             for (int i = 0; i < 3; i++) {
                 s32 v = *value;
-                if (v && v >= lbl_802FA300[i]) {
+                if (v && v >= kStatLevelThresholds[i]) {
                     lvl = i + 1;
                 }
             }

@@ -39,7 +39,7 @@ static inline f32 Round(f32 f) { return f < 0.0f ? f - 0.5f : 0.5f + f; }
 
 ModuleTag lbl_8055E168;
 s32 lbl_8055E170;  // compared car rank
-s32 lbl_8055E174;  // frame counter
+s32 gCatchupFrameCounter;  // frame counter
 CatchupState gCatchupState;
 Catchup gCatchupSettings;
 
@@ -130,12 +130,12 @@ void CalculateCatchupValues(s32 n) {
 
 void ResetCatchupState(void) {
     gCatchupState.speed = 1.0f;
-    lbl_8055E174 = 0;
+    gCatchupFrameCounter = 0;
     gCatchupState.active = 0;
 }
 
 void TickCatchup(void) {
-    if ((++lbl_8055E174 & 7) == 0) {
+    if ((++gCatchupFrameCounter & 7) == 0) {
         UpdateCatchupValue();
     }
 }

@@ -87,12 +87,12 @@ struct MusicTrack {
 ModuleTag lbl_8055EDC8;
 int gMusicOptionCallback = -1;          // settings callback handle
 u8 lbl_8055EDD0;                // active
-u8 lbl_8055EDD4[2];             // song loaded
+u8 gMusicSongLoaded[2];             // song loaded
 f32 gMenuMusicVolume;               // volume
 u8 gMusicPlaying;                // playing
 int gCurrentSong;               // current song
 volatile int gRequestedSong;      // requested song
-s32 lbl_8055EDE8;               // time of the request
+s32 gSongRequestTime;               // time of the request
 MusicTrack gMusicPlayerTracks[2];
 
 extern "C" {
@@ -131,7 +131,7 @@ const char* gMusicPlayerSongNames[2] = {"mus_ui", "mus_credits"};
 void UpdateMusicFadeAndLoad(void) {
     if (lbl_8055EDD0) {
         f32 fade = 1.0f;
-        s32 dt = GetMilliseconds() - lbl_8055EDE8;
+        s32 dt = GetMilliseconds() - gSongRequestTime;
         if (gCurrentSong != gRequestedSong) {
             if (dt >= 400 || dt < 0 || gCurrentSong == -1) {
                 gCurrentSong = gRequestedSong;
@@ -144,7 +144,7 @@ void UpdateMusicFadeAndLoad(void) {
             MusicTrack* t = &gMusicPlayerTracks[i];
             int part;
             char buf[0x40];
-            if (!lbl_8055EDD4[i]) {
+            if (!gMusicSongLoaded[i]) {
                 sprintf(buf, "%s.sng", gMusicPlayerSongNames[i]);
                 if (IsResourceSetLoaded(buf)) {
                     WaitForResourceSet(buf);
@@ -153,7 +153,7 @@ void UpdateMusicFadeAndLoad(void) {
                         t->voice = CreateSound2DInPlace(buf, 0, t->buf, 0x70);
                         DebugPrint("music: track %d.%d (%s) is loaded (%p)", i, part, buf, t->voice);
                     }
-                    lbl_8055EDD4[i] = 1;
+                    gMusicSongLoaded[i] = 1;
                 }
             }
             for (part = 0; part < 1; part++) {
@@ -199,11 +199,11 @@ void InitializeMusicPlayer(void) {
     gCurrentSong = 0;
     lbl_8055EDD0 = 1;
     gRequestedSong = 0;
-    lbl_8055EDE8 = 0;
+    gSongRequestTime = 0;
     for (int i = 0; i < 2; i++) {
         char buf[0x40];
         sprintf(buf, "%s.sng", gMusicPlayerSongNames[i]);
-        lbl_8055EDD4[i] = 0;
+        gMusicSongLoaded[i] = 0;
         DebugPrint("music: loading %s...", buf);
         QueueResourceSet(buf);
     }
@@ -224,7 +224,7 @@ void ReleaseMusicPlayer(void) {
         char buf[0x40];
         sprintf(buf, "%s.sng", gMusicPlayerSongNames[i]);
         ReleaseResourceSet(buf);
-        lbl_8055EDD4[i] = 0;
+        gMusicSongLoaded[i] = 0;
     }
 }
 
@@ -245,7 +245,7 @@ void UpdateMusicTrackIndex(int song) {
     if (song != gRequestedSong) {
         DebugPrint("music: setting song idx to %d", song);
         gRequestedSong = song;
-        lbl_8055EDE8 = GetMilliseconds();
+        gSongRequestTime = GetMilliseconds();
     }
 }
 

@@ -191,7 +191,7 @@ u32 lbl_8055E950 = ARGB(0x7F, 0, 0, 0);
 Rumble gRumbleSound;
 ASText gActionText;
 FixedArr<ActionSequence*, 64> gActionSequences;
-u8 lbl_8055E954;  // started
+u8 gActionSequencesStarted;  // started
 
 extern "C" {
 void LoadActionSequences(const char* file);
@@ -206,7 +206,7 @@ int HasActionSequenceRumble(ActionSequence* s);
 void UpdateCameraTargetPosition(ActionSequence* s, const ActVec* pos);
 
 void InitializeRumbleSound(void) {
-    lbl_8055E954 = 1;
+    gActionSequencesStarted = 1;
     gRumbleSound.snd = Create3DSound("rumble.sfx", 5, &gRumbleSound.vel, &gRumbleSound.pos);
     if (gRumbleSound.snd) {
         gRumbleSound.snd->radius = 100.0f;
@@ -234,7 +234,7 @@ void fn_801D481C(void) {
 }
 
 void ResetSoundSystem(void) {
-    lbl_8055E954 = 0;
+    gActionSequencesStarted = 0;
     delete gRumbleSound.snd;
     ClearActionSequences();
 }
@@ -279,7 +279,7 @@ inline void DrawTitle(u32 color, const char* s) { DrawFormattedString(color, 12,
 /* Helper name unproven */
 inline void DrawLine(u32 color, f32 y, const char* s) { DrawFormattedString(color, 12, "%s", 1.0f, 0.0f, y, s); }
 
-extern "C" void fn_801D490C(void) {
+extern "C" void DrawActionText(void) {
     f32 dur = gActionText.duration;
     f32 start = gActionText.start;
     f32 now = gPhysicsTime;

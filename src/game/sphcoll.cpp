@@ -1175,7 +1175,7 @@ int CollideExplicitSphereBox(u8* p, u8* q, const RVec3* c, u32 debug, f32 r) {
 u32 BoxShape::vf50(void) {
     return (u32)this->frame; }
 
-f32 lbl_8055A4C0 = 0.8f;           // 0.8, car-on-car friction
+f32 gCarOnCarFriction = 0.8f;           // 0.8, car-on-car friction
 
 // Sphere p against box q (half extents 0x24..0x2C, bounding radius 0x30, end-cap flags at 0x34), the box
 // optionally offset by `off` in its own frame. Clamps the sphere centre into the box (`dir`, a direction in box
@@ -1326,7 +1326,7 @@ int CollideSphereWithBox(u8* p, u8* q, const RVec3* off, const RVec3* dir) {
             bool qa = (qf & mask) != 0;
             bool pa = (pf & mask) != 0;
             if ((qa && IsCarObj((u8*)pb)) || (pa && IsCarObj((u8*)qb))) {
-                fr = lbl_8055A4C0;
+                fr = gCarOnCarFriction;
                 t = 2.8f * (PSVECDotProduct((const Vec*)&pb->mtx.rot.z, (const Vec*)&qb->mtx.rot.z) - 0.5f);
                 fr *= MaxF(MinF(1.0f, t), 0.0f);
                 if (pa) {
@@ -1482,11 +1482,11 @@ void CollideTubeFlatSphere(u8* p, u8* q) {
     fn_8019CE3C(q, (u32)p);
 }
 
-RVec3 fn_801A1F44(u8* q);
+RVec3 GetShapePosition(u8* q);
 
 // Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
 void CollideFlatSphereBox(u8* p, u8* q, const RVec3* a, const RVec3* b) {
-    RVec3 c = fn_801A1F44(q);
+    RVec3 c = GetShapePosition(q);
     f32 d[3];
     d[0] = c.x - ((FlatSphereShape*)p)->f34;
     d[1] = c.y - ((FlatSphereShape*)p)->f38;
@@ -2101,7 +2101,7 @@ SphereShape::SphereShape(u32 a, u32 swap) : CollShape(a, swap) {
     this->f50 = 0.0f;
 }
 
-void fn_8019EECC(u8* p, RVec3* v) {
+void AddCollVolumeOffset(u8* p, RVec3* v) {
     v->x += ((CollVolume*)p)->offset.x;
     v->y += ((CollVolume*)p)->offset.y;
     v->z += ((CollVolume*)p)->offset.z;
@@ -2263,7 +2263,7 @@ void AttachedSphereShape::vf0C(void) {
     t.v[0] = t.v[0] + this->f58;
     this->center.Set(t.v[0], t.v[1], t.v[2]);
     if (this->owner) {
-        fn_8019EECC((u8*)this->owner, (RVec3*)&this->center);
+        AddCollVolumeOffset((u8*)this->owner, (RVec3*)&this->center);
     }
     ((SphereShape*)p)->SphereShape::vf0C();
 }
@@ -2574,7 +2574,7 @@ void AddSphereToGroup(u8* p, u8* s) {
     g->count++;
 }
 
-void fn_801A0444(CollShape* p, CollShape* q) {
+void SetSphereGroupBox(CollShape* p, CollShape* q) {
     ((SphereGroup*)p)->child = (u8*)q;
     ((SphereGroup*)p)->f164 = ((BoxShape*)q)->half.x;
     ((SphereGroup*)p)->f168 = ((BoxShape*)q)->half.y;
@@ -2596,7 +2596,7 @@ static inline f32 CentreDist2(u8* p, u8* q) {
 
 // d = p's frame centre relative to box q's centre.
 static inline void FromBoxCentre(RVec3* d, u8* p, u8* q) {
-    RVec3 c = fn_801A1F44(q);
+    RVec3 c = GetShapePosition(q);
     RMtx* fp = ((SphereGroup*)p)->frame;
     d->x = fp->pos.x - c.x;
     d->y = fp->pos.y - c.y;
@@ -3111,7 +3111,7 @@ int BoxShape::vf18(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
     return 0;
 }
 
-RVec3 fn_801A1F44(u8* q) {
+RVec3 GetShapePosition(u8* q) {
     RMtx* o = (RMtx*)VE(q)->v50();
     return o->pos;
 }

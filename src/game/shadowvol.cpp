@@ -60,7 +60,7 @@ extern const f32 lbl_8055F7A0 = DegToRad(45.0f);
 int gShadowCasterCount;            // caster count
 StaticShadow* gStaticShadows;  // static shadows
 int gStaticShadowCount;            // static shadow count
-u32 lbl_8055F7B0;            // shadow colour
+u32 gShadowColor;            // shadow colour
 u8 gShadowVolumesFailed;             // failure reported
 ShadowCaster* gShadowCasters[64];
 
@@ -77,16 +77,16 @@ void StoreStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, 
 void InitShadowVolumes(void*) {
     ClearShadowVolumes();
     InitializeStaticShadows();
-    lbl_8055F7B0 = 0x50000000;
+    gShadowColor = 0x50000000;
 }
 
-void fn_802978E4(void) {
+void FreeShadowVolumes(void) {
     UnloadModelInstances();
     gShadowCasterCount = 0;
 }
 
 void DrawShadowVolumePass(int) {
-    if (fn_802C9C8C(lbl_8055F7B0)) {
+    if (fn_802C9C8C(gShadowColor)) {
         fn_802C7ADC((GetWorldRaceOpts()->flags >> 1) & 1);
         UpdateShadowAlpha();
         DrawShadowVolumes();
@@ -107,7 +107,7 @@ void fn_8029798C(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 ra
     StoreStaticShadow(model, mtx, color, alpha, radius);
 }
 
-void SetShadowColor(u32 color) { lbl_8055F7B0 = color; }
+void SetShadowColor(u32 color) { gShadowColor = color; }
 
 void ClearShadowVolumes(void) { gShadowCasterCount = 0; }
 

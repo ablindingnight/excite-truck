@@ -263,7 +263,7 @@ void SavePopupSeenFlags(void) {
     gQueuedPopups.count = 0;
 }
 
-void fn_801DEFE0(void) {
+void UpdatePopupPause(void) {
     if (gCurrentPopup) {
         PausePhysics();
         SetVolumeClamped(gPopupVolumeHandle, 0.0f);

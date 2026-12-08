@@ -154,7 +154,7 @@ struct RPacket;
 struct BodyState;
 
 extern "C" {
-void fn_801838C8(CarBody* p);
+void ResetCarBody(CarBody* p);
 void ScaleSphereGroup(CollShape* p, f32 s);
 void ApplyCarSetup(CarBody* p);
 CarMesh* LoadCarMesh(const char* name);
@@ -236,7 +236,7 @@ f32 GetCarStateTime(u8* p);
 void FadeCarStateColors(u8* p, f32 v);
 int fn_801769C4(void);
 void AllocMassLists(int n);
-void fn_801AFC28(void);
+void ResetLooseWheels(void);
 void RegisterCarBodyTunables(void);
 void AddTuneSwitch(const char* name, u8* flag);
 void fn_8018C50C(void);
@@ -290,7 +290,7 @@ f32 gBadLandingBounceTime;
 u8 lbl_8055E4F4;
 u8 lbl_8055E4F5;
 u8 lbl_8055E4F6;
-u8 lbl_8055E4F7;  // the zone-mode limiter message was shown
+u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 
 
 
@@ -469,7 +469,7 @@ void InitCarBodyModule(void) {
     lbl_8055E4F4 = (flags >> 19) & 1;
     gCarBodyCount = 0;
     AllocMassLists(8);
-    fn_801AFC28();
+    ResetLooseWheels();
     lbl_8055E4D4 = 1;
     RegisterCarBodyTunables();
     if (firstInit) {
@@ -482,13 +482,13 @@ void InitCarBodyModule(void) {
     fn_8018C50C();
 }
 
-void fn_80181FC4(void) {
+void ShutdownCarBodyModule(void) {
     fn_8018C510();
     fn_801AFC38();
     FreeMassList();
 }
 
-void fn_80181FEC(void) {
+void CreateCarManagers(void) {
     CreateCarElemMgr();
     CreateCarGearMgr();
 }
@@ -653,8 +653,8 @@ void CarBody::Init(BodyDesc* d) {
     f5A8 = Mph(1000.0f);
     if (GetPhysicsRaceOpts()->type != 0x180201) {
         f5A8 = Mph(f2C8 + chassis->GetFloat("speed_limiter", f5A8));
-    } else if (!lbl_8055E4F7) {
-        lbl_8055E4F7 = 1;
+    } else if (!gZoneLimiterShown) {
+        gZoneLimiterShown = 1;
         DebugPrint("%s", "CAR: Disabling speed limiter in zone mode.");
     }
     f5DC = chassis->GetFloat("gravity_boost", 0.0f);
@@ -698,7 +698,7 @@ void CarBody::Init(BodyDesc* d) {
     if (GetPhysicsRaceOpts()->type == 0x180304) {
         f25C8 = 1;
     }
-    fn_801838C8(this);
+    ResetCarBody(this);
 }
 
 extern "C" {
@@ -804,7 +804,7 @@ void BuildCarBodyCollision(CarBody* p, u8* desc) {
     RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
     CollShape* box = new ("car_box") OrientedBoxShape((const RMtx*)&p->mtx, center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
                           0.5f * (maxZ - minZ));
-    fn_801A0444(p->f268, box);
+    SetSphereGroupBox(p->f268, box);
     p->AddShape(p->f268);
     p->b1E8 = 1;
     ((CbShapeV*)p->f268)->SetGroup(0x6D);
@@ -897,7 +897,7 @@ void CarBody::Reset(void) {
     *(CbPose*)&mtx = *(CbPose*)&block;
     Transform();
     RigidBody::Reset();
-    fn_801838C8(this);
+    ResetCarBody(this);
 }
 
 
@@ -961,7 +961,7 @@ void fn_8018F6F8(CarBody* p);
 
 // Puts the body back to its start state: clears the suspension/sway/damage state, the joints and the
 // wheels, re-places the car on its start pose and reapplies the tuned setup.
-void fn_801838C8(CarBody* p) {
+void ResetCarBody(CarBody* p) {
     p->f5E4 = 0.0f;
     SetCarBodyScale(p, 1.0f);
     p->f5EC = 0.0f;
@@ -1390,7 +1390,7 @@ f32 fn_801DDC8C(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C fi
 f32 fn_801DCF48(RVec3* n, f32 x, f32 z);
 void DebugPrint(const char* fmt, ...);
 extern s32 gPhysicsFrame;
-int fn_8014E708(s32 id);
+int GetBetaMeterTotal(s32 id);
 void TryShowPopup(int a, int b);
 f32 fn_801B8950(s32 id);
 void fn_801B8964(s32 id, f32 v);
@@ -1887,7 +1887,7 @@ void fn_80183E7C(CarBody* p) {
     if (p->f25BC > __float_epsilon[0]) {
         p->f258C = MaxF(p->f258C, p->f25BC);
         p->f25BC = MaxF(p->f25BC - 0.016683351f, 0.0f);
-        if (!fn_8014E708(p->index)) {
+        if (!GetBetaMeterTotal(p->index)) {
             s32 id = p->index;
             fn_801796CC(16, &id, 4);
         }
@@ -3367,7 +3367,7 @@ struct SprPin {
 
 extern "C" {
 void InitPSys(u8* sys, int nv, const SprVert* v, int ne, const SprEdge* e, int np, const SprPin* pins);
-void fn_801C2170(u8* sys, const CarMesh* desc, void* owner);
+void InitPSysFromDesc(u8* sys, const CarMesh* desc, void* owner);
 }
 
 
@@ -3376,7 +3376,7 @@ extern "C" {
 // Builds the body's spring system: per attachment point a pinned particle and a free one, joined by an edge.
 void BuildSpringSystem(CarBody* p) {
     if (p->f26C4) {
-        fn_801C2170(p->f26C4, p->mesh, (u8*)&p->world);
+        InitPSysFromDesc(p->f26C4, p->mesh, (u8*)&p->world);
     }
     if (p->f26C8) {
         SprVert verts[8];
@@ -3501,11 +3501,11 @@ void fn_8018ADEC(CarBody* p) { gCarGears[p->index].request = -10; }
 
 void fn_8018AE08(CarBody* p) { gCarGears[p->index].request = -10; }
 
-void fn_8018AE24(CarBody* p, u8 v) { p->f260D = v; }
+void SetCarBoostHeld(CarBody* p, u8 v) { p->f260D = v; }
 
-void fn_8018AE2C(CarBody* p, f32 v) { p->f2600 = v; }
+void SetCarPitchInput(CarBody* p, f32 v) { p->f2600 = v; }
 
-void fn_8018AE34(CarBody* p, f32 v) { p->f2604 = v; }
+void SetCarRollInput(CarBody* p, f32 v) { p->f2604 = v; }
 
 f32 fn_8018AE3C(CarBody*) { return 0.0f; }
 

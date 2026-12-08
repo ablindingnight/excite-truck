@@ -11,12 +11,12 @@ BOOL IsLoadingFading(void);
 extern "C" {
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 f32 GetMenuMusicVolume(void);                                       // music volume
-void fn_80210510(f32 volume);
-void fn_8021037C(void);
-void fn_802103BC(void);
-void fn_80210444(void);
-u8 fn_802104B8(void);
-void fn_80210688(int a);
+void SetTrackMusicVolume(f32 volume);
+void InitTrackMusic(void);
+void ShutdownTrackMusic(void);
+void ResetTrackMusic(void);
+u8 HasTrackMusic(void);
+void UpdateTrackMusic(int a);
 }  // extern "C"
 u8 IsEscapeMenuActive(void);
 int fn_80009C84(void);
@@ -47,19 +47,19 @@ struct MusicTrack {
 
 ModuleTag lbl_8055EE30;
 Sound2D* gGoalLineSound;  // goal line sting
-s32 lbl_8055EE3C;       // race end time
+s32 gRaceMusicEndTime;       // race end time
 u8 gRaceMusicPaused;        // paused
-u8 lbl_8055EE41;        // track song loaded
-u8 lbl_8055EE42;        // pre-race song loaded
-u8 lbl_8055EE43;        // post-race song loaded
-u8 lbl_8055EE44;        // race over
-u8 lbl_8055EE45;        // loading seen
+u8 gTrackSongLoaded;        // track song loaded
+u8 gPreRaceSongLoaded;        // pre-race song loaded
+u8 gPostRaceSongLoaded;        // post-race song loaded
+u8 gMusicRaceOver;        // race over
+u8 gMusicLoadingSeen;        // loading seen
 u8 lbl_8055EE46;
-f32 lbl_8055EE48;  // music volume
+f32 gRaceMusicVolume;  // music volume
 f32 gRaceMusicFade;  // fade
 f32 gRaceMusicFadeTarget;  // fade target
-f32 lbl_8055EE54;  // post-race duck
-u8 lbl_8055EE58;   // muted
+f32 gPostRaceMusicDuck;  // post-race duck
+u8 gRaceMusicMuted;   // muted
 MusicTrack gRaceMusicTracks[3];
 char gTrackMusicSongName[0x20];  // track song
 const char* lbl_8055B5D0 = "mus_prerace.sng";
@@ -68,12 +68,12 @@ const char* lbl_8055B5D4 = "mus_postrace.sng";
 extern "C" {
 
 void UpdateMusicVolume(void) {
-    f32 v = lbl_8055EE48 * gRaceMusicFade;
-    if (lbl_8055EE58) {
+    f32 v = gRaceMusicVolume * gRaceMusicFade;
+    if (gRaceMusicMuted) {
         if (gRaceMusicPaused) {
             v = 0.2f * v;
         }
-        fn_80210510(v);
+        SetTrackMusicVolume(v);
         for (int i = 0; i < 3; i++) {
             for (int part = 0; part < 1; part++) {
                 if (gRaceMusicTracks[i].snd[part]) {
@@ -82,11 +82,11 @@ void UpdateMusicVolume(void) {
             }
         }
     } else {
-        f32 music = v * lbl_8055EE54;
+        f32 music = v * gPostRaceMusicDuck;
         if (lbl_8055EE46) {
             music *= (255 - GetWorldFadeAlpha()) / 255.0f;
         }
-        fn_80210510(0.0f);
+        SetTrackMusicVolume(0.0f);
         for (int i = 0; i < 3; i++) {
             for (int part = 0; part < 1; part++) {
                 if (gRaceMusicTracks[i].snd[part]) {
@@ -115,10 +115,10 @@ struct HeapGuard {
 
 void LoadMusicTracks(void) {
     gRaceMusicPaused = 0;
-    lbl_8055EE48 = GetMenuMusicVolume();
+    gRaceMusicVolume = GetMenuMusicVolume();
     gRaceMusicFade = 1.0f;
     gRaceMusicFadeTarget = 1.0f;
-    lbl_8055EE54 = 1.0f;
+    gPostRaceMusicDuck = 1.0f;
     for (int i = 0; i < 3; i++) {
         MusicTrack* t = &gRaceMusicTracks[i];
         const char* song = NULL;
@@ -126,15 +126,15 @@ void LoadMusicTracks(void) {
         switch (i) {
         case 0:
             song = gTrackMusicSongName;
-            loaded = &lbl_8055EE41;
+            loaded = &gTrackSongLoaded;
             break;
         case 1:
             song = lbl_8055B5D0;
-            loaded = &lbl_8055EE42;
+            loaded = &gPreRaceSongLoaded;
             break;
         case 2:
             song = lbl_8055B5D4;
-            loaded = &lbl_8055EE43;
+            loaded = &gPostRaceSongLoaded;
             break;
         }
         if (!*loaded && IsResourceSetLoaded(song)) {
@@ -157,9 +157,9 @@ void LoadMusicTracks(void) {
 }
 
 void LoadGoalLineSound(void) {
-    fn_8021037C();
+    InitTrackMusic();
     gGoalLineSound = CreateSound2D("goalline.sfx", 1);
-    lbl_8055EE45 = 0;
+    gMusicLoadingSeen = 0;
     lbl_8055EE46 = 0;
 }
 
@@ -168,7 +168,7 @@ void StopMusicAndCleanup(void) {
         delete gGoalLineSound;
     }
     gGoalLineSound = NULL;
-    fn_802103BC();
+    ShutdownTrackMusic();
     for (int i = 0; i < 3; i++) {
         for (int part = 0; part < 1; part++) {
             if (gRaceMusicTracks[i].snd[part]) {
@@ -181,29 +181,29 @@ void StopMusicAndCleanup(void) {
     ReleaseResourceSet(gTrackMusicSongName);
     ReleaseResourceSet(lbl_8055B5D4);
     ReleaseResourceSet(lbl_8055B5D0);
-    lbl_8055EE43 = 0;
-    lbl_8055EE42 = 0;
-    lbl_8055EE41 = 0;
+    gPostRaceSongLoaded = 0;
+    gPreRaceSongLoaded = 0;
+    gTrackSongLoaded = 0;
 }
 
-void fn_8020C54C(void) {
-    fn_80210444();
+void ResetRaceMusic(void) {
+    ResetTrackMusic();
     gRaceMusicFade = 1.0f;
     gRaceMusicFadeTarget = 1.0f;
-    lbl_8055EE54 = 1.0f;
-    lbl_8055EE48 = GetMenuMusicVolume();
+    gPostRaceMusicDuck = 1.0f;
+    gRaceMusicVolume = GetMenuMusicVolume();
     gRaceMusicPaused = 0;
-    lbl_8055EE44 = 0;
-    lbl_8055EE3C = 0;
-    lbl_8055EE45 = 0;
+    gMusicRaceOver = 0;
+    gRaceMusicEndTime = 0;
+    gMusicLoadingSeen = 0;
     lbl_8055EE46 = 0;
 }
 
 void UpdateMusicState(void) {
-    if (!lbl_8055EE41 || !lbl_8055EE43 || !lbl_8055EE42) {
+    if (!gTrackSongLoaded || !gPostRaceSongLoaded || !gPreRaceSongLoaded) {
         LoadMusicTracks();
     }
-    lbl_8055EE58 = fn_802104B8();
+    gRaceMusicMuted = HasTrackMusic();
     gRaceMusicPaused = IsEscapeMenuActive();
     MusicTrack* t;
     int pre;
@@ -216,11 +216,11 @@ void UpdateMusicState(void) {
     if (!fn_801B85CC() && !fn_80009C84()) {
         over = 0;
     }
-    if (!lbl_8055EE45) {
-        lbl_8055EE45 = loading;
+    if (!gMusicLoadingSeen) {
+        gMusicLoadingSeen = loading;
     } else {
         lbl_8055EE46 = 1;
-        pre = lbl_8055EE45;
+        pre = gMusicLoadingSeen;
     }
     int track = 0;
     if (pre) {
@@ -231,11 +231,11 @@ void UpdateMusicState(void) {
     if (loading && IsLoadingFading()) {
         track = -1;
     }
-    lbl_8055EE54 = 1.0f;
-    if (over && !lbl_8055EE44) {
-        lbl_8055EE44 = 1;
+    gPostRaceMusicDuck = 1.0f;
+    if (over && !gMusicRaceOver) {
+        gMusicRaceOver = 1;
         if (!fn_80009C84()) {
-            lbl_8055EE3C = GetMilliseconds();
+            gRaceMusicEndTime = GetMilliseconds();
             if (gGoalLineSound) {
                 gGoalLineSound->Play();
             }
@@ -246,11 +246,11 @@ void UpdateMusicState(void) {
         }
     } else if (!fn_80009C84()) {
         s32 now = GetMilliseconds();
-        if (now >= lbl_8055EE3C && now < lbl_8055EE3C + 4000) {
+        if (now >= gRaceMusicEndTime && now < gRaceMusicEndTime + 4000) {
             track = 0;
-            f32 k = InvLerp(0.0f, 1000.0f, now - lbl_8055EE3C);
+            f32 k = InvLerp(0.0f, 1000.0f, now - gRaceMusicEndTime);
             k = MaxF(MinF(1.0f, k), 0.0f);
-            lbl_8055EE54 = Lerp(1.0f, 0.0f, k);
+            gPostRaceMusicDuck = Lerp(1.0f, 0.0f, k);
         }
     }
     f32 d = MaxF(MinF(0.2f, gRaceMusicFadeTarget - gRaceMusicFade), -0.2f);
@@ -260,9 +260,9 @@ void UpdateMusicState(void) {
     for (int i = 0; i < 3; i++, t++) {
         if (i == track) {
             int sting = 0;
-            if (lbl_8055EE44 && track == 2 && !fn_80009C84()) {
+            if (gMusicRaceOver && track == 2 && !fn_80009C84()) {
                 s32 now = GetMilliseconds();
-                if (now >= lbl_8055EE3C && now < lbl_8055EE3C + 4000) {
+                if (now >= gRaceMusicEndTime && now < gRaceMusicEndTime + 4000) {
                     sting = 1;
                 }
             }
@@ -280,7 +280,7 @@ void UpdateMusicState(void) {
             }
         }
     }
-    fn_80210688(0);
+    UpdateTrackMusic(0);
 }
 
 void fn_8020C8F4(u32) {}
@@ -292,7 +292,7 @@ void fn_8020C8FC(void) {}
 void SetPauseState(u8 paused) { gRaceMusicPaused = paused; }
 
 void SetMenuMusicVolume(f32 volume) {
-    lbl_8055EE48 = volume;
+    gRaceMusicVolume = volume;
     UpdateMusicVolume();
 }
 

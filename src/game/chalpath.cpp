@@ -52,8 +52,8 @@ extern u8 lbl_8055BAB8[4];
 extern u8 lbl_8055BAC0[8];
 extern bool lbl_8055F3E9;
 extern u8 lbl_8055F3EC;
-extern u8 lbl_8055F3EA;
-extern u8 lbl_8055F3EB;
+extern u8 gShowingChallengeRecords;
+extern u8 gChallengePickingEvent;
 extern u8* gChallengeScreen;
 
 // Per-difficulty values (10, 6, 8), indexed by fn_802625D4.
@@ -442,7 +442,7 @@ GameSound* CreateSound2D(const char* name, int flags);
 // Shows the event nodes of the selected difficulty (or all dimmed while picking a difficulty).
 // Name unproven: one event node of RedrawNodes.
 static inline void RedrawEventNode(int i) {
-    if (!lbl_8055F3EB) {
+    if (!gChallengePickingEvent) {
         SCREEN->events[i]->Dim();
         SCREEN->events[i]->Refresh();
     } else if (i == SCREEN->event) {
@@ -457,7 +457,7 @@ static inline void RedrawEventNode(int i) {
 
 // Name unproven: one difficulty node of RedrawNodes.
 static inline void RedrawLevelNode(int i) {
-    if (!lbl_8055F3EB) {
+    if (!gChallengePickingEvent) {
         if (i == SCREEN->level) {
             SCREEN->levels[i]->Select();
         } else {
@@ -645,9 +645,9 @@ void SetupMenuItem(MenuItem* p, s32 a, s32 b, s32 c);
 const char* GetBottomBarTexture(s32* p);
 const char* GetBarTopArtPath(s32* p);
 void SetArrowMenuItem(MenuItem* p, s32 a, s32 b, s32 c);
-void fn_80261AA0(void);
+void HideChallengeLevelGroups(void);
 void fn_80261A40(int, f32*, f32);
-int fn_802610C8(void);
+int ShowChallengeRecords(void);
 int HandleDifficultyReturn(void);
 int SetDifficultyFirstEvent(void);
 int AdvanceToNextDifficulty(void);
@@ -699,13 +699,13 @@ void MenuDoChallengeMode(int arg) {
             ShowChallengeUnlockMessage((u8*)&scr, scr.arg + 1);
             lbl_8055F3E8 = 0;
             if (scr.arg == 0) {
-                lbl_8055F3EB = 0;
+                gChallengePickingEvent = 0;
                 r = -1;
                 continue;
             }
         }
         fn_80261AE8(&diff, scr.arg);
-        fn_80261A7C((MenuItem*)&items[0], (s32)fn_80261AA0);
+        fn_80261A7C((MenuItem*)&items[0], (s32)HideChallengeLevelGroups);
         fn_80261A18((MenuItem*)&items[1], (s32)fn_80261A40);
         SetTextMenuItem((MenuItem*)&items[2], (s32)"path_custom_0", (s32)*fn_80261A08(&scr.levels, 0));
         SetTextMenuItem((MenuItem*)&items[3], (s32)"path_custom_1", (s32)*fn_80261A08(&scr.levels, 1));
@@ -721,7 +721,7 @@ void MenuDoChallengeMode(int arg) {
         SetArrowMenuItem((MenuItem*)&items[13], 0x126, 0, (s32)DecrementDifficultyEvent);
         SetArrowMenuItem((MenuItem*)&items[14], 0x128, 0, (s32)AdvanceToNextDifficulty);
         SetArrowMenuItem((MenuItem*)&items[15], 0xD, -2, (s32)SetDifficultyFirstEvent);
-        SetArrowMenuItem((MenuItem*)&items[16], 0x121, 0, (s32)fn_802610C8);
+        SetArrowMenuItem((MenuItem*)&items[16], 0x121, 0, (s32)ShowChallengeRecords);
         SetArrowMenuItem((MenuItem*)&items[17], 0x1B, -1, (s32)HandleDifficultyReturn);
         CopyWords5Data((Words5*)&items[18], (const Words5*)&lbl_80498F00);
         MenuDesc desc = *(const MenuDesc*)&gChallengeModeMenu;
@@ -760,10 +760,10 @@ void CopyWords5Data(Words5* d, const Words5* s) { *d = *s; }
 
 extern "C" {
 
-// Back from event picking to difficulty picking (lbl_8055F3EB set); returns 1 when nothing changed.
+// Back from event picking to difficulty picking (gChallengePickingEvent set); returns 1 when nothing changed.
 int HandleDifficultyReturn(void) {
-    if (lbl_8055F3EB) {
-        lbl_8055F3EB = 0;
+    if (gChallengePickingEvent) {
+        gChallengePickingEvent = 0;
         for (int i = 0; i < SCREEN->numLevels; i++) {
             SCREEN->levels[i]->Refresh();
         }
@@ -774,25 +774,25 @@ int HandleDifficultyReturn(void) {
     return 0;
 }
 
-int fn_802610C8(void) {
-    if (lbl_8055F3EB) {
-        lbl_8055F3EA = 1;
+int ShowChallengeRecords(void) {
+    if (gChallengePickingEvent) {
+        gShowingChallengeRecords = 1;
         UIHideGroup(0x1E);
         s32 a = ((VPage*)((PathScreenBuf*)gChallengeScreen)->evObjs[SCREEN->event])->v24();
         ShowEventRecordsMenu(((VPage*)((PathScreenBuf*)gChallengeScreen)->evObjs[SCREEN->event])->v20(), a);
         UIShowGroup(0x1E);
         UpdateUIPulse(0);
-        lbl_8055F3EA = 0;
+        gShowingChallengeRecords = 0;
     }
     return 0;
 }
 
 // Difficulty chosen: moves to its first event node.
 int SetDifficultyFirstEvent(void) {
-    if (lbl_8055F3EB) {
+    if (gChallengePickingEvent) {
         return 1;
     }
-    lbl_8055F3EB = 1;
+    gChallengePickingEvent = 1;
     SCREEN->event = SCREEN->level * 2;
     RedrawNodes();
     return 0;
@@ -800,7 +800,7 @@ int SetDifficultyFirstEvent(void) {
 
 // Next difficulty, or next event of the chosen difficulty.
 int AdvanceToNextDifficulty(void) {
-    if (!lbl_8055F3EB) {
+    if (!gChallengePickingEvent) {
         SCREEN->level++;
         if (SCREEN->level >= SCREEN->numLevels) {
             SCREEN->level = SCREEN->numLevels - 1;
@@ -825,7 +825,7 @@ void SetArrowMenuItem(MenuItem* p, s32 a, s32 b, s32 c) {
 
 // Previous difficulty, or previous event of the chosen difficulty.
 int DecrementDifficultyEvent(void) {
-    if (!lbl_8055F3EB) {
+    if (!gChallengePickingEvent) {
         SCREEN->level--;
         if (SCREEN->level < 0) {
             SCREEN->level = 0;
@@ -893,7 +893,7 @@ void fn_80261A7C(MenuItem* p, s32 a) {
     p->arg1 = 0;
 }
 
-void fn_80261AA0(void) {
+void HideChallengeLevelGroups(void) {
     for (int i = 0; i < SCREEN->numLevels; i++) {
         UIHideGroup(i + 10);
     }
@@ -940,8 +940,8 @@ u32 lbl_8055F3E0 = ARGB(0x7F, 0, 0, 0);
 ChalPath* gChallengePath;  // the challenge path
 u8 lbl_8055F3E8;
 bool lbl_8055F3E9;
-u8 lbl_8055F3EA;
-u8 lbl_8055F3EB;  // event picking (not difficulty picking)
+u8 gShowingChallengeRecords;
+u8 gChallengePickingEvent;  // event picking (not difficulty picking)
 u8 lbl_8055F3EC;
 static UnlockAnim sUnlockAnim;  // lbl_80498F20
 extern "C" const char* GetLocalizedString(const char* key);
@@ -1025,11 +1025,11 @@ int EventNode::Key(int key) { return 0; }
 
 
 void EventNode::Update(void) {
-    if (f1E && lbl_8055F3E9 && !lbl_8055F3EA) {
+    if (f1E && lbl_8055F3E9 && !gShowingChallengeRecords) {
         UpdateUIPulse(0);
         f1E = 0;
     }
-    if (lbl_8055F3EB && !lbl_8055F3EA) {
+    if (gChallengePickingEvent && !gShowingChallengeRecords) {
         UIShowGroup(0x1E);
     } else {
         UIHideGroup(0x1E);
@@ -1079,7 +1079,7 @@ void EventNode::Draw(void) {
         tile = 0xFFFFFFFF;
     }
     DrawArtPictureRect(art, x, y, 0.0f, (f32)w, (f32)h, part, tile);
-    if (sel && !lbl_8055F3EA) {
+    if (sel && !gShowingChallengeRecords) {
         GetUIPulseGlow(&alpha, &grow, &color, 0);
         f32 half = 0.5f;
         f32 hw = half * (f32)w;

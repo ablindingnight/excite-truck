@@ -33,7 +33,7 @@ s32 GetSwlMapTexture(void);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 void BeginGroundModelBatch(void* info, s32 tex);
-void fn_802DCAE4(void* info, const void* xf, f32 scale);
+void DrawGroundModel(void* info, const void* xf, f32 scale);
 void EndGroundModelBatch(void);
 }
 
@@ -314,7 +314,7 @@ void* fn_802B2C34(void* (*f)(const char*), const char* a);
 ModuleTag lbl_8055F9A8;
 s32 gGroundObjectTriangleCount;  // triangles drawn
 s32 gGroundObjectsDrawn;  // objects drawn
-s32 lbl_8055F9B8;  // instances dropped
+s32 gObjectsDropped;  // instances dropped
 ObjAllocator* gObjLocAllocator;
 InlineVec<SetPlacer*, 16> gSetPlacers;
 
@@ -596,7 +596,7 @@ static inline void ClearPlacerLists(SetPlacer* set) {
 
 void fn_802B2D24(SetPlacer* set) {
     ClearPlacerLists(set);
-    lbl_8055F9B8 = 0;
+    gObjectsDropped = 0;
 }
 
 void DrawSetPlacer(SetPlacer* set) {
@@ -652,7 +652,7 @@ inline void ObjectPlacer::Draw(ObjXform* x) {
             x->pos.y = l->pos.y;
             x->pos.z = l->pos.z;
             x->rot = *(const ObjRows*)this->rots[l->kind & 15].m;
-            fn_802DCAE4(this->model->info, x, l->scale);
+            DrawGroundModel(this->model->info, x, l->scale);
         }
         b = b->next;
     } while (b);
@@ -832,7 +832,7 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
         l->kind = kind;
         l->scale = scale;
     } else {
-        lbl_8055F9B8++;
+        gObjectsDropped++;
     }
 }
 

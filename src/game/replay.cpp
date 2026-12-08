@@ -118,14 +118,14 @@ void FadeOutAndEndRaceIfIdle(void);
 void SelectNextViewCar(int unk);
 void fn_801E882C(void);
 void PlayNextSound(void);
-void fn_802C9A70(int unk);
+void DrawLetterboxBars(int unk);
 void FillScreen(u32 color);
 }
 int GetNumPlayers(void);
 void DrawFade2(f32 t);
 void fn_80007210(void);
-void fn_800073D8(int selection);
-void fn_80007318(int unk);
+void DrawReplayResultsMenu(int selection);
+void DrawReplayOverlay(int unk);
 
 struct ActionPrompt {
     s32 action;         // offset 0x0
@@ -181,14 +181,14 @@ u8 lbl_8055D36C;
 u8 gReplayScreenActive;  // replay running
 s32 lbl_8055D370;
 ILayout* gReplayLayout;
-bool lbl_8055D378[2];  // restart / replay requested
-u8 lbl_8055D37A;     // results menu up
+bool gReplayRequests[2];  // restart / replay requested
+u8 gReplayResultsUp;     // results menu up
 ReplayClock lbl_8055D380;
 
 
-bool lbl_805589B0 = 1;  // advanced overlay
+bool gReplayAdvancedOverlay = 1;  // advanced overlay
 
-void fn_80008390(void) {
+void BuildReplayActions(void) {
     static const s32 multi[] = {0xF};
     static const s32 basic[] = {0x1, 0x15, 0x14, 0x13};
     static const s32 advanced[] = {0x1, 0x15, 0x14, 0x13, 0x10};
@@ -353,12 +353,12 @@ s32 gReplayMovieCount;
 
 enum { CAM_LEFT = 12, CAM_RIGHT = 13 };
 
-int fn_80008C5C(void) {
+int GetReplayCameraInput(void) {
     static s32 camMode = 4;
     int prev = camMode;
     JoyStatus pad;
 
-    if (!lbl_8055D37A && !IsHomeButtonActive() && ReadJoyStatus(&pad, 0)) {
+    if (!gReplayResultsUp && !IsHomeButtonActive() && ReadJoyStatus(&pad, 0)) {
         u32 dir = pad.dir;
         if (dir == 8) {
             camMode = fn_8000865C() ? CAM_RIGHT : CAM_LEFT;
@@ -386,7 +386,7 @@ int fn_80008C5C(void) {
     return camMode;
 }
 
-int fn_80008DBC(int key) {
+int ReplayKeyToAction(int key) {
     switch (key) {
     case 0x125:
         return 2;
@@ -653,8 +653,8 @@ void RunReplay(void) {
     int camera;
     PlainValMatrix cam;
 
-    lbl_8055D378[0] = 0;
-    lbl_8055D378[1] = 0;
+    gReplayRequests[0] = 0;
+    gReplayRequests[1] = 0;
     fn_801CEFD4(0);
     fn_80137C74();
     SetInputChannel(GetPlayerController(0));
@@ -662,7 +662,7 @@ void RunReplay(void) {
     gReplayLayout = LoadOverlayLayout("replaylyt.val");
     gReplayScreenActive = 1;
     lbl_8055D36C = 0;
-    lbl_805589B0 = 1;
+    gReplayAdvancedOverlay = 1;
     lbl_8055D380.Start();
     gReplayPromptTimes.shown = -600;
     gReplayPromptTimes.touched = lbl_8055D380.time;
@@ -678,7 +678,7 @@ void RunReplay(void) {
     idle = GetMilliseconds() - 2000;
     savedCam = GetBlimpCamMode();
     locked = 0;
-    lbl_8055D37A = 0;
+    gReplayResultsUp = 0;
     selection = 0;
     if (!fn_801CB8FC()) {
         selection = 1;
@@ -687,7 +687,7 @@ void RunReplay(void) {
     fn_801E7E04(0, 0);
     GetMilliseconds();
     while (!exiting || frames < 60) {
-        fn_80008390();
+        BuildReplayActions();
         if (exiting) {
             frames++;
         } else if (IsPlaybackFinished() && GetMilliseconds() > idle + 2000) {
@@ -727,7 +727,7 @@ void RunReplay(void) {
             if ((u16)key == 'T') {
                 RunDebugReplay();
             }
-            if (!exiting && lbl_8055D37A) {
+            if (!exiting && gReplayResultsUp) {
                 if ((u16)key) {
                     TouchPrompts();
                 }
@@ -745,11 +745,11 @@ void RunReplay(void) {
                     UpdateUIPulse(1);
                     break;
                 case 0x1B:
-                    lbl_8055D37A = 0;
+                    gReplayResultsUp = 0;
                     break;
                 case '\r':
                     if (selection == 2) {
-                        lbl_8055D37A = 0;
+                        gReplayResultsUp = 0;
                     } else {
                         FadeOutAndEndRaceIfIdle();
                         exiting = 1;
@@ -760,7 +760,7 @@ void RunReplay(void) {
                 if (GetWorldFadeAlpha()) {
                     key = 0;
                 }
-                int cmd = fn_80008DBC((u16)key);
+                int cmd = ReplayKeyToAction((u16)key);
                 if (cmd && !fn_80008F68(cmd)) {
                     TouchPrompts();
                     if (!PromptsVisible()) {
@@ -827,7 +827,7 @@ void RunReplay(void) {
                     }
                     break;
                 case 0x13:
-                    lbl_8055D37A = 1;
+                    gReplayResultsUp = 1;
                     break;
                 case 0x14:
                     lbl_8055D36C = 0;
@@ -844,7 +844,7 @@ void RunReplay(void) {
                     }
                     break;
                 case 0x12:
-                    lbl_805589B0 = !lbl_805589B0;
+                    gReplayAdvancedOverlay = !gReplayAdvancedOverlay;
                     break;
                 case 0x10:
                     lbl_8055D370 = 0;
@@ -868,7 +868,7 @@ void RunReplay(void) {
                 }
             }
         }
-        camera = fn_80008C5C();
+        camera = GetReplayCameraInput();
         BeginRenderFrame();
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         UpdateWorld();
@@ -884,7 +884,7 @@ void RunReplay(void) {
             DrawFade2(frames / 59.0f);
             SetPrimaryOnlyFlag();
         }
-        fn_802C9A70(0);
+        DrawLetterboxBars(0);
         int now = GetMilliseconds();
         if (!IsHomeButtonActive()) {
             lbl_8055D380.time += now - lbl_8055D380.last;
@@ -898,14 +898,14 @@ void RunReplay(void) {
             }
         }
         if (!IsScriptMovieRunning()) {
-            if (lbl_8055D37A) {
-                fn_800073D8(selection);
+            if (gReplayResultsUp) {
+                DrawReplayResultsMenu(selection);
             } else {
                 DrawReplayPrompts(camera);
             }
         }
-        if (!lbl_8055D37A) {
-            fn_80007318(0);
+        if (!gReplayResultsUp) {
+            DrawReplayOverlay(0);
         }
         if (GetWorldFadeAlpha()) {
             FillScreen(GetWorldFadeAlpha() << 24);
@@ -925,22 +925,22 @@ void RunReplay(void) {
     gReplayLayout = 0;
     gReplayScreenActive = 0;
     fn_801CEFD4(1);
-    lbl_8055D378[0] = selection == 1;
-    lbl_8055D378[1] = selection == 2;
+    gReplayRequests[0] = selection == 1;
+    gReplayRequests[1] = selection == 2;
 }
 
 void fn_80009C80(void) { RunReplay(); }
 
 int fn_80009C84(void) { return gReplayScreenActive; }
 
-int fn_80009C8C(void) {
-    int result = !gReplayScreenActive && lbl_8055D378[0];
-    lbl_8055D378[0] = 0;
+int TakeRestartRequest(void) {
+    int result = !gReplayScreenActive && gReplayRequests[0];
+    gReplayRequests[0] = 0;
     return result;
 }
 
-int fn_80009CB8(void) {
-    int result = !gReplayScreenActive && lbl_8055D378[1];
-    lbl_8055D378[1] = 0;
+int TakeReplayRequest(void) {
+    int result = !gReplayScreenActive && gReplayRequests[1];
+    gReplayRequests[1] = 0;
     return result;
 }

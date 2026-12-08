@@ -118,7 +118,7 @@ void LoadLayerWeightMaps(void);
 void ReleaseLayerWeightTextures(void);
 u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; defined there returning u8)
 void InitTrees(void);
-void fn_802BDC3C(void);
+void LoadTrees(void);
 void FreeTrees(void);
 void fn_802BDD54(void);
 void UpdateAndDrawTrees(void);
@@ -163,19 +163,19 @@ static inline f32 QuarterPi(void) { return 0.7853982f; }
 ModuleTag lbl_8055F960;
 u32 lbl_8055F968 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 lbl_8055F96C = QuarterPi();
-GroundSet* lbl_8055F970;   // active ground set
+GroundSet* gActiveGroundSet;   // active ground set
 u32 gGroundMaterial;          // terrain
-u32 lbl_8055F978;          // objects
+u32 gGroundSetPlacer;          // objects
 s32 lbl_8055F97C;          // water cell value
 u8 gHasSwellMap;           // has a swell map
 u8 crystalMode;           // crystal mode
 s32 waterLayer = -1;     // water layer
 u16* gGroundWeightTable;         // visibility masks
-s32 lbl_8055F988;          // view quadrant
+s32 gGroundViewQuadrant;          // view quadrant
 f32 lbl_8055F98C;
 
 static GroundStack gGroundNodeStack;
-static s32 lbl_804BDFF0[40];  // per-level mask offsets
+static s32 gGroundMaskOffsets[40];  // per-level mask offsets
 // The camera as the quadtree walk sees it.
 struct GroundView {
     GroundFrame cam;  // offset 0x0
@@ -192,13 +192,13 @@ static GroundView gGroundView;
 
 extern "C" {
 
-void fn_802AE64C(u16** p);
+void FreeU16Array(u16** p);
 
 // The inline quadtree helpers (MaskLevel .. DrawNode) are defined HERE, before the first function: retail keeps the
 // eight s16 corner tables of DrawNode right after the cell size in .sdata2, i.e. the helper was parsed before the
 // early functions created their literals. Prototypes for what the helpers call follow.
 void AllocGroundWeightTable(int n);
-void fn_802AE64C(u16** p);
+void FreeU16Array(u16** p);
 void SetGroundCameraQuadrant(const GroundFrame* cam);
 f32 GetHorizontalDistance(const Vec* a, const Vec* b);
 void DrawGroundObjects(void);
@@ -244,8 +244,8 @@ double tan(double x);
 double sin(double x);
 double fabs(double x);
 f32 fn_80203FF0(void);
-f32 fn_802C8FEC(void);
-f32 fn_802C973C(void);
+f32 GetViewportAspect(void);
+f32 GetEffectiveFov(void);
 void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
 void ResetGMatGeometry(u32 t);
 void fn_802B2D24(u32 o);
@@ -472,7 +472,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
 }
 
 void AllocGroundWeightTable(int n) {
-    s32* p = &lbl_804BDFF0[1];
+    s32* p = &gGroundMaskOffsets[1];
     int ofs = 0;
     for (int s = 2; s <= n; s *= 2) {
         *p = ofs;
@@ -482,9 +482,9 @@ void AllocGroundWeightTable(int n) {
     gGroundWeightTable = new ("wtab") u16[ofs];
 }
 
-void FreeGroundWtab(void) { fn_802AE64C(&gGroundWeightTable); }
+void FreeGroundWtab(void) { FreeU16Array(&gGroundWeightTable); }
 
-void fn_802AE64C(u16** p) {
+void FreeU16Array(u16** p) {
     if (*p) {
         delete[] *p;
         *p = 0;
@@ -494,10 +494,10 @@ void fn_802AE64C(u16** p) {
 void SetGroundCameraQuadrant(const GroundFrame* cam) {
     f32 x = cam->axes[2].x;
     if (x * cam->axes[2].z > 0.0f) {
-        lbl_8055F988 = x > 0.0f ? 3 : 0;
+        gGroundViewQuadrant = x > 0.0f ? 3 : 0;
         return;
     }
-    lbl_8055F988 = x > 0.0f ? 1 : 2;
+    gGroundViewQuadrant = x > 0.0f ? 1 : 2;
 }
 
 f32 GetHorizontalDistance(const Vec* a, const Vec* b) {
@@ -599,7 +599,7 @@ void ShutdownGroundVis(void) {
     ReleaseLayerWeightTextures();
     fn_802BE840();
     FreeGroundWtab();
-    lbl_8055F970 = 0;
+    gActiveGroundSet = 0;
 }
 
 void fn_802AEA44(void) {
@@ -611,20 +611,20 @@ void fn_802AEA44(void) {
     fn_802AE774();
 }
 
-void fn_802AEAA8(void) { fn_802BDC3C(); }
+void fn_802AEAA8(void) { LoadTrees(); }
 
 void SetCurrentGroundSet(GroundSet* g);
 
 void ApplyActiveGroundSet(void) {
-    if (!lbl_8055F970) {
+    if (!gActiveGroundSet) {
         SetCurrentGroundSet(GetUMat(0));
     }
-    gGroundMaterial = lbl_8055F970->terrain;
-    lbl_8055F978 = lbl_8055F970->objects;
+    gGroundMaterial = gActiveGroundSet->terrain;
+    gGroundSetPlacer = gActiveGroundSet->objects;
     for (int i = 0; i < 4; i++) {
-        SetDecalTextureName(lbl_8055F970->layers[i].a, i);
+        SetDecalTextureName(gActiveGroundSet->layers[i].a, i);
     }
-    fn_802C10CC(lbl_8055F970->sky);
+    fn_802C10CC(gActiveGroundSet->sky);
 }
 
 // The node split as an inline helper: its locals are inline objects (BuildVisibleGround register numbering). Name unproven.
@@ -645,7 +645,7 @@ static inline void SplitNode(GroundNode* n, f32 blend) {
     m3 = p + s * 3;
     PushGroundNodeSize(&gGroundNodeStack, -q);
     // Children go on the stack far-to-near for the view quadrant.
-    switch (lbl_8055F988) {
+    switch (gGroundViewQuadrant) {
     case 3:
         PushGroundNode(&gGroundNodeStack, cur.x - o, cur.y - o, q, 2, blend, m3, cur.edge[1] + q, m1, cur.edge[2] + q);
         PushGroundNode(&gGroundNodeStack, cur.x + o, cur.y - o, q, 3, blend, m2, m1, cur.edge[3] + q, cur.edge[2]);
@@ -703,15 +703,15 @@ static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, 
 void BuildVisibleGround(const GroundFrame* cam) {
     ApplyActiveGroundSet();
     ResetGMatGeometry(gGroundMaterial);
-    fn_802B2D24(lbl_8055F978);
+    fn_802B2D24(gGroundSetPlacer);
     gGroundView.cam = *cam;
     SetGroundCameraQuadrant(&gGroundView.cam);
 
     f32 above = -10.0f + gGroundView.cam.pos.y - GetGroundHeightNoHint(gGroundView.cam.pos.x, gGroundView.cam.pos.z);
     lbl_8055F98C = fn_80203FF0() + (MaxF(0.0f, above));
 
-    f32 aspect = fn_802C8FEC();
-    f32 fov = fn_802C973C();
+    f32 aspect = GetViewportAspect();
+    f32 fov = GetEffectiveFov();
     f32 hfov = 2.0f * (f32)atan((f32)tan(fov / 2.0f) / aspect);
     gGroundView.tanV = tan(fov / 2.0f);
     f32 cosV = (f32)sin(1.5707964f - fov / 2.0f);
@@ -722,7 +722,7 @@ void BuildVisibleGround(const GroundFrame* cam) {
     f32 tmp;
     GetProjectionParams(&tmp, &gGroundView.znear, &gGroundView.zfar, &tmp);
 
-    u16* root = gGroundWeightTable + lbl_804BDFF0[MaskLevel(0x400)];
+    u16* root = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(0x400)];
     memset(root, -1, (0x400 + 1) * 8);
     GroundNode* top = &gGroundNodeStack.nodes[gGroundNodeStack.count++];
     top->x = 0;
@@ -809,7 +809,7 @@ void PushGroundNodeSize(GroundStack* s, s16 size) {
 }
 
 u16* GetGroundEdgeBuffer(int n) {
-    u16* p = gGroundWeightTable + lbl_804BDFF0[MaskLevel(n)];
+    u16* p = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(n)];
     memset(p, -1, (n + 1) * 8);
     return p;
 }
@@ -858,7 +858,7 @@ void fn_802B016C(void) {
     BeginGroundDraw();
     DrawGMatLayers(gGroundMaterial);
     fn_802BDD54();
-    DrawSetPlacer(lbl_8055F978);
+    DrawSetPlacer(gGroundSetPlacer);
     ClearSkagOwnerFilter();
     EndGroundDraw();
 }
@@ -883,13 +883,13 @@ void DrawGround(void) {
 void DrawGroundPlacers(void) {
     if (HasGroundWeightTable()) {
         BeginGroundDraw();
-        DrawSetPlacer(lbl_8055F978);
+        DrawSetPlacer(gGroundSetPlacer);
         ClearSkagOwnerFilter();
         EndGroundDraw();
     }
 }
 
-void fn_802B0254(void) {
+void DrawWorldTrees(void) {
     if (HasGroundWeightTable()) {
         BeginGroundDraw();
         UpdateAndDrawTrees();
@@ -898,10 +898,10 @@ void fn_802B0254(void) {
 }
 
 void SetCurrentGroundSet(GroundSet* g) {
-    if (lbl_8055F970 != g) {
+    if (gActiveGroundSet != g) {
         ResolveSkagGrids(g->objects);
     }
-    lbl_8055F970 = g;
+    gActiveGroundSet = g;
 }
 
 static inline int InWorld(const ValVec3* p) {
@@ -933,10 +933,10 @@ int fn_802B02C8(const ValVec3* p) {
 
 int GetGroundSurfaceType(const ValVec3* p) {
     int r = 0;
-    if (HasGroundWeightTable() && lbl_8055F970) {
+    if (HasGroundWeightTable() && gActiveGroundSet) {
         if (InWorld(p)) {
             u32 f = CellAt(p)->bits;
-            r = GetGMatLayerSurface(lbl_8055F970->terrain, (f >> 6) & 7, ((f >> 24) & 1) ^ 1);
+            r = GetGMatLayerSurface(gActiveGroundSet->terrain, (f >> 6) & 7, ((f >> 24) & 1) ^ 1);
         }
     }
     return r;

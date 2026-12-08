@@ -68,15 +68,15 @@ struct ProfTraceBuffer {
 } __attribute__((aligned(8)));
 ProfTraceBuffer gProfileTraceBuffer;
 
-u64 lbl_8055DF18;  // total time
-u64 lbl_8055DF20;  // last time
+u64 gProfTotalTime;  // total time
+u64 gProfLastTime;  // last time
 s32 lbl_8055DF28;
 s32 lbl_8055DF2C;
 s32 lbl_8055DF30;
 s32 lbl_8055DF34;
 s32 lbl_8055DF38;
 s32 lbl_8055DF3C;
-u32 lbl_8055DF40;  // frame start time
+u32 gProfFrameStart;  // frame start time
 s32 gProfileTraceCount;  // trace count
 
 extern "C" {
@@ -108,7 +108,7 @@ int InitializeProfileData(void) {
     memset(gProfCallbacks, 0, sizeof(gProfCallbacks));
     ProfUpdate();
     RegisterBackgroundTask(ProfUpdate, "ProfUpdate");
-    lbl_8055DF18 = 0;
+    gProfTotalTime = 0;
     lbl_8055DF30 = 0;
     lbl_8055DF34 = 0;
     return 1;
@@ -149,7 +149,7 @@ void ResetProfileSlots(void) {
         s->counters[1] = 0;
         s->counters[0] = 0;
     }
-    lbl_8055DF18 = 0;
+    gProfTotalTime = 0;
     lbl_8055DF30 = 0;
     lbl_8055DF34 = 0;
     lbl_8055DF2C = 0;
@@ -161,7 +161,7 @@ void ResetProfileSlots(void) {
             *gProfWatches[i].target = 0;
         }
     }
-    lbl_8055DF40 = GetMilliseconds();
+    gProfFrameStart = GetMilliseconds();
     for (int i = 0; i < 4; i++) {
         if (gProfCallbacks[i]) {
             gProfCallbacks[i](0);
@@ -184,8 +184,8 @@ void fn_80127964(void) {}
 
 void ProfUpdate(void) {
     u64 now = GetMicroseconds();
-    lbl_8055DF18 += now - lbl_8055DF20;
-    lbl_8055DF20 = now;
+    gProfTotalTime += now - gProfLastTime;
+    gProfLastTime = now;
 }
 
 void fn_801279B8(void) {

@@ -93,10 +93,10 @@ static u8* gHomeMenuSoundHeap;    // sound heap
 static void* gHomeMenuSoundArchive;  // sound archive
 static u8 gHomeMenuShowing;     // menu showing
 static u8 lbl_805600E9;     // kernel idle
-static u8 lbl_805600EA;     // requested
+static u8 gHomeMenuRequested;     // requested
 static u8 gHomeButtonKernelIdle;     // modal
-static u8 lbl_805600EC;     // ready
-static u8 lbl_805600ED;     // in modal loop
+static u8 gHomeMenuReady;     // ready
+static u8 gHomeMenuInLoop;     // in modal loop
 static HBMDataInfo gHomeButtonData;
 static HBMController gHomeButtonControllers[4];
 static void* gHomeButtonCallbacks[8];  // callbacks
@@ -174,7 +174,7 @@ static inline void InitFastCast(void) {
 
 void InitializeHomeButtonMenu(void) {
     lbl_805600E9 = 0;
-    lbl_805600EA = 0;
+    gHomeMenuRequested = 0;
     InitFastCast();
     for (int i = 0; i < 4; i++) {
         gHomeButtonControllers[i].x = 0.0f;
@@ -202,11 +202,11 @@ void InitializeHomeButtonMenu(void) {
     memset(gHomeMenuSoundHeap, 0, 0x19000);
     gHomeMenuSoundArchive = LoadHomeButtonFile("HomeButtonSe.brsar");
     HBMCreate(&gHomeButtonData);
-    lbl_805600EC = 1;
+    gHomeMenuReady = 1;
 }
 
 void CleanupHomeButtonResources(void) {
-    lbl_805600EC = 0;
+    gHomeMenuReady = 0;
     HBMDelete();
     for (int i = 0; i < 8; i++) {
         if (gHomeButtonCallbacks[i]) {
@@ -229,11 +229,11 @@ void CleanupHomeButtonResources(void) {
 }
 
 void HandleHomeButtonActivation(void) {
-    if (!lbl_805600EC) {
+    if (!gHomeMenuReady) {
         return;
     }
-    if (lbl_805600EA) {
-        lbl_805600EA = 0;
+    if (gHomeMenuRequested) {
+        gHomeMenuRequested = 0;
         if (!IsDiscErrorActive()) {
             bool modal = !lbl_805600E9;
             gHomeButtonKernelIdle = modal;
@@ -311,9 +311,9 @@ void Setup2DRenderState(void) {
     fn_802D3360();
 }
 
-void fn_802ECBF8(void) {
+void RequestHomeMenu(void) {
     if (!gHomeMenuShowing) {
-        lbl_805600EA = 1;
+        gHomeMenuRequested = 1;
     }
 }
 
@@ -331,11 +331,11 @@ void DrawBlackFrame(void) {
     }
 }
 
-void fn_802ECC74(void) {
-    if (lbl_805600ED) {
+void RunHomeMenu(void) {
+    if (gHomeMenuInLoop) {
         return;
     }
-    lbl_805600ED = 1;
+    gHomeMenuInLoop = 1;
     if (gHomeButtonKernelIdle) {
         while (gHomeMenuShowing) {
             DrawBlackFrame();
@@ -344,7 +344,7 @@ void fn_802ECC74(void) {
         DrawBlackFrame();
         gHomeButtonKernelIdle = 0;
     }
-    lbl_805600ED = 0;
+    gHomeMenuInLoop = 0;
 }
 
 }  // extern "C"

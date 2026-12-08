@@ -7,7 +7,7 @@
 
 extern "C" {
 
-extern void fn_802ECC74(void);
+extern void RunHomeMenu(void);
 extern void fn_80127F70(void);
 extern void UpdateBackgroundTasksIfDue(void);
 extern void PlatExitProcess(s32);
@@ -46,7 +46,7 @@ void fn_80127434(void) {
 
 // No parameters: the home-button poll and the background tick both take none (homebtn.cpp, bg.cpp).
 void UpdateSystem(void) {
-    fn_802ECC74();
+    RunHomeMenu();
     UpdateBackgroundTasksIfDue();
 }
 
@@ -55,11 +55,11 @@ void fn_80127464(void) {
 }
 
 void fn_80127468(void) {
-    fn_802ECC74();
+    RunHomeMenu();
     fn_80127F70();
 }
 
-void fn_8012748C(s32 arg0) {
+void ExitWithCallbacks(s32 arg0) {
     RunCallbackList(arg0);
     PlatExitProcess(arg0);
 }

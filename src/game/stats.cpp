@@ -202,12 +202,12 @@ void StatsIdentityCallback(int identity, int event);
 void StatsFirstLoad(void);
 
 ModuleTag lbl_8055D5C0;
-u8 lbl_8055D5C8;              // initialized
+u8 gStatsInitialized;              // initialized
 StatsChunk* gStatsMemoryCard;     // memory card chunk
 StringPool* gStatsStrings;     // string pool
 ValueTable* gStatsTable;     // stats.val
-u8 lbl_8055D5D8;              // first load pending
-StatEntry lbl_80358628;       // returned when a stat has no contest
+u8 gStatsFirstLoad;              // first load pending
+StatEntry gNullStatEntry;       // returned when a stat has no contest
 StatList* gStatLists[NUM_IDENTITIES];
 
 const char* StatsGetLabel(u32 type) {
@@ -223,12 +223,12 @@ u32 StatsGetTypeFromIndex(u32 index) {
 }
 
 void StatsInit(void) {
-    lbl_8055D5C8 = 1;
+    gStatsInitialized = 1;
     StatsInitImpl();
 }
 
 void StatsShutdown(void) {
-    lbl_8055D5C8 = 0;
+    gStatsInitialized = 0;
     StatsShutdownImpl();
 }
 
@@ -293,7 +293,7 @@ Statistic::Statistic(int identity, u32 type, s32 event, int slot) {
         entry = GetOrCreateStat(this->identity, this->type, name);
         has_default = GetDefaultStat(this->type, name, &default_value);
     } else {
-        entry = &lbl_80358628;
+        entry = &gNullStatEntry;
         has_default = 0;
     }
     value = entry->values[this->slot].value;
@@ -325,7 +325,7 @@ BOOL Statistic::IsBetterThan(const Statistic* other) const {
 }
 
 void Statistic::Commit(void) {
-    if (dirty && entry != &lbl_80358628) {
+    if (dirty && entry != &gNullStatEntry) {
         VehicleInfo* v;
         VehicleColor* c;
 
@@ -623,7 +623,7 @@ void StatsInitImpl(void) {
     AddMemCardChunk('Stat', 7, gStatsMemoryCard, sizeof(StatsChunk), StatsSaveCallback);
     IdentRegisterCallback(StatsIdentityCallback);
     gStatsTable = LoadValueTable("stats.val");
-    lbl_8055D5D8 = 1;
+    gStatsFirstLoad = 1;
 }
 
 void StatsShutdownImpl(void) {
@@ -916,9 +916,9 @@ void StatsSaveCallback(int event) {
     case 1:
         StatsNamesToPtrs();
         SyncStatCounts();
-        if (lbl_8055D5D8) {
+        if (gStatsFirstLoad) {
             StatsFirstLoad();
-            lbl_8055D5D8 = 0;
+            gStatsFirstLoad = 0;
         }
         break;
     case 2:

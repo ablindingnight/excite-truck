@@ -531,7 +531,7 @@ void ClearGrafLists(void) {
     }
 }
 
-void fn_801EBCAC(void) {
+void UpdateModelHandlers(void) {
     if (gGrafResource) {
         for (u32 i = 0; i < 24; i++) {
             gModelHandlers[i]->Update();
@@ -560,7 +560,7 @@ void fn_801EBD70(void) {
     }
 }
 
-void fn_801EBDCC(void) {
+void DrawTrackGraf(void) {
     if (gGrafResource) {
         PlainValMatrix f;
         BeginModelQueue();

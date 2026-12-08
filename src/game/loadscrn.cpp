@@ -72,7 +72,7 @@ extern "C" void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-extern "C" void fn_80244738(void) {
+extern "C" void FinishLoadingScreen(void) {
     LoadingFinish();
     LoadView view;
     ResetTransformMatrix(&view);

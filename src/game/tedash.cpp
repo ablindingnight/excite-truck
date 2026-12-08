@@ -160,7 +160,7 @@ void SetRoadOpacityPixel(s32 x, s32 z, s32 v);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 f32 GetDashTextHeight(f32 scale);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
-void fn_80147FF0(GartElem* b, u32 color);
+void DrawGartElemBox(GartElem* b, u32 color);
 void DrawTextElemDefault(TextElem* e);
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 ILayout* LoadOverlayLayout(const char* name);
@@ -199,15 +199,15 @@ UnkStatic123s lbl_804BE7B8;
 u32 lbl_8055F9FC = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055FA00;
 extern "C" const f32 lbl_80564C88;
-Cooldown lbl_8055FA08(lbl_80564C88);  // layer list
-Cooldown lbl_8055FA10(lbl_80564C88);  // brush list
-Cooldown lbl_8055FA18(5.0f);  // brush rescan
-Cooldown lbl_8055FA20(0.05f);  // paint rate
+Cooldown gLayerListCooldown(lbl_80564C88);  // layer list
+Cooldown gBrushListCooldown(lbl_80564C88);  // brush list
+Cooldown gBrushRescanCooldown(5.0f);  // brush rescan
+Cooldown gPaintCooldown(0.05f);  // paint rate
 s32 gTedashLayer;  // current layer
 s32 gTedashBrush;  // current brush
-u8 lbl_8055FA30;   // show peaks
+u8 gTedashShowPeaks;   // show peaks
 u8 lbl_8055FA31;
-bool lbl_8055FA32;   // show world map
+bool gTedashShowWorldMap;   // show world map
 s32 lbl_8055FA34;
 s32 gTedashMode;  // mode
 s32 lbl_8055FA3C;  // world
@@ -294,12 +294,12 @@ static f32 CellToWorld(f32 c) { return c * 2.0f; }
 
 void LoadLayerData(const char* s) {
     gTedashLayer = ParsePrefixedInteger("layer", s);
-    lbl_8055FA08.last = -100.0f;
+    gLayerListCooldown.last = -100.0f;
 }
 
 void LoadBrushTexture(const char* s) {
     gTedashBrush = ParsePrefixedInteger("brush", s);
-    lbl_8055FA10.last = -100.0f;
+    gBrushListCooldown.last = -100.0f;
 }
 
 int IsBrushItemName(const char* s) { return ParsePrefixedInteger("brush", s) != -1; }
@@ -307,7 +307,7 @@ int IsBrushItemName(const char* s) { return ParsePrefixedInteger("brush", s) != 
 void SelectTedashObject(const char* s) { gTedashSelection = ParseObjectIndex(s); }
 
 void NextTedashMode(const char* s) {
-    lbl_8055FA18.last = -100.0f;
+    gBrushRescanCooldown.last = -100.0f;
     gTedashMode = (gTedashMode + 1) % 4;
     gTedashBrushes.count = 0;
 }
@@ -376,9 +376,9 @@ void fn_802B61B8(const char* name) {
     }
 }
 
-void OpenLayerDropdown(const char* name) { lbl_8055FA08.Reset(); }
+void OpenLayerDropdown(const char* name) { gLayerListCooldown.Reset(); }
 
-void OpenBrushDropdown(const char* name) { lbl_8055FA10.Reset(); }
+void OpenBrushDropdown(const char* name) { gBrushListCooldown.Reset(); }
 
 int AreTedashObjectsOn(void) { return gTedashObjectLayer == 7; }
 
@@ -513,7 +513,7 @@ void UpdateTedashMaterialText(void) {
 
 void DrawTedashBox(const char* name) {
     GartElem* b = gTedashLayout->FindBox(name);
-    fn_80147FF0(b, b->color);
+    DrawGartElemBox(b, b->color);
 }
 
 void UpdateStatsDisplay(void) {
@@ -529,7 +529,7 @@ void UpdateStatsDisplay(void) {
         }
         TextElem t = *num;
         t.pos.y += row * (f32)i;
-        DrawTextElementf(&t, "%d", lbl_8055FA30 ? s->peak : *s->value);
+        DrawTextElementf(&t, "%d", gTedashShowPeaks ? s->peak : *s->value);
         TextElem t2 = *name;
         t2.pos.y += row * (f32)i;
         DrawTextElementf(&t2, "%s", s);
@@ -626,14 +626,14 @@ static inline void LoadBrushFiles(char* name, char* path, const char* dir, int h
     FileFindClose(h);
 }
 
-void fn_802B6AC0(void) {
+void RescanBrushes(void) {
     char name[0x20];
     char pat[0x40];
     char path[0x40];
-    if (lbl_8055FA18.Waiting()) {
+    if (gBrushRescanCooldown.Waiting()) {
         return;
     }
-    lbl_8055FA18.Reset();
+    gBrushRescanCooldown.Reset();
     gTedashBrushes.count = 0;
     const char* dir = GetBrushPath(gTedashMode);
     SafeSprintf(pat, 0x40, "%s*.tga", dir);
@@ -664,7 +664,7 @@ s16 GetBrushGridZ(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)Get
 
 
 extern const f32 lbl_80564C88;
-s32 lbl_8055CEA0 = 1;  // brush scale (.sdata: defined after the brush-list strings)
+s32 gTedashBrushScale = 1;  // brush scale (.sdata: defined after the brush-list strings)
 
 // PROVISIONAL: shared-query identity/cut locations and setup-value ownership/order are inferred.
 // PROVISIONAL: coordinate/corner record, scalarization and quotient/remainder ownership/order are inferred; source origin is unproven.
@@ -691,7 +691,7 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     s16 cz;
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
-        const s32 scale = lbl_8055CEA0;
+        const s32 scale = gTedashBrushScale;
         u32 width = b->w;
         height = b->h;
         u32 nw = scale * width;
@@ -716,7 +716,7 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
                     if (IsOutsideTerrainGrid(gx, gz)) {
                         continue;
                     }
-                    u32 k = lbl_8055CEA0;
+                    u32 k = gTedashBrushScale;
                     BrushCellValues cell;
                     u32 quotient = i / k;
                     cell.ri = i - quotient * k;
@@ -817,14 +817,14 @@ void PaintBrushCell(s16 x, s16 z, int v) {
 
 int fn_802B7694(const V3* hit) {
     int r = 0;
-    if (!lbl_8055FA20.Waiting()) {
-        lbl_8055FA20.Reset();
+    if (!gPaintCooldown.Waiting()) {
+        gPaintCooldown.Reset();
         r = 1;
     }
     return r;
 }
 
-void fn_802B773C(void) {
+void UpdateTerrainPainting(void) {
     u8 was = lbl_8055FA58;
     lbl_8055FA58 = 0;
     if (gTedashCursor.hover[0] == 0 && gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
@@ -881,8 +881,8 @@ void UpdateBrushSelector(void) {
     t.defText = src->defText;
     char nm[0x20];
     UpdateTextElementColor(gTedashLayout->Find("brush_dropdown"), "Brushes");
-    if (lbl_8055FA10.Waiting()) {
-        fn_802B6AC0();
+    if (gBrushListCooldown.Waiting()) {
+        RescanBrushes();
         if (gTedashBrushes.count > 0) {
             for (int i = 0; i < gTedashBrushes.count; i++) {
                 SafeSprintf(nm, 0x20, "brush:%d", i);
@@ -907,7 +907,7 @@ void PopulateLayerDropdown(void) {
     UpdateTextElementColor(gTedashLayout->Find("layer_dropdown"), "Layers");
     TextElem t = *gTedashLayout->Find("layer_col");
     char nm[0x20];
-    if (lbl_8055FA08.Waiting()) {
+    if (gLayerListCooldown.Waiting()) {
         void* layers = GetTedashMaterial()->layers;
         if (GetLayerCount(layers) > 0) {
             for (int i = 0; i < GetLayerCount(layers); i++) {
@@ -1187,9 +1187,9 @@ void UpdateGameModeDisplay(void) {
         return;
     }
     if ((u32)(gTedashMode - 2) <= 1) {
-        fn_802B773C();
+        UpdateTerrainPainting();
     }
-    if (lbl_8055FA32 && lbl_8055FA34 != -1) {
+    if (gTedashShowWorldMap && lbl_8055FA34 != -1) {
         mrModelDraw(lbl_8055FA34);
     }
     ResetTransformMatrix(m);
@@ -1249,7 +1249,7 @@ int HandleDebugDashInput(u32 key) {
             lbl_8055FA59 = !lbl_8055FA59;
             break;
         case 'w':
-            lbl_8055FA32 = !lbl_8055FA32;
+            gTedashShowWorldMap = !gTedashShowWorldMap;
             break;
         case 'm':
             break;
@@ -1274,7 +1274,7 @@ void RecordStatValue(const char* name, u32* value) {
 
 void EnterTedash(void) {
     lbl_8055FA31 = 1;
-    lbl_8055CEA0 = 1;
+    gTedashBrushScale = 1;
 }
 
 void LeaveTedash(void) { lbl_8055FA31 = 0; }

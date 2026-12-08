@@ -40,7 +40,7 @@ void save_simple_tga(const char* name, WeightImage* img);
 ModuleTag lbl_8055FA88;
 u8 lbl_8055FA90;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
-void* lbl_804C00B0[6];  // weight textures
+void* gGroundWeightTextures[6];  // weight textures
 
 
 extern "C" {
@@ -71,9 +71,9 @@ void WriteLayerWeightPixels(short x, short z, const u8* weights, const u8* old) 
     int px = WorldToWeightPixelX(x);
     int pz = WorldZToWeightMapY(z);
     for (int i = 0; i < 6; i++) {
-        if (lbl_804C00B0[i] && weights[i] != old[i]) {
+        if (gGroundWeightTextures[i] && weights[i] != old[i]) {
             u32 v = weights[i];
-            SetTexturePixelI4(lbl_804C00B0[i], px, pz, (v << 24) | (v << 16) | (v << 8) | v);
+            SetTexturePixelI4(gGroundWeightTextures[i], px, pz, (v << 24) | (v << 16) | (v << 8) | v);
         }
     }
 }
@@ -85,8 +85,8 @@ void LoadWeightImage(const char* name, int base) {
             for (int z = 0; z < 512; z++) {
                 u32 pixel = 0;
                 for (int k = 0; k < 3; k++) {
-                    if (lbl_804C00B0[base + k]) {
-                        pixel |= ((ReadTexturePixel(lbl_804C00B0[base + k], x, z) >> 8) & 0xFF) << (k * 8);
+                    if (gGroundWeightTextures[base + k]) {
+                        pixel |= ((ReadTexturePixel(gGroundWeightTextures[base + k], x, z) >> 8) & 0xFF) << (k * 8);
                     }
                 }
                 int y = img->h - 1 - z;
@@ -118,7 +118,7 @@ void LoadLayerWeightMaps(void) {
         if (gLayerWeightTextureHandles[i] == -2) {
             GamePanic("lweight: no matmap texture for layer %d?", i);
         }
-        lbl_804C00B0[i] = (gLayerWeightTextureHandles[i] == -2) ? NULL : GetGxTexture(gLayerWeightTextureHandles[i]);
+        gGroundWeightTextures[i] = (gLayerWeightTextureHandles[i] == -2) ? NULL : GetGxTexture(gLayerWeightTextureHandles[i]);
     }
     lbl_8055FA90 = HasSwlmap();
 }
@@ -126,7 +126,7 @@ void LoadLayerWeightMaps(void) {
 void ReleaseLayerWeightTextures(void) {
     for (int i = 0; i < 6; i++) {
         ReleaseTextureHandle(&gLayerWeightTextureHandles[i]);
-        lbl_804C00B0[i] = NULL;
+        gGroundWeightTextures[i] = NULL;
     }
 }
 
@@ -135,12 +135,12 @@ int GetLayerWeight(short x, short z, int layer) {
         return layer == 1 ? 0xFF : 0;
     }
     u8 w = 0;
-    if (lbl_804C00B0[layer]) {
+    if (gGroundWeightTextures[layer]) {
         short px = WorldToWeightPixelX(x);
         short pz = WorldZToWeightMapY(z);
         int out = px < 0 || px >= 512 || pz < 0 || pz >= 512;
         if (!out) {
-            w = (ReadTexturePixel(lbl_804C00B0[layer], WorldToWeightPixelX(x), WorldZToWeightMapY(z)) >> 8) & 0xFF;
+            w = (ReadTexturePixel(gGroundWeightTextures[layer], WorldToWeightPixelX(x), WorldZToWeightMapY(z)) >> 8) & 0xFF;
         } else {
             w = layer == 2 ? 0xFF : 0;
         }
@@ -153,8 +153,8 @@ void CheckWeightMapSums(void) {
         for (int z = 0; z < 512; z++) {
             u32 sum = 0;
             for (int i = 0; i < 6; i++) {
-                if (lbl_804C00B0[i]) {
-                    sum += (ReadTexturePixel(lbl_804C00B0[i], x, z) >> 8) & 0xFF;
+                if (gGroundWeightTextures[i]) {
+                    sum += (ReadTexturePixel(gGroundWeightTextures[i], x, z) >> 8) & 0xFF;
                 }
             }
             if (sum != 0xFF) {

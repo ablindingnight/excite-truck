@@ -30,7 +30,7 @@ void CreateJointPool(void);
 void InitializeRenderMatrix(void);
 void SetFogColor(u32 color);
 void AllocAnimStreamBuffers(void);
-void fn_801E69EC(void);
+void FreeAnimStreamBuffers(void);
 void ShutdownRenderState(void);
 void DeleteJointPool(void);
 void ReleaseTextureCache(void);
@@ -93,7 +93,7 @@ void InitVideo(int) {
 }
 
 void ShutdownVideo(void) {
-    fn_801E69EC();
+    FreeAnimStreamBuffers();
     ShutdownRenderState();
     DeleteJointPool();
     ReleaseTextureCache();

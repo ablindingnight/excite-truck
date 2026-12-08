@@ -102,11 +102,11 @@ Deform gHeightDeforms[0x2000];
 
 ModuleTag lbl_8055E988;
 GroundHeader* gTrackGround;
-void (*lbl_8055E994)(void*);   // releases the header
+void (*gReleaseHeightHeader)(void*);   // releases the header
 s32 lbl_8055E998;
 s32 gGroundTileOriginX;              // tile origin x
 s32 gGroundTileOriginZ;              // tile origin z
-u8 lbl_8055E9A4;               // loaded
+u8 gHeightFieldLoaded;               // loaded
 s32 gHeightDeformCount[2];           // deform count
 
 static inline GTile* TileAt(GroundHeader* g, int tx, int tz) {
@@ -505,12 +505,12 @@ void load_ground(int fake) {
     if (!fake) {
         gTrackGround = LoadGroundHeader();
         DebugPrint("load_ground: %p", gTrackGround);
-        lbl_8055E994 = fn_801DCA5C;
+        gReleaseHeightHeader = fn_801DCA5C;
     } else {
         gTrackGround = GenerateHeightField();
-        lbl_8055E994 = fn_801DCD24;
+        gReleaseHeightHeader = fn_801DCD24;
     }
-    lbl_8055E9A4 = 1;
+    gHeightFieldLoaded = 1;
     LoadSurfaceTypes();
 }
 
@@ -521,10 +521,10 @@ void FreeTrackHeightfield(void) {
         delete[] gFakeHeightfield.data;
         gFakeHeightfield.data = 0;
     }
-    lbl_8055E994(gTrackGround);
-    lbl_8055E994 = 0;
+    gReleaseHeightHeader(gTrackGround);
+    gReleaseHeightHeader = 0;
     gTrackGround = 0;
-    lbl_8055E9A4 = 0;
+    gHeightFieldLoaded = 0;
     fn_801D049C();
 }
 
@@ -706,7 +706,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     }
 }
 
-void fn_801DD808(void) {
+void ApplyHeightDeforms(void) {
     Deform* d = gHeightDeforms;
     for (int i = 0; i < gHeightDeformCount[0]; i++, d++) {
         f32 v = d->base;

@@ -118,11 +118,11 @@ extern Proxer* gProxer;  // AI system
 extern u32 gPhysicsFrame;
 
 ModuleTag lbl_8055E098;
-f32 lbl_8055E0A0;  // green flag distance
+f32 gGreenFlagLon;  // green flag distance
 f32 gAiRttGreenFlagLon;  // green flag distance (reverse)
 f32 gAiPitSpeed;  // pit speed
 ValueNode* gEventAiNode;
-s32 lbl_8055E0B0;  // racing car count
+s32 gRacingCarCount;  // racing car count
 AICarInfo* gAiCarInfos[8];
 
 AICarInfo::AICarInfo(s32 i) {
@@ -134,7 +134,7 @@ extern "C" {
 const char* GetConfigValue(const char* key, const char* def);
 f32 GetAiTunable(const char* key, f32 def);
 int EvaluateBuildQueryCase(int i);
-s32 fn_80134C24(int i);
+s32 GetCarNumber(int i);
 IDriver* CreateAIDriver(void);
 IDriver* CreateNullDriver(void);
 IDriver* fn_801350C0(void);
@@ -159,21 +159,21 @@ void InitializeRaceGrid(AIRace* race) {
     AIGrid* grid = &race->grid;
     int i;
     FindEventAINode();
-    for (lbl_8055E0B0 = grid->count; lbl_8055E0B0 > 0 && grid->cars[lbl_8055E0B0 - 1].type == 'S'; lbl_8055E0B0--) {
+    for (gRacingCarCount = grid->count; gRacingCarCount > 0 && grid->cars[gRacingCarCount - 1].type == 'S'; gRacingCarCount--) {
     }
     SetDroneSpeedSettings(grid, race);
     f32 g = GetAiTunable("greenflag_lon", -1.0f);
-    lbl_8055E0A0 = g;
+    gGreenFlagLon = g;
     if (g < 0.0f) {
-        lbl_8055E0A0 = DefaultGreenFlag();
+        gGreenFlagLon = DefaultGreenFlag();
     }
     gAiPitSpeed = Mph(GetAiTunable("pit_speed", 20.0f));
     DebugPrint("ai: pit_speed = %1.1f mph", gAiPitSpeed / 0.44444445f);
     gAiRttGreenFlagLon = GetAiTunable("rtt_greenflag_lon", GetCenterLineLength() / 2);
-    CreateProxer(lbl_8055E0B0);
+    CreateProxer(gRacingCarCount);
     fn_80139044((int*)GetWorldRaceOpts());
-    CalculateCatchupValues(lbl_8055E0B0);
-    InitializeOrbitParameters(lbl_8055E0B0, grid, race->extra);
+    CalculateCatchupValues(gRacingCarCount);
+    InitializeOrbitParameters(gRacingCarCount, grid, race->extra);
     for (i = 0; i < grid->count; i++) {
         if (grid->cars[i].type != 'S') {
             gAiCarInfos[i] = new ("AI::AICarInfo") AICarInfo(i);
@@ -247,7 +247,7 @@ void fn_80134A88(void) {}
 void UpdateAICarStates(void) {
     AICarInfo* p;
     int i;
-    for (i = 0; i < lbl_8055E0B0; i++) {
+    for (i = 0; i < gRacingCarCount; i++) {
         p = gAiCarInfos[i];
         if (p) {
             if (p->active) {
@@ -285,7 +285,7 @@ const char* GetConfigValue(const char* key, const char* def) {
 
 f32 GetAiPitSpeed(void) { return gAiPitSpeed; }
 
-s32 fn_80134C24(int i) {
+s32 GetCarNumber(int i) {
     if (i >= 0 && i < 8) {
         return *(s32*)(GetRaceCarRec(i) + 0x258);
     }
@@ -308,20 +308,20 @@ char* FormatCarNumber(int n, char* buf) {
     return buf;
 }
 
-char* fn_80134CD4(int i, char* buf) {
+char* GetCarNumberString(int i, char* buf) {
     if (i >= 0) {
-        FormatCarNumber(fn_80134C24(i), buf);
+        FormatCarNumber(GetCarNumber(i), buf);
     } else {
         FormatCarNumber(-40, buf);
     }
     return buf;
 }
 
-f32 fn_80134D20(void) {
+f32 GetGreenFlagLon(void) {
     if (GetPhysicsFlags() & 0x800) {
         return gAiRttGreenFlagLon;
     }
-    return lbl_8055E0A0;
+    return gGreenFlagLon;
 }
 
 u32 fn_80134D54(void) {
@@ -331,7 +331,7 @@ u32 fn_80134D54(void) {
 
 f32 fn_80134D78(void) {
     u32 x = fn_80134D54();
-    int n = (lbl_8055E0B0 + 1) / 2;
+    int n = (gRacingCarCount + 1) / 2;
     return 4.0f + lbl_80560108 * x + n * lbl_8056010C;
 }
 
@@ -347,7 +347,7 @@ f32 fn_80134E00(void) {
 f32 fn_80134E34(f32 d) {
     f32 t = d < 0.0f ? fn_80134E00() : d;
     f32 speed = GetAiPitSpeed();
-    return fn_80134D20() - t * speed;
+    return GetGreenFlagLon() - t * speed;
 }
 
 IDriver* CreateAIDriver(void) { return new ("AIDriver") AIDriver; }
@@ -398,7 +398,7 @@ IDriver* fn_801350C0(void) { return new ("ParkDriver") ParkDriver(true); }
 // Stripped by the linker.
 const char* fn_801350C0_rtt_pack_lon(void) { return GetConfigValue("rtt_pack_lon", 0); }
 
-s32 fn_80135108(void) { return lbl_8055E0B0; }
+s32 GetRacingCarCount(void) { return gRacingCarCount; }
 
 }  // extern "C"
 

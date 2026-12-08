@@ -153,7 +153,7 @@ void fn_8027DDCC(int which) {
     }
 }
 
-int fn_8027DE68(int i) { return fn_8027B94C(i); }
+int fn_8027DE68(int i) { return IsCareerPathDone(i); }
 
 void fn_8027DE6C(void) {
     UnloadAllSlotPaths();
@@ -190,7 +190,7 @@ int LoadTrackVehicleMap(s32* vehicle, s32* x, int track, int which) {
     return r;
 }
 
-void fn_8027E024(void* out, int event, int which) {
+void RunCareerEvent(void* out, int event, int which) {
     CareerRun run;
     run.track = GetEvent(event)->track;
     run.index = -1;
@@ -261,7 +261,7 @@ void ProcessCareerRaceResults(Path* (*getPath)(int), int which) {
         }
         u8 out[0xB0];
         memset(out, 0, sizeof(out));
-        fn_8027E024(out, sel, which);
+        RunCareerEvent(out, sel, which);
         gCareerPassingGrade = -1;
         ClearPlayer(0);
         AchSetScoreLimiter(0);

@@ -150,7 +150,7 @@ int HasContestTopGrade(const char* name);
 int IsBracketPassed(const char* name);
 int IsBracketUnlocked(const char* name);
 void GetBracketPathText(const char* name, char* out, int n);
-int fn_8027BA24(IPath* p);
+int IsPathFullyUnlocked(IPath* p);
 int IsEventPathDone(IPath* p);
 
 int LoadContestEvent(Contest* c, ValueNode* n) {
@@ -324,9 +324,9 @@ Path* GetCareerPath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].career[i]
 
 Path* GetChallengePath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].chal[i]; }
 
-int fn_8027B8C0(int i) { return fn_8027BA24(GetCareerPath(i)); }
+int IsCareerPathFullyUnlocked(int i) { return IsPathFullyUnlocked(GetCareerPath(i)); }
 
-int fn_8027B8E4(int i, int slot) {
+int IsCareerPathDoneInSlot(int i, int slot) {
     int cur = IdentGetCurrentSlot();
     IdentSelectSlot(slot);
     int r = IsEventPathDone(GetCareerPath(i));
@@ -334,9 +334,9 @@ int fn_8027B8E4(int i, int slot) {
     return r;
 }
 
-int fn_8027B94C(int i) { return fn_8027B8E4(i, IdentGetCurrentSlot()); }
+int IsCareerPathDone(int i) { return IsCareerPathDoneInSlot(i, IdentGetCurrentSlot()); }
 
-int fn_8027B984(int i, int slot) {
+int IsChallengePathDoneInSlot(int i, int slot) {
     int cur = IdentGetCurrentSlot();
     IdentSelectSlot(slot);
     int r = IsEventPathDone(GetChallengePath(i));
@@ -344,9 +344,9 @@ int fn_8027B984(int i, int slot) {
     return r;
 }
 
-int fn_8027B9EC(int i) { return fn_8027B984(i, IdentGetCurrentSlot()); }
+int IsChallengePathDone(int i) { return IsChallengePathDoneInSlot(i, IdentGetCurrentSlot()); }
 
-int fn_8027BA24(IPath* p) {
+int IsPathFullyUnlocked(IPath* p) {
     for (int i = 0; i < p->Count(); i++) {
         if (!p->Get(i)->Unlocked()) {
             return 0;

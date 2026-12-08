@@ -759,7 +759,7 @@ PickupCounts CollectPickups(int player) {
 
 void fn_801688B4(int id) { gPickupObjManager->EnableGroups(id); }
 
-void fn_801688FC(int id) {
+void DisablePickupGroups(int id) {
     gPickupObjManager->DisableGroups(id);
 }
 

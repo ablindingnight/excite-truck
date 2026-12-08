@@ -304,24 +304,24 @@ static const u16 lbl_8055FD0C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 PointLight lbl_804CA088[7];
 GXLightObj lbl_804CA118[7];
 PlainValMatrix lbl_804CA2D8;
-s64 lbl_8055FD10;   // draw sync time
+s64 gDrawSyncTime;   // draw sync time
 u8 lbl_8055FD18;
 u8 lbl_8055FD19;
 u32 gGxRenderFlags;   // render flags
 u32 gGxDirtyBits;   // dirty flags
 u8 gGxAlphaRef;    // alpha ref
-u8 lbl_8055FD25;    // lighting on
-u32 lbl_8055FD28;   // tev color 2
-s32 lbl_8055FD2C;   // last finished frame
+u8 gGxLightingOn;    // lighting on
+u32 gGxTevColor2;   // tev color 2
+s32 gLastFinishedFrame;   // last finished frame
 s32 gGxFrame;   // frame
-u8 lbl_8055FD34;    // waiting for draw done
-volatile s32 lbl_8055FD38;  // retraces waited (counted in the retrace callback)
-volatile u8 lbl_8055FD3C;   // draw done (set by the draw-done callback)
+u8 gWaitingForDrawDone;    // waiting for draw done
+volatile s32 gRetracesWaited;  // retraces waited (counted in the retrace callback)
+volatile u8 gGxDrawDone;   // draw done (set by the draw-done callback)
 s32 lbl_8055FD40;
-s32 lbl_8055FD44;   // retraces
-s32 lbl_8055FD48;   // black frames
+s32 gGxRetraceCount;   // retraces
+s32 gBlackFrameCount;   // black frames
 s32 gGxRetracesSinceFlip;   // retraces since flip
-u8 lbl_8055FD50;    // scanline effect
+u8 gScanlineEffect;    // scanline effect
 void* lbl_8055FD54;
 void* lbl_8055FD58;
 void* lbl_8055FD5C;
@@ -330,16 +330,16 @@ GXRenderModeObj* gRenderMode;
 void* gGxFifoBuffer;  // fifo buffer
 GXFifoObj* lbl_8055FD6C;
 u8 gGxModelViewDirty;    // camera dirty
-u32 lbl_8055FD74;   // flags last applied
+u32 gGxLastFlags;   // flags last applied
 u8 lbl_8055FD78;
 s32 lbl_8055FD7C;
-void (*lbl_8055FD80)(void);  // tev cleanup
+void (*gTevCleanup)(void);  // tev cleanup
 u8 lbl_8055FD84;
 u8 lbl_8055FD85;
 u16 gGxBlendMode;   // blend
 u16 lbl_8055FD88;
-s32 lbl_8055FD8C;   // light set
-u8 lbl_8055FD90;    // screenshot running
+s32 gGxLightSet;   // light set
+u8 gScreenshotRunning;    // screenshot running
 u8 lbl_8055FD91;
 s32 gDynDataUsed;   // dynamic data used
 s32 gDynDataMaxUsed;   // max dynamic data
@@ -347,14 +347,14 @@ s32 lbl_8055FD9C;
 u8* gDynData;   // dynamic data
 s32 lbl_8055FDA4;
 s32 lbl_8055FDA8;
-s32 lbl_8055FDAC;   // light sets
+s32 gGxLightSetCount;   // light sets
 GXLightSet* gGxLightSets;
-u8 lbl_8055FDB4;    // shadow alpha pass
-u32 lbl_8055FDB8;   // hang count
+u8 gShadowAlphaPass;    // shadow alpha pass
+u32 gGxHangCount;   // hang count
 u32 lbl_8055FDBC;
 s32 lbl_8055FDC0;
-s32 lbl_8055FDC4;   // screenshot start
-s32 lbl_8055FDC8;   // point lights
+s32 gScreenshotStartTime;   // screenshot start
+s32 gGxPointLightCount;   // point lights
 s32 lbl_8055FDCC;
 
 
@@ -459,16 +459,16 @@ int ResetDisplayAndFlush(int reset) {
     return 0;
 }
 
-void OnGxDrawDone(void) { lbl_8055FD3C = 1; }
+void OnGxDrawDone(void) { gGxDrawDone = 1; }
 
 void HandleDrawSyncToken(u16 token) {
     switch (token) {
     case 1:
-        lbl_8055FD10 = GetMicroseconds();
-        lbl_8055FD3C = 0;
+        gDrawSyncTime = GetMicroseconds();
+        gGxDrawDone = 0;
         break;
     case 2: {
-        f32 ms = 0.001f * __cvt_sll_flt(GetMicroseconds() - lbl_8055FD10);
+        f32 ms = 0.001f * __cvt_sll_flt(GetMicroseconds() - gDrawSyncTime);
         lbl_8055D0B0 = ms;
         f32 avg = gDMADrawTime;
         gDMADrawTime = ms + 0.95f * (avg - ms);
@@ -529,20 +529,20 @@ void CheckGpHangState(void) {
 void CheckGraphicsHang(void) {
     u8 overhi;
     u8 dummy;
-    if (lbl_8055FD34) {
-        lbl_8055FD38++;
+    if (gWaitingForDrawDone) {
+        gRetracesWaited++;
     }
     GXGetGPStatus((GXBool*)&overhi, (GXBool*)&dummy, (GXBool*)&dummy, (GXBool*)&dummy, (GXBool*)&dummy);
     u32 n = GXGetOverflowCount();
     if (overhi && n == lbl_8055FDBC) {
-        if (++lbl_8055FDB8 >= 10) {
+        if (++gGxHangCount >= 10) {
             OSReport("---------WARNING : HANG AT HIGH WATERMARK----------\n");
             CheckGpHangState();
             OSPanic("gx.cpp", 0x201, "Halting program");
         }
     } else {
         lbl_8055FDBC = n;
-        lbl_8055FDB8 = 0;
+        gGxHangCount = 0;
     }
 }
 
@@ -574,13 +574,13 @@ void fn_802CF104(void) { SetupGraphicsPipelineState(1); }
 void OnGxPreRetrace(u32 count) {
     u16* buf;
     CheckGraphicsHang();
-    if (lbl_8055FD44 == 4000) {
+    if (gGxRetraceCount == 4000) {
         OSReport("gx: hang? or perhaps the disk drive has powered down...\n");
     }
     Capture* cap = &gGxBlink;
-    lbl_8055FD44++;
+    gGxRetraceCount++;
     gGxRetracesSinceFlip++;
-    if (gGxRetracesSinceFlip < 5 || (!lbl_8055FD50 && !cap->active)) {
+    if (gGxRetracesSinceFlip < 5 || (!gScanlineEffect && !cap->active)) {
         return;
     }
     if (cap->pending) {
@@ -603,7 +603,7 @@ void OnGxPreRetrace(u32 count) {
     buf = gExternalFrameBuffer.cur;
     DCInvalidateRange((const void*)buf, (u32)(gExternalFrameBuffer.w * gExternalFrameBuffer.h * 2));
     int y = (gGxRetracesSinceFlip >> 2) & 1;
-    if (lbl_8055FD50) {
+    if (gScanlineEffect) {
         for (; y < gExternalFrameBuffer.h; y += 2) {
             for (int x = 0; x < gExternalFrameBuffer.w; x++) {
                 int i = y * gExternalFrameBuffer.w + x;
@@ -662,10 +662,10 @@ static inline GXLightSet* NewLightSets(void) { return new ("local_flist") GXLigh
 
 void InitializeGraphicsSystem(void) {
     lbl_8055FD7C = 0;
-    lbl_8055FD48 = 3;
+    gBlackFrameCount = 3;
     gGxRetracesSinceFlip = 0;
-    lbl_8055FD50 = 0;
-    lbl_8055FD2C = -0x259;
+    gScanlineEffect = 0;
+    gLastFinishedFrame = -0x259;
     gGxFrame = -0x258;
     gRenderMode = 0;
     gRenderTargetTex = 0;
@@ -681,7 +681,7 @@ void InitializeGraphicsSystem(void) {
     gDynData = new ("gc:dyndata") u8[0x177000];
     gDynDataUsed = 0;
     gGxLightSets = NewLightSets();
-    lbl_8055FDAC = 0;
+    gGxLightSetCount = 0;
     InitializeTextureArray();
     fn_80127468();
     gGxFifoBuffer = new ("fifo_buf") u8[0x300000];
@@ -717,7 +717,7 @@ void InitializeGraphicsSystem(void) {
     fn_80127468();
     RegisterBackgroundTask(drIdle, "drIdle");
     RenderLoadingScreen();
-    lbl_8055FD48 = 0;
+    gBlackFrameCount = 0;
     VISetBlack((BOOL)0);
     VIFlush();
 }
@@ -820,7 +820,7 @@ void InitializeGraphicsContext(void) {
     SetGxCamera(&cam);
     UseGxLightSet(0);
     lbl_8055FD85 = 1;
-    lbl_8055FD25 = 0;
+    gGxLightingOn = 0;
     lbl_8055FD84 = 1;
     SetGxRenderFlags(0x17);
     DirtyAllGxState();
@@ -831,7 +831,7 @@ void InitializeGraphicsContext(void) {
     if (gBoundLightmapTex) {
         ValidateLightmapTexture(gBoundLightmapTex);
     }
-    lbl_8055FDB4 = 0;
+    gShadowAlphaPass = 0;
 }
 
 void CleanupGraphicsAndDisplay(void) {
@@ -875,7 +875,7 @@ void fn_802CFCA0(void) {
     lbl_8055FDA4 = gDynDataUsed;
     lbl_8055FD9C = 0;
     gGxTexState.dirty = 1;
-    lbl_8055FD8C = -1;
+    gGxLightSet = -1;
     ResetBoneMgr();
     GXSetDrawDone();
     GXFlush();
@@ -917,10 +917,10 @@ void HandleFrameSync(void) {
         DCFlushRange((const void*)(gDynData + lbl_8055FDA4), (u32)(0x177000 - lbl_8055FDA4));
         DCFlushRange((const void*)gDynData, (u32)lbl_8055FDA8);
     }
-    lbl_8055FD38 = 0;
-    lbl_8055FD34 = 1;
-    while (!lbl_8055FD3C) {
-        if (lbl_8055FD38 > 10) {
+    gRetracesWaited = 0;
+    gWaitingForDrawDone = 1;
+    while (!gGxDrawDone) {
+        if (gRetracesWaited > 10) {
             OSReport("---------WARNING : ABORTING FRAME----------\n");
             CheckGpHangState();
             SetupGraphicsFifo();
@@ -929,8 +929,8 @@ void HandleFrameSync(void) {
             break;
         }
     }
-    lbl_8055FD34 = 0;
-    lbl_8055FD2C = gGxFrame - 1;
+    gWaitingForDrawDone = 0;
+    gLastFinishedFrame = gGxFrame - 1;
     GXDisableBreakPt();
 }
 
@@ -940,11 +940,11 @@ void fn_802CFEEC(void) {
 }
 
 void ResetGraphicsState(void) {
-    lbl_8055FD44 = 0;
+    gGxRetraceCount = 0;
     fn_802CF5D0();
     CopyDisplayToFrameBuffer();
     SetupViewportAndInvalidateCaches();
-    lbl_8055FDAC = 0;
+    gGxLightSetCount = 0;
     lbl_8055FE39 = 0;
 }
 
@@ -967,7 +967,7 @@ void* fn_802CFFA0(u32 size) { return AllocDynData(size); }
 
 void SetBlendMode(u16 blend) { gGxBlendMode = blend; }
 
-void fn_802CFFAC(u8 r, u8 g, u8 b) {
+void SetGxFogColor(u8 r, u8 g, u8 b) {
     GXColor col = CreateGXColor(r, g, b, 0);
     gGxFog.color.r = col.r;
     gGxFog.color.g = col.g;
@@ -1082,12 +1082,12 @@ void SetGxCamera(const PlainValMatrix* cam) {
 void fn_802D050C(void* p) { lbl_8055FD54 = p; }
 
 s32 AddLightSet(const PlainValMatrix* view) {
-    s32 n = lbl_8055FDAC;
+    s32 n = gGxLightSetCount;
     if (n >= 0x800) {
         return 0;
     }
     GXLightSet* s = &gGxLightSets[n];
-    lbl_8055FDAC = n + 1;
+    gGxLightSetCount = n + 1;
     s->view = *view;
     *(LightColors*)&s->amb = *(const LightColors*)&gGxLight.amb;
     *(LightDir*)&s->dir = *(const LightDir*)&gGxLight.dir;
@@ -1096,7 +1096,7 @@ s32 AddLightSet(const PlainValMatrix* view) {
 }
 
 void UseGxLightSet(u32 set) {
-    if (set == lbl_8055FD8C) {
+    if (set == gGxLightSet) {
         return;
     }
     if (set != 0) {
@@ -1124,7 +1124,7 @@ void UseGxLightSet(u32 set) {
         gGxModelMatrix = m;
         gGxModelViewDirty = 1;
     }
-    lbl_8055FD8C = set;
+    gGxLightSet = set;
 }
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped functions, reconstructed only so the .data string pool keeps the original
@@ -1144,7 +1144,7 @@ void TakeScreenshot(const char* name, int announce) {
         gScreenshotTile = gScreenshotTilesX * gScreenshotTilesY;
         return;
     }
-    lbl_8055FD90 = 1;
+    gScreenshotRunning = 1;
     int n = 0x100;
     char* d = gScreenshotName;
     while ((*d++ = *name++) != 0) {
@@ -1241,11 +1241,11 @@ void fn_802D09E4(void) {}
 s32 gScreenshotFile = -1;  // screenshot file
 
 void TakeGxScreenshot(void) {
-    if (!lbl_8055FD90) {
+    if (!gScreenshotRunning) {
         return;
     }
     if (gScreenshotTile < 0) {
-        lbl_8055FD90 = 0;
+        gScreenshotRunning = 0;
         fn_802D09E4();
         return;
     }
@@ -1257,11 +1257,11 @@ void TakeGxScreenshot(void) {
         gScreenshotFile = CreateFileFromName(gScreenshotName);
         if (gScreenshotFile == -1) {
             DebugPrint("gx: can't create %s", gScreenshotName);
-            lbl_8055FD90 = 0;
+            gScreenshotRunning = 0;
             gScreenshotTile = -1;
             return;
         }
-        lbl_8055FDC4 = GetMilliseconds();
+        gScreenshotStartTime = GetMilliseconds();
         DebugPrint("gx: starting screenshot %s", gScreenshotName);
         if (!lbl_8055FD18) {
             WriteTgaHeader(gScreenshotFile, gExternalFrameBuffer.w * gScreenshotTilesX, gExternalFrameBuffer.h * gScreenshotTilesY);
@@ -1277,12 +1277,12 @@ void TakeGxScreenshot(void) {
         gScreenshotTile++;
     }
     if (gScreenshotTile >= gScreenshotTilesX * gScreenshotTilesY) {
-        lbl_8055FD90 = 0;
+        gScreenshotRunning = 0;
         gScreenshotTile = -1;
         FileClose(&gScreenshotFile);
         gScreenshotFile = -1;
         DebugPrint("gx: screenshot %s complete (%1.1f s)", gScreenshotName,
-                    0.001f * (GetMilliseconds() - lbl_8055FDC4));
+                    0.001f * (GetMilliseconds() - gScreenshotStartTime));
     }
 }
 
@@ -1306,20 +1306,20 @@ void CopyDisplayToFrameBuffer(void) {
     GXSetColorUpdate((GXBool)1);
     TakeGxScreenshot();
     GXSetColorUpdate((GXBool)lbl_8055D0C4);
-    lbl_8055FD74 |= 1;
+    gGxLastFlags |= 1;
     GXSetZMode((GXBool)1, (GXCompare)GX_ALWAYS, (GXBool)1);
-    lbl_8055FD74 = (lbl_8055FD74 | 2) & ~4;
+    gGxLastFlags = (gGxLastFlags | 2) & ~4;
     u16 h = GXSetDispCopyYScale(GXGetYScaleFactor(gRenderMode->efbHeight, gRenderMode->xfbHeight));
     GXSetDispCopySrc((u16)0, (u16)0, (u16)gRenderMode->fbWidth, (u16)gRenderMode->efbHeight);
     GXSetDispCopyDst((u16)gRenderMode->fbWidth, (u16)h);
     GXSetCopyFilter((GXBool)gRenderMode->aa, gRenderMode->sample_pattern, (GXBool)1, gRenderMode->vfilter);
     GXCopyDisp((void*)gExternalFrameBuffer.cur, (GXBool)1);
     VISetNextFrameBuffer((void*)gExternalFrameBuffer.cur);
-    if (lbl_8055FD48 > 0) {
-        lbl_8055FD48--;
+    if (gBlackFrameCount > 0) {
+        gBlackFrameCount--;
         VISetBlack((BOOL)1);
     } else {
-        lbl_8055FD48 = 0;
+        gBlackFrameCount = 0;
         VISetBlack((BOOL)0);
     }
     VIFlush();
@@ -1342,7 +1342,7 @@ void ConvertMatrixToOpenGLFormat(f32 out[3][4], const PlainValMatrix* m) {
     out[2][3] = -m->origin.z;
 }
 
-void fn_802D0E48(int pass) {
+void SetAlphaPassState(int pass) {
     if (pass == 0) {
         GXSetAlphaCompare((GXCompare)3, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
         GXSetZMode((GXBool)1, (GXCompare)GX_LEQUAL, (GXBool)0);
@@ -1388,11 +1388,11 @@ static inline GXColor ScaleColor(const GXColor& c, f32 s) {
 }
 
 void UpdateRenderState(void) {
-    if (lbl_8055FDB4) {
+    if (gShadowAlphaPass) {
         return;
     }
     u32 f = gGxRenderFlags;
-    u32 d = gGxDirtyBits | (f ^ lbl_8055FD74);
+    u32 d = gGxDirtyBits | (f ^ gGxLastFlags);
     gGxDirtyBits = 0;
     if (d) {
         if (d & 6) {
@@ -1410,7 +1410,7 @@ void UpdateRenderState(void) {
             GXSetAlphaUpdate((GXBool)((gGxRenderFlags >> 4) & 1));
         }
         if (d & 0x20) {
-            GXSetTevColor((GXTevRegID)2, (GXColor)(*(GXColor*)&lbl_8055FD28));
+            GXSetTevColor((GXTevRegID)2, (GXColor)(*(GXColor*)&gGxTevColor2));
         }
         if (d & 0x40) {
             if (gGxRenderFlags & 0x40) {
@@ -1430,7 +1430,7 @@ void UpdateRenderState(void) {
         if (d & 0x100) {
             gGxTexState.dirty = 1;
         }
-        lbl_8055FD74 = gGxRenderFlags;
+        gGxLastFlags = gGxRenderFlags;
     }
     if (gGxAlphaRef != lbl_8055FD91) {
         GXSetAlphaCompare((GXCompare)4, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
@@ -1464,14 +1464,14 @@ void UpdateRenderState(void) {
         GXSetChanAmbColor((GXChannelID)0, (GXColor)gGxLight.color);
         GXSetChanAmbColor((GXChannelID)2, (GXColor)k);
     }
-    if (lbl_8055FD25 != lbl_8055FD85 || lbl_8055FD84) {
-        lbl_8055FD85 = lbl_8055FD25;
+    if (gGxLightingOn != lbl_8055FD85 || lbl_8055FD84) {
+        lbl_8055FD85 = gGxLightingOn;
         lbl_8055FD84 = 0;
         if (gGxTexState.mode == 0) {
             gGxTexState.dirty = 1;
         }
         GXSetNumChans((u8)1);
-        if (lbl_8055FD25) {
+        if (gGxLightingOn) {
             GXSetChanCtrl((GXChannelID)0, (GXBool)1, (GXColorSrc)0, (GXColorSrc)0, (GXLightID)1, (GXDiffuseFn)2, (GXAttnFn)2);
             GXSetChanCtrl((GXChannelID)2, (GXBool)0, (GXColorSrc)0, (GXColorSrc)0, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
         } else {
@@ -1556,15 +1556,15 @@ void SetupGxLights(void) {
     d.x *= inv;
     d.y *= inv;
     d.z *= inv;
-    if (lbl_8055FDC8 > 0) {
+    if (gGxPointLightCount > 0) {
         PointLight* p = lbl_804CA088;
         GXLightObj* o = lbl_804CA118;
-        for (int i = 0; i < lbl_8055FDC8; i++) {
+        for (int i = 0; i < gGxPointLightCount; i++) {
             SetupLightWithDirection(o, &d, &p->pos, p->color, p->radius);
             p++;
             o++;
         }
-        lbl_8055FDCC = lbl_8055FDC8;
+        lbl_8055FDCC = gGxPointLightCount;
     } else {
         SetupLightWithDirection(lbl_804CA118, &d, &gGxLight.dir, ScaleColor(gGxLight.amb, gGxLight.scale), 64.0f);
         lbl_8055FDCC++;
@@ -1834,7 +1834,7 @@ void SetupTextureEffectStages(void) {
         if (gGxLight.alpha < 0xFF) {
             in[n++] = 1;
         }
-        if (!lbl_8055FD25 && n < 2) {
+        if (!gGxLightingOn && n < 2) {
             in[n++] = 5;
         }
         while (n < 2) {
@@ -1870,7 +1870,7 @@ void SetupTextureEffectStages(void) {
         GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)1, (GXTexMapID)2);
         GXSetNumTexGens((u8)2);
         GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x21, (GXBool)0, (u32)0x7D);
-        lbl_8055FD80 = ResetGxIndirectStages;
+        gTevCleanup = ResetGxIndirectStages;
     }
 }
 
@@ -1883,36 +1883,36 @@ void SetupChannelOne(void) {
 static inline bool TexChanged(void) { return memcmp(&gGxAppliedTexState, &gGxTexState, sizeof(TexState)) != 0; }
 
 void fn_802D2B0C(void) {
-    if (!lbl_8055FDB4 && TexChanged()) {
-        if (lbl_8055FD80) {
-            lbl_8055FD80();
-            lbl_8055FD80 = 0;
+    if (!gShadowAlphaPass && TexChanged()) {
+        if (gTevCleanup) {
+            gTevCleanup();
+            gTevCleanup = 0;
         }
         switch (gGxTexState.mode) {
         case 1:
             gGxModelViewDirty = 1;
             ConfigureTextureStage0();
-            lbl_8055FD80 = fn_802DF2F0;
+            gTevCleanup = fn_802DF2F0;
             break;
         case 5:
             gGxModelViewDirty = 1;
             fn_802E09EC();
-            lbl_8055FD80 = fn_802E0B68;
+            gTevCleanup = fn_802E0B68;
             break;
         case 2:
             gGxModelViewDirty = 1;
             if (gGxTexState.envA) {
                 fn_802DF300();
-                lbl_8055FD80 = fn_802DF46C;
+                gTevCleanup = fn_802DF46C;
             } else {
                 SetupTextureAndTevStages();
-                lbl_8055FD80 = fn_802DF1B4;
+                gTevCleanup = fn_802DF1B4;
             }
             break;
         case 4:
             SetupGxLights();
             fn_802DF994();
-            lbl_8055FD80 = SetupChannelOne;
+            gTevCleanup = SetupChannelOne;
             gGxModelViewDirty = 1;
             break;
         case 3:
@@ -1921,10 +1921,10 @@ void fn_802D2B0C(void) {
             } else {
                 if (gGxTexState.base2) {
                     ConfigureRenderPipeline();
-                    lbl_8055FD80 = fn_802DF938;
+                    gTevCleanup = fn_802DF938;
                 } else {
                     ConfigureTextureAndTevStages();
-                    lbl_8055FD80 = ResetTevSwapAndIndirect;
+                    gTevCleanup = ResetTevSwapAndIndirect;
                 }
                 gGxModelViewDirty = 1;
             }
@@ -1967,7 +1967,7 @@ void InvertCameraMatrix(void) {
 void LoadGxPositionMatrix(const PlainValMatrix* m, int slot) {
     if (slot == 0) {
         gGxModelViewDirty = 1;
-        lbl_8055FD8C = -1;
+        gGxLightSet = -1;
     }
     PlainValMatrix t;
     TransformPointByMtx(&t.origin, &m->origin, &lbl_804CA2D8);
@@ -2039,7 +2039,7 @@ void fn_802D3144(void) {
 }
 
 int SetupTransparentRendering(int) {
-    lbl_8055FDB4 = 1;
+    gShadowAlphaPass = 1;
     GXSetColorUpdate((GXBool)0);
     GXSetAlphaUpdate((GXBool)1);
     GXSetDstAlpha((GXBool)0, (u8)0);
@@ -2060,7 +2060,7 @@ int SetupTransparentRendering(int) {
 void SetupRenderState(void) {
     gGxTexState.dirty = 1;
     DirtyAllGxState();
-    lbl_8055FDB4 = 0;
+    gShadowAlphaPass = 0;
     GXSetCullMode((GXCullMode)0);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevOp((GXTevStageID)0, (GXTevMode)0);
@@ -2298,7 +2298,7 @@ void SetIndirectTexture(GXTexObj* tex, f32 u, f32 v, s8 scale) {
 void ClearIndirectTexture(void) { gGxTexState.ind = 0; }
 
 void SetScanlineEffect(u8 on) {
-    lbl_8055FD50 = on;
+    gScanlineEffect = on;
     gGxRetracesSinceFlip = 0;
     gGxBlink.active = 0;
     gGxBlink.pending = 0;

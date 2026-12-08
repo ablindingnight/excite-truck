@@ -7,7 +7,7 @@ void fn_801EBEF4(f32 scale);
 void LoadGrafResource(const char* name);
 void UnloadGrafResource(void);
 void fn_801EBD70(void);
-void fn_801EBDCC(void);
+void DrawTrackGraf(void);
 }
 
 ModuleTag lbl_8055EC80;
@@ -30,6 +30,6 @@ void fn_801FC900(void) { fn_801FC8D8(); }
 
 void fn_801FC904(void) { fn_801EBD70(); }
 
-void fn_801FC908(int) { fn_801EBDCC(); }
+void fn_801FC908(int) { DrawTrackGraf(); }
 
 }  // extern "C"

@@ -745,7 +745,7 @@ int PhysDriver::vf5C(void) {
     return forced || fn_801A8EE4(&b6C) || fn_801A8EE4(&b7C);
 }
 
-extern "C" void fn_8017FF4C(f32 dt) {
+extern "C" void UpdatePhysDrivers(f32 dt) {
     if (lbl_8055E4B8) {
         if (!IsPhysicsPaused() && !fn_801B526C()) {
             PhysDriver* d;

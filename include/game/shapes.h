@@ -13,7 +13,7 @@
 class CollVolume;
 
 extern "C" {
-void fn_8019EECC(u8* owner, RVec3* c);  // adds the owner's offset (CollVolume 0x30) to a centre (sphcoll)
+void AddCollVolumeOffset(u8* owner, RVec3* c);  // adds the owner's offset (CollVolume 0x30) to a centre (sphcoll)
 double sqrt(double x);
 }
 
@@ -42,7 +42,7 @@ public:
         center.y = c.y;
         center.z = c.z;
         if (owner) {
-            fn_8019EECC((u8*)owner, &center);
+            AddCollVolumeOffset((u8*)owner, &center);
         }
     }
     virtual void vf0C(void);
@@ -382,7 +382,7 @@ public:
 
 extern "C" {
 void AddSpherePart(CollShape* grp, const RVec3& c, const RVec3& mat, f32 r, f32 k, f32 skin, f32 m, f32 im);  // adds a sphere to a group
-void fn_801A0444(CollShape* grp, CollShape* box);  // sets the group's box
+void SetSphereGroupBox(CollShape* grp, CollShape* box);  // sets the group's box
 }
 
 #endif

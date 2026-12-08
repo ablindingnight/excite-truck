@@ -119,13 +119,13 @@ void fn_801EFC90(XraySusp* p, CarDrawView* c, void** wheels);
 void* CreateWheelMod(const char* cls, s32 index, int i);
 void fn_801EFFF8(void* w);
 void PoseWheelFromState(void* w, CarDrawWheel* s, const VecMatrix* f, f32 scale);
-void fn_801F131C(void* w, f32 spin, int mine);
+void DrawSpinningWheel(void* w, f32 spin, int mine);
 void UpdateWheelSpin(void* w, f32 spin);
 void DrawWheelShadowLod(void* w, f32 a, f32 b);
 f32 GetTireRadius(void* w);
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
-void fn_80201018(void* p, CarDrawView* c, int a);
+void DrawDriverModel(void* p, CarDrawView* c, int a);
 void* GetCarLayout(const char* name);
 void DecrementLayoutReference(void* p);
 void fn_80297988(CarModel* m);
@@ -179,7 +179,7 @@ extern const s32 lbl_8055EBC0 = ARGB(0xFF, 0xFF, 0xFF, 0);
 u8 lbl_8055EBC4;
 CarModel* lbl_8055EBC8;  // the player's own car
 
-u8 lbl_8055AFC8 = 1;      // draw the cockpit
+u8 gAnimateCockpit = 1;      // draw the cockpit
 
 
 
@@ -204,7 +204,7 @@ static inline CarModel* CarAt(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 
 extern "C" {
 
-void fn_801EC1D4(void) {
+void SetDefaultCarLighting(void) {
     gCarLighting.c0 = 0x00555766;
     gCarLighting.c1 = 0x00FFF5D9;
 }
@@ -325,7 +325,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     car = 0;
     index = r->index;
     if (index == 0) {
-        fn_801EC1D4();
+        SetDefaultCarLighting();
     }
     char buf[64];
     SafeStrCopy(buf, d->vehicleName, 64);
@@ -422,7 +422,7 @@ int fn_801ECC8C(CarModel* m) {
 }
 
 void DrawCarRider(CarModel* m);
-void fn_801ECFE0(CarModel* m);
+void DrawCarBoneSurfs(CarModel* m);
 void DrawCarWheels(CarModel* m);
 void fn_801ED354(CarModel* m);
 void DrawCarXrayMesh(CarModel* m);
@@ -471,7 +471,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
             if (t) {
                 fn_802AB770(c->index);
             }
-            fn_801ECFE0(c);
+            DrawCarBoneSurfs(c);
             if (t) {
                 RestoreStuntFog();
             }
@@ -512,13 +512,13 @@ void DrawCarRider(CarModel* m) {
             hide = 1;
         }
         ApplyCarLightScale(m);
-        fn_80201018(m->rider, m->car, hide);
+        DrawDriverModel(m->rider, m->car, hide);
     }
 }
 
 static inline f32 Abs(f32 x) { return __fabs(x); }
 
-void fn_801ECFE0(CarModel* m) {
+void DrawCarBoneSurfs(CarModel* m) {
     VecMatrix f;
     if (m->car->x22C < 0.01f) {
         return;
@@ -571,7 +571,7 @@ void DrawCarWheels(CarModel* m) {
     ApplyCarLightScale(m);
     int mine = GetViewCar(-1) == m->index;
     for (int i = 0; i < 4; i++) {
-        fn_801F131C(m->wheels[i], m->car->wheels[i].spin, mine);
+        DrawSpinningWheel(m->wheels[i], m->car->wheels[i].spin, mine);
     }
 }
 
@@ -580,10 +580,10 @@ void fn_801EDD68(CarModel* m);
 void fn_801ED354(CarModel* m) {
     if (fn_801E8954(-1)) {
         DrawCarRider(m);
-        fn_801ECFE0(m);
+        DrawCarBoneSurfs(m);
         if (m->lods[m->curLod].noMirror) {
             for (int i = 0; i < 4; i++) {
-                fn_801F131C(m->wheels[i], m->car->wheels[i].spin, 1);
+                DrawSpinningWheel(m->wheels[i], m->car->wheels[i].spin, 1);
             }
         }
     } else if (fn_801E897C(-1) || lbl_8055EBC4) {
@@ -701,7 +701,7 @@ void DrawDashboardOverlay(CarModel* m) {
         fn_802C8DB8(v, 4, idx, 6);
         EndTexturedDraw();
     }
-    if (!lbl_8055AFC8) {
+    if (!gAnimateCockpit) {
         DrawModelMasked(m->chassis, &m->frame, 0, 5);
     } else {
         Vec k;
@@ -1028,7 +1028,7 @@ static void CarTexName(char* buf, const char* name, int i) {
     SafeSprintf(buf, 64, "%s%2.2d.tga", name, i);
 }
 
-void fn_801EEE38(void) {
+void InitAllDashboardGauges(void) {
     u8* data = (u8*)fn_80179CB0();
     CarModel* m;
     for (u32 i = 0; (m = CarAt(i)) != 0; i++) {

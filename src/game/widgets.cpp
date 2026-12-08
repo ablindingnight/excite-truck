@@ -88,7 +88,7 @@ int memcmp(const void*,const void*,unsigned long);
 void* memcpy(void*,const void*,unsigned long);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 
-void FocusNextWidget(void*);void UpdateWindowFocus(void*,void*);void fn_80217AC0(void*);
+void FocusNextWidget(void*);void UpdateWindowFocus(void*,void*);void FocusPrevWidget(void*);
 void SetWidgetSize(WidgetFragment* self,int width,int height);
 int AddWidgetNotify(WidgetFragment* self,int key,void* value,int bytes);
 void fn_802194F4(WidgetFragment* self);
@@ -332,7 +332,7 @@ static inline void SetListViewportValue(int position,ObservedListViewport* view)
 extern "C" {
 extern const char lbl_8055B880[2];
 extern const float lbl_80563504,lbl_80563510;
-int fn_8022B620(int,const char*);void UpdateListSelection(WidgetFragment*);
+int CalculateStyleTextHeight(int,const char*);void UpdateListSelection(WidgetFragment*);
 typedef struct RowInputListNew {int unknown0,unknown4,count,version;} RowInputListNew;
 typedef struct RowInputViewNew {int total,page,start;} RowInputViewNew;
 typedef struct RowInputReceiverNew {void* vtable;int left,top,right,bottom,kind;unsigned char flag18,flag19,shown,enabled;char gap1c[0x218];unsigned char dirty;char gap235[15];RowInputListNew* list;RowInputViewNew* view;int unknown24c,columns,rows,rowHeight;int* selected;int direction;float elapsed;unsigned char active;} RowInputReceiverNew;
@@ -502,7 +502,7 @@ extern UnkStatic123s lbl_80490920;
 struct ProviderDrawMetrics {char unknown[0x70];float margin;};
 extern "C" {
 extern ProviderDrawMetrics* gCurrentUnits;extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
-int GetStyleMargin(int,int,int);float fn_8022AAA8(int,const char*);int fn_8022AA84(int);
+int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int fn_8022AA84(int);
 }
 static inline float ObservedAbsDecision(float value){return (float)__fabs(value);}
 extern "C" {
@@ -1068,7 +1068,7 @@ void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notif
 
 void fn_802194F4(WidgetFragment* self){FocusNextWidget(self->window);}
 void fn_802194FC(WidgetFragment* self){UpdateWindowFocus(self->window,0);}
-void FocusPrevFromWidget(WidgetFragment* self){fn_80217AC0(self->window);}
+void FocusPrevFromWidget(WidgetFragment* self){FocusPrevWidget(self->window);}
 void UIDragArea::Slot3C(int x, int y) {
  WidgetWindowOffsetPrefix* fields=(WidgetWindowOffsetPrefix*)((WidgetFragment*)this);
  InlineOffsetSet(fields,-x,-y);
@@ -1299,7 +1299,7 @@ int TabButton::Slot88(void) {
 void TabButton::Slot28(void) {
     FocusPaintPrefix* self = (FocusPaintPrefix*)this;FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=FocusSelected(self);if(!*fn_80216708()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=((WidgetFragment*)self)->bottom-((WidgetFragment*)self)->top;self->child->Paint(self->first,self->second,self->third,((WidgetDispatch*)self)->Slot78(),height,((WidgetDispatch*)self)->Slot88());UpdateTopSlot();}
 int UIImageButton::Slot88(void) {return 0;}
-int TabButton::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x126:fn_80217AC0(((WidgetFragment*)this)->window);return 1;case 0x128:FocusNextWidget(((WidgetFragment*)this)->window);return 1;}}return UIWidget::Slot64(key);}
+int TabButton::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x126:FocusPrevWidget(((WidgetFragment*)this)->window);return 1;case 0x128:FocusNextWidget(((WidgetFragment*)this)->window);return 1;}}return UIWidget::Slot64(key);}
 UIArrowButton::UIArrowButton(int x,int y,void* handle) : UIWidget(x,y,x+GetImageWidth(handle),y+GetImageHeight(handle),0) {
  WidgetFragment* self=(WidgetFragment*)this;
  TimedAnimationPrefix* fields=(TimedAnimationPrefix*)self;fields->handle=handle;fields->active=0;fields->elapsed=(0.0f);fields->period=(0.3f);
@@ -1384,7 +1384,7 @@ if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)f->pose=0;else{Vec rotation={(0.017453292f)*x
 CustomText::~CustomText(void) {WidgetFragment* self=(WidgetFragment*)this;RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)self;if(f->pose){DeleteUIContext(f->pose);f->pose=0;}ReleaseUIStyleRecord(f->resource);}
 void CustomText::Slot28(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)((WidgetFragment*)this);if(f->pose){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->pose,context);AppendNodeToUIList(&scope);}UILabel::Slot28();if(f->pose)UpdateTopSlot();}
 Column::Column(FormattedChoiceDescriptor* desc, UITable* provider, int column) : UIWidget((WidgetDesc*)desc) { WidgetFragment* self=(WidgetFragment*)this;InitColumnWidget(self,desc->width,desc->height,provider,column,desc->name,desc->font,desc->option90,desc->optiona4,desc->option94,desc->option98,(int)desc->lineHeight,desc->option84);}
-void InitColumnWidget(WidgetFragment* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third){PageTextPrefix* f=(PageTextPrefix*)self;int horizontal=0;f->column=column;f->list=list;f->rowHeight=rowHeight;f->image=0;int vertical=0;if(flags&4)horizontal=width/2;else if(flags&2)horizontal=width;if(flags&0x60)vertical=rowHeight;else if(flags&0x10)vertical=rowHeight/2;UIStyleInputFields spec={};spec.fontName=font;spec.field08=flags;spec.words0C[0]=value;spec.words0C[1]=second;spec.words0C[2]=third;spec.words0C[3]=horizontal;spec.words0C[4]=vertical;spec.words0C[7]=first;spec.words0C[8]=second;spec.words0C[9]=third;spec.words0C[10]=horizontal;spec.field38=vertical;f->font=AllocUIStyle(&spec);f->iconOffset=(fn_8022B620(f->font,"Foo")-23)/2;AddWidgetNotify(self,0,&list->changes,4);list->SetVisible(height/rowHeight);}
+void InitColumnWidget(WidgetFragment* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third){PageTextPrefix* f=(PageTextPrefix*)self;int horizontal=0;f->column=column;f->list=list;f->rowHeight=rowHeight;f->image=0;int vertical=0;if(flags&4)horizontal=width/2;else if(flags&2)horizontal=width;if(flags&0x60)vertical=rowHeight;else if(flags&0x10)vertical=rowHeight/2;UIStyleInputFields spec={};spec.fontName=font;spec.field08=flags;spec.words0C[0]=value;spec.words0C[1]=second;spec.words0C[2]=third;spec.words0C[3]=horizontal;spec.words0C[4]=vertical;spec.words0C[7]=first;spec.words0C[8]=second;spec.words0C[9]=third;spec.words0C[10]=horizontal;spec.field38=vertical;f->font=AllocUIStyle(&spec);f->iconOffset=(CalculateStyleTextHeight(f->font,"Foo")-23)/2;AddWidgetNotify(self,0,&list->changes,4);list->SetVisible(height/rowHeight);}
 Column::~Column(void) {WidgetFragment* self=(WidgetFragment*)this;PageTextPrefix* f=(PageTextPrefix*)self;ReleaseUIStyleRecord(f->font);if(f->image)ReleaseImage(f->image);}
 void Column::Slot28(void) {PageTextPrefix* f=(PageTextPrefix*)((WidgetFragment*)this);int end;int x=((WidgetFragment*)this)->left;int start=f->list->page*f->list->visible;int y=((WidgetFragment*)this)->top;end=start+f->list->visible;if(f->list->used<end)end=f->list->used;int zero=0;for(int i=start;i<end;i++){int flags=0;const char* label=f->list->Get(i,f->column,&flags);if(flags>2){flags-=3;float px,py;CalculateScreenPosition(&px,&py,x-28,y+f->iconOffset);if(f->image){int frame=flags%GetImagePictureCount(f->image);DrawImageWithParams(f->image,frame,px,py,(0.0f),(25.0f),(25.0f));}}DrawStyledText(f->font,x,y,0,0,0,label,flags,zero,(1.0f));y+=f->rowHeight;}}
 void RichCaption::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));RichCaptionPrefix* f=(RichCaptionPrefix*)((WidgetFragment*)this);DrawTextWithFormatting(f->renderer,0,9,((WidgetFragment*)this)->left,((WidgetFragment*)this)->top,f->label);}
@@ -1590,7 +1590,7 @@ void MutableMulti::Slot28(void) {
  gArtSet* previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));gArtSet* nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
  float previousOffset=ObservedArrowOffset(&fields->previousTime),nextOffset=ObservedArrowOffset(&fields->nextTime);
  float baseX=x+(float)GetStyleMargin(fields->fontResource,0,3);
- fn_8022AAA8(fields->fontResource,fields->provider->Text());
+ GetStyledTextWidth(fields->fontResource,fields->provider->Text());
  y-=(float)GetStyleMargin(fields->fontResource,1,3);
  float previousX=baseX-GetPictureWidth(previousArrow,previousFrame)-previousOffset;float nextX=baseX;
  nextX+=nextOffset;
@@ -1614,7 +1614,7 @@ ListBox::ListBox(int x,int y,int width,int height,StringList* list,int* selected
   fields->active = 0;
   fields->direction = 0;
   fields->elapsed = (0.0f);
-  int rowHeight = fn_8022B620(7, "A") + 2;
+  int rowHeight = CalculateStyleTextHeight(7, "A") + 2;
   fields->columns = width / 8;
   fields->list = list;
   fields->rowHeight = rowHeight;
@@ -1805,7 +1805,7 @@ void Input::Slot28(void) {
  if(((WidgetFragment*)this)->flag19){
   float x=(float)(((WidgetFragment*)this)->left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-((WidgetFragment*)this)->top);
   char buffer[256];strcpy(buffer,f->buffer);if(f->cursor>=0)buffer[f->cursor]=0;
-  x+=(float)CalculateStyleTextWidth(f->font,buffer);height=(float)fn_8022B620(f->font,buffer);
+  x+=(float)CalculateStyleTextWidth(f->font,buffer);height=(float)CalculateStyleTextHeight(f->font,buffer);
   DrawColoredQuad(0xffffff00u,x,y-(3.0f),(1.0f)+x,(3.0f)+(y-(float)height),(0.0f));
  }
 }

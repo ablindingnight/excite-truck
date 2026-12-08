@@ -252,7 +252,7 @@ void LoadEventTable(EventInfo* ev) {
     lbl_8055E13C = ev->node;
 }
 
-void fn_8013A074(void) {
+void FreeArenaBounds(void) {
     if (gArenaBoundTable) {
         FreeValueTable(gArenaBoundTable);
     }

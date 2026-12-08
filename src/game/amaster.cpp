@@ -16,9 +16,9 @@ void UpdateTutorial(void);
 void DrawTutorial(void);
 f32 GetTutorialTime(void);
 int HandleTutorialKey(int a, int b);
-int fn_80161B94(void);
+int GetTutorialTaskState(void);
 int IsTutorialDone(int car);
-int fn_80161BDC(int a, int b, int c);
+int QueryTutorialTask(int a, int b, int c);
 int IsTutorialTaskActive(void);
 void fn_8027DED8(int car, struct Damage* d);
 int fn_801CB6B4(int a, int b, int c);
@@ -75,8 +75,8 @@ ModuleTag lbl_8055E738;
 u32 lbl_8055E740 = ARGB(0xFF, 0xFF, 0, 0);
 GameMode* gCurrentArenaMaster;     // current master
 u8 gGreenFlagStarted;            // race started
-u32 lbl_8055E74C;           // event type
-f32 lbl_8055E750;           // time since the master finished
+u32 gArenaEventType;           // event type
+f32 gTimeSinceArenaDone;           // time since the master finished
 f32 damageFactor = 1.0f;    // damage factor
 f32 lbl_80436D08[8];
 
@@ -100,7 +100,7 @@ GameMode* CreateArenaMaster(const RaceSetup* s) {
 
 void InitializeArenaMaster(const RaceSetup* s) {
     u32 type = s->opts.type;
-    lbl_8055E74C = type;
+    gArenaEventType = type;
     if (type & 0x200) {
         gCurrentArenaMaster = CreateArenaMaster(s);
     } else {
@@ -109,7 +109,7 @@ void InitializeArenaMaster(const RaceSetup* s) {
     damageFactor = GetEvent(s->opts.event)->node->GetFloat("damage_factor", 1.0f);
     gGreenFlagStarted = 0;
     InitTutorial();
-    lbl_8055E750 = 0.0f;
+    gTimeSinceArenaDone = 0.0f;
 }
 
 void fn_801B8318(void) { gCurrentArenaMaster->vfF4(); }
@@ -132,18 +132,18 @@ void ResetMasterState(void) {
         lbl_80436D08[i] = 0.0f;
     }
     StartTutorialChallenge();
-    lbl_8055E750 = 0.0f;
+    gTimeSinceArenaDone = 0.0f;
 }
 
 void GameMode::vf10(void) {}
 
-void fn_801B841C(void) {
+void UpdateArenaMaster(void) {
     gCurrentArenaMaster->vf0C();
     UpdateTutorial();
     if (gCurrentArenaMaster->vf24()) {
-        lbl_8055E750 += 0.016683351f;
+        gTimeSinceArenaDone += 0.016683351f;
     } else {
-        lbl_8055E750 = 0.0f;
+        gTimeSinceArenaDone = 0.0f;
     }
 }
 
@@ -175,7 +175,7 @@ int fn_801B851C(int car) {
     return gCurrentArenaMaster->Started1C(car);
 }
 
-int IsCarRacing(int car) { return gCurrentArenaMaster->Started20(car) && !fn_80161B94(); }
+int IsCarRacing(int car) { return gCurrentArenaMaster->Started20(car) && !GetTutorialTaskState(); }
 
 int fn_801B85CC(void) { return gCurrentArenaMaster->vf24(); }
 
@@ -184,7 +184,7 @@ void HandleCarContact(int a, int b, int c, int d) { gCurrentArenaMaster->vf90((R
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
 int HandleCarRespawn(int a, int b, int c) {
-    if (fn_80161BDC(a, b, c)) {
+    if (QueryTutorialTask(a, b, c)) {
         return 1;
     }
     return gCurrentArenaMaster->vfA0((Respawn*)a, b, c);
@@ -262,9 +262,9 @@ void fn_801B89B4(void) { gCurrentArenaMaster->vf78(); }
 
 int MasterModuleKey(int p) { return gCurrentArenaMaster->vf7C(p); }
 
-int fn_801B89E0(void) { return lbl_8055E750 > 4.0f; }
+int fn_801B89E0(void) { return gTimeSinceArenaDone > 4.0f; }
 
-int fn_801B89F8(void) { return lbl_8055E750 > 4.0f; }
+int fn_801B89F8(void) { return gTimeSinceArenaDone > 4.0f; }
 
 }  // extern "C"
 

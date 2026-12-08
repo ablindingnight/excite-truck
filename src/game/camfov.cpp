@@ -108,7 +108,7 @@ f32 CalculateCameraPitchOffset(int mode, f32 t) {
 // TanHalf / AtanTwice: retail creates 0.5 before 0.4 and 2.0.
 static inline f32 TanHalf(f32 a) { return (f32)tan(a / 2.0f); }
 static inline f32 AtanTwice(f32 t) { return 2.0f * (f32)atan(t); }
-f32 fn_8026EAEC(f32 fov) {
+f32 ScaleFovForSplitScreen(f32 fov) {
     if (GetPhysViewCount() > 1) {
         fov = AtanTwice(0.4f * TanHalf(fov));
     }
@@ -129,9 +129,9 @@ extern "C" {
 CamDriver* GetDeityCar(int id);
 int IsPhysicsPaused(void);
 extern f32 lbl_8055F528;  // fov range by speed
-extern f32 lbl_8055F52C;
-extern f32 lbl_8055F530;  // boost fov
-extern f32 lbl_8055F534;  // normal fov
+extern f32 gReferenceFov;
+extern f32 gBoostFov;  // boost fov
+extern f32 gNormalFov;  // normal fov
 
 static inline int Boosting(CarBody* car) { return car->f258C > 0.001f; }
 // MulF: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
@@ -154,9 +154,9 @@ static inline int Above(f32 v, f32 k) { return v > k; }
 f32 CalculateCameraFieldOfView(const u8* p) {
     const CamRec* cr = (const CamRec*)p;
     f32 fov;
-    f32 r = fn_8026EAEC(!Boosting(cr->car) ? lbl_8055F534 : lbl_8055F530);
+    f32 r = ScaleFovForSplitScreen(!Boosting(cr->car) ? gNormalFov : gBoostFov);
     f32 lo = lbl_8055F528;
-    fov = fn_8026EAEC(Lerp(lo, lbl_8055F52C, cr->f13C));
+    fov = ScaleFovForSplitScreen(Lerp(lo, gReferenceFov, cr->f13C));
     CarBody* car = cr->car;
     int boost = 0;
     int on = Boosting(car) || car->f259C;
@@ -181,8 +181,8 @@ double cos(double x);
 f32 CalculateViewAngleScale(u8* p, f32* scale) {
     f32 ref;
     f32 fov = CalculateCameraFieldOfView(p);
-    if (fov > lbl_8055F52C) {
-        ref = cos(lbl_8055F52C / 4.0f);
+    if (fov > gReferenceFov) {
+        ref = cos(gReferenceFov / 4.0f);
         *scale *= (f32)cos(fov / 4.0f) / ref;
     }
     return fov;
@@ -793,8 +793,8 @@ void UpdateChaseCameraView(u8* p) {
 ModuleTag lbl_8055F520;
 // The four view angles are set by the static initialiser in retail (not constant data): 75, 95, 125 and 110 degrees.
 f32 lbl_8055F528 = DegToRad(75.0f);
-f32 lbl_8055F52C = DegToRad(95.0f);  // reference field of view
-f32 lbl_8055F530 = DegToRad(125.0f);
-f32 lbl_8055F534 = DegToRad(110.0f);
+f32 gReferenceFov = DegToRad(95.0f);  // reference field of view
+f32 gBoostFov = DegToRad(125.0f);
+f32 gNormalFov = DegToRad(110.0f);
 f32 lbl_8049A208[4];  // lift terms
 CamRect lbl_8049A218[4];

@@ -148,7 +148,7 @@ void SetGlarePower(int i, f32 power) { gGlareStreaks.s[i].power = power; }
 void fn_802DD750(void) {}
 
 void ConfigureGraphicsPipeline(void);
-void fn_802DEA6C(void);
+void EndGlare(void);
 void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k);
 
 static inline int AnyGlare(void) {
@@ -179,7 +179,7 @@ void DrawGlare(void) {
                 s++;
             }
         }
-        fn_802DEA6C();
+        EndGlare();
     }
 }
 
@@ -265,7 +265,7 @@ void ConfigureGraphicsPipeline(void) {
     GXSetAlphaCompare((GXCompare)4, 0, (GXAlphaOp)0, (GXCompare)7, 0xFF);
 }
 
-void fn_802DEA6C(void) {
+void EndGlare(void) {
     EndGlareTev();
     fn_802D3360();
 }

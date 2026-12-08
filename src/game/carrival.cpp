@@ -38,7 +38,7 @@ RegTable lbl_804A27CC;
 u8 lbl_804A2800[0x16E0];
 RivalRace lbl_804A3EE0;
 u8 gRivalsEnabled;   // rivals enabled
-s32 lbl_8055F638;  // rating threshold
+s32 gRivalRatingThreshold;  // rating threshold
 u8 lbl_8055F63C;
 
 extern "C" {
@@ -61,7 +61,7 @@ void AssignRivalCars(void) {
                     bestIdx = j;
                 }
             }
-            if (best != -1 && fn_8027AC08(u, best) > lbl_8055F638) {
+            if (best != -1 && fn_8027AC08(u, best) > gRivalRatingThreshold) {
                 fn_8013CA3C(bestIdx, i);
             }
         }

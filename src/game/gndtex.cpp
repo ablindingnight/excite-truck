@@ -48,7 +48,7 @@ void fn_802DFD00(void);
 void LoadGxPositionMatrix(const void* xf, int i);
 void fn_802D2F70(const void* xf);
 void LoadTextureMatrix(int i, f32 m[2][4]);
-void fn_802D0E48(int pass);
+void SetAlphaPassState(int pass);
 s32 GetGxTexture(s32 tex);
 void SetIndirectTexture(s32 tex, f32 u, f32 v, int scale);
 void ClearIndirectTexture(void);
@@ -120,19 +120,19 @@ ModuleTag lbl_8055FE90;
 static const u16 lbl_8055FE98 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FE9A = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FE9C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-u8 lbl_8055FE9E;   // tev setup dirty
-s32 lbl_8055FEA0;  // last tev alpha
-s32 lbl_8055FEA4;  // bound layers
+u8 gGroundTevDirty;   // tev setup dirty
+s32 gLastGroundTevAlpha;  // last tev alpha
+s32 gBoundGroundLayers;  // bound layers
 void* gBoundGroundVerts;  // bound vertex array
-s32 lbl_8055FEAC;
+s32 gBoundGroundVertCount;
 u8 lbl_8055FEB0;      // two-pass models
-Surf* lbl_8055FEB4;  // last model
+Surf* gLastGroundModel;  // last model
 u8 lbl_8055FEB8;
-u8 lbl_8055FEB9;  // cpu lighting
-u8 lbl_8055FEBA;  // depth prepass
-u8 lbl_8055FEBB;  // batched models
+u8 gGroundCpuLighting;  // cpu lighting
+u8 gGroundDepthPrepass;  // depth prepass
+u8 gGroundModelBatching;  // batched models
 u8* lbl_8055FEBC;  // lightmap texels
-u8 lbl_8055FEC0;   // ripple on
+u8 gWaterRippleOn;   // ripple on
 f32 lbl_8055D148 = 1.0f;
 #ifdef __MWERKS__
 GXTex* gGroundTextures[3];
@@ -231,7 +231,7 @@ int SetupGroundLayerStages(GXTex** layers, int mode) {
     int stage = 0;
     int map = 0;
     GXTex* t;
-    for (int i = 0; i < lbl_8055FEA4; i++) {
+    for (int i = 0; i < gBoundGroundLayers; i++) {
         t = *p;
         int base = map;
         GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)(map++));
@@ -244,13 +244,13 @@ int SetupGroundLayerStages(GXTex** layers, int mode) {
         GXSetTevOrder((GXTevStageID)s, (GXTexCoordID)i, (GXTexMapID)base, (GXChannelID)(GetGroundTevChannel(mode, i)));
         p++;
     }
-    GXSetNumTexGens((u8)lbl_8055FEA4);
+    GXSetNumTexGens((u8)gBoundGroundLayers);
     return stage;
 }
 
 void SetupGroundTextureRendering(int mode) {
-    if (lbl_8055FE9E) {
-        lbl_8055FE9E = 0;
+    if (gGroundTevDirty) {
+        gGroundTevDirty = 0;
         SetupTextureAlphaTest();
         GXTex* layers[3];
         GetGroundLayerTextures(layers, mode);
@@ -296,7 +296,7 @@ void SetupGroundTextureRendering(int mode) {
 }
 
 void SetGroundLayerBlend(int first) {
-    if (lbl_8055FEBA) {
+    if (gGroundDepthPrepass) {
         return;
     }
     if (first) {
@@ -334,7 +334,7 @@ void SetupTextureMatrices(int prepass) {
 void SetupVertexAttributes(void* verts, int n) {
     if (gBoundGroundVerts != verts) {
         gBoundGroundVerts = verts;
-        lbl_8055FEAC = n;
+        gBoundGroundVertCount = n;
         GXClearVtxDesc();
         GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
         GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
@@ -343,10 +343,10 @@ void SetupVertexAttributes(void* verts, int n) {
     }
 }
 
-void fn_802DBC70(void* verts, int n) {
+void BindGroundStripVerts(void* verts, int n) {
     if (gBoundGroundVerts != verts) {
         gBoundGroundVerts = verts;
-        lbl_8055FEAC = n;
+        gBoundGroundVertCount = n;
         GXClearVtxDesc();
         GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
         GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
@@ -355,10 +355,10 @@ void fn_802DBC70(void* verts, int n) {
     }
 }
 
-void fn_802DBCFC(void* verts, int n) {
+void BindGroundFanVerts(void* verts, int n) {
     if (gBoundGroundVerts != verts) {
         gBoundGroundVerts = verts;
-        lbl_8055FEAC = n;
+        gBoundGroundVertCount = n;
         GXClearVtxDesc();
         GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
         GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
@@ -369,16 +369,16 @@ void fn_802DBCFC(void* verts, int n) {
 
 void BeginGroundTextureState(void) {
     gBoundGroundVerts = 0;
-    lbl_8055FEAC = 0;
-    lbl_8055FE9E = 1;
-    lbl_8055FEA0 = -1;
+    gBoundGroundVertCount = 0;
+    gGroundTevDirty = 1;
+    gLastGroundTevAlpha = -1;
     gGroundTextures[0] = GetBoundBaseTexture();
-    lbl_8055FEA4 = 1;
+    gBoundGroundLayers = 1;
 }
 
 void ClearGroundVertexArray(void) {
     gBoundGroundVerts = 0;
-    lbl_8055FEAC = 0;
+    gBoundGroundVertCount = 0;
 }
 
 void SetGroundTextureSlot(int i, GXTex* t) {
@@ -387,9 +387,9 @@ void SetGroundTextureSlot(int i, GXTex* t) {
         t->uses++;
     }
     gGroundTextures[i] = t;
-    for (lbl_8055FEA4 = 0; lbl_8055FEA4 < 3 && gGroundTextures[lbl_8055FEA4]; lbl_8055FEA4++) {
+    for (gBoundGroundLayers = 0; gBoundGroundLayers < 3 && gGroundTextures[gBoundGroundLayers]; gBoundGroundLayers++) {
     }
-    lbl_8055FE9E = 1;
+    gGroundTevDirty = 1;
 }
 
 void BeginGroundDraw(void) {
@@ -409,7 +409,7 @@ void EndGroundDraw(void) {
 
 void BeginGroundMaterial(u8 prepass) {
     BeginGroundTextureState();
-    lbl_8055FEBA = prepass;
+    gGroundDepthPrepass = prepass;
 }
 
 void EndGroundMaterial(void) {
@@ -429,11 +429,11 @@ void DrawGroundFans(const u16* idx, int n) {
 }
 
 void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer) {
-    SetupTextureMatrices(lbl_8055FEBA);
+    SetupTextureMatrices(gGroundDepthPrepass);
     SetGroundLayerBlend(first);
     SetupVertexAttributes(verts, nverts);
     DrawGroundFans(idx, n);
-    if (lbl_8055FEBA) {
+    if (gGroundDepthPrepass) {
         GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
         GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)7, (u8)0);
         GXSetColorUpdate((GXBool)0);
@@ -448,7 +448,7 @@ void fn_802DC134(void) { ClearGroundVertexArray(); }
 
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n) {
     SetupGroundTextureRendering(0);
-    fn_802DBCFC(verts, nverts);
+    BindGroundFanVerts(verts, nverts);
     const u16* p = idx;
     int left = n;
     while (left > 0) {
@@ -467,7 +467,7 @@ void fn_802DC27C(void) { ClearGroundVertexArray(); }
 
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
     SetupGroundTextureRendering(1);
-    fn_802DBC70(verts, nverts);
+    BindGroundStripVerts(verts, nverts);
     const u16* p = idx;
     int left = n;
     while (left > 0) {
@@ -499,13 +499,13 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
     SetupVertexAttributes(verts, nverts);
     f32 opacity = gBoneVectors[1].z;
     u8 a = MinI(MaxI(Round(255.0f * opacity), 0), 0xFF);
-    if (a != lbl_8055FEA0) {
+    if (a != gLastGroundTevAlpha) {
         GXColor c;
         c.a = a;
         c.b = 0xFF;
         c.g = 0xFF;
         c.r = 0xFF;
-        lbl_8055FEA0 = a;
+        gLastGroundTevAlpha = a;
         GXSetTevColor((GXTevRegID)1, (GXColor)c);
     }
     const u16* p = idx;
@@ -545,19 +545,19 @@ u32 ReadGroundTexel(int x, int y) {
 
 void BeginGroundModelBatch(Surf* model, s32 tex) {
     BeginGroundTextureState();
-    lbl_8055FEB4 = 0;
+    gLastGroundModel = 0;
     SetGroundLayerTexture(tex, 1);
     InvertCameraMatrix();
     const GXTex* t = gGroundTextures[1];
     u8 hasAlpha = t->hasAlpha;
-    lbl_8055FEBB = fn_802DC628(model)->fmt == 0x1D ? 1 : 0;
-    lbl_8055FEB9 = GXGetTexObjWidth((const GXTexObj*)&gGroundTextures[0]->obj) == 0x200 ? 1 : 0;
+    gGroundModelBatching = fn_802DC628(model)->fmt == 0x1D ? 1 : 0;
+    gGroundCpuLighting = GXGetTexObjWidth((const GXTexObj*)&gGroundTextures[0]->obj) == 0x200 ? 1 : 0;
     GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
     GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)1);
     if (hasAlpha) {
         GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)2);
     }
-    if (lbl_8055FEBB) {
+    if (gGroundModelBatching) {
         if (hasAlpha) {
             fn_802E0218();
         } else {
@@ -565,7 +565,7 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
         }
         lbl_8055FEB0 = 0;
     } else {
-        if (lbl_8055FEB9) {
+        if (gGroundCpuLighting) {
             if (hasAlpha) {
                 fn_802E050C();
             } else {
@@ -637,8 +637,8 @@ void EndGroundModelBatch(void) {
     ClearGroundVertexArray();
 }
 
-void fn_802DCAE4(Surf* model, const GXf* xf, f32 alpha) {
-    if (lbl_8055FEBB) {
+void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
+    if (gGroundModelBatching) {
         gGroundModelBatch.model = model;
         Inst* e = &gGroundModelBatch.list.data[gGroundModelBatch.list.count++];
         e->xf = *xf;
@@ -648,7 +648,7 @@ void fn_802DCAE4(Surf* model, const GXf* xf, f32 alpha) {
         }
         return;
     }
-    if (lbl_8055FEB9) {
+    if (gGroundCpuLighting) {
         int a = MinI(MaxI(Round(255.0f * alpha), 0), 0xFF);
         u32 c = ReadGroundTexel((int)xf->m[9] / 4 + 0x100, (int)xf->m[11] / 4 + 0x100);
         GXColor k;
@@ -669,7 +669,7 @@ void fn_802DCAE4(Surf* model, const GXf* xf, f32 alpha) {
         m[1][3] = 0.5f + xf->m[11] / 2048.0f;
         LoadTextureMatrix(0, m);
         u8 a = MinI(MaxI(Round(255.0f * alpha), 0), 0xFF);
-        if (a != lbl_8055FEA0) {
+        if (a != gLastGroundTevAlpha) {
             GXColor k;
             k.a = a;
             k.r = k.g = k.b = 0xFF;
@@ -677,17 +677,17 @@ void fn_802DCAE4(Surf* model, const GXf* xf, f32 alpha) {
         }
     }
     fn_802D2F70(xf);
-    if (lbl_8055FEB4 != model) {
-        lbl_8055FEB4 = model;
+    if (gLastGroundModel != model) {
+        gLastGroundModel = model;
         if (lbl_8055FEB0) {
             fn_802D6B7C(model);
         } else {
             fn_802D6B78(model);
         }
     } else if (lbl_8055FEB0) {
-        fn_802D0E48(0);
+        SetAlphaPassState(0);
         GXCallDisplayList((void*)model->dl, (u32)model->dlSize);
-        fn_802D0E48(1);
+        SetAlphaPassState(1);
         GXCallDisplayList((void*)model->dl, (u32)model->dlSize);
     } else {
         GXCallDisplayList((void*)model->dl, (u32)model->dlSize);
@@ -704,7 +704,7 @@ void fn_802DCFCC(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
     }
     SetupGroundTextureRendering(2);
     if (ind != -2) {
-        lbl_8055FEC0 = 1;
+        gWaterRippleOn = 1;
         f32 size = 5.0f * scale;
         f32 l = Log2(size);
         f32 d = Log2(128.0f) - l;
@@ -717,9 +717,9 @@ void fn_802DCFCC(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
         SetIndirectTexture(GetGxTexture(ind), amt, amt, s);
         GXSetNumIndStages((u8)1);
         GXSetTevIndirect((GXTevStageID)0, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)3, (GXIndTexMtxID)1, (GXIndTexWrap)0, (GXIndTexWrap)0, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-        GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)lbl_8055FEA4, (GXTexMapID)2);
-        GXSetNumTexGens((u8)(lbl_8055FEA4 + 1));
-        GXSetTexCoordGen2((GXTexCoordID)lbl_8055FEA4, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x24, (GXBool)0, (u32)0x7D);
+        GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)gBoundGroundLayers, (GXTexMapID)2);
+        GXSetNumTexGens((u8)(gBoundGroundLayers + 1));
+        GXSetTexCoordGen2((GXTexCoordID)gBoundGroundLayers, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x24, (GXBool)0, (u32)0x7D);
     }
     GXClearVtxDesc();
     GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
@@ -737,9 +737,9 @@ void fn_802DCFCC(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
 }
 
 void EndWaterMaterial(void) {
-    if (lbl_8055FEC0) {
+    if (gWaterRippleOn) {
         ClearIndirectTexture();
-        lbl_8055FEC0 = 0;
+        gWaterRippleOn = 0;
     }
     ClearGroundVertexArray();
     SetGroundLayerTexture(-1, 1);

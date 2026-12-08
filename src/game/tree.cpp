@@ -81,7 +81,7 @@ ModelInfo* LoadModelInfo(const char* name);
 void ReleaseModelInfo(TModel* m);
 s32 GetModelDataTriCount(s32 id);
 ValueTable* fn_802B561C(ValueTable* (*load)(const char*), const char* name);
-void fn_802DCAE4(s32 model, const RMtx* m, f32 alpha);
+void DrawGroundModel(s32 model, const RMtx* m, f32 alpha);
 void CalculateBillboardFrame(RMtx* m);
 }
 
@@ -225,7 +225,7 @@ public:
 ModuleTag lbl_8055FAA0;
 s32 gTreesDrawn;  // trees drawn
 s32 gTreeTriangleCount;  // triangles drawn
-bool lbl_8055FAB0; // trees collide
+bool gTreesCollide; // trees collide
 ValueTable* gTreeClassTable;
 TListFile* gTreeListFile;
 TreePreloader* gTreePreloaderPtr;
@@ -370,7 +370,7 @@ void InitTreeRec(TreeRec* tr, const TRot* r, const TreeType* t) {
     RMtx m;
     TransformTreeMatrix(&tr->mtx, &m, (RVec3*)tr, r, t);
     u8* hit = RegisterTreeHit(&tr->mtx, t->cls);
-    if (lbl_8055FAB0) {
+    if (gTreesCollide) {
         f32 s = r->scale;
         tr->vol = AddSolObj(CreateTreeVolume(&t->cyl, t->surf, s), &m, hit);
         tr->drop = tr->mtx.pos.y - tr->vol->y;
@@ -677,7 +677,7 @@ static inline void DrawTreeType(int i) {
                 for (n = c->first; n < c->first + c->count; n++) {
                     TreeRec* tr = &list->data[n];
                     Settle(tr);
-                    fn_802DCAE4(id, &tr->mtx, a);
+                    DrawGroundModel(id, &tr->mtx, a);
                     gTreesDrawn++;
                     gTreeTriangleCount += tris;
                 }
@@ -719,7 +719,7 @@ static inline void DrawTreeType(int i) {
                             m.rot.z.x = cam.rot.z.x * s;
                             m.rot.z.y = cam.rot.z.y * s;
                             m.rot.z.z = cam.rot.z.z * s;
-                            fn_802DCAE4(id2, &m, a);
+                            DrawGroundModel(id2, &m, a);
                             gTreesDrawn++;
                             gTreeTriangleCount += tris2;
                         }
@@ -747,14 +747,14 @@ void InitTrees(void) {
     RecordStatValue("tree-count", &gTreesDrawn);
     RecordStatValue("tree-tri-count", &gTreeTriangleCount);
     int x = HasSwlmap();
-    lbl_8055FAB0 = x == 0;
+    gTreesCollide = x == 0;
     if (x) {
         LoadTreeListFile();
     }
     gTreePreloaderPtr = new ("tree-ixfg") TreePreloader;
 }
 
-void fn_802BDC3C(void) {
+void LoadTrees(void) {
     LoadTreeListFile();
     InitializeTreeObstacles();
 }
@@ -842,7 +842,7 @@ static inline void DrawFarTrees(int i, f32 range) {
                             m.rot.z.x = cam.rot.z.x * s;
                             m.rot.z.y = cam.rot.z.y * s;
                             m.rot.z.z = cam.rot.z.z * s;
-                            fn_802DCAE4(id, &m, a);
+                            DrawGroundModel(id, &m, a);
                         }
                     }
                 }

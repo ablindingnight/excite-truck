@@ -27,7 +27,7 @@ void EndTexturedDraw(void);
 
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
-extern f32 lbl_8055FC88;
+extern f32 gProjectionScale;
 
 ModuleTag lbl_8055F0C8;
 u32 lbl_8055F0D0 = ARGB(0x7F, 0, 0, 0);
@@ -68,7 +68,7 @@ void BeginUIText(void) {
     PlainValMatrix cam;
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
     ResetTransformMatrix(&cam);
-    cam.origin.z = -(gScreenWidth / 2) / lbl_8055FC88;
+    cam.origin.z = -(gScreenWidth / 2) / gProjectionScale;
     SetRenderCamera(&cam);
     lbl_8055F0D8 = 1;
     fn_802344C4(1);

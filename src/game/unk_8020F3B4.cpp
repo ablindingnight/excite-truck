@@ -112,19 +112,19 @@ void LoadTrackMusicFiles(void) {
     }
 }
 
-void fn_8020F5C8(void) {
+void MarkRaceMusicLoaded(void) {
     gPreRaceMusicLoaded = 1;
     gPostRaceMusicLoaded = 1;
     gRaceMusicLoaded = 1;
 }
  
-void fn_8020F5DC(void) {
+void ClearRaceMusicLoaded(void) {
     gPreRaceMusicLoaded = 0;
     gPostRaceMusicLoaded = 0;
     gRaceMusicLoaded = 0;
 }
  
-void *fn_8020F5F0(long arg0) {
+void *GetTrackMusicEntries(long arg0) {
     long offset = (arg0 << 6) * 100;
     return (void *)((char *)&gTrackMusicSaveData + offset);
 }
@@ -134,7 +134,7 @@ long SetAllTrackMusic(long arg0, long arg1) {
     long i;
     char *ptr;
 
-    ptr = (char *)fn_8020F5F0(arg1);
+    ptr = (char *)GetTrackMusicEntries(arg1);
     memset(ptr, 0, 0x1900);
     for (i = 0; i < 64; i++) {
         *(long *)(ptr + i * 100) = arg0;
@@ -193,7 +193,7 @@ void ShuffleTrackMusic(void) {
 }
 
 extern long GetMp3TrackName(long index);
-void fn_8020F950(void) {
+void LoadTrackMusicSongs(void) {
     long cap = gTrackMusicSongs.m_capacity;
     long n;
     long i;
@@ -213,8 +213,8 @@ long IdentGetCurrentSlot(void);
 extern "C" {
 extern int strcasecmp(const char *, const char *);
 extern int strncasecmp(const char *, const char *, unsigned long);
-long fn_8020F9F4(void) {
-    char *e = (char *)fn_8020F5F0(IdentGetCurrentSlot());
+long FindFreeTrackMusicEntry(void) {
+    char *e = (char *)GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
     for (i = 0; i < 64; e += 100, i++) {
         if (e[4] == 0) {
@@ -224,9 +224,9 @@ long fn_8020F9F4(void) {
     return 0;
 }
 
-void *fn_8020FAF0(const char *name) {
+void *FindTrackMusicEntry(const char *name) {
     char *e;
-    char *base = (char *)fn_8020F5F0(IdentGetCurrentSlot());
+    char *base = (char *)GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
     e = base;
     for (i = 0; i < 64; e += 100, i++) {
@@ -234,10 +234,10 @@ void *fn_8020FAF0(const char *name) {
             return base + i * 100;
         }
     }
-    return base + fn_8020F9F4() * 100;
+    return base + FindFreeTrackMusicEntry() * 100;
 }
 
-long fn_8020FB80(const char *name) {
+long FindSongIndex(const char *name) {
     long i;
     for (i = 0; i < gTrackMusicSongs.m_count; i++) {
         if (strncasecmp(((char **)gTrackMusicSongs.m_entries)[i], name, 0x3F) == 0) {
@@ -247,8 +247,8 @@ long fn_8020FB80(const char *name) {
     return fn_8020F3B4(0);
 }
 
-long fn_8020FC04(const char *name) {
-    long *p = (long *)fn_8020FAF0(name);
+long GetContestSongName(const char *name) {
+    long *p = (long *)FindTrackMusicEntry(name);
     if (p != 0) {
         if (*p == 0) {
             return 0;
@@ -261,12 +261,12 @@ long fn_8020FC04(const char *name) {
     return 0;
 }
 
-long fn_8020FC6C(const char *name) {
+long GetContestSongIndex(const char *name) {
     const char *found;
     if (gTrackMusicSongs.m_count == 0) {
         return fn_8020F3B4(0);
-    } else if ((found = (const char *)fn_8020FC04(name)) != 0) {
-        return fn_8020FB80(found);
+    } else if ((found = (const char *)GetContestSongName(name)) != 0) {
+        return FindSongIndex(found);
     } else {
         return fn_8020F3B4(0);
     }
@@ -293,7 +293,7 @@ public:
 extern "C" void SelectEventTrackMusic(void) {
     EventInfo *object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
     const char *name = object->GetString("name", "invalid_contest");
-    long idx = fn_8020FC6C(name);
+    long idx = GetContestSongIndex(name);
     if (idx >= 0 && idx < gTrackMusicSongs.m_count) {
         DebugPrint("TrackMusic: Found song %d (%s) for event %s", idx, ((char **)gTrackMusicSongs.m_entries)[idx], name);
     }
@@ -311,15 +311,15 @@ extern "C" void SelectEventTrackMusic(void) {
 extern "C" {
 
 extern char *strncpy(char *, const char *, unsigned long);
-void fn_8020FDE4(long arg0, const char *label, const char *name) {
-    long *e = (long *)fn_8020FAF0(name);
+void SetTrackMusicEntry(long arg0, const char *label, const char *name) {
+    long *e = (long *)FindTrackMusicEntry(name);
     memset(e, 0, 4);
     e[0] = arg0;
     strncpy((char *)e + 0x24, label, 0x3F);
     SafeStrCopy((char *)e + 4, name, 0x20);
 }
 
-void fn_8020FE90(void) {
+void ApplyTrackMusicSelection(void) {
     ClearMp3TrackRequest();
     RequestMp3Abort();
     if (gTrackMusicSelection == -2) {
@@ -338,14 +338,14 @@ void ChangeTrackMusicPage(long dir) {
     if (sel == -2 && gTrackMusicSongCount > 0) {
         if (dir == 1) {
             gTrackMusicSelection = -1;
-            fn_8020FE90();
+            ApplyTrackMusicSelection();
         }
         return;
     }
     if (sel == -1) {
         if (dir == -1) {
             gTrackMusicSelection = -2;
-            fn_8020FE90();
+            ApplyTrackMusicSelection();
         }
         return;
     }
@@ -369,7 +369,7 @@ void ChangeTrackMusicPage(long dir) {
         gTrackMusicSelection = (count - 1) % 10;
     }
     if (gTrackMusicSelection >= 0) {
-        fn_8020FE90();
+        ApplyTrackMusicSelection();
     }
 }
 
@@ -389,31 +389,31 @@ void ChangeTrackMusicSelection(long arg0) {
             if (gTrackMusicSelection > digit) gTrackMusicSelection = digit;
         }
     }
-    if (old != gTrackMusicSelection) fn_8020FE90();
+    if (old != gTrackMusicSelection) ApplyTrackMusicSelection();
 }
 
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
 }  // extern "C"
-extern "C" void fn_802100AC(void) {
+extern "C" void SaveTrackMusicChoice(void) {
     EventInfo *ev;
     ClearMp3TrackRequest();
     if (gTrackMusicSelection == -2) {
         ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
-        fn_8020FDE4(0, "", ev->GetString("name", "invalid_contest"));
+        SetTrackMusicEntry(0, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicDefaultAll) {
             SetAllTrackMusic(0, IdentGetCurrentSlot());
         }
     } else if (gTrackMusicSelection == -1) {
         ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
-        fn_8020FDE4(1, "", ev->GetString("name", "invalid_contest"));
+        SetTrackMusicEntry(1, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicRandomAll) {
             SetAllTrackMusic(1, IdentGetCurrentSlot());
         }
     } else {
         long idx = gTrackMusicSelection + gTrackMusicPage * 10;
         ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
-        fn_8020FDE4(2, ((char **)gTrackMusicSongs.m_entries)[idx], ev->GetString("name", "invalid_contest"));
+        SetTrackMusicEntry(2, ((char **)gTrackMusicSongs.m_entries)[idx], ev->GetString("name", "invalid_contest"));
         gTrackMusicIndex = idx;
     }
 }
@@ -455,7 +455,7 @@ public:
     virtual gArtSet* GetFont(const char* set);  // Layout::FindSet: the panel's art set by name (gart.h)
 };
 
-extern "C" void fn_802101F8(PanelWidget *arg0, long arg1, long arg2, void *arg3) {
+extern "C" void DrawThreePartBar(PanelWidget *arg0, long arg1, long arg2, void *arg3) {
     PanelBox *src = (PanelBox *)arg3;
     PanelBox b;
     gArtSet* font;
@@ -497,7 +497,7 @@ extern long CreateSound2D(const char *, long);
 extern long RequestMp3Abort(void);
 extern long ClearMp3TrackRequest(void);
 extern long gTrackMusicGoalLineSound;
-void fn_8021037C(void) {
+void InitTrackMusic(void) {
     gTrackMusicGoalLineSound = CreateSound2D("goalline.sfx", 1);
     RequestMp3Abort();
     ClearMp3TrackRequest();
@@ -505,20 +505,20 @@ void fn_8021037C(void) {
 }
  
 void fn_802103B8(void* a0) {
-    fn_8020F5C8();
+    MarkRaceMusicLoaded();
 }
 
 }  // extern "C"
 #include "game/ilayout.h"
 
-extern "C" void fn_802103BC(void) {
+extern "C" void ShutdownTrackMusic(void) {
     SetMp3Volume(0.0f);
     ClearMp3TrackRequest();
     WaitForMp3TrackAbort();
     delete (ILayout *)gTrackMusicLayout;
     gTrackMusicLayout = 0;
     gTrackMusicIndex = -1;
-    fn_8020F5DC();
+    ClearRaceMusicLoaded();
     delete (ILayout *)gTrackMusicGoalLineSound;
     gTrackMusicGoalLineSound = 0;
 }
@@ -528,7 +528,7 @@ extern int fn_801B85CC(void);
 extern unsigned char lbl_8055EEC0;
 extern unsigned char lbl_8055EEC8;
 extern long lbl_8055EECC;
-void fn_80210444(void) {
+void ResetTrackMusic(void) {
     lbl_8055B660 = 1;
     lbl_8055EEC0 = 0;
     lbl_8055EEC8 = 0;
@@ -541,7 +541,7 @@ void fn_80210444(void) {
     }
 }
 
-long fn_802104B8(void) {
+long HasTrackMusic(void) {
     return gTrackMusicIndex != -1;
 }
 
@@ -549,12 +549,12 @@ long HasMp3Tracks(void) {
     return GetMp3TrackCount() > 0;
 }
 
-long fn_802104FC(void) {
+long HasNoTrackMusic(void) {
     return gTrackMusicIndex == -1;
 }
 
  
-void fn_80210510(float volume) {
+void SetTrackMusicVolume(float volume) {
     SetMp3Volume(volume);
 }
 
@@ -573,7 +573,7 @@ void SetTrackMusicMode(long arg0) {
 
 long GetTrackMusicMode(void) {
     long mode = 3;
-    long *e = (long *)fn_8020F5F0(IdentGetCurrentSlot());
+    long *e = (long *)GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
     for (i = 0; i < 64; e = (long *)((char *)e + 100), i++) {
         if (mode == 3) {
@@ -604,11 +604,11 @@ extern long GetMilliseconds(void);
 extern long GetRequestedMp3Track(void);
 extern void RequestMp3Track(long);
 extern void EnableMp3(void);
-extern void fn_802EC158(void);
+extern void DisableMp3(void);
 extern long lbl_8055EECC;
 
 }  // extern "C"
-extern "C" void fn_80210688(unsigned char arg0) {
+extern "C" void UpdateTrackMusic(unsigned char arg0) {
     long count;
     long loading;
     long busy;
@@ -622,7 +622,7 @@ extern "C" void fn_80210688(unsigned char arg0) {
     count = GetMp3TrackCount();
     if (count != gTrackMusicSongCount) {
         ClearMp3TrackRequest();
-        fn_8020F950();
+        LoadTrackMusicSongs();
         SelectEventTrackMusic();
         lbl_8055EEC0 = 1;
     } else {
@@ -667,7 +667,7 @@ extern "C" void fn_80210688(unsigned char arg0) {
         RequestMp3Track(gTrackMusicIndex);
         EnableMp3();
         object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
-        if (*(long *)fn_8020FAF0(object->GetString("name", "invalid_contest")) == 1 &&
+        if (*(long *)FindTrackMusicEntry(object->GetString("name", "invalid_contest")) == 1 &&
             gTrackMusicSongCount > 0) {
             gTrackMusicIndex = NextRandomSong();
         }
@@ -675,7 +675,7 @@ extern "C" void fn_80210688(unsigned char arg0) {
 
     if (lbl_8055B660 != arg0) {
         if (arg0) {
-            fn_802EC158();
+            DisableMp3();
         } else {
             EnableMp3();
         }
@@ -700,7 +700,7 @@ extern "C" void FreeTrackMusicDash(void) {
 extern "C" {
 extern void *lbl_8055EED8;
 extern void *lbl_8055EEDC;
-void fn_80210950(void *arg0, void *arg1) {
+void SetTrackMusicCallbacks(void *arg0, void *arg1) {
     lbl_8055EED8 = arg0;
     lbl_8055EEDC = arg1;
 }
@@ -756,7 +756,7 @@ extern "C" void DrawTrackMusicMenu(void) {
         long base;
         long i;
 
-        fn_802101F8(COURSE_LAYOUT, (long)"sdbar_art", 0, COURSE_LAYOUT->FindPane("main_box"));
+        DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", 0, COURSE_LAYOUT->FindPane("main_box"));
         hilite = CourseHilite(GetUIPulse(1));
         col.x = 0.0f;
         col.y = 0.0f;
@@ -797,7 +797,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                     b = *cur;
                     b.pos.x = nameBox.pos.x + cursor.x;
                     b.pos.y = nameBox.pos.y + cursor.y;
-                    fn_802101F8(COURSE_LAYOUT, (long)"sdbar_art", 9, &b);
+                    DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", 9, &b);
                 }
                 nameBox.color = hilite;
                 numBox.color = hilite;
@@ -820,7 +820,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
-                fn_802101F8(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("default_box"));
+                DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("default_box"));
                 box = *opt;
                 if (selected) {
                     box.color = hilite;
@@ -838,7 +838,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
-                fn_802101F8(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("default_all_box"));
+                DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("default_all_box"));
                 box = *opt;
                 if (selected) {
                     box.color = hilite;
@@ -857,7 +857,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                         selected = 1;
                     }
                     style = selected ? 3 : 6;
-                    fn_802101F8(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("random_box"));
+                    DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("random_box"));
                     box = *opt;
                     if (selected) {
                         box.color = hilite;
@@ -875,7 +875,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                         selected = 1;
                     }
                     style = selected ? 3 : 6;
-                    fn_802101F8(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("random_all_box"));
+                    DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("random_all_box"));
                     box = *opt;
                     if (selected) {
                         box.color = hilite;
@@ -901,7 +901,7 @@ extern "C" void DrawTrackMusicMenu(void) {
 extern "C" {
 
 extern void ChangeTrackMusicPage(long);
-extern void fn_802100AC(void);
+extern void SaveTrackMusicChoice(void);
 extern long PlayNextSound(void);
 long HandleTrackMusicKey(long arg0) {
     switch (arg0) {
@@ -920,7 +920,7 @@ long HandleTrackMusicKey(long arg0) {
     case 0x53: {
         long (*hook)(long) = (long (*)(long))lbl_8055EED8;
         hook(arg0 == 0x58);
-        fn_802100AC();
+        SaveTrackMusicChoice();
         break;
     }
     case 0x113:
@@ -942,7 +942,7 @@ extern void *GetEvent__Fi(long);
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
 }  // extern "C"
-extern "C" void fn_802112AC(void) {
+extern "C" void UpdateTrackMusicMenu(void) {
     long mode;
     long count;
     EventInfo *object;
@@ -952,7 +952,7 @@ extern "C" void fn_802112AC(void) {
         if (gTrackMusicSongCount > 0) {
             SelectEventTrackMusic();
             object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
-            mode = *(long *)fn_8020FAF0(object->GetString("name", "invalid_contest"));
+            mode = *(long *)FindTrackMusicEntry(object->GetString("name", "invalid_contest"));
             if (mode == 1) {
                 gTrackMusicSelection = -1;
             } else if (mode == 2) {
@@ -976,7 +976,7 @@ extern "C" void fn_802112AC(void) {
 extern "C" {
 
 }  // extern "C"
-extern "C" void fn_802113D8(void) {
+extern "C" void OpenTrackMusicMenu(void) {
     long mode;
     long n;
     long q;
@@ -994,7 +994,7 @@ extern "C" void fn_802113D8(void) {
     gTrackMusicDefaultAll = 0;
     gTrackMusicRandomAll = 0;
     object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
-    mode = *(long *)fn_8020FAF0(object->GetString("name", "invalid_contest"));
+    mode = *(long *)FindTrackMusicEntry(object->GetString("name", "invalid_contest"));
     if (mode == 1) {
         gTrackMusicSelection = -1;
     } else if (mode == 2) {
@@ -1011,7 +1011,7 @@ extern "C" {
 
 extern void ClearSoundPrimaryOnly(void);
 extern void ResumePhysics(void);
-void fn_802114C4(void) {
+void CloseTrackMusicMenu(void) {
     SetVolumeClamped(gTrackMusicVolumeHandle, 1.0f);
     ClearSoundPrimaryOnly();
     ResumePhysics();
@@ -1026,7 +1026,7 @@ extern unsigned char gPreRaceMusicLoaded;
 
     extern long GetMp3TrackName(long);
 extern void ShuffleTrackMusic(void);
-extern long fn_8020F9F4(void);
+extern long FindFreeTrackMusicEntry(void);
 extern int stricmp(const char *, const char *);
 extern int fn_8002B1D8(const char *, const char *, int);
 

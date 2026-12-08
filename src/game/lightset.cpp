@@ -1,9 +1,9 @@
-// Light sets (0x80279370-0x80279464): four sets of four light presets, reset to their defaults.
+// Player tires (0x80279370-0x80279464): four tires for each of four players, reset to their defaults.
 // Names are guesses.
 #include "game/common.h"
 #include "game/units.h"
 
-struct LightPreset {
+struct TireState {
     f32 v[3];  // offset 0x0
     f32 w[3];  // offset 0xC
     f32 c;     // offset 0x18
@@ -11,29 +11,29 @@ struct LightPreset {
 };
 
 /* Helper name unproven */
-struct LightPresetSet {  // not carlights.h's LightSet
+struct PlayerTires {
     u8 on;                  // offset 0x0
     u8 pad1[0x1F];
-    LightPreset preset[4];  // offset 0x20
+    TireState preset[4];  // offset 0x20
 };
 
-LightPresetSet lbl_804A16E8[4];
+PlayerTires gPlayerTires[4];
 ModuleTag lbl_8055F5F8;
 
 extern "C" {
 
-void ResetLightPreset(int i);
+void ResetPlayerTires(int i);
 
-void ResetAllLightPresets(void) {
+void ResetAllPlayerTires(void) {
     for (int i = 0; i < 4; i++) {
-        ResetLightPreset(i);
+        ResetPlayerTires(i);
     }
 }
 
 void fn_802793AC(void) {}
 
-void ResetLightPreset(int i) {
-    LightPresetSet* s = &lbl_804A16E8[i];
+void ResetPlayerTires(int i) {
+    PlayerTires* s = &gPlayerTires[i];
     s->on = 0;
     for (int k = 0; k < 4; k++) {
         s->preset[k].v[0] = s->preset[k].v[1] = s->preset[k].v[2] = FToK(60.0f);

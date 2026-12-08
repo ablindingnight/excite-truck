@@ -29,8 +29,8 @@ struct SolEntry {
 extern "C" void fn_801B591C(void);
 extern "C" void fn_801B5984(void);
 ModuleTag lbl_8055E6E0;
-s32 lbl_8055E6E8;  // cells made
-s32 lbl_8055E6EC;  // entries made
+s32 gSolCellCount;  // cells made
+s32 gSolEntryCount;  // entries made
 
 class QuadTree {
 public:
@@ -38,7 +38,7 @@ public:
         count = 0;
         children = 0;
         head = 0;
-        lbl_8055E6E8++;
+        gSolCellCount++;
     }
     ~QuadTree(void) {
         if (children) {
@@ -177,7 +177,7 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x
             e->next = t->head;
             t->head = e;
             t->count++;
-            lbl_8055E6EC++;
+            gSolEntryCount++;
         } else {
             if (!t->children) {
                 t->children = new ("QuadTree::children") QuadTree[4];
@@ -219,8 +219,8 @@ void FlattenSolQuadTree(QuadTree* t, int depth, int i) {
 }
 
 void fn_801B5AE4(void) {
-    lbl_8055E6E8 = 0;
-    lbl_8055E6EC = 0;
+    gSolCellCount = 0;
+    gSolEntryCount = 0;
     memset(&lbl_80435EC8, 0, sizeof(lbl_80435EC8));
 }
 
@@ -277,10 +277,10 @@ SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
         delete[] gSolEntries;
         gSolEntries = 0;
     }
-    SolTable* t = (SolTable*)MemAllocType1("SOL", n * sizeof(StaticCollObject*) + lbl_8055E6EC * sizeof(u16) +
-                                                    lbl_8055E6E8 * 4 * sizeof(u16) + sizeof(SolTable));
+    SolTable* t = (SolTable*)MemAllocType1("SOL", n * sizeof(StaticCollObject*) + gSolEntryCount * sizeof(u16) +
+                                                    gSolCellCount * 4 * sizeof(u16) + sizeof(SolTable));
     t->count = n;
-    t->entryCount = lbl_8055E6EC;
+    t->entryCount = gSolEntryCount;
     t->phobs = (StaticCollObject**)(t + 1);
     t->entries = (u16*)(t->phobs + n);
     t->cells = t->entries + t->entryCount;
@@ -293,7 +293,7 @@ SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
         InsertSolObjects(&root, t->phobs, t->count);
         memset(&lbl_80435EC8, 0, sizeof(lbl_80435EC8));
         lbl_80435EC8.base = 0;
-        lbl_80435EC8.cellsMade = lbl_8055E6E8;
+        lbl_80435EC8.cellsMade = gSolCellCount;
         lbl_80435EC8.cells = t->cells;
         lbl_80435EC8.entryMax = t->entryCount;
         lbl_80435EC8.entries = t->entries;

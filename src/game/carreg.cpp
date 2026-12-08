@@ -21,7 +21,7 @@ s32 fn_8027AC08(RegUser* u, s32 key) { return u->map.Find(key); }
 
 int fn_8027AC50(RegUser* u) { return u->active != 0; }
 
-s32 fn_8027AC64(RegUser* u) {
+s32 GetRegUserSlot(RegUser* u) {
     if (u->active == 0) {
         return -1;
     } else {

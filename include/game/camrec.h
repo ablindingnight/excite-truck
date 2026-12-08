@@ -103,11 +103,11 @@ struct CamRec {
 
 // PROVISIONAL: original shared constructor definition ownership.
 // Inline emission puts the retained constructor after the generated unit initializer.
-extern "C" u8* fn_80265DD8(u8* p);
-extern "C" u8* fn_80266120(u8* p);
+extern "C" u8* InitCamShake(u8* p);
+extern "C" u8* InitFunkyFov(u8* p);
 inline CamRec::CamRec(void) {
-    fn_80265DD8(reinterpret_cast<u8*>(&w160));
-    fn_80266120(reinterpret_cast<u8*>(&w178));
+    InitCamShake(reinterpret_cast<u8*>(&w160));
+    InitFunkyFov(reinterpret_cast<u8*>(&w178));
 }
 
 #endif

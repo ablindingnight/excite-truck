@@ -50,7 +50,7 @@ public:
     virtual class FileFinder* Finder(void);
 };
 
-extern u8 lbl_804DBAA0[0x20000];  // read buffer
+extern u8 gDiscReadBuffer[0x20000];  // read buffer
 
 class FileCD;
 static inline void ReportDVDStartup(const char* message = "filecd: started DVD services") {
@@ -129,9 +129,9 @@ public:
         int sync = 0;
         for (;;) {
             if (sync) {
-                got = DVDReadPrio(&info, lbl_804DBAA0, n, aligned, 2);
+                got = DVDReadPrio(&info, gDiscReadBuffer, n, aligned, 2);
             } else {
-                got = DVDReadAsyncPrio(&info, lbl_804DBAA0, n, aligned, (DVDAsyncCallback)NULL, 2);
+                got = DVDReadAsyncPrio(&info, gDiscReadBuffer, n, aligned, (DVDAsyncCallback)NULL, 2);
                 if (got > 0) {
                     for (;;) {
                         if (DVDGetCommandBlockStatus(&info.block) == 0) {
@@ -158,7 +158,7 @@ public:
             cnt = len;
         }
         if (cnt > 0) {
-            memcpy(dst, lbl_804DBAA0 + skip, cnt);
+            memcpy(dst, gDiscReadBuffer + skip, cnt);
             pos += cnt;
             return cnt;
         }
@@ -205,7 +205,7 @@ struct FileNode {
 ModuleTag lbl_8055FF30;
 u8 lbl_8055FF38[8];   // the FileDisk
 void* lbl_8055FF40;   // no node
-u8 lbl_804DBAA0[0x20000];  // read buffer
+u8 gDiscReadBuffer[0x20000];  // read buffer
 FileNode gFileNodes[0x10];
 
 void* FileDisk::operator new(size_t size, const char* tag) { return lbl_8055FF38; }

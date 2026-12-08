@@ -21,7 +21,7 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 ModuleTag lbl_8055F5E8;
-CarLayout* lbl_8055F5F0;  // loaded layouts
+CarLayout* gCarLayouts;  // loaded layouts
 
 static inline void SetInches(ValVec3* dst, const ValVec3& v) {
     dst->x = v.x;
@@ -179,14 +179,14 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     strncpy(l->name, car, sizeof(l->name));
     l->name[sizeof(l->name) - 1] = '\0';
     l->physics = l->physicsTable;
-    l->next = lbl_8055F5F0;
-    lbl_8055F5F0 = l;
+    l->next = gCarLayouts;
+    gCarLayouts = l;
     return l;
 }
 
 CarLayout* FindOrLoadCarLayout(const char* car, int unused) {
     CarLayout* l;
-    for (l = lbl_8055F5F0; l; l = l->next) {
+    for (l = gCarLayouts; l; l = l->next) {
         if (strcasecmp(l->name, car) == 0) {
             l->refs++;
             break;
@@ -202,7 +202,7 @@ CarLayout* GetCarLayout(const char* car) { return FindOrLoadCarLayout(car, 0); }
 
 void DecrementLayoutReference(CarLayout* l) {
     if (--l->refs == 0) {
-        CarLayout** pp = &lbl_8055F5F0;
+        CarLayout** pp = &gCarLayouts;
         while (*pp) {
             if (*pp == l) {
                 *pp = (*pp)->next;

@@ -26,7 +26,7 @@ static StrmFile gStreamFiles[256];
 ModuleTag lbl_8055FFD0;
 s32 gStrmEntryCount;  // count
 s32 gStrmSectorCount;  // sectors used
-u8 lbl_8055FFE0;   // open
+u8 gStreamFileOpen;   // open
 
 
 extern "C" {
@@ -45,11 +45,11 @@ int FindSectorIndex(s32 sector) {
 void InitStreamFile(void) {
     gStrmSectorCount = 0;
     gStrmEntryCount = 0;
-    lbl_8055FFE0 = 1;
+    gStreamFileOpen = 1;
 }
 
 void StrmEnd(void) {
-    lbl_8055FFE0 = 0;
+    gStreamFileOpen = 0;
     DebugPrint("StrmEnd: used %d of %d entries, %d sectors", gStrmEntryCount, 0x100, gStrmSectorCount);
 }
 

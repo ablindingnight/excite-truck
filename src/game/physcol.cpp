@@ -38,9 +38,9 @@ extern s32 gPhysicsFrame;  // frame counter
 ModuleTag lbl_8055EA28;
 u32 lbl_8055EA30 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055EA34 = ARGB(0xFF, 0xFF, 0, 0);
-u8 lbl_8055EA38;      // collision active
+u8 gTrackCollisionActive;      // collision active
 SolGroup* gTrackSolGroup;  // track.sol
-SolGroup* lbl_8055EA40;  // game-supplied
+SolGroup* gGameSolGroup;  // game-supplied
 
 extern "C" {
 
@@ -84,13 +84,13 @@ void ProcessRayCollision(CollShape* s, RayQuery* q) {
 
 void LoadTrackSolution(void) { gTrackSolGroup = LoadSolFile("track.sol"); }
 
-void fn_801E21B4(SolGroup* g) { lbl_8055EA40 = g; }
+void SetGameSolGroup(SolGroup* g) { gGameSolGroup = g; }
 
 void fn_801E21BC(void) {
-    lbl_8055EA38 = 1;
+    gTrackCollisionActive = 1;
     SolGroup* g[2];
     g[0] = gTrackSolGroup;
-    g[1] = lbl_8055EA40;
+    g[1] = gGameSolGroup;
     for (u32 i = 0; i < 2; i++) {
         fn_801A47FC(g[i]);
     }
@@ -98,23 +98,23 @@ void fn_801E21BC(void) {
 }
 
 void ReleaseSolGroups(void) {
-    lbl_8055EA38 = 0;
+    gTrackCollisionActive = 0;
     if (gTrackSolGroup) {
         gTrackSolGroup->release(gTrackSolGroup);
         gTrackSolGroup = 0;
     }
-    if (lbl_8055EA40) {
-        lbl_8055EA40->release(lbl_8055EA40);
-        lbl_8055EA40 = 0;
+    if (gGameSolGroup) {
+        gGameSolGroup->release(gGameSolGroup);
+        gGameSolGroup = 0;
     }
 }
 
-void fn_801E2294(void) {
+void EnableTrackCollision(void) {
     if (gTrackSolGroup) {
         EnableAllStaticColl(gTrackSolGroup);
     }
-    if (lbl_8055EA40) {
-        EnableAllStaticColl(lbl_8055EA40);
+    if (gGameSolGroup) {
+        EnableAllStaticColl(gGameSolGroup);
     }
 }
 
@@ -163,7 +163,7 @@ static inline void QuadCollide(SolGroup* g, CollVolume* p, f32 scale) {
     }
 }
 
-void fn_801E22D0(CollVolume** list, int n) {
+void CollidePhobs(CollVolume** list, int n) {
     for (int i = 0; i < n; i++) {
         CollVolume* p = list[i];
         for (int j = 0; j < p->nAdded; j++) {
@@ -190,8 +190,8 @@ void fn_801E22D0(CollVolume** list, int n) {
             if (gTrackSolGroup) {
                 QuadCollide(gTrackSolGroup, p, scale);
             }
-            if (lbl_8055EA40) {
-                QuadCollide(lbl_8055EA40, p, scale);
+            if (gGameSolGroup) {
+                QuadCollide(gGameSolGroup, p, scale);
             }
         }
     }
@@ -282,7 +282,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
         }
         SolGroup* g[2];
         g[0] = gTrackSolGroup;
-        g[1] = lbl_8055EA40;
+        g[1] = gGameSolGroup;
         RayQuery q;
         q.from = *from;
         q.dir = dir;
@@ -316,7 +316,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
         }
         SolGroup* g[2];
         g[0] = gTrackSolGroup;
-        g[1] = lbl_8055EA40;
+        g[1] = gGameSolGroup;
         for (u32 i = 0; i < 2; i++) {
             if (g[i]) {
                 for (int k = 0; k < g[i]->count; k++) {

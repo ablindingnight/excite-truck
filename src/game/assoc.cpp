@@ -15,14 +15,14 @@ s32 lbl_8055E8DC;
 
 extern "C" {
 
-void fn_801D0BE4(void) {
+void ResetAssocEntries(void) {
     gAssocEntryCount = 0;
     lbl_8055E8DC = 0;
 }
 
 void fn_801D0BF4(void) {}
 
-void* fn_801D0BF8(s32 a, s32 b) {
+void* FindAssocEntry(s32 a, s32 b) {
     for (int i = 0; i < gAssocEntryCount; i++) {
         if (a == gAssocEntries[i].a && b == gAssocEntries[i].b) {
             return gAssocEntries[i].value;

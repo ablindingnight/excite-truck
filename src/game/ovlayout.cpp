@@ -105,7 +105,7 @@ static UnkStatic123s lbl_8042FBA0;
 u32 lbl_8055E1FC = ARGB(0x7F, 0, 0, 0);
 f32 gOverlayOffsetX;  // x offset
 f32 gOverlayOffsetY;  // y offset
-u8 lbl_8055E208;   // element positions are centred
+u8 gCenterOverlayElems;   // element positions are centred
 
 static inline void StrCopyN(char* d, int n, const char* s) {
     char* p = d;
@@ -241,7 +241,7 @@ void ParseElementPosition(ElemBase* e, ValueNode* n) {
     e->name = n->GetValue("name");
     e->pos.x = n->GetFloat("x");
     e->pos.y = n->GetFloat("y");
-    if (lbl_8055E208) {
+    if (gCenterOverlayElems) {
         e->pos.x = LayoutXToScreen(e->pos.x);
         e->pos.y = LayoutYToScreen(e->pos.y);
     }
@@ -372,7 +372,7 @@ void DrawTextElement(const TextElem* e, const char* text) {
     DrawFormattedString(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, text);
 }
 
-void fn_80145C08(const TextElem* e, const char* text) {
+void DrawColoredTextElem(const TextElem* e, const char* text) {
     f32 y = OverlayToScreenY(e->pos.y);
     DrawFormattedColoredText(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, text);
 }
@@ -380,7 +380,7 @@ void fn_80145C08(const TextElem* e, const char* text) {
 
 static inline const char* LayoutTextFormat() { return "%s"; }
 
-void fn_80145C7C(const TextElem* e, const char* text) {
+void DrawTextElemString(const TextElem* e, const char* text) {
     f32 y = OverlayToScreenY(e->pos.y);
     DrawFormattedTextElement(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, LayoutTextFormat(), text);
 }
@@ -858,9 +858,9 @@ public:
 }  // namespace
 
 static inline void LoadLayout(Layout* l) {
-    lbl_8055E208 = 1;
+    gCenterOverlayElems = 1;
     if (l->table->HasChild("info")) {
-        lbl_8055E208 = l->table->FindChild("info")->GetInt("version", 1) < 1;
+        gCenterOverlayElems = l->table->FindChild("info")->GetInt("version", 1) < 1;
     }
     l->arts = LoadElems<ArtElem>(l->table, "art");
     l->texts = LoadElems<TextElem>(l->table, "text");
@@ -1196,7 +1196,7 @@ void FormatTextElementWithValidation(TextElem* e, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        fn_80145C08(e, buf);
+        DrawColoredTextElem(e, buf);
     }
 }
 
@@ -1225,7 +1225,7 @@ void PrintTextElem(TextElem* e, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        fn_80145C7C(e, buf);
+        DrawTextElemString(e, buf);
     }
 }
 
@@ -1240,7 +1240,7 @@ void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        fn_80145C7C(e, buf);
+        DrawTextElemString(e, buf);
     }
 }
 
@@ -1378,7 +1378,7 @@ void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, 
     DrawArcSegment(color, segs, tex, OverlayToScreenX(x, 0), OverlayToScreenY(y), w, h, start, step, u0, v0, u1, v1);
 }
 
-void fn_80147FF0(const GartElem* e, u32 color) {
+void DrawGartElemBox(const GartElem* e, u32 color) {
     f32 w = ScaleOverlayWidth(e->w, e->elemJust);
     DrawNiceBox(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h);
 }

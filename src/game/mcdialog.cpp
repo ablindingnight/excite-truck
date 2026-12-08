@@ -35,14 +35,14 @@ extern char lbl_8055B860[8];
 ModuleTag lbl_8055F1A0;
 u32 lbl_8055F1A8 = ARGB(0x7F, 0, 0, 0);
 static UnkStatic123 lbl_804987E0;
-u8 lbl_8055F1AC[3];       // which circles are lit
-CardTask* lbl_8055F1B0;   // the task the saving spinner waits on
-s32 lbl_8055F1B4;         // when the spinner may close
-s32 lbl_8055F1B8;         // when the task is first polled
-u8 lbl_8055F1BC;          // the task is done
-void (*lbl_8055F1C0)(void);  // called every poll
-u8 lbl_8055F1C4;          // the card was removed
-s32 lbl_8055F1C8;         // when the status box closes
+u8 gSaveSpinnerLit[3];       // which circles are lit
+CardTask* gSaveSpinnerTask;   // the task the saving spinner waits on
+s32 gSaveSpinnerCloseTime;         // when the spinner may close
+s32 gSaveSpinnerPollTime;         // when the task is first polled
+u8 gSaveSpinnerDone;          // the task is done
+void (*gMemCardDialogPoll)(void);  // called every poll
+u8 gMemCardRemoved;          // the card was removed
+s32 gMemCardStatusCloseTime;         // when the status box closes
 
 extern "C" {
 
@@ -64,10 +64,10 @@ static inline MenuItem MakeSavingTitle(CardTask* task) {
 
 void InitializeSaveMenu(CardTask* task) {
     s32 now = GetMilliseconds();
-    lbl_8055F1B0 = task;
-    lbl_8055F1B4 = now + 1500;
-    lbl_8055F1BC = 0;
-    lbl_8055F1B8 = now + 1000;
+    gSaveSpinnerTask = task;
+    gSaveSpinnerCloseTime = now + 1500;
+    gSaveSpinnerDone = 0;
+    gSaveSpinnerPollTime = now + 1000;
     struct { StringList* list; } strings;
     strings.list = new ("string_list") StringList(14, 32);
     for (int i = 0; i < 14; i++) {
@@ -170,9 +170,9 @@ void ShowMemCardStatus(int status) {
         strcpy(line3, "into MEMORY CARD slot 1");
         break;
     }
-    lbl_8055F1AC[0] = 0;
-    lbl_8055F1AC[2] = 0;
-    lbl_8055F1AC[1] = 0;
+    gSaveSpinnerLit[0] = 0;
+    gSaveSpinnerLit[2] = 0;
+    gSaveSpinnerLit[1] = 0;
     int circle1 = 1;
     int circle2 = 0;
     int circle3 = 0;
@@ -183,9 +183,9 @@ void ShowMemCardStatus(int status) {
     case 1:
         circle2 = 1;
     case 10:
-        lbl_8055F1AC[0] = 1;
-        lbl_8055F1AC[2] = 1;
-        lbl_8055F1AC[1] = 1;
+        gSaveSpinnerLit[0] = 1;
+        gSaveSpinnerLit[2] = 1;
+        gSaveSpinnerLit[1] = 1;
         break;
     case 5:
         circle3 = 1;
@@ -194,17 +194,17 @@ void ShowMemCardStatus(int status) {
     case 6:
         circle2 = 1;
         circle1 = 0;
-        lbl_8055F1AC[2] = 1;
-        lbl_8055F1AC[1] = 1;
+        gSaveSpinnerLit[2] = 1;
+        gSaveSpinnerLit[1] = 1;
         break;
     case 9:
         circle2 = 1;
     case 7:
     case 8:
-        lbl_8055F1AC[0] = 1;
+        gSaveSpinnerLit[0] = 1;
         break;
     }
-    lbl_8055F1C8 = GetMilliseconds() + 100;
+    gMemCardStatusCloseTime = GetMilliseconds() + 100;
     const char* blank = "";  // name unproven
     MenuItem items[] = {
         MenuItem(lbl_8055BAC0, 8, (void*)UpdateMemDialogLines, 0, 0),
@@ -237,7 +237,7 @@ void ShowMemCardStatus(int status) {
 }
 
 void UpdateMemDialogLines(void) {
-    u8* lit = lbl_8055F1AC;
+    u8* lit = gSaveSpinnerLit;
     for (int i = 0; i < 3; i++, lit++) {
         if (*lit) {
             UIShowGroup(i + 1);
@@ -247,7 +247,7 @@ void UpdateMemDialogLines(void) {
     }
 }
 
-int IsMemCardMessageDone(int* result) { return lbl_8055F1C8 < GetMilliseconds(); }
+int IsMemCardMessageDone(int* result) { return gMemCardStatusCloseTime < GetMilliseconds(); }
 
 void ShowSettingsCorruptDialog(void) {
     const char* tTitle = "Settings are corrupt";  // name unproven
@@ -270,7 +270,7 @@ void ShowSettingsCorruptDialog(void) {
         MenuItem("lbutton", b8, CaptionContext(4)),
         MenuItem(lbl_804987E0),
     };
-    lbl_8055F1C4 = 0;
+    gMemCardRemoved = 0;
     MenuDesc desc = {NULL, NULL, fn_8023F964, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
@@ -299,7 +299,7 @@ int ShowOutOfRoomDialog(void) {
         MenuItem("lbutton", freeMore, CaptionContext(4)),
         MenuItem(lbl_804987E0),
     };
-    lbl_8055F1C4 = 0;
+    gMemCardRemoved = 0;
     MenuDesc desc = {NULL, NULL, fn_8023F964, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
@@ -423,19 +423,19 @@ void fn_8023F870(void) {}
 void fn_8023F874(void) {}
 
 int UpdateSavingDialog(int* result) {
-    if (lbl_8055F1C0) {
-        lbl_8055F1C0();
+    if (gMemCardDialogPoll) {
+        gMemCardDialogPoll();
     }
     s32 now = GetMilliseconds();
-    if (!lbl_8055F1BC) {
-        if (now > lbl_8055F1B8) {
-            if (lbl_8055F1B0->Done()) {
-                lbl_8055F1BC = 1;
+    if (!gSaveSpinnerDone) {
+        if (now > gSaveSpinnerPollTime) {
+            if (gSaveSpinnerTask->Done()) {
+                gSaveSpinnerDone = 1;
             } else {
-                lbl_8055F1B0->Step();
+                gSaveSpinnerTask->Step();
             }
         }
-    } else if (now > lbl_8055F1B4) {
+    } else if (now > gSaveSpinnerCloseTime) {
         return 1;
     }
     return 0;
@@ -450,14 +450,14 @@ int fn_8023F91C(int* result) {
 }
 
 int fn_8023F964(int* result) {
-    if (lbl_8055F1C0) {
-        lbl_8055F1C0();
+    if (gMemCardDialogPoll) {
+        gMemCardDialogPoll();
     }
     if (!fn_802E8D84()) {
-        lbl_8055F1C4 = 1;
+        gMemCardRemoved = 1;
         return 0;
     }
-    if (lbl_8055F1C4 && fn_802E8D84()) {
+    if (gMemCardRemoved && fn_802E8D84()) {
         *result = -2;
         return 1;
     }

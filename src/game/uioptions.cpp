@@ -34,7 +34,7 @@ const char* IdentGetSlotName(int slot);
 void IdentClearSlot(void);
 
 extern "C" {
-int fn_8027B9EC(int a);
+int IsChallengePathDone(int a);
 int UIGroupIsVisible(int sound);
 void UIHideGroup(int sound);
 void UIShowGroup(int sound);
@@ -71,7 +71,7 @@ void GetOrSetOptionFloat(int section, const char* key, f32* v);
 void SetOptionFloatValue(int section, const char* key, f32 v);
 void SyncOptionInt(int section, const char* key, s32* v);
 void SetOptionInt(int section, const char* key, s32 v);
-u8 fn_8027B8C0(int a);
+u8 IsCareerPathFullyUnlocked(int a);
 int fn_802E8D84(void);
 void MemCardSystemSave(void);
 void UnloadAllSlotPaths(void);
@@ -442,7 +442,7 @@ class SoundCaption : public MenuState {
 public:
     SoundCaption(void) {
         lbl_8055F110 = this;
-        dolby = fn_8027B8C0(1);
+        dolby = IsCareerPathFullyUnlocked(1);
     }
     virtual ~SoundCaption(void) { lbl_8055F110 = 0; }
     virtual void Enter(void) {
@@ -465,7 +465,7 @@ public:
 
 extern "C" {
 
-int fn_802399AC(void) { return fn_8027B9EC(1) != 0; }
+int fn_802399AC(void) { return IsChallengePathDone(1) != 0; }
 
 int ConfirmEraseBody(int unused) {
     int a = UIGroupIsVisible(0x1E);

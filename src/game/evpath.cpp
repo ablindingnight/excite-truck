@@ -99,8 +99,8 @@ PtrInt lbl_8055F690;
 PtrInt lbl_8055F694;
 u32 gSelectedEventBar;
 s32 lbl_8055F69C;
-u8 lbl_8055F6A0;  // first showing of the cup screen: advance to the next cup
-static EventUnlockFx lbl_804B3018;            // unlock flash widget
+u8 gAdvanceToNextCup;  // first showing of the cup screen: advance to the next cup
+static EventUnlockFx gEventUnlockFx;            // unlock flash widget
 static FixedArray<u32, 5> gCupBars;       // events of the current path
 // Index of a cup bar in the current path's list (the bar is held as an s32 handle).
 static inline int BarIndex(const PtrInt& bar) { return gCupBars.Find((u8*)bar); }
@@ -372,7 +372,7 @@ void ShowCareerDifficultyUnlocked(int level) {
     SafeSprintf(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCKED", level);
     CareerLevel index = (CareerLevel)(level - 1);
     MenuItem items[] = {
-        MenuItem(0, 5, &lbl_804B3018, 0, 0),
+        MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(buf)),
         MenuItem(lbl_8055B860, 6, 0, -2, 13),
@@ -404,7 +404,7 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
     char buf[100];
     SafeSprintf(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCK_INSTRUCTIONS", difficulty);
     MenuItem items[] = {
-        MenuItem(0, 5, &lbl_804B3018, 0, 0),
+        MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CHALLENGE")),
         MenuItem("message", GetLocalizedString(buf)),
         MenuItem(lbl_8055B860, 6, 0, -2, 13),
@@ -474,7 +474,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     const char* file = GetUIObjects()->GetFile(unlock);
     int frame = GetUIObjects()->GetFrame(unlock);
     MenuItem items[] = {
-        MenuItem(0, 5, &lbl_804B3018, 0, 0),
+        MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         MenuItem("bg_image", file),
         MenuItem("bg_image", 2, &frame, 0, 0),
         MenuItem("path", 5, &bar, 0, 0),
@@ -496,7 +496,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
 }
 
 int fn_8024739C(int* item);
-int fn_80280898(void);
+int ConfirmCupSelection(void);
 int ValidateEventSlotSelection(void);
 int AdvanceToNextUnlockedEvent(void);
 int FindNextUnlockedEvent(void);
@@ -549,14 +549,14 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem(lbl_8055B860, 6, (const void*)FindNextUnlockedEvent, 0, 0x128),
         MenuItem(lbl_8055B860, 6, (const void*)AdvanceToNextUnlockedEvent, 0, 0x126),
         MenuItem(lbl_8055B860, 6, (const void*)ValidateEventSlotSelection, -2, 13),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_80280898, -1, 0x1B),
+        MenuItem(lbl_8055B860, 6, (const void*)ConfirmCupSelection, -1, 0x1B),
         MenuItem(lbl_8055BAB8, 8, (const void*)fn_8027EE74, 2, 0),
         MenuItem(lbl_804B2FF8),
     };
     MenuDesc desc = {"ep_chcup.lyt", 0, (int (*)(int*))fn_8024739C, 0, 0};
     desc.items = items;
-    if (lbl_8055F6A0) {
-        lbl_8055F6A0 = 0;
+    if (gAdvanceToNextCup) {
+        gAdvanceToNextCup = 0;
         SelectEvent(*sel);
         if (*sel < path->Count() - 1) {
             (*sel)++;
@@ -578,7 +578,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
     return picked;
 }
 
-int fn_80280898(void) {
+int ConfirmCupSelection(void) {
     if (gSelectedCupBar == 0) {
         SuppressKeySound();
         return 0;
@@ -1047,7 +1047,7 @@ void* operator new(unsigned long n, const char* tag);
 
 extern "C" {
 int ConfirmEventBar(void);
-int fn_80283A50(void);
+int ConfirmEventSelection(void);
 int CheckContestEvent(void);
 int SelectNextEventBar(void);
 int SelectPreviousUnlockedEvent(void);
@@ -1079,7 +1079,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         acc.nextCup = next;
         acc.showCup = 1;
         acc.quit = 1;
-        lbl_8055F6A0 = next != 0;
+        gAdvanceToNextCup = next != 0;
     }
     if (res->newly[4]) {
         acc.quit = 1;
@@ -1178,7 +1178,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         MenuItem(lbl_8055B860, 6, (const void*)SelectPreviousUnlockedEvent, 0, 0x126),
         MenuItem(lbl_8055B860, 6, (const void*)SelectNextEventBar, 0, 0x128),
         MenuItem(lbl_8055B860, 6, (const void*)CheckContestEvent, -2, 13),
-        MenuItem(lbl_8055B860, 6, (const void*)fn_80283A50, -1, 0x1B),
+        MenuItem(lbl_8055B860, 6, (const void*)ConfirmEventSelection, -1, 0x1B),
         MenuItem(lbl_8055B860, 6, (const void*)ConfirmEventBar, 0, 0x121),
         MenuItem(lbl_8055BAB8, 8, (const void*)fn_8027EE74, 2, 0),
         MenuItem(lbl_804B2FF8),
@@ -1211,7 +1211,7 @@ int ConfirmEventBar(void) {
     return 0;
 }
 
-int fn_80283A50(void) {
+int ConfirmEventSelection(void) {
     if (gEventBars.Find((u8*)gSelectedEventBar) >= 0) {
         return 1;
     }

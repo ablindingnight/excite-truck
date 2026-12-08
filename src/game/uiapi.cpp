@@ -23,7 +23,7 @@ inline UIImage::~UIImage(void) {}
 
 extern "C" s32 SetWindowStyle(s32, s32, s32);
 extern "C" s32 GamePanic(const char *, ...);
-extern "C" void fn_80214934(const void *, s32, void *, s32);
+extern "C" void MakeTransitionName(const void *, s32, void *, s32);
 extern "C" char* strrchr(const char *, int);
 extern "C" s32 SafeSprintf(void *, s32, const char *, ...);
 extern "C" unsigned long strlen(const char *);
@@ -74,7 +74,7 @@ extern "C" void fn_80221E7C(void*);
 extern "C" void* GetUIArrowImage(int, int);
 extern "C" void fn_8022E4BC(s32);
 extern "C" void FreeLytFile(s32);
-s32 fn_80211678(u8* arg0);
+s32 StartsWithDollar(u8* arg0);
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" int strcasecmp(const char *, const char *);
 extern "C" void *memcpy(void *, const void *, unsigned long);
@@ -107,7 +107,7 @@ gArtSet* GetBlinkerArt(s32 arg0) {
     return arg0 == 0 ? gBlinkerLeftArt : gBlinkerRightArt;
 }
 
-s32 fn_80211678(u8 *arg0) {
+s32 StartsWithDollar(u8 *arg0) {
     return ((s8) *arg0 - 0x24) == 0;
 }
 
@@ -155,7 +155,7 @@ extern "C" void ReleaseImage(void*);
 extern "C" void FreeUIText(void);
 extern "C" void fn_8012BF24(const char*);
 extern "C" int GetHeapUsedBytes(int);
-extern "C" void fn_802E1058(void);
+extern "C" void FreeBinkMemory(void);
 extern "C" void* memset(void*, int, unsigned long);
 extern "C" void DebugPrint(const char *, ...);
 extern "C" void InitializeBinkAudioMemory(void);
@@ -368,7 +368,7 @@ extern "C" void UIEndMode(int mode) {
     if (mem != gUIStartMemory) {
         DebugPrint("UI overlap: %d K vs %d K", mem, gUIStartMemory);
     }
-    fn_802E1058();
+    FreeBinkMemory();
 }
 
 extern "C" void UIBegin(void) { UIBeginMode(1); }
@@ -389,7 +389,7 @@ extern "C" void UpdateUIFrameTime(void) {
     gUILastFrameTime = now;
 }
 
-extern "C" void fn_80211FF0(void) {
+extern "C" void PollMappedDialog(void) {
     s32 sp8;
     s32 (*cb)(s32 *);
     cb = lbl_8055EF0C;
@@ -485,7 +485,7 @@ extern "C" s32 fn_80212214(s32 arg0) {
     return value;
 }
 
-extern "C" float fn_80212248(s32 arg0) {
+extern "C" float IntBitsToFloat(s32 arg0) {
     float value;
     memcpy(&value, &arg0, 4);
     return value;
@@ -495,7 +495,7 @@ extern "C" void fn_8022E4BC(s32);
 extern "C" void FreeLytFile(s32);
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" int strcasecmp(const char *, const char *);
-extern "C" void *fn_8021227C(void *entry, const char *name, s32 arg2) {
+extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 arg2) {
     char buf[0x100];
     if (*name == '#') {
         name = name + 1;
@@ -512,7 +512,7 @@ extern "C" void *fn_8021227C(void *entry, const char *name, s32 arg2) {
 
 extern "C" s32 fn_80212338(void) { return 0; }
 
-extern "C" void fn_80212340(const void *arg0) {
+extern "C" void FreeMappedLayouts(const void *arg0) {
     s32 *p = (s32 *)arg0;
     s32 first = p[4];
     if (first != 0) {
@@ -521,7 +521,7 @@ extern "C" void fn_80212340(const void *arg0) {
     }
     u8 *name = *(u8 **)arg0;
     if (name != 0) {
-        if (fn_80211678(name) == 0) {
+        if (StartsWithDollar(name) == 0) {
             fn_8022E4BC(p[3]);
         } else {
             FreeLytFile(p[3]);
@@ -532,7 +532,7 @@ extern "C" void fn_80212340(const void *arg0) {
 
 // Widget factory: builds the widget(s) for one parsed UI descriptor and adds them to the window.
 // Constructors live in widgets.cpp (plain functions returning the object); styles are looked up by name and kind
-// in the window's style table (fn_8021227C). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
+// in the window's style table (FindMenuItemByName). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
 struct WidgetFragment;
 struct UIDesc {
     u32 type;           // 0x00 widget kind (switch below)
@@ -702,10 +702,10 @@ UICustomHandler lbl_80490710[16];
 static UITriple sDefaultView;
 
 static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
-    return (UIStyle*)fn_8021227C(styles, (char*)name, kind);
+    return (UIStyle*)FindMenuItemByName(styles, (char*)name, kind);
 }
 
-extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
+extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     UIStyle* value = 0;
     int count = 0;
     WidgetFragment* widgets[4] = {0, 0, 0, 0};
@@ -873,8 +873,8 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         float low = 0.0f;
         float high = 1.0f;
         if (range) {
-            low = fn_80212248((s32)range->arg1);
-            high = fn_80212248((s32)range->arg2);
+            low = IntBitsToFloat((s32)range->arg1);
+            high = IntBitsToFloat((s32)range->arg2);
         }
         if ((f32)__fabs(low - high) <= __float_epsilon[0]) {
             break;
@@ -1144,8 +1144,8 @@ extern "C" void fn_802123B8(void* window, UIDesc* d, void* styles) {
         UIStyle* range = FindStyle(styles, d->style, 9);
         UIStyle* steps = FindStyle(styles, d->style, 2);
         p = (WidgetFragment*)new ("SimpleSlider") SimpleSlider((WidgetDesc*)d, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
-                               range ? fn_80212248((s32)range->arg1) : 0.0f,
-                               range ? fn_80212248((s32)range->arg2) : 1.0f);
+                               range ? IntBitsToFloat((s32)range->arg1) : 0.0f,
+                               range ? IntBitsToFloat((s32)range->arg2) : 1.0f);
         widgets[count++] = p;
         break;
     }
@@ -1211,11 +1211,11 @@ extern "C" int gScreenWidth;
 extern "C" int gScreenHeight;
 
 // Builds a window from a mapping: layout widgets, the optional back layout, hot keys and mapped functions.
-extern "C" void fn_802141A0(Window** out, const UIMapping* map, int x, int y, int flags, int widgetWindow) {
+extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flags, int widgetWindow) {
     UIStyle* styles = map->styles;
     UILayout* layout;
     if (map->name) {
-        if (fn_80211678((u8*)map->name)) {
+        if (StartsWithDollar((u8*)map->name)) {
             layout = BuildMenuLayout(map);
         } else {
             layout = LoadLayoutFile(map->name);
@@ -1281,11 +1281,11 @@ extern "C" void fn_802141A0(Window** out, const UIMapping* map, int x, int y, in
     }
     if (layout->hasBack) {
         for (d = map->back->descs; d->type; d++) {
-            fn_802123B8(win, d, styles);
+            CreateWidgetFromDesc(win, d, styles);
         }
     }
     for (d = layout->descs; d->type; d++) {
-        fn_802123B8(win, d, styles);
+        CreateWidgetFromDesc(win, d, styles);
     }
     int haveBack = 0;
     for (i = 0; styles[i].kind != 0x7B; i++) {
@@ -1351,14 +1351,14 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     fn_802D08C4(1);
     int mem = GetHeapUsedBytes(0);
     Window* win;
-    fn_802141A0(&win, (const UIMapping*)desc, x, y, modal, 0);
+    OpenMappedWindow(&win, (const UIMapping*)desc, x, y, modal, 0);
     ResetEventQueue();
     ClearInputBuffer();
     s32 (*poll)(s32*) = lbl_8055EF0C;
     FocusWindowWidgetById(win, 0);
     lbl_8055EF0C = (s32 (*)(s32*))desc->poll;
     const char* layout = desc->layout;
-    win->update = (void (*)(Window*))fn_80211FF0;
+    win->update = (void (*)(Window*))PollMappedDialog;
     fn_80236918(layout);
     result = InitializeWindowFade(win);
     if (gUIMode) {
@@ -1367,7 +1367,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     fn_80236950();
     DeleteUnmanagedWindow(win);
     lbl_8055EF0C = poll;
-    fn_80212340(desc);
+    FreeMappedLayouts(desc);
     int now = GetHeapUsedBytes(0);
     if (now != mem) {
         DebugPrint("UIDoMappedDialog overlap %s, %d != %d", desc->layout, now, mem);
@@ -1396,7 +1396,7 @@ extern "C" void UIPlayVideo(const char* movie) {
     }
 }
 
-extern "C" void fn_80214934(const void *arg0, s32 arg1, void *arg2, s32 arg3) {
+extern "C" void MakeTransitionName(const void *arg0, s32 arg1, void *arg2, s32 arg3) {
     s32 end = (s32)strrchr((const char *)arg1, 0x2e);
     if (end == 0) {
         end = (s32)((const char *)arg1 + strlen((const char *)arg1));
@@ -1406,14 +1406,14 @@ extern "C" void fn_80214934(const void *arg0, s32 arg1, void *arg2, s32 arg3) {
 
 extern "C" void UIPlayTransitionIn(s32 arg0) {
     char sp8[0x64];
-    fn_80214934("transin", arg0, sp8, 0x64);
+    MakeTransitionName("transin", arg0, sp8, 0x64);
     UIPlayVideo(sp8);
 }
 extern "C" s32 SetWindowStyle(s32, s32, s32);
-extern "C" void fn_80214934(const void*, s32, void*, s32);
+extern "C" void MakeTransitionName(const void*, s32, void*, s32);
 extern "C" void UIPlayTransitionOut(s32 arg0) {
     char sp8[0x64];
-    fn_80214934("transout", arg0, sp8, 0x64);
+    MakeTransitionName("transout", arg0, sp8, 0x64);
     UIPlayVideo(sp8);
 }
 

@@ -66,9 +66,9 @@ struct FileEntry {
 
 ModuleTag lbl_8055FF10;
 FileSystem* gDiscFileSystem;  // disc
-FileSystem* lbl_8055FF1C;  // writable
-FileSystem* lbl_8055FF20;  // nand
-FileSystem* lbl_8055FF24;  // sd
+FileSystem* gWritableFileSystem;  // writable
+FileSystem* gNandFileSystem;  // nand
+FileSystem* gSdFileSystem;  // sd
 struct FileTable {
     FileEntry e[0x10];  // offset 0x0
     u8 pad[0x10];       // offset 0x280
@@ -89,11 +89,11 @@ int IsPathOnSdCard(const char* path) {
 }
 
 FileSystem* GetSpecialFileSystem(const char* path) {
-    if (path && IsNandPath(path) && lbl_8055FF20) {
-        return lbl_8055FF20;
+    if (path && IsNandPath(path) && gNandFileSystem) {
+        return gNandFileSystem;
     }
-    if (path && IsPathOnSdCard(path) && lbl_8055FF24) {
-        return lbl_8055FF24;
+    if (path && IsPathOnSdCard(path) && gSdFileSystem) {
+        return gSdFileSystem;
     }
     return NULL;
 }
@@ -106,12 +106,12 @@ FileSystem* GetFileSystem(const char* path) {
     return gDiscFileSystem;
 }
 
-FileSystem* fn_802E336C(const char* path) {
+FileSystem* GetFileSystemForPath(const char* path) {
     FileSystem* fs = GetSpecialFileSystem(path);
     if (fs) {
         return fs;
     }
-    return lbl_8055FF1C;
+    return gWritableFileSystem;
 }
 
 FileFinder* fn_802E339C(void) { return GetFileSystem(NULL)->Finder(); }
@@ -145,9 +145,9 @@ void FileShutdown(void) {
     ReportOpenFiles();
     delete gDiscFileSystem;
     gDiscFileSystem = NULL;
-    if (lbl_8055FF1C) {
-        delete lbl_8055FF1C;
-        lbl_8055FF1C = NULL;
+    if (gWritableFileSystem) {
+        delete gWritableFileSystem;
+        gWritableFileSystem = NULL;
     }
 }
 
@@ -286,7 +286,7 @@ void FileFindClose(void* a) {
 void fn_802E3D00(void) {}
 
 int LoadFileFromSystem(const char* name) {
-    FileSystem* fs = fn_802E336C(name);
+    FileSystem* fs = GetFileSystemForPath(name);
     if (fs) {
         File* f = fs->Open(name);
         if (f) {
@@ -297,7 +297,7 @@ int LoadFileFromSystem(const char* name) {
 }
 
 int CreateFileFromName(const char* name) {
-    FileSystem* fs = fn_802E336C(name);
+    FileSystem* fs = GetFileSystemForPath(name);
     if (fs) {
         File* f = fs->Create(name);
         if (f) {
@@ -307,6 +307,6 @@ int CreateFileFromName(const char* name) {
     return -1;
 }
 
-void InitSdFileSystem(void) { lbl_8055FF24 = fn_802E98C8(); }
+void InitSdFileSystem(void) { gSdFileSystem = fn_802E98C8(); }
 
 }  // extern "C"

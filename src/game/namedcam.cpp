@@ -271,7 +271,7 @@ void ReadNamedCamera(CamReader* r, const char* def) {
     }
 }
 
-void fn_80276B8C(void) {
+void ClearNamedCamTransitions(void) {
     u8* e = ((u8*)gNamedCamTransitions);
     for (int i = 0; i < 4; i++) {
         memset(e, 0, 0x50);
@@ -336,7 +336,7 @@ double tan(double x);
 double cos(double x);
 double sin(double x);
 
-f32 lbl_804A15C0[4];  // smoothed pitch per slot
+f32 gNamedCamPitch[4];  // smoothed pitch per slot
 
 static inline f32 MaxFRev(f32 a, f32 b) { return b > a ? b : a; }
 static inline f32 Atan2F(f32 y, f32 x) { return atan2(y, x); }
@@ -430,7 +430,7 @@ void StartReturnToCarCam(int slot) {
     CamRec* src = (CamRec*)GetCameraRec(slot);
     gReturnCamRecords[slot] = *src;
     CamRec* rec = &gReturnCamRecords[slot];
-    lbl_804A15C0[slot] = 0.0f;
+    gNamedCamPitch[slot] = 0.0f;
     look = rec->pose;
     if (!IsCameraModeAllowed(rec->nextMode) || !src->car->nAdded) {
         // PROVISIONAL: the array and field-reference ownership is inferred
@@ -496,7 +496,7 @@ f32 GetCamTransitionProgress(int i) {
     return -1.0f;
 }
 
-void fn_80277740(void) {
+void ClearNamedCams(void) {
     gNamedCamCount = 0;
     lbl_8055F598 = 0;
     lbl_8055F59C = 0;
@@ -644,9 +644,9 @@ static inline void BlendNamedCam(
         f32 k = MaxFRev(0.0f, MinF(1.0f, InvLerp(pitch, 0.0f, -(c->carFrame.origin.y - GetGroundHeightNoHint(c->carFrame.origin.x, c->carFrame.origin.z)) / vel->y)));
         pitch = Lerp(1.25f, 0.25f, k);
     }
-    f32 s = lbl_804A15C0[slot];
+    f32 s = gNamedCamPitch[slot];
     s = Lerp(s, pitch, 0.1f);
-    lbl_804A15C0[slot] = s;
+    gNamedCamPitch[slot] = s;
     frame.origin.y += 0.65f * (8.0f * s);
     frame.origin.y = MaxF(frame.origin.y, GetGroundHeightNoHint(frame.origin.x, frame.origin.z) + 4.0f);
     CalculateCameraMatrix((RMtx*)&frame, frame.origin, c->carFrame.origin, RVec3(0.0f, 1.0f, 0.0f));

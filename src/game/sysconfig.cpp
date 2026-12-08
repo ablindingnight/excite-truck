@@ -10,7 +10,7 @@ void GamePanic(const char* fmt, ...);  // panic
 }
 
 ModuleTag lbl_80560038;
-u8 lbl_80560040;   // read
+u8 gSysConfigRead;   // read
 s32 gSystemAspectRatio;  // widescreen
 s32 gConsoleSoundMode;  // sound mode
 bool gProgressiveMode;  // progressive
@@ -53,7 +53,7 @@ void InitializeSystemConfig(void) {
         break;
     }
     gProgressiveMode = SCGetProgressiveMode() == 1;
-    lbl_80560040 = 1;
+    gSysConfigRead = 1;
     UpdateWpadSettings();
 }
 

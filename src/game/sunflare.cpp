@@ -263,7 +263,7 @@ void InitializeSunFlare(void) {
     }
 }
 
-void fn_802921F4(void) {
+void FreeSunFlare(void) {
     if (gSunFlareEnabled) {
         FreeSunSprite();
         ForgetFlareTextures(&gSunFlareSet);

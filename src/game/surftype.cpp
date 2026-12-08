@@ -24,14 +24,14 @@ SurfType lbl_80338098[8] = {
 };
 
 ModuleTag lbl_8055E8B8;
-u8 lbl_8055E8C0;  // loaded
+u8 gSurfaceTypesLoaded;  // loaded
 
 extern "C" {
 
 void LoadSurfaceTypes(void) {
     ValueTable* def;
     ValueTable* trk;
-    lbl_8055E8C0 = 1;
+    gSurfaceTypesLoaded = 1;
     def = LoadValueTable("surftype.val");
     trk = TryLoadValueTable("trksurf.val");
     for (int i = 0; i < 8; i++) {
@@ -59,7 +59,7 @@ void LoadSurfaceTypes(void) {
     }
 }
 
-void fn_801D049C(void) { lbl_8055E8C0 = 0; }
+void fn_801D049C(void) { gSurfaceTypesLoaded = 0; }
 
 SurfType* GetSurfType(int i) {
     if (i < 0 || i >= 8) {

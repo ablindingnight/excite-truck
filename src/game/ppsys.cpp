@@ -470,7 +470,7 @@ void InitPSys(PSys* s, int nv, const PVertDesc* v, int ne, const PEdgeDesc* e, i
     }
 }
 
-void fn_801C2170(PSys* s, const PSysDesc* d, const void* owner) {
+void InitPSysFromDesc(PSys* s, const PSysDesc* d, const void* owner) {
     int i;
     s->nPart = 0;
     s->nStick = 0;

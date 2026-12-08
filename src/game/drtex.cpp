@@ -75,7 +75,7 @@ struct TexBind {
 
 extern u32 gGxRenderFlags;  // render flags
 extern u8 gGxAlphaRef;
-extern u32 lbl_8055FD2C;  // frame
+extern u32 gLastFinishedFrame;  // frame
 extern u32 gGxFrame;
 extern TexBind gGxTexState;
 
@@ -526,7 +526,7 @@ GXTex* drCreateTexture(const GXTexDesc* d, const char* name) {
 }
 
 void ReleaseTextureResources(GXTex* t) {
-    if (t->uses && lbl_8055FD2C - t->lastFrame >= (u32)-0x100) {
+    if (t->uses && gLastFinishedFrame - t->lastFrame >= (u32)-0x100) {
         fn_802CFEEC();
     }
     if (t->lut) {
@@ -623,7 +623,7 @@ void FlushTextureData(GXTex* t) {
 
 f32 fn_802D93E0(void) { return 0.0f; }
 
-void fn_802D93E8(GXTex* t) {
+void SetRenderTargetTexture(GXTex* t) {
     fn_802D2614();
     gRenderTargetTex = t;
 }

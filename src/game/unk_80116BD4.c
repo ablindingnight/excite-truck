@@ -379,7 +379,7 @@ void dctsub(int n, f32 *a, int nc, f32 *c);             // dctsub
 
 #define M2C_FIELD(base, type, offset) (*(type)((u8 *)(base) + (offset)))
 
-extern void fn_802ECC74(void);
+extern void RunHomeMenu(void);
 extern void *radmalloc(s32);
 extern f32 lbl_80329D48[];
 extern void CancelReadRequests(void *);

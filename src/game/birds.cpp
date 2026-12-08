@@ -130,8 +130,8 @@ struct FlockList {
 ModuleTag lbl_8055F8C8;
 u32 lbl_8055F8D0 = ARGB(0xFF, 0xFF, 0, 0);
 FlockList gBirdFlocks;
-f32 lbl_8055F8D4;  // frame time
-f32 lbl_8055F8D8;  // last time
+f32 gBirdFrameTime;  // frame time
+f32 gBirdLastTime;  // last time
 
 // Helper signature/name unproven: independent configuration and position input.
 static inline void InitBoid(Boid* b, const BoidDesc* d, const RVec3& pos) {
@@ -283,11 +283,11 @@ void InitBirdFlocks(void) {
 void UpdateFlocks(void) {
     struct { int j; Flock* f; } cur;  /* Struct unproven: j and f as fields of a small local (MWCC numbers the fields as temps) */
     f32 now = gPhysicsTime;
-    lbl_8055F8D4 = now - lbl_8055F8D8;
-    if (now < lbl_8055F8D8) {
-        lbl_8055F8D4 = 1.0f / 59.94f;
+    gBirdFrameTime = now - gBirdLastTime;
+    if (now < gBirdLastTime) {
+        gBirdFrameTime = 1.0f / 59.94f;
     }
-    lbl_8055F8D8 = now;
+    gBirdLastTime = now;
     for (int i = 0; i < gBirdFlocks.n; i++) {
         cur.f = gBirdFlocks.data[i];
         UpdateBoid(&cur.f->lead, &cur.f->pt);
@@ -347,7 +347,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     if (d2 > half * half && dot > (f32)cos(DegToRad(3.0f))) {
         steer = 0.0f;
     }
-    steer = lbl_8055F8D4 * (LerpRange(Sq(b->desc.radius / 3.0f), Sq(b->desc.radius), 0.0f, steer, d2) * (DegToRad(b->desc.turn)));
+    steer = gBirdFrameTime * (LerpRange(Sq(b->desc.radius / 3.0f), Sq(b->desc.radius), 0.0f, steer, d2) * (DegToRad(b->desc.turn)));
     f32 c = cos(steer);
     f32 s = sin(steer);
     f32 m[9];
@@ -366,7 +366,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     b->vel.x *= spd;
     b->vel.y *= spd;
     b->vel.z *= spd;
-    f32 dt = lbl_8055F8D4;
+    f32 dt = gBirdFrameTime;
     b->pos.x += b->vel.x * dt;
     b->pos.y += b->vel.y * dt;
     b->pos.z += b->vel.z * dt;

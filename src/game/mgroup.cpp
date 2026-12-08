@@ -149,7 +149,7 @@ struct OmlList {
 ModuleTag lbl_8055E958;
 s32 gWeightMapModel;            // wlmap model
 OmlList* gOverlayModelLists;       // overlay model lists
-u8 lbl_8055E968;             // groups locked
+u8 gMGroupsLocked;             // groups locked
 MorphGroup* gMorphGroups;    // morph groups
 
 namespace {
@@ -219,7 +219,7 @@ void LoadMorphAndRegionData(void) {
         FreeValueTable(regions);
     }
     gWeightMapModel = mrModelLoad("wlmap.mod", 0, 0);
-    lbl_8055E968 = 0;
+    gMGroupsLocked = 0;
 }
 
 void CreateMorphGroupFromKey(MorphGroup** head, ValueNode* node, const char* key, ValueTable* regions) {
@@ -311,7 +311,7 @@ void ResetAllMorphGroups(void) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         SetMorphGroupPosition(g, 0.0f);
     }
-    lbl_8055E968 = 0;
+    gMGroupsLocked = 0;
 }
 
 MorphGroup* FindMorphGroupByName(const char* name) {
@@ -324,7 +324,7 @@ MorphGroup* FindMorphGroupByName(const char* name) {
 }
 
 void SetMorphGroupPosition(MorphGroup* g, f32 t) {
-    if (!lbl_8055E968) {
+    if (!gMGroupsLocked) {
         g->t = t;
         for (MorphRegion* r = g->regions; r; r = r->next) {
             SetWorldMorphWeight(r->index, r->start + t * (r->stop - r->start));

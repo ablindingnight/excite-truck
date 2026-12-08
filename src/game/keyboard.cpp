@@ -39,8 +39,8 @@ KeyDef gKeyboardKeys[5][16] = {
 #include "dumpdata/gKeyboardKeys.inc"
 };
 
-int lbl_8055BE0C = -1;  // the column remembered when moving between rows
-int lbl_8055BE10 = -1;  // the column it was moved to
+int gKeyboardSavedColumn = -1;  // the column remembered when moving between rows
+int gKeyboardMovedColumn = -1;  // the column it was moved to
 
 #include "game/namechooser.h"
 #include "game/strcat.h"
@@ -110,18 +110,18 @@ int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
         int pos = CalculateKeyXPosition(*col, oldRow);
         pos = FindKeyIndexFromXPosition(pos, *row);
         if (CountKeyboardEntries(oldRow) != CountKeyboardEntries(*row)) {
-            if (IsKeyboardColumnValid(lbl_8055BE0C, *row) && *col == lbl_8055BE10) {
-                pos = lbl_8055BE0C;
-                lbl_8055BE0C = lbl_8055BE10;
-                lbl_8055BE10 = pos;
+            if (IsKeyboardColumnValid(gKeyboardSavedColumn, *row) && *col == gKeyboardMovedColumn) {
+                pos = gKeyboardSavedColumn;
+                gKeyboardSavedColumn = gKeyboardMovedColumn;
+                gKeyboardMovedColumn = pos;
             } else {
                 int c = *col;
-                lbl_8055BE10 = pos;
-                lbl_8055BE0C = c;
+                gKeyboardMovedColumn = pos;
+                gKeyboardSavedColumn = c;
             }
         } else {
-            lbl_8055BE10 = -1;
-            lbl_8055BE0C = -1;
+            gKeyboardMovedColumn = -1;
+            gKeyboardSavedColumn = -1;
         }
         *col = pos;
     }
@@ -131,9 +131,9 @@ int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
     } else if (*col > CountKeyboardEntries(*row) - 1) {
         *col = 0;
     }
-    if (*col != lbl_8055BE10) {
-        lbl_8055BE0C = -1;
-        lbl_8055BE10 = -1;
+    if (*col != gKeyboardMovedColumn) {
+        gKeyboardSavedColumn = -1;
+        gKeyboardMovedColumn = -1;
     }
     if (oldCol != *col || oldRow != *row) {
         UpdateUIPulse(0);

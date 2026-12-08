@@ -723,7 +723,7 @@ void InitializeBinkAudioMemory(void) {
     gBinkHeap = new ("bheap") SimpleHeap(gBinkMemory, 0x600000, 0x20);
 }
 
-void fn_802E1058(void) {
+void FreeBinkMemory(void) {
     delete gBinkHeap;
     gBinkHeap = 0;
     delete[] gBinkMemory;

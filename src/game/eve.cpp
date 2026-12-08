@@ -101,7 +101,7 @@ ModeInfo gModeInfo[] = {
 };
 
 ModuleTag lbl_8055D4F8;
-u8 lbl_8055D500;           // loaded
+u8 gEvesLoaded;           // loaded
 s32 gTrackCount;          // tracks
 s32 gEventCount;          // events
 s32 lbl_8055D50C;
@@ -162,7 +162,7 @@ void UnloadEves(void) {
         FreeValueTable(gEveTables.tables[i]);
     }
     gEveTables.count = 0;
-    lbl_8055D500 = 0;
+    gEvesLoaded = 0;
     gVideotestVehicleMap = NULL;
 }
 
@@ -271,7 +271,7 @@ void LoadEves(int mode) {
     }
     FixupMyoEves();
     FreeCarClassFile();
-    lbl_8055D500 = 1;
+    gEvesLoaded = 1;
 }
 
 BOOL IsEveAllowed(ValueNode* node) {

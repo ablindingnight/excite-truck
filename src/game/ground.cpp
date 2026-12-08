@@ -9,7 +9,7 @@ int ProjectToGround(s16* hint, const V3* pos, V3* outPos, V3* outNormal, int fla
 void ResetHeightDeforms(void);
 void fn_801DCF00(void);
 void AddHeightDeform(f32* out, int fixed, f32 x, f32 z);
-void fn_801DD808(void);
+void ApplyHeightDeforms(void);
 }
 
 extern const s16 lbl_80562E28 = -2;  // shared "no hint" value
@@ -156,6 +156,6 @@ void fn_801EA1DC(void) { fn_801DCF00(); }
 
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a) { AddHeightDeform(y, a != 0, x, z); }
 
-void fn_801EA1F0(void) { fn_801DD808(); }
+void fn_801EA1F0(void) { ApplyHeightDeforms(); }
 
 }  // extern "C"

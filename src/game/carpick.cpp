@@ -198,7 +198,7 @@ extern "C" CarChoiceList* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int AdvanceToNextUnlockedVehicle(int* key);
 extern "C" int fn_8025ECBC(int* key);
-extern "C" void fn_8025F274(u8* p);
+extern "C" void HideUnavailableCarRows(u8* p);
 extern "C" void PopulateCarSelectionRows(CarPickScreen* s);
 extern "C" u8 lbl_8055B860;
 extern char lbl_8055BAC0[8];  // "" (shared menu-item name)
@@ -244,7 +244,7 @@ void InitializeCarSelectionScreen(void) {
        register (`li r18,0`, from "#cup_name_5"'s arg1 through item 16) appears where a cut falls between a
        context temporary and its load. The NoCaption() default (captionctx.h, names unproven) gives that layout. */
     MenuItem items[] = {
-        MenuItem(lbl_8055BAC0, 8, (void*)fn_8025F274, 0, 0),
+        MenuItem(lbl_8055BAC0, 8, (void*)HideUnavailableCarRows, 0, 0),
         MenuItem("#cup_name_1", screen.names[0].name, NoCaption()),
         MenuItem("#cup_select_1", 2, &screen.names[0].state, 0, 0),
         MenuItem("#cup_name_2", screen.names[1].name, NoCaption()),
@@ -390,7 +390,7 @@ static inline void ShowBestRows(CarPickScreen* s) {
     }
 }
 
-void fn_8025F274(u8* p) {
+void HideUnavailableCarRows(u8* p) {
     for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {
             UIHideGroup(i + 0x10);

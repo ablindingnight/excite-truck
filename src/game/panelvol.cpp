@@ -131,7 +131,7 @@ extern "C" {
 void CopyMatrix34(RMtx* dst, const RMtx* src);
 f32 SquareFloat(f32 x);
 void CopyVec3(RVec3* dst, const RVec3* src);
-void fn_8017E388(RMtx* m);
+void SetRMtxIdentity(RMtx* m);
 
 void* CreatePSysObj(int verts, int edges, int links);
 void DeletePSysObj(void* strip);
@@ -297,7 +297,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     p->e0b = 1;
     p->e1a = 0;
     p->e1b = 2;
-    fn_8017E388(&p->rest);
+    SetRMtxIdentity(&p->rest);
     int xb = 1;
     int yb = 4;
     const RVec3* av;
@@ -449,7 +449,7 @@ void UpdateSphereCenter(CollShape* s, const RVec3* c) {
     sp->center.y = c->y;
     sp->center.z = c->z;
     if (sp->owner) {
-        fn_8019EECC((u8*)sp->owner, &sp->center);
+        AddCollVolumeOffset((u8*)sp->owner, &sp->center);
     }
 }
 

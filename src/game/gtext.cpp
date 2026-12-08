@@ -218,8 +218,8 @@ u32 lbl_8055F060 = ARGB(0xFF, 0, 0, 0);  // the outline colour mask
 u8 lbl_8055F064;
 FontTracker* gFontTrackerPtr;  // the loaded fonts
 TextItem* gIngameTextBuffer;     // the in-game text buffer
-XformFn lbl_8055F070;       // the screen transform for 3D text
-bool lbl_8055F074;          // drawing black text
+XformFn gText3DTransform;       // the screen transform for 3D text
+bool gDrawingBlackText;          // drawing black text
 
 extern "C" {
 
@@ -452,12 +452,12 @@ void DrawFormattedTextWithEscapes(const char* s, GTextFont* f, f32 x, f32 y, f32
         x += xs * (scale * g->pre);
         p += next - p;
         f32 tx, ty;
-        if (lbl_8055F074) {
-            lbl_8055F070(x - 2.0f, 2.0f + y, &tx, &ty);
+        if (gDrawingBlackText) {
+            gText3DTransform(x - 2.0f, 2.0f + y, &tx, &ty);
             tx += 2.0f;
             ty -= 2.0f;
         } else {
-            lbl_8055F070(x, y, &tx, &ty);
+            gText3DTransform(x, y, &tx, &ty);
         }
         DrawGlyphCharacter(f, c, tx, ty + h, tx + scale * f->glyphs[c].width, ty, z);
         x += scale * f->glyphs[c].width;
@@ -506,7 +506,7 @@ void DrawOutlinedText(const char* s, GTextFont* f, u32 color, int align, const U
     px = x;
     py = y;
     c = color;
-    lbl_8055F074 = color == 0xFF000000;
+    gDrawingBlackText = color == 0xFF000000;
     fn_80232024(&str, &c);
     passes = 1;
     if (f->outline) {
@@ -731,7 +731,7 @@ int GetGTextFontHeight(GTextFont* f) { return f->height; }
 int fn_80232B78(GTextFont* f) { return f->b5; }
 
 void SetTextTransform(XformFn fn) {
-    lbl_8055F070 = fn;
+    gText3DTransform = fn;
     lbl_8055B9A8 = (fn == NULL) ? RenderTextWithFormatting : DrawFormattedTextWithEscapes;
 }
 

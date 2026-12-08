@@ -25,14 +25,14 @@ struct KeyState {
 ModuleTag lbl_8055FF48;
 u16 gKeyQueue[4];   // queued keys
 u8 lbl_8055FF58;       // state valid
-u16 lbl_8055FF5A;      // last key read
-s32 lbl_8055FF5C;      // time of the last key
-u16 lbl_8055FF60;      // previous key
+u16 gLastKeyRead;      // last key read
+s32 gLastKeyTime;      // time of the last key
+u16 gPreviousKey;      // previous key
 s32 gScreenshotNumber;      // screenshot number
-s32 lbl_8055D1C0[2] = {-1, 0};  // device channel
+s32 gKeyboardChannel[2] = {-1, 0};  // device channel
 KeyState lbl_804FC3B0;
 u16 gKeyHistory[0x20];  // key history
-u8 lbl_804FC458[0x100];  // keys held
+u8 gKeysHeld[0x100];  // keys held
 
 extern "C" {
 
@@ -42,18 +42,18 @@ void fn_802E4A2C(void);
 void fn_802E46AC(void) {}
 
 void KeyboardInit(void) {
-    lbl_8055FF5C = 0;
+    gLastKeyTime = 0;
     ClearInputBuffer();
-    lbl_8055D1C0[0] = -1;
+    gKeyboardChannel[0] = -1;
     fn_802E46AC();
 }
 
-void fn_802E46E4(void) { lbl_8055D1C0[0] = -1; }
+void ResetKeyboardChannel(void) { gKeyboardChannel[0] = -1; }
 
 int HandleScreenshotInput(void) {
     fn_802E4A2C();
     u16 k = gKeyQueue[0];
-    lbl_8055FF5A = k;
+    gLastKeyRead = k;
     u32 code = k & ~0xF000;
     if (code) {
         for (int i = 0; i < 3; i++) {
@@ -64,7 +64,7 @@ int HandleScreenshotInput(void) {
     u16 key = code;
     // Written with &&: an || folds into a range check; retail has two compares.
     if (!(key != 0x17A && key != 0x17B)) {
-        if (lbl_8055FF60 == 0x112) {
+        if (gPreviousKey == 0x112) {
             char name[0x20];
             sprintf(name, "shot%02d.tga", gScreenshotNumber);
             TakeScreenshot(name, key == 0x17B);
@@ -73,7 +73,7 @@ int HandleScreenshotInput(void) {
         }
     }
     if (key) {
-        lbl_8055FF60 = key;
+        gPreviousKey = key;
     }
     return key;
 }
@@ -91,7 +91,7 @@ void QueueKey(u16 key) {
     if (IsHomeButtonActive()) {
         return;
     }
-    lbl_8055FF5C = GetMilliseconds();
+    gLastKeyTime = GetMilliseconds();
     for (int i = 0; i < 0x1F; i++) {
         gKeyHistory[i] = gKeyHistory[i + 1];
     }
@@ -125,12 +125,12 @@ int MatchKeySequence(const u16* seq) {
     return 1;
 }
 
-u32 GetLastKeyChannel(void) { return (lbl_8055FF5A >> 12) & 0xF; }
+u32 GetLastKeyChannel(void) { return (gLastKeyRead >> 12) & 0xF; }
 
-int IsKeyDown(int key) { return lbl_804FC458[key]; }
+int IsKeyDown(int key) { return gKeysHeld[key]; }
 
 void fn_802E4A2C(void) {
-    if (lbl_8055D1C0[0] >= 0) {
+    if (gKeyboardChannel[0] >= 0) {
         u8 report[0x100] = {0};
     }
 }

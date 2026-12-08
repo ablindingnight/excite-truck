@@ -97,7 +97,7 @@ const char* gStuntNames[15] = {
     "roll", "car_throw", "jump_combo", "car_hit_car", "car_hit_car", "crash", "ring",
 };
 
-f32 lbl_8055A02C = 100.0f;  // close-call speed
+f32 gCloseCallSpeed = 100.0f;  // close-call speed
 
 const char* gStuntLabels[16] = {
     "Stunt:AIR",       "Stunt:LANDING_BOOST", "Stunt:OFFROAD",   "Stunt:DRIFT",       "Stunt:TREE_RUN",
@@ -124,7 +124,7 @@ const char* gStuntFinalStatsLabels[15] = {
 
 ModuleTag lbl_8055E280;
 u32 lbl_8055E288 = ARGB(0x7F, 0, 0, 0);
-f32 lbl_8042FD08[8];  // per-car score scale
+f32 gStuntScoreScale[8];  // per-car score scale
 static FixedList<StuntWatcher*, 8> gStuntWatchers;
 
 
@@ -319,7 +319,7 @@ public:
     }
     virtual void Score(f32* pts) {  // 0x8C
         *pts *= GetDifficultyFloat("score_scale");
-        *pts *= lbl_8042FD08[car];
+        *pts *= gStuntScoreScale[car];
         if (evt && !NearZero(*pts)) {
             char buf[0x10];
             evt->Text2("%s", FormatNumberWithCommas(buf, sizeof(buf), *pts));
@@ -742,7 +742,7 @@ struct CloseCallSlot {
 };
 
 extern f32 gPhysicsTime;  // race clock
-extern f32 lbl_8055A02C;  // close-call speed
+extern f32 gCloseCallSpeed;  // close-call speed
 
 f32 Max(f32 a, f32 b);  // out-of-line max (0x801429D0)
 
@@ -1015,7 +1015,7 @@ inline void CloseCallTracker::Stop(const RaceCarRec* rc) {
 }
 
 inline void CloseCallTracker::Bump(const RaceCarRec* rc, int kind, void* other) {
-    if (rc->speed > Mph(lbl_8055A02C) && kind == 1003 && !turbo) {
+    if (rc->speed > Mph(gCloseCallSpeed) && kind == 1003 && !turbo) {
         f32 now = gPhysicsTime;
         int recent = 0;
         CloseCallSlot* oldest;
@@ -1858,7 +1858,7 @@ public:
     virtual void Init(void) {
         int i;
         active = 1;
-        lbl_8042FD08[car] = 1.0f;
+        gStuntScoreScale[car] = 1.0f;
         for (i = 0; i < list.a.count; i++) {
             list.a.data[i]->Init();
         }
@@ -1988,7 +1988,7 @@ int IsAiCar(int car) { return (u32)gCarBodies[car]->type == 'ACAR'; }
 
 
 Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed) {
-    lbl_8042FD08[car] = 1.0f;
+    gStuntScoreScale[car] = 1.0f;
     return new ("arraytracker") TrackerArray(hud, car, hispeed);
 }
 

@@ -606,7 +606,7 @@ static inline void OffsetOrigin(PlainValMatrix* m, const ValVec3* p) {
     m->origin.y = m->origin.y + off.y;
     m->origin.z = m->origin.z + off.z;
 }
-void fn_80201018(DriverModel* d, const u8* car, int show) {
+void DrawDriverModel(DriverModel* d, const u8* car, int show) {
     BonePose pose[32];
     DBone bones[32];
     BVec pts[32];

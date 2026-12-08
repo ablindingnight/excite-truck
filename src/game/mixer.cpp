@@ -129,7 +129,7 @@ struct MixerList {
 };
 
 f32 gMixerEffectsVolume = 1.0f;  // effects volume setting
-f32 lbl_8055B4D4 = 1.0f;  // effective effects volume
+f32 gEffectiveEffectsVolume = 1.0f;  // effective effects volume
 s32 gSoundMode = 1;     // sound mode
 int gMixerOptionCallback = -1;    // settings callback handle
 s32 gMixerSoundQuality;         // quality
@@ -152,7 +152,7 @@ f32 ApplyVolumeModifiers(f32 v) {
     return v;
 }
 
-void UpdateEffectsVolume(void) { lbl_8055B4D4 = ApplyVolumeModifiers(gMixerEffectsVolume); }
+void UpdateEffectsVolume(void) { gEffectiveEffectsVolume = ApplyVolumeModifiers(gMixerEffectsVolume); }
 
 void LoadAudioSettingsFromConfig(void) {
     GetOrSetOptionFloat(4, "effects_volume", &gMixerEffectsVolume);
@@ -287,7 +287,7 @@ const char* MixerQualityName(int q) {
     return "Sound:Quality:Incredible";
 }
 
-f32 GetEffectsVolume(void) { return lbl_8055B4D4; }
+f32 GetEffectsVolume(void) { return gEffectiveEffectsVolume; }
 
 void SetEffectsVolume(f32 v) {
     f32 t = MIN(1.0f, v);

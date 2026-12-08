@@ -1295,7 +1295,7 @@ void UpdateTrackAnimsAndSounds(void) {
     fn_80203FF8();
 }
 
-void fn_801FA550(void) {
+void DrawTrackObjects(void) {
     StaticOb* o;
     TrackAnimObj* a;
     for (o = gStaticObjects; o; o = o->next) {

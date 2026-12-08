@@ -91,7 +91,7 @@ ModuleTag lbl_8055E038;
 static UnkStatic123s s_unk;
 u32 lbl_8055E040 = ARGB(0x7F, 0, 0, 0);
 u32 gLocaleVersion;  // localization version
-u8 lbl_8055E048;    // initialised
+u8 gLocaleInitialized;    // initialised
 s32 gLanguageIndex;   // language index
 static CurUnits s_cur;
 CurUnits& gCurrentUnits = s_cur;
@@ -240,7 +240,7 @@ const char* LookupLocalizedString(const char* key) {
 const char* GetLanguageResName(void) { return gLanguages[gLanguageIndex].res; }
 
 void InitializeLanguageSettings(void) {
-    lbl_8055E048 = 1;
+    gLocaleInitialized = 1;
     s_lang.cur = -1;
     LoadLanguageFile(gLanguageIndex);
     s_cur.sys = s_custom;
@@ -251,7 +251,7 @@ void ResetLanguageData(void) {
     UnloadCurrentLanguage();
     s_lang.file = 0;
     memset(s_lang.buf, 0, sizeof(s_lang.buf));
-    lbl_8055E048 = 0;
+    gLocaleInitialized = 0;
 }
 
 void ReplacePeriodsWithSeparator(char* s) {

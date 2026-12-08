@@ -489,7 +489,7 @@ void PoseWheelFromState(WheelMod* w, const CarDrawWheel* s, const ValMatrix* m, 
     }
 }
 
-void fn_801F131C(WheelMod* w, f32 unused, int lod0) {
+void DrawSpinningWheel(WheelMod* w, f32 unused, int lod0) {
     if (w->state != 3) {
         RotateWheelForSpin(w, lod0 ? 0 : GetWheelLODFromDistance(w, &w->mtx.origin), w->spin);
     }

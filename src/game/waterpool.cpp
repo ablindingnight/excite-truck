@@ -218,7 +218,7 @@ static inline int InRange(f32 v, f32 lo, f32 hi) {
 }
 
 ModuleTag lbl_8055F7E8;
-s32 lbl_8055CAA8 = -1;      // flat water model
+s32 gFlatWaterModel = -1;      // flat water model
 WaterPool* gWaterPools[8];
 WaterShallow* gWaterShallows[16];
 s32 gWaterPoolCount;           // pool count
@@ -248,8 +248,8 @@ extern "C" void LoadShallowWater(void);
 extern "C" void FreeShallowWater(void);
 extern "C" void CreateWaterSplashParticles(void);
 extern "C" void FreeWaterSplashParticles(void);
-extern "C" void fn_8029CD48(WaterCar* car);
-extern "C" void fn_8029C450(const WaterCarEntry* e, int n);
+extern "C" void SplashCarInWater(WaterCar* car);
+extern "C" void SplashCars(const WaterCarEntry* e, int n);
 extern "C" void fn_8029C3EC(void);
 
 extern "C" {
@@ -257,7 +257,7 @@ int IsWaterPoolVisible(WaterPool* p);
 void GetWaterPoolSphere(WaterPool* p, Vec* c, f32* r);
 void UpdateWaterPool(WaterPool* p);
 void DrawWaterPool(WaterPool* p);
-void fn_8029D7D0(WaterPool* p, const WaterCarEntry* e);
+void SplashCarInPool(WaterPool* p, const WaterCarEntry* e);
 void DrawWaterShallow(WaterShallow* s);
 void SplashCarInShallow(WaterShallow* s, const WaterCarEntry* e);
 int IsWaterShallowVisible(WaterShallow* s);
@@ -270,7 +270,7 @@ void InitWaterPools(void) {
     CreateWaterSplashParticles();
     CheckWaterPoolSpacing();
     if (HasWater() || gWaterPoolCount > 0 || gShallowWaterCount > 0) {
-        RegisterEfxCallback(fn_8029C450);
+        RegisterEfxCallback(SplashCars);
     }
 }
 
@@ -292,8 +292,8 @@ void UpdateWaterPools(void) {
 }
 
 void DrawWaterPools(void) {
-    if (lbl_8055CAA8 != -1) {
-        mrModelDraw(lbl_8055CAA8);
+    if (gFlatWaterModel != -1) {
+        mrModelDraw(gFlatWaterModel);
     }
     WaterPool* best = 0;
     f32 bestDist = 0.0f;
@@ -328,7 +328,7 @@ extern "C" void fn_8029C3EC(void) {}
 WaterIface::~WaterIface(void) { Close(); }
 
 /* Helper unproven: retail creates 0.9f, 0.05f and 0.1f right after the 0.0f of DrawWaterPools and before the literals of
-   fn_8029C450, although their first users in the code are three later functions. An unused static function with
+   SplashCars, although their first users in the code are three later functions. An unused static function with
    those three literals was compiled here (the linker drops it; its constants stay in .sdata2). */
 static f32 RippleDamp(f32 a, f32 b) {
     f32 d = 0.9f * a;
@@ -336,7 +336,7 @@ static f32 RippleDamp(f32 a, f32 b) {
     return d + 0.1f;
 }
 
-extern "C" void fn_8029C450(const WaterCarEntry* e, int n) {
+extern "C" void SplashCars(const WaterCarEntry* e, int n) {
     f32 far = 2500.0f;
     if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
@@ -344,13 +344,13 @@ extern "C" void fn_8029C450(const WaterCarEntry* e, int n) {
     for (int i = 0; i < n; e++, i++) {
         if (e->dist < far && e->car->speed > 2.5f && e->active) {
             for (int j = 0; j < gWaterPoolCount; j++) {
-                fn_8029D7D0(gWaterPools[j], e);
+                SplashCarInPool(gWaterPools[j], e);
             }
             for (int j = 0; j < gShallowWaterCount; j++) {
                 SplashCarInShallow(gWaterShallows[j], e);
             }
             if (HasWater()) {
-                fn_8029CD48(e->car);
+                SplashCarInWater(e->car);
             }
         }
     }
@@ -362,9 +362,9 @@ extern "C" void LoadFlatWaterModel(void) {
     const char* table = "flat_water";
     const char* model = "flatwtr.mod";
     if (ResourceExists(model)) {
-        lbl_8055CAA8 = mrModelLoad(model, 0, 0);
+        gFlatWaterModel = mrModelLoad(model, 0, 0);
     } else {
-        lbl_8055CAA8 = -1;
+        gFlatWaterModel = -1;
     }
     ValueNode* n = FindTrackEffectNode(table);
     if (n) {
@@ -376,8 +376,8 @@ extern "C" void LoadFlatWaterModel(void) {
 }
 
 extern "C" void UnloadFlatWaterModel(void) {
-    if (lbl_8055CAA8 != -1) {
-        mrModelUnload(lbl_8055CAA8);
+    if (gFlatWaterModel != -1) {
+        mrModelUnload(gFlatWaterModel);
     }
 }
 
@@ -532,7 +532,7 @@ static inline void SetVP(ValPoint* p, f32 x, f32 y) {
     p->x = x;
     p->y = y;
 }
-extern "C" void fn_8029CD48(WaterCar* car) {
+extern "C" void SplashCarInWater(WaterCar* car) {
     for (int i = 0; i < 4; i++) {
         if (car->wheels[i].flags & 8) {
             continue;
@@ -708,9 +708,9 @@ void DrawWaterPool(WaterPool* p) {
 }
 
 void SplashWheelInPool(WaterPool* p, WaterCar* car, int w);
-void fn_8029E130(WaterPool* p, const Vec* at, const Vec* vel, f32 r);
+void SplashBodyInPool(WaterPool* p, const Vec* at, const Vec* vel, f32 r);
 
-void fn_8029D7D0(WaterPool* p, const WaterCarEntry* e) {
+void SplashCarInPool(WaterPool* p, const WaterCarEntry* e) {
     if (Sq(e->car->pos.x - p->center.x) + Sq(e->car->pos.z - p->center.z) > Sq(p->radius)) {
         return;
     }
@@ -726,7 +726,7 @@ void fn_8029D7D0(WaterPool* p, const WaterCarEntry* e) {
     c.x = c.x + car->pos.x;
     c.y = c.y + car->pos.y;
     c.z = c.z + car->pos.z;
-    fn_8029E130(p, &c, &e->car->vel, 0.8f * m->radius);
+    SplashBodyInPool(p, &c, &e->car->vel, 0.8f * m->radius);
 }
 
 void CalculateWaterNormal(WaterPool* p, Vec* n, int x, int y) {
@@ -842,7 +842,7 @@ static inline void MadPt(ValPoint* o, const ValPoint& a, const ValPoint& b, f32 
     o->y = a.y + b.y * k;
 }
 
-void fn_8029E130(WaterPool* p, const Vec* at, const Vec* vel, f32 r) {
+void SplashBodyInPool(WaterPool* p, const Vec* at, const Vec* vel, f32 r) {
     Vec base;
     Vec pos;
     Vec w;

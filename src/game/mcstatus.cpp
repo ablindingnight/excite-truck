@@ -50,7 +50,7 @@ void End2DDraw(void);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
 f32 CalculateTextWidth(u8* font, const char* text, f32 scale);
 void fn_802335F0(const char* text, u8* font, f32 x, f32 y);
-void fn_802C9A70(int a);
+void DrawLetterboxBars(int a);
 void FinishRenderFrame(void);
 void FinishVideoFrame(void);
 extern s32 gScreenWidth;
@@ -166,12 +166,12 @@ public:
 };
 
 class MemCardDialogMgr;
-MemCardDialogMgr* lbl_8055F244;  // the instance
+MemCardDialogMgr* gMemCardDialogMgr;  // the instance
 
 class MemCardDialogMgr : public IMcDialog {
 public:
     MemCardDialogMgr(void) {
-        lbl_8055F244 = this;
+        gMemCardDialogMgr = this;
         open = 0;
         layout = 0;
         cfg = 0;
@@ -210,13 +210,13 @@ static MemCardDialogMgr lbl_804988B0;
 extern "C" {
 
 int RunMemCardMenuCheck(u8* p) {
-    int (*check)(u8* p) = lbl_8055F244->cfg->check;
+    int (*check)(u8* p) = gMemCardDialogMgr->cfg->check;
     return check && check(p) == 1;
 }
 
 int CheckMemCardRetries(void) {
     fn_80236900();
-    MemCardDialogMgr* m = lbl_8055F244;
+    MemCardDialogMgr* m = gMemCardDialogMgr;
     if (m->retries > 7) {
         return 1;
     }
@@ -230,7 +230,7 @@ void fn_80245124(void) { SetNandDialogHost(0); }
 
 }  // extern "C"
 
-inline MemCardDialogMgr::~MemCardDialogMgr(void) { lbl_8055F244 = 0; }
+inline MemCardDialogMgr::~MemCardDialogMgr(void) { gMemCardDialogMgr = 0; }
 
 inline void MemCardDialogBg::Open(void) {
     if ((image = gxGetImage("*uibig.res/backsplt.img")) == 0) {
@@ -366,7 +366,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         ay = -140.0f;
         ax = 155.0f;
         DrawAccept(bg, ax, ay);
-        fn_802C9A70(1);
+        DrawLetterboxBars(1);
         FinishRenderFrame();
         FinishVideoFrame();
         UpdateMenuJoyPads();
@@ -499,7 +499,7 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
         y -= 20.0f;
     }
     DrawMessageProgress(bg, m, dots, n, frac);
-    fn_802C9A70(1);
+    DrawLetterboxBars(1);
     FinishRenderFrame();
     FinishVideoFrame();
 }
@@ -605,8 +605,8 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
 extern "C" {
 
 inline void SetupMemCardMenuItems(void) {
-    lbl_8055F244->bgShown = 0;
-    s32 n = lbl_8055F244->cfg->count;
+    gMemCardDialogMgr->bgShown = 0;
+    s32 n = gMemCardDialogMgr->cfg->count;
     for (int i = 0; i < n; i++) {
         UIShowGroup(i);
     }
@@ -614,7 +614,7 @@ inline void SetupMemCardMenuItems(void) {
         UIDisableGroup(n);
         UIHideGroup(n);
     }
-    UISetMenuIndex(lbl_8055F244->cfg->select);
+    UISetMenuIndex(gMemCardDialogMgr->cfg->select);
 }
 
 }  // extern "C"

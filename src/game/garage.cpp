@@ -261,7 +261,7 @@ s32 GetCarSlotCount(u8* p);
 u8* GetCarSlotEntry(u8* p, int i);
 void SetCarSlotSelection(u8* p, s32 v, int set);
 u32 fn_8024EBE4(u8* p);
-int fn_8024EC3C(void);
+int ConfirmGarageCar(void);
 int PickRandomGarageCar(void);
 u8* CreateChassisList(int n);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar);
@@ -449,7 +449,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem(0, 5, (u8*)&cars, 0, 0),
                     MenuItem(lbl_8055B860, 6, (const void*)PickRandomGarageCar, 0, 0x72),
                     MenuItem(lbl_8055B860, 6, 0, -1, 0x1B),
-                    MenuItem(lbl_8055B860, 6, (const void*)fn_8024EC3C, -2, 0xD),
+                    MenuItem(lbl_8055B860, 6, (const void*)ConfirmGarageCar, -2, 0xD),
                     MenuItem(lbl_80498C30),
                 };
                 const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
@@ -565,7 +565,7 @@ void SetCarSlotSelection(u8* p, s32 v, int set) {
 
 u32 fn_8024EBE4(u8* p) { return GetSelColor(p); }
 
-int fn_8024EC3C(void) {
+int ConfirmGarageCar(void) {
     int ok = 0;
     if (GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6)) {
         ok = 1;

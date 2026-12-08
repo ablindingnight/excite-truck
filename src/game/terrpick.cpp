@@ -10,7 +10,7 @@ void ResetGroundHint(s16* h);
 int GetGroundAt(s16* h, ValVec3* pos, ValVec3* normal, void* info);
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
-extern f32 lbl_8055FC88;  // projection scale
+extern f32 gProjectionScale;  // projection scale
 }
 
 // The track object class (trackobj.cpp); its default Props/Draw slots are defined here.
@@ -62,7 +62,7 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const Plain
     u32 info;
     s16 localHint[2];
     int halfW = gScreenWidth / 2;
-    f32 depth = halfW / lbl_8055FC88;
+    f32 depth = halfW / gProjectionScale;
     dir.x = cam->basis.z.x * depth;
     dir.y = cam->basis.z.y * depth;
     dir.z = cam->basis.z.z * depth;

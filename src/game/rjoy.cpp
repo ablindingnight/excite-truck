@@ -16,7 +16,7 @@ int IsDiscErrorActive(void);
 u8 IsRumbleEnabled(void);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
 int IsHomeButtonActive(void);
-void fn_802ECBF8(void);
+void RequestHomeMenu(void);
 void ResetSystem(int a);
 void HandleHomeButtonActivation(void);
 void fn_802E6B44(s32 chan, s32 result);
@@ -94,8 +94,8 @@ struct Remote {
 };
 
 ModuleTag lbl_80560000;
-u8 lbl_80560008;   // motor allowed
-u8 lbl_80560009 = 0;  // last pause state
+u8 gRumbleAllowed;   // motor allowed
+u8 gRumbleLastPause = 0;  // last pause state
 s32 gWpadAllocCount;  // allocations
 s32 lbl_80560010;  // last poll
 s32 lbl_80560014;  // polls
@@ -158,7 +158,7 @@ void UpdateRumbleMotor(s32 chanArg, s32 a) {
             off = 1;
         }
     }
-    if (!lbl_80560008) {
+    if (!gRumbleAllowed) {
         off = 1;
     }
     u32 cmd;
@@ -233,7 +233,7 @@ void OnRemoteInfoDone(s32 chan, s32 result) {
     }
 }
 
-void fn_802E7C40(void) { lbl_80560008 = IsRumbleEnabled(); }
+void fn_802E7C40(void) { gRumbleAllowed = IsRumbleEnabled(); }
 
 void InitializeWiiControllers(void) {
     WPADRegisterAllocator(AllocateWpadMemory, FreeWpadMemory);
@@ -246,7 +246,7 @@ void InitializeWiiControllers(void) {
     }
     RegisterResetCallback(HandleWPADShutdown, "Joy");
     fn_802E7C40();
-    lbl_80560009 = 1;
+    gRumbleLastPause = 1;
 }
 
 void ShutdownWpadControllers(void) {
@@ -333,8 +333,8 @@ void UpdateRemoteControllerStatus(void) {
     lbl_80560010 = now;
     lbl_80560014++;
     u32 paused = IsHomeButtonActive();
-    if (paused != lbl_80560009) {
-        lbl_80560009 = paused;
+    if (paused != gRumbleLastPause) {
+        gRumbleLastPause = paused;
         for (int i = 0; i < 4; i++) {
             if (paused) {
                 KPADEnableDPD(i);
@@ -398,7 +398,7 @@ void UpdateRemoteControllerStatus(void) {
         if (r->b29) {
             if (!r->home) {
                 r->home = 1;
-                fn_802ECBF8();
+                RequestHomeMenu();
             }
         } else {
             r->home = 0;
@@ -414,7 +414,7 @@ void UpdateRemoteControllerStatus(void) {
     HandleHomeButtonActivation();
 }
 
-void fn_802E830C(s32* m) {
+void InitJoyButtonMap(s32* m) {
     m[0] = 3;
     m[1] = 0;
     m[2] = 2;

@@ -69,7 +69,7 @@ int fn_801E89EC(void);
 int fn_80144F2C(void);
 int fn_80144F34(int view, int team, u8* out);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 unk);
-void fn_801D490C(void);
+void DrawActionText(void);
 f32 GetScreenBottom(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 f32 GetCenterLineLength(void);
@@ -600,7 +600,7 @@ void RacingOverlay::Update(void) {
             DrawProgress();
         }
     }
-    fn_801D490C();
+    DrawActionText();
 }
 
 int RacingOverlay::DrawWarnings(void) {

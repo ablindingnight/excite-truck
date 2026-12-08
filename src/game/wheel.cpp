@@ -58,11 +58,11 @@ s32 gLooseWheelCount;  // wheels in the pool
 s32 gNextLooseWheel;  // next wheel to throw
 Wheel* gLooseWheels[16];
 
-extern "C" void fn_801B04B0(Wheel* w, const RMtx* m, const RVec3* v, const RVec3* av, const s16* hint);
+extern "C" void InitLooseWheel(Wheel* w, const RMtx* m, const RVec3* v, const RVec3* av, const s16* hint);
 
 extern "C" {
 
-void fn_801AFC28(void) {
+void ResetLooseWheels(void) {
     gLooseWheelCount = 0;
     gNextLooseWheel = 0;
 }
@@ -73,7 +73,7 @@ void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RV
     if (gLooseWheelCount >= 1) {
         Wheel* w = gLooseWheels[gNextLooseWheel];
         CarBody* c = GetRaceCarRec(car);
-        fn_801B04B0(w, m, v, av, &c->hint[0]);
+        InitLooseWheel(w, m, v, av, &c->hint[0]);
         f32 now = gPhysicsTime;
         w->car = car;
         w->index = index;
@@ -220,7 +220,7 @@ void Wheel::Update(void) {
     }
 }
 
-extern "C" void fn_801B04B0(Wheel* w, const RMtx* m, const RVec3* v, const RVec3* av, const s16* hint) {
+extern "C" void InitLooseWheel(Wheel* w, const RMtx* m, const RVec3* v, const RVec3* av, const s16* hint) {
     w->mtx = *m;
     w->CollVolume::Transform();
     w->vel = *v;

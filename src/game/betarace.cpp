@@ -236,7 +236,7 @@ extern "C" {
 f32 lbl_80559EB0 = 1.5f;
 f32 scoreFactor = 1.0f;  // score factor
 f32 lbl_80559EB8 = 0.3f;
-f32 lbl_80559EBC = 0.3f;  // starting meter of the ACAR
+f32 gAcarStartMeter = 0.3f;  // starting meter of the ACAR
 s32 lbl_80559EC0 = 3;
 
 void FormatTimeDisplay(TextElem* e, f32 secs) {
@@ -815,14 +815,14 @@ struct TexRef {
     s32 h;
 };
 
-extern s32 lbl_8055E258;  // pickups alive
-f32 lbl_80559EC8 = 1.0f;  // spin trigger wobble speed
+extern s32 gPickupsAlive;  // pickups alive
+f32 gSpinTriggerWobbleSpeed = 1.0f;  // spin trigger wobble speed
 s32 lbl_80559ECC = -1;
 s32 lbl_80559ED0 = -1;
 s32 gPickupBubbleModel = -1;
 s32 gPickupQuestionModel = -1;
 s32 gPickupZDrawTexture = -1;
-extern s32 lbl_8055E254;
+extern s32 gSpinTriggerModel;
 
 // Trigger colours: five shades per palette.
 typedef u32 Color;  // r, g, b, a bytes
@@ -838,17 +838,17 @@ namespace {
 struct Pickup {
     Pickup(ValueNode* n);
     ~Pickup(void) {
-        if (--lbl_8055E258 == 0) {
+        if (--gPickupsAlive == 0) {
             gxForgetTexture(gPickupZDrawTexture);
             gPickupZDrawTexture = -1;
             mrModelUnload(gPickupBubbleModel);
             mrModelUnload(gPickupQuestionModel);
             mrModelUnload(lbl_80559ECC);
             mrModelUnload(lbl_80559ED0);
-            mrModelUnload(lbl_8055E254);
+            mrModelUnload(gSpinTriggerModel);
             lbl_80559ED0 = -1;
             lbl_80559ECC = -1;
-            lbl_8055E254 = -1;
+            gSpinTriggerModel = -1;
         }
     }
     void Draw(Color col);
@@ -1288,8 +1288,8 @@ ILayout* gBetaResultsLayout;
 ILayout* gBetaResultsLayout2Player;
 f32 hispeedThresh;  // high-speed threshold
 s32 gBetaDigitFont;
-s32 lbl_8055E254 = NoModel();  // the spin-trigger model, loaded on first use
-s32 lbl_8055E258;  // pickups alive
+s32 gSpinTriggerModel = NoModel();  // the spin-trigger model, loaded on first use
+s32 gPickupsAlive;  // pickups alive
 
 
 namespace {
@@ -2416,7 +2416,7 @@ void AwardBetaCar(int id, int kind, f32 v) {
     }
 }
 
-s32 fn_8014E708(int id) {
+s32 GetBetaMeterTotal(int id) {
     BetaMaster* m = gBetaMaster;
     if (m) {
         return m->cars[id].meterObj->Total();
@@ -2904,7 +2904,7 @@ inline Pickup::Pickup(ValueNode* n) {
         }
         switchTime = n->GetFloat("switch_time", 2.0f);
     }
-    if (lbl_8055E258++ == 0) {
+    if (gPickupsAlive++ == 0) {
         // PROVISIONAL real model-name declaration order; original order unproven.
         const char* qst;
         const char* ring;
@@ -2915,7 +2915,7 @@ inline Pickup::Pickup(ValueNode* n) {
         SatModel(bar, "sat.tex");
         SatModel(ring, "sat.tex");
         SatModel(qst, "sat.tex");
-        lbl_8055E254 = mrModelLoad(ring, 1, 0);
+        gSpinTriggerModel = mrModelLoad(ring, 1, 0);
         lbl_80559ED0 = mrModelLoad(bar, 0, 0);
         lbl_80559ECC = mrModelLoad(qst, 0, 0);
         gPickupBubbleModel = mrModelLoad("morph_bubble.mod", 0, 0);
@@ -3053,7 +3053,7 @@ inline Pickup::Pickup(ValueNode* n) {
 
 extern "C" {
 void fn_8016783C(void);
-void fn_801688FC(int a);
+void DisablePickupGroups(int a);
 void ResetPickups(void);
 void ResetRingSystem(void);
 }
@@ -3062,7 +3062,7 @@ inline void BetaMaster::vf10(void) {
     fn_8016783C();
     if (coins.enabled) {
         memset(coins.cars, 0, sizeof(coins.cars));
-        fn_801688FC(1);
+        DisablePickupGroups(1);
         ResetPickups();
     }
     ResetRingSystem();
@@ -3102,7 +3102,7 @@ double cos(double x);
 }
 
 extern s32 gCarBodyCount;  // cars in the race
-extern f32 lbl_80559EC8;  // spin trigger wobble speed
+extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
 static inline void Rest(Token* b, const f32* m) {
     b->body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
@@ -3158,7 +3158,7 @@ static inline void UpdateBump(Token* b) {
 }
 
 /* Helper name unproven */
-static inline f32 Wave(f32 time) { return (f32)sin(6.2831855f * (f32)fmod(lbl_80559EC8 * time, 1.0)); }
+static inline f32 Wave(f32 time) { return (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0)); }
 // The star loop body is an inline method called through stars.a.data[i] and the spin block a helper called with
 // the (PlainValMatrix*)hB8 expression: their parameters are inline objects, which puts the loop counter and its offset
 // in r30/r31 and the two body pointers in r23/r26 as in retail (2026-11-16 TC helper pushsim).
@@ -3612,7 +3612,7 @@ inline void DrawMorph(const VPos& pos, int tex, int realClock) {
     t = realClock ? 0.001f * GetMilliseconds() : GetWorldTime();
     a1 = 6.2831855f * (f32)fmod(1.5f * t, 1.0);
     a2 = 6.2831855f * (f32)fmod(0.5f * t, 1.0);
-    ring = &lbl_8055E254;
+    ring = &gSpinTriggerModel;
     s = 0.75f;
     sc.SetScale(s);
     b.t = p;
@@ -4024,7 +4024,7 @@ void fn_8018A120(RaceCarRec* rc);
 int IdentGetCurrentSlot(void);
 HighScore* StatsGetHighScore(int slot, long event, long track, int a);
 
-extern f32 lbl_80559EBC;  // starting meter of the ACAR
+extern f32 gAcarStartMeter;  // starting meter of the ACAR
 
 inline void BetaCar::Reset(void) {
     overtime = kBetaNegativeOne;
@@ -4062,7 +4062,7 @@ inline void BetaCar::Reset(void) {
     meterSmooth = 0.0f;
     meter = 0.0f;
     if ((u32)gCarBodies[id]->type == 'ACAR') {
-        meter = lbl_80559EBC;
+        meter = gAcarStartMeter;
     }
     fullTime = 0.0f;
     boosts = 1;

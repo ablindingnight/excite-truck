@@ -12,7 +12,7 @@ const char* GetLocalizedString(const char* key);  // localize
 void* MemAllocType1(const char* tag, u32 size);
 void MemFreeType1(void* p);
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
-void fn_80247624(void);
+void IsCareerModeActive(void);
 }
 
 typedef void (*IdentCallback)(int slot, int event);
@@ -136,7 +136,7 @@ void IdentMarkSlotUsed(void) {
 }
 
 const char* IdentGetSlotName(int slot) {
-    fn_80247624();
+    IsCareerModeActive();
     IdentSlot* s = &gIdentInfoData->slots[slot];
     if (s->state == 0) {
         return GetLocalizedString("UIProfile:EMPTY_SLOT");

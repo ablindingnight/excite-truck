@@ -771,7 +771,7 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
     return 0;
 }
 
-int fn_8024A6A4(s32* p) {
+int ExitIfControllerMissing(s32* p) {
     if (AreFirstTwoControllersConnected() == 0) {
         *p = -1;
         return 1;
@@ -822,7 +822,7 @@ int SelectLocationMenu(const char** sel, u8* list) {
         MenuItem(lbl_8055B860, 6, 0, -1, 27),
         MenuItem(lbl_80498998),
     };
-    MenuDesc desc = {"multi_country.lyt", 0, (int (*)(int*))fn_8024A6A4, 0, 0};
+    MenuDesc desc = {"multi_country.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
     desc.items = items;
     int r = UIDoMappedDialog(&desc, -999, -999, 1);
     if (r != -1) {
@@ -859,7 +859,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, u8* list) {
         MenuItem(lbl_8055B860, 6, 0, -1, 27),
         MenuItem(lbl_80498998),
     };
-    MenuDesc desc = {"multi_course.lyt", 0, (int (*)(int*))fn_8024A6A4, 0, 0};
+    MenuDesc desc = {"multi_course.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
     desc.items = items;
     int r = UIDoMappedDialog(&desc, -999, -999, 1);
     if (r != -1) {

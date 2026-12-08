@@ -32,7 +32,7 @@ void GamePanic(const char*,...);
 
 
 void FreeUIStyles(void);
-void fn_8022CAA8(UIStyleRecordFields*,const UIStyleInputFields*);
+void InitUIStyle(UIStyleRecordFields*,const UIStyleInputFields*);
 void ReleaseUIStyleRecord(int);
 UIStyleRecordFields* GetUIStyle(int);
 f32 GetStyleTextScale(UIStyleRecordFields*);
@@ -159,7 +159,7 @@ u32 FixLowColorAlpha(u32 color);
 void SetUIStyle(int i,const UIStyleInputFields* input);
 int AllocUIStyle(const UIStyleInputFields* input);
 int fn_8022AA84(int i);
-f32 fn_8022AAA8(int i,const char* text);
+f32 GetStyledTextWidth(int i,const char* text);
 int GetStyleMargin(int i,int axis,int mode);
 int CountCharacterOccurrences(const signed char* text,signed char value);
 f32 CalculateMultilineTextWidth(GTextFont* font,const char* text,int n);
@@ -169,7 +169,7 @@ f32 GetStyleTextScale(UIStyleRecordFields* s);
 int LookupStyleValue(const char* name);
 void InitUIStyles(void);
 void ReleaseUIStyleRecord(int i);
-void fn_8022CAA8(UIStyleRecordFields* s,const UIStyleInputFields* input);
+void InitUIStyle(UIStyleRecordFields* s,const UIStyleInputFields* input);
 u32 ParseUIStyleColor(const char* text);
 int FindNearestCharacterIndex(int style,const char* text,int targetX,int targetY);
 void ConvertTextRect(int style,const char* text,int x,int y,int* a,int* b,int* c,int* d);
@@ -180,7 +180,7 @@ u32 BlendStyleARGB(u32 a,u32 b,f32 t);
 void fn_8022D088(void);
 int CalculateStyleTextWidth(int style,const char* text);
 void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame);
-int fn_8022B620(int style,const char* text);
+int CalculateStyleTextHeight(int style,const char* text);
 void ParseUIStyleColors(u32* out,ValueNode* node);
 void LoadInputFieldStyles(void);
 void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32* outTop,f32* outRight,f32* outBottom);
@@ -204,7 +204,7 @@ u32 FixLowColorAlpha(u32 color) {
     return (alpha<<24)|(color&0xFFFFFF);
 }
 
-void SetUIStyle(int i,const UIStyleInputFields* input) {fn_8022CAA8(&gUIStyles[i],input);}
+void SetUIStyle(int i,const UIStyleInputFields* input) {InitUIStyle(&gUIStyles[i],input);}
 
 int AllocUIStyle(const UIStyleInputFields* input) {
     UIStyleRecordFields* p=gUIStyles;
@@ -229,7 +229,7 @@ void ReleaseUIStyleRecord(int i) {
 
 int fn_8022AA84(int i) {return GetUIStyle(i)->field38;}
 
-f32 fn_8022AAA8(int i,const char* text) {
+f32 GetStyledTextWidth(int i,const char* text) {
     UIStyleRecordFields* s=GetUIStyle(i);
     if(s->resource08) {
         f32 scale=GetStyleTextScale(s);
@@ -422,7 +422,7 @@ int CalculateStyleTextWidth(int style,const char* text) {
     return imageWidth;
 }
 
-int fn_8022B620(int style,const char* text) {
+int CalculateStyleTextHeight(int style,const char* text) {
     UIStyleRecordFields* s=GetUIStyle(style);
     int imageHeight=0;
     if(s->field64_0) imageHeight=GetStampHeight(s->field64_0);
@@ -698,7 +698,7 @@ f32 GetStyleTextScale(UIStyleRecordFields* s) {
     return s->height/(f32)GetGTextFontHeight(s->resource08);
 }
 
-void fn_8022CAA8(UIStyleRecordFields* s,const UIStyleInputFields* input) {
+void InitUIStyle(UIStyleRecordFields* s,const UIStyleInputFields* input) {
     s->active=1;
     s->resource04=0;
     s->resource08=0;

@@ -286,15 +286,15 @@ BindEntry gBindEntries[0x7A] = {
 }
 
 ModuleTag lbl_8055E5C0;
-u8 lbl_8055E5C8;          // keyboard disabled
-BindEntry* lbl_8055E5CC;  // the bindable controls
+u8 gKeyboardBindingsDisabled;          // keyboard disabled
+BindEntry* gBindableControls;  // the bindable controls
 s32 gBindEntryCount;         // how many
-s8 lbl_8055E5D4;          // key codes filled in
+s8 gKeyCodesFilled;          // key codes filled in
 
 static JoyStatus gCurrentPads[4];  // current pads
 static JoyStatus gPreviousPads[4];  // last frame's
 static Mouse gMouse;  // current mouse
-static Mouse lbl_8043537C;  // last frame's
+static Mouse gLastMouseState;  // last frame's
 
 static LocString lbl_80435388("ControlStrings:JoyAXPlus");
 static LocString lbl_80435394("ControlStrings:JoyAYPlus");
@@ -378,7 +378,7 @@ const NamePair* FindInputBindingByName(const char* name) {
 }
 
 void InitializeInputBindings(void) {
-    if (!lbl_8055E5D4) {
+    if (!gKeyCodesFilled) {
         gBindEntries[73].key = fn_802E47F8(0x1E);
         gBindEntries[74].key = fn_802E47F8(0x30);
         gBindEntries[75].key = fn_802E47F8(0x2E);
@@ -417,9 +417,9 @@ void InitializeInputBindings(void) {
         gBindEntries[108].key = fn_802E47F8(0x35);
         gBindEntries[109].key = fn_802E47F8(0xC);
         gBindEntries[110].key = fn_802E47F8(0xD);
-        lbl_8055E5D4 = 1;
+        gKeyCodesFilled = 1;
     }
-    lbl_8055E5CC = gBindEntries;
+    gBindableControls = gBindEntries;
     gBindEntryCount = 0x7A;
 }
 
@@ -467,17 +467,17 @@ void ResetInputBindState(void) {
     for (int i = 0; i < 4; i++) {
         gPreviousPads[i] = gCurrentPads[i];
     }
-    lbl_8043537C = gMouse;
+    gLastMouseState = gMouse;
 }
 
 int FindValidInputBinding(Binding* out) {
     InitializeInputBindings();
     for (int i = 0; i < gBindEntryCount; i++) {
-        if (!lbl_8055E5CC[i].used) {
+        if (!gBindableControls[i].used) {
             Binding b;
             b.pad = 0;
             b.latched = 0;
-            CopyBindingEntry(&b, &lbl_8055E5CC[i]);
+            CopyBindingEntry(&b, &gBindableControls[i]);
             if (b.type != 5 && b.type != 6) {
                 if (fn_801A8EE4(&b)) {
                     if (IsBindingPressed(&b) && !WasBindingPressed(&b)) {
@@ -520,7 +520,7 @@ void GetBindingText(char* out, int len, Binding* b) {
     out[len - 1] = 0;
 }
 
-void fn_801A7F8C(void) { lbl_8055E5C8 = 0; }
+void fn_801A7F8C(void) { gKeyboardBindingsDisabled = 0; }
 
 f32 GetJoystickAxisValue(const Binding* b) {
     if (!ControlExists(b)) {
@@ -634,7 +634,7 @@ f32 GetJoystickAxisValue(const Binding* b) {
         }
         break;
     case 1:
-        if (!lbl_8055E5C8) {
+        if (!gKeyboardBindingsDisabled) {
             return IsKeyDown(b->key) ? 1.0f : 0.0f;
         }
         break;
@@ -651,7 +651,7 @@ f32 GetPrevBindingAxis(const Binding* b) {
     JoyStatus saved = gCurrentPads[pad];
     Mouse m = gMouse;
     gCurrentPads[pad] = gPreviousPads[pad];
-    gMouse = lbl_8043537C;
+    gMouse = gLastMouseState;
     f32 result = GetJoystickAxisValue(b);
     gCurrentPads[pad] = saved;
     gMouse = m;
@@ -667,7 +667,7 @@ int WasBindingPressed(const Binding* b) {
     JoyStatus saved = gCurrentPads[pad];
     Mouse m = gMouse;
     gCurrentPads[pad] = gPreviousPads[pad];
-    gMouse = lbl_8043537C;
+    gMouse = gLastMouseState;
     int result = IsBindingPressed(b);
     gCurrentPads[pad] = saved;
     gMouse = m;
@@ -766,7 +766,7 @@ int fn_801A902C(void*) {
     return 21;
 }
 
-void fn_801A9050(Binding* b, int i) {
+void BindInputByIndex(Binding* b, int i) {
     char unused[32] = {0};
     BindInputToDevice(b, lbl_802F9588[i].name);
 }
@@ -784,8 +784,8 @@ void GetBindingName(char* out, int len, Binding* b) {
 void BindInputToDevice(Binding* b, const char* name) {
     InitializeInputBindings();
     for (int i = 0; i < gBindEntryCount; i++) {
-        if (!strcasecmp(lbl_8055E5CC[i].name, name)) {
-            CopyBindingEntry(b, &lbl_8055E5CC[i]);
+        if (!strcasecmp(gBindableControls[i].name, name)) {
+            CopyBindingEntry(b, &gBindableControls[i]);
             return;
         }
     }
@@ -820,37 +820,37 @@ BindEntry* FindMatchingBindingEntry(Binding* b) {
     InitializeInputBindings();
     int n = gBindEntryCount;
     for (int i = 0; i < n; i++) {
-        BindEntry* e = &lbl_8055E5CC[i];
+        BindEntry* e = &gBindableControls[i];
         if (b->type == e->type) {
             switch (b->type) {
             case 2:
                 if (b->code == e->code) {
-                    return &lbl_8055E5CC[i];
+                    return &gBindableControls[i];
                 }
                 break;
             case 4:
                 if (b->code == e->code) {
-                    return &lbl_8055E5CC[i];
+                    return &gBindableControls[i];
                 }
                 break;
             case 3:
                 if (b->code == e->code) {
-                    return &lbl_8055E5CC[i];
+                    return &gBindableControls[i];
                 }
                 break;
             case 5:
                 if (b->code == e->code) {
-                    return &lbl_8055E5CC[i];
+                    return &gBindableControls[i];
                 }
                 break;
             case 6:
                 if (b->code == e->code) {
-                    return &lbl_8055E5CC[i];
+                    return &gBindableControls[i];
                 }
                 break;
             case 1:
                 if (b->key == (u8)e->code) {
-                    return &lbl_8055E5CC[i];
+                    return &gBindableControls[i];
                 }
                 break;
             }

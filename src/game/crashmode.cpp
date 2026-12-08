@@ -90,8 +90,8 @@ extern CrashMode* gCrashMode;
 extern f32 lbl_8055AE30;
 extern f32 lbl_8055AE34;
 extern f32 lbl_8055AE38;
-extern f32 lbl_8055AE3C;
-extern f32 lbl_8055AE40;
+extern f32 gMinCrashScoreTime;
+extern f32 gCrashRecoveryWindow;
 
 struct CrashState {
     f32 pump;      // offset 0x0
@@ -182,8 +182,8 @@ CrashMode* gCrashMode;
 f32 lbl_8055AE30 = 2.0f;
 f32 lbl_8055AE34 = 1.0f;
 f32 lbl_8055AE38 = 100.0f;
-f32 lbl_8055AE3C = 0.1f;   // minimum time before a crash is scored
-f32 lbl_8055AE40 = 1.5f;   // crash recovery window
+f32 gMinCrashScoreTime = 0.1f;   // minimum time before a crash is scored
+f32 gCrashRecoveryWindow = 1.5f;   // crash recovery window
 
 static inline f32 Max2(f32 a, f32 b) {
     f32 r = a;
@@ -230,7 +230,7 @@ static inline void LayoutBoost(TextElem* out, TextElem* text, f32 k) {
 // Stripped helper (name unproven): retail pools 3.0f FIRST in .sdata2, before this unit's first float user below.
 // A never-called static function is dropped by the compiler but keeps its constant in creation order (FACTS:
 // strings/constants of linker-stripped functions, romfont); HandleWhiteoutEffect and vf14 compute the same window inline.
-static f32 PumpWindow(void) { return lbl_8055AE40 / 3.0f; }
+static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 
 int DrawBoostGauge(int view) {
     ArtElem* fl;
@@ -257,7 +257,7 @@ int DrawBoostGauge(int view) {
     s = &m->cars[car];
     m->layout->Edit();
     fill = Clamp(s->pump, 0.0f, 1.0f);
-    dur = lbl_8055AE40 / fn_80176A2C();
+    dur = gCrashRecoveryWindow / fn_80176A2C();
     fade = dur / 7.0f;
     f32 now = GetWorldTime();
     left = Max(0.0f, dur - (now - s->time));
@@ -305,7 +305,7 @@ int DrawBoostGauge(int view) {
         }
     }
     if (!NearZero(left) && s->boosted) {
-        f32 d = lbl_8055AE40 / fn_80176A2C();
+        f32 d = gCrashRecoveryWindow / fn_80176A2C();
         f32 k = SmoothStepSigned(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
         LayoutBoost(m->layout->Find("boost_out"), m->layout->Find("boost_text"), k);
     }
@@ -355,7 +355,7 @@ void HandleWhiteoutEffect(void) {
     m = gCrashMode;
     car = GetViewCar(0);
     if (GetPhysPlayerCount() == 1 && IsCarRacing(car) && !IsPhysicsPaused() && !IsTutorialDone()) {
-        dur = lbl_8055AE40 / 3.0f;
+        dur = gCrashRecoveryWindow / 3.0f;
         f32 x = 0.1f + (dur - (GetWorldTime() - m->cars[car].time));
         left = 0.0f;
         left = (left > x) ? left : x;
@@ -428,7 +428,7 @@ void CrashMode::vf14(void) {
             f32 spin = PSVECMag((const Vec*)((V3*)&rc->avel));
             f32 speed = PSVECMag((const Vec*)((V3*)&rc->vel));
             s->damage += 0.016683352f * (lbl_8055AE34 * speed + lbl_8055AE38 * spin);
-            if (!IsTutorialCrash() && s->elapsed > lbl_8055AE3C) {
+            if (!IsTutorialCrash() && s->elapsed > gMinCrashScoreTime) {
                 s->score = -1;
                 for (int j = 0; j < count; j++) {
                     if (s->damage > scores[j].thresh) {
@@ -476,7 +476,7 @@ void CrashMode::vf14(void) {
             if (!s->boosted) {
                 s->pump = MaxF(s->pump - 0.016683351f / 1.5f, 0.0f);
             }
-            if (now - s->time > lbl_8055AE40 / 3.0f) {
+            if (now - s->time > gCrashRecoveryWindow / 3.0f) {
                 done = 1;
                 if (s->boosted) {
                     rc->f258C = 4.5f;

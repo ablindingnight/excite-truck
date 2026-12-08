@@ -68,9 +68,9 @@ ModuleTag lbl_8055F838;
 DrawList* gSFLineDrawList;
 s32 gSFLineSquareTexture;
 f32 lbl_8055F848;
-V2 lbl_8055F850;  // line centre
-V2 lbl_8055F858;  // along the track
-V2 lbl_8055F860;  // across the track
+V2 gSFLineCenter;  // line centre
+V2 gSFLineAlong;  // along the track
+V2 gSFLineAcross;  // across the track
 
 extern "C" {
 
@@ -168,11 +168,11 @@ void InitSFLine(void) {
         f32 width = sz * n;
         gSFLineDrawList = CreateRenderFlare(n * 12 / 2);
         lbl_8055F848 = log2(1.0f / 3.0f);
-        GetStartLine(&lbl_8055F850, &lbl_8055F858);
-        lbl_8055F860 = lbl_8055F858;
-        f32 t = lbl_8055F860.x;
-        lbl_8055F860.x = lbl_8055F860.y;
-        lbl_8055F860.y = -t;
+        GetStartLine(&gSFLineCenter, &gSFLineAlong);
+        gSFLineAcross = gSFLineAlong;
+        f32 t = gSFLineAcross.x;
+        gSFLineAcross.x = gSFLineAcross.y;
+        gSFLineAcross.y = -t;
         ResetGroundHint(&h);
         f32 halfScale = 0.5f;
         f32 inner = 0.5f * (0.75f * width);
@@ -183,14 +183,14 @@ void InitSFLine(void) {
             negative = -1.0f;
             for (int j = 0; j < 3; j++) {
                 V2 q;
-                SFCorner(&q, &lbl_8055F850, &lbl_8055F858, &lbl_8055F860, 1.5f * j, 1.5f * i - (width * halfScale));
-                V2C d(q.x - lbl_8055F850.x, q.y - lbl_8055F850.y);
+                SFCorner(&q, &gSFLineCenter, &gSFLineAlong, &gSFLineAcross, 1.5f * j, 1.5f * i - (width * halfScale));
+                V2C d(q.x - gSFLineCenter.x, q.y - gSFLineCenter.y);
                 f32 a = ((f32)sqrt(d.x * d.x + d.y * d.y) - inner) / range;
                 if (one < a) {
                     a = one;
                 }
                 a = a > zero ? a : zero;
-                DrawSFLineSquare(&h, &q, &lbl_8055F858, &lbl_8055F860, 1.5f, one + a * negative, (i + j) & 1);
+                DrawSFLineSquare(&h, &q, &gSFLineAlong, &gSFLineAcross, 1.5f, one + a * negative, (i + j) & 1);
             }
         }
     } else {

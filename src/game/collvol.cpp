@@ -250,7 +250,7 @@ static inline f32 AxisMagnitude(const RVec3* axis) {
     return PSVECMag((const Vec*)axis);
 }
 
-extern "C" void fn_8017AE94(RMtx* out, const RMtx* a, const RMtx* b, f32 t);
+extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t);
 
 void CollVolume::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     RMtx ma;
@@ -263,7 +263,7 @@ void CollVolume::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     vb.Set(DeqBorrowed(b->rot[0], 0.0f, 65535.0f), DeqBorrowed(b->rot[1], 0.0f, 65535.0f), DeqBorrowed(b->rot[2], 0.0f, 65535.0f));
     AxisAngleFirst(&ma.rot.x, &va, AxisMagnitude(&va));
     AxisAngle(&mb.rot.x, &vb, AxisMagnitude(&vb));
-    fn_8017AE94(&mtx, &ma, &mb, t);
+    LerpRMtx(&mtx, &ma, &mb, t);
     Transform();
     *nb = 0x14;
     *na = 0x14;
@@ -391,7 +391,7 @@ void PhobStatic::Init(BodyDesc* d) {
     }
 }
 
-extern "C" void fn_8017AE94(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
+extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
     int i;
     f32* o = &out->rot.x.x;
     const f32* p = &a->rot.x.x;

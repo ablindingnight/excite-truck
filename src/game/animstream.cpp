@@ -70,10 +70,10 @@ void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first
 void ReleaseResource(void* res);
 void* CreateResourceStreamBuf(u32 size);
 void FreeResourceStreamBuf(void* b);
-int fn_8012EDA8(void* b, const char* name, u32 type, u32* version);
+int OpenStreamBuf(void* b, const char* name, u32 type, u32* version);
 s32 fn_8012EE78(void* b);
-void fn_8012EE80(void* b);
-int fn_8012EFB0(void* b, void* dst, u32 n);
+void UpdateStreamBuf(void* b);
+int ReadStreamBuf(void* b, void* dst, u32 n);
 void* GetModelBoneSet(s32 model);
 void fn_801E598C(void* skel);
 s32 GetBoneCount(void* skel);
@@ -90,7 +90,7 @@ void GamePanic(const char* fmt, ...);
 
 ModuleTag lbl_8055EAC0;
 u8 gAnimStreamBufferUsed[8];  // buffer in use
-s32 lbl_8055EAD0;    // load error throttle
+s32 gAnimLoadErrorCount;    // load error throttle
 void* gAnimStreamBuffers[8];
 
 extern "C" {
@@ -122,7 +122,7 @@ void AllocAnimStreamBuffers(void) {
     }
 }
 
-void fn_801E69EC(void) {
+void FreeAnimStreamBuffers(void) {
     for (int i = 0; i < 8; i++) {
         FreeResourceStreamBuf(gAnimStreamBuffers[i]);
     }
@@ -230,7 +230,7 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
             a->res = 0;
             return;
         }
-        if (!fn_8012EDA8(a->buf, r->name, 'Anm0', &ver)) {
+        if (!OpenStreamBuf(a->buf, r->name, 'Anm0', &ver)) {
             GamePanic("anim: can't get nonresident stream %s", r->name);
         }
         if (ver != 2) {
@@ -250,7 +250,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
     f32 time = a->time;
     if (r) {
         if (a->buf) {
-            fn_8012EE80(a->buf);
+            UpdateStreamBuf(a->buf);
         }
         while (a->frame < r->numFrames) {
             AnimKey k;
@@ -258,12 +258,12 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
                 u64 pk;
                 if (a->frame < r->resident) {
                     pk = r->frames[a->frame];
-                } else if (!fn_8012EFB0(a->buf, &pk, 8)) {
-                    if (lbl_8055EAD0 == 0) {
+                } else if (!ReadStreamBuf(a->buf, &pk, 8)) {
+                    if (gAnimLoadErrorCount == 0) {
                         DebugPrint("anim: failed loading frame %d @ 0x%x", a->frame, fn_8012EE78(a->buf));
                     }
-                    if (++lbl_8055EAD0 > 200) {
-                        lbl_8055EAD0 = 0;
+                    if (++gAnimLoadErrorCount > 200) {
+                        gAnimLoadErrorCount = 0;
                     }
                     break;
                 }

@@ -77,7 +77,7 @@ u32 lbl_8055E9B8 = ARGB(0x7F, 0, 0, 0);
 s32 gGarageTweakSelection;      // selected row (-1: restore defaults)
 ILayout* gGarageLayout;  // garage.val
 s32 gGarageTweakCount;      // tweak count
-RaceCarRec* lbl_8055E9C8;  // car the list was built for
+RaceCarRec* gGarageTweakCar;  // car the list was built for
 s32 gTweakInputTime;      // time of the last input
 Tweak gGarageTweaks[32];
 
@@ -108,8 +108,8 @@ void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 m
 
 void CollectCarTweaks(void) {
     RaceCarRec* car = GetLocalRaceCar();
-    if (car != lbl_8055E9C8) {
-        lbl_8055E9C8 = car;
+    if (car != gGarageTweakCar) {
+        gGarageTweakCar = car;
         Collector c;
         gGarageTweakCount = 0;
         AddCarTuningEntries(car, &c);
@@ -121,14 +121,14 @@ void CollectCarTweaks(void) {
     }
 }
 
-void fn_801DDFE8(CarTune* t) {
+void SaveCarTune(CarTune* t) {
     t->saved0 = t->cur0;
     t->saved1 = t->cur1;
 }
 
 void LoadGarageValues(void) {
     gGarageTweakSelection = 0;
-    lbl_8055E9C8 = 0;
+    gGarageTweakCar = 0;
     gGarageTweakCount = 0;
     gGarageLayout = LoadOverlayLayout("garage.val");
     gTweakInputTime = GetMilliseconds();
@@ -223,7 +223,7 @@ int HandleGarageInput(int key) {
             } else {
                 *t->value = MaxF(t->min, *t->value - t->step);
             }
-            fn_801DDFE8(fn_801DDEAC());
+            SaveCarTune(fn_801DDEAC());
             ApplyCarSetup(car);
         }
         break;

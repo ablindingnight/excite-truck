@@ -265,7 +265,7 @@ u32 gDashBevelDark = ARGB(100, 0, 0, 0);
 u32 lbl_8055D48C = ARGB(0xFF, 0xA6, 0xB3, 0xB3);
 
 s32 gDashTextHeight = -1;  // text line height
-s32 lbl_80558A94 = -1;  // help arrow model
+s32 gHelpArrowModel = -1;  // help arrow model
 s32 gLastCountdownNumber = -1;  // last countdown number
 const char* lbl_80558A9C = "center_rows.art";
 const char* lbl_80558AA0 = "centerrows2.art";
@@ -283,8 +283,8 @@ BoxInfo lbl_80351738;
 int gDashTextFont;  // font
 int gDashDigitFont;  // digit font
 int gDashBigTextFont;  // big text font
-f32 lbl_8055D49C;  // digit width
-s32 lbl_8055D4A0;  // number of views
+f32 gDashDigitWidth;  // digit width
+s32 gDashViewCount;  // number of views
 u8 lbl_8055D4A4;
 s32 gQueuedRectangleCount;  // queued rects
 DashSoundPlayer* gDashSoundPlayerPtr;
@@ -298,7 +298,7 @@ int gDashFont2;
 gArtSet* gReplayButtonArt;
 gArtSet* gDashUIElemsArt;
 gArtSet* gNiceBoxArt;
-f32 lbl_8055D4D8;  // centre text wrap width
+f32 gDashCenterWrapWidth;  // centre text wrap width
 
 
 static inline DashRow* AddRow(DashRowList* list) { return &list->rows[list->count++]; }
@@ -648,7 +648,7 @@ void DrawCenterTextRows(int player) {
 void LoadDashFonts(const char* font) {
     gDashTextFont = LoadTextFont(font);
     gDashTextHeight = 0.73333335f * GetGTextFontHeight(gDashTextFont);
-    lbl_8055D49C = GetMaxDigitWidth();
+    gDashDigitWidth = GetMaxDigitWidth();
     gDashBigTextFont = gTextGetFont("bigtext.gtx");
 }
 
@@ -658,11 +658,11 @@ void FreeDashText(void) {
     gDashTextFont = 0;
 }
 
-void LoadDashArrowModel(const char* name) { lbl_80558A94 = mrModelLoad(name, 0, 0); }
+void LoadDashArrowModel(const char* name) { gHelpArrowModel = mrModelLoad(name, 0, 0); }
 
 void fn_8000F1B4(void) {
-    mrModelUnload(lbl_80558A94);
-    lbl_80558A94 = -1;
+    mrModelUnload(gHelpArrowModel);
+    gHelpArrowModel = -1;
 }
 
 void LoadStartSounds(const char* name) {
@@ -826,7 +826,7 @@ void LoadDashboardAssets(void) {
     } else {
         lbl_80351738.Init(lbl_80558A9C, 23.0f);
     }
-    lbl_8055D4D8 = n > 2 ? 128.0f : 240.0f;
+    gDashCenterWrapWidth = n > 2 ? 128.0f : 240.0f;
     if (n == 1) {
         gDashRowTypes[0].part = 0;
         gDashRowTypes[0].part2 = 4;
@@ -1078,12 +1078,12 @@ void DrawSpriteWithSize(gArtSet* art, int part, f32 x, f32 y, f32 w, f32 h) {
 }
 
 void ClearDashLeftRows(void);
-void fn_80010F08(void);
+void ClearDashRightRows(void);
 void ResetCounters(void);
 
 void ClearDashRows(void) {
     ClearDashLeftRows();
-    fn_80010F08();
+    ClearDashRightRows();
     ResetCounters();
 }
 
@@ -1092,7 +1092,7 @@ void ClearDashLeftRows(void) {
     gDashLeftRows.wide = 0;
 }
 
-void fn_80010F08(void) {
+void ClearDashRightRows(void) {
     gDashRightRows.count = 0;
     gDashRightRows.wide = 0;
 }
@@ -1117,7 +1117,7 @@ void WrapAndAddTextRows(const char* text, int type) {
     char buf[0x200];
     int n;
     DashRow* row;
-    f32 wrap = lbl_8055D4D8;
+    f32 wrap = gDashCenterWrapWidth;
     f32 scale = GetCenterItemScale(type);
     if (CalculateDashTextWidth(text, scale) > wrap) {
         while (*text) {
@@ -1317,7 +1317,7 @@ void SetScreenViewports(int n) {
     f32 t;
     int rows;
 
-    lbl_8055D4A0 = n;
+    gDashViewCount = n;
     CalculateScreenMargins(&top, &bottom, &left, &right);
     l = left;
     r = right;
@@ -1374,7 +1374,7 @@ void SetScreenViewports(int n) {
         lbl_80350EB0.left = -160.0f + l;
         lbl_80350EB0.right = 160.0f - r;
     }
-    int cnt = lbl_8055D4A0;
+    int cnt = gDashViewCount;
     rows = ((cnt > 1) + 1) * 2;
     int cols = ((cnt > 2) + 1) * 2;
     for (int i = 0; i < cnt; i++) {

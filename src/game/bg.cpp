@@ -72,7 +72,7 @@ u32 GetMilliseconds(void);
 
 ModuleTag lbl_8055DF68;
 BgTasks gBackgroundTasks;
-s32 lbl_8055DF70;  // last run time
+s32 gBgLastRunTime;  // last run time
 
 extern "C" {
 
@@ -95,7 +95,7 @@ void UpdateBackgroundTasks(u32 time) {
             i++;
         }
     }
-    lbl_8055DF70 = time;
+    gBgLastRunTime = time;
 }
 
 void fn_80127C8C(void) {}
@@ -142,7 +142,7 @@ void fn_80127F70(void) { UpdateBackgroundTasks(GetMilliseconds()); }
 
 void UpdateBackgroundTasksIfDue(void) {
     s32 now = GetMilliseconds();
-    if (now - lbl_8055DF70 > 16) {
+    if (now - gBgLastRunTime > 16) {
         UpdateBackgroundTasks(now);
     }
 }

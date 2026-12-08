@@ -84,12 +84,12 @@ void LayoutToScreenPos(f32* out_x, f32* out_y, f32 x, f32 y, int mode);
 int GetNamedCameraPose(const char* name, RMtx* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
 f32 GetGroundHeightNoHint(f32 x, f32 z);
-void fn_8026A2CC(RMtx* cam, int unk, f32 fov);
+void SetSavedCameraPose(RMtx* cam, int unk, f32 fov);
 }  // extern "C"
 void SetRacingCamera(long, int);
 extern "C" {
 }  // extern "C"
-void fn_8000B3DC(unsigned char);
+void EnterVolumeDash(unsigned char);
 extern "C" {
 int GetWorldFadeAlpha(void);
 int GetLastKeyChannel(void);
@@ -154,19 +154,19 @@ RaceGoals gLoadingRaceGoals;
 s32 gLoadingState;  // 1 while loading, 2 when done
 s32 gTipCamCount;  // tip cameras
 s32 gCurrentTipCam;  // current tip camera
-u32 lbl_8055D638;  // tip camera start time
+u32 gTipCameraStartTime;  // tip camera start time
 u32 gLoadingStartTime;  // loading start time
-u32 lbl_8055D640;  // skip time
+u32 gLoadingSkipTime;  // skip time
 bool gLoadingActive;  // active
 bool gLoadingSkipping;  // skipping
 u8 gLoadingTutorial;    // tutorial
-bool lbl_8055D647;  // show tip
+bool gShowLoadingTip;  // show tip
 bool gLoadingFadingOut;  // fading out
 void* gLoadingFont;  // uifnt_o.gtx
 void* gLoadingDigitFont;  // digiface.gtx
 gArtSet* gLoadingBackArt;  // loadback.img
 gArtSet* gLoadingTipsBoxArt;  // tips_box.art
-const char* lbl_8055D65C;  // tip text
+const char* gLoadingTipText;  // tip text
 const char* gLoadingTitle;  // title
 const char* gLoadingSubtitle;  // subtitle
 s32 gLoadingEvent;  // event
@@ -206,13 +206,13 @@ void LoadingShutdown(void) {
 
 void LoadingSkip(void) {
     gLoadingSkipping = 1;
-    lbl_8055D640 = GetMilliseconds();
+    gLoadingSkipTime = GetMilliseconds();
     RestartPhysics();
 }
 
 void LoadingResetTimers(void) {
-    lbl_8055D638 = gLoadingStartTime = GetMilliseconds();
-    lbl_8055D640 = 0;
+    gTipCameraStartTime = gLoadingStartTime = GetMilliseconds();
+    gLoadingSkipTime = 0;
     gLoadingActive = 1;
     gLoadingSkipping = 0;
 }
@@ -265,7 +265,7 @@ void OrthonormalizeFrame(RMtx* f) {
 }
 
 void LoadingExit(void) {
-    fn_8000B3DC(0);
+    EnterVolumeDash(0);
 }
 
 int GetLoadingFade(void) {
@@ -382,11 +382,11 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
     fov = 1.5707964f;
     if (gTipCamCount > 0) {
         TipCam* tc = &gTipCams[gCurrentTipCam];
-        f32 s = 0.001f * (s32)(GetMilliseconds() - lbl_8055D638);
+        f32 s = 0.001f * (s32)(GetMilliseconds() - gTipCameraStartTime);
 
         if (s > tc->duration) {
             gCurrentTipCam = (gCurrentTipCam + 1) % gTipCamCount;
-            lbl_8055D638 = GetMilliseconds();
+            gTipCameraStartTime = GetMilliseconds();
         }
         s = LinStep(s, 0.0f, tc->duration, 0.0f, 1.0f);
         if (tc->hermite) {
@@ -405,7 +405,7 @@ void LoadingUpdate(void) {
         GetMilliseconds();
     }
     if (gLoadingActive && gLoadingSkipping) {
-        if (GetWorldFadeAlpha() > 0xF0 || (s32)(GetMilliseconds() - lbl_8055D640) > 1200) {
+        if (GetWorldFadeAlpha() > 0xF0 || (s32)(GetMilliseconds() - gLoadingSkipTime) > 1200) {
             gLoadingSkipping = 0;
             gLoadingActive = 0;
         }
@@ -415,7 +415,7 @@ void LoadingUpdate(void) {
         f32 fov;
 
         GetTipsCamera(&cam, &fov);
-        fn_8026A2CC(&cam, 0, fov);
+        SetSavedCameraPose(&cam, 0, fov);
         SetRacingCamera(0x15, -1);
     }
 }
@@ -484,8 +484,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
     LayoutToScreenPos(&sub_x, &sub_y, 65.0f, 84.0f, 2);
     DrawColoredText(gLoadingTitle, gLoadingFont, title_x, title_y, color, 9, 1.1733334f, 0.0f, 1.0f);
     DrawColoredText(gLoadingSubtitle, gLoadingFont, sub_x, sub_y, color, 9, 0.88000005f, 0.0f, 1.0f);
-    show_goals = !lbl_8055D647;
-    if (!gLoadingTutorial && lbl_8055D647) {
+    show_goals = !gShowLoadingTip;
+    if (!gLoadingTutorial && gShowLoadingTip) {
         f32 eased = SCurve(t);
         f32 panelSlide = gScreenWidth * (4.0f * eased);
         f32 box_h = 140.0f;
@@ -495,7 +495,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
 
         static LocString s_title("Tips:TITLE");
         CalculateTextWidth(gLoadingFont, s_title.Get(), 1.0f);
-        DrawWrappedText(lbl_8055D65C, gLoadingFont, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f, 0.51333332f,
+        DrawWrappedText(gLoadingTipText, gLoadingFont, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f, 0.51333332f,
                     0.0f, 1.0f);
     }
     if (!gLoadingTutorial && show_goals && GetNumPlayers() == 1) {
@@ -635,7 +635,7 @@ int LoadingHandleKey(int key) {
     return 0;
 }
 
-s32 lbl_80558DA4 = -1;  // last tip shown
+s32 gLastLoadingTip = -1;  // last tip shown
 
 void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
     static char s_key[0x40];
@@ -657,7 +657,7 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
     s32 id = info->id;
     gLoadingDifficulty = difficulty;
     gLoadingEvent = id;
-    lbl_8055D647 = type != 0x180302;
+    gShowLoadingTip = type != 0x180302;
     ev = GetEvent(gLoadingEvent);
     GetTrack(ev->track);
     gLoadingRaceGoals.laps = ev->laps;
@@ -684,13 +684,13 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
     }
     for (tries = 0; tries < 10; tries++) {
         tip = RandomInt(1, count);
-        if (tip != lbl_80558DA4) {
+        if (tip != gLastLoadingTip) {
             break;
         }
     }
-    lbl_80558DA4 = tip;
+    gLastLoadingTip = tip;
     GetTipKey(tip, type, s_key, sizeof(s_key));
-    lbl_8055D65C = GetLocalizedString(s_key);
+    gLoadingTipText = GetLocalizedString(s_key);
 }
 
 void LoadingStop3(void) {

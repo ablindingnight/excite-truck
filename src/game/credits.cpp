@@ -52,9 +52,9 @@ int fn_802645C0(void);
 f32 fn_80264588(void);
 void fn_802645EC(void);
 void fn_802658FC(void);
-void fn_80265904(int which, f32* out, f32 t);
+void CreditsFadeInTick(int which, f32* out, f32 t);
 void fn_80265A28(void);
-void fn_80265A34(int which, f32* out, f32 t);
+void CreditsFadeOutTick(int which, f32* out, f32 t);
 int fn_80265B5C(void);
 
 // Physical views, not claims about original class or field names.
@@ -95,14 +95,14 @@ u8 lbl_8055F450;
 void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
 extern "C++" void operator delete[](void* p);
 int strcasecmp(const char*,const char*);
-void fn_802640C4(CreditItemFields*,ValueNode*);
+void ParseCreditItem(CreditItemFields*,ValueNode*);
 void fn_80236910(const char*);
 }
 extern "C" {
 int ShowCreditsPage(ValueNode* node);
 
 void GamePanic(const char*,...);
-void fn_802640C4(CreditItemFields* self,ValueNode* node);
+void ParseCreditItem(CreditItemFields* self,ValueNode* node);
 
 extern "C" const char lbl_8055BAC0[1],lbl_8055BAB8[1];
 struct CreditTextDescFields {
@@ -312,7 +312,7 @@ extern "C" {
 void CalculateTextBounds(void*,const char*,f32,f32,f32*,f32*,f32*,f32*);
 u32 fn_8022AA84(void*);
 void DrawStyledLabel(void*,f32,f32,f32,f32,f32,f32,const char*,int,int);
-void fn_80264A5C(f32,f32);
+void SpawnCreditsFire(f32,f32);
 
 void CalculateScreenPosition(f32*,f32*,int,int);
 f32 GetRandomFloatInRange(int,f32,f32);
@@ -337,7 +337,7 @@ inline void CreditFontGroupFields::Spawn(const ValPoint& position) {CreditFontGr
     }
 }
 extern "C" {
-void fn_80264A5C(f32 x,f32 y);
+void SpawnCreditsFire(f32 x,f32 y);
 
 
 const char* gCreditsMovie="credits.bik";
@@ -374,7 +374,7 @@ extern "C" void fn_80264098(CreditItemFields* self, int kind) { self->type = kin
 
 CreditItemFields::CreditItemFields(void) : MenuItem("", 123, 0, 0, 0) {}
 
-extern "C" void fn_802640C4(CreditItemFields* self,ValueNode* node) {
+extern "C" void ParseCreditItem(CreditItemFields* self,ValueNode* node) {
     const char* type=node->GetValue("type");
     if(!strcasecmp(type,"string")) {
         self->name=node->GetValue("name");
@@ -463,7 +463,7 @@ CreditBackgroundFields::~CreditBackgroundFields(){lbl_8055F448=0;}
 
 extern "C" void* fn_80264A54(void) { return lbl_8055F448; }
 
-extern "C" void fn_80264A5C(f32 x,f32 y) {
+extern "C" void SpawnCreditsFire(f32 x,f32 y) {
     if((f32)__fabs((f64)GetUIFrameTime())<=__float_epsilon[0])return;
     f32 screenX,screenY;
     CalculateScreenPosition(&screenX,&screenY,(int)x,(int)y);
@@ -520,7 +520,7 @@ void CreditsFireText::Draw(void) {
         if(!complete) {
             f32 fraction=progress-(f32)cutoff;
             f32 caret=(f32)(int)(10.0f*fraction)+(full.left+partial.right-partial.left);
-            fn_80264A5C(caret,(full.bottom+full.top)/2.0f);
+            SpawnCreditsFire(caret,(full.bottom+full.top)/2.0f);
         }
     }
 }
@@ -571,7 +571,7 @@ int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditIt
     index=0;
     int secondIndex=0;
     while((child=node->GetChildAt(secondIndex))!=0) {
-        if(!strcasecmp(child->GetName(),"item"))fn_802640C4(&items[index++],child);
+        if(!strcasecmp(child->GetName(),"item"))ParseCreditItem(&items[index++],child);
         secondIndex++;
     }
     fn_802643B8(&items[index++]);
@@ -591,7 +591,7 @@ int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditIt
 
 extern "C" void fn_802658FC(void) { StartSpecialUiAnime("fade_in"); }
 
-extern "C" void fn_80265904(int which, f32* out, f32 t) {
+extern "C" void CreditsFadeInTick(int which, f32* out, f32 t) {
     fn_80236914(which, out, t);
     if (GetSpecialUiAnimeState("fade_in") == 2) { fn_80216CA8(); SetWidgetWindowResult(0); }
 }
@@ -599,7 +599,7 @@ extern "C" void fn_80265904(int which, f32* out, f32 t) {
 extern "C" void FadeInCredits(void) {
     MenuItem items[]={
       MenuItem(lbl_8055BAC0,8,(void*)fn_802658FC,0,0),
-      MenuItem(lbl_8055BAB8,8,(void*)fn_80265904,2,0),
+      MenuItem(lbl_8055BAB8,8,(void*)CreditsFadeInTick,2,0),
       creditsStatic123
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
@@ -608,7 +608,7 @@ extern "C" void FadeInCredits(void) {
 
 extern "C" void fn_80265A28(void) { StartSpecialUiAnime("fade_out"); }
 
-extern "C" void fn_80265A34(int which, f32* out, f32 t) {
+extern "C" void CreditsFadeOutTick(int which, f32* out, f32 t) {
     fn_80236914(which, out, t);
     if (GetSpecialUiAnimeState("fade_out") == 2) { fn_80216CA8(); SetWidgetWindowResult(0); }
 }
@@ -616,7 +616,7 @@ extern "C" void fn_80265A34(int which, f32* out, f32 t) {
 extern "C" void FadeOutCredits(void) {
     MenuItem items[]={
       MenuItem(lbl_8055BAC0,8,(void*)fn_80265A28,0,0),
-      MenuItem(lbl_8055BAB8,8,(void*)fn_80265A34,2,0),
+      MenuItem(lbl_8055BAB8,8,(void*)CreditsFadeOutTick,2,0),
       creditsStatic123
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;

@@ -46,7 +46,7 @@ u8 gHasTrackResource;               // resource track used
 u8 gHasTrackWeather;               // weather track used
 EventInfo* gRaceEventInfo;
 
-void fn_80009DC8(RaceSetup* rs) {
+void FillCarDefs(RaceSetup* rs) {
     CarDef* s;
     CarDef tmp;
     int i;
@@ -102,7 +102,7 @@ void fn_8000A644(RaceSetup* rs, DAVMap* __restrict map) {
         s->driver = map->drivers[i];
         s->vehicle = map->vehicles[i];
     }
-    fn_80009DC8(rs);
+    FillCarDefs(rs);
 }
 
 void ForCarResource(void (*fn)(const char* name), const char* car) {
@@ -181,7 +181,7 @@ void PreloadTrack(RaceSetup* rs) {
     LoadTimerProgress();
 }
 
-void fn_8000AA38(RaceSetup* rs) {
+void UnloadTrackData(RaceSetup* rs) {
     UnloadAudioBankQueue(gRaceSpeechBank);
     gRaceSpeechBank = 0;
     fn_80206518();
@@ -210,7 +210,7 @@ void fn_8000AADC(RaceSetup* rs) { QueueTrackResources(); }
 
 void fn_8000AAE0(RaceSetup* rs) { ReleaseTrackResources(); }
 
-void fn_8000AAE4(RaceSetup* rs) {
+void ReleaseCarResources(RaceSetup* rs) {
     for (int i = 0; i < rs->cars.count; i++) {
         ReleaseCarResource(rs->cars.defs[i].vehicleName);
     }
@@ -218,7 +218,7 @@ void fn_8000AAE4(RaceSetup* rs) {
 
 void fn_8000AB44(RaceSetup* rs) { CheckWeatherResource(); }
 
-void fn_8000AB48(RaceSetup* rs, DAVMap* map) {
+void PreloadRace(RaceSetup* rs, DAVMap* map) {
     PreloadTrack(rs);
     fn_8000AADC(rs);
     fn_8000A644(rs, map);
@@ -230,11 +230,11 @@ void fn_8000AB48(RaceSetup* rs, DAVMap* map) {
     fn_802103B8(rs);
 }
 
-void fn_8000ABE0(RaceSetup* rs) {
+void UnloadRace(RaceSetup* rs) {
     ReleaseResourceSet("overlays.res");
-    fn_8000AAE4(rs);
+    ReleaseCarResources(rs);
     fn_8000AAE0(rs);
-    fn_8000AA38(rs);
+    UnloadTrackData(rs);
 }
 
 char* GetTrackResourceFileName(void) { return gRaceTrackResource; }

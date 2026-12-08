@@ -88,12 +88,12 @@ u32 lbl_8055ECF8 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gEnvMapRenderTarget;  // render target
 s32 gCarEnvMapTexture;  // cenvmap.tex / shwenv.tex
 s32 gAmbientMapTexture;  // ambmap.tex
-bool lbl_8055ED08;  // draw this frame
+bool gDrawEnvMapThisFrame;  // draw this frame
 s32 gImapTexture;  // imap.tex (blend target)
-u8 lbl_8055ED10;
+u8 gShowEnvMapPreview;
 s32 lbl_8055ED14;  // mode
 u8 lbl_8055ED18;
-s32 lbl_8055ED1C;  // current object texture
+s32 gEnvMapObjectTexture;  // current object texture
 
 TFixed<EnvTex, 64> gEnvTextures;
 EFrame gEnvMapFrame;
@@ -343,10 +343,10 @@ void DrawEnvironmentRings(EFrame* m) {
 static inline f32 SideLen(f32 x, f32 y) { return sqrt(x * x + y * y); }
 
 void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
-    if (tex != lbl_8055ED1C) {
-        lbl_8055ED1C = tex;
+    if (tex != gEnvMapObjectTexture) {
+        gEnvMapObjectTexture = tex;
         EndTexturedDraw();
-        BeginTexturedDrawWorld(lbl_8055ED1C);
+        BeginTexturedDrawWorld(gEnvMapObjectTexture);
         fn_802D3ECC(lbl_8055ECF0);
     }
     if (BeginStripDraw(n * 8)) {
@@ -397,7 +397,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
 }
 
 void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
-    lbl_8055ED1C = -1;
+    gEnvMapObjectTexture = -1;
     BeginTexturedDrawWorld(-1);
     gEnvMapFrame = *m;
     fn_802BE07C(&cam->pos, DrawEnvMapTreeBatch);
@@ -418,7 +418,7 @@ void DrawEnvironmentRingsAtPosition(const ValVec3* v, const EFrame* cam, EFrame*
 
 void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
     fn_802CB274(gEnvMapRenderTarget);
-    if (lbl_8055ED08) {
+    if (gDrawEnvMapThisFrame) {
         fn_802C9294(gEnvMapRenderTarget, 0);
         EFrame view;
         view.pos.x = 0.0f;
@@ -445,7 +445,7 @@ void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
         }
         fn_802C9294(-1, 0);
     }
-    lbl_8055ED08 = lbl_8055ED08 == 0;
+    gDrawEnvMapThisFrame = gDrawEnvMapThisFrame == 0;
 }
 
 void LoadEnvironmentMaps(int mode) {
@@ -474,7 +474,7 @@ void LoadEnvironmentMaps(int mode) {
     SetTextureName(gCarEnvMapTexture, "bad*name.tex");
     SetTexturePriorities(gEnvMapRenderTarget, 6, 0x50);
     fn_80202BE4();
-    lbl_8055ED08 = 1;
+    gDrawEnvMapThisFrame = 1;
 }
 
 void ForgetEnvMapTexture(s32* tex) {
@@ -515,8 +515,8 @@ void fn_80203EC4(void) {
     }
 }
 
-void fn_80203EF4(void) {
-    if (lbl_8055ED10) {
+void DrawEnvMapDebug(void) {
+    if (gShowEnvMapPreview) {
         DrawEnvMapPreview(gEnvMapRenderTarget);
     }
 }
