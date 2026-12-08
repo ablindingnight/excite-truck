@@ -104,9 +104,9 @@ public:
     virtual void vf14(void);
     virtual void vf28(void);
     virtual ~BoxSphereShape(void);
-    PlainRVec3 halfBox;  // offset 0x54: the box half sizes
-    f32 cache[24];       // offset 0x60
-    f32 fC0;             // offset 0xC0
+    f32 friction;     // offset 0x54: scales the corner friction limit
+    PlainRVec3 half;  // offset 0x58: the box half sizes
+    f32 slip[24];     // offset 0x64: the eight corners' slip, x y z each
 };
 
 // A sphere whose local centre is reset from +0x54 (vtable 0x80333A08). Nothing constructs it in retail.

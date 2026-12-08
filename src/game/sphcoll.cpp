@@ -2369,41 +2369,41 @@ static inline f32 BoxBound(f32 hx, f32 hy, f32 hz) {  /* Helper name unproven */
 BoxSphereShape::BoxSphereShape(const RMtx* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx, f32 hy,
                                f32 hz)
     : SphereShape(o, m, k, skin, 0.5f * BoxBound(hx, hy, hz), *c) {
-    halfBox.x = a;
-    halfBox.y = 0.5f * hx;
-    halfBox.z = 0.5f * hy;
-    cache[0] = 0.5f * hz;
-    cache[1] = 0.0f;
-    cache[2] = 0.0f;
-    cache[3] = 0.0f;
-    cache[4] = 0.0f;
-    cache[5] = 0.0f;
-    cache[6] = 0.0f;
-    cache[7] = 0.0f;
-    cache[8] = 0.0f;
-    cache[9] = 0.0f;
-    cache[10] = 0.0f;
-    cache[11] = 0.0f;
-    cache[12] = 0.0f;
-    cache[13] = 0.0f;
-    cache[14] = 0.0f;
-    cache[15] = 0.0f;
-    cache[16] = 0.0f;
-    cache[17] = 0.0f;
-    cache[18] = 0.0f;
-    cache[19] = 0.0f;
-    cache[20] = 0.0f;
-    cache[21] = 0.0f;
-    cache[22] = 0.0f;
-    cache[23] = 0.0f;
-    fC0 = 0.0f;
+    friction = a;
+    half.x = 0.5f * hx;
+    half.y = 0.5f * hy;
+    half.z = 0.5f * hz;
+    slip[0] = 0.0f;
+    slip[1] = 0.0f;
+    slip[2] = 0.0f;
+    slip[3] = 0.0f;
+    slip[4] = 0.0f;
+    slip[5] = 0.0f;
+    slip[6] = 0.0f;
+    slip[7] = 0.0f;
+    slip[8] = 0.0f;
+    slip[9] = 0.0f;
+    slip[10] = 0.0f;
+    slip[11] = 0.0f;
+    slip[12] = 0.0f;
+    slip[13] = 0.0f;
+    slip[14] = 0.0f;
+    slip[15] = 0.0f;
+    slip[16] = 0.0f;
+    slip[17] = 0.0f;
+    slip[18] = 0.0f;
+    slip[19] = 0.0f;
+    slip[20] = 0.0f;
+    slip[21] = 0.0f;
+    slip[22] = 0.0f;
+    slip[23] = 0.0f;
 }
 
 void BoxSphereShape::vf28(void) {
     u8* p = (u8*)this;
     ((SphereShape*)p)->SphereShape::vf28();
     for (int i = 0; i < 24; i++) {
-        ((SphCache*)p)->v[i] = 0.0f;
+        slip[i] = 0.0f;
     }
 }
 
@@ -2449,7 +2449,7 @@ void BoxSphereShape::vf14(void) {
             this->f50 = pos.y;
         } else {
             this->b4C = 0;
-            const RVec3* h = (const RVec3*)(p + 0x58);
+            const RVec3* h = (const RVec3*)&half;
             RVec3 corners[8] = {
                 RVec3(-h->x, -h->y, -h->z), RVec3(h->x, -h->y, -h->z),
                 RVec3(-h->x, h->y, -h->z),  RVec3(h->x, h->y, -h->z),
@@ -2504,7 +2504,7 @@ void BoxSphereShape::vf14(void) {
                     f.y = f.y + acc[1] * g;
                     f.z = f.z + acc[2] * g;
                     f32 fm = PSVECMag((const Vec*)&f.x);
-                    f32 lim = k * this->halfBox.x;
+                    f32 lim = k * friction;
                     if (fm > lim) {
                         f32 s = lim / fm;
                         f.x *= s;
