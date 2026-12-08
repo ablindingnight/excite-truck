@@ -55,7 +55,7 @@ extern JoinSlot lbl_80498828[2];
 extern s32 lbl_8055F1F4;
 
 ModuleTag lbl_8055F1E8;
-UnkStatic123s lbl_80498810;
+MenuItem lbl_80498810;
 JoinSlot lbl_80498828[2];
 u32 lbl_8055F1F0 = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055F1F4;
@@ -619,12 +619,12 @@ struct RollItem {
         arg0 = a0;
         arg1 = a1;
     }
-    RollItem(const UnkStatic123s& end) {
-        name = (const char*)end.unk0;
-        type = end.unk4;
-        data = (const void*)end.unk8;
-        arg0 = end.unkC;
-        arg1 = end.unk10;
+    RollItem(const MenuItem& end) {
+        name = end.name;
+        type = end.type;
+        data = end.data;
+        arg0 = end.arg0;
+        arg1 = end.arg1;
     }
     const char* name;
     int type;

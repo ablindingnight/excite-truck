@@ -10,7 +10,7 @@
 #include "game/menustate.h"
 
 ModuleTag lbl_8055F238;
-UnkStatic123s lbl_80498890;  // menu end tag
+MenuItem lbl_80498890;  // menu end tag
 u32 lbl_8055F240 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
@@ -544,7 +544,7 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
         MenuItem("#title", m->title, CaptionContext(strlen(m->title))),
         MenuItem("#msg", m->text, CaptionContext(strlen(m->text))),
         MenuItem("progress", 5, &bar, 0, 0),
-        MenuItem(lbl_80498890),
+        lbl_80498890,
     };
     retries = 0;
     MenuDesc desc = {"mc_status.lyt", 0, (int (*)(int*))CheckMemCardRetries, 0, 0};
@@ -587,7 +587,7 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
         MenuItem("#option_3", choices[2].title),
         MenuItem("#option_4", 0, 0, (int)choices[3].text, 0),
         MenuItem("#option_4", choices[3].title),
-        MenuItem(lbl_80498890),
+        lbl_80498890,
     };
     MenuDesc desc = {0, 0, (int (*)(int*))RunMemCardMenuCheck, 0, 0};
     desc.layout = cfg->layout ? cfg->layout : "mc_dialog.lyt";

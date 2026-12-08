@@ -83,7 +83,7 @@ extern "C" s32 lbl_8055BEA8;
 extern "C" s32 lbl_8055BEC0;
 
 ModuleTag lbl_8055F250;
-UnkStatic123 lbl_804988F0;  // this unit's end-of-menu tag
+MenuItem lbl_804988F0;  // this unit's end-of-menu tag
 u32 lbl_8055F258 = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055F25C;
 u8 gCareerModeActive;  // career mode active
@@ -137,7 +137,7 @@ int DisplayControllerTypeWarning(int) {
                 MenuItem(0, 5, &w, 0, 0),
                 MenuItem("title", GetLocalizedString("WARN:CAUTION_TITLE")),
                 MenuItem("message", GetLocalizedString("WARN:BAD_CONTROLLER_TYPE_MSG")),
-                MenuItem(lbl_804988F0),
+                lbl_804988F0,
             };
             MenuDesc desc = {"pop_warn.lyt", 0, 0, 0, 0};
             desc.items = items;
@@ -199,7 +199,7 @@ static inline void ShowKioskMenu(MenuArt& logo) {
         MenuItem(logoName, 5, &logo, 0, 0),
         KioskVersionItem(),
         MenuItem(13, -2, DisplayControllerTypeWarning),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))BlinkKioskGroup, 0, 0};
     desc.items = items;
@@ -262,7 +262,7 @@ void ShowBootLogoLayout(const char* lyt) {
     MenuTimer t(2500, 1);
     MenuItem items[] = {
         MenuItem(0, 5, &t, 0, 0),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     MenuDesc desc = {lyt, 0, 0, 0, 0};
     desc.items = items;
@@ -287,7 +287,7 @@ void ShowWiiStrap(void) {
     StrapScreen s;
     MenuItem items[] = {
         MenuItem(0, 5, &s, 0, 0),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     MenuDesc desc;
     desc.layout = "WiiStrap.lyt";
@@ -398,7 +398,7 @@ int HandleE3TrackSelection(void) {
         MenuItem items[] = {
             MenuItem(0, 5, &t, 0, 0),
             MenuItem(0, 5, &w, 0, 0),
-            MenuItem(lbl_804988F0),
+            lbl_804988F0,
         };
         MenuDesc desc = {"e3_track.lyt", 0, 0, 0, 0};
         desc.items = items;
@@ -675,7 +675,7 @@ int ShowTechDemo(void) {
     MenuItem items[] = {
         MenuItem("invalid1", 0, 0, 1, 0),
         MenuItem("invalid2", 0, 0, 2, 0),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     desc.items = items;
     desc.poll = 0;
@@ -695,7 +695,7 @@ int ShowMultiMenu(void) {
     }
     MenuItem items[] = {
         MenuItem("multi", 0, 0, 8, 0),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     MenuDesc desc;  // filled field by field: retail keeps no .rodata initializer for this stripped menu
     desc.layout = "main_2.lyt";
@@ -798,7 +798,7 @@ int DrawCareerDifficultyMenu(void) {
         MenuItem("career_1", 0, 0, 4, 0),
         MenuItem("career_2", 0, 0, 5, 0),
         MenuItem(27, -1),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     MenuDesc desc = {"excite_diff.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -843,7 +843,7 @@ int CreateChallengeMenu(void) {
         MenuItem("challenge_0", 0, 0, 6, 0),
         MenuItem("challenge_1", 0, 0, 7, 0),
         MenuItem(27, -1),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     MenuDesc desc = {"chaldiff.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -944,7 +944,7 @@ int CalculateMenuOptions(void) {
         MenuItem("save", 0, 0, 10, 0),
         MenuItem("action", 0, 0, 11, 0),
         MenuItem("records", 0, 0, 16, 0),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     for (;;) {
         int r;
@@ -1064,7 +1064,7 @@ void DisplayThankYouScreen(void) {
         MenuItem(fn_80248398),
         MenuItem("logo_mover", 5, &logo, 0, 0),
         MenuItem(0, 5, &t, 0, 0),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     lbl_8055F274 = GetMilliseconds();
     lbl_8055F278 = (u8*)&logo;
@@ -1101,7 +1101,7 @@ int ShowKioskMenuScreen(void) {
     MenuTimer t(30000, 1);
     MenuItem items[] = {
         MenuItem(0, 5, &t, 0, 0),
-        MenuItem(lbl_804988F0),
+        lbl_804988F0,
     };
     MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))CheckKioskKeys, 0, 0};
     desc.items = items;

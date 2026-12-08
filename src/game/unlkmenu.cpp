@@ -122,7 +122,7 @@ public:
 }  // namespace
 
 ModuleTag lbl_8055F228;
-static UnkStatic123 lbl_80498878;
+static MenuItem lbl_80498878;
 u32 lbl_8055F230 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" int fn_8024497C(int) {
@@ -145,7 +145,7 @@ extern "C" void ShowUnlockMenu(void) {
         MenuItem("unlockable_list", 5, &list, 0, 0),
         MenuItem(27, -1, fn_8024497C),
         MenuItem(fn_80236914),
-        MenuItem(lbl_80498878),
+        lbl_80498878,
     };
     MenuDesc desc = {"unlock.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);

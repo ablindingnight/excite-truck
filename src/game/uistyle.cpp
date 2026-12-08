@@ -1,6 +1,7 @@
 // Unified research draft. Four bodies remain provisional; no Matching promotion.
 // Partial UIStyle research source. No unit registration or promotion claim.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/gart.h"
 #include "game/uistyle.h"
 #include "game/gtext.h"
@@ -81,7 +82,7 @@ void CalculateScreenPosition(f32*,f32*,int,int);
 
 
 extern ModuleTag lbl_8055EFC0;
-extern UnkStatic123s lbl_80490950;
+extern MenuItem lbl_80490950;
 extern u32 lbl_8055EFC8;
 
 
@@ -812,7 +813,7 @@ extern "C" {
 
 extern UIStyleNameFields gUIStyleNames[27];
 ModuleTag lbl_8055EFC0;
-UnkStatic123s lbl_80490950;
+MenuItem lbl_80490950;
 UIStyleRecordFields gUIStyles[256];
 UIStyleRecordFields gDefaultUIStyle;
 u32 lbl_8055EFC8 = ARGB(0x7F, 0, 0, 0);

@@ -4,6 +4,7 @@
 // moves), widget groups that fade or disable together, and drawing the widgets with their styles.
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/menu.h"
 
 extern "C" {
 char* strstr(const char* s, const char* t);
@@ -105,7 +106,7 @@ void PlayUISound(int sound);
 }
 
 ModuleTag lbl_8055EFA0;
-static UnkStatic123 lbl_80490908;
+static MenuItem lbl_80490908;
 u32 lbl_8055EFA8 = ARGB(0x7F, 0, 0, 0);
 u8 gKeySoundSuppressed;  // keys muted
 

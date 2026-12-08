@@ -13,7 +13,7 @@ typedef intptr_t MenuArg;
 #endif
 
 // Menu records handed to UIDoMappedDialog: five words per item, ended by an item whose type is
-// 0x7B (MenuItem(void); some units still spell theirs UnkStatic123).
+// 0x7B (MenuItem(void)).
 #include "game/captionctx.h"
 
 // The empty names of key and callback items. Probably "" in their constructors below: the linker keeps one copy of each
@@ -112,6 +112,14 @@ struct MenuItem {
         arg0 = 0;
         arg1 = 0;
     }
+    // A button (type 0): runs the callback with its argument and, without one, returns the argument.
+    MenuItem(const char* n, int (*f)(int), int arg) {
+        type = 0;
+        name = n;
+        data = (const void*)f;
+        arg0 = arg;
+        arg1 = 0;
+    }
     // The end of a list.
     MenuItem(void) {
         type = 123;
@@ -119,20 +127,6 @@ struct MenuItem {
         data = 0;
         arg0 = 0;
         arg1 = 0;
-    }
-    MenuItem(const UnkStatic123& end) {
-        name = (const char*)end.unk0;
-        type = end.unk4;
-        data = (const void*)end.unk8;
-        arg0 = end.unkC;
-        arg1 = end.unk10;
-    }
-    MenuItem(const UnkStatic123s& end) {
-        name = (const char*)end.unk0;
-        type = end.unk4;
-        data = (const void*)end.unk8;
-        arg0 = end.unkC;
-        arg1 = end.unk10;
     }
     const char* name;  // offset 0x0
     int type;          // offset 0x4

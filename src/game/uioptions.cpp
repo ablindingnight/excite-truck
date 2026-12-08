@@ -495,7 +495,7 @@ void DrawOptionsScreen(void) {
             MenuItem("credits", 0, 0, 16, 0),
             MenuItem("aspectratio", 0, 0, 4, 0),
             MenuItem("audioquality", 0, 0, 5, 0),
-            MenuItem("erasedata", 0, (void*)ConfirmEraseBody, 6, 0),
+            MenuItem("erasedata", ConfirmEraseBody, 6),
             MenuItem("units", 0, 0, 12, 0),
             MenuItem("stats", 0, 0, 13, 0),
             MenuItem(fn_80236914),

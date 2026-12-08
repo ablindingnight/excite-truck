@@ -2,6 +2,7 @@
 // each in a fixed list of 32 entries looked up by case-insensitive name, with drawing at an anchored
 // position, text style setup and sound playback. Names are guesses apart from the tags.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/gart.h"
 #include "game/sound.h"
 #include "game/arrayref.h"
@@ -120,7 +121,7 @@ public:
 };
 
 ModuleTag lbl_8055F378;
-static UnkStatic123 lbl_80498E80;
+static MenuItem lbl_80498E80;
 u32 lbl_8055F380 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" UIObjectsImpl* CreateUIObjects(void) { return new ("UIObjects_impl") UIObjectsImpl; }

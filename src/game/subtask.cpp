@@ -1,6 +1,7 @@
 // Sub-task manager stub (0x8013C9F4-0x8013CAD8): factory for the default ("csubtasktmgr") manager,
 // whose virtual methods all do nothing. Names are guesses apart from the allocation tag.
 #include "game/common.h"
+#include "game/menu.h"
 
 void* operator new(size_t size, const char* tag);
 
@@ -20,7 +21,7 @@ public:
 ModuleTag lbl_8055E190;
 
 extern const u32 lbl_8055E198 = ARGB(0xFF, 0xFF, 0, 0);
-static UnkStatic123 lbl_8042FB10;
+static MenuItem lbl_8042FB10;
 u32 lbl_8055E19C = ARGB(0x7F, 0, 0, 0);
 extern const u32 lbl_8055E1A0 = ARGB(0xFF, 0xFF, 0, 0);
 

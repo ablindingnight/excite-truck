@@ -5,6 +5,7 @@
 // C++ (it has a static initializer and calls through vtables); the fn_ functions keep C linkage.
 
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/ilayout.h"
@@ -447,7 +448,7 @@ char IsVolumeDashOpen(void) {
 }  // extern "C"
 
 ModuleTag lbl_8055EE68;
-UnkStatic123s lbl_80489C70;
+MenuItem lbl_80489C70;
 u32 lbl_8055EE70 = ARGB(0x7F, 0, 0, 0);
 int gVolumeDashHandle;
 int gVolumeDashSelection;

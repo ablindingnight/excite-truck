@@ -17,7 +17,7 @@ void operator delete(void* p);
 
 
 ModuleTag lbl_8055F3C8;
-UnkStatic123s lbl_80498EE8;
+MenuItem lbl_80498EE8;
 u32 lbl_8055F3D0 = ARGB(0x7F, 0, 0, 0);
 
 // A cup of a car choice.
@@ -276,7 +276,7 @@ void InitializeCarSelectionScreen(void) {
         MenuItem(0x125, 0, fn_8025ECBC),
         MenuItem(0x127, 0, AdvanceToNextUnlockedVehicle),
         MenuItem(0x1B, -1),
-        MenuItem(lbl_80498EE8),
+        lbl_80498EE8,
     };
     MenuDesc desc = {"times.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);

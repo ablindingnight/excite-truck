@@ -4,6 +4,7 @@
 // packer and the sound stop helper. Names are guesses.
 #include <math.h>
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/mtx33.h"
 #include "game/rvec.h"
 #include "game/sound.h"
@@ -14,7 +15,7 @@
 
 ModuleTag lbl_8055E1D0;
 extern const u32 lbl_8055E1D8 = ARGB(0xFF, 0xFF, 0, 0);
-static UnkStatic123 lbl_8042FB88;
+static MenuItem lbl_8042FB88;
 extern const u32 lbl_8055E1DC = ARGB(0x7F, 0, 0, 0);
 
 // These shared helpers keep retail weak binding through DECL_WEAK.

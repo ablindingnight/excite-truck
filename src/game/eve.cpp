@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/event.h"
 #include "game/strcopy.h"
 
@@ -110,7 +111,7 @@ ValueNode* gVideotestVehicleMap;   // videotest_e3_vehicle_map
 s32 gMakeYourOwnTrackCount;          // make-your-own tracks
 s32 lbl_8055D51C;
 
-UnkStatic123s lbl_80351828;
+MenuItem lbl_80351828;
 ValFiles gEveTables;
 Track gTrackTable[MAX_TRACKS];
 Event gEventTable[MAX_EVENTS];

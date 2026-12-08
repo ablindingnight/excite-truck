@@ -4,6 +4,7 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
   
 #include "game/gart.h"
+#include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/strcopy.h"
 // Fixed list with its storage inline: two instances, each its own class (their weak dtors are distinct).
@@ -1034,19 +1035,8 @@ extern int fn_8002B1D8(const char *, const char *, int);
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
 }  // extern "C"
 // ModuleTag comes from game/common.h (via game/ilayout.h).
-class UnkStatic123x {  // 0x18 bytes; common.h's UnkStatic123s is 0x14
-public:
-    UnkStatic123x(void) {
-        unk4 = 123;
-        unk0 = 0;
-        unk8 = 0;
-        unkC = 0;
-        unk10 = 0;
-    }
-    unsigned long unk0, unk4, unk8, unkC, unk10, unk14;
-};
 ModuleTag lbl_8055EEB0;
-UnkStatic123x lbl_80489C88;
+MenuItem lbl_80489C88;
 u32 lbl_8055EEB8 = ARGB(0x7F, 0, 0, 0);
 char gTrackMusicSaveData[0x6400];
 Unk_804900AC gTrackMusicSongs;

@@ -201,7 +201,7 @@ void FillControlsTable(ControlsTable* self);
 // Zero-storage offsets are recovered; string/descriptor placement still needs
 // whole-unit qualification. The choice method table remains external.
 static ModuleTag controlsModuleTag;       // .sbss +0, original 8055F180
-static UnkStatic123 controlsStatic123;    // .bss +0, original 804987B8
+static MenuItem controlsStatic123;    // .bss +0, original 804987B8
 static const u32 controlsStatic7F = ARGB(0x7F, 0, 0, 0);      // .sbss +8, original 8055F188
 int gSavedPlayerControllers[4];                     // .bss +0x18
 int gControllerConfig;
@@ -244,8 +244,6 @@ void DebugPrint(const char*, ...);
 void ResetAllControls(void);
 
 
-// Same five-word records as the known menu units. Reading the shared end tag's
-// fields explicitly avoids type-punning the UnkStatic123 object as a MenuItem.
 // CaptionContext: game/menu.h.
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
@@ -291,7 +289,7 @@ extern "C" void ShowControlsMenu(int controller) {
         MenuItem(0x6F, 0, fn_8023DFB0),
         MenuItem("#controller_name", GetControllerSocketName(controller)),
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
-        MenuItem(controlsStatic123)
+        controlsStatic123
     };
     MenuDesc desc = {"controltab.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -447,7 +445,7 @@ extern "C" int ShowControlPopup(int) {
         MenuItem("#input", 16, 0, (MenuArg)&choice, 0),
         MenuItem(27, -1),
         MenuItem(13, -2),
-        MenuItem(controlsStatic123)
+        controlsStatic123
     };
     MenuDesc desc = {"controlpop.lyt", 0, 0, 0, 0};
     desc.items = items;

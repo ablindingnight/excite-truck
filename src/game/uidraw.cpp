@@ -2,6 +2,7 @@
 // text, filled and textured quads, colour fading by the current UI context, the shared pulse/flash
 // timer, TV safe-area margins and number formatting with thousands separators. Names are guesses.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/gart.h"
 #include "game/gtext.h"
 #include "game/uidraw.h"
@@ -59,7 +60,7 @@ extern f32 gWidescreenScale;  // aspect
 
 ModuleTag lbl_8055F018;
 u32 lbl_8055F020 = ARGB(0x7F, 0, 0, 0);
-static UnkStatic123 lbl_80497EF0;
+static MenuItem lbl_80497EF0;
 s32 lbl_8055F024;
 UIContext* gRootUIContext;  // the root UI context
 f32 gUIPulsePhase;         // pulse phase offset

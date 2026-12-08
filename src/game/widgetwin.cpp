@@ -3,6 +3,7 @@
 // drawing every window with the pointer on top, and the modal run loop that fades a window in,
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/gxcanvas.h"
 
 void* operator new(size_t size, const char* tag);
@@ -111,7 +112,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 ModuleTag lbl_8055EF60;
 extern const u32 lbl_8055EF68 = ARGB(0xFF, 0xFF, 0, 0);
-static UnkStatic123 lbl_804908B0;
+static MenuItem lbl_804908B0;
 extern const u32 lbl_8055EF6C = ARGB(0x7F, 0, 0, 0);
 static Window* gOpenWindows[16];
 u8 gWidgetWindowHasResult;   // the active window reported a result

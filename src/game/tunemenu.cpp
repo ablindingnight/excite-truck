@@ -31,7 +31,7 @@ TuneScales* FindOrAddTweakMultiplier(const char*);  // the current car's scales
 }
 
 ModuleTag lbl_8055F358;
-static UnkStatic123 lbl_80498E50;
+static MenuItem lbl_80498E50;
 
 extern "C" void ShowCarTuneMenu(const char* chassis) {
     TuneScales* t = FindOrAddTweakMultiplier(chassis);
@@ -59,7 +59,7 @@ extern "C" void ShowCarTuneMenu(const char* chassis) {
         MenuItem("slip", 2, &steps, 0, 0),
         MenuItem(27, -1),
         MenuItem(13, -2),
-        MenuItem(lbl_80498E50),
+        lbl_80498E50,
     };
     MenuDesc desc = {"$garage.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);

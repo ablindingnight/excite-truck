@@ -380,7 +380,7 @@ public:
 
 }  // namespace
 
-extern UnkStatic123s lbl_80498E98;
+extern MenuItem lbl_80498E98;
 const char* AchievementsGetCategoryName(int cat);
 
 
@@ -431,7 +431,7 @@ int DrawAchievementTrophyView(u8* p) {
         MenuItem("cnt4", counts[3]),
         MenuItem("cnt5", counts[4]),
         MenuItem(27, -1),
-        MenuItem(lbl_80498E98),
+        lbl_80498E98,
     };
     MenuDesc desc = gTrophyPopupMenu;
     desc.items = items;
@@ -575,7 +575,7 @@ int RenderAchievementViewer(u8* p) {
         MenuItem("bars_7", 2, vals[6], 0, 0),
         MenuItem("icon_7", gAchievementCategories[6].name, NoCaption()),
         MenuItem("title_7", AchievementsGetCategoryName(gAchievementCategories[6].category), NoCaption()),
-        MenuItem(lbl_80498E98),
+        lbl_80498E98,
     };
     MenuDesc desc = {av->counting ? "ep_achieve.lyt" : "ach_viewer.lyt", items, 0, 0, 0};
     fn_802368E0();
@@ -854,7 +854,7 @@ inline f32 fn_8025ADF4(f32 x) { return (f32)sqrt(x); }
 
 // LightDir: valvec3.h's ValVec3.
 ModuleTag lbl_8055F388;
-UnkStatic123s lbl_80498E98;
+MenuItem lbl_80498E98;
 u32 lbl_8055F390 = ARGB(0x7F, 0, 0, 0);
 UIObjects* gAchievementViewObjects;
 f32 gTrophyAngle;

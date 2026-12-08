@@ -2,6 +2,7 @@
 // confirmation dialog and the "missing controller" popup, drawn from esclyt.val. "escape:" in its
 // debug message suggests escape.cpp; function names are guesses.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/sound.h"
 #include "game/ilayout.h"
@@ -59,7 +60,7 @@ static const char* lbl_802FC098[] = {
 
 ModuleTag lbl_8055D3F0;
 extern const u32 lbl_8055D3F8 = ARGB(0xFF, 0xFF, 0, 0);
-static UnkStatic123 lbl_8034F610;
+static MenuItem lbl_8034F610;
 extern const u32 lbl_8055D3FC = ARGB(0x7F, 0, 0, 0);
 
 s32 gEscapeMenuItem;                  // selected item

@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/strcopy.h"
 #include "game/gamedb.h"
 
@@ -142,7 +143,7 @@ ModuleTag lbl_8055D320;
 u32 lbl_8055D328 = ARGB(0xFF, 0xFF, 0, 0);
 int lbl_80558900 = 2;
 const char* lbl_8055890C = "winky";
-UnkStatic123 lbl_8034EC40;
+MenuItem lbl_8034EC40;
 u32 lbl_8055D32C = ARGB(0x7F, 0, 0, 0);
 char gDirectToTrackName[0x20];
 

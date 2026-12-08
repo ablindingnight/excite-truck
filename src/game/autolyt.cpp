@@ -57,7 +57,7 @@ struct LytFile {
 static inline LytElem* NextElem(LytFile* f, int& n) { return &f->elems[n++]; }
 
 ModuleTag lbl_8055EFE0;
-static UnkStatic123 lbl_80497E10;
+static MenuItem lbl_80497E10;
 
 extern "C" {
 

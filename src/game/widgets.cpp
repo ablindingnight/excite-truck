@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/rvec.h"
@@ -495,7 +496,7 @@ extern "C" {
 }
 extern "C" {
 
-extern UnkStatic123s lbl_80490920;
+extern MenuItem lbl_80490920;
 }
 
 
@@ -1835,7 +1836,6 @@ int Input::Slot64(int key) {
 CDetect::CDetect(int x,int y,int parameter,Binding* value,int height) : UILabel(x,y,0,height,0,0), parameter(parameter) {WidgetFragment* self=(WidgetFragment*)this;BindingFieldPrefix* f=(BindingFieldPrefix*)self;f->value=value;GetBindingText(f->buffer,24,value);AddWidgetNotify(self,0,value,16);UpdateWidgetBounds(self);}
 void CDetect::Slot74(int, void*) {GetBindingText(((BindingFieldPrefix*)((WidgetFragment*)this))->buffer,24,((BindingFieldPrefix*)((WidgetFragment*)this))->value);WidgetMarkDirty(((WidgetFragment*)this));}
 int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearInputBuffer();*result=-2;return 1;}return 0;}
-#include "game/menu.h"
 struct WidgetKeyboardFields {char prefix[0x254];char text[24];const char* value;Binding* binding;};
 typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];typedef char WidgetKeyboardFieldsSize274[sizeof(WidgetKeyboardFields)==0x274?1:-1];
 extern "C" {void ResetInputBindState();}
@@ -1852,7 +1852,7 @@ void CDetect::Slot40(int, int) {
     MenuItem("message",3,f->value,128,0),
     MenuItem("no", 0, 0, -1, 0),
     MenuItem(27, -1),
-    MenuItem(lbl_80490920)
+    lbl_80490920
   };
 
 
@@ -3126,7 +3126,7 @@ typedef char ResourceTextObservedAllocation[sizeof(ResourceTextPrefix)==0x2a0?1:
 
 // Unit-owned globals (only declared extern above), in address order.
 ModuleTag lbl_8055EFB0;
-UnkStatic123s lbl_80490920;
+MenuItem lbl_80490920;
 u32 lbl_8055EFB8 = ARGB(0x7F, 0, 0, 0);
 KeyDetect gKeyDetect;
 unsigned char lbl_8055EFBC;

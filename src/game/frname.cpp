@@ -19,7 +19,7 @@ void operator delete(void* p);
 // Copies at most n - 1 characters and always terminates.
 #include "game/strcopy.h"
 ModuleTag lbl_8055F3B8;
-UnkStatic123s lbl_80498ED0;
+MenuItem lbl_80498ED0;
 u32 lbl_8055F3C0 = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055F3C4;
 
@@ -153,7 +153,7 @@ void InitializeStuntRecordsScreen(void) {
         MenuItem("stunt_location_7", lines[6].text, NoCaption()),
         MenuItem("car_icon_7", 5, &lines[6].widget, 0, 0),
         MenuItem(0x1B, -1),
-        MenuItem(lbl_80498ED0),
+        lbl_80498ED0,
     };
     MenuDesc desc = {"tricks.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);

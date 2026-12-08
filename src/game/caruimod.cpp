@@ -2,6 +2,7 @@
 // efx bone mesh read from the car's .car folder), its resource loader and the menu state that
 // draws it. Names are guesses apart from the file names, value keys and messages.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/rvec.h"
 #include "game/blendpair.h"
 #include "game/tadds.h"
@@ -643,7 +644,7 @@ static const u16 lbl_8055F320 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055F322 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055F324 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 extern const u32 lbl_8055F328 = ARGB(0xFF, 0xFF, 0, 0);
-UnkStatic123 lbl_80498DF0;
+MenuItem lbl_80498DF0;
 extern const u32 lbl_8055F32C = ARGB(0x7F, 0, 0, 0);
 u8 gCarUITrackScene;   // track scene mode
 f32 gCarUIFrameTime;  // frame time

@@ -3,6 +3,7 @@
 // played back at the file's frame rate and drawn in 640x480 screen space. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/byteswap.h"
 
@@ -75,7 +76,7 @@ struct Sw2 {
 
 
 ModuleTag lbl_8055F0E0;
-static UnkStatic123 lbl_804986C8;
+static MenuItem lbl_804986C8;
 u32 lbl_8055F0E8 = ARGB(0x7F, 0, 0, 0);
 
 static inline int SwfChannel(int c, const s8& mul, const s8& add) {

@@ -238,7 +238,7 @@ extern "C" {
 
 // Original BSS is exactly the following physical spans, without dummy data.
 static ModuleTag profileModuleTag;
-static UnkStatic123 profileStatic123;
+static MenuItem profileStatic123;
 static const u32 profileStatic7F = ARGB(0x7F, 0, 0, 0);
 char gProfileMenuSlotNames[4][18];
 int gProfileMenuIcons[4];
@@ -366,21 +366,21 @@ int DisplayProfileMenu(void) {
     MenuItem items[] = {
         MenuItem(RefreshProfileSlotIcons),
         MenuItem("slot_1",gProfileMenuSlotNames[0], NoCaption()),
-        MenuItem("slot_1",0,(const void*)ValidateProfileCreation,0,0),
+        MenuItem("slot_1", ValidateProfileCreation, 0),
         MenuItem("icon_1",2,&gProfileMenuIcons[0],0,0),
         MenuItem("slot_2",gProfileMenuSlotNames[1], NoCaption()),
-        MenuItem("slot_2",0,(const void*)ValidateProfileCreation,1,0),
+        MenuItem("slot_2", ValidateProfileCreation, 1),
         MenuItem("icon_2",2,&gProfileMenuIcons[1],0,0),
         MenuItem("slot_3",gProfileMenuSlotNames[2], NoCaption()),
-        MenuItem("slot_3",0,(const void*)ValidateProfileCreation,2,0),
+        MenuItem("slot_3", ValidateProfileCreation, 2),
         MenuItem("icon_3",2,&gProfileMenuIcons[2],0,0),
         MenuItem("slot_4",gProfileMenuSlotNames[3], NoCaption()),
-        MenuItem("slot_4",0,(const void*)ValidateProfileCreation,3,0),
+        MenuItem("slot_4", ValidateProfileCreation, 3),
         MenuItem("icon_4",2,&gProfileMenuIcons[3],0,0),
         MenuItem("load",0,0,4,0),
         MenuItem("save",0,0,5,0),
         MenuItem(27, -1),
-        MenuItem(profileStatic123)
+        profileStatic123
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;
@@ -444,20 +444,20 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
         MenuItem(InitProfileSlotMenu),
         MenuItem("slot_1",gProfileSelectSlotNames[0], NoCaption()),
         MenuItem("info_1",gProfileSelectInfo[0], NoCaption()),
-        MenuItem("slot_1",0,(const void*)confirm,0,0),
+        MenuItem("slot_1", confirm, 0),
         MenuItem("slot_2",gProfileSelectSlotNames[1], NoCaption()),
         MenuItem("info_2",gProfileSelectInfo[1], NoCaption()),
-        MenuItem("slot_2",0,(const void*)confirm,1,0),
+        MenuItem("slot_2", confirm, 1),
         MenuItem("slot_3",gProfileSelectSlotNames[2], NoCaption()),
         MenuItem("info_3",gProfileSelectInfo[2], NoCaption()),
-        MenuItem("slot_3",0,(const void*)confirm,2,0),
+        MenuItem("slot_3", confirm, 2),
         MenuItem("slot_4",gProfileSelectSlotNames[3], NoCaption()),
         MenuItem("info_4",gProfileSelectInfo[3], NoCaption()),
-        MenuItem("slot_4",0,(const void*)confirm,3,0),
+        MenuItem("slot_4", confirm, 3),
         MenuItem("load",0,0,4,0),
         MenuItem("save",0,0,5,0),
         MenuItem(27, -1),
-        MenuItem(profileStatic123)
+        profileStatic123
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;

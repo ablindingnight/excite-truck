@@ -3,6 +3,7 @@
 // hit, pushing every body within range away (BallStrings::ExplodeSound()). Also registered as a status/input listener for
 // its car. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/lerpmtx.h"
 #include "game/sqrtf.h"
 #include "game/spot.h"
@@ -258,7 +259,7 @@ public:
 ModuleTag lbl_8055E498;
 extern const u32 lbl_8055E4A0 = ARGB(0xFF, 0xFF, 0, 0);
 extern const u32 lbl_8055E4A4 = ARGB(0xFF, 0xFF, 0, 0);
-static UnkStatic123 lbl_804348C0;
+static MenuItem lbl_804348C0;
 extern const u32 lbl_8055E4A8 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" f32 fn_8017D378(void) { return gPhysicsTime; }

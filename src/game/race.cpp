@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/locstring.h"
 #include "game/gamedb.h"
 
@@ -50,7 +51,7 @@ struct Unk_8000822C {
 };
 
 ModuleTag lbl_8055D358;
-static UnkStatic123 lbl_8034EF20;
+static MenuItem lbl_8034EF20;
 TrackList gTrackListData;
 
 EventType gEventTypes[] = {

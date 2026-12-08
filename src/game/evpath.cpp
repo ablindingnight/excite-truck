@@ -87,7 +87,7 @@ public:
     u8 done;    // offset 0x1C
 };
 
-static UnkStatic123s lbl_804B2FF8;            // this unit's end-of-menu tag
+static MenuItem lbl_804B2FF8;            // this unit's end-of-menu tag
 u32 lbl_8055F678 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055F67C;
 UIObjects* gEventPathObjects;
@@ -308,7 +308,7 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
         MenuItem("#title", title),
         MenuItem("#message", message),
         MenuItem(13, -2),
-        MenuItem(lbl_804B2FF8),
+        lbl_804B2FF8,
     };
     MenuDesc desc = {"ep_unlock.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -374,7 +374,7 @@ void ShowCareerDifficultyUnlocked(int level) {
         MenuItem("message", GetLocalizedString(buf)),
         MenuItem(13, -2),
         MenuItem(fn_8027EE74),
-        MenuItem(lbl_804B2FF8),
+        lbl_804B2FF8,
     };
     // Template name unproven. Install the dynamic layout and items after copying the defaults.
     static const MenuDesc defaults = {0, 0, (int (*)(int*))CheckCareerUnlockSound, 0, 0};
@@ -405,7 +405,7 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
         MenuItem("title", GetLocalizedString("EventPath:CHALLENGE")),
         MenuItem("message", GetLocalizedString(buf)),
         MenuItem(13, -2),
-        MenuItem(lbl_804B2FF8),
+        lbl_804B2FF8,
     };
     MenuDesc desc = {"unlock_crr_chal.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -481,7 +481,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(msg)),
         MenuItem(13, -2),
-        MenuItem(lbl_804B2FF8),
+        lbl_804B2FF8,
     };
     MenuDesc desc = {"ep_completecup.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -548,7 +548,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem(13, -2, ValidateEventSlotSelection),
         MenuItem(0x1B, -1, ConfirmCupSelection),
         MenuItem(fn_8027EE74),
-        MenuItem(lbl_804B2FF8),
+        lbl_804B2FF8,
     };
     MenuDesc desc = {"ep_chcup.lyt", 0, (int (*)(int*))fn_8024739C, 0, 0};
     desc.items = items;
@@ -1178,7 +1178,7 @@ int ProcessEventPath(s32* event, IBracket* br, const EvResult* res, EvPath* path
         MenuItem(0x1B, -1, ConfirmEventSelection),
         MenuItem(0x121, 0, ConfirmEventBar),
         MenuItem(fn_8027EE74),
-        MenuItem(lbl_804B2FF8),
+        lbl_804B2FF8,
     };
     const char* layout = "ep_chevent.lyt";
     MenuDesc desc = {layout, items, (int (*)(int*))fn_8024739C, 0, 0};

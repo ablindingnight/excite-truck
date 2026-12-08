@@ -2,6 +2,7 @@
 // car, positioned by its offset from the camera rotated into the camera's heading, scaled and faded by
 // distance. Names are guesses apart from the art names.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/carbody.h"
 #include "game/textelem.h"
 #include "game/ilayout.h"
@@ -36,7 +37,7 @@ extern "C" PlainValMatrix* GetViewCamera(int);
 ModuleTag lbl_8055E118;
 
 extern const u32 lbl_8055E120 = ARGB(0xFF, 0xFF, 0, 0);
-static UnkStatic123 lbl_8042F7A8;
+static MenuItem lbl_8042F7A8;
 u32 lbl_8055E124 = ARGB(0x7F, 0, 0, 0);
 extern const u32 lbl_8055E128 = ARGB(0xFF, 0xFF, 0, 0);
 

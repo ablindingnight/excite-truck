@@ -3,6 +3,7 @@
 // car, and all faded out while loading or after the race. Names are guesses apart from the keys and
 // messages.
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/sound.h"
 #include "game/mathutil.h"
 
@@ -87,7 +88,7 @@ f32 gEngineVolume = 0.63f;               // engine volume
 ModuleTag lbl_8055EDB0;
 f32 gEngineSoundFade;  // engine fade
 s32 gEngineSoundCount;  // engine sounds
-static UnkStatic123 lbl_804892A8;
+static MenuItem lbl_804892A8;
 
 class EngineSound {
 public:

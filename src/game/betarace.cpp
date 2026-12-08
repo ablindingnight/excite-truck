@@ -14,6 +14,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/menu.h"
 #include "game/deity.h"
 #include "game/gamemode.h"
 #include "game/gamemodector.h"
@@ -64,7 +65,7 @@ extern f32 gPhysicsTime;  // race clock
 
 ModuleTag lbl_8055E228;
 u32 lbl_8055E230 = ARGB(0xFF, 0xFF, 0, 0);
-static UnkStatic123s lbl_8042FC70;
+static MenuItem lbl_8042FC70;
 extern const u32 lbl_8055E234 = ARGB(0x7F, 0, 0, 0);
 static inline s32 NoModel(void) { return -1; }
 

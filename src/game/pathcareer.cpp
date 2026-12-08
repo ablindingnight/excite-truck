@@ -4,11 +4,12 @@
 // event, and the loop that plays career contests and reports what a run unlocked. Names are guesses apart
 // from the strings.
 #include "game/pathcareer.h"
+#include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/haschild.h"
 
 ModuleTag lbl_8055F660;
-UnkStatic123s lbl_804B2FC0;
+MenuItem lbl_804B2FC0;
 static CareerSave gCareerSaves[4];
 u32 lbl_8055F668 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055F66C;  // running

@@ -99,7 +99,7 @@ extern char* lbl_8055F294;
 // Copies at most n characters, always terminating.
 
 ModuleTag lbl_8055F280;
-UnkStatic123s lbl_80498998;
+MenuItem lbl_80498998;
 char gCareerEventTextureName[0x24];
 u32 lbl_8055F288 = ARGB(0x7F, 0, 0, 0);
 UnlockList* lbl_8055F28C;
@@ -639,7 +639,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem("Value", 0xD, &stats, 1, 0),
         MenuItem(0, 5, (MenuState*)&stats, 0, 0),
         MenuItem(fn_80236914),
-        MenuItem(lbl_80498998),
+        lbl_80498998,
     };
     const char* lyt = testing ? "multi_evt.lyt" : "track1.lyt";
     MenuDesc desc = {lyt, (MenuItem*)items, (int (*)(int*))UpdateMultiplayerEventMenu, 0, 0};
@@ -815,7 +815,7 @@ int SelectLocationMenu(const char** sel, u8* list) {
         MenuItem("#course_5", screen.Course(4)),
         MenuItem("#lock_5", 2, screen.Lock(4), 0, 0),
         MenuItem(27, -1),
-        MenuItem(lbl_80498998),
+        lbl_80498998,
     };
     MenuDesc desc = {"multi_country.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
     desc.items = items;
@@ -851,7 +851,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, u8* list) {
         MenuItem("#trackmap", 2, screen.IdPtr(), 0, 0),
         MenuItem("#course_name", screen.Name()),
         MenuItem(27, -1),
-        MenuItem(lbl_80498998),
+        lbl_80498998,
     };
     MenuDesc desc = {"multi_course.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
     desc.items = items;
