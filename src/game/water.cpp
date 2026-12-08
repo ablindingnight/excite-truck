@@ -807,8 +807,8 @@ void WaterSystem::Draw(void) {
         if (r == 63) {
             p.y = cam.origin.y;
         }
-        f32 dist = nd + t * (far - nd);
-        dist = dist + tilt;
+        f32 dist = Lerp(nd, far, t);
+        dist += tilt;
         p.x += fwd.x * dist;
         p.y += fwd.y * dist;
         p.z += fwd.z * dist;
