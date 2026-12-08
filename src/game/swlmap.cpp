@@ -1,6 +1,7 @@
 // The "swlmap" top-down map texture (0x802C26F0-0x802C2914): loads swlmap.tex, or makes a
 // 512x512 render target to draw it into. Names are guesses.
 #include "game/common.h"
+#include "game/mathutil.h"
 
 extern "C" {
 
@@ -66,7 +67,7 @@ void RenderSwlMap(void) {
         cam.basis[2].z = 0.0f;
         SetRenderCamera(&cam);
         SetRenderViewport(0, 0, 0x200, 0x200);
-        SetupCameraProjection(1.0f, 100.0f + cam.origin.y, 1.5707964f);
+        SetupCameraProjection(1.0f, 100.0f + cam.origin.y, DegToRad(90.0f));
         SetRenderClearColor(0xFF00FF00);
         ClearRenderScreen(-1);
         int old = SetFogEnabled(0);
