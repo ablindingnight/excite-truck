@@ -28,14 +28,6 @@ public:
     virtual s32 v24(void);
 };
 
-struct Words3 {
-    u32 w[3];
-};
-
-struct Words5 {
-    u32 w[5];
-};
-
 extern "C" {
 void fn_80236914(int, f32*, f32);
 void UIHideGroup(int s);
@@ -47,66 +39,19 @@ void UIShowGroup(int s);
 
 void operator delete(void* p);
 
-extern bool lbl_8055F3E9;
-extern u8 lbl_8055F3EC;
-extern u8 gShowingChallengeRecords;
-extern u8 gChallengePickingEvent;
-extern u8* gChallengeScreen;
-
-// Per-difficulty values (10, 6, 8), indexed by fn_802625D4.
-int lbl_80345B40[3] = {10, 6, 8};
-
-// The bottom and top bar art for each difficulty (easy, standard, master), copied by GetBottomBarTexture and
-// GetBarTopArtPath.
-// The used assignment copies the complete path record into each helper's local table.
-// Class/member names and original API boundaries are unproven.
-struct BarArtPaths {
-    const char* art[3];
-};
-struct BarArt {
-    BarArtPaths paths;
-    BarArt& operator=(const BarArt& other) {
-        paths = other.paths;
-        return *this;
-    }
-};
-static const BarArt sBarBot = {{{"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"}}};
-static const BarArt sBarTop = {{{"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"}}};
-extern const MenuDesc gChallengeModeMenu = {"challengemode.lyt", 0, 0, 0, 0};
-extern "C" int ResetPathFlags(int*);  // newmode1.lyt's poll callback (retail lbl_802FA6D4+8)
-extern const MenuDesc lbl_802FA6D4 = {"newmode1.lyt", 0, ResetPathFlags, 0, 0};
+extern "C" f32 CalculateTimeDelta(void);  // seconds
 
 namespace {
 class EventNode;
 class LevelNode;
+struct PathScreenBuf;
 }  // namespace
+extern PathScreenBuf* gChallengeScreen;
 
-// The challenge map screen (gChallengeScreen).
-struct PathScreen {
-    s32 event;           // offset 0x0: selected event node
-    s32 level;           // offset 0x4: selected difficulty
-    s32 numEvents;       // offset 0x8
-    s32 numLevels;       // offset 0xC
-    s32 arg;             // offset 0x10
-    GameSound* sound;    // offset 0x14: "a_levelup.sfx"
-    EventNode** events;  // offset 0x18
-    u8 pad1C[0x20];      // offset 0x1C
-    LevelNode** levels;  // offset 0x3C
-};
-
-#define SCREEN ((PathScreen*)gChallengeScreen)
-
-extern "C" {
-
-int ResetPathFlags(int*) {
-    if (lbl_8055F3E9 && !lbl_8055F3EC) {
-        SCREEN->sound->Play();
-        lbl_8055F3EC = 1;
-    }
-    return 0;
-}
-
-}  // extern "C"
+extern bool lbl_8055F3E9;
+extern u8 lbl_8055F3EC;
+extern u8 gShowingChallengeRecords;
+extern u8 gChallengePickingEvent;
 
 void SetNumPlayers(int n);
 
@@ -185,7 +130,6 @@ public:
     virtual void Select(void) = 0;   // 0x68
     virtual void Refresh(void) = 0;  // 0x6C
 };
-
 
 /* Class name unproven */
 // An event marker ("eventcontrol").
@@ -279,8 +223,6 @@ public:
 
 }  // namespace
 
-extern UnkStatic123s lbl_80498F00;  // end-of-menu tag
-
 int GetEveMode(void);
 void UnloadEves(void);
 void LoadModeEves(int mode);
@@ -311,9 +253,6 @@ public:
     virtual ChalLevel* GetLevel(int i);  // 0x10
 };
 
-struct PathScreenBuf;
-extern "C" void InitializeChallengeMode(PathScreenBuf* s);
-
 // Node lists with inline storage for 6 events / 3 difficulties.
 struct NodeVec6 {
     inline NodeVec6(void);  // weak, emitted after use
@@ -324,6 +263,7 @@ struct NodeVec6 {
     }
     EventNode*& Next(void) { return data[count++]; }  /* Helper name unproven */
     void Push(EventNode* p) { Next() = p; }
+    EventNode*& operator[](int i) { return data[i]; }
     EventNode** data;  // offset 0x0
     s32 count;         // offset 0x4
     s32 cap;           // offset 0x8
@@ -339,63 +279,11 @@ struct NodeVec3 {
     }
     LevelNode*& Next(void) { return data[count++]; }  /* Helper name unproven */
     void Push(LevelNode* p) { Next() = p; }
+    LevelNode*& operator[](int i) { return data[i]; }
     LevelNode** data;  // offset 0x0
     s32 count;         // offset 0x4
     s32 cap;           // offset 0x8
     LevelNode* buf[3]; // offset 0xC
-};
-
-// The whole screen as it sits on MenuDoChallengeMode's stack (PathScreen is its head).
-struct PathScreenBuf {
-    PathScreenBuf(int a) {
-        gChallengeScreen = (u8*)this;
-        arg = a;
-        level = 0;
-        event = 0;
-        sound = 0;
-    }
-    ~PathScreenBuf(void) {
-        gChallengeScreen = 0;
-        Free();
-    }
-    // Deletes the sound and the nodes.
-    void Free(void) {
-        if (sound) {
-            delete sound;
-            sound = 0;
-        }
-        lbl_8055F3EC = 0;
-        for (int i = 0; i < numEvents; i++) {
-            delete events.data[i];
-        }
-        for (int i = 0; i < numLevels; i++) {
-            delete levels.data[i];
-        }
-    }
-    // Whether every event of the path is complete.
-    bool AllComplete(void) {
-        for (int i = 0; i < numEvents; i++) {
-            if (!((ChalEvent*)evObjs[i])->Complete()) {
-                return false;
-            }
-        }
-        return true;
-    }
-    s32 event;           // offset 0x0
-    s32 level;           // offset 0x4
-    s32 numEvents;       // offset 0x8
-    s32 numLevels;       // offset 0xC
-    s32 arg;             // offset 0x10
-    GameSound* sound;        // offset 0x14: "a_levelup.sfx"
-    NodeVec6 events;     // offset 0x18
-    NodeVec3 levels;     // offset 0x3C
-    ChalLevel* lvObjs[3];  // offset 0x54
-    void* evObjs[6];       // offset 0x60
-};
-
-// A raw menu record, filled by the out-of-line item initialisers below.
-struct PathItem {
-    u32 w[5];
 };
 
 // What RunEventStart races: the track, the event's index on it, and where the result goes.
@@ -416,8 +304,6 @@ void AchievementsClearSession(void);
 
 void* operator new(size_t size, const char* tag);
 
-#define SCREEN_BUF ((PathScreenBuf*)gChallengeScreen)
-
 extern "C" {
 ChalPath* GetChallengePath(int a);
 void GamePanic(const char* fmt, ...);
@@ -436,76 +322,367 @@ u8* gTextGetFont(const char* name);
 GameSound* CreateSound2D(const char* name, int flags);
 }
 
-// Shows the event nodes of the selected difficulty (or all dimmed while picking a difficulty).
-// Name unproven: one event node of RedrawNodes.
-static inline void RedrawEventNode(int i) {
-    if (!gChallengePickingEvent) {
-        SCREEN->events[i]->Dim();
-        SCREEN->events[i]->Refresh();
-    } else if (i == SCREEN->event) {
-        SCREEN->events[i]->Select();
-    } else if (i == SCREEN->level * 2 || i == SCREEN->level * 2 + 1) {
-        SCREEN->events[i]->Open();
-        SCREEN->events[i]->Refresh();
-    } else {
-        SCREEN->events[i]->Refresh();
-    }
-}
+void* operator new(size_t size, const char* tag);
 
-// Name unproven: one difficulty node of RedrawNodes.
-static inline void RedrawLevelNode(int i) {
-    if (!gChallengePickingEvent) {
-        if (i == SCREEN->level) {
-            SCREEN->levels[i]->Select();
+/* Class name unproven */
+// The unlock animation shown in the challenge unlock box: it flashes briefly, then lets the box continue. Its
+// members (and its table) come out after the unit's __sinit, which builds the static instance.
+class UnlockAnim : public MenuState {
+public:
+    UnlockAnim(void) { start = 0.0f; }
+    virtual ~UnlockAnim(void) {}
+    virtual void Enter(void) {
+        start = CalculateTimeDelta();
+        done = 0;
+        UIHideGroup(0x1D);
+    }
+    virtual void Update(void) {
+        f32 now = CalculateTimeDelta();
+        f32 t0 = start;
+        if (now < t0 || now - t0 > 1.5f) {
+            done = 1;
+        }
+        if (done) {
+            UIShowGroup(0x1D);
+        }
+    }
+    virtual int Key(int key) { return done == 0; }
+
+    f32 start;  // offset 0x18
+    u8 done;    // offset 0x1C
+};
+
+extern "C" int ResetPathFlags(int*);
+extern "C" const char* GetLocalizedString(const char* key);
+extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
+ModuleTag lbl_8055F3D8;
+MenuItem lbl_80498F00;
+u32 lbl_8055F3E0 = ARGB(0x7F, 0, 0, 0);
+ChalPath* gChallengePath;  // the challenge path
+u8 lbl_8055F3E8;
+bool lbl_8055F3E9;
+u8 gShowingChallengeRecords;
+u8 gChallengePickingEvent;  // event picking (not difficulty picking)
+u8 lbl_8055F3EC;
+static UnlockAnim sUnlockAnim;  // lbl_80498F20
+
+// Per-difficulty values (10, 6, 8), indexed by fn_802625D4.
+int lbl_80345B40[3] = {10, 6, 8};
+
+namespace {
+
+// The map's bars, coloured by difficulty. Class and method names unproven.
+class ChallengeBars {
+public:
+    ChallengeBars(int d) { difficulty = d; }
+    ~ChallengeBars(void) {}
+    const char* TopArt(void) {
+        const char* art[] = {"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"};
+        return art[difficulty];
+    }
+    const char* BottomArt(void) {
+        const char* art[] = {"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"};
+        return art[difficulty];
+    }
+
+    int difficulty;
+};
+
+// The challenge map screen (gChallengeScreen). Method names unproven.
+struct PathScreenBuf {
+    PathScreenBuf(int a) {
+        gChallengeScreen = this;
+        arg = a;
+        level = 0;
+        event = 0;
+        sound = 0;
+        Init();
+    }
+    ~PathScreenBuf(void) {
+        gChallengeScreen = 0;
+        Free();
+    }
+    // Deletes the sound and the nodes.
+    void Free(void) {
+        if (sound) {
+            delete sound;
+            sound = 0;
+        }
+        lbl_8055F3EC = 0;
+        for (int i = 0; i < numEvents; i++) {
+            delete events.data[i];
+        }
+        for (int i = 0; i < numLevels; i++) {
+            delete levels.data[i];
+        }
+    }
+    // Whether every event of the path is complete.
+    bool AllComplete(void) const {
+        for (int i = 0; i < numEvents; i++) {
+            if (!((ChalEvent*)evObjs[i])->Complete()) {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Shows the event nodes of the selected difficulty (or all dimmed while picking a difficulty).
+    // Name unproven: one event node of RedrawNodes.
+    static void RedrawEventNode(int i) {
+        if (!gChallengePickingEvent) {
+            gChallengeScreen->events[i]->Dim();
+            gChallengeScreen->events[i]->Refresh();
+        } else if (i == gChallengeScreen->event) {
+            gChallengeScreen->events[i]->Select();
+        } else if (i == gChallengeScreen->level * 2 || i == gChallengeScreen->level * 2 + 1) {
+            gChallengeScreen->events[i]->Open();
+            gChallengeScreen->events[i]->Refresh();
         } else {
-            SCREEN->levels[i]->Open();
-            SCREEN->levels[i]->Refresh();
-        }
-    } else if (i == SCREEN->level) {
-        SCREEN->levels[i]->Select();
-        SCREEN->levels[SCREEN->level]->Focus();
-    } else {
-        SCREEN->levels[i]->Dim();
-        SCREEN->levels[i]->Refresh();
-    }
-}
-
-static inline void RedrawNodes(void) {
-    for (int i = 0; i < SCREEN->numEvents; i++) {
-        RedrawEventNode(i);
-    }
-    for (int i = 0; i < SCREEN->numLevels; i++) {
-        RedrawLevelNode(i);
-    }
-}
-
-// Builds the map: a "pathcontrol" node per difficulty (at most 3) and an "eventcontrol" node per event
-// (at most 6 each), and the level-up sound.
-static inline void BuildMap(PathScreenBuf* s) {
-    int j;
-    int i;
-    s->numEvents = 0;
-    s->numLevels = gChallengePath->NumLevels();
-    memset(s->evObjs, 0, sizeof(s->evObjs));
-    memset(s->lvObjs, 0, sizeof(s->lvObjs));
-    s->events.count = 0;
-    s->levels.count = 0;
-    for (i = 0; i < MinI(gChallengePath->NumLevels(), 3); i++) {
-        s->lvObjs[i] = gChallengePath->GetLevel(i);
-        s->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
-        for (j = 0; j < MinI(s->lvObjs[i]->NumEvents(), 6); j++) {
-            s->evObjs[s->numEvents] = s->lvObjs[i]->GetEvent(j);
-            s->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
-            s->numEvents++;
+            gChallengeScreen->events[i]->Refresh();
         }
     }
-    s->sound = CreateSound2D("a_levelup.sfx", 0);
-    if (s->sound) {
-        s->sound->SetVolume(1.0f);
-    } else {
-        GamePanic("Error creating unlock sound in MCHALLENGEMODE!");
+
+    // Name unproven: one difficulty node of RedrawNodes.
+    static void RedrawLevelNode(int i) {
+        if (!gChallengePickingEvent) {
+            if (i == gChallengeScreen->level) {
+                gChallengeScreen->levels[i]->Select();
+            } else {
+                gChallengeScreen->levels[i]->Open();
+                gChallengeScreen->levels[i]->Refresh();
+            }
+        } else if (i == gChallengeScreen->level) {
+            gChallengeScreen->levels[i]->Select();
+            gChallengeScreen->levels[gChallengeScreen->level]->Focus();
+        } else {
+            gChallengeScreen->levels[i]->Dim();
+            gChallengeScreen->levels[i]->Refresh();
+        }
     }
+
+    static void RedrawNodes(void) {
+        for (int i = 0; i < gChallengeScreen->numEvents; i++) {
+            RedrawEventNode(i);
+        }
+        for (int i = 0; i < gChallengeScreen->numLevels; i++) {
+            RedrawLevelNode(i);
+        }
+    }
+
+    // Builds the map: a "pathcontrol" node per difficulty (at most 3) and an "eventcontrol" node per event
+    // (at most 6 each), and the level-up sound.
+    void Init(void) {
+        int i;
+        int j;
+        numEvents = 0;
+        numLevels = gChallengePath->NumLevels();
+        memset(evObjs, 0, sizeof(evObjs));
+        memset(lvObjs, 0, sizeof(lvObjs));
+        events.count = 0;
+        levels.count = 0;
+        for (i = 0; i < MinI(gChallengePath->NumLevels(), 3); i++) {
+            lvObjs[i] = gChallengePath->GetLevel(i);
+            levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
+            for (j = 0; j < MinI(lvObjs[i]->NumEvents(), 6); j++) {
+                evObjs[numEvents] = lvObjs[i]->GetEvent(j);
+                events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
+                numEvents++;
+            }
+        }
+        sound = CreateSound2D("a_levelup.sfx", 0);
+        if (sound) {
+            sound->SetVolume(1.0f);
+        } else {
+            GamePanic("Error creating unlock sound in MCHALLENGEMODE!");
+        }
+        RedrawNodes();
+    }
+    static void Fade(int x, f32* out, f32 t) {
+        fn_80236914(x, out, t);
+        lbl_8055F3E9 = x == 2;
+    }
+    static void HideLevels(void) {
+        for (int i = 0; i < gChallengeScreen->numLevels; i++) {
+            UIHideGroup(i + 10);
+        }
+    }
+    // Previous difficulty, or previous event of the chosen difficulty.
+    static int Prev(int) {
+        if (!gChallengePickingEvent) {
+            gChallengeScreen->level--;
+            if (gChallengeScreen->level < 0) {
+                gChallengeScreen->level = 0;
+            }
+        } else {
+            gChallengeScreen->event--;
+            if (gChallengeScreen->event < gChallengeScreen->level * 2) {
+                gChallengeScreen->event = gChallengeScreen->level * 2;
+            }
+        }
+        RedrawNodes();
+        return 0;
+    }
+    // Next difficulty, or next event of the chosen difficulty.
+    static int Next(int) {
+        if (!gChallengePickingEvent) {
+            gChallengeScreen->level++;
+            if (gChallengeScreen->level >= gChallengeScreen->numLevels) {
+                gChallengeScreen->level = gChallengeScreen->numLevels - 1;
+            }
+        } else {
+            gChallengeScreen->event++;
+            if (gChallengeScreen->event > gChallengeScreen->level * 2 + 1) {
+                gChallengeScreen->event = gChallengeScreen->level * 2 + 1;
+            }
+        }
+        RedrawNodes();
+        return 0;
+    }
+    // Difficulty chosen: moves to its first event node.
+    static int Accept(int) {
+        if (gChallengePickingEvent) {
+            return 1;
+        }
+        gChallengePickingEvent = 1;
+        gChallengeScreen->event = gChallengeScreen->level * 2;
+        RedrawNodes();
+        return 0;
+    }
+    static int ShowRecords(int) {
+        if (gChallengePickingEvent) {
+            gShowingChallengeRecords = 1;
+            UIHideGroup(0x1E);
+            s32 a = ((VPage*)gChallengeScreen->evObjs[gChallengeScreen->event])->v24();
+            ShowEventRecordsMenu(((VPage*)gChallengeScreen->evObjs[gChallengeScreen->event])->v20(), a);
+            UIShowGroup(0x1E);
+            UpdateUIPulse(0);
+            gShowingChallengeRecords = 0;
+        }
+        return 0;
+    }
+    // Back from event picking to difficulty picking (gChallengePickingEvent set); returns 1 when nothing changed.
+    static int Back(int) {
+        if (gChallengePickingEvent) {
+            gChallengePickingEvent = 0;
+            for (int i = 0; i < gChallengeScreen->numLevels; i++) {
+                gChallengeScreen->levels[i]->Refresh();
+            }
+            RedrawNodes();
+        } else {
+            return 1;
+        }
+        return 0;
+    }
+
+    // The "challenge difficulty N unlocked" message box.
+    void ShowUnlockMessage(int difficulty) {
+        char buf[100];
+        SafeSprintf(buf, 100, "EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", difficulty);
+        MenuItem items[] = {
+            MenuItem(0, &sUnlockAnim),
+            MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
+            MenuItem("message", GetLocalizedString(buf)),
+            MenuItem(13, -2),
+            MenuItem(Fade),
+            lbl_80498F00,
+        };
+        MenuDesc desc = {"newmode1.lyt", items, ResetPathFlags, 0, 0};
+        UIDoMappedDialog(&desc, -999, -999, 1);
+    }
+
+    // Shows the map's menu; returns -1 when backed out, -2 when an event was picked.
+    int Run(void) {
+        if (lbl_8055F3E8) {
+            ShowUnlockMessage(arg + 1);
+            lbl_8055F3E8 = 0;
+            if (arg == 0) {
+                gChallengePickingEvent = 0;
+                return -1;
+            }
+        }
+        ChallengeBars bars(arg);
+        MenuItem items[] = {
+            MenuItem(HideLevels),
+            MenuItem(Fade),
+            MenuItem("path_custom_0", levels[0]),
+            MenuItem("path_custom_1", levels[1]),
+            MenuItem("path_custom_2", levels[2]),
+            MenuItem("button_custom_0", events[0]),
+            MenuItem("button_custom_1", events[1]),
+            MenuItem("button_custom_2", events[2]),
+            MenuItem("button_custom_3", events[3]),
+            MenuItem("button_custom_4", events[4]),
+            MenuItem("button_custom_5", events[5]),
+            MenuItem("#bar4_top_color", bars.TopArt(), 0),
+            MenuItem("#bar4_bot_color", bars.BottomArt(), 0),
+            MenuItem(0x126, 0, Prev),
+            MenuItem(0x128, 0, Next),
+            MenuItem(0xD, -2, Accept),
+            MenuItem(0x121, 0, ShowRecords),
+            MenuItem(0x1B, -1, Back),
+            lbl_80498F00,
+        };
+        MenuDesc desc = {"challengemode.lyt", items, 0, 0, 0};
+        for (;;) {
+            switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
+            case -2:
+                return -2;
+            case -1:
+                return -1;
+            }
+            GamePanic("MenuDoChallengeMode: invalid return value from dialog!");
+        }
+    }
+    s32 event;           // offset 0x0
+    s32 level;           // offset 0x4
+    s32 numEvents;       // offset 0x8
+    s32 numLevels;       // offset 0xC
+    s32 arg;             // offset 0x10
+    GameSound* sound;        // offset 0x14: "a_levelup.sfx"
+    NodeVec6 events;     // offset 0x18
+    NodeVec3 levels;     // offset 0x3C
+    ChalLevel* lvObjs[3];  // offset 0x54
+    void* evObjs[6];       // offset 0x60
+};
+
+}  // namespace
+
+// Name unproven: switches the loaded eves to a mode for a scope and restores the previous mode after.
+class EveModeScope {
+public:
+    EveModeScope(int m) {
+        mode = GetEveMode();
+        if (mode != m) {
+            if (mode != 0x134) {
+                UnloadEves();
+            }
+            LoadModeEves(m);
+        }
+    }
+    ~EveModeScope(void) {
+        int now = GetEveMode();
+        if (mode != now) {
+            if (now != 0x134) {
+                UnloadEves();
+            }
+            if (mode != 0x134) {
+                LoadModeEves(mode);
+            }
+        }
+    }
+    int mode;
+};
+
+extern "C" {
+
+int ResetPathFlags(int*) {
+    if (lbl_8055F3E9 && !lbl_8055F3EC) {
+        gChallengeScreen->sound->Play();
+        lbl_8055F3EC = 1;
+    }
+    return 0;
 }
+
+}  // extern "C"
 
 s32 lbl_8055C400 = -1;
 // The difficulty node's highlight frame (used by fn_802625D4).
@@ -547,39 +724,7 @@ int ChooseChallengeVehicle(u8* a, u8* b, int track, u32 d) {
 
 // Races the selected event (vehicle picked through the garage), then rebuilds the map; flags the
 // "difficulty unlocked" popup when that race completed the path.
-static inline void InitMapNodes(u8* p) {  // name unproven (InitializeChallengeMode's body, same int i; int j; order)
-    int i;
-    int j;
-    ((PathScreenBuf*)p)->numEvents = 0;
-    ((PathScreenBuf*)p)->numLevels = gChallengePath->NumLevels();
-    memset(((PathScreenBuf*)p)->evObjs, 0, sizeof(((PathScreenBuf*)p)->evObjs));
-    memset(((PathScreenBuf*)p)->lvObjs, 0, sizeof(((PathScreenBuf*)p)->lvObjs));
-    ((PathScreenBuf*)p)->events.count = 0;
-    ((PathScreenBuf*)p)->levels.count = 0;
-    for (i = 0; i < MinI(gChallengePath->NumLevels(), 3); i++) {
-        ((PathScreenBuf*)p)->lvObjs[i] = gChallengePath->GetLevel(i);
-        ((PathScreenBuf*)p)->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
-        for (j = 0; j < MinI(((PathScreenBuf*)p)->lvObjs[i]->NumEvents(), 6); j++) {
-            ((PathScreenBuf*)p)->evObjs[((PathScreenBuf*)p)->numEvents] = ((PathScreenBuf*)p)->lvObjs[i]->GetEvent(j);
-            ((PathScreenBuf*)p)->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
-            ((PathScreenBuf*)p)->numEvents++;
-        }
-    }
-    ((PathScreenBuf*)p)->sound = CreateSound2D("a_levelup.sfx", 0);
-    if (((PathScreenBuf*)p)->sound) {
-        ((PathScreenBuf*)p)->sound->SetVolume(1.0f);
-    } else {
-        GamePanic("Error creating unlock sound in MCHALLENGEMODE!");
-    }
-    RedrawNodes();
-}
-
-// Name unproven. The u8* formal (gChallengeScreen's own type) is proven by the JP/PAL copy of RunChallengeEvent (exact with it):
-// the screen pointer is then a CSE temp, not an inline object (FACTS INLINE-FORMAL-OF-THE-GLOBAL'S-EXACT-TYPE-IS-REBORN-BY-CSE).
-static inline void FreeScreen(u8* p) { ((PathScreenBuf*)p)->Free(); }
-
 void RunChallengeEvent(void) {
-    // US order; the JP/PAL revision is exact with event, arg, driver, track instead (revisit if the graph changes)
     s32 driver;
     s32 track;
     s32 event;
@@ -587,15 +732,15 @@ void RunChallengeEvent(void) {
     driver = GetDriver(0)->id;
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;
     u32 color = GetDriver(0)->color;
-    event = ((ChalEvent*)SCREEN_BUF->evObjs[SCREEN_BUF->event])->Id();
+    event = ((ChalEvent*)gChallengeScreen->evObjs[gChallengeScreen->event])->Id();
     track = GetEvent(event)->track;
-    arg = SCREEN_BUF->arg;
+    arg = gChallengeScreen->arg;
     if (ChooseChallengeVehicle((u8*)&vehicle, (u8*)&color, track, arg)) {
         VehicleInfo* v = FindVehicle(vehicle);
         int special = !(v->flags & 2);
         int hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
-        bool wasComplete = SCREEN_BUF->AllComplete();
-        FreeScreen(gChallengeScreen);
+        bool wasComplete = gChallengeScreen->AllComplete();
+        gChallengeScreen->Free();
         SetPlayer(0, driver, vehicle, color);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
         SetPlayerController(GetLastKeyChannel(), 0);
@@ -615,8 +760,8 @@ void RunChallengeEvent(void) {
         ClearPlayer(0);
         AchievementsClearSession();
         gChallengePath = GetChallengePath(arg);
-        InitMapNodes(gChallengeScreen);
-        bool nowComplete = SCREEN_BUF->AllComplete();
+        gChallengeScreen->Init();
+        bool nowComplete = gChallengeScreen->AllComplete();
         if (fn_802E8D84()) {
             SaveMemCard();
         }
@@ -628,373 +773,17 @@ void RunChallengeEvent(void) {
 
 }  // extern "C"
 
-
 extern "C" {
-void RunChallengeEvent(void);
-void ShowChallengeUnlockMessage(u8* p, int difficulty);
-void fn_80261AE8(s32* p, s32 v);
-void fn_80261A7C(MenuItem* p, s32 a);
-void fn_80261A18(MenuItem* p, s32 a);
-LevelNode** fn_80261A08(NodeVec3* v, int i);
-EventNode** fn_802619D8(NodeVec6* v, int i);
-void SetTextMenuItem(MenuItem* p, s32 a, s32 b);
-void SetupMenuItem(MenuItem* p, s32 a, s32 b, s32 c);
-const char* GetBottomBarTexture(s32* p);
-const char* GetBarTopArtPath(s32* p);
-void SetArrowMenuItem(MenuItem* p, s32 a, s32 b, s32 c);
-void HideChallengeLevelGroups(void);
-void fn_80261A40(int, f32*, f32);
-int ShowChallengeRecords(void);
-int HandleDifficultyReturn(void);
-int SetDifficultyFirstEvent(void);
-int AdvanceToNextDifficulty(void);
-int DecrementDifficultyEvent(void);
-u8* fn_80260DC4(u8* p, int del);
-void CopyWords5Data(Words5* d, const Words5* s);
-
-// Name unproven: switches the loaded eves to a mode for a scope and restores the previous mode after.
-class EveModeScope {
-public:
-    EveModeScope(int m) {
-        mode = GetEveMode();
-        if (mode != m) {
-            if (mode != 0x134) {
-                UnloadEves();
-            }
-            LoadModeEves(m);
-        }
-    }
-    ~EveModeScope(void) {
-        int now = GetEveMode();
-        if (mode != now) {
-            if (now != 0x134) {
-                UnloadEves();
-            }
-            if (mode != 0x134) {
-                LoadModeEves(mode);
-            }
-        }
-    }
-    int mode;
-};
-
 // The challenge map screen: unlock popups, then the map menu until backed out.
 void MenuDoChallengeMode(int arg) {
-    PathItem items[19];
     EveModeScope eves(0x130);
     gChallengePath = GetChallengePath(arg);
     {
     PathScreenBuf scr(arg);
-    s32 diff;
-    InitializeChallengeMode(&scr);
-    int r;
-    goto start;
-    do {
+    while (scr.Run() != -1) {
         RunChallengeEvent();
-    start:
-        if (lbl_8055F3E8) {
-            ShowChallengeUnlockMessage((u8*)&scr, scr.arg + 1);
-            lbl_8055F3E8 = 0;
-            if (scr.arg == 0) {
-                gChallengePickingEvent = 0;
-                r = -1;
-                continue;
-            }
-        }
-        fn_80261AE8(&diff, scr.arg);
-        fn_80261A7C((MenuItem*)&items[0], (s32)HideChallengeLevelGroups);
-        fn_80261A18((MenuItem*)&items[1], (s32)fn_80261A40);
-        SetTextMenuItem((MenuItem*)&items[2], (s32)"path_custom_0", (s32)*fn_80261A08(&scr.levels, 0));
-        SetTextMenuItem((MenuItem*)&items[3], (s32)"path_custom_1", (s32)*fn_80261A08(&scr.levels, 1));
-        SetTextMenuItem((MenuItem*)&items[4], (s32)"path_custom_2", (s32)*fn_80261A08(&scr.levels, 2));
-        SetTextMenuItem((MenuItem*)&items[5], (s32)"button_custom_0", (s32)*fn_802619D8(&scr.events, 0));
-        SetTextMenuItem((MenuItem*)&items[6], (s32)"button_custom_1", (s32)*fn_802619D8(&scr.events, 1));
-        SetTextMenuItem((MenuItem*)&items[7], (s32)"button_custom_2", (s32)*fn_802619D8(&scr.events, 2));
-        SetTextMenuItem((MenuItem*)&items[8], (s32)"button_custom_3", (s32)*fn_802619D8(&scr.events, 3));
-        SetTextMenuItem((MenuItem*)&items[9], (s32)"button_custom_4", (s32)*fn_802619D8(&scr.events, 4));
-        SetTextMenuItem((MenuItem*)&items[10], (s32)"button_custom_5", (s32)*fn_802619D8(&scr.events, 5));
-        SetupMenuItem((MenuItem*)&items[11], (s32)"#bar4_top_color", (s32)GetBarTopArtPath(&diff), 0);
-        SetupMenuItem((MenuItem*)&items[12], (s32)"#bar4_bot_color", (s32)GetBottomBarTexture(&diff), 0);
-        SetArrowMenuItem((MenuItem*)&items[13], 0x126, 0, (s32)DecrementDifficultyEvent);
-        SetArrowMenuItem((MenuItem*)&items[14], 0x128, 0, (s32)AdvanceToNextDifficulty);
-        SetArrowMenuItem((MenuItem*)&items[15], 0xD, -2, (s32)SetDifficultyFirstEvent);
-        SetArrowMenuItem((MenuItem*)&items[16], 0x121, 0, (s32)ShowChallengeRecords);
-        SetArrowMenuItem((MenuItem*)&items[17], 0x1B, -1, (s32)HandleDifficultyReturn);
-        CopyWords5Data((Words5*)&items[18], (const Words5*)&lbl_80498F00);
-        MenuDesc desc = *(const MenuDesc*)&gChallengeModeMenu;
-        desc.items = (MenuItem*)items;
-        for (;;) {
-            switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
-            case -2:
-                fn_80260DC4((u8*)&diff, -1);
-                r = -2;
-                goto done;
-            case -1:
-                fn_80260DC4((u8*)&diff, -1);
-                r = -1;
-                goto done;
-            }
-            GamePanic("MenuDoChallengeMode: invalid return value from dialog!");
-        }
-    done:;
-    } while (r != -1);
     }
-}
-
-u8* fn_80260DC4(u8* p, int del) {
-    if (p && del > 0) {
-        operator delete(p);
     }
-    return p;
-}
-
-void CopyWords5Data(Words5* d, const Words5* s) { *d = *s; }
-
-}  // extern "C"
-
-
-
-
-extern "C" {
-
-// Back from event picking to difficulty picking (gChallengePickingEvent set); returns 1 when nothing changed.
-int HandleDifficultyReturn(void) {
-    if (gChallengePickingEvent) {
-        gChallengePickingEvent = 0;
-        for (int i = 0; i < SCREEN->numLevels; i++) {
-            SCREEN->levels[i]->Refresh();
-        }
-        RedrawNodes();
-    } else {
-        return 1;
-    }
-    return 0;
-}
-
-int ShowChallengeRecords(void) {
-    if (gChallengePickingEvent) {
-        gShowingChallengeRecords = 1;
-        UIHideGroup(0x1E);
-        s32 a = ((VPage*)((PathScreenBuf*)gChallengeScreen)->evObjs[SCREEN->event])->v24();
-        ShowEventRecordsMenu(((VPage*)((PathScreenBuf*)gChallengeScreen)->evObjs[SCREEN->event])->v20(), a);
-        UIShowGroup(0x1E);
-        UpdateUIPulse(0);
-        gShowingChallengeRecords = 0;
-    }
-    return 0;
-}
-
-// Difficulty chosen: moves to its first event node.
-int SetDifficultyFirstEvent(void) {
-    if (gChallengePickingEvent) {
-        return 1;
-    }
-    gChallengePickingEvent = 1;
-    SCREEN->event = SCREEN->level * 2;
-    RedrawNodes();
-    return 0;
-}
-
-// Next difficulty, or next event of the chosen difficulty.
-int AdvanceToNextDifficulty(void) {
-    if (!gChallengePickingEvent) {
-        SCREEN->level++;
-        if (SCREEN->level >= SCREEN->numLevels) {
-            SCREEN->level = SCREEN->numLevels - 1;
-        }
-    } else {
-        SCREEN->event++;
-        if (SCREEN->event > SCREEN->level * 2 + 1) {
-            SCREEN->event = SCREEN->level * 2 + 1;
-        }
-    }
-    RedrawNodes();
-    return 0;
-}
-
-void SetArrowMenuItem(MenuItem* p, s32 a, s32 b, s32 c) {
-    p->data = (const void*)c;
-    p->type = 6;
-    p->name = lbl_8055B860;
-    p->arg0 = b;
-    p->arg1 = a;
-}
-
-// Previous difficulty, or previous event of the chosen difficulty.
-int DecrementDifficultyEvent(void) {
-    if (!gChallengePickingEvent) {
-        SCREEN->level--;
-        if (SCREEN->level < 0) {
-            SCREEN->level = 0;
-        }
-    } else {
-        SCREEN->event--;
-        if (SCREEN->event < SCREEN->level * 2) {
-            SCREEN->event = SCREEN->level * 2;
-        }
-    }
-    RedrawNodes();
-    return 0;
-}
-
-const char* GetBottomBarTexture(s32* p) {
-    BarArt t;
-    t = sBarBot;
-    return t.paths.art[*p];
-}
-
-void SetupMenuItem(MenuItem* p, s32 a, s32 b, s32 c) {
-    p->name = (const char*)a;
-    p->type = 3;
-    p->data = (const void*)b;
-    p->arg0 = c;
-    p->arg1 = 0;
-}
-
-const char* GetBarTopArtPath(s32* p) {
-    BarArt t;
-    t = sBarTop;
-    return t.paths.art[*p];
-}
-
-EventNode** fn_802619D8(NodeVec6* v, int i) { return &v->data[i]; }
-
-void SetTextMenuItem(MenuItem* p, s32 a, s32 b) {
-    p->name = (const char*)a;
-    p->type = 5;
-    p->data = (const void*)b;
-    p->arg0 = 0;
-    p->arg1 = 0;
-}
-
-LevelNode** fn_80261A08(NodeVec3* v, int i) { return &v->data[i]; }
-
-void fn_80261A18(MenuItem* p, s32 a) {
-    p->data = (const void*)a;
-    p->type = 8;
-    p->name = lbl_8055BAB8;
-    p->arg0 = 2;
-    p->arg1 = 0;
-}
-
-void fn_80261A40(int x, f32* out, f32 t) {
-    fn_80236914(x, out, t);
-    lbl_8055F3E9 = x == 2;
-}
-
-void fn_80261A7C(MenuItem* p, s32 a) {
-    p->data = (const void*)a;
-    p->type = 8;
-    p->name = lbl_8055BAC0;
-    p->arg0 = 0;
-    p->arg1 = 0;
-}
-
-void HideChallengeLevelGroups(void) {
-    for (int i = 0; i < SCREEN->numLevels; i++) {
-        UIHideGroup(i + 10);
-    }
-}
-
-void fn_80261AE8(s32* p, s32 v) { *p = v; }
-
-}  // extern "C"
-
-
-extern "C" f32 CalculateTimeDelta(void);  // seconds
-
-/* Class name unproven */
-// The unlock animation shown in the challenge unlock box: it flashes briefly, then lets the box continue. Its
-// members (and its table) come out after the unit's __sinit, which builds the static instance.
-class UnlockAnim : public MenuState {
-public:
-    UnlockAnim(void) { start = 0.0f; }
-    virtual ~UnlockAnim(void) {}
-    virtual void Enter(void) {
-        start = CalculateTimeDelta();
-        done = 0;
-        UIHideGroup(0x1D);
-    }
-    virtual void Update(void) {
-        f32 now = CalculateTimeDelta();
-        f32 t0 = start;
-        if (now < t0 || now - t0 > 1.5f) {
-            done = 1;
-        }
-        if (done) {
-            UIShowGroup(0x1D);
-        }
-    }
-    virtual int Key(int key) { return done == 0; }
-
-    f32 start;  // offset 0x18
-    u8 done;    // offset 0x1C
-};
-
-ModuleTag lbl_8055F3D8;
-UnkStatic123s lbl_80498F00;
-u32 lbl_8055F3E0 = ARGB(0x7F, 0, 0, 0);
-ChalPath* gChallengePath;  // the challenge path
-u8 lbl_8055F3E8;
-bool lbl_8055F3E9;
-u8 gShowingChallengeRecords;
-u8 gChallengePickingEvent;  // event picking (not difficulty picking)
-u8 lbl_8055F3EC;
-static UnlockAnim sUnlockAnim;  // lbl_80498F20
-extern "C" const char* GetLocalizedString(const char* key);
-extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
-
-extern "C" {
-
-// "Challenge difficulty N unlocked" message box.
-void ShowChallengeUnlockMessage(u8* p, int difficulty) {
-    char buf[100];
-    SafeSprintf(buf, 100, "EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", difficulty);
-    MenuItem items[] = {
-        MenuItem(0, 5, &sUnlockAnim, 0, 0),
-        MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
-        MenuItem("message", GetLocalizedString(buf)),
-        MenuItem(lbl_8055B860, 6, 0, -2, 13),
-        MenuItem(lbl_8055BAB8, 8, (const void*)fn_80261A40, 2, 0),
-        MenuItem(lbl_80498F00),
-    };
-    MenuDesc desc = lbl_802FA6D4;
-    desc.items = items;
-    UIDoMappedDialog(&desc, -999, -999, 1);
-}
-
-}  // extern "C"
-
-void* operator new(size_t size, const char* tag);
-
-
-extern "C" {
-
-void InitializeChallengeMode(PathScreenBuf* s) {
-    int i;
-    int j;
-    s->numEvents = 0;
-    s->numLevels = gChallengePath->NumLevels();
-    memset(s->evObjs, 0, sizeof(s->evObjs));
-    memset(s->lvObjs, 0, sizeof(s->lvObjs));
-    s->events.count = 0;
-    s->levels.count = 0;
-    for (i = 0; i < MinI(gChallengePath->NumLevels(), 3); i++) {
-        s->lvObjs[i] = gChallengePath->GetLevel(i);
-        s->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
-        for (j = 0; j < MinI(s->lvObjs[i]->NumEvents(), 6); j++) {
-            s->evObjs[s->numEvents] = s->lvObjs[i]->GetEvent(j);
-            s->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
-            s->numEvents++;
-        }
-    }
-    s->sound = CreateSound2D("a_levelup.sfx", 0);
-    if (s->sound) {
-        s->sound->SetVolume(1.0f);
-    } else {
-        GamePanic("Error creating unlock sound in MCHALLENGEMODE!");
-    }
-    RedrawNodes();
 }
 
 }  // extern "C"
@@ -1011,15 +800,11 @@ inline NodeVec6::NodeVec6(void) {
     count = 0;
 }
 
-
 void EventNode::Enter(void) {}
-
 
 void EventNode::Exit(void) {}
 
-
 int EventNode::Key(int key) { return 0; }
-
 
 void EventNode::Update(void) {
     if (f1E && lbl_8055F3E9 && !gShowingChallengeRecords) {
@@ -1032,8 +817,6 @@ void EventNode::Update(void) {
         UIHideGroup(0x1E);
     }
 }
-
-
 
 const char* GetGradeDisplayName(int grade);
 
@@ -1105,12 +888,9 @@ extern "C" {
 
 void LevelNode::Enter(void) {}
 
-
 void LevelNode::Exit(void) {}
 
-
 int LevelNode::Key(int key) { return 0; }
-
 
 void LevelNode::Update(void) {
     if (f1F && lbl_8055F3E9) {
@@ -1118,9 +898,6 @@ void LevelNode::Update(void) {
         f1F = 0;
     }
 }
-
-
-
 
 // The node's label source (slot 0xC returns the text).
 class NodeText {
@@ -1205,7 +982,5 @@ void LevelNode::Draw(void) {
 }
 
 // Defined below the functions that own the six static sizes: retail's .sbss has those between the flags and this.
-u8* gChallengeScreen;  // the challenge map screen
-
-
+PathScreenBuf* gChallengeScreen;  // the challenge map screen
 
