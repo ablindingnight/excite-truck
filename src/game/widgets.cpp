@@ -365,10 +365,10 @@ struct RotatingChoiceFieldsNew {char base[0x368];int resource;unsigned char mode
 struct RotatingChoiceDescriptorNew {u32 first;int flags,x,y,width,height,kind;float scale;char name[0x64];u32 option84,gap88,gap8c,option90,option94,gap98,gap9c,gapa0;float rx,ry,rz;};
 extern "C" {extern const float lbl_805634F0,lbl_805634F4,lbl_805634F8;}
 static inline float ChoiceDotContractNew(float x,float y,float z,float a,float b,float c){return z*c+(x*a+y*b);}
-static inline void ChoiceTransformVectorNew(const RotationMatrix* matrix,const RotationVec* input,RotationVec* out){const float (*m)[3]=matrix->m;if(out==input){float first,second,third;first=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);second=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);third=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);out->x=first;out->y=second;out->z=third;}else{out->x=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);out->y=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);out->z=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);}}
+static inline void ChoiceTransformVectorNew(const RotationMatrix* matrix,const Vec* input,RotationVec* out){const float (*m)[3]=matrix->m;if(out==input){float first,second,third;first=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);second=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);third=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);out->x=first;out->y=second;out->z=third;}else{out->x=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);out->y=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);out->z=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);}}
 
 extern "C" {
-static inline void ChoiceApplyOffsetNew(ChoicePoseNew* pose,const RotationVec* input){RotationVec translated;ChoiceTransformVectorNew(&pose->basis,input,&translated);pose->translation.v[0]+=translated.x;pose->translation.v[1]+=translated.y;pose->translation.v[2]+=translated.z;}
+static inline void ChoiceApplyOffsetNew(ChoicePoseNew* pose,const Vec* input){RotationVec translated;ChoiceTransformVectorNew(&pose->basis,input,&translated);pose->translation.v[0]+=translated.x;pose->translation.v[1]+=translated.y;pose->translation.v[2]+=translated.z;}
 }
 
 extern "C" {
@@ -1385,9 +1385,9 @@ CustomText::CustomText(RotatingChoiceDescriptorNew* desc,const char* label,int* 
 UIStyleInputFields spec={};spec.fontName=desc->name;spec.height=desc->scale;spec.field08=desc->flags;spec.words0C[0]=desc->option90;spec.words0C[1]=desc->option90;spec.words0C[4]=desc->option84;spec.words0C[7]=desc->option94;spec.words0C[8]=desc->option94;spec.field38=desc->option84;
 int resource=fn_8022A86C(&spec);f->resource=resource;((WidgetFragment*)this)->height=resource;UpdateWidgetBounds(((WidgetFragment*)this));
 ChoicePoseNew pose;pose.basis.m[0][0]=(1.0f);pose.basis.m[0][1]=(0.0f);pose.basis.m[0][2]=(0.0f);pose.basis.m[1][0]=(0.0f);pose.basis.m[1][1]=(1.0f);pose.basis.m[1][2]=(0.0f);pose.basis.m[2][0]=(0.0f);pose.basis.m[2][1]=(0.0f);pose.basis.m[2][2]=(1.0f);pose.translation.v[0]=(0.0f);pose.translation.v[1]=(0.0f);pose.translation.v[2]=(0.0f);
-RotationVec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffsetNew(&pose,&input);
+Vec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffsetNew(&pose,&input);
 float x,y,z;memcpy(&x,&desc->rx,4);memcpy(&y,&desc->ry,4);memcpy(&z,&desc->rz,4);
-if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)f->pose=0;else{RotationVec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);f->pose=CreateUIContext(&pose,(1.0f));}}
+if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)f->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);f->pose=CreateUIContext(&pose,(1.0f));}}
 CustomText::~CustomText(void) {WidgetFragment* self=(WidgetFragment*)this;RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)self;if(f->pose){DeleteUIContext(f->pose);f->pose=0;}fn_8022A8E4(f->resource);}
 void CustomText::Slot28(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)((WidgetFragment*)this);if(f->pose){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->pose,context);AppendNodeToUIList(&scope);}UILabel::Slot28();if(f->pose)UpdateTopSlot();}
 Column::Column(FormattedChoiceDescriptor* desc, UITable* provider, int column) : UIWidget((WidgetDesc*)desc) { WidgetFragment* self=(WidgetFragment*)this;fn_8021BA64(self,desc->width,desc->height,provider,column,desc->name,desc->font,desc->option90,desc->optiona4,desc->option94,desc->option98,(int)desc->lineHeight,desc->option84);}
@@ -2378,10 +2378,10 @@ void CircleList::Slot28(void) {
                 sprintf(one, "%c", (int)(signed char)text[j]);
                 dst->xf.basis = src->xf.basis;
                 dst->xf.translation = src->xf.translation;
-                RotationVec input = {x, y, 0.0f};
+                Vec input = {x, y, 0.0f};
                 ChoiceApplyOffsetNew(&dst->xf, &input);
-                float angleProduct = scale * pos; RotationVec rotation = {0.0f, 0.0f, angleProduct + base};
-                Mat3FromEuler(&m, &rotation);
+                float angleProduct = scale * pos; Vec rotation = {0.0f, 0.0f, angleProduct + base};
+                Mat3FromEuler(&m, (const RotationVec*)&rotation);
                 Mat3Mul(&dst->xf.basis, &m, &dst->xf.basis);
                 AppendNodeToUIList(dst);
                 DrawColoredText(one, self->font, (0.0f), self->radius, self->color, 9, (1.0f), (0.0f), (1.0f));
@@ -2504,7 +2504,7 @@ int FadeButton::Slot6C(int key) {
     WidgetFragment* self = (WidgetFragment*)this;int* focus=(int*)self->unknown258;if(focus&&(int)self->label!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
 TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) { WidgetFragment* self=(WidgetFragment*)this;ResourceTextPrefix* f=(ResourceTextPrefix*)self;strcpy(f->text,"");f->localized=0;switch(desc->fielda0){case 0:f->localized=1;strcpy(f->text,"");break;case 1:{int second=fn_80129D90(1,1,8);int first=fn_80129D90(1,0x42,0x45);sprintf(f->text,"Continued on %c%d",first,second);break;}}if(context)f->context=context;else f->context=(int)fn_80131234((const char*)desc+0x20);f->resource=fn_80232578((const char*)desc+0x40);f->style=desc->style90;f->flags=desc->flags;f->scale=desc->scale/(float)fn_80232B70(f->resource);f->owned=0;f->asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))fn_80224DDC(self,x,y,z);}
 TextBox::~TextBox(void) {WidgetFragment* self=(WidgetFragment*)this;AssetFormatPrefix* f=(AssetFormatPrefix*)self;if(f->owned)DeleteUIContext(f->asset);fn_802328D4(f->resource);f->resource=0;f->first=0;strcpy(f->text,"");}
-void fn_80224DDC(WidgetFragment* self,float x,float y,float z){ResourceTextPrefix* f=(ResourceTextPrefix*)self;f->owned=1;f->asset=fn_8022EE9C();RotationVec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,&rotation);Mat3Mul(target,&matrix,target);}
+void fn_80224DDC(WidgetFragment* self,float x,float y,float z){ResourceTextPrefix* f=(ResourceTextPrefix*)self;f->owned=1;f->asset=fn_8022EE9C();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void fn_80232C50(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
 static inline const char* NextResourceTextGlyphNew(const char* p){const unsigned char* u=(const unsigned char*)p;if((*u&0xf0)==0xe0)return p+3;if((*u&0xe0)==0xc0)return p+2;return p+1;}
 // NonMatching: text origin uses F24 instead of the original F25 (four instruction words).
@@ -2741,7 +2741,7 @@ ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {WidgetFragment*
 ControlButton::~ControlButton(void) {WidgetFragment* self=(WidgetFragment*)this;EffectImage351* f=(EffectImage351*)self;if(f->owned)DeleteUIContext(f->matrix);if(f->image)fn_80235380(f->image);f->image=0;}
 void ControlButton::Slot28(void) {
     WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */SceneResourcePrefix* f=(SceneResourcePrefix*)self;if(f->owned){const UIContext* context=GetTopUIContext();InterpolateTransforms(&scope,f->asset,context);AppendNodeToUIList(&scope);}CalculateScreenPosition(&f->x,&f->y,self->left,self->top);if(f->model&&f->frame>=0&&f->frame<15)fn_802354A0(f->model, f->x, f->y, (0.0f), f->width, f->height, f->frame, 0xffffffffu);if(f->owned)UpdateTopSlot();}
-void fn_80227044(WidgetFragment* self,float x,float y,float z){AssetRotationPrefix* f=(AssetRotationPrefix*)self;f->owned=1;f->matrix=fn_8022EE9C();RotationVec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->matrix->xf.basis;Mat3FromEuler(&matrix,&rotation);Mat3Mul(target,&matrix,target);}
+void fn_80227044(WidgetFragment* self,float x,float y,float z){AssetRotationPrefix* f=(AssetRotationPrefix*)self;f->owned=1;f->matrix=fn_8022EE9C();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->matrix->xf.basis;Mat3FromEuler(&matrix,(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
   WidgetFragment* self=(WidgetFragment*)this;TimedImage349* f=(TimedImage349*)self;
  CalculateScreenPosition(&f->x,&f->y,self->left,self->top);f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();

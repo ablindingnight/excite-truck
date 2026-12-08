@@ -390,8 +390,8 @@ static inline void AddInto(RVec3& out, const CVec3& a, const RVec3& b) {
 }
 
 struct CamPreset {
-    CVec3 off;
-    CVec3 rot;
+    Vec off;
+    Vec rot;
     f32 fov;
 };
 

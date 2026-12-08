@@ -161,7 +161,7 @@ void RegisterPathClient(void* obj, const char* name, const char* file) {
     }
     c->grounded = 0;
     if (c->grounded) {
-        V3 pos = {0.0f, 0.0f, 0.0f};
+        Vec pos = {0.0f, 0.0f, 0.0f};
         c->groundOffset = pos.y - fn_801DD88C(pos.x, pos.z);
     } else {
         c->groundOffset = 0.0f;
