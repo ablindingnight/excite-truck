@@ -651,12 +651,6 @@ inline HermitePathData* HermiteDrone::PathData(void) {
     return entry->data;
 }
 
-/* Helper name unproven */
-static inline HermiteKey* NextLoopKey(HermitePathData* path, int segment) {
-    int count = path->count;
-    return path->keys + (count + (segment + 1)) % count;
-}
-
 void HermiteDrone::UpdateLoop(f32 dt) {
     HermitePathData* data = PathData();
     HermiteKey* k = data->Loop(seg);
@@ -672,9 +666,9 @@ void HermiteDrone::UpdateLoop(f32 dt) {
         q0 = q1;
         v0 = v1;
         HermitePathData* nextPath = entry->data;
-        q1 = NextLoopKey(nextPath, seg)->rot;
+        q1 = nextPath->keys[(nextPath->count + (seg + 1)) % nextPath->count].rot;
         nextPath = entry->data;
-        v1 = NextLoopKey(nextPath, seg)->v;
+        v1 = nextPath->keys[(nextPath->count + (seg + 1)) % nextPath->count].v;
     }
     HermitePathData* d = entry->data;
     HermiteKey* keys = d->keys;
