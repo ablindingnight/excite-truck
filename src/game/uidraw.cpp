@@ -477,14 +477,11 @@ char* FormatNumberWithCommas(char* buf, int size, u32 value) {
     int n = size - 1;
     int digits = n - (n - 1) / 3;
     u32 max = 1;
-    int i;
-    for (i = 0; i < digits; i++) {
+    for (int i = 0; i < digits; i++) {
         max *= 10;
     }
     u32 lim = max - 1;
-    if (value < lim) {
-        lim = value;
-    }
+    lim = MIN(value, lim);
     char* p = buf + size;
     *--p = 0;
     value = lim;
