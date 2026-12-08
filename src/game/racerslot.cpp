@@ -114,7 +114,6 @@ static inline void Push(PlainValMatrix& f, f32 x, f32 y, f32 z) {
 struct MatRef { Mat3* m; };  // name unproven
 
 int fn_8026A698(u8* p, int i) {
-    f32* r;
     CarBody* car = ((CamRec*)p)->car;
     CameraRacerSlot* s = &lbl_80499E60[i];
     int ok = 1;
@@ -161,7 +160,6 @@ int fn_8026A698(u8* p, int i) {
     }
     if (!s->active) {
         f32 room[2] = {1000.0f, 1000.0f};
-        r = room;
         for (int k = 0; k < 2; k++) {
             ValVec3 from = *(const ValVec3*)&((CamRec*)p)->carFrame.origin;
             ValVec3 side;
@@ -178,9 +176,8 @@ int fn_8026A698(u8* p, int i) {
             TAddSTo(&from, &dir, -0.5f);
             TAddS(&to, &from, &dir, 5.0f);
             if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
-                *r = fn_8026A63C(&hit.x, &from.x, &dir.x);
+                room[k] = fn_8026A63C(&hit.x, &from.x, &dir.x);
             }
-            r++;
         }
         ((CamRec*)p)->b138 = 1;
         s->active = 1;
