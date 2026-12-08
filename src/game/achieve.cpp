@@ -207,9 +207,6 @@ inline AchSchedule::AchSchedule(ValueNode* node) {
 
 void AchLoad(void) {
     ValueNode* node;
-    AchSchedule* sched;
-    u32 i;
-    int idx;
 
     {
         u32 n;
@@ -224,14 +221,14 @@ void AchLoad(void) {
         return;
     }
 
-    for (i = 0; (node = lbl_8055D610->GetChild(i)) != NULL; i++) {
+    for (u32 i = 0; (node = lbl_8055D610->GetChild(i)) != NULL; i++) {
         if (strcasecmp(node->GetName(), "achievement_schedule") != 0) {
             continue;
         }
-        idx = AchFindCategory(node->GetValue("name"));
+        int idx = AchFindCategory(node->GetValue("name"));
         if (idx >= 0 && idx < NUM_CATEGORIES) {
             if ((u32)idx < NUM_CATEGORIES) {
-                sched = new ("AchievementSchedule") AchSchedule(node);
+                AchSchedule* sched = new ("AchievementSchedule") AchSchedule(node);
                 lbl_802FDF30[idx].schedule = sched;
             }
         } else {
@@ -241,12 +238,10 @@ void AchLoad(void) {
 }
 
 void AchFree(void) {
-    u32 i;
-
     if (lbl_8055D610 == NULL) {
         return;
     }
-    for (i = 0; i < NUM_CATEGORIES; i++) {
+    for (u32 i = 0; i < NUM_CATEGORIES; i++) {
         if (lbl_802FDF30[i].schedule != NULL) {
             delete lbl_802FDF30[i].schedule;
             lbl_802FDF30[i].schedule = NULL;
@@ -378,12 +373,7 @@ void AchAddValue(int category, s32 value) {
     if (AchIsRecording()) {
         if (category == 0 && lbl_8055D614) {
             s32 total = AchGetValue(category, IdentGetCurrentSlot());
-            s32 limited = value;
-
-            s32 room = lbl_8055D618 - total;
-            if (room < value) {
-                limited = room;
-            }
+            s32 limited = MIN(lbl_8055D618 - total, value);
             fn_802E30C8("Achievements: limiting value %d to %d due to scoring limiter", value, limited);
             value = limited;
         }
@@ -411,17 +401,14 @@ void AchQueryValue(AchQuery* q) {
 }
 
 int AchGetLevel(int category, s32 value) {
-    const AchSchedule* sched;
-    int i;
-
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
-        sched = lbl_802FDF30[category].schedule;
+        const AchSchedule* sched = lbl_802FDF30[category].schedule;
         if (sched != NULL) {
             AchLevel* levels = sched->levels;
             if (levels == NULL) {
                 return 0;
             }
-            for (i = 0; i < sched->count; i++) {
+            for (int i = 0; i < sched->count; i++) {
                 if (levels[i].threshold > value) {
                     return i;
                 }
@@ -433,10 +420,8 @@ int AchGetLevel(int category, s32 value) {
 }
 
 s32 AchGetLevelThreshold(int category, int level) {
-    AchSchedule* sched;
-
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
-        sched = lbl_802FDF30[category].schedule;
+        AchSchedule* sched = lbl_802FDF30[category].schedule;
         if (sched != NULL) {
             AchLevel* levels = sched->levels;
             if (levels == NULL || sched->count < level || level <= 0) {
@@ -449,10 +434,8 @@ s32 AchGetLevelThreshold(int category, int level) {
 }
 
 s32 AchGetLevelCount(int category) {
-    AchSchedule* sched;
-
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
-        sched = lbl_802FDF30[category].schedule;
+        AchSchedule* sched = lbl_802FDF30[category].schedule;
         if (sched != NULL) {
             return sched->count;
         }
@@ -515,18 +498,13 @@ static inline void StoreModelStat(int found, int empty, const char* name, int ca
 }
 
 void AchAddModelStat(int category, const char* model, s32 value) {
-    const char* name;
-    int found;
-    int empty;
-    u32 i;
-
     if (!AchIsRecording()) {
         return;
     }
-    name = GetBaseChassisName(model);
-    found = -1;
-    empty = -1;
-    for (i = 0; i < NUM_MODELS; i++) {
+    const char* name = GetBaseChassisName(model);
+    int found = -1;
+    int empty = -1;
+    for (u32 i = 0; i < NUM_MODELS; i++) {
         if (empty < 0 && s_race.models[i].name[0] == '\0') {
             empty = i;
         } else if (strcasecmp(s_race.models[i].name, name) == 0) {
