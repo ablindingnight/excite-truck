@@ -20,8 +20,7 @@
 #include "game/mathutil.h"
 
 // Query cell scale. The name is unproven.
-extern const f32 kTreeCellScale;
-const f32 kTreeCellScale = 2.0f;
+const f32 kTreeCellScale = 2;
 
 extern "C" {
 double sqrt(double x);
@@ -921,9 +920,8 @@ typedef void (*TreeQuery)(s32 handle, const RVec3* pos, int size, int n, f32 r, 
 
 void fn_802BE07C(const RVec3* pos, TreeQuery cb) {
     f32 x = pos->x;
-    const f32& size = kTreeCellScale;
-    s16 bx = ((s16)(int)(x / size) / 128) * 128 + 0x40;
-    s16 bz = ((s16)(int)(pos->z / size) / 128) * 128 + 0x40;
+    s16 bx = ((s16)(int)(x / kTreeCellScale) / 128) * 128 + 0x40;
+    s16 bz = ((s16)(int)(pos->z / kTreeCellScale) / 128) * 128 + 0x40;
     for (int i = -0x80; i <= 0x80; i += 0x80) {
         for (int j = -0x80; j <= 0x80; j += 0x80) {
             FanCell* f = fn_802BE844(bx + i, bz + j, 0x40);
