@@ -19,7 +19,6 @@ typedef SessionScreen GarageList;
 
 #include <string.h>
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -574,7 +573,7 @@ int fn_8024EC3C(void) {
     if (GetButtonState(fn_802E4A10(), 5) && GetButtonState(fn_802E4A10(), 6)) {
         ok = 1;
     }
-    if (ok || ((GarageList*)PTR(lbl_8055F2EC, 0xD0))->Unlocked(U32(lbl_8055F2EC, 0x2C))) {
+    if (ok || ((CarSlotList*)lbl_8055F2EC)->list->Unlocked(((CarSlotList*)lbl_8055F2EC)->sel)) {
         return 1;
     }
     fn_80216D28();
@@ -586,38 +585,38 @@ int fn_8024EC3C(void) {
 
 // Shows car `sel` of the list: its name (the extreme version when owned), stats, unlock progress and paint.
 // Index of the car currently shown.
-static inline s32 SelectedCar(u8* g) { return S32(g, 0x2C); }
+static inline s32 SelectedCar(u8* g) { return ((CarSlotList*)g)->sel; }
 
 static inline void ShowCar(u8* g, s32 sel) {
-    const char* name = ((GarageList*)PTR(g, 0xD0))->Name(sel);
+    const char* name = ((CarSlotList*)g)->list->Name(sel);
     VehicleInfo* info = FindVehicleNamed(name, 0);
     const char* base = name;
-    if (((u8*)GetVehicleColor(info, 0))[8] && ((GarageList*)PTR(g, 0xD0))->IsExtreme(sel)) {
-        name = ((GarageList*)PTR(g, 0xD0))->ExtremeName(sel);
+    if (((u8*)GetVehicleColor(info, 0))[8] && ((CarSlotList*)g)->list->IsExtreme(sel)) {
+        name = ((CarSlotList*)g)->list->ExtremeName(sel);
     }
     VehicleInfo* v = FindVehicleNamed(name, 0);
-    SafeStrCopy((char*)(g + 0x60), v->chassis, 0x20);
-    if (((GarageList*)PTR(g, 0xD0))->IsExtreme(sel)) {
-        fn_801345D8((char*)(g + 0x80), 0x40, "\\extreme_star %s", v->display_name + 1);
+    SafeStrCopy(((CarSlotList*)g)->chassis, v->chassis, 0x20);
+    if (((CarSlotList*)g)->list->IsExtreme(sel)) {
+        fn_801345D8(((CarSlotList*)g)->name, 0x40, "\\extreme_star %s", v->display_name + 1);
     } else {
-        SafeStrCopy((char*)(g + 0x80), v->display_name, 0x40);
+        SafeStrCopy(((CarSlotList*)g)->name, v->display_name, 0x40);
     }
-    S32(g, 0xC4) = ((GarageList*)PTR(g, 0xD0))->IsExtreme(sel) ? 5 : -1;
-    *(s32*)PTR(g, 0x34) = v->id;
-    *(s32*)PTR(g, 0x30) = v->unk9C;
-    ((StatPanel*)PTR(g, 0x38))->SetCar(v->chassis);
-    ((CarUIScreen*)PTR(g, 0x4C))->nextTint = ((GarageList*)PTR(g, 0xD0))->Unlocked(sel) == 0;
+    S32(g, 0xC4) = ((CarSlotList*)g)->list->IsExtreme(sel) ? 5 : -1;
+    *((CarSlotList*)g)->car = v->id;
+    *((CarSlotList*)g)->color = v->unk9C;
+    ((CarSlotList*)g)->panel->SetCar(v->chassis);
+    ((CarSlotList*)g)->ui->nextTint = ((CarSlotList*)g)->list->Unlocked(sel) == 0;
     s32 races = -1;
     s32 aaas = -1;
     if (!GetUnlockReq(base, &races, &aaas)) {
         aaas = -1;
         races = -1;
     }
-    if (!((GarageList*)PTR(g, 0xD0))->IsExtreme(sel) && races >= 0 && aaas >= 0) {
-        fn_801345D8((char*)(g + 0x3C), 0x10, "%d/%d", AchievementsGetModelStat(0, (char*)(g + 0x60)), races);
+    if (!((CarSlotList*)g)->list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
+        fn_801345D8((char*)(g + 0x3C), 0x10, "%d/%d", AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis), races);
         fn_801345D8((char*)(g + 0x50), 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)(g + 0x60)), aaas);
     } else {
-        FormatIntWithPrefix((char*)(g + 0x3C), 0x10, AchievementsGetModelStat(0, (char*)(g + 0x60)));
+        FormatIntWithPrefix((char*)(g + 0x3C), 0x10, AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis));
         FormatIntWithPrefix((char*)(g + 0x50), 0x10, AchievementsGetModelStat(1, (char*)(g + 0x60)));
     }
     ShowCarColor(g);
@@ -625,9 +624,9 @@ static inline void ShowCar(u8* g, s32 sel) {
 
 // Picks a random car for the garage and shows it.
 int PickRandomGarageCar(void) {
-    s32 sel = fn_80129D18(1, S32(lbl_8055F2EC, 0x1C) - 1);
+    s32 sel = fn_80129D18(1, ((CarSlotList*)lbl_8055F2EC)->count - 1);
     u8* g = lbl_8055F2EC;
-    S32(g, 0x2C) = sel;
+    ((CarSlotList*)g)->sel = sel;
     ShowCar(g, SelectedCar(g));
     return 0;
 }
@@ -650,34 +649,34 @@ inline SlotStrip::SlotStrip(int n) {
 
 CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui) : SlotStrip(list->Count()) {
     u8* p = (u8*)this;
-    F32(p, 0x28) = S32(p, 0x2C);
-    PTR(p, 0xC8) = (u8*)CarIconTable::Acquire();
-    PTR(p, 0xD0) = (u8*)list;
-    PTR(p, 0x30) = (u8*)color;
-    PTR(p, 0x34) = (u8*)car;
-    PTR(p, 0x38) = (u8*)panel;
-    PTR(p, 0x4C) = (u8*)ui;
-    U8(p, 0x80) = 0;
-    PTR(p, 0xCC) = (u8*)new ("c_list") CarEntry[S32(p, 0x1C)];
+    pos = this->sel;
+    icons = CarIconTable::Acquire();
+    this->list = list;
+    this->color = color;
+    this->car = car;
+    this->panel = panel;
+    this->ui = ui;
+    this->name[0] = 0;
+    entries = new ("c_list") CarEntry[count];
     ValueTable* t = fn_80131808("caricons.val");
     s32 sel = 0;
-    for (int i = 0; i < S32(p, 0x1C); i++) {
-        CarEntry* e = &((CarEntry*)PTR(p, 0xCC))[i];
-        e->vehicle = FindVehicleNamed(((GarageList*)PTR(p, 0xD0))->Name(i), 0);
-        if (e->vehicle->id == *(s32*)PTR(p, 0x34)) {
+    for (int i = 0; i < count; i++) {
+        CarEntry* e = &entries[i];
+        e->vehicle = FindVehicleNamed(this->list->Name(i), 0);
+        if (e->vehicle->id == *this->car) {
             sel = i;
         }
-        e->extreme = ((GarageList*)PTR(p, 0xD0))->IsExtreme(i);
+        e->extreme = this->list->IsExtreme(i);
         for (int k = 0; k < 2; k++) {
-            const char* name = ((GarageList*)PTR(p, 0xD0))->Name(i);
+            const char* name = this->list->Name(i);
             if (k == 1 && e->extreme) {
                 VehicleInfo* x = FindVehicle(e->vehicle->base);
-                if (x->id == *(s32*)PTR(p, 0x34)) {
+                if (x->id == *this->car) {
                     sel = i;
                 }
                 name = x->chassis;
             }
-            e->icon[k] = FindIcon((CarIconTable*)PTR(p, 0xC8), name);
+            e->icon[k] = FindIcon(icons, name);
             if (e->icon[k] < 0) {
                 fn_802E317C("mvehicle: can't find %s in caricons.val", name);
             }
@@ -686,7 +685,7 @@ CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* pane
         if (((u8*)GetVehicleColor(e->vehicle, 0))[8] && e->extreme) {
             on = 1;
         }
-        SlotAnim* s = &((SlotAnim*)PTR(p, 0x18))[i];
+        SlotAnim* s = &slots[i];
         if (on != s->sel) {
             s->sel = on;
             s->t = (f32)__fabs(s->t);
@@ -696,10 +695,10 @@ CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* pane
         e->value = 0;
     }
     fn_80131818(t);
-    S32(p, 0x2C) = sel;
-    F32(p, 0x28) = sel;
+    this->sel = sel;
+    pos = sel;
     ShowCar(p, sel);
-    S32(p, 0xC0) = 1;
+    fC0 = 1;
 }
 
 }  // extern "C"
@@ -1002,14 +1001,14 @@ double fmod(double x, double y);
 
 int CarPick::Key(int key) {
     u8* p = (u8*)this;
-    s32 sel = S32(p, 0x2C);
-    CarEntry* e = &((CarEntry*)PTR(p, 0xCC))[sel];
+    s32 sel = this->sel;
+    CarEntry* e = &entries[sel];
     u8* paint = (u8*)GetVehicleColor(e->vehicle, 0);
     switch (key) {
     case 0x125:
         if (sel > 0) {
             s32 n = sel - 1;
-            S32(p, 0x2C) = n;
+            this->sel = n;
             ShowCar(p, n);
         } else {
             fn_80216D28();
@@ -1018,8 +1017,8 @@ int CarPick::Key(int key) {
         return 1;
     case 0x127: {
         s32 n = sel + 1;
-        if (n < S32(p, 0x1C)) {
-            S32(p, 0x2C) = n;
+        if (n < count) {
+            this->sel = n;
             ShowCar(p, n);
         } else {
             fn_80216D28();
@@ -1031,7 +1030,7 @@ int CarPick::Key(int key) {
     case 0x128: {
         u8 extreme = e->extreme;
         if (extreme) {
-            if (NearZero(fmod(AbsF(((SlotAnim*)PTR(p, 0x18))[sel].t), 1.0))) {
+            if (NearZero(fmod(AbsF(slots[sel].t), 1.0))) {
                 int on = 0;
                 if (!paint[8] && extreme) {
                     on = 1;
@@ -1097,15 +1096,14 @@ static inline f32 UnlerpClamp01(f32 a, f32 b, f32 x) { return MaxF(MinF(1.0f, (x
 void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
     f32 s, pw;           // the star pulse and its width
     f32 v2, u2, v1, u1;  // the icon's texture rectangle
-    u8* p = (u8*)this;
-    CarEntry* e = &((CarEntry*)PTR(p, 0xCC))[i];
+    CarEntry* e = &entries[i];
     u32* sel = GetVehicleColor(e->vehicle, 0);
     u32 color = PaintColor(e, lbl_80498C48.alt ? sel[0] : sel[1]);
     if (e->value) {
         color = e->value;
     }
-    int locked = ((GarageList*)PTR(p, 0xD0))->Unlocked(i) == 0;
-    int extreme = !locked && ((GarageList*)PTR(p, 0xD0))->IsExtreme(i) ? 1 : 0;
+    int locked = list->Unlocked(i) == 0;
+    int extreme = !locked && list->IsExtreme(i) ? 1 : 0;
     u32 frame = locked ? 0xFF808080 : -1;
     fn_802354A0(art, x, y, 0.0f, w, h, shown && extreme, frame);
     f32 fade = fn_80216CB4();
@@ -1129,7 +1127,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
     }
     int k = shown > 0 ? shown : 0;
     k = k >= 1 ? 1 : k;
-    CarIcon* ic = &((CarIconTable*)PTR(p, 0xC8))->icons[e->icon[k]];
+    CarIcon* ic = &icons->icons[e->icon[k]];
     u1 = ic->u1;
     v1 = ic->v1;
     u2 = ic->u2;
@@ -1170,8 +1168,8 @@ int ColorPick::Key(int key) {
     u8* p = (u8*)this;
     switch (key) {
     case 0x125:
-        if (S32(p, 0x2C) > 0) {
-            s32 c = --S32(p, 0x2C);
+        if (sel > 0) {
+            s32 c = --sel;
             SaveColor(p, c);
             ShowChangedColor(p);
         } else {
@@ -1180,8 +1178,8 @@ int ColorPick::Key(int key) {
         }
         return 1;
     case 0x127:
-        if (S32(p, 0x2C) < S32(p, 0x1C) - 1) {
-            s32 c = ++S32(p, 0x2C);
+        if (sel < count - 1) {
+            s32 c = ++sel;
             SaveColor(p, c);
             ShowChangedColor(p);
         } else {
