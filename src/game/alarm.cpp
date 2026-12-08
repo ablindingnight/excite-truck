@@ -36,13 +36,12 @@ void ProcessAlarmEvents(void) {
     s32 now = lbl_8055E3C4;
     while (lbl_8055E764 > 0) {
         AlarmEvent* e = lbl_8055E760;
-        int i;
         if (now < e->time) {
             break;
         }
         e->fn(e->a, e->b, e->c);
         lbl_8055E764--;
-        for (i = 0; i < lbl_8055E764; i++) {
+        for (int i = 0; i < lbl_8055E764; i++) {
             lbl_8055E760[i] = lbl_8055E760[i + 1];
         }
     }
