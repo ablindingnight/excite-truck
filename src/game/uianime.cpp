@@ -624,15 +624,12 @@ f32 UiSpecialList::Length(void) { return 0.0f; }
 
 void UiSpecialList::Apply(f32 t) {
     f32 now = CalculateTimeDelta();
-    UiSpecial* s;
     for (int i = 0; i < n; i++) {
-        s = &items[i];
-        if (s->active) {
-            f32 time = now - s->start;
-            s->track.Apply(time);
-            s = &items[i];
-            if (s->autoEnd && time > LastTime(&s->track)) {
-                s->active = 0;
+        if (items[i].active) {
+            f32 time = now - items[i].start;
+            items[i].track.Apply(time);
+            if (items[i].autoEnd && time > LastTime(&items[i].track)) {
+                items[i].active = 0;
             }
         }
     }
