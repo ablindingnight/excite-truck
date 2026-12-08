@@ -32,10 +32,9 @@ StringTable* LoadStringTable(const char* name) {
         fn_802E317C("Wrong string table version %x (expecting %x) in %s", version, 0, name);
     }
     if (swap) {
-        int i;
         SwapWordB((u8*)&t->count);
         SwapWordB((u8*)&t->unk4);
-        for (i = 0; i < 16; i++) {
+        for (int i = 0; i < 16; i++) {
             SwapWordB((u8*)&t->column[i]);
         }
         SwapWordB((u8*)&t->stride);
