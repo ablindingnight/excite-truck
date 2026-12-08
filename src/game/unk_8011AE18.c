@@ -34,13 +34,6 @@ f32 fxptof(s32 arg0) {
 }
 
 // Scales float samples by `gain` into clamped 16-bit PCM.
-// The 64-bit borrow of v - bound: d gets the low word of the difference and v becomes the borrow mask (0 or -1).
-// RAD wrote this as inline assembly on register variables (proof: retail's scheduler never moves anything across
-// the subfe, which only assembly statements cause; the mask lands in v's own register and the difference in d's).
-// The C form is the same arithmetic for other compilers.
-#pragma push
-#pragma global_optimizer off  /* same code as lifetimes/propagation/unroll_loops off; see ExpandPlane */
-#pragma ppc_unroll_speculative off
 void quanttos16s(s16 *arg0, f32 *arg1, u32 arg2, f32 farg0) {
     register u32 lo = 0x7FFF8000;
     register s16 *out = arg0 - 1;
@@ -50,24 +43,13 @@ void quanttos16s(s16 *arg0, f32 *arg1, u32 arg2, f32 farg0) {
     register u32 d;
     for (i = 0; i < arg2; i++) {
         v = (s32)(*arg1 * farg0);
-        v ^= 0x80000000;
-        BINK_BORROW(d, lo, v);
-        d &= ~v;
-        v = d - 32768;
-        v ^= 0x80000000;
-        BINK_BORROW(d, hi, v);
-        d &= v;
-        v = d + 32767;
+        BINK_CLAMP16(v, d, lo, hi);
         arg1++;
         *++out = v;
     }
 }
-#pragma pop
 
 // Interleaves two float channels (left at arg1, right after it) into clamped 16-bit stereo PCM.
-#pragma push
-#pragma global_optimizer off  /* same code as lifetimes/propagation/unroll_loops off; see ExpandPlane */
-#pragma ppc_unroll_speculative off
 void quanttos16chans2(s16 *arg0, f32 *arg1, u32 arg2, f32 farg0) {
     register u32 l;
     register f32 *right;
@@ -81,22 +63,8 @@ void quanttos16chans2(s16 *arg0, f32 *arg1, u32 arg2, f32 farg0) {
     for (i = 0; i < arg2; i++) {
         l = (s32)(*arg1 * farg0);
         r = (s32)(farg0 * *right);
-        l ^= 0x80000000;
-        BINK_BORROW(d, lo, l);
-        d &= ~l;
-        l = d - 32768;
-        l ^= 0x80000000;
-        BINK_BORROW(d, hi, l);
-        d &= l;
-        l = d + 32767;
-        r ^= 0x80000000;
-        BINK_BORROW(d, lo, r);
-        d &= ~r;
-        r = d - 32768;
-        r ^= 0x80000000;
-        BINK_BORROW(d, hi, r);
-        d &= r;
-        r = d + 32767;
+        BINK_CLAMP16(l, d, lo, hi);
+        BINK_CLAMP16(r, d, lo, hi);
         out[1] = l;
         right++;
         arg1++;
@@ -104,7 +72,6 @@ void quanttos16chans2(s16 *arg0, f32 *arg1, u32 arg2, f32 farg0) {
         *out = r;
     }
 }
-#pragma pop
 
 void read_rle_samples(f32 *arg0, s32 arg1, void *arg2, f32 *arg3, s32 arg4) {
     u32 var_r29;

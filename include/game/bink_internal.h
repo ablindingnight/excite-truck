@@ -610,15 +610,30 @@ extern s32 BinkFileIdle(DVDFileInfo*);
 extern void BinkFileClose(void*);
 extern s32 BinkFileBGControl(void*, s32);
 
-// Scales float samples by `gain` into clamped 16-bit PCM.
-// The 64-bit borrow of v - bound: d gets the low word of the difference and v becomes the borrow mask (0 or -1).
-// RAD wrote this as inline assembly on register variables (proof: retail's scheduler never moves anything across
-// the subfe, which only assembly statements cause; the mask lands in v's own register and the difference in d's).
-// The C form is the same arithmetic for other compilers.
+// RAD's branch-free clamp of v to 16 bits (lo = 0x7FFF8000, hi = 0x80007FFF, d is scratch), in assembly: subfc/subfe
+// turn each bound's borrow into a mask. The C form is the same arithmetic for other compilers.
 #ifdef __MWERKS__
-#define BINK_BORROW(d, bound, v) asm { subfc d, bound, v ; subfe v, v, v }
+#define BINK_CLAMP16(v, d, lo, hi) asm {                    \
+    xoris v, v, 0x8000 ;                                    \
+    subfc d, lo, v ;                                        \
+    subfe v, v, v ;                                         \
+    andc  d, d, v ;                                         \
+    addi  v, d, -32768 ;                                    \
+    xoris v, v, 0x8000 ;                                    \
+    subfc d, hi, v ;                                        \
+    subfe v, v, v ;                                         \
+    and   d, d, v ;                                         \
+    addi  v, d, 32767 }
 #else
-#define BINK_BORROW(d, bound, v) { u64 t_ = (u64)(v) - (bound); (d) = (u32)t_; (v) = (u32)(t_ >> 32); }
+#define BINK_CLAMP16(v, d, lo, hi) {                        \
+    u64 t_;                                                 \
+    (v) ^= 0x80000000;                                      \
+    t_ = (u64)(v) - (lo);                                   \
+    (d) = (u32)t_ & ~(u32)(t_ >> 32);                       \
+    (v) = ((d) - 32768) ^ 0x80000000;                       \
+    t_ = (u64)(v) - (hi);                                   \
+    (d) = (u32)t_ & (u32)(t_ >> 32);                        \
+    (v) = (d) + 32767; }
 #endif
 
 extern u8 lbl_80329B50[];
