@@ -695,12 +695,8 @@ void DustTrail::Emit(const TRacer* r, int wheel) {
         f32 side = wh->local.x > 0.0f ? 1.0f : -1.0f;
         f32 back = wh->speed > 0.0f ? 1.0f : -1.0f;
         RVec3 p(wh->local.x, 0.2f + wh->local.y, wh->local.z - 0.4f * back);
-        f32 t;
         Xform(&p, r->body);
-        t = InvLerp(0.0f, 2.7f, MaxF(r->body->wheels[2].slip, r->body->wheels[3].slip));
-        t = 1.0f < t ? 1.0f : t;
-        t = t > 0.0f ? t : 0.0f;
-        a = Lerp(0.25f, 1.0f, t);
+        a = LerpRange(0.0f, 2.7f, 0.25f, 1.0f, MaxF(r->body->wheels[2].slip, r->body->wheels[3].slip));
         if (r->camDist < 2500.0f) {
             EmitDustTrail(small, &p, &r->body->vel, a);
             if (rear) {
