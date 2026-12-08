@@ -375,8 +375,7 @@ public:
             tx->color = cur ? 0xFFFFFF00 : 0xC0202020;
             DrawTextFormatted(text, 100.0f + off - 20.0f, -86.0f, i == 0 ? "FIJI" : "MEXICO");
         }
-        f32 p = pos;
-        pos = p + 0.05f * ((f32)sel - p);
+        pos = Lerp(pos, (f32)sel, 0.05f);
     }
     virtual int Key(int key);
 
@@ -1240,12 +1239,10 @@ inline void MenuTimer::Update(void) {
 // first vtable batch (Update sits between Draw and Key in .text while its "mdemo" string follows the tables).
 inline int MenuTimer::Key(int key) {
     s32 now = GetMilliseconds();
-    s32 t0 = start;
-    if (now < t0 + 750) {
+    if (now < start + 750) {
         return 0;
     }
-    s32 d = dur;
-    if (d && now - t0 > d - 500) {
+    if (dur && now - start > dur - 500) {
         return 0;
     }
     if (kind != 1) {
@@ -1253,7 +1250,7 @@ inline int MenuTimer::Key(int key) {
     }
     switch (key) {
     case 27:
-        if ((u32)mode & 2) {
+        if (mode & 2) {
             kind = 4;
             break;
         }
