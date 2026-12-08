@@ -1192,7 +1192,7 @@ inline void Arena::Step(PlayerData* pd) {
 
 // PROVISIONAL: helper name/signature and the pointer/timer value ownership are
 // inferred from matching output; the original inline boundary is unproven.
-static inline int TallyDelta(SetStat* const& entry, int gap) {
+static inline int TallyDelta(SetStat* entry, int gap) {
     const f32& now = Time();
     f32 start = entry->time;
     f32 lo = 0.3f + (0.2f + 0.05f * entry->best) + 0.05f * (entry->best - gap);
