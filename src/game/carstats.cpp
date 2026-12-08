@@ -28,7 +28,6 @@ void CarStatsInit(void) {
     int i;
     ValueNode* entry;
     CarStats* cs;
-    int n;
 
     lbl_8055D570 = 1;
     lbl_8055D574 = fn_80131808("car_stats.val");
@@ -40,7 +39,7 @@ void CarStatsInit(void) {
     }
 
     lbl_8055D578 = new ("car_stats") CarStats[lbl_8055D57C];
-    n = 0;
+    int n = 0;
     for (i = 0; (entry = lbl_8055D574->GetChild(i)) != NULL; i++) {
         if (strcasecmp(entry->GetName(), "carstats") == 0 && entry->Has("chassis")) {
             u32 k;
@@ -71,9 +70,7 @@ void CarStatsInit(void) {
 }
 
 CarStats* CarStatsLookup(const char* chassis) {
-    int i;
-
-    for (i = 0; i < lbl_8055D57C; i++) {
+    for (int i = 0; i < lbl_8055D57C; i++) {
         if (strcasecmp(lbl_8055D578[i].chassis, chassis) == 0) {
             return &lbl_8055D578[i];
         }
