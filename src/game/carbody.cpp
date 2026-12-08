@@ -1192,7 +1192,7 @@ void CarBody::vf14(void) {
     if (f328) {
         SaveDamageState(this, &state);
         fn_80279C00(f328, &state);
-        if (fn_801769C4() == 2 && type != 'PCAR' && !(U8(this, 0x260) & 4)) {
+        if (fn_801769C4() == 2 && type != 'PCAR' && !(ident.b6C & 4)) {
             fn_80181EAC(f328);
             CopyCarStateBlock(f328, &state);
         }
@@ -2471,7 +2471,7 @@ void fn_80186DE8(void) {
             }
             speed = PSVECMag((const Vec*)&car->vel);
             speed = speed > 1.0f ? speed : 1.0f;
-            k = 9.81f * (-1.5f * car->mass) * F32(car, 0x25E4) / speed;
+            k = 9.81f * (-1.5f * car->mass) * car->f25E4 / speed;
             f32 dv[3];
             dv[0] = car->vel.x * k;
             dv[1] = car->vel.y * k;
@@ -3215,7 +3215,7 @@ void fn_8018A750(CarBody* p);
 // 0x3C and the surface at 0x40) at rest: clears the impulses, wheel loads and gear state.
 /* Real member body (2026-11-23): the descriptor parameter is used directly, `this` until the chassis node is found, the
    byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use. */
-void SetState__7CarBodyFPC9BodyState(CarBody* p, const u8* s) {
+void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
     RMtx frame;
     RVec3 off;
     RVec3 rotated;
@@ -3227,7 +3227,7 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const u8* s) {
     p->torque.z = 0.0f;
     p->ClearImpulses();
     fn_80189C64(p);
-    frame = *(RMtx*)s;
+    frame = s->mtx;
     Scale(&off, &p->offset, -1.0f);
     PlaceRotate(&rotated, &off, &frame);
     frame.pos.x = frame.pos.x + rotated.x;
@@ -3238,9 +3238,9 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const u8* s) {
     f32 vz;
     f32 vy;
     f32 vx;
-    vx = ((BodyState*)s)->vel.x;
-    vy = ((BodyState*)s)->vel.y;
-    vz = ((BodyState*)s)->vel.z;
+    vx = s->vel.x;
+    vy = s->vel.y;
+    vz = s->vel.z;
     p->block.vel[0] = vx;
     p->block.vel[1] = vy;
     p->block.vel[2] = vz;
@@ -3854,7 +3854,7 @@ s32 CarBody::vf34(RPacket* pk_) {
     pk->flags = this->a4;
     pk->gear = lbl_8055E918[this->index].gear;
     u8* w = ((u8*)this) + 0x23AC;
-    u8* out = ((u8*)pk_) + 0x26;
+    u8* out = pk->wheel[0];
     for (int i = 0; i < 4; i++) {
         u32 flags = ((CbWheel*)w)->flags;
         if (((CbWheel*)w)->grounded) {
