@@ -592,9 +592,7 @@ WaterPool::WaterPool(const PoolDesc* d, const PoolGeom* g, const char* texName) 
     buf = new ("water mesh") s16[ny * (nx * 2)];
     memset(buf, 0, ny * (nx * 4));
     cur = buf;
-    s32 n = nx * ny;
-    n <<= 1;
-    prev = (s16*)((char*)buf + n);
+    prev = buf + nx * ny;
     desc = *d;
     desc.color &= 0xFFFFFF;
     timer = 0.0f;
