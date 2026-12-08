@@ -35,4 +35,21 @@ public:
     AITune tune;        // offset 0x4
 };
 
+// A track's line tuning (lineinfo.cpp fills it from lineinfo.val; CenterLine::blips points at it). Names unproven apart
+// from the value keys.
+struct LineParams {
+    f32 minT;      // offset 0x0
+    f32 maxT;      // offset 0x4
+    f32 minDist;   // offset 0x8
+    f32 curvT;     // offset 0xC
+    f32 curvDist;  // offset 0x10
+};
+
+struct LineInfo {
+    char name[64];      // offset 0x0
+    AIExceptions exc;   // offset 0x40
+    LineParams params;  // offset 0x60
+    void* extra;        // offset 0x74
+};
+
 #endif

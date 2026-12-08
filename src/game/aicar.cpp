@@ -1,8 +1,7 @@
 // AI driver (0x8019309C-0x80198F14): the per-car AI behind each computer opponent - tunables
 // ("moveout_timer_f", "pass_hys_min", ...), wake/sleep/pit/wreck messages, racing-line following,
 // passing and pushing, overheat and turbo management, and the per-frame steering and throttle.
-// Written against raw field offsets (the AIDriver object is 0x30C bytes). Names are guesses apart from
-// the strings.
+// The AIDriver object is 0x30C bytes. Names are guesses apart from the strings.
 #include "game/buildquery.h"
 #include "game/common.h"
 #include "game/proxer.h"
@@ -13,25 +12,16 @@
 #include "game/raceopts.h"
 #include "game/rvec.h"
 #include "game/rigid.h"
+#include "game/carbody.h"
 #include "macros.h"
 #include <string.h>
 #include "game/mathutil.h"
 #include "game/deity.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
-#define VCALL(T, p, slot) ((T)(*(void**)(*(u8**)(p) + (slot))))
-
-// A vector copied as words (array member).
-struct PVec3 {
-    f32 v[3];
-};
 
 // A mixed view: the car's DeityCar (car + 0x270, fn_801B2ED0; slot 0x08 = Reset) and the car's value table
-// (car + 0x2C0). Its 0x08 is NOT a destructor; the destructor-first classes use VFollow/VMode/VSelf below.
+// (car + 0x2C0). Its 0x08 is NOT a destructor; VMode below is destructor-first.
 class VIface {
 public:
     virtual void v08(void);
@@ -76,35 +66,6 @@ public:
     virtual void vA4(void);
     virtual void vA8(void);
     virtual void vAC(s32 a);
-};
-
-// The AI driver itself (lbl_80333348: AIDriver_vf08 is its destructor).
-class VSelf {
-public:
-    virtual ~VSelf(void);
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-};
-
-// The driver's two LineFollowers (d + 0x168 / 0x19C): destructor at 0x08, SetLine at 0x0C.
-class VFollow {
-public:
-    virtual ~VFollow(void);
-    virtual void SetLine(int line);
 };
 
 // The game mode (fn_801B83A0, GameMode family: destructor at 0x08).
@@ -168,7 +129,7 @@ double fmod(double x, double y);
 f32 fn_80129DC4(int seed, f32 lo, f32 hi);  // random float
 int fn_80129D18(int seed, int n);           // random int
 void fn_8023E52C(void* a);
-u8* fn_8017960C(s32 id);
+CarBody* fn_8017960C(s32 id);
 void fn_80134CD4(s32 car, void* out);
 f32* fn_80137C54(int a);
 int fn_801769B8(void);
@@ -193,8 +154,10 @@ f32 fn_801671FC(s32 car);
 int fn_801B89F8(void);
 s32 fn_801B2F24(void);
 s32 fn_801B2F40(s32 i);
-f32 fn_80137850(u8* p);
-void* fn_801B2ED0(s32 id);
+struct NearCar;
+f32 fn_80137850(const NearCar* p);
+struct DeityBlob;
+DeityBlob* fn_801B2ED0(s32 id);
 s32 fn_801671AC(s32 car);
 int fn_8015FBCC(void* car, V2* out, int a, s32 o);
 int fn_80167544(s32 car);
@@ -225,10 +188,12 @@ struct AIVec : AIVecBase {
     u8 buf[0x600];
 };
 
-extern u8* lbl_804348E8[8];  // cars (defined in carbody.cpp, the owner of 0x804348E8)
-u8* lbl_804349C0[8];  // AI drivers by car
+extern CarBody* lbl_804348E8[8];  // cars (defined in carbody.cpp, the owner of 0x804348E8)
+class AIDriver;
+class ListedDriver;
+AIDriver* lbl_804349C0[8];  // AI drivers by car
 struct DriverList {
-    u8* items[8];
+    ListedDriver* items[8];
     s32 count;
 } lbl_804349E0;
 
@@ -259,19 +224,6 @@ f32 lbl_8055E584;
 f32 lbl_8055E588;
 AIVec lbl_80434A10;
 
-#define CAR(d) PTR(d, 0x294)
-
-// The controller's car link: 0x290 car index, 0x294 the car's body. Some code reaches the body through the
-// const accessor, whose read MWCC does not merge with a plain CAR(d) read.
-struct AICarLink {
-    u8 pad[0x290];
-    s32 id;
-    RigidBody* body;
-    RigidBody* Body() const { return body; }
-};
-#define LINK(d) ((const AICarLink*)(d))
-#define CARID(d) S32(d, 0x290)
-
 // Helpers unproven (names and existence): the forms that keep retail's unfolded identities, single constant loads
 // and operand order where a plain literal does not.
 static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
@@ -293,7 +245,57 @@ public:
     virtual void v48(void) = 0;  // called on every listed driver (slot 0x48); name unproven
 };
 
-// The AI driver (aidriver.cpp's new AIDriver). Its overrides keep their raw-offset bodies (d = this).
+extern "C" void fn_80137788(Pair* p, int car, V2* out);
+extern "C" void fn_801377EC(Pair* p, int car, V2* out);
+
+// The drive targets passed to the control sink.
+struct AITarget {
+    f32 x;      // offset 0x0
+    f32 y;      // offset 0x4
+    f32 speed;  // offset 0x8
+    f32 k;      // offset 0xC
+};
+
+// Another car near this one, seen from `car`.
+struct NearCar {
+    NearCar(void) {
+        pair = 0;
+        other = -1;
+        flag = 0;
+    }
+    NearCar(Pair* p, int car) {
+        pair = p;
+        if (p) {
+            fn_80137788(p, car, &rel);
+            fn_801377EC(p, car, &vel);
+            flag = car == p->a ? p->aFlag : p->bFlag;
+            other = car == p->a ? p->b : p->a;
+        } else {
+            rel.x = 0.0f;
+            rel.y = 0.0f;
+            vel.x = 0.0f;
+            vel.y = 0.0f;
+            flag = 0;
+            other = 0;
+        }
+    }
+    Pair* pair;  // offset 0x0
+    V2 rel;      // offset 0x4
+    V2 vel;      // offset 0xC
+    u8 flag;     // offset 0x14
+    s32 other;   // offset 0x18
+};
+
+// One side's best overtaking gap (AIDriver::Avoid left and right; filled by fn_8019703C): the car to pass.
+struct SideHit {
+    u8 valid;
+    NearCar hit;
+    f32 best;
+    s32 count;
+    int Car() const { return valid ? hit.other : -1; }
+};
+
+// The AI driver (aidriver.cpp's new AIDriver). Field names unproven; fXX names are offsets.
 class AIDriver : public IDriver {
 public:
     AIDriver(void);
@@ -306,86 +308,231 @@ public:
     virtual void vf38(const RVec3* dir, RVec3* b, int kind, u8* other);
     virtual void vf3C(const RVec3* pt, RVec3* imp, int a, u8* other);
     virtual void vf44(void);
-    u8 pad04[0x64];
-    /* Helper name unproven */
-    struct State {
-        State(void) {
-            s68 = 0;
-            s70 = 10000;
-            f6C = 0.0f;
-            s78 = 0;
-            s90 = -1;
-            u8C = 0;
-            sA0 = 0;
-            sB8 = -1;
-            uB4 = 0;
-        }
-        s32 s68;         // 0x68
-        f32 f6C;         // 0x6C
-        s32 s70;         // 0x70
-        u8 pad74[4];
-        s32 s78;         // 0x78
-        u8 pad7C[0x10];
-        u8 u8C;          // 0x8C
-        s32 s90;         // 0x90
-        u8 pad94[0xC];
-        s32 sA0;         // 0xA0
-        u8 padA4[0x10];
-        u8 uB4;          // 0xB4
-        s32 sB8;         // 0xB8
-    } state;             // 0x68
-    u8 padBC[0x168 - 0xBC];
-    struct Followers { LineFollower ahead; LineFollower behind; } follow;  // 0x168
-    u8 pad1D0[0x30C - 0x1D0];
+    // Some code reaches the body through the const accessor, whose read MWCC does not merge with a plain one.
+    CarBody* Body(void) const { return body; }
+    // The lines blend over 1.5 s when the car changes line.
+    struct Followers {
+        LineFollower prev;
+        LineFollower cur;
+        f32 switchTime;
+    };
+    // The sub-blocks below are the ones vf30 clears one by one.
+    struct Aim {
+        f32 offset;
+        V2 pos;
+        u8 valid;
+    };
+    struct Drive {
+        AITarget target;
+        u8 pad10[0x10];
+        V2 dir;
+        V2 linePos;
+        f32 f50;
+        f32 f54;
+        V2 lineSide;
+        V2 lineDir;
+        ILPos ahead;
+    };
+    struct Avoid {
+        SideHit left;
+        SideHit right;
+        f32 lo;
+        f32 hi;
+        f32 x;
+        f32 laneLo;
+        f32 laneHi;
+        f32 y;
+        s32 car;
+        f32 weight;
+        f32 line;
+        f32 push;
+    };
+    struct Tail {
+        f32 time;
+        f32 weight;
+        f32 line;
+        f32 side;
+        u8 valid;
+        s32 count;
+        f32 f104;
+        f32 f108;
+        f32 f10C;
+        f32 relSpeed;
+        s32 car;
+        s32 lastCar;
+    };
+    struct Pass {
+        u8 valid;
+        f32 speed;
+        f32 dist;
+        f32 nextDist;
+        f32 side;
+        f32 carSpeed;
+        f32 f134;
+        s32 car;
+        s32 lastCar;
+        s32 hold;
+        f32 nudge;
+        f32 lastNudge;
+        f32 nudgeDecay;
+        f32 nudgeTime;
+        u8 f154;
+        u8 pad155[0x164 - 0x155];
+    };
+    struct Times {
+        f32 f1D4;
+        f32 lost;
+        f32 f1DC;
+        f32 f1E0;
+        f32 start;
+        f32 f1E8;
+        f32 held;
+        f32 f1F0;
+        f32 bumped;
+        f32 f1F8;
+        f32 turbo;
+        f32 overheat;
+        f32 f204;
+    };
+    struct Wander {
+        f32 cur;
+        f32 tgt;
+        f32 start;
+        f32 t0;
+        f32 dur;
+        f32 next;
+        f32 f238;
+    };
+    struct Controls {
+        f32 steer;
+        f32 throttle;
+        f32 brake;
+    };
+    struct Now {
+        f32 time;
+        f32 speed;
+        f32 laneHalf;
+        f32 lateral;
+        f32 latSpeed;
+        f32 travel;
+        f32 trackHalf;
+        DState* state;
+    };
+    struct Tuning {
+        AITune* from;
+        AITune* to;
+        f32 start;
+        AITune cur;
+    };
+    struct Talk {
+        u8 car;
+        u8 f1;
+        u8 f2;
+        s32 f4;
+        u8 f8;
+    };
+
+    s32 tick;              // offset 0x4
+    Aim aim;               // offset 0x8
+    s32 turn;              // offset 0x18
+    f32 lineSpeed;         // offset 0x1C
+    Drive drive;           // offset 0x20
+    Avoid avoid;           // offset 0x74
+    Tail tail;             // offset 0xEC
+    Pass pass;             // offset 0x11C
+    IdealFollower* ideal;  // offset 0x164
+    Followers lines;       // offset 0x168
+    Times times;           // offset 0x1D4
+    u8 wasAirborne;        // offset 0x208
+    f32 f20C;              // offset 0x20C
+    s32 step;              // offset 0x210
+    s32 nextStep;          // offset 0x214
+    f32 stepTime;          // offset 0x218
+    f32 f21C;              // offset 0x21C
+    Wander wander;         // offset 0x220
+    Controls ctl;          // offset 0x23C
+    f32 steerDamp;         // offset 0x248
+    f32 f24C;              // offset 0x24C
+    u8 f250;               // offset 0x250
+    f32 f254;              // offset 0x254
+    f32 f258;              // offset 0x258
+    f32 pitBlend;          // offset 0x25C
+    s32 pitStep;           // offset 0x260
+    f32 pitLine;           // offset 0x264
+    s32 mode;              // offset 0x268 (DState::mode)
+    Now now;               // offset 0x26C
+    DeityBlob* deity;      // offset 0x28C
+    s32 index;             // offset 0x290
+    CarBody* body;         // offset 0x294
+    CbWheel* wheels;       // offset 0x298
+    s32 skill;             // offset 0x29C
+    f32 stuck;             // offset 0x2A0
+    u8 connected;          // offset 0x2A4
+    u8 asleep;             // offset 0x2A5
+    u8 held;               // offset 0x2A6
+    u8 f2A7;               // offset 0x2A7
+    f32 hitBrake;          // offset 0x2A8
+    char name[8];          // offset 0x2AC
+    s32 f2B4;              // offset 0x2B4
+    f32 startLane;         // offset 0x2B8
+    f32 startBlend;        // offset 0x2BC
+    f32 f2C0;              // offset 0x2C0
+    s32 rival;             // offset 0x2C4
+    LineInfo* line;        // offset 0x2C8
+    f32 f2CC;              // offset 0x2CC
+    u32 flags;             // offset 0x2D0
+    Tuning tuning;         // offset 0x2D4
+    Talk talk;             // offset 0x2FC
+    u8 pad308[0x30C - 0x308];
 };
 
 extern "C" {
 
-int fn_8019309C(u8* d, int car, int v) {
-    u8* o = lbl_804349C0[car];
+int fn_8019309C(AIDriver* d, int car, int v) {
+    AIDriver* o = lbl_804349C0[car];
     int r = 0;
-    if (o && U8(o, 0x2A4)) {
+    if (o && o->connected) {
         r = 1;
-        U8(o, 0x2FC) = CARID(d);
-        U8(d, 0x2FD) = v;
+        o->talk.car = d->index;
+        d->talk.f1 = v;
     }
     return r;
 }
 
-int fn_801930DC(u8* d, int car) {
-    u8* o = lbl_804349C0[car];
-    if (o && U8(o, 0x2A4)) {
-        return U8(o, 0x2FD);
+int fn_801930DC(AIDriver* d, int car) {
+    AIDriver* o = lbl_804349C0[car];
+    if (o && o->connected) {
+        return o->talk.f1;
     }
     return 0;
 }
 
-int fn_80193110(u8* d, int car) {
-    if (U8(d, 0x2FC) == (u8)car) {
-        U8(d, 0x2FC) = 0xFF;
+int fn_80193110(AIDriver* d, int car) {
+    if (d->talk.car == (u8)car) {
+        d->talk.car = 0xFF;
         return 1;
     }
     return 0;
 }
 
-void fn_80193138(u8* d, int car) {
-    u8* o = lbl_804349C0[car];
+void fn_80193138(AIDriver* d, int car) {
+    AIDriver* o = lbl_804349C0[car];
     if (o) {
-        U8(o, 0x304) = 20;
+        o->talk.f8 = 20;
     }
 }
 
-void fn_8019315C(u8* d, int car) {
-    u8* o = lbl_804349C0[car];
+void fn_8019315C(AIDriver* d, int car) {
+    AIDriver* o = lbl_804349C0[car];
     if (o) {
-        S32(o, 0x300)++;
+        o->talk.f4++;
     }
 }
 
-int fn_80193184(u8* d, int car) {
-    u8* o = lbl_804349C0[car];
+int fn_80193184(AIDriver* d, int car) {
+    AIDriver* o = lbl_804349C0[car];
     if (o) {
-        return U8(o, 0x2FE);
+        return o->talk.f2;
     }
     return 0;
 }
@@ -412,20 +559,20 @@ static inline void WeightedProjection(V2& result, const V2& side, const V2& dire
     result.y += direction.y * inputY;
 }
 
-void fn_8019321C(V2* out, const V2* in, const u8* m) {
+void fn_8019321C(V2* out, const V2* in, const RMtx* m) {
     V2 org;
     V2 side;
     V2 dir;
     V2 r;
-    dir.x = F32(m, 0x18);
-    dir.y = F32(m, 0x20);
+    dir.x = m->rot.z.x;
+    dir.y = m->rot.z.z;
     f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
     len = 0.01f > len ? 0.01f : len;
     f32 inv = 1.0f / len;
     dir.x *= inv;
     dir.y *= inv;
-    org.x = F32(m, 0x24);
-    org.y = F32(m, 0x2C);
+    org.x = m->pos.x;
+    org.y = m->pos.z;
     side.x = dir.y;
     side.y = -dir.x;
     f32 inputX = in->x;
@@ -437,20 +584,20 @@ void fn_8019321C(V2* out, const V2* in, const u8* m) {
     out->y = r.y;
 }
 
-void fn_8019330C(V2* out, const V2* in, const u8* m) {
+void fn_8019330C(V2* out, const V2* in, const RMtx* m) {
     V2 org;
     V2 side;
     V2 dir;
     V2 rel;
-    dir.x = F32(m, 0x18);
-    dir.y = F32(m, 0x20);
+    dir.x = m->rot.z.x;
+    dir.y = m->rot.z.z;
     f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
     len = 0.01f > len ? 0.01f : len;
     f32 inv = 1.0f / len;
     dir.x *= inv;
     dir.y *= inv;
-    org.x = F32(m, 0x24);
-    org.y = F32(m, 0x2C);
+    org.x = m->pos.x;
+    org.y = m->pos.z;
     side.x = dir.y;
     side.y = -dir.x;
     rel.x = in->x - org.x;
@@ -461,16 +608,15 @@ void fn_8019330C(V2* out, const V2* in, const u8* m) {
     out->x = xValue;
 }
 
-void fn_801933FC(u8* d, V2* v) { fn_8019330C(v, v, CAR(d) + 0x70); }
+void fn_801933FC(AIDriver* d, V2* v) { fn_8019330C(v, v, &d->body->world); }
 
 void AIDriver::vf3C(const RVec3* pt, RVec3* imp, int a, u8* other) {
-    u8* d = (u8*)this;
     int isCar = 0;
-    if (other && U32(other, 0x10) == 'PCAR') {
+    if (other && ((RigidBody*)other)->type == 'PCAR') {
         isCar = 1;
     }
     if (isCar) {
-        F32(d, 0x1F4) = F32(d, 0x26C);
+        times.bumped = now.time;
         int on = 0;
         if ((lbl_8055D430 & 1) && (lbl_8055D430 & 0x20)) {
             on = 1;
@@ -478,10 +624,10 @@ void AIDriver::vf3C(const RVec3* pt, RVec3* imp, int a, u8* other) {
         if (on) {
             f32 m = PSVECDotProduct(pt, pt);
             if (m > 562500.0f) {
-                s32 id = S32(other, 0x1EC);
-                s32 cur = S32(d, 0x2C4);
+                s32 id = ((CarBody*)other)->index;
+                s32 cur = rival;
                 if (cur == id) {
-                    RigidBody* rb = (RigidBody*)fn_8017960C(cur);
+                    CarBody* rb = fn_8017960C(cur);
                     f32 s = 2000.0f + m / 5000.0f;
                     s = s > 5000.0f ? s : 5000.0f;
                     RVec3 v;
@@ -489,60 +635,59 @@ void AIDriver::vf3C(const RVec3* pt, RVec3* imp, int a, u8* other) {
                     v.y = s;
                     v.z = 500.0f;
                     rb->AddImpulse(1.0f, &v, imp);
-                    S32(d, 0x2C4) = -1;
+                    rival = -1;
                 } else {
-                    S32(d, 0x2C4) = id;
+                    rival = id;
                 }
             }
         }
     }
 }
 
-int fn_80193524(u8* a, u8* b) {
+int fn_80193524(RigidBody* a, RigidBody* b) {
     int r = 0;
-    if ((f32)__fabs(PSVECDotProduct(a + 0x54, b + 0x54)) < 0.5f) {
+    if ((f32)__fabs(PSVECDotProduct(&a->mtx.rot.z, &b->mtx.rot.z)) < 0.5f) {
         RVec3 d;
-        d.x = F32(b, 0x60) - F32(a, 0x60);
-        d.y = F32(b, 0x64) - F32(a, 0x64);
-        d.z = F32(b, 0x68) - F32(a, 0x68);
-        f32 s = PSVECDotProduct(&d, a + 0x54);
-        r = s > -PSVECDotProduct(&d, b + 0x54);
+        d.x = b->mtx.pos.x - a->mtx.pos.x;
+        d.y = b->mtx.pos.y - a->mtx.pos.y;
+        d.z = b->mtx.pos.z - a->mtx.pos.z;
+        f32 s = PSVECDotProduct(&d, &a->mtx.rot.z);
+        r = s > -PSVECDotProduct(&d, &b->mtx.rot.z);
     }
     return r;
 }
 
 void AIDriver::vf44(void) {
-    u8* d = (u8*)this;
-    F32(d, 0x224) = 0.0f;
-    F32(d, 0x228) = 0.0f;
-    F32(d, 0x22C) = lbl_8055E3C8;
+    wander.tgt = 0.0f;
+    wander.start = 0.0f;
+    wander.t0 = lbl_8055E3C8;
 }
 
 
 void AIDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
-    u8* d = (u8*)this;
     if (other) {
-        if (U32(other, 0x10) == 'PCAR') {
+        RigidBody* o = (RigidBody*)other;
+        if (o->type == 'PCAR') {
             RVec3 rel;
-            u8* car = CAR(d);
-            rel.x = F32(other, 0x60) - F32(car, 0x60);
-            rel.y = F32(other, 0x64) - F32(car, 0x64);
-            rel.z = F32(other, 0x68) - F32(car, 0x68);
-            if (PSVECDotProduct(&rel, CAR(d) + 0x54) > 0.0f) {
-                f32 s = PSVECDotProduct(other + 0x118, other + 0x54);
+            CarBody* car = body;
+            rel.x = o->mtx.pos.x - car->mtx.pos.x;
+            rel.y = o->mtx.pos.y - car->mtx.pos.y;
+            rel.z = o->mtx.pos.z - car->mtx.pos.z;
+            if (PSVECDotProduct(&rel, &body->mtx.rot.z) > 0.0f) {
+                f32 s = PSVECDotProduct(&o->vel, &o->mtx.rot.z);
                 if (s > 4.4444447f) {
-                    if ((f32)__fabs(PSVECDotProduct(other + 0x118, other + 0x3C) / s) > 0.176f) {
-                        F32(d, 0x2A8) += 0.1f;
+                    if ((f32)__fabs(PSVECDotProduct(&o->vel, &o->mtx.rot.x) / s) > 0.176f) {
+                        hitBrake += 0.1f;
                     }
                 }
             }
         }
-        u32 t = U32(other, 0x10);
-        if ((t == 'ACAR' || t == 'PCAR') && fn_80193524(CAR(d), other)) {
-            F32(d, 0x2A8) += 0.1f;
+        u32 t = o->type;
+        if ((t == 'ACAR' || t == 'PCAR') && fn_80193524(body, o)) {
+            hitBrake += 0.1f;
         }
     }
-    if (kind < 1000 && PSVECDotProduct(dir, CAR(d) + 0x88) < 0.0f) {
+    if (kind < 1000 && PSVECDotProduct(dir, &body->world.rot.z) < 0.0f) {
         RVec3 n = *dir;
         f32 m = PSVECMag(&n);
         m = 0.01f > m ? 0.01f : m;
@@ -550,45 +695,45 @@ void AIDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
         n.x *= inv;
         n.y *= inv;
         n.z *= inv;
-        if ((f32)__fabs(PSVECDotProduct(&n, CAR(d) + 0x88)) > 0.5f) {
-            f32 v = F32(d, 0x270);
+        if ((f32)__fabs(PSVECDotProduct(&n, &body->world.rot.z)) > 0.5f) {
+            f32 v = now.speed;
             if (v < 22.222223f) {
                 if (kind != 0x6D || v < 2.2222223f) {
-                    if (S32(d, 0x268) != 1 || kind != 0x6D) {
-                        F32(d, 0x2A0) += 2.0f;
+                    if (mode != 1 || kind != 0x6D) {
+                        stuck += 2.0f;
                     }
                 }
             }
         }
     }
     if (kind == 0x3EA) {
-        F32(d, 0x2A0) += 2.0f;
+        stuck += 2.0f;
     }
     switch (kind) {
     case 0x6D:
-        U8(d, 0x2FE) = 0;
+        talk.f2 = 0;
         break;
     }
 }
 
-void fn_80193CE0(u8* d);
-void fn_801945F8(u8* d, const char* why);
+void fn_80193CE0(AIDriver* d);
+void fn_801945F8(AIDriver* d, const char* why);
 
-void fn_8019386C(u8* d) { fn_80193CE0(d); }
+void fn_8019386C(AIDriver* d) { fn_80193CE0(d); }
 
-inline void fn_80193870(u8* d) { fn_801945F8(d, "console"); }
+inline void fn_80193870(AIDriver* d) { fn_801945F8(d, "console"); }
 
-void fn_80193878(u8* d);
+void fn_80193878(AIDriver* d);
 
 // AI debug console commands: name and handler (stored as a pointer to member: this delta, vtable slot).
 struct AICommand {
     const char* name;
     s32 thisDelta;
     s32 vtblSlot;
-    void (*fn)(u8* d);
+    void (*fn)(AIDriver* d);
 };
 
-void fn_80193CD4(u8* d);
+void fn_80193CD4(AIDriver* d);
 
 AICommand lbl_80333158[4] = {
     {"wake", 0, -1, fn_8019386C},
@@ -597,64 +742,60 @@ AICommand lbl_80333158[4] = {
     {"wreck", 0, -1, fn_80193878},
 };
 
-void fn_80193878(u8* d) {
+void fn_80193878(AIDriver* d) {
     RVec3 pos;
     RVec3 at;
     RVec3 imp;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 13349.999f;
-    u8* car = CAR(d);
+    CarBody* car = d->body;
     imp.x = 10.0f;
     imp.y = 0.0f;
     imp.z = 0.0f;
-    at.x = F32(car, 0x94) + imp.x;
-    at.y = F32(car, 0x98) + imp.y;
-    at.z = F32(car, 0x9C) + imp.z;
-    ((RigidBody*)CAR(d))->AddImpulse(1.0f, &pos, &at);
+    at.x = car->world.pos.x + imp.x;
+    at.y = car->world.pos.y + imp.y;
+    at.z = car->world.pos.z + imp.z;
+    d->body->AddImpulse(1.0f, &pos, &at);
 }
-
 
 
 }  // extern "C"
 
 // AIDriver::AIDriver (fn_801938F4; aidriver.cpp's new AIDriver calls it).
 AIDriver::AIDriver(void) {
-    u8* m = ((u8*)this) + 0x168;
-    F32(m, 0x68) = -999.0f;
-    ((VFollow*)(m + 0x34))->SetLine(0);
-    ((VFollow*)m)->SetLine(0);
-    CAR(((u8*)this)) = 0;
-    CARID(((u8*)this)) = -1000;
+    Followers* m = &lines;
+    m->switchTime = -999.0f;
+    m->cur.SetLine(0);
+    m->prev.SetLine(0);
+    body = 0;
+    index = -1000;
 }
 
 extern "C" {
 
-void fn_801942F0(u8* d, int on);
-void fn_8019416C(u8* d, const char* why);
+void fn_801942F0(AIDriver* d, int on);
+void fn_8019416C(AIDriver* d, const char* why);
 
 void AIDriver::Start(void) {
-    u8* d = (u8*)this;
-    if (U8(d, 0x2A4)) {
-        fn_802E30C8("AIDriver::Connect(): Car %d: already connected!", CARID(d));
+    if (connected) {
+        fn_802E30C8("AIDriver::Connect(): Car %d: already connected!", index);
         return;
     }
-    U8(d, 0x2A4) = 1;
-    F32(d, 0x24C) = F32(CAR(d), 0x5B0);
-    fn_801942F0(d, 1);
+    connected = 1;
+    f24C = body->f5B0;
+    fn_801942F0(this, 1);
     AIDriver::vf30();
 }
 
 void AIDriver::Stop(void) {
-    u8* d = (u8*)this;
-    U8(d, 0x2A4) = 0;
-    u8* car = CAR(d);
-    S32(car, 0x24) = S32(car, 0x28);
+    connected = 0;
+    CarBody* car = body;
+    car->nAdded = car->nSub;
 }
 
 AIDriver::~AIDriver(void) {
-    u8* d = (u8*)this;
-    s32 id = CARID(d);
+    s32 id = index;
     if (id != -1000) {
         lbl_804349C0[id] = 0;
     }
@@ -662,24 +803,23 @@ AIDriver::~AIDriver(void) {
 }
 
 void AIDriver::Init(void* carp, void* q) {
-    u8* d = (u8*)this;
-    u8* car = (u8*)carp;
-    CAR(d) = car;
-    S32(d, 0x214) = 2;
-    U8(d, 0x2A4) = 0;
-    CARID(d) = S32(car, 0x1EC);
-    fn_80134CD4(CARID(d), d + 0x2AC);
-    PTR(d, 0x298) = CAR(d) + 0x23AC;
-    lbl_804349C0[CARID(d)] = d;
-    u8* x = PTR(CAR(d), 0x270);
-    PTR(d, 0x28C) = x;
-    PTR(d, 0x164) = VI(x)->v18();
+    CarBody* car = (CarBody*)carp;
+    body = car;
+    nextStep = 2;
+    connected = 0;
+    index = car->index;
+    fn_80134CD4(index, name);
+    wheels = body->wheels;
+    lbl_804349C0[index] = this;
+    DeityBlob* x = body->src;
+    deity = x;
+    ideal = x->Ideal();
     if (lbl_8055E550++ == 0) {
         lbl_8055A488 = fn_80137C54(-1)[0];
         lbl_8055A48C = fn_80137C54(-1)[1];
         lbl_8055E580 = 1;
         lbl_8055E540 = fn_801769CC()->type != 0x180304;
-        lbl_8055E554 = F32(PTR(PTR(d, 0x164), 0x2C), 0x8);
+        lbl_8055E554 = ideal->line->len[0];
         lbl_8055E56C = fn_80134B58((void*)"moveout_timer_f", 1.0f);
         lbl_8055E568 = fn_80134B58((void*)"yellow_moveout_f", 1.0f);
         lbl_8055E564 = fn_80134B58((void*)"pushout_factor", 1.0f);
@@ -698,129 +838,128 @@ void AIDriver::Init(void* carp, void* q) {
     AIDriver::vf30();
 }
 
-void fn_80193CD4(u8* d) { U8(d, 0x2A5) = 1; }
+void fn_80193CD4(AIDriver* d) { d->asleep = 1; }
 
-void fn_80193CE0(u8* d) {
-    ((VSelf*)d)->v30();
-    U8(d, 0x2A5) = 0;
+void fn_80193CE0(AIDriver* d) {
+    d->vf30();
+    d->asleep = 0;
 }
 
 f32 fn_80193D20(void) { return fn_80129DC4(3, lbl_8055E584, lbl_8055E588); }
 
-void fn_80195D80(u8* d, f32 t);
+void fn_80195D80(AIDriver* d, f32 t);
 
 void AIDriver::vf30(void) {
-    u8* d = (u8*)this;
     f32 t = lbl_8055E3C8;
     lbl_8055E57C = 0.0f;
     lbl_8055E574 = fn_801769B8() == 2;
-    memset(d + 0x8, 0, 0x10);
-    memset(d + 0x20, 0, 0x54);
-    memset(d + 0x74, 0, 0x78);
-    memset(d + 0xEC, 0, 0x30);
-    memset(d + 0x11C, 0, 0x48);
-    memset(d + 0x1D4, 0, 0x34);
-    memset(d + 0x21C, 0, 0x4);
-    memset(d + 0x220, 0, 0x1C);
-    memset(d + 0x23C, 0, 0xC);
-    memset(d + 0x2D4, 0, 0x28);
-    S32(d, 0x260) = 0;
-    S32(d, 0x2C4) = -1;
-    F32(d, 0x2B8) = 0.0f;
-    F32(d, 0x2C0) = 0.0f;
-    F32(d, 0x264) = 0.0f;
-    S32(d, 0x2D0) = 0;
-    U8(d, 0x2A7) = 0;
-    memset(d + 0x218, 0, 0x4);
-    S32(d, 0x210) = 0;
-    S32(d, 0x2B4) = lbl_8055E3C4;
-    F32(d, 0x1D4) = -1000.0f;
-    F32(d, 0x1F0) = -1000.0f;
-    F32(d, 0x1E8) = -1000.0f;
-    F32(d, 0x1E0) = -1000.0f;
-    F32(d, 0x1E4) = -1000.0f;
-    F32(d, 0x1EC) = -1.0f;
-    F32(d, 0x1F4) = -1000.0f;
-    F32(d, 0x1F8) = -1000.0f;
-    F32(d, 0x1FC) = -1000.0f;
-    F32(d, 0x204) = -1000.0f;
-    F32(d, 0x200) = fn_80193D20();
-    F32(d, 0x20C) = 0.0f;
+    memset(&aim, 0, sizeof(aim));
+    memset(&drive, 0, sizeof(drive));
+    memset(&avoid, 0, sizeof(avoid));
+    memset(&tail, 0, sizeof(tail));
+    memset(&pass, 0, sizeof(pass));
+    memset(&times, 0, sizeof(times));
+    memset(&f21C, 0, sizeof(f21C));
+    memset(&wander, 0, sizeof(wander));
+    memset(&ctl, 0, sizeof(ctl));
+    memset(&tuning, 0, sizeof(tuning));
+    pitStep = 0;
+    rival = -1;
+    startLane = 0.0f;
+    f2C0 = 0.0f;
+    pitLine = 0.0f;
+    flags = 0;
+    f2A7 = 0;
+    memset(&stepTime, 0, sizeof(stepTime));
+    step = 0;
+    f2B4 = lbl_8055E3C4;
+    times.f1D4 = -1000.0f;
+    times.f1F0 = -1000.0f;
+    times.f1E8 = -1000.0f;
+    times.f1E0 = -1000.0f;
+    times.start = -1000.0f;
+    times.held = -1.0f;
+    times.bumped = -1000.0f;
+    times.f1F8 = -1000.0f;
+    times.turbo = -1000.0f;
+    times.f204 = -1000.0f;
+    times.overheat = fn_80193D20();
+    f20C = 0.0f;
     u8 on = 0;
-    if ((fn_801769A8() & 0x800) && S32(CAR(d), 0x1F0) != 0x50) {
+    if ((fn_801769A8() & 0x800) && body->f1F0 != 0x50) {
         on = 1;
     }
-    U8(d, 0x2A5) = on;
-    U8(d, 0x208) = 0;
-    memset(d + 0x26C, 0, 0x20);
-    u8* p = PTR(d, 0x28C);
-    S32(d, 0x288) = (s32)VI(p)->v10();
-    u8* car = CAR(d);
+    asleep = on;
+    wasAirborne = 0;
+    memset(&now, 0, sizeof(now));
+    DeityBlob* p = deity;
+    now.state = p->State();
+    CarBody* car = body;
     f32 fullControl = 1.0f;
     f32 defaultSpeed = 4.4444447f;
     f32 clearControl = 0.0f;
-    F32(d, 0x25C) = clearControl;
-    F32(d, 0x144) = clearControl;
-    F32(d, 0x148) = clearControl;
-    F32(d, 0x14C) = fullControl;
-    F32(d, 0x150) = clearControl;
-    S32(d, 0x140) = 0;
-    F32(d, 0x1C) = defaultSpeed;
-    F32(d, 0x2BC) = 6.0f;
-    u8* x = PTR(car, 0x2C0);
+    pitBlend = clearControl;
+    pass.nudge = clearControl;
+    pass.lastNudge = clearControl;
+    pass.nudgeDecay = fullControl;
+    pass.nudgeTime = clearControl;
+    pass.hold = 0;
+    lineSpeed = defaultSpeed;
+    startBlend = 6.0f;
+    u8* x = (u8*)car->block.w4C;
     if (x) {
-        fn_8013B6A4(CARID(d), VI(x)->v28("speed_factor"));
+        fn_8013B6A4(index, VI(x)->v28("speed_factor"));
     }
-    S32(d, 0x29C) = GetSkillEntry(CARID(d));
+    skill = GetSkillEntry(index);
     if (fn_801667F0()) {
-        fn_8013B6A4(CARID(d), 1.0f);
+        fn_8013B6A4(index, 1.0f);
     }
-    F32(d, 0x254) = 0.0f;
-    F32(d, 0x258) = 0.5f;
-    F32(d, 0x2A8) = 0.0f;
-    F32(d, 0x2A0) = 0.0f;
-    memset(d + 0x2FC, 0, 0xC);
-    U8(d, 0x74) = 0;
-    s32* f = &S32(PTR(d, 0x164), 0xC);
+    f254 = 0.0f;
+    f258 = 0.5f;
+    hitBrake = 0.0f;
+    stuck = 0.0f;
+    memset(&talk, 0, sizeof(talk));
+    avoid.left.valid = 0;
+    s32* f = &ideal->il.mode;
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
-        U8(d, 0x250) = 0;
-        F32(d, 0xE8) = 0.0f;
-        F32(d, 0xE0) = 0.0f;
-        F32(d, 0xF0) = 0.0f;
-        F32(d, 0xF4) = 0.0f;
-        S32(d, 0x118) = -1;
-        S32(d, 0x114) = -1;
-        F32(d, 0x248) = 0.0f;
-        F32(d, 0x234) = -1000.0f;
-        F32(d, 0x22C) = -1000.0f;
-        F32(d, 0x224) = 0.0f;
-        F32(d, 0x228) = 0.0f;
-        F32(d, 0x220) = 0.0f;
-        F32(d, 0x244) = 0.0f;
-        F32(d, 0x240) = 0.0f;
-        F32(d, 0x23C) = 0.0f;
-        S32(d, 0x13C) = -1;
-        U8(d, 0x11C) = 0;
-        F32(d, 0x120) = 0.0f;
-        S32(d, 0x98) = 0;
-        F32(d, 0x94) = -1000.0f;
-        S32(d, 0xC0) = 0;
-        F32(d, 0xBC) = 1000.0f;
-        U8(d, 0x9C) = 0;
-        U8(d, 0x74) = 0;
-        F32(d, 0xC4) = 0.0f;
-        F32(d, 0xD0) = 0.0f;
-        F32(d, 0xC8) = 0.0f;
-        F32(d, 0xD4) = 0.0f;
-        U8(d, 0xFC) = 0;
-        S32(d, 0x100) = 0;
+        f250 = 0;
+        avoid.push = 0.0f;
+        avoid.weight = 0.0f;
+        tail.weight = 0.0f;
+        tail.line = 0.0f;
+        tail.lastCar = -1;
+        tail.car = -1;
+        steerDamp = 0.0f;
+        wander.next = -1000.0f;
+        wander.t0 = -1000.0f;
+        wander.tgt = 0.0f;
+        wander.start = 0.0f;
+        wander.cur = 0.0f;
+        ctl.brake = 0.0f;
+        ctl.throttle = 0.0f;
+        ctl.steer = 0.0f;
+        pass.lastCar = -1;
+        pass.valid = 0;
+        pass.speed = 0.0f;
+        avoid.left.count = 0;
+        avoid.left.best = -1000.0f;
+        avoid.right.count = 0;
+        avoid.right.best = 1000.0f;
+        avoid.right.valid = 0;
+        avoid.left.valid = 0;
+        avoid.lo = 0.0f;
+        avoid.laneLo = 0.0f;
+        avoid.hi = 0.0f;
+        avoid.laneHi = 0.0f;
+        tail.valid = 0;
+        tail.count = 0;
         *f = 0;
     }
-    if (S32(CAR(d), 0x1F0) == 0x50) {
-        fn_801B30D0(CARID(d));
+    if (body->f1F0 == 0x50) {
+        fn_801B30D0(index);
         int take = 0;
-        if (!fn_801B8570(CARID(d))) {
+        if (!fn_801B8570(index)) {
             f32 l = lbl_8055E3C8;
             if (CalculateFrameTime() < l) {
                 take = 1;
@@ -828,34 +967,34 @@ void AIDriver::vf30(void) {
         }
         if (take) {
             fn_802E30C8("aicar: new player-takeover racingline zip performed!");
-            fn_801B30E0(CARID(d));
+            fn_801B30E0(index);
         }
     }
-    F32(d, 0x1D0) = -999.0f;
-    ((VFollow*)(d + 0x19C))->SetLine(0);
-    ((VFollow*)(d + 0x168))->SetLine(0);
-    fn_80195D80(d, t);
-    S32(d, 0x268) = 6;
-    U8(d, 0x2A6) = 0;
-    F32(d, 0x21C) = 1.0f;
-    F32(d, 0x2E0) = F32(PTR(d, 0x2C8), 0x44);
-    F32(d, 0x2E4) = F32(PTR(d, 0x2C8), 0x48);
-    F32(d, 0x2E8) = F32(PTR(d, 0x2C8), 0x4C);
-    F32(d, 0x2EC) = F32(PTR(d, 0x2C8), 0x50);
-    F32(d, 0x2F0) = F32(PTR(d, 0x2C8), 0x54);
-    F32(d, 0x2F4) = F32(PTR(d, 0x2C8), 0x58);
-    F32(d, 0x2F8) = F32(PTR(d, 0x2C8), 0x5C);
-    PTR(d, 0x2D4) = d + 0x2E0;
-    PTR(d, 0x2D8) = d + 0x2E0;
-    F32(d, 0x2DC) = t;
-    S32(d, 0x4) = CARID(d) * 4;
+    lines.switchTime = -999.0f;
+    lines.cur.SetLine(0);
+    lines.prev.SetLine(0);
+    fn_80195D80(this, t);
+    mode = 6;
+    held = 0;
+    f21C = 1.0f;
+    tuning.cur.onT = line->exc.tune.onT;
+    tuning.cur.moveout = line->exc.tune.moveout;
+    tuning.cur.passout = line->exc.tune.passout;
+    tuning.cur.pushSens = line->exc.tune.pushSens;
+    tuning.cur.lookahead = line->exc.tune.lookahead;
+    tuning.cur.checks = line->exc.tune.checks;
+    tuning.cur.landing = line->exc.tune.landing;
+    tuning.from = &tuning.cur;
+    tuning.to = &tuning.cur;
+    tuning.start = t;
+    tick = index * 4;
 }
 
-void fn_8019416C(u8* d, const char* why) {}
+void fn_8019416C(AIDriver* d, const char* why) {}
 
-void fn_80194170(u8* d, f32 v) {
-    F32(d, 0x240) = Clamp01(v);
-    fn_8018ADB4(CAR(d), F32(d, 0x240));
+void fn_80194170(AIDriver* d, f32 v) {
+    d->ctl.throttle = Clamp01(v);
+    fn_8018ADB4(d->body, d->ctl.throttle);
 }
 
 static inline s32 SignBit(f32 x) { return *(s32*)&x & 0x80000000; }
@@ -863,28 +1002,28 @@ static inline f32 ClampS(f32 x, f32 lo, f32 hi) {
     x = hi < x ? hi : x;
     return x > lo ? x : lo;
 }
-void fn_801941A8(u8* d, f32 v) {
-    f32 dv = ClampS(v - F32(d, 0x23C), -0.2f, 0.2f);
-    F32(d, 0x23C) += dv;
-    if (F32(d, 0x248) < 2.0f && SignBit(F32(CAR(d), 0x25F0)) != SignBit(F32(d, 0x23C))) {
-        F32(d, 0x248) += 0.1f;
+void fn_801941A8(AIDriver* d, f32 v) {
+    f32 dv = ClampS(v - d->ctl.steer, -0.2f, 0.2f);
+    d->ctl.steer += dv;
+    if (d->steerDamp < 2.0f && SignBit(d->body->f25F0) != SignBit(d->ctl.steer)) {
+        d->steerDamp += 0.1f;
     }
-    f32 g = Clamp01(F32(d, 0x248));
-    F32(d, 0x23C) = F32(d, 0x23C) * (1.0f - g);
-    F32(d, 0x23C) = ClampS(F32(d, 0x23C), -1.0f, 1.0f);
-    fn_8018ADAC(CAR(d), F32(d, 0x23C));
+    f32 g = Clamp01(d->steerDamp);
+    d->ctl.steer = d->ctl.steer * (1.0f - g);
+    d->ctl.steer = ClampS(d->ctl.steer, -1.0f, 1.0f);
+    fn_8018ADAC(d->body, d->ctl.steer);
 }
 
-void fn_801942B8(u8* d, f32 v) {
-    F32(d, 0x244) = Clamp01(v);
-    fn_8018ADBC(CAR(d), F32(d, 0x244));
+void fn_801942B8(AIDriver* d, f32 v) {
+    d->ctl.brake = Clamp01(v);
+    fn_8018ADBC(d->body, d->ctl.brake);
 }
 
-void fn_801942F0(u8* d, int on) {
-    if ((S32(d, 0x2D0) & 0x20) || on) {
-        S32(CAR(d), 0x267C) = 1;
+void fn_801942F0(AIDriver* d, int on) {
+    if ((d->flags & 0x20) || on) {
+        d->body->f267C = 1;
     } else {
-        S32(CAR(d), 0x267C) = 0;
+        d->body->f267C = 0;
     }
 }
 
@@ -909,60 +1048,60 @@ static inline f32 RecoveryCrossBlend(f32 px, const f32& py, f32 cy, const f32& q
     f32 previousCross = PreviousRecoveryProjection(px,py,qx,qy);
     return Lerp(previousCross, currentCross, t);
 }
-void fn_80194324(u8* d) {
+void fn_80194324(AIDriver* d) {
     if (IsLoadingActive()) {
-        S32(d, 0x2D0) |= 0x10;
+        d->flags |= 0x10;
     }
     int ok = 1;
     f32 lim = 60.0f;
     f32 lo = 8.0f;
-    if (!(S32(d, 0x2D0) & 0x10)) {
-        ok = F32(CAR(d), 0x25D4) > 6.6666665f;
+    if (!(d->flags & 0x10)) {
+        ok = d->body->speed > 6.6666665f;
         if (ok) {
-            f32 dt = F32(d, 0x26C) - F32(d, 0x1D0);
+            f32 dt = d->now.time - d->lines.switchTime;
             f32 v;
             int blend = dt < 1.5f;
             if (blend) {
                 f32 fraction = dt / 1.5f;
-                v = RecoveryCrossBlend(F32(d, 0x178), F32(d, 0x17C), F32(d, 0x1B0), F32(d, 0x180), F32(d, 0x184), F32(d, 0x1B4), -CurrentRecoveryDirectionX(*(const LineFollower*)(d + 0x19C)), F32(d, 0x1B8), fraction);
+                v = RecoveryCrossBlend(d->lines.prev.dir.x, d->lines.prev.dir.y, d->lines.cur.dir.y, d->lines.prev.off.x, d->lines.prev.off.y, d->lines.cur.off.x, -CurrentRecoveryDirectionX(d->lines.cur), d->lines.cur.off.y, fraction);
             } else {
                 // PROVISIONAL: original current right-Y input ownership unproven.
-                f32 currentRightY = F32(d, 0x1B8);
-                v = Cross2(F32(d, 0x1AC), F32(d, 0x1B0), F32(d, 0x1B4), currentRightY);
+                f32 currentRightY = d->lines.cur.off.y;
+                v = Cross2(d->lines.cur.dir.x, d->lines.cur.dir.y, d->lines.cur.off.x, currentRightY);
             }
             ok = (f32)__fabs(v) < lim;
         }
-        if (!ok && F32(d, 0x1D8) >= lo) {
+        if (!ok && d->times.lost >= lo) {
             void* w = fn_801B83A0();
-            ((VMode*)w)->vAC(CARID(d));
-            F32(d, 0x1D8) = 0.0f;
+            ((VMode*)w)->vAC(d->index);
+            d->times.lost = 0.0f;
         }
     }
     if (!ok) {
-        F32(d, 0x1D8) += 4.2375712f;
+        d->times.lost += 4.2375712f;
     } else {
-        f32 v = F32(d, 0x1D8) - 4.2375712f;
-        F32(d, 0x1D8) = v > 0.0f ? v : 0.0f;
+        f32 v = d->times.lost - 4.2375712f;
+        d->times.lost = v > 0.0f ? v : 0.0f;
     }
 }
 
-void fn_801945F8(u8* d, const char* why);
-void fn_80193CD4(u8* d);
+void fn_801945F8(AIDriver* d, const char* why);
+void fn_80193CD4(AIDriver* d);
 
-void fn_801944C0(u8* d) {
-    u8* s = PTR(d, 0x288);
-    u8 w = U8(s, 0x28);
-    U8(d, 0x2A6) = w;
+void fn_801944C0(AIDriver* d) {
+    DState* s = d->now.state;
+    u8 w = s->hold;
+    d->held = w;
     if (w) {
-        if (F32(d, 0x1EC) < 0.0f) {
-            F32(d, 0x1EC) = F32(d, 0x26C);
+        if (d->times.held < 0.0f) {
+            d->times.held = d->now.time;
         }
         switch (lbl_8055E540) {
         case 2:
-            fn_8018AF04(CAR(d));
+            fn_8018AF04(d->body);
             break;
         case 1:
-            if (!(S32(d, 0x2D0) & 0x200)) {
+            if (!(d->flags & 0x200)) {
                 fn_801945F8(d, "disabled");
             }
             break;
@@ -970,28 +1109,28 @@ void fn_801944C0(u8* d) {
             fn_80193CD4(d);
             break;
         }
-        u8* p = PTR(d, 0x28C);
+        DeityBlob* p = d->deity;
         VI(p)->v30(-1);
     } else {
-        F32(d, 0x1EC) = -1.0f;
+        d->times.held = -1.0f;
     }
 }
 
 
-void fn_80194590(u8* d) {
-    if (S32(d, 0x260) == 0) {
+void fn_80194590(AIDriver* d) {
+    if (d->pitStep == 0) {
         s32 k = 1;
-        S32(d, 0x260) = 1;
-        if (S32(d, 0x18) == 1) {
+        d->pitStep = 1;
+        if (d->turn == 1) {
             k = -1;
         }
-        F32(d, 0x264) = (f32)k * (F32(d, 0x284) + lbl_8055A488 / 2.0f);
+        d->pitLine = (f32)k * (d->now.trackHalf + lbl_8055A488 / 2.0f);
     }
 }
 
-void fn_801945F8(u8* d, const char* why) {
-    if (S32(CAR(d), 0x1F0) == 0x50) {
-        if (S32(PTR(d, 0x288), 0x24) == 3) {
+void fn_801945F8(AIDriver* d, const char* why) {
+    if (d->body->f1F0 == 0x50) {
+        if (d->now.state->mode == 3) {
             fn_80194590(d);
         }
     } else {
@@ -999,36 +1138,36 @@ void fn_801945F8(u8* d, const char* why) {
     }
 }
 
-static inline f32 Blend(u8* d, u8* a, u8* b, int o) {
-    return LerpT(Clamp01((F32(d, 0x26C) - F32(d, 0x2DC)) / F32(b, 0x0)), F32(a, o), F32(b, o));
+static inline f32 Blend(AIDriver* d, AITune* a, AITune* b, int o) {
+    return LerpT(Clamp01((d->now.time - d->tuning.start) / b->onT), F32(a, o), F32(b, o));
 }
 
-void fn_80194624(u8* d) {
-    u8* e = (u8*)((AIExceptions*)(PTR(d, 0x2C8) + 0x40))->Find(F32(d, 0x280));
-    if (e != PTR(d, 0x2D8)) {
-        PTR(d, 0x2D4) = PTR(d, 0x2D8);
-        PTR(d, 0x2D8) = e;
-        F32(d, 0x2DC) = F32(d, 0x26C);
+void fn_80194624(AIDriver* d) {
+    AITune* e = d->line->exc.Find(d->now.travel);
+    if (e != d->tuning.to) {
+        d->tuning.from = d->tuning.to;
+        d->tuning.to = e;
+        d->tuning.start = d->now.time;
     }
-    F32(d, 0x2E8) = Blend(d, PTR(d, 0x2D4), PTR(d, 0x2D8), 0x8);
-    F32(d, 0x2E4) = Blend(d, PTR(d, 0x2D4), PTR(d, 0x2D8), 0x4);
-    F32(d, 0x2EC) = Blend(d, PTR(d, 0x2D4), PTR(d, 0x2D8), 0xC);
-    F32(d, 0x2F0) = Blend(d, PTR(d, 0x2D4), PTR(d, 0x2D8), 0x10);
-    F32(d, 0x2F4) = Blend(d, PTR(d, 0x2D4), PTR(d, 0x2D8), 0x14);
+    d->tuning.cur.passout = Blend(d, d->tuning.from, d->tuning.to, 0x8);
+    d->tuning.cur.moveout = Blend(d, d->tuning.from, d->tuning.to, 0x4);
+    d->tuning.cur.pushSens = Blend(d, d->tuning.from, d->tuning.to, 0xC);
+    d->tuning.cur.lookahead = Blend(d, d->tuning.from, d->tuning.to, 0x10);
+    d->tuning.cur.checks = Blend(d, d->tuning.from, d->tuning.to, 0x14);
 }
 
-void fn_801958D8(u8* d);
-void fn_80195F6C(u8* d);
+void fn_801958D8(AIDriver* d);
+void fn_80195F6C(AIDriver* d);
 
-void fn_80194844(u8* d) {
+void fn_80194844(AIDriver* d) {
     fn_801958D8(d);
-    U8(d, 0x250) = 0;
-    F32(d, 0x270) = F32(CAR(d), 0x25D4);
-    F32(d, 0x26C) = lbl_8055E3C8;
+    d->f250 = 0;
+    d->now.speed = d->body->speed;
+    d->now.time = lbl_8055E3C8;
     fn_80195F6C(d);
     fn_80194624(d);
-    U8(d, 0x14) = 0;
-    F32(d, 0x8) = 0.0f;
+    d->aim.valid = 0;
+    d->aim.offset = 0.0f;
 }
 
 
@@ -1043,40 +1182,40 @@ static inline void LaneLimits(f32* limits, f32 width, f32 position) {
 
 static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
 
-f32 fn_801948B0(u8* d, f32 t, int steer) {
+f32 fn_801948B0(AIDriver* d, f32 t, int steer) {
     f32 wander;
     f32 out = 0.0f;
-    F32(d, 0x220) = LerpT(Clamp01((F32(d, 0x26C) - F32(d, 0x22C)) / F32(d, 0x230)), F32(d, 0x228), F32(d, 0x224));
-    f32 k = fn_801673A4(CARID(d), &wander);
-    F32(d, 0x220) = F32(d, 0x220) + k * (wander - F32(d, 0x220));
-    f32 slow = lbl_8055E544 * (5.0f * lbl_8055A488 * F32(d, 0x2E4));
+    d->wander.cur = LerpT(Clamp01((d->now.time - d->wander.t0) / d->wander.dur), d->wander.start, d->wander.tgt);
+    f32 k = fn_801673A4(d->index, &wander);
+    d->wander.cur = d->wander.cur + k * (wander - d->wander.cur);
+    f32 slow = lbl_8055E544 * (5.0f * lbl_8055A488 * d->tuning.cur.moveout);
     f32 fast = 1.5f * lbl_8055A488 * lbl_8055E568;
-    f32 resp = fn_801931EC(t, F32(d, 0x2CC));
-    int calm = S32(d, 0x268) == 0 || S32(d, 0x268) == 3;
+    f32 resp = fn_801931EC(t, d->f2CC);
+    int calm = d->mode == 0 || d->mode == 3;
     f32 gain = calm ? resp * slow : resp * fast;
     f32 push = 0.0f;
-    if (steer && U8(d, 0x14)) {
-        f32 x = F32(d, 0x8);
-        f32 over = gain / 2.0f + AbsF(x) - F32(d, 0x274);
+    if (steer && d->aim.valid) {
+        f32 x = d->aim.offset;
+        f32 over = gain / 2.0f + AbsF(x) - d->now.laneHalf;
         over = over > 0.0f ? over : 0.0f;
         f32 sign = x > 0.0f ? 1.0f : -1.0f;
         push = -sign * over;
     }
-    f32 bias = F32(d, 0x144);
+    f32 bias = d->pass.nudge;
     f32 lim[2] = {0};
-    out += push + F32(d, 0x220) * gain;
-    out += bias * F32(d, 0x2E8);
+    out += push + d->wander.cur * gain;
+    out += bias * d->tuning.cur.passout;
     if (steer) {
-        if ((f32)__fabs(F32(d, 0x278)) < 2.0f + F32(d, 0x284)) {
-            LaneLimits(lim, F32(d, 0x274), F32(d, 0x8));
+        if ((f32)__fabs(d->now.lateral) < 2.0f + d->now.trackHalf) {
+            LaneLimits(lim, d->now.laneHalf, d->aim.offset);
             f32 r = lim[1] < out ? lim[1] : out;
             out = r > lim[0] ? r : lim[0];
         } else {
             out = 0.0f;
         }
     }
-    F32(d, 0x238) = out;
-    return F32(d, 0x238);
+    d->wander.f238 = out;
+    return d->wander.f238;
 }
 
 static inline V2 LerpXY(const RVec3* a, const RVec3* b, f32 t) {
@@ -1088,7 +1227,7 @@ static inline V2 LerpXY(const RVec3* a, const RVec3* b, f32 t) {
     return r;
 }
 
-void fn_80194AF4(u8* d, RVec3* out, RVec3* a, RVec3* b, f32 t) {
+void fn_80194AF4(AIDriver* d, RVec3* out, RVec3* a, RVec3* b, f32 t) {
     V2 c = LerpXY(a, b, t);
     out->x = c.x;
     out->y = c.y;
@@ -1120,23 +1259,16 @@ DeityBlob* GetDeityCarByIndex(int car);
 f32 fn_80134C1C(void);
 f32 fn_801B3064(void);
 f32 fn_80139048(void);
-f32 PSVECDistance(const u8* a, const u8* b);
+f32 PSVECDistance(const void* a, const void* b);
 class LineFollower;
 void fn_80135B9C(LineFollower* f, f32 dist, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
 
-void fn_80194FD0(u8* d, u8* out, f32 t);
+void fn_80194FD0(AIDriver* d, AITarget* out, f32 t);
 f32 fn_80194F70(const RVec3* n, const RVec3* a, const RVec3* b);
 }
 
 // Fills the drive targets: steering point, then the target speed (start ramp, following the leader of the
 // group or drafting the first free car), a per-car wobble, and finally hands it all to the control sink.
-// The drive targets passed to the control sink.
-struct AITarget {
-    f32 x;      // offset 0x0
-    f32 y;      // offset 0x4
-    f32 speed;  // offset 0x8
-    f32 k;      // offset 0xC
-};
 
 
 // The speed bonus toward another car: n . (a - b). A template (name unproven): retail emits it right after
@@ -1150,68 +1282,66 @@ f32 DotDiff(const V* n, const V* a, const V* b) {
     return PSVECDotProduct(n, &v);
 }
 
-void fn_80194C4C(u8* d, u8* out, f32 t) {
-    AITarget* o = (AITarget*)out;
+void fn_80194C4C(AIDriver* d, AITarget* out, f32 t) {
     fn_80194FD0(d, out, t);
-    u8* g = PTR(d, 0x288);
-    f32 w = F32(g, 0x34);
-    F32(out, 0x0) = F32(out, 0x0) + F32(d, 0x58) * w;
-    F32(out, 0x4) = F32(out, 0x4) + F32(d, 0x5C) * w;
+    DState* g = d->now.state;
+    f32 w = g->grid.lane;
+    out->x = out->x + d->drive.lineSide.x * w;
+    out->y = out->y + d->drive.lineSide.y * w;
     f32 speed = fn_80134C1C();
     if (fn_801769A8() & 0x400) {
         f32 now = lbl_8055E3C8;
         f32 k = Clamp01(Unlerp(now - fn_801B3064(), 0.0f, 7.0f));
         speed = Lerp(0.0f, speed, k);
     }
-    if (S32(g, 0x30) == 0) {
-        o->speed = speed;
+    if (g->grid.ahead == 0) {
+        out->speed = speed;
         for (int i = 0; i < fn_801B2F24(); i++) {
-            u8* me;
+            CarBody* me;
             DeityBlob* r = GetDeityCarByIndex(i);
-            if (i == CARID(d)) {
+            if (i == d->index) {
                 continue;
             }
-            if (S32(r->State(), 0x30) == 0) {
-                me = CAR(d);
-                u8* other = (u8*)r->Car();
-                o->speed = o->speed + DotDiff((RVec3*)(CAR(d) + 0x54), (RVec3*)(other + 0x60), (RVec3*)(me + 0x60));
+            if (r->State()->grid.ahead == 0) {
+                me = d->body;
+                RigidBody* other = (RigidBody*)r->Car();
+                out->speed = out->speed + DotDiff(&d->body->mtx.rot.z, &other->mtx.pos, &me->mtx.pos);
                 break;
             }
         }
     } else {
         f32 gap = 0.61f + (lbl_8055A48C + fn_80139048());
-        f32 dist = PSVECDistance(PTR(g, 0x30) + 0x60, CAR(d) + 0x60);
+        f32 dist = PSVECDistance(&((RigidBody*)g->grid.ahead)->mtx.pos, &d->body->mtx.pos);
         if (dist > gap) {
             f32 k = Clamp01((dist - gap) / (2.0f * gap - gap));
-            o->speed = speed + k * ((4.4444447f + speed) - speed);
+            out->speed = speed + k * ((4.4444447f + speed) - speed);
         } else {
             f32 lo = speed - 4.4444447f;
             lo = 0.0f > lo ? 0.0f : lo;
             f32 k = Clamp01((dist - (0.61f + lbl_8055A48C)) / (gap - (0.61f + lbl_8055A48C)));
-            o->speed = lo + k * (speed - lo);
+            out->speed = lo + k * (speed - lo);
         }
     }
-    o->speed = o->speed + fn_80194B60(-0.8888889f, 0.8888889f, 5.0f, F32(d, 0x26C) + 1.72f * CARID(d));
-    o->k = 0.7f;
-    if (S32(CAR(d), 0x2610) == 0) {
-        o->speed = 0.0f;
-        S32(d, 0x2D0) |= 0x10;
+    out->speed = out->speed + fn_80194B60(-0.8888889f, 0.8888889f, 5.0f, d->now.time + 1.72f * d->index);
+    out->k = 0.7f;
+    if (d->body->link == 0) {
+        out->speed = 0.0f;
+        d->flags |= 0x10;
     }
-    ((DeityBlob*)PTR(d, 0x28C))->v2C(out, &o->speed, (s32*)(d + 0x2D0));
-    S32(d, 0x2D0) |= 0x826;
+    d->deity->v2C(out, &out->speed, (s32*)&d->flags);
+    d->flags |= 0x826;
 }
 
 
-
-f32 fn_80194FC8(u8* d) { return fn_8013B744(CARID(d)); }
+f32 fn_80194FC8(AIDriver* d) { return fn_8013B744(d->index); }
 
 }  // extern "C"
 
 extern u32 lbl_8055D430;  // debug flags
 f32 fn_801931AC(f32 t, f32 a, f32 b, f32 len);
-f32 fn_801948B0(u8* d, f32 t, int steer);
-f32 fn_80194FC8(u8* d);
-u8* fn_8017960C(s32 car);
+f32 fn_801948B0(AIDriver* d, f32 t, int steer);
+f32 fn_80194FC8(AIDriver* d);
+CarBody* fn_8017960C(s32 car);
 extern "C" void fn_80137788(Pair* p, int car, V2* out);
 
 static inline V2 LerpV2(const V2& a, const V2& b, f32 t) {
@@ -1224,9 +1354,9 @@ static inline V2 LerpV2(const V2& a, const V2& b, f32 t) {
 
 // Where the AI's line is `ahead` metres on: while it is switching lines (old 0x168, new 0x19C) the two
 // are blended over the switch length.
-static inline void LineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* height) {
-    f32 at = F32(d, 0x26C);
-    int blend = at - F32(d, 0x1D0) < 1.5f;
+static inline void LineAhead(AIDriver* d, f32 ahead, V2* pos, f32* speed, f32* height) {
+    f32 at = d->now.time;
+    int blend = at - d->lines.switchTime < 1.5f;
     if (blend) {
         ILPos a;
         ILPos b;
@@ -1236,25 +1366,25 @@ static inline void LineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* height)
         V2 db;
         f32 sa;
         f32 sb;
-        fn_80135B9C((LineFollower*)(d + 0x168), ahead, &pa, &da, &sa, &a);
-        fn_80135B9C((LineFollower*)(d + 0x19C), ahead, &pb, &db, &sb, &b);
+        fn_80135B9C(&d->lines.prev, ahead, &pa, &da, &sa, &a);
+        fn_80135B9C(&d->lines.cur, ahead, &pb, &db, &sb, &b);
         if (speed) {
-            *speed = sa + ((at - F32(d, 0x1D0)) / 1.5f) * (sb - sa);
+            *speed = sa + ((at - d->lines.switchTime) / 1.5f) * (sb - sa);
         }
         if (pos) {
-            *pos = LerpV2(pa, pb, (at - F32(d, 0x1D0)) / 1.5f);
+            *pos = LerpV2(pa, pb, (at - d->lines.switchTime) / 1.5f);
         }
         if (height) {
             f32 ha = Lerp(a.seg->height, a.seg->next->height, a.t);
             f32 hb = Lerp(b.seg->height, b.seg->next->height, b.t);
-            *height = ha + ((at - F32(d, 0x1D0)) / 1.5f) * (hb - ha);
+            *height = ha + ((at - d->lines.switchTime) / 1.5f) * (hb - ha);
         }
     } else if (height) {
         ILPos b;
-        fn_80135B9C((LineFollower*)(d + 0x19C), ahead, pos, 0, speed, &b);
+        fn_80135B9C(&d->lines.cur, ahead, pos, 0, speed, &b);
         *height = Lerp(b.seg->height, b.seg->next->height, b.t);
     } else {
-        fn_80135B9C((LineFollower*)(d + 0x19C), ahead, pos, 0, speed, 0);
+        fn_80135B9C(&d->lines.cur, ahead, pos, 0, speed, 0);
     }
 }
 
@@ -1277,9 +1407,9 @@ static inline f32 NextPositionCurvature(const ILPos* position) {
     return position->seg->next->unk24;
 }
 
-static inline f32 InitialLineCurvature(u8* d, u8* prm) {
+static inline f32 InitialLineCurvature(AIDriver* d, LineInfo* prm) {
     ILPos point;
-    fn_80135B9C((LineFollower*)PTR(d, 0x164), F32(prm, 0x70) + F32(prm, 0x6C) * F32(d, 0x270), 0, 0, 0, &point);
+    fn_80135B9C(d->ideal, prm->params.curvDist + prm->params.curvT * d->now.speed, 0, 0, 0, &point);
     return Lerp(point.seg->unk24, NextPositionCurvature(&point), point.t);
 }
 // PROVISIONAL: real readonly follower-resource query of its fourth span value.
@@ -1288,13 +1418,13 @@ static inline f32 FollowerResourceSpan3(const LineFollower* follower) {
 }
 
 // PROVISIONAL: target-speed output and clamped first lookahead distance.
-static inline f32 InitialTargetDistance(u8* d, u8* out) {
-    u8* prm = PTR(d, 0x2C8);
+static inline f32 InitialTargetDistance(AIDriver* d, AITarget* out) {
+    LineInfo* prm = d->line;
     f32 curvature = InitialLineCurvature(d, prm);
-    F32(out, 0xC) = F32(d, 0x2F0) * fn_801931AC(curvature, F32(prm, 0x60),
-                                                 F32(prm, 0x64), FollowerResourceSpan3((LineFollower*)PTR(d, 0x164)));
-    f32 ahead = F32(out, 0xC) * F32(d, 0x270);
-    ahead = F32(PTR(d, 0x2C8), 0x68) > ahead ? F32(PTR(d, 0x2C8), 0x68) : ahead;
+    out->k = d->tuning.cur.lookahead * fn_801931AC(curvature, prm->params.minT,
+                                                 prm->params.maxT, FollowerResourceSpan3(d->ideal));
+    f32 ahead = out->k * d->now.speed;
+    ahead = d->line->params.minDist > ahead ? d->line->params.minDist : ahead;
     return ahead;
 }
 // PROVISIONAL actual non-blending position/speed/height query.
@@ -1326,23 +1456,23 @@ static inline f32 InterpolateSampledSpeed(const f32& current, f32 next, f32 frac
 }
 
 // PROVISIONAL: two real line samples and their actual conditional speed result.
-static inline void QueryTransitionTargets(u8* d, f32 ahead, f32 at,
+static inline void QueryTransitionTargets(AIDriver* d, f32 ahead, f32 at,
                                        V2* pa, V2* da, ILPos* a,
                                        V2* pb, V2* db, ILPos* b, f32* speed, V2* pos) {
     f32 speedValues[2];
-    fn_80135B9C((LineFollower*)(d + 0x168), ahead, pa, da, &speedValues[0], a);
-    fn_80135B9C((LineFollower*)(d + 0x19C), ahead, pb, db, &speedValues[1], b);
+    fn_80135B9C(&d->lines.prev, ahead, pa, da, &speedValues[0], a);
+    fn_80135B9C(&d->lines.cur, ahead, pb, db, &speedValues[1], b);
     if (speed) {
-        *speed = InterpolateSampledSpeed(speedValues[0], speedValues[1], AiRamp(at, F32(d, 0x1D0), 1.5f));
+        *speed = InterpolateSampledSpeed(speedValues[0], speedValues[1], AiRamp(at, d->lines.switchTime, 1.5f));
     }
     if (pos) {
-        *pos = SampledTransitionPosition(*pa, *pb, at, F32(d, 0x1D0));
+        *pos = SampledTransitionPosition(*pa, *pb, at, d->lines.switchTime);
     }
 }
 
-static inline void TargetLineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* height) {
-    f32 at = F32(d, 0x26C);
-    int blend = at - F32(d, 0x1D0) < 1.5f;
+static inline void TargetLineAhead(AIDriver* d, f32 ahead, V2* pos, f32* speed, f32* height) {
+    f32 at = d->now.time;
+    int blend = at - d->lines.switchTime < 1.5f;
     if (blend) {
         ILPos a;
         ILPos b;
@@ -1354,7 +1484,7 @@ static inline void TargetLineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* h
         if (height) {
             // Same complete new-sample/old-sample blend as exact fn_80195654.
             // Original helper boundaries and local names remain unproven.
-            f32 k = AiRamp(at, F32(d, 0x1D0), 1.5f);
+            f32 k = AiRamp(at, d->lines.switchTime, 1.5f);
             IdealPoint* newPoint = b.seg;
             IdealPoint* oldPoint = a.seg;
             IdealPoint* newNext = newPoint->next;
@@ -1363,9 +1493,9 @@ static inline void TargetLineAhead(u8* d, f32 ahead, V2* pos, f32* speed, f32* h
             *height = Lerp(oldHeight, newHeight, k);
         }
     } else if (height) {
-        QueryLineHeight((LineFollower*)(d + 0x19C), ahead, pos, speed, height);
+        QueryLineHeight(&d->lines.cur, ahead, pos, speed, height);
     } else {
-        fn_80135B9C((LineFollower*)(d + 0x19C), ahead, pos, 0, speed, 0);
+        fn_80135B9C(&d->lines.cur, ahead, pos, 0, speed, 0);
     }
 }
 // PROVISIONAL: complete real relative-position query and used forward value.
@@ -1376,64 +1506,64 @@ static inline f32 RelativeForwardDistance(Pair* pair, int car) {
 }
 
 // PROVISIONAL: complete real debug chase-target update.
-static inline void ChaseLineTargets(u8* d, u8* out) {
-    s32 lead = S32(d, 0x2C4);
+static inline void ChaseLineTargets(AIDriver* d, AITarget* out) {
+    s32 lead = d->rival;
     if (lead != -1) {
-        Pair* pr = lbl_8055E0D0->Rec(S32(d, 0x290))->table[lead];
+        Pair* pr = lbl_8055E0D0->Rec(d->index)->table[lead];
         if (pr->dist2 < 2500.0f) {
-            u8* car = fn_8017960C(lead);
-            f32 forward = RelativeForwardDistance(pr, S32(d, 0x290));
+            CarBody* car = fn_8017960C(lead);
+            f32 forward = RelativeForwardDistance(pr, d->index);
             if (forward > 0.0f) {
-                F32(out, 0x0) = F32(car, 0x60);
-                F32(out, 0x4) = F32(car, 0x68);
-                f32 v = F32(car, 0x25CC);
-                F32(out, 0x8) = 22.222223f + v;
+                out->x = car->mtx.pos.x;
+                out->y = car->mtx.pos.z;
+                f32 v = car->f25CC;
+                out->speed = 22.222223f + v;
             } else {
-                f32 v = F32(car, 0x25CC) - 4.4444447f;
-                F32(out, 0x8) = v > 4.4444447f ? v : 4.4444447f;
+                f32 v = car->f25CC - 4.4444447f;
+                out->speed = v > 4.4444447f ? v : 4.4444447f;
             }
         }
     }
 }
 
-void fn_80194FD0(u8* d, u8* out, f32 t) {
+void fn_80194FD0(AIDriver* d, AITarget* out, f32 t) {
     f32 ahead = InitialTargetDistance(d, out);
-    TargetLineAhead(d, ahead, (V2*)out, (f32*)(out + 0x8), (f32*)(d + 0x8));
-    F32(d, 0xC) = F32(out, 0x0);
-    F32(d, 0x10) = F32(out, 0x4);
-    U8(d, 0x14) = 1;
-    TargetLineAhead(d, 0.65f * ahead, 0, (f32*)(out + 0x8), 0);
-    F32(out, 0x8) = F32(out, 0x8) * fn_80194FC8(d);
-    if (U8(d, 0x2A6)) {
-        f32 k = Clamp01F(InvLerp(F32(d, 0x1EC), F32(d, 0x1EC) + 10.0f, F32(d, 0x26C)));
-        F32(out, 0x8) = F32(out, 0x8) * Lerp(1.0f, 0.8f, Lerp(0.0f, 1.0f, k));
+    TargetLineAhead(d, ahead, (V2*)out, &out->speed, &d->aim.offset);
+    d->aim.pos.x = out->x;
+    d->aim.pos.y = out->y;
+    d->aim.valid = 1;
+    TargetLineAhead(d, 0.65f * ahead, 0, &out->speed, 0);
+    out->speed = out->speed * fn_80194FC8(d);
+    if (d->held) {
+        f32 k = Clamp01F(InvLerp(d->times.held, d->times.held + 10.0f, d->now.time));
+        out->speed = out->speed * Lerp(1.0f, 0.8f, Lerp(0.0f, 1.0f, k));
     }
     f32 side = fn_801948B0(d, t, 0);
-    F32(out, 0x0) += F32(d, 0x58) * side;
-    F32(out, 0x4) = F32(out, 0x4) + F32(d, 0x5C) * side;
-    if (S32(d, 0x268) == 3) {
-        f32 k = Clamp01F(InvLerp(F32(d, 0x1DC), F32(d, 0x1DC) + 12.0f, F32(d, 0x26C)));
-        F32(out, 0x8) = F32(out, 0x8) * Lerp(1.0f, 0.7f, k);
+    out->x += d->drive.lineSide.x * side;
+    out->y = out->y + d->drive.lineSide.y * side;
+    if (d->mode == 3) {
+        f32 k = Clamp01F(InvLerp(d->times.f1DC, d->times.f1DC + 12.0f, d->now.time));
+        out->speed = out->speed * Lerp(1.0f, 0.7f, k);
     }
     int chase = (lbl_8055D430 & 1) && (lbl_8055D430 & 0x20);
     if (chase) {
         ChaseLineTargets(d, out);
     }
-    ((DeityBlob*)PTR(d, 0x28C))->v28(out, out + 0x8, (s32*)(d + 0x2D0));
+    d->deity->v28(out, &out->speed, (s32*)&d->flags);
 }
 
-void fn_801955F0(u8* d, u8* out, f32 t) {
+void fn_801955F0(AIDriver* d, AITarget* out, f32 t) {
     fn_80194FD0(d, out, t);
-    f32 k = F32(d, 0x2B8);
-    F32(out, 0x0) = F32(out, 0x0) + F32(d, 0x58) * k;
-    F32(out, 0x4) = F32(out, 0x4) + F32(d, 0x5C) * k;
+    f32 k = d->startLane;
+    out->x = out->x + d->drive.lineSide.x * k;
+    out->y = out->y + d->drive.lineSide.y * k;
 }
 
-void fn_801971AC(u8* d, V2* io);
-void fn_801981A0(u8* d, u8* out);
-void fn_8019743C(u8* d, u8* out);
-void fn_80197BD0(u8* d, u8* out);
-void fn_8019724C(u8* d, V2* io);
+void fn_801971AC(AIDriver* d, V2* io);
+void fn_801981A0(AIDriver* d, AITarget* out);
+void fn_8019743C(AIDriver* d, AITarget* out);
+void fn_80197BD0(AIDriver* d, AITarget* out);
+void fn_8019724C(AIDriver* d, V2* io);
 
 // A 2D point copied as words (array member; precip's PVec2 has float fields, so this one has its own name).
 struct WordVec2 {
@@ -1446,273 +1576,238 @@ struct Pos4 {
     f32 d;
 };
 
-void fn_80195654(u8* d, u8* out) {
-    S32(d, 0x2D0) = 0;
-    f32 dt = F32(d, 0x26C) - F32(d, 0x1D0);
+void fn_80195654(AIDriver* d, AITarget* out) {
+    d->flags = 0;
+    f32 dt = d->now.time - d->lines.switchTime;
     f32 t;
     bool blend = dt < 1.5f;
     if (blend) {
         f32 k = dt / 1.5f;
-        u8* a = PTR(d, 0x1A0);
-        u8* b = PTR(d, 0x16C);
-        u8* an = PTR(a, 0x14);
-        u8* bn = PTR(b, 0x14);
-        f32 va = Lerp(F32(a, 0x24), F32(an, 0x24), F32(d, 0x1A4));
-        f32 vb = Lerp(F32(b, 0x24), F32(bn, 0x24), F32(d, 0x170));
+        IdealPoint* a = d->lines.cur.il.seg;
+        IdealPoint* b = d->lines.prev.il.seg;
+        IdealPoint* an = a->next;
+        IdealPoint* bn = b->next;
+        f32 va = Lerp(a->unk24, an->unk24, d->lines.cur.il.t);
+        f32 vb = Lerp(b->unk24, bn->unk24, d->lines.prev.il.t);
         t = Lerp(vb, va, k);
     } else {
-        u8* a = PTR(d, 0x1A0);
-        t = Lerp(F32(a, 0x24), F32(PTR(a, 0x14), 0x24), F32(d, 0x1A4));
+        IdealPoint* a = d->lines.cur.il.seg;
+        t = Lerp(a->unk24, a->next->unk24, d->lines.cur.il.t);
     }
-    if (S32(d, 0x268) == 1) {
+    if (d->mode == 1) {
         fn_80194C4C(d, out, t);
     } else {
         fn_80194FD0(d, out, t);
-        if (F32(d, 0x26C) - F32(d, 0x1E4) < F32(d, 0x2BC)) {
+        if (d->now.time - d->times.start < d->startBlend) {
             Pos4 tmp;
             tmp.p = *(WordVec2*)out;
-            tmp.c = F32(out, 0x8);
-            tmp.d = F32(out, 0xC);
-            fn_801955F0(d, (u8*)&tmp, t);
-            f32 k = (F32(d, 0x26C) - F32(d, 0x1E4)) / F32(d, 0x2BC);
+            tmp.c = out->speed;
+            tmp.d = out->k;
+            fn_801955F0(d, (AITarget*)&tmp, t);
+            f32 k = (d->now.time - d->times.start) / d->startBlend;
             fn_80194AF4(d, (RVec3*)out, (RVec3*)&tmp, (RVec3*)out, k * k);
         }
     }
     fn_801971AC(d, (V2*)out);
-    F32(d, 0x1C) = F32(out, 0x8);
+    d->lineSpeed = out->speed;
     fn_801981A0(d, out);
     fn_8019743C(d, out);
     fn_80197BD0(d, out);
     fn_8019724C(d, (V2*)out);
-    if (fn_80167544(CARID(d))) {
-        S32(d, 0x2D0) |= 0x50;
+    if (fn_80167544(d->index)) {
+        d->flags |= 0x50;
     }
 }
 
-void fn_80195830(u8* d) {
-    fn_80195654(d, d + 0x20);
-    fn_801933FC(d, (V2*)(d + 0x20));
-    f32 x = F32(d, 0x20);
-    f32 y = F32(d, 0x24);
-    F32(d, 0x40) = x;
-    F32(d, 0x44) = y;
+void fn_80195830(AIDriver* d) {
+    fn_80195654(d, &d->drive.target);
+    fn_801933FC(d, (V2*)&d->drive.target);
+    f32 x = d->drive.target.x;
+    f32 y = d->drive.target.y;
+    d->drive.dir.x = x;
+    d->drive.dir.y = y;
     f32 l = (f32)sqrt(x * x + y * y);
     l = 0.01f > l ? 0.01f : l;
     f32 inv = 1.0f / l;
-    F32(d, 0x40) = F32(d, 0x40) * inv;
-    F32(d, 0x44) = F32(d, 0x44) * inv;
+    d->drive.dir.x = d->drive.dir.x * inv;
+    d->drive.dir.y = d->drive.dir.y * inv;
 }
 
-void fn_801958C4(u8* d) { F32(d, 0x248) *= 0.9409f; }
+void fn_801958C4(AIDriver* d) { d->steerDamp *= 0.9409f; }
 
-void fn_801958D8(u8* d) {
-    u8* s = PTR(d, 0x288);
-    s32 old = S32(d, 0x268);
-    s32 n = S32(s, 0x24);
+void fn_801958D8(AIDriver* d) {
+    DState* s = d->now.state;
+    s32 old = d->mode;
+    s32 n = s->mode;
     if (old == n) {
         return;
     }
     switch (n) {
     case 0:
-        F32(d, 0x1E4) = F32(d, 0x26C);
-        F32(d, 0x2B8) = F32(s, 0x34);
-        S32(d, 0x260) = 0;
+        d->times.start = d->now.time;
+        d->startLane = s->grid.lane;
+        d->pitStep = 0;
         break;
     case 1:
-        F32(d, 0x1E8) = -1000.0f;
+        d->times.f1E8 = -1000.0f;
         break;
     case 3:
     {
-        f32 v = F32(d, 0x278);
-        F32(d, 0x1DC) = F32(d, 0x26C);
-        F32(d, 0x2C0) = v > 0.0f ? 1.0f : -1.0f;
+        f32 v = d->now.lateral;
+        d->times.f1DC = d->now.time;
+        d->f2C0 = v > 0.0f ? 1.0f : -1.0f;
     }
         break;
     default:
         fn_802E317C("AIDriver: Unrecognized flag %d", old);
         break;
     }
-    S32(d, 0x268) = n;
+    d->mode = n;
 }
 
-void fn_80195B28(u8* d, f32 v);
-void fn_801961F8(u8* d, const char* why);
+void fn_80195B28(AIDriver* d, f32 v);
+void fn_801961F8(AIDriver* d, const char* why);
 
-void fn_801959AC(u8* d) {
-    if (U8(d, 0x2A7) && S32(CAR(d), 0x2620) > 0) {
-        U8(d, 0x2A7) = 0;
-        fn_8018A174(CAR(d));
+void fn_801959AC(AIDriver* d) {
+    if (d->f2A7 && d->body->airborne > 0) {
+        d->f2A7 = 0;
+        fn_8018A174(d->body);
     }
-    if (!((f32)__fabs(F32(CAR(d), 0x2690)) <= __float_epsilon[0])) {
+    if (!((f32)__fabs(d->body->f2690) <= __float_epsilon[0])) {
         fn_801961F8(d, "i am damaged");
     }
     fn_80195B28(d, 0.0f);
-    fn_801942F0(d, F32(d, 0x26C) - F32(d, 0x1F4) > 1.0f);
-    switch (S32(d, 0x260)) {
+    fn_801942F0(d, d->now.time - d->times.bumped > 1.0f);
+    switch (d->pitStep) {
     case 1:
     {
-        f32 off = F32(d, 0x264);
-        if ((f32)__fabs(F32(d, 0x278) - off) < 0.61f) {
-            S32(d, 0x260) = 2;
+        f32 off = d->pitLine;
+        if ((f32)__fabs(d->now.lateral - off) < 0.61f) {
+            d->pitStep = 2;
         }
         break;
     }
     case 2:
-        if (F32(d, 0x270) < 0.44444445f) {
+        if (d->now.speed < 0.44444445f) {
             fn_80193CD4(d);
         }
         break;
     }
-    if ((f32)__fabs(F32(d, 0x278)) > 1.0f + F32(d, 0x284) && !(S32(d, 0x2D0) & 8)) {
+    if ((f32)__fabs(d->now.lateral) > 1.0f + d->now.trackHalf && !(d->flags & 8)) {
         fn_8019416C(d, "offroad");
     }
-    int z = S32(CAR(d), 0x2620) == 0;
-    if (z && !U8(d, 0x208)) {
-        F32(d, 0x204) = F32(d, 0x26C);
+    int z = d->body->airborne == 0;
+    if (z && !d->wasAirborne) {
+        d->times.f204 = d->now.time;
     }
-    U8(d, 0x208) = z;
+    d->wasAirborne = z;
 }
 
 
-struct LaneWander {
-    u8 pad0[0x220];
-    f32 cur;    // offset 0x220
-    f32 tgt;    // offset 0x224
-    f32 start;  // offset 0x228
-    f32 t0;     // offset 0x22C
-    f32 dur;    // offset 0x230
-    f32 next;   // offset 0x234
-    u8 pad238[0x268 - 0x238];
-    s32 mode;   // offset 0x268
-    f32 now;    // offset 0x26C
-};
-
-
-void fn_80195B28(u8* d, f32 v) {
+void fn_80195B28(AIDriver* d, f32 v) {
     static f32 lbl_80333308[9] = {5.0f, 15.0f, 4.0f, 1.0f, 1.5f, 0.9f, 0.3f, 0.8f, 0.4f};
-    LaneWander* w = (LaneWander*)d;
-    if (!(w->next < w->now) && v == 0.0f) {
+    if (!(d->wander.next < d->now.time) && v == 0.0f) {
         return;
     }
     bool on = fn_801769CC()->type != 0x180201;
     if (on) {
-        int one = w->mode == 1;
+        int one = d->mode == 1;
         f32* tbl;
         if (one) {
             tbl = lbl_80333308 + 3;
         } else {
             tbl = lbl_80333308;
         }
-        w->t0 = w->now;
-        w->next = fn_80129DC4(3, tbl[0], tbl[1]);
+        d->wander.t0 = d->now.time;
+        d->wander.next = fn_80129DC4(3, tbl[0], tbl[1]);
         if (!one) {
-            w->next *= lbl_8055E56C;
+            d->wander.next *= lbl_8055E56C;
         }
-        f32 current = w->cur;
-        f32 next = w->next;
-        f32 now = w->now;
+        f32 current = d->wander.cur;
+        f32 next = d->wander.next;
+        f32 now = d->now.time;
         next += now;
-        w->start = current;
-        w->next = next;
-        w->dur = tbl[2];
+        d->wander.start = current;
+        d->wander.next = next;
+        d->wander.dur = tbl[2];
         if (one) {
-            w->tgt = fn_80129DC4(3, -0.5f, 0.5f);
+            d->wander.tgt = fn_80129DC4(3, -0.5f, 0.5f);
         } else {
-            w->tgt = fn_80129DC4(3, -1.0f, 1.0f);
+            d->wander.tgt = fn_80129DC4(3, -1.0f, 1.0f);
         }
         if (v != 0.0f) {
-            w->tgt = (v > 0.0f ? 1.0f : -1.0f) * AbsF(w->tgt);
+            d->wander.tgt = (v > 0.0f ? 1.0f : -1.0f) * AbsF(d->wander.tgt);
         }
     } else {
-        f32 t = w->now;
+        f32 t = d->now.time;
         f32 z = 0.0f;
-        w->next = t;
-        w->start = z;
-        w->tgt = z;
-        w->t0 = t;
-        w->dur = t;
+        d->wander.next = t;
+        d->wander.start = z;
+        d->wander.tgt = z;
+        d->wander.t0 = t;
+        d->wander.dur = t;
     }
 }
 
-void fn_80195CA8(u8* d) {
-    if (!(S32(d, 0x4) & 0x7F)) {
+void fn_80195CA8(AIDriver* d) {
+    if (!(d->tick & 0x7F)) {
         fn_80194324(d);
         fn_801944C0(d);
     }
-    if (F32(d, 0x270) < 6.6666665f && F32(d, 0x2A0) > 100.0f) {
-        F32(d, 0x2A0) = -200.0f;
-        if (S32(d, 0x260) == 0) {
-            s32 m = S32(d, 0x210);
+    if (d->now.speed < 6.6666665f && d->stuck > 100.0f) {
+        d->stuck = -200.0f;
+        if (d->pitStep == 0) {
+            s32 m = d->step;
             if (m != 1) {
-                if (S32(d, 0x214) == 2) {
-                    S32(d, 0x214) = m;
-                    S32(d, 0x210) = 1;
+                if (d->nextStep == 2) {
+                    d->nextStep = m;
+                    d->step = 1;
                 } else {
-                    S32(d, 0x210) = 1;
+                    d->step = 1;
                 }
-                F32(d, 0x218) = F32(d, 0x26C);
+                d->stepTime = d->now.time;
             }
         } else {
-            S32(d, 0x260) = 2;
+            d->pitStep = 2;
         }
     } else {
-        F32(d, 0x2A0) *= 0.984064f;
+        d->stuck *= 0.984064f;
     }
-    S32(d, 0x4)++;
+    d->tick++;
 }
 
 }  // extern "C"
 
-// Where the car is on the race line (copied whole into the AI state each frame).
-struct LinePos {
-    f32 pos[3];  // offset 0x0
-    u32 w[6];    // offset 0xC
-    u8 flag;   // offset 0x24
-    u8* seg;   // offset 0x28
-    u32 w2C;   // offset 0x2C
-};
-
-class VPosSrc {
-public:
-    virtual void s08(void);
-    virtual void s0C(void);
-    virtual void s10(void);
-    virtual void s14(void);
-    virtual void s18(void);
-    virtual u8* Pos(void);  // 0x1C
-};
-
-
 extern "C" {
-u32 fn_801388F4(u32 a);
+u32 fn_801388F4(IdealPoint* a);
 
 // Tracks the car's race-line position; re-aims the line follower at most every 1.5 s.
 // True when the driver had a line segment and the car has moved onto a different one.
-static inline bool SegChanged(u8* d, u8* seg) { return PTR(d, 0x1C8) && PTR(d, 0x1C8) != seg; }
+static inline bool SegChanged(AIDriver* d, CenterLine* seg) { return d->lines.cur.line && d->lines.cur.line != seg; }
 
-void fn_80195D80(u8* d, f32 t) {
-    u8* pos = ((VPosSrc*)PTR(d, 0x28C))->Pos();
-    F32(d, 0x2CC) = F32(PTR(pos, 0x2C), 0x14);
-    U32(d, 0x2C8) = U32(PTR(pos, 0x2C), 0x28);
-    U32(d, 0x18) = fn_801388F4(U32(pos, 0x4));
-    u8* car = CAR(d);
-    bool changed = SegChanged(d, PTR(pos, 0x2C));
+void fn_80195D80(AIDriver* d, f32 t) {
+    LineFollower* pos = d->deity->Line();
+    d->f2CC = pos->line->len[3];
+    d->line = (LineInfo*)pos->line->blips;
+    d->turn = fn_801388F4(pos->il.seg);
+    CarBody* car = d->body;
+    bool changed = SegChanged(d, pos->line);
     if (changed) {
-        *(LinePos*)(d + 0x16C) = *(LinePos*)(d + 0x1A0);
-        F32(d, 0x1D0) = lbl_8055E3C8;
+        d->lines.prev = d->lines.cur;
+        d->lines.switchTime = lbl_8055E3C8;
     }
-    *(LinePos*)(d + 0x1A0) = *(LinePos*)(pos + 0x4);
-    bool recent = t - F32(d, 0x1D0) < 1.5f;
+    d->lines.cur = *pos;
+    bool recent = t - d->lines.switchTime < 1.5f;
     if (recent) {
-        f32 s = F32(car, 0x5BC);
+        f32 s = car->f5BC;
         RVec3 p;
-        p.x = F32(car, 0x94) + F32(car, 0x54) * s;
-        p.y = F32(car, 0x98) + F32(car, 0x58) * s;
-        p.z = F32(car, 0x9C) + F32(car, 0x5C) * s;
+        p.x = car->world.pos.x + car->mtx.rot.z.x * s;
+        p.y = car->world.pos.y + car->mtx.rot.z.y * s;
+        p.z = car->world.pos.z + car->mtx.rot.z.z * s;
         V2 q;
         q.x = p.x;
         q.y = p.z;
-        ((LineFollower*)(d + 0x168))->Update(&q);
+        d->lines.prev.Update(&q);
     }
 }
 
@@ -1723,38 +1818,38 @@ void fn_80195D80(u8* d, f32 t) {
 // against the caller's other float work.
 static inline f32 MagSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
-void fn_80195F6C(u8* d) {
-    if (U8(d, 0x2A5)) {
+void fn_80195F6C(AIDriver* d) {
+    if (d->asleep) {
         return;
     }
-    ILPos prev = *(ILPos*)(PTR(d, 0x164) + 0x4);
-    fn_80195D80(d, F32(d, 0x26C));
-    S32(PTR(d, 0x164), 0xC) = 0;
-    f32 w = (*(ILPos*)(PTR(d, 0x164) + 0x4)).seg->width;
+    ILPos prev = d->ideal->il;
+    fn_80195D80(d, d->now.time);
+    d->ideal->il.mode = 0;
+    f32 w = d->ideal->il.seg->width;
     if (!(prev.seg->section & 1)) {
         w *= 100.0f;
     }
-    F32(d, 0x284) = 0.5f * w;
-    F32(d, 0x274) = 0.5f * (w - lbl_8055A488) - 0.305f;
-    int calm = S32(d, 0x268) == 0 || S32(d, 0x268) == 3;
+    d->now.trackHalf = 0.5f * w;
+    d->now.laneHalf = 0.5f * (w - lbl_8055A488) - 0.305f;
+    int calm = d->mode == 0 || d->mode == 3;
     if (!calm) {
-        F32(d, 0x274) = F32(d, 0x274) - 0.61f;
+        d->now.laneHalf = d->now.laneHalf - 0.61f;
     }
-    if (F32(d, 0x274) <= 0.0f) {
-        fn_802E30C8("%.1f == (%.1f-%.1f)/2-%.1f", F32(d, 0x274), w, lbl_8055A488, 0.305f);
+    if (d->now.laneHalf <= 0.0f) {
+        fn_802E30C8("%.1f == (%.1f-%.1f)/2-%.1f", d->now.laneHalf, w, lbl_8055A488, 0.305f);
     }
-    F32(d, 0x278) = F32(PTR(d, 0x164), 0x40);
-    F32(d, 0x280) = F32(PTR(d, 0x164), 0x48);
-    F32(d, 0x27C) = F32(PTR(d, 0x164), 0x44);
-    U8(d, 0x2FE) = 0;
+    d->now.lateral = d->ideal->lateral;
+    d->now.travel = d->ideal->travel;
+    d->now.latSpeed = d->ideal->latSpeed;
+    d->talk.f2 = 0;
     f32 speedScale = 0.5f;
-    f32 ahead = MAX(lbl_8055A48C, 0.3f * F32(d, 0x270));
+    f32 ahead = MAX(lbl_8055A48C, 0.3f * d->now.speed);
     ILPos il;
-    fn_80135B9C((LineFollower*)PTR(d, 0x164), ahead, 0, 0, (f32*)(d + 0x50), &il);
-    F32(d, 0x54) = speedScale;
-    *(ILPos*)(d + 0x68) = il;
-    if (((ILPos*)(d + 0x68))->seg->type == 3) {
-        F32(d, 0x50) = 40.0f;
+    fn_80135B9C(d->ideal, ahead, 0, 0, &d->drive.f50, &il);
+    d->drive.f54 = speedScale;
+    d->drive.ahead = il;
+    if (d->drive.ahead.seg->type == 3) {
+        d->drive.f50 = 40.0f;
     }
     if (il.seg) {
         V2 pos;
@@ -1764,21 +1859,21 @@ void fn_80195F6C(u8* d) {
         f32 inv = 1.0f / (f32)sqrt(MagSq(dir));
         dir.x *= inv;
         dir.y *= inv;
-        F32(d, 0x48) = pos.x;
-        F32(d, 0x4C) = pos.y;
-        F32(d, 0x58) = dir.y;
-        F32(d, 0x5C) = -dir.x;
-        F32(d, 0x60) = dir.x;
-        F32(d, 0x64) = dir.y;
+        d->drive.linePos.x = pos.x;
+        d->drive.linePos.y = pos.y;
+        d->drive.lineSide.x = dir.y;
+        d->drive.lineSide.y = -dir.x;
+        d->drive.lineDir.x = dir.x;
+        d->drive.lineDir.y = dir.y;
     }
 }
 
-void fn_801961F8(u8* d, const char* why) {}
+void fn_801961F8(AIDriver* d, const char* why) {}
 
-void fn_801961FC(u8* d) {
-    F32(d, 0x28) = F32(d, 0x28) * fn_801671FC(CARID(d));
+void fn_801961FC(AIDriver* d) {
+    d->drive.target.speed = d->drive.target.speed * fn_801671FC(d->index);
     if (fn_801B89F8()) {
-        S32(d, 0x2D0) |= 0x1150;
+        d->flags |= 0x1150;
     }
 }
 
@@ -1801,33 +1896,33 @@ void fn_80196250(f32* outA, f32* outB, s32* sign, f32 a, f32 b, f32 c) {
     *sign = a > 0.0f ? 1 : -1;
 }
 
-void fn_80196328(u8* d) {
-    fn_8018ADBC(CAR(d), 1.0f);
-    fn_8018ADB4(CAR(d), 0.0f);
-    fn_8018ADAC(CAR(d), 0.0f);
-    fn_8018AE24(CAR(d), 0);
-    lbl_8055E0D0->SortCar(CARID(d));
-    lbl_8055E0D0->SetActive(CARID(d), 0);
+void fn_80196328(AIDriver* d) {
+    fn_8018ADBC(d->body, 1.0f);
+    fn_8018ADB4(d->body, 0.0f);
+    fn_8018ADAC(d->body, 0.0f);
+    fn_8018AE24(d->body, 0);
+    lbl_8055E0D0->SortCar(d->index);
+    lbl_8055E0D0->SetActive(d->index, 0);
 }
 
-void fn_8019639C(u8* d) { fn_80194844(d); }
+void fn_8019639C(AIDriver* d) { fn_80194844(d); }
 
-void fn_801963A0(u8* d) {
+void fn_801963A0(AIDriver* d) {
     fn_801961F8(d, 0);
-    f32 v = F32(CAR(d), 0x25D4);
+    f32 v = d->body->speed;
     lbl_8055E57C += 0.033366702f * v;
-    lbl_8055E0D0->SetActive(CARID(d), 1);
+    lbl_8055E0D0->SetActive(d->index, 1);
     fn_801958C4(d);
     fn_801959AC(d);
     fn_80195CA8(d);
 }
 
-void fn_80196DC4(u8* d);
+void fn_80196DC4(AIDriver* d);
 
-void fn_80196414(u8* d) { fn_80196DC4(d); }
+void fn_80196414(AIDriver* d) { fn_80196DC4(d); }
 
-void fn_80196418(u8* d) {
-    switch (S32(d, 0x210)) {
+void fn_80196418(AIDriver* d) {
+    switch (d->step) {
     case 0:
         fn_80195830(d);
         break;
@@ -1836,7 +1931,7 @@ void fn_80196418(u8* d) {
     }
 }
 
-int fn_8019643C(int i) { return U32(lbl_804348E8[i], 0x10) == 'PCAR'; }
+int fn_8019643C(int i) { return lbl_804348E8[i]->type == 'PCAR'; }
 
 int fn_80196468(int i) {
     s32 n = fn_801B2F24();
@@ -1848,68 +1943,68 @@ int fn_80196468(int i) {
     return 0;
 }
 
-void fn_801964D0(u8* d) {
-    u8* p = PTR(d, 0x28C);
-    if (fn_80196468(S32(VI(p)->v10(), 4))) {
-        U8(d, 0x2A7) = 1;
+void fn_801964D0(AIDriver* d) {
+    DeityBlob* p = d->deity;
+    if (fn_80196468(p->State()->place)) {
+        d->f2A7 = 1;
         if (fn_80129D18(3, 10) < 5) {
-            fn_8018A174(CAR(d));
+            fn_8018A174(d->body);
             f32 s = fn_80129D18(3, 2) ? -1.0f : 1.0f;
-            u8* car = CAR(d);
-            f32 v = F32(car, 0xD4);
+            CarBody* car = d->body;
+            f32 v = car->mass;
             f32 k = 59.94f * (1000.0f * v) * s;
             RVec3 t;
-            t.x = F32(car, 0x3C) * k;
-            t.y = F32(car, 0x40) * k;
-            t.z = F32(car, 0x44) * k;
-            ((RigidBody*)CAR(d))->AddTorque(&t);
+            t.x = car->mtx.rot.x.x * k;
+            t.y = car->mtx.rot.x.y * k;
+            t.z = car->mtx.rot.x.z * k;
+            d->body->AddTorque(&t);
         }
     }
 }
 
 void fn_801EA18C(RVec3* pos, const RVec3* dir, int a);
-void fn_8018AE2C(u8* car, f32 pitch);
-void fn_8018AE34(u8* car, f32 roll);
+void fn_8018AE2C(CarBody* car, f32 pitch);
+void fn_8018AE34(CarBody* car, f32 roll);
 
 
 // Steers the truck's attitude: in the air level it against up; on the ground pitch from height and speed.
-void fn_801965AC(u8* d) {
-    if (S32(CAR(d), 0x2620) != 0) {
+void fn_801965AC(AIDriver* d) {
+    if (d->body->airborne != 0) {
         return;
     }
     RVec3 up;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    PVec3 pos = *(PVec3*)(CAR(d) + 0x60);
-    fn_801EA18C((RVec3*)&pos, &up, 0);
-    f32 h = MaxF(0.0f, F32(CAR(d), 0x64) - pos.v[1]);
-    f32 vy = MinF(F32(CAR(d), 0x11C), -0.01f);
+    RVec3 pos = d->body->mtx.pos;
+    fn_801EA18C(&pos, &up, 0);
+    f32 h = MaxF(0.0f, d->body->mtx.pos.y - pos.y);
+    f32 vy = MinF(d->body->vel.y, -0.01f);
     bool air = -h / vy < 1.0f;
     f32 gain = 5.0f;
     if (air) {
-        f32 a = gain * PSVECDotProduct(&up, CAR(d) + 0x54);
+        f32 a = gain * PSVECDotProduct(&up, &d->body->mtx.rot.z);
         a = MinF(1.0f, a);
-        fn_8018AE2C(CAR(d), MaxF(a, -1.0f));
-        a = gain * PSVECDotProduct(&up, CAR(d) + 0x3C);
+        fn_8018AE2C(d->body, MaxF(a, -1.0f));
+        a = gain * PSVECDotProduct(&up, &d->body->mtx.rot.x);
         a = MinF(1.0f, a);
-        fn_8018AE34(CAR(d), MaxF(a, -1.0f));
+        fn_8018AE34(d->body, MaxF(a, -1.0f));
     } else {
         f32 range = 1.0f;
-        f32 k = MinF(1.0f, AiRamp((f32)__fabs(F32(d, 0x23C)), 0.0f, range));
+        f32 k = MinF(1.0f, AiRamp((f32)__fabs(d->ctl.steer), 0.0f, range));
         k = MaxF(k, 0.0f);
-        f32 a = gain * (F32(CAR(d), 0x58) - Lerp(0.7f, -0.4f, k));
+        f32 a = gain * (d->body->mtx.rot.z.y - Lerp(0.7f, -0.4f, k));
         a = MinF(1.0f, a);
-        fn_8018AE2C(CAR(d), MaxF(a, -1.0f));
-        fn_8018AE34(CAR(d), 0.0f);
+        fn_8018AE2C(d->body, MaxF(a, -1.0f));
+        fn_8018AE34(d->body, 0.0f);
     }
 }
 
-void fn_80198530(u8* d);
-void fn_80196AA0(u8* d);
+void fn_80198530(AIDriver* d);
+void fn_80196AA0(AIDriver* d);
 
-void fn_801967A4(u8* d) {
-    switch (S32(d, 0x210)) {
+void fn_801967A4(AIDriver* d) {
+    switch (d->step) {
     case 0:
         fn_80198530(d);
         fn_801965AC(d);
@@ -1920,14 +2015,14 @@ void fn_801967A4(u8* d) {
     }
 }
 
-void fn_801967FC(u8* d) {
-    S32(d, 0x300) = 0;
-    if (U8(d, 0x250)) {
-        F32(d, 0x254) *= 0.96040004f;
+void fn_801967FC(AIDriver* d) {
+    d->talk.f4 = 0;
+    if (d->f250) {
+        d->f254 *= 0.96040004f;
         return;
     }
-    f32 v = 0.01f + F32(d, 0x254);
-    F32(d, 0x254) = 1.0f < v ? 1.0f : v;
+    f32 v = 0.01f + d->f254;
+    d->f254 = 1.0f < v ? 1.0f : v;
 }
 
 }  // extern "C"
@@ -1935,8 +2030,8 @@ void fn_801967FC(u8* d) {
 // AI drivers gathered for one update pass.
 struct CarList {
     s32 count;   // offset 0x0
-    u8* cars[8]; // offset 0x4
-    void Add(u8* d) { cars[count++] = d; }
+    AIDriver* cars[8]; // offset 0x4
+    void Add(AIDriver* d) { cars[count++] = d; }
 };
 
 extern "C" {
@@ -1951,14 +2046,14 @@ void fn_8019684C(void) {
     int paused;
     int k;
     int i;
-    u8* d;
+    AIDriver* d;
     full.count = 0;
     hold.count = 0;
     paused = fn_801796B4();
     for (i = 0; i < 8; i++) {
         d = lbl_804349C0[i];
-        if (d && EvaluateBuildQueryCase(i) && U8(d, 0x2A4)) {
-            if (paused || U8(d, 0x2A5)) {
+        if (d && EvaluateBuildQueryCase(i) && d->connected) {
+            if (paused || d->asleep) {
                 hold.Add(d);
             } else {
                 full.Add(d);
@@ -1990,11 +2085,11 @@ void fn_8019684C(void) {
         fn_801967FC(full.cars[k]);
     }
     for (k = 0; k < lbl_804349E0.count; k++) {
-        ((VSelf*)lbl_804349E0.items[k])->v48();
+        lbl_804349E0.items[k]->v48();
     }
 }
 
-void fn_80196A9C(u8* d) { fn_8019684C(); }
+void fn_80196A9C(AIDriver* d) { fn_8019684C(); }
 
 extern const f32 lbl_80562250[2];  // phase ends: 0.1 s, 1 s
 const f32 lbl_80562250[2] = {0.1f, 1.0f};
@@ -2002,24 +2097,24 @@ void fn_8018ADD4(void* car, int v);
 void fn_8018ADC4(void* car, f32 v);
 
 // Start-line launch: a first push, then hold the line until the other car is ready.
-void fn_80196AA0(u8* d) {
-    f32 t = F32(d, 0x26C) - F32(d, 0x218);
+void fn_80196AA0(AIDriver* d) {
+    f32 t = d->now.time - d->stepTime;
     int phase;
     for (phase = 0; phase < 2; phase++) {
         if (t < lbl_80562250[phase]) {
             break;
         }
     }
-    u8* o = PTR(d, 0x298);
-    if (!U8(o, 0x17C) || !U8(o, 0x108)) {
+    CbWheel* o = d->wheels;
+    if (!o[3].grounded || !o[2].grounded) {
         phase = -1;
     }
     switch (phase) {
     case 0: {
-        u8* car = CAR(d);
+        CarBody* car = d->body;
         RVec3 f;
-        AiScale(&f.x, &F32(car, 0x88), -44500.0f);
-        ((AICarLink*)d)->body->AddForceAt(&f, &((RigidBody*)CAR(d))->world.pos);
+        AiScale(&f.x, &car->world.rot.z.x, -44500.0f);
+        d->Body()->AddForceAt(&f, &d->body->world.pos);
     }
     case 1: {
         V2 v;
@@ -2027,32 +2122,32 @@ void fn_80196AA0(u8* d) {
         v.y = 1.0f;
         f32 ax;
         f32 ay;
-        ay = F32(d, 0x44);
-        ax = F32(d, 0x40);
+        ay = d->drive.dir.y;
+        ax = d->drive.dir.x;
         f32 s = -(v.y * ax + -v.x * ay);
         s = MIN(1.0f, s);
         s = MAX(s, -1.0f);
-        fn_8018ADAC(CAR(d), s);
-        fn_8018ADD4(CAR(d), -1);
-        fn_8018ADBC(CAR(d), 0.0f);
-        fn_8018ADC4(CAR(d), 1.0f);
-        if ((f32)__fabs(F32(d, 0x270)) < 4.4444447f) {
-            fn_8018ADB4(CAR(d), 1.0f);
+        fn_8018ADAC(d->body, s);
+        fn_8018ADD4(d->body, -1);
+        fn_8018ADBC(d->body, 0.0f);
+        fn_8018ADC4(d->body, 1.0f);
+        if ((f32)__fabs(d->now.speed) < 4.4444447f) {
+            fn_8018ADB4(d->body, 1.0f);
         }
-        if (F32(d, 0x270) < 4.4444447f) {
-            fn_8018ADC4(CAR(d), 0.0f);
-            u8* car = CAR(d);
+        if (d->now.speed < 4.4444447f) {
+            fn_8018ADC4(d->body, 0.0f);
+            CarBody* car = d->body;
             RVec3 g;
-            AiScale(&g.x, &F32(car, 0x88), -31149.998f);
-            LINK(d)->Body()->AddForceAt(&g, &((RigidBody*)CAR(d))->world.pos);
+            AiScale(&g.x, &car->world.rot.z.x, -31149.998f);
+            d->Body()->AddForceAt(&g, &d->body->world.pos);
         }
         break;
     }
     case -1:
         break;
     default:
-        S32(d, 0x210) = S32(d, 0x214);
-        S32(d, 0x214) = 2;
+        d->step = d->nextStep;
+        d->nextStep = 2;
         break;
     }
 }
@@ -2062,60 +2157,35 @@ extern "C" int __fpclassifyf(f32 x);
 static inline int IsNan(f32 x) { return __fpclassifyf(x) == 1; }
 static inline int IsFinite(f32 x) { return __fpclassifyf(x) > 2; }
 
-void fn_80196C90(u8* d) {
-    F32(d, 0x144) *= F32(d, 0x14C);
+void fn_80196C90(AIDriver* d) {
+    d->pass.nudge *= d->pass.nudgeDecay;
     int any = 0;
-    if (U8(d, 0x9C) || U8(d, 0x74)) {
+    if (d->avoid.right.valid || d->avoid.left.valid) {
         any = 1;
     }
     if (any) {
-        if (SignBit(F32(d, 0xCC)) == SignBit(F32(d, 0x144))) {
-            F32(d, 0x144) *= 0.80999994f;
+        if (SignBit(d->avoid.x) == SignBit(d->pass.nudge)) {
+            d->pass.nudge *= 0.80999994f;
         }
     }
-    if ((f32)AbsD(F32(d, 0x144)) < (f32)AbsD(F32(d, 0x148))) {
-        f32 t = F32(d, 0x150);
+    if ((f32)AbsD(d->pass.nudge) < (f32)AbsD(d->pass.lastNudge)) {
+        f32 t = d->pass.nudgeTime;
         int ok = 0;
         if (!IsNan(t) && IsFinite(t)) {
             ok = 1;
         }
         if (!ok) {
-            F32(d, 0x150) = F32(d, 0x26C) + fn_80129DC4(3, lbl_8055E548, lbl_8055E54C);
+            d->pass.nudgeTime = d->now.time + fn_80129DC4(3, lbl_8055E548, lbl_8055E54C);
         }
     }
-    F32(d, 0x148) = F32(d, 0x144);
+    d->pass.lastNudge = d->pass.nudge;
 }
 
 extern "C" void fn_80137788(Pair* p, int car, V2* out);
 void fn_801377EC(Pair* p, int car, V2* out);
-int fn_8019799C(u8* d, u8* p);
-int fn_8019703C(const u8* d, const u8* p);
-int fn_80197FE4(u8* d, const u8* p);
-
-// Another car near this one, seen from `car`.
-struct NearCar {
-    NearCar(Pair* p, int car) {
-        pair = p;
-        if (p) {
-            fn_80137788(p, car, &rel);
-            fn_801377EC(p, car, &vel);
-            flag = car == p->a ? p->aFlag : p->bFlag;
-            other = car == p->a ? p->b : p->a;
-        } else {
-            rel.x = 0.0f;
-            rel.y = 0.0f;
-            vel.x = 0.0f;
-            vel.y = 0.0f;
-            flag = 0;
-            other = 0;
-        }
-    }
-    Pair* pair;  // offset 0x0
-    V2 rel;      // offset 0x4
-    V2 vel;      // offset 0xC
-    u8 flag;     // offset 0x14
-    s32 other;   // offset 0x18
-};
+int fn_8019799C(AIDriver* d, const NearCar* p);
+int fn_8019703C(AIDriver* d, const NearCar* p);
+int fn_80197FE4(AIDriver* d, const NearCar* p);
 
 // How many nearby cars each check may react to per frame.
 struct NearBudget {
@@ -2128,46 +2198,46 @@ static const NearBudget kNearBudget = {4, 0, 8};
 
 // Resets the avoidance state and runs the nearby cars (closest first) through the avoid / block / draft
 // checks, each with its own budget.
-void fn_80196DC4(u8* d) {
+void fn_80196DC4(AIDriver* d) {
     fn_80196C90(d);
-    f32 half = F32(d, 0x274);
-    U8(d, 0x74) = 0;
-    U8(d, 0x9C) = 0;
-    U8(d, 0xFC) = 0;
-    S32(d, 0x100) = 0;
-    S32(d, 0x98) = 0;
-    F32(d, 0x94) = -1000.0f;
-    S32(d, 0xC0) = 0;
-    F32(d, 0xBC) = 1000.0f;
-    U8(d, 0x9C) = 0;
-    U8(d, 0x74) = 0;
+    f32 half = d->now.laneHalf;
+    d->avoid.left.valid = 0;
+    d->avoid.right.valid = 0;
+    d->tail.valid = 0;
+    d->tail.count = 0;
+    d->avoid.left.count = 0;
+    d->avoid.left.best = -1000.0f;
+    d->avoid.right.count = 0;
+    d->avoid.right.best = 1000.0f;
+    d->avoid.right.valid = 0;
+    d->avoid.left.valid = 0;
     f32 lo = -half;
-    F32(d, 0xC4) = lo;
-    F32(d, 0xD0) = lo;
-    F32(d, 0xC8) = half;
-    F32(d, 0xD4) = half;
-    U8(d, 0x11C) = 0;
-    F32(d, 0x120) = 0.0f;
-    lbl_8055E0D0->SortCar(CARID(d));
+    d->avoid.lo = lo;
+    d->avoid.laneLo = lo;
+    d->avoid.hi = half;
+    d->avoid.laneHi = half;
+    d->pass.valid = 0;
+    d->pass.speed = 0.0f;
+    lbl_8055E0D0->SortCar(d->index);
     NearBudget budget = kNearBudget;
     int me;
     int n = lbl_8055E0D0->count - 1;
     for (int i = 0; i < n; i++) {
-        me = CARID(d);
+        me = d->index;
         Pair* p = lbl_8055E0D0->Rec(me)->table[lbl_8055E0D0->count * 2 + i];
         if (!p || !(me == p->a ? p->aFlag : p->bFlag)) {
             break;
         }
         NearCar nc(p, me);
         if (nc.pair->close) {
-            if (budget.avoid > 0 && fn_8019703C(d, (u8*)&nc)) {
+            if (budget.avoid > 0 && fn_8019703C(d, &nc)) {
                 budget.avoid--;
             }
         } else {
-            if (budget.draft > 0 && fn_80197FE4(d, (u8*)&nc)) {
+            if (budget.draft > 0 && fn_80197FE4(d, &nc)) {
                 budget.draft--;
             }
-            if (budget.block > 0 && fn_8019799C(d, (u8*)&nc)) {
+            if (budget.block > 0 && fn_8019799C(d, &nc)) {
                 budget.block--;
             }
         }
@@ -2175,62 +2245,52 @@ void fn_80196DC4(u8* d) {
 }
 
 int fn_8019700C(int car) {
-    u8* o = lbl_804349C0[car];
+    AIDriver* o = lbl_804349C0[car];
     int r = 1;
-    if (o && U8(o, 0x2A4)) {
+    if (o && o->connected) {
         r = 0;
     }
     return r;
 }
 
-struct Hit {
-    u32 w0;
-    u32 w4;
-    u32 w8;
-    u32 wC;
-    u32 w10;
-    u8 b14;
-    s32 id;
-};
-
-int fn_8019703C(const u8* d, const u8* p) {
+int fn_8019703C(AIDriver* d, const NearCar* p) {
     f32 z;
     f32 x;
     f32 ax;
     int any = 0;
-    z = F32(p, 0x8);
-    x = F32(p, 0x4);
-    int fast = F32(d, 0x270) > 2.2222223f;
+    z = p->rel.y;
+    x = p->rel.x;
+    int fast = d->now.speed > 2.2222223f;
     ax = (f32)__fabs(x);
     bool near = ax < lbl_8055A488 + 1.1f * lbl_8055A488;
-    if (!(S32(d, 0x2D0) & 1) && fast && near) {
+    if (!(d->flags & 1) && fast && near) {
         if (x > 0.0f) {
-            f32 v = F32(d, 0x278) + x;
-            if (v < F32(d, 0xBC)) {
-                F32(d, 0xBC) = v;
-                *(Hit*)(d + 0xA0) = *(Hit*)p;
-                U8(d, 0x9C) = 1;
+            f32 v = d->now.lateral + x;
+            if (v < d->avoid.right.best) {
+                d->avoid.right.best = v;
+                d->avoid.right.hit = *p;
+                d->avoid.right.valid = 1;
                 any = 1;
             }
         } else {
-            f32 v = F32(d, 0x278) + x;
-            if (v > F32(d, 0x94)) {
-                F32(d, 0x94) = v;
-                *(Hit*)(d + 0x78) = *(Hit*)p;
-                U8(d, 0x74) = 1;
+            f32 v = d->now.lateral + x;
+            if (v > d->avoid.left.best) {
+                d->avoid.left.best = v;
+                d->avoid.left.hit = *p;
+                d->avoid.left.valid = 1;
                 any = 1;
             }
         }
     }
     if (any) {
-        F32(d, 0xCC) = x;
-        F32(d, 0xD8) = z;
-        S32(d, 0xDC) = S32(p, 0x18);
+        d->avoid.x = x;
+        d->avoid.y = z;
+        d->avoid.car = p->other;
     }
     if (x > 0.0f) {
-        S32(d, 0xC0)++;
+        d->avoid.right.count++;
     } else {
-        S32(d, 0x98)++;
+        d->avoid.left.count++;
     }
     return 0;
 }
@@ -2243,14 +2303,14 @@ static inline V2 LerpV2(f32 k, f32 xv, f32 yv, const V2& b) {
     return r;
 }
 
-void fn_801971AC(u8* d, V2* io) {
-    if (S32(d, 0x260) && S32(d, 0x268) != 1) {
-        F32(d, 0x25C) += 0.008341676f;
-        f32 k = F32(d, 0x25C);
-        f32 off = F32(d, 0x264);
+void fn_801971AC(AIDriver* d, V2* io) {
+    if (d->pitStep && d->mode != 1) {
+        d->pitBlend += 0.008341676f;
+        f32 k = d->pitBlend;
+        f32 off = d->pitLine;
         V2 tgt;
-        tgt.x = F32(d, 0x48) + F32(d, 0x58) * off;
-        tgt.y = F32(d, 0x4C) + F32(d, 0x5C) * off;
+        tgt.x = d->drive.linePos.x + d->drive.lineSide.x * off;
+        tgt.y = d->drive.linePos.y + d->drive.lineSide.y * off;
         f32 xv = io->x;
         f32 yv = io->y;
         V2 c = LerpV2(k, xv, yv, tgt);
@@ -2262,37 +2322,37 @@ void fn_801971AC(u8* d, V2* io) {
 f32 fn_801973FC(const V2* n, const V2* a, const V2* b);
 
 
-void fn_8019724C(u8* d, V2* io) {
-    if (F32(d, 0x270) > 4.4444447f) {
-        s32 o = fn_801671AC(CARID(d));
-        u8* car = CAR(d);
+void fn_8019724C(AIDriver* d, V2* io) {
+    if (d->now.speed > 4.4444447f) {
+        s32 o = fn_801671AC(d->index);
+        CarBody* car = d->body;
         V2 hit;
         V2 dir;
-        dir.x = F32(car, 0x70);
-        dir.y = F32(car, 0x78);
+        dir.x = car->world.rot.x.x;
+        dir.y = car->world.rot.x.z;
         f32 l = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
         l = 0.01f > l ? 0.01f : l;
         f32 inv = 1.0f / l;
         dir.x *= inv;
         dir.y *= inv;
-        if (fn_8015FBCC(CAR(d), &hit, 0, o)) {
-            f32 t = F32(d, 0x26C);
+        if (fn_8015FBCC(d->body, &hit, 0, o)) {
+            f32 t = d->now.time;
             f32 lo = t - 0.9f;
-            f32 hi = 0.066733405f + F32(d, 0x1F8);
+            f32 hi = 0.066733405f + d->times.f1F8;
             t = t < hi ? t : hi;
             t = t > lo ? t : lo;
-            F32(d, 0x1F8) = t;
-            F32(d, 0x20C) = fn_801973FC(&dir, &hit, io);
+            d->times.f1F8 = t;
+            d->f20C = fn_801973FC(&dir, &hit, io);
             io->x = hit.x;
             io->y = hit.y;
-            if (F32(d, 0x270) > 40.0f) {
-                S32(d, 0x2D0) |= 0x40;
+            if (d->now.speed > 40.0f) {
+                d->flags |= 0x40;
             }
-            S32(d, 0x2D0) |= 0x800;
+            d->flags |= 0x800;
         } else {
-            f32 dt = F32(d, 0x26C) - F32(d, 0x1F8);
+            f32 dt = d->now.time - d->times.f1F8;
             if (dt < 0.9f) {
-                f32 k = F32(d, 0x20C) * (1.0f - dt / 0.9f);
+                f32 k = d->f20C * (1.0f - dt / 0.9f);
                 io->x = io->x + dir.x * k;
                 io->y = io->y + dir.y * k;
             }
@@ -2308,10 +2368,10 @@ f32 fn_801973FC(const V2* n, const V2* a, const V2* b) {
     return nx * v.x + n->y * v.y;
 }
 
-void fn_80198488(u8* d);
+void fn_80198488(AIDriver* d);
 
-// Keeps the car between its neighbours: the left/right side hits (0x74/0x9C) narrow the allowed lateral band
-// [0xC4, 0xC8]; when the band closes the two cars negotiate who yields, then the car is pulled toward the band.
+// Keeps the car between its neighbours: the left/right side hits narrow the allowed lateral band
+// [avoid.lo, avoid.hi]; when the band closes the two cars negotiate who yields, then the car is pulled toward the band.
 // PROVISIONAL-AICAR-NEIGHBOR-BAND-OWNERS: real interpolation input snapshot.
 // Existing V2/V2C layouts retained; original helper/input/scope ownership unproven.
 // Inherited dead blend-test debt retained, not validated here.
@@ -2328,158 +2388,158 @@ static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b, f32 
 }
 // PROVISIONAL-AICAR-NEIGHBOR-BAND-OWNERS: actual push-band update inputs.
 // Original private helper/API ownership unproven; no compiler option is added.
-static inline void NarrowPushBand(u8* d, f32 push) {
+static inline void NarrowPushBand(AIDriver* d, f32 push) {
         if (push > 0.0f) {
-            f32 lo = F32(d, 0x278) + push;
-            F32(d, 0xC4) = F32(d, 0xC4) > lo ? F32(d, 0xC4) : lo;
+            f32 lo = d->now.lateral + push;
+            d->avoid.lo = d->avoid.lo > lo ? d->avoid.lo : lo;
         } else if (push < 0.0f) {
-            f32 hi = F32(d, 0x278) + push;
-            F32(d, 0xC8) = F32(d, 0xC8) < hi ? F32(d, 0xC8) : hi;
+            f32 hi = d->now.lateral + push;
+            d->avoid.hi = d->avoid.hi < hi ? d->avoid.hi : hi;
         }
 }
-void fn_8019743C(u8* d, u8* out) {
+void fn_8019743C(AIDriver* d, AITarget* out) {
     f32 diff = 0.0f;
     int decay = 1;
     int any = 0;
-    if (U8(d, 0x9C) || U8(d, 0x74)) {
+    if (d->avoid.right.valid || d->avoid.left.valid) {
         any = 1;
     }
     if (any) {
         fn_80198488(d);
-        if (U8(d, 0x74)) {
+        if (d->avoid.left.valid) {
             // PROVISIONAL: names for real neighbor-center and previous-bound values.
-            f32 c0 = F32(d, 0x7C);
-            f32 relativeCenter = (c0 + Mul(0.5f, F32(d, 0x84)));
-            f32 priorLimit = F32(d, 0xC4);
-            f32 lo = (0.61f + lbl_8055A488) + (F32(d, 0x278) + relativeCenter);
-            F32(d, 0xC4) = priorLimit > lo ? priorLimit : lo;
+            f32 c0 = d->avoid.left.hit.rel.x;
+            f32 relativeCenter = (c0 + Mul(0.5f, d->avoid.left.hit.vel.x));
+            f32 priorLimit = d->avoid.lo;
+            f32 lo = (0.61f + lbl_8055A488) + (d->now.lateral + relativeCenter);
+            d->avoid.lo = priorLimit > lo ? priorLimit : lo;
         }
-        if (U8(d, 0x9C)) {
+        if (d->avoid.right.valid) {
             // PROVISIONAL: names for real neighbor-center and previous-bound values.
-            f32 c0 = F32(d, 0xA4);
-            f32 relativeCenter = (c0 + Mul(0.5f, F32(d, 0xAC)));
-            f32 priorLimit = F32(d, 0xC8);
-            f32 hi = (F32(d, 0x278) + relativeCenter) - (0.61f + lbl_8055A488);
-            F32(d, 0xC8) = priorLimit < hi ? priorLimit : hi;
+            f32 c0 = d->avoid.right.hit.rel.x;
+            f32 relativeCenter = (c0 + Mul(0.5f, d->avoid.right.hit.vel.x));
+            f32 priorLimit = d->avoid.hi;
+            f32 hi = (d->now.lateral + relativeCenter) - (0.61f + lbl_8055A488);
+            d->avoid.hi = priorLimit < hi ? priorLimit : hi;
         }
-        NarrowPushBand(d, F32(d, 0xE8));
-        u8* side;
+        NarrowPushBand(d, d->avoid.push);
+        NearCar* side;
         u32 blocked = 0;
         side = 0;
         f32 k = 2.0f;
-        if (F32(d, 0xC8) < F32(d, 0xC4)) {
+        if (d->avoid.hi < d->avoid.lo) {
             int lcar;
             int which;
-            u8 leftHit = U8(d, 0x74);  // read once: retail tests the loaded byte in both arms
-            if (leftHit && U8(d, 0x9C)) {
-                int rcar = S32(d, 0xB8);
-                lcar = S32(d, 0x90);
+            u8 leftHit = d->avoid.left.valid;  // read once: retail tests the loaded byte in both arms
+            if (leftHit && d->avoid.right.valid) {
+                int rcar = d->avoid.right.hit.other;
+                lcar = d->avoid.left.hit.other;
                 int yields = ((fn_80193110(d, lcar) & 0xFF) << 1) | (fn_80193110(d, rcar) & 0xFF);
                 if (yields != 0 && yields != 3) {
                     which = (yields >> 1) & 1;
-                    side = which ? d + 0xA0 : d + 0x78;
-                    int car = S32(side, 0x18);
+                    side = which ? &d->avoid.right.hit : &d->avoid.left.hit;
+                    int car = side->other;
                     blocked = fn_8019309C(d, car, fn_801930DC(d, car)) == 0;
                 } else {
                     int v;
-                    if ((yields & 2) && (v = fn_801930DC(d, S32(d, 0x90))) != 0) {
+                    if ((yields & 2) && (v = fn_801930DC(d, d->avoid.left.hit.other)) != 0) {
                         which = 1;
                         v = 1;
-                    } else if ((yields & 1) && (v = fn_801930DC(d, S32(d, 0xB8))) != 0) {
+                    } else if ((yields & 1) && (v = fn_801930DC(d, d->avoid.right.hit.other)) != 0) {
                         which = 0;
                         v = 1;
                     } else {
                         which = 1;
                         v = 0;
                     }
-                    side = which ? d + 0xA0 : d + 0x78;
-                    blocked = fn_8019309C(d, S32(side, 0x18), v) == 0;
+                    side = which ? &d->avoid.right.hit : &d->avoid.left.hit;
+                    blocked = fn_8019309C(d, side->other, v) == 0;
                 }
             } else {
                 which = leftHit == 0;
-                side = leftHit ? d + 0x78 : d + 0xA0;
-                blocked = fn_8019309C(d, S32(side, 0x18), 1) == 0;
+                side = leftHit ? &d->avoid.left.hit : &d->avoid.right.hit;
+                blocked = fn_8019309C(d, side->other, 1) == 0;
             }
             if (which != 0) {
-                F32(d, 0xC8) = F32(d, 0xC4);
+                d->avoid.hi = d->avoid.lo;
             } else {
-                F32(d, 0xC4) = F32(d, 0xC8);
+                d->avoid.lo = d->avoid.hi;
             }
         } else {
-            if (U8(d, 0x74) && (u8)fn_80193110(d, S32(d, 0x90))) {
+            if (d->avoid.left.valid && (u8)fn_80193110(d, d->avoid.left.hit.other)) {
                 k *= 2.0f;
             }
-            if (U8(d, 0x9C) && (u8)fn_80193110(d, S32(d, 0xB8))) {
+            if (d->avoid.right.valid && (u8)fn_80193110(d, d->avoid.right.hit.other)) {
                 k *= 2.0f;
             }
         }
         if (blocked) {
-            f32 room = F32(side, 0x8);
-            if (U8(d, 0x2FD) || room < 0.61f) {
-                S32(d, 0x2D0) |= 0x40;
+            f32 room = side->rel.y;
+            if (d->talk.f1 || room < 0.61f) {
+                d->flags |= 0x40;
             }
         }
-        f32 pos = F32(d, 0x278) + 0.5f * F32(d, 0x27C);
-        if (pos < F32(d, 0xC4)) {
-            diff = F32(d, 0xC4) - pos;
-        } else if (pos > F32(d, 0xC8)) {
-            diff = F32(d, 0xC8) - pos;
+        f32 pos = d->now.lateral + 0.5f * d->now.latSpeed;
+        if (pos < d->avoid.lo) {
+            diff = d->avoid.lo - pos;
+        } else if (pos > d->avoid.hi) {
+            diff = d->avoid.hi - pos;
         }
         if ((f32)__fabs(diff) > 0.01f) {
-            if (fn_8019700C(S32(d, 0xDC))) {
-                S32(d, 0x2D0) |= 0x40;
-                F32(out, 0x8) -= 2.2222223f;
+            if (fn_8019700C(d->avoid.car)) {
+                d->flags |= 0x40;
+                out->speed -= 2.2222223f;
             }
-            F32(d, 0xE4) = F32(d, 0x278) + diff;
-            F32(d, 0xE8) = 0.0f;
+            d->avoid.line = d->now.lateral + diff;
+            d->avoid.push = 0.0f;
             f32 t = FAbs(diff) / 0.61f;
             t = Clamp01(t);
-            f32 cur = F32(d, 0xE0);
+            f32 cur = d->avoid.weight;
             if (cur < t) {
                 f32 m = 1.0f - 0.01f * k;
-                F32(d, 0xE0) = t + m * m * (cur - t);
+                d->avoid.weight = t + m * m * (cur - t);
             } else {
-                F32(d, 0xE0) = t + 0.997f * 0.997f * (cur - t);
+                d->avoid.weight = t + 0.997f * 0.997f * (cur - t);
             }
             decay = 0;
         } else {
-            F32(d, 0xE8) = 0.0f;
+            d->avoid.push = 0.0f;
         }
     } else {
-        F32(d, 0xE8) = 0.0f;
+        d->avoid.push = 0.0f;
     }
-    if (F32(d, 0xE0) > 0.05f) {
+    if (d->avoid.weight > 0.05f) {
         // The target still tests the line-switch blend (now - switch time < length) here and drops the result,
         // like the dead spin clamp in cardmg DetachWheelFromCar; the original's use of it is unknown.
         // PROVISIONAL: the blend picks the line record the target point is read from (both arms the same here).
         // The empty arm is a register copy that only disappears after scheduling, and the avoidance offset (0xE4)
         // is read after the join: retail's order (an `at` read before the test, as before, scheduled it early).
-        int blend = F32(d, 0x26C) - F32(d, 0x1D0) < 1.5f;
-        u8* line = d;
+        int blend = d->now.time - d->lines.switchTime < 1.5f;
+        AIDriver* line = d;
         if (blend) {
             line = d;
         }
-        f32 at = F32(d, 0xE4);
-        U8(d, 0x250) = 1;
+        f32 at = d->avoid.line;
+        d->f250 = 1;
         V2 ex;
         V2C tgt;
-        tgt.x = F32(line, 0x48) + F32(line, 0x58) * at;
-        tgt.y = F32(line, 0x4C) + F32(line, 0x5C) * at;
+        tgt.x = line->drive.linePos.x + line->drive.lineSide.x * at;
+        tgt.y = line->drive.linePos.y + line->drive.lineSide.y * at;
         ex.x = tgt.x;
         f32 xv = ((V2*)out)->x;
         f32 yv = ((V2*)out)->y;
-        V2 c = BlendAvoidanceSnapshot(F32(d, 0xE0), xv, yv, tgt, ex.x);
+        V2 c = BlendAvoidanceSnapshot(d->avoid.weight, xv, yv, tgt, ex.x);
         ((V2*)out)->x = c.x;
         ((V2*)out)->y = c.y;
     }
     if (decay) {
-        F32(d, 0xE0) *= 0.99f * 0.99f;
+        d->avoid.weight *= 0.99f * 0.99f;
     }
 }
 
-void fn_80197AB8(u8* d, s32 id, f32 a, f32 b, f32 c);
+void fn_80197AB8(AIDriver* d, s32 id, f32 a, f32 b, f32 c);
 
-int fn_8019799C(u8* d, u8* p) {
+int fn_8019799C(AIDriver* d, const NearCar* p) {
     int id;
     int r = 0;
     int same;
@@ -2489,75 +2549,75 @@ int fn_8019799C(u8* d, u8* p) {
     f32 dist;
     f32 lim;
     f32 w;
-    if (S32(d, 0x2D0) & 2) {
+    if (d->flags & 2) {
         return 0;
     }
     ok = 1;
-    v = -F32(p, 0x10);
-    id = S32(p, 0x18);
+    v = -p->vel.y;
+    id = p->other;
     if (!(v > 4.4444447f)) {
         same = 0;
-        if (id == S32(d, 0x114) && v > 2.2222223f) {
+        if (id == d->tail.car && v > 2.2222223f) {
             same = 1;
         }
         if (!same) {
             ok = 0;
         }
     }
-    if (ok && id != S32(d, 0x2C4)) {
+    if (ok && id != d->rival) {
         v = fn_80137850(p);
         ax = __fabs(v);
-        lim = F32(d, 0x278) + F32(p, 0x4);
+        lim = d->now.lateral + p->rel.x;
         dist = (f32)ax;
-        w = 5.0f + F32(d, 0x274);
+        w = 5.0f + d->now.laneHalf;
         dist = dist < lim ? dist : lim;
         if (dist < w) {
-            fn_80197AB8(d, id, F32(PTR(p, 0x0), 0x4), v, F32(p, 0x10));
+            fn_80197AB8(d, id, p->pair->time, v, p->vel.y);
             r = 1;
         }
     }
     return r;
 }
 
-void fn_80197AB8(u8* d, s32 id, f32 a, f32 b, f32 c) {
-    S32(d, 0x100)++;
+void fn_80197AB8(AIDriver* d, s32 id, f32 a, f32 b, f32 c) {
+    d->tail.count++;
     int ok = 1;
-    if (U8(d, 0xFC)) {
-        ok = F32(d, 0xEC) > a;
+    if (d->tail.valid) {
+        ok = d->tail.time > a;
     }
     if (ok) {
-        F32(d, 0xEC) = a;
-        u8* rb = fn_8017960C(id);
+        d->tail.time = a;
+        CarBody* rb = fn_8017960C(id);
         V2 v;
-        v.x = F32(rb, 0x88);
-        v.y = F32(rb, 0x90);
-        u8* o = VI(fn_801B2ED0(id))->v18();
+        v.x = rb->world.rot.z.x;
+        v.y = rb->world.rot.z.z;
+        IdealFollower* o = fn_801B2ED0(id)->Ideal();
         if (o) {
-            U8(d, 0xFC) = 1;
+            d->tail.valid = 1;
             f32 ox;
             f32 vy;
             f32 oy;
             f32 vx;
             vy = v.y;
-            oy = F32(o, 0x3C);
-            ox = F32(o, 0x38);
+            oy = o->perp.y;
+            ox = o->perp.x;
             vx = v.x;
             f32 s = 1.1f * (ox * vx + oy * vy);
-            F32(d, 0xF8) = b;
-            S32(d, 0x114) = id;
-            F32(d, 0x108) = F32(d, 0x278) + F32(d, 0x27C) * a;
-            F32(d, 0x110) = c;
-            F32(d, 0x104) = s;
+            d->tail.side = b;
+            d->tail.car = id;
+            d->tail.f108 = d->now.lateral + d->now.latSpeed * a;
+            d->tail.relSpeed = c;
+            d->tail.f104 = s;
         }
     }
 }
 
 static inline int SignDiffers(f32 a, f32 b) { return SignBit(a) != SignBit(b); }
 
-static inline void FollowingLineValue(u8* d, f32 gap, f32 dir, f32 cur, f32& result) {
-    f32 to = F32(d, 0xF8) - gap * dir;
-    f32 from = F32(d, 0x278);
-    f32 t = Clamp01(Unlerp(cur, 0.0f, F32(d, 0xEC)));
+static inline void FollowingLineValue(AIDriver* d, f32 gap, f32 dir, f32 cur, f32& result) {
+    f32 to = d->tail.side - gap * dir;
+    f32 from = d->now.lateral;
+    f32 t = Clamp01(Unlerp(cur, 0.0f, d->tail.time));
     result = from + t * (to - from);
 }
 
@@ -2565,58 +2625,58 @@ static inline void FollowingLineValue(u8* d, f32 gap, f32 dir, f32 cur, f32& res
 // point beside it and match its speed; then pull the target point toward the follow line by the follow weight,
 // which fades out once the car is no longer close.
 
-void fn_80197BD0(u8* d, u8* out) {
+void fn_80197BD0(AIDriver* d, AITarget* out) {
     int fade = 1;
     f32 lo = lbl_8055A488;
     f32 hi = 1.1f * lbl_8055A48C;
-    u8* followingDestination;
-    if (U8(d, 0xFC)) {
-        if (F32(d, 0xEC) < 4.0f || S32(d, 0x100) > 1) {
-            fn_8019315C(d, S32(d, 0x114));
+    AITarget* followingDestination;
+    if (d->tail.valid) {
+        if (d->tail.time < 4.0f || d->tail.count > 1) {
+            fn_8019315C(d, d->tail.car);
             f32 side;
-            f32 k = FAbs(F32(d, 0x104));
+            f32 k = FAbs(d->tail.f104);
             f32 w = lo + k * (hi - lo);
             int mine = 0;
-            u8* o = lbl_804349C0[S32(d, 0x114)];
-            if (o && S32(d, 0x290) == S32(o, 0x114)) {
+            AIDriver* o = lbl_804349C0[d->tail.car];
+            if (o && d->index == o->tail.car) {
                 mine = 1;
             }
             f32 off;
-            side = F32(d, 0xF8);
-            off = side - F32(d, 0x108);
+            side = d->tail.side;
+            off = side - d->tail.f108;
             f64 sideMagnitude = __fabs(side);
             f32 margin = 0.6f * (lbl_8055A488 + w);
-            int wide = (f32)sideMagnitude > F32(d, 0x274) - margin;
+            int wide = (f32)sideMagnitude > d->now.laneHalf - margin;
             if (wide && SignDiffers(off, side) && !mine) {
                 off = side > 0.0f ? 1.0f : -1.0f;
             }
             int moved = 0;
-            if (S32(d, 0x114) != S32(d, 0x118) || F32(d, 0xEC) > 1.1f) {
+            if (d->tail.car != d->tail.lastCar || d->tail.time > 1.1f) {
                 moved = 1;
             }
             if (moved) {
-                F32(d, 0x10C) = off;
+                d->tail.f10C = off;
             }
             f32 gap = 0.915f + 0.5f * (w + lbl_8055A488);
             if (FAbs(off) < gap) {
                 int busy = 0;
-                if (U8(d, 0x9C) || U8(d, 0x74)) {
+                if (d->avoid.right.valid || d->avoid.left.valid) {
                     busy = 1;
                 }
-                if (busy && SignDiffers(off, F32(d, 0xCC))) {
-                    fn_8019309C(d, S32(d, 0xDC), 0);
+                if (busy && SignDiffers(off, d->avoid.x)) {
+                    fn_8019309C(d, d->avoid.car, 0);
                 }
-                f32 currentOffset = F32(d, 0x54);
-                f32 dir = F32(d, 0x10C) > 0.0f ? 1.0f : -1.0f;
+                f32 currentOffset = d->drive.f54;
+                f32 dir = d->tail.f10C > 0.0f ? 1.0f : -1.0f;
                 f32 followingLine;
                 FollowingLineValue(d, gap, dir, currentOffset, followingLine);
-                F32(d, 0xF4) = followingLine;
-                f32 u = Clamp01(AiRamp(F32(d, 0xEC), 4.0f, -3.3f));
-                F32(d, 0xF0) = Lerp(F32(d, 0xF0), Lerp(0.0f, 1.0f, u), 0.5f);
-                if (!fn_80193184(d, S32(d, 0x114))) {
-                    f32 base = F32(d, 0x270) + F32(d, 0x110);
-                    F32(out, 0x8) = Lerp(F32(out, 0x8), Lerp(base, F32(out, 0x8), 0.9f / (f32)S32(d, 0x100)),
-                                          F32(d, 0xF0));
+                d->tail.line = followingLine;
+                f32 u = Clamp01(AiRamp(d->tail.time, 4.0f, -3.3f));
+                d->tail.weight = Lerp(d->tail.weight, Lerp(0.0f, 1.0f, u), 0.5f);
+                if (!fn_80193184(d, d->tail.car)) {
+                    f32 base = d->now.speed + d->tail.relSpeed;
+                    out->speed = Lerp(out->speed, Lerp(base, out->speed, 0.9f / (f32)d->tail.count),
+                                          d->tail.weight);
                 }
                 fade = 0;
             }
@@ -2625,34 +2685,34 @@ void fn_80197BD0(u8* d, u8* out) {
             followingDestination = out;
         }
     } else {
-        S32(d, 0x114) = -1;
-        S32(d, 0x118) = -1;
+        d->tail.car = -1;
+        d->tail.lastCar = -1;
         followingDestination = out;
     }
     out = followingDestination;
-    if (F32(d, 0xF0) > 0.05f) {
-        f32 at = F32(d, 0xF4);
-        U8(d, 0x250) = 1;
+    if (d->tail.weight > 0.05f) {
+        f32 at = d->tail.line;
+        d->f250 = 1;
         V2 tgt;
-        tgt.x = F32(d, 0x48) + F32(d, 0x58) * at;
-        tgt.y = F32(d, 0x4C) + F32(d, 0x5C) * at;
+        tgt.x = d->drive.linePos.x + d->drive.lineSide.x * at;
+        tgt.y = d->drive.linePos.y + d->drive.lineSide.y * at;
         f32 xv = ((V2*)out)->x;
         f32 yv = ((V2*)out)->y;
-        V2 c = LerpV2(F32(d, 0xF0), xv, yv, tgt);
+        V2 c = LerpV2(d->tail.weight, xv, yv, tgt);
         ((V2*)out)->x = c.x;
         ((V2*)out)->y = c.y;
     }
     if (fade) {
-        F32(d, 0xF0) *= 0.972196f;
+        d->tail.weight *= 0.972196f;
     }
 }
 
-void fn_8019813C(u8* d, const u8* p, f32 a, f32 b);
+void fn_8019813C(AIDriver* d, const NearCar* p, f32 a, f32 b);
 
 /* Helper name unproven: clears the flag when the slot's object has byte 0x2A5 set; the boundary is needed (in place: fn_80197FE4 99.01 -> 98.66) */
-static inline int UnlessFlagged(const u8* p, int c5) {
-    u8* o = lbl_804349C0[S32(p, 0x18)];
-    if (o && U8(o, 0x2A5)) {
+static inline int UnlessFlagged(const NearCar* p, int c5) {
+    AIDriver* o = lbl_804349C0[p->other];
+    if (o && o->asleep) {
         c5 = 0;
     }
     return c5;
@@ -2672,139 +2732,131 @@ static inline int AdmissionWindow(f32 x, f32 limit, int forward) {
 
 static inline f32 PredictedComponent(f32 position, f32 velocity, f32 time) { return position + time * velocity; }
 
-int fn_80197FE4(u8* d, const u8* p) {
+int fn_80197FE4(AIDriver* d, const NearCar* p) {
     int r = 0;
-    if (!(S32(d, 0x2D0) & 4)) {
+    if (!(d->flags & 4)) {
         int b = 1;
-        s32 st = S32(d, 0x268);
+        s32 st = d->mode;
         f32 hi = 1.2f * lbl_8055A488;
         f32 lim = lbl_8055A48C + 5.0f * lbl_8055A48C;
         if (st != 0 && st != 3) {
             b = 0;
         }
         f32 k = b ? 0.5f : 1.0f;
-        f32 lateralVelocity = F32(p, 0xC);
-        f32 z = PredictedComponent(F32(p, 0x4), lateralVelocity, k);
-        F32(d, 0x134) = k;
-        f32 x = PredictedComponent(F32(p, 0x8), F32(p, 0x10), k);
-        int c1 = F32(p, 0x8) > 0.5f * lbl_8055A48C;
+        f32 lateralVelocity = p->vel.x;
+        f32 z = PredictedComponent(p->rel.x, lateralVelocity, k);
+        d->pass.f134 = k;
+        f32 x = PredictedComponent(p->rel.y, p->vel.y, k);
+        int c1 = p->rel.y > 0.5f * lbl_8055A48C;
         int c2 = AdmissionWindow(x, lim, c1);
         bool c4 = (f32)__fabs(z) < hi;
         int c5 = 1;
         c5 = UnlessFlagged(p, c5);
         if (c5 && c2 && c4) {
-            fn_8019813C(d, p, F32(p, 0x8), x);
+            fn_8019813C(d, p, p->rel.y, x);
             r = 1;
         }
     }
     return r;
 }
 
-void fn_8019813C(u8* d, const u8* p, f32 a, f32 b) {
+void fn_8019813C(AIDriver* d, const NearCar* p, f32 a, f32 b) {
     int ok = 1;
-    if (U8(d, 0x11C) && a > F32(d, 0x124)) {
+    if (d->pass.valid && a > d->pass.dist) {
         ok = 0;
     }
     if (ok) {
-        U8(d, 0x11C) = 1;
-        F32(d, 0x128) = b;
-        F32(d, 0x124) = a;
-        F32(d, 0x12C) = F32(p, 0x4);
-        f32 h = F32(p, 0x10);
-        F32(d, 0x130) = (F32(d, 0x270) + h) - 0.8888889f;
-        S32(d, 0x138) = S32(p, 0x18);
+        d->pass.valid = 1;
+        d->pass.nextDist = b;
+        d->pass.dist = a;
+        d->pass.side = p->rel.x;
+        f32 h = p->vel.y;
+        d->pass.carSpeed = (d->now.speed + h) - 0.8888889f;
+        d->pass.car = p->other;
     }
 }
 
 
 // Lane blending while passing: eases the target lines towards the pass line (by how far into the pass zone the
 // car is) and, when the pass slows down, nudges the lateral offset away from the other car.
-/* Helper name unproven: the tail of fn_801981A0; the boundary is needed (in place: fn_801981A0 99.14 -> 98.84 with b as a local, 97.71 with F32(d, 0x134) written out) */
+/* Helper name unproven: the tail of fn_801981A0; the boundary is needed (in place: fn_801981A0 99.14 -> 98.84 with b as a local, 97.71 with d->pass.f134 written out) */
 // PROVISIONAL: original passing input query names/existence unproven.
 static inline f32 PassingEaseLow(void) { return lbl_8055A48C; }
-static inline f32 PassingBaseSpeed(const u8* d) { return F32(d, 0x130); }
+static inline f32 PassingBaseSpeed(const AIDriver* d) { return d->pass.carSpeed; }
 
-static inline void EaseAndNudge(u8* t, f32 b, u8* d, f32 lo, f32 hi, f32 x) {
-    f32 y = F32(t, 0xC);
-    f32 k = Clamp01((F32(d, 0x128) - lo) / (hi - lo));
-    F32(t, 0xC) = b + (y - b) * k;
-    if (U8(d, 0x9C)) {
-        S32(d, 0x140) = 30;
+static inline void EaseAndNudge(AITarget* t, f32 b, AIDriver* d, f32 lo, f32 hi, f32 x) {
+    f32 y = t->k;
+    f32 k = Clamp01((d->pass.nextDist - lo) / (hi - lo));
+    t->k = b + (y - b) * k;
+    if (d->avoid.right.valid) {
+        d->pass.hold = 30;
     }
-    if (S32(d, 0x140) == 0 && S32(d, 0x268) != 3) {
+    if (d->pass.hold == 0 && d->mode != 3) {
         f32 hi = 10.0f;
         f32 span = hi - 1.0f;
         f32 lim = 4.0f * lbl_8055A488 * lbl_8055E564;
-        f32 r = span * ((x - F32(d, 0x130)) - 13.333333f) / 26.666666f;
+        f32 r = span * ((x - d->pass.carSpeed) - 13.333333f) / 26.666666f;
         r = span < r ? span : r;
         r = r > 0.0f ? r : 0.0f;
         r = 1.0f + r;
         int go = 0;
-        if (F32(d, 0x150) < 0.0f || F32(d, 0x26C) > F32(d, 0x150)) {
+        if (d->pass.nudgeTime < 0.0f || d->now.time > d->pass.nudgeTime) {
             go = 1;
         }
         if (go) {
-            F32(d, 0x150) = -1.0f;
-            f32 side = S32(d, 0x18) == 1 ? -1.0f : 1.0f;
-            f32 sgn = F32(d, 0x12C) - 0.305f * (2.0f * side) > 0.0f ? 1.0f : -1.0f;
+            d->pass.nudgeTime = -1.0f;
+            f32 side = d->turn == 1 ? -1.0f : 1.0f;
+            f32 sgn = d->pass.side - 0.305f * (2.0f * side) > 0.0f ? 1.0f : -1.0f;
             // PROVISIONAL-AICAR-NUDGE-NEGATIVE-LOCAL: actual negative sign value.
             // Original unary-result scope unproven; inherited helper/type/layout debt retained.
             f32 negativeSign = -sgn;
-            f32 p = F32(d, 0x144) + 0.08f * r * negativeSign;
+            f32 p = d->pass.nudge + 0.08f * r * negativeSign;
             p = lim < p ? lim : p;
             p = p > -lim ? p : -lim;
-            F32(d, 0x144) = p;
+            d->pass.nudge = p;
         }
     }
 }
 
-void fn_801981A0(u8* d, u8* t) {
+void fn_801981A0(AIDriver* d, AITarget* t) {
     f32 a;
-    if (S32(d, 0x140) > 0) {
-        S32(d, 0x140)--;
+    if (d->pass.hold > 0) {
+        d->pass.hold--;
     }
-    if (U8(d, 0x11C)) {
-        if (S32(d, 0x138) != S32(d, 0x13C)) {
-            F32(d, 0x14C) = fn_80129DC4(3, lbl_8055E55C, lbl_8055E560);
-            S32(d, 0x13C) = S32(d, 0x138);
+    if (d->pass.valid) {
+        if (d->pass.car != d->pass.lastCar) {
+            d->pass.nudgeDecay = fn_80129DC4(3, lbl_8055E55C, lbl_8055E560);
+            d->pass.lastCar = d->pass.car;
         }
         f32 lo = PassingEaseLow();
-        f32 hi = lo + 0.8f * F32(d, 0x2EC) * lo;
+        f32 hi = lo + 0.8f * d->tuning.cur.pushSens * lo;
         int ok = 1;
-        if (U8(d, 0xFC) && S32(d, 0x114) == S32(d, 0x138)) {
+        if (d->tail.valid && d->tail.car == d->pass.car) {
             ok = 0;
         }
-        if (S32(d, 0x138) != S32(d, 0x2C4) && ok) {
+        if (d->pass.car != d->rival && ok) {
             // PROVISIONAL: name/scope of the existing double fabs result unproven.
             // The original f32 narrowing stays at the comparison.
-            f64 absoluteDeviation = __fabs(F32(d, 0x12C));
+            f64 absoluteDeviation = __fabs(d->pass.side);
             if ((f32)absoluteDeviation < lbl_8055E570 * lbl_8055A488) {
-                f32 x = F32(t, 0x8);
+                f32 x = t->speed;
                 a = PassingBaseSpeed(d);
-                f32 k = Clamp01((F32(d, 0x128) - lo) / (hi - lo));
+                f32 k = Clamp01((d->pass.nextDist - lo) / (hi - lo));
                 // PROVISIONAL: shared result name/scope unproven; both real stores consume it.
                 f32 easedSpeed = a + (x - a) * k;
-                F32(d, 0x120) = F32(t, 0x8) = easedSpeed;
-                EaseAndNudge(t, F32(d, 0x134), d, lo, hi, x);
+                d->pass.speed = t->speed = easedSpeed;
+                EaseAndNudge(t, d->pass.f134, d, lo, hi, x);
             }
         }
     }
-    U8(d, 0x154) = 0;
+    d->pass.f154 = 0;
 }
 
-// One side's best overtaking gap (0x74 left, 0x9C right; filled by fn_8019703C): the car to pass.
-struct SideHit {
-    u8 valid;
-    Hit hit;
-    f32 best;
-    int Car() const { return valid ? hit.id : -1; }
-};
-
-void fn_80198488(u8* d) {
-    SideHit* l = (SideHit*)(d + 0x74);
-    SideHit* r = (SideHit*)(d + 0x9C);
-    if (l->valid + r->valid + 1 > (int)F32(d, 0x2F4)) {
-        int z = S32(d, 0x18) == 0;
+void fn_80198488(AIDriver* d) {
+    SideHit* l = &d->avoid.left;
+    SideHit* r = &d->avoid.right;
+    if (l->valid + r->valid + 1 > (int)d->tuning.cur.checks) {
+        int z = d->turn == 0;
         if (z && l->valid) {
             fn_80193138(d, l->Car());
         } else if (!z && r->valid) {
@@ -2826,23 +2878,23 @@ void PSVECCrossProduct(const void* a, const void* b, void* out);
 
 static inline f32 Ramp(f32 x, f32 lo, f32 range) { return (x - lo) / range; }
 
-static inline f32 ControlsLateral(const V2& v, u8* d) {
-    f32 ay = F32(d, 0x44);
-    f32 ax = F32(d, 0x40);
+static inline f32 ControlsLateral(const V2& v, AIDriver* d) {
+    f32 ay = d->drive.dir.y;
+    f32 ax = d->drive.dir.x;
     return v.y * ax + -v.x * ay;
 }
 
 // The AI driver's per-frame controls: steering toward the line (or the recovery steer when it is far off), the
 // throttle/brake/gear from fn_80196250 with speed caps, launch and pit overrides, the reverse-out push, the
 // turbo decision and an extra downhill push along the ground when the car is over the turbo speed.
-void fn_80198530(u8* d) {
+void fn_80198530(AIDriver* d) {
     f32 stopped;
     f32 throttle = 1.0f;
     stopped = 0.0f;
     f32 brake = 0.0f;
     f32 steer;
-    int rev = F32(d, 0x28) < stopped;
-    int wide = rev ? F32(d, 0x24) < -1.0f : F32(d, 0x24) > 1.0f;
+    int rev = d->drive.target.speed < stopped;
+    int wide = rev ? d->drive.target.y < -1.0f : d->drive.target.y > 1.0f;
     if (wide) {
         V2 v;
         v.x = 0.0f;
@@ -2851,172 +2903,172 @@ void fn_80198530(u8* d) {
         if (rev) {
             f32 t = Clamp01(Ramp((f32)__fabs(stopped), 0.0f, 0.05f));
             throttle = Lerp(1.0f, 0.0f, t);
-            steer = (lat + 0.9f * F32(CAR(d), 0x128)) / F32(d, 0x24C);
+            steer = (lat + 0.9f * d->body->avel.y) / d->f24C;
             steer = MIN(1.0f, steer);
             steer = MAX(steer, -1.0f);
         } else {
-            steer = lat / F32(d, 0x24C);
+            steer = lat / d->f24C;
         }
     } else {
-        steer = F32(d, 0x20);
+        steer = d->drive.target.x;
         steer = MIN(1.0f, steer);
         steer = MAX(steer, -1.0f);
-        F32(d, 0x1D4) = F32(d, 0x26C);
-        if (F32(d, 0x278) > 0.0f) {
-            F32(d, 0x1E0) = -1000.0f;
+        d->times.f1D4 = d->now.time;
+        if (d->now.lateral > 0.0f) {
+            d->times.f1E0 = -1000.0f;
         }
-        S32(d, 0x2D0) |= 0x800;
+        d->flags |= 0x800;
     }
     fn_801961FC(d);
-    if (F32(d, 0x120) != 0.0f) {
-        F32(d, 0x28) = MIN(F32(d, 0x28), F32(d, 0x120));
+    if (d->pass.speed != 0.0f) {
+        d->drive.target.speed = MIN(d->drive.target.speed, d->pass.speed);
     }
     s32 sign = 1;
-    u8* car = CAR(d);
-    fn_80196250(&throttle, &brake, &sign, F32(d, 0x28), PSVECDotProduct(car + 0x54, car + 0x118), F32(d, 0x2C));
+    CarBody* car = d->body;
+    fn_80196250(&throttle, &brake, &sign, d->drive.target.speed, PSVECDotProduct(&car->mtx.rot.z, &car->vel), d->drive.target.k);
     f32 grip = 0.0f;
-    if (S32(d, 0x268) == 1 && fn_801B3064() < F32(d, 0x26C)) {
+    if (d->mode == 1 && fn_801B3064() < d->now.time) {
         brake = 0.0f;
-        u8* c = CAR(d);
-        f32 speed = PSVECDotProduct(c + 0x54, c + 0x118);
-        f32 hi = 3.5555556f + F32(d, 0x28);
-        f32 lo = 1.3333334f + F32(d, 0x28);
+        CarBody* c = d->body;
+        f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
+        f32 hi = 3.5555556f + d->drive.target.speed;
+        f32 lo = 1.3333334f + d->drive.target.speed;
         f32 t = Clamp01((speed - lo) / (hi - lo));
         grip = Lerp(0.0f, 1.0f, t);
-        f64 absSpeed = __fabs(F32(d, 0x28));
+        f64 absSpeed = __fabs(d->drive.target.speed);
         f32 speedMagnitude = (f32)absSpeed;
         if (speedMagnitude <= __float_epsilon[0]) {
             brake = 1.0f;
         }
     }
-    if (U8(d, 0x304)) {
-        if (--U8(d, 0x304) > 10) {
-            f32 gap = F32(d, 0x2F4) < 2.0f ? 13.333333f : 4.4444447f;
-            if (F32(d, 0x28) - F32(d, 0x270) < gap) {
+    if (d->talk.f8) {
+        if (--d->talk.f8 > 10) {
+            f32 gap = d->tuning.cur.checks < 2.0f ? 13.333333f : 4.4444447f;
+            if (d->drive.target.speed - d->now.speed < gap) {
                 throttle = 0.0f;
             }
         }
     }
-    if (S32(d, 0x2D0) & 0x40) {
+    if (d->flags & 0x40) {
         throttle = 0.0f;
     }
-    if ((U32(d, 0x2D0) & 0x1150) == 0x1150) {
+    if ((d->flags & 0x1150) == 0x1150) {
         steer = 0.0f;
         brake = 1.0f;
     }
-    if (S32(d, 0x268) != 3) {
-        brake = MaxF(brake, F32(d, 0x2A8));
+    if (d->mode != 3) {
+        brake = MaxF(brake, d->hitBrake);
     }
-    switch (S32(d, 0x260)) {
+    switch (d->pitStep) {
     case 2:
         brake = 0.5f;
         throttle = 0.0f;
         break;
     case 1:
-        if (F32(d, 0x270) > 8.888889f) {
+        if (d->now.speed > 8.888889f) {
             throttle = MIN(throttle, 0.2f);
         }
         break;
     }
-    F32(d, 0x2A8) *= 0.9025f;
+    d->hitBrake *= 0.9025f;
     f32 full = 1.0f;
     if (brake > 0.01f) {
         throttle = 0.0f;
     }
-    if (S32(CAR(d), 0x2620) == 0) {
+    if (d->body->airborne == 0) {
         steer *= 4.0f;
     }
     fn_801941A8(d, steer);
     fn_80194170(d, throttle);
     fn_801942B8(d, brake);
     if (sign == 1) {
-        fn_8018AE08(CAR(d));
+        fn_8018AE08(d->body);
     } else {
-        fn_8018ADD4(CAR(d), sign);
+        fn_8018ADD4(d->body, sign);
     }
-    fn_8018ADC4(CAR(d), full);
+    fn_8018ADC4(d->body, full);
     if (sign == -1) {
-        u8* c = CAR(d);
-        if (S32(c, 0x2620) >= 3 && F32(c, 0x25D4) < 17.777779f) {
+        CarBody* c = d->body;
+        if (c->airborne >= 3 && c->speed < 17.777779f) {
             f32 k = -17800.0f * Clamp01(throttle);
             RVec3 f;
-            f.x = F32(c, 0x54) * k;
-            f.y = F32(c, 0x58) * k;
-            f.z = F32(c, 0x5C) * k;
-            ((AICarLink*)d)->body->AddForceAt(&f, &((RigidBody*)c)->mtx.pos);
+            f.x = c->mtx.rot.z.x * k;
+            f.y = c->mtx.rot.z.y * k;
+            f.z = c->mtx.rot.z.z * k;
+            d->body->AddForceAt(&f, &c->mtx.pos);
         }
     }
-    if ((U32(d, 0x2D0) & 0x140) == 0x140) {
+    if ((d->flags & 0x140) == 0x140) {
         fn_801942F0(d, 0);
-        fn_8018ADCC(CAR(d), 1.0f);
+        fn_8018ADCC(d->body, 1.0f);
     } else {
-        fn_8018ADCC(CAR(d), grip);
+        fn_8018ADCC(d->body, grip);
     }
     int pit = 0;
-    if (S32(CAR(d), 0x1F0) == 0x50) {
-        f32 own = F32(d, 0x26C);
-        f32 other = F32((u8*)LINK(d)->Body(), 0x26D8);
+    if (d->body->f1F0 == 0x50) {
+        f32 own = d->now.time;
+        f32 other = d->Body()->f26D8;
         if (own - other < 3.0f) {
             pit = 1;
         }
     }
     if (pit) {
-        S32(d, 0x2D0) |= 0x800;
+        d->flags |= 0x800;
     }
-    if (!(S32(d, 0x2D0) & 0x800)) {
-        if (fn_80167594(S32(d, 0x290))) {
-            F32(CAR(d), 0x25A0) = 0.0f;
+    if (!(d->flags & 0x800)) {
+        if (fn_80167594(d->index)) {
+            d->body->f25A0 = 0.0f;
         }
         f32 wait = 4.0f;
         int on = ((s32)fn_801769CC()->type >> 19) & 1;
         int late = 0;
-        if (F32(d, 0x26C) > F32(d, 0x200) && S32(CAR(d), 0x1F0) != 0x50) {
+        if (d->now.time > d->times.overheat && d->body->f1F0 != 0x50) {
             late = 1;
         }
-        if (on && F32(d, 0x26C) - F32(d, 0x1FC) > wait) {
+        if (on && d->now.time - d->times.turbo > wait) {
             int tap = fn_80167758();
-            int go = fn_80167768(F32(d, 0x240)) && (!tap || F32(d, 0x26C) - F32(d, 0x204) > 0.016683351f);
-            int heat = F32(CAR(d), 0x25A0) >= 0.55f;
+            int go = fn_80167768(d->ctl.throttle) && (!tap || d->now.time - d->times.f204 > 0.016683351f);
+            int heat = d->body->f25A0 >= 0.55f;
             if (go) {
                 if (!heat || late) {
-                    S32(d, 0x2D0) |= 0x400;
-                    F32(d, 0x1FC) = -1000.0f;
-                } else if (F32(d, 0x1FC) < 0.0f) {
-                    F32(d, 0x1FC) = F32(d, 0x26C);
+                    d->flags |= 0x400;
+                    d->times.turbo = -1000.0f;
+                } else if (d->times.turbo < 0.0f) {
+                    d->times.turbo = d->now.time;
                 }
             }
-            int air = F32(CAR(d), 0x2588) > 0.0f;
+            int air = d->body->f2588 > 0.0f;
             if (air) {
                 f32 r = fn_80193D20();
-                f32 now = F32(d, 0x26C);
-                F32(d, 0x1FC) = now;
-                F32(d, 0x200) = now + r;
+                f32 now = d->now.time;
+                d->times.turbo = now;
+                d->times.overheat = now + r;
             }
         }
     }
-    fn_8018AE24(CAR(d), (S32(d, 0x2D0) >> 10) & 1);
-    if (fn_801675E4(S32(d, 0x290))) {
-        S32(CAR(d), 0x24) = 0;
+    fn_8018AE24(d->body, (d->flags >> 10) & 1);
+    if (fn_801675E4(d->index)) {
+        d->body->nAdded = 0;
     } else {
-        S32(CAR(d), 0x24) = S32(CAR(d), 0x28);
+        d->body->nAdded = d->body->nSub;
     }
-    if (fn_80167634(S32(d, 0x290))) {
-        F32(CAR(d), 0x5F0) = 0.0f;
+    if (fn_80167634(d->index)) {
+        d->body->f5F0 = 0.0f;
     } else {
-        F32(CAR(d), 0x5F0) = 1.0f;
+        d->body->f5F0 = 1.0f;
     }
-    f32 v = F32(d, 0x270);
+    f32 v = d->now.speed;
     if (v > 44.444447f) {
-        f32 over = MIN(0.88977873f, F32(d, 0x28) - v);
+        f32 over = MIN(0.88977873f, d->drive.target.speed - v);
         over = MAX(over, 0.0f);
-        if (over > 0.0f && (f32)__fabs(steer) < 0.05f && fn_80167728(S32(d, 0x290))) {
-            u8*& downhillCar = car;
-            downhillCar = CAR(d);
+        if (over > 0.0f && (f32)__fabs(steer) < 0.05f && fn_80167728(d->index)) {
+            CarBody*& downhillCar = car;
+            downhillCar = d->body;
             RVec3 n;
-            fn_801DCF48(&n, F32(downhillCar, 0x60), F32(downhillCar, 0x68));
-            u8* p = PTR(d, 0x1A0);
+            fn_801DCF48(&n, downhillCar->mtx.pos.x, downhillCar->mtx.pos.z);
+            IdealPoint* p = d->lines.cur.il.seg;
             RVec3 dir;
-            dir.Set(F32(p, 0x8), 0.0f, F32(p, 0xC));
+            dir.Set(p->dir.x, 0.0f, p->dir.y);
             RVec3 side;
             PSVECCrossProduct(&n, &dir, &side);
             PSVECCrossProduct(&side, &n, &dir);
@@ -3027,16 +3079,16 @@ void fn_80198530(u8* d) {
             dir.y *= inv;
             dir.z *= inv;
             dir.y *= 1.1f;
-            f32 k = over * F32(CAR(d), 0xD4) / 0.016683351f;
+            f32 k = over * d->body->mass / 0.016683351f;
             dir.x *= k;
             dir.y *= k;
             dir.z *= k;
-            ((AICarLink*)d)->body->AddForceAt(&dir, &((RigidBody*)downhillCar)->mtx.pos);
+            d->body->AddForceAt(&dir, &downhillCar->mtx.pos);
         }
     }
 }
 
-static inline void RemoveFromList(u8* d) {
+static inline void RemoveFromList(ListedDriver* d) {
     for (int i = 0; i < lbl_804349E0.count; i++) {
         if (lbl_804349E0.items[i] == d) {
             lbl_804349E0.items[i] = lbl_804349E0.items[--lbl_804349E0.count];
@@ -3047,13 +3099,13 @@ static inline void RemoveFromList(u8* d) {
 
 }  // extern "C"
 
-ListedDriver::~ListedDriver(void) { RemoveFromList((u8*)this); }
+ListedDriver::~ListedDriver(void) { RemoveFromList(this); }
 
 extern "C" {
 
 void fn_80198E7C(int car) {
-    u8* o = lbl_804349C0[car];
-    if (U8(o, 0x2A4)) {
+    AIDriver* o = lbl_804349C0[car];
+    if (o->connected) {
         fn_801964D0(o);
     }
 }
