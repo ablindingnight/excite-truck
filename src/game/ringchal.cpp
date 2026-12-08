@@ -362,8 +362,6 @@ namespace {
 struct PlayerData;
 class Arena : public Preloader {
 public:
-public:
-public:
     Arena(void);
     virtual s32 Size(void);        // 0x8: counts the arena's dynos
     virtual void Load(void);       // 0xC: spawns them
@@ -569,11 +567,9 @@ extern RingChalMaster* lbl_8055E378;
 
 void RingResults::Update(int score, int rings, int bonus) {
     if (layout) {
-        int shown;
-        int n;
         FormatIntegerBuffer(ringScore, 0x14, rings);
-        shown = bonus;
-        n = 0;
+        int shown = bonus;
+        int n = 0;
         if (bonus && start > 0.0f) {
             f32 now = lbl_8055E3C8;
             f32 t = UnlerpClamped(0.0f, 1.0f, now - start);
@@ -606,7 +602,7 @@ void RingResults::Update(int score, int rings, int bonus) {
         }
         switch (state) {
         case 0:
-            ((ArtPlayer*)(layout))->Start(fF4);
+            layout->Start(fF4);
             if (strlen(complete)) {
                 PlayIdle(s2C);
             } else {
@@ -628,27 +624,27 @@ void RingResults::Update(int score, int rings, int bonus) {
                 Play(s1C);
             }
             if (f100) {
-                ((ArtPlayer*)(layout))->Pause(fF4);
+                layout->Pause(fF4);
                 state = 2;
             }
             break;
         case 2:
             if (b9) {
-                ((ArtPlayer*)(layout))->Resume(fF4);
+                layout->Resume(fF4);
                 Play(s24);
                 state = 3;
             }
             break;
         case 3:
             if (f104) {
-                ((ArtPlayer*)(layout))->Pause(fF4);
+                layout->Pause(fF4);
                 state = 4;
             }
             break;
         case 4:
             break;
         }
-        ((ArtPlayer*)(layout))->Update();
+        layout->Update();
     }
 }
 
@@ -818,13 +814,11 @@ static inline bool HasChild(ValueNode* n, const char* name) { return n->FindChil
 
 u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     ValueNode* c;
-    u8 ok;
-    int i;
     infos = new ("ObjectInfo") IArray<ObjInfo>(CountInfos(set), "rc_object_info");
     teles = new ("ObjectTeleport") IArray<ObjTeleport>(CountTeles(set), "rc_object_teleport");
-    ok = 1;
+    u8 ok = 1;
     {
-        for (i = 0; (c = set->GetChildAt(i)) != 0; i++) {
+        for (int i = 0; (c = set->GetChildAt(i)) != 0; i++) {
             if (strcmp(c->GetName(), "object")) {
                 continue;
             }
@@ -1088,7 +1082,6 @@ extern "C" void fn_8016D294(int a, int b, int set) {
     ar->curSet = set;
     if (ar->curSet < ar->nFiles) {
         ObjSet* os = CurrentSet(ar);
-        int i;
         os->active = 1;
         os->time = lbl_8055E3C8;
         os->f10 = 0;
