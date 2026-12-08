@@ -358,11 +358,6 @@ void FindAndDisableRingSet(const char* name) {
 }
 
 }
-template <class T>
-/* Helper name unproven: element i by reference; the accessor boundary is needed (in place: CountPlayerRingEffects 100 -> 99.33) */
-static inline T& ElemRef(T* p, int i) {
-    return p[i];
-}
 extern "C" {
 
 int CountPlayerRingEffects(int player) {
@@ -371,7 +366,7 @@ int CountPlayerRingEffects(int player) {
         int n = 0;
         int i;
         for (i = 0; i < lbl_80430318.count; i++) {
-            if (ElemRef(lbl_80430318.data, i).Check(rec)) {
+            if (lbl_80430318.At(i)->Check(rec)) {
                 n++;
             }
         }
