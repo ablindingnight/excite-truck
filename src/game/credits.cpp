@@ -203,9 +203,9 @@ inline CreditGlyphStorageObservedNew::CreditGlyphStorageObservedNew(int n,const 
 inline CreditGlyphBatchFields::CreditGlyphBatchFields(int n,const char* tag):CreditGlyphStorageObservedNew(n,tag),allocation(items){}
 static inline void CreditGroupInit(CreditFontGroupFields* self,int capacity) {
 
-    self->glyphs.inverseX=(1.0f)/MaxF((0.0010000000474974513f),self->desc.lifetime);
-    self->glyphs.inverseY=(255.0f)/MaxF((0.0010000000474974513f),self->desc.lifetime);
-    self->glyphs.inverseZ=(1.0f)/MaxF((0.0010000000474974513f),self->desc.fadeTime);
+    self->glyphs.inverseX=(1.0f)/MaxF((0.001f),self->desc.lifetime);
+    self->glyphs.inverseY=(255.0f)/MaxF((0.001f),self->desc.lifetime);
+    self->glyphs.inverseZ=(1.0f)/MaxF((0.001f),self->desc.fadeTime);
     self->glyphs.count=0;self->glyphs.elapsed=(0.0f);
 }
 
@@ -330,7 +330,7 @@ inline void CreditFontGroupFields::Spawn(const ValPoint& position) {CreditFontGr
         f32 speed=GetRandomFloatInRange(6,self->desc.speedMin,self->desc.speedMax);
         glyph->velocity.values[0]=speed*(f32)cos((f64)angle);
         glyph->velocity.values[1]=speed*(f32)sin((f64)angle);
-        glyph->angle=GetRandomFloatInRange(6,(0.0f),(6.2831854820251465f));
+        glyph->angle=GetRandomFloatInRange(6,(0.0f),(6.2831855f));
         glyph->angularVelocity=GetRandomFloatInRange(6,self->desc.spinMin,self->desc.spinMax);
         glyph->remaining=self->desc.lifetime;
         glyph->glyph=RandomInt(6,CountArtSetPictures(self->resource));

@@ -1087,7 +1087,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
 
 // A dent offset (-0.508..0.508) packed into a byte.
 static inline u8 PackDent(f32 v) {
-    return LerpRange(-0.508f, 0.508f, 0.0f, 255.0f, v) + 0.5f;
+    return LerpRange(-In(20.0f), In(20.0f), 0.0f, 255.0f, v) + 0.5f;
 }
 
 #define DMG_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -1096,7 +1096,7 @@ static inline u8 PackDent(f32 v) {
 static inline f32 UnpackDent(u32 b, f32 span, f32 lo, f32 hi) {
     f32 t = DMG_MIN(1.0f, (b - lo) / (hi - lo));
     t = MaxF(t, lo);
-    return -0.508f + t * span;
+    return -In(20.0f) + t * span;
 }
 
 extern "C" {

@@ -1,6 +1,7 @@
 // Light sets (0x80279370-0x80279464): four sets of four light presets, reset to their defaults.
 // Names are guesses.
 #include "game/common.h"
+#include "game/units.h"
 
 struct LightPreset {
     f32 v[3];  // offset 0x0
@@ -35,7 +36,7 @@ void ResetLightPreset(int i) {
     LightPresetSet* s = &lbl_804A16E8[i];
     s->on = 0;
     for (int k = 0; k < 4; k++) {
-        s->preset[k].v[0] = s->preset[k].v[1] = s->preset[k].v[2] = 287.55554f;
+        s->preset[k].v[0] = s->preset[k].v[1] = s->preset[k].v[2] = FToK(60.0f);
         s->preset[k].w[0] = s->preset[k].w[1] = s->preset[k].w[2] = 1.0f;
         s->preset[k].c = 25.0f;
         s->preset[k].d = 35.0f;

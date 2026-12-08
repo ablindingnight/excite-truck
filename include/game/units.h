@@ -8,6 +8,7 @@
 #define Ft(x) (0.305f * (x))  // feet to metres
 #define In(x) (0.0254f * (x))  // inches to metres
 #define Lbf(x) (4.45f * (x))  // pounds-force to newtons
+#define FToK(x) (((x) - 32.0f) / 1.8f + 272.0f)  // degrees Fahrenheit to kelvins (the game adds 272, not 273)
 #define Hp(x) (746.0f * (x))  // horsepower to watts
 
 #endif

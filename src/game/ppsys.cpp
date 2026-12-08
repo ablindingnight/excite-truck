@@ -572,9 +572,9 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3& half, const RVec
             continue;
         }
         f32 w = s->w30[i];
-        f32 ex = 0.254f + (half.x + w);
-        f32 ey = 0.254f + (half.y + w);
-        f32 ez = 0.254f + (half.z + w);
+        f32 ex = In(10.0f) + (half.x + w);
+        f32 ey = In(10.0f) + (half.y + w);
+        f32 ez = In(10.0f) + (half.z + w);
         RVec3 was;
         fn_80144D64(&was, &s->pos[i]);
         Vec3Storage p;

@@ -12,6 +12,7 @@
 #include "game/vecmatrix.h"
 #include "game/racesetup.h"
 #include "game/gamedb.h"
+#include "game/units.h"
 #include <revolution/MTX/mtxtypes.h>  // Vec
 #include "game/strcopy.h"
 
@@ -1018,12 +1019,12 @@ void InitializeDashboardGauges(CarModel* m, u8* data) {
     SetCarDrawState(m->index, (CarDrawState*)m->car);  // CarDrawView = carbody.h CarDrawState
     ValueNode* ch = m->res->values->FindChild("Chassis");
     ParseGaugeDefinition(&m->volts, ch, m->chassis, "volt_gauge", 1.0f, 0.0f, &gVoltGaugeValue);
-    ParseGaugeDefinition(&m->speedometer, ch, m->chassis, "speedometer", 0.44444445f, 0.0f, &m->car->speed);
-    SetupNeedleSliderFromNodes(&m->speedoSlider, ch, "speedo_slider", &m->car->speed, 0.44444445f, 0.0f);
+    ParseGaugeDefinition(&m->speedometer, ch, m->chassis, "speedometer", Mph(1.0f), Mph(0.0f), &m->car->speed);
+    SetupNeedleSliderFromNodes(&m->speedoSlider, ch, "speedo_slider", &m->car->speed, Mph(1.0f), Mph(0.0f));
     ParseGaugeDefinition(&m->tachometer, ch, m->chassis, "tachometer", 1.0f, 0.0f, &m->car->rpm);
     ParseGaugeDefinition(&m->oilPressure, ch, m->chassis, "oil_pressure_gauge", 1.0f, 0.0f, &m->car->oilPressure);
-    ParseGaugeDefinition(&m->oilTemp, ch, m->chassis, "oil_temp_gauge", 254.77777f, 254.22223f, &m->car->oilTemp);
-    ParseGaugeDefinition(&m->waterTemp, ch, m->chassis, "water_temp_gauge", 254.77777f, 254.22223f, &m->car->waterTemp);
+    ParseGaugeDefinition(&m->oilTemp, ch, m->chassis, "oil_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->oilTemp);
+    ParseGaugeDefinition(&m->waterTemp, ch, m->chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->waterTemp);
     ParseGaugeDefinition(&m->fuel, ch, m->chassis, "fuel_gauge", 1.0f, 0.0f, &m->car->fuel);
 }
 

@@ -1733,7 +1733,7 @@ inline int RingChalMaster::vfB0(int car, Respawn* r, int c) {
             ObjTeleport* t = s->Next();
             PlaceCarAtTeleport(r, t);
             ScaleV(&r->vel, &t->mtx.basis[2], Mph(60.0f));
-            r->place.origin.y += 7.625f;
+            r->place.origin.y += Ft(25.0f);
             return 1;
         }
         return 0;
