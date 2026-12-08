@@ -200,11 +200,9 @@ struct StatPanel {
 
     void Clear(void) {
         memset(&stats, 0, sizeof(CarStats));
-        text[0][0] = 0;
-        text[1][0] = 0;
-        text[2][0] = 0;
-        text[3][0] = 0;
-        text[4][0] = 0;
+        for (int i = 0; i < sizeof(text) / sizeof(text[0]); i++) {
+            text[i][0] = 0;
+        }
     }
 
     void SetCar(const char* chassis) {
@@ -221,11 +219,9 @@ struct StatPanel {
             }
         } else {
             memset(this, 0, sizeof(CarStats));
-            text[0][0] = 0;
-            text[1][0] = 0;
-            text[2][0] = 0;
-            text[3][0] = 0;
-            text[4][0] = 0;
+            for (int i = 0; i < sizeof(text) / sizeof(text[0]); i++) {
+                text[i][0] = 0;
+            }
         }
     }
 };
