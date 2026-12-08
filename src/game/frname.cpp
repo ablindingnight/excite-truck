@@ -8,10 +8,6 @@
 #include "game/menu.h"
 #include "game/menustate.h"
 
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
 void fn_80214A9C(s32 s);
