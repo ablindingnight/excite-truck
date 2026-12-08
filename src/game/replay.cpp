@@ -199,27 +199,25 @@ void fn_80008390(void) {
         {0x2, 0x3, 0x4, 0x5},
         {0xE, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B},
     };
-    s32 i;
-    int j;
 
     lbl_8034F3D0.list.Clear();
     if (GetNumPlayers() > 1) {
-        for (i = 0; i < sizeof(multi) / sizeof(multi[0]); i++) {
+        for (s32 i = 0; i < sizeof(multi) / sizeof(multi[0]); i++) {
             lbl_8034F3D0.list.Add(multi[i]);
         }
     }
     if (!lbl_8055D370) {
-        for (i = 0; i < sizeof(basic) / sizeof(basic[0]); i++) {
+        for (s32 i = 0; i < sizeof(basic) / sizeof(basic[0]); i++) {
             lbl_8034F3D0.list.Add(basic[i]);
         }
     } else {
-        for (i = 0; i < sizeof(advanced) / sizeof(advanced[0]); i++) {
+        for (s32 i = 0; i < sizeof(advanced) / sizeof(advanced[0]); i++) {
             lbl_8034F3D0.list.Add(advanced[i]);
         }
     }
-    for (j = 0; j < lbl_8034F3D0.list.count; j++) {
+    for (int j = 0; j < lbl_8034F3D0.list.count; j++) {
         if (lbl_8034F3D0.list.data[j] == 1) {
-            for (i = 0; i < sizeof(navigation.dir) / sizeof(navigation.dir[0]); i++) {
+            for (s32 i = 0; i < sizeof(navigation.dir) / sizeof(navigation.dir[0]); i++) {
                 lbl_8034F3D0.list.Add(navigation.dir[i]);
             }
             break;
@@ -254,20 +252,16 @@ void fn_80008684(int camera) {
         PromptIter() : action(0), prompt(0) {}
     } it;
 
-    int dt;
     f32 t;
     f32 x;
-    int now;
     int n;
     u32 i;
-    int j;
     char name[64];
-    f32 y;
     char label[64];
 
     if (lbl_8055D374) {
-        now = lbl_8055D380.time;
-        dt = now - lbl_8034F44C.shown;
+        int now = lbl_8055D380.time;
+        int dt = now - lbl_8034F44C.shown;
         if (dt < 600) {
             t = dt / 600.0f;
             t = Clamp01(t);
@@ -278,7 +272,7 @@ void fn_80008684(int camera) {
             t = 1.0f - t;
         }
         x = 400.0f * t;
-        y = 0.0f;
+        f32 y = 0.0f;
         static LocString s_cameras("Replay:CAMERAS");
         static LocString s_changeCar("Replay:CHANGE_CAR");
         static LocString s_pause("Replay:PAUSE");
@@ -304,7 +298,7 @@ void fn_80008684(int camera) {
             n = 0;
             for (i = 0, it.prompt = lbl_802FB8F0; i < 7; i++, it.prompt++) {
                 it.action = it.prompt->action;
-                for (j = 0; j < lbl_8034F3D0.list.count; j++) {
+                for (int j = 0; j < lbl_8034F3D0.list.count; j++) {
                     if (it.action == lbl_8034F3D0.list.data[j]) {
                         fn_801345D8(name, sizeof(name), "prompt%d", n);
                         fn_801345D8(label, sizeof(label), "label%d", n);
@@ -362,11 +356,9 @@ int fn_80008C5C(void) {
     static s32 camMode = 4;
     int prev = camMode;
     JoyStatus pad;
-    u32 dir;
-    int any;
 
     if (!lbl_8055D37A && !fn_802ECC10() && ReadJoyStatus(&pad, 0)) {
-        dir = pad.dir;
+        u32 dir = pad.dir;
         if (dir == 8) {
             camMode = fn_8000865C() ? CAM_RIGHT : CAM_LEFT;
         } else if (dir == 2) {
@@ -376,7 +368,7 @@ int fn_80008C5C(void) {
         } else if (dir == 1) {
             camMode = 14;
         }
-        any = 0;
+        int any = 0;
         if (pad.dir - 1 <= 7 && ((1 << (pad.dir - 1)) & 0x8B)) {
             any = 1;
         }
@@ -465,29 +457,18 @@ static void WarnDiverged(void) { fn_802E30C8("Replay has diverged!"); }
 void fn_80008F98(void) {
     char name[80];
     PlainValMatrix cam;
-    f32 a;
-    f32 b;
-    int done;
-    u32 paused;
-    int resume;
-    u32 key;
-    f32 t;
-    f32 x;
-    f32 y;
-    int inRange;
-    u32 p;
 
     fn_802E30C8("debug replay!");
     fn_80176A00(1);
     fn_80278894(1);
-    done = 0;
+    int done = 0;
     fn_801769E0();
     fn_80176734();
     StartRecordingOnTick();
-    paused = fn_801769F8() == 0;
-    resume = 0;
+    u32 paused = fn_801769F8() == 0;
+    int resume = 0;
     while (!done) {
-        p = fn_801769F8();
+        u32 p = fn_801769F8();
         if (p != paused) {
             paused = p;
             if (!p) {
@@ -504,17 +485,17 @@ void fn_80008F98(void) {
         ResetTransformMatrix(&cam);
         fn_802C8638(&cam);
         SetupCameraProjection(1.0f, 1000.0f, 1.4398966f);
-        a = 0.0f;
-        b = 0.0f;
+        f32 a = 0.0f;
+        f32 b = 0.0f;
         fn_80278924(&a, &b);
-        t = fn_801E7E18();
-        inRange = 0;
+        f32 t = fn_801E7E18();
+        int inRange = 0;
         if (t >= a && t <= b) {
             inRange = 1;
         }
         if (!fn_802787F4() || !inRange) {
-            x = 0.5f * lbl_8055CFF0 - 20.0f;
-            y = 0.5f * lbl_8055CFF4 - 20.0f;
+            f32 x = 0.5f * lbl_8055CFF0 - 20.0f;
+            f32 y = 0.5f * lbl_8055CFF4 - 20.0f;
             FormatAndPrintText(1.0f, 0xFFFFFFFF, 10, x, y, "%1.1f", t);
             y += -25.0f;
             if (fn_80278358()) {
@@ -538,7 +519,7 @@ void fn_80008F98(void) {
             fn_801769E0();
         }
         if (fn_802E47B8()) {
-            key = HandleScreenshotInput();
+            u32 key = HandleScreenshotInput();
             switch ((u16)key) {
             case 0x1B:
                 done = 1;
@@ -668,12 +649,7 @@ void fn_80009534(void) {
     int savedCam;
     int locked;
     int selection;
-    int key;
-    int handled;
     int camera;
-    int now;
-    int t;
-    u32 q;
     PlainValMatrix cam;
 
     lbl_8055D378[0] = 0;
@@ -718,7 +694,7 @@ void fn_80009534(void) {
             fn_80176734();
             idle = fn_802E2C20();
         }
-        key = fn_801769F8();
+        int key = fn_801769F8();
         if (key != paused) {
             paused = key;
             if (!key) {
@@ -727,7 +703,7 @@ void fn_80009534(void) {
                 SetPrimaryOnlyFlag();
             }
         }
-        q = fn_802ECC10();
+        u32 q = fn_802ECC10();
         if (q != previousPadCapture) {
             previousPadCapture = q;
             if (q) {
@@ -802,7 +778,7 @@ void fn_80009534(void) {
                 if (!fn_800085D8(cmd)) {
                     cmd = 0;
                 }
-                handled = cmd != 0;
+                int handled = cmd != 0;
                 switch (cmd) {
                 case 0:
                     break;
@@ -908,12 +884,12 @@ void fn_80009534(void) {
             SetPrimaryOnlyFlag();
         }
         fn_802C9A70(0);
-        now = fn_802E2C20();
+        int now = fn_802E2C20();
         if (!fn_802ECC10()) {
             lbl_8055D380.time += now - lbl_8055D380.last;
         }
         lbl_8055D380.last = now;
-        t = lbl_8055D380.time;
+        int t = lbl_8055D380.time;
         if (t - lbl_8034F44C.shown >= 600) {
             int d = t - lbl_8034F44C.touched;
             if (d > 3000 && d < 3600) {
@@ -957,19 +933,13 @@ void fn_80009C80(void) { fn_80009534(); }
 int fn_80009C84(void) { return lbl_8055D36D; }
 
 int fn_80009C8C(void) {
-    int result = 0;
-    if (!lbl_8055D36D && lbl_8055D378[0]) {
-        result = 1;
-    }
+    int result = !lbl_8055D36D && lbl_8055D378[0];
     lbl_8055D378[0] = 0;
     return result;
 }
 
 int fn_80009CB8(void) {
-    int result = 0;
-    if (!lbl_8055D36D && lbl_8055D378[1]) {
-        result = 1;
-    }
+    int result = !lbl_8055D36D && lbl_8055D378[1];
     lbl_8055D378[1] = 0;
     return result;
 }
