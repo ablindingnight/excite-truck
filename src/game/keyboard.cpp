@@ -2,6 +2,7 @@
 // 5x16 table of labels; two-letter labels hold the lower and upper case. The edited string ends in a
 // '_' cursor while the keyboard is open. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/menustate.h"
 #include <string.h>
 #include "game/strcopy.h"
@@ -273,7 +274,7 @@ void NameChooser::Draw(void) {
                         if (pass == 1) {
                             gx = 32.0f * t;
                             gy = 38.0f * t;
-                            box = (flash << 24) | (((box >> 16) & 0xFF) << 16) | (((box >> 8) & 0xFF) << 8) | (box & 0xFF);
+                            box = ARGB(flash, box >> 16, box >> 8, box);
                         }
                         DrawColoredQuad(box, (1.0f + kx) - gx, gy + (ky - 1.0f), gx + ((kx + 32.0f * k->width) - 2.0f),
                                     (2.0f + (ky - 38.0f)) - gy, 0.0f);
