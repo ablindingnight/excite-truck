@@ -1,7 +1,6 @@
 #ifndef GAME_PATHCAREER_H
 #define GAME_PATHCAREER_H
-// Shared by pathcareer.cpp and pathclass.cpp (KC prototype: the classes' accessors are in-class inlines,
-// deferred to the end of pathclass.cpp in declaration order).
+// Shared by pathcareer.cpp and eventpath.cpp, which emits the classes' inlines after its static initializer.
 #include "game/common.h"
 #include "game/gamedb.h"
 
@@ -111,6 +110,28 @@ template <class T> struct FixedVec {
         n = 0;
         cap = 0;
     }
+    FixedVec& operator=(const FixedVec& o) {
+        if (&o != this) {
+            int c = o.n;
+            if (cap < c) {
+                c = cap;
+            }
+            n = c;
+            for (int i = 0; i < n; i++) {
+                data[i] = o.data[i];
+            }
+        }
+        return *this;
+    }
+    int Count() const { return n; }
+    void RemoveAt(int k) {
+        if (k >= 0 && k < Count()) {
+            if (k != Count() - 1) {
+                data[k] = data[Count() - 1];
+            }
+            n--;
+        }
+    }
     T* data;  // offset 0x0
     s32 n;    // offset 0x4
     s32 cap;  // offset 0x8
@@ -121,10 +142,6 @@ template <class T, int N> struct InlineVec : FixedVec<T> {
     T buf[N];
 };
 
-extern char CareerTrackTest[6];
-extern char CareerTrackLookup[6];
-extern char CareerContestName[5];
-
 class Contest : public IContest {
 public:
     Contest(void) {
@@ -134,12 +151,12 @@ public:
     ~Contest(void);
     const char* TrackName(void) const {
         EventInfo* e = GetEvent(event);
-        if (e->node->Has(CareerTrackTest)) {
-            return GetTrackFriendlyName(e->node->GetValue(CareerTrackLookup));
+        if (e->node->Has("track")) {
+            return GetTrackFriendlyName(e->node->GetValue("track"));
         }
         return GetTrackFriendlyName(GetTrack(e->track)->name);
     }
-    const char* Name(void) const { return GetEvent(event)->node->GetValue(CareerContestName); }
+    const char* Name(void) const { return GetEvent(event)->node->GetValue("name"); }
     const char* TypeName(void) const { return GetEventTypeName(GetEvent(event)->type); }
     const char* TypeDisplayName(void) const { return GetEventTypeDisplayName(GetEvent(event)->type); }
     const char* FriendlyName(void) const { return GetEvent(event)->node->GetValue("friendly_name"); }
@@ -212,8 +229,19 @@ public:
     u8 career;                   // offset 0xBCC
 };
 
+extern "C" {
+void fn_8027AF94(Contest* c);
+void fn_8027B288(Bracket* b);
+void fn_8027B60C(Path* p);
+}
+
+inline Path::~Path(void) { fn_8027B60C(this); }
+
+inline Bracket::~Bracket(void) { fn_8027B288(this); }
+
+inline Contest::~Contest(void) { fn_8027AF94(this); }
+
 struct SlotPaths {
-    SlotPaths(void);
     Path career[3];  // offset 0x0
     Path chal[2];    // offset 0x2370
 };

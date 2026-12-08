@@ -5,9 +5,8 @@
 // contests are passed by a grade (career) or a passing grade (challenge). Names are guesses apart from the
 // strings.
 #include "game/common.h"
-#include "game/gamedb.h"
 #include "game/highscore.h"
-
+#include "game/pathcareer.h"
 
 extern "C" {
 int strcmp(const char* a, const char* b);
@@ -22,8 +21,6 @@ const char* GetDifficultyString(const char* key, int difficulty, int event);
 void fn_802E30C8(const char* fmt, ...);
 void fn_802E317C(const char* fmt, ...);  // fatal
 }
-
-#include "game/grades.h"
 
 // HighScore: game/highscore.h.
 int GetNumEvents(void);
@@ -41,121 +38,6 @@ void ClearPlayer(int i);
 void* operator new(size_t size, const char* name);
 void operator delete(void* p);
 
-// A fixed-capacity array over storage the owner provides.
-template <class T> struct FixedVec {
-    ~FixedVec(void) {
-        if (this) {
-            data = 0;
-            n = 0;
-            cap = 0;
-        }
-    }
-    FixedVec& operator=(const FixedVec& o) {
-        if (&o != this) {
-            int c = o.n;
-            if (cap < c) {
-                c = cap;
-            }
-            n = c;
-            for (int i = 0; i < n; i++) {
-                data[i] = o.data[i];
-            }
-        }
-        return *this;
-    }
-    int Count() const { return n; }
-    void RemoveAt(int k) {
-        if (k >= 0 && k < Count()) {
-            if (k != Count() - 1) {
-                data[k] = data[Count() - 1];
-            }
-            n--;
-        }
-    }
-    T* data;  // offset 0x0
-    s32 n;    // offset 0x4
-    s32 cap;  // offset 0x8
-};
-
-class Contest {
-public:
-    virtual ~Contest(void);  // 0x08 (__vt__7Contest slot 0 is __dt__7Contest)
-    virtual int v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual int v1C(void);
-    virtual int EventId(void);  // 0x20
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual int v44(void);
-    virtual int v48(void);
-    virtual int MaxScore(void);  // 0x4C
-    int Unlocked(void);  // vtable slot 0x40 in pathclass.cpp's Contest
-    int Open(void);      // 0x44
-    int Done(void);      // 0x48
-    u8 valid;          // offset 0x4
-    ValueNode* node;   // offset 0x8
-    s32 event;         // offset 0xC
-    u8 unlocked;       // offset 0x10
-    u8 open;           // offset 0x11
-    u8 done;           // offset 0x12
-    Grades grades;     // offset 0x14
-    s32 bestGrade;     // offset 0x2C
-    s32 difficulty;    // offset 0x30
-    s32 best;          // offset 0x34
-    u8 hasBest;        // offset 0x38
-};
-
-class Bracket {
-public:
-    virtual ~Bracket(void);  // 0x08 (__vt__7Bracket slot 0 is __dt__7Bracket)
-    virtual int v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual int Count(void);         // 0x18
-    virtual Contest* Get(int i);     // 0x1C
-    virtual int v20(void);
-    virtual int v24(void);
-    virtual int v28(void);
-    virtual int v2C(void);
-    u8 valid;                  // offset 0x4
-    ValueNode* node;           // offset 0x8
-    const char* id;            // offset 0xC
-    const char* name;          // offset 0x10
-    s32 difficulty;            // offset 0x14
-    FixedVec<Contest> contests;  // offset 0x18
-    Contest buf[6];            // offset 0x24
-    char text[100];            // offset 0x18C
-    u8 unlocked;               // offset 0x1F0
-    u8 open;                   // offset 0x1F1
-    u8 allDone;                // offset 0x1F2
-    u8 gated;                  // offset 0x1F3
-};
-
-class Path {
-public:
-    virtual ~Path(void);  // 0x08 (__vt__4Path slot 0 is __dt__4Path)
-    virtual int Count(void);       // 0xC
-    virtual Bracket* Get(int i);   // 0x10
-    ValueTable* table;             // offset 0x4
-    FixedVec<Bracket> brackets;    // offset 0x8
-    Bracket buf[6];                // offset 0x14
-    u8 career;                     // offset 0xBCC
-};
-
-struct SlotPaths {
-    SlotPaths(void);
-    Path career[3];  // offset 0x0
-    Path chal[2];    // offset 0x2370
-};
-
 // The oracle's index entries.
 struct ContestRef {
     s32 type;          // offset 0x0: 0 = career, 1 = challenge
@@ -172,13 +54,12 @@ struct BracketRef {
 };
 
 struct Oracle {
-    FixedVec<ContestRef> contests;     // offset 0x0
-    ContestRef contestBuf[0x8C0];      // offset 0xC
-    FixedVec<BracketRef> brackets;     // offset 0xAF0C
-    BracketRef bracketBuf[0x14];       // offset 0xAF18
-    FixedVec<ValueTable*> tables;      // offset 0xB008
-    ValueTable* tableBuf[2];           // offset 0xB014
-    s32 difficulty;                    // offset 0xB01C
+    Oracle(s32 d);
+    ~Oracle(void);
+    InlineVec<ContestRef, 0x8C0> contests;  // offset 0x0
+    InlineVec<BracketRef, 0x14> brackets;   // offset 0xAF0C
+    InlineVec<ValueTable*, 2> tables;       // offset 0xB008
+    s32 difficulty;                         // offset 0xB01C
 };
 
 // One distinct event of the career, as the event list shows it.
@@ -269,8 +150,8 @@ int fn_8027CF3C(const char* name);
 int fn_8027D0E0(const char* name);
 int fn_8027D068(const char* name);
 void fn_8027D158(const char* name, char* out, int n);
-int fn_8027BA24(Path* p);
-int fn_8027BAB8(Path* p);
+int fn_8027BA24(IPath* p);
+int fn_8027BAB8(IPath* p);
 
 int LoadContestEvent(Contest* c, ValueNode* n) {
     c->node = n;
@@ -353,7 +234,7 @@ int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
                 b->allDone = 1;
                 if (b->contests.n > 0) {
                     for (; j < b->contests.n; j++) {
-                        b->allDone = (b->allDone & b->contests.data[j].v48()) != 0;
+                        b->allDone = (b->allDone & b->contests.data[j].Done()) != 0;
                     }
                 }
                 fn_8027D158(b->name, b->text, 100);
@@ -468,18 +349,18 @@ int fn_8027B984(int i, int slot) {
 
 int fn_8027B9EC(int i) { return fn_8027B984(i, IdentGetCurrentSlot()); }
 
-int fn_8027BA24(Path* p) {
+int fn_8027BA24(IPath* p) {
     for (int i = 0; i < p->Count(); i++) {
-        if (!p->Get(i)->v20()) {
+        if (!p->Get(i)->Unlocked()) {
             return 0;
         }
     }
     return 1;
 }
 
-int fn_8027BAB8(Path* p) {
+int fn_8027BAB8(IPath* p) {
     for (int i = 0; i < p->Count(); i++) {
-        if (!p->Get(i)->v28()) {
+        if (!p->Get(i)->AllDone()) {
             return 0;
         }
     }
@@ -489,15 +370,15 @@ int fn_8027BAB8(Path* p) {
 void CalculateDifficultyScores(int difficulty, s32* total, s32* max, int clamp) {
     s32 sum = 0;
     s32 most = 0;
-    Path* p = fn_8027B834(difficulty);
+    IPath* p = fn_8027B834(difficulty);
     for (int i = 0; i < p->Count(); i++) {
-        Bracket* b = p->Get(i);
+        IBracket* b = p->Get(i);
         for (int j = 0; j < b->Count(); j++) {
-            Contest* c = b->Get(j);
+            IContest* c = b->Get(j);
             HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), c->EventId(), difficulty, 0);
             if (h) {
                 if (clamp) {
-                    s32 m = c->MaxScore();
+                    s32 m = c->MaxGrade();
                     s32 s = h->score;
                     if (m < s) {
                         s = m;
@@ -507,7 +388,7 @@ void CalculateDifficultyScores(int difficulty, s32* total, s32* max, int clamp) 
                     sum += h->score;
                 }
             }
-            most += c->MaxScore();
+            most += c->MaxGrade();
         }
     }
     if (total) {
@@ -524,29 +405,29 @@ void fn_8027BCC8(int difficulty, s32* total, s32* max) { CalculateDifficultyScor
 
 void fn_8027BCD0(PathEventList* list) {
     for (int k = 0; k < 3; k++) {
-        Path* p = fn_8027B834(k);
+        IPath* p = fn_8027B834(k);
         for (int i = 0; i < p->Count(); i++) {
-            Bracket* b = p->Get(i);
+            IBracket* b = p->Get(i);
             for (int j = 0; j < b->Count(); j++) {
-                Contest* c = b->Get(j);
+                IContest* c = b->Get(j);
                 int idx = list->Find(c->EventId());
                 if (idx == -1) {
                     PathEvent* e = &list->data[list->n++];
                     e->event = c->EventId();
-                    e->bracket = b->v0C();
+                    e->bracket = (s32)b->Name();
                     e->index = i;
-                    e->a0C = c->v0C();
-                    e->a10 = c->v1C();
+                    e->a0C = (s32)c->TrackName();
+                    e->a10 = (s32)c->FriendlyName();
                     int u = 0;
-                    if (b->v24() && c->v44()) {
+                    if (b->Open() && c->Open()) {
                         u = 1;
                     }
                     e->unlocked = u;
-                    e->b15 = b->v2C();
+                    e->b15 = b->Gated();
                 } else {
                     PathEvent* e = &list->data[idx];
                     int u = 0;
-                    if (b->v24() && c->v44()) {
+                    if (b->Open() && c->Open()) {
                         u = 1;
                     }
                     e->unlocked = (e->unlocked | u) != 0;
@@ -639,47 +520,28 @@ void LoadBracketEventGoals(Oracle* o, s32 type, const char* file) {
     }
 }
 
-Oracle* InitializeOracleData(Oracle* o, s32 difficulty) {
-    o->difficulty = difficulty;
-    o->contests.data = o->contestBuf;
-    o->contests.cap = 0x8C0;
-    o->contests.n = 0;
-    o->brackets.data = o->bracketBuf;
-    o->brackets.cap = 0x14;
-    o->brackets.n = 0;
-    o->tables.data = o->tableBuf;
-    o->tables.cap = 2;
-    o->tables.n = 0;
-    LoadBracketEventGoals(o, 0, "ep_career.val");
-    LoadBracketEventGoals(o, 1, "ep_chal.val");
-    return o;
+}  // extern "C"
+
+Oracle::Oracle(s32 d) {
+    difficulty = d;
+    LoadBracketEventGoals(this, 0, "ep_career.val");
+    LoadBracketEventGoals(this, 1, "ep_chal.val");
 }
 
-Oracle* fn_8027C4B4(Oracle* o, short del) {
-    if (o) {
-        o->contests.n = 0;
-        o->brackets.n = 0;
-        for (int i = 0; i < o->tables.n; i++) {
-            fn_80131818(o->tables.data[i]);
-        }
-        o->tables.n = 0;
-        o->tables.~FixedVec<ValueTable*>();
-        o->brackets.~FixedVec<BracketRef>();
-        o->contests.~FixedVec<ContestRef>();
-        if (del > 0) {
-            operator delete(o);
-        }
+Oracle::~Oracle(void) {
+    contests.n = 0;
+    brackets.n = 0;
+    for (int i = 0; i < tables.n; i++) {
+        fn_80131818(tables.data[i]);
     }
-    return o;
+    tables.n = 0;
 }
+
+extern "C" {
 
 void fn_8027C59C(s32 difficulty) {
     if (!lbl_8055F654) {
-        Oracle* o = (Oracle*)operator new(sizeof(Oracle), "EventPathOracle");
-        if (o) {
-            o = InitializeOracleData(o, difficulty);
-        }
-        lbl_8055F654 = o;
+        lbl_8055F654 = new ("EventPathOracle") Oracle(difficulty);
         lbl_8055F658 = 1;
     } else {
         lbl_8055F658++;
@@ -688,7 +550,7 @@ void fn_8027C59C(s32 difficulty) {
 
 void fn_8027C610(void) {
     if (--lbl_8055F658 == 0) {
-        fn_8027C4B4(lbl_8055F654, 1);
+        delete lbl_8055F654;
         lbl_8055F654 = 0;
     }
 }
@@ -932,6 +794,3 @@ s32 fn_8027D1F4(void) { return lbl_8055F654->difficulty; }
 
 }  // extern "C"
 
-char CareerTrackLookup[6] = "track";
-char CareerTrackTest[6] = "track";
-char CareerContestName[5] = "name";
