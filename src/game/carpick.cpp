@@ -321,8 +321,6 @@ void fn_80214AF0(s32 s);
 #pragma defer_codegen on
 // Refills the records screen for the current car: the car name header and, per cup, the best time over
 // the three difficulties with the car/colour it was set with.
-#pragma push
-#pragma opt_unroll_loops off
 inline void PopulateCarSelectionRows(CarPickScreen* s) {
     memset(s->names, 0, sizeof(s->names));
     memset(s->rows, 0, sizeof(s->rows));
@@ -336,7 +334,7 @@ inline void PopulateCarSelectionRows(CarPickScreen* s) {
             unlocked = 1;
         }
     }
-    for (int k = 0; k < 6; k++) {
+    for (int k = 0; k < sizeof(s->icons) / sizeof(s->icons[0]); k++) {
         s->icons[k]->visible = 0;
     }
     if (unlocked) {
@@ -382,7 +380,6 @@ inline void PopulateCarSelectionRows(CarPickScreen* s) {
         }
     }
 }
-#pragma pop
 
 // Greys out the grid buttons of cars nobody can pick and highlights each column's selection.
 static inline void ShowBestRows(CarPickScreen* s) {
@@ -425,8 +422,6 @@ static inline void HighlightBest(void) {
 }
 
 // "Previous car" on the records screen.
-#pragma push
-#pragma opt_unroll_loops off
 int fn_8025ECBC(int* key) {
     if (lbl_8055F3D4->cur > 0) {
         lbl_8055F3D4->cur--;
@@ -435,11 +430,8 @@ int fn_8025ECBC(int* key) {
     }
     return 0;
 }
-#pragma pop
 
 // "Next car" on the records screen: moves to the next car any list has unlocked.
-#pragma push
-#pragma opt_unroll_loops off
 int AdvanceToNextUnlockedVehicle(int* key) {
     if (AnyUnlocked(lbl_8055F3D4->cur + 1)) {
         lbl_8055F3D4->cur++;
@@ -448,7 +440,6 @@ int AdvanceToNextUnlockedVehicle(int* key) {
     }
     return 0;
 }
-#pragma pop
 #pragma defer_codegen reset
 
 }  // extern "C"
