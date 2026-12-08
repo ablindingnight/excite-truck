@@ -1471,7 +1471,7 @@ void fn_80183E7C(CarBody* p) {
             p->f2650 = MinF(p->f2650, 0.5f);
         }
         f32 roll;
-        if (p->airborne > 2 && (roll = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.y), (f32)__fabs(roll) < 2.0f)) {
+        if (p->airborne > 2 && (roll = PSVECDotProduct(&p->avel, &p->mtx.rot.y), (f32)__fabs(roll) < 2.0f)) {
             f32 a = Lerp(0.0f, 1.0f, Ramp(p->f2650, 0.0f, 1.0f));
             f32 k = RollGain(p, a);
             RVec3 t;
@@ -1545,7 +1545,7 @@ void fn_80183E7C(CarBody* p) {
                 t.x = axis.x * k;
                 t.y = axis.y * k;
                 t.z = axis.z * k;
-                f32 spin = 5.0f * (PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&axis) - 1.5f);
+                f32 spin = 5.0f * (PSVECDotProduct(&p->avel, &axis) - 1.5f);
                 f32 damp = 1.0f - Clamp01(spin);
                 t.x = t.x * damp;
                 t.y = t.y * damp;
@@ -1621,7 +1621,7 @@ void fn_80183E7C(CarBody* p) {
             lim = driveTune.v[4];
         }
         HVec dir = *(HVec*)&p->vel;
-        f32 inv = 1.0f / MaxF(1.0f, PSVECMag((const Vec*)&p->vel));
+        f32 inv = 1.0f / MaxF(1.0f, PSVECMag(&p->vel));
         dir.x = dir.x * inv;
         dir.y = dir.y * inv;
         dir.z = dir.z * inv;
@@ -1701,7 +1701,7 @@ void fn_80183E7C(CarBody* p) {
     }
     if (p->airborne && p->airTime > 0.35f) {
         HVec right = *(HVec*)&p->mtx.rot.x;
-        f32 slide = -PSVECDotProduct((const Vec*)&right, (const Vec*)&p->vel);
+        f32 slide = -PSVECDotProduct(&right, &p->vel);
         f32 t = Clamp01(InvLerp(0.35f, 1.5f, p->airTime));
         f32 lt = Lerp(0.0f, 0.5f, t);
         f32 d;
@@ -1732,19 +1732,19 @@ void fn_80183E7C(CarBody* p) {
         f32 roll = BodyRollInput(p);
         HVec fl = *(HVec*)&p->vel;
         fl.y = 0.0f;
-        f32 m = MaxF(1.0f, PSVECMag((const Vec*)&fl));
+        f32 m = MaxF(1.0f, PSVECMag(&fl));
         f32 inv = 1.0f / m;
         fl.x = fl.x * inv;
         fl.y = fl.y * inv;
         fl.z = fl.z * inv;
-        if (PSVECDotProduct((const Vec*)&fl, (const Vec*)&p->mtx.rot.z) < -0.2f) {
+        if (PSVECDotProduct(&fl, &p->mtx.rot.z) < -0.2f) {
             CbScaleSelf(&fl, -1.0f);
         }
-        f32 nose = PSVECDotProduct((const Vec*)&fl, (const Vec*)&p->mtx.rot.y);
+        f32 nose = PSVECDotProduct(&fl, &p->mtx.rot.y);
         f32 wantP = DesiredNose(pitch, nose);
         f32 wantR = -roll - p->mtx.rot.x.y * (1.0f - FAbs(p->mtx.rot.z.y));
-        f32 wp = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.x);
-        f32 wr = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.z);
+        f32 wp = PSVECDotProduct(&p->avel, &p->mtx.rot.x);
+        f32 wr = PSVECDotProduct(&p->avel, &p->mtx.rot.z);
         f32 gainP = p->f2680 ? 1.0f : 0.25f;
         f32 gainR = p->f2680 ? 1.0f : 0.25f;
         f32 lead = 5.0f * LerpRange(0.15f, 0.5f, 0.0f, 0.5f, p->airTime);
@@ -1764,10 +1764,10 @@ void fn_80183E7C(CarBody* p) {
     }
     if (p->f2648 == 7) {
         RVec3 side;
-        UpCross(&side, (const Vec*)&p->mtx.rot.z);
+        UpCross(&side, &p->mtx.rot.z);
         side.y = 0.0f;
         // PROVISIONAL: held side-speed and mass input ownership is unproven.
-        f32 sideSpeed = -PSVECDotProduct((const Vec*)&p->vel, (const Vec*)&side);
+        f32 sideSpeed = -PSVECDotProduct(&p->vel, &side);
         f32 sideMass = p->mass;
         f32 k = 0.5f * (sideSpeed * sideMass);
         RVec3 f;
@@ -1825,7 +1825,7 @@ void fn_80183E7C(CarBody* p) {
         f32 want = target;
         HVec dir = *(HVec*)&p->vel;
         dir.y = 0.0f;
-        f32 m = MaxF(0.01f, PSVECMag((const Vec*)&dir));
+        f32 m = MaxF(0.01f, PSVECMag(&dir));
         one = 1.0f;
         f32 inv = one / m;
         dir.x = dir.x * inv;
@@ -2021,7 +2021,7 @@ void fn_80183E7C(CarBody* p) {
     int trick = 0;
     if (NearZero(p->f2690) && NearZero(p->f2650)) {
         f32 yaw = (1.0f / 3.0f) * (p->forwardSpeed * (p->steerAmount * p->f5B0));
-        f32 sp = PSVECMag((const Vec*)&p->vel);
+        f32 sp = PSVECMag(&p->vel);
         f32 m = MaxF(sp, 1.0f);
         RVec3 t;
         RVec3 dir;
@@ -2035,10 +2035,10 @@ void fn_80183E7C(CarBody* p) {
             d2.x = dir.x;
             d2.z = dir.z;
             RVec3 side;
-            PSVECCrossProduct((const Vec*)&d2, (const Vec*)&p->mtx.rot.z, (Vec*)&side);
+            PSVECCrossProduct(&d2, &p->mtx.rot.z, &side);
             f32 g = (s32)GetCarGear(p) < 0 ? 0.0f : 1.0f;
             f32 st = p->steerAmount * g;
-            f32 lat = PSVECDotProduct((const Vec*)&side, (const Vec*)&p->mtx.rot.y);
+            f32 lat = PSVECDotProduct(&side, &p->mtx.rot.y);
             f32 want = 3.0f * (20.0f * (0.6f * st - lat));
             f32 t = Ramp(p->speed, Mph(50.0f), Mph(160.0f));
             yaw = Lerp(yaw, want, t);
@@ -2096,7 +2096,7 @@ void fn_80183E7C(CarBody* p) {
                 p->f2638 = side;
                 p->f263C = side;
                 p->f2640 = 0;
-                f32 spin = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.y);
+                f32 spin = PSVECDotProduct(&p->avel, &p->mtx.rot.y);
                 f32 sgn = p->f2638 == 1 ? -1.0f : 1.0f;
                 if (sgn * spin < -0.1f && p->f2644 == 0) {
                     p->f2638 = 0;
@@ -2126,7 +2126,7 @@ void fn_80183E7C(CarBody* p) {
                 }
             }
         }
-        f32 spin = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.y);
+        f32 spin = PSVECDotProduct(&p->avel, &p->mtx.rot.y);
         f32 sk = Lerp(1.0f, 0.1f, Ramp(p->speed, Mph(15.0f), Mph(70.0f)));
         f32 e = p->f5E4;
         f32 m2 = 30000.0f * Sq(e);
@@ -2304,8 +2304,8 @@ void StepCarBodies(void) {
         T += t;
         SolSet(&m->force, F.x, F.y, F.z);
         SolSet(&m->torque, T.x, T.y, T.z);
-        if (PSVECDotProduct((const Vec*)&car->avel, (const Vec*)&car->avel) > 100.0f) {
-            PSVECNormalize((const Vec*)&car->avel, (Vec*)&car->avel);
+        if (PSVECDotProduct(&car->avel, &car->avel) > 100.0f) {
+            PSVECNormalize(&car->avel, &car->avel);
             CbScaleTo(&car->avel.x, &car->avel.x, 10.0f);
         }
         SolSet(&m->pos, car->mtx.pos.x, car->mtx.pos.y, car->mtx.pos.z);
@@ -2371,7 +2371,7 @@ void StepCarBodies(void) {
         if (car->airborne >= 3 && !landing) {
             f32 k;
             f32 drag;
-            f32 speed = PSVECMag((const Vec*)&car->vel);
+            f32 speed = PSVECMag(&car->vel);
             speed = speed > 1.0f ? speed : 1.0f;
             f32 h_mass = car->mass;
             drag = 9.81f * (-st->drag * h_mass) / speed;
@@ -2395,12 +2395,12 @@ void StepCarBodies(void) {
                 AddScaled(force, &car->mtx.rot.z, k);
             }
             if (car->boostTime > -2.0f || car->f25E4 > 0.25f || car->f5EC > 0.01f) {
-                f32 fwd = PSVECDotProduct((const Vec*)&car->mtx.rot.x, (const Vec*)&car->vel);
+                f32 fwd = PSVECDotProduct(&car->mtx.rot.x, &car->vel);
                 f32 b = MaxF(2.0f + car->boostTime, car->f25E4);
                 f32 k = ForwardBrakingForce(fwd, car->mass, Clamp01(b));
                 AddScaled(force, &car->mtx.rot.x, k);
             }
-            speed = PSVECMag((const Vec*)&car->vel);
+            speed = PSVECMag(&car->vel);
             speed = speed > 1.0f ? speed : 1.0f;
             k = 9.81f * (-1.5f * car->mass) * car->f25E4 / speed;
             f32 dv[3];
@@ -2480,8 +2480,8 @@ void StepCarBodies(void) {
         CbVec4 w6(x->v70);
         car->engineRpm = rpm.x / (6.2831855f / 60.0f);
         f32 rpmT = car->engineRpm;
-        car->speed = PSVECMag((const Vec*)&car->vel);
-        car->forwardSpeed = PSVECDotProduct((const Vec*)&car->vel, (const Vec*)&car->mtx.rot.z);
+        car->speed = PSVECMag(&car->vel);
+        car->forwardSpeed = PSVECDotProduct(&car->vel, &car->mtx.rot.z);
         car->f25CC = rpm.y;
         steer = car->steerAmount;
         f32* water;
@@ -2953,7 +2953,7 @@ void ApplyCarImpactDamage(CarBody* p, const HVec* imp, const HVec* at, int a, s3
    byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use. */
 void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, const HVec* at, int kind, u8* other, int c) {
     fn_80189C64(p);
-    f32 mag = PSVECMag((const Vec*)imp);
+    f32 mag = PSVECMag(imp);
     int carHit = other && kind == 0x6D;
     f32 scale = 1.0f;
     s32 otherId = -1;
@@ -2963,10 +2963,10 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, cons
             otherId = ((CarBody*)other)->index;
             HVec dir = *imp;
             if (mag > 0.1f) {
-                PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
+                PSVECNormalize(&dir, &dir);
             }
-            f32 a = AbsD(PSVECDotProduct((const Vec*)&dir, (const Vec*)&p->vel));
-            f32 b = __fabs(PSVECDotProduct((const Vec*)&dir, (const Vec*)&((CarBody*)other)->vel));
+            f32 a = AbsD(PSVECDotProduct(&dir, &p->vel));
+            f32 b = __fabs(PSVECDotProduct(&dir, &((CarBody*)other)->vel));
             f32 d = b - a;
             if (d > Mph(15.0f) && b > 1.5f * a) {
                 scale = MinF(b / MaxF(a, 0.001f), 5.0f);
@@ -2982,7 +2982,7 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, cons
                 local.x = x;
                 local.y = y;
                 local.z = z;
-                if (local.z < -In(20.0f) && PSVECDotProduct((const Vec*)imp, (const Vec*)&p->world.rot.z) > 0.0f) {
+                if (local.z < -In(20.0f) && PSVECDotProduct(imp, &p->world.rot.z) > 0.0f) {
                     scale = 0.0f;
                 }
             }
@@ -3175,8 +3175,8 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
     p->avel.x = 0.0f;
     p->avel.y = 0.0f;
     p->avel.z = 0.0f;
-    p->forwardSpeed = p->f25CC = PSVECDotProduct((const Vec*)&p->vel, (const Vec*)&p->mtx.rot.z);
-    p->f261C = p->speed = PSVECMag((const Vec*)&p->vel);
+    p->forwardSpeed = p->f25CC = PSVECDotProduct(&p->vel, &p->mtx.rot.z);
+    p->f261C = p->speed = PSVECMag(&p->vel);
     p->accel.x = 0.0f;
     p->accel.y = 0.0f;
     p->accel.z = 0.0f;
@@ -3657,7 +3657,7 @@ void vf30__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const CbPacket* 
     } else {
         p->RigidBody::vf30(t, (RPacket*)cur, (const RPacket*)prev, na, nb);
     }
-    p->speed = p->f25CC = p->forwardSpeed = PSVECMag((const Vec*)&p->vel);
+    p->speed = p->f25CC = p->forwardSpeed = PSVECMag(&p->vel);
     f32 v0 = PkUnpack(prev->rpm, 65535.0f, -2000.0f, 14000.0f);
     f32 v1 = PkUnpack(cur->rpm, 65535.0f, -2000.0f, 14000.0f);
     p->engineRpm = Lerp(v1, v0, t);
