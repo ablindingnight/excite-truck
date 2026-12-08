@@ -540,7 +540,7 @@ void fn_80177138(void) {
 }
 
 static inline void FadeStep(void) {
-    if (gPhysFader.state - 1 <= 1u) {
+    if (gPhysFader.state == 1 || gPhysFader.state == 2) {
         if (IsHomeButtonActive()) {
             if (gPhysFader.state == 2) {
                 int a = gPhysFader.alpha;
