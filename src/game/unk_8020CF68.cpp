@@ -198,11 +198,8 @@ public:
 };
 
 /* Helper name unproven */
-static inline unsigned long MakeColor(unsigned long a, unsigned long r, unsigned long g, unsigned long b) {
-    return (a << 24) | (r << 16) | (g << 8) | b;
-}
 static inline unsigned long HalveAlpha(unsigned long color) {
-    return MakeColor((color >> 24) >> 1, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+    return ARGB((color >> 24) >> 1, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
 // Draws the sound menu: music volume, effects volume and the third item, the selection highlight,
@@ -289,7 +286,7 @@ void fn_8020D2D4(void) {
                     glow.pos.v[1] = glow.pos.v[1] - 0.5f * glow.h * scale;
                     glow.w = glow.w * (1.0f + scale);
                     glow.h = glow.h * (1.0f + scale);
-                    glow.color = MakeColor(alpha, (glow.color >> 16) & 0xFF, (glow.color >> 8) & 0xFF, glow.color & 0xFF);
+                    glow.color = ARGB(alpha, (glow.color >> 16) & 0xFF, (glow.color >> 8) & 0xFF, glow.color & 0xFF);
                     fn_80147940(lbl_8055EEA0, &glow, "menu_artset", 1);
                 }
             }
