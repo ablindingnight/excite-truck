@@ -107,7 +107,7 @@ void CheckDuplicateNumbers(void);
 void LoadDriverList(ValueTable* table);
 void LoadDriver(ValueNode* node);
 void LoadVehicle(ValueNode* node);
-void PickVehicleColor(VehicleInfo* v, int slot, VehicleColor* out);
+void PickVehicleColor(const VehicleInfo* v, int slot, VehicleColor* out);
 
 // Stripped from ET; only its strings remain.
 void GetDriverResPath(char* buf, u32 size) {
@@ -576,9 +576,7 @@ void ResetPlayer(int slot) {
     lbl_80357C20[slot].valid = 0;
 }
 
-// Only this function needs 604 scheduling (found with ChatGPT); file-wide it breaks the others.
-#pragma scheduling 604
-void PickVehicleColor(VehicleInfo* v, int slot, VehicleColor* out) {
+void PickVehicleColor(const VehicleInfo* v, int slot, VehicleColor* out) {
     int c;
 
     memset(out, 0, sizeof(VehicleColor));
@@ -594,7 +592,6 @@ void PickVehicleColor(VehicleInfo* v, int slot, VehicleColor* out) {
         out->trim = c;
     }
 }
-#pragma scheduling reset
 
 
 void ResetVehicleColors(void) {
