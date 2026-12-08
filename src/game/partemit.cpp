@@ -525,8 +525,7 @@ void ApplyEmitterFog(const EmitterDef* d, const Spawn* s) {
         diff.x = p.x - v.origin.x;
         diff.y = p.y - v.origin.y;
         diff.z = p.z - v.origin.z;
-        f32 curRadius = d->radius;
-        f32 r2 = curRadius * d->radius;
+        f32 r2 = Sq(d->radius);
         f32 d2 = PSVECDotProduct((const Vec*)&diff, (const Vec*)&diff);
         if (d2 < r2) {
             f32 t = d2 / r2;
