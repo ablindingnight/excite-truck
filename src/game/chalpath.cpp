@@ -433,8 +433,6 @@ extern u8 lbl_8055F3E8;
 extern ChalPath* gChallengePath;
 }
 
-static inline int MinIGe(int a, int b) { return a >= b ? b : a; }
-
 extern "C" {
 void* memset(void* d, int c, u32 n);
 u8* gTextGetFont(const char* name);
@@ -495,10 +493,10 @@ static inline void BuildMap(PathScreenBuf* s) {
     memset(s->lvObjs, 0, sizeof(s->lvObjs));
     s->events.count = 0;
     s->levels.count = 0;
-    for (i = 0; i < MinIGe(gChallengePath->NumLevels(), 3); i++) {
+    for (i = 0; i < MinI(gChallengePath->NumLevels(), 3); i++) {
         s->lvObjs[i] = gChallengePath->GetLevel(i);
         s->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
-        for (j = 0; j < MinIGe(s->lvObjs[i]->NumEvents(), 6); j++) {
+        for (j = 0; j < MinI(s->lvObjs[i]->NumEvents(), 6); j++) {
             s->evObjs[s->numEvents] = s->lvObjs[i]->GetEvent(j);
             s->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
             s->numEvents++;
@@ -561,10 +559,10 @@ static inline void InitMapNodes(u8* p) {  // name unproven (InitializeChallengeM
     memset(((PathScreenBuf*)p)->lvObjs, 0, sizeof(((PathScreenBuf*)p)->lvObjs));
     ((PathScreenBuf*)p)->events.count = 0;
     ((PathScreenBuf*)p)->levels.count = 0;
-    for (i = 0; i < MinIGe(gChallengePath->NumLevels(), 3); i++) {
+    for (i = 0; i < MinI(gChallengePath->NumLevels(), 3); i++) {
         ((PathScreenBuf*)p)->lvObjs[i] = gChallengePath->GetLevel(i);
         ((PathScreenBuf*)p)->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
-        for (j = 0; j < MinIGe(((PathScreenBuf*)p)->lvObjs[i]->NumEvents(), 6); j++) {
+        for (j = 0; j < MinI(((PathScreenBuf*)p)->lvObjs[i]->NumEvents(), 6); j++) {
             ((PathScreenBuf*)p)->evObjs[((PathScreenBuf*)p)->numEvents] = ((PathScreenBuf*)p)->lvObjs[i]->GetEvent(j);
             ((PathScreenBuf*)p)->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
             ((PathScreenBuf*)p)->numEvents++;
@@ -984,10 +982,10 @@ void InitializeChallengeMode(PathScreenBuf* s) {
     memset(s->lvObjs, 0, sizeof(s->lvObjs));
     s->events.count = 0;
     s->levels.count = 0;
-    for (i = 0; i < MinIGe(gChallengePath->NumLevels(), 3); i++) {
+    for (i = 0; i < MinI(gChallengePath->NumLevels(), 3); i++) {
         s->lvObjs[i] = gChallengePath->GetLevel(i);
         s->levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
-        for (j = 0; j < MinIGe(s->lvObjs[i]->NumEvents(), 6); j++) {
+        for (j = 0; j < MinI(s->lvObjs[i]->NumEvents(), 6); j++) {
             s->evObjs[s->numEvents] = s->lvObjs[i]->GetEvent(j);
             s->events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
             s->numEvents++;
