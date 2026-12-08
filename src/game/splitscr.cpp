@@ -12,13 +12,6 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 
-// A vertex position (constructed in place).
-// VtxPos: rvec.h's RVec3.
-// Camera: common.h's PlainValMatrix.
-class LocString;
-extern "C" {
-}
-
 // CarInfo: game/carinfo.h; its draw state: game/carbody.h (0x2C8 = distance along this lap).
 extern "C" {
 extern s32 lbl_8055CFF0;  // screen width
@@ -172,10 +165,8 @@ void DrawSplitScreenMessages(void) {
     static LocString finish("SplitScreen:FINISH");
     static LocString start("SplitScreen:START");
     FormatAndPrintText(0.75f, -1, 0xC, 0.5f * (f32)lbl_8055CFF0, 3.0f + 0.07f * (f32)lbl_8055CFF4, start.Get());
-    f32 height = (f32)lbl_8055CFF4;
     f32 margin = 4.0f;
-    height = 0.93f * height;
-    f32 y = height + margin;
+    f32 y = 0.93f * (f32)lbl_8055CFF4 + margin;
     FormatAndPrintText(0.75f, -1, 0x24, 0.5f * (f32)lbl_8055CFF0, y, finish.Get());
     fn_802C8638(&saved);
 }
