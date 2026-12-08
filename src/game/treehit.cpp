@@ -159,31 +159,28 @@ public:
                             s->axis = RVec3(1.0f, 0.0f, 0.0f);
                         }
                         if (c->nDrops > 0) {
-                            // MATCHING-AID: the repeated guard; the natural form is unknown.
-                            int i = 0;
-                            if (i < c->nDrops) {
-                                for (; i < c->nDrops; i++) {
-                                    TreeObj* d = c->drops[i];
-                                    RMtx m;
-                                    m.pos = t->pos;
-                                    m.pos.x += fn_80129DC4(4, -2.0f, 2.0f);
-                                    m.pos.z += fn_80129DC4(4, -2.0f, 2.0f);
-                                    m.pos.y = m.pos.y + c->dropHit;
-                                    m.rot.x.x = 1.0f;
-                                    m.rot.x.y = 0.0f;
-                                    m.rot.x.z = 0.0f;
-                                    m.rot.y.x = 0.0f;
-                                    m.rot.y.y = 1.0f;
-                                    m.rot.y.z = 0.0f;
-                                    m.rot.z.x = 0.0f;
-                                    m.rot.z.y = 0.0f;
-                                    m.rot.z.z = 1.0f;
-                                    RVec3 vel(fn_80129DC4(4, -2.0f, 2.0f), -3.0f + fn_80129DC4(4, -2.0f, 2.0f),
-                                             fn_80129DC4(4, -2.0f, 2.0f));
-                                    RVec3 spin(fn_80129DC4(4, -7.0f, 7.0f), fn_80129DC4(4, -7.0f, 7.0f),
-                                              fn_80129DC4(4, -7.0f, 7.0f));
-                                    d->Throw(&m, &vel, &spin);
-                                }
+                            for (int i = 0; i < c->nDrops; i++) {
+                                TreeObj* d = c->drops[i];
+                                RMtx m;
+                                RVec3& pos = m.pos;
+                                pos = t->pos;
+                                pos.x += fn_80129DC4(4, -2.0f, 2.0f);
+                                pos.z += fn_80129DC4(4, -2.0f, 2.0f);
+                                pos.y = pos.y + c->dropHit;
+                                m.rot.x.x = 1.0f;
+                                m.rot.x.y = 0.0f;
+                                m.rot.x.z = 0.0f;
+                                m.rot.y.x = 0.0f;
+                                m.rot.y.y = 1.0f;
+                                m.rot.y.z = 0.0f;
+                                m.rot.z.x = 0.0f;
+                                m.rot.z.y = 0.0f;
+                                m.rot.z.z = 1.0f;
+                                RVec3 vel(fn_80129DC4(4, -2.0f, 2.0f), -3.0f + fn_80129DC4(4, -2.0f, 2.0f),
+                                         fn_80129DC4(4, -2.0f, 2.0f));
+                                RVec3 spin(fn_80129DC4(4, -7.0f, 7.0f), fn_80129DC4(4, -7.0f, 7.0f),
+                                          fn_80129DC4(4, -7.0f, 7.0f));
+                                d->Throw(&m, &vel, &spin);
                             }
                         }
                     }
@@ -313,13 +310,6 @@ u8* fn_802C1500(RMtx* t, int cls) {
     return (u8*)lbl_8055CFA0 + id;
 }
 
-// Helper name unproven: arguments read right to left, stores go x, y, z.
-static inline void SetV3(void* o_, f32 x, f32 y, f32 z) {
-    f32* o = (f32*)o_;
-    o[0] = x;
-    o[2] = z;
-    o[1] = y;
-}
 void InitializeTreeObstacles(void) {
     TreeClass* c;
     int i;
@@ -354,7 +344,10 @@ void InitializeTreeObstacles(void) {
                 m.rot.z.x = 0.0f;
                 m.rot.z.y = 0.0f;
                 m.rot.z.z = 1.0f;
-                SetV3(&m.pos, 0.0f, -1000.0f, 0.0f);
+                RVec3& pos = m.pos;
+                pos.x = 0.0f;
+                pos.z = 0.0f;
+                pos.y = -1000.0f;
                 PlaceObjectWithLift(model, &m, c->cfg);
             }
         }
