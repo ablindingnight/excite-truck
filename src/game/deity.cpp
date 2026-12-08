@@ -132,7 +132,7 @@ struct TeleportInfo {
 };
 
 ModuleTag lbl_8055E660;
-UnkStatic7F lbl_8055E668;
+u32 lbl_8055E668 = ARGB(0x7F, 0, 0, 0);
 void* gBadTeleportBounds;  // bad-teleport regions
 void* gBridgeTeleportBounds;  // bridge-teleport regions
 u8 lbl_8055E674;

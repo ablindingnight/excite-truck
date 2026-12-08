@@ -87,7 +87,7 @@ extern char lbl_8055BABC[4];  // ""
 
 ModuleTag lbl_8055F250;
 UnkStatic123 lbl_804988F0;  // this unit's end-of-menu tag
-UnkStatic7F lbl_8055F258;
+u32 lbl_8055F258 = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055F25C;
 u8 lbl_8055F260;  // career mode active
 f32 gMenuMusicBaseVolume;

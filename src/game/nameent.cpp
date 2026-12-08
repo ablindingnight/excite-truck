@@ -18,7 +18,6 @@ void IdentSetDefaultName(const char* name, int slot);
 #include "game/namechooser.h"
 
 #include "game/menustrlist.h"
-#include "game/makeilpos.h"
 
 extern "C" {
 void UIHideGroup(int sound);
@@ -41,8 +40,8 @@ static inline MenuItem Text(const char* name, const char* text, const CaptionCon
 ModuleTag lbl_8055F1D0;
 
 static UnkStatic123 lbl_804987F8;
-extern const u32 lbl_8055F1D8 = MakeILPos(0x7F00, 0);
-extern const u32 lbl_8055F1DC = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055F1D8 = ARGB(0x7F, 0, 0, 0);
+extern const u32 lbl_8055F1DC = ARGB(0xFF, 0xFF, 0, 0);
 NameChooser* gNameChooserPtr;
 
 extern "C" {

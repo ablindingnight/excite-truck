@@ -11,7 +11,7 @@ void MemFreeType1(void* p);  // MemFree
 }
 
 ModuleTag lbl_8055E2C0;
-UnkStaticFFFF lbl_8055E2C8;
+u32 lbl_8055E2C8 = ARGB(0xFF, 0xFF, 0, 0);
 struct PtrList : ArrayRef<void*> {
     PtrList(void) : ArrayRef<void*>(storage, 20) {}
     void* storage[20];

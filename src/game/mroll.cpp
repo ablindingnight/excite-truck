@@ -57,7 +57,7 @@ extern s32 lbl_8055F1F4;
 ModuleTag lbl_8055F1E8;
 UnkStatic123s lbl_80498810;
 JoinSlot lbl_80498828[2];
-UnkStatic7F lbl_8055F1F0;
+u32 lbl_8055F1F0 = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055F1F4;
 s32 lbl_8055F1F8;
 u8 lbl_8055F1FC;

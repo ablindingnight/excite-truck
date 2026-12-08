@@ -26,8 +26,8 @@ static inline int CellIndex(f32 v) {
 s32 gPhobNodePoolSize = 512;  // node count
 
 ModuleTag lbl_8055E6F8;
-UnkStaticFFFF lbl_8055E700;
-UnkStaticFFFF lbl_8055E704;
+u32 lbl_8055E700 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055E704 = ARGB(0xFF, 0xFF, 0, 0);
 PhobNode* gPhobNodePool;  // node pool
 PhobCell* gPhobGrid;  // grid
 PhobNode* gFreePhobNodes;  // free nodes

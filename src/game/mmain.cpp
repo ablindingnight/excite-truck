@@ -32,7 +32,7 @@ int OptE3Demo(void);
 
 ModuleTag lbl_8055F120;
 static UnkStatic123 lbl_80498758;
-UnkStatic7F lbl_8055F128;
+u32 lbl_8055F128 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

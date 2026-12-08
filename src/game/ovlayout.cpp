@@ -100,9 +100,9 @@ FlagName gJustNames[] = {
     {"middle", 0x10}, {"baseline", 0x20}, {"bottom", 0x40}, {0, 0},
 };
 ModuleTag lbl_8055E1F0;
-UnkStaticFFFF lbl_8055E1F8;
+u32 lbl_8055E1F8 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123s lbl_8042FBA0;
-UnkStatic7F lbl_8055E1FC;
+u32 lbl_8055E1FC = ARGB(0x7F, 0, 0, 0);
 f32 gOverlayOffsetX;  // x offset
 f32 gOverlayOffsetY;  // y offset
 u8 lbl_8055E208;   // element positions are centred

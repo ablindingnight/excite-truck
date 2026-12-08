@@ -1047,7 +1047,7 @@ public:
 };
 ModuleTag lbl_8055EEB0;
 UnkStatic123x lbl_80489C88;
-UnkStatic7F lbl_8055EEB8;
+u32 lbl_8055EEB8 = ARGB(0x7F, 0, 0, 0);
 char gTrackMusicSaveData[0x6400];
 Unk_804900AC gTrackMusicSongs;
 Unk_804902C4 gTrackMusicShuffle;

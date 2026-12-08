@@ -89,7 +89,7 @@ void LoadLanguageFile(int lang);
 
 ModuleTag lbl_8055E038;
 static UnkStatic123s s_unk;
-UnkStatic7F lbl_8055E040;
+u32 lbl_8055E040 = ARGB(0x7F, 0, 0, 0);
 u32 gLocaleVersion;  // localization version
 u8 lbl_8055E048;    // initialised
 s32 gLanguageIndex;   // language index

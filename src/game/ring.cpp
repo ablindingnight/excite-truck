@@ -151,7 +151,7 @@ struct RingMaster {
 };
 
 ModuleTag lbl_8055E358;
-UnkStaticFFFF lbl_8055E360;
+u32 lbl_8055E360 = ARGB(0xFF, 0xFF, 0, 0);
 u8 radiusScoreMode;  // radius_score_mode
 
 MechaSimpleArray<RingType> gRingTypes;

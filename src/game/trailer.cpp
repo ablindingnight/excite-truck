@@ -71,7 +71,7 @@ public:
 };
 
 ModuleTag lbl_8055E768;
-UnkStaticFFFF lbl_8055E770;
+u32 lbl_8055E770 = ARGB(0xFF, 0xFF, 0, 0);
 s32 lbl_8055E774;          // trailers
 Trailer* gTrailers[8];  // by slot
 

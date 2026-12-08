@@ -37,7 +37,6 @@ struct CarUIFrame {
 
 #include "game/carsetup.h"
 #include "game/mathutil.h"
-#include "game/makeilpos.h"
 #include "game/ease.h"
 
 extern "C" {
@@ -643,9 +642,9 @@ ModuleTag lbl_8055F318;
 static const u16 lbl_8055F320 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055F322 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055F324 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-extern const u32 lbl_8055F328 = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055F328 = ARGB(0xFF, 0xFF, 0, 0);
 UnkStatic123 lbl_80498DF0;
-extern const u32 lbl_8055F32C = MakeILPos(0x7F00, 0);
+extern const u32 lbl_8055F32C = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055F330;   // track scene mode
 f32 lbl_8055F334;  // frame time
 f32 lbl_8055F338;  // total time

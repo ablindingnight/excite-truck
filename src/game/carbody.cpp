@@ -219,12 +219,6 @@ struct HeatTune {
 };
 
 
-// A handle whose constructor marks it unused.
-struct CarHandle {
-    s32 v;
-    CarHandle(void) { v = 0xFFFF0000; }
-};
-
 extern "C" {
 void fn_8018C510(void);
 void fn_801AFC38(void);
@@ -285,9 +279,8 @@ static inline int NearZero(f32 x) {
 }
 
 ModuleTag lbl_8055E4C0;
-static inline u32 MakeILPos(u32 seg, u32 frac) { return (seg << 16) | frac; }
-extern const u32 lbl_8055E4C8 = MakeILPos(0x7F00, 0);
-CarHandle lbl_8055E4CC;
+extern const u32 lbl_8055E4C8 = ARGB(0x7F, 0, 0, 0);
+u32 lbl_8055E4CC = ARGB(0xFF, 0xFF, 0, 0);
 s32 gCarBodyCount;
 s32 lbl_8055E4D4;
 f32 lbl_8055E4D8;

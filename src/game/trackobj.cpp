@@ -436,9 +436,8 @@ extern f32 __float_epsilon[];
 
 ModuleTag lbl_8055EC28;
 static inline f32 QuarterPi(void) { return 0.7853982f; }
-static inline u32 InitialSegment() { return 0x7F000000; }
 
-static const u32 lbl_8055EC30 = InitialSegment();
+static const u32 lbl_8055EC30 = ARGB(0x7F, 0, 0, 0);
 static const f32 lbl_8055EC34 = QuarterPi();
 RVec3 lbl_80488898(0.0f, 0.0f, 0.0f);
 ObjDesc* gObjDescs;

@@ -248,7 +248,7 @@ public:
 }  // namespace
 
 ModuleTag lbl_8055E348;
-UnkStaticFFFF lbl_8055E350;
+u32 lbl_8055E350 = ARGB(0xFF, 0xFF, 0, 0);
 PickupObjMan* gPickupObjManager;
 
 CamFrame34 lbl_8042FF60[16];

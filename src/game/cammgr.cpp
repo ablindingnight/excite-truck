@@ -1029,7 +1029,7 @@ struct CamMount {
 };
 
 ModuleTag lbl_8055F470;
-UnkStaticFFFF lbl_8055F478;
+u32 lbl_8055F478 = ARGB(0xFF, 0xFF, 0, 0);
 f32 gCameraFov = DegToRad(82.5f);  // default field of view
 u8 lbl_8055F480;
 f32 lbl_8055F484;

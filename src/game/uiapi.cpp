@@ -688,9 +688,9 @@ public:
 };
 
 ModuleTag lbl_8055EEF8;
-UnkStaticFFFF lbl_8055EF00;
+u32 lbl_8055EF00 = ARGB(0xFF, 0xFF, 0, 0);
 UnkStatic123 lbl_80490510;
-UnkStatic7F lbl_8055EF04;
+u32 lbl_8055EF04 = ARGB(0x7F, 0, 0, 0);
 void* gUIArrowImages[3][4];
 UISoundSlot gUISounds[8];
 LocString sOk("UI:Ok");

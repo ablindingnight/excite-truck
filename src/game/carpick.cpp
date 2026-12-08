@@ -18,7 +18,7 @@ void operator delete(void* p);
 
 ModuleTag lbl_8055F3C8;
 UnkStatic123s lbl_80498EE8;
-UnkStatic7F lbl_8055F3D0;
+u32 lbl_8055F3D0 = ARGB(0x7F, 0, 0, 0);
 
 // A cup of a car choice.
 class CupChoice {

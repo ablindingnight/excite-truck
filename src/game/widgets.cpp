@@ -3137,6 +3137,6 @@ typedef char ResourceTextObservedAllocation[sizeof(ResourceTextPrefix)==0x2a0?1:
 // Unit-owned globals (only declared extern above), in address order.
 ModuleTag lbl_8055EFB0;
 UnkStatic123s lbl_80490920;
-UnkStatic7F lbl_8055EFB8;
+u32 lbl_8055EFB8 = ARGB(0x7F, 0, 0, 0);
 KeyDetect gKeyDetect;
 unsigned char lbl_8055EFBC;

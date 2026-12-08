@@ -136,7 +136,7 @@ struct Obst {
 };
 
 ModuleTag lbl_8055E290;
-UnkStaticFFFF lbl_8055E298;
+u32 lbl_8055E298 = ARGB(0xFF, 0xFF, 0, 0);
 DynArray<Obst>* gAiObstacles;   // all obstacles, by segment
 DynArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 

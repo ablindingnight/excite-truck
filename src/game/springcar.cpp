@@ -90,7 +90,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 ModuleTag lbl_8055E5A8;
-UnkStaticFFFF lbl_8055E5B0;
+u32 lbl_8055E5B0 = ARGB(0xFF, 0xFF, 0, 0);
 
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);
 

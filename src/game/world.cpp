@@ -296,9 +296,9 @@ extern const Float4 lbl_802F99F8 = {{1.0f, 1.0f, 2.0f, 2.0f}};  // aspect scale 
 static inline CarModel* GetPlayer(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 
 ModuleTag lbl_8055EAF0;
-UnkStaticFFFF lbl_8055EAF8;
+u32 lbl_8055EAF8 = ARGB(0xFF, 0xFF, 0, 0);
 f32 lbl_8055EAFC = DegToRad(45.0f);
-UnkStatic7F lbl_8055EB00;
+u32 lbl_8055EB00 = ARGB(0x7F, 0, 0, 0);
 WorldState* gWorld;  // the world being run
 u8 lbl_8055EB08;
 s32 lbl_8055EB0C;

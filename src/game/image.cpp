@@ -15,7 +15,7 @@ void DrawCroppedPicture(gArtSet* img, int frame, f32 x, f32 y, f32 width, f32 he
 }  // extern "C"
 
 ModuleTag lbl_8055FC08;
-UnkStatic7F lbl_8055FC10;
+u32 lbl_8055FC10 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055FC14;
 
 extern "C" {

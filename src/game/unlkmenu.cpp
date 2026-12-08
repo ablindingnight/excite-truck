@@ -125,7 +125,7 @@ public:
 
 ModuleTag lbl_8055F228;
 static UnkStatic123 lbl_80498878;
-UnkStatic7F lbl_8055F230;
+u32 lbl_8055F230 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" int fn_8024497C(void) {
     fn_80236900();

@@ -123,7 +123,7 @@ const char* gStuntFinalStatsLabels[15] = {
 };
 
 ModuleTag lbl_8055E280;
-UnkStatic7F lbl_8055E288;
+u32 lbl_8055E288 = ARGB(0x7F, 0, 0, 0);
 f32 lbl_8042FD08[8];  // per-car score scale
 static FixedList<StuntWatcher*, 8> gStuntWatchers;
 

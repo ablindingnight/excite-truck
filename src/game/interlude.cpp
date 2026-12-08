@@ -13,7 +13,6 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/clamp01.h"
-#include "game/makeilpos.h"
 #include "game/ease.h"
 
 
@@ -294,7 +293,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern f32 gCameraFov;
 extern IMtx gFreeCamPose;   // current camera
 
-extern UnkStatic7F lbl_8055E7DC;  // box colour
+extern u32 lbl_8055E7DC;  // box colour
 extern bool gInterludeEditorHidden;     // hidden
 extern u8 lbl_8055E7E1;
 extern u8 gInterludeActive;     // active
@@ -2977,12 +2976,12 @@ void DrawInterludeEditor(void) {
     RotToAxisAngle((const Mat3*)&gFreeCamPose, &rot);
     BeginUIText();
     if (gInterludeEditorHidden) {
-        DrawUIRect(5, 5, 135, h + 15, lbl_8055E7DC.value);
+        DrawUIRect(5, 5, 135, h + 15, lbl_8055E7DC);
         fn_80238A74(10, 10, "HIDDEN ('H')", -1);
         fn_802389E4();
         return;
     }
-    u32 bg = lbl_8055E7DC.value;
+    u32 bg = lbl_8055E7DC;
     DrawUIRect(5, 5, 265, 110, bg);
     fn_80238A74(10, 10, "INTERLUDE", 0xFFFFFF00);
     fn_80238A74(110, 10, IsInterludePlaying() ? "[ACTIVE]" : "[INACTIVE]", -1);
@@ -3216,8 +3215,8 @@ int fn_801CB114(int key) {
 }  // extern "C"
 
 ModuleTag lbl_8055E7D0;
-extern const u32 lbl_8055E7D8 = MakeILPos(0xFFFF, 0);
-UnkStatic7F lbl_8055E7DC;
+extern const u32 lbl_8055E7D8 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055E7DC = ARGB(0x7F, 0, 0, 0);
 bool gInterludeEditorHidden;     // hidden
 u8 lbl_8055E7E1;
 u8 gInterludeActive;     // active

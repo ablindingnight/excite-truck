@@ -857,7 +857,7 @@ inline f32 fn_8025ADF4(f32 x) { return (f32)sqrt(x); }
 // LightDir: valvec3.h's ValVec3.
 ModuleTag lbl_8055F388;
 UnkStatic123s lbl_80498E98;
-UnkStatic7F lbl_8055F390;
+u32 lbl_8055F390 = ARGB(0x7F, 0, 0, 0);
 UIObjects* gAchievementViewObjects;
 f32 gTrophyAngle;
 extern const f32 lbl_8055F39C = DegToRad(15.0f);  // trophy view field of view

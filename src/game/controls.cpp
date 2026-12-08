@@ -202,7 +202,7 @@ void fn_8023E1FC(ControlsTable* self);
 // whole-unit qualification. The choice method table remains external.
 static ModuleTag controlsModuleTag;       // .sbss +0, original 8055F180
 static UnkStatic123 controlsStatic123;    // .bss +0, original 804987B8
-static UnkStatic7F controlsStatic7F;      // .sbss +8, original 8055F188
+static const u32 controlsStatic7F = ARGB(0x7F, 0, 0, 0);      // .sbss +8, original 8055F188
 int lbl_804987D0[4];                     // .bss +0x18
 int gControllerConfig;
 ControlsTable* gControlsTable;

@@ -80,7 +80,6 @@ struct CarDrawView {
 
 // The racer description the model is built for.
 #include "game/carres.h"
-#include "game/makeilpos.h"
 #include "game/strcat.h"
 #include "game/vecmul.h"
 
@@ -172,9 +171,9 @@ CarModel* gCarModels[8];
 CarTint gCarLighting;
 
 ModuleTag lbl_8055EBA8;
-extern const u32 lbl_8055EBB0 = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055EBB0 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 lbl_8055EBB4 = DegToRad(45.0f);
-extern const u32 lbl_8055EBB8 = MakeILPos(0x7F00, 0);
+extern const u32 lbl_8055EBB8 = ARGB(0x7F, 0, 0, 0);
 extern const f32 WheelTurnAngle;
 extern const f32 lbl_8055EBBC = WheelTurnAngle;  // wheel turn scale
 extern const s32 lbl_8055EBC0 = ARGB(0xFF, 0xFF, 0xFF, 0);

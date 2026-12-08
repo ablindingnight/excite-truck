@@ -23,7 +23,7 @@ struct LoadTimer {
 };
 
 ModuleTag lbl_8055D4E0;
-UnkStatic7F lbl_8055D4E8;
+u32 lbl_8055D4E8 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055D4EC;
 u8 lbl_80558AD0 = 1;
 LoadTimer gLoadTimer;

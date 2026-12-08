@@ -189,7 +189,7 @@ static inline int IsCar(u8* o) {
 extern f32 gPhysicsTime;
 
 ModuleTag lbl_8055E5D8;
-UnkStaticFFFF lbl_8055E5E0;
+u32 lbl_8055E5E0 = ARGB(0xFF, 0xFF, 0, 0);
 Obstacle* lbl_8055E5E4;
 s32 lbl_8055E5E8;
 s32 gFencePoleCount;

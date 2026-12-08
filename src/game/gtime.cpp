@@ -11,7 +11,7 @@ int IsHomeButtonActive(void);
 u8 lbl_8055BA00 = 1;
 ModuleTag lbl_8055F088;
 static UnkStatic123 lbl_80498638;
-UnkStatic7F lbl_8055F090;
+u32 lbl_8055F090 = ARGB(0x7F, 0, 0, 0);
 s32 gTimeBase;  // base tick
 s32 lbl_8055F098;  // previous tick
 s32 gTimeNow;  // current tick

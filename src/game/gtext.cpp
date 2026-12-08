@@ -171,12 +171,6 @@ static inline const char* ReadUTF8(const char* s, u16* c) {
 }
 
 
-class UnkStaticFF00 {
-public:
-    UnkStaticFF00(void) { value = 0xFF000000; }
-    u32 value;
-};
-
 static inline void SwapUV(Glyph* g) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PC: the little-endian file data is already native (see byteswap.h)
@@ -214,13 +208,13 @@ ModuleTag lbl_8055F038;
 static const u16 lbl_8055F040 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055F042 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055F044 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-UnkStatic7F lbl_8055F048;
-UnkStaticFF00 lbl_8055F04C;
+u32 lbl_8055F048 = ARGB(0x7F, 0, 0, 0);
+u32 lbl_8055F04C = ARGB(0xFF, 0, 0, 0);
 u32 gTextColor;          // the current text colour
 IngameText gIngameText;   // the in-game text font and count
 FixedArray<EscSeq, 48> gTextEscapeSequences;
 FixedArray<ArtItem, 16> gUiArtItems;
-UnkStaticFF00 lbl_8055F060;  // the outline colour mask
+u32 lbl_8055F060 = ARGB(0xFF, 0, 0, 0);  // the outline colour mask
 u8 lbl_8055F064;
 FontTracker* gFontTrackerPtr;  // the loaded fonts
 TextItem* gIngameTextBuffer;     // the in-game text buffer
@@ -289,7 +283,7 @@ int ForgetFontEntry(GTextFont* f) {
 void fn_80231714(u32* color) {}
 
 u32 ApplyOutlineColor(u32 c) {
-    u32 m = lbl_8055F060.value;
+    u32 m = lbl_8055F060;
     return ARGB(c >> 24, m >> 16, m >> 8, m);
 }
 
@@ -670,9 +664,9 @@ void ReleaseGTextFont(GTextFont* f) {
     ForgetFontEntry(f);
 }
 
-void SetInputMask(u32 mask) { lbl_8055F060.value = mask; }
+void SetInputMask(u32 mask) { lbl_8055F060 = mask; }
 
-void SetDefaultOutlineColor(void) { lbl_8055F060.value = lbl_8055F04C.value; }
+void SetDefaultOutlineColor(void) { lbl_8055F060 = lbl_8055F04C; }
 
 static inline int EscWidth(const char* s, const int& i, f32& h, double& adv) {
     EscSeq* e;

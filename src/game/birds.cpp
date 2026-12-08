@@ -128,7 +128,7 @@ struct FlockList {
 };
 
 ModuleTag lbl_8055F8C8;
-UnkStaticFFFF lbl_8055F8D0;
+u32 lbl_8055F8D0 = ARGB(0xFF, 0xFF, 0, 0);
 FlockList gBirdFlocks;
 f32 lbl_8055F8D4;  // frame time
 f32 lbl_8055F8D8;  // last time

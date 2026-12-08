@@ -58,7 +58,7 @@ extern f32 gWidescreenScale;  // aspect
 }
 
 ModuleTag lbl_8055F018;
-UnkStatic7F lbl_8055F020;
+u32 lbl_8055F020 = ARGB(0x7F, 0, 0, 0);
 static UnkStatic123 lbl_80497EF0;
 s32 lbl_8055F024;
 UIContext* lbl_8055F028;  // the root UI context

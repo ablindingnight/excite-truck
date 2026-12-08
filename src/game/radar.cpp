@@ -10,7 +10,6 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/clamp01.h"
-#include "game/makeilpos.h"
 #include "game/nearzero.h"
 
 extern "C" {
@@ -36,10 +35,10 @@ extern "C" PlainValMatrix* GetViewCamera(int);
 // Frame: common.h's PlainValMatrix.
 ModuleTag lbl_8055E118;
 
-extern const u32 lbl_8055E120 = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055E120 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_8042F7A8;
-u32 lbl_8055E124 = MakeILPos(0x7F00, 0);
-extern const u32 lbl_8055E128 = MakeILPos(0xFFFF, 0);
+u32 lbl_8055E124 = ARGB(0x7F, 0, 0, 0);
+extern const u32 lbl_8055E128 = ARGB(0xFF, 0xFF, 0, 0);
 
 
 

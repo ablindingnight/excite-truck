@@ -76,7 +76,7 @@ struct CornerPool {
 void* operator new(size_t size, const char* name);
 
 ModuleTag lbl_8055E5F8;
-UnkStaticFFFF lbl_8055E600;
+u32 lbl_8055E600 = ARGB(0xFF, 0xFF, 0, 0);
 CornerPool* gCornerAllocator;
 
 void Corner::Hit(RigidBody* b) {

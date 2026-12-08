@@ -257,19 +257,12 @@ DashRowType gDashRowTypes[11] = {
 
 }  // extern "C"
 
-// A colour set at static-init time (each value is stored by __sinit).
-class DashColor {
-public:
-    DashColor(u32 c) { value = c; }
-    u32 value;
-};
-
 extern "C" {
 ModuleTag lbl_8055D478;
-UnkStatic7F lbl_8055D480;
-DashColor gDashBevelLight(0x64FFFFFF);
-DashColor gDashBevelDark(0x64000000);
-DashColor lbl_8055D48C(0xFFA6B3B3);
+u32 lbl_8055D480 = ARGB(0x7F, 0, 0, 0);
+u32 gDashBevelLight = ARGB(100, 0xFF, 0xFF, 0xFF);
+u32 gDashBevelDark = ARGB(100, 0, 0, 0);
+u32 lbl_8055D48C = ARGB(0xFF, 0xA6, 0xB3, 0xB3);
 
 s32 gDashTextHeight = -1;  // text line height
 s32 lbl_80558A94 = -1;  // help arrow model
@@ -382,7 +375,7 @@ void DrawDashRows(int player) {
     }
     f32 pad = gDashLeftRows.wide ? 56.0f : 0.0f;
     f32 maxSlide = 0.0f;
-    barColor = lbl_8055D48C.value;
+    barColor = lbl_8055D48C;
     for (i = 0; i < gDashLeftRows.count; i++) {
         row = &gDashLeftRows.rows[i];
         char buf[16];
@@ -477,7 +470,7 @@ void DrawDashBarRows(int player) {
     y += top;
     f32 pad = gDashRightRows.wide ? 56.0f : 0.0f;
     f32 maxSlide = 0.0f;
-    barColor = lbl_8055D48C.value;
+    barColor = lbl_8055D48C;
     for (i = 0; i < gDashRightRows.count; i++) {
         row = &gDashRightRows.rows[i];
         char buf[16];
@@ -1060,18 +1053,18 @@ void DrawQueuedRectangles(void) {
 
 void QueueDashHorizontalLine(f32 x, f32 y, f32 w) {
     if (gQueuedRectangleCount < 255) {
-        QueuedRect a = {x, y, w, 1.0f, gDashBevelLight.value, gDashBevelLight.value};
+        QueuedRect a = {x, y, w, 1.0f, gDashBevelLight, gDashBevelLight};
         gQueuedRectangles[gQueuedRectangleCount++] = a;
-        QueuedRect b = {1.0f + x, y - 1.0f, w, 1.0f, gDashBevelDark.value, gDashBevelDark.value};
+        QueuedRect b = {1.0f + x, y - 1.0f, w, 1.0f, gDashBevelDark, gDashBevelDark};
         gQueuedRectangles[gQueuedRectangleCount++] = b;
     }
 }
 
 void QueueVerticalBevelLine(f32 x, f32 y, f32 h) {
     if (gQueuedRectangleCount < 255) {
-        QueuedRect a = {x, y, 1.0f, h, gDashBevelLight.value, gDashBevelLight.value};
+        QueuedRect a = {x, y, 1.0f, h, gDashBevelLight, gDashBevelLight};
         gQueuedRectangles[gQueuedRectangleCount++] = a;
-        QueuedRect b = {1.0f + x, y - 1.0f, 1.0f, h, gDashBevelDark.value, gDashBevelDark.value};
+        QueuedRect b = {1.0f + x, y - 1.0f, 1.0f, h, gDashBevelDark, gDashBevelDark};
         gQueuedRectangles[gQueuedRectangleCount++] = b;
     }
 }

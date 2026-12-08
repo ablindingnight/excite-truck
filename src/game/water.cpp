@@ -207,12 +207,7 @@ f32 lbl_8055CF74 = 4.0f;
 
 ModuleTag lbl_8055FAD0;
 
-struct WaterTint {
-    WaterTint(void) { rgba = 0xFFFF0000; }
-    u32 rgba;
-};
-
-static WaterTint lbl_8055FAD8;
+static const u32 lbl_8055FAD8 = ARGB(0xFF, 0xFF, 0, 0);
 s32 lbl_8055FADC;
 f32 waterHeight;
 u32 farWaterColor;  // far water color (the log line labels it N)

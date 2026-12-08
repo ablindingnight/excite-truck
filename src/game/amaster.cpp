@@ -72,7 +72,7 @@ GameMode* CreateCrushMaster(const RaceSetup* s);
 }
 
 ModuleTag lbl_8055E738;
-UnkStaticFFFF lbl_8055E740;
+u32 lbl_8055E740 = ARGB(0xFF, 0xFF, 0, 0);
 GameMode* gCurrentArenaMaster;     // current master
 u8 gGreenFlagStarted;            // race started
 u32 lbl_8055E74C;           // event type

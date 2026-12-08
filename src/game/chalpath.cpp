@@ -936,7 +936,7 @@ public:
 
 ModuleTag lbl_8055F3D8;
 UnkStatic123s lbl_80498F00;
-UnkStatic7F lbl_8055F3E0;
+u32 lbl_8055F3E0 = ARGB(0x7F, 0, 0, 0);
 ChalPath* gChallengePath;  // the challenge path
 u8 lbl_8055F3E8;
 bool lbl_8055F3E9;

@@ -11,7 +11,7 @@
 
 ModuleTag lbl_8055F238;
 UnkStatic123s lbl_80498890;  // menu end tag
-UnkStatic7F lbl_8055F240;
+u32 lbl_8055F240 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 size_t strlen(const char* s);

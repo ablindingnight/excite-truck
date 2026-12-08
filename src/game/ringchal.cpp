@@ -562,7 +562,7 @@ struct Race {
 };
 
 ModuleTag lbl_8055E368;
-UnkStaticFFFF lbl_8055E370;
+u32 lbl_8055E370 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123s lbl_80430358;
 extern RingChalMaster* gRingChalMaster;
 

@@ -63,7 +63,7 @@ extern char lbl_8055B860[8];
 
 ModuleTag lbl_8055F138;
 static MenuItem lbl_80498788;
-UnkStatic7F lbl_8055F140;
+u32 lbl_8055F140 = ARGB(0x7F, 0, 0, 0);
 int gMenuSoundMode;  // sound mode
 int gMenuDisplayType;  // widescreen mode
 int gAppliedSoundMode;  // sound mode applied

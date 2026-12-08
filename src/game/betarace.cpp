@@ -55,7 +55,6 @@ int FindGradeForScore(s32 score);  // grade for a score
 // The results-screen art animation player.
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
-#include "game/makeilpos.h"
 #include "game/stopsound.h"
 
 const char* GetGradeDisplayName(int grade);
@@ -64,9 +63,9 @@ extern s32 gPhysicsFrame;  // frame counter
 extern f32 gPhysicsTime;  // race clock
 
 ModuleTag lbl_8055E228;
-UnkStaticFFFF lbl_8055E230;
+u32 lbl_8055E230 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123s lbl_8042FC70;
-extern const u32 lbl_8055E234 = MakeILPos(0x7F00, 0);
+extern const u32 lbl_8055E234 = ARGB(0x7F, 0, 0, 0);
 static inline s32 NoModel(void) { return -1; }
 
 struct TextElem;
@@ -3428,7 +3427,7 @@ inline void BetaMaster::vf48(void) {
         // Unused in retail too: only the tests leading to it are left (what it fed is unproven; as in vf44).
         int on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
     }
-    u32 col = lbl_8055E230.value;
+    u32 col = lbl_8055E230;
     for (int i = 0; i < puddles.a.count; i++) {
         Puddle* p = puddles.a.data[i];
         if (p->b10) {

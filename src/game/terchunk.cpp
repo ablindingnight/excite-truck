@@ -69,11 +69,9 @@ struct VisibleList {
 };
 
 ModuleTag lbl_8055ECB0;
-static inline u32 InitialFFFFWord() { return 0xFFFF0000u; }
-extern const u32 lbl_8055ECB8 = InitialFFFFWord();
+extern const u32 lbl_8055ECB8 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_804888B8;
-static inline u32 Initial7FWord() { return 0x7F000000u; }
-extern const u32 lbl_8055ECBC = Initial7FWord();
+extern const u32 lbl_8055ECBC = ARGB(0x7F, 0, 0, 0);
 int lbl_8055B410 = 7;              // chunk window
 int lbl_8055B414 = -1;             // forced chunk
 int gTerrainChunkCount;                  // chunk count

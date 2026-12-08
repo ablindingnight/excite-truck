@@ -72,7 +72,7 @@ public:
     u32 unk0, unk4, unk8, unkC, unk10;
 };
 static GBackStatic20 lbl_80497E28;
-UnkStatic7F lbl_8055F010;
+u32 lbl_8055F010 = ARGB(0x7F, 0, 0, 0);
 BackNode* gBackgroundTrackerList;     // the backgrounds
 Background gSavedBackground;    // the state of the last freed background
 

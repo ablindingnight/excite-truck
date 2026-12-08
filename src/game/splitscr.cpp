@@ -38,7 +38,7 @@ f32 GetCenterLineLength(void);      // lap length
 static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
 
 ModuleTag lbl_8055ED60;
-UnkStaticFFFF lbl_8055ED68;
+u32 lbl_8055ED68 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gSplitScreenCarTexture;  // car icon texture
 
 extern "C" {

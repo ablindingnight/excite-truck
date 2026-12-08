@@ -239,7 +239,7 @@ extern "C" {
 // Original BSS is exactly the following physical spans, without dummy data.
 static ModuleTag profileModuleTag;
 static UnkStatic123 profileStatic123;
-static UnkStatic7F profileStatic7F;
+static const u32 profileStatic7F = ARGB(0x7F, 0, 0, 0);
 char gProfileMenuSlotNames[4][18];
 int gProfileMenuIcons[4];
 char gProfileSelectSlotNames[4][18];

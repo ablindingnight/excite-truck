@@ -95,7 +95,7 @@ static inline void DrawRect(u32 c, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f3
 }
 
 ModuleTag lbl_8055F078;
-UnkStatic7F lbl_8055F080;
+u32 lbl_8055F080 = ARGB(0x7F, 0, 0, 0);
 TrackNode* gArtSetTrackerList;  // the open art sets
 
 extern "C" {

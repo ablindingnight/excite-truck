@@ -633,7 +633,6 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 
 
 #include "game/zoneresults.h"
-#include "game/makeilpos.h"
 #include "game/ease.h"
 
 // Ideal-path walker from the track map unit (0x801352B8..).
@@ -815,14 +814,13 @@ static inline void LoadSound(GameSound*& s, const char* name) {
 
 ModuleTag lbl_8055E1A8;
 
-u32 lbl_8055E1B0 = MakeILPos(0xFFFF, 0);
-u32 lbl_8055E1B4 = MakeILPos(0xFFFF, 0);
+u32 lbl_8055E1B0 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055E1B4 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123s lbl_8042FB28;
-extern const u32 lbl_8055E1B8 = MakeILPos(0x7F00, 0);
+extern const u32 lbl_8055E1B8 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055E1BC;
 ZoneMaster* lbl_8055E1C0;
-static inline u32 DefaultTimerColor() { return 0xFF2A85F0; }
-extern const u32 lbl_8055E1C4 = DefaultTimerColor();
+extern const u32 lbl_8055E1C4 = ARGB(0xFF, 0x2A, 0x85, 0xF0);
 Tune gZoneTuning;
 
 extern "C" {

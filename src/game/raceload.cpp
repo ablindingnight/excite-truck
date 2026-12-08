@@ -34,11 +34,9 @@ void LoadTimerBegin(const char* name, int a, int b, f32 total);
 void LoadTimerProgress(void);
 
 ModuleTag lbl_8055D3A0;
-static inline u32 InitialFFFFWord() { return 0xFFFF0000u; }
-extern const u32 lbl_8055D3A8 = InitialFFFFWord();
+extern const u32 lbl_8055D3A8 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_8034F4C8;
-static inline u32 Initial7FWord() { return 0x7F000000u; }
-extern const u32 lbl_8055D3AC = Initial7FWord();
+extern const u32 lbl_8055D3AC = ARGB(0x7F, 0, 0, 0);
 
 static char gTrackFileName[64];  // track
 char gRaceTrackResource[64];         // track resource

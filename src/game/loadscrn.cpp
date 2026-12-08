@@ -60,7 +60,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 
 ModuleTag lbl_8055F218;
 static MenuItem lbl_80498860;
-UnkStatic7F lbl_8055F220;
+u32 lbl_8055F220 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     LoadScreenState state(FindTrackEvent(track, eve), difficulty);

@@ -178,7 +178,7 @@ public:
 }  // namespace
 
 ModuleTag lbl_8055E9F8;
-UnkStatic7F lbl_8055EA00;
+u32 lbl_8055EA00 = ARGB(0x7F, 0, 0, 0);
 CrashMode* gCrashMode;
 f32 lbl_8055AE30 = 2.0f;
 f32 lbl_8055AE34 = 1.0f;

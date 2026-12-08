@@ -90,7 +90,7 @@ static const int lbl_80563AB8[2] = {20, 20};
 
 ModuleTag lbl_8055F348;
 static MenuItem lbl_80498E38;
-UnkStatic7F lbl_8055F350;
+u32 lbl_8055F350 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" void ShowStatsMenu(void) {
     if (fn_80247624()) {

@@ -30,7 +30,7 @@ extern s32 gScreenHeight;  // screen height
 extern f32 lbl_8055FC88;
 
 ModuleTag lbl_8055F0C8;
-UnkStatic7F lbl_8055F0D0;
+u32 lbl_8055F0D0 = ARGB(0x7F, 0, 0, 0);
 s32 gUiFont;  // font
 u8 lbl_8055F0D8;
 u8 lbl_8055F0D9;

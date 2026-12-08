@@ -2,7 +2,7 @@
 #include "game/common.h"
 
 ModuleTag lbl_8055F458;
-UnkStatic7F lbl_8055F460;
+u32 lbl_8055F460 = ARGB(0x7F, 0, 0, 0);
 
 // The StackAlloc overflow message (bonemgr's inline StackAlloc::Alloc prints it). Retail places it in this unit's
 // .data, between credits and cammgr; ownership by this stripped unit is inferred from that position (unproven).

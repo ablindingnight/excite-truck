@@ -10,7 +10,7 @@ void gxForgetTexture(s32 tex);
 
 s32 gEfxLineTexture = -1;
 ModuleTag lbl_8055F800;
-UnkStaticFFFF lbl_8055F808;
+u32 lbl_8055F808 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern "C" {
 

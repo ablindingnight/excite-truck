@@ -2,7 +2,7 @@
 #include "game/common.h"
 
 ModuleTag lbl_8055E608;
-UnkStatic7F lbl_8055E610;
+u32 lbl_8055E610 = ARGB(0x7F, 0, 0, 0);
 static UnkStatic123 lbl_80435728;
 u8 lbl_8055E614;
 

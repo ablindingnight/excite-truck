@@ -212,7 +212,7 @@ struct StuntSparkEv {
 };
 
 ModuleTag lbl_8055F918;
-UnkStaticFFFF lbl_8055F920;
+u32 lbl_8055F920 = ARGB(0xFF, 0xFF, 0, 0);
 StuntEmitters* gStuntEmittersPtr;
 StuntPart* gStuntParts;
 bool lbl_8055F92C;

@@ -37,7 +37,7 @@ struct TuneItem {
 
 ModuleTag lbl_8055ED30;
 static UnkStatic123 lbl_80488BB8;
-UnkStatic7F lbl_8055ED38;
+u32 lbl_8055ED38 = ARGB(0x7F, 0, 0, 0);
 int gTuneDashItemCount;            // item count
 int gTuneDashSelection;            // selected item
 ILayout* gTuneDashLayout;       // layout

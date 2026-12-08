@@ -187,7 +187,7 @@ extern f32 gPhysicsTime;  // race time
 
 ModuleTag lbl_8055E948;
 static UnkStatic123 lbl_804422D8;
-UnkStatic7F lbl_8055E950;
+u32 lbl_8055E950 = ARGB(0x7F, 0, 0, 0);
 Rumble gRumbleSound;
 ASText gActionText;
 FixedArr<ActionSequence*, 64> gActionSequences;

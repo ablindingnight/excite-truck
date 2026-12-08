@@ -63,7 +63,7 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 
 ModuleTag lbl_8055F8B0;
-UnkStatic7F lbl_8055F8B8;
+u32 lbl_8055F8B8 = ARGB(0x7F, 0, 0, 0);
 s32 gCarTagFont;    // font
 gArtSet* gCarTagGemArt;  // gem art
 TagSlot lbl_804BD5D8[8];

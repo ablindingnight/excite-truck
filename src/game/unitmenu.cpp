@@ -51,7 +51,7 @@ extern char lbl_8055B860[8];
 
 ModuleTag lbl_8055F2A8;
 static MenuItem lbl_804989D0;
-UnkStatic7F lbl_8055F2B0;
+u32 lbl_8055F2B0 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" void ShowUnitsMenu(void) {
     bool kph = false;

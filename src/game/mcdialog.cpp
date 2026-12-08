@@ -35,7 +35,7 @@ extern char lbl_8055B860[8];
 }
 
 ModuleTag lbl_8055F1A0;
-UnkStatic7F lbl_8055F1A8;
+u32 lbl_8055F1A8 = ARGB(0x7F, 0, 0, 0);
 static UnkStatic123 lbl_804987E0;
 u8 lbl_8055F1AC[3];       // which circles are lit
 CardTask* lbl_8055F1B0;   // the task the saving spinner waits on

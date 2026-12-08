@@ -87,7 +87,7 @@ void DismissPopup(void);
 int IdentGetCurrentSlot(void);
 
 ModuleTag lbl_8055E9D0;
-UnkStatic7F lbl_8055E9D8;
+u32 lbl_8055E9D8 = ARGB(0x7F, 0, 0, 0);
 PopupDef gPopupDefs[9];
 FixedArr<PopupDef, 8> gQueuedPopups;  // queued popups
 u32 gPopupsSeen;          // seen bits

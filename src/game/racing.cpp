@@ -15,7 +15,6 @@
 #include "game/carinfo.h"
 #include "game/raceopts.h"
 #include "game/dashhelper.h"
-#include "game/makeilpos.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
 
@@ -110,8 +109,8 @@ struct HudColors {
 };
 
 ModuleTag lbl_8055D520;
-extern const u32 lbl_8055D528 = MakeILPos(0xFFFF, 0);
-extern const u32 lbl_8055D52C = MakeILPos(0x7F00, 0);
+extern const u32 lbl_8055D528 = ARGB(0xFF, 0xFF, 0, 0);
+extern const u32 lbl_8055D52C = ARGB(0x7F, 0, 0, 0);
 extern const HudColors lbl_803577A0 = {
     {
         ARGB(0xDC, 0x00, 0x00, 0x00),

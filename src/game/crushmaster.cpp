@@ -88,7 +88,6 @@ void* operator new(size_t size, const char* tag);
 
 #include "game/configroot.h"
 #include "game/strcopy.h"
-#include "game/makeilpos.h"
 #include "game/mathutil.h"
 
 ConfigRoot* GetRaceEventInfo(void);
@@ -481,10 +480,10 @@ public:
 }
 
 ModuleTag lbl_8055E390;
-extern const u32 lbl_8055E398 = MakeILPos(0xFFFF, 0);
-extern const u32 lbl_8055E39C = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055E398 = ARGB(0xFF, 0xFF, 0, 0);
+extern const u32 lbl_8055E39C = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123s lbl_80430378;
-extern const u32 lbl_8055E3A0 = MakeILPos(0x7F00, 0);
+extern const u32 lbl_8055E3A0 = ARGB(0x7F, 0, 0, 0);
 static CrushTuning gCrushTuningValues;
 BoundSet* gCrushNoGoBounds;
 s32 gCrushWhiteTexture;

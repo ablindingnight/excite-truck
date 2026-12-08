@@ -36,8 +36,8 @@ extern s32 gPhysicsFrame;  // frame counter
 }
 
 ModuleTag lbl_8055EA28;
-UnkStaticFFFF lbl_8055EA30;
-UnkStaticFFFF lbl_8055EA34;
+u32 lbl_8055EA30 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055EA34 = ARGB(0xFF, 0xFF, 0, 0);
 u8 lbl_8055EA38;      // collision active
 SolGroup* gTrackSolGroup;  // track.sol
 SolGroup* lbl_8055EA40;  // game-supplied

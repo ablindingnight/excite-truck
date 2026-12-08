@@ -121,7 +121,7 @@ public:
 
 ModuleTag lbl_8055F378;
 static UnkStatic123 lbl_80498E80;
-UnkStatic7F lbl_8055F380;
+u32 lbl_8055F380 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" UIObjectsImpl* CreateUIObjects(void) { return new ("UIObjects_impl") UIObjectsImpl; }
 

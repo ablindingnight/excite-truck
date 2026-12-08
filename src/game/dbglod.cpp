@@ -19,7 +19,6 @@ void fn_802E4CDC(void);
 }
 
 #include "game/unkstatics16.h"
-#include "game/makeilpos.h"
 
 struct DbgLog {
     char text[0x80];
@@ -40,11 +39,11 @@ const char* gLodWheelName = "";
 bool lbl_8055AEDC = true;
 
 ModuleTag lbl_8055EA70;
-extern const u32 lbl_8055EA78 = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055EA78 = ARGB(0xFF, 0xFF, 0, 0);
 static const u16 lbl_8055EA7C = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055EA7E = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055EA80 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-u32 lbl_8055EA84 = MakeILPos(0x7F00, 0);
+u32 lbl_8055EA84 = ARGB(0x7F, 0, 0, 0);
 const char* lbl_8055EA88;
 bool lbl_8055EA8C;
 bool lbl_8055EA8D;

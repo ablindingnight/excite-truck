@@ -215,7 +215,7 @@ public:
 };
 
 ModuleTag lbl_8055D5A8;
-UnkStatic7F lbl_8055D5B0;
+u32 lbl_8055D5B0 = ARGB(0x7F, 0, 0, 0);
 Vec3Storage gTrackMapCircle[21];
 MapMarker gTrackMapMarkers[16];
 TrackMap lbl_80358508[4];

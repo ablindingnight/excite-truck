@@ -83,7 +83,7 @@ void FadeOutCredits(void);
 
 // The actual startup stores identify a 20-byte sentinel, rather than 24.
 static ModuleTag creditsModuleTag;
-static UnkStatic7F creditsStatic7F;
+static const u32 creditsStatic7F = ARGB(0x7F, 0, 0, 0);
 MenuItem creditsStatic123;
 CreditStateListFields lbl_80498F78;
 CreditsFade* lbl_8055F444;

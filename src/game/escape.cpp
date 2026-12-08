@@ -58,11 +58,9 @@ static const char* lbl_802FC098[] = {
 };
 
 ModuleTag lbl_8055D3F0;
-static inline u32 DefaultPauseFlags() { return 0xFFFF0000u; }
-extern const u32 lbl_8055D3F8 = DefaultPauseFlags();
+extern const u32 lbl_8055D3F8 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_8034F610;
-static inline u32 DefaultPauseLimit() { return 0x7F000000u; }
-extern const u32 lbl_8055D3FC = DefaultPauseLimit();
+extern const u32 lbl_8055D3FC = ARGB(0x7F, 0, 0, 0);
 
 s32 gEscapeMenuItem;                  // selected item
 u8 gEscapeMenuActive;                   // menu still active when left

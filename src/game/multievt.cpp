@@ -101,7 +101,7 @@ extern char* lbl_8055F294;
 ModuleTag lbl_8055F280;
 UnkStatic123s lbl_80498998;
 char gCareerEventTextureName[0x24];
-UnkStatic7F lbl_8055F288;
+u32 lbl_8055F288 = ARGB(0x7F, 0, 0, 0);
 UnlockList* lbl_8055F28C;
 u8 lbl_8055F290;
 u8 lbl_8055F291;

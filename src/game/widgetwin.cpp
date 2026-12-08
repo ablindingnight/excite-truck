@@ -110,11 +110,9 @@ extern u8 lbl_8055F024;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 ModuleTag lbl_8055EF60;
-static inline u32 InitialFFFFWord() { return 0xFFFF0000u; }
-extern const u32 lbl_8055EF68 = InitialFFFFWord();
+extern const u32 lbl_8055EF68 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_804908B0;
-static inline u32 Initial7FWord() { return 0x7F000000u; }
-extern const u32 lbl_8055EF6C = Initial7FWord();
+extern const u32 lbl_8055EF6C = ARGB(0x7F, 0, 0, 0);
 static Window* gOpenWindows[16];
 u8 gWidgetWindowHasResult;   // the active window reported a result
 s32 gWidgetWindowResult;  // that result

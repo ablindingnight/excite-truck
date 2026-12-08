@@ -4,7 +4,7 @@
 #pragma force_active on
 ModuleTag lbl_8055F0F0;
 static UnkStatic123 lbl_804986E0;
-UnkStatic7F lbl_8055F0F8;
+u32 lbl_8055F0F8 = ARGB(0x7F, 0, 0, 0);
 #pragma force_active reset
 
 // Nothing references this object, so the linker would strip it (its sinit is local, so the

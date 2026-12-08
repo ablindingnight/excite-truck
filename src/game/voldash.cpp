@@ -448,7 +448,7 @@ char IsVolumeDashOpen(void) {
 
 ModuleTag lbl_8055EE68;
 UnkStatic123s lbl_80489C70;
-UnkStatic7F lbl_8055EE70;
+u32 lbl_8055EE70 = ARGB(0x7F, 0, 0, 0);
 int gVolumeDashHandle;
 int gVolumeDashSelection;
 void *lbl_8055EE7C;

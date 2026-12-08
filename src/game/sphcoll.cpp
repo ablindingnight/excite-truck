@@ -249,8 +249,8 @@ void* operator new(size_t size, const char* tag);
 void operator delete(void* p);
 
 ModuleTag lbl_8055E590;
-UnkStaticFFFF lbl_8055E598;
-UnkStaticFFFF lbl_8055E59C;
+u32 lbl_8055E598 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055E59C = ARGB(0xFF, 0xFF, 0, 0);
 u8* gTrackCollisionMesh;  // track collision mesh
 u8 lbl_8055E5A4;        // warned: ring vs box
 u8 lbl_8055E5A5;        // warned: ring vs ragdoll
@@ -2199,7 +2199,7 @@ void SphereShape::vf38(RVec3* lo, RVec3* hi) const {
 void SphereShape::vf4C(void) {
     f32 r = this->radius;
     r = r > 0.2f ? r : 0.2f;
-    DrawDebugSphere((u8*)&this->f34, r, lbl_8055E598.value);
+    DrawDebugSphere((u8*)&this->f34, r, lbl_8055E598);
 }
 
 void DebugPrint(const char* fmt, ...);
@@ -3317,7 +3317,7 @@ f32 SphereGroup::Radius(void) {
     return this->f178; }
 
 void RagdollShape::vf4C(void) {
-    DrawDebugSphere((u8*)&this->frame->pos, this->radius, lbl_8055E598.value); }
+    DrawDebugSphere((u8*)&this->frame->pos, this->radius, lbl_8055E598); }
 
 RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
     if (swap) {
@@ -3390,7 +3390,7 @@ void RingVol::vf38(RVec3* lo, RVec3* hi) const {
 }
 
 void RingVol::vf4C(void) {
-    DrawDebugSphere((u8*)&this->frame->pos, this->inner + this->ring, lbl_8055E598.value); }
+    DrawDebugSphere((u8*)&this->frame->pos, this->inner + this->ring, lbl_8055E598); }
 
 PolyShape::PolyShape(const RMtx* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2) : CollShape(a, (CollVolume*)0, 'POLY', f1, f2) {
     u8* p = (u8*)this;
@@ -3554,7 +3554,7 @@ void PolyShape::vf10(u8* p) {
 void PolyShape::vf4C(void) {
     u8* p = (u8*)this;
     const f32* d = (const f32*)this->planes;
-    u32 color = lbl_8055E598.value;
+    u32 color = lbl_8055E598;
     RVec3 o = this->frame->pos;
     RVec3 v;
     RVec3 w;

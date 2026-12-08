@@ -106,7 +106,7 @@ void PlayUISound(int sound);
 
 ModuleTag lbl_8055EFA0;
 static UnkStatic123 lbl_80490908;
-UnkStatic7F lbl_8055EFA8;
+u32 lbl_8055EFA8 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055EFAC;  // keys muted
 
 static inline BOOL Visible(const Widget* w) {

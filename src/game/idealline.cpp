@@ -8,7 +8,6 @@
 #include "game/idealline.h"
 #include "game/mathutil.h"
 #include "game/units.h"
-#include "game/makeilpos.h"
 
 extern "C" {
 double sqrt(double x);
@@ -604,5 +603,5 @@ void fn_80136768(void) { fn_801569FC(); }
 }  // extern "C"
 
 
-extern const u32 lbl_8055E0C0 = MakeILPos(0xFFFF, 0);
-u32 lbl_8055E0C4 = MakeILPos(0x7F00, 0);
+extern const u32 lbl_8055E0C0 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055E0C4 = ARGB(0x7F, 0, 0, 0);

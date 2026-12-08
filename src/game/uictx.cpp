@@ -31,7 +31,7 @@ struct UIContextTracker {
 };
 
 ModuleTag lbl_8055EFE8;
-UnkStatic7F lbl_8055EFF0;
+u32 lbl_8055EFF0 = ARGB(0x7F, 0, 0, 0);
 int gUIContextNodePoolUsers;             // cnode pool users
 Pool* gUIContextNodePool;        // cnode pool
 int gUIContextPoolUsers;             // UIContext pool users

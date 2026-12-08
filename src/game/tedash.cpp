@@ -194,9 +194,9 @@ inline f32 Cooldown::Now(void) { return (f32)GetMilliseconds() / 1000.0f; }
 
 
 ModuleTag lbl_8055F9F0;
-UnkStaticFFFF lbl_8055F9F8;
+u32 lbl_8055F9F8 = ARGB(0xFF, 0xFF, 0, 0);
 UnkStatic123s lbl_804BE7B8;
-UnkStatic7F lbl_8055F9FC;
+u32 lbl_8055F9FC = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055FA00;
 extern "C" const f32 lbl_80564C88;
 Cooldown lbl_8055FA08(lbl_80564C88);  // layer list

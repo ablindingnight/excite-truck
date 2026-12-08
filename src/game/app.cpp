@@ -139,11 +139,11 @@ struct GameTime {
 };
 
 ModuleTag lbl_8055D320;
-UnkStaticFFFF lbl_8055D328;
+u32 lbl_8055D328 = ARGB(0xFF, 0xFF, 0, 0);
 int lbl_80558900 = 2;
 const char* lbl_8055890C = "winky";
 UnkStatic123 lbl_8034EC40;
-UnkStatic7F lbl_8055D32C;
+u32 lbl_8055D32C = ARGB(0x7F, 0, 0, 0);
 char gDirectToTrackName[0x20];
 
 // Plays the logos, then one of the attract movies picked from the clock.

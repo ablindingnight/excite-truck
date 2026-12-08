@@ -57,8 +57,8 @@ CarLap* GetCarInfo(int car);
 }
 
 ModuleTag lbl_8055F8E0;
-UnkStaticFFFF lbl_8055F8E8;
-UnkStaticFFFF lbl_8055F8EC;
+u32 lbl_8055F8E8 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055F8EC = ARGB(0xFF, 0xFF, 0, 0);
 u8 lbl_8055F8F0;  // on
 u8 lbl_8055F8F1;  // free laps
 ZV2 lbl_8055F8F8;  // line position

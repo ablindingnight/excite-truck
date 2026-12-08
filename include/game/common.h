@@ -4,6 +4,7 @@
 // an 8-byte object whose inline constructor links it into a global list, which
 // suggests a header-level static; the real names are unknown.
 #include <types.h>
+#include "game/argb.h"
 #include "game/valvec3.h"
 
 class ModuleTag;
@@ -18,18 +19,6 @@ public:
 };
 
 // Static objects some units define next to their tag, built by inline constructors.
-class UnkStaticFFFF {
-public:
-    UnkStaticFFFF(void) { value = 0xFFFF0000; }
-    u32 value;
-};
-
-class UnkStatic7F {
-public:
-    UnkStatic7F(void) { value = 0x7F000000; }
-    u32 value;
-};
-
 // Static object built by an inline constructor storing (0, 123, 0, 0, 0).
 class UnkStatic123 {
 public:

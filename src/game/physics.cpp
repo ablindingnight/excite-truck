@@ -99,7 +99,7 @@ public:
 };
 
 ModuleTag lbl_8055E3B0;
-UnkStaticFFFF lbl_8055E3B8;
+u32 lbl_8055E3B8 = ARGB(0xFF, 0xFF, 0, 0);
 u8 lbl_8055E3BC;  // active
 u8 gPhysicsPaused;
 s32 gPhysicsPauseRequest;

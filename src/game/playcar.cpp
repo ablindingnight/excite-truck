@@ -142,8 +142,8 @@ HybridDriver* lbl_804349A0[4];
 u8* gReplayPacketBuffers[4];
 
 ModuleTag lbl_8055E508;
-UnkStaticFFFF lbl_8055E510;
-UnkStaticFFFF lbl_8055E514;
+u32 lbl_8055E510 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055E514 = ARGB(0xFF, 0xFF, 0, 0);
 s32 lbl_8055E518;
 f32 lbl_8055E51C;
 u8 lbl_8055E520;

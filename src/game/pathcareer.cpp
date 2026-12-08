@@ -10,7 +10,7 @@
 ModuleTag lbl_8055F660;
 UnkStatic123s lbl_804B2FC0;
 static CareerSave gCareerSaves[4];
-UnkStatic7F lbl_8055F668;
+u32 lbl_8055F668 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055F66C;  // running
 s32 gCareerPassingGrade = -1;
 

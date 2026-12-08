@@ -202,8 +202,8 @@ f32 lbl_8055A488 = 100000.0f;
 f32 lbl_8055A48C = -100000.0f;
 
 ModuleTag lbl_8055E530;
-UnkStaticFFFF lbl_8055E538;
-UnkStaticFFFF lbl_8055E53C;
+u32 lbl_8055E538 = ARGB(0xFF, 0xFF, 0, 0);
+u32 lbl_8055E53C = ARGB(0xFF, 0xFF, 0, 0);
 s32 lbl_8055E540;  // race kind
 f32 lbl_8055E544;
 f32 gAiPassHysteresisMin;

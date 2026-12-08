@@ -68,9 +68,9 @@ extern f32 gPhysicsTime;  // race clock
 f32 gJumpCamEffectsVolume = 1.0f;  // effects volume
 
 ModuleTag lbl_8055F4B8;
-UnkStaticFFFF lbl_8055F4C0;
+u32 lbl_8055F4C0 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_8049A010;
-UnkStatic7F lbl_8055F4C4;
+u32 lbl_8055F4C4 = ARGB(0x7F, 0, 0, 0);
 s32 gJumpCamPointCount;       // jump count
 GameSound* gJumpCamWhooshSound;   // whoosh
 GameSound* gJumpCamHeartSound;   // heartbeat

@@ -43,14 +43,13 @@ int lbl_8055BE0C = -1;  // the column remembered when moving between rows
 int lbl_8055BE10 = -1;  // the column it was moved to
 
 #include "game/namechooser.h"
-#include "game/makeilpos.h"
 #include "game/strcat.h"
 
 ModuleTag lbl_8055F208;
 
 static UnkStatic123 lbl_80498848;
-extern const u32 lbl_8055F210 = MakeILPos(0x7F00, 0);
-extern const u32 lbl_8055F214 = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055F210 = ARGB(0x7F, 0, 0, 0);
+extern const u32 lbl_8055F214 = ARGB(0xFF, 0xFF, 0, 0);
 
 
 

@@ -23,7 +23,7 @@ s32 lbl_8055C390 = -1;
 
 ModuleTag lbl_8055F3A8;
 UnkStatic123s lbl_80498EB8;
-UnkStatic7F lbl_8055F3B0;
+u32 lbl_8055F3B0 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

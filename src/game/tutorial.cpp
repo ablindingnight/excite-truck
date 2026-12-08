@@ -128,7 +128,7 @@ s32 lbl_8055A0BC = -1;
 s32 lbl_8055A0C0 = -1;
 
 ModuleTag lbl_8055E2D0;
-UnkStatic7F lbl_8055E2D8;
+u32 lbl_8055E2D8 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055E2DC;     // passed a new level
 u8 lbl_8055E2DD;     // skip requested
 ILayout* gChallengeListLayout;  // challist.val

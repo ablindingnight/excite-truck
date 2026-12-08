@@ -31,7 +31,7 @@ struct RivalRace {
 
 ModuleTag lbl_8055F628;
 static UnkStatic123 lbl_804A21E8;
-UnkStatic7F lbl_8055F630;
+u32 lbl_8055F630 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_804A2200[0x580];
 RegTable lbl_804A278C;
 RegTable lbl_804A27CC;

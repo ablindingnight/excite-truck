@@ -39,7 +39,7 @@ void EventUnInstallHandler(EventHandler h);
 s32 gFencePoleTexture = -2;  // fence texture
 
 ModuleTag lbl_8055F828;
-UnkStaticFFFF lbl_8055F830;
+u32 lbl_8055F830 = ARGB(0xFF, 0xFF, 0, 0);
 Fence* gChainLinkFences;
 
 extern "C" {

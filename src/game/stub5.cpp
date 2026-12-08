@@ -2,7 +2,7 @@
 #include "game/common.h"
 
 ModuleTag lbl_8055E338;
-UnkStaticFFFF lbl_8055E340;
+u32 lbl_8055E340 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern "C" {
 

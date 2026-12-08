@@ -112,7 +112,7 @@ public:
 };
 
 ModuleTag lbl_8055E7C0;
-UnkStaticFFFF lbl_8055E7C8;
+u32 lbl_8055E7C8 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -638,7 +638,7 @@ void DrawPSysSticks(PSys* s, const RMtx* m) {
     int n = s->nStick;
     int i = 0;
     if (n > 0) {
-        col = lbl_8055E7C8.value;
+        col = lbl_8055E7C8;
         for (; i < n; i++) {
             PStick* st = &s->sticks[i];
             int ia = st->a;

@@ -175,7 +175,7 @@ extern f32 gPhysicsTime;  // race clock
 // Copies at most n - 1 characters and always terminates.
 
 ModuleTag lbl_8055F930;
-UnkStatic7F lbl_8055F938;
+u32 lbl_8055F938 = ARGB(0x7F, 0, 0, 0);
 s32 gArtAnimCount;  // cached animation count
 s32 gArtTimingSelection;  // debug selection
 u32 gArtTimingStart;  // debug start time

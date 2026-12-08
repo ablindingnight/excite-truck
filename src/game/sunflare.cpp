@@ -68,7 +68,7 @@ extern s32 gScreenWidth;  // screen width
 }
 
 ModuleTag lbl_8055F750;
-UnkStaticFFFF lbl_8055F758;
+u32 lbl_8055F758 = ARGB(0xFF, 0xFF, 0, 0);
 static u8 gSunFlareEnabled;
 u8 lbl_8055C920 = 1;
 FlareSet gSunFlareSet;

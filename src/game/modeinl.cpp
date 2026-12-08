@@ -13,11 +13,9 @@
 #include "game/mathutil.h"
 
 ModuleTag lbl_8055E1D0;
-static inline u32 InitialFFFFWord() { return 0xFFFF0000u; }
-extern const u32 lbl_8055E1D8 = InitialFFFFWord();
+extern const u32 lbl_8055E1D8 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_8042FB88;
-static inline u32 Initial7FWord() { return 0x7F000000u; }
-extern const u32 lbl_8055E1DC = Initial7FWord();
+extern const u32 lbl_8055E1DC = ARGB(0x7F, 0, 0, 0);
 
 // These shared helpers keep retail weak binding through DECL_WEAK.
 // Their original inline/header declaration context remains unproven.

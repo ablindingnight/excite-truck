@@ -6,6 +6,7 @@
 // (aids audit 2, 2026-11-16: each unit converted only where it is code-identical on every function).
 // Helper names unproven.
 #include "types.h"
+#include "game/argb.h"
 
 // a + t * (b - a)
 inline f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
@@ -34,8 +35,5 @@ inline f32 LerpRange(f32 lo, f32 hi, f32 a, f32 b, f32 x) { return Lerp(a, b, Ma
 // |x| through the double fabs, narrowed to float
 inline f32 FAbs(f32 x) { return (f32)__fabs(x); }
 inline double AbsD(double x) { return __fabs(x); }
-
-// 0xAARRGGBB
-inline u32 ARGB(u8 a, u8 r, u8 g, u8 b) { return a << 24 | r << 16 | g << 8 | b; }
 
 #endif

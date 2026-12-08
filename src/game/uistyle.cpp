@@ -82,7 +82,7 @@ void CalculateScreenPosition(f32*,f32*,int,int);
 
 extern ModuleTag lbl_8055EFC0;
 extern UnkStatic123s lbl_80490950;
-extern UnkStatic7F lbl_8055EFC8;
+extern u32 lbl_8055EFC8;
 
 
 
@@ -815,7 +815,7 @@ ModuleTag lbl_8055EFC0;
 UnkStatic123s lbl_80490950;
 UIStyleRecordFields gUIStyles[256];
 UIStyleRecordFields gDefaultUIStyle;
-UnkStatic7F lbl_8055EFC8;
+u32 lbl_8055EFC8 = ARGB(0x7F, 0, 0, 0);
 
 
 

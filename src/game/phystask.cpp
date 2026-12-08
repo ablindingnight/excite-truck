@@ -299,7 +299,7 @@ public:
 };
 
 ModuleTag lbl_8055E408;
-UnkStaticFFFF lbl_8055E410;
+u32 lbl_8055E410 = ARGB(0xFF, 0xFF, 0, 0);
 IdealFollower* gUtilCenterLine;
 s32 lbl_8055E418[2];
 s32 lbl_8055E420[2];

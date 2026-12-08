@@ -361,7 +361,7 @@ public:
 
 
 ModuleTag lbl_8055EBF8;
-UnkStaticFFFF lbl_8055EC00;
+u32 lbl_8055EC00 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 lbl_8055EC04 = DegToRad(45.0f);  // lowest sun elevation
 
 void Mat3RotY(Mat3* m, f32 a);

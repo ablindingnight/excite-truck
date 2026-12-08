@@ -9,8 +9,7 @@ static UnkStatic123 lbl_804A16D0;
 static const u16 lbl_8055F5D8 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055F5DA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055F5DC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-static inline u32 Default7FValue(void) { return 0x7F000000u; }
-const u32 lbl_8055F5E0 = Default7FValue();
+const u32 lbl_8055F5E0 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

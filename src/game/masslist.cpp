@@ -101,7 +101,7 @@ struct CxEntry {
 };
 
 ModuleTag lbl_8055E780;
-UnkStaticFFFF lbl_8055E788;
+u32 lbl_8055E788 = ARGB(0xFF, 0xFF, 0, 0);
 s32 lbl_8055E78C;
 s32 gMassListCarCount;           // cars
 MassSet* gMassLists;      // per car

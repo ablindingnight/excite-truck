@@ -278,7 +278,7 @@ char lbl_8055BABC[4] = "";
 char lbl_8055BAC0[8] = "";
 #pragma explicit_zero_data reset
 s32 lbl_8055BAC8 = -1;
-UnkStatic7F lbl_8055F108;
+u32 lbl_8055F108 = ARGB(0x7F, 0, 0, 0);
 EraseButton* gEraseButton;
 
 // The music/sound/icon caption widgets share this base.

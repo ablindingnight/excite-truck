@@ -161,7 +161,7 @@ static inline f32 QuarterPi(void) { return 0.7853982f; }
 
 
 ModuleTag lbl_8055F960;
-UnkStaticFFFF lbl_8055F968;
+u32 lbl_8055F968 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 lbl_8055F96C = QuarterPi();
 GroundSet* lbl_8055F970;   // active ground set
 u32 gGroundMaterial;          // terrain

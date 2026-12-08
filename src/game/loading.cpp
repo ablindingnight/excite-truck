@@ -148,7 +148,7 @@ s32 gLoadingBarBackBottomTexture = NO_TEXTURE;  // bar1bkbot.tex
 const char* lbl_80558D8C = "---";
 
 ModuleTag lbl_8055D620;
-UnkStatic7F lbl_8055D628;
+u32 lbl_8055D628 = ARGB(0x7F, 0, 0, 0);
 TipCam gTipCams[MAX_TIP_CAMS];
 RaceGoals gLoadingRaceGoals;
 s32 gLoadingState;  // 1 while loading, 2 when done

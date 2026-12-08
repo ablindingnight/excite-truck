@@ -276,12 +276,7 @@ extern f32 __float_epsilon[];
 
 ModuleTag lbl_8055EC88;
 
-struct DroneColor {
-    DroneColor(void) { rgba = 0xFFFF0000; }
-    u32 rgba;
-};
-
-static DroneColor lbl_8055EC90;
+static const u32 lbl_8055EC90 = ARGB(0xFF, 0xFF, 0, 0);
 template <> LinearPools* LinearPools::sInst = 0;
 template <> HermitePools* HermitePools::sInst = 0;
 

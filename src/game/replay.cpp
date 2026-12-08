@@ -169,7 +169,7 @@ struct ReplayClock {
 
 ModuleTag lbl_8055D360;
 static ReplayStatic lbl_8034F3B0;
-UnkStatic7F lbl_8055D368;
+u32 lbl_8055D368 = ARGB(0x7F, 0, 0, 0);
 // The action list lives in a wrapper object; its implicit dtor is the one registered.
 struct ActionList {
     FixedArray<s32, 28> list;

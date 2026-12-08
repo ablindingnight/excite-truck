@@ -88,7 +88,7 @@ public:
 };
 
 static UnkStatic123s lbl_804B2FF8;            // this unit's end-of-menu tag
-UnkStatic7F lbl_8055F678;
+u32 lbl_8055F678 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055F67C;
 UIObjects* gEventPathObjects;
 bool lbl_8055F684;

@@ -604,4 +604,4 @@ VoiceSoundMixer* lbl_8055EE04;
 s32 gSoundSampleCount;
 int gVoiceSoundPoolUsers;
 Pool* gVoiceSoundPool;
-UnkStatic7F lbl_8055EE14;
+u32 lbl_8055EE14 = ARGB(0x7F, 0, 0, 0);

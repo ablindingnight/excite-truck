@@ -90,7 +90,7 @@ public:
 };
 
 ModuleTag lbl_8055E380;
-UnkStaticFFFF lbl_8055E388;
+u32 lbl_8055E388 = ARGB(0xFF, 0xFF, 0, 0);
 
 inline TechDemoMaster::TechDemoMaster(void) { AddPhysicsListener(this); }
 

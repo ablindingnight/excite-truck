@@ -108,7 +108,7 @@ void* operator new[](unsigned long n, const char* tag);
 
 ModuleTag lbl_8055F2D8;
 static UnkStatic123 lbl_80498C30;
-UnkStatic7F lbl_8055F2E0;
+u32 lbl_8055F2E0 = ARGB(0x7F, 0, 0, 0);
 extern s32 gCarIconsRefCount;
 static GarageFlags lbl_80498C48;
 static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)

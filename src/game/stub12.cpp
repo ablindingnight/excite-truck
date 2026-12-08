@@ -8,7 +8,7 @@
 LightSet::LightSet(void) {}
 
 ModuleTag lbl_8055F770;
-UnkStatic7F lbl_8055F778;
+u32 lbl_8055F778 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

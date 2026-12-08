@@ -144,7 +144,7 @@ public:
 
 ModuleTag lbl_8055D5E8;
 static UnkStatic123 lbl_80358668;
-UnkStatic7F lbl_8055D5F0;
+u32 lbl_8055D5F0 = ARGB(0x7F, 0, 0, 0);
 
 ILayout* gOverlayBetaLayout;
 ILayout* gOverlayBetaLayout2Player;

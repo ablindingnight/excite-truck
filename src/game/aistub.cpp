@@ -3,11 +3,9 @@
 #include "game/common.h"
 
 ModuleTag lbl_8055E140;
-static inline u32 DefaultAiFlags(void) { return 0xFFFF0000u; }
-extern const u32 lbl_8055E148 = DefaultAiFlags();
+extern const u32 lbl_8055E148 = ARGB(0xFF, 0xFF, 0, 0);
 static UnkStatic123 lbl_8042F840;
-static inline u32 DefaultAiLimit(void) { return 0x7F000000u; }
-extern const u32 lbl_8055E14C = DefaultAiLimit();
+extern const u32 lbl_8055E14C = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

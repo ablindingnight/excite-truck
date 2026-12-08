@@ -74,7 +74,7 @@ extern char lbl_8055B860[8];
 
 ModuleTag lbl_8055F428;
 static MenuItem lbl_80498F40;
-UnkStatic7F lbl_8055F430;
+u32 lbl_8055F430 = ARGB(0x7F, 0, 0, 0);
 int gControllerRow;      // the selected row
 int gLastControllerRow = 4;  // the last row
 

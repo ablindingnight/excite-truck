@@ -99,7 +99,7 @@ struct Vec3C {
 };
 
 ModuleTag lbl_8055E7B0;
-UnkStaticFFFF lbl_8055E7B8;
+u32 lbl_8055E7B8 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gPanelVolCount;  // bodies in the pool
 PanelVol* gPanelVols[16];
 

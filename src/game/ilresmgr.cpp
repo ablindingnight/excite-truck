@@ -15,7 +15,7 @@
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
 ModuleTag lbl_8055E270;
-UnkStaticFFFF lbl_8055E278;
+u32 lbl_8055E278 = ARGB(0xFF, 0xFF, 0, 0);
 
 struct IdealLineRes;
 struct Region;

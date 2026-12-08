@@ -25,7 +25,7 @@ struct Schedule {
 const Schedule lbl_802F9490 = {{8000000, 5000000, 2000000, 1000000, 500000}};
 
 ModuleTag lbl_8055E2B0;
-UnkStaticFFFF lbl_8055E2B8;
+u32 lbl_8055E2B8 = ARGB(0xFF, 0xFF, 0, 0);
 Grades* gGradeSchedule;
 Schedule gGradeScores;
 

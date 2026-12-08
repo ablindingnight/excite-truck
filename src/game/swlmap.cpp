@@ -25,8 +25,7 @@ void gxForgetTexture(s32 tex);
 const f32 lbl_80564EB0 = 2;
 
 ModuleTag lbl_8055FB60;
-static inline u32 DefaultMapFlags(void) { return 0xFFFF0000u; }
-const u32 lbl_8055FB68 = DefaultMapFlags();
+const u32 lbl_8055FB68 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gSwlMapTarget;  // render target
 s32 gSwlMapTexture;  // loaded texture
 // Computed at startup: MWCC does not fold a whole-number f32 constant.
