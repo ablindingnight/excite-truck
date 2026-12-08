@@ -12,10 +12,8 @@
 #include "game/v2.h"
 #include "game/vec3_init.h"
 #include "game/math_types.h"
-// Shadow grid scale (name unproven): a named constant with external linkage defined before any code, retail's first
-// .sdata2 entry. BinShadows takes it by const reference, so its value is not folded into the divisions there.
-extern const f32 lbl_80564CB0;
-const f32 lbl_80564CB0 = 2.0f;
+// Shadow grid scale (name unproven). A whole number, so MWCC keeps the load.
+const f32 lbl_80564CB0 = 2;
 
 
 extern "C" {
@@ -542,16 +540,16 @@ int fn_802B9100(FanCell* c) { return 0; }
 inline f32 Ceil(f32 x);
 inline s16 LowBit(s16 v);
 
-static inline void BinShadows(Grid& g, TexEntry* te, const f32& s) {
-    f32 h = g.size * s;
+static inline void BinShadows(Grid& g, TexEntry* te) {
+    f32 h = g.size * lbl_80564CB0;
     f32 step = 2.0f * h;
     for (Item* it = te->head; it; it = it->next) {
         Vec2 lo, hi;
         it->AsShadow()->GetBounds(&lo, &hi);
-        int x0 = (h + step * Floor(lo.x / step)) / s;
-        int y0 = (h + step * Floor(lo.y / step)) / s;
-        int x1 = (step * Ceil(hi.x / step) - h) / s;
-        int y1 = (step * Ceil(hi.y / step) - h) / s;
+        int x0 = (h + step * Floor(lo.x / step)) / lbl_80564CB0;
+        int y0 = (h + step * Floor(lo.y / step)) / lbl_80564CB0;
+        int x1 = (step * Ceil(hi.x / step) - h) / lbl_80564CB0;
+        int y1 = (step * Ceil(hi.y / step) - h) / lbl_80564CB0;
         for (s16 x = x0; x <= (s16)x1; x += g.size * 2) {
             for (s16 y = y0; y <= (s16)y1; y += g.size * 2) {
                 g.Add(it, x, y);
@@ -561,7 +559,7 @@ static inline void BinShadows(Grid& g, TexEntry* te, const f32& s) {
 }
 
 // One level above BinShadows: its locals are created after the coarse-grid pass's (fn_802B9108 registers).
-static inline void BinTex(Grid& g, TexEntry* te) { BinShadows(g, te, lbl_80564CB0); }  // name unproven
+static inline void BinTex(Grid& g, TexEntry* te) { BinShadows(g, te); }  // name unproven
 
 /* Helper name unproven: the coarse-grid pass over the neighbour cells; the boundary is needed (in place -1.00) */
 static inline void FillCoarseGrid(s16 sz, Grid& g) {
