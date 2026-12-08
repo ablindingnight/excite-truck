@@ -300,11 +300,11 @@ void DrawSoundMenu(void) {
                 unsigned long rightColor = 0xFFFFFFFF;
                 if (!canDec) {
                     t = Ramp(now, lbl_8055EE98, 0.0f, 0.2f);
-                    leftColor = ((unsigned long)(int)AddScaledF(255.0f, -255.0f, t) << 24) | 0x00FFFFFF;
+                    leftColor = ((unsigned long)(int)Lerp(255.0f, 0.0f, t) << 24) | 0x00FFFFFF;
                 }
                 if (!canInc) {
                     t = Ramp(now, lbl_8055EE9C, 0.0f, 0.2f);
-                    rightColor = ((unsigned long)(int)AddScaledF(255.0f, -255.0f, t) << 24) | 0x00FFFFFF;
+                    rightColor = ((unsigned long)(int)Lerp(255.0f, 0.0f, t) << 24) | 0x00FFFFFF;
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_left_arrow", textName);
                 arrow = ((SoundMenuLayout *)gSoundMenuLayout)->FindPane(arrowName);
@@ -313,7 +313,7 @@ void DrawSoundMenu(void) {
                     a = *arrow;
                     t = Ramp(now, lbl_8055EE98, 0.4f, -0.4f);
                     a.color = leftColor;
-                    a.pos.v[0] = a.pos.v[0] - AddScaledF(0.0f, 10.0f, t);
+                    a.pos.v[0] = a.pos.v[0] - Lerp(0.0f, 10.0f, t);
                     DrawLayoutArtPart(gSoundMenuLayout, &a, "left_arrow_art", 1);
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_right_arrow", textName);
@@ -323,7 +323,7 @@ void DrawSoundMenu(void) {
                     a = *arrow;
                     t = Ramp(now, lbl_8055EE9C, 0.4f, -0.4f);
                     a.color = rightColor;
-                    a.pos.v[0] += AddScaledF(0.0f, 10.0f, t);
+                    a.pos.v[0] += Lerp(0.0f, 10.0f, t);
                     DrawLayoutArtPart(gSoundMenuLayout, &a, "right_arrow_art", 1);
                 }
             }

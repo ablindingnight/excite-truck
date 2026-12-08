@@ -1473,9 +1473,9 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         case 0x1E:
         {
             f32 t = 0.0f;
-            f32 speed = AddScaledF(4.0f, -3.0f, t);
-            f32 height = AddScaledF(300.0f, -295.0f, t);
-            f32 radius = AddScaledF(20.0f, -15.0f, t);
+            f32 speed = Lerp(4.0f, 1.0f, t);
+            f32 height = Lerp(300.0f, 5.0f, t);
+            f32 radius = Lerp(20.0f, 5.0f, t);
             OrbitCameraAroundCar(c, radius, height, speed);
             break;
         }

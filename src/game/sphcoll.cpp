@@ -2471,7 +2471,7 @@ void BoxSphereShape::vf14(void) {
                     f.y = vt.y * c;
                     f.z = vt.z * c;
                     f32 g = -30.0f * LoadF(&rb->mass);
-                    f.x = AddScaledF(f.x, g, acc[0]);
+                    f.x = f.x + acc[0] * g;
                     f.y = f.y + acc[1] * g;
                     f.z = f.z + acc[2] * g;
                     f32 fm = PSVECMag(&f);
