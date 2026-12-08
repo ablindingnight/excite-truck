@@ -3,6 +3,7 @@
 // eight 16K buffers, played on a model's bone set by blending each bone between its last two keys.
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/clamp01.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
 
@@ -128,13 +129,12 @@ void fn_801E69EC(void) {
 }
 
 AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags) {
-    AnimInst* a;
     s32 model = fn_802C6FC0(name, flags, 0);
     void* skel = fn_801E592C(model);
     if (!skel) {
         fn_802E317C("anim: %s has no bone set", name);
     }
-    a = new ("mranm") AnimInst;
+    AnimInst* a = new ("mranm") AnimInst;
     memset(a, 0, sizeof(AnimInst));
     a->numBones = GetBoneCount(skel);
     a->skel = skel;
@@ -297,13 +297,13 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
                     u32 px = (u32)(v >> 16) & 0xFFFF;
                     c = AMIN(1.0f, Dequant(px, 0.0f, 65535.0f));
                     c = c > 0.0f ? c : 0.0f;
-                    k.q.x = 20.0f * (AddScaledF(-1.0f, 2.0f, c));
+                    k.q.x = 20.0f * AddScaledF(-1.0f, 2.0f, c);
                     c = AMIN(1.0f, Dequant(py, 0.0f, 65535.0f));
                     c = c > 0.0f ? c : 0.0f;
-                    k.q.y = 20.0f * (AddScaledF(-1.0f, 2.0f, c));
+                    k.q.y = 20.0f * AddScaledF(-1.0f, 2.0f, c);
                     c = AMIN(1.0f, Dequant(pz, 0.0f, 65535.0f));
                     c = c > 0.0f ? c : 0.0f;
-                    k.q.z = 20.0f * (AddScaledF(-1.0f, 2.0f, c));
+                    k.q.z = 20.0f * AddScaledF(-1.0f, 2.0f, c);
                 }
                 a->cur = k;
                 a->lastFrame = a->frame;
@@ -318,7 +318,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
             b->q1 = k.q;
             f32 t1 = b->t1;
             b->t0 = t1;
-            b->t1 = k.t + (t1 > 0.0f ? t1 : 0.0f);
+            b->t1 = k.t + MaxF(t1, 0.0f);
             a->frame++;
         }
         a->time = time + dt;
@@ -330,13 +330,10 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
         BoneKey* b = &a->bones[i];
         f32 t0 = b->t0;
         f32 t1 = b->t1;
-        t0 = t0 < t1 - 0.001f ? t0 : t1 - 0.001f;
+        t0 = MinF(t0, t1 - 0.001f);
         f32 d = t1 - t0;
         f32 u = (time - t0) / d;
-        if (1.0f < u) {
-            u = 1.0f;
-        }
-        u = u > 0.0f ? u : 0.0f;
+        u = Clamp01(u);
         if (i > 0) {
             f32 s = 1.0f - u;
             a->pose[i].x = b->q0.x * s + b->q1.x * u;
@@ -370,11 +367,7 @@ void fn_801E75C8(AnimInst* a, const ValMatrix* m) {
 int fn_801E7650(AnimInst* a) {
     AnimRes* r = a->res;
     if (r) {
-        int done = 0;
-        if (a->frame >= r->numFrames && a->time >= r->duration) {
-            done = 1;
-        }
-        return done;
+        return a->frame >= r->numFrames && a->time >= r->duration;
     }
     return 0;
 }
