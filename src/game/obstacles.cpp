@@ -412,10 +412,10 @@ void Obstacle::Init(BodyDesc* d) {
     this->u234 = 0;
     this->u238 = 0.0f;
     InitializeObstacleData((u8*)this);
-    *(ObRot*)((u8*)&mtx) = q->rot;
-    *(ObPos*)((u8*)(u8*)&this->mtx.pos) = q->pos;
+    *(ObRot*)&mtx = q->rot;
+    *(ObPos*)&mtx.pos = q->pos;
     CollVolume::Transform();
-    *(RVec3*)((u8*)(u8*)&this->offset) = RVec3(0.0f, 0.0f, 0.0f);
+    offset = RVec3(0.0f, 0.0f, 0.0f);
     CollVolume::vf20();
     shape = 0;
     corners = 1;
@@ -991,7 +991,7 @@ FencePole::~FencePole(void) {
 void FencePole::Init(BodyDesc* d) {
     this->prev = 0;
     u240 = 0;
-    ((Obstacle*)((u8*)this))->Obstacle::Init(d);
+    Obstacle::Init(d);
     s32 idx = index;
     anchor[1] = ((ObDesc*)d)->b;
     anchor[0] = 0.0f;
@@ -1129,8 +1129,7 @@ void FencePole::Reset(void) {
 }
 
 void FencePole::Update(void) {
-    u8* p = (u8*)this;
-    ((Obstacle*)p)->Obstacle::Update();
+    Obstacle::Update();
     if (asleep) {
         vel.x = 0.0f;
         vel.y = 0.0f;
@@ -1199,13 +1198,13 @@ void FencePole::vf28(u8* buf) {
         a.y += mtx.pos.y;
         a.z += mtx.pos.z;
         const ValVec3* anchor;
-        u8* o = ((u8*)prev);
+        FencePole* o = prev;
         ValVec3 b;
-        anchor = (const ValVec3*)((FencePole*)o)->anchor;
-        ObRotate(&b, (const f32*)&((FencePole*)o)->mtx, anchor);
-        b.x += ((FencePole*)o)->mtx.pos.x;
-        b.y += ((FencePole*)o)->mtx.pos.y;
-        b.z += ((FencePole*)o)->mtx.pos.z;
+        anchor = (const ValVec3*)o->anchor;
+        ObRotate(&b, (const f32*)&o->mtx, anchor);
+        b.x += o->mtx.pos.x;
+        b.y += o->mtx.pos.y;
+        b.z += o->mtx.pos.z;
     }
 }
 
@@ -1267,28 +1266,28 @@ void SampleFenceRopePoints(void) {
     }
 }
 
-void fn_801AD0E0(u8* p, const f32* a, s32 id, const f32* b, f32 x, f32 y) {
+void fn_801AD0E0(Hitch* p, const f32* a, CollVolume* other, const f32* b, f32 x, f32 y) {
     f32 t = 0.02f * x;
-    ((s32&)((Hitch*)p)->other) = 0;
-    ((Hitch*)p)->stretch = 0.0f;
-    ((Hitch*)p)->load = 0.0f;
-    ((Hitch*)p)->at.x = a[0];
-    ((Hitch*)p)->at.y = a[1];
-    ((Hitch*)p)->at.z = a[2];
-    ((s32&)((Hitch*)p)->other) = id;
-    ((Hitch*)p)->local.x = b[0];
-    ((Hitch*)p)->local.y = b[1];
-    ((Hitch*)p)->local.z = b[2];
-    ((Hitch*)p)->k = x;
-    ((Hitch*)p)->limit = y;
-    ((Hitch*)p)->damp = 0.1f * t;
+    p->other = 0;
+    p->stretch = 0.0f;
+    p->load = 0.0f;
+    p->at.x = a[0];
+    p->at.y = a[1];
+    p->at.z = a[2];
+    p->other = other;
+    p->local.x = b[0];
+    p->local.y = b[1];
+    p->local.z = b[2];
+    p->k = x;
+    p->limit = y;
+    p->damp = 0.1f * t;
 }
 
 // Links this joint between a point on our volume and the same point in `body`'s local frame.
-void fn_801AD148(u8* p, const RVec3* a, u8* body, f32 x, f32 y) {
+void fn_801AD148(Hitch* p, const RVec3* a, CollVolume* body, f32 x, f32 y) {
     RVec3 w;
     RVec3 l;
-    ((CollVolume*)((u8*&)((Hitch*)p)->owner))->Xform(&w, a);
+    p->owner->Xform(&w, a);
     if (body) {
         l.x = w.x - ((CollVolume*)body)->mtx.pos.x;
         l.y = w.y - ((CollVolume*)body)->mtx.pos.y;
@@ -1303,16 +1302,16 @@ void fn_801AD148(u8* p, const RVec3* a, u8* body, f32 x, f32 y) {
     } else {
         l = w;
     }
-    fn_801AD0E0(p, (const f32*)&l, (s32)body, (const f32*)a, x, y);
+    fn_801AD0E0(p, (const f32*)&l, body, (const f32*)a, x, y);
 }
 
 
 // Links this joint between a point on our volume and one on `other` (or a world point).
-void fn_801AD28C(u8* p, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
+void fn_801AD28C(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
     RVec3 wa;
     RVec3 wb;
     RVec3 d;
-    ((CollVolume*)((u8*&)((Hitch*)p)->owner))->Xform(&wa, a);
+    p->owner->Xform(&wa, a);
     if (other) {
         other->Xform(&wb, b);
     } else {
@@ -1321,10 +1320,10 @@ void fn_801AD28C(u8* p, const RVec3* a, CollVolume* other, const RVec3* b, f32 x
     d.x = wb.x - wa.x;
     d.y = wb.y - wa.y;
     d.z = wb.z - wa.z;
-    ((Hitch*)p)->stretch = PSVECMag((const Vec*)&d);
-    f32 len = ((Hitch*)p)->stretch;
-    fn_801AD0E0(p, (const f32*)b, (s32)other, (const f32*)a, x, y);
-    ((Hitch*)p)->stretch = len;
+    p->stretch = PSVECMag((const Vec*)&d);
+    f32 len = p->stretch;
+    fn_801AD0E0(p, (const f32*)b, other, (const f32*)a, x, y);
+    p->stretch = len;
 }
 
 double sqrt(double x);
@@ -1333,15 +1332,15 @@ double sqrt(double x);
 static const struct { f32 value; u32 reserved; } MinJointLength = { 0.001f, 0 };
 
 // Applies the joint's spring (beyond the rest length) and damping between the two attachment points.
-void ApplyJointSpringDamping(u8* p) {
+void ApplyJointSpringDamping(Hitch* p) {
     RVec3 wa;
     RVec3 wb;
     RVec3 d;
-    ((CollVolume*)((u8*&)((Hitch*)p)->owner))->Xform(&wa, (const RVec3*)&((Hitch*)p)->local);
-    if (((u8*&)((Hitch*)p)->other)) {
-        ((CollVolume*)((u8*&)((Hitch*)p)->other))->Xform(&wb, (const RVec3*)p);
+    p->owner->Xform(&wa, (const RVec3*)&p->local);
+    if (p->other) {
+        p->other->Xform(&wb, (const RVec3*)&p->at);
     } else {
-        wb = *(const RVec3*)p;
+        wb = *(const RVec3*)&p->at;
     }
     d.x = wb.x - wa.x;
     d.y = wb.y - wa.y;
@@ -1351,10 +1350,10 @@ void ApplyJointSpringDamping(u8* p) {
     f32 dz = d.z;
     f32 hxx = dx * dx;
     f32 hzz = dz * dz;
-    ((Hitch*)p)->f30 = (f32)sqrt(hxx + hzz);
-    f32 stretch = len - ((Hitch*)p)->stretch;
-    ((Hitch*)p)->load = stretch;
-    if (len > MinJointLength.value && len < ((Hitch*)p)->stretch + ((Hitch*)p)->limit) {
+    p->f30 = (f32)sqrt(hxx + hzz);
+    f32 stretch = len - p->stretch;
+    p->load = stretch;
+    if (len > MinJointLength.value && len < p->stretch + p->limit) {
         RVec3 dir;
         RVec3 force;
         RVec3 va;
@@ -1368,9 +1367,9 @@ void ApplyJointSpringDamping(u8* p) {
         dir.x = d.x * inv;
         dir.y = d.y * inv;
         dir.z = d.z * inv;
-        ((RigidBody*)((u8*&)((Hitch*)p)->owner))->VelAt((RVec3*)&va, (const RVec3*)&wa);
-        if (((u8*&)((Hitch*)p)->other)) {
-            ((RigidBody*)((u8*&)((Hitch*)p)->other))->VelAt((RVec3*)&vb, (const RVec3*)&wb);
+        ((RigidBody*)p->owner)->VelAt((RVec3*)&va, (const RVec3*)&wa);
+        if (p->other) {
+            ((RigidBody*)p->other)->VelAt((RVec3*)&vb, (const RVec3*)&wb);
         } else {
             vb.x = 0.0f;
             vb.y = 0.0f;
@@ -1379,22 +1378,22 @@ void ApplyJointSpringDamping(u8* p) {
         dv.x = vb.x - va.x;
         dv.y = vb.y - va.y;
         dv.z = vb.z - va.z;
-        f32 c = ((Hitch*)p)->damp;
+        f32 c = p->damp;
         force.x = dv.x * c;
         force.y = dv.y * c;
         force.z = dv.z * c;
-        if (len > ((Hitch*)p)->stretch) {
-            f32 k = ((Hitch*)p)->k * (len - ((Hitch*)p)->stretch);
+        if (len > p->stretch) {
+            f32 k = p->k * (len - p->stretch);
             force.x = force.x + dir.x * k;
             force.y = force.y + dir.y * k;
             force.z = force.z + dir.z * k;
         }
-        ((RigidBody*)((u8*&)((Hitch*)p)->owner))->AddForceAt((const RVec3*)&force, (const RVec3*)&wa);
-        if (((u8*&)((Hitch*)p)->other)) {
+        ((RigidBody*)p->owner)->AddForceAt((const RVec3*)&force, (const RVec3*)&wa);
+        if (p->other) {
             force.x *= -1.0f;
             force.y *= -1.0f;
             force.z *= -1.0f;
-            ((RigidBody*)((u8*&)((Hitch*)p)->other))->AddForceAt((const RVec3*)&force, (const RVec3*)&wa);
+            ((RigidBody*)p->other)->AddForceAt((const RVec3*)&force, (const RVec3*)&wa);
         }
     }
 }
