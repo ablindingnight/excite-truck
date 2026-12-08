@@ -69,10 +69,7 @@ void fn_802C2410(void) {
 
 // Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
 void UpdateBoatTransforms(void) {
-    int i;
-    i = 0;
-    if (i < lbl_804C109C.count) {
-    for (; i < lbl_804C109C.count; i++) {
+    for (int i = 0; i < lbl_804C109C.count; i++) {
         Boat b = lbl_804C109C.data[i];
         ValMatrix m;
         Mtx33 rot;
@@ -101,17 +98,17 @@ void UpdateBoatTransforms(void) {
         ang.z = roll;
         Mat3FromEuler((Mat3*)&rot, (const Vec3*)&ang);
         Mat3Mul((Mat3*)&m, (const Mat3*)&rot, (const Mat3*)&m);
-        m.origin.x += b.pos.x;
-        m.origin.y += b.pos.y;
-        m.origin.z += b.pos.z;
+        ValVec3& pos = m.origin;
+        pos.x += b.pos.x;
+        pos.y += b.pos.y;
+        pos.z += b.pos.z;
         off.x = 0.0f;
         off.y = 0.5f + 0.6f * bob;
         off.z = 0.0f;
-        m.origin.x += off.x;
-        m.origin.y += off.y;
-        m.origin.z += off.z;
+        pos.x += off.x;
+        pos.y += off.y;
+        pos.z += off.z;
         fn_802C744C(b.model, &m);
-    }
     }
 }
 
