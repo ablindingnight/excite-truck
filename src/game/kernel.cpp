@@ -140,7 +140,7 @@ static KError lbl_8034CCE0[] = {
 };
 
 namespace {
-extern const f32 lbl_802FAE40[2][4];
+extern const f32 lbl_802FAE40[2][3];
 extern const f32 lbl_802FAE60[2][4];
 }
 
@@ -440,7 +440,7 @@ void fn_802E1DA4(Video* v, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha
     GXColor k2 = {0xFF, 0, 0xFF, 0x80};
     GXSetTevKColor((GXTevKColorID)2, (GXColor)k2);
     GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
-    GXSetIndTexMtx((GXIndTexMtxID)1, (const f32(*)[3])lbl_802FAE40, (s8)4);
+    GXSetIndTexMtx((GXIndTexMtxID)1, lbl_802FAE40, (s8)4);
     f32 ys = (f32)(v->info.width >> 3) / (f32)v->rampW[0];
     f32 yt = (f32)v->info.height / (f32)v->rampW[1];
     f32 cs = (f32)(v->info.cwidth >> 3) / (f32)v->rampW2[0];
@@ -723,8 +723,8 @@ void fn_802E300C(int code) { fn_802E317C("PlatExitProcess(%d)", code); }
 
 }  // extern "C"
 
-// Indirect-texture matrices share the alignment of the first table.
+// The indirect-texture matrix, then the texture matrix (retail aligns it to 16).
 namespace {
-const f32 lbl_802FAE40[2][4] __attribute__((aligned(16))) = {{0.5f, 0.0f, 0.0f, 0.0f}, {0.0625f, 0.0f, 0.0f, 0.0f}};
-const f32 lbl_802FAE60[2][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}};
+const f32 lbl_802FAE40[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.0625f, 0.0f}};
+const f32 lbl_802FAE60[2][4] __attribute__((aligned(16))) = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}};
 }
