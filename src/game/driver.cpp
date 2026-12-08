@@ -39,11 +39,7 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
 
 #include "game/vehcolor.h"
 
-struct LookVec {
-    f32 x;
-    f32 y;
-    f32 z;
-
+struct LookVec : ValVec3 {
     LookVec& operator=(const LookVec& o) {
         x = o.x;
         y = o.y;

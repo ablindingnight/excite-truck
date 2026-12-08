@@ -12,15 +12,18 @@
 // |x| as a float (a plain (f32)__fabs(x) allocates the compare differently).
 static inline f32 AbsF(f32 x) { return __fabs(x); }
 
-struct CsVec {
+struct CsVec : ValVec3 {
     CsVec(void) {}
-    CsVec(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CsVec(f32 a, f32 b, f32 c) {
+        x = a;
+        y = b;
+        z = c;
+    }
     void Set(f32 a, f32 b, f32 c) {
         x = a;
         y = b;
         z = c;
     }
-    f32 x, y, z;
 };
 
 // Rebuilds the camera pose's rows (CamRec::pose, 0x58) as an orthonormal basis that keeps the view axis (row 2).

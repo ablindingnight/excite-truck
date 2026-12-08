@@ -1207,14 +1207,13 @@ struct CDVec4 {
     f32 x, y, z, w;
 };
 
-struct WVec3 {
+struct WVec3 : ValVec3 {
     WVec3(void) {}
     WVec3(const WVec3& o) {
         x = o.x;
         y = o.y;
         z = o.z;
     }
-    f32 x, y, z;
 };
 
 struct WFrame {

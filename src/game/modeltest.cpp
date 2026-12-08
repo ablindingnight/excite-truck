@@ -22,14 +22,13 @@ extern s32 lbl_8055CFF0;
 extern s32 lbl_8055CFF4;
 }
 
-struct MTVec {
+struct MTVec : ValVec3 {
     MTVec(void) {}
     MTVec(f32 ax, f32 ay, f32 az) {
         x = ax;
         y = ay;
         z = az;
     }
-    f32 x, y, z;
 };
 
 struct MTVtx {

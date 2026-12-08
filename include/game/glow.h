@@ -4,11 +4,7 @@
 #include "game/common.h"
 
 /* The vector without constructors: by-value copies of it are word copies (DrawNextGate). */
-struct PlainVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-};
+typedef ValVec3 PlainVec3;
 
 struct ZoneVec3 : PlainVec3 {
     ZoneVec3(void) {}

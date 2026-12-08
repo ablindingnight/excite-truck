@@ -61,15 +61,12 @@ struct FColor {
     f32 b_;
 };
 
-struct FireVec {
+struct FireVec : ValVec3 {
     FireVec(f32 a, f32 b, f32 c) {
         x = a;
         y = b;
         z = c;
     }
-    f32 x;
-    f32 y;
-    f32 z;
 };
 
 #include "game/fxseq.h"

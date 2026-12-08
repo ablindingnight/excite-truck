@@ -10,9 +10,8 @@ struct Blend;
 class Link;
 struct BodyDesc;
 
-struct ZVec {
+struct ZVec : ValVec3 {
     ZVec(void);
-    f32 x, y, z;
 };
 
 class NetCar : public CarBody {

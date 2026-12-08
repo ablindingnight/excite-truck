@@ -36,7 +36,7 @@ struct SmokeModel {
 #include "game/tscale.h"
 #include "game/vecmul.h"
 
-struct SVec {
+struct SVec : ValVec3 {
     SVec(void) {
         x = 0.0f;
         y = 0.0f;
@@ -47,9 +47,6 @@ struct SVec {
         y = b;
         z = c;
     }
-    f32 x;
-    f32 y;
-    f32 z;
 };
 
 class ValueNodeV {

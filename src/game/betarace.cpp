@@ -403,9 +403,7 @@ class StuntList;
 
 // A point or invincibility token placed by the pickup system; spins once it is live.
 // A row of the 3x4 body matrix (three rotation rows, then the position).
-struct MtxRow {
-    f32 x, y, z;
-};
+typedef ValVec3 MtxRow;
 
 /* Helper name unproven: identity body matrix, written through its rows. Retail keeps the matrix address in a saved
    register at three of the call sites, which only happens when the matrix is filled through a row-typed pointer. */

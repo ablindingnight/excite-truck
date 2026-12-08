@@ -48,9 +48,7 @@ struct CbWheel {
 
 // A plain 3-vector (carbody's physics tables).
 // Plain 3-vector without constructors: copies move words.
-struct HVec {
-    f32 x, y, z;
-};
+typedef ValVec3 HVec;
 
 // One wheel's setup inside CbSetup.
 struct CbWheelSetup {
@@ -76,18 +74,15 @@ struct CbSetup {
 };
 
 // A body point (the spring goals and their eased copies; cardmg).
-struct DentVec {
+struct DentVec : ValVec3 {
     void AddScaled(const DentVec& v, f32 s) {
         x += v.x * s;
         y += v.y * s;
         z += v.z * s;
     }
-    f32 x, y, z;
 };
 
-struct EVec {
-    f32 x, y, z;
-};
+typedef Vec EVec;
 
 struct DMat3 {
     DMat3(void) {}

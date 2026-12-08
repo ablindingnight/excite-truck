@@ -505,13 +505,12 @@ static inline void UpdateFixedTvCamera(u8* p, f32 fov, TvCamera* tv) {
 
 // A vector built by its constructor. Retail keeps the blended position and aim each in a stack vector of the helper
 // below (written, never read back) before storing them in the camera. Names unproven.
-struct TvVec3 {
+struct TvVec3 : ValVec3 {
     TvVec3(f32 a, f32 b, f32 c) {
         x = a;
         y = b;
         z = c;
     }
-    f32 x, y, z;
 };
 
 /* Helper name unproven: out = a + e * (b - a) per component. */

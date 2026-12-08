@@ -774,13 +774,12 @@ static inline void CrossUpL(PVec* out, const PVec* a) {
 }
 
 /* Helper name unproven */
-struct WaterPt {
+struct WaterPt : ValVec3 {
     WaterPt(f32 a, f32 b, f32 c) {
         x = a;
         y = b;
         z = c;
     }
-    f32 x, y, z;
 };
 /* Helper name unproven: Dot3 returning a named local, so the result is a frontend local and no IRO force-load temp is
    made for it (that temp numbered after the WaterCoordinate conversions and took the wrong callee-saved FPR). */

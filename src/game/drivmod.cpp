@@ -24,8 +24,7 @@ void mrModelUnload(u8* p);
 void operator delete(void* p);
 
 // A position that starts at the origin.
-struct ZeroPos {
-    f32 x, y, z;
+struct ZeroPos : ValVec3 {
     ZeroPos(void) {
         x = 0.0f;
         y = 0.0f;

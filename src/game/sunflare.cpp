@@ -5,15 +5,12 @@
 #include <revolution/MTX/vec.h>
 #include <math.h>
 
-struct SunVecP {
+struct SunVecP : ValVec3 {
     void Set(f32 x_, f32 y_, f32 z_) {
         x = x_;
         z = z_;
         y = y_;
     }
-    f32 x;
-    f32 y;
-    f32 z;
 };
 
 // Camera: common.h's PlainValMatrix.
