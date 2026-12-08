@@ -1058,10 +1058,9 @@ extern "C" {
 }  // extern "C"
 
 u8* CarPicker::Item(void) {
-    CarPicker* p = this;
-    s32 i = p->index;
-    if (i >= 0 && i < p->list->v14()) {
-        return p->list->v1C(i);
+    s32 i = index;
+    if (i >= 0 && i < list->v14()) {
+        return list->v1C(i);
     }
     return 0;
 }
