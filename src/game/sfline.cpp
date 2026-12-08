@@ -183,11 +183,8 @@ void InitSFLine(void) {
             negative = -1.0f;
             for (int j = 0; j < 3; j++) {
                 V2 q;
-                V2 d;
                 SFCorner(&q, &lbl_8055F850, &lbl_8055F858, &lbl_8055F860, 1.5f * j, 1.5f * i - (width * halfScale));
-                f32 dy = q.y - lbl_8055F850.y;
-                d.x = q.x - lbl_8055F850.x;
-                d.y = dy;
+                V2C d(q.x - lbl_8055F850.x, q.y - lbl_8055F850.y);
                 f32 a = ((f32)sqrt(d.x * d.x + d.y * d.y) - inner) / range;
                 if (one < a) {
                     a = one;
