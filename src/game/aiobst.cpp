@@ -624,12 +624,10 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
             const Vec3& p = (const Vec3&)fn_8017960C(fn_80179630(i))->Mtx()->pos;
             Vec2 xz;
             xz.SetXZ(p);
-            {
-                Obst car = {};
-                car.pos = xz;
-                car.rad = 2.0f;
-                bins.Add(&car, &v, opts.side, range);
-            }
+            Obst car = {};
+            car.pos = xz;
+            car.rad = 2.0f;
+            bins.Add(&car, &v, opts.side, range);
         }
     }
     int any = fn_8015F848(bins.bins, range);
