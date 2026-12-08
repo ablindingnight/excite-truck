@@ -368,7 +368,7 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
             p->pts[1].z = s[1].z + car->pos.z;
             const f32 stepTime = (f32)AbsD(dt);
             for (int i = 1; i < 8; i++) {
-                Vec a = *(const Vec*)&car->spin;
+                Vec a = car->spin;
                 f32 t = i / 8.0f;
                 Vec b = n;
                 f32 m = -PSVECMag((const Vec*)&car->vel);
