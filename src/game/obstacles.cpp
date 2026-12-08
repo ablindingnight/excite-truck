@@ -484,14 +484,11 @@ void Obstacle::Init(BodyDesc* d) {
         c.z *= (-1.0f);
         AddCornerV((u8*)this, c, spring);
         shape = (CollShape*)new ("horse-volume") SphereGroup(&mtx, this);
-        const f32 directionComponent = 1.0f;
         f32 r = q->a / 2.0f;
-        const f32 firstCenterXY = 0.0f;
-        AddSpherePart(shape, RVec3(firstCenterXY, firstCenterXY, -(q->c / 2.0f - r)),
-                    RVec3(directionComponent, directionComponent, directionComponent), r, k, skin, directionComponent, firstCenterXY);
-        const f32 secondCenterXY = 0.0f;
-        AddSpherePart(shape, RVec3(secondCenterXY, secondCenterXY, q->c / 2.0f - r),
-                    RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, secondCenterXY);
+        AddSpherePart(shape, RVec3(0.0f, 0.0f, -(q->c / 2.0f - r)),
+                    RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, 0.0f);
+        AddSpherePart(shape, RVec3(0.0f, 0.0f, q->c / 2.0f - r),
+                    RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, 0.0f);
         CollShape* box = (CollShape*)new ("horse-box") OrientedBoxShape(&mtx, origin, this, k, skin, 0.3f, 0.3f, 0.3f);
         fn_801A0444(shape, box);
         corners = 0;
