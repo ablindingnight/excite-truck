@@ -914,9 +914,6 @@ extern void AXSetVoiceRmtMix(void *vpb, AXPBRMTMIX *mix);
 void fn_802E6264(void) {
     int off;            // byte offset of voice i (and of history entry i)
     unsigned int used;  // remotes used this update
-    struct {
-        int muted;  // silence all voices this update
-    } state;  /* Struct unproven: a struct-field local numbers as a temp, which gives retail's register for muted (structpair.py) */
     int level;
     int i;
     SpuVoice *v;
@@ -948,10 +945,7 @@ void fn_802E6264(void) {
                 break;
             }
         }
-        state.muted = 1;
-        if (!fn_802ECC10() && !fn_802D9BF0()) {
-            state.muted = 0;
-        }
+        bool muted = fn_802ECC10() || fn_802D9BF0();
         level = OSDisableInterrupts();
         for (i = 0, off = 0; i < 0x20; i++, off += sizeof(SpuVoice)) {
             v = (SpuVoice *)(SPU_VOICES + off);
@@ -1096,7 +1090,7 @@ void fn_802E6264(void) {
                     float right;
                     float front;
                     float back;
-                    AXSetVoiceSrcRatio(v->vpb, state.muted ? 0.0f : v->sample->rate * ((22050.0f / 32000.0f) * v->pitch));
+                    AXSetVoiceSrcRatio(v->vpb, muted ? 0.0f : v->sample->rate * ((22050.0f / 32000.0f) * v->pitch));
                     memset(&ve, 0, sizeof(ve));
                     vol = v->volume;
                     if (1.0f < vol) {
@@ -1104,7 +1098,7 @@ void fn_802E6264(void) {
                     }
                     ve.currentVolume = 0.75f * (32767.0f * vol);
                     ve.currentDelta = 0;
-                    if (state.muted) {
+                    if (muted) {
                         ve.currentVolume = 0;
                     }
                     AXSetVoiceVe(v->vpb, &ve);
