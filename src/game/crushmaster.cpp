@@ -1218,17 +1218,7 @@ inline int CrushMaster::vfA0(Respawn* out, int idx, int c) {
     return 0;
 }
 
-static inline f32 Ease(f32 t) {
-    if (t < -1.0f) {
-        return -1.0f;
-    } else if (t > 1.0f) {
-        return 1.0f;
-    } else if (t > 0.0f) {
-        return t * (-2.0f * t * t) + 3.0f * t * t;
-    } else {
-        return t * (-2.0f * t * t) - 3.0f * t * t;
-    }
-}
+#include "game/ease.h"
 
 extern "C" {
 static inline void UpdateTextElementFormat(ILayout* l, const char* from, const char* to, f32 t, const char* fmt, ...);
