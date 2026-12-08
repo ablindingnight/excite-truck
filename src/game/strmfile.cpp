@@ -34,8 +34,7 @@ extern "C" {
 int fn_802E72B8(int bytes) { return (bytes + 0x7FF) / 0x800; }
 
 int FindSectorIndex(s32 sector) {
-    int i;
-    for (i = 0; i < lbl_8055FFD8; i++) {
+    for (int i = 0; i < lbl_8055FFD8; i++) {
         if (sector >= lbl_804FC978[i].start && sector < lbl_804FC978[i].end) {
             return i;
         }
@@ -55,24 +54,18 @@ void StrmEnd(void) {
 }
 
 int LoadStreamFile(const char* name) {
-    int i;
-    s32 f;
-    int k;
-    StrmFile* e;
-    s32 size;
-    s32 n;
-    for (i = 0; i < lbl_8055FFD8; i++) {
+    for (int i = 0; i < lbl_8055FFD8; i++) {
         if (strcasecmp(name, lbl_804FC978[i].name) == 0) {
             return i;
         }
     }
-    f = LoadFileWithName(name);
+    s32 f = LoadFileWithName(name);
     if (f != -1) {
-        k = lbl_8055FFD8++;
-        e = &lbl_804FC978[k];
+        int k = lbl_8055FFD8++;
+        StrmFile* e = &lbl_804FC978[k];
         SafeStrCopy(e->name, name, 0x80);
-        size = GetFileSize(f);
-        n = fn_802E72B8(size);
+        s32 size = GetFileSize(f);
+        s32 n = fn_802E72B8(size);
         e->start = lbl_8055FFDC;
         e->end = lbl_8055FFDC + n;
         lbl_8055FFDC = e->end;
@@ -91,21 +84,17 @@ void GetStreamFileOffsetAndSize(int idx, s32* start, s32* size) {
 
 s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
     int idx = FindSectorIndex(sector);
-    StrmFile* e;
-    s32 f;
-    s32 off;
-    s32 n;
     if (idx < 0) {
         return -1;
     }
-    e = &lbl_804FC978[idx];
-    f = LoadFileWithName(e->name);
+    StrmFile* e = &lbl_804FC978[idx];
+    s32 f = LoadFileWithName(e->name);
     if (f == -1) {
         return -1;
     }
-    off = (sector - e->start) << 11;
+    s32 off = (sector - e->start) << 11;
     FileSeekToPosition(f, off);
-    n = (e->size - off + 0x1F) & ~0x1F;
+    s32 n = (e->size - off + 0x1F) & ~0x1F;
     if (n > len) {
         n = len;
     }
