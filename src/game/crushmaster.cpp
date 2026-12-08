@@ -1068,13 +1068,11 @@ inline void CrushMaster::vf10(void) {
     b2B8 = 0;
 }
 
-static inline f32 Max0(f32 x) { return 0.0f > x ? 0.0f : x; }
-
 inline int CrushMaster::vf20(int car) const {
     const CrushCar* c = &cars[car];
     int r = c->active;
     if (r) {
-        r = !NearZero(Max0(TimeLeft(gPhysicsTime)));
+        r = !NearZero(MaxF(0.0f, TimeLeft(gPhysicsTime)));
     }
     return r;
 }
