@@ -1794,11 +1794,10 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 h.t = 0.0f;
                 it.Locate((V2*)&pos, 0, (ILPos*)&h, 0);
                 n = h.node;
-                pos.x = n->x + h.t * (n->next->x - n->x);
-                pos.y = n->z + h.t * (n->next->z - n->z);
-                dir.x = n->dx + h.t * (n->next->dx - n->dx);
-                f32 dzv = n->dz;
-                dir.y = dzv + h.t * (n->next->dz - dzv);
+                pos.x = Lerp(n->x, n->next->x, h.t);
+                pos.y = Lerp(n->z, n->next->z, h.t);
+                dir.x = Lerp(n->dx, n->next->dx, h.t);
+                dir.y = Lerp(n->dz, n->next->dz, h.t);
                 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
                 dir.x *= inv;
                 dir.y *= inv;
