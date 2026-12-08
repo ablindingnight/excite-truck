@@ -5,21 +5,18 @@
 
 struct MeshVert {
     void Swap(void) {
-        SwapWord(&w[0]);
-        SwapWord(&w[1]);
-        SwapWord(&w[2]);
-        SwapWord(&w[3]);
-        SwapWord(&w[4]);
+        for (int i = 0; i < sizeof(w) / sizeof(w[0]); i++) {
+            SwapWord(&w[i]);
+        }
     }
     u32 w[5];
 };
 
 struct MeshFace {
     void Swap(void) {
-        SwapWord(&w[0]);
-        SwapWord(&w[1]);
-        SwapWord(&w[2]);
-        SwapWord(&w[3]);
+        for (int i = 0; i < sizeof(w) / sizeof(w[0]); i++) {
+            SwapWord(&w[i]);
+        }
     }
     u32 w[4];
 };
