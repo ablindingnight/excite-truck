@@ -251,7 +251,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
                 imp.y = f.y * k;
                 imp.z = f.z * k;
             }
-            climbMax = 0.44444445f;
+            climbMax = Mph(1.0f);
             if (v.y > climbMax && car->airborne == 0) {
                 f32 mass = car->mass;
                 f32 q = 0.1f * v.y;
