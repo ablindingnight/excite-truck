@@ -15,7 +15,9 @@
 #include "game/carinfo.h"
 #include "game/raceopts.h"
 #include "game/dashhelper.h"
+#include "game/makeilpos.h"
 #include "game/math_types.h"
+#include "game/mathutil.h"
 
 // CarInfo: game/carinfo.h.
 
@@ -103,32 +105,30 @@ extern const f32 lbl_80562068;
 #include "game/round.h"
 
 // HUD colours (not referenced by the surviving code).
-static inline u32 InitHudValue(u32 value) { return value; }
-
 struct HudColors {
     u32 c[15];
 };
 
 ModuleTag lbl_8055D520;
-extern const u32 lbl_8055D528 = InitHudValue(0xFFFF0000);
-extern const u32 lbl_8055D52C = InitHudValue(0x7F000000);
+extern const u32 lbl_8055D528 = MakeILPos(0xFFFF, 0);
+extern const u32 lbl_8055D52C = MakeILPos(0x7F00, 0);
 extern const HudColors lbl_803577A0 = {
     {
-        InitHudValue(0xDC000000),
-        InitHudValue(0x90900000),
-        InitHudValue(0xC8800000),
-        InitHudValue(0xC8000060),
-        InitHudValue(0x7F000000),
-        InitHudValue(0x90000000),
-        InitHudValue(0xFFFFD03F),
-        InitHudValue(0xFFFFFFFF),
-        InitHudValue(0x64FFFFFF),
-        InitHudValue(0xA0000000),
-        InitHudValue(0x82000000),
-        InitHudValue(0x6E000000),
-        InitHudValue(0x58000000),
-        InitHudValue(0x2D000000),
-        InitHudValue(0x64000000),
+        ARGB(0xDC, 0x00, 0x00, 0x00),
+        ARGB(0x90, 0x90, 0x00, 0x00),
+        ARGB(0xC8, 0x80, 0x00, 0x00),
+        ARGB(0xC8, 0x00, 0x00, 0x60),
+        ARGB(0x7F, 0x00, 0x00, 0x00),
+        ARGB(0x90, 0x00, 0x00, 0x00),
+        ARGB(0xFF, 0xFF, 0xD0, 0x3F),
+        ARGB(0xFF, 0xFF, 0xFF, 0xFF),
+        ARGB(0x64, 0xFF, 0xFF, 0xFF),
+        ARGB(0xA0, 0x00, 0x00, 0x00),
+        ARGB(0x82, 0x00, 0x00, 0x00),
+        ARGB(0x6E, 0x00, 0x00, 0x00),
+        ARGB(0x58, 0x00, 0x00, 0x00),
+        ARGB(0x2D, 0x00, 0x00, 0x00),
+        ARGB(0x64, 0x00, 0x00, 0x00),
     },
 };
 
