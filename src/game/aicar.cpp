@@ -2671,13 +2671,14 @@ void SteerAroundFollowedCar(AIDriver* d, AITarget* out) {
 
 void fn_8019813C(AIDriver* d, const NearCar* p, f32 a, f32 b);
 
-/* Helper name unproven: clears the flag when the slot's object has byte 0x2A5 set; the boundary is needed (in place: fn_80197FE4 99.01 -> 98.66) */
-static inline int UnlessFlagged(const NearCar* p, int c5) {
-    AIDriver* o = gAiDrivers[p->other];
+/* Helper name unproven: the other car has no AI driver or one that is not asleep. */
+static inline int IsAwake(int car) {
+    AIDriver* o = gAiDrivers[car];
+    int awake = 1;
     if (o && o->asleep) {
-        c5 = 0;
+        awake = 0;
     }
-    return c5;
+    return awake;
 }
 
 static inline int AdmissionWindow(f32 x, f32 limit, int forward) {
@@ -2712,8 +2713,7 @@ int fn_80197FE4(AIDriver* d, const NearCar* p) {
         int c1 = p->rel.y > 0.5f * lbl_8055A48C;
         int c2 = AdmissionWindow(x, lim, c1);
         bool c4 = (f32)__fabs(z) < hi;
-        int c5 = 1;
-        c5 = UnlessFlagged(p, c5);
+        int c5 = IsAwake(p->other);
         if (c5 && c2 && c4) {
             fn_8019813C(d, p, p->rel.y, x);
             r = 1;
