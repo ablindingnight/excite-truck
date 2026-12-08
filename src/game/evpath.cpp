@@ -596,9 +596,9 @@ int ValidateEventSlotSelection(int) {
     int i = gCupBars.Find((u8*)gSelectedCupBar);
     if (i >= 0) {
         int ok;
-        u8* e = (u8*)gCupBars.data[i];
+        EvCupBar* e = (EvCupBar*)gCupBars.data[i];
         ok = 0;
-        if (((EvCupBar*)e)->Cup() && (IsUnlockAll() || ((EvCupBar*)e)->cup->Open())) {
+        if (e->Cup() && (IsUnlockAll() || e->cup->Open())) {
             ok = 1;
         }
         if (ok) {
@@ -624,8 +624,8 @@ extern "C" {
 
 // When the current event is done, picks the first not-yet-done event as the next unlock.
 int AdvanceToNextUnlockedEvent(int) {
-    u8* cur = (u8*)gSelectedCupBar;
-    if (cur && ((EvCupBar*)cur)->Cup() && ((EvCupBar*)cur)->cup->Gated()) {
+    EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
+    if (cur && cur->Cup() && cur->cup->Gated()) {
         lbl_8055F690 = gSelectedCupBar;
         if (!lbl_8055F68C) {
             for (int i = 0; i < gCupBars.count; i++) {
@@ -640,10 +640,10 @@ int AdvanceToNextUnlockedEvent(int) {
             int i = BarIndex(lbl_8055F68C);
             gEvPathCupHelp[0] = 0;
             if (i >= 0 && i < gCupBars.count) {
-                u8* e = (u8*)gCupBars.data[i];
+                EvCupBar* e = (EvCupBar*)gCupBars.data[i];
                 gSelectedCupBar = (PtrInt)e;
-                if (e && ((EvCupBar*)e)->Cup()) {
-                    SafeStrCopy(gEvPathCupHelp, ((EvCupBar*)e)->cup->Text(), 100);
+                if (e && e->Cup()) {
+                    SafeStrCopy(gEvPathCupHelp, e->cup->Text(), 100);
                 }
             } else {
                 gSelectedCupBar = 0;
@@ -661,8 +661,8 @@ void SuppressKeySound(void);
 
 // While the current event is not done, picks the first done event as the one to show.
 int FindNextUnlockedEvent(int) {
-    u8* cur = (u8*)gSelectedCupBar;
-    if (cur && ((EvCupBar*)cur)->Cup() && !((EvCupBar*)cur)->cup->Gated()) {
+    EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
+    if (cur && cur->Cup() && !cur->cup->Gated()) {
         lbl_8055F68C = gSelectedCupBar;
         if (!lbl_8055F690) {
             for (int i = 0; i < gCupBars.count; i++) {
@@ -684,13 +684,13 @@ int FindNextUnlockedEvent(int) {
 int SelectNextCupOfSameState(int) {
     if (gSelectedCupBar) {
         int i = BarIndex(gSelectedCupBar);
-        u8* cur = (u8*)gCupBars.data[i];
-        if (((EvCupBar*)cur)->Cup()) {
-            u32 done = ((EvCupBar*)cur)->cup->Gated();
+        EvCupBar* cur = (EvCupBar*)gCupBars.data[i];
+        if (cur->Cup()) {
+            u32 done = cur->cup->Gated();
             int k;
             for (k = i + 1; k < gCupBars.count; k++) {
-                u8* e = (u8*)gCupBars.data[k];
-                IBracket* c = ((EvCupBar*)e)->Cup();
+                EvCupBar* e = (EvCupBar*)gCupBars.data[k];
+                IBracket* c = e->Cup();
                 if (c && c->Gated() == done) {
                     break;
                 }
@@ -709,13 +709,13 @@ int SelectNextCupOfSameState(int) {
 int SelectPrevCupOfSameState(int) {
     if (gSelectedCupBar) {
         int i = BarIndex(gSelectedCupBar);
-        u8* cur = (u8*)gCupBars.data[i];
-        if (((EvCupBar*)cur)->Cup()) {
-            u32 done = ((EvCupBar*)cur)->cup->Gated();
+        EvCupBar* cur = (EvCupBar*)gCupBars.data[i];
+        if (cur->Cup()) {
+            u32 done = cur->cup->Gated();
             int k;
             for (k = i - 1; k >= 0; k--) {
-                u8* e = (u8*)gCupBars.data[k];
-                IBracket* c = ((EvCupBar*)e)->Cup();
+                EvCupBar* e = (EvCupBar*)gCupBars.data[k];
+                IBracket* c = e->Cup();
                 if (c && c->Gated() == done) {
                     break;
                 }
