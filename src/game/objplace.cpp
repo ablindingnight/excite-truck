@@ -139,7 +139,7 @@ void SafeDeleteArray(T*& p) {
     }
 }
 
-static inline void Iota(s32* a, int n) {
+static inline void Iota(s32* a, u32 n) {
     for (int i = 0; i < n; i++) {
         a[i] = i;
     }
@@ -234,6 +234,8 @@ struct ObjList {
 
 struct ObjectPlacer {
     ObjectPlacer(ValueNode* node);
+    ~ObjectPlacer(void) { SafeDelete(model); }
+
     void InitializeFromConfig(ValueNode* node);
     void Spin(void);
     void Draw(ObjXform* x);
@@ -253,6 +255,13 @@ struct ObjTweak;
 struct MatPlacer {
     void GetTweakers(InlineVec<ObjTweak, 1>* out, u8** clumpyOut);
     MatPlacer(ValueNode* node, int index);
+    ~MatPlacer(void) {
+        for (int k = 0; k < placers.count; k++) {
+            delete placers.data[k];
+        }
+        placers.count = 0;
+    }
+
     void Rebuild(void);
     int TotalWeight(void) {
         int total = 0;
@@ -273,6 +282,13 @@ struct MatPlacer {
 
 struct SetPlacer : InlineVec<MatPlacer*, 6> {
     SetPlacer(void);
+    ~SetPlacer(void) {
+        for (int j = 0; j < count; j++) {
+            delete data[j];
+        }
+        count = 0;
+    }
+
     const char* name;  // offset 0x24
 };
 
@@ -354,37 +370,10 @@ ObjBlock::ObjBlock(void) {
 
 extern "C" {
 
-static inline void FreeSet(SetPlacer* set) { /* Helper name unproven */
-    if (set) {
-        ObjectPlacer* p;
-        int k;
-        MatPlacer* m;
-        int j;
-        for (j = 0; j < set->count; j++) {
-            m = set->data[j];
-            if (m) {
-                for (k = 0; k < m->placers.count; k++) {
-                    p = m->placers.data[k];
-                    if (p) {
-                        SafeDelete(p->model);
-                        delete p;
-                    }
-                }
-                m->placers.count = 0;
-                m->placers.~InlineVec();
-                operator delete(m);
-            }
-        }
-        set->count = 0;
-        ((InlineVec<MatPlacer*, 6>*)set)->~InlineVec();
-        operator delete(set);
-    }
-}
-
 void fn_802B1FD4(void) {
     SafeDelete(lbl_8055F9BC);
     for (int i = 0; i < lbl_804BE1FC.count; i++) {
-        FreeSet(lbl_804BE1FC.data[i]);
+        delete lbl_804BE1FC.data[i];
     }
     lbl_804BE1FC.count = 0;
 }
@@ -412,20 +401,13 @@ void fn_802B224C(ValueNode* node) {
 
 }  // extern "C"
 
-/* Helper name unproven: initialize the actual placer's complete order table. */
-static inline void InitializePlacerOrder(MatPlacer* placer) {
-    for (int k = 0; k < ARRAY_SIZE(placer->order); k++) {
-        placer->order[k] = k;
-    }
-}
-
 // PROVISIONAL explicit instances are only the actual already-used methods.
 template MatPlacer** InlineVec<MatPlacer*, 6>::Push(MatPlacer* const&);
 
 MatPlacer::MatPlacer(ValueNode* node, int i) {
     clumpy = 0;
     wasClumpy = 0;
-    InitializePlacerOrder(this);
+    Iota(order, ARRAY_SIZE(order));
     Shuffle(order, 128);
     clumpy = wasClumpy = node->GetBool("clumpy", 1);
     int k;
