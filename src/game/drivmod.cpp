@@ -505,16 +505,13 @@ static inline void AxisAngleRows(BRot& r, f32 az, f32 ay, f32 ax, f32 a) {
     r.rz.z = zDiag;
 }
 void fn_802009CC(BonePose* out, const BVec* pts, const BoneLink* links, int n, const u8* bind, const BonePose* f) {
-    int i = 0;
-    if (n <= 0) {
-        return;
-    }
-    for (; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         const BoneLink* p = &links[i];
         BonePose* o = &out[p->index];
         const BRot* b = (const BRot*)(bind + p->index * 0x38);
         BVec v;
-        TSub(&v, &pts[p->point], (const ValVec3*)&f->pos);
+        const ValVec3* origin = (const ValVec3*)&f->pos;
+        TSub(&v, &pts[p->point], origin);
         {
             f32 x = Dot3(v.x, f->rot.rx.x, v.y, f->rot.rx.y, v.z, f->rot.rx.z);
             f32 y = Dot3(v.x, f->rot.ry.x, v.y, f->rot.ry.y, v.z, f->rot.ry.z);
