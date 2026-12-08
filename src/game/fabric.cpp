@@ -360,13 +360,8 @@ static inline void SetAnchor(Anchor* a, const Vec3Storage* v, int i) {
 }
 
 /* Helper name unproven */
-static inline int Rows(Fabric* f) {
-    return f->rows;
-}
-
-/* Helper name unproven */
 static inline int AnchorCount(Fabric* f, int style) {
-    int rows = Rows(f);
+    int rows = f->rows;
     int cols = f->cols;
     int n;
     switch (style) {
