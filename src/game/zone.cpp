@@ -1178,7 +1178,7 @@ static inline void LinkRings(ZoneLevel* l) {
     }
 }
 
-/* Helper names unproven (BuildLevel, ReadScore, DefaultScore): the level pointer is each helper's parameter, passed as
+/* Helper names unproven (BuildLevel, ReadScore): the level pointer is each helper's parameter, passed as
    &levels[lvl], so it is numbered as an inline object instead of a function local (retail r22 / r18). */
 static inline void BuildLevel(ZoneLevel* l, ZoneLevel* prev, ValueNode* child) {
     s32 j;
@@ -1215,11 +1215,6 @@ static inline void ReadScore(ZoneLevel* l, ValueNode* sn, int lvl) {
     }
     l->score = l->score * GetDifficultyFloat("score_scale");
 }
-static inline void DefaultScore(ZoneLevel* l, int lvl) {
-    l->mult = lvl + 1;
-    l->score = 10;
-    l->score = l->score * GetDifficultyFloat("score_scale");
-}
 ZoneLevels::ZoneLevels(ValueTable* t) {
     int i;
     int lvl;
@@ -1237,7 +1232,7 @@ ZoneLevels::ZoneLevels(ValueTable* t) {
             if (t->HasChild(buf)) {
                 ReadScore(&levels[lvl], t->FindChild(buf), lvl);
             } else {
-                DefaultScore(&levels[lvl], lvl);
+                ReadScore(&levels[lvl], 0, lvl);
             }
             lvl++;
         }
