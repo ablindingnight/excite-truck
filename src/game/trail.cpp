@@ -14,6 +14,7 @@ void* operator new[](size_t size, const char* tag);
 
 // TVec: rvec.h's RVec3.
 #include "game/mtx33.h"
+#include "game/tscale.h"
 
 // TPos: valvec3.h's ValVec3.
 struct TWheel {
@@ -1000,9 +1001,7 @@ void GrassTrail::Emit(const TRacer* r, int wheel) {
         RVec3 v;
         f32 k;
         Scale(&v, &b->m.yx, 5.5f);
-        v.x = v.x + Mul(b->vel.x, 0.8f);
-        v.y = v.y + Mul(b->vel.y, 0.8f);
-        v.z = v.z + Mul(b->vel.z, 0.8f);
+        TAddSTo(&v, &b->vel, 0.8f);
         k = 0.1f * b->speed;
         v.x = v.x + GetRandomFloatInRange(0, -k, k);
         v.z = v.z + GetRandomFloatInRange(0, -k, k);
