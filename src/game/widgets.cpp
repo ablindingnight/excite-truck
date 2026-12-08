@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/menucustomview.h"
 #include "game/uiwidget.h"
 #include "game/stringlist.h"
@@ -379,7 +380,6 @@ typedef char SteppedFloatPrefixObservedSize268[sizeof(SteppedFloatPrefix)==0x268
 extern "C" {
 extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
 }
-static inline float ObservedProviderClamp(float value){float one=(1.0f);float limited=one<value?one:value;float zero=(0.0f);return limited>zero?limited:zero;}
 static inline float ObservedArrowOffset(const float* stamp){float now=CalculateTimeDelta();float fraction=PaletteNaturalRemap(0.3f+*stamp-now,0.0f,0.3f);return PaletteNaturalLerp(0.0f,10.0f,fraction);}
 static inline u32 ObservedArrowColor(const float* stamp){float now=CalculateTimeDelta();float fraction=PaletteNaturalRemap(now-*stamp,0.0f,0.15f);int alpha=(int)PaletteNaturalLerp(255.0f,0.0f,fraction);return((u32)alpha<<24)|0x00ffffffu;}
 extern "C" {
@@ -916,10 +916,6 @@ extern "C" {
 void InitTextBoxRotation(WidgetFragment* self,float x,float y,float z);
 }
 
-extern "C" {
-static inline float CenteredGaugeY349(int height,int top){return (float)(height/2-top);}
-}
-
 extern "C" {extern const float lbl_805634E8;
 
 }
@@ -1146,7 +1142,6 @@ void ArtWidget::Slot28(void) {ImageFillPaintNew* fields=(ImageFillPaintNew*)((Wi
     int pulseFrame;
     int imageFrame;
     int *pulseWatch;
-    unsigned int frameSign;
     int *imageWatch;
     int solidHeight;
     gArtSet* borderImage;
@@ -1207,8 +1202,7 @@ void ArtWidget::Slot28(void) {ImageFillPaintNew* fields=(ImageFillPaintNew*)((Wi
                 } else {
                     pulseFrame = fields->index;
                 }
-                frameSign = (unsigned int) pulseFrame >> 0x1FU;
-                if ((((pulseFrame & 1) ^ frameSign) - frameSign) == 0) {
+                if (pulseFrame % 2 == 0) {
                     pulseSpan = (10.0f);
                     double phase = fmod(CalculateTimeDelta(), 1.0);
                     extra = (pulseSpan * ((0.5f) + ((0.5f) * (float) sin((double) ((6.2831855f) * (float) phase))))) - (pulseSpan / 2.0f);
@@ -1327,12 +1321,12 @@ void UIArrowButton::Slot28(void) {
 void UIArrowButton::Slot7C(void) {
  TimedAnimationPrefix* fields=(TimedAnimationPrefix*)((WidgetFragment*)this);
  if(fields->active&&((WidgetFragment*)this)->flag18){
-  float increment,one,zero;fields->elapsed-=GetUIFrameTime();zero=(0.0f);
-  if(fields->elapsed<zero){
-   one=(1.0f);increment=(2.0f);int limit=10;
-   while(fields->elapsed<zero){
+  fields->elapsed-=GetUIFrameTime();
+  if(fields->elapsed<0.0f){
+   int limit=10;
+   while(fields->elapsed<0.0f){
     fields->elapsed+=fields->period;((WidgetDispatch*)((WidgetFragment*)this))->Slot84();
-    fields->period=one/(increment+one/fields->period);
+    fields->period=1.0f/(2.0f+1.0f/fields->period);
     if(--limit<0)break;
    }
    fields->elapsed=fields->period;
@@ -1427,7 +1421,7 @@ SpinSldr::~SpinSldr(void) {WidgetFragment* self=(WidgetFragment*)this;ProviderWi
 void SpinSldr::Slot24(void* context) {
     WidgetFragment* self = (WidgetFragment*)this;SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));GaugeValuePrefix* f=(GaugeValuePrefix*)self;f->target->Value();float span=(float)(((WidgetDispatch*)self)->Slot78()-f->inset);}
 void SpinSldr::Slot28(void) {
-    WidgetFragment* self = (WidgetFragment*)this;GaugeValuePrefix* f=(GaugeValuePrefix*)self;float x=(float)(self->left-gLayoutWidth/2);float y=CenteredGaugeY349(gLayoutHeight,self->top);DrawImageFrame(f->background,0,x,y-(8.0f),(0.0f));float value=f->target->Value();int width=((WidgetDispatch*)self)->Slot78();int pixel=(int)(value*(float)(width-f->inset));pixel+=self->left;CalculateScreenPosition(&x,&y,pixel,self->top+3);DrawImageFrame(f->marker,0,x,y,(0.0f));}
+    WidgetFragment* self = (WidgetFragment*)this;GaugeValuePrefix* f=(GaugeValuePrefix*)self;float x=(float)(self->left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-self->top);DrawImageFrame(f->background,0,x,y-(8.0f),(0.0f));float value=f->target->Value();int width=((WidgetDispatch*)self)->Slot78();int pixel=(int)(value*(float)(width-f->inset));pixel+=self->left;CalculateScreenPosition(&x,&y,pixel,self->top+3);DrawImageFrame(f->marker,0,x,y,(0.0f));}
 void SpinSldr::Slot3C(int x, int y) {
  ProviderWidgetPrefix* fields=(ProviderWidgetPrefix*)((WidgetFragment*)this);
  if(!fields->active){fields->active=1;fields->elapsed=fields->provider->Value();}
@@ -1436,9 +1430,7 @@ void SpinSldr::Slot3C(int x, int y) {
  else{
   int left=((WidgetFragment*)this)->left,knob=fields->width;int width=((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
   float denominator=(float)(width-knob);float ratio=(float)(x-left-knob/2)/denominator;
-  float one=(1.0f);float limited=one<ratio?one:ratio;
-  float zero=(0.0f);limited=limited>zero?limited:zero;
-  fields->provider->SetValue(limited);
+  fields->provider->SetValue(MaxF(MinF(1.0f,ratio),0.0f));
  }
 }
 void SpinSldr::Slot4C(int x, int y) {
@@ -1925,17 +1917,15 @@ void SimpleSlider::Slot28(void) {int previousFrame;
  SteppedFloatPrefix* f=(SteppedFloatPrefix*)((WidgetFragment*)this);
  if(f->value)fraction=(*f->value-f->minimum)/(f->maximum-f->minimum);
  else fraction=(1.0f);
- float coordinates[2];
- coordinates[1]=(0.0f);
- coordinates[0]=(0.0f);
- CalculateScreenPosition(&coordinates[1],&coordinates[0],((WidgetFragment*)this)->left,((WidgetFragment*)this)->top);
+ float x=0.0f,y=0.0f;
+ CalculateScreenPosition(&x,&y,((WidgetFragment*)this)->left,((WidgetFragment*)this)->top);
  float width=(float)((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
  height=(float)(((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top);
  filledWidth=fraction*(float)GetImageWidth(f->image);
  float imageHeight=(float)GetImageHeight(f->image);
  previousFrame=0;
  if(f->focus&&*f->focus==f->token)previousFrame=1;
- fn_802C5334(f->image,previousFrame,coordinates[1]+0.5f*(width-(float)GetImageWidth(f->image)),coordinates[0]+(imageHeight-height)/2.0f,(0.0f),filledWidth,imageHeight,(0.0f),(0.0f),fraction,(1.0f));
+ fn_802C5334(f->image,previousFrame,x+0.5f*(width-(float)GetImageWidth(f->image)),y+(imageHeight-height)/2.0f,(0.0f),filledWidth,imageHeight,(0.0f),(0.0f),fraction,(1.0f));
  
 previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));
  nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
@@ -1955,8 +1945,8 @@ previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));
  }else nextFrame=0;
  
 float previousOffset=ObservedArrowOffset(&f->previousTime),nextOffset=ObservedArrowOffset(&f->nextTime);
- previousOffset=(coordinates[1]-GetPictureWidth(previousArrow,previousFrame))-previousOffset;
- nextX=coordinates[1]+width;
+ previousOffset=(x-GetPictureWidth(previousArrow,previousFrame))-previousOffset;
+ nextX=x+width;
  nextX=nextOffset+nextX;
  u32 previousColor=0xffffffffu,nextColor=0xffffffffu;
  if(fraction<=__float_epsilon[0])previousColor=ObservedArrowColor(&f->previousTime);
@@ -1964,10 +1954,10 @@ float previousOffset=ObservedArrowOffset(&f->previousTime),nextOffset=ObservedAr
  
 if(previousArrow){float arrowWidth=GetPictureWidth(previousArrow,previousFrame);
  float arrowHeight=GetArtHeight(previousArrow,previousFrame);
- DrawArtPictureRect(previousArrow, previousOffset, coordinates[0]+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, previousFrame, previousColor);
+ DrawArtPictureRect(previousArrow, previousOffset, y+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, previousFrame, previousColor);
  }if(nextArrow){float arrowWidth=GetPictureWidth(nextArrow,nextFrame);
  float arrowHeight=GetArtHeight(nextArrow,nextFrame);
- DrawArtPictureRect(nextArrow, nextX, coordinates[0]+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, nextFrame, nextColor);
+ DrawArtPictureRect(nextArrow, nextX, y+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, nextFrame, nextColor);
  }}
 int SimpleSlider::Slot64(int key) {SteppedFloatPrefix* f=(SteppedFloatPrefix*)((WidgetFragment*)this);if(!f->focus||*f->focus!=f->token)return 0;switch(key){case 0x127:if(f->value&&*f->value!=f->maximum){f->nextTime=CalculateTimeDelta();*f->value=InlineWidgetMinimum(*f->value+f->step,f->maximum);}break;case 0x125:if(f->value&&*f->value!=f->minimum){f->previousTime=CalculateTimeDelta();*f->value=InlineWidgetMaximum(*f->value-f->step,f->minimum);}break;case 0x126:if(((ChoiceWindowPrefix*)((WidgetFragment*)this)->window)->depth>1){UpdateWindowMenuSelection(((WidgetFragment*)this)->window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(((ChoiceWindowPrefix*)((WidgetFragment*)this)->window)->depth>1){UpdateMenuSelection(((WidgetFragment*)this)->window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
 void SimpleSlider::Slot14(void) {if(fn_80129BC4(((WidgetFragment*)this))){Bound258* f=(Bound258*)((WidgetFragment*)this);f->focus=UpdateMenuEntries(((WidgetFragment*)this)->window,f->token,((WidgetFragment*)this));AddWidgetNotify(((WidgetFragment*)this),1,f->focus,4);}}
