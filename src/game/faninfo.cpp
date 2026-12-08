@@ -246,6 +246,3 @@ void fn_802BEB70(void) {
 }
 
 }  // extern "C"
-
-// NonMatching: fn_802BE7F8 builds the default cell's bits constant in three steps (li/ori/oris), fn_802BE8B4
-// numbers its saved registers differently, and fn_802BEB70 swaps two fmuls operands.

@@ -12,5 +12,3 @@ extern "C" {
 void fn_801E78A0(void) {}
 
 }  // extern "C"
-
-// Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.

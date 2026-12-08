@@ -67,7 +67,6 @@ void fn_802C2410(void) {
     lbl_804C109C.count = 0;
 }
 
-// Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
 void UpdateBoatTransforms(void) {
     for (int i = 0; i < lbl_804C109C.count; i++) {
         Boat b = lbl_804C109C.data[i];
