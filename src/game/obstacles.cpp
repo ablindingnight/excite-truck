@@ -99,7 +99,7 @@ public:
 class ObstacleBody : public RigidBody {
 public:
     ObstacleBody(void) {}
-    virtual ~ObstacleBody(void);
+    virtual ~ObstacleBody(void) {}
     virtual s32 vf2C(RPacket* p) { return 0; }
     virtual void vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
         *nb = 0;
@@ -225,12 +225,6 @@ u8* CreateTrackObstacle(void) {
 }  // extern "C"
 
 Obstacle::Obstacle(void) {}
-
-// Destructors are written out of line and also expanded into the derived destructors.
-#pragma push
-#pragma auto_inline on
-ObstacleBody::~ObstacleBody(void) {}
-#pragma pop
 
 
 // A contact corner (corners.cpp), kept in a body's list at 0xD0.
@@ -968,14 +962,15 @@ void fn_801AC254(u8* p) {
     }
 }
 
+}  // extern "C"
+
+inline Obstacle::~Obstacle(void) { lbl_8055E5E4 = 0; }
+
+extern "C" {
+
 u8* CreateDynamicObstacle(void) { return (u8*)new ("DynamicObstacle") DynamicObstacle; }
 
 }  // extern "C"
-
-#pragma push
-#pragma auto_inline on
-Obstacle::~Obstacle(void) { lbl_8055E5E4 = 0; }
-#pragma pop
 
 FencePole::FencePole(void) {
     if (!lbl_8055E5EC) {
