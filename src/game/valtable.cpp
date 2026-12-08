@@ -355,7 +355,6 @@ ValueNode* fn_8013184C(void) {
 }  // extern "C"
 
 ValueFileNode::ValueFileNode(ValueFile* base) {
-    int i;
     SwapWordB((u8*)&pairs);
     pairs = (ValuePair*)((u8*)pairs + (u32)base);
     SwapWordB((u8*)&count);
@@ -367,7 +366,7 @@ ValueFileNode::ValueFileNode(ValueFile* base) {
     if (parentName) {
         parentName += (u32)base;
     }
-    for (i = 0; i < count; i++) {
+    for (int i = 0; i < count; i++) {
         ValuePair* p = &pairs[i];
         SwapWordB((u8*)&p->key);
         SwapWordB((u8*)&p->value);
