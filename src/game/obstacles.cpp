@@ -379,6 +379,14 @@ static inline void ObRotate(ValVec3* out, const f32* m, const ValVec3* v) {
     }
 }
 
+// out = v carried into the world by m.
+static inline void ToWorld(ValVec3* out, const RMtx* m, const ValVec3* v) {
+    ObRotate(out, (const f32*)m, v);
+    out->x += m->pos.x;
+    out->y += m->pos.y;
+    out->z += m->pos.z;
+}
+
 // Builds an obstacle's body from its placement record: rigid body, pose, mass-derived spring, then the contact
 // corners and collision shape for its type (ball, boxes, post, wall, horse, cone, barrel, wedge, poly volume,
 // barrier, tube, mesh corners), the shared surface kind, corner friction, the linked obstacle chain and its path.
@@ -791,10 +799,7 @@ void Obstacle::Update(void) {
     }
     if (u235) {
         ObHitMsg m;
-        ObRotate(&m.pos, (f32*)&world.rot.x, (ValVec3*)&hitOffset);
-        m.pos.x += world.pos.x;
-        m.pos.y += world.pos.y;
-        m.pos.z += world.pos.z;
+        ToWorld(&m.pos, (RMtx*)&world, (ValVec3*)&hitOffset);
         m.obj = (u8*)this;
         m.flag = u234;
         fn_801796CC(9, &m, sizeof(ObHitMsg));
@@ -1056,22 +1061,14 @@ void FencePole::Reset(void) {
         for (int i = 0; i < lbl_8055E5EC; i++) {
             FencePole* o = lbl_80435628[i];
             ValVec3 a;
-            ObRotate(&a, (f32*)&o->restPose, (ValVec3*)o->anchor);
-            a.x += o->restPose.pos.x;
-            a.y += o->restPose.pos.y;
-            a.z += o->restPose.pos.z;
+            ToWorld(&a, &o->restPose, (ValVec3*)o->anchor);
             if (o->prev) {
                 f32 r = 0.5f + 1.1f * PSVECDistance((const Vec*)&o->restPose.pos, (const Vec*)&o->prev->restPose.pos);
                 if (o->u240) {
                     SetRagdollShapeParams((u8*)o->u240, r, nv, nv + 5);
                 }
-                FencePole* prev = o->prev;
                 ValVec3 b;
-                ValVec3* lp = (ValVec3*)prev->anchor;
-                ObRotate(&b, (f32*)&prev->restPose, lp);
-                b.x += prev->restPose.pos.x;
-                b.y += prev->restPose.pos.y;
-                b.z += prev->restPose.pos.z;
+                ToWorld(&b, &o->prev->restPose, (ValVec3*)o->prev->anchor);
                 for (int j = 0; j < 5; j++) {
                     if (j > 0) {
                         FenceVert* v = &verts[nv++];
@@ -1177,18 +1174,9 @@ void FencePole::vf28(u8* buf) {
     WriteFencePose(buf, this);
     if (((u8*)prev)) {
         ValVec3 a;
-        ObRotate(&a, (f32*)&mtx.rot.x, (ValVec3*)&this->anchor);
-        a.x += mtx.pos.x;
-        a.y += mtx.pos.y;
-        a.z += mtx.pos.z;
-        const ValVec3* anchor;
-        FencePole* o = prev;
+        ToWorld(&a, (RMtx*)&mtx, (ValVec3*)anchor);
         ValVec3 b;
-        anchor = (const ValVec3*)o->anchor;
-        ObRotate(&b, (const f32*)&o->mtx, anchor);
-        b.x += o->mtx.pos.x;
-        b.y += o->mtx.pos.y;
-        b.z += o->mtx.pos.z;
+        ToWorld(&b, (RMtx*)&prev->mtx, (ValVec3*)prev->anchor);
     }
 }
 
