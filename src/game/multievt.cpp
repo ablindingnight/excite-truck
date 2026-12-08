@@ -532,9 +532,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
         }
     }
     events->SetEnv(pairs, list.data[cur].env);
-    /* Form unproven: retail calls Select virtually through a pointer known to be &events */
-    EvPicker* pe = e;
-    pe->Select(lastTrack, lastEve);
+    e->Select(lastTrack, lastEve);
     MoviePath(movie, list.data[cur].env);
 }
 
