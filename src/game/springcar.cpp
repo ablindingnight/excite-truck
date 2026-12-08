@@ -259,7 +259,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
                 imp.y = -q * (mass / 0.016683351f);
             }
             pen += extra;
-            RVec3 at = *(RVec3*)&car->mtx.rot.z;
+            RVec3 at = car->mtx.rot.z;
             f32 absPen = AbsD(pen);
             at.y = 0.0f;
             if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct((const Vec*)&at, (const Vec*)&n) < 0.0f && (f32)__fabs(car->avel.y) < 1.5707964f) {
