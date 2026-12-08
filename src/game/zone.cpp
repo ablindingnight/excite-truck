@@ -1333,7 +1333,7 @@ void Gate::Scale(f32 f) {
     b.y = 0.0f;
     a.y = 0.0f;
     d = PSVECDistance(&a, &b);
-#define s (f / d)
+    f32 s = f / d;
     {
         f32 ay;
         f32 az;
@@ -1354,7 +1354,6 @@ void Gate::Scale(f32 f) {
         a = ZoneVec3(mid.x + s * (ax - mid.x), mid.y + s * (ay - mid.y), mid.z + s * (az - mid.z));
         b = ZoneVec3(mid.x + s * (bx - mid.x), mid.y + s * (by - mid.y), mid.z + s * (bz - mid.z));
     }
-#undef s
 }
 
 Gate& Gate::operator=(const Gate& o) {
@@ -1974,10 +1973,7 @@ void ZoneMaster::DrawHud(int p) const {
 void ZoneMaster::DrawRing(const Gate* g, int c) const {
     PlainValMatrix m;
     f32 s;
-    {
-        ZoneVec3 mid = g->Center();
-        m.origin = mid;
-    }
+    m.origin = g->Center();
     m.basis.x.x = g->a.x - g->b.x;
     m.basis.x.y = g->a.y - g->b.y;
     m.basis.x.z = g->a.z - g->b.z;
@@ -2005,8 +2001,7 @@ void ZoneMaster::DrawHits(FixedArray<GateHit, 8>* __restrict hits) {
     int i = hits->count - 1;
     for (; i >= 0; i--) {
         GateHit* data = hits->data;
-        Gate* g;
-        g = data[i].gate;
+        Gate* g = data[i].gate;
         if (g->ring) {
             if (pts.count > 0) {
                 glow.Draw(pts.data, pts.count, i288);
