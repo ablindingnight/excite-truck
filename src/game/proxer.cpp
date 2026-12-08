@@ -236,13 +236,13 @@ bool fn_80137078(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
 }
 
 int fn_80137140(int i, int j) {
-    u8* ca = fn_8017960C(i);
-    u8* cb = fn_8017960C(j);
-    const ModelInfo* ma = (const ModelInfo*)fn_802C6C34(((CarBody*)ca)->model);
-    const ModelInfo* mb = (const ModelInfo*)fn_802C6C34(((CarBody*)cb)->model);
+    CarBody* ca = (CarBody*)fn_8017960C(i);
+    CarBody* cb = (CarBody*)fn_8017960C(j);
+    const ModelInfo* ma = (const ModelInfo*)fn_802C6C34(ca->model);
+    const ModelInfo* mb = (const ModelInfo*)fn_802C6C34(cb->model);
     int r = 0;
-    if (fn_80137078((ProxBody*)(ca + 0x3C), (ProxBody*)(cb + 0x3C), ma->box[5], mb->box[4]) &&
-        fn_80137078((ProxBody*)(cb + 0x3C), (ProxBody*)(ca + 0x3C), mb->box[5], ma->box[4])) {
+    if (fn_80137078((ProxBody*)&ca->mtx, (ProxBody*)&cb->mtx, ma->box[5], mb->box[4]) &&
+        fn_80137078((ProxBody*)&cb->mtx, (ProxBody*)&ca->mtx, mb->box[5], ma->box[4])) {
         r = 1;
     }
     return r;
