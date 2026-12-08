@@ -240,12 +240,6 @@ struct OrbitCarState {
 
 #define NearEq(a, b) ((f32)__fabs((a) - (b)) <= __float_epsilon[0])
 
-static inline f32 InvLerpClamped(f32 a, f32 b, f32 x) {
-    f32 t = (x - a) / (b - a);
-    CLAMP01(t);
-    return t;
-}
-
 static inline f32 RampValue(const Ramp* r) {
     f32 t1 = r->t1;
     f32 t0 = r->t0;
@@ -646,8 +640,7 @@ f32 GetOrbitSpeedFactor(int i) {
                     boost = 0.5f;
                 }
             } else {
-                f32 t = InvLerpClamped(0.0f, 0.002f, GetDeityCarByIndex(i)->Physics()->engine->throttle);
-                boost = Lerp(0.6f, 0.0f, t);
+                boost = LerpRange(0.0f, 0.002f, 0.6f, 0.0f, GetDeityCarByIndex(i)->Physics()->engine->throttle);
             }
             gOrbitCarStates->a.data[i].boost = boost;
             f += boost;
