@@ -93,21 +93,17 @@ int MemCardSystemLoad(void) {
     u32 total;
     int i;
     MemCardHeader* h;
-    int ok;
-    int failed;
-    s32 dataSize;
-    u8* p;
     u8 loaded[10];
     total = fn_802E7130();
-    dataSize = total - 0x20D0;
+    s32 dataSize = total - 0x20D0;
     h = (MemCardHeader*)fn_801284E8("mcs_data", total);
     memset(h, 0, 0x20D0);
-    memset((u8*)h + 0x20D0, 0, dataSize);
+    memset(h->data, 0, dataSize);
     for (i = 0; i < 10; i++) {
         loaded[i] = 0;
     }
-    ok = 0;
-    failed = 0;
+    int ok = 0;
+    int failed = 0;
     if (!ReadMemoryCardFile(lbl_8055D200[0], h, total)) {
         fn_802E30C8("MemCardSystemLoad fails");
         failed = 1;
@@ -123,7 +119,7 @@ int MemCardSystemLoad(void) {
         if (sum != h->checksum) {
             fn_802E30C8("Memcard: bad checksum (%x != %x)", sum, h->checksum);
         } else {
-            p = h->data;
+            u8* p = h->data;
             ok = 1;
             for (i = 0; i < h->count; i++) {
                 ChunkHeader* c = &h->chunks[i];
@@ -132,8 +128,7 @@ int MemCardSystemLoad(void) {
                 }
             }
             if (ok) {
-                int j;
-                for (j = 0; j < h->count; j++) {
+                for (int j = 0; j < h->count; j++) {
                     ChunkHeader* ch = &h->chunks[j];
                     int idx = fn_802E721C(ch->cookie, ch->version, ch->size);
                     if (idx >= 0) {
@@ -182,19 +177,16 @@ int fn_802E6FBC(void) {
     MemCardChunk* m;
     ChunkHeader* ch;
     int i;
-    u32 total;
-    MemCardHeader* h;
-    u8* p;
-    total = fn_802E7130();
-    h = (MemCardHeader*)fn_801284E8("mcs_data", total);
+    u32 total = fn_802E7130();
+    MemCardHeader* h = (MemCardHeader*)fn_801284E8("mcs_data", total);
     memset(h, 0, 0x20D0);
     h->magic = 'MCSH';
     h->version = 4;
     h->headerSize = 0x20D0;
     h->dataSize = total - 0x20D0;
     h->count = lbl_8055FFC0;
-    memset((u8*)h + 0x20D0, 0, total - 0x20D0);
-    p = h->data;
+    memset(h->data, 0, total - 0x20D0);
+    u8* p = h->data;
     m = lbl_804FC8B0;
     ch = h->chunks;
     for (i = 0; i < lbl_8055FFC0; m++, ch++, i++) {
@@ -230,8 +222,8 @@ u32 fn_802E7130(void) {
 }
 
 int fn_802E721C(u32 cookie, u32 version, s32 size) {
-    MemCardChunk* c = lbl_804FC8B0;
-    for (int i = 0; i < lbl_8055FFC0; c++, i++) {
+    for (int i = 0; i < lbl_8055FFC0; i++) {
+        MemCardChunk* c = &lbl_804FC8B0[i];
         if (c->cookie == cookie) {
             if (c->version != version || c->size != size) {
                 fn_802E30C8("MemCardSystem: bad chunk format for %x", cookie);
@@ -244,5 +236,3 @@ int fn_802E721C(u32 cookie, u32 version, s32 size) {
 }
 
 }  // extern "C"
-
-// Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
