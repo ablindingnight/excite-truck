@@ -239,9 +239,7 @@ void fn_802DAA18(BoneCmd* c) {
 }
 
 // Helper names unproven: vector steps as the target evaluates them.
-static inline void ScaleV3(void* o_, const void* a_, f32 s) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
+static inline void ScaleV3(f32* o, const f32* a, f32 s) {
     o[0] = a[0] * s;
     o[1] = a[1] * s;
     o[2] = a[2] * s;
