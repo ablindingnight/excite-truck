@@ -411,11 +411,9 @@ struct Grid {
     }
     void Add(Item* it, int x, int y);
     void Put(Item* it, int x, int y) {
-        int d;
-        int s = size;
-        d = s * 2;
-        int cx = (x - s + 0x200) / d;
-        int cy = (y - s + 0x200) / d;
+        int d = size * 2;
+        int cx = (x - size + 0x200) / d;
+        int cy = (y - size + 0x200) / d;
         Cell<Item*>* c = &cells[cy * (0x400 / d) + cx];
         Item** slot = c->Alloc(pool);
         if (slot) {
