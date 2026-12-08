@@ -1552,8 +1552,6 @@ inline void ChalList::Update(void) {
     for (i = 0; i < lbl_8055E4D0; i++) {
         TCar* car = gCarBodies[i];
         RMtx m;
-        ValVec3 v;
-        ValVec3 w;
         SetCarBrake(car, 1.0f);
         SetCarThrottle(car, 0.0f);
         SetCarSteering(car, 0.0f);
@@ -1561,13 +1559,7 @@ inline void ChalList::Update(void) {
         m.pos.x = 0.0f;
         m.pos.y = 999.0f + 20.0f * (f32)i;
         m.pos.z = 0.0f;
-        w.x = 0.0f;
-        w.y = 0.0f;
-        w.z = 0.0f;
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
-        ((RigidBody*)car)->SetState((const RMtx*)&m, (const RVec3*)&v, (const RVec3*)&w);
+        ((RigidBody*)car)->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
     if (pick) {
         fn_801796BC(0);

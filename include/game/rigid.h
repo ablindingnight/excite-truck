@@ -54,7 +54,7 @@ public:
     void VelAt(RVec3* out, const RVec3* p);
     void VelAt2(RVec3* out, const RVec3* p);
     void Flush(RVec3* f, RVec3* t);
-    void SetState(const RMtx* m, const RVec3* v, const RVec3* w);
+    void SetState(const RMtx* m, const RVec3& v, const RVec3& w);
     void UpdateCell(void);
     const RVec3* Vel(void);  // inline, defined in ball.cpp after its first use (weak copy 0x8017EAFC)
     Corner* contacts;  // offset 0xD0

@@ -82,7 +82,7 @@ public:
     virtual u8 IsAsleep(void) = 0;                                                      // 0x1C
     virtual void SetAwake(int on) = 0;                                                  // 0x20
     virtual void Push(f32* v, f32* off) = 0;                                            // 0x24
-    virtual void SetState(const Pose12* pose, const ValVec3* lo, const ValVec3* hi) = 0;  // 0x28
+    virtual void SetState(const Pose12* pose, const RVec3& v, const RVec3& w) = 0;  // 0x28
     virtual void Rest(void) = 0;                                                        // 0x2C
     u32 owner;  // offset 0x4
 };
@@ -907,15 +907,15 @@ public:
         at[2] = mtx.pos.z + off[2];
         OnHit((const RVec3*)push, (const RVec3*)at, 100, 0);
     }
-    virtual void SetState(const Pose12* pose, const ValVec3* lo, const ValVec3* hi) {
+    virtual void SetState(const Pose12* pose, const RVec3& v, const RVec3& w) {
         *(Pose12*)&mtx = *pose;
         CollVolume::Transform();
-        vel.x = lo->x;
-        vel.y = lo->y;
-        vel.z = lo->z;
-        avel.x = hi->x;
-        avel.y = hi->y;
-        avel.z = hi->z;
+        vel.x = v.x;
+        vel.y = v.y;
+        vel.z = v.z;
+        avel.x = w.x;
+        avel.y = w.y;
+        avel.z = w.z;
         InitializeObstacleData((u8*)this);
     }
     virtual void Rest(void) {

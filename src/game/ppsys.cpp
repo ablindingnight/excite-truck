@@ -538,11 +538,11 @@ void StepPSysAndGetPoints(PSys* s, RVec3* out, s32* n, const RVec3& org, const R
     *n = k;
 }
 
-void StepPSysWithForce(PSys* s, const RVec3* org, const RVec3* up, const RVec3* f, void*) {
-    s->org = *org;
-    s->up = *up;
+void StepPSysWithForce(PSys* s, const RVec3& org, const RVec3& up, const RVec3& f, const RVec3&) {
+    s->org = org;
+    s->up = up;
     RVec3 a;
-    TScale(&a, f, 0.0110011f);
+    TScale(&a, &f, 0.0110011f);
     ApplyAcceleration(s, &a);
     StepPSys(s);
 }

@@ -538,11 +538,11 @@ void RigidBody::Flush(RVec3* f, RVec3* t) {
     UpdateCell();
 }
 
-void RigidBody::SetState(const RMtx* m, const RVec3* v, const RVec3* w) {
+void RigidBody::SetState(const RMtx* m, const RVec3& v, const RVec3& w) {
     mtx = *m;
     Transform();
-    vel = *v;
-    avel = *w;
+    vel = v;
+    avel = w;
 }
 
 void RigidBody::UpdateCell(void) {

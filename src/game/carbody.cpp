@@ -3431,7 +3431,7 @@ void BuildSpringSystem(CarBody* p) {
 #include <math.h>
 extern "C" {
 double fmod(double x, double y);
-void StepPSysWithForce(u8* sim, RVec3* gravity, RVec3* up, RVec3* force, RVec3* torque);
+void StepPSysWithForce(u8* sim, const RVec3& gravity, const RVec3& up, const RVec3& force, const RVec3& torque);
 
 // Feeds the flapping parts (flags/aerials at 0x26C4/0x26C8) their wind and motion input.
 void UpdateFlappingParts(CarBody* p) {
@@ -3442,12 +3442,12 @@ void UpdateFlappingParts(CarBody* p) {
         f32 t = gPhysicsTime;
         RVec3 wind(1681.65f * (fmodf(t, 0.16f) - 0.08f), 1954.35f * (fmodf(t, 0.14f) - 0.07f),
                   1363.5f * (fmodf(t, 0.2f) - 0.1f));
-        StepPSysWithForce(p->f26C4, &gravity, &up, &wind, &zero);
+        StepPSysWithForce(p->f26C4, gravity, up, wind, zero);
     }
     if (p->f26C8) {
         RVec3 v;
         Scale(&v, &p->vel, -227.25f);
-        StepPSysWithForce(p->f26C8, &gravity, &up, &v, &zero);
+        StepPSysWithForce(p->f26C8, gravity, up, v, zero);
     }
 }
 

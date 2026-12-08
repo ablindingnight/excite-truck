@@ -284,8 +284,8 @@ inline void PathMan::vf14(void) {
                 StepPathFollower(c->follower, 0.016683352f * c->speed);
             }
             PlainValMatrix mtx;
-            V3 vel;
-            V3 spin;
+            RVec3 vel;
+            RVec3 spin;
             if (EvalPathFollower(c->follower, &mtx, &vel, &spin)) {
                 vel.x *= 59.94f;
                 vel.y *= 59.94f;
@@ -296,7 +296,7 @@ inline void PathMan::vf14(void) {
                 if (c->grounded) {
                     mtx.origin.y = GetGroundHeightNoHint(mtx.origin.x, mtx.origin.z) + c->groundOffset;
                 }
-                ((RigidBody*)c->obj)->SetState((const RMtx*)&mtx, (const RVec3*)&vel, (const RVec3*)&spin);
+                ((RigidBody*)c->obj)->SetState((const RMtx*)&mtx, vel, spin);
             } else if (!lbl_8055E980) {
                 lbl_8055E980 = 1;
                 DebugPrint("%s", "pathman: would have used uninitialized memory before");

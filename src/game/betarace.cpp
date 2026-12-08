@@ -438,24 +438,14 @@ public:
     f32 start;       // offset 0x14
     void Hide(void) {
         f32 m[12];
-        f32 vel[3];
-        f32 spin[3];
         IdentityRows(m);
         m[10] = -9999.0f;
-        spin[0] = 0.0f;
-        spin[1] = 0.0f;
-        spin[2] = 0.0f;
-        vel[0] = 0.0f;
-        vel[1] = 0.0f;
-        vel[2] = 0.0f;
-        body->SetState(m, vel, spin);
+        body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         body->SetActive(0);
         start = gPhysicsTime + 10.0f;
     }
     void Show(void) {
         f32 m[12];
-        f32 vel[3];
-        f32 spin[3];
         m[0] = 1.0f;
         m[1] = 0.0f;
         m[2] = 0.0f;
@@ -472,13 +462,7 @@ public:
         origin[0] = pos[0];
         origin[1] = pos[1];
         origin[2] = pos[2];
-        spin[0] = 0.0f;
-        spin[1] = 0.0f;
-        spin[2] = 0.0f;
-        vel[0] = 0.0f;
-        vel[1] = 0.0f;
-        vel[2] = 0.0f;
-        body->SetState(m, vel, spin);
+        body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
     virtual int Ready(void) { return 0; }  // vptr at 0x18
 };
@@ -3137,15 +3121,7 @@ extern s32 lbl_8055E4D0;  // cars in the race
 extern f32 lbl_80559EC8;  // spin trigger wobble speed
 
 static inline void Rest(Token* b, const f32* m) {
-    f32 vel[3];
-    f32 spin[3];
-    spin[0] = 0.0f;
-    spin[1] = 0.0f;
-    spin[2] = 0.0f;
-    vel[0] = 0.0f;
-    vel[1] = 0.0f;
-    vel[2] = 0.0f;
-    b->body->SetState(m, vel, spin);
+    b->body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
 }
 
 static inline void LaunchBump(Token* b) {
@@ -3169,8 +3145,6 @@ static inline f32 BumpCosine(f32 a) { return (f32)cos(a); }
 static inline void UpdateBump(Token* b) {
     if (b->active) {
         f32 m[12];
-        f32 vel[3];
-        f32 spin[3];
         f32 a;
         f32 c;
         f32 s;
@@ -3195,13 +3169,7 @@ static inline void UpdateBump(Token* b) {
             m[1] = -m[1];
             m[2] = -m[2];
         }
-        spin[0] = 0.0f;
-        spin[1] = 0.0f;
-        spin[2] = 0.0f;
-        vel[0] = 0.0f;
-        vel[1] = 0.0f;
-        vel[2] = 0.0f;
-        b->body->SetState(m, vel, spin);
+        b->body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     } else if (b->Ready() && gPhysicsTime > b->start) {
         LaunchBump(b);
     }
