@@ -21,6 +21,7 @@ struct VecBase {
         count = 0;
         cap = 0;
     }
+    T& At(int i) { return data[i]; }
     T& Next(void) { return data[count++]; }
     int Size(void) const { return count; }
     int CanAdd(void) const { return count + 1 <= cap; }
