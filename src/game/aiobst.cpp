@@ -408,8 +408,6 @@ extern "C" {
 
 static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
 
-#pragma push
-#pragma opt_lifetimes off  /* Setting unproven: recovers the fill-loop register reuse. */
 int fn_8015F848(ObstBin* bins, f32 range) {
     f32 d;
     int i;
@@ -423,10 +421,7 @@ int fn_8015F848(ObstBin* bins, f32 range) {
                     ObstBin* a = &bins[last];
                     ObstBin* b = &bins[i];
                     for (; last <= i; last++) {
-                        const f32 distance = b->dist;
-                        d = a->dist;
-                        d = d < distance ? d : distance;
-                        bins[last].dist = d;
+                        bins[last].dist = MinF(a->dist, b->dist);
                     }
                 }
             }
@@ -435,7 +430,6 @@ int fn_8015F848(ObstBin* bins, f32 range) {
     }
     return last >= 0;
 }
-#pragma pop
 
 static inline f32 WinMin(ObstBin* bins, f32 x) {  /* Helper name unproven */
     int n = lbl_8055E2A8 / 2 + 1;
