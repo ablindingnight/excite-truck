@@ -543,8 +543,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
 }
 
 f32 EaseQuadratic(f32 t, f32 a) {
-    f32 sq = t * t;
-    return (1.0f - a) * t + a * sq;
+    return (1.0f - a) * t + a * Sq(t);
 }
 
 s32 GetCarGear(CarBody* car);
@@ -643,12 +642,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
             f32 w = s + 0.7f * (1.0f - s);
             c->tf.axes.fwd = RVec3(Lerp(f.x, c->tf.axes.fwd.x, w), Lerp(f.y, c->tf.axes.fwd.y, w), Lerp(f.z, c->tf.axes.fwd.z, w));
         } else {
-            f32 y2 = c->tf.axes.fwd.y;
-            f32 sideZ = -c->tf.axes.fwd.x;
-            CVec3 side;
-            side.x = c->tf.axes.fwd.z;
-            side.y = y2;
-            side.z = sideZ;
+            RVec3 side(c->tf.axes.fwd.z, c->tf.axes.fwd.y, -c->tf.axes.fwd.x);
             f32 kk = 0.1f * (PSVECDotProduct((const Vec*)&side.x, &f) > 0.0f ? 1.0f : -1.0f);
             c->tf.axes.fwd.x = c->tf.axes.fwd.x + side.x * kk;
             c->tf.axes.fwd.y = c->tf.axes.fwd.y + side.y * kk;
