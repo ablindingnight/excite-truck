@@ -3476,28 +3476,21 @@ static inline void DrawPuddleMarker(const Puddle* p, u32 col) {
     b.y += 0.75f;
     DrawLineSegment(&a, &b, col, p->r);
 }
-// Retail compiled vf48 with dead-assignment elimination off: the mode-1 colour assignment survives (so the car and
-// mode tests stay) and the back end deletes its load (same family as gtext DrawTextWithOutlineAndAlignment and pickup DrawPickups).
-#pragma push
-#pragma opt_dead_assignments off
 inline void BetaMaster::vf48(void) {
-    u32 col;
-    int i;
-    BetaCar* c = &cars[GetViewCar(GetCurrentViewIndex())];
-    if (c && c->mode != 0) {
-        if (c->mode == 1) {
-            col = lbl_8055E230.value;
-        }
+    int car = GetViewCar(GetCurrentViewIndex());
+    BetaCar* c = &cars[car];
+    if (c) {
+        // Unused in retail too: only the tests leading to it are left (what it fed is unproven; as in vf44).
+        int on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
     }
-    col = lbl_8055E230.value;
-    for (i = 0; i < puddles.a.count; i++) {
+    u32 col = lbl_8055E230.value;
+    for (int i = 0; i < puddles.a.count; i++) {
         Puddle* p = puddles.a.data[i];
         if (p->b10) {
             DrawPuddleMarker(p, col);
         }
     }
 }
-#pragma pop
 
 
 // ---------------------------------------------------------------------------------------------------
