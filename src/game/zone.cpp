@@ -2263,17 +2263,14 @@ inline void ZoneMaster::UpdateCars(void) {
                         break;
                     case 2: {
                         f32 add;
-                        if (c->gates == c->streak) {
-                            if (TimeBonusPoints(c) == MaxBonus(level)) {
-                                c->streak++;
-                                goto counted;
+                        if (c->gates == c->streak && TimeBonusPoints(c) == MaxBonus(level)) {
+                            c->streak++;
+                        } else {
+                            if (c->streak > 0) {
+                                c->tD0.Start();
                             }
+                            c->streak = 0;
                         }
-                        if (c->streak > 0) {
-                            c->tD0.Start();
-                        }
-                        c->streak = 0;
-                    counted:
                         c->OnGate();
                         ScoreGate(c);
                         if (c->gates == lbl_8042FB3C.levelupGates) {
