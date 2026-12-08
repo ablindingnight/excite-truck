@@ -1970,10 +1970,8 @@ u8 lbl_80435020[0x30];  // scratch tube volume for box edges
 }
 extern "C" {
 
-// Actual axis lookup by byte stride; original helper boundary/name unproven.
-static inline BoxAxis& BoxHalfAxisAt(BoxAxis* axes, int index) {
-    return *(BoxAxis*)((char*)axes + index * sizeof(BoxAxis));
-}
+// Helper name unproven.
+static inline BoxAxis& BoxHalfAxisAt(BoxAxis* axes, u32 index) { return axes[index]; }
 
 int fn_8019E500(u8* p, u8* q) {
     TubeShape* t;
