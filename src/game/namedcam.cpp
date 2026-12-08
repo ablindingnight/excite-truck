@@ -100,9 +100,7 @@ extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 extern "C" f32 GetCamTransitionProgress(int i);
 extern "C" double sqrt(double x);
 
-static inline f32 AbsF(f32 x) { double a = __fabs(x); return a; }
-
-static inline int Near(f32 x) { return AbsF(x) <= __float_epsilon[0]; }
+static inline int Near(f32 x) { return FAbs(x) <= __float_epsilon[0]; }
 
 static inline int SamePose(const CamPose* a, const CamPose* b) {
     int same = Near(PSVECSquareDistance((const Vec*)&a->origin, (const Vec*)&b->origin));
@@ -153,7 +151,7 @@ static inline void PoseToQuat(const CamPose* p, f32* q) {
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
 void StartNamedCamTransition(const CamPose* a, const CamPose* b, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
-    if (AbsF(fovA - fovB) <= __float_epsilon[0] && SamePose(a, b)) {
+    if (FAbs(fovA - fovB) <= __float_epsilon[0] && SamePose(a, b)) {
         return;
     }
     gNamedCamTransitions[slot].dur = dur;
