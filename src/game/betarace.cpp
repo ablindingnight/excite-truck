@@ -1813,14 +1813,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         for (j = 0; j < puddles->count; j++) {
             Puddle* p = puddles->items[j];
             const RVec3& pos = rc->mtx.pos;
-            f32 dz = pos.z - p->pos.z;
-            f32 dx = pos.x - p->pos.x;
-            const f32 radius = p->r;
-            // PROVISIONAL actual squared-value names and ownership.
-            f32 dxSquared = dx * dx;
-            f32 dzSquared = dz * dz;
-            f32 radiusSquared = radius * radius;
-            if (dxSquared + dzSquared < radiusSquared ? rc->airborne > 0 : 0) {
+            if (Sq(pos.x - p->pos.x) + Sq(pos.z - p->pos.z) < Sq(p->r) ? rc->airborne > 0 : 0) {
                 f32 v = rc->f25A0 - 0.1f;
                 rc->f25A0 = 0.0f > v ? 0.0f : v;
             }
@@ -2845,7 +2838,7 @@ void ResetGroundHint(s16* h);
 void SnapToGroundWithHint(s16* h, const f32* pos);
 s32 GetUtilCenterline(void);
 void GetModelBox(s32 model, f32* box);
-TrackSample fn_80136594(s32 track, const f32* xz);  // idealline: returns the ILPos by value
+TrackSample fn_80136594(s32 track, const V2* xz);  // idealline: returns the ILPos by value
 double acos(double x);
 s32 AllocObjectHandles(int a);
 s32 AddSolObj(BoxShape* v, const f32* m, s32 h);
@@ -2991,7 +2984,6 @@ inline Pickup::Pickup(ValueNode* n) {
         f32 box[6];
         f32 m[12];
         f32 cr[3];
-        f32 xz[2];
         f32 hx;
         f32 hz;
         f32 hy;
@@ -3000,11 +2992,8 @@ inline Pickup::Pickup(ValueNode* n) {
         m[9] = pos[0];
         m[10] = pos[1];
         m[11] = pos[2];
-        // PROVISIONAL actual Z input-value owner; original spelling/ownership unproven.
-        const f32 positionZ = pos[2];
-        xz[0] = pos[0];
-        xz[1] = positionZ;
-        const TrackSample& ts = fn_80136594(trk, xz);
+        V2C xz(pos[0], pos[2]);
+        const TrackSample& ts = fn_80136594(trk, &xz);
         {
             Seg* s0 = ts.seg;
             f32 len;
@@ -3621,10 +3610,7 @@ inline void DrawMorph(const VPos& pos, int tex, int realClock) {
     s32* ring;
     Xform* pa;
     Mat3* pq;
-    f32 z = pos.z;
-    p.y = pos.y;
-    p.x = pos.x;
-    p.z = z;
+    p.Set(pos.x, pos.y, pos.z);
     t = realClock ? 0.001f * GetMilliseconds() : GetWorldTime();
     a1 = 6.2831855f * (f32)fmod(1.5f * t, 1.0);
     a2 = 6.2831855f * (f32)fmod(0.5f * t, 1.0);
