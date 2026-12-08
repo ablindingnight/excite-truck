@@ -1415,6 +1415,8 @@ public:
     QueueNode* FindNodeFor(const char* name);
 
     TocSizer sizer;          // offset 0x4
+    int Drop(const char* name);
+
     NodePool pool;           // offset 0x8
     QueueNode storage[32];   // offset 0x18
     NodeList pending;        // offset 0xA18
@@ -1622,46 +1624,41 @@ QueueNode* NodePool::Alloc(void) {
 
 QueueNode* NodeList::First(void) { return head; }
 
-#pragma push
-#pragma opt_propagation off
+// Waits for a pending load of `name` and frees its finished node; returns 0 when none was held.
+inline int AsyncSetQueue::Drop(const char* name) {
+    int found = 0;
+    for (QueueNode* n = pending.First(); n; n = n->next) {
+        if (!strcasecmp(n->name, name)) {
+            Wait(name);
+            break;
+        }
+    }
+    for (QueueNode* n = pending.First(); n; n = n->next) {
+        if (!strcasecmp(n->name, name)) {
+            fn_802E317C(ResStrings::DetachedNodeMessage());
+        }
+    }
+    for (QueueNode* n = pool.Used(); n; n = n->link) {
+        if (!strcasecmp(n->name, name)) {
+            n->Free();
+            pool.Free(n);
+            found = 1;
+            break;
+        }
+    }
+    return found;
+}
+
 extern "C" void fn_8012E498(const char* name) {
-    int found;
-    AsyncSetQueue* q;
-    ResourceSet* set;
     fn_8012E81C(name);
-    set = FindResourceByName(lbl_8055E000, name);
+    ResourceSet* set = FindResourceByName(lbl_8055E000, name);
     if (set && --set->refs == 0) {
-        q = lbl_8055E014;
-        if (q) {
-            found = 0;
-            QueueNode* n;
-            for (n = q->pending.First(); n; n = n->next) {
-                if (!strcasecmp(n->name, name)) {
-                    q->Wait(name);
-                    break;
-                }
-            }
-            for (n = q->pending.First(); n; n = n->next) {
-                if (!strcasecmp(n->name, name)) {
-                    fn_802E317C(ResStrings::DetachedNodeMessage());
-                }
-            }
-            for (n = q->pool.Used(); n; n = n->link) {
-                if (!strcasecmp(n->name, name)) {
-                    n->Free();
-                    q->pool.Free(n);
-                    found = 1;
-                    break;
-                }
-            }
-            if (found) {
-                return;
-            }
+        if (lbl_8055E014 && lbl_8055E014->Drop(name)) {
+            return;
         }
         UnloadResourceSet(&lbl_8055E000, set);
     }
 }
-#pragma pop
 
 void NodePool::Free(QueueNode* n) {
     int found = 0;
