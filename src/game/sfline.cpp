@@ -193,7 +193,7 @@ void InitSFLine(void) {
                     a = one;
                 }
                 a = a > zero ? a : zero;
-                DrawSFLineSquare(&h, &q, &lbl_8055F858, &lbl_8055F860, 1.5f, one + Mul(a, negative), (i + j) & 1);
+                DrawSFLineSquare(&h, &q, &lbl_8055F858, &lbl_8055F860, 1.5f, one + a * negative, (i + j) & 1);
             }
         }
     } else {

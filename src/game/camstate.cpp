@@ -33,7 +33,7 @@ void fn_80273B4C(u8* p) {
         f32 euler[3];
         f32 side = car->f260C ? -1.0f : 1.0f;
         f32 zero = 0.0f;
-        f32 ang = Mul(zero, 0.7853982f);
+        f32 ang = zero * DegToRad(45.0f);
         euler[0] = zero;
         euler[1] = ang * side;
         euler[2] = zero;

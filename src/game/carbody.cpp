@@ -2000,7 +2000,7 @@ void fn_80183E7C(CarBody* p) {
             }
         }
         f32 mass7 = p->mass;
-        f32 k = Mul(-2.0f, mass7);
+        f32 k = -2.0f * mass7;
         RVec3 f;
         p->f25C4 = CbAdd(p->f25C4, 0.016683351f);
         f.x = p->vel.x * k;
@@ -2196,7 +2196,7 @@ void fn_80183E7C(CarBody* p) {
         f32 spin = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.y);
         f32 sk = LerpT(RampW(p->speed, 6.6666665f, 24.444445f), 1.0f, 0.1f);
         f32 e = p->f5E4;
-        f32 m2 = Mul(30000.0f, Sq(e));
+        f32 m2 = 30000.0f * Sq(e);
         f32 lt = LerpT(RampW(p->f2618, 0.1f, 0.20000002f), 1.0f, 0.2f);
         f32 k = m2 * lt * (yaw * sk - spin);
         t.x = p->mtx.rot.y.x * k;
@@ -2513,9 +2513,9 @@ void StepCarBodies(void) {
             a = car->wheels[wh].spin;
             f32 s1[4] = {0};
             f32 s0[4] = {0};
-            s1[wh] = Mul((a - 6.2831855f) * ((a - 3.1415927f) * (0.09829f * a)), 0.08726646f);
+            s1[wh] = (a - 6.2831855f) * ((a - 3.1415927f) * (0.09829f * a)) * DegToRad(5.0f);
             b = fmod(1.5707964f + a, 6.2831854820251465);
-            s0[wh] = Mul(-((b - 6.2831855f) * ((b - 3.1415927f) * (0.09829f * b))), 0.08726646f);
+            s0[wh] = -((b - 6.2831855f) * ((b - 3.1415927f) * (0.09829f * b))) * DegToRad(5.0f);
             x->v130 = CbSolVec4(s1[0], s1[1], s1[2], s1[3]);
             x->v140 = CbSolVec4(s0[0], s0[1], s0[2], s0[3]);
         }
@@ -2646,7 +2646,7 @@ void StepCarBodies(void) {
             if (sp > 0.0f) {
                 t = Clamp01((sp / 20.0f) * 0.44444445f);
                 steerK *= 1.0f - 0.5f * t;
-                steerK *= 1.0f - Mul(0.6f, t);
+                steerK *= 1.0f - 0.6f * t;
             }
         }
         slide = (f32)__fabs(car->f25CC) - 1.3f * (f32)AbsD(car->f25D8) - 3.0f;

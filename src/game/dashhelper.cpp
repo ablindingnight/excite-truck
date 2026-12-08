@@ -395,7 +395,7 @@ void DrawDashRows(int player) {
         f32 x5 = 5.0f + x;
         f32 xr = x + w - 5.0f;
         f32 x10 = 5.0f + x5;
-        f32 ty = 1.0f + (y - Mul(h, 0.5f));
+        f32 ty = 1.0f + (y - h / 2.0f);
         switch (row->type) {
         case 1:
             DrawColoredTextWithShadow(GetDashTextColor(row->a), 0x11, "%s", 1.0f, x10, ty, row);
@@ -539,7 +539,7 @@ void DrawDashBarRows(int player) {
                 bw = 2.0f;
                 f32 bh = kBarHeight;
                 half = 0.5f;
-                DrawDashSolidRect(barColor, x5 + Mul(row->c, kBarWidth) / 100.0f - 1.0f, ty + bh * half, bw, bh);
+                DrawDashSolidRect(barColor, x5 + row->c * kBarWidth / 100.0f - 1.0f, ty + bh * half, bw, bh);
             }
             break;
         case 8:
@@ -872,7 +872,7 @@ void DrawContinueBackground(f32 x, f32 y, f32 scale) {
     y += 1.0f;
     f32 h0 = GetArtHeight(lbl_8055D4CC, 4);
     f32 h = h0 * scale;
-    f32 half = Mul(h, 0.5f);
+    f32 half = h / 2.0f;
     size = 10.0f + h;
     f32 by = 5.0f + (y + half);
     bx = x - 5.0f;

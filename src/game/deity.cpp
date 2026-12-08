@@ -280,7 +280,7 @@ static inline void CountCrossing(DeityCar* c, IdealPoint* from, IdealPoint* to) 
         for (IdealPoint* p = from->next, *e = to->next; p != e; p = p->next) {
             if (p->ilpos == 0) {
                 f32 now = gPhysicsTime;
-                f32 tm = now - Mul((1.0f / 59.94f) * (f32)(idx + 1), 0.0625f);
+                f32 tm = now - (1.0f / 59.94f) * (f32)(idx + 1) / 16.0f;
                 RecordCrossing(idx, tm);
                 break;
             }

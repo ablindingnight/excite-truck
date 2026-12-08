@@ -890,7 +890,7 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* f, u32 color, 
         } else if (align & 0x20) {
             x += f->b6 * scale;
         } else if (align & 0x10) {
-            x += Mul(f->height * scale, 0.5f);
+            x += f->height * scale / 2.0f;
         }
         int i;
         for (int passes = (f->outline != NULL) + 1; passes > 0; passes--) {
@@ -986,7 +986,7 @@ void CalculateTextAlignmentOffset(const char* s, GTextFont* f, f32* x, f32* y, i
     } else if (align & 2) {
         *x -= scale * CalculateTextWidth(f, s, xs);
     } else if (align & 4) {
-        *x -= Mul(scale * CalculateTextWidth(f, s, xs), 0.5f);
+        *x -= scale * CalculateTextWidth(f, s, xs) / 2.0f;
     }
     f32 cs = GetTopUIContext()->scale;
     if (align & 8) {
@@ -994,7 +994,7 @@ void CalculateTextAlignmentOffset(const char* s, GTextFont* f, f32* x, f32* y, i
     } else if (align & 0x20) {
         *y -= cs * (f->b6 * scale);
     } else if (align & 0x10) {
-        *y -= Mul(cs * (f->height * scale), 0.5f);
+        *y -= cs * (f->height * scale) / 2.0f;
     }
 }
 
@@ -1070,7 +1070,7 @@ void AdjustTextAlignment(int idx, int align) {
     } else if (align & 2) {
         gIngameTextBuffer[idx].x -= CalculateTextRenderWidth(idx);
     } else if (align & 4) {
-        gIngameTextBuffer[idx].x -= Mul(CalculateTextRenderWidth(idx), 0.5f);
+        gIngameTextBuffer[idx].x -= CalculateTextRenderWidth(idx) / 2.0f;
     }
     if (align & 8) {
         gIngameTextBuffer[idx].y -= f->height * scale;

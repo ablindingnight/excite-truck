@@ -357,8 +357,8 @@ void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32
     mp->basis.m[2][1] = zero;
     mp->basis.m[2][2] = 1.0f;
     Picture* p = GetPictureAtIndex(s, idx);
-    f32 hw = Mul(w, 0.5f);
-    f32 hh = Mul(h, 0.5f);
+    f32 hw = w / 2.0f;
+    f32 hh = h / 2.0f;
     UIVertex v[4] __attribute__((aligned(16)));
     SetUIVertex(&v[0], color, -hw, hh, zero, p->u0, p->v0);
     SetUIVertex(&v[1], color, hw, hh, zero, p->u1, p->v0);

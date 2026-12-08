@@ -548,27 +548,27 @@ void UpdateDebugCamera(int player) {
             move.x = -speed;
         }
         if (IsKeyDown(0x53)) {
-            move.y = Mul(speed, 0.5f);
+            move.y = speed / 2.0f;
         } else if (IsKeyDown(0x52)) {
-            move.y = Mul(-speed, 0.5f);
+            move.y = -speed / 2.0f;
         }
         if (IsKeyDown(0x4D)) {
             if (IsKeyDown(0x4F)) {
-                spin.y = Mul(turn, 0.5f);
+                spin.y = turn / 2.0f;
             } else {
                 spin.y = turn;
             }
         } else if (IsKeyDown(0x4B)) {
             if (IsKeyDown(0x51)) {
-                spin.y = Mul(-turn, 0.5f);
+                spin.y = -turn / 2.0f;
             } else {
                 spin.y = -turn;
             }
         }
         if (IsKeyDown(0x48)) {
-            spin.x = Mul(turn, 0.5f);
+            spin.x = turn / 2.0f;
         } else if (IsKeyDown(0x50)) {
-            spin.x = Mul(-turn, 0.5f);
+            spin.x = -turn / 2.0f;
         }
         if (IsKeyDown(0x47)) {
             spin.z = turn;
@@ -622,8 +622,8 @@ void UpdateDebugCamera(int player) {
         dt = CAM_MAX(0.001f * (f32)(now - last), maxStep);
         yawRate = dt;
         yawRate *= yawUnit;
-        speed = Mul(4.0f, 0.25f * (10.0f * dt));
-        fovRate = Mul(dt, 0.034906585f);
+        speed = 4.0f * (0.25f * (10.0f * dt));
+        fovRate = dt * DegToRad(2.0f);
         lo = 0.2617994f;
         hi = 2.443461f;
         if (pad.keys[4]) {
@@ -649,7 +649,7 @@ void UpdateDebugCamera(int player) {
             s = MaxF(MinF(0.0f, 0.2f + 1.2f * pad.x0), -1.0f);
         }
         yaw += yawRate * s;
-        target = Mul(pad.y0, 1.0471976f);
+        target = pad.y0 * DegToRad(60.0f);
         lbl_8055F510 = target + 0.95f * (lbl_8055F510 - target);
         RotReset(&lbl_80499050);
         CamSet(&yawE, 0.0f, yaw, 0.0f);
@@ -681,7 +681,7 @@ void UpdateDebugCamera(int player) {
         turn = dt;
         turn *= 0.5235988f;
         speed = 0.25f * (10.0f * dt);
-        fovRate = Mul(dt, 0.034906585f);
+        fovRate = dt * DegToRad(2.0f);
         lo = 0.2617994f;
         hi = 2.443461f;
         t = CamUnit(pad.y3, -1.0f, 1.0f);

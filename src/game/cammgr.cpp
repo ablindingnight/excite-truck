@@ -1268,13 +1268,13 @@ void UpdateIdealFollower(void) {
 static inline f32 ShakeAxisOwned(f32& sample, f32 amp, f32 phase, f32 twoPi) {
     sample = (f32)sin(phase * twoPi);
     f32 r = GetRandomFloatInRange(0, -0.05235988f, 0.05235988f);
-    return amp * (r + Mul(sample, 0.12217305f));
+    return amp * (r + sample * DegToRad(7.0f));
 }
 
 static inline f32 ShakeAxis(f32 amp, f32 phase, f32 twoPi) {
     f32 s = (f32)sin(phase * twoPi);
     f32 r = GetRandomFloatInRange(0, -0.05235988f, 0.05235988f);
-    return amp * (r + Mul(s, 0.12217305f));
+    return amp * (r + s * DegToRad(7.0f));
 }
 
 // Hit shake for chase cameras: for half a second after a bump the camera wobbles about all three axes

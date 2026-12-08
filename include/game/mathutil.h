@@ -25,8 +25,6 @@ inline f32 Sq(f32 x) { return x * x; }
 // a product whose second factor arrives as an inline parameter (keeps the variable first)
 inline f32 Mul(f32 a, f32 b) { return a * b; }
 inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
-// the same conversion with the variable first (operand order sets the generated fmuls)
-inline f32 DegToRadRev(f32 d) { return d * 0.017453292f; }
 
 inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
 inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }

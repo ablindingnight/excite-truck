@@ -626,7 +626,7 @@ static inline void BlendNamedCam(
     frame.basis[2].y = 0.0f;
     frame.basis[2].z = cy;
     swing.x = 0.0f;
-    swing.y = Mul(e, 2.6179938f);
+    swing.y = e * DegToRad(150.0f);
     swing.z = 0.0f;
     Mat3FromEuler(&swingRot, &swing);
     Mat3Mul(rot, &swingRot, rot);

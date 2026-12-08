@@ -742,9 +742,9 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
         f32 zv = pp->pos.v[2];
         pp->pos.v[2] = zv + d->butt.z;
     }
-    f32 z = Mul(2.5f, -((CarDrawState*)car)->f238);
-    z += Mul(((CarDrawState*)car)->f3C, -0.17453292f);
-    f32 y = Mul(((CarDrawState*)car)->f3C, 0.2617994f);
+    f32 z = 2.5f * -((CarDrawState*)car)->f238;
+    z += ((CarDrawState*)car)->f3C * DegToRad(-10.0f);
+    f32 y = ((CarDrawState*)car)->f3C * DegToRad(15.0f);
     f32 lean = MaxF(MinF(0.2617994f, 8.0f * ((CarDrawState*)car)->f23C), -0.2617994f);
     e1.y = y;
     e1.z = z;

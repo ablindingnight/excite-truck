@@ -458,7 +458,7 @@ int fn_8022B620(int style,const char* text) {
             f32 scale;
             if(s->height<1.0f) scale=1.0f;
             else scale=s->height/(f32)fn_80232B70(s->resource08);
-            if(s->field38&16) bottom=(int)(Mul(scale*(f32)fn_80232B70(s->resource08),0.5f));
+            if(s->field38&16) bottom=(int)(scale*(f32)fn_80232B70(s->resource08) / 2.0f);
             else if(s->field38&32) bottom=(int)(scale*(f32)fn_80232B78(s->resource08));
             else if(s->field38&64) bottom=(int)(scale*(f32)fn_80232B70(s->resource08));
             else bottom=0;
@@ -542,9 +542,9 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
         f32 px,py;
         CalculateScreenPositionF(&px,&py,x,y);
         u32 current=frame%CountArtSetPictures(s->field64_2);
-        if(s->field38&16)py+=Mul(GetArtHeight(s->field64_2,current),0.5f);
+        if(s->field38&16)py+=GetArtHeight(s->field64_2,current) / 2.0f;
         else if(s->field38&64)py+=GetArtHeight(s->field64_2,current);
-        if(s->field38&4)px-=Mul(lbl_8055E050.active->horizontalBias+GetPictureWidth(s->field64_2,current),0.5f);
+        if(s->field38&4)px-=(lbl_8055E050.active->horizontalBias+GetPictureWidth(s->field64_2,current)) / 2.0f;
         else if((s->field38&2)&&text&&s->resource08) {
             f32 scale=GetStyleTextScale(s);
             px-=Mul(CalculateTextWidth(s->resource08,text,1.0f),scale);
@@ -579,9 +579,9 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
     } else if(alternate) {
         f32 px,py;
         CalculateScreenPositionF(&px,&py,x,y);
-        if(s->field38&16)py+=Mul(height,0.5f);
+        if(s->field38&16)py+=height / 2.0f;
         else if(s->field38&64)py+=height;
-        if(s->field38&4)px-=Mul(lbl_8055E050.active->horizontalBias+width,0.5f);
+        if(s->field38&4)px-=(lbl_8055E050.active->horizontalBias+width) / 2.0f;
         else if(s->field38&2)px-=lbl_8055E050.active->horizontalBias+width;
         DrawColoredQuad(s->colors20[frame],px,py,px+width,py-height,depth);
     }

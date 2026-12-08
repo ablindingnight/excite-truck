@@ -180,8 +180,8 @@ f32 CalculateViewAngleScale(u8* p, f32* scale) {
     f32 ref;
     f32 fov = CalculateCameraFieldOfView(p);
     if (fov > lbl_8055F52C) {
-        ref = cos(Mul(lbl_8055F52C, 0.25f));
-        *scale *= (f32)cos(Mul(fov, 0.25f)) / ref;
+        ref = cos(lbl_8055F52C / 4.0f);
+        *scale *= (f32)cos(fov / 4.0f) / ref;
     }
     return fov;
 }
@@ -478,7 +478,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     f32 sf = c->speedFrac;
     switch (mode) {
     case 8:
-        k = 1.0f - Mul(0.25f, sf);
+        k = 1.0f - 0.25f * sf;
         break;
     default:
         k = 1.0f - 0.35f * sf;
@@ -511,7 +511,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
             h = 8.0f;
             break;
         }
-        c->view.pos.v[1] = c->view.pos.v[1] + (h + Mul(2.0f, lift)) * CarScale(c->car);
+        c->view.pos.v[1] = c->view.pos.v[1] + (h + 2.0f * lift) * CarScale(c->car);
         c->view.pos.v[1] = c->view.pos.v[1] > (1.0f + c->pos.v[1]) ? c->view.pos.v[1] : (1.0f + c->pos.v[1]);
         CsVec up3(0.0f, 1.0f, 0.0f);
         SetupCameraLookAt(c->view.pos.v, &tgt.x, p, &up3.x);
@@ -576,7 +576,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         f32 k = c->speedFrac;
         switch (mode) {
         case 8:
-            k = 1.0f - Mul(0.25f, k);
+            k = 1.0f - 0.25f * k;
             break;
         default:
             k = 1.0f - 0.35f * k;
@@ -619,7 +619,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
             d.x = target.v[0] - c->tf.pos.v[0];
             d.y = target.v[1] - c->tf.pos.v[1];
             d.z = target.v[2] - c->tf.pos.v[2];
-            f32 m = Mul(2.0f, PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->tf.axes.fwd.x));
+            f32 m = 2.0f * PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->tf.axes.fwd.x);
             q.x = c->tf.pos.v[0] + c->tf.axes.fwd.x * m;
             q.y = c->tf.pos.v[1] + c->tf.axes.fwd.y * m;
             q.z = c->tf.pos.v[2] + c->tf.axes.fwd.z * m;
@@ -823,9 +823,9 @@ void UpdateChaseCameraView(u8* p) {
 
 ModuleTag lbl_8055F520;
 // The four view angles are set by the static initialiser in retail (not constant data): 75, 95, 125 and 110 degrees.
-f32 lbl_8055F528 = DegToRadRev(75.0f);
-f32 lbl_8055F52C = DegToRadRev(95.0f);  // reference field of view
-f32 lbl_8055F530 = DegToRadRev(125.0f);
-f32 lbl_8055F534 = DegToRadRev(110.0f);
+f32 lbl_8055F528 = DegToRad(75.0f);
+f32 lbl_8055F52C = DegToRad(95.0f);  // reference field of view
+f32 lbl_8055F530 = DegToRad(125.0f);
+f32 lbl_8055F534 = DegToRad(110.0f);
 f32 lbl_8049A208[4];  // lift terms
 CamRect lbl_8049A218[4];
