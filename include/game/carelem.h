@@ -4,14 +4,29 @@
 // cargear reads the torque. Names unproven.
 #include "game/common.h"
 
+// The torque curve (carbody's fn_8018185C builds it): one parabola above the torque peak and one below it.
+struct EngineCurve {
+    f32 hiA;           // offset 0x0: above the peak, torque = a * x * x + b * x + c
+    f32 hiB;           // offset 0x4
+    f32 hiC;           // offset 0x8
+    f32 loA;           // offset 0xC: below it
+    f32 loB;           // offset 0x10
+    f32 loC;           // offset 0x14
+    f32 drag;          // offset 0x18: taken off in proportion to x
+    f32 falloffStart;  // offset 0x1C: past this, falloffRate comes off too
+    f32 falloffRate;   // offset 0x20
+    f32 floor;         // offset 0x24: the least torque above the peak
+    f32 peak;          // offset 0x28
+};
+
 // ApplyCurve is inline, defined in carelem.cpp.
 struct CarElem {
 public:
     void ApplyCurve(f32 x, f32 k);
     CarElem(void) {
-        f4 = f8 = fC = f10 = f14 = f18 = 0.0f;
-        f1C = 0.0f;
-        f20 = 0.0f;
+        curve.hiA = curve.hiB = curve.hiC = curve.loA = curve.loB = curve.loC = 0.0f;
+        curve.drag = 0.0f;
+        curve.falloffStart = 0.0f;
     }
     void Update(int car);
     void Fetch(int car);
@@ -19,34 +34,24 @@ public:
     void Compute(int car);
     f32 Torque(f32 x) {
         f32 t;
-        if (x > f2C) {
+        if (x > curve.peak) {
             f32 sq;
-            f32 d = x - f20;
+            f32 d = x - curve.falloffStart;
             if (0.0f > d) {
                 d = 0.0f;
             }
             sq = x * x;
-            t = fC + (f8 * x + f4 * sq) - f24 * d;
-            t = f28 > t ? f28 : t;
+            t = curve.hiC + (curve.hiB * x + curve.hiA * sq) - curve.falloffRate * d;
+            t = curve.floor > t ? curve.floor : t;
         } else {
             f32 sq = x * x;
-            t = f18 + (f14 * x + f10 * sq);
+            t = curve.loC + (curve.loB * x + curve.loA * sq);
         }
         return t;
     }
-    f32 f0;   // offset 0x0
-    f32 f4;   // offset 0x4
-    f32 f8;   // offset 0x8
-    f32 fC;   // offset 0xC
-    f32 f10;  // offset 0x10
-    f32 f14;  // offset 0x14
-    f32 f18;  // offset 0x18
-    f32 f1C;  // offset 0x1C
-    f32 f20;  // offset 0x20
-    f32 f24;  // offset 0x24
-    f32 f28;  // offset 0x28
-    f32 f2C;  // offset 0x2C
-    f32 f30;  // offset 0x30
+    f32 f0;             // offset 0x0
+    EngineCurve curve;  // offset 0x4
+    f32 f30;            // offset 0x30
 };
 
 #endif

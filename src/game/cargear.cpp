@@ -78,8 +78,8 @@ void CarGear::Fetch(int car) {
             for (x = 3500.0f; x < max; x += 50.0f) {
                 f32 s = x / r;
                 f32 y = s * next;
-                f32 now = r * (e->Torque(x) - e->f1C * x);
-                if (next * (e->Torque(y) - e->f1C * y) > now) {
+                f32 now = r * (e->Torque(x) - e->curve.drag * x);
+                if (next * (e->Torque(y) - e->curve.drag * y) > now) {
                     break;
                 }
             }

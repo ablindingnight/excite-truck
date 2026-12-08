@@ -16,17 +16,12 @@ void fn_801D0DFC(void);                // unregister
 
 #include "game/drawable.h"
 
-struct CarCurveSrc {
-    u8 pad0[0x64];
-    f32 f64;  // offset 0x64
-};
-
 extern RaceCarRec* lbl_804348E8[8];
 extern s32 lbl_8055E8F8;  // number of cars
 
-extern "C" void fn_801819A0(f32* out, CarCurveSrc* src, f32 a, f32 b, f32 c);
-
 #include "game/carelem.h"
+
+extern "C" void fn_801819A0(EngineCurve* out, const CbSetup* src, f32 a, f32 b, f32 c);
 
 class CarElemMgr : public Drawable {
 public:
@@ -49,8 +44,8 @@ void CarElem::Update(int car) { Fetch(car); }
 
 void CarElem::Fetch(int car) {
     RaceCarRec* c = lbl_804348E8[car];
-    CarCurveSrc* src = (CarCurveSrc*)&c->setupA;  // the tuned setup (CbSetup)
-    fn_801819A0(&f4, src, 1.25f * c->f2DC, c->f2E4, c->f2E8);
+    CbSetup* src = &c->setupA;
+    fn_801819A0(&curve, src, 1.25f * c->f2DC, c->f2E4, c->f2E8);
     f30 = src->f64;
 }
 
@@ -59,17 +54,17 @@ void CarElem::Clear(int car) { f0 = 0.0f; }
 /* Helper name unproven: evaluates the element curve at x (two quadratic pieces) scaled by k. */
 inline void CarElem::ApplyCurve(f32 x, f32 k) {
     f32 t;
-    if (x > f2C) {
-        t = x - f20;
+    if (x > curve.peak) {
+        t = x - curve.falloffStart;
         t = 0.0f > t ? 0.0f : t;
         f32 sq = Sq(x);
-        t = fC + (f8 * x + f4 * sq) - f24 * t;
-        t = f28 > t ? f28 : t;
+        t = curve.hiC + (curve.hiB * x + curve.hiA * sq) - curve.falloffRate * t;
+        t = curve.floor > t ? curve.floor : t;
     } else {
         f32 sq = Sq(x);
-        t = f18 + (f14 * x + f10 * sq);
+        t = curve.loC + (curve.loB * x + curve.loA * sq);
     }
-    f0 = k * t - x * f1C;
+    f0 = k * t - x * curve.drag;
 }
 
 void CarElem::Compute(int car) {

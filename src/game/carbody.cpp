@@ -323,10 +323,10 @@ static inline f32 EngineSquare(const f32& value) { return value * value; }
 
 // Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
 // parabola through the torque peak and the hp point below it, another from the peak down to 30% at redline.
-void fn_8018185C(u8* p, const f32* v) {
-    F32(p, 0x1C) = v[1];
-    F32(p, 0x18) = 1.3515152f * (v[5]);
-    F32(p, 0x28) = v[3];
+void fn_8018185C(EngineCurve* p, const f32* v) {
+    p->falloffStart = v[1];
+    p->drag = 1.3515152f * (v[5]);
+    p->peak = v[3];
     f32 tq = 5252.0f * v[0] / MaxF(v[1], 0.00001f);  // torque at the hp point (names unproven)
     f32 idle;  /* idle and lin declared before top/red (form unproven): they must number above them */
     f32 lin;
@@ -335,8 +335,8 @@ void fn_8018185C(u8* p, const f32* v) {
     f32 r0 = v[3];
     f32 peak = 1.3515152f * v[2];
     f32 hp = 1.3515152f * tq;
-    F32(p, 0x24) = 0.0f;
-    f32 d = F32(p, 0x1C);  /* values built up in place (form unproven): each half is its own object */
+    p->floor = 0.0f;
+    f32 d = p->falloffStart;  /* values built up in place (form unproven): each half is its own object */
     d = d - r0;
     f32 a = (hp - peak) / MaxF(EngineSquare(d), 0.00001f);
     // MATCHING-AID (unproven form): unused -2a establishes the TU float-pool order.
@@ -344,37 +344,37 @@ void fn_8018185C(u8* p, const f32* v) {
     // the -2.0f pool entry remains before 8000 and 0.3. Natural source origin stays OPEN.
     f32 slope = -2.0f * a;
     // Preserve the ramp threshold while setting its normalized falloff rate.
-    SetEngineFalloffRamp(F32(p, 0x1C), F32(p, 0x20), F32(p, 0x1C), hp / 8000.0f);
+    SetEngineFalloffRamp(p->falloffStart, p->falloffRate, p->falloffStart, hp / 8000.0f);
     f32 con = a * EngineSquare(r0);
     f32 low = 0.3f * v[2];
     f32 peak2 = 1.3515152f * v[2];
     lin = -2.0f * a;
     lin = lin * r0;
-    F32(p, 0x0) = a;
+    p->hiA = a;
     low = 1.3515152f * low;
-    idle = F32(p, 0x18);
+    idle = p->drag;
     idle = idle + lin;
-    F32(p, 0x8) = peak + con;
-    F32(p, 0x4) = idle;
-    top = F32(p, 0x28);
+    p->hiC = peak + con;
+    p->hiB = idle;
+    top = p->peak;
     red = v[4];
     d = red - top;
     f32 b = (low - peak2) / MaxF(EngineSquare(d), 0.0001f);
-    F32(p, 0xC) = b;
-    F32(p, 0x10) = F32(p, 0x18) + -2.0f * b * top;
-    F32(p, 0x14) = peak2 + b * EngineSquare(top);
+    p->loA = b;
+    p->loB = p->drag + -2.0f * b * top;
+    p->loC = peak2 + b * EngineSquare(top);
 }
 static f32 RpmFromRad(f32 w) { return w / 0.10471976f; } /* Helper name unproven */
 
 
-void fn_801819A0(u8* p, const u8* cfg, f32 a, f32 b, f32 c) {
+void fn_801819A0(EngineCurve* p, const CbSetup* cfg, f32 a, f32 b, f32 c) {
     f32 v[6];
-    v[0] = F32(cfg, 0x54) * a / 746.0f;
-    v[2] = F32(cfg, 0x50) * a / 1.35725f;
-    v[1] = F32(cfg, 0x5C) * c;
-    v[3] = F32(cfg, 0x58) * b;
-    v[4] = F32(cfg, 0x68);
-    v[5] = F32(cfg, 0x60);
+    v[0] = cfg->f54 * a / 746.0f;
+    v[2] = cfg->f50 * a / 1.35725f;
+    v[1] = cfg->f5C * c;
+    v[3] = cfg->f58 * b;
+    v[4] = cfg->f68;
+    v[5] = cfg->f60;
     fn_8018185C(p, v);
 }
 static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); } /* Helper name unproven */
