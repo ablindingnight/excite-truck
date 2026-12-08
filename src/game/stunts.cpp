@@ -1003,12 +1003,9 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* rc) {
 }
 
 inline void CloseCallTracker::Stop(const RaceCarRec* rc) {
-    s32 n;
     CountTracker::Stop(rc);
-    {
-        int last = ranks.a.count - 1;
-        n = ranks.a.data[last].scored;
-    }
+    int last = ranks.a.count - 1;
+    s32 n = ranks.a.data[last].scored;
     if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
         AchievementsAdd(4, n);
     }
@@ -1654,12 +1651,9 @@ inline f32 RingTracker::Rate(const RaceCarRec* rc) {
 }
 
 inline void RingTracker::Stop(const RaceCarRec* rc) {
-    s32 n;
     CountTracker::Stop(rc);
-    {
-        int last = ranks.a.count - 1;
-        n = ranks.a.data[last].scored;
-    }
+    int last = ranks.a.count - 1;
+    s32 n = ranks.a.data[last].scored;
     if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
         AchievementsAdd(6, n);
     }
