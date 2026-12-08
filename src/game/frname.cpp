@@ -113,13 +113,9 @@ void InitializeStuntRecordsScreen(void) {
     }
     RecordLine lines[7];
     CarIconTable::Acquire();
-    lines[0].widget.icons = lbl_8055F2E4;
-    lines[1].widget.icons = lbl_8055F2E4;
-    lines[2].widget.icons = lbl_8055F2E4;
-    lines[3].widget.icons = lbl_8055F2E4;
-    lines[4].widget.icons = lbl_8055F2E4;
-    lines[5].widget.icons = lbl_8055F2E4;
-    lines[6].widget.icons = lbl_8055F2E4;
+    for (int i = 0; i < sizeof(lines) / sizeof(lines[0]); i++) {
+        lines[i].widget.icons = lbl_8055F2E4;
+    }
     FriendlyNames hider;
     FindBestRecordLine(&lines[0], 0x40901);
     HideOtherDifficulties(0, &lines[0]);
