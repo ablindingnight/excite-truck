@@ -1086,24 +1086,6 @@ struct MountView {
 // Fixed mount camera on the ideal line: for the current and the next mount, place both mount points in
 // the line's frame (an average of two samples), then blend from one mount to the other over time.
 
-// d += v * k (helper name unproven). Returns d: chained calls reload through the returned reference, which the
-// optimizer cannot forward (the target's frsp right after each stfs).
-// x, y and the x/y lane values are the caller's variables, shared by both calls: under opt_lifetimes off (see
-// fn_80268358) each keeps ONE register across both blends (x f3, y f2, px/py f1 in the target).
-static inline ValVec3& CamMad(ValVec3& d, const f32* v, f32 k, f32& x, f32& y, f32& px, f32& py) {
-    x = d.x;
-    px = v[0];
-    px *= k;
-    px = x + px;
-    d.x = px;
-    y = d.y;
-    py = v[1];
-    py *= k;
-    py = y + py;
-    d.y = py;
-    d.z += v[2] * k;
-    return d;
-}
 // A vector built from three values: the arguments evaluate right to left, so z loads first.
 // KV3: rvec.h's RVec3.
 // Helper name unproven: arguments read right to left, stores go x, y, z.
@@ -1114,10 +1096,6 @@ static inline void SetM3(f32* o, f32 x, f32 y, f32 z) {
 }
 
 
-// Pragma unproven: lifetime splitting off: the retail signature is the up blend's shared variables keeping one register across both
-// blends (the function is exact with it; every split-lifetime spelling tried stays at 8-10 rows, 2026-11-23).
-#pragma push
-#pragma opt_lifetimes off
 void fn_80268358(CamRec* c) {
     RVec3 mv[4] = {RVec3(lbl_803467E8[lbl_8055F4A0].off[0], lbl_803467E8[lbl_8055F4A0].off[1], lbl_803467E8[lbl_8055F4A0].off[2]), RVec3(lbl_803467E8[lbl_8055F4A0].look[0], lbl_803467E8[lbl_8055F4A0].look[1], lbl_803467E8[lbl_8055F4A0].look[2]), RVec3(lbl_803467E8[lbl_8055F4A4].off[0], lbl_803467E8[lbl_8055F4A4].off[1], lbl_803467E8[lbl_8055F4A4].off[2]), RVec3(lbl_803467E8[lbl_8055F4A4].look[0], lbl_803467E8[lbl_8055F4A4].look[1], lbl_803467E8[lbl_8055F4A4].look[2])};
     f32 (*m)[6] = (f32(*)[6])mv;
@@ -1192,8 +1170,13 @@ void fn_80268358(CamRec* c) {
             o->b.y += res2.y * half;
             o->b.z += res2.z * half;
         }
-        f32 py, px, y, x;
-        CamMad(CamMad(o->up, &fr[0].basis[1].x, half, x, y, px, py), &fr[1].basis[1].x, half, x, y, px, py);
+        for (k = 0; k < 2; k++) {
+            f32* d = &o->up.x;
+            const f32* v = &fr[k].basis[1].x;
+            for (int n = 0; n < 3; n++) {
+                *d++ += *v++ * half;
+            }
+        }
     }
     t = lbl_8055E3C8 - c->mount.start;
     f32 ka;
@@ -1209,7 +1192,6 @@ void fn_80268358(CamRec* c) {
     c->fov = Lerp(lbl_803467E8[lbl_8055F4A0].fov, lbl_803467E8[lbl_8055F4A4].fov, ka);
     fn_8026E850(&bl.x, &al.x, (u8*)c, &up.x);
 }
-#pragma pop
 
 void fn_80268B94(s32 v) {
     lbl_8055F4A0 = v;
