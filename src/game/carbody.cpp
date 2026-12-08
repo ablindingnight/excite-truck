@@ -4,6 +4,7 @@
 // Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/plainvec.h"
+#include "game/floatval.h"
 #include "game/rvec.h"
 #include "game/corner.h"
 #include "game/raceopts.h"
@@ -1214,6 +1215,7 @@ void CarBody::vf14(void) {
 
 // The physics solver's per-body records (masslist.cpp names them MassSet/ContactSet/CrossSet/CxEntry).
 /* Helper name unproven */ struct CbSolPlain {
+    FloatVal W(void) const { return FloatVal(w); }
     f32 x, y, z, w;
 };
 struct CbSolVec : CbSolPlain {
@@ -1322,13 +1324,7 @@ static inline CbSolVec CbSolVec4(f32 x, f32 y, f32 z, f32 w) {
 
 // CbV3: rvec.h's RVec3.
 // The game-side 4-vector: built from a solver record through its xyz and w, written back through a temporary.
-/* Helper names unproven (RVec3, CbF, CbVec4, Set, Sol, CbFrame): the shapes come from the target copies (2026-11-08), the names are guesses. CbF (a one-float value passed by value) gives retail's float store + word copy of the w lane (2026-11-14). */
-struct CbFPlain {
-    f32 v;
-};
-struct CbF : CbFPlain {
-    CbF(f32 a) { v = a; }
-};
+// Names unproven (CbVec4, Set, Sol, CbFrame); the shapes come from the target copies.
 
 /* Helper name unproven: RVec3 built with reference lanes */
 struct CbV3R : RVec3 {
@@ -1338,10 +1334,6 @@ struct CbV3R : RVec3 {
         z = c;
     }
 };
-/* Helper name unproven */
-static inline CbF MakeF(f32 v) { return CbF(v); }
-/* Helper name unproven: a lane read through a const reference (its result is an IRO temp, like retail). */
-static inline f32 LaneOfR(const CbF& p) { return p.v; }
 
 struct CbVec4 {
     CbVec4(void) {}
@@ -1353,23 +1345,17 @@ struct CbVec4 {
     }
     /* Helper name unproven */
     void SetSol(CbSolPlain s) {
-        SetWP(MakeF(s.w), CbV3R(s.x, s.y, s.z));
+        SetWP(s.W(), CbV3R(s.x, s.y, s.z));
     }
     CbVec4(CbSolPlain s) {
-        SetWP(MakeF(s.w), CbV3R(s.x, s.y, s.z));
+        SetWP(s.W(), CbV3R(s.x, s.y, s.z));
     }
     /* Helper name unproven: Set with the lane first (retail's copy-before-temp slot order) */
-    void SetWP(CbF w_, const RVec3& p) {
+    void SetWP(FloatVal w_, const RVec3& p) {
         x = p.x;
         y = p.y;
         z = p.z;
-        w = LaneOfR(w_);
-    }
-    void Set(const RVec3& p, CbF w_) {
-        x = p.x;
-        y = p.y;
-        z = p.z;
-        w = w_.v;
+        w = w_;
     }
     CbSolVec Sol(void) const { return CbSolVec4(x, y, z, w); }
     f32& operator[](int i) { return (&x)[i]; }
@@ -2610,7 +2596,7 @@ void fn_80186DE8(void) {
             w->plane.nFwd = pl[1];
             bool gr = nrm[1] > 0.01f;
             w->grounded = gr;
-            f32 comp = MakeF(c->pts[5 + j].w).v;
+            f32 comp = c->pts[5 + j].W();
             if (comp > 20000.0f) {
                 RVec3 zero(0.0f, 0.0f, 0.0f);
                 SolSet(&c->pts[5 + j], zero.x, zero.y, zero.z);

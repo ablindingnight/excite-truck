@@ -2,6 +2,7 @@
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
 // body for the caller. Names are guesses apart from the timeout message.
 #include "game/common.h"
+#include "game/floatval.h"
 #include "game/sqrtf.h"
 #include "game/rvec.h"
 #include "game/v2.h"
@@ -59,6 +60,7 @@ struct MWWheel {
 // The solver's 4-vector record (copied by value).
 struct MWSolVec {
     MWSolVec(void) {}
+    FloatVal W(void) const { return FloatVal(w); }
     f32 x, y, z, w;
 };
 
@@ -73,31 +75,22 @@ static inline MWSolVec MWSolVec4(f32 x, f32 y, f32 z, f32 w) {
 }
 
 // MWV3: rvec.h's RVec3.
-struct MWF {
-    MWF(f32 a) { v = a; }
-    f32 v;
-};
 
-// PROVISIONAL names and operation boundaries: same consumed scalar-value and
-// scalar-field queries as exact carbody/masslist solver-vector conversions.
-static inline MWF MWScalarValue(f32 value) { return MWF(value); }
-static inline f32 MWScalarLane(const MWF& value) { return value.v; }
-
-/* Helper names unproven (RVec3, MWF, MWV4, Set, Sol): the shapes are carbody's CbVec4 family; MWF (a one-float value) reproduces retail's float store + word copy of the w lane. */
+// Game-side 4-vector, the same family as carbody's CbVec4. Names unproven.
 struct MWV4 {
     MWV4(void) {}
     MWV4(MWSolVec s) {
-        SetWP(MWScalarValue(s.w), RVec3(s.x, s.y, s.z));
+        SetWP(s.W(), RVec3(s.x, s.y, s.z));
     }
     MWV4& operator=(MWSolVec s) {
-        SetWP(MWScalarValue(s.w), RVec3(s.x, s.y, s.z));
+        SetWP(s.W(), RVec3(s.x, s.y, s.z));
         return *this;
     }
-    void SetWP(MWF w_, const RVec3& p) {
+    void SetWP(FloatVal w_, const RVec3& p) {
         x = p.x;
         y = p.y;
         z = p.z;
-        w = MWScalarLane(w_);
+        w = w_;
     }
     MWSolVec Sol(void) const { return MWSolVec4((*this)[0], (*this)[1], (*this)[2], (*this)[3]); }
     f32& operator[](int i) { return (&x)[i]; }

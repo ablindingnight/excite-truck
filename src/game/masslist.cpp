@@ -29,26 +29,17 @@ static inline const f32& MassListMinusOne(void) { return kMassListMinusOne; }
 const f32 kMassListMinusOne = -1.0f;
 
 // MLV3: rvec.h's RVec3.
-struct MLF {
-    MLF(f32 a) { v = a; }
-    f32 v;
-};
 
-/* Helper name and original operation boundary unproven; same solver-family
-   scalar field read as carbody LaneOfR(const CbF&). */
-static inline f32 MLScalarLane(const MLF& value) { return value.v; }
-
-/* Helper names unproven (RVec3, MLF, MLVec4, Set): the solver-record 4-vector family (carbody CbVec4, minworld MWV4). */
+// The solver-record 4-vector family (carbody CbVec4, minworld MWV4). Names unproven.
 struct MLVec4 {
     MLVec4(MVec4 s) {
-        MLF f(s.w);
-        Set(RVec3(s.x, s.y, s.z), f);
+        Set(RVec3(s.x, s.y, s.z), s.W());
     }
-    void Set(const RVec3& p, MLF w_) {
+    void Set(const RVec3& p, FloatVal w_) {
         x = p.x;
         y = p.y;
         z = p.z;
-        w = MLScalarLane(w_);
+        w = w_;
     }
     f32 x, y, z, w;
 };
