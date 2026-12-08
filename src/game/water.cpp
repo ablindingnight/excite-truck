@@ -5,6 +5,7 @@
 // the mirrored world and a shared sky cube ("skybox") into a 256x256 target. A gen_surf model adds
 // animated surface rings. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 // World units per grid cell (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 lbl_80564D78 = 2;
@@ -651,12 +652,8 @@ void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) 
     m.basis[2].x = 0.0f;
     m.basis[2].y = 0.0f;
     m.basis[2].z = 1.0f;
-    PVec a;
-    a.x = -DegToRad(30.0f);
-    a.y = 0.0f;
-    a.z = 0.0f;
     Mat3 r30;
-    Mat3FromEuler(&r30, a);
+    Mat3FromEuler(&r30, RVec3(-DegToRad(30.0f), 0.0f, 0.0f));
     Mat3Mul(mp, &r30, mp);
     BeginTexturedDrawWithMatrix(s->sun, &m);
     fn_802C8DB8(v, 4, idx.i, 6);

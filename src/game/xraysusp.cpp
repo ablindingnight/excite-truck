@@ -5,6 +5,7 @@
 // ends. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/mathutil.h"
+#include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/tadds.h"
@@ -202,7 +203,6 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
     ValVec3 d;
     ValVec3 q;
     ValVec3 p;
-    ValVec3 turn;
     Mat3* pr;
     w = *wheel;
     f32 k = 0.2159f * -s->side;
@@ -211,10 +211,7 @@ void UpdateWheelSuspension(XraySide* s, const ValMatrix* root, const ValMatrix* 
     w.origin.z += root->basis[0].z * k;
     hub = w;
     if (s->side > 0.0f) {
-        turn.x = 0.0f;
-        turn.y = 3.1415927f;
-        turn.z = 0.0f;
-        Mat3FromEuler(&r, turn);
+        Mat3FromEuler(&r, RVec3(0.0f, 3.1415927f, 0.0f));
         Mat3Mul((Mat3*)&hub, &r, (Mat3*)&hub);
     }
     DrawWholeModel(s->hub, &hub);

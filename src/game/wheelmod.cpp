@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/rvec.h"
 #include "game/cardrawwheel.h"
 #include "game/remap.h"
 #include "game/math_types.h"
@@ -477,15 +478,11 @@ void PoseWheelFromState(WheelMod* w, const CarDrawWheel* s, const ValMatrix* m, 
     w->mtx.origin.y += m->origin.y;
     w->mtx.origin.z += m->origin.z;
     *(Mat3*)w->mtx.basis = *(const Mat3*)m->basis;
-    ValVec3 roll;
-    roll.Set(0.0f, 0.0f, s->v18);
     Mat3 r;
-    Mat3FromEuler(&r, roll);
+    Mat3FromEuler(&r, RVec3(0.0f, 0.0f, s->v18));
     Mat3Mul((Mat3*)&w->mtx, &r, (Mat3*)&w->mtx);
-    ValVec3 steer;
-    steer.Set(0.0f, s->steer + (left ? 0.0f : 3.1415927f), 0.0f);
     Mat3 r2;
-    Mat3FromEuler(&r2, steer);
+    Mat3FromEuler(&r2, RVec3(0.0f, s->steer + (left ? 0.0f : 3.1415927f), 0.0f));
     Mat3Mul((Mat3*)&w->mtx, &r2, (Mat3*)&w->mtx);
     if (!((f32)__fabs(scale - 1.0f) <= __float_epsilon[0])) {
         w->mtx.basis[0].x *= scale;
@@ -573,12 +570,8 @@ void RotateWheelForSpin(WheelMod* w, int lod, f32 spin) {
     WheelLod* l = &w->cls->lods[lod];
     ValMatrix m = w->mtx;
     if (l->spin) {
-        ValVec3 a;
-        a.x = spin * (left ? 1.0f : -1.0f);
-        a.y = 0.0f;
-        a.z = 0.0f;
         Mat3 r;
-        Mat3FromEuler(&r, a);
+        Mat3FromEuler(&r, RVec3(spin * (left ? 1.0f : -1.0f), 0.0f, 0.0f));
         Mat3Mul((Mat3*)&m, &r, (Mat3*)&m);
     }
     f32 k = w->cls->scale;

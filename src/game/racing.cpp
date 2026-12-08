@@ -728,13 +728,9 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
         Vec3 translation;
     } frame;
     Vec3 pts[4];
-    Vec3 rot;
     int i;
 
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = angle;
-    Mat3FromEuler(&frame.rotation, rot);
+    Mat3FromEuler(&frame.rotation, RVec3(0.0f, 0.0f, angle));
     frame.translation.x = x;
     frame.translation.y = y;
     frame.translation.z = 0.0f;

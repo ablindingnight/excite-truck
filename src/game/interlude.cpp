@@ -603,12 +603,8 @@ void fn_801C3A3C(CarPlace* p, f32 h, f32 yaw) {
     }
     f32 y = n ? n->height : 0.0f;
     PlaceCarOnLine(p, t, 0.0f, y + h);
-    ValVec3 e;
-    e.x = 0.0f;
-    e.y = yaw;
-    e.z = 0.0f;
     Mat3 r;
-    Mat3FromEuler(&r, e);
+    Mat3FromEuler(&r, RVec3(0.0f, yaw, 0.0f));
     Mat3Mul(&p->place.Mat(), &r, &p->place.Mat());
 }
 
@@ -1339,10 +1335,8 @@ void debug_event(void) {
                     } else {
                         ValMatrix f;
                         f = car->pose.place;
-                        ValVec3 euler;
-                        euler.Set(0.0f, tp->yaw, 0.0f);
                         Mat3 r;
-                        Mat3FromEuler(&r, euler);
+                        Mat3FromEuler(&r, RVec3(0.0f, tp->yaw, 0.0f));
                         Mat3Mul(&f.Mat(), &r, &f.Mat());
                         f32 ox = off.x;
                         f.origin.x += f.basis[0].x * ox;

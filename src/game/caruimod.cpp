@@ -2,6 +2,7 @@
 // efx bone mesh read from the car's .car folder), its resource loader and the menu state that
 // draws it. Names are guesses apart from the file names, value keys and messages.
 #include "game/common.h"
+#include "game/rvec.h"
 #include "game/blendpair.h"
 #include "game/tadds.h"
 #include "game/wheelsetup.h"
@@ -959,19 +960,11 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         }
     } else {
         Identity(&cam);
-        ValVec3 a;
-        a.x = 0.0f;
-        a.y = yaw;
-        a.z = 0.0f;
         Mtx33 ry;
-        Mat3FromEuler((Mat3*)&ry, a);
+        Mat3FromEuler((Mat3*)&ry, RVec3(0.0f, yaw, 0.0f));
         Mat3Mul((Mat3*)&cam, (const Mat3*)&ry, (const Mat3*)&cam);
-        ValVec3 b;
-        b.x = pitch;
-        b.y = 0.0f;
-        b.z = 0.0f;
         Mtx33 rx;
-        Mat3FromEuler((Mat3*)&rx, b);
+        Mat3FromEuler((Mat3*)&rx, RVec3(pitch, 0.0f, 0.0f));
         Mat3Mul((Mat3*)&cam, (const Mat3*)&rx, (const Mat3*)&cam);
         f32 rideHeightv = model->rideHeight;
         cam.pos.y -= rideHeightv;
