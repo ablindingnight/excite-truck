@@ -24,7 +24,6 @@ static inline void Retrigger(GameSound* s) {
     }
 }
 
-// WeatherDef: game/weather.h.
 struct WeatherState {
     s32 lightning;   // offset 0x0 (0 off, 1 idle, 2 flash, 3 thunder)
     f32 flash;       // offset 0x4
@@ -94,7 +93,7 @@ void InitializeWeatherSettings(void) {
             int r = ColorByte(c.x);
             int g = ColorByte(c.y);
             int b = ColorByte(c.z);
-            lbl_804874D4.fogColor = 0xFF000000 | (u8)r << 16 | (u8)g << 8 | (u8)b;
+            lbl_804874D4.fogColor = ARGB(0xFF, r, g, b);
             lbl_804874D4.fogStart = fog->GetFloat("start");
             lbl_804874D4.fogStop = fog->GetFloat("stop");
             lbl_804874D4.fogDensity = fog->GetFloat("density");
@@ -131,7 +130,7 @@ void UpdateWeatherLightning(void) {
                 w->lightning = 1;
             }
         }
-        w->flash = w->flash + 0.5f * (w->target - w->flash);
+        w->flash += 0.5f * (w->target - w->flash);
     }
     if (lbl_804874B8.thunder && w->thunderAt > 0.0f && now > w->thunderAt) {
         Retrigger(lbl_804874B8.thunder);
@@ -180,8 +179,7 @@ void fn_801E1E64(void) {
 }
 
 void fn_801E1EA4(WeatherRace* r) {
-    int i;
-    for (i = 0; i < r->numPlayers; i++) {
+    for (int i = 0; i < r->numPlayers; i++) {
         WeatherPlayer* p = &r->players[i];
         switch (lbl_804874B8.lightning) {
         case 2:
