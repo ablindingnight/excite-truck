@@ -212,11 +212,10 @@ void fn_801765B8(void) {
 void fn_80176610(void) { UpdatePhysicsState(); }
 
 void fn_80176614(void) {
-    int tries;
     lbl_8055E3F4 = 1;
     WriteValueToStream(lbl_8055E3E0, -1);
     fn_802E30C8("physics: using %d of %d for init stream", GetStreamPosition(lbl_8055E3E0), 0x10000);
-    tries = 0;
+    int tries = 0;
     while (lbl_8055E3F4 == 1) {
         UpdatePhysicsState();
         if (++tries >= 10) {
@@ -255,8 +254,7 @@ void fn_8017677C(int mode, u32 flags) {
 }
 
 void fn_80176780(int mode, const u8* extra) {
-    u32 flags;
-    flags = (mode & 0x1FF00) & ~(lbl_8055E3E4 ? 0x100 : 0);
+    u32 flags = (mode & 0x1FF00) & ~(lbl_8055E3E4 ? 0x100 : 0);
     mode &= 0xFF;
     fn_8017677C(mode, flags);
     if (fn_80176F9C()) {
@@ -364,7 +362,6 @@ StatePacket* PhysicsGetStatePacked(void) {
     int n = 0;
     s64 start = fn_802E2C9C();
     s64 now = start;
-    StatePacket* pkt;
     for (;;) {
         fn_80176610();
         if (fn_80176A1C() == 2 || lbl_8055E3BD || frame != lbl_8055E3C4 || fn_802D3EBC()) {
@@ -375,16 +372,14 @@ StatePacket* PhysicsGetStatePacked(void) {
             fn_802E30C8("PhysicsGetStatePacket(): detail: deviation %f seconds", fn_8017970C());
             fn_802E317C("PhysicsGetStatePacket(): waited for more than %d seconds", 10);
         }
-        if (((u16)++n) == 0) {
+        if ((u16)++n == 0) {
             fn_802E30C8("PhysicsGetStatePacked: waiting...%d", n);
         }
         now = fn_802E2C9C();
     }
-    {
-        f32 dt = 0.001f * __cvt_sll_flt(now - start);
-        lbl_8055E3D0 = dt + 0.95f * (lbl_8055E3D0 - dt);
-    }
-    pkt = PackPhysicsState();
+    f32 dt = 0.001f * (f32)(now - start);
+    lbl_8055E3D0 = dt + 0.95f * (lbl_8055E3D0 - dt);
+    StatePacket* pkt = PackPhysicsState();
     pkt->fade = UpdateFadeAlpha();
     fn_801C6AD0(&pkt->fade);
     return pkt;
@@ -583,7 +578,7 @@ void UpdateFadeState(void) {
     if (lbl_80430558.alpha == 255 && lbl_80430558.hold > 0) {
         lbl_80430558.hold--;
     }
-    if (lbl_80430558.alpha == 255 && lbl_80430558.hold <= 0 && lbl_80430558.state - 1 <= 1u) {
+    if (lbl_80430558.alpha == 255 && lbl_80430558.hold <= 0 && (lbl_80430558.state == 1 || lbl_80430558.state == 2)) {
         s32 ns = 3;
         if (lbl_80430558.state == 1) {
             ns = 0;
@@ -599,7 +594,7 @@ void UpdateFadeState(void) {
 int UpdateFadeAlpha(void) {
     u8 a;
     FadeStep();
-    if (lbl_80430558.state <= 1u) {
+    if (lbl_80430558.state == 0 || lbl_80430558.state == 1) {
         a = 255 - lbl_80430558.alpha;
     } else {
         a = lbl_80430558.alpha;
@@ -624,16 +619,14 @@ void PausePhysicsListener(PhysListener* l) { l->Pause(); }
 void fn_80177648(PhysListener* l) { l->End(); }
 
 void InvokePhysicsListeners(void (*fn)(PhysListener*)) {
-    int i;
-    for (i = 0; i < lbl_8055E400; i++) {
+    for (int i = 0; i < lbl_8055E400; i++) {
         fn(lbl_80430570[i]);
     }
 }
 
 void RegisterPhysicsListener(PhysListener* l) {
     int n = lbl_8055E400;
-    int i;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         if (l == lbl_80430570[i]) {
             fn_802E317C("Physics: tried to register a state listener that was already registered!");
             return;
@@ -648,7 +641,7 @@ void UnregisterPhysicsListener(PhysListener* l) {
     for (int i = 0; i < n; i++) {
         if (l == lbl_80430570[i]) {
             lbl_8055E400--;
-            memmove(&lbl_80430570[i], &lbl_80430570[i] + 1, (lbl_8055E400 - i) * 4);
+            memmove(&lbl_80430570[i], &lbl_80430570[i] + 1, (lbl_8055E400 - i) * sizeof(lbl_80430570[0]));
             return;
         }
     }
