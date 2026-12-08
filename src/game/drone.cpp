@@ -395,14 +395,10 @@ static inline void SetIdentity(OFrame* f) {
 
 // Byte-swaps n vectors (two PVecs of 12 bytes each per step).
 static inline void SwapKeys(u8* p, int n) {
-    for (int i = 0; i < n; i++) {
-        SwapWord(p);
-        SwapWord(p + 4);
-        SwapWord(p + 8);
-        SwapWord(p + 12);
-        SwapWord(p + 16);
-        SwapWord(p + 20);
-        p += 0x18;
+    for (int i = 0; i < n; i++, p += 0x18) {
+        for (int j = 0; j < 6; j++) {
+            SwapWord(p + j * 4);
+        }
     }
 }
 
