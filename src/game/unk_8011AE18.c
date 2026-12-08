@@ -497,7 +497,7 @@ struct RadCbNode {
 };
 typedef struct RadCbHandler {
     s32 state;            // 0x00 0 = new, 1 = running, 2 = suspended
-    s32 holds;            // 0x04 suspend count (shared with the alarm handler)
+    volatile s32 holds;            // 0x04 suspend count (shared with the alarm handler)
     u8 alarm[0x28];       // 0x08 an OSAlarm of the SDK RAD was built against (0x28 bytes; this SDK's is 0x30)
     RadCbNode *list;      // 0x30
     s32 ticks;            // 0x34
@@ -681,8 +681,8 @@ void RADCB_resume_handler(void *arg0) {
     if (h != 0) {
         level = OSDisableInterrupts();
         // hold count, shared with the alarm handler
-        *(volatile s32 *)&h->holds -= 1;
-        if (*(volatile s32 *)&h->holds == 0) {
+        h->holds -= 1;
+        if (h->holds == 0) {
             if (h->state == 0) {
                 OSSetPeriodicAlarm((OSAlarm *)h->alarm, OSGetTime(),
                                    (1000 / h->rate) * (*(u32 *)0x800000F8 / 4 / 1000),
