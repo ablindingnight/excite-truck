@@ -61,17 +61,8 @@ static inline void Rotate(Vec* out, const Vec* axes, f32 x, f32 y, f32 z) {
     MulVec(out, &v, axes);
 }
 
-static inline int ColorByte(f32 f) {
-    int v = f;
-    v = v > 0 ? v : 0;
-    return v < 255 ? v : 255;
-}
-
-// Clamp written with the conversion repeated (the default-colour path): the target converts twice for the last
-// channel and branches, where ColorByte keeps one int and clamps branch-free.
-static inline int ColorByte2(f32 f) {  /* Helper name unproven */
-    int v = (int)f > 0 ? (int)f : 0;
-    return v < 255 ? v : 255;
+static inline int ColorByte(int v) {
+    return MinI(MaxI(v, 0), 255);
 }
 
 
@@ -405,7 +396,7 @@ void fn_80295CC4(LightSet* s, s32 model, const char* name, ValVec3 color, int un
             }
             type = n->GetInt("light_type", 0);
         } else {
-            c = ARGB(0xFF, ColorByte2(255.0f * def.x), ColorByte(255.0f * def.y), ColorByte(255.0f * def.z));
+            c = ARGB(0xFF, ColorByte(255.0f * def.x), ColorByte(255.0f * def.y), ColorByte(255.0f * def.z));
             h = rad;
             type = 0;
         }
