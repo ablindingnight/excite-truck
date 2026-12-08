@@ -322,18 +322,7 @@ void LoadingStop2(void) {
     LoadingStop();
 }
 
-static inline f32 SCurve(f32 t) {
-    if (t < -1.0f) {
-        return -1.0f;
-    }
-    if (t > 1.0f) {
-        return 1.0f;
-    }
-    if (t > 0.0f) {
-        return t * (-2.0f * t * t) + 3.0f * t * t;
-    }
-    return t * (-2.0f * t * t) - 3.0f * t * t;
-}
+#include "game/ease.h"
 
 static inline f32 LinStep(f32 x, f32 x0, f32 x1, f32 y0, f32 y1) {
     f32 t = (x - x0) / (x1 - x0);
@@ -390,7 +379,7 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
         }
         s = LinStep(s, 0.0f, tc->duration, 0.0f, 1.0f);
         if (tc->hermite) {
-            s = SCurve(s);
+            s = Ease(s);
         }
         InterpolateCameraMatrix(&cam, &tc->start, &tc->end, s);
         OrthonormalizeFrame(&cam);
@@ -486,7 +475,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
     DrawColoredText(gLoadingSubtitle, gLoadingFont, sub_x, sub_y, color, 9, 0.88000005f, 0.0f, 1.0f);
     show_goals = !gShowLoadingTip;
     if (!gLoadingTutorial && gShowLoadingTip) {
-        f32 eased = SCurve(t);
+        f32 eased = Ease(t);
         f32 panelSlide = gScreenWidth * (4.0f * eased);
         f32 box_h = 140.0f;
         f32 box_y = 0.5f * box_h - 80.0f;
@@ -499,7 +488,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
                     0.0f, 1.0f);
     }
     if (!gLoadingTutorial && show_goals && GetNumPlayers() == 1) {
-        f32 eased = SCurve(t);
+        f32 eased = Ease(t);
         f32 panelLeft = 160.0f;
         f32 panel_x = gScreenWidth * (eased * 4.0f) - panelLeft;
         DrawLoadingScreenBackground((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, panelLeft, gLoadingTipsBoxArt);
