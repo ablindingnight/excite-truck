@@ -175,11 +175,10 @@ void InitLapBanner(void) {
 
 void UnloadLapModels(void) {
     if (lbl_8055F8F0) {
-        LapModel* m = gLapModels;
-        for (u32 i = 0; i < 4; i++, m++) {
-            if (m->model != -1) {
-                mrModelUnload(m->model);
-                m->model = -1;
+        for (u32 i = 0; i < 4; i++) {
+            if (gLapModels[i].model != -1) {
+                mrModelUnload(gLapModels[i].model);
+                gLapModels[i].model = -1;
             }
         }
         gxForgetTexture(gZoneLightTexture);
