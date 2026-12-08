@@ -526,16 +526,16 @@ u8* InitDeityCarSlot(s32 car, CarBody* body);
 void RegisterRaceCar(CarBody* p, s32 car);
 void ApplyCarSetupToPhysics(s32 car, u8* setup);
 void GetMassListCx(s32 car, u8** out);
-void fn_801836DC(CarBody* p, u8* desc);
-void InitializeCarDamage(CarBody* p, u8* desc);
-void LoadCarBodyMesh(CarBody* p, const u8* cfg);
+void fn_801836DC(CarBody* p, CarDesc* desc);
+void InitializeCarDamage(CarBody* p, CarDesc* desc);
+void LoadCarBodyMesh(CarBody* p, const CarDesc* cfg);
 u8* CreateEngineSound(CarBody* p);
 u8* CreateTireSound(CarBody* p);
 u8* CreateCarSound(CarBody* p);
 void fn_801D108C(s32 car);
 int ParseBooleanString(const char* name);
 void DebugPrint(const char* fmt, ...);
-void BuildCarBodyCollision(CarBody* p, u8* desc);
+void BuildCarBodyCollision(CarBody* p, CarDesc* desc);
 }  // extern "C"
 struct PlayerLook;
 struct BodyDesc;
@@ -655,10 +655,10 @@ void CarBody::Init(BodyDesc* d) {
         RVec3* d = (RVec3*)wheels[w].local;
         d->Set(points[w][0], points[w][1], points[w][2]);
     }
-    fn_801836DC(this, (u8*)cd);
-    BuildCarBodyCollision(this, (u8*)cd);
-    InitializeCarDamage(this, (u8*)cd);
-    LoadCarBodyMesh(this, (u8*)cd);
+    fn_801836DC(this, cd);
+    BuildCarBodyCollision(this, cd);
+    InitializeCarDamage(this, cd);
+    LoadCarBodyMesh(this, cd);
     bool player = cd->kind == 'PCAR';
     engineSound = CreateEngineSound(this);
     if (player) {
@@ -716,7 +716,7 @@ static inline RVec3 BodyPoint(const CarBody* p, f32 x, f32 y, f32 z) {
 
 // Builds the body's collision: two wheel contact corners at the "wheel" joint, then a group of twelve spheres
 // sized from the model's bounding box (front, middle and rear rows) and a box around the whole body.
-void BuildCarBodyCollision(CarBody* p, u8* desc) {
+void BuildCarBodyCollision(CarBody* p, CarDesc* desc) {
     f32 minX = 0.0f;
     f32 maxX = 0.0f;
     f32 minY = 0.0f;
@@ -794,7 +794,7 @@ void BuildCarBodyCollision(CarBody* p, u8* desc) {
     }
 }
 
-void fn_801836DC(CarBody* p, u8* desc) {}
+void fn_801836DC(CarBody* p, CarDesc* desc) {}
 
 }  // extern "C"
 
@@ -3219,9 +3219,9 @@ void AddCarTuningEntries(CarBody* p, TuneSink* t) {
     t->Add("Tire Slip", body + 0x114, "", 0.1f, 6.0f, 0.1f);
 }
 
-void LoadCarBodyMesh(CarBody* p, const u8* cfg) {
-    if (((CarDesc*)cfg)->part[0]) {
-        CarMesh* m = LoadCarMesh((const char*)cfg + 0xEC);
+void LoadCarBodyMesh(CarBody* p, const CarDesc* cfg) {
+    if (cfg->part[0]) {
+        CarMesh* m = LoadCarMesh(cfg->part);
         p->mesh = m;
         if (m->nVerts > 0) {
             p->f26C4 = (u8*)CreatePSysObjFromDesc(m);
