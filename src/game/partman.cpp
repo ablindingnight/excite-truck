@@ -672,11 +672,9 @@ extern "C" void fn_8028F608(V3* a, V3* b, f32 angle, const PlainValMatrix* m) {
     b->z = c * m->basis[1].z - s * m->basis[0].z;
 }
 
-static inline Particle* AllocParts(s32 n) { return new ("particles") Particle[n]; }
-
 PartSys::PartSys(const PartParams* p, const char* tex) {
     SetParams(p);
-    parts = AllocParts(p->maxParticles);
+    parts = new ("particles") Particle[p->maxParticles];
     cap = p->maxParticles;
     this->tex = LoadTextureByName(tex, 0);
 }
