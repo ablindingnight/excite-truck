@@ -2,6 +2,7 @@
 // as up to four soft-edged quads (one per screen quadrant or half) at growing scales over five passes
 // to make the bloom/glare streaks. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include <revolution/GX/GXTypes.h>
 #include <revolution/GX/GXAttr.h>
 #include <revolution/GX/GXFrameBuf.h>
@@ -11,9 +12,6 @@
 #include <revolution/GX/GXTev.h>
 #include <revolution/GX/GXTexture.h>
 #include <revolution/GX/GXTransform.h>
-
-// Helper name unproven: arguments evaluate b, a, t, which sets the load order of the expanded form.
-static inline f32 LerpT(f32 t, const f32& a, f32 b) { return a + t * (b - a); }
 
 extern "C" {
 GXRenderModeObj* GetGxRenderMode(void);
@@ -188,53 +186,14 @@ void DrawGlare(void) {
 
 // One vertex of a streak quad: position and texture coordinate at fraction (fx, fy) of the streak,
 // with the texture inset by (du, dv).
-enum GlareVertexForm {
-    GlareVertexDirect,
-    GlareVertexNamedX
-};
-
-// The named values place the vertex calculations at the same compiler block boundaries as retail.
-template <GlareVertexForm Form>
-static inline void WriteGlareVtx(GVtx* v, Streak* s, f32 fx, f32 fy, u32 color, f32 du, f32 dv) {
-    if (Form == GlareVertexNamedX) {
-        const f32 x = LerpT(fx, s->x0, s->x1);
-        v->x = x;
-    } else {
-        v->x = LerpT(fx, s->x0, s->x1);
-    }
-    v->y = LerpT(fy, s->y0, s->y1);
+static inline void GlareVtx(GVtx* buf, int* n, Streak* s, f32 fx, f32 fy, u32 color, f32 du, f32 dv) {
+    GVtx* v = &buf[(*n)++];
+    v->x = Lerp(s->x0, s->x1, fx);
+    v->y = Lerp(s->y0, s->y1, fy);
     v->z = 0.5f;
-    f32 u1 = s->u1 - du;
-    f32 u0 = s->u0 + du;
-    v->u = LerpT(fx, u0, u1);
-    f32 v1 = s->v1 - dv;
-    f32 v0 = s->v0 + dv;
-    v->v = LerpT(fy, v0, v1);
+    v->u = Lerp(s->u0 + du, s->u1 - du, fx);
+    v->v = Lerp(s->v0 + dv, s->v1 - dv, fy);
     v->color = color;
-}
-
-static inline void GlareVtx(GVtx* buf, int* n, Streak* s, f32 fx, f32 fy, u32 color, f32 du, f32 dv) {
-    GVtx* v = &buf[(*n)++];
-    WriteGlareVtx<GlareVertexDirect>(v, s, fx, fy, color, du, dv);
-}
-
-// Helper names unproven. Compute the address before advancing the count.
-static inline void GlareVtxAdvance(GVtx* buf, int* n, Streak* s, f32 fx, f32 fy, u32 color, f32 du, f32 dv) {
-    GVtx* v = buf + *n;
-    ++(*n);
-    WriteGlareVtx<GlareVertexDirect>(v, s, fx, fy, color, du, dv);
-}
-
-static inline void GlareVtxPair(GVtx* buf, int* n, Streak* s, f32 x0, f32 y0, u32 color,
-                                f32 x1, f32 y1, f32 du, f32 dv) {
-    GlareVtxAdvance(buf, n, s, x0, y0, color, du, dv);
-    GlareVtx(buf, n, s, x1, y1, color, du, dv);
-}
-
-template <GlareVertexForm Form>
-static inline void GlareVtx(GVtx* buf, int* n, Streak* s, f32 fx, f32 fy, u32 color, f32 du, f32 dv) {
-    GVtx* v = &buf[(*n)++];
-    WriteGlareVtx<Form>(v, s, fx, fy, color, du, dv);
 }
 
 // Draws one light streak as a framed quad: an outer ring (lit at the edge, faded inside) as a strip.
@@ -248,8 +207,10 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     int n = 0;
     GVtx* buf = (GVtx*)AllocDynData(0x240);
     GlareVtx(buf, &n, s, 0.0f, 0.0f, color, du, dv);
-    GlareVtxPair(buf, &n, s, 0.09f, 0.09f, color, 0.0f, 1.0f, du, dv);
-    GlareVtxPair(buf, &n, s, 0.09f, 0.97f, color, 1.0f, 1.0f, du, dv);
+    GlareVtx(buf, &n, s, 0.09f, 0.09f, color, du, dv);
+    GlareVtx(buf, &n, s, 0.0f, 1.0f, color, du, dv);
+    GlareVtx(buf, &n, s, 0.09f, 0.97f, color, du, dv);
+    GlareVtx(buf, &n, s, 1.0f, 1.0f, color, du, dv);
     GlareVtx(buf, &n, s, 1.0f - 0.09f, 0.97f, color, du, dv);
     GlareVtx(buf, &n, s, 1.0f, 0.0f, color, du, dv);
     GlareVtx(buf, &n, s, 1.0f - 0.09f, 0.09f, color, du, dv);
@@ -257,12 +218,12 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     GlareVtx(buf, &n, s, 0.09f, 0.09f, color, du, dv);
     GlareVtx(buf, &n, s, 0.09f, 0.09f, color, du, dv);
     GlareVtx(buf, &n, s, 0.3f, 0.3f, 0, du, dv);
-    GlareVtx<GlareVertexNamedX>(buf, &n, s, 0.09f, 0.97f, color, du, dv);
+    GlareVtx(buf, &n, s, 0.09f, 0.97f, color, du, dv);
     GlareVtx(buf, &n, s, 0.3f, 0.9f, 0, du, dv);
     GlareVtx(buf, &n, s, 1.0f - 0.09f, 0.97f, color, du, dv);
     GlareVtx(buf, &n, s, 0.7f, 0.9f, 0, du, dv);
     GlareVtx(buf, &n, s, 1.0f - 0.09f, 0.09f, color, du, dv);
-    GlareVtx<GlareVertexNamedX>(buf, &n, s, 0.7f, 0.3f, 0, du, dv);
+    GlareVtx(buf, &n, s, 0.7f, 0.3f, 0, du, dv);
     GlareVtx(buf, &n, s, 0.09f, 0.09f, color, du, dv);
     GlareVtx(buf, &n, s, 0.3f, 0.3f, 0, du, dv);
     GlareVtx(buf, &n, s, 0.3f, 0.3f, 0, du, dv);
