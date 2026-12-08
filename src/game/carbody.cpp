@@ -281,9 +281,7 @@ static inline f32 AbsNarrow(f32 x) {
     return value;
 }
 static inline int NearZero(f32 x) {
-    f64 absValue = __fabs(x);
-    f32 value = (f32)absValue;
-    return value <= __float_epsilon[0];
+    return FAbs(x) <= __float_epsilon[0];
 }
 
 ModuleTag lbl_8055E4C0;
