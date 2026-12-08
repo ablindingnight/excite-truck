@@ -23,8 +23,7 @@ void fn_801D0BE4(void) {
 void fn_801D0BF4(void) {}
 
 void* fn_801D0BF8(s32 a, s32 b) {
-    int i;
-    for (i = 0; i < lbl_8055E8D8; i++) {
+    for (int i = 0; i < lbl_8055E8D8; i++) {
         if (a == lbl_80438758[i].a && b == lbl_80438758[i].b) {
             return lbl_80438758[i].value;
         }
