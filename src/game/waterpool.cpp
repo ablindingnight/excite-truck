@@ -582,8 +582,6 @@ extern "C" void fn_8029CD48(WaterCar* car) {
 
 static inline f32 Mag2(f32 x, f32 y) { return (f32)sqrt(x * x + y * y); }
 
-#pragma push
-#pragma opt_propagation off
 WaterPool::WaterPool(const PoolDesc* d, const PoolGeom* g, const char* texName) {
     memset(&desc, 0, sizeof(desc));
     nx = 1.333f * Mag2(g->right.x, g->right.y);
@@ -626,7 +624,6 @@ WaterPool::WaterPool(const PoolDesc* d, const PoolGeom* g, const char* texName) 
     MadT(&c, &c, &u, 0.5f);
     fn_8014E740(&c, radius);
 }
-#pragma pop
 
 // More editing interface hooks.
 extern "C" void fn_8029D460(ValueNode* n, f32 t, f32 x, f32 y) {
