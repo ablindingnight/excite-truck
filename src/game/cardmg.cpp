@@ -427,33 +427,6 @@ static inline f32 LerpF(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 // Fills the model's damage pose: eases the wheel offsets toward their targets, bends the body points by the
 // lean/twist (when the deformation is on), hides the parts that are gone and lists the flying ones with their
 // frame interpolated to the tick.
-/* Helper name unproven: one damage part per joint - hides a part that is gone (state 3), lists a flying one (states 2, 4) with
-   its frame interpolated to the tick. Machine-extracted (loopext); the boundary is needed (in place: fn_8018DA5C 70 -> 102
-   diff rows, measured 2026-11-16) */
-static inline void ListDamagePart(CbJoint* s, u8* m, DamagePart* tp, f32 t) {
-    if (s->state == 3) {
-        ((CarDrawState*)m)->f29C &= ~(1 << tp->bit);
-    }
-    if (s->state == 2 || s->state == 4) {
-        DmgDraw* d = (DmgDraw*)(m + 0xA7C) + ((CarDrawState*)m)->nPoints++;
-        f64 absStep = __fabs(t - 1.0f);
-        f32 step = (f32)absStep;
-        if (step <= __float_epsilon[0]) {
-            d->frame = s->cur;
-        } else {
-            DFrame f;
-            f32* o = (f32*)&f;
-            f32* a = (f32*)&s->prev;
-            f32* b = (f32*)&s->cur;
-            for (int j = 0; j < 12; j++) {
-                *o++ = LerpF(*a++, *b++, t);
-            }
-            d->frame = f;
-        }
-        d->mask = 1 << tp->bit;
-    }
-}
-
 static inline void EaseV(EVec* e, const EVec* g, f32 a, f32 b) {
     e->x *= a;
     e->y *= a;
@@ -499,8 +472,43 @@ static inline void ApplyBodyDeformation(DmgCarView* car, u8* p, DmgPose* mdl, in
     ApplyDamagePointDeformation(car, p, roll, lean, twist, mdl, pointIndex);
 }
 
-#pragma push
-#pragma opt_lifetimes off  /* Exact only with this scope: preserves deformation input webs (100 vs 98.44444). */
+/* Helper name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
+   interpolated to the tick. */
+static inline void ListDamageParts(u8* p, u8* m) {
+    int i;
+    CbJoint* s = (CbJoint*)&((CarBody*)p)->joints;
+    DamagePart* tp = lbl_80332840;
+    f32 t = lbl_8055E460;
+    ((CarDrawState*)m)->nPoints = 0;
+    for (i = 0; i < 17; i++) {
+        if (s->on && s->state != 0 && s->state != 1) {
+            if (s->state == 3) {
+                ((CarDrawState*)m)->f29C &= ~(1 << tp->bit);
+            }
+            if (s->state == 2 || s->state == 4) {
+                DmgDraw* d = (DmgDraw*)(m + 0xA7C) + ((CarDrawState*)m)->nPoints++;
+                f64 absStep = __fabs(t - 1.0f);
+                f32 step = (f32)absStep;
+                if (step <= __float_epsilon[0]) {
+                    d->frame = s->cur;
+                } else {
+                    DFrame f;
+                    f32* o = (f32*)&f;
+                    f32* a = (f32*)&s->prev;
+                    f32* b = (f32*)&s->cur;
+                    for (int j = 0; j < 12; j++) {
+                        *o++ = LerpF(*a++, *b++, t);
+                    }
+                    d->frame = f;
+                }
+                d->mask = 1 << tp->bit;
+            }
+        }
+        tp++;
+        s++;
+    }
+}
+
 void fn_8018DA5C(u8* p, u8* m) {
     DmgCarView* car = (DmgCarView*)p;
     DmgPose* mdl = (DmgPose*)m;
@@ -514,19 +522,8 @@ void fn_8018DA5C(u8* p, u8* m) {
         ApplyBodyDeformation(car, p, mdl, pointIndex);
     }
     ((u32&)((CarDrawState*)m)->f29C) |= ((u32&)((CarBody*)p)->f1E40);
-    DamagePart* tp = lbl_80332840;
-    CbJoint* s = (CbJoint*)&((CarBody*)p)->joints;
-    f32 t = lbl_8055E460;
-    ((CarDrawState*)m)->nPoints = 0;
-    for (int i = 0; i < 17; i++) {
-        if (s->on && s->state != 0 && s->state != 1) {
-            ListDamagePart(s, m, tp, t);
-        }
-        tp++;
-        s++;
-    }
+    ListDamageParts(p, m);
 }
-#pragma pop
 
 // A deformable point of the car body (0x34 bytes, from the model at car + 0x26C).
 struct DentPoint {
