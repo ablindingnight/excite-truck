@@ -114,14 +114,14 @@ struct XSample {
     void Pos(V2* out) {
         XNode* n = node;
         f32 u = t;
-        out->x = LerpT(u, n->x, n->next->x);
-        out->y = LerpT(u, n->y, n->next->y);
+        out->x = Lerp(n->x, n->next->x, u);
+        out->y = Lerp(n->y, n->next->y, u);
     }
     void Dir(V2* out) {
         XNode* n = node;
         f32 u = t;
-        out->x = LerpT(u, n->dx, n->next->dx);
-        out->y = LerpT(u, n->dz, n->next->dz);
+        out->x = Lerp(n->dx, n->next->dx, u);
+        out->y = Lerp(n->dz, n->next->dz, u);
     }
     XNode* node;  // offset 0x0
     f32 t;        // offset 0x4

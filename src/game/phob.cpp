@@ -1280,7 +1280,7 @@ static inline void LerpMtx(PlainValMatrix* out, const PlainValMatrix* a, const P
     const f32* x = (const f32*)a;
     const f32* y = (const f32*)b;
     for (int i = 0; i < 12; i++) {
-        *d++ = LerpT(t, *x++, *y++);
+        *d++ = Lerp(*x++, *y++, t);
     }
 }
 

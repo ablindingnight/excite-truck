@@ -491,10 +491,10 @@ void LinearDrone::Advance(f32 dt) {
         d2.z = p2->z - p1->z;
         f32 u = inv * PSVECDistance(&frame.origin, p0);
         PVec up;
-        up.Set(LerpT(u, ((const LinearKey*)p0)->up.x, ((const LinearKey*)p1)->up.x), LerpT(u, ((const LinearKey*)p0)->up.y, ((const LinearKey*)p1)->up.y), LerpT(u, ((const LinearKey*)p0)->up.z, ((const LinearKey*)p1)->up.z));
+        up.Set(Lerp(((const LinearKey*)p0)->up.x, ((const LinearKey*)p1)->up.x, u), Lerp(((const LinearKey*)p0)->up.y, ((const LinearKey*)p1)->up.y, u), Lerp(((const LinearKey*)p0)->up.z, ((const LinearKey*)p1)->up.z, u));
         frame.basis[0] = up;
         PVec dir;
-        dir.Set(LerpT(u, d.x, d2.x), LerpT(u, d.y, d2.y), LerpT(u, d.z, d2.z));
+        dir.Set(Lerp(d.x, d2.x, u), Lerp(d.y, d2.y, u), Lerp(d.z, d2.z, u));
         frame.basis[2] = dir;
         PSVECNormalize(&frame.basis[2], &frame.basis[2]);
     } else {

@@ -232,7 +232,7 @@ void fn_80266170(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     f32 x = (a - st) / (e - st);
     x = hi < x ? hi : x;
     x = x > 0.0f ? x : 0.0f;
-    f->t = ShakeEase(LerpT(x, 0.0f, 1.0f));
+    f->t = ShakeEase(Lerp(0.0f, 1.0f, x));
 }
 
 extern f32 lbl_8055C4C4;
@@ -241,7 +241,7 @@ extern f32 lbl_8055C4C4;
 void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* dir, const f32* to) {
     f32 d = PSVECDistance((const Vec*)from, (const Vec*)to) - lbl_8055C4C4;
     f32 k = f->t;
-    f32 t = LerpT(k, 0.0f, d);
+    f32 t = Lerp(0.0f, d, k);
     f32 x = from[0] + dir[0] * t;
     f32 y = from[1] + dir[1] * t;
     f32 z = from[2] + dir[2] * t;
@@ -435,9 +435,9 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
     }
     if (near) {
         f32 a = InvLerp(lbl_8055C4D0, lbl_8055C4D4, near->f25CC);
-        f32 ka = LerpT(ClampF(a), 0.0f, 1.0f);
+        f32 ka = Lerp(0.0f, 1.0f, ClampF(a));
         f32 b = InvLerp(lbl_8055F49C, 0.0f, best);
-        f32 k = ka * LerpT(ClampF(b), 0.0f, 1.0f);
+        f32 k = ka * Lerp(0.0f, 1.0f, ClampF(b));
         f32 move = lbl_8055C4D8 * k;
         f32 turn = lbl_8055C4DC * k;
         if (lbl_8055F498) {
@@ -494,9 +494,9 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     }
     if (near) {
         f32 a = InvLerp(lbl_8055C4D0, lbl_8055C4D4, near->f25CC);
-        f32 ka = LerpT(ClampF(a), 0.0f, 1.0f);
+        f32 ka = Lerp(0.0f, 1.0f, ClampF(a));
         f32 b = InvLerp(lbl_8055F49C, 0.0f, best);
-        f32 k = ka * LerpT(ClampF(b), 0.0f, 1.0f);
+        f32 k = ka * Lerp(0.0f, 1.0f, ClampF(b));
         f32 move = lbl_8055C4D8 * k;
         f32 turn = lbl_8055C4DC * k;
         if (lbl_8055F498) {
@@ -839,7 +839,7 @@ static inline f32 CameraRumble(CamRec* c) {
             f32 k = ((f32)__fabs(PSVECDotProduct(&c->pose.basis[2], &c->carFrame.basis[2])) - 0.97f) / -0.100000024f;
             k = (1.0f < k) ? 1.0f : k;
             k = (k > 0.0f) ? k : 0.0f;
-            return r * LerpT(k, 1.0f, 0.5f);
+            return r * Lerp(1.0f, 0.5f, k);
         }
     }
     return 0.0f;
@@ -964,15 +964,15 @@ void HandleCrashCameraEffect(CamRec* c) {
     vol = 0.0f;
     if (t < 0.5f) {
         f32 fadeIn = t / 0.5f;
-        vol = LerpT(fadeIn, 1.0f, 0.0f);
+        vol = Lerp(1.0f, 0.0f, fadeIn);
     } else if (t > 2.5f) {
         f32 fadeOut = (t - 2.5f) / 0.5f;
-        vol = LerpT(fadeOut, 0.0f, 1.0f);
+        vol = Lerp(0.0f, 1.0f, fadeOut);
     }
     SetVolumeClamped(gCrashVolumeHandle, vol);
     gCameraCheerSound->SetVolume(1.0f - vol);
     f32 ease = ShakeEase(u);
-    ang = DegToRad(LerpT(ease, 0.0f, 360.0f));
+    ang = DegToRad(Lerp(0.0f, 360.0f, ease));
     CamPose cam;
     CamPose car;
     cam = c->pose;
@@ -1100,22 +1100,15 @@ void UpdateIdealLineCamera(CamRec* c) {
         o->up.z = zero;
         PlainValMatrix fr[2];
         for (j = 0; j < 2; j++) {
-            f32* p1;
             s32 hit;
-            f32* p0;
-            f32 z;
-            f32 x;
             PlainValMatrix* r;
             IdealFollower f(0, 0);
-            p0 = (f32*)f.il.seg;
-            p1 = (f32*)f.il.seg->next;
-            x = LerpT(f.il.t, p0[0], p1[0]);
-            z = LerpT(f.il.t, p0[1], p1[1]);
+            V2 xz;
+            f.il.Pos(&xz);
             ValVec3 v;
-            CamXZ xz(x, z);
             v.x = xz.x;
             v.y = 0.0f;
-            v.z = xz.z;
+            v.z = xz.y;
             ValVec3 n;
             hit = 0;
             GetGroundAt(&lbl_8055F4A8, &v, &n, &hit);
@@ -1217,10 +1210,10 @@ void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 angle
     CamPt pos;
     CamPt d;
     CamPt pt;
-    pos.x = LerpT(t, seg->pos.x, next->pos.x);
-    pos.y = LerpT(t, seg->pos.y, next->pos.y);
-    d.x = LerpT(t, seg->dir.x, next->dir.x);
-    d.y = LerpT(t, seg->dir.y, next->dir.y);
+    pos.x = Lerp(seg->pos.x, next->pos.x, t);
+    pos.y = Lerp(seg->pos.y, next->pos.y, t);
+    d.x = Lerp(seg->dir.x, next->dir.x, t);
+    d.y = Lerp(seg->dir.y, next->dir.y, t);
     inv = 1.0f / (f32)sqrt(Dot4_hm(d.x, d.y, d.x, d.y));
     f32 px;
     f32 c;
@@ -1506,7 +1499,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         f32 k = (c->prev.start - now) / ((now - 0.25f) - now);
         k = (1.0f < k) ? 1.0f : k;
         k = (k > 0.0f) ? k : 0.0f;
-        w = LerpT(k, 0.0f, 1.0f);
+        w = Lerp(0.0f, 1.0f, k);
         f32 s = PSVECMag((const Vec*)&c->car->push);
         s *= scale;
         f32 value = 0.25f;

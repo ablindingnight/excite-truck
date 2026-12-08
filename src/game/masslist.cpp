@@ -446,10 +446,10 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
     f32 k = 2.5f * (0.2f + pen);
     k = MassListOne() < k ? MassListOne() : k;
     k = k > MassListZero() ? k : MassListZero();
-    RVec3 nn(LerpT(k, n->x, nrm.x), LerpT(k, n->y, nrm.y), LerpT(k, n->z, nrm.z));
+    RVec3 nn(Lerp(n->x, nrm.x, k), Lerp(n->y, nrm.y, k), Lerp(n->z, nrm.z, k));
     nrm = nn;
     PSVECNormalize((const Vec*)&nrm, (Vec*)&nrm);
-    RVec3 r(LerpT(k, pt->x, ref.x), LerpT(k, pt->y, ref.y), LerpT(k, pt->z, ref.z));
+    RVec3 r(Lerp(pt->x, ref.x, k), Lerp(pt->y, ref.y, k), Lerp(pt->z, ref.z, k));
     ref = r;
     cs->ref[i] = MassVec(ref.x, ref.y, ref.z);
     cs->nrm[i] = MVec4(nrm.x, nrm.y, nrm.z);

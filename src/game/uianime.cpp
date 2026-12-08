@@ -263,7 +263,7 @@ public:
 };
 
 static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
-    return Vec2(LerpT(f, a.x, b.x), LerpT(f, a.y, b.y));
+    return Vec2(Lerp(a.x, b.x, f), Lerp(a.y, b.y, f));
 }
 
 /* Helper name unproven: identity rotation written through its rows. Retail keeps the pose address in a saved
@@ -312,7 +312,7 @@ static inline UIContext* EvalTrack(UiAnimTrack* tr, f32 time) {
             f32 dt = b->t - a->t;
             dt = dt > 0.0001f ? dt : 0.0001f;
             f32 f = (time - a->t) / dt;
-            obj = MakeObj(Lerp2(a->p, b->p, f), LerpT(f, a->scale, b->scale), LerpT(f, a->alpha, b->alpha));
+            obj = MakeObj(Lerp2(a->p, b->p, f), Lerp(a->scale, b->scale, f), Lerp(a->alpha, b->alpha, f));
         }
     } else {
         obj = CreateIdentityUIContext();

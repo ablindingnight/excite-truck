@@ -2298,8 +2298,8 @@ int fn_8019703C(AIDriver* d, const NearCar* p) {
 /* Helper name unproven */
 static inline V2 LerpV2(f32 k, f32 xv, f32 yv, const V2& b) {
     V2 r;
-    r.y = LerpT(k, yv, b.y);
-    r.x = LerpT(k, xv, b.x);
+    r.y = Lerp(yv, b.y, k);
+    r.x = Lerp(xv, b.x, k);
     return r;
 }
 
@@ -2382,8 +2382,8 @@ static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b, f32 
     V2 ey;
     ey.y = b.y;
     V2 r;
-    r.y = LerpT(k, yv, ey.y);
-    r.x = LerpT(k, xv, bx);
+    r.y = Lerp(yv, ey.y, k);
+    r.x = Lerp(xv, bx, k);
     return r;
 }
 // PROVISIONAL-AICAR-NEIGHBOR-BAND-OWNERS: actual push-band update inputs.

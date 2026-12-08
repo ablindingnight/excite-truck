@@ -487,7 +487,7 @@ GroundHeader* GenerateHeightField(void) {
                 if (r > 40.625f) {
                     r = 40.625f - (r - 40.625f);
                 }
-                k = LerpT(MaxF(MinF(1.0f, (r - 36.25f) / 1.875f), 0.0f), 1.0f, 0.8f);
+                k = Lerp(1.0f, 0.8f, MaxF(MinF(1.0f, (r - 36.25f) / 1.875f), 0.0f));
             }
 
             f32 a = 15.0f;

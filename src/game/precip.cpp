@@ -980,7 +980,7 @@ void RainSystem::Spawn(void) {
     } else {
         while (count < max) {
             f32 r = EfxRandomFloat(0.0f, 1.0f);
-            f32 z = LerpT(r + -vel.z * (Sq(r) - r), near, far);
+            f32 z = Lerp(near, far, r + -vel.z * (Sq(r) - r));
             f32 a = EfxRandomFloat(-z, z);
             f32 b = EfxRandomFloat(-z, z);
             PVec p;

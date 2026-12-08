@@ -135,9 +135,9 @@ void InterpolatePosition(RVec3* out, const RVec3* a, const RVec3* b, const RVec3
     startX = a->x;
     yWeight = t->y;
     xWeight = t->x;
-    out->z = LerpT(zWeight, startZ, endZ);
-    out->y = LerpT(yWeight, startY, endY);
-    out->x = LerpT(xWeight, startX, endX);
+    out->z = Lerp(startZ, endZ, zWeight);
+    out->y = Lerp(startY, endY, yWeight);
+    out->x = Lerp(startX, endX, xWeight);
 }
 }
 

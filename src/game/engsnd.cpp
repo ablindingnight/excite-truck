@@ -239,7 +239,7 @@ void EngineSound::Update(int muted) {
     f32 rpmv = car->rpm;
     f32 rScaled = rpmFactor * rpmv;
     rpm = rScaled;
-    fadeIn = LerpT(0.05f, fadeIn, 1.0f);
+    fadeIn = Lerp(fadeIn, 1.0f, 0.05f);
     r = rpm;
     t = car->throttle;
     int local = 0;

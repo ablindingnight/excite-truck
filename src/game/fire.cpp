@@ -1029,7 +1029,7 @@ void BigRingMan::Free(BigRing* r) {
 }
 
 static inline void MixVec(Vec* o, const Vec* a, const Vec* b, f32 t) {
-    SetVec(o, LerpT(t, a->x, b->x), LerpT(t, a->y, b->y), LerpT(t, a->z, b->z));
+    SetVec(o, Lerp(a->x, b->x, t), Lerp(a->y, b->y, t), Lerp(a->z, b->z, t));
 }
 
 void BigRingMan::Tick(BigRing* r, f32 now) {

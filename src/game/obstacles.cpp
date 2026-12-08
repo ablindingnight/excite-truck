@@ -1428,7 +1428,7 @@ void HitVisit::Visit(ObstacleSink* q) {
     push[1] = v[1] * scale;
     push[2] = v[2] * scale;
     f32 adjusted[3];
-    Set3(adjusted, LerpT(0.8f, at[0], ((CollVolume*)q)->mtx.pos.x), LerpT(0.8f, at[1], ((CollVolume*)q)->mtx.pos.y), LerpT(0.8f, at[2], ((CollVolume*)q)->mtx.pos.z));
+    Set3(adjusted, Lerp(at[0], ((CollVolume*)q)->mtx.pos.x, 0.8f), Lerp(at[1], ((CollVolume*)q)->mtx.pos.y, 0.8f), Lerp(at[2], ((CollVolume*)q)->mtx.pos.z, 0.8f));
 
     q->Hit(push, adjusted, force, extra);
 }

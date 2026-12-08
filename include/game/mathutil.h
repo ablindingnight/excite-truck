@@ -11,8 +11,6 @@
 inline f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 // the same blend with t first in the argument list
 inline f32 LerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
-// the blend with the two end points the other way round in the argument list (b first)
-inline f32 LerpRev(f32 b, f32 a, f32 t) { return a + t * (b - a); }
 // a + t * d (a step along d)
 inline f32 AddScaledF(f32 a, f32 d, f32 t) { return a + t * d; }
 // v mapped from lo..hi to 0..1 (no clamp)

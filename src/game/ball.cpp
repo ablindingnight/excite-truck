@@ -123,10 +123,10 @@ struct BPathPos {
     void Place(f32* xz, f32 off) const {
         BVec2 dir;
         f32 inv;
-        xz[0] = LerpT(t, pt->x, pt->next->x);
-        xz[1] = LerpT(t, pt->z, pt->next->z);
-        dir.x = LerpT(t, pt->dx, pt->next->dx);
-        dir.z = LerpT(t, pt->dz, pt->next->dz);
+        xz[0] = Lerp(pt->x, pt->next->x, t);
+        xz[1] = Lerp(pt->z, pt->next->z, t);
+        dir.x = Lerp(pt->dx, pt->next->dx, t);
+        dir.z = Lerp(pt->dz, pt->next->dz, t);
         inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.z * dir.z);
         dir.x *= inv;
         dir.z *= inv;

@@ -154,7 +154,7 @@ f32 CalculateCameraFieldOfView(const u8* p) {
     f32 fov;
     f32 r = fn_8026EAEC(!Boosting(cr->car) ? lbl_8055F534 : lbl_8055F530);
     f32 lo = lbl_8055F528;
-    fov = fn_8026EAEC(LerpT(cr->f13C, lo, lbl_8055F52C));
+    fov = fn_8026EAEC(Lerp(lo, lbl_8055F52C, cr->f13C));
     CarBody* car = cr->car;
     int boost = 0;
     int on = Boosting(car) || car->f259C;
@@ -205,7 +205,7 @@ void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
     r += *cam;
     f32 e = Ease(r->v[3]);
     f32 t = Unit01(r->v[1], 0.0f, 20.0f);
-    f32 k = LerpT(t, 0.0f, 1.0f);
+    f32 k = Lerp(0.0f, 1.0f, t);
     pos[1] = pos[1] + lift * (-4.0f * (k * e));
     CsVec d;
     d.x = target[0] - pos[0];
@@ -253,7 +253,7 @@ static inline void EaseGroundHeight(f32 t, bool onGround, f32 h, CamRect* r) {
     f32 hi;
     f32 up;
     f32 down;
-    up = 0.016683351f * LerpT(t, 400.0f, 20.0f);
+    up = 0.016683351f * Lerp(400.0f, 20.0f, t);
     down = onGround ? 6.6733403f : 0.33366704f;
     if (h < r->v[1]) {
         lo = r->v[1] - down;
@@ -319,7 +319,7 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
     f32 kMax = 1.0f;
     k = kMax < k ? kMax : k;
     k = k > 0.0f ? k : 0.0f;
-    k = LerpT(k, 0.0f, 1.0f);
+    k = Lerp(0.0f, 1.0f, k);
     pos[1] = pos[1] + lbl_8049A208[0] * k;
     target[1] = target[1] + lbl_8049A208[1] * k;
     fn_8026ED64(cam, MinF(1.0f, 5.0f * k), pos, target);
@@ -441,7 +441,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     c->fov = CalculateViewAngleScale(p, &dist);
     f32 a = fn_8026EA44(mode);
     f32 b = fn_8026EA44(c->lastMode);
-    tgt.y = tgt.y + CarScale(c->car) * (lift + LerpT(ease, b, a));
+    tgt.y = tgt.y + CarScale(c->car) * (lift + Lerp(b, a, ease));
     c->view = c->tf;
     CsVec up1(0.0f, 1.0f, 0.0f);
     SetupCameraLookAt(c->view.pos.v, &tgt.x, p, &up1.x);
@@ -488,7 +488,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     f32 scale = c->car->f5E4;
     f32 pa = CalculateCameraPitchOffset(mode, c->pitchT);
     f32 pb = CalculateCameraPitchOffset(c->lastMode, c->pitchT);
-    f32 pitch = LerpT(ease, pb, pa);
+    f32 pitch = Lerp(pb, pa, ease);
     f32 back = pitch * (k * scale) - dist;
     c->view.pos.v[0] = tgt.x + c->view.axes.fwd.x * back;
     c->view.pos.v[1] = tgt.y + c->view.axes.fwd.y * back;
@@ -654,7 +654,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         f.v[2] *= inv2;
         if (PSVECDotProduct((const Vec*)f.v, (const Vec*)&c->tf.axes.fwd.x) > -0.95f) {
             f32 w = s + 0.7f * (1.0f - s);
-            r.Set(LerpT(w, f.v[0], c->tf.axes.fwd.x), LerpT(w, f.v[1], c->tf.axes.fwd.y), LerpT(w, f.v[2], c->tf.axes.fwd.z));
+            r.Set(Lerp(f.v[0], c->tf.axes.fwd.x, w), Lerp(f.v[1], c->tf.axes.fwd.y, w), Lerp(f.v[2], c->tf.axes.fwd.z, w));
             c->tf.axes.fwd.x = r.x;
             c->tf.axes.fwd.y = r.y;
             c->tf.axes.fwd.z = r.z;
@@ -785,7 +785,7 @@ void UpdateChaseCameraView(u8* p) {
         f.v[1] *= inv2;
         f.v[2] *= inv2;
         f32 w = s + 0.7f * (1.0f - s);
-        r.Set(LerpT(w, f.v[0], c->tf.axes.fwd.x), LerpT(w, f.v[1], c->tf.axes.fwd.y), LerpT(w, f.v[2], c->tf.axes.fwd.z));
+        r.Set(Lerp(f.v[0], c->tf.axes.fwd.x, w), Lerp(f.v[1], c->tf.axes.fwd.y, w), Lerp(f.v[2], c->tf.axes.fwd.z, w));
         c->tf.axes.fwd.x = r.x;
         c->tf.axes.fwd.y = r.y;
         c->tf.axes.fwd.z = r.z;

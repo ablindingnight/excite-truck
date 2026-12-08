@@ -1358,12 +1358,12 @@ void InterpolateArtElement(ArtElem* out, const ArtElem* a, const ArtElem* b, f32
     V2 p = LayLerpV2(a->pos, b->pos, t);
     *out = *a;
     out->pos = p;
-    out->u0 = LerpT(t, a->u0, b->u0);
-    out->u1 = LerpT(t, a->u1, b->u1);
-    out->v0 = LerpT(t, a->v0, b->v0);
-    out->v1 = LerpT(t, a->v1, b->v1);
-    out->w = LerpT(t, a->w, b->w);
-    out->h = LerpT(t, a->h, b->h);
+    out->u0 = Lerp(a->u0, b->u0, t);
+    out->u1 = Lerp(a->u1, b->u1, t);
+    out->v0 = Lerp(a->v0, b->v0, t);
+    out->v1 = Lerp(a->v1, b->v1, t);
+    out->w = Lerp(a->w, b->w, t);
+    out->h = Lerp(a->h, b->h, t);
 }
 
 void ScaleArtElemAroundCenter(ArtElem* e, f32 s) {
