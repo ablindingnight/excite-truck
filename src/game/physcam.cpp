@@ -132,7 +132,6 @@ struct CamCycle {
 ModuleTag lbl_8055F538;
 static inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 static inline f32 PcSq(f32 v) { return v * v; }  /* Helper name unproven */
-static inline f32 PcLerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }  /* Helper name unproven */
 f32 lbl_8055F540 = DegToRad(18.75f);
 f32 lbl_8055F544 = DegToRad(112.5f);
 s32 lbl_8055F548;  // TV camera count
@@ -870,7 +869,6 @@ static inline double AbsD(double v) { return __fabs(v); }
 // Finds where the looping path `track` crosses the circle of squared radius `r2` around `c`, between
 // path positions a and b (b may have wrapped past the loop end), by bisection.
 static inline f32 LerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
-static inline f32 Half(f32 v) { return v / 2.0f; }
 
 f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
     TrackPt qa;
@@ -909,12 +907,12 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
     }
     f32 mid;
     if (a > b) {
-        mid = Half(b + (a - wrap));
+        mid = (b + (a - wrap)) / 2.0f;
         if (mid < 0.0f) {
             mid += wrap;
         }
     } else {
-        mid = Half(a + b);
+        mid = (a + b) / 2.0f;
     }
     if (ea < eb) {
         return FindTrackCircleIntersection(track, c, a, mid, r2);

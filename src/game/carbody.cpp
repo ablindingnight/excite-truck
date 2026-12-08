@@ -313,9 +313,6 @@ static inline void SetEngineFalloffRamp(f32& threshold, f32& rate, f32 start, f3
     rate = gradient;
 }
 
-// Name unproven.
-static inline f32 EngineSquare(const f32& value) { return value * value; }
-
 // Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
 // parabola through the torque peak and the hp point below it, another from the peak down to 30% at redline.
 void BuildEngineTorqueCurve(EngineCurve* p, const f32* v) {
@@ -333,14 +330,14 @@ void BuildEngineTorqueCurve(EngineCurve* p, const f32* v) {
     p->floor = 0.0f;
     f32 d = p->falloffStart;  /* values built up in place (form unproven): each half is its own object */
     d = d - r0;
-    f32 a = (hp - peak) / MaxF(EngineSquare(d), 0.00001f);
+    f32 a = (hp - peak) / MaxF(Sq(d), 0.00001f);
     // MATCHING-AID (unproven form): unused -2a establishes the TU float-pool order.
     // GC3.0a5 emits its literal load/multiply at ISEL and removes them before pass 1;
     // the -2.0f pool entry remains before 8000 and 0.3. Natural source origin stays OPEN.
     f32 slope = -2.0f * a;
     // Preserve the ramp threshold while setting its normalized falloff rate.
     SetEngineFalloffRamp(p->falloffStart, p->falloffRate, p->falloffStart, hp / 8000.0f);
-    f32 con = a * EngineSquare(r0);
+    f32 con = a * Sq(r0);
     f32 low = 0.3f * v[2];
     f32 peak2 = 1.3515152f * v[2];
     lin = -2.0f * a;
@@ -354,10 +351,10 @@ void BuildEngineTorqueCurve(EngineCurve* p, const f32* v) {
     top = p->peak;
     red = v[4];
     d = red - top;
-    f32 b = (low - peak2) / MaxF(EngineSquare(d), 0.0001f);
+    f32 b = (low - peak2) / MaxF(Sq(d), 0.0001f);
     p->loA = b;
     p->loB = p->drag + -2.0f * b * top;
-    p->loC = peak2 + b * EngineSquare(top);
+    p->loC = peak2 + b * Sq(top);
 }
 static f32 RpmFromRad(f32 w) { return w / 0.10471976f; } /* Helper name unproven */
 
@@ -1438,8 +1435,6 @@ static inline void LiftUp(CarBody* p, f32 k) {
     f.y = k;
     p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
 }
-/* Helper name unproven: Clamp01((x - lo) / w) with lo and w kept as values */
-static inline f32 RampW(f32 x, f32 lo, f32 w) { return Clamp01((x - lo) / w); }
 static inline bool CarHot(CarBody* car) { return car->f258C > 0.001f; }
 static inline bool CarOnGas(CarBody* car) { return car->f25E0 > 0.5f; }
 /* Helper name unproven */
@@ -1478,7 +1473,7 @@ void fn_80183E7C(CarBody* p) {
         ((RVec3*)w->normal)->Set(n.x, n.y, n.z);
     }
     if (p->f260D) {
-        p->f2598 = CbAdd(p->f2598, 0.016683351f);
+        p->f2598 += 0.016683351f;
     } else {
         p->f2598 = 0.0f;
     }
@@ -1633,7 +1628,7 @@ void fn_80183E7C(CarBody* p) {
     bool stunt = ramp || jump;
     if (stunt && p->airborne && p->f2618 > 0.35f) {
         f32 sink = -PSVECDotProduct((const Vec*)&p->f25A4, (const Vec*)&p->vel);
-        f32 lim = LerpClamped(landingTune.v[5], landingTune.v[4], (p->f2618 - 2.9f) / 0.099999905f);
+        f32 lim = LerpClamped(landingTune.v[5], landingTune.v[4], InvLerp(2.9f, 3.0f, p->f2618));
         if (jump) {
             lim = driveTune.v[4];
         }
@@ -1719,7 +1714,7 @@ void fn_80183E7C(CarBody* p) {
     if (p->airborne && p->f2618 > 0.35f) {
         HVec right = *(HVec*)&p->mtx.rot.x;
         f32 slide = -PSVECDotProduct((const Vec*)&right, (const Vec*)&p->vel);
-        f32 t = Clamp01((p->f2618 - 0.35f) / 1.15f);
+        f32 t = Clamp01(InvLerp(0.35f, 1.5f, p->f2618));
         f32 lt = Lerp(0.0f, 0.5f, t);
         f32 d;
         if (slide > 0.0f) {
@@ -1764,7 +1759,7 @@ void fn_80183E7C(CarBody* p) {
         f32 wr = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.z);
         f32 gainP = p->f2680 ? 1.0f : 0.25f;
         f32 gainR = p->f2680 ? 1.0f : 0.25f;
-        f32 lead = 5.0f * Lerp(0.0f, 0.5f, Clamp01((p->f2618 - 0.15f) / 0.35f));
+        f32 lead = 5.0f * Lerp(0.0f, 0.5f, Clamp01(InvLerp(0.15f, 0.5f, p->f2618)));
         if (!p->f2680) {
             lead = 0.0f;
         }
@@ -1952,18 +1947,18 @@ void fn_80183E7C(CarBody* p) {
         f32 mass7 = p->mass;
         f32 k = -2.0f * mass7;
         RVec3 f;
-        p->f25C4 = CbAdd(p->f25C4, 0.016683351f);
+        p->f25C4 += 0.016683351f;
         f.x = p->vel.x * k;
         f.y = p->vel.y * k;
         f.z = p->vel.z * k;
         p->AddForceAt((const RVec3*)&f, &p->mtx.pos);
         f32 surf = 0.35f + GetWaterHeight();
-        f32 grow = Lerp(1.0f, 0.2f, RampW(p->f25C4, 0.7f, 0.8f));
+        f32 grow = Lerp(1.0f, 0.2f, Ramp(p->f25C4, 0.7f, 1.5f));
         RVec3 front;
         CbAddScaled(&front, &p->mtx.pos, &p->mtx.rot.z, 2.0f);
         f32 df = Ramp(front.y, surf, surf - 0.4f);
         f32 lf = Lerp(0.0f, 1.0f, df);
-        f32 tf = RampW(p->f25C4, 0.0f, 0.3f);
+        f32 tf = Ramp(p->f25C4, 0.0f, 0.3f);
         f32 mass8 = p->mass;
         RVec3 ff(0.0f, Mul(lf * Mul(Lerp(0.2f, 1.0f, tf), 0.5f * grow), mass8) / 0.016683351f, 0.0f);
         p->AddForceAt((const RVec3*)&ff, (const RVec3*)&front);
@@ -1971,7 +1966,7 @@ void fn_80183E7C(CarBody* p) {
         CbAddScaled(&back, &p->mtx.pos, &p->mtx.rot.z, -2.0f);
         f32 db = Ramp(back.y, surf, surf - 0.4f);
         f32 lb = Lerp(0.0f, 1.0f, db);
-        f32 tb = Clamp01((p->f25C4 - 0.2f) / 0.6f);
+        f32 tb = Clamp01(InvLerp(0.2f, 0.8f, p->f25C4));
         f32 mass9 = p->mass;
         RVec3 fb(0.0f, Mul(lb * Mul(Lerp(0.1f, 1.0f, tb), 0.3f * grow), mass9) / 0.016683351f, 0.0f);
         p->AddForceAt((const RVec3*)&fb, (const RVec3*)&back);
@@ -2057,7 +2052,7 @@ void fn_80183E7C(CarBody* p) {
             f32 st = p->f25F0 * g;
             f32 lat = PSVECDotProduct((const Vec*)&side, (const Vec*)&p->mtx.rot.y);
             f32 want = 3.0f * (20.0f * (0.6f * st - lat));
-            f32 t = RampW(p->speed, 22.222223f, 48.888893f);
+            f32 t = Ramp(p->speed, 22.222223f, 71.111116f);
             yaw = Lerp(yaw, want, t);
         }
         const f32& now = PhysicsTime();
@@ -2144,10 +2139,10 @@ void fn_80183E7C(CarBody* p) {
             }
         }
         f32 spin = PSVECDotProduct((const Vec*)&p->avel, (const Vec*)&p->mtx.rot.y);
-        f32 sk = Lerp(1.0f, 0.1f, RampW(p->speed, 6.6666665f, 24.444445f));
+        f32 sk = Lerp(1.0f, 0.1f, Ramp(p->speed, 6.6666665f, 31.11111f));
         f32 e = p->f5E4;
         f32 m2 = 30000.0f * Sq(e);
-        f32 lt = Lerp(1.0f, 0.2f, RampW(p->f2618, 0.1f, 0.20000002f));
+        f32 lt = Lerp(1.0f, 0.2f, Ramp(p->f2618, 0.1f, 0.3f));
         f32 k = m2 * lt * (yaw * sk - spin);
         t.x = p->mtx.rot.y.x * k;
         t.y = p->mtx.rot.y.y * k;
@@ -2434,7 +2429,7 @@ void StepCarBodies(void) {
                 boost = boost * car->setupA.f70 * 9.81f;
                 f32 hi = 0.6f * boost;
                 f32 lo = 2.4f * boost;
-                f32 t = (car->speed - 26.666666f) / 35.555557f;
+                f32 t = InvLerp(26.666666f, 62.22222f, car->speed);
                 f32 boostScale = Lerp(lo, hi, Clamp01(t));
                 f32 mass = car->mass;
                 k = boostScale * (car->f25E0 * mass);

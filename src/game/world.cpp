@@ -939,8 +939,6 @@ void InitRandomWind(void) {
     lbl_804881D8[3] = GetRandomFloatInRange(0, 0.0f, 3.0f);
 }
 
-static inline f32 WindHalf(f32 half, f32 delta) { return delta * half; }
-
 static inline f32 Sign(f32 x) { return x > 0.0f ? 1.0f : -1.0f; }
 
 void UpdateWind(void) {
@@ -948,12 +946,12 @@ void UpdateWind(void) {
     lbl_804881D8[1] += GetRandomFloatInRange(0, -0.05f, 0.05f);
     lbl_804881D8[2] += GetRandomFloatInRange(0, -0.05f, 0.05f);
     if (lbl_804881D8[1] > 0.33f) {
-        f32 e = WindHalf(0.5f, (lbl_804881D8[1] - 0.33f));
+        f32 e = (lbl_804881D8[1] - 0.33f) / 2.0f;
         lbl_804881D8[0] += e * Sign(lbl_804881D8[0]);
         lbl_804881D8[1] = 0.33f;
         lbl_804881D8[2] += e * Sign(lbl_804881D8[2]);
     } else if (lbl_804881D8[1] < -0.33f) {
-        f32 e = WindHalf(0.5f, (-0.33f - lbl_804881D8[1]));
+        f32 e = (-0.33f - lbl_804881D8[1]) / 2.0f;
         lbl_804881D8[0] += e * Sign(lbl_804881D8[0]);
         lbl_804881D8[1] = -0.33f;
         lbl_804881D8[2] += e * Sign(lbl_804881D8[2]);

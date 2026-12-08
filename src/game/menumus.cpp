@@ -44,7 +44,6 @@ struct MusicTrack {
 };
 }  // namespace
 
-static inline f32 Ramp(f32 x, f32 lo, f32 range) { return (x - lo) / range; }
 
 ModuleTag lbl_8055EE30;
 Sound2D* gGoalLineSound;  // goal line sting
@@ -246,7 +245,7 @@ void UpdateMusicState(void) {
         s32 now = GetMilliseconds();
         if (now >= lbl_8055EE3C && now < lbl_8055EE3C + 4000) {
             track = 0;
-            f32 k = Ramp(now - lbl_8055EE3C, 0.0f, 1000.0f);
+            f32 k = InvLerp(0.0f, 1000.0f, now - lbl_8055EE3C);
             k = MaxF(MinF(1.0f, k), 0.0f);
             lbl_8055EE54 = Lerp(1.0f, 0.0f, k);
         }

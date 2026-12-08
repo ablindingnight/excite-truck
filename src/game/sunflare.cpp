@@ -40,8 +40,6 @@ struct FlareSet {
     u8 visible;       // offset 0x148
 };
 
-static inline f32 Mul(f32 b, f32 a) { return a * b; }
-
 extern "C" {
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
@@ -190,7 +188,8 @@ void DrawFlareSprite(const Sprite* s, int sun) {
     f32 delta = p.x - 0.5f * gScreenWidth;
     f64 distance = fabs(delta);
     f32 x = distance;
-    int alpha = Mul(s->color >> 24, LinStep(x, 0.2f * gScreenWidth, 0.5f * gScreenWidth, 1.0f, 0.25f));
+    f32 fade = LinStep(x, 0.2f * gScreenWidth, 0.5f * gScreenWidth, 1.0f, 0.25f);
+    int alpha = fade * (s->color >> 24);
     if (alpha > 0) {
         u32 color = (alpha << 24) | (s->color & 0xFFFFFF);
         if (!sun) {

@@ -188,9 +188,6 @@ int IsPointInBound(const Bound* b, f32 x, f32 y) {
     return c & 1;
 }
 
-/* Helper name unproven */
-static inline f32 MidF(f32 a, f32 b) { return a + 0.5f * (b - a); }
-
 V2 CalculateBoundCenter(const Bound* b) {
     V2C lo;
     V2C hi;
@@ -206,7 +203,7 @@ V2 CalculateBoundCenter(const Bound* b) {
         hi.x = MaxF(p->x, hi.x);
         hi.y = MaxF(p->y, hi.y);
     }
-    return V2C(MidF(lo.x, hi.x), MidF(lo.y, hi.y));
+    return V2C(Lerp(lo.x, hi.x, 0.5f), Lerp(lo.y, hi.y, 0.5f));
 }
 
 BoundSet* LoadBoundSet(const char* name) {

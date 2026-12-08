@@ -28,7 +28,6 @@ struct Motion {
     }
 };
 
-static inline f32 Diff(f32 a, f32 b) { return a - b; }
 
 ModuleTag lbl_8055E0F8;
 s32 lbl_8055E100;  // solver case

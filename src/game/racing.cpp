@@ -785,9 +785,6 @@ void Mat3RotZ(Mat3* m, f32 a) {
     m->m[2][2] = 1.0f;
 }
 
-static inline f32 PairProducts(f32 first, f32 second) { return first + second; }
-
-
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == a || out == b) {
         f32 m00 = Dot3(b->m[0][0], a->m[0][0], b->m[1][0], a->m[0][1], b->m[2][0], a->m[0][2]);

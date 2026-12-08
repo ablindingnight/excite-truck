@@ -204,7 +204,7 @@ void UpdateFlyCam(void) {
     }
     h = gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z);
     if (free) {
-        f32 t = MaxF(MinF(1.0f, (h - 20.0f) / 480.0f), 0.0f);
+        f32 t = MaxF(MinF(1.0f, InvLerp(20.0f, 500.0f, h)), 0.0f);
         f32 px = 0.0f;
         f32 py = 0.0f;
         f32 pan = 50.0f * Lerp(1.0f, 20.0f, t);
@@ -452,8 +452,6 @@ struct Rate4 {
 
 static const Rate4 mr0 = {{1.0f, 0.1f, 10.0f, 0.01f}};
 static const Rate4 tr0 = {{0.05f, 0.0125f, 0.15f, 0.0025f}};
-
-static inline f32 MidF(f32 a, f32 b) { return a + 0.5f * (b - a); }  // name unproven
 
 static inline void RotReset(CamFrame* fr) {  // name unproven
     CamVec* b = (CamVec*)fr;
@@ -797,7 +795,7 @@ void UpdateDebugCamera(int player) {
                 } else {
                     CamIdentity(&tgt.rot);
                 }
-                CamSet(&p, MidF(gBlimpCamState.pos.x, car->frame.pos.x), MidF(gBlimpCamState.pos.y, car->frame.pos.y), MidF(gBlimpCamState.pos.z, car->frame.pos.z));
+                CamSet(&p, Lerp(gBlimpCamState.pos.x, car->frame.pos.x, 0.5f), Lerp(gBlimpCamState.pos.y, car->frame.pos.y, 0.5f), Lerp(gBlimpCamState.pos.z, car->frame.pos.z, 0.5f));
                 tgt.pos.x = p.x;
                 tgt.pos.y = p.y;
                 tgt.pos.z = p.z;

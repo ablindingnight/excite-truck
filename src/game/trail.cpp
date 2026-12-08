@@ -275,7 +275,6 @@ static inline void MulBasis(TBasis* out, const TBasis* a, const TBasis* b) {
     }
 }
 
-static inline f32 Ramp(f32 x, f32 lo, f32 range) { return (x - lo) / range; }
 
 
 
@@ -697,7 +696,7 @@ void DustTrail::Emit(const TRacer* r, int wheel) {
         RVec3 p(wh->local.x, 0.2f + wh->local.y, wh->local.z - 0.4f * back);
         f32 t;
         Xform(&p, r->body);
-        t = Ramp(MaxF(r->body->wheels[2].slip, r->body->wheels[3].slip), 0.0f, 2.7f);
+        t = InvLerp(0.0f, 2.7f, MaxF(r->body->wheels[2].slip, r->body->wheels[3].slip));
         t = 1.0f < t ? 1.0f : t;
         t = t > 0.0f ? t : 0.0f;
         a = Lerp(0.25f, 1.0f, t);

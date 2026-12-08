@@ -2671,7 +2671,7 @@ void SteerAroundFollowedCar(AIDriver* d, AITarget* out) {
                 f32 followingLine;
                 FollowingLineValue(d, gap, dir, currentOffset, followingLine);
                 d->tail.line = followingLine;
-                f32 u = Clamp01(AiRamp(d->tail.time, 4.0f, -3.3f));
+                f32 u = Clamp01(InvLerp(4.0f, 0.7f, d->tail.time));
                 d->tail.weight = Lerp(d->tail.weight, Lerp(0.0f, 1.0f, u), 0.5f);
                 if (!fn_80193184(d, d->tail.car)) {
                     f32 base = d->now.speed + d->tail.relSpeed;
@@ -2876,7 +2876,6 @@ int IsAboveOrbitThrottle(f32 throttle);
 f32 fn_801DCF48(RVec3* n, f32 x, f32 z);
 void PSVECCrossProduct(const void* a, const void* b, void* out);
 
-static inline f32 Ramp(f32 x, f32 lo, f32 range) { return (x - lo) / range; }
 
 static inline f32 ControlsLateral(const V2& v, AIDriver* d) {
     f32 ay = d->drive.dir.y;
@@ -2901,7 +2900,7 @@ void UpdateAiCarControls(AIDriver* d) {
         v.y = 1.0f;
         f32 lat = ControlsLateral(v, d);
         if (rev) {
-            f32 t = Clamp01(Ramp((f32)__fabs(stopped), 0.0f, 0.05f));
+            f32 t = Clamp01(InvLerp(0.0f, 0.05f, (f32)__fabs(stopped)));
             throttle = Lerp(1.0f, 0.0f, t);
             steer = (lat + 0.9f * d->body->avel.y) / d->f24C;
             steer = MIN(1.0f, steer);

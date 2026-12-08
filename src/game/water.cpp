@@ -275,7 +275,7 @@ void LoadWaterGraphicsSettings(void) {
 f32 fn_802BEFB4(void) {
     u8* c = GetCarInfo(GetViewCar(-1));
     f32 h = *(f32*)(*(u8**)(c + 8) + 0x64);
-    f32 t = MaxF(MinF(1.0f, (h - 22.222223f) / 44.444443f), 0.0f);
+    f32 t = MaxF(MinF(1.0f, InvLerp(22.222223f, 66.666666f, h)), 0.0f);
     return 0.7f + Mul(t, 1.3f);
 }
 
@@ -315,7 +315,7 @@ void UpdateWaterRings(void) {
         f32 w;
         f32 c = cos(a);
         w = 1.0f - rings.r[i].scale;
-        f32 s = MaxF(MinF(1.0f, (c - -1.0f) / 2.0f), 0.0f);
+        f32 s = MaxF(MinF(1.0f, InvLerp(-1.0f, 1.0f, c)), 0.0f);
         f32 h = Lerp(0.0f, w, s);
         TexMtx m = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 0.0f}}};
         f32 top = h + rings.r[i].scale;
