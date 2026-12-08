@@ -79,6 +79,7 @@ class PSys {
 public:
     PSys(int nPart, int nStick, int nAnchor, int nLink);
     ~PSys(void);
+    const RVec3& Pos(int i) const { return pos[i]; }  /* Helper name unproven */
     u8* mem;            // offset 0x0
     s32 maxPart;        // offset 0x4
     s32 maxStick;       // offset 0x8
@@ -523,14 +524,6 @@ static inline s32 PSysCount(PSys* s) {
     return s->nPart;
 }
 
-}
-template <class T>
-/* Helper name unproven: the address of element i; the accessor boundary is needed (in place: fn_801C2694 100 -> 99.69) */
-static inline T* ElemAt(T* p, int i) {
-    return &p[i];
-}
-extern "C" {
-
 /* Helper name unproven. */
 static inline void ApplyAcceleration(PSys* s, const RVec3* a) {
     for (int i = 0; i < s->nPart; i++) {
@@ -547,7 +540,7 @@ void fn_801C2694(PSys* s, RVec3* out, s32* n, const RVec3* org, const RVec3* up,
     fn_801C1B60(s);
     s32 k = PSysCount(s);
     for (int j = 0; j < s->nPart; j++) {
-        Set(out, ElemAt(s->pos, j));
+        Set(out, &s->Pos(j));
         out++;
     }
     *n = k;
