@@ -382,8 +382,6 @@ inline void GradeOverlay::Update(int player, int score) {
     TextElem* p;
     const char* name;
     u32 color;
-    int popping;
-    f32 t;
     TextElem title;
     TextElem item;
 
@@ -392,9 +390,9 @@ inline void GradeOverlay::Update(int player, int score) {
         if (grade <= 4 && grade >= 0) {
             if (grade != grades[player]) {
                 if (grade == 4) {
-                    fadeTimer.start = fadeTimer.Now();
+                    fadeTimer.Start();
                 } else {
-                    popTimer.start = popTimer.Now();
+                    popTimer.Start();
                 }
             }
             scale = 2.0f - fadeTimer.Progress();
@@ -411,12 +409,7 @@ inline void GradeOverlay::Update(int player, int score) {
                 if (p) {
                     item = *p;
                     name = GetGradeDisplayName(grade);
-                    t = popTimer.Now() - popTimer.start;
-                    popping = 0;
-                    if (t >= 0.0f && t < popTimer.len) {
-                        popping = 1;
-                    }
-                    if (popping) {
+                    if (popTimer.Running()) {
                         name = GetGradeDisplayName(grade);
                         if (popTimer.Progress() > 0.5f) {
                             item.scale *= LerpRange(1.0f, 0.5f, 1.0f, 1.7f, popTimer.Progress());
