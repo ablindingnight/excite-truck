@@ -152,8 +152,7 @@ const char* fn_80204EA0(const char* key) { return lbl_8055ED5C->Get(key); }
 
 int ParseBooleanString(const char* key) {
     const char* v = lbl_8055ED5C->Get(key);
-    int b = strcasecmp(v, "yes") == 0 || strcasecmp(v, "true") == 0;
-    return b;
+    return strcasecmp(v, "yes") == 0 || strcasecmp(v, "true") == 0;
 }
 
 void fn_80205208(void) {
@@ -177,5 +176,3 @@ int fn_802054EC(const char* key, int level, int event) {
 }
 
 }  // extern "C"
-
-// Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
