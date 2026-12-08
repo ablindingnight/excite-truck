@@ -20,8 +20,6 @@ void fn_80131818(ValueTable* table);
 #define In(x) (0.0254f * (x))  // inches to metres
 #define Lbf(x) (4.45f * (x))  // pounds-force to newtons
 
-// Copies at most n - 1 characters and always terminates.
-
 static inline void WheelDefaults(WheelSetup* w, int front) {
     w->rideHeight = 0.127f;
     w->spring = front ? 70078.734f : 43799.215f;
@@ -121,8 +119,6 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->wheelLock = 0.5235988f;
 }
 
-
-
 void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
     InitializeVehiclePhysicsParams(s);
     ValueNode* c = t->FindChild("Chassis");
@@ -136,7 +132,6 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
     s->balance = 0.5f;
     s->cmHeight = In(c->GetFloat("cm_height"));
     s->collideCmHeight = In(c->GetFloat("collide_cm_height", 29.999998f));
-    // A compound assignment loads the value before the literal (a literal in a plain product is always loaded first).
     f32 drag = c->GetFloat("air_drag", 6.0f);
     drag *= 0.093025006f;
     s->airDrag = drag;
@@ -168,8 +163,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
     s->brake *= c->GetFloat("brake_factor", 1.0f);
     s->fsway = Lbf(c->GetFloat("fsway", 120.0f)) / 0.0254f;
     s->rsway = Lbf(c->GetFloat("rsway", 60.0f)) / 0.0254f;
-    f32 rh = c->GetFloat("ride_height", 5.0f);
-    f32 ride = In(rh);
+    f32 ride = In(c->GetFloat("ride_height", 5.0f));
     s->modelOffset.Set(0.0f, -s->collideCmHeight, -(s->balance - 0.5f) * s->wheelbase);
     if (c->Has("model_offset")) {
         const ValVec3& o = c->GetVec3("model_offset");
@@ -210,16 +204,16 @@ void LoadCarPhysicsValues(CarSetup* s, const char* name) {
 }
 
 TweakMul* FindOrAddTweakMultiplier(const char* name) {
-    Tweak* t = lbl_804A1968;
-    for (int i = 0; i < 32; i++, t++) {
+    for (int i = 0; i < 32; i++) {
+        Tweak* t = &lbl_804A1968[i];
         if (strcmp(t->name, name) == 0) {
             return &t->mul;
         }
     }
-    t = lbl_804A1968;
-    for (int i = 0; i < 32; i++, t++) {
+    for (int i = 0; i < 32; i++) {
+        Tweak* t = &lbl_804A1968[i];
         if (!t->name[0]) {
-            SafeStrCopy(t->name, name, 0x20);
+            SafeStrCopy(t->name, name, sizeof(t->name));
             fn_8027A888(&t->mul);
             return &t->mul;
         }
