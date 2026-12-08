@@ -998,10 +998,10 @@ static inline int NearZero(f32 x) { return FAbs(x) <= __float_epsilon[0]; }
 // starting order from the qualifying times.
 static inline void SetQual(DeityCar* c) { /* Helper name unproven */
     f32 v = -1.0f;
-    if (*(s32*)((u8*)c->car + 0x1F0) == 0x51) {
+    if (c->car->f1F0 == 0x51) {
         v = fn_8013B650(c->index);
     }
-    f32 q = *(f32*)((u8*)c->car + 0x254);
+    f32 q = c->car->qualTime;
     if (!NearZero(q)) {
         v = q;
     }

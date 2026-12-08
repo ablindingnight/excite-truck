@@ -66,7 +66,10 @@ public:
     f32 pos[3];  // offset 0x94
     u8 padA0[0x1EC - 0xA0];
     s32 il;      // offset 0x1EC
-    u8 pad1F0[0x5BC - 0x1F0];
+    s32 f1F0;    // offset 0x1F0
+    u8 pad1F4[0x254 - 0x1F4];
+    f32 qualTime;  // offset 0x254: the qualifying time (0 = none); name unproven
+    u8 pad258[0x5BC - 0x258];
     f32 ahead;   // offset 0x5BC
     u8 pad5C0[0x5EC - 0x5C0];
     f32 boost;   // offset 0x5EC: catch-up
