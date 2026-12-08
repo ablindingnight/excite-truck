@@ -169,8 +169,7 @@ void DrawWrappedString(int x, int y, const char* str) {
     if (x >= 0) {
         curX = 70;
     } else {
-        int m = x >> 31;
-        curX = (m ^ x) - m;
+        curX = x < 0 ? -x : x;
     }
     for (s = str; *s; s++) {
         if (*s == ' ') {
