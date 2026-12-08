@@ -523,22 +523,10 @@ inline void LapTitleOverlay::Update(int player, int unused) {
 }
 
 inline void LapTitleOverlay::Reset(void) {
-    state[0].lap = 0;
-    state[0].start = -999.0f;
-    state[1].lap = 0;
-    state[1].start = -999.0f;
-    state[2].lap = 0;
-    state[2].start = -999.0f;
-    state[3].lap = 0;
-    state[3].start = -999.0f;
-    state[4].lap = 0;
-    state[4].start = -999.0f;
-    state[5].lap = 0;
-    state[5].start = -999.0f;
-    state[6].lap = 0;
-    state[6].start = -999.0f;
-    state[7].lap = 0;
-    state[7].start = -999.0f;
+    for (int i = 0; i < 8; i++) {
+        state[i].lap = 0;
+        state[i].start = -999.0f;
+    }
 }
 
 inline ContinueOverlay::~ContinueOverlay(void) {}
