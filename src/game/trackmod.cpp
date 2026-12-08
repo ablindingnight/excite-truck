@@ -423,7 +423,7 @@ static inline void NegInto(PVec* o, const f32* v, f32 k) {
 
 extern "C" {
 u8* fn_801F1CE8(TObj* o);
-int IsFaceFacingCamera(u8* d);
+int IsFaceFacingCamera(const PlainValMatrix* d);
 void fn_801F2570(TNode* n);
 void fn_801F3124(void* dst, const void* src);
 void CopyVector3Components(f32* dst, const PlainRVec3& src);
@@ -452,16 +452,16 @@ void CalculateBillboardFrame(TFrame* f) {
 u8* fn_801F1CE8(TObj* o) { return (u8*)&o->d2C; }
 
 // Whether the data's normal faces away from the camera.
-int IsFaceFacingCamera(u8* d) {
+int IsFaceFacingCamera(const PlainValMatrix* d) {
     PVec v;
     TCam* cam = fn_802C86DC();
-    f32 x = ((f32*)d)[9];
-    f32 y = ((f32*)d)[10];
-    f32 z = ((f32*)d)[11];
+    f32 x = d->origin.x;
+    f32 y = d->origin.y;
+    f32 z = d->origin.z;
     v.x = x - cam->pos[0];
     v.y = y - cam->pos[1];
     v.z = z - cam->pos[2];
-    return PSVECDotProduct((const Vec*)&v, (const Vec*)(d + 0x18)) < 0.0f;
+    return PSVECDotProduct((const Vec*)&v, (const Vec*)&d->basis[2]) < 0.0f;
 }
 
 TrackMod* CreateGenericTrackModifier(void) { return new ("Generic") GenericTMH; }
@@ -1040,7 +1040,7 @@ inline void PinkTriangleTMH::Draw(TObj* list) {}
 inline void FacingTestTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
         void* model = list->model;
-        if (IsFaceFacingCamera((u8*)&list->d2C)) {
+        if (IsFaceFacingCamera((const PlainValMatrix*)&list->d2C)) {
             fn_802C7040(model);
         }
     }
@@ -1175,7 +1175,7 @@ inline void ScrollList::Draw2(void* ctx) {
 }
 
 inline void FacingTestInst::Update(void* ctx) {
-    if (IsVisibleAtIndex(ctx, id) && !IsFaceFacingCamera(data)) {
+    if (IsVisibleAtIndex(ctx, id) && !IsFaceFacingCamera((const PlainValMatrix*)data)) {
         fn_802CDAFC(ctx, id);
     }
 }
