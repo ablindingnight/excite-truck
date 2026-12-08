@@ -280,12 +280,12 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
     v = v > lo ? v : lo;
     if (fov > 0.0f) {
         cr->fov = fov;
-        cr->f194 = fov;
+        cr->lastFov = fov;
     } else {
-        f32 prev = cr->f194;
+        f32 prev = cr->lastFov;
         f32 f = Lerp(prev, v, 1.0f);
         cr->fov = f;
-        cr->f194 = f;
+        cr->lastFov = f;
     }
     cr->vel.x = 0.0f;
     cr->vel.y = 0.0f;
@@ -525,13 +525,13 @@ f32 lbl_8055F588;         // last ground height
 // Orbits the camera around its target at `radius`, keeping it above the ground.
 
 void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
-    cr->f15C = fmod(speed * gPhysicsTime, 6.2831855f);
+    cr->orbitAngle = fmod(speed * gPhysicsTime, 6.2831855f);
     CsVec pos;
-    CsVec off(radius * (f32)cos(cr->f15C), 0.0f, radius * (f32)sin(cr->f15C));
+    CsVec off(radius * (f32)cos(cr->orbitAngle), 0.0f, radius * (f32)sin(cr->orbitAngle));
     pos.x = cr->carFrame.origin.x + off.x;
     pos.y = cr->carFrame.origin.y + off.y;
     pos.z = cr->carFrame.origin.z + off.z;
-    if (!SnapToGroundWithHint((u8*)&cr->h1EC, &pos.x)) {
+    if (!SnapToGroundWithHint((u8*)&cr->camGroundHint, &pos.x)) {
         pos.y = 2.0f + lbl_8055F588;
         CsVec t(Lerp(pos.x, cr->carFrame.origin.x, 0.5f), Lerp(pos.y, cr->carFrame.origin.y, 0.5f),
                 Lerp(pos.z, cr->carFrame.origin.z, 0.5f));

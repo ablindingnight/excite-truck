@@ -706,12 +706,12 @@ void InitializeCameraStructures(void) {
         c->v28.x = 0.0f;
         c->v28.y = 1.0f;
         c->v28.z = 0.0f;
-        c->w148 = 0;
-        c->f194 = DegToRad(67.5f);
-        ResetCamShake((CamShake*)&c->w160);
-        ResetFunkyFov((FunkyFov*)&c->w178);
-        c->f158 = -100.0f;
-        c->f15C = i;
+        c->tvCameraIndex = 0;
+        c->lastFov = DegToRad(67.5f);
+        ResetCamShake((CamShake*)&c->shakeState);
+        ResetFunkyFov((FunkyFov*)&c->funkyFov);
+        c->shakeStartTime = -100.0f;
+        c->orbitAngle = i;
         c->f198 = 0.0f;
         c->f19C = 0.0f;
         c->w14C = -1;
@@ -732,7 +732,7 @@ void InitializeCameraStructures(void) {
             id.origin.z = 0.0f;
             GetCurrentNamedCamPose(&c->saved, &c->f1D4);
         }
-        ResetGroundHint((u8*)&c->h1EC);
+        ResetGroundHint((u8*)&c->camGroundHint);
         c->prev.pose.basis.x.x = 1.0f;
         c->prev.pose.basis.x.y = 0.0f;
         c->prev.pose.basis.x.z = 0.0f;
@@ -893,7 +893,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     view->car = c->target;
     view->flags = flags;
     if (own) {
-        view->carId = c->h1EC;
+        view->carId = c->camGroundHint;
     } else {
         view->carId = c->car->hint[0];
     }
@@ -911,8 +911,8 @@ void SetCameraShake(u32 id, f32 strength) {
     f32 now = gPhysicsTime;
     for (int i = 0; i < 4; i++) {
         CamRec* c = GetCameraRecord(i);
-        if ((u32)c->car == id && strength > c->f154 * (1.0f - (now - c->f158) / 0.5f)) {
-            c->f158 = now;
+        if ((u32)c->car == id && strength > c->f154 * (1.0f - (now - c->shakeStartTime) / 0.5f)) {
+            c->shakeStartTime = now;
             c->f154 = strength;
             return;
         }
@@ -1265,7 +1265,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
             chase = true;
         }
         if (chase) {
-            t = gPhysicsTime - c->f158;
+            t = gPhysicsTime - c->shakeStartTime;
             if (t < 0.5f) {
                 amp = c->f154 * Ease((0.5f - t) / 0.5f);
                 if (amp > 0.05f) {
@@ -1342,7 +1342,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         c->b138 = 1;
     }
     if (c->b138) {
-        ResetGroundHint(&c->h1EC);
+        ResetGroundHint(&c->camGroundHint);
     }
     c->eye.x = c->carFrame.origin.x;
     c->eye.y = c->carFrame.origin.y;
@@ -1475,7 +1475,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     }
     PushScriptCamNode(c);
     c->w4 = c->mode;
-    c->f194 = c->fov;
+    c->lastFov = c->fov;
     if (fn_80268BA4(c->mode) && !c->b138 && !c->b139) {
         f32 w;
         f32 now = gPhysicsTime;
@@ -1489,15 +1489,15 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         f32 value = 0.25f;
         s = (value < s) ? 0.25f : s;
         f32 bump = w * s;
-        f32 curF158 = c->f158;
+        f32 curF158 = c->shakeStartTime;
         f32 e = Ease((0.5f - (now - curF158)) / 0.5f);
         f32 currentShake = c->f154 * e;
         if (bump > 0.04f && bump > currentShake) {
-            c->f158 = now;
+            c->shakeStartTime = now;
             c->f154 = bump;
         }
     } else {
-        c->f158 = 0.0f;
+        c->shakeStartTime = 0.0f;
         c->f154 = 0.0f;
     }
 }
@@ -1579,7 +1579,7 @@ void StartCameraTransition(CarBody* car) {
             c->b138 = 1;
             c->f13C = RumbleForSpeed(c->car->speed);
             c->f154 = 0.0f;
-            c->f158 = 0.0f;
+            c->shakeStartTime = 0.0f;
             c->prev.pose = c->pose;
             c->prev.fov = c->fov;
             c->prev.start = gPhysicsTime;

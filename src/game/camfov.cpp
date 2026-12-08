@@ -166,11 +166,11 @@ f32 CalculateCameraFieldOfView(const u8* p) {
     if (cr->w4 != cr->mode) {
         r = boost ? r : fov;
     } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->airborne < 1) {
-        r = cr->f194;
+        r = cr->lastFov;
     } else if (boost && *(s32*)(GetDeityCar(cr->car->index)->v10() + 0x24) != 1) {
-        r = cr->f194 + 0.05f * (r - cr->f194);
+        r = cr->lastFov + 0.05f * (r - cr->lastFov);
     } else {
-        r = cr->f194 + 0.02f * (fov - cr->f194);
+        r = cr->lastFov + 0.02f * (fov - cr->lastFov);
     }
     return r;
 }

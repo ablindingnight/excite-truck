@@ -79,25 +79,25 @@ struct CamRec {
     f32 f13C;           // offset 0x13C
     CarBody* car;       // offset 0x140
     CarBody* lastCar;   // offset 0x144
-    s32 w148;           // offset 0x148
+    s32 tvCameraIndex;           // offset 0x148
     s32 w14C;           // offset 0x14C (-1 = none)
     s32 w150;           // offset 0x150 (-1 = none)
     f32 f154;           // offset 0x154
-    f32 f158;           // offset 0x158
-    f32 f15C;           // offset 0x15C
-    CamShakeState w160; // offset 0x160
-    CamFovPulse w178;   // offset 0x178
+    f32 shakeStartTime;           // offset 0x158
+    f32 orbitAngle;           // offset 0x15C
+    CamShakeState shakeState; // offset 0x160
+    CamFovPulse funkyFov;   // offset 0x178
     CamLink link;       // offset 0x188
     f32 f18C;           // offset 0x18C
     f32 f190;           // offset 0x190
-    f32 f194;           // offset 0x194
+    f32 lastFov;           // offset 0x194
     f32 f198;           // offset 0x198
     f32 f19C;           // offset 0x19C
     f32 f1A0;           // offset 0x1A0
     CamPose saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
     f32 f1D4;           // offset 0x1D4
     CamMountTime mount; // offset 0x1D8
-    s16 h1EC;           // offset 0x1EC
+    s16 camGroundHint;           // offset 0x1EC
     CamPrev prev;       // offset 0x1F0
 };
 
@@ -106,8 +106,8 @@ struct CamRec {
 extern "C" u8* InitCamShake(u8* p);
 extern "C" u8* InitFunkyFov(u8* p);
 inline CamRec::CamRec(void) {
-    InitCamShake(reinterpret_cast<u8*>(&w160));
-    InitFunkyFov(reinterpret_cast<u8*>(&w178));
+    InitCamShake(reinterpret_cast<u8*>(&shakeState));
+    InitFunkyFov(reinterpret_cast<u8*>(&funkyFov));
 }
 
 #endif

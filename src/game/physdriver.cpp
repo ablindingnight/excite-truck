@@ -138,7 +138,7 @@ public:
     f32 grip;       // offset 0x1C
     f32 throttle;   // offset 0x20
     f32 throttleAdd;  // offset 0x24
-    f32 f28;        // offset 0x28
+    f32 eBrakeInput;        // offset 0x28
     f32 steerDead;    // offset 0x2C
     f32 steerOver;    // offset 0x30
     f32 steerSpeed;   // offset 0x34
@@ -150,59 +150,59 @@ public:
     f32 brkSpeed;     // offset 0x4C
     s32 maxGear;    // offset 0x50
     s32 gear;       // offset 0x54
-    u8 b58;         // offset 0x58
-    u8 b59;         // offset 0x59
-    u8 b5A;         // offset 0x5A
-    u8 b5B;         // offset 0x5B
+    u8 hornHeld;         // offset 0x58
+    u8 shiftHeld;         // offset 0x59
+    u8 reverseHeld;         // offset 0x5A
+    u8 helpHeld;         // offset 0x5B
     u8 b5C;         // offset 0x5C
-    u8 b5D;         // offset 0x5D
+    u8 throttleJustPressed;         // offset 0x5D
     u8 b5E;         // offset 0x5E
     u8 pad5F;
     f32 nonlin;     // offset 0x60
     f32 nonlin2;    // offset 0x64
-    u8 b68;         // offset 0x68
+    u8 airliftHeld;         // offset 0x68
     u8 pad69[0x6C - 0x69];
-    DButton b6C;    // offset 0x6C
-    DButton b7C;    // offset 0x7C
-    DButton b8C;    // offset 0x8C
-    DButton b9C;    // offset 0x9C
-    DButton bAC;    // offset 0xAC
-    DButton bBC;    // offset 0xBC
-    DButton bCC;    // offset 0xCC
-    DButton bDC;    // offset 0xDC
-    DButton bEC;    // offset 0xEC
-    DButton bFC;    // offset 0xFC
-    DButton b10C;   // offset 0x10C
-    DButton b11C;   // offset 0x11C
-    DButton b12C;   // offset 0x12C
-    DButton b13C;   // offset 0x13C
-    DButton b14C;   // offset 0x14C
-    DButton b15C;   // offset 0x15C
-    DButton b16C;   // offset 0x16C
-    DButton b17C;   // offset 0x17C
-    DButton b18C;   // offset 0x18C
-    DButton b19C;   // offset 0x19C
-    DButton b1AC;   // offset 0x1AC
-    DButton b1BC;   // offset 0x1BC
-    DButton b1CC;   // offset 0x1CC
+    DButton steerLeftButton;    // offset 0x6C
+    DButton steerRightButton;    // offset 0x7C
+    DButton throttleButton;    // offset 0x8C
+    DButton brakingButton;    // offset 0x9C
+    DButton eBrakeButton;    // offset 0xAC
+    DButton digThrottleButton;    // offset 0xBC
+    DButton digBrakingButton;    // offset 0xCC
+    DButton throttle2Button;    // offset 0xDC
+    DButton braking2Button;    // offset 0xEC
+    DButton reverseButton;    // offset 0xFC
+    DButton altReverseButton;   // offset 0x10C
+    DButton hornButton;   // offset 0x11C
+    DButton horn2Button;   // offset 0x12C
+    DButton upshiftButton;   // offset 0x13C
+    DButton downshiftButton;   // offset 0x14C
+    DButton clutchButton;   // offset 0x15C
+    DButton helpButton;   // offset 0x16C
+    DButton airliftButton;   // offset 0x17C
+    DButton steer2LeftButton;   // offset 0x18C
+    DButton steer2RightButton;   // offset 0x19C
+    DButton lookLeftButton;   // offset 0x1AC
+    DButton lookRightButton;   // offset 0x1BC
+    DButton lookBackButton;   // offset 0x1CC
     DButton freeG[6];  // offset 0x1DC
     DButton freeRev;   // offset 0x23C
-    DButton b24C;   // offset 0x24C
-    DButton b25C;   // offset 0x25C
-    DButton b26C;   // offset 0x26C
-    DButton b27C;   // offset 0x27C
-    DButton b28C;   // offset 0x28C
-    DButton b29C;   // offset 0x29C
-    DButton b2AC;   // offset 0x2AC
-    DButton b2BC;   // offset 0x2BC
+    DButton viewButton;   // offset 0x24C
+    DButton raceInfoButton;   // offset 0x25C
+    DButton carInfoButton;   // offset 0x26C
+    DButton mirrorControlButton;   // offset 0x27C
+    DButton pitchUpButton;   // offset 0x28C
+    DButton pitchDownButton;   // offset 0x29C
+    DButton rollLeftButton;   // offset 0x2AC
+    DButton rollRightButton;   // offset 0x2BC
     DButton dpad[4];  // offset 0x2CC
     f32 rumA[3];    // offset 0x30C
     f32 rumB[3];    // offset 0x318
     f32 rumC[2];    // offset 0x324
-    f32 f32C;       // offset 0x32C
-    f32 f330;       // offset 0x330
-    f32 f334;       // offset 0x334
-    u8 b338;        // offset 0x338
+    f32 lookInput;       // offset 0x32C
+    f32 pitchInput;       // offset 0x330
+    f32 rollInput;       // offset 0x334
+    u8 lookBackHeld;        // offset 0x338
     u8 pad339[3];
     f32 f33C;       // offset 0x33C
     u8 forced;      // offset 0x340
@@ -303,7 +303,7 @@ inline void PhysDriver::Update(f32 dt) {
     b342 = 0;
     b343 = 0;
     {
-        s32 c = b8C.ch;
+        s32 c = throttleButton.ch;
         JoyStatus info;
         if (fn_802E85B0(c) == 4) {
             b343 = 1;
@@ -322,7 +322,7 @@ inline void PhysDriver::Update(f32 dt) {
             }
         }
     }
-    if (forced || fn_801A8EE4(&b6C) || fn_801A8EE4(&b7C)) {
+    if (forced || fn_801A8EE4(&steerLeftButton) || fn_801A8EE4(&steerRightButton)) {
         {
             f32 rate;
             f32 ret = 1.9f * (rate = 2.5f * steerSpeed);
@@ -333,10 +333,10 @@ inline void PhysDriver::Update(f32 dt) {
             if (steer < 0.0f) {
                 steer = Min(steer + ret * dt, 0.0f);
             }
-            if (IsBindingPressed(&b6C)) {
+            if (IsBindingPressed(&steerLeftButton)) {
                 steer -= tot * dt;
             }
-            if (IsBindingPressed(&b7C)) {
+            if (IsBindingPressed(&steerRightButton)) {
                 steer += tot * dt;
             }
             if (steer > 1.0f) {
@@ -348,8 +348,8 @@ inline void PhysDriver::Update(f32 dt) {
         }
     } else {
         f32 prev = steer;
-        f32 r = GetJoystickAxisValue(&b7C);
-        f32 l = GetJoystickAxisValue(&b6C);
+        f32 r = GetJoystickAxisValue(&steerRightButton);
+        f32 l = GetJoystickAxisValue(&steerLeftButton);
         f32 v = -l + r;
         if (b344) {
             steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
@@ -377,10 +377,10 @@ inline void PhysDriver::Update(f32 dt) {
         if (steerAdd < 0.0f) {
             steerAdd = Min(steerAdd + ret * dt, 0.0f);
         }
-        if (IsBindingPressed(&b18C)) {
+        if (IsBindingPressed(&steer2LeftButton)) {
             steerAdd -= tot * dt;
         }
-        if (IsBindingPressed(&b19C)) {
+        if (IsBindingPressed(&steer2RightButton)) {
             steerAdd += tot * dt;
         }
         if (steerAdd > 1.0f) {
@@ -390,11 +390,11 @@ inline void PhysDriver::Update(f32 dt) {
             steerAdd = -1.0f;
         }
     }
-    b = &b8C;
-    if (!ControlExists(&b8C)) {
-        b = &bBC;
-    } else if (dthr && ControlExists(&bBC)) {
-        b = &bBC;
+    b = &throttleButton;
+    if (!ControlExists(&throttleButton)) {
+        b = &digThrottleButton;
+    } else if (dthr && ControlExists(&digThrottleButton)) {
+        b = &digThrottleButton;
     }
     if (forced || dthr || fn_801A8EE4(b)) {
         {
@@ -409,25 +409,25 @@ inline void PhysDriver::Update(f32 dt) {
     } else {
         throttle = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(b), thrDead, thrOver);
     }
-    if (forced || fn_801A8EE4(&bDC)) {
+    if (forced || fn_801A8EE4(&throttle2Button)) {
         {
             f32 up = 6.0f * thrSpeed;
             f32 down = 1.5f * up;
-            if (IsBindingPressed(&bDC)) {
+            if (IsBindingPressed(&throttle2Button)) {
                 throttleAdd = Min(throttleAdd + up * dt, 1.0f);
             } else {
                 throttleAdd = Max(throttleAdd - down * dt, 0.0f);
             }
         }
     } else {
-        throttleAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&bDC), thrDead, thrOver);
+        throttleAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&throttle2Button), thrDead, thrOver);
     }
     {
-    DButton* bb = &b9C;
-    if (!ControlExists(&b9C)) {
-        bb = &bCC;
-    } else if (dbrk && ControlExists(&bCC)) {
-        bb = &bCC;
+    DButton* bb = &brakingButton;
+    if (!ControlExists(&brakingButton)) {
+        bb = &digBrakingButton;
+    } else if (dbrk && ControlExists(&digBrakingButton)) {
+        bb = &digBrakingButton;
     }
     if (forced || dbrk || fn_801A8EE4(bb)) {
         {
@@ -447,14 +447,14 @@ inline void PhysDriver::Update(f32 dt) {
         brake = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(bb), brkDead, brkOver);
     }
     }
-    if (forced || fn_801A8EE4(&bEC)) {
+    if (forced || fn_801A8EE4(&braking2Button)) {
         {
             f32 up = 12.0f * brkSpeed;
             f32 down = 6.0f * brkSpeed;
             if (brakeAdd > 0.0f) {
                 brakeAdd = Max(brakeAdd - down * dt, 0.0f);
             }
-            if (IsBindingPressed(&bEC)) {
+            if (IsBindingPressed(&braking2Button)) {
                 brakeAdd += up * dt;
             }
             if (brakeAdd > 1.0f) {
@@ -462,18 +462,18 @@ inline void PhysDriver::Update(f32 dt) {
             }
         }
     } else {
-        brakeAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&bEC), brkDead, brkOver);
+        brakeAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&braking2Button), brkDead, brkOver);
     }
-    f28 = GetJoystickAxisValue(&bAC);
+    eBrakeInput = GetJoystickAxisValue(&eBrakeButton);
     if (!freeShift) {
         u8 rev = 0;
-        if (IsBindingPressed(&bFC) || IsBindingPressed(&b10C)) {
+        if (IsBindingPressed(&reverseButton) || IsBindingPressed(&altReverseButton)) {
             rev = 1;
         }
-        b5A = rev;
+        reverseHeld = rev;
     }
-    if (fn_801A8EE4(&b15C)) {
-        if (IsBindingPressed(&b15C)) {
+    if (fn_801A8EE4(&clutchButton)) {
+        if (IsBindingPressed(&clutchButton)) {
             grip += 10.0f * dt;
         } else if (grip > 0.0f) {
             grip = Max(grip - 5.0f * dt, 0.0f);
@@ -482,60 +482,60 @@ inline void PhysDriver::Update(f32 dt) {
             grip = 1.0f;
         }
     } else {
-        grip = GetJoystickAxisValue(&b15C);
+        grip = GetJoystickAxisValue(&clutchButton);
     }
-    b5B = IsBindingPressed(&b16C);
+    helpHeld = IsBindingPressed(&helpButton);
     {
         u8 horn = 0;
-        if (IsBindingPressed(&b11C) || IsBindingPressed(&b12C)) {
+        if (IsBindingPressed(&hornButton) || IsBindingPressed(&horn2Button)) {
             horn = 1;
         }
-        b58 = horn;
+        hornHeld = horn;
     }
-    b5D = IsBindingJustPressed(&b8C);
+    throttleJustPressed = IsBindingJustPressed(&throttleButton);
     if (GetFramesSincePause() < 40) {
-        b58 = 0;
+        hornHeld = 0;
     }
-    b68 = IsBindingPressed(&b17C);
+    airliftHeld = IsBindingPressed(&airliftButton);
     {
-        f32 l = GetJoystickAxisValue(&b1AC);
-        f32 v = ApplyDeadzoneAndOvershoot(-l + GetJoystickAxisValue(&b1BC), 0.4f, 0.07f);
+        f32 l = GetJoystickAxisValue(&lookLeftButton);
+        f32 v = ApplyDeadzoneAndOvershoot(-l + GetJoystickAxisValue(&lookRightButton), 0.4f, 0.07f);
         f32 k = 4.0f * dt;
-        f32C += Clamp(v - f32C, -k, k);
+        lookInput += Clamp(v - lookInput, -k, k);
     }
-    b338 = IsBindingPressed(&b1CC);
-    if (IsBindingPressed(&b27C)) {
-        b338 = 1;
-    }
-    {
-        f32 a = GetJoystickAxisValue(&b28C);
-        f330 = GetJoystickAxisValue(&b29C) - a;
+    lookBackHeld = IsBindingPressed(&lookBackButton);
+    if (IsBindingPressed(&mirrorControlButton)) {
+        lookBackHeld = 1;
     }
     {
-        f32 a = GetJoystickAxisValue(&b2AC);
-        f334 = GetJoystickAxisValue(&b2BC) - a;
+        f32 a = GetJoystickAxisValue(&pitchUpButton);
+        pitchInput = GetJoystickAxisValue(&pitchDownButton) - a;
+    }
+    {
+        f32 a = GetJoystickAxisValue(&rollLeftButton);
+        rollInput = GetJoystickAxisValue(&rollRightButton) - a;
     }
     if (!freeShift) {
-        if (IsBindingPressed(&b13C)) {
-            if (!b59) {
+        if (IsBindingPressed(&upshiftButton)) {
+            if (!shiftHeld) {
                 if (maxGear < gear) {
                     maxGear++;
                 }
-                b59 = 1;
+                shiftHeld = 1;
             }
-        } else if (IsBindingPressed(&b14C)) {
-            if (!b59) {
+        } else if (IsBindingPressed(&downshiftButton)) {
+            if (!shiftHeld) {
                 if (maxGear > -1) {
                     maxGear--;
                 }
-                b59 = 1;
+                shiftHeld = 1;
             }
         } else {
-            b59 = 0;
+            shiftHeld = 0;
         }
     } else {
         int k;
-        b59 = 0;
+        shiftHeld = 0;
         maxGear = 0;
         for (k = 0; k < gear; k++) {
             if (IsBindingPressed(&freeG[k])) {
@@ -597,37 +597,37 @@ inline void PhysDriver::Init(void) {
             SaveInputBinding(&dpad[k], sel[k], (void*)f34C);
         }
     }
-    SaveInputBinding((&b6C), "steer_left", (void*)f34C);
-    SaveInputBinding((&b7C), "steer_right", (void*)f34C);
-    SaveInputBinding((&b18C), "steer2_left", (void*)f34C);
-    SaveInputBinding((&b19C), "steer2_right", (void*)f34C);
-    SaveInputBinding((&b8C), "throttle", (void*)f34C);
-    SaveInputBinding((&b9C), "braking", (void*)f34C);
-    SaveInputBinding((&bBC), "dig_throttle", (void*)f34C);
-    SaveInputBinding((&bCC), "dig_braking", (void*)f34C);
-    SaveInputBinding((&bDC), "throttle2", (void*)f34C);
-    SaveInputBinding((&bEC), "braking2", (void*)f34C);
-    SaveInputBinding((&b24C), "view", (void*)f34C);
-    SaveInputBinding((&b25C), "race_info", (void*)f34C);
-    SaveInputBinding((&b26C), "car_info", (void*)f34C);
-    SaveInputBinding((&b27C), "mirror_control", (void*)f34C);
-    SaveInputBinding((&bAC), "e_brake", (void*)f34C);
-    SaveInputBinding((&bFC), "reverse", (void*)f34C);
-    SaveInputBinding((&b10C), "alt_reverse", (void*)f34C);
-    SaveInputBinding((&b15C), "clutch", (void*)f34C);
-    SaveInputBinding((&b13C), "upshift", (void*)f34C);
-    SaveInputBinding((&b14C), "downshift", (void*)f34C);
-    SaveInputBinding((&b16C), "help", (void*)f34C);
-    SaveInputBinding((&b17C), "airlift", (void*)f34C);
-    SaveInputBinding((&b11C), "horn", (void*)f34C);
-    SaveInputBinding((&b12C), "horn2", (void*)f34C);
-    SaveInputBinding((&b1AC), "look_left", (void*)f34C);
-    SaveInputBinding((&b1BC), "look_right", (void*)f34C);
-    SaveInputBinding((&b1CC), "look_back", (void*)f34C);
-    SaveInputBinding((&b28C), "pitch_up", (void*)f34C);
-    SaveInputBinding((&b29C), "pitch_down", (void*)f34C);
-    SaveInputBinding((&b2AC), "roll_left", (void*)f34C);
-    SaveInputBinding((&b2BC), "roll_right", (void*)f34C);
+    SaveInputBinding((&steerLeftButton), "steer_left", (void*)f34C);
+    SaveInputBinding((&steerRightButton), "steer_right", (void*)f34C);
+    SaveInputBinding((&steer2LeftButton), "steer2_left", (void*)f34C);
+    SaveInputBinding((&steer2RightButton), "steer2_right", (void*)f34C);
+    SaveInputBinding((&throttleButton), "throttle", (void*)f34C);
+    SaveInputBinding((&brakingButton), "braking", (void*)f34C);
+    SaveInputBinding((&digThrottleButton), "dig_throttle", (void*)f34C);
+    SaveInputBinding((&digBrakingButton), "dig_braking", (void*)f34C);
+    SaveInputBinding((&throttle2Button), "throttle2", (void*)f34C);
+    SaveInputBinding((&braking2Button), "braking2", (void*)f34C);
+    SaveInputBinding((&viewButton), "view", (void*)f34C);
+    SaveInputBinding((&raceInfoButton), "race_info", (void*)f34C);
+    SaveInputBinding((&carInfoButton), "car_info", (void*)f34C);
+    SaveInputBinding((&mirrorControlButton), "mirror_control", (void*)f34C);
+    SaveInputBinding((&eBrakeButton), "e_brake", (void*)f34C);
+    SaveInputBinding((&reverseButton), "reverse", (void*)f34C);
+    SaveInputBinding((&altReverseButton), "alt_reverse", (void*)f34C);
+    SaveInputBinding((&clutchButton), "clutch", (void*)f34C);
+    SaveInputBinding((&upshiftButton), "upshift", (void*)f34C);
+    SaveInputBinding((&downshiftButton), "downshift", (void*)f34C);
+    SaveInputBinding((&helpButton), "help", (void*)f34C);
+    SaveInputBinding((&airliftButton), "airlift", (void*)f34C);
+    SaveInputBinding((&hornButton), "horn", (void*)f34C);
+    SaveInputBinding((&horn2Button), "horn2", (void*)f34C);
+    SaveInputBinding((&lookLeftButton), "look_left", (void*)f34C);
+    SaveInputBinding((&lookRightButton), "look_right", (void*)f34C);
+    SaveInputBinding((&lookBackButton), "look_back", (void*)f34C);
+    SaveInputBinding((&pitchUpButton), "pitch_up", (void*)f34C);
+    SaveInputBinding((&pitchDownButton), "pitch_down", (void*)f34C);
+    SaveInputBinding((&rollLeftButton), "roll_left", (void*)f34C);
+    SaveInputBinding((&rollRightButton), "roll_right", (void*)f34C);
     GetOrSetOptionFloat((void*)f34C, "ff_deadband_width", &gForceFeedbackDeadbandWidth);
     GetOrSetOptionFloat((void*)f34C, "ff_torque_gain", &gForceFeedbackTorqueGain);
     GetOrSetOptionFloat((void*)f34C, "ff_inband_damping", &gForceFeedbackInbandDamping);
@@ -664,37 +664,37 @@ inline void PhysDriver::Init(void) {
     SaveInputBinding((&freeRev), "free_reverse", (void*)f34C);
     {
         s32 c = ch;
-        b6C.ch = c;
-        b7C.ch = c;
-        b18C.ch = c;
-        b19C.ch = c;
-        b8C.ch = c;
-        b9C.ch = c;
-        bAC.ch = c;
-        bDC.ch = c;
-        bEC.ch = c;
-        bBC.ch = c;
-        bCC.ch = c;
-        bFC.ch = c;
-        b10C.ch = c;
-        b13C.ch = c;
-        b14C.ch = c;
-        b15C.ch = c;
-        b11C.ch = c;
-        b12C.ch = c;
-        b17C.ch = c;
-        b24C.ch = c;
-        b25C.ch = c;
-        b26C.ch = c;
-        b27C.ch = c;
-        b16C.ch = c;
-        b1AC.ch = c;
-        b1BC.ch = c;
-        b1CC.ch = c;
-        b28C.ch = c;
-        b29C.ch = c;
-        b2AC.ch = c;
-        b2BC.ch = c;
+        steerLeftButton.ch = c;
+        steerRightButton.ch = c;
+        steer2LeftButton.ch = c;
+        steer2RightButton.ch = c;
+        throttleButton.ch = c;
+        brakingButton.ch = c;
+        eBrakeButton.ch = c;
+        throttle2Button.ch = c;
+        braking2Button.ch = c;
+        digThrottleButton.ch = c;
+        digBrakingButton.ch = c;
+        reverseButton.ch = c;
+        altReverseButton.ch = c;
+        upshiftButton.ch = c;
+        downshiftButton.ch = c;
+        clutchButton.ch = c;
+        hornButton.ch = c;
+        horn2Button.ch = c;
+        airliftButton.ch = c;
+        viewButton.ch = c;
+        raceInfoButton.ch = c;
+        carInfoButton.ch = c;
+        mirrorControlButton.ch = c;
+        helpButton.ch = c;
+        lookLeftButton.ch = c;
+        lookRightButton.ch = c;
+        lookBackButton.ch = c;
+        pitchUpButton.ch = c;
+        pitchDownButton.ch = c;
+        rollLeftButton.ch = c;
+        rollRightButton.ch = c;
         dpad[0].ch = c;
         dpad[1].ch = c;
         dpad[2].ch = c;
@@ -742,7 +742,7 @@ extern "C" void PhysDriverUpdate(f32 dt) {
 }
 
 int PhysDriver::vf5C(void) {
-    return forced || fn_801A8EE4(&b6C) || fn_801A8EE4(&b7C);
+    return forced || fn_801A8EE4(&steerLeftButton) || fn_801A8EE4(&steerRightButton);
 }
 
 extern "C" void UpdatePhysDrivers(f32 dt) {
@@ -803,7 +803,7 @@ inline PhysDriver::PhysDriver(int i) {
     }
     f34C = ch + 8;
     f33C = 0.0f;
-    b5B = 0;
+    helpHeld = 0;
     b5C = 0;
     b5E = 1;
     nonlin = 1.0f;
@@ -825,12 +825,12 @@ inline PhysDriver::PhysDriver(int i) {
     brakeAdd = 0.0f;
     throttleAdd = 0.0f;
     grip = 0.0f;
-    f28 = 0.0f;
-    b58 = 0;
-    b5D = 0;
-    b68 = 0;
-    b59 = 0;
-    b5A = 0;
+    eBrakeInput = 0.0f;
+    hornHeld = 0;
+    throttleJustPressed = 0;
+    airliftHeld = 0;
+    shiftHeld = 0;
+    reverseHeld = 0;
     rumA[2] = 0.0f;
     rumA[1] = 0.0f;
     rumA[0] = 0.0f;
@@ -839,8 +839,8 @@ inline PhysDriver::PhysDriver(int i) {
     rumB[0] = 0.0f;
     rumC[1] = 0.0f;
     rumC[0] = 0.0f;
-    f32C = 0.0f;
-    b338 = 0;
+    lookInput = 0.0f;
+    lookBackHeld = 0;
     forced = 0;
     freeShift = 0;
     b342 = 0;
@@ -918,7 +918,7 @@ f32 PhysDriver::Grip(void) {
     return MIN(1.0f, t);
 }
 
-f32 PhysDriver::vf1C(void) { return f28; }
+f32 PhysDriver::vf1C(void) { return eBrakeInput; }
 
 s32 PhysDriver::MaxGear(void) { return maxGear; }
 
@@ -931,16 +931,16 @@ void PhysDriver::SetThrottle(f32 v) {
 }
 
 void PhysDriver::Buttons(void) {
-    if (IsBindingJustPressed(&b25C)) {
+    if (IsBindingJustPressed(&raceInfoButton)) {
         PostPlayerButtonEvent(car, 2, 0);
     }
-    if (IsBindingJustPressed(&b26C)) {
+    if (IsBindingJustPressed(&carInfoButton)) {
         PostPlayerButtonEvent(car, 1, 0);
     }
-    if (IsBindingJustPressed(&b27C)) {
+    if (IsBindingJustPressed(&mirrorControlButton)) {
         PostPlayerButtonEvent(car, 3, 0);
     }
-    if (IsBindingJustPressed(&b24C)) {
+    if (IsBindingJustPressed(&viewButton)) {
         PostPlayerButtonEvent(car, 0, 0);
     }
     for (int i = 0; i < 4; i++) {
@@ -964,30 +964,30 @@ void PhysDriver::Stop(void) {
     }
 }
 
-u8 PhysDriver::vf2C(void) { return b58; }
+u8 PhysDriver::vf2C(void) { return hornHeld; }
 
-u8 PhysDriver::vf30(void) { return b5D; }
+u8 PhysDriver::vf30(void) { return throttleJustPressed; }
 
-u8 PhysDriver::vf3C(void) { return b68; }
+u8 PhysDriver::vf3C(void) { return airliftHeld; }
 
-u8 PhysDriver::vf34(void) { return b5A; }
+u8 PhysDriver::vf34(void) { return reverseHeld; }
 
-u8 PhysDriver::vf38(void) { return b5B; }
+u8 PhysDriver::vf38(void) { return helpHeld; }
 
-f32 PhysDriver::vf40(void) { return f32C; }
+f32 PhysDriver::vf40(void) { return lookInput; }
 
-f32 PhysDriver::vf44(void) { return f330; }
+f32 PhysDriver::vf44(void) { return pitchInput; }
 
-f32 PhysDriver::vf48(void) { return f334; }
+f32 PhysDriver::vf48(void) { return rollInput; }
 
-u8 PhysDriver::vf4C(void) { return b338; }
+u8 PhysDriver::vf4C(void) { return lookBackHeld; }
 
 int PhysDriver::vf60(void) {
-    return forced || fn_801A8EE4(&b9C);
+    return forced || fn_801A8EE4(&brakingButton);
 }
 
 int PhysDriver::vf64(void) {
-    return forced || fn_801A8EE4(&b8C);
+    return forced || fn_801A8EE4(&throttleButton);
 }
 
 u8 PhysDriver::vf68(void) { return b344; }

@@ -459,7 +459,7 @@ void StartReturnToCarCam(int slot) {
     PSVECNormalize(&car.basis.x, &car.basis.x);
     PSVECCrossProduct(&car.basis.x, &car.basis.y, &car.basis.z);
     PSVECNormalize(&car.basis.z, &car.basis.z);
-    ResetGroundHint(&rec->h1EC);
+    ResetGroundHint(&rec->camGroundHint);
     // The offset is copied whole at its declaration (retail moves all seven words, the fov float included; an
     // assignment to an earlier declaration moves the fov with lfs/stfs). The axis is stored after the position.
     // The offset worker takes the angles by value; retail reads each input before the conversion factor.

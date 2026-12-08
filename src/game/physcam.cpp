@@ -549,14 +549,14 @@ void UpdateTvCamera(int mode, u8* p) {
                     r->w150 = idx;
                     RegionSphere* rs = &gCamRegionSpheres[idx];
                     fresh = 1;
-                    r->w148 = rs->cameras[RandomIntInRange(6, 0, rs->cameraCount)];
+                    r->tvCameraIndex = rs->cameras[RandomIntInRange(6, 0, rs->cameraCount)];
                 }
             }
         } else {
             idx = -1;
         }
         if (idx >= 0) {
-            TvCamera* tv = &gTvCameras[r->w148];
+            TvCamera* tv = &gTvCameras[r->tvCameraIndex];
             if (tv->moves) {
                 CamRegion* r = &gCamRegions[idx];
                 if (lbl_8055F564) {
@@ -608,19 +608,19 @@ void UpdateTvCamera(int mode, u8* p) {
             r->vel.y = 0.0f;
             r->vel.z = 0.0f;
             if (gLastTvCameraType != tv->type) {
-                ResetGroundHint((u8*)&r->h1EC);
+                ResetGroundHint((u8*)&r->camGroundHint);
             }
             if (tv->flags & 2) {
-                UpdateCamShake((u8*)&r->w160, GetMilliseconds(), IsPhysicsPaused());
-                ApplyCamShake((u8*)&r->w160, (f32*)&r->v4C, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
+                UpdateCamShake((u8*)&r->shakeState, GetMilliseconds(), IsPhysicsPaused());
+                ApplyCamShake((u8*)&r->shakeState, (f32*)&r->v4C, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
             } else {
                 r->v4C.x = r->carFrame.origin.x;
                 r->v4C.y = r->carFrame.origin.y;
                 r->v4C.z = r->carFrame.origin.z;
             }
             if (tv->flags & 1) {
-                UpdateFunkyFov((u8*)&r->w178, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
-                r->fov = r->f194 = TvLerp(r->w178.x, r->fov, r->w178.y);
+                UpdateFunkyFov((u8*)&r->funkyFov, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
+                r->fov = r->lastFov = TvLerp(r->funkyFov.x, r->fov, r->funkyFov.y);
             }
             switch (tv->type) {
             case 1:
@@ -679,7 +679,7 @@ void UpdateTvCamera(int mode, u8* p) {
             }
             gLastTvCameraType = tv->type;
             if (tv->flags & 1) {
-                CalculateEasedPosition((u8*)&r->w178, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis.z.x, (f32*)&r->v4C);
+                CalculateEasedPosition((u8*)&r->funkyFov, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis.z.x, (f32*)&r->v4C);
             }
             if (tv->flags & 4) {
                 UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);
@@ -714,9 +714,9 @@ void UpdateTvCamera(int mode, u8* p) {
     } else {
         r->pose.origin.x = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.x / 100.041f)) - 50.0f);
         r->pose.origin.z = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.z / 100.041f)) - 50.0f);
-        ResetGroundHint((u8*)&r->h1EC);
-        if (!SnapToGroundWithHint((u8*)&r->h1EC, (f32*)&r->pose.origin)) {
-            r->pose.origin.y = GetGroundHeightWithHint((u8*)&r->h1EC, r->carFrame.origin.x, r->carFrame.origin.z);
+        ResetGroundHint((u8*)&r->camGroundHint);
+        if (!SnapToGroundWithHint((u8*)&r->camGroundHint, (f32*)&r->pose.origin)) {
+            r->pose.origin.y = GetGroundHeightWithHint((u8*)&r->camGroundHint, r->carFrame.origin.x, r->carFrame.origin.z);
         }
         r->pose.origin.y += 1.5f;
         fn_80274E94(p);

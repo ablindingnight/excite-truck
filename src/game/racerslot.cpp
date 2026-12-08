@@ -182,7 +182,7 @@ int fn_8026A698(u8* p, int i) {
         ((CamRec*)p)->b138 = 1;
         s->active = 1;
         s->frame = *(const PlainValMatrix*)&((CamRec*)p)->lastPose;
-        s->fov = ((CamRec*)p)->f194;
+        s->fov = ((CamRec*)p)->lastFov;
         s->yaw = atan2f(s->frame.basis.z.x, s->frame.basis.z.z);
         f32 turn = DegToRad(135.0f);
         // p + 0xC0 = CamRec::carFrame (typed, together with the MulVec read above, it grows the frame by 16)
