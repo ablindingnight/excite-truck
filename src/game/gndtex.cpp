@@ -696,8 +696,6 @@ void fn_802DCAE4(Surf* model, const GXf* xf, f32 alpha) {
 
 static inline f32 Log2(f32 x) { return log2(x); }
 
-#pragma push
-#pragma opt_lifetimes off
 void fn_802DCFCC(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
     lbl_8055D148 = uvScale;
     fn_802DBD88();
@@ -707,16 +705,16 @@ void fn_802DCFCC(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
     SetupGroundTextureRendering(2);
     if (ind != -2) {
         lbl_8055FEC0 = 1;
-        scale = 5.0f * scale;
-        f32 l = Log2(scale);
+        f32 size = 5.0f * scale;
+        f32 l = Log2(size);
         f32 d = Log2(128.0f) - l;
         f32 e = ceil(0.1f + (f32)__fabs(d));
         f32 sign = d > 0.0f ? 1.0f : -1.0f;
         int s = sign * e;
         s = MinI(MaxI(s, -46), 17);
         f32 p = pow(2.0, (f32)s);
-        scale = (scale / 128.0f) / p;
-        fn_802D3DF8(fn_802CA294(ind), scale, scale, s);
+        f32 amt = (size / 128.0f) / p;
+        fn_802D3DF8(fn_802CA294(ind), amt, amt, s);
         GXSetNumIndStages((u8)1);
         GXSetTevIndirect((GXTevStageID)0, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)3, (GXIndTexMtxID)1, (GXIndTexWrap)0, (GXIndTexWrap)0, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
         GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)lbl_8055FEA4, (GXTexMapID)2);
@@ -737,7 +735,6 @@ void fn_802DCFCC(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
     c.a = 0x14;
     GXSetTevColor((GXTevRegID)2, (GXColor)c);
 }
-#pragma pop
 
 void fn_802DD228(void) {
     if (lbl_8055FEC0) {
