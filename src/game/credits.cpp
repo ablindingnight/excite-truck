@@ -6,25 +6,6 @@
 void* operator new(unsigned long size, const char* tag);
 void* operator new[](unsigned long,const char*);
 extern "C" {
-extern const char lbl_80346338[12];
-extern const char lbl_80346344[14];
-extern const char lbl_80346354[15];
-extern const char lbl_803463A0[12];
-extern const char lbl_803463AC[54];
-extern const char lbl_803463E4[13];
-extern const char lbl_803463F8[48];
-extern const char lbl_80346428[9];
-extern const char lbl_80346434[9];
-extern const char lbl_80346440[12];
-extern const char lbl_8034644C[11];
-extern const char lbl_80346458[11];
-extern const char lbl_80346464[11];
-extern const char lbl_80346470[54];
-extern const char lbl_803464A8[11];
-extern const char lbl_803464B4[19];
-extern const char lbl_803464C8[14];
-extern const char lbl_803464D8[17];
-extern const char lbl_803464EC[9];
 }
 
 
@@ -53,12 +34,10 @@ CreditItemFields(void);
     CreditItemFields(const CreditItemFields& other) {token=other.token;kind=other.kind;callback=other.callback;mode=other.mode;extra=other.extra;}
     const void* token; int kind; void* callback; int mode; int extra;
 };
-extern const u32 lbl_8055C458;
 extern f32 lbl_8055C454;
 
 // Unsized address view reproduces original absolute access to the known 4-byte object.
 extern f32 __float_epsilon[];
-extern const char lbl_8055C4A8[8], lbl_803464EC[];
 extern CreditsFade* lbl_8055F444;
 extern void* lbl_8055F448;
 extern CreditsKeyEnabler* lbl_8055F44C;
@@ -102,7 +81,6 @@ void Append(MenuState* value){MenuState** data=items;int index=count++;data[inde
     MenuState* storage[50];
 };
 extern CreditStateListFields lbl_80498F78;
-extern const char lbl_803464A8[];
 
 extern "C++" void operator delete(void* p);
 unsigned long strlen(const char*);
@@ -111,10 +89,8 @@ void fn_80264484(CreditItemFields* self);
 extern "C" {
 
 struct CreditMenuDescFields {const char* layout;CreditItemFields* items;void* poll;int argC,arg10;};
-extern const CreditMenuDescFields lbl_802FA73C,lbl_802FA750;
 extern UnkStatic123s creditsStatic123;
 #define lbl_80498F58 (*(const CreditItemFields*)&creditsStatic123)
-extern const char lbl_8055BAC0[1],lbl_8055BAB8[1];
 int fn_802146BC(CreditMenuDescFields*,int,int,int);
 void fn_80265940(void);
 void fn_80265A74(void);
@@ -132,8 +108,6 @@ u8 lbl_8055F450;
 
 void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
 extern "C++" void operator delete[](void* p);
-extern const char lbl_803464B4[],lbl_803464C8[];
-extern const char lbl_8055C498[8],lbl_8055C4A0[8];
 int strcasecmp(const char*,const char*);
 void fn_802640C4(CreditItemFields*,ValueNode*);
 void fn_80236910(const char*);
@@ -141,19 +115,17 @@ void fn_80236910(const char*);
 extern "C" {
 int fn_802656C8(ValueNode* node);
 
-extern const char lbl_80346338[];
-extern const char lbl_8055C45C[5],lbl_8055C464[7],lbl_8055C46C[5];
-extern const char lbl_8055C474[5],lbl_8055C47C[6],lbl_8055C484[6];
 void fn_802E317C(const char*,...);
 void fn_802640C4(CreditItemFields* self,ValueNode* node);
 
+extern "C" const char lbl_8055BAC0[1],lbl_8055BAB8[1];
 struct CreditTextDescFields {
     const char* resource;f32 angleMin,angleMax,speedMin,speedMax;
     f32 accelerationX,accelerationY,spinMin,spinMax;int capacity;f32 emissionRate;
     f32 lifetime,fadeTime,size,sizeDelta;
 };
-struct CreditGlyphStorageObservedNew {CreditGlyphStorageObservedNew(int);~CreditGlyphStorageObservedNew(){items=0;count=0;capacity=0;}void* items;int count,capacity;};
-struct CreditGlyphBatchFields:CreditGlyphStorageObservedNew {CreditGlyphBatchFields(int);~CreditGlyphBatchFields(){operator delete[](allocation);}void* allocation;f32 inverseX,inverseY,inverseZ,elapsed;};
+struct CreditGlyphStorageObservedNew {CreditGlyphStorageObservedNew(int n,const char* tag);~CreditGlyphStorageObservedNew(){items=0;count=0;capacity=0;}void* items;int count,capacity;};
+struct CreditGlyphBatchFields:CreditGlyphStorageObservedNew {CreditGlyphBatchFields(int n,const char* tag="dsa_buf");~CreditGlyphBatchFields(){operator delete[](allocation);}void* allocation;f32 inverseX,inverseY,inverseZ,elapsed;};
 struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields&);~CreditFontGroupFields();void Spawn(const ValPoint&);CreditTextDescFields desc;gArtSet* resource;CreditGlyphBatchFields glyphs;};
 // The credits' menu states: menu items of type 5 point at one. MWCC emits their vtables in REVERSE declaration
 // order, so they are declared here in the reverse of their .data order (lbl_803464F8 QuitHotkey, KeyEnabler,
@@ -239,11 +211,10 @@ typedef char CreditGroupSize[sizeof(CreditFontGroupFields)==0x60?1:-1];
 typedef char CreditBackgroundSize[sizeof(CreditBackgroundFields)==0xD8?1:-1];
 extern const CreditTextDescFields lbl_802FA700;
 extern CreditTextDescFields lbl_80346364;
-extern const char lbl_8055C490[8];
 
 }
-inline CreditGlyphStorageObservedNew::CreditGlyphStorageObservedNew(int n){void* buffer=operator new[](n*32,lbl_8055C490);items=buffer;capacity=n;count=0;}
-inline CreditGlyphBatchFields::CreditGlyphBatchFields(int n):CreditGlyphStorageObservedNew(n),allocation(items){}
+inline CreditGlyphStorageObservedNew::CreditGlyphStorageObservedNew(int n,const char* tag){void* buffer=operator new[](n*32,tag);items=buffer;capacity=n;count=0;}
+inline CreditGlyphBatchFields::CreditGlyphBatchFields(int n,const char* tag):CreditGlyphStorageObservedNew(n,tag),allocation(items){}
 static inline void CreditGroupInit(CreditFontGroupFields* self,int capacity) {
 
     self->glyphs.inverseX=(1.0f)/MaxF((0.0010000000474974513f),self->desc.lifetime);
@@ -261,9 +232,9 @@ int fn_8020A69C(void);
 void UpdateMusicTrackIndex(int);
 ValueTable* fn_80131810(const char*);
 void fn_80131818(ValueTable*);
-int fn_802ECF00(int);
+int fn_802ECF00(const char*);
 int fn_802ECF04(void);
-extern int lbl_8055C450;
+extern const char* lbl_8055C450;
 void fn_80263F30(int before,u8 allowSkip,int after);
 
 }
@@ -352,7 +323,6 @@ static inline void CreditDrawFireGroupObservedNew(CreditFontGroupFields* self) {
 }
 extern "C" {
 
-extern const f32 lbl_80563C18,lbl_80563C1C;
 void CalculateTextBounds(void*,const char*,f32,f32,f32*,f32*,f32*,f32*);
 u32 fn_8022AA84(void*);
 void fn_8022BD40(void*,f32,f32,f32,f32,f32,f32,const char*,int,int);
@@ -384,66 +354,10 @@ extern "C" {
 void fn_80264A5C(f32 x,f32 y);
 
 
-extern const char lbl_80346338[12];
-extern const char lbl_80346344[14];
-extern const char lbl_80346354[15];
-extern const char lbl_803463A0[12];
-extern const char lbl_803463AC[54];
-extern const char lbl_803463E4[13];
-extern const char lbl_803463F8[48];
-extern const char lbl_80346428[9];
-extern const char lbl_80346434[9];
-extern const char lbl_80346440[12];
-extern const char lbl_8034644C[11];
-extern const char lbl_80346458[11];
-extern const char lbl_80346464[11];
-extern const char lbl_80346470[54];
-extern const char lbl_803464A8[11];
-extern const char lbl_803464B4[19];
-extern const char lbl_803464C8[14];
-extern const char lbl_803464D8[17];
-extern const char lbl_803464EC[9];
-__declspec(section ".data") const char lbl_80346338[12]="credits.bik";
-__declspec(section ".data") const char lbl_80346344[14]="cred_fire.art";
-__declspec(section ".data") const char lbl_80346354[15]="cred_smoke.art";
-__declspec(section ".data") CreditTextDescFields lbl_80346364={lbl_80346354,1.346396803855896f,1.7951958179473877f,30.0f,40.0f,-50.0f,0.0f,-0.5235987901687622f,0.5235987901687622f,1024,0.4000000059604645f,1.5f,0.30000001192092896f,0.5f,1.0f};
-__declspec(section ".data") const char lbl_803463A0[12]="credits.val";
-__declspec(section ".data") const char lbl_803463AC[54]="credits: failed to push my movie (%s) onto the stack!";
-__declspec(section ".data") const char lbl_803463E4[13]="credits_page";
-__declspec(section ".data") const char lbl_803463F8[48]="credits: failed to pop my movie from the stack!";
-__declspec(section ".data") const char lbl_80346428[9]="firetext";
-__declspec(section ".data") const char lbl_80346434[9]="TextWoot";
-__declspec(section ".data") const char lbl_80346440[12]="extra_delay";
-__declspec(section ".data") const char lbl_8034644C[11]="ExtraDelay";
-__declspec(section ".data") const char lbl_80346458[11]="allow_keys";
-__declspec(section ".data") const char lbl_80346464[11]="KeyEnabler";
-__declspec(section ".data") const char lbl_80346470[54]="ValTable_UIDialogMapping: can't handle item type '%s'";
-__declspec(section ".data") const char lbl_803464A8[11]="QuitHotkey";
-__declspec(section ".data") const char lbl_803464B4[19]="credits_page_items";
-__declspec(section ".data") const char lbl_803464C8[14]="a_credits.val";
-__declspec(section ".data") const char lbl_803464D8[17]="credits_fade.lyt";
-__declspec(section ".data") const char lbl_803464EC[9]="fade_out";
-
-
-__declspec(section ".rodata") const CreditTextDescFields lbl_802FA700={lbl_80346344,1.0471975803375244f,2.094395160675049f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.30000001192092896f,0.5f,0.009999999776482582f,1.5f,0.800000011920929f};
-__declspec(section ".rodata") const CreditMenuDescFields lbl_802FA73C={lbl_803464D8,0,0,0,0};
-__declspec(section ".rodata") const CreditMenuDescFields lbl_802FA750={lbl_803464D8,0,0,0,0};
-__declspec(section ".sdata") int lbl_8055C450=(int)lbl_80346338;
-__declspec(section ".sdata") f32 lbl_8055C454=1.5f;
-__declspec(section ".sdata") const u32 lbl_8055C458=0;
-__declspec(section ".sdata") const char lbl_8055C45C[5]="type";
-__declspec(section ".sdata") const char lbl_8055C464[7]="string";
-__declspec(section ".sdata") const char lbl_8055C46C[5]="name";
-__declspec(section ".sdata") const char lbl_8055C474[5]="text";
-__declspec(section ".sdata") const char lbl_8055C47C[6]="style";
-__declspec(section ".sdata") const char lbl_8055C484[6]="timer";
-__declspec(section ".sdata") const char lbl_8055C490[8]="dsa_buf";
-__declspec(section ".sdata") const char lbl_8055C498[8]="item";
-__declspec(section ".sdata") const char lbl_8055C4A0[8]="layout";
-__declspec(section ".sdata") const char lbl_8055C4A8[8]="fade_in";
-
-
-
+const char* lbl_8055C450="credits.bik";
+extern const CreditTextDescFields lbl_802FA700={"cred_fire.art",1.0471975803375244f,2.094395160675049f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.30000001192092896f,0.5f,0.009999999776482582f,1.5f,0.800000011920929f};
+CreditTextDescFields lbl_80346364={"cred_smoke.art",1.346396803855896f,1.7951958179473877f,30.0f,40.0f,-50.0f,0.0f,-0.5235987901687622f,0.5235987901687622f,1024,0.4000000059604645f,1.5f,0.30000001192092896f,0.5f,1.0f};
+f32 lbl_8055C454=1.5f;
 }
 
 // Definitions ordered by validated original identity, not pair position.
@@ -451,19 +365,19 @@ extern "C" void fn_80263F30(int before,u8 allowSkip,int after) {
     lbl_8055F450=allowSkip;
     int previous=fn_8020A69C();UpdateMusicTrackIndex(1);
     if(before)fn_80265A74();
-    ValueTable* table=fn_80131810(lbl_803463A0);
+    ValueTable* table=fn_80131810("credits.val");
     if(table) {
-        if(!fn_802ECF00(lbl_8055C450))fn_802E317C(lbl_803463AC,lbl_8055C450);
+        if(!fn_802ECF00(lbl_8055C450))fn_802E317C("credits: failed to push my movie (%s) onto the stack!",lbl_8055C450);
         fn_80265940();
         CreditBackgroundFields background;
         CreditsFade fade;
         ValueNode* node;int keepGoing;int index;keepGoing=1;index=0;
         while(keepGoing && (node=table->GetChild(index))!=0) {
-            if(!strcasecmp(node->GetName(),lbl_803463E4))keepGoing=fn_802656C8(node);
+            if(!strcasecmp(node->GetName(),"credits_page"))keepGoing=fn_802656C8(node);
             index++;
         }
         UpdateMusicTrackIndex(-1);fn_80265A74();
-        if(!fn_802ECF04())fn_802E317C(lbl_803463F8);
+        if(!fn_802ECF04())fn_802E317C("credits: failed to pop my movie from the stack!");
         fn_80131818(table);
     }
     if(after)fn_80265940();
@@ -473,38 +387,38 @@ extern "C" void fn_80263F30(int before,u8 allowSkip,int after) {
 extern "C" void fn_80264098(CreditItemFields* self, int kind) { self->kind = kind; }
 
 CreditItemFields::CreditItemFields(void) {
-    token=InitializeTokenInputHeaderObservedNew(CreditTokenInputObservedNew(&lbl_8055C458),123);
+    token=InitializeTokenInputHeaderObservedNew(CreditTokenInputObservedNew(""),123);
     callback=0;
     mode=0;
     extra=0;
 }
 
 extern "C" void fn_802640C4(CreditItemFields* self,ValueNode* node) {
-    const char* type=node->GetValue(lbl_8055C45C);
-    if(!strcasecmp(type,lbl_8055C464)) {
-        self->token=node->GetValue(lbl_8055C46C);
+    const char* type=node->GetValue("type");
+    if(!strcasecmp(type,"string")) {
+        self->token=node->GetValue("name");
         fn_80264098(self,3);
-        self->callback=(void*)node->GetValue(lbl_8055C474);self->mode=0;
-    } else if(!strcasecmp(type,lbl_80346428)) {
-        CreditsFireText* state=new(lbl_80346434) CreditsFireText;
-        state->Set((void*)node->GetIntValue(lbl_8055C47C),node->GetValue(lbl_8055C474),node->GetFloat(lbl_8055C484,(0.0f)));
+        self->callback=(void*)node->GetValue("text");self->mode=0;
+    } else if(!strcasecmp(type,"firetext")) {
+        CreditsFireText* state=new("TextWoot") CreditsFireText;
+        state->Set((void*)node->GetIntValue("style"),node->GetValue("text"),node->GetFloat("timer",(0.0f)));
         lbl_80498F78.Append(state);
-        self->token=node->GetValue(lbl_8055C46C);fn_80264098(self,5);self->callback=state;
-    } else if(!strcasecmp(type,lbl_80346440)) {
-        CreditsExtraDelay* state=new(lbl_8034644C) CreditsExtraDelay;
-        state->Set(node->GetFloat(lbl_8055C484,(0.0f)));
-        lbl_80498F78.Append(state);
-        self->token=0;fn_80264098(self,5);self->callback=state;
-    } else if(!strcasecmp(type,lbl_80346458)) {
-        CreditsKeyEnabler* state=new(lbl_80346464) CreditsKeyEnabler;
-        state->SetDuration(node->GetFloat(lbl_8055C484,(0.0f)));
+        self->token=node->GetValue("name");fn_80264098(self,5);self->callback=state;
+    } else if(!strcasecmp(type,"extra_delay")) {
+        CreditsExtraDelay* state=new("ExtraDelay") CreditsExtraDelay;
+        state->Set(node->GetFloat("timer",(0.0f)));
         lbl_80498F78.Append(state);
         self->token=0;fn_80264098(self,5);self->callback=state;
-    } else fn_802E317C(lbl_80346470,type);
+    } else if(!strcasecmp(type,"allow_keys")) {
+        CreditsKeyEnabler* state=new("KeyEnabler") CreditsKeyEnabler;
+        state->SetDuration(node->GetFloat("timer",(0.0f)));
+        lbl_80498F78.Append(state);
+        self->token=0;fn_80264098(self,5);self->callback=state;
+    } else fn_802E317C("ValTable_UIDialogMapping: can't handle item type '%s'",type);
 }
 
 extern "C" void fn_802643B8(CreditItemFields* self) {
-    self->token = &lbl_8055C458;
+    self->token = "";
     fn_80264098(self, 8);
     self->callback = (void*)fn_80236914;
     self->mode = 2;
@@ -523,7 +437,7 @@ extern "C" void fn_80264444(CreditItemFields* self) {
 }
 
 extern "C" void fn_80264484(CreditItemFields* self) {
-    CreditsQuitHotkey* state=new(lbl_803464A8) CreditsQuitHotkey;
+    CreditsQuitHotkey* state=new("QuitHotkey") CreditsQuitHotkey;
     lbl_80498F78.Append(state);
     self->token=0;fn_80264098(self,5);self->callback=state;
 }
@@ -605,7 +519,7 @@ struct CreditTextBoundsNew {f32 left,top,right,bottom;};
 void CreditsFireText::Draw(void) {
     f32 elapsed=fn_80264588();
     if(elapsed<offset)return; {
-        f32 progress=lbl_80563C18*(elapsed-offset);
+        f32 progress=30.0f*(elapsed-offset);
         CreditTextBoundsNew full;
         CalculateTextBounds(font,text,(f32)x,(f32)y,&full.left,&full.top,&full.right,&full.bottom);
         int cutoff=(int)progress;
@@ -624,7 +538,7 @@ void CreditsFireText::Draw(void) {
         text[cutoff]=saved;
         if(!complete) {
             f32 fraction=progress-(f32)cutoff;
-            f32 caret=(f32)(int)(lbl_80563C1C*fraction)+(full.left+partial.right-partial.left);
+            f32 caret=(f32)(int)(10.0f*fraction)+(full.left+partial.right-partial.left);
             fn_80264A5C(caret,(full.bottom+full.top)/2.0f);
         }
     }
@@ -669,14 +583,14 @@ int CreditsQuitHotkey::Key(int key) {
 extern "C" int fn_802656C8(ValueNode* node) {
     int count=0,index=0;ValueNode* child;
     while((child=node->GetChildAt(index))!=0) {
-        if(!strcasecmp(child->GetName(),lbl_8055C498))count++;
+        if(!strcasecmp(child->GetName(),"item"))count++;
         index++;
     }
-int allocated=count+5;CreditItemFields* items=new(lbl_803464B4) CreditItemFields[allocated];
+int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditItemFields[allocated];
     index=0;
     int secondIndex=0;
     while((child=node->GetChildAt(secondIndex))!=0) {
-        if(!strcasecmp(child->GetName(),lbl_8055C498))fn_802640C4(&items[index++],child);
+        if(!strcasecmp(child->GetName(),"item"))fn_802640C4(&items[index++],child);
         secondIndex++;
     }
     fn_802643B8(&items[index++]);
@@ -684,9 +598,9 @@ int allocated=count+5;CreditItemFields* items=new(lbl_803464B4) CreditItemFields
     fn_80264444(&items[index++]);
     fn_80264484(&items[index]);
     CreditMenuDescFields desc={0,0,0,0,0};
-    desc.layout=node->GetValue(lbl_8055C4A0);
+    desc.layout=node->GetValue("layout");
     desc.items=items;
-    fn_80236910(lbl_803464C8);
+    fn_80236910("a_credits.val");
     int result=fn_802146BC(&desc,-999,-999,1);
     if(items)operator delete[]((char*)items-16);
     for(int i=0;i<lbl_80498F78.count;i++)delete lbl_80498F78.items[i];
@@ -694,11 +608,11 @@ int allocated=count+5;CreditItemFields* items=new(lbl_803464B4) CreditItemFields
     return result!=-1;
 }
 
-extern "C" void fn_802658FC(void) { fn_80236954(lbl_8055C4A8); }
+extern "C" void fn_802658FC(void) { fn_80236954("fade_in"); }
 
 extern "C" void fn_80265904(int which, f32* out, f32 t) {
     fn_80236914(which, out, t);
-    if (fn_8023695C(lbl_8055C4A8) == 2) { fn_80216CA8(); fn_802168BC(0); }
+    if (fn_8023695C("fade_in") == 2) { fn_80216CA8(); fn_802168BC(0); }
 }
 
 extern "C" void fn_80265940(void) {
@@ -707,15 +621,15 @@ extern "C" void fn_80265940(void) {
       CreditItemFields(lbl_8055BAB8,8,(void*)fn_80265904,2,0),
       lbl_80498F58
     };
-    CreditMenuDescFields desc=lbl_802FA73C;desc.items=items;
+    CreditMenuDescFields desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
     fn_802146BC(&desc,-999,-999,1);
 }
 
-extern "C" void fn_80265A28(void) { fn_80236954(lbl_803464EC); }
+extern "C" void fn_80265A28(void) { fn_80236954("fade_out"); }
 
 extern "C" void fn_80265A34(int which, f32* out, f32 t) {
     fn_80236914(which, out, t);
-    if (fn_8023695C(lbl_803464EC) == 2) { fn_80216CA8(); fn_802168BC(0); }
+    if (fn_8023695C("fade_out") == 2) { fn_80216CA8(); fn_802168BC(0); }
 }
 
 extern "C" void fn_80265A74(void) {
@@ -724,7 +638,7 @@ extern "C" void fn_80265A74(void) {
       CreditItemFields(lbl_8055BAB8,8,(void*)fn_80265A34,2,0),
       lbl_80498F58
     };
-    CreditMenuDescFields desc=lbl_802FA750;desc.items=items;
+    CreditMenuDescFields desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
     fn_802146BC(&desc,-999,-999,1);
 }
 
@@ -736,9 +650,3 @@ CreditsQuitHotkey::~CreditsQuitHotkey(void) {}
 CreditsExtraDelay::~CreditsExtraDelay(void) {}
 
 CreditsFireText::~CreditsFireText(void) {}
-
-
-extern "C" {
-__declspec(section ".sdata2") const f32 lbl_80563C18=30.0f;
-__declspec(section ".sdata2") const f32 lbl_80563C1C=10.0f;
-}
