@@ -296,8 +296,6 @@ static inline void WriteElemLine(ElemList<TextElem>* l, int i, char* q, char* ju
                 e->scale, js, e->name, dt);
 }
 
-static inline const char* LayoutFileEnd() { return "end\r\n"; }
-
 void WriteTabularTextLayout(ElemList<TextElem>* l, void* f) {
     char q[0x130];
     TextElem* e;
@@ -308,7 +306,7 @@ void WriteTabularTextLayout(ElemList<TextElem>* l, void* f) {
     for (i = 0; i < l->count; i++) {
         WriteElemLine(l, i, q, just, f);
     }
-    FilePrintf(f, LayoutFileEnd());
+    FilePrintf(f, "end\r\n");
 }
 
 void WriteArtElementTable(ElemList<ArtElem>* l, void* f) {
@@ -320,7 +318,7 @@ void WriteArtElementTable(ElemList<ArtElem>* l, void* f) {
         FilePrintf(f, "\t%5.1f %5.1f %5.1f %5.1f %f %f %f %f %d %s\r\n", e->pos.x, e->pos.y, e->w, e->h, e->u0, e->v0,
                     e->u1, e->v1, e->elemJust, e->name);
     }
-    FilePrintf(f, LayoutFileEnd());
+    FilePrintf(f, "end\r\n");
 }
 
 void WriteGartTable(ElemList<GartElem>* l, void* f) {
@@ -332,7 +330,7 @@ void WriteGartTable(ElemList<GartElem>* l, void* f) {
         FilePrintf(f, "\t%5.1f %5.1f %5.1f %5.1f #%8.8X %d %s\r\n", e->pos.x, e->pos.y, e->w, e->h, e->color,
                     e->elemJust, e->name);
     }
-    FilePrintf(f, LayoutFileEnd());
+    FilePrintf(f, "end\r\n");
 }
 
 void WriteGartSetTable(ElemList<GartSet>* l, void* f) {
@@ -343,7 +341,7 @@ void WriteGartSetTable(ElemList<GartSet>* l, void* f) {
         GartSet* s = &l->data[i];
         FilePrintf(f, "\t%s %s\r\n", s->resource, s->name);
     }
-    FilePrintf(f, LayoutFileEnd());
+    FilePrintf(f, "end\r\n");
 }
 
 f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
@@ -712,7 +710,7 @@ public:
             WriteTabularTextLayout((ElemList<TextElem>*)texts, (void*)f);
             WriteGartTable((ElemList<GartElem>*)garts, (void*)f);
             WriteGartSetTable((ElemList<GartSet>*)sets, (void*)f);
-            FilePrintf((void*)f, LayoutFileEnd());
+            FilePrintf((void*)f, "end\r\n");
             FileClose(&f);
         }
     }
