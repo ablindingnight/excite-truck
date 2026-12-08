@@ -603,10 +603,10 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const RMtx* m) {
     side.y = -dir.x;
     rel.x = in->x - org.x;
     rel.y = in->y - org.y;
-    const f32 xValue = Dot4_hm(rel.x, rel.y, side.x, side.y);
-    const f32 yValue = Dot4_hm(rel.x, rel.y, dir.x, dir.y);
-    out->y = yValue;
-    out->x = xValue;
+    f32 x = Dot4_hm(rel.x, rel.y, side.x, side.y);
+    f32 y = Dot4_hm(rel.x, rel.y, dir.x, dir.y);
+    out->x = x;
+    out->y = y;
 }
 
 void fn_801933FC(AIDriver* d, V2* v) { TransformPointToLocalXZ(v, v, &d->body->world); }
@@ -2797,10 +2797,7 @@ void fn_801981A0(AIDriver* d, AITarget* t) {
             ok = 0;
         }
         if (d->pass.car != d->rival && ok) {
-            // PROVISIONAL: name/scope of the existing double fabs result unproven.
-            // The original f32 narrowing stays at the comparison.
-            f64 absoluteDeviation = __fabs(d->pass.side);
-            if ((f32)absoluteDeviation < gAiPushLatSensitivity * lbl_8055A488) {
+            if ((f32)AbsD(d->pass.side) < gAiPushLatSensitivity * lbl_8055A488) {
                 f32 x = t->speed;
                 a = PassingBaseSpeed(d);
                 f32 k = Clamp01((d->pass.nextDist - lo) / (hi - lo));
