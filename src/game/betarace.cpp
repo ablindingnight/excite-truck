@@ -4422,18 +4422,17 @@ inline void BetaMaster::a1(void) {
 }
 
 inline void BetaMaster::b2Body(StuntEvt* e, int car) {
-    int i;
-    int off;
-    Pickup* t;
     bool turbo;
-    BetaCar* bc;
+    int i;
     u8* f;
+    Pickup* t;
+    BetaCar* bc;
     s32 h;
     if (cars[car].mode == 0 ? 0 : cars[car].mode == 1 ? 1 : (f32)__fabs(cars[car].meter - 1.0f) <= __float_epsilon[0]) {
-        for (i = 0, off = 0; i < stars.a.count; off += 4, i++) {
-            h = (*(Pickup**)((u8*)stars.a.data + off))->hC0;
+        for (i = 0; i < stars.a.count; i++) {
+            h = stars.a.data[i]->hC0;
             if (h == e->Id()) {
-                t = *(Pickup**)((u8*)stars.a.data + off);
+                t = stars.a.data[i];
                 if ((f32)__fabs(t->respawn) <= __float_epsilon[0] &&
                     FAbs(lbl_804348E8[car]->f2690) <= __float_epsilon[0] && !fn_80161BB8()) {
                     t->hit[car] = 1;
