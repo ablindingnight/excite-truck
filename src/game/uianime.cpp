@@ -604,7 +604,7 @@ UiAnimList::~UiAnimList(void) {
 f32 UiAnimList::Length(void) { return len; }
 
 void UiAnimList::Apply(f32 t) {
-    t = MaxF(MinFRev(t, 1.0f), 0.0f);
+    t = MaxF(MinF(1.0f, t), 0.0f);
     f32 time = len * t;
     for (int i = 0; i < n; i++) {
         tracks[i].Apply(time);

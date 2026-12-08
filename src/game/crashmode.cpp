@@ -361,7 +361,7 @@ void HandleWhiteoutEffect(void) {
         left = (left > x) ? left : x;
         if (!((f32)__fabs(left) <= __float_epsilon[0])) {
             e = m->layout->FindBox("whiteout");
-            f32 t = MaxF(MinFRev((left - dur / 2.0f) / (0.1f - dur / 2.0f), 1.0f), 0.0f);
+            f32 t = MaxF(MinF(1.0f, (left - dur / 2.0f) / (0.1f - dur / 2.0f)), 0.0f);
             e->color = ((int)Lerp(0.0f, 255.0f, t) << 24) | 0xFFFFFF;
             e->w = (f32)gScreenWidth / fn_802C9A50();
             DrawGartElemSolid(e);

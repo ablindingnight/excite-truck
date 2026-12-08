@@ -407,7 +407,7 @@ void ProcessScreenEffects(void) {
         m.basis[2].x = sn;
         m.basis[2].y = 0.0f;
         m.basis[2].z = c;
-        SetDrawAlpha(MinFRev(2.0f * s->lightning, 1.0f));
+        SetDrawAlpha(MinF(1.0f, 2.0f * s->lightning));
         fn_802C744C(lbl_8055F898, &m);
         fn_802C9904();
     }
@@ -473,14 +473,14 @@ void InitializeRainEffects(void) {
 }
 
 void InitializeRainSystem(f32 density) {
-    f32 d = MaxF(MinFRev(density, 1.0f), 0.0f);
+    f32 d = MaxF(MinF(1.0f, density), 0.0f);
     int n = 512.0f * d;
     gRainSystemPtr = new ("rain system") RainSystem(n, 0);
     InitializeRainEffects();
 }
 
 void InitializeSnowSystem(f32 density) {
-    f32 d = MaxF(MinFRev(density, 1.0f), 0.0f);
+    f32 d = MaxF(MinF(1.0f, density), 0.0f);
     int n = 512.0f * d;
     gSnowSystemPtr = new ("snow system") SnowSystem(n, 0);
 }

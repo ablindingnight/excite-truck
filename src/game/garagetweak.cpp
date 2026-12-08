@@ -206,10 +206,12 @@ int HandleGarageInput(int key) {
         handled = 1;
         gGarageTweakSelection = MaxI(gGarageTweakSelection - 1, -1);
         break;
-    case 0x128:
+    case 0x128: {
         handled = 1;
-        gGarageTweakSelection = MinIRev(gGarageTweakCount - 1, gGarageTweakSelection + 1);
+        int next = gGarageTweakSelection + 1;
+        gGarageTweakSelection = MinI(next, gGarageTweakCount - 1);
         break;
+    }
     case 0x125:
     case 0x127:
         handled = 1;

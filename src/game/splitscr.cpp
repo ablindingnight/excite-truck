@@ -90,7 +90,7 @@ void DrawCarPositionIndicators(void) {
                 dist = 0.0f;
             }
             f32 p = (dist + (f32)(lap - 1) * lapLen) / total;
-            p = MinFRev(p, 1.0f);
+            p = MinF(1.0f, p);
             int a = (int)Lerp(0.0f, 255.0f, Ramp(p, 0.0f, 0.02f));
             u32 color = (a << 24) | ((i == 0 ? 0xFFFF0000 : 0xFF0000FF) & 0xFFFFFF);
             u32 dark = color & 0xFF7F7F7F;

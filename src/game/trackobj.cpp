@@ -1902,7 +1902,7 @@ inline void StaticObject::Draw(void) {
 static inline f32 FadeShadowExtent(f32 distance, f32 cutoff, f32 extent) {
     f32 delta = distance - cutoff;
     f32 ratio = Unlerp(delta, 0.0f, 5.0f);
-    f32 t = MaxF(MinFRev(ratio, 1.0f), 0.0f);
+    f32 t = MaxF(MinF(1.0f, ratio), 0.0f);
     return Lerp(extent, 0.0f, t);
 }
 

@@ -4,9 +4,7 @@
 // Small scalar helpers the game expands inline in many units. Each unit used to carry its own copies under invented
 // names (Lerp, LerpF, FrameLerp, MaxF, FMax, Max, AbsF, ...); identical bodies are now defined once here
 // (aids audit 2, 2026-11-16: each unit converted only where it is code-identical on every function).
-// Helper names unproven. Operand order and ternary orientation are part of each body and decide the generated code
-// (argument evaluation, compare orientation), so bodies that differ only in that order keep separate names
-// (MinF / MinFRev). Do not merge them.
+// Helper names unproven.
 #include "types.h"
 
 // a + t * (b - a)
@@ -33,11 +31,8 @@ inline f32 DegToRadRev(f32 d) { return d * 0.017453292f; }
 
 inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
 inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
-// the minimum with the compare written the other way round (b first)
-inline f32 MinFRev(f32 a, f32 b) { return b < a ? b : a; }
 inline int MaxI(int a, int b) { return a > b ? a : b; }
 inline int MinI(int a, int b) { return a < b ? a : b; }
-inline int MinIRev(int a, int b) { return b < a ? b : a; }
 
 // |x| through the double fabs, narrowed to float
 inline f32 FAbs(f32 x) { return (f32)__fabs(x); }

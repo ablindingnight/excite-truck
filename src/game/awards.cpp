@@ -737,7 +737,7 @@ void UpdateRecordAnimation(Results* r, AwardsMgr* m) {
         }
         break;
     case 2: {
-        r->t = MinFRev(0.08341675f + r->t, 1.0f);
+        r->t = MinF(1.0f, 0.08341675f + r->t);
         if (FAbs(r->t - 1.0f) <= __float_epsilon[0]) {
             r->state = 3;
         }

@@ -275,14 +275,14 @@ void LoadWaterGraphicsSettings(void) {
 f32 fn_802BEFB4(void) {
     u8* c = GetCarInfo(GetViewCar(-1));
     f32 h = *(f32*)(*(u8**)(c + 8) + 0x64);
-    f32 t = MaxF(MinFRev((h - 22.222223f) / 44.444443f, 1.0f), 0.0f);
+    f32 t = MaxF(MinF(1.0f, (h - 22.222223f) / 44.444443f), 0.0f);
     return 0.7f + Mul(t, 1.3f);
 }
 
 // Maps x from [x0, x1] onto [y0, y1], clamped to the segment.
 /* Helper name unproven */
 static inline f32 MapClamped_hm(f32 x0, f32 x1, f32 y0, f32 y1, f32 x) {
-    f32 u = MaxF(MinFRev(Unlerp(x, x0, x1), 1.0f), 0.0f);
+    f32 u = MaxF(MinF(1.0f, Unlerp(x, x0, x1)), 0.0f);
     return y0 + u * (y1 - y0);
 }
 f32 fn_802BF02C(f32 x) {
@@ -315,7 +315,7 @@ void UpdateWaterRings(void) {
         f32 w;
         f32 c = cos(a);
         w = 1.0f - rings.r[i].scale;
-        f32 s = MaxF(MinFRev((c - -1.0f) / 2.0f, 1.0f), 0.0f);
+        f32 s = MaxF(MinF(1.0f, (c - -1.0f) / 2.0f), 0.0f);
         f32 h = Lerp(0.0f, w, s);
         TexMtx m = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 0.0f}}};
         f32 top = h + rings.r[i].scale;
@@ -847,7 +847,7 @@ void WaterSystem::Draw(void) {
         rel.z = p.z - cam.origin.z;
         f32 depth = lc.z;
         fn_802BED90(&rel);
-        f32 f = MaxF(MinFRev(1.0f - -rel.y, 1.0f), 0.0f);
+        f32 f = MaxF(MinF(1.0f, 1.0f - -rel.y), 0.0f);
         u32 col = fn_802C03E0(LerpPackedColor(farWaterColor, nearWaterColor, f * f));
         for (int c = 0; c < 16; c++) {
             WVert* v = &verts[r * 16 + c];

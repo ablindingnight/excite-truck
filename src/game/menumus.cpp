@@ -247,12 +247,12 @@ void UpdateMusicState(void) {
         if (now >= lbl_8055EE3C && now < lbl_8055EE3C + 4000) {
             track = 0;
             f32 k = Ramp(now - lbl_8055EE3C, 0.0f, 1000.0f);
-            k = MaxF(MinFRev(k, 1.0f), 0.0f);
+            k = MaxF(MinF(1.0f, k), 0.0f);
             lbl_8055EE54 = Lerp(1.0f, 0.0f, k);
         }
     }
-    f32 d = MaxF(MinFRev(lbl_8055EE50 - lbl_8055EE4C, 0.2f), -0.2f);
-    lbl_8055EE4C = MaxF(MinFRev(lbl_8055EE4C + d, 1.0f), 0.0f);
+    f32 d = MaxF(MinF(0.2f, lbl_8055EE50 - lbl_8055EE4C), -0.2f);
+    lbl_8055EE4C = MaxF(MinF(1.0f, lbl_8055EE4C + d), 0.0f);
     UpdateMusicVolume();
     t = lbl_80489BE0;
     for (int i = 0; i < 3; i++, t++) {

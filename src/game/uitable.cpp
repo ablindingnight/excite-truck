@@ -62,7 +62,7 @@ static inline int NearEq(f32 a, f32 b) {
     return 0;
 }
 static inline int MaxIRev(int a, int b) { return (b > a) ? b : a; }
-static inline int ClampI(int v, int lo, int hi) { return MaxIRev(lo, MinIRev(hi, v)); }
+static inline int ClampI(int v, int lo, int hi) { return MaxIRev(lo, MinI(v, hi)); }
 
 ModuleTag lbl_8055EFD8;
 UnkStatic123 lbl_80497DF8;

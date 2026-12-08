@@ -157,7 +157,7 @@ void UpdateShadowAlpha(void) {
             f32 dist = sqrt(d2);
             alpha = s->alpha;
             f32 t = (dist - s->radius - zero) / range;
-            t = MaxF(MinFRev(t, one), zero);
+            t = MaxF(MinF(one, t), zero);
             alpha = alpha + t * (zero - alpha);
         } else {
             alpha = s->alpha;

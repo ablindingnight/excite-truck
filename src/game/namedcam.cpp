@@ -645,7 +645,7 @@ static inline void BlendNamedCam(
     CamVec3* vel = (CamVec3*)&c->car->vel;
     f32 pitch = vel->y / MaxFRev(PSVECMag(vel), 1.0f);
     if (c->car->airborne == 0 && vel->y < 0.0f) {
-        f32 k = MaxFRev(0.0f, MinFRev(Unlerp(-(c->carFrame.origin.y - GetGroundHeightNoHint(c->carFrame.origin.x, c->carFrame.origin.z)) / vel->y, pitch, 0.0f), 1.0f));
+        f32 k = MaxFRev(0.0f, MinF(1.0f, Unlerp(-(c->carFrame.origin.y - GetGroundHeightNoHint(c->carFrame.origin.x, c->carFrame.origin.z)) / vel->y, pitch, 0.0f)));
         pitch = Lerp(1.25f, 0.25f, k);
     }
     f32 s = lbl_804A15C0[slot];

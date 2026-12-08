@@ -288,11 +288,11 @@ extern "C" void fn_801D490C(void) {
         if (dur > 0.5f) {
             f32 in = now - start;
             if (in < 0.25f) {
-                a = Lerp(0.0f, 1.0f, MaxF(MinFRev(in / ((start + 0.25f) - start), 1.0f), 0.0f));
+                a = Lerp(0.0f, 1.0f, MaxF(MinF(1.0f, in / ((start + 0.25f) - start)), 0.0f));
             } else {
                 f32 out = (start + dur) - 0.25f;
                 if (now > out) {
-                    a = Lerp(1.0f, 0.0f, MaxF(MinFRev((now - out) / ((start + dur) - out), 1.0f), 0.0f));
+                    a = Lerp(1.0f, 0.0f, MaxF(MinF(1.0f, (now - out) / ((start + dur) - out)), 0.0f));
                 }
             }
         }
@@ -473,7 +473,7 @@ void UpdateEngineSound(void) {
     }
     if (gRumbleSound.time > 0.0f) {
         gRumbleSound.time -= 0.016683351f;
-        gRumbleSound.snd->SetVolume(MinFRev(gRumbleSound.time, 1.0f));
+        gRumbleSound.snd->SetVolume(MinF(1.0f, gRumbleSound.time));
         gRumbleSound.snd->PlayLoop();
     } else {
         s->Stop();

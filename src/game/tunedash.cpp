@@ -151,9 +151,11 @@ int HandleTuneInput(u32 key) {
         case 0x126:
             gTuneDashSelection = MAX(0, gTuneDashSelection - 1);
             break;
-        case 0x128:
-            gTuneDashSelection = MinIRev(gTuneDashSelection + 1, gTuneDashItemCount - 1);
+        case 0x128: {
+            int last = gTuneDashItemCount - 1;
+            gTuneDashSelection = MinI(last, gTuneDashSelection + 1);
             break;
+        }
         case 0x125:
         case 0x127:
             if (gTuneDashSelection >= 0 && gTuneDashSelection < gTuneDashItemCount) {

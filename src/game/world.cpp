@@ -581,7 +581,7 @@ void UpdateWorld(void) {
     int i;
     start = GetMicroseconds();
     w = PhysicsGetStatePacked();
-    lbl_8055EB14 = MaxF(DMax(MinFRev(w->time - lbl_8055EB18, 0.5f), -0.5f), 0.0f);
+    lbl_8055EB14 = MaxF(DMax(MinF(0.5f, w->time - lbl_8055EB18), -0.5f), 0.0f);
     lbl_8055EB18 = w->time;
     lbl_8055EB04 = w;
     if (lbl_8055EB2C != w->numViews) {
@@ -959,7 +959,7 @@ void UpdateWind(void) {
         lbl_804881D8[2] += e * Sign(lbl_804881D8[2]);
     }
     PSVECNormalize((const Vec*)((ValVec3*)lbl_804881D8), (Vec*)((ValVec3*)lbl_804881D8));
-    lbl_804881D8[3] = MaxF(MinFRev(lbl_804881D8[3] + GetRandomFloatInRange(0, -0.2f, 0.2f), 3.0f), 0.0f);
+    lbl_804881D8[3] = MaxF(MinF(3.0f, lbl_804881D8[3] + GetRandomFloatInRange(0, -0.2f, 0.2f)), 0.0f);
 }
 
 void GetWindVelocity(ValVec3* out) {
