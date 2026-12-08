@@ -642,7 +642,7 @@ void UpdateFabricAnchors(Fabric* f) {
     int i;
     for (i = 0; i < f->numAnchors; i++) {
         Anchor* a = &f->anchors[i];
-        *(PVec*)&f->cur[a->index] = a->pos;
+        f->cur[a->index].Set(a->pos);
     }
 }
 
