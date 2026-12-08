@@ -3,16 +3,13 @@
 // against raw field offsets; the large routines are still stubs. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/carbody.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include <string.h>
 #include "game/mathutil.h"
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
@@ -375,12 +372,12 @@ DriverModel* fn_802002D4(const char* name, u8* skel, u8* opt) {
 
 void fn_8020095C(u8* p) {
     if (p) {
-        fn_801E323C(PTR(p, 0x1C));
-        fn_801E323C(PTR(p, 0x20));
-        fn_801E323C(PTR(p, 0x24));
-        fn_801E323C(PTR(p, 0x28));
-        fn_801C1C7C(PTR(p, 0x0));
-        fn_801E598C(PTR(p, 0xC));
+        fn_801E323C(((DriverModel*)p)->wheel);
+        fn_801E323C(((DriverModel*)p)->lhand);
+        fn_801E323C(((DriverModel*)p)->rhand);
+        fn_801E323C(((DriverModel*)p)->hand);
+        fn_801C1C7C(((DriverModel*)p)->sys);
+        fn_801E598C(((DriverModel*)p)->skel);
         mrModelUnload(PTR(p, 0x8));
         operator delete(p);
     }
@@ -638,7 +635,7 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     f32 oldy = d->fCC;
     d->fC8 = 0.0f;
     d->fCC = 0.0f;
-    switch (S32(car, 0x48)) {
+    switch (((CarDrawState*)car)->f48) {
     case -1:
         d->fC8 = 1.0f;
         d->fCC = -1.0f;
@@ -675,14 +672,14 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     f32 ny = d->fCC;
     d->fCC = 0.5f * ny + 0.5f * oldy;
     if ((f32)AbsD(d->fCC) < 0.1f || ny * oldy > 0.0f) {
-        if (S32(car, 0x48) == 0) {
+        if (((CarDrawState*)car)->f48 == 0) {
             d->fC8 = 0.9f * oldx;
         }
     } else {
         d->fC8 = oldx;
     }
     f32 lock = 1.0471976f;  // pi/3; a local, so the negation stays at run time (retail pools +pi/3 only)
-    fn_801E353C(d->wheel, -lock * F32(car, 0x3C));
+    fn_801E353C(d->wheel, -lock * ((CarDrawState*)car)->f3C);
     fn_801E34E4(d->wheel, &m);
     cnt = 32;
     d->body = m;
@@ -690,13 +687,13 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
     d->body.origin.x = DriverOriginX(off.x, d->body.origin.x);
     d->body.origin.y = d->body.origin.y + off.y;
     d->body.origin.z = d->body.origin.z + off.z;
-    f32 roll = -F32(car, 0x238);
+    f32 roll = -((CarDrawState*)car)->f238;
     f32 lim = 0.17453292f;
     if (lim < roll) {
         roll = lim;
     }
     roll = MaxF(roll, -lim);
-    v.x = F32(car, 0x240) + d->yaw;
+    v.x = ((CarDrawState*)car)->f240 + d->yaw;
     v.y = 0.0f;
     v.z = roll;
     f32 ang = PSVECMag((const Vec*)&v.x);
@@ -749,13 +746,13 @@ void fn_80201018(DriverModel* d, const u8* car, int show) {
         f32 zv = pp->pos.v[2];
         pp->pos.v[2] = zv + d->butt.z;
     }
-    f32 z = Mul(2.5f, -F32(car, 0x238));
-    z += Mul(F32(car, 0x3C), -0.17453292f);
-    f32 y = Mul(F32(car, 0x3C), 0.2617994f);
-    f32 lean = MaxF(MinF(0.2617994f, 8.0f * F32(car, 0x23C)), -0.2617994f);
+    f32 z = Mul(2.5f, -((CarDrawState*)car)->f238);
+    z += Mul(((CarDrawState*)car)->f3C, -0.17453292f);
+    f32 y = Mul(((CarDrawState*)car)->f3C, 0.2617994f);
+    f32 lean = MaxF(MinF(0.2617994f, 8.0f * ((CarDrawState*)car)->f23C), -0.2617994f);
     e1.y = y;
     e1.z = z;
-    e1.x = 1.5f * F32(car, 0x240) - lean;
+    e1.x = 1.5f * ((CarDrawState*)car)->f240 - lean;
     Mat3FromEuler((Mat3*)&tilt, (Vec3*)&e1);
     Mat3Mul((Mat3*)&pose[3].rot, (Mat3*)&tilt, (Mat3*)&pose[3].rot);
     links = lbl_802F9D00;
