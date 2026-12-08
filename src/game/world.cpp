@@ -550,30 +550,6 @@ WorldState* GetWorld(void) { return gWorld; }
 
 RaceProgress* GetRaceProgress(void) { return &gWorld->progress; }
 
-// Private traversal state: actual source byte position and saved destination.
-// No padding, spare field, cached world root or synthetic status.
-struct WorldViewCopyCursor {
-    ptrdiff_t sourceOffset;
-    ViewState* saved;
-};
-
-static inline void SaveNextWorldView(WorldViewCopyCursor& cursor) {
-    u8* current = (u8*)gWorld;
-    current = (current + offsetof(WorldState, views) + offsetof(WView, cam)) + cursor.sourceOffset;
-    if (GetWorldRaceOpts()->flags & 2) {
-        ((WCam*)current)->rot.right.x *= -1.0f;
-        ((WCam*)current)->rot.right.y *= -1.0f;
-        ((WCam*)current)->rot.right.z *= -1.0f;
-    }
-    cursor.saved->cam = *(WCam*)current;
-    cursor.saved->prev = cursor.saved->flags;
-    cursor.saved->flags = *(u32*)(current + offsetof(WView, flags) - offsetof(WView, cam));
-    cursor.sourceOffset += sizeof(WView);
-    ++cursor.saved;
-}
-
-
-
 void UpdateWorld(void) {
     WorldState* w;
     s64 start;
@@ -588,12 +564,16 @@ void UpdateWorld(void) {
         gViewCount = w->numViews;
     }
     lbl_8055EB20 = 1;
-    i = 0;
-    WorldViewCopyCursor copy;
-    copy.sourceOffset = 0;
-    copy.saved = gViewCameras;
-    for (; i < gViewCount; ++i) {
-        SaveNextWorldView(copy);
+    for (i = 0; i < gViewCount; i++) {
+        WView& v = gWorld->views[i];
+        if (GetWorldRaceOpts()->flags & 2) {
+            v.cam.rot.right.x *= -1.0f;
+            v.cam.rot.right.y *= -1.0f;
+            v.cam.rot.right.z *= -1.0f;
+        }
+        gViewCameras[i].cam = v.cam;
+        gViewCameras[i].prev = gViewCameras[i].flags;
+        gViewCameras[i].flags = v.flags;
     }
     if (lbl_8055EB0C != gWorld->f398) {
         lbl_8055EB0C = gWorld->f398;
