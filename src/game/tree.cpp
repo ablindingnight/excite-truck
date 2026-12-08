@@ -480,20 +480,12 @@ s32 fn_802BD0C8(TreeType* t) {
     return n;
 }
 
-}
-template <class T>
-/* Helper name unproven: the address of element i; the accessor boundary is needed (written in place -1.12 on fn_802BD0F4) */
-static inline T* ElemAt(T* p, int i) {
-    return &p[i];
-}
-extern "C" {
-
 void fn_802BD0F4(TreeType* t) {
     TreeRec* tr;
     if (t->shadow && t->set) {
         int n = t->set->list->n;
         for (int i = 0; i < n; i++) {
-            tr = ElemAt(t->set->list->data, i);
+            tr = t->set->list->At(i);
             TPos2 p;
             p.x = tr->mtx.pos.x;
             p.z = tr->mtx.pos.z;
