@@ -81,27 +81,6 @@ struct DigitGlyph {
     const char* esc;
 };
 
-// Same 123-tag pattern as common.h's UnkStatic123, but only five words.
-struct UnkStatic5 {
-    UnkStatic5(void) {
-        unk4 = 123;
-        unk0 = 0;
-        unk8 = 0;
-        unkC = 0;
-        unk10 = 0;
-    }
-    u32 unk0;
-    u32 unk4;
-    u32 unk8;
-    u32 unkC;
-    u32 unk10;
-};
-
-struct Unk40 {
-    Unk40(void) { v = 0x7F000000; }
-    u32 v;
-};
-
 extern "C" {
 const char* LookupLocalizedString(const char* key);
 const char* fn_80131234(const char* key);
@@ -109,8 +88,8 @@ void LoadLanguageFile(int lang);
 }
 
 ModuleTag lbl_8055E038;
-static UnkStatic5 s_unk;
-Unk40 lbl_8055E040;
+static UnkStatic123s s_unk;
+UnkStatic7F lbl_8055E040;
 u32 lbl_8055E044;  // localization version
 u8 lbl_8055E048;    // initialised
 s32 lbl_8055E04C;   // language index
@@ -231,10 +210,10 @@ void LocaleFormatDate(char* buf, u32 size, int d, int m, int y) {
 
 void FixLanguageFileEntries(LangFile* f) {
     int i;
-    SwapWord((u8*)&f->count);
+    SwapWord(&f->count);
     for (i = 0; i < f->count; i++) {
-        SwapWord((u8*)&f->entries[i].key);
-        SwapWord((u8*)&f->entries[i].text);
+        SwapWord(&f->entries[i].key);
+        SwapWord(&f->entries[i].text);
         f->entries[i].key += (u32)f;
         f->entries[i].text += (u32)f;
     }
@@ -249,8 +228,7 @@ void fn_8013028C(void) {
 
 const char* LookupLocalizedString(const char* key) {
     if (s_lang.file) {
-        int i;
-        for (i = 0; i < s_lang.file->count; i++) {
+        for (int i = 0; i < s_lang.file->count; i++) {
             if (!strcasecmp(key, s_lang.file->entries[i].key)) {
                 return s_lang.file->entries[i].text;
             }
@@ -380,24 +358,17 @@ void fn_80130980(char* buf, s32 size, int fields, f32 secs) {
     char tBuf[10];
     char cBuf[10];
     char sep[8];
-    s32 hundredths;
-    s32 tenths;
-    s32 seconds;
-    s32 minutes;
-    s32 hours;
-    int started;
-    char* p;
     if (secs == -__float_max[0]) {
         SafeStrCopy(buf, fn_80131234("Locale:EMPTY_TIME_STRING"), size);
         return;
     }
-    hundredths = (int)(100.0f * secs) % 10;
-    tenths = (int)(10.0f * secs) % 10;
-    seconds = (int)secs % 60;
-    minutes = (int)secs / 60 % 60;
-    hours = (int)secs / 3600;
+    s32 hundredths = (int)(100.0f * secs) % 10;
+    s32 tenths = (int)(10.0f * secs) % 10;
+    s32 seconds = (int)secs % 60;
+    s32 minutes = (int)secs / 60 % 60;
+    s32 hours = (int)secs / 3600;
     out[0] = 0;
-    started = 0;
+    int started = 0;
     if (fields >= 0 && hours > 0) {
         fn_801345D8(hBuf, sizeof(hBuf), "%d", hours);
         StrNCat(out, hBuf, sizeof(out));
@@ -446,7 +417,7 @@ void fn_80130980(char* buf, s32 size, int fields, f32 secs) {
             {'0', "\\d0"}, {'1', "\\d1"}, {'2', "\\d2"}, {'3', "\\d3"}, {'4', "\\d4"}, {'5', "\\d5"}, {'6', "\\d6"},
             {'7', "\\d7"}, {'8', "\\d8"}, {'9', "\\d9"}, {'-', "\\d-"}, {':', "\\d:"}, {'.', "\\d."},
         };
-    for (p = out; *p; p++) {
+    for (char* p = out; *p; p++) {
         int found = 0;
         u32 j;
         for (j = 0; !found && j < sizeof(glyphs) / sizeof(glyphs[0]); j++) {
