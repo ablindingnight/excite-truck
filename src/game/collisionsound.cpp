@@ -72,7 +72,6 @@ extern const SoundInfo lbl_802F9630[13];
 extern const KeyInfo lbl_802F96CC[43];
 extern char lbl_80335D50[],lbl_80335D74[];
 extern float lbl_8055E3C8;extern int lbl_8055E3C4;
-extern const float lbl_80562624,lbl_80562630,lbl_8056264C,lbl_80562650;
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern "C++" void operator delete[](void* p);
 extern "C++" void operator delete(void* p);
@@ -115,7 +114,6 @@ typedef char CollisionMessageSize[(sizeof(CollisionMessage)==0x38)?1:-1];
 typedef char SurfaceMessageSize[(sizeof(SurfaceMessage)==0x20)?1:-1];
 typedef char EffectMessageSize[(sizeof(EffectMessage)==0x30)?1:-1];
 typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
-extern const float lbl_80562620,lbl_80562628,lbl_8056262C,lbl_80562634,lbl_80562638,lbl_8056263C,lbl_80562640,lbl_80562644,lbl_80562648;
 float PSVECDotProduct(const V3*,const V3*);
 float PSVECMag(const V3*);
 void fn_801B5360(int,const void*,int);
@@ -126,7 +124,7 @@ void PlayCollisionSound(CollisionSoundManager*,const Vec3*,Contact*,Contact*,int
 int CompareNodeKeys(const Node*,const Node*);
 Node* fn_801B447C(CollisionSoundManager*,Node*,int);
 void* fn_801B4570(CollisionSoundManager*,u32);
-inline void ScaleVInto(const V3& p,const float& f,V3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
+inline void ScaleVInto(const V3& p,float f,V3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
 
 
 inline bool CollisionAbove(float value,float threshold){return value>threshold;}
@@ -154,16 +152,16 @@ void fn_801B34A4(){fn_801B3DBC(lbl_8055E6C0);memset(lbl_80435C50,0,0x20);}
 #pragma opt_propagation off
 void ProcessCollisionResponse(Contact* first,Contact* second,const V3* position,const V3* inputA,const V3* inputB,int kind){
  V3 vectorA=*inputA;V3 vectorB=*inputB;
- if(!first->body){Contact* temp=first;first=second;second=temp;ScaleVInto(vectorA,lbl_80562620,vectorA);ScaleVInto(vectorB,lbl_80562620,vectorB);if(second)kind=second->kind;}
+ if(!first->body){Contact* temp=first;first=second;second=temp;ScaleVInto(vectorA,-1.0f,vectorA);ScaleVInto(vectorB,-1.0f,vectorB);if(second)kind=second->kind;}
  V3 firstVelocity,relative,secondVelocity;
  ((RigidBody*)first->body)->VelAt((RVec3*)&firstVelocity,(const RVec3*)position);
  if(second&&second->body)((RigidBody*)second->body)->VelAt((RVec3*)&secondVelocity,(const RVec3*)position);
- else{secondVelocity.x=lbl_80562624;secondVelocity.y=lbl_80562624;secondVelocity.z=lbl_80562624;}
+ else{secondVelocity.x=0.0f;secondVelocity.y=0.0f;secondVelocity.z=0.0f;}
  relative.x=firstVelocity.x-secondVelocity.x;relative.y=firstVelocity.y-secondVelocity.y;relative.z=firstVelocity.z-secondVelocity.z;
  float impact=PSVECDotProduct(&vectorB,&vectorA);
  bool allowed=true;int special=0;u32 offset=(u32)kind-107u;if(offset<=3u){if((1u<<offset)&13u)special=1;}if(!special&&kind>=8)allowed=false;
  Body* firstCar=GetCarBodyFromContact(first);
- if(firstCar&&allowed&&impact*impact>lbl_80562628&&PSVECDotProduct(&relative,&relative)>lbl_8056262C){
+ if(firstCar&&allowed&&impact*impact>25000000.0f&&PSVECDotProduct(&relative,&relative)>64.0f){
   Body* secondCar=second?GetCarBodyFromContact(second):0;
   CollisionMessage message;
   float ay;
@@ -176,7 +174,7 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const V3* position,
   float az;
   float sumz;
   float firstX = firstVelocity.x;
-  const float half = lbl_80562630;
+  float half = 0.5f;
   ax = firstX * half;
   ay = firstVelocity.y * half;
   az = firstVelocity.z * half;
@@ -192,19 +190,19 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const V3* position,
   message.vectorA=vectorA;message.position=*position;message.vectorB=vectorB;message.kind=kind;message.car=firstCar->id;
   fn_801796CC(1,(const Message*)&message,0x38);
   CollisionMessage queued=message;fn_801B5360(15,&queued,0x38);
-  if(secondCar){ScaleVInto(message.velocity,lbl_80562620,message.velocity);message.car=secondCar->id;fn_801796CC(1,(const Message*)&message,0x38);CollisionMessage queuedOther=message;fn_801B5360(15,&queuedOther,0x38);}
+  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->id;fn_801796CC(1,(const Message*)&message,0x38);CollisionMessage queuedOther=message;fn_801B5360(15,&queuedOther,0x38);}
  }
- if(PSVECDotProduct(&firstVelocity,&firstVelocity)>lbl_80562634&&fn_801B32C8(first,kind)){
+ if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&fn_801B32C8(first,kind)){
   SurfaceMessage surface;surface.position=*position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;fn_801796CC(0,(const Message*)&surface,0x20);
  }
  if(firstCar&&kind<8&&lbl_80435C50[firstCar->id]<lbl_8055E3C4){
   EffectMessage effect;effect.position=*position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;fn_801796CC(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=lbl_8055E3C4;
  }
  if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);fn_801B85E0(firstCar,other,position,&vectorA);fn_801B3084(firstCar,other,position,&vectorA);}
- V3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,lbl_80562638,magnitudeVector);else magnitudeVector=vectorA;
- if(!fn_801B3DC0(lbl_8055E6C0,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),lbl_8056263C)){
-  float magnitude=PSVECMag(&magnitudeVector);float capped=CollisionMin(lbl_80562640,magnitude);
-  float amplitude=lbl_80562644+lbl_80562648*(capped/lbl_80562640);
+ V3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
+ if(!fn_801B3DC0(lbl_8055E6C0,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),250000.0f)){
+  float magnitude=PSVECMag(&magnitudeVector);float capped=CollisionMin(35000.0f,magnitude);
+  float amplitude=0.3f+0.7f*(capped/35000.0f);
   SoundMessage message(1234,*position,amplitude);fn_801B5360(1,&message,0x14);
   PlayCollisionSound(lbl_8055E6C0,(const Vec3*)position,first,second,kind,amplitude);
  }
@@ -215,7 +213,7 @@ void fn_801B3B24(u8*, void*, void*){}
 
 void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)fn_801B3390);PhysReplayUninstallEventHandler((void*)fn_801B3398);delete lbl_8055E6C0;lbl_8055E6C0=0;}
 
-inline Entry::Entry(void){a=lbl_80562624;b=lbl_80562624;c=lbl_80562624;d=lbl_80562624;e=lbl_80562624;f=lbl_80562624;sound=0;}
+inline Entry::Entry(void){a=0.0f;b=0.0f;c=0.0f;d=0.0f;e=0.0f;f=0.0f;sound=0;}
 inline Entry::~Entry(void){if(sound){delete (OwnedSound*)sound;sound=0;}}
 
 CollisionSoundManager::CollisionSoundManager(void){InitializeSoundPools(this);fn_801B4204(this);InitializeCollisionSounds(this);}
@@ -235,7 +233,7 @@ int fn_801B3DC0(CollisionSoundManager* self,u32 first,u32 second){
  int i=0;
  while(found==0&&i<16){
   found=0;
-  if(entry->value.key1==first&&entry->value.key2==second&&entry->value.time>lbl_8055E3C8-lbl_80562630)found=1;
+  if(entry->value.key1==first&&entry->value.key2==second&&entry->value.time>lbl_8055E3C8-0.5f)found=1;
   entry++;
   i++;
  }
@@ -253,8 +251,8 @@ void PlayCollisionSound(CollisionSoundManager* self,const Vec3* position,Contact
  if(channel->Status()!=3)channel->Stop();
  if(channel->Start(name)){
   entry->key1=(u32)first;entry->key2=(u32)second;entry->time=lbl_8055E3C8;
-  float gain=CollisionMin(lbl_8056264C,amplitude*choice->gain);
-  V3 zero={lbl_80562624,lbl_80562624,lbl_80562624};
+  float gain=CollisionMin(1.0f,amplitude*choice->gain);
+  V3 zero;zero.x=0.0f;zero.y=0.0f;zero.z=0.0f;
   entry->d=zero.x;entry->e=zero.y;entry->f=zero.z;
   entry->a=position->x;entry->b=position->y;entry->c=position->z;
   SoundHandle* sound=(SoundHandle*)entry->sound;
@@ -284,9 +282,9 @@ inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int fir
 
 void fn_801B4204(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(lbl_802F96CC+i);self->nodes[i].pool=self->pools+lbl_802F96CC[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=fn_801B447C(self,self->nodes,43);}
 
-void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=lbl_802F9630[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,5,&entry->d,&entry->a);entry->key1=0;entry->key2=0;entry->time=lbl_80562650;}self->next=0;}
+void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=lbl_802F9630[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,5,&entry->d,&entry->a);entry->key1=0;entry->key2=0;entry->time=-5.0f;}self->next=0;}
 
-void ClearCollisionEntries(CollisionSoundManager* self){for(int i=0;i<16;i++){self->entries[i].value.key1=0;self->entries[i].value.key2=0;self->entries[i].value.time=lbl_80562650;}}
+void ClearCollisionEntries(CollisionSoundManager* self){for(int i=0;i<16;i++){self->entries[i].value.key1=0;self->entries[i].value.key2=0;self->entries[i].value.time=-5.0f;}}
 
 int CompareNodeKeys(const Node* a,const Node* b){if(a->key<b->key)return -1;if(a->key>b->key)return 1;fn_802E317C(lbl_80335D80);return 0;}
 
@@ -332,21 +330,3 @@ int lbl_80435C50[8];
 ModuleTag lbl_8055E6B8;
 CollisionSoundManager* lbl_8055E6C0;
 }
-
-// Collision sound constants.
-extern "C" {
-__declspec(section ".sdata2") extern const float lbl_80562620=-1.0f;
-__declspec(section ".sdata2") extern const float lbl_80562624=0.0f;
-__declspec(section ".sdata2") extern const float lbl_80562628=25000000.0f;
-__declspec(section ".sdata2") extern const float lbl_8056262C=64.0f;
-__declspec(section ".sdata2") extern const float lbl_80562630=0.5f;
-__declspec(section ".sdata2") extern const float lbl_80562634=25.0f;
-__declspec(section ".sdata2") extern const float lbl_80562638=0.6499999761581421f;
-__declspec(section ".sdata2") extern const float lbl_8056263C=250000.0f;
-__declspec(section ".sdata2") extern const float lbl_80562640=35000.0f;
-__declspec(section ".sdata2") extern const float lbl_80562644=0.30000001192092896f;
-__declspec(section ".sdata2") extern const float lbl_80562648=0.699999988079071f;
-__declspec(section ".sdata2") extern const float lbl_8056264C=1.0f;
-__declspec(section ".sdata2") extern const float lbl_80562650=-5.0f;
-}
-
