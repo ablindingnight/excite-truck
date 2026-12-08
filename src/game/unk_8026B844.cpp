@@ -447,11 +447,6 @@ static __inline void CamAddRotated(CamVec& pos, const CamVec& v, const CamRot* r
     pos.z = pos.z + w.z;
 }
 
-/* Helper name unproven: a 4-float vector (retail keeps 16 bytes for the follow camera's up vector) */
-struct CamVec4 : CamVec {
-    f32 w;
-};
-
 /* Helper name unproven: a row of four rates */
 struct Rate4 {
     f32 v[4];
@@ -484,7 +479,7 @@ void fn_8026C014(int player) {
     CamVec spin;
     Rate4 moveRate;
     Rate4 turnRate;
-    CamVec4 up;
+    CamVec up;
     CamQuat q;
     CamQuat qs;
     if (fn_802D3EBC()) {
