@@ -251,31 +251,28 @@ public:
     }
     void ResolveParents(void) {
         int i;
-        unsigned offset;
-        for (int k = 0; k < count; k++) {
-            new (&nodes[k]) ValueFileNode(this);
-            nodes[k].file = this;
+        for (i = 0; i < count; i++) {
+            new (&nodes[i]) ValueFileNode(this);
+            nodes[i].file = this;
         }
-        for (i = 0, offset = 0; i < count; offset += sizeof(ValueFileNode), ++i) {
-            const char* pn = ((ValueFileNode*)((u8*)nodes + offset))->parentName;
+        for (i = 0; i < count; i++) {
+            const char* pn = nodes[i].parentName;
             if (pn && *pn) {
                 int found = 0;
-                int j;
-                for (j = 0; j < count; j++) {
+                for (int j = 0; j < count; j++) {
                     if (!strcasecmp(pn, nodes[j].name)) {
                         if (i == j) {
                             fn_802E317C("valtab: table \"%s\" parented to self!", pn);
                         }
                         if (found) {
-                            fn_802E317C("valtab: table \"%s\" has ambiguous parent \"%s\"", ((ValueFileNode*)((u8*)nodes + offset))->GetName(), pn);
+                            fn_802E317C("valtab: table \"%s\" has ambiguous parent \"%s\"", nodes[i].GetName(), pn);
                         }
-                        ValueFileNode* child = (ValueFileNode*)((uintptr_t)offset + (uintptr_t)nodes);
                         found = 1;
-                        child->parent = &nodes[j];
+                        nodes[i].parent = &nodes[j];
                     }
                 }
                 if (!found) {
-                    fn_802E317C("valtab: table \"%s\" has missing parent \"%s\"", ((ValueFileNode*)((u8*)nodes + offset))->GetName(), pn);
+                    fn_802E317C("valtab: table \"%s\" has missing parent \"%s\"", nodes[i].GetName(), pn);
                 }
             }
         }
