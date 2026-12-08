@@ -1310,24 +1310,43 @@ static inline void SkinJob(DeformJob* j) {
     }
 }
 
-// Helper name unproven: the y-morph queue (the target numbers its locals in ascending declaration order, as the
-// locals of an inline are).
-static inline void FlushYMorph(DeformQueue* q, int count) {
+
+// Helper name unproven: copies pc vertices' xyz into 12-byte output slots.
+static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
+    f32* out = pout;
+    for (int i = 0; i < pc; i++) {
+        SetXYZ((V3*)out, ((f32*)in)[0], ((f32*)in)[1], ((f32*)in)[2]);
+        in += stride;
+        out += 3;
+    }
+}
+
+void ProcessDeformQueues(void) {
+    DeformQueue* q;
+    for (int k = 0; k < lbl_804CAC38.count; k++) {
+        SkinJob(&lbl_804CAC38.jobs[k]);
+    }
+    lbl_804CAC38.count = 0;
+    SetGQR6();
+    SetGQR6();
+    // Through q: retail reads jobs[0].n via the queue base (a direct &global folds it to an absolute address).
+    q = &lbl_804D2C40;
+    int count = q->count;
     if (count) {
-        int left;
-        DeformJob* next;
-        int n;
-        YMorphVtx* src;
-        u8* dst;
-        int c;
-        int buf;
-        u8* cur;
-        int pc;
-        u8* pdst;
-        f32* pout;
         u8* in;
-        next = q->jobs;
+        f32* pout;
+        u8* pdst;
+        int pc;
+        u8* cur;
+        int buf;
+        int c;
+        u8* dst;
+        YMorphVtx* src;
+        int n;
+        DeformJob* next;
+        int left;
         left = count - 1;
+        next = q->jobs;
         n = next->n;
         src = (YMorphVtx*)next->src;
         dst = (u8*)next->dst;
@@ -1369,40 +1388,11 @@ static inline void FlushYMorph(DeformQueue* q, int count) {
                 break;
             }
             pout = (f32*)LC_BUF(buf) + 0x500;
-            f32* out = pout;
-            for (int i = 0; i < pc; i++) {
-                SetXYZ((V3*)out, ((f32*)in)[0], ((f32*)in)[1], ((f32*)in)[2]);
-                in += 0x14;
-                out += 3;
-            }
+            CopyXYZ(pout, in, pc, 0x14);
         }
         LCQueueWait((u32)0);
         lbl_804D2C40.count = 0;
     }
-}
-
-// Helper name unproven: copies pc 16-byte vertices' xyz into 12-byte output slots.
-static inline void CopyDirXYZ(f32* pout, u8* in, int pc) {
-    f32* out = pout;
-    for (int i = 0; i < pc; i++) {
-        SetXYZ((V3*)out, ((f32*)in)[0], ((f32*)in)[1], ((f32*)in)[2]);
-        in += 0x10;
-        out += 3;
-    }
-}
-
-void ProcessDeformQueues(void) {
-    DeformQueue* q;
-    for (int k = 0; k < lbl_804CAC38.count; k++) {
-        SkinJob(&lbl_804CAC38.jobs[k]);
-    }
-    lbl_804CAC38.count = 0;
-    SetGQR6();
-    SetGQR6();
-    // Through q: retail reads jobs[0].n via the queue base (a direct &global folds it to an absolute address).
-    q = &lbl_804D2C40;
-    int count = q->count;
-    FlushYMorph(q, count);
     SetGQR6();
     q = &lbl_804D6C44;
     count = q->count;
@@ -1551,7 +1541,7 @@ void ProcessDeformQueues(void) {
                 break;
             }
             pout = (f32*)LC_BUF(buf) + 0x400;
-            CopyDirXYZ(pout, in, pc);
+            CopyXYZ(pout, in, pc, 0x10);
         }
         LCQueueWait((u32)0);
         lbl_804CEC3C.count = 0;
