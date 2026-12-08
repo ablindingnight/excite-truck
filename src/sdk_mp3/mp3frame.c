@@ -222,6 +222,9 @@ void fn_800BD710(MP3Decoder* d, s32 ch, s32 sf, s32* r, s32* l) {
     }
 }
 
+/* Q24 multiply. Helper name unproven */
+static inline s32 MP3_Mul24(s32 a, s32 b) { return (s32)(((s64)a * b) >> 24); }
+
 /* The eight alias-reduction butterflies of one subband boundary (Q24, cs / ca tables); lo walks down from the last
  * line of the lower subband, hi up from the first line of the upper one. Helper name unproven */
 static inline void MP3_AliasButterflies(s32* lo, s32* hi) {
@@ -234,8 +237,8 @@ static inline void MP3_AliasButterflies(s32* lo, s32* hi) {
     for (i = 0; i < 8; i++) {
         cs = lbl_802F33C8[i];
         ca = lbl_802F33E8[i];
-        t0 = (s32)(((s64)*lo * cs) >> 24) - (s32)(((s64)*hi * ca) >> 24);
-        t1 = (s32)(((s64)*hi * cs) >> 24) + (s32)(((s64)*lo * ca) >> 24);
+        t1 = MP3_Mul24(*hi, cs) + MP3_Mul24(*lo, ca);
+        t0 = MP3_Mul24(*lo, cs) - MP3_Mul24(*hi, ca);
         *lo = t0;
         *hi = t1;
         lo--;
@@ -243,10 +246,6 @@ static inline void MP3_AliasButterflies(s32* lo, s32* hi) {
     }
 }
 
-/* At the default limit (100) the optimizer unrolls the 8-tap loops completely (their weight is 97); the original
- * leaves them to the back end (two butterflies per pass, count 4). */
-#pragma push
-#pragma opt_unroll_instr_count 90
 /* Alias reduction between subbands (Q24 butterflies with the cs^2 / cs*ca tables). With a non-zero
  * block-type field the butterflies run on every subband boundary below sblim and the spectrum from
  * start up to sblim*18 is cleared; otherwise only the boundary between subbands 0 and 1 is processed. */
@@ -273,7 +272,6 @@ void MP3_Antialias(s32 sblim, s32 start, s8 channels, s32 mixed, MP3ChannelBuf* 
         }
     }
 }
-#pragma pop
 
 /* Find the next frame sync word (fn_800BDD7C): twelve 1 bits after at least four 0 bits. Matches. */
 s32 MP3_FindSync(u32 ctx, const u8* buf, s32* pos) {
