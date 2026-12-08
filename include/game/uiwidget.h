@@ -728,7 +728,14 @@ public:
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
     int* selected;                 // 0x2CC
-    unsigned char rest2D0[0x150];  // 0x2D0, read through widgets.cpp's SelectionFullPrefix
+    bool available[33];            // 0x2D0
+    float widths[33];              // 0x2F4
+    int icons[33];                 // 0x378
+    GTextFont* font;               // 0x3FC
+    float period, scale, speed;    // 0x400
+    float first, second, pulse;    // 0x40C
+    unsigned char gap418[4];       // 0x418
+    bool locked;                   // 0x41C
 };
 
 class BarTab : public BottomBar {  /* Class name unproven (allocation tag "BarTab"); vtable lbl_8033E458 */

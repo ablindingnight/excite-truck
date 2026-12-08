@@ -2397,55 +2397,34 @@ void CircleList::Slot28(void) {
     }
 }
 void fn_8022375C(WidgetFragment*);extern const float lbl_8056352C,lbl_80563530;
-struct SelectionConstructBaseObservedNew {char storage[0x244];};
-struct SelectionFullPrefix:SelectionConstructBaseObservedNew {const char* labels[33];int count;int* selected;unsigned char available[33];char padding2f1[3];float widths[33];int icons[33];GTextFont* resource;float period,scale,speed,first,second,pulse;char gap418[4];bool locked;};
-typedef char Selection391FullSize420[sizeof(SelectionFullPrefix)==0x420?1:-1];
-BottomBar::BottomBar(int x,int y,const StringList* list,int* selectedInput) : UIWidget(x,y,0,0,0), selected(selectedInput) {WidgetFragment* self=(WidgetFragment*)this;SelectionFullPrefix* instance=(SelectionFullPrefix*)self;
-  int count = list->used;
-  SelectionFullPrefix *f = (SelectionFullPrefix *) self;
-  f->count=count;
-
-
-  f->resource = fn_80232578("uifnt.gtx");
-
-  f->period = (18.0f);
-  f->scale = (1.0f);
-  float zero = (0.0f);
-
-  int byteOffset;
-  SelectionFullPrefix *entry;
-  int i;
-  const char* label;
-  for (i=0,byteOffset=0; i < 33; i++, byteOffset += 4)
-  {
-    instance->available[i] = 0;
-    if (i < f->count)
-    {
+BottomBar::BottomBar(int x,int y,const StringList* list,int* selectedInput) : UIWidget(x,y,0,0,0), selected(selectedInput) {
+  count = list->used;
+  font = fn_80232578("uifnt.gtx");
+  period = 18.0f;
+  scale = 1.0f;
+  for (int i = 0; i < 33; i++) {
+    available[i] = false;
+    if (i < count) {
       int flags = 0;
-      label=list->Get(i,&flags);
-      if ((flags & 3) != 1)
-      {
-        f->available[i] = 1;
+      const char* label = list->Get(i, &flags);
+      if ((flags & 3) != 1) {
+        available[i] = true;
       }
-      entry = (SelectionFullPrefix *) (((u32) f) + byteOffset);
-      entry->icons[0] = (flags >> 2) & 63;
-      entry->widths[0] = f->scale * CalculateTextWidth(f->resource, label, (1.0f));
-      entry->labels[0] = label;
-      continue;
+      icons[i] = (flags >> 2) & 63;
+      widths[i] = scale * CalculateTextWidth(font, label, 1.0f);
+      labels[i] = label;
+    } else {
+      labels[i] = 0;
+      widths[i] = 0.0f;
+      icons[i] = -1;
     }
-    entry = (SelectionFullPrefix *) (((u32) f) + byteOffset);
-    entry->labels[0] = 0;
-    entry->widths[0] = zero;
-    entry->icons[0] = -1;
   }
-
-  f->pulse = (0.0f);
-  f->second = (0.0f);
-  f->first = (0.0f);
-  f->speed = (-240.0f);
-  f->locked = 0;
-  fn_8022375C(self);
-
+  pulse = 0.0f;
+  second = 0.0f;
+  first = 0.0f;
+  speed = -240.0f;
+  locked = false;
+  fn_8022375C((WidgetFragment*)this);
 }
 BottomBar::~BottomBar(void) {WidgetFragment* self=(WidgetFragment*)this;SelectResourcePrefix* f=(SelectResourcePrefix*)self;fn_802328D4(f->resource);f->resource=0;}
 void BottomBar::Slot28(void) {SelectionDrawFieldsNew* f=(SelectionDrawFieldsNew*)((WidgetFragment*)this);float y,x,selectedX,half,shadow;x=f->scrollX;y=(float)((WidgetFragment*)this)->top;y=(240.0f)-y;selectedX=f->scrollX;shadow=(2.0f);half=(0.5f);
@@ -2752,11 +2731,12 @@ void RotImage::Slot28(void) {
     WidgetFragment* self = (WidgetFragment*)this;FullDrawStatePrefix scope;CenteredImagePrefix* f=(CenteredImagePrefix*)self;float time=CalculateTimeDelta();UIContext* m=f->asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, SpinAngle359(f->value,time/(30.0f)));RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,&rotation);Mat3Mul(target,&matrix,target);f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;if(f->image){InterpolateTransforms(&scope,f->asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,-f->width/2.0f,f->height/2.0f,(0.0f),f->width,f->height);UpdateTopSlot();}}
 ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {WidgetFragment* self=(WidgetFragment*)this;EffectImage351* f=(EffectImage351*)self;
  f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();
- f->mode=desc->field9c;if(f->mode<0)goto invalidMode;if(f->mode<=15)goto validMode;invalidMode:fn_802E30C8("Invalid type for ControlButtonImg! %d",f->mode);validMode:;
- if(f->mode==0)goto oldMode;if(f->mode!=1)goto newMode;oldMode:
+ f->mode=desc->field9c;if(!(f->mode>=0&&f->mode<=15))fn_802E30C8("Invalid type for ControlButtonImg! %d",f->mode);
+ if(!f->mode||f->mode==1){
  if(!lbl_8055EFBC){lbl_8055EFBC=1;fn_802E30C8("%s","ControlButtonImg HACK: TURNING 0 AND 1 INTO 4 AND 7; REMOVE THIS WHEN UI IS ALL UPDATED");}
  if(f->mode==0)f->mode=4;else f->mode=7;
- newMode:const char* name="controlwii.art";f->image=fn_8023512C(name);if(!f->image)fn_802E30C8("ControlButtonImg: Can't find image file %s!!!",name);
+ }
+ const char* name="controlwii.art";f->image=fn_8023512C(name);if(!f->image)fn_802E30C8("ControlButtonImg: Can't find image file %s!!!",name);
  if(f->image&&CountArtSetPictures(f->image)!=15){fn_802E30C8("ControlButtonImg: Should be 16 images in %s, but I found %d!",name,CountArtSetPictures(f->image));fn_80235380(f->image);f->image=0;}
  f->owned=0;f->matrix=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);
  if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))fn_80227044(self,x,y,z);
@@ -2769,7 +2749,7 @@ ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
   WidgetFragment* self=(WidgetFragment*)this;TimedImage349* f=(TimedImage349*)self;
  CalculateScreenPosition(&f->x,&f->y,self->left,self->top);f->height=(float)(self->bottom-self->top);f->width=(float)((WidgetDispatch*)self)->Slot78();
  const char* name=(const char*)desc+0x40;f->resource=-1;if(name)f->resource=fn_802CAC28(name,0);
- if(f->resource==-2)goto failure; if(f->resource!=-1)goto loaded; failure:fn_802E30C8("Widget: ColorBackground can't find texture");loaded:;
+ if(!(f->resource!=-2&&f->resource!=-1))fn_802E30C8("Widget: ColorBackground can't find texture");
  f->rate=(float)(u32)desc->field9c/(10.0f);f->stamp=CalculateTimeDelta();f->asset=fn_8022EE9C();f->increasing=1;f->first=(0.0f);f->second=(0.0f);
  if(*(int*)((char*)desc+0xb0))f->reverse=1;else f->reverse=0;}
 ColorBackground::~ColorBackground(void) {WidgetFragment* self=(WidgetFragment*)this;ResourceHandlePrefix* f=(ResourceHandlePrefix*)self;DeleteUIContext(f->asset);if(f->handle!=-2&&f->handle!=-1)gxForgetTexture(f->handle);f->handle=-1;}
