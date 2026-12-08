@@ -15,8 +15,7 @@ inline f32 LerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
 inline f32 LerpRev(f32 b, f32 a, f32 t) { return a + t * (b - a); }
 // a + t * d (a step along d)
 inline f32 AddScaledF(f32 a, f32 d, f32 t) { return a + t * d; }
-// v mapped from lo..hi to 0..1 (no clamp), and the same with v last
-inline f32 Unlerp(f32 v, f32 lo, f32 hi) { return (v - lo) / (hi - lo); }
+// v mapped from lo..hi to 0..1 (no clamp)
 inline f32 InvLerp(f32 lo, f32 hi, f32 v) { return (v - lo) / (hi - lo); }
 // three products summed (arguments in pairs: a*b + c*d + e*f)
 inline f32 Dot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return a * b + c * d + e * f; }

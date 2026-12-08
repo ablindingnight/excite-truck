@@ -350,7 +350,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     if (d2 > half * half && dot > (f32)cos(0.05235988f)) {
         steer = 0.0f;
     }
-    steer = lbl_8055F8D4 * (LerpT( Clamp01(Unlerp(d2, Sq(b->desc.radius / 3.0f), Sq(b->desc.radius))),0.0f, steer) * (DegToRad(b->desc.turn)));
+    steer = lbl_8055F8D4 * (LerpT( Clamp01(InvLerp(Sq(b->desc.radius / 3.0f), Sq(b->desc.radius), d2)),0.0f, steer) * (DegToRad(b->desc.turn)));
     f32 c = cos(steer);
     f32 s = sin(steer);
     f32 m[9];
@@ -365,7 +365,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     m[8] = c;
     MulM(m, &b->vel, &b->vel);
     PSVECNormalize((const Vec*)&b->vel, (Vec*)&b->vel);
-    f32 spd = LerpT( Clamp01(Unlerp(d2, 0.0f, Sq(b->desc.radius))),b->desc.speedMin, b->desc.speedMax);
+    f32 spd = LerpT( Clamp01(InvLerp(0.0f, Sq(b->desc.radius), d2)),b->desc.speedMin, b->desc.speedMax);
     b->vel.x *= spd;
     b->vel.y *= spd;
     b->vel.z *= spd;

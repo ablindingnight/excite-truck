@@ -129,7 +129,7 @@ extern "C" void fn_8017A008(u8* dst, const u8* src, int n) {
 
 
 static inline f32 Deq(u16 u) {
-    f32 t = MIN(1.0f, Unlerp(u, 0.0f, 65535.0f));
+    f32 t = MIN(1.0f, InvLerp(0.0f, 65535.0f, u));
     t = MAX(t, 0.0f);
     return Lerp(-6.2831855f, 6.2831855f, t);
 }

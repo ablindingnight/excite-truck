@@ -513,7 +513,7 @@ inline void LapTitleOverlay::Update(int player, int unused) {
             } else if (elapsed < keys[3]) {
                 seg = 2;
             }
-            t = Lerp(0.0f, 1.0f, Clamp01(Unlerp(elapsed, keys[seg], keys[seg + 1])));
+            t = Lerp(0.0f, 1.0f, Clamp01(InvLerp(keys[seg], keys[seg + 1], elapsed)));
             SetInputMask(0xFFFFFFFF);
             ValidateAndFormatTextElement(left[seg], left[seg + 1], "%s", t, leftText);
             ValidateAndFormatTextElement(right[seg], right[seg + 1], "%s", t, rightText);

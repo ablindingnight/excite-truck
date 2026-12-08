@@ -126,7 +126,7 @@ extern const f32 kReplayXSpan;
 }  // namespace
 
 static inline f32 ReplayFraction(const u16& v) {
-    f32 f = RP_MIN(kUnitMax, Unlerp(v, 0.0f, 65535.0f));
+    f32 f = RP_MIN(kUnitMax, InvLerp(0.0f, 65535.0f, v));
     f = (f > 0.0f) ? f : 0.0f;
     return f;
 }

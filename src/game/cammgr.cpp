@@ -436,7 +436,7 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
     if (near) {
         f32 a = InvLerp(lbl_8055C4D0, lbl_8055C4D4, near->f25CC);
         f32 ka = LerpT(ClampF(a), 0.0f, 1.0f);
-        f32 b = Unlerp(best, lbl_8055F49C, 0.0f);
+        f32 b = InvLerp(lbl_8055F49C, 0.0f, best);
         f32 k = ka * LerpT(ClampF(b), 0.0f, 1.0f);
         f32 move = lbl_8055C4D8 * k;
         f32 turn = lbl_8055C4DC * k;
@@ -495,7 +495,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     if (near) {
         f32 a = InvLerp(lbl_8055C4D0, lbl_8055C4D4, near->f25CC);
         f32 ka = LerpT(ClampF(a), 0.0f, 1.0f);
-        f32 b = Unlerp(best, lbl_8055F49C, 0.0f);
+        f32 b = InvLerp(lbl_8055F49C, 0.0f, best);
         f32 k = ka * LerpT(ClampF(b), 0.0f, 1.0f);
         f32 move = lbl_8055C4D8 * k;
         f32 turn = lbl_8055C4DC * k;

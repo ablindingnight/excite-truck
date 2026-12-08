@@ -678,7 +678,7 @@ static inline void DrawTreeType(int i) {
         for (j = 0; j < frames->n; j++) {
             c = &frames->data[j];
             f32 one = 1.0f;
-            f32 k = Unlerp(c->fade, 0.375f, 0.475f);
+            f32 k = InvLerp(0.375f, 0.475f, c->fade);
             k = (one < k) ? one : k;
             k = (k > 0.0f) ? k : 0.0f;
             f32 a = Lerp(0.0f, 1.0f, k);
@@ -709,7 +709,7 @@ static inline void DrawTreeType(int i) {
                 c2 = &near->data[j2];
                 if (Live(c2)) {
                     f32 one = 1.0f;
-                    f32 k = Unlerp(c2->fade, 0.525f, 0.625f);
+                    f32 k = InvLerp(0.525f, 0.625f, c2->fade);
                     k = (one < k) ? one : k;
                     k = (k > 0.0f) ? k : 0.0f;
                     f32 a = Lerp(1.0f, 0.0f, k);

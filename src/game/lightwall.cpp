@@ -175,7 +175,7 @@ void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fad
         TAddSTo(&seg.a, &dir, len / 2);
         TAddSTo(&seg.b, &dir, -len / 2);
     }
-    f32 m = MaxF(MinF(1.0f, Unlerp(fade, 0.0f, 0.5f)), 0.0f);
+    f32 m = MaxF(MinF(1.0f, InvLerp(0.0f, 0.5f, fade)), 0.0f);
     int alpha = (int)Lerp(0.0f, 200.0f, m);
     u32 c = (alpha << 24) | 0xFFFFFFF;
     f32 fu0 = u0 / 256.0f;

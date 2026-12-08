@@ -282,7 +282,7 @@ f32 fn_802BEFB4(void) {
 // Maps x from [x0, x1] onto [y0, y1], clamped to the segment.
 /* Helper name unproven */
 static inline f32 MapClamped_hm(f32 x0, f32 x1, f32 y0, f32 y1, f32 x) {
-    f32 u = MaxF(MinF(1.0f, Unlerp(x, x0, x1)), 0.0f);
+    f32 u = MaxF(MinF(1.0f, InvLerp(x0, x1, x)), 0.0f);
     return y0 + u * (y1 - y0);
 }
 f32 fn_802BF02C(f32 x) {

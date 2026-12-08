@@ -1291,7 +1291,7 @@ void fn_80194C4C(AIDriver* d, AITarget* out, f32 t) {
     f32 speed = fn_80134C1C();
     if (GetPhysicsFlags() & 0x400) {
         f32 now = gPhysicsTime;
-        f32 k = Clamp01(Unlerp(now - fn_801B3064(), 0.0f, 7.0f));
+        f32 k = Clamp01(InvLerp(0.0f, 7.0f, now - fn_801B3064()));
         speed = Lerp(0.0f, speed, k);
     }
     if (g->grid.ahead == 0) {
@@ -2617,7 +2617,7 @@ static inline int SignDiffers(f32 a, f32 b) { return SignBit(a) != SignBit(b); }
 static inline void FollowingLineValue(AIDriver* d, f32 gap, f32 dir, f32 cur, f32& result) {
     f32 to = d->tail.side - gap * dir;
     f32 from = d->now.lateral;
-    f32 t = Clamp01(Unlerp(cur, 0.0f, d->tail.time));
+    f32 t = Clamp01(InvLerp(0.0f, d->tail.time, cur));
     result = from + t * (to - from);
 }
 
