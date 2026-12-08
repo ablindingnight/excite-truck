@@ -26,15 +26,15 @@ the original author.
 
 ### Progress
 
-Exact matches only (objdiff `report.json`), as of 2026-12-02:
+Exact matches only (objdiff `report.json`), as of 2026-12-07:
 
 | | Exactly matched code | Functions |
 | :--- | :--- | :--- |
-| **Whole game** | 99.55% (3,036,516 / 3,050,236 bytes) | 13,779 / 13,780 (99.99%) |
-| Excite Truck's own code | 99.3% (2,031,512 / 2,045,232 bytes) | 10,144 / 10,145 |
+| **Whole game** | 100% (3,050,236 / 3,050,236 bytes) | 13,780 / 13,780 (100%) |
+| Excite Truck's own code | **100%** (2,045,232 / 2,045,232 bytes) | 10,145 / 10,145 |
 | Nintendo SDK libraries | **100%** (1,005,004 / 1,005,004 bytes) | 3,635 / 3,635 |
 
-One function is left: `fn_801BA088`, a large floating-point routine (about 13.7 KB of code), currently 99.07% similar (3,278 of its 3,430 instructions already identical) and free of matching aids, with its 3430-instruction count, stack frame, spill set and every stack offset matching retail (only register choices and order remain). The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 99.95871%; 756 of 763 units are fully matched.
+Every function matches. The last one, `fn_801BA088` (the car's rigid-body and suspension step, a 13.7 KB floating-point routine), compiles to retail's exact bytes as of 2026-12-07, and its unit is linked from source. The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 99.95871%; 757 of 763 units are fully matched (the rest are 6 auto-generated data units).
 
 Names: about 1,460 fully matched game functions that only had address names (`fn_XXXXXXXX`) now have descriptive names
 (proposed by a local model from each function's code, comments and callers, reviewed, confidence 4-5 of 5). Names are
@@ -57,12 +57,12 @@ labels only: code and the built game are byte-identical. The old-to-new map is k
 
 ### Goals
 
-- A 100% matching decompilation: every function compiles back to the original bytes.
+- A 100% matching decompilation: every function compiles back to the original bytes (reached 2026-12-07).
 - Code that reads like the original source: real structures and names, natural control flow, and no matching
   "tricks" (no register pinning, no `volatile` or fake temporaries added only to steer the compiler). `volatile`
   is used only where the data really is shared with callbacks or interrupts. Compiler `#pragma`s such as
   `dont_inline` or `opt_loop_invariants` are ordinary source controls and are not counted as tricks.
-- That goal is not reached yet. The scanner reports **16 game entries** on 2026-12-02: 14 retained entries and 2 OPEN tags (the 12 NoCaption sites, two collision-sound lifecycle sites, panelvol constructor, Pickup angle holder and chalpath path-record assignment and Cardmg linked-point position and the engine falloff-ramp update and G10 snapshot publication and the carbody comparison flag got natural forms). Two additional untagged OPEN name/form records are documented separately, making four existing open records in all (skagbag's At accessor and Dot2 helper were reclassified as natural helpers with unproven names, 2026-12-02) (the heightfield local reference now uses a real cell-size query). This is a scanner count, not a complete census: it counts the header's BuildMode example while missing aidriver's enum selector. See [docs/matching_aids.md](docs/matching_aids.md) for the exact scope, site list and naming debt. The SDK/MSL libraries retain 1 further linker-strip stand-in; 49 tagged sites now have ordinary reference-cross-checked definitions that the linker strips normally. Eight sites rated ordinary source carry a `// NOTE (form unproven, verdict: legitimate source)` comment; the 13 linker-stripped pool-string reconstructions and six novtable sites are rated legitimate under recorded user decisions.
+- That second goal is not reached yet. The scanner reports **16 game entries** on 2026-12-02: 14 retained entries and 2 OPEN tags (the 12 NoCaption sites, two collision-sound lifecycle sites, panelvol constructor, Pickup angle holder and chalpath path-record assignment and Cardmg linked-point position and the engine falloff-ramp update and G10 snapshot publication and the carbody comparison flag got natural forms). Two additional untagged OPEN name/form records are documented separately, making four existing open records in all (skagbag's At accessor and Dot2 helper were reclassified as natural helpers with unproven names, 2026-12-02) (the heightfield local reference now uses a real cell-size query). This is a scanner count, not a complete census: it counts the header's BuildMode example while missing aidriver's enum selector. See [docs/matching_aids.md](docs/matching_aids.md) for the exact scope, site list and naming debt. The SDK/MSL libraries retain 1 further linker-strip stand-in; 49 tagged sites now have ordinary reference-cross-checked definitions that the linker strips normally. Eight sites rated ordinary source carry a `// NOTE (form unproven, verdict: legitimate source)` comment; the 13 linker-stripped pool-string reconstructions and six novtable sites are rated legitimate under recorded user decisions.
 - Logic bugs found while matching are fixed rather than worked around: a function only counts once it does
   what the original does.
 
