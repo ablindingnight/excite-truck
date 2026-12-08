@@ -733,12 +733,9 @@ PickupCounts fn_801683F4(int player) {
             lo.x = LoEdge(x, w);
             lo.y = LoEdge(l[2], dims->half.z);
             hi.x = HiEdge(l[0], dims->half.x);
-            const f32 edgeLen = dims->half.z;
-            f32 upper = MAX(l[2], 0.0f);
-            const f32 pad = 1.1f * edgeLen;
+            hi.y = HiEdge(l[2], dims->half.z);
             const f32 len = dims->half.z;
             const f32 wid = dims->half.x;
-            hi.y = upper + pad;
             const f32 lengthSquared = len * len;
             const f32 widthSquared = wid * wid;
             const f32 radiusSquared = widthSquared + lengthSquared;
@@ -749,7 +746,6 @@ PickupCounts fn_801683F4(int player) {
             if (g->done) {
                 done++;
             } else if (g->enabled) {
-                int j;
                 if (g->hasBound) {
                     V2 d;
                     d.y = pos.y - g->c.y;
@@ -759,8 +755,7 @@ PickupCounts fn_801683F4(int player) {
                     }
                 }
                 {
-                    int j;
-                    for (j = 0; j < g->count; j++) {
+                    for (int j = 0; j < g->count; j++) {
                         if (lbl_8055E354->objs.data[lbl_8055E354->groups.data[i].first + j].Live()) {
                             Pickup* p = &lbl_8055E354->objs.data[lbl_8055E354->groups.data[i].first + j];
                             f32 l[3];
