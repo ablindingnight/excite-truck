@@ -13,10 +13,6 @@
 #include "game/carbody.h"
 #include "game/math_types.h"
 
-struct BinMeasure {
-    f32 value;
-};
-
 extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
@@ -31,7 +27,7 @@ void fn_80265DCC(void* base, int num, int size, int (*cmp)(const void*, const vo
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-#define CLAMP01(x) ((x) = MIN(kFullFraction.value, (x)), (x) = MAX((x), 0.0f))
+#define CLAMP01(x) ((x) = MIN(kFullFraction, (x)), (x) = MAX((x), 0.0f))
 #define LERP(a, b, t) ((a) + (t) * ((b) - (a)))
 
 struct Pt {
@@ -145,11 +141,6 @@ UnkStaticFFFF lbl_8055E298;
 DynArray<Obst>* lbl_8055E29C;   // all obstacles, by segment
 DynArray<Obst*>* lbl_8055E2A0;  // per segment: the first obstacle at or after it
 
-extern const BinMeasure kWidth;
-extern const f32 kBin;
-extern const BinMeasure kGap;
-extern const f32 lbl_8055E2A4 = kWidth.value * kBin;  // bin width (const: its reads are loop-invariant, fn_8015F848)
-s32 lbl_8055E2A8 = (s32)(64.0f * (kGap.value / kWidth.value)) + 1;  // bins a car needs
 
 static inline const char* Plural(int n) { return n == 1 ? "" : "s"; }
 
@@ -379,7 +370,7 @@ void fn_8015F670(SolGroup** groups, int n) {
 }
 
 extern const f32 kBinQuarter = 0.25f;
-extern const BinMeasure kFullFraction = {1.0f};
+const f32 kFullFraction = 1;
 
 // The lateral bin (-n/2..n/2) that the car's velocity points at.
 int fn_8015F7A0(int n, const Vec3* vel, const Vec3* right) {
@@ -393,10 +384,12 @@ int fn_8015F7A0(int n, const Vec3* vel, const Vec3* right) {
 }  // extern "C"
 
 
-// The record fields keep the runtime floating-point loads while placing the bin constants here.
-extern const BinMeasure kWidth = {18.0f};  // the lane width the bins cover
+const f32 kWidth = 18;  // the lane width the bins cover; a whole number, so MWCC computes the next two at startup
+extern const f32 kBin;
+const f32 lbl_8055E2A4 = kWidth * kBin;  // bin width
+const f32 kGap = 3.2889998f;  // the gap a car fits through
+s32 lbl_8055E2A8 = (s32)(64.0f * (kGap / kWidth)) + 1;  // bins a car needs
 extern const f32 kBin = 0.015625f;
-extern const BinMeasure kGap = {3.2889998f};  // the gap a car fits through
 
 
 struct ObstBin {
@@ -417,7 +410,7 @@ int fn_8015F848(ObstBin* bins, f32 range) {
         if (d < range) {
             if (last > 0) {
                 f32 half = range / 2.0f;
-                if ((f32)__fabs(bins[last].dist - d) < half && lbl_8055E2A4 * (f32)(i - last) < kGap.value) {
+                if ((f32)__fabs(bins[last].dist - d) < half && lbl_8055E2A4 * (f32)(i - last) < kGap) {
                     ObstBin* a = &bins[last];
                     ObstBin* b = &bins[i];
                     for (; last <= i; last++) {
@@ -508,7 +501,7 @@ struct View {
         fwd.x = f.basis[2].x;
         fwd.y = f.basis[2].z;
         len = sqrt(fwd.x * fwd.x + fwd.y * fwd.y);
-        inv = kFullFraction.value / MAX(0.01f, len);
+        inv = kFullFraction / MAX(0.01f, len);
         fwd.x *= inv;
         fwd.y *= inv;
         at.x = f.origin.x;
@@ -552,9 +545,9 @@ static inline f32 BinLerpA(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 // PROVISIONAL: original circle-bin helper API/input and output ownership is unproven.
 static inline void FinishCircleBins(f32 lowerFraction, f32 expandedRight, int& lo, int& hi) {
     lo = BinLerpA(0.0f, 64.0f, lowerFraction);
-    f32 upperFraction = MIN(kFullFraction.value,
-                            (expandedRight - -kWidth.value / 2.0f) /
-                            (kWidth.value / 2.0f - -kWidth.value / 2.0f));
+    f32 upperFraction = MIN(kFullFraction,
+                            (expandedRight - -kWidth / 2.0f) /
+                            (kWidth / 2.0f - -kWidth / 2.0f));
     upperFraction = MAX(upperFraction, 0.0f);
     hi = BinLerpA(0.0f, 64.0f, upperFraction);
 }
@@ -565,26 +558,26 @@ struct Bins {
         f32 d = Ahead(v, p, &v->at) - o->rad;
         if (d > 0.0f && d < range) {
             f32 s = Side(v, p, &v->at);
-            if (s + o->rad > -kWidth.value / 2.0f && s - o->rad < kWidth.value / 2.0f) {
+            if (s + o->rad > -kWidth / 2.0f && s - o->rad < kWidth / 2.0f) {
                 int lo;
                 int hi;
                 int k;
                 switch (o->type) {
                 case 0: {
-                    f32 t = (s - o->rad - -kWidth.value / 2.0f) / (kWidth.value / 2.0f - -kWidth.value / 2.0f);
+                    f32 t = (s - o->rad - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     CLAMP01(t);
                     FinishCircleBins(t, lbl_8055E2A4 + (s + o->rad), lo, hi);
                     break;
                 }
                 case 2: {
-                    f32 t = (s + lbl_8055E2A4 - -kWidth.value / 2.0f) / (kWidth.value / 2.0f - -kWidth.value / 2.0f);
+                    f32 t = (s + lbl_8055E2A4 - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     lo = 0;
                     CLAMP01(t);
                     hi = BinLerpA(0.0f, 64.0f, t);
                     break;
                 }
                 case 1: {
-                    f32 t = (s - -kWidth.value / 2.0f) / (kWidth.value / 2.0f - -kWidth.value / 2.0f);
+                    f32 t = (s - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     CLAMP01(t);
                     hi = 64;
                     lo = BinLerpA(0.0f, 64.0f, t);
@@ -685,11 +678,11 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
                 int r = fn_8015FA44(bins.bins, c, range);
                 int l = fn_8015FAB8(bins.bins, c, range);
                 if (r >= 0 && (l < 0 || Abs(r - c) < Abs(l - c))) {
-                    target.Set(1.875f + (lbl_8055E2A4 * (f32)r - kWidth.value / 2.0f), bins.bins[r - 1].dist);
+                    target.Set(1.875f + (lbl_8055E2A4 * (f32)r - kWidth / 2.0f), bins.bins[r - 1].dist);
                     dir.Set(1.875f, 0.0f);
                     found = 1;
                 } else if (l >= 0 && (r < 0 || Abs(r - c) > Abs(l - c))) {
-                    target.Set(lbl_8055E2A4 * (f32)l - kWidth.value / 2.0f - 1.875f, bins.bins[l + 1].dist);
+                    target.Set(lbl_8055E2A4 * (f32)l - kWidth / 2.0f - 1.875f, bins.bins[l + 1].dist);
                     dir.Set(-1.875f, 0.0f);
                     found = 1;
                 }
@@ -699,14 +692,14 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
                 int k;
                 for (k = 1; k < n; k++) {
                     if (bins.bins[c + k].dist < range) {
-                        target.Set(lbl_8055E2A4 * (f32)(c + k - 1) - kWidth.value / 2.0f - 1.875f,
+                        target.Set(lbl_8055E2A4 * (f32)(c + k - 1) - kWidth / 2.0f - 1.875f,
                                    bins.bins[c + k].dist);
                         dir.Set(-1.875f, 0.0f);
                         found = 1;
                         break;
                     }
                     if (bins.bins[c - k].dist < range) {
-                        target.Set(1.875f + (lbl_8055E2A4 * (f32)(c - k + 1) - kWidth.value / 2.0f),
+                        target.Set(1.875f + (lbl_8055E2A4 * (f32)(c - k + 1) - kWidth / 2.0f),
                                    bins.bins[c - k].dist);
                         dir.Set(1.875f, 0.0f);
                         found = 1;
