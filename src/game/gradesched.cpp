@@ -34,16 +34,14 @@ static inline int HasNode(ValueNode* n, const char* name) { return n->FindChild(
 extern "C" {
 
 void LoadGradeScheduleScores(ValueNode* t) {
-    int i;
     lbl_8055E2BC = new ("gradeschedule") Grades(t);
-    for (i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
         lbl_8042FD60.score[i] = t->GetInt(GetGradeDisplayName(i), -1);
     }
 }
 
 void fn_801607BC(void) {
-    int i;
-    for (i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
         lbl_8042FD60.score[i] = lbl_802F9490.score[i];
     }
 }
@@ -61,15 +59,12 @@ void ResetScoreTable(void) {
 void LoadGradeSchedule(void) {
     int ok;
     const char* file;
-    const char* key;
-    ValueNode* ev;
-    const char* name;
     ResetScoreTable();
     file = "grades.val";
     ok = 0;
-    key = "grades";
-    ev = GetEvent(fn_801769CC()->event)->node;
-    name = fn_80204EA0("grade_table");
+    const char* key = "grades";
+    ValueNode* ev = GetEvent(fn_801769CC()->event)->node;
+    const char* name = fn_80204EA0("grade_table");
     if (HasNode(ev, name)) {
         LoadGradeScheduleScores(ev->FindChild(name));
         ok = 1;
@@ -101,11 +96,10 @@ int GetGradeScoreThreshold(int grade) {
 }
 
 int FindGradeForScore(int score) {
-    int i;
     if (lbl_8055E2BC) {
         return lbl_8055E2BC->Find(score);
     }
-    for (i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
         if (lbl_8042FD60.score[i] >= 0 && score >= lbl_8042FD60.score[i]) {
             return i;
         }
