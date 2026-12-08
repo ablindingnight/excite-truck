@@ -341,8 +341,8 @@ void fn_80264A5C(f32 x,f32 y);
 
 
 const char* gCreditsMovie="credits.bik";
-extern const CreditTextDescFields gCreditsFire={"cred_fire.art",1.0471975803375244f,2.094395160675049f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.30000001192092896f,0.5f,0.009999999776482582f,1.5f,0.800000011920929f};
-CreditTextDescFields gCreditsSmoke={"cred_smoke.art",1.346396803855896f,1.7951958179473877f,30.0f,40.0f,-50.0f,0.0f,-0.5235987901687622f,0.5235987901687622f,1024,0.4000000059604645f,1.5f,0.30000001192092896f,0.5f,1.0f};
+extern const CreditTextDescFields gCreditsFire={"cred_fire.art",3.1415927f/3.0f,2.0f*3.1415927f/3.0f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.3f,0.5f,0.01f,1.5f,0.8f};
+CreditTextDescFields gCreditsSmoke={"cred_smoke.art",3.0f*3.1415927f/7.0f,4.0f*3.1415927f/7.0f,30.0f,40.0f,-50.0f,0.0f,-3.1415927f/6.0f,3.1415927f/6.0f,1024,0.4f,1.5f,0.3f,0.5f,1.0f};
 f32 lbl_8055C454=1.5f;
 }
 

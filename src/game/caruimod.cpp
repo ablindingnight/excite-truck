@@ -12,6 +12,7 @@
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "macros.h"
+#include "game/units.h"
 #include <revolution/MTX.h>
 #include "game/strcopy.h"
 /* Helper unproven: retail creates 2250.0f (the far clip passed in CarUIScreen::Draw) as the FIRST .sdata2 entry, so an
@@ -1237,7 +1238,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                             GetMinWorldSlot(i, &p);
                         } else {
                             InitializeCarSlotView(&p, bg, model);
-                            Scale(&p.shadow, &p.frame.b.v[2], -13.333333f);
+                            Scale(&p.shadow, &p.frame.b.v[2], -Mph(30.0f));
                         }
                         off = p.shadow;
                     }
@@ -1401,7 +1402,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     v[0].s = 0.0f;
     v[0].t = 0.0f;
     v[0].color = 0x20FFFFFF;
-    f32 step = 0.041887902f;
+    f32 step = 6.2831855f / 150.0f;
     int i;
     for (i = 0; i < 150; i++) {
         f32 fi = i;

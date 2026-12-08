@@ -2,6 +2,7 @@
 // static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 #include "game/common.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/collshape.h"
 #include "game/rvec.h"
@@ -507,8 +508,8 @@ void Obstacle::Init(BodyDesc* d) {
         ValVec3 v = start;
         AddCornerV((u8*)this, v, spring);
         f32 m[9];
-        cs = cos(1.5707963705062866);
-        f32 sn = sin(1.5707963705062866);
+        cs = cos(1.5707964f);
+        f32 sn = sin(1.5707964f);
         m[0] = cs;
         m[1] = 0.0f;
         m[2] = -sn;
@@ -931,7 +932,7 @@ public:
 void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_) {
     if (force >= 100 && !asleep) {
         f32 r = mass;
-        f32 k = 1.7777778f * r;
+        f32 k = Mph(4.0f) * r;
         f32 k2 = k * k;
         if (PSVECDotProduct((const Vec*)(((const f32*)v_)), (const Vec*)(((const f32*)v_))) > k2) {
             HitVisit h(((const f32*)v_), ((const f32*)at_), force, ((u8*)extra_));

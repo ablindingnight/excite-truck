@@ -233,7 +233,7 @@ void InitTrackMapCircle(void) {
     a = 0.0f;
     int i;
     z = a;
-    step = 0.31415927f;
+    step = 6.2831855f / 20.0f;
     for (i = 0; i < 20; i++) {
         lbl_803582C0[i].x = cos(a);
         lbl_803582C0[i].y = sin(a);

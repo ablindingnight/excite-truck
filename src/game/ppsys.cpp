@@ -3,6 +3,7 @@
 // free flag) are joined by distance sticks and pinned to moving frames by anchors; a step integrates,
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
 #include "game/vpos.h"
@@ -528,7 +529,7 @@ void StepPSysAndGetPoints(PSys* s, RVec3* out, s32* n, const RVec3& org, const R
     s->org = org;
     s->up = up;
     RVec3 a;
-    TScale(&a, &f, 0.0110011f);
+    TScale(&a, &f, 1.0f / Lb(200.0f));
     ApplyAcceleration(s, &a);
     StepPSys(s);
     s32 k = PSysCount(s);
@@ -543,7 +544,7 @@ void StepPSysWithForce(PSys* s, const RVec3& org, const RVec3& up, const RVec3& 
     s->org = org;
     s->up = up;
     RVec3 a;
-    TScale(&a, &f, 0.0110011f);
+    TScale(&a, &f, 1.0f / Lb(200.0f));
     ApplyAcceleration(s, &a);
     StepPSys(s);
 }

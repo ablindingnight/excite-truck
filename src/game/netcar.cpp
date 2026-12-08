@@ -5,6 +5,7 @@
 // from the allocation tag.
 #include "game/common.h"
 #include "game/proxer.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/collvol.h"
 #include "game/rigid.h"
@@ -456,7 +457,7 @@ void NetCar::Predict(void) {
     avel.x = avel.x * (1.0f - b.k);
     avel.y = avel.y * (1.0f - b.k);
     avel.z = avel.z * (1.0f - b.k);
-    if (PSVECDotProduct((const Vec*)&vel, (const Vec*)&vel) > 4444.4443f) {
+    if (PSVECDotProduct((const Vec*)&vel, (const Vec*)&vel) > Mph(150.0f) * Mph(150.0f)) {
         vel.x = 0.0f;
         vel.y = 1.0f;
         vel.z = 0.0f;

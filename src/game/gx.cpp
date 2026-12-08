@@ -1515,7 +1515,7 @@ void UpdateDirtyFlag(void) {
         return;
     }
     gGxViewSetup.dirty = 0;
-    f32 k = lbl_8055FE24 ? 1.0f : 0.93333334f;
+    f32 k = lbl_8055FE24 ? 1.0f : 448.0f / 480.0f;
     SetZoomProjection(k);
 }
 
@@ -2238,7 +2238,7 @@ int UpdateVisTest(VisTest* t, const V3* p) {
         t->hit = 0;
     }
     t->vis = Lerp(t->vis, target, t->rate);
-    return t->vis >= 0.007843138f;
+    return t->vis >= 2.0f / 255.0f;
 }
 
 void fn_802D3BB0(void*) {}

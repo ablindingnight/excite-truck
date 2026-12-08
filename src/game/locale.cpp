@@ -114,12 +114,12 @@ UnitSystem lbl_8032B0C8 = {
 };
 
 UnitSystem lbl_8032B14C = {
-    {"Feet", "'", 3.2786884f, 2},
-    {"Miles", "mi", 0.000625f, 1},
+    {"Feet", "'", 1.0f / 0.305f, 2},
+    {"Miles", "mi", 1.0f / 1600.0f, 1},
     {"MPH", "MPH", 2.25f, 0},
     {"Gallons", "gal", 0.264f, 2},
-    {"Cubic Inches", "ci", 0.0610237494f, 2},
-    {"Pounds", "lbs", 2.20022f, 2},
+    {"Cubic Inches", "ci", 1.0f / (2.54f * 2.54f * 2.54f), 2},
+    {"Pounds", "lbs", 1.0f / 0.4545f, 2},
     {"UI_UNITS", "uiW", 0.0f, 0},
     false,
 };

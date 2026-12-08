@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/wheelsetup.h"
 #include "game/rvec.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/vec3_init.h"
 #include "game/vpos.h"
@@ -223,11 +224,11 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* s) {
     m->mass = mass;
     m->invMass = inv;
     f32 k5 = 0.189215347f;
-    x->row[4] = MVec4(0.0440043993f, 0.0440043993f, 0.0440043993f, 0.0440043993f);
+    x->row[4] = MVec4(1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f));
     x->row[5] = MVec4(k5, k5, k5, k5);
     for (i = 0; i < 4; i++) {
-        x->row[i] = MVec4(30.0f * 0.0254f * ((i & 1) ? MassListOne() : MassListMinusOne()), -0.127f - ((i & 1) ? MassListZero() : MassListZero()),
-                          54.0f * 0.0254f * ((i & 2) ? MassListMinusOne() : MassListOne()));
+        x->row[i] = MVec4(In(30.0f) * ((i & 1) ? MassListOne() : MassListMinusOne()), -In(5.0f) - ((i & 1) ? MassListZero() : MassListZero()),
+                          In(54.0f) * ((i & 2) ? MassListMinusOne() : MassListOne()));
     }
     f32 lock = sin(s->wheelLock);
     x->row[18] = MVec4(lock, lock, MassListZero(), MassListZero());
@@ -244,9 +245,9 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* s) {
         f32 g = 0.9f * s->grip;
         f32 lf = s->loadFactor;
         f32 sl = 0.25f * s->slip;
-        f32 x0 = 3559.99976f * lf;
+        f32 x0 = Lbf(800.0f) * lf;
         f32 a0 = 1.46f * g;
-        f32 x1 = 8900.0f * lf;
+        f32 x1 = Lbf(2000.0f) * lf;
         f32 a1 = 1.25f * g;
         f32 ka = (a1 - a0) / (x1 - x0);
         f32 c0 = a0 - ka * x0;

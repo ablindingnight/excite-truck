@@ -528,9 +528,9 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
     int effect=alternate?(int)s->field3C_1:(int)s->field3C_0;
     u32 cycleColor=0xFFFFFFFF;
     if((u32)(effect-5)<=1) {
-        f32 phase=(f32)fmod((double)(6.2831854820251465f*CalculateTimeDelta()),9.42477798461914);
+        f32 phase=(f32)fmod((double)(6.2831855f*CalculateTimeDelta()),3.0f * 3.1415927f);
         f32 t=1.0f;
-        if(phase<3.1415927410125732f) t=1.0f-(f32)sin((double)phase);
+        if(phase<3.1415927f) t=1.0f-(f32)sin((double)phase);
         if(alternate)cycleColor=BlendStyleARGB(s->colors0C[3],s->colors0C[1],t);
         else cycleColor=BlendStyleARGB(s->colors0C[2],s->colors0C[0],t);
     }

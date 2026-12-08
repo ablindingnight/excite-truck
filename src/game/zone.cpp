@@ -976,7 +976,7 @@ int CheckGateProximity(const Gate* g, const Watcher* w, f32* out) {
     d.z = mid.z - w->pos.z;
     f32 dist2 = PSVECDotProduct(&d, &d);
     int r = 0;
-    if (dist2 < 275625.0f) {
+    if (dist2 < 525.0f * 525.0f) {
         r = PSVECDotProduct(&d, &w->dir) > -0.1f;
         if (!r) {
             d.x = g->b.x - w->pos.x;
@@ -1769,7 +1769,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
         const f32 alpha = f * 255.0f;
         const f32 remaining = 1.0f - f;
         DrawOverlayArc(320.0f, 160.0f, 50.0f, 0.0f, ((int)alpha << 24) | 0xFFFFFF, lbl_80561568 * remaining,
-                    1.5707964f, 0.06283186f, tex[2], 0.0f, 0.0f, 1.0f, 1.0f);
+                    1.5707964f, 6.2831855f / 100.0f, tex[2], 0.0f, 0.0f, 1.0f, 1.0f);
     }
 }
 

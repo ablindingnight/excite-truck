@@ -167,7 +167,7 @@ void InitSFLine(void) {
         n = (int)(len / sz) | 1;
         f32 width = sz * n;
         lbl_8055F840 = CreateRenderFlare(n * 12 / 2);
-        lbl_8055F848 = log2(0.33333334f);
+        lbl_8055F848 = log2(1.0f / 3.0f);
         GetStartLine(&lbl_8055F850, &lbl_8055F858);
         lbl_8055F860 = lbl_8055F858;
         f32 t = lbl_8055F860.x;

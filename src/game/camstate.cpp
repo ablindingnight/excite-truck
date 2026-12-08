@@ -103,7 +103,7 @@ void CalculateCameraPoseFromCar(u8* p) {
     c->pose.origin.y = c->pose.origin.y + w.y;
     c->pose.origin.z = c->pose.origin.z + w.z;
     int flags = 0;
-    static f32 cosLimit = (f32)cos(0.5235987901687622);
+    static f32 cosLimit = (f32)cos(DegToRad(30.0f));
     if (!GetGroundAtXZ(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.origin.x, c->carFrame.origin.z)) {
         n.x = c->carFrame.basis[1].x;
         n.y = c->carFrame.basis[1].y;
@@ -323,7 +323,7 @@ void AdjustCameraForGround(u8* p, const CVec3* move) {
     c->pose.origin.y = c->pose.origin.y + w.y;
     c->pose.origin.z = c->pose.origin.z + w.z;
     int flags = 0;
-    static f32 cosLimit = (f32)cos(0.5235987901687622);
+    static f32 cosLimit = (f32)cos(DegToRad(30.0f));
     if (!GetGroundAtXZ(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.origin.x, c->carFrame.origin.z)) {
         n.x = c->carFrame.basis[1].x;
         n.y = c->carFrame.basis[1].y;
@@ -546,7 +546,7 @@ f32 lbl_8055F588;         // last ground height
 
 void OrbitCameraAroundCar(u8* p, f32 radius, f32 height, f32 speed) {
     CamRec* cr = (CamRec*)p;
-    cr->f15C = fmod(speed * gPhysicsTime, 6.2831854820251465);
+    cr->f15C = fmod(speed * gPhysicsTime, 6.2831855f);
     f32 s = radius * (f32)sin(cr->f15C);
     f32 c = radius * (f32)cos(cr->f15C);
     CsVec pos;

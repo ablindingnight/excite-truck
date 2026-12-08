@@ -576,9 +576,9 @@ void RigidBody::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     accel.x = vb.x - va.x;
     accel.y = vb.y - va.y;
     accel.z = vb.z - va.z;
-    accel.x *= 9.98999882f;
-    accel.y *= 9.98999882f;
-    accel.z *= 9.98999882f;
+    accel.x *= 1.0f / (6.0f * 0.016683351f);
+    accel.y *= 1.0f / (6.0f * 0.016683351f);
+    accel.z *= 1.0f / (6.0f * 0.016683351f);
     *nb = 0x20;
     *na = 0x20;
 }

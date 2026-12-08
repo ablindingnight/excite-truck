@@ -857,7 +857,7 @@ void PartSys::Integrate(V3* out, const Particle* p, f32 age) {
     damp = 1.0f + (a * 0.33f - 1.0f) * (drag * a);
     f32 fall;
     V3 v;
-    fall = 0.5f * age * (1.0f + (1.5f * drag * a) * (a * 0.33f - 0.8888889f));
+    fall = 0.5f * age * (1.0f + (1.5f * drag * a) * (a * 0.33f - 8.0f / 9.0f));
     v.x = p->vel.x * damp;
     v.y = p->vel.y * damp;
     v.z = p->vel.z * damp;

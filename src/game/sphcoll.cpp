@@ -1588,7 +1588,7 @@ int ClosestApproachOfLines(const f32* p0, const f32* d0, const f32* p1, const f3
     w.v[2] = p1[2] - p0[2];
     PSVECCrossProduct((const Vec*)d0, (const Vec*)d1, (Vec*)n.v);
     f32 nn = PSVECDotProduct((const Vec*)n.v, (const Vec*)n.v);
-    if (nn > 0.0000010000001f) {
+    if (nn > 0.001f * 0.001f) {
         m[0][0] = w.v[0];
         m[0][1] = d1[0];
         m[0][2] = n.v[0];
@@ -2479,7 +2479,7 @@ void BoxSphereShape::vf14(void) {
         RVec3 up;
         f32 sub = this->f50 - this->f38 + RadiusOf(this);
         rb->VelAt(&bv, (RVec3*)&this->f34);
-        f32 ph = fmod(this->f34 + Mul(6.2831855f, gPhysicsTime) / 2.0f, 6.2831854820251465);
+        f32 ph = fmod(this->f34 + Mul(6.2831855f, gPhysicsTime) / 2.0f, 6.2831855f);
         f32 s = sin(ph);
         sub += In(1.0f + s);
         if (sub > 0.0f) {

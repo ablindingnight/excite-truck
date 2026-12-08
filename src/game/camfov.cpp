@@ -620,7 +620,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         c->tf.axes.fwd.x = d.x * inv;
         c->tf.axes.fwd.y = d.y * inv;
         c->tf.axes.fwd.z = d.z * inv;
-        f32 t = (PSVECMag((const Vec*)c->vel) - 1.3333334f) / 26.666666f;
+        f32 t = InvLerp(Mph(3.0f), Mph(63.0f), PSVECMag((const Vec*)c->vel));
         t = 1.0f < t ? 1.0f : t;
         t = t > 0.0f ? t : 0.0f;
         f32 s = EaseQuadratic(t, -0.5f);
@@ -739,7 +739,7 @@ void UpdateChaseCameraView(u8* p) {
         c->tf.axes.fwd.x = d.x * inv;
         c->tf.axes.fwd.y = d.y * inv;
         c->tf.axes.fwd.z = d.z * inv;
-        f32 t = (PSVECMag((const Vec*)c->vel) - 1.3333334f) / 26.666666f;
+        f32 t = InvLerp(Mph(3.0f), Mph(63.0f), PSVECMag((const Vec*)c->vel));
         t = 1.0f < t ? 1.0f : t;
         t = t > 0.0f ? t : 0.0f;
         f32 k;

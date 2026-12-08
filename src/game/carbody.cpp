@@ -2456,7 +2456,7 @@ void StepCarBodies(void) {
             f32 s1[4] = {0};
             f32 s0[4] = {0};
             s1[wh] = (a - 6.2831855f) * ((a - 3.1415927f) * (0.09829f * a)) * DegToRad(5.0f);
-            b = fmod(1.5707964f + a, 6.2831854820251465);
+            b = fmod(1.5707964f + a, 6.2831855f);
             s0[wh] = -((b - 6.2831855f) * ((b - 3.1415927f) * (0.09829f * b))) * DegToRad(5.0f);
             x->v130 = CbSolVec4(s1[0], s1[1], s1[2], s1[3]);
             x->v140 = CbSolVec4(s0[0], s0[1], s0[2], s0[3]);
@@ -2504,7 +2504,7 @@ void StepCarBodies(void) {
             f32 loadN = load / (6.2831855f / 60.0f);
             w->loadN = loadN;
             w->spin = w1[j];
-            w1[j] = fmod(6.2831855f + w1[j], 6.2831854820251465);
+            w1[j] = fmod(6.2831855f + w1[j], 6.2831855f);
             w->prevSlip = w->slip;
             w->slip = w2[j];
             w->steer = asin(steer * w4[j] + w3[j]);

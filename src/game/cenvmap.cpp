@@ -259,12 +259,12 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         p.y = 181.01926f;
         Rotate(&p, a);
         AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, -0.20710647f, -1, 0);
-        Rotate(&p, -1.5707963705062866);
+        Rotate(&p, -1.5707964f);
         AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, -0.20710647f, -1, 0);
         p.x *= -1.0f;
         p.y *= -1.0f;
         AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, 1.2071065f, -1, 1);
-        Rotate(&p, 1.5707963705062866);
+        Rotate(&p, 1.5707964f);
         AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, 1.2071065f, -1, 1);
         EndStripDraw();
     }

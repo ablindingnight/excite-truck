@@ -1626,7 +1626,7 @@ void PlayerDriver::vf48(void) {
         turn *= sl;
         f32 coefficient = 0.9f;
         airt = MaxF(c6->wheels[0].slip, 0.0f) + MaxF(c6->wheels[1].slip, 0.0f);
-        str *= MinF(19.68504f * airt, 1.0f);
+        str *= MinF(1.0f / In(2.0f) * airt, 1.0f);
         input->SetRumbleB(str, turn, coefficient);
         input->v58(ga, gb);
         input->v78(1);

@@ -4,6 +4,7 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "types.h"
 #include "game/common.h"
+#include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
 #include "game/gamedb.h"
@@ -662,16 +663,16 @@ extern const float lbl_80563380 = 0.1f;
 extern const float lbl_80563384 = -0.1f;
 extern const float lbl_80563388 = 0.01f;
 extern const float lbl_8056338C = 0.001f;
-extern const float lbl_80563390 = 0.066733405f;
+extern const float lbl_80563390 = 4.0f * 0.016683351f;
 extern const float lbl_80563394 = 0.25f;
-extern const float lbl_80563398 = 17.777779f;
-extern const float lbl_8056339C = 26.666668f;
+extern const float lbl_80563398 = Mph(40.0f);
+extern const float lbl_8056339C = Mph(100.0f) - Mph(40.0f);
 extern const float lbl_805633A0 = 2.75f;
 extern const float lbl_805633A4 = 75.0f;
 extern const float lbl_805633A8 = 1.35f;
 extern const float lbl_805633AC = -0.3f;
 extern const float lbl_805633B0 = 2.2f;
-extern const float lbl_805633B4 = 0.79999995f;
+extern const float lbl_805633B4 = 3.0f - 2.2f;
 extern const float lbl_805633B8 = -0.8f;
 extern const float lbl_805633BC = 0.5f;
 extern const float lbl_805633C0 = -0.5f;
@@ -680,7 +681,7 @@ extern const float lbl_805633C8 = 0.44444445f;
 extern const float lbl_805633CC = 20.0f;
 extern const float lbl_805633D0 = 0.9f;
 extern const float lbl_805633D4 = 85.0f;
-extern const float lbl_805633D8 = 0.45000005f;
+extern const float lbl_805633D8 = 1.45f - 1.0f;
 extern const float lbl_805633DC = 5.0f;
 extern const float lbl_805633E0 = 0.35f;
 extern const float lbl_805633E4 = 0.15f;

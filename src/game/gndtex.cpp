@@ -307,7 +307,7 @@ void SetGroundLayerBlend(int first) {
 }
 
 void SetupTextureMatrices(int prepass) {
-    f32 a[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5009765625f}, {0.0f, 0.0f, -1.0f / 2048, 0.4990234375f}};
+    f32 a[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f + 1.0f / 1024}, {0.0f, 0.0f, -1.0f / 2048, 0.5f - 1.0f / 1024}};
     GXLoadTexMtxImm((const f32 (*)[4])(a), (u32)0x24, (GXMtxType)1);
     f32 b[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 1.0f / 2048, 0.5f}};
     GXLoadTexMtxImm((const f32 (*)[4])(b), (u32)0x27, (GXMtxType)1);
