@@ -440,19 +440,18 @@ void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) 
 
 // Spawns the event's chunks at the object and throws them.
 void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel, f32 mass) {
-    int i = 0;
     SoXform xf(obj->xf.rot);
     SoVec v = *vel;
     Scale(&v, &v, mass / 0.016683351f);
-    if (s->count > 0) {
-    for (; i < s->count; i++) {
+    for (int i = 0; i < s->count; i++) {
         SoChunk* c = &s->chunks[i];
         SoVec at;
         Scale(&at, &c->offset, -1.0f);
         MulVec(&xf.pos, &c->offset, (const SoVec*)&obj->xf.rot);
-        xf.pos.x += obj->xf.pos.x;
-        xf.pos.y += obj->xf.pos.y;
-        xf.pos.z += obj->xf.pos.z;
+        const SoVec& origin = obj->xf.pos;
+        xf.pos.x += origin.x;
+        xf.pos.y += origin.y;
+        xf.pos.z += origin.z;
         const PhobConfig* cfg = c->ownConfig ? &c->config : &s->config;
         int surf = c->ownConfig ? c->config.surf : s->config.surf;
         SpawnPhob* p = fn_801D32E0(s->model, c->mask, &xf, &at, cfg, obj);
@@ -474,7 +473,6 @@ void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel,
             f.z *= r;
             p->Push(&f, &xf.pos, surf, 0);
         }
-    }
     }
 }
 
