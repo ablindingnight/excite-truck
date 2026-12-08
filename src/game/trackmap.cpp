@@ -564,8 +564,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     basis.up.x = 0.0f;
     basis.up.y = 0.0f;
     basis.up.z = 1.0f;
-    Vec3* right = &basis.right;
-    PSVECCrossProduct((const Vec*)&basis.fwd, (const Vec*)&basis.up, (Vec*)right);
+    PSVECCrossProduct((const Vec*)&basis.fwd, (const Vec*)&basis.up, (Vec*)&basis.right);
     if (GetWorldRaceOpts()->flags & 2) {
         basis.right.x *= -1.0f;
         basis.right.y *= -1.0f;
