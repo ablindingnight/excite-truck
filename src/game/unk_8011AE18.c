@@ -148,134 +148,126 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *arg2, f32 *arg3, s32 arg4) {
     rd.a = arg3;
     var_r5 = (u32 *)arg4;
     var_r28 = 0;
-    goto init_test;
-init_body:
-    var_f29 = *rd.a;
-    rd.a++;
-    var_r5++;
-    var_r28++;
-    var_f28 = -var_f29;
-init_test:
-    var_r0 = (u32)*var_r5 << 1;
-    if (var_r0 < 2U) goto init_body;
+    while (*var_r5 * 2 < 2) {
+        var_f29 = *rd.a;
+        rd.a++;
+        var_r5++;
+        var_r28++;
+        var_f28 = -var_f29;
+    }
 
     var_r27 = (f32 *)((u8 *)arg0 + 8);
     var_r3 = 2U;
-    goto outer_test;
+    while (var_r3 < (u32)arg1) {
+        if (var_r24 == 0) {
+            var_r0 = *var_r26;
+            var_r24 = 0x1F;
+            var_r26++;
+            var_r25 = var_r0 >> 1U;
+        } else {
+            var_r0 = var_r25;
+            var_r25 = var_r25 >> 1U;
+            var_r24--;
+        }
+        if (var_r0 & 1) {
+            if (var_r24 < 4U) {
+                temp_r5 = *var_r26;
+                temp_r0 = 4 - var_r24;
+                var_r26++;
+                temp_r4 = temp_r5 << var_r24;
+                var_r24 += 0x1C;
+                temp_r4_2 = var_r25 | temp_r4;
+                var_r25 = temp_r5 >> temp_r0;
+                var_r0_2 = temp_r4_2 & 0xF;
+            } else {
+                var_r0_2 = var_r25 & 0xF;
+                var_r25 = var_r25 >> 4U;
+                var_r24 -= 4;
+            }
+            var_r29 = var_r3 + (lbl_80329B50[var_r0_2] * 8U);
+        } else {
+            var_r29 = var_r3 + 8U;
+        }
+        if (var_r29 > (u32)arg1) var_r29 = arg1;
 
-decode:
-    if (var_r24 == 0) {
-        var_r0 = *var_r26;
-        var_r24 = 0x1F;
-        var_r26++;
-        var_r25 = var_r0 >> 1U;
-    } else {
-        var_r0 = var_r25;
-        var_r25 = var_r25 >> 1U;
-        var_r24--;
-    }
-    if (var_r0 & 1) {
         if (var_r24 < 4U) {
-            temp_r5 = *var_r26;
+            temp_r5_2 = *var_r26;
             temp_r0 = 4 - var_r24;
             var_r26++;
-            temp_r4 = temp_r5 << var_r24;
+            temp_r4 = temp_r5_2 << var_r24;
             var_r24 += 0x1C;
             temp_r4_2 = var_r25 | temp_r4;
-            var_r25 = temp_r5 >> temp_r0;
-            var_r0_2 = temp_r4_2 & 0xF;
+            var_r25 = temp_r5_2 >> temp_r0;
+            var_r0_3 = temp_r4_2 & 0xF;
         } else {
-            var_r0_2 = var_r25 & 0xF;
+            var_r0_3 = var_r25 & 0xF;
             var_r25 = var_r25 >> 4U;
             var_r24 -= 4;
         }
-        var_r29 = var_r3 + (lbl_80329B50[var_r0_2] * 8U);
-    } else {
-        var_r29 = var_r3 + 8U;
-    }
-    if (var_r29 > (u32)arg1) var_r29 = arg1;
 
-    if (var_r24 < 4U) {
-        temp_r5_2 = *var_r26;
-        temp_r0 = 4 - var_r24;
-        var_r26++;
-        temp_r4 = temp_r5_2 << var_r24;
-        var_r24 += 0x1C;
-        temp_r4_2 = var_r25 | temp_r4;
-        var_r25 = temp_r5_2 >> temp_r0;
-        var_r0_3 = temp_r4_2 & 0xF;
-    } else {
-        var_r0_3 = var_r25 & 0xF;
-        var_r25 = var_r25 >> 4U;
-        var_r24 -= 4;
-    }
-
-    if (var_r0_3 == 0) {
-        temp_r18 = var_r29 - var_r3;
-        memset(var_r27, 0, temp_r18 * 4);
-        rd.b = arg3 + var_r28;
-        var_r3 = var_r29;
-        var_r27 += temp_r18;
-        var_r5_2 = (u32 *)arg4 + var_r28;
-        while (var_r29 > (u32)(*var_r5_2 * 2)) {
-            var_f29 = *rd.b;
-            rd.b++;
-            var_r5_2++;
-            var_r28++;
-            var_f28 = -var_f29;
-        }
-    } else {
-        temp_r6 = var_r28 * 4;
-        var_r7 = (u32 *)arg4 + var_r28;
-        var_r8 = arg3 + var_r28;
-        temp_r9 = -1U >> (0x20 - var_r0_3);
-        temp_r18 = var_r29 - var_r3;
-        while (var_r3 < var_r29) {
-            if (var_r3 == (u32)(*var_r7 * 2)) {
-                var_f29 = *var_r8;
-                var_r7++;
-                var_r8++;
+        if (var_r0_3 == 0) {
+            temp_r18 = var_r29 - var_r3;
+            memset(var_r27, 0, temp_r18 * 4);
+            rd.b = arg3 + var_r28;
+            var_r3 = var_r29;
+            var_r27 += temp_r18;
+            var_r5_2 = (u32 *)arg4 + var_r28;
+            while (var_r29 > (u32)(*var_r5_2 * 2)) {
+                var_f29 = *rd.b;
+                rd.b++;
+                var_r5_2++;
                 var_r28++;
                 var_f28 = -var_f29;
             }
-            if ((u32)var_r24 < var_r0_3) {
-                temp_r10 = *var_r26;
-                var_r26++;
-                temp_r6_2 = var_r25 | (temp_r10 << var_r24);
-                var_r25 = temp_r10 >> (var_r0_3 - var_r24);
-                var_r5_3 = temp_r9 & temp_r6_2;
-                var_r24 = var_r24 + 0x20 - var_r0_3;
-            } else {
-                var_r5_3 = var_r25 & temp_r9;
-                var_r25 = var_r25 >> var_r0_3;
-                var_r24 -= var_r0_3;
-            }
-            if (var_r5_3 != 0) {
-                if (var_r24 == 0) {
-                    var_r4_3 = *var_r26;
-                    var_r24 = 0x1F;
-                    var_r26++;
-                    var_r25 = var_r4_3 >> 1U;
-                } else {
-                    var_r4_3 = var_r25;
-                    var_r25 = var_r25 >> 1U;
-                    var_r24--;
+        } else {
+            temp_r6 = var_r28 * 4;
+            var_r7 = (u32 *)arg4 + var_r28;
+            var_r8 = arg3 + var_r28;
+            temp_r9 = -1U >> (0x20 - var_r0_3);
+            temp_r18 = var_r29 - var_r3;
+            while (var_r3 < var_r29) {
+                if (var_r3 == (u32)(*var_r7 * 2)) {
+                    var_f29 = *var_r8;
+                    var_r7++;
+                    var_r8++;
+                    var_r28++;
+                    var_f28 = -var_f29;
                 }
-                if (var_r4_3 & 1) var_f1 = var_f28;
-                else var_f1 = var_f29;
-                *var_r27 = (f32)var_r5_3 * var_f1;
-                var_r27++;
-            } else {
-                *var_r27 = 0.0f;
-                var_r27++;
+                if ((u32)var_r24 < var_r0_3) {
+                    temp_r10 = *var_r26;
+                    var_r26++;
+                    temp_r6_2 = var_r25 | (temp_r10 << var_r24);
+                    var_r25 = temp_r10 >> (var_r0_3 - var_r24);
+                    var_r5_3 = temp_r9 & temp_r6_2;
+                    var_r24 = var_r24 + 0x20 - var_r0_3;
+                } else {
+                    var_r5_3 = var_r25 & temp_r9;
+                    var_r25 = var_r25 >> var_r0_3;
+                    var_r24 -= var_r0_3;
+                }
+                if (var_r5_3 != 0) {
+                    if (var_r24 == 0) {
+                        var_r4_3 = *var_r26;
+                        var_r24 = 0x1F;
+                        var_r26++;
+                        var_r25 = var_r4_3 >> 1U;
+                    } else {
+                        var_r4_3 = var_r25;
+                        var_r25 = var_r25 >> 1U;
+                        var_r24--;
+                    }
+                    if (var_r4_3 & 1) var_f1 = var_f28;
+                    else var_f1 = var_f29;
+                    *var_r27 = (f32)var_r5_3 * var_f1;
+                    var_r27++;
+                } else {
+                    *var_r27 = 0.0f;
+                    var_r27++;
+                }
+                var_r3++;
             }
-            var_r3++;
         }
     }
-    goto outer_test;
-
-outer_test:
-    if (var_r3 < (u32)arg1) goto decode;
     ((BitReader8011 *)arg2)->next = var_r26;
     ((BitReader8011 *)arg2)->value = var_r25;
     ((BitReader8011 *)arg2)->count = var_r24;
