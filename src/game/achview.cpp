@@ -618,7 +618,7 @@ void TallyRunAchievements(void) {
     lbl_80498EAC[0] = 0.0f;
     lbl_80498EAC[1] = -1.0f;
     lbl_80498EAC[2] = 0.0f;
-    gTrophyAngle = 0.31415927f;
+    gTrophyAngle = DegToRad(18.0f);
     int i = 0;
     /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail scheduled the statements up to
        `i = 0` apart from the loop setup, which puts its `li r26,0` ahead of the table address. Exact with the
@@ -643,7 +643,7 @@ void MenuDoAchievementsViewer(void) {
     lbl_80498EAC[0] = 0.0f;
     lbl_80498EAC[1] = -1.0f;
     lbl_80498EAC[2] = 0.0f;
-    gTrophyAngle = 0.31415927f;
+    gTrophyAngle = DegToRad(18.0f);
     int i = 0;
     int run = 1;
     while (run) {
