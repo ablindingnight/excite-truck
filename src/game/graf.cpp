@@ -269,8 +269,6 @@ void fn_801EB128(void) {
     lbl_8055EB98[1] = 1.0f;
 }
 
-#pragma push
-#pragma opt_propagation off  /* Proven by the pragma gate (aids audit 2026-11-16): FixupModelResources exact with it, 74.30 without */
 void FixupModelResources(GModel* m) {
     SwapWordV(&m->handle);
     SwapWordV(&m->res);
@@ -287,7 +285,6 @@ void FixupModelResources(GModel* m) {
         }
     }
 }
-#pragma pop
 
 void fixup_display_list(GNode* root, u32 base) {
     GNode* n = root;
