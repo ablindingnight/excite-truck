@@ -1430,27 +1430,22 @@ int CollideSphereRing(u8* p, u8* q) {
 // the cylinder test, then a sphere test at each end.
 
 int CollideSphereCapsule(u8* p, u8* c, u8* q, f32 r) {
-    RMtx* m;
-    f32 h;
-    PVec3A a;
-    PVec3A b;
-    PVec3A axis;
-    PVec3A org;
-    f32 rad;
-    int hit;
     if (CollideSphereTubeSide(p, (f32*)c, q, r)) {
         return 1;
     }
-    m = ((CollShape*)q)->frame;
-    h = LoadF(&((TubeShape*)q)->half);
-    axis = *(PVec3A*)&m->rot.z;
-    org = *(PVec3A*)&m->pos;
-    rad = LoadF(&((TubeShape*)q)->rad);
-    MulAdd(a.v, org.v, axis.v, h);
-    MulAdd(b.v, org.v, axis.v, -h);
-    hit = 0;
-    hit = (hit | CollideSpheresAt(p, (f32*)c, q, a.v, 0, 0, r, rad)) != 0;
-    hit = (hit | CollideSpheresAt(p, (f32*)c, q, b.v, 0, 0, r, rad)) != 0;
+    TubeShape* t = (TubeShape*)q;
+    RMtx* m = t->frame;
+    f32 h = LoadF(&t->half);
+    RVec3 a;
+    RVec3 b;
+    RVec3 axis = m->rot.z;
+    RVec3 org = m->pos;
+    f32 rad = LoadF(&t->rad);
+    MulAdd(&a.x, &org.x, &axis.x, h);
+    MulAdd(&b.x, &org.x, &axis.x, -h);
+    bool hit = false;
+    hit |= CollideSpheresAt(p, (f32*)c, q, &a.x, 0, 0, r, rad);
+    hit |= CollideSpheresAt(p, (f32*)c, q, &b.x, 0, 0, r, rad);
     return hit;
 }
 
@@ -1752,42 +1747,33 @@ int fn_8019DAB0(u8* p, u8* q) {
     if (hit) {
         return 1;
     }
-    RMtx* m;
-    f32 h;
-    PVec3A a;
-    PVec3A b;
-    PVec3A dir;
-    PVec3A mid;
-    f32 r;
-    m = ((CollShape*)p)->frame;
-    h = LoadF(&((TubeShape*)p)->half);
-    dir = *(PVec3A*)&m->rot.z;
-    mid = *(PVec3A*)&m->pos;
-    r = LoadF(&((TubeShape*)p)->rad);
-    MulAdd(a.v, mid.v, dir.v, h);
-    MulAdd(b.v, mid.v, dir.v, -h);
-    hit |= CollideSphereTubeSide(p, a.v, q, r);
-    hit |= CollideSphereTubeSide(p, b.v, q, r);
+    RMtx* m = ((CollShape*)p)->frame;
+    f32 h = LoadF(&((TubeShape*)p)->half);
+    RVec3 a;
+    RVec3 b;
+    RVec3 dir = m->rot.z;
+    RVec3 mid = m->pos;
+    f32 r = LoadF(&((TubeShape*)p)->rad);
+    MulAdd(&a.x, &mid.x, &dir.x, h);
+    MulAdd(&b.x, &mid.x, &dir.x, -h);
+    hit |= CollideSphereTubeSide(p, &a.x, q, r);
+    hit |= CollideSphereTubeSide(p, &b.x, q, r);
     return hit;
 }
 
 // Capsule p against capsule q: bounding spheres, then the axis segments, then p's end spheres.
 int CollideCapsuleCapsule(u8* p, u8* q) {
-    PVec3A d;
-    PVec3A a;
-    PVec3A b;
-    PVec3A axis;
-    PVec3A org;
-    u8* fq = ((u8*&)((CollShape*)q)->frame);
-    u8* fp = ((u8*&)((CollShape*)p)->frame);
-    d.v[0] = ((RMtx*)fp)->pos.x - ((RMtx*)fq)->pos.x;
-    d.v[1] = ((RMtx*)fp)->pos.y - ((RMtx*)fq)->pos.y;
-    d.v[2] = ((RMtx*)fp)->pos.z - ((RMtx*)fq)->pos.z;
+    RMtx* fq = ((CollShape*)q)->frame;
+    RMtx* fp = ((CollShape*)p)->frame;
+    RVec3 d;
+    d.x = fp->pos.x - fq->pos.x;
+    d.y = fp->pos.y - fq->pos.y;
+    d.z = fp->pos.z - fq->pos.z;
     f32 rq = VE(q)->v3C();
     f32 rp = VE(p)->v3C();
     f32 r = rp + rq;
     f32 r2 = r * r;
-    if (PSVECDotProduct((const Vec*)d.v, (const Vec*)d.v) < r2) {
+    if (PSVECDotProduct(&d, &d) < r2) {
         bool hit = false;
         hit |= fn_8019DAB0(p, q);
         if (hit) {
@@ -1795,16 +1781,18 @@ int CollideCapsuleCapsule(u8* p, u8* q) {
         }
         RMtx* m = ((CollShape*)p)->frame;
         f32 h = LoadF(&((TubeShape*)p)->half);
-        axis = *(PVec3A*)&m->rot.z;
-        org = *(PVec3A*)&m->pos;
+        RVec3 a;
+        RVec3 b;
+        RVec3 axis = m->rot.z;
+        RVec3 org = m->pos;
         f32 rad = LoadF(&((TubeShape*)p)->rad);
-        MulAdd(a.v, org.v, axis.v, h);
-        MulAdd(b.v, org.v, axis.v, -h);
-        hit |= CollideSphereCapsule(p, (u8*)a.v, q, rad);
+        MulAdd(&a.x, &org.x, &axis.x, h);
+        MulAdd(&b.x, &org.x, &axis.x, -h);
+        hit |= CollideSphereCapsule(p, (u8*)&a, q, rad);
         if (hit) {
             return 1;
         }
-        hit |= CollideSphereCapsule(p, (u8*)b.v, q, rad);
+        hit |= CollideSphereCapsule(p, (u8*)&b, q, rad);
         return hit;
     }
     return 0;
@@ -3093,21 +3081,18 @@ void TubeShape::vf10(u8* o) {
 
 // Collides the tube's two end caps as spheres.
 void TubeShape::vf14(void) {
-    u8* p = (u8*)this;
-    PVec3A a;
-    PVec3A b;
-    PVec3A zero;
-    PVec3A dir = *(PVec3A*)(PTR(p, 0xC) + 0x18);
-    PVec3A mid = *(PVec3A*)(PTR(p, 0xC) + 0x24);
-    f32 h = F32(p, 0x28);
-    MulAdd(a.v, mid.v, dir.v, h);
-    MulAdd(b.v, mid.v, dir.v, -h);
-    f32 r = F32(p, 0x24);
-    zero.v[0] = 0.0f;
-    zero.v[1] = 0.0f;
-    zero.v[2] = 0.0f;
-    ResolveSphereGroundCollision(p, (f32*)&a, (f32*)&zero, r);
-    ResolveSphereGroundCollision(p, (f32*)&b, (f32*)&zero, r);
+    RVec3 a;
+    RVec3 b;
+    RVec3 zero;
+    RVec3 dir = this->frame->rot.z;
+    RVec3 mid = this->frame->pos;
+    f32 h = this->half;
+    MulAdd(&a.x, &mid.x, &dir.x, h);
+    MulAdd(&b.x, &mid.x, &dir.x, -h);
+    f32 r = this->rad;
+    zero.Set(0.0f, 0.0f, 0.0f);
+    ResolveSphereGroundCollision((u8*)this, &a.x, &zero.x, r);
+    ResolveSphereGroundCollision((u8*)this, &b.x, &zero.x, r);
 }
 
 void TubeShape::vf4C(void) {
@@ -3626,12 +3611,11 @@ void PolyShape::vf10(u8* p) {
 // Debug draw: a line from the frame origin along each of the volume's rays (direction * length, frame space).
 void PolyShape::vf4C(void) {
     u8* p = (u8*)this;
-    PVec3A o;
-    RVec3 v;
-    RVec3 w;
     const f32* d = (const f32*)this->planes;
     u32 color = lbl_8055E598.value;
-    o = *(PVec3A*)&this->frame->pos;
+    RVec3 o = this->frame->pos;
+    RVec3 v;
+    RVec3 w;
     for (int i = 0; i < this->n; d += 4, i++) {
         f32 len = d[3];
         v.x = d[0] * len;
@@ -3642,7 +3626,7 @@ void PolyShape::vf4C(void) {
         w.x = w.x + f->pos.x;
         w.y = w.y + f->pos.y;
         w.z = w.z + f->pos.z;
-        DrawLineSegment(o.v, &w.x, color, 0.3f);
+        DrawLineSegment(&o.x, &w.x, color, 0.3f);
     }
 }
 
