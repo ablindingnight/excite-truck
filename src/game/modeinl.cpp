@@ -10,6 +10,7 @@
 #include "game/vpos.h"
 #include "game/camframe34.h"
 #include "game/math_types.h"
+#include "game/mathutil.h"
 
 ModuleTag lbl_8055E1D0;
 static inline u32 InitialFFFFWord() { return 0xFFFF0000u; }
@@ -176,64 +177,18 @@ int fn_80144C90(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
 f32 fn_80144CC8(f32 x) { return x * x; }
 
-// PROVISIONAL matching aid. These scalar scratch values reuse the disjoint
-// lifetimes seen in retail. Original temporary ownership and optimizer policy
-// are unproven. With lifetime splitting enabled this source is not exact.
-// Pragma unproven: this scoped setting is required by the reconstructed reuse.
-#pragma push
-#pragma opt_lifetimes off
-void fn_80144CD0(Vec3* out, const Vec3* p, const f32* m) {
-    const RMtx& frame = *(const RMtx*)m;
-    f32 yWork;
-    f32 rowWork;
-    f32 term;
-    f32 ySum;
-    f32 yProduct;
-    f32 xSum;
-    f32 frameTerm;
-    f32 zDelta;
-    f32 axisWork;
-    f32 zCoefficient;
-
-
-    ySum = p->x;
-    term = frame.pos.x;
-    rowWork = p->y;
-    axisWork = ySum - term;  // x delta
-    yWork = frame.pos.y;
-    term = frame.rot.x.x;
-    yWork = rowWork - yWork;  // y delta
-    rowWork = frame.rot.x.y;
-    ySum = frame.rot.y.x;
-    xSum = axisWork * term;
-    yProduct = yWork * rowWork;
-    frameTerm = frame.rot.y.y;
-    ySum = axisWork * ySum;
-    rowWork = frame.rot.z.x;
-    term = yWork * frameTerm;
-    zCoefficient = frame.rot.z.y;
-    rowWork = axisWork * rowWork;
-    zDelta = p->z;
-    xSum = xSum + yProduct;
-    yWork = yWork * zCoefficient;
-    frameTerm = frame.pos.z;
-    axisWork = frame.rot.y.z;
-    ySum = ySum + term;
-    zDelta = zDelta - frameTerm;
-    frameTerm = frame.rot.x.z;
-    yWork = rowWork + yWork;  // y delta is now consumed, reuse for the z sum
-    zCoefficient = frame.rot.z.z;
-    yProduct = zDelta * axisWork;
-    frameTerm = zDelta * frameTerm;
-    term = zDelta * zCoefficient;
-    rowWork = yProduct + ySum;
-    xSum = frameTerm + xSum;
-    yWork = term + yWork;
-    out->y = rowWork;
-    out->x = xSum;
-    out->z = yWork;
+// out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
+void fn_80144CD0(Vec3* out, const Vec3* p, const RMtx* m) {
+    out->x = p->x - m->pos.x;
+    out->y = p->y - m->pos.y;
+    out->z = p->z - m->pos.z;
+    f32 x = Dot3(out->x, m->rot.x.x, out->y, m->rot.x.y, out->z, m->rot.x.z);
+    f32 y = Dot3(out->x, m->rot.y.x, out->y, m->rot.y.y, out->z, m->rot.y.z);
+    f32 z = Dot3(out->x, m->rot.z.x, out->y, m->rot.z.y, out->z, m->rot.z.z);
+    out->x = x;
+    out->y = y;
+    out->z = z;
 }
-#pragma pop
 
 #include "game/w3.h"
 void fn_80144D64(W3* d, const W3* s) { *d = *s; }
