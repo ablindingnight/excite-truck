@@ -15,14 +15,6 @@ void* operator new[](size_t size, const char* tag);
 
 #include "game/slideritem.h"
 
-inline MenuItem::MenuItem(const char* n, f32* v, const MenuRange& r) {
-    type = 9;
-    name = n;
-    data = v;
-    arg0 = *(const int*)&r.lo;
-    arg1 = *(const int*)&r.hi;
-}
-
 // Retail-proven cast (user 2026-11-16: genuine, spelling unproven): same form as tunemenu's Slider (see the aids audit note there); union locals and
 // the MenuItem(n, v, MenuRange) constructor both give 99.82, the cast on the parameters is exact.
 static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
