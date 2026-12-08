@@ -105,7 +105,6 @@ static inline void MulM(DMat3* out, const DMat3* a, const DMat3* b) {
 
 // Helpers unproven (names and existence): the forms that keep retail's single constant load, operand order and
 // unfolded identities where a plain literal does not.
-static inline f32 DmgUnit(f32 v, f32 lo, f32 hi) { return (v - lo) / (hi - lo); }
 static inline void DmgScale3(f32* v, f32 k) { v[0] *= k; v[1] *= k; v[2] *= k; }
 template <class O> static inline void DmgScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
 template <class O, class A, class D> static inline void DmgAddScaled(O* o, const A* a, const D* d, f32 k) { o->x = a->x + d->x * k; o->y = a->y + d->y * k; o->z = a->z + d->z * k; }
