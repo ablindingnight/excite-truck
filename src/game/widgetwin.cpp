@@ -130,14 +130,8 @@ u8 lbl_8055EF98;
 u8 lbl_8055EF99;
 
 // Projection helper names unproven.
-static inline f32 AddPlanarProducts(f32 productZ, const VecP& in, f32 x, f32 y) {
-    f32 xy = in.x * x + in.y * y;
-    return productZ + xy;
-}
-
 static inline f32 TransformCoordinate(const VecP& in, f32 x, f32 y, f32 z) {
-    f32 productZ = in.z * z;
-    return AddPlanarProducts(productZ, in, x, y);
+    return in.x * x + in.y * y + in.z * z;
 }
 
 static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
