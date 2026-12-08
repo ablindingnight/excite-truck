@@ -32,10 +32,9 @@ void AIExceptions::Load(ValueNode* node) {
     if (node) {
         ValueNode* c;
         int i;
-        AIException* e;
         for (i = 0; (c = node->GetChildAt(i)) != 0; i++) {
             if (!strcasecmp(c->GetName(), "exception")) {
-                e = (AIException*)operator new(sizeof(AIException), "AIException");
+                AIException* e = new ("AIException") AIException;
                 e->onLon = c->GetFloat("on_lon");
                 e->offLon = c->GetFloat("off_lon");
                 e->tune.onT = c->GetFloat("on_t", tune.onT);
@@ -70,8 +69,7 @@ AIExceptions::~AIExceptions(void) {
 }
 
 AITune* AIExceptions::Find(f32 lon) {
-    AIException* e;
-    for (e = list; e; e = e->next) {
+    for (AIException* e = list; e; e = e->next) {
         bool in = false;
         if (lon >= e->onLon && lon <= e->offLon) {
             in = true;
