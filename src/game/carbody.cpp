@@ -902,12 +902,12 @@ void ResetCarBody(CarBody* p) {
     SetCarBodyScale(p, 1.0f);
     p->f5EC = 0.0f;
     p->f5F0 = 1.0f;
-    p->f26E4 = 0.0f;
-    p->f26E8 = 0.0f;
-    p->f26EC = 0.0f;
-    p->f26F0 = 0.0f;
-    p->f26F4 = 0.0f;
-    p->f26F8 = 0.0f;
+    p->f26E4.x = 0.0f;
+    p->f26E4.y = 0.0f;
+    p->f26E4.z = 0.0f;
+    p->f26F0.x = 0.0f;
+    p->f26F0.y = 0.0f;
+    p->f26F0.z = 0.0f;
     p->f26FC = 0.0f;
     fn_80189C64(p);
     p->nAdded = p->nSub;
@@ -945,9 +945,9 @@ void ResetCarBody(CarBody* p) {
     p->turboTimeLeft = 0.0f;
     p->timeInWater = 0.0f;
     p->engineHeat = 0.0f;
-    p->f25A4 = 0.0f;
-    p->f25A8 = 1.0f;
-    p->f25AC = 0.0f;
+    p->f25A4.x = 0.0f;
+    p->f25A4.y = 1.0f;
+    p->f25A4.z = 0.0f;
     p->airborne = 0;
     p->f2654 = 0.0f;
     p->f2658 = 0.0f;
@@ -1315,8 +1315,8 @@ extern "C" {
 // track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
 /* Helper name unproven: eases the stored ground normal towards a new one */
 static inline void EaseNormal(CarBody* p, f32 t, const RVec3& up) {
-    RVec3 n(Lerp(p->f25A4, up.x, t), Lerp(p->f25A8, up.y, t), Lerp(p->f25AC, up.z, t));
-    *(RVec3*)&p->f25A4 = n;
+    RVec3 n(Lerp(p->f25A4.x, up.x, t), Lerp(p->f25A4.y, up.y, t), Lerp(p->f25A4.z, up.z, t));
+    p->f25A4 = n;
 }
 /* Helper name unproven: world up crossed with a vector */
 static inline void UpCross(RVec3* out, const Vec* v) {
@@ -1491,26 +1491,26 @@ void fn_80183E7C(CarBody* p) {
     b.z = p->wheels[1].plane.ground[2] - p->wheels[2].plane.ground[2];
     PSVECCrossProduct(&a, &b, &up);
     EaseNormal(p, 0.05f, up);
-    f32 len = PSVECMag((const Vec*)&p->f25A4);
+    f32 len = PSVECMag(&p->f25A4);
     if (len > 0.01f) {
         f32 inv = 1.0f / len;
-        p->f25A4 = p->f25A4 * inv;
-        p->f25A8 = p->f25A8 * inv;
-        p->f25AC = p->f25AC * inv;
+        p->f25A4.x = p->f25A4.x * inv;
+        p->f25A4.y = p->f25A4.y * inv;
+        p->f25A4.z = p->f25A4.z * inv;
     } else {
-        p->f25A4 = 0.0f;
-        p->f25A8 = 1.0f;
-        p->f25AC = 0.0f;
+        p->f25A4.x = 0.0f;
+        p->f25A4.y = 1.0f;
+        p->f25A4.z = 0.0f;
     }
     f32 dn;
-    if (p->f2590 > 0.001f && (dn = PSVECDotProduct((const Vec*)&p->f25A4, (const Vec*)&p->vel)) > 0.001f &&
+    if (p->f2590 > 0.001f && (dn = PSVECDotProduct(&p->f25A4, &p->vel)) > 0.001f &&
         dn < Mph(10.0f) && p->airborne > 0) {
         f32 mass0 = p->mass;
         f32 k = (Mph(10.0f) - dn) * mass0 / 0.016683351f;
         RVec3 f;
-        f.x = p->f25A4 * k;
-        f.y = p->f25A8 * k;
-        f.z = p->f25AC * k;
+        f.x = p->f25A4.x * k;
+        f.y = p->f25A4.y * k;
+        f.z = p->f25A4.z * k;
         p->AddForceAt(f, p->mtx.pos);
     }
 
@@ -1524,7 +1524,7 @@ void fn_80183E7C(CarBody* p) {
     jump = (GetPhysicsRaceOpts()->type >> 21) & 1;
     bool stunt = ramp || jump;
     if (stunt && p->airborne && p->airTime > 0.35f) {
-        f32 sink = -PSVECDotProduct((const Vec*)&p->f25A4, (const Vec*)&p->vel);
+        f32 sink = -PSVECDotProduct(&p->f25A4, &p->vel);
         f32 lim = LerpClamped(landingTune.v[5], landingTune.v[4], InvLerp(2.9f, 3.0f, p->airTime));
         if (jump) {
             lim = driveTune.v[4];
@@ -1534,7 +1534,7 @@ void fn_80183E7C(CarBody* p) {
         dir.x = dir.x * inv;
         dir.y = dir.y * inv;
         dir.z = dir.z * inv;
-        f32 into = -PSVECDotProduct((const Vec*)&dir, (const Vec*)&p->f25A4);
+        f32 into = -PSVECDotProduct(&dir, &p->f25A4);
         RVec3 slope;
         RVec3 ahead;
         RVec3 behind;
@@ -1548,12 +1548,12 @@ void fn_80183E7C(CarBody* p) {
         slope.x = slope.x * inv;
         slope.y = slope.y * inv;
         slope.z = slope.z * inv;
-        f32 flat = PSVECDotProduct((const Vec*)&slope, (const Vec*)&p->f25A4);
+        f32 flat = PSVECDotProduct(&slope, &p->f25A4);
         int smooth = 0;
         if (0.5f * (flat / -0.2f + into / 0.4f) > 1.0f && lbl_8055E4F6) {
             smooth = 1;
         }
-        f32 tilt = PSVECDotProduct((const Vec*)&p->f25A4, (const Vec*)&p->mtx.rot.y);
+        f32 tilt = PSVECDotProduct(&p->f25A4, &p->mtx.rot.y);
         bad = 0;
         hard = 0;
         if (!smooth && tilt > lim && p->airTime > landingTune.v[1]) {
@@ -1596,15 +1596,15 @@ void fn_80183E7C(CarBody* p) {
         }
     }
     if (p->airTime > 0.35f) {
-        f32 sink = -PSVECDotProduct((const Vec*)&p->f25A4, (const Vec*)&p->vel);
+        f32 sink = -PSVECDotProduct(&p->f25A4, &p->vel);
         if (sink > Mph(30.0f) &&
             (p->mtx.pos.y - p->wheels[3].plane.ground[1] - 4.0f * (0.016683351f * sink) < 0.0f || p->airborne)) {
             f32 ex = MaxF(sink - Mph(30.0f), 0.0f);
             f32 k = ex * p->mass / 0.016683351f;
             RVec3 f;
-            f.x = p->f25A4 * k;
-            f.y = p->f25A8 * k;
-            f.z = p->f25AC * k;
+            f.x = p->f25A4.x * k;
+            f.y = p->f25A4.y * k;
+            f.z = p->f25A4.z * k;
             p->AddForceAt(f, p->mtx.pos);
         }
     }
@@ -1627,10 +1627,10 @@ void fn_80183E7C(CarBody* p) {
         f.x = right.x * k;
         f.y = right.y * k;
         f.z = right.z * k;
-        f32 n = -PSVECDotProduct((const Vec*)&p->f25A4, (const Vec*)&f);
-        f.x = f.x + p->f25A4 * n;
-        f.y = f.y + p->f25A8 * n;
-        f.z = f.z + p->f25AC * n;
+        f32 n = -PSVECDotProduct(&p->f25A4, &f);
+        f.x = f.x + p->f25A4.x * n;
+        f.y = f.y + p->f25A4.y * n;
+        f.z = f.z + p->f25A4.z * n;
         p->AddForceAt(f, p->mtx.pos);
     }
     if (NearZero(p->f2690) && p->airTime > 0.15f &&
@@ -2089,8 +2089,8 @@ void fn_80183E7C(CarBody* p) {
     }
     if (p->f26E0) {
         RVec3 a;
-        CbScaleTo((f32*)&a, &p->f26E4, -30.0f);
-        CbAddScaled(&a, &a, (RVec3*)&p->f26F0, -3.0f);
+        CbScaleTo(&a.x, &p->f26E4.x, -30.0f);
+        CbAddScaled(&a, &a, &p->f26F0, -3.0f);
         if (p->airborne > 0) {
             f32 s = p->rollInput;
             p->f26FC = p->pitchInput;
@@ -2100,10 +2100,10 @@ void fn_80183E7C(CarBody* p) {
         RVec3 acc;
         ObUnrotateRows(&acc, (const f32*)&p->mtx, (const f32*)&p->accel);
         CbAddScaled(&a, &a, &acc, -0.02f);
-        CbAddScaled((RVec3*)&p->f26F0, (RVec3*)&p->f26F0, &a, 0.016683351f);
-        CbAddScaled((RVec3*)&p->f26E4, (RVec3*)&p->f26E4, (RVec3*)&p->f26F0, 0.016683351f);
+        CbAddScaled(&p->f26F0, &p->f26F0, &a, 0.016683351f);
+        CbAddScaled(&p->f26E4, &p->f26E4, &p->f26F0, 0.016683351f);
         if (p->f26FC > 0.3f) {
-            f32 k = 2.0f * (9.81f * (p->f26F4 * p->mass));
+            f32 k = 2.0f * (9.81f * (p->f26F0.y * p->mass));
             RVec3 f;
             f.x = p->mtx.rot.y.x * k;
             f.y = p->mtx.rot.y.y * k;

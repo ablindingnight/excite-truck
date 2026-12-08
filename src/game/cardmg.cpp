@@ -480,9 +480,9 @@ void UpdateCarDamageModel(u8* p, u8* m) {
         SetE(&mdl->pt[i], e + i);
     }
     if (((CarBody*)p)->f26E0) {
-        f32 twist = 0.2f * ((CarBody*)p)->f26E4;
-        f32 roll = 0.1f * ((CarBody*)p)->f26EC;
-        f32 lean = MaxF(((CarBody*)p)->f26E8, -0.25f);
+        f32 twist = 0.2f * ((CarBody*)p)->f26E4.x;
+        f32 roll = 0.1f * ((CarBody*)p)->f26E4.z;
+        f32 lean = MaxF(((CarBody*)p)->f26E4.y, -0.25f);
         f32 leanScale = 0.5f * lean;
         for (int i = 1; i < car->nPoints; i++) {
             const LayoutBone* pt = &((CarBody*)p)->layout->bones[i];
@@ -798,9 +798,9 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     DamagePart* t;
     f32 mass = ((CarBody*)p)->mass;
     f32 inv = -0.1f / mass;
-    ((CarBody*)p)->f26F0 += imp->v[0] * inv;
-    ((CarBody*)p)->f26F4 += imp->v[1] * inv;
-    ((CarBody*)p)->f26F8 += imp->v[2] * inv;
+    ((CarBody*)p)->f26F0.x += imp->v[0] * inv;
+    ((CarBody*)p)->f26F0.y += imp->v[1] * inv;
+    ((CarBody*)p)->f26F0.z += imp->v[2] * inv;
     if (!fn_80189BDC(p)) {
         return;
     }

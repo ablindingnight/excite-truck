@@ -317,9 +317,7 @@ public:
     u8 f259D;                    // offset 0x259D
     u8 pad259E[0x25A0 - 0x259E];
     f32 engineHeat;                   // offset 0x25A0
-    f32 f25A4;                   // offset 0x25A4
-    f32 f25A8;                   // offset 0x25A8
-    f32 f25AC;                   // offset 0x25AC
+    RVec3 f25A4;                 // offset 0x25A4
     u8 pad25B0[0x25BC - 0x25B0];
     f32 turboTimeLeft;                   // offset 0x25BC
     u8 f25C0;                    // offset 0x25C0
@@ -404,12 +402,8 @@ public:
     f32 f26DC;                   // offset 0x26DC
     u8 f26E0;                    // offset 0x26E0
     u8 pad26E1[0x26E4 - 0x26E1];
-    f32 f26E4;                   // offset 0x26E4
-    f32 f26E8;                   // offset 0x26E8
-    f32 f26EC;                   // offset 0x26EC
-    f32 f26F0;                   // offset 0x26F0
-    f32 f26F4;                   // offset 0x26F4
-    f32 f26F8;                   // offset 0x26F8
+    RVec3 f26E4;                 // offset 0x26E4
+    RVec3 f26F0;                 // offset 0x26F0
     f32 f26FC;                   // offset 0x26FC
 };
 
