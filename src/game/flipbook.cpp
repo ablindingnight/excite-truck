@@ -112,11 +112,9 @@ static inline void FlipCornerMad(ValVec3* o, const ValVec3* a, const ValVec3* b,
 }
 
 void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
-    const PlainValMatrix* m;
-    int i;
     V3 d;
     f32 uv[8];
-    m = fn_802C86DC();
+    const PlainValMatrix* m = fn_802C86DC();
     FlipVert v[4];
     d.x = m->basis[0].x * -size;
     d.y = m->basis[0].y * -size;
@@ -135,7 +133,7 @@ void fn_802960A0(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 
     uv[5] = v2;
     uv[6] = u1;
     uv[7] = v2;
-    for (i = 0; i < ARRAY_SIZE(v); i++) {
+    for (int i = 0; i < ARRAY_SIZE(v); i++) {
         v[i].color = color;
         v[i].u = uv[i * 2];
         v[i].v = uv[i * 2 + 1];
@@ -282,7 +280,6 @@ void InitializeFlipFrame(FlipFrame* f) {
 
 FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
     int frames;
-    int other;
     FlipBook* b = FindFlipBookByName(res);
     if (!b) {
         int ok = 0;
@@ -291,7 +288,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
             FlipFrame def;
             frames = 0;
             InitializeFlipFrame(&def);
-            other = 0;
+            int other = 0;
             for (;;) {
                 ValueNode* n = t->GetChild(frames + other);
                 if (!n) {
@@ -318,7 +315,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
                 if (cfg) {
                     b->name[0] = 0;
                 } else {
-                    strncpy(b->name, res, 0x20);
+                    strncpy(b->name, res, sizeof(b->name));
                 }
                 other = 0;
                 for (int i = 0; ok; i++) {
@@ -397,8 +394,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     if (flags & 4) {
         u32 rgb;
         u32 alpha = color >> 24;
-        u8 a0;
-        a0 = fn_802969B4(alpha, 0, k);
+        u8 a0 = fn_802969B4(alpha, 0, k);
         rgb = color & 0xFFFFFF;
         fn_802960A0(&p, (a0 << 24) | rgb, fr[0]->tex, size, u1, u2, v1, v2);
         fn_802960A0(&p, ((alpha - a0) << 24) | rgb, fr[1]->tex, size, u1, u2, v1, v2);
