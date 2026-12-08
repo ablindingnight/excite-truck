@@ -685,6 +685,7 @@ public:
         }
         return g;
     }
+    void DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t);
     void DrawNextGate(void);
     void DrawBonus(int p, ZoneCar* c) const;
     void DrawLevel(int p, ZoneCar* c) const;
@@ -1473,8 +1474,8 @@ void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x
 /* Helper name unproven: the watcher's position. */
 static inline ZoneVec3* WatcherPos(void) { return &fn_802C86DC()->pos; }
 
-/* Helper name unproven: the bar drawn above the next gate (endpoints copied as plain vectors, level and texture by value). */
-static inline void DrawGateBar(const PlainVec3& from, const PlainVec3& to, const s32& level, const s32& tex, f32 t) {
+/* Helper name unproven: the bar drawn above the next gate (endpoints copied as plain vectors). */
+inline void ZoneMaster::DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t) {
     PlainVec3 a = from;
     PlainVec3 b = to;
     f32 y = (a.y > b.y ? a.y : b.y) + 10.0f;
@@ -1489,7 +1490,7 @@ static inline void DrawGateBar(const PlainVec3& from, const PlainVec3& to, const
         lo = 0x48;
         hi = 0x72;
     }
-    DrawGateBarSegment(&a, &b, tex, t, 0, lo, 0x100, hi);
+    DrawGateBarSegment(&a, &b, tex[1], t, 0, lo, 0x100, hi);
 }
 
 void ZoneMaster::DrawNextGate(void) {
@@ -1511,7 +1512,7 @@ void ZoneMaster::DrawNextGate(void) {
                 nextGate = g;
                 nextT = fn_8013CB3C();
             }
-            DrawGateBar(g->a, g->b, level, tex[1], t);
+            DrawGateBar(g->a, g->b, t);
         }
     }
 }
