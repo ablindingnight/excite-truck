@@ -6,10 +6,8 @@
 #include "game/captionctx.h"
 #include "game/mathutil.h"
 
-// 1.0: a named object, first in .sdata2; a one-field const struct so its uses do not fold to a pooled literal.
-struct ProfOneT { f32 v; };
-extern const ProfOneT lbl_80563930;
-const ProfOneT lbl_80563930 = {1.0f};
+// Retail's first .sdata2 entry (name unproven). A whole number, so MWCC keeps the load.
+const f32 lbl_80563930 = 1;
 
 
 extern "C" void fn_802328D4(int);
@@ -180,7 +178,7 @@ struct ProfileTextDrawFields {
 };
 }
 
-inline void ProfileFontState::DrawCoordinatesNew(const void* text,f32 x,f32 y)const{DrawColoredText(text, font, x, y, color, alignment, scale, lbl_80563930.v, widthScale);}
+inline void ProfileFontState::DrawCoordinatesNew(const void* text,f32 x,f32 y)const{DrawColoredText(text, font, x, y, color, alignment, scale, lbl_80563930, widthScale);}
 
 extern "C" {
 
@@ -575,7 +573,7 @@ void ProfileTextState::Draw(void) {
     sprintf(prefix, "%*.*s", self->cursor, self->cursor, self->text);
     f32 width = CalculateTextWidth(self->font, prefix, self->widthScale) * self->scale;
     f32 cursorX = x + width;
-    DrawColoredQuad(0xFFFFD03F, cursorX - lbl_80563930.v, y, lbl_80563930.v + cursorX,
+    DrawColoredQuad(0xFFFFD03F, cursorX - lbl_80563930, y, lbl_80563930 + cursorX,
                y - (f32)self->height, 0.0f);
 }
 
