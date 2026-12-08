@@ -118,7 +118,7 @@ s32 lbl_8055E3F0;
 volatile s32 lbl_8055E3F4;  // state
 s32 lbl_8055E3F8;
 f32 lbl_8055E3FC;
-volatile s32 lbl_8055E400;
+s32 lbl_8055E400;
 
 volatile s32 lbl_8055A2F0 = 1;
 f32 lbl_8055A2F4 = 3.0f;
@@ -135,8 +135,6 @@ PhysListener* lbl_80430570[8];
 
 extern f32 lbl_8055A3A0;
 extern f32 lbl_8055E460;
-
-static inline s32 SpeedMode(void) { return lbl_8055A2F0; }
 
 extern "C" {
 
@@ -342,7 +340,7 @@ int fn_801769F8(void) { return lbl_8055E3BD; }
 
 void fn_80176A00(s32 m) {
     lbl_8055A2F0 = m;
-    if (SpeedMode() == 1) {
+    if (lbl_8055A2F0 == 1) {
         lbl_8055E460 = 1.0f;
     }
 }
@@ -647,12 +645,10 @@ void RegisterPhysicsListener(PhysListener* l) {
 
 void UnregisterPhysicsListener(PhysListener* l) {
     int n = lbl_8055E400;
-    int i;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
         if (l == lbl_80430570[i]) {
-            int c = lbl_8055E400 - 1;
-            lbl_8055E400 = c;
-            memmove(&lbl_80430570[i], &lbl_80430570[i] + 1, (c - i) * 4);
+            lbl_8055E400--;
+            memmove(&lbl_80430570[i], &lbl_80430570[i] + 1, (lbl_8055E400 - i) * 4);
             return;
         }
     }
