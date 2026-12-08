@@ -12,7 +12,6 @@ static const u32 lbl_802F8F08[256] = {
 extern "C" u32 fn_80132E7C(const void* data, s32 len) {
     const u8* p = (const u8*)data;
     u32 crc;
-    int i;
     if (len >= 4) {
         crc = p[0] << 24;
         crc |= p[1] << 16;
@@ -24,7 +23,7 @@ extern "C" u32 fn_80132E7C(const void* data, s32 len) {
     } else {
         crc = lbl_802F8F08[128];
     }
-    for (i = 0; i < len; i++) {
+    for (int i = 0; i < len; i++) {
         crc = (crc << 8 | *p++) ^ lbl_802F8F08[crc >> 24];
     }
     return ~crc;
