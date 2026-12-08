@@ -615,13 +615,11 @@ static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
     dst[4] = 1.0f - (xx + zz);
     dst[3] = xy - wz;
     dst[6] = xz + wy;
-    ++dst;
-    dst[0] = xy + wz;
-    dst[6] = yz - wx;
-    ++dst;
-    dst[0] = xz - wy;
-    dst[3] = yz + wx;
-    dst[6] = 1.0f - (xx + yy);
+    dst[1] = xy + wz;
+    dst[7] = yz - wx;
+    dst[2] = xz - wy;
+    dst[5] = yz + wx;
+    dst[8] = 1.0f - (xx + yy);
 }
 
 void fn_802AD4C4(const ArtAnim* a, f32 t, ArtXform* parent) {
