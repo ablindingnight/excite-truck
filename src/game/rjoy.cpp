@@ -130,18 +130,10 @@ f32 ApplyDeadzoneAndClamp(f32 x, f32 dead) {
     f32 k = 1.0f / (1.0f - dead);
     if (x >= 0.0f) {
         f32 v = k * (x - dead);
-        f32 r = 1.5f;
-        r = r < v ? r : v;
-        if (r > 0.0f) {
-            return r;
-        }
-        return 0.0f;
+        return MaxF(MinF(1.5f, v), 0.0f);
     }
     f32 v = k * (x + dead);
-    f32 r = 0.0f;
-    r = r < v ? r : v;
-    r = r > -1.5f ? r : -1.5f;
-    return r;
+    return MaxF(MinF(0.0f, v), -1.5f);
 }
 
 
