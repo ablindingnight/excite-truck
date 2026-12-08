@@ -116,7 +116,7 @@ void fn_80139318(ILayout* l, s32 tex, int self, f32 range) {
     ArtElem* bg;
     PlainValMatrix* cam;
     int i;
-    u8* car;
+    CarBody* car;
     f32 len;
     f32 dist;
     f32 scale;
@@ -161,11 +161,11 @@ void fn_80139318(ILayout* l, s32 tex, int self, f32 range) {
     fn_802C8BD0(tex);
     if (fn_802C8DBC(0x20)) {
         for (i = lbl_8055E4D0 - 1; i >= 0; i--) {
-            car = fn_8017960C(i);
+            car = (CarBody*)fn_8017960C(i);
             if (!fn_801B8570(i)) {
                 continue;
             }
-            MulVec(m, *(V3*)(car + 0x54), &v);
+            MulVec(m, *(V3*)&car->mtx.rot.z, &v);
             d.x = v.x;
             d.y = v.z;
             d.y *= -1.0f;
@@ -176,9 +176,9 @@ void fn_80139318(ILayout* l, s32 tex, int self, f32 range) {
             len = 1.0f / len;
             d.x *= len;
             d.y *= len;
-            p.x = ((CarBody*)car)->mtx.pos.x - m.origin.x;
-            p.y = ((CarBody*)car)->mtx.pos.y - m.origin.y;
-            p.z = ((CarBody*)car)->mtx.pos.z - m.origin.z;
+            p.x = car->mtx.pos.x - m.origin.x;
+            p.y = car->mtx.pos.y - m.origin.y;
+            p.z = car->mtx.pos.z - m.origin.z;
             MulVec(m, p, &p);
             dist = PSVECMag((const Vec*)&p);
             scale = Lerp(1.0f, 0.6f, Clamp01((dist - 0.7f * range) / (2.0f * range - 0.7f * range)));
