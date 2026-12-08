@@ -435,39 +435,7 @@ static inline void EaseV(EVec* e, const EVec* g, f32 a, f32 b) {
 
 static inline f32 AbsFlt(f32 v) { return (f32)__fabs(v); }
 
-/* Helper name unproven */
-static inline void ApplyDamagePointDeformation(DmgCarView* car, u8* p, f32 roll, f32 lean, f32 twist, DmgPose* mdl, int& pointIndex) {
-    f32 leanScale = 0.5f * lean;
-    for (pointIndex = 1; pointIndex < car->nPoints; pointIndex++) {
-        const LayoutBone* pt = &((CarBody*)p)->layout->bones[pointIndex];
-        EVec v;
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
-        f32 z = pt->center.z;
-        double az_d = __fabs(z);
-        f32 az = az_d;
-        v.x += roll * (-0.3f * (pt->center.x * (az - 0.7f)));
-        v.y += roll * (-0.3f * (pt->center.y * (az - 0.7f)));
-        v.z += -0.5f * z * roll;
-        f32 w = MaxF(0.0f, 3.0f - az);
-        v.y += leanScale * (pt->center.y * w);
-        v.x += twist * MaxF(0.0f, 3.0f - AbsFlt(pt->center.z));
-        // PROVISIONAL: original model-point view address grouping.
-        DmgPose* pointView = (DmgPose*)((EVec*)mdl + pointIndex);
-        pointView->pt[0] = v;
-    }
-}
 
-/* Helper name and original operation ownership unproven. */
-static inline void ApplyBodyDeformation(DmgCarView* car, u8* p, DmgPose* mdl, int& pointIndex) {
-    f32 lean = ((CarBody*)p)->f26E8;
-    f32 roll;
-    f32 twist = 0.2f * ((CarBody*)p)->f26E4;
-    roll = 0.1f * ((CarBody*)p)->f26EC;
-    lean = lean > -0.25f ? lean : -0.25f;
-    ApplyDamagePointDeformation(car, p, roll, lean, twist, mdl, pointIndex);
-}
 
 /* Helper name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
    interpolated to the tick. */
@@ -515,8 +483,27 @@ void UpdateCarDamageModel(u8* p, u8* m) {
         SetE(&mdl->pt[i], e + i);
     }
     if (((CarBody*)p)->f26E0) {
-        int pointIndex;  // PROVISIONAL: original counter ownership.
-        ApplyBodyDeformation(car, p, mdl, pointIndex);
+        f32 twist = 0.2f * ((CarBody*)p)->f26E4;
+        f32 roll = 0.1f * ((CarBody*)p)->f26EC;
+        f32 lean = MaxF(((CarBody*)p)->f26E8, -0.25f);
+        f32 leanScale = 0.5f * lean;
+        for (int i = 1; i < car->nPoints; i++) {
+            const LayoutBone* pt = &((CarBody*)p)->layout->bones[i];
+            EVec v;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+            f32 z = pt->center.z;
+            double az_d = __fabs(z);
+            f32 az = az_d;
+            v.x += roll * (-0.3f * (pt->center.x * (az - 0.7f)));
+            v.y += roll * (-0.3f * (pt->center.y * (az - 0.7f)));
+            v.z += -0.5f * z * roll;
+            f32 w = MaxF(0.0f, 3.0f - az);
+            v.y += leanScale * (pt->center.y * w);
+            v.x += twist * MaxF(0.0f, 3.0f - AbsFlt(pt->center.z));
+            mdl->pt[i] = v;
+        }
     }
     ((u32&)((CarDrawState*)m)->f29C) |= ((u32&)((CarBody*)p)->f1E40);
     ListDamageParts(p, m);
