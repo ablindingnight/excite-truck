@@ -1,6 +1,7 @@
 // Terrain picking (0x80203FE0-0x80204330): a set of stub hooks, plus the screen-to-terrain pick that
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/units.h"
 #include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
 
@@ -93,7 +94,7 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const Plain
         if (!fail) {
             if (hit.y > p.y) {
                 back = 1;
-            } else if ((f32)__fabs(hit.y - p.y) > 0.0254f) {
+            } else if ((f32)__fabs(hit.y - p.y) > In(1.0f)) {
                 if (halved) {
                     step *= 0.5f;
                 }
