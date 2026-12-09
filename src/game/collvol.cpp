@@ -129,18 +129,7 @@ extern "C" void fn_8017A008(u8* dst, const u8* src, int n) {
 }
 
 
-static inline f32 Deq(u16 u) {
-    f32 t = MIN(1.0f, InvLerp(0.0f, 65535.0f, u));
-    t = MAX(t, 0.0f);
-    return Lerp(-6.2831855f, 6.2831855f, t);
-}
-
-// PROVISIONAL: borrowed packet input and encoded range API; original names/signature unproven.
-static inline f32 DeqBorrowed(const u16& u, f32 encodedLow, f32 encodedHigh) {
-    f32 t = MIN(1.0f, (u - encodedLow) / (encodedHigh - encodedLow));
-    t = MAX(t, 0.0f);
-    return Lerp(-6.2831855f, 6.2831855f, t);
-}
+static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, lo, hi, u); }
 
 
 
@@ -154,8 +143,8 @@ void CollVolume::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32*
     RVec3 vb;
     fn_8017A008((u8*)&ma.pos, (u8*)&a->pos, 12);
     fn_8017A008((u8*)&mb.pos, (u8*)&b->pos, 12);
-    va.Set(Deq(a->rot[0]), Deq(a->rot[1]), Deq(a->rot[2]));
-    vb.Set(DeqBorrowed(b->rot[0], 0.0f, 65535.0f), DeqBorrowed(b->rot[1], 0.0f, 65535.0f), DeqBorrowed(b->rot[2], 0.0f, 65535.0f));
+    va.Set(Deq(a->rot[0], -6.2831855f, 6.2831855f), Deq(a->rot[1], -6.2831855f, 6.2831855f), Deq(a->rot[2], -6.2831855f, 6.2831855f));
+    vb.Set(Deq(b->rot[0], -6.2831855f, 6.2831855f), Deq(b->rot[1], -6.2831855f, 6.2831855f), Deq(b->rot[2], -6.2831855f, 6.2831855f));
     SetRotVec(ma.rot, va);
     SetRotVec(mb.rot, vb);
     LerpRMtx(&mtx, &ma, &mb, t);
