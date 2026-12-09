@@ -385,18 +385,13 @@ struct ModelFitMatrixNew {RotationMatrix basis;RotationVec translation;};
 struct ModelAxisRangeNew {
  float minimum, maximum;
  inline float Span() const { return maximum - minimum; }
+ inline float Lerp(float fraction) const { float span = maximum - minimum; return minimum + span * fraction; }
 };
 struct ModelFitBoundsNew {
  ModelAxisRangeNew x, y, z;
  inline float RadiusNew() const;
 };
 extern "C" {ModelFitMatrixNew* GetCameraMatrix();void GetModelBox(int,ModelFitBoundsNew*);void GetProjectionParams(float*,float*,float*,float*);double sqrt(double);double atan(double);
-}
-// Linear interpolation between two bounds (bounds by const reference).
-static inline float ModelFitCenterLerpNew(const float& minimum,const float& maximum,float fraction)
-{
-    float span=maximum-minimum;
-    return minimum+span*fraction;
 }
 static inline float ModelDot3(float ax,float bx,float ay,float by,float az,float bz){return ax*bx+ay*by+az*bz;}
 static inline void ModelFitTransformNew(RotationVec* out,const ModelFitMatrixNew* mm,const RotationVec* v){
@@ -679,9 +674,9 @@ public:
     distance = (distance > candidate) ? (distance) : (candidate);
     minimum = (minimum > distance) ? (minimum) : (distance);
     matrix.translation.z += minimum;
-    center.z = ModelFitCenterLerpNew(bounds.z.minimum, bounds.z.maximum, 0.5f);
-    center.y = ModelFitCenterLerpNew(bounds.y.minimum, bounds.y.maximum, 0.5f);
-    center.x = ModelFitCenterLerpNew(bounds.x.minimum, bounds.x.maximum, 0.5f);
+    center.z = bounds.z.Lerp(0.5f);
+    center.y = bounds.y.Lerp(0.5f);
+    center.x = bounds.x.Lerp(0.5f);
     ModelFitTransformNew(&center, &matrix, &center);
     matrix.translation.x -= center.x;
     matrix.translation.y -= center.y;
