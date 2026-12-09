@@ -392,10 +392,10 @@ void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) 
         if (IsCar(car)) {
             HeldEffect* held = &gHeldEffects[car->index];
             f32 now = gPhysicsTime;
-            const f32& duration = s->effects[i].dur;
+            const SoEffect* e = &s->effects[i];
             held->active = 1;
             held->effect = m.effect;
-            held->time = duration + now;
+            held->time = e->dur + now;
             held->pos.x = pos->x - car->mtx.pos.x;
             held->pos.y = pos->y - car->mtx.pos.y;
             held->pos.z = pos->z - car->mtx.pos.z;
