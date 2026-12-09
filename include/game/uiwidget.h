@@ -149,6 +149,11 @@ public:
     virtual int Frames(void) { return 1; }                                     // fn_802154B8
 };
 
+struct Background;
+struct MenuHitTableNew;
+class NameList;
+struct RollingRow;
+class UIContext;
 struct gArtSet;
 struct GTextFont;
 
@@ -321,7 +326,7 @@ public:
     // empty on the host (never called).
     virtual void Slot8C(void) {}
 #endif
-    void* watched;               // 0x254
+    int* watched;                // 0x254
 };
 
 class ArtWidget : public UIWidget {  /* Class name unproven (allocation tag "ArtWidget"); vtable lbl_8033F434 */
@@ -331,7 +336,18 @@ public:
     virtual void Slot24(void* context) {}        // inline: TU-end copy fn_802298F8
     virtual void Slot28(void);                   // fn_80219FE0
     virtual void Slot7C(void);                   // fn_80219F14
-    unsigned char fields244[0x40];  // 0x244, read through widgets.cpp's SourceResourcePrefix
+    int mode;                    // 0x244
+    union {                      // 0x248
+        gArtSet* image;
+        GTextFont* font;
+    };
+    int* watched;                // 0x24C
+    int index;                   // 0x250
+    unsigned int color;          // 0x254
+    const char* text;            // 0x258
+    char cached[32];             // 0x25C
+    float scale;                 // 0x27C
+    bool nativeSize;             // 0x280
 };
 
 class BackWidget : public UIWidget {  /* Class name unproven (allocation tag "BackWidget"); vtable lbl_8033F3B0 */
@@ -342,7 +358,11 @@ public:
     virtual void Slot10(void);                   // fn_8021A744
     virtual void Slot24(void* context) {}        // inline: TU-end copy fn_802298FC
     virtual void Slot28(void);                   // fn_8021A6A8
-    unsigned char fields244[0x14];  // 0x244, read through widgets.cpp's BackgroundWidgetPrefix
+    Background* active;          // 0x244
+    const char* textureName;     // 0x248
+    float amount;                // 0x24C
+    unsigned char flag250, flag251;  // 0x250
+    int option;                  // 0x254
 };
 
 class RadioButton : public UIImageButton {  /* Class name unproven (allocation tags "RadioButton"/"BRadioButton"); vtable lbl_8033F324 */
@@ -354,7 +374,7 @@ public:
     virtual void Slot3C(int a, int b);           // inline fn_80229998
     virtual int Slot64(int key);                 // fn_8021A804
     virtual int Slot88(void);                    // inline fn_802299B0
-    void* watched;               // 0x254
+    int* watched;                // 0x254
     int value;                   // 0x258
 };
 
@@ -369,7 +389,7 @@ public:
     virtual int Slot68(void);                    // inline fn_80229ADC
     virtual void Slot74(int key, void* data);    // fn_8021A910
     virtual int Slot88(void);                    // fn_8021A9A4
-    void* watched;               // 0x254
+    int* watched;                // 0x254
     int value;                   // 0x258
 };
 
@@ -397,18 +417,22 @@ public:
     int resource;                // 0x368
     unsigned char mode;          // 0x36C
     unsigned char pad36D[3];
-    void* pose;                  // 0x370
+    UIContext* pose;             // 0x370
 };
 
 // Concrete widgets defined in widgets.cpp and built by uiapi's factory. Names are the retail allocation tags
-// passed to operator new (class names unproven). Fields are still read through widgets.cpp's observed views,
-// so the storage here is opaque; declared in reverse retail .data order (vtables come out reversed).
+// passed to operator new (class names unproven). Declared in reverse retail .data order (vtables come out reversed).
 class Column : public UIWidget {  /* Class name unproven (allocation tag "Column"); vtable lbl_8033F0FC */
 public:
     Column(FormattedChoiceDescriptor* desc, UITable* provider, int column);  // fn_8021B9AC
     virtual ~Column(void);  // fn_8021BBA0
     virtual void Slot28(void);  // fn_8021BC20
-    unsigned char fields244[0x20];  // 0x244, read through widgets.cpp views
+    int font;                    // 0x244
+    unsigned char gap248[8];     // 0x248
+    int rowHeight;               // 0x250
+    UITable* list;               // 0x254
+    void* image;                 // 0x258
+    int column, iconOffset;      // 0x25C
 };
 
 class ColorRect : public UIWidget {  /* Class name unproven; vtable lbl_8033F078 (no constructor in widgets.cpp) */
@@ -418,6 +442,7 @@ public:
     int color;                                   // 0x254
 };
 
+struct Font;
 class RichCaption : public UIWidget {  /* Class name unproven; vtable lbl_8033EFF4 (no constructor in widgets.cpp) */
 public:
     inline virtual ~RichCaption(void);           // defined in widgets.cpp: TU-end copy fn_80229B78
@@ -425,7 +450,7 @@ public:
     inline virtual void Slot7C(void);            // defined in widgets.cpp: TU-end copy fn_80229BE8
     const char* label;                           // 0x244
     char text[256];                              // 0x248
-    void* renderer;                              // 0x348 (BitmapFont*)
+    Font* renderer;                              // 0x348
 };
 
 class Numeric : public UILabel {  /* Class name unproven (allocation tag "Numeric"); vtable lbl_8033EF68 */
@@ -492,7 +517,12 @@ public:
     virtual void Slot3C(int a, int b);  // fn_8021CD04
     virtual void Slot40(int a, int b);  // fn_8021CEAC
     virtual void Slot4C(int x, int y);  // fn_8021CE8C
-    unsigned char fields244[0x18];  // 0x244, read through widgets.cpp views
+    unsigned char active;        // 0x244
+    ObservedValueProvider* provider;  // 0x248
+    void* background;            // 0x24C
+    void* marker;                // 0x250
+    int markerWidth;             // 0x254
+    float elapsed;               // 0x258
 };
 
 class IntNumeric : public UILabel {  /* Class name unproven (allocation tag "IntNumeric"); vtable lbl_8033ECB8 */
@@ -656,7 +686,12 @@ public:
     virtual void Slot14(void);     // fn_8022071C
     virtual void Slot28(void);     // fn_802200AC
     virtual int Slot64(int key);   // fn_802205AC
-    unsigned char fields244[0x24];  // 0x244, read through widgets.cpp's SteppedFloatPrefix
+    float* value;                // 0x244
+    float minimum, maximum, step;  // 0x248
+    void* image;                 // 0x254
+    int* focus;                  // 0x258
+    int token;                   // 0x25C
+    float previousTime, nextTime;  // 0x260
 };
 
 class ScrollBar : public UIWidget {  /* Class name unproven (allocation tags "VScrollBar"/"HScrollBar"); vtable lbl_8033E770 */
@@ -668,16 +703,19 @@ public:
     virtual void Slot3C(int a, int b);   // fn_80220F90
     virtual void Slot40(int a, int b);   // fn_80221538
     virtual void Slot4C(int x, int y);   // fn_802213A4
-    void* view;                  // 0x244
+    ObservedListViewport* view;  // 0x244
     void* track;                 // 0x248
     void* marker;                // 0x24C
-    unsigned char rest250[0x10]; // 0x250, read through widgets.cpp's ScrollbarPrefix
+    bool dragging;               // 0x250
+    int vertical;                // 0x254
+    int grabX, grabY;            // 0x258
 };
 
+struct gxCanvas;
 class CanvasWidget : public UIWidget {  /* Class name unproven; vtable lbl_8033E6EC (no constructor in widgets.cpp) */
 public:
     virtual void Slot24(void* context);          // fn_80220E08 (implicit dtor fn_80228FFC)
-    void* canvas;                                // 0x244
+    gxCanvas* canvas;                            // 0x244
 };
 
 class IntSlider : public UIWidget {  /* Class name unproven (allocation tag "IntSlider"); vtable lbl_8033E668 */
@@ -707,7 +745,9 @@ public:
     virtual void Slot3C(int x, int y);           // fn_80222120
     virtual void Slot40(int x, int y);           // fn_80222178
     virtual void Slot4C(int x, int y);           // fn_80222234
-    unsigned char fields244[0x10];  // 0x244, read through widgets.cpp's MenuSelectionPrefix
+    MenuHitTableNew* table;      // 0x244
+    unsigned char active;        // 0x248
+    int row, column;             // 0x24C
 };
 
 class CircleList : public UIWidget {  /* Class name unproven (allocation tag "CircleList"); vtable lbl_8033E560 */
@@ -715,8 +755,10 @@ public:
     CircleList(struct WidgetDesc* desc, void* context);  // fn_80222BDC
     virtual ~CircleList(void);                   // fn_80222C8C
     virtual void Slot28(void);                   // fn_80222CFC
-    void* context;               // 0x244
-    unsigned char rest248[0x10]; // 0x248, read through widgets.cpp's UnsignedAssetPrefix
+    StringList* list;            // 0x244
+    GTextFont* font;             // 0x248
+    unsigned int color;          // 0x24C
+    float radius, rate;          // 0x250
 };
 
 class StringList;
@@ -757,7 +799,12 @@ public:
     virtual ~MenuImage(void);  // fn_80223B94
     virtual void Slot28(void);  // fn_80223C20
     virtual void Slot7C(void);  // fn_80223CC4
-    unsigned char fields244[0x24];  // 0x244, read through widgets.cpp views
+    float x, y;                  // 0x244
+    int selected;                // 0x24C
+    void* image;                 // 0x250
+    float width, height, alpha;  // 0x254
+    UIContext* asset;            // 0x260
+    int* state;                  // 0x264
 };
 class MovieWidget : public UIWidget {  /* Class name unproven (allocation tag "MovieWidget"); vtable lbl_8033E350 */
 public:
@@ -766,7 +813,12 @@ public:
     virtual void Slot28(void);                   // fn_8022419C
     virtual void Slot7C(void);                   // fn_80224028
     virtual void Slot80(void);                   // fn_80224160
-    unsigned char fields244[0x24];  // 0x244, read through widgets.cpp's LargeImage355/RenderRequestPrefix views
+    float x, y, width, height;   // 0x244
+    void* movie;                 // 0x254
+    const char* name;            // 0x258
+    bool notify;                 // 0x25C
+    int (*callback)(void*);      // 0x260
+    void* context;               // 0x264
 };
 
 class DynamicLoadBackground : public UIWidget {  /* Class name unproven (allocation tag "DynamicLoadBackground"); vtable lbl_8033E2CC */
@@ -774,7 +826,8 @@ public:
     DynamicLoadBackground(WidgetDesc* desc);  // fn_802241C8
     virtual ~DynamicLoadBackground(void);  // fn_802242A4
     virtual void Slot28(void);  // fn_80224328
-    unsigned char fields244[0x14];  // 0x244, read through widgets.cpp views
+    float x, y, width, height;   // 0x244
+    void* image;                 // 0x254
 };
 class FadeButton : public UIWidget {  /* Class name unproven (allocation tag "FadeButton"); vtable lbl_8033E248 */
 public:
@@ -786,7 +839,19 @@ public:
     virtual int Slot6C(int key);  // fn_80224B0C
     virtual void Slot74(int key, void* value);  // fn_80224864
     virtual void Slot7C(void);  // fn_802245C8
-    unsigned char fields244[0x48];  // 0x244, read through widgets.cpp views
+    int frame, mode;             // 0x244
+    float elapsed;               // 0x24C
+    void* context;               // 0x250
+    int token;                   // 0x254
+    int* focus;                  // 0x258
+    int (*callback)(void*);      // 0x25C
+    bool active, pressed;        // 0x260
+    int speed;                   // 0x264
+    float alpha, blend;          // 0x268
+    float x, y, width, height;   // 0x270
+    void* image;                 // 0x280
+    UIContext* asset;            // 0x284
+    UIContext* scope;            // 0x288
 };
 
 class TextBox : public UIWidget {  /* Class name unproven (allocation tag "TextBox"); vtable lbl_8033E1C4 */
@@ -794,7 +859,14 @@ public:
     TextBox(int context, WidgetDesc* desc);  // fn_80224B54
     virtual ~TextBox(void);  // fn_80224D40
     virtual void Slot28(void);  // fn_80224E74
-    unsigned char fields244[0x5C];  // 0x244, read through widgets.cpp views
+    int context;                 // 0x244
+    GTextFont* font;             // 0x248
+    int style, flags;            // 0x24C
+    float scale;                 // 0x254
+    unsigned char localized;     // 0x258
+    char text[64];               // 0x259
+    bool owned;                  // 0x299
+    UIContext* asset;            // 0x29C
 };
 
 struct RollingListData;
@@ -807,8 +879,16 @@ public:
     virtual int Slot64(int key);   // fn_802263CC
     virtual int Slot6C(int key);   // fn_80226528
     virtual void Slot7C(void);     // fn_80225918
-    RollingListData* list;         // 0x244
-    unsigned char rest248[0x3C];   // 0x248, read through widgets.cpp's RollingListFullPrefix
+    RollingListData* list;       // 0x244
+    GTextFont* font;             // 0x248
+    int count;                   // 0x24C
+    float stamp, x, y, lineHeight;  // 0x250
+    float period, upper, lower;  // 0x260
+    float elapsed, nextStamp;    // 0x26C
+    int direction;               // 0x274
+    RollingRow* rows;            // 0x278
+    int* focus;                  // 0x27C
+    int token;                   // 0x280
 };
 
 class RotImage : public UIWidget {  /* Class name unproven (allocation tag "RotImage"); vtable lbl_8033E0BC */
@@ -816,14 +896,21 @@ public:
     RotImage(WidgetDesc* desc);  // fn_802269A8
     virtual ~RotImage(void);  // fn_80226AD0
     virtual void Slot28(void);  // fn_80226B6C
-    unsigned char fields244[0x1C];  // 0x244, read through widgets.cpp views
+    void* image;                 // 0x244
+    UIContext* asset;            // 0x248
+    float x, y, height, width;   // 0x24C
+    int value;                   // 0x25C
 };
 class ControlButton : public UIWidget {  /* Class name unproven (allocation tag "ControlButton"); vtable lbl_8033E038 */
 public:
     ControlButton(struct WidgetDesc* desc);  // fn_80226CBC
     virtual ~ControlButton(void);            // fn_80226F00
     virtual void Slot28(void);               // fn_80226F94
-    unsigned char fields244[0x20];  // 0x244, read through widgets.cpp views
+    gArtSet* image;              // 0x244
+    float x, y, height, width;   // 0x248
+    int mode;                    // 0x258
+    UIContext* matrix;           // 0x25C
+    bool owned;                  // 0x260
 };
 
 class ColorBackground : public UIWidget {  /* Class name unproven (allocation tag "ColorBackground"); vtable lbl_8033DFB4 */
@@ -831,18 +918,25 @@ public:
     ColorBackground(WidgetDesc* desc);  // fn_802270DC
     virtual ~ColorBackground(void);  // fn_80227244
     virtual void Slot28(void);  // fn_802272D4
-    unsigned char fields244[0x30];  // 0x244, read through widgets.cpp views
+    float x, y, width, height;   // 0x244
+    int texture;                 // 0x254
+    float rate, stamp;           // 0x258
+    UIContext* asset;            // 0x260
+    bool increasing;             // 0x264
+    float blend, angle;          // 0x268
+    bool reverse;                // 0x270
 };
 class TopTabDisplay : public UIWidget {  /* Class name unproven (allocation tag "TopTabDisplay"); vtable lbl_8033DF30 */
 public:
     TopTabDisplay(void* first, struct WidgetDesc* desc, void* second);  // fn_80227E84
     virtual ~TopTabDisplay(void);  // fn_80227F5C
     virtual void Slot28(void);     // fn_80228010
-    bool flag;                     // 0x244
-    unsigned char gap245[3];
-    void* first;                   // 0x248
-    void* second;                  // 0x24C
-    unsigned char rest250[0xC];    // 0x250, read through widgets.cpp views
+    bool fixedOrigin;            // 0x244
+    NameList* list;              // 0x248
+    const char* title;           // 0x24C
+    GTextFont* font;             // 0x250
+    gArtSet* frame;              // 0x254
+    gArtSet* panel;              // 0x258
 };
 
 class TabBox : public UIWidget {  /* Class name unproven (allocation tag "TabBox"); vtable lbl_8033DEAC */
@@ -850,7 +944,7 @@ public:
     TabBox(WidgetDesc* desc);  // fn_80227D00
     virtual ~TabBox(void);  // fn_80227D64
     virtual void Slot28(void);  // fn_80227DE8
-    unsigned char fields244[0x4];  // 0x244, read through widgets.cpp views
+    gArtSet* image;              // 0x244
 };
 
 class SwfAnim;

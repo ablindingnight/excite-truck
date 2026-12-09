@@ -38,7 +38,6 @@ struct WidgetDispatch {virtual ~WidgetDispatch();virtual void Slot0c();virtual v
 
 struct CallbackPrefix {char prefix[0x254];unsigned char active,unknown255,flag256,flag257;int(*callback)(void*);void* context;};
 
-struct ModelResourcePrefix {void* vtable;int resource;};
 struct WidgetProperty {void* value;int key,bytes;void* buffer;};
 // The factory identifies type/style and two separate integers at +0x88/+0x8c.
 // name marks the start of string storage; its capacity is not established here.
@@ -50,10 +49,6 @@ struct WidgetDesc {
 };
 // Observed canvas member only; this prefix does not establish the complete widget size.
 struct gxCanvas;
-struct CanvasWidgetPrefix {char prefix[0x244];gxCanvas* canvas;};
-typedef char CanvasWidgetMemberOffset[((unsigned long)&((CanvasWidgetPrefix*)0)->canvas)==0x244?1:-1];
-struct IntWatchPrefix {char prefix[0x254];int* value;};
-struct FlagTextPrefix {char prefix[0x254];unsigned char* flag;};
 struct WidgetFragment {inline int ProjectX(float scale,int index){return left+(int)(scale*(float)index);}inline int Left() const{return left;}inline int Top() const{return top;}
  void* vtable;
  int left,top,right,bottom,kind;
@@ -147,18 +142,12 @@ extern "C" {
 
 
 struct Background;
-struct BackgroundWidgetPrefix {
- char base[0x244];Background* active;const char* textureName;float amount;
- unsigned char flag250,flag251,pad252[2];int option;
-};
-typedef char BackgroundWidgetPrefixSizeCheck[(sizeof(BackgroundWidgetPrefix)==0x258)?1:-1];
 extern "C" {
 
 void UpdateBackgroundWidgets(Background*);void DrawBackgroundLayer(Background*);void FreeBackground(Background*);
 }
 
 
-struct WatchedChildPrefix {char base[0x254];void* watched;int kind;};
 extern "C" {
 
 unsigned char* fn_80216708();
@@ -166,12 +155,11 @@ unsigned char* fn_80216708();
 
 
 struct WindowOffsetPrefix {char prefix[0x454];int x,y;};
-struct WidgetWindowOffsetPrefix {char prefix[0x244];int x,y;unsigned char enabled;};
 extern "C" {
 void ResetMenuCursor(void*);
 static inline float InlineWidgetMinimum(float value,float bound){if(value<bound)return value;return bound;}
 static inline float InlineWidgetMaximum(float value,float bound){if(value>bound)return value;return bound;}
-static inline void InlineOffsetSet(WidgetWindowOffsetPrefix* f,int x,int y){f->x=x;f->enabled=1;f->y=y;}
+static inline void InlineOffsetSet(UIDragArea* f,int x,int y){f->offsetX=x;f->enabled=1;f->offsetY=y;}
 }
 
 
@@ -182,13 +170,6 @@ void ShowWindowGroup(void*,int,float);void HideWindowGroup(void*,int,float);
 }
 
 
-struct TimedAnimationPrefix {
- char base[0x244];unsigned char active,pad245[3];float elapsed,period;void* handle;
-};
-struct WatchedAnimationPrefix {
- TimedAnimationPrefix base;void* watched;float low,high;int option,mode;
-};
-typedef char TimedAnimationPrefixSize[(sizeof(TimedAnimationPrefix)==0x254)?1:-1];
 extern "C" {
 extern const float lbl_805634EC;
 }
@@ -200,9 +181,7 @@ extern int gLayoutWidth,gLayoutHeight;
 }
 
 
-struct IntegerAnimationPrefix {TimedAnimationPrefix base;int* watched;int low,high,step;};
 struct ObservedScrollState {int size,visible,offset;};
-struct ScrollAnimationPrefix {TimedAnimationPrefix base;int direction;ObservedScrollState* state;};
 extern "C" {
 extern const float lbl_805634C4;
 }
@@ -211,7 +190,6 @@ extern const float lbl_805634C4;
 #include "game/swfanim.h"
 #include "game/dynotex.h"
 void* operator new(unsigned long,const char*);
-struct SwfWidgetPrefix {char base[0x244];SwfAnim* animation;unsigned char owned;};
 extern "C" {
 
 
@@ -228,10 +206,6 @@ void ClampBoundsToRegion(ObservedClipPrefix* self,int left,int top,int right,int
 
 
 struct ObservedValueProvider {virtual ~ObservedValueProvider();virtual void Read(void**,int*);virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual void Slot1c();virtual void Slot20();virtual float Value();virtual void SetValue(float);};
-struct ProviderWidgetPrefix {
- char base[0x244];unsigned char active,pad245[3];ObservedValueProvider* provider;
- void* first;void* second;int width;float elapsed;
-};
 extern "C" {
 
 }
@@ -241,18 +215,14 @@ extern "C" {
 }
 
 
-struct NumericCaptionPrefix {char base[0x254];float scale,bias;int* value;const char* format;char text[1];};
-typedef char NumericCaptionPrefixSize[(sizeof(NumericCaptionPrefix)==0x268)?1:-1];
 extern "C" {
 
 int sprintf(char*,const char*,...);void ReplacePeriodsWithSeparator(char*);
-void UpdateNumericDisplay(UILabel*);
-void UpdateNumericDisplay(UILabel* self);
+void UpdateNumericDisplay(IntNumeric*);
+void UpdateNumericDisplay(IntNumeric* self);
 }
 
 
-struct ChoiceWidgetPrefix {char base[0x254];int* value;int count;int first,second,style;char unknown268[0x50];const char** choices;int* focus;int token;};
-typedef char ChoiceWidgetPrefixSize[(sizeof(ChoiceWidgetPrefix)==0x2c4)?1:-1];
 extern "C" {
 
 int fn_80129BC4(UIWidget*);int* UpdateMenuEntries(void*,int,UIWidget*);
@@ -268,13 +238,13 @@ void UpdateWindowMenuSelection(void*);void UpdateMenuSelection(void*);
 extern "C" {
 
 unsigned int CountNullTerminatedStrings(const char*);
-unsigned int strlen(const char*);int MakeWidgetToken(int,int);void UpdateChoiceWidgetText(UILabel*);
+unsigned int strlen(const char*);int MakeWidgetToken(int,int);void UpdateChoiceWidgetText(Multi*);
 }
 
 
 extern "C" {
 extern const char lbl_8055B87C[4];
-void UpdateChoiceWidgetText(UILabel* self);
+void UpdateChoiceWidgetText(Multi* self);
 }
 
 
@@ -292,21 +262,12 @@ struct ChoiceProviderDispatch :ChoiceProviderData {
  virtual void Previous();virtual void Next();virtual int HasPrevious();virtual int HasNext();
 };
 // Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
-struct ProviderChoicePrefix {
- char base[0x254]; // 0x000..0x253: observed prefix, not a recovered base class
- ChoiceProviderDispatch* provider; // 0x254
- int* focus; // 0x258
- int token; // 0x25C
- float previousTime,nextTime; // 0x260, 0x264
- int fontResource; // 0x268: passed to font measurement/text APIs, not a pixel height
-};
 extern "C" {
 float GetElapsedSeconds();void SuppressKeySound();void UpdateUIPulse(int);
 }
 
 
 #include "game/uistyle.h"
-struct ChoiceResourcePrefix {char base[0x2c4];int resource;};
 extern "C" {
 int AllocUIStyle(const UIStyleInputFields*);void ReleaseUIStyleRecord(int);
 }
@@ -317,7 +278,6 @@ int AllocUIStyle(const UIStyleInputFields*);void ReleaseUIStyleRecord(int);
 struct MenuEntryCountPrefix {void* entries;int unknown4,count;};
 typedef char MenuEntryCountOffset8[((unsigned long)&((MenuEntryCountPrefix*)0)->count)==8?1:-1];
 struct ObservedListViewport {int total,page,start;inline int Total() const{return total;}};
-struct RowListPrefix {char base[0x244];StringList* list;ObservedListViewport* view;int unknown24c,columns,rows,rowHeight;int* selected;int direction;float elapsed;unsigned char active;};
 static inline void SetListViewport(ObservedListViewport* view,int position){
  view->start=position;int limit=view->total-view->page;if(position>limit)view->start=limit;
  if(view->start<0)view->start=0;
@@ -326,14 +286,14 @@ static inline void SetListViewportValue(int position,ObservedListViewport* view)
 extern "C" {
 extern const char lbl_8055B880[2];
 extern const float lbl_80563504,lbl_80563510;
-int CalculateStyleTextHeight(int,const char*);void UpdateListSelection(UIWidget*);
+int CalculateStyleTextHeight(int,const char*);void UpdateListSelection(ListBox*);
 typedef struct RowInputListNew {int unknown0,unknown4,count,version;} RowInputListNew;
 typedef struct RowInputViewNew {int total,page,start;} RowInputViewNew;
 typedef struct RowInputReceiverNew {void* vtable;int left,top,right,bottom,kind;unsigned char flag18,flag19,shown,enabled;char gap1c[0x218];unsigned char dirty;char gap235[15];RowInputListNew* list;RowInputViewNew* view;int unknown24c,columns,rows,rowHeight;int* selected;int direction;float elapsed;unsigned char active;} RowInputReceiverNew;
 typedef char RowInputAddressWordSizeCheckNew[(sizeof(void*)==sizeof(int))?1:-1];
 typedef char RowInputReceiverPrefixSizeCheckNew[(sizeof(RowInputReceiverNew)==0x26c)?1:-1];
 
-void UpdateListSelection(UIWidget* self);
+void UpdateListSelection(ListBox* self);
 }
 
 
@@ -342,7 +302,6 @@ extern const u32 gColorGray;
 
 }
 
-struct RowInputDispatch {virtual ~RowInputDispatch();virtual void Slot0c();virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual void Slot1c(int,int);virtual void Slot20();virtual void Slot24();virtual void Slot28();virtual void Slot2c();virtual void Slot30();virtual void Slot34();virtual void Slot38();virtual void Slot3c();virtual void Slot40();virtual void Slot44();virtual void Slot48();virtual void Slot4c(int,int);virtual void Slot50();virtual void Slot54();virtual void Slot58();virtual void Slot5c();virtual void Slot60();virtual void Slot64();virtual void Slot68();virtual void Slot6c();virtual void Slot70();virtual void Slot74(int,void*);virtual int Slot78();virtual void Slot7c();virtual void Slot80();virtual int Slot84();virtual const char* Slot88();};
 
 extern "C" {
 int MakeWidgetToken(int x,int y);
@@ -358,7 +317,6 @@ void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
 }
 
 typedef UIXform ChoicePoseNew;
-struct RotatingChoiceFieldsNew {char base[0x368];int resource;unsigned char mode;UIContext* pose;};
 struct RotatingChoiceDescriptorNew {u32 first;int flags,x,y,width,height,kind;float scale;char name[0x64];u32 option84,gap88,gap8c,option90,option94,gap98,gap9c,gapa0;float rx,ry,rz;};
 extern "C" {extern const float lbl_805634F0,lbl_805634F4,lbl_805634F8;}
 static inline float ChoiceDotContractNew(float x,float y,float z,float a,float b,float c){return z*c+(x*a+y*b);}
@@ -371,8 +329,6 @@ static inline void ChoiceApplyOffsetNew(ChoicePoseNew* pose,const Vec* input){Ro
 extern "C" {
 
 }
-struct SteppedFloatPrefix {char base[0x244];float* value;float minimum,maximum,step;void* image;int* focus;int token;float previousTime,nextTime;};
-typedef char SteppedFloatPrefixObservedSize268[sizeof(SteppedFloatPrefix)==0x268?1:-1];
 extern "C" {
 extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
 }
@@ -386,8 +342,6 @@ void DebugPrint(const char*,...);
 
 extern "C" {}
 typedef UIContext CircularPoseTypedNew;
-typedef struct CircularListTypedNew {int version;void* entries;int count;} CircularListTypedNew;
-typedef struct CircularPaintNew {void* vtable;int left,top,right,bottom,kind;char gap18[0x22c];StringList* list;GTextFont* font;unsigned int color;float radius,rate;} CircularPaintNew;
 
 
 extern "C" {
@@ -395,8 +349,7 @@ extern const float lbl_805634D8,lbl_80563528;extern const char lbl_8055B8A8[3];
 
 }
 
-extern "C" {u32 GetSelectionColor(UIWidget*,int);extern int gLayoutWidth,gLayoutHeight;}
-struct SelectionDrawFieldsNew {char base[0x244];const char* labels[33];int count;int* selected;unsigned char available[33];char pad2f1[3];float widths[33];int icons[33];GTextFont* resource;float spacing,scale,scrollX,first,second,pulse;};
+extern "C" {u32 GetSelectionColor(BottomBar*,int);extern int gLayoutWidth,gLayoutHeight;}
 extern "C" {extern const float lbl_805634EC,lbl_805634F4,lbl_80563534;}
 static inline float SelectionDrawTopNew(const UIWidget* self){return (240.0f)-(float)self->top;}
 extern "C" {
@@ -444,7 +397,6 @@ void UpdateViewportDimensions(UIWidget*,float);
 }
 extern "C" {double sin(double);}
 struct ModelFitMatrixNew {RotationMatrix basis;RotationVec translation;};
-struct ModelFitAssetNew {void* dispatch;int resource;ModelFitMatrixNew matrix;float angle,speed;};
 struct ModelAxisRangeNew {
  float minimum, maximum;
  inline float Span() const { return maximum - minimum; }
@@ -502,10 +454,7 @@ static inline float ObservedAbsDecision(float value){return (float)__fabs(value)
 extern "C" {
 }
 
-struct EditorDispatch {virtual ~EditorDispatch();virtual void Slot0c();virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual void Slot1c(int,int);virtual void Slot20();virtual void Slot24();virtual void Slot28();virtual void Slot2c();virtual void Slot30();virtual void Slot34();virtual void Slot38();virtual void Slot3c();virtual void Slot40();virtual void Slot44();virtual void Slot48();virtual void Slot4c();virtual void Slot50();virtual void Slot54();virtual void Slot58();virtual void Slot5c();virtual void Slot60();virtual void Slot64(int);virtual void Slot68();virtual void Slot6c();virtual void Slot70();virtual void Slot74(int,void*);virtual int Slot78();virtual void Slot7c();virtual void Slot80();virtual int Slot84();virtual const char* Slot88();};
 
-struct TextEntryPrefix {char base[0x244];int state,capacity,stride,cursor;char unknown254[0x800];char* buffer;int font;void* first;void* second;};
-typedef char TextEntryPrefixSize[(sizeof(TextEntryPrefix)==0xa64)?1:-1];
 extern "C" {
 
 void SetCanvasClip(void*,int,int,int,int);void fn_80228DC4(ObservedClipPrefix*,void*,int,int,int,int);
@@ -513,22 +462,13 @@ void CalculateTextCursorPosition(int,const char*,int,int*,int*);void DrawCanvasL
 int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYellow;
 }
 
-struct PointerEventDispatch {virtual ~PointerEventDispatch();virtual void Slot0c();virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual void Slot1c(int,int);virtual void Slot20();virtual void Slot24();virtual void Slot28();virtual void Slot2c();virtual void Slot30();virtual void Slot34();virtual void Slot38();virtual void Slot3c(int,int);virtual void Slot40();virtual void Slot44();virtual void Slot48();virtual void Slot4c();virtual void Slot50();virtual void Slot54();virtual void Slot58();virtual void Slot5c();virtual void Slot60();virtual void Slot64();virtual void Slot68();virtual void Slot6c();virtual void Slot70();virtual void Slot74(int,void*);virtual int Slot78();virtual void Slot7c();virtual void Slot80();virtual int Slot84();virtual const char* Slot88();};
 
-struct LeafByte24c {char base[0x24c];unsigned char value;};
 struct LeafStoredValue {char base[0x254];int* destination;int value;};
-struct LeafActivity {char base[0x244];unsigned char active;char padding[3];float elapsed;};
-struct LeafChildDispatch {virtual ~LeafChildDispatch();virtual void Slot0c();virtual void Slot10();virtual void Slot14();virtual int HitTest(int,int,int,int);};
-struct LeafChildPrefix {char base[0x244];LeafChildDispatch* child;int first,second;};
-struct LeafResource250 {char base[0x250];void* resource;};
 extern "C" {
 void DrawWholeModel(int,void*);
 }
 
 
-struct AdapterTarget {virtual ~AdapterTarget();virtual void Name(const char*);virtual int Enter();virtual void Slot14();virtual int Leave();virtual void Draw();virtual int Flags();virtual int State();};
-struct AdapterPrefix {char base[0x244];const char* name;char lastName[32];AdapterTarget* target;unsigned char owned;char padding[3];int left,top,right,bottom;};
-typedef char AdapterPrefixSize[(sizeof(AdapterPrefix)==0x280)?1:-1];
 extern "C" {
 void* memset(void*,int,unsigned long);int strcasecmp(const char*,const char*);
 void UpdateViewportDimensions(UIWidget*,float);
@@ -537,56 +477,36 @@ void ClearRenderScreen(int);
 
 
 // Measured ABI prefix views for independent remaining widget methods.
-struct Bound2a8 {char base[0x2a8];int* focus;int token;};
 struct Bound274 {char base[0x274];int* focus;int token;};
-struct Bound258 {char base[0x258];int* focus;int token;};
-struct Bound27c {char base[0x27c];int* focus;int token;};
-struct Bound264 {char base[0x258];int(*callback)(void*);void* context;int token;int* focus;};
-struct SelectionPrefix {char base[0x2c8];int count;int* selected;unsigned char available[33];char padding2f1[3];float widths[33];int icons[33];GTextFont* resource;float period,scale,speed,first,second,pulse;char gap418[4];unsigned char locked;};
-typedef char SelectionPulseOffset[(sizeof(SelectionPrefix)==0x420)?1:-1];
-struct PrefixFlag248 {char base[0x248];unsigned char value;};
-struct PrefixFlag250 {char base[0x250];unsigned char value;};
-struct PrefixFlag258 {char base[0x258];unsigned char value;};
-struct RenderPrefix {char base[0x244];float x,y,w,h;void* resource;};
-struct TweenPrefix {char base[0x24c];int selected;char gap250[12];float blend;char gap260[4];int* state;};
 
-// RichCaptionPrefix supplies the same text/font fields to the legacy bitmap draw callback.
 extern "C" {
 
 void GetBindingText(char*,int,Binding*);void BlitCanvasToScreen(gxCanvas*,int,int);void fn_802ECFEC(void*);void RenderMovieInfo(void*,float,float,float,float);
-void UnlockSelectionPrefix(UIWidget*);
+void UnlockSelectionPrefix(BottomBar*);
 void MarkParentWidgetDirty(WidgetFragment* self);
 void fn_80221EA0(WidgetFragment* self,int key,void* value,int size);
-void LockSelectionPrefix(UIWidget* self);
-void UnlockSelectionPrefix(UIWidget* self);
-int GetSelectionCount(UIWidget* self);
-int GetSelectionGroup(UIWidget* self,int index);
+void LockSelectionPrefix(BottomBar* self);
+void UnlockSelectionPrefix(BottomBar* self);
+int GetSelectionCount(BottomBar* self);
+int GetSelectionGroup(BottomBar* self,int index);
 }
 
 
 struct FormatTarget {virtual ~FormatTarget();virtual void Slot0c();virtual void Format(char*,int);virtual int Increase();virtual int Decrease();};
-struct FormatPrefix {char base[0x254];char text[80];FormatTarget* target;int* focus;int token;};
-struct DirectionPrefix {char base[0x254];FormatTarget* target;int direction;};
-struct FloatFormatPrefix {char base[0x254];float scale,bias;float* value;const char* format;char text[1];};
-struct SelectionColorPrefix {char base[0x2cc];int* selected;unsigned char flags[0x44];char gap314[0x100];float pulse;char gap418[4];unsigned char locked;};
 extern "C" {
 
 int sprintf(char*,const char*,...);void ResetMenuCursor(void*);
-void UpdateFloatWidgetText(UILabel* self);
-void RefreshSpinCtlText(UILabel* self);
-void UpdateFormatWidgetText(UILabel* self);
-u32 GetSelectionColor(UIWidget* self,int index);
+void UpdateFloatWidgetText(Numeric* self);
+void RefreshSpinCtlText(SpinCtl* self);
+void UpdateFormatWidgetText(SpinText* self);
+u32 GetSelectionColor(BottomBar* self,int index);
 }
 
 
-struct CaptionBufferPrefix {char base[0x254];const char* label;char gap258[16];char text[1];};
-struct OptionalResourcePrefix {char base[0x244];int resource;char gap248[16];void* optional;};
-struct BindingFieldPrefix {char base[0x254];char buffer[24];int parameter;Binding* value;};
-struct HitAreaPrefix {char base[0x264];int x,y,width,height;};
 extern "C" {
 
 int strcmp(const char*,const char*);
-int CheckHitAreaBounds(UIWidget* self,int x,int y);
+int CheckHitAreaBounds(Slider* self,int x,int y);
 }
 
 extern "C" {
@@ -598,22 +518,10 @@ extern "C" {
 
 }
 
-struct TwoCleanupPrefix {char base[0x250];void* image;char gap254[12];UIContext* asset;};
-struct ThreeCleanupPrefix {char base[0x280];void* image;UIContext* assetFirst;UIContext* assetSecond;};
-struct TimedFocusPrefix {char base[0x24c];float stamp;char gap250[4];int token;int* focus;char gap25c[4];unsigned char active,inactive;char gap262[6];float value,previous;};
 extern "C" {
 void FreeMovieInfo(void*);
 }
 
-struct PairImage248 {char base[0x248];void* first;void* second;};
-struct PairImage25c {char base[0x25c];void* first;void* second;};
-struct ArtImage244Prefix {char base[0x244];gArtSet* image;};
-struct GXAssetImage244Prefix {char base[0x244];void* image;UIContext* asset;};
-struct SceneResourcePrefix {char base[0x244];gArtSet* model;float x,y,height,width;int frame;UIContext* asset;unsigned char owned;};
-struct ResourceHandlePrefix {char base[0x254];int handle;char gap258[8];UIContext* asset;};
-struct TripleResourcePrefix {char base[0x250];GTextFont* resource;gArtSet* first;gArtSet* second;};
-struct RichCaptionPrefix {char base[0x244];const char* label;char text[256];BitmapFont* renderer;};
-struct SliderRangePrefix {char base[0x244];int* value;char gap248[8];int minimum,maximum;unsigned char dragging;};
 struct MenuRecord {char base[0x20];void* context;int(*callback)(void*);};
 struct MenuRowPrefix {void* handle;char rest[32];};
 struct MenuSelectionPrefix {char base[0x244];MenuRowPrefix* rows;unsigned char active;char pad249[3];int row,column;};
@@ -624,9 +532,6 @@ void gxForgetTexture(int);void mrModelUnload(int);int ResourceExists(const char*
 
 struct KeyDetect {char label[24];Binding* binding;};
 typedef char KeyDetectSize28[sizeof(KeyDetect)==28?1:-1];
-struct DelegatePaintDispatch {virtual ~DelegatePaintDispatch();virtual void Paint(int,int,int,int,int,const char*);};
-struct DelegatePaintPrefix {char base[0x244];DelegatePaintDispatch* child;int first,second,third;};
-struct ResourceDescriptorPrefix {int zero,token,x,y,kind,width,height;float point;char text[0x64];int extra84,extra88,extra8c,extra90,extra94,extra98,extra9c,extraa0,extraa4;};
 extern "C" {
 extern KeyDetect gKeyDetect;
 void InitializeJoyStatus(int);int FindValidInputBinding(Binding*);void ClearKeyQueue();void DebugPrint(const char*,...);
@@ -634,14 +539,10 @@ int UpdateKeyDetect(int* result);
 void DrawTabBox(gArtSet* self,float x,float y,float width,float height);
 }
 
-struct SelectNavigationPrefix {char base[0x2c8];int count;int* selected;unsigned char available[1];};
 
-struct ImageAlphaPrefix {char base[0x244];float x,y;char gap24c[4];void* image;float width,height,blend;UIContext* asset;};
 struct RollingRow {float current,previous,target;};
 struct RollingRowsCount {char base[8];int count;};
 struct RollingRowsPrefix {char base[0x244];RollingRowsCount* list;char gap248[20];float speed,period,upper,lower;char gap26c[12];RollingRow* rows;};
-struct SelectionActionDispatch {virtual ~SelectionActionDispatch();virtual void Slot0c();virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual int State();};
-struct SelectionActionPrefix {char base[0x244];SelectionActionDispatch* child;char gap248[24];int token;int* focus;};
 extern "C" {
 
 struct SelectBooleanNavigationRelativeNew {char base[0x2c8];int count;int* selected;bool available[33];};
@@ -658,47 +559,31 @@ void ScrollRollingRows(UIWidget* self,int delta);
 }
 
 
-struct AssetRotationPrefix {char base[0x25c];UIContext* matrix;unsigned char owned;};
-struct AssetFormatPrefix {char base[0x244];int first;GTextFont* resource;char gap24c[13];char text[64];unsigned char owned;char gap29a[2];UIContext* asset;};
 extern "C" {
 extern const float lbl_805634F8;extern const char lbl_8055B88C[4];
 void GamePanic(const char*,...);
-void InitTextBoxRotation(UIWidget*,float,float,float);
-void SetAssetRotation(UIWidget*,float,float,float);
+void InitTextBoxRotation(TextBox*,float,float,float);
+void SetAssetRotation(ControlButton*,float,float,float);
 void DrawTabBoxBackground(float x,float y,float width,float height);
 
 }
 
-struct SourceResourcePrefix {char base[0x244];int kind;union {void* resource;GTextFont* font;};char gap24c[12];const char* name;char cached[32];};
 typedef UIContext FullDrawStatePrefix;
 typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix)==60?1:-1];
-struct FocusPaintPrefix {
- char base[0x244]; // 0x000..0x243: observed widget prefix
- DelegatePaintDispatch* child; // 0x244
- int first,second,third; // 0x248, 0x24C, 0x250: forwarded paint parameters
- int* focus; // 0x254
- int token; // 0x258
-};
 struct FullFormatDispatch {virtual ~FullFormatDispatch();virtual void Bind(void**,int*);virtual void Format(char*,int);virtual int Increase();virtual int Decrease();virtual int CanNext();virtual int CanPrevious();virtual float Value();};
-struct ExtendedFormatPrefix {char base[0x254];char text[80];FullFormatDispatch* target;int* focus;int token,left,right,lineY;};
 extern "C" {
 int strncasecmp(const char*,const char*,unsigned long);
 
 }
 
-struct ExtendedLabeledFormatPrefix {char base[0x254];char text[80];FullFormatDispatch* target;int* focus;int token,left,right,lineY,labelLeft,labelRight,font;const char* label;int side;bool showArrows;};
 extern "C" {
 int CalculateStyleTextWidth(int,const char*);
 }
 
-struct GaugeValuePrefix {char base[0x248];FullFormatDispatch* target;void* background;void* marker;int inset;};
 extern "C" {
 void MoveMenuHorizontalBack(void*);void MoveMenuHorizontal(void*);void MoveMenuVertical(void*);void MoveMenuVerticalBack(void*);extern const float lbl_80563500;
 }
 
-struct SelectResourcePrefix {char base[0x3fc];GTextFont* resource;};
-struct RenderRequestPrefix {char base[0x244];float x,y,w,h;void* resource;const char* name;bool notify;char pad25d[3];int(*callback)(void*);void* context;};
-struct ImageDescriptorPrefix {char base[0x244];float x,y;int value;void* image;float width,height,alpha;UIContext* asset;void* context;};
 extern "C" {
 void* OpenMoviePlayInfo(const char*,int);int fn_802ED040(void*);int fn_802ECF90(void*,const char*);
 }
@@ -709,33 +594,19 @@ extern "C" {
 void fn_80228E80(ObservedClipPrefix* context,void* image,int x,int y,int height,int);
 }
 
-struct SliderFullPrefix {char base[0x244];int* value;void* background;void* marker;int minimum,maximum;bool dragging;char gap259[3];int* focus;int token;};
 extern "C" {
 extern const float lbl_805634E0;
 void fn_80228DC4(ObservedClipPrefix* context,void* image,int x,int y,int width,int);
 }
 
-struct MultiValuePrefix {char base[0x244];void* value;void* first;void* second;bool dragging;char gap251[3];int direction;};
-struct ThreeResourcePrefix {char base[0x244];bool flag;char gap245[3];void* first;void* second;GTextFont* resource;gArtSet* image;gArtSet* overlay;};
 extern "C" {
 
 }
 
 
-struct PageTextPrefix {
- char base[0x244]; // 0x000..0x243: observed widget prefix
- int font; // 0x244: resource handle
- char gap248[8]; // 0x248..0x24F: unknown fields, no fill or ownership claim
- int rowHeight; // 0x250
- UITable* list; // 0x254
- void* image; // 0x258: observed zero initialization; complete resource type open
- int column,iconOffset; // 0x25C, 0x260
-};
-struct DropdownRowPrefix {RowListPrefix list;int width,height;};
-struct FloatSliderPrefix {char base[0x244];bool dragging;char gap245[3];float minimum,maximum;float* value;int rate;bool negative;char gap259[3];void* background;void* marker;int oldX,oldY,oldWidth,oldHeight;int* focus;int token;};
 extern "C" {
 void DrawCanvasText(int,int,const char*,int);extern const char lbl_8055B878[4],lbl_8055B884[7];extern const float lbl_805634FC;
-void InitColumnWidget(UIWidget*,int,int,UITable*,int,const char*,int,int,int,int,int,int,int);
+void InitColumnWidget(Column*,int,int,UITable*,int,const char*,int,int,int,int,int,int,int);
 static inline int InlineWidgetAbsolute(int value){return value<0?-value:value;}
 }
 
@@ -745,7 +616,6 @@ extern "C" {
 struct MenuTablePrefix {MenuRowPrefix rows[8];int count;};
 struct RollingActionList {char base[0x14];int(*callback)(void*);unsigned char vertical;};
 struct RollingActionPrefix {char base[0x244];RollingActionList* list;char gap248[8];float stamp;char gap254[32];int direction;char gap278[4];int* focus;int token;};
-struct CenteredImagePrefix {char base[0x244];void* image;UIContext* asset;float x,y,height,width;int value;};
 extern "C" {
 
 
@@ -771,7 +641,6 @@ extern "C" {
 extern "C" {
 }
 
-struct ResourceTextPrefix {char base[0x244];int context;GTextFont* resource;int style,flags;float scale;unsigned char localized;char text[64];bool owned;char gap29a[2];UIContext* asset;};
 struct FormattedChoiceDescriptor {int unknown0,font,x,y,kind,width,height;float lineHeight;char name[0x64];int option84,option88,option8c,option90,option94,option98,option9c,optiona0,optiona4;};
 
 
@@ -779,7 +648,6 @@ extern "C" {
 int RandomIntInRange(int,int,int);const char* GetLocalizedString(const char*);
 }
 
-struct UnsignedAssetPrefix {char base[0x244];void* context;GTextFont* resource;int mode;float scale,elapsed;};
 extern "C" {
 extern const float lbl_8056351C;
 
@@ -790,7 +658,6 @@ extern "C" {
 }
 
 struct RollingListData {char base[8];int count,index;};
-struct RollingListFullPrefix {char base[0x244];RollingListData* list;GTextFont* resource;int count;float stamp,x,y,lineHeight,period,upper,lower,elapsed,nextStamp;int direction;RollingRow* rows;int* focus;int token;};
 static inline int InlineIntegerMinimum(int value,int bound){if(value<bound)return value;return bound;}
 static inline int InlineIntegerMaximum(int value,int bound){if(value>bound)return value;return bound;}
 extern "C" { extern const float lbl_80563544;
@@ -856,14 +723,12 @@ extern const float lbl_805634D8;
 }
 
 // Observed timed-image prefix: byte 0x264 is the fade direction, and 0x270 reverses angular motion.
-struct TimedImage349 {char base[0x244];float x,y,width,height;int resource;float rate,stamp;UIContext* asset;bool increasing;char pad265[3];float first,second;bool reverse;};
 extern "C" {
 extern const float lbl_805634C8;
 int LoadTextureByName(const char*,int);
 
 }
 
-struct EffectImage351 {char base[0x244];gArtSet* image;float x,y,height,width;int mode;UIContext* matrix;bool owned;};
 extern "C" {
 extern unsigned char lbl_8055EFBC;extern const char lbl_8055B8A4[3];
 }
@@ -896,11 +761,11 @@ static inline float SpinAngle359(int rate,float time){return time*(float)rate;}
 
 extern "C" {
 static inline float RotationScale360(float a,float b){return a*b;}
-void SetAssetRotation(UIWidget* self,float x,float y,float z);
+void SetAssetRotation(ControlButton* self,float x,float y,float z);
 }
 
 extern "C" {
-void InitTextBoxRotation(UIWidget* self,float x,float y,float z);
+void InitTextBoxRotation(TextBox* self,float x,float y,float z);
 }
 
 extern "C" {extern const float lbl_805634E8;
@@ -911,12 +776,12 @@ extern "C" {
 
 }
 
-static inline int FocusSelected(FocusPaintPrefix* w){int on=0;if(w->focus&&*w->focus==w->token)on=1;return on;}
+static inline int FocusSelected(TabButton* w){int on=0;if(w->watched&&*w->watched==w->value)on=1;return on;}
 extern "C" {
 }
 
 extern "C" {
-void InitColumnWidget(UIWidget* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third);
+void InitColumnWidget(Column* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third);
 }
 
 extern "C" {
@@ -938,11 +803,9 @@ int GetControlGroup(GroupSearchProxyNew* self);
 typedef struct MenuHitListNew {int unknown0,unknown4,count,version;} MenuHitListNew;
 typedef struct MenuHitEntryNew {MenuHitListNew* list;char label[32];} MenuHitEntryNew;
 typedef struct MenuHitTableNew {MenuHitEntryNew entries[8];int count;} MenuHitTableNew;
-typedef struct MenuHitWidgetNew {void* vtable;int left,top,right,bottom,kind;unsigned char flag18,flag19,shown,enabled;char gap_1c[0x228];MenuHitTableNew* table;unsigned char active;char gap249[3];int row,column;} MenuHitWidgetNew;
 
 extern "C" {
 typedef char MenuHitTablePrefixSizeCheckNew[(sizeof(MenuHitTableNew)==292)?1:-1];
-typedef char MenuHitWidgetPrefixSizeCheckNew[(sizeof(MenuHitWidgetNew)==0x254)?1:-1];
 static inline int MenuBoundAddNew(int a,int b){return a+b;}
 
 }
@@ -1058,8 +921,7 @@ void fn_802194F4(UIWidget* self){FocusNextWidget(self->window);}
 void ClearWidgetWindowFocus(UIWidget* self){UpdateWindowFocus(self->window,0);}
 void FocusPrevFromWidget(UIWidget* self){FocusPrevWidget(self->window);}
 void UIDragArea::Slot3C(int x, int y) {
- WidgetWindowOffsetPrefix* fields=(WidgetWindowOffsetPrefix*)this;
- InlineOffsetSet(fields,-x,-y);
+ InlineOffsetSet(this,-x,-y);
 }
 void UIDragArea::Slot4C(int x, int y) {
 
@@ -1088,13 +950,13 @@ void UpdateWidgetBounds(UILabel* self){
  self->Slot1C(left,top);SetWidgetSize(self,right-left,bottom-top);
 }
 CheckBox::CheckBox(int x,int y,const char* text,unsigned char* flag,int height) : UILabel(x,y,0,height,0,0) {
- strcpy((char*)this+0x258,text);((FlagTextPrefix*)this)->flag=flag;
+ strcpy(this->text,text);this->flag=flag;
  AddWidgetNotify(this,0,flag,1);UpdateWidgetBounds(this);
 }
 
 int CheckBox::Slot64(int key){return UIWidget::Slot64(key);}
 gText::gText(int x,int y,int width,UIImage* value,void* watched) : UIImageButton(x,y,width,0,0,value) {
- ((WidgetFragment*)this)->label=(const char*)watched;if(watched)AddWidgetNotify(this,0,watched,4);}
+ this->watched=(int*)watched;if(watched)AddWidgetNotify(this,0,watched,4);}
 gText::~gText(void) {}
 ArtWidget::ArtWidget(WidgetDesc* desc,const char* text,int value) : UIWidget(desc) {
  InitializeArtWidget(this,desc->flags,text,desc->field9c,value,desc->fielda0,desc->fielda4!=0);}
@@ -1113,9 +975,9 @@ void InitializeArtWidget(UIWidget* self,int kind,const char* name,int style,int 
  default:GamePanic("ArtWidget: unknown type %d",kind);break;
  }
 }
-ArtWidget::~ArtWidget(void) {SourceResourcePrefix* f=(SourceResourcePrefix*)this;switch(f->kind){case 3:case 6:case 8:case 9:if(f->resource)gArtForget(static_cast<gArtSet*>(f->resource));break;case 2:case 4:case 5:if(f->font)ReleaseGTextFont(f->font);break;}f->resource=0;}
-void ArtWidget::Slot7C(void) {UIWidget::Slot7C();SourceResourcePrefix* f=(SourceResourcePrefix*)this;switch(f->kind){case 3:case 6:case 8:case 9:if(strncasecmp(f->cached,f->name,31)!=0){if(f->resource)gArtForget(static_cast<gArtSet*>(f->resource));f->resource=gArtGet(f->name);const char* source=f->name;int remaining=32;char* destination=f->cached;while((*destination++=*source++)!=0){if(--remaining<=0){destination[-1]=0;break;}}}break;}}
-void ArtWidget::Slot28(void) {ImageFillPaintNew* fields=(ImageFillPaintNew*)this;
+ArtWidget::~ArtWidget(void) {switch(mode){case 3:case 6:case 8:case 9:if(image)gArtForget(image);break;case 2:case 4:case 5:if(font)ReleaseGTextFont(font);break;}image=0;}
+void ArtWidget::Slot7C(void) {UIWidget::Slot7C();switch(mode){case 3:case 6:case 8:case 9:if(strncasecmp(cached,text,31)!=0){if(image)gArtForget(image);image=gArtGet(text);const char* source=text;int remaining=32;char* destination=cached;while((*destination++=*source++)!=0){if(--remaining<=0){destination[-1]=0;break;}}}break;}}
+void ArtWidget::Slot28(void) {
     float x;
     float y;
     int mode;
@@ -1146,8 +1008,8 @@ void ArtWidget::Slot28(void) {ImageFillPaintNew* fields=(ImageFillPaintNew*)this
     zero = (0.0f);
     x = zero;
     y = zero;
-    CalculateScreenPosition(&x, &y, fields->left, fields->top);
-    mode = fields->mode;
+    CalculateScreenPosition(&x, &y, left, top);
+    mode = this->mode;
     {
         switch (mode) {
         case 0:
@@ -1156,16 +1018,16 @@ void ArtWidget::Slot28(void) {ImageFillPaintNew* fields=(ImageFillPaintNew*)this
             if (mode == 0) {
                 solidFlags = 1;
             }
-            solidHeight = fields->bottom - fields->top;
-            DrawScrollingRect( x,fields->color, solidFlags | 8, y - (float) solidHeight, zero, (float) Slot78(), (float) solidHeight, (float) fields->index, time, (60.0f));
+            solidHeight = bottom - top;
+            DrawScrollingRect( x,color, solidFlags | 8, y - (float) solidHeight, zero, (float) Slot78(), (float) solidHeight, (float) index, time, (60.0f));
             return;
         case 9:
-            borderImage = static_cast<gArtSet*>(fields->image);
+            borderImage = this->image;
             if (borderImage != 0) {
                 borderWidth = ((ImageFillGlobalNew*)gCurrentUnits)->padding + (float) Slot78();
                 borderX = x - (borderWidth / 2.0f);
                 x = borderX;
-                borderHeight = (float) (fields->bottom - fields->top);
+                borderHeight = (float) (bottom - top);
                 DrawArtPictureRect(borderImage, borderX, y, zero, borderWidth, borderHeight, 0, -1U);
                 frameCount = CountArtSetPictures(borderImage);
                 if (frameCount >= 2) {
@@ -1179,115 +1041,113 @@ void ArtWidget::Slot28(void) {ImageFillPaintNew* fields=(ImageFillPaintNew*)this
             }
             break;
         case 8:
-            pulseImage = static_cast<gArtSet*>(fields->image);
+            pulseImage = this->image;
             if (pulseImage != 0) {
-                pulseWatch = fields->watched;
+                pulseWatch = watched;
                 if (pulseWatch != 0) {
                     pulseFrame = *pulseWatch;
                 } else {
-                    pulseFrame = fields->index;
+                    pulseFrame = index;
                 }
                 if (pulseFrame % 2 == 0) {
                     pulseSpan = (10.0f);
                     double phase = fmod(GetElapsedSeconds(), 1.0);
                     extra = (pulseSpan * ((0.5f) + ((0.5f) * (float) sin((double) ((6.2831855f) * (float) phase))))) - (pulseSpan / 2.0f);
 
-                    DrawArtPictureRect(pulseImage, x - (0.5f)*extra, y + (0.5f)*extra, (0.0f), extra + (float) Slot78(), extra + (float) (fields->bottom - fields->top), pulseFrame, -1U);
+                    DrawArtPictureRect(pulseImage, x - (0.5f)*extra, y + (0.5f)*extra, (0.0f), extra + (float) Slot78(), extra + (float) (bottom - top), pulseFrame, -1U);
                     return;
                 }
-                DrawArtPictureRect(pulseImage, x, y, (0.0f), (float) Slot78(), (float) (fields->bottom - fields->top), pulseFrame, -1U);
+                DrawArtPictureRect(pulseImage, x, y, (0.0f), (float) Slot78(), (float) (bottom - top), pulseFrame, -1U);
                 return;
             }
             break;
         case 3:
         case 6:
-            image = static_cast<gArtSet*>(fields->image);
+            image = this->image;
             if (image != 0) {
-                imageWatch = fields->watched;
+                imageWatch = watched;
                 if (imageWatch != 0) {
                     imageFrame = *imageWatch;
                 } else {
-                    imageFrame = fields->index;
+                    imageFrame = index;
                 }
-                if ((int) fields->nativeSize != 0) {
+                if ((int) nativeSize != 0) {
                     nativeHeight = GetArtHeight(image, imageFrame);
                     DrawArtPictureRect(image, x, y, (0.0f), GetPictureWidth(image, imageFrame), nativeHeight, imageFrame, -1U);
                     return;
                 }
-                DrawArtPictureRect(image, x, y, (0.0f), (float) Slot78(), (float) (fields->bottom - fields->top), imageFrame, -1U);
+                DrawArtPictureRect(image, x, y, (0.0f), (float) Slot78(), (float) (bottom - top), imageFrame, -1U);
                 return;
             }
             break;
         case 2:
-            shaderImage = fields->font;
+            shaderImage = font;
             if (shaderImage != 0) {
-                DrawTextScrollingX(fields->text, shaderImage, x, y, zero, fields->scale, fields->color, 9, (float) fields->index, time, (60.0f));
+                DrawTextScrollingX(text, shaderImage, x, y, zero, scale, color, 9, (float) index, time, (60.0f));
                 return;
             }
             break;
         case 4:
-            stretchImage = fields->font;
+            stretchImage = font;
             if (stretchImage != 0) {
-                DrawMarqueeText(fields->text, stretchImage, x, y, zero, fields->scale, fields->color, 0x41, (float) fields->index, time, (40.0f));
+                DrawMarqueeText(text, stretchImage, x, y, zero, scale, color, 0x41, (float) index, time, (40.0f));
                 return;
             }
             break;
         case 5:
-            gradientImage = fields->font;
+            gradientImage = font;
             if (gradientImage != 0) {
-                DrawTextScrollingY(fields->text, gradientImage, x, y, zero, fields->scale, fields->color, 9, (float) fields->index, time, (5.0f));
+                DrawTextScrollingY(text, gradientImage, x, y, zero, scale, color, 9, (float) index, time, (5.0f));
                 return;
             }
             break;
         case 7:
-            DrawColoredQuad(fields->color, x, y, x + (float) Slot78(), y - (float) (fields->bottom - fields->top), zero);
+            DrawColoredQuad(color, x, y, x + (float) Slot78(), y - (float) (bottom - top), zero);
             break;
         }
     }
 }
 BackWidget::BackWidget(const char* textureName,unsigned char a,unsigned char b,int option,float amount) : UIWidget(0,0,0,0,(int)amount) {
- BackgroundWidgetPrefix* fields=(BackgroundWidgetPrefix*)this;fields->textureName=textureName;fields->amount=amount;fields->flag250=a;fields->flag251=b;fields->option=option;fields->active=0;}
+ this->textureName=textureName;this->amount=amount;flag250=a;flag251=b;this->option=option;active=0;}
 BackWidget::~BackWidget(void) {}
 void BackWidget::Slot28(void) {
- BackgroundWidgetPrefix* fields=(BackgroundWidgetPrefix*)this;
- if(fields->active){UpdateBackgroundWidgets(fields->active);DrawBackgroundLayer(fields->active);}
+ if(active){UpdateBackgroundWidgets(active);DrawBackgroundLayer(active);}
 }
 void BackWidget::Slot0C(void) {
- BackgroundWidgetPrefix* fields=(BackgroundWidgetPrefix*)this;
- fields->flag250=1;fields->flag251=1;fields->amount=(30.0f);fields->option=1;
- fields->active=CreateBackgroundWithTexture(fields->textureName,1,1,1,(30.0f));
+ flag250=1;flag251=1;amount=(30.0f);option=1;
+ active=CreateBackgroundWithTexture(textureName,1,1,1,(30.0f));
 }
-void BackWidget::Slot10(void) {BackgroundWidgetPrefix* fields=(BackgroundWidgetPrefix*)this;FreeBackground(fields->active);fields->active=0;}
+void BackWidget::Slot10(void) {FreeBackground(active);active=0;}
 RadioButton::RadioButton(int x,int y,int kind,void* watched,UIImage* child) : UIImageButton(x,y,0,0,0,child) {
- WatchedChildPrefix* fields=(WatchedChildPrefix*)this;fields->watched=watched;fields->kind=kind;
+ this->watched=(int*)watched;value=kind;
  if(watched)AddWidgetNotify(this,0,watched,4);}
 int RadioButton::Slot64(int key) {return UIWidget::Slot64(key);}
 TabButton::TabButton(int x,int y,int kind,void* watched,UIImage* child) : UIImageButton(x,y,0,0,0,child) {
-this->watched=watched;value=kind;
+this->watched=(int*)watched;value=kind;
  if(watched)AddWidgetNotify(this,0,watched,4);AddWidgetNotify(this,1,fn_80216708(),1);}
 void TabButton::Slot0C(void) {
  Slot74(2,0);ResetMenuCursor(window);
 
- if(*(int*)watched==value)UpdateWindowFocus(window,this);
+ if(*watched==value)UpdateWindowFocus(window,this);
 }
 void TabButton::Slot74(int mode, void*) {
 
- if(*(int*)watched==value)ShowWindowGroup(window,value,mode==2?(0.0f):(0.3f));
+ if(*watched==value)ShowWindowGroup(window,value,mode==2?(0.0f):(0.3f));
  else HideWindowGroup(window,value,mode==2?(0.0f):(0.3f));
  Slot84();
 }
 int TabButton::Slot88(void) {
  unsigned char observed=*fn_80216708();int mode=0;if(observed)mode=2;
 int selected=0;
- if(watched&&*(int*)watched==value)selected=1;
+ if(watched&&*watched==value)selected=1;
  return (selected!=0)|mode;
 }
 void TabButton::Slot28(void) {
-    FocusPaintPrefix* self = (FocusPaintPrefix*)this;FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=FocusSelected(self);if(!*fn_80216708()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=((WidgetFragment*)self)->bottom-((WidgetFragment*)self)->top;self->child->Paint(self->first,self->second,self->third,((WidgetDispatch*)self)->Slot78(),height,((WidgetDispatch*)self)->Slot88());PopUIContext();}
+    FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=FocusSelected(this);if(!*fn_80216708()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=bottom-top;child->Draw(posX,posY,UIImageButton::kind,Slot78(),height,Slot88());PopUIContext();}
 int UIImageButton::Slot88(void) {return 0;}
 int TabButton::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x126:FocusPrevWidget(window);return 1;case 0x128:FocusNextWidget(window);return 1;}}return UIWidget::Slot64(key);}
 UIArrowButton::UIArrowButton(int x,int y,void* handle) : UIWidget(x,y,x+GetImageWidth(handle),y+GetImageHeight(handle),0) {
- TimedAnimationPrefix* fields=(TimedAnimationPrefix*)this;fields->handle=handle;fields->active=0;fields->elapsed=(0.0f);fields->period=(0.3f);
+ this->handle=handle;active=0;elapsed=(0.0f);period=(0.3f);
 }
 void UIArrowButton::Slot24(void* context) {
  SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
@@ -1303,139 +1163,133 @@ int mode;
  DrawImageFrame(handle,mode,(float)x,(float)y,(0.0f));
 }
 void UIArrowButton::Slot7C(void) {
- TimedAnimationPrefix* fields=(TimedAnimationPrefix*)this;
- if(fields->active&&flag18){
-  fields->elapsed-=GetUIFrameTime();
-  if(fields->elapsed<0.0f){
+ if(active&&flag18){
+  elapsed-=GetUIFrameTime();
+  if(elapsed<0.0f){
    int limit=10;
-   while(fields->elapsed<0.0f){
-    fields->elapsed+=fields->period;Slot84();
-    fields->period=1.0f/(2.0f+1.0f/fields->period);
+   while(elapsed<0.0f){
+    elapsed+=period;Slot84();
+    period=1.0f/(2.0f+1.0f/period);
     if(--limit<0)break;
    }
-   fields->elapsed=fields->period;
+   elapsed=period;
   }
- }else{fields->elapsed=(0.0f);fields->period=(0.3f);}
+ }else{elapsed=(0.0f);period=(0.3f);}
 }
 ArrowBtn::ArrowBtn(int x,int y,void* watched,int option,int mode,void* handle,float low,float high) : UIArrowButton(x,y,handle) {
- WatchedAnimationPrefix* fields=(WatchedAnimationPrefix*)this;fields->watched=watched;fields->low=low;fields->high=high;fields->option=option;fields->mode=mode;}
+ this->watched=watched;this->low=low;this->high=high;this->option=option;this->mode=mode;}
 
 void ArrowBtn::Slot84(void) {
- WatchedAnimationPrefix* fields=(WatchedAnimationPrefix*)this;
- float step=(fields->high-fields->low)/(float)(fields->option-1);
- *(float*)fields->watched+=(float)fields->mode*step;
- *(float*)fields->watched=step*(float)(int)((0.5f)+*(float*)fields->watched/step);
- if(*(float*)fields->watched<fields->low)*(float*)fields->watched=fields->low;
- if(*(float*)fields->watched>fields->high)*(float*)fields->watched=fields->high;
+ float step=(high-low)/(float)(option-1);
+ *(float*)watched+=(float)mode*step;
+ *(float*)watched=step*(float)(int)((0.5f)+*(float*)watched/step);
+ if(*(float*)watched<low)*(float*)watched=low;
+ if(*(float*)watched>high)*(float*)watched=high;
 }
 IntArrowBtn::IntArrowBtn(int x,int y,int* watched,int low,int high,int step,void* handle) : UIArrowButton(x,y,handle) {
- IntegerAnimationPrefix* fields=(IntegerAnimationPrefix*)this;fields->watched=watched;fields->low=low;fields->high=high;fields->step=step;}
+ this->watched=watched;this->low=low;this->high=high;this->step=step;}
 void IntArrowBtn::Slot84(void) {
- IntegerAnimationPrefix* fields=(IntegerAnimationPrefix*)this;bool wrap=fields->high-fields->low==2;
- *fields->watched+=fields->step;
- if(*fields->watched>=fields->high){if(wrap)*fields->watched=fields->low;else *fields->watched=fields->high-1;}
- if(*fields->watched<fields->low){if(wrap)*fields->watched=fields->high-1;else *fields->watched=fields->low;}
+ bool wrap=high-low==2;
+ *watched+=step;
+ if(*watched>=high){if(wrap)*watched=low;else *watched=high-1;}
+ if(*watched<low){if(wrap)*watched=high-1;else *watched=low;}
 }
 ScrollBtn::ScrollBtn(int x,int y,ObservedScrollState* state,int direction,void* handle) : UIArrowButton(x,y,handle) {
- ScrollAnimationPrefix* fields=(ScrollAnimationPrefix*)this;fields->direction=direction;fields->state=state;}
+ this->direction=direction;this->state=state;}
 void ScrollBtn::Slot84(void) {
- ScrollAnimationPrefix* fields=(ScrollAnimationPrefix*)this;
- if(fields->direction==1){
-  ObservedScrollState* state=fields->state;state->offset++;
+ if(direction==1){
+  ObservedScrollState* state=this->state;state->offset++;
   int maximum=state->size-state->visible;if(state->offset>maximum)state->offset=maximum;
   if(state->offset<0)state->offset=0;
  }else{
-  ObservedScrollState* state=fields->state;state->offset--;
+  ObservedScrollState* state=this->state;state->offset--;
   int maximum=state->size-state->visible;if(state->offset>maximum)state->offset=maximum;
   if(state->offset<0)state->offset=0;
  }
 }
-StaticText::StaticText(int x,int y,const char* label,int height,int* value,int width) : UILabel(x,y,width,height,0,0) {((WidgetFragment*)this)->label=label;
- strcpy((char*)this+0x268,label);((WidgetFragment*)this)->value=value;UpdateWidgetBounds(this);}
-void StaticText::Slot7C(void) {UIWidget::Slot7C();CaptionBufferPrefix* f=(CaptionBufferPrefix*)this;const char* label=f->label;if(strcmp(label,f->text)!=0){strcpy(f->text,label);UpdateWidgetBounds(this);WidgetMarkDirty(this);}}
-int StaticText::Slot84(void) {int* value=((WidgetFragment*)this)->value;if(value)return *value;return 0;}
-void ColorRect::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));FillCanvasRect(((WidgetFragment*)this)->x,((WidgetFragment*)this)->y,((WidgetFragment*)this)->width,((WidgetFragment*)this)->height,(int)((WidgetFragment*)this)->label);}
+StaticText::StaticText(int x,int y,const char* label,int height,int* value,int width) : UILabel(x,y,width,height,0,0) {this->label=label;
+ strcpy(text,label);this->value=value;UpdateWidgetBounds(this);}
+void StaticText::Slot7C(void) {UIWidget::Slot7C();const char* label=this->label;if(strcmp(label,text)!=0){strcpy(text,label);UpdateWidgetBounds(this);WidgetMarkDirty(this);}}
+int StaticText::Slot84(void) {int* value=this->value;if(value)return *value;return 0;}
+void ColorRect::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));FillCanvasRect(rectX,rectY,rectW,rectH,(int)color);}
 
 // Nothing calls this one, so the linker stripped it; StaticText's inline destructor comes out here. Parameters are a guess.
 CustomText::CustomText(int x, int y, const char* label, int* value, int width) : StaticText(x, y, label, 8, value, width) {}
 
-CustomText::CustomText(RotatingChoiceDescriptorNew* desc,const char* label,int* value) : StaticText(desc->x,desc->y,label,8,value,desc->width) {RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)this;f->mode=(u32)desc->flags>>31;
+CustomText::CustomText(RotatingChoiceDescriptorNew* desc,const char* label,int* value) : StaticText(desc->x,desc->y,label,8,value,desc->width) {mode=(u32)desc->flags>>31;
 UIStyleInputFields spec={};spec.fontName=desc->name;spec.height=desc->scale;spec.field08=desc->flags;spec.words0C[0]=desc->option90;spec.words0C[1]=desc->option90;spec.words0C[4]=desc->option84;spec.words0C[7]=desc->option94;spec.words0C[8]=desc->option94;spec.field38=desc->option84;
-int resource=AllocUIStyle(&spec);f->resource=resource;((WidgetFragment*)this)->height=resource;UpdateWidgetBounds(this);
+int resource=AllocUIStyle(&spec);this->resource=resource;textStyle=resource;UpdateWidgetBounds(this);
 ChoicePoseNew pose;pose.basis.m[0][0]=(1.0f);pose.basis.m[0][1]=(0.0f);pose.basis.m[0][2]=(0.0f);pose.basis.m[1][0]=(0.0f);pose.basis.m[1][1]=(1.0f);pose.basis.m[1][2]=(0.0f);pose.basis.m[2][0]=(0.0f);pose.basis.m[2][1]=(0.0f);pose.basis.m[2][2]=(1.0f);pose.translation.v[0]=(0.0f);pose.translation.v[1]=(0.0f);pose.translation.v[2]=(0.0f);
 Vec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffsetNew(&pose,&input);
 float x,y,z;memcpy(&x,&desc->rx,4);memcpy(&y,&desc->ry,4);memcpy(&z,&desc->rz,4);
-if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)f->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);f->pose=CreateUIContext(&pose,(1.0f));}}
-CustomText::~CustomText(void) {RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)this;if(f->pose){DeleteUIContext(f->pose);f->pose=0;}ReleaseUIStyleRecord(f->resource);}
-void CustomText::Slot28(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */RotatingChoiceFieldsNew* f=(RotatingChoiceFieldsNew*)this;if(f->pose){const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,f->pose,context);AppendNodeToUIList(&scope);}UILabel::Slot28();if(f->pose)PopUIContext();}
+if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)this->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);this->pose=CreateUIContext(&pose,(1.0f));}}
+CustomText::~CustomText(void) {if(pose){DeleteUIContext(pose);pose=0;}ReleaseUIStyleRecord(resource);}
+void CustomText::Slot28(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */if(pose){const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,pose,context);AppendNodeToUIList(&scope);}UILabel::Slot28();if(pose)PopUIContext();}
 Column::Column(FormattedChoiceDescriptor* desc, UITable* provider, int column) : UIWidget((WidgetDesc*)desc) {InitColumnWidget(this,desc->width,desc->height,provider,column,desc->name,desc->font,desc->option90,desc->optiona4,desc->option94,desc->option98,(int)desc->lineHeight,desc->option84);}
-void InitColumnWidget(UIWidget* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third){PageTextPrefix* f=(PageTextPrefix*)self;int horizontal=0;f->column=column;f->list=list;f->rowHeight=rowHeight;f->image=0;int vertical=0;if(flags&4)horizontal=width/2;else if(flags&2)horizontal=width;if(flags&0x60)vertical=rowHeight;else if(flags&0x10)vertical=rowHeight/2;UIStyleInputFields spec={};spec.fontName=font;spec.field08=flags;spec.words0C[0]=value;spec.words0C[1]=second;spec.words0C[2]=third;spec.words0C[3]=horizontal;spec.words0C[4]=vertical;spec.words0C[7]=first;spec.words0C[8]=second;spec.words0C[9]=third;spec.words0C[10]=horizontal;spec.field38=vertical;f->font=AllocUIStyle(&spec);f->iconOffset=(CalculateStyleTextHeight(f->font,"Foo")-23)/2;AddWidgetNotify(self,0,&list->changes,4);list->SetVisible(height/rowHeight);}
-Column::~Column(void) {PageTextPrefix* f=(PageTextPrefix*)this;ReleaseUIStyleRecord(f->font);if(f->image)ReleaseImage(f->image);}
-void Column::Slot28(void) {PageTextPrefix* f=(PageTextPrefix*)this;int end;int x=left;int start=f->list->page*f->list->visible;int y=top;end=start+f->list->visible;if(f->list->used<end)end=f->list->used;int zero=0;for(int i=start;i<end;i++){int flags=0;const char* label=f->list->Get(i,f->column,&flags);if(flags>2){flags-=3;float px,py;CalculateScreenPosition(&px,&py,x-28,y+f->iconOffset);if(f->image){int frame=flags%GetImagePictureCount(f->image);DrawImageWithParams(f->image,frame,px,py,(0.0f),(25.0f),(25.0f));}}DrawStyledText(f->font,x,y,0,0,0,label,flags,zero,(1.0f));y+=f->rowHeight;}}
-void RichCaption::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));RichCaptionPrefix* f=(RichCaptionPrefix*)this;DrawTextWithFormatting(f->renderer,0,9,left,top,f->label);}
-Numeric::Numeric(int x,int y,float* value,float scale,const char* format,float bias,int height) : UILabel(x,y,0,height,0,0), value(value) {FloatFormatPrefix* f=(FloatFormatPrefix*)this;f->scale=scale;f->bias=bias;f->format=format;f->text[0]=0;AddWidgetNotify(this,0,value,4);UpdateFloatWidgetText(this);}
-void UpdateFloatWidgetText(UILabel* self){FloatFormatPrefix* f=(FloatFormatPrefix*)self;sprintf(f->text,f->format,*f->value*f->scale+f->bias);ReplacePeriodsWithSeparator(f->text);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
+void InitColumnWidget(Column* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third){int horizontal=0;self->column=column;self->list=list;self->rowHeight=rowHeight;self->image=0;int vertical=0;if(flags&4)horizontal=width/2;else if(flags&2)horizontal=width;if(flags&0x60)vertical=rowHeight;else if(flags&0x10)vertical=rowHeight/2;UIStyleInputFields spec={};spec.fontName=font;spec.field08=flags;spec.words0C[0]=value;spec.words0C[1]=second;spec.words0C[2]=third;spec.words0C[3]=horizontal;spec.words0C[4]=vertical;spec.words0C[7]=first;spec.words0C[8]=second;spec.words0C[9]=third;spec.words0C[10]=horizontal;spec.field38=vertical;self->font=AllocUIStyle(&spec);self->iconOffset=(CalculateStyleTextHeight(self->font,"Foo")-23)/2;AddWidgetNotify(self,0,&list->changes,4);list->SetVisible(height/rowHeight);}
+Column::~Column(void) {ReleaseUIStyleRecord(font);if(image)ReleaseImage(image);}
+void Column::Slot28(void) {int end;int x=left;int start=list->page*list->visible;int y=top;end=start+list->visible;if(list->used<end)end=list->used;int zero=0;for(int i=start;i<end;i++){int flags=0;const char* label=list->Get(i,column,&flags);if(flags>2){flags-=3;float px,py;CalculateScreenPosition(&px,&py,x-28,y+iconOffset);if(image){int frame=flags%GetImagePictureCount(image);DrawImageWithParams(image,frame,px,py,(0.0f),(25.0f),(25.0f));}}DrawStyledText(font,x,y,0,0,0,label,flags,zero,(1.0f));y+=rowHeight;}}
+void RichCaption::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));DrawTextWithFormatting(renderer,0,9,left,top,label);}
+Numeric::Numeric(int x,int y,float* value,float scale,const char* format,float bias,int height) : UILabel(x,y,0,height,0,0), value(value) {this->scale=scale;this->bias=bias;this->format=format;text[0]=0;AddWidgetNotify(this,0,value,4);UpdateFloatWidgetText(this);}
+void UpdateFloatWidgetText(Numeric* self){sprintf(self->text,self->format,*self->value*self->scale+self->bias);ReplacePeriodsWithSeparator(self->text);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 void Numeric::Slot74(int, void*) {UpdateFloatWidgetText(this);}
-SpinCtl::SpinCtl(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY) : UILabel(x,y,0,height,0,0), target(target) {ExtendedFormatPrefix* f=(ExtendedFormatPrefix*)this;f->left=left;f->right=right;f->lineY=lineY;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);RefreshSpinCtlText(this);f->focus=0;f->token=MakeWidgetToken(x,y);}
+SpinCtl::SpinCtl(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);RefreshSpinCtlText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinCtl::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 void SpinCtl::Slot28(void) {UILabel::Slot28();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=fn_8021165C(0,2);void* right=fn_8021165C(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,zero);}}
 void SpinCtl::Slot74(int, void*) {RefreshSpinCtlText(this);}
-void RefreshSpinCtlText(UILabel* self){FormatPrefix* f=(FormatPrefix*)self;f->target->Format(f->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
+void RefreshSpinCtlText(SpinCtl* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 int SpinCtl::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:target->Increase();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x125:target->Decrease();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
-int SpinCtl::Slot84(void) {Bound2a8* f=(Bound2a8*)this;return !f->focus?0:*f->focus==f->token;}
-SpinText::SpinText(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,height,0,0), target(target) {ExtendedLabeledFormatPrefix* f=(ExtendedLabeledFormatPrefix*)this;f->left=left;f->right=right;f->lineY=lineY;f->label=label;if(alignment==1)f->side=0;else f->side=1;f->labelLeft=left;f->font=8;int labelEnd=right+GetImageWidth(fn_8021165C(1,2));f->labelRight=labelEnd-CalculateStyleTextWidth(f->font,label);f->showArrows=0;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);f->focus=0;f->token=MakeWidgetToken(x,y);}
+int SpinCtl::Slot84(void) {return !focus?0:*focus==token;}
+SpinText::SpinText(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;font=8;int labelEnd=right+GetImageWidth(fn_8021165C(1,2));labelRight=labelEnd-CalculateStyleTextWidth(font,label);showArrows=0;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinText::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 void SpinText::Slot28(void) {UILabel::Slot28();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(font,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(font,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=fn_8021165C(0,2);void* right=fn_8021165C(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,(0.0f));}}
 void SpinText::Slot74(int, void*) {UpdateFormatWidgetText(this);}
-void UpdateFormatWidgetText(UILabel* self){FormatPrefix* f=(FormatPrefix*)self;f->target->Format(f->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
+void UpdateFormatWidgetText(SpinText* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 int SpinText::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:if(showArrows){target->Increase();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(((ChoiceWindowPrefix*)window)->depth>1){MoveMenuHorizontalBack(window);return 1;}break;case 0x125:if(showArrows){target->Decrease();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(((ChoiceWindowPrefix*)window)->depth>1){MoveMenuHorizontal(window);return 1;}break;case 0x126:if(!showArrows&&((ChoiceWindowPrefix*)window)->depth>1){MoveMenuVertical(window);return 1;}break;case 0x128:if(!showArrows&&((ChoiceWindowPrefix*)window)->depth>1){MoveMenuVerticalBack(window);return 1;}break;case 13:showArrows=!showArrows;return 1;case 27:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
 int SpinText::Slot84(void) {return 0;}
-SpinArrow::SpinArrow(int x,int y,void* handle,int direction,FormatTarget* target) : UIArrowButton(x,y,handle), direction(direction) {DirectionPrefix* f=(DirectionPrefix*)this;f->target=target;}
+SpinArrow::SpinArrow(int x,int y,void* handle,int direction,FormatTarget* target) : UIArrowButton(x,y,handle), direction(direction) {this->target=target;}
 void SpinArrow::Slot84(void) {if(direction>0)target->Increase();else target->Decrease();}
 SpinSldr::SpinSldr(int x, int y, int dx, int dy, ObservedValueProvider* provider) : UIWidget(x,y,x+dx,y+dy,0) {
- ProviderWidgetPrefix* fields=(ProviderWidgetPrefix*)this;fields->provider=provider;fields->active=0;
+ this->provider=provider;active=0;
  void* value;int bytes;provider->Read(&value,&bytes);if(bytes>0)AddWidgetNotify(this,0,value,bytes);
- fields->first=gxGetImage("HGSlider.img");fields->second=gxGetImage("HGTab.img");
- fields->width=GetImageWidth(fields->second);fields->elapsed=(-1.0f);}
-SpinSldr::~SpinSldr(void) {ProviderWidgetPrefix* fields=(ProviderWidgetPrefix*)this;
-  ReleaseImage(fields->first);ReleaseImage(fields->second);}
+ background=gxGetImage("HGSlider.img");marker=gxGetImage("HGTab.img");
+ markerWidth=GetImageWidth(marker);elapsed=(-1.0f);}
+SpinSldr::~SpinSldr(void) {
+  ReleaseImage(background);ReleaseImage(marker);}
 // Reconstructed unused int-to-float conversion work observed in the original.
 // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
 void SpinSldr::Slot24(void* context) {
- SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));GaugeValuePrefix* f=(GaugeValuePrefix*)this;f->target->Value();float span=(float)(Slot78()-f->inset);}
+ SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));provider->Value();float span=(float)(Slot78()-markerWidth);}
 void SpinSldr::Slot28(void) {
- GaugeValuePrefix* f=(GaugeValuePrefix*)this;float x=(float)(left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-top);DrawImageFrame(f->background,0,x,y-(8.0f),(0.0f));float value=f->target->Value();int width=Slot78();int pixel=(int)(value*(float)(width-f->inset));pixel+=left;CalculateScreenPosition(&x,&y,pixel,top+3);DrawImageFrame(f->marker,0,x,y,(0.0f));}
+ float x=(float)(left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-top);DrawImageFrame(background,0,x,y-(8.0f),(0.0f));float value=provider->Value();int width=Slot78();int pixel=(int)(value*(float)(width-markerWidth));pixel+=left;CalculateScreenPosition(&x,&y,pixel,top+3);DrawImageFrame(marker,0,x,y,(0.0f));}
 void SpinSldr::Slot3C(int x, int y) {
- ProviderWidgetPrefix* fields=(ProviderWidgetPrefix*)this;
- if(!fields->active){fields->active=1;fields->elapsed=fields->provider->Value();}
+ if(!active){active=1;elapsed=provider->Value();}
  int left=this->left;
- if(x<left-32||y<top-32||x>left+Slot78()+32||y>bottom+32){fields->provider->SetValue(fields->elapsed);}
+ if(x<left-32||y<top-32||x>left+Slot78()+32||y>bottom+32){provider->SetValue(elapsed);}
  else{
-  int left=this->left,knob=fields->width;int width=Slot78();
+  int left=this->left,knob=markerWidth;int width=Slot78();
   float denominator=(float)(width-knob);float ratio=(float)(x-left-knob/2)/denominator;
-  fields->provider->SetValue(MaxF(MinF(1.0f,ratio),0.0f));
+  provider->SetValue(MaxF(MinF(1.0f,ratio),0.0f));
  }
 }
 void SpinSldr::Slot4C(int x, int y) {
- if(((ProviderWidgetPrefix*)this)->active)((PointerEventDispatch*)this)->Slot3c(x,y);}
+ if(active)Slot3C(x,y);}
 void SpinSldr::Slot40(int x, int y) {
- ((RowInputDispatch*)this)->Slot4c(x,y);((ProviderWidgetPrefix*)this)->active=0;}
+ Slot4C(x,y);active=0;}
 IntNumeric::IntNumeric(int x,int y,int* value,float scale,const char* format,float bias,int height) : UILabel(x,y,0,height,0,0) {
- NumericCaptionPrefix* fields=(NumericCaptionPrefix*)this;fields->value=value;fields->scale=scale;fields->bias=bias;fields->format=format;
+ this->value=value;this->scale=scale;this->bias=bias;this->format=format;
  *((char*)this+0x264)=0;AddWidgetNotify(this,0,value,4);UpdateNumericDisplay(this);}
-void UpdateNumericDisplay(UILabel* self){
- NumericCaptionPrefix* fields=(NumericCaptionPrefix*)self;
- float number=fields->bias+(float)*fields->value*fields->scale;
- sprintf(fields->text,fields->format,(int)((0.5f)+number));
- ReplacePeriodsWithSeparator(fields->text);UpdateWidgetBounds(self);WidgetMarkDirty(self);
+void UpdateNumericDisplay(IntNumeric* self){
+ float number=self->bias+(float)*self->value*self->scale;
+ sprintf(self->text,self->format,(int)((0.5f)+number));
+ ReplacePeriodsWithSeparator(self->text);UpdateWidgetBounds(self);WidgetMarkDirty(self);
 }
 void IntNumeric::Slot74(int, void*) {UpdateNumericDisplay(this);}
 Multi::Multi(int x,int y,int* value,const char* list,int height,int first,int second,int style) : UILabel(x,y,0,height,0,0) {
- ChoiceWidgetPrefix* fields=(ChoiceWidgetPrefix*)this;
- fields->first=first;fields->second=second;fields->style=style;fields->value=value;fields->count=0;
- fields->choices=(const char**)operator new[](CountNullTerminatedStrings(list)*4,"multi_vlist");
- while(*list){fields->choices[fields->count++]=list;list+=strlen(list)+1;}
- AddWidgetNotify(this,0,value,4);UpdateChoiceWidgetText(this);fields->focus=0;fields->token=MakeWidgetToken(x,y);}
+ this->first=first;this->second=second;this->style=style;this->value=value;count=0;
+ choices=(const char**)operator new[](CountNullTerminatedStrings(list)*4,"multi_vlist");
+ while(*list){choices[count++]=list;list+=strlen(list)+1;}
+ AddWidgetNotify(this,0,value,4);UpdateChoiceWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
 void Multi::Slot14(void) {
  if(fn_80129BC4(this)){
 
@@ -1468,7 +1322,7 @@ int Multi::Slot64(int key) {
   break;
  }return 0;
 }
-Multi::~Multi(void) {operator delete[](((ChoiceWidgetPrefix*)this)->choices);}
+Multi::~Multi(void) {operator delete[](choices);}
 void Multi::Slot28(void) {
     float x;
     float y;
@@ -1516,23 +1370,23 @@ void Multi::Slot24(void* context) {
 }
 void Multi::Slot3C(int, int) {}
 void Multi::Slot74(int, void*) {UpdateChoiceWidgetText(this);}
-void UpdateChoiceWidgetText(UILabel* self){
- ChoiceWidgetPrefix* fields=(ChoiceWidgetPrefix*)self;int value=*fields->value;
- if(value>=0&&value<fields->count)strcpy((char*)self+0x268,fields->choices[value]);
+void UpdateChoiceWidgetText(Multi* self){
+ int value=*self->value;
+ if(value>=0&&value<self->count)strcpy((char*)self+0x268,self->choices[value]);
  else strcpy((char*)self+0x268,"???");
  UpdateWidgetBounds(self);WidgetMarkDirty(self);
 }
 CustomMulti::CustomMulti(int x,int y,int* value,const char* list,const char* first,int second,int third,int fourth) : Multi(x,y,value,list,8,0,0,0) {
  UIStyleInputFields spec={};spec.fontName=first;spec.field08=second;spec.words0C[0]=third;spec.words0C[1]=third;spec.words0C[2]=fourth;
  spec.words0C[7]=third;spec.words0C[8]=third;spec.words0C[9]=fourth;
- int resource=AllocUIStyle(&spec);((ChoiceResourcePrefix*)this)->resource=resource;textStyle=resource;
+ int resource=AllocUIStyle(&spec);this->resource=resource;textStyle=resource;
  UpdateWidgetBounds(this);}
-CustomMulti::~CustomMulti(void) {ReleaseUIStyleRecord(((ChoiceResourcePrefix*)this)->resource);}
+CustomMulti::~CustomMulti(void) {ReleaseUIStyleRecord(resource);}
 MutableMulti::MutableMulti(int x,int y,int dx,int dy,int height,ChoiceProviderDispatch* provider) : UILabel(x,y,0,height,dx,dy) {
- ProviderChoicePrefix* fields=(ProviderChoicePrefix*)this;float time=GetElapsedSeconds()-(0.3f);
- fields->provider=provider;fields->fontResource=height;fields->nextTime=time;fields->previousTime=time;fields->focus=0;
- fields->token=MakeWidgetToken(x,y);}
-const char* MutableMulti::Slot88(void) {return ((ProviderChoicePrefix*)this)->provider->Text();}
+ float time=GetElapsedSeconds()-(0.3f);
+ this->provider=provider;fontResource=height;nextTime=time;previousTime=time;focus=0;
+ token=MakeWidgetToken(x,y);}
+const char* MutableMulti::Slot88(void) {return provider->Text();}
 void MutableMulti::Slot14(void) {
  if(fn_80129BC4(this)){
   focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);
@@ -1560,55 +1414,54 @@ int MutableMulti::Slot64(int key) {
  }return 0;
 }
 void MutableMulti::Slot28(void) {
- ProviderChoicePrefix* fields=(ProviderChoicePrefix*)this;int selected;
- if(fields->provider->Modal())selected=fields->provider->Selected();
- else{selected=0;if(fields->focus&&fields->token==*fields->focus)selected=1;}
+ int selected;
+ if(provider->Modal())selected=provider->Selected();
+ else{selected=0;if(focus&&token==*focus)selected=1;}
  float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,left,top);
  float available=(float)Slot78()+gCurrentUnits->margin;
 // Reconstructed unused int-to-float conversion work observed in the original.
 // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
  float unusedHeight=(float)(this->bottom-this->top);
  UILabel::Slot28();
- int previousFrame;if(selected){float now=GetElapsedSeconds();if((0.3f)+fields->previousTime>=now)previousFrame=2;else previousFrame=1;}else previousFrame=0;
- int nextFrame;if(selected){float now=GetElapsedSeconds();if((0.3f)+fields->nextTime>=now)nextFrame=2;else nextFrame=1;}else nextFrame=0;
+ int previousFrame;if(selected){float now=GetElapsedSeconds();if((0.3f)+previousTime>=now)previousFrame=2;else previousFrame=1;}else previousFrame=0;
+ int nextFrame;if(selected){float now=GetElapsedSeconds();if((0.3f)+nextTime>=now)nextFrame=2;else nextFrame=1;}else nextFrame=0;
  gArtSet* previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));gArtSet* nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
- float previousOffset=ObservedArrowOffset(&fields->previousTime),nextOffset=ObservedArrowOffset(&fields->nextTime);
- float baseX=x+(float)GetStyleMargin(fields->fontResource,0,3);
- GetStyledTextWidth(fields->fontResource,fields->provider->Text());
- y-=(float)GetStyleMargin(fields->fontResource,1,3);
+ float previousOffset=ObservedArrowOffset(&previousTime),nextOffset=ObservedArrowOffset(&nextTime);
+ float baseX=x+(float)GetStyleMargin(fontResource,0,3);
+ GetStyledTextWidth(fontResource,provider->Text());
+ y-=(float)GetStyleMargin(fontResource,1,3);
  float previousX=baseX-GetPictureWidth(previousArrow,previousFrame)-previousOffset;float nextX=baseX;
  nextX+=nextOffset;
- u32 align=fn_8022AA84(fields->fontResource);
+ u32 align=fn_8022AA84(fontResource);
  if(align&4){float half=available/2.0f;previousX-=half;nextX+=half;}
  else{if(align&2)previousX-=available;if(!(align&2))nextX+=available;}
  u32 previousColor=0xffffffffu,nextColor=0xffffffffu;
- if(!fields->provider||!fields->provider->HasPrevious())previousColor=ObservedArrowColor(&fields->previousTime);
- if(!fields->provider||!fields->provider->HasNext())nextColor=ObservedArrowColor(&fields->nextTime);
- if((!fields->provider||fields->provider->HasPrevious())||ObservedAbsDecision(previousOffset)>__float_epsilon[0]){
+ if(!provider||!provider->HasPrevious())previousColor=ObservedArrowColor(&previousTime);
+ if(!provider||!provider->HasNext())nextColor=ObservedArrowColor(&nextTime);
+ if((!provider||provider->HasPrevious())||ObservedAbsDecision(previousOffset)>__float_epsilon[0]){
   if(previousArrow){float width=GetPictureWidth(previousArrow,previousFrame);float height=GetArtHeight(previousArrow,previousFrame);
    DrawArtPictureRect(previousArrow, previousX, y+height/2.0f, (0.0f), width, height, previousFrame, previousColor);}
  }
- if((!fields->provider||fields->provider->HasNext())||ObservedAbsDecision(nextOffset)>__float_epsilon[0]){
+ if((!provider||provider->HasNext())||ObservedAbsDecision(nextOffset)>__float_epsilon[0]){
   if(nextArrow){float width=GetPictureWidth(nextArrow,nextFrame);float height=GetArtHeight(nextArrow,nextFrame);
    DrawArtPictureRect(nextArrow, nextX, y+height/2.0f, (0.0f), width, height, nextFrame, nextColor);}
  }
 }
 ListBox::ListBox(int x,int y,int width,int height,StringList* list,int* selected,ObservedListViewport* view) : UIWidget(x,y,x+width,y+height,0) {
-  RowListPrefix *fields = (RowListPrefix *) (this);
-  fields->active = 0;
-  fields->direction = 0;
-  fields->elapsed = (0.0f);
+  active = 0;
+  direction = 0;
+  elapsed = (0.0f);
   int rowHeight = CalculateStyleTextHeight(7, "A") + 2;
-  fields->columns = width / 8;
-  fields->list = list;
-  fields->rowHeight = rowHeight;
-  fields->selected = selected;
-  fields->view = view;
-  fields->rows = height / rowHeight;
+  columns = width / 8;
+  this->list = list;
+  this->rowHeight = rowHeight;
+  this->selected = selected;
+  this->view = view;
+  rows = height / rowHeight;
   if (view)
   {
     view->total = list->used;
-    view->page = fields->rows;
+    view->page = rows;
     AddWidgetNotify(this, 0, view, 12);
     UpdateListSelection(this);
   }
@@ -1715,12 +1568,12 @@ int ListBox::Slot64(int key) {
  case 0x123:*this->selected=this->list->used-1;UpdateListSelection(this);return 1;
  }return 0;
 }
-void UpdateListSelection(UIWidget* self){
- RowListPrefix* fields=(RowListPrefix*)self;if(!fields->view)return;
- if(*fields->selected>fields->view->start+fields->view->page-1){
-  SetListViewport(fields->view,*fields->selected-fields->view->page+1);
+void UpdateListSelection(ListBox* self){
+ if(!self->view)return;
+ if(*self->selected>self->view->start+self->view->page-1){
+  SetListViewport(self->view,*self->selected-self->view->page+1);
  }
- if(*fields->selected<fields->view->start){SetListViewportValue(*fields->selected,fields->view);}
+ if(*self->selected<self->view->start){SetListViewportValue(*self->selected,self->view);}
 }
 
 // Nothing calls this, so the linker stripped it; ListBox's inline destructor comes out here. Parameters are a guess.
@@ -1729,21 +1582,21 @@ DropdownList::DropdownList(int x, int y, int w, int h, StringList* list, int* se
     height = h;
 }
 
-void DropdownList::Slot24(void* context) {DropdownRowPrefix* f=(DropdownRowPrefix*)this;if(f->list.active){Slot1C(left,bottom+3);int height=bottom-top;int width=Slot78();SetWidgetSize(this,f->width,f->height);ListBox::Slot24(context);SetWidgetSize(this,width,height);Slot1C(left,top*2-3-bottom);}SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::Slot24(context);int y,x;x=left;y=top;int width=Slot78();FillCanvasRect(x,y,x+width,bottom,gColorGray);const char* label=f->list.list->Get(*f->list.selected,0);char buffer[80];sprintf(buffer,"%-*s `",f->list.columns,label?label:"");DrawCanvasText(left+1,top+1,buffer,gColorBlack);}
+void DropdownList::Slot24(void* context) {if(active){Slot1C(left,bottom+3);int height=bottom-top;int width=Slot78();SetWidgetSize(this,this->width,this->height);ListBox::Slot24(context);SetWidgetSize(this,width,height);Slot1C(left,top*2-3-bottom);}SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::Slot24(context);int y,x;x=left;y=top;int width=Slot78();FillCanvasRect(x,y,x+width,bottom,gColorGray);const char* label=list->Get(*selected,0);char buffer[80];sprintf(buffer,"%-*s `",columns,label?label:"");DrawCanvasText(left+1,top+1,buffer,gColorBlack);}
 Input::Input(int x,int y,int width,int height,char* buffer,int capacity,int stride,int font,bool clear) : UIWidget(x,y,x+width,y+height+3,0) {
- if(clear)buffer[0]=0;TextEntryPrefix* fields=(TextEntryPrefix*)this;
- fields->buffer=buffer;fields->font=font;fields->capacity=capacity<0?-capacity:capacity;fields->stride=stride;
- if(stride==1&&capacity>0)fields->second=gxGetImage("slider.img");else fields->second=0;
- fields->state=0;fields->first=gxGetImage("ibeam.img");fields->cursor=strlen(buffer);
- AddWidgetNotify(this,0,buffer,fields->capacity*fields->stride);
- if(fields->second){int height=GetImageHeight(fields->second);int width=Slot78();SetWidgetSize(this,width,height);}
+ if(clear)buffer[0]=0;
+ this->buffer=buffer;this->font=font;this->capacity=capacity<0?-capacity:capacity;this->stride=stride;
+ if(stride==1&&capacity>0)second=gxGetImage("slider.img");else second=0;
+ state=0;first=gxGetImage("ibeam.img");cursor=strlen(buffer);
+ AddWidgetNotify(this,0,buffer,this->capacity*this->stride);
+ if(second){int height=GetImageHeight(second);int width=Slot78();SetWidgetSize(this,width,height);}
  }
 // NOTE (legitimate source: invented name and body, linker-stripped in retail): retail keeps this message in .data right after "ibeam.img" but no code reads it;
 // a never-called global function keeps its literal in creation order (the linker strips its code; helper name and body unproven).
 void WidgetGetLineBadRow(int row) { GamePanic("GetLine: bad row %d", row); }
 
-Input::~Input(void) {TextEntryPrefix* fields=(TextEntryPrefix*)this;
-  ReleaseImage(fields->first);if(fields->second)ReleaseImage(fields->second);}
+Input::~Input(void) {
+  ReleaseImage(first);if(second)ReleaseImage(second);}
 void Input::Slot24(void* context) {
     int cursorX;
     int cursorY;
@@ -1796,28 +1649,28 @@ float height;
 void Input::Slot3C(int x, int y) {
 cursor=FindNearestCharacterIndex(font,buffer,x-left,y-top);WidgetMarkDirty(this);
 }
-void Input::Slot74(int, void*) {WidgetMarkDirty(this);((EditorDispatch*)this)->Slot64(0);}
+void Input::Slot74(int, void*) {WidgetMarkDirty(this);Slot64(0);}
 int Input::Slot64(int key) {
- TextEntryPrefix* f=(TextEntryPrefix*)this;char* text=f->buffer;
- if(f->cursor>(int)strlen(text))f->cursor=strlen(text);
- int capacity=f->capacity*f->stride;
+ char* text=buffer;
+ if(cursor>(int)strlen(text))cursor=strlen(text);
+ int capacity=this->capacity*stride;
  if(!flag19)return 0;
  WidgetMarkDirty(this);
  if((unsigned int)key>=0x160&&(unsigned int)key<=0x169)key=(unsigned short)(key+0xfed0);
  switch(key){
- case 0x124:f->cursor=0;WidgetMarkDirty(this);break;
- case 0x123:f->cursor=strlen(f->buffer);WidgetMarkDirty(this);break;
- case 0x125:if(f->cursor>0){f->cursor--;WidgetMarkDirty(this);}break;
- case 0x127:if((unsigned int)f->cursor<strlen(f->buffer)){f->cursor++;WidgetMarkDirty(this);}break;
-  case 0x12e:{text=f->buffer;if(strlen(text)!=0){int index=f->cursor;if((unsigned int)index<strlen(text)){while(f->buffer[index]){f->buffer[index]=f->buffer[index+1];index++;}}}WidgetMarkDirty(this);break;}
- case 8:if(strlen(f->buffer)!=0&&f->cursor>0){int i=--f->cursor;while(f->buffer[i]){f->buffer[i]=f->buffer[i+1];i++;}}WidgetMarkDirty(this);break;
+ case 0x124:cursor=0;WidgetMarkDirty(this);break;
+ case 0x123:cursor=strlen(buffer);WidgetMarkDirty(this);break;
+ case 0x125:if(cursor>0){cursor--;WidgetMarkDirty(this);}break;
+ case 0x127:if((unsigned int)cursor<strlen(buffer)){cursor++;WidgetMarkDirty(this);}break;
+  case 0x12e:{text=buffer;if(strlen(text)!=0){int index=cursor;if((unsigned int)index<strlen(text)){while(buffer[index]){buffer[index]=buffer[index+1];index++;}}}WidgetMarkDirty(this);break;}
+ case 8:if(strlen(buffer)!=0&&cursor>0){int i=--cursor;while(buffer[i]){buffer[i]=buffer[i+1];i++;}}WidgetMarkDirty(this);break;
  case 9:if(!IsKeyDown(0xfd))fn_802194F4(this);else FocusPrevFromWidget(this);break;
- default:if(!(key&0x100)&&(unsigned int)key>31){text=f->buffer;if(strlen(text)<(unsigned int)(capacity-1)){int i=strlen(text)+1;while(i>f->cursor){f->buffer[i]=f->buffer[i-1];i--;}f->buffer[f->cursor++]=(char)key;}WidgetMarkDirty(this);}else return UIWidget::Slot64(key);break;
+ default:if(!(key&0x100)&&(unsigned int)key>31){text=buffer;if(strlen(text)<(unsigned int)(capacity-1)){int i=strlen(text)+1;while(i>cursor){buffer[i]=buffer[i-1];i--;}buffer[cursor++]=(char)key;}WidgetMarkDirty(this);}else return UIWidget::Slot64(key);break;
  }
  return 1;
 }
-CDetect::CDetect(int x,int y,int parameter,Binding* value,int height) : UILabel(x,y,0,height,0,0), parameter(parameter) {BindingFieldPrefix* f=(BindingFieldPrefix*)this;f->value=value;GetBindingText(f->buffer,24,value);AddWidgetNotify(this,0,value,16);UpdateWidgetBounds(this);}
-void CDetect::Slot74(int, void*) {GetBindingText(((BindingFieldPrefix*)this)->buffer,24,((BindingFieldPrefix*)this)->value);WidgetMarkDirty(this);}
+CDetect::CDetect(int x,int y,int parameter,Binding* value,int height) : UILabel(x,y,0,height,0,0), parameter(parameter) {this->value=value;GetBindingText(buffer,24,value);AddWidgetNotify(this,0,value,16);UpdateWidgetBounds(this);}
+void CDetect::Slot74(int, void*) {GetBindingText(buffer,24,value);WidgetMarkDirty(this);}
 int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearKeyQueue();*result=-2;return 1;}return 0;}
 struct WidgetKeyboardFields {char prefix[0x254];char text[24];const char* value;Binding* binding;};
 typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];typedef char WidgetKeyboardFieldsSize274[sizeof(WidgetKeyboardFields)==0x274?1:-1];
@@ -1852,34 +1705,33 @@ void CDetect::Slot40(int, int) {
   ClearWidgetWindowFocus(this);
   WidgetMarkDirty(this);
 }
-Slider::Slider(int x,int y,int width,int height,float* value,float minimum,int rate,float maximum) : UIWidget(x,y,x+width,y+height,0) {FloatSliderPrefix* f=(FloatSliderPrefix*)this;f->value=value;f->minimum=minimum;f->maximum=maximum;f->dragging=0;f->rate=InlineWidgetAbsolute(rate);f->negative=rate<0;f->background=gxGetImage("slider1.img");f->marker=gxGetImage("slider2.img");f->oldX=left;f->oldY=top;f->oldWidth=Slot78();f->oldHeight=bottom-top;int newHeight=GetImageHeight(f->background);if(bottom-top>newHeight)newHeight=bottom-top;SetWidgetSize(this,Slot78()-1,newHeight);AddWidgetNotify(this,0,value,4);f->focus=0;f->token=MakeWidgetToken(x,y);}
+Slider::Slider(int x,int y,int width,int height,float* value,float minimum,int rate,float maximum) : UIWidget(x,y,x+width,y+height,0) {this->value=value;this->minimum=minimum;this->maximum=maximum;dragging=0;this->rate=InlineWidgetAbsolute(rate);negative=rate<0;background=gxGetImage("slider1.img");marker=gxGetImage("slider2.img");oldX=left;oldY=top;oldWidth=Slot78();oldHeight=bottom-top;int newHeight=GetImageHeight(background);if(bottom-top>newHeight)newHeight=bottom-top;SetWidgetSize(this,Slot78()-1,newHeight);AddWidgetNotify(this,0,value,4);focus=0;token=MakeWidgetToken(x,y);}
 void Slider::Slot14(void) {
     UIWidget* self=this;if(fn_80129BC4(self)){Bound274* f=(Bound274*)self;f->focus=UpdateMenuEntries(self->window,f->token,self);AddWidgetNotify(self,1,f->focus,4);}}
 int Slider::Slot64(int key) {
 if(!focus)return 0;if(token!=*focus)return 0;float old=*this->value;switch(key){case 0x127:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index+1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(ObservedAbsDecision(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x125:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index-1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(ObservedAbsDecision(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 void Slider::Slot4C(int x, int y) {
-  FloatSliderPrefix *f = (FloatSliderPrefix *) (this);
-  if (f->dragging && CheckHitAreaBounds(this, x, y))
+  if (dragging && CheckHitAreaBounds(this, x, y))
   {
-    float raw = f->minimum + ((((float) (x - f->oldX)) * (f->maximum - f->minimum)) / ((float) (f->oldWidth - (f->oldWidth / f->rate))));
-    int steps = f->rate - 1;
-float snapped=(float)(int)((0.005f)+(float)steps*(raw-f->minimum)/(f->maximum-f->minimum));float value=f->minimum+snapped*(f->maximum-f->minimum)/(float)steps;
-    if (value < f->minimum)
+    float raw = minimum + ((((float) (x - oldX)) * (maximum - minimum)) / ((float) (oldWidth - (oldWidth / rate))));
+    int steps = rate - 1;
+float snapped=(float)(int)((0.005f)+(float)steps*(raw-minimum)/(maximum-minimum));float value=minimum+snapped*(maximum-minimum)/(float)steps;
+    if (value < minimum)
     {
-      value = f->minimum;
+      value = minimum;
     }
-    if (value > f->maximum)
+    if (value > maximum)
     {
-      value = f->maximum;
+      value = maximum;
     }
-    *f->value = value;
+    *this->value = value;
   }
 }
-int CheckHitAreaBounds(UIWidget* self,int x,int y){HitAreaPrefix* f=(HitAreaPrefix*)self;int result=0,insideY=0,insideX=0;if(x>=f->x-20&&x<f->x+f->width+20)insideX=1;if(insideX&&y>=f->y-20)insideY=1;if(insideY&&y<f->y+f->height+20)result=1;return result;}
+int CheckHitAreaBounds(Slider* self,int x,int y){int result=0,insideY=0,insideX=0;if(x>=self->oldX-20&&x<self->oldX+self->oldWidth+20)insideX=1;if(insideX&&y>=self->oldY-20)insideY=1;if(insideY&&y<self->oldY+self->oldHeight+20)result=1;return result;}
 void Slider::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::Slot24(context);int top,left;int span=Slot78()-11;int fill;int selected=0;fill=(int)((float)span*(*value-minimum)/(maximum-minimum));if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Slot78();fn_80228DC4((ObservedClipPrefix*)context,background,left,top,width,selected);fn_80228DC4((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}
-void Slider::Slot28(void) {FloatSliderPrefix* f=(FloatSliderPrefix*)this;int span=Slot78()-11;int fill;int selected=0;fill=(int)((float)span*(*f->value-f->minimum)/(f->maximum-f->minimum));if(f->focus&&*f->focus==f->token)selected=1;float width=(float)Slot78();float height=(float)(bottom-top);float x=(float)(left-gLayoutWidth/2),y=(float)(gLayoutHeight/2-top);DrawImageWithParams(f->background,selected,x,y,(0.0f),width,height);DrawCroppedImage(f->marker,selected,x,y,(0.0f),(float)fill,height,(0.0f),(0.0f),(float)fill/width,(1.0f));}
-SimpleSlider::SimpleSlider(WidgetDesc* desc,float* value,int divisions,float minimum,float maximum) : UIWidget(desc->x,desc->y,desc->x+desc->dx,desc->y+desc->dy,0) {SteppedFloatPrefix* f=(SteppedFloatPrefix*)this;f->value=value;f->minimum=minimum;f->maximum=maximum;f->step=(maximum-minimum)/(float)divisions;f->image=gxGetImage("slider2.img");f->focus=0;f->token=MakeWidgetToken(desc->x,desc->y);f->nextTime=GetElapsedSeconds()-(0.3f);f->previousTime=f->nextTime;}
-SimpleSlider::~SimpleSlider(void) {ReleaseImage((void*)((WidgetFragment*)this)->label);}
+void Slider::Slot28(void) {int span=Slot78()-11;int fill;int selected=0;fill=(int)((float)span*(*value-minimum)/(maximum-minimum));if(focus&&*focus==token)selected=1;float width=(float)Slot78();float height=(float)(bottom-top);float x=(float)(left-gLayoutWidth/2),y=(float)(gLayoutHeight/2-top);DrawImageWithParams(background,selected,x,y,(0.0f),width,height);DrawCroppedImage(marker,selected,x,y,(0.0f),(float)fill,height,(0.0f),(0.0f),(float)fill/width,(1.0f));}
+SimpleSlider::SimpleSlider(WidgetDesc* desc,float* value,int divisions,float minimum,float maximum) : UIWidget(desc->x,desc->y,desc->x+desc->dx,desc->y+desc->dy,0) {this->value=value;this->minimum=minimum;this->maximum=maximum;step=(maximum-minimum)/(float)divisions;image=gxGetImage("slider2.img");focus=0;token=MakeWidgetToken(desc->x,desc->y);nextTime=GetElapsedSeconds()-(0.3f);previousTime=nextTime;}
+SimpleSlider::~SimpleSlider(void) {ReleaseImage((void*)image);}
 void SimpleSlider::Slot28(void) {int previousFrame;
  int nextFrame;
  gArtSet* previousArrow;
@@ -1888,43 +1740,42 @@ void SimpleSlider::Slot28(void) {int previousFrame;
  float fraction;
  float height;
  float filledWidth;
- SteppedFloatPrefix* f=(SteppedFloatPrefix*)this;
- if(f->value)fraction=(*f->value-f->minimum)/(f->maximum-f->minimum);
+ if(value)fraction=(*value-minimum)/(maximum-minimum);
  else fraction=(1.0f);
  float x=0.0f,y=0.0f;
  CalculateScreenPosition(&x,&y,left,top);
  float width=(float)Slot78();
  height=(float)(bottom-top);
- filledWidth=fraction*(float)GetImageWidth(f->image);
- float imageHeight=(float)GetImageHeight(f->image);
+ filledWidth=fraction*(float)GetImageWidth(image);
+ float imageHeight=(float)GetImageHeight(image);
  previousFrame=0;
- if(f->focus&&*f->focus==f->token)previousFrame=1;
- DrawCroppedImage(f->image,previousFrame,x+0.5f*(width-(float)GetImageWidth(f->image)),y+(imageHeight-height)/2.0f,(0.0f),filledWidth,imageHeight,(0.0f),(0.0f),fraction,(1.0f));
+ if(this->focus&&*this->focus==token)previousFrame=1;
+ DrawCroppedImage(image,previousFrame,x+0.5f*(width-(float)GetImageWidth(image)),y+(imageHeight-height)/2.0f,(0.0f),filledWidth,imageHeight,(0.0f),(0.0f),fraction,(1.0f));
  
 previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));
  nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
  {bool previousSelected;
- {int* focus=f->focus;
+ {int* focus=this->focus;
  previousSelected=false;
- if(focus){if(*focus==f->token)previousSelected=true;
+ if(focus){if(*focus==token)previousSelected=true;
  }}if(previousSelected){float now=GetElapsedSeconds();
- if((0.3f)+f->previousTime>now)previousFrame=2;
+ if((0.3f)+previousTime>now)previousFrame=2;
  else previousFrame=1;
  }else previousFrame=0;
  }bool nextSelected=false;
- if(f->focus&&*f->focus==f->token)nextSelected=true;
+ if(this->focus&&*this->focus==token)nextSelected=true;
  if(nextSelected){float now=GetElapsedSeconds();
- if((0.3f)+f->nextTime>now)nextFrame=2;
+ if((0.3f)+nextTime>now)nextFrame=2;
  else nextFrame=1;
  }else nextFrame=0;
  
-float previousOffset=ObservedArrowOffset(&f->previousTime),nextOffset=ObservedArrowOffset(&f->nextTime);
+float previousOffset=ObservedArrowOffset(&previousTime),nextOffset=ObservedArrowOffset(&nextTime);
  previousOffset=(x-GetPictureWidth(previousArrow,previousFrame))-previousOffset;
  nextX=x+width;
  nextX=nextOffset+nextX;
  u32 previousColor=0xffffffffu,nextColor=0xffffffffu;
- if(fraction<=__float_epsilon[0])previousColor=ObservedArrowColor(&f->previousTime);
- if(fraction>=(1.0f)-__float_epsilon[0])nextColor=ObservedArrowColor(&f->nextTime);
+ if(fraction<=__float_epsilon[0])previousColor=ObservedArrowColor(&previousTime);
+ if(fraction>=(1.0f)-__float_epsilon[0])nextColor=ObservedArrowColor(&nextTime);
  
 if(previousArrow){float arrowWidth=GetPictureWidth(previousArrow,previousFrame);
  float arrowHeight=GetArtHeight(previousArrow,previousFrame);
@@ -1933,50 +1784,49 @@ if(previousArrow){float arrowWidth=GetPictureWidth(previousArrow,previousFrame);
  float arrowHeight=GetArtHeight(nextArrow,nextFrame);
  DrawArtPictureRect(nextArrow, nextX, y+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, nextFrame, nextColor);
  }}
-int SimpleSlider::Slot64(int key) {SteppedFloatPrefix* f=(SteppedFloatPrefix*)this;if(!f->focus||*f->focus!=f->token)return 0;switch(key){case 0x127:if(f->value&&*f->value!=f->maximum){f->nextTime=GetElapsedSeconds();*f->value=InlineWidgetMinimum(*f->value+f->step,f->maximum);}break;case 0x125:if(f->value&&*f->value!=f->minimum){f->previousTime=GetElapsedSeconds();*f->value=InlineWidgetMaximum(*f->value-f->step,f->minimum);}break;case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
-void SimpleSlider::Slot14(void) {if(fn_80129BC4(this)){Bound258* f=(Bound258*)this;f->focus=UpdateMenuEntries(window,f->token,this);AddWidgetNotify(this,1,f->focus,4);}}
-IntSlider::IntSlider(int x,int y,int width,int height,int* value,int minimum,int maximum) : UIWidget(x,y,x+width,y+height,0), value(value) {SliderFullPrefix* f=(SliderFullPrefix*)this;f->minimum=minimum;f->maximum=maximum;AddWidgetNotify(this,0,value,4);f->background=gxGetImage("slider1.img");f->marker=gxGetImage("slider2.img");if(f->background){int height=GetImageHeight(f->background);int width=Slot78();SetWidgetSize(this,width,height);}f->dragging=0;f->focus=0;f->token=MakeWidgetToken(x,y);}
-IntSlider::~IntSlider(void) {PairImage248* f=(PairImage248*)this;ReleaseImage(f->first);ReleaseImage(f->second);}
+int SimpleSlider::Slot64(int key) {if(!focus||*focus!=token)return 0;switch(key){case 0x127:if(value&&*value!=maximum){nextTime=GetElapsedSeconds();*value=InlineWidgetMinimum(*value+step,maximum);}break;case 0x125:if(value&&*value!=minimum){previousTime=GetElapsedSeconds();*value=InlineWidgetMaximum(*value-step,minimum);}break;case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
+void SimpleSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
+IntSlider::IntSlider(int x,int y,int width,int height,int* value,int minimum,int maximum) : UIWidget(x,y,x+width,y+height,0), value(value) {this->minimum=minimum;this->maximum=maximum;AddWidgetNotify(this,0,value,4);background=gxGetImage("slider1.img");marker=gxGetImage("slider2.img");if(background){int height=GetImageHeight(background);int width=Slot78();SetWidgetSize(this,width,height);}dragging=0;focus=0;token=MakeWidgetToken(x,y);}
+IntSlider::~IntSlider(void) {ReleaseImage(background);ReleaseImage(marker);}
 void IntSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 int IntSlider::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;switch(key){case 0x127:if(*value<maximum-1)++*value;else SuppressKeySound();return 1;case 0x125:if(*value>minimum)--*value;else SuppressKeySound();return 1;case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 void IntSlider::Slot3C(int x, int unused) {dragging=1;int left=this->left;int minimum=this->minimum;int track=Slot78()-10;int value=minimum+(maximum-minimum)*(x-left-5)/track;if(value<minimum)value=minimum;value=ClampToExclusiveMaximum(maximum,value);*this->value=value;}
-void IntSlider::Slot40(int x, int y) {((RowInputDispatch*)this)->Slot4c(x,y);((PrefixFlag258*)this)->value=0;}
-void IntSlider::Slot4C(int x, int y) {if(((PrefixFlag258*)this)->value)((PointerEventDispatch*)this)->Slot3c(x,y);}
+void IntSlider::Slot40(int x, int y) {Slot4C(x,y);dragging=0;}
+void IntSlider::Slot4C(int x, int y) {if(dragging)Slot3C(x,y);}
 void IntSlider::Slot24(void* context) {int top,left;SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));int span=Slot78()-11;int fill=(span*(*value-minimum))/(maximum-minimum-1);int selected=0;if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Slot78();fn_80228DC4((ObservedClipPrefix*)context,background,left,top,width,selected);fn_80228DC4((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}
 void IntSlider::Slot28(void) {float height;int span=Slot78()-11;int fill=(span*(*value-minimum))/(maximum-minimum-1);int selected=0;if(focus&&*focus==token)selected=1;float x=(float)(left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-top);height=(float)GetImageHeight(background);DrawImageWithParams(background,selected,x,y,(0.0f),(float)Slot78(),height);height=(float)GetImageHeight(marker);DrawImageWithParams(marker,selected,(5.0f)+x,y-(5.0f),(0.0f),(float)fill,height);}
-void CanvasWidget::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));BlitCanvasToScreen(((CanvasWidgetPrefix*)this)->canvas,left,top);}
+void CanvasWidget::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));BlitCanvasToScreen(canvas,left,top);}
 ScrollBar::ScrollBar(int x,int y,int width,int height,void* view,int vertical) : UIWidget(x,y,x+width,y+height,0) {UIWidget* self=this;ScrollbarPrefix* f=(ScrollbarPrefix*)self;if(!vertical){f->track=gxGetImage("vscroll.img");f->marker=gxGetImage("vthumb.img");}else{f->track=gxGetImage("hscroll.img");f->marker=gxGetImage("hthumb.img");}self->Slot1C(self->left,self->top);if(!vertical){int width=GetImageWidth(f->track);SetWidgetSize(self,width,self->bottom-self->top);}else{int height=GetImageHeight(f->track);int width=self->Slot78();SetWidgetSize(self,width,height);}f->view=view;f->vertical=vertical;AddWidgetNotify(self,0,view,12);f->dragging=0;}
 void ScrollBar::Slot3C(int x, int y) {
- DragViewportPrefix* f=(DragViewportPrefix*)this;f->dragging=1;float ratio;
- if(f->direction==0){
- ObservedListViewport* view=f->state;int top=this->top;ratio=(float)(bottom-top)/(float)view->total;
+ dragging=1;float ratio;
+ if(vertical==0){
+ ObservedListViewport* view=this->view;int top=this->top;ratio=(float)(bottom-top)/(float)view->total;
  int start=view->start;int low=top+(int)(ratio*(float)start)+5;int high=top+(int)(ratio*(float)(start+view->page))-5;
- if(y>=low&&y<=high){f->grabY=(int)(ratio*(float)start)-y;}
+ if(y>=low&&y<=high){grabY=(int)(ratio*(float)start)-y;}
  else {if(y<low){int position=(int)((float)start-((1.0f)/ratio)*(float)(high-low+5));SetListViewportValue(position,view);}
- else {int position=(int)(AddScroll358((float)start,((1.0f)/ratio)*(float)(high-low+5)));SetListViewportValue(position,view);}f->dragging=0;}
+ else {int position=(int)(AddScroll358((float)start,((1.0f)/ratio)*(float)(high-low+5)));SetListViewportValue(position,view);}dragging=0;}
  }else{
- int total=f->state->total;int width=Slot78();ObservedListViewport* view=f->state;
+ int total=this->view->total;int width=Slot78();ObservedListViewport* view=this->view;
  ratio=(float)width/(float)total;int start=view->start;int left=this->left;int low=left+(int)(ratio*(float)start)+5;int high=left+(int)(ratio*(float)(start+view->page))-5;
- if(x>=low&&x<=high){f->grabX=(int)(ratio*(float)start)-x;}
+ if(x>=low&&x<=high){grabX=(int)(ratio*(float)start)-x;}
  else {if(x<low){int position=(int)((float)start-((1.0f)/ratio)*(float)(high-low+5));SetListViewportValue(position,view);}
- else {int position=(int)(AddScroll358((float)start,((1.0f)/ratio)*(float)(high-low+5)));SetListViewportValue(position,view);}f->dragging=0;}
+ else {int position=(int)(AddScroll358((float)start,((1.0f)/ratio)*(float)(high-low+5)));SetListViewportValue(position,view);}dragging=0;}
  }
 }
 void ScrollBar::Slot4C(int x, int y) {
- DragViewportPrefix* f=(DragViewportPrefix*)this;
- if(f->dragging){
- if(f->direction==0){
- ObservedListViewport* state=f->state;
- int value=(int)(((float)state->total/(float)(bottom-top))*(float)(y+f->grabY));
+ if(dragging){
+ if(vertical==0){
+ ObservedListViewport* state=view;
+ int value=(int)(((float)state->total/(float)(bottom-top))*(float)(y+grabY));
  state->start=value;if(value>state->total-state->page)state->start=state->total-state->page;if(state->start<0)state->start=0;
  }else{
- int total=f->state->total;float ratio=(float)total/(float)Slot78();ObservedListViewport* state=f->state;int value=(int)(ratio*(float)(x+f->grabX));
+ int total=view->total;float ratio=(float)total/(float)Slot78();ObservedListViewport* state=view;int value=(int)(ratio*(float)(x+grabX));
  state->start=value;if(value>state->total-state->page)state->start=state->total-state->page;if(state->start<0)state->start=0;
  }
  }
 }
 void ScrollBar::Slot40(int, int) {
- ((PrefixFlag250*)this)->value=0;}
+ dragging=0;}
 void ScrollBar::Slot24(void* context) {
   int imageExtent;
 
@@ -2170,25 +2020,24 @@ extern const u32 gColorBlue;
 // PROVISIONAL: helper/scratch names and form, caller ownership and row walker are unproven.
 // Every scratch value feeds existing geometry, selection, count or text work.
 void MenuGrid::Slot24(void* context) {
-    MenuSelectionPrefix* f = (MenuSelectionPrefix*)this;
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     int l = left;
     int t = this->top;
     FillCanvasRect(l, t, l + Slot78(), t + 10, gColorBlue);
     int x = left;
     int y = this->top;
-    for (int col = 0; col < ((MenuTablePrefix*)f->rows)->count; col++) {
-        MenuRowPrefix* row = &((MenuTablePrefix*)f->rows)->rows[col];
+    for (int col = 0; col < ((MenuTablePrefix*)table)->count; col++) {
+        MenuRowPrefix* row = &((MenuTablePrefix*)table)->rows[col];
         MenuEntryCountPrefix* list = (MenuEntryCountPrefix*)row->handle;
         DrawCanvasText(x + 2, y + 2, row->rest, gColorBlack);
-        if (col == f->row) {
+        if (col == this->row) {
             int h = (list->count + 1) * 10;
             FillCanvasRect(x, y + 10, x + 50, h + y, gColorWhite);
             for (int i = 0; i < list->count; i++) {
-                if (i == f->column) {
+                if (i == column) {
                     FillCanvasRect(x + 1, y + 11 + i * 10, x + 49, y + 9 + (i + 1) * 10, gColorBlack);
                 }
-                int c = i == f->column ? gColorYellow : gColorBlack;
+                int c = i == column ? gColorYellow : gColorBlack;
                 DrawCanvasText(x + 2, y + 12 + i * 10, (const char*)fn_8022D97C(list, i), c);
             }
         }
@@ -2196,41 +2045,40 @@ void MenuGrid::Slot24(void* context) {
     }
 }
 
-void MenuGrid::Slot3C(int x, int y) {((PrefixFlag248*)this)->value=1;((RowInputDispatch*)this)->Slot4c(x,y);WidgetMarkDirty(this);}
-void MenuGrid::Slot40(int x, int y) {((RowInputDispatch*)this)->Slot4c(x,y);MenuSelectionPrefix* f=(MenuSelectionPrefix*)this;f->active=0;if(f->row>=0&&f->column>=0){MenuRecord* record=fn_8022D97C(f->rows[f->row].handle,f->column);if(!record->callback||record->callback(record->context))SetWidgetWindowResult(reinterpret_cast<int>(record->context));}f->row=-1;f->column=-1;WidgetMarkDirty(this);}
+void MenuGrid::Slot3C(int x, int y) {active=1;Slot4C(x,y);WidgetMarkDirty(this);}
+void MenuGrid::Slot40(int x, int y) {Slot4C(x,y);MenuSelectionPrefix* f=(MenuSelectionPrefix*)this;f->active=0;if(f->row>=0&&f->column>=0){MenuRecord* record=fn_8022D97C(f->rows[f->row].handle,f->column);if(!record->callback||record->callback(record->context))SetWidgetWindowResult(reinterpret_cast<int>(record->context));}f->row=-1;f->column=-1;WidgetMarkDirty(this);}
 void MenuGrid::Slot4C(int x, int y) {
-    MenuHitWidgetNew * self = (MenuHitWidgetNew *)this;
     int left;
     int row;
     int top;
     int column;
     int headerRow;
 
-    if ((int) self->active != 0) {
-        if ((int) self->row >= (int) self->table->count) {
-            self->row = -1;
+    if ((int) active != 0) {
+        if ((int) this->row >= (int) this->table->count) {
+            this->row = -1;
         }
-        top = self->top;
+        top = this->top;
         if (y < (int) (top + 0xA)) {
-            headerRow = (x - self->left) / 50;
-            if ((headerRow >= 0) && ((int) headerRow < (int) self->table->count)) {
-                self->row = (int) headerRow;
-                self->column = -1;
+            headerRow = (x - this->left) / 50;
+            if ((headerRow >= 0) && ((int) headerRow < (int) this->table->count)) {
+                this->row = (int) headerRow;
+                this->column = -1;
             }
         } else {
-            row = self->row;
+            row = this->row;
             if (row >= 0) {
-                left = self->left;
+                left = this->left;
                 if ((x >= MenuBoundAddNew(row*50,left)) && (x <= MenuBoundAddNew((row+1)*50,left))) {
-                    MenuHitTableNew* table=self->table;MenuHitListNew* list=table->entries[row].list;column = ((y - top) - 0xA) / 10;
+                    MenuHitTableNew* table=this->table;MenuHitListNew* list=table->entries[row].list;column = ((y - top) - 0xA) / 10;
                     if ((column >= 0) && ((int) column < (int) list->count)) {
-                        self->column = (int) column;
+                        this->column = (int) column;
                         return;
                     }
-                    self->column = -1;
+                    this->column = -1;
                     return;
                 }
-                self->column = -1;
+                this->column = -1;
             }
         }
     }
@@ -2296,8 +2144,8 @@ int AnimationPrefix::Hit(int x, int y, int testX, int testY) {
 }
 int AnimationPrefix::Frames(void) {
 return GetImagePictureCount(handle);}
-CircleList::CircleList(WidgetDesc* desc,void* context) : UIWidget(desc), context(context) {UnsignedAssetPrefix* f=(UnsignedAssetPrefix*)this;f->resource=gTextGetFont(desc->name);if(!f->resource)GamePanic("Widget CircleList: Invalid font %s",desc->name);f->mode=desc->fielda0;f->scale=(float)(u32)desc->field9c;f->elapsed=(0.2094f);}
-CircleList::~CircleList(void) {ReleaseGTextFont(((UnsignedAssetPrefix*)this)->resource);}
+CircleList::CircleList(WidgetDesc* desc,void* list) : UIWidget(desc), list((StringList*)list) {font=gTextGetFont(desc->name);if(!font)GamePanic("Widget CircleList: Invalid font %s",desc->name);color=desc->fielda0;radius=(float)(u32)desc->field9c;rate=(0.2094f);}
+CircleList::~CircleList(void) {ReleaseGTextFont(font);}
 void CircleList::Slot28(void) {
     int count;
     int i2;
@@ -2305,7 +2153,6 @@ void CircleList::Slot28(void) {
     CircularPoseTypedNew* dst;
     const char* text;
     int j;
-    CircularPaintNew* self;
     int i1;
     float base;
     float total;
@@ -2316,22 +2163,21 @@ void CircleList::Slot28(void) {
     float x;
     float y;
     char one[4];
-    self = (CircularPaintNew*)this;
-    count = self->list->used;
-    base = -self->rate * GetElapsedSeconds();
+    count = list->used;
+    base = -rate * GetElapsedSeconds();
     if (count > 0) {
         total = (0.0f);
         for (i1 = 0; i1 < count; i1++) {
-            total += CalculateTextWidth(self->font, self->list->Get(i1, 0), (1.0f));
+            total += CalculateTextWidth(font, list->Get(i1, 0), (1.0f));
         }
-        spacing = (((6.2831855f) * self->radius) - total) / (float)count;
+        spacing = (((6.2831855f) * radius) - total) / (float)count;
         scale = (-6.2831855f) / (total + (spacing * (float)count));
-        CalculateScreenPosition(&x, &y, self->left, self->top);
+        CalculateScreenPosition(&x, &y, left, top);
         src = GetTopUIContext();
         dst = CreateUIContext(&src->xf, src->alpha);
         pos = (0.0f);
         for (i2 = 0; i2 < count; i2++) {
-            text = self->list->Get(i2, 0);
+            text = list->Get(i2, 0);
             for (j = 0; j < (int)strlen(text); j++) {
                 sprintf(one, "%c", (int)(signed char)text[j]);
                 dst->xf.basis = src->xf.basis;
@@ -2342,9 +2188,9 @@ void CircleList::Slot28(void) {
                 Mat3FromEuler(&m, *(const RotationVec*)&rotation);
                 Mat3Mul(&dst->xf.basis, &m, &dst->xf.basis);
                 AppendNodeToUIList(dst);
-                DrawColoredText(one, self->font, (0.0f), self->radius, self->color, 9, (1.0f), (0.0f), (1.0f));
+                DrawColoredText(one, font, (0.0f), radius, color, 9, (1.0f), (0.0f), (1.0f));
                 PopUIContext();
-                pos += CalculateTextWidth(self->font, one, (1.0f));
+                pos += CalculateTextWidth(font, one, (1.0f));
             }
             pos += spacing;
         }
@@ -2381,53 +2227,53 @@ BottomBar::BottomBar(int x,int y,const StringList* list,int* selectedInput) : UI
   locked = false;
   fn_8022375C(this);
 }
-BottomBar::~BottomBar(void) {SelectResourcePrefix* f=(SelectResourcePrefix*)this;ReleaseGTextFont(f->resource);f->resource=0;}
-void BottomBar::Slot28(void) {SelectionDrawFieldsNew* f=(SelectionDrawFieldsNew*)this;float y,x,selectedX,half,shadow;x=f->scrollX;y=(float)top;y=(240.0f)-y;selectedX=f->scrollX;shadow=(2.0f);half=(0.5f);
-int i;for(i=0;i<f->count;i++){if(i==*f->selected){selectedX=x;{
- float w=f->widths[i];
- x+=f->spacing+w*half;
-}if(i+1<f->count){
- float w=f->widths[i+1];
+BottomBar::~BottomBar(void) {ReleaseGTextFont(font);font=0;}
+void BottomBar::Slot28(void) {float y,x,selectedX,half,shadow;x=speed;y=(float)top;y=(240.0f)-y;selectedX=speed;shadow=(2.0f);half=(0.5f);
+int i;for(i=0;i<count;i++){if(i==*this->selected){selectedX=x;{
+ float w=widths[i];
+ x+=period+w*half;
+}if(i+1<count){
+ float w=widths[i+1];
  x+=w*half;
-}}else{DrawColoredText(f->labels[i],f->resource,shadow+x,y-shadow,0xff000000u,12,f->scale,(0.0f),(1.0f));u32 color=GetSelectionColor(this,i);DrawColoredText(f->labels[i],f->resource,x,y,color,12,f->scale,(0.0f),(1.0f));{
- float w=f->widths[i];
- x+=f->spacing+w*half;
-}if(i+1<f->count){
- float w=f->widths[i+1];
+}}else{DrawColoredText(labels[i],font,shadow+x,y-shadow,0xff000000u,12,scale,(0.0f),(1.0f));u32 color=GetSelectionColor(this,i);DrawColoredText(labels[i],font,x,y,color,12,scale,(0.0f),(1.0f));{
+ float w=widths[i];
+ x+=period+w*half;
+}if(i+1<count){
+ float w=widths[i+1];
  x+=w*half;
 }}}
-i=*f->selected;int selected=i;
+i=*this->selected;int selected=i;
 // Reconstructed unused int-to-float conversion work observed in the original.
 // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
-float screenWidth=(float)gLayoutWidth;float screenHeight=(float)gLayoutHeight;float left=selectedX-f->widths[selected]/2.0f-f->spacing/2.0f;left=4.0f+left;int textHeight=GetGTextFontHeight(f->resource);float height=(2.0f)+f->scale*(float)textHeight;float width=f->spacing+f->widths[selected];
+float screenWidth=(float)gLayoutWidth;float screenHeight=(float)gLayoutHeight;float left=selectedX-widths[selected]/2.0f-period/2.0f;left=4.0f+left;int textHeight=GetGTextFontHeight(font);float height=(2.0f)+scale*(float)textHeight;float width=period+widths[selected];
 DrawColoredQuad(0x96646464u,left,y-(2.0f),left+width,(y-height)-4.0f,(0.0f));
 DrawColoredQuad(0x96282828u,left,y-(2.0f),(2.0f)+left,(y-height)-4.0f,(0.0f));
 DrawColoredQuad(0x96282828u,left,y-(2.0f),left+width,y-4.0f,(0.0f));
 DrawColoredQuad(0x96aaaaaau,left,(y-height)-(2.0f),left+width,(y-height)-4.0f,(0.0f));
 DrawColoredQuad(0x96aaaaaau,(left+width)-(2.0f),y-(2.0f),left+width,(y-height)-4.0f,(0.0f));
-DrawColoredText(f->labels[selected],f->resource,4.0f+selectedX,y-4.0f,0xff000000u,12,f->scale,(0.0f),(1.0f));u32 color=GetSelectionColor(this,selected);DrawColoredText(f->labels[selected],f->resource,(2.0f)+selectedX,y-(2.0f),color,12,f->scale,(0.0f),(1.0f));}
+DrawColoredText(labels[selected],font,4.0f+selectedX,y-4.0f,0xff000000u,12,scale,(0.0f),(1.0f));u32 color=GetSelectionColor(this,selected);DrawColoredText(labels[selected],font,(2.0f)+selectedX,y-(2.0f),color,12,scale,(0.0f),(1.0f));}
 void fn_802235B4(UIWidget* self){SelectBooleanNavigationRelativeNew* f=(SelectBooleanNavigationRelativeNew*)self;int* value=f->selected;int selected=*value;int bounds[2]={selected+1,f->count};int step=1;for(;bounds[0]<bounds[1];bounds[0]++,step++){if(((SelectBooleanNavigationRelativeNew*)((unsigned int)f+((unsigned int)selected+(unsigned int)step)))->available[0]){*value+=step;return fn_8022375C(self);}}for(int step=selected;step>0;step--){if(((SelectBooleanNavigationRelativeNew*)((char*)f+(unsigned int)(selected-step)))->available[0]){*value-=step;return fn_8022375C(self);}}}
 void UpdateNavigationSelection(UIWidget* self){NavigationPreviousNew* f=(NavigationPreviousNew*)self;int* value=f->selected;int selected=*value;for(int step=1;selected-step>=0;step++){if(((NavigationPreviousNew*)((char*)f+((unsigned int)selected-(unsigned int)step)))->available[0]){*value-=step;fn_8022375C(self);return;}}for(int step=f->count-selected-1;step>0;step--){if(((NavigationPreviousNew*)(((unsigned int)f+(unsigned int)selected)+(unsigned int)step))->available[0]){*value+=step;fn_8022375C(self);return;}}}
-u32 GetSelectionColor(UIWidget* self,int index){SelectionColorPrefix* f=(SelectionColorPrefix*)self;if(f->locked)return 0xe6969696u;u32 color=0xff9f9f9fu;if(f->flags[index])color=0xffffffffu;if(index==*f->selected&&(1.0f)==f->pulse)color=0xffffd03fu;return color;}
-void BottomBar::Slot7C(void) {UIWidget::Slot7C();((SelectionPrefix*)this)->pulse=(1.0f);}
+u32 GetSelectionColor(BottomBar* self,int index){if(self->locked)return 0xe6969696u;u32 color=0xff9f9f9fu;if(self->available[index])color=0xffffffffu;if(index==*self->selected&&(1.0f)==self->pulse)color=0xffffd03fu;return color;}
+void BottomBar::Slot7C(void) {UIWidget::Slot7C();pulse=(1.0f);}
 void fn_8022375C(UIWidget*) {}
-int BottomBar::Slot64(int key) {if(((SelectionPrefix*)this)->locked)return 0;switch(key){case 0x125:UpdateNavigationSelection(this);return 1;case 0x127:fn_802235B4(this);return 1;}return 0;}
-void LockSelectionPrefix(UIWidget* self){((SelectionPrefix*)self)->locked=1;}
-void UnlockSelectionPrefix(UIWidget* self){((SelectionPrefix*)self)->locked=0;}
-int GetSelectionCount(UIWidget* self){return ((SelectionPrefix*)self)->count;}
-int GetSelectionGroup(UIWidget* self,int index){return ((SelectionPrefix*)self)->icons[index];}
+int BottomBar::Slot64(int key) {if(locked)return 0;switch(key){case 0x125:UpdateNavigationSelection(this);return 1;case 0x127:fn_802235B4(this);return 1;}return 0;}
+void LockSelectionPrefix(BottomBar* self){self->locked=1;}
+void UnlockSelectionPrefix(BottomBar* self){self->locked=0;}
+int GetSelectionCount(BottomBar* self){return self->count;}
+int GetSelectionGroup(BottomBar* self,int index){return self->icons[index];}
 BarTab::BarTab(int x,int y,void* model,int* watched) : BottomBar(x,y,(const StringList*)model,watched), watched(watched) {if(watched)AddWidgetNotify(this,0,watched,4);AddWidgetNotify(this,1,fn_80216708(),1);}
 void BarTab::Slot0C(void) {Slot74(2,0);UnlockSelectionPrefix(this);ResetMenuCursor(window);}
 void BarTab::Slot74(int mode, void*) {void* window;for(int i=0;i<GetSelectionCount(this);i++){if(i==*watched){float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);ShowWindowGroup(window,item,duration);}else{float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);HideWindowGroup(window,item,duration);}}WidgetMarkDirty(this);}
 int BarTab::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x127:fn_802235B4(this);return 1;case 0x125:UpdateNavigationSelection(this);return 1;}}return UIWidget::Slot64(key);}
 void BarTab::Slot28(void) {if(*fn_80216708())UnlockSelectionPrefix(this);else LockSelectionPrefix(this);BottomBar::Slot28();}
 int BarTab::Slot68(void) {return 1;}
-MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) {ImageDescriptorPrefix* f=(ImageDescriptorPrefix*)this;CalculateScreenPosition(&f->x,&f->y,desc->x,desc->y);f->value=desc->field9c;const char* name=(const char*)desc+0x40;if(name)f->image=gxGetImage(name);else f->image=0;f->width=(float)desc->dx;f->height=(float)desc->dx;f->alpha=(1.0f);f->asset=CreateIdentityUIContext();f->context=context;}
-MenuImage::~MenuImage(void) {TwoCleanupPrefix* f=(TwoCleanupPrefix*)this;if(f->image)ReleaseImage(f->image);f->image=0;DeleteUIContext(f->asset);}
+MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);selected=desc->field9c;const char* name=(const char*)desc+0x40;if(name)image=gxGetImage(name);else image=0;width=(float)desc->dx;height=(float)desc->dx;alpha=(1.0f);asset=CreateIdentityUIContext();state=(int*)context;}
+MenuImage::~MenuImage(void) {if(image)ReleaseImage(image);image=0;DeleteUIContext(asset);}
 void MenuImage::Slot28(void) {
- ImageAlphaPrefix* f=(ImageAlphaPrefix*)this;f->asset->alpha=(1.0f)-f->blend;float zero=(0.0f);if(f->asset->alpha>zero&&f->image){FullDrawStatePrefix scope;const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,f->asset,context);AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,f->x,f->y,zero,f->width,f->height);PopUIContext();}}
+ asset->alpha=(1.0f)-alpha;float zero=(0.0f);if(asset->alpha>zero&&image){FullDrawStatePrefix scope;const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,asset,context);AppendNodeToUIList(&scope);DrawImageWithParams(image,0,x,y,zero,width,height);PopUIContext();}}
 void MenuImage::Slot7C(void) {
- TweenPrefix* f=(TweenPrefix*)this;if(f->selected==f->state[3])f->blend=(0.0f);else f->blend=(1.0f);UIWidget::Slot7C();}
+ if(selected==state[3])alpha=(0.0f);else alpha=(1.0f);UIWidget::Slot7C();}
 MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {LargeImage355* f=(LargeImage355*)this;f->name=0;f->flag=0;f->resource=-2;f->image=0;
  if(!IsWidescreen()&&Slot78()>600&&bottom-this->top>460){
  int left=gScreenWidth/2+Round355(1.3333333f*(float)(this->left-gScreenWidth/2));
@@ -2438,31 +2284,31 @@ MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {La
  }
  CalculateScreenPosition(&f->x,&f->y,this->left,this->top);f->width=(float)Slot78();f->height=(float)(bottom-this->top);
  if(name)f->name=name;else f->name=desc->name;bool flag=desc->fielda4!=0;f->frame=0;f->flag=flag;}
-MovieWidget::~MovieWidget(void) {RenderPrefix* f=(RenderPrefix*)this;if(f->resource)FreeMovieInfo(f->resource);}
-void MovieWidget::Slot7C(void) {UIWidget::Slot7C();RenderRequestPrefix* f=(RenderRequestPrefix*)this;if(!f->resource){if(f->name){f->resource=OpenMoviePlayInfo(f->name,!f->notify);if(!f->resource&&f->notify){if(!f->callback||f->callback(f->context))SetWidgetWindowResult(reinterpret_cast<int>(f->context));}}}else{if(f->notify&&fn_802ED040(f->resource)){if(!f->callback||f->callback(f->context))SetWidgetWindowResult(reinterpret_cast<int>(f->context));}if(f->name&&!fn_802ECF90(f->resource,f->name)){FreeMovieInfo(f->resource);DebugPrint("MovieWidget: loading '%s'",f->name);f->resource=OpenMoviePlayInfo(f->name,!f->notify);}}if(f->resource)fn_802ECFEC(f->resource);}
-void MovieWidget::Slot80(void) {UIWidget::Slot80();RenderPrefix* f=(RenderPrefix*)this;if(f->resource)fn_802ECFEC(f->resource);}
-void MovieWidget::Slot28(void) {RenderPrefix* f=(RenderPrefix*)this;if(f->resource)RenderMovieInfo(f->resource,f->x,f->y,f->w,f->h);}
-DynamicLoadBackground::DynamicLoadBackground(WidgetDesc* desc) : UIWidget(desc) {RenderPrefix* f=(RenderPrefix*)this;CalculateScreenPosition(&f->x,&f->y,desc->x,desc->y);f->w=(float)desc->dx;f->h=(float)desc->dy;char path[256];sprintf(path,"*uibig.res/%s",desc->name);f->resource=gxGetImage(path);if(!f->resource)DebugPrint("Couldn't load the image %s",path);}
-DynamicLoadBackground::~DynamicLoadBackground(void) {RenderPrefix* f=(RenderPrefix*)this;if(f->resource)ReleaseImage(f->resource);f->resource=0;}
+MovieWidget::~MovieWidget(void) {if(movie)FreeMovieInfo(movie);}
+void MovieWidget::Slot7C(void) {UIWidget::Slot7C();if(!movie){if(name){movie=OpenMoviePlayInfo(name,!notify);if(!movie&&notify){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}}}else{if(notify&&fn_802ED040(movie)){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}if(name&&!fn_802ECF90(movie,name)){FreeMovieInfo(movie);DebugPrint("MovieWidget: loading '%s'",name);movie=OpenMoviePlayInfo(name,!notify);}}if(movie)fn_802ECFEC(movie);}
+void MovieWidget::Slot80(void) {UIWidget::Slot80();if(movie)fn_802ECFEC(movie);}
+void MovieWidget::Slot28(void) {if(movie)RenderMovieInfo(movie,x,y,width,height);}
+DynamicLoadBackground::DynamicLoadBackground(WidgetDesc* desc) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);width=(float)desc->dx;height=(float)desc->dy;char path[256];sprintf(path,"*uibig.res/%s",desc->name);image=gxGetImage(path);if(!image)DebugPrint("Couldn't load the image %s",path);}
+DynamicLoadBackground::~DynamicLoadBackground(void) {if(image)ReleaseImage(image);image=0;}
 void DynamicLoadBackground::Slot28(void) {
- RenderPrefix* f=(RenderPrefix*)this;if(f->resource)DrawImageWithParams(f->resource,0,f->x,f->y,(0.0f),f->w,f->h);}
+ if(image)DrawImageWithParams(image,0,x,y,(0.0f),width,height);}
 FadeButton::FadeButton(void* context, WidgetDesc* desc, int (*callback)(void*) , int* frame) : UIWidget(desc) {ToggleImagePrefix* f=(ToggleImagePrefix*)this;CalculateScreenPosition(&f->x,&f->y,desc->x,desc->y);f->width=(float)desc->dx;f->height=(float)desc->dy;f->active=0;f->pressed=0;f->mode=(u32)desc->field9c>>31;float alpha;if(f->mode==0)alpha=(0.0f);else alpha=(0.1f);f->blend=alpha;f->alpha=alpha;f->token=MakeWidgetToken(left,top);f->focus=0;f->callback=callback;f->context=context;f->speed=InlineWidgetAbsolute(desc->field9c);f->asset=CreateIdentityUIContext();f->scope=CreateIdentityUIContext();f->elapsed=(0.0f);f->frame=frame?*frame:0;char path[256];strcpy(path,(const char*)desc+0x40);f->image=gxGetImage(path);if(!f->image)DebugPrint("Couldn't load the image %s",path);}
-FadeButton::~FadeButton(void) {ThreeCleanupPrefix* f=(ThreeCleanupPrefix*)this;if(f->image)ReleaseImage(f->image);f->image=0;DeleteUIContext(f->assetSecond);DeleteUIContext(f->assetFirst);}
+FadeButton::~FadeButton(void) {if(image)ReleaseImage(image);image=0;DeleteUIContext(scope);DeleteUIContext(asset);}
 void FadeButton::Slot14(void) {
- TimedFocusPrefix* f=(TimedFocusPrefix*)this;f->focus=UpdateMenuEntries(window,f->token,this);AddWidgetNotify(this,0,f->focus,4);Slot74(0,0);}
+ focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,0,focus,4);Slot74(0,0);}
 void FadeButton::Slot7C(void) {
- ToggleImagePrefix* f=(ToggleImagePrefix*)this;if(GetElapsedSeconds()<f->elapsed)f->elapsed=GetElapsedSeconds();switch(f->mode){case 0:if(f->active){float wave=(0.5f)+(0.5f)*(float)sin((float)(f->speed+1)*(GetElapsedSeconds()-f->elapsed));f->alpha=InlineWidgetMinimum((float)(f->speed+1)*(GetElapsedSeconds()-f->elapsed),wave);}else if(f->pressed){if(f->alpha<(0.005f)){f->pressed=0;f->alpha=(0.0f);}else f->alpha=InlineWidgetMaximum(f->blend-(float)(f->speed+1)*(GetElapsedSeconds()-f->elapsed),(0.0f));}break;case 1:if(f->active){float wave=0.45f+((0.1f)+0.45f*(float)sin((float)-f->speed*(GetElapsedSeconds()-f->elapsed)));f->alpha=InlineWidgetMinimum((0.1f)+(float)f->speed*(GetElapsedSeconds()-f->elapsed),wave);}else if(f->pressed){if(f->alpha<0.105000004f){f->pressed=0;f->alpha=(0.1f);}else f->alpha=InlineWidgetMaximum(f->blend-(float)f->speed*(GetElapsedSeconds()-f->elapsed),(0.1f));}break;}UIWidget::Slot7C();}
+ if(GetElapsedSeconds()<elapsed)elapsed=GetElapsedSeconds();switch(mode){case 0:if(active){float wave=(0.5f)+(0.5f)*(float)sin((float)(speed+1)*(GetElapsedSeconds()-elapsed));alpha=InlineWidgetMinimum((float)(speed+1)*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<(0.005f)){pressed=0;alpha=(0.0f);}else alpha=InlineWidgetMaximum(blend-(float)(speed+1)*(GetElapsedSeconds()-elapsed),(0.0f));}break;case 1:if(active){float wave=0.45f+((0.1f)+0.45f*(float)sin((float)-speed*(GetElapsedSeconds()-elapsed)));alpha=InlineWidgetMinimum((0.1f)+(float)speed*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<0.105000004f){pressed=0;alpha=(0.1f);}else alpha=InlineWidgetMaximum(blend-(float)speed*(GetElapsedSeconds()-elapsed),(0.1f));}break;}UIWidget::Slot7C();}
 void FadeButton::Slot74(int, void*) {
- TimedFocusPrefix* f=(TimedFocusPrefix*)this;if(!f->active&&f->token==*f->focus){f->inactive=0;f->active=1;}else if(f->active&&f->token!=*f->focus){f->active=0;f->inactive=1;}f->stamp=GetElapsedSeconds();f->previous=f->value;}
+ if(!active&&token==*focus){pressed=0;active=1;}else if(active&&token!=*focus){active=0;pressed=1;}elapsed=GetElapsedSeconds();blend=alpha;}
 void FadeButton::Slot28(void) {
- ToggleImagePrefix* f=(ToggleImagePrefix*)this;if(f->image){if(!enabled)f->asset->alpha=(0.5f);else if(f->active)f->asset->alpha=f->alpha;else f->asset->alpha=f->mode==1?(1.0f):(0.0f);CombineUIContexts(f->scope,GetTopUIContext(),f->asset);AppendNodeToUIList(f->scope);int frame,height;height=bottom-top;frame=f->frame%GetImagePictureCount(f->image);DrawImageWithParams(f->image,frame,f->x,f->y,(0.0f),(float)Slot78(),(float)height);PopUIContext();}}
+ if(image){if(!enabled)asset->alpha=(0.5f);else if(active)asset->alpha=alpha;else asset->alpha=mode==1?(1.0f):(0.0f);CombineUIContexts(scope,GetTopUIContext(),asset);AppendNodeToUIList(scope);int frame,height;height=bottom-top;frame=this->frame%GetImagePictureCount(image);DrawImageWithParams(image,frame,x,y,(0.0f),(float)Slot78(),(float)height);PopUIContext();}}
 int FadeButton::Slot64(int key) {
- ToggleImagePrefix* f=(ToggleImagePrefix*)this;if(!f->focus)return 0;if(f->token!=*f->focus)return 0;switch(key){case 13:if(f->callback&&!f->callback(f->context))return 1;SetWidgetWindowResult(reinterpret_cast<int>(f->context));return 1;case 0x126:UpdateWindowMenuSelection(window);return 1;case 0x128:UpdateMenuSelection(window);return 1;}return 0;}
+ if(!focus)return 0;if(token!=*focus)return 0;switch(key){case 13:if(callback&&!callback(context))return 1;SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;case 0x126:UpdateWindowMenuSelection(window);return 1;case 0x128:UpdateMenuSelection(window);return 1;}return 0;}
 int FadeButton::Slot6C(int key) {
- int* focus=(int*)((WidgetFragment*)this)->unknown258;if(focus&&(int)((WidgetFragment*)this)->label!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
-TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {ResourceTextPrefix* f=(ResourceTextPrefix*)this;strcpy(f->text,"");f->localized=0;switch(desc->fielda0){case 0:f->localized=1;strcpy(f->text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(f->text,"Continued on %c%d",first,second);break;}}if(context)f->context=context;else f->context=(int)GetLocalizedString((const char*)desc+0x20);f->resource=gTextGetFont((const char*)desc+0x40);f->style=desc->style90;f->flags=desc->flags;f->scale=desc->scale/(float)GetGTextFontHeight(f->resource);f->owned=0;f->asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))InitTextBoxRotation(this,x,y,z);}
-TextBox::~TextBox(void) {AssetFormatPrefix* f=(AssetFormatPrefix*)this;if(f->owned)DeleteUIContext(f->asset);ReleaseGTextFont(f->resource);f->resource=0;f->first=0;strcpy(f->text,"");}
-void InitTextBoxRotation(UIWidget* self,float x,float y,float z){ResourceTextPrefix* f=(ResourceTextPrefix*)self;f->owned=1;f->asset=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
+ int* focus=(int*)this->focus;if(focus&&(int)token!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
+TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {strcpy(text,"");localized=0;switch(desc->fielda0){case 0:localized=1;strcpy(text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(text,"Continued on %c%d",first,second);break;}}if(context)this->context=context;else this->context=(int)GetLocalizedString((const char*)desc+0x20);font=gTextGetFont((const char*)desc+0x40);style=desc->style90;flags=desc->flags;scale=desc->scale/(float)GetGTextFontHeight(font);owned=0;asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))InitTextBoxRotation(this,x,y,z);}
+TextBox::~TextBox(void) {if(owned)DeleteUIContext(asset);ReleaseGTextFont(font);font=0;context=0;strcpy(text,"");}
+void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&self->asset->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void DrawTextJustified(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
 static inline const char* NextResourceTextGlyphNew(const char* p){const unsigned char* u=(const unsigned char*)p;if((*u&0xf0)==0xe0)return p+3;if((*u&0xe0)==0xc0)return p+2;return p+1;}
 // NonMatching: text origin uses F24 instead of the original F25 (four instruction words).
@@ -2471,35 +2317,35 @@ struct ResourceOrigin{double y;};
 void TextBox::Slot28(void) {
 
 
- ResourceTextPrefix* f=(ResourceTextPrefix*)this;char firstPass[512];char output[512];FullDrawStatePrefix scope;
- if(f->owned){CombineUIContexts(&scope,f->asset,GetTopUIContext());AppendNodeToUIList(&scope);}
- float width=(float)Slot78();int top=this->top;float height=(float)(bottom-top);const char* text=(const char*)f->context;strlen((const char*)text);
+ char firstPass[512];char output[512];FullDrawStatePrefix scope;
+ if(owned){CombineUIContexts(&scope,asset,GetTopUIContext());AppendNodeToUIList(&scope);}
+ float width=(float)Slot78();int top=this->top;float height=(float)(bottom-top);const char* text=(const char*)context;strlen((const char*)text);
  float left=(float)this->left;ResourceOrigin origin;origin.y=(float)top;
- if(f->flags&16){int lines=0;while(*text){++lines;const char* begin=text;memset(firstPass,0,512);char* destination=firstPass;
-  do{const char* next=NextResourceTextGlyphNew(text);int n=next-text;for(int i=0;i<n;i++)*destination++=*text++;}while(f->scale*CalculateTextWidth(f->resource,firstPass,(1.0f))<width&&*text&&*text!='\n');
+ if(this->flags&16){int lines=0;while(*text){++lines;const char* begin=text;memset(firstPass,0,512);char* destination=firstPass;
+  do{const char* next=NextResourceTextGlyphNew(text);int n=next-text;for(int i=0;i<n;i++)*destination++=*text++;}while(scale*CalculateTextWidth(font,firstPass,(1.0f))<width&&*text&&*text!='\n');
   const char* end=text;if(*text){while(*text!=' '&&*text!='\n'&&text>begin)--text;}if(text<=begin)text=end;if(*text==' '||*text=='\n')++text;
  }
- origin.y=(float)origin.y+(0.5f)*(float)(bottom-this->top);int lineHeight=GetGTextFontHeight(f->resource);float fontHeight=(float)lineHeight;float scaledLineCount=((0.5f)*(float)(lines-1))*f->scale;origin.y=(float)origin.y-scaledLineCount*fontHeight;
+ origin.y=(float)origin.y+(0.5f)*(float)(bottom-this->top);int lineHeight=GetGTextFontHeight(font);float fontHeight=(float)lineHeight;float scaledLineCount=((0.5f)*(float)(lines-1))*scale;origin.y=(float)origin.y-scaledLineCount*fontHeight;
  }
- int line=0;text=(const char*)f->context;
+ int line=0;text=(const char*)context;
  while(*text){const char* begin=text;memset(output,0,512);int size=0;
-  while(f->scale*CalculateTextWidth(f->resource,output,(1.0f))<width&&*text&&*text!='\n'){
+  while(scale*CalculateTextWidth(font,output,(1.0f))<width&&*text&&*text!='\n'){
    const char* next=NextResourceTextGlyphNew(text);int n=next-text;for(int i=0;i<n;i++)output[size++]=(char)*text++;
   }
   const char* end=text;int originalSize=size;if(*text){while(*text!=' '&&text!=begin&&*text!='\n'){--text;--size;}}if(text==begin){text=end;size=originalSize;}output[size]=0;if(*text==' '||*text=='\n')++text;
   for(int i=0;i<size;i++){if(output[i]=='^')output[i]=' ';}
-  int screenHeight=gLayoutHeight;float projectedX=(float)gLayoutWidth/(-2.0f);float x=projectedX+left;int h=GetGTextFontHeight(f->resource);float metric=f->scale*(float)h;float y=(float)line++*metric;y=(float)origin.y+y;y=(((float)screenHeight/2.0f))-y;
-  if(!f->localized&&y<((float)screenHeight/2.0f)-(height+(float)this->top)){DrawColoredText(f->text,f->resource,x+width,y,f->style,10,f->scale-(0.1f),(0.0f),(1.0f));goto finish;}
-  int flags=f->flags;if(flags&4)x+=(width/2.0f);
-  if(flags&2)DrawTextJustified(output,f->resource,f->style,9,x,y,f->scale,width,(0.0f),(1.0f));
-  else DrawColoredText(output,f->resource,x,y,f->style,flags,f->scale,(0.0f),(1.0f));
+  int screenHeight=gLayoutHeight;float projectedX=(float)gLayoutWidth/(-2.0f);float x=projectedX+left;int h=GetGTextFontHeight(font);float metric=scale*(float)h;float y=(float)line++*metric;y=(float)origin.y+y;y=(((float)screenHeight/2.0f))-y;
+  if(!localized&&y<((float)screenHeight/2.0f)-(height+(float)this->top)){DrawColoredText(this->text,font,x+width,y,style,10,scale-(0.1f),(0.0f),(1.0f));goto finish;}
+  int flags=this->flags;if(flags&4)x+=(width/2.0f);
+  if(flags&2)DrawTextJustified(output,font,style,9,x,y,scale,width,(0.0f),(1.0f));
+  else DrawColoredText(output,font,x,y,style,flags,scale,(0.0f),(1.0f));
 
  }
- finish:if(f->owned)PopUIContext();
+ finish:if(owned)PopUIContext();
 }
-ButtonList::ButtonList(RollingListData* list,WidgetDesc* desc) : UIWidget(desc), list(list) {RollingListFullPrefix* f=(RollingListFullPrefix*)this;f->resource=gTextGetFont("uifnt.gtx");f->count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);f->x=(float)gLayoutWidth/(-2.0f);f->x+=(float)left;f->y=(float)gLayoutHeight/2.0f-(float)top;f->lineHeight=(5.0f)+(float)GetGTextFontHeight(f->resource);f->period=f->lineHeight*(float)f->list->count;f->upper=f->y+(0.5f)*f->period;f->lower=f->y-(0.5f)*f->period;int row=0;f->rows=(RollingRow*)operator new[](f->list->count*12,"button_info");for(int i=f->list->index;i<f->list->count;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}for(int i=0;i<f->list->index;i++){f->rows[i].current=f->y-f->lineHeight*(float)row;if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;float current=f->rows[i].current;f->rows[i].target=current;f->rows[i].previous=current;row++;}f->direction=0;f->stamp=GetElapsedSeconds();f->elapsed=(0.0f);f->nextStamp=GetElapsedSeconds();f->focus=0;f->token=MakeWidgetToken(left,top);}
-ButtonList::~ButtonList(void) {RollingRowsPrefix* f=(RollingRowsPrefix*)this;if(f->rows)operator delete[](f->rows);f->rows=0;if(((RollingListFullPrefix*)this)->resource)ReleaseGTextFont(((RollingListFullPrefix*)this)->resource);((RollingListFullPrefix*)this)->resource=0;((WidgetFragment*)this)->x=0;}
-void ButtonList::Slot14(void) {Bound27c* f=(Bound27c*)this;f->focus=UpdateMenuEntries(window,f->token,this);AddWidgetNotify(this,1,f->focus,4);}
+ButtonList::ButtonList(RollingListData* list,WidgetDesc* desc) : UIWidget(desc), list(list) {font=gTextGetFont("uifnt.gtx");count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);x=(float)gLayoutWidth/(-2.0f);x+=(float)left;y=(float)gLayoutHeight/2.0f-(float)top;lineHeight=(5.0f)+(float)GetGTextFontHeight(font);period=lineHeight*(float)this->list->count;upper=y+(0.5f)*period;lower=y-(0.5f)*period;int row=0;rows=(RollingRow*)operator new[](this->list->count*12,"button_info");for(int i=this->list->index;i<this->list->count;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}for(int i=0;i<this->list->index;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}direction=0;stamp=GetElapsedSeconds();elapsed=(0.0f);nextStamp=GetElapsedSeconds();focus=0;token=MakeWidgetToken(left,top);}
+ButtonList::~ButtonList(void) {if(rows)operator delete[](rows);rows=0;if(font)ReleaseGTextFont(font);font=0;list=0;}
+void ButtonList::Slot14(void) {focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}
 void ButtonList::Slot7C(void) {UIWidget::Slot7C();}
 void UpdateRollingRows(UIWidget* self){RollingInterpolationPrefix* f=(RollingInterpolationPrefix*)self;if(f->direction){float now=GetElapsedSeconds();if(f->stamp>now)f->stamp=now-0.2f;float elapsed=now-f->stamp;if(elapsed>0.2f){for(int i=0;i<f->list->count;i++){float target=f->rows[i].target;f->rows[i].current=target;f->rows[i].previous=target;}f->direction=0;}else{for(int i=0;i<f->list->count;i++){switch(f->direction){case 0:break;case 2:if(f->rows[i].target>f->rows[i].previous)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->rows[i].target,elapsed,0.2f);else if(f->rows[i].target<f->rows[i].previous){if(f->rows[i].current>f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->upper+(f->rows[i].target-f->lower),elapsed,0.2f);else if(f->rows[i].current<f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->lower-(f->upper-f->rows[i].previous),f->rows[i].target,elapsed,0.2f);}break;case 1:if(f->rows[i].target<f->rows[i].previous)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->rows[i].target,elapsed,0.2f);else if(f->rows[i].target>f->rows[i].previous){if(f->rows[i].current<f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->lower-(f->upper-f->rows[i].target),elapsed,0.2f);else if(f->rows[i].current>f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->upper+(f->rows[i].previous-f->lower),f->rows[i].target,elapsed,0.2f);}break;}if(f->rows[i].current>f->upper)f->rows[i].current-=f->period;else if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;}}}}
 void ButtonList::Slot28(void) {PalettePaintNew* arg0=(PalettePaintNew*)this;
@@ -2670,44 +2516,43 @@ var_r4++;var_r7++;}
     }
 }
 int ButtonList::Slot64(int key) {RollingActionPrefix* f=(RollingActionPrefix*)this;if(f->focus&&f->token!=*f->focus)return 0;switch(key){case 0x127:if(f->list->vertical){UpdateMenuSelection(window);return 1;}break;case 0x125:if(f->list->vertical){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:((CycleList*)f->list)->Next();ScrollRollingRows(this,-1);f->direction=2;f->stamp=GetElapsedSeconds();return 1;case 0x126:((CycleList*)f->list)->Prev();ScrollRollingRows(this,1);f->direction=1;f->stamp=GetElapsedSeconds();return 1;case 13:{void* context;int(*callback)(void*)=f->list->callback;context=(void*)((CycleList*)f->list)->Value();if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;}}return 0;}
-int ButtonList::Slot6C(int key) {Bound27c* f=(Bound27c*)this;if(f->focus&&f->token!=*f->focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
+int ButtonList::Slot6C(int key) {if(focus&&token!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
 void ScrollRollingRows(UIWidget* self,int delta){RollingRowsPrefix* f=(RollingRowsPrefix*)self;for(int i=0;i<f->list->count;i++){f->rows[i].previous=f->rows[i].current;f->rows[i].target-=f->speed*(float)delta;if(f->rows[i].target>f->upper)f->rows[i].target-=f->period;if(f->rows[i].target<f->lower)f->rows[i].target+=f->period;}}
-MenuBtn::MenuBtn(void* context,int x,int y,int dx,int dy,UIImage* child,int (*callback)(void*)) : IButton(context,x,y,dx,dy,child,callback,1,0) {Bound264* f=(Bound264*)this;f->token=MakeWidgetToken(x,y);f->focus=0;}
+MenuBtn::MenuBtn(void* context,int x,int y,int dx,int dy,UIImage* child,int (*callback)(void*)) : IButton(context,x,y,dx,dy,child,callback,1,0) {token=MakeWidgetToken(x,y);focus=0;}
 
 void MenuBtn::Slot14(void) {focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}
 void MenuBtn::Slot3C(int, int) {*focus=token;}
 void MenuBtn::Slot40(int, int) {if(flag18){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}}
 int MenuBtn::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;switch(key){case 13:if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;case 0x126:UpdateWindowMenuSelection(window);UpdateUIPulse(0);return 1;case 0x128:UpdateMenuSelection(window);UpdateUIPulse(0);return 1;}return 0;}
 int MenuBtn::Slot6C(int key) {if(focus&&token!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
-int MenuBtn::Slot88(void) {SelectionActionPrefix* f=(SelectionActionPrefix*)this;if(!f->focus)return 0;int selected=f->token==*f->focus;unsigned int state;if(flag18)state=(selected!=0)+2;else state=selected!=0;if(f->child->State()==3&&state==3)state=1;if(!enabled)state=4;return state;}
-RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) {CenteredImagePrefix* f=(CenteredImagePrefix*)this;f->image=gxGetImage(desc->name);if(!f->image)DebugPrint("RotImage: couldn't find image %s!",desc->name);f->asset=CreateIdentityUIContext();CalculateScreenPosition(&f->x,&f->y,left,top);f->height=(float)(bottom-top);f->width=(float)Slot78();f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;f->value=desc->field9c;}
-RotImage::~RotImage(void) {GXAssetImage244Prefix* f=(GXAssetImage244Prefix*)this;if(f->asset)DeleteUIContext(f->asset);f->asset=0;if(f->image)ReleaseImage(f->image);f->image=0;}
+int MenuBtn::Slot88(void) {if(!focus)return 0;int selected=token==*focus;unsigned int state;if(flag18)state=(selected!=0)+2;else state=selected!=0;if(child->Frames()==3&&state==3)state=1;if(!enabled)state=4;return state;}
+RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) {image=gxGetImage(desc->name);if(!image)DebugPrint("RotImage: couldn't find image %s!",desc->name);asset=CreateIdentityUIContext();CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();asset->xf.translation.v[0]=x+width/2.0f;asset->xf.translation.v[1]=y-height/2.0f;value=desc->field9c;}
+RotImage::~RotImage(void) {if(asset)DeleteUIContext(asset);asset=0;if(image)ReleaseImage(image);image=0;}
 void RotImage::Slot28(void) {
- FullDrawStatePrefix scope;CenteredImagePrefix* f=(CenteredImagePrefix*)this;float time=GetElapsedSeconds();UIContext* m=f->asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, SpinAngle359(f->value,time/(30.0f)));RotationMatrix matrix;RotationMatrix* target=&f->asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);f->asset->xf.translation.v[0]=f->x+f->width/2.0f;f->asset->xf.translation.v[1]=f->y-f->height/2.0f;if(f->image){CombineUIContexts(&scope,f->asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(f->image,0,-f->width/2.0f,f->height/2.0f,(0.0f),f->width,f->height);PopUIContext();}}
-ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {EffectImage351* f=(EffectImage351*)this;
- f->height=(float)(bottom-top);f->width=(float)Slot78();
- f->mode=desc->field9c;if(!(f->mode>=0&&f->mode<=15))DebugPrint("Invalid type for ControlButtonImg! %d",f->mode);
- if(!f->mode||f->mode==1){
+ FullDrawStatePrefix scope;float time=GetElapsedSeconds();UIContext* m=asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, SpinAngle359(value,time/(30.0f)));RotationMatrix matrix;RotationMatrix* target=&asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);asset->xf.translation.v[0]=x+width/2.0f;asset->xf.translation.v[1]=y-height/2.0f;if(image){CombineUIContexts(&scope,asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(image,0,-width/2.0f,height/2.0f,(0.0f),width,height);PopUIContext();}}
+ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {
+ height=(float)(bottom-top);width=(float)Slot78();
+ mode=desc->field9c;if(!(mode>=0&&mode<=15))DebugPrint("Invalid type for ControlButtonImg! %d",mode);
+ if(!mode||mode==1){
  if(!lbl_8055EFBC){lbl_8055EFBC=1;DebugPrint("%s","ControlButtonImg HACK: TURNING 0 AND 1 INTO 4 AND 7; REMOVE THIS WHEN UI IS ALL UPDATED");}
- if(f->mode==0)f->mode=4;else f->mode=7;
+ if(mode==0)mode=4;else mode=7;
  }
- const char* name="controlwii.art";f->image=gArtGet(name);if(!f->image)DebugPrint("ControlButtonImg: Can't find image file %s!!!",name);
- if(f->image&&CountArtSetPictures(f->image)!=15){DebugPrint("ControlButtonImg: Should be 16 images in %s, but I found %d!",name,CountArtSetPictures(f->image));gArtForget(f->image);f->image=0;}
- f->owned=0;f->matrix=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);
+ const char* name="controlwii.art";image=gArtGet(name);if(!image)DebugPrint("ControlButtonImg: Can't find image file %s!!!",name);
+ if(image&&CountArtSetPictures(image)!=15){DebugPrint("ControlButtonImg: Should be 16 images in %s, but I found %d!",name,CountArtSetPictures(image));gArtForget(image);image=0;}
+ owned=0;matrix=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);
  if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))SetAssetRotation(this,x,y,z);
  }
-ControlButton::~ControlButton(void) {EffectImage351* f=(EffectImage351*)this;if(f->owned)DeleteUIContext(f->matrix);if(f->image)gArtForget(f->image);f->image=0;}
+ControlButton::~ControlButton(void) {if(owned)DeleteUIContext(matrix);if(image)gArtForget(image);image=0;}
 void ControlButton::Slot28(void) {
- FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */SceneResourcePrefix* f=(SceneResourcePrefix*)this;if(f->owned){const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,f->asset,context);AppendNodeToUIList(&scope);}CalculateScreenPosition(&f->x,&f->y,left,top);if(f->model&&f->frame>=0&&f->frame<15)DrawArtPictureRect(f->model, f->x, f->y, (0.0f), f->width, f->height, f->frame, 0xffffffffu);if(f->owned)PopUIContext();}
-void SetAssetRotation(UIWidget* self,float x,float y,float z){AssetRotationPrefix* f=(AssetRotationPrefix*)self;f->owned=1;f->matrix=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&f->matrix->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
+ FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */if(owned){const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,matrix,context);AppendNodeToUIList(&scope);}CalculateScreenPosition(&x,&y,left,top);if(image&&mode>=0&&mode<15)DrawArtPictureRect(image, x, y, (0.0f), width, height, mode, 0xffffffffu);if(owned)PopUIContext();}
+void SetAssetRotation(ControlButton* self,float x,float y,float z){self->owned=1;self->matrix=CreateIdentityUIContext();Vec rotation={RotationScale360((0.017453292f),x),RotationScale360((0.017453292f),y),RotationScale360((0.017453292f),z)};RotationMatrix matrix;RotationMatrix* target=&self->matrix->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
- TimedImage349* f=(TimedImage349*)this;
- CalculateScreenPosition(&f->x,&f->y,left,top);f->height=(float)(bottom-top);f->width=(float)Slot78();
- const char* name=(const char*)desc+0x40;f->resource=-1;if(name)f->resource=LoadTextureByName(name,0);
- if(!(f->resource!=-2&&f->resource!=-1))DebugPrint("Widget: ColorBackground can't find texture");
- f->rate=(float)(u32)desc->field9c/(10.0f);f->stamp=GetElapsedSeconds();f->asset=CreateIdentityUIContext();f->increasing=1;f->first=(0.0f);f->second=(0.0f);
- if(*(int*)((char*)desc+0xb0))f->reverse=1;else f->reverse=0;}
-ColorBackground::~ColorBackground(void) {ResourceHandlePrefix* f=(ResourceHandlePrefix*)this;DeleteUIContext(f->asset);if(f->handle!=-2&&f->handle!=-1)gxForgetTexture(f->handle);f->handle=-1;}
+ CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();
+ const char* name=(const char*)desc+0x40;texture=-1;if(name)texture=LoadTextureByName(name,0);
+ if(!(texture!=-2&&texture!=-1))DebugPrint("Widget: ColorBackground can't find texture");
+ rate=(float)(u32)desc->field9c/(10.0f);stamp=GetElapsedSeconds();asset=CreateIdentityUIContext();increasing=1;blend=(0.0f);angle=(0.0f);
+ if(*(int*)((char*)desc+0xb0))reverse=1;else reverse=0;}
+ColorBackground::~ColorBackground(void) {DeleteUIContext(asset);if(texture!=-2&&texture!=-1)gxForgetTexture(texture);texture=-1;}
 void ColorBackground::Slot28(void) {
     UIWidget* source = this;
     TimedImageFields* image = (TimedImageFields*)source;
@@ -2805,15 +2650,13 @@ void DrawTabFrame(gArtSet* image,float x,float y,float width,float height){if(im
  y=(y-height-(2.0f))+GetArtHeight(image,3);w=GetPictureWidth(image,3);DrawArtPictureAtPosition(image,3,((2.0f)+(x+width))-w,y,(0.0f));
  }}
 void DrawTabBox(gArtSet* self,float x,float y,float width,float height){DrawTabBoxBackground(x,y,width,height);DrawTabFrame(self,x,y,width,height);}
-TabBox::TabBox(WidgetDesc* desc) : UIWidget(desc) {gArtSet* image=gArtGet("tab_box.art");((ArtImage244Prefix*)this)->image=image;if(!image)DebugPrint("TabItemBox: unable to load box artwork");}
-TabBox::~TabBox(void) {ArtImage244Prefix* f=(ArtImage244Prefix*)this;if(f->image)gArtForget(f->image);f->image=0;}
+TabBox::TabBox(WidgetDesc* desc) : UIWidget(desc) {gArtSet* image=gArtGet("tab_box.art");this->image=image;if(!image)DebugPrint("TabItemBox: unable to load box artwork");}
+TabBox::~TabBox(void) {if(image)gArtForget(image);image=0;}
 void TabBox::Slot28(void) {
- float x,y;CalculateScreenPosition(&x,&y,left,top);float width=(float)Slot78();DrawTabBox(((ArtImage244Prefix*)this)->image,x,y,width,(float)(bottom-top));}
-TopTabDisplay::TopTabDisplay(void* first,WidgetDesc* desc,void* second) : UIWidget(desc), first(first) {ThreeResourcePrefix* f=(ThreeResourcePrefix*)this;f->second=second;f->flag=*(const int*)((const char*)desc+0xb0)==1;f->resource=gTextGetFont("uifnt.gtx");if(!f->resource)DebugPrint("TopTabDisplay: unable to load font");f->image=gArtGet("top_tab.art");if(!f->image)DebugPrint("TopTabDisplay: unable to load tab artwork");f->overlay=gArtGet("tab_box.art");if(!f->overlay)DebugPrint("TabItemBox: unable to load box artwork");}
-TopTabDisplay::~TopTabDisplay(void) {TripleResourcePrefix* f=(TripleResourcePrefix*)this;if(f->resource)ReleaseGTextFont(f->resource);f->resource=0;if(f->first)gArtForget(f->first);f->first=0;if(f->second)gArtForget(f->second);f->second=0;}
-// Observed tabs drawing view only; not a complete class or allocation-size claim.
-struct NameTabsPaintShared {void* vtable;int left,top,right,bottom,kind;unsigned char flag18,flag19,shown,enabled;char gap1c[0x228];unsigned char fixedOrigin;char gap245[3];NameList* list;const char* title;GTextFont* font;gArtSet* frame;gArtSet* panel;};
-static inline const char* NameTabsTitleShared(const NameTabsPaintShared* f,int selected){if(f->title)return f->title;return f->list->Name(selected);}
+ float x,y;CalculateScreenPosition(&x,&y,left,top);float width=(float)Slot78();DrawTabBox(image,x,y,width,(float)(bottom-top));}
+TopTabDisplay::TopTabDisplay(void* list,WidgetDesc* desc,void* title) : UIWidget(desc), list((NameList*)list) {this->title=(const char*)title;fixedOrigin=*(const int*)((const char*)desc+0xb0)==1;font=gTextGetFont("uifnt.gtx");if(!font)DebugPrint("TopTabDisplay: unable to load font");frame=gArtGet("top_tab.art");if(!frame)DebugPrint("TopTabDisplay: unable to load tab artwork");panel=gArtGet("tab_box.art");if(!panel)DebugPrint("TabItemBox: unable to load box artwork");}
+TopTabDisplay::~TopTabDisplay(void) {if(font)ReleaseGTextFont(font);font=0;if(frame)gArtForget(frame);frame=0;if(panel)gArtForget(panel);panel=0;}
+static inline const char* NameTabsTitleShared(const TopTabDisplay* f,int selected){if(f->title)return f->title;return f->list->Name(selected);}
 // NonMatching: current clean draw remains26 original-address instruction words off.
 void TopTabDisplay::Slot28(void) {
  float bottom;
@@ -2839,35 +2682,34 @@ void TopTabDisplay::Slot28(void) {
  float bodyHeight;
  float titleX;
 
- NameTabsPaintShared* const f=(NameTabsPaintShared*)this;
- if(!f->font || !f->frame || !f->panel)return;
- firstWidth = GetPictureWidth(f->frame,0);
- lastWidth = GetPictureWidth(f->frame,2);
- frameHeight = GetArtHeight(f->frame,1);
- int selected=f->list->Unk44();
+ if(!font || !frame || !panel)return;
+ firstWidth = GetPictureWidth(frame,0);
+ lastWidth = GetPictureWidth(frame,2);
+ frameHeight = GetArtHeight(frame,1);
+ int selected=list->Unk44();
  negativeHeight = -frameHeight;
  x = (-259.0f);
  y = (207.0f);
- if(!f->fixedOrigin){CalculateScreenPosition(&x,&y,f->left,f->top);x-=(-32.0f);y-=negativeHeight;}
- int count=f->list->Count();
+ if(!fixedOrigin){CalculateScreenPosition(&x,&y,this->left,this->top);x-=(-32.0f);y-=negativeHeight;}
+ int count=list->Count();
  nextX = (2.0f)+x;
  bool multiple=count>1;
  if(multiple){
   for(int index=0;index<count;index++){
    bool active=index==selected;
-   const char* text=f->list->Name(index);
-   measured = CalculateTextWidth(f->font,text,(1.0f));
+   const char* text=list->Name(index);
+   measured = CalculateTextWidth(font,text,(1.0f));
    width = (0.0f)>measured?(0.0f):measured;
    rowY = y;
-   DrawArtPictureAtPosition(f->frame,0,nextX,rowY,(0.0f));
+   DrawArtPictureAtPosition(frame,0,nextX,rowY,(0.0f));
    nextX+=firstWidth;
-   DrawArtPictureRect(f->frame, nextX, rowY, (0.0f), width, frameHeight, 1, -1U);
+   DrawArtPictureRect(frame, nextX, rowY, (0.0f), width, frameHeight, 1, -1U);
    textX = nextX+(width/2.0f);
    textY = rowY-(frameHeight/2.0f);
    unsigned int color=active?-1U:0xFF707070U;
-   DrawColoredText(text,f->font,textX,textY,color,0x14,(1.0f),(0.0f),(1.0f));
+   DrawColoredText(text,font,textX,textY,color,0x14,(1.0f),(0.0f),(1.0f));
    nextX+=width;
-   DrawArtPictureAtPosition(f->frame,2,nextX,rowY,(0.0f));
+   DrawArtPictureAtPosition(frame,2,nextX,rowY,(0.0f));
    nextX+=((9.0f)+lastWidth);
   }
  }
@@ -2876,20 +2718,20 @@ void TopTabDisplay::Slot28(void) {
  int availableInteger=Slot78();
  available = (float)availableInteger;
  panelY = (y-frameHeight)-(7.0f);
- leftWidth = GetPictureWidth(f->frame,3);
- rightWidth = GetPictureWidth(f->frame,4);
+ leftWidth = GetPictureWidth(frame,3);
+ rightWidth = GetPictureWidth(frame,4);
  capWidth = multiple?(leftWidth+rightWidth):(0.0f);
  bodyWidth = available-capWidth;
- bodyHeight = GetArtHeight(f->frame,5);
- DrawTabBoxBackground(left,y-frameHeight,available,(float)(f->bottom-f->top));
+ bodyHeight = GetArtHeight(frame,5);
+ DrawTabBoxBackground(left,y-frameHeight,available,(float)(this->bottom-this->top));
  nextX=left;
- if(multiple){DrawArtPictureAtPosition(f->frame,3,left,panelY,(0.0f));nextX=left+leftWidth;}
- DrawArtPictureRect(f->frame, nextX, panelY, (0.0f), bodyWidth, bodyHeight, 5, -1U);
+ if(multiple){DrawArtPictureAtPosition(frame,3,left,panelY,(0.0f));nextX=left+leftWidth;}
+ DrawArtPictureRect(frame, nextX, panelY, (0.0f), bodyWidth, bodyHeight, 5, -1U);
  titleX = nextX+((0.5f)*bodyWidth);
- const char* title=NameTabsTitleShared(f,selected);
- DrawColoredText(title,f->font,titleX,((5.0f)+panelY)-((0.5f)*bodyHeight),-1U,0x14,(1.2f),(0.0f),(1.0f));
- if(multiple){nextX+=bodyWidth;DrawArtPictureAtPosition(f->frame,4,nextX,panelY,(0.0f));}
- DrawTabFrame(f->panel,left,bottom,available,(float)(f->bottom-f->top));
+ const char* title=NameTabsTitleShared(this,selected);
+ DrawColoredText(title,font,titleX,((5.0f)+panelY)-((0.5f)*bodyHeight),-1U,0x14,(1.2f),(0.0f),(1.0f));
+ if(multiple){nextX+=bodyWidth;DrawArtPictureAtPosition(frame,4,nextX,panelY,(0.0f));}
+ DrawTabFrame(panel,left,bottom,available,(float)(this->bottom-this->top));
 }
 UISW2Movie::UISW2Movie(WidgetDesc* desc,SwfAnim* movie) : UIWidget(desc), animation(0) {
  owned=0;
@@ -2925,18 +2767,17 @@ ModelWidget::ModelWidget(WidgetDesc* desc,MenuCustomView* target,const char* nam
 ModelWidget::~ModelWidget(void) {
  if(owned){delete target;target=0;}
 }
-void ModelWidget::Slot0C(void){((AdapterPrefix*)this)->target->Enter();}
+void ModelWidget::Slot0C(void){target->Reset();}
 void MenuCustomView::Reset(void){}
 void ModelWidget::Slot7C(void){
- AdapterPrefix* fields=(AdapterPrefix*)this;
- if(fields->name&&strcasecmp(fields->lastName,fields->name)!=0){
-  SafeStrCopy(fields->lastName,fields->name,32);
-  fields->target->Name(fields->lastName);
+ if(name&&strcasecmp(lastName,name)!=0){
+  SafeStrCopy(lastName,name,32);
+  target->Load(lastName);
  }
  UpdateViewportDimensions(this,GetUIFrameTime());
 }
 void ModelWidget::Slot80(void){UpdateViewportDimensions(this,GetUIFrameTime());}
-void ModelWidget::Slot2C(void){((AdapterPrefix*)this)->target->Leave();}
+void ModelWidget::Slot2C(void){target->Unk18();}
 void MenuCustomView::Unk18(void){}
 void ModelWidget::Slot28(void){
 Viewport saved(viewLeft,viewTop,viewRight,viewBottom);
@@ -2977,9 +2818,9 @@ int boundWidth=displayWidth-viewport->x;int resultWidth=(int)roundedWidth;if(res
     renderer = viewport->renderer;
     ((MapRendererDispatchCppNew*)renderer)->Draw( viewport->x, viewport->y, viewport->width, clippedHeight, opacity);
 }
-int ModelWidget::Slot64(int){return ((AdapterPrefix*)this)->target->Flags();}
+int ModelWidget::Slot64(int){return target->Unk20();}
 int MenuCustomView::Unk20(void){return 0;}
-void ModelWidget::Slot10(void){((AdapterPrefix*)this)->target->State();}
+void ModelWidget::Slot10(void){target->Unk24();}
 void MenuCustomView::Unk24(void){}
 void fn_80228DC4(ObservedClipPrefix* context,void* image,int x,int y,int width,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);GetImageWidth(image);int height=GetImageHeight(image);int bottom=y+height;int middle=x+width/2;ClampBoundsToRegion(context,x,y,middle,bottom);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,middle,y,x+width,bottom);SetBoundsFromRect(context,&saved);}
 void fn_80228E80(ObservedClipPrefix* context,void* image,int x,int y,int height,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);int width=GetImageWidth(image);int imageHeight=GetImageHeight(image);int middle=y+height/2;ClampBoundsToRegion(context,x,y,x+imageHeight,middle);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,x,middle,x+width,y+height);SetBoundsFromRect(context,&saved);}
@@ -3008,7 +2849,7 @@ int MakeWidgetToken(int x,int y){return x+1000*y;}
 
 
 
-inline void IButton::Slot3C(int, int) {((CallbackPrefix*)this)->active=1;Slot84();}
+inline void IButton::Slot3C(int, int) {active=1;Slot84();}
 inline void IButton::Slot40(int, int) {
  Slot84();active=0;
  if(flag18&&context!=(void*)-66666){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}
@@ -3030,24 +2871,24 @@ inline void IButton::Slot7C(void) {
 
 
 
-inline int gText::Slot88(void) {int* value=((IntWatchPrefix*)this)->value;if(value)return *value;return 0;}
+inline int gText::Slot88(void) {if(watched)return *watched;return 0;}
 
 
 inline void RadioButton::Slot0C(void) {Slot74(0,0);}
 inline void RadioButton::Slot58(void) {Slot84();flag18=1;}
 inline void RadioButton::Slot5C(void) {Slot84();flag18=0;}
 inline void RadioButton::Slot3C(int, int) {LeafStoredValue* fields=(LeafStoredValue*)this;if(fields->destination)*fields->destination=fields->value;}
-inline int RadioButton::Slot88(void) {int result=0;if(this->flag18)result=2;int selected=0;int* value=(int*)((WidgetFragment*)this)->label;if(value&&*value==(int)((WidgetFragment*)this)->unknown258)selected=1;return (selected!=0)|result;}
-inline void UIImageButton::Slot28(void) {const char* label;int height=this->bottom-this->top;label=((WidgetDispatch*)this)->Slot88();int width=((WidgetDispatch*)this)->Slot78();DelegatePaintPrefix* f=(DelegatePaintPrefix*)(this);f->child->Paint(f->first,f->second,f->third,width,height,label);}
-inline void TabButton::Slot34(void) {flag19=1;WidgetMarkDirty(this);((PointerEventDispatch*)this)->Slot3c(left,top);}
+inline int RadioButton::Slot88(void) {int result=0;if(this->flag18)result=2;int selected=0;int* value=(int*)watched;if(value&&*value==(int)this->value)selected=1;return (selected!=0)|result;}
+inline void UIImageButton::Slot28(void) {int frame;int height=bottom-top;frame=Slot88();int width=Slot78();child->Draw(posX,posY,kind,width,height,frame);}
+inline void TabButton::Slot34(void) {flag19=1;WidgetMarkDirty(this);Slot3C(left,top);}
 inline void TabButton::Slot3C(int, int) {LeafStoredValue* fields=(LeafStoredValue*)this;if(fields->destination)*fields->destination=fields->value;}
 inline int TabButton::Slot68(void) {return 1;}
 inline int UIImageButton::Slot70(int x, int y) {return child->Hit(posX,posY,x,y);}
-inline void UIImageButton::Slot20(int dx, int dy) {UIWidget::Slot20(dx,dy);((WidgetFragment*)this)->y+=dx;((WidgetFragment*)this)->width+=dy;}
+inline void UIImageButton::Slot20(int dx, int dy) {UIWidget::Slot20(dx,dy);posX+=dx;posY+=dy;}
 
 
-inline RichCaption::~RichCaption(void) {DeleteFont(((RichCaptionPrefix*)this)->renderer);}
-inline void RichCaption::Slot7C(void) {UIWidget::Slot7C();RichCaptionPrefix* f=(RichCaptionPrefix*)this;const char* label=f->label;if(strcmp(label,f->text)!=0){strcpy(f->text,label);int width=GetFontTextWidth(f->renderer,f->label);int oldWidth=Slot78();if(oldWidth>width)width=oldWidth;int height=GetFontTotalHeight(f->renderer);SetWidgetSize(this,width,height);WidgetMarkDirty(this);}}
+inline RichCaption::~RichCaption(void) {DeleteFont(renderer);}
+inline void RichCaption::Slot7C(void) {UIWidget::Slot7C();const char* label=this->label;if(strcmp(label,text)!=0){strcpy(text,label);int width=GetFontTextWidth(renderer,this->label);int oldWidth=Slot78();if(oldWidth>width)width=oldWidth;int height=GetFontTotalHeight(renderer);SetWidgetSize(this,width,height);WidgetMarkDirty(this);}}
 
 
 
@@ -3060,10 +2901,10 @@ inline int UIArrowButton::Slot70(int x,int y){return IsPixelInBounds(handle,x-le
 
 
 inline void ListBox::Slot3C(int x, int y) {
-direction=0;active=1;((RowInputDispatch*)this)->Slot4c(x,y);
+direction=0;active=1;Slot4C(x,y);
 }
 inline void DropdownList::Slot3C(int x, int y) {
- int height=bottom-top;direction=0;active=1;((RowInputDispatch*)this)->Slot4c(x,y-height-3);
+ int height=bottom-top;direction=0;active=1;Slot4C(x,y-height-3);
 }
 inline void DropdownList::Slot4C(int x, int y) {ListBox::Slot4C(x,y-(bottom-top)-3);}
 inline void ListBox::Slot54(void) {SetListViewport(view,view->start+1);}
@@ -3073,7 +2914,7 @@ inline int ListBox::Slot68(void) {return 1;}
 inline int Input::Slot68(void) {return 1;}
 inline void Input::Slot58(void) {WidgetMarkDirty(this);flag18=1;}
 inline void Input::Slot5C(void) {WidgetMarkDirty(this);flag18=0;}
-inline void* Input::Slot60(void) {return ((TextEntryPrefix*)this)->first;}
+inline void* Input::Slot60(void) {return first;}
 inline void CDetect::Slot58(void) {flag18=1;WidgetMarkDirty(this);}
 inline void CDetect::Slot5C(void) {flag18=0;WidgetMarkDirty(this);}
 inline const char* CDetect::Slot88(void) {return(char*)this+0x254;}
@@ -3092,14 +2933,6 @@ inline int CDetect::Slot84(void) {int result=0;if(flag18)result=2;return result;
 }
 
 // Allocation/offset guards for observed storage views, not recovered class declarations.
-typedef char CustomTextObservedAllocation[sizeof(RotatingChoiceFieldsNew)==0x374?1:-1];
-typedef char CustomTextResourceOffset[((unsigned long)&((RotatingChoiceFieldsNew*)0)->resource)==0x368?1:-1];
-typedef char CustomTextModeOffset[((unsigned long)&((RotatingChoiceFieldsNew*)0)->mode)==0x36c?1:-1];
-typedef char CustomTextContextOffset[((unsigned long)&((RotatingChoiceFieldsNew*)0)->pose)==0x370?1:-1];
-typedef char ColumnObservedAllocation[sizeof(PageTextPrefix)==0x264?1:-1];
-typedef char ColumnRowHeightOffset[((unsigned long)&((PageTextPrefix*)0)->rowHeight)==0x250?1:-1];
-typedef char ColumnListOffset[((unsigned long)&((PageTextPrefix*)0)->list)==0x254?1:-1];
-typedef char ResourceTextObservedAllocation[sizeof(ResourceTextPrefix)==0x2a0?1:-1];
 
 // Unit-owned globals (only declared extern above), in address order.
 ModuleTag lbl_8055EFB0;
