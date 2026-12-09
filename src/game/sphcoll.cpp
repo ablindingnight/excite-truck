@@ -2150,8 +2150,8 @@ void FlatSphereShape::Collide(u8* o) {
 void FlatSphereShape::CollideGround(void) {}
 
 // Complete vertical point correction; original helper boundary and name unproven.
-static inline void SetAttachedSphereY(f32* out, f32 relativeY, f32 radius, f32 attachmentHeight) {
-    *out = relativeY + (0.06f + radius + attachmentHeight);
+static inline void SetAttachedSphereY(f32* out, f32 radius, f32 attachmentHeight) {
+    *out = *out + (0.06f + radius + attachmentHeight);
 }
 
 // Nothing calls this, so the linker stripped it. It must exist: it is where SphereShape's inline destructor comes out.
@@ -2168,7 +2168,7 @@ void AttachedSphereShape::UpdatePosition(void) {
     t.v[1] = t.v[1] - ownerOffset.y;
     t.v[2] = t.v[2] - ownerOffset.z;
     // Apply the attachment lift and the sphere's actual lateral offset.
-    SetAttachedSphereY(&t.v[1], t.v[1], this->radius, F32(m, 0xC));
+    SetAttachedSphereY(&t.v[1], this->radius, F32(m, 0xC));
     t.v[0] = t.v[0] + this->f58;
     this->center.Set(t.v[0], t.v[1], t.v[2]);
     if (this->owner) {
@@ -2487,7 +2487,6 @@ void SetSphereGroupBox(CollShape* p, CollShape* q) {
     ((SphereGroup*)p)->f168 = ((BoxShape*)q)->half.y;
     ((SphereGroup*)p)->f16C = ((BoxShape*)q)->half.z;
 }
-
 
 
 // Squared distance between the frame centres of p and q.
@@ -3816,7 +3815,6 @@ void StaticCollObject::vf28(u32 v) {
     this->f34 = v; }
 
 u8 gSpringCarLiftEnabled = 1;  // read by springcar.cpp; last object of .sdata
-
 
 
 }  // extern "C"
