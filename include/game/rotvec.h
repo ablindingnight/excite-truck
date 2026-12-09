@@ -34,7 +34,7 @@ inline void SetRotVec(RMat33& m, const Vec& v) {
         m.z.Set(0.0f, 0.0f, 1.0f);
     }
 }
-// The same for a rotation kept as a plain float matrix (the one cast between the two matrix types).
-inline void SetRotVec(Mat3* m, const Vec& v) { SetRotVec(*(RMat33*)m, v); }
+// The same through a pointer.
+inline void SetRotVec(Mat3* m, const Vec& v) { SetRotVec(*m, v); }
 
 #endif
