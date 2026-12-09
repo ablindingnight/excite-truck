@@ -108,9 +108,8 @@ static inline void MulM(DMat3* out, const DMat3* a, const DMat3* b) {
 
 // Helpers unproven (names and existence): the forms that keep retail's single constant load, operand order and
 // unfolded identities where a plain literal does not.
-static inline void DmgScale3(f32* v, f32 k) { v[0] *= k; v[1] *= k; v[2] *= k; }
 template <class O> static inline void DmgScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
-template <class O, class A, class D> static inline void DmgAddScaled(O* o, const A* a, const D* d, f32 k) { o->x = a->x + d->x * k; o->y = a->y + d->y * k; o->z = a->z + d->z * k; }
+
 
 static inline void MulVec(EVec* out, const EVec* in, const DMat3* m) {
     if (out == in) {
@@ -313,7 +312,7 @@ void UpdateHingedParts(CarBody* p) {
             v2.y += 0.5f * 9.81f;
             Scale(&v2, &v2, 0.4f);
             if (RandomInt(4, 4) < 3) {
-                DmgAddScaled(&v2, &v2, &v1, 0.3f);
+                TAddS(&v2, &v2, &v1, 0.3f);
             }
             EVec torque;
             PSVECCrossProduct(&arm, &v2, &torque);
@@ -378,9 +377,13 @@ void UpdateHingedParts(CarBody* p) {
             s->prev = s->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
                 DFrame cf = *(DFrame*)&p->world;
-                DmgScale3(&cf.rot.m[0], -1.0f);
+                cf.rot.m[0] *= -1.0f;
+                cf.rot.m[1] *= -1.0f;
+                cf.rot.m[2] *= -1.0f;
                 ComposeFrameTransform(&s->cur, &cf, (DFrame*)&m);
-                DmgScale3(&s->cur.rot.m[0], -1.0f);
+                s->cur.rot.m[0] *= -1.0f;
+                s->cur.rot.m[1] *= -1.0f;
+                s->cur.rot.m[2] *= -1.0f;
             } else {
                 ComposeFrameTransform(&s->cur, (DFrame*)&p->world, (DFrame*)&m);
             }
@@ -870,7 +873,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     for (int i = 1; i < ((CarBody*)p)->f5F8; i++) {
         DentNode* d = (DentNode*)(((u8*&)((CarBody*)p)->layout) + 4) + i;
         if (!d->fixed) {
-            DmgAddScaled(&cand, &d->pos, &((CarBody*)p)->goal[i], 1.8f);
+            TAddS(&cand, &d->pos, &((CarBody*)p)->goal[i], 1.8f);
             f32 dd = PSVECSquareDistance(&cand, (const Vec*)da.v);
             if (dd < 2.25f && dd < bestD) {
                 best = d;
