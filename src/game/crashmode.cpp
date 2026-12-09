@@ -109,15 +109,7 @@ struct CrashScore {
     f32 score;      // offset 0x24
 };
 
-static inline void StrCopy(char* d, const char* s, int n) {
-    char* p = d;
-    while ((*p++ = *s++) != 0) {
-        if (--n <= 0) {
-            p[-1] = 0;
-            break;
-        }
-    }
-}
+#include "game/strcopy.h"
 
 namespace {
 class CrashMode : public Updatable {
@@ -148,7 +140,7 @@ public:
                     f32 thresh = c->GetFloat("damage_thresh");
                     CrashScore* s = &scores[count++];
                     s->thresh = thresh;
-                    StrCopy(s->name, name, 0x20);
+                    SafeStrCopy(s->name, name, 0x20);
                     s->score = score;
                 }
             }
