@@ -363,7 +363,6 @@ public:
 // One scrolling-texture model (0x10).
 
 
-
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);
@@ -411,8 +410,6 @@ void HideMListPiece(void* ctx, s32 id);
 void* fn_802C7A3C(f32 u, f32 v, f32 w);
 extern u16 lbl_802F9B20[6];
 }
-
-
 
 
 static inline void NegInto(PVec* o, const f32* v, f32 k) {
@@ -563,7 +560,6 @@ void PointFacingTMH::Draw(TObj* list) {
 }
 
 MultiFacingTMH::~MultiFacingTMH(void) { gxForgetTexture(tex); }
-
 
 
 // Which of the 32 facings of the billboard atlas looks at the camera.
@@ -1176,8 +1172,6 @@ inline void FacingTestInst::Update(void* ctx) {
 }
 
 
-
-
 static inline Rot* AllocateRotatorTable(const char* tag = "rotator tab") {
     return new (tag) Rot[16];
 }
@@ -1188,8 +1182,8 @@ inline RotList::RotList(void) {
 }
 
 /* Helper name unproven */
-static inline void ReportRotatorLimit(const char* message = "trackmod: exceeded rotator limit") {
-    GamePanic(message);
+static inline void ReportRotatorLimit(void) {
+    GamePanic("trackmod: exceeded rotator limit");
 }
 
 inline void RotList::Check(void) {
