@@ -1203,11 +1203,6 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     return p;
 }
 
-/* Helper name unproven */
-static inline StreamTrack* SelectStreamTrack(StreamTrack* tracks, s32 index) {
-    return tracks + index;
-}
-
 // Decodes the current frame of a stream player: updates the timing history, copies each audio track's decoded
 // packets into its ring (dropping the oldest data on overflow), then decodes the video. Returns 1 when playback is
 // done, otherwise 0.
@@ -1312,7 +1307,8 @@ s32 BinkDoFrame(StreamPlayer *p) {
                     over = len - room;
                     p->tracks[j].readPtr += over;
                     level = OSDisableInterrupts();
-                    SelectStreamTrack(p->tracks, j)->available -= over;
+                    t = &p->tracks[j];
+                    t->available -= over;
                     OSRestoreInterrupts(level);
                     readOffset = (uintptr_t)j * sizeof(StreamTrack);
                     t = (StreamTrack *)(readOffset + (uintptr_t)p->tracks);
@@ -1321,7 +1317,8 @@ s32 BinkDoFrame(StreamPlayer *p) {
                     }
                 }
                 level = OSDisableInterrupts();
-                SelectStreamTrack(p->tracks, j)->available += len;
+                t = &p->tracks[j];
+                t->available += len;
                 OSRestoreInterrupts(level);
                 writeOffset = (uintptr_t)j * sizeof(StreamTrack);
                 t = (StreamTrack *)(writeOffset + (uintptr_t)p->tracks);
