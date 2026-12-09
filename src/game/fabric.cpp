@@ -449,7 +449,7 @@ static inline void LerpVert(DrawVert* out, FabricCorner a, FabricCorner b, f32 t
     out->color = LerpColor(a.color,b.color,t);
 }
 
-static inline void LerpVert2(DrawVert* out, const DrawVert& b, const DrawVert& a, f32 t) {
+static inline void LerpVert2(DrawVert* out, const DrawVert& a, const DrawVert& b, f32 t) {
     out->u = Lerp(a.u, b.u, t);
     out->v = Lerp(a.v, b.v, t);
     out->color = LerpColor(a.color,b.color,t);
@@ -481,7 +481,7 @@ extern "C" void AllocFabricVerts(Fabric* f, const Quad* q) {
             Vec3Storage* pv = &f->prev[i];
             *(PVec*)pv = p;
             f->cur[i] = *pv;
-            LerpVert2(&f->draw[i], rd, ld, s);
+            LerpVert2(&f->draw[i], ld, rd, s);
         }
     }
 }
