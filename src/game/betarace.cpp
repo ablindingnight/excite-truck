@@ -976,6 +976,7 @@ public:
 
 #include "game/settings.h"
 #include "game/mathutil.h"
+#include "game/tscale.h"
 
 extern "C" {
 f32 GetDifficultyFloat(const char* name);  // tuning value
@@ -3604,8 +3605,6 @@ static inline void ScaleRot(Mat3* m, f32 s) {
     m->z.z *= s;
 }
 
-static inline void Scale(V3* out, const V3* in, f32 s) { out->x = in->x * s; out->y = in->y * s; out->z = in->z * s; }  /* Helper name unproven */
-
 inline void DrawSpin(const VPos& pos, const Xform* src) {
     Xform a;
     Xform b;
@@ -3619,7 +3618,7 @@ inline void DrawSpin(const VPos& pos, const Xform* src) {
     const f32 deltay = box[3] - box[2];
     ValV3 c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
     V3 n;
-    Scale(&n, &c, kBetaNegativeOne);
+    TScale(&n, &c, kBetaNegativeOne);
     MulVec(&n, &n, &b.r);
     f32 lift = 0.0f;
     b.t.x += n.x;
