@@ -612,7 +612,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             continue;
         }
         GetCarInfo(truck);
-        Vec3 rel = *(const Vec3*)&GetRaceCarRec(truck)->mtx.pos;
+        Vec3 rel = GetRaceCarRec(truck)->mtx.pos;
         rel.x = rel.x - basis.pos.x;
         f32 rz = rel.z;
         rel.y = rz - basis.pos.y;
