@@ -113,27 +113,16 @@ void UpdateWidgetBounds(UILabel* self);
 void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
 
 
-
-
-
 // Window completion takes a signed result; callback contexts remain opaque.
 void SetWidgetWindowResult(int result);
-
-
-
 
 
 extern const char lbl_8055B8A4[3];
 
 
-
-
 }
 
 extern "C" {
-
-
-
 
 
 }
@@ -274,7 +263,6 @@ int AllocUIStyle(const UIStyleInputFields*);void ReleaseUIStyleRecord(int);
 }
 
 
-
 // Fixed-record menu prefix only; distinct from StringList. Complete size is unproved.
 struct MenuEntryCountPrefix {void* entries;int unknown4,count;};
 typedef char MenuEntryCountOffset8[((unsigned long)&((MenuEntryCountPrefix*)0)->count)==8?1:-1];
@@ -371,7 +359,6 @@ typedef char CycleListSize28_391[sizeof(CycleList)==28?1:-1];
 // Observed initialized foreign address view only; no storage or original container ownership.
 
 
-
 extern "C" {
 extern const float lbl_805634A4,lbl_805634A8,lbl_805634C4,lbl_805634EC,lbl_80563504,lbl_80563508,lbl_80563514,lbl_80563534,lbl_8056354C,lbl_80563550,lbl_80563554,lbl_80563558,lbl_8056355C;
 const char* fn_8022DC68(CycleList*,int);
@@ -383,7 +370,6 @@ extern "C" {void UpdateRollingRows(ButtonList*);
 static inline float PaletteFractionObservedNew(float current,float low,float high){float extent=high-low;float offset=current-low;return(float)AbsD(offset)/(float)AbsD(extent);}
 }
 static inline void PaletteFillCenters391(float* out,float origin,float height){out[0]=origin+(4.0f)*height;out[1]=origin+(3.0f)*height;out[2]=origin+(2.0f)*height;out[3]=origin+height;out[4]=origin;out[5]=origin-height;out[6]=origin-(2.0f)*height;out[7]=origin-(3.0f)*height;out[8]=origin-(4.0f)*height;}
-
 
 
 typedef struct TimedImageFields {char base[0x244];float x,y,width,height;int textureHandle;float blendDuration,lastUpdateTime;UIContext* pose;unsigned char blendIncreasing;char unknown265[3];float blend,rotationAngle;unsigned char rotateBackward;} TimedImageFields;
@@ -544,7 +530,6 @@ extern "C" {
 struct SelectBooleanNavigationRelativeNew {char base[0x2c8];int count;int* selected;bool available[33];};
 // Observed 33-slot navigation prefix. The local bounds array keeps the original position/count lifetimes.
 // The forward byte sum preserves PPC32 operand order; pointer-preserving alternative is retained for port work.
-typedef char NavigationNextAddressWordCheckNew[(sizeof(void*)==sizeof(unsigned int))?1:-1];
 void fn_802235B4(UIWidget* self);
 struct NavigationPreviousNew {char prefix[0x2c8];int count;int* selected;unsigned char available[33];};
 // Observed navigation prefix only; the forward-wrap byte-address sum retains the original 32-bit operand order.
@@ -611,7 +596,6 @@ extern "C" {
 
 struct MenuTablePrefix {MenuRowPrefix rows[8];int count;};
 extern "C" {
-
 
 
 }
@@ -831,11 +815,9 @@ extern "C" {
 }
 
 
-
 extern "C" {extern const u32 gColorDarkGray,gColorWhite;
 
 }
-
 
 
 extern "C" {
@@ -1683,9 +1665,6 @@ void CDetect::Slot40(int, int) {
   };
 
 
-
-
-
   MenuDesc desc = {"cancel.lyt",0,UpdateKeyDetect,0,0};
   desc.items = items;
   if ((-2) == UIDoMappedDialog(&desc, -999, -999, 1))
@@ -1742,7 +1721,7 @@ void SimpleSlider::Slot28(void) {int previousFrame;
  previousFrame=0;
  if(this->focus&&*this->focus==token)previousFrame=1;
  DrawCroppedImage(image,previousFrame,x+0.5f*(width-(float)GetImageWidth(image)),y+(imageHeight-height)/2.0f,(0.0f),filledWidth,imageHeight,(0.0f),(0.0f),fraction,(1.0f));
- 
+
 previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));
  nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
  {bool previousSelected;
@@ -1759,7 +1738,7 @@ previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));
  if((0.3f)+nextTime>now)nextFrame=2;
  else nextFrame=1;
  }else nextFrame=0;
- 
+
 float previousOffset=ObservedArrowOffset(&previousTime),nextOffset=ObservedArrowOffset(&nextTime);
  previousOffset=(x-GetPictureWidth(previousArrow,previousFrame))-previousOffset;
  nextX=x+width;
@@ -1767,7 +1746,7 @@ float previousOffset=ObservedArrowOffset(&previousTime),nextOffset=ObservedArrow
  u32 previousColor=0xffffffffu,nextColor=0xffffffffu;
  if(fraction<=__float_epsilon[0])previousColor=ObservedArrowColor(&previousTime);
  if(fraction>=(1.0f)-__float_epsilon[0])nextColor=ObservedArrowColor(&nextTime);
- 
+
 if(previousArrow){float arrowWidth=GetPictureWidth(previousArrow,previousFrame);
  float arrowHeight=GetArtHeight(previousArrow,previousFrame);
  DrawArtPictureRect(previousArrow, previousOffset, y+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, previousFrame, previousColor);
@@ -1899,7 +1878,7 @@ else { FillCanvasRect(left, top, right, bottom, gColorGray);
  const u32 light = gColorWhite;
  FillCanvasRect(left, top, right, top + 1, light);
  FillCanvasRect(left, top, left + 1, bottom, light);
- } } } 
+ } } }
   }
 }
 void ScrollBar::Slot28(void) {
@@ -2355,11 +2334,6 @@ void ButtonList::Slot28(void) {
     float var_f4_8;
 
 
-
-
-
-
-
     float var_f2;
     float var_f3;
 
@@ -2377,14 +2351,6 @@ void ButtonList::Slot28(void) {
 
     float temp_f0;
     float temp_f0_2;
-
-
-
-
-
-
-
-
 
 
     UpdateRollingRows(this);
@@ -2411,24 +2377,9 @@ void ButtonList::Slot28(void) {
     }
 
 
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
     float positions[9];PaletteFillCenters391(positions,this->y,this->lineHeight);
-    
-    
-    
-    
+
+
     float normal[9]={0.0f,0.0f,0.0f,0.0f,1.0f,0.0f,0.0f,0.0f,0.0f};
     normal[0]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,3.0f,4.0f));
     normal[1]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,2.0f,3.0f));
@@ -2440,32 +2391,14 @@ void ButtonList::Slot28(void) {
     normal[8]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,3.0f,4.0f));
     var_r23=0;
     unsigned char colorsA[9]={255,255,255,255,255,255,255,255,255};
-    
-    
-    
-    
-    
-    
-    
-    
+
+
     unsigned char colorsB[9]={255,255,255,255,128,255,255,255,255};
-    
-    
-    
-    
-    
-    
-    
-    
+
+
     float alternate[9]={0.0f,0.0f,0.0f,0.0f,1.0f,0.0f,0.0f,0.0f,0.0f};
-    
-    
-    
-    
-    
-    
-    
-    
+
+
     temp_r4 = this->focus;
     if ((temp_r4 != 0) && ((int) this->token != (int) *temp_r4)) {
         var_r23 = 1;
@@ -2815,28 +2748,6 @@ void fn_80228E80(ObservedClipPrefix* context,void* image,int x,int y,int height,
 int MakeWidgetToken(int x,int y){return x+1000*y;}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 inline void IButton::Slot3C(int, int) {active=1;Slot84();}
 inline void IButton::Slot40(int, int) {
  Slot84();active=0;
@@ -2854,9 +2765,6 @@ inline void IButton::Slot7C(void) {
  if(flag257&&active&&flag18){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}
  UIWidget::Slot7C();
 }
-
-
-
 
 
 inline int gText::Slot88(void) {if(watched)return *watched;return 0;}
@@ -2879,13 +2787,11 @@ inline RichCaption::~RichCaption(void) {DeleteFont(renderer);}
 inline void RichCaption::Slot7C(void) {UIWidget::Slot7C();const char* label=this->label;if(strcmp(label,text)!=0){strcpy(text,label);int width=GetFontTextWidth(renderer,this->label);int oldWidth=Slot78();if(oldWidth>width)width=oldWidth;int height=GetFontTotalHeight(renderer);SetWidgetSize(this,width,height);WidgetMarkDirty(this);}}
 
 
-
 inline void UIArrowButton::Slot3C(int,int){active=1;elapsed=(0.0f);if(flag1a)dirty=1;}
 inline void UIArrowButton::Slot40(int,int){active=0;if(flag1a)dirty=1;}
 inline void UIArrowButton::Slot58(void){flag18=1;elapsed=(0.0f);if(flag1a)dirty=1;}
 inline void UIArrowButton::Slot5C(void){flag18=0;if(flag1a)dirty=1;}
 inline int UIArrowButton::Slot70(int x,int y){return IsPixelInBounds(handle,x-left,y-top,0);}
-
 
 
 inline void ListBox::Slot3C(int x, int y) {
@@ -2907,15 +2813,6 @@ inline void CDetect::Slot58(void) {flag18=1;WidgetMarkDirty(this);}
 inline void CDetect::Slot5C(void) {flag18=0;WidgetMarkDirty(this);}
 inline const char* CDetect::Slot88(void) {return(char*)this+0x254;}
 inline int CDetect::Slot84(void) {int result=0;if(flag18)result=2;return result;}
-
-
-
-
-
-
-
-
-
 
 
 }
