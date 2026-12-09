@@ -526,11 +526,6 @@ struct DentLink {
     f32 lift;     // offset 0x10
 };
 
-static inline f32 DentClamp(f32 v, f32 lo, f32 hi) {
-    v = hi < v ? hi : v;
-    return v > lo ? v : lo;
-}
-
 
 // Dents point i of the body by `push`: moves its spring goal (pushing out only along the point's outward
 // direction is cancelled), clamps it to the point's box, then passes the push on to linked points (not back to
@@ -554,9 +549,9 @@ void DentBodyPoint(CarBody* p, int i, const DentVec* push, int from, int depth) 
         g->y += n.y * out;
         g->z += n.z * out;
     }
-    g->x = DentClamp(g->x, pt->lo.x, pt->hi.x);
-    g->y = DentClamp(g->y, pt->lo.y, pt->hi.y);
-    g->z = DentClamp(g->z, pt->lo.z, pt->hi.z);
+    g->x = ClampF(g->x, pt->lo.x, pt->hi.x);
+    g->y = ClampF(g->y, pt->lo.y, pt->hi.y);
+    g->z = ClampF(g->z, pt->lo.z, pt->hi.z);
     if (depth <= 2) {
         int other;
         DentVec* gi = p->goal + i;
@@ -767,9 +762,9 @@ static inline void PushGoal(u8* p, DentPoint* q, DentVec& nd, DentVec& c0, f32 m
         g->x += nd.x * m;
         g->y += nd.y * m;
         g->z += nd.z * m;
-        g->x = DentClamp(g->x, q->lo.x, q->hi.x);
-        g->y = DentClamp(g->y, q->lo.y, q->hi.y);
-        g->z = DentClamp(g->z, q->lo.z, q->hi.z);
+        g->x = ClampF(g->x, q->lo.x, q->hi.x);
+        g->y = ClampF(g->y, q->lo.y, q->hi.y);
+        g->z = ClampF(g->z, q->lo.z, q->hi.z);
     }
 }
 

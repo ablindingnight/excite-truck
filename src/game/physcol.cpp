@@ -44,7 +44,7 @@ SolGroup* gGameSolGroup;  // game-supplied
 
 extern "C" {
 
-static inline void CollideShapes2(CollVolume* a, CollShape* s) {
+static inline void CollideShapes(CollVolume* a, CollShape* s) {
     int j;
     for (j = 0; j < a->nAdded; j++) {
         a->sub[j]->Collide((u8*)s);
@@ -59,13 +59,7 @@ void CollideVolumes(CollVolume* a, CollVolume* b) {
         return;
     }
     for (i = 0; i < b->nAdded; i++) {
-        CollideShapes2(a, b->Shape(i));
-    }
-}
-
-static inline void CollideShapes(CollVolume* p, CollShape* s) {
-    for (int i = 0; i < p->nAdded; i++) {
-        p->sub[i]->Collide((u8*)s);
+        CollideShapes(a, b->Shape(i));
     }
 }
 
