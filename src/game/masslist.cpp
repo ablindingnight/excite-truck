@@ -18,14 +18,9 @@
 // Scalar accessor names and original operation/storage boundaries unproven.
 // These values are consumed by the existing vector and arithmetic expressions.
 extern const f32 kMassListMinusOne;
-// Pragma unproven: expand the zero/one value reads automatically. Value returns
-// preserve the compiler's handling of conditional float literals; the linker
-// discards the optional emitted local copies.
-#pragma push
-#pragma auto_inline on
+// Nothing calls these two: they only keep 0.0f and 1.0f in their place in the data. Names unproven.
 static f32 MassListZero(void) { return 0.0f; }
 static f32 MassListOne(void) { return 1.0f; }
-#pragma pop
 static inline const f32& MassListMinusOne(void) { return kMassListMinusOne; }
 const f32 kMassListMinusOne = -1.0f;
 
@@ -192,18 +187,18 @@ void AddMassListCar(void) {
     memset(x, 0, sizeof(CrossSet));
     memset(e, 0, sizeof(CxEntry));
     ResetGroundHint(e);
-    m->pos = MassVec(MassListZero(), 2.0f, MassListZero());
-    m->vel = MassVec(MassListZero(), MassListZero(), MassListZero());
-    m->v60 = MassVec(MassListZero(), MassListZero(), 0.0001f);
-    m->vA0 = MassVec(MassListZero(), MassListZero(), MassListZero());
-    f32 angle = MassListZero();
-    m->quat = MVec4(MassListZero(), MassListZero(), sin(0.5f * angle), cos(0.5f * angle));
-    m->rot[0] = MassVec(MassListOne(), MassListZero(), MassListZero());
-    m->rot[1] = MassVec(MassListZero(), MassListOne(), MassListZero());
-    m->rot[2] = MassVec(MassListZero(), MassListZero(), MassListOne());
-    c->v190 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
-    c->v1A0 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
-    c->v30 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
+    m->pos = MassVec(0.0f, 2.0f, 0.0f);
+    m->vel = MassVec(0.0f, 0.0f, 0.0f);
+    m->v60 = MassVec(0.0f, 0.0f, 0.0001f);
+    m->vA0 = MassVec(0.0f, 0.0f, 0.0f);
+    f32 angle = 0.0f;
+    m->quat = MVec4(0.0f, 0.0f, sin(0.5f * angle), cos(0.5f * angle));
+    m->rot[0] = MassVec(1.0f, 0.0f, 0.0f);
+    m->rot[1] = MassVec(0.0f, 1.0f, 0.0f);
+    m->rot[2] = MassVec(0.0f, 0.0f, 1.0f);
+    c->v190 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    c->v1A0 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    c->v30 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     fn_801BDA70(&out);
     ApplyCarSetupToPhysics(car, &out);
 }
@@ -216,7 +211,7 @@ void fn_801BDA70(CarSetup* out) { InitializeVehiclePhysicsParams(out); }
 
 void ApplyCarSetupToPhysics(int car, const CarSetup* s) {
     MVec4 mass(s->mx, s->my, s->mz, s->mass);
-    MVec4 inv(MassListOne() / s->mx, MassListOne() / s->my, MassListOne() / s->mz, MassListOne() / s->mass);
+    MVec4 inv(1.0f / s->mx, 1.0f / s->my, 1.0f / s->mz, 1.0f / s->mass);
     CrossSet* x = &gCrossContactLists[car];
     MassSet* m = &gMassLists[car];
     int i;
@@ -227,20 +222,20 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* s) {
     x->row[4] = MVec4(1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f));
     x->row[5] = MVec4(k5, k5, k5, k5);
     for (i = 0; i < 4; i++) {
-        x->row[i] = MVec4(In(30.0f) * ((i & 1) ? MassListOne() : MassListMinusOne()), -In(5.0f) - ((i & 1) ? MassListZero() : MassListZero()),
-                          In(54.0f) * ((i & 2) ? MassListMinusOne() : MassListOne()));
+        x->row[i] = MVec4(In(30.0f) * ((i & 1) ? 1.0f : MassListMinusOne()), -In(5.0f) - ((i & 1) ? 0.0f : 0.0f),
+                          In(54.0f) * ((i & 2) ? MassListMinusOne() : 1.0f));
     }
     f32 lock = sin(s->wheelLock);
-    x->row[18] = MVec4(lock, lock, MassListZero(), MassListZero());
+    x->row[18] = MVec4(lock, lock, 0.0f, 0.0f);
     f32 a = DEG(-0.1);
     f32 b = DEG(0.1);
     x->row[19] = MVec4(a, -a, b, -b);
-    x->row[20] = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
-    x->row[21] = MVec4(MassListZero(), MassListZero(), 0.5f, 0.5f);
+    x->row[20] = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    x->row[21] = MVec4(0.0f, 0.0f, 0.5f, 0.5f);
     f32 drag = 0.5f * s->airDrag * 1.29f;
-    x->row[6] = MVec4(drag, MassListZero(), MassListZero(), s->collideCmHeight - s->cmHeight);
-    x->row[22] = MVec4(s->brake * s->unk11C, s->brake * s->unk11C, s->brake * (MassListOne() - s->unk11C),
-                       s->brake * (MassListOne() - s->unk11C));
+    x->row[6] = MVec4(drag, 0.0f, 0.0f, s->collideCmHeight - s->cmHeight);
+    x->row[22] = MVec4(s->brake * s->unk11C, s->brake * s->unk11C, s->brake * (1.0f - s->unk11C),
+                       s->brake * (1.0f - s->unk11C));
     {
         f32 g = 0.9f * s->grip;
         f32 lf = s->loadFactor;
@@ -261,17 +256,17 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* s) {
         const WheelSetup* w = &s->wheels[i];
         int front = !(i & 2);
         int left = !(i & 1);
-        f32 share = front ? s->balance : MassListOne() - s->balance;
+        f32 share = front ? s->balance : 1.0f - s->balance;
         f32 load = 9.81f * (0.5f * share * s->mass);
         f32 t = front ? s->ftrack : s->rtrack;
-        f32 px = 0.5f * t * (left ? MassListMinusOne() : MassListOne());
+        f32 px = 0.5f * t * (left ? MassListMinusOne() : 1.0f);
         x->row[i] = MVec4(px, w->radius - w->rideHeight - s->collideCmHeight - load / w->spring - load / w->unk1C,
-                          (1.0f - share) * s->wheelbase * (front ? MassListOne() : MassListMinusOne()));
+                          (1.0f - share) * s->wheelbase * (front ? 1.0f : MassListMinusOne()));
     }
     x->row[12] = MVec4(s->wheels[0].spring, s->wheels[1].spring, s->wheels[2].spring, s->wheels[3].spring);
     x->row[13] = MVec4(s->wheels[0].bump, s->wheels[1].bump, s->wheels[2].bump, s->wheels[3].bump);
     x->row[14] = MVec4(s->wheels[0].rebound, s->wheels[1].rebound, s->wheels[2].rebound, s->wheels[3].rebound);
-    x->row[15] = MVec4(s->fsway, MassListZero(), s->rsway, MassListZero());
+    x->row[15] = MVec4(s->fsway, 0.0f, s->rsway, 0.0f);
     x->row[16] = MVec4(s->wheels[0].bumpstopHeight, s->wheels[1].bumpstopHeight, s->wheels[2].bumpstopHeight,
                        s->wheels[3].bumpstopHeight);
     x->row[17] = MVec4(s->wheels[0].bumpstopRate, s->wheels[1].bumpstopRate, s->wheels[2].bumpstopRate,
@@ -279,9 +274,9 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* s) {
     x->row[8] = MVec4(s->wheels[0].unk1C, s->wheels[1].unk1C, s->wheels[2].unk1C, s->wheels[3].unk1C);
     x->row[9] = MVec4(s->wheels[0].unk20, s->wheels[1].unk20, s->wheels[2].unk20, s->wheels[3].unk20);
     x->row[7] = MVec4(s->wheels[0].radius, s->wheels[1].radius, s->wheels[2].radius, s->wheels[3].radius);
-    x->row[21] = MVec4(0.5f * (MassListOne() - s->torqueBalance), 0.5f * (MassListOne() - s->torqueBalance), 0.5f * s->torqueBalance,
+    x->row[21] = MVec4(0.5f * (1.0f - s->torqueBalance), 0.5f * (1.0f - s->torqueBalance), 0.5f * s->torqueBalance,
                        0.5f * s->torqueBalance);
-    x->row[23] = MVec4(1.29607821f, MassListZero(), MassListZero(), 0.216013029f);
+    x->row[23] = MVec4(1.29607821f, 0.0f, 0.0f, 0.216013029f);
 }
 
 // Sets a car's body from a matrix (rows + origin) and its linear/angular velocities: the rotation is
@@ -298,7 +293,7 @@ static inline void MtxToQuatAxis(f32 (*m)[3], MVec4* q) {
     }
     int j = (i + 1) % 3;
     int k = (j + 1) % 3;
-    f32 s = sqrt(MassListOne() + (m[i][i] - (m[j][j] + m[k][k])));
+    f32 s = sqrt(1.0f + (m[i][i] - (m[j][j] + m[k][k])));
     v[i] = 0.5f * s;
     s = 0.5f / s;
     q->w = (m[j][k] - m[k][j]) * s;
@@ -309,7 +304,7 @@ static inline void MtxToQuatAxis(f32 (*m)[3], MVec4* q) {
 static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
     const f32(*m)[3] = (const f32(*)[3])r;
     f32 tr = r->basis.x.x + r->basis.y.y + r->basis.z.z;
-    if (tr > MassListZero()) {
+    if (tr > 0.0f) {
         f32 s = sqrt(1.0f + tr);
         q->w = 0.5f * s;
         s = 0.5f / s;
@@ -363,35 +358,35 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 a) {
     s->rot[0] = mtx->basis.x;
     s->rot[1] = mtx->basis.y;
     s->rot[2] = mtx->basis.z;
-    s->vA0 = MassVec(MassListZero(), MassListZero(), MassListZero());
-    s->v90 = MassVec(MassListZero(), MassListZero(), MassListZero());
+    s->vA0 = MassVec(0.0f, 0.0f, 0.0f);
+    s->v90 = MassVec(0.0f, 0.0f, 0.0f);
     ValVec3 v;
     v.x = mtx->basis.z.x * a;
     v.y = mtx->basis.z.y * a;
     v.z = mtx->basis.z.z * a;
     s->vel = v;
-    s->v60 = MassVec(MassListZero(), MassListZero(), MassListZero());
+    s->v60 = MassVec(0.0f, 0.0f, 0.0f);
     MLVec4 k(x->row[7]);
     f32 ix = a;
     f32 iy = a;
     f32 iz = a;
     f32 iw = a;
-    c->v0 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
-    c->v20 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
-    c->v10 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
+    c->v0 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    c->v20 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    c->v10 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     ix /= k.x;
     iy /= k.y;
     iz /= k.z;
     iw /= k.w;
     c->v30 = MVec4(ix, iy, iz, iw);
-    c->v80 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
-    c->v190 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
-    c->v1A0 = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
+    c->v80 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    c->v190 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    c->v1A0 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     for (int i = 0; i < 4; i++) {
-        c->nrm[i] = MVec4(MassListZero(), MassListOne(), MassListZero(), -100.0f);
-        c->ref[i] = MassVec(MassListZero(), -100.0f, MassListZero());
-        c->vD0[i] = MassVec(MassListZero(), MassListZero(), MassListZero());
-        c->v90[i] = MVec4(MassListZero(), MassListZero(), MassListZero(), MassListZero());
+        c->nrm[i] = MVec4(0.0f, 1.0f, 0.0f, -100.0f);
+        c->ref[i] = MassVec(0.0f, -100.0f, 0.0f);
+        c->vD0[i] = MassVec(0.0f, 0.0f, 0.0f);
+        c->v90[i] = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
         ValVec3 in;
         in.Set(x->row[i].x, x->row[i].y, x->row[i].z);
         ValVec3 out;
@@ -445,8 +440,8 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
         return;
     }
     f32 k = 2.5f * (0.2f + pen);
-    k = MassListOne() < k ? MassListOne() : k;
-    k = k > MassListZero() ? k : MassListZero();
+    k = 1.0f < k ? 1.0f : k;
+    k = k > 0.0f ? k : 0.0f;
     RVec3 nn(Lerp(n->x, nrm.x, k), Lerp(n->y, nrm.y, k), Lerp(n->z, nrm.z, k));
     nrm = nn;
     PSVECNormalize((const Vec*)&nrm, (Vec*)&nrm);
