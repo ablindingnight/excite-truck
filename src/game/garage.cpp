@@ -531,11 +531,9 @@ static inline void ShowSelColor(u8* p) {
     ColorPick* cp = (ColorPick*)p;
     VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
     if (lbl_80498C48.alt) {
-        s32 c = cp->sel;
-        GetVehicleColor(v, 0)[0] = c;
+        GetVehicleColor(v, 0)[0] = cp->sel;
     } else {
-        s32 c = cp->sel;
-        GetVehicleColor(v, 0)[1] = c;
+        GetVehicleColor(v, 0)[1] = cp->sel;
     }
     DisplaySelectedColor(p, v);
 }
