@@ -530,7 +530,8 @@ void DrawWheelGroundShadow(WheelMod* w, const ValMatrix* m, s16 hint) {
     WheelShadow* s = &w->cls->shadow;
     f32 zoom = GetViewAspectScale(-1);
     zoom = zoom * zoom;
-    f32 d2 = Mul(GetSquaredDistanceToCamera(&w->mtx.origin), zoom);
+    f32 d2 = GetSquaredDistanceToCamera(&w->mtx.origin);
+    d2 *= zoom;
     int i;
     for (i = s->count - 1; i >= 0 && d2 < s->lods[i].dist; i--) {
     }
@@ -547,7 +548,8 @@ f32 GetTireRadius(WheelMod* w) { return w->cls->tireRadius; }
 int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos) {
     f32 zoom = GetViewAspectScale(-1);
     zoom = zoom * zoom;
-    f32 d2 = Mul(GetSquaredDistanceToCamera(pos), zoom);
+    f32 d2 = GetSquaredDistanceToCamera(pos);
+    d2 *= zoom;
     for (int i = 0; i < w->cls->numLods; i++) {
         if (d2 < w->cls->lods[i].dist2) {
             return i;
