@@ -29,8 +29,8 @@ struct DState {
     f32 last;    // offset 0x1C
     f32 qual;    // offset 0x20
     s32 mode;    // offset 0x24
-    u8 hold;     // offset 0x28
-    f32 holdTime;  // offset 0x2C
+    u8 impaired; // offset 0x28
+    f32 impairedTime;  // offset 0x2C
     DGridSlot grid;  // offset 0x30
 };
 
@@ -77,8 +77,8 @@ public:
 
 // The race director's per-car interface (CarBody::src, GetDeityCarByIndex), DeityCar's abstract base: its 0x40 table
 // follows DeityCar's in .data (zero slots = pure virtuals). Its six default implementations are tiny inline stubs;
-// the kept copies were emitted first by carbody (v14, Held, Release), playcar (v28), aicar (v2C) and crushmaster
-// (Hold), each right after its first virtual caller through a DeityBlob* (weak, first definition wins). The inline
+// the kept copies were emitted first by carbody (v14, IsImpaired, ClearImpaired), playcar (v28), aicar (v2C) and
+// crushmaster (Impair), each right after its first virtual caller through a DeityBlob* (weak, first definition wins). The inline
 // destructor's copy and the weak table come from DeityCar's constructor in deity.cpp. Class and member names unproven.
 struct DeityBlob {
     virtual void Reset(void) = 0;             // 0x08
@@ -91,9 +91,9 @@ struct DeityBlob {
     virtual void v24(void) = 0;               // 0x24
     virtual void v28(void* a, void* b, s32* out) {}  // 0x28
     virtual void v2C(void* a, void* b, s32* out) {}  // 0x2C
-    virtual void Hold(int who) {}             // 0x30
-    virtual void Release(void) {}             // 0x34
-    virtual int Held(void) { return 0; }      // 0x38
+    virtual void Impair(int who) {}           // 0x30
+    virtual void ClearImpaired(void) {}       // 0x34
+    virtual int IsImpaired(void) { return 0; }  // 0x38
     virtual ~DeityBlob(void) {}               // 0x3C
 };
 
@@ -110,9 +110,9 @@ public:
     virtual void v24(void);               // 0x24
     virtual void v28(void* a, void* b, s32* out);  // 0x28
     virtual void v2C(void* a, void* b, s32* out);  // 0x2C
-    virtual void Hold(int who);           // 0x30
-    virtual void Release(void);           // 0x34
-    virtual int Held(void);               // 0x38 (a u8 flag; callers read r3 whole)
+    virtual void Impair(int who);         // 0x30
+    virtual void ClearImpaired(void);     // 0x34
+    virtual int IsImpaired(void);         // 0x38 (a u8 flag; callers read r3 whole)
     virtual ~DeityCar(void);              // 0x3C
     virtual DState* State2(void);         // 0x40
     void SetRank(s32 r) {

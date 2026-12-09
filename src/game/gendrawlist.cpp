@@ -73,6 +73,6 @@ void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32
     list->Add(x, y, z, color, u, v, strip);
 }
 
-void fn_801E7894(GenericDrawList* list) { list->Draw(); }
+void DrawGenericDrawList(GenericDrawList* list) { list->Draw(); }
 
 }  // extern "C"

@@ -290,4 +290,4 @@ void GameMode::vfA8(int a, int b) { TeleportCarNearPlace(a, b); }
 
 void GameMode::FillResults(void* r) { InitializeDeitySnapshot(r); }
 
-int GameMode::Reset(void) { return CreateSubTaskManager(0); }
+int GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }

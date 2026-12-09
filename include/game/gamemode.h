@@ -147,7 +147,7 @@ public:
     virtual void vfF4(void) {}
 
     void FillResults(void* r);
-    int Reset(void);
+    int CreateSubTaskMgr(void);
 };
 
 #endif

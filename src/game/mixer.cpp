@@ -37,7 +37,7 @@ public:
     virtual int vf10(void) = 0;
     virtual int vf14(void) { return 0; }
     virtual void Play(void) = 0;
-    virtual void Start(void) = 0;
+    virtual void PlayLooped(void) = 0;
     virtual void Stop(void) = 0;
     virtual int State(void) = 0;
     virtual void Pause(void) = 0;
@@ -67,7 +67,7 @@ public:
         start = GetMilliseconds();
         state = 1;
     }
-    virtual void Start(void) {
+    virtual void PlayLooped(void) {
         start = GetMilliseconds();
         state = 1;
     }
@@ -104,7 +104,7 @@ public:
     virtual const char* Name(void) { return lbl_8048929C.Get(); }
     virtual MixerCaps* Caps(void) { return (MixerCaps*)data; }
     virtual int vf14(void) { return 1; }
-    virtual int Usable(void) { return 1; }
+    virtual int Begin(void) { return 1; }
     virtual void SetListeners(void* listeners) {}
     virtual void End(void) {}
     virtual Sound* CreateSound(const char* name, int mode, int unscaled) { return new ("Null Sound") NullSound; }
@@ -249,7 +249,7 @@ void AddSoundMixer(Mixer* m, int dontCare) {
         delete m;
     } else if ((u32)gMixerListData.count < 6) {
         int ok = dontCare == 0;
-        if (dontCare == 1 && m->Usable()) {
+        if (dontCare == 1 && m->Begin()) {
             ok = 1;
             m->End();
         }

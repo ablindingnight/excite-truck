@@ -294,7 +294,7 @@ void TeleportDeityCar(DeityCar* c, TeleportInfo* t) {
     CountCrossing(c, from, to);
     if (!(GetPhysicsRaceOpts()->type & 0x4000)) {
         RestoreCarDamage(c->Car());
-        c->Release();
+        c->ClearImpaired();
     }
     c->stuck = 0;
     c->state.flags &= ~4;
@@ -302,9 +302,9 @@ void TeleportDeityCar(DeityCar* c, TeleportInfo* t) {
 
 }  // extern "C"
 
-void DeityCar::Release(void) {
-    state.hold = 0;
-    state.holdTime = -1.0f;
+void DeityCar::ClearImpaired(void) {
+    state.impaired = 0;
+    state.impairedTime = -1.0f;
 }
 
 DCar* DeityCar::Car(void) { return car; }
@@ -569,9 +569,9 @@ void UpdateStuckTimer(DeityCar* c) {
 
 }  // extern "C"
 
-void DeityCar::Hold(int who) {
-    state.hold = 1;
-    state.holdTime = gPhysicsTime;
+void DeityCar::Impair(int who) {
+    state.impaired = 1;
+    state.impairedTime = gPhysicsTime;
     if (lbl_8055E690) {
         fn_801CB6B4(index, who, 2);
     }
@@ -1303,7 +1303,7 @@ void fn_801B3284(void) {}
 
 }  // extern "C"
 
-int DeityCar::Held(void) { return state.hold; }
+int DeityCar::IsImpaired(void) { return state.impaired; }
 
 int DeityCar::v14(void) { return 1; }
 

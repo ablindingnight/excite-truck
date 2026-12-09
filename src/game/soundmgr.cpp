@@ -119,7 +119,7 @@ SoundManager::SoundManager(Mixer* mixer) {
     }
     lastUpdate = 0;
     RegisterBgTaskObject(this, "SoundManager::Update");
-    enabled = mixer->Usable();
+    enabled = mixer->Begin();
 }
 
 SoundManager::~SoundManager(void) {

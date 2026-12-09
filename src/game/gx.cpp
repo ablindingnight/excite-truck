@@ -187,16 +187,16 @@ struct LightDir {
 
 // Byte-aligned, so it copies as nine bytes through one pointer (lbzu/stbu on the first).
 struct LightColors {
-    GXColor amb;
     GXColor color;
+    GXColor amb;
     u8 alpha;
 };
 
 // Unit-local (port ODR: other units define a different Light).
 namespace {
 struct Light {
-    GXColor amb;    // offset 0x0
-    GXColor color;  // offset 0x4
+    GXColor color;  // offset 0x0
+    GXColor amb;    // offset 0x4
     u8 alpha;       // offset 0x8
     u8 pad9[3];
     V3 dir;         // offset 0xC
@@ -210,8 +210,8 @@ struct Light {
 struct GXLightSet {
     GXLightSet(void);
     PlainValMatrix view;      // offset 0x0
-    GXColor amb;    // offset 0x30
-    GXColor col;    // offset 0x34
+    GXColor color;  // offset 0x30
+    GXColor amb;    // offset 0x34
     u8 alpha;       // offset 0x38
     u8 pad39[3];
     V3 dir;         // offset 0x3C
@@ -999,18 +999,18 @@ void SetGxTevAlpha(f32 a) {
 }
 
 void SetGxAmbientColor(u8 r, u8 g, u8 b) {
-    gGxLight.color.r = r;
-    gGxLight.color.g = g;
-    gGxLight.color.b = b;
-    gGxLight.color.a = 0xFF;
+    gGxLight.amb.r = r;
+    gGxLight.amb.g = g;
+    gGxLight.amb.b = b;
+    gGxLight.amb.a = 0xFF;
     gGxLight.dirty = 1;
 }
 
 void SetGxLightColor(u8 r, u8 g, u8 b) {
-    gGxLight.amb.r = r;
-    gGxLight.amb.g = g;
-    gGxLight.amb.b = b;
-    gGxLight.amb.a = 0;
+    gGxLight.color.r = r;
+    gGxLight.color.g = g;
+    gGxLight.color.b = b;
+    gGxLight.color.a = 0;
     gGxLight.dirty = 1;
 }
 
@@ -1086,7 +1086,7 @@ s32 AddLightSet(const PlainValMatrix* view) {
     GXLightSet* s = &gGxLightSets[n];
     gGxLightSetCount = n + 1;
     s->view = *view;
-    *(LightColors*)&s->amb = *(const LightColors*)&gGxLight.amb;
+    *(LightColors*)&s->color = *(const LightColors*)&gGxLight.color;
     *(LightDir*)&s->dir = *(const LightDir*)&gGxLight.dir;
     s->scale = gGxLight.scale;
     return n + 1;
@@ -1100,7 +1100,7 @@ void UseGxLightSet(u32 set) {
         GXLightSet* s = &gGxLightSets[set - 1];
         gGxModelMatrix = s->view;
         gGxModelViewDirty = 1;
-        *(LightColors*)&gGxLight.amb = *(const LightColors*)&s->amb;
+        *(LightColors*)&gGxLight.color = *(const LightColors*)&s->color;
         *(LightDir*)&gGxLight.dir = *(const LightDir*)&s->dir;
         gGxLight.scale = s->scale;
         gGxLight.dirty = 1;
@@ -1433,12 +1433,12 @@ void UpdateRenderState(void) {
         V3 p;
         ScaleV3(&p, &gGxLight.dir, -1048576.0f);
         GXInitLightPos((GXLightObj*)&gGxLight.obj, p.x, p.y, -p.z);
-        GXInitLightColor((GXLightObj*)&gGxLight.obj, (GXColor)(ScaleColor(gGxLight.amb, gGxLight.scale)));
+        GXInitLightColor((GXLightObj*)&gGxLight.obj, (GXColor)(ScaleColor(gGxLight.color, gGxLight.scale)));
         GXInitLightDistAttn((GXLightObj*)&gGxLight.obj, 1.0f, 1.0f, (GXDistAttnFn)0);
         GXLoadLightObjImm((const GXLightObj*)&gGxLight.obj, (GXLightID)1);
         GXSetChanMatColor((GXChannelID)0, (GXColor)w);
         GXSetChanMatColor((GXChannelID)2, (GXColor)(CreateGXColor(0, 0, 0, gGxLight.alpha)));
-        GXSetChanAmbColor((GXChannelID)0, (GXColor)gGxLight.color);
+        GXSetChanAmbColor((GXChannelID)0, (GXColor)gGxLight.amb);
         GXSetChanAmbColor((GXChannelID)2, (GXColor)k);
     }
     if (gGxLightingOn != gGxAppliedLighting || gGxLightingDirty) {
@@ -1543,7 +1543,7 @@ void SetupGxLights(void) {
         }
         lbl_8055FDCC = gGxPointLightCount;
     } else {
-        SetupLightWithDirection(gGxLightObjs, &d, &gGxLight.dir, ScaleColor(gGxLight.amb, gGxLight.scale), 64.0f);
+        SetupLightWithDirection(gGxLightObjs, &d, &gGxLight.dir, ScaleColor(gGxLight.color, gGxLight.scale), 64.0f);
         lbl_8055FDCC++;
     }
     u32 mask = 0;
@@ -1780,7 +1780,7 @@ void ResetGxIndirectStages(void) {
 }
 
 void SetupTextureEffectStages(void) {
-    u8 env = gGxTexState.env;
+    u8 lmap = gGxTexState.lmap;
     u8 envA;
     u8 base2;
     base2 = gGxTexState.base2;
@@ -1788,11 +1788,11 @@ void SetupTextureEffectStages(void) {
     int stage = 0;
     int alphaOnly = (gGxRenderFlags >> 6) & 1;
     int coord = 0;
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)(gGxTexState.lmap ? 0x1E : 0x3C), (GXBool)0, (u32)0x7D);
+    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)(gGxTexState.texMtx ? 0x1E : 0x3C), (GXBool)0, (u32)0x7D);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     if (alphaOnly) {
         GXSetTevOp((GXTevStageID)0, (GXTevMode)3);
-    } else if (env) {
+    } else if (lmap) {
         GXSetTevOp((GXTevStageID)0, (GXTevMode)3);
         coord = 1;
         GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)5, (u32)0x3C, (GXBool)0, (u32)0x7D);
@@ -2249,9 +2249,9 @@ void ClearGxFogRange(void) {
     gGxFog.dirty = 1;
 }
 
-void EnableTextureMatrix(void) { gGxTexState.lmap = 1; }
+void EnableTextureMatrix(void) { gGxTexState.texMtx = 1; }
 
-void DisableTextureMatrix(void) { gGxTexState.lmap = 0; }
+void DisableTextureMatrix(void) { gGxTexState.texMtx = 0; }
 
 void LoadTextureMatrix(int i, const f32 m[2][4]) { GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)(i * 3 + 0x1E), (GXMtxType)1); }
 

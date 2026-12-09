@@ -20,7 +20,7 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 }  // extern "C"
-void UpdateContinueOverlay(void);
+void DrawContinueOverlay(void);
 extern "C" {
 void* LoadOverlayLayout(const char* name);  // layout
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
@@ -1358,7 +1358,7 @@ void DrawAwardResults(void) {
         m->results.anim->Draw((ArtXform*)&m->results.nameScale);
     }
     if (m->results.state == 3) {
-        UpdateContinueOverlay();
+        DrawContinueOverlay();
     }
 }
 

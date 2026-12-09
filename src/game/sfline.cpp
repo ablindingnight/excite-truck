@@ -41,10 +41,10 @@ int SnapToGroundWithHint(s16* h, ValVec3* pos);
 void ResetGroundHint(s16* h);
 double log2(double x);
 double sqrt(double x);
-DrawList* CreateRenderFlare(int n);
-void DeleteFlare(DrawList* d);
-void fn_802CA09C(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);
-void fn_802CA0A0(DrawList* d);
+DrawList* CreateMrDrawList(int n);
+void DeleteMrDrawList(DrawList* d);
+void AddMrDrawListVertex(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);
+void DrawMrDrawList(DrawList* d);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
@@ -90,7 +90,7 @@ void DrawSFLineSquare(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alph
             SnapToGroundWithHint(h, &p);
             f32 u = (i & 1) ? 1.0f : 0.0f;
             f32 v = (i & 2) ? 1.0f : 0.0f;
-            fn_802CA09C(gSFLineDrawList, ARGB(al, c, c, c), i > 1, p.x, p.y, p.z, u, v);
+            AddMrDrawListVertex(gSFLineDrawList, ARGB(al, c, c, c), i > 1, p.x, p.y, p.z, u, v);
         }
     }
 }
@@ -166,7 +166,7 @@ void InitSFLine(void) {
         f32 sz = 1.5f;
         n = (int)(len / sz) | 1;
         f32 width = sz * n;
-        gSFLineDrawList = CreateRenderFlare(n * 12 / 2);
+        gSFLineDrawList = CreateMrDrawList(n * 12 / 2);
         lbl_8055F848 = log2(1.0f / 3.0f);
         GetStartLine(&gSFLineCenter, &gSFLineAlong);
         gSFLineAcross = gSFLineAlong;
@@ -205,7 +205,7 @@ void FreeSFLine(void) {
         gSFLineSquareTexture = -2;
     }
     if (gSFLineDrawList) {
-        DeleteFlare(gSFLineDrawList);
+        DeleteMrDrawList(gSFLineDrawList);
         gSFLineDrawList = 0;
     }
     UnloadLapModels();
@@ -214,7 +214,7 @@ void FreeSFLine(void) {
 void DrawSFLine(void) {
     if (gSFLineDrawList) {
         BeginTexturedDrawWorld(gSFLineSquareTexture);
-        fn_802CA0A0(gSFLineDrawList);
+        DrawMrDrawList(gSFLineDrawList);
         EndTexturedDraw();
     }
 }

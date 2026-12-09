@@ -67,7 +67,7 @@ namespace {
 class Overlay {
 public:
     virtual ~Overlay(void) {}
-    virtual void Update(int a, int b) = 0;  // 0xC
+    virtual void Draw(int a, int b) = 0;    // 0xC
     virtual void Reset(void);               // 0x10
 };
 
@@ -75,7 +75,7 @@ class ScoreOverlay : public Overlay {
 public:
     ScoreOverlay(void) { tex = LoadTextureByName("betatex2.tex", 0); }
     virtual ~ScoreOverlay(void);
-    virtual void Update(int player, int score);
+    virtual void Draw(int player, int score);
 
     s32 tex;  // offset 0x4
     u32 unk8;
@@ -91,7 +91,7 @@ struct HeatState {
 class OverheatOverlay : public Overlay {
 public:
     virtual ~OverheatOverlay(void);
-    virtual void Update(int player, int unused);
+    virtual void Draw(int player, int unused);
     virtual void Reset(void);
 
     HeatState state[8];  // offset 0x4
@@ -106,7 +106,7 @@ public:
         }
     }
     virtual ~GradeOverlay(void);
-    virtual void Update(int player, int score);
+    virtual void Draw(int player, int score);
     virtual void Reset(void);
 
     s32 grades[8];    // offset 0x4
@@ -123,7 +123,7 @@ struct LapState {
 class LapTitleOverlay : public Overlay {
 public:
     virtual ~LapTitleOverlay(void);
-    virtual void Update(int player, int unused);
+    virtual void Draw(int player, int unused);
     virtual void Reset(void);
 
     LapState state[8];  // offset 0x4
@@ -132,13 +132,13 @@ public:
 class ContinueOverlay : public Overlay {
 public:
     virtual ~ContinueOverlay(void);
-    virtual void Update(int a, int b);
+    virtual void Draw(int a, int b);
 };
 
 class OutOfTimeOverlay : public Overlay {
 public:
     virtual ~OutOfTimeOverlay(void);
-    virtual void Update(int a, int b);
+    virtual void Draw(int a, int b);
 };
 
 }  // namespace
@@ -229,25 +229,25 @@ void ResetOverlays(void) {
 
 void Overlay::Reset(void) {}
 
-void UpdateScoreOverlays(int a, int b) {
-    gStandardOverlays[0]->Update(a, b);
-    gStandardOverlays[2]->Update(a, b);
+void DrawScoreOverlays(int a, int b) {
+    gStandardOverlays[0]->Draw(a, b);
+    gStandardOverlays[2]->Draw(a, b);
 }
 
-void UpdateOverheatOverlay(int player) {
-    gStandardOverlays[1]->Update(player, 0);
+void DrawOverheatOverlay(int player) {
+    gStandardOverlays[1]->Draw(player, 0);
 }
 
-void UpdateLapTitleOverlay(int player) {
-    gStandardOverlays[3]->Update(player, 0);
+void DrawLapTitleOverlay(int player) {
+    gStandardOverlays[3]->Draw(player, 0);
 }
 
-void UpdateContinueOverlay(void) {
-    gStandardOverlays[4]->Update(9, 17);
+void DrawContinueOverlay(void) {
+    gStandardOverlays[4]->Draw(9, 17);
 }
 
-void UpdateOutOfTimeOverlay(void) {
-    gStandardOverlays[5]->Update(0, 0);
+void DrawOutOfTimeOverlay(void) {
+    gStandardOverlays[5]->Draw(0, 0);
 }
 
 inline ScoreOverlay::~ScoreOverlay(void) {
@@ -261,7 +261,7 @@ inline void ScoreOverlay::DrawStars(ILayout* layout) {
     DrawArtElem(layout->FindArt("score_star_art"), color, t);
 }
 
-inline void ScoreOverlay::Update(int player, int score) {
+inline void ScoreOverlay::Draw(int player, int score) {
     ILayout* layout = GetLayout();
     int diff;
     int art;
@@ -309,7 +309,7 @@ inline OverheatOverlay::~OverheatOverlay(void) {}
 
 #pragma push
 #pragma opt_propagation off
-inline void OverheatOverlay::Update(int player, int unused) {
+inline void OverheatOverlay::Draw(int player, int unused) {
     RaceCarRec* truck = GetRaceCarRec(player);
     TextElem* a;
     s32 alpha;
@@ -375,7 +375,7 @@ inline GradeOverlay::~GradeOverlay(void) {
     }
 }
 
-inline void GradeOverlay::Update(int player, int score) {
+inline void GradeOverlay::Draw(int player, int score) {
     int grade = FindGradeForScore(score);
     ILayout* layout = GetLayout();
     f32 scale;
@@ -436,7 +436,7 @@ inline void GradeOverlay::Reset(void) {
 
 inline LapTitleOverlay::~LapTitleOverlay(void) {}
 
-inline void LapTitleOverlay::Update(int player, int unused) {
+inline void LapTitleOverlay::Draw(int player, int unused) {
     char name[32];
     char leftText[32];
     char rightText[32];
@@ -519,13 +519,13 @@ inline void LapTitleOverlay::Reset(void) {
 
 inline ContinueOverlay::~ContinueOverlay(void) {}
 
-inline void ContinueOverlay::Update(int a, int b) {
+inline void ContinueOverlay::Draw(int a, int b) {
     DrawTextElemDefault(FindResItem("continue_prompt"));
 }
 
 inline OutOfTimeOverlay::~OutOfTimeOverlay(void) {}
 
-inline void OutOfTimeOverlay::Update(int a, int b) {
+inline void OutOfTimeOverlay::Draw(int a, int b) {
     DrawTextElemDefault(FindResItem("timed_out"));
     DrawTextElemDefault(FindResItem("disqualified"));
 }

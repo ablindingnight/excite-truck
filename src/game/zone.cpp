@@ -1447,7 +1447,7 @@ void SnapToGroundWithHint(s16* h, ZoneVec3* p);
 f32 GetWorldFrameTime(void);
 void SpawnFireAt(ZoneVec3* p);
 }  // extern "C"
-void UpdateContinueOverlay(void);
+void DrawContinueOverlay(void);
 extern "C" {
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);
@@ -1606,7 +1606,7 @@ int ZoneMaster::vf5C(int p) const {
         vf4C(p);
     }
     if (vf68()) {
-        UpdateContinueOverlay();
+        DrawContinueOverlay();
     }
     return hud.state != 4;
 }
@@ -1810,7 +1810,7 @@ void DrawLayoutArtByName(ILayout* l, const char* name, const char* set, int inde
 void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
 void PrintTextElem(TextElem* item, const char* fmt, ...);
 }  // extern "C"
-void UpdateScoreOverlays(int, int);
+void DrawScoreOverlays(int, int);
 extern "C" {
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 void DrawModelMasked(int model, void* mtx, int a, int b);
@@ -1906,7 +1906,7 @@ void ZoneMaster::DrawScore(int p, ZoneCar* c) const {
         f32 f = 1.0f - c->t98.Progress();
         score = c->score - (int)(c->bonus * f);
     }
-    UpdateScoreOverlays(GetViewCar(p), score);
+    DrawScoreOverlays(GetViewCar(p), score);
 }
 
 void ZoneMaster::DrawMissedFlag(int p, ZoneCar* c) const {
@@ -2525,7 +2525,7 @@ inline int ZoneMaster::vf8C(int p, int key) {
             if (hud.State() == 1 && !hud.noBonus && hud.t > 0.0f && now - hud.t < 1.0f) {
                 hud.noBonus = 1;
                 if (hud.anim) {
-                    hud.anim->Rewind();
+                    hud.anim->SkipToEnd();
                 }
                 StopSound(hud.timeBonusAnim);
                 StopSound(hud.noTimeBonusAnim);
@@ -2557,7 +2557,7 @@ inline int ZoneMaster::vf3C(int p) {
             f32 a = LerpRange(t1, t2, 0.0f, 1.0f, t);
             TextElem* b0 = mainLyt->Find("star_body_0");
             TextElem* b1 = mainLyt->Find("star_body_1");
-            UpdateScoreOverlays(GetViewCar(p), 0);
+            DrawScoreOverlays(GetViewCar(p), 0);
             if (h0 && h1 && b0 && b1) {
                 char buf[0x14];
                 TextElem it;

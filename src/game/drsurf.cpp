@@ -927,7 +927,7 @@ void DrawSurfTwoPass(Surf* s) {
 
 void SetSurfRenderState(Surf* s) {
     gGxLightingOn = (s->flags >> 3) & 1;
-    gGxTexState.env = (s->flags >> 4) & 1;
+    gGxTexState.lmap = (s->flags >> 4) & 1;
     gGxTexState.mode = 6;
     switch (s->fmt) {
     case 0x10:
@@ -1202,7 +1202,7 @@ struct ColVtx {
 
 void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict idx, int n) {
     gGxLightingOn = 0;
-    gGxTexState.env = 0;
+    gGxTexState.lmap = 0;
     gGxTexState.mode = 0;
     fn_802D2614();
     ApplyGxTexState();

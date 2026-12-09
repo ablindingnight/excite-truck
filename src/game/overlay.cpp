@@ -112,7 +112,7 @@ void GetUIPulseGlow(u8* alpha, f32* scale, u32* color, int unk);
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);
 void DrawTextElemDefault(TextElem* item);
 }  // extern "C"
-void UpdateContinueOverlay(void);
+void DrawContinueOverlay(void);
 extern "C" {
 f32 GetScreenLeft(void);
 f32 GetDashScreenTop(void);
@@ -223,8 +223,8 @@ public:
         }
         endTime = kOverlayNoTime.value;
     }
+    virtual void ChooseCamera(void);
     virtual void Draw(void);
-    virtual void Update(void);
     virtual void DrawPlayer(int player);
     virtual int HandleKey(int player, u32 type, int key);
     virtual void DrawContinue(void);
@@ -250,14 +250,14 @@ class ArenaIntroOverlay : public GameOverlay {
 public:
     ArenaIntroOverlay(void) { Reset(); }
     virtual ~ArenaIntroOverlay(void);
-    virtual void Update(void);
+    virtual void Draw(void);
     virtual int IsFullScreen(void);
     virtual const char* GetName(void);
 };
 
 class IntroOverlay : public GameOverlay {
 public:
-    virtual void Update(void);
+    virtual void Draw(void);
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 };
@@ -280,9 +280,9 @@ public:
         gResultsChoice.active = 0;
         shown = kPageNone;
     }
-    virtual void Update(void);
-    virtual int IsFullScreen(void);
     virtual void Draw(void);
+    virtual int IsFullScreen(void);
+    virtual void ChooseCamera(void);
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 
@@ -308,20 +308,20 @@ public:
 
 class ReplayOverlay : public GameOverlay {
 public:
-    virtual void Update(void);
+    virtual void Draw(void);
 };
 
 class ArenaOverlay : public GameOverlay {
 public:
-    virtual void Update(void);
+    virtual void Draw(void);
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 };
 
 class KioskDeadDriverOverlay : public GameOverlay {
 public:
-    virtual void Update(void);
     virtual void Draw(void);
+    virtual void ChooseCamera(void);
     virtual const char* GetName(void);
 };
 
@@ -334,7 +334,7 @@ public:
 
 class InterludeOverlay : public GameOverlay {
 public:
-    virtual void Update(void);
+    virtual void Draw(void);
     virtual const char* GetName(void);
 };
 
@@ -346,9 +346,9 @@ public:
         StartPhysicsMode(0x1000, 0);
     }
     virtual void Reset(void);
-    virtual void Draw(void);
+    virtual void ChooseCamera(void);
     virtual int IsDone(void);
-    virtual void Update(void);
+    virtual void Draw(void);
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 
@@ -361,8 +361,8 @@ public:
     ArenaPostRaceOverlay(void) { unk4 = 0; }
     virtual void Reset(void);
     virtual int IsDone(void);
+    virtual void ChooseCamera(void);
     virtual void Draw(void);
-    virtual void Update(void);
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 
@@ -582,11 +582,11 @@ void DrawOverlays(void) {
             GetViewRect(&x, &y, &w, &h, i);
         }
         Viewport vp(x, y, w, h);
-        overlay->Draw();
+        overlay->ChooseCamera();
         if (fn_801E89EC() != 3) {
             IsEscapeMenuActive();
             if (!overlay->IsFullScreen() || i == 0) {
-                overlay->Update();
+                overlay->Draw();
             }
         }
         DrawPlayerDashRows(gRaceInfo->player);
@@ -597,7 +597,7 @@ void DrawOverlays(void) {
         overlay2 = gOverlaySet.players[j].next;
         ClearDashRows();
         Viewport vp2(0, 0, gScreenWidth, gScreenHeight);
-        overlay2->Draw();
+        overlay2->ChooseCamera();
         if (fn_801E89EC() != 3) {
             IsEscapeMenuActive();
             overlay2->DrawPlayer(j);
@@ -734,11 +734,11 @@ void EndRaceFromResults(bool restart, bool retry) {
     FadeOutAndEndRaceIfIdle();
 }
 
-void ClosureOverlay::Update(void) {
+void ClosureOverlay::Draw(void) {
     const char* msg;
     if (!Finished()) {
         if (!HasArenaOverlay()) {
-            gOverlaySet.players[gRaceInfo->player].active->Update();
+            gOverlaySet.players[gRaceInfo->player].active->Draw();
         }
     } else if (HasArenaOverlay() && GetGameMode()->vf64()) {
         done = GetGameMode()->vf5C(gRaceInfo->player) == 0;
@@ -754,28 +754,28 @@ void ClosureOverlay::DrawPlayer(int player) {
     }
 }
 
-void ArenaIntroOverlay::Update(void) {
+void ArenaIntroOverlay::Draw(void) {
     if (!fn_801B885C(gRaceInfo->player) && gRaceInfo->numViews == gRaceInfo->numPlayers) {
         UpdateDashHelper();
     }
 }
 
-void IntroOverlay::Update(void) {
+void IntroOverlay::Draw(void) {
     gRaceInfoData.flags &= ~0x87;
     gRaceInfoData.flags &= ~0x600;
-    gOverlaySet.players[gRaceInfo->player].active->Update();
+    gOverlaySet.players[gRaceInfo->player].active->Draw();
 }
 
 int IntroOverlay::HandleKey(int player, u32 type, int key) {
     return gOverlaySet.players[player].active->HandleKey(player, type, key);
 }
 
-void InterludeOverlay::Update(void) { UpdateInterludeMessage(); }
+void InterludeOverlay::Draw(void) { UpdateInterludeMessage(); }
 
-void ArenaOverlay::Update(void) {
+void ArenaOverlay::Draw(void) {
     int player = gRaceInfo->player;
     SetScreenViewports(gRaceInfo->numPlayers);
-    gOverlaySet.players[player].racing->Update();
+    gOverlaySet.players[player].racing->Draw();
     fn_801B84A4(player);
 }
 
@@ -789,7 +789,7 @@ int ArenaOverlay::HandleKey(int player, u32 type, int key) {
     return 0;
 }
 
-void ResultsOverlay::Update(void) {
+void ResultsOverlay::Draw(void) {
     if (shown != state) {
         shown = state;
         start = GetTime();
@@ -936,7 +936,7 @@ void ResultsOverlay::DrawMenu(void) {
             }
             DrawTextElemDefault(&text);
         }
-        UpdateContinueOverlay();
+        DrawContinueOverlay();
     }
 }
 
@@ -997,7 +997,7 @@ void ResultsOverlay::DrawTimes(void) {
     }
 }
 
-void KioskDeadDriverOverlay::Update(void) {
+void KioskDeadDriverOverlay::Draw(void) {
     char buf[0x48];
     if (gRaceInfo->truck->raceFlags & 0x10) {
         sprintf(buf, "Press %s to RESET", gResetButtonName);
@@ -1137,7 +1137,7 @@ void DrawReplayOverlay(int) {
     gRaceInfoData.truck = gRaceInfo->racer->draw;
     gRaceInfoData.stats = &gRaceInfo->racer->params;
     gRaceInfoData.time = GetWorldTime();
-    gOverlaySet.replay->Update();
+    gOverlaySet.replay->Draw();
     fn_800057BC();
     FlushDashDrawing();
     ResetTevAlpha();
@@ -1202,7 +1202,7 @@ inline void ClosureOverlay::Enter(void) {
     StartReturnToCarCam(gRaceInfo->player);
 }
 
-inline void ClosureOverlay::Draw(void) {
+inline void ClosureOverlay::ChooseCamera(void) {
     if (!(gRaceInfo->truck->raceFlags & 0x20)) {
         SetRacingCamera(0x20, gRaceInfo->player);
     }
@@ -1251,7 +1251,7 @@ inline void ResultsOverlay::Enter(void) {
 
 inline int ResultsOverlay::IsFullScreen(void) { return 1; }
 
-inline void ResultsOverlay::Draw(void) { SetRacingCamera(0x20, -1); }
+inline void ResultsOverlay::ChooseCamera(void) { SetRacingCamera(0x20, -1); }
 
 inline int ResultsOverlay::HandleKey(int player, u32 type, int key) {
     if (player != 0) {
@@ -1260,7 +1260,7 @@ inline int ResultsOverlay::HandleKey(int player, u32 type, int key) {
     return HandleMenuKey(player, type, key);
 }
 
-inline void ReplayOverlay::Update(void) {
+inline void ReplayOverlay::Draw(void) {
     if (gRaceInfo->event->type & 0x200) {
         fn_801B84C0(gRaceInfo->player);
     }
@@ -1268,7 +1268,7 @@ inline void ReplayOverlay::Update(void) {
 
 inline const char* ArenaOverlay::GetName(void) { return "ArenaOverlay"; }
 
-inline void KioskDeadDriverOverlay::Draw(void) {}
+inline void KioskDeadDriverOverlay::ChooseCamera(void) {}
 
 inline const char* KioskDeadDriverOverlay::GetName(void) { return "KioskDeadDriverOverlay"; }
 
@@ -1279,11 +1279,11 @@ inline void ArenaPreRaceOverlay::Reset(void) {
     unk5 = 0;
 }
 
-inline void ArenaPreRaceOverlay::Draw(void) { SetRacingCamera(0xB, -1); }
+inline void ArenaPreRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
 
 inline int ArenaPreRaceOverlay::IsDone(void) { return unk4; }
 
-inline void ArenaPreRaceOverlay::Update(void) {
+inline void ArenaPreRaceOverlay::Draw(void) {
     if (!fn_801B8848()) {
         unk5 = 1;
     }
@@ -1302,9 +1302,9 @@ inline void ArenaPostRaceOverlay::Reset(void) { unk4 = 0; }
 
 inline int ArenaPostRaceOverlay::IsDone(void) { return unk4; }
 
-inline void ArenaPostRaceOverlay::Draw(void) { SetRacingCamera(0xB, -1); }
+inline void ArenaPostRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
 
-inline void ArenaPostRaceOverlay::Update(void) {
+inline void ArenaPostRaceOverlay::Draw(void) {
     if (!fn_801B880C()) {
         unk4 = 1;
     }

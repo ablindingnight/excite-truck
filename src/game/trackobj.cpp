@@ -843,7 +843,7 @@ int ParseObstacleData(ObstacleDesc* d, ValueNode* vn) {
         d->size = sizeof(ObstacleDesc);
         d->flags = 0;
         if (vn->Has("collide_ground")) {
-            if (vn->GetIntValue2("collide_ground")) {
+            if (vn->GetBoolValue("collide_ground")) {
                 d->flags |= 4;
             } else {
                 d->flags |= 8;

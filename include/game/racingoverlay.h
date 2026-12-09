@@ -14,8 +14,8 @@ public:
     virtual ~RacingOverlay(void);
     virtual void Enter(void);
     virtual void Reset(void);
+    virtual void ChooseCamera(void);
     virtual void Draw(void);
-    virtual void Update(void);
     virtual int HandleKey(int player, u32 type, int key) { return 0; }
     virtual const char* GetName(void) { return "RacingOverlay"; }
 

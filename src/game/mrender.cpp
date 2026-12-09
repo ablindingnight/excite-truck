@@ -1,7 +1,7 @@
 // Render state ("mr", 0x802C82C0-0x802CA0A4): the display mode (normal, widescreen, letterbox), the
 // viewport and its save/restore object, the camera matrix and its 2D/3D projection setups, the field
 // of view with its derived frustum factors, sphere/point visibility tests, fog and clear colours,
-// fullscreen and screen-rectangle fills, the "mrDrawList" pooled flare objects and the light
+// fullscreen and screen-rectangle fills, the "mrDrawList" pooled draw lists and the light
 // direction. Names are guesses apart from the messages.
 #include "game/common.h"
 #include "game/rvec.h"
@@ -58,7 +58,7 @@ void SetCullMode(int a);
 void* CreateGenericDrawList(int a);
 void DeleteGenericDrawList(void* p);
 void AddTriangleStrip(void* p, f32 x, f32 y, f32 z, int a, f32 s, f32 t, int b);
-void fn_801E7894(void* p);
+void DrawGenericDrawList(void* p);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -72,14 +72,14 @@ extern s32 gScreenHeight;  // screen height
 #include "game/viewport.h"
 
 
-// A pooled flare.
-struct Flare {
+// A pooled triangle strip that is drawn only when its bounding sphere is on screen.
+struct DrawListWrapper {
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
-    Flare(int id);
-    ~Flare(void);
-    void Draw(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t);
-    void Done(void);
+    DrawListWrapper(int id);
+    ~DrawListWrapper(void);
+    void Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t);
+    void Draw(void);
 
     void* fx;    // offset 0x0
     VecP pos;    // offset 0x4
@@ -124,7 +124,7 @@ u8 lbl_8055FC8E;
 u8 lbl_8055FC8F;  // fullscreen fill open
 s32 gDisplayType;  // display type
 u8 lbl_8055FC94;   // warned
-s32 gDrawListWrapperPoolUsers;  // flares alive
+s32 gDrawListWrapperPoolUsers;  // draw lists alive
 Pool* gDrawListWrapperPool;
 u32 gRenderClearColor = 0xFF7F7F7F;  // clear colour
 f32 gRenderLightScale = 1.0f;        // light
@@ -751,7 +751,7 @@ void CopyScreenTexture(void) {
 
 }  // extern "C"
 
-void* Flare::operator new(size_t size, const char* tag) {
+void* DrawListWrapper::operator new(size_t size, const char* tag) {
     if (gDrawListWrapperPoolUsers == 0) {
         gDrawListWrapperPool = new ("DrawListWrapper::pool") Pool("DrawListWrapper::pool", 0x10, 0x18);
     }
@@ -762,7 +762,7 @@ void* Flare::operator new(size_t size, const char* tag) {
     return p;
 }
 
-void Flare::operator delete(void* p) {
+void DrawListWrapper::operator delete(void* p) {
     gDrawListWrapperPool->Free(p);
     if (--gDrawListWrapperPoolUsers == 0) {
         delete gDrawListWrapperPool;
@@ -770,7 +770,7 @@ void Flare::operator delete(void* p) {
     }
 }
 
-Flare::Flare(int id) {
+DrawListWrapper::DrawListWrapper(int id) {
     fx = CreateGenericDrawList(id);
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -779,9 +779,9 @@ Flare::Flare(int id) {
     count = 0;
 }
 
-Flare::~Flare(void) { DeleteGenericDrawList(fx); }
+DrawListWrapper::~DrawListWrapper(void) { DeleteGenericDrawList(fx); }
 
-void Flare::Draw(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
+void DrawListWrapper::Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
     if (count == 0) {
         pos.x = x;
         pos.y = y;
@@ -810,21 +810,21 @@ void Flare::Draw(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
     count++;
 }
 
-void Flare::Done(void) {
+void DrawListWrapper::Draw(void) {
     if (IsSphereOnScreen(&pos, radius)) {
-        fn_801E7894(fx);
+        DrawGenericDrawList(fx);
     }
 }
 
 extern "C" {
 
-Flare* CreateRenderFlare(int id) { return new ("mrDrawList") Flare(id); }
+DrawListWrapper* CreateMrDrawList(int id) { return new ("mrDrawList") DrawListWrapper(id); }
 
-void DeleteFlare(Flare* f) { delete f; }
+void DeleteMrDrawList(DrawListWrapper* f) { delete f; }
 
-void fn_802CA09C(Flare* f, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) { f->Draw(a, b, x, y, z, s, t); }
+void AddMrDrawListVertex(DrawListWrapper* f, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) { f->Add(a, b, x, y, z, s, t); }
 
-void fn_802CA0A0(Flare* f) { f->Done(); }
+void DrawMrDrawList(DrawListWrapper* f) { f->Draw(); }
 
 }  // extern "C"
 

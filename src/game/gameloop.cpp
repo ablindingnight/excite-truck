@@ -522,7 +522,7 @@ void DrawRaceFrame(void) {
 
 int ValueNode::GetBool(const char* key, int def) {
     if (Has(key)) {
-        return GetIntValue2(key);
+        return GetBoolValue(key);
     }
     return def;
 }

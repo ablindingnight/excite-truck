@@ -17,7 +17,7 @@ public:
     void PauseAnim(int i);
     void Resume(int i);
     void StopAll(void);
-    void Rewind(void);
+    void SkipToEnd(void);
     void Update(void);
     void Draw(ArtXform* xf);  // the art transform (or 0)
     void FreeAnims(void);     // releases every entry's animation (inline in artanim.cpp)

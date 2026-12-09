@@ -22,7 +22,7 @@ public:
     virtual const char* Name(void) = 0;
     virtual MixerCaps* Caps(void) = 0;
     virtual int vf14(void);
-    virtual int Usable(void) = 0;
+    virtual int Begin(void) = 0;
     virtual Sound* CreateSound(const char* name, int mode, int unscaled) = 0;
     virtual void SetListeners(void* listeners) = 0;
     virtual void End(void) = 0;

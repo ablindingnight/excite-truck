@@ -86,7 +86,7 @@ void InitializeWeatherSettings(void) {
         } else if (!strcasecmp(p, "snow")) {
             gWeatherSettings.precip = 2;
         }
-        gLightningEnabled = w->Has("lightning") ? w->GetIntValue2("lightning") : gWeatherSettings.precip == 1;
+        gLightningEnabled = w->Has("lightning") ? w->GetBoolValue("lightning") : gWeatherSettings.precip == 1;
         gWeatherSettings.night = w->GetBool("is_night", 0);
         if (fog) {
             const ValVec3& c = fog->GetVec3("color");

@@ -261,7 +261,7 @@ public:
     virtual void vf70(void) = 0;
     virtual void Buttons(void) = 0;
     virtual void SetRumble(int a) = 0;
-    virtual void Stop(void) = 0;
+    virtual void PushTiltHistory(void) = 0;
     virtual ~RecorderIface(void) = 0;  // pure: the dead copy's last slot is null, so no weak dtor stays referenced
 };
 
@@ -520,7 +520,7 @@ struct Recorder : public RecorderIface {
     virtual void vf70(void);
     virtual void Buttons(void);
     virtual void SetRumble(int a);
-    virtual void Stop(void);
+    virtual void PushTiltHistory(void);
     virtual ~Recorder(void);
 
     Recorder(s32 n) {
@@ -847,7 +847,7 @@ f32 Recorder::Brake(void) {
 int Recorder::vf38(void) {
     return PF(buf)->b3 != 0; }
 
-void Recorder::Stop(void) {
+void Recorder::PushTiltHistory(void) {
     ((VPx*)src)->v7C(); }
 
 void Recorder::Buttons(void) {
@@ -926,7 +926,7 @@ void HybridDriver::vf44(void) {
     }
 }
 
-// Makes `next` the active view (offset 0x10): the old one leaves, the new one enters.
+// Makes `next` the active driver (offset 0x10): the old one stops, the new one connects.
 void SwitchActiveDriver(HybridDriver* p, IDriver* next) {
     IDriver* cur = p->active;
     if (next != cur) {
@@ -1491,13 +1491,13 @@ void PlayerDriver::vf48(void) {
             if (r) {
                 RumbleMsg msg = {0};
                 msg.kind = input->Busy();
-                if (!body->src->State()->hold) {
+                if (!body->src->State()->impaired) {
                     r->Play(body, &msg);
                 }
             }
         }
     }
-    if (body->src->State()->hold) {
+    if (body->src->State()->impaired) {
         SetCarBrake(body, 1.0f);
         SetCarThrottle(body, 0.0f);
         SetCarSteering(body, 0.0f);

@@ -1087,7 +1087,7 @@ void AiDriverSleep(AIDriver* d);
 
 void UpdateAiDisabledState(AIDriver* d) {
     DState* s = d->now.state;
-    u8 w = s->hold;
+    u8 w = s->impaired;
     d->held = w;
     if (w) {
         if (d->times.held < 0.0f) {

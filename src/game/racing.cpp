@@ -59,7 +59,7 @@ int fn_801E89C8(int player);
 int IsEscapeMenuActive(void);
 extern "C" {
 }  // extern "C"
-void UpdateOverheatOverlay(int);
+void DrawOverheatOverlay(int);
 extern "C" {
 int AreRivalsEnabled(void);
 void AddDashboardTextRow(const char* text, int a, int b, int c, int flags, f32 scale);
@@ -348,7 +348,7 @@ RacingOverlay::~RacingOverlay(void) {
     arrowsArt = 0;
 }
 
-void RacingOverlay::Draw(void) {
+void RacingOverlay::ChooseCamera(void) {
     if (unk8) {
         if (gRaceInfo->time - gRaceInfo->info->start < lbl_80562068 - 0.25f) {
             SetRacingCamera(0x17, -1);
@@ -499,7 +499,7 @@ void RacingOverlay::UpdateLapInfo(void) {
     }
 }
 
-void RacingOverlay::Update(void) {
+void RacingOverlay::Draw(void) {
     int i;
     if (!gRaceInfo->flags) {
         return;
@@ -530,7 +530,7 @@ void RacingOverlay::Update(void) {
             }
             if (gRaceInfo->event->type & 0x80000) {
                 DrawHeat();
-                UpdateOverheatOverlay(gRaceInfo->view);
+                DrawOverheatOverlay(gRaceInfo->view);
             }
         }
     }

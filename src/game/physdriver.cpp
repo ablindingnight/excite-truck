@@ -89,7 +89,7 @@ public:
     virtual s32 vf70(void) = 0;          // 0x70
     virtual void Buttons(void);          // 0x74
     virtual void SetRumble(u8 on);       // 0x78
-    virtual void Stop(void);             // 0x7C
+    virtual void PushTiltHistory(void);  // 0x7C
     virtual ~DriverInterface(void) {}    // 0x80
 };
 
@@ -127,7 +127,7 @@ public:
     virtual s32 vf70(void);
     virtual void Buttons(void);
     virtual void SetRumble(u8 on);
-    virtual void Stop(void);
+    virtual void PushTiltHistory(void);
     virtual ~PhysDriver(void);
     s32 car;        // offset 0x4
     s32 ch;         // offset 0x8
@@ -867,7 +867,7 @@ void DriverInterface::Buttons(void) {}
 
 void DriverInterface::SetRumble(u8 on) {}
 
-void DriverInterface::Stop(void) {}
+void DriverInterface::PushTiltHistory(void) {}
 
 s32 PhysDriver::vf70(void) { return f34C; }
 
@@ -958,7 +958,7 @@ void PhysDriver::SetRumble(u8 on) {
     }
 }
 
-void PhysDriver::Stop(void) {
+void PhysDriver::PushTiltHistory(void) {
     if (ch >= 0 && GetCameraMode(car) != 0x11) {
         PushRemoteTiltHistory(ch);
     }

@@ -791,7 +791,7 @@ public:
 
 // Still in the race: not finished (state 3) and not knocked out.
 static inline bool StillRacing(DState* s) {
-    return s->mode != 3 && !s->hold;
+    return s->mode != 3 && !s->impaired;
 }
 
 
@@ -934,7 +934,7 @@ public:
     void Update(PickupList* stars, PuddleList* puddles);
     void DrawHud(ILayout* l, int view) const;
     void DrawResults(ILayout* l, int view);
-    void StopBonus(void);
+    void DrawOutOfTime(void);
     int Results(FinishAnimation* a);
     void SetResultsView(FinishAnimation* a);
     void DrawWinner(ILayout* l) const;
@@ -1270,7 +1270,7 @@ int RoundToNearestInt(f32 x);
 void ScaleArtElemAroundCenter(ArtElem* e, f32 s);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
 }  // extern "C"
-void UpdateScoreOverlays(int id, int score);
+void DrawScoreOverlays(int id, int score);
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 }
@@ -1908,7 +1908,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
 
 extern "C" {
 }  // extern "C"
-void UpdateOutOfTimeOverlay(void);
+void DrawOutOfTimeOverlay(void);
 extern "C" {
 f32 GetWorldTime(void);
 }
@@ -1927,7 +1927,7 @@ int GetPassingGrade(void);   // places that get a high score entry
 int GetTotalLaps(void);
 void DrawBoostGauge(int view);
 }  // extern "C"
-void UpdateLapTitleOverlay(int);
+void DrawLapTitleOverlay(int);
 extern "C" {
 int GetViewCount(void);
 int IsTutorialTaskActive(void);
@@ -2045,7 +2045,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
         }
     }
     if (!IsTutorialTaskActive()) {
-        UpdateScoreOverlays(id, pts);
+        DrawScoreOverlays(id, pts);
     }
     {
         f32 lapLen = GetCenterLineLength();
@@ -2149,24 +2149,24 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
             FormatTimeDisplay(&e, elapsed);
         }
     }
-    UpdateLapTitleOverlay(id);
+    DrawLapTitleOverlay(id);
 }
 
 void BetaCar::DrawResults(ILayout* l, int view) {
     s32 pts = Round(shown);
     DrawStunts(this, l, view);
     if (master->vf20(id)) {
-        UpdateScoreOverlays(id, pts);
+        DrawScoreOverlays(id, pts);
     } else {
-        UpdateScoreOverlays(id, result.total);
+        DrawScoreOverlays(id, result.total);
     }
 }
 #pragma inline_depth(smart)
 
 
-void BetaCar::StopBonus(void) {
+void BetaCar::DrawOutOfTime(void) {
     if (result.dnf) {
-        UpdateOutOfTimeOverlay();
+        DrawOutOfTimeOverlay();
     }
 }
 
@@ -3719,7 +3719,7 @@ inline Palette* Pickup::GetPalette(void) { return &((Palette*)colors)[kind + whi
 extern "C" {
 void fn_801CB7BC(int a);
 }  // extern "C"
-void UpdateContinueOverlay(void);
+void DrawContinueOverlay(void);
 extern "C" {
 }
 
@@ -3772,7 +3772,7 @@ inline int BetaMaster::vf5C(int view) const {
             c->SetResultsView(&self->anims[view]);
         }
     } else {
-        mine->StopBonus();
+        mine->DrawOutOfTime();
     }
     if (vf68() && n > 1) {
         int any = 0;
@@ -3787,7 +3787,7 @@ inline int BetaMaster::vf5C(int view) const {
         }
     }
     if (vf68() && view == 0) {
-        UpdateContinueOverlay();
+        DrawContinueOverlay();
     }
     return !AllDone(n);
 }
@@ -3868,7 +3868,7 @@ inline int BetaMaster::vf3C(int view) {
         f32 k = LerpRange(in0, full0, 0.0f, 1.0f, t);
         TextElem* body = Overlay()->Find("star_body_0");
         TextElem* denom = Overlay()->Find("score_denominator");
-        UpdateScoreOverlays(GetViewCar(view), 0);
+        DrawScoreOverlays(GetViewCar(view), 0);
         if (h0 && h1 && body && denom) {
             char buf[0x14];
             Blend(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k), Overlay());
@@ -3968,7 +3968,7 @@ inline void* BetaMaster::vfE8(void) {
     if (p) {
         return p;
     }
-    return (void*)GameMode::Reset();
+    return (void*)GameMode::CreateSubTaskMgr();
 }
 
 inline int BetaMaster::vfDC(void) { return 1; }

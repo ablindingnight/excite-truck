@@ -42,7 +42,7 @@ public:
     virtual int vf10(void) = 0;
     virtual int vf14(void);
     virtual void Play(void) = 0;
-    virtual void Start(void) = 0;
+    virtual void PlayLooped(void) = 0;
     virtual void Stop(void) = 0;
     virtual int State(void) = 0;
     virtual void Pause(void) = 0;

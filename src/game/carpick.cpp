@@ -20,10 +20,10 @@ ModuleTag lbl_8055F3C8;
 MenuItem lbl_80498EE8;
 u32 lbl_8055F3D0 = ARGB(0x7F, 0, 0, 0);
 
-// A cup of a car choice.
-class CupChoice {
+// An event of a cup.
+class EventChoice {
 public:
-    virtual ~CupChoice(void);  // 0x08 (pathclass Contest: slot 0 is __dt__7Contest)
+    virtual ~EventChoice(void);  // 0x08 (pathclass Contest: slot 0 is __dt__7Contest)
     virtual const char* Name(void);    // 0x0C
     virtual void v10(void);
     virtual void v14(void);
@@ -32,36 +32,36 @@ public:
     virtual long Event(void);          // 0x20
 };
 
-// A car choice in one of the pick lists.
-class CarChoice {
+// A cup in one of the career paths.
+class CupChoice {
 public:
-    virtual ~CarChoice(void);  // 0x08 (pathclass Bracket: slot 0 is __dt__7Bracket)
+    virtual ~CupChoice(void);  // 0x08 (pathclass Bracket: slot 0 is __dt__7Bracket)
     virtual const char* Name(void);  // 0x0C
     virtual void v10(void);
     virtual void v14(void);
-    virtual int CupCount(void);      // 0x18
-    virtual CupChoice* Cup(int i);   // 0x1C
+    virtual int EventCount(void);    // 0x18
+    virtual EventChoice* Get(int i);   // 0x1C
     virtual void v20(void);
     virtual int Unlocked(void);  // 0x24
     virtual void v28(void);
     virtual int Hidden(void);    // 0x2C
 };
 
-class CarChoiceList {
+class CupChoiceList {
 public:
-    virtual ~CarChoiceList(void);  // 0x08 (pathclass Path: slot 0 is __dt__4Path)
+    virtual ~CupChoiceList(void);  // 0x08 (pathclass Path: slot 0 is __dt__4Path)
     virtual int Count(void);            // 0x0C
-    virtual CarChoice* Get(int i);      // 0x10
+    virtual CupChoice* Get(int i);      // 0x10
 };
 
-// One car name in the grid header.
-struct CarNameSlot {
+// One cup name in the header.
+struct CupNameSlot {
     char name[0x20];  // offset 0x0
-    s32 state;        // offset 0x20 (6 = current car, 7 = other)
+    s32 state;        // offset 0x20 (6 = current cup, 7 = other)
 };
 
-// One cup of the current car: its best time over the three difficulties.
-struct CupRecordRow {
+// One event of the current cup: its best time over the three difficulties.
+struct EventRecordRow {
     char name[0x20];    // offset 0x0
     char course[0x20];  // offset 0x20
     char value[0x14];   // offset 0x40
@@ -78,7 +78,7 @@ struct IconTable {
     s32 count;      // offset 0x4
 };
 
-// "car_icon" widget beside each cup row: the car and colour its record was set with.
+// "car_icon" widget beside each event row: the car and colour its record was set with.
 // One car icon on the pick screen: a menu state (menu items "car_icon_N" point at it) that draws the chosen car's
 // icon in a frame. Its vtable is lbl_80345A30 (__vt__13CarIconWidget), followed in .data by the zero-filled space
 // of this unit's weak IMenuState copy.
@@ -103,12 +103,12 @@ public:
 };
 
 struct CarPickScreen {
-    CarChoiceList* all;       // offset 0x0
-    CarChoiceList* lists[3];  // offset 0x4
+    CupChoiceList* all;       // offset 0x0
+    CupChoiceList* lists[3];  // offset 0x4
     s32 cur;                  // offset 0x10
     struct CarIconTable* set;   // offset 0x14
-    CarNameSlot names[6];     // offset 0x18
-    CupRecordRow rows[6];     // offset 0xF0
+    CupNameSlot names[6];     // offset 0x18
+    EventRecordRow rows[6];   // offset 0xF0
     CarIconWidget* icons[6];  // offset 0x300
 };
 
@@ -117,7 +117,7 @@ CarPickScreen* gCarPickScreen;
 static inline int AnyShown(int i) {
     for (int j = 0; j < 3; j++) {
         if (i < gCarPickScreen->lists[j]->Count()) {
-            CarChoice* c = gCarPickScreen->lists[j]->Get(i);
+            CupChoice* c = gCarPickScreen->lists[j]->Get(i);
             if (c->Unlocked() || !c->Hidden()) {
                 return 1;
             }
@@ -194,16 +194,16 @@ static inline int FindIcon(IconTable* icons, const char* name) {
 int GetEveMode(void);
 void UnloadEves(void);
 void LoadModeEves(int mode);
-extern "C" CarChoiceList* GetCareerPath(int i);
+extern "C" CupChoiceList* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int SelectNextRecordsCup(int);
 extern "C" int SelectPreviousRecordsCup(int);
-extern "C" void HideUnavailableCarRows(void);
+extern "C" void HideUnavailableCups(void);
 extern "C" void FillTimeRecordRows(CarPickScreen* s);
 
 extern "C" {
 
-// The records screen ("times.lyt"): best cup and event times for each car, browsed with left/right.
+// The records screen ("times.lyt"): the best time of each event, one cup at a time, browsed with left/right.
 /* Helper name unproven */
 static inline void FillLists(CarPickScreen* s) {
     for (int i = 0; i < 3; i++) {
@@ -242,7 +242,7 @@ void RunTimeRecordsScreen(void) {
        register (`li r18,0`, from "#cup_name_5"'s arg1 through item 16) appears where a cut falls between a
        context temporary and its load. The NoCaption() default (captionctx.h, names unproven) gives that layout. */
     MenuItem items[] = {
-        MenuItem(HideUnavailableCarRows),
+        MenuItem(HideUnavailableCups),
         MenuItem("#cup_name_1", screen.names[0].name, NoCaption()),
         MenuItem("#cup_select_1", 2, &screen.names[0].state, 0, 0),
         MenuItem("#cup_name_2", screen.names[1].name, NoCaption()),
@@ -309,11 +309,11 @@ extern "C" {
 
 void UIShowGroup(s32 s);
 
-// The four functions below are written callee first (refill, poll, previous car, next car) and generated
-// deferred: the compiler then emits them in reverse order, which is where the target has them (next car,
-// previous car, poll, refill, the refill copy after the two handlers that expand it).
+// The four functions below are written callee first (refill, poll, previous cup, next cup) and generated
+// deferred: the compiler then emits them in reverse order, which is where the target has them (next cup,
+// previous cup, poll, refill, the refill copy after the two handlers that expand it).
 #pragma defer_codegen on
-// Refills the records screen for the current car: the car name header and, per cup, the best time over
+// Refills the records screen for the current cup: the cup name header and, per event, the best time over
 // the three difficulties with the car/colour it was set with.
 inline void FillTimeRecordRows(CarPickScreen* s) {
     memset(s->names, 0, sizeof(s->names));
@@ -332,14 +332,14 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
         s->icons[k]->visible = 0;
     }
     if (unlocked) {
-        CarChoice* car = s->all->Get(s->cur);
-        for (int k = 0; k < MinI(car->CupCount(), 6); k++) {
-            CupChoice* cup = car->Cup(k);
-            SafeStrCopy(s->rows[k].name, cup->Name(), 0x20);
-            SafeStrCopy(s->rows[k].course, cup->Course(), 0x20);
-            Statistic s0(IdentGetCurrentSlot(), 0x20507, cup->Event(), 0);
-            Statistic s1(IdentGetCurrentSlot(), 0x20507, cup->Event(), 1);
-            Statistic s2(IdentGetCurrentSlot(), 0x20507, cup->Event(), 2);
+        CupChoice* cup = s->all->Get(s->cur);
+        for (int k = 0; k < MinI(cup->EventCount(), 6); k++) {
+            EventChoice* event = cup->Get(k);
+            SafeStrCopy(s->rows[k].name, event->Name(), 0x20);
+            SafeStrCopy(s->rows[k].course, event->Course(), 0x20);
+            Statistic s0(IdentGetCurrentSlot(), 0x20507, event->Event(), 0);
+            Statistic s1(IdentGetCurrentSlot(), 0x20507, event->Event(), 1);
+            Statistic s2(IdentGetCurrentSlot(), 0x20507, event->Event(), 2);
             s->icons[k]->visible = 1;
             if (s0.IsBetterThan(&s1)) {
                 if (s0.IsBetterThan(&s2)) {
@@ -375,7 +375,7 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
     }
 }
 
-// Greys out the grid buttons of cars nobody can pick and highlights each column's selection.
+// Highlights each event row's best difficulty.
 static inline void ShowBestRows(CarPickScreen* s) {
     for (int k = 0; k < 5; k++) {
         for (int j = 0; j < 3; j++) {
@@ -388,7 +388,7 @@ static inline void ShowBestRows(CarPickScreen* s) {
     }
 }
 
-void HideUnavailableCarRows(void) {
+void HideUnavailableCups(void) {
     for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {
             UIHideGroup(i + 0x10);
@@ -401,7 +401,7 @@ void HideUnavailableCarRows(void) {
     ShowBestRows(s);
 }
 
-// Highlights each cup row's best difficulty.
+// Highlights each event row's best difficulty.
 static inline void HighlightBest(void) {
     CarPickScreen* t = gCarPickScreen;
     for (int k = 0; k < 5; k++) {
@@ -415,7 +415,7 @@ static inline void HighlightBest(void) {
     }
 }
 
-// "Previous car" on the records screen.
+// "Previous cup" on the records screen.
 int SelectPreviousRecordsCup(int) {
     if (gCarPickScreen->cur > 0) {
         gCarPickScreen->cur--;
@@ -425,7 +425,7 @@ int SelectPreviousRecordsCup(int) {
     return 0;
 }
 
-// "Next car" on the records screen: moves to the next car any list has unlocked.
+// "Next cup" on the records screen: moves to the next cup any list has unlocked.
 int SelectNextRecordsCup(int) {
     if (AnyUnlocked(gCarPickScreen->cur + 1)) {
         gCarPickScreen->cur++;

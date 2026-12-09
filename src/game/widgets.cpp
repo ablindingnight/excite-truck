@@ -2277,7 +2277,7 @@ AnimationPrefix::AnimationPrefix(const char* path,int w,int h){
 AnimationPrefix::~AnimationPrefix(void) {
  ReleaseImage(handle);
 }
-int AnimationPrefix::Playing(void) {
+int AnimationPrefix::PictureCount(void) {
 int result=GetImagePictureCount(handle);if(result)result=GetImagePictureCount(handle);return result;}
 void AnimationPrefix::Draw(int x, int y, int unused, unsigned int p_frame) {
     u32 frame = (u32)p_frame;

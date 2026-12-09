@@ -81,7 +81,7 @@ public:
     virtual s32 GetInt(const char* key, s32 def);                     // 0x20
     virtual f32 GetFloat(const char* key);                            // 0x24
     virtual f32 GetFloat(const char* key, f32 def) { return Has(key) ? GetFloat(key) : def; }  // 0x28
-    virtual s32 GetIntValue2(const char* key);                        // 0x2C (bool: "yes"/"true")
+    virtual s32 GetBoolValue(const char* key);                        // 0x2C (bool: "yes"/"true")
     virtual int GetBool(const char* key, int def);                    // 0x30
     virtual ValVec3 GetVec3(const char* key);                         // 0x34
     // GetVec3Or / GetPointOr take the default BY VALUE: every retail caller hands over a copy of it, never the

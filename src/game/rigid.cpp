@@ -255,7 +255,7 @@ void RigidBody::VelAt(RVec3* out, const RVec3* p) {
     out->z += vel.z;
 }
 
-void RigidBody::VelAt2(RVec3* out, const RVec3* p) {
+void RigidBody::AccelAt(RVec3* out, const RVec3* p) {
     RVec3 r;
     r.x = p->x - mtx.pos.x;
     r.y = p->y - mtx.pos.y;

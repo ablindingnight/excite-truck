@@ -187,7 +187,7 @@ public:
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual int Hit(int x, int y, int testX, int testY);
     virtual int Frames(void);
-    virtual int Playing(void);  /* Helper name unproven */
+    virtual int PictureCount(void);  /* Helper name unproven */
 
     void* handle;  // 0x4
     float width;     // 0x8

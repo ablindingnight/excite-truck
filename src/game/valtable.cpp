@@ -71,7 +71,7 @@ public:
     virtual const char* GetValue(const char* key);
     virtual s32 GetIntValue(const char* key) { return atoi(GetValue(key)); }
     virtual f32 GetFloat(const char* key) { return atof(GetValue(key)); }
-    virtual s32 GetIntValue2(const char* key) {
+    virtual s32 GetBoolValue(const char* key) {
         int r;
         const char* s = GetValue(key);
         r = 0;

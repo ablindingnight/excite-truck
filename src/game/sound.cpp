@@ -212,7 +212,7 @@ extern "C" void UpdateGameSound(GameSound* s, Listener* l, int n) {
         if (s->start && (!SoundMuted() || s->cls == 0)) {
             s->start = 0;
             if (s->loop) {
-                s->dev->Start();
+                s->dev->PlayLooped();
             } else {
                 s->dev->Play();
             }

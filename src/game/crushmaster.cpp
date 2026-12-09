@@ -942,7 +942,7 @@ f32 GetTextElemWidth(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
 s32 GetPassingGrade(void);
 }  // extern "C"
-void UpdateContinueOverlay(void);
+void DrawContinueOverlay(void);
 extern "C" {
 void DrawRadar(ILayout* l, s32 tex, int car, f32 size);  // radar
 void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
@@ -954,7 +954,7 @@ void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part)
 void fn_80130978(char* buf, int size, f32 v);
 f32 GetWorldTime(void);
 }  // extern "C"
-void UpdateScoreOverlays(int id, int score);
+void DrawScoreOverlays(int id, int score);
 extern "C" {
 int vsprintf(char* buf, const char* fmt, va_list args);
 }
@@ -1309,7 +1309,7 @@ inline void CrushMaster::vf4C(int view) const {
             UpdateTextElementFormat(layout.p, "player_wins_msg_0", "player_wins_msg", Ease(t174.Progress()), 0);
         }
     }
-    UpdateScoreOverlays(GetViewCar(view), gCrushTuningValues.pointsPerKill * (cars[car].fC + cars[car].f8));
+    DrawScoreOverlays(GetViewCar(view), gCrushTuningValues.pointsPerKill * (cars[car].fC + cars[car].f8));
 }
 
 static inline void UpdateTextElementFormat(ILayout* l, const char* from, const char* to, f32 t, const char* fmt, ...) {
@@ -1355,7 +1355,7 @@ inline int CrushMaster::vf5C(int p) const {
         }
     }
     if (vf68()) {
-        UpdateContinueOverlay();
+        DrawContinueOverlay();
     }
     return results.state != 4;
 }
@@ -1374,7 +1374,7 @@ inline int CrushMaster::vf8C(int p, int key) {
         if (results.state == 1 && !results.noBonus && results.start > 0.0f && now - results.start < 1.0f) {
             results.noBonus = 1;
             if (results.layout) {
-                results.layout->Rewind();
+                results.layout->SkipToEnd();
             }
             Stop(results.sBonus);
             Stop(results.sNoBonus);
@@ -1411,7 +1411,7 @@ inline int CrushMaster::vf3C(int view) {
             f32 k = LerpRange(in0, full0, 0.0f, 1.0f, t);
             TextElem* body = layout.p->Find("star_body_0");
             TextElem* denom = layout.p->Find("star_body_1");
-            UpdateScoreOverlays(GetViewCar(view), 0);
+            DrawScoreOverlays(GetViewCar(view), 0);
             if (h0 && h1 && body && denom) {
                 char buf[0x14];
                 Blend(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
@@ -1654,7 +1654,7 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
             if (grade >= 1) {
                 f32 now;
                 m->t184.Clear();
-                GetDeityCarByIndex(victim)->Hold(a);
+                GetDeityCarByIndex(victim)->Impair(a);
                 DetachAllWheels(victim);
                 now = gPhysicsTime;
                 m->cars[victim].active = 0;

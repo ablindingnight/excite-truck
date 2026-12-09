@@ -490,7 +490,7 @@ public:
     virtual s32 GetInt(const char* key, s32 def);
     virtual f32 GetFloat(const char* key);
     virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetIntValue2(const char* key);
+    virtual s32 GetBoolValue(const char* key);
     virtual int GetBool(const char* key, int def);
     virtual ValVec3 GetVec3(const char* key);
     virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);
@@ -2639,7 +2639,7 @@ void CarBody::vf20(void) {
     RVec3 f;
     CollVolume::vf20();
     if ((CbPart*)engineSound) {
-        ((CbPart*)engineSound)->Update(src->Held());
+        ((CbPart*)engineSound)->Update(src->IsImpaired());
     }
     if ((CbFx*)tireSound) {
         ((CbFx*)tireSound)->Update();
@@ -2713,7 +2713,7 @@ void CarBody::vf28(u8* buf) {
     }
     ((CarDrawState*)pose)->hint = this->hint[0];
     u16 flags = 0;
-    if (this->src->Held()) {
+    if (this->src->IsImpaired()) {
         flags |= 0x40;
     }
     if (!NearZero(this->f2690)) {
@@ -3159,9 +3159,9 @@ void ApplyCarSetup(CarBody* p) {
     if (p->f328) {
         CopyCarStateBlock(p->f328, &p->state);
         RestoreDamageState(p, &p->state);
-        if (p->state.x298 < 9 && p->src->Held()) {
+        if (p->state.x298 < 9 && p->src->IsImpaired()) {
             DebugPrint("car: unimpairing car %d", p->index);
-            p->src->Release();
+            p->src->ClearImpaired();
             RestoreCarDamage(p);
         }
     }

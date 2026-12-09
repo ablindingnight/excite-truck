@@ -848,7 +848,7 @@ void ArtAnimManager::StopAll(void) {
     }
 }
 
-void ArtAnimManager::Rewind(void) {
+void ArtAnimManager::SkipToEnd(void) {
     for (int i = 0; i < list->count; i++) {
         if (list->items[i].active) {
             list->items[i].t0 = t - list->items[i].anim->length;

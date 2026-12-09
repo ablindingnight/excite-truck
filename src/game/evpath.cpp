@@ -622,7 +622,7 @@ int ConfirmCup(int) {
 
 extern "C" {
 
-// When the current event is done, picks the first not-yet-done event as the next unlock.
+// From a gated cup (one that needs a minimum difficulty), goes back to the ungated cup selected last, or the first.
 int SelectUngatedCup(int) {
     EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
     if (cur && cur->Cup() && cur->cup->Gated()) {
@@ -659,7 +659,7 @@ int SelectUngatedCup(int) {
 extern "C" {
 void SuppressKeySound(void);
 
-// While the current event is not done, picks the first done event as the one to show.
+// From an ungated cup, goes to the gated cup selected last, or the first.
 int SelectGatedCup(int) {
     EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
     if (cur && cur->Cup() && !cur->cup->Gated()) {
@@ -680,7 +680,7 @@ int SelectGatedCup(int) {
     return 0;
 }
 
-// Next event in the same state (done/not done) as the current one.
+// Next cup in the same state (gated or not) as the current one.
 int SelectNextCupOfSameState(int) {
     if (gSelectedCupBar) {
         int i = BarIndex(gSelectedCupBar);
@@ -1230,7 +1230,7 @@ int CheckContestEvent(int) {
 
 extern "C" {
 
-// Selects the next event that has an unlock condition and shows its title, description and best time.
+// Selects the next bar that holds an event and shows its title, description and best time.
 int SelectNextEventBar(int) {
     int cur = gEventBars.Find((u8*)gSelectedEventBar);
     if (cur >= 0) {
@@ -1247,7 +1247,7 @@ int SelectNextEventBar(int) {
     return 0;
 }
 
-// Selects the previous event that has an unlock condition and shows its title, description and best time.
+// Selects the previous bar that holds an event and shows its title, description and best time.
 int SelectPreviousEventBar(int) {
     int cur = gEventBars.Find((u8*)gSelectedEventBar);
     if (cur >= 0) {

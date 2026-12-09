@@ -65,7 +65,7 @@ public:
     virtual s32 GetInt(const char* key, s32 def);
     virtual f32 GetFloat(const char* key);
     virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetIntValue2(const char* key);
+    virtual s32 GetBoolValue(const char* key);
     virtual int GetBool(const char* key, int def);
     virtual ValVec3 GetVec3(const char* key);
     virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);

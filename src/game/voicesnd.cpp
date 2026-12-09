@@ -87,7 +87,7 @@ public:
         caps->hasPan = 0x20;
         return caps;
     }
-    virtual int Usable(void);
+    virtual int Begin(void);
     virtual Sound* CreateSound(const char* name, int mode, int unscaled);
     virtual void SetListeners(void* listeners);
     virtual void End(void);
@@ -122,11 +122,11 @@ public:
     virtual int vf10(void);
     virtual void vf0C(void) { delete this; }
     virtual void Play(void) {
-        paused = 0;
+        looped = 0;
         Begin();
     }
-    virtual void Start(void) {
-        paused = 1;
+    virtual void PlayLooped(void) {
+        looped = 1;
         Begin();
     }
     virtual int vf14(const char* name) {
@@ -147,18 +147,18 @@ public:
     int Playing(void) const { return state == 1; }
     virtual int State(void);
     virtual void Pause(void) {
-        if (muted == 0 && state != 3) {
-            muted = 1;
+        if (paused == 0 && state != 3) {
+            paused = 1;
             lbl_8055EDFC++;
             Release();
             if (handle0 != 0) SetSpuVoiceVolume(handle0, 0.0f);
             if (handle1 != 0) SetSpuVoiceVolume(handle1, 0.0f);
         }
     }
-    // Unmutes a voice; a playing voice that lost its handles is reopened and restarted.
+    // Resumes a voice; a playing voice that lost its handles is reopened and restarted.
     virtual void Resume(void) {
-        if (muted) {
-            muted = 0;
+        if (paused) {
+            paused = 0;
             if (state == 1 && handle0 == 0) {
                 Open();
                 if (handle0 != 0) {
@@ -224,7 +224,7 @@ public:
         f32 side;
 
         v = volume * sample->volume;
-        if (muted) {
+        if (paused) {
             gain = 0.0f;
         } else {
             gain = lbl_8055B598 * (unscaled ? v : v * gEffectsVolume);
@@ -253,7 +253,7 @@ public:
                 SpuSetVoiceRemotes(handle, param38);
             }
         }
-        if (paused) {
+        if (looped) {
             PlaySpuVoiceLooped(handle0);
             if (handle1 != 0) PlaySpuVoiceLooped(handle1);
         } else {
@@ -262,7 +262,7 @@ public:
         }
     }
 
-    // Opens the voice and starts it (playing or paused).
+    // Opens the voice and starts it (once or looped).
     /* Helper name unproven */
     void Begin(void) {
         Open();
@@ -289,8 +289,8 @@ public:
     f32 param34;          // offset 0x34
     s32 param38;          // offset 0x38
     u8 unscaled;          // offset 0x3C: volume not scaled by the effects volume
-    u8 paused;            // offset 0x3D
-    u8 muted;             // offset 0x3E
+    u8 looped;            // offset 0x3D
+    u8 paused;            // offset 0x3E
     s32 slot;             // offset 0x40
     s32 frames;           // offset 0x44
     f32 length;           // offset 0x48
@@ -357,7 +357,7 @@ VoiceSoundMixer::VoiceSoundMixer(void) {
     voices = 0;
 }
 
-int VoiceSoundMixer::Usable(void) {
+int VoiceSoundMixer::Begin(void) {
     lbl_8055B598 = OptNoSound() ? 0.0f : 1.0f;
     gVoiceSoundMixer = this;
     voices = new ("snd_table") VoiceSound*[0x200];
@@ -391,11 +391,11 @@ void VoiceSoundMixer::vf28(void) {
 void VoiceSound::Stop(void) {
     Release();
     state = 3;
-    muted = 0;
+    paused = 0;
 }
 
 int VoiceSound::State(void) {
-    if (Playing() && muted != 0) return 2;
+    if (Playing() && paused != 0) return 2;
     return state;
 }
 
@@ -458,7 +458,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
             handle = p->handle0;
             if (handle) {
                 v = p->volume * p->sample->volume;
-                if (p->muted) {
+                if (p->paused) {
                     volume = 0.0f;
                 } else {
                     volume = lbl_8055B598 * (p->unscaled ? v : v * gEffectsVolume);
@@ -492,8 +492,8 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
             }
             if (p->state == 1) {
                 p->frames++;
-                if (!p->muted && !((f32)__fabs(p->pitch) <= __float_epsilon[0])) p->elapsed += gVoiceDeltaTime;
-                if (!p->paused && p->elapsed > p->maxTime) p->Stop();
+                if (!p->paused && !((f32)__fabs(p->pitch) <= __float_epsilon[0])) p->elapsed += gVoiceDeltaTime;
+                if (!p->looped && p->elapsed > p->maxTime) p->Stop();
             } else {
                 p->elapsed = 0;
             }
@@ -516,8 +516,8 @@ inline VoiceSound::VoiceSound(const char* name, int slot, u8 unscaled) {
     handle0 = 0;
     stream1 = 0;
     stream0 = 0;
+    looped = 0;
     paused = 0;
-    muted = 0;
     this->unscaled = unscaled;
     stream0 = GetSpuSample(name);
     if (stream0 == 0) {

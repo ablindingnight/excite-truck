@@ -102,7 +102,7 @@ extern "C" {
 void UpdateDashHelper(void);
 int IsTutorialTaskActive(void);
 }  // extern "C"
-void UpdateScoreOverlays(int, int);
+void DrawScoreOverlays(int, int);
 extern "C" {
 int GetViewCar(int view);
 const char* GetLocalizedString(const char* key);
@@ -136,7 +136,7 @@ void ResetTevAlpha(void);
 void UpdateRingSet(void);
 int HasGreenFlagStarted(void);
 }  // extern "C"
-void UpdateContinueOverlay(void);
+void DrawContinueOverlay(void);
 extern "C" {
 void TeleportCarToTrack(int car);
 }
@@ -1527,7 +1527,7 @@ inline int RingChalMaster::vf3C(int view) {
             f32 k = LerpRange(in0, full0, 0.0f, 1.0f, t);
             TextElem* body = layout->Find("star_body_0");
             TextElem* denom = layout->Find("star_body_1");
-            UpdateScoreOverlays(GetViewCar(view), 0);
+            DrawScoreOverlays(GetViewCar(view), 0);
             if (h0 && h1 && body && denom) {
                 char buf[0x14];
                 DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
@@ -1678,7 +1678,7 @@ inline int RingChalMaster::vf5C(int p) const {
         }
     }
     if (vf68()) {
-        UpdateContinueOverlay();
+        DrawContinueOverlay();
     }
     return results.state != 4;
 }
@@ -1695,7 +1695,7 @@ inline int RingChalMaster::vf8C(int p, int key) {
         if (results.state == 1 && !results.noBonus && results.start > 0.0f && now - results.start < 1.0f) {
             results.noBonus = 1;
             if (results.layout) {
-                results.layout->Rewind();
+                results.layout->SkipToEnd();
             }
             Stop(results.sBonus);
             Stop(results.sNoBonus);
@@ -2176,7 +2176,7 @@ inline void RingChalMaster::vf4C(int view) const {
     {
         PlayerData* p = players.data[GetViewCar(view)];
         if (p) {
-            UpdateScoreOverlays(p->index, p->score);
+            DrawScoreOverlays(p->index, p->score);
         }
     }
     DrawRings();

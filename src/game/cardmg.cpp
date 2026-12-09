@@ -305,7 +305,7 @@ void UpdateHingedParts(CarBody* p) {
             EVec v1;
             p->VelAt((RVec3*)&v1, (RVec3*)&h);
             EVec v2;
-            p->VelAt2((RVec3*)&v2, (RVec3*)&at);
+            p->AccelAt((RVec3*)&v2, (RVec3*)&at);
             EVec arm;
             arm.x = h.x - at.x;
             arm.y = h.y - at.y;
@@ -1045,13 +1045,13 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                 }
             }
         } else if (st >= 9) {
-            if (!((CarBody*)p)->src->Held()) {
+            if (!((CarBody*)p)->src->IsImpaired()) {
                 DebugPrint("car %d: re-impairing?", ((CarBody*)p)->index);
                 hit = 1;
             }
         }
         if (hit) {
-            ((CarBody*)p)->src->Hold(other);
+            ((CarBody*)p)->src->Impair(other);
         }
     }
     ((CarBody*)p)->f269C = 0.0f;
@@ -1266,6 +1266,6 @@ public:
 };
 CarDamageModuleTag lbl_8055E500;
 
-// The race-start lead time (seconds). Defined here, read by racing (RacingOverlay::Draw): retail keeps it as the last
-// entry of this unit's .sdata2 and racing loads it from here. Name unproven.
+// The race-start lead time (seconds). Defined here, read by racing (RacingOverlay::ChooseCamera): retail keeps it as the
+// last entry of this unit's .sdata2 and racing loads it from here. Name unproven.
 extern const f32 lbl_80562068 = 3.0f;
