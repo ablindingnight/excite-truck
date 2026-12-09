@@ -2091,7 +2091,6 @@ extern "C" {
 // air-control forces, read the solved pose and velocities back, rebuild the four wheels' contact state, and work
 // out the throttle/brake/steer limits (water, offroad, airborne, boost) before the drive model update.
 
-static inline void CbSet3Y(f32* d, const f32& o, f32 x, f32 y, f32 z) { d[0] = x; d[2] = z; d[1] = y - o; } // name unproven
 // Name unproven.
 static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
     return Mul(0.55181247f * (-forward * mass), amount);
@@ -2374,7 +2373,8 @@ void StepCarBodies(void) {
             CbSet3(w->contact, c->pts[j].x, c->pts[j].y, c->pts[j].z);
             f32 nrm[3];
             CbSet3(nrm, c->pts[9 + j].x, c->pts[9 + j].y, c->pts[9 + j].z);
-            CbSet3Y(w->local, w6[j], x->pts[j].x, x->pts[j].y, x->pts[j].z);
+            CbSet3(w->local, x->pts[j].x, x->pts[j].y, x->pts[j].z);
+            w->local[1] -= w6[j];
             u32 fl;
             f32 up = PSVECDotProduct((const Vec*)nrm, (const Vec*)&car->mtx.rot.z);
             // The pair is built in a stack object, then copied: retail forwards both stored values (frsp) into the
