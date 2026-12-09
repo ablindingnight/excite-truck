@@ -19,7 +19,6 @@
 void* operator new(size_t size, const char* tag);
 
 
-
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
@@ -55,7 +54,6 @@ const char* GetGradeDisplayName(int grade);
 extern s32 gPhysicsFrame;  // frame counter
 extern f32 gPhysicsTime;  // current time
 extern f32 __float_epsilon[];
-
 
 
 // Interval timer on the race clock; its inline methods are shared with zone and crushmaster.
@@ -162,8 +160,6 @@ static inline ILayout* GetResLayout(void) {
 static inline TextElem* FindResItem(const char* name) {
     return GetResLayout()->Find(name);
 }
-
-
 
 
 f32 Pulse(int period) {
@@ -304,8 +300,6 @@ inline void ScoreOverlay::Draw(int player, int score) {
 
 inline OverheatOverlay::~OverheatOverlay(void) {}
 
-#pragma push
-#pragma opt_propagation off
 inline void OverheatOverlay::Draw(int player, int unused) {
     RaceCarRec* truck = GetRaceCarRec(player);
     TextElem* a;
@@ -337,12 +331,11 @@ inline void OverheatOverlay::Draw(int player, int unused) {
                 InterpolateTextElement(&item, a, b, LerpRange(1.0f, 1.4f, 0.0f, 1.0f, gPhysicsTime - s->start));
                 item.color = LerpPackedColor(a->color, b->color, PulseFast());
                 item.color &= 0xFFFFFFu;
-                item.color |= static_cast<u32>(alpha) << 24;
-                u32 glowAlpha = alpha;
-                glowAlpha <<= 24;
+                u32 aBits = (u32)alpha << 24;
+                item.color |= aBits;
                 u32 glowColor = LerpPackedColor(b->color, a->color, PulseFast());
                 glowColor &= 0xFFFFFFu;
-                SetOutlineColor(glowColor | glowAlpha);
+                SetOutlineColor(glowColor | aBits);
                 DrawTextElementf(&item, "%s", GetLocalizedString("RaceOverlay:OVERHEAT"));
                 SetDefaultOutlineColor();
             }
@@ -356,7 +349,6 @@ inline void OverheatOverlay::Draw(int player, int unused) {
         }
     }
 }
-#pragma pop
 
 inline void OverheatOverlay::Reset(void) {
     for (int i = 0; i < sizeof(state) / sizeof(state[0]); i++) {
