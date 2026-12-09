@@ -4,6 +4,7 @@
 // a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/units.h"
@@ -446,10 +447,9 @@ int FindOpenBinLeft(ObstBin* bins, int i, f32 range) {
 }
 
 // The car's frame pushed 3.1 forward.
-template <class O, class A, class D> static inline void AddScaledK(O* o, const A* a, const D* d, f32 s) { o->x = a->x + d->x * s; o->y = a->y + d->y * s; o->z = a->z + d->z * s; }  /* Helper name unproven */
 void CopyFrameAhead(Frame* f, const Frame* m) {
     *f = *m;
-    AddScaledK(&f->origin, &f->origin, &f->basis[2], 3.1f);
+    TAddS(&f->origin, &f->origin, &f->basis[2], 3.1f);
 }
 
 }  // extern "C"
