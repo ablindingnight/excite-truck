@@ -370,21 +370,6 @@ static inline void MtxToQuat(const Mtx33* f, Quat* q) {
     }
 }
 
-static inline void SetIdentity(PlainValMatrix* f) {
-    f->basis.x.x = 1.0f;
-    f->basis.x.y = 0.0f;
-    f->basis.x.z = 0.0f;
-    f->basis.y.x = 0.0f;
-    f->basis.y.y = 1.0f;
-    f->basis.y.z = 0.0f;
-    f->basis.z.x = 0.0f;
-    f->basis.z.y = 0.0f;
-    f->basis.z.z = 1.0f;
-    f->origin.x = 0.0f;
-    f->origin.y = 0.0f;
-    f->origin.z = 0.0f;
-}
-
 // Byte-swaps n vectors (two PVecs of 12 bytes each per step).
 static inline void SwapKeys(u8* p, int n) {
     for (int i = 0; i < n; i++, p += 0x18) {
@@ -408,7 +393,7 @@ void LinearDrone::Init(TObj* __restrict o, LinearPathData* d) {
     name = d->name;
     path = 0;
     model = o->model;
-    SetIdentity(&frame);
+    frame.Identity();
     seg = -1;
 }
 
@@ -427,7 +412,7 @@ void LinearDrone::Draw(void) {
 void LinearDrone::Start(LinearPathData* d) {
     path = d;
     seg = 0;
-    SetIdentity(&frame);
+    frame.Identity();
     frame.origin = d->keys[0].pos;
 }
 
@@ -505,7 +490,7 @@ void HermiteDrone::Init(TObj* __restrict o, HermitePathData* d) {
     name = d->name;
     entry = 0;
     model = o->model;
-    SetIdentity(&frame);
+    frame.Identity();
     seg = -1;
     t = 0.0f;
 }

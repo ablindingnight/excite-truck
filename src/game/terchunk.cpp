@@ -87,21 +87,6 @@ int gNearestTerChunks[4];               // nearest chunk per player
 VisibleList gVisibleTerChunks;          // drawn chunk models
 ValVec3 gTerChunkPrefetchPos;              // prefetch position
 
-static inline void Identity(ValMatrix* m) {
-    m->basis.x.x = 1.0f;
-    m->basis.x.y = 0.0f;
-    m->basis.x.z = 0.0f;
-    m->basis.y.x = 0.0f;
-    m->basis.y.y = 1.0f;
-    m->basis.y.z = 0.0f;
-    m->basis.z.x = 0.0f;
-    m->basis.z.y = 0.0f;
-    m->basis.z.z = 1.0f;
-    m->origin.x = 0.0f;
-    m->origin.y = 0.0f;
-    m->origin.z = 0.0f;
-}
-
 
 extern "C" {
 
@@ -307,7 +292,7 @@ void DrawVisibleTerChunks(void) {
     f32 frac = (f32)fmod(GetWorldTime(), 1.0);
     s32 color = fn_802C7A3C(1.0f - frac, 0.0f, 50.0f);
     ValMatrix m;
-    Identity(&m);
+    m.Identity();
     for (int i = 0; i < (int)gVisibleTerChunks.count; i++) {
         DrawModelMasked(gVisibleTerChunks.insts[i], &m, color, 8);
     }

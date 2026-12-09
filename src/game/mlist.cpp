@@ -385,21 +385,6 @@ static inline void MulVecT(ValVec3* out, const ValVec3* in, const Mtx33* m) {
     }
 }
 
-static inline void SetIdentity(PlainValMatrix* m) {
-    m->basis.x.x = 1.0f;
-    m->basis.x.y = 0.0f;
-    m->basis.x.z = 0.0f;
-    m->basis.y.x = 0.0f;
-    m->basis.y.y = 1.0f;
-    m->basis.y.z = 0.0f;
-    m->basis.z.x = 0.0f;
-    m->basis.z.y = 0.0f;
-    m->basis.z.z = 1.0f;
-    m->origin.x = 0.0f;
-    m->origin.y = 0.0f;
-    m->origin.z = 0.0f;
-}
-
 // opt_lifetimes off comes from the unit-wide flag in configure.py (per-file flag rule, FACTS 2026-11-16)
 // gx.cpp's Invert, except that each swap has its own temporary (one shared t serialises the swaps), declared xz, yz, xy
 // (numbering, 2026-11-24).
@@ -428,7 +413,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");
     PlainValMatrix ident;
     gDrawnMList = m;
-    SetIdentity(&ident);
+    ident.Identity();
     RenderCtx* ctx = gScratchBuffer;
     void* id = AddLightSet(&ident);
     ctx->mtx[0] = id;
@@ -535,7 +520,7 @@ void FlushRenderQueue(int pri) {
     MLRange r = m->ranges[pri];
     MLArray<MLBatch> ea = m->e;
     PlainValMatrix ident;
-    SetIdentity(&ident);
+    ident.Identity();
     ctx = gScratchBuffer;
     id = AddLightSet(&ident);
     UseGxLightSet(id);

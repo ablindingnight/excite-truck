@@ -134,21 +134,6 @@ struct WheelMod {
     f32 spin;         // offset 0x48
 };
 
-static inline void Identity(ValMatrix* m) {
-    m->basis.x.x = 1.0f;
-    m->basis.x.y = 0.0f;
-    m->basis.x.z = 0.0f;
-    m->basis.y.x = 0.0f;
-    m->basis.y.y = 1.0f;
-    m->basis.y.z = 0.0f;
-    m->basis.z.x = 0.0f;
-    m->basis.z.y = 0.0f;
-    m->basis.z.z = 1.0f;
-    m->origin.x = 0.0f;
-    m->origin.y = 0.0f;
-    m->origin.z = 0.0f;
-}
-
 WheelClass* gWheelClasses;  // class table
 s32 gWheelClassCount;          // classes loaded
 WheelMod* gWheelMods[64];   // by car * 4 + wheel
@@ -401,7 +386,7 @@ WheelMod::WheelMod(const char* name, s32 c, s32 i) {
     }
     side = !left;
     detached = 0;
-    Identity(&mtx);
+    mtx.Identity();
     CheckWheelEntryDuplicate(this);
 }
 
@@ -412,7 +397,7 @@ WheelMod::WheelMod(const char* name) {
     index = -1;
     side = 0;
     detached = 1;
-    Identity(&mtx);
+    mtx.Identity();
 }
 
 WheelMod::~WheelMod(void) {

@@ -49,6 +49,21 @@ struct ValMatrix {
     ValMatrix(void) {}
     MatRows basis;
     ValVec3 origin;
+    // No rotation, at the origin.
+    void Identity(void) {
+        basis.x.x = 1.0f;
+        basis.x.y = 0.0f;
+        basis.x.z = 0.0f;
+        basis.y.x = 0.0f;
+        basis.y.y = 1.0f;
+        basis.y.z = 0.0f;
+        basis.z.x = 0.0f;
+        basis.z.y = 0.0f;
+        basis.z.z = 1.0f;
+        origin.x = 0.0f;
+        origin.y = 0.0f;
+        origin.z = 0.0f;
+    }
     Mat3& Mat(void) { return *(Mat3*)&basis; }
     const Mat3& Mat(void) const { return *(const Mat3*)&basis; }
 };
@@ -58,6 +73,21 @@ struct ValMatrix {
 struct PlainValMatrix {
     MatRows basis;
     ValVec3 origin;
+    // No rotation, at the origin.
+    void Identity(void) {
+        basis.x.x = 1.0f;
+        basis.x.y = 0.0f;
+        basis.x.z = 0.0f;
+        basis.y.x = 0.0f;
+        basis.y.y = 1.0f;
+        basis.y.z = 0.0f;
+        basis.z.x = 0.0f;
+        basis.z.y = 0.0f;
+        basis.z.z = 1.0f;
+        origin.x = 0.0f;
+        origin.y = 0.0f;
+        origin.z = 0.0f;
+    }
     Mat3& Mat(void) { return *(Mat3*)&basis; }
     const Mat3& Mat(void) const { return *(const Mat3*)&basis; }
 };

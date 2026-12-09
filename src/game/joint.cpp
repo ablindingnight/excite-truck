@@ -63,21 +63,6 @@ struct Joint {
 
 JointPool* gJointPoolPtr;  // joint pool
 
-static inline void Identity(ValMatrix* m) {
-    m->basis.x.x = 1.0f;
-    m->basis.x.y = 0.0f;
-    m->basis.x.z = 0.0f;
-    m->basis.y.x = 0.0f;
-    m->basis.y.y = 1.0f;
-    m->basis.y.z = 0.0f;
-    m->basis.z.x = 0.0f;
-    m->basis.z.y = 0.0f;
-    m->basis.z.z = 1.0f;
-    m->origin.x = 0.0f;
-    m->origin.y = 0.0f;
-    m->origin.z = 0.0f;
-}
-
 static inline void RotZ(Mat3* m, f32 angle) {
     ValVec3* b = (ValVec3*)m;
     f32 c = cos(angle);
@@ -164,8 +149,8 @@ Joint* CreateJoint(int model, const char* name, int flags) {
     Joint* j = (Joint*)gJointPoolPtr->Alloc();
     j->parent = NULL;
     j->inst = -1;
-    Identity(&j->local);
-    Identity(&j->base);
+    j->local.Identity();
+    j->base.Identity();
     if (model == -1) {
         return j;
     }
@@ -221,7 +206,7 @@ void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* ro
 
 void GetJointMatrix(ValMatrix* out, const Joint* j) {
     ValMatrix root;
-    Identity(&root);
+    root.Identity();
     ComputeJointWorldMatrix(out, j, &root);
 }
 
@@ -235,7 +220,7 @@ void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root) 
 
 void GetJointPosition(ValVec3* out, const Joint* j) {
     ValMatrix root;
-    Identity(&root);
+    root.Identity();
     GetJointWorldPosition(out, j, &root);
 }
 
