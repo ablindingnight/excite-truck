@@ -731,9 +731,6 @@ extern "C" {
 static inline float AddScroll358(float a,float b){return b+a;}
 }
 
-extern "C" {
-static inline float SpinAngle359(int rate,float time){return time*(float)rate;}
-}
 
 extern "C" {
 void SetAssetRotation(ControlButton* self,float x,float y,float z);
@@ -2449,7 +2446,7 @@ int MenuBtn::Slot88(void) {if(!focus)return 0;int selected=token==*focus;unsigne
 RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) {image=gxGetImage(desc->name);if(!image)DebugPrint("RotImage: couldn't find image %s!",desc->name);asset=CreateIdentityUIContext();CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();asset->xf.translation.v[0]=x+width/2.0f;asset->xf.translation.v[1]=y-height/2.0f;value=desc->field9c;}
 RotImage::~RotImage(void) {if(asset)DeleteUIContext(asset);asset=0;if(image)ReleaseImage(image);image=0;}
 void RotImage::Slot28(void) {
- FullDrawStatePrefix scope;float time=GetElapsedSeconds();UIContext* m=asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, SpinAngle359(value,time/(30.0f)));RotationMatrix matrix;RotationMatrix* target=&asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);asset->xf.translation.v[0]=x+width/2.0f;asset->xf.translation.v[1]=y-height/2.0f;if(image){CombineUIContexts(&scope,asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(image,0,-width/2.0f,height/2.0f,(0.0f),width,height);PopUIContext();}}
+ FullDrawStatePrefix scope;float time=GetElapsedSeconds();UIContext* m=asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, time/(30.0f)*value);RotationMatrix matrix;RotationMatrix* target=&asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);asset->xf.translation.v[0]=x+width/2.0f;asset->xf.translation.v[1]=y-height/2.0f;if(image){CombineUIContexts(&scope,asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(image,0,-width/2.0f,height/2.0f,(0.0f),width,height);PopUIContext();}}
 ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {
  height=(float)(bottom-top);width=(float)Slot78();
  mode=desc->field9c;if(!(mode>=0&&mode<=15))DebugPrint("Invalid type for ControlButtonImg! %d",mode);
