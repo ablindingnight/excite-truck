@@ -12,7 +12,7 @@
 
 struct StuntCar {
     Vec axes[3];  // offset 0x0
-    Vec pos;      // offset 0x24
+    ValVec3 pos;  // offset 0x24
     u8 pad30[0x34 - 0x30];
     ValVec3 vel;  // offset 0x34
     ValVec3 spin; // offset 0x40
@@ -401,7 +401,7 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
 static inline RVec3 CarEllipsePoint(const StuntCar* car, f32 ang, f32 rx, f32 rz) {
     Vec x = car->axes[0];
     Vec z = car->axes[2];
-    RVec3 pos = *(const RVec3*)&car->pos;
+    RVec3 pos = car->pos;
     TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
     TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
     return pos;
