@@ -1919,7 +1919,7 @@ void PreStepCarBody(CarBody* p) {
             f32 t = Ramp(p->speed, Mph(50.0f), Mph(160.0f));
             yaw = Lerp(yaw, want, t);
         }
-        const f32& now = PhysicsTime();
+        f32 now = PhysicsTime();
         if (p->f2638 == 0 && p->f2644 > 0 &&
             (now - p->f2634 > 0.6f || p->airTime < 0.1f)) {
             AwardBetaCar(p->index, 7, (f32)p->f2644);
