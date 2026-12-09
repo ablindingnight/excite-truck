@@ -516,9 +516,7 @@ void ApplyEmitterFog(const EmitterDef* d, const Spawn* s) {
             a = 255.0f * d->fogDensity;
             f32 f = Lerp(a, 0.0f, t);
             int add = f < 0.0f ? f - 0.5f : f + 0.5f;
-            int al = add + (gFullScreenTints[i] >> 24);
-            al = al > 0 ? al : 0;
-            int c = al < 0xFF ? al : 0xFF;
+            int c = ClampByte(add + (gFullScreenTints[i] >> 24));
             gFullScreenTints[i] = ARGB(c, d->fogColor >> 16, d->fogColor >> 8, d->fogColor);
         }
     }
