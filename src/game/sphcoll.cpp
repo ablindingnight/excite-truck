@@ -31,10 +31,10 @@
 #include "game/mathutil.h"
 #include "game/psys.h"
 #include "game/units.h"
+#include "game/tscale.h"
 
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
-static inline void SphScale(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 // A float field read through a pointer (a getter in the original; found by the permuter).
 static inline f32 LoadF(const f32* f) { return *f; }
 static inline void MulAdd(f32* o, const f32* c, const f32* d, f32 k) {
@@ -698,7 +698,7 @@ void DispatchSphereContact(CollShape* p, CollShape* q, const RVec3* x, const RVe
         fn_80199894(p, q, x, n, a, b, s, u, v);
     } else {
         RVec3 m;
-        SphScale(&m.x, &n->x, -1.0f);
+        TScale(&m, n, -1.0f);
         fn_80199894(q, p, x, &m, b, a, s, v, u);
     }
 }
@@ -847,7 +847,7 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
             d[1] *= s;
             d[2] *= s;
         }
-        SphScale(&f.x, &vt.x, -75000.0f);
+        TScale(&f, &vt, -75000.0f);
         const f32 value = -2400.0f;
         f32 mass = ((RigidBody*)o)->mass;
         f32 m = mass * value;
@@ -1013,7 +1013,7 @@ int CollideExplicitSphereBox(CollShape* p, BoxShape* q, const RVec3* c, u32 debu
         }
         RigidBody* rb = (RigidBody*)q->owner;
         if (rb) {
-            SphScale(&d.x, &((RigidBody*)rb)->vel.x, -1.0f);
+            TScale(&d, &((RigidBody*)rb)->vel, -1.0f);
             len = PSVECMag(&d);
             if (debug) {
                 DebugPrint("tunneling: %1.2f", len);
@@ -1263,7 +1263,7 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
         if (pb) {
             DispatchSphereContact(p, q, &cp, &n, 0, 0, comp, fp, fq);
         } else {
-            SphScale(&n.x, &n.x, -1.0f);
+            TScale(&n, &n, -1.0f);
             DispatchSphereContact(q, p, &cp, &n, 0, 0, comp, fq, fp);
         }
         return 1;
@@ -1636,7 +1636,7 @@ int CollideTubes(TubeShape* p, TubeShape* q, int clamp, CollShape* who) {
     }
     RVec3 at = Midpoint(pa, pb);
     RVec3 nrm;
-    SphScale(&nrm.x, &diff.x, -1.0f / dist);
+    TScale(&nrm, &diff, -1.0f / dist);
     DispatchSphereContact(who ? who : p, q, (const RVec3*)&at.x, &nrm, 0, 0, pen, 0.0f, 0.0f);
     return 1;
 }
@@ -2646,7 +2646,7 @@ void SphereGroup::Collide(u8* q) {
                 RVec3 vel;
                 f32 depth;
                 GetMassListWheelPos(id, w, &wp);
-                SphScale(&vel.x, &((CarBody*)car)->mtx.rot.x.x, 0.3048f);
+                TScale(&vel, &((CarBody*)car)->mtx.rot.x, 0.3048f);
                 if (CollideSpherePolyhedron(wp.v, (u32)q, &hit.x, &depth, &n.x, vel, 1.0f)) {
                     BlendCarContact(id, w, &hit, (PVec3A*)&n);
                 }
