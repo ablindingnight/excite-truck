@@ -136,15 +136,15 @@ static inline int Boosting(CarBody* car) { return car->boostTime > 0.001f; }
 // MulF: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
 // first operand; retail has the variable first at these sites).
 // AddScaled / Scaled: o = a + d * s and o = a * s; retail loads the scale once for the three components.
-static inline void AddScaled(f32* o, const f32* a, const f32* d, f32 s) {
-    o[0] = a[0] + d[0] * s;
-    o[1] = a[1] + d[1] * s;
-    o[2] = a[2] + d[2] * s;
+static inline void AddScaled(ValVec3* o, const ValVec3* a, const ValVec3* d, f32 s) {
+    o->x = a->x + d->x * s;
+    o->y = a->y + d->y * s;
+    o->z = a->z + d->z * s;
 }
-static inline void Scaled(f32* o, const f32* a, f32 s) {
-    o[0] = a[0] * s;
-    o[1] = a[1] * s;
-    o[2] = a[2] * s;
+static inline void Scaled(ValVec3* o, const ValVec3* a, f32 s) {
+    o->x = a->x * s;
+    o->y = a->y * s;
+    o->z = a->z * s;
 }
 static inline int Above(f32 v, f32 k) { return v > k; }
 
@@ -367,7 +367,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         }
         if (!IsCameraModeValid(prev) || c->carReset || air) {
             c->trailPose = c->carFrame;
-            AddScaled(&c->trailPose.origin.x, &c->trailPose.origin.x, &c->carFrame.basis.z.x, -20.0f);
+            AddScaled(&c->trailPose.origin, &c->trailPose.origin, &c->carFrame.basis.z, -20.0f);
             if (!seven) {
                 c->trailPose.origin.y += 10.0f;
             } else {
@@ -447,7 +447,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     c->trailPose = c->pose;
     c->pose.origin.y = c->pose.origin.y - 0.1f;
     if (seven || c->car->f260C) {
-        Scaled(&c->pose.origin.x, &c->carFrame.origin.x, 2.0f);
+        Scaled(&c->pose.origin, &c->carFrame.origin, 2.0f);
         c->pose.origin.x = c->pose.origin.x - c->trailPose.origin.x;
         c->pose.origin.y = c->pose.origin.y - c->trailPose.origin.y;
         c->pose.origin.z = c->pose.origin.z - c->trailPose.origin.z;
@@ -530,7 +530,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
         if (prev != mode && prev <= 11) {
             DebugPrint("physcam: %d != %d (tv = %d)", prev, mode, 11);
             c->trailPose = c->carFrame;
-            AddScaled(&c->trailPose.origin.x, &c->trailPose.origin.x, &c->carFrame.basis.z.x, -10.0f);
+            AddScaled(&c->trailPose.origin, &c->trailPose.origin, &c->carFrame.basis.z, -10.0f);
         }
         f32 along = PSVECDotProduct(&c->carFrame.basis.z, &c->carVel);
         // The original computes a travel direction here and never uses it (its compares survive).
@@ -609,7 +609,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
         forward->x = forward->x * inv3;
         forward->y = forward->y * inv3;
         forward->z = forward->z * inv3;
-        AddScaled(&c->trailPose.origin.x, &target.x, &forward->x, -13.0f);
+        AddScaled(&c->trailPose.origin, &target, forward, -13.0f);
         CVec3 fw = c->trailPose.basis.z;
         f32 out = -dist;
         c->pose.origin.x = c->carFrame.origin.x + fw.x * out;
@@ -666,7 +666,7 @@ void UpdateChaseCameraView(CamRec* c) {
     lift = CarHeight(c->car) + 2.1f;
     if (c->prevMode != 9) {
         c->trailPose = c->carFrame;
-        AddScaled(&c->trailPose.origin.x, &c->trailPose.origin.x, &c->carFrame.basis.z.x, -10.0f);
+        AddScaled(&c->trailPose.origin, &c->trailPose.origin, &c->carFrame.basis.z, -10.0f);
     }
     on = c->car->f260C ? 1.0f : 0.0f;
     c->fov = CalculateViewAngleScale(c, &dist);
