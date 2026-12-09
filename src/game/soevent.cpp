@@ -48,40 +48,6 @@ struct SoVec {
     f32 z;
 };
 
-// GetVec3Or and GetPointOr take their default by value (as ValueNode in game/common.h).
-class ValueNodeV {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-    virtual const char* GetString(const char* key, const char* def);
-    virtual s32 GetIntValue(const char* key);
-    virtual s32 GetInt(const char* key, s32 def);
-    virtual f32 GetFloat(const char* key);
-    virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetBoolValue(const char* key);
-    virtual int GetBool(const char* key, int def);
-    virtual ValVec3 GetVec3(const char* key);
-    virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);
-    virtual ValPoint GetPoint(const char* key);
-    virtual ValPoint GetPointOr(const char* key, ValPoint def);
-    virtual ValMatrix GetMatrix(const char* key);
-    virtual ValMatrix GetMatrixOr(const char* key, const ValMatrix& def);
-    virtual f32 GetReal(const char* key);
-    virtual f32 GetRealOr(const char* key, f32 def);
-    virtual int GetEnum(const char* key, const char* names);
-    virtual f32 GetScale(const char* key, f32 t);
-    virtual ValueNodeV* FindChild(const char* name);
-};
-
-// soevent's view of a .val file root (common.h ValueTable), with ValueNodeV entries.
-class SoValueTable {
-public:
-    virtual ValueNodeV* FindChild(const char* name);  // 0x8
-    virtual ValueNodeV* GetChild(int index);          // 0xC
-};
-
 static inline int IsCar(const CarBody* o) {
     u32 t = o->type;
     int r = 0;
@@ -137,7 +103,7 @@ public:
 };
 
 extern "C" {
-void LoadPhobConfig(PhobConfig* c, ValueNodeV* t);
+void LoadPhobConfig(PhobConfig* c, ValueNode* t);
 void LoadPhobConfigByName(PhobConfig* c, const char* name);
 SpawnPhob* SpawnMutPhob(int model, int chunk, const SoXform* xf, const SoVec* offset, const PhobConfig* c, SObj* obj);
 }
@@ -298,7 +264,7 @@ void HandleCarHitSObj(SObj* obj, const SoVec* pos, CarBody* car) {
     }
 }
 
-int SetTriggerMinSpeed(SoTrigger* s, ValueNodeV* t) {
+int SetTriggerMinSpeed(SoTrigger* s, ValueNode* t) {
     if (t) {
         s->enabled = 1;
         s->minSpeed = t->GetFloat("min_speed", 0.0f);
@@ -308,14 +274,14 @@ int SetTriggerMinSpeed(SoTrigger* s, ValueNodeV* t) {
     return s->enabled;
 }
 
-void ParseEffectParameters(SoEffects* s, ValueNodeV* t) {
+void ParseEffectParameters(SoEffects* s, ValueNode* t) {
     if (SetTriggerMinSpeed(s, t)) {
         s->count = 0;
         s->effects[s->count].id = -1;
         for (s->count++; s->count < 4; s->count++) {
             char key[0x20];
             SafeSprintf(key, 0x20, "effect%d", s->count);
-            ValueNodeV* e = t->FindChild(key);
+            ValueNode* e = t->FindChild(key);
             if (!e) {
                 break;
             }
@@ -325,7 +291,7 @@ void ParseEffectParameters(SoEffects* s, ValueNodeV* t) {
     }
 }
 
-void ParseSpawnConfig(SoSpawn* s, ValueNodeV* t) {
+void ParseSpawnConfig(SoSpawn* s, ValueNode* t) {
     if (SetTriggerMinSpeed(s, t)) {
         if (t->Has("phob_config")) {
             LoadPhobConfigByName(&s->config, t->GetValue("phob_config"));
@@ -340,7 +306,7 @@ void ParseSpawnConfig(SoSpawn* s, ValueNodeV* t) {
             if (!t->FindChild(key)) {
                 break;
             }
-            ValueNodeV* c = t->FindChild(key);
+            ValueNode* c = t->FindChild(key);
             SoChunk* k = &s->chunks[s->count];
             k->offset = c->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
             k->throwVel = c->GetVec3Or("throw", ValV3(0.0f, 0.0f, 0.0f));
@@ -370,7 +336,7 @@ void ParseSpawnConfig(SoSpawn* s, ValueNodeV* t) {
     }
 }
 
-void ProcessEventElement(ValueNodeV* t) {
+void ProcessEventElement(ValueNode* t) {
     SoEvent* e = &gSoEvents[gSoEventCount];
     e->id = t->GetIntValue("id");
     ParseEffectParameters(&e->effect, t->FindChild("effect"));
@@ -379,15 +345,15 @@ void ProcessEventElement(ValueNodeV* t) {
 }
 
 void ProcessSoEventEntries(const char* file) {
-    SoValueTable* table = (SoValueTable*)TryLoadValueTable(file);
+    ValueTable* table = TryLoadValueTable(file);
     if (table) {
         for (int i = 0; table->GetChild(i); i++) {
-            ValueNodeV* t = table->GetChild(i);
+            ValueNode* t = table->GetChild(i);
             if (strncmp(t->GetName(), "soevent", 7) == 0) {
                 ProcessEventElement(t);
             }
         }
-        FreeValueTable((ValueTable*)table);
+        FreeValueTable(table);
     }
 }
 
