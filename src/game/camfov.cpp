@@ -686,7 +686,8 @@ void UpdateChaseCameraView(CamRec* c) {
         t = t > 0.0f ? t : 0.0f;
         f32 k;
         if ((moving && !below) || (below && !moving)) {
-            k = Mul(t, 0.1f);
+            k = t;
+            k *= 0.1f;
         } else {
             k = EaseQuadratic(t, -0.5f);
         }
