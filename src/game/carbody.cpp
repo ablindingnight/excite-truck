@@ -1819,7 +1819,12 @@ void PreStepCarBody(CarBody* p) {
         f32 lf = Lerp(0.0f, 1.0f, df);
         f32 tf = Ramp(p->timeInWater, 0.0f, 0.3f);
         f32 mass8 = p->mass;
-        RVec3 ff(0.0f, Mul(lf * Mul(Lerp(0.2f, 1.0f, tf), 0.5f * grow), mass8) / 0.016683351f, 0.0f);
+        f32 liftF = Lerp(0.2f, 1.0f, tf);
+        liftF *= 0.5f * grow;
+        f32 pushF = lf * liftF;
+        pushF *= mass8;
+        pushF /= 0.016683351f;
+        RVec3 ff(0.0f, pushF, 0.0f);
         p->AddForceAt(ff, front);
         RVec3 back;
         CbAddScaled(&back, &p->mtx.pos, &p->mtx.rot.z, -2.0f);
@@ -1827,7 +1832,12 @@ void PreStepCarBody(CarBody* p) {
         f32 lb = Lerp(0.0f, 1.0f, db);
         f32 tb = Clamp01(InvLerp(0.2f, 0.8f, p->timeInWater));
         f32 mass9 = p->mass;
-        RVec3 fb(0.0f, Mul(lb * Mul(Lerp(0.1f, 1.0f, tb), 0.3f * grow), mass9) / 0.016683351f, 0.0f);
+        f32 liftB = Lerp(0.1f, 1.0f, tb);
+        liftB *= 0.3f * grow;
+        f32 pushB = lb * liftB;
+        pushB *= mass9;
+        pushB /= 0.016683351f;
+        RVec3 fb(0.0f, pushB, 0.0f);
         p->AddForceAt(fb, back);
     } else {
         p->timeInWater = 0.0f;
@@ -2091,7 +2101,8 @@ extern "C" {
 
 // Name unproven.
 static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
-    return Mul(0.55181247f * (-forward * mass), amount);
+    f32 force = 0.55181247f * (-forward * mass);
+    return force * amount;
 }
 
 /* Helper name unproven: one solver vector from three floats. */
