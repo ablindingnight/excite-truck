@@ -399,8 +399,8 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
 
 /* Helper name unproven. */
 static inline RVec3 CarEllipsePoint(const StuntCar* car, f32 ang, f32 rx, f32 rz) {
-    ValVec3 x = *(const ValVec3*)&car->axes[0];
-    ValVec3 z = *(const ValVec3*)&car->axes[2];
+    Vec x = car->axes[0];
+    Vec z = car->axes[2];
     RVec3 pos = *(const RVec3*)&car->pos;
     TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
     TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
