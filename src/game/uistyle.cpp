@@ -540,7 +540,9 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
         if(s->field38&4)px-=(gCurrentUnits.active->horizontalBias+GetPictureWidth(s->field64_2,current)) / 2.0f;
         else if((s->field38&2)&&text&&s->resource08) {
             f32 scale=GetStyleTextScale(s);
-            px-=Mul(CalculateTextWidth(s->resource08,text,1.0f),scale);
+            f32 width=CalculateTextWidth(s->resource08,text,1.0f);
+            width*=scale;
+            px-=width;
         }
         f32 imageWidth=gCurrentUnits.active->horizontalBias+GetPictureWidth(s->field64_2,current);
         f32 imageHeight=GetArtHeight(s->field64_2,current);
