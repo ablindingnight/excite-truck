@@ -981,13 +981,12 @@ int ReadMp3ChannelSamples(void* dst, int n, int ch) {
     u16* src;
     s32 nch = gMp3RingChannels;
     s32 wr = gMp3WritePosition;
-    volatile s32& readPosition = gMp3ReadPositions[ch];
-    if (wr == readPosition) {
+    if (wr == gMp3ReadPositions[ch]) {
         memset(dst, 0, n);
         gMp3Underruns[ch]++;
-    } else if (readPosition < wr) {
+    } else if (gMp3ReadPositions[ch] < wr) {
         int want = n * nch;
-        avail = wr - readPosition;
+        avail = wr - gMp3ReadPositions[ch];
         if (want < avail) avail = want;
         if (avail < want && gMp3Underruns[ch]) {
             memset(dst, 0, n);
@@ -996,7 +995,7 @@ int ReadMp3ChannelSamples(void* dst, int n, int ch) {
         }
         int cnt = avail / (nch * 2);
         gMp3Underruns[ch] = 0;
-        src = (u16*)(gPcmBuffer + readPosition);
+        src = (u16*)(gPcmBuffer + gMp3ReadPositions[ch]);
         out = (u16*)dst;
         if (nch == 2) {
             for (int i = 0; i < cnt; i++) {
@@ -1009,12 +1008,12 @@ int ReadMp3ChannelSamples(void* dst, int n, int ch) {
         }
         gMp3ReadPositions[ch] += avail;
         if (gMp3ReadPositions[ch] >= gPcmBufferSize) {
-            readPosition = 0;
+            gMp3ReadPositions[ch] = 0;
         }
     } else {
         int want = SampleBytes(n, nch);
-        int used = readPosition - wr;
-        int toEnd = gPcmBufferSize - readPosition;
+        int used = gMp3ReadPositions[ch] - wr;
+        int toEnd = gPcmBufferSize - gMp3ReadPositions[ch];
         int total = gPcmBufferSize - used;
         int got;
         u16* s;
@@ -1027,7 +1026,7 @@ int ReadMp3ChannelSamples(void* dst, int n, int ch) {
         got = avail / nch;
         int cnt = avail / (nch * 2);
         gMp3Underruns[ch] = 0;
-        s = (u16*)(gPcmBuffer + readPosition);
+        s = (u16*)(gPcmBuffer + gMp3ReadPositions[ch]);
         out = (u16*)dst;
         if (nch == 2) {
             for (int i = 0; i < cnt; i++) {
@@ -1038,9 +1037,9 @@ int ReadMp3ChannelSamples(void* dst, int n, int ch) {
                 out[i] = s[i];
             }
         }
-        readPosition += avail;
-        if (readPosition >= gPcmBufferSize) {
-            readPosition = 0;
+        gMp3ReadPositions[ch] += avail;
+        if (gMp3ReadPositions[ch] >= gPcmBufferSize) {
+            gMp3ReadPositions[ch] = 0;
             if (n > got) {
                 ReadMp3ChannelSamples((u8*)dst + got, n - got, ch);
             }
