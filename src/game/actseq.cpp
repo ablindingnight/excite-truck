@@ -727,8 +727,6 @@ int CheckRegionExists(void* group, int index);  // morph group contains index
 void SetWorldMorphWeight(int index, f32 t);      // set world morph position
 }
 
-static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
-
 namespace {
 
 // Moves a world morph (by index, or a named morph group) from position_1 to position_2 over "length".

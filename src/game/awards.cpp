@@ -1198,9 +1198,6 @@ static inline Popup* NextPopup(StatsModule* m, int car, f32 dt) {
 }
 
 // x mapped from lo..hi to 0..1 and clamped (the shape betarace, carbody and actseq use).
-/* Helper name unproven */
-static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
-
 void DrawLivePopup(int car) {
     if (IsMultiplayer()) {
         return;

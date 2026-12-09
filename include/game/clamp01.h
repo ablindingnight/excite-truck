@@ -11,4 +11,8 @@ static inline f32 Clamp01(f32 x) {
     return r > 0.0f ? r : 0.0f;
 }
 
+// How far x is from lo to hi, clamped to 0..1.
+/* Helper name unproven */
+static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
+
 #endif

@@ -37,8 +37,6 @@ CarInfo* GetCarInfo(int car);
 f32 GetCenterLineLength(void);      // lap length
 }
 
-static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
-
 s32 gSplitScreenCarTexture;  // car icon texture
 
 extern "C" {

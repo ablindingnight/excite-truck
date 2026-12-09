@@ -3,6 +3,7 @@
 // per-car tuning accessors. Written against raw field offsets; the large routines are still stubs.
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/clamp01.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/red.h"
@@ -1184,12 +1185,6 @@ void UpdateHingedParts(CarBody* p);
 u32 GetCarGear(CarBody* p);
 extern CarElem* gCarElems;  // carelem.cpp: one per car
 }
-
-static inline f32 Clamp01(f32 x) {
-    f32 t = 1.0f < x ? 1.0f : x;
-    return t > 0.0f ? t : 0.0f;
-}
-static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); } /* Helper name unproven */
 
 static inline void AddScaled(f32* f, const ValVec3* dir, f32 k) {
     f[0] = f[0] + dir->x * k;

@@ -89,8 +89,6 @@ static inline void SafeDelete(T*& p) {
 #include "game/round.h"
 
 
-static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
-
 
 // Layout elements (see ovlayout.cpp).
 struct BoxElem {
