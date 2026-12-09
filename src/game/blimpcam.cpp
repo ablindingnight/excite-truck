@@ -6,6 +6,7 @@
 // UpdateDebugCamera (the debug camera) is a draft, not yet matching; it reaches both .bss objects from one base register,
 // which is still unexplained.
 #include "types.h"
+#include "game/tscale.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
@@ -891,8 +892,6 @@ void* GetBlimpCamMode(void) {
     return gBlimpCamMode;
 }
 
-// Helper unproven: o = v * s. Retail multiplies the stored offset by -1.0 at run time (literals would fold).
-static inline void CamScaleTo(CamVec* o, const CamVec* v, f32 s) { o->x = v->x * s; o->y = v->y * s; o->z = v->z * s; }
 void SetDebugCameraMode(s32 mode) {
     if (mode == 3 || (s32)gBlimpCamMode == mode) {
         s32 first = GetCameraTarget(0);
@@ -917,7 +916,7 @@ void SetDebugCameraMode(s32 mode) {
         gBlimpCamState.side.x = 1.0f;
         gBlimpCamState.side.y = 0.0f;
         gBlimpCamState.side.z = 0.0f;
-        CamScaleTo(&gBlimpCamState.dir, &gBlimpCamState.offset, -1.0f);
+        TScale(&gBlimpCamState.dir, &gBlimpCamState.offset, -1.0f);
         PSVECNormalize((const Vec*)&gBlimpCamState.dir, (Vec*)&gBlimpCamState.dir);
         PSVECCrossProduct((const Vec*)&gBlimpCamState.dir, (const Vec*)&gBlimpCamState.side, (Vec*)&gBlimpCamState.up);
         gBlimpCamState.car = GetCameraTarget(0);
