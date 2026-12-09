@@ -58,8 +58,8 @@ LOGOMOVER_INLINE void LogoMover::Update(void) {
         k = m.t < 1.0f ? m.t : 1.0f;
         break;
     }
-    int nx = (int)LerpF((f32)m.fromX, (f32)m.toX, k);
-    int ny = (int)LerpF((f32)m.fromY, (f32)m.toY, k);
+    int nx = (int)Lerp((f32)m.fromX, (f32)m.toX, k);
+    int ny = (int)Lerp((f32)m.fromY, (f32)m.toY, k);
     UIMoveGroup(m.idx, nx - x, ny - y);
     if (m.f44 && m.Done()) {
         m.f44 = 0;

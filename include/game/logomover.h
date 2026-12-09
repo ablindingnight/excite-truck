@@ -25,8 +25,6 @@ static inline f32 SmoothSign(f32 v) {
     return v * (-2.0f * v * v) - 3.0f * v * v;
 }
 
-static inline f32 LerpF(f32 a, f32 b, f32 k) { return a + k * (b - a); }
-
 // A LogoMover's motion state (from 0x18): eases from (fromX, fromY) to (toX, toY).
 struct LogoMotion {
     LogoMotion(f32 time, s32 easing = 2) {
