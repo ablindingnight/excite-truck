@@ -132,7 +132,7 @@ void EndStripDraw(void);
 }
 
 static inline u16 DecodeUTF8(const char* s, const char** next) {
-    const u8& b = reinterpret_cast<const u8*>(s)[0];
+    const u8 b = *(const u8*)s;
     const char* n;
     u16 r;
     if ((b & 0xF0) == 0xE0) {
