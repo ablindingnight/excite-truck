@@ -1137,7 +1137,7 @@ void fn_8018F6F8(CarBody* p) {
 // The game-side vector built from a solver vector (masslist MLVec4, minworld MWV4). Name unproven.
 struct CDVec4 {
     CDVec4(MVec4 s) { Set(RVec3(s.x, s.y, s.z), s.W()); }
-    void Set(const RVec3& p, FloatVal w_) {
+    void Set(const RVec3& p, f32 w_) {
         x = p.x;
         y = p.y;
         z = p.z;
