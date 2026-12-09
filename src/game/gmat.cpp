@@ -599,80 +599,86 @@ void DrawGMatLayers(GMat* g) {
     }
 }
 
-void DrawWorldMapAndOcean(GMat* g) {
-    int stripIndex;
-    s32 tex;
-    int n;
-    f32 scale;
-    ValVec3* verts;
+static inline void DrawWorldMap(GMat* g) {
     GStrip* s;
-    f32 x;
-    int k;
-    f32 y;
-    f32 z;
-    if (g->lists[0].head && g->worldmap != -2) {
-        tex = g->worldmap;
-        BVec m;
-        m.z = 1.0f;
-        m.x = 1.0f / (1024.0f * kWorldScale);
-        m.y = 0.0f;
+    ValVec3* verts;
+    int n;
+    int i;
+    s32 tex = g->worldmap;
+    BVec m;
+    m.z = 1.0f;
+    m.x = 1.0f / (1024.0f * kWorldScale);
+    m.y = 0.0f;
+    ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
+    BeginTexturedDrawWorld(GetSwlMapTexture());
+    BeginOceanMaterial(tex);
+    verts = g->verts.data;
+    n = g->verts.count;
+    for (GBlock* b = g->lists[0].head; b; b = b->next) {
+        DrawGroundFansAlpha(verts, n, (u16*)b->data, b->count);
+    }
+    for (i = 0; i < g->strips.count; ++i) {
+        s = &g->strips.data[i];
+        m.z = s->alpha;
         ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
-        BeginTexturedDrawWorld(GetSwlMapTexture());
-        BeginOceanMaterial(tex);
-        verts = g->verts.data;
-        n = g->verts.count;
-        for (GBlock* b = g->lists[0].head; b; b = b->next) {
-            DrawGroundFansAlpha(verts, n, (u16*)b->data, b->count);
-        }
-        for (stripIndex = 0, k = 0; stripIndex < g->strips.count; k += sizeof(GStrip), ++stripIndex) {
-            s = (GStrip*)((u8*)g->strips.data + k);
-            m.z = s->alpha;
-            ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
-            DrawGroundFansAlpha(verts, n, s->idx, s->idx[0] + 1);
-        }
-        EndOceanMaterial();
-        EndTexturedDraw();
+        DrawGroundFansAlpha(verts, n, s->idx, s->idx[0] + 1);
+    }
+    EndOceanMaterial();
+    EndTexturedDraw();
+}
+
+static inline void DrawOcean(GMat* g) {
+    f32 scale;
+    f32 far;
+    f32 z;
+    f32 y;
+    f32 x;
+    s32 tex = g->oceanmap;
+    if (tex == g->worldmap) {
+        scale = 1.0f / (1024.0f * kWorldScale);
+    } else {
+        scale = 8.0f / (1024.0f * kWorldScale);
+    }
+    BVec m;
+    m.x = scale;
+    m.y = 0.0f;
+    m.z = 1.0f;
+    ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
+    BeginTexturedDrawWorld(GetSwlMapTexture());
+    BeginOceanMaterial(tex);
+    ValVec3* c = gOceanCorners;
+    for (int k = 0; k < 4; k++, c++) {
+        f32 signX = (f32)((k & 1) ? -1 : 1);
+        x = signX * (-2.0f + 1024.0f * kWorldScale / 2.0f);
+        f32 signZ = (f32)((k & 2) ? -1 : 1);
+        z = signZ * (-2.0f + 1024.0f * kWorldScale / 2.0f);
+        y = GetHeightfieldHeight(0, x, z);
+        c->x = x;
+        c->y = y;
+        c->z = z;
+    }
+    far = 2048.0f * kWorldScale;
+    c = &gOceanCorners[4];
+    for (int k = 4; k < 8; k++, c++) {
+        f32 fz = (f32)((k & 1) ? -1 : 1) * far;
+        f32 fx = (f32)((k & 2) ? -1 : 1) * far;
+        f32 fy = GetHeightfieldHeight(0, fz, fx);
+        c->x = fz;
+        c->y = fy;
+        c->z = fx;
+    }
+    u16 idx[14] = {6, 0, 2, 6, 4, 5, 1, 6, 3, 1, 5, 7, 6, 2};
+    DrawGroundFansAlpha(gOceanCorners, 8, idx, 14);
+    EndOceanMaterial();
+    EndTexturedDraw();
+}
+
+void DrawWorldMapAndOcean(GMat* g) {
+    if (g->lists[0].head && g->worldmap != -2) {
+        DrawWorldMap(g);
     }
     if (g->crystal && g->oceanmap != -2) {
-        tex = g->oceanmap;
-        if (tex == g->worldmap) {
-            scale = 1.0f / (1024.0f * kWorldScale);
-        } else {
-            scale = 8.0f / (1024.0f * kWorldScale);
-        }
-        BVec m;
-        m.x = scale;
-        m.y = 0.0f;
-        m.z = 1.0f;
-        ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
-        BeginTexturedDrawWorld(GetSwlMapTexture());
-        BeginOceanMaterial(tex);
-        const f32& nearRange = -2.0f + 1024.0f * kWorldScale / 2.0f;
-        ValVec3* c = gOceanCorners;
-        for (k = 0; k < 4; k++, c++) {
-            f32 signX = (f32)((k & 1) ? -1 : 1);
-            x = signX * nearRange;
-            f32 signZ = (f32)((k & 2) ? -1 : 1);
-            z = signZ * nearRange;
-            y = GetHeightfieldHeight(0, x, z);
-            c->x = x;
-            c->y = y;
-            c->z = z;
-        }
-        f32 far = 2048.0f * kWorldScale;
-        c = &gOceanCorners[4];
-        for (k = 4; k < 8; k++, c++) {
-            z = (f32)((k & 1) ? -1 : 1) * far;
-            x = (f32)((k & 2) ? -1 : 1) * far;
-            y = GetHeightfieldHeight(0, z, x);
-            c->x = z;
-            c->y = y;
-            c->z = x;
-        }
-        u16 idx[14] = {6, 0, 2, 6, 4, 5, 1, 6, 3, 1, 5, 7, 6, 2};
-        DrawGroundFansAlpha(gOceanCorners, 8, idx, 14);
-        EndOceanMaterial();
-        EndTexturedDraw();
+        DrawOcean(g);
     }
     g->strips.count = 0;
 }
