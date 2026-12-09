@@ -16,11 +16,11 @@ public:
     virtual ~Wheel(void);
     virtual void Reset(void);
     virtual void Update(void);
-    virtual void vf20(void);
-    virtual void vf28(u8* buf);
-    virtual s32 vf2C(RPacket* p);
-    virtual void vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
-    virtual s32 vf34(RPacket* p);
+    virtual void PostUpdate(void);
+    virtual void FillDrawState(u8* buf);
+    virtual s32 GetPacketSize(RPacket* p);
+    virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
+    virtual s32 FillPacket(RPacket* p);
     f32 time;   // offset 0x1EC
     s32 car;    // offset 0x1F0
     s32 index;  // offset 0x1F4

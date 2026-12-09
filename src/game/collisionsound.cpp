@@ -40,7 +40,7 @@ public:
     virtual ~Sound(void);
     virtual void vf0C(void);
     virtual int vf10(void) = 0;
-    virtual int vf14(void);
+    virtual int Rebind(void);
     virtual void Play(void) = 0;
     virtual void PlayLooped(void) = 0;
     virtual void Stop(void) = 0;
@@ -262,7 +262,7 @@ void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,Contac
 
 }  // extern "C"
 
-int Sound::vf14(void) { return 0; }
+int Sound::Rebind(void) { return 0; }
 
 extern "C" {
 

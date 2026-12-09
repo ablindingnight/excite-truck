@@ -46,17 +46,17 @@ public:
 class COLLSHAPE_IFACE_DECL CollShapeIface : public CollShapeBase {
 public:
     virtual ~CollShapeIface(void) = 0;
-    virtual void vf0C(void) = 0;
-    virtual void vf10(u8* other) = 0;
-    virtual void vf14(void) = 0;
-    virtual int vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) = 0;
+    virtual void UpdatePosition(void) = 0;
+    virtual void Collide(u8* other) = 0;
+    virtual void CollideGround(void) = 0;
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) = 0;
     virtual void vf1C(void) = 0;
-    virtual void vf20(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g) = 0;
-    virtual void vf24(const RVec3* v, const RVec3* at, int kind, void* c, void* by) = 0;
-    virtual void vf28(void) = 0;
-    virtual void vf2C(u8* data) = 0;
-    virtual u32 vf30(void) = 0;
-    virtual void vf34(RMtx* frame) = 0;
+    virtual void Push(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g) = 0;
+    virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by) = 0;
+    virtual void Reset(void) = 0;
+    virtual void SetData(u8* data) = 0;
+    virtual u32 GetData(void) = 0;
+    virtual void SetFrame(RMtx* frame) = 0;
 };
 inline CollShapeIface::~CollShapeIface(void) {}
 
@@ -77,23 +77,23 @@ public:
         x1C = 0;
     }
     virtual ~CollShape(void) {}
-    virtual void vf0C(void) {}
-    virtual void vf10(u8* other) = 0;
-    virtual void vf14(void) {}
-    virtual int vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual void UpdatePosition(void) {}
+    virtual void Collide(u8* other) = 0;
+    virtual void CollideGround(void) {}
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
     virtual void vf1C(void);
-    virtual void vf20(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g);
-    virtual void vf24(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // impulse notice, forwarded to the owner (sphcoll)
-    virtual void vf28(void) {}
-    virtual void vf2C(u8* data);
-    virtual u32 vf30(void);
-    virtual void vf34(RMtx* frame);
-    virtual void vf38(RVec3* lo, RVec3* hi) const = 0;
+    virtual void Push(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g);
+    virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // impulse notice, forwarded to the owner (sphcoll)
+    virtual void Reset(void) {}
+    virtual void SetData(u8* data);
+    virtual u32 GetData(void);
+    virtual void SetFrame(RMtx* frame);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const = 0;
     virtual f32 Radius(void) = 0;
     virtual void SetSurface(int m) { surface = m; }
     virtual void vf44(u32 v);
     virtual void vf48(void) {}
-    virtual void vf4C(void) {}
+    virtual void DrawDebug(void) {}
     CollVolume* owner;  // 0x04
     u8* data;           // 0x08
     RMtx* frame;        // 0x0C

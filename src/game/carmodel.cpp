@@ -36,7 +36,7 @@ struct BoneFrame {
 };
 
 // The racer's physics/animation state the model is bound to: the same 0xFA8 buffer as carbody.h's CarDrawState
-// (CarBody::vf28 fills it). Distinct name for now; merge the two layouts later.
+// (CarBody::FillDrawState fills it). Distinct name for now; merge the two layouts later.
 struct CarDrawState;
 struct CarDrawView {
     VecMatrix frame;              // offset 0x0

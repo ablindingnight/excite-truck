@@ -305,7 +305,7 @@ inline void RigidBody::NotifyAll(void) {
         p->v.y *= k;
         p->v.z *= k;
         if (p->obj) {
-            p->obj->vf24(&p->v, &p->at, p->kind, p->c, p->by);
+            p->obj->OnImpulse(&p->v, &p->at, p->kind, p->c, p->by);
         } else {
             OnImpulse(&p->v, &p->at, p->kind, p->c, p->by);
         }
@@ -332,7 +332,7 @@ void RigidBody::Update(void) {
         c->Hit(this);
     }
     if ((nAdded > 0 ? sub[0] : 0) && b1E9 && b1E8) {
-        (nAdded > 0 ? sub[0] : 0)->vf14();
+        (nAdded > 0 ? sub[0] : 0)->CollideGround();
     }
     if (!(FAbs(impW) <= __float_epsilon[0])) {
 
@@ -439,7 +439,7 @@ void RigidBody::Flush(RVec3* f, RVec3* t) {
     RMat33* wi;
     RMat33* rr;
     if ((nAdded > 0 ? sub[0] : 0) && b1E9 && b1E8) {
-        (nAdded > 0 ? sub[0] : 0)->vf14();
+        (nAdded > 0 ? sub[0] : 0)->CollideGround();
     }
     if (!(FAbs(impW) <= __float_epsilon[0])) {
         int i;
@@ -517,11 +517,11 @@ extern "C" void fn_8017D140(u8* dst, const u8* src, int n) {
     }
 }
 
-void RigidBody::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
+void RigidBody::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     RVec3 va;
     RVec3 vb;
     nImp = 0;
-    CollVolume::vf30(t, a, b, na, nb);
+    CollVolume::ApplyPackets(t, a, b, na, nb);
     fn_8017D140((u8*)&va, (u8*)&a->vel, 12);
     fn_8017D140((u8*)&vb, (u8*)&b->vel, 12);
     vel.Set(Lerp(va.x, vb.x, t), Lerp(va.y, vb.y, t), Lerp(va.z, vb.z, t));
@@ -535,8 +535,8 @@ void RigidBody::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     *na = 0x20;
 }
 
-s32 RigidBody::vf34(RPacket* p) {
-    CollVolume::vf34(p);
+s32 RigidBody::FillPacket(RPacket* p) {
+    CollVolume::FillPacket(p);
     p->vel = vel;
     return 0x20;
 }

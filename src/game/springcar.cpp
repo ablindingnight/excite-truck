@@ -156,9 +156,9 @@ void SpringCar::CheckLost(void) {
     }
 }
 
-void SpringCar::vf5C(void) {
+void SpringCar::PostStep(void) {
     u32 i;
-    CarBody::vf5C();
+    CarBody::PostStep();
     CheckLost();
     ctl->Update();
     if (lifting && lbl_8055A518) {
@@ -185,9 +185,9 @@ void SpringCar::Reset(void) {
     dead = 0;
 }
 
-void SpringCar::vf14(void) {
-    CarBody::vf14();
-    ctl->vf34();
+void SpringCar::PostRace(void) {
+    CarBody::PostRace();
+    ctl->PostRace();
 }
 
 
@@ -338,13 +338,13 @@ void SpringCar::HitWall(WallObj* w) {
     }
     {
         RVec3 z(0.0f, 0.0f, 0.0f);
-        ctl->vf38(&z, &z, 0x3EA, 0);
+        ctl->OnHit(&z, &z, 0x3EA, 0);
     }
 }
 
 void SpringCar::OnHit(const RVec3* a, const RVec3* b, int kind, void* c) {
     CarBody::OnHit(a, b, kind, c);
-    ctl->vf38(a, b, kind, (int)c);
+    ctl->OnHit(a, b, kind, (int)c);
     if (kind == 0x6D) {
         lift.Reset();
     }
@@ -352,7 +352,7 @@ void SpringCar::OnHit(const RVec3* a, const RVec3* b, int kind, void* c) {
 
 void SpringCar::OnImpulse(const RVec3* a, const RVec3* b, int kind, void* c, void* by) {
     CarBody::OnImpulse(a, b, kind, c, by);
-    ctl->vf3C(a, b, kind, (int)c);
+    ctl->OnImpulse(a, b, kind, (int)c);
     if (kind == 0x6D) {
         lift.Reset();
     }
@@ -367,34 +367,34 @@ void SpringCar::SetState(const BodyState* s) {
     int i;
     CarBody::SetState(s);
     dead = 1;
-    ctl->vf44();
+    ctl->OnPlaced();
     for (i = 0; i < 8; i++) {
         walls[i].owner = 0;
     }
 }
 
-s32 SpringCar::vf2C(RPacket* pk) { return ctl->vf18((u8*)pk + 0x44) + 0x44; }
+s32 SpringCar::GetPacketSize(RPacket* pk) { return ctl->GetPacketSize((u8*)pk + 0x44) + 0x44; }
 
-void SpringCar::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
+void SpringCar::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     s32 x, y;
     int x2, y2;
-    CarBody::vf30(t, a, b, &x, &y);
-    ctl->vf1C(t, (int)a + x, (int)b + y, &x2, &y2);
+    CarBody::ApplyPackets(t, a, b, &x, &y);
+    ctl->ApplyPackets(t, (int)a + x, (int)b + y, &x2, &y2);
     *na = x + x2;
     *nb = y + y2;
 }
 
-s32 SpringCar::vf34(RPacket* pk) {
+s32 SpringCar::FillPacket(RPacket* pk) {
     u8* p = (u8*)pk;
-    u8* q = p + CarBody::vf34(pk);
-    q += ctl->vf20(q);
+    u8* q = p + CarBody::FillPacket(pk);
+    q += ctl->FillPacket(q);
     return q - p;
 }
 
-void SpringCar::vf28(u8* buf) {
-    CarBody::vf28(buf);
+void SpringCar::FillDrawState(u8* buf) {
+    CarBody::FillDrawState(buf);
     SaveRec* r = (SaveRec*)(buf + a8);
-    r->ctl = ctl->vf14();
+    r->ctl = ctl->Flags();
 }
 
 void Lift::Apply(SpringCar* car) {

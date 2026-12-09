@@ -26,11 +26,11 @@ public:
     virtual Sound* CreateSound(const char* name, int mode, int unscaled) = 0;
     virtual void SetListeners(void* listeners) = 0;
     virtual void End(void) = 0;
-    virtual void vf28(void);
-    virtual void vf2C(int a);
-    virtual void vf30(int a, int b);
-    virtual void vf34(void* a);
-    virtual void vf38(void);
+    virtual void StopAll(void);
+    virtual void LoadSamples(int a);
+    virtual void CacheSample(int a, int b);
+    virtual void LoadPackage(void* a);
+    virtual void ReleaseSamples(void);
     virtual void vf3C(void);
     virtual void vf40(void);
     virtual void vf44(void);

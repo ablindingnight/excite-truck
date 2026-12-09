@@ -93,14 +93,14 @@ void CollVolume::Reset(void) {
     int i;
     a4 = 0;
     for (i = 0; i < nSub; i++) {
-        sub[i]->vf28();
+        sub[i]->Reset();
     }
     Transform();
     prev = world;
     ResetGroundHint(hint);
 }
 
-// CollShape::vf28 (inline, game/collshape.h): retail keeps its weak copy here (0x80179EE4), this unit being the
+// CollShape::Reset (inline, game/collshape.h): retail keeps its weak copy here (0x80179EE4), this unit being the
 // first linked one whose vtable needs it.
 
 CollVolume::~CollVolume(void) {
@@ -147,7 +147,7 @@ static inline f32 DeqBorrowed(const u16& u, f32 encodedLow, f32 encodedHigh) {
 
 extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t);
 
-void CollVolume::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
+void CollVolume::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     RMtx ma;
     RMtx mb;
     RVec3 va;
@@ -166,7 +166,7 @@ void CollVolume::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
 
 void CollVolume::Update(void) { Transform(); }
 
-void CollVolume::vf20(void) {}
+void CollVolume::PostUpdate(void) {}
 
 
 static inline void MulVec(const RMtx* m, const RVec3* in, RVec3* out) {
@@ -191,17 +191,17 @@ void CollVolume::Transform(void) {
     world.pos.y += mtx.pos.y;
     world.pos.z += mtx.pos.z;
     world.rot = mtx.rot;
-    if (vf44() && vf40()) {
+    if (IsActive() && IsRigidBody()) {
         int i;
         for (i = 0; i < nSub; i++) {
-            sub[i]->vf0C();
+            sub[i]->UpdatePosition();
         }
     }
 }
 
-// CollShape::vf0C (inline, game/collshape.h): retail keeps its weak copy here (0x8017A800).
+// CollShape::UpdatePosition (inline, game/collshape.h): retail keeps its weak copy here (0x8017A800).
 
-s32 CollVolume::vf34(RPacket* p) {
+s32 CollVolume::FillPacket(RPacket* p) {
     f32 v[3];
     f32 q[4];
     f32* qp;
@@ -313,8 +313,8 @@ extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
 
 PhobStatic::~PhobStatic(void) {}
 
-void PhobStatic::vf28(u8* buf) {}
+void PhobStatic::FillDrawState(u8* buf) {}
 
-s32 CollVolume::vf2C(RPacket* p) { return 0x14; }
+s32 CollVolume::GetPacketSize(RPacket* p) { return 0x14; }
 
 void CollVolume::vf38(u8* out) { *out = 0; }

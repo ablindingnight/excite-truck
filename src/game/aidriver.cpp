@@ -79,10 +79,10 @@ public:
     virtual u32 Flags(void);
     virtual void Connect(void);
     virtual void Stop(void);
-    virtual void vf30(void);
-    virtual void vf38(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void vf3C(const RVec3* pt, RVec3* imp, int a, u8* other);
-    virtual void vf44(void);
+    virtual void Reset(void);
+    virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* pt, RVec3* imp, int a, u8* other);
+    virtual void OnPlaced(void);
     u8 pad[0x308];
 };
 

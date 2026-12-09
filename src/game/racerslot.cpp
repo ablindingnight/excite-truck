@@ -118,7 +118,7 @@ int fn_8026A698(u8* p, int i) {
     int ok = 1;
     if (car->type == 'PCAR') {
         Controller* ctl = ((SpringCar*)car)->ctl;
-        if (ctl->vf14() & 0x20) {
+        if (ctl->Flags() & 0x20) {
             ok = 0;
         }
     }

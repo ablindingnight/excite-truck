@@ -35,7 +35,7 @@ public:
     virtual ~Sound(void) {}
     virtual void vf0C(void) { delete this; }
     virtual int vf10(void) = 0;
-    virtual int vf14(void) { return 0; }
+    virtual int Rebind(void) { return 0; }
     virtual void Play(void) = 0;
     virtual void PlayLooped(void) = 0;
     virtual void Stop(void) = 0;

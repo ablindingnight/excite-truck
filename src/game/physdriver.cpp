@@ -65,19 +65,19 @@ public:
     virtual f32 Throttle(void) = 0;      // 0x10
     virtual f32 Brake(void) = 0;         // 0x14
     virtual f32 ClutchEngagement(void) = 0;  // 0x18
-    virtual f32 vf1C(void) = 0;          // 0x1C
+    virtual f32 EBrake(void) = 0;          // 0x1C
     virtual s32 Gear(void) = 0;          // 0x20
     virtual void SetGear(s32 g) = 0;     // 0x24
     virtual void SetThrottle(f32 v) = 0;  // 0x28
-    virtual u8 vf2C(void) = 0;           // 0x2C
-    virtual u8 vf30(void) = 0;           // 0x30
-    virtual u8 vf34(void) = 0;           // 0x34
-    virtual u8 vf38(void) = 0;           // 0x38
-    virtual u8 vf3C(void) = 0;           // 0x3C
-    virtual f32 vf40(void) = 0;          // 0x40
-    virtual f32 vf44(void) = 0;          // 0x44
-    virtual f32 vf48(void) = 0;          // 0x48
-    virtual u8 vf4C(void) = 0;           // 0x4C
+    virtual u8 Horn(void) = 0;           // 0x2C
+    virtual u8 ThrottlePressed(void) = 0;           // 0x30
+    virtual u8 Reverse(void) = 0;           // 0x34
+    virtual u8 Help(void) = 0;           // 0x38
+    virtual u8 Airlift(void) = 0;           // 0x3C
+    virtual f32 Look(void) = 0;          // 0x40
+    virtual f32 Pitch(void) = 0;          // 0x44
+    virtual f32 Roll(void) = 0;          // 0x48
+    virtual u8 LookBack(void) = 0;           // 0x4C
     virtual void SetRumbleA(f32 a, f32 b, f32 c) = 0;  // 0x50
     virtual void SetRumbleB(f32 a, f32 b, f32 c) = 0;  // 0x54
     virtual void SetRumbleC(f32 a, f32 b) = 0;         // 0x58
@@ -103,19 +103,19 @@ public:
     virtual f32 Throttle(void);
     virtual f32 Brake(void);
     virtual f32 ClutchEngagement(void);
-    virtual f32 vf1C(void);
+    virtual f32 EBrake(void);
     virtual s32 Gear(void);
     virtual void SetGear(s32 g);
     virtual void SetThrottle(f32 v);
-    virtual u8 vf2C(void);
-    virtual u8 vf30(void);
-    virtual u8 vf34(void);
-    virtual u8 vf38(void);
-    virtual u8 vf3C(void);
-    virtual f32 vf40(void);
-    virtual f32 vf44(void);
-    virtual f32 vf48(void);
-    virtual u8 vf4C(void);
+    virtual u8 Horn(void);
+    virtual u8 ThrottlePressed(void);
+    virtual u8 Reverse(void);
+    virtual u8 Help(void);
+    virtual u8 Airlift(void);
+    virtual f32 Look(void);
+    virtual f32 Pitch(void);
+    virtual f32 Roll(void);
+    virtual u8 LookBack(void);
     virtual void SetRumbleA(f32 a, f32 b, f32 c);
     virtual void SetRumbleB(f32 a, f32 b, f32 c);
     virtual void SetRumbleC(f32 a, f32 b);
@@ -918,7 +918,7 @@ f32 PhysDriver::ClutchEngagement(void) {
     return MIN(1.0f, t);
 }
 
-f32 PhysDriver::vf1C(void) { return eBrakeInput; }
+f32 PhysDriver::EBrake(void) { return eBrakeInput; }
 
 s32 PhysDriver::Gear(void) { return gear; }
 
@@ -964,23 +964,23 @@ void PhysDriver::PushTiltHistory(void) {
     }
 }
 
-u8 PhysDriver::vf2C(void) { return hornHeld; }
+u8 PhysDriver::Horn(void) { return hornHeld; }
 
-u8 PhysDriver::vf30(void) { return throttleJustPressed; }
+u8 PhysDriver::ThrottlePressed(void) { return throttleJustPressed; }
 
-u8 PhysDriver::vf3C(void) { return airliftHeld; }
+u8 PhysDriver::Airlift(void) { return airliftHeld; }
 
-u8 PhysDriver::vf34(void) { return reverseHeld; }
+u8 PhysDriver::Reverse(void) { return reverseHeld; }
 
-u8 PhysDriver::vf38(void) { return helpHeld; }
+u8 PhysDriver::Help(void) { return helpHeld; }
 
-f32 PhysDriver::vf40(void) { return lookInput; }
+f32 PhysDriver::Look(void) { return lookInput; }
 
-f32 PhysDriver::vf44(void) { return pitchInput; }
+f32 PhysDriver::Pitch(void) { return pitchInput; }
 
-f32 PhysDriver::vf48(void) { return rollInput; }
+f32 PhysDriver::Roll(void) { return rollInput; }
 
-u8 PhysDriver::vf4C(void) { return lookBackHeld; }
+u8 PhysDriver::LookBack(void) { return lookBackHeld; }
 
 int PhysDriver::vf60(void) {
     return forced || fn_801A8EE4(&brakingButton);

@@ -47,7 +47,7 @@ extern "C" {
 static inline void CollideShapes2(CollVolume* a, CollShape* s) {
     int j;
     for (j = 0; j < a->nAdded; j++) {
-        a->sub[j]->vf10((u8*)s);
+        a->sub[j]->Collide((u8*)s);
     }
 }
 
@@ -65,7 +65,7 @@ void CollideVolumes(CollVolume* a, CollVolume* b) {
 
 static inline void CollideShapes(CollVolume* p, CollShape* s) {
     for (int i = 0; i < p->nAdded; i++) {
-        p->sub[i]->vf10((u8*)s);
+        p->sub[i]->Collide((u8*)s);
     }
 }
 
@@ -76,7 +76,7 @@ void fn_801E2084(CollShape* s, CollVolume* p) {
 void ProcessRayCollision(CollShape* s, RayQuery* q) {
     if (!q->filter || q->filter(s->surface)) {
         RVec3 n;
-        if (s->vf18(&q->from, &q->dir, q->t, &n)) {
+        if (s->IntersectRay(&q->from, &q->dir, q->t, &n)) {
             q->hit = 1;
         }
     }
@@ -167,7 +167,7 @@ void CollidePhobs(CollVolume** list, int n) {
     for (int i = 0; i < n; i++) {
         CollVolume* p = list[i];
         for (int j = 0; j < p->nAdded; j++) {
-            p->Shape(j)->vf0C();
+            p->Shape(j)->UpdatePosition();
         }
     }
     f32 scale = 10.0f;
@@ -182,7 +182,7 @@ void CollidePhobs(CollVolume** list, int n) {
             for (k = 0; k < nc; it.w++, k++) {
                 for (it.nd = (*it.w)->head; it.nd; it.nd = it.nd->next) {
                     it.p = it.nd->phob;
-                    if (p < it.p || !it.p->vf44()) {
+                    if (p < it.p || !it.p->IsActive()) {
                         CollideVolumes(p, it.p);
                     }
                 }
@@ -265,12 +265,12 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
         for (k = 0; k < nc; it.w++, k++) {
             for (it.nd = (*it.w)->head; it.nd; it.nd = it.nd->next) {
                 it.p = it.nd->phob;
-                if (it.p && it.p->vf44()) {
+                if (it.p && it.p->IsActive()) {
                     for (int j = 0; j < it.p->nAdded; j++) {
                         CollShape* s = it.p->Shape(j);
                         s32 id = s->surface;
                         if (!filter || filter(id)) {
-                            if (s->vf18(from, &dir, &t, outNormal)) {
+                            if (s->IntersectRay(from, &dir, &t, outNormal)) {
                                 *outSurf = id;
                                 hit = 1;
                                 *outBody = it.p;
@@ -300,12 +300,12 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
         DebugPrint("physcollide: using slow PhysCollideCheckRay path %08x", gPhysicsFrame);
         for (int i = 0; i < n; i++) {
             CollVolume* p = list[i];
-            if (p && p->vf44()) {
+            if (p && p->IsActive()) {
                 for (int j = 0; j < p->nAdded; j++) {
                     CollShape* s = p->Shape(j);
                     s32 id = s->surface;
                     if (!filter || filter(id)) {
-                        if (s->vf18(from, &dir, &t, outNormal)) {
+                        if (s->IntersectRay(from, &dir, &t, outNormal)) {
                             *outSurf = id;
                             hit = 1;
                             *outBody = p;
@@ -322,7 +322,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
                 for (int k = 0; k < g[i]->count; k++) {
                     StaticCollObject* it = g[i]->items[k];
                     if (it->b40) {
-                        if (it->shape->vf18(from, &dir, &t, outNormal)) {
+                        if (it->shape->IntersectRay(from, &dir, &t, outNormal)) {
                             hit = 1;
                             *outSurf = it->shape->surface;
                             *outBody = 0;

@@ -370,15 +370,15 @@ void CollectActivePhobs(void) {
     gActivePhobCount = 0;
     for (i = 0; i < gPhobCount; i++) {
         Phob* p = gPhobArray[i];
-        if (p->vf44() && p->vf40()) {
+        if (p->IsActive() && p->IsRigidBody()) {
             gActivePhobs[gActivePhobCount++] = p;
         }
     }
 }
 
-int CollVolume::vf40(void) { return 0; }
+int CollVolume::IsRigidBody(void) { return 0; }
 
-int CollVolume::vf44(void) { return 1; }
+int CollVolume::IsActive(void) { return 1; }
 
 void ResetWorldMorphs(void) {
     int i;
@@ -434,7 +434,7 @@ void NormalizeNextPhob(void) {
         gNextPhob = 0;
     }
     p = gPhobArray[gNextPhob];
-    if (p && p->vf40()) {
+    if (p && p->IsRigidBody()) {
         PVec3 z;
         PVec3 y;
         PVec3 x;
@@ -465,7 +465,7 @@ void UpdatePhobs(void) {
         ProcessReplayData(gPhobArray, gPhobCount);
     }
     for (i = 0; i < gActivePhobCount; i++) {
-        gActivePhobs[i]->vf20();
+        gActivePhobs[i]->PostUpdate();
     }
 }
 
@@ -547,7 +547,7 @@ void UpdatePhysicsTick(void) {
         }
         UpdatePhobs();
         for (int i = 0; i < gPhobCount; i++) {
-            PhobCar* c = gPhobArray[i]->vf3C();
+            PhobCar* c = gPhobArray[i]->GetRigidBody();
             if (c) {
                 c->f1E4 = 0;
             }
@@ -569,7 +569,7 @@ void UpdatePhysicsTick(void) {
     }
 }
 
-RigidBody* CollVolume::vf3C(void) { return 0; }
+RigidBody* CollVolume::GetRigidBody(void) { return 0; }
 
 int fn_801781C0(s32 x) {
     switch (x) {
@@ -690,7 +690,7 @@ int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, 
 
 void AddPhob(Phob* p) {
     gPhobArray[gPhobCount++] = p;
-    if (p->vf40()) {
+    if (p->IsRigidBody()) {
         fn_801B5318(p);
     }
 }
@@ -853,10 +853,10 @@ s32 HandlePhobPrintEvent(u16* m) {
     return m[0] + 4;
 }
 
-// CollShape::vf4C (slot 0x4C of the sphcoll shape tables), by its linker name. Empty in retail; the dead debug
+// CollShape::DrawDebug (slot 0x4C of the sphcoll shape tables), by its linker name. Empty in retail; the dead debug
 // format string below is all that is left of its body (it was labelled PhysTaskDumpCars after that string).
 static char kPhysTaskDumpCarsFormat[] = "PhysTaskDumpCars: %2d - (%3.2f, %3.2f, %3.2f) tri %d";
-extern "C" void vf4C__9CollShapeFv(void) {}
+extern "C" void DrawDebug__9CollShapeFv(void) {}
 
 void CollVolume::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {}  // empty; in every collision vtable
 
@@ -1026,14 +1026,14 @@ void fn_80179110(void) {
     gPhysMessageSerial++;
 }
 
-void fn_80179140(void) {
+void PostRacePhobs(void) {
     int i;
     for (i = 0; i < gPhobCount; i++) {
-        gPhobArray[i]->vf14();
+        gPhobArray[i]->PostRace();
     }
 }
 
-void CollVolume::vf14(void) {}  // empty; in every collision vtable
+void CollVolume::PostRace(void) {}  // empty; in every collision vtable
 
 void CleanupRaceSession(void) {
     int i;
@@ -1252,7 +1252,7 @@ StatePacket* PackPhysicsState(void) {
     f32 now = gPhysicsTime;
     p->time = 0.016683351f * (gPhysicsTickAlpha - 1.0f) + now;
     for (i = 0; i < gPhobCount; i++) {
-        gPhobArray[i]->vf28(buf);
+        gPhobArray[i]->FillDrawState(buf);
     }
     FillDeityStatus(p);
     FillDamageInfo(p);
@@ -1268,7 +1268,7 @@ StatePacket* PackPhysicsState(void) {
     return p;
 }
 
-// A volume's draw state in the frame buffer (CollVolume::vf28 writes it). Name unproven.
+// A volume's draw state in the frame buffer (CollVolume::FillDrawState writes it). Name unproven.
 struct PhobPose {
     PlainValMatrix mtx;  // offset 0x0
     s16 hint;            // offset 0x30
@@ -1284,9 +1284,9 @@ static inline void LerpMtx(PlainValMatrix* out, const PlainValMatrix* a, const P
     }
 }
 
-// CollVolume::vf28, by its linker name (the class is named Phob here; port: CollVolume::vf28). The blend is the
-// same 12-float LerpMtx loop as Ball::vf28 (exact sibling); with it the old const-pointer crutch is gone.
-void vf28__10CollVolumeFPUc(Phob* v, u8* buf) {  // writes the draw state
+// CollVolume::FillDrawState, by its linker name (the class is named Phob here; port: CollVolume::FillDrawState). The blend is the
+// same 12-float LerpMtx loop as Ball::FillDrawState (exact sibling); with it the old const-pointer crutch is gone.
+void FillDrawState__10CollVolumeFPUc(Phob* v, u8* buf) {  // writes the draw state
     u8* o = buf + v->a8;
     PlainValMatrix* out = (PlainValMatrix*)o;
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {

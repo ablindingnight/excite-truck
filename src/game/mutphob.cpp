@@ -79,11 +79,11 @@ public:
     virtual ~MutPhob(void);
     virtual void Reset(void);
     virtual void Update(void);
-    virtual void vf28(u8* buf);
-    virtual s32 vf2C(RPacket* p);
-    virtual void vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
-    virtual s32 vf34(RPacket* p);
-    virtual int vf44(void);
+    virtual void FillDrawState(u8* buf);
+    virtual s32 GetPacketSize(RPacket* p);
+    virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
+    virtual s32 FillPacket(RPacket* p);
+    virtual int IsActive(void);
     virtual void OnHit(const RVec3* f, const RVec3* at, int kind, void* c);
     s32 model;        // offset 0x1EC
     s32 mask;         // offset 0x1F0
@@ -182,7 +182,7 @@ MutPhob* GetFreeOrOldestMutPhob(void) {
     MutPhob* oldest = 0;
     f32 t = 0.0f;
     for (int i = 0; i < gMutPhobCount; i++) {
-        if (!gMutPhobs[i]->vf44()) {
+        if (!gMutPhobs[i]->IsActive()) {
             return gMutPhobs[i];
         }
         if (!oldest || gMutPhobs[i]->time < t) {
@@ -196,7 +196,7 @@ MutPhob* GetFreeOrOldestMutPhob(void) {
 
 }  // extern "C"
 
-int MutPhob::vf44(void) { return model != -1; }
+int MutPhob::IsActive(void) { return model != -1; }
 
 struct MutKind {
     const char* name;
@@ -252,7 +252,7 @@ void MutPhob::Reset(void) {
     home.rot.z.Set(0.0f, 0.0f, 1.0f);
     home.pos.Set(0.0f, -1000.0f, 0.0f);
     offset = RVec3(0.0f, 0.0f, 0.0f);
-    CollVolume::vf20();
+    CollVolume::PostUpdate();
     mtx = home;
     CollVolume::Transform();
     RigidBody::Reset();
@@ -287,7 +287,7 @@ static inline void LerpMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
     }
 }
 
-void MutPhob::vf28(u8* buf) {
+void MutPhob::FillDrawState(u8* buf) {
     MutPose* p = (MutPose*)(buf + a8);
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         p->mtx = world;
@@ -335,7 +335,7 @@ void PlaceChunkWithSettings(MutPhob* p, int model, int mask, const RMtx* xf, con
     p->SetMass(c->mass, c->mx, c->my, c->mz);
     InitializePhobShape(p, c);
     p->offset = *offset;
-    p->CollVolume::vf20();
+    p->CollVolume::PostUpdate();
     p->mtx = *xf;
     p->CollVolume::Transform();
 }
@@ -357,7 +357,7 @@ void ParkMutPhob(MutPhob* p) {
     p->home.rot.z.Set(0.0f, 0.0f, 1.0f);
     p->home.pos.Set(0.0f, -1000.0f, 0.0f);
     p->offset = RVec3(0.0f, 0.0f, 0.0f);
-    p->CollVolume::vf20();
+    p->CollVolume::PostUpdate();
     p->mtx = p->home;
     p->CollVolume::Transform();
     p->SetActive(0);
@@ -425,11 +425,11 @@ void SwingMutPhobUpright(MutPhob* p, f32 now) {
 
 }  // extern "C"
 
-s32 MutPhob::vf2C(RPacket* p) { return 0; }
+s32 MutPhob::GetPacketSize(RPacket* p) { return 0; }
 
-void MutPhob::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
+void MutPhob::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     *nb = 0;
     *na = 0;
 }
 
-s32 MutPhob::vf34(RPacket* p) { return 0; }
+s32 MutPhob::FillPacket(RPacket* p) { return 0; }

@@ -45,14 +45,14 @@ public:
             AddCollVolumeOffset((u8*)owner, &center);
         }
     }
-    virtual void vf0C(void);
-    virtual void vf10(u8* other);
-    virtual void vf14(void);
-    virtual int vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
-    virtual void vf28(void);
-    virtual void vf38(RVec3* lo, RVec3* hi) const;
+    virtual void UpdatePosition(void);
+    virtual void Collide(u8* other);
+    virtual void CollideGround(void);
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual void Reset(void);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
-    virtual void vf4C(void);
+    virtual void DrawDebug(void);
     virtual ~SphereShape(void) {}
     f32 radius;    // offset 0x24
     RVec3 center;  // offset 0x28
@@ -73,8 +73,8 @@ public:
         along = b;
         type = 'FLSR';
     }
-    virtual void vf10(u8* other);
-    virtual void vf14(void);
+    virtual void Collide(u8* other);
+    virtual void CollideGround(void);
     virtual ~FlatSphereShape(void);
     f32 across;  // offset 0x54
     f32 along;   // offset 0x58
@@ -85,9 +85,9 @@ public:
 class AttachedSphereShape : public SphereShape {
 public:
     AttachedSphereShape(u32 data, u32 swap);
-    virtual void vf0C(void);
-    virtual void vf14(void);
-    virtual void vf24(const RVec3* v, const RVec3* at, int kind, void* c, void* by);
+    virtual void UpdatePosition(void);
+    virtual void CollideGround(void);
+    virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);
     virtual ~AttachedSphereShape(void);
     u8* attach;  // offset 0x54: the attachment
     f32 f58;     // offset 0x58
@@ -98,8 +98,8 @@ public:
 class BoxSphereShape : public SphereShape {
 public:
     BoxSphereShape(const RMtx* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx, f32 hy, f32 hz);
-    virtual void vf14(void);
-    virtual void vf28(void);
+    virtual void CollideGround(void);
+    virtual void Reset(void);
     virtual ~BoxSphereShape(void);
     f32 friction;     // offset 0x54: scales the corner friction limit
     PlainRVec3 half;  // offset 0x58: the box half sizes
@@ -111,7 +111,7 @@ public:
 class OffsetSphereShape : public SphereShape {
 public:
     virtual void vf1C(void);
-    virtual void vf28(void);
+    virtual void Reset(void);
     virtual ~OffsetSphereShape(void);
     PlainRVec3 localOffset;  // offset 0x54: the local centre is reset from here
     u8 pad60[0x78 - 0x60];
@@ -130,17 +130,17 @@ class SphereGroup : public CollShape {
 public:
     SphereGroup(const RMtx* frame, CollVolume* owner);
     virtual ~SphereGroup(void);
-    virtual void vf0C(void);
-    virtual void vf10(u8* other);
-    virtual void vf14(void);
-    virtual int vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
-    virtual void vf28(void);
-    virtual void vf38(RVec3* lo, RVec3* hi) const;
+    virtual void UpdatePosition(void);
+    virtual void Collide(u8* other);
+    virtual void CollideGround(void);
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual void Reset(void);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
     virtual void SetSurface(int m);
     virtual void vf44(u32 v);
     virtual void vf48(void);
-    virtual void vf4C(void);
+    virtual void DrawDebug(void);
     CollShape* vols[16];  // offset 0x24: the spheres
     SpherePart parts[16];  // offset 0x64: each sphere, unscaled
     f32 f164;   // offset 0x164
@@ -170,9 +170,9 @@ public:
         rad = r;
         half = h;
     }
-    virtual int vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
     virtual f32 Radius(void);
-    virtual void vf4C(void);
+    virtual void DrawDebug(void);
     virtual ~TubeBase(void) {}
     f32 rad;   // offset 0x24
     f32 half;  // offset 0x28: half the length between the end spheres
@@ -185,10 +185,10 @@ public:
     TubeShape(CollVolume* o, const RMtx* m, f32 k, f32 s, f32 r, f32 h) : TubeBase(o, m, k, s, r, h) {}
     TubeShape(f32 k, f32 s, f32 r, f32 h) : TubeBase(k, s, r, h) {}
     TubeShape(f32 k, f32 r, f32 h) : TubeBase(k, r, h) {}
-    virtual void vf10(u8* other);
-    virtual void vf14(void);
-    virtual void vf38(RVec3* lo, RVec3* hi) const;
-    virtual void vf4C(void);
+    virtual void Collide(u8* other);
+    virtual void CollideGround(void);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const;
+    virtual void DrawDebug(void);
     virtual ~TubeShape(void);
 };
 
@@ -249,11 +249,11 @@ public:
         a34 = 0;
         radius = w + (f32)sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
     }
-    virtual void vf10(u8* other);
-    virtual int vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
-    virtual void vf38(RVec3* lo, RVec3* hi) const;
+    virtual void Collide(u8* other);
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
-    virtual void vf4C(void);
+    virtual void DrawDebug(void);
     virtual ~BoxShape(void) {}
     virtual u32 vf50(void);
     RVec3 half;  // offset 0x24
@@ -266,7 +266,7 @@ public:
 class OrientedBoxShape : public BoxShape {
 public:
     OrientedBoxShape(const RMtx* frame, const RVec3& c, CollVolume* owner, f32 k, f32 skin, f32 hx, f32 hy, f32 hz);
-    virtual void vf0C(void);
+    virtual void UpdatePosition(void);
     virtual u8* vf54(void);
     virtual ~OrientedBoxShape(void);
     PlainRVec3 centre;   // offset 0x38
@@ -278,10 +278,10 @@ public:
 class RagdollShape : public CollShape {
 public:
     RagdollShape(const RMtx* frame, void* strip, CollVolume* owner, f32 r);
-    virtual void vf10(u8* other);
-    virtual void vf38(RVec3* lo, RVec3* hi) const;
+    virtual void Collide(u8* other);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
-    virtual void vf4C(void);
+    virtual void DrawDebug(void);
     virtual ~RagdollShape(void);
     f32 radius;  // offset 0x24
     s32 f28;     // offset 0x28
@@ -297,11 +297,11 @@ public:
         inner = r;
         ring = w;
     }
-    virtual void vf10(u8* other);
-    virtual void vf14(void);
-    virtual void vf38(RVec3* lo, RVec3* hi) const;
+    virtual void Collide(u8* other);
+    virtual void CollideGround(void);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
-    virtual void vf4C(void);
+    virtual void DrawDebug(void);
     virtual ~RingVol(void);
     f32 inner;  // offset 0x24
     f32 ring;   // offset 0x28
@@ -326,10 +326,10 @@ class PolyShape : public CollShape {
 public:
     PolyShape(const RMtx* frame, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 k, f32 skin);
     PolyShape(const RMtx* frame, const char* name, f32 k, f32 skin);  // from the named .val table (trackobj)
-    virtual void vf10(u8* other);
-    virtual void vf38(RVec3* lo, RVec3* hi) const;
+    virtual void Collide(u8* other);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
-    virtual void vf4C(void);
+    virtual void DrawDebug(void);
     virtual ~PolyShape(void);
     PlainRVec3 lo;   // offset 0x24: bounds
     PlainRVec3 hi;   // offset 0x30
@@ -346,11 +346,11 @@ public:
     MeshShape(const RMtx* frame, const char* name, CollVolume* owner);  // from the named mesh (0x40 bytes)
     MeshShape(u32 data, u32 inPlace);  // from file data; the mesh is built in place at 0x40 when `inPlace`
     virtual ~MeshShape(void);
-    virtual void vf10(u8* other);
-    virtual int vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
-    virtual void vf38(RVec3* lo, RVec3* hi) const;
+    virtual void Collide(u8* other);
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
-    virtual void vf4C(void);
+    virtual void DrawDebug(void);
     u8* mesh;  // offset 0x24: its mesh (built in place at 0x40 from file data)
     RVec3 min;  // offset 0x28: the mesh's bounds
     RVec3 max;  // offset 0x34

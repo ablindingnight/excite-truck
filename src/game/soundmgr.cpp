@@ -147,7 +147,7 @@ void SoundManager::SetListener(const Listener& l, int i) { listeners[i] = l; }
 
 void SoundManager::SetListenerCount(s32 n) { numListeners = n; }
 
-void Mixer::vf28(void) {}
+void Mixer::StopAll(void) {}
 
 void SoundManager::Process(void) {
     int i;

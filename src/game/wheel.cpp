@@ -132,7 +132,7 @@ static inline RVec3 LerpV(const RVec3& a, const RVec3& b, f32 t) {
 }
 
 
-void Wheel::vf28(u8* buf) {
+void Wheel::FillDrawState(u8* buf) {
     WheelPose* p = (WheelPose*)(buf + a8);
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         p->mtx = world;
@@ -149,8 +149,8 @@ void Wheel::vf28(u8* buf) {
     p->live = live;
 }
 
-void Wheel::vf20(void) {
-    CollVolume::vf20();
+void Wheel::PostUpdate(void) {
+    CollVolume::PostUpdate();
     f32 now = gPhysicsTime;
     live = now > time && now < time + 40.0f;
     if (mtx.pos.y <= -499.5f) {
@@ -168,7 +168,7 @@ void Wheel::Reset(void) {
     SetActive(1);
     CollShape* s = Shape();
     if (s) {
-        s->vf28();  // slot 0x28 (wakes the shape)
+        s->Reset();  // slot 0x28 (wakes the shape)
         ((SphereShape*)s)->radius = 1.0f;
     }
     gNextLooseWheel = 0;
@@ -228,7 +228,7 @@ extern "C" void InitLooseWheel(Wheel* w, const RMtx* m, const RVec3* v, const RV
     w->hint[0] = *hint;
 }
 
-s32 Wheel::vf2C(RPacket* p) {
+s32 Wheel::GetPacketSize(RPacket* p) {
     s32 n = 1;
     if (*(u8*)p) {
         n = 0x21;
@@ -236,23 +236,23 @@ s32 Wheel::vf2C(RPacket* p) {
     return n;
 }
 
-s32 Wheel::vf34(RPacket* p) {
+s32 Wheel::FillPacket(RPacket* p) {
     u8* b = (u8*)p;
     b[0] = live;
     if (live) {
-        return RigidBody::vf34((RPacket*)(b + 1)) + 1;
+        return RigidBody::FillPacket((RPacket*)(b + 1)) + 1;
     }
     return 1;
 }
 
-void Wheel::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* __restrict nb) {
-    *na = vf2C(a);
-    *nb = vf2C((RPacket*)b);
+void Wheel::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* __restrict nb) {
+    *na = GetPacketSize(a);
+    *nb = GetPacketSize((RPacket*)b);
     if (*(u8*)a && *(u8*)b) {
         s32 sa;
         s32 sb;
         live = 1;
-        RigidBody::vf30(t, (RPacket*)((u8*)a + 1), (const RPacket*)((const u8*)b + 1), &sa, &sb);
+        RigidBody::ApplyPackets(t, (RPacket*)((u8*)a + 1), (const RPacket*)((const u8*)b + 1), &sa, &sb);
     } else {
         live = 0;
         mtx.pos.y = -500.5f;

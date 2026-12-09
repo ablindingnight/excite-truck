@@ -21,10 +21,10 @@ void WaitForResourceSet(const char* name);
 void fn_801DCDA0(void);
 void FreeTrackHeightfield(void);
 void fn_802E3D00(void);
-void fn_80206484(const char* name);
+void LoadSoundSamples(const char* name);
 void* SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(void* p);
-void fn_80206518(void);
+void ReleaseSoundSamples(void);
 void fn_8020CA38(void);
 void LoadTrackMusic(RaceSetup* rs);
 void fn_802103B8(RaceSetup* rs);
@@ -177,7 +177,7 @@ void PreloadTrack(RaceSetup* rs) {
         gTrackWeatherFileName[0] = 0;
     }
     LoadTimerBegin("preload_track", 1, 1, 45345.0f);
-    fn_80206484("racesnd.res");
+    LoadSoundSamples("racesnd.res");
     gRaceSpeechBank = SpuQueueLoadBank("speech");
     LoadTimerProgress();
 }
@@ -185,7 +185,7 @@ void PreloadTrack(RaceSetup* rs) {
 void UnloadTrackData(RaceSetup* rs) {
     UnloadAudioBankQueue(gRaceSpeechBank);
     gRaceSpeechBank = 0;
-    fn_80206518();
+    ReleaseSoundSamples();
     fn_8020CA38();
     gRaceEventInfo = 0;
     gHasTrackResource = 0;

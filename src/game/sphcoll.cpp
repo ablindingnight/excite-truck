@@ -116,7 +116,7 @@ struct SphCache {
 extern s32 gPhysicsFrame;
 extern "C" void SetRagdollShapeParams(RagdollShape* p, f32 r, u32 a, u32 b);
 
-// A collision shape (CollShape family: destructor at 0x08, vf20 friction, Radius 0x3C).
+// A collision shape (CollShape family: destructor at 0x08, Push friction, Radius 0x3C).
 class VEx {
 public:
     virtual ~VEx(void);
@@ -656,12 +656,12 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
                 }
             }
             if ((fast || qk == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
-                ((CarBody*)pb)->speed > Mph(15.0f) && q->vf30()) {
+                ((CarBody*)pb)->speed > Mph(15.0f) && q->GetData()) {
                 f32 sc = fn_8018AE7C((u8*)pb);
                 J.x *= sc;
                 J.y *= sc;
                 J.z *= sc;
-                PlayerCtx* ctx = (PlayerCtx*)q->vf30();
+                PlayerCtx* ctx = (PlayerCtx*)q->GetData();
                 int was = ctx->Get();
                 DestroyTree(ctx, ((CarBody*)pb)->index);
                 int now = ctx->Get();
@@ -690,7 +690,7 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
     VE(q)->v1C(imp, pq, p->surface, (u32)pb);
 }
 
-u32 CollShape::vf30(void) {
+u32 CollShape::GetData(void) {
     return (u32)this->data; }
 
 
@@ -1963,7 +1963,7 @@ void CollShape::vf1C(void) {
     }
 }
 
-void CollShape::vf20(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g) {
+void CollShape::Push(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g) {
     if (owner) {
         ((RigidBody*)owner)->Push(this, a, b, c, d, e, f, g);
     } else if (data) {
@@ -1973,19 +1973,19 @@ void CollShape::vf20(void* a, const RVec3* b, const RVec3* c, int d, const RVec3
 
 // Forwards an impulse notice (RigidBody::Push records the shape) to the owner's slot 0x4C, RigidBody::OnImpulse,
 // with the same arguments (the call passes them through untouched in r4-r8).
-void CollShape::vf24(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
+void CollShape::OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
     if (owner) {
         ((RigidBody*)owner)->OnImpulse(v, at, kind, c, by);
     }
 }
 
-void CollShape::vf2C(u8* q) {
+void CollShape::SetData(u8* q) {
     u8* p = (u8*)this;
     this->data = q;
-    ((CollShape*)p)->vf34((RMtx*)(q + 4));
+    ((CollShape*)p)->SetFrame((RMtx*)(q + 4));
 }
 
-void CollShape::vf34(RMtx* p_v) {
+void CollShape::SetFrame(RMtx* p_v) {
     u8* p = (u8*)this;
     this->frame = p_v; }
 
@@ -2033,7 +2033,7 @@ void AddCollVolumeOffset(u8* p, RVec3* v) {
 }
 
 // World centre = frame * local centre.
-void SphereShape::vf0C(void) {
+void SphereShape::UpdatePosition(void) {
     RMtx* f = frame;
     MulVec(&f34, &center, f);
     f34.x = f34.x + f->pos.x;
@@ -2041,7 +2041,7 @@ void SphereShape::vf0C(void) {
     f34.z = f34.z + f->pos.z;
 }
 
-void SphereShape::vf28(void) {
+void SphereShape::Reset(void) {
     this->b4C = 0;
     this->f40.x = 0.0f;
     this->f40.y = 0.0f;
@@ -2054,7 +2054,7 @@ void SphereShape::vf28(void) {
 void GamePanic(const char* fmt, ...);
 
 // Collides sphere `p` against volume `o` by its type tag.
-void SphereShape::vf10(u8* o) {
+void SphereShape::Collide(u8* o) {
     u8* p = (u8*)this;
     switch (((CollShape*)o)->type) {
     case 'RAGD':
@@ -2072,16 +2072,16 @@ void SphereShape::vf10(u8* o) {
         CollideSphereWithBox((SphereShape*)p, (BoxShape*)o, 0, 0);
         break;
     case 'GRUP':
-        ((CollShape*)o)->vf10(p);
+        ((CollShape*)o)->Collide(p);
         break;
     case 'RING':
         CollideSphereRing((SphereShape*)p, (RingVol*)o);
         break;
     case 'POLY':
-        ((CollShape*)o)->vf10(p);
+        ((CollShape*)o)->Collide(p);
         break;
     case 'PMSH':
-        ((CollShape*)o)->vf10(p);
+        ((CollShape*)o)->Collide(p);
         break;
     default:
         GamePanic("Unsupported collision type: Sphere-%x", ((CollShape*)o)->type);
@@ -2089,14 +2089,14 @@ void SphereShape::vf10(u8* o) {
     }
 }
 
-void SphereShape::vf14(void) {
+void SphereShape::CollideGround(void) {
     ResolveSphereGroundCollision(this, &this->f34.x, &this->f40.x, this->radius); }
 
-int SphereShape::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
+int SphereShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     return IntersectRaySphere((const f32*)from, (const f32*)dir, t, (f32*)n, &this->f34.x, this->radius);
 }
 
-void SphereShape::vf38(RVec3* lo, RVec3* hi) const {
+void SphereShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 c;
     RVec3 e;
     f32 r = this->radius;
@@ -2110,7 +2110,7 @@ void SphereShape::vf38(RVec3* lo, RVec3* hi) const {
     MulAdd(&hi->x, &c.x, &e.x, 1.0f);
 }
 
-void SphereShape::vf4C(void) {
+void SphereShape::DrawDebug(void) {
     f32 r = this->radius;
     r = r > 0.2f ? r : 0.2f;
     DrawDebugSphere((u8*)&this->f34.x, r, lbl_8055E598);
@@ -2119,7 +2119,7 @@ void SphereShape::vf4C(void) {
 void DebugPrint(const char* fmt, ...);
 
 // Collides flat sphere `p` against volume `o` by its type tag.
-void FlatSphereShape::vf10(u8* o) {
+void FlatSphereShape::Collide(u8* o) {
     u8* p = (u8*)this;
     switch (((CollShape*)o)->type) {
     case 'RAGD':
@@ -2138,7 +2138,7 @@ void FlatSphereShape::vf10(u8* o) {
         break;
     case 'GRUP':
     case 'POLY':
-        ((CollShape*)o)->vf10(p);
+        ((CollShape*)o)->Collide(p);
         break;
     case 'RING':
         CollideFlatSphereRing((FlatSphereShape*)p, (RingVol*)o);
@@ -2152,7 +2152,7 @@ void FlatSphereShape::vf10(u8* o) {
     }
 }
 
-void FlatSphereShape::vf14(void) {}
+void FlatSphereShape::CollideGround(void) {}
 
 // Complete vertical point correction; original helper boundary and name unproven.
 static inline void SetAttachedSphereY(f32* out, f32 relativeY, f32 radius, f32 attachmentHeight) {
@@ -2164,7 +2164,7 @@ static inline void SetAttachedSphereY(f32* out, f32 relativeY, f32 radius, f32 a
 AttachedSphereShape::AttachedSphereShape(u32 data, u32 swap) : SphereShape(data, swap) {}
 
 // Re-centres the sphere on its attachment (offset by 0x58 / lift), then refreshes it.
-void AttachedSphereShape::vf0C(void) {
+void AttachedSphereShape::UpdatePosition(void) {
     u8* m = this->attach;
     PVec3A t = *(PVec3A*)(m + 0x30);
     const RVec3& ownerOffset = this->owner->offset;
@@ -2179,12 +2179,12 @@ void AttachedSphereShape::vf0C(void) {
     if (this->owner) {
         AddCollVolumeOffset((u8*)this->owner, (RVec3*)&this->center);
     }
-    SphereShape::vf0C();
+    SphereShape::UpdatePosition();
 }
 
 // Projects v onto the plane of p's frame row 1 (the result feeds a debug view that is compiled out).
-void AttachedSphereShape::vf24(const RVec3* v, const RVec3* at, int kind, void* ctx, void* by) {
-    CollShape::vf24(v, at, kind, ctx, by);
+void AttachedSphereShape::OnImpulse(const RVec3* v, const RVec3* at, int kind, void* ctx, void* by) {
+    CollShape::OnImpulse(v, at, kind, ctx, by);
     f32 d = -PSVECDotProduct(&this->frame->rot.y, v);
     RMtx* f = this->frame;
     f32 x = v->x + f->rot.y.x * d;
@@ -2193,8 +2193,8 @@ void AttachedSphereShape::vf24(const RVec3* v, const RVec3* at, int kind, void* 
     RVec3 c(x, y, z);
 }
 
-void AttachedSphereShape::vf14(void) {
-    u8* p = (u8*)this; ((SphereShape*)p)->SphereShape::vf14(); }
+void AttachedSphereShape::CollideGround(void) {
+    u8* p = (u8*)this; ((SphereShape*)p)->SphereShape::CollideGround(); }
 
 // Box volume (half sizes hx, hy, hz): a sphere bounding the largest half size, then the box fields.
 static inline f32 BoxBound(f32 hx, f32 hy, f32 hz) {  /* Helper name unproven */
@@ -2235,9 +2235,9 @@ BoxSphereShape::BoxSphereShape(const RMtx* m, const RVec3* c, CollVolume* o, f32
     slip[23] = 0.0f;
 }
 
-void BoxSphereShape::vf28(void) {
+void BoxSphereShape::Reset(void) {
     u8* p = (u8*)this;
-    ((SphereShape*)p)->SphereShape::vf28();
+    ((SphereShape*)p)->SphereShape::Reset();
     for (int i = 0; i < 24; i++) {
         slip[i] = 0.0f;
     }
@@ -2255,15 +2255,15 @@ struct BoxSlip {
     RVec3 slip[8];  // offset 0x64
 };
 
-// The volume's owning body through a getter: its value is a late temporary, not a named local (vf14 registers).
+// The volume's owning body through a getter: its value is a late temporary, not a named local (CollideGround registers).
 static inline RigidBody* BodyOf(CollShape* s) { return (RigidBody*)s->owner; }  // name unproven
-// The sphere radius through a getter: keeps it the second operand of the water-depth sum (vf14).
+// The sphere radius through a getter: keeps it the second operand of the water-depth sum (CollideGround).
 static inline f32 RadiusOf(const SphereShape* s) { return s->radius; }  // name unproven
 
 // Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring
 // impulse, clamped friction (with its own slip accumulator at 0x64) and the bounce event. In water (surface 7)
 // the box floats instead: buoyancy from the submerged depth on a bobbing water line, and drag.
-void BoxSphereShape::vf14(void) {
+void BoxSphereShape::CollideGround(void) {
     RigidBody* rb = BodyOf(this);
     int i;
     RVec3 at;
@@ -2405,9 +2405,9 @@ void BoxSphereShape::vf14(void) {
 void OffsetSphereShape::vf1C(void) {
     u8* p = (u8*)this; ((CollShape*)p)->CollShape::vf1C(); }
 
-void OffsetSphereShape::vf28(void) {
+void OffsetSphereShape::Reset(void) {
     u8* p = (u8*)this;
-    ((SphereShape*)p)->SphereShape::vf28();
+    ((SphereShape*)p)->SphereShape::Reset();
     this->center.x = this->localOffset.x;
     this->center.y = this->localOffset.y;
     this->center.z = this->localOffset.z;
@@ -2435,19 +2435,19 @@ SphereGroup::~SphereGroup(void) {
 // Provisional original ownership: out-of-line destructors in retail function order.
 OrientedBoxShape::~OrientedBoxShape(void) {}
 
-void SphereGroup::vf0C(void) {
-    ((CollShape*)this->child)->vf0C(); }
+void SphereGroup::UpdatePosition(void) {
+    ((CollShape*)this->child)->UpdatePosition(); }
 
 void UpdateSphereGroup(SphereGroup* p) {
     if (gPhysicsFrame != p->f180) {
         p->f180 = gPhysicsFrame;
         for (int i = 0; i < p->count; i++) {
-            p->vols[i]->vf0C();
+            p->vols[i]->UpdatePosition();
         }
     }
 }
 
-void SphereGroup::vf38(RVec3* lo, RVec3* hi) const {
+void SphereGroup::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 c;
     RVec3 e;
     f32 r = this->f178;
@@ -2526,7 +2526,7 @@ static inline void HitGroup(SphereGroup* p, SphereGroup* q) {
     u8* pb;
     u8* qb = (u8*)q->owner;
     if (qb && (pb = ((u8*&)p->owner)) != 0 && GroupBodyMass(pb) < GroupBodyMass(qb)) {
-        ((CollShape*)q)->vf10((u8*)p);
+        ((CollShape*)q)->Collide((u8*)p);
         return;
     }
     f32 dd = CentreDist2(p, q);
@@ -2539,7 +2539,7 @@ static inline void HitGroup(SphereGroup* p, SphereGroup* q) {
     }
 }
 
-void SphereGroup::vf10(u8* q) {
+void SphereGroup::Collide(u8* q) {
     u8* p = (u8*)this;
     RVec3* h;
     s32 type = ((CollShape*)q)->type;
@@ -2640,13 +2640,13 @@ void SphereGroup::vf10(u8* q) {
             CollideSphereRing((SphereShape*)((SphereGroup*)p)->vols[i], (RingVol*)q);
         }
     } else if (type == 'RAGD') {
-        ((CollShape*)q)->vf10(p);
+        ((CollShape*)q)->Collide(p);
     } else if (type == 'POLY') {
         int id;
         u8* car;
         UpdateSphereGroup((SphereGroup*)p);
         for (int i = 0; i < this->count; i++) {
-            ((CollShape*)q)->vf10((u8*)((SphereGroup*)p)->vols[i]);
+            ((CollShape*)q)->Collide((u8*)((SphereGroup*)p)->vols[i]);
         }
         car = ((u8*&)this->owner);
         if (IsCarObj(car)) {
@@ -2668,7 +2668,7 @@ void SphereGroup::vf10(u8* q) {
         u8* car;
         UpdateSphereGroup((SphereGroup*)p);
         for (int i = 0; i < this->count; i++) {
-            ((CollShape*)q)->vf10((u8*)((SphereGroup*)p)->vols[i]);
+            ((CollShape*)q)->Collide((u8*)((SphereGroup*)p)->vols[i]);
         }
         car = ((u8*&)this->owner);
         if (IsCarObj(car)) {
@@ -2705,7 +2705,7 @@ void SphereGroup::vf10(u8* q) {
 
 // Per-frame update of the sphere group; with a track mesh loaded and a car owner, each of its 4 wheels
 // (moved by the car's velocity) is tested against the mesh and every hit reported to the car.
-void SphereGroup::vf14(void) {
+void SphereGroup::CollideGround(void) {
     RVec3 hits[64];
     PVec3A wp;
     PVec3A c;
@@ -2714,7 +2714,7 @@ void SphereGroup::vf14(void) {
     u8* car;
     UpdateSphereGroup(this);
     for (int i = 0; i < this->count; i++) {
-        this->vols[i]->vf14();
+        this->vols[i]->CollideGround();
     }
     if (gTrackCollisionMesh) {
         car = ((u8*&)this->owner);
@@ -2746,7 +2746,7 @@ void SphereGroup::vf14(void) {
 }
 
 // Sweeps a ray against the group: a cheap slab test on the bounding sphere, then each member.
-int SphereGroup::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* out) {
+int SphereGroup::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* out) {
     const f32* c = &this->frame->pos.x;
     f32 d[3];
     d[0] = c[0] - ((const f32*)from)[0];
@@ -2768,9 +2768,9 @@ int SphereGroup::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* out) {
     return 0;
 }
 
-void SphereGroup::vf28(void) {
+void SphereGroup::Reset(void) {
     for (int i = 0; i < this->count; i++) {
-        this->vols[i]->vf28();
+        this->vols[i]->Reset();
     }
     this->f180 = -1;
 }
@@ -2794,10 +2794,10 @@ void SphereGroup::SetSurface(int v) {
     }
 }
 
-void SphereGroup::vf4C(void) {
-    ((CollShape*)this->child)->vf4C();
+void SphereGroup::DrawDebug(void) {
+    ((CollShape*)this->child)->DrawDebug();
     for (int i = 0; i < this->count; i++) {
-        this->vols[i]->vf4C();
+        this->vols[i]->DrawDebug();
     }
 }
 
@@ -2839,7 +2839,7 @@ static inline f32 ClampF(f32 v, f32 lo, f32 hi) {
     return v > lo ? v : lo;
 }
 
-int TubeBase::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
+int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     PVec3A hit;
     PVec3A on;
     f32 tr = 0.0f;
@@ -2882,7 +2882,7 @@ void DrawLineSegment(f32* a, f32* b, u32 color, f32 r);
 
 
 // Debug-draws the tube as a capsule.
-void TubeBase::vf4C(void) {
+void TubeBase::DrawDebug(void) {
     TubeSeg s = *(TubeSeg*)&this->frame->rot.z;
     f32 a[3];
     f32 b[3];
@@ -2894,7 +2894,7 @@ void TubeBase::vf4C(void) {
 TubeShape::TubeShape(u32 a, u32 swap) : TubeBase(a, swap) {}
 
 // Axis-aligned bounds of the volume: both axis end points (org +- axis * k), widened by k.
-void TubeShape::vf38(RVec3* lo, RVec3* hi) const {
+void TubeShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RMtx* m = this->frame;
     f32 k = LoadF(&this->rad);
     RVec3 org = m->pos;
@@ -2910,7 +2910,7 @@ void TubeShape::vf38(RVec3* lo, RVec3* hi) const {
 void DebugPrint(const char* fmt, ...);
 
 // Collides `p` against volume `o` by its type tag.
-void TubeShape::vf10(u8* o) {
+void TubeShape::Collide(u8* o) {
     u8* p = (u8*)this;
     switch (((CollShape*)o)->type) {
     case 'RAGD':
@@ -2939,7 +2939,7 @@ void TubeShape::vf10(u8* o) {
 }
 
 // Collides the tube's two end caps as spheres.
-void TubeShape::vf14(void) {
+void TubeShape::CollideGround(void) {
     RVec3 a;
     RVec3 b;
     RVec3 zero;
@@ -2954,7 +2954,7 @@ void TubeShape::vf14(void) {
     ResolveSphereGroundCollision(this, &b.x, &zero.x, r);
 }
 
-void TubeShape::vf4C(void) {
+void TubeShape::DrawDebug(void) {
     if (this->surface < 1000) {
         f32 x = this->rad;
         f32 z = this->half;
@@ -2976,7 +2976,7 @@ BoxShape::BoxShape(u32 a, u32 swap) : CollShape(a, swap) {
     }
 }
 
-void BoxShape::vf10(u8* obj) {
+void BoxShape::Collide(u8* obj) {
     u8* a = (u8*)this;
     switch (((CollShape*)obj)->type) {
     case 'FLSR':
@@ -2989,12 +2989,12 @@ void BoxShape::vf10(u8* obj) {
         fn_8019EA7C((TubeShape*)obj, (BoxShape*)a);
         break;
     case 'GRUP':
-        ((CollShape*)obj)->vf10(a);
+        ((CollShape*)obj)->Collide(a);
         break;
     }
 }
 
-int BoxShape::vf18(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
+int BoxShape::IntersectRay(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
     u8* p = (u8*)this;
     f32 z = this->half.z;
     f32 y = this->half.y;
@@ -3031,7 +3031,7 @@ static inline void BoxCorners(RVec3* c, f32 hx, f32 hy, f32 hz) {
     c[7].x = nx; c[7].y = ny; c[7].z = nz;
 }
 
-void BoxShape::vf38(RVec3* lo, RVec3* hi) const {
+void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 c[8];
     BoxCorners(c, this->half.x, this->half.y, this->half.z);
     RVec3 w;
@@ -3052,7 +3052,7 @@ void BoxShape::vf38(RVec3* lo, RVec3* hi) const {
     }
 }
 
-void BoxShape::vf4C(void) {
+void BoxShape::DrawDebug(void) {
     u8* p = (u8*)this;
     PlainValMatrix* src = (PlainValMatrix*)((BoxShape*)p)->vf50();
     PlainValMatrix x;
@@ -3072,7 +3072,7 @@ OrientedBoxShape::OrientedBoxShape(const RMtx* a, const RVec3& c, CollVolume* b,
 }
 
 // Takes the frame's rotation (0x44), then the world centre (0x68) = frame * local centre (0x38).
-void OrientedBoxShape::vf0C(void) {
+void OrientedBoxShape::UpdatePosition(void) {
     RMtx* f = this->frame;
     this->rot = f->rot;
     MulVec((RVec3*)&this->world, (RVec3*)&this->centre, f);
@@ -3093,7 +3093,7 @@ void SetRagdollShapeParams(RagdollShape* p, f32 r, u32 a, u32 b) {
     p->f2C = b;
 }
 
-void RagdollShape::vf38(RVec3* lo, RVec3* hi) const {
+void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
     f32 r = this->radius;
     RMtx* o = this->frame;
     RVec3 e;
@@ -3138,7 +3138,7 @@ static inline RVec3 HalfExtents(BoxShape* o) {
 static inline f32 BoxRad(BoxShape* o) { return o->radius; }
 
 
-void RagdollShape::vf10(u8* o) {
+void RagdollShape::Collide(u8* o) {
     if (((CollShape*)o)->type == 'GRUP') {
         f32 dd = DistSq(&this->frame->pos, &((CollShape*)o)->frame->pos);
         f32 r = this->radius + ((CollShape*)o)->Radius();
@@ -3212,7 +3212,7 @@ u8* OrientedBoxShape::vf54(void) {
 f32 SphereGroup::Radius(void) {
     return this->f178; }
 
-void RagdollShape::vf4C(void) {
+void RagdollShape::DrawDebug(void) {
     DrawDebugSphere((u8*)&this->frame->pos, this->radius, lbl_8055E598); }
 
 RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
@@ -3224,7 +3224,7 @@ RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
 
 
 // Collides ring `p` against volume `o` by its type tag.
-void RingVol::vf10(u8* o) {
+void RingVol::Collide(u8* o) {
     switch (((CollShape*)o)->type) {
     case 'POLY':
         break;
@@ -3257,10 +3257,10 @@ void RingVol::vf10(u8* o) {
     }
 }
 
-void RingVol::vf14(void) {}
+void RingVol::CollideGround(void) {}
 
 // Axis-aligned bounds: the 8 corners of the local box (+-(r + h), +-(r + h), +-h) through the frame.
-void RingVol::vf38(RVec3* lo, RVec3* hi) const {
+void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
     f32 h = this->ring;
     f32 a = this->inner + h;
     RVec3 c[8] = {
@@ -3285,7 +3285,7 @@ void RingVol::vf38(RVec3* lo, RVec3* hi) const {
     }
 }
 
-void RingVol::vf4C(void) {
+void RingVol::DrawDebug(void) {
     DrawDebugSphere((u8*)&this->frame->pos, this->inner + this->ring, lbl_8055E598); }
 
 PolyShape::PolyShape(const RMtx* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2) : CollShape(a, (CollVolume*)0, 'POLY', f1, f2) {
@@ -3345,7 +3345,7 @@ static inline void TranslatePolyPointInputs(RVec3* out, const RMtx* frame, f32 x
     out->z = z + frame->pos.z;
 }
 
-void PolyShape::vf38(RVec3* lo, RVec3* hi) const {
+void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 b;
     RVec3 a;
     RMtx* f = this->frame;
@@ -3398,7 +3398,7 @@ static inline void SetFlatRadiusDown(FlatSphereShape* s) {
     s->radius = s->across + k * (s->along - s->across);
 }
 
-void PolyShape::vf10(u8* p) {
+void PolyShape::Collide(u8* p) {
     RVec3 pt;
     switch (((FlatSphereShape*)p)->type) {
     case 'FLSR':
@@ -3440,7 +3440,7 @@ void PolyShape::vf10(u8* p) {
 
 
 // Debug draw: a line from the frame origin along each of the volume's rays (direction * length, frame space).
-void PolyShape::vf4C(void) {
+void PolyShape::DrawDebug(void) {
     u8* p = (u8*)this;
     const f32* d = (const f32*)this->planes;
     u32 color = lbl_8055E598;
@@ -3495,9 +3495,9 @@ MeshShape::~MeshShape(void) {
     fn_801CFF14(this->mesh);
 }
 
-void MeshShape::vf10(u8* o) {
+void MeshShape::Collide(u8* o) {
     if (((CollShape*)o)->type == 'GRUP') {
-        ((CollShape*)o)->vf10((u8*)this);
+        ((CollShape*)o)->Collide((u8*)this);
     } else if (((CollShape*)o)->type == 'SPHR') {
         PlainRVec3 hits[64];  // plain storage: an array of the constructor type changes the registers
         int n = 64;
@@ -3512,7 +3512,7 @@ void MeshShape::vf10(u8* o) {
 
 // Ray from + t*dir against the mesh volume, tested in the volume's frame; the hit normal is turned
 // back into world space.
-int MeshShape::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
+int MeshShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     RVec3 lf;
     RVec3 ld;
     RVec3 ln;
@@ -3536,7 +3536,7 @@ int MeshShape::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     return 0;
 }
 
-void MeshShape::vf38(RVec3* a, RVec3* b) const {
+void MeshShape::GetBounds(RVec3* a, RVec3* b) const {
     *a = this->min;
     *b = this->max;
 }
@@ -3548,7 +3548,7 @@ f32 MeshShape::Radius(void) {
     return (f32)sqrt(b > a ? b : a);
 }
 
-void MeshShape::vf4C(void) {
+void MeshShape::DrawDebug(void) {
     DrawPMeshWireframe(this->mesh, (u32)this->frame); }
 
 void fn_801A44D4(SolGroup* g) {
@@ -3667,7 +3667,7 @@ void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 // Refreshes the attached volume and drops it (and the anchor) onto the ground.
 void DropAttachedVolumeToGround(StaticCollObject* p) {
     p->b40 = 1;
-    p->shape->vf0C();
+    p->shape->UpdatePosition();
     u8* o = (u8*)p->shape;
     s32 type = ((CollShape*)o)->type;
     if (type == 'SPHR') {
@@ -3714,7 +3714,7 @@ StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMat
     f34 = b;
     shape = s;
     pose = *(const RMtx*)f;
-    s->vf2C(p);
+    s->SetData(p);
     DropAttachedVolumeToGround((StaticCollObject*)p);
 }
 
@@ -3800,7 +3800,7 @@ f32 RagdollShape::Radius(void) {
 f32 RingVol::Radius(void) {
     return this->ring; }
 
-int CollShape::vf18(const RVec3*, const RVec3*, f32*, RVec3*) { return 0; }
+int CollShape::IntersectRay(const RVec3*, const RVec3*, f32*, RVec3*) { return 0; }
 
 // Provisional original ownership: out-of-line destructors in retail function order.
 StaticCollObject::~StaticCollObject(void) {}

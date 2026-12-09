@@ -53,7 +53,7 @@ void RunPhysicsTicks(void);
 void fn_80179110(void);
 void CleanupRaceSession(void);
 void fn_801B235C(void);
-void fn_80179140(void);
+void PostRacePhobs(void);
 void BumpPhysMessageSerial(void);
 void UnlockRaceResults(void);
 void LockRaceResults(void);
@@ -455,7 +455,7 @@ void UpdatePhysicsState(void) {
         lbl_8055E3D4 = 0;
     }
     if (gPostRacePending) {
-        fn_80179140();
+        PostRacePhobs();
         gPostRacePending = 0;
     }
 }

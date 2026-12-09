@@ -228,7 +228,7 @@ void InsertSolObjects(QuadTree* t, StaticCollObject** list, int n) {
     for (int i = 0; i < n; i++) {
         RVec3 min;
         RVec3 max;
-        list[i]->shape->vf38(&min, &max);
+        list[i]->shape->GetBounds(&min, &max);
         gSolObjectBounds.x0 = min.x - 4.0f;
         gSolObjectBounds.z0 = min.z - 4.0f;
         gSolObjectBounds.x1 = max.x + 4.0f;

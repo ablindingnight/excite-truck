@@ -40,8 +40,8 @@ public:
     virtual ~PanelVol(void);
     virtual void Reset(void);
     virtual void Update(void);
-    virtual void vf28(u8* buf);
-    virtual int vf44(void);
+    virtual void FillDrawState(u8* buf);
+    virtual int IsActive(void);
     RigidBody* owner;   // offset 0x1EC
     s32 model;     // offset 0x1F0
     s32 part;      // offset 0x1F4
@@ -453,7 +453,7 @@ void ScaleVector(RVec3* out, const RVec3* v, f32 s) {
 
 void SetCollVolumeOffset(CollVolume* v, const RVec3* off) {
     v->offset = *off;
-    v->CollVolume::vf20();
+    v->CollVolume::PostUpdate();
 }
 
 s32 fn_801C0168(RigidBody* car) { return ((CarBody*)car)->f5A4; }
@@ -553,7 +553,7 @@ void PanelVol::Reset(void) {
     dir.z = 0.0f;
 }
 
-int PanelVol::vf44(void) { return owner != 0; }
+int PanelVol::IsActive(void) { return owner != 0; }
 
 static inline void DbgLine(RVec3 a, RVec3 b) {}
 
@@ -637,7 +637,7 @@ void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b); 
 
 
 
-void PanelVol::vf28(u8* buf) {
+void PanelVol::FillDrawState(u8* buf) {
     PanelPose* out = (PanelPose*)(buf + a8);
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         out->mtx = world;

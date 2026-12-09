@@ -91,11 +91,11 @@ public:
     virtual Sound* CreateSound(const char* name, int mode, int unscaled);
     virtual void SetListeners(void* listeners);
     virtual void End(void);
-    virtual void vf28(void);
-    virtual void vf2C(int a);
-    virtual void vf30(int a, int b);
-    virtual void vf34(void* a);
-    virtual void vf38(void);
+    virtual void StopAll(void);
+    virtual void LoadSamples(int a);
+    virtual void CacheSample(int a, int b);
+    virtual void LoadPackage(void* a);
+    virtual void ReleaseSamples(void);
     virtual void vf40(void) { fn_802E5824(); }
     virtual void vf44(void) { fn_802E5828(); }
     void FreeSlot(Sound* s, int slot);
@@ -129,7 +129,7 @@ public:
         looped = 1;
         Begin();
     }
-    virtual int vf14(const char* name) {
+    virtual int Rebind(const char* name) {
         int result = 0;
         void* created = GetSpuSample(name);
         if (created != 0) {
@@ -379,7 +379,7 @@ void VoiceSoundMixer::End(void) {
 }
 
 // Stops every voice that is not already finished (state 3).
-void VoiceSoundMixer::vf28(void) {
+void VoiceSoundMixer::StopAll(void) {
     for (int i = 0; i < 0x200; i++) {
         if (voices[i] != 0 && voices[i]->State() != 3) {
             voices[i]->Stop();
@@ -400,7 +400,7 @@ int VoiceSound::State(void) {
 }
 
 // Loads the "samples" table (name and volume of each voice sample) from the sound config.
-void VoiceSoundMixer::vf2C(int arg1) {
+void VoiceSoundMixer::LoadSamples(int arg1) {
     ValueTable* list = LoadValueTable("sounds.val");
     if (list != 0) {
         ValueNode* item;
@@ -419,11 +419,11 @@ void VoiceSoundMixer::vf2C(int arg1) {
     fn_802E58B8(arg1);
 }
 
-void VoiceSoundMixer::vf30(int a, int b) { SpuCacheSample(a, b); }
+void VoiceSoundMixer::CacheSample(int a, int b) { SpuCacheSample(a, b); }
 
-void VoiceSoundMixer::vf34(void* a) { LoadSpuPackage(a); }
+void VoiceSoundMixer::LoadPackage(void* a) { LoadSpuPackage(a); }
 
-void VoiceSoundMixer::vf38(void) {
+void VoiceSoundMixer::ReleaseSamples(void) {
     gSoundSampleCount = 0;
     ReleaseSpuSamplesAndPackages();
 }

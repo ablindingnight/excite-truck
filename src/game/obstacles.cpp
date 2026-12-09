@@ -95,12 +95,12 @@ class ObstacleBody : public RigidBody {
 public:
     ObstacleBody(void) {}
     virtual ~ObstacleBody(void) {}
-    virtual s32 vf2C(RPacket* p) { return 0; }
-    virtual void vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
+    virtual s32 GetPacketSize(RPacket* p) { return 0; }
+    virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
         *nb = 0;
         *na = 0;
     }
-    virtual s32 vf34(RPacket* p) { return 0; }
+    virtual s32 FillPacket(RPacket* p) { return 0; }
 };
 
 // A track obstacle ("obst"): a sleeping rigid body that wakes when hit, optionally linked in a chain.
@@ -111,8 +111,8 @@ public:
     virtual ~Obstacle(void);
     virtual void Reset(void);
     virtual void Update(void);
-    virtual void vf20(void);
-    virtual int vf44(void) { return asleep; }
+    virtual void PostUpdate(void);
+    virtual int IsActive(void) { return asleep; }
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra);
     RMtx restPose;      // offset 0x1EC
     f32 sleepTime;      // offset 0x21C
@@ -136,7 +136,7 @@ public:
     virtual ~FencePole(void);
     virtual void Reset(void);
     virtual void Update(void);
-    virtual void vf28(u8* buf);
+    virtual void FillDrawState(u8* buf);
     FencePole* prev;    // offset 0x23C
     u32 u240;           // offset 0x240
     RVec3 anchor;       // offset 0x244
@@ -404,7 +404,7 @@ void Obstacle::Init(BodyDesc* d) {
     mtx = q->mtx;
     CollVolume::Transform();
     offset = RVec3(0.0f, 0.0f, 0.0f);
-    CollVolume::vf20();
+    CollVolume::PostUpdate();
     shape = 0;
     corners = 1;
     k = 1.5f * (9.81f * q->mass / 0.03f);
@@ -785,7 +785,7 @@ void Obstacle::Update(void) {
     nImp = 0;
 }
 
-void Obstacle::vf20(void) { CollVolume::vf20(); }
+void Obstacle::PostUpdate(void) { CollVolume::PostUpdate(); }
 
 extern "C" {
 
@@ -1109,7 +1109,7 @@ static inline void BlendFencePose(RMtx* dest, const RMtx* previous, const RMtx* 
     }
 }
 
-// A fence pole's draw state in the frame buffer (FencePole::vf28 writes it). Name unproven.
+// A fence pole's draw state in the frame buffer (FencePole::FillDrawState writes it). Name unproven.
 struct FencePose {
     RMtx pose;  // offset 0x0
     s16 hint;     // offset 0x30
@@ -1131,7 +1131,7 @@ static inline void WriteFencePose(u8* buf, FencePole* p) {
 
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
 // draw falls between physics steps) and part id; links also work out both anchor points.
-void FencePole::vf28(u8* buf) {
+void FencePole::FillDrawState(u8* buf) {
     WriteFencePose(buf, this);
     if (prev) {
         ValVec3 a;

@@ -196,19 +196,19 @@ public:
     virtual f32 Throttle(void) = 0;
     virtual f32 Brake(void) = 0;
     virtual f32 ClutchEngagement(void) = 0;
-    virtual f32 vf1C(void) = 0;
+    virtual f32 EBrake(void) = 0;
     virtual int Gear(void) = 0;
     virtual void SetGear(int v) = 0;
     virtual void SetThrottle(f32 t) = 0;
-    virtual int vf2C(void) = 0;
-    virtual int vf30(void) = 0;
-    virtual int vf34(void) = 0;
-    virtual int vf38(void) = 0;
-    virtual int vf3C(void) = 0;
-    virtual f32 vf40(void) = 0;
-    virtual f32 vf44(void) = 0;
-    virtual f32 vf48(void) = 0;
-    virtual int vf4C(void) = 0;
+    virtual int Horn(void) = 0;
+    virtual int ThrottlePressed(void) = 0;
+    virtual int Reverse(void) = 0;
+    virtual int Help(void) = 0;
+    virtual int Airlift(void) = 0;
+    virtual f32 Look(void) = 0;
+    virtual f32 Pitch(void) = 0;
+    virtual f32 Roll(void) = 0;
+    virtual int LookBack(void) = 0;
     virtual void SetRumbleA(f32 a, f32 b, f32 c) = 0;
     virtual void SetRumbleB(f32 strength, f32 turn, f32 coefficient) = 0;
     virtual void SetRumbleC(f32 a, f32 b) = 0;
@@ -240,18 +240,18 @@ public:
     virtual void Init(void* car_, void* q_);
     virtual void SetCar(void* car_);
     virtual u32 Flags(void);
-    virtual int vf18(int x);
-    virtual void vf1C(int x, int y, int* outx, int* outy, f32 t);
-    virtual int vf20(int x);
+    virtual int GetPacketSize(int x);
+    virtual void ApplyPackets(int x, int y, int* outx, int* outy, f32 t);
+    virtual int FillPacket(int x);
     virtual void Connect(void);
     virtual void Stop(void);
-    virtual void vf2C(void);
-    virtual void vf30(void);
-    virtual void vf34(void);
-    virtual void vf38(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void vf3C(const RVec3* a_, RVec3* b_, int c, u8* d_);
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual void PostRace(void);
+    virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* a_, RVec3* b_, int c, u8* d_);
     virtual void vf40(void);
-    virtual void vf44(void);
+    virtual void OnPlaced(void);
     virtual void v48(void);
     Recorder* rec;          // offset 0x4
     IDriver* ai;            // offset 0x8 (whoever drives when the player does not)
@@ -284,18 +284,18 @@ public:
     virtual void SetCar(void* car_);
     virtual void Connect(void);
     virtual void Stop(void);
-    virtual void vf2C(void);
-    virtual void vf30(void);
-    virtual void vf38(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void vf3C(const RVec3* v, RVec3* imp_, int a_, u8* other_);
-    virtual void vf44(void);
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* v, RVec3* imp_, int a_, u8* other_);
+    virtual void OnPlaced(void);
     virtual void vf48(void);
     virtual void vf4C(FieldSaver* s);
     virtual void vf50(void);
     bool autoShift;    // offset 0x4
     bool autoClutch;   // offset 0x5
     s32 padIndex;      // offset 0x8
-    s32 f0C;           // offset 0xC: the frame of the last vf38
+    s32 f0C;           // offset 0xC: the frame of the last OnHit
     RVec3 jolt;        // offset 0x10
     f32 joltScale;     // offset 0x1C ("ff_jolt")
     f32 joltHist[4];   // offset 0x20
@@ -425,19 +425,19 @@ struct Recorder : public RecorderIface {
     virtual f32 Throttle(void);
     virtual f32 Brake(void);
     virtual f32 ClutchEngagement(void);
-    virtual f32 vf1C(void);
+    virtual f32 EBrake(void);
     virtual int Gear(void);
     virtual void SetGear(int v);
     virtual void SetThrottle(f32 t);
-    virtual int vf2C(void);
-    virtual int vf30(void);
-    virtual int vf34(void);
-    virtual int vf38(void);
-    virtual int vf3C(void);
-    virtual f32 vf40(void);
-    virtual f32 vf44(void);
-    virtual f32 vf48(void);
-    virtual int vf4C(void);
+    virtual int Horn(void);
+    virtual int ThrottlePressed(void);
+    virtual int Reverse(void);
+    virtual int Help(void);
+    virtual int Airlift(void);
+    virtual f32 Look(void);
+    virtual f32 Pitch(void);
+    virtual f32 Roll(void);
+    virtual int LookBack(void);
     virtual void SetRumbleA(f32 a, f32 b, f32 c);
     virtual void SetRumbleB(f32 strength, f32 turn, f32 coefficient);
     virtual void SetRumbleC(f32 a, f32 b);
@@ -555,7 +555,7 @@ void HybridDriver::Connect(void) {
         f38 = 0;
         ResetPlayerTires(pad);
     }
-    vf30();
+    Reset();
 }
 
 void HybridDriver::Stop(void) {
@@ -646,15 +646,15 @@ void HybridDriver::v48(void) {
         SetV14(rec, ConvertRangeToByte(rec->src->Brake(), 0.0f, 1.0f));
         SetV10(rec, ConvertRangeToByte(rec->src->Throttle(), 0.0f, 1.0f));
         SetV18(rec, QuantizeTo4Bits(rec->src->ClutchEngagement(), 0.0f, 1.0f));
-        SetV1C(rec, QuantizeTo4Bits(rec->src->vf1C(), 0.0f, 1.0f));
+        SetV1C(rec, QuantizeTo4Bits(rec->src->EBrake(), 0.0f, 1.0f));
         SetGear(rec, rec->src->Gear() + 1);
-        SetV34(rec, rec->src->vf34());
-        SetV38(rec, rec->src->vf38());
-        SetV3C(rec, rec->src->vf3C());
-        SetV2C(rec, rec->src->vf2C());
-        SetV30(rec, rec->src->vf30());
-        SetV44(rec, ConvertRangeToByte(rec->src->vf44(), kNegOne, 1.0f));
-        SetV48(rec, ConvertRangeToByte(rec->src->vf48(), kNegOne, 1.0f));
+        SetV34(rec, rec->src->Reverse());
+        SetV38(rec, rec->src->Help());
+        SetV3C(rec, rec->src->Airlift());
+        SetV2C(rec, rec->src->Horn());
+        SetV30(rec, rec->src->ThrottlePressed());
+        SetV44(rec, ConvertRangeToByte(rec->src->Pitch(), kNegOne, 1.0f));
+        SetV48(rec, ConvertRangeToByte(rec->src->Roll(), kNegOne, 1.0f));
     }
     if (IsReplayPlaying() && frame >= rec->pos - 1) {
         PausePhysics();
@@ -690,7 +690,7 @@ void HybridDriver::v48(void) {
         this->rec->SetRumble(0);
     }
     int landed = 0;
-    if (this->rec->vf38()) {
+    if (this->rec->Help()) {
         if (!f24) {
             landed = 1;
         }
@@ -756,7 +756,7 @@ void HybridDriver::v48(void) {
     }
 }
 
-int Recorder::vf34(void) {
+int Recorder::Reverse(void) {
     return PF(buf)->b4 != 0; }
 
 f32 Recorder::Throttle(void) {
@@ -767,7 +767,7 @@ f32 Recorder::Brake(void) {
     return PadRange(buf[3], 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
-int Recorder::vf38(void) {
+int Recorder::Help(void) {
     return PF(buf)->b3 != 0; }
 
 void Recorder::PushTiltHistory(void) {
@@ -794,15 +794,15 @@ void fn_80190E08(void) {
 
 void fn_80190E6C(void) { fn_80190E08(); }
 
-void HybridDriver::vf2C(void) {
+void HybridDriver::Update(void) {
     IDriver* o = active;
     if (o) {
-        o->vf2C();
+        o->Update();
     }
     fn_801B665C();
 }
 
-void HybridDriver::vf30(void) {
+void HybridDriver::Reset(void) {
     SetMode(this, 0);
     lbl_8055E520 = 0;
     Recorder* o = rec;
@@ -811,8 +811,8 @@ void HybridDriver::vf30(void) {
         lbl_8055E524 = 0;
     }
     o->buf = o->start;
-    ai->vf30();
-    player->vf30();
+    ai->Reset();
+    player->Reset();
     SwitchActiveDriver(this, 0);
     SwitchActiveDriver(this, GetHybridPlayerDriver(this));
     fn_801B6658();
@@ -822,13 +822,13 @@ void HybridDriver::vf30(void) {
     f2C = 10.0f;
 }
 
-void HybridDriver::vf34(void) {
+void HybridDriver::PostRace(void) {
     InitPlayerTires(this); }
 
-void HybridDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
-    active->vf38(dir, b, kind, other); }
+void HybridDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
+    active->OnHit(dir, b, kind, other); }
 
-void HybridDriver::vf3C(const RVec3* a_, RVec3* b_, int c, u8* d_) {
+void HybridDriver::OnImpulse(const RVec3* a_, RVec3* b_, int c, u8* d_) {
     if (!active) {
         return;
     }
@@ -836,16 +836,16 @@ void HybridDriver::vf3C(const RVec3* a_, RVec3* b_, int c, u8* d_) {
         lbl_8055E520 = 1;
         fn_801797A8(pad, "Hit object!");
     }
-    active->vf3C(a_, b_, c, d_);
+    active->OnImpulse(a_, b_, c, d_);
 }
 
 void HybridDriver::vf40(void) {
     fn_801B6664(this); }
 
-void HybridDriver::vf44(void) {
+void HybridDriver::OnPlaced(void) {
     IDriver* o = active;
     if (o) {
-        o->vf44();
+        o->OnPlaced();
     }
 }
 
@@ -865,27 +865,27 @@ void SwitchActiveDriver(HybridDriver* p, IDriver* next) {
 
 IDriver* GetHybridPlayerDriver(HybridDriver* p) { return p->player; }
 
-int HybridDriver::vf18(int x) {
-    int a = player->vf18(x);
-    return a + ai->vf18(x + a);
+int HybridDriver::GetPacketSize(int x) {
+    int a = player->GetPacketSize(x);
+    return a + ai->GetPacketSize(x + a);
 }
 
-void HybridDriver::vf1C(int x, int y, int* outx, int* outy, f32 t) {
+void HybridDriver::ApplyPackets(int x, int y, int* outx, int* outy, f32 t) {
     int ax;
     int ay;
     int bx;
     int by;
-    player->vf1C(x, y, &ax, &ay, t);
-    ai->vf1C(x + ax, y + ay, &bx, &by, t);
+    player->ApplyPackets(x, y, &ax, &ay, t);
+    ai->ApplyPackets(x + ax, y + ay, &bx, &by, t);
     *outx = ax + bx;
     *outy = ay + by;
     fn_801B6660();
     body->f260C = 0;
 }
 
-int HybridDriver::vf20(int x) {
-    int a = x + player->vf20(x);
-    a = a + ai->vf20(a);
+int HybridDriver::FillPacket(int x) {
+    int a = x + player->FillPacket(x);
+    a = a + ai->FillPacket(a);
     return a - x;
 }
 
@@ -993,7 +993,7 @@ PlayerDriver::~PlayerDriver(void) {
     input = 0;
 }
 
-void PlayerDriver::vf30(void) {
+void PlayerDriver::Reset(void) {
     input->SetGear(0);
     if (f30) {
         f30 = 4;
@@ -1069,7 +1069,7 @@ void fn_80191928(PlayerDriver* p) {
         return;
     }
     f32 speed = p->input->Brake();
-    int busy = p->input->vf2C();
+    int busy = p->input->Horn();
     bool moving = speed > 0.1f;
     body = p->body;
     f32 d = PSVECDotProduct((Vec*)&body->mtx.rot.z, (Vec*)&body->vel);
@@ -1093,7 +1093,7 @@ void fn_80191928(PlayerDriver* p) {
     }
 }
 
-int Recorder::vf2C(void) {
+int Recorder::Horn(void) {
     return PF(buf)->b1 != 0; }
 
 }  // extern "C"
@@ -1255,12 +1255,12 @@ void PlayerDriver::vf48(void) {
     f32 initialSteer = 0.0f;
     st = input->Steer(sp);
     SetCarSteering(body, dir * (initialSteer + st));
-    if (input->vf1C() < 0.25f) {
+    if (input->EBrake() < 0.25f) {
         SetCarThrottle(body, input->Throttle());
     } else {
         SetCarThrottle(body, 0.0f);
     }
-    body->f260E = input->vf30();
+    body->f260E = input->ThrottlePressed();
     if (GetPhysicsRaceOpts()->type & 0x20000) {
         air = 1.0f;
     } else {
@@ -1324,11 +1324,11 @@ void PlayerDriver::vf48(void) {
     } else {
         SetCarBrake(body, 0.0f);
     }
-    SetCarHandbrake(body, input->vf1C());
-    SetCarPitchInput(body, input->vf44());
-    SetCarRollInput(body, dir * input->vf48());
+    SetCarHandbrake(body, input->EBrake());
+    SetCarPitchInput(body, input->Pitch());
+    SetCarRollInput(body, dir * input->Roll());
     cl = input->ClutchEngagement();
-    if (input->vf34() || f30 == 3) {
+    if (input->Reverse() || f30 == 3) {
         RequestCarGear(body, -1);
         car = body;
         if (VDot(&car->vel, &car->mtx.rot.z) < Mph(15.0f) ||
@@ -1350,9 +1350,9 @@ void PlayerDriver::vf48(void) {
         RequestCarGear(body, input->Gear());
         input->SetGear(GetCarGear(body));
     }
-    c = 1.0f - input->vf1C();
+    c = 1.0f - input->EBrake();
     fn_8018ADC4(body, MaxF(cl, c));
-    if (lbl_8055E52B && input->vf3C()) {
+    if (lbl_8055E52B && input->Airlift()) {
         int calm;
         calm = (f32)__fabs(body->f2690) <= __float_epsilon[0];
         if (!lbl_8055E52C && (lbl_8055E52B || calm)) {
@@ -1362,7 +1362,7 @@ void PlayerDriver::vf48(void) {
     } else {
         lbl_8055E52C = 0;
     }
-    hold = input->vf2C();
+    hold = input->Horn();
     if (fn_801796B4() || fn_801796C4()) {
         SetCarBrake(body, 1.0f);
         SetCarThrottle(body, 0.0f);
@@ -1379,7 +1379,7 @@ void PlayerDriver::vf48(void) {
             r = FindAssocEntry(index, 0);
             if (r) {
                 RumbleMsg msg = {0};
-                msg.kind = input->vf2C();
+                msg.kind = input->Horn();
                 if (!body->src->State()->impaired) {
                     r->Play(body, &msg);
                 }
@@ -1506,8 +1506,8 @@ void PlayerDriver::vf48(void) {
     } else {
         input->SetRumble(0);
     }
-    input->vf40();
-    body->f260C = input->vf4C();
+    input->Look();
+    body->f260C = input->LookBack();
     jolt.x = 0.0f;
     jolt.y = 0.0f;
     jolt.z = 0.0f;
@@ -1518,11 +1518,11 @@ void PlayerDriver::vf48(void) {
 }
 
 
-int Recorder::vf4C(void) {
-    return src->vf4C(); }
+int Recorder::LookBack(void) {
+    return src->LookBack(); }
 
-f32 Recorder::vf40(void) {
-    return src->vf40(); }
+f32 Recorder::Look(void) {
+    return src->Look(); }
 
 void Recorder::SetRumbleC(f32 a, f32 b) {
     src->SetRumbleC(a, b); }
@@ -1534,7 +1534,7 @@ void Recorder::SetRumbleB(f32 strength, f32 turn, f32 coefficient) {
 void Recorder::SetRumbleA(f32 a, f32 b, f32 c) {
     src->SetRumbleA(a, b, c); }
 
-int Recorder::vf3C(void) {
+int Recorder::Airlift(void) {
     return PF(buf)->b2 != 0; }
 
 int Recorder::Gear(void) {
@@ -1545,18 +1545,18 @@ f32 Recorder::ClutchEngagement(void) {
     return PadRange((u8)((b & 0xF0) | ((b >> 4) & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
-f32 Recorder::vf48(void) {
+f32 Recorder::Roll(void) {
     return PadRange(buf[5], 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
-f32 Recorder::vf44(void) {
+f32 Recorder::Pitch(void) {
     return PadRange(buf[4], 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
-int Recorder::vf30(void) {
+int Recorder::ThrottlePressed(void) {
     return PF(buf)->b0 != 0; }
 
-f32 Recorder::vf1C(void) {
+f32 Recorder::EBrake(void) {
     u8 b = buf[6];
     return PadRange((u8)(((b << 4) & 0xF0) | (b & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
 }
@@ -1571,10 +1571,10 @@ void Recorder::SetMaxGear(int gear) {
 int Recorder::vf64(void) {
     return cfg[1]; }
 
-void PlayerDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
+void PlayerDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
     f0C = gPhysicsFrame; }
 
-void PlayerDriver::vf2C(void) {
+void PlayerDriver::Update(void) {
     U32(GetPhysStats(), 0x0) = 0;
     s32 v = GetDeityCarLap(index);
     S32(GetPhysStats(), 0x4) = v;
@@ -1588,11 +1588,11 @@ void PlayerDriver::vf2C(void) {
 
 u32 PlayerDriver::Flags(void) { return 0x20; }
 
-void PlayerDriver::vf3C(const RVec3* v, RVec3* imp_, int a_, u8* other_) {
+void PlayerDriver::OnImpulse(const RVec3* v, RVec3* imp_, int a_, u8* other_) {
     jolt += *v;
 }
 
-void PlayerDriver::vf44(void) {
+void PlayerDriver::OnPlaced(void) {
     f40 = 0.0f; }
 
 void PlayerDriver::vf50(void) {}

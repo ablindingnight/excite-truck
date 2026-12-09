@@ -28,7 +28,7 @@ void WaitForResourceSet(const char* name);
 u8 IsMemAllowedWhenDisabled(void);
 void MemAllowWhenDisabled(void);
 void MemForbidWhenDisabled(void);
-void fn_802064D0(const char* name);
+void LoadSoundPackage(const char* name);
 void ReleaseResourceSet(const char* name);
 void QueueResourceSet(const char* name);
 s32 GetMilliseconds(void);  // milliseconds
@@ -140,7 +140,7 @@ void LoadMusicTracks(void) {
         if (!*loaded && IsResourceSetLoaded(song)) {
             WaitForResourceSet(song);
             HeapGuard guard;
-            fn_802064D0(gTrackMusicSongName);
+            LoadSoundPackage(gTrackMusicSongName);
             for (int part = 0; part < 1; part++) {
                 if (t->name[0]) {
                     t->snd[part] = CreateSound2D(t->name, 0);

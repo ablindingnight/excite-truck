@@ -10,7 +10,7 @@
 // - Initialising a vector from another (RVec3 p = mtx.pos) copies it with integer loads/stores (lwz/stw) in retail.
 //   MWCC does that only when the copy is a constructor-less struct's: a plain RVec3 with constructors copies with
 //   lfs/stfs (PanelVol::Update EXACT -> 64.0). Deriving from a constructor-less base keeps the implicit copy plain.
-// - An ARRAY of the constructor class differs from a plain array (sphcoll MeshShape::vf10's 64-hit buffer is plain
+// - An ARRAY of the constructor class differs from a plain array (sphcoll MeshShape::Collide's 64-hit buffer is plain
 //   storage), and the constructor class cannot be brace-initialised (write RVec3(x, y, z) elements).
 // Names unproven (no retail symbols); RVec3 is the name the project's mangled symbols already use.
 typedef ValVec3 PlainRVec3;

@@ -13,7 +13,7 @@ public:
     PhobStatic(void);
     virtual void Init(BodyDesc* d);
     virtual ~PhobStatic(void);
-    virtual void vf28(u8* buf);
+    virtual void FillDrawState(u8* buf);
 };
 
 #endif

@@ -305,10 +305,10 @@ public:
     virtual u32 Flags(void);
     virtual void Connect(void);
     virtual void Stop(void);
-    virtual void vf30(void);
-    virtual void vf38(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void vf3C(const RVec3* pt, RVec3* imp, int a, u8* other);
-    virtual void vf44(void);
+    virtual void Reset(void);
+    virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* pt, RVec3* imp, int a, u8* other);
+    virtual void OnPlaced(void);
     // Some code reaches the body through the const accessor, whose read MWCC does not merge with a plain one.
     CarBody* Body(void) const { return body; }
     // The lines blend over 1.5 s when the car changes line.
@@ -317,7 +317,7 @@ public:
         LineFollower cur;
         f32 switchTime;
     };
-    // The sub-blocks below are the ones vf30 clears one by one.
+    // The sub-blocks below are the ones Reset clears one by one.
     struct Aim {
         f32 offset;
         V2 pos;
@@ -611,7 +611,7 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const RMtx* m) {
 
 void ToAiCarLocalXZ(AIDriver* d, V2* v) { TransformPointToLocalXZ(v, v, &d->body->world); }
 
-void AIDriver::vf3C(const RVec3* pt, RVec3* imp, int a, u8* other) {
+void AIDriver::OnImpulse(const RVec3* pt, RVec3* imp, int a, u8* other) {
     int isCar = 0;
     if (other && ((RigidBody*)other)->type == 'PCAR') {
         isCar = 1;
@@ -654,14 +654,14 @@ int fn_80193524(RigidBody* a, RigidBody* b) {
     return r;
 }
 
-void AIDriver::vf44(void) {
+void AIDriver::OnPlaced(void) {
     wander.tgt = 0.0f;
     wander.start = 0.0f;
     wander.t0 = gPhysicsTime;
 }
 
 
-void AIDriver::vf38(const RVec3* dir, RVec3* b, int kind, u8* other) {
+void AIDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
     if (other) {
         RigidBody* o = (RigidBody*)other;
         if (o->type == 'PCAR') {
@@ -782,7 +782,7 @@ void AIDriver::Connect(void) {
     connected = 1;
     f24C = body->f5B0;
     fn_801942F0(this, 1);
-    AIDriver::vf30();
+    AIDriver::Reset();
 }
 
 void AIDriver::Stop(void) {
@@ -832,13 +832,13 @@ void AIDriver::Init(void* carp, void* q) {
         gAiMaxOverheatTime = GetAiTunable((void*)"max_overheat_t", 240.0f);
         lbl_8055E578 = 0;
     }
-    AIDriver::vf30();
+    AIDriver::Reset();
 }
 
 void AiDriverSleep(AIDriver* d) { d->asleep = 1; }
 
 void fn_80193CE0(AIDriver* d) {
-    d->vf30();
+    d->Reset();
     d->asleep = 0;
 }
 
@@ -846,7 +846,7 @@ f32 PickAiOverheatTime(void) { return GetRandomFloatInRange(3, gAiMinOverheatTim
 
 void UpdateAiLinePosition(AIDriver* d, f32 t);
 
-void AIDriver::vf30(void) {
+void AIDriver::Reset(void) {
     f32 t = gPhysicsTime;
     lbl_8055E57C = 0.0f;
     lbl_8055E574 = GetPhysicsMode() == 2;

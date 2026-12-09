@@ -15,19 +15,19 @@ public:
     virtual ~Controller(void);
     virtual void Init(SpringCar* car, void* desc);                       // 0x0C
     virtual void Attach(SpringCar* car);                                 // 0x10
-    virtual int vf14(void);                                              // 0x14
-    virtual int vf18(u8* buf);                                           // 0x18
-    virtual void vf1C(f32 t, int a, int b, int* na, int* nb);            // 0x1C
-    virtual int vf20(u8* p);                                             // 0x20
+    virtual int Flags(void);                                              // 0x14
+    virtual int GetPacketSize(u8* buf);                                           // 0x18
+    virtual void ApplyPackets(f32 t, int a, int b, int* na, int* nb);            // 0x1C
+    virtual int FillPacket(u8* p);                                             // 0x20
     virtual void Reset(void);                                            // 0x24
     virtual void Detach(void);                                           // 0x28
     virtual void Update(void);                                           // 0x2C
     virtual void vf30(void);
-    virtual void vf34(void);                                             // 0x34
-    virtual void vf38(const RVec3* a, const RVec3* b, int kind, int c);    // 0x38
-    virtual void vf3C(const RVec3* a, const RVec3* b, int kind, int c);    // 0x3C
+    virtual void PostRace(void);                                             // 0x34
+    virtual void OnHit(const RVec3* a, const RVec3* b, int kind, int c);    // 0x38
+    virtual void OnImpulse(const RVec3* a, const RVec3* b, int kind, int c);    // 0x3C
     virtual void vf40(void);                                             // 0x40
-    virtual void vf44(void);                                             // 0x44
+    virtual void OnPlaced(void);                                             // 0x44
 };
 
 struct WallPlane {
@@ -78,16 +78,16 @@ public:
     virtual void Init(BodyDesc* desc);
     virtual ~SpringCar(void);
     virtual void Reset(void);
-    virtual void vf14(void);
-    virtual void vf28(u8* buf);
-    virtual s32 vf2C(RPacket* pk);
-    virtual void vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
-    virtual s32 vf34(RPacket* pk);
+    virtual void PostRace(void);
+    virtual void FillDrawState(u8* buf);
+    virtual s32 GetPacketSize(RPacket* pk);
+    virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
+    virtual s32 FillPacket(RPacket* pk);
     virtual void OnHit(const RVec3* a, const RVec3* b, int c, void* d);  // 0x48
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x4C
     virtual void SetState(const BodyState* s);  // 0x54
     virtual void vf58(void);
-    virtual void vf5C(void);  // 0x5C: one frame (the controller's update)
+    virtual void PostStep(void);  // 0x5C: one frame (the controller's update)
     void SetController(Controller* c);
     void CheckLost(void);
     void HitWall(WallObj* w);

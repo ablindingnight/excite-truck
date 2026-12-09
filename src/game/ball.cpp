@@ -234,7 +234,7 @@ public:
     void TryDrop(void);
     void Drop(void);
     virtual void Update(void);
-    virtual void vf28(u8* buf);
+    virtual void FillDrawState(u8* buf);
     virtual void OnHit(const RVec3* force, const RVec3* at, int kind, void* contact);
     virtual void Status(const char** text, u8* flash);
     virtual void Input(RigidBody* src, u8* pressed);
@@ -285,7 +285,7 @@ extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, i
     PhobIter it(cells);
     for (int i = 0; i < n; it.w++, i++) {
         for (it.nd = (*it.w)->head; it.nd; it.nd = it.nd->next) {
-            RigidBody* b = it.nd->phob->vf40() ? (RigidBody*)it.nd->phob : 0;
+            RigidBody* b = it.nd->phob->IsRigidBody() ? (RigidBody*)it.nd->phob : 0;
             if (b) {
                 RVec3 d;
                 d.x = c->x - b->mtx.pos.x;
@@ -586,14 +586,14 @@ void Ball::PickDrop(f32* xz, s16* h) {
     }
 }
 
-// The ball's draw state in the frame buffer (Ball::vf28 writes it). Name unproven.
+// The ball's draw state in the frame buffer (Ball::FillDrawState writes it). Name unproven.
 struct BallPose {
     RMtx mtx;   // offset 0x0
     s16 hint;   // offset 0x30
     u8 active;  // offset 0x32
 };
 
-void Ball::vf28(u8* buf) {
+void Ball::FillDrawState(u8* buf) {
     BallPose* o = (BallPose*)(buf + a8);
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         o->mtx = world;

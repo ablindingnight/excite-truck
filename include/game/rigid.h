@@ -35,11 +35,11 @@ public:
     virtual void Reset(void);
     virtual void vf18(void) {}
     virtual void Update(void);
-    virtual s32 vf2C(RPacket* p) { return 0x20; }
-    virtual void vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
-    virtual s32 vf34(RPacket* p);
-    virtual int vf40(void) { return 1; }
-    virtual RigidBody* vf3C(void) { return this; }
+    virtual s32 GetPacketSize(RPacket* p) { return 0x20; }
+    virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
+    virtual s32 FillPacket(RPacket* p);
+    virtual int IsRigidBody(void) { return 1; }
+    virtual RigidBody* GetRigidBody(void) { return this; }
     virtual void OnHit(const RVec3* f, const RVec3* at, int kind, void* c);  // 0x48
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {}  // 0x4C
     virtual void OnImpulses(RVec3* f, RVec3* t) {}  // 0x50

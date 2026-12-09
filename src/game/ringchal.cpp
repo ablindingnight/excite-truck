@@ -1805,7 +1805,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
 /* Helper name/source ownership unproven: query the actual car and its first pad state. */
 static inline RaceCarRec* ReadCarPad(int index, int& bits) {
     RaceCarRec* source = GetRaceCarRec(index);
-    bits = ((SpringCar*)source)->ctl->vf14();
+    bits = ((SpringCar*)source)->ctl->Flags();
     return source;
 }
 /* Helper name/source ownership unproven: complete the existing transition using the first reading;
@@ -1815,7 +1815,7 @@ static inline void UpdatePlayerHoldFromRead(u8* source, int bits, PlayerList& pl
                     if ((bits & 0x10) && !(q = players.data[index])->b8) {
                         q->b8 = 1;
                         q->fC = 0.0f;
-                    } else if (!((*(Controller**)(source += offsetof(SpringCar, ctl)))->vf14() & 0x10) && (q = players.data[index])->b8) {
+                    } else if (!((*(Controller**)(source += offsetof(SpringCar, ctl)))->Flags() & 0x10) && (q = players.data[index])->b8) {
                         q->b8 = 0;
                         q->fC = 0.0f;
                     }

@@ -92,19 +92,19 @@ void SetSoundPlayerId(int i, s32 id) { gSoundPlayerIds[i] = id; }
 
 void Mixer::vf3C(void) {}
 
-extern "C" void fn_80206484(int a) { GetMixerByIndex(GetCurrentMixerIndex())->vf2C(a); }
+extern "C" void LoadSoundSamples(int a) { GetMixerByIndex(GetCurrentMixerIndex())->LoadSamples(a); }
 
-void Mixer::vf2C(int a) {}
+void Mixer::LoadSamples(int a) {}
 
-void Mixer::vf30(int a, int b) {}
+void Mixer::CacheSample(int a, int b) {}
 
-extern "C" void fn_802064D0(int a) { GetMixerByIndex(GetCurrentMixerIndex())->vf34((void*)a); }
+extern "C" void LoadSoundPackage(int a) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage((void*)a); }
 
-void Mixer::vf34(void* a) {}
+void Mixer::LoadPackage(void* a) {}
 
-extern "C" void fn_80206518(void) { GetMixerByIndex(GetCurrentMixerIndex())->vf38(); }
+extern "C" void ReleaseSoundSamples(void) { GetMixerByIndex(GetCurrentMixerIndex())->ReleaseSamples(); }
 
-void Mixer::vf38(void) {}
+void Mixer::ReleaseSamples(void) {}
 
 extern "C" {
 

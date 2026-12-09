@@ -622,7 +622,7 @@ void CarBody::Init(BodyDesc* d) {
     offset.x = setup.modelOffset.x;
     offset.y = setup.modelOffset.y;
     offset.z = setup.modelOffset.z;
-    CollVolume::vf20();
+    CollVolume::PostUpdate();
     if (type == 'ACAR') {
         setup.f2C = 0.75f;
     }
@@ -1017,7 +1017,7 @@ void ResetCarBody(CarBody* p) {
     p->SetState((BodyState*)&p->block);
     f->ClearFlag();
     RestoreDamageState(p, !IsReplayPlaying() ? &p->state : &p->saved);
-    p->f268->vf28();
+    p->f268->Reset();
     if (*GetWeatherDef() == 1) {
         fn_8018F6F8(p);
     }
@@ -1032,7 +1032,7 @@ void ResetCarBody(CarBody* p) {
 
 }  // extern "C"
 
-void CarBody::vf14(void) {
+void CarBody::PostRace(void) {
     if (f328) {
         SaveDamageState(this, &state);
         StoreCarState(f328, &state);
@@ -2084,7 +2084,7 @@ void fn_80183E7C(CarBody* p) {
 
 }  // extern "C"
 
-void CarBody::vf5C(void) {
+void CarBody::PostStep(void) {
     UpdateFlappingParts(this); }
 
 
@@ -2566,7 +2566,7 @@ void StepCarBodies(void) {
                              MaxF(0.0f, hb));
         UpdateHingedParts(car);
         ((CbStepV*)((u8*&)car->src))->Step();
-        car->vf5C();
+        car->PostStep();
     }
     fn_801BF1B4();
 }
@@ -2602,10 +2602,10 @@ static inline void SwayRotate(RVec3* out, const RVec3* v, const f32* m) {
 // pitch is kept, held between -2.5 and 15 degrees.
 }  // extern "C"
 
-void CarBody::vf20(void) {
+void CarBody::PostUpdate(void) {
     RVec3 a;
     RVec3 f;
-    CollVolume::vf20();
+    CollVolume::PostUpdate();
     if ((CbPart*)engineSound) {
         ((CbPart*)engineSound)->Update(src->IsImpaired());
     }
@@ -2668,7 +2668,7 @@ static inline void LerpSnapshotMatrix(RMtx* out, const RMtx* previous, const RMt
 // spin). If a wheel sinks below its contact height, the whole body is lifted by the deepest one.
 }  // extern "C"
 
-void CarBody::vf28(u8* buf) {
+void CarBody::FillDrawState(u8* buf) {
     RMtx tmp;
     CarDrawState* m = (CarDrawState*)(buf + this->a8);
     memset(m, 0, sizeof(CarDrawState));
@@ -3136,7 +3136,7 @@ void ApplyCarSetup(CarBody* p) {
     p->offset.x = p->setupA.modelOffset.x;
     p->offset.y = p->setupA.modelOffset.y;
     p->offset.z = p->setupA.modelOffset.z;
-    p->CollVolume::vf20();
+    p->CollVolume::PostUpdate();
     p->SetMass(p->setupA.mass / 0.4545f, p->setupA.f04 / (0.4545f * 0.305f * 0.305f), p->setupA.f08 / (0.4545f * 0.305f * 0.305f),
                              p->setupA.f0C / (0.4545f * 0.305f * 0.305f));
     p->mass = p->setupA.mass;
@@ -3521,17 +3521,17 @@ void SetCarThrottle(CarBody* p, f32 v);
 void SetCarBrake(CarBody* p, f32 v);
 f32 fn_801E9DD0(s16* surface, f32 x, f32 z);
 
-// CarBody::vf30: applies a state packet interpolated between `cur` and `prev` (t = 0 is cur): the rigid body
+// CarBody::ApplyPackets: applies a state packet interpolated between `cur` and `prev` (t = 0 is cur): the rigid body
 // part, engine speed, steering, pedals, gear and the four wheels (suspension, spin with 2 pi wrap, slip, skid,
 // flags), then the ground lookup at prev's position. Both sizes read are 0x44 bytes.
 /* Real member body (2026-11-23): the descriptor parameter is used directly, `this` until the chassis node is found, the
    byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use. */
-void vf30__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const CbPacket* cur, const CbPacket* prev, s32* na, s32* nb) {
+void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const CbPacket* cur, const CbPacket* prev, s32* na, s32* nb) {
     int teleport = (prev->flags >> 9) & 1;
     if (teleport) {
-        p->RigidBody::vf30(t, (RPacket*)cur, (const RPacket*)cur, na, nb);
+        p->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)cur, na, nb);
     } else {
-        p->RigidBody::vf30(t, (RPacket*)cur, (const RPacket*)prev, na, nb);
+        p->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)prev, na, nb);
     }
     p->speed = p->f25CC = p->forwardSpeed = PSVECMag(&p->vel);
     f32 v0 = PkUnpack(prev->rpm, 65535.0f, -2000.0f, 14000.0f);
@@ -3629,9 +3629,9 @@ s32 GetAbsoluteIlpos(u8* seg, u8* pos);
 // (steer angle, suspension, spin, slip) and its contact flags.
 }  // extern "C"
 
-s32 CarBody::vf34(RPacket* pk_) {
+s32 CarBody::FillPacket(RPacket* pk_) {
     CbPacket* pk = (CbPacket*)pk_;
-    RigidBody::vf34(pk_);
+    RigidBody::FillPacket(pk_);
     pk->rpm = Pack(this->engineRpm, -2000.0f, 12000.0f, 65535.0f);
     pk->steer = Pack(this->steerAmount, -1.2f, 1.2f, 255.0f);
     pk->throttle = Pack(this->f25F4, 0.0f, 1.0f, 255.0f);
@@ -3724,4 +3724,4 @@ void CarBody::Update(void) {
     }
 
 
-s32 CarBody::vf2C(RPacket* pk) { return 0x44; }
+s32 CarBody::GetPacketSize(RPacket* pk) { return 0x44; }
