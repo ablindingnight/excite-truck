@@ -112,11 +112,6 @@ struct Truck {
 extern "C" Truck* GetRaceCarRec(int index);
 
 static inline ValPoint GetPt(ValueNode* n, const char* k) { return n->GetPoint(k); }
-static inline void ScaleV(ZoneVec3* d, const ZoneVec3* s, f32 k) {
-    d->x = s->x * k;
-    d->y = s->y * k;
-    d->z = s->z * k;
-}
 static inline void Perp(ValPoint* v) {
     f32 t = v->x;
     v->x = v->y;
@@ -638,6 +633,7 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 
 #include "game/zoneresults.h"
 #include "game/ease.h"
+#include "game/tscale.h"
 
 // Ideal-path walker from the track map unit (0x801352B8..).
 struct CenterLine;
@@ -2450,7 +2446,7 @@ inline int ZoneMaster::GetStartPosition(Respawn* r, int idx, int c) {
     it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
     path = it.line;
     fn_801B8048(r, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
-    ScaleV((ZoneVec3*)&r->vel, (const ZoneVec3*)&r->place.basis.z, Mph(10.0f));
+    TScale(&r->vel, &r->place.basis.z, Mph(10.0f));
     r->mode = 1;
     return 1;
 }
