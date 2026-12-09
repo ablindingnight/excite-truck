@@ -1115,7 +1115,7 @@ void UseGxLightSet(u32 set) {
 }
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped functions, reconstructed only so the .data string pool keeps the original
-// offsets (their literals stay in the pool; see docs/matching_aids.md). Bodies are guesses.
+// offsets (their literals stay in the pool). Bodies are guesses.
 void GXCheckEnvMap(const char* name, int lut, int alpha) {
     if (lut) {
         DebugPrint("dr: custom envmap with lut data disallowed (%s)", name);

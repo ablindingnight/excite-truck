@@ -526,7 +526,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
 }
 
 // Stripped from the shipped game; only its message survives in the unit's .data.
-// NOTE (legitimate source: invented name and body, linker-stripped in retail): reconstructed so the literal pool keeps the original offsets (see docs/matching_aids.md).
+// NOTE (legitimate source: invented name and body, linker-stripped in retail): reconstructed so the literal pool keeps the original offsets.
 void MultiEvtTestingCheck(void) {
     if (!AreFirstTwoControllersConnected()) {
         GamePanic("Testing mode only allowed from Single Race path");

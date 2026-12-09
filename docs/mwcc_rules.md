@@ -176,7 +176,6 @@ in creation order, the reverse of the number colouring uses.
   accessor/integer-return objects disappear; one direct float-return object, one named float-return object and
   two nested-return objects survive. The corresponding older-source paths are `CInline_ReturnCheck` and
   `GenerateForceLoadTempAssignment`; those source names are explanatory counterparts, not GC3.0a5 symbols.
-  Full harnesses and the audited captures are in `handoff/dossier/facts_verify_2026-12-02/`.
 - **Inline returning an aggregate by value.** Its unnamed result object can sit at the bottom of the frame,
   below temporaries. This is a separate stack-layout observation, not evidence of a retained scalar force-load
   register object.
@@ -411,8 +410,7 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
   `ISEL=1 SCHEDMETA=1 MODEL=603`. Both passes replay exactly in all 26 nonempty blocks of these five functions.
   The complete nine-function set has 112 exact block/pass replays, and every traced whole object equals its
   ordinary build. This verifies the limited mechanisms above; it does not reconstruct AchView's historical
-  source or validate the old synthetic-copy explanation for its retail schedule. Evidence dossier:
-  `handoff/dossier/facts_verify_2026-12-02/`.
+  source or validate the old synthetic-copy explanation for its retail schedule.
 
 ---
 
