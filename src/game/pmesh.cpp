@@ -67,7 +67,6 @@ static inline void MulVec(PVec3* out, const PVec3* in, const PFrame* m) {
 }
 
 
-
 extern "C" {
 
 // Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
@@ -330,12 +329,6 @@ static inline void SwapTris(PMesh* m) {
         SwapWordS(&((PTri*)p)->d, sc);
     }
 }
-/* Helper name unproven: straight three-word vector swap for the vertex table. */
-static inline void SwapVec3(PVec3* v, u8& sc) {
-    SwapWordS(&v->x, sc);
-    SwapWordS(&v->y, sc);
-    SwapWordS(&v->z, sc);
-}
 /* Helper name unproven */
 // PROVISIONAL vertex operation: same real counted record/byte-stride ownership as the cell operation.
 static inline void SwapVerts(PMesh* m) {
@@ -345,7 +338,9 @@ static inline void SwapVerts(PMesh* m) {
     u8 sc;
     for (i = 0, off = 0; i < m->numVerts; off += sizeof(PVec3), i++) {
         p = (u8*)m->verts + off;
-        SwapVec3((PVec3*)p, sc);
+        SwapWordS(p, sc);
+        SwapWordS(p + 4, sc);
+        SwapWordS(p + 8, sc);
     }
 }
 // PROVISIONAL resource-slice API: returned table starts and the updated cursor are all consumed.
