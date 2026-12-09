@@ -150,9 +150,9 @@ void RecordsState::Enter(void) {
     tracksDirty = 1;
 }
 
-static inline void AddEventRow(RecordsState* s, EventInfo* ev, const char* env, int row) {
+static inline void AddEventRow(RecordsState* s, EventInfo* ev, const char* env) {
     if (strcasecmp(GetTrackEnviron(ev->node->GetString("track", GetTrack(ev->track)->name)), env) == 0) {
-        row = s->events.used;
+        int row = s->events.used;
         SetCell(&s->events, row, 0, GetEventTypeDisplayName(ev->type), 0);
         SetCell(&s->events, row, 1, GetEventTypeName(ev->type), 0);
         s->eventIds[row] = ev->id;
@@ -161,7 +161,6 @@ static inline void AddEventRow(RecordsState* s, EventInfo* ev, const char* env, 
 
 void RecordsState::Update(void) {
     EventInfo* ev;
-    int row;
     const char* env;
     int i;
     if (tracksDirty) {
@@ -170,7 +169,7 @@ void RecordsState::Update(void) {
         for (i = 0; i < GetNumEvents(); i++) {
             ev = GetEvent(i);
             if (ev->node->Has("name")) {
-                AddEventRow(this, ev, env, row);
+                AddEventRow(this, ev, env);
             }
         }
         eventSel = 0;
