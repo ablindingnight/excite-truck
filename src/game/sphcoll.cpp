@@ -2752,14 +2752,14 @@ int SphereGroup::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* out) {
     d[0] = c[0] - ((const f32*)from)[0];
     d[1] = c[1] - ((const f32*)from)[1];
     d[2] = c[2] - ((const f32*)from)[2];
-    f32 proj = PSVECDotProduct((const Vec*)d, (const Vec*)(((const f32*)dir)));
+    f32 proj = PSVECDotProduct((const Vec*)d, (const Vec*)dir);
     f32 rad = this->f178;
     if (proj >= -rad && proj < *t + rad) {
         UpdateSphereGroup(this);
         int hit = 0;
         for (int i = 0; i < this->count; i++) {
             SphereShape* s = (SphereShape*)this->vols[i];
-            if (IntersectRaySphere((f32*)((const f32*)from), (f32*)((const f32*)dir), t, ((f32*)out), &s->f34.x, s->radius)) {
+            if (IntersectRaySphere((f32*)from, (f32*)dir, t, (f32*)out, &s->f34.x, s->radius)) {
                 hit = 1;
             }
         }
@@ -2847,10 +2847,10 @@ int TubeBase::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     RMtx* m = this->frame;
     f32* axis = &m->rot.z.x;
     f32* org = &m->pos.x;
-    if (ClosestApproachOfLines(((const f32*)from), ((const f32*)dir), org, axis, &tr, &s)) {
+    if (ClosestApproachOfLines((const f32*)from, (const f32*)dir, org, axis, &tr, &s)) {
         s = ClampF(s, -this->half, this->half);
         if (tr > 0.0f && tr < *t) {
-            MulAdd(hit.v, ((const f32*)from), ((const f32*)dir), tr);
+            MulAdd(hit.v, (const f32*)from, (const f32*)dir, tr);
             MulAdd(on.v, org, axis, s);
             f32 d2 = PSVECSquareDistance((const Vec*)hit.v, (const Vec*)on.v);
             f32 r = this->rad;
@@ -2858,7 +2858,7 @@ int TubeBase::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
                 ((f32*)n)[0] = hit.v[0] - on.v[0];
                 ((f32*)n)[1] = hit.v[1] - on.v[1];
                 ((f32*)n)[2] = hit.v[2] - on.v[2];
-                f32 len = PSVECMag((const Vec*)(((f32*)n)));
+                f32 len = PSVECMag((const Vec*)n);
                 f32 k = 0.001f;
                 f32 inv = 1.0f / (k > len ? k : len);
                 ((f32*)n)[0] *= inv;
@@ -2999,7 +2999,7 @@ int BoxShape::vf18(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
     f32 z = this->half.z;
     f32 y = this->half.y;
     f32 x = this->half.x;
-    if (IntersectRayBox((RVec3*)((u8*)a), (RVec3*)((u8*)b), (f32*)((u8*)c), (RMtx*)((BoxShape*)p)->vf50(), x, y, z)) {
+    if (IntersectRayBox((RVec3*)a, (RVec3*)b, (f32*)c, (RMtx*)((BoxShape*)p)->vf50(), x, y, z)) {
         out->x = 0.0f;
         out->y = 1.0f;
         out->z = 0.0f;
@@ -3423,8 +3423,8 @@ void PolyShape::vf10(u8* p) {
                     RVec3 n1;
                     RVec3 hit1;
                     f32 depth1;
-                    if (CollideSpherePolyhedron(&pt.x, ((u32)this), &hit1.x, &depth1, &n1.x, RVec3(0.0f, 0.0f, 0.0f), 0.25f)) {
-                        DispatchSphereContact((CollShape*)p, (CollShape*)((u32)this), &hit1, &n1, 0, 0, depth1, 0.0f, 0.0f);
+                    if (CollideSpherePolyhedron(&pt.x, (u32)this, &hit1.x, &depth1, &n1.x, RVec3(0.0f, 0.0f, 0.0f), 0.25f)) {
+                        DispatchSphereContact((CollShape*)p, this, &hit1, &n1, 0, 0, depth1, 0.0f, 0.0f);
                     }
                 }
             }
@@ -3432,8 +3432,8 @@ void PolyShape::vf10(u8* p) {
         RVec3 n2;
         RVec3 hit2;
         f32 depth2;
-        if (CollideSpherePolyhedron(&((SphereShape*)p)->f34.x, ((u32)this), &hit2.x, &depth2, &n2.x, RVec3(0.0f, 0.0f, 0.0f), ((SphereShape*)p)->radius)) {
-            DispatchSphereContact((CollShape*)p, (CollShape*)((u32)this), &hit2, &n2, 0, 0, depth2, 0.0f, 0.0f);
+        if (CollideSpherePolyhedron(&((SphereShape*)p)->f34.x, (u32)this, &hit2.x, &depth2, &n2.x, RVec3(0.0f, 0.0f, 0.0f), ((SphereShape*)p)->radius)) {
+            DispatchSphereContact((CollShape*)p, this, &hit2, &n2, 0, 0, depth2, 0.0f, 0.0f);
         }
     }
 }
