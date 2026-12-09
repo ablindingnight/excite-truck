@@ -495,7 +495,7 @@ void EndOceanMaterial(void) {
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
     SetupVertexAttributes(verts, nverts);
     f32 opacity = gBoneVectors[1].z;
-    u8 a = MinI(MaxI(Round(255.0f * opacity), 0), 0xFF);
+    u8 a = ClampByte(Round(255.0f * opacity));
     if (a != gLastGroundTevAlpha) {
         GXColor c;
         c.a = a;
@@ -601,7 +601,7 @@ static inline void FlushBatch(void) {
         for (i = 0; i < n; i++) {
             Inst* e = &gGroundModelBatch.list.data[i];
             u8 a = 255.0f * e->alpha;
-            colors[i] = 0xFFFFFF00 | (u8)MinI(MaxI(a, 0), 0xFF);
+            colors[i] = 0xFFFFFF00 | (u8)ClampByte(a);
             uvs[i].u = 0.5f + e->xf.m[9] / 2048.0f;
             uvs[i].v = 0.5f + e->xf.m[11] / 2048.0f;
             LoadGxPositionMatrix(e, i);
@@ -646,7 +646,7 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
         return;
     }
     if (gGroundCpuLighting) {
-        int a = MinI(MaxI(Round(255.0f * alpha), 0), 0xFF);
+        int a = ClampByte(Round(255.0f * alpha));
         u32 c = ReadGroundTexel((int)xf->m[9] / 4 + 0x100, (int)xf->m[11] / 4 + 0x100);
         GXColor k;
         k.r = c >> 16;
@@ -665,7 +665,7 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
         m[1][2] = 0.0f;
         m[1][3] = 0.5f + xf->m[11] / 2048.0f;
         LoadTextureMatrix(0, m);
-        u8 a = MinI(MaxI(Round(255.0f * alpha), 0), 0xFF);
+        u8 a = ClampByte(Round(255.0f * alpha));
         if (a != gLastGroundTevAlpha) {
             GXColor k;
             k.a = a;
