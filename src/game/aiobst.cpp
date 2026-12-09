@@ -456,47 +456,16 @@ void CopyFrameAhead(Frame* f, const Frame* m) {
 
 // The driver's view: forward and right in the ground plane, and where it is.
 struct View {
-    View(const Frame& f) {
-        f32 len;
-        f32 inv;
-        fwd.x = f.basis[2].x;
-        fwd.y = f.basis[2].z;
-        len = sqrt(fwd.x * fwd.x + fwd.y * fwd.y);
-        inv = kFullFraction / MAX(0.01f, len);
-        fwd.x *= inv;
-        fwd.y *= inv;
-        at.x = f.origin.x;
-        at.y = f.origin.z;
-        right.x = fwd.y;
-        right.y = -fwd.x;
-    }
+    View(const Frame& f);
+    f32 Ahead(const Vec2* p, const Pt& o) const;  // distance of p ahead of o
+    f32 Side(const Vec2* p, const Pt& o) const;   // distance of p beside o
     Pt fwd;    // offset 0x0
     Pt right;  // offset 0x8
     Pt at;     // offset 0x10
 };
 
-// Distance of p ahead of / beside the view origin o. Non-inline function templates: MWCC never expands those and
-// emits their instances right after the first user in first-use order (FACTS 2026-11-17 11:35), which is
-// the order in retail (Add, Ahead, Side). Helper names unproven.
-template <class V, class P, class O> f32 Ahead(const V* v, const P* p, const O* o) {
-    Delta d;
-    d.x = p->v.x - o->x;
-    d.z = p->v.y - o->y;
-    f32 fx = v->fwd.x;
-    f32 fy = v->fwd.y;
-    return fx * d.x + fy * d.z;
-}
-template <class V, class P, class O> f32 Side(const V* v, const P* p, const O* o) {
-    Delta d;
-    d.x = p->v.x - o->x;
-    d.z = p->v.y - o->y;
-    f32 sx = v->fwd.y;
-    f32 sz = -v->fwd.x;
-    return sx * d.x + sz * d.z;
-}
-
 struct Opts {
-    void Init(void) {}
+    void Init(void);
     u8 side;
 };
 
@@ -516,9 +485,9 @@ struct Bins {
     // Marks the bins an obstacle covers with its distance ahead.
     void Add(Obst* o, View* v, u8 side, f32 range) {
         Vec2* p = &o->pos;
-        f32 d = Ahead(v, p, &v->at) - o->rad;
+        f32 d = v->Ahead(p, v->at) - o->rad;
         if (d > 0.0f && d < range) {
-            f32 s = Side(v, p, &v->at);
+            f32 s = v->Side(p, v->at);
             if (s + o->rad > -kWidth / 2.0f && s - o->rad < kWidth / 2.0f) {
                 int lo;
                 int hi;
@@ -694,3 +663,38 @@ int FindAIObstacleGap(RaceCarRec* rc, void* steer, u8 side, int flatten) {
 }
 
 }  // extern "C"
+
+inline f32 View::Ahead(const Vec2* p, const Pt& o) const {
+    Delta d;
+    d.x = p->v.x - o.x;
+    d.z = p->v.y - o.y;
+    f32 fx = fwd.x;
+    f32 fy = fwd.y;
+    return fx * d.x + fy * d.z;
+}
+
+inline f32 View::Side(const Vec2* p, const Pt& o) const {
+    Delta d;
+    d.x = p->v.x - o.x;
+    d.z = p->v.y - o.y;
+    f32 sx = fwd.y;
+    f32 sz = -fwd.x;
+    return sx * d.x + sz * d.z;
+}
+
+inline View::View(const Frame& f) {
+    f32 len;
+    f32 inv;
+    fwd.x = f.basis[2].x;
+    fwd.y = f.basis[2].z;
+    len = sqrt(fwd.x * fwd.x + fwd.y * fwd.y);
+    inv = kFullFraction / MAX(0.01f, len);
+    fwd.x *= inv;
+    fwd.y *= inv;
+    at.x = f.origin.x;
+    at.y = f.origin.z;
+    right.x = fwd.y;
+    right.y = -fwd.x;
+}
+
+inline void Opts::Init(void) {}
