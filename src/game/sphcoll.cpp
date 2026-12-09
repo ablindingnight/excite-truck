@@ -2368,7 +2368,8 @@ void BoxSphereShape::CollideGround(void) {
         RVec3 up;
         f32 sub = this->f50 - this->f34.y + RadiusOf(this);
         rb->VelAt(&bv, &this->f34);
-        f32 ph = fmod(this->f34.x + Mul(6.2831855f, gPhysicsTime) / 2.0f, 6.2831855f);
+        f32 now = gPhysicsTime;
+        f32 ph = fmod(this->f34.x + 6.2831855f * now / 2.0f, 6.2831855f);
         f32 s = sin(ph);
         sub += In(1.0f + s);
         if (sub > 0.0f) {
@@ -2382,7 +2383,7 @@ void BoxSphereShape::CollideGround(void) {
             drag.z = bv.z * dk;
             rb->AddForceAt(drag, this->f34);
             f32 lift = 1000.0f + 0.1f * sub;
-            sub = MinF(sub, Mul(2.0f, this->radius));
+            sub = MinF(sub, 2.0f * RadiusOf(this));
             up.y = 9.81f * (lift * (vol * sub));
             up.x = 0.0f;
             up.z = 0.0f;
