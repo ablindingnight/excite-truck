@@ -407,17 +407,6 @@ inline int MemCardDialogBg::Setup(const McDialogCfg* cfg) {
 }
 #pragma pop
 
-/* Helper name unproven */
-static inline void DrawMessageProgress(MemCardDialogBg* bg, const McMsg* m, char* dots, int& n, f32& frac) {
-    frac = m->frac;
-    if (!(FAbs(frac) <= __float_epsilon[0])) {
-        strcpy(dots, "");
-        for (n = 0; n < (int)(30.0f * frac); n++) {
-            strcat(dots, ".");
-        }
-        fn_802335F0(dots, bg->font2, -270.0f, -138.0f);
-    }
-}
 
 /* Helper name unproven */
 static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int& n, f32& y, f32& frac) {
@@ -497,7 +486,14 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
         }
         y -= 20.0f;
     }
-    DrawMessageProgress(bg, m, dots, n, frac);
+    frac = m->frac;
+    if (!(FAbs(frac) <= __float_epsilon[0])) {
+        strcpy(dots, "");
+        for (n = 0; n < (int)(30.0f * frac); n++) {
+            strcat(dots, ".");
+        }
+        fn_802335F0(dots, bg->font2, -270.0f, -138.0f);
+    }
     DrawLetterboxBars(1);
     FinishRenderFrame();
     FinishVideoFrame();
