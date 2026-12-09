@@ -1426,13 +1426,6 @@ static inline void QueryLineHeight(LineFollower* follower, f32 ahead, V2* pos, f
     *height = Lerp(point.seg->height, NextPositionHeight(&point), point.t);
 }
 
-// PROVISIONAL: complete interpolation borrows its actual current speed sample.
-// Both uses read the same query-produced slot before the final output store.
-// Original helper name and scalar input ownership remain unproven.
-static inline f32 InterpolateSampledSpeed(const f32& current, f32 next, f32 fraction) {
-    return current + fraction * (next - current);
-}
-
 // PROVISIONAL: two real line samples and their actual conditional speed result.
 static inline void QueryTransitionTargets(AIDriver* d, f32 ahead, f32 at,
                                        V2* pa, V2* da, ILPos* a,
@@ -1441,7 +1434,9 @@ static inline void QueryTransitionTargets(AIDriver* d, f32 ahead, f32 at,
     SampleIdealLineAhead(&d->lines.prev, ahead, pa, da, &speedValues[0], a);
     SampleIdealLineAhead(&d->lines.cur, ahead, pb, db, &speedValues[1], b);
     if (speed) {
-        *speed = InterpolateSampledSpeed(speedValues[0], speedValues[1], AiRamp(at, d->lines.switchTime, 1.5f));
+        f32 next = speedValues[1];
+        f32 t = AiRamp(at, d->lines.switchTime, 1.5f);
+        *speed = speedValues[0] + t * (next - speedValues[0]);
     }
     if (pos) {
         *pos = LerpV2(*pa, *pb, AiRamp(at, d->lines.switchTime, 1.5f));
