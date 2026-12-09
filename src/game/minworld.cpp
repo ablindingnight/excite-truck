@@ -87,7 +87,7 @@ struct MWV4 {
         SetWP(s.W(), RVec3(s.x, s.y, s.z));
         return *this;
     }
-    void SetWP(FloatVal w_, const RVec3& p) {
+    void SetWP(f32 w_, const RVec3& p) {
         x = p.x;
         y = p.y;
         z = p.z;
