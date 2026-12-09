@@ -161,19 +161,10 @@ struct EWSound {
 };
 
 
-// A solid object of the track solution (0x4C).
-struct SolObj {
-    u8 pad0[4];
-    PlainValMatrix frame;    // offset 0x4
-    u8 pad34[0x44 - 0x34];
-    SolObj* next;    // offset 0x44
-    u8 pad48[4];
-};
-
 struct SolBuilder {
     SolBuilder(void) { head = 0; }
     ~SolBuilder(void) { head = 0; }
-    SolObj* head;  // offset 0x0
+    StaticCollObject* head;  // offset 0x0
 };
 
 struct SolFile {
@@ -427,9 +418,8 @@ Sound3D* Create3DSound(const char* name, int cls, const RVec3* vel, const PVec* 
 }
 
 // A new solid object, tagged for the allocator.
-inline SolObj* NewSolObj(s32 id, s32 event, CollShape* s, const PlainValMatrix* f, ValueNode* node) {
-    // SolObj is this unit's view of shapes.h's StaticCollObject.
-    return (SolObj*)new ("StaticObject") StaticCollObject(id, event, s, f, node);
+inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* s, const PlainValMatrix* f, ValueNode* node) {
+    return new ("StaticObject") StaticCollObject(id, event, s, f, node);
 }
 
 extern f32 __float_epsilon[];
@@ -1371,10 +1361,10 @@ PlainValMatrix* AddSolObj(CollShape* s, const PlainValMatrix* f, s32 event) {
     SolBuilder* b;
     ValueNode* node = GetEmptyValueNode();
     b = gTrackSolBuilder;
-    SolObj* o = NewSolObj(id, event, s, f, node);
+    StaticCollObject* o = NewSolObj(id, event, s, f, node);
     o->next = b->head;
     b->head = o;
-    return &o->frame;
+    return (PlainValMatrix*)&o->pose;
 }
 
 void FinishTrackObjects(void) {
@@ -1737,10 +1727,10 @@ static inline int FacingX(const PlainValMatrix* f) { return FacingMode(f, &f->ba
 extern "C" {
 
 inline PlainValMatrix* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, CollShape* s, const PlainValMatrix* f, ValueNode* node) {
-    SolObj* o = NewSolObj(id, event, s, f, node);
+    StaticCollObject* o = NewSolObj(id, event, s, f, node);
     o->next = b->head;
     b->head = o;
-    return &o->frame;
+    return (PlainValMatrix*)&o->pose;
 }
 
 static inline const char* AllocTubeVolume(const char* tag = "ewcv:tubevol") { return tag; }
