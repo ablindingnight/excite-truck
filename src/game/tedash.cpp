@@ -199,7 +199,7 @@ ModuleTag lbl_8055F9F0;
 u32 lbl_8055F9F8 = ARGB(0xFF, 0xFF, 0, 0);
 MenuItem lbl_804BE7B8;
 u32 lbl_8055F9FC = ARGB(0x7F, 0, 0, 0);
-s32 lbl_8055FA00;
+s32 gTedashSavedFlyCamGate;
 extern "C" const f32 lbl_80564C88;
 Cooldown gLayerListCooldown(lbl_80564C88);  // layer list
 Cooldown gBrushListCooldown(lbl_80564C88);  // brush list
@@ -208,9 +208,9 @@ Cooldown gPaintCooldown(0.05f);  // paint rate
 s32 gTedashLayer;  // current layer
 s32 gTedashBrush;  // current brush
 u8 gTedashShowPeaks;   // show peaks
-u8 lbl_8055FA31;
+u8 gTedashActive;
 bool gTedashShowWorldMap;   // show world map
-s32 lbl_8055FA34;
+s32 gTedashWorldMapModel;
 s32 gTedashMode;  // mode
 s32 gTedashMaterialIndex;  // world
 s32 gTedashObjectLayer;  // object layer
@@ -1138,16 +1138,16 @@ void LoadTedashValues(void) {
     gTedashLayout = LoadOverlayLayout("tedash.val");
     gTedashObjectLayer = 6;
     gTedashBrushes.count = 0;
-    lbl_8055FA00 = fn_8026E214((void*)fn_802B8728);
-    lbl_8055FA34 = -1;
+    gTedashSavedFlyCamGate = fn_8026E214((void*)fn_802B8728);
+    gTedashWorldMapModel = -1;
 }
 
 void FreeTedash(void) {
-    fn_8026E214((void*)lbl_8055FA00);
+    fn_8026E214((void*)gTedashSavedFlyCamGate);
     SafeDelete(gTedashLayout);
-    if (lbl_8055FA34 != -1) {
-        mrModelUnload(lbl_8055FA34);
-        lbl_8055FA34 = -1;
+    if (gTedashWorldMapModel != -1) {
+        mrModelUnload(gTedashWorldMapModel);
+        gTedashWorldMapModel = -1;
     }
     gTedashStats.count = 0;
 }
@@ -1171,8 +1171,8 @@ void DrawTedash(void) {
     if ((u32)(gTedashMode - 2) <= 1) {
         UpdateTerrainPainting();
     }
-    if (gTedashShowWorldMap && lbl_8055FA34 != -1) {
-        mrModelDraw(lbl_8055FA34);
+    if (gTedashShowWorldMap && gTedashWorldMapModel != -1) {
+        mrModelDraw(gTedashWorldMapModel);
     }
     ResetTransformMatrix(m);
     SetRenderCamera(m);
@@ -1255,10 +1255,10 @@ void AddTedashStat(const char* name, u32* value) {
 }
 
 void EnterTedash(void) {
-    lbl_8055FA31 = 1;
+    gTedashActive = 1;
     gTedashBrushScale = 1;
 }
 
-void LeaveTedash(void) { lbl_8055FA31 = 0; }
+void LeaveTedash(void) { gTedashActive = 0; }
 
 }  // extern "C"

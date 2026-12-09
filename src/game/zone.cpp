@@ -821,7 +821,7 @@ static MenuItem lbl_8042FB28;
 extern const u32 lbl_8055E1B8 = ARGB(0x7F, 0, 0, 0);
 u8 gZoneSuddenDeath;
 ZoneMaster* gZoneMaster;
-extern const u32 lbl_8055E1C4 = ARGB(0xFF, 0x2A, 0x85, 0xF0);
+extern const u32 gZoneTimerColor = ARGB(0xFF, 0x2A, 0x85, 0xF0);
 Tune gZoneTuning;
 
 extern "C" {
@@ -1841,7 +1841,7 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
             AddStripDrawVertex(x, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 0);
             AddStripDrawVertex(x + w, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 1);
             AddStripDrawVertex(x + w, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 1);
-            col = lbl_8055E1C4;
+            col = gZoneTimerColor;
             AddStripDrawVertex(x, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 0);
             AddStripDrawVertex(x, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 0);
             AddStripDrawVertex(x + w * c->timeLeft, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 1);

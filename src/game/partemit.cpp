@@ -158,7 +158,7 @@ ModuleTag lbl_8055F810;
 s32 gEmitterNameCount;  // effect names
 s32 gEmitterDefCount;  // emitter definitions
 u32* gFullScreenTints; // per-view fog overlay colour
-s32 lbl_8055F824;
+s32 gParticleAddWarningCount;
 
 EmitterDef gEmitterDefs[64];
 EmitterName gTrackEmitterNames[64];
@@ -211,10 +211,10 @@ void ResetEmittersAndTints(void) {
 
 void UpdateParticleEmitters(void) {
     if (allow_particle_add != 1) {
-        if (lbl_8055F824 == 0) {
+        if (gParticleAddWarningCount == 0) {
             DebugPrint("allow_particle_add is false!!");
         }
-        lbl_8055F824 = (lbl_8055F824 + 1) % 5;
+        gParticleAddWarningCount = (gParticleAddWarningCount + 1) % 5;
     }
     for (int i = 0; i < gEmitterInsts.n; i++) {
         // Move each emitter instance with its object and derive its velocity.

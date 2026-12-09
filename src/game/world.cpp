@@ -302,7 +302,7 @@ u32 lbl_8055EB00 = ARGB(0x7F, 0, 0, 0);
 WorldState* gWorld;  // the world being run
 u8 lbl_8055EB08;
 s32 lbl_8055EB0C;
-u8 lbl_8055EB10;
+u8 gWorldRunning;
 u8 lbl_8055EB11;
 u8 gWorldActive;
 f32 gWorldFrameTime;  // frame time
@@ -318,7 +318,7 @@ s32 gAnimObjectCount;  // animated objects
 WObj** gWorldObjects;
 AnimObj** gWorldAnimObjects;
 
-s32 lbl_80487CE0[4];
+s32 gLastViewTextures[4];
 s32 lbl_80487CF0[4];
 ViewState gViewCameras[4];
 RaceSetup gWorldRaceSetup;
@@ -391,12 +391,12 @@ void WorldBeginCommon(RaceSetup* s) {
     gWorld = 0;
     gWorldFrameNumber = 0;
     gWorldUpdated = 0;
-    memset(lbl_80487CE0, 0, sizeof(lbl_80487CE0));
+    memset(gLastViewTextures, 0, sizeof(gLastViewTextures));
     for (int i = 0; i < 4; i++) {
         lbl_80487CF0[i] = 0;
     }
     InitRandomWind();
-    lbl_8055EB10 = 1;
+    gWorldRunning = 1;
     fn_80127464();
     ResetCameraProjection();
     gWorldObjects = new ("world:objects[]") WObj*[720];
@@ -527,7 +527,7 @@ void WorldEndCommon(RaceSetup* s) {
     fn_801EF184();
     fn_801EA318();
     fn_801EA1DC();
-    lbl_8055EB10 = 0;
+    gWorldRunning = 0;
     FreeArenaBounds();
     FreeTuneDash();
     fn_802E3D00();
@@ -762,8 +762,8 @@ int GetViewCar(int view) {
 int fn_801E868C(int view, s32* w, s32* h) {
     WView* v = &gWorld->views[view];
     u32 tex = v->tex;
-    if (tex != lbl_80487CE0[view]) {
-        lbl_80487CE0[view] = tex;
+    if (tex != gLastViewTextures[view]) {
+        gLastViewTextures[view] = tex;
         *w = v->size >> 16;
         if (h) {
             *h = v->size & 0xFFFF;
@@ -962,7 +962,7 @@ void ResetWorldState(void) {
     ResetAllEfx();
     ResetTrackObjects();
     fn_802C1A08();
-    memset(lbl_80487CE0, 0, sizeof(lbl_80487CE0));
+    memset(gLastViewTextures, 0, sizeof(gLastViewTextures));
     gWorldFrameTime = gLastWorldTime = 0.0f;
 }
 

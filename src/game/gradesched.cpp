@@ -22,7 +22,7 @@ struct Schedule {
     s32 score[5];
 };
 
-const Schedule lbl_802F9490 = {{8000000, 5000000, 2000000, 1000000, 500000}};
+const Schedule gDefaultGradeScores = {{8000000, 5000000, 2000000, 1000000, 500000}};
 
 ModuleTag lbl_8055E2B0;
 u32 lbl_8055E2B8 = ARGB(0xFF, 0xFF, 0, 0);
@@ -42,7 +42,7 @@ void LoadGradeScheduleScores(ValueNode* t) {
 
 void SetDefaultGradeScores(void) {
     for (int i = 0; i < 5; i++) {
-        gGradeScores.score[i] = lbl_802F9490.score[i];
+        gGradeScores.score[i] = gDefaultGradeScores.score[i];
     }
 }
 

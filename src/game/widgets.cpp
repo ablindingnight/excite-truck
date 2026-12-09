@@ -722,7 +722,7 @@ int LoadTextureByName(const char*,int);
 }
 
 extern "C" {
-extern unsigned char lbl_8055EFBC;extern const char lbl_8055B8A4[3];
+extern unsigned char gControlButtonHackWarned;extern const char lbl_8055B8A4[3];
 }
 
 extern "C" {
@@ -2526,7 +2526,7 @@ ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {
  height=(float)(bottom-top);width=(float)Slot78();
  mode=desc->field9c;if(!(mode>=0&&mode<=15))DebugPrint("Invalid type for ControlButtonImg! %d",mode);
  if(!mode||mode==1){
- if(!lbl_8055EFBC){lbl_8055EFBC=1;DebugPrint("%s","ControlButtonImg HACK: TURNING 0 AND 1 INTO 4 AND 7; REMOVE THIS WHEN UI IS ALL UPDATED");}
+ if(!gControlButtonHackWarned){gControlButtonHackWarned=1;DebugPrint("%s","ControlButtonImg HACK: TURNING 0 AND 1 INTO 4 AND 7; REMOVE THIS WHEN UI IS ALL UPDATED");}
  if(mode==0)mode=4;else mode=7;
  }
  const char* name="controlwii.art";image=gArtGet(name);if(!image)DebugPrint("ControlButtonImg: Can't find image file %s!!!",name);
@@ -2931,4 +2931,4 @@ ModuleTag lbl_8055EFB0;
 MenuItem lbl_80490920;
 u32 lbl_8055EFB8 = ARGB(0x7F, 0, 0, 0);
 KeyDetect gKeyDetect;
-unsigned char lbl_8055EFBC;
+unsigned char gControlButtonHackWarned;

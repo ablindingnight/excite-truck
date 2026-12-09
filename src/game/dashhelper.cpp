@@ -285,13 +285,13 @@ int gDashDigitFont;  // digit font
 int gDashBigTextFont;  // big text font
 f32 gDashDigitWidth;  // digit width
 s32 gDashViewCount;  // number of views
-u8 lbl_8055D4A4;
+u8 gScreenViewportsSet;
 s32 gQueuedRectangleCount;  // queued rects
 DashSoundPlayer* gDashSoundPlayerPtr;
 ILayout* gDashLapTitleLayout;
 GameSound* gDashCountdownLowSound;
 GameSound* gDashCountdownHighSound;
-gArtSet* gStartArt;
+gArtSet* gDashCountdownArt;
 gArtSet* gDashFontArt;
 int gDashFont;
 int gDashFont2;
@@ -666,16 +666,16 @@ void UnloadHelpArrow(void) {
 }
 
 void LoadStartSounds(const char* name) {
-    gStartArt = gArtGet(name);
+    gDashCountdownArt = gArtGet(name);
     gDashCountdownLowSound = CreateSound2D("321low.sfx", 1);
     gDashCountdownHighSound = CreateSound2D("321high.sfx", 1);
 }
 
 void ClearDashboardResources(void) {
-    if (gStartArt) {
-        gArtForget(gStartArt);
+    if (gDashCountdownArt) {
+        gArtForget(gDashCountdownArt);
     }
-    gStartArt = 0;
+    gDashCountdownArt = 0;
     if (gDashCountdownLowSound) {
         delete gDashCountdownLowSound;
     }
@@ -1386,7 +1386,7 @@ void SetScreenViewports(int n) {
         gPlayerViewLayouts[i].centerY = (gPlayerViewLayouts[i].top + gPlayerViewLayouts[i].bottom) / 2;
         gPlayerViewBoxes[i] = views[i];
     }
-    lbl_8055D4A4 = 1;
+    gScreenViewportsSet = 1;
 }
 
 f32 GetPlayerViewTop(int player) { return gPlayerViewLayouts[player].top; }

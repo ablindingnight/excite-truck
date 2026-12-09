@@ -124,13 +124,13 @@ struct Signal {
     volatile s32 seen;  // offset 0x4
 };
 
-static u8 lbl_80507600[0x40];
+static u8 gSdReaderStorage[0x40];
 static TagInfo gMp3TagInfo;
 static Res gMp3Resources[3];
 static Drive gSdDrive;
-static DriveCache lbl_805076C4;
-static u8 lbl_805076D8[0x140];
-static u8 lbl_80507818[0x1000];
+static DriveCache gSdDriveCache;
+static u8 gSdDriveCacheBuffer[0x140];
+static u8 gSdDriveCacheBuffer2[0x1000];
 static Mp3Track gMp3ScannedTracks[100];  // scanned on the thread
 static Mp3Track gMp3Tracks[100];  // the main thread's copy
 static u8 gMp3ThreadStack[0x4000] __attribute__((aligned(32)));  // thread stack
@@ -177,7 +177,7 @@ struct __declspec(novtable) Mp3Reader {
     virtual int Read(void* buf, int n) = 0;
     static void* operator new(size_t size) {
         gSdReaderInUse = 1;
-        return lbl_80507600;
+        return gSdReaderStorage;
     }
     static void operator delete(void* p) { gSdReaderInUse = 0; }
 };
@@ -306,9 +306,9 @@ void ReportSdCardRemoval(int drive) {
 }
 
 void InitSdDrive(void) {
-    DriveCache* c = &lbl_805076C4;
-    c->buf = lbl_805076D8;
-    c->buf2 = lbl_80507818;
+    DriveCache* c = &gSdDriveCache;
+    c->buf = gSdDriveCacheBuffer;
+    c->buf2 = gSdDriveCacheBuffer2;
     c->a = 4;
     c->b = 4;
     c->c = 1;

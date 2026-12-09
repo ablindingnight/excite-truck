@@ -365,7 +365,7 @@ char gInterludeStatusLine[0x130];      // status line
 char gInterludeInputLine[0x100];      // input line
 IMtx gInterludeCameraStart;
 IMtx gInterludeCameraEnd;
-ValVec3 lbl_80438250;
+ValVec3 gInterludeSavedCursor;
 ValVec3 lbl_8043825C;
 ValVec3 gInterludeCursor;            // cursor
 ValVec3 lbl_80438274;
@@ -373,10 +373,10 @@ char gInterludeWaitWho[0x100];      // wait: who
 char gInterludeWaitExcept[0x100];      // wait: except
 ValVec3 gInterludeTeleportPoint;
 ValVec3 gInterludeTeleportFacePoint;
-ValVec3 lbl_80438498;
+ValVec3 gInterludeTeleportOffset;
 char gInterludeThinkWho[0x100];      // think: who
 char gInterludeThinkExcept[0x100];      // think: except
-extern "C" u8 lbl_80337474[];         // debug key table
+extern "C" u8 gInterludeEditorKeys[];
 
 static const char* const gInterludeEventTypeNames = "debug\0camera\0effect\0sound\0teleport\0think\0wait\0text\0\0\0\0";
 static const char* const gInterludeWhereNames = "world_pt\0entry\0start";
@@ -1904,7 +1904,7 @@ void SelectTeleportToPoint(void) {
     gInterludeTeleportWhere = 0;
 }
 
-void SaveInterludeCursor(void) { lbl_80438250 = gInterludeCursor; }
+void SaveInterludeCursor(void) { gInterludeSavedCursor = gInterludeCursor; }
 
 void SetInterludeTeleportPoint(void) {
     gInterludeTeleportPoint = gInterludeCursor;
@@ -1921,7 +1921,7 @@ void SetInterludeTeleportFacePoint(void) {
 }
 
 void fn_801C7A28(void) {
-    lbl_80438498 = gInterludeCursor;
+    gInterludeTeleportOffset = gInterludeCursor;
     lbl_8055E83A = 0;
     gInterludePickCallback = fn_801C6CB0;
     lbl_8055E83D = 0;
@@ -1929,7 +1929,7 @@ void fn_801C7A28(void) {
 }
 
 void SetTeleportOffset(void) {
-    lbl_80438498.Set(0.0f, 0.0f, atof(gInterludeInputLine));
+    gInterludeTeleportOffset.Set(0.0f, 0.0f, atof(gInterludeInputLine));
     strcpy(gInterludeInputLine, "");
 }
 
@@ -2004,12 +2004,12 @@ void AddInterludeTeleportEvent(void) {
     switch (e->where) {
     case 2:
         e->yaw = 0.0f;
-        e->pt = XZ(lbl_80438498);
+        e->pt = XZ(gInterludeTeleportOffset);
         break;
     case 0:
     {
         e->pt = XZ(gInterludeTeleportPoint);
-        e->offset = XZ(lbl_80438498);
+        e->offset = XZ(gInterludeTeleportOffset);
         e->offset -= e->pt;
         V2 dir = XZ(gInterludeTeleportFacePoint) - XZ(gInterludeTeleportPoint);
         e->yaw = Angle(V2(0.0f, 1.0f), dir);
@@ -2462,9 +2462,9 @@ void BuildInterludeEditorMenus(void) {
     gInterludeMenuItemIndex = 0;
 }
 
-// DUMP_DATA lbl_80337474 u8 count=55
-u8 lbl_80337474[] = {
-#include "dumpdata/lbl_80337474.inc"
+// DUMP_DATA gInterludeEditorKeys u8 count=55
+u8 gInterludeEditorKeys[] = {
+#include "dumpdata/gInterludeEditorKeys.inc"
 };
 
 void FreeInterludeMenus(void) {
@@ -2500,9 +2500,9 @@ void StepInterludeTenthSecond(void) {
 void SetInterludeTextInput(int on) {
     if (on) {
         strcpy(gInterludeInputLine, "");
-        lbl_80337474[gInterludeEditorKeySlot] = 0x1E;
+        gInterludeEditorKeys[gInterludeEditorKeySlot] = 0x1E;
     } else {
-        lbl_80337474[gInterludeEditorKeySlot] = 0xFF;
+        gInterludeEditorKeys[gInterludeEditorKeySlot] = 0xFF;
     }
     gInterludeTextInputOn = on;
 }
@@ -2578,7 +2578,7 @@ void fn_801C9830(void) {}
 void InitInterludeMenus(void) {
     BuildInterludeEditorMenus();
     for (int i = 0; i < 55; i++) {
-        if (lbl_80337474[i] == 0xFF) {
+        if (gInterludeEditorKeys[i] == 0xFF) {
             gInterludeEditorKeySlot = i;
             break;
         }

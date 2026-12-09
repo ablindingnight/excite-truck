@@ -1395,7 +1395,7 @@ public:
 };
 }  // namespace
 
-static const f32 lbl_802F9478[6] = {0.7932f, 0.8904f, 0.9433f, 0.9994f, 1.0f, 0.0f};
+static const f32 gRingPitches[6] = {0.7932f, 0.8904f, 0.9433f, 0.9994f, 1.0f, 0.0f};
 
 // Flying through rings.
 namespace {
@@ -1628,7 +1628,7 @@ inline f32 RingTracker::Rate(const RaceCarRec* rc) {
     if (snd && (queued += pending) > 0) {
         int n = count > 0 ? count : 0;
         n = n < 4 ? n : 4;
-        snd->SetPitch(lbl_802F9478[n]);
+        snd->SetPitch(gRingPitches[n]);
         play = 1;
     }
     for (i = 0; i < pending; i++) {

@@ -930,9 +930,9 @@ Layout::~Layout(void) {
 
 MoveHandler gMoveHandler;
 ResizeHandler gResizeHandler;
-ScaleHandler lbl_8055E214;
-ChannelHandler<TextElem> lbl_8055E218;
-ChannelHandler<GartElem> lbl_8055E220;
+ScaleHandler gScaleHandler;
+ChannelHandler<TextElem> gTextChannelHandler;
+ChannelHandler<GartElem> gGartChannelHandler;
 FixedList<Layout*, 40> gEditorLayouts;
 
 void Layout::BuildEditRects(void) {
@@ -960,11 +960,11 @@ void Layout::BuildEditRects(void) {
         r = ctx->rects->Add();
         r->Set(1);
         r->target = &texts->a.data[i];
-        r->handler = &lbl_8055E214;
+        r->handler = &gScaleHandler;
         r = ctx->rects->Add();
         r->Set(2);
         r->target = &texts->a.data[i];
-        r->handler = &lbl_8055E218;
+        r->handler = &gTextChannelHandler;
     }
     for (int i = 0; i < garts->a.count; i++) {
         r = ctx->rects->Add();
@@ -978,7 +978,7 @@ void Layout::BuildEditRects(void) {
         r = ctx->rects->Add();
         r->Set(2);
         r->target = &garts->a.data[i];
-        r->handler = &lbl_8055E220;
+        r->handler = &gGartChannelHandler;
     }
     r = ctx->rects->Add();
     r->handler = &cmd;

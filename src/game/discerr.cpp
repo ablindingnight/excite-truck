@@ -41,7 +41,7 @@ static const char* lbl_8034C80C[] = {
 
 ModuleTag lbl_8055FE30;
 u8 gResetRequested;   // reset pending
-volatile u8 lbl_8055FE39;   // reset allowed later
+volatile u8 gGxFrameInProgress;
 int gDiscState;  // disc state
 u8 gResetButtonHeld;   // reset button held
 u8 gPowerButtonPressed;   // power button pressed
@@ -119,7 +119,7 @@ void drIdle(void) {
             ResetSystem(2);
         }
         if (state == 1) {
-            int immediate = (lbl_8055FE39 == 0) ? 1 : 0;
+            int immediate = (gGxFrameInProgress == 0) ? 1 : 0;
             gResetRequestCount++;
             if (immediate) {
                 DebugPrint("dr: immediate reset");

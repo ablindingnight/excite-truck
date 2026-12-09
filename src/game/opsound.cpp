@@ -108,7 +108,7 @@ public:
     GameSound* sound;     // offset 0x38
 };
 
-s32 lbl_8055BB68 = 2;  // how the menu was opened
+s32 gSoundMenuOpenMode = 2;  // how the menu was opened
 
 ModuleTag lbl_8055F158;
 bool gOptionsMusicEnabled;  // music_enabled
@@ -124,7 +124,7 @@ static MenuItem lbl_804987A0;
 extern "C" {
 
 void HideSoundMenuGroups(void) {
-    if (lbl_8055BB68 == 0) {
+    if (gSoundMenuOpenMode == 0) {
         UIHideGroup(0x1F);
     }
     UIHideGroup(1);
@@ -238,9 +238,9 @@ void ShowSoundMenu(const char* layout) {
 }
 
 extern "C" void fn_8023D1C0(void) {
-    lbl_8055BB68 = 0;
+    gSoundMenuOpenMode = 0;
     ShowSoundMenu("sound.lyt");
-    lbl_8055BB68 = 2;
+    gSoundMenuOpenMode = 2;
 }
 
 void SoundOptions::Unk24(gxCanvas*) {}

@@ -335,8 +335,8 @@ static void Close(void *arg0) {
         if (ch->voices[1] != 0) {
             AXFreeVoice(ch->voices[1]);
         }
-        ((void (*)(void *))lbl_8055DEE0[1])(ch->bufL);
-        lbl_8055DEE8--;
+        ((void (*)(void *))gBinkAXMemoryFuncs[1])(ch->bufL);
+        gBinkAXTrackCount--;
         ch->voices[0] = 0;
     }
 }
@@ -354,7 +354,7 @@ static s32 Open(StreamTrack *t, u32 freq, s32 bits, s32 chans, u32 flags, BinkIn
     u32 i;
     u8 *buf;
 
-    if (lbl_8055DEE0[0] == 0) {
+    if (gBinkAXMemoryFuncs[0] == 0) {
         return 0;
     }
     memset(t, 0, sizeof(StreamTrack));
@@ -393,7 +393,7 @@ static s32 Open(StreamTrack *t, u32 freq, s32 bits, s32 chans, u32 flags, BinkIn
         vs = &t->voiceSize;
         *vs = t->bufSize;
     }
-    buf = ((void *(*)(u32))lbl_8055DEE0[0])(t->bufSize);
+    buf = ((void *(*)(u32))gBinkAXMemoryFuncs[0])(t->bufSize);
     t->bufL = (s16 *)buf;
     t->bufR = (s16 *)(buf + *vs);
     t->physL = (u32)buf - 0x80000000;
@@ -441,17 +441,17 @@ static s32 Open(StreamTrack *t, u32 freq, s32 bits, s32 chans, u32 flags, BinkIn
     t->SetPaused = (void (*)(StreamTrack *, s32))Pause;
     t->Run = SetOnOff;
     t->Close = (void (*)(StreamTrack *))Close;
-    lbl_8055DEE8++;
+    gBinkAXTrackCount++;
     return 1;
 }
 
 // Installs the sample buffer allocator (0 clears it); returns the stream decode callback.
 void *BinkOpenAX(StreamAllocator *allocator) {
     if (allocator == NULL) {
-        lbl_8055DEE0[0] = 0;
-        lbl_8055DEE0[1] = 0;
+        gBinkAXMemoryFuncs[0] = 0;
+        gBinkAXMemoryFuncs[1] = 0;
     } else {
-        *(StreamAllocator *)lbl_8055DEE0 = *allocator;
+        *(StreamAllocator *)gBinkAXMemoryFuncs = *allocator;
     }
     return (void *)Open;
 }
@@ -872,5 +872,5 @@ s32 BinkFileOpen(BinkIO8011 *io, const char *name, u32 flags) {
 
 /* .sbss owned by this unit (0x8055DEE0-0x8055DEF0), in REVERSE address order: this C unit emits globals last-defined first. */
 s32 lbl_8055DEEC;  /* unreferenced (a gap in the target) */
-s32 lbl_8055DEE8;
-s32 lbl_8055DEE0[2];
+s32 gBinkAXTrackCount;
+s32 gBinkAXMemoryFuncs[2];

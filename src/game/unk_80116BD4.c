@@ -1,5 +1,5 @@
 // Code 0x80116BD4-0x80119214 (the rest of Bink is game/unk_80119214.c, game/unk_8011AE18.c and game/unk_8011C3A8.c; split 2026-11-16: retail addresses the
-// plane decoder's tables from lbl_802F65C0 = the start of another object's .rodata). Code 0x80116BD4-0x801274C0 was imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
+// plane decoder's tables from gBinkHuffLookup0 = the start of another object's .rodata). Code 0x80116BD4-0x801274C0 was imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
 // CC0; file src/auto/text_801166C8_.c), where its functions match exactly. Unit name is provisional.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
@@ -9,22 +9,22 @@ extern f64 cos(f64);
 extern f64 sin(f64);
 /* .data tables owned by this unit (0x80329B50-0x80329DE8), in address order; the switch jump tables of */
 /* ExpandPlane follow them. */
-extern const u8 lbl_802F65C0[];
-extern const u8 lbl_802F65D0[];
-extern const u8 lbl_802F65F0[];
-extern const u8 lbl_802F6610[];
-extern const u8 lbl_802F6630[];
-extern const u8 lbl_802F6650[];
-extern const u8 lbl_802F6670[];
-extern const u8 lbl_802F6690[];
-extern const u8 lbl_802F66D0[];
-extern const u8 lbl_802F6710[];
-extern const u8 lbl_802F6750[];
-extern const u8 lbl_802F6790[];
-extern const u8 lbl_802F67D0[];
-extern const u8 lbl_802F6810[];
-extern const u8 lbl_802F6890[];
-extern const u8 lbl_802F6910[];
+extern const u8 gBinkHuffLookup0[];
+extern const u8 gBinkHuffLookup1[];
+extern const u8 gBinkHuffLookup2[];
+extern const u8 gBinkHuffLookup3[];
+extern const u8 gBinkHuffLookup4[];
+extern const u8 gBinkHuffLookup5[];
+extern const u8 gBinkHuffLookup6[];
+extern const u8 gBinkHuffLookup7[];
+extern const u8 gBinkHuffLookup8[];
+extern const u8 gBinkHuffLookup9[];
+extern const u8 gBinkHuffLookup10[];
+extern const u8 gBinkHuffLookup11[];
+extern const u8 gBinkHuffLookup12[];
+extern const u8 gBinkHuffLookup13[];
+extern const u8 gBinkHuffLookup14[];
+extern const u8 gBinkHuffLookup15[];
 
 
 extern void read_rle_samples(f32 *, s32, void *, f32 *, s32);
@@ -317,7 +317,7 @@ u32 ExpandBink(void *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5, s3
 void inittimer(void *arg0);
 void checksound(StreamPlayer *p);
 
-extern void *lbl_8055DED4;
+extern void *gBinkCallbackHandler;
 u32 RADCB_try_to_suspend_callback(void *arg0, void *arg1);
 void RADCB_resume_callback(void *arg0, void *arg1);
 s8 *conv16to8(s8 *dst, s16 *src, u32 bytes);
@@ -381,13 +381,13 @@ void dctsub(int n, f32 *a, int nc, f32 *c);             // dctsub
 
 extern void RunHomeMenu(void);
 extern void *radmalloc(s32);
-extern f32 lbl_80329D48[];
+extern f32 gBinkFxpScales[];
 extern void CancelReadRequests(void *);
 void fn_8011FFB8(void *arg0, void *arg1);
-extern void *lbl_8055DEF8;
-extern void *lbl_8055DEFC;
-extern void ***lbl_80559948;
-extern u32 *lbl_8055994C;
+extern void *gRadUserMalloc;
+extern void *gRadUserFree;
+extern void ***gPushedSlots;
+extern u32 *gPushedSizes;
 extern void UpdateBackgroundTasksNow(void);
 extern void UpdateBackgroundTasksIfDue(void);
 extern s32 BinkFileIdle(DVDFileInfo *);
@@ -407,9 +407,9 @@ typedef struct CallbackList {
     void (*fns[4])(void);
 } CallbackList;
 extern CallbackList gCallbackLists[];
-extern const s32 lbl_802F6A40[];
-extern u8 lbl_8041D508[];
-extern u32 lbl_80559950;
+extern const s32 gBinkIntraQuant[];
+extern u8 gBinkError[];
+extern u32 gPushedCapacity;
 
 // Returns a * b / d with a 64-bit intermediate (the quotient must fit in 32 bits): shifts for a power-of-two d,
 // divides directly when the product fits, else uses two-digit long division (Hacker's Delight divlu).
@@ -496,16 +496,16 @@ void radmemset16(u32 *dst, u16 v, u32 size) {
 }
 
 extern s64 OSGetTime(void);
-extern s64 lbl_8055DEC0;  // time of the first call
+extern s64 gBinkTimerStart;  // time of the first call
 // Milliseconds since the first call (60750 timer ticks per ms), divided without a 64-bit division.
 s32 RADTimerRead(void) {
     s64 now = OSGetTime();
     u64 delta;
     u64 ms;
-    if (!lbl_8055DEC0) {
-        lbl_8055DEC0 = now;
+    if (!gBinkTimerStart) {
+        gBinkTimerStart = now;
     }
-    delta = now - lbl_8055DEC0;
+    delta = now - gBinkTimerStart;
     ms = (u32)(delta >> 32) * 70699;
     delta -= ms * 60750;
     delta = (delta * 0x8A15866B) >> 47;
@@ -524,7 +524,7 @@ void *bpopmalloc(void *p, s32 size) {
 
 void BinkSetError(const u8 *arg0) {
     const u8 *src = arg0;
-    u8 *dst = lbl_8041D508;
+    u8 *dst = gBinkError;
     u8 c;
     do {
         c = *src;
@@ -536,31 +536,31 @@ void BinkSetError(const u8 *arg0) {
     } while (1);
 }
 
-extern u8 lbl_8041D508[];
-extern s32 (*lbl_8055DEC8)(s32);
-extern s32 lbl_8055DECC;
-extern s32 lbl_8055DED0;
+extern u8 gBinkError[];
+extern s32 (*gBinkSoundSystemOpen)(s32);
+extern s32 gBinkSoundTrackOpen;
+extern s32 gBinkOpenCount;
 s32 BinkSetSoundSystem(s32 (*arg0)(s32), s32 arg1) {
     s32 (*func)(s32);
     s32 result;
     if (arg0 == 0)
         return 0;
-    func = lbl_8055DEC8;
+    func = gBinkSoundSystemOpen;
     if (func == 0) {
         func = arg0;
-        lbl_8055DEC8 = arg0;
+        gBinkSoundSystemOpen = arg0;
     }
     if ((u32)func != (u32)arg0) {
-        if (lbl_8055DED0 == 0) {
-            lbl_8055DEC8 = arg0;
+        if (gBinkOpenCount == 0) {
+            gBinkSoundSystemOpen = arg0;
         } else {
             return 0;
         }
     }
-    result = lbl_8055DEC8(arg1);
+    result = gBinkSoundSystemOpen(arg1);
     if (result != 0)
-        lbl_8055DECC = result;
-    return lbl_8055DECC != 0;
+        gBinkSoundTrackOpen = result;
+    return gBinkSoundTrackOpen != 0;
 }
 
 // Converts `bytes` of 16-bit samples to 8-bit ones (high byte), returning the end of the output.
@@ -609,7 +609,7 @@ void checksound(StreamPlayer *p) {
     u32 len;
     u32 first;
 
-    if (p->tracks[p->numTracks - 1].IsActive != 0 && RADCB_try_to_suspend_callback(lbl_8055DED4, p->queue) != 0) {
+    if (p->tracks[p->numTracks - 1].IsActive != 0 && RADCB_try_to_suspend_callback(gBinkCallbackHandler, p->queue) != 0) {
         for (i = 0; i < p->numTracks; i++) {
             while (p->tracks[i].IsActive(&p->tracks[i]) &&
                    (p->tracks[i].available > p->tracks[i].minimum ||
@@ -657,7 +657,7 @@ void checksound(StreamPlayer *p) {
                 p->tracks[i].Commit(&p->tracks[i], len);
             }
         }
-        RADCB_resume_callback(lbl_8055DED4, p->queue);
+        RADCB_resume_callback(gBinkCallbackHandler, p->queue);
     }
 }
 
@@ -827,18 +827,18 @@ typedef struct BinkFrameBuffers8011 {
     } frames[2];    // 0x18
 } BinkFrameBuffers8011;
 
-extern const char lbl_802F6528[];
-extern s32 lbl_80559938;     // frame rate override (-1 = none)
-extern s32 lbl_8055DEDC;
-extern s32 lbl_8055993C;     // read buffer size override (-1 = none)
+extern const char gBinkErrorStrings[];
+extern s32 gBinkFrameRateNum;     // frame rate override (-1 = none)
+extern s32 gBinkFrameRateDen;
+extern s32 gBinkReadBufferSize;     // read buffer size override (-1 = none)
 extern s32 lbl_80559940;     // reader start argument override (-1 = none)
-extern s32 lbl_80559944;     // number of requested sound tracks
-extern s32 lbl_8041D608[];   // requested sound track ids
-extern s32 (*lbl_8055DED8)(void *reader, void *name, u32 flags);  // one-shot reader override
+extern s32 gBinkSoundTrackCount;     // number of requested sound tracks
+extern s32 gBinkSoundTrackIds[];   // requested sound track ids
+extern s32 (*gBinkOpenReader)(void *reader, void *name, u32 flags);  // one-shot reader override
 typedef s32 (*BinkSoundOpen8011)(StreamTrack *t, u32 rate, s32 bits, s32 chans, u32 flags, struct StreamPlayer *p);
 
 // BinkOpen: opens `name` (or a file image in memory with flag 0x04000000) and sets up the player, its frame
-// buffers, frame index, read buffer and sound tracks. Returns 0 on failure (the reason is in lbl_8041D508).
+// buffers, frame index, read buffer and sound tracks. Returns 0 on failure (the reason is in gBinkError).
 StreamPlayer *BinkOpen(void *name, u32 flags) {
     BinkHeader8011 hdr;
     BinkFrameBuffers8011 fb;
@@ -856,23 +856,23 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
 
     open = (s32 (*)(void *, void *, u32))BinkFileOpen;
     if (!(flags & 0x4000)) {
-        lbl_80559944 = 1;
-        lbl_8041D608[0] = 0;
+        gBinkSoundTrackCount = 1;
+        gBinkSoundTrackIds[0] = 0;
     }
     memset(&local, 0, sizeof(local));
     local.openTime = RADTimerRead();
-    lbl_8041D508[0] = 0;
+    gBinkError[0] = 0;
     fromMemory = flags & 0x04000000;
     if (fromMemory) {
         memcpy(&hdr, name, sizeof(hdr));
     } else {
-        if ((flags & 0x02000000) && lbl_8055DED8 != 0) {
-            open = lbl_8055DED8;
+        if ((flags & 0x02000000) && gBinkOpenReader != 0) {
+            open = gBinkOpenReader;
         }
-        lbl_8055DED8 = 0;
+        gBinkOpenReader = 0;
         if (!open(&local.readerRead, name, flags)) {
-            if ((s8)lbl_8041D508[0] == 0) {
-                BinkSetError((u8 *)lbl_802F6528);
+            if ((s8)gBinkError[0] == 0) {
+                BinkSetError((u8 *)gBinkErrorStrings);
             }
             return 0;
         }
@@ -880,7 +880,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     }
     if ((hdr.magic != 'fKIB' && hdr.magic != 'gKIB' && hdr.magic != 'hKIB' && hdr.magic != 'iKIB') ||
         local.unk110 != 0) {
-        BinkSetError((u8 *)lbl_802F6528 + 0x14);
+        BinkSetError((u8 *)gBinkErrorStrings + 0x14);
     close:
         if (!(flags & 0x04000000)) {
             local.readerClose(&local.readerRead);
@@ -888,7 +888,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         return 0;
     }
     if (hdr.frames == 0) {
-        BinkSetError((u8 *)lbl_802F6528 + 0x25);
+        BinkSetError((u8 *)gBinkErrorStrings + 0x25);
         goto close;
     }
     local.width = hdr.width;
@@ -929,10 +929,10 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     }
     local.numSets = hdr.frames;
     local.numIndex = hdr.numIndex;
-    if ((flags & 0x1000) && lbl_80559938 != -1) {
-        local.fpsNum = lbl_80559938;
-        local.fpsDen = lbl_8055DEDC;
-        lbl_80559938 = -1;
+    if ((flags & 0x1000) && gBinkFrameRateNum != -1) {
+        local.fpsNum = gBinkFrameRateNum;
+        local.fpsDen = gBinkFrameRateDen;
+        gBinkFrameRateNum = -1;
     } else {
         local.fpsNum = hdr.fpsNum;
         local.fpsDen = hdr.fpsDen;
@@ -956,8 +956,8 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     pushmalloc((void **)&local.histRead, local.histSize * 4);
     pushmalloc((void **)&local.hist128, local.histSize * 4);
     pushmalloc((void **)&local.hist12C, local.histSize * 4);
-    pushmalloc((void **)&local.tracks, (lbl_80559944 != 0 ? lbl_80559944 : 1) * sizeof(StreamTrack));
-    pushmalloc((void **)&local.trackIds, lbl_80559944 * 4);
+    pushmalloc((void **)&local.tracks, (gBinkSoundTrackCount != 0 ? gBinkSoundTrackCount : 1) * sizeof(StreamTrack));
+    pushmalloc((void **)&local.trackIds, gBinkSoundTrackCount * 4);
     ExpandBundleSizes(local.planeSizes, (local.width + 15) & ~15);
     pushmalloc((void **)&local.planeSizes[0], local.planeSizes[0]);
     pushmalloc((void **)&local.planeSizes[1], local.planeSizes[1]);
@@ -977,7 +977,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     p = bpopmalloc(&local, sizeof(StreamPlayer));
     if (p == 0) {
     nomem:
-        BinkSetError((u8 *)lbl_802F6528 + 0x59);
+        BinkSetError((u8 *)gBinkErrorStrings + 0x59);
         goto close;
     }
     memcpy(p, &local, sizeof(StreamPlayer));
@@ -999,7 +999,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         p->readerRead(&p->readerRead, -1, p->audioIds, p->numAudio * 4);
         p->readerRead(&p->readerRead, -1, p->setIndex, (p->numIndex + 1) * 4);
         if (p->unk110) {
-            BinkSetError((u8 *)lbl_802F6528 + 0x68);
+            BinkSetError((u8 *)gBinkErrorStrings + 0x68);
             goto close;
         }
     }
@@ -1046,9 +1046,9 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
             memcpy(buf, &fb, sizeof(fb));
         }
     }
-    if ((flags & 0x01000000) && lbl_8055993C != -1) {
-        p->readBufSize = lbl_8055993C;
-        lbl_8055993C = -1;
+    if ((flags & 0x01000000) && gBinkReadBufferSize != -1) {
+        p->readBufSize = gBinkReadBufferSize;
+        gBinkReadBufferSize = -1;
     } else {
         p->readBufSize = p->maxFrameSize;
     }
@@ -1099,19 +1099,19 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     p->openTime = RADTimerRead() - p->openTime;
     p->tracks->gain = 0x10000;
     p->numTracks = 0;
-    if (p->numAudio != 0 && lbl_80559944 != 0) {
-        for (i = 0; i < lbl_80559944; i++) {
+    if (p->numAudio != 0 && gBinkSoundTrackCount != 0) {
+        for (i = 0; i < gBinkSoundTrackCount; i++) {
             s32 j;
             for (j = 0; j < p->numAudio; j++) {
-                if (p->audioIds[j] == lbl_8041D608[i]) {
+                if (p->audioIds[j] == gBinkSoundTrackIds[i]) {
                     p->trackIds[p->numTracks++] = j;
                     break;
                 }
             }
         }
     }
-    lbl_80559944 = 1;
-    lbl_8041D608[0] = 0;
+    gBinkSoundTrackCount = 1;
+    gBinkSoundTrackIds[0] = 0;
     for (track = 0; track < p->numTracks;) {
         StreamTrack *t;
         BinkAudioFlags8011 af;
@@ -1123,13 +1123,13 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
 #define AF (p->audioFlags[p->trackIds[track]])
         *(s32 *)&idx = p->trackIds[track];
         af = p->audioFlags[idx];
-        if ((af.valid || af.dct) && lbl_8055DECC != 0) {
+        if ((af.valid || af.dct) && gBinkSoundTrackOpen != 0) {
             u32 rate = af.rate;
             if (local.fpsNum != 0 && local.fpsDen != 0) {
                 rate = (s32)((f64)(s32)local.rateDen * ((f64)(s32)rate * (f64)(s32)local.fpsNum) /
                              ((f64)(s32)local.fpsDen * (f64)(s32)local.rateNum));
             }
-            if (((BinkSoundOpen8011)lbl_8055DECC)(&p->tracks[track], rate, af.is16 * 8 + 8, af.stereo + 1, p->flags, p)) {
+            if (((BinkSoundOpen8011)gBinkSoundTrackOpen)(&p->tracks[track], rate, af.is16 * 8 + 8, af.stereo + 1, p->flags, p)) {
                 s32 latency;
                 if (p->tracks[track].blockMask == 0) {
                     p->tracks[track].blockMask = -1;
@@ -1166,7 +1166,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
                         p->tracks[track].Close(&p->tracks[track]);
                         p->tracks[track].ringStart = 0;
                     }
-                    lbl_8055DED0++;
+                    gBinkOpenCount++;
                     p->tracks[track].deadline = p->numSets - (p->rateNum * 3) / (p->rateDen * 4);
                     p->tracks[track].available = 0;
                 }
@@ -1186,14 +1186,14 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     if (p->numTracks != 0) {
         p->running = 1;
         if (p->tracks[0].unk60 == 0) {
-            if (lbl_8055DED4 == 0) {
-                lbl_8055DED4 = RADCB_allocate_handler(-13);
-                if (lbl_8055DED4 != 0) {
-                    RADCB_resume_handler(lbl_8055DED4);
+            if (gBinkCallbackHandler == 0) {
+                gBinkCallbackHandler = RADCB_allocate_handler(-13);
+                if (gBinkCallbackHandler != 0) {
+                    RADCB_resume_handler(gBinkCallbackHandler);
                 }
             }
-            if (lbl_8055DED4 != 0) {
-                RADCB_register_callback(lbl_8055DED4, p->queue, (s32)bink_get_priority_sound, (s32)bink_sound_callback);
+            if (gBinkCallbackHandler != 0) {
+                RADCB_register_callback(gBinkCallbackHandler, p->queue, (s32)bink_get_priority_sound, (s32)bink_sound_callback);
             }
         }
     }
@@ -1296,7 +1296,7 @@ s32 BinkDoFrame(StreamPlayer *p) {
             src += 4;
             if (!locked) {
                 locked = 1;
-                RADCB_suspend_callback(lbl_8055DED4, p->queue);
+                RADCB_suspend_callback(gBinkCallbackHandler, p->queue);
             }
             while (remaining != 0) {
                 uintptr_t writeOffset;
@@ -1344,7 +1344,7 @@ s32 BinkDoFrame(StreamPlayer *p) {
         data += size;
     }
     if (locked) {
-        RADCB_resume_callback(lbl_8055DED4, p->queue);
+        RADCB_resume_callback(gBinkCallbackHandler, p->queue);
     }
     now = RADTimerRead();
     if (p->unk28C && p->video) {
@@ -1406,7 +1406,7 @@ void BinkNextFrame(StreamPlayer *p) {
         }
         if (resync) {
             p->resyncs++;
-            RADCB_suspend_callback(lbl_8055DED4, p->queue);
+            RADCB_suspend_callback(gBinkCallbackHandler, p->queue);
             BinkSetSoundOnOff(p, 0);
             for (;;) {
                 u32 lim = (p->readerCapacity * 29) >> 5;
@@ -1418,7 +1418,7 @@ void BinkNextFrame(StreamPlayer *p) {
             p->unk328 = 0;
             p->pauseTime = 0;
             BinkSetSoundOnOff(p, 1);
-            RADCB_resume_callback(lbl_8055DED4, p->queue);
+            RADCB_resume_callback(gBinkCallbackHandler, p->queue);
         }
         p->busy = 1;
         if (p->numTracks != 0) {
@@ -1436,12 +1436,12 @@ void BinkClose(StreamPlayer *p) {
     u32 i;
     if (p != 0) {
         BinkPause(p, 1);
-        switch (RADCB_unregister_2_callbacks(0, (s32)p->request, p->numTracks != 0 ? lbl_8055DED4 : 0, (s32)p->queue, 1)) {
+        switch (RADCB_unregister_2_callbacks(0, (s32)p->request, p->numTracks != 0 ? gBinkCallbackHandler : 0, (s32)p->queue, 1)) {
         case 2:
-            lbl_8055DED4 = 0;
+            gBinkCallbackHandler = 0;
             break;
         case 3:
-            lbl_8055DED4 = 0;
+            gBinkCallbackHandler = 0;
             break;
         }
         for (i = 0; i < p->numTracks; i++) {
@@ -1509,11 +1509,11 @@ s32 BinkPause(StreamPlayer *p, s32 arg1) {
         }
     }
     p->paused = arg1;
-    RADCB_suspend_callback(lbl_8055DED4, p->queue);
+    RADCB_suspend_callback(gBinkCallbackHandler, p->queue);
     for (i = 0; i < p->numTracks; i++) {
         p->tracks[i].SetPaused(&p->tracks[i], arg1);
     }
-    RADCB_resume_callback(lbl_8055DED4, p->queue);
+    RADCB_resume_callback(gBinkCallbackHandler, p->queue);
     if (p->unk258 != 0 && p->numTracks != 0) {
         checksound(p);
     }
@@ -1535,7 +1535,7 @@ s32 BinkSetSoundOnOff(StreamPlayer *p, s32 arg1) {
             if (p->tracks[i].Run != 0) {
                 if (!locked) {
                     locked = 1;
-                    RADCB_suspend_callback(lbl_8055DED4, p->queue);
+                    RADCB_suspend_callback(gBinkCallbackHandler, p->queue);
                 }
                 r = p->tracks[i].Run(&p->tracks[i], arg1 ? 1 : 0);
                 if (r != 0) {
@@ -1558,33 +1558,33 @@ s32 BinkSetSoundOnOff(StreamPlayer *p, s32 arg1) {
             }
         }
         if (locked) {
-            RADCB_resume_callback(lbl_8055DED4, p->queue);
+            RADCB_resume_callback(gBinkCallbackHandler, p->queue);
         }
     }
     return any;
 }
 
 /* .sdata owned by this unit (0x80559938-0x80559948), in address order. */
-s32 lbl_80559938 = -1;
-s32 lbl_8055993C = -1;
+s32 gBinkFrameRateNum = -1;
+s32 gBinkReadBufferSize = -1;
 s32 lbl_80559940 = -1;
-s32 lbl_80559944 = 1;
+s32 gBinkSoundTrackCount = 1;
 
 /* .rodata owned by this unit (0x802F6528-0x802F65C0): BinkOpen's error strings. */
-// DUMP_DATA lbl_802F6528 char
-const char lbl_802F6528[152] = {
-#include "dumpdata/lbl_802F6528.inc"
+// DUMP_DATA gBinkErrorStrings char
+const char gBinkErrorStrings[152] = {
+#include "dumpdata/gBinkErrorStrings.inc"
 };
 
 /* .bss owned by this unit (0x8041D508-0x8041D628), in REVERSE address order: this C unit emits globals last-defined first. */
-s32 lbl_8041D608[8];
-u8 lbl_8041D508[0x100];
+s32 gBinkSoundTrackIds[8];
+u8 gBinkError[0x100];
 
 /* .sbss owned by this unit (0x8055DEC0-0x8055DEE0), in REVERSE address order: this C unit emits globals last-defined first. */
-s32 lbl_8055DEDC;
-s32 (*lbl_8055DED8)(void *reader, void *name, u32 flags);
-void *lbl_8055DED4;
-s32 lbl_8055DED0;
-s32 lbl_8055DECC;
-s32 (*lbl_8055DEC8)(s32);
-s64 lbl_8055DEC0;
+s32 gBinkFrameRateDen;
+s32 (*gBinkOpenReader)(void *reader, void *name, u32 flags);
+void *gBinkCallbackHandler;
+s32 gBinkOpenCount;
+s32 gBinkSoundTrackOpen;
+s32 (*gBinkSoundSystemOpen)(s32);
+s64 gBinkTimerStart;

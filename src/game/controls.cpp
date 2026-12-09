@@ -93,7 +93,7 @@ public:
     void* inputConfig;  // offset 0x34
 };
 struct ControlInputFields { int id, controller; u32 modifiers; u8 flag; };
-extern const int lbl_80563748[2];
+extern const int gControlsTableWidths[2];
 extern const char* gNothingText;
 int FindDriverIndex(int);
 void* GetOrCreatePhysDriver(int);
@@ -262,7 +262,7 @@ int ShowControlPopup(int);
 
 // Original pointer-table contents recovered from DOL; not a placement claim.
 
-extern const int lbl_80563748[2] = {20, 20};
+extern const int gControlsTableWidths[2] = {20, 20};
 
 
 }
@@ -479,7 +479,7 @@ extern "C" int SelectNextControl(int) {
     return 0;
 }
 
-ControlsTable::ControlsTable(int controller) : UITable(18, 2, lbl_80563748) {
+ControlsTable::ControlsTable(int controller) : UITable(18, 2, gControlsTableWidths) {
     this->controller = controller;
     inputConfig = GetOrCreatePhysDriver(FindDriverIndex(controller));
     FillControlsTable(this);

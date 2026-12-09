@@ -1577,7 +1577,7 @@ inline void ChalList::Update(void) {
 
 
 }  // namespace
-u8 lbl_8055E308;  // warned about the elems
+u8 gChallengeElemsWarned;
 namespace {
 
 static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, TextElem* e2, GartElem* but, GartElem* star, int& off) {
@@ -1668,8 +1668,8 @@ inline int ChalList::Draw(int a) {
                 el = gChallengeListLayout->Find(name);
                 if (el) {
                     DrawEntry(this, el, entry.i, e1, e2, but, star, entry.off);
-                } else if (!lbl_8055E308) {
-                    lbl_8055E308 = 1;
+                } else if (!gChallengeElemsWarned) {
+                    gChallengeElemsWarned = 1;
                     DebugPrint("%s", "Challenge: ran out of elems, have someone check challist.txt");
                 }
             }

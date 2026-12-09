@@ -162,7 +162,7 @@ u8 lbl_8055F73D;
 PartSys* gFirstPartSys;  // first system in draw order
 u8 gPartSysNeedsSort;     // needs sorting
 s32 lbl_8055F748;
-u8 lbl_8055F74C;  // warned about adds outside the update
+u8 gParticleAddWarned;
 
 SysList gPartSysList;    // every system, in draw order
 SysList gParamPartSysList;    // systems made from explicit params
@@ -801,8 +801,8 @@ static void CheckMaxParticles(s32 have, s32 want) {
 }
 
 void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
-    if (!allow_particle_add && !lbl_8055F74C) {
-        lbl_8055F74C = 1;
+    if (!allow_particle_add && !gParticleAddWarned) {
+        gParticleAddWarned = 1;
         DebugPrint("%s", "particle: added particle outside of ParticlePreUpdate() and ParticlePostUpdate()");
     }
     Particle p;

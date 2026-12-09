@@ -162,7 +162,7 @@ s32 gMinWorldBodyCount;      // body count
 MWSpeed gMinWorldTargetSpeed;  // target speed
 u8 lbl_8055F308;
 f32 gMinWorldStepTime;  // step accumulator
-u8 lbl_8055F310;   // timeout reported
+u8 gMinWorldTimeoutWarned;
 MWSlot gMinWorldSlots[2];
 
 static inline void Rotate(MWVec2* v, f32 a) {
@@ -374,8 +374,8 @@ void UpdateMinWorld(f32 dt) {
         UpdateMinWorldSlots();
         gMinWorldStepTime = gMinWorldStepTime - 0.0192f;
         if (++n > 10) {
-            if (!lbl_8055F310) {
-                lbl_8055F310 = 1;
+            if (!gMinWorldTimeoutWarned) {
+                gMinWorldTimeoutWarned = 1;
                 DebugPrint("%s", "minworld: loop timeout!");
             }
             gMinWorldStepTime = 0.0f;

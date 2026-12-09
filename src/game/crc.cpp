@@ -4,9 +4,9 @@
 
 ModuleTag lbl_8055E068;
 
-// DUMP_DATA lbl_802F8F08 u32
-static const u32 lbl_802F8F08[256] = {
-#include "dumpdata/lbl_802F8F08.inc"
+// DUMP_DATA gCrcTable u32
+static const u32 gCrcTable[256] = {
+#include "dumpdata/gCrcTable.inc"
 };
 
 extern "C" u32 ComputeCrc32(const void* data, s32 len) {
@@ -21,10 +21,10 @@ extern "C" u32 ComputeCrc32(const void* data, s32 len) {
         p += 4;
         len -= 4;
     } else {
-        crc = lbl_802F8F08[128];
+        crc = gCrcTable[128];
     }
     for (int i = 0; i < len; i++) {
-        crc = (crc << 8 | *p++) ^ lbl_802F8F08[crc >> 24];
+        crc = (crc << 8 | *p++) ^ gCrcTable[crc >> 24];
     }
     return ~crc;
 }

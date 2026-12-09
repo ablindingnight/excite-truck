@@ -40,7 +40,7 @@ extern const char* gDriverModelName;
 
 ModuleTag lbl_8055ECA0;
 const char* gDriverModelName;
-ZeroPos lbl_804888A8;
+ZeroPos gMissingHelperPos;
 
 extern "C" {
 
@@ -48,7 +48,7 @@ f32* GetDriverHelperPos(u8* skel, const char* name) {
     u8* bone;
     if (!FindJointMatrixByName(skel, name, &bone)) {
         DebugPrint("drivmod: can't find helper %s in %s", name, gDriverModelName);
-        return &lbl_804888A8.x;
+        return &gMissingHelperPos.x;
     }
     return &((PlainValMatrix*)bone)->origin.x;
 }
@@ -533,7 +533,7 @@ struct RiderLinks {
 template <class O, class D> static inline void DmPush(O* o, const D* d, f32 k) { o->x = o->x + d->x * k; o->y = o->y + d->y * k; o->z = o->z + d->z * k; }  /* Helper name unproven: three inches along an axis */
 
 extern "C" {
-extern const RiderLinks lbl_802F9D00;
+extern const RiderLinks gRiderLinks;
 void SetJointRotationZ(u8* helper, f32 angle);
 void DrawJointModel(u8* helper, PlainValMatrix* m);
 void ComputeJointWorldMatrix(PlainValMatrix* out, u8* helper, const PlainValMatrix* frame);
@@ -666,7 +666,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * car->f23C), -DegToRad(15.0f));
     Mat3FromEuler((Mat3*)&tilt, RVec3(1.5f * car->f240 - lean, y, z));
     Mat3Mul((Mat3*)&pose[3].rot, (Mat3*)&tilt, (Mat3*)&pose[3].rot);
-    links = lbl_802F9D00;
+    links = gRiderLinks;
     ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, (BonePose*)&m);
     DmPush(&pose[9].pos, &pose[8].rot.rx, In(3.0f));
     DmPush(&pose[6].pos, &pose[5].rot.rx, In(3.0f));
@@ -687,4 +687,4 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
 }  // extern "C"
 
 // Rider bone links (bone, point, child), owned .rodata after the pose templates.
-extern const RiderLinks lbl_802F9D00 = {{{7, 0, 1}, {8, 1, 2}, {9, 2, -1}, {4, 3, 4}, {5, 4, 5}, {6, 5, -1}}};
+extern const RiderLinks gRiderLinks = {{{7, 0, 1}, {8, 1, 2}, {9, 2, -1}, {4, 3, 4}, {5, 4, 5}, {6, 5, -1}}};

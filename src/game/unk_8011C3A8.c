@@ -1,5 +1,5 @@
 // Bink, second unit: code 0x8011C3A8-0x80127398 (bundle and plane decoder, allocators, FFT, IDCT, residue readers).
-// Split from game/unk_80116BD4.c on 2026-11-16: retail addresses ExpandPlane's mask tables from lbl_802F65C0, and that
+// Split from game/unk_80116BD4.c on 2026-11-16: retail addresses ExpandPlane's mask tables from gBinkHuffLookup0, and that
 // base is always the first .rodata byte of the object, so the tables start a new object (see
 // handoff/BINK_SPLIT_PLAN_2026-11-16.md). Unit name is provisional.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
@@ -8,9 +8,9 @@
 
 /* .data owned by this unit (0x80329DA8-0x80329E2C): the Huffman table pointers; the switch jump tables of
    ExpandPlane follow them. */
-// DUMP_DATA lbl_80329DA8 tableptr
-const u8* lbl_80329DA8[16] = {
-#include "dumpdata/lbl_80329DA8.inc"
+// DUMP_DATA gBinkHuffLookups tableptr
+const u8* gBinkHuffLookups[16] = {
+#include "dumpdata/gBinkHuffLookups.inc"
 };
 
 void OpenReadBundle(s32 arg0, void *arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6) {
@@ -81,8 +81,8 @@ s32 simpmergesort(u32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
         BINK_SKIP(v);                                 \
     }
 
-extern const u8* lbl_80329DA8[16];  // Bink Huffman lookup tables
-extern const u8 lbl_802F6990[];
+extern const u8* gBinkHuffLookups[16];
+extern const u8 gBinkHuffMaxBits[];
 
 // Reads a Huffman tree: picks one of the 16 fixed code tables and reads the symbol order, either explicitly or as
 // a series of merge passes over the identity order.
@@ -101,8 +101,8 @@ void ReadHuffTable(BitReader8011 *bits, u8 **lookup, u32 *maxBits, u8 *syms) {
     next = bits->next;
     value = bits->value;
     BINK_GETBITS(table, 4);
-    *lookup = (u8*)lbl_80329DA8[table];
-    *maxBits = lbl_802F6990[table];
+    *lookup = (u8*)gBinkHuffLookups[table];
+    *maxBits = gBinkHuffMaxBits[table];
     if (table == 0) {
         for (i = 0; i < 16; i++) {
             syms[i] = i;
@@ -204,7 +204,7 @@ void StartReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011
     trees->last = 0;
 }
 
-const u8 lbl_80561208[8] = { 4, 8, 12, 32 };  // run lengths of the long-run symbols 12..15 (.sdata2)
+const u8 gBinkLongRunLengths[8] = { 4, 8, 12, 32 };  // run lengths of the long-run symbols 12..15 (.sdata2)
 typedef struct BitWin8011 {
     u32 width;
     u32 mask;
@@ -267,7 +267,7 @@ void CheckReadRLEHuff4Bundle(void *arg0, void *arg1) {
                     else { value = next >> (len - bitCount); bits++; bitCount = bitCount + 32 - len; }
                 }
                 if (sym >= 12) {
-                    rl = lbl_80561208[sym - 12];
+                    rl = gBinkLongRunLengths[sym - 12];
                     w = fill | (fill << 8);
                     count -= rl;
                     w |= w << 16;
@@ -1006,99 +1006,99 @@ void ExpandBundleSizes(void* arg0, u32 arg1) {
     out[8] = getbunsize(0x200, arg1, 4, 0x30);
 }
 
-extern const u8 lbl_802F65C0[];
-extern const u8 lbl_802F8A40[16][64];
+extern const u8 gBinkHuffLookup0[];
+extern const u8 gBinkRunPatterns[16][64];
 // Huffman lookup table 0: bytes (a u32 initialiser would byte-reverse on a little-endian host).
-// DUMP_DATA lbl_802F65C0 u8
-const u8 lbl_802F65C0[16] = {
-#include "dumpdata/lbl_802F65C0.inc"
+// DUMP_DATA gBinkHuffLookup0 u8
+const u8 gBinkHuffLookup0[16] = {
+#include "dumpdata/gBinkHuffLookup0.inc"
 };
-// DUMP_DATA lbl_802F65D0 u8
-const u8 lbl_802F65D0[32] = {
-#include "dumpdata/lbl_802F65D0.inc"
+// DUMP_DATA gBinkHuffLookup1 u8
+const u8 gBinkHuffLookup1[32] = {
+#include "dumpdata/gBinkHuffLookup1.inc"
 };
-// DUMP_DATA lbl_802F65F0 u8
-const u8 lbl_802F65F0[32] = {
-#include "dumpdata/lbl_802F65F0.inc"
+// DUMP_DATA gBinkHuffLookup2 u8
+const u8 gBinkHuffLookup2[32] = {
+#include "dumpdata/gBinkHuffLookup2.inc"
 };
-// DUMP_DATA lbl_802F6610 u8
-const u8 lbl_802F6610[32] = {
-#include "dumpdata/lbl_802F6610.inc"
+// DUMP_DATA gBinkHuffLookup3 u8
+const u8 gBinkHuffLookup3[32] = {
+#include "dumpdata/gBinkHuffLookup3.inc"
 };
-// DUMP_DATA lbl_802F6630 u8
-const u8 lbl_802F6630[32] = {
-#include "dumpdata/lbl_802F6630.inc"
+// DUMP_DATA gBinkHuffLookup4 u8
+const u8 gBinkHuffLookup4[32] = {
+#include "dumpdata/gBinkHuffLookup4.inc"
 };
-// DUMP_DATA lbl_802F6650 u8
-const u8 lbl_802F6650[32] = {
-#include "dumpdata/lbl_802F6650.inc"
+// DUMP_DATA gBinkHuffLookup5 u8
+const u8 gBinkHuffLookup5[32] = {
+#include "dumpdata/gBinkHuffLookup5.inc"
 };
-// DUMP_DATA lbl_802F6670 u8
-const u8 lbl_802F6670[32] = {
-#include "dumpdata/lbl_802F6670.inc"
+// DUMP_DATA gBinkHuffLookup6 u8
+const u8 gBinkHuffLookup6[32] = {
+#include "dumpdata/gBinkHuffLookup6.inc"
 };
-// DUMP_DATA lbl_802F6690 u8
-const u8 lbl_802F6690[64] = {
-#include "dumpdata/lbl_802F6690.inc"
+// DUMP_DATA gBinkHuffLookup7 u8
+const u8 gBinkHuffLookup7[64] = {
+#include "dumpdata/gBinkHuffLookup7.inc"
 };
-// DUMP_DATA lbl_802F66D0 u8
-const u8 lbl_802F66D0[64] = {
-#include "dumpdata/lbl_802F66D0.inc"
+// DUMP_DATA gBinkHuffLookup8 u8
+const u8 gBinkHuffLookup8[64] = {
+#include "dumpdata/gBinkHuffLookup8.inc"
 };
-// DUMP_DATA lbl_802F6710 u8
-const u8 lbl_802F6710[64] = {
-#include "dumpdata/lbl_802F6710.inc"
+// DUMP_DATA gBinkHuffLookup9 u8
+const u8 gBinkHuffLookup9[64] = {
+#include "dumpdata/gBinkHuffLookup9.inc"
 };
-// DUMP_DATA lbl_802F6750 u8
-const u8 lbl_802F6750[64] = {
-#include "dumpdata/lbl_802F6750.inc"
+// DUMP_DATA gBinkHuffLookup10 u8
+const u8 gBinkHuffLookup10[64] = {
+#include "dumpdata/gBinkHuffLookup10.inc"
 };
-// DUMP_DATA lbl_802F6790 u8
-const u8 lbl_802F6790[64] = {
-#include "dumpdata/lbl_802F6790.inc"
+// DUMP_DATA gBinkHuffLookup11 u8
+const u8 gBinkHuffLookup11[64] = {
+#include "dumpdata/gBinkHuffLookup11.inc"
 };
-// DUMP_DATA lbl_802F67D0 u8
-const u8 lbl_802F67D0[64] = {
-#include "dumpdata/lbl_802F67D0.inc"
+// DUMP_DATA gBinkHuffLookup12 u8
+const u8 gBinkHuffLookup12[64] = {
+#include "dumpdata/gBinkHuffLookup12.inc"
 };
-// DUMP_DATA lbl_802F6810 u8
-const u8 lbl_802F6810[128] = {
-#include "dumpdata/lbl_802F6810.inc"
+// DUMP_DATA gBinkHuffLookup13 u8
+const u8 gBinkHuffLookup13[128] = {
+#include "dumpdata/gBinkHuffLookup13.inc"
 };
-// DUMP_DATA lbl_802F6890 u8
-const u8 lbl_802F6890[128] = {
-#include "dumpdata/lbl_802F6890.inc"
+// DUMP_DATA gBinkHuffLookup14 u8
+const u8 gBinkHuffLookup14[128] = {
+#include "dumpdata/gBinkHuffLookup14.inc"
 };
-// DUMP_DATA lbl_802F6910 u8
-const u8 lbl_802F6910[128] = {
-#include "dumpdata/lbl_802F6910.inc"
+// DUMP_DATA gBinkHuffLookup15 u8
+const u8 gBinkHuffLookup15[128] = {
+#include "dumpdata/gBinkHuffLookup15.inc"
 };
-// DUMP_DATA lbl_802F6990 u8
-const u8 lbl_802F6990[16] = {
-#include "dumpdata/lbl_802F6990.inc"
+// DUMP_DATA gBinkHuffMaxBits u8
+const u8 gBinkHuffMaxBits[16] = {
+#include "dumpdata/gBinkHuffMaxBits.inc"
 };
 // Pattern masks: the pixels of a 4-bit (masks) or 2-bit (scaled masks) pattern nibble that take colour 1 / colour 0.
 // They are separate arrays defined above ExpandPlane: retail addresses each from the start of this unit's .rodata.
-// DUMP_DATA lbl_802F69A0 u32
-const u32 lbl_802F69A0[16] = {
-#include "dumpdata/lbl_802F69A0.inc"
+// 4-pixel masks, colour 1
+// DUMP_DATA bink_masks1 u32
+const u32 bink_masks1[16] = {
+#include "dumpdata/bink_masks1.inc"
 };
-// DUMP_DATA lbl_802F69E0 u32
-const u32 lbl_802F69E0[16] = {
-#include "dumpdata/lbl_802F69E0.inc"
+// 4-pixel masks, colour 0
+// DUMP_DATA bink_masks0 u32
+const u32 bink_masks0[16] = {
+#include "dumpdata/bink_masks0.inc"
 };
-// DUMP_DATA lbl_802F6A20 u32
-const u32 lbl_802F6A20[4] = {
-#include "dumpdata/lbl_802F6A20.inc"
+// doubled 2-pixel masks, colour 1
+// DUMP_DATA bink_smasks1 u32
+const u32 bink_smasks1[4] = {
+#include "dumpdata/bink_smasks1.inc"
 };
-// DUMP_DATA lbl_802F6A30 u32
-const u32 lbl_802F6A30[4] = {
-#include "dumpdata/lbl_802F6A30.inc"
+// doubled 2-pixel masks, colour 0
+// DUMP_DATA bink_smasks0 u32
+const u32 bink_smasks0[4] = {
+#include "dumpdata/bink_smasks0.inc"
 };
-#define bink_masks1 lbl_802F69A0   // 4-pixel masks, colour 1
-#define bink_masks0 lbl_802F69E0   // 4-pixel masks, colour 0
-#define bink_smasks1 lbl_802F6A20  // doubled 2-pixel masks, colour 1
-#define bink_smasks0 lbl_802F6A30  // doubled 2-pixel masks, colour 0
 
 void ReadBPLossless(s16 *block, BitReader8011 *bits);
 void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limit, u8 *src, s32 srcStride);
@@ -1309,7 +1309,7 @@ u32 *ExpandPlane(u8 *dstIn, u8 *prevIn, u32 width, u32 height, s32 pitch, u32 *d
                         u32 avail = bits.count;
                         u32 v;
                         BINK_GETBITS(v, 4);
-                        d0 = (u8 *)lbl_802F8A40[v];
+                        d0 = (u8 *)gBinkRunPatterns[v];
                         i = 0;
                         do {
                             BINK_GETBIT(v);
@@ -1513,7 +1513,7 @@ u32 *ExpandPlane(u8 *dstIn, u8 *prevIn, u32 width, u32 height, s32 pitch, u32 *d
                 u32 avail = bits.count;
                 u32 v;
                 BINK_GETBITS(v, 4);
-                scan = lbl_802F8A40[v];
+                scan = gBinkRunPatterns[v];
                 blockMap[idx >> 1] = 1;
                 i = 0;
                 do {
@@ -1685,64 +1685,64 @@ u32 ExpandBink(void *video, s32 blockMap, s32 blocksWide, s32 *data, s32 keyfram
     return result;
 }
 
-extern u32 lbl_8055DEF0;  // total size of the pushed allocations
-extern u32 lbl_8055DEF4;
+extern u32 gPushedTotal;  // total size of the pushed allocations
+extern u32 gPushedCount;
 // pushmalloc: registers *slot for the next batched allocation (popmalloc = popmalloc). Sizes are rounded to
 // 32 bytes and padded so consecutive buffers start in different cache sets; the registration arrays double
 // when full.
 void pushmalloc(void **slot, u32 amount) {
-    if (lbl_80559950 == lbl_8055DEF4) {
-        void ***slots = radmalloc(lbl_80559950 * 16);
-        u32 *sizes = (u32 *)((u8 *)slots + lbl_80559950 * 8);
-        memcpy(slots, lbl_80559948, lbl_80559950 * 4);
-        memcpy(sizes, lbl_8055994C, lbl_80559950 * 4);
-        lbl_80559950 *= 2;
-        if (lbl_80559950 != 64) {
-            radfree(lbl_80559948);
+    if (gPushedCapacity == gPushedCount) {
+        void ***slots = radmalloc(gPushedCapacity * 16);
+        u32 *sizes = (u32 *)((u8 *)slots + gPushedCapacity * 8);
+        memcpy(slots, gPushedSlots, gPushedCapacity * 4);
+        memcpy(sizes, gPushedSizes, gPushedCapacity * 4);
+        gPushedCapacity *= 2;
+        if (gPushedCapacity != 64) {
+            radfree(gPushedSlots);
         }
-        lbl_80559948 = slots;
-        lbl_8055994C = sizes;
+        gPushedSlots = slots;
+        gPushedSizes = sizes;
     }
     amount = (amount + 31) & ~31;
-    amount += ((((lbl_8055DEF0 >> 5) & 31) + 33 - ((amount >> 5) & 31)) << 5) & 0x3E0;
-    lbl_8055DEF0 += amount;
-    lbl_8055994C[lbl_8055DEF4] = amount;
-    lbl_80559948[lbl_8055DEF4++] = slot;
+    amount += ((((gPushedTotal >> 5) & 31) + 33 - ((amount >> 5) & 31)) << 5) & 0x3E0;
+    gPushedTotal += amount;
+    gPushedSizes[gPushedCount] = amount;
+    gPushedSlots[gPushedCount++] = slot;
 }
 
 u32 fn_8011FF24(void) {
-    return lbl_8055DEF0;
+    return gPushedTotal;
 }
 
-extern u32 lbl_8055DEF4;
+extern u32 gPushedCount;
 // Allocates one block for all the pending buffers, hands each its slice and returns the block.
 void *popmalloc(s32 arg0) {
     s32 size = (arg0 + 0x1F) & ~0x1F;
     u32 i;
-    u8 *block = radmalloc(lbl_8055DEF0 + size);
+    u8 *block = radmalloc(gPushedTotal + size);
     u8 *p;
-    lbl_8055DEF0 = 0;
+    gPushedTotal = 0;
     if (block != 0) {
         p = block + size;
-        for (i = 0; i < lbl_8055DEF4; i++) {
-            *lbl_80559948[i] = p;
-            p += lbl_8055994C[i];
+        for (i = 0; i < gPushedCount; i++) {
+            *gPushedSlots[i] = p;
+            p += gPushedSizes[i];
         }
     }
-    lbl_8055DEF4 = 0;
+    gPushedCount = 0;
     return block;
 }
 
 void fn_8011FFB8(void *arg0, void *arg1) {
-    lbl_8055DEF8 = arg0;
-    lbl_8055DEFC = arg1;
+    gRadUserMalloc = arg0;
+    gRadUserFree = arg1;
 }
 
-extern void *lbl_8055DEF8;
-extern void *lbl_8055DEFC;
-extern u32 lbl_8055DEF4;
-extern void ***lbl_80559948;
-extern u32 *lbl_8055994C;
+extern void *gRadUserMalloc;
+extern void *gRadUserFree;
+extern u32 gPushedCount;
+extern void ***gPushedSlots;
+extern u32 *gPushedSizes;
 extern void *malloc(u32);
 extern void free(void *);
 extern void *radmalloc(s32);
@@ -1752,8 +1752,8 @@ void *radmalloc(s32 arg0) {
     u32 mode;
     s32 result;
     if (arg0 == 0 || (u32)arg0 == 0xFFFFFFFF) return 0;
-    if (lbl_8055DEF8 != 0) {
-        result = ((s32 (*)(s32))lbl_8055DEF8)(arg0 + 0x40);
+    if (gRadUserMalloc != 0) {
+        result = ((s32 (*)(s32))gRadUserMalloc)(arg0 + 0x40);
         if (result != 0) {
             if (result == -1) return 0;
             mode = 3;
@@ -1769,7 +1769,7 @@ got_memory:
     result += offset;
     *((u8 *)result - 1) = offset;
     *((u8 *)result - 2) = mode;
-    if (mode == 3) *(void **)(result - 8) = lbl_8055DEFC;
+    if (mode == 3) *(void **)(result - 8) = gRadUserFree;
     return (void *)result;
 }
 
@@ -4093,14 +4093,14 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, s32 *quant) {
 }
 
 void fn_80125CA0(void *arg0, void *arg1, void *arg2, s32 arg3) {
-    fastidct8x8(arg0, (s32)arg1, arg2, (s32 *)((u8 *)&lbl_802F6A40 + (arg3 << 8)));
+    fastidct8x8(arg0, (s32)arg1, arg2, (s32 *)((u8 *)&gBinkIntraQuant + (arg3 << 8)));
 }
 
 void fn_80125CB4(void *arg0, void *arg1, void *arg2, s32 arg3) {
-    fastidct8x8d(arg0, (s32)arg1, arg2, (s32 *)((u8 *)&lbl_802F6A40 + (arg3 << 8)));
+    fastidct8x8d(arg0, (s32)arg1, arg2, (s32 *)((u8 *)&gBinkIntraQuant + (arg3 << 8)));
 }
 
-extern const s32 lbl_802F7A40[];
+extern const s32 gBinkInterQuant[];
 // Dequantizes (inter table `q`) and inverse-transforms a block, adding the result to the motion source src.
 #pragma push
 #pragma global_optimizer off  /* same code as the three switches it replaces (lifetimes, propagation, common_subs off); see ExpandPlane */
@@ -4118,7 +4118,7 @@ void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32
     s32 tmp10, tmp11, tmp12, tmp13;
     s32 z5, z10, z11, z12, z13;
 
-    quant = (s32 *)((u8 *)lbl_802F7A40 + (q << 8));
+    quant = (s32 *)((u8 *)gBinkInterQuant + (q << 8));
     t = tmp;
 
     // Pass 1: columns, from the coefficient block into the work array.
@@ -4808,33 +4808,33 @@ extern f64 pow(f64, f64);
 extern void clear(void *, u32, u32);
 
 /* .sdata owned by this unit (0x80559948-0x80559954), in address order. */
-extern u8 lbl_8041D628[0x80];
-extern u8 lbl_8041D6A8[0x80];
-void ***lbl_80559948 = (void ***)lbl_8041D6A8;
-u32 *lbl_8055994C = (u32 *)lbl_8041D628;
-u32 lbl_80559950 = 0x20;
+extern u8 gPushedSizeBuffer[0x80];
+extern u8 gPushedSlotBuffer[0x80];
+void ***gPushedSlots = (void ***)gPushedSlotBuffer;
+u32 *gPushedSizes = (u32 *)gPushedSizeBuffer;
+u32 gPushedCapacity = 0x20;
 
 /* .rodata tables owned by this unit (0x802F65C0-0x802F8E40): the Huffman and mask tables are defined above ExpandPlane
    (they must be: retail addresses them from the start of this unit's .rodata); the IDCT and scan tables follow here. */
-// DUMP_DATA lbl_802F6A40 s32
-const s32 lbl_802F6A40[1024] = {
-#include "dumpdata/lbl_802F6A40.inc"
+// DUMP_DATA gBinkIntraQuant s32
+const s32 gBinkIntraQuant[1024] = {
+#include "dumpdata/gBinkIntraQuant.inc"
 };
-// DUMP_DATA lbl_802F7A40 s32
-const s32 lbl_802F7A40[1024] = {
-#include "dumpdata/lbl_802F7A40.inc"
+// DUMP_DATA gBinkInterQuant s32
+const s32 gBinkInterQuant[1024] = {
+#include "dumpdata/gBinkInterQuant.inc"
 };
-// DUMP_DATA lbl_802F8A40 u8
-const u8 lbl_802F8A40[16][64] = {
-#include "dumpdata/lbl_802F8A40.inc"
+// DUMP_DATA gBinkRunPatterns u8
+const u8 gBinkRunPatterns[16][64] = {
+#include "dumpdata/gBinkRunPatterns.inc"
 };
 
 /* .bss owned by this unit (0x8041D628-0x8041D728), in REVERSE address order: this C unit emits globals last-defined first. */
-u8 lbl_8041D6A8[0x80];
-u8 lbl_8041D628[0x80];
+u8 gPushedSlotBuffer[0x80];
+u8 gPushedSizeBuffer[0x80];
 
 /* .sbss owned by this unit (0x8055DEF0-0x8055DF00), in REVERSE address order: this C unit emits globals last-defined first. */
-void *lbl_8055DEFC;
-void *lbl_8055DEF8;
-u32 lbl_8055DEF4;
-u32 lbl_8055DEF0;
+void *gRadUserFree;
+void *gRadUserMalloc;
+u32 gPushedCount;
+u32 gPushedTotal;

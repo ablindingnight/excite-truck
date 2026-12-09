@@ -3,7 +3,7 @@
 #include "mp3dec.h"
 #include "mp3decode_tables.inc"
 
-static s16* lbl_8055DD88;
+static s16* gMp3Output;
 static s32 lbl_8055DD8C;
 
 /* Frame decode (fn_800BDF4C), TMCCMP3Decode (formerly MP3_DecodeFrame; API name from the game's
@@ -49,7 +49,7 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     s16 bound[2];
     d->unk278 = ctx;
     n = d->unk8 = 0;
-    lbl_8055DD88 = out;
+    gMp3Output = out;
     if (((s16) MP3_FindSync(d->unk278, buf, &d->unk8)) == 0) {
         return 8;
     }
@@ -204,7 +204,7 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
         if (n > 0x200000) {
             for (gr = 0; gr < ngr; gr++) {
                 for (i = 0; i < 0x480; i++) {
-                    *(lbl_8055DD88++) = 0;
+                    *(gMp3Output++) = 0;
                 }
 
             }
@@ -233,11 +233,11 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
         }
         MP3_IMDCT(d, d->imdct_work, d->imdct_prev, d->imdct_out, flags[gr], d->gr_out);
         if (mode == 0) {
-            fn_800C4CF4(d, d->synth_buf, d->imdct_out[0], lbl_8055DD88, d->channels, mode);
-            lbl_8055DD88 += d->channels * 0x240;
+            fn_800C4CF4(d, d->synth_buf, d->imdct_out[0], gMp3Output, d->channels, mode);
+            gMp3Output += d->channels * 0x240;
         } else {
-            fn_800C4CF4(d, d->synth_buf, d->imdct_out[0], lbl_8055DD88, d->channels, mode);
-            lbl_8055DD88 += 0x240;
+            fn_800C4CF4(d, d->synth_buf, d->imdct_out[0], gMp3Output, d->channels, mode);
+            gMp3Output += 0x240;
         }
     }
 

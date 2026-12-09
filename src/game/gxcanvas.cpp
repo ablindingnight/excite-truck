@@ -81,7 +81,7 @@ gxCanvas* gCurrentCanvas;
 struct CanvasDefault {
     s8 fmt;
 } __attribute__((aligned(8)));
-CanvasDefault gCanvasDefault = {3};
+CanvasDefault gCanvasDefaultFormat = {3};
 
 extern "C" {
 
@@ -93,7 +93,7 @@ u32 ConvertRgb5ToRgba8(u16 c) { return 0xFF000000 | ((c & 0x7C00) << 9) | ((c & 
 
 u32 ConvertRgb565ToArgb8888(u16 c) { return 0xFF000000 | ((c & 0xF800) << 8) | ((c & 0x7E0) << 5) | ((c & 0x1F) << 3); }
 
-void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, gCanvasDefault.fmt); }
+void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, gCanvasDefaultFormat.fmt); }
 
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt) {
     c->fmt = fmt;

@@ -24,13 +24,13 @@ struct KeyState {
 
 ModuleTag lbl_8055FF48;
 u16 gKeyQueue[4];   // queued keys
-u8 lbl_8055FF58;       // state valid
+u8 gKeyStateValid;
 u16 gLastKeyRead;      // last key read
 s32 gLastKeyTime;      // time of the last key
 u16 gPreviousKey;      // previous key
 s32 gScreenshotNumber;      // screenshot number
 s32 gKeyboardChannel[2] = {-1, 0};  // device channel
-KeyState lbl_804FC3B0;
+KeyState gKeyState;
 u16 gKeyHistory[0x20];  // key history
 u8 gKeysHeld[0x100];  // keys held
 
@@ -136,8 +136,8 @@ void fn_802E4A2C(void) {
 }
 
 int ReadKeyState(KeyState* out) {
-    if (lbl_8055FF58) {
-        *out = lbl_804FC3B0;
+    if (gKeyStateValid) {
+        *out = gKeyState;
         return 1;
     }
     return 0;

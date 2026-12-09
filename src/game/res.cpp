@@ -114,7 +114,7 @@ u8 gResourcesInitialized;
 u8 gResourceReadFailed;           // a read failed
 class TocLib* gTocLibrary;
 ResourceSet* gLoadedResourceSets;  // loaded sets
-const char* lbl_80559984 = "\\";
+const char* gResourcePathPrefix = "\\";
 
 extern "C" {
 void fn_8012A46C(void* p, const char* what);
@@ -565,7 +565,7 @@ static char sTrackExtension[] = ".trk";
 char* FormatResourcePath(char* buf, const char* name, int i) {
     char* path = 0;
     if (i == 0) {
-        sprintf(buf, "%s%s", lbl_80559984, name);
+        sprintf(buf, "%s%s", gResourcePathPrefix, name);
         path = buf;
     }
     return path;

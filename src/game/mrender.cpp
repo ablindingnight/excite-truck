@@ -123,7 +123,7 @@ u8 gLetterbox;  // letterbox
 u8 lbl_8055FC8E;
 u8 gStripDrawOpen;
 s32 gDisplayType;  // display type
-u8 lbl_8055FC94;   // warned
+u8 gFullscreenAddWarned;
 s32 gDrawListWrapperPoolUsers;  // draw lists alive
 Pool* gDrawListWrapperPool;
 u32 gRenderClearColor = 0xFF7F7F7F;  // clear colour
@@ -516,10 +516,10 @@ void FillScreen(u32 color) {
 }
 
 void mrFullscreenAdd(u32) {
-    if (lbl_8055FC94) {
+    if (gFullscreenAddWarned) {
         return;
     }
-    lbl_8055FC94 = 1;
+    gFullscreenAddWarned = 1;
     DebugPrint("%s", "mrFullscreenAdd NOT SUPPORTED!  ANDREW_H IS LAME!");
 }
 

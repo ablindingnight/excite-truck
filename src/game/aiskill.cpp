@@ -65,7 +65,7 @@ extern "C" ResExt* FindIdealLineExtType0(void* res);
 
 ModuleTag lbl_8055E158;
 u8 gAiSkillActive;  // active
-u8 lbl_8055E161;  // attract mode
+u8 gAiAttractMode;
 f32 gDroneSpeed = 1.0f;  // drone speed
 SkillTable gSkillOverrides;
 
@@ -283,7 +283,7 @@ void SetDroneSpeedSettings(AIGrid* g, void*) {
     gDroneSpeed = 1.0f;
     AddTuneFloat("Drone Speed", &gDroneSpeed, 0.2f, 1.4f, 0.05f);
     gAiSkillActive = 1;
-    lbl_8055E161 = 0;
+    gAiAttractMode = 0;
 }
 
 void ClearAiSkillActive(void) { gAiSkillActive = 0; }
@@ -325,7 +325,7 @@ void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
 }
 
 f32 GetAiRaceSkill(int car) {
-    if (lbl_8055E161) {
+    if (gAiAttractMode) {
         return 1.0f - 0.01f * car;
     }
     {

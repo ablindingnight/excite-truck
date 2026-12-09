@@ -135,13 +135,13 @@ struct KError {
     void (*handler)(void);
 };
 
-static KError lbl_8034CCE0[] = {
+static KError gKernelErrors[] = {
     {2, "DSI", 0},
 };
 
 namespace {
-extern const f32 lbl_802FAE40[2][3];
-extern const f32 lbl_802FAE60[2][4];
+extern const f32 gVideoIndTexMtx[2][3];
+extern const f32 gVideoIdentityTexMtx[2][4];
 }
 
 ModuleTag lbl_8055FEF0;
@@ -440,7 +440,7 @@ void DrawVideoFrame(Video* v, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 al
     GXColor k2 = {0xFF, 0, 0xFF, 0x80};
     GXSetTevKColor((GXTevKColorID)2, (GXColor)k2);
     GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
-    GXSetIndTexMtx((GXIndTexMtxID)1, lbl_802FAE40, (s8)4);
+    GXSetIndTexMtx((GXIndTexMtxID)1, gVideoIndTexMtx, (s8)4);
     f32 ys = (f32)(v->info.width >> 3) / (f32)v->rampW[0];
     f32 yt = (f32)v->info.height / (f32)v->rampW[1];
     f32 cs = (f32)(v->info.cwidth >> 3) / (f32)v->rampW2[0];
@@ -453,10 +453,10 @@ void DrawVideoFrame(Video* v, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 al
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x21, (GXBool)0, (u32)0x7D);
     GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x24, (GXBool)0, (u32)0x7D);
     GXSetTexCoordGen2((GXTexCoordID)3, (GXTexGenType)1, (GXTexGenSrc)5, (u32)0x27, (GXBool)0, (u32)0x7D);
-    GXLoadTexMtxImm((const f32 (*)[4])(lbl_802FAE60), (u32)0x1E, (GXMtxType)1);
+    GXLoadTexMtxImm((const f32 (*)[4])(gVideoIdentityTexMtx), (u32)0x1E, (GXMtxType)1);
     GXLoadTexMtxImm((const f32 (*)[4])(gVideoLumaTexMtx), (u32)0x21, (GXMtxType)1);
     GXLoadTexMtxImm((const f32 (*)[4])(gVideoChromaTexMtx), (u32)0x24, (GXMtxType)1);
-    GXLoadTexMtxImm((const f32 (*)[4])(lbl_802FAE60), (u32)0x27, (GXMtxType)1);
+    GXLoadTexMtxImm((const f32 (*)[4])(gVideoIdentityTexMtx), (u32)0x27, (GXMtxType)1);
     GXBegin((GXPrimitive)0x80, (GXVtxFmt)0, (u16)4);
     int x1;
     int x0;
@@ -725,6 +725,7 @@ void PlatExitProcess(int code) { GamePanic("PlatExitProcess(%d)", code); }
 
 // The indirect-texture matrix, then the texture matrix (retail aligns it to 16).
 namespace {
-const f32 lbl_802FAE40[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.0625f, 0.0f}};
-const f32 lbl_802FAE60[2][4] __attribute__((aligned(16))) = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}};
+const f32 gVideoIndTexMtx[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.0625f, 0.0f}};
+const f32 gVideoIdentityTexMtx[2][4] __attribute__((aligned(16))) =
+    {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}};
 }

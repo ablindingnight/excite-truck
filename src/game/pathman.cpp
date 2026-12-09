@@ -127,7 +127,7 @@ public:
 }  // namespace
 
 ModuleTag lbl_8055E978;
-u8 lbl_8055E980;  // warned about uninitialized memory
+u8 gPathMemoryWarned;
 PathMan* gPathMan;
 
 extern "C" {
@@ -297,8 +297,8 @@ inline void PathMan::Update(void) {
                     mtx.origin.y = GetGroundHeightNoHint(mtx.origin.x, mtx.origin.z) + c->groundOffset;
                 }
                 ((RigidBody*)c->obj)->SetState((const RMtx*)&mtx, vel, spin);
-            } else if (!lbl_8055E980) {
-                lbl_8055E980 = 1;
+            } else if (!gPathMemoryWarned) {
+                gPathMemoryWarned = 1;
                 DebugPrint("%s", "pathman: would have used uninitialized memory before");
             }
             if (c->speed >= 0.0f) {

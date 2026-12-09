@@ -105,8 +105,8 @@ ModuleTag lbl_8055D4F8;
 u8 gEvesLoaded;           // loaded
 s32 gTrackCount;          // tracks
 s32 gEventCount;          // events
-s32 lbl_8055D50C;
-s32 lbl_8055D510;
+s32 gLoadedTrackCount;
+s32 gLoadedEventCount;
 ValueNode* gVideotestVehicleMap;   // videotest_e3_vehicle_map
 s32 gMakeYourOwnTrackCount;          // make-your-own tracks
 s32 lbl_8055D51C;
@@ -259,12 +259,12 @@ void LoadEves(int mode) {
         LoadEveFile("pa_test.val");
     }
     SortEves();
-    lbl_8055D50C = gTrackCount;
-    lbl_8055D510 = gEventCount;
+    gLoadedTrackCount = gTrackCount;
+    gLoadedEventCount = gEventCount;
     if (info->check_names) {
         int i;
 
-        for (i = 0; i < lbl_8055D510; i++) {
+        for (i = 0; i < gLoadedEventCount; i++) {
             char buf[0x80];
             SafeSprintf(buf, sizeof(buf), "%s %s: %s contest has no name value", info->name,
                         gTrackTable[gEventTable[i].track].track, GetEventTypeName(gEventTable[i].type));

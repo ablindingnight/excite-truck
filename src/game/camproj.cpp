@@ -33,7 +33,7 @@ inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 
 ModuleTag lbl_8055EB50;
 u8 lbl_8055EB58;
-u8 lbl_8055EB59;
+u8 gRaceProjectionActive;
 ProjState gRaceCameraProjection;
 
 extern "C" {
@@ -70,7 +70,7 @@ void InitRaceCameraProjection(int* event) {
     gRaceCameraProjection.large = GetEventSizeClass(*event) == 2;
     SetupCameraProjection(1.0f, gRaceCameraProjection.farPlane, DegToRad(37.5f));
     lbl_8055EB58 = 0;
-    lbl_8055EB59 = 1;
+    gRaceProjectionActive = 1;
 }
 
 void fn_801EA38C(void) { fn_801EBC2C(); }
@@ -89,7 +89,7 @@ void ResetSkyAndFog(void) {
     SetFogColor(0x00C9C9EB);
     SetRenderClearColor(0xFF000000);
     StoreAndSetFogRange(0.0f, 100.0f, 0.0f);
-    lbl_8055EB59 = 0;
+    gRaceProjectionActive = 0;
 }
 
 void fn_801EA400(void) { UpdateModelHandlers(); }

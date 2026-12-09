@@ -66,7 +66,7 @@ static inline int ColorByte(int v) {
 }
 
 
-static const QuadIdx lbl_802FA9B0 = {{0, 1, 2, 1, 2, 3}};
+static const QuadIdx gCarLightQuadIndices = {{0, 1, 2, 1, 2, 3}};
 
 s32 gCarLightsTexture = -1;  // flare texture
 s32 gCarGlowTexture = -1;  // glow texture
@@ -135,7 +135,7 @@ void DrawCarLights(void);
 void fn_80294CC8(int) { DrawCarLights(); }
 
 void DrawCarLightQuad(const Vec* p, const Vec* r, const Vec* u, f32 w, f32 h, u32 color, s32 type) {
-    QuadIdx idx = lbl_802FA9B0;
+    QuadIdx idx = gCarLightQuadIndices;
     LightVtx v[4];
     // PROVISIONAL coupled source reconstruction; every scalar and seed is consumed.
     f32 negativeHeight;

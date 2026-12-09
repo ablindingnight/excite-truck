@@ -61,8 +61,8 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 extern MixerCaps gVoiceMixerCaps;
-extern int lbl_8055EDF8;
-extern int lbl_8055EDFC;
+extern int gVoiceUpdateCount;
+extern int gVoicePauseCount;
 extern unsigned int gVoiceDeltaTime;
 extern s32 gSoundSampleCount;
 extern int gVoiceSoundPoolUsers;
@@ -149,7 +149,7 @@ public:
     virtual void Pause(void) {
         if (paused == 0 && state != 3) {
             paused = 1;
-            lbl_8055EDFC++;
+            gVoicePauseCount++;
             Release();
             if (handle0 != 0) SetSpuVoiceVolume(handle0, 0.0f);
             if (handle1 != 0) SetSpuVoiceVolume(handle1, 0.0f);
@@ -435,7 +435,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
     f32 volume, x, v;
     gEffectsVolume = GetEffectsVolume();
     lbl_8055B594 = fn_802091CC();
-    lbl_8055EDF8++;
+    gVoiceUpdateCount++;
     int now = GetMilliseconds();
     gVoiceDeltaTime = now - lastTime;
     if (gVoiceDeltaTime > 200U) gVoiceDeltaTime = 200;
@@ -597,8 +597,8 @@ MixerCaps gVoiceMixerCaps;        // Caps() result
 
 /* Module statics (.sbss 0x8055EDF0-0x8055EE18, in address order); their constructors are this unit's __sinit. */
 ModuleTag lbl_8055EDF0;
-int lbl_8055EDF8;
-int lbl_8055EDFC;
+int gVoiceUpdateCount;
+int gVoicePauseCount;
 unsigned int gVoiceDeltaTime;
 VoiceSoundMixer* gVoiceSoundMixer;
 s32 gSoundSampleCount;

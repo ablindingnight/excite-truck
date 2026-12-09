@@ -203,12 +203,12 @@ struct FileNode {
 };
 
 ModuleTag lbl_8055FF30;
-u8 lbl_8055FF38[8];   // the FileDisk
+u8 gFileDiskStorage[8];
 void* lbl_8055FF40;   // no node
 u8 gDiscReadBuffer[0x20000];  // read buffer
 FileNode gFileNodes[0x10];
 
-void* FileDisk::operator new(size_t size, const char* tag) { return lbl_8055FF38; }
+void* FileDisk::operator new(size_t size, const char* tag) { return gFileDiskStorage; }
 
 void FileDisk::operator delete(void* p) {}
 

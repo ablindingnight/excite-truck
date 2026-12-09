@@ -78,22 +78,22 @@ extern f32 gCameraFov;
 
 extern Mtx34 gFreeCamPose;
 extern f32 gPhysicsTime;
-extern f32 lbl_8055C4E0;
-extern f32 lbl_8055C4E4;
-extern s32 lbl_8055C4E8;
-extern s32 lbl_8055C4EC;
+extern f32 gCamShakeMaxX;
+extern f32 gCamShakeMaxY;
+extern s32 gCamShakeMinTime;
+extern s32 gCamShakeMaxTime;
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 extern ShakeEntry gCamShakeTable[];
 extern GameSound* gCameraCheerSound;
 extern u32 gCrashVolumeHandle;
-extern s32 lbl_8055F4A0;
-extern s32 lbl_8055F4A4;
+extern s32 gCamMountFrom;
+extern s32 gCamMountTo;
 extern u8 gCamGroundHint[8];
 extern CamRec gCameraRecords[4];
 extern s32 gPendingCameraOffsets[];
 extern f32 lbl_80499980[];
-extern u8 lbl_8055F488;
+extern u8 gCrashCameraActive;
 extern f32 gCameraFarPlane;
 
 // Camera shake: walks the random shake table (gCamShakeTable), easing between consecutive entries.
@@ -131,9 +131,9 @@ void ResetCamShake(CamShake* s) {
 void InitializeShakeEntries(void) {
     ShakeEntry* e = gCamShakeTable;
     for (int i = 0; i < 100; i++) {
-        e->x = 0.017453292f * GetRandomFloatInRange(6, -lbl_8055C4E0, lbl_8055C4E0);
-        e->y = 0.017453292f * GetRandomFloatInRange(6, -lbl_8055C4E4, lbl_8055C4E4);
-        e->n = RandomIntInRange(6, lbl_8055C4E8, lbl_8055C4EC);
+        e->x = 0.017453292f * GetRandomFloatInRange(6, -gCamShakeMaxX, gCamShakeMaxX);
+        e->y = 0.017453292f * GetRandomFloatInRange(6, -gCamShakeMaxY, gCamShakeMaxY);
+        e->n = RandomIntInRange(6, gCamShakeMinTime, gCamShakeMaxTime);
         e++;
     }
 }
@@ -222,11 +222,11 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     f->t = Ease(Lerp(0.0f, 1.0f, x));
 }
 
-extern f32 lbl_8055C4C4;
+extern f32 gEasedPositionGap;
 
 // out = from + dir * (distance to `to`, eased by the blend at 0xC).
 void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* dir, const f32* to) {
-    f32 d = PSVECDistance((const Vec*)from, (const Vec*)to) - lbl_8055C4C4;
+    f32 d = PSVECDistance((const Vec*)from, (const Vec*)to) - gEasedPositionGap;
     f32 k = f->t;
     f32 t = Lerp(0.0f, d, k);
     f32 x = from[0] + dir[0] * t;
@@ -631,7 +631,7 @@ void GetCurrentNamedCamPose(CamPose* pose, f32* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
 void fn_80270484(void);
 void fn_80268B94(s32 v);
-extern f32 lbl_8055F48C;
+extern f32 gCrashCameraStartTime;
 
 // Resets the four players' camera records, the shake table, the split-screen rects and the shake levels.
 #pragma push
@@ -696,8 +696,8 @@ void ResetCameraManager(void) {
         c->prev.start = -1000.0f;
         c++;
     }
-    lbl_8055F488 = 0;
-    lbl_8055F48C = -999.0f;
+    gCrashCameraActive = 0;
+    gCrashCameraStartTime = -999.0f;
     SetVolumeClamped(gCrashVolumeHandle, 1.0f);
     InitializeShakeEntries();
     fn_80268B94(0);
@@ -876,15 +876,15 @@ extern "C" {
 u32 GetMilliseconds(void);
 void ResumePhysics(void);
 void ApplyEulerAngles(Mat3* out, const f32* euler);
-extern f32 lbl_8055F48C;        // crash start time
+extern f32 gCrashCameraStartTime;
 
 // Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
 // other way) and swing the camera once round a pivot ahead of it; then restore the volume and resume.
 void HandleCrashCameraEffect(CamRec* c) {
-    f32 t = 0.001f * (f32)(s32)GetMilliseconds() - lbl_8055F48C;
+    f32 t = 0.001f * (f32)(s32)GetMilliseconds() - gCrashCameraStartTime;
     if (t > 3.0f) {
-        lbl_8055F488 = 0;
-        lbl_8055F48C = -999.0f;
+        gCrashCameraActive = 0;
+        gCrashCameraStartTime = -999.0f;
         SetVolumeClamped(gCrashVolumeHandle, 1.0f);
         if (!IsEscapeMenuActive()) {
             ResumePhysics();
@@ -965,8 +965,8 @@ u32 lbl_8055F478 = ARGB(0xFF, 0xFF, 0, 0);
 f32 gCameraFov = DegToRad(82.5f);  // default field of view
 u8 lbl_8055F480;
 f32 gCameraFarPlane;
-u8 lbl_8055F488;
-f32 lbl_8055F48C;
+u8 gCrashCameraActive;
+f32 gCrashCameraStartTime;
 GameSound* gCameraCheerSound;
 u32 gCrashVolumeHandle;
 u8 gShakeCamPosition;
@@ -978,8 +978,8 @@ f32 lbl_80499980[8];
 ShakeEntry gCamShakeTable[100];
 s32 gPendingCameraOffsets[4];
 f32 gPassByRangeSq = Sq(30.0f);
-s32 lbl_8055F4A0;
-s32 lbl_8055F4A4;
+s32 gCamMountFrom;
+s32 gCamMountTo;
 u8 gCamGroundHint[8];
 extern const CamMount gCamMounts[3] = {
     {{0.0f, 0.7f, 0.0f}, {0.0f, 0.8f, 9.0f}, DegToRad(42.5f), 1},
@@ -1009,7 +1009,7 @@ static inline void SetM3(f32* o, f32 x, f32 y, f32 z) {
 
 
 void UpdateIdealLineCamera(CamRec* c) {
-    RVec3 m[2][2] = {RVec3(gCamMounts[lbl_8055F4A0].off[0], gCamMounts[lbl_8055F4A0].off[1], gCamMounts[lbl_8055F4A0].off[2]), RVec3(gCamMounts[lbl_8055F4A0].look[0], gCamMounts[lbl_8055F4A0].look[1], gCamMounts[lbl_8055F4A0].look[2]), RVec3(gCamMounts[lbl_8055F4A4].off[0], gCamMounts[lbl_8055F4A4].off[1], gCamMounts[lbl_8055F4A4].off[2]), RVec3(gCamMounts[lbl_8055F4A4].look[0], gCamMounts[lbl_8055F4A4].look[1], gCamMounts[lbl_8055F4A4].look[2])};
+    RVec3 m[2][2] = {RVec3(gCamMounts[gCamMountFrom].off[0], gCamMounts[gCamMountFrom].off[1], gCamMounts[gCamMountFrom].off[2]), RVec3(gCamMounts[gCamMountFrom].look[0], gCamMounts[gCamMountFrom].look[1], gCamMounts[gCamMountFrom].look[2]), RVec3(gCamMounts[gCamMountTo].off[0], gCamMounts[gCamMountTo].off[1], gCamMounts[gCamMountTo].off[2]), RVec3(gCamMounts[gCamMountTo].look[0], gCamMounts[gCamMountTo].look[1], gCamMounts[gCamMountTo].look[2])};
     MountView out[2];
     f32 zero;
     f32 t;
@@ -1084,22 +1084,22 @@ void UpdateIdealLineCamera(CamRec* c) {
     }
     t = gPhysicsTime - c->mount.start;
     f32 ka;
-    ka = gCamMounts[lbl_8055F4A0].on ? Ease(t / gCamMountBlendTime) : t / gCamMountBlendTime;
+    ka = gCamMounts[gCamMountFrom].on ? Ease(t / gCamMountBlendTime) : t / gCamMountBlendTime;
     f32 kb;
-    kb = gCamMounts[lbl_8055F4A0].on ? Ease(t / gCamMountPosBlendTime) : t / gCamMountPosBlendTime;
+    kb = gCamMounts[gCamMountFrom].on ? Ease(t / gCamMountPosBlendTime) : t / gCamMountPosBlendTime;
     MountView* o0 = &out[0];
     MountView* o1 = &out[1];
     RVec3 bl(Lerp(o0->b.x, o1->b.x, ka), Lerp(o0->b.y, o1->b.y, ka), Lerp(o0->b.z, o1->b.z, ka));
     RVec3 al(Lerp(o0->a.x, o1->a.x, kb), Lerp(o0->a.y, o1->a.y, kb), Lerp(o0->a.z, o1->a.z, kb));
     RVec3 up(Lerp(o0->up.x, o1->up.x, ka), Lerp(o0->up.y, o1->up.y, ka), Lerp(o0->up.z, o1->up.z, ka));
     PSVECNormalize(&up, &up);
-    c->fov = Lerp(gCamMounts[lbl_8055F4A0].fov, gCamMounts[lbl_8055F4A4].fov, ka);
+    c->fov = Lerp(gCamMounts[gCamMountFrom].fov, gCamMounts[gCamMountTo].fov, ka);
     AimCamera(bl, al, c, up);
 }
 
 void fn_80268B94(s32 v) {
-    lbl_8055F4A0 = v;
-    lbl_8055F4A4 = v;
+    gCamMountFrom = v;
+    gCamMountTo = v;
     ResetGroundHint(&gCamGroundHint);
 }
 
@@ -1326,7 +1326,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         case 8:
         case 0x17:
             fn_802704D4(c->mode, c);
-            if (lbl_8055F488) {
+            if (gCrashCameraActive) {
                 HandleCrashCameraEffect(c);
             }
             break;
@@ -1514,7 +1514,7 @@ u32 GetCameraTarget(int i) { return GetCameraRecord(i)->target; }
 
 u32 GetCameraMode(int i) { return GetCameraRecord(i)->mode; }
 
-int fn_8026A38C(void) { return lbl_8055F488; }
+int fn_8026A38C(void) { return gCrashCameraActive; }
 
 
 // Starts a camera transition for the camera following `car`.
@@ -1577,17 +1577,17 @@ s32 gFunkyFovEaseStart = 1000;
 s32 gFunkyFovEaseEnd = 2500;
 f32 gFunkyFovScale = 3.0f;
 f32 gMaxFunkyFov = 130.0f;
-f32 lbl_8055C4C4 = 30.0f;
+f32 gEasedPositionGap = 30.0f;
 u8 gShakeCamRotation = 1;
 f32 gCamTrackLookahead = 10.0f;
 f32 gCamShakeMinSpeed = 45.0f;
 f32 gCamShakeFullSpeed = 46.0f;
 f32 gCamShakePosScale = 0.02f;
 f32 gCamShakeRotScale = 0.002f;
-f32 lbl_8055C4E0 = 12.0f;
-f32 lbl_8055C4E4 = 4.0f;
-s32 lbl_8055C4E8 = 500;
-s32 lbl_8055C4EC = 1500;
+f32 gCamShakeMaxX = 12.0f;
+f32 gCamShakeMaxY = 4.0f;
+s32 gCamShakeMinTime = 500;
+s32 gCamShakeMaxTime = 1500;
 f32 gCamMountBlendTime = 4.0f;
 f32 gCamMountPosBlendTime = 4.0f;
 

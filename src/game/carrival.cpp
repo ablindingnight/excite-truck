@@ -40,7 +40,7 @@ u8 lbl_804A2800[0x16E0];
 RivalRace gRivalRace;
 u8 gRivalsEnabled;   // rivals enabled
 s32 gRivalRatingThreshold;  // rating threshold
-u8 lbl_8055F63C;
+u8 gInterludeOption;
 
 extern "C" {
 

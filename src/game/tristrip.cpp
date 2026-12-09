@@ -35,7 +35,7 @@ s32 gTriStripMode;  // mode
 
 TVtx gTriStripVertices[60];
 u16 gTriStripIndices[174];
-SkidQuad lbl_80487C78;
+SkidQuad gPrecipStripQuad;
 SkidSpline gSkidTriStrip;
 
 static inline void AddTri(int n) {
@@ -100,8 +100,8 @@ int BeginPrecipStrip(int unused, const ValVec3* dir, f32 width, u8 alpha) {
     for (int i = 0; i < 60; i++) {
         gTriStripVertices[i].color = color;
     }
-    lbl_80487C78.dir = *dir;
-    lbl_80487C78.half = 0.5f * width;
+    gPrecipStripQuad.dir = *dir;
+    gPrecipStripQuad.half = 0.5f * width;
     gTriStripMode = 2;
     return 1;
 }
@@ -110,7 +110,7 @@ void AddTriStripQuad(f32 x, f32 y, f32 z) {
     if (gTriStripVertexCount + 4 > 60 || gTriStripIndexCount + 6 > 174) {
         FlushTriStrip();
     }
-    SkidQuad* q = &lbl_80487C78;
+    SkidQuad* q = &gPrecipStripQuad;
     int n = gTriStripVertexCount;
     TVtx* v0 = &gTriStripVertices[n];
     TVtx* v1 = &gTriStripVertices[n + 1];

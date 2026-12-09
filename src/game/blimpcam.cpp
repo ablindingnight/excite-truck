@@ -19,8 +19,8 @@ ModuleTag lbl_8055F4D8;
 extern "C" {
 
 extern void *gBlimpCamMode;
-extern void *lbl_8055F4E4;
-extern void *lbl_8055F4E8;
+extern void *gBlimpCamFlags;
+extern void *gFlyCamGate;
 
 
 f32 ApplyFlyPadDeadzone(f32 f) {
@@ -166,7 +166,7 @@ void UpdateFlyCam(void) {
     CamGate gate;
 
     fn_80127A84(&mx, &my, &buttons);
-    gate = (CamGate)lbl_8055F4E8;
+    gate = (CamGate)gFlyCamGate;
     free = 1;
     if (gate && !gate(mx, my)) {
         free = 0;
@@ -266,7 +266,7 @@ typedef struct BlimpCam {
 BlimpCam gBlimpCamState;
 // The applied frame and the keyboard camera's motion: three separate objects (with the blimp camera the unit's
 // functions reference three or more, so they share one base register as in the original).
-CamFrame lbl_8049A1C0;
+CamFrame gBlimpCamFrame;
 CamVec gFreeCamVelocity;  // velocity
 CamVec gFreeCamSpin;  // spin
 
@@ -727,7 +727,7 @@ void UpdateDebugCamera(int player) {
                 break;
             }
             case 3: {
-                CamFrame* f = &lbl_8049A1C0;
+                CamFrame* f = &gBlimpCamFrame;
                 f32 s = speed * ApplyFlyPadDeadzone(pad.y1);
                 gFreeCamPose.pos.x += f->rot.axes[0].x * s;
                 gFreeCamPose.pos.y += f->rot.axes[0].y * s;
@@ -777,7 +777,7 @@ void UpdateDebugCamera(int player) {
         const CamFrame* f;
         s32 id = GetCameraTarget(0);
         CamCar* car = GetRaceCarRec(id);
-        if (car && ((s32)lbl_8055F4E4 & 4)) {
+        if (car && ((s32)gBlimpCamFlags & 4)) {
             tgt = car->frame;
         } else if (car) {
             f = &car->frame;
@@ -786,7 +786,7 @@ void UpdateDebugCamera(int player) {
                 CamVec p;
 
                 QuatSlerp(&qs, &gBlimpCamState.rot, &q, 0.05f);
-                if (!((s32)lbl_8055F4E4 & 2)) {
+                if (!((s32)gBlimpCamFlags & 2)) {
                     QuatToMtx(&qs, &tgt.rot);
                 } else {
                     CamIdentity(&tgt.rot);
@@ -819,7 +819,7 @@ void UpdateDebugCamera(int player) {
         }
         TransformPointByMtx(&gFreeCamPose.pos, &gBlimpCamState.offset, &tgt);
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)(CamRot*)&gBlimpCamState, (const Mat3*)&tgt.rot);
-        if ((s32)lbl_8055F4E4 & 1) {
+        if ((s32)gBlimpCamFlags & 1) {
             f32 floor = 1.0f + GetGroundHeightWithHint(&gBlimpCamState.hint, gFreeCamPose.pos.x, gFreeCamPose.pos.z);
             gFreeCamPose.pos.y = MaxF(gFreeCamPose.pos.y, floor);
         }
@@ -883,7 +883,7 @@ void UpdateBlimpCamera(CamView* c) {
     c->shake[0] = 0.0f;
     c->shake[1] = 0.0f;
     c->shake[2] = 0.0f;
-    CopyFrame(&lbl_8049A1C0, &c->frame);
+    CopyFrame(&gBlimpCamFrame, &c->frame);
 }
 
 void* GetBlimpCamMode(void) {
@@ -961,28 +961,28 @@ void SetDebugCameraMode(s32 mode) {
 }
 
 void fn_8026E204(void* hi) {
-    lbl_8055F4E4 = hi;
+    gBlimpCamFlags = hi;
 }
 
-extern void *lbl_8055F4E4;
+extern void *gBlimpCamFlags;
 void* fn_8026E20C(void) {
-    return lbl_8055F4E4;
+    return gBlimpCamFlags;
 }
 
 void* fn_8026E214(void* value) {
-    void* old = lbl_8055F4E8;
-    lbl_8055F4E8 = value;
+    void* old = gFlyCamGate;
+    gFlyCamGate = value;
     return old;
 }
 
-extern void *lbl_8055F4E8;
+extern void *gFlyCamGate;
 
 }  // extern "C"
 
 // .sbss owned by this unit (0x8055F4E0-0x8055F518), in address order.
 void *gBlimpCamMode;
-void *lbl_8055F4E4;
-void *lbl_8055F4E8;
+void *gBlimpCamFlags;
+void *gFlyCamGate;
 s32 gDebugCamControlMode;
 s32 gBlimpCamCar;
 f32 gFreeCamYaw;

@@ -301,14 +301,14 @@ public:
 ModuleTag lbl_8055E408;
 u32 lbl_8055E410 = ARGB(0xFF, 0xFF, 0, 0);
 IdealFollower* gUtilCenterLine;
-s32 lbl_8055E418[2];
-s32 lbl_8055E420[2];
-s32 lbl_8055E428[2];
+s32 gRandomSeeds4[2];
+s32 gRandomSeeds3[2];
+s32 gRandomSeeds5[2];
 s32 gPhysPlayerCount;  // car count
 Phob** gPhobArray;
 s32 gPhobCount;
 s32 gNextPhob;
-s32 lbl_8055E440;
+s32 gPlayerViewCount;
 s32 gPhysViewCount;
 s32 gPhysMessageSerial;
 u8 gCarSetupsPending;
@@ -352,7 +352,7 @@ struct MsgBuf2 {
 
 MsgBuf gPhysEventBuffer;
 MsgBuf2 lbl_80432878;
-HistEntry lbl_80433880[8];
+HistEntry gPhysMessageHistory[8];
 Phob* gActivePhobs[0x200];
 
 static inline void Swap(char& a, char& b) {
@@ -416,14 +416,14 @@ void ApplyPhysicsPauseRequest(void) {
 }
 
 void ExpireOldestHistEntry(int force) {
-    if (lbl_80433880[0].name[0]) {
-        if (gPhysicsTime > lbl_80433880[0].time + 5.0f || gPhysicsTime < lbl_80433880[0].time ||
-            (force && lbl_80433880[7].name[0])) {
+    if (gPhysMessageHistory[0].name[0]) {
+        if (gPhysicsTime > gPhysMessageHistory[0].time + 5.0f || gPhysicsTime < gPhysMessageHistory[0].time ||
+            (force && gPhysMessageHistory[7].name[0])) {
             int i;
             for (i = 0; i < 7; i++) {
-                lbl_80433880[i] = lbl_80433880[i + 1];
+                gPhysMessageHistory[i] = gPhysMessageHistory[i + 1];
             }
-            memset(&lbl_80433880[7], 0, sizeof(HistEntry));
+            memset(&gPhysMessageHistory[7], 0, sizeof(HistEntry));
         }
     }
 }
@@ -915,9 +915,9 @@ void SetWorldMorphWeight(int i, f32 v) {
 void fn_80178DD0(void) { ResetWorldMorphs(); }
 
 static inline void Seeds(void) {
-    SeedRandomGenerator(4, lbl_8055E418[0], lbl_8055E418[1]);
-    SeedRandomGenerator(3, lbl_8055E420[0], lbl_8055E420[1]);
-    SeedRandomGenerator(5, lbl_8055E428[0], lbl_8055E428[1]);
+    SeedRandomGenerator(4, gRandomSeeds4[0], gRandomSeeds4[1]);
+    SeedRandomGenerator(3, gRandomSeeds3[0], gRandomSeeds3[1]);
+    SeedRandomGenerator(5, gRandomSeeds5[0], gRandomSeeds5[1]);
 }
 
 void InitializeRacePhysics(s32 stream) {
@@ -932,11 +932,11 @@ void InitializeRacePhysics(s32 stream) {
     InitUpdatables();
     fn_80127464();
     InitReplayFlags();
-    MakeRandomSeeds(lbl_8055E418);
-    MakeRandomSeeds(lbl_8055E420);
-    MakeRandomSeeds(lbl_8055E428);
+    MakeRandomSeeds(gRandomSeeds4);
+    MakeRandomSeeds(gRandomSeeds3);
+    MakeRandomSeeds(gRandomSeeds5);
     gUtilCenterLine = new ("util_centerline") IdealFollower(0, 0);
-    memset(lbl_80433880, 0, sizeof(lbl_80433880));
+    memset(gPhysMessageHistory, 0, sizeof(gPhysMessageHistory));
     Seeds();
     for (i = 0; i < 4; i++) {
         gPlayerCarIndices[i] = -1;
@@ -1004,7 +1004,7 @@ void InitializeRacePhysics(s32 stream) {
     AllocExternalImpulseTable(0x200);
     int n = gPhysPlayerCount;
     gPhysMessageSerial = 0;
-    gPhysViewCount = lbl_8055E440 = n > 1 ? n : 1;
+    gPhysViewCount = gPlayerViewCount = n > 1 ? n : 1;
     InitializeCameraManager(gPhysViewCount);
     gPhysMessage = (StatePacket*)MemAllocType1("PhysMessage", gPhysMessageSize + 0x2EE8);
     fn_801AD5EC();
@@ -1100,9 +1100,9 @@ void ResetRacePhysics(void) {
     gFramesSincePause = 0;
     ResetWorldMorphs();
     if (IsReplayRecording()) {
-        MakeRandomSeeds(lbl_8055E418);
-        MakeRandomSeeds(lbl_8055E420);
-        MakeRandomSeeds(lbl_8055E428);
+        MakeRandomSeeds(gRandomSeeds4);
+        MakeRandomSeeds(gRandomSeeds3);
+        MakeRandomSeeds(gRandomSeeds5);
     }
     Seeds();
     SetPhysicsFrame(0);
@@ -1131,7 +1131,7 @@ void ResetRacePhysics(void) {
         memset(&gPlayerButtonEvents[i], 0, sizeof(ViewMsg));
     }
     for (i = 0; i < 8; i++) {
-        lbl_80433880[i].name[0] = 0;
+        gPhysMessageHistory[i].name[0] = 0;
     }
     fn_80265D60();
     InitializeDamageSlots();
@@ -1234,7 +1234,7 @@ StatePacket* PackPhysicsState(void) {
     int i;
     p->serial = gPhysMessageSerial;
     buf = p->phobs;
-    p->nViews = lbl_8055E440;
+    p->nViews = gPlayerViewCount;
     for (i = 0; i < 4; i++) {
         p->views[i] = gPlayerCarIndices[i];
     }
@@ -1242,7 +1242,7 @@ StatePacket* PackPhysicsState(void) {
         p->nViews = 1;
     }
     gPhysViewCount = p->nViews;
-    for (i = 0; i < lbl_8055E440; i++) {
+    for (i = 0; i < gPlayerViewCount; i++) {
         CarStateOut* c = &p->cars[i];
         UpdateCameraTracking(c, i);
         c->id = gPlayerButtonEvents[i].id;

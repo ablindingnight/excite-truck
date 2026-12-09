@@ -8,7 +8,7 @@ size_t strlen(const char* s);
 }
 
 ModuleTag lbl_8055E030;
-char lbl_8032AFE0[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.";
+char gBase64Chars[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.";
 u8 gBase64DecodeTable[256];
 
 extern "C" {
@@ -19,7 +19,7 @@ u8 DecodeBase64Char(char c) {
         init = 0;
         memset(gBase64DecodeTable, 0xFF, sizeof(gBase64DecodeTable));
         for (int i = 0; i < 64; i++) {
-            gBase64DecodeTable[lbl_8032AFE0[i]] = i;
+            gBase64DecodeTable[gBase64Chars[i]] = i;
         }
     }
     return gBase64DecodeTable[c];

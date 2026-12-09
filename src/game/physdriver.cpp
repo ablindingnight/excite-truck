@@ -219,9 +219,9 @@ public:
 };
 
 ModuleTag lbl_8055E4B0;
-bool lbl_8055E4B8;
+bool gDriverInputInitialized;
 bool gDriverSmoothing;
-bool lbl_8055E4BA;
+bool gPhysDriversReady;
 
 PhysDriver* gPhysDrivers[4];
 
@@ -249,8 +249,8 @@ f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
 }
 
 int ResetPhysicsFlagsAndState(void) {
-    lbl_8055E4BA = true;
-    lbl_8055E4B8 = false;
+    gPhysDriversReady = true;
+    gDriverInputInitialized = false;
     gDriverSmoothing = false;
     for (int i = 0; i < 4; i++) {
         gPhysDrivers[i] = 0;
@@ -267,7 +267,7 @@ void FreePhysDrivers(void) {
             gPhysDrivers[i] = 0;
         }
     }
-    lbl_8055E4BA = false;
+    gPhysDriversReady = false;
 }
 
 }  // extern "C"
@@ -728,7 +728,7 @@ inline f32 GetAbsoluteValue(f32 x) {
 }  // extern "C"
 
 extern "C" void PhysDriverUpdate(f32 dt) {
-    if (!lbl_8055E4B8) {
+    if (!gDriverInputInitialized) {
         PhysDriver* d;
         GamePanic("I don't expect PhysDriverUpdate (fg) to be used");
         InitializeJoyStatus(1);
@@ -746,7 +746,7 @@ int PhysDriver::vf5C(void) {
 }
 
 extern "C" void UpdatePhysDrivers(f32 dt) {
-    if (lbl_8055E4B8) {
+    if (gDriverInputInitialized) {
         if (!IsPhysicsPaused() && !fn_801B526C()) {
             PhysDriver* d;
             int i;
@@ -783,7 +783,7 @@ extern "C" void UpdatePhysDrivers(f32 dt) {
 extern "C" void InitDriverInput(void) {
     PhysDriver* d;
     SyncOptionBool((void*)8, "smoothing", (u8*)&gDriverSmoothing);
-    lbl_8055E4B8 = true;
+    gDriverInputInitialized = true;
     for (int i = 0; i < 4; i++) {
         d = gPhysDrivers[i];
         if (d) {

@@ -170,7 +170,7 @@ u8 crystalMode;           // crystal mode
 s32 waterLayer = -1;     // water layer
 u16* gGroundWeightTable;         // visibility masks
 s32 gGroundViewQuadrant;          // view quadrant
-f32 lbl_8055F98C;
+f32 gGroundDistanceBias;
 
 static GroundStack gGroundNodeStack;
 static s32 gGroundMaskOffsets[40];  // per-level mask offsets
@@ -706,7 +706,7 @@ void BuildVisibleGround(const GroundFrame* cam) {
     SetGroundCameraQuadrant(&gGroundView.cam);
 
     f32 above = -10.0f + gGroundView.cam.pos.y - GetGroundHeightNoHint(gGroundView.cam.pos.x, gGroundView.cam.pos.z);
-    lbl_8055F98C = fn_80203FF0() + (MaxF(0.0f, above));
+    gGroundDistanceBias = fn_80203FF0() + (MaxF(0.0f, above));
 
     f32 aspect = GetViewportAspect();
     f32 fov = GetEffectiveFov();
@@ -760,7 +760,7 @@ void BuildVisibleGround(const GroundFrame* cam) {
             blend = 1.0f;
             draw = 0;
         } else {
-            f32 e = lbl_8055F98C + (dist - 1.4142f * (n->size * gGroundCellSize / 2.0f));
+            f32 e = gGroundDistanceBias + (dist - 1.4142f * (n->size * gGroundCellSize / 2.0f));
             if (0.0f > e) {
                 e = 0.0f;
             }

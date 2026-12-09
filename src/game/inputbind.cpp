@@ -274,9 +274,9 @@ char lbl_8055A840[] = "KeyDOWN";
 char lbl_8055A848[] = "KeyLEFT";
 char lbl_8055A850[] = "Unknown";
 
-// DUMP_DATA lbl_802F9588 {cstrptr,cstrptr}
-extern const NamePair lbl_802F9588[21] = {
-#include "dumpdata/lbl_802F9588.inc"
+// DUMP_DATA gBindingNameAliases {cstrptr,cstrptr}
+extern const NamePair gBindingNameAliases[21] = {
+#include "dumpdata/gBindingNameAliases.inc"
 };
 
 // DUMP_DATA gBindEntries {cstrptr,cstrptr,s32,s32,u8,u8[3],u8,u8[3]}
@@ -296,62 +296,62 @@ static JoyStatus gPreviousPads[4];  // last frame's
 static Mouse gMouse;  // current mouse
 static Mouse gLastMouseState;  // last frame's
 
-static LocString lbl_80435388("ControlStrings:JoyAXPlus");
-static LocString lbl_80435394("ControlStrings:JoyAYPlus");
-static LocString lbl_804353A0("ControlStrings:JoyBXPlus");
-static LocString lbl_804353AC("ControlStrings:JoyBYPlus");
-static LocString lbl_804353B8("ControlStrings:JoyAXMinus");
-static LocString lbl_804353C4("ControlStrings:JoyAYMinus");
-static LocString lbl_804353D0("ControlStrings:JoyBXMinus");
-static LocString lbl_804353DC("ControlStrings:JoyBYMinus");
-static LocString lbl_804353E8("ControlStrings:JoyALeft");
-static LocString lbl_804353F4("ControlStrings:JoyARight");
-static LocString lbl_80435400("ControlStrings:JoyAUp");
-static LocString lbl_8043540C("ControlStrings:JoyADown");
-static LocString lbl_80435418("ControlStrings:JoyBLeft");
-static LocString lbl_80435424("ControlStrings:JoyBRight");
-static LocString lbl_80435430("ControlStrings:JoyBUp");
-static LocString lbl_8043543C("ControlStrings:JoyBDown");
-static LocString lbl_80435448("ControlStrings:Button1");
-static LocString lbl_80435454("ControlStrings:Button2");
-static LocString lbl_80435460("ControlStrings:Button3");
-static LocString lbl_8043546C("ControlStrings:Button4");
-static LocString lbl_80435478("ControlStrings:Button5");
-static LocString lbl_80435484("ControlStrings:Button6");
-static LocString lbl_80435490("ControlStrings:Button7");
-static LocString lbl_8043549C("ControlStrings:Button8");
-static LocString lbl_804354A8("ControlStrings:Button9");
-static LocString lbl_804354B4("ControlStrings:Button10");
-static LocString lbl_804354C0("ControlStrings:Button11");
-static LocString lbl_804354CC("ControlStrings:Button12");
-static LocString lbl_804354D8("ControlStrings:Button13");
-static LocString lbl_804354E4("ControlStrings:Button14");
-static LocString lbl_804354F0("ControlStrings:Button15");
-static LocString lbl_804354FC("ControlStrings:Button16");
-static LocString lbl_80435508("ControlStrings:POVLeft");
-static LocString lbl_80435514("ControlStrings:POVRight");
-static LocString lbl_80435520("ControlStrings:POVFront");
-static LocString lbl_8043552C("ControlStrings:POVBack");
-static LocString lbl_80435538("ControlStrings:POVAny");
-static LocString lbl_80435544("ControlStrings:MouseUp");
-static LocString lbl_80435550("ControlStrings:MouseDown");
-static LocString lbl_8043555C("ControlStrings:MouseLeft");
-static LocString lbl_80435568("ControlStrings:MouseRight");
-static LocString lbl_80435574("ControlStrings:MouseButtonLeft");
-static LocString lbl_80435580("ControlStrings:MouseButtonMiddle");
-static LocString lbl_8043558C("ControlStrings:MouseButtonRight");
-static LocString lbl_80435598("ControlStrings:KeySHIFT");
-static LocString lbl_804355A4("ControlStrings:KeyCTRL");
-static LocString lbl_804355B0("ControlStrings:KeyRSHIFT");
-static LocString lbl_804355BC("ControlStrings:KeyRCTRL");
-static LocString lbl_804355C8("ControlStrings:KeyINS");
-static LocString lbl_804355D4("ControlStrings:KeyDEL");
-static LocString lbl_804355E0("ControlStrings:KeySPACE");
-static LocString lbl_804355EC("ControlStrings:KeyUP");
-static LocString lbl_804355F8("ControlStrings:KeyDOWN");
-static LocString lbl_80435604("ControlStrings:KeyLEFT");
-static LocString lbl_80435610("ControlStrings:KeyRIGHT");
-static LocString lbl_8043561C("ControlStrings:Unknown\0");
+static LocString s_joyAXPlus("ControlStrings:JoyAXPlus");
+static LocString s_joyAYPlus("ControlStrings:JoyAYPlus");
+static LocString s_joyBXPlus("ControlStrings:JoyBXPlus");
+static LocString s_joyBYPlus("ControlStrings:JoyBYPlus");
+static LocString s_joyAXMinus("ControlStrings:JoyAXMinus");
+static LocString s_joyAYMinus("ControlStrings:JoyAYMinus");
+static LocString s_joyBXMinus("ControlStrings:JoyBXMinus");
+static LocString s_joyBYMinus("ControlStrings:JoyBYMinus");
+static LocString s_joyALeft("ControlStrings:JoyALeft");
+static LocString s_joyARight("ControlStrings:JoyARight");
+static LocString s_joyAUp("ControlStrings:JoyAUp");
+static LocString s_joyADown("ControlStrings:JoyADown");
+static LocString s_joyBLeft("ControlStrings:JoyBLeft");
+static LocString s_joyBRight("ControlStrings:JoyBRight");
+static LocString s_joyBUp("ControlStrings:JoyBUp");
+static LocString s_joyBDown("ControlStrings:JoyBDown");
+static LocString s_button1("ControlStrings:Button1");
+static LocString s_button2("ControlStrings:Button2");
+static LocString s_button3("ControlStrings:Button3");
+static LocString s_button4("ControlStrings:Button4");
+static LocString s_button5("ControlStrings:Button5");
+static LocString s_button6("ControlStrings:Button6");
+static LocString s_button7("ControlStrings:Button7");
+static LocString s_button8("ControlStrings:Button8");
+static LocString s_button9("ControlStrings:Button9");
+static LocString s_button10("ControlStrings:Button10");
+static LocString s_button11("ControlStrings:Button11");
+static LocString s_button12("ControlStrings:Button12");
+static LocString s_button13("ControlStrings:Button13");
+static LocString s_button14("ControlStrings:Button14");
+static LocString s_button15("ControlStrings:Button15");
+static LocString s_button16("ControlStrings:Button16");
+static LocString s_povLeft("ControlStrings:POVLeft");
+static LocString s_povRight("ControlStrings:POVRight");
+static LocString s_povFront("ControlStrings:POVFront");
+static LocString s_povBack("ControlStrings:POVBack");
+static LocString s_povAny("ControlStrings:POVAny");
+static LocString s_mouseUp("ControlStrings:MouseUp");
+static LocString s_mouseDown("ControlStrings:MouseDown");
+static LocString s_mouseLeft("ControlStrings:MouseLeft");
+static LocString s_mouseRight("ControlStrings:MouseRight");
+static LocString s_mouseButtonLeft("ControlStrings:MouseButtonLeft");
+static LocString s_mouseButtonMiddle("ControlStrings:MouseButtonMiddle");
+static LocString s_mouseButtonRight("ControlStrings:MouseButtonRight");
+static LocString s_keySHIFT("ControlStrings:KeySHIFT");
+static LocString s_keyCTRL("ControlStrings:KeyCTRL");
+static LocString s_keyRSHIFT("ControlStrings:KeyRSHIFT");
+static LocString s_keyRCTRL("ControlStrings:KeyRCTRL");
+static LocString s_keyINS("ControlStrings:KeyINS");
+static LocString s_keyDEL("ControlStrings:KeyDEL");
+static LocString s_keySPACE("ControlStrings:KeySPACE");
+static LocString s_keyUP("ControlStrings:KeyUP");
+static LocString s_keyDOWN("ControlStrings:KeyDOWN");
+static LocString s_keyLEFT("ControlStrings:KeyLEFT");
+static LocString s_keyRIGHT("ControlStrings:KeyRIGHT");
+static LocString s_unknown("ControlStrings:Unknown\0");
 
 extern "C" {
 
@@ -368,7 +368,7 @@ void CopyBindingEntry(Binding* b, BindEntry* e);
 BindEntry* FindMatchingBindingEntry(Binding* b);
 
 const NamePair* FindInputBindingByName(const char* name) {
-    const NamePair* p = lbl_802F9588;
+    const NamePair* p = gBindingNameAliases;
     for (int i = 0; i < 21; i++, p++) {
         if (!strcasecmp(p->name, name)) {
             return p;
@@ -768,7 +768,7 @@ int GetControlCount(void*) {
 
 void BindInputByIndex(Binding* b, int i) {
     char unused[32] = {0};
-    BindInputToDevice(b, lbl_802F9588[i].name);
+    BindInputToDevice(b, gBindingNameAliases[i].name);
 }
 
 void GetBindingName(char* out, int len, Binding* b) {

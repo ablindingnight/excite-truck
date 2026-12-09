@@ -466,7 +466,7 @@ double sin(double x);
 double cos(double x);
 int SnapToGroundWithHint(u8* ground, f32* pos);
 extern f32 gPhysicsTime;         // game time
-f32 lbl_8055F588;         // last ground height
+f32 gOrbitCamGroundY;
 
 
 // Orbits the camera around its target at `radius`, keeping it above the ground.
@@ -479,12 +479,12 @@ void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
     pos.y = cr->carFrame.origin.y + off.y;
     pos.z = cr->carFrame.origin.z + off.z;
     if (!SnapToGroundWithHint((u8*)&cr->camGroundHint, &pos.x)) {
-        pos.y = 2.0f + lbl_8055F588;
+        pos.y = 2.0f + gOrbitCamGroundY;
         CsVec t(Lerp(pos.x, cr->carFrame.origin.x, 0.5f), Lerp(pos.y, cr->carFrame.origin.y, 0.5f),
                 Lerp(pos.z, cr->carFrame.origin.z, 0.5f));
         pos = t;
     } else {
-        lbl_8055F588 = pos.y;
+        gOrbitCamGroundY = pos.y;
     }
     pos.y += height;
     AimCamera(pos, cr->carFrame.origin, cr, RVec3(0.0f, 1.0f, 0.0f));

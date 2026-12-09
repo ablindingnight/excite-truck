@@ -26,7 +26,7 @@ struct MovieStackEntry : MovieInfo {
     MovieStackEntry* next;  // offset 0x44
 };
 
-const char* lbl_8055D300 = "uisingle";
+const char* gSingleMovieName = "uisingle";
 ModuleTag lbl_805600F0;
 MovieStackEntry* gMovieStack;
 
@@ -81,7 +81,7 @@ int fn_802ECEC0(void) { return PopMovieStack(); }
 
 void fn_802ECEC4(void) {
     fn_802ECEC0();
-    PushMovieInfo(lbl_8055D300);
+    PushMovieInfo(gSingleMovieName);
 }
 
 int HasPushedMovie(void) { return gMovieStack != 0; }

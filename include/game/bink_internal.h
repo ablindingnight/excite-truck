@@ -13,22 +13,22 @@ extern f64 cos(f64);
 extern f64 sin(f64);
 /* .data tables owned by this unit (0x80329B50-0x80329DE8), in address order; the switch jump tables of */
 /* ExpandPlane follow them. */
-extern const u8 lbl_802F65C0[];
-extern const u8 lbl_802F65D0[];
-extern const u8 lbl_802F65F0[];
-extern const u8 lbl_802F6610[];
-extern const u8 lbl_802F6630[];
-extern const u8 lbl_802F6650[];
-extern const u8 lbl_802F6670[];
-extern const u8 lbl_802F6690[];
-extern const u8 lbl_802F66D0[];
-extern const u8 lbl_802F6710[];
-extern const u8 lbl_802F6750[];
-extern const u8 lbl_802F6790[];
-extern const u8 lbl_802F67D0[];
-extern const u8 lbl_802F6810[];
-extern const u8 lbl_802F6890[];
-extern const u8 lbl_802F6910[];
+extern const u8 gBinkHuffLookup0[];
+extern const u8 gBinkHuffLookup1[];
+extern const u8 gBinkHuffLookup2[];
+extern const u8 gBinkHuffLookup3[];
+extern const u8 gBinkHuffLookup4[];
+extern const u8 gBinkHuffLookup5[];
+extern const u8 gBinkHuffLookup6[];
+extern const u8 gBinkHuffLookup7[];
+extern const u8 gBinkHuffLookup8[];
+extern const u8 gBinkHuffLookup9[];
+extern const u8 gBinkHuffLookup10[];
+extern const u8 gBinkHuffLookup11[];
+extern const u8 gBinkHuffLookup12[];
+extern const u8 gBinkHuffLookup13[];
+extern const u8 gBinkHuffLookup14[];
+extern const u8 gBinkHuffLookup15[];
 
 extern void read_rle_samples(f32 *, s32, void *, f32 *, s32);
 typedef struct {
@@ -319,7 +319,7 @@ u32 ExpandBink(void *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5, s3
 void inittimer(void *arg0);
 void checksound(StreamPlayer *p);
 
-extern void *lbl_8055DED4;
+extern void *gBinkCallbackHandler;
 u32 RADCB_try_to_suspend_callback(void *arg0, void *arg1);
 void RADCB_resume_callback(void *arg0, void *arg1);
 s8 *conv16to8(s8 *dst, s16 *src, u32 bytes);
@@ -385,13 +385,13 @@ void dctsub(int n, f32 *a, int nc, f32 *c);             // dctsub
 
 extern void RunHomeMenu(void);
 extern void *radmalloc(s32);
-extern f32 lbl_80329D48[];
+extern f32 gBinkFxpScales[];
 extern void CancelReadRequests(void *);
 void fn_8011FFB8(void *arg0, void *arg1);
-extern void *lbl_8055DEF8;
-extern void *lbl_8055DEFC;
-extern void ***lbl_80559948;
-extern u32 *lbl_8055994C;
+extern void *gRadUserMalloc;
+extern void *gRadUserFree;
+extern void ***gPushedSlots;
+extern u32 *gPushedSizes;
 extern void UpdateBackgroundTasksNow(void);
 extern void UpdateBackgroundTasksIfDue(void);
 extern s32 BinkFileIdle(DVDFileInfo *);
@@ -411,22 +411,22 @@ typedef struct CallbackList {
     void (*fns[4])(void);
 } CallbackList;
 extern CallbackList gCallbackLists[];
-extern const s32 lbl_802F6A40[];
-extern u8 lbl_8041D508[];
-extern u32 lbl_80559950;
+extern const s32 gBinkIntraQuant[];
+extern u8 gBinkError[];
+extern u32 gPushedCapacity;
 
 extern u8 lbl_802FE850[];
 
 extern s64 OSGetTime(void);
-extern s64 lbl_8055DEC0;  // time of the first call
+extern s64 gBinkTimerStart;  // time of the first call
 
 extern u32 fn_8011FF24(void);
 extern void *popmalloc(s32);
 
-extern u8 lbl_8041D508[];
-extern s32 (*lbl_8055DEC8)(s32);
-extern s32 lbl_8055DECC;
-extern s32 lbl_8055DED0;
+extern u8 gBinkError[];
+extern s32 (*gBinkSoundSystemOpen)(s32);
+extern s32 gBinkSoundTrackOpen;
+extern s32 gBinkOpenCount;
 
 extern s32 RADTimerRead(void);
 
@@ -480,14 +480,14 @@ typedef struct BinkFrameBuffers8011 {
     } frames[2];    // 0x18
 } BinkFrameBuffers8011;
 
-extern const char lbl_802F6528[];
-extern s32 lbl_80559938;     // frame rate override (-1 = none)
-extern s32 lbl_8055DEDC;
-extern s32 lbl_8055993C;     // read buffer size override (-1 = none)
+extern const char gBinkErrorStrings[];
+extern s32 gBinkFrameRateNum;     // frame rate override (-1 = none)
+extern s32 gBinkFrameRateDen;
+extern s32 gBinkReadBufferSize;     // read buffer size override (-1 = none)
 extern s32 lbl_80559940;     // reader start argument override (-1 = none)
-extern s32 lbl_80559944;     // number of requested sound tracks
-extern s32 lbl_8041D608[];   // requested sound track ids
-extern s32 (*lbl_8055DED8)(void *reader, void *name, u32 flags);  // one-shot reader override
+extern s32 gBinkSoundTrackCount;     // number of requested sound tracks
+extern s32 gBinkSoundTrackIds[];   // requested sound track ids
+extern s32 (*gBinkOpenReader)(void *reader, void *name, u32 flags);  // one-shot reader override
 typedef s32 (*BinkSoundOpen8011)(StreamTrack *t, u32 rate, s32 bits, s32 chans, u32 flags, struct StreamPlayer *p);
 
 #ifndef __cplusplus  /* PORT: C++ units get the C library's void* memset */
@@ -502,13 +502,13 @@ extern f64 pow(f64, f64);
 
 extern f64 pow(f64, f64);
 
-extern s32 lbl_8055DEE0[];
-extern s32 lbl_8055DEE8;
+extern s32 gBinkAXMemoryFuncs[];
+extern s32 gBinkAXTrackCount;
 struct BinkIO8011;
 extern void ReadKickoff(struct BinkIO8011 *);
 extern void TRKGetFreeBuffer(void *);
-extern s32 lbl_8055DEE0[2];  // the sample buffer allocator: alloc, free
-extern s32 lbl_8055DEE8;
+extern s32 gBinkAXMemoryFuncs[2];  // the sample buffer allocator: alloc, free
+extern s32 gBinkAXTrackCount;
 extern void AXFreeVoice(void *);
 typedef StreamTrack StreamChannel;  // the voice side of a track
 
@@ -599,7 +599,7 @@ extern u32 radreadngc(void *, u32, s32, u32);
 extern void dosimulate(void *, s32, s32);
 extern void intelendian(u32 *, u32);
 
-extern f32 lbl_80329D48[];
+extern f32 gBinkFxpScales[];
 extern void CancelReadRequests(void *);
 
 extern u32 BinkFileReadHeader(BinkIO8011 *, s32, s32, u32);
@@ -636,10 +636,10 @@ extern s32 BinkFileBGControl(void*, s32);
     (v) = (d) + 32767; }
 #endif
 
-extern u8 lbl_80329B50[];
+extern u8 gBinkAudioRunLengths[];
 
 void pushmalloc(void **slot, u32 amount);
-extern u32 lbl_80329B60[];  // critical band frequencies (Hz)
+extern u32 gBinkCriticalBands[];  // critical band frequencies (Hz)
 
 void RADCB_free_handler(void *handler);
 

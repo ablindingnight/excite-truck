@@ -200,4 +200,4 @@ s32 fn_801279D0(void) { return lbl_8055DF30++; }
 
 // PC keyboard scan codes (A, B, F, Space, Left, Right, Up, Down, Enter) and 0xFF (the use is unproven). Their
 // user was stripped; the linker keeps the table because this unit addresses its .data from the section start.
-u8 lbl_80329F90[] = {0x1E, 0x30, 0x21, 0x39, 0xCB, 0xCD, 0xC8, 0xD0, 0x1C, 0xFF};
+u8 gProfKeys[] = {0x1E, 0x30, 0x21, 0x39, 0xCB, 0xCD, 0xC8, 0xD0, 0x1C, 0xFF};

@@ -128,7 +128,7 @@ void GameDoEve(int eve, int track);
 int GetNumTracks(void);
 
 extern u32 gGameFlags;
-extern u8 lbl_8055F63C;
+extern u8 gInterludeOption;
 
 struct GameTime {
     u32 unk0;
@@ -285,7 +285,7 @@ int ParseCommandLine(const char* args) {
             case '-':
             case '/':
                 if (strncmp(args + 1, "interlude", 9) == 0) {
-                    lbl_8055F63C = 1;
+                    gInterludeOption = 1;
                 } else if (strncmp(args + 1, "res:", 4) == 0) {
                 }
                 break;

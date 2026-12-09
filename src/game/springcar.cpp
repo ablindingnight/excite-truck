@@ -85,7 +85,7 @@ void DebugPrint(const char* fmt, ...);
 
 extern s32 gPhysicsFrame;    // frame counter
 extern f32 gPhysicsTime;    // race clock
-extern u8 lbl_8055A518;
+extern u8 gSpringCarLiftEnabled;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
@@ -161,7 +161,7 @@ void SpringCar::PostStep(void) {
     CarBody::PostStep();
     CheckLost();
     ctl->Update();
-    if (lifting && lbl_8055A518) {
+    if (lifting && gSpringCarLiftEnabled) {
         lift.Step(this, ((DeityCar*)src)->Line()->il.seg->speed);  // CarBody::src: the car's DeityCar
     }
     {

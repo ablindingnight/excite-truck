@@ -236,9 +236,9 @@ extern "C" {
 // .sdata in address order (tuning values before the first function's strings).
 f32 gBetaTimeLimitScale = 1.5f;
 f32 scoreFactor = 1.0f;  // score factor
-f32 lbl_80559EB8 = 0.3f;
+f32 gAiMeterFillScale = 0.3f;
 f32 gAcarStartMeter = 0.3f;  // starting meter of the ACAR
-s32 lbl_80559EC0 = 3;
+s32 gBetaTurboMode = 3;
 
 void FormatTimeDisplay(TextElem* e, f32 secs) {
     char buf[0x20];
@@ -923,8 +923,8 @@ void SetPlayerBoostFlag(int id, int n);
 void fn_8018A098(RaceCarRec* rc, f32 v);
 }
 
-extern f32 lbl_80559EB8;
-extern s32 lbl_80559EC0;
+extern f32 gAiMeterFillScale;
+extern s32 gBetaTurboMode;
 
 // What the race keeps about one car (0xC0, eight of them in BetaMaster).
 class BetaCar {
@@ -1774,7 +1774,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     }
     meterObj->SetActive(!bAA && !boosting);
     if (!boosting && !bAA) {
-        f32 k = (u32)rc->type == 'ACAR' ? lbl_80559EB8 : 1.0f;
+        f32 k = (u32)rc->type == 'ACAR' ? gAiMeterFillScale : 1.0f;
         f32 rate = meterObj->Rate(rc);
         rate *= k;
         f32 m = meter + 0.0004f * rate;
@@ -1884,19 +1884,19 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     }
     {
         int turbo = rc->turboTimeLeft > __float_epsilon[0];
-        if (lbl_80559EC0 < 0 || lbl_80559EC0 >= 4) {
-            lbl_80559EC0 = 0;
+        if (gBetaTurboMode < 0 || gBetaTurboMode >= 4) {
+            gBetaTurboMode = 0;
         }
         bA8 = 0;
         bA9 = 1;
         if (turbo) {
-            if (lbl_80559EC0 == 3 && !bAB) {
+            if (gBetaTurboMode == 3 && !bAB) {
                 bA8 = 1;
                 bA9 = 0;
-            } else if ((u32)(lbl_80559EC0 - 1) <= 1) {
+            } else if ((u32)(gBetaTurboMode - 1) <= 1) {
                 bA8 = 1;
                 bA9 = 0;
-            } else if (lbl_80559EC0 == 0) {
+            } else if (gBetaTurboMode == 0) {
                 bA9 = 0;
             }
         } else {
@@ -4297,10 +4297,10 @@ inline void BetaMaster::b2Body(StuntEvt* e, int car) {
             cars[car].Wipe();
         }
         if (turbo) {
-            if (lbl_80559EC0 == 1) {
+            if (gBetaTurboMode == 1) {
                 f[2] = 1;
             }
-            if (lbl_80559EC0 == 3) {
+            if (gBetaTurboMode == 3) {
                 f[3] = 1;
                 f[1] = 1;
             }

@@ -89,7 +89,7 @@ public:
 
 static MenuItem lbl_804B2FF8;            // this unit's end-of-menu tag
 u32 lbl_8055F678 = ARGB(0x7F, 0, 0, 0);
-u8 lbl_8055F67C;
+u8 gAchievementDemo;
 UIObjects* gEventPathObjects;
 bool gEvPathScreenShown;
 u8 gCareerUnlockSoundPlayed;
@@ -1303,7 +1303,7 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg
 // player pick brackets and events; plays the tier/path/career rewards the last result earned. Returns 1 with the
 // chosen event in *sel, 0 when backed out.
 int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
-    lbl_8055F67C = 0;
+    gAchievementDemo = 0;
     EvResult r = *res;
     int fresh = *sel == -1;
     s32 b = -1;

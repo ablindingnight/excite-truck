@@ -82,7 +82,7 @@ extern "C" s32 gMainMenuLastSlot;
 ModuleTag lbl_8055F250;
 MenuItem lbl_804988F0;  // this unit's end-of-menu tag
 u32 lbl_8055F258 = ARGB(0x7F, 0, 0, 0);
-s32 lbl_8055F25C;
+s32 gKioskMenuStartTime;
 u8 gCareerModeActive;  // career mode active
 f32 gMenuMusicBaseVolume;
 u8 gMenuMusicVolumeSaved;
@@ -204,7 +204,7 @@ static inline void ShowKioskMenu(MenuArt& logo) {
 }
 
 int RunKioskMenu(void) {
-    lbl_8055F25C = GetMilliseconds();
+    gKioskMenuStartTime = GetMilliseconds();
     MenuArt logo;
     gKioskVersionText[0] = 0;
     ShowKioskMenu(logo);

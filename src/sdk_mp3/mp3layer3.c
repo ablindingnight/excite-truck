@@ -8,8 +8,8 @@
 #include "mp3dec.h"
 #include "mp3layer3_tables.inc"
 
-static u32 lbl_8055DD94;  /* arena current */
-static u32 lbl_8055DD90;  /* arena end */
+static u32 gMp3ArenaCurrent;
+static u32 gMp3ArenaEnd;
 
 static inline s32 MP3_GetSign(BitStream* bs, u8* buf) {
     u32 p = bs->pos;
@@ -1974,23 +1974,23 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
 }
 
 void MP3_ArenaInit(s32 base, s32 size) {
-    lbl_8055DD94 = base + (4 - base % 4);
-    lbl_8055DD90 = base + size - 4;
+    gMp3ArenaCurrent = base + (4 - base % 4);
+    gMp3ArenaEnd = base + size - 4;
 }
 
 void* MP3_ArenaAlloc(u32 size) {
-    u32 old = lbl_8055DD94;
+    u32 old = gMp3ArenaCurrent;
 
-    lbl_8055DD94 = old + (size & ~3) + ((size & 3) != 0) * 4;
-    if (lbl_8055DD94 > lbl_8055DD90) {
-        lbl_8055DD94 = old;
+    gMp3ArenaCurrent = old + (size & ~3) + ((size & 3) != 0) * 4;
+    if (gMp3ArenaCurrent > gMp3ArenaEnd) {
+        gMp3ArenaCurrent = old;
         return 0;
     }
     return (void*)old;
 }
 
 void MP3_ArenaSet(u32 p) {
-    lbl_8055DD94 = p;
+    gMp3ArenaCurrent = p;
 }
 
 void MP3_Fill(u32* p, u32 value, u32 size) {

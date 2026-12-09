@@ -44,7 +44,7 @@ static const u16 lbl_8055EA7C = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055EA7E = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055EA80 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u32 lbl_8055EA84 = ARGB(0x7F, 0, 0, 0);
-const char* lbl_8055EA88;
+const char* gLodDebugText;
 bool lbl_8055EA8C;
 bool lbl_8055EA8D;
 bool lbl_8055EA8E;
@@ -76,8 +76,8 @@ void DrawLodDebugInfo(void) {
     } else if (!HasFreeMipLoads()) {
         fn_80238A74(50, 63, "CACHING", 0xFF2DC82D);
     }
-    if (lbl_8055EA88) {
-        fn_80238A74(150, 63, lbl_8055EA88, 0xFF2DC82D);
+    if (gLodDebugText) {
+        fn_80238A74(150, 63, gLodDebugText, 0xFF2DC82D);
     }
     if (gShowDebugLog) {
         int y = 100;

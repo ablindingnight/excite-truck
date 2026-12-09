@@ -6,7 +6,7 @@ types for known facts. The project chose to keep them (2026-12-07), because the 
 
 | Address | Size | File | In our source | Sure of | Not known |
 |---|---|---|---|---|---|
-| `80329F90` | 10 (+6 padding) | prof.cpp | `u8 lbl_80329F90[]` | The bytes fit PC keyboard scan codes: A, B, F, Space, Left, Right, Up, Down, Enter, then 0xFF. The same table in bg.cpp changes the DOL | What it was for (perhaps PC debug controls), what 0xFF means, its name and type |
+| `80329F90` | 10 (+6 padding) | prof.cpp | `u8 gProfKeys[]` | The bytes fit PC keyboard scan codes: A, B, F, Space, Left, Right, Up, Down, Enter, then 0xFF. The same table in bg.cpp changes the DOL | What it was for (perhaps PC debug controls), what 0xFF means, its name and type |
 | `80356478` | 0x1324 | eve.cpp | `UnkEve lbl_80356478[MAX_TRACKS]` | The code caps the make-your-own list before it at 35 entries | That it is an array of 35 at all; the 0x8C entry is inferred from the space |
 | `8034F1B0` | 0x200 | race.cpp | `u8 lbl_8034F1B0[0x200]` | At the start of replay.cpp it changes the DOL | Its type, name and use |
 | `804B3CC0` | 0x200 | partman.cpp | `u8 lbl_804B3CC0[0x200]` | In sunflare.cpp it changes the DOL | Its type, name and use |

@@ -6,27 +6,27 @@
 #include "game/ptrint.h"
 
 /* .data tables owned by this unit (0x80329B50-0x80329DA8), in address order. */
-// DUMP_DATA lbl_80329B50 u8
-u8 lbl_80329B50[16] = {
-#include "dumpdata/lbl_80329B50.inc"
+// DUMP_DATA gBinkAudioRunLengths u8
+u8 gBinkAudioRunLengths[16] = {
+#include "dumpdata/gBinkAudioRunLengths.inc"
 };
-// DUMP_DATA lbl_80329B60 u32
-u32 lbl_80329B60[26] = {
-#include "dumpdata/lbl_80329B60.inc"
+// DUMP_DATA gBinkCriticalBands u32
+u32 gBinkCriticalBands[26] = {
+#include "dumpdata/gBinkCriticalBands.inc"
 };
-// DUMP_DATA lbl_80329BC8 f32
-f32 lbl_80329BC8[96] = {
-#include "dumpdata/lbl_80329BC8.inc"
+// DUMP_DATA gBinkAudioBandScales f32
+f32 gBinkAudioBandScales[96] = {
+#include "dumpdata/gBinkAudioBandScales.inc"
 };
-// DUMP_DATA lbl_80329D48 f32
-f32 lbl_80329D48[24] = {
-#include "dumpdata/lbl_80329D48.inc"
+// DUMP_DATA gBinkFxpScales f32
+f32 gBinkFxpScales[24] = {
+#include "dumpdata/gBinkFxpScales.inc"
 };
 
 f32 fxptof(s32 arg0) {
     u32 bits = (u32)arg0;
     s32 magnitude = (bits & ~0x10000000U) >> 5;
-    f32 temp = (f32)magnitude * lbl_80329D48[bits & 31U];
+    f32 temp = (f32)magnitude * gBinkFxpScales[bits & 31U];
     if (bits & 0x10000000U) {
         temp = -temp;
     }
@@ -151,7 +151,7 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *arg2, f32 *arg3, s32 arg4) {
                 var_r25 = var_r25 >> 4U;
                 var_r24 -= 4;
             }
-            var_r29 = var_r3 + (lbl_80329B50[var_r0_2] * 8U);
+            var_r29 = var_r3 + (gBinkAudioRunLengths[var_r0_2] * 8U);
         } else {
             var_r29 = var_r3 + 8U;
         }
@@ -319,7 +319,7 @@ s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, s32 arg3, s32 arg4, s32
                 }
             }
             if (index > 95) index = 95;
-            *q++ = lbl_80329BC8[index];
+            *q++ = gBinkAudioBandScales[index];
         }
         read_rle_samples(p, size, &bits, factors, arg8);
         if (mode) ddct(size, 1, p, (int *)arg3, (f32 *)arg4);
@@ -377,7 +377,7 @@ BinkAudio8011 *BinkAudioDecompressOpen(u32 rate, u32 channels, u32 flags) {
     half = frameSize >> 1;
     nyquist = (rate + 1) >> 1;
     for (numBands = 0; numBands < 25; numBands++) {
-        if (lbl_80329B60[numBands] >= nyquist) {
+        if (gBinkCriticalBands[numBands] >= nyquist) {
             break;
         }
     }
@@ -408,7 +408,7 @@ BinkAudio8011 *BinkAudioDecompressOpen(u32 rate, u32 channels, u32 flags) {
     a->overlapBytes = frameBytes / 16;
     a->scale = 2.0f / Sqrtf8011(frameSize);
     for (i = 0; i < numBands; i++) {
-        a->bands[i] = half * lbl_80329B60[i] / nyquist;
+        a->bands[i] = half * gBinkCriticalBands[i] / nyquist;
         if (a->bands[i] == 0) {
             a->bands[i] = 1;
         }

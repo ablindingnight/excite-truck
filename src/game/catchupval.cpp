@@ -38,7 +38,7 @@ struct CatchupState {
 static inline f32 Round(f32 f) { return f < 0.0f ? f - 0.5f : 0.5f + f; }
 
 ModuleTag lbl_8055E168;
-s32 gCatchupRank;  // compared car rank
+s32 gCatchupPlaceFromLast;
 s32 gCatchupFrameCounter;  // frame counter
 CatchupState gCatchupState;
 Catchup gCatchupSettings;
@@ -80,7 +80,7 @@ void UpdateCatchupValue(void) {
         DState* found;
         int k;
         int i;
-        k = gCatchupRank;
+        k = gCatchupPlaceFromLast;
         found = 0;
         int id = -1;
         for (i = GetRacerCount() - 1; i >= 0; i--) {
@@ -124,7 +124,7 @@ void CalculateCatchupValues(s32 n) {
     }
     int cnt = (int)Round(gCatchupSettings.compare);
     cnt = cnt > 1 ? cnt : 1;
-    gCatchupRank = cnt < n - 1 ? cnt : n - 1;
+    gCatchupPlaceFromLast = cnt < n - 1 ? cnt : n - 1;
     gCatchupSettings.speed = gCatchupSettings.speed < 1.0f ? gCatchupSettings.speed : 1.0f;
 }
 

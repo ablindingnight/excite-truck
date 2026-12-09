@@ -199,9 +199,9 @@ extern f32 __float_epsilon[];
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 
-const char* lbl_8055CBB8 = "snowquad.tex";
-const char* lbl_8055CBBC = "snow.tex";
-const char* lbl_8055CBC0 = "rain.tex";
+const char* gSnowQuadTexName = "snowquad.tex";
+const char* gSnowTexName = "snow.tex";
+const char* gRainTexName = "rain.tex";
 
 ModuleTag lbl_8055F878;
 f32 lbl_8055F880 = log2(10.0);
@@ -596,8 +596,8 @@ void DrawMists(void) {
 SnowSystem::SnowSystem(int n, int v) {
     pts = new ("snowflakes") WPt[n];
     max = n;
-    flakeTex = LoadTextureByName(lbl_8055CBBC, 0);
-    quadTex = LoadTextureByName(lbl_8055CBB8, 0);
+    flakeTex = LoadTextureByName(gSnowTexName, 0);
+    quadTex = LoadTextureByName(gSnowQuadTexName, 0);
     view = v;
     Reset();
 }
@@ -811,7 +811,7 @@ void SnowSystem::Spawn(void) {
 RainSystem::RainSystem(int n, int v) {
     pts = new ("raindrops") WPt[n];
     max = n;
-    tex = LoadTextureByName(lbl_8055CBC0, 0);
+    tex = LoadTextureByName(gRainTexName, 0);
     view = v;
     Reset();
 }

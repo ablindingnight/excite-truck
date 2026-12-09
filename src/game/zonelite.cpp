@@ -61,7 +61,7 @@ ModuleTag lbl_8055F8E0;
 u32 lbl_8055F8E8 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055F8EC = ARGB(0xFF, 0xFF, 0, 0);
 u8 gLapBannerOn;
-u8 lbl_8055F8F1;  // free laps
+u8 gZoneLiteFreeLaps;
 ZV2 gZoneLinePos;  // line position
 ZV2 gZoneLineNormal;  // line normal
 ZV2 gZoneLineDir;  // line direction
@@ -160,7 +160,7 @@ void InitLapBanner(void) {
             }
         }
         SetZoneLine(&gZoneLinePos, &gZoneLineDir);
-        lbl_8055F8F1 = 0;
+        gZoneLiteFreeLaps = 0;
         gZoneLightTexture = LoadTextureByName("zonelite.tex", 0);
         ResetLapStates();
     }
@@ -216,7 +216,7 @@ void UpdateLapDisplay(void) {
     }
     shown = LapShown(view);
     s32 laps = GetRaceProgress()->laps;
-    if (lbl_8055F8F1 || shown >= laps) {
+    if (gZoneLiteFreeLaps || shown >= laps) {
         which = 3;
     } else if ((u32)(shown + 1) < 4) {
         which = shown;
@@ -241,6 +241,6 @@ void ResetLapStates(void) {
 
 void fn_802A95A8(const ZV2* pos, const ZV2* dir) { SetZoneLine(pos, dir); }
 
-void fn_802A95AC(u8 on) { lbl_8055F8F1 = on; }
+void fn_802A95AC(u8 on) { gZoneLiteFreeLaps = on; }
 
 }  // extern "C"

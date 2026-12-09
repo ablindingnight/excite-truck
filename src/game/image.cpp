@@ -16,16 +16,16 @@ void DrawCroppedPicture(gArtSet* img, int frame, f32 x, f32 y, f32 width, f32 he
 
 ModuleTag lbl_8055FC08;
 u32 lbl_8055FC10 = ARGB(0x7F, 0, 0, 0);
-u8 lbl_8055FC14;
+u8 gImageNameWarned;
 
 extern "C" {
 
 void* gxGetImage(const char* name) {
     if (strlen(name) > 15) {
-        if (!lbl_8055FC14) {
+        if (!gImageNameWarned) {
             DebugPrint("image: gxGetImage(\"%s\"): Name is too long. Won't report again.", name);
         }
-        lbl_8055FC14 = 1;
+        gImageNameWarned = 1;
         return 0;
     }
     return gArtGet(name);

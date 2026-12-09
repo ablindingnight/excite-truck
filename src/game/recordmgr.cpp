@@ -178,7 +178,7 @@ RaceResultTable* gRaceResults;
 RecordMgr* gRecordManager;
 s32 gRecordTotalLaps;  // total laps
 f32 gRecordTimeScale;  // time scale
-u8 lbl_8055E634;
+u8 gRaceResultsLocked;
 u8 gRaceResultsActive;
 Lap2 gRaceBestLaps[8];
 RaceEntries gRaceEntries;
@@ -376,17 +376,17 @@ void fn_801AED54(void) {}
 void HandleAppShutdown(void) {}
 
 void LockRaceResults(void) {
-    lbl_8055E634 = 1;
+    gRaceResultsLocked = 1;
     LockArenaResults();
 }
 
 void UnlockRaceResults(void) {
-    lbl_8055E634 = 0;
+    gRaceResultsLocked = 0;
     UnlockArenaResults();
 }
 
 void ResetRecordManagers(void) {
-    if (!lbl_8055E634) {
+    if (!gRaceResultsLocked) {
         gRaceResults->Reset();
         gCarLapTable->Reset();
     }
@@ -419,7 +419,7 @@ void BeginRaceResults(const RecordSetup* s) {
         gRaceBestLaps[i].a = -1.0f;
         gRaceBestLaps[i].b = 1.0f;
     }
-    lbl_8055E634 = 0;
+    gRaceResultsLocked = 0;
     gRecordTimeScale = 1000.0f;
     gRecordTotalLaps = -1;
     for (int i = 0; i < 4; i++) {

@@ -189,7 +189,7 @@ SVec lbl_804B322C;
 
 const char* gSmokeTextureName = "smoke.tex";
 
-static const int lbl_802FA978[8] = {0, 7, 3, 2, 5, 4, 6, 1};
+static const int gExhaustSmokeOrder[8] = {0, 7, 3, 2, 5, 4, 6, 1};
 
 extern "C" {
 
@@ -418,7 +418,7 @@ void ExhaustSmokeMan::Update(int i) {
                 if (++s->idx >= 8) {
                     s->idx = 0;
                 }
-                Emit(light, i, lbl_802FA978[s->idx] % s->count);
+                Emit(light, i, gExhaustSmokeOrder[s->idx] % s->count);
                 s->t = s->t - 1.0f;
             }
             s->t += 0.5f;

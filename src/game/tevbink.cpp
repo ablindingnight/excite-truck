@@ -712,11 +712,11 @@ void LoadBinkMovie(BinkMovie* m) {
     }
 }
 
-void* lbl_8055D150[2] = {(void*)AllocateMemory, (void*)FreeHeapBlock};
+void* gBinkAudioMemoryFuncs[2] = {(void*)AllocateMemory, (void*)FreeHeapBlock};
 
 void InitializeBinkAudioMemory(void) {
     fn_80119214(AllocateMemory, FreeHeapBlock);
-    BinkSetSoundSystem((void*)BinkOpenAX, lbl_8055D150);
+    BinkSetSoundSystem((void*)BinkOpenAX, gBinkAudioMemoryFuncs);
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();
     gBinkMemory = new ("bmemory") u8[0x600000];
@@ -786,7 +786,7 @@ struct MVtx {
     f32 u, v;
 };
 
-const GXColorS10 lbl_80565238 = {0, 0, 0, 0};
+const GXColorS10 gBinkZeroTevColor = {0, 0, 0, 0};
 
 void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     BinkMovie* m = fn_802E0BA4(r);
@@ -821,7 +821,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)2, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)3, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    GXSetTevColorS10((GXTevRegID)1, (GXColorS10)lbl_80565238);
+    GXSetTevColorS10((GXTevRegID)1, (GXColorS10)gBinkZeroTevColor);
     GXColor k = {0xFF, 0xFF, 0xFF, 0xFF};
     GXSetTevKColor((GXTevKColorID)0, (GXColor)k);
     GXSetTevKColor((GXTevKColorID)1, (GXColor)k);

@@ -111,7 +111,7 @@ struct HudColors {
 ModuleTag lbl_8055D520;
 extern const u32 lbl_8055D528 = ARGB(0xFF, 0xFF, 0, 0);
 extern const u32 lbl_8055D52C = ARGB(0x7F, 0, 0, 0);
-extern const HudColors lbl_803577A0 = {
+extern const HudColors gHudColors = {
     {
         ARGB(0xDC, 0x00, 0x00, 0x00),
         ARGB(0x90, 0x90, 0x00, 0x00),

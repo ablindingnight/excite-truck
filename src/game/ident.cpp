@@ -47,7 +47,7 @@ s32 gIdentCallbackCount;
 s32 gIdentFieldCount;
 void* gIdentInfoPtr;
 IdentInfo* gIdentInfoData;
-u8 lbl_8055D470;
+u8 gIdentInitialized;
 u32 gIdentInfoSize = sizeof(IdentInfo);
 IdentCallback gIdentCallbacks[10];
 IdentField gIdentFields[4];
@@ -72,7 +72,7 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
 }
 
 void IdentInit(void) {
-    lbl_8055D470 = 1;
+    gIdentInitialized = 1;
     gIdentInfoPtr = MemAllocType1("IdentInfo", gIdentInfoSize);
     AddMemCardChunk('Idnt', 2, gIdentInfoPtr, gIdentInfoSize, IdentSaveEvent);
     gIdentInfoData = (IdentInfo*)gIdentInfoPtr;

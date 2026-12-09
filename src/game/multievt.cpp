@@ -93,7 +93,7 @@ static inline int FindUnlock(EventInfo* ev, const UnlockList* list) {
     return -1;
 }
 
-extern u8 lbl_8055F290;
+extern u8 gMultiEventTesting;
 extern char* gMultiEventStatsText;
 
 // Copies at most n characters, always terminating.
@@ -103,7 +103,7 @@ MenuItem lbl_80498998;
 char gCareerEventTextureName[0x24];
 u32 lbl_8055F288 = ARGB(0x7F, 0, 0, 0);
 UnlockList* gEventUnlockList;
-u8 lbl_8055F290;
+u8 gMultiEventTesting;
 u8 lbl_8055F291;
 char* gMultiEventStatsText;
 u8 gMultiCourseChosen;
@@ -543,7 +543,7 @@ int UpdateMultiplayerEventMenu(s32* out) {
     const char* names[3] = {"Select Location", "Select Event", "Select Difficulty"};
     const char* src = names[UIGetMenuIndex()];
     SafeStrCopy(gMultiEventStatsText, src, 0x100);
-    if (lbl_8055F290 && !AreFirstTwoControllersConnected()) {
+    if (gMultiEventTesting && !AreFirstTwoControllersConnected()) {
         *out = -1;
         return 1;
     }
@@ -583,7 +583,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     if (testing && !AreFirstTwoControllersConnected()) {
         return 0;
     }
-    lbl_8055F290 = testing;
+    gMultiEventTesting = testing;
     gEventUnlockList = (UnlockList*)new ("sa") EvListBuf;
     BuildPathEventList((EvListBuf*)gEventUnlockList);
     lbl_8055F291 = 0;
@@ -702,7 +702,7 @@ inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
             ents[count].track = ev->track;
             ents[count].eve = EveIndex(ev);
             j = FindUnlock(ev, gEventUnlockList);
-            if (lbl_8055F290 && j >= 0) {
+            if (gMultiEventTesting && j >= 0) {
                 ents[count].name = gEventUnlockList->entries[j].name;
             } else {
                 ents[count].name = EventFriendlyName((u8*)ev);

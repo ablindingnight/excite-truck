@@ -177,8 +177,8 @@ ModuleTag lbl_8055E590;
 u32 lbl_8055E598 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055E59C = ARGB(0xFF, 0xFF, 0, 0);
 u8* gTrackCollisionMesh;  // track collision mesh
-u8 lbl_8055E5A4;        // warned: ring vs box
-u8 lbl_8055E5A5;        // warned: ring vs ragdoll
+u8 gRingVsBoxWarned;
+u8 gRingVsRagdollWarned;
 
 extern "C" {
 
@@ -3224,14 +3224,14 @@ void RingVol::Collide(u8* o) {
         }
         break;
     case 'BOX ':
-        if (!lbl_8055E5A4) {
-            lbl_8055E5A4 = 1;
+        if (!gRingVsBoxWarned) {
+            gRingVsBoxWarned = 1;
             DebugPrint("%s", "Unsupported collision type: Ring-box");
         }
         break;
     case 'RAGD':
-        if (!lbl_8055E5A5) {
-            lbl_8055E5A5 = 1;
+        if (!gRingVsRagdollWarned) {
+            gRingVsRagdollWarned = 1;
             DebugPrint("%s", "Unsupported collision type: Ring-Ragdoll");
         }
         break;
@@ -3815,7 +3815,7 @@ u32 StaticCollObject::vf24(void) {
 void StaticCollObject::vf28(u32 v) {
     this->f34 = v; }
 
-u8 lbl_8055A518 = 1;  // unused in ET (its users are gone); last object of .sdata
+u8 gSpringCarLiftEnabled = 1;  // read by springcar.cpp; last object of .sdata
 
 
 

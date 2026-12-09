@@ -179,7 +179,7 @@ f32 gOrbitSpeedFactor;  // player speed factor
 f32 gOrbitPlayerTotalLon;  // player total lon
 f32 gOrbitRaceLength;  // race length
 u8 gOrbitDebugPrints;   // debug prints
-bool lbl_8055E329;
+bool gOrbitDebugPrintDue;
 u8 gOrbitEnabled;   // enabled
 u8 gOrbitTurtle;   // turtle
 DynArray<OrbitCarState>* gOrbitCarStates;
@@ -410,7 +410,7 @@ f32 GetPlayerSpeedRatio(void) {
 
 void LogSpeedFactorDebugInfo(void) {
     static s32 frame;
-    if ((lbl_8055E329 = (u8)frame++ == 0xFF) && gOrbitDebugPrints) {
+    if ((gOrbitDebugPrintDue = (u8)frame++ == 0xFF) && gOrbitDebugPrints) {
         if (!NearEq(gOrbitSpeedFactor, 1.0f)) {
             DebugPrint("G: g_speed_factor: %.2f, p_total_lon: %.2f (hold at %.2f) (player %.3f)", gOrbitSpeedFactor,
                         gOrbitPlayerTotalLon, gOrbitConfigParams.freezeLon, GetPlayerSpeedRatio());

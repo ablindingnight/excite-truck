@@ -255,7 +255,7 @@ extern void* gBoundEnvMap;
 extern void* gBoundLightmapTex;
 struct GXTex;
 extern GXTex* gRenderTargetTex;  // drtex.cpp's render target (null when drawing to the frame buffer)
-extern volatile u8 lbl_8055FE39;
+extern volatile u8 gGxFrameInProgress;
 extern u32 gBoneWords[4];
 
 f32 gGxPositionMatrix[4][4];      // loaded position matrix
@@ -287,7 +287,7 @@ f32 gDMADrawTime = 99.0f;
 s32 gScreenshotTile = -1;  // screenshot tile
 s32 gScreenshotTilesX = 7;
 s32 gScreenshotTilesY = 7;
-u8 lbl_8055D0C4 = 1;
+u8 gGxColorUpdate = 1;
 
 GPMetric gGPMetrics[6] = {
     {0x22, "Clocks", 0x10, "Vertex", 1},     {2, "Clip Clocks", 0x15, "Clock", 1},
@@ -318,7 +318,7 @@ s32 gGxFrame;   // frame
 u8 gWaitingForDrawDone;    // waiting for draw done
 volatile s32 gRetracesWaited;  // retraces waited (counted in the retrace callback)
 volatile u8 gGxDrawDone;   // draw done (set by the draw-done callback)
-s32 lbl_8055FD40;
+s32 gGpHangTime;
 s32 gGxRetraceCount;   // retraces
 s32 gBlackFrameCount;   // black frames
 s32 gGxRetracesSinceFlip;   // retraces since flip
@@ -713,7 +713,7 @@ void InitializeGraphicsSystem(void) {
     GXSetDrawDoneCallback((GXDrawDoneCallback)OnGxDrawDone);
     ResetVisTests();
     InitializeBlurTexture();
-    lbl_8055FD40 = -1;
+    gGpHangTime = -1;
     fn_80127468();
     RegisterBackgroundTask(drIdle, "drIdle");
     RenderLoadingScreen();
@@ -868,7 +868,7 @@ void BeginGxFrame(void) {
     void* rd;
     void* wr;
     ResetVertexFormatState();
-    lbl_8055FE39 = 1;
+    gGxFrameInProgress = 1;
     gDynDataFlushStart = gDynDataUsed;
     lbl_8055FD9C = 0;
     gGxTexState.dirty = 1;
@@ -922,7 +922,7 @@ void FinishGxFrame(void) {
             CheckGpHangState();
             SetupGraphicsFifo();
             SetGpHangMetrics(1);
-            lbl_8055FD40 = GetMilliseconds();
+            gGpHangTime = GetMilliseconds();
             break;
         }
     }
@@ -942,7 +942,7 @@ void ResetGraphicsState(void) {
     CopyDisplayToFrameBuffer();
     SetupViewportAndInvalidateCaches();
     gGxLightSetCount = 0;
-    lbl_8055FE39 = 0;
+    gGxFrameInProgress = 0;
 }
 
 void DirtyAllGxState(void) { gGxDirtyBits = -1; }
@@ -1282,7 +1282,7 @@ void CopyDisplayToFrameBuffer(void) {
     GXSetZMode((GXBool)1, (GXCompare)GX_LEQUAL, (GXBool)1);
     GXSetColorUpdate((GXBool)1);
     TakeGxScreenshot();
-    GXSetColorUpdate((GXBool)lbl_8055D0C4);
+    GXSetColorUpdate((GXBool)gGxColorUpdate);
     gGxLastFlags |= 1;
     GXSetZMode((GXBool)1, (GXCompare)GX_ALWAYS, (GXBool)1);
     gGxLastFlags = (gGxLastFlags | 2) & ~4;

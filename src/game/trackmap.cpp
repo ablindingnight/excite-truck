@@ -202,7 +202,7 @@ ModuleTag lbl_8055D5A8;
 u32 lbl_8055D5B0 = ARGB(0x7F, 0, 0, 0);
 Vec3Storage gTrackMapCircle[21];
 MapMarker gTrackMapMarkers[16];
-TrackMap lbl_80358508[4];
+TrackMap gTrackMaps[4];
 SFMarker* gStartFinishMarker;
 s32 gTrackMapRefCount;
 
@@ -244,7 +244,7 @@ TrackMap* CreateTrackMap(int player) {
     }
     name = "trackmap.val";
     if (ResourceExists(name)) {
-        map = &lbl_80358508[player];
+        map = &gTrackMaps[player];
         map->tex = -2;
         map->target = -2;
         map->line2Tex = -2;

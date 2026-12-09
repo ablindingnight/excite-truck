@@ -49,7 +49,7 @@ void ClearGlareStreaks(void);
 
 u32 gScreenWidth = 640;  // screen width
 u32 gScreenHeight = 480;  // screen height
-extern u8 gCanvasDefault;
+extern u8 gCanvasDefaultFormat;
 
 ModuleTag lbl_8055FB88;
 static const u16 lbl_8055FB90 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
@@ -72,7 +72,7 @@ void SetVideoMode(s32 mode) {
     VidModeInfo* info = VidGetVideoModeInfo(mode);
     gScreenWidth = info->width;
     gScreenHeight = info->height;
-    gCanvasDefault = info->field;
+    gCanvasDefaultFormat = info->field;
     u32 stride = (info->bpp >> 3) * info->width;
     gLayoutWidth = 640;
     gLayoutHeight = 480;

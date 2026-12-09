@@ -20,8 +20,8 @@ extern "C" {
 extern int gVolumeDashHandle, gVolumeDashSelection, gVolumeDashLayout;
 extern void *gVolumeDashKeyCallback, *gVolumeDashDrawCallback;
 extern char gVolumeDashOpen;
-extern float lbl_8055EE84, lbl_8055EE88, gVolumeDashMusicVolume, gVolumeDashEffectsVolume,
-    gVolumeDashLeftTime, gVolumeDashRightTime;
+extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
+    gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
 extern float __float_epsilon[];
 extern int GetMilliseconds(void);
 extern void PlayNextSound(void);
@@ -125,8 +125,8 @@ void FreeVolumeDash(void) {
 }
 void OpenVolumeDash(void) {
     gVolumeDashOpen = 1;
-    lbl_8055EE88 = gVolumeDashEffectsVolume = GetEffectsVolume();
-    lbl_8055EE84 = gVolumeDashMusicVolume = GetMenuMusicVolume();
+    gVolumeDashStartEffectsVolume = gVolumeDashEffectsVolume = GetEffectsVolume();
+    gVolumeDashStartMusicVolume = gVolumeDashMusicVolume = GetMenuMusicVolume();
     if (fn_80265D64() == 0)
         PausePhysics();
     SetPrimaryOnlyFlag();
@@ -456,8 +456,8 @@ int gVolumeDashHandle;
 int gVolumeDashSelection;
 void *gVolumeDashKeyCallback;
 void *gVolumeDashDrawCallback;
-float lbl_8055EE84;
-float lbl_8055EE88;
+float gVolumeDashStartMusicVolume;
+float gVolumeDashStartEffectsVolume;
 float gVolumeDashMusicVolume;
 float gVolumeDashEffectsVolume;
 char gVolumeDashOpen;

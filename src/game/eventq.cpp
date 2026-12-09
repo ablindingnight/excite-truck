@@ -15,12 +15,12 @@ void fn_80127464(void);
 }
 
 ModuleTag lbl_8055DF48;
-QueuedEvent lbl_8041DF58[16];
+QueuedEvent gEventQueue[16];
 s32 gEventQueueHead;  // head
 s32 gEventQueueTail;  // tail
-s32 lbl_8055DF58;
-s32 lbl_8055DF5C;
-s32 lbl_8055DF60;
+s32 gMouseX;
+s32 gMouseY;
+s32 gMouseButtons;
 
 extern "C" {
 
@@ -38,16 +38,16 @@ int PollQueuedEvent(QueuedEvent* out) {
 }
 
 void fn_80127A84(s32* a, s32* b, s32* c) {
-    *a = lbl_8055DF58;
-    *b = lbl_8055DF5C;
-    *c = lbl_8055DF60;
+    *a = gMouseX;
+    *b = gMouseY;
+    *c = gMouseButtons;
 }
 
 int IsEventQueueEmpty(void) { return gEventQueueHead == gEventQueueTail; }
 
 int PopQueuedEvent(QueuedEvent* out) {
     if (!IsEventQueueEmpty()) {
-        *out = lbl_8041DF58[gEventQueueHead];
+        *out = gEventQueue[gEventQueueHead];
         gEventQueueHead = (gEventQueueHead + 1) % 16;
         return 1;
     }

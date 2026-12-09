@@ -167,7 +167,7 @@ extern "C" void InitUIStyles(void);
 extern "C" void InitWidgetWindows(void);
 extern "C" void StringListAdd(StringList*, const char*, int);
 extern "C" UIVoice* CreateSound2D(const char*, int);
-extern "C" int lbl_8055EF08;
+extern "C" int gUIBegun;
 extern "C" int lbl_8055EF3C;
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
@@ -193,7 +193,7 @@ extern "C" void UIBeginMode(int mode) {
     lite = mode == 0;
     bool timer = !lite;
     gUIStartMemory = GetHeapUsedBytes(0);
-    lbl_8055EF08 = 1;
+    gUIBegun = 1;
     if (!lite) {
         LoadResourceSetNow("uiaction.res");
         if (timer) {
@@ -972,16 +972,16 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     }
     case 16: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = new ("TabButton") TabButton(d->x, d->y, d->field9c, style ? style->value :
-                                           &gUIDefaultTabValue,
+        p = new ("TabButton") TabButton(d->x, d->y, d->field9c,
+                                           style ? style->value : &gUIDefaultTabValue,
                                             new ("timg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 27: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = new ("BTabButton") TabButton(d->x, d->y, d->field9c, style ? style->value :
-                                           &gUIDefaultTabValue,
+        p = new ("BTabButton") TabButton(d->x, d->y, d->field9c,
+                                           style ? style->value : &gUIDefaultTabValue,
                                                          make_image(d->name, 1, -1, -1));
         widgets[count++] = p;
         break;
@@ -1207,7 +1207,7 @@ extern "C" int GetImageHeight(void*);
 extern "C" Window* CreateWidgetWindow(const char*, int, int, int, int, int);
 extern "C" void UiAnimeTick(int which, f32* out, f32 t);
 extern "C" int strcmp(const char*, const char*);
-extern "C" const char* lbl_8055EF44;
+extern "C" const char* gLastMappedLayoutName;
 extern "C" int gScreenWidth;
 extern "C" int gScreenHeight;
 
@@ -1222,7 +1222,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
             layout = LoadLayoutFile(map->name);
         }
         map->layout = layout;
-        lbl_8055EF44 = map->name;
+        gLastMappedLayoutName = map->name;
     } else {
         layout = map->layout;
     }
@@ -1880,7 +1880,7 @@ inline int UIYesNoHandler::Key(int arg1) {
 
 /* .sbss owned by this unit (0x8055EEF8-0x8055EF60), in address order. */
 extern "C" {
-int lbl_8055EF08;
+int gUIBegun;
 s32 (*gUIDialogPoll)(s32 *);
 float gUIFrameTime;
 int gUILastFrameTime;
@@ -1895,7 +1895,7 @@ NameList* gGenericTabList;
 void * gUIWidgetGroup;
 int lbl_8055EF3C;
 int gUIMode;
-const char* lbl_8055EF44;
+const char* gLastMappedLayoutName;
 int gUIDefaultCheckValue;
 int gUIDefaultIntValue;
 int gUIDefaultFloatValue;

@@ -118,7 +118,7 @@ static Window* gOpenWindows[16];
 u8 gWidgetWindowHasResult;   // the active window reported a result
 s32 gWidgetWindowResult;  // that result
 s32 gWidgetWindowDepth;  // run depth
-Window* lbl_8055EF7C;
+Window* gDefaultWindowCursor;
 s32 gPointerX;  // pointer x
 s32 gPointerY;  // pointer y
 Window* gActiveWindow;  // the active window
@@ -164,7 +164,7 @@ extern "C" {
 
 void DrawWindowCursor(void) {
     Window* w = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
-    if (w || lbl_8055EF7C) {
+    if (w || gDefaultWindowCursor) {
         UIXform m;
         f32 x;
         f32 y;
@@ -176,7 +176,7 @@ void DrawWindowCursor(void) {
         if (w) {
             DrawImageFrame(w, 0, x, y, 0.0f);
         } else {
-            DrawImageFrame(lbl_8055EF7C, 0, x, y, 0.0f);
+            DrawImageFrame(gDefaultWindowCursor, 0, x, y, 0.0f);
         }
     }
 }
@@ -314,7 +314,7 @@ void InitWidgetWindows(void) {
     for (i = 0; i < 16; i++) {
         gOpenWindows[i] = 0;
     }
-    lbl_8055EF7C = 0;
+    gDefaultWindowCursor = 0;
     gWindowDrawCallback = 0;
     gWindowUpdateCallback = 0;
 }

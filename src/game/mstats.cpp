@@ -74,9 +74,9 @@ int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void UiAnimeTick(int which, f32* out, f32 t);
 }
 
-static const int lbl_80563AA8[2] = {32, 32};
-static const int lbl_80563AB0[2] = {32, 20};
-static const int lbl_80563AB8[2] = {20, 20};
+static const int gTrackRecordsWidths[2] = {32, 32};
+static const int gEventRecordsWidths[2] = {32, 20};
+static const int gStatsTableWidths[2] = {20, 20};
 
 ModuleTag lbl_8055F348;
 static MenuItem lbl_80498E38;
@@ -108,7 +108,7 @@ extern "C" void ShowStatsMenu(void) {
     }
 }
 
-RecordsState::RecordsState(void) : tracks(40, 2, lbl_80563AA8), events(64, 2, lbl_80563AB0) {}
+RecordsState::RecordsState(void) : tracks(40, 2, gTrackRecordsWidths), events(64, 2, gEventRecordsWidths) {}
 
 RecordsState::~RecordsState(void) {}
 
@@ -243,7 +243,7 @@ void StatsTable::Refresh(void) {
     }
 }
 
-StatsTable::StatsTable(void) : UITable(7, 2, lbl_80563AB8) {}
+StatsTable::StatsTable(void) : UITable(7, 2, gStatsTableWidths) {}
 
 void StatsTable::Show(s32 event) {
     this->event = event;

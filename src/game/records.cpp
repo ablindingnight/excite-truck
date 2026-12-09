@@ -10,12 +10,12 @@ struct Records {
 
 ModuleTag lbl_8055E1E0;
 u8 lbl_8055E1E8;
-Records* lbl_8055E1EC;
+Records* gRecords;
 
 extern "C" {
 
 static inline s32 ScoreIsBest(u8* best, int level, int i) {
-    Records* r = lbl_8055E1EC;
+    Records* r = gRecords;
     if (best) {
         *best = 1;
     }

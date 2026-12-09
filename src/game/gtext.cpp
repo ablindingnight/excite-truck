@@ -200,7 +200,7 @@ static const u16 lbl_8055F040 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055F042 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055F044 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u32 lbl_8055F048 = ARGB(0x7F, 0, 0, 0);
-u32 lbl_8055F04C = ARGB(0xFF, 0, 0, 0);
+u32 gDefaultOutlineColor = ARGB(0xFF, 0, 0, 0);
 u32 gTextColor;          // the current text colour
 IngameText gIngameText;   // the in-game text font and count
 FixedArray<EscSeq, 48> gTextEscapeSequences;
@@ -656,7 +656,7 @@ void ReleaseGTextFont(GTextFont* f) {
 
 void SetOutlineColor(u32 mask) { gOutlineColor = mask; }
 
-void SetDefaultOutlineColor(void) { gOutlineColor = lbl_8055F04C; }
+void SetDefaultOutlineColor(void) { gOutlineColor = gDefaultOutlineColor; }
 
 static inline int EscWidth(const char* s, const int& i, f32& h, double& adv) {
     EscSeq* e;

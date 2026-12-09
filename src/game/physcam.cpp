@@ -52,9 +52,9 @@ const char* gCameraTypeNames[19] = {
     "HELI", "MAX", "R_FIXED", "S_PAN", "S_ZOOM", "S_CLOSEUP", "HOOD", "FLYCAM", "REPORT_ME",
 };
 
-// DUMP_DATA lbl_80346BA0 {s32,u8[4],f32[3],f32[3],f32,u8,u8,u8[2]}
-CamView lbl_80346BA0[8] = {
-#include "dumpdata/lbl_80346BA0.inc"
+// DUMP_DATA gCamCycleViews {s32,u8[4],f32[3],f32[3],f32,u8,u8,u8[2]}
+CamView gCamCycleViews[8] = {
+#include "dumpdata/gCamCycleViews.inc"
 };
 
 f32 gCamFocusDistance = -1.0f;  // focus distance override (< 0: use the target)
@@ -118,7 +118,7 @@ public:
 // A camera cycle: how many views it has and which one is current.
 struct CamCycle {
     u8 pad0[0x4];   // offset 0x0
-    s32 first;      // offset 0x4, index of the first view in lbl_80346BA0
+    s32 first;      // offset 0x4, index of the first view in gCamCycleViews
     s32 count;      // offset 0x8
     s32 cur;        // offset 0xC
     u8 pad10[0x4];  // offset 0x10
@@ -127,20 +127,20 @@ struct CamCycle {
 
 ModuleTag lbl_8055F538;
 static inline f32 PcSq(f32 v) { return v * v; }  /* Helper name unproven */
-f32 lbl_8055F540 = DegToRad(18.75f);
-f32 lbl_8055F544 = DegToRad(112.5f);
+f32 gTvCameraMinFov = DegToRad(18.75f);
+f32 gTvCameraMaxFov = DegToRad(112.5f);
 s32 gTvCameraCount;  // TV camera count
 s32 gLastTvCameraType;  // last TV camera type
 s32 gCamRegionSphereCount;  // region spheres loaded
 s32 gCamRegionCount;  // regions prepared
-u8 lbl_8055F558;
+u8 gCameraCycleRequested;
 static CamCycle gCamCycles[5];
 static TvCamera gTvCameras[200];
 static RegionSphere gCamRegionSpheres[32];
 static CamRegion gCamRegions[32];
 extern "C" const f32 lbl_8055F560;
-extern "C" u8 lbl_8055F564;
-extern "C" f32 lbl_8055F568;  // car heading
+extern "C" u8 gCamRegionsUseLongitude;
+extern "C" f32 gCamRegionLongitude;
 
 extern "C" int CameraModeToCycleIndex(int x);
 
@@ -165,7 +165,7 @@ void PrepareCameraRegions(LineFollower* line, u32 flags) {
     if (gCamRegionSphereCount) {
         RegionSphere* cam;
         u8 check = (flags >> 8) & 1;
-        lbl_8055F564 = check;
+        gCamRegionsUseLongitude = check;
         CamRegionPrint("Preparing regions (%d)", gCamRegionSphereCount);
         cam = gCamRegionSpheres;
         for (int i = 0; i < gCamRegionSphereCount; i++) {
@@ -309,9 +309,9 @@ int find_best_region(CarBody* car, int type) {
     int foundAlt = 0;
     int bestIdx = -1;
     int altIdx = -1;
-    if (lbl_8055F564) {
+    if (gCamRegionsUseLongitude) {
         IdealFollower* track = ((DeityCar*)car->src)->Ideal();
-        f32* heading = &lbl_8055F568;
+        f32* heading = &gCamRegionLongitude;
         if (fn_801B526C()) {
             ILPos pos = fn_80136414(track, car->f2678);
             *heading = pos.seg->dist + pos.seg->len * pos.t;
@@ -431,8 +431,8 @@ void ReloadCameraStats(void) {
 RVec3 GetTvCameraAngles(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
 
 f32 GetTvCameraFov(TvCamera* tv) {
-    f32 x = MIN(lbl_8055F544, DegToRad(tv->fov));
-    return MAX(x, lbl_8055F540);
+    f32 x = MIN(gTvCameraMaxFov, DegToRad(tv->fov));
+    return MAX(x, gTvCameraMinFov);
 }
 
 }  // extern "C"
@@ -544,9 +544,9 @@ void UpdateTvCamera(int mode, CamRec* r) {
             TvCamera* tv = &gTvCameras[r->tvCameraIndex];
             if (tv->moves) {
                 CamRegion* r = &gCamRegions[idx];
-                if (lbl_8055F564) {
+                if (gCamRegionsUseLongitude) {
                     f32 f = 0.0f;
-                    f32 h = lbl_8055F568;
+                    f32 h = gCamRegionLongitude;
                     f32 lo = r->longitudes[0];
                     f32 hi = r->longitudes[1];
                     if (lo >= hi) {
@@ -710,10 +710,10 @@ void UpdateTvCamera(int mode, CamRec* r) {
 }
 
 // Defined here, below the functions that own the warned* flags: retail's .sbss has those four static locals between
-// lbl_8055F558 and these three.
+// gCameraCycleRequested and these three.
 extern const f32 lbl_8055F560 = PcSq(0.01f);
-u8 lbl_8055F564;
-f32 lbl_8055F568;  // car heading
+u8 gCamRegionsUseLongitude;
+f32 gCamRegionLongitude;
 
 int GetCameraTypeIndex(const char* name) {
     for (int i = 0; i < 18; i++) {
@@ -1084,10 +1084,10 @@ int CamRegion::Weight(CarBody* car, f32* weight, int type) {
         return 0;
     }
     int ok = 1;
-    if (lbl_8055F564) {
+    if (gCamRegionsUseLongitude) {
         f32 wrap = ((DeityCar*)car->src)->Ideal()->line->len[0];
-        if (IsInWrappedRange(lbl_8055F568, longitudes[0], longitudes[1], wrap) ||
-            (dual && IsInWrappedRange(lbl_8055F568, longitudes[2], longitudes[3], wrap))) {
+        if (IsInWrappedRange(gCamRegionLongitude, longitudes[0], longitudes[1], wrap) ||
+            (dual && IsInWrappedRange(gCamRegionLongitude, longitudes[2], longitudes[3], wrap))) {
             *weight = 1.0f;
             return 1;
         }
@@ -1232,7 +1232,7 @@ void ResetTvCamera(void) {
 void fn_802733F0(void) {}
 
 void AdvanceCameraCycle(CamRec* r) {
-    if (!r->reset && lbl_8055F558) {
+    if (!r->reset && gCameraCycleRequested) {
         int t = CameraModeToCycleIndex(r->mode);
         if (t != 6) {
             CamCycle* c = &gCamCycles[t];
@@ -1244,7 +1244,7 @@ void AdvanceCameraCycle(CamRec* r) {
             }
         }
     }
-    lbl_8055F558 = 0;
+    gCameraCycleRequested = 0;
 }
 
 void fn_80273490(int mode, CamRec* p) { UpdateTvCamera(mode, p); }
@@ -1276,7 +1276,7 @@ u32 GetCameraModeFlags(int mode) {
         f |= 8;
     } else if (t != 6 && t != 0) {
         CamCycle* c = &gCamCycles[t];
-        CamView* v = &lbl_80346BA0[c->cur + c->first];
+        CamView* v = &gCamCycleViews[c->cur + c->first];
         if (!v->b24) {
             f |= 1;
         } else if (v->type == 2) {
@@ -1305,7 +1305,7 @@ u32 GetCameraModeFlags(int mode) {
 
 void fn_802735F4(int a, u8 b) {
     if (a == 0) {
-        lbl_8055F558 = b;
+        gCameraCycleRequested = b;
     }
 }
 
@@ -1321,7 +1321,7 @@ void fn_802704D4(int to, CamRec* cam);
 // Applies the current view of camera cycle `ci` to camera `p`.
 void camera_car(CamRec* r, int ci) {
     CamCycle* cyc = &gCamCycles[ci];
-    CamView* v = &lbl_80346BA0[cyc->first + cyc->cur];
+    CamView* v = &gCamCycleViews[cyc->first + cyc->cur];
     switch (v->type) {
     case 34: {
         r->pose = r->carFrame;
@@ -1347,9 +1347,9 @@ void camera_car(CamRec* r, int ci) {
         int t = CameraModeToCycleIndex(r->prevMode);
         if (!(t == 6 || t == 0 || t == ci)) {
             CamCycle* o = &gCamCycles[t];
-            CopyCameraData(v->type, lbl_80346BA0[o->first + o->cur].type, r);
+            CopyCameraData(v->type, gCamCycleViews[o->first + o->cur].type, r);
         } else {
-            CopyCameraData(v->type, lbl_80346BA0[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, r);
+            CopyCameraData(v->type, gCamCycleViews[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, r);
         }
         break;
     }

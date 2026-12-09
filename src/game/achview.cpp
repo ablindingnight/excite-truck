@@ -112,7 +112,7 @@ struct TrophySizes {
     f32 s[5];
 };
 
-extern const TrophySizes lbl_802FA628 = {0.75f, 0.8f, 0.85f, 0.95f, 1.0f};
+extern const TrophySizes gTrophySizes = {0.75f, 0.8f, 0.85f, 0.95f, 1.0f};
 extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 
 // Item type 0x13 draws one of these. The all-pure interface's vtable (0x28 zero bytes) and IMenuState's (0x60) are what
@@ -158,7 +158,7 @@ extern "C" void StartSpecialUiAnime(const char* name);
 extern "C" void StopSpecialUiAnime(const char* name);
 extern "C" f32 GetUIFrameTime(void);
 extern "C" void SetWidgetWindowResult(int);
-extern u8 lbl_8055F67C;     // demo: show every category one step ahead
+extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
 extern f32 gTrophyViewDir[3];  // smoothed view direction
 
@@ -291,7 +291,7 @@ public:
         tallyRate = rate;
         tally = 0.0f;
         AchievementsQuery(&q);
-        if (lbl_8055F67C) {
+        if (gAchievementDemo) {
             q.best = q.value + 50;
         }
         int bestLevel = AchievementsGetLevel(q.category, q.best);
@@ -897,7 +897,7 @@ inline void AchievementTrophyModel::Place(void) {
     SetScaleMtx33(&scale, F32(cam, 0x38), F32(cam, 0x38), F32(cam, 0x38));
     Mat3Mul((Mat3*)xform, (Mat3*)xform, &scale);
     GetModelBox(handle, bounds);
-    TrophySizes sizes = lbl_802FA628;
+    TrophySizes sizes = gTrophySizes;
     int level = levelNum;
     if (level <= 0) {
         DebugPrint("AchievementTrophyModel: bad level value %d", level);

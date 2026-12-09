@@ -80,11 +80,11 @@ u8 gRumbleAllowed;   // motor allowed
 u8 gRumbleLastPause = 0;  // last pause state
 s32 gWpadAllocCount;  // allocations
 s32 gLastJoyPollTime;  // last poll
-s32 lbl_80560014;  // polls
+s32 gRemotePollCount;
 Remote gRemoteControllers[4];
 void* gWpadAllocs[4];
 WPADConnectCallback gOldWpadConnectCallbacks[4];
-s32 lbl_80507278[4];
+s32 gRemoteDeviceTypes[4];
 
 
 extern "C" {
@@ -303,14 +303,14 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
     r->status.acc[2] = 0.01f * -k->accX;
 }
 
-s8 lbl_8055D230[8] = {6, 6, 6, 6};
+s8 gLastRemoteErrors[8] = {6, 6, 6, 6};
 void UpdateRemoteControllerStatus(void) {
     s32 now = GetMilliseconds();
     if (gLastJoyPollTime < now && now - gLastJoyPollTime < 15) {
         return;
     }
     gLastJoyPollTime = now;
-    lbl_80560014++;
+    gRemotePollCount++;
     u32 paused = IsHomeButtonActive();
     if (paused != gRumbleLastPause) {
         gRumbleLastPause = paused;
@@ -329,8 +329,8 @@ void UpdateRemoteControllerStatus(void) {
     int chan;
     for (chan = 0; chan < 4; chan++) {
         r = &gRemoteControllers[chan];
-        type = &lbl_80507278[chan];
-        last = &lbl_8055D230[chan];
+        type = &gRemoteDeviceTypes[chan];
+        last = &gLastRemoteErrors[chan];
         memset(r->kpad, 0, sizeof(r->kpad));
         int busy = 0;
         q = gRemoteControllers;

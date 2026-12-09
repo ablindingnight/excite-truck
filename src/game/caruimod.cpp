@@ -651,10 +651,10 @@ f32 gCarUIFrameTime;  // frame time
 f32 gCarUITotalTime;  // total time
 s32 gResourceLoaderCount;  // loader count
 s32 gCarUIViewCount;  // view count
-u8 lbl_8055F344;
-u8 lbl_8055F345;
-u8 lbl_8055F346;
-u8 lbl_8055F347;
+u8 gCarUIClearWarned;
+u8 gCarUIBackgroundWarned;
+u8 gCarUIEnvMapWarned;
+u8 gCarUIBackbufferWarned;
 ResourceLoader* gResourceLoaders[4];
 Vec gCarUICameraTarget;  // camera target
 CarUIScreen* gCarUIScreens[4];
@@ -1274,20 +1274,20 @@ void CarUIScreen::SetupCamera(void) {
         t = p.frame.pos;
     }
     UpdateEnvMaps(&cam, &t, 0);
-    if (!lbl_8055F344) {
-        lbl_8055F344 = 1;
+    if (!gCarUIClearWarned) {
+        gCarUIClearWarned = 1;
         DebugPrint("%s", "GC: CarUIModel is clearing screen");
     }
-    if (!lbl_8055F345) {
-        lbl_8055F345 = 1;
+    if (!gCarUIBackgroundWarned) {
+        gCarUIBackgroundWarned = 1;
         DebugPrint("%s", "GC: because this screen has no background right now");
     }
-    if (!lbl_8055F346) {
-        lbl_8055F346 = 1;
+    if (!gCarUIEnvMapWarned) {
+        gCarUIEnvMapWarned = 1;
         DebugPrint("%s", "GC: and the GC envmap stomps the backbuffer");
     }
-    if (!lbl_8055F347) {
-        lbl_8055F347 = 1;
+    if (!gCarUIBackbufferWarned) {
+        gCarUIBackbufferWarned = 1;
         DebugPrint("%s", "GC: so no one is actually clearing the backbuffer besides me");
     }
     SetRenderClearColor(0);
