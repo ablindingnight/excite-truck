@@ -533,7 +533,6 @@ extern "C" void FreeMappedLayouts(const void *arg0) {
 // Widget factory: builds the widget(s) for one parsed UI descriptor and adds them to the window.
 // Constructors live in widgets.cpp (plain functions returning the object); styles are looked up by name and kind
 // in the window's style table (FindMenuItemByName). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
-struct WidgetFragment;
 struct UIDesc {
     u32 type;           // 0x00 widget kind (switch below)
     int flags;          // 0x04
@@ -583,7 +582,7 @@ extern "C" void* GetUIArrowImage(int, int);
 extern "C" void DebugPrint(const char *, ...);
 extern "C" int fn_80129BC4(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
-extern "C" void fn_802168EC(void*, WidgetFragment*, int);
+extern "C" void fn_802168EC(void*, UIWidget*, int);
 extern "C" void fn_80215298(s32 *, s32 *, s32 *, s32 *, s32, s32, s32);
 // Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
 
@@ -708,26 +707,26 @@ static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
 extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     UIStyle* value = 0;
     int count = 0;
-    WidgetFragment* widgets[4] = {0, 0, 0, 0};
-    WidgetFragment* p;
+    UIWidget* widgets[4] = {0, 0, 0, 0};
+    UIWidget* p;
     lbl_8055EF38 = (void*)d->group;
     switch (d->type) {
     case 5: {
         UIStyle* text = FindStyle(styles, d->style, 3);
         if (text) {
             value = FindStyle(styles, d->style, 2);
-            p = (WidgetFragment*)new ("StaticText") StaticText(d->x, d->y, (const char*)text->value, d->flags, (int*)(value ? value->value : 0), 0);
+            p = new ("StaticText") StaticText(d->x, d->y, (const char*)text->value, d->flags, (int*)(value ? value->value : 0), 0);
             widgets[count++] = p;
             break;
         }
         UIStyle* multi = FindStyle(styles, d->style, 7);
         if (multi) {
-            p = (WidgetFragment*)new ("Multi") Multi(d->x, d->y, (int*)multi->value, (const char*)multi->arg1, d->flags, 0, 0, 0);
+            p = new ("Multi") Multi(d->x, d->y, (int*)multi->value, (const char*)multi->arg1, d->flags, 0, 0, 0);
             widgets[count++] = p;
             break;
         }
         value = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)new ("StaticText") StaticText(d->x, d->y, d->name, d->flags, (int*)(value ? value->value : 0), 0);
+        p = new ("StaticText") StaticText(d->x, d->y, d->name, d->flags, (int*)(value ? value->value : 0), 0);
         widgets[count++] = p;
         break;
     }
@@ -740,7 +739,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
                 if (text) {
                     int first = fn_80212214(d->field9c);
                     int second = fn_80212214(d->fielda0);
-                    p = (WidgetFragment*)new ("CustomMulti") CustomMulti(d->x, d->y, (int*)text->value, (const char*)text->arg1, d->style, d->flags, first, second);
+                    p = new ("CustomMulti") CustomMulti(d->x, d->y, (int*)text->value, (const char*)text->arg1, d->style, d->flags, first, second);
                     widgets[count++] = p;
                     break;
                 }
@@ -750,18 +749,18 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
             text = 0;
         }
         if (!text || !text->value || !strstr((const char*)text->value, ".gtx")) {
-            p = (WidgetFragment*)new ("CustomText") CustomText((RotatingChoiceDescriptorNew*)d, (text && text->value) ? (const char*)text->value : d->name, (int*)(value ? value->value : 0));
+            p = new ("CustomText") CustomText((RotatingChoiceDescriptorNew*)d, (text && text->value) ? (const char*)text->value : d->name, (int*)(value ? value->value : 0));
             widgets[count++] = p;
             break;
         }
         UIImage* image = new ("gTextImage") ResourcePrefix(d->style, (const char*)text->value);
-        p = (WidgetFragment*)new ("gText") gText(d->x, d->y, d->kind, image, 0);
+        p = new ("gText") gText(d->x, d->y, d->kind, image, 0);
         widgets[count++] = p;
         break;
     }
     case 31: {
         UIStyle* column = FindStyle(styles, d->name, 0xd);
-        p = (WidgetFragment*)new ("Column") Column((FormattedChoiceDescriptor*)d, (UITable*)(column ? column->value : (void*)gGenericUITable), (int)(column ? column->arg1 : 0));
+        p = new ("Column") Column((FormattedChoiceDescriptor*)d, (UITable*)(column ? column->value : (void*)gGenericUITable), (int)(column ? column->arg1 : 0));
         widgets[count++] = p;
         break;
     }
@@ -773,11 +772,11 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         void* handler = button ? button->value : (void*)fn_80212338;
         UIImage* ref = new ("StyleImage") UIImageRef(label, d->flags);
         if (d->field9c == 1 || !fn_80129BC4()) {
-            p = (WidgetFragment*)new ("IButton") IButton(image, d->x, d->y, d->dx, d->dy, ref, (int (*)(void*))handler, 0, d->field9c != 0);
+            p = new ("IButton") IButton(image, d->x, d->y, d->dx, d->dy, ref, (int (*)(void*))handler, 0, d->field9c != 0);
             widgets[count++] = p;
             break;
         }
-        p = (WidgetFragment*)new ("MenuBtn") MenuBtn(image, d->x, d->y, d->dx, d->dy, ref, (int (*)(void*))handler);
+        p = new ("MenuBtn") MenuBtn(image, d->x, d->y, d->dx, d->dy, ref, (int (*)(void*))handler);
         widgets[count++] = p;
         break;
     }
@@ -789,7 +788,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         if (button) handler = button->value;
         else handler = (void*)fn_80212338;
         void* watched = value ? value->value : 0;
-        p = (WidgetFragment*)new ("FadeButton") FadeButton(image, (WidgetDesc*)d, (int (*)(void*))handler, (int*)watched);
+        p = new ("FadeButton") FadeButton(image, (WidgetDesc*)d, (int (*)(void*))handler, (int*)watched);
         widgets[count++] = p;
         break;
     }
@@ -797,7 +796,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         DebugPrint("BButtons aren't supported anymore.  If you want one, talk to Chris");
         break;
     case 34:
-        p = (WidgetFragment*)new ("BackWidget") BackWidget(d->name, 1, 1, 1, d->kind);
+        p = new ("BackWidget") BackWidget(d->name, 1, 1, 1, d->kind);
         widgets[count++] = p;
         break;
     case 17:
@@ -809,30 +808,30 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         const char* path = text ? (const char*)text->value : d->name;
         void* watched = useStyle ? (void*)d->style : (value ? value->value : 0);
         if (strstr(path, ".img")) {
-            p = (WidgetFragment*)new ("imgstamproll") gText(d->x, d->y, d->kind, new ("imgimg") AnimationPrefix(path, d->dx, d->dy), watched);
+            p = new ("imgstamproll") gText(d->x, d->y, d->kind, new ("imgimg") AnimationPrefix(path, d->dx, d->dy), watched);
             widgets[count++] = p;
             break;
         }
-        p = (WidgetFragment*)new ("ArtWidget") ArtWidget((WidgetDesc*)d, path, (int)watched);
+        p = new ("ArtWidget") ArtWidget((WidgetDesc*)d, path, (int)watched);
         widgets[count++] = p;
         break;
     }
     case 13: {
         UIStyle* flag = FindStyle(styles, d->style, 1);
-        p = (WidgetFragment*)new ("CheckBox") CheckBox(d->x, d->y, d->name, (unsigned char*)(flag ? flag->value : &lbl_8055EF48), d->flags);
+        p = new ("CheckBox") CheckBox(d->x, d->y, d->name, (unsigned char*)(flag ? flag->value : &lbl_8055EF48), d->flags);
         widgets[count++] = p;
         break;
     }
     case 14: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)new ("RadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
+        p = new ("RadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
                                             new ("rimg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 15: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)new ("BRadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
+        p = new ("BRadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
                                                              make_image(d->name, 2, -1, -1));
         widgets[count++] = p;
         break;
@@ -858,13 +857,13 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
                 high = (void*)5;
             }
         }
-        p = (WidgetFragment*)new ("IntArrowBtn") IntArrowBtn(d->x, d->y + 1, (int*)value, (int)low, (int)high, -1, GetUIArrowImage(0, 1));
+        p = new ("IntArrowBtn") IntArrowBtn(d->x, d->y + 1, (int*)value, (int)low, (int)high, -1, GetUIArrowImage(0, 1));
         widgets[count++] = p;
         if (d->dx - 37 > 10) {
-            p = (WidgetFragment*)new ("IntSlider") IntSlider(d->x + 21, d->y, d->dx - 37, d->dy, (int*)value, (int)low, (int)high);
+            p = new ("IntSlider") IntSlider(d->x + 21, d->y, d->dx - 37, d->dy, (int*)value, (int)low, (int)high);
             widgets[count++] = p;
         }
-        p = (WidgetFragment*)new ("IntArrowBtn") IntArrowBtn(d->x + d->dx - 14, d->y + 1, (int*)value, (int)low, (int)high, 1, GetUIArrowImage(1, 1));
+        p = new ("IntArrowBtn") IntArrowBtn(d->x + d->dx - 14, d->y + 1, (int*)value, (int)low, (int)high, 1, GetUIArrowImage(1, 1));
         widgets[count++] = p;
         break;
     }
@@ -883,27 +882,27 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
             break;
         }
         if (d->dx - 37 > 10) {
-            p = (WidgetFragment*)new ("Slider") Slider(d->x + 21, d->y, d->dx - 37, d->dy,
+            p = new ("Slider") Slider(d->x + 21, d->y, d->dx - 37, d->dy,
                                    (float*)(range ? range->value : &lbl_8055EF50), low, d->field9c, high);
             widgets[count++] = p;
         }
-        p = (WidgetFragment*)new ("ArrowBtn") ArrowBtn(d->x, d->y + 1, range ? range->value : &lbl_8055EF50,
+        p = new ("ArrowBtn") ArrowBtn(d->x, d->y + 1, range ? range->value : &lbl_8055EF50,
                                                        abs((int)d->field9c), -1, GetUIArrowImage(0, 1), low, high);
         widgets[count++] = p;
-        p = (WidgetFragment*)new ("ArrowBtn") ArrowBtn(d->x + d->dx - 14, d->y + 1, range ? range->value : &lbl_8055EF50,
+        p = new ("ArrowBtn") ArrowBtn(d->x + d->dx - 14, d->y + 1, range ? range->value : &lbl_8055EF50,
                                                        abs((int)d->field9c), 1, GetUIArrowImage(1, 1), low, high);
         widgets[count++] = p;
         break;
     }
     case 6: {
         value = FindStyle(styles, d->style, 9);
-        p = (WidgetFragment*)new ("Numeric") Numeric(d->x, d->y, (float*)(value ? value->value : &lbl_8055EF50), 100.0f, d->name, 0.0f, d->flags);
+        p = new ("Numeric") Numeric(d->x, d->y, (float*)(value ? value->value : &lbl_8055EF50), 100.0f, d->name, 0.0f, d->flags);
         widgets[count++] = p;
         break;
     }
     case 7: {
         value = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)new ("IntNumeric") IntNumeric(d->x, d->y, (int*)(value ? value->value : &lbl_8055EF4C), 1.0f, d->name, 0.0f, d->flags);
+        p = new ("IntNumeric") IntNumeric(d->x, d->y, (int*)(value ? value->value : &lbl_8055EF4C), 1.0f, d->name, 0.0f, d->flags);
         widgets[count++] = p;
         break;
     }
@@ -915,25 +914,25 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         case 0:
         default:
             fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
-            p = (WidgetFragment*)new ("SpinCtl") SpinCtl(x, d->y, (FullFormatDispatch*)target, 15, left, right, line);
+            p = new ("SpinCtl") SpinCtl(x, d->y, (FullFormatDispatch*)target, 15, left, right, line);
             widgets[count++] = p;
             break;
         case 1:
             fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
-            p = (WidgetFragment*)new ("SpinCtl") SpinCtl(x, d->y, (FullFormatDispatch*)target, 20, left, right, line);
+            p = new ("SpinCtl") SpinCtl(x, d->y, (FullFormatDispatch*)target, 20, left, right, line);
             widgets[count++] = p;
             break;
         case 4:
-            p = (WidgetFragment*)new ("SpinSldr") SpinSldr(d->x + 15, d->y, d->dx - 30, d->dy, (ObservedValueProvider*)target);
+            p = new ("SpinSldr") SpinSldr(d->x + 15, d->y, d->dx - 30, d->dy, (ObservedValueProvider*)target);
             widgets[count++] = p;
-            p = (WidgetFragment*)new ("SpinArrow") SpinArrow(d->x + 1, d->y + 2, GetUIArrowImage(0, 2), -1, (FormatTarget*)target);
+            p = new ("SpinArrow") SpinArrow(d->x + 1, d->y + 2, GetUIArrowImage(0, 2), -1, (FormatTarget*)target);
             widgets[count++] = p;
-            p = (WidgetFragment*)new ("SpinArrow") SpinArrow(d->x + d->dx - 15, d->y + 2, GetUIArrowImage(1, 2), 1, (FormatTarget*)target);
+            p = new ("SpinArrow") SpinArrow(d->x + d->dx - 15, d->y + 2, GetUIArrowImage(1, 2), 1, (FormatTarget*)target);
             widgets[count++] = p;
             break;
         case 5:
             fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
-            p = (WidgetFragment*)new ("SpinText") SpinText(x, d->y, (FullFormatDispatch*)target, 15, left, right, line, d->name, d->field9c);
+            p = new ("SpinText") SpinText(x, d->y, (FullFormatDispatch*)target, 15, left, right, line, d->name, d->field9c);
             widgets[count++] = p;
             break;
         }
@@ -943,7 +942,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         UIStyle* list = FindStyle(styles, d->style, 0x10);
         s32 left, x, right, line;
         fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
-        p = (WidgetFragment*)new ("MutableMulti") MutableMulti(d->x, d->y, d->dx, d->dy, d->flags,
+        p = new ("MutableMulti") MutableMulti(d->x, d->y, d->dx, d->dy, d->flags,
                                (ChoiceProviderDispatch*)(list ? list->arg1 : (void*)&sDefaultMulti));
         widgets[count++] = p;
         break;
@@ -963,24 +962,24 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
             }
             s32 left, x, right, line;
             fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
-            p = (WidgetFragment*)new ("Multi") Multi(x, d->y, (int*)value, (const char*)list, d->flags, left, right, line);
+            p = new ("Multi") Multi(x, d->y, (int*)value, (const char*)list, d->flags, left, right, line);
             widgets[count++] = p;
             break;
         }
-        p = (WidgetFragment*)new ("Multi") Multi(d->x, d->y, (int*)value, (const char*)list, d->flags, 0, 0, 0);
+        p = new ("Multi") Multi(d->x, d->y, (int*)value, (const char*)list, d->flags, 0, 0, 0);
         widgets[count++] = p;
         break;
     }
     case 16: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)new ("TabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
+        p = new ("TabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
                                             new ("timg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 27: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)new ("BTabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
+        p = new ("BTabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
                                                          make_image(d->name, 1, -1, -1));
         widgets[count++] = p;
         break;
@@ -993,18 +992,18 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
             buffer = input->value;
             capacity = input->arg1;
         }
-        p = (WidgetFragment*)new ("Input") Input(d->x, d->y, d->dx, 10, (char*)buffer, (int)capacity, 1, d->flags, 0);
+        p = new ("Input") Input(d->x, d->y, d->dx, 10, (char*)buffer, (int)capacity, 1, d->flags, 0);
         widgets[count++] = p;
         break;
     }
     case 26: {
         UIStyle* custom = FindStyle(styles, d->style, 5);
         if (custom) {
-            widgets[count++] = (WidgetFragment*)new ("Custom")
+            widgets[count++] = new ("Custom")
                 UICustom(d->x, d->y, d->dx, d->dy, d->kind, (UICustomHandler*)custom->value);
         } else {
             lbl_8055EF58 = (lbl_8055EF58 + 1) & 0xF;
-            widgets[count++] = (WidgetFragment*)new ("Custom")
+            widgets[count++] = new ("Custom")
                 UICustom(d->x, d->y, d->dx, d->dy, d->kind,
                          &lbl_80490710[lbl_8055EF58]);
         }
@@ -1012,7 +1011,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     }
     case 35: {
         UIStyle* list = FindStyle(styles, d->style, 0xa);
-        p = (WidgetFragment*)new ("CircleList") CircleList((WidgetDesc*)d, list ? (StringList*)list->value : gGenericList);
+        p = new ("CircleList") CircleList((WidgetDesc*)d, list ? (StringList*)list->value : gGenericList);
         widgets[count++] = p;
         break;
     }
@@ -1020,7 +1019,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         UIStyle* selected = FindStyle(styles, d->style, 2);
         UIStyle* list = FindStyle(styles, d->style, 0xa);
         UIStyle* view = FindStyle(styles, d->style, 0xb);
-        p = (WidgetFragment*)new ("ListBox") ListBox(d->x, d->y, d->dx, d->dy, list ? (StringList*)list->value : gGenericList,
+        p = new ("ListBox") ListBox(d->x, d->y, d->dx, d->dy, list ? (StringList*)list->value : gGenericList,
                                (int*)(selected ? selected->value : &lbl_8055EF4C),
                                (ObservedListViewport*)(view ? view->value : (void*)&sDefaultView));
         widgets[count++] = p;
@@ -1028,29 +1027,29 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     }
     case 20: {
         UIStyle* view = FindStyle(styles, d->style, 0xb);
-        p = (WidgetFragment*)new ("VScrollBar") ScrollBar(d->x - 3, d->y + 21, d->dx, d->dy - 40,
+        p = new ("VScrollBar") ScrollBar(d->x - 3, d->y + 21, d->dx, d->dy - 40,
                                view ? view->value : (void*)&sDefaultView, 0);
         widgets[count++] = p;
-        p = (WidgetFragment*)new ("ScrollBtn") ScrollBtn(d->x, d->y, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), -1, GetUIArrowImage(2, 0));
+        p = new ("ScrollBtn") ScrollBtn(d->x, d->y, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), -1, GetUIArrowImage(2, 0));
         widgets[count++] = p;
-        p = (WidgetFragment*)new ("ScrollBtn") ScrollBtn(d->x, d->y + d->dy - 18, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), 1, GetUIArrowImage(3, 0));
+        p = new ("ScrollBtn") ScrollBtn(d->x, d->y + d->dy - 18, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), 1, GetUIArrowImage(3, 0));
         widgets[count++] = p;
         break;
     }
     case 21: {
         UIStyle* view = FindStyle(styles, d->style, 0xb);
-        p = (WidgetFragment*)new ("HScrollBar") ScrollBar(d->x + 21, d->y, d->dx - 40, d->dy,
+        p = new ("HScrollBar") ScrollBar(d->x + 21, d->y, d->dx - 40, d->dy,
                                view ? view->value : (void*)&sDefaultView, 1);
         widgets[count++] = p;
-        p = (WidgetFragment*)new ("ScrollBtn") ScrollBtn(d->x, d->y + 3, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), -1, GetUIArrowImage(0, 0));
+        p = new ("ScrollBtn") ScrollBtn(d->x, d->y + 3, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), -1, GetUIArrowImage(0, 0));
         widgets[count++] = p;
-        p = (WidgetFragment*)new ("ScrollBtn") ScrollBtn(d->x + d->dx - 18, d->y + 3, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), 1, GetUIArrowImage(1, 0));
+        p = new ("ScrollBtn") ScrollBtn(d->x + d->dx - 18, d->y + 3, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), 1, GetUIArrowImage(1, 0));
         widgets[count++] = p;
         break;
     }
     case 12: {
         UIStyle* control = FindStyle(styles, d->style, 4);
-        p = (WidgetFragment*)new ("CDetect") CDetect(d->x, d->y, (int)(control ? (const char*)control->arg1 : "Unmapped control"),
+        p = new ("CDetect") CDetect(d->x, d->y, (int)(control ? (const char*)control->arg1 : "Unmapped control"),
                                (Binding*)(control ? control->value : (void*)&sDefaultControl), 6);
         widgets[count++] = p;
         break;
@@ -1058,7 +1057,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     case 36: {
         UIStyle* selected = FindStyle(styles, d->style, 2);
         UIStyle* list = FindStyle(styles, d->style, 0xa);
-        p = (WidgetFragment*)new ("BottomBar") BottomBar(d->x, d->y, list ? (StringList*)list->value : gGenericMenuList,
+        p = new ("BottomBar") BottomBar(d->x, d->y, list ? (StringList*)list->value : gGenericMenuList,
                                (int*)(selected ? selected->value : &lbl_8055EF4C));
         widgets[count++] = p;
         break;
@@ -1066,24 +1065,24 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     case 37: {
         UIStyle* selected = FindStyle(styles, d->style, 2);
         UIStyle* list = FindStyle(styles, d->style, 0xa);
-        p = (WidgetFragment*)new ("BarTab") BarTab(d->x, d->y, list ? (StringList*)list->value : gGenericMenuList,
+        p = new ("BarTab") BarTab(d->x, d->y, list ? (StringList*)list->value : gGenericMenuList,
                                (int*)(selected ? selected->value : &lbl_8055EF54));
         widgets[count++] = p;
         break;
     }
     case 38: {
         UIStyle* menu = FindStyle(styles, d->style, 0xe);
-        p = (WidgetFragment*)new ("MenuImage") MenuImage((WidgetDesc*)d, menu ? menu->value : (void*)gGenericButtonList);
+        p = new ("MenuImage") MenuImage((WidgetDesc*)d, menu ? menu->value : (void*)gGenericButtonList);
         widgets[count++] = p;
         break;
     }
     case 39: {
         UIStyle* movie = FindStyle(styles, d->style, 3);
         if (movie) {
-            p = (WidgetFragment*)new ("MovieWidget") MovieWidget((WidgetDesc*)d, (const char*)movie->value);
+            p = new ("MovieWidget") MovieWidget((WidgetDesc*)d, (const char*)movie->value);
             widgets[count++] = p;
         } else {
-            p = (WidgetFragment*)new ("MovieWidget") MovieWidget((WidgetDesc*)d, (const char*)0);
+            p = new ("MovieWidget") MovieWidget((WidgetDesc*)d, (const char*)0);
             widgets[count++] = p;
         }
         break;
@@ -1092,58 +1091,58 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         UIStyle* model = FindStyle(styles, d->style, 0x13);
         UIStyle* name = FindStyle(styles, d->style, 3);
         if (model) {
-            p = (WidgetFragment*)new ("ModelWidget") ModelWidget((WidgetDesc*)d, (MenuCustomView*)model->value, (const char*)(name ? name->value : 0));
+            p = new ("ModelWidget") ModelWidget((WidgetDesc*)d, (MenuCustomView*)model->value, (const char*)(name ? name->value : 0));
             widgets[count++] = p;
         } else {
-            p = (WidgetFragment*)new ("ModelWidget") ModelWidget((WidgetDesc*)d, (const char*)(name ? name->value : 0));
+            p = new ("ModelWidget") ModelWidget((WidgetDesc*)d, (const char*)(name ? name->value : 0));
             widgets[count++] = p;
         }
         break;
     }
     case 41:
-        p = (WidgetFragment*)new ("DynamicLoadBackground") DynamicLoadBackground((WidgetDesc*)d);
+        p = new ("DynamicLoadBackground") DynamicLoadBackground((WidgetDesc*)d);
         widgets[count++] = p;
         break;
     case 43: {
         UIStyle* text = FindStyle(styles, d->style, 3);
-        p = (WidgetFragment*)new ("TextBox") TextBox((int)(text ? text->value : 0), (WidgetDesc*)d);
+        p = new ("TextBox") TextBox((int)(text ? text->value : 0), (WidgetDesc*)d);
         widgets[count++] = p;
         break;
     }
     case 44: {
         UIStyle* menu = FindStyle(styles, d->style, 0xe);
-        p = (WidgetFragment*)new ("ButtonList") ButtonList((RollingListData*)(menu ? menu->value : (void*)gGenericButtonList), (WidgetDesc*)d);
+        p = new ("ButtonList") ButtonList((RollingListData*)(menu ? menu->value : (void*)gGenericButtonList), (WidgetDesc*)d);
         widgets[count++] = p;
         break;
     }
     case 45:
-        p = (WidgetFragment*)new ("RotImage") RotImage((WidgetDesc*)d);
+        p = new ("RotImage") RotImage((WidgetDesc*)d);
         widgets[count++] = p;
         break;
     case 46:
-        p = (WidgetFragment*)new ("ControlButton") ControlButton((WidgetDesc*)d);
+        p = new ("ControlButton") ControlButton((WidgetDesc*)d);
         widgets[count++] = p;
         break;
     case 47:
-        p = (WidgetFragment*)new ("ColorBackground") ColorBackground((WidgetDesc*)d);
+        p = new ("ColorBackground") ColorBackground((WidgetDesc*)d);
         widgets[count++] = p;
         break;
     case 48: {
         UIStyle* tabs = FindStyle(styles, d->style, 0xf);
         UIStyle* text = FindStyle(styles, d->style, 3);
         void* first = tabs ? tabs->value : (void*)gGenericTabList;
-        p = (WidgetFragment*)new ("TopTabDisplay") TopTabDisplay(first, (WidgetDesc*)d, text ? text->value : 0);
+        p = new ("TopTabDisplay") TopTabDisplay(first, (WidgetDesc*)d, text ? text->value : 0);
         widgets[count++] = p;
         break;
     }
     case 51:
-        p = (WidgetFragment*)new ("TabBox") TabBox((WidgetDesc*)d);
+        p = new ("TabBox") TabBox((WidgetDesc*)d);
         widgets[count++] = p;
         break;
     case 50: {
         UIStyle* range = FindStyle(styles, d->style, 9);
         UIStyle* steps = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)new ("SimpleSlider") SimpleSlider((WidgetDesc*)d, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
+        p = new ("SimpleSlider") SimpleSlider((WidgetDesc*)d, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
                                range ? IntBitsToFloat((s32)range->arg1) : 0.0f,
                                range ? IntBitsToFloat((s32)range->arg2) : 1.0f);
         widgets[count++] = p;
@@ -1151,14 +1150,14 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     }
     case 52: {
         UIStyle* movie = FindStyle(styles, d->style, 0x11);
-        p = (WidgetFragment*)new ("UISW2Movie") UISW2Movie((WidgetDesc*)d, (SwfAnim*)(movie ? movie->value : 0));
+        p = new ("UISW2Movie") UISW2Movie((WidgetDesc*)d, (SwfAnim*)(movie ? movie->value : 0));
         widgets[count++] = p;
         break;
     }
     case 53: {
         UIStyle* texture = FindStyle(styles, d->style, 0x12);
         UIStyle* frame = FindStyle(styles, d->style, 2);
-        p = (WidgetFragment*)new ("DynoTexWidget") DynoTexWidget((WidgetDesc*)d, (DynoTex*)(texture ? texture->value : 0), (int*)(frame ? frame->value : 0));
+        p = new ("DynoTexWidget") DynoTexWidget((WidgetDesc*)d, (DynoTex*)(texture ? texture->value : 0), (int*)(frame ? frame->value : 0));
         widgets[count++] = p;
         break;
     }
@@ -1273,7 +1272,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
             if (s->name && !strcmp(s->name, "__first")) {
                 lbl_8055EF38 = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
-                fn_802168EC(win, (WidgetFragment*)custom, -1);
+                fn_802168EC(win, custom, -1);
                 lbl_8055EF38 = (void*)-1;
             }
             break;
@@ -1294,7 +1293,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         case 6: {
             lbl_8055EF38 = 0;
             UIHotKey* key = new ("HotKey") UIHotKey(s->arg1, (u16)(u32)s->arg2, s->value);
-            fn_802168EC(win, (WidgetFragment*)key, -1);
+            fn_802168EC(win, key, -1);
             lbl_8055EF38 = (void*)-1;
             break;
         }
@@ -1322,7 +1321,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
             if (!s->name) {
                 lbl_8055EF38 = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
-                fn_802168EC(win, (WidgetFragment*)custom, -1);
+                fn_802168EC(win, custom, -1);
                 lbl_8055EF38 = (void*)-1;
             }
             break;
