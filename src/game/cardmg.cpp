@@ -3,6 +3,7 @@
 // raw field offsets; the large routines and the initialiser are still stubs. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/tscale.h"
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/carlayout.h"
@@ -260,11 +261,6 @@ extern "C" {
 
 static inline f32 ClampF(f32 v, f32 lo, f32 hi) { return MaxF(MinF(hi, v), lo); }
 
-static inline void Scale(EVec* out, const EVec* v, f32 k) {
-    out->x = v->x * k;
-    out->y = v->y * k;
-    out->z = v->z * k;
-}
 
 // Turns m by the euler angles e (applied first).
 static inline void TurnEuler(DMat3* m, const EVec* e) {
@@ -283,7 +279,7 @@ void UpdateHingedParts(CarBody* p) {
         if (s->on && s->state == 2) {
             DFrame f = *s->on;
             EVec ang;
-            Scale(&ang, &d->axis, s->angle);
+            TScale(&ang, &d->axis, s->angle);
             TurnEuler(&f.rot, &ang);
             EVec hinge;
             MulVec(&hinge, &d->pivot, &f.rot);
@@ -309,7 +305,7 @@ void UpdateHingedParts(CarBody* p) {
             arm.y = h.y - at.y;
             arm.z = h.z - at.z;
             v2.y += 0.5f * 9.81f;
-            Scale(&v2, &v2, 0.4f);
+            TScale(&v2, &v2, 0.4f);
             if (RandomInt(4, 4) < 3) {
                 TAddS(&v2, &v2, &v1, 0.3f);
             }
@@ -345,7 +341,7 @@ void UpdateHingedParts(CarBody* p) {
             m.pos.y += hub->y;
             m.pos.z += hub->z;
             EVec e;
-            Scale(&e, &d->axis, s->angle);
+            TScale(&e, &d->axis, s->angle);
             EVec er;
             MulVec(&er, &e, &s->on->rot);
             m.SetEuler(er.y, er.x, er.z);
@@ -369,7 +365,7 @@ void UpdateHingedParts(CarBody* p) {
             m.pos.y += hub->y;
             m.pos.z += hub->z;
             EVec e;
-            Scale(&e, &d->axis, s->angle);
+            TScale(&e, &d->axis, s->angle);
             EVec er;
             MulVec(&er, &e, &s->on->rot);
             m.SetEuler(er.y, er.x, er.z);
