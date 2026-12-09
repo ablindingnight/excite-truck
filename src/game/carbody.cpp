@@ -2732,7 +2732,7 @@ void CarBody::FillDrawState(u8* buf) {
         a.y = a.y + w->slip;
         b.y = b.y + w->prevSlip;
         HVec c;
-        const f32& priorX = b.x;
+        f32 priorX = b.x;
         const f32 tWheel = gPhysicsTickAlpha;
         const f32 wheelZ = Lerp(b.z, a.z, tWheel);
         const f32 wheelY = Lerp(b.y, a.y, tWheel);
