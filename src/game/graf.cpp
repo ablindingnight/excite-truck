@@ -625,12 +625,7 @@ void DrawSkyAndLightning(void) {
         gModelHandlers[6]->Draw(0);
         WView* o = &GetWorld()->views[GetCurrentViewIndex()];
         if (!(FAbs(o->lightning) <= __float_epsilon[0])) {
-            int a = (int)(255.0f * o->lightning);
-            a = a > 0 ? a : 0;
-            int c = 0xFF;
-            if (a < 0xFF) {
-                c = a;
-            }
+            int c = ClampByte(255.0f * o->lightning);
             mrFullscreenAdd(ARGB(0xFF, c, c, c));
             PlainValMatrix* cf = GetCameraMatrix();
             PlainValMatrix m;
