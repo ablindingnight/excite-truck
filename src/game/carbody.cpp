@@ -252,7 +252,6 @@ u8 lbl_8055E4F6;
 u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 
 
-
 // TODO(unpool): pool labels still read by name. As literals these sites drop (x - 0.0f, x / 1.0f and
 // literal * literal fold away; creation order moves), so they need the original helper forms first.
 
@@ -261,9 +260,9 @@ extern "C" {
 
 // CarElem::ApplyCurve/Torque consumes this actual threshold/rate pair
 // as rate * max(0, rpm - threshold). Original name/API boundary unproven.
-static inline void SetEngineFalloffRamp(f32& threshold, f32& rate, f32 start, f32 gradient) {
-    threshold = start;
-    rate = gradient;
+static inline void SetEngineFalloffRamp(EngineCurve* p, f32 start, f32 gradient) {
+    p->falloffStart = start;
+    p->falloffRate = gradient;
 }
 
 // Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
@@ -289,7 +288,7 @@ void BuildEngineTorqueCurve(EngineCurve* p, const f32* v) {
     // the -2.0f pool entry remains before 8000 and 0.3. Natural source origin stays OPEN.
     f32 slope = -2.0f * a;
     // Preserve the ramp threshold while setting its normalized falloff rate.
-    SetEngineFalloffRamp(p->falloffStart, p->falloffRate, p->falloffStart, hp / 8000.0f);
+    SetEngineFalloffRamp(p, p->falloffStart, hp / 8000.0f);
     f32 con = a * Sq(r0);
     f32 low = 0.3f * v[2];
     f32 peak2 = 1.3515152f * v[2];
@@ -2572,8 +2571,6 @@ void StepCarBodies(void) {
 }
 
 
-
-
 // o = a + b * k
 static inline void AddScaled(RVec3* o, const RVec3* a, const RVec3* b, f32 k) {
     o->x = a->x + b->x * k;
@@ -2645,7 +2642,6 @@ void CarBody::PostUpdate(void) {
 }
 
 extern "C" {
-
 
 
 extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps
@@ -3107,8 +3103,6 @@ void fn_8018A174(CarBody* p) { p->f2650 = 4.0f; }
 }  // extern "C"
 
 
-
-
 extern CarElem* gCarElems;  // carelem.cpp: one per car
 
 extern "C" {
@@ -3420,7 +3414,6 @@ f32 fn_8018AE7C(CarBody* p) {
 
 void CarBody::vf58(void) {
     }
-
 
 
 static inline void SetVec4(CbSolVec* o, CVec4 v) {
