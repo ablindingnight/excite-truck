@@ -569,35 +569,54 @@ void mrModelEnd(void) {
 #define MSWAP4(p) {}  // PC: the little-endian file data is already native (see byteswap.h)
 #endif
 // Names unproven: the joint and bone tables of a model file.
-static inline void FixJoints(MExtra* x) {
+struct MJoint {
+    u32 words[12];  // offset 0x0
+    u8 rest[0x20];  // offset 0x30
+};
+
+struct MJointTable : MExtra {
+    u8 padC[0x20];     // offset 0xC
+    MJoint joints[1];  // offset 0x2C
+};
+
+static inline void FixJoints(MJointTable* x) {
     SwapWord(&x->n);
     int j;
     u32* w;
-    u8* p = (u8*)x + 0x2C;
+    MJoint* p = x->joints;
     for (j = 0; j < x->n; j++) {
-        u32* q = (u32*)p;
-        w = q;
+        w = p->words;
         for (int k = 0; k < 12; w += 2, k += 2) {
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
             MSWAP4(w)
             MSWAP4(w + 1)
 #endif
         }
-        p += 0x50;
+        p++;
     }
 }
 
-static inline void FixBones(MExtra* x) {
+struct MBone {
+    u32 words[12];  // offset 0x0
+    u32 unk30;      // offset 0x30
+    u32 unk34;      // offset 0x34
+};
+
+struct MBoneTable : MExtra {
+    u32 padC;        // offset 0xC
+    MBone bones[1];  // offset 0x10
+};
+
+static inline void FixBones(MBoneTable* x) {
     SwapWord(&x->n);
     u32* w;
-    u8* p = (u8*)x + 0x10;
+    MBone* p = x->bones;
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
     u8 t;
 #endif
     int j;
     for (j = 0; j < x->n; j++) {
-        u32* q = (u32*)p;
-        w = q;
+        w = p->words;
         for (int k = 0; k < 12; w += 2, k += 2) {
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
             u8* b = (u8*)w;
@@ -616,9 +635,9 @@ static inline void FixBones(MExtra* x) {
             b[2] = t;
 #endif
         }
-        SwapWord(p + 0x30);
-        SwapWord(p + 0x34);
-        p += 0x38;
+        SwapWord(&p->unk30);
+        SwapWord(&p->unk34);
+        p++;
     }
 }
 
@@ -672,11 +691,11 @@ void mrModelFixup(ModelInfo* m, const char* name) {
         SwapWord(&x->size);
         switch (x->tag) {
         case 'MRJT': {
-            FixJoints(x);
+            FixJoints((MJointTable*)x);
             break;
         }
         case 'MRBN': {
-            FixBones(x);
+            FixBones((MBoneTable*)x);
             break;
         }
         case 'SPHL': {
