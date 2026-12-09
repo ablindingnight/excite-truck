@@ -1,6 +1,7 @@
 // Recent-damage records per car (0x801CEC80-0x801CEFAC): four slots per car that age out, copied
 // into the race's per-player display data. Names are guesses.
 #include "game/common.h"
+#include "game/carbody.h"
 
 void* operator new[](size_t size, const char* tag);
 
@@ -42,13 +43,6 @@ struct DmgCar {
     DmgInfoSlot slots[4];
 };
 
-struct DmgCarRec {
-    u8 pad0[0x268C];
-    s32 x268C;  // offset 0x268C
-    f32 x2690;  // offset 0x2690
-    f32 x2694;  // offset 0x2694
-};
-
 struct DmgOut {
     s32 id;      // offset 0x0
     f32 age;     // offset 0x4
@@ -74,7 +68,7 @@ struct DmgRace {
 };
 
 extern "C" {
-DmgCarRec* GetRaceCarRec(int id);
+RaceCarRec* GetRaceCarRec(int id);
 void FillTrailerDamageEntries(DmgRace* r);
 }
 
@@ -139,10 +133,10 @@ void FillDamageInfo(DmgRace* r) {
             o->age = s->age;
             o->amount = s->amount;
             if (o->id >= 0) {
-                DmgCarRec* c = GetRaceCarRec(o->id);
-                o->x8 = c->x2690;
-                o->xC = c->x2694;
-                o->x14 = c->x268C;
+                RaceCarRec* c = GetRaceCarRec(o->id);
+                o->x8 = c->f2690;
+                o->xC = c->f2694;
+                o->x14 = c->a268C;
             } else {
                 o->x8 = 0.0f;
                 o->x14 = 0;
