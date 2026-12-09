@@ -136,7 +136,7 @@ void fn_8012D908(const char* name);
 /* Helper name unproven: the header swap uses a byte-swap loop (the target's code), unlike Swap4 . */
 static inline void FourCC(char* s, u32 v) {
     *(u32*)s = v;
-    SwapWordB((u8*)s);
+    SwapWord(s);
     s[4] = 0;
 }
 
@@ -205,11 +205,11 @@ inline ResToc* GetToc(const char* name) {
     strlwr(buf);
     toc = (ResToc*)ResourceGet(buf, 'ETOC', &info, 0, 0, &swap);
     if (toc && swap) {
-        SwapWordB((u8*)&toc->version);
-        SwapWordB((u8*)&toc->size);
-        SwapWordB((u8*)&toc->createTime);
-        SwapWordB((u8*)&toc->count);
-        SwapWordB((u8*)&toc->loadSize);
+        SwapWord(&toc->version);
+        SwapWord(&toc->size);
+        SwapWord(&toc->createTime);
+        SwapWord(&toc->count);
+        SwapWord(&toc->loadSize);
         if (toc->version != 0 || toc->size != 0x14) {
             GamePanic("res: Bad external toc version/size (%d != %d || %d != %d)", toc->version, 0,
                         toc->size, 0x14);
@@ -311,11 +311,11 @@ Pool* gAsyncResourcePool;
 extern "C" {
 
 void FixResourceEntryHeader(ResEntry* e) {
-    SwapWordB((u8*)&e->type);
-    SwapWordB((u8*)&e->info);
-    SwapWordB((u8*)&e->size);
-    SwapWordB((u8*)&e->offset);
-    SwapWordB((u8*)&e->crc);
+    SwapWord(&e->type);
+    SwapWord(&e->info);
+    SwapWord(&e->size);
+    SwapWord(&e->offset);
+    SwapWord(&e->crc);
     e->refs = 0;
     e->flags = 0;
     e->info &= 0xFFFF;
@@ -404,19 +404,19 @@ void NoteResourceReadError(void) {
 }
 
 void SwapResSetHeader(ResSetHeader* h) {
-    SwapWord((u8*)&h->magic);
-    SwapWord((u8*)&h->headerSize);
-    SwapWord((u8*)&h->version);
-    SwapWord((u8*)&h->flags);
-    SwapWord((u8*)&h->fileSize);
-    SwapWord((u8*)&h->createTime);
-    SwapWord((u8*)&h->baseOffset);
-    SwapWord((u8*)&h->unk1C);
-    SwapWord((u8*)&h->resCount);
-    SwapWord((u8*)&h->loadSize);
-    SwapWord((u8*)&h->unk28);
-    SwapWord((u8*)&h->tocCrc);
-    SwapWord((u8*)&h->unk30);
+    SwapWordLocal(&h->magic);
+    SwapWordLocal(&h->headerSize);
+    SwapWordLocal(&h->version);
+    SwapWordLocal(&h->flags);
+    SwapWordLocal(&h->fileSize);
+    SwapWordLocal(&h->createTime);
+    SwapWordLocal(&h->baseOffset);
+    SwapWordLocal(&h->unk1C);
+    SwapWordLocal(&h->resCount);
+    SwapWordLocal(&h->loadSize);
+    SwapWordLocal(&h->unk28);
+    SwapWordLocal(&h->tocCrc);
+    SwapWordLocal(&h->unk30);
 }
 
 int ValidateResourceSet(ResourceSet* set, s32 size) {

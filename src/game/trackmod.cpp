@@ -647,7 +647,7 @@ SkyTMH::~SkyTMH(void) { obj = 0; }
 void SkyTMH::Swap(TObj* o) {
     u32* words = (u32*)&o->d2C;
     for (int i = 0; i < 128; i++) {
-        SwapWordB((u8*)&words[i]);
+        SwapWord(&words[i]);
     }
 }
 
@@ -689,10 +689,10 @@ void SkyTMH::Draw(TObj* list) {
 
 void SunTMH::Swap(TObj* o) {
     u8* d = fn_801F1CE8(o);
-    SwapWordB(d);
-    SwapWordB(d + 4);
-    SwapWordB(d + 8);
-    SwapWordB(d + 12);
+    SwapWord(d);
+    SwapWord(d + 4);
+    SwapWord(d + 8);
+    SwapWord(d + 12);
 }
 
 SunTMH::~SunTMH(void) { SetRenderLightColor(-1); }
@@ -778,10 +778,10 @@ inline void ShadowColorTMH::Init(TObj* o) {
 
 inline void ShadowColorTMH::Swap(TObj* o) {
     u8* d = fn_801F1CE8(o);
-    SwapWordB(d);
-    SwapWordB(d + 4);
-    SwapWordB(d + 8);
-    SwapWordB(d + 12);
+    SwapWord(d);
+    SwapWord(d + 4);
+    SwapWord(d + 8);
+    SwapWord(d + 12);
 }
 
 inline void ShadowColorTMH::Apply(void) {
@@ -798,10 +798,10 @@ inline SunIntensityTMH::~SunIntensityTMH(void) {}
 
 inline void SunIntensityTMH::Swap(TObj* o) {
     u8* d = fn_801F1CE8(o);
-    SwapWordB(d);
-    SwapWordB(d + 4);
-    SwapWordB(d + 8);
-    SwapWordB(d + 12);
+    SwapWord(d);
+    SwapWord(d + 4);
+    SwapWord(d + 8);
+    SwapWord(d + 12);
 }
 
 inline void SunIntensityTMH::Init(TObj* o) {
@@ -830,10 +830,10 @@ inline void FogColorTMH::Init(TObj* o) {
 
 inline void FogColorTMH::Swap(TObj* o) {
     u8* d = fn_801F1CE8(o);
-    SwapWordB(d);
-    SwapWordB(d + 4);
-    SwapWordB(d + 8);
-    SwapWordB(d + 12);
+    SwapWord(d);
+    SwapWord(d + 4);
+    SwapWord(d + 8);
+    SwapWord(d + 12);
 }
 
 inline void FogColorTMH::Apply(void) {
@@ -850,11 +850,11 @@ inline void RotatorTMH::Swap(TObj* o) {
     u8* p = (u8*)o + 0x18;
     int i;
     for (i = 0; i < 3; i++, p += 12) {
-        SwapWordB(p);
-        SwapWordB(p + 4);
-        SwapWordB(p + 8);
+        SwapWord(p);
+        SwapWord(p + 4);
+        SwapWord(p + 8);
     }
-    SwapWordB((u8*)&o->slot);
+    SwapWord(&o->slot);
 }
 
 inline void RotatorTMH::Draw(TObj* list) {
@@ -900,7 +900,7 @@ inline void OptTerrainTMH::Unk30(void) {}
 
 inline void OptTerrainTMH::Swap(TObj* o) {
     u8* p = (u8*)&o->d2C;
-    SwapWordB(p);
+    SwapWord(p);
     o->d2C = 1 << (o->d2C - 1);
 }
 
@@ -923,7 +923,7 @@ inline XFaderTMH::~XFaderTMH(void) {
 inline void XFaderTMH::Swap(TObj* o) {
     u8* p = (u8*)&o->d2C;
     for (int i = 0; i < 2; i++) {
-        SwapWordB(p + i * 4);
+        SwapWord(p + i * 4);
     }
 }
 
@@ -982,7 +982,7 @@ inline XFadeList* XFaderTMH::List(void* scene) {
 inline void FlareSourceTMH::Swap(TObj* o) {
     u8* p = (u8*)&o->d2C;
     for (int i = 0; i < 5; i++) {
-        SwapWordB(p + i * 4);
+        SwapWord(p + i * 4);
     }
 }
 
@@ -996,9 +996,9 @@ inline void WaterTMH::Swap(TObj* o) {
     GamePanic("Water objects not currently supported");
     p = (u8*)&o->d2C;
     for (i = 0; i < 3; i++, p += 12) {
-        SwapWordB(p);
-        SwapWordB(p + 4);
-        SwapWordB(p + 8);
+        SwapWord(p);
+        SwapWord(p + 4);
+        SwapWord(p + 8);
     }
 }
 

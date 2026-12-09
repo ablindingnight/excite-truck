@@ -364,7 +364,7 @@ void SwizzlePal4Texture(GXTexDesc* d, const char*) {
     }
     u32* pal = img->pal;
     for (i = 0; i < 16; i++) {
-        SwapWordV(&pal[i]);
+        SwapWord(&pal[i]);
     }
     int row = w / 2;
     SetMemAlignment(0x20);
@@ -387,7 +387,7 @@ void SwizzlePal8Texture(GXTexDesc* d, const char*) {
     u8* tex = img->tex;
     u32* pal = img->pal;
     for (int i = 0; i < 256; i++) {
-        SwapWordV(&pal[i]);
+        SwapWord(&pal[i]);
     }
     SetMemAlignment(0x20);
     u8* tmp = new ("pal8_tmp") u8[w * h];
@@ -458,7 +458,7 @@ void FreeTextureMemory(void) {
 }
 
 static inline void Fix(u8** p, TexImage* img) {
-    SwapWordV(p);
+    SwapWord(p);
     if (*p) {
         *p = (u8*)img + (u32)*p;
     }

@@ -270,18 +270,18 @@ void fn_801EB128(void) {
 }
 
 void FixupModelResources(GModel* m) {
-    SwapWordV(&m->handle);
-    SwapWordV(&m->res);
-    SwapWordV(&m->unkC);
+    SwapWord(&m->handle);
+    SwapWord(&m->res);
+    SwapWord(&m->unkC);
     m->res = (u8*)m + (u32)m->res;
     mrModelFixup(m->res, "simple_model");
     if (m->kind == 1) {
-        SwapWordV(&m->type);
-        SwapWordV(&m->unk14);
-        SwapWordV(&m->unk18);
-        SwapWordV(&m->unk1C);
+        SwapWord(&m->type);
+        SwapWord(&m->unk14);
+        SwapWord(&m->unk18);
+        SwapWord(&m->unk1C);
         for (int i = 0; i < 3; ++i) {
-            SwapWordV((u8*)m + 32 + 4 * i);
+            SwapWord((u8*)m + 32 + 4 * i);
         }
     }
 }
@@ -289,40 +289,40 @@ void FixupModelResources(GModel* m) {
 void fixup_display_list(GNode* root, u32 base) {
     GNode* n = root;
     while (n) {
-        SwapWordV(&n->type);
+        SwapWord(&n->type);
         FixupGrafPointer(&n->next, base);
         switch (n->type) {
         case 0:
-            SwapWordV(&n->group.a);
-            SwapWordV(&n->group.b);
-            SwapWordV(&n->group.c);
-            SwapWordV(&n->group.count);
+            SwapWord(&n->group.a);
+            SwapWord(&n->group.b);
+            SwapWord(&n->group.c);
+            SwapWord(&n->group.count);
             for (int i = 0; i < n->group.count; i++) {
-                SwapWordV(&n->group.kids[i].key);
+                SwapWord(&n->group.kids[i].key);
                 FixupGrafPointer(&n->group.kids[i].node, base);
                 fixup_display_list(n->group.kids[i].node, base);
             }
             break;
         case 0x101:
-            SwapWordV(&n->sub.a);
+            SwapWord(&n->sub.a);
             FixupGrafPointer(&n->sub.child, base);
             fixup_display_list(n->sub.child, base);
             break;
         case 0x102:
         case 0x103:
-            SwapWordV(&n->sub.a);
-            SwapWordV(&n->sub.b);
-            SwapWordV(&n->sub.c);
-            SwapWordV(&n->sub.d);
+            SwapWord(&n->sub.a);
+            SwapWord(&n->sub.b);
+            SwapWord(&n->sub.c);
+            SwapWord(&n->sub.d);
             FixupGrafPointer(&n->sub.child, base);
             fixup_display_list(n->sub.child, base);
             if (n->type == 0x103) {
-                SwapWordV(&n->sub.e);
+                SwapWord(&n->sub.e);
             }
             break;
         case 4: {
             FixupGrafModelPointer(&n->model, base);
-            SwapWordV(&n->model->kind);
+            SwapWord(&n->model->kind);
             FixupModelResources(n->model);
             if (*(s32*)n->model->res <= 0) {
                 n->model = 0;
@@ -347,14 +347,14 @@ void fixup_display_list(GNode* root, u32 base) {
 }
 
 void FixupGrafPointer(void* p, u32 base) {
-    SwapWordV(p);
+    SwapWord(p);
     if (*(u32*)p) {
         *(u32*)p += base;
     }
 }
 
 void FixupGrafModelPointer(void* p, u32 base) {
-    SwapWordV(p);
+    SwapWord(p);
     if (*(u32*)p) {
         *(u32*)p += base;
     }
@@ -492,7 +492,7 @@ int LoadGrafResource(const char* name) {
 }
 
 void FixupGrafListPointer(u32* p, u32 base) {
-    SwapWordV(p);
+    SwapWord(p);
     if (*p) {
         *p += base;
     }

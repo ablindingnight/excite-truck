@@ -391,7 +391,7 @@ static inline void SetIdentity(PlainValMatrix* f) {
 static inline void SwapKeys(u8* p, int n) {
     for (int i = 0; i < n; i++, p += 0x18) {
         for (int j = 0; j < 6; j++) {
-            SwapWord(p + j * 4);
+            SwapWordLocal(p + j * 4);
         }
     }
 }
@@ -825,9 +825,9 @@ void LinearPathTMH::Swap(TObj* o) {
     LinearPathData* d = (LinearPathData*)o->Data();
     SwapBytes16((u8*)d->name);
     SwapKeys((u8*)d->keys, 32);
-    SwapWord((u8*)&d->count);
-    SwapWord((u8*)&d->intervalMin);
-    SwapWord((u8*)&d->intervalMax);
+    SwapWord(&d->count);
+    SwapWord(&d->intervalMin);
+    SwapWord(&d->intervalMax);
 }
 
 void LinearPathTMH::Init(TObj* o) {
@@ -869,7 +869,7 @@ void HermitePathTMH::Swap(TObj* o) {
     HermitePathData* d = (HermitePathData*)o->Data();
     SwapBytes16((u8*)d->name);
     SwapKeys((u8*)d->keys, 72);
-    SwapWord((u8*)&d->count);
+    SwapWord(&d->count);
 }
 
 extern "C" void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e);

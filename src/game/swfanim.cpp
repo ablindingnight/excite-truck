@@ -149,11 +149,11 @@ void SwfAnim::Reset() {
 
 /* Helper name unproven */
 inline void SwfAnim::SwapShapeData(u32 i) {
-    SwapHalfV(&data->shapes[i].tex);
-    SwapWordT(&data->shapes[i].color);
+    SwapHalf(&data->shapes[i].tex);
+    SwapWord(&data->shapes[i].color);
     for (int j = 0; j < 4; j++) {
-        SwapWordT(&data->shapes[i].pts[j][0]);
-        SwapWordT(&data->shapes[i].pts[j][1]);
+        SwapWord(&data->shapes[i].pts[j][0]);
+        SwapWord(&data->shapes[i].pts[j][1]);
     }
 }
 
@@ -175,16 +175,16 @@ void SwfAnim::LoadFile(const char* name) {
         return;
     }
     u8* base = (u8*)data;
-    SwapWordT(&data->fps);
-    SwapWordT(&data->numFrames);
-    SwapWordT(&data->numTextures);
-    SwapWordT(&data->numShapes);
-    SwapWordT(&data->unk10);
-    SwapWordT(&data->unk14);
-    SwapWordT(&data->textures);
-    SwapWordT(&data->shapes);
-    SwapWordT(&data->cxforms);
-    SwapWordT(&data->frames);
+    SwapWordLocal(&data->fps);
+    SwapWordLocal(&data->numFrames);
+    SwapWordLocal(&data->numTextures);
+    SwapWordLocal(&data->numShapes);
+    SwapWordLocal(&data->unk10);
+    SwapWordLocal(&data->unk14);
+    SwapWordLocal(&data->textures);
+    SwapWordLocal(&data->shapes);
+    SwapWordLocal(&data->cxforms);
+    SwapWordLocal(&data->frames);
     data->textures = (Sw2Texture*)(base + (u32)data->textures);
     data->shapes = (Sw2Shape*)(base + (u32)data->shapes);
     data->cxforms = (Sw2Cxform*)(base + (u32)data->cxforms);
@@ -196,7 +196,7 @@ void SwfAnim::LoadFile(const char* name) {
         }
     }
     for (u32 n = 0; n < data->numTextures; n++) {
-        SwapWordT(&data->textures[n].handle);
+        SwapWord(&data->textures[n].handle);
     }
     u32 i = 0;
     if (data->numShapes != 0) {
@@ -206,13 +206,13 @@ void SwfAnim::LoadFile(const char* name) {
     }
     for (u32 n = 0; n < data->numFrames; n++) {
         Sw2Frame* f = &data->frames[n];
-        SwapHalfV(&f->count);
+        SwapHalf(&f->count);
         for (int j = 0; j < f->count; j++) {
             Sw2Item* it = &f->items[j];
-            SwapHalfV(&it->shape);
-            SwapHalfV(&it->cxform);
+            SwapHalf(&it->shape);
+            SwapHalf(&it->cxform);
             for (int k = 0; k < 6; k++) {
-                SwapWordV(&it->m[k]);
+                SwapWord(&it->m[k]);
             }
         }
     }

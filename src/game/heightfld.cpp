@@ -389,7 +389,7 @@ void FixupGround(GroundHeader* g) {
         SwapWord(&t->scale);
         for (int a = 0; a < 32; a++) {
             for (int b = 0; b < sizeof(t->h) / sizeof(t->h[0]); b++) {
-                SwapHalfV(&t->At(b, a));
+                SwapHalf(&t->At(b, a));
             }
         }
         SwapWord(&t->x);
@@ -422,7 +422,7 @@ void FixupGround(GroundHeader* g) {
         SwapWord(&l->scale);
         for (int a = 0; a < 32; a++) {
             for (int b = 0; b < sizeof(l->h) / sizeof(l->h[0]); b++) {
-                SwapHalfV(&l->At(b, a));
+                SwapHalf(&l->At(b, a));
             }
         }
         SwapWord(&l->weight);

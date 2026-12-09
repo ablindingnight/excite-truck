@@ -290,7 +290,7 @@ static inline void SwapCell(PCell* c, u8& sc) {
     SwapWordS(&c->end, sc);
 }
 
-/* The header is swapped as a loop over its six words (SwapWordB per word; the trackmod FlareSourceTMH::Swap
+/* The header is swapped as a loop over its six words (SwapWord per word; the trackmod FlareSourceTMH::Swap
    spelling): before unrolling, the byte addresses have no known offset, so their alias is the whole object and the
    scheduler keeps every byte load/store in order while still moving the field loads and loop counters (retail).
    Written as six SwapWord(&m->field) calls the bytes get exact offsets and interleave. (TC 2026-11-22, schedray) */
@@ -359,7 +359,7 @@ static inline u8* TakeTableBytes(u8*& cursor, u32 bytes) {
 void SwapPMesh(PMesh* m) {
     int i;
     for (i = 0; i < 6; i++) {
-        SwapWordB((u8*)&((u32*)m)[i]);
+        SwapWord(&((u32*)m)[i]);
     }
     u8* tableCursor = (u8*)(m + 1);
     m->cells = (PCell*)TakeTableBytes(tableCursor, m->numCells * sizeof(PCell));

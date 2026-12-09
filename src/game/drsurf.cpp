@@ -1000,13 +1000,13 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
 void RelocatePointer(u32* p, u32 base);
 
 static inline void SwapHeader(u8* const& b) {
-    SwapWordRef(b + 0x1C);
-    SwapWordRef(b + 0x20);
-    SwapWordRef(b + 0x24);
-    SwapWordRef(b + 0x28);
-    SwapWordRef(b + 0x18);
-    SwapWordRef(b + 0xC);
-    SwapWordRef(b + 0x10);
+    SwapWord(b + 0x1C);
+    SwapWord(b + 0x20);
+    SwapWord(b + 0x24);
+    SwapWord(b + 0x28);
+    SwapWord(b + 0x18);
+    SwapWord(b + 0xC);
+    SwapWord(b + 0x10);
 }
 
 #ifndef __MWERKS__
@@ -1120,8 +1120,8 @@ enum SurfFmt { SURF_FMT_FACING = 0x1A };
 
 void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     FixupSurfaceHeader(s, base);
-    SwapWordRef((u8*)s + 0x2C);
-    SwapWordRef((u8*)s + 0x30);
+    SwapWord((u8*)s + 0x2C);
+    SwapWord((u8*)s + 0x30);
     RelocatePointer((u32*)&s->dl, base);
     if ((SurfFmt)s->fmt == SURF_FMT_FACING) {
         SwapSurfaceFacingData((u8*)s);
@@ -1249,14 +1249,14 @@ void fn_802D6B78(Surf* s) { DrawSurfByFormat(s); }
 void fn_802D6B7C(Surf* s) { DrawSurfTwoPass(s); }
 
 void FixupSurf(Surf* s, u32 base, const char* name) {
-    SwapWordRef((u8*)s);
+    SwapWord(s);
     Surf* t = CheckSurfaceMagic(s);
     if (t) {
         FixupVertexSurf(t, base, name);
     } else {
         char type[5];
         *(u32*)type = s->magic;
-        SwapWordV(type);
+        SwapWord(type);
         type[4] = 0;
         GamePanic("gx: %s has bad surf type %s", name, type);
     }

@@ -1206,10 +1206,10 @@ void WriteTgaHeader(s32 fd, int w, int h) {
     hdr[2] = 2;
     hdr[0x10] = 0x18;
     hdr[0x11] = 0;
-    SwapHalfB(hdr + 8);
-    SwapHalfB(hdr + 10);
-    SwapHalfB(hdr + 12);
-    SwapHalfB(hdr + 14);
+    SwapHalf(hdr + 8);
+    SwapHalf(hdr + 10);
+    SwapHalf(hdr + 12);
+    SwapHalf(hdr + 14);
     WriteFileData(fd, hdr, 0x12);
 }
 

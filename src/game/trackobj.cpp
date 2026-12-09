@@ -525,7 +525,7 @@ void ReadOFrameTransform(PlainValMatrix* f, ValueNode* vn, const char* key) {
         int i;
         u32* w = (u32*)f;
         for (i = 0; i < 12; i++) {
-            SwapWordB((u8*)&w[i]);
+            SwapWord(&w[i]);
         }
     } else {
         f->basis.x.Set(vn->GetVec3("basis_x"));

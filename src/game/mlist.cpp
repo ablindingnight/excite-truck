@@ -612,10 +612,10 @@ void SwapAndRelocateMList(MList* m, u32 base) {
     }
     w = (u32*)m->ranges;
     for (int i = 0; i < 20; i++) {
-        SwapWordV(&w[i]);
+        SwapWord(&w[i]);
     }
     for (int word = 0; word < 3; word++) {
-        SwapWordB((u8*)&m->numObjs + word * 4);
+        SwapWord((u8*)&m->numObjs + word * 4);
     }
     Relocate(m->a.p, base);
     Relocate(m->b.p, base);
@@ -631,19 +631,19 @@ void SwapAndRelocateMList(MList* m, u32 base) {
         SwapHalf(&s->flags);
         SwapHalf(&s->mtx);
         SwapHalf(&s->pad6);
-        SwapWordV(&s->prim);
+        SwapWord(&s->prim);
         Relocate(s->prim, base);
     }
     Relocate(m->e.p, base);
     for (int i = 0; i < m->e.n; i++) {
         MLBatch* e = &m->e.p[i];
-        SwapWordV(&e->start);
-        SwapWordV(&e->end);
+        SwapWord(&e->start);
+        SwapWord(&e->end);
         e->tex = -2;
     }
     Relocate(m->objs, base);
     for (int i = 0; i < m->numObjs; i++) {
-        SwapWordV(&m->objs[i]);
+        SwapWord(&m->objs[i]);
     }
     m->flags |= 1;
 }

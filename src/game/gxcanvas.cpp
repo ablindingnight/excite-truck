@@ -118,14 +118,14 @@ gxCanvas* gxCanvasGet(const char* name) {
     if (c) {
         if (ver == 1) {
             if (swapped) {
-                SwapWordV(&c->data);
-                SwapWordV(&c->w);
-                SwapWordV(&c->h);
-                SwapWordV(&c->stride);
-                SwapWordV(&c->cx0);
-                SwapWordV(&c->cy0);
-                SwapWordV(&c->cx1);
-                SwapWordV(&c->cy1);
+                SwapWord(&c->data);
+                SwapWord(&c->w);
+                SwapWord(&c->h);
+                SwapWord(&c->stride);
+                SwapWord(&c->cx0);
+                SwapWord(&c->cy0);
+                SwapWord(&c->cx1);
+                SwapWord(&c->cy1);
                 u32* p = (u32*)(c + 1);
                 c->data = p;
                 for (int y = 0; y < c->h; y++) {
@@ -770,22 +770,22 @@ gxStamp* LoadStampWithVersionCheck(const char* name) {
             GamePanic("Wrong stamp version in \"%s\": %x (expecting %x)", name, ver, 3);
         }
         if (swapped) {
-            SwapWordV(&st->w);
-            SwapWordV(&st->h);
-            SwapWordV(&st->ox);
-            SwapWordV(&st->oy);
-            SwapWordV(&st->frames);
-            SwapWordV(&st->rows);
-            SwapWordV(&st->runs);
+            SwapWord(&st->w);
+            SwapWord(&st->h);
+            SwapWord(&st->ox);
+            SwapWord(&st->oy);
+            SwapWord(&st->frames);
+            SwapWord(&st->rows);
+            SwapWord(&st->runs);
             u8** rows = (u8**)(st + 1);
             st->rows = rows;
             st->runs = (u8*)rows + st->h * st->frames * 4;
             for (int i = 0; i < st->h * st->frames; i++) {
-                SwapWordV(&st->rows[i]);
+                SwapWord(&st->rows[i]);
                 st->rows[i] += (u32)st->runs;
             }
             for (int i = 0; i < 256; i++) {
-                SwapWordV(&st->pal8888[i]);
+                SwapWord(&st->pal8888[i]);
             }
         }
         return st;

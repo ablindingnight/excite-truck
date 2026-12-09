@@ -123,7 +123,7 @@ public:
             int i;
             u32* w = (u32*)&m;
             for (i = 0; i < 12; i++) {
-                SwapWordB((u8*)&w[i]);
+                SwapWord(&w[i]);
             }
         } else {
             m.basis.x = GetVec3("basis_x");
@@ -137,7 +137,7 @@ public:
         f32 v;
         const char* s = GetValue(key);
         if (DecodeBase64String(&v, sizeof(v), s)) {
-            SwapWordB((u8*)&v);
+            SwapWord(&v);
         } else {
             GamePanic("Bad real64 value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
         }
@@ -239,8 +239,8 @@ class ValueFile : public ValueTable {
 public:
     ValueFile(void) {
         nodes = (ValueFileNode*)data;
-        SwapWordB((u8*)&count);
-        SwapWordB((u8*)&unk8);
+        SwapWord(&count);
+        SwapWord(&unk8);
         ResolveParents();
     }
     virtual ValueNode* GetChild(int index) {
@@ -355,11 +355,11 @@ ValueNode* GetEmptyValueNode(void) {
 }  // extern "C"
 
 ValueFileNode::ValueFileNode(ValueFile* base) {
-    SwapWordB((u8*)&pairs);
+    SwapWord(&pairs);
     pairs = (ValuePair*)((u8*)pairs + (u32)base);
-    SwapWordB((u8*)&count);
-    SwapWordB((u8*)&name);
-    SwapWordB((u8*)&parentName);
+    SwapWord(&count);
+    SwapWord(&name);
+    SwapWord(&parentName);
     if (name) {
         name += (u32)base;
     }
@@ -368,8 +368,8 @@ ValueFileNode::ValueFileNode(ValueFile* base) {
     }
     for (int i = 0; i < count; i++) {
         ValuePair* p = &pairs[i];
-        SwapWordB((u8*)&p->key);
-        SwapWordB((u8*)&p->value);
+        SwapWord(&p->key);
+        SwapWord(&p->value);
         p->key += (u32)base;
         p->value += (u32)base;
         if (*p->value == '|') {

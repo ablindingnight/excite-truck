@@ -570,7 +570,7 @@ void mrModelEnd(void) {
 #endif
 // Names unproven: the joint and bone tables of a model file.
 static inline void FixJoints(MExtra* x) {
-    SwapWordT(&x->n);
+    SwapWord(&x->n);
     int j;
     u32* w;
     u8* p = (u8*)x + 0x2C;
@@ -588,7 +588,7 @@ static inline void FixJoints(MExtra* x) {
 }
 
 static inline void FixBones(MExtra* x) {
-    SwapWordT(&x->n);
+    SwapWord(&x->n);
     u32* w;
     u8* p = (u8*)x + 0x10;
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
@@ -616,8 +616,8 @@ static inline void FixBones(MExtra* x) {
             b[2] = t;
 #endif
         }
-        SwapWordT(p + 0x30);
-        SwapWordT(p + 0x34);
+        SwapWord(p + 0x30);
+        SwapWord(p + 0x34);
         p += 0x38;
     }
 }
@@ -634,42 +634,42 @@ void mrModelFixup(ModelInfo* m, const char* name) {
         return;
     }
     u32 base = (u32)m;
-    SwapWordT(&m->nElems);
-    SwapWordT(&m->elems);
-    SwapWordT(&m->nExtras);
-    SwapWordT(&m->extras);
-    SwapWordT(&m->nLists);
-    SwapWordT(&m->lists);
-    SwapWordT(&m->maxInst);
+    SwapWord(&m->nElems);
+    SwapWord(&m->elems);
+    SwapWord(&m->nExtras);
+    SwapWord(&m->extras);
+    SwapWord(&m->nLists);
+    SwapWord(&m->lists);
+    SwapWord(&m->maxInst);
     f32* f = &m->radius;
     for (int k = 0; k < 4; k += 2) {
-        SwapWordT(&f[k]);
-        SwapWordT(&f[k + 1]);
+        SwapWord(&f[k]);
+        SwapWord(&f[k + 1]);
     }
     for (int k = 0; k < 6; k += 2) {
-        SwapWordT(&m->box[k]);
-        SwapWordT(&m->box[k + 1]);
+        SwapWord(&m->box[k]);
+        SwapWord(&m->box[k + 1]);
     }
-    SwapWordT(&m->pad44);
+    SwapWord(&m->pad44);
     Relocate(m->elems, base);
     int i;
     for (i = 0; i < m->nElems; i++) {
         MElem* e = &m->elems[i];
-        SwapWordT((u32*)&e->bit);
-        SwapWordT(&e->flags);
-        SwapWordT(&e->list);
-        SwapWordT(&e->prim);
+        SwapWord((u32*)&e->bit);
+        SwapWord(&e->flags);
+        SwapWord(&e->list);
+        SwapWord(&e->prim);
         Relocate(e->prim, base);
         FixupSurf(e->prim, base, name);
         Relocate(e->list, base);
     }
     Relocate(m->extras, base);
     for (i = 0; i < m->nExtras; i++) {
-        SwapWordT(&m->extras[i]);
+        SwapWord(&m->extras[i]);
         Relocate(m->extras[i], base);
         MExtra* x = m->extras[i];
-        SwapWordT(&x->tag);
-        SwapWordT(&x->size);
+        SwapWord(&x->tag);
+        SwapWord(&x->size);
         switch (x->tag) {
         case 'MRJT': {
             FixJoints(x);
@@ -699,16 +699,16 @@ void mrModelFixup(ModelInfo* m, const char* name) {
     }
     Relocate(m->lists, base);
     for (i = 0; i < m->nLists; i++) {
-        SwapWordT(&m->lists[i]);
+        SwapWord(&m->lists[i]);
         Relocate(m->lists[i], base);
         MSurfList* l = m->lists[i];
-        SwapWordT(&l->n);
-        SwapWordT(&l->surfs);
+        SwapWord(&l->n);
+        SwapWord(&l->surfs);
         Relocate(l->surfs, base);
         for (int j = 0; j < l->n; j++) {
-            SwapWordT(&l->surfs[j]);
+            SwapWord(&l->surfs[j]);
             Relocate(l->surfs[j], base);
-            SwapWordT(&l->surfs[j]->type);
+            SwapWord(&l->surfs[j]->type);
         }
     }
 }

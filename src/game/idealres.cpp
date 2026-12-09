@@ -176,7 +176,7 @@ void SwapIdealLineRes(IdealLineRes* res) {
     SwapWord(&res->hdr.resSize);
     SwapWord(&res->hdr.segSize);
     for (int j = 0; j < 3; j++) {
-        SwapWordV(&res->len[j]);
+        SwapWord(&res->len[j]);
     }
     SwapWord(&res->len[3]);
     SwapWord(&res->total);

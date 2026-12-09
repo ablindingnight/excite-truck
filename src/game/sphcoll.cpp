@@ -1997,10 +1997,10 @@ void SwapQuadtreeNodeBytes(u8* tree, int i) {
     return;  // PC: the little-endian quadtree is already native (see byteswap.h)
 #endif
     u8* n = tree + i * 8;
-    SwapHalfB(n);
-    SwapHalfB(n + 2);
-    SwapHalfB(n + 4);
-    SwapHalfB(n + 6);
+    SwapHalf(n);
+    SwapHalf(n + 2);
+    SwapHalf(n + 4);
+    SwapHalf(n + 6);
     if (*(u16*)(n + 4)) {
         for (int k = 0; k < 4; k++) {
             SwapQuadtreeNodeBytes(tree, *(u16*)(n + 4) + k);
@@ -2045,11 +2045,11 @@ void CollShape::vf34(RMtx* p_v) {
 CollShape::CollShape(u32 a, u32 swap) {
     u8* p = (u8*)this;
     if (swap) {
-        SwapWordB((u8*)&this->type);
-        SwapWordB((u8*)&this->stiff);
-        SwapWordB((u8*)&this->skin);
-        SwapWordB((u8*)&this->surface);
-        SwapWordB((u8*)&this->x1C);
+        SwapWord(&this->type);
+        SwapWord(&this->stiff);
+        SwapWord(&this->skin);
+        SwapWord(&this->surface);
+        SwapWord(&this->x1C);
     }
     ((CollShape*)p)->data = (u8*)a;
     ((CollShape*)p)->owner = 0;
@@ -2059,10 +2059,10 @@ CollShape::CollShape(u32 a, u32 swap) {
 // Sphere volume constructor from file data (byte-swapped when `swap`).
 SphereShape::SphereShape(u32 a, u32 swap) : CollShape(a, swap) {
     if (swap) {
-        SwapWordB((u8*)&this->radius);
+        SwapWord(&this->radius);
         f32* w = (f32*)&this->center;
         for (int i = 0; i < 3; i++) {
-            SwapWordB((u8*)&w[i]);
+            SwapWord(&w[i]);
         }
         if (this->surface == 0x3EB) {
             this->radius += 3.35f;
@@ -2893,8 +2893,8 @@ void ScaleSphereGroup(SphGroupData* g, f32 s) {
 
 TubeBase::TubeBase(u32 a, u32 swap) : CollShape(a, swap) {
     if (swap) {
-        SwapWordB((u8*)&this->rad);
-        SwapWordB((u8*)&this->half);
+        SwapWord(&this->rad);
+        SwapWord(&this->half);
         if (this->surface == 0x3EB) {
             this->rad += 3.35f;
         }
@@ -3037,11 +3037,11 @@ void TubeShape::vf4C(void) {
 
 BoxShape::BoxShape(u32 a, u32 swap) : CollShape(a, swap) {
     if (swap) {
-        SwapWordB((u8*)&this->half);
-        SwapWordB((u8*)&this->half.y);
-        SwapWordB((u8*)&this->half.z);
-        SwapWordB((u8*)&this->radius);
-        SwapWordB((u8*)&this->a34);
+        SwapWord(&this->half);
+        SwapWord(&this->half.y);
+        SwapWord(&this->half.z);
+        SwapWord(&this->radius);
+        SwapWord(&this->a34);
     }
 }
 
@@ -3286,8 +3286,8 @@ void RagdollShape::vf4C(void) {
 
 RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
     if (swap) {
-        SwapWordB((u8*)&this->inner);
-        SwapWordB((u8*)&this->ring);
+        SwapWord(&this->inner);
+        SwapWord(&this->ring);
     }
 }
 
@@ -3643,11 +3643,11 @@ void fn_801A47B0(s32* p, s32 base);
 /* Helper name unproven */
 static inline void SwapStaticObjectHeader(u8* l) {
     u8* objs = l + 0x4;
-    SwapWordB(l + 0x0);
-    SwapWordB(l + 0x8);
-    SwapWordB(objs);
-    SwapWordB(l + 0xC);
-    SwapWordB(l + 0x10);
+    SwapWord(l + 0x0);
+    SwapWord(l + 0x8);
+    SwapWord(objs);
+    SwapWord(l + 0xC);
+    SwapWord(l + 0x10);
     fn_801A4768((s32*)objs, (s32)l);
     fn_801A4780((s32*)(l + 0x10), (s32)l);
     fn_801A4798((s32*)(l + 0xC), (s32)l);
@@ -3663,11 +3663,11 @@ u8* LoadSolFile(const char* name) {
         SwapStaticObjectHeader(l);
         int i;
         for (i = 0; i < ((SolGroup*)l)->count; i++) {
-            SwapWordB((u8*)&((SolGroup*)l)->items[i]);
+            SwapWord(&((SolGroup*)l)->items[i]);
             fn_801A47B0((s32*)&((SolGroup*)l)->items[i], (s32)l);
         }
         for (i = 0; i < (s32)((SolGroup*)l)->unk8; i++) {
-            SwapHalfB((u8*)&((SolGroup*)l)->index[i]);
+            SwapHalf(&((SolGroup*)l)->index[i]);
         }
         SwapQuadtreeNodeBytes((u8*)((SolGroup*)l)->nodes, 0);
         for (i = 0; i < ((SolGroup*)l)->count; i++) {
@@ -3798,17 +3798,17 @@ StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMat
 StaticCollObject::StaticCollObject(bool swap, u8* vol) {
     u8* o = (u8*)this;
     if (swap) {
-        SwapWordB((u8*)&this->f34);
-        SwapWordB((u8*)&this->f38);
+        SwapWord(&this->f34);
+        SwapWord(&this->f38);
         f32* w = &this->pose.rot.x.x;
         for (int i = 0; i < 12; i++) {
-            SwapWordB((u8*)&w[i]);
+            SwapWord(&w[i]);
         }
     }
     this->vol = 0;
     s32 tag = ((CollShape*)vol)->type;
     if (swap) {
-        SwapWordB((u8*)&tag);
+        SwapWord(&tag);
     }
     switch (tag) {
     case 'BOX ':

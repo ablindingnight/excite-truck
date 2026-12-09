@@ -32,12 +32,12 @@ StringTable* LoadStringTable(const char* name) {
         GamePanic("Wrong string table version %x (expecting %x) in %s", version, 0, name);
     }
     if (swap) {
-        SwapWordB((u8*)&t->count);
-        SwapWordB((u8*)&t->unk4);
+        SwapWord(&t->count);
+        SwapWord(&t->unk4);
         for (int i = 0; i < 16; i++) {
-            SwapWordB((u8*)&t->column[i]);
+            SwapWord(&t->column[i]);
         }
-        SwapWordB((u8*)&t->stride);
+        SwapWord(&t->stride);
     }
     return t;
 }

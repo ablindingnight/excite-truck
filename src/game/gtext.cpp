@@ -617,16 +617,16 @@ GTextFont* gTextGetFont(const char* name) {
     }
     if (swapped) {
         SwapHalf(&f->count);
-        SwapWordV(&f->unk14);
-        SwapWordV(&f->glyphs);
-        SwapWordV(&f->texName);
+        SwapWord(&f->unk14);
+        SwapWord(&f->glyphs);
+        SwapWord(&f->texName);
         f->glyphs = (Glyph*)((u8*)f->glyphs + (u32)f);
         f->texName = (char*)((u8*)f->texName + (u32)f);
         for (int i = 0; i < f->count; i++) {
             SwapUV(&f->glyphs[i]);
-            SwapWordV(&f->glyphs[i].pre);
-            SwapWordV(&f->glyphs[i].post);
-            SwapWordV(&f->glyphs[i].width);
+            SwapWord(&f->glyphs[i].pre);
+            SwapWord(&f->glyphs[i].post);
+            SwapWord(&f->glyphs[i].width);
         }
     }
     char tex[24];
