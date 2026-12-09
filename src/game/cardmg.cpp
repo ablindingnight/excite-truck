@@ -740,40 +740,35 @@ static inline void BreakAtBox(CarBody* p, DamagePart* t) {
 /* Helper name unproven */
 static inline f32 AbsDot(const Vec* a, const Vec* b) { return (f32)AbsD(PSVECDotProduct(a, b)); }
 
-// Pushes every dent goal near c0 back along nd by up to `moved` (helper name unproven).
-static inline void PushGoals(u8* p, DentVec& nd, DentVec& c0, f32 moved) {
+// Pushes one dent goal near c0 back along nd by up to `moved` (helper name unproven).
+static inline void PushGoal(u8* p, DentPoint* q, DentVec& nd, DentVec& c0, f32 moved) {
     DentVec r;
     DentVec w;
-    int i;
-    int off;
-    for (i = 1, off = sizeof(DentPoint); i < ((CarBody*)p)->f5F8; off += sizeof(DentPoint), i++) {
-        DentPoint* q = (DentPoint*)((u8*)((CarBody*)p)->layout + off);
-        DentVec* g = (DentVec*)(p + 0x5FC) + q->goal;
-        w.x = q->pos.x + g->x;
-        w.y = q->pos.y + g->y;
-        w.z = q->pos.z + g->z;
-        r.x = w.x - c0.x;
-        r.y = w.y - c0.y;
-        r.z = w.z - c0.z;
-        f32 t = PSVECDotProduct(&nd, &r);
-        f32 a = t < moved ? t : moved;
-        if (a > 0.0f) {
-            f32 r2 = PSVECDotProduct(&r, &r);
-            if (0.1f > r2) {
-                r2 = 0.1f;
-            }
-            f32 s = 0.2f / r2;
-            if (1.0f < s) {
-                s = 1.0f;
-            }
-            f32 m = -a * s;
-            g->x += nd.x * m;
-            g->y += nd.y * m;
-            g->z += nd.z * m;
-            g->x = DentClamp(g->x, q->lo.x, q->hi.x);
-            g->y = DentClamp(g->y, q->lo.y, q->hi.y);
-            g->z = DentClamp(g->z, q->lo.z, q->hi.z);
+    DentVec* g = (DentVec*)(p + 0x5FC) + q->goal;
+    w.x = q->pos.x + g->x;
+    w.y = q->pos.y + g->y;
+    w.z = q->pos.z + g->z;
+    r.x = w.x - c0.x;
+    r.y = w.y - c0.y;
+    r.z = w.z - c0.z;
+    f32 t = PSVECDotProduct(&nd, &r);
+    f32 a = t < moved ? t : moved;
+    if (a > 0.0f) {
+        f32 r2 = PSVECDotProduct(&r, &r);
+        if (0.1f > r2) {
+            r2 = 0.1f;
         }
+        f32 s = 0.2f / r2;
+        if (1.0f < s) {
+            s = 1.0f;
+        }
+        f32 m = -a * s;
+        g->x += nd.x * m;
+        g->y += nd.y * m;
+        g->z += nd.z * m;
+        g->x = DentClamp(g->x, q->lo.x, q->hi.x);
+        g->y = DentClamp(g->y, q->lo.y, q->hi.y);
+        g->z = DentClamp(g->z, q->lo.z, q->hi.z);
     }
 }
 
@@ -900,7 +895,9 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         c0.x = best->pos.x + gb->x;
         c0.y = best->pos.y + gb->y;
         c0.z = best->pos.z + gb->z;
-        PushGoals(p, nd, c0, moved);
+        for (int i = 1; i < ((CarBody*)p)->f5F8; i++) {
+            PushGoal(p, &((DentPoint*)((CarBody*)p)->layout)[i], nd, c0, moved);
+        }
         sl = ((CarBody*)p)->joints;
         t = gDamageParts;
         for (int i = 0; i < 17; i++) {
