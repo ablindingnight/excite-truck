@@ -507,8 +507,7 @@ static inline void ShowCarColor(u8* p) {
 }
 
 // Remembers colour c as the car's body (alt) or trim colour.
-static inline void SaveColor(u8* p, s32 c) {
-    ColorPick* cp = (ColorPick*)p;
+static inline void SaveColor(ColorPick* cp, s32 c) {
     VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
     if (lbl_80498C48.alt) {
         GetVehicleColor(v, 0)[0] = c;
@@ -518,10 +517,9 @@ static inline void SaveColor(u8* p, s32 c) {
 }
 
 // Saves the selected colour for the car and shows it (tint and "UICar:COLOR%d" label).
-static inline void DisplaySelectedColor(u8* p, VehicleInfo* v) {
-    ColorPick* cp = (ColorPick*)p;
+static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* v) {
     *cp->out = v->colors[cp->sel];
-    ShowCarColor(p);
+    ShowCarColor((u8*)cp);
     SafeSprintf(cp->colorText, 0x100, RollStrings::ColorKey(), cp->sel + 1);
     const char* str = GetLocalizedString(cp->colorText);
     SafeStrCopy(cp->colorText, str, 0x100);
@@ -535,7 +533,7 @@ static inline void ShowSelColor(u8* p) {
     } else {
         GetVehicleColor(v, 0)[1] = cp->sel;
     }
-    DisplaySelectedColor(p, v);
+    DisplaySelectedColor(cp, v);
 }
 
 extern "C" {
@@ -579,48 +577,48 @@ int ConfirmGarageCar(int) {
 
 // Shows car `sel` of the list: its name (the extreme version when owned), stats, unlock progress and paint.
 // Index of the car currently shown.
-static inline s32 SelectedCar(u8* g) { return ((CarSlotList*)g)->sel; }
+static inline s32 SelectedCar(CarSlotList* g) { return g->sel; }
 
-static inline void ShowCar(u8* g, s32 sel) {
-    const char* name = ((CarSlotList*)g)->list->Name(sel);
+static inline void ShowCar(CarSlotList* g, s32 sel) {
+    const char* name = g->list->Name(sel);
     VehicleInfo* info = FindVehicleNamed(name, 0);
     const char* base = name;
-    if (((u8*)GetVehicleColor(info, 0))[8] && ((CarSlotList*)g)->list->IsExtreme(sel)) {
-        name = ((CarSlotList*)g)->list->ExtremeName(sel);
+    if (((u8*)GetVehicleColor(info, 0))[8] && g->list->IsExtreme(sel)) {
+        name = g->list->ExtremeName(sel);
     }
     VehicleInfo* v = FindVehicleNamed(name, 0);
-    SafeStrCopy(((CarSlotList*)g)->chassis, v->chassis, 0x20);
-    if (((CarSlotList*)g)->list->IsExtreme(sel)) {
-        SafeSprintf(((CarSlotList*)g)->name, 0x40, "\\extreme_star %s", v->display_name + 1);
+    SafeStrCopy(g->chassis, v->chassis, 0x20);
+    if (g->list->IsExtreme(sel)) {
+        SafeSprintf(g->name, 0x40, "\\extreme_star %s", v->display_name + 1);
     } else {
-        SafeStrCopy(((CarSlotList*)g)->name, v->display_name, 0x40);
+        SafeStrCopy(g->name, v->display_name, 0x40);
     }
-    ((CarSlotList*)g)->icon = ((CarSlotList*)g)->list->IsExtreme(sel) ? 5 : -1;
-    *((CarSlotList*)g)->car = v->id;
-    *((CarSlotList*)g)->color = v->unk9C;
-    ((CarSlotList*)g)->panel->SetCar(v->chassis);
-    ((CarSlotList*)g)->ui->nextTint = ((CarSlotList*)g)->list->Unlocked(sel) == 0;
+    g->icon = g->list->IsExtreme(sel) ? 5 : -1;
+    *g->car = v->id;
+    *g->color = v->unk9C;
+    g->panel->SetCar(v->chassis);
+    g->ui->nextTint = g->list->Unlocked(sel) == 0;
     s32 races = -1;
     s32 aaas = -1;
     if (!GetUnlockReq(base, &races, &aaas)) {
         aaas = -1;
         races = -1;
     }
-    if (!((CarSlotList*)g)->list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
-        SafeSprintf(((CarSlotList*)g)->racesText, 0x10, "%d/%d", AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis), races);
-        SafeSprintf(((CarSlotList*)g)->aaaText, 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)(g + 0x60)), aaas);
+    if (!g->list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
+        SafeSprintf(g->racesText, 0x10, "%d/%d", AchievementsGetModelStat(0, g->chassis), races);
+        SafeSprintf(g->aaaText, 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)((u8*)g + 0x60)), aaas);
     } else {
-        FormatIntWithPrefix(((CarSlotList*)g)->racesText, 0x10, AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis));
-        FormatIntWithPrefix(((CarSlotList*)g)->aaaText, 0x10, AchievementsGetModelStat(1, (char*)(g + 0x60)));
+        FormatIntWithPrefix(g->racesText, 0x10, AchievementsGetModelStat(0, g->chassis));
+        FormatIntWithPrefix(g->aaaText, 0x10, AchievementsGetModelStat(1, (char*)((u8*)g + 0x60)));
     }
-    ShowCarColor(g);
+    ShowCarColor((u8*)g);
 }
 
 // Picks a random car for the garage and shows it.
 int PickRandomGarageCar(int) {
     s32 sel = RandomInt(1, ((CarSlotList*)gGarageCarPick)->count - 1);
-    u8* g = gGarageCarPick;
-    ((CarSlotList*)g)->sel = sel;
+    CarSlotList* g = (CarSlotList*)gGarageCarPick;
+    g->sel = sel;
     ShowCar(g, SelectedCar(g));
     return 0;
 }
@@ -691,7 +689,7 @@ CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* pane
     FreeValueTable(t);
     this->sel = sel;
     pos = sel;
-    ShowCar(p, sel);
+    ShowCar(this, sel);
     fC0 = 1;
 }
 
@@ -928,8 +926,7 @@ u8* CreateChassisList(int n) { return (u8*)new ("ChassisList") ChassisList(n); }
 
 f32 GetUIFrameTime(void);
 
-static inline void UpdateSlotAnims(u8* p) {
-    SlotStrip* cp = (SlotStrip*)p;
+static inline void UpdateSlotAnims(SlotStrip* cp) {
     int i;
     SlotAnim* e;
     f32 dt;
@@ -999,7 +996,7 @@ int CarPick::Key(int key) {
         if (sel > 0) {
             s32 n = sel - 1;
             this->sel = n;
-            ShowCar(p, n);
+            ShowCar(this, n);
         } else {
             SuppressKeySound();
             PlayUISound(1);
@@ -1009,7 +1006,7 @@ int CarPick::Key(int key) {
         s32 n = sel + 1;
         if (n < count) {
             this->sel = n;
-            ShowCar(p, n);
+            ShowCar(this, n);
         } else {
             SuppressKeySound();
             PlayUISound(1);
@@ -1026,7 +1023,7 @@ int CarPick::Key(int key) {
                     on = 1;
                 }
                 paint[8] = on;
-                ShowCar(p, SelectedCar(p));
+                ShowCar(this, SelectedCar(this));
             } else {
                 SuppressKeySound();
             }
@@ -1139,8 +1136,7 @@ void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha
 extern "C" {
 
 // Colour list input: left/right pick the previous/next colour; bumping an end plays the error cue.
-static inline void ShowChangedColor(u8* p) {
-    ColorPick* cp = (ColorPick*)p;
+static inline void ShowChangedColor(ColorPick* cp) {
     VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
     if (lbl_80498C48.alt) {
         const struct { s32 selected; } paint = {cp->sel};
@@ -1149,7 +1145,7 @@ static inline void ShowChangedColor(u8* p) {
         const struct { s32 selected; } paint = {cp->sel};
         GetVehicleColor(v, 0)[1] = paint.selected;
     }
-    DisplaySelectedColor(p, v);
+    DisplaySelectedColor(cp, v);
 }
 
 }  // extern "C"
@@ -1160,8 +1156,8 @@ int ColorPick::Key(int key) {
     case 0x125:
         if (sel > 0) {
             s32 c = --sel;
-            SaveColor(p, c);
-            ShowChangedColor(p);
+            SaveColor(this, c);
+            ShowChangedColor(this);
         } else {
             SuppressKeySound();
             PlayUISound(1);
@@ -1170,8 +1166,8 @@ int ColorPick::Key(int key) {
     case 0x127:
         if (sel < count - 1) {
             s32 c = ++sel;
-            SaveColor(p, c);
-            ShowChangedColor(p);
+            SaveColor(this, c);
+            ShowChangedColor(this);
         } else {
             SuppressKeySound();
             PlayUISound(1);
@@ -1206,7 +1202,7 @@ void CarSlotList::Update(void) {
             e->t = (f32)__fabs(e->t);
         }
     }
-    UpdateSlotAnims((u8*)this);
+    UpdateSlotAnims(this);
     if (list->Unlocked(sel) == 0) {
         UIHideGroup(2);
     } else {
