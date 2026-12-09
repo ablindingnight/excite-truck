@@ -154,7 +154,6 @@ static inline void ScaleAdd(RVec3* v, f32 k, const RVec3* a) {
 }
 
 
-
 s32 gEmitterNameCount;  // effect names
 s32 gEmitterDefCount;  // emitter definitions
 u32* gFullScreenTints; // per-view fog overlay colour
@@ -333,14 +332,14 @@ void ParseTrackEffectDefinition(ValueNode* node) {
     d->ptM = node->GetPointOr("pt_m", zero2);
     d->vK = node->GetPointOr("v_k", zero2);
     d->vM = node->GetPointOr("v_m", zero2);
-    *(ValVec3*)&d->offset = node->GetVec3Or("offset", zero3);
+    d->offset = node->GetVec3Or("offset", zero3);
     d->vScale = node->GetPointOr("v_scale", zero2);
     d->radius = node->GetFloat("radius", 0.001f);
     d->fogDensity = node->GetFloat("fog_density", 0.0f);
     ValVec3 fog = ValVec3(node->GetVec3Or("fog_color", ValV3(1.0f, 1.0f, 1.0f)));
     d->fogColor = PackEmitterColor(fog);
     d->repeat = node->GetInt("repeat", 1);
-    *(ValVec3*)&d->dpos = node->GetVec3Or("dpos", zero3);
+    d->dpos = node->GetVec3Or("dpos", zero3);
     LoadParticleRef(&d->part, node->FindChild("particle"));
     ParseEmitterChunk(&d->chunk, node->FindChild("chunk"));
     gEmitterDefCount++;
