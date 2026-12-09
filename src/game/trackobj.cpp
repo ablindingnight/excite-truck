@@ -573,7 +573,7 @@ int InitializeFrameFromLocal(PlainValMatrix* f, ValueNode* vn, const PlainValMat
     }
     if (parent) {
         TransformPointByMtx(&f->origin, &f->origin, parent);
-        Mat3Mul((Mat3*)f, (const Mat3*)f, (const Mat3*)parent);
+        Mat3Mul(&f->basis, &f->basis, &parent->basis);
     }
     return lf || parent;
 }
@@ -974,7 +974,7 @@ void CreatePlacedObject(ObjDesc* d, const PlacedObj* parent, u32 flags) {
         for (c = d; c; c = c->sibling) {
             PlacedObj p;
             TransformPointByMtx(&p.frame.origin, &c->frame.origin, &parent->frame);
-            Mat3Mul((Mat3*)&p.frame, (const Mat3*)&c->frame, (const Mat3*)parent);
+            Mat3Mul(&p.frame.basis, &c->frame.basis, (const Mat3*)parent);
             ValueNode* node = parent->node;
             p.flags = f;
             p.node = node;

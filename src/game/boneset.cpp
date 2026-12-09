@@ -265,7 +265,7 @@ s32 UpdateBoneTransforms(const BoneSet* set, const BFrame* world, int n, BFrame*
             Mtx33 l = b->rest.r;
             TransposeMat3(&l);
             BFrame* s = &skin[d];
-            Mat3Mul((Mat3*)s, (const Mat3*)&w, (const Mat3*)&l);
+            Mat3Mul((Mat3*)s, (const Mat3*)&w, &l);
             Vec3Storage tmp;
             RotateBoneVector(&tmp, &b->rest.t, s);
             BVec* t = &s->t;

@@ -944,7 +944,7 @@ void ApplyFreeCamPose(CamRec* c) {
         }
     }
     TransformPointByMtx((u8*)&c->pose.origin, &gFreeCamPose.m[2][1], (u8*)&c->carFrame);
-    Mat3Mul((Mat3*)&c->pose, (Mat3*)&gFreeCamPose, (Mat3*)&c->carFrame);
+    Mat3Mul(&c->pose.basis, (Mat3*)&gFreeCamPose, &c->carFrame.basis);
     c->fov = gCameraFov;
 }
 

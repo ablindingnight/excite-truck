@@ -434,7 +434,7 @@ static inline void RotToQuat(const Mat3* r, IQuat* q) {
     }
 }
 
-static inline void FrameToQuat(const PlainValMatrix* f, IQuat* q) { RotToQuat((const Mat3*)f, q); }
+static inline void FrameToQuat(const PlainValMatrix* f, IQuat* q) { RotToQuat(&f->basis, q); }
 
 // The rotation of a unit quaternion.
 static inline void QuatToFrame(PlainValMatrix* f, const IQuat* q) {
@@ -758,7 +758,7 @@ void LoadInterlude(const char* name) {
             c->origin.z = o.z;
             // Bound here, not in a helper: retail keeps this result right below o's on the stack.
             const ValVec3& dir = n->GetVec3("dir");
-            SetRotVec((Mat3*)&c->rot, dir);
+            SetRotVec(&c->rot, dir);
             c->v = n->GetVec3Or("v", XV3(0.0f, 0.0f, 0.0f));
             c->av = n->GetVec3Or("av", XV3(0.0f, 0.0f, 0.0f));
             c->end = TruncateToHundredths(c->time + n->GetFloat("duration", 9999.0f));
@@ -2617,7 +2617,7 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(c->fov));
         FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", c->origin.x, c->origin.y, c->origin.z);
         ValVec3 dir;
-        RotToAxisAngle((const Mat3*)&c->rot, &dir);
+        RotToAxisAngle(&c->rot, &dir);
         FilePrintf(fd, "\t\tdir\t%.2f, %.2f, %.2f\r\n", dir.x, dir.y, dir.z);
         FilePrintf(fd, "\t\tv\t%.2f, %.2f, %.2f\r\n", c->v.x, c->v.y, c->v.z);
         FilePrintf(fd, "\t\tav\t%.2f, %.2f, %.2f\r\n", c->av.x, c->av.y, c->av.z);

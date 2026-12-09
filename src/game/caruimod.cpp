@@ -381,14 +381,14 @@ void CarUIModel::SetPose(const CarUIFrame* f, const f32* wy, const f32* steer) {
             a.x = 0.0f;
             a.y = 3.1415927f;
             a.z = 0.0f;
-            Mat3FromEuler((Mat3*)&r, a);
-            Mat3Mul((Mat3*)&w, (const Mat3*)&r, (const Mat3*)&w);
+            Mat3FromEuler(&r, a);
+            Mat3Mul((Mat3*)&w, &r, (const Mat3*)&w);
         }
         b.x = steer[i] * (left ? 1.0f : -1.0f);
         b.y = 0.0f;
         b.z = 0.0f;
-        Mat3FromEuler((Mat3*)&r2, b);
-        Mat3Mul((Mat3*)&w, (const Mat3*)&r2, (const Mat3*)&w);
+        Mat3FromEuler(&r2, b);
+        Mat3Mul((Mat3*)&w, &r2, (const Mat3*)&w);
         wheels[i] = w;
     }
 }
@@ -957,11 +957,11 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
     } else {
         Identity(&cam);
         Mtx33 ry;
-        Mat3FromEuler((Mat3*)&ry, RVec3(0.0f, yaw, 0.0f));
-        Mat3Mul((Mat3*)&cam, (const Mat3*)&ry, (const Mat3*)&cam);
+        Mat3FromEuler(&ry, RVec3(0.0f, yaw, 0.0f));
+        Mat3Mul((Mat3*)&cam, &ry, (const Mat3*)&cam);
         Mtx33 rx;
-        Mat3FromEuler((Mat3*)&rx, RVec3(pitch, 0.0f, 0.0f));
-        Mat3Mul((Mat3*)&cam, (const Mat3*)&rx, (const Mat3*)&cam);
+        Mat3FromEuler(&rx, RVec3(pitch, 0.0f, 0.0f));
+        Mat3Mul((Mat3*)&cam, &rx, (const Mat3*)&cam);
         f32 rideHeightv = model->rideHeight;
         cam.pos.y -= rideHeightv;
         cam.pos.z -= dist;

@@ -415,7 +415,7 @@ static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
     yz = out->basis.y.z;
     out->basis.y.z = out->basis.z.y;
     out->basis.z.y = yz;
-    MulVecT(&out->origin, &m->origin, (const Mtx33*)&m->basis);
+    MulVecT(&out->origin, &m->origin, &m->basis);
     out->origin.x *= -1.0f;
     out->origin.y *= -1.0f;
     out->origin.z *= -1.0f;
@@ -460,7 +460,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     F4 p2(0.0f, 0.0f, zf * (1.0f - c));
     F4 p3(0.0f, 0.0f, 1.0f / ar);
     MVec4 eye;
-    fn_802CCBC0((const Mtx33*)&inv.basis, p1, p2, p3);
+    fn_802CCBC0(&inv.basis, p1, p2, p3);
     u8* vis = ctx->vis;
     int k = 0;
     vis[k++] = 0x81;

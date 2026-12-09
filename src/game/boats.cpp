@@ -95,8 +95,8 @@ void DrawBoats(void) {
         ang.x = roll;
         ang.y = 0.0f;
         ang.z = roll;
-        Mat3FromEuler((Mat3*)&rot, ang);
-        Mat3Mul((Mat3*)&m, (const Mat3*)&rot, (const Mat3*)&m);
+        Mat3FromEuler(&rot, ang);
+        Mat3Mul(&m.basis, &rot, &m.basis);
         ValVec3& pos = m.origin;
         pos.x += b.pos.x;
         pos.y += b.pos.y;
