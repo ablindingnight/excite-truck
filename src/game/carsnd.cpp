@@ -81,7 +81,7 @@ public:
 namespace {  // private to this file: CarBody reaches it only through CreateCarSound and its own view
 class CarSound : public CarSoundBase {  /* Helper name unproven */
 public:
-    CarSound(unsigned char *vehicle);
+    CarSound(CarBody *vehicle);
     virtual ~CarSound();        // 0x08
     virtual void Update();      // 0x0C
     virtual void Reset();       // 0x10
@@ -96,7 +96,7 @@ public:
     virtual void vf34();
     virtual void vf38();
 
-    unsigned char *vehicle;  /* 0x04 */
+    CarBody *vehicle;  /* 0x04 */
     HudPart *p08;
     HudPart *flash;          /* 0x0C: the flash picked from flashes[] */
     HudPart *flashes[2];     /* 0x10 */
@@ -125,7 +125,7 @@ public:
 }  // namespace
 
 // Builds the sound parts for a vehicle; the extra ones exist only for the 'PCAR' type.
-inline CarSound::CarSound(unsigned char *vehicle) {
+inline CarSound::CarSound(CarBody *vehicle) {
     void *owner;
     void *res;
     bool isCar;
@@ -134,10 +134,10 @@ inline CarSound::CarSound(unsigned char *vehicle) {
     void *res2;
 
     this->vehicle = vehicle;
-    res = (unsigned char *)&((CarBody *)vehicle)->vel;
-    res2 = (unsigned char *)&((CarBody *)vehicle)->mtx.pos;
-    owner = (void *)((CarBody *)vehicle)->index;
-    const long type = ((CarBody *)vehicle)->type;
+    res = (unsigned char *)&vehicle->vel;
+    res2 = (unsigned char *)&vehicle->mtx.pos;
+    owner = (void *)vehicle->index;
+    const long type = vehicle->type;
     isCar = type == 0x50434152;
     if (isCar) {
         this->p28 = (HudPart *)Create3DSound("waterbounce.sfx", 5, res, res2);
@@ -213,10 +213,10 @@ inline CarSound::CarSound(unsigned char *vehicle) {
     this->boostLevel = lbl_80563370;
     this->started = 0;
     this->startPending = 0;
-    this->b71 = (FindVehicle(((CarBody *)vehicle)->ident.vehicle)->flags >> 2) & 1;
+    this->b71 = (FindVehicle(vehicle->ident.vehicle)->flags >> 2) & 1;
 }
 
-extern "C" void *CreateCarSound(unsigned char *vehicle) {
+extern "C" void *CreateCarSound(CarBody *vehicle) {
     return new ("carsnd") CarSound(vehicle);
 }
 
@@ -313,9 +313,9 @@ static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
 
 void CarSound::Update() {
     bool boost;
-    unsigned char *v;
+    CarBody *v;
     int underwater;
-    unsigned char *wheel;
+    CbWheel *wheel;
     bool single;
     int k;
 
@@ -334,7 +334,7 @@ void CarSound::Update() {
                 startPending = 0;
             }
         } else {
-            int moving = ((CarBody *)vehicle)->turboTimeLeft > __float_epsilon[0];
+            int moving = vehicle->turboTimeLeft > __float_epsilon[0];
             if (!moving) {
                 started = 0;
                 HudPart_Hide(start);
@@ -347,8 +347,8 @@ void CarSound::Update() {
         float t;
         float step;
         v = vehicle;
-        base = ((CarBody *)v)->usingBoost == 0 ? lbl_80563374 : lbl_80563378;
-        t = HudClamp01((((CarBody *)v)->engineHeat - base) / ((lbl_8056337C + base) - base));
+        base = v->usingBoost == 0 ? lbl_80563374 : lbl_80563378;
+        t = HudClamp01((v->engineHeat - base) / ((lbl_8056337C + base) - base));
         step = (lbl_80563370 + t * lbl_80563368) - boostLevel;
         step = lbl_80563380 < step ? lbl_80563380 : step;
         step = step > lbl_80563384 ? step : lbl_80563384;
@@ -362,7 +362,7 @@ void CarSound::Update() {
     }
 
     if (flash != 0) {
-        int hit = ((CarBody *)vehicle)->boostTime > lbl_8056338C;
+        int hit = vehicle->boostTime > lbl_8056338C;
         if (hit) {
             flashLevel = lbl_80563368;
         } else {
@@ -387,10 +387,10 @@ void CarSound::Update() {
 
     if (speedLines != 0) {
         v = vehicle;
-        int enabled = ((CarBody *)v)->usingBoost;
+        int enabled = v->usingBoost;
         speedAlpha = lbl_80563368;
         if (enabled) {
-            float x = ((CarBody *)v)->engineHeat;
+            float x = v->engineHeat;
             float level;
             HudPart_Show(speedLines);
             level = lbl_80563374 + lbl_80563374 * (x * x);
@@ -406,9 +406,9 @@ void CarSound::Update() {
         float ground;
         float mag;
         float inv;
-        speed = ((CarBody *)vehicle)->airTime;
+        speed = vehicle->airTime;
         if (speed > lbl_80563394) {
-            float airGain = HudClamp01((((CarBody *)vehicle)->speed - lbl_80563398) / lbl_8056339C);
+            float airGain = HudClamp01((vehicle->speed - lbl_80563398) / lbl_8056339C);
             float airGainScale = lbl_80563368;
             float a = lbl_80563370 + airGain * airGainScale;
             float airSpeedGain = HudClamp01((speed - lbl_80563394) / lbl_805633A0);
@@ -419,8 +419,8 @@ void CarSound::Update() {
         } else {
             HudPart_Hide(air);
         }
-        ground = GetGroundHeightKeepHint((short *)((unsigned char *)&((CarBody *)vehicle)->hint), ((CarBody *)vehicle)->mtx.pos.x, ((CarBody *)vehicle)->mtx.pos.z);
-        HudVec dir = *(HudVec *)&((CarBody *)vehicle)->vel;
+        ground = GetGroundHeightKeepHint((short *)&vehicle->hint, vehicle->mtx.pos.x, vehicle->mtx.pos.z);
+        HudVec dir = *(HudVec *)&vehicle->vel;
         mag = PSVECMag(&dir);
         mag = mag > lbl_80563388 ? mag : lbl_80563388;
         inv = lbl_80563368 / mag;
@@ -429,7 +429,7 @@ void CarSound::Update() {
         dir.z *= inv;
         single = GetPhysViewCount() == 1;
         boost = 0;
-        if (!fn_801796C4() && single && ((CarBody *)vehicle)->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
+        if (!fn_801796C4() && single && vehicle->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
             dir.y > lbl_805633AC && (!HasTrackMusic() || HasNoTrackMusic())) {
             boost = 1;
         }
@@ -443,7 +443,7 @@ void CarSound::Update() {
     }
 
     if (tilt != 0) {
-        float x = ((CarBody *)vehicle)->overheatTime;
+        float x = vehicle->overheatTime;
         int on = x > lbl_80563370;
         if (on) {
             if (x > lbl_805633BC) {
@@ -460,26 +460,26 @@ void CarSound::Update() {
     }
 
     underwater = 0;
-    wheel = (unsigned char *)&((CarBody *)vehicle)->wheels;
+    wheel = vehicle->wheels;
     for (k = 0; k < 4; k++) {
         HudVec p;
         v = vehicle;
-        HudVec *in = (HudVec *)((CbWheel *)wheel)->local;
-        HudXform(&p, in, (float *)((unsigned char *)&((CarBody *)v)->mtx));
-        p.x += ((CarBody *)v)->mtx.pos.x;
-        p.y += ((CarBody *)v)->mtx.pos.y;
-        p.z += ((CarBody *)v)->mtx.pos.z;
+        HudVec *in = (HudVec *)wheel->local;
+        HudXform(&p, in, (float *)&v->mtx);
+        p.x += v->mtx.pos.x;
+        p.y += v->mtx.pos.y;
+        p.z += v->mtx.pos.z;
         if (p.y < GetWaterHeight()) {
             underwater = 1;
             break;
         }
-        wheel += 0x74;
+        wheel++;
     }
 
     if (splash != 0 && HasWater()) {
         if (underwater) {
             float splashSpeedScale = lbl_805633C8;
-            float verticalSpeed = ((CarBody *)vehicle)->speed;
+            float verticalSpeed = vehicle->speed;
             float s = splashSpeedScale * verticalSpeed;
             float splashAlphaWeight = HudClamp01((s - lbl_80563370) / lbl_805633CC);
             float splashAlphaScale = lbl_805633D0;
@@ -504,10 +504,10 @@ void CarSound::Update() {
         int shown = 0;
         float spd;
         v = vehicle;
-        spd = ((CarBody *)v)->speed;
-        if (FAbs(((CarBody *)v)->f2690) <= __float_epsilon[0] && spd > lbl_805633DC && ((CarBody *)v)->airborne > 1 &&
+        spd = v->speed;
+        if (FAbs(v->f2690) <= __float_epsilon[0] && spd > lbl_805633DC && v->airborne > 1 &&
             !underwater) {
-            float dot = FAbs(PSVECDotProduct(((HudVec *)((unsigned char *)&((CarBody *)v)->vel)), ((HudVec *)((unsigned char *)&((CarBody *)v)->mtx))));
+            float dot = FAbs(PSVECDotProduct((HudVec *)&v->vel, (HudVec *)&v->mtx));
             float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? lbl_805633E0 : lbl_805633E4);
             shown = dot > lim;
             if (shown) {
@@ -532,7 +532,7 @@ extern void RouteSoundToPlayer(void *, void *, long);
 
 // Applies the current mode (0 while fn_80009C84 is set, otherwise 2) to the three optional parts.
 void CarSound::Reset() {
-    void *owner = (void *)((CarBody *)vehicle)->index;
+    void *owner = (void *)vehicle->index;
     long busy = fn_80009C84();
     long mode = 2;
     if (busy) mode = 0;
