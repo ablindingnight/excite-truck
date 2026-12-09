@@ -256,10 +256,7 @@ const f32 kMinAxis = -1;
 }  // namespace
 
 static inline f32 Clamp1(f32 x) {
-    f32 r = 1.0f;
-    r = r < x ? r : x;
-    r = r > kMinAxis ? r : kMinAxis;
-    return r;
+    return MaxF(MinF(1.0f, x), kMinAxis);
 }
 
 void UpdateJoystickInput(Remote* r, const KStatus* k) {
