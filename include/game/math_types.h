@@ -1,7 +1,7 @@
 #ifndef GAME_MATH_TYPES_H
 #define GAME_MATH_TYPES_H
 
-// The game's plain 3-vector and 3x3 matrix (rows m[0..2]) and the matrix helpers racing.cpp defines (Mat3FromEuler:
+// The game's plain 3-vector, and the helpers of the 3x3 matrix (Mat3, valvec3.h) that racing.cpp defines (Mat3FromEuler:
 // Y, then X, then Z). One declaration for every unit (port ODR work, 2026-11-16). Names unproven.
 #include "game/valvec3.h"
 

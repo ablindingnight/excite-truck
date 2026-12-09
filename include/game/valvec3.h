@@ -23,7 +23,8 @@ double cos(double x);
 double sin(double x);
 }
 
-// The 3x3 matrix: its x, y and z rows. The Set* helpers are betarace's (names unproven).
+// The game's 3x3 matrix: its x, y and z rows (it copies a row at a time, as retail does). One class for what used
+// to be Mat3 (float m[3][3]), MatRows and Mtx33 (xx..zz). Names unproven.
 struct Mat3 {
     void SetRotX(float a) {
         float c = cos(a);

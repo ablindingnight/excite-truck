@@ -38,14 +38,13 @@ static inline ValPoint CopyValPoint(ValPoint point) {
     return point;
 }
 
-// A rotation: its x, y and z rows (names unproven). Retail copies one a row at a time, which MWCC does for three members
-// but not for an array.
+// The older name of Mat3 (valvec3.h): one class since the matrix merge of 2026-12-08.
 typedef Mat3 MatRows;
 
-// The game's 0x30 pose: three rotation rows, then the origin. Mat() is the rotation as math_types.h's Mat3 (same
-// 0x24 bytes) for the matrix helpers (Mat3Mul, Mat3FromEuler): retail hands one pointer to both (interlude
-// PlaceInterludeCar -> placecar PlaceCarOnLine(CarPlace*) and Mat3Mul). This is the one documented cast of the vector
-// unification (2026-11-16): a union changes the copy forms (rmtx.h test), and so does a constructor-less base class.
+// The game's 0x30 pose: the rotation (a Mat3: three rows), then the origin. A whole pose copies as 9 words then 3; a
+// Mat3 alone copies a row at a time. Mat() is the rotation through a same-type cast: five lines that take the
+// address of a local or global pose's rotation need it (gx Invert x2, namedcam, racerslot, soundmgr Ident; retail
+// evidence, spelling unproven). Everywhere else write .basis.
 struct ValMatrix {
     ValMatrix(void) {}
     MatRows basis;
