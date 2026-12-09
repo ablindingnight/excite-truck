@@ -166,13 +166,9 @@ struct Spark {
     f32 t;    // offset 0x18
 };
 
-struct XVec {
-    f32 v[3];
-};
-
 struct Explosion {
     f32 t;            // offset 0x0
-    XVec pos;         // offset 0x4
+    ValVec3 pos;      // offset 0x4
     FXSequence* seq;  // offset 0x10
 };
 
@@ -353,7 +349,7 @@ void DrawAllSystems(void) {
 void AddExplosionSequence(const Vec* pos, FXSequence* seq, f32 scale) {
     if (seq && (u32)gExplosions.count < 16) {
         gExplosions.ex[gExplosions.count].t = GetWorldTime();
-        *(ValVec3*)&gExplosions.ex[gExplosions.count].pos = *(const ValVec3*)pos;
+        gExplosions.ex[gExplosions.count].pos = *(const ValVec3*)pos;
         gExplosions.ex[gExplosions.count].seq = seq;
         gExplosions.count++;
     }
