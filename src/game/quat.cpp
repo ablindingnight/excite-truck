@@ -2,11 +2,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 
-extern "C" {
-double sqrt(double x);
-double atan2(double y, double x);
-double sin(double x);
-}
+#include <math.h>
 
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
@@ -37,10 +33,6 @@ static inline void QuatAdd(Quat* d, const Quat* a, const Quat* b) {
     d->z = a->z + b->z;
     d->w = a->w + b->w;
 }
-
-static inline f32 sqrtf(f32 x) { return sqrt(x); }
-static inline f32 sinf(f32 x) { return sin(x); }
-static inline f32 atan2f(f32 y, f32 x) { return atan2(y, x); }
 
 
 extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
