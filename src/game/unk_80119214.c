@@ -109,8 +109,6 @@ static void fn_801195A0(void *arg0) {
 
 // Moves buffered data from a track's ring into its voice buffers, splitting interleaved stereo into the left and
 // right voices.
-#pragma push
-#pragma opt_dead_assignments off
 static void try_a_mix(StreamTrack *t) {
     u16 *src;
     u32 n;
@@ -165,7 +163,6 @@ static void try_a_mix(StreamTrack *t) {
         }
     }
 }
-#pragma pop
 
 // Keeps a track's voices fed: tops them up from the ring, or writes silence while the voices outrun the data.
 static s32 Ready(StreamTrack *t) {

@@ -991,8 +991,9 @@ config.libs.append(
             Object(Matching, "game/trackmap.cpp"),
             Object(Matching, "game/unk_80116BD4.c", mw_version="GC/3.0a5",
                    cflags=[*cflags_base, "-use_lmw_stmw on", "-str reuse,pool,readonly", "-fp_contract off", "-D_IEEE_LIBM", "-inline noauto"]),
+            # RAD's sound streaming file was built at optimization level 3 with instruction scheduling still on.
             Object(Matching, "game/unk_80119214.c", mw_version="GC/3.0a5",
-                   cflags=[*cflags_base, "-use_lmw_stmw on", "-str reuse,pool,readonly", "-fp_contract off", "-D_IEEE_LIBM", "-inline noauto"]),
+                   cflags=[*["-O3,p" if f == "-O4,p" else f for f in cflags_base], "-schedule on", "-use_lmw_stmw on", "-str reuse,pool,readonly", "-fp_contract off", "-D_IEEE_LIBM", "-inline noauto"]),
             Object(Matching, "game/unk_8011AE18.c", mw_version="GC/3.0a5",
                    cflags=[*cflags_base, "-use_lmw_stmw on", "-str reuse,pool,readonly", "-fp_contract off", "-D_IEEE_LIBM", "-inline noauto"]),
             Object(Matching, "game/unk_8011C3A8.c", mw_version="GC/3.0a5",
