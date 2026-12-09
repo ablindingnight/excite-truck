@@ -180,11 +180,6 @@ void UnloadLapModels(void) {
 }
 
 /* Helper name unproven */
-static inline LapState* LapAt(int view) {
-    return &gLapDisplays[view];
-}
-
-/* Helper name unproven */
 static inline s32 LapShown(int view) {
     return gLapDisplays[view].shown;
 }
@@ -193,28 +188,25 @@ void UpdateLapDisplay(void) {
     if (!gLapBannerOn) {
         return;
     }
-    s32 shown;
-    LapState* s;
     int which = -1;
     int view = GetCurrentViewIndex();
     int car = GetViewCar(-1);
     s32 lap = GetCarInfo(car)->lap;
-    s = LapAt(view);
-    if (car != s->car || lap < s->lap) {
+    if (car != gLapDisplays[view].car || lap < gLapDisplays[view].lap) {
         gLapDisplays[view].hold = 0.0f;
-        s->car = car;
+        gLapDisplays[view].car = car;
         gLapDisplays[view].shown = lap;
         gLapDisplays[view].lap = lap;
-    } else if (lap != s->lap) {
-        s->shown = s->lap;
-        s->lap = lap;
-        s->hold = 3.0f;
-    } else if (s->hold < 0.001f) {
-        s->shown = s->lap;
+    } else if (lap != gLapDisplays[view].lap) {
+        gLapDisplays[view].shown = gLapDisplays[view].lap;
+        gLapDisplays[view].lap = lap;
+        gLapDisplays[view].hold = 3.0f;
+    } else if (gLapDisplays[view].hold < 0.001f) {
+        gLapDisplays[view].shown = gLapDisplays[view].lap;
     } else {
-        s->hold -= GetWorldFrameTime();
+        gLapDisplays[view].hold -= GetWorldFrameTime();
     }
-    shown = LapShown(view);
+    s32 shown = LapShown(view);
     s32 laps = GetRaceProgress()->laps;
     if (gZoneLiteFreeLaps || shown >= laps) {
         which = 3;
