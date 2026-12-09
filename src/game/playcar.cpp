@@ -1416,7 +1416,8 @@ void PlayerDriver::vf48(void) {
     f32 gl = c4->wheels[2].comp;
     grip = gl + gr;
     rough = VMag(&c4->push);
-    lim = MinF(1.0f, Mul(10.0f, body->stallTime));
+    lim = body->stallTime;
+    lim = MinF(1.0f, 10.0f * lim);
     ga = 0.033000004f * rough + lim;
     f40 = 0.8f * f40 + 0.0039600004f * rough;
     gb = f40 + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
