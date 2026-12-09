@@ -193,15 +193,6 @@ static inline int ClampI(int v, int lo, int hi) {
     return a < hi ? a : hi;
 }
 
-static inline int ToByte(const f32& x) {
-    int v = (int)(255.0f * x);
-    v = v > 0 ? v : 0;
-    return v < 0xFF ? v : 0xFF;
-}
-static inline int ToByte2(f32 x) {
-    int v = MaxI((int)(255.0f * x), 0);
-    return v < 0xFF ? v : 0xFF;
-}
 
 extern "C" {
 
@@ -290,7 +281,7 @@ void CalculateFabricCorner(FabricCorner* out, ValueNode* vn, const RMtx* m) {
     out->pos.z += m->pos.z;
     out->u = uv.x;
     out->v = uv.y;
-    out->color = ARGB(0xFF, ToByte2(c.x), ToByte(c.y), ToByte(c.z));
+    out->color = ARGB(0xFF, ClampByte(255.0f * c.x), ClampByte(255.0f * c.y), ClampByte(255.0f * c.z));
 }
 
 int GetBase64Value(ValueNode* vn, const char* key, f32* out, int size) {
