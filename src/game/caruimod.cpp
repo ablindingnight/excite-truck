@@ -2,6 +2,7 @@
 // efx bone mesh read from the car's .car folder), its resource loader and the menu state that
 // draws it. Names are guesses apart from the file names, value keys and messages.
 #include "game/common.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/red.h"
@@ -79,17 +80,7 @@ void GamePanic(const char* fmt, ...);
 }
 
 
-static inline void Scale(Vec* out, const Vec* in, f32 s) {
-    out->x = in->x * s;
-    out->y = in->y * s;
-    out->z = in->z * s;
-}
 
-static inline void MAdd(Vec* out, const Vec* a, const Vec* d, f32 s) {
-    out->x = a->x + d->x * s;
-    out->y = a->y + d->y * s;
-    out->z = a->z + d->z * s;
-}
 
 static inline void Lift(Vec* v, f32 y) {
     v->x = 0.0f;
@@ -173,7 +164,7 @@ void SetCarUiLight(void) {
     Vec d;
     Vec v;
     SetVec(&v, 0.0f, 250.0f, -150.0f);
-    Scale(&d, &v, -1.0f);
+    TScale(&d, &v, -1.0f);
     PSVECNormalize(&d, &d);
     SetRenderLightDirection(&d);
 }
@@ -413,7 +404,7 @@ void CarUIModel::DrawEfx(void) {
         Vec* a = (Vec*)&bones[facingPos];
         *a = p;
         Vec* b = (Vec*)&bones[facingNeg];
-        Scale(b, &p, -1.0f);
+        TScale(b, &p, -1.0f);
         s32* bs = boneset;
         if (bs) {
             for (int i = 0; i < sizeof(wheelY) / sizeof(wheelY[0]); i++) {
@@ -913,12 +904,12 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             cam.b.v[2].y = 0.0f;
             cam.b.v[2].z = c2;
             MulM(m, rotation, m);
-            MAdd(&cam.pos, &gCarUICameraTarget, &cam.b.v[2], -d);
+            TAddS(&cam.pos, &gCarUICameraTarget, &cam.b.v[2], -d);
             // PROVISIONAL: original camera-axis translation grouping is unproven.
-            MAdd(&cam.pos, &cam.pos, &cam.b.v[0], -offX);
+            TAddS(&cam.pos, &cam.pos, &cam.b.v[0], -offX);
             f32 clearance;
             f32 ny = -offY;
-            MAdd(&cam.pos, &cam.pos, &cam.b.v[1], ny);
+            TAddS(&cam.pos, &cam.pos, &cam.b.v[1], ny);
             clearance = 2.0f * aspect;
             if (!gCarUITrackScene) {
                 break;
@@ -1208,7 +1199,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                             GetMinWorldSlot(i, &p);
                         } else {
                             InitializeCarSlotView(&p, bg, model);
-                            Scale(&p.shadow, &p.frame.b.v[2], -Mph(30.0f));
+                            TScale(&p.shadow, &p.frame.b.v[2], -Mph(30.0f));
                         }
                         off = p.shadow;
                     }
