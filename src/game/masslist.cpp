@@ -324,21 +324,19 @@ void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const 
     s->v60 = MassVec(avel->x, avel->y, avel->z);
 }
 
-static inline f32 Dot3Rev(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
-
 static inline void MulVec(ValVec3* out, const ValVec3* in, const ValMatrix* m) {
     const f32* r = &m->basis.x.x;
     if (out == in) {
-        f32 x = Dot3Rev(in->x, r[0], in->y, r[3], in->z, r[6]);
-        f32 y = Dot3Rev(in->x, r[1], in->y, r[4], in->z, r[7]);
-        f32 z = Dot3Rev(in->x, r[2], in->y, r[5], in->z, r[8]);
+        f32 x = Dot3(in->x, r[0], in->y, r[3], in->z, r[6]);
+        f32 y = Dot3(in->x, r[1], in->y, r[4], in->z, r[7]);
+        f32 z = Dot3(in->x, r[2], in->y, r[5], in->z, r[8]);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3Rev(in->x, r[0], in->y, r[3], in->z, r[6]);
-        out->y = Dot3Rev(in->x, r[1], in->y, r[4], in->z, r[7]);
-        out->z = Dot3Rev(in->x, r[2], in->y, r[5], in->z, r[8]);
+        out->x = Dot3(in->x, r[0], in->y, r[3], in->z, r[6]);
+        out->y = Dot3(in->x, r[1], in->y, r[4], in->z, r[7]);
+        out->z = Dot3(in->x, r[2], in->y, r[5], in->z, r[8]);
     }
 }
 

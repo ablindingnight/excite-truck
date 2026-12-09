@@ -29,6 +29,8 @@
 #include "game/clamp01.h"
 #include "game/haschild.h"
 #include "game/ease.h"
+#include "game/stopsound.h"
+#include "game/strcopy.h"
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -209,27 +211,9 @@ static inline void Play(GameSound* s) {
     }
 }
 
-static inline void Stop(GameSound* s) {
-    if (s) {
-        s->Stop();
-    }
-}
-
 static inline void PlayIdle(GameSound* s) {
     if (s && !s->playing) {
         s->Play();
-    }
-}
-
-static inline void StrCopyN(char* dst, const char* src, int len) {
-    char* d = dst;
-    int n = len;
-    const char* s = src;
-    while ((*d++ = *s++) != 0) {
-        if (--n <= 0) {
-            d[-1] = 0;
-            break;
-        }
     }
 }
 
@@ -583,11 +567,11 @@ void RingResults::Update(int score, int rings, int bonus) {
         {
             static LocString s("ResultsOverlay:TIME_BONUS_CAPS");
             if (noBonus) {
-                StrCopyN(timeBonus, "", 0x14);
-                StrCopyN(bonusTitle, "", 0x14);
+                SafeStrCopy(timeBonus, "", 0x14);
+                SafeStrCopy(bonusTitle, "", 0x14);
             } else {
                 FormatTime(timeBonus, 0x14, 2, shown);
-                StrCopyN(bonusTitle, s.Get(), 0x14);
+                SafeStrCopy(bonusTitle, s.Get(), 0x14);
             }
         }
         FormatIntegerBuffer(finalScore, 0x14, score);
@@ -595,9 +579,9 @@ void RingResults::Update(int score, int rings, int bonus) {
         {
             int g = FindGradeForScore(score);
             if (g != -1) {
-                StrCopyN(grade, GetGradeDisplayName(g), 0xA);
+                SafeStrCopy(grade, GetGradeDisplayName(g), 0xA);
             } else {
-                StrCopyN(grade, "-", 0xA);
+                SafeStrCopy(grade, "-", 0xA);
             }
         }
         if (fF8) {
@@ -1325,7 +1309,7 @@ inline void RingChalMaster::Reset(void) {
     b9C = 1;
     fA0 = -100.0f;
     results.Reset();
-    Stop(sPreRace);
+    StopSound(sPreRace);
     bA8 = 0;
 }
 
@@ -1468,13 +1452,13 @@ inline void RingResults::Reset(void) {
     if (layout) {
         layout->StopAll();
     }
-    Stop(sBonus);
-    Stop(sNoBonus);
-    Stop(s1C);
+    StopSound(sBonus);
+    StopSound(sNoBonus);
+    StopSound(s1C);
     b20 = 0;
-    Stop(s24);
-    Stop(s28);
-    Stop(s2C);
+    StopSound(s24);
+    StopSound(s28);
+    StopSound(s2C);
 }
 
 inline int RingChalMaster::DrawIntro(int view) {
@@ -1552,9 +1536,9 @@ inline void RingResults::Load(void) {
         Bind(2, "difficulty_level", &fF0),
         gBindingEnd,
     };
-    StrCopyN(noBonusScore, "100", 0x14);
-    StrCopyN(timeLeft, "50", 0x14);
-    StrCopyN(finalScore, "150", 0x14);
+    SafeStrCopy(noBonusScore, "100", 0x14);
+    SafeStrCopy(timeLeft, "50", 0x14);
+    SafeStrCopy(finalScore, "150", 0x14);
     FormatTime(timeBonus, 0x14, 2, 75.0f);
     fF0 = GetDifficultyLevel() + 1;
     fF4 = layout->Add("a_ring_finish.val", (int)(b));
@@ -1666,10 +1650,10 @@ inline int RingChalMaster::HandleKey(int p, int key) {
             if (results.layout) {
                 results.layout->SkipToEnd();
             }
-            Stop(results.sBonus);
-            Stop(results.sNoBonus);
-            Stop(results.s28);
-            Stop(results.s2C);
+            StopSound(results.sBonus);
+            StopSound(results.sNoBonus);
+            StopSound(results.s28);
+            StopSound(results.s2C);
             results.start = gPhysicsTime - 1.0f;
             results.b8 = 0;
         }
@@ -2184,13 +2168,13 @@ inline void RingChalMaster::Update(void) {
                     fA0 = gPhysicsTime;
                 }
                 if (arena.b48) {
-                    StrCopyN(results.bB2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
-                    StrCopyN(results.bC6, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
-                    StrCopyN(results.complete, "", 0x14);
+                    SafeStrCopy(results.bB2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
+                    SafeStrCopy(results.bC6, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
+                    SafeStrCopy(results.complete, "", 0x14);
                 } else {
-                    StrCopyN(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
-                    StrCopyN(results.bB2, "", 0x14);
-                    StrCopyN(results.bC6, "", 0x14);
+                    SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
+                    SafeStrCopy(results.bB2, "", 0x14);
+                    SafeStrCopy(results.bC6, "", 0x14);
                 }
                 {
                     // Two casts of the time, the grade's first: every cast owns its own conversion slot, handed out in

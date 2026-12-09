@@ -103,8 +103,6 @@ void AnimateWidgetFadeOut(UIWidget* self,float duration);
 void DrawStyledTextWithEffects(int,int,int,const char*,u32);
 void DrawStyledText(int,int,int,int,int,int,const char*,u32,unsigned char,float);
 void ConvertTextRect(int,const char*,int,int,int*,int*,int*,int*);
-inline int WidgetMinInt(int value,int limit){if(value<limit)return value;return limit;}
-inline int WidgetMaxInt(int value,int limit){if(value>limit)return value;return limit;}
 void UpdateWidgetBounds(UILabel* self);
 
 
@@ -386,18 +384,17 @@ struct ModelFitBoundsNew {
 };
 extern "C" {ModelFitMatrixNew* GetCameraMatrix();void GetModelBox(int,ModelFitBoundsNew*);void GetProjectionParams(float*,float*,float*,float*);
 }
-static inline float ModelDot3(float ax,float bx,float ay,float by,float az,float bz){return ax*bx+ay*by+az*bz;}
 static inline void ModelFitTransformNew(RotationVec* out,const ModelFitMatrixNew* mm,const RotationVec* v){
  const float (*mrow)[3]=(const float (*)[3])&mm->basis;
  if(out==v){
-  float x=ModelDot3(v->x,mrow[0][0],v->y,mrow[1][0],v->z,mrow[2][0]);
-  float y=ModelDot3(v->x,mrow[0][1],v->y,mrow[1][1],v->z,mrow[2][1]);
-  float z=ModelDot3(v->x,mrow[0][2],v->y,mrow[1][2],v->z,mrow[2][2]);
+  float x=Dot3(v->x,mrow[0][0],v->y,mrow[1][0],v->z,mrow[2][0]);
+  float y=Dot3(v->x,mrow[0][1],v->y,mrow[1][1],v->z,mrow[2][1]);
+  float z=Dot3(v->x,mrow[0][2],v->y,mrow[1][2],v->z,mrow[2][2]);
   out->x=x;out->y=y;out->z=z;
  }else{
-  out->x=ModelDot3(v->x,mrow[0][0],v->y,mrow[1][0],v->z,mrow[2][0]);
-  out->y=ModelDot3(v->x,mrow[0][1],v->y,mrow[1][1],v->z,mrow[2][1]);
-  out->z=ModelDot3(v->x,mrow[0][2],v->y,mrow[1][2],v->z,mrow[2][2]);
+  out->x=Dot3(v->x,mrow[0][0],v->y,mrow[1][0],v->z,mrow[2][0]);
+  out->y=Dot3(v->x,mrow[0][1],v->y,mrow[1][1],v->z,mrow[2][1]);
+  out->z=Dot3(v->x,mrow[0][2],v->y,mrow[1][2],v->z,mrow[2][2]);
  }
 }
 inline float ModelFitBoundsNew::RadiusNew() const {
@@ -895,8 +892,8 @@ void UILabel::Slot28(void) {
 void UpdateWidgetBounds(UILabel* self){
  int left,top,right,bottom;const char* text=self->Slot88();
  ConvertTextRect(self->textStyle,text,self->textX+self->left,self->textY+self->top,&left,&top,&right,&bottom);
- left=WidgetMinInt(left,self->left);int oldLeft=self->left;right=WidgetMaxInt(right,oldLeft+self->Slot78());
- top=WidgetMinInt(top,self->top);bottom=WidgetMaxInt(bottom,self->bottom);
+ left=MinI(left,self->left);int oldLeft=self->left;right=MaxI(right,oldLeft+self->Slot78());
+ top=MinI(top,self->top);bottom=MaxI(bottom,self->bottom);
  self->textX+=self->left-left;self->textY+=self->top-top;
  self->Slot1C(left,top);SetWidgetSize(self,right-left,bottom-top);
 }
@@ -2287,7 +2284,7 @@ void TextBox::Slot28(void) {
  }
  finish:if(owned)PopUIContext();
 }
-ButtonList::ButtonList(CycleList* list,WidgetDesc* desc) : UIWidget(desc), list(list) {font=gTextGetFont("uifnt.gtx");count=WidgetMinInt(WidgetMaxInt(desc->field9c,1),3);x=(float)gLayoutWidth/(-2.0f);x+=(float)left;y=(float)gLayoutHeight/2.0f-(float)top;lineHeight=(5.0f)+(float)GetGTextFontHeight(font);period=lineHeight*(float)this->list->rows;upper=y+(0.5f)*period;lower=y-(0.5f)*period;int row=0;rows=(RollingRow*)operator new[](this->list->rows*12,"button_info");for(int i=this->list->cur;i<this->list->rows;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}for(int i=0;i<this->list->cur;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}direction=0;stamp=GetElapsedSeconds();elapsed=(0.0f);nextStamp=GetElapsedSeconds();focus=0;token=MakeWidgetToken(left,top);}
+ButtonList::ButtonList(CycleList* list,WidgetDesc* desc) : UIWidget(desc), list(list) {font=gTextGetFont("uifnt.gtx");count=MinI(MaxI(desc->field9c,1),3);x=(float)gLayoutWidth/(-2.0f);x+=(float)left;y=(float)gLayoutHeight/2.0f-(float)top;lineHeight=(5.0f)+(float)GetGTextFontHeight(font);period=lineHeight*(float)this->list->rows;upper=y+(0.5f)*period;lower=y-(0.5f)*period;int row=0;rows=(RollingRow*)operator new[](this->list->rows*12,"button_info");for(int i=this->list->cur;i<this->list->rows;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}for(int i=0;i<this->list->cur;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}direction=0;stamp=GetElapsedSeconds();elapsed=(0.0f);nextStamp=GetElapsedSeconds();focus=0;token=MakeWidgetToken(left,top);}
 ButtonList::~ButtonList(void) {if(rows)operator delete[](rows);rows=0;if(font)ReleaseGTextFont(font);font=0;list=0;}
 void ButtonList::Slot14(void) {focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}
 void ButtonList::Slot7C(void) {UIWidget::Slot7C();}
@@ -2691,8 +2688,8 @@ void UpdateViewportDimensions(UIWidget* source, float opacity) {MapViewportRecei
     int displayWidth;
     int clippedHeight;
 
-    int mapped_x=(int)MapScopeNew((float)gScreenWidth,(float)viewport->left,640.0f);viewport->x=WidgetMinInt(mapped_x,gScreenWidth-2);
-    int mapped_y=(int)MapScopeNew((float)gScreenHeight,(float)viewport->top,480.0f);viewport->y=WidgetMinInt(mapped_y,gScreenHeight-2);
+    int mapped_x=(int)MapScopeNew((float)gScreenWidth,(float)viewport->left,640.0f);viewport->x=MinI(mapped_x,gScreenWidth-2);
+    int mapped_y=(int)MapScopeNew((float)gScreenHeight,(float)viewport->top,480.0f);viewport->y=MinI(mapped_y,gScreenHeight-2);
     displayWidth = gScreenWidth;
     scaledWidth = ((float) displayWidth * (float) ((WidgetDispatch*)source)->Slot78()) / 640.0f;
     if (scaledWidth < (0.0f)) {

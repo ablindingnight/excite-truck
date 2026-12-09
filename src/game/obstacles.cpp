@@ -20,6 +20,7 @@
 #include "game/psys.h"
 #include "game/tscale.h"
 #include <math.h>
+#include "game/lerpmtx.h"
 
 
 class VO {
@@ -1090,15 +1091,6 @@ void FencePole::Update(void) {
 extern f32 gPhysicsTickAlpha;    // draw interpolation factor (1 = current frame)
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-static inline void BlendFencePose(RMtx* dest, const RMtx* previous, const RMtx* current, f32 f) {
-    f32* d = (f32*)dest;
-    const f32* prev = (const f32*)previous;
-    const f32* cur = (const f32*)current;
-    for (int i = 0; i < 12; i++) {
-        *d++ = Lerp(*prev++, *cur++, f);
-    }
-}
-
 // A fence pole's draw state in the frame buffer (FencePole::FillDrawState writes it). Name unproven.
 struct FencePose {
     RMtx pose;  // offset 0x0
@@ -1113,7 +1105,7 @@ static inline void WriteFencePose(u8* buf, FencePole* p) {
         ((FencePose*)out)->pose = p->world;
     } else {
         RMtx t;
-        BlendFencePose(&t, &p->CollVolume::prev, &p->world, f);
+        LerpMtx(&t, &p->CollVolume::prev, &p->world, f);
         ((FencePose*)out)->pose = t;
     }
     ((FencePose*)out)->hint = p->hint[0];

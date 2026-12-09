@@ -31,6 +31,7 @@
 #include "game/psys.h"
 #include "game/units.h"
 #include <math.h>
+#include "game/lerpmtx.h"
 
 
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
@@ -2650,14 +2651,6 @@ extern s32 gPhysicsFrame;  // frame counter
 void UpdateCarDamageModel(CarBody* p, u8* m);
 u32 GetCarGear(CarBody* p);
 void FillCarFlappingParts(CarBody* p, CarDrawState* m);
-static inline void LerpSnapshotMatrix(RMtx* out, const RMtx* previous, const RMtx* current, f32 t) {
-    f32* o = (f32*)out;
-    const f32* prev = (const f32*)previous;
-    const f32* cur = (const f32*)current;
-    for (int i = 0; i < 12; i++) {
-        *o++ = Lerp(*prev++, *cur++, t);
-    }
-}
 
 // Fills this car's render snapshot (0xFA8 bytes at buf + 0x8): the body pose interpolated between the last
 // two physics steps, state flags and gauges, and the four wheels (interpolated hub positions, suspension and
@@ -2672,7 +2665,7 @@ void CarBody::FillDrawState(u8* buf) {
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         *pose = this->world;
     } else {
-        LerpSnapshotMatrix(&tmp, &this->prev, &this->world, gPhysicsTickAlpha);
+        LerpMtx(&tmp, &this->prev, &this->world, gPhysicsTickAlpha);
         *pose = tmp;
     }
     ((CarDrawState*)pose)->hint = this->hint[0];

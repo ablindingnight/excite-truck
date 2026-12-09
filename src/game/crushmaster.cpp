@@ -33,6 +33,7 @@
 #include "game/carbody.h"
 #include <stdarg.h>
 #include <math.h>
+#include "game/stopsound.h"
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -106,12 +107,6 @@ static inline void Play(GameSound* s) {
 static inline void PlayIdle(GameSound* s) {
     if (s && !s->playing) {
         s->Play();
-    }
-}
-
-static inline void Stop(GameSound* s) {
-    if (s) {
-        s->Stop();
     }
 }
 
@@ -872,13 +867,13 @@ inline void CrushResults::Reset(void) {
     if (layout) {
         layout->StopAll();
     }
-    Stop(sBonus);
-    Stop(sNoBonus);
-    Stop(s1C);
+    StopSound(sBonus);
+    StopSound(sNoBonus);
+    StopSound(s1C);
     b20 = 0;
-    Stop(s24);
-    Stop(s28);
-    Stop(s2C);
+    StopSound(s24);
+    StopSound(s28);
+    StopSound(s2C);
 }
 
 inline void CrushResults::Load(void) {
@@ -1060,7 +1055,7 @@ inline void CrushMaster::Reset(void) {
     t18C.Clear();
     t174.Clear();
     results.Reset();
-    Stop(sPreRace);
+    StopSound(sPreRace);
     b2B8 = 0;
 }
 
@@ -1372,10 +1367,10 @@ inline int CrushMaster::HandleKey(int p, int key) {
             if (results.layout) {
                 results.layout->SkipToEnd();
             }
-            Stop(results.sBonus);
-            Stop(results.sNoBonus);
-            Stop(results.s28);
-            Stop(results.s2C);
+            StopSound(results.sBonus);
+            StopSound(results.sNoBonus);
+            StopSound(results.s28);
+            StopSound(results.s2C);
             results.start = gPhysicsTime - 1.0f;
             results.b8 = 0;
         }
