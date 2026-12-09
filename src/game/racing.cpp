@@ -760,17 +760,7 @@ void Mat3FromEuler(Mat3* m, const Vec3& r) {
 }
 
 void Mat3RotZ(Mat3* m, f32 a) {
-    f32 c = cos(a);
-    f32 s = sin(a);
-    m->x.x = c;
-    m->x.y = s;
-    m->x.z = 0.0f;
-    m->y.x = -s;
-    m->y.y = c;
-    m->y.z = 0.0f;
-    m->z.x = 0.0f;
-    m->z.y = 0.0f;
-    m->z.z = 1.0f;
+    m->SetRotZ(a);
 }
 
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
@@ -807,31 +797,11 @@ void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
 }
 
 void Mat3RotX(Mat3* m, f32 a) {
-    f32 c = cos(a);
-    f32 s = sin(a);
-    m->x.x = 1.0f;
-    m->x.y = 0.0f;
-    m->x.z = 0.0f;
-    m->y.x = 0.0f;
-    m->y.y = c;
-    m->y.z = s;
-    m->z.x = 0.0f;
-    m->z.y = -s;
-    m->z.z = c;
+    m->SetRotX(a);
 }
 
 void Mat3RotY(Mat3* m, f32 a) {
-    f32 c = cos(a);
-    f32 s = sin(a);
-    m->x.x = c;
-    m->x.y = 0.0f;
-    m->x.z = -s;
-    m->y.x = 0.0f;
-    m->y.y = 1.0f;
-    m->y.z = 0.0f;
-    m->z.x = s;
-    m->z.y = 0.0f;
-    m->z.z = c;
+    m->SetRotY(a);
 }
 
 

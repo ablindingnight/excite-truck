@@ -464,23 +464,12 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
 extern "C" {
 
 void UpdatePickupSpinFrames(void) {
-    f32 c;
     CamFrame34* m = gPickupSpinFrames;
     int i;
     f32 sub = gPhysicsTickAlpha;
     f32 t = 0.016683351f * ((f32)gPhysicsFrame + sub);
     for (i = 0; i < 16; i++) {
-        c = cos(6.2831855f * (t + (f32)i / 16.0f));
-        f32 s = sin(6.2831855f * (t + (f32)i / 16.0f));
-        m->rot.x.x = c;
-        m->rot.x.y = 0.0f;
-        m->rot.x.z = -s;
-        m->rot.y.x = 0.0f;
-        m->rot.y.y = 1.0f;
-        m->rot.y.z = 0.0f;
-        m->rot.z.x = s;
-        m->rot.z.y = 0.0f;
-        m->rot.z.z = c;
+        m->rot.SetRotY(6.2831855f * (t + (f32)i / 16.0f));
         m++;
     }
 }

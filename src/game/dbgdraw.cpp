@@ -204,15 +204,7 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
 }
 
 static inline void ScaleFrame(DbgFrame* m, f32 s) {
-    m->x.x = s;
-    m->x.y = 0.0f;
-    m->x.z = 0.0f;
-    m->y.x = 0.0f;
-    m->y.y = s;
-    m->y.z = 0.0f;
-    m->z.x = 0.0f;
-    m->z.y = 0.0f;
-    m->z.z = s;
+    m->SetScale(s);
     m->pos.x = 0.0f;
     m->pos.y = 0.0f;
     m->pos.z = 0.0f;

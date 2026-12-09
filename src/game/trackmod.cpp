@@ -1070,20 +1070,8 @@ inline void RotList::Update(void* ctx) {
     for (int i = 0; i < count; i++) {
         Rot* r = &rots[i];
         TMtx m;
-        f32 c;
-        f32 s;
         f32 a = r->speed * GetWorldTime();
-        c = cos(a);
-        s = sin(a);
-        m.r.x.x = c;
-        m.r.x.y = 0.0f;
-        m.r.x.z = -s;
-        m.r.y.x = 0.0f;
-        m.r.y.y = 1.0f;
-        m.r.y.z = 0.0f;
-        m.r.z.x = s;
-        m.r.z.y = 0.0f;
-        m.r.z.z = c;
+        m.r.SetRotY(a);
         Mat3MulD(&m.r, &m.r, r->rot);
         f32* pos = m.t;
         pos[0] = r->pos.values[0];

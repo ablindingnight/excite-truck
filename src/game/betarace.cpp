@@ -3119,9 +3119,7 @@ static inline f32 Wave(f32 time) { return (f32)sin(6.2831855f * (f32)fmod(gSpinT
 // in r30/r31 and the two body pointers in r23/r26 as in retail (2026-11-16 TC helper pushsim).
 static inline void SpinStar(Pickup* t) {  /* Helper name unproven */
     PlainValMatrix* body = (PlainValMatrix*)t->hB8;
-    f32 c;
     f32 ang;
-    f32 s;
     f32 w;
     w = Wave(gPhysicsTime);
     w *= DegToRad(30.0f);
@@ -3130,17 +3128,7 @@ static inline void SpinStar(Pickup* t) {  /* Helper name unproven */
     body->origin.y = t->pos[1];
     body->origin.z = t->pos[2];
     PlainValMatrix* r = (PlainValMatrix*)t->hB8;
-    c = cos(ang);
-    s = sin(ang);
-    r->basis.x.x = c;
-    r->basis.x.y = 0.0f;
-    r->basis.x.z = -s;
-    r->basis.y.x = 0.0f;
-    r->basis.y.y = 1.0f;
-    r->basis.y.z = 0.0f;
-    r->basis.z.x = s;
-    r->basis.z.y = 0.0f;
-    r->basis.z.z = c;
+    r->basis.SetRotY(ang);
 }
 
 inline void Pickup::Update(void) {  /* Helper name unproven */
@@ -3529,20 +3517,6 @@ static inline void MtxMul(Mat3* pd, const Mat3* pa, const Mat3* pb) {
 
 
 // The morph gadget: two rings turning against each other, each step 0.75 times smaller.
-static inline void SetRingRotation(Mat3* out, double radians) {
-    const f32 c = cos(radians);
-    const f32 s = sin(radians);
-    out->x.x = c;
-    out->x.y = 0.0f;
-    out->x.z = -s;
-    out->y.x = 0.0f;
-    out->y.y = 1.0f;
-    out->y.z = 0.0f;
-    out->z.x = s;
-    out->z.y = 0.0f;
-    out->z.z = c;
-}
-
 inline void DrawMorph(const VPos& pos, int tex, int realClock) {
     V3 p;
     Mat3 sc;
@@ -3599,7 +3573,7 @@ inline void DrawMorph(const VPos& pos, int tex, int realClock) {
         DrawWholeModel(*ring, &b);
     }
     pq = &q;
-    SetRingRotation(pq, 1.5707964f);
+    pq->SetRotY(1.5707964f);
     MtxMul(&b.r, &b.r, pq);
     MtxMul(&a.r, &a.r, &q);
     s *= 0.75f;

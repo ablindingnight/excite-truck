@@ -987,17 +987,7 @@ void BigRingMan::Make(BigRing* r, const FireCar* m, f32 radius) {
     int n = MIN((int)(4.0f * radius), 12);
     n = MAX(n, 1);
     Mat3* rp = &rot;
-    f32 c = cos(6.2831855f / n);
-    f32 s = sin(6.2831855f / n);
-    rot.x.x = c;
-    rot.x.y = s;
-    rot.x.z = 0.0f;
-    rot.y.x = -s;
-    rot.y.y = c;
-    rot.y.z = 0.0f;
-    rot.z.x = 0.0f;
-    rot.z.y = 0.0f;
-    rot.z.z = 1.0f;
+    rot.SetRotZ(6.2831855f / n);
     Mat3 basis = *(const Mat3*)m->axes;
     // MATCHING-AID: named byte walker over the ring points; the compiler walker ranks below rp.
     u8* q;
