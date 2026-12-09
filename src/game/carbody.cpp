@@ -3,6 +3,8 @@
 // per-car tuning accessors. Written against raw field offsets; the large routines are still stubs.
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/tadds.h"
+#include "game/tscale.h"
 #include "game/clamp01.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -780,11 +782,6 @@ void fn_801836DC(CarBody* p, CarDesc* desc) {}
 
 }  // extern "C"
 
-static inline void Scale(RVec3* o, const RVec3* a, f32 k) {
-    o->x = a->x * k;
-    o->y = a->y * k;
-    o->z = a->z * k;
-}
 
 struct CVec4 {
     CVec4(void) {}
@@ -1295,8 +1292,6 @@ static inline void LiftUp(CarBody* p, f32 k) {
 }
 static inline bool CarHot(CarBody* car) { return car->boostTime > 0.001f; }
 static inline bool CarOnGas(CarBody* car) { return car->throttleInput > 0.5f; }
-/* Helper name unproven */
-template <class O, class A, class V> static inline void CbAddScaled(O* o, const A* a, const V* v, f32 k) { o->x = a->x + v->x * k; o->y = a->y + v->y * k; o->z = a->z + v->z * k; }
 /* Helper name unproven */
 template <class O> static inline void CbScaleSelf(O* o, f32 k) { o->x = o->x * k; o->y = o->y * k; o->z = o->z * k; }
 /* Helper name unproven: the roll torque gain (speed ramp times the mass torque) */
@@ -1810,7 +1805,7 @@ void PreStepCarBody(CarBody* p) {
         f32 surf = 0.35f + GetWaterHeight();
         f32 grow = Lerp(1.0f, 0.2f, Ramp(p->timeInWater, 0.7f, 1.5f));
         RVec3 front;
-        CbAddScaled(&front, &p->mtx.pos, &p->mtx.rot.z, 2.0f);
+        TAddS(&front, &p->mtx.pos, &p->mtx.rot.z, 2.0f);
         f32 df = Ramp(front.y, surf, surf - 0.4f);
         f32 lf = Lerp(0.0f, 1.0f, df);
         f32 tf = Ramp(p->timeInWater, 0.0f, 0.3f);
@@ -1823,7 +1818,7 @@ void PreStepCarBody(CarBody* p) {
         RVec3 ff(0.0f, pushF, 0.0f);
         p->AddForceAt(ff, front);
         RVec3 back;
-        CbAddScaled(&back, &p->mtx.pos, &p->mtx.rot.z, -2.0f);
+        TAddS(&back, &p->mtx.pos, &p->mtx.rot.z, -2.0f);
         f32 db = Ramp(back.y, surf, surf - 0.4f);
         f32 lb = Lerp(0.0f, 1.0f, db);
         f32 tb = Clamp01(InvLerp(0.2f, 0.8f, p->timeInWater));
@@ -2058,7 +2053,7 @@ void PreStepCarBody(CarBody* p) {
     if (p->f26E0) {
         RVec3 a;
         CbScaleTo(&a.x, &p->f26E4.x, -30.0f);
-        CbAddScaled(&a, &a, &p->f26F0, -3.0f);
+        TAddS(&a, &a, &p->f26F0, -3.0f);
         if (p->airborne > 0) {
             f32 s = p->rollInput;
             p->f26FC = p->pitchInput;
@@ -2067,9 +2062,9 @@ void PreStepCarBody(CarBody* p) {
         a.y = a.y + 10.0f * p->f26FC * (1.0f - Sq(p->steerAmount));
         RVec3 acc;
         ObUnrotateRows(&acc, (const f32*)&p->mtx, (const f32*)&p->accel);
-        CbAddScaled(&a, &a, &acc, -0.02f);
-        CbAddScaled(&p->f26F0, &p->f26F0, &a, 0.016683351f);
-        CbAddScaled(&p->f26E4, &p->f26E4, &p->f26F0, 0.016683351f);
+        TAddS(&a, &a, &acc, -0.02f);
+        TAddS(&p->f26F0, &p->f26F0, &a, 0.016683351f);
+        TAddS(&p->f26E4, &p->f26E4, &p->f26F0, 0.016683351f);
         if (p->f26FC > 0.3f) {
             f32 k = 2.0f * (9.81f * (p->f26F0.y * p->mass));
             RVec3 f;
@@ -2631,7 +2626,7 @@ void CarBody::PostUpdate(void) {
     AddScaled(&f, &f, ang, -100.0f);
     AddScaled(vel, vel, &f, 0.016683351f);
     AddScaled(ang, ang, vel, 0.016683351f);
-    Scale(acc, acc, 0.95f);
+    TScale(acc, acc, 0.95f);
     AddScaled(acc, acc, &a, 1.0f - 0.95f);
     acc->z = 0.0f;
     acc->y = 0.0f;
@@ -3019,7 +3014,7 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
     p->ClearImpulses();
     ClearCarStuck(p);
     frame = s->mtx;
-    Scale(&off, &p->offset, -1.0f);
+    TScale(&off, &p->offset, -1.0f);
     PlaceRotate(&rotated, &off, &frame);
     frame.pos.x = frame.pos.x + rotated.x;
     frame.pos.y = frame.pos.y + rotated.y;
@@ -3287,7 +3282,7 @@ void UpdateFlappingParts(CarBody* p) {
     }
     if (p->aerialSys) {
         RVec3 v;
-        Scale(&v, &p->vel, -227.25f);
+        TScale(&v, &p->vel, -227.25f);
         StepPSysWithForce((PSys*)p->aerialSys, gravity, up, v, zero);
     }
 }
