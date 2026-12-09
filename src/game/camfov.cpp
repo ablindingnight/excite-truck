@@ -39,7 +39,7 @@ void SetupCameraLookAt(const CVec3& pos, const CVec3& target, CamRec* cr, const 
     d.x = target.x - cr->pose.origin.x;
     d.y = target.y - cr->pose.origin.y;
     d.z = target.z - cr->pose.origin.z;
-    if (PSVECDotProduct((const Vec*)&d.x, (const Vec*)&d.x) < 1.0f) {
+    if (PSVECDotProduct(&d, &d) < 1.0f) {
         return;
     }
     if (AbsF(d.x) < 0.01f && AbsF(d.z) < 0.01f) {
@@ -411,14 +411,14 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         d.z = c->vel.z * inv;
     }
     if (!IsPhysicsPaused()) {
-        if (still || PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->pose.basis.z.x) >= 0.0f) {
-            f32 k = -9.0f * 0.016683351f * PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->pose.basis.x.x);
+        if (still || PSVECDotProduct(&d, &c->pose.basis.z) >= 0.0f) {
+            f32 k = -9.0f * 0.016683351f * PSVECDotProduct(&d, &c->pose.basis.x);
             c->pose.origin.x = c->pose.origin.x + c->pose.basis.x.x * k;
             c->pose.origin.y = c->pose.origin.y + c->pose.basis.x.y * k;
             c->pose.origin.z = c->pose.origin.z + c->pose.basis.x.z * k;
         } else {
             f32 k = -9.0f * 0.016683351f *
-                    (PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->pose.basis.x.x) > 0.0f ? 1.0f : -1.0f);
+                    (PSVECDotProduct(&d, &c->pose.basis.x) > 0.0f ? 1.0f : -1.0f);
             c->pose.origin.x = c->pose.origin.x + c->pose.basis.x.x * k;
             c->pose.origin.y = c->pose.origin.y + c->pose.basis.x.y * k;
             c->pose.origin.z = c->pose.origin.z + c->pose.basis.x.z * k;
@@ -532,7 +532,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
             c->trailPose = c->carFrame;
             AddScaled(&c->trailPose.origin.x, &c->trailPose.origin.x, &c->carFrame.basis.z.x, -10.0f);
         }
-        f32 along = PSVECDotProduct((const Vec*)&c->carFrame.basis.z.x, &c->carVel);
+        f32 along = PSVECDotProduct(&c->carFrame.basis.z, &c->carVel);
         // The original computes a travel direction here and never uses it (its compares survive).
         f32 dir = 0.0f;
         if (along > Mph(8.0f) || along < -Mph(12.0f)) {
@@ -545,8 +545,8 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
         c->f19C = c->f19C + 0.1f * (on - c->f19C);
         CVec3* forward;
         int reverse = c->f19C < 0.0f;
-        int back = PSVECDotProduct((const Vec*)&c->trailPose.basis.z.x, &c->carVel) < 0.0f;
-        if (PSVECDotProduct((const Vec*)&c->trailPose.basis.z.x, (const Vec*)&c->carFrame.basis.z.x) < 0.0f) {
+        int back = PSVECDotProduct(&c->trailPose.basis.z, &c->carVel) < 0.0f;
+        if (PSVECDotProduct(&c->trailPose.basis.z, &c->carFrame.basis.z) < 0.0f) {
             back = !back;
         }
         CVec3 d;
@@ -558,7 +558,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
             d.x = target.x - c->trailPose.origin.x;
             d.y = target.y - c->trailPose.origin.y;
             d.z = target.z - c->trailPose.origin.z;
-            f32 m = 2.0f * PSVECDotProduct((const Vec*)&d.x, (const Vec*)&c->trailPose.basis.z.x);
+            f32 m = 2.0f * PSVECDotProduct(&d, &c->trailPose.basis.z);
             CVec3 q;
             q.x = c->trailPose.origin.x + c->trailPose.basis.z.x * m;
             q.y = c->trailPose.origin.y + c->trailPose.basis.z.y * m;
@@ -567,7 +567,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
             d.y = q.y - target.y;
             d.z = q.z - target.z;
         }
-        f32 len = PSVECMag((const Vec*)&d.x);
+        f32 len = PSVECMag(&d);
         len = len > 0.1f ? len : 0.1f;
         f32 inv = 1.0f / len;
         c->trailPose.basis.z.x = d.x * inv;
@@ -592,12 +592,12 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
         f.x *= inv2;
         f.y *= inv2;
         f.z *= inv2;
-        if (PSVECDotProduct(&f, (const Vec*)&c->trailPose.basis.z.x) > -0.95f) {
+        if (PSVECDotProduct(&f, &c->trailPose.basis.z) > -0.95f) {
             f32 w = s + 0.7f * (1.0f - s);
             c->trailPose.basis.z = RVec3(Lerp(f.x, c->trailPose.basis.z.x, w), Lerp(f.y, c->trailPose.basis.z.y, w), Lerp(f.z, c->trailPose.basis.z.z, w));
         } else {
             RVec3 side(c->trailPose.basis.z.z, c->trailPose.basis.z.y, -c->trailPose.basis.z.x);
-            f32 kk = 0.1f * (PSVECDotProduct((const Vec*)&side.x, &f) > 0.0f ? 1.0f : -1.0f);
+            f32 kk = 0.1f * (PSVECDotProduct(&side, &f) > 0.0f ? 1.0f : -1.0f);
             c->trailPose.basis.z.x = c->trailPose.basis.z.x + side.x * kk;
             c->trailPose.basis.z.y = c->trailPose.basis.z.y + side.y * kk;
             c->trailPose.basis.z.z = c->trailPose.basis.z.z + side.z * kk;
@@ -680,7 +680,7 @@ void UpdateChaseCameraView(CamRec* c) {
         d.x = target.x - c->trailPose.origin.x;
         d.y = target.y - c->trailPose.origin.y;
         d.z = target.z - c->trailPose.origin.z;
-        f32 len = PSVECMag((const Vec*)&d.x);
+        f32 len = PSVECMag(&d);
         len = len > 0.1f ? len : 0.1f;
         f32 inv = 1.0f / len;
         c->trailPose.basis.z.x = d.x * inv;
