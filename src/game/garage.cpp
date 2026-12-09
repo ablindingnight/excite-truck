@@ -10,6 +10,7 @@
 #include "game/locstring.h"
 #include "game/gamedb.h"
 #include "game/menustate.h"
+#include <math.h>
 // The car list interface the garage is handed (gamedo.cpp calls it SessionScreen). Only its destructor has a
 // body; the list classes implement the rest.
 #include "game/sessionscreen.h"
@@ -977,7 +978,6 @@ void SlotStrip::Update(void) {
 
 extern "C" {
 
-double fmod(double x, double y);
 
 // Car list input: left/right step through the cars (bumping an end plays the error cue); "2" swaps an
 // extreme car between its plain and extreme paint once its slot has settled (either of two keys).

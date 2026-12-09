@@ -82,10 +82,6 @@ char* strncpy(char* dst, const char* src, size_t n);
 char* strcpy(char* dst, const char* src);
 size_t strlen(const char* s);
 void* memset(void* p, int c, size_t n);
-double fmod(double x, double y);
-double ceil(double x);
-double sin(double x);
-double cos(double x);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void DebugPrint(const char* fmt, ...);  // debug print
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);

@@ -5,13 +5,13 @@
 #include "game/moduletag.h"
 #include "game/faninfo.h"
 #include "game/ptrint.h"
+#include <math.h>
 
 // World units per map cell. A whole number, so MWCC keeps the load.
 const f32 lbl_80564D50 = 2;
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-double ceil(double x);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void WaitForAsyncResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);

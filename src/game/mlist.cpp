@@ -7,13 +7,13 @@
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/byteswap.h"
+#include <math.h>
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
 void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-double tan(double x);
 }
 
 // MVec3: valvec3.h's ValVec3.

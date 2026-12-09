@@ -9,6 +9,7 @@
 #include "game/byteswap.h"
 #include "game/mathutil.h"
 #include "game/round.h"
+#include <math.h>
 // World units per height-field cell: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 lbl_80562B60 = 2;
 
@@ -17,10 +18,6 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
-double floor(double x);
-double sqrt(double x);
-double sin(double x);
-double cos(double x);
 }
 
 // GVec: valvec3.h's ValVec3.

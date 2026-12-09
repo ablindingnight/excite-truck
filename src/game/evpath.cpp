@@ -12,6 +12,7 @@
 #include "game/gamedb.h"
 #include "game/gamedb.h"
 #include "game/logomover.h"
+#include <math.h>
 // MWCC: retail evpath expands LogoMover's members inline. A PC build links popwarn's out-of-line definitions
 // instead, so the vtable and the members have one definition.
 #ifdef __MWERKS__
@@ -1569,8 +1570,6 @@ inline void EvCupBar::Update(void) {
 
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern "C" double cos(double x);
-extern "C" double sin(double x);
 
 extern "C" {
 void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);

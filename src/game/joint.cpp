@@ -5,10 +5,9 @@
 #include "game/moduletag.h"
 #include "game/pool.h"
 #include "game/math_types.h"
+#include <math.h>
 
 extern "C" {
-double cos(double x);
-double sin(double x);
 char* strchr(const char* s, int c);
 char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);

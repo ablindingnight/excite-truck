@@ -13,6 +13,7 @@
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
 #include "game/rvec.h"
+#include <math.h>
 
 // Car state as returned per car index.
 struct FireCar {
@@ -110,9 +111,6 @@ f32 fn_802C9A4C(f32 lod);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void GamePanic(const char* fmt, ...);
-double sqrt(double x);
-double cos(double x);
-double sin(double x);
 void* memset(void* dst, int c, size_t n);
 }
 void* operator new(size_t size, const char* name);

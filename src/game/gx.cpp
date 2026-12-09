@@ -31,6 +31,7 @@
 #include "macros.h"
 #include "game/mathutil.h"
 #include "game/byteswap.h"
+#include <math.h>
 
 // GXColor: the SDK's.
 
@@ -47,8 +48,6 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 int memcmp(const void* a, const void* b, size_t n);
-double tan(double x);
-double atan(double x);
 s64 GetMicroseconds(void);  // OSGetTime
 f32 __cvt_sll_flt(s64 v);
 u32 __cvt_fp2unsigned(f64 v);

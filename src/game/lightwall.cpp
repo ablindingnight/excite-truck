@@ -6,9 +6,9 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/tscale.h"
+#include <math.h>
 
 extern "C" {
-double fmod(double x, double y);
 f32 GetWorldTime(void);  // time
 void BeginTexturedDrawWorld(s32 tex);
 int BeginStripDraw(int n);

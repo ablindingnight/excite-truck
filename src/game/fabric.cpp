@@ -10,6 +10,7 @@
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -17,7 +18,6 @@ void* operator new[](size_t size, const char* tag);
 extern "C" {
 void* memset(void* p, int c, u32 n);
 int strcasecmp(const char* a, const char* b);
-double fabs(double x);
 }
 
 // One corner of a fabric quad (0x18).

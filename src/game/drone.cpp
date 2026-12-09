@@ -10,6 +10,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
 #include "game/byteswap.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 
@@ -17,9 +18,6 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 char* strncpy(char* d, const char* s, u32 n);
 void* memset(void* p, int c, u32 n);
-double sqrt(double x);
-double cos(double x);
-double sin(double x);
 void* __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 }

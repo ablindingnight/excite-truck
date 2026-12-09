@@ -20,6 +20,7 @@
 #include "game/units.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
+#include <math.h>
 
 
 // A ground-plane (x, z) vector.
@@ -237,21 +238,16 @@ size_t strlen(const char* s);
 int strcmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);
-double atan2(double y, double x);
 int sprintf(char* dst, const char* fmt, ...);
 double atof(const char* s);
 int atoi(const char* s);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-double cos(double x);
-double sin(double x);
-double acos(double x);
 void* GetViewCamera(int view);
 void SetRenderCamera(void* cam);
 void SetupViewProjection(int cam);
 void ResetGroundHint(s16* hint);
 f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
 void DrawDebugSphere(const ValVec3* p, f32 size, u32 color);
-double cos(double x);
 int ResourceExists(const char* name);
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
@@ -393,7 +389,6 @@ struct IQuat {
     f32 x, y, z, w;
 };
 
-extern "C" double sqrt(double x);
 extern "C" void QuatSlerp(IQuat* out, IQuat* a, IQuat* b, f32 t);  // slerp
 
 static inline void RotToQuat(const Mat3* r, IQuat* q) {

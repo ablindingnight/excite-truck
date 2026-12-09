@@ -10,6 +10,7 @@
 #include "game/menustate.h"
 #include <string.h>
 #include "game/strcopy.h"
+#include <math.h>
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -28,7 +29,6 @@ f32 GetElapsedSeconds(void);  // seconds
 void MarkParentWidgetDirty(void* state);
 }
 
-extern "C" double fmod(double x, double y);
 
 
 

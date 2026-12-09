@@ -10,6 +10,7 @@
 #include "game/raceopts.h"
 #include <revolution/MTX.h>
 #include "game/vec3_init.h"
+#include <math.h>
 // Cell size in world units: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 gGroundCellSize = 2;
 
@@ -154,7 +155,6 @@ void SetRenderLightColor(u32 c);
 int SwapCullMode(int a);
 void BeginGroundDraw(void);
 void EndGroundDraw(void);
-double sqrt(double x);
 void* memset(void* dst, int c, size_t n);
 }
 
@@ -237,10 +237,6 @@ u32 fn_802B0124(const FanCell* c);
 s16 GetGroundNodeHalfSize(const GroundNode* n);
 
 f32 PSVECDotProduct(const Vec* a, const Vec* b);
-double atan(double x);
-double tan(double x);
-double sin(double x);
-double fabs(double x);
 f32 fn_80203FF0(void);
 f32 GetViewportAspect(void);
 f32 GetEffectiveFov(void);

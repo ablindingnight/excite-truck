@@ -14,6 +14,7 @@
 #include <string.h>
 #include "game/mathutil.h"
 #include "game/rotvec.h"
+#include <math.h>
 
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
@@ -111,7 +112,6 @@ struct DriverModel {
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-double atan2(double y, double x);
 int ModelHasJoint(u8* skel, const char* name);
 u8* CreateJoint(u8* skel, const char* name, int a);
 u8* CreateChildJoint(u8* node, const char* name, int a);
@@ -404,10 +404,6 @@ struct BoneLink {
 };
 
 f32 Dot(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz);
-extern "C" {
-double sin(double x);
-double cos(double x);
-}
 
 static inline void MulM(f32* out, const f32* a, const f32* b) {
     if (out == b || out == a) {

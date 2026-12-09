@@ -11,6 +11,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/vec3_init.h"
 #include "game/vpos.h"
+#include <math.h>
 
 
 
@@ -112,9 +113,6 @@ MVec4 gMassListWork[0x100];
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-double cos(double x);
-double sin(double x);
-double sqrt(double x);
 void ResetGroundHint(CxEntry* e);
 void fn_801BDA70(CarSetup* out);
 void ApplyCarSetupToPhysics(int car, const CarSetup* out);

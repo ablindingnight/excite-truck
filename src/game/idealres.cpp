@@ -11,9 +11,9 @@
 #include "game/byteswap.h"
 #include "game/ease.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 extern "C" {
-double sqrt(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);

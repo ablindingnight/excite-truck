@@ -9,6 +9,7 @@
 #include "game/v2.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include <math.h>
 
 // Ring radius (name unproven). A whole number, so MWCC keeps the load.
 const f32 kMWRingRadius = 325;
@@ -136,10 +137,6 @@ struct MWSpeed {
 };
 
 extern "C" {
-double sqrt(double x);
-double sin(double x);
-double cos(double x);
-double fmod(double x, double y);
 void* memset(void* p, int c, u32 n);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void FreeMassList(void);

@@ -13,6 +13,7 @@
 #include "game/dashhelper.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include <math.h>
 
 // LdVec: rvec.h's RVec3.
 // One leg of the tips camera sequence.
@@ -62,7 +63,6 @@ extern "C" {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 int strcmp(const char* a, const char* b);
-double cos(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf

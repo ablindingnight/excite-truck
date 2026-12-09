@@ -23,12 +23,11 @@
 #include "game/plainvec.h"
 #include "game/wvert.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 extern "C" {
 void GamePanic(const char* fmt, ...);  // fatal
 double log2(double x);
-double ceil(double x);
-double pow(double x, double y);
 void SetGroundLayerTexture(s32 tex, int stage);
 void* AllocDynData(u32 size);  // frame allocation
 void UseGxLightSet(int a);

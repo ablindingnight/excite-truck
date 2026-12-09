@@ -11,10 +11,9 @@
 #include "game/idealline.h"
 #include "game/mathutil.h"
 #include "game/units.h"
+#include <math.h>
 
 extern "C" {
-double sqrt(double x);
-double fmod(double x, double y);
 void DebugPrint(const char* fmt, ...);  // debug print
 void LoadRacingLines(void);
 void FreeRacingLines(void);

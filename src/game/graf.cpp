@@ -9,6 +9,7 @@
 #include "game/worldstate.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 struct GModel {
     s32 kind;    // offset 0x0 (1: typed model)
@@ -151,8 +152,6 @@ void fn_802AEAA8(void);
 void BuildGroundForCurrentView(void);
 void DrawGround(void);
 void fn_802B05D8(void);
-double cos(double x);
-double sin(double x);
 void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);
 }

@@ -10,6 +10,7 @@
 #include "game/gart.h"
 #include "game/mathutil.h"
 #include "game/menustate.h"
+#include <math.h>
 
 
 extern "C" {
@@ -64,7 +65,6 @@ void BusyWaitMilliseconds(int ms);
 u16 ReadKey(void);  // key
 int IsKeyWaiting(void);
 void UpdateMenuJoyPads(void);
-double sin(double x);
 }
 
 namespace {

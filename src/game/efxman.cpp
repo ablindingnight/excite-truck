@@ -12,6 +12,7 @@
 #include <revolution/MTX.h>
 #include "game/tscale.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 class ValueNodeV {
 public:
@@ -196,7 +197,6 @@ void GamePanic(const char* fmt, ...);
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-double sqrt(double x);
 
 void InitializeSparkEffects(void);
 void FreeSparkEffects(void);
