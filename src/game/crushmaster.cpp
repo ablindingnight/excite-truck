@@ -1117,7 +1117,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         r.hint = -1;
         ResetGroundHint(&r.hint);
         r.unk3C = 0;
-        pos = (ValVec3*)&rec->mtx.pos;
+        pos = &rec->mtx.pos;
         r.place = *(ValMatrix*)&rec->mtx;
         r.vel.x = 0.0f;
         r.vel.y = 0.0f;
