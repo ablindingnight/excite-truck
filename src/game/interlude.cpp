@@ -1216,12 +1216,13 @@ void debug_event(void) {
                         Mat3FromEuler(&r, RVec3(0.0f, tp->yaw, 0.0f));
                         Mat3Mul(&f.basis, &r, &f.basis);
                         f32 ox = off.x;
+                        f32 oy = off.y;
                         f.origin.x += f.basis.x.x * ox;
                         f.origin.y += f.basis.x.y * ox;
                         f.origin.z += f.basis.x.z * ox;
-                        f.origin.x += Mul(f.basis.z.x, off.y);
-                        f.origin.y += f.basis.z.y * off.y;
-                        f.origin.z += f.basis.z.z * off.y;
+                        f.origin.x += f.basis.z.x * oy;
+                        f.origin.y += f.basis.z.y * oy;
+                        f.origin.z += f.basis.z.z * oy;
                         // Retail reads the two entries again for atan2: a const view is not merged with the reads above.
                         const ValMatrix& cf = f;
                         f32 yaw = InterludeYaw(cf.basis.z.x, cf.basis.z.z);
