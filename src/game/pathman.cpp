@@ -51,10 +51,10 @@ class Updatable {
 public:
     Updatable(void) { RegisterUpdatable(this); }
     virtual ~Updatable(void) { DecrementUpdatableCount(this); }
-    virtual void vf0C(void) = 0;
-    virtual void vf10(void) = 0;
-    virtual void vf14(void) = 0;
-    virtual void vf18(void) = 0;
+    virtual void Init(void) = 0;
+    virtual void Reset(void) = 0;
+    virtual void Update(void) = 0;
+    virtual void End(void) = 0;
 };
 #else
 #include "game/updatable.h"
@@ -114,10 +114,10 @@ public:
         count = 0;
     }
     virtual ~PathMan(void);
-    virtual void vf0C(void);
-    virtual void vf18(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
+    virtual void Init(void);
+    virtual void End(void);
+    virtual void Reset(void);
+    virtual void Update(void);
     virtual int Run(const char* args);
 
     PathClient clients[0x200];  // offset 0x8
@@ -264,11 +264,11 @@ inline PathMan::~PathMan(void) {
     }
 }
 
-inline void PathMan::vf0C(void) {}
+inline void PathMan::Init(void) {}
 
-inline void PathMan::vf18(void) {}
+inline void PathMan::End(void) {}
 
-inline void PathMan::vf10(void) {
+inline void PathMan::Reset(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
         c->active = c->loop;
@@ -276,7 +276,7 @@ inline void PathMan::vf10(void) {
     }
 }
 
-inline void PathMan::vf14(void) {
+inline void PathMan::Update(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
         if (c->active || c->grounded) {

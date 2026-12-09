@@ -3805,26 +3805,26 @@ int CollShape::IntersectRay(const RVec3*, const RVec3*, f32*, RVec3*) { return 0
 // Provisional original ownership: out-of-line destructors in retail function order.
 StaticCollObject::~StaticCollObject(void) {}
 
-u32 StaticCollObject::vf08(void) {
+u32 StaticCollObject::GetVolume(void) {
     return ((u32&)this->vol); }
 
-u8* StaticCollObject::vf10(void) {
+u8* StaticCollObject::GetPosition(void) {
     return (u8*)&this->pose.pos; }
 
-u8 StaticCollObject::vf14(void) {
+u8 StaticCollObject::IsEnabled(void) {
     return this->b40; }
 
-void StaticCollObject::vf18(u32 v) {
+void StaticCollObject::SetEnabled(u32 v) {
     u8* p = (u8*)this; SetStaticCollEnabled((StaticCollObject*)p, v); }
 
-void StaticCollObject::vf1C(int surface) {
+void StaticCollObject::SetSurface(int surface) {
     u8* o = ((u8*&)this->shape);
     if (o) {
         ((CollShape*)o)->SetSurface(surface);
     }
 }
 
-s32 StaticCollObject::vf20(void) {
+s32 StaticCollObject::GetSurface(void) {
     u8* o = ((u8*&)this->shape);
     if (o) {
         return ((CollShape*)o)->surface;

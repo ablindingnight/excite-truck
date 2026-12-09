@@ -9,8 +9,8 @@ class Drawable : public Updatable {
 public:
     Drawable(void);
     virtual ~Drawable(void);
-    virtual void vf1C(s32 a) = 0;
-    virtual void vf20(s32 a) = 0;
+    virtual void OnCarInit(s32 a) = 0;
+    virtual void OnCarDestroyed(s32 a) = 0;
 };
 
 #endif

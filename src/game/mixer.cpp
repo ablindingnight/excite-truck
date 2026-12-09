@@ -33,8 +33,8 @@ class Sound {
 public:
     Sound(void) {}
     virtual ~Sound(void) {}
-    virtual void vf0C(void) { delete this; }
-    virtual int vf10(void) = 0;
+    virtual void Destroy(void) { delete this; }
+    virtual int IsValid(void) = 0;
     virtual int Rebind(void) { return 0; }
     virtual void Play(void) = 0;
     virtual void PlayLooped(void) = 0;
@@ -42,19 +42,19 @@ public:
     virtual int State(void) = 0;
     virtual void Pause(void) = 0;
     virtual void Resume(void) = 0;
-    virtual void vf30(void) = 0;
-    virtual void vf34(void) = 0;
-    virtual int vf38(void) = 0;
-    virtual void vf3C(void) = 0;
-    virtual void vf40(void) = 0;
+    virtual void SetPitch(void) = 0;
+    virtual void SetVolume(void) = 0;
+    virtual int Has3D(void) = 0;
+    virtual void SetPan(void) = 0;
+    virtual void SetDepth(void) = 0;
     virtual void vf44(f32 v) {}
     virtual void vf48(f32 v) {}
     virtual void vf4C(f32 v) {}
-    virtual void vf50(u32 mask) {}
-    virtual void vf54(void) = 0;
+    virtual void SetRemotes(u32 mask) {}
+    virtual void Set3D(void) = 0;
     virtual void vf58(void) = 0;
-    virtual void vf5C(void) = 0;
-    virtual f32 vf60(void) { return 0.0f; }
+    virtual void Event(void) = 0;
+    virtual f32 GetLength(void) { return 0.0f; }
 };
 
 // A sound that only keeps its state.
@@ -62,7 +62,7 @@ class NullSound : public Sound {
 public:
     NullSound(void) { state = 3; }
     virtual ~NullSound(void) {}
-    virtual int vf10(void) { return 1; }
+    virtual int IsValid(void) { return 1; }
     virtual void Play(void) {
         start = GetMilliseconds();
         state = 1;
@@ -80,14 +80,14 @@ public:
         }
         return state;
     }
-    virtual void vf30(void) {}
-    virtual void vf3C(void) {}
-    virtual void vf40(void) {}
-    virtual void vf34(void) {}
-    virtual int vf38(void) { return 0; }
-    virtual void vf54(void) {}
+    virtual void SetPitch(void) {}
+    virtual void SetPan(void) {}
+    virtual void SetDepth(void) {}
+    virtual void SetVolume(void) {}
+    virtual int Has3D(void) { return 0; }
+    virtual void Set3D(void) {}
     virtual void vf58(void) {}
-    virtual void vf5C(void) {}
+    virtual void Event(void) {}
 
     s32 start;  // offset 0x4
     s32 state;  // offset 0x8

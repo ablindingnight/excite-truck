@@ -648,7 +648,7 @@ public:
     virtual ~AnimObj(void) {}
     virtual void Draw(void) = 0;
     virtual f32 Depth(void);
-    virtual void vf1C(void);
+    virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
     void Bind(const char* name);
     s16 Flags(void);
@@ -676,7 +676,7 @@ public:
     WheelAnim(const char* name);
     virtual ~WheelAnim(void);
     virtual void Draw(void);
-    virtual void vf1C(void);
+    virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
     WheelSlot slot;  // offset 0x3C
     WheelMod* wheel;    // offset 0x80
@@ -697,7 +697,7 @@ void WheelAnim::Draw(void) {
     }
 }
 
-void WheelAnim::vf1C(void) {
+void WheelAnim::DrawShadow(void) {
     if (wheel) {
         DrawWheelGroundShadow(wheel, &frame, Flags());
     }

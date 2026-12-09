@@ -33,25 +33,25 @@ void DecrementUpdatableCount(void) { gUpdateListCount--; }
 
 void InitUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
-        gUpdateList[i]->vf0C();
+        gUpdateList[i]->Init();
     }
 }
 
 void EndUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
-        gUpdateList[i]->vf18();
+        gUpdateList[i]->End();
     }
 }
 
 void ResetUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
-        gUpdateList[i]->vf10();
+        gUpdateList[i]->Reset();
     }
 }
 
 void UpdateUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
-        gUpdateList[i]->vf14();
+        gUpdateList[i]->Update();
     }
 }
 

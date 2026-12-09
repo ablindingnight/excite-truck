@@ -28,13 +28,13 @@ extern "C" {
 
 void NotifyCarInit(s32 a) {
     for (int i = 0; i < gDrawListCount; i++) {
-        gDrawList[i]->vf1C(a);
+        gDrawList[i]->OnCarInit(a);
     }
 }
 
 void NotifyCarDestroyed(s32 a) {
     for (int i = gDrawListCount - 1; i >= 0; i--) {
-        gDrawList[i]->vf20(a);
+        gDrawList[i]->OnCarDestroyed(a);
     }
 }
 

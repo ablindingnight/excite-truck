@@ -119,8 +119,8 @@ public:
     static void operator delete(void* p);
     VoiceSound(const char* name, int slot, u8 unscaled);
     virtual ~VoiceSound(void);
-    virtual int vf10(void);
-    virtual void vf0C(void) { delete this; }
+    virtual int IsValid(void);
+    virtual void Destroy(void) { delete this; }
     virtual void Play(void) {
         looped = 0;
         Begin();
@@ -175,9 +175,9 @@ public:
     virtual void vf44(f32 v) { param2C = v; }
     virtual void vf48(f32 v) { param30 = v; }
     virtual void vf4C(f32 v) { param34 = v; }
-    virtual void vf50(u32 mask) { param38 = mask; }
+    virtual void SetRemotes(u32 mask) { param38 = mask; }
     virtual void Set3D(void* vel, void* pos) { GamePanic("SndVoice::Set3D"); }
-    virtual f32 vf60(void) { return length; }
+    virtual f32 GetLength(void) { return length; }
     virtual void vf58(void) {}
     virtual void Event(s32* ev) {}
 
@@ -553,7 +553,7 @@ Sound* VoiceSoundMixer::CreateSound(const char* name, int mode, int unscaled) {
     for (int i = 0; i < 0x200; i++) {
         if (voices[i] == 0) {
             VoiceSound* voice = new ("Voicesnd") VoiceSound(name, i, unscaled);
-            if (!voice->vf10()) {
+            if (!voice->IsValid()) {
                 delete voice;
                 return 0;
             }
@@ -584,7 +584,7 @@ VoiceSound::~VoiceSound(void) {
     }
 }
 
-int VoiceSound::vf10(void) { return stream0 != 0; }
+int VoiceSound::IsValid(void) { return stream0 != 0; }
 
 // Empties a sound's slot (the sound is being destroyed).
 void VoiceSoundMixer::FreeSlot(Sound* s, int slot) { voices[slot] = 0; }

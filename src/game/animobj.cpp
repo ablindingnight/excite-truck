@@ -71,7 +71,7 @@ public:
     virtual ~AnimObj(void) {}
     virtual void Draw(void) = 0;
     virtual f32 Depth(void);
-    virtual void vf1C(void);
+    virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
     void Bind(const char* name);
     void Update(u8* data);
@@ -156,7 +156,7 @@ void AnimPoint::Set(const AnimSlot* s) {
 
 AnimPoint::~AnimPoint(void) {}
 
-void AnimObj::vf1C(void) {}
+void AnimObj::DrawShadow(void) {}
 
 f32 AnimObj::Depth(void) {
     VecMatrix* c = GetCameraMatrix();

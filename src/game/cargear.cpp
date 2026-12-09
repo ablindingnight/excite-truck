@@ -40,12 +40,12 @@ class CarGearMgr : public Drawable {
 public:
     CarGearMgr(void) {}
     virtual ~CarGearMgr(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void vf1C(s32 car);
-    virtual void vf20(s32 a);
+    virtual void Init(void);
+    virtual void Reset(void);
+    virtual void Update(void);
+    virtual void End(void);
+    virtual void OnCarInit(s32 car);
+    virtual void OnCarDestroyed(s32 a);
 };
 
 ModuleTag lbl_8055E910;
@@ -188,27 +188,27 @@ void CarGear::Compute(int car) {
 
 CarGearMgr::~CarGearMgr(void) {}
 
-void CarGearMgr::vf18(void) {
+void CarGearMgr::End(void) {
     delete[] gCarGears;
     gCarGears = 0;
 }
 
-void CarGearMgr::vf20(s32 a) {}
+void CarGearMgr::OnCarDestroyed(s32 a) {}
 
-void CarGearMgr::vf14(void) {
+void CarGearMgr::Update(void) {
     int i;
     for (i = 0; i < gCarElemCount; i++) {
         gCarGears[i].Compute(i);
     }
 }
 
-void CarGearMgr::vf10(void) {
+void CarGearMgr::Reset(void) {
     int i;
     for (i = 0; i < gCarElemCount; i++) {
         gCarGears[i].Clear(i);
     }
 }
 
-void CarGearMgr::vf1C(s32 car) { gCarGears[car].Update(car); }
+void CarGearMgr::OnCarInit(s32 car) { gCarGears[car].Update(car); }
 
-void CarGearMgr::vf0C(void) { gCarGears = new ("carelem") CarGear[gCarElemCount]; }
+void CarGearMgr::Init(void) { gCarGears = new ("carelem") CarGear[gCarElemCount]; }

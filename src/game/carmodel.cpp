@@ -786,7 +786,7 @@ struct ShadowQuery {
     s32 hit;
 };
 
-void CarModel::vf1C(void) {
+void CarModel::DrawShadow(void) {
     f32 r = GetViewAspectScale(-1);
     f32 s = r * r;
     f32 scale = GetSquaredDistanceToCamera(&frame.origin);

@@ -363,13 +363,13 @@ class StaticCollObject {
 public:
     StaticCollObject(bool swap, u8* vol);  // from file data; its volume is built in place at vol
     StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMatrix* f, ValueNode* c);  // trackobj's solid objects
-    virtual u32 vf08(void);
+    virtual u32 GetVolume(void);
     virtual void vf0C(void);
-    virtual u8* vf10(void);
-    virtual u8 vf14(void);
-    virtual void vf18(u32 v);
-    virtual void vf1C(int surface);  // sets the shape's surface (CollShape::SetSurface); actseq's SurfBody 0x1C
-    virtual s32 vf20(void);
+    virtual u8* GetPosition(void);
+    virtual u8 IsEnabled(void);
+    virtual void SetEnabled(u32 v);
+    virtual void SetSurface(int surface);  // sets the shape's surface (CollShape::SetSurface); actseq's SurfBody 0x1C
+    virtual s32 GetSurface(void);
     virtual u32 vf24(void);
     virtual void vf28(u32 v);
     virtual ~StaticCollObject(void);

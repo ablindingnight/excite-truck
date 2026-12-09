@@ -72,10 +72,10 @@ class Updatable {
 public:
     Updatable(void) { RegisterUpdatable(this); }
     virtual ~Updatable(void) = 0;  // pure (retail vtable slot is 0) but defined below
-    virtual void vf0C(void) = 0;
-    virtual void vf10(void) = 0;
-    virtual void vf14(void) = 0;
-    virtual void vf18(void) = 0;
+    virtual void Init(void) = 0;
+    virtual void Reset(void) = 0;
+    virtual void Update(void) = 0;
+    virtual void End(void) = 0;
 };
 #else
 #include "game/updatable.h"
@@ -148,10 +148,10 @@ public:
         }
     }
     virtual ~CrashMode(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
+    virtual void Init(void);
+    virtual void Reset(void);
+    virtual void Update(void);
+    virtual void End(void);
 
     CrashState cars[8];      // offset 0x4
     ILayout* layout;         // offset 0xE4
@@ -221,7 +221,7 @@ static inline void LayoutBoost(TextElem* out, TextElem* text, f32 k) {
 
 // Stripped helper (name unproven): retail pools 3.0f FIRST in .sdata2, before this unit's first float user below.
 // A never-called static function is dropped by the compiler but keeps its constant in creation order (FACTS:
-// strings/constants of linker-stripped functions, romfont); DrawWhiteout and vf14 compute the same window inline.
+// strings/constants of linker-stripped functions, romfont); DrawWhiteout and Update compute the same window inline.
 static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 
 int DrawBoostGauge(int view) {
@@ -383,11 +383,11 @@ CrashMode::~CrashMode(void) {
     delete layout;
 }
 
-void CrashMode::vf0C(void) {}
+void CrashMode::Init(void) {}
 
-void CrashMode::vf18(void) {}
+void CrashMode::End(void) {}
 
-void CrashMode::vf10(void) {
+void CrashMode::Reset(void) {
     for (int i = 0; i < gCarBodyCount; i++) {
         CrashState* s = &cars[i];
         s->boosted = 0;
@@ -401,7 +401,7 @@ void CrashMode::vf10(void) {
 }
 
 
-void CrashMode::vf14(void) {
+void CrashMode::Update(void) {
     int i;
     RaceCarRec* rc;
     int done;

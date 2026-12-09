@@ -65,7 +65,7 @@ public:
     virtual ~CarModel(void);
     virtual void Draw(void);
     virtual void PostDraw(void);
-    virtual void vf1C(void);
+    virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
     virtual void vf24(void);
 

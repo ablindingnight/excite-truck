@@ -16,8 +16,8 @@ class Sound {
 public:
     Sound(void) {}
     virtual ~Sound(void) {}
-    virtual void vf0C(void) { delete this; }
-    virtual int vf10(void) = 0;
+    virtual void Destroy(void) { delete this; }
+    virtual int IsValid(void) = 0;
     virtual int Rebind(const char* name);
     virtual void Play(void) = 0;
     virtual void PlayLooped(void) = 0;
@@ -33,11 +33,11 @@ public:
     virtual void vf44(f32 v);
     virtual void vf48(f32 v);
     virtual void vf4C(f32 v);
-    virtual void vf50(u32 mask);
+    virtual void SetRemotes(u32 mask);
     virtual void Set3D(void* vel, void* pos) = 0;
     virtual void vf58(void) = 0;
     virtual void Event(s32* ev) = 0;
-    virtual f32 vf60(void);
+    virtual f32 GetLength(void);
 };
 
 struct Listener;

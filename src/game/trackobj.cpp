@@ -189,7 +189,7 @@ public:
     virtual ~AnimObj(void);
     virtual void Draw(void) = 0;
     virtual f32 Depth(void);
-    virtual void vf1C(void);
+    virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
     PlainValMatrix frame;  // offset 0x4
     s32 offset;    // offset 0x34
@@ -227,7 +227,7 @@ public:
     StaticObject(const char* name, const char* model, FacingFn fn, const ShadowDesc* s, int vis);
     virtual ~StaticObject(void);
     virtual void Draw(void);
-    virtual void vf1C(void);
+    virtual void DrawShadow(void);
     int InitShadow(const ShadowDesc* s) {
         if (s->model) {
             shadow.h = (s32)mrModelLoad(s->model, 0, 0);
@@ -1878,7 +1878,7 @@ inline void StaticObject::Draw(void) {
 
 
 
-inline void StaticObject::vf1C(void) {
+inline void StaticObject::DrawShadow(void) {
     f32 s = GetViewAspectScale(-1);
     f32 s2 = s * s;
     f32 dd = GetSquaredDistanceToCamera(&frame.origin);

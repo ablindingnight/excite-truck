@@ -401,4 +401,4 @@ Sound* SoundManager::Create2(void* desc, int cls) { return Create(desc, cls); }
 
 Sound* SoundManager::Create3(void* desc, int cls) { return Create(desc, cls); }
 
-void SoundManager::ReleaseSound(Sound* s) { s->vf0C(); }
+void SoundManager::ReleaseSound(Sound* s) { s->Destroy(); }

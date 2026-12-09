@@ -137,7 +137,7 @@ struct TweakBase {
     virtual int vf14(void) = 0;
     virtual void vf18(void) = 0;
     virtual void vf1C(void) = 0;
-    virtual void vf20(void) = 0;
+    virtual void Enable(void) = 0;
 };
 inline TweakBase::~TweakBase(void) {}
 
@@ -636,14 +636,14 @@ struct PartTweak : TweakBase {
     virtual int vf14(void);
     virtual void vf18(void);
     virtual void vf1C(void);
-    virtual void vf20(void);
-    virtual void vf24(void);
-    virtual u8 vf28(void);
+    virtual void Enable(void);
+    virtual void Disable(void);
+    virtual u8 IsEnabled(void);
 
     s32 f4;               // offset 0x4
     u8 pad8[0x118 - 0x8];
     s32 f118;             // offset 0x118
-    u8 on;                // offset 0x11C: set by vf20, cleared by vf24
+    u8 on;                // offset 0x11C: set by Enable, cleared by Disable
 };
 
 extern "C" void fn_802916E4(PartTweak* t);
@@ -1083,8 +1083,8 @@ void PartTweak::vf18(void) { TweakBase::vf18(); }
 
 void PartTweak::vf1C(void) { TweakBase::vf1C(); }
 
-void PartTweak::vf20(void) { on = 1; }
+void PartTweak::Enable(void) { on = 1; }
 
-void PartTweak::vf24(void) { on = 0; }
+void PartTweak::Disable(void) { on = 0; }
 
-u8 PartTweak::vf28(void) { return on; }
+u8 PartTweak::IsEnabled(void) { return on; }

@@ -27,12 +27,12 @@ class CarElemMgr : public Drawable {
 public:
     CarElemMgr(void) {}
     virtual ~CarElemMgr(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void vf1C(s32 car);
-    virtual void vf20(s32 a);
+    virtual void Init(void);
+    virtual void Reset(void);
+    virtual void Update(void);
+    virtual void End(void);
+    virtual void OnCarInit(s32 car);
+    virtual void OnCarDestroyed(s32 a);
 };
 
 ModuleTag lbl_8055E900;
@@ -74,27 +74,27 @@ void CarElem::Compute(int car) {
 
 CarElemMgr::~CarElemMgr(void) {}
 
-void CarElemMgr::vf18(void) {
+void CarElemMgr::End(void) {
     delete[] gCarElems;
     gCarElems = 0;
 }
 
-void CarElemMgr::vf20(s32 a) {}
+void CarElemMgr::OnCarDestroyed(s32 a) {}
 
-void CarElemMgr::vf14(void) {
+void CarElemMgr::Update(void) {
     int i;
     for (i = 0; i < gCarElemCount; i++) {
         gCarElems[i].Compute(i);
     }
 }
 
-void CarElemMgr::vf10(void) {
+void CarElemMgr::Reset(void) {
     int i;
     for (i = 0; i < gCarElemCount; i++) {
         gCarElems[i].Clear(i);
     }
 }
 
-void CarElemMgr::vf1C(s32 car) { gCarElems[car].Update(car); }
+void CarElemMgr::OnCarInit(s32 car) { gCarElems[car].Update(car); }
 
-void CarElemMgr::vf0C(void) { gCarElems = new ("carelem") CarElem[gCarElemCount]; }
+void CarElemMgr::Init(void) { gCarElems = new ("carelem") CarElem[gCarElemCount]; }
