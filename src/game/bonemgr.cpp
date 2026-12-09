@@ -45,7 +45,7 @@ class StackAlloc : public AllocBuf {
 public:
     StackAlloc(u8* b, const char* n, s32 s) : AllocBuf(n, s, b) {}
     virtual ~StackAlloc(void) { delete[] buf; }
-    void* Alloc(const s32& n) {
+    void* Alloc(s32 n) {
         s32 a = (n + 3) & ~3;
         if (a + used + 8 > size) {
             GamePanic(lbl_80346798, name, n, Size() / 1024);
@@ -96,7 +96,8 @@ public:
         int size = n * elemSize;
         u8 flag = dirty;
         dirty = 0;
-        BoneCmd* c = (BoneCmd*)alloc.Alloc(sizeof(BoneCmd) + size);
+        s32 total = sizeof(BoneCmd) + size;
+        BoneCmd* c = (BoneCmd*)alloc.Alloc(total);
         c->type = 7;
         c->start = start;
         c->count = n;
@@ -177,7 +178,8 @@ void ResetBoneMgr(void) {
 /* Helper NewWords unproven */
 static inline BoneWords* NewWords(BoneMgr* m, int start, const u32* w, int n) {
     int bytes = n * 4;
-    BoneWords* words = (BoneWords*)m->alloc.Alloc(sizeof(BoneWords) - 4 + bytes);
+    s32 total = sizeof(BoneWords) - 4 + bytes;
+    BoneWords* words = (BoneWords*)m->alloc.Alloc(total);
     words->start = start;
     words->count = n;
     memcpy(words->data, w, bytes);
