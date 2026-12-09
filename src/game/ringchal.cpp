@@ -237,7 +237,6 @@ static inline f32 UnlerpClamped(f32 a, f32 b, f32 x) {
 }
 
 
-
 template <class T>
 struct RArray : ArrayRef<T> {
     RArray(int n, const char* tag);
@@ -698,9 +697,6 @@ inline Arena::~Arena(void) {
 }
 
 
-
-
-
 // Declared before first use (standard C++: specialization before instantiation); defined after their first caller (emission order).
 template <> RArray<SetStat>::RArray(int n, const char* tag);
 template <> void RArray<SetStat>::Push(const SetStat& v);
@@ -1021,10 +1017,6 @@ inline void Arena::Load(void) {
     }
 
 
-
-
-
-
 /* Helper name unproven: shows every object of a set. */
 static inline void ShowSetObjs(ObjSet* os) {
     int i;
@@ -1106,9 +1098,6 @@ inline RingChalMaster::~RingChalMaster(void) {
     gRingChalMaster = 0;
     ShutdownRings();
 }
-
-
-
 
 
 // Helper name unproven: one player's ring-set logic for a frame. An inlined body, so the Arena methods defined
@@ -1354,7 +1343,6 @@ inline int Arena::PointValue(void) {
 }
 template <> inline int RArray<SetStat>::Count(void) { return this->count; }
 template <> inline SetStat* RArray<SetStat>::At(int i) { return &this->data[i]; }
-
 
 
 inline void Arena::ShowSetGems(void) {
@@ -1807,18 +1795,6 @@ static inline RaceCarRec* ReadCarPad(int index, int& bits) {
     bits = ((SpringCar*)source)->ctl->Flags();
     return source;
 }
-/* Helper name/source ownership unproven: complete the existing transition using the first reading;
-   retain the original second controller-cell reload when its branch is taken. */
-static inline void UpdatePlayerHoldFromRead(u8* source, int bits, PlayerList& players, int index) {
-                    PlayerData* q;
-                    if ((bits & 0x10) && !(q = players.data[index])->b8) {
-                        q->b8 = 1;
-                        q->fC = 0.0f;
-                    } else if (!((*(Controller**)(source += offsetof(SpringCar, ctl)))->Flags() & 0x10) && (q = players.data[index])->b8) {
-                        q->b8 = 0;
-                        q->fC = 0.0f;
-                    }
-}
 
 inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
     int r = 0;
@@ -1830,7 +1806,15 @@ inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
                 if ((u32)GetRaceCarRec(players.data[car]->index)->type == 'PCAR') {
                     int bits;
                     RaceCarRec* c = ReadCarPad(players.data[car]->index, bits);
-                    UpdatePlayerHoldFromRead((u8*)c, bits, players, car);
+                    SpringCar* s = (SpringCar*)c;
+                    PlayerData* q;
+                    if ((bits & 0x10) && !(q = players.data[car])->b8) {
+                        q->b8 = 1;
+                        q->fC = 0.0f;
+                    } else if (!(s->ctl->Flags() & 0x10) && (q = players.data[car])->b8) {
+                        q->b8 = 0;
+                        q->fC = 0.0f;
+                    }
                 }
             }
         }
@@ -2282,7 +2266,6 @@ inline RaceCarRec* PlayerData::Car(void) { return GetRaceCarRec(index); }
 inline int PlayerData::Stuck(void) { return b8; }
 
 inline void Arena::SetName(char* buf, int n) { SET_NAME(this, buf, n); }
-
 
 
 static inline f32 Time(void) { return gPhysicsTime; }
