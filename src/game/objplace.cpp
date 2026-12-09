@@ -218,11 +218,7 @@ struct ObjRot {
 };
 
 // The rotation part of an ObjRot as three rows (copied row by row).
-struct ObjRows {
-    ValVec3 r0;  // offset 0x0
-    ValVec3 r1;  // offset 0xC
-    ValVec3 r2;  // offset 0x18
-};
+typedef Mat3 ObjRows;
 
 struct ObjXform {
     ObjRows rot;  // offset 0x0

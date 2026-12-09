@@ -1155,9 +1155,7 @@ struct WVec3 : ValVec3 {
     }
 };
 
-struct WFrame {
-    PVec3 row0, row1, row2;
-};
+typedef Mat3 WFrame;
 
 // The wheel's launch frame: the car's rotation rows with the hub as the position.
 struct WLaunch {
@@ -1183,9 +1181,9 @@ void DetachWheelFromCar(CarBody* p, int i) {
     CDVec4 c(x[7]);
     c[i] *= 0.15f;
     x[7] = MVec4(c.x, c.y, c.z, c.w);
-    m.rot = *(WFrame*)&p->mtx;
+    m.rot = p->mtx.rot;
     m.pos = *(WVec3*)w->contact;
-    TAddS(&m.pos, &m.pos, &m.rot.row1, 0.3f);
+    TAddS(&m.pos, &m.pos, &m.rot.y, 0.3f);
     WVec3 vel;
     p->VelAt((RVec3*)&vel, (RVec3*)&m.pos);
     f32 s = w->load;
@@ -1194,9 +1192,9 @@ void DetachWheelFromCar(CarBody* p, int i) {
     }
     f32 spin = w->load;
     WVec3 imp;
-    imp.x = m.rot.row0.x * spin;
-    imp.y = m.rot.row0.y * spin;
-    imp.z = m.rot.row0.z * spin;
+    imp.x = m.rot.x.x * spin;
+    imp.y = m.rot.x.y * spin;
+    imp.z = m.rot.x.z * spin;
     imp.x += p->avel.x;
     imp.y += p->avel.y;
     imp.z += p->avel.z;
